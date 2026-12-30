@@ -309,7 +309,7 @@ window.StemLab = window.StemLab || {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-dna-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-dna-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"dnaLab\"] :is(.dna-reference-library .dna-reference-topic[aria-expanded=false]:hover,.dna-command-header,.dna-back-button,.dna-brand-mark,.dna-brand-mark span,.dna-brand-mark span:last-child,.dna-live-status,.dna-xp-chip,.dna-grade-bar,.dna-grade-option,.dna-grade-option:hover,.dna-grade-level,.dna-mission-shell,.dna-mission-summary,.dna-mission-index,.dna-active-tool,.dna-stat-grid,.dna-stat,.dna-route-panel,.dna-route-card,.dna-tool-tab[data-active=\"true\"],.dna-achievements,.dna-badge,.dna-badge[data-earned=\"true\"],.dna-badge-icon,[data-dna-workspace],.dna-preset-picker select,.dna-reference-library,[data-dna-tool] [data-dna-lab-report] #dna-evidence-refresh[aria-disabled=true]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] [style]:is([style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(239, 246, 255)\"],[style*=\"background-color: rgb(239, 246, 255)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(34, 211, 238)\"],[style*=\"background-color: rgb(34, 211, 238)\"],[style*=\"background: rgb(74, 222, 128)\"],[style*=\"background-color: rgb(74, 222, 128)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] :is([data-dna-tool],.dna-reference-library,[data-dna-trace-trait],.dna-back-button,.dna-brand-mark,.dna-command-kicker,.dna-command-title,.dna-command-subtitle,.dna-live-status,.dna-xp-chip,.dna-grade-label,.dna-grade-option,.dna-grade-level,.dna-mission-index,.dna-mission-kicker,.dna-mission-title,.dna-mission-desc,.dna-active-tool,.dna-mission-chevron,.dna-stat-label,.dna-stat-value,.dna-stat-sub,.dna-route-heading strong,.dna-route-heading span,.dna-route-name,.dna-route-tools,.dna-tool-tab[data-active=\"true\"],.dna-achievements summary,.dna-achievement-progress,.dna-badge strong,.dna-badge small,.dna-preset-picker label,.dna-preset-picker select,.dna-reference-library>summary,[data-dna-tool] [data-dna-lab-report] #dna-evidence-refresh[aria-disabled=true]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] [style]:is([style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(153, 27, 27)\"],[style*=\"; color: rgb(153, 27, 27)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(185, 28, 28)\"],[style*=\"; color: rgb(185, 28, 28)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(126, 34, 206)\"],[style*=\"; color: rgb(126, 34, 206)\"],[style^=\"color: rgb(82, 82, 82)\"],[style*=\"; color: rgb(82, 82, 82)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(4, 120, 87)\"],[style*=\"; color: rgb(4, 120, 87)\"],[style^=\"color: rgb(139, 92, 246)\"],[style*=\"; color: rgb(139, 92, 246)\"],[style^=\"color: rgb(100, 116, 139)\"],[style*=\"; color: rgb(100, 116, 139)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(153, 27, 27)\"],[style*=\"; color: rgb(153, 27, 27)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(185, 28, 28)\"],[style*=\"; color: rgb(185, 28, 28)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(126, 34, 206)\"],[style*=\"; color: rgb(126, 34, 206)\"],[style^=\"color: rgb(82, 82, 82)\"],[style*=\"; color: rgb(82, 82, 82)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(4, 120, 87)\"],[style*=\"; color: rgb(4, 120, 87)\"],[style^=\"color: rgb(139, 92, 246)\"],[style*=\"; color: rgb(139, 92, 246)\"],[style^=\"color: rgb(100, 116, 139)\"],[style*=\"; color: rgb(100, 116, 139)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(239, 246, 255)\"],[style*=\"background-color: rgb(239, 246, 255)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(34, 211, 238)\"],[style*=\"background-color: rgb(34, 211, 238)\"],[style*=\"background: rgb(74, 222, 128)\"],[style*=\"background-color: rgb(74, 222, 128)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(148, 163, 184)\"],[style*=\"background-color: rgb(148, 163, 184)\"],[style*=\"background: rgb(248, 113, 113)\"],[style*=\"background-color: rgb(248, 113, 113)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] button[class*=\"bg-gradient\"]{background-image:none!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] section[aria-labelledby=dna-battle-title]:not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"dnaLab\"] :is(.dna-reference-library .dna-reference-topic[aria-expanded=false]:hover,.dna-command-header,.dna-back-button,.dna-brand-mark,.dna-brand-mark span,.dna-brand-mark span:last-child,.dna-live-status,.dna-xp-chip,.dna-grade-bar,.dna-grade-option,.dna-grade-option:hover,.dna-grade-level,.dna-mission-shell,.dna-mission-summary,.dna-mission-index,.dna-active-tool,.dna-stat-grid,.dna-stat,.dna-route-panel,.dna-route-card,.dna-tool-tab[data-active=\"true\"],.dna-achievements,.dna-badge,.dna-badge[data-earned=\"true\"],.dna-badge-icon,[data-dna-workspace],.dna-preset-picker select,.dna-reference-library,[data-dna-tool] [data-dna-lab-report] #dna-evidence-refresh[aria-disabled=true]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] [style]:is([style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(239, 246, 255)\"],[style*=\"background-color: rgb(239, 246, 255)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(34, 211, 238)\"],[style*=\"background-color: rgb(34, 211, 238)\"],[style*=\"background: rgb(74, 222, 128)\"],[style*=\"background-color: rgb(74, 222, 128)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] :is([data-dna-tool],.dna-reference-library,[data-dna-trace-trait],.dna-back-button,.dna-brand-mark,.dna-command-kicker,.dna-command-title,.dna-command-subtitle,.dna-live-status,.dna-xp-chip,.dna-grade-label,.dna-grade-option,.dna-grade-level,.dna-mission-index,.dna-mission-kicker,.dna-mission-title,.dna-mission-desc,.dna-active-tool,.dna-mission-chevron,.dna-stat-label,.dna-stat-value,.dna-stat-sub,.dna-route-heading strong,.dna-route-heading span,.dna-route-name,.dna-route-tools,.dna-tool-tab[data-active=\"true\"],.dna-achievements summary,.dna-achievement-progress,.dna-badge strong,.dna-badge small,.dna-preset-picker label,.dna-preset-picker select,.dna-reference-library>summary,[data-dna-tool] [data-dna-lab-report] #dna-evidence-refresh[aria-disabled=true]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] [style]:is([style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(153, 27, 27)\"],[style*=\"; color: rgb(153, 27, 27)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(185, 28, 28)\"],[style*=\"; color: rgb(185, 28, 28)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(126, 34, 206)\"],[style*=\"; color: rgb(126, 34, 206)\"],[style^=\"color: rgb(82, 82, 82)\"],[style*=\"; color: rgb(82, 82, 82)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(4, 120, 87)\"],[style*=\"; color: rgb(4, 120, 87)\"],[style^=\"color: rgb(139, 92, 246)\"],[style*=\"; color: rgb(139, 92, 246)\"],[style^=\"color: rgb(100, 116, 139)\"],[style*=\"; color: rgb(100, 116, 139)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(153, 27, 27)\"],[style*=\"; color: rgb(153, 27, 27)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(185, 28, 28)\"],[style*=\"; color: rgb(185, 28, 28)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(126, 34, 206)\"],[style*=\"; color: rgb(126, 34, 206)\"],[style^=\"color: rgb(82, 82, 82)\"],[style*=\"; color: rgb(82, 82, 82)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(4, 120, 87)\"],[style*=\"; color: rgb(4, 120, 87)\"],[style^=\"color: rgb(139, 92, 246)\"],[style*=\"; color: rgb(139, 92, 246)\"],[style^=\"color: rgb(100, 116, 139)\"],[style*=\"; color: rgb(100, 116, 139)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(239, 246, 255)\"],[style*=\"background-color: rgb(239, 246, 255)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(34, 211, 238)\"],[style*=\"background-color: rgb(34, 211, 238)\"],[style*=\"background: rgb(74, 222, 128)\"],[style*=\"background-color: rgb(74, 222, 128)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(148, 163, 184)\"],[style*=\"background-color: rgb(148, 163, 184)\"],[style*=\"background: rgb(248, 113, 113)\"],[style*=\"background-color: rgb(248, 113, 113)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] button[class*=\"bg-gradient\"]{background-image:none!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] section[aria-labelledby=dna-battle-title]:not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"dnaLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -333,18 +333,23 @@ window.StemLab = window.StemLab || {
       // while the var(--allo-stem-*) inks resolve dark-theme - the topic hero
       // measured 1.09:1. Light mode is untouched.
       '[data-stem-theme=dark] [data-dna-tool],.theme-dark [data-dna-tool]{background:#0f172a;border-radius:12px}',
-      '[data-stem-theme=dark] [data-dna-tool] .dna-command-kicker,.theme-dark [data-dna-tool] .dna-command-kicker{color:#c4b5fd}',
-      '[data-stem-theme=dark] [data-dna-tool] .dna-command-subtitle,.theme-dark [data-dna-tool] .dna-command-subtitle{color:#cbd5e1!important}',
+      '[data-stem-theme=dark] [data-dna-tool] .dna-command-kicker,.theme-dark [data-dna-tool] .dna-command-kicker,.dark [data-dna-tool] .dna-command-kicker{color:#c4b5fd}',
+      '[data-stem-theme=dark] [data-dna-tool] .dna-stat-grid,.theme-dark [data-dna-tool] .dna-stat-grid,.dark [data-dna-tool] .dna-stat-grid{background:#1e293b!important}',
+      '[data-stem-theme=dark] [data-dna-tool] .dna-stat,.theme-dark [data-dna-tool] .dna-stat,.dark [data-dna-tool] .dna-stat{background:#0f172a!important;border-color:#334155!important}',
+      '[data-stem-theme=dark] [data-dna-tool] :is(.dna-stat-label,.dna-stat-sub),.theme-dark [data-dna-tool] :is(.dna-stat-label,.dna-stat-sub),.dark [data-dna-tool] :is(.dna-stat-label,.dna-stat-sub){color:#cbd5e1!important}',
+      '@media screen{[data-stem-theme=dark] [data-dna-tool] .dna-stat-value,.theme-dark [data-dna-tool] .dna-stat-value,.dark [data-dna-tool] .dna-stat-value{color:#f8fafc!important}}',
+      '@media (forced-colors: active) { [data-stem-tool-shell="dnaLab"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="dnaLab"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }',
+      '@media screen{[data-stem-theme=dark] [data-dna-tool] .dna-command-subtitle,.theme-dark [data-dna-tool] .dna-command-subtitle{color:#cbd5e1!important}',
       '[data-stem-theme=dark] [data-dna-tool] [data-dna-topic="true"] p,.theme-dark [data-dna-tool] [data-dna-topic="true"] p{color:#cbd5e1!important}',
       '[data-stem-theme=dark] [data-dna-tool] .dna-grade-bar,.theme-dark [data-dna-tool] .dna-grade-bar{background:#f6f8f4}',
       '[data-stem-theme=dark] [data-dna-tool] :is([data-dna-recommendation],[data-dna-guided],[data-dna-scenario-steps]) .text-slate-500,.theme-dark [data-dna-tool] :is([data-dna-recommendation],[data-dna-guided],[data-dna-scenario-steps]) .text-slate-500{color:#475569!important}',
-      '[data-stem-theme=dark] [data-dna-tool] :is([data-dna-recommendation],[data-dna-guided],.bg-white\\/60,.bg-white\\/70,.bg-white\\/80,.bg-white\\/90,.bg-indigo-50\\/60,.bg-violet-50\\/60),.theme-dark [data-dna-tool] :is([data-dna-recommendation],[data-dna-guided],.bg-white\\/60,.bg-white\\/70,.bg-white\\/80,.bg-white\\/90,.bg-indigo-50\\/60,.bg-violet-50\\/60){background-color:#f6f8f4!important}',
+      '[data-stem-theme=dark] [data-dna-tool] :is([data-dna-recommendation],[data-dna-guided],.bg-white\\/60,.bg-white\\/70,.bg-white\\/80,.bg-white\\/90,.bg-indigo-50\\/60,.bg-violet-50\\/60),.theme-dark [data-dna-tool] :is([data-dna-recommendation],[data-dna-guided],.bg-white\\/60,.bg-white\\/70,.bg-white\\/80,.bg-white\\/90,.bg-indigo-50\\/60,.bg-violet-50\\/60){background-color:#f6f8f4!important}}',
       '[data-dna-tool] button{min-height:44px}[data-dna-tool] :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}.theme-contrast [data-dna-tool] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}@media(forced-colors:active){[data-dna-tool] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-dna-tool] [role="progressbar"]{border:1px solid CanvasText!important}}',
       ':is([data-dna-degeneracy-lab],[data-dna-hwe-lab],[data-dna-offline-coach]){min-width:0;overflow-wrap:anywhere;scroll-margin-block-start:84px}',
       ':is([data-dna-degeneracy-lab],[data-dna-hwe-lab],[data-dna-offline-coach]) :is(button,select,input,textarea):focus-visible,:is([data-dna-degeneracy-lab],[data-dna-hwe-lab]) label:has(input:focus-visible){outline:3px solid #5b21b6!important;outline-offset:2px!important}',
       ':is([data-stem-theme=dark],.theme-dark) :is([data-dna-degeneracy-lab],[data-dna-hwe-lab],[data-dna-offline-coach]) :is(button,select,input,textarea):focus-visible,:is([data-stem-theme=dark],.theme-dark) :is([data-dna-degeneracy-lab],[data-dna-hwe-lab]) label:has(input:focus-visible){outline:3px solid #38bdf8!important;outline-offset:2px!important}',
-      '.theme-contrast [data-stem-tool-shell="dnaLab"] :is([data-dna-recommendation],[data-dna-guided],[data-dna-crisis-banner],[data-dna-degeneracy-lab],[data-dna-hwe-lab],[data-dna-offline-coach]),.theme-contrast [data-stem-tool-shell="dnaLab"] :is([data-dna-recommendation],[data-dna-guided],[data-dna-degeneracy-lab],[data-dna-hwe-lab],[data-dna-offline-coach]) :is(h3,h4,h5,h6,strong,summary,div,p,span,dl,dt,dd,label,select,input,button,fieldset,legend,output):not(:empty):not(svg,svg *,canvas,video,iframe,object){background-color:#000!important;background-image:none!important;color:#ffff00!important;border-color:#ffff00!important}',
-      '.theme-contrast [data-stem-tool-shell="dnaLab"] :is(#dna-reference-summary-note,[data-dna-topic="true"] p){color:#ffff00!important}',
+      '@media screen{.theme-contrast [data-stem-tool-shell="dnaLab"] :is([data-dna-recommendation],[data-dna-guided],[data-dna-crisis-banner],[data-dna-degeneracy-lab],[data-dna-hwe-lab],[data-dna-offline-coach]),.theme-contrast [data-stem-tool-shell="dnaLab"] :is([data-dna-recommendation],[data-dna-guided],[data-dna-degeneracy-lab],[data-dna-hwe-lab],[data-dna-offline-coach]) :is(h3,h4,h5,h6,strong,summary,div,p,span,dl,dt,dd,label,select,input,button,fieldset,legend,output):not(:empty):not(svg,svg *,canvas,video,iframe,object){background-color:#000!important;background-image:none!important;color:#ffff00!important;border-color:#ffff00!important}}',
+      '@media screen{.theme-contrast [data-stem-tool-shell="dnaLab"] :is(#dna-reference-summary-note,[data-dna-topic="true"] p){color:#ffff00!important}}',
       '[data-dna-scenario-challenge]{min-width:0;overflow-wrap:anywhere}',
       '[data-dna-scenario-challenge] :is(button,select,textarea){min-height:44px;min-width:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}',
       '[data-dna-scenario-challenge] :is(fieldset,label){min-width:0}[data-dna-scenario-challenge] label:has(input[type=radio]){min-height:44px}',
@@ -428,25 +433,25 @@ window.StemLab = window.StemLab || {
       '.dna-back-button:hover{transform:translateX(-2px);border-color:#a78bfa}',
       '[data-stem-theme=dark] [data-dna-tool] .dna-back-button,.theme-dark [data-dna-tool] .dna-back-button{background:#1e293b;border-color:#475569;color:#e2e8f0}',
       '[data-stem-theme=dark] [data-dna-tool] .dna-back-button:hover,.theme-dark [data-dna-tool] .dna-back-button:hover{background:#334155;border-color:#a78bfa;color:#ffffff}',
-      '.theme-contrast [data-dna-tool] .dna-back-button{background:#000!important;border-color:#00ff00!important;color:#ffff00!important}',
+      '@media screen{.theme-contrast [data-dna-tool] .dna-back-button{background:#000!important;border-color:#00ff00!important;color:#ffff00!important}}',
       '.dna-brand-lockup{display:flex;align-items:center;gap:12px;min-width:0}',
       '.dna-brand-mark{width:44px;height:44px;position:relative;display:grid;place-items:center;overflow:hidden;flex:none;border:1px solid #a78bfa;border-radius:12px;background:linear-gradient(145deg,#f5f3ff,#ede9fe);color:#5b21b6;box-shadow:0 3px 10px rgba(91,33,182,.14)}',
       '[data-stem-theme=dark] [data-dna-tool] .dna-brand-mark,.theme-dark [data-dna-tool] .dna-brand-mark{background:linear-gradient(145deg,#1e1b4b,#2e1065);border-color:#8b5cf6}',
       '.dna-kicker-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:3px}',
       '.dna-subject-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;border:1px solid #c4b5fd;background:#f5f3ff;color:#5b21b6;font-size:10px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}',
       '[data-stem-theme=dark] [data-dna-tool] .dna-subject-badge,.theme-dark [data-dna-tool] .dna-subject-badge{background:#2e1065;border-color:#7c3aed;color:#ddd6fe}',
-      '.theme-contrast [data-dna-tool] .dna-subject-badge{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}',
+      '@media screen{.theme-contrast [data-dna-tool] .dna-subject-badge{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}}',
       '.dna-telemetry-strip{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:7px}',
       '.dna-telemetry-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;border:1px solid var(--dna-line);background:var(--dna-paper);color:#334155;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}',
       '.dna-telemetry-pill strong{color:#5b21b6;font-weight:900}',
       '[data-stem-theme=dark] [data-dna-tool] .dna-telemetry-pill,.theme-dark [data-dna-tool] .dna-telemetry-pill{background:#1e293b;border-color:#475569;color:#e2e8f0}',
       '[data-stem-theme=dark] [data-dna-tool] .dna-telemetry-pill strong,.theme-dark [data-dna-tool] .dna-telemetry-pill strong{color:#c4b5fd}',
-      '.theme-contrast [data-dna-tool] .dna-telemetry-pill,.theme-contrast [data-dna-tool] .dna-telemetry-pill strong{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}',
+      '@media screen{.theme-contrast [data-dna-tool] .dna-telemetry-pill,.theme-contrast [data-dna-tool] .dna-telemetry-pill strong{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}}',
       '.dna-helix-meter{display:block;width:184px;max-width:100%;height:auto;flex-shrink:0}',
       // The kicker is a hardcoded violet literal, so it survived unchanged onto
       // the contrast theme's black ground (2.96:1). Same shape as the .theme-dark
       // rule above it.
-      '.theme-contrast [data-dna-tool] .dna-command-kicker{color:var(--allo-stem-text,#ffff00)}',
+      '@media screen{.theme-contrast [data-dna-tool] .dna-command-kicker{color:var(--allo-stem-text,#ffff00)}}',
       '.dna-command-kicker{margin:0;color:#6d28d9;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}',
       '.dna-command-title{margin:0;color:var(--allo-stem-text,#172033);font-size:20px;font-weight:950;letter-spacing:-.025em;line-height:1.05}',
       '.dna-command-subtitle{margin:5px 0 0;color:var(--allo-stem-text-soft,#64748b);font-size:11px;line-height:1.35}',
@@ -473,7 +478,7 @@ window.StemLab = window.StemLab || {
       '.dna-active-tool{display:flex;align-items:center;gap:6px;flex:none;padding:7px 9px;border:1px solid var(--dna-line);border-radius:9px;background:#fff;color:#243a3d;font-size:10px;font-weight:900}',
       '.dna-mission-chevron{color:#7c3aed;font-size:16px;transition:transform .18s ease}',
       '.dna-mission-shell[open] .dna-mission-chevron{transform:rotate(180deg)}',
-      '.dna-mission-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,.9fr);border-top:1px solid var(--dna-line)}',
+      '.dna-mission-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(min(100%,350px),.9fr);border-top:1px solid var(--dna-line)}',
       '.dna-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:17px;background:#f8faf8}',
       '.dna-stat{min-width:0;padding:11px 12px;border:1px solid #e1e7e4;border-radius:10px;background:#fff}',
       '.dna-stat-label{color:#475569;font-size:8px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}',
@@ -517,7 +522,119 @@ window.StemLab = window.StemLab || {
       '.dna-reference-library{border:1px solid var(--dna-line);border-radius:12px;background:#fff}.dna-reference-library>summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;color:#334155;font-size:11px;font-weight:900}.dna-reference-library>summary::-webkit-details-marker{display:none}.dna-reference-library>summary:after{content:"+";margin-left:auto;color:#059669;font-size:17px}.dna-reference-library[open]>summary:after{content:"−"}',
       '@media (max-width:980px){.dna-mission-body{grid-template-columns:1fr}.dna-route-panel{border-left:0;border-top:1px solid var(--dna-line)}.dna-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dna-tool-rail{position:relative;top:auto}}',
       '@media (max-width:640px){[data-dna-tool]{margin-left:0;margin-right:0}.dna-command-header{grid-template-columns:auto minmax(0,1fr);padding:13px;gap:10px}.dna-command-actions{grid-column:1/-1;justify-content:flex-start;padding-top:2px}.dna-command-title{font-size:17px}.dna-command-subtitle{font-size:10px}.dna-brand-mark{width:38px;height:38px}.dna-live-status{display:none}.dna-grade-level{display:none}.dna-mission-summary{padding:10px 12px}.dna-mission-desc{display:none}.dna-active-tool{padding:6px 8px}.dna-stat-grid{gap:6px;padding:12px}.dna-stat{padding:9px}.dna-route-grid{grid-template-columns:1fr 1fr}.dna-tool-tab{flex-basis:82px;min-height:48px!important}[data-dna-workspace]{padding:9px}.dna-snapshot-button{margin-left:auto}.dna-preset-picker{width:100%}.dna-preset-picker select{max-width:none;flex:1}}',
-      '@media (max-width:430px){.dna-route-grid{grid-template-columns:1fr}.dna-xp-chip{margin-left:auto}.dna-snapshot-button{width:100%}.dna-stat-value{font-size:15px}}'
+      '@media (max-width:430px){.dna-route-grid{grid-template-columns:1fr}.dna-xp-chip{margin-left:auto}.dna-snapshot-button{width:100%}.dna-stat-value{font-size:15px}}',
+      // Layout follows the available panel width, including embedded labs.
+      "[data-dna-tool]{min-width:0;width:100%;container:dna-lab / inline-size}",
+      "[data-dna-tool].space-y-3> :not([hidden])~:not([hidden]){margin-top:8px}",
+      "[data-dna-tool] .dna-command-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}",
+      "[data-dna-tool] .dna-brand-lockup{flex:1 1 345px;gap:10px}",
+      "[data-dna-tool] .dna-command-title{font-size:19px;line-height:1.25}",
+      "[data-dna-tool] .dna-command-subtitle{font-size:12px;line-height:1.45;margin-top:2px}",
+      "[data-dna-tool] .dna-telemetry-strip{gap:4px;margin-top:4px}",
+      "[data-dna-tool] .dna-telemetry-pill{font-size:11px;padding:3px 7px;line-height:1.3}",
+      ".dna-header-status{display:flex;min-width:0;flex:0 1 206px;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}",
+      ".dna-header-status :is(.dna-live-status,.dna-xp-chip){padding:4px 8px;font-size:10px}",
+      "[data-dna-tool] .dna-command-actions{max-width:100%;gap:6px}",
+      "[data-dna-tool] .dna-command-actions>button{padding-inline:10px;min-height:44px}",
+      "[data-dna-tool] .dna-command-actions [data-dna-view-mode]{padding:2px}",
+      ".dna-settings-row,.dna-quick-nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px}",
+      "[data-dna-tool] .dna-grade-bar{padding:4px 8px;flex:1;gap:5px;flex-wrap:wrap;min-width:0;overflow:visible}",
+      "[data-dna-tool] .dna-grade-label,[data-dna-tool] .dna-grade-level{font-size:11px}",
+      "[data-dna-tool] .dna-grade-option{font-size:12px}",
+      ".dna-quick-nav button{font:inherit;font-size:12px;font-weight:750;min-height:44px;padding:6px 11px;border:1px solid #bdb8da;border-radius:9px;color:#4c1d95;background:#f5f3ff}",
+      ".dna-quick-nav button:hover{background:#ede9fe;border-color:#7c3aed}",
+      "[data-dna-tool] .dna-tool-rail{gap:4px;padding:6px;scroll-padding-inline:10px}",
+      "[data-dna-tool] .dna-tool-tab{padding:6px 4px;min-height:44px!important;font-size:11px;gap:5px}",
+      "[data-dna-tool] .dna-mission-summary{padding:7px 12px;gap:10px;min-height:50px}",
+      "[data-dna-tool] .dna-mission-summary-copy{display:flex;flex-direction:row;justify-content:flex-start;text-align:left;align-items:center;flex-wrap:wrap;gap:2px 12px}",
+      "[data-dna-tool] .dna-mission-title{font-size:14px}",
+      "[data-dna-tool] .dna-mission-desc{font-size:12px;white-space:normal;overflow:visible}",
+      ".dna-path-coaching{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;padding:10px}",
+      "[data-dna-tool] :is([data-dna-topic],[data-dna-workspace],[data-dna-scenario-challenge],[data-dna-guided],.dna-achievements){scroll-margin-block-start:75px}",
+      "[data-dna-tool] [data-dna-topic]{padding:7px 12px;gap:6px 12px}",
+      "[data-dna-tool] [data-dna-topic] p{font-size:12px!important}",
+      ".dna-model-tools,.dna-model-orbit,.dna-model-switch,.dna-model-key{display:flex;align-items:center;flex-wrap:wrap;gap:6px}",
+      ".dna-model-tools{padding:8px 12px;gap:8px 12px;background:#0d192f;border-top:1px solid #334155}",
+      ".dna-model-switch{gap:0;align-self:stretch;align-items:stretch}",
+      "[data-dna-tool] :is(.dna-model-tools,.dna-model-switch) button{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;font-size:12px;font-weight:750;color:#e8f2ff;background:#152941;border-radius:9px;border:1px solid #7690ad}",
+      "[data-dna-tool] .dna-model-switch button:first-child{border-radius:9px 0 0 9px}",
+      "[data-dna-tool] .dna-model-switch button:last-child{border-radius:0 9px 9px 0}",
+      "[data-dna-tool] :is(.dna-model-tools,.dna-model-switch) button:hover{background:#26415e}",
+      "[data-dna-tool] :is(.dna-model-tools,.dna-model-switch) button[aria-pressed=true]{background:#c4b5fd;color:#22144d;border-color:#e9d5ff}",
+      "[data-dna-tool] :is(.dna-model-tools,.dna-model-switch) button[aria-pressed=true]::before{content:\"\";width:6px;height:11px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-3px 3px 0 0}",
+      "[data-dna-tool] :is(.dna-model-tools,.dna-model-switch) button:disabled{opacity:.6}",
+      "[data-dna-tool] :is(.dna-model-tools,.dna-model-switch) button:focus-visible{outline:3px solid #fde047;outline-offset:2px}",
+      "[data-dna-tool] .dna-quick-nav button:focus-visible{outline:3px solid #7c3aed;outline-offset:2px}",
+      ".dna-model-key{margin-left:auto;gap:5px;color:white}",
+      ".dna-model-key span{font-size:12px;font-weight:850;min-width:27px;text-align:center;line-height:26px;background:#192c48;border-radius:6px;border-bottom:4px solid}",
+      ".dna-live-stage{position:relative;background:radial-gradient(ellipse at 49% 104%,rgba(59,99,161,.22),transparent 56%),radial-gradient(ellipse at 47% 45%,#102642,#090f22 84%)}",
+      ".dna-live-stage:focus-within [data-dna-gl]:focus-visible{outline:3px solid #fcd34d;outline-offset:-4px}",
+      ".dna-live-stage>[data-allo-fs-btn]{min-width:44px;min-height:44px}",
+      "[data-dna-tool] [data-dna-workspace=\"build\"]{padding:0;border:0;background:none;box-shadow:none}",
+      "[data-dna-tool] .dna-mission-body .dna-command-kicker{margin-top:0}",
+      ".theme-contrast [data-dna-tool] :is(.dna-header-status,.dna-live-status,.dna-xp-chip,.dna-grade-bar,.dna-grade-level,.dna-grade-label,.dna-mission-summary,.dna-mission-index,.dna-active-tool,.dna-achievements,.dna-achievements summary,.dna-achievement-progress,.dna-mission-body,.dna-badge,.dna-stat,.dna-command-header,.dna-route-panel),",
+      "@media screen{.theme-contrast .dna-reference-library,.theme-contrast .dna-reference-library>summary{background:#000!important;color:#fff!important;border-color:#fff!important}}",
+      ".theme-contrast [data-dna-tool] :is(.dna-grade-option,.dna-tool-tab,[data-dna-view-mode] button)[aria-selected=\"true\"],",
+      "@media screen{.theme-contrast [data-dna-tool] button[aria-pressed=\"true\"]{background:#000!important;border-color:#ff0!important;outline:2px solid #ff0;outline-offset:-4px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}}",
+      "@media screen{.theme-contrast [data-dna-tool] :focus-visible,.theme-contrast .dna-reference-library :focus-visible{outline:3px solid #0ff!important;outline-offset:-3px!important}}",
+      "@media screen{.theme-contrast [data-dna-tool] :is(.dna-model-tools,.dna-live-stage,.dna-model-tools button,.dna-model-switch button,.dna-model-key span,.dna-quick-nav button){color:#fff!important;background:#000!important;border-color:#fff!important}}",
+      "@media screen{.theme-contrast [data-dna-tool] :is(.dna-model-tools,.dna-model-switch) button[aria-pressed=true]{color:#000!important;background:#ff0!important}}",
+      "@media(forced-colors:active){.dna-model-tools button[aria-pressed=true]{outline:3px double Highlight}}",
+      "@container dna-lab (max-width:1080px){",
+      "  [data-dna-tool] .dna-header-status{flex:1 1 auto;max-width:246px}",
+      "  [data-dna-tool] .dna-command-actions{width:100%;justify-content:flex-start}",
+      "  [data-dna-tool] .dna-command-actions .dna-snapshot-button{margin-left:auto;width:auto}",
+      "  [data-dna-tool] .dna-brand-lockup{flex:1 1 40%}",
+      "}",
+      "@container dna-lab (max-width:900px){",
+      "  [data-dna-tool] .dna-grade-bar{flex-basis:100%}",
+      "  [data-dna-tool] .dna-quick-nav{width:100%}",
+      "  [data-dna-tool] .dna-quick-nav button{flex:1}",
+      "  [data-dna-tool] .dna-path-coaching{grid-template-columns:minmax(0,1fr)}",
+      "  [data-dna-tool] .dna-tool-rail{position:relative}",
+      "}",
+      "@container dna-lab (max-width:665px){",
+      "  [data-dna-tool] .dna-command-header{padding:9px;gap:7px}",
+      "  [data-dna-tool] .dna-command-title{font-size:17px}",
+      "  [data-dna-tool] .dna-brand-lockup{gap:8px}",
+      "  [data-dna-tool] .dna-brand-lockup .dna-brand-mark{display:none}",
+      "  [data-dna-tool] .dna-header-status{flex-basis:100%;max-width:none;justify-content:flex-start}",
+      "  [data-dna-tool] .dna-header-status .dna-helix-meter{width:132px}",
+      "  [data-dna-tool] .dna-header-status .dna-live-status{display:inline-flex}",
+      "  [data-dna-tool] .dna-header-status .dna-xp-chip{margin-left:auto}",
+      "  [data-dna-tool] .dna-command-actions>*{flex-grow:1;justify-content:center}",
+      "  [data-dna-tool] .dna-command-actions>button{padding:5px}",
+      "  [data-dna-tool] .dna-mission-summary{gap:6px;padding:7px}",
+      "  [data-dna-tool] .dna-mission-summary .dna-active-tool{min-width:0;flex:1;white-space:normal;line-height:1.4}",
+      "  [data-dna-tool] .dna-grade-bar{justify-content:space-between}",
+      "  [data-dna-tool] .dna-quick-nav button{padding:6px 4px;font-size:11px}",
+      "  [data-dna-tool] .dna-model-tools{padding:8px}",
+      "  [data-dna-tool] :is(.dna-model-tools,.dna-model-switch) button{padding:6px 9px}",
+      "  [data-dna-tool] .dna-model-orbit{gap:5px}",
+      "  [data-dna-tool] .dna-model-key{margin:0;gap:4px}",
+      "  [data-dna-tool] .dna-model-key span{min-width:22px}",
+      "  [data-dna-tool] .dna-model-switch{width:100%;min-width:0}",
+      "  [data-dna-tool] .dna-model-switch button{flex:1;min-width:0;font-size:11px;padding-inline:4px}",
+      "  [data-dna-tool] [data-dna-topic]>div:last-child{min-width:0!important}",
+      "  [data-dna-tool] [data-dna-workspace]{padding:6px}",
+      "  [data-dna-tool] .dna-model-orbit button{flex-grow:1}",
+      "  [data-dna-tool] .dna-frame-metrics{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}",
+      "  [data-dna-tool] [data-dna-workspace=\"build\"] [data-dna-molecular-frame]>div:first-child{padding:8px 10px}",
+      "  [data-dna-tool] .dna-mission-summary-copy{justify-content:start;flex-direction:column;align-items:start}",
+      "  [data-dna-tool] .dna-mission-summary .dna-active-tool{flex:0 1 auto}",
+      "  [data-dna-tool] .dna-model-switch button{flex:1;padding:5px}",
+      "  [data-dna-tool] .dna-command-subtitle{margin-top:0}",
+      "  [data-dna-tool] .dna-telemetry-strip{gap:3px}",
+      "  [data-dna-tool] .dna-telemetry-pill{font-size:10px;padding:2px 4px}",
+      "  [data-dna-tool] .dna-quick-nav button{word-break:normal;overflow-wrap:anywhere}",
+      "}",
+      "@container dna-lab (max-width:345px){",
+      "  [data-dna-tool] .dna-header-status .dna-helix-meter{width:96px}",
+      "  [data-dna-tool] .dna-header-status :is(.dna-live-status,.dna-xp-chip){padding-inline:5px}",
+      "  [data-dna-tool] .dna-mission-index{display:none}",
+      "  [data-dna-tool] .dna-grade-label{flex-basis:100%;margin:0}",
+      "  [data-dna-tool] .dna-model-key{flex-grow:1;justify-content:center}",
+      "}"
     ].join('');
     document.head.appendChild(st);
   })();
@@ -618,8 +735,11 @@ window.StemLab = window.StemLab || {
   // translation/protein/MW empty for every preset.
   var CODING_TO_RNA = { 'A':'A', 'T':'U', 'G':'G', 'C':'C' };
   var BASE_COLORS = { 'A':'#ef4444', 'T':'#3b82f6', 'G':'#22c55e', 'C':'#f59e0b', 'U':'#a855f7' };
+  var BASE_COLORS_CVD = { 'A':'#D55E00', 'T':'#0072B2', 'G':'#009E73', 'C':'#E69F00', 'U':'#CC79A7' };
   var BASE_DARK_COLORS = { 'A':'#991b1b', 'T':'#1e3a8a', 'G':'#166534', 'C':'#9a3412', 'U':'#6b21a8' };
   var BASE_TEXT_COLORS = { 'A':'#0f172a', 'T':'#0f172a', 'G':'#052e16', 'C':'#451a03', 'U':'#ffffff' };
+  var BASE_TEXT_COLORS_CVD = { 'A':'#ffffff', 'T':'#ffffff', 'G':'#ffffff', 'C':'#0f172a', 'U':'#0f172a' };
+  var BASE_SHAPE_CUES = { 'A':'\u25B2', 'T':'\u25A0', 'G':'\u25C6', 'C':'\u25CF', 'U':'\u2605' };
 
   var PRESETS = [
     { name: 'Insulin Teaching Fragment', seq: 'ATGTTCGTCAACCAACACCTGTGCGGCTCACAC', desc: 'Short teaching sequence inspired by insulin biology; it is not the complete human INS coding sequence.' },
@@ -649,7 +769,7 @@ window.StemLab = window.StemLab || {
     { id: 'ribosomePro', icon: '\uD83D\uDD2C', label: 'Ribosome Pro', desc: 'Complete translation' },
     { id: 'mutantMaker', icon: '\uD83E\uDDA0', label: 'Mutant Maker', desc: 'Apply 5 mutations' },
     { id: 'geneEditor', icon: '\u2702\uFE0F', label: 'Gene Editor', desc: 'Complete CRISPR edit' },
-    { id: 'proteinSci', icon: '\uD83E\uDDEA', label: 'Protein Scientist', desc: 'AI-analyze a protein' },
+    { id: 'proteinSci', icon: '\uD83E\uDDEA', label: 'Protein Scientist', desc: 'AI-analyze a protein', offlineDesc: 'Explore a protein trace in the offline lab' },
     { id: 'csiGenetics', icon: '\uD83D\uDD0D', label: 'CSI Genetics', desc: 'Solve a forensics case' },
     { id: 'quizWhiz', icon: '\uD83C\uDFAF', label: 'Quiz Whiz', desc: 'Score 50+ in challenges' },
     { id: 'streakMaster', icon: '\uD83D\uDD25', label: 'Streak Master', desc: '5-question streak' },
@@ -818,11 +938,12 @@ window.StemLab = window.StemLab || {
 
     function build() {
       scene = new T.Scene();
-      camera = new T.PerspectiveCamera(45, 1, 0.1, 4000);
-      scene.add(new T.HemisphereLight(0xdbeafe, 0x1e293b, 0.95));
-      var key = new T.DirectionalLight(0xffffff, 0.65);
-      key.position.set(40, 60, 80);
-      scene.add(key);
+      camera = new T.PerspectiveCamera(33, 1, .1, 4000);
+      scene.add(new T.HemisphereLight(0xe7f2ff, 0x40527b, .69));
+      var key = new T.DirectionalLight(0xfff2e6, .73);
+      key.position.set(-35, 60, 82);scene.add(key);
+      var rim = new T.DirectionalLight(0xaacfff, .54);
+      rim.position.set(55, 20, -48);scene.add(rim);
       rungGroup = new T.Group();
       scene.add(rungGroup);
     }
@@ -831,6 +952,7 @@ window.StemLab = window.StemLab || {
       for (var i = rungGroup.children.length - 1; i >= 0; i--) {
         var c = rungGroup.children[i];
         rungGroup.remove(c);
+        if (c.isInstancedMesh && c.dispose) c.dispose();
         if (c.geometry) c.geometry.dispose();
         if (c.material) c.material.dispose();
       }
@@ -861,7 +983,8 @@ window.StemLab = window.StemLab || {
         capacity = Math.max(64, n);
         backbone = window.StemLab.makeVoxelBatch(T, {
           capacity: capacity,
-          geometry: new T.SphereGeometry(1.6, 12, 10),
+          geometry: new T.SphereGeometry(1.58, 20, 14),
+          material: new T.MeshPhongMaterial({ shininess: 40, specular: 0x61869e }),
           edges: false
         });
         backbone.addTo(scene);
@@ -870,53 +993,178 @@ window.StemLab = window.StemLab || {
       // Sugar-phosphate backbone beads, one per base on each strand.
       for (var i = 0; i < seqLen; i++) {
         var a = strandPoint(i, 0), b = strandPoint(i, 1);
-        backbone.set(i, a.x, a.y, a.z, 1, 0xcbd5e1);
-        backbone.set(seqLen + i, b.x, b.y, b.z, 1, 0x94a3b8);
+        backbone.set(i, a.x, a.y, a.z, 1, 0x9eeaf2);
+        backbone.set(seqLen + i, b.x, b.y, b.z, 1, 0xc0b3ff);
       }
       backbone.commit(n);
 
-      // Base pairs. Drawn as two half-rods meeting near the axis so each base
-      // keeps its own colour and A-T versus G-C stays readable, and so the
-      // pair visibly spans the helix off-centre rather than through the middle
-      // — which is the reason the grooves are unequal.
+      // Interpolate the existing backbone, keeping every original bead and
+      // every pair centre at its calculated position. Sharing a single base
+      // mesh avoids allocating two geometries and materials for each pair.
       clearRungs();
+      if (seqLen > 1) {
+        [0, 1].forEach(function (which) {
+          var path = [];
+          for (var step = 0; step <= (seqLen - 1) * 3; step++) {
+            var point = strandPoint(step / 3, which);
+            path.push(new T.Vector3(point.x, point.y, point.z));
+          }
+          var curve = new T.CatmullRomCurve3(path);
+          var rail = new T.Mesh(new T.TubeGeometry(curve, (seqLen - 1) * 6, .91, 10, false),
+            new T.MeshPhongMaterial({ color: which ? 0x8d79ea : 0x20adcb, shininess: 35, specular: 0x7099a8 }));
+          rail.name = which ? 'strand-two' : 'strand-one';
+          rungGroup.add(rail);
+        });
+      }
+      if (!seqLen) return;
+      // Distinguish double-ring purines (A/G, longer & wider fused 6+5 ring
+      // profile) from single-ring pyrimidines (T/C/U, compact 6-ring profile),
+      // and bridge each pair with 2 (A=T/U) or 3 (G≡C) hydrogen-bond rods.
+      var rungSpan = 2 * DNA_RADIUS * Math.sin(DNA_MINOR_DEG * DEG / 2);
+      var purineLen = rungSpan * 0.50;
+      var pyrLen = rungSpan * 0.34;
+      var purineOutline = [
+        [0.0, 0.0], [0.64, 0.0], [0.70, purineLen * 0.14], [1.26, purineLen * 0.30],
+        [1.30, purineLen * 0.50], [0.92, purineLen * 0.62], [1.14, purineLen * 0.78],
+        [1.04, purineLen * 0.94], [0.68, purineLen], [0.0, purineLen]
+      ];
+      var pyrOutline = [
+        [0.0, 0.0], [0.56, 0.0], [0.64, pyrLen * 0.18], [1.02, pyrLen * 0.44],
+        [1.00, pyrLen * 0.76], [0.72, pyrLen * 0.94], [0.46, pyrLen], [0.0, pyrLen]
+      ];
+      var purineGeo = new T.LatheGeometry(purineOutline.map(function (p) { return new T.Vector2(p[0], p[1]); }), 16);
+      var pyrGeo = new T.LatheGeometry(pyrOutline.map(function (p) { return new T.Vector2(p[0], p[1]); }), 16);
+      var purineMat = new T.MeshPhongMaterial({ shininess: 42, specular: 0x516880 });
+      var pyrMat = new T.MeshPhongMaterial({ shininess: 35, specular: 0x415368 });
+      var purineInstances = [];
+      var pyrInstances = [];
+      var hbondInstances = [];
+      var up = new T.Vector3(0, 1, 0), axis = new T.Vector3(), perp = new T.Vector3();
       for (var j = 0; j < seqLen; j++) {
         var p0 = strandPoint(j, 0), p1 = strandPoint(j, 1);
-        var mid = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2, z: (p0.z + p1.z) / 2 };
-        [[p0, seq[j]], [p1, comp[j]]].forEach(function (pair) {
-          var p = pair[0], baseChar = pair[1];
-          var dx = mid.x - p.x, dy = mid.y - p.y, dz = mid.z - p.z;
-          var len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 0.001;
-          var geo = new T.CylinderGeometry(0.9, 0.9, len, 8);
-          var mat = new T.MeshLambertMaterial({ color: new T.Color(BASE_COLORS[baseChar] || '#888888') });
-          var rod = new T.Mesh(geo, mat);
-          rod.position.set((p.x + mid.x) / 2, (p.y + mid.y) / 2, (p.z + mid.z) / 2);
-          // CylinderGeometry runs along +y; rotate that onto the rod direction.
-          rod.quaternion.setFromUnitVectors(
-            new T.Vector3(0, 1, 0),
-            new T.Vector3(dx / len, dy / len, dz / len)
-          );
-          rungGroup.add(rod);
-        });
+        var b0 = String(seq[j] || '').toUpperCase();
+        var b1 = String(comp[j] || '').toUpperCase();
+        var dx = p1.x - p0.x, dy = p1.y - p0.y, dz = p1.z - p0.z;
+        var span = Math.hypot(dx, dy, dz) || rungSpan;
+        var dir = new T.Vector3(dx / span, dy / span, dz / span);
+        var b0Purine = (b0 === 'A' || b0 === 'G');
+        var b1Purine = (b1 === 'A' || b1 === 'G');
+        var len0 = b0Purine ? purineLen : pyrLen;
+        var len1 = b1Purine ? purineLen : pyrLen;
+        var rec0 = { pos: new T.Vector3(p0.x, p0.y, p0.z), dir: dir.clone(), base: b0 };
+        var rec1 = { pos: new T.Vector3(p1.x, p1.y, p1.z), dir: dir.clone().negate(), base: b1 };
+        (b0Purine ? purineInstances : pyrInstances).push(rec0);
+        (b1Purine ? purineInstances : pyrInstances).push(rec1);
+
+        // Bridge the Watson-Crick gap with 3 H-bonds for G≡C, 2 H-bonds for A=T/U
+        var isGC = (b0 === 'G' && b1 === 'C') || (b0 === 'C' && b1 === 'G');
+        var bondCount = isGC ? 3 : 2;
+        var gapStart = len0 + 0.14;
+        var gapEnd = Math.max(gapStart + 0.35, span - len1 - 0.14);
+        var gapMid = (gapStart + gapEnd) * 0.5;
+        var gapLen = Math.max(0.35, gapEnd - gapStart);
+        perp.crossVectors(dir, up);
+        if (perp.lengthSq() < 1e-4) perp.set(1, 0, 0);
+        perp.normalize();
+        var bondSpread = isGC ? 0.62 : 0.42;
+        var bondColor = isGC ? 0x34d399 : 0x60a5fa;
+        for (var hb = 0; hb < bondCount; hb++) {
+          var frac = bondCount === 1 ? 0 : (hb / (bondCount - 1) - 0.5) * 2;
+          var off = frac * bondSpread;
+          hbondInstances.push({
+            pos: new T.Vector3(
+              p0.x + dir.x * gapMid + perp.x * off,
+              p0.y + dir.y * gapMid + perp.y * off,
+              p0.z + dir.z * gapMid + perp.z * off
+            ),
+            dir: dir.clone(),
+            len: gapLen,
+            color: bondColor
+          });
+        }
+      }
+      var pose = new T.Object3D();
+      if (purineInstances.length) {
+        var purineMesh = new T.InstancedMesh(purineGeo, purineMat, purineInstances.length);
+        purineMesh.name = 'purine-double-rings';
+        purineMesh.frustumCulled = false;
+        for (var pi = 0; pi < purineInstances.length; pi++) {
+          var pr = purineInstances[pi];
+          pose.position.copy(pr.pos);
+          pose.scale.set(1, 1, 1);
+          pose.quaternion.setFromUnitVectors(up, axis.copy(pr.dir).normalize());
+          pose.updateMatrix();
+          purineMesh.setMatrixAt(pi, pose.matrix);
+          purineMesh.setColorAt(pi, new T.Color(BASE_COLORS[pr.base] || '#888888'));
+        }
+        purineMesh.instanceMatrix.needsUpdate = true;
+        purineMesh.instanceColor.needsUpdate = true;
+        rungGroup.add(purineMesh);
+      }
+      if (pyrInstances.length) {
+        var pyrMesh = new T.InstancedMesh(pyrGeo, pyrMat, pyrInstances.length);
+        pyrMesh.name = 'pyrimidine-single-rings';
+        pyrMesh.frustumCulled = false;
+        for (var qi = 0; qi < pyrInstances.length; qi++) {
+          var qr = pyrInstances[qi];
+          pose.position.copy(qr.pos);
+          pose.scale.set(1, 1, 1);
+          pose.quaternion.setFromUnitVectors(up, axis.copy(qr.dir).normalize());
+          pose.updateMatrix();
+          pyrMesh.setMatrixAt(qi, pose.matrix);
+          pyrMesh.setColorAt(qi, new T.Color(BASE_COLORS[qr.base] || '#888888'));
+        }
+        pyrMesh.instanceMatrix.needsUpdate = true;
+        pyrMesh.instanceColor.needsUpdate = true;
+        rungGroup.add(pyrMesh);
+      }
+      if (hbondInstances.length) {
+        var hbGeo = new T.CylinderGeometry(0.14, 0.14, 1, 8);
+        var hbMat = new T.MeshPhongMaterial({ shininess: 60, emissive: 0x0b2538, specular: 0xcbeeff });
+        var hbMesh = new T.InstancedMesh(hbGeo, hbMat, hbondInstances.length);
+        hbMesh.name = 'hydrogen-bonds';
+        hbMesh.frustumCulled = false;
+        for (var hi = 0; hi < hbondInstances.length; hi++) {
+          var hbi = hbondInstances[hi];
+          pose.position.copy(hbi.pos);
+          pose.quaternion.setFromUnitVectors(up, axis.copy(hbi.dir).normalize());
+          pose.scale.set(1, hbi.len, 1);
+          pose.updateMatrix();
+          hbMesh.setMatrixAt(hi, pose.matrix);
+          hbMesh.setColorAt(hi, new T.Color(hbi.color));
+        }
+        hbMesh.instanceMatrix.needsUpdate = true;
+        hbMesh.instanceColor.needsUpdate = true;
+        rungGroup.add(hbMesh);
       }
     }
 
     function applyCam(m) {
       var el = Math.max(-88, Math.min(88, -m.rotX)) * DEG;
       var az = -m.rotY * DEG;
-      var height = Math.max(1, seqLen) * DNA_RISE;
-      var halfV = Math.tan(22.5 * DEG);
-      var halfH = halfV * (camera.aspect || 1.6);
-      // The molecule is a tall thin column, so height almost always governs.
-      var dist = Math.max((DNA_RADIUS * 2.4 / 2) / halfH, (height * 0.62) / halfV)
-                 * 1.1 / Math.max(0.25, m.scale);
-      var ty = height / 2;
-      camera.position.set(
-        dist * Math.cos(el) * Math.sin(az),
-        ty + dist * Math.sin(el),
-        dist * Math.cos(el) * Math.cos(az)
-      );
-      camera.lookAt(0, ty, 0);
+      // Roll the camera in wide panes. The data and groove spacing stay
+      // fixed. Bound the swept cylinder against the four frustum planes,
+      // including end-on views, to fit both a pair and the full strand.
+      var halfHeight = Math.max(0, seqLen - 1) * DNA_RISE * .5;
+      var halfV = Math.tan(camera.fov * DEG / 2);
+      var halfH = halfV * (camera.aspect || 1);
+      var roll = m.upright ? 0 : camera.aspect > 1.2 ? Math.PI / 2 - .22 : .20;
+      var direction = new T.Vector3(Math.cos(el)*Math.sin(az), Math.sin(el), Math.cos(el)*Math.cos(az));
+      var center = new T.Vector3(0, halfHeight, 0);
+      camera.position.copy(center).addScaledVector(direction, 10);
+      camera.lookAt(center);
+      camera.rotateZ(roll);
+      var horizontal = new T.Vector3(1,0,0).applyQuaternion(camera.quaternion);
+      var vertical = new T.Vector3(0,1,0).applyQuaternion(camera.quaternion);
+      function required(axis, tangent) {
+        var v = direction.clone().addScaledVector(axis, 1 / tangent);
+        return (halfHeight + 1.8) * Math.abs(v.y) + (DNA_RADIUS + 1.8) * Math.hypot(v.x, v.z);
+      }
+      var fit = Math.max(required(horizontal, halfH), required(horizontal, -halfH),
+        required(vertical, halfV), required(vertical, -halfV));
+      var dist = fit * 1.06 / Math.max(.25, m.scale);
+      camera.position.copy(center).addScaledVector(direction, dist);
+      camera.far = Math.max(4000, dist + halfHeight + DNA_RADIUS + 20);
       camera.updateProjectionMatrix();
     }
 
@@ -927,16 +1175,22 @@ window.StemLab = window.StemLab || {
       renderer.setSize(w, hh, false);
       camera.aspect = w / hh;
       camera.updateProjectionMatrix();
+      appliedCamSig = '';
       dirty = true;
+      requestDraw();
     }
 
+    // Schedule at most one draw for an edit, camera change or resize.
+    function requestDraw() {
+      if (state === 'ready' && !rafId) rafId = requestAnimationFrame(frame);
+    }
     function frame() {
-      rafId = requestAnimationFrame(frame);
+      rafId = 0;
       if (state !== 'ready' || !pending) return;
       var m = pending;
       try {
         if (m.sig !== appliedSig) { apply(m); appliedSig = m.sig; dirty = true; appliedCamSig = ''; }
-        var cs = m.rotX + ',' + m.rotY + ',' + m.scale;
+        var cs = m.rotX + ',' + m.rotY + ',' + m.scale + ',' + !!m.upright;
         if (cs !== appliedCamSig) { applyCam(m); appliedCamSig = cs; dirty = true; }
         if (!dirty) return;
         dirty = false;
@@ -950,7 +1204,12 @@ window.StemLab = window.StemLab || {
 
     return {
       isReady: function () { return state === 'ready'; },
-      submit: function (m) { pending = m; },
+      submit: function (m) { pending = m; requestDraw(); },
+      // Drag locally. Commit the camera to the host on pointer release.
+      preview: function (pose) {
+        if (!pending) return;
+        pending.rotX = pose.rotX; pending.rotY = pose.rotY; requestDraw();
+      },
       debug: function () {
         if (state !== 'ready' || !renderer) return { state: state };
         var gl = renderer.getContext();
@@ -961,10 +1220,26 @@ window.StemLab = window.StemLab || {
           var p = strandPoint(i, 0);
           pts.push({ i: i, x: +p.x.toFixed(4), y: +p.y.toFixed(4), z: +p.z.toFixed(4) });
         }
-        return {
+        var pairs = rungGroup && rungGroup.getObjectByName('pair-halves');
+      // Project both strands in normalized device coordinates so the
+      // camera framing can be inspected independently of the GL viewport.
+      var frameBounds = { left: 1, right: -1, top: -1, bottom: 1 };
+      var projected = new T.Vector3();
+      for (var j = 0; j < seqLen * 2; j++) {
+        var pt = strandPoint(j >> 1, j & 1);
+        projected.set(pt.x, pt.y, pt.z).project(camera);
+        frameBounds.left = Math.min(frameBounds.left, projected.x);
+        frameBounds.right = Math.max(frameBounds.right, projected.x);
+        frameBounds.top = Math.max(frameBounds.top, projected.y);
+        frameBounds.bottom = Math.min(frameBounds.bottom, projected.y);
+      }
+      return {
           state: state,
           beadCount: backbone ? backbone.drawnCount() : 0,
-          rungCount: rungGroup ? rungGroup.children.length : 0,
+        rungCount: pairs ? pairs.count : 0,
+        railCount: rungGroup ? rungGroup.children.length - (pairs ? 1 : 0) : 0,
+        drawCalls: renderer.info.render.calls,
+        frame: frameBounds,
           bpPerTurn: DNA_BP_PER_TURN,
           risePerBp: DNA_RISE,
           strandOffsetDeg: DNA_MINOR_DEG,
@@ -1011,7 +1286,7 @@ window.StemLab = window.StemLab || {
           } else { window.addEventListener('resize', resize); }
           state = 'ready';
           appliedSig = ''; appliedCamSig = ''; dirty = true;
-          if (!rafId) rafId = requestAnimationFrame(frame);
+          requestDraw();
           if (pending && typeof pending.onReady === 'function') { try { pending.onReady(); } catch (e2) {} }
         }).catch(function () { fail('cdn'); });
       },
@@ -1071,16 +1346,171 @@ window.StemLab = window.StemLab || {
     return out;
   }
 
+  var AA_RESIDUE_MASS_DA = {
+    Gly: 57.05, Ala: 71.08, Ser: 87.08, Pro: 97.12, Val: 99.13,
+    Thr: 101.10, Cys: 103.14, Ile: 113.16, Leu: 113.16, Asn: 114.10,
+    Asp: 115.09, Gln: 128.13, Lys: 128.17, Glu: 129.12, Met: 131.20,
+    His: 137.14, Phe: 147.18, Arg: 156.19, Tyr: 163.18, Trp: 186.21
+  };
+
+  function pureBaseRingClass(base) {
+    var b = String(base || '').toUpperCase();
+    if (b === 'A' || b === 'G') return 'purine';
+    if (b === 'T' || b === 'C' || b === 'U') return 'pyrimidine';
+    return 'unknown';
+  }
+
+  function pureHydrogenBondCount(b1, b2) {
+    var a = String(b1 || '').toUpperCase();
+    var b = String(b2 || '').toUpperCase();
+    if ((a === 'G' && b === 'C') || (a === 'C' && b === 'G')) return 3;
+    if ((a === 'A' && (b === 'T' || b === 'U')) || ((a === 'T' || a === 'U') && b === 'A')) return 2;
+    return 0;
+  }
+
+  function pureComputeProteinMW(protein) {
+    var list = Array.isArray(protein) ? protein.filter(function (p) { return p && p.aa && p.aa !== 'Stop'; }) : [];
+    if (!list.length) return { daltons: 0, kilodaltons: 0, netCharge: 0, count: 0 };
+    var da = 18.015; // terminal H + OH (water)
+    var netCharge = 0;
+    for (var i = 0; i < list.length; i++) {
+      var aa = list[i].aa;
+      da += _safeOwnGet(AA_RESIDUE_MASS_DA, aa, 110);
+      var prop = _safeOwnGet(AA_PROPS, aa, null);
+      if (prop) {
+        if (prop.type === 'positive') netCharge += (aa === 'His' ? 0.1 : 1);
+        else if (prop.type === 'negative') netCharge -= 1;
+      }
+    }
+    return {
+      daltons: Number(da.toFixed(1)),
+      kilodaltons: Number((da / 1000).toFixed(2)),
+      netCharge: Number(netCharge.toFixed(1)),
+      count: list.length
+    };
+  }
+
+  // Deterministic 2D hydrophobic-core folding layout:
+  // Hydrophobic (nonpolar) residues collapse inward toward the core radius;
+  // polar and charged residues orient toward the aqueous outer shell while
+  // preserving peptide-bond connectivity along the backbone.
+  function pureComputeProteinFold2D(protein) {
+    var list = Array.isArray(protein) ? protein.filter(function (p) { return p && p.aa && p.aa !== 'Stop'; }) : [];
+    var n = list.length;
+    if (!n) return { nodes: [], coreRadius: 28, saltBridges: [], disulfideBonds: [] };
+    var cx = 140, cy = 92;
+    var nodes = [];
+    for (var i = 0; i < n; i++) {
+      var prop = _safeOwnGet(AA_PROPS, list[i].aa, null) || { type: 'nonpolar', color: '#94a3b8', abbr: '?', full: list[i].aa };
+      var isHydrophobic = prop.type === 'nonpolar';
+      var angle = (i * 2.399963) - Math.PI / 2; // golden-angle spiral initialization
+      var baseR = isHydrophobic
+        ? (10 + 24 * Math.sqrt((i + 0.5) / n))
+        : (46 + 26 * Math.sqrt((i + 0.5) / n));
+      nodes.push({
+        idx: i,
+        aa: list[i].aa,
+        abbr: prop.abbr || '?',
+        type: prop.type || 'nonpolar',
+        color: prop.color || '#94a3b8',
+        x: cx + Math.cos(angle) * baseR,
+        y: cy + Math.sin(angle) * baseR * 0.82
+      });
+    }
+    var targetBond = Math.max(16, Math.min(26, 175 / Math.max(4, Math.sqrt(n) * 3)));
+    for (var iter = 0; iter < 42; iter++) {
+      // 1. Hydrophobic-inward / hydrophilic-outward radial drive
+      for (var k = 0; k < n; k++) {
+        var nd = nodes[k];
+        var rx = nd.x - cx, ry = (nd.y - cy) / 0.82;
+        var r = Math.hypot(rx, ry) || 1;
+        var wantR = nd.type === 'nonpolar' ? 20 : (nd.type === 'polar' ? 54 : 62);
+        var pull = (wantR - r) * 0.085;
+        nd.x += (rx / r) * pull;
+        nd.y += (ry / r) * pull * 0.82;
+      }
+      // 2. Peptide backbone spring constraints between adjacent residues
+      for (var b = 0; b < n - 1; b++) {
+        var a1 = nodes[b], a2 = nodes[b + 1];
+        var dx = a2.x - a1.x, dy = a2.y - a1.y;
+        var dist = Math.hypot(dx, dy) || 1;
+        var diff = (dist - targetBond) * 0.28;
+        var ux = (dx / dist) * diff, uy = (dy / dist) * diff;
+        a1.x += ux; a1.y += uy;
+        a2.x -= ux; a2.y -= uy;
+      }
+      // 3. Pairwise steric exclusion + electrostatic attraction/repulsion
+      for (var p = 0; p < n; p++) {
+        for (var q = p + 1; q < n; q++) {
+          var np = nodes[p], nq = nodes[q];
+          var ddx = nq.x - np.x, ddy = nq.y - np.y;
+          var d = Math.hypot(ddx, ddy) || 0.01;
+          if (d < 17) {
+            var push = (17 - d) * 0.35;
+            var px = (ddx / d) * push, py = (ddy / d) * push;
+            np.x -= px; np.y -= py; nq.x += px; nq.y += py;
+          } else if (d < 68 && q > p + 1) {
+            var oppCharge = (np.type === 'positive' && nq.type === 'negative') || (np.type === 'negative' && nq.type === 'positive');
+            var sameCharge = (np.type === 'positive' && nq.type === 'positive') || (np.type === 'negative' && nq.type === 'negative');
+            if (oppCharge) {
+              var attr = 0.32;
+              np.x += (ddx / d) * attr; np.y += (ddy / d) * attr;
+              nq.x -= (ddx / d) * attr; nq.y -= (ddy / d) * attr;
+            } else if (sameCharge && d < 42) {
+              var rep = 0.45;
+              np.x -= (ddx / d) * rep; np.y -= (ddy / d) * rep;
+              nq.x += (ddx / d) * rep; nq.y += (ddy / d) * rep;
+            }
+          }
+        }
+      }
+      // 4. Keep inside viewport bounds
+      for (var c = 0; c < n; c++) {
+        nodes[c].x = Math.max(18, Math.min(262, nodes[c].x));
+        nodes[c].y = Math.max(18, Math.min(166, nodes[c].y));
+      }
+    }
+    var saltBridges = [];
+    var disulfideBonds = [];
+    for (var s1 = 0; s1 < n; s1++) {
+      for (var s2 = s1 + 2; s2 < n; s2++) {
+        var distS = Math.hypot(nodes[s2].x - nodes[s1].x, nodes[s2].y - nodes[s1].y);
+        if (distS < 44 && ((nodes[s1].type === 'positive' && nodes[s2].type === 'negative') || (nodes[s1].type === 'negative' && nodes[s2].type === 'positive'))) {
+          saltBridges.push({ from: s1, to: s2 });
+        }
+        if (nodes[s1].aa === 'Cys' && nodes[s2].aa === 'Cys' && distS < 64) {
+          disulfideBonds.push({ from: s1, to: s2 });
+        }
+      }
+    }
+    return {
+      nodes: nodes.map(function (nd) {
+        return {
+          idx: nd.idx, aa: nd.aa, abbr: nd.abbr, type: nd.type, color: nd.color,
+          x: Number(nd.x.toFixed(1)), y: Number(nd.y.toFixed(1)),
+          rFromCore: Number(Math.hypot(nd.x - cx, (nd.y - cy) / 0.82).toFixed(1))
+        };
+      }),
+      coreCenter: { x: cx, y: cy },
+      coreRadius: 34,
+      saltBridges: saltBridges,
+      disulfideBonds: disulfideBonds
+    };
+  }
+
   function pureTranslateMRNA(mrna) {
-    var s = String(mrna || '').toUpperCase();
+    var s = String(mrna || '').toUpperCase().replace(/T/g, 'U');
     var result = [];
-    var started = false;
-    for (var i = 0; i <= s.length - 3; i += 3) {
+    // Scan nucleotide-by-nucleotide like the 43S ribosome pre-initiation complex
+    // so frame +2 (offset 1) and frame +3 (offset 2) ORFs are never skipped.
+    var startPos = s.indexOf('AUG');
+    if (startPos < 0) return result;
+    result.startPos = startPos;
+    result.frame = (startPos % 3) + 1;
+    for (var i = startPos; i <= s.length - 3; i += 3) {
       var codon = s.substring(i, i + 3);
       var aa = _safeOwnGet(CODON_TABLE, codon, null);
       if (!aa) continue;
-      if (!started && aa === 'Met') started = true;
-      if (!started) continue;
       if (aa === 'Stop') { result.stop = { codon: codon, pos: i }; break; }
       result.push({ codon: codon, aa: aa, pos: i });
     }
@@ -1869,6 +2299,10 @@ window.StemLab = window.StemLab || {
     complementDNA: pureComplementDNA,
     transcribeCoding: pureTranscribeCoding,
     translateMRNA: pureTranslateMRNA,
+    baseRingClass: pureBaseRingClass,
+    hydrogenBondCount: pureHydrogenBondCount,
+    computeProteinMW: pureComputeProteinMW,
+    computeProteinFold2D: pureComputeProteinFold2D,
     isTransition: pureIsTransition,
     classifyPointMutation: pureClassifyPointMutation,
     analyzeCodonDegeneracy: analyzeCodonDegeneracy,
@@ -1886,6 +2320,138 @@ window.StemLab = window.StemLab || {
     isGlobalMuted: _dnaIsGlobalMuted
   });
   try { window.__DnaLabPure = DnaLabPure; } catch (e) {}
+
+  function getDnaGraphAccess() {
+    if (typeof window === 'undefined') return null;
+    return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+  }
+
+  function describeWave12Graph(input, opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var mode = (cfg.mode || (input && typeof input === 'object' && input.mode)) === 'replication' ? 'replication' : 'helix';
+    var rawSeq = typeof input === 'string'
+      ? input
+      : ((input && typeof input === 'object' && typeof input.sequence === 'string') ? input.sequence : 'ATGGCCTACGTTAGC');
+    var cleanSeq = String(rawSeq || 'ATGGCCTACGTTAGC').toUpperCase().replace(/[^ATGC]/g, '');
+    if (cleanSeq.length < 2) cleanSeq = 'ATGGCCTACGTTAGC';
+    var samples = [];
+    var gcCount = 0;
+    var hbTotal = 0;
+    var replStep = (input && typeof input === 'object' && typeof input.replStep === 'number' && isFinite(input.replStep))
+      ? Math.max(0, Math.min(cleanSeq.length, Math.round(input.replStep)))
+      : Math.floor(cleanSeq.length / 2);
+    for (var i = 0; i < cleanSeq.length; i++) {
+      var b = cleanSeq.charAt(i);
+      var hb = (b === 'G' || b === 'C') ? 3 : 2;
+      if (b === 'G' || b === 'C') gcCount++;
+      hbTotal += hb;
+      if (mode === 'replication') {
+        var copiedPct = i < replStep ? Math.round(((i + 1) / cleanSeq.length) * 100) : Math.round((replStep / cleanSeq.length) * 100);
+        samples.push({ x: i + 1, y: copiedPct });
+      } else {
+        var winStart = Math.max(0, i - 2);
+        var winEnd = Math.min(cleanSeq.length, i + 3);
+        var winGc = 0;
+        for (var w = winStart; w < winEnd; w++) {
+          var wb = cleanSeq.charAt(w);
+          if (wb === 'G' || wb === 'C') winGc++;
+        }
+        samples.push({ x: i + 1, y: Math.round((winGc / Math.max(1, winEnd - winStart)) * 100) });
+      }
+    }
+    var gcPct = Math.round((gcCount / cleanSeq.length) * 100);
+    var meanHBonds = Number((hbTotal / cleanSeq.length).toFixed(2));
+    var name = cfg.name || (mode === 'replication' ? 'DNA replication fork progress telemetry' : 'DNA helix local GC stability profile');
+    var ga = getDnaGraphAccess();
+    var summary = '';
+    var plan = null;
+    var usedGraphAccess = false;
+    if (ga && typeof ga.describeGraph === 'function') {
+      try {
+        var out = ga.describeGraph(samples, { name: name, xLabel: 'base pair', yLabel: mode === 'replication' ? 'copied %' : 'local GC %' });
+        if (out && out.text) { summary = String(out.text); usedGraphAccess = true; }
+      } catch (_) {}
+    }
+    if (ga && typeof ga.sonifyPlan === 'function' && samples.length >= 2) {
+      try { plan = ga.sonifyPlan(samples, { seconds: 2.2 }); usedGraphAccess = true; } catch (_) {}
+    }
+    if (!summary) {
+      summary = mode === 'replication'
+        ? (name + ': ' + replStep + ' of ' + cleanSeq.length + ' base pairs copied (' + Math.round((replStep / cleanSeq.length) * 100) + '%).')
+        : (name + ': ' + cleanSeq.length + ' base pairs, ' + gcPct + '% GC content, mean ' + meanHBonds + ' hydrogen bonds per base pair.');
+    }
+    return { name: name, mode: mode, sequence: cleanSeq, samples: samples, gcPct: gcPct, meanHBonds: meanHBonds, summary: summary, plan: plan, usedGraphAccess: usedGraphAccess };
+  }
+
+  function DnaWave12GraphBar(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var descState = React.useState('');
+    var descText = descState[0];
+    var setDescText = descState[1];
+    var sonifyState = React.useState(false);
+    var sonifying = sonifyState[0];
+    var setSonifying = sonifyState[1];
+    var isContrast = !!props.isContrast;
+    var isDark = !isContrast && !!props.isDark;
+    var mode = props.mode === 'replication' ? 'replication' : 'helix';
+    var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+      : null;
+
+    function handleDescribe() {
+      var res = describeWave12Graph({ sequence: props.sequence, replStep: props.replStep, mode: mode });
+      var ga = getDnaGraphAccess();
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(res.summary, props.announce);
+      else if (typeof props.announce === 'function') props.announce(res.summary);
+      setDescText(res.summary);
+    }
+
+    function handleSonify() {
+      var ga = getDnaGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'dna-telemetry-' + mode;
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var res = describeWave12Graph({ sequence: props.sequence, replStep: props.replStep, mode: mode });
+      if (res.plan && typeof ga.playPlan === 'function') {
+        ga.playPlan(res.plan, { key: key, onEnd: function() { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    var btnStyle = {
+      minHeight: 44,
+      padding: '8px 12px',
+      borderRadius: 10,
+      fontSize: 12,
+      fontWeight: 700,
+      cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? ((astPal && astPal.panel) || '#1e293b') : '#f5f3ff'),
+      color: isContrast ? '#ffff00' : (isDark ? '#e9d5ff' : '#4c1d95'),
+      border: '2px solid ' + (isContrast ? '#ffff00' : (isDark ? '#a78bfa' : '#7c3aed'))
+    };
+    return h('div', { 'data-dna-graph-access': mode, className: 'rounded-xl border border-violet-200 bg-white p-3 space-y-2' },
+      h('div', { className: 'flex flex-wrap items-center gap-2' },
+        h('button', { type: 'button', 'data-dna-graph-describe': 'true', onClick: handleDescribe, style: btnStyle }, mode === 'replication' ? 'Describe replication telemetry' : 'Describe helix telemetry'),
+        h('button', { type: 'button', 'data-dna-graph-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, sonifying ? 'Stop telemetry audio' : 'Hear telemetry curve')
+      ),
+      descText ? h('p', { 'data-dna-graph-description': 'true', role: 'status', 'aria-live': 'polite', className: 'm-0 text-xs leading-relaxed text-slate-700' }, descText) : null
+    );
+  }
+
+  try {
+    window.__alloDnaPure = Object.assign(window.__alloDnaPure || {}, DnaLabPure, {
+      describeWave12Graph: describeWave12Graph,
+      DnaWave12GraphBar: DnaWave12GraphBar
+    });
+  } catch (e) {}
 
   window.StemLab.registerTool('dnaLab', {
     icon: '\uD83E\uDDEC',
@@ -1911,7 +2477,6 @@ window.StemLab = window.StemLab || {
       var labToolData = ctx.toolData;
       var setLabToolData = ctx.setToolData;
       var t = ctx.t;
-      var ArrowLeft = ctx.icons.ArrowLeft;
       var addToast = ctx.addToast;
       var announceToSR = ctx.announceToSR;
       var a11yClick = ctx.a11yClick;
@@ -1999,9 +2564,17 @@ window.StemLab = window.StemLab || {
       var dnaTranscriptionRef = React.useRef({ busy: false, running: false, active: false, legacyAttempt: null, latest: null, reward: null });
       var dnaReplicationRef = React.useRef({ busy: false, running: false, active: false, legacySequence: null, latest: null, reward: null });
       var dnaForensicRef = React.useRef({ alive: true, serial: 0, attempt: 0, request: null, submitted: false, focus: null });
-      var prefersReducedMotion = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var prefersReducedMotion = !!ctx.reduceMotion || (typeof document !== 'undefined' && (
+        (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) ||
+        (document.body && document.body.classList && document.body.classList.contains('reduce-motion'))
+      )) || (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       var reducedMotion = prefersReducedMotion;
       var _dnaRmTick = React.useState(0);
+      var _dnaCvdState = React.useState(false);
+      var dnaCvdSafe = _dnaCvdState[0];
+      var setDnaCvdSafe = _dnaCvdState[1];
+      var activeBaseColors = dnaCvdSafe ? BASE_COLORS_CVD : BASE_COLORS;
+      var activeBaseTextColors = dnaCvdSafe ? BASE_TEXT_COLORS_CVD : BASE_TEXT_COLORS;
       React.useEffect(function() {
         if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
         var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -2066,11 +2639,15 @@ window.StemLab = window.StemLab || {
         ctx.closePath();
       }
 
+      function isDnaCanvas2dReady(ctx2d) {
+        return !!(ctx2d && typeof ctx2d.fillRect === 'function' && typeof ctx2d.beginPath === 'function' && typeof ctx2d.stroke === 'function' && typeof ctx2d.arc === 'function' && typeof ctx2d.save === 'function' && typeof ctx2d.restore === 'function');
+      }
+
       function sizeDnaCanvas(cv, ctx2d) {
         var rect = typeof cv.getBoundingClientRect === 'function' ? cv.getBoundingClientRect() : { width: 0, height: 0 };
         var cssWidth = Math.max(1, Math.round(cv.offsetWidth || rect.width || 1));
         var cssHeight = Math.max(1, Math.round(cv.offsetHeight || rect.height || 1));
-        var dpr = Math.max(1, Math.min(3, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+        var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
         var pixelWidth = Math.round(cssWidth * dpr);
         var pixelHeight = Math.round(cssHeight * dpr);
         var resized = cv.width !== pixelWidth || cv.height !== pixelHeight;
@@ -2078,6 +2655,7 @@ window.StemLab = window.StemLab || {
           cv.width = pixelWidth;
           cv.height = pixelHeight;
         }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
         if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
         else if (resized && typeof ctx2d.scale === 'function') ctx2d.scale(dpr, dpr);
         return { width: cssWidth, height: cssHeight };
@@ -2292,7 +2870,58 @@ window.StemLab = window.StemLab || {
 
       // ── 3D helix (opt-in; the 2D ladder stays the floor) ──
       var dnaShowGl = d.showHelix3d === true;
-      var dnaRot = d.helix3dRot || { rotX: -6, rotY: -28, scale: 1 };
+      var dnaDefaultCamera = { rotX: -6, rotY: -28, scale: 1, upright: false };
+      var dnaRot = d.helix3dRot || dnaDefaultCamera;
+      function setDnaCamera(patch) {
+        upd('helix3dRot', _safeMerge(dnaRot, patch));
+      }
+      function changeDnaView(next) {
+        if (next === dnaShowGl) return;
+        upd('showHelix3d', next);
+        announceToSR(next
+          ? 'Switched to the 3D double helix. Turn it to see the major and minor grooves.'
+          : 'Switched to the flat ladder view.');
+      }
+      function dnaViewButton(useGl, label) {
+        var selected = dnaShowGl === useGl;
+        return h('button', {
+          type: 'button', 'aria-pressed': selected,
+          // The existing toggle hook identifies the action for leaving this view.
+          'data-dna-view': selected ? undefined : (dnaShowGl ? '3d' : '2d'),
+          onClick: function() { changeDnaView(useGl); }
+        }, label);
+      }
+      function dnaZoom(factor) {
+        setDnaCamera({ scale: Math.max(.55, Math.min(4, (dnaRot.scale || 1) * factor)) });
+      }
+      function dnaCameraKey(e) {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+        if (e.key === 'ArrowLeft') setDnaCamera({rotY:dnaRot.rotY - 15});
+        else if (e.key === 'ArrowRight') setDnaCamera({rotY:dnaRot.rotY + 15});
+        else if (e.key === 'ArrowUp') setDnaCamera({rotX:Math.max(-88,dnaRot.rotX - 10)});
+        else if (e.key === 'ArrowDown') setDnaCamera({rotX:Math.min(88,dnaRot.rotX + 10)});
+        else if (e.key === '+' || e.key === '=') dnaZoom(1.2);
+        else if (e.key === '-') dnaZoom(1/1.2);
+        else if (e.key === '0' || e.key === 'Home') setDnaCamera(dnaDefaultCamera);
+        else return;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      function dragDnaCamera(e) {
+        var node = e.currentTarget;
+        if (!node.hasPointerCapture(e.pointerId) || !node._dnaDrag) return;
+        var drag = node._dnaDrag;
+        var pitch = e.pointerType === 'touch' ? 0 : (e.clientY - drag.y) * .32;
+        drag.pose = {rotY:drag.az + (e.clientX - drag.x) * .4,
+          rotX:Math.max(-88,Math.min(88,drag.el + pitch))};
+        DnaGL.preview(drag.pose);
+      }
+      function finishDnaCamera(e) {
+        var drag = e.currentTarget._dnaDrag;
+        if (!drag || drag.id !== e.pointerId) return;
+        e.currentTarget._dnaDrag = null;
+        if (drag.pose) setDnaCamera(drag.pose);
+      }
       var dnaGlAlt = 'Right-handed B-form DNA double helix, '
         + dnaSeq.length + ' base pairs, about ' + DNA_BP_PER_TURN
         + ' pairs per turn, with a wide major groove and a narrow minor groove.';
@@ -2450,7 +3079,7 @@ window.StemLab = window.StemLab || {
       if (dnaShowGl) {
         DnaGL.submit({
           seq: dnaSeq, comp: complementStrand,
-          rotX: dnaRot.rotX, rotY: dnaRot.rotY, scale: dnaRot.scale || 1,
+          rotX: dnaRot.rotX, rotY: dnaRot.rotY, scale: dnaRot.scale || 1, upright: !!dnaRot.upright,
           onReady: function() { upd('helix3dReadyAt', Date.now()); },
           onFail: function(reason) {
             upd('showHelix3d', false);
@@ -2473,18 +3102,7 @@ window.StemLab = window.StemLab || {
       var fullMRNA = dnaSeq.split('').map(function(b) { return CODING_TO_RNA[b] || 'N'; }).join('');
 
       function translateMRNA(mrna) {
-        var result = [];
-        var started = false;
-        for (var i = 0; i <= mrna.length - 3; i += 3) {
-          var codon = mrna.substring(i, i + 3);
-          var aa = _safeOwnGet(CODON_TABLE, codon, null);
-          if (!aa) continue;
-          if (!started && aa === 'Met') started = true;
-          if (!started) continue;
-          if (aa === 'Stop') { result.stop = { codon: codon, pos: i }; break; }
-          result.push({ codon: codon, aa: aa, pos: i });
-        }
-        return result;
+        return pureTranslateMRNA(mrna);
       }
       var fullProtein = translateMRNA(fullMRNA);
       var translationStop = fullProtein.stop || null;
@@ -2917,6 +3535,7 @@ window.StemLab = window.StemLab || {
         // Only resize when the size actually changed, and persist the animation tick on
         // the node — otherwise the helix wobble snaps back to 0 on every render (stutter).
         var canvasSize = sizeDnaCanvas(cv, ctx2d);
+        if (!isDnaCanvas2dReady(ctx2d)) return;
         var w = canvasSize.width, hh = canvasSize.height;
         var _tick = cv._dnaTick || 0;
         var loop = null;
@@ -3403,6 +4022,7 @@ window.StemLab = window.StemLab || {
         var ctx2d = cv.getContext('2d');
         if (!ctx2d) return;
         var canvasSize = sizeDnaCanvas(cv, ctx2d);
+        if (!isDnaCanvas2dReady(ctx2d)) return;
         var w = canvasSize.width, h2 = canvasSize.height;
         var _tick = cv._dnaReplTick || 0;
         var loop = null;
@@ -3583,6 +4203,76 @@ window.StemLab = window.StemLab || {
           ctx2d.textAlign = 'left';
           ctx2d.fillText("3' \u2192 5' (lower template)", 10, h2 - 18);
 
+          // Optional Leading vs Lagging (Okazaki fragments + 5'->3' polarity) overlay
+          if (d.replForkMode === 'okazaki' && currentReplStep > 0) {
+            ctx2d.save();
+            // Lower daughter = Leading strand (continuous 5' -> 3' toward helicase fork)
+            var leadX0 = startX + baseW * 0.25;
+            var leadX1 = startX + Math.max(0, currentReplStep - 0.15) * baseW;
+            var leadY = midY + 48 - baseW * 0.9 - 16;
+            ctx2d.strokeStyle = '#38bdf8';
+            ctx2d.lineWidth = 2.5;
+            ctx2d.beginPath();
+            ctx2d.moveTo(leadX0, leadY);
+            ctx2d.lineTo(leadX1, leadY);
+            ctx2d.stroke();
+            // 3' arrowhead pointing right (into the fork)
+            ctx2d.fillStyle = '#38bdf8';
+            ctx2d.beginPath();
+            ctx2d.moveTo(leadX1 + 5, leadY);
+            ctx2d.lineTo(leadX1 - 3, leadY - 4);
+            ctx2d.lineTo(leadX1 - 3, leadY + 4);
+            ctx2d.closePath();
+            ctx2d.fill();
+            ctx2d.font = 'bold 8.5px sans-serif';
+            ctx2d.textAlign = 'left';
+            ctx2d.fillText("5' Leading (continuous) \u2192 3'", leadX0, leadY - 7);
+
+            // Upper daughter = Lagging strand (discontinuous Okazaki fragments 5' -> 3' away from fork)
+            var fragSize = 4;
+            var lagY = midY - 48 + baseW * 0.9 + 16;
+            for (var fi = 0; fi < currentReplStep; fi += fragSize) {
+              var fEnd = Math.min(currentReplStep - 1, fi + fragSize - 1);
+              var fxLeft = startX + fi * baseW + baseW * 0.2;
+              var fxRight = startX + fEnd * baseW + baseW * 0.8;
+              var primerX = Math.max(fxLeft, fxRight - baseW * 0.85);
+              // Orange RNA primer at the 5' end (fork side) of each Okazaki fragment
+              ctx2d.strokeStyle = '#fb923c';
+              ctx2d.lineWidth = 3.2;
+              ctx2d.beginPath();
+              ctx2d.moveTo(fxRight, lagY);
+              ctx2d.lineTo(primerX, lagY);
+              ctx2d.stroke();
+              // Amber/violet DNA segment synthesized 5' -> 3' leftward (away from fork)
+              ctx2d.strokeStyle = '#f59e0b';
+              ctx2d.lineWidth = 2.2;
+              ctx2d.beginPath();
+              ctx2d.moveTo(primerX, lagY);
+              ctx2d.lineTo(fxLeft, lagY);
+              ctx2d.stroke();
+              // 3' arrowhead pointing left (away from fork)
+              ctx2d.fillStyle = '#f59e0b';
+              ctx2d.beginPath();
+              ctx2d.moveTo(fxLeft - 4, lagY);
+              ctx2d.lineTo(fxLeft + 3, lagY - 3.5);
+              ctx2d.lineTo(fxLeft + 3, lagY + 3.5);
+              ctx2d.closePath();
+              ctx2d.fill();
+              // DNA Ligase nick seal between adjacent completed fragments
+              if (fi > 0) {
+                ctx2d.fillStyle = '#fde047';
+                ctx2d.beginPath();
+                ctx2d.arc(fxLeft - baseW * 0.2, lagY, 3, 0, Math.PI * 2);
+                ctx2d.fill();
+              }
+            }
+            ctx2d.fillStyle = '#fdba74';
+            ctx2d.font = 'bold 8.5px sans-serif';
+            ctx2d.textAlign = 'left';
+            ctx2d.fillText("3' \u2190 5' Lagging Okazaki fragments (RNA primer + DNA Ligase)", startX + 4, lagY + 12);
+            ctx2d.restore();
+          }
+
           _tick++;
           cv._dnaReplTick = _tick; // preserve helix phase when each replication step reattaches the callback ref
           loop.next(replPlaying && currentReplStep < replSequence.length);
@@ -3602,6 +4292,7 @@ window.StemLab = window.StemLab || {
         var ctx2d = cv.getContext('2d');
         if (!ctx2d) return;
         var canvasSize = sizeDnaCanvas(cv, ctx2d);
+        if (!isDnaCanvas2dReady(ctx2d)) return;
         var w = canvasSize.width, hh = canvasSize.height;
         var _tick = cv._dnaTransTick || 0;
         var loop = null;
@@ -4678,6 +5369,7 @@ window.StemLab = window.StemLab || {
         var ctx2d = cv.getContext('2d');
         if (!ctx2d) return;
         var canvasSize = sizeDnaCanvas(cv, ctx2d);
+        if (!isDnaCanvas2dReady(ctx2d)) return;
         var w = canvasSize.width, h2 = canvasSize.height;
         var _tick = cv._dnaCrisprTick || 0;
         var loop = null;
@@ -5139,6 +5831,7 @@ window.StemLab = window.StemLab || {
         var ctx2d = cv.getContext('2d');
         if (!ctx2d) return;
         var canvasSize = sizeDnaCanvas(cv, ctx2d);
+        if (!isDnaCanvas2dReady(ctx2d)) return;
         var w = canvasSize.width, h2 = canvasSize.height;
         var runKey = forensicCase + ':' + (forensicGelRun ? 'run' : 'idle');
         var _tick = cv._dnaForensicTick || 0;
@@ -5174,10 +5867,10 @@ window.StemLab = window.StemLab || {
           ctx2d.fillRect(16, 11, w - 32, h2 - 22);
 
           // Electrode labels & platinum rails
-          ctx2d.font = 'bold 7px sans-serif';
+          ctx2d.font = 'bold 10px sans-serif';
           ctx2d.textAlign = 'center';
           ctx2d.textBaseline = 'middle';
-          ctx2d.fillStyle = '#f87171';
+          ctx2d.fillStyle = '#fca5a5';
           ctx2d.fillText('- (cathode)', w / 2, 6);
           ctx2d.fillStyle = '#4ade80';
           ctx2d.fillText('+ (anode)', w / 2, h2 - 6);
@@ -6372,7 +7065,7 @@ window.StemLab = window.StemLab || {
         }, 0);
       }
 
-      function dnaInstrumentFrame(title, subtitle, accent, chips, canvasNode, ariaLabel) {
+      function dnaInstrumentFrame(title, subtitle, accent, chips, canvasNode, ariaLabel, switcher) {
         return h("div", {
           className: "overflow-hidden rounded-xl border bg-slate-950 shadow-xl",
           role: "region",
@@ -6391,7 +7084,7 @@ window.StemLab = window.StemLab || {
               h("div", { className: "text-[0.6875rem] font-black uppercase text-white" }, title),
               subtitle && h("div", { className: "mt-0.5 text-[0.6875rem] font-medium text-slate-300" }, subtitle)
             ),
-            h("div", { className: "flex flex-wrap gap-1.5" },
+            h("div", { className: (switcher ? "dna-frame-metrics " : "") + "flex flex-wrap gap-1.5" },
               (chips || []).map(function(chip, idx) {
                 var tone = chip.tone || accent;
                 return h("span", {
@@ -6400,13 +7093,14 @@ window.StemLab = window.StemLab || {
                   style: { borderColor: tone + '66', background: tone + '18', color: '#f8fafc' }
                 }, chip.label + (chip.value != null ? ' ' + chip.value : ''));
               })
-            )
+            ),
+            switcher
           ),
           h("div", {
             className: "relative",
             style: { background: 'radial-gradient(circle at 18% 18%,' + accent + '2e 0,rgba(2,6,23,0) 32%),radial-gradient(circle at 82% 12%,rgba(34,211,238,0.18) 0,rgba(2,6,23,0) 28%),linear-gradient(180deg,#020617 0%,#0f172a 100%)' }
           },
-            h("div", { className: "pointer-events-none absolute inset-x-4 top-3 h-px bg-white/20", "aria-hidden": "true" }),
+            !switcher && h("div", { className: "pointer-events-none absolute inset-x-4 top-3 h-px bg-white/20", "aria-hidden": "true" }),
             canvasNode
           )
         );
@@ -6434,7 +7128,58 @@ window.StemLab = window.StemLab || {
         else if (d.battleReadyNotice) dnaBattleStatus += ' ' + d.battleReadyNotice;
         else if (battleRound > 0 && dnaBattleQuestion) dnaBattleStatus += ' Next: round ' + (battleRound + 1) + '. ' + dnaBattleQuestion.q;
       }
-      var __dnaMainView = h("div", { className: "space-y-3 max-w-7xl mx-auto animate-in fade-in duration-200", "data-dna-tool": true, "data-dna-active-tab": tab },
+      // Move focus with the viewport. Each shortcut is scoped to this copy
+      // of the lab, including when two labs share a split pane.
+      function showDnaSection(event, selector) {
+        var owner = event.currentTarget.closest('[data-dna-tool]');
+        var panel = owner && owner.querySelector(selector);
+        if (!panel) return;
+        if (panel.tagName === 'DETAILS') panel.open = true;
+        var target = panel.tagName === 'DETAILS' ? panel.querySelector('summary') : panel;
+        if (target && target.focus) target.focus({preventScroll:true});
+        if (panel.scrollIntoView) panel.scrollIntoView({block:'start'});
+      }
+      var exportDnaNotebookHtml = function() {
+        var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+        var curMrna = dnaSeq.split('').map(function(b) { return CODING_TO_RNA[b] || b; }).join('');
+        var atPct = 100 - gcPercent;
+        var rows = [
+          ['Active Station', activeSubtool && activeSubtool.label ? activeSubtool.label : tab],
+          ['Coding Strand (5\u2032 \u2192 3\u2032)', dnaSeq],
+          ['Template Strand (3\u2032 \u2192 5\u2032)', complementStrand],
+          ['Transcribed mRNA (5\u2032 \u2192 3\u2032)', curMrna],
+          ['Sequence Length', dnaSeq.length + ' bp'],
+          ['Base Composition', 'GC ' + gcPercent + '% \u00B7 AT ' + atPct + '%'],
+          ['Translated Peptide Length', (Array.isArray(fullProtein) ? fullProtein.length : 0) + ' amino acids'],
+          ['Palette Mode', dnaCvdSafe ? 'Okabe-Ito Colorblind-Safe (A \u25B2, T \u25A0, G \u25C6, C \u25CF, U \u2605)' : 'Standard']
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td><code>' + esc(r[1]) + '</code></td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>DNA Lab Evidence Notebook</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#5b21b6;margin:0 0 6px;}table{width:100%;border-collapse:collapse;margin:14px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f5f3ff;width:34%;}code{font-family:ui-monospace,Consolas,monospace;word-break:break-all;}.box{border:1.5px solid #6d28d9;border-radius:8px;padding:12px;background:#faf5ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+          '<h1>AlloFlow DNA &amp; Genetics Lab Notebook</h1><p>Zero-PII printable offline lab record \u00B7 Base-pair cues: A (\u25B2 2 H-bonds), T (\u25A0 2 H-bonds), G (\u25C6 3 H-bonds), C (\u25CF 3 H-bonds), U (\u2605 RNA).</p>' +
+          '<table><tbody>' + rows + '</tbody></table>' +
+          '<div class="box"><strong>Student Evidence Reflection</strong><p>1. How does changing a single base in the coding strand affect mRNA codons and the translated amino acid sequence?<br>________________________________________________________________________</p>' +
+          '<p>2. Which complementary base-pairing rule (A\u2013T / G\u2013C) explains your template strand above?<br>________________________________________________________________________</p></div></body></html>';
+        try {
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            var u = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = u;
+            a.download = 'dna-lab-notebook.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+            if (typeof announceToSR === 'function') announceToSR(t('stem.dna.notebook_exported_sr', 'Downloaded printable DNA Lab Notebook (.html).'));
+            if (typeof addToast === 'function') addToast(t('stem.dna.notebook_exported_toast', 'DNA Lab Notebook (.html) downloaded'), 'success');
+          }
+        } catch (_) {}
+      };
+      var __dnaMainView = h("div", { className: "space-y-3 max-w-7xl mx-auto animate-in fade-in duration-200", "data-dna-tool": true, "data-dna-active-tab": tab, "data-cvd-palette": dnaCvdSafe ? "okabe-ito" : "standard" },
 
         dnaActiveCrisis && h("div", {
           role: "alert",
@@ -6446,8 +7191,9 @@ window.StemLab = window.StemLab || {
 
         // ═══ COMMAND HEADER ═══
         h("div", { className: "dna-command-header" },
-          h("button", { type: "button", onClick: function() { setStemLabTool(null); announceToSR(__alloT('stem.dna.sr_returned_to_tool_grid', 'Returned to tool grid')); }, className: "dna-back-button", 'aria-label': t('stem.dna.back_to_tools', 'Back to tools') },
-            h(ArrowLeft, { size: 18, "aria-hidden": "true" })),
+          (!(ctx && ctx.hostOwnsBack) ? (h("button", { type: "button", onClick: function() { setStemLabTool(null); announceToSR(__alloT('stem.dna.sr_returned_to_tool_grid', 'Returned to tool grid')); }, className: "dna-back-button", 'aria-label': t('stem.dna.back_to_tools', 'Back to tools') },
+            h("svg", { width:20, height:20, viewBox:"0 0 20 20", fill:"none", "aria-hidden":true },
+              h("path", {d:"M17 10H3m6-6-6 6 6 6", stroke:"currentColor", strokeWidth:2, strokeLinecap:"round", strokeLinejoin:"round"})))) : null),
           h("div", { className: "dna-brand-lockup" },
             h("div", { className: "dna-brand-mark", "aria-hidden": "true" },
               h("svg", { viewBox: "0 0 40 40", width: 34, height: 34, "aria-hidden": "true", focusable: "false" },
@@ -6461,8 +7207,7 @@ window.StemLab = window.StemLab || {
             ),
             h("div", { className: "min-w-0" },
               h("div", { className: "dna-kicker-row" },
-                h("span", { className: "dna-subject-badge" }, __alloT('stem.dna.subject_badge', 'Biology · Molecular Genetics')),
-                h("p", { className: "dna-command-kicker" }, __alloT('stem.dna.workbench_kicker', "Molecular biology workbench"))
+                h("span", { className: "dna-subject-badge" }, __alloT('stem.dna.subject_badge', 'Biology · Molecular Genetics'))
               ),
               h("h3", { className: "dna-command-title" }, t('stem.dna.dna_genetics_lab', "DNA / Genetics Lab")),
               h("p", { className: "dna-command-subtitle" }, t('stem.dna.build_replicate_transcribe_translate_m', "Build, copy, read, edit, and explain a living sequence.")),
@@ -6474,10 +7219,10 @@ window.StemLab = window.StemLab || {
               )
             )
           ),
-          h("div", { className: "dna-command-actions" },
+          h("div", { className: "dna-header-status" },
             (tab !== 'challenge' && tab !== 'battle') && (function() {
               var sample = dnaSeq.slice(0, 12);
-              var baseColor = { A: '#10b981', T: '#f59e0b', C: '#0ea5e9', G: '#8b5cf6' };
+              var baseColor = dnaCvdSafe ? BASE_COLORS_CVD : { A: '#10b981', T: '#f59e0b', C: '#0ea5e9', G: '#8b5cf6' };
               var compBase = { A: 'T', T: 'A', C: 'G', G: 'C' };
               return h("svg", { viewBox: "0 0 184 46", width: 184, height: 46, className: "dna-helix-meter", "aria-hidden": "true", focusable: "false" },
                 h("rect", { x: 1, y: 1, width: 182, height: 44, rx: 10, fill: "#0f172a", stroke: "#4c1d95", strokeWidth: 1.2 }),
@@ -6495,33 +7240,67 @@ window.StemLab = window.StemLab || {
                 })
               );
             })(),
+          h("span", { className: "dna-live-status" }, h("i", { "aria-hidden": "true" }), "Sequence ready"),
+            (function() {
+              var dnaXpVal = getStemXP('dnaLab');
+              return h("span", { className: "dna-xp-chip", 'aria-label': __alloAriaFill(__alloT('stem.dna.a11y_of_100_experience_points', '{value} of 100 experience points'), { value: dnaXpVal }) }, "\u2B50 " + dnaXpVal + "/100");
+            })()
+          ),
+          h("div", { className: "dna-command-actions" },
+              h("button", {
+                type: "button",
+                "data-cvd-toggle": "1",
+                "aria-pressed": dnaCvdSafe ? "true" : "false",
+                onClick: function() {
+                  var nextCvd = !dnaCvdSafe;
+                  setDnaCvdSafe(nextCvd);
+                  if (typeof announceToSR === 'function') announceToSR(nextCvd ? t('stem.dna.cvd_on_sr', 'Okabe-Ito colorblind-safe base-pair palette with shape cues enabled.') : t('stem.dna.cvd_off_sr', 'Standard base-pair palette restored.'));
+                },
+                className: "min-h-[44px] rounded-lg border px-3 text-[0.6875rem] font-black " + (dnaCvdSafe ? "border-sky-700 bg-sky-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50")
+              }, (dnaCvdSafe ? '\u2713 ' : '') + t('stem.dna.cvd_palette_btn', 'Colorblind Palette')),
+              h("button", {
+                type: "button",
+                "data-dna-export": "notebook",
+                onClick: exportDnaNotebookHtml,
+                className: "min-h-[44px] rounded-lg border border-violet-300 bg-violet-50 px-3 text-[0.6875rem] font-black text-violet-900 hover:bg-violet-100",
+                'aria-label': t('stem.dna.export_notebook_html_aria', 'Export DNA Lab Notebook as printable HTML')
+              }, '\u2B07 ' + t('stem.dna.export_notebook_html', 'Export Lab Notebook (.html)')),
               h("button", { type: "button", onClick: exportDnaEvidence, className: "min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-[0.6875rem] font-black text-slate-700 hover:bg-slate-50", 'aria-label': t('stem.dna.export_evidence', 'Export DNA evidence summary') }, '\uD83D\uDCC4 Evidence'),
               h("button", { type: "button", id: "dna-report-toggle", onClick: toggleDnaReport, 'aria-expanded': dnaReportOpen, 'aria-controls': dnaReportOpen ? 'dna-lab-report-panel' : undefined, className: "min-h-[44px] rounded-lg border border-amber-300 bg-amber-50 px-3 text-[0.6875rem] font-black text-amber-900 hover:bg-amber-100" }, 'Lab report'),
           h("div", { className: "flex items-center gap-1 rounded-lg border border-slate-300 bg-white p-1", "data-dna-view-mode": dnaFocusMode ? "focus" : "explore", role: "group", "aria-label": __alloT('stem.dna.a11y_dna_lab_view_mode', 'DNA Lab view mode') },
             h("button", { type: "button", onClick: function() { setDnaFocusMode(true); }, className: "rounded-md px-2 py-1 text-[0.625rem] font-black " + (dnaFocusMode ? "bg-violet-700 text-white" : "text-slate-600 hover:bg-slate-100"), "aria-pressed": dnaFocusMode }, "Focus"),
             h("button", { type: "button", onClick: function() { setDnaFocusMode(false); }, className: "rounded-md px-2 py-1 text-[0.625rem] font-black " + (!dnaFocusMode ? "bg-slate-700 text-white" : "text-slate-600 hover:bg-slate-100"), "aria-pressed": !dnaFocusMode }, "Explore")
           ),
-          h("span", { className: "dna-live-status" }, h("i", { "aria-hidden": "true" }), "Sequence ready"),
-            h("span", { className: "dna-xp-chip", 'aria-label': __alloAriaFill(__alloT('stem.dna.a11y_of_100_experience_points', '{value} of 100 experience points'), { value: getStemXP('dnaLab') }) }, "\u2B50 " + getStemXP('dnaLab') + "/100"),
+
             h("button", { type: "button", onClick: function() { setToolSnapshots(function(prev) { return prev.concat([{ id: 'dna-' + Date.now(), tool: 'dnaLab', label: 'DNA: ' + dnaSeq.substring(0, 12) + '...', data: _safeCleanObj(d), timestamp: Date.now() }]); }); addToast('\uD83D\uDCF8 Snapshot saved!', 'success'); }, className: "dna-snapshot-button", 'aria-label': t('stem.dna.snapshot', 'Save DNA snapshot') }, t('stem.dna.snapshot', "\uD83D\uDCF8 Snapshot"))
           )
         ),
 
         // ═══ READING LEVEL ═══
-        h("div", { className: "dna-grade-bar", role: "group", 'aria-label': __alloT('stem.dna.a11y_explanation_reading_level', 'Explanation reading level') },
-          h("span", { className: "dna-grade-label" }, t('stem.dna.grade', "Reading level")),
-          GRADE_BANDS.map(function(gb) {
-            return h("button", {
-              type: "button",
-              key: gb,
-              onClick: function() { upd('dnaGradeOverride', gb); addToast('\uD83C\uDF93 Grade set to ' + gb, 'success'); },
-              className: "dna-grade-option",
-              "data-active": gradeBand === gb ? "true" : "false",
-              'aria-pressed': gradeBand === gb
-            }, gb);
-          }),
-          h("span", { className: "dna-grade-level" },
-            gradeBand === 'K-2' ? '\uD83E\uDDF8 Elementary' : gradeBand === '3-5' ? '\uD83D\uDCDA Upper Elementary' : gradeBand === '6-8' ? '\uD83E\uDD13 Middle School' : '\uD83C\uDF93 High School'
+        h("div", { className: "dna-settings-row" },
+          h("div", { className: "dna-grade-bar", role: "group", 'aria-label': __alloT('stem.dna.a11y_explanation_reading_level', 'Explanation reading level') },
+            h("span", { className: "dna-grade-label" }, t('stem.dna.grade', "Reading level")),
+            GRADE_BANDS.map(function(gb) {
+              return h("button", {
+                type: "button",
+                key: gb,
+                onClick: function() { upd('dnaGradeOverride', gb); addToast('\uD83C\uDF93 Grade set to ' + gb, 'success'); },
+                className: "dna-grade-option",
+                "data-active": gradeBand === gb ? "true" : "false",
+                'aria-pressed': gradeBand === gb
+              }, gb);
+            }),
+            h("span", { className: "dna-grade-level" },
+              gradeBand === 'K-2' ? '\uD83E\uDDF8 Elementary' : gradeBand === '3-5' ? '\uD83D\uDCDA Upper Elementary' : gradeBand === '6-8' ? '\uD83E\uDD13 Middle School' : '\uD83C\uDF93 High School'
+            )
+          ),
+          h("nav", { className: "dna-quick-nav", 'aria-label': t('stem.dna.quick_sections', 'Lab activities') },
+            h('button', { type: 'button', onClick: function(e){showDnaSection(e,'[data-dna-scenario-challenge]');} },
+              t('stem.dna.scenario_jump','Scenario')),
+            h('button', { type: 'button', onClick: function(e){showDnaSection(e,'[data-dna-guided]');} },
+              guidedStarted && !guidedComplete ? dnaStartAction : t('stem.dna.guide_jump','Guided investigation')),
+            !dnaFocusMode && h('button', { type: 'button', onClick: function(e){showDnaSection(e,'.dna-achievements');} },
+              t('stem.dna.achievements_jump','Achievements'))
           )
         ),
 
@@ -6568,12 +7347,55 @@ window.StemLab = window.StemLab || {
             ),
             h("span", { className: "dna-active-tool", style: { borderColor: activeRoute.accent + '44' } },
               h("span", { "aria-hidden": "true" }, activeSubtool.icon),
-              h("span", null, activeSubtool.label)
+              h("span", null, activeSubtool.label + " · " + dnaStartProgress)
             ),
             h("span", { className: "dna-mission-chevron", "aria-hidden": "true" }, "⌄")
           ),
+          // ═══ TOPIC HERO BAND (per-tab) ═══
+          (function() {
+            var TAB_META = {
+              build:      { accent: '#a855f7', soft: 'rgba(168,85,247,0.10)', icon: '\uD83E\uDDEC', title: t('stem.dna.build_a_dna_strand', 'Build a DNA strand'),          hint: t('stem.dna.pick_a_sequence_the_complementary_stra', 'Pick a sequence - the complementary strand fills in via base pairing (A-T, G-C). Real DNA is built like this constantly.') },
+              replicate:  { accent: '#3b82f6', soft: 'rgba(59,130,246,0.10)', icon: '\uD83D\uDD00', title: t('stem.dna.dna_replication', 'DNA replication'),              hint: t('stem.dna.helicase_unwinds_the_helix_dna_polymer', 'Helicase unwinds the helix; DNA polymerase reads each template strand and lays down its complement. Semiconservative - each daughter has one old + one new strand.') },
+              transcribe: { accent: '#0ea5e9', soft: 'rgba(14,165,233,0.10)', icon: '\uD83D\uDCDD', title: t('stem.dna.transcription_dna_mrna', 'Transcription - DNA \u2192 mRNA'), hint: t('stem.dna.rna_polymerase_reads_the_template_stra', 'This lab displays the coding strand, so its mRNA readout matches that strand with U replacing T. In cells, RNA polymerase reads the antiparallel template strand to synthesize RNA 5\u2032\u21923\u2032.') },
+              translate:  { accent: '#22c55e', soft: 'rgba(34,197,94,0.10)',  icon: '\uD83D\uDD2C', title: t('stem.dna.translation_mrna_protein', 'Translation - mRNA \u2192 protein'), hint: t('stem.dna.ribosome_reads_codons_3_bases_at_a_tim', 'Ribosome reads codons (3 bases at a time). Each codon \u2192 one amino acid. The genetic code is read in non-overlapping triplets, no commas.') },
+              mutate:     { accent: '#f59e0b', soft: 'rgba(245,158,11,0.10)', icon: '\uD83E\uDDA0', title: t('stem.dna.mutations', 'Mutations'),                     hint: t('stem.dna.point_mutations_silent_no_protein_chan', 'Substitutions may be synonymous, missense, or nonsense. A coding-region insertion or deletion shifts the frame only when its length is not divisible by three; effects depend on position and biological context.') },
+              crispr:     { accent: '#ef4444', soft: 'rgba(239,68,68,0.10)',  icon: '\u2702\uFE0F',  title: t('stem.dna.crispr_cas9_editing', 'CRISPR-Cas9 editing'),          hint: t('stem.dna.guide_rna_points_cas9_to_a_20_base_tar', 'Real SpCas9 usually uses a 20-nt spacer beside an NGG PAM and cuts about three bases upstream. This compact schematic shows a six-base guide window and simplified repair outcomes.') },
+              protein:    { accent: '#06b6d4', soft: 'rgba(6,182,212,0.10)',  icon: '\uD83E\uDDEA', title: t('stem.dna.protein_structure', 'Protein structure'),            hint: t('stem.dna.primary_sequence_secondary_helix_sheet', 'Primary (sequence) \u2192 secondary (\u03B1-helix, \u03B2-sheet) \u2192 tertiary (3D fold) \u2192 quaternary (multi-subunit). One amino acid swap can break the fold.') },
+              forensics:  { accent: '#8b5cf6', soft: 'rgba(139,92,246,0.10)', icon: '\uD83D\uDD0D', title: t('stem.dna.dna_forensics', 'DNA forensics'),                hint: t('stem.dna.str_profiling_13_20_short_tandem_repea', 'Forensic STR profiles compare many loci. Analysts evaluate data quality and calculate statistical weight using relevant population data; a matching profile alone does not identify how or when DNA was deposited.') },
+              challenge:  { accent: '#fbbf24', soft: 'rgba(251,191,36,0.10)', icon: '\uD83C\uDFAF', title: t('stem.dna.daily_challenge', 'Daily challenge'),              hint: t('stem.dna.a_new_dna_puzzle_every_session_transla', 'A new DNA puzzle every session. Translate, identify the mutation, find the ORF, or solve a forensic case. Streak counter tracks daily wins.') },
+              battle:     { accent: '#dc2626', soft: 'rgba(220,38,38,0.10)',  icon: '\u2694\uFE0F',  title: t('stem.dna.codon_battle', 'Codon battle'),                 hint: t('stem.dna.speed_translation_duel_decode_codons_f', 'Speed-translation duel. Decode codons fast against a timer. Tests whether the genetic code is in your head, not just your reference card.') },
+              learn:      { accent: '#64748b', soft: 'rgba(100,116,139,0.10)', icon: '\uD83D\uDCDA', title: t('stem.dna.reference_glossary', 'Reference + glossary'),         hint: t('stem.dna.codon_table_base_pairing_rules_key_ter', 'Codon table, base-pairing rules, key terms (ORF, intron, exon, promoter, repressor) - the cheat sheet you keep coming back to.') }
+            };
+            var meta = _safeOwnGet(TAB_META, tab, null) || TAB_META.build;
+            var metaInkDark = ({ '#a855f7': '#c4b5fd', '#8b5cf6': '#c4b5fd', '#64748b': '#94a3b8', '#dc2626': '#fca5a5', '#ef4444': '#fca5a5', '#3b82f6': '#93c5fd', '#0ea5e9': '#7dd3fc', '#06b6d4': '#67e8f9', '#22c55e': '#86efac', '#f59e0b': '#fcd34d', '#fbbf24': '#fde68a' })[meta.accent] || meta.accent;
+            // ★ Contrast counts as dark here: this ink lands on the host ground,
+            // which is black in that theme, where the light partners ran ~2.8:1.
+            var metaInk = (!!ctx.isDark || ctx.theme === 'dark' || !!ctx.isContrast) ? metaInkDark : ({
+              '#a855f7': '#7e22ce', '#3b82f6': '#1d4ed8', '#0ea5e9': '#0369a1',
+              '#22c55e': '#15803d', '#f59e0b': '#92400e', '#ef4444': '#b91c1c',
+              '#06b6d4': '#0e7490', '#8b5cf6': '#6d28d9', '#fbbf24': '#854d0e',
+              '#dc2626': '#b91c1c', '#64748b': '#475569'
+            }[meta.accent] || meta.accent);
+            return h('div', {
+              className: 'flex items-center gap-3 flex-wrap px-4 py-3',
+              'data-dna-topic': true,
+              style: {
+                background: !!ctx.isContrast ? '#000000' : ((!!ctx.isDark || ctx.theme === 'dark') ? '#1e293b' : meta.soft),
+                border: '1px solid ' + meta.accent + '55',
+                borderLeft: '4px solid ' + meta.accent
+              }
+            },
+              h('div', { style: { fontSize: 25, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+              h('div', { style: { flex: 1, minWidth: 220 } },
+                h('div', { style: { color: metaInk, fontSize: 8, fontWeight: 950, letterSpacing: '.12em', textTransform: 'uppercase' } }, 'Now exploring'),
+                h('h3', { style: { color: 'var(--allo-stem-text, #172033)', fontSize: 15, fontWeight: 900, margin: '2px 0 0', lineHeight: 1.2 } }, meta.title),
+                h('p', { style: { margin: '3px 0 0', color: 'var(--allo-stem-text-soft, #475569)', fontSize: 10, lineHeight: 1.45 } }, meta.hint)
+              )
+            );
+          })(),
           h("div", { className: "dna-mission-body" },
             h("div", { className: "dna-stat-grid", "aria-label": __alloT('stem.dna.a11y_live_sequence_summary', 'Live sequence summary') },
+                h("p", { className: "dna-command-kicker", style: {gridColumn:"1/-1"} }, __alloT('stem.dna.workbench_kicker', "Molecular biology workbench")),
               [
                 { label: 'Sequence', value: dnaSeq.length + ' bp', sub: gcPercent + '% GC' },
                 { label: 'mRNA', value: fullMRNA.length + ' nt', sub: fullMRNA.substring(0, 9) + (fullMRNA.length > 9 ? '…' : '') },
@@ -6617,197 +7439,48 @@ window.StemLab = window.StemLab || {
                 })
               )
             )
+          ),
+          h("div", {className:"dna-path-coaching"},
+          h("section", { className: "rounded-xl border-2 border-cyan-200 bg-gradient-to-r from-cyan-50 to-sky-50 p-4 shadow-sm", "data-dna-start-here": true, role: "region", "aria-labelledby": "dna-start-here-title" },
+            h("div", { className: "flex flex-wrap items-start justify-between gap-3" },
+              h("div", null,
+                h("div", { className: "text-[0.625rem] font-black uppercase tracking-[0.18em] text-cyan-700" }, "Start here"),
+                h("h4", { id: "dna-start-here-title", className: "mt-1 text-sm font-black text-slate-900" }, dnaStartTitle),
+                h("p", { className: "mt-1 max-w-2xl text-[0.6875rem] leading-relaxed text-slate-700" }, dnaStartDescription)
+              ),
+              h("span", { className: "rounded-full bg-white px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-wide text-cyan-800" }, dnaStartProgress)
+            ),
+            h("ol", { className: "mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5", "data-dna-start-sequence": true, "aria-label": __alloT('stem.dna.a11y_core_dna_workflow', 'Core DNA workflow') },
+              dnaStartSequence.map(function(step, stepIndex) {
+                var state = dnaStartStepState(step);
+                var stateLabel = state === 'current' ? 'Now' : state === 'visited' ? 'Visited' : state === 'next' ? 'Next' : 'Later';
+                return h("li", { key: step.id, className: "rounded-lg border px-2 py-2 " + (state === 'current' ? 'border-cyan-500 bg-cyan-100' : state === 'visited' ? 'border-emerald-200 bg-emerald-50' : state === 'next' ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white'), "data-state": state, "aria-current": state === 'current' ? 'step' : undefined },
+                  h("div", { className: "flex items-center gap-1.5" },
+                    h("span", { className: "grid h-5 w-5 place-items-center rounded-full bg-white text-[0.625rem] font-black text-slate-700", "aria-hidden": "true" }, String(stepIndex + 1)),
+                    h("span", { className: "text-[0.6875rem] font-black text-slate-800" }, step.label)
+                  ),
+                  h("div", { className: "mt-1 text-[0.625rem] font-black uppercase tracking-wide text-slate-700" }, stateLabel)
+                );
+              })
+            ),
+            h("div", { className: "mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-cyan-200 bg-white/80 p-3" },
+              h("span", { className: "text-[0.6875rem] font-bold text-slate-700" }, "Next station: " + (dnaStartTool ? dnaStartTool.label : dnaStartTarget)),
+              h("button", { type: "button", onClick: function() { switchDnaTab(dnaStartTarget); }, className: "rounded-lg bg-cyan-700 px-3 py-2 text-[0.6875rem] font-bold text-white hover:bg-cyan-800" }, dnaStartAction)
+            )
+          ),
+          h("section", { className: "rounded-xl border border-indigo-200 bg-indigo-50/60 p-3", "data-dna-recommendation": true, role: "region", "aria-labelledby": "dna-recommendation-title" },
+            h("div", { className: "flex flex-wrap items-start justify-between gap-3" },
+              h("div", null,
+                h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-indigo-700" }, "Suggested next move"),
+                h("h4", { id: "dna-recommendation-title", className: "mt-1 text-sm font-black text-slate-900" }, dnaRecommendation.title),
+                h("p", { className: "mt-1 max-w-3xl text-[0.6875rem] leading-relaxed text-slate-700" }, dnaRecommendation.reason)
+              ),
+              h("button", { type: "button", onClick: function() { switchDnaTab(dnaRecommendation.target); }, className: "rounded-lg bg-indigo-700 px-3 py-2 text-[0.6875rem] font-black text-white hover:bg-indigo-800" }, dnaRecommendation.action)
+            )
+          )
           )
         ),
 
-        // ═══ ACHIEVEMENTS ═══
-        h("section", { className: "rounded-xl border-2 border-cyan-200 bg-gradient-to-r from-cyan-50 to-sky-50 p-4 shadow-sm", "data-dna-start-here": true, role: "region", "aria-labelledby": "dna-start-here-title" },
-          h("div", { className: "flex flex-wrap items-start justify-between gap-3" },
-            h("div", null,
-              h("div", { className: "text-[0.625rem] font-black uppercase tracking-[0.18em] text-cyan-700" }, "Start here"),
-              h("h4", { id: "dna-start-here-title", className: "mt-1 text-sm font-black text-slate-900" }, dnaStartTitle),
-              h("p", { className: "mt-1 max-w-2xl text-[0.6875rem] leading-relaxed text-slate-700" }, dnaStartDescription)
-            ),
-            h("span", { className: "rounded-full bg-white px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-wide text-cyan-800" }, dnaStartProgress)
-          ),
-          h("ol", { className: "mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5", "data-dna-start-sequence": true, "aria-label": __alloT('stem.dna.a11y_core_dna_workflow', 'Core DNA workflow') },
-            dnaStartSequence.map(function(step, stepIndex) {
-              var state = dnaStartStepState(step);
-              var stateLabel = state === 'current' ? 'Now' : state === 'visited' ? 'Visited' : state === 'next' ? 'Next' : 'Later';
-              return h("li", { key: step.id, className: "rounded-lg border px-2 py-2 " + (state === 'current' ? 'border-cyan-500 bg-cyan-100' : state === 'visited' ? 'border-emerald-200 bg-emerald-50' : state === 'next' ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white'), "data-state": state, "aria-current": state === 'current' ? 'step' : undefined },
-                h("div", { className: "flex items-center gap-1.5" },
-                  h("span", { className: "grid h-5 w-5 place-items-center rounded-full bg-white text-[0.625rem] font-black text-slate-700", "aria-hidden": "true" }, String(stepIndex + 1)),
-                  h("span", { className: "text-[0.6875rem] font-black text-slate-800" }, step.label)
-                ),
-                h("div", { className: "mt-1 text-[0.625rem] font-black uppercase tracking-wide text-slate-700" }, stateLabel)
-              );
-            })
-          ),
-          h("div", { className: "mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-cyan-200 bg-white/80 p-3" },
-            h("span", { className: "text-[0.6875rem] font-bold text-slate-700" }, "Next station: " + (dnaStartTool ? dnaStartTool.label : dnaStartTarget)),
-            h("button", { type: "button", onClick: function() { switchDnaTab(dnaStartTarget); }, className: "rounded-lg bg-cyan-700 px-3 py-2 text-[0.6875rem] font-bold text-white hover:bg-cyan-800" }, dnaStartAction)
-          )
-        ),
-        h("section", { className: "rounded-xl border border-indigo-200 bg-indigo-50/60 p-3", "data-dna-recommendation": true, role: "region", "aria-labelledby": "dna-recommendation-title" },
-          h("div", { className: "flex flex-wrap items-start justify-between gap-3" },
-            h("div", null,
-              h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-indigo-700" }, "Suggested next move"),
-              h("h4", { id: "dna-recommendation-title", className: "mt-1 text-sm font-black text-slate-900" }, dnaRecommendation.title),
-              h("p", { className: "mt-1 max-w-3xl text-[0.6875rem] leading-relaxed text-slate-700" }, dnaRecommendation.reason)
-            ),
-            h("button", { type: "button", onClick: function() { switchDnaTab(dnaRecommendation.target); }, className: "rounded-lg bg-indigo-700 px-3 py-2 text-[0.6875rem] font-black text-white hover:bg-indigo-800" }, dnaRecommendation.action)
-          )
-        ),
-        h("section", { className: "rounded-xl border-2 border-fuchsia-200 bg-gradient-to-br from-fuchsia-50 to-violet-50 p-4 shadow-sm", "data-dna-scenario-challenge": true, role: "region", "aria-labelledby": "dna-scenario-title" },
-          h("div", { className: "flex flex-wrap items-start justify-between gap-3" },
-            h("div", null,
-              h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-fuchsia-700" }, "Inquiry cycle"),
-              h("h4", { id: "dna-scenario-title", className: "mt-1 text-sm font-black text-slate-900" }, "Predict an outcome before running the model"),
-              h("p", { className: "mt-1 max-w-3xl text-[0.6875rem] leading-relaxed text-slate-700" }, gradeText(
-                "First see the exact DNA change. Choose what you think will happen, lock your choice, and then compare it with the model.",
-                "Review the exact DNA edit, choose what you expect, then lock the prediction before the model runs.",
-                "Review the controlled edit, commit to one coding effect, then compare the prediction with molecular evidence.",
-                "Review the specified variant, preregister its expected coding consequence, then evaluate it against the translated evidence."
-              ))
-            ),
-            h("span", { className: "rounded-full bg-white px-2 py-1 text-[0.625rem] font-black text-fuchsia-800", "data-dna-inquiry-credit": "commit-evidence-revision" }, "Inquiry progress: " + dnaScenarioScore + "/3")
-          ),
-          h("p", { className: "mt-2 rounded-lg border border-fuchsia-200 bg-white/80 p-2 text-[0.625rem] font-bold leading-relaxed text-fuchsia-950" }, "Your prediction is a hypothesis, not a graded answer. Progress comes from committing before the run, citing evidence, and revising or strengthening your explanation."),
-          h("ol", { className: "mt-3 grid gap-2 sm:grid-cols-4", "data-dna-scenario-steps": true, "aria-label": __alloT('stem.dna.a11y_scenario_inquiry_progress', 'Scenario inquiry progress') },
-            [
-              { label: "Predict", complete: !!dnaScenarioCommittedPrediction && !dnaScenarioPredictionStale, current: (!dnaScenarioCommittedPrediction || dnaScenarioPredictionStale) && !dnaScenarioRun, hint: "Choose what you expect" },
-              { label: "Run", complete: dnaScenarioRun, current: !!dnaScenarioPrediction && !dnaScenarioPredictionStale && !dnaScenarioRun, hint: "Lock and apply one edit" },
-              { label: "Explain", complete: dnaScenarioRun && dnaEvidenceScore >= 3, current: dnaScenarioRun && dnaEvidenceScore < 3, hint: "Connect the evidence" },
-              { label: "Revise", complete: dnaScenarioComplete, current: dnaScenarioRun && dnaEvidenceScore >= 3 && !dnaScenarioComplete, hint: "Update your thinking" }
-            ].map(function(step, stepIndex) {
-              var stepState = step.complete ? "complete" : step.current ? "current" : "upcoming";
-              return h("li", { key: step.label, className: "rounded-lg border px-3 py-2 " + (stepState === "complete" ? "border-emerald-200 bg-emerald-50" : stepState === "current" ? "border-fuchsia-400 bg-white ring-2 ring-fuchsia-100" : "border-slate-200 bg-white/70"), "data-state": stepState, "aria-current": stepState === "current" ? "step" : undefined },
-                h("div", { className: "flex items-center gap-2" },
-                  h("span", { className: "grid h-6 w-6 place-items-center rounded-full text-[0.625rem] font-black " + (stepState === "complete" ? "bg-emerald-700 text-white" : stepState === "current" ? "bg-fuchsia-700 text-white" : "bg-slate-200 text-slate-600"), "aria-hidden": "true" }, stepState === "complete" ? "\u2713" : String(stepIndex + 1)),
-                  h("div", null,
-                    h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-800" }, step.label),
-                    h("div", { className: "mt-0.5 text-[0.5625rem] font-bold text-slate-500" }, stepState === "complete" ? "Complete" : stepState === "current" ? "Current \u00b7 " + step.hint : step.hint)
-                  )
-                )
-              );
-            })
-          ),
-          h("div", { className: "mt-3 grid gap-3 md:grid-cols-2" },
-            h("label", { htmlFor: "dna-scenario-select", className: "block min-w-0 text-[0.625rem] font-black uppercase tracking-wide text-fuchsia-800" },
-              __alloT('stem.dna.a11y_choose_a_dna_scenario', 'Choose a DNA scenario'),
-              h("select", { id: "dna-scenario-select", "aria-describedby": "dna-scenario-prompt", value: dnaScenarioId, disabled: dnaScenarioRun, onChange: function(e) { selectDnaScenario(e.target.value); }, className: "mt-1 w-full rounded-md border border-fuchsia-500 bg-white px-2 py-2 text-[0.6875rem] font-bold text-slate-700 disabled:cursor-not-allowed disabled:bg-slate-100", "aria-label": __alloT('stem.dna.a11y_choose_a_dna_scenario', 'Choose a DNA scenario') },
-                DNA_SCENARIO_OPTIONS.map(function(option) { return h("option", { key: option.id, value: option.id }, option.label); })
-              )
-            ),
-            h("div", { className: "rounded-lg border border-fuchsia-500 bg-white p-3" },
-              h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-fuchsia-800" }, "Planned change"),
-              h("div", { className: "mt-1 inline-flex rounded-md bg-fuchsia-100 px-2 py-1 font-mono text-[0.6875rem] font-black text-fuchsia-950", "data-dna-scenario-plan": true }, dnaScenarioPlanSummary),
-              h("p", { id: "dna-scenario-prompt", className: "mt-2 text-[0.6875rem] leading-relaxed text-slate-700" }, getDnaScenarioPrompt(dnaScenarioForDisplay, dnaScenarioPreviewPlan))
-            )
-          ),
-          h("fieldset", { disabled: dnaScenarioRun, className: "mt-3 rounded-lg border border-fuchsia-500 bg-white p-3", "aria-describedby": "dna-scenario-prompt" },
-            h("legend", { className: "px-1 text-[0.625rem] font-black uppercase tracking-wide text-fuchsia-800" }, dnaScenarioRun ? "Locked prediction" : "Your prediction"),
-            h("p", { className: "mt-1 text-[0.625rem] leading-relaxed text-slate-600" }, dnaScenarioRun ? "This choice is frozen for the completed trial." : "Choose the description that best matches what you expect. The science term and its meaning are shown together."),
-            h("div", { className: "mt-2 grid gap-2 md:grid-cols-2", role: "radiogroup", "aria-label": __alloT('stem.dna.a11y_predict_the_mutation_effect', 'Predict the mutation effect') },
-              dnaScenarioForDisplay.choices.map(function(choice) {
-                var selected = !dnaScenarioPredictionStale && (dnaScenarioPrediction === choice.value || (dnaScenarioRun && dnaScenarioLockedPrediction === choice.value));
-                return h("label", { key: choice.value, className: "flex cursor-pointer gap-2 rounded-lg border p-3 " + (selected ? "border-fuchsia-600 bg-fuchsia-50 ring-2 ring-fuchsia-100" : "border-slate-200 bg-white hover:border-fuchsia-300") + (dnaScenarioRun ? " cursor-not-allowed" : ""), "data-dna-prediction-choice": choice.value },
-                  h("input", { "aria-describedby": "dna-scenario-prompt dna-scenario-stale", type: "radio", name: "dna-scenario-prediction", value: choice.value, checked: selected, disabled: dnaScenarioRun, onChange: function() { chooseDnaScenarioPrediction(choice.value); }, className: "mt-1 h-4 w-4 accent-fuchsia-700" }),
-                  h("span", { className: "min-w-0" },
-                    h("span", { className: "block text-[0.6875rem] font-black text-slate-900" }, choice.label),
-                    h("span", { className: "mt-1 block text-[0.625rem] leading-relaxed text-slate-600" }, choice.description),
-                    gradeBand === 'K-2' && h("span", { className: "mt-1 block text-[0.5625rem] font-bold text-fuchsia-800" }, "Science word: " + choice.value)
-                  )
-                );
-              })
-            )
-          ),
-          h("p", { id: "dna-scenario-stale", className: "mt-2 text-[0.6875rem] font-bold text-amber-900", role: "status", "aria-live": "polite", "aria-atomic": "true" }, dnaScenarioPredictionStale ? "The DNA changed after this choice. Select a prediction again for the new planned edit. You can choose the same prediction." : ''),
-          h("div", { className: "mt-3 flex flex-wrap items-center gap-2" },
-            h("button", { id: "dna-scenario-run", type: "button", onClick: runDnaScenario, "aria-describedby": "dna-scenario-stale", disabled: dnaScenarioRun || !dnaScenarioPrediction || dnaScenarioPredictionStale, "aria-disabled": dnaScenarioRun || !dnaScenarioPrediction || dnaScenarioPredictionStale ? "true" : "false", className: "rounded-lg bg-fuchsia-700 px-3 py-2 text-[0.6875rem] font-black text-white hover:bg-fuchsia-800 disabled:cursor-not-allowed disabled:opacity-50" }, dnaScenarioRun ? "Prediction locked" : dnaScenarioPrediction ? "Lock prediction and run" : "Choose a prediction first"),
-            dnaScenarioRun && h("button", { id: "dna-scenario-reset", type: "button", onClick: resetDnaScenarioChallenge, className: "rounded-lg border border-slate-500 bg-white px-3 py-2 text-[0.6875rem] font-black text-slate-700 hover:bg-slate-100" }, "Start another prediction")
-          ),
-          dnaScenarioRun && h("div", { className: "mt-3 grid gap-2 sm:grid-cols-3", "data-dna-scenario-result": true, role: "region", "aria-labelledby": "dna-scenario-result-title" },
-            h("h5", { id: "dna-scenario-result-title", tabIndex: -1, className: "sm:col-span-3 text-sm font-black text-slate-900" }, "Compare your prediction with the result"),
-            h("div", { className: "rounded-lg border border-fuchsia-500 bg-white p-3", "data-dna-locked-prediction": true },
-              h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-fuchsia-800" }, "Your locked prediction"),
-              h("div", { className: "mt-1 text-sm font-black text-slate-900" }, dnaScenarioCommittedChoice ? dnaScenarioCommittedChoice.label : dnaScenarioCommittedPrediction),
-              h("p", { className: "mt-1 text-[0.625rem] leading-relaxed text-slate-600" }, dnaScenarioCommittedChoice ? dnaScenarioCommittedChoice.description : "Saved before the model ran.")
-            ),
-            h("div", { className: "rounded-lg border border-fuchsia-500 bg-white p-3" },
-              h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-fuchsia-800" }, "Actual effect"),
-              h("div", { className: "mt-1 text-sm font-black text-slate-900" }, latestMutationEffect || "Calculating"),
-              h("p", { className: "mt-1 text-[0.625rem] leading-relaxed text-slate-600" }, "Use the mutation comparison below to inspect the changed codons and protein output.")
-            ),
-            h("div", { className: "rounded-lg border border-violet-500 bg-white p-3" },
-              h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-violet-800" }, "Evidence checkpoint"),
-              h("div", { className: "mt-1 text-sm font-black text-slate-900" }, dnaEvidenceScore >= 3 ? "Explanation complete" : "Explanation pending"),
-              h("p", { className: "mt-1 text-[0.625rem] leading-relaxed text-slate-600" }, "A full Evidence & Reasoning check records the evidence point."),
-              h("button", { id: "dna-scenario-evidence", type: "button", onClick: openDnaScenarioEvidence, className: "mt-2 rounded-lg border border-violet-600 bg-white px-3 py-2 text-[0.6875rem] font-black text-violet-900 hover:bg-violet-100" }, "Open Evidence & Reasoning")
-            )
-          ),
-          dnaScenarioRun && h("fieldset", { className: "mt-3 rounded-lg border border-violet-500 bg-white p-3", "data-dna-revision": true },
-            h("legend", { id: "dna-scenario-revision-title", tabIndex: -1, className: "px-1 text-[0.625rem] font-black uppercase tracking-wide text-violet-800" }, "Revise from the evidence"),
-            h("p", { className: "text-[0.625rem] leading-relaxed text-slate-600" }, "Choose the honest reflection. None is graded as the correct option; explain what the codon or protein evidence did to your thinking."),
-            h("div", { className: "mt-2 grid gap-2 sm:grid-cols-3", role: "radiogroup", "aria-label": __alloT('stem.dna.a11y_how_the_dna_evidence_affected_your_thinking', 'How the DNA evidence affected your thinking') },
-              [
-                { id: "supported", label: "It strengthened my original explanation" },
-                { id: "revised", label: "It changed my explanation" },
-                { id: "uncertain", label: "I am still uncertain and would test again" }
-              ].map(function(option) {
-                var selected = dnaScenarioRevision === option.id;
-                return h("label", { key: option.id, className: "flex cursor-pointer gap-2 rounded-lg border p-2 text-[0.625rem] font-bold " + (selected ? "border-violet-600 bg-violet-50 text-violet-950" : "border-slate-200 text-slate-700") },
-                  h("input", { type: "radio", name: "dna-scenario-revision", value: option.id, checked: selected, onChange: function() { updMulti({ dnaScenarioRevision: option.id, dnaScenarioComplete: false, dnaScenarioRewarded: dnaScenarioRewarded, dnaScenarioFeedback: '', dnaScenarioScore: Math.min(dnaScenarioScore, 2) }); }, className: "mt-0.5 h-4 w-4 accent-violet-700" }),
-                  h("span", null, option.label)
-                );
-              })
-            ),
-            h("label", { htmlFor: "dna-scenario-revision-reason", className: "mt-3 block text-[0.625rem] font-black text-violet-900" }, "What evidence strengthened or changed your explanation?"),
-            h("textarea", { id: "dna-scenario-revision-reason", "aria-describedby": "dna-scenario-revision-help dna-scenario-revision-status", value: dnaScenarioRevisionReason, maxLength: 500, rows: 3, onChange: function(e) { updMulti({ dnaScenarioRevisionReason: e.target.value.slice(0, 500), dnaScenarioComplete: false, dnaScenarioRewarded: dnaScenarioRewarded, dnaScenarioFeedback: '', dnaScenarioScore: Math.min(dnaScenarioScore, 2) }); }, placeholder: gradeText("I noticed...", "The evidence shows... so now I think...", "The changed codon or protein evidence shows...", "The molecular evidence supports or changes my explanation because..."), className: "mt-1 w-full rounded-lg border border-violet-500 bg-white p-2 text-[0.6875rem] text-slate-800" }),
-            h("p", { id: "dna-scenario-revision-help", className: "mt-2 text-[0.6875rem] leading-relaxed text-slate-700" }, "Choose a reflection and explain the codon or protein evidence in at least " + dnaScenarioRevisionMinimum + " characters, excluding spaces at the start and end. Maximum 500 characters. All three reflections can earn the revision point."),
-            h("p", { id: "dna-scenario-revision-status", className: "mt-1 text-[0.6875rem] font-bold " + (dnaScenarioRevisionReady ? "text-emerald-700" : "text-slate-600"), role: "status", "aria-live": "polite", "aria-atomic": "true" }, dnaScenarioRevisionReady ? "Reflection ready to save." : "Choose a reflection and add a little evidence before saving.")
-          ),
-          h("button", { id: "dna-scenario-save", type: "button", onClick: checkDnaScenarioPrediction, "aria-describedby": dnaScenarioRun ? "dna-scenario-revision-help dna-scenario-revision-status" : undefined, disabled: !dnaScenarioRun || !dnaScenarioRevisionReady, "aria-disabled": dnaScenarioRun && dnaScenarioRevisionReady ? "false" : "true", className: "mt-3 rounded-lg border border-fuchsia-600 bg-white px-3 py-2 text-[0.6875rem] font-black text-fuchsia-900 hover:bg-fuchsia-100 disabled:cursor-not-allowed disabled:opacity-50" }, dnaScenarioComplete ? "Inquiry cycle saved" : "Save comparison and progress"),
-          h("p", { id: "dna-scenario-feedback", className: "mt-2 text-[0.6875rem] leading-relaxed text-slate-700", role: "status", "aria-live": "polite", "aria-atomic": "true" }, dnaScenarioFeedback ? "Inquiry progress " + dnaScenarioScore + " out of 3. " + dnaScenarioFeedback : '')
-        ),        h("details", { className: "rounded-xl border border-violet-200 bg-violet-50/60", open: guidedStarted && !guidedComplete, 'data-dna-guided': true },
-          h("summary", { className: "flex cursor-pointer items-center gap-2 px-3 py-2 text-[0.6875rem] font-black text-violet-900" },
-            h("span", { 'aria-hidden': 'true' }, '\uD83E\uDDED'),
-            h("span", null, 'Guided DNA investigation'),
-            h("span", { className: "ml-auto rounded-full bg-white px-2 py-0.5 text-violet-700" }, guidedComplete ? 'Complete' : guidedStarted ? (guidedStepIndex + 1) + '/' + DNA_GUIDED_STEPS.length : 'Start')
-          ),
-          h("div", { className: "border-t border-violet-200 p-3" },
-            guidedComplete
-              ? h("div", { className: "space-y-2", role: 'status' },
-                  h("p", { className: "m-0 text-[0.75rem] font-bold text-violet-900" }, guidedFeedback || '\uD83C\uDF89 You completed the investigation.'),
-                  h("button", { type: 'button', onClick: beginGuidedInvestigation, className: "rounded-lg bg-violet-600 px-3 py-2 text-[0.6875rem] font-bold text-white hover:bg-violet-700" }, 'Run it again')
-                )
-              : !guidedStarted
-                ? h("div", { className: "flex flex-wrap items-center justify-between gap-3" },
-                    h("p", { className: "m-0 max-w-2xl text-[0.6875rem] leading-relaxed text-slate-700" }, 'Connect four ideas in order: base pairing, strand direction, DNA -> RNA -> protein, and mutation effects. Each checkpoint gives a hint and moves you to the next lab station.'),
-                    h("button", { type: 'button', onClick: beginGuidedInvestigation, className: "rounded-lg bg-violet-600 px-3 py-2 text-[0.6875rem] font-bold text-white hover:bg-violet-700" }, '\u25B6 Begin investigation')
-                  )
-                : h("div", { className: "space-y-2" },
-                    h("div", { className: "flex flex-wrap items-center justify-between gap-2 text-[0.625rem] font-black uppercase tracking-wide text-violet-700" },
-                      h("span", null, 'Checkpoint ' + (guidedStepIndex + 1) + ' of ' + DNA_GUIDED_STEPS.length),
-                      h("span", null, guidedStep.label)
-                    ),
-                    h("p", { className: "m-0 text-[0.75rem] font-bold text-slate-800" }, guidedStep.prompt),
-                    h("div", { className: "flex flex-wrap gap-2", role: 'radiogroup', 'aria-label': guidedStep.prompt },
-                      guidedStep.choices.map(function(choice) {
-                        var selected = guidedSelectedAnswer === choice;
-                        return h("button", { type: 'button', key: choice, role: 'radio', 'aria-checked': selected, tabIndex: selected || (guidedStep.choices.indexOf(guidedSelectedAnswer) < 0 && choice === guidedStep.choices[0]) ? 0 : -1, onKeyDown: navigateDnaRadio, onClick: function() { upd('guidedSelectedAnswer', choice); }, className: "rounded-lg border px-3 py-2 text-[0.6875rem] font-bold " + (selected ? 'border-violet-600 bg-violet-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-violet-100') }, choice);
-                      })
-                    ),
-                    h("div", { className: "flex flex-wrap items-center gap-2" },
-                      h("button", { type: 'button', onClick: function() { checkGuidedAnswer(guidedSelectedAnswer); }, disabled: !guidedSelectedAnswer, className: "rounded-lg bg-slate-800 px-3 py-2 text-[0.6875rem] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50" }, '\u2713 Check answer'),
-                      guidedCurrentResult && guidedCurrentResult.correct && !guidedActionReady && guidedStep.action === 'confirmPairing' && h("button", { type: 'button', onClick: markGuidedAction, className: "rounded-lg bg-amber-700 px-3 py-2 text-[0.6875rem] font-bold text-white hover:bg-amber-700" }, guidedStep.actionText),
-                      guidedCurrentResult && guidedCurrentResult.correct && !guidedActionReady && guidedStep.action !== 'confirmPairing' && h("span", { className: "text-[0.6875rem] font-bold text-amber-800", role: 'status' }, guidedActionInstruction(guidedStep)),
-                      guidedCurrentResult && guidedCurrentResult.correct && guidedActionReady && h("button", { type: 'button', onClick: advanceGuidedInvestigation, className: "rounded-lg bg-emerald-700 px-3 py-2 text-[0.6875rem] font-bold text-white hover:bg-emerald-700" }, guidedStepIndex === DNA_GUIDED_STEPS.length - 1 ? 'Finish investigation' : 'Continue'),
-                      guidedFeedback && h("span", { className: "text-[0.6875rem] font-bold text-slate-700", role: 'status' }, guidedFeedback)
-                    )
-                  )
-          )
-        ),
 
         dnaReportOpen && h("section", { id: "dna-lab-report-panel", className: "rounded-xl border-2 border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-4 shadow-sm", "data-dna-lab-report": true, role: "region", "aria-labelledby": "dna-lab-report-title" },
           h("style", null, [
@@ -6897,67 +7570,8 @@ window.StemLab = window.StemLab || {
             )
           )
         ),
-        !dnaFocusMode && h("details", { className: "dna-achievements" },
-          h("summary", null,
-            h("span", { "aria-hidden": "true" }, "🏆"),
-            h("span", null, "Achievements"),
-            h("span", { className: "dna-achievement-progress" }, earnedBadgeCount + "/" + DNA_BADGES.length)
-          ),
-          h("div", { className: "dna-badge-grid" },
-            DNA_BADGES.map(function(b) {
-              var earned = badges[b.id];
-              return h("div", { key: b.id, className: "dna-badge", "data-earned": earned ? "true" : "false" },
-                h("span", { className: "dna-badge-icon", "aria-hidden": "true" }, b.icon),
-                h("span", null,
-                  h("strong", null, b.label + (earned ? " · Earned" : " · Locked")),
-                  h("small", null, b.desc)
-                )
-              );
-            })
-          )
-        ),
-        // ═══ TOPIC HERO BAND (per-tab) ═══
-        (function() {
-          var TAB_META = {
-            build:      { accent: '#a855f7', soft: 'rgba(168,85,247,0.10)', icon: '\uD83E\uDDEC', title: t('stem.dna.build_a_dna_strand', 'Build a DNA strand'),          hint: t('stem.dna.pick_a_sequence_the_complementary_stra', 'Pick a sequence - the complementary strand fills in via base pairing (A-T, G-C). Real DNA is built like this constantly.') },
-            replicate:  { accent: '#3b82f6', soft: 'rgba(59,130,246,0.10)', icon: '\uD83D\uDD00', title: t('stem.dna.dna_replication', 'DNA replication'),              hint: t('stem.dna.helicase_unwinds_the_helix_dna_polymer', 'Helicase unwinds the helix; DNA polymerase reads each template strand and lays down its complement. Semiconservative - each daughter has one old + one new strand.') },
-            transcribe: { accent: '#0ea5e9', soft: 'rgba(14,165,233,0.10)', icon: '\uD83D\uDCDD', title: t('stem.dna.transcription_dna_mrna', 'Transcription - DNA \u2192 mRNA'), hint: t('stem.dna.rna_polymerase_reads_the_template_stra', 'This lab displays the coding strand, so its mRNA readout matches that strand with U replacing T. In cells, RNA polymerase reads the antiparallel template strand to synthesize RNA 5\u2032\u21923\u2032.') },
-            translate:  { accent: '#22c55e', soft: 'rgba(34,197,94,0.10)',  icon: '\uD83D\uDD2C', title: t('stem.dna.translation_mrna_protein', 'Translation - mRNA \u2192 protein'), hint: t('stem.dna.ribosome_reads_codons_3_bases_at_a_tim', 'Ribosome reads codons (3 bases at a time). Each codon \u2192 one amino acid. The genetic code is read in non-overlapping triplets, no commas.') },
-            mutate:     { accent: '#f59e0b', soft: 'rgba(245,158,11,0.10)', icon: '\uD83E\uDDA0', title: t('stem.dna.mutations', 'Mutations'),                     hint: t('stem.dna.point_mutations_silent_no_protein_chan', 'Substitutions may be synonymous, missense, or nonsense. A coding-region insertion or deletion shifts the frame only when its length is not divisible by three; effects depend on position and biological context.') },
-            crispr:     { accent: '#ef4444', soft: 'rgba(239,68,68,0.10)',  icon: '\u2702\uFE0F',  title: t('stem.dna.crispr_cas9_editing', 'CRISPR-Cas9 editing'),          hint: t('stem.dna.guide_rna_points_cas9_to_a_20_base_tar', 'Real SpCas9 usually uses a 20-nt spacer beside an NGG PAM and cuts about three bases upstream. This compact schematic shows a six-base guide window and simplified repair outcomes.') },
-            protein:    { accent: '#06b6d4', soft: 'rgba(6,182,212,0.10)',  icon: '\uD83E\uDDEA', title: t('stem.dna.protein_structure', 'Protein structure'),            hint: t('stem.dna.primary_sequence_secondary_helix_sheet', 'Primary (sequence) \u2192 secondary (\u03B1-helix, \u03B2-sheet) \u2192 tertiary (3D fold) \u2192 quaternary (multi-subunit). One amino acid swap can break the fold.') },
-            forensics:  { accent: '#8b5cf6', soft: 'rgba(139,92,246,0.10)', icon: '\uD83D\uDD0D', title: t('stem.dna.dna_forensics', 'DNA forensics'),                hint: t('stem.dna.str_profiling_13_20_short_tandem_repea', 'Forensic STR profiles compare many loci. Analysts evaluate data quality and calculate statistical weight using relevant population data; a matching profile alone does not identify how or when DNA was deposited.') },
-            challenge:  { accent: '#fbbf24', soft: 'rgba(251,191,36,0.10)', icon: '\uD83C\uDFAF', title: t('stem.dna.daily_challenge', 'Daily challenge'),              hint: t('stem.dna.a_new_dna_puzzle_every_session_transla', 'A new DNA puzzle every session. Translate, identify the mutation, find the ORF, or solve a forensic case. Streak counter tracks daily wins.') },
-            battle:     { accent: '#dc2626', soft: 'rgba(220,38,38,0.10)',  icon: '\u2694\uFE0F',  title: t('stem.dna.codon_battle', 'Codon battle'),                 hint: t('stem.dna.speed_translation_duel_decode_codons_f', 'Speed-translation duel. Decode codons fast against a timer. Tests whether the genetic code is in your head, not just your reference card.') },
-            learn:      { accent: '#64748b', soft: 'rgba(100,116,139,0.10)', icon: '\uD83D\uDCDA', title: t('stem.dna.reference_glossary', 'Reference + glossary'),         hint: t('stem.dna.codon_table_base_pairing_rules_key_ter', 'Codon table, base-pairing rules, key terms (ORF, intron, exon, promoter, repressor) - the cheat sheet you keep coming back to.') }
-          };
-          var meta = _safeOwnGet(TAB_META, tab, null) || TAB_META.build;
-          var metaInkDark = ({ '#a855f7': '#c4b5fd', '#8b5cf6': '#c4b5fd', '#64748b': '#94a3b8', '#dc2626': '#fca5a5', '#ef4444': '#fca5a5', '#3b82f6': '#93c5fd', '#0ea5e9': '#7dd3fc', '#06b6d4': '#67e8f9', '#22c55e': '#86efac', '#f59e0b': '#fcd34d', '#fbbf24': '#fde68a' })[meta.accent] || meta.accent;
-          // ★ Contrast counts as dark here: this ink lands on the host ground,
-          // which is black in that theme, where the light partners ran ~2.8:1.
-          var metaInk = (!!ctx.isDark || ctx.theme === 'dark' || !!ctx.isContrast) ? metaInkDark : ({
-            '#a855f7': '#7e22ce', '#3b82f6': '#1d4ed8', '#0ea5e9': '#0369a1',
-            '#22c55e': '#15803d', '#f59e0b': '#92400e', '#ef4444': '#b91c1c',
-            '#06b6d4': '#0e7490', '#8b5cf6': '#6d28d9', '#fbbf24': '#854d0e',
-            '#dc2626': '#b91c1c', '#64748b': '#475569'
-          }[meta.accent] || meta.accent);
-          return h('div', {
-            className: 'flex items-center gap-3 flex-wrap px-4 py-3',
-            'data-dna-topic': true,
-            style: {
-              background: meta.soft,
-              border: '1px solid ' + meta.accent + '55',
-              borderLeft: '4px solid ' + meta.accent
-            }
-          },
-            h('div', { style: { fontSize: 25, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-            h('div', { style: { flex: 1, minWidth: 220 } },
-              h('div', { style: { color: metaInk, fontSize: 8, fontWeight: 950, letterSpacing: '.12em', textTransform: 'uppercase' } }, 'Now exploring'),
-              h('h3', { style: { color: 'var(--allo-stem-text, #172033)', fontSize: 15, fontWeight: 900, margin: '2px 0 0', lineHeight: 1.2 } }, meta.title),
-              h('p', { style: { margin: '3px 0 0', color: 'var(--allo-stem-text-soft, #475569)', fontSize: 10, lineHeight: 1.45 } }, meta.hint)
-            )
-          );
-        })(),
+
+
 
         // ═══════════════════════════════════════════
         // BUILD TAB
@@ -6965,7 +7579,8 @@ window.StemLab = window.StemLab || {
         tab === 'build' && h("div", { className: "space-y-4", id: "dna-workspace", role: "tabpanel", 'aria-labelledby': "dna-tab-build", "data-dna-workspace": "build" },
           dnaInstrumentFrame(
             "Live Double Helix",
-            "Click a base on the model or sequence strip to cycle A/T/G/C.",
+            dnaShowGl ? t('stem.dna.turn_hint','Drag to turn. Use the sequence strip below to change a base.')
+              : "Click a base on the model or sequence strip to cycle A/T/G/C.",
             "#a855f7",
             [
               { label: "Sequence", value: dnaSeq.length + " bp", tone: "#a855f7" },
@@ -6973,39 +7588,17 @@ window.StemLab = window.StemLab || {
               { label: "Protein", value: fullProtein.length + " aa", tone: "#06b6d4" }
             ],
             h(React.Fragment, null,
-            h("div", { className: "flex items-center gap-1.5 px-3 pt-2" },
-              h("button", {
-                type: 'button',
-                'data-dna-view': dnaShowGl ? '3d' : '2d',
-                'aria-pressed': dnaShowGl,
-                onClick: function() {
-                  upd('showHelix3d', !dnaShowGl);
-                  announceToSR(dnaShowGl
-                    ? 'Switched to the flat ladder view.'
-                    : 'Switched to the 3D double helix. Turn it to see the major and minor grooves.');
-                },
-                className: "px-3 py-1 text-[0.6875rem] font-bold rounded-lg border transition-colors motion-reduce:transition-none " + (dnaShowGl ? "border-violet-400 bg-violet-600 text-white" : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50")
-              }, dnaShowGl ? '\u{1F9EC} 3D helix' : '≡ Flat ladder'),
-              dnaShowGl && [['Turn left', { rotY: dnaRot.rotY - 25 }], ['Turn right', { rotY: dnaRot.rotY + 25 }],
-                            ['Tilt up', { rotX: Math.max(-88, dnaRot.rotX - 12) }], ['Tilt down', { rotX: Math.min(88, dnaRot.rotX + 12) }]]
-                .map(function(b, i) {
-                  return h("button", {
-                    key: i, type: 'button', 'aria-label': b[0],
-                    onClick: function() { upd('helix3dRot', _safeMerge(dnaRot, b[1])); },
-                    className: "w-7 h-7 text-[0.6875rem] rounded border border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
-                  }, ['◀', '▶', '▲', '▼'][i]);
-                })
-            ),
+
             // 2D ladder — always rendered, and the guaranteed floor. Hidden
             // (not unmounted) while GL is live so its rAF loop, hover/mutate
             // hit-testing and aria-label survive a round trip through 3D.
-            // Both views share one 240px box: the 2D ladder in normal flow, the
+            // Both views share one stage: the 2D ladder in normal flow, the
             // GL canvas absolutely over it. visibility, never display:none —
             // a display:none canvas reports clientWidth 0, and the 2D draw
             // sizes its bases from (width - 80) / seqLen, which goes negative
             // and throws out of createRadialGradient, taking the whole tool
             // down with it.
-            h("div", { className: "relative w-full", 'data-allo-fs-stage': 'true', style: { height: 240 } },
+            h("div", { className: "dna-live-stage relative w-full", 'data-allo-fs-stage': 'true', style: { height: dnaGlLive ? 'clamp(290px, 37vw, 480px)' : 240 } },
               h('button', {
                 type: 'button',
                 'data-allo-fs-btn': 'true',
@@ -7025,15 +7618,46 @@ window.StemLab = window.StemLab || {
                 ref: dnaGlRef,
                 'data-dna-gl': 'true',
                 'data-a11y-static': 'true',
-                style: { position: 'absolute', inset: 0, width: '100%', height: '100%', visibility: dnaGlLive ? 'visible' : 'hidden' }
+                tabIndex: dnaGlLive ? 0 : -1, 'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown + - 0',
+                onKeyDown: dnaCameraKey,
+                onPointerDown: function (e) {
+                  if (!e.isPrimary || e.button !== 0) return;
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  e.currentTarget._dnaDrag = {id:e.pointerId,x:e.clientX,y:e.clientY,az:dnaRot.rotY,el:dnaRot.rotX};
+                },
+                onPointerMove:dragDnaCamera, onPointerUp:finishDnaCamera,
+                onPointerCancel:finishDnaCamera, onLostPointerCapture:finishDnaCamera,
+                style: { touchAction:'pan-y pinch-zoom', cursor:'grab', position: 'absolute', inset: 0, width: '100%', height: '100%', visibility: dnaGlLive ? 'visible' : 'hidden' }
               }),
               dnaShowGl && !dnaGlLive && h("div", { className: "absolute inset-0 flex items-center justify-center text-xs font-bold text-violet-300" }, 'Loading 3D helix…')
             ),
+              h("div", { className: "dna-model-tools" },
+                dnaShowGl && h('div',{className:'dna-model-orbit',role:'group','aria-label':t('stem.dna.camera','Camera')},
+                  [['Turn left', { rotY: dnaRot.rotY - 25 }], ['Turn right', { rotY: dnaRot.rotY + 25 }],
+                   ['Tilt up', { rotX: Math.max(-88, dnaRot.rotX - 12) }], ['Tilt down', { rotX: Math.min(88, dnaRot.rotX + 12) }]]
+                  .map(function(b,i) {
+                    return h('button',{key:i,type:'button','aria-label':b[0],title:b[0],onClick:function(){setDnaCamera(b[1]);}},
+                      h('svg',{width:18,height:18,viewBox:'0 0 18 18','aria-hidden':true},
+                        h('path',{d:'M3 9H15M10 4L15 9 10 14',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinejoin:'round',strokeLinecap:'round',transform:'rotate('+[180,0,-90,90][i]+' 9 9)'})));
+                  }),
+                  h('button',{type:'button','aria-label':t('stem.dna.zoom_out','Zoom out'),disabled:dnaRot.scale<=.55,onClick:function(){dnaZoom(1/1.2);}},'\u2212'),
+                  h('button',{type:'button','aria-label':t('stem.dna.zoom_in','Zoom in'),disabled:dnaRot.scale>=4,onClick:function(){dnaZoom(1.2);}},'+'),
+                  h('button',{type:'button','aria-pressed':!!dnaRot.upright,onClick:function(){setDnaCamera({upright:!dnaRot.upright});}},t('stem.dna.upright','Upright')),
+                  h('button',{type:'button',onClick:function(){setDnaCamera(dnaDefaultCamera);}},t('stem.dna.reset_view','Reset view'))
+                ),
+                h('div',{className:'dna-model-key','aria-hidden':true},['A','T','G','C'].map(function(base){
+                  return h('span',{key:base,style:{borderColor:BASE_COLORS[base]}},base);
+                }))
+              ),
             h("p", { id: 'dna-gl-description', className: 'sr-only' },
-              'A right-handed B-form double helix, about 10.5 base pairs per turn. Use the turn buttons to rotate it. Because the two backbones sit about 140 degrees apart rather than opposite each other, the gap between them is wide on one side (the major groove) and narrow on the other (the minor groove) — an asymmetry the flat ladder view cannot show.')
+              'A right-handed B-form double helix, about 10.5 base pairs per turn. Drag, use the controls or press the arrow keys to turn. Plus and minus zoom. Zero resets the view. Because the two backbones sit about 140 degrees apart rather than opposite each other, the gap between them is wide on one side (the major groove) and narrow on the other (the minor groove) — an asymmetry the flat ladder view cannot show.')
             ),
-            t('stem.dna.dna_helix_visualization', 'DNA helix visualization')
+            t('stem.dna.dna_helix_visualization', 'DNA helix visualization'),
+            h('div', { className: 'dna-model-switch', role: 'group', 'aria-label': t('stem.dna.model_view','Model view') },
+              dnaViewButton(false, t('stem.dna.flat_ladder','Flat ladder')),
+              dnaViewButton(true, t('stem.dna.helix_3d','3D helix')))
           ),
+          h(DnaWave12GraphBar, { React: React, sequence: dnaSeq, mode: 'helix', isDark: !!ctx.isDark || ctx.theme === 'dark', isContrast: !!ctx.isContrast || ctx.theme === 'contrast', announce: announceToSR }),
           h("div", { className: "bg-white rounded-xl border border-slate-400 p-4 space-y-3" },
             h("div", { className: "flex items-center justify-between flex-wrap gap-2" },
               h("div", { className: "flex flex-wrap items-center gap-2" },
@@ -7072,9 +7696,10 @@ window.StemLab = window.StemLab || {
             })(),
             h("div", { className: "flex flex-wrap gap-1", role: "group", "data-dna-sequence": true, 'aria-label': __alloAriaFill(__alloT('stem.dna.a11y_editable', 'Editable {strandLabel}'), { strandLabel: strandLabel }) },
               strandSequence.split('').map(function(base, idx) {
+                var cue = BASE_SHAPE_CUES[base] || '';
                 return h("button", { type: "button", key: idx, onClick: function() { cycleDisplayedBase(idx); },
-                  className: "min-w-11 min-h-11 rounded-lg font-mono font-bold text-white text-sm hover:scale-110 transition-all motion-reduce:transition-none", style: { background: BASE_COLORS[base], color: BASE_TEXT_COLORS[base] || '#ffffff' }, 'aria-label': (dnaStrandView === 'template' ? __alloAriaFill(__alloT('stem.dna.a11y_base_on_template_strand', 'Base {value1}: {base} on template strand'), { value1: idx + 1, base: base }) : __alloAriaFill(__alloT('stem.dna.a11y_base_on_coding_strand', 'Base {value1}: {base} on coding strand'), { value1: idx + 1, base: base }))
-                }, base);
+                  className: "min-w-11 min-h-11 rounded-lg font-mono font-bold text-white text-sm hover:scale-110 transition-all motion-reduce:transition-none", style: { background: activeBaseColors[base], color: activeBaseTextColors[base] || '#ffffff' }, 'aria-label': (dnaStrandView === 'template' ? __alloAriaFill(__alloT('stem.dna.a11y_base_on_template_strand', 'Base {value1}: {base} on template strand'), { value1: idx + 1, base: base }) : __alloAriaFill(__alloT('stem.dna.a11y_base_on_coding_strand', 'Base {value1}: {base} on coding strand'), { value1: idx + 1, base: base }))
+                }, dnaCvdSafe ? (base + ' ' + cue) : base);
               })
             ),
             h("div", { className: "rounded-lg border border-violet-100 bg-violet-50 p-2 text-[0.6875rem] text-slate-700" },
@@ -7086,8 +7711,8 @@ window.StemLab = window.StemLab || {
               h("span", null, "GC: " + Math.round((dnaSeq.split('').filter(function(b) { return b === 'G' || b === 'C'; }).length / Math.max(1, dnaSeq.length)) * 100) + "%"),
               h("span", null, "AT: " + Math.round((dnaSeq.split('').filter(function(b) { return b === 'A' || b === 'T'; }).length / Math.max(1, dnaSeq.length)) * 100) + "%")
             ),
-            h("div", { className: "flex flex-wrap gap-x-4 gap-y-1 text-[0.6875rem] text-slate-600 pt-2 border-t border-slate-100" },
-              ['A', 'T', 'G', 'C'].map(function(b) { var names = { A: 'Adenine', T: 'Thymine', G: 'Guanine', C: 'Cytosine' }; return h("span", { key: b, className: "flex items-center gap-1" }, h("span", { className: "w-3 h-3 rounded-full", style: { background: BASE_COLORS[b] } }), b + "=" + names[b] + " \u2194 " + BASE_COMPLEMENT[b]); })
+            h("div", { className: "flex flex-wrap gap-x-4 gap-y-1 text-[0.6875rem] text-slate-600 pt-2 border-t border-slate-100", "data-dna-base-legend": dnaCvdSafe ? "cvd" : "standard" },
+              ['A', 'T', 'G', 'C'].map(function(b) { var names = { A: 'Adenine', T: 'Thymine', G: 'Guanine', C: 'Cytosine' }; var cue = BASE_SHAPE_CUES[b] || ''; return h("span", { key: b, className: "flex items-center gap-1" }, h("span", { className: "inline-flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-black", "aria-hidden": "true", style: { background: activeBaseColors[b], color: activeBaseTextColors[b] || '#ffffff' } }, dnaCvdSafe ? cue : ''), b + (dnaCvdSafe ? (' (' + cue + ')') : '') + "=" + names[b] + " \u2194 " + BASE_COMPLEMENT[b]); })
             )
           )
         ),
@@ -7116,8 +7741,61 @@ window.StemLab = window.StemLab || {
             h("div", { className: "flex items-center gap-2 flex-wrap", role: "group", "aria-label": __alloT('stem.dna.replicationSpeed', 'Replication speed') },
               h("span", { className: "text-xs text-slate-700" }, 'Speed:'),
               [0.5, 1, 2, 4].map(function(rate) { return h("button", { type: "button", key: rate, "data-dna-repl-speed": rate, "aria-pressed": replSpeed === rate, "aria-label": __alloAriaFill(__alloT('stem.dna.a11y_x_replication_speed', '{rate}x replication speed'), { rate: rate }), onClick: function() { controlDnaReplication('speed', rate); }, className: "px-2 py-1 text-xs font-bold rounded-lg " + (replSpeed === rate ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700') }, rate + 'x'); })
+            ),
+            h("div", { className: "flex items-center gap-1.5 flex-wrap", role: "group", "aria-labelledby": "dna-repl-view-mode-label" },
+              h("span", { id: "dna-repl-view-mode-label", className: "text-xs text-slate-700" }, "Fork view:"),
+              h("button", {
+                type: "button",
+                id: "dna-repl-mode-simple",
+                "data-dna-repl-mode": "simple",
+                "aria-pressed": d.replForkMode !== 'okazaki',
+                onClick: function() { upd('replForkMode', 'simple'); },
+                className: "px-2.5 py-1 text-xs font-bold rounded-lg border " + (d.replForkMode !== 'okazaki' ? 'bg-teal-700 text-white border-teal-700' : 'bg-white text-slate-700 border-slate-300')
+              }, "Paired fork"),
+              h("button", {
+                type: "button",
+                id: "dna-repl-mode-okazaki",
+                "data-dna-repl-mode": "okazaki",
+                "aria-pressed": d.replForkMode === 'okazaki',
+                onClick: function() { upd('replForkMode', 'okazaki'); },
+                className: "px-2.5 py-1 text-xs font-bold rounded-lg border " + (d.replForkMode === 'okazaki' ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-slate-700 border-slate-300')
+              }, "Leading vs. Lagging (Okazaki 5\u2032\u21923\u2032)")
             )
           ),
+          h(DnaWave12GraphBar, { React: React, sequence: replSequence, replStep: replStep, mode: 'replication', isDark: !!ctx.isDark || ctx.theme === 'dark', isContrast: !!ctx.isContrast || ctx.theme === 'contrast', announce: announceToSR }),
+          d.replForkMode === 'okazaki' && (function() {
+            var fragSize = 4;
+            var fragCount = Math.ceil(replStep / fragSize);
+            var okFrags = [];
+            for (var fi = 0; fi < replStep; fi += fragSize) {
+              var endPos = Math.min(replStep, fi + fragSize);
+              okFrags.push({
+                num: okFrags.length + 1,
+                range: (fi + 1) + '\u2013' + endPos,
+                bases: replComplement.substring(fi, endPos),
+                sealed: endPos < replStep
+              });
+            }
+            return h("section", { "data-dna-okazaki-panel": "true", className: "rounded-xl border border-orange-400 bg-orange-50/70 p-3 space-y-2 text-xs text-slate-800" },
+              h("div", { className: "flex flex-wrap items-center justify-between gap-2" },
+                h("h4", { className: "font-black text-orange-900 m-0" }, "Antiparallel Leading vs. Lagging Synthesis (5\u2032 \u2192 3\u2032)"),
+                h("span", { className: "font-mono text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-white border border-orange-300 text-orange-900" },
+                  fragCount + " Okazaki fragment" + (fragCount === 1 ? "" : "s"))
+              ),
+              h("div", { className: "grid gap-2 sm:grid-cols-2" },
+                h("div", { className: "rounded-lg bg-white border border-sky-300 p-2.5" },
+                  h("p", { className: "font-bold text-sky-900 m-0" }, "Leading Strand (Continuous 5\u2032 \u2192 3\u2032)"),
+                  h("p", { className: "text-[0.6875rem] text-slate-700 mt-1 mb-0" }, "Follows helicase smoothly along the 3\u2032 \u2192 5\u2032 lower template: ", h("span", { className: "font-mono font-bold" }, replSequence.substring(0, replStep) || 'awaiting fork'))
+                ),
+                h("div", { className: "rounded-lg bg-white border border-orange-300 p-2.5" },
+                  h("p", { className: "font-bold text-orange-900 m-0" }, "Lagging Strand (Discontinuous 5\u2032 \u2192 3\u2032)"),
+                  h("p", { className: "text-[0.6875rem] text-slate-700 mt-1 mb-0" }, okFrags.length
+                    ? okFrags.map(function(f) { return "Frag " + f.num + " [pos " + f.range + ": RNA primer + " + f.bases + (f.sealed ? ", Ligase sealed" : ", active") + "]"; }).join(" · ")
+                    : "Step or play the fork to watch Primase lay RNA primers and DNA Pol III build Okazaki fragments away from helicase.")
+                )
+              )
+            );
+          })(),
           h("p", { id: "dna-repl-controls-help", className: "text-xs text-slate-700" }, "Copy one base pair advances once and stays paused. Replicate or Resume starts automatic copying; Pause lets you inspect the fork. Reopening this activity keeps it paused. Reset starts with the current DNA. " + (prefersReducedMotion ? "Reduced motion is enabled; use single steps at your own pace." : "There is no time limit for predictions or reflection.")),
           h("p", { id: "dna-repl-status", role: "status", "aria-live": "polite", "aria-atomic": "true", className: "rounded-xl border border-teal-600 bg-white p-3 text-xs font-bold text-slate-800" }, replStatus),
           replValid && (function() {
@@ -7809,14 +8487,17 @@ window.StemLab = window.StemLab || {
               'aria-labelledby': 'dna-degeneracy-heading',
               className: 'rounded-xl border-2 border-emerald-300 bg-white p-4 shadow-sm space-y-3'
             },
-              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
-                h('div', null,
-                  h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-emerald-800' }, tr('stem.dna.deg_kicker', 'Genetic code mathematics')),
-                  h('h4', { id: 'dna-degeneracy-heading', className: 'text-sm font-black text-slate-900 mt-0.5' }, tr('stem.dna.deg_heading', 'Genetic Code Degeneracy & Wobble Tolerance Lab')),
-                  h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, tr('stem.dna.deg_intro', 'Pick any of the 64 mRNA codons to sweep all 9 single-base point mutations. Compare synonymous wobble tolerance across positions 1, 2, and 3, plus transition versus transversion bias.'))
+              h('details', { 'data-dna-degeneracy-details': 'true' },
+                h('summary', { className: 'cursor-pointer text-sm font-black text-slate-900', style: { listStylePosition: 'inside' } },
+                  h('span', { id: 'dna-degeneracy-heading', role: 'heading', 'aria-level': 4 }, tr('stem.dna.deg_heading', 'Genetic Code Degeneracy & Wobble Tolerance Lab')),
+                  ' ',
+                  h('span', { className: 'ml-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-black text-emerald-900' }, degAnalysis.codon + ' → ' + degAnalysis.aa + ' (' + degAnalysis.degeneracyFold + '-fold)')
                 ),
-                h('span', { className: 'rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-900' }, degAnalysis.codon + ' → ' + degAnalysis.aa + ' (' + degAnalysis.degeneracyFold + '-fold)')
-              ),
+                h('div', { className: 'space-y-3 mt-2' },
+                  h('div', null,
+                    h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-emerald-800' }, tr('stem.dna.deg_kicker', 'Genetic code mathematics')),
+                    h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, tr('stem.dna.deg_intro', 'Pick any of the 64 mRNA codons to sweep all 9 single-base point mutations. Compare synonymous wobble tolerance across positions 1, 2, and 3, plus transition versus transversion bias.'))
+                  ),
               h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tr('stem.dna.deg_presets_aria', 'Representative codon presets') },
                 degPresets.map(function(pr) {
                   var active = pr.codon === degAnalysis.codon;
@@ -8013,6 +8694,8 @@ window.StemLab = window.StemLab || {
                   h('p', { className: 'm-0' }, activeDegForecast.explanation)
                 )
               )
+                )
+              )
             );
           })(),
 
@@ -8031,13 +8714,14 @@ window.StemLab = window.StemLab || {
               'aria-labelledby': 'dna-offline-coach-heading',
               className: 'rounded-xl border-2 border-sky-300 bg-white p-4 shadow-sm space-y-3'
             },
-              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
-                h('div', null,
-                  h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-sky-800' }, tr('stem.dna.coach_kicker', 'Deterministic offline trace · no AI required')),
-                  h('h4', { id: 'dna-offline-coach-heading', className: 'text-sm font-black text-slate-900 mt-0.5' }, tr('stem.dna.coach_heading', 'Offline Genetics Coach'))
+              h('details', { 'data-dna-offline-coach-details': 'true' },
+                h('summary', { className: 'cursor-pointer text-sm font-black text-slate-900', style: { listStylePosition: 'inside' } },
+                  h('span', { id: 'dna-offline-coach-heading', role: 'heading', 'aria-level': 4 }, tr('stem.dna.coach_heading', 'Offline Genetics Coach')),
+                  ' ',
+                  h('span', { className: 'ml-1 rounded-full border border-sky-300 bg-sky-50 px-2.5 py-0.5 text-[0.6875rem] font-black text-sky-900' }, coachResult.coding53.length + ' bp · ' + coachResult.gcPct + '% GC · ' + coachResult.proteinLength + ' aa')
                 ),
-                h('span', { className: 'rounded-full border border-sky-300 bg-sky-50 px-2.5 py-1 text-[0.6875rem] font-black text-sky-900' }, coachResult.coding53.length + ' bp · ' + coachResult.gcPct + '% GC · ' + coachResult.proteinLength + ' aa')
-              ),
+                h('div', { className: 'space-y-3 mt-2' },
+                  h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-sky-800' }, tr('stem.dna.coach_kicker', 'Deterministic offline trace · no AI required')),
               h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tr('stem.dna.coach_topics_aria', 'Offline genetics coach quick topics') },
                 coachTopics.map(function(tp) {
                   return h('button', {
@@ -8079,6 +8763,8 @@ window.StemLab = window.StemLab || {
                     h('p', { className: 'm-0 font-bold text-slate-900' }, coachResult.mutationTrace),
                     h('p', { className: 'm-0 text-sky-950' }, coachResult.topicAdvice)
                   )
+                )
+              )
             );
           })()
         ),
@@ -8350,14 +9036,17 @@ window.StemLab = window.StemLab || {
               'aria-labelledby': 'dna-hwe-heading',
               className: 'rounded-xl border-2 border-indigo-300 bg-white p-4 shadow-sm space-y-3'
             },
-              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
-                h('div', null,
-                  h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-indigo-800' }, tr('stem.dna.hwe_kicker', 'Population genetics & allele trajectories')),
-                  h('h4', { id: 'dna-hwe-heading', className: 'text-sm font-black text-slate-900 mt-0.5' }, tr('stem.dna.hwe_heading', 'Hardy-Weinberg Equilibrium & Selection-Drift Lab')),
-                  h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, tr('stem.dna.hwe_intro', 'Explore genotype counts (p², 2pq, q²), rare-recessive carrier shielding (2pq/q² = 2p/q), and deterministic multi-generation selection Δp = pq[p(w_AA−w_Aa) + q(w_Aa−w_aa)] / w̄.'))
+              h('details', { 'data-dna-hwe-details': 'true' },
+                h('summary', { className: 'cursor-pointer text-sm font-black text-slate-900', style: { listStylePosition: 'inside' } },
+                  h('span', { id: 'dna-hwe-heading', role: 'heading', 'aria-level': 4 }, tr('stem.dna.hwe_heading', 'Hardy-Weinberg Equilibrium & Selection-Drift Lab')),
+                  ' ',
+                  h('span', { className: 'ml-1 rounded-full border border-indigo-300 bg-indigo-50 px-2.5 py-0.5 text-[0.6875rem] font-black text-indigo-900' }, regimeLabel)
                 ),
-                h('span', { className: 'rounded-full border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[0.6875rem] font-black text-indigo-900' }, regimeLabel)
-              ),
+                h('div', { className: 'space-y-3 mt-2' },
+                  h('div', null,
+                    h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-indigo-800' }, tr('stem.dna.hwe_kicker', 'Population genetics & allele trajectories')),
+                    h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, tr('stem.dna.hwe_intro', 'Explore genotype counts (p², 2pq, q²), rare-recessive carrier shielding (2pq/q² = 2p/q), and deterministic multi-generation selection Δp = pq[p(w_AA−w_Aa) + q(w_Aa−w_aa)] / w̄.'))
+                  ),
               h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tr('stem.dna.hwe_presets_aria', 'Population genetics scenario presets') },
                 hwePresets.map(function(pr) {
                   return h('button', {
@@ -8506,8 +9195,8 @@ window.StemLab = window.StemLab || {
                   hwe.regime === 'balancing' && hwe.equilibriumP != null && h('text', { x: 286, y: 178, fill: '#fbbf24', fontSize: 8.5, fontWeight: 700 }, '··· p*=' + hwe.equilibriumP.toFixed(2))
                 ),
                 h('div', { className: 'sr-only' },
-                  h('table', null,
-                    h('caption', null, 'Hardy-Weinberg and selection trajectory table over ' + hwe.generations + ' generations'),
+                  h('table', { style: { background: '#0f172a', color: '#f8fafc' } },
+                    h('caption', { style: { background: '#0f172a', color: '#f8fafc' } }, 'Hardy-Weinberg and selection trajectory table over ' + hwe.generations + ' generations'),
                     h('thead', null,
                       h('tr', null,
                         h('th', { scope: 'col' }, 'Generation'),
@@ -8611,6 +9300,8 @@ window.StemLab = window.StemLab || {
                   h('p', { className: 'm-0' }, activeHweForecast.explanation)
                 )
               )
+                )
+              )
             );
           })()
         ),
@@ -8659,9 +9350,63 @@ window.StemLab = window.StemLab || {
                   h("p", { className: "text-[0.6875rem] text-purple-700" }, t('stem.dna.asp_glu', 'Asp, Glu'))
                 )
               ),
-              h("div", { className: "bg-slate-50 rounded-lg p-2 border border-slate-400 mt-1" },
-                h("p", { className: "text-[0.6875rem] font-bold text-slate-600" }, '\u2696\uFE0F Estimated MW: ~' + (fullProtein.length * 110) + ' Da (' + (fullProtein.length * 110 / 1000).toFixed(1) + ' kDa) | Seq: ' + fullProtein.filter(function(p) { return p.aa !== 'Stop'; }).map(function(p) { return (AA_PROPS[p.aa] || {}).abbr || '?'; }).join(''))
-              ),
+              (function() {
+                var mwInfo = pureComputeProteinMW(fullProtein);
+                var fold = pureComputeProteinFold2D(fullProtein);
+                var polyPts = fold.nodes.map(function(nd) { return nd.x + ',' + nd.y; }).join(' ');
+                return h("div", { className: "space-y-3" },
+                  h("div", { "data-dna-protein-fold": "true", className: "rounded-xl border border-indigo-200 bg-slate-950 p-3 space-y-2" },
+                    h("div", { className: "flex flex-wrap items-center justify-between gap-2" },
+                      h("span", { id: "dna-protein-fold-title", className: "text-xs font-black text-indigo-200" }, "2D Hydrophobic-Core Folding Preview (" + fullProtein.length + " aa)"),
+                      h("span", { id: "dna-protein-fold-caption", className: "text-[0.6875rem] text-slate-300" },
+                        "Nonpolar core inward · Polar & charged shell outward" +
+                        (fold.saltBridges.length ? (" · " + fold.saltBridges.length + " salt bridge" + (fold.saltBridges.length === 1 ? "" : "s")) : "") +
+                        (fold.disulfideBonds.length ? (" · " + fold.disulfideBonds.length + " S\u2013S bond" + (fold.disulfideBonds.length === 1 ? "" : "s")) : "")
+                      )
+                    ),
+                    h("svg", {
+                      viewBox: "0 0 280 184",
+                      role: "img",
+                      "aria-labelledby": "dna-protein-fold-title",
+                      "aria-describedby": "dna-protein-fold-caption",
+                      className: "w-full rounded-lg bg-slate-900/90 border border-slate-800",
+                      style: { maxHeight: 200, display: 'block' }
+                    },
+                      h("defs", null,
+                        h("radialGradient", { id: "dna-hp-core-glow", cx: "50%", cy: "50%", r: "50%" },
+                          h("stop", { offset: "0%", stopColor: "#f59e0b", stopOpacity: 0.28 }),
+                          h("stop", { offset: "70%", stopColor: "#f59e0b", stopOpacity: 0.08 }),
+                          h("stop", { offset: "100%", stopColor: "#0f172a", stopOpacity: 0 })
+                        )
+                      ),
+                      h("ellipse", { cx: fold.coreCenter.x, cy: fold.coreCenter.y, rx: fold.coreRadius + 16, ry: (fold.coreRadius + 12) * 0.82, fill: "url(#dna-hp-core-glow)", stroke: "#f59e0b", strokeOpacity: 0.35, strokeDasharray: "4 3" }),
+                      h("text", { x: fold.coreCenter.x, y: 14, textAnchor: "middle", fill: "#93c5fd", fontSize: 8.5, fontWeight: 700 }, "Aqueous Exterior (Polar / Charged)"),
+                      h("text", { x: fold.coreCenter.x, y: fold.coreCenter.y + 3, textAnchor: "middle", fill: "#fcd34d", fontSize: 8, fontWeight: 700, opacity: 0.72 }, "Hydrophobic Core"),
+                      polyPts && h("polyline", { points: polyPts, fill: "none", stroke: "#94a3b8", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", opacity: 0.75 }),
+                      fold.saltBridges.map(function(sb, sbi) {
+                        var a = fold.nodes[sb.from], b = fold.nodes[sb.to];
+                        return h("line", { key: 'sb-' + sbi, x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "#f472b6", strokeWidth: 1.5, strokeDasharray: "2 2" });
+                      }),
+                      fold.disulfideBonds.map(function(db, dbi) {
+                        var a = fold.nodes[db.from], b = fold.nodes[db.to];
+                        return h("line", { key: 'ss-' + dbi, x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "#fde047", strokeWidth: 2 });
+                      }),
+                      fold.nodes.map(function(nd) {
+                        var badgeFill = nd.type === 'nonpolar' ? '#f59e0b' : nd.type === 'polar' ? '#3b82f6' : nd.type === 'positive' ? '#ef4444' : '#a855f7';
+                        return h("g", { key: 'fn-' + nd.idx },
+                          h("circle", { cx: nd.x, cy: nd.y, r: 8.5, fill: badgeFill, stroke: nd.idx === 0 ? '#22c55e' : '#0f172a', strokeWidth: nd.idx === 0 ? 2.2 : 1.3 },
+                            h("title", null, (nd.idx + 1) + ". " + nd.aa + " (" + nd.type + ")")),
+                          h("text", { x: nd.x, y: nd.y + 3, textAnchor: "middle", fill: "#ffffff", fontSize: 8, fontWeight: 800 }, nd.abbr)
+                        );
+                      })
+                    )
+                  ),
+                  h("div", { className: "bg-slate-50 rounded-lg p-2 border border-slate-400 mt-1" },
+                    h("p", { "data-dna-exact-mw": mwInfo.daltons, className: "text-[0.6875rem] font-bold text-slate-700 m-0" },
+                      '\u2696\uFE0F Exact MW: ' + mwInfo.daltons.toFixed(1) + ' Da (' + mwInfo.kilodaltons.toFixed(2) + ' kDa) | Net charge (pH 7.4): ' + (mwInfo.netCharge > 0 ? '+' : '') + mwInfo.netCharge.toFixed(1) + ' | Seq: ' + fullProtein.filter(function(p) { return p.aa !== 'Stop'; }).map(function(p) { return (AA_PROPS[p.aa] || {}).abbr || '?'; }).join(''))
+                  )
+                );
+              })(),
               h("div", { className: "flex gap-3 text-[0.6875rem] text-slate-600 pt-2 border-t flex-wrap" },
                 [{ t: 'nonpolar', c: '#f59e0b', l: 'Nonpolar' }, { t: 'polar', c: '#3b82f6', l: 'Polar' }, { t: 'positive', c: '#ef4444', l: 'Positive (+)' }, { t: 'negative', c: '#a855f7', l: 'Negative (\u2212)' }].map(function(lg) { return h("span", { key: lg.t, className: "flex items-center gap-1" }, h("span", { className: "w-3 h-3 rounded-full", style: { background: lg.c } }), lg.l); })
               ),
@@ -8965,7 +9710,7 @@ window.StemLab = window.StemLab || {
               onClick: function(event) { runForensicGel(event.currentTarget); }, className: 'px-4 py-2 text-sm font-bold bg-cyan-700 text-white rounded-xl shadow-md' }, t('stem.dna.run_gel_electrophoresis', '\u26A1 Run Gel Electrophoresis')),
             forensicGelRun && h('div', { className: 'space-y-3' },
               h('h3', { id: 'dna-forensic-gel-title', tabIndex: -1, className: 'text-sm font-bold text-cyan-900' }, 'Gel results — ' + currentCase.name),
-              h('canvas', { ref: _forensicCanvasRef, style: { width: '100%', height: 240, background: '#eff6ff' }, tabIndex: 0, role: 'img',
+              h('canvas', { ref: _forensicCanvasRef, style: { width: '100%', height: 240, background: '#071125', borderRadius: 10 }, tabIndex: 0, role: 'img',
                 'aria-label': __alloAriaFill(__alloT('stem.dna.a11y_gel_electrophoresis_results_for_reference_fragment_sizes_are', 'Gel electrophoresis results for {name}. Reference: {label}. Fragment sizes are provided in the table.'), { name: currentCase.name, label: currentCase.samples[0].label }), 'aria-describedby': 'dna-forensic-gel-caption' }),
               h('div', { id: 'dna-forensic-fragments', role: 'region', tabIndex: 0, 'aria-labelledby': 'dna-forensic-gel-title', 'aria-describedby': 'dna-forensic-gel-caption', className: 'overflow-x-auto rounded-lg border border-cyan-300 bg-white' },
                 h('table', { className: 'w-full min-w-[420px] text-left text-[0.625rem]' },
@@ -9166,6 +9911,182 @@ window.StemLab = window.StemLab || {
               )
             );
           })
+        ),
+
+        h("section", { className: "rounded-xl border-2 border-fuchsia-200 bg-gradient-to-br from-fuchsia-50 to-violet-50 p-4 shadow-sm", "data-dna-scenario-challenge": true, tabIndex:-1, role: "region", "aria-labelledby": "dna-scenario-title" },
+          h("div", { className: "flex flex-wrap items-start justify-between gap-3" },
+            h("div", null,
+              h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-fuchsia-700" }, "Inquiry cycle"),
+              h("h4", { id: "dna-scenario-title", className: "mt-1 text-sm font-black text-slate-900" }, "Predict an outcome before running the model"),
+              h("p", { className: "mt-1 max-w-3xl text-[0.6875rem] leading-relaxed text-slate-700" }, gradeText(
+                "First see the exact DNA change. Choose what you think will happen, lock your choice, and then compare it with the model.",
+                "Review the exact DNA edit, choose what you expect, then lock the prediction before the model runs.",
+                "Review the controlled edit, commit to one coding effect, then compare the prediction with molecular evidence.",
+                "Review the specified variant, preregister its expected coding consequence, then evaluate it against the translated evidence."
+              ))
+            ),
+            h("span", { className: "rounded-full bg-white px-2 py-1 text-[0.625rem] font-black text-fuchsia-800", "data-dna-inquiry-credit": "commit-evidence-revision" }, "Inquiry progress: " + dnaScenarioScore + "/3")
+          ),
+          h("p", { className: "mt-2 rounded-lg border border-fuchsia-200 bg-white/80 p-2 text-[0.625rem] font-bold leading-relaxed text-fuchsia-950" }, "Your prediction is a hypothesis, not a graded answer. Progress comes from committing before the run, citing evidence, and revising or strengthening your explanation."),
+          h("ol", { className: "mt-3 grid gap-2 sm:grid-cols-4", "data-dna-scenario-steps": true, "aria-label": __alloT('stem.dna.a11y_scenario_inquiry_progress', 'Scenario inquiry progress') },
+            [
+              { label: "Predict", complete: !!dnaScenarioCommittedPrediction && !dnaScenarioPredictionStale, current: (!dnaScenarioCommittedPrediction || dnaScenarioPredictionStale) && !dnaScenarioRun, hint: "Choose what you expect" },
+              { label: "Run", complete: dnaScenarioRun, current: !!dnaScenarioPrediction && !dnaScenarioPredictionStale && !dnaScenarioRun, hint: "Lock and apply one edit" },
+              { label: "Explain", complete: dnaScenarioRun && dnaEvidenceScore >= 3, current: dnaScenarioRun && dnaEvidenceScore < 3, hint: "Connect the evidence" },
+              { label: "Revise", complete: dnaScenarioComplete, current: dnaScenarioRun && dnaEvidenceScore >= 3 && !dnaScenarioComplete, hint: "Update your thinking" }
+            ].map(function(step, stepIndex) {
+              var stepState = step.complete ? "complete" : step.current ? "current" : "upcoming";
+              return h("li", { key: step.label, className: "rounded-lg border px-3 py-2 " + (stepState === "complete" ? "border-emerald-200 bg-emerald-50" : stepState === "current" ? "border-fuchsia-400 bg-white ring-2 ring-fuchsia-100" : "border-slate-200 bg-white/70"), "data-state": stepState, "aria-current": stepState === "current" ? "step" : undefined },
+                h("div", { className: "flex items-center gap-2" },
+                  h("span", { className: "grid h-6 w-6 place-items-center rounded-full text-[0.625rem] font-black " + (stepState === "complete" ? "bg-emerald-700 text-white" : stepState === "current" ? "bg-fuchsia-700 text-white" : "bg-slate-200 text-slate-600"), "aria-hidden": "true" }, stepState === "complete" ? "\u2713" : String(stepIndex + 1)),
+                  h("div", null,
+                    h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-slate-800" }, step.label),
+                    h("div", { className: "mt-0.5 text-[0.5625rem] font-bold text-slate-500" }, stepState === "complete" ? "Complete" : stepState === "current" ? "Current \u00b7 " + step.hint : step.hint)
+                  )
+                )
+              );
+            })
+          ),
+          h("div", { className: "mt-3 grid gap-3 md:grid-cols-2" },
+            h("label", { htmlFor: "dna-scenario-select", className: "block min-w-0 text-[0.625rem] font-black uppercase tracking-wide text-fuchsia-800" },
+              __alloT('stem.dna.a11y_choose_a_dna_scenario', 'Choose a DNA scenario'),
+              h("select", { id: "dna-scenario-select", "aria-describedby": "dna-scenario-prompt", value: dnaScenarioId, disabled: dnaScenarioRun, onChange: function(e) { selectDnaScenario(e.target.value); }, className: "mt-1 w-full rounded-md border border-fuchsia-500 bg-white px-2 py-2 text-[0.6875rem] font-bold text-slate-700 disabled:cursor-not-allowed disabled:bg-slate-100", "aria-label": __alloT('stem.dna.a11y_choose_a_dna_scenario', 'Choose a DNA scenario') },
+                DNA_SCENARIO_OPTIONS.map(function(option) { return h("option", { key: option.id, value: option.id }, option.label); })
+              )
+            ),
+            h("div", { className: "rounded-lg border border-fuchsia-500 bg-white p-3" },
+              h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-fuchsia-800" }, "Planned change"),
+              h("div", { className: "mt-1 inline-flex rounded-md bg-fuchsia-100 px-2 py-1 font-mono text-[0.6875rem] font-black text-fuchsia-950", "data-dna-scenario-plan": true }, dnaScenarioPlanSummary),
+              h("p", { id: "dna-scenario-prompt", className: "mt-2 text-[0.6875rem] leading-relaxed text-slate-700" }, getDnaScenarioPrompt(dnaScenarioForDisplay, dnaScenarioPreviewPlan))
+            )
+          ),
+          h("fieldset", { disabled: dnaScenarioRun, className: "mt-3 rounded-lg border border-fuchsia-500 bg-white p-3", "aria-describedby": "dna-scenario-prompt" },
+            h("legend", { className: "px-1 text-[0.625rem] font-black uppercase tracking-wide text-fuchsia-800" }, dnaScenarioRun ? "Locked prediction" : "Your prediction"),
+            h("p", { className: "mt-1 text-[0.625rem] leading-relaxed text-slate-600" }, dnaScenarioRun ? "This choice is frozen for the completed trial." : "Choose the description that best matches what you expect. The science term and its meaning are shown together."),
+            h("div", { className: "mt-2 grid gap-2 md:grid-cols-2", role: "radiogroup", "aria-label": __alloT('stem.dna.a11y_predict_the_mutation_effect', 'Predict the mutation effect') },
+              dnaScenarioForDisplay.choices.map(function(choice) {
+                var selected = !dnaScenarioPredictionStale && (dnaScenarioPrediction === choice.value || (dnaScenarioRun && dnaScenarioLockedPrediction === choice.value));
+                return h("label", { key: choice.value, className: "flex cursor-pointer gap-2 rounded-lg border p-3 " + (selected ? "border-fuchsia-600 bg-fuchsia-50 ring-2 ring-fuchsia-100" : "border-slate-200 bg-white hover:border-fuchsia-300") + (dnaScenarioRun ? " cursor-not-allowed" : ""), "data-dna-prediction-choice": choice.value },
+                  h("input", { "aria-describedby": "dna-scenario-prompt dna-scenario-stale", type: "radio", name: "dna-scenario-prediction", value: choice.value, checked: selected, disabled: dnaScenarioRun, onChange: function() { chooseDnaScenarioPrediction(choice.value); }, className: "mt-1 h-4 w-4 accent-fuchsia-700" }),
+                  h("span", { className: "min-w-0" },
+                    h("span", { className: "block text-[0.6875rem] font-black text-slate-900" }, choice.label),
+                    h("span", { className: "mt-1 block text-[0.625rem] leading-relaxed text-slate-600" }, choice.description),
+                    gradeBand === 'K-2' && h("span", { className: "mt-1 block text-[0.5625rem] font-bold text-fuchsia-800" }, "Science word: " + choice.value)
+                  )
+                );
+              })
+            )
+          ),
+          h("p", { id: "dna-scenario-stale", className: "mt-2 text-[0.6875rem] font-bold text-amber-900", role: "status", "aria-live": "polite", "aria-atomic": "true" }, dnaScenarioPredictionStale ? "The DNA changed after this choice. Select a prediction again for the new planned edit. You can choose the same prediction." : ''),
+          h("div", { className: "mt-3 flex flex-wrap items-center gap-2" },
+            h("button", { id: "dna-scenario-run", type: "button", onClick: runDnaScenario, "aria-describedby": "dna-scenario-stale", disabled: dnaScenarioRun || !dnaScenarioPrediction || dnaScenarioPredictionStale, "aria-disabled": dnaScenarioRun || !dnaScenarioPrediction || dnaScenarioPredictionStale ? "true" : "false", className: "rounded-lg bg-fuchsia-700 px-3 py-2 text-[0.6875rem] font-black text-white hover:bg-fuchsia-800 disabled:cursor-not-allowed disabled:opacity-50" }, dnaScenarioRun ? "Prediction locked" : dnaScenarioPrediction ? "Lock prediction and run" : "Choose a prediction first"),
+            dnaScenarioRun && h("button", { id: "dna-scenario-reset", type: "button", onClick: resetDnaScenarioChallenge, className: "rounded-lg border border-slate-500 bg-white px-3 py-2 text-[0.6875rem] font-black text-slate-700 hover:bg-slate-100" }, "Start another prediction")
+          ),
+          dnaScenarioRun && h("div", { className: "mt-3 grid gap-2 sm:grid-cols-3", "data-dna-scenario-result": true, role: "region", "aria-labelledby": "dna-scenario-result-title" },
+            h("h5", { id: "dna-scenario-result-title", tabIndex: -1, className: "sm:col-span-3 text-sm font-black text-slate-900" }, "Compare your prediction with the result"),
+            h("div", { className: "rounded-lg border border-fuchsia-500 bg-white p-3", "data-dna-locked-prediction": true },
+              h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-fuchsia-800" }, "Your locked prediction"),
+              h("div", { className: "mt-1 text-sm font-black text-slate-900" }, dnaScenarioCommittedChoice ? dnaScenarioCommittedChoice.label : dnaScenarioCommittedPrediction),
+              h("p", { className: "mt-1 text-[0.625rem] leading-relaxed text-slate-600" }, dnaScenarioCommittedChoice ? dnaScenarioCommittedChoice.description : "Saved before the model ran.")
+            ),
+            h("div", { className: "rounded-lg border border-fuchsia-500 bg-white p-3" },
+              h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-fuchsia-800" }, "Actual effect"),
+              h("div", { className: "mt-1 text-sm font-black text-slate-900" }, latestMutationEffect || "Calculating"),
+              h("p", { className: "mt-1 text-[0.625rem] leading-relaxed text-slate-600" }, "Use the mutation comparison below to inspect the changed codons and protein output.")
+            ),
+            h("div", { className: "rounded-lg border border-violet-500 bg-white p-3" },
+              h("div", { className: "text-[0.625rem] font-black uppercase tracking-wide text-violet-800" }, "Evidence checkpoint"),
+              h("div", { className: "mt-1 text-sm font-black text-slate-900" }, dnaEvidenceScore >= 3 ? "Explanation complete" : "Explanation pending"),
+              h("p", { className: "mt-1 text-[0.625rem] leading-relaxed text-slate-600" }, "A full Evidence & Reasoning check records the evidence point."),
+              h("button", { id: "dna-scenario-evidence", type: "button", onClick: openDnaScenarioEvidence, className: "mt-2 rounded-lg border border-violet-600 bg-white px-3 py-2 text-[0.6875rem] font-black text-violet-900 hover:bg-violet-100" }, "Open Evidence & Reasoning")
+            )
+          ),
+          dnaScenarioRun && h("fieldset", { className: "mt-3 rounded-lg border border-violet-500 bg-white p-3", "data-dna-revision": true },
+            h("legend", { id: "dna-scenario-revision-title", tabIndex: -1, className: "px-1 text-[0.625rem] font-black uppercase tracking-wide text-violet-800" }, "Revise from the evidence"),
+            h("p", { className: "text-[0.625rem] leading-relaxed text-slate-600" }, "Choose the honest reflection. None is graded as the correct option; explain what the codon or protein evidence did to your thinking."),
+            h("div", { className: "mt-2 grid gap-2 sm:grid-cols-3", role: "radiogroup", "aria-label": __alloT('stem.dna.a11y_how_the_dna_evidence_affected_your_thinking', 'How the DNA evidence affected your thinking') },
+              [
+                { id: "supported", label: "It strengthened my original explanation" },
+                { id: "revised", label: "It changed my explanation" },
+                { id: "uncertain", label: "I am still uncertain and would test again" }
+              ].map(function(option) {
+                var selected = dnaScenarioRevision === option.id;
+                return h("label", { key: option.id, className: "flex cursor-pointer gap-2 rounded-lg border p-2 text-[0.625rem] font-bold " + (selected ? "border-violet-600 bg-violet-50 text-violet-950" : "border-slate-200 text-slate-700") },
+                  h("input", { type: "radio", name: "dna-scenario-revision", value: option.id, checked: selected, onChange: function() { updMulti({ dnaScenarioRevision: option.id, dnaScenarioComplete: false, dnaScenarioRewarded: dnaScenarioRewarded, dnaScenarioFeedback: '', dnaScenarioScore: Math.min(dnaScenarioScore, 2) }); }, className: "mt-0.5 h-4 w-4 accent-violet-700" }),
+                  h("span", null, option.label)
+                );
+              })
+            ),
+            h("label", { htmlFor: "dna-scenario-revision-reason", className: "mt-3 block text-[0.625rem] font-black text-violet-900" }, "What evidence strengthened or changed your explanation?"),
+            h("textarea", { id: "dna-scenario-revision-reason", "aria-describedby": "dna-scenario-revision-help dna-scenario-revision-status", value: dnaScenarioRevisionReason, maxLength: 500, rows: 3, onChange: function(e) { updMulti({ dnaScenarioRevisionReason: e.target.value.slice(0, 500), dnaScenarioComplete: false, dnaScenarioRewarded: dnaScenarioRewarded, dnaScenarioFeedback: '', dnaScenarioScore: Math.min(dnaScenarioScore, 2) }); }, placeholder: gradeText("I noticed...", "The evidence shows... so now I think...", "The changed codon or protein evidence shows...", "The molecular evidence supports or changes my explanation because..."), className: "mt-1 w-full rounded-lg border border-violet-500 bg-white p-2 text-[0.6875rem] text-slate-800" }),
+            h("p", { id: "dna-scenario-revision-help", className: "mt-2 text-[0.6875rem] leading-relaxed text-slate-700" }, "Choose a reflection and explain the codon or protein evidence in at least " + dnaScenarioRevisionMinimum + " characters, excluding spaces at the start and end. Maximum 500 characters. All three reflections can earn the revision point."),
+            h("p", { id: "dna-scenario-revision-status", className: "mt-1 text-[0.6875rem] font-bold " + (dnaScenarioRevisionReady ? "text-emerald-700" : "text-slate-600"), role: "status", "aria-live": "polite", "aria-atomic": "true" }, dnaScenarioRevisionReady ? "Reflection ready to save." : "Choose a reflection and add a little evidence before saving.")
+          ),
+          h("button", { id: "dna-scenario-save", type: "button", onClick: checkDnaScenarioPrediction, "aria-describedby": dnaScenarioRun ? "dna-scenario-revision-help dna-scenario-revision-status" : undefined, disabled: !dnaScenarioRun || !dnaScenarioRevisionReady, "aria-disabled": dnaScenarioRun && dnaScenarioRevisionReady ? "false" : "true", className: "mt-3 rounded-lg border border-fuchsia-600 bg-white px-3 py-2 text-[0.6875rem] font-black text-fuchsia-900 hover:bg-fuchsia-100 disabled:cursor-not-allowed disabled:opacity-50" }, dnaScenarioComplete ? "Inquiry cycle saved" : "Save comparison and progress"),
+          h("p", { id: "dna-scenario-feedback", className: "mt-2 text-[0.6875rem] leading-relaxed text-slate-700", role: "status", "aria-live": "polite", "aria-atomic": "true" }, dnaScenarioFeedback ? "Inquiry progress " + dnaScenarioScore + " out of 3. " + dnaScenarioFeedback : '')
+        ),
+        h("details", { className: "rounded-xl border border-violet-200 bg-violet-50/60", open: guidedStarted && !guidedComplete, 'data-dna-guided': true },
+          h("summary", { className: "flex cursor-pointer items-center gap-2 px-3 py-2 text-[0.6875rem] font-black text-violet-900" },
+            h("span", { 'aria-hidden': 'true' }, '\uD83E\uDDED'),
+            h("span", null, 'Guided DNA investigation'),
+            h("span", { className: "ml-auto rounded-full bg-white px-2 py-0.5 text-violet-700" }, guidedComplete ? 'Complete' : guidedStarted ? (guidedStepIndex + 1) + '/' + DNA_GUIDED_STEPS.length : 'Start')
+          ),
+          h("div", { className: "border-t border-violet-200 p-3" },
+            guidedComplete
+              ? h("div", { className: "space-y-2", role: 'status' },
+                  h("p", { className: "m-0 text-[0.75rem] font-bold text-violet-900" }, guidedFeedback || '\uD83C\uDF89 You completed the investigation.'),
+                  h("button", { type: 'button', onClick: beginGuidedInvestigation, className: "rounded-lg bg-violet-600 px-3 py-2 text-[0.6875rem] font-bold text-white hover:bg-violet-700" }, 'Run it again')
+                )
+              : !guidedStarted
+                ? h("div", { className: "flex flex-wrap items-center justify-between gap-3" },
+                    h("p", { className: "m-0 max-w-2xl text-[0.6875rem] leading-relaxed text-slate-700" }, 'Connect four ideas in order: base pairing, strand direction, DNA -> RNA -> protein, and mutation effects. Each checkpoint gives a hint and moves you to the next lab station.'),
+                    h("button", { type: 'button', onClick: beginGuidedInvestigation, className: "rounded-lg bg-violet-600 px-3 py-2 text-[0.6875rem] font-bold text-white hover:bg-violet-700" }, '\u25B6 Begin investigation')
+                  )
+                : h("div", { className: "space-y-2" },
+                    h("div", { className: "flex flex-wrap items-center justify-between gap-2 text-[0.625rem] font-black uppercase tracking-wide text-violet-700" },
+                      h("span", null, 'Checkpoint ' + (guidedStepIndex + 1) + ' of ' + DNA_GUIDED_STEPS.length),
+                      h("span", null, guidedStep.label)
+                    ),
+                    h("p", { className: "m-0 text-[0.75rem] font-bold text-slate-800" }, guidedStep.prompt),
+                    h("div", { className: "flex flex-wrap gap-2", role: 'radiogroup', 'aria-label': guidedStep.prompt },
+                      guidedStep.choices.map(function(choice) {
+                        var selected = guidedSelectedAnswer === choice;
+                        return h("button", { type: 'button', key: choice, role: 'radio', 'aria-checked': selected, tabIndex: selected || (guidedStep.choices.indexOf(guidedSelectedAnswer) < 0 && choice === guidedStep.choices[0]) ? 0 : -1, onKeyDown: navigateDnaRadio, onClick: function() { upd('guidedSelectedAnswer', choice); }, className: "rounded-lg border px-3 py-2 text-[0.6875rem] font-bold " + (selected ? 'border-violet-600 bg-violet-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-violet-100') }, choice);
+                      })
+                    ),
+                    h("div", { className: "flex flex-wrap items-center gap-2" },
+                      h("button", { type: 'button', onClick: function() { checkGuidedAnswer(guidedSelectedAnswer); }, disabled: !guidedSelectedAnswer, className: "rounded-lg bg-slate-800 px-3 py-2 text-[0.6875rem] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50" }, '\u2713 Check answer'),
+                      guidedCurrentResult && guidedCurrentResult.correct && !guidedActionReady && guidedStep.action === 'confirmPairing' && h("button", { type: 'button', onClick: markGuidedAction, className: "rounded-lg bg-amber-700 px-3 py-2 text-[0.6875rem] font-bold text-white hover:bg-amber-700" }, guidedStep.actionText),
+                      guidedCurrentResult && guidedCurrentResult.correct && !guidedActionReady && guidedStep.action !== 'confirmPairing' && h("span", { className: "text-[0.6875rem] font-bold text-amber-800", role: 'status' }, guidedActionInstruction(guidedStep)),
+                      guidedCurrentResult && guidedCurrentResult.correct && guidedActionReady && h("button", { type: 'button', onClick: advanceGuidedInvestigation, className: "rounded-lg bg-emerald-700 px-3 py-2 text-[0.6875rem] font-bold text-white hover:bg-emerald-700" }, guidedStepIndex === DNA_GUIDED_STEPS.length - 1 ? 'Finish investigation' : 'Continue'),
+                      guidedFeedback && h("span", { className: "text-[0.6875rem] font-bold text-slate-700", role: 'status' }, guidedFeedback)
+                    )
+                  )
+          )
+        ),
+        !dnaFocusMode && h("details", { className: "dna-achievements" },
+          h("summary", null,
+            h("span", { "aria-hidden": "true" }, "🏆"),
+            h("span", null, "Achievements"),
+            h("span", { className: "dna-achievement-progress" }, earnedBadgeCount + "/" + DNA_BADGES.length)
+          ),
+          h("div", { className: "dna-badge-grid" },
+            DNA_BADGES.map(function(b) {
+              var earned = badges[b.id];
+              return h("div", { key: b.id, className: "dna-badge", "data-earned": earned ? "true" : "false" },
+                h("span", { className: "dna-badge-icon", "aria-hidden": "true" }, b.icon),
+                h("span", null,
+                  h("strong", null, b.label + (earned ? " · Earned" : " · Locked")),
+                  h("small", null, (!dnaAiAllowed && b.offlineDesc) ? b.offlineDesc : b.desc)
+                )
+              );
+            })
+          )
+        ),
+        h("div", {className:"dna-quick-nav"},
+          h("button",{ type:"button",onClick:function(e){showDnaSection(e,'.dna-tool-tab[aria-selected="true"]');} },
+            t('stem.dna.return_station','Return to station')
+          )
         ),
 
         // SR status

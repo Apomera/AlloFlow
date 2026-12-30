@@ -63,6 +63,7 @@ function _ensureVideoLibraryA11yCss() {
     '[data-video-library="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
     '@media (forced-colors: active) { [data-video-library="true"] [role="dialog"] { border: 1px solid CanvasText !important; } [data-video-library="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-video-library="true"], [data-video-library="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    '@media print { [data-video-library="true"], div.fixed:has(> [data-video-library="true"]) { display: none !important; } }',
     '@media screen {',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-video-library="true"] .allo-docsuite, [data-video-library="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-video-library="true"] :where(div,section,article,aside,header,footer,details,p,code,a,label,span,li)[class*="bg-"]:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-amber-700"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -364,6 +365,22 @@ function VideoLibraryOverlay({ onClose, t }) {
       if (trapStack && trapStack[trapStack.length - 1] !== trap) return;
       if (e.key === 'Escape') {
         if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.tagName === 'SELECT') {
+          try { if (typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
+        }
+        const openDetails = Array.from(dialog.querySelectorAll('details[open]'));
+        if (openDetails.length > 0) {
+          const targetDet = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]')) || openDetails[openDetails.length - 1];
+          if (targetDet && dialog.contains(targetDet)) {
+            targetDet.open = false;
+            const summary = targetDet.querySelector(':scope > summary') || targetDet.querySelector('summary');
+            if (summary && typeof summary.focus === 'function') { try { summary.focus(); } catch (_) {} }
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+        }
         e.preventDefault();
         e.stopPropagation();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
@@ -423,6 +440,37 @@ function VideoLibraryOverlay({ onClose, t }) {
 
   const active = VIDEO_CATALOG.filter((v) => v.id === activeId)[0] || null;
 
+  const handleGroupArrowKeyDown = (e, itemSelector, orientation) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    const key = e.key;
+    const allowH = orientation !== 'vertical';
+    const allowV = orientation !== 'horizontal';
+    if (key !== 'Home' && key !== 'End'
+      && !(allowH && (key === 'ArrowRight' || key === 'ArrowLeft'))
+      && !(allowV && (key === 'ArrowDown' || key === 'ArrowUp'))) return;
+    const container = e.currentTarget;
+    const items = Array.from(container.querySelectorAll(itemSelector)).filter((el) => !el.disabled && !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+    if (items.length < 2) return;
+    const current = e.target?.closest?.(itemSelector);
+    const idx = items.indexOf(current);
+    if (idx < 0) return;
+    let isRtl = false;
+    try {
+      isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(container).direction === 'rtl')
+        || (typeof document !== 'undefined' && (document.documentElement?.dir === 'rtl' || document.body?.dir === 'rtl'));
+    } catch (_) {}
+    const hNext = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const hPrev = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    let nextIdx = idx;
+    if ((allowH && key === hNext) || (allowV && key === 'ArrowDown')) nextIdx = (idx + 1) % items.length;
+    else if ((allowH && key === hPrev) || (allowV && key === 'ArrowUp')) nextIdx = (idx - 1 + items.length) % items.length;
+    else if (key === 'Home') nextIdx = 0;
+    else if (key === 'End') nextIdx = items.length - 1;
+    else return;
+    e.preventDefault();
+    try { items[nextIdx].focus(); } catch (_) {}
+  };
+
   const renderPlayer = (video) => {
     if (failed[video.id]) {
       return (
@@ -469,7 +517,13 @@ function VideoLibraryOverlay({ onClose, t }) {
           )}
         </video>
         <div data-video-library-controls="true" data-help-key="video_library_controls" className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('video_library.skip_controls_group', 'Skip playback time')}>
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            data-video-library-skip-group="true"
+            aria-label={tr('video_library.skip_controls_group', 'Skip playback time')}
+            onKeyDown={(e) => handleGroupArrowKeyDown(e, 'button', 'horizontal')}
+          >
             <button
               type="button"
               data-video-library-rewind="true"
@@ -489,7 +543,13 @@ function VideoLibraryOverlay({ onClose, t }) {
               10s ↻
             </button>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('video_library.playback_speed_group', 'Playback speed')}>
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            data-video-library-speed-group="true"
+            aria-label={tr('video_library.playback_speed_group', 'Playback speed')}
+            onKeyDown={(e) => handleGroupArrowKeyDown(e, 'button', 'horizontal')}
+          >
             <span className="text-xs font-semibold text-slate-700">{tr('video_library.speed_label', 'Speed:')}</span>
             {[0.75, 1, 1.25, 1.5].map((rate) => {
               const selected = playbackRate === rate;
@@ -521,7 +581,7 @@ function VideoLibraryOverlay({ onClose, t }) {
   return (
     <div
       data-video-library="true"
-      className="fixed inset-0 z-[210] flex items-center justify-center p-4"
+      className="no-print print:hidden fixed inset-0 z-[210] flex items-center justify-center p-4"
       style={{ background: 'rgba(15,23,42,0.72)' }}
       role="presentation"
     >
@@ -577,7 +637,11 @@ function VideoLibraryOverlay({ onClose, t }) {
           </p>
 
           {VIDEO_CATALOG.length > 1 && (
-            <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div
+              className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2"
+              data-video-library-catalog="true"
+              onKeyDown={(e) => handleGroupArrowKeyDown(e, 'button', 'both')}
+            >
               {VIDEO_CATALOG.map((video) => (
                 <button
                   key={video.id}
@@ -585,7 +649,7 @@ function VideoLibraryOverlay({ onClose, t }) {
                   onClick={() => setActiveId(video.id)}
                   aria-pressed={activeId === video.id}
                   className={
-                    'min-h-11 rounded-lg border p-3 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' +
+                    'min-h-11 rounded-lg border p-3 text-start transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' +
                     (activeId === video.id
                       ? 'border-indigo-400 bg-indigo-50'
                       : 'border-slate-200 bg-white hover:border-indigo-300')
@@ -618,7 +682,11 @@ function VideoLibraryOverlay({ onClose, t }) {
                   <summary className="min-h-11 cursor-pointer select-none py-2 text-sm font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600">
                     {tr('video_library.transcript', 'Text version')}
                   </summary>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <div
+                    className="mt-2 flex flex-wrap items-center gap-2"
+                    data-video-library-transcript-actions="true"
+                    onKeyDown={(e) => handleGroupArrowKeyDown(e, 'button', 'horizontal')}
+                  >
                     {hasSpeechBackend && (
                       <button
                         type="button"
@@ -639,7 +707,7 @@ function VideoLibraryOverlay({ onClose, t }) {
                       {transcriptCopied ? tr('video_library.copied_transcript', '✓ Copied') : tr('video_library.copy_transcript', '📋 Copy text')}
                     </button>
                   </div>
-                  <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-slate-600">
+                  <ol className="mt-2 list-decimal space-y-1.5 ps-5 text-xs leading-relaxed text-slate-600">
                     {active.transcript.map((line, i) => (
                       <li key={'tr-' + i}>{bt(line)}</li>
                     ))}

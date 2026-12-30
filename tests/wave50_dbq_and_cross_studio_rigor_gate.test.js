@@ -7,6 +7,7 @@
 // 2. Socratic rigor NaN fail-closed fix (scoreToProficiencyBand(NaN) -> 'Beginning').
 // 3. Expanded 30-item Teacher Calibration Benchmark contract.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
@@ -303,7 +304,7 @@ describe('Wave 50 Track A: Socratic NaN fail-closed, 3-host DbqView standardsInp
   it('wires standardsInput into DbqView across all 3 host files and maintains 30-item calibration dataset', () => {
     for (const hostPath of HOST_FILES) {
       const src = readFileSync(hostPath, 'utf8');
-      const idx = src.indexOf('window.AlloModules.DbqView, {');
+      const idx = indexOfOrThrow(src, 'window.AlloModules.DbqView, {', { file: hostPath });
       expect(idx, hostPath).toBeGreaterThan(0);
       const propsSlice = src.slice(idx, idx + 450);
       expect(propsSlice, hostPath).toContain('gradeLevel, standardsInput, t');

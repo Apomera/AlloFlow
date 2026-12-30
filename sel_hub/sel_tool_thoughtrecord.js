@@ -76,6 +76,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
     color: 'purple',
     category: 'inner-work',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _thT = (ctx && ctx.theme) || {};
       var _thHC = !!_thT.isContrast, _thL = !_thHC && !_thT.isDark;
@@ -187,7 +188,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
           { id: 'print', label: 'Print view', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Thought Record sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.thoughtrecord.a11y_thought_record_sections', "Thought Record sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -262,14 +263,14 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
           { label: 'Balanced', done: !!(draft.balanced && String(draft.balanced).trim()) },
           { label: 'Re-rate', done: current !== 50 }
         ];
-        return h('section', { className: 'no-print', 'aria-label': 'Thought Record workspace summary',
+        return h('section', { className: 'no-print', 'aria-label': __alloT('sel.thoughtrecord.a11y_thought_record_workspace_summary', "Thought Record workspace summary"),
           style: { padding: 14, borderRadius: 12, background: _thHC ? '#000000' : (_thL ? '#f5f3ff' : 'linear-gradient(135deg, rgba(124,58,237,0.16) 0%, rgba(15,23,42,0.62) 70%)'), border: '1px solid ' + (_thHC ? '#ffff00' : 'rgba(167,139,250,0.34)'), marginBottom: 14 } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 } },
             h('div', { style: { flex: 1, minWidth: 220 } },
               h('div', { style: { fontSize: 12, color: _thFg('#c4b5fd'), fontWeight: 900, textTransform: 'uppercase', marginBottom: 2 } }, 'Thought lab'),
               h('div', { style: { fontSize: 13, color: _thFg('#e2e8f0'), lineHeight: 1.55 } }, 'Start with facts, test the thought, then check whether the feeling shifted.')
             ),
-            h('button', { type: 'button', onClick: function() { goto('past'); }, 'aria-label': 'Past records — view saved thought records',
+            h('button', { type: 'button', onClick: function() { goto('past'); }, 'aria-label': __alloT('sel.thoughtrecord.a11y_past_records_view_saved_thought_records', "Past records — view saved thought records"),
               style: { padding: '8px 12px', borderRadius: 8, border: '1px solid ' + _thBd('#a78bfa'), background: _thHC ? '#000000' : 'rgba(167,139,250,0.14)', color: _thFg('#e9d5ff'), cursor: 'pointer', fontWeight: 800, fontSize: 12 } },
               'Past records')
           ),
@@ -335,7 +336,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
             h('textarea', { id: 'tr-situation', value: draft.situation,
               onChange: function(e) { setDraft({ situation: e.target.value }); },
               onBlur: function(e) { scanThoughtText(e.target.value); },
-              placeholder: 'e.g. In math class on Tuesday, my friend laughed when I got the problem wrong.',
+              placeholder: __alloT('sel.thoughtrecord.a11y_e_g_in_math_class_on_tuesday_my_friend_laughed_when_i_go', "e.g. In math class on Tuesday, my friend laughed when I got the problem wrong."),
               style: textareaStyle }),
             'tr-situation'
           ),
@@ -347,7 +348,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
               h('input', { id: 'tr-emotion1', type: 'text', value: draft.emotion1,
                 onChange: function(e) { setDraft({ emotion1: e.target.value }); },
                 onBlur: function(e) { scanThoughtText(e.target.value); },
-                placeholder: 'e.g. embarrassed',
+                placeholder: __alloT('sel.thoughtrecord.a11y_e_g_embarrassed', "e.g. embarrassed"),
                 style: inputStyle }),
               h('div', { style: { marginTop: 10, display: 'flex', alignItems: 'center', gap: 10 } },
                 h('label', { htmlFor: 'tr-emotion1-rating', style: { fontSize: 12, color: _thFg('#94a3b8'), minWidth: 90 } }, 'Intensity:'),
@@ -367,7 +368,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
             h('textarea', { id: 'tr-thought', value: draft.thought,
               onChange: function(e) { setDraft({ thought: e.target.value }); },
               onBlur: function(e) { scanThoughtText(e.target.value); },
-              placeholder: 'e.g. Everyone in class thinks I am dumb.',
+              placeholder: __alloT('sel.thoughtrecord.a11y_e_g_everyone_in_class_thinks_i_am_dumb', "e.g. Everyone in class thinks I am dumb."),
               style: textareaStyle }),
             'tr-thought'
           ),
@@ -378,7 +379,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
             h('textarea', { id: 'tr-evfor', value: draft.evidenceFor,
               onChange: function(e) { setDraft({ evidenceFor: e.target.value }); },
               onBlur: function(e) { scanThoughtText(e.target.value); },
-              placeholder: 'e.g. I have struggled with this unit. One person did laugh.',
+              placeholder: __alloT('sel.thoughtrecord.a11y_e_g_i_have_struggled_with_this_unit_one_person_did_laugh', "e.g. I have struggled with this unit. One person did laugh."),
               style: textareaStyle }),
             'tr-evfor'
           ),
@@ -389,7 +390,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
             h('textarea', { id: 'tr-evagainst', value: draft.evidenceAgainst,
               onChange: function(e) { setDraft({ evidenceAgainst: e.target.value }); },
               onBlur: function(e) { scanThoughtText(e.target.value); },
-              placeholder: 'e.g. Other people got problems wrong too. My friend laughs at everyone, not just me. The teacher said the unit is hard.',
+              placeholder: __alloT('sel.thoughtrecord.a11y_e_g_other_people_got_problems_wrong_too_my_friend_laughs', "e.g. Other people got problems wrong too. My friend laughs at everyone, not just me. The teacher said the unit is hard."),
               style: textareaStyle }),
             'tr-evagainst'
           ),
@@ -420,7 +421,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
             h('textarea', { id: 'tr-balanced', value: draft.balanced,
               onChange: function(e) { setDraft({ balanced: e.target.value }); },
               onBlur: function(e) { scanThoughtText(e.target.value); },
-              placeholder: 'e.g. I did get one problem wrong and one person laughed. That does not mean everyone thinks I am dumb; it means this unit is hard and one person reacted that way. I am still learning.',
+              placeholder: __alloT('sel.thoughtrecord.a11y_e_g_i_did_get_one_problem_wrong_and_one_person_laughed_t', "e.g. I did get one problem wrong and one person laughed. That does not mean everyone thinks I am dumb; it means this unit is hard and one person reacted that way. I am still learning."),
               style: textareaStyle }),
             'tr-balanced'
           ),
@@ -442,7 +443,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
           h('div', { style: { display: 'flex', gap: 10, marginTop: 8, flexWrap: 'wrap' } },
             h('button', { type: 'button', onClick: saveEntry, style: { padding: '10px 22px', borderRadius: 10, border: _thHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _thHC ? '#000000' : 'linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%)', color: _thFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '✓ Save this record'),
-            h('button', { type: 'button', onClick: clearDraft, 'aria-label': 'Clear and start over',
+            h('button', { type: 'button', onClick: clearDraft, 'aria-label': __alloT('sel.thoughtrecord.a11y_clear_and_start_over', "Clear and start over"),
               style: { padding: '10px 22px', borderRadius: 10, border: '1px solid ' + _thBd('#475569'), background: _thBg('#1e293b'), color: _thFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, 'Clear')
           ),
 
@@ -526,7 +527,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
               h('strong', null, '🖨 Print preview. '),
               'Use your browser\'s print dialog to print or save as PDF.'),
             h('button', { type: 'button', onClick: printNow, style: { padding: '8px 18px', borderRadius: 8, border: _thHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _thHC ? '#000000' : 'linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%)', color: _thFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('past'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('past'); }, 'aria-label': __alloT('sel.thoughtrecord.a11y_back', "Back"),
               style: { padding: '8px 18px', borderRadius: 8, border: '1px solid ' + _thBd('#475569'), background: _thBg('#1e293b'), color: _thFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -651,7 +652,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
       else if (view === 'about') body = renderAbout();
       else body = renderNew();
 
-      return h('div', { 'data-sel-thoughtrecord': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'CBT Thought Record' },
+      return h('div', { 'data-sel-thoughtrecord': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.thoughtrecord.a11y_cbt_thought_record', "CBT Thought Record") },
         h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-thoughtrecord], [data-sel-thoughtrecord] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         header(),
         navTabs(),

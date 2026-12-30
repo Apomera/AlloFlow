@@ -20,6 +20,8 @@ export async function mount(harness: GlHarness, page: Page, species: string, opt
     flightShowWingtipPath: true, flightShowAnatomy: species !== 'monarch', flightStudyRegion: species === 'monarch' ? 'whole-wing' : 'primaries',
     flightStudyObservationOpen: true, flightWingStep: 13, flightStudyYaw: 0, flightStudyPitch: 60, flightStudyZoom: 1, ...options.extra } },
     'document.querySelector(".migration-flight-stage")?.getAttribute("data-flight-ready")==="true"');
+  // The notebook and the challenges sit in one closed fold under the scene.
+  await page.locator('[data-flight-lab]').evaluateAll(folds => folds.forEach(fold => { (fold as HTMLDetailsElement).open = true; }));
   await page.evaluate(dark => {
     const w = window as any, rec = w.__glCanvas().rec, original = rec.scene.onBeforeRender;
     rec.scene.onBeforeRender = function(renderer: any, scene: any, camera: any, ...rest: any[]) { rec.camera = camera; if (original) original.call(this, renderer, scene, camera, ...rest); };
@@ -83,3 +85,9 @@ export async function accessibility(page: Page) {
   expect(result.violations).toEqual([]); expect(result.errors).toEqual([]); expect(errors.get(page)).toEqual([]); expect(result.scrollWidth).toBe(result.width); return result;
 }
 export async function capture(page: Page, path: string, locator = stage(page)) { await locator.scrollIntoViewIfNeeded(); const box = await locator.boundingBox(); expect(box).not.toBeNull(); expect(box!.width).toBeGreaterThan(270); expect(box!.height).toBeGreaterThan(100); await locator.screenshot({ path }); return box; }
+
+// Less-used 3D controls, the scene guide, the model notes and the notebook start closed. A check
+// that works inside them opens them first, as a learner would.
+export async function openFolds(page: Page) {
+  await page.locator('[data-flight-lab],[data-flight-more],[data-scene-guide-details],[data-scene-instructions],.migration-flight-model-note').evaluateAll(folds => folds.forEach(fold => { (fold as HTMLDetailsElement).open = true; }));
+}

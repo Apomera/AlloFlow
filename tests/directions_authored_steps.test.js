@@ -59,6 +59,28 @@ describe('authored directions steps in a lesson route', () => {
     expect(result.viewProps.recommendationView.nextId).toBe('notes');
   });
 
+  it('separates lesson ordering from linked goals while filtering stale, duplicate and teacher-only references', () => {
+    const item = { id:'guide', type:'directions', data:{
+      body:'Read first.',
+      resourceOrder:['teacher','unavailable','read','read','guide','terms','__proto__'].map(resourceRef => ({ resourceRef })),
+      objectives:[{ id:'practice', kind:'game', resourceRef:'terms', gameType:'memory', label:'Play Memory' }]
+    } };
+    const history = [item, { id:'extra', type:'image' }, { id:'teacher', type:'lesson-plan' },
+      { id:'terms', type:'glossary' }, { id:'read', type:'simplified' }];
+    const props = () => adapter({ item, history, progress:{}, signals:{}, t:() => '' }).viewProps;
+    expect(props().orderedIds).toEqual(['read','terms']);
+    expect(props().stationViews.map(s => s.id)).toEqual(['read','terms','extra']);
+    expect(props().recommendationView.nextId).toBe('terms');
+    expect(props().goalViews[0]).toMatchObject({ resourceRef:'terms', gameType:'memory', done:false });
+    item.data.objectives = [];
+    expect(props().recommendationView.nextId).toBe('read');
+    history.push({ id:'read', type:'simplified' });
+    expect(props().orderedIds).toEqual(['terms']);
+    item.data.resourceOrder = [{ resourceRef:'unavailable' }];
+    expect(props().orderedIds).toEqual([]);
+    expect(props().recommendationView.nextId).toBe('');
+  });
+
   it('keeps all three host adapters synchronized without changing the presentation module', () => {
     for (const file of ['desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
       const mirror = read(file);

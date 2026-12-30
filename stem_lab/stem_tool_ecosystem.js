@@ -20,6 +20,7 @@ window.StemLab = window.StemLab || {
 if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegistered && window.StemLab.isRegistered('ecosystem'))) {
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-ecosystem-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-ecosystem-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"ecosystem\"],[data-stem-tool-shell=\"ecosystem\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"ecosystem\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"ecosystem\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"ecosystem\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"ecosystem\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"ecosystem\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"ecosystem\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"ecosystem\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   (function() {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-stem-motion-reduce-css')) return;
@@ -544,7 +545,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // Species accent as text. Dark is the base because an unthemed host falls back
       // to the dark canvas; .theme-default puts the authored colour back.
       '.eco-accent { color: var(--eco-acc-dark, currentColor); }',
-      ':root:not(.theme-dark):not(.theme-contrast) .eco-accent, .theme-default .eco-accent, .theme-light .eco-accent { color: var(--eco-acc-light, currentColor); }',
+      ':root:not(.dark):not(.theme-dark):not(.theme-contrast) .eco-accent, .theme-default .eco-accent, .theme-light .eco-accent { color: var(--eco-acc-light, currentColor); }',
+      '.dark .eco-accent, .theme-dark .eco-accent { color: var(--eco-acc-dark, currentColor); }',
       // The deep-dive panel hardcodes a dark gradient in every theme, so its accent
       // never switches.
       '.eco-accent-fixed { color: var(--eco-acc-dark, currentColor); }',
@@ -5355,7 +5357,7 @@ function createVigilanceTraceAnnotation(T,scene,geometry,materials,groundHeight)
           h('p',{'data-efw-moment-state':'true'},h('strong',null,currentMoment.state),' · sampled from time '+(currentMoment.start/10).toFixed(1)+' to '+(currentMoment.end/10).toFixed(1)),
           h('details',{'data-efw-action-samples':'true'},h('summary',null,'Inspect individual samples'),
             h('p',{'data-efw-action-sample-position':'true'},'Sample '+(props.cursor-currentMoment.start+1)+' of '+(currentMoment.end-currentMoment.start+1)+' · time '+(props.cursor/10).toFixed(1)),
-            h('label',{style:{display:'block'}},'Position within this behavior',h('input',{type:'range',min:currentMoment.start,max:currentMoment.end,step:1,value:props.cursor,disabled:currentMoment.start===currentMoment.end,'aria-label':__alloT('stem.ecosystem.position_within_this_behavior','Position within this behavior'),'aria-valuetext':'Sample '+(props.cursor-currentMoment.start+1)+' of '+(currentMoment.end-currentMoment.start+1)+' at time '+(props.cursor/10).toFixed(1),style:{width:'100%',minWidth:0},onChange:function(e){inspectActionSample(Number(e.target.value));}})),
+            h('label',{style:{display:'block'}},'Position within this behavior',h('input',{type:'range',min:currentMoment.start,max:currentMoment.end,step:1,value:props.cursor,disabled:currentMoment.start===currentMoment.end,'aria-label':__alloT('stem.ecosystem.position_within_this_behavior','Position within this behavior'),'aria-valuetext':__alloT('stem.ecosystem.a11y_sample_at_time_vt','Sample {current} of {total} at time {time}').replace('{current}',props.cursor-currentMoment.start+1).replace('{total}',currentMoment.end-currentMoment.start+1).replace('{time}',(props.cursor/10).toFixed(1)),style:{width:'100%',minWidth:0},onChange:function(e){inspectActionSample(Number(e.target.value));}})),
             h('div',{className:'efw-row'},
               h('button',{type:'button',className:'efw-moment-nav',disabled:props.cursor<=currentMoment.start,onClick:function(){inspectActionSample(props.cursor-1);}},'Previous sample'),
               h('button',{type:'button',className:'efw-moment-nav',disabled:props.cursor>=currentMoment.end,onClick:function(){inspectActionSample(props.cursor+1);}},'Next sample')),
@@ -5397,7 +5399,7 @@ function createVigilanceTraceAnnotation(T,scene,geometry,materials,groundHeight)
         h('button', { type: 'button', onClick: function() { cameraControls.current.tiltBy(0.12); } }, 'Raise view'),
         h('button', { type: 'button', onClick: function() { cameraControls.current.tiltBy(-0.12); } }, 'Lower view'),
         h('button', { type: 'button', onClick: function() { setOrbit(0.65); setObservationElevation(0.42); setZoom(19); setLift(0); setCameraMode('habitat');setIsolate(false);setShowTrail(false);setShowInteraction(false);setCameraTracking('steady');setRepresentative({id:props.focus,index:0}); } }, 'Reset camera'),
-        h('label', { style: { flex: '1 1 180px' } }, 'Camera distance', h('input', { type: 'range', min: 8, max: 30, value: zoom, step: 'any', 'aria-label': __alloT('stem.ecosystem.meadow_camera_distance','Meadow camera distance'), 'aria-valuetext': Number(zoom).toFixed(1) + ' camera units', onChange: function(e) { setZoom(Number(e.target.value)); } }))),
+        h('label', { style: { flex: '1 1 180px' } }, 'Camera distance', h('input', { type: 'range', min: 8, max: 30, value: zoom, step: 'any', 'aria-label': __alloT('stem.ecosystem.meadow_camera_distance','Meadow camera distance'), 'aria-valuetext': __alloT('stem.ecosystem.a11y_camera_units_vt', '{value} camera units').replace('{value}', Number(zoom).toFixed(1)), onChange: function(e) { setZoom(Number(e.target.value)); } }))),
       h('div', { className: 'efw-meadow-species', role: 'group', 'aria-label': __alloT('stem.ecosystem.meadow_species_selection','Meadow species selection') }, ECO_WEB_SPECIES.filter(function(sp){return !sp.optional||props.config.enabled[sp.id];}).map(function(sp) { return h('button', { type: 'button', key: sp.id, 'aria-pressed': props.focus === sp.id, onClick: function() { props.onFocus(sp.id); } }, sp.icon + ' ' + sp.name, h('strong', { style: { display: 'block' } }, props.config.enabled[sp.id] ? ecoWebFormat(sample[sp.id]) + ' biomass' : 'Not included')); })),
       !props.result && !reduced && status === 'ready' && h('div', { className: 'efw-row', 'data-efw-live-preview': 'true' },
         h('button', { type: 'button', 'aria-pressed': previewing, onClick: function() { setPreviewing(!previewing); } }, previewing ? 'Stop live behavior' : 'Watch live behavior'),
@@ -5699,7 +5701,7 @@ function ecoMeadowMovementEvidence(study,branch,state,footfallPlan) {
         h('label',null,'My planted-paw comparison',h('select',{ref:choiceRef,'aria-label':__alloT("stem.ecosystem.a11y_planted_paw_comparison_choice", "Planted-paw comparison choice"),value:matches&&Object.prototype.hasOwnProperty.call(labels,s.choice)?s.choice:'',onChange:function(e){change({choice:e.target.value,checked:false});}},h('option',{value:''},'Choose which traveled farther'),Object.keys(labels).map(function(key){return h('option',{key:key,value:key},labels[key]);}))),
         h('div',{className:'efw-row'},h('button',{type:'button',onClick:function(){inspect(first);}},'Inspect stance start'),h('button',{type:'button',onClick:function(){inspect(last);}},'Inspect stance end')),
         h('p',{'data-efw-stance-progress':'true',role:'status'},[first,last].filter(function(step){return visited.indexOf(step)>=0;}).length+' of 2 interval endpoints inspected.'),
-        h('label',null,'Inspect each recorded stance sample',h('input',{type:'range','aria-label':__alloT("stem.ecosystem.a11y_planted_paw_inspection_time", "Planted-paw inspection time"),'aria-valuetext':'time '+(Math.max(first,Math.min(last,props.cursor))/10).toFixed(1),min:first,max:last,step:1,value:Math.max(first,Math.min(last,props.cursor)),onChange:function(e){inspect(Number(e.target.value));}})),
+        h('label',null,'Inspect each recorded stance sample',h('input',{type:'range','aria-label':__alloT("stem.ecosystem.a11y_planted_paw_inspection_time", "Planted-paw inspection time"),'aria-valuetext':__alloT('stem.ecosystem.a11y_time_vt','time {time}').replace('{time}',(Math.max(first,Math.min(last,props.cursor))/10).toFixed(1)),min:first,max:last,step:1,value:Math.max(first,Math.min(last,props.cursor)),onChange:function(e){inspect(Number(e.target.value));}})),
         h('button',{type:'button',className:'efw-primary',disabled:!check,onClick:submit},s.firstChoice!=null?'Recheck planted-paw comparison':'Check planted-paw comparison'),
         shown&&h('figure',{className:'efw-stance-plot','data-efw-stance-plot':'true'},
           h('figcaption',null,h('strong',null,'Trace the body beside a held paw'),h('p',null,'Blue circles trace the body. The gold diamond marks '+ECO_FOOTFALL_PAWS[plan.paw].name.toLowerCase()+'. Both use the same fixed ground coordinates and scale; the map does not follow the camera.')),
@@ -5714,7 +5716,7 @@ function ecoMeadowMovementEvidence(study,branch,state,footfallPlan) {
             h('path',{'data-efw-stance-paw-marker':'true',d:'M '+plot.paw[0].px+' '+(plot.paw[0].py-6)+' l 6 6 l -6 6 l -6 -6 Z',fill:'#ffd25b',stroke:'#102a30',strokeWidth:1.2}),
             plot.active!==null&&h('g',{'data-efw-stance-map-active':String(plot.step)},h('circle',{cx:plot.body[plot.active].px,cy:plot.body[plot.active].py,r:7,fill:'none',stroke:'#fff',strokeWidth:2}),h('circle',{cx:plot.paw[plot.active].px,cy:plot.paw[plot.active].py,r:10,fill:'none',stroke:'#fff',strokeWidth:1.5}))),
           h('p',{'data-efw-stance-map-time':'true'},plot.active===null?'Choose a recorded time to highlight both positions.':'Highlighted recorded time '+(plot.step/10).toFixed(1)+'. White rings identify this sample.'),
-          h('div',{className:'efw-row',role:'group','aria-label':__alloT("stem.ecosystem.a11y_inspect_mapped_stance_samples", "Inspect mapped stance samples")},plan.samples.map(function(point,k){return h('button',{key:point.step,type:'button','aria-label':'Inspect mapped stance time '+(point.step/10).toFixed(1),'aria-pressed':plot.step===point.step,onClick:function(){inspect(point.step);}},(k+1)+': '+(point.step/10).toFixed(1));})),
+          h('div',{className:'efw-row',role:'group','aria-label':__alloT("stem.ecosystem.a11y_inspect_mapped_stance_samples", "Inspect mapped stance samples")},plan.samples.map(function(point,k){return h('button',{key:point.step,type:'button','aria-label':__alloT('stem.ecosystem.a11y_inspect_mapped_stance_time','Inspect mapped stance time {time}').replace('{time}',(point.step/10).toFixed(1)),'aria-pressed':plot.step===point.step,onClick:function(){inspect(point.step);}},(k+1)+': '+(point.step/10).toFixed(1));})),
           h('small',null,'Compare successive positions, then revise your choice if the evidence changes your explanation. Map lines connect only the recorded samples; they do not measure an animal’s real path between samples.')),
         shown&&h('div',{className:'efw-result efw-stack','data-efw-stance-feedback':'true',role:'status'},
           h('strong',null,check.correct===null?'The recorded paths can help resolve your comparison.':check.correct?'Your comparison matches this recorded interval.':'Compare how far the body and paw traveled.'),
@@ -5749,7 +5751,7 @@ function ecoMeadowMovementEvidence(study,branch,state,footfallPlan) {
         h('p',null,'Which paws support this illustrated animal? Inspect the three original movement checkpoints and mark each paw as contact, clear or uncertain. Choose “Cannot tell from this view” when evidence is hidden; do not guess that an unseen paw is clear. Left and right belong to the animal, regardless of your camera view.'),
         mismatch&&!legacyUnavailable&&h('p',{role:'status'},'This submitted strip belongs to different original samples. Start a new footfall strip to observe this recording; saved notebook evidence stays unchanged.'),preservedDraft(),
         h('label',null,'My support prediction',h('select',{'aria-label':__alloT("stem.ecosystem.a11y_footfall_support_prediction", "Footfall support prediction"),value:hasPrediction?s.prediction:'',onChange:function(e){change({prediction:e.target.value,checked:false});}},h('option',{value:''},'Choose before checking'),Object.keys(predictions).map(function(value){return h('option',{key:value,value:value},predictions[value]);}))),
-        h('div',{className:'efw-footfall-columns'},plan.samples.map(function(sample,k){return h('div',{key:sample.step,className:'efw-footfall-column','data-efw-footfall-checkpoint':String(k),'aria-current':props.cursor===sample.step?'true':'false'},h('strong',null,'Checkpoint '+(k+1)+' · time '+(sample.step/10).toFixed(1)),h('button',{type:'button',onClick:function(){inspect(k);}},'Inspect footfall checkpoint '+(k+1)),h('small',null,visited.indexOf(k)>=0?'Inspected':'Not yet inspected'),h('div',{className:'efw-row','aria-label':'Checkpoint '+(k+1)+' alternate views'},['left','right','above'].map(function(angle){return h('button',{type:'button',key:angle,disabled:!!props.reduced||!props.ready||mismatch,onClick:function(){inspect(k,angle);}},'Observe checkpoint '+(k+1)+' from '+angle);})),props.reduced&&h('small',{'data-efw-footfall-description':'true'},sample.feet.map(function(foot,j){return ECO_FOOTFALL_PAWS[j].name+': '+(foot.planted?'contact':'clear');}).join('; ')),ECO_FOOTFALL_PAWS.map(function(paw,j){return h('label',{key:paw.id},paw.name,h('select',{'aria-label':'Checkpoint '+(k+1)+' '+paw.name+' contact',disabled:mismatch,value:grid[k][j]==='uncertain'?'uncertain':typeof grid[k][j]==='boolean'?(grid[k][j]?'contact':'clear'):'',onChange:function(e){mark(k,j,e.target.value==='contact'?true:e.target.value==='clear'?false:e.target.value==='uncertain'?'uncertain':null);}},h('option',{value:''},'Not recorded yet'),h('option',{value:'contact'},'Contact / supporting'),h('option',{value:'clear'},'Clear / raised'),h('option',{value:'uncertain'},'Cannot tell from this view')));}),shown&&h('small',null,'Your marks allow '+check.samples[k].learnerCount+(check.samples[k].learnerMax===check.samples[k].learnerCount?'':'–'+check.samples[k].learnerMax)+' supporting paws; '+check.samples[k].unresolved+' uncertain. The rig records '+check.samples[k].supportCount+'.'));})),
+        h('div',{className:'efw-footfall-columns'},plan.samples.map(function(sample,k){return h('div',{key:sample.step,className:'efw-footfall-column','data-efw-footfall-checkpoint':String(k),'aria-current':props.cursor===sample.step?'true':'false'},h('strong',null,'Checkpoint '+(k+1)+' · time '+(sample.step/10).toFixed(1)),h('button',{type:'button',onClick:function(){inspect(k);}},'Inspect footfall checkpoint '+(k+1)),h('small',null,visited.indexOf(k)>=0?'Inspected':'Not yet inspected'),h('div',{className:'efw-row','aria-label':__alloT('stem.ecosystem.a11y_ckpt_views_aria','Checkpoint {num} alternate views').replace('{num}',k+1)},['left','right','above'].map(function(angle){return h('button',{type:'button',key:angle,disabled:!!props.reduced||!props.ready||mismatch,onClick:function(){inspect(k,angle);}},'Observe checkpoint '+(k+1)+' from '+angle);})),props.reduced&&h('small',{'data-efw-footfall-description':'true'},sample.feet.map(function(foot,j){return ECO_FOOTFALL_PAWS[j].name+': '+(foot.planted?'contact':'clear');}).join('; ')),ECO_FOOTFALL_PAWS.map(function(paw,j){return h('label',{key:paw.id},paw.name,h('select',{'aria-label':__alloT('stem.ecosystem.a11y_checkpoint_paw_contact','Checkpoint {num} {paw} contact').replace('{num}',k+1).replace('{paw}',function(){return paw.name;}),disabled:mismatch,value:grid[k][j]==='uncertain'?'uncertain':typeof grid[k][j]==='boolean'?(grid[k][j]?'contact':'clear'):'',onChange:function(e){mark(k,j,e.target.value==='contact'?true:e.target.value==='clear'?false:e.target.value==='uncertain'?'uncertain':null);}},h('option',{value:''},'Not recorded yet'),h('option',{value:'contact'},'Contact / supporting'),h('option',{value:'clear'},'Clear / raised'),h('option',{value:'uncertain'},'Cannot tell from this view')));}),shown&&h('small',null,'Your marks allow '+check.samples[k].learnerCount+(check.samples[k].learnerMax===check.samples[k].learnerCount?'':'–'+check.samples[k].learnerMax)+' supporting paws; '+check.samples[k].unresolved+' uncertain. The rig records '+check.samples[k].supportCount+'.'));})),
         h('button',{type:'button',className:'efw-primary',disabled:!check||!hasPrediction||!allVisited||mismatch,onClick:function(){change({checked:true,firstGrid:first||grid.map(function(column){return column.slice();}),firstPrediction:s.firstPrediction||s.prediction});}},first?'Check revised footfall strip':'Check my footfall strip'),
         (!check||!hasPrediction||!allVisited)&&h('small',{role:'status'},'Inspect all three checkpoints, make a support prediction and explicitly mark all twelve paws. Unanswered marks cannot be checked; uncertain marks never count as clear paws.'),
         shown&&h('div',{className:'efw-result efw-stack','data-efw-footfall-feedback':'true',role:'status'},
@@ -5774,7 +5776,7 @@ function EcoMammalSequence(props) {
   return h('div',{className:'efw-stack','data-efw-motion-sequence':'true'},
     h('strong',null,study.title+' · representative '+(study.index+1)+' · '+props.branch+' branch'),h('p',null,study.question),h('small',null,study.kind==='pounce'?'Look for preparation, the raised body and recovery.':study.kind==='bound'?'Look for ground support, all four paws raised, and landing. Compare whether the hind paws are behind or reaching forward.':'Follow the left '+(study.species==='rabbits'?'hind paw':'forepaw')+': it leaves rear support, swings forward and returns to ground ahead of the body.'),
     h('div',{className:'efw-motion-samples'},study.layout.map(function(k){var sample=study.samples[k];return h('button',{type:'button',className:'efw-motion-sample',key:k,'data-efw-motion-sample':String(k),'aria-pressed':props.cursor===sample.step&&props.focus===study.species&&props.representativeIndex===study.index,onClick:function(){props.onInspect(k);}},h('strong',null,'Snapshot '+letter(k)),shown?h(props.React.Fragment,null,h('span',null,sample.label+' · time '+(sample.step/10).toFixed(1)),h('small',null,study.metricName+': '+sample.value.toFixed(3)),h('small',null,'Supporting paws: '+sample.supportFeet+' of 4'),h('small',null,'Left forepaw '+(sample.foreContact?'on ground':'raised')+' · left hind paw '+(sample.hindContact?'on ground':'raised'))):h('span',null,'Inspect this pose in the scene.'));})),
-    h('div',{className:'efw-motion-samples','aria-label':__alloT("stem.ecosystem.a11y_arrange_movement_snapshots", "Arrange movement snapshots")},['First','Middle','Last'].map(function(label,k){return h('label',{key:label},label,h('select',{'aria-label':label+' movement snapshot',value:[0,1,2,'0','1','2'].indexOf(order[k])>=0?String(order[k]):'',onChange:function(e){var next=order.slice();next[k]=e.target.value;props.onChange({order:next,checked:false,sequenceAttempted:false,saved:false});}},h('option',{value:''},'Choose snapshot'),study.layout.map(function(sample){return h('option',{key:sample,value:String(sample)},'Snapshot '+letter(sample));})));})),
+    h('div',{className:'efw-motion-samples','aria-label':__alloT("stem.ecosystem.a11y_arrange_movement_snapshots", "Arrange movement snapshots")},['First','Middle','Last'].map(function(label,k){return h('label',{key:label},label,h('select',{'aria-label':__alloT('stem.ecosystem.a11y_movement_snapshot_aria','{label} movement snapshot').replace('{label}',function(){return label;}),value:[0,1,2,'0','1','2'].indexOf(order[k])>=0?String(order[k]):'',onChange:function(e){var next=order.slice();next[k]=e.target.value;props.onChange({order:next,checked:false,sequenceAttempted:false,saved:false});}},h('option',{value:''},'Choose snapshot'),study.layout.map(function(sample){return h('option',{key:sample,value:String(sample)},'Snapshot '+letter(sample));})));})),
     h('button',{type:'button',className:'efw-primary',onClick:function(){props.onChange(result.valid?{checked:true,sequenceAttempted:true,firstOrder:firstOrder||order.slice(),saved:false}:{checked:false,sequenceAttempted:true});}},'Check my sequence'),
     state.sequenceAttempted&&!result.valid&&h('p',{className:'efw-result',role:'status','data-efw-motion-sequence-error':'true'},result.reason),
     shown&&h('div',{className:'efw-result','data-efw-motion-feedback':'true',role:'status'},h('strong',null,result.correct?'Your sequence matches the recorded movement.':'Compare your order with the recorded movement.'),h('p',null,'Recorded order: '+[0,1,2].map(function(k){return 'Snapshot '+letter(k);}).join(' → ')+'.'),h('p',null,study.kind==='pounce'?'The preparation precedes the airborne pose; recovery follows landing. The raised body and tucked paws support that order. A pounce does not establish a capture.':study.kind==='bound'?'The rabbit moves from ground support to a brief shared flight and back to ground contact. The middle sample has no supporting paws and a positive flight lift.':study.species==='rabbits'?'The hind paw lifts and returns to the ground. Check the support count: a raised hind paw does not by itself establish that the whole animal is airborne.':'A forepaw leaves the ground and returns while the other paws provide support. Compare the opposite diagonal pair in the scene.'),h('p',null,'Your first submitted order: '+(state.firstOrder||order).map(function(k){return 'Snapshot '+letter(Number(k));}).join(' → ')+'.')),
@@ -5944,13 +5946,13 @@ function EcoMammalSequence(props) {
         verdictButtons(),
         !started?h(props.React.Fragment,null,h('button',{type:'button',className:'efw-primary',disabled:!Object.prototype.hasOwnProperty.call(verdicts,s.verdict),onClick:function(){change({started:true,firstVerdict:s.verdict,visited:[],pins:[],sorts:[],firstSorts:null,checked:false});}},'Commit verdict and investigate'),h('small',null,'Commit an initial expectation before inspecting evidence. It stays beside your later verdict.')):h(props.React.Fragment,null,
           h('p',null,'First verdict: '+verdicts[s.firstVerdict]+'. Pin three distinct adjacent intervals. For each one, inspect both endpoints, then decide whether it supports or challenges the every-step headline.'),
-          h('div',{className:'efw-headline-workbench','data-efw-headline-workbench':'true'},h('label',null,'Choose an interval · time '+((draft-1)/10).toFixed(1)+' → '+(draft/10).toFixed(1),h('input',{type:'range',min:trial.before+1,max:trial.after,step:1,value:draft,'aria-label':__alloT("stem.ecosystem.a11y_headline_evidence_interval", "Headline evidence interval"),'aria-valuetext':'interval '+((draft-1)/10).toFixed(1)+' to '+(draft/10).toFixed(1),onChange:function(e){change({draftStep:Number(e.target.value)});}})),
+          h('div',{className:'efw-headline-workbench','data-efw-headline-workbench':'true'},h('label',null,'Choose an interval · time '+((draft-1)/10).toFixed(1)+' → '+(draft/10).toFixed(1),h('input',{type:'range',min:trial.before+1,max:trial.after,step:1,value:draft,'aria-label':__alloT("stem.ecosystem.a11y_headline_evidence_interval", "Headline evidence interval"),'aria-valuetext':__alloT('stem.ecosystem.a11y_interval_to_vt','interval {start} to {end}').replace('{start}',((draft-1)/10).toFixed(1)).replace('{end}',(draft/10).toFixed(1)),onChange:function(e){change({draftStep:Number(e.target.value)});}})),
             h('div',{className:'efw-row'},h('button',{type:'button',onClick:function(){inspect(draft-1);}},'Inspect interval start'),h('button',{type:'button',onClick:function(){inspect(draft);}},'Inspect interval end')),
             h('p',null,'Gap '+number(card.start.gap)+' → '+number(card.end.gap)+'; change '+number(card.delta)+' scene units.'),
             h('small',null,'Selected animal: '+card.start.actor.state+' → '+card.end.actor.state+'. Partner: '+card.start.cue.state+' → '+card.end.cue.state+'.'),
             h('small',{'data-efw-headline-inspected':'true'},[draft-1,draft].map(function(step){return 'Time '+(step/10).toFixed(1)+': '+(visited.indexOf(step)>=0?'inspected':'not inspected');}).join(' · ')),
             h('button',{type:'button',disabled:!canPin,onClick:function(){change({pins:pins.concat([draft]),sorts:sorts.concat(['']),checked:false});}},pins.indexOf(draft)>=0?'This interval is already pinned':pins.length===3?'Three intervals pinned':'Pin this interval')),
-          h('div',{className:'efw-headline-pins','data-efw-headline-pins':'true'},pins.map(function(step,k){var pinned=ecoMeadowHeadlineInterval(trial,step);if(!pinned)return null;return h('article',{key:step,className:'efw-headline-pin','data-efw-headline-card':String(k),'data-bin':sorts[k]||'unclassified'},h('strong',null,'Evidence '+(k+1)+' · '+(pinned.start.step/10).toFixed(1)+' → '+(pinned.end.step/10).toFixed(1)),h('p',null,'Gap '+number(pinned.start.gap)+' → '+number(pinned.end.gap)),h('strong',null,'Change '+number(pinned.delta)),h('div',{className:'efw-headline-choices',role:'group','aria-label':'Classify headline evidence '+(k+1)},['supports','challenges'].map(function(value){return h('button',{type:'button',key:value,'aria-pressed':sorts[k]===value,onClick:function(){classify(k,value);}},value==='supports'?'Supports headline':'Challenges headline');})),shown&&h('small',null,'Recorded comparison: '+pinned.classification+'. First sorting: '+s.firstSorts[k]+'.'),h('button',{type:'button',onClick:function(){inspect(step);}},'Reinspect evidence '+(k+1)),!s.firstSorts&&h('button',{type:'button',onClick:function(){change({pins:pins.filter(function(_,j){return j!==k;}),sorts:sorts.filter(function(_,j){return j!==k;}),checked:false});}},'Remove evidence '+(k+1)));})),
+          h('div',{className:'efw-headline-pins','data-efw-headline-pins':'true'},pins.map(function(step,k){var pinned=ecoMeadowHeadlineInterval(trial,step);if(!pinned)return null;return h('article',{key:step,className:'efw-headline-pin','data-efw-headline-card':String(k),'data-bin':sorts[k]||'unclassified'},h('strong',null,'Evidence '+(k+1)+' · '+(pinned.start.step/10).toFixed(1)+' → '+(pinned.end.step/10).toFixed(1)),h('p',null,'Gap '+number(pinned.start.gap)+' → '+number(pinned.end.gap)),h('strong',null,'Change '+number(pinned.delta)),h('div',{className:'efw-headline-choices',role:'group','aria-label':__alloT('stem.ecosystem.a11y_classify_headline_evidence','Classify headline evidence {num}').replace('{num}',k+1)},['supports','challenges'].map(function(value){return h('button',{type:'button',key:value,'aria-pressed':sorts[k]===value,onClick:function(){classify(k,value);}},value==='supports'?'Supports headline':'Challenges headline');})),shown&&h('small',null,'Recorded comparison: '+pinned.classification+'. First sorting: '+s.firstSorts[k]+'.'),h('button',{type:'button',onClick:function(){inspect(step);}},'Reinspect evidence '+(k+1)),!s.firstSorts&&h('button',{type:'button',onClick:function(){change({pins:pins.filter(function(_,j){return j!==k;}),sorts:sorts.filter(function(_,j){return j!==k;}),checked:false});}},'Remove evidence '+(k+1)));})),
           h('button',{type:'button',className:'efw-primary',disabled:!check||!pins.every(function(step){return visited.indexOf(step-1)>=0&&visited.indexOf(step)>=0;}),onClick:function(){change({checked:true,firstSorts:s.firstSorts||sorts.slice()});}},s.firstSorts?'Check revised evidence case':'Check evidence and audit full recording'),
           !check&&h('small',{role:'status'},'Pin three distinct intervals and classify every card. An unanswered card is not a neutral result.'),
           shown&&h('div',{className:'efw-result efw-stack','data-efw-headline-feedback':'true',role:'status'},h('strong',null,check.matches+' of 3 evidence cards classified correctly. First case: '+check.firstMatches+' of 3.'),
@@ -6040,7 +6042,7 @@ function EcoMammalSequence(props) {
             [0,path.actor.length-1].map(function(k){var a=path.actor[k],b=path.cue[k];return h('g',{key:k},h('circle',{cx:a.px,cy:a.py,r:3.5,fill:'#facc15',stroke:'#102a30',strokeWidth:1}),h('path',{d:'M '+b.px+' '+(b.py-5)+' l 5 5 l -5 5 l -5 -5 Z',fill:'#67e8f9',stroke:'#102a30',strokeWidth:1}));}),
             path.active!==null&&h('g',{'data-efw-pair-path-active':String(path.step)},h('line',{'data-efw-pair-path-gap':'true',x1:path.actor[path.active].px,y1:path.actor[path.active].py,x2:path.cue[path.active].px,y2:path.cue[path.active].py,stroke:'#fff',strokeWidth:1.5,strokeDasharray:'4 4'}),h('circle',{cx:path.actor[path.active].px,cy:path.actor[path.active].py,r:6,fill:'#facc15',stroke:'#fff',strokeWidth:2}),h('path',{d:'M '+path.cue[path.active].px+' '+(path.cue[path.active].py-8)+' l 8 8 l -8 8 l -8 -8 Z',fill:'#67e8f9',stroke:'#fff',strokeWidth:2}))),
           h('p',{'data-efw-pair-path-time':'true',role:'status'},path.active===null?'Choose a recorded time to highlight both animals and their gap.':'Highlighted time '+(path.step/10).toFixed(1)+' · gap '+path.gaps[path.active].toFixed(4)+' scene units.'),
-          h('label',null,'Inspect every recorded pair position',h('input',{type:'range','aria-label':__alloT("stem.ecosystem.a11y_recorded_pair_path_time", "Recorded pair path time"),'aria-valuetext':'time '+((path.active===null?path.from:path.step)/10).toFixed(1),min:path.from,max:path.to,step:1,value:path.active===null?path.from:path.step,onChange:function(event){inspectPath(Number(event.target.value));}})),
+          h('label',null,'Inspect every recorded pair position',h('input',{type:'range','aria-label':__alloT("stem.ecosystem.a11y_recorded_pair_path_time", "Recorded pair path time"),'aria-valuetext':__alloT('stem.ecosystem.a11y_time_vt','time {time}').replace('{time}',((path.active===null?path.from:path.step)/10).toFixed(1)),min:path.from,max:path.to,step:1,value:path.active===null?path.from:path.step,onChange:function(event){inspectPath(Number(event.target.value));}})),
           h('div',{className:'efw-row',role:'group','aria-label':__alloT("stem.ecosystem.a11y_inspect_mapped_pair_checkpoints", "Inspect mapped pair checkpoints")},[path.from,Math.floor((path.from+path.to)/2),path.to].filter(function(time,k,times){return times.indexOf(time)===k;}).map(function(time){return h('button',{key:time,type:'button','aria-pressed':path.step===time,onClick:function(){inspectPath(time);}},'Inspect pair path time '+(time/10).toFixed(1));})),
           path.active!==null&&h('div',{className:'efw-pair-path-coordinates'},h('table',{'data-efw-pair-path-coordinates':'true'},h('caption',null,'Original coordinates at highlighted time (scene units)'),h('thead',null,h('tr',null,h('th',{scope:'col'},'Animal'),h('th',{scope:'col'},'x'),h('th',{scope:'col'},'z'))),h('tbody',null,['actor','cue'].map(function(kind){var p=path[kind][path.active];return h('tr',{key:kind,'data-efw-pair-path-animal':kind},h('th',{scope:'row'},kind==='actor'?'Selected · circle':'Partner · diamond'),h('td',null,p.x.toFixed(4)),h('td',null,p.z.toFixed(4)));})))),
           h('p',null,'Move forward one recorded sample at a time. Do the animals move in similar directions, turn, or separate? Compare those positions with the net gap change above; traveled path length alone cannot tell you the direction.'),
@@ -6080,7 +6082,7 @@ function EcoPairMeasurement(props) {
       h('div',{className:'efw-stack'},
         h('p',null,'Collect three moments of the same pair. Move the time slider, inspect both animals, then record samples A, B and C in time order. The ruler measures their simultaneous ground positions.'),
         props.onPlanView&&h('button',{type:'button',onClick:props.onPlanView},'View measured pair from above'),
-        h('label',null,'Pair measurement time · '+(props.cursor/10).toFixed(1),h('input',{type:'range',min:encounter.before,max:encounter.after,step:1,value:Math.max(encounter.before,Math.min(encounter.after,props.cursor)),'aria-label':__alloT("stem.ecosystem.a11y_pair_measurement_time", "Pair measurement time"),'aria-valuetext':'time '+(Math.max(encounter.before,Math.min(encounter.after,props.cursor))/10).toFixed(1),onChange:function(e){props.onInspect(Number(e.target.value));}})),
+        h('label',null,'Pair measurement time · '+(props.cursor/10).toFixed(1),h('input',{type:'range',min:encounter.before,max:encounter.after,step:1,value:Math.max(encounter.before,Math.min(encounter.after,props.cursor)),'aria-label':__alloT("stem.ecosystem.a11y_pair_measurement_time", "Pair measurement time"),'aria-valuetext':__alloT('stem.ecosystem.a11y_time_vt','time {time}').replace('{time}',(Math.max(encounter.before,Math.min(encounter.after,props.cursor))/10).toFixed(1)),onChange:function(e){props.onInspect(Number(e.target.value));}})),
         h('p',{'data-efw-pair-current':'true',role:'status'},current?'Current pair gap: '+current.gap.toFixed(3)+' scene units. Selected animal: '+current.actor.state+'; partner: '+current.cue.state+'.':'Both representatives must be present to measure this sample.'),
         h('div',{className:'efw-pair-samples'},letters.map(function(letter,k){var sample=samples[k];return h('div',{key:letter,'data-efw-pair-sample':letter},h('strong',null,'Sample '+letter),h('button',{type:'button',disabled:!current||steps.some(function(step,i){return i!==k&&step===props.cursor;}),onClick:function(){record(k);}},'Record current sample as '+letter),sample?h(props.React.Fragment,null,h('button',{type:'button',onClick:function(){props.onInspect(sample.step,true);}},'Inspect '+letter+' · time '+(sample.step/10).toFixed(1)),h('b',null,sample.gap.toFixed(3)+' scene units'),h('small',null,'Selected: '+sample.actor.state+' · partner: '+sample.cue.state),h('button',{type:'button',onClick:function(){clear(k);}},'Clear sample '+letter)):h('small',null,'No valid sample recorded.'));})),
         samples.every(Boolean)&&!evidence&&h('p',{className:'efw-result',role:'status','data-efw-pair-order-error':'true'},steps[0]<steps[1]&&steps[1]<steps[2]?'Both representatives must remain present throughout your interval. Choose checkpoints without a missing or invalid animal between them.':'Keep A before B and B before C. Clear or replace a sample to put your evidence in time order.'),
@@ -6132,7 +6134,7 @@ function EcoPairMeasurement(props) {
       chart=h('svg',{viewBox:'0 0 550 230',role:'img','aria-label':__alloT("stem.ecosystem.a11y_ethogram_coded_and_recorded_sample_tally", "Ethogram coded and recorded sample tally"),'data-efw-ethogram-chart':'true'},h('title',null,'Behavior counts in five equally spaced samples'),h('desc',null,check.tally.map(function(row){return row.name+': your current codes '+row.coded+' of 5; recorded labels '+row.recorded+' of 5.';}).join(' ')),h('rect',{x:1,y:1,width:548,height:228,rx:8,fill:'#102a30',stroke:'#7895a1'}),h('text',{x:12,y:20,fill:'#f8fafc',fontSize:12},'Five checkpoints · sample count, not time spent'),check.tally.map(function(row,k){var y=43+k*35;return h('g',{key:row.id},h('text',{x:12,y:y+9,fill:'#f8fafc',fontSize:11},row.name),h('rect',{x:172,y:y,width:row.coded*55,height:8,rx:2,fill:row.color}),h('rect',{x:172,y:y+11,width:row.recorded*55,height:8,rx:2,fill:'none',stroke:row.color,strokeWidth:2}),h('text',{x:460,y:y+8,fill:'#f8fafc',fontSize:11},row.coded+' coded'),h('text',{x:460,y:y+20,fill:'#c8dce0',fontSize:11},row.recorded+' recorded'));}),h('text',{x:172,y:222,fill:'#c8dce0',fontSize:10},'Solid = current learner codes · outline = recorded action labels'));
     }
     if(shown){
-      var mobileChart=h('div',{className:'efw-ethogram-mobile-chart','data-efw-ethogram-mobile-chart':'true',role:'img','aria-label':__alloT("stem.ecosystem.a11y_ethogram_coded_and_recorded_sample_tally", "Ethogram coded and recorded sample tally"),'aria-description':check.tally.map(function(row){return row.name+': '+row.coded+' coded and '+row.recorded+' recorded out of five.';}).join(' ')},
+      var mobileChart=h('div',{className:'efw-ethogram-mobile-chart','data-efw-ethogram-mobile-chart':'true',role:'img','aria-label':__alloT("stem.ecosystem.a11y_ethogram_coded_and_recorded_sample_tally", "Ethogram coded and recorded sample tally"),'aria-description':check.tally.map(function(row){return __alloT('stem.ecosystem.a11y_ethogram_tally_row','{name}: {coded} coded and {recorded} recorded out of five.').replace('{name}',function(){return row.name;}).replace('{coded}',row.coded).replace('{recorded}',row.recorded);}).join(' ')},
         h('strong',null,'Five checkpoints · sample count'),h('p',null,'Solid bars: your codes. Outlined bars: recorded actions.'),
         check.tally.map(function(row){return h('div',{key:row.id,className:'efw-ethogram-mobile-row'},h('strong',null,row.name),['coded','recorded'].map(function(key){return h('div',{key:key,className:'efw-ethogram-bar-row'},h('span',{className:'efw-ethogram-bar-track'},h('span',{style:{display:'block',height:'100%',boxSizing:'border-box',width:(row[key]/5*100)+'%',background:key==='coded'?row.color:'transparent',border:key==='recorded'&&row[key]?'2px solid '+row.color:'none'}})),h('span',{className:'efw-ethogram-bar-label'},row[key]+'/5 '+key));}));}));
       chart=h('div',null,chart,mobileChart);
@@ -6146,8 +6148,8 @@ function EcoPairMeasurement(props) {
         !props.hasRun?h('p',null,'Run a food-web comparison, then select an animal in the meadow to make a sampling plan.'):h(props.React.Fragment,null,
           h('p',null,'Plan for '+(identity.name||identity.id||'the selected animal')+' · representative '+((identity.index||0)+1)+' · '+props.branch+' branch.'),
           h('div',{className:'efw-ethogram-plan'},
-            h('label',null,'Start time · '+(draftStart/10).toFixed(1),h('input',{type:'range',min:0,max:Math.max(0,frames.length-5),step:1,value:draftStart,'aria-label':__alloT("stem.ecosystem.a11y_ethogram_start_time", "Ethogram start time"),'aria-valuetext':'start time '+(draftStart/10).toFixed(1),disabled:!!(s.reference&&s.comparison&&(s.comparison.variable==='interval'||s.comparison.committed)),onChange:function(e){change({draftStart:Number(e.target.value)});}})),
-            h('label',null,'Sampling interval · '+(draftInterval/10).toFixed(1)+' model time units',h('input',{type:'range',min:1,max:Math.max(1,Math.min(60,Math.floor((frames.length-1)/4))),step:1,value:draftInterval,'aria-label':__alloT("stem.ecosystem.a11y_ethogram_sampling_interval", "Ethogram sampling interval"),'aria-valuetext':(draftInterval/10).toFixed(1)+' model time units',disabled:!!(s.reference&&s.comparison&&(s.comparison.variable==='start'||s.comparison.committed)),onChange:function(e){change({draftInterval:Number(e.target.value)});}}))),
+            h('label',null,'Start time · '+(draftStart/10).toFixed(1),h('input',{type:'range',min:0,max:Math.max(0,frames.length-5),step:1,value:draftStart,'aria-label':__alloT("stem.ecosystem.a11y_ethogram_start_time", "Ethogram start time"),'aria-valuetext':__alloT('stem.ecosystem.a11y_start_time_vt','start time {time}').replace('{time}',(draftStart/10).toFixed(1)),disabled:!!(s.reference&&s.comparison&&(s.comparison.variable==='interval'||s.comparison.committed)),onChange:function(e){change({draftStart:Number(e.target.value)});}})),
+            h('label',null,'Sampling interval · '+(draftInterval/10).toFixed(1)+' model time units',h('input',{type:'range',min:1,max:Math.max(1,Math.min(60,Math.floor((frames.length-1)/4))),step:1,value:draftInterval,'aria-label':__alloT("stem.ecosystem.a11y_ethogram_sampling_interval", "Ethogram sampling interval"),'aria-valuetext':__alloT('stem.ecosystem.a11y_model_time_units_vt','{time} model time units').replace('{time}',(draftInterval/10).toFixed(1)),disabled:!!(s.reference&&s.comparison&&(s.comparison.variable==='start'||s.comparison.committed)),onChange:function(e){change({draftInterval:Number(e.target.value)});}}))),
           proposed?h('p',{'data-efw-ethogram-preview':'true'},'Planned times: '+proposed.samples.map(function(sample){return (sample.step/10).toFixed(1);}).join(' · ')+'.'):h('p',{role:'status','data-efw-ethogram-plan-error':'true'},'Choose an animal and a window in which that representative stays present. Reduce the interval or move the start earlier if the plan runs beyond the recording.'),
           !s.reference&&h('button',{type:'button',disabled:!proposed,onClick:setPlan},plan?'Replace with this sampling plan':'Set sampling plan'),
           h('details',null,h('summary',null,'Behavior coding key'),h('ul',null,ECO_MEADOW_ETHOGRAM_CATEGORIES.map(function(category){return h('li',{key:category.id},h('strong',null,category.name+': '),category.description,h('small',{style:{display:'block'}},'Recorded labels: '+category.states.join(', ')+'.'));}))),
@@ -6158,7 +6160,7 @@ function EcoPairMeasurement(props) {
             progress&&h('div',{className:'efw-stack','data-efw-ethogram-next':'true'},h('p',{'data-efw-ethogram-progress':'true',role:'status','aria-live':'polite','aria-atomic':'true'},progress.inspected+' of 5 checkpoints inspected · '+progress.coded+' of 5 behavior codes chosen.'),progress.nextVisit>=0?h('button',{type:'button',onClick:function(){inspect(progress.nextVisit,true);}},'Inspect next checkpoint'):progress.nextCode>=0?h('button',{type:'button',onClick:function(){setFocusRequest({id:plan.id,index:progress.nextCode});}},'Complete next behavior code'):h('small',null,s.checked?'All five checkpoints and codes are available for review.':firstCodes?'Ready to recheck your revision. Your first codes are kept.':'Ready to check your sheet. Your first checked codes will be kept.')),
 
             h('p',null,'Inspect each checkpoint before submitting the sheet. Use the same coding key for every sample; revising a code keeps your first submission.'),
-            h('div',{className:'efw-ethogram-cards'},plan.samples.map(function(sample,k){return h('div',{key:sample.step,className:'efw-ethogram-card','aria-current':props.cursor===sample.step?'true':'false','data-efw-ethogram-sample':String(k)},h('strong',null,'Sample '+(k+1)+' · time '+(sample.step/10).toFixed(1)),h('button',{type:'button',onClick:function(){inspect(k);}},'Inspect ethogram sample '+(k+1)),h('small',null,progress&&progress.visited.indexOf(k)>=0?'Inspected':'Not yet inspected'),props.reduced&&h('p',{'data-efw-ethogram-recorded-description':'true'},'Recorded action: '+sample.state+'.'),isCrossingPlan&&progress.visited.indexOf(k)>=0&&h('small',{'data-efw-crossing-sample-position':String(k)},'Recorded position: ('+sample.x.toFixed(3)+', '+sample.z.toFixed(3)+') scene units.'),h('label',null,'My behavior code',h('select',{'aria-label':'Ethogram sample '+(k+1)+' code',value:ids.indexOf(codes[k])>=0?codes[k]:'',onChange:function(e){var value=e.target.value;change(function(current){var next=Array.isArray(current.codes)&&current.codes.length===5?current.codes.slice():['','','','',''];next[k]=value;return {codes:next,checked:false};});}},h('option',{value:''},'Choose a code'),ECO_MEADOW_ETHOGRAM_CATEGORIES.map(function(category){return h('option',{key:category.id,value:category.id},category.name);}))),shown&&h('small',null,'Recorded: '+sample.state+' → '+names[sample.category]+'. '+(check.comparisons[k].correct?'Same code.':'Review this code.'))); })),
+            h('div',{className:'efw-ethogram-cards'},plan.samples.map(function(sample,k){return h('div',{key:sample.step,className:'efw-ethogram-card','aria-current':props.cursor===sample.step?'true':'false','data-efw-ethogram-sample':String(k)},h('strong',null,'Sample '+(k+1)+' · time '+(sample.step/10).toFixed(1)),h('button',{type:'button',onClick:function(){inspect(k);}},'Inspect ethogram sample '+(k+1)),h('small',null,progress&&progress.visited.indexOf(k)>=0?'Inspected':'Not yet inspected'),props.reduced&&h('p',{'data-efw-ethogram-recorded-description':'true'},'Recorded action: '+sample.state+'.'),isCrossingPlan&&progress.visited.indexOf(k)>=0&&h('small',{'data-efw-crossing-sample-position':String(k)},'Recorded position: ('+sample.x.toFixed(3)+', '+sample.z.toFixed(3)+') scene units.'),h('label',null,'My behavior code',h('select',{'aria-label':__alloT('stem.ecosystem.a11y_ethogram_code_aria','Ethogram sample {num} code').replace('{num}',k+1),value:ids.indexOf(codes[k])>=0?codes[k]:'',onChange:function(e){var value=e.target.value;change(function(current){var next=Array.isArray(current.codes)&&current.codes.length===5?current.codes.slice():['','','','',''];next[k]=value;return {codes:next,checked:false};});}},h('option',{value:''},'Choose a code'),ECO_MEADOW_ETHOGRAM_CATEGORIES.map(function(category){return h('option',{key:category.id,value:category.id},category.name);}))),shown&&h('small',null,'Recorded: '+sample.state+' → '+names[sample.category]+'. '+(check.comparisons[k].correct?'Same code.':'Review this code.'))); })),
             h('button',{type:'button',className:'efw-primary',disabled:!check||!allVisited,onClick:checkCodes},firstCodes?'Check revised ethogram':'Check my ethogram'),
             (!check||!allVisited)&&h('small',{role:'status'},'Inspect all five checkpoints and choose five codes to compare your observations.'),
             shown&&h('div',{className:'efw-stack','data-efw-ethogram-feedback':'true',role:'status'},
@@ -6345,7 +6347,7 @@ function EcoPairMeasurement(props) {
         mismatch&&h('p',{role:'status'},'This submitted link belongs to a different original trial. Start a new checkpoint link to choose new evidence; saved notebook records stay unchanged.'),
         h('fieldset',{style:{border:0,padding:0,margin:0,minWidth:0}},h('legend',null,'My supporting checkpoints'),
           h('div',{className:'efw-inference-grid'},trial.samples.map(function(sample,k){return h('label',{key:sample.step,className:'efw-inference-card',style:{display:'flex',alignItems:'flex-start',gap:8}},
-            h('input',{type:'checkbox','aria-label':'Pin '+names[k]+' checkpoint',checked:pins.indexOf(sample.step)>=0,disabled:mismatch,onChange:function(event){var checked=event.target.checked;change(function(current){var selected=ecoMeadowEvidenceLinkPins(trial,current.pins)||[],next=selected.filter(function(step){return step!==sample.step;});if(checked)next.push(sample.step);return {pins:next.sort(function(a,b){return a-b;}),checked:false};});}}),
+            h('input',{type:'checkbox','aria-label':__alloT('stem.ecosystem.a11y_pin_ckpt_aria','Pin {name} checkpoint').replace('{name}',function(){return names[k];}),checked:pins.indexOf(sample.step)>=0,disabled:mismatch,onChange:function(event){var checked=event.target.checked;change(function(current){var selected=ecoMeadowEvidenceLinkPins(trial,current.pins)||[],next=selected.filter(function(step){return step!==sample.step;});if(checked)next.push(sample.step);return {pins:next.sort(function(a,b){return a-b;}),checked:false};});}}),
             h('span',null,h('strong',null,names[k]+' · time '+(sample.step/10).toFixed(1)),h('small',{style:{display:'block'}},'Recorded selected action: '+sample.actor.state+'.')));}))),
         h('small',null,'Use the original checkpoint inspection buttons above to revisit the evidence. These pins refer to the same frozen samples.'),
         h('button',{type:'button',disabled:!check||mismatch,className:'efw-primary',onClick:function(){change({checked:true,firstPins:first||pins.slice()});}},first?'Check revised checkpoint pins':'Check checkpoint pins'),
@@ -6553,7 +6555,7 @@ function EcoPairMeasurement(props) {
         matches&&h('div',{className:'efw-stack'},
           h('div',{className:'efw-inference-grid'},cards.map(function(card,k){return h('div',{className:'efw-inference-card',key:card.id,'data-efw-inference-card':String(k)},
             h('strong',null,'Statement '+(k+1)),h('p',null,card.text),
-            h('label',null,'My evidence source',h('select',{'aria-label':'Evidence statement '+(k+1)+' source',value:codes[k],onChange:function(event){var value=event.target.value;change(function(current){var next=Array.isArray(current.codes)&&current.codes.length===4?current.codes.slice():['','','',''];next[k]=value;return {codes:next,checked:false};});}},h('option',{value:''},'Choose a source'),ECO_MEADOW_INFERENCE_CATEGORIES.map(function(item){return h('option',{value:item.id,key:item.id},item.name);}))),
+            h('label',null,'My evidence source',h('select',{'aria-label':__alloT('stem.ecosystem.a11y_ev_source_aria','Evidence statement {num} source').replace('{num}',k+1),value:codes[k],onChange:function(event){var value=event.target.value;change(function(current){var next=Array.isArray(current.codes)&&current.codes.length===4?current.codes.slice():['','','',''];next[k]=value;return {codes:next,checked:false};});}},h('option',{value:''},'Choose a source'),ECO_MEADOW_INFERENCE_CATEGORIES.map(function(item){return h('option',{value:item.id,key:item.id},item.name);}))),
             shown&&h('small',null,(check.cards[k].correct?'This source fits. ':'Review this source. ')+card.explanation));})),
           h('p',null,'Inspect all three original checkpoints before checking. The cards show recorded samples, not observations of wild animals.'),
           h('div',{className:'efw-encounter-evidence','data-efw-inference-evidence':'true'},trial.samples.map(function(sample,k){var seen=visited.indexOf(sample.step)>=0;return h('div',{key:sample.step},h('strong',null,['Before','Encounter','After'][k]+' · time '+(sample.step/10).toFixed(1)),h('button',{type:'button','aria-pressed':props.cursor===sample.step,onClick:function(){inspect(k);}},'Inspect evidence checkpoint '+(k+1)),h('small',null,seen?'Inspected':'Not yet inspected'),seen&&h('p',null,'Selected action: '+sample.actor.state+'. Cue action: '+sample.cue.state+'. '+(sample.gap===null?'One representative is not present.':'Simultaneous gap: '+sample.gap.toFixed(3)+' scene units.')));})),
@@ -6620,7 +6622,7 @@ function EcoPairMeasurement(props) {
         props.onInspect&&h('button',{type:'button',onClick:function(){props.onInspect(context.step);}},'Inspect the original cue decision'),
         h('div',{className:'efw-cue-probe-layout'},plan,h('div',{className:'efw-stack'},
           h('label',null,'One input to test',h('select',{'aria-label':__alloT("stem.ecosystem.a11y_cue_test_variable", "Cue test variable"),value:variable,disabled:paired,onChange:function(e){configure({variable:e.target.value});}},h('option',{value:'distance'},'Neighbor distance'),h('option',{value:'feeding'},'Neighbor feeding action'))),
-          variable==='distance'?h('label',null,'Hypothetical neighbor distance · '+value.toFixed(3)+' scene units',h('input',{type:'range',min:0,max:2.5,step:'any',value:value,'aria-label':__alloT("stem.ecosystem.a11y_cue_test_neighbor_distance", "Cue test neighbor distance"),'aria-valuetext':value.toFixed(3)+' scene units',onChange:function(e){configure({distance:Number(e.target.value)});}})):h('label',null,'Hypothetical neighbor action',h('select',{'aria-label':__alloT("stem.ecosystem.a11y_cue_test_neighbor_action", "Cue test neighbor action"),value:value?'feeding':'resting',onChange:function(e){configure({feeding:e.target.value==='feeding'});}},h('option',{value:'feeding'},'Grazing as recorded'),h('option',{value:'resting'},'Resting instead'))),
+          variable==='distance'?h('label',null,'Hypothetical neighbor distance · '+value.toFixed(3)+' scene units',h('input',{type:'range',min:0,max:2.5,step:'any',value:value,'aria-label':__alloT("stem.ecosystem.a11y_cue_test_neighbor_distance", "Cue test neighbor distance"),'aria-valuetext':__alloT('stem.ecosystem.a11y_scene_units_vt','{value} scene units').replace('{value}',value.toFixed(3)),onChange:function(e){configure({distance:Number(e.target.value)});}})):h('label',null,'Hypothetical neighbor action',h('select',{'aria-label':__alloT("stem.ecosystem.a11y_cue_test_neighbor_action", "Cue test neighbor action"),value:value?'feeding':'resting',onChange:function(e){configure({feeding:e.target.value==='feeding'});}},h('option',{value:'feeding'},'Grazing as recorded'),h('option',{value:'resting'},'Resting instead'))),
           h('button',{type:'button',onClick:function(){configure({distance:context.recorded.decisionDistance,feeding:true});}},'Use original neighbor input'),
           !paired&&h('button',{type:'button',disabled:!ecoMeadowSpacingProbeContextKey(context,props.branch),onClick:collectControl},'Collect control for a paired test'),
           !paired&&h('small',null,'Collecting keeps an actual unchanged-input run and starts a new working pair. Saved observations stay as recorded.'),
@@ -6764,7 +6766,7 @@ function EcoPairMeasurement(props) {
       h('div', { className: 'efw-studio-hero' }, h('span', null, 'FIELD INVESTIGATIONS'), h('h4', null, 'Follow a change through the living web'),
         h('p', null, 'Predict a response. Follow the evidence. Explain what connects the two. Choose a guided question or keep exploring your own.')),
       h('div', { className: 'efw-studio-body' },
-        h('div', { className: 'efw-case-grid' }, cases.map(function(item, i) { return h('button', { type: 'button', className: 'efw-case', key: item.id, 'data-efw-start': item.id, 'aria-pressed': !!guide && guide.id === item.id, 'aria-label': 'Start ' + item.title, onClick: function() { props.onStart(item.id); } }, h('span', { 'aria-hidden': 'true' }, icons[i]), h('strong', null, item.title), h('small', null, item.tag)); })),
+        h('div', { className: 'efw-case-grid' }, cases.map(function(item, i) { return h('button', { type: 'button', className: 'efw-case', key: item.id, 'data-efw-start': item.id, 'aria-pressed': !!guide && guide.id === item.id, 'aria-label': __alloT('stem.ecosystem.a11y_start_case_aria', 'Start {title}').replace('{title}', function() { return item.title; }), onClick: function() { props.onStart(item.id); } }, h('span', { 'aria-hidden': 'true' }, icons[i]), h('strong', null, item.title), h('small', null, item.tag)); })),
         h('small', null, 'Choosing a case replaces the working setup and draft. Your saved notebook observations stay available.'),
         guide && h('div', { className: 'efw-stack' },
           h('div', { className: 'efw-row', style: { justifyContent: 'space-between' } }, h('h4', null, guide.question), h('button', { type: 'button', onClick: props.onLeave }, 'Explore freely')),
@@ -6783,7 +6785,7 @@ function EcoPairMeasurement(props) {
               h('h4', null, '2. Inspect the evidence · ' + target.name),
               h('p', null, 'Select each moment to move the charts and meadow to the same sample. Dashed baseline bars and solid experiment bars share one scale across all three cards.'),
               h('div', { className: 'efw-evidence-grid', 'data-efw-investigation-evidence': 'true' }, evidence.map(function(row) {
-                return h('button', { type: 'button', key: row.id, className: 'efw-checkpoint', 'data-efw-checkpoint': row.id, 'aria-label': 'Inspect ' + row.label + ', time ' + row.time.toFixed(1) + '. Baseline ' + ecoWebFormat(row.baseline) + ', experiment ' + ecoWebFormat(row.experiment) + ', difference ' + ecoWebDelta(row.delta) + ' biomass index. ' + row.prompt, 'aria-pressed': props.cursor === row.step && props.focus === guide.focus, onClick: function() { props.onInspect(row); } },
+                return h('button', { type: 'button', key: row.id, className: 'efw-checkpoint', 'data-efw-checkpoint': row.id, 'aria-label': __alloT('stem.ecosystem.inspect_checkpoint_aria', 'Inspect {label}, time {time}. Baseline {baseline}, experiment {experiment}, difference {delta} biomass index. {prompt}').replace('{label}', row.label).replace('{time}', row.time.toFixed(1)).replace('{baseline}', ecoWebFormat(row.baseline)).replace('{experiment}', ecoWebFormat(row.experiment)).replace('{delta}', ecoWebDelta(row.delta)).replace('{prompt}', row.prompt), 'aria-pressed': props.cursor === row.step && props.focus === guide.focus, onClick: function() { props.onInspect(row); } },
                   h('strong', null, row.label), h('span', { className: 'efw-time' }, 'Time ' + row.time.toFixed(1) + ' · ' + (visited.indexOf(row.id) >= 0 ? 'Inspected' : 'Select to inspect')),
                   ['baseline','experiment'].map(function(branch) { return h('span', { key: branch, className: 'efw-evidence-meter', 'data-branch': branch }, h('span', null, branch === 'baseline' ? 'Baseline' : 'Experiment', h('b', null, ecoWebFormat(row[branch]))), h('i', { 'aria-hidden': 'true', style: { width: (row[branch] / scale * 100) + '%', minWidth: row[branch] > 0 ? 2 : 0, borderWidth: row[branch] === 0 ? 0 : undefined } })); }),
                   h('span', { className: 'efw-overview-delta' }, 'Difference ' + ecoWebDelta(row.delta) + ' biomass index'), h('span', { className: 'efw-checkpoint-prompt' }, row.prompt));
@@ -6835,7 +6837,7 @@ function EcoPairMeasurement(props) {
       h('div', { className: 'efw-overview-grid' }, ECO_WEB_SPECIES.filter(function(sp){return !sp.optional||props.config.enabled[sp.id];}).map(function(sp) {
         var baseline = pair.baseline[cursor].values[sp.id], experiment = pair.experiment[cursor].values[sp.id], enabled = props.config.enabled[sp.id];
         var delta = experiment - baseline;
-        return h('button', { key: sp.id, type: 'button', className: 'efw-overview-group', 'data-efw-overview-species': sp.id, 'aria-pressed': selected.id === sp.id, 'aria-label': 'Compare ' + sp.name + (enabled ? ': baseline ' + ecoWebFormat(baseline) + ', experiment ' + ecoWebFormat(experiment) + ', difference ' + ecoWebDelta(delta) + ' biomass index' : ': not included'), onClick: function() { props.onInspect(cursor, sp.id); } },
+        return h('button', { key: sp.id, type: 'button', className: 'efw-overview-group', 'data-efw-overview-species': sp.id, 'aria-pressed': selected.id === sp.id, 'aria-label': enabled ? t('stem.ecosystem.compare_species_aria', 'Compare {name}: baseline {baseline}, experiment {experiment}, difference {delta} biomass index').replace('{name}', sp.name).replace('{baseline}', ecoWebFormat(baseline)).replace('{experiment}', ecoWebFormat(experiment)).replace('{delta}', ecoWebDelta(delta)) : t('stem.ecosystem.compare_species_excluded_aria', 'Compare {name}: not included').replace('{name}', sp.name), onClick: function() { props.onInspect(cursor, sp.id); } },
           h('span', { className: 'efw-overview-name' }, sp.icon + ' ' + sp.name), miniChart(sp),
           h('span', { className: 'efw-overview-values' }, h('span', null, 'Baseline ', h('strong', null, ecoWebFormat(baseline))), h('span', null, 'Experiment ', h('strong', null, ecoWebFormat(experiment)))),
           h('span', { className: 'efw-overview-delta' }, enabled ? 'Difference ' + ecoWebDelta(delta) : 'Not included'));
@@ -7270,8 +7272,8 @@ function EcoPairMeasurement(props) {
     function pointCard(which,label){var point=which==='before'?s.before:s.after,canCapture=!!current&&(which==='before'?current.step<c.eventStep:current.step>=c.eventStep);return h('div',{className:'efw-control-capture','data-efw-control-capture':which},h('strong',null,label),point?h('p',null,'Time '+point.time.toFixed(1)+' · baseline '+signed(point.baseline)+' · experiment '+signed(point.experiment)):h('p',null,'No sample captured.'),h('button',{type:'button',disabled:!canCapture,onClick:function(){capture(which);}},which==='before'?'Capture before-event sample':'Capture after-event sample'),h('button',{type:'button',onClick:function(){props.onCursor(point?point.step:which==='before'?Math.max(0,c.eventStep-1):240);}},point?'Inspect captured '+which+' time':which==='before'?'Inspect just before disturbance':'Inspect final comparison time'));}
     function bar(name){
       var value=Number.isFinite(estimates[name])?estimates[name]:null,extent=evidence.extent,position=value===null?50:50+Math.max(-extent,Math.min(extent,value))/extent*50,actual=50+evidence.changes[name]/extent*50;
-      return h('div',{key:name,className:'efw-control-bar','data-efw-control-estimate':name},h('div',{className:'efw-control-bar-heading'},h('label',{htmlFor:'efw-control-'+name},labels[name]),h('label',{className:'efw-control-number-label'},'Type a value',h('input',{type:'number',step:0.1,min:-extent,max:extent,'aria-label':labels[name]+' number',value:value===null?'':value,placeholder:__alloT("stem.ecosystem.a11y_unmarked", "Unmarked"),onChange:function(e){estimate(name,e.target.value===''?null:Number(e.target.value));}}))),
-        h('div',{className:'efw-control-numberline'+(value===null?' is-unmarked':''),style:{'--control-color':colors[name]}},h('span',{className:'efw-control-zero','aria-hidden':'true'}),h('span',{className:'efw-control-value-bar','aria-hidden':'true',style:{left:Math.min(50,position)+'%',width:Math.abs(position-50)+'%',background:colors[name]}}),shown&&h('span',{className:'efw-control-recorded-bar','aria-hidden':'true',style:{left:Math.min(50,actual)+'%',width:Math.abs(actual-50)+'%',borderColor:colors[name]}}),h('input',{id:'efw-control-'+name,className:'efw-control-range',type:'range',min:-extent,max:extent,step:0.1,value:value===null?0:Math.max(-extent,Math.min(extent,value)),'aria-label':labels[name]+' estimate','aria-valuetext':value===null?'Not estimated yet. Use arrows or press Enter to mark zero.':signed(value)+' biomass index',onPointerDown:function(){if(value===null)estimate(name,0);},onKeyDown:function(e){if(e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;if((e.key==='Enter'||e.key===' ')&&value===null){e.preventDefault();estimate(name,0);}},onChange:function(e){estimate(name,Number(e.target.value));}})),
+      return h('div',{key:name,className:'efw-control-bar','data-efw-control-estimate':name},h('div',{className:'efw-control-bar-heading'},h('label',{htmlFor:'efw-control-'+name},labels[name]),h('label',{className:'efw-control-number-label'},'Type a value',h('input',{type:'number',step:0.1,min:-extent,max:extent,'aria-label':__alloT('stem.ecosystem.a11y_control_number_aria','{label} number').replace('{label}',function(){return labels[name];}),value:value===null?'':value,placeholder:__alloT("stem.ecosystem.a11y_unmarked", "Unmarked"),onChange:function(e){estimate(name,e.target.value===''?null:Number(e.target.value));}}))),
+        h('div',{className:'efw-control-numberline'+(value===null?' is-unmarked':''),style:{'--control-color':colors[name]}},h('span',{className:'efw-control-zero','aria-hidden':'true'}),h('span',{className:'efw-control-value-bar','aria-hidden':'true',style:{left:Math.min(50,position)+'%',width:Math.abs(position-50)+'%',background:colors[name]}}),shown&&h('span',{className:'efw-control-recorded-bar','aria-hidden':'true',style:{left:Math.min(50,actual)+'%',width:Math.abs(actual-50)+'%',borderColor:colors[name]}}),h('input',{id:'efw-control-'+name,className:'efw-control-range',type:'range',min:-extent,max:extent,step:0.1,value:value===null?0:Math.max(-extent,Math.min(extent,value)),'aria-label':__alloT('stem.ecosystem.a11y_control_estimate_aria','{label} estimate').replace('{label}',function(){return labels[name];}),'aria-valuetext':value===null?__alloT('stem.ecosystem.a11y_control_unmarked_vt','Not estimated yet. Use arrows or press Enter to mark zero.'):__alloT('stem.ecosystem.a11y_biomass_index_vt','{value} biomass index').replace('{value}',signed(value)),onPointerDown:function(){if(value===null)estimate(name,0);},onKeyDown:function(e){if(e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;if((e.key==='Enter'||e.key===' ')&&value===null){e.preventDefault();estimate(name,0);}},onChange:function(e){estimate(name,Number(e.target.value));}})),
         h('div',{className:'efw-control-scale','aria-hidden':'true'},h('span',null,signed(-extent)),h('span',null,'0'),h('span',null,signed(extent))),h('small',null,value===null?'Not estimated yet. Zero is a valid answer.':'Your estimate: '+signed(value)+' biomass index.'));
     }
     return h('details',{className:'efw-control-study','data-efw-control-study':'true',open:!!s.open,onToggle:function(e){if(e.currentTarget.open!==!!s.open)change({open:e.currentTarget.open,saved:!!s.saved});}},h('summary',null,'Would it have changed anyway?'),
@@ -7498,7 +7500,8 @@ function EcoPairMeasurement(props) {
     function download() {
       var url = URL.createObjectURL(new Blob([ecoWebNotebookText(notes)], { type: 'text/plain;charset=utf-8' }));
       var a = document.createElement('a'); a.href = url; a.download = 'ecosystem-field-notebook.txt';
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      var okD = false;
+      try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
     }
     return h('section', { className: 'efw-card efw-stack', 'data-efw-notebook': 'true', 'aria-label': t('stem.ecosystem.food_web_field_notebook','Food-web field notebook') },
       h('div', { className: 'efw-row', style: { justifyContent: 'space-between' } }, h('h4', null, 'Field notebook'), h('span', { role: 'status' }, notes.length + ' of 12 observations saved')),
@@ -7537,7 +7540,7 @@ function EcoPairMeasurement(props) {
               h('caption', null, 'Saved biomass indices · observation ' + note.id),
               h('thead', null, h('tr', null, ['Group', 'Baseline', 'Experiment'].map(function(label) { return h('th', { key: label, scope: 'col' }, label); }))),
               h('tbody', null, ECO_WEB_SPECIES.map(function(group) { return h('tr', { key: group.id }, h('th', { scope: 'row' }, group.name), h('td', null, ecoWebFormat(note.baseline.values[group.id])), h('td', null, ecoWebFormat(note.experiment.values[group.id]))); }))))),
-          h('div', { className: 'efw-row' }, h('button', { type: 'button', onClick: function() { props.onReopen(note); }, 'aria-label': 'Reopen setup and time for observation ' + note.id }, 'Reopen setup and time'), h('button', { type: 'button', onClick: function() { props.onRemove(note.id); }, 'aria-label': 'Remove observation ' + note.id }, 'Remove')));
+          h('div', { className: 'efw-row' }, h('button', { type: 'button', onClick: function() { props.onReopen(note); }, 'aria-label': t('stem.ecosystem.a11y_reopen_observation_aria', 'Reopen setup and time for observation {id}').replace('{id}', note.id) }, 'Reopen setup and time'), h('button', { type: 'button', onClick: function() { props.onRemove(note.id); }, 'aria-label': t('stem.ecosystem.a11y_remove_observation_aria', 'Remove observation {id}').replace('{id}', note.id) }, 'Remove')));
       })),
       notes.length > 0 && h('small', null, 'Reopening replaces the current working setup and explanation with this observation. Saved evidence stays unchanged; the working charts are recalculated using the current model. Each observation includes all groups.'));
   }
@@ -7559,7 +7562,7 @@ function EcoPairMeasurement(props) {
         function path(rows){return rows.map(function(row,i){return (i?'L':'M')+(12+i*236/240).toFixed(2)+' '+(89-row.soil[key]/max*64).toFixed(2);}).join(' ');}
         return h('article',{key:key,className:'efw-soil-pool','data-efw-soil-pool':key,'data-baseline':baseline[key],'data-experiment':experiment[key]},
           h('h5',null,pool[1]),h('p',null,pool[2]),
-          result&&h('svg',{viewBox:'0 0 260 108',role:'img','aria-label':pool[1]+' history from time 0 to 24; baseline dashed, experiment solid',className:'efw-overview-plot'},
+          result&&h('svg',{viewBox:'0 0 260 108',role:'img','aria-label':t('stem.ecosystem.a11y_pool_history_plot','{pool} history from time 0 to 24; baseline dashed, experiment solid').replace('{pool}',pool[1]),className:'efw-overview-plot'},
             h('text',{x:12,y:15,fill:'#e2e8f0',fontSize:10},'0–'+max.toFixed(1)+' index'),
             h('path',{d:path(result.baseline),fill:'none',stroke:'#e2e8f0',strokeWidth:2,strokeDasharray:'5 4'}),
             h('path',{d:path(result.experiment),fill:'none',stroke:pool[3],strokeWidth:2.5}),
@@ -7570,7 +7573,7 @@ function EcoPairMeasurement(props) {
           result&&h('p',{className:'efw-overview-delta'},'Difference: '+ecoWebDelta(experiment[key]-baseline[key])));
       })),
       result&&h('div',{className:'efw-overview-legend'},h('span',null,'Baseline · dashed'),h('span',null,'Experiment · solid'),h('span',null,'Yellow · disturbance'),h('span',null,'Purple · inspected time')),
-      result&&h('label',null,'Inspect soil time: '+(cursor/10).toFixed(1),h('input',{type:'range',min:0,max:240,value:cursor,'aria-label':t('stem.ecosystem.soil_cycle_timeline','Soil cycle timeline'),'aria-valuetext':'time '+(cursor/10).toFixed(1),onChange:function(e){props.onCursor(Number(e.target.value));}})),
+      result&&h('label',null,'Inspect soil time: '+(cursor/10).toFixed(1),h('input',{type:'range',min:0,max:240,value:cursor,'aria-label':t('stem.ecosystem.soil_cycle_timeline','Soil cycle timeline'),'aria-valuetext':t('stem.ecosystem.a11y_time_vt','time {time}').replace('{time}',(cursor/10).toFixed(1)),onChange:function(e){props.onCursor(Number(e.target.value));}})),
       h('small',{'data-efw-soil-exported':'true'},'Nutrients removed from the ecosystem: baseline '+ecoWebFormat(baseline.exported)+' · experiment '+ecoWebFormat(experiment.exported)+'. Organic matter and nutrients use a nutrient-content index; decomposers use a biomass index. Charts have separate vertical scales.'),
       h('details',null,h('summary',null,'How the soil cycle is modeled'),h('p',null,'One biomass unit contains 0.1 nutrient units. Plant growth draws from available nutrients; mortality and unassimilated food return nutrients to organic matter. Decomposers process that matter, retaining 18% of its nutrients and releasing 82%. The tracked nutrient total is conserved, including any material removed from the ecosystem.'),h('p',null,'These are illustrative rates and a fixed nutrient quota, not measurements of a particular forest. The combined fungi-and-bacteria pool has no species diversity, carbon budget, weather, nutrient leaching or fungal fruiting season. Plant capacity still limits growth.')));
   }
@@ -7874,7 +7877,8 @@ function EcoPairMeasurement(props) {
       if (!result) return;
       var url = URL.createObjectURL(new Blob([ecoWebCSV(result)], { type: 'text/csv;charset=utf-8' }));
       var a = document.createElement('a'); a.href = url; a.download = 'meadow-food-web-comparison.csv';
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      var okD = false;
+      try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
     };
     function chart() {
       var max = 1;
@@ -7883,7 +7887,7 @@ function EcoPairMeasurement(props) {
       var sx = function(step) { return 42 + step / 240 * 350; };
       var sy = function(value) { return 204 - value / max * 174; };
       function points(rows) { return rows.map(function(row) { return sx(row.step).toFixed(2) + ',' + sy(row.values[focus.id]).toFixed(2); }).join(' '); }
-      return h('svg', { viewBox: '0 0 430 250', className: 'efw-chart', role: 'img', 'aria-label': focus.name + ': baseline and experiment biomass indices across 24 modeled time units. Exact values are in the comparison table.', 'data-efw-chart': 'true' },
+      return h('svg', { viewBox: '0 0 430 250', className: 'efw-chart', role: 'img', 'aria-label': t('stem.ecosystem.a11y_web_chart_aria', '{name}: baseline and experiment biomass indices across 24 modeled time units. Exact values are in the comparison table.').replace('{name}', function() { return focus.name; }), 'data-efw-chart': 'true' },
         [0, 0.5, 1].map(function(f) { return h('g', { key: f }, h('line', { x1: 42, x2: 392, y1: sy(max * f), y2: sy(max * f), stroke: '#475569' }), h('text', { x: 35, y: sy(max * f) + 5, textAnchor: 'end', fill: '#e2e8f0', fontSize: 16 }, Math.round(max * f))); }),
         h('line', { x1: sx(resultConfig.eventStep), x2: sx(resultConfig.eventStep), y1: 22, y2: 204, stroke: '#fde68a', strokeDasharray: '3 5' }),
         h('text', { x: sx(resultConfig.eventStep) + (resultConfig.eventStep > 150 ? -5 : 5), textAnchor: resultConfig.eventStep > 150 ? 'end' : 'start', y: 18, fill: '#fde68a', fontSize: 15 }, resultConfig.event === 'none' ? 'Reference time' : 'Event'),
@@ -7901,7 +7905,7 @@ function EcoPairMeasurement(props) {
         .efw h3{font-size:19px;font-weight:800;margin:0}.efw h4{font-size:16px;font-weight:750;margin:0}.efw p{margin:5px 0}.efw small{font-size:12px;color:var(--fw-muted)}
         .efw button,.efw select,.efw input[type=number],.efw textarea{border:1px solid var(--fw-line);border-radius:8px;color:var(--fw-ink);background:var(--fw-panel);padding:8px 10px;font:inherit;min-height:42px;max-width:100%}
         .efw button{cursor:pointer;font-weight:650}.efw button:disabled{cursor:default}.efw .efw-moment-nav:disabled{opacity:.55;border-style:dashed}.efw .efw-primary{background:#155e75;color:#fff;border-color:#155e75}.efw :is(button,input,select,textarea):focus-visible{outline:3px solid var(--fw-accent);outline-offset:3px}
-        .efw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.efw-card{background:var(--fw-panel);border:1px solid var(--fw-line);border-radius:12px;padding:16px;min-width:0}.efw-stack{display:grid;gap:12px}.efw-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.efw-row>*{min-width:0}.efw-species{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:8px;align-items:center}.efw label{display:block;font-weight:600}.efw input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin-right:8px;accent-color:#155e75}.efw input[type=range]{width:100%;accent-color:#155e75;min-height:28px}.efw textarea{width:100%;min-height:80px}.efw textarea::placeholder{color:var(--fw-muted);opacity:1}.efw .efw-node:focus-visible{outline:3px solid #fde68a;outline-offset:3px}.efw select{width:100%}
+        .efw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.efw-card{background:var(--fw-panel);border:1px solid var(--fw-line);border-radius:12px;padding:16px;min-width:0}.efw-stack{display:grid;gap:12px}.efw-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.efw-row>*{min-width:0}.efw-species{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:8px;align-items:center}.efw label{display:block;font-weight:600}.efw input[type=checkbox]{width:24px;height:24px;flex-shrink:0;vertical-align:middle;margin-right:8px;accent-color:#155e75}.efw input[type=range]{width:100%;accent-color:#155e75;min-height:28px}.efw textarea{width:100%;min-height:80px}.efw textarea::placeholder{color:var(--fw-muted);opacity:1}.efw .efw-node:focus-visible{outline:3px solid #fde68a;outline-offset:3px}.efw select{width:100%}
         .efw-soil-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}.efw-soil-pool{border:1px solid var(--fw-line);border-radius:10px;padding:14px;min-width:0;display:grid;gap:10px}.efw-soil-pool h5{font-size:17px;margin:0}.efw-soil-pool p{font-size:13px;margin:0}.efw-soil-values{display:grid;gap:7px;font-variant-numeric:tabular-nums}.efw-soil-values>span{display:flex;justify-content:space-between;gap:12px}.efw-soil-values strong{font-size:20px}.efw-soil-loop{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}.efw-soil-loop li{background:#142f2b;color:#ecfdf5;border:1px solid #5c9284;border-radius:8px;padding:12px;display:flex;align-items:center;gap:12px;font-size:14px}.efw-soil-loop span{color:#a7f3d0;font-size:11px;font-weight:700}.efw-soil-setup{display:grid;gap:12px;min-width:0;padding:12px;border:1px solid var(--fw-line);border-radius:8px}.efw-soil-setup legend{font-weight:700;padding:0 5px}
         .efw-notebook-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.efw-note{border:1px solid var(--fw-line);border-radius:10px;padding:14px;min-width:0}.efw-note-prose{white-space:pre-wrap;overflow-wrap:anywhere}.efw-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}.efw .efw-overview-group{display:grid;gap:8px;min-width:0;text-align:left;font-weight:400;padding:10px}.efw .efw-overview-group[aria-pressed=true]{border:2px solid var(--fw-accent);box-shadow:0 0 0 1px var(--fw-accent)}.efw-overview-name{font-weight:750}.efw-overview-plot{width:100%;display:block;background:#0f172a;border-radius:8px}.efw-overview-values{display:grid;gap:3px;font-size:12px;font-variant-numeric:tabular-nums}.efw-overview-values>span{display:flex;justify-content:space-between;gap:8px}.efw-overview-delta{border-top:1px solid var(--fw-line);padding-top:6px;font-size:13px;font-weight:700}.efw-overview-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--fw-muted)}.efw-meadow-stage{position:relative;height:510px;min-width:0;background:radial-gradient(ellipse at 45% 25%,#426575 0%,#203b4a 48%,#122538 100%);border:1px solid #64748b;border-radius:12px;overflow:hidden}.efw-meadow-overlay{position:absolute;z-index:1;top:14px;left:14px;max-width:calc(100% - 76px);overflow-wrap:anywhere;display:grid;gap:3px;padding:10px 14px;background:#102331;color:#f8fafc;border:1px solid #7895a1;border-radius:9px;pointer-events:none;font-size:12px;line-height:1.4}.efw-meadow-overlay strong{font-size:17px}.efw-meadow-overlay>span:first-child{font-size:10px;letter-spacing:1.5px;color:#c3d9e1}.efw-meadow-stage canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}.efw-meadow-stage canvas:active{cursor:grabbing}.efw-meadow-species{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.efw-meadow-species button[aria-pressed=true]{outline:3px solid var(--fw-accent);outline-offset:1px}.efw-network{position:relative;height:382px;background:radial-gradient(ellipse at 50% 100%,#164e3c,#0f172a 75%);border:1px solid #64748b;border-radius:12px;overflow:hidden}.efw-network>svg{position:absolute;inset:0;width:100%;height:100%}.efw button.efw-node{position:absolute;transform:translate(-50%,-50%);width:142px;min-height:86px;background:#172b3a;color:#f8fafc;border:2px solid #94a3b8;display:grid;gap:0;padding:5px;font-size:13px;line-height:1.3;text-align:center}.efw button.efw-node[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #67e8f9}.efw-node strong{font-size:18px;font-variant-numeric:tabular-nums}.efw-node small{color:#cbd5e1;font-size:11px}.efw-network-caption{color:var(--fw-muted);font-size:12px}.efw-chart{width:100%;display:block;background:#0f172a;border-radius:10px}.efw-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px}.efw-legend span:before{content:'';display:inline-block;width:24px;border-top:3px solid var(--fw-accent);vertical-align:middle;margin-right:6px}.efw-legend span:first-child:before{border-top-style:dashed;border-color:var(--fw-muted)}
         .efw table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.efw th,.efw td{padding:9px 7px;border-bottom:1px solid var(--fw-line);text-align:right}.efw th:first-child{ text-align:left}.efw a{color:var(--fw-accent);text-decoration:underline}.efw-scroll{overflow-x:auto}.efw .efw-result{border-left:4px solid var(--fw-accent);padding-left:12px}.efw details>summary{cursor:pointer;font-weight:700}
@@ -7933,21 +7937,21 @@ function EcoPairMeasurement(props) {
             h('button',{type:'button',onClick:function(){draft({soil:{enabled:false},enabled:{rabbits:false,voles:false,foxes:true,owls:false,caterpillars:false,bluetits:false},initial:{foxes:20},capacity:160,cover:0,event:'none',target:'foxes',eventStep:80,showMeadow:true,focus:'foxes'});}},'Fox crossings'),
             h('p',{className:'efw-network-caption'},'Add Caterpillars and Blue tits for a plant–insect–bird pathway. Rabbit neighbors provides a denser rabbit community for investigating nearby vigilance cues. Fox crossings lets you watch representative foxes share a navigation margin, then compare their motion with falling fox biomass when prey is absent. Navigation spacing does not change the population equations.'),
             ECO_WEB_SPECIES.map(function(sp) { return h('div', { key: sp.id, className: 'efw-species' },
-              h('label', null, h('input', { type: 'checkbox', checked: config.enabled[sp.id], disabled: sp.id === 'plants', 'aria-label': 'Include ' + sp.name, onChange: function(e) { var enabled = Object.assign({}, config.enabled); enabled[sp.id] = e.target.checked; var initial=Object.assign({},state.initial||{});if(e.target.checked && !config.enabled[sp.id] && initial[sp.id]==null)initial[sp.id]=sp.initial;draft({ enabled: enabled,initial:initial }); } }), sp.icon + ' ' + sp.name, h('small', { style: { display: 'block', marginLeft: 26 } }, sp.role)),
-              h('input', { type: 'number', min: 0, max: 160, step: 1, value: config.initial[sp.id], disabled: !config.enabled[sp.id], 'aria-label': sp.name + ' starting biomass index', onChange: function(e) { var initial = Object.assign({}, state.initial || {}); initial[sp.id] = ecoWebNumber(e.target.value, 0, 0, 160); draft({ initial: initial }); } })); }),
+              h('label', null, h('input', { type: 'checkbox', checked: config.enabled[sp.id], disabled: sp.id === 'plants', 'aria-label': t('stem.ecosystem.include_species_aria', 'Include {name}').replace('{name}', sp.name), onChange: function(e) { var enabled = Object.assign({}, config.enabled); enabled[sp.id] = e.target.checked; var initial=Object.assign({},state.initial||{});if(e.target.checked && !config.enabled[sp.id] && initial[sp.id]==null)initial[sp.id]=sp.initial;draft({ enabled: enabled,initial:initial }); } }), sp.icon + ' ' + sp.name, h('small', { style: { display: 'block', marginLeft: 26 } }, sp.role)),
+              h('input', { type: 'number', min: 0, max: 160, step: 1, value: config.initial[sp.id], disabled: !config.enabled[sp.id], 'aria-label': t('stem.ecosystem.starting_biomass_aria', '{name} starting biomass index').replace('{name}', sp.name), onChange: function(e) { var initial = Object.assign({}, state.initial || {}); initial[sp.id] = ecoWebNumber(e.target.value, 0, 0, 160); draft({ initial: initial }); } })); }),
             h('fieldset',{className:'efw-soil-setup'},h('legend',null,'Life in the soil'),
               h('label',null,h('input',{type:'checkbox',checked:config.soil.enabled,'aria-label':t('stem.ecosystem.enable_soil_nutrient_cycle','Enable soil nutrient cycle'),onChange:function(e){draft({soil:Object.assign({},config.soil,{enabled:e.target.checked}),event:!e.target.checked&&['decomposerDecline','clearLitter'].indexOf(config.event)>=0?'none':config.event});}}),' Enable soil nutrient cycle'),
               h('small',null,'Add fungi and bacteria as a combined decomposer group. Nutrient availability then limits plant growth.'),
               config.soil.enabled&&[['detritus','Starting organic matter',160],['decomposers','Starting decomposer biomass',80],['nutrients','Starting available nutrients',160]].map(function(pool){return h('label',{key:pool[0],className:'efw-species'},pool[1],h('input',{type:'number',min:0,max:pool[2],step:1,value:config.soil[pool[0]],'aria-label':pool[1],onChange:function(e){var soil=Object.assign({},config.soil);soil[pool[0]]=ecoWebNumber(e.target.value,0,0,pool[2]);draft({soil:soil});}}));})),
-            h('label', null, 'Plant capacity: ' + config.capacity, h('input', { type: 'range', min: 40, max: 240, step: 10, value: config.capacity, 'aria-label': t('stem.ecosystem.food_web_plant_capacity','Food-web plant capacity'), 'aria-valuetext': config.capacity + ' plant capacity', onChange: function(e) { draft({ capacity: Number(e.target.value) }); } })),
-            h('label', null, 'Starting refuge cover: ' + config.cover + '%', h('input', { type: 'range', min: 0, max: 80, step: 10, value: config.cover, 'aria-label': t('stem.ecosystem.starting_refuge_cover','Starting refuge cover'), 'aria-valuetext': config.cover + ' percent refuge cover', onChange: function(e) { draft({ cover: Number(e.target.value) }); } })),
+            h('label', null, 'Plant capacity: ' + config.capacity, h('input', { type: 'range', min: 40, max: 240, step: 10, value: config.capacity, 'aria-label': t('stem.ecosystem.food_web_plant_capacity','Food-web plant capacity'), 'aria-valuetext': t('stem.ecosystem.plant_capacity_vt', '{n} plant capacity').replace('{n}', config.capacity), onChange: function(e) { draft({ capacity: Number(e.target.value) }); } })),
+            h('label', null, 'Starting refuge cover: ' + config.cover + '%', h('input', { type: 'range', min: 0, max: 80, step: 10, value: config.cover, 'aria-label': t('stem.ecosystem.starting_refuge_cover','Starting refuge cover'), 'aria-valuetext': t('stem.ecosystem.refuge_cover_vt', '{n} percent refuge cover').replace('{n}', config.cover), onChange: function(e) { draft({ cover: Number(e.target.value) }); } })),
             h('small', null, 'Cover limits how much herbivore biomass predators can access. It is separate from food plants and their capacity; more cover does not guarantee that every group benefits.')),
           h('div', { className: 'efw-card efw-stack' },
             h('h4', null, '2. Change one thing'),
             h('label', null, 'Disturbance', h('select', { 'data-efw-mission-disturbance':'true', 'aria-label': t('stem.ecosystem.disturbance','Disturbance'), value: config.event, onChange: function(e) { draft({ event: e.target.value }); } },
               [['remove', 'Remove one group'], ['reduce', 'Reduce one group by 80%'], ['drought', 'Drought: halve plant capacity'], ['restoreCover', 'Restore cover: add 40 percentage points'], ['clearCover', 'Clear all refuge cover'], ['none', 'No disturbance (control)']].concat(config.soil.enabled?[['decomposerDecline','Decomposer mortality: lose 80%'],['clearLitter','Remove organic matter']]:[]).map(function(o) { return h('option', { key: o[0], value: o[0] }, o[1]); }))),
             (config.event === 'remove' || config.event === 'reduce') && h('label', null, 'Affected group', h('select', { 'aria-label': t('stem.ecosystem.affected_group','Affected group'), value: config.target, onChange: function(e) { draft({ target: e.target.value }); } }, ECO_WEB_SPECIES.map(function(sp) { return h('option', { key: sp.id, value: sp.id }, sp.name); }))),
-            config.event !== 'none' && h('label', null, 'Event at modeled time ' + (config.eventStep / 10).toFixed(1), h('input', { type: 'range', min: 10, max: 200, step: 10, value: config.eventStep, 'aria-label': t('stem.ecosystem.food_web_event_time','Food-web event time'), 'aria-valuetext': 'time ' + (config.eventStep / 10).toFixed(1), onChange: function(e) { draft({ eventStep: Number(e.target.value) }); } })),
+            config.event !== 'none' && h('label', null, 'Event at modeled time ' + (config.eventStep / 10).toFixed(1), h('input', { type: 'range', min: 10, max: 200, step: 10, value: config.eventStep, 'aria-label': t('stem.ecosystem.food_web_event_time','Food-web event time'), 'aria-valuetext': t('stem.ecosystem.time_vt', 'time {t}').replace('{t}', (config.eventStep / 10).toFixed(1)), onChange: function(e) { draft({ eventStep: Number(e.target.value) }); } })),
             ((config.event === 'clearCover' && config.cover === 0) || (config.event === 'restoreCover' && config.cover === 80)) && h('p', { role: 'status' }, 'This setup leaves cover unchanged. Adjust starting cover to test a habitat change.'),
             h('label', null, result ? 'Prediction recorded for this run' : 'Your prediction (optional)', h('textarea', { 'aria-label': t('stem.ecosystem.your_prediction_optional','Your prediction (optional)'), value: result ? state.run.prediction || '' : state.prediction || '', disabled: !!result, maxLength: 1200, placeholder: t('stem.ecosystem.which_group_will_change_indirectly_and_why','Which group will change indirectly, and why?'), onChange: function(e) { update({ prediction: e.target.value }); } })),
             result && h('button', { type: 'button', onClick: function() { draft({ prediction: '', forecast: '' }); } }, 'Plan another comparison'),
@@ -7961,7 +7965,7 @@ function EcoPairMeasurement(props) {
                 h('defs', null, h('marker', { id: 'efw-arrow', markerWidth: 8, markerHeight: 8, refX: 7, refY: 4, orient: 'auto' }, h('path', { d: 'M0 0L8 4L0 8Z', fill: '#cbd5e1' })), h('marker', { id: 'efw-arrow-ripple', markerWidth: 6, markerHeight: 6, refX: 5, refY: 3, orient: 'auto' }, h('path', { d: 'M0 0L6 3L0 6Z', fill: '#fde68a' }))),
                 activeLinks.map(function(link) { var food = diagramSpecies.find(function(sp) { return sp.id === link.food; }), consumer = diagramSpecies.find(function(sp) { return sp.id === link.consumer; }); var hop = rippleLinkHop(link); return h('path', { key: link.food + link.consumer, 'data-efw-link': link.food + '-' + link.consumer, 'data-efw-link-hop': hop || undefined, d: 'M' + food.x * 6 + ' ' + (food.y * 3.82 - 44) + ' L' + consumer.x * 6 + ' ' + (consumer.y * 3.82 + 46), stroke: hop ? '#fde68a' : '#cbd5e1', strokeWidth: hop ? 4 : 2, fill: 'none', markerEnd: hop ? 'url(#efw-arrow-ripple)' : 'url(#efw-arrow)' }); })),
               activeLinks.map(function(link) { var hop = rippleLinkHop(link); if (!hop) return null; var food = diagramSpecies.find(function(sp) { return sp.id === link.food; }), consumer = diagramSpecies.find(function(sp) { return sp.id === link.consumer; }); return h('span', { key: 'hop-' + link.food + link.consumer, className: 'efw-hop', 'aria-hidden': 'true', style: { left: ((food.x + consumer.x) / 2) + '%', top: (((food.y * 3.82 - 44) + (consumer.y * 3.82 + 46)) / 2 / 3.82) + '%' } }, hop); }),
-              diagramSpecies.map(function(sp) { var rip = rippleById[sp.id]; return h('button', { type: 'button', key: sp.id, className: 'efw-node', 'data-efw-node': sp.id, 'aria-pressed': focus.id === sp.id, 'aria-label': 'Inspect ' + sp.name + ': ' + (shownConfig.enabled[sp.id] ? ecoWebFormat(shown[sp.id]) + ' biomass index' + (rip ? (rip.removed ? ', removed in the experiment' : '') + ', ' + ecoWebDelta(rip.delta) + ' versus baseline' + (rip.hops ? ', ' + rip.hops + (rip.hops === 1 ? ' link' : ' links') + ' from the change' : '') : '') : 'not included'), style: { width:expanded?'28%':undefined,left: sp.x + '%', top: sp.y + '%', borderStyle: shownConfig.enabled[sp.id] && !(rip && rip.removed) ? 'solid' : 'dashed', borderColor: rip && rip.removed ? '#fda4af' : undefined }, onClick: function() { update({ focus: sp.id,fieldwork:null,motionStudy:null,ethogram:null,controlStudy:null,sightingRequest:null }); } }, h('span', { style: { color: sp.color } }, sp.icon + ' ' + sp.name), h('strong', null, shownConfig.enabled[sp.id] ? ecoWebFormat(shown[sp.id]) : '—'), h('small', null, shownConfig.enabled[sp.id] ? sp.role : 'Not included'), rip && rip.direction !== 'none' && h('span', { className: 'efw-ripple', 'data-efw-ripple': rip.removed ? 'removed' : rip.direction, 'aria-hidden': 'true' }, rip.removed ? '✕ Removed' : (rip.direction === 'up' ? '▲ ' : rip.direction === 'down' ? '▼ ' : '= ') + ecoWebDelta(rip.delta))); })),
+              diagramSpecies.map(function(sp) { var rip = rippleById[sp.id]; var nodeAria = !shownConfig.enabled[sp.id] ? t('stem.ecosystem.node_not_included_aria', 'Inspect {name}: not included').replace('{name}', sp.name) : t('stem.ecosystem.node_biomass_aria', 'Inspect {name}: {val} biomass index').replace('{name}', sp.name).replace('{val}', ecoWebFormat(shown[sp.id])) + (rip ? (rip.removed ? t('stem.ecosystem.node_removed_suffix', ', removed in the experiment') : '') + t('stem.ecosystem.node_delta_suffix', ', {delta} versus baseline').replace('{delta}', ecoWebDelta(rip.delta)) + (rip.hops ? t(rip.hops === 1 ? 'stem.ecosystem.node_hop_one_suffix' : 'stem.ecosystem.node_hop_many_suffix', rip.hops === 1 ? ', {hops} link from the change' : ', {hops} links from the change').replace('{hops}', rip.hops) : '') : ''); return h('button', { type: 'button', key: sp.id, className: 'efw-node', 'data-efw-node': sp.id, 'aria-pressed': focus.id === sp.id, 'aria-label': nodeAria, style: { width:expanded?'28%':undefined,left: sp.x + '%', top: sp.y + '%', borderStyle: shownConfig.enabled[sp.id] && !(rip && rip.removed) ? 'solid' : 'dashed', borderColor: rip && rip.removed ? '#fda4af' : undefined }, onClick: function() { update({ focus: sp.id,fieldwork:null,motionStudy:null,ethogram:null,controlStudy:null,sightingRequest:null }); } }, h('span', { style: { color: sp.color } }, sp.icon + ' ' + sp.name), h('strong', null, shownConfig.enabled[sp.id] ? ecoWebFormat(shown[sp.id]) : '—'), h('small', null, shownConfig.enabled[sp.id] ? sp.role : 'Not included'), rip && rip.direction !== 'none' && h('span', { className: 'efw-ripple', 'data-efw-ripple': rip.removed ? 'removed' : rip.direction, 'aria-hidden': 'true' }, rip.removed ? '✕ Removed' : (rip.direction === 'up' ? '▲ ' : rip.direction === 'down' ? '▼ ' : '= ') + ecoWebDelta(rip.delta))); })),
             result && h('p', { className: 'efw-network-caption', 'data-efw-ripple-key': 'true' }, rippleSource ? 'Yellow arrows and numbers: how many feeding links each group is from the change. Under each value: ▲ higher, ▼ lower, = about the same as the baseline at this time.' : 'Under each value: ▲ higher, ▼ lower, = about the same as the baseline at this time. This change acts on the habitat, not on one group, so no starting group is marked.'),
             h('div', { className: 'efw-result', 'data-efw-relationships': 'true' }, h('h4', null, focus.name),
               h('p', null, incoming.length ? 'Food links: ' + incoming.join('; ') + '.' : focus.id === 'plants' ? 'Plants grow using the model’s resource capacity.' : 'No food link is included for this group.'),
@@ -7976,7 +7980,7 @@ function EcoPairMeasurement(props) {
             h('label', null, 'Chart group', h('select', { 'aria-label': t('stem.ecosystem.chart_group','Chart group'), value: focus.id, onChange: function(e) { update({ focus: e.target.value,fieldwork:null,motionStudy:null,ethogram:null,controlStudy:null,sightingRequest:null }); } }, ECO_WEB_SPECIES.map(function(sp) { return h('option', { key: sp.id, value: sp.id }, sp.name); }))),
             chart(), h('div', { className: 'efw-legend' }, h('span', null, 'Baseline · dashed'), h('span', null, 'Experiment · solid')),
             h('small', null, 'Values below 0.1 are shown as <0.1, not zero. Horizontal axis: modeled time. Vertical axis: ' + focus.name + ' biomass index. Both runs share the same scale.'),
-            h('label', null, 'Inspect time: ' + (cursor / 10).toFixed(1), h('input', { type: 'range', min: 0, max: 240, value: cursor, 'aria-label': t('stem.ecosystem.food_web_comparison_time','Food-web comparison time'), 'aria-valuetext': (cursor / 10).toFixed(1) + ' modeled time units', onChange: function(e) { update({ cursor: Number(e.target.value) }); } })),
+            h('label', null, 'Inspect time: ' + (cursor / 10).toFixed(1), h('input', { type: 'range', min: 0, max: 240, value: cursor, 'aria-label': t('stem.ecosystem.food_web_comparison_time','Food-web comparison time'), 'aria-valuetext': t('stem.ecosystem.a11y_modeled_time_units_vt', '{time} modeled time units').replace('{time}', (cursor / 10).toFixed(1)), onChange: function(e) { update({ cursor: Number(e.target.value) }); } })),
             h('div', { className: 'efw-scroll' }, h('table', null,
               h('caption', { style: { textAlign: 'left', fontWeight: 700 } }, 'Biomass indices at time ' + (cursor / 10).toFixed(1)),
               h('thead', null, h('tr', null, ['Group', 'Baseline', 'Experiment', 'Change'].map(function(label) { return h('th', { key: label, scope: 'col' }, label); }))),
@@ -8177,7 +8181,7 @@ function EcoPairMeasurement(props) {
     var yTicks = [0, maxY / 2, maxY];
     var xTicks = [0, 0.25, 0.5, 0.75, 1].map(function(f) { return Math.round(f * maxIndex); });
     var timeChart = h('svg', { viewBox: '0 0 300 222', width: '100%', style: { display: 'block', maxWidth: 520, margin: '0 auto' }, role: 'img', 'data-eco-longrun-chart': 'time',
-        'aria-label': 'Line graph over ' + longTime + ' model time units. At time ' + (cursor * ECO_MODEL_TIME_STEP).toFixed(1) + ': ' + preyName + ' ' + Math.round(now.prey) + ', ' + predName + ' ' + Math.round(now.pred) + '. Prey with no predators: ' + Math.round(aloneNow.prey) + '. Carrying capacity K is ' + long.K + '.' },
+        'aria-label': t('stem.ecosystem.longrun_time_chart_aria', 'Line graph over {span} model time units. At time {t}: {prey} {preyVal}, {pred} {predVal}. Prey with no predators: {alone}. Carrying capacity K is {cap}.').replace('{span}', longTime).replace('{t}', (cursor * ECO_MODEL_TIME_STEP).toFixed(1)).replace('{prey}', preyName).replace('{preyVal}', Math.round(now.prey)).replace('{pred}', predName).replace('{predVal}', Math.round(now.pred)).replace('{alone}', Math.round(aloneNow.prey)).replace('{cap}', long.K) },
       h('rect', { x: 0, y: 0, width: 300, height: 222, fill: col.bg }),
       yTicks.map(function(v, i) { var y = tp(0, v).y; return h('g', { key: 'yt' + i },
         h('line', { x1: box.x0, x2: box.x1, y1: y, y2: y, stroke: col.grid, strokeWidth: 1 }),
@@ -8212,7 +8216,7 @@ function EcoPairMeasurement(props) {
     var ppy = function(v) { return pbox.y1 - Math.max(0, v) / yMax * (pbox.y1 - pbox.y0); };
     var phasePts = function(upto) { var out = []; for (var i = 0; i <= upto && i < long.data.length; i++) out.push(ppx(long.data[i].prey).toFixed(1) + ',' + ppy(long.data[i].pred).toFixed(1)); return out.join(' '); };
     var phase = h('svg', { viewBox: '0 0 300 240', width: '100%', style: { display: 'block', maxWidth: 520, margin: '0 auto' }, role: 'img', 'data-eco-longrun-chart': 'phase',
-        'aria-label': 'Path of ' + preyName + ' (across) and ' + predName + ' (up) over time.' + (lines && lines.balance ? ' Balance point where neither changes: about ' + Math.round(lines.balance.prey) + ' ' + preyName.toLowerCase() + ' and ' + Math.round(lines.balance.pred) + ' ' + predName.toLowerCase() + '.' : ' These settings have no balance point with both groups present.') + ' Current point: ' + Math.round(now.prey) + ', ' + Math.round(now.pred) + '.' },
+        'aria-label': (lines && lines.balance ? t('stem.ecosystem.longrun_phase_balance_aria', 'Path of {prey} (across) and {pred} (up) over time. Balance point where neither changes: about {bp} {preyLower} and {bd} {predLower}. Current point: {cp}, {cd}.').replace('{bp}', Math.round(lines.balance.prey)).replace('{preyLower}', preyName.toLowerCase()).replace('{bd}', Math.round(lines.balance.pred)).replace('{predLower}', predName.toLowerCase()) : t('stem.ecosystem.longrun_phase_none_aria', 'Path of {prey} (across) and {pred} (up) over time. These settings have no balance point with both groups present. Current point: {cp}, {cd}.')).replace('{prey}', preyName).replace('{pred}', predName).replace('{cp}', Math.round(now.prey)).replace('{cd}', Math.round(now.pred)) },
       h('defs', null, h('clipPath', { id: 'eco-longrun-clip' }, h('rect', { x: pbox.x0, y: pbox.y0, width: pbox.x1 - pbox.x0, height: pbox.y1 - pbox.y0 }))),
       h('rect', { x: 0, y: 0, width: 300, height: 240, fill: col.bg }),
       [0, 0.5, 1].map(function(f, i) { return h('g', { key: 'pg' + i },
@@ -8257,7 +8261,7 @@ function EcoPairMeasurement(props) {
         h('label', { className: 'flex-1 text-xs font-bold', style: { minWidth: 160, color: col.ink } },
           h('span', { className: 'block' }, 'Time ' + (cursor * ECO_MODEL_TIME_STEP).toFixed(1) + ' of ' + longTime),
           h('input', { type: 'range', min: 0, max: maxIndex, step: 1, value: cursor, 'data-eco-longrun-time': 'true', 'aria-label': t('stem.ecosystem.longrun_time_aria', 'Longer run time'),
-            'aria-valuetext': 'Time ' + (cursor * ECO_MODEL_TIME_STEP).toFixed(1) + ': ' + preyName + ' ' + Math.round(now.prey) + ', ' + predName + ' ' + Math.round(now.pred),
+            'aria-valuetext': t('stem.ecosystem.a11y_longrun_time_vt', 'Time {time}: {prey} {preyCount}, {pred} {predCount}').replace('{time}', (cursor * ECO_MODEL_TIME_STEP).toFixed(1)).replace('{prey}', function() { return preyName; }).replace('{preyCount}', Math.round(now.prey)).replace('{pred}', function() { return predName; }).replace('{predCount}', Math.round(now.pred)),
             onChange: function(e) { setPlaying(false); setCursor(parseInt(e.target.value, 10) || 0); }, style: { width: '100%', minHeight: 28, accentColor: col.guide } }))),
       h('div', { className: 'space-y-1', 'data-eco-longrun-bars': 'true' },
         barRow(preyName, now.prey, col.prey, '●', 'b1'),
@@ -8336,6 +8340,7 @@ function EcoPairMeasurement(props) {
 
   function EcoWebPyramid(props) {
     var React = props.React, h = React.createElement, pair = props.result, config = props.config;
+    var t = (props && typeof props.t === 'function') ? props.t : function(k, fb){ return fb != null ? fb : k; };
     var c = Math.max(0, Math.min(pair.experiment.length - 1, Math.round(Number(props.cursor) || 0)));
     var columns = [
       { id: 'baseline', label: 'Baseline', levels: ecoWebPyramid(pair.baseline[c].values, config.enabled) },
@@ -8349,7 +8354,7 @@ function EcoPairMeasurement(props) {
       h('p', null, 'Each bar is the total biomass index of one feeding level. Both runs use the same scale.'),
       h('div', { className: 'efw-pyramid-grid' }, columns.map(function(col) {
         return h('div', { key: col.id, className: 'efw-pyramid', role: 'img', 'data-efw-pyramid-run': col.id,
-          'aria-label': col.label + ' at time ' + (c / 10).toFixed(1) + ': ' + col.levels.map(function(level) { return level.label + ' ' + ecoWebFormat(level.total); }).join(', ') + '.' },
+          'aria-label': t('stem.ecosystem.a11y_pyramid_column_aria', '{label} at time {time}: {levels}.').replace('{label}', function() { return col.label; }).replace('{time}', (c / 10).toFixed(1)).replace('{levels}', function() { return col.levels.map(function(level) { return level.label + ' ' + ecoWebFormat(level.total); }).join(', '); }) },
           h('strong', { className: 'efw-pyramid-title' }, col.label),
           col.levels.map(function(level) {
             var width = ecoWebPyramidWidth(level.total, maxTotal);
@@ -8879,7 +8884,7 @@ function EcoPairMeasurement(props) {
 
     return h('div', {
       role: 'presentation',
-      className: 'fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4',
+      className: 'fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4',
       style: { backdropFilter: 'blur(2px)' }
     },
       h('div', {
@@ -8948,6 +8953,11 @@ function EcoPairMeasurement(props) {
       var onHostStyle = isContrast ? { color: '#ffffff' } : undefined;
       var React = ctx.React;
       var h = React.createElement;
+      var ecoCvdState = React.useState(false), ecoCvdSafe = ecoCvdState[0], setEcoCvdSafe = ecoCvdState[1];
+      var ecoPreyStroke = ecoCvdSafe ? '#0072B2' : '#16a34a';
+      var ecoPredStroke = ecoCvdSafe ? '#D55E00' : '#dc2626';
+      var ecoCapStroke = ecoCvdSafe ? '#E69F00' : '#b45309';
+      var ecoCursorStroke = ecoCvdSafe ? '#CC79A7' : '#7c3aed';
       var ArrowLeft = ctx.icons.ArrowLeft;
       var setStemLabTool = ctx.setStemLabTool;
       var addToast = ctx.addToast;
@@ -10189,13 +10199,13 @@ function EcoPairMeasurement(props) {
             h('desc', { id: descId }, 'Shared vertical scale from zero to ' + Math.round(scenarioComparisonMaxY) + ' population-index units. At modeled time ' + (selectedIndex * ECO_MODEL_TIME_STEP).toFixed(1) + ', ' + record.scenario.prey.label + ' as prey are ' + Math.round(Number(selectedPoint.prey) || 0) + ' and ' + record.scenario.predator.label + ' as predators are ' + Math.round(Number(selectedPoint.pred) || 0) + '.'),
             grid,
             h('rect', { x: sp, y: sp, width: sw - 2 * sp, height: sh - 2 * sp, fill: 'none', stroke: '#64748b', strokeWidth: 1 }),
-            h('polyline', { points: preyPoints, fill: 'none', stroke: '#16a34a', strokeWidth: 2.5 }),
-            h('polyline', { points: predatorPoints, fill: 'none', stroke: '#dc2626', strokeWidth: 2.5, strokeDasharray: '6,4' }),
-            h('line', { x1: cursorX, y1: sp, x2: cursorX, y2: sh - sp, stroke: '#7c3aed', strokeWidth: 1.5, strokeDasharray: '3,3' }),
-            h('circle', { cx: cursorX, cy: sy(selectedPoint.prey), r: 4.5, fill: '#16a34a', stroke: '#fff', strokeWidth: 1.5 }),
-            h('rect', { x: cursorX - 4.5, y: sy(selectedPoint.pred) - 4.5, width: 9, height: 9, fill: '#dc2626', stroke: '#fff', strokeWidth: 1.5 }),
-            h('text', { x: sp, y: 18, fill: isContrast ? '#16a34a' : '#15803d', fontSize: 10, fontWeight: 'bold' }, record.scenario.prey.label + ' \u2014 prey solid'),
-            h('text', { x: sw - sp, y: 18, textAnchor: 'end', fill: '#dc2626', fontSize: 10, fontWeight: 'bold' }, record.scenario.predator.label + ' \u2014 predators dashed'),
+            h('polyline', { points: preyPoints, fill: 'none', stroke: ecoPreyStroke, strokeWidth: 2.5 }),
+            h('polyline', { points: predatorPoints, fill: 'none', stroke: ecoPredStroke, strokeWidth: 2.5, strokeDasharray: '6,4' }),
+            h('line', { x1: cursorX, y1: sp, x2: cursorX, y2: sh - sp, stroke: ecoCursorStroke, strokeWidth: 1.5, strokeDasharray: '3,3' }),
+            h('circle', { cx: cursorX, cy: sy(selectedPoint.prey), r: 4.5, fill: ecoPreyStroke, stroke: '#fff', strokeWidth: 1.5 }),
+            h('rect', { x: cursorX - 4.5, y: sy(selectedPoint.pred) - 4.5, width: 9, height: 9, fill: ecoPredStroke, stroke: '#fff', strokeWidth: 1.5 }),
+            h('text', { x: sp, y: 18, fill: ecoCvdSafe ? '#0072B2' : (isContrast ? '#16a34a' : '#15803d'), fontSize: 10, fontWeight: 'bold' }, (ecoCvdSafe ? '\u25CF ' : '') + record.scenario.prey.label + ' \u2014 prey solid'),
+            h('text', { x: sw - sp, y: 18, textAnchor: 'end', fill: ecoPredStroke, fontSize: 10, fontWeight: 'bold' }, (ecoCvdSafe ? '\u25A0 ' : '') + record.scenario.predator.label + ' \u2014 predators dashed'),
             h('text', { x: sw / 2, y: sh - 5, textAnchor: 'middle', fill: '#64748b', fontSize: 9 }, 'Modeled time'),
             h('text', { x: 9, y: sh / 2, textAnchor: 'middle', fill: '#64748b', fontSize: 9, transform: 'rotate(-90, 9, ' + (sh / 2) + ')' }, 'Population index')
           ),
@@ -10229,13 +10239,13 @@ function EcoPairMeasurement(props) {
           h('svg', { viewBox: '0 0 ' + rw + ' ' + rh, className: 'w-full', role: 'img', 'aria-label': __alloAriaFill(__alloT('stem.ecosystem.a11y_population_trajectory_at_shared_replay_step', '{label} population trajectory at shared replay step {replayCursor}'), { label: label, replayCursor: replayCursor }) },
             h('rect', { x: rp, y: rp, width: rw - 2 * rp, height: rh - 2 * rp, fill: 'none', stroke: '#94a3b8', strokeWidth: 1 }),
             h('line', { x1: rp, y1: rh - rp, x2: rw - rp, y2: rh - rp, stroke: '#64748b', strokeWidth: 1 }),
-            h('line', { x1: cursorX, y1: rp, x2: cursorX, y2: rh - rp, stroke: '#7c3aed', strokeWidth: 1.5 }),
-            h('polyline', { points: preyPoints, fill: 'none', stroke: '#16a34a', strokeWidth: 2.5 }),
-            h('polyline', { points: predatorPoints, fill: 'none', stroke: '#dc2626', strokeWidth: 2.5, strokeDasharray: '6,4' }),
-            h('circle', { cx: cursorX, cy: rsy(replay.point.prey), r: 4, fill: '#16a34a', stroke: '#fff', strokeWidth: 1 }),
-            h('rect', { x: cursorX - 4, y: rsy(replay.point.pred) - 4, width: 8, height: 8, fill: '#dc2626', stroke: '#fff', strokeWidth: 1 }),
-            h('text', { x: rp, y: 18, fill: '#16a34a', fontSize: 10, fontWeight: 'bold' }, 'Prey solid \u2014 ' + activeScenario.prey.label),
-            h('text', { x: rw - rp, y: 18, textAnchor: 'end', fill: '#dc2626', fontSize: 10, fontWeight: 'bold' }, 'Predator dashed \u2014 ' + activeScenario.predator.label),
+            h('line', { x1: cursorX, y1: rp, x2: cursorX, y2: rh - rp, stroke: ecoCursorStroke, strokeWidth: 1.5 }),
+            h('polyline', { points: preyPoints, fill: 'none', stroke: ecoPreyStroke, strokeWidth: 2.5 }),
+            h('polyline', { points: predatorPoints, fill: 'none', stroke: ecoPredStroke, strokeWidth: 2.5, strokeDasharray: '6,4' }),
+            h('circle', { cx: cursorX, cy: rsy(replay.point.prey), r: 4, fill: ecoPreyStroke, stroke: '#fff', strokeWidth: 1 }),
+            h('rect', { x: cursorX - 4, y: rsy(replay.point.pred) - 4, width: 8, height: 8, fill: ecoPredStroke, stroke: '#fff', strokeWidth: 1 }),
+            h('text', { x: rp, y: 18, fill: ecoPreyStroke, fontSize: 10, fontWeight: 'bold' }, (ecoCvdSafe ? '\u25CF ' : '') + 'Prey solid \u2014 ' + activeScenario.prey.label),
+            h('text', { x: rw - rp, y: 18, textAnchor: 'end', fill: ecoPredStroke, fontSize: 10, fontWeight: 'bold' }, (ecoCvdSafe ? '\u25A0 ' : '') + 'Predator dashed \u2014 ' + activeScenario.predator.label),
             h('text', { x: rw / 2, y: rh - 5, textAnchor: 'middle', fill: '#64748b', fontSize: 9 }, 'Modeled time')
           ),
           h('div', { className: 'text-[0.6875rem] text-slate-600' },
@@ -10301,7 +10311,7 @@ function EcoPairMeasurement(props) {
           return h('polygon', { key: 'moment-flag-' + moment.index, points: flagX + ',' + (pad + 1) + ' ' + (flagX + 4) + ',' + (pad + 8) + ' ' + (flagX - 4) + ',' + (pad + 8), fill: '#7c3aed', opacity: replayCursor === moment.index ? 1 : 0.55 });
         });
 
-        return h('svg', { viewBox: '0 0 ' + W + ' ' + H, className: 'w-full', style: { maxHeight: 200 }, role: 'img', 'aria-label': 'Predator and prey population trajectories over ' + ((data.length - 1) * ECO_MODEL_TIME_STEP).toFixed(1) + ' modeled time units (' + (data.length - 1) + ' output steps). ' + activeScenario.prey.label + ' are prey and ' + activeScenario.predator.label + ' are predators. The replay marker is at time ' + (popCursorIndex * ECO_MODEL_TIME_STEP).toFixed(1) + '.' },
+        return h('svg', { viewBox: '0 0 ' + W + ' ' + H, className: 'w-full', style: { maxHeight: 200 }, role: 'img', 'aria-label': __alloT('stem.ecosystem.pop_trajectories_aria', 'Predator and prey population trajectories over {span} modeled time units ({steps} output steps). {prey} are prey and {pred} are predators. The replay marker is at time {t}.').replace('{span}', ((data.length - 1) * ECO_MODEL_TIME_STEP).toFixed(1)).replace('{steps}', data.length - 1).replace('{prey}', activeScenario.prey.label).replace('{pred}', activeScenario.predator.label).replace('{t}', (popCursorIndex * ECO_MODEL_TIME_STEP).toFixed(1)) },
           h('defs', null,
             h('linearGradient', { id: 'eco-prey-grad', x1: '0', y1: '0', x2: '0', y2: '1' },
               h('stop', { offset: '0%', stopColor: '#22c55e', stopOpacity: 0.4 }),
@@ -10321,25 +10331,25 @@ function EcoPairMeasurement(props) {
           h('line', { x1: pad, y1: H - pad, x2: W - pad, y2: H - pad, stroke: '#475569', strokeWidth: 1 }),
           // Carrying capacity dashed line — only when within the plotted range; the label is now
           // right-anchored INSIDE the plot (it used to overflow past the viewBox at x = W - pad + 2)
-          kVisible && h('line', { x1: pad, y1: carryY, x2: W - pad, y2: carryY, stroke: '#b45309', strokeWidth: 1.5, strokeDasharray: '6,4' }),
+          kVisible && h('line', { x1: pad, y1: carryY, x2: W - pad, y2: carryY, stroke: ecoCapStroke, strokeWidth: 1.5, strokeDasharray: '6,4' }),
           kVisible
-            ? h('text', { x: W - pad - 2, y: carryY - 4, textAnchor: 'end', fill: '#92400e', fontSize: 17, fontWeight: 'bold' }, 'K=' + carryingCapacity)
-            : h('text', { x: W - pad - 2, y: pad - 6, textAnchor: 'end', fill: '#92400e', fontSize: 17, fontWeight: 'bold' }, 'K=' + carryingCapacity + ' ↑'),
+            ? h('text', { x: W - pad - 2, y: carryY - 4, textAnchor: 'end', fill: ecoCvdSafe ? '#E69F00' : '#92400e', fontSize: 17, fontWeight: 'bold' }, 'K=' + carryingCapacity)
+            : h('text', { x: W - pad - 2, y: pad - 6, textAnchor: 'end', fill: ecoCvdSafe ? '#E69F00' : '#92400e', fontSize: 17, fontWeight: 'bold' }, 'K=' + carryingCapacity + ' ↑'),
           // Areas
           h('polygon', { points: preyAreaPts, fill: 'url(#eco-prey-grad)' }),
           h('polygon', { points: predAreaPts, fill: 'url(#eco-pred-grad)' }),
           // Lines: prey solid, predators dashed, so the two never depend on color alone.
-          h('polyline', { points: preyPts, fill: 'none', stroke: '#16a34a', strokeWidth: 2.5 }),
-          h('polyline', { points: predPts, fill: 'none', stroke: '#dc2626', strokeWidth: 2.5, strokeDasharray: '7 4' }),
-          h('line', { x1: popCursorX, y1: pad, x2: popCursorX, y2: H - pad, stroke: '#7c3aed', strokeWidth: 1.5, strokeDasharray: '3,3' }),
-          h('circle', { cx: popCursorX, cy: sy(popCursorPoint.prey), r: 4.5, fill: '#22c55e', stroke: '#fff', strokeWidth: 1.5 }),
-          h('rect', { x: popCursorX - 4.5, y: sy(popCursorPoint.pred) - 4.5, width: 9, height: 9, fill: '#ef4444', stroke: '#fff', strokeWidth: 1.5 }),
+          h('polyline', { points: preyPts, fill: 'none', stroke: ecoPreyStroke, strokeWidth: 2.5 }),
+          h('polyline', { points: predPts, fill: 'none', stroke: ecoPredStroke, strokeWidth: 2.5, strokeDasharray: '7 4' }),
+          h('line', { x1: popCursorX, y1: pad, x2: popCursorX, y2: H - pad, stroke: ecoCursorStroke, strokeWidth: 1.5, strokeDasharray: '3,3' }),
+          h('circle', { cx: popCursorX, cy: sy(popCursorPoint.prey), r: 4.5, fill: ecoCvdSafe ? '#0072B2' : '#22c55e', stroke: '#fff', strokeWidth: 1.5 }),
+          h('rect', { x: popCursorX - 4.5, y: sy(popCursorPoint.pred) - 4.5, width: 9, height: 9, fill: ecoCvdSafe ? '#D55E00' : '#ef4444', stroke: '#fff', strokeWidth: 1.5 }),
           // End dots
-          h('circle', { cx: sx(data.length - 1), cy: sy(lastData.prey), r: 4, fill: '#16a34a' }),
-          h('rect', { x: sx(data.length - 1) - 4, y: sy(lastData.pred) - 4, width: 8, height: 8, fill: '#dc2626' }),
+          h('circle', { cx: sx(data.length - 1), cy: sy(lastData.prey), r: 4, fill: ecoPreyStroke }),
+          h('rect', { x: sx(data.length - 1) - 4, y: sy(lastData.pred) - 4, width: 8, height: 8, fill: ecoPredStroke }),
           // End labels (rounded: the exact values are in the stats and CSV)
-          h('text', { x: sx(data.length - 1) + 6, y: sy(lastData.prey) + 5, fill: '#15803d', fontSize: 17, fontWeight: 'bold' }, Math.round(lastData.prey)),
-          h('text', { x: sx(data.length - 1) + 6, y: sy(lastData.pred) + 5, fill: '#b91c1c', fontSize: 17, fontWeight: 'bold' }, Math.round(lastData.pred)),
+          h('text', { x: sx(data.length - 1) + 6, y: sy(lastData.prey) + 5, fill: ecoCvdSafe ? '#0072B2' : '#15803d', fontSize: 17, fontWeight: 'bold' }, Math.round(lastData.prey)),
+          h('text', { x: sx(data.length - 1) + 6, y: sy(lastData.pred) + 5, fill: ecoCvdSafe ? '#D55E00' : '#b91c1c', fontSize: 17, fontWeight: 'bold' }, Math.round(lastData.pred)),
           // Axis labels
           h('text', { x: W / 2, y: H - 1, textAnchor: 'middle', fill: '#475569', fontSize: 17 }, __alloT('stem.ecosystem.axis_time_steps', 'Time Steps')),
           h('text', { x: 4, y: 15, textAnchor: 'start', fill: '#475569', fontSize: 17 }, __alloT('stem.ecosystem.axis_population', 'Population'))
@@ -10610,7 +10620,7 @@ function EcoPairMeasurement(props) {
         var lastVeg = hist[hist.length - 1].vegHealth !== undefined ? hist[hist.length - 1].vegHealth : 0.5;
         var lastDay = hist[hist.length - 1].dayPhase !== undefined ? hist[hist.length - 1].dayPhase : 0.5;
 
-        return h('svg', { viewBox: '0 0 ' + W + ' ' + H, className: 'w-full', style: { maxHeight: 200 }, role: 'img', 'aria-label': activeScenario.producer.label + ' resource-health and ' + (activeScenario.visual === 'aquatic' ? 'surface-light' : 'day-phase') + ' indices over ' + hist.length + ' live samples.' },
+        return h('svg', { viewBox: '0 0 ' + W + ' ' + H, className: 'w-full', style: { maxHeight: 200 }, role: 'img', 'aria-label': __alloT(activeScenario.visual === 'aquatic' ? 'stem.ecosystem.resource_light_svg_aria' : 'stem.ecosystem.resource_day_svg_aria', activeScenario.visual === 'aquatic' ? '{producer} resource-health and surface-light indices over {n} live samples.' : '{producer} resource-health and day-phase indices over {n} live samples.').replace('{producer}', activeScenario.producer.label).replace('{n}', hist.length) },
           // Grid
           h('line', { x1: pad, y1: pad, x2: pad, y2: H - pad, stroke: '#334155', strokeWidth: 0.5 }),
           h('line', { x1: pad, y1: H - pad, x2: W - pad, y2: H - pad, stroke: '#334155', strokeWidth: 0.5 }),
@@ -12993,11 +13003,24 @@ function EcoPairMeasurement(props) {
         playSound('snapshot');
         var snapshotCommitment = completedRunCommitment || null;
         var snapshotParameters = snapshotCommitment && snapshotCommitment.parameters ? snapshotCommitment.parameters : getModelParameters();
+        var now = Date.now();
         var snap = {
-          tool: 'ecosystem',
+          id: 'eco-' + now, tool: 'ecosystem', label: activeScenario.name,
           scenarioId: scenarioId,
           scenarioName: activeScenario.name,
-          timestamp: Date.now(),
+          timestamp: now,
+          // Preserve the samples that produced the recorded outcome. A live canvas
+          // run after saving must not replace the graph in this experiment.
+          data: Object.assign({}, snapshotParameters, {
+            scenarioId: scenarioId, biome: biome, modelRangeMode: modelRangeMode, tab: 'explore',
+            data: data.map(function(sample) { return Object.assign({}, sample); }), steps: steps,
+            runPrediction: snapshotCommitment ? snapshotCommitment.prediction : runPrediction,
+            runPredictionReason: snapshotCommitment ? snapshotCommitment.reason : runPredictionReason,
+            completedRunCommitment: snapshotCommitment, committedRunPrediction: null,
+            replayStep: 0, livePopHistory: [], eventHistory: [], eventsTriggered: {},
+            uncertaintyResult: null, interventionResult: null, predictionFeedback: '',
+            poeStage: data.length > 1 ? 'observe' : 'predict'
+          }),
           prey0: snapshotParameters.prey0, pred0: snapshotParameters.pred0,
           preyBirth: snapshotParameters.preyBirth, preyDeath: snapshotParameters.preyDeath,
           predBirth: snapshotParameters.predBirth, predDeath: snapshotParameters.predDeath,
@@ -13175,9 +13198,9 @@ function EcoPairMeasurement(props) {
         }
       };
 
-      return h('div', { className: 'space-y-3 pb-4', 'data-ecosystem-tool': 'true', 'data-ecosystem-profile': displayProfile },
+      return h('div', { className: 'space-y-3 pb-4', 'data-ecosystem-tool': 'true', 'data-ecosystem-profile': displayProfile, 'data-cvd-palette': ecoCvdSafe ? 'okabe-ito' : 'standard' },
         h('style', null,
-          '.eco-header{flex-wrap:wrap}:root:not(.theme-dark):not(.theme-contrast) [data-ecosystem-tool],.theme-default [data-ecosystem-tool],.theme-light [data-ecosystem-tool]{--eco-choice-ink:#14532d;--eco-choice-soft:#166534}[data-ecosystem-tool] #eco-live-telemetry .grid{gap:8px}[data-ecosystem-tool] #eco-live-telemetry .grid>div{padding:10px 4px;border-radius:8px}' +
+          '.eco-header{flex-wrap:wrap}:root:not(.dark):not(.theme-dark):not(.theme-contrast) [data-ecosystem-tool],.theme-default [data-ecosystem-tool],.theme-light [data-ecosystem-tool]{--eco-choice-ink:#14532d;--eco-choice-soft:#166534}.dark [data-ecosystem-tool],.theme-dark [data-ecosystem-tool]{--eco-choice-ink:#86efac;--eco-choice-soft:#a7f3d0}[data-ecosystem-tool] #eco-live-telemetry .grid{gap:8px}[data-ecosystem-tool] #eco-live-telemetry .grid>div{padding:10px 4px;border-radius:8px}' +
           "\n[data-ecosystem-tool]{--eco-copy:#e2e8f0;--eco-prey:#86efac;--eco-pred:#fda4af;--eco-capacity:#fcd34d;--eco-axis:#94a3b8;min-width:0;width:100%;font-family:system-ui,sans-serif;line-height:1.5}\n.theme-default [data-ecosystem-tool],.theme-light [data-ecosystem-tool],.theme-dark [data-ecosystem-tool]{--eco-copy:#1e293b;--eco-prey:#166534;--eco-pred:#9f1239;--eco-capacity:#854d0e;--eco-axis:#64748b}\n.theme-contrast [data-ecosystem-tool]{--eco-copy:#ffff00;--eco-prey:#ffff00;--eco-pred:#fff;--eco-capacity:#67e8f9;--eco-axis:#fff}\n[data-ecosystem-tool] [class*=\"text-[0.625rem]\"],[data-ecosystem-tool] [class*=\"text-[0.6875rem]\"]{font-size:12px;line-height:1.5}\n[data-ecosystem-tool] button{min-height:44px}\n[data-ecosystem-tool] :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}\n[data-ecosystem-tool] :is(button,input,select,textarea,canvas):focus-visible{outline:3px solid var(--eco-prey);outline-offset:3px}\n.theme-contrast [data-ecosystem-tool] :is(button,input,select,textarea,canvas,summary):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}\n@media(prefers-reduced-motion:reduce){[data-ecosystem-tool] *,[data-ecosystem-tool] *::before,[data-ecosystem-tool] *::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}\n@media(forced-colors:active){[data-ecosystem-tool] :is(button,input,select,textarea,canvas,summary):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-ecosystem-tool] :is(button,input,select,textarea,summary,[role=\"progressbar\"]){border-color:ButtonText!important}}\n.eco-scene{height:420px;background:#0f172a;box-shadow:0 8px 24px #0f172a18}\n.eco-scene-caption{position:absolute;bottom:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 12px;background:#0f172a;color:#f8fafc;font-size:12px}\n.eco-scene-caption span{color:#f8fafc!important}\n.eco-scene-controls{flex-wrap:wrap}\n.eco-scene-controls input{min-width:60px}\n#eco-live-telemetry{padding:16px}\n#eco-live-telemetry .font-bold{font-variant-numeric:tabular-nums}\n#eco-live-graph-panel>div{flex-wrap:wrap}\n@media(max-width:600px){.eco-scene{height:360px}.eco-scene-caption span:last-child{display:none}[data-ecosystem-tool] [role=\"tablist\"] button{min-height:44px}.eco-scene-controls>div{min-width:160px}}\n" +
           '[data-ecosystem-profile="beginner"] [data-eco-advanced="true"]{display:none!important;}' +
           '[data-ecosystem-profile="projection"] [data-eco-projection-panel="true"]{padding:16px!important;}' +
@@ -13187,7 +13210,7 @@ function EcoPairMeasurement(props) {
 
         // ── Header ──
         h('div', { className: 'eco-header flex items-center gap-2 mb-2' },
-          h('button', {
+          (!(ctx && ctx.hostOwnsBack) ? (h('button', {
             type: 'button',
             className: 'transition-colors motion-reduce:transition-none p-2 rounded-lg hover:bg-slate-200 active:scale-[0.97]',
             style: { minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' },
@@ -13197,14 +13220,50 @@ function EcoPairMeasurement(props) {
               setStemLabTool(null);
             },
             'aria-label': __alloT('stem.ecosystem.back', 'Back')
-          }, h(ArrowLeft, { size: 18, 'aria-hidden': 'true' })),
+          }, h(ArrowLeft, { size: 18, 'aria-hidden': 'true' }))) : null),
           h('span', { className: 'text-lg font-bold tracking-tight' }, activeScenario.emoji + ' ' + __alloT('stem.ecosystem.title', 'Ecosystem Simulator')),
+          h('button', {
+            type: 'button',
+            'data-cvd-toggle': '1',
+            'aria-pressed': ecoCvdSafe ? 'true' : 'false',
+            onClick: function() {
+              var nextCvd = !ecoCvdSafe;
+              setEcoCvdSafe(nextCvd);
+              if (typeof announceToSR === 'function') {
+                announceToSR(nextCvd
+                  ? __alloT('stem.ecosystem.cvd_on_sr', 'Okabe-Ito colorblind-safe multi-species population palette with line-dash and marker cues enabled.')
+                  : __alloT('stem.ecosystem.cvd_off_sr', 'Standard ecosystem population palette restored.'));
+              }
+            },
+            className: 'rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors',
+            style: ecoCvdSafe
+              ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9' }
+              : { background: '#ffffff', color: '#0f172a', borderColor: '#64748b' }
+          }, (ecoCvdSafe ? '\u2713 ' : '') + __alloT('stem.ecosystem.cvd_palette_btn', 'Colorblind Palette')),
           h('span', { className: 'ml-auto inline-flex items-center gap-1 px-2.5 py-0.5 text-[0.6875rem] font-bold bg-emerald-700 text-white rounded-full' }, h('span', { 'aria-hidden': 'true', className: 'h-1.5 w-1.5 rounded-full bg-white animate-pulse motion-reduce:animate-none' }), tab === 'foodweb' ? 'MODEL' : simPaused ? __alloT('stem.ecosystem.paused_caps', 'PAUSED') : __alloT('stem.ecosystem.live', 'LIVE')),
           h('span', { className: 'text-xs font-bold text-amber-800 ml-1', style: onHostStyle }, '\u2B50 ' + researchPoints + ' RP'),
         ),
+        ecoCvdSafe && h('div', {
+          'data-ecosystem-cvd-legend': '1',
+          role: 'note',
+          'aria-label': __alloT('stem.ecosystem.cvd_legend_aria', 'Okabe-Ito multi-species population key with line-dash and marker cues'),
+          style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+        },
+          [
+            { k: 'prey', txt: '\u25CF ' + activeScenario.prey.label + ' (Prey \u2014 Solid)', bg: '#0072B2', fg: '#ffffff' },
+            { k: 'pred', txt: '\u25A0 ' + activeScenario.predator.label + ' (Predator \u2014 Dashed)', bg: '#D55E00', fg: '#ffffff' },
+            { k: 'prod', txt: '\u25B2 ' + activeScenario.producer.label + ' (Producer \u2014 Dash-Dot)', bg: '#009E73', fg: '#ffffff' },
+            { k: 'cap', txt: '\u25C6 Carrying Capacity K (Dotted)', bg: '#E69F00', fg: '#0f172a' }
+          ].map(function(item) {
+            return h('span', {
+              key: item.k,
+              style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+            }, item.txt);
+          })
+        ),
 
         // ── Grade intro ──
-        h('p', { className: 'text-xs text-slate-600 italic' + onHostInk }, tab === 'foodweb' ? 'Follow feeding relationships through a whole community, then test a change against an undisturbed baseline.' : getGradeIntro(gradeBand, activeScenario)),
+        h('p', { className: 'text-xs italic ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, tab === 'foodweb' ? 'Follow feeding relationships through a whole community, then test a change against an undisturbed baseline.' : getGradeIntro(gradeBand, activeScenario)),
 
 
         // ── Display profile and study scenario ──
@@ -13290,9 +13349,28 @@ function EcoPairMeasurement(props) {
         ),
 
         tab !== 'foodweb' && h('section', { className: 'rounded-xl border border-emerald-300 bg-emerald-50/60 p-3 space-y-2', 'aria-labelledby': 'eco-scenario-picker-title', 'data-eco-scenario-picker': 'true' },
-          h('div', { className: 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1' },
-            h('strong', { id: 'eco-scenario-picker-title', className: 'text-xs text-emerald-900' }, 'Study scenario'),
-            h('span', { className: 'text-[0.6875rem] text-slate-600' }, 'Switching loads that scenario\'s calibrated baseline.')
+          h('details', { 'data-eco-scenario-picker-details': 'true' },
+            h('summary', { className: 'cursor-pointer text-xs text-emerald-900', style: { listStylePosition: 'inside' } },
+              h('strong', { id: 'eco-scenario-picker-title', className: 'text-xs text-emerald-900' }, 'Study scenario'),
+              ' — ',
+              activeScenario.emoji + ' ' + activeScenario.name
+            ),
+            h('div', { className: 'space-y-2 mt-2' },
+              h('p', { className: 'text-[0.6875rem] text-slate-600 m-0' }, 'Switching loads that scenario\'s calibrated baseline.'),
+              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2', role: 'group', 'aria-label': __alloT('stem.ecosystem.a11y_choose_an_ecosystem_study_scenario', 'Choose an ecosystem study scenario') },
+                Object.keys(ECO_SCENARIOS).map(function(nextScenarioId) {
+                  var option = ECO_SCENARIOS[nextScenarioId];
+                  var selected = scenarioId === nextScenarioId;
+                  return h('button', { key: option.id, type: 'button', 'data-eco-scenario-id': option.id, 'aria-pressed': selected, onClick: function() { changeScenario(option.id); }, className: 'min-h-16 rounded-lg border p-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-emerald-500') },
+                    h('span', { className: 'block text-xs font-bold' }, option.emoji + ' ' + option.name),
+                    h('span', { className: 'block mt-1 text-[0.625rem] leading-snug ' + (selected ? 'text-emerald-50' : 'text-slate-600') }, option.producer.label + ' \u2192 ' + option.prey.label + ' \u2192 ' + option.predator.label)
+                  );
+                })
+              ),
+              h('p', { className: 'text-[0.625rem] leading-relaxed text-slate-600' },
+                'Species, visuals, events, and baseline values change by scenario. The same two-population equations remain underneath so comparisons isolate interpretation rather than model structure.'
+              )
+            )
           ),
           tab !== 'quiz' && h('div', {
             'data-eco-trophic-key': 'true',
@@ -13309,19 +13387,6 @@ function EcoPairMeasurement(props) {
               h('span', { 'aria-hidden': 'true', style: { color: isContrast ? '#ffff00' : '#0f766e' } }, '\u2192'),
               h('span', { className: 'px-2 py-0.5 rounded-full', style: { backgroundColor: isContrast ? '#000000' : '#ffe4e6', color: isContrast ? '#ffffff' : '#9f1239', border: '1px solid ' + (isContrast ? '#ffffff' : '#fda4af') } }, activeScenario.predator.label)
             )
-          ),
-          h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2', role: 'group', 'aria-label': __alloT('stem.ecosystem.a11y_choose_an_ecosystem_study_scenario', 'Choose an ecosystem study scenario') },
-            Object.keys(ECO_SCENARIOS).map(function(nextScenarioId) {
-              var option = ECO_SCENARIOS[nextScenarioId];
-              var selected = scenarioId === nextScenarioId;
-              return h('button', { key: option.id, type: 'button', 'data-eco-scenario-id': option.id, 'aria-pressed': selected, onClick: function() { changeScenario(option.id); }, className: 'min-h-16 rounded-lg border p-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-emerald-500') },
-                h('span', { className: 'block text-xs font-bold' }, option.emoji + ' ' + option.name),
-                h('span', { className: 'block mt-1 text-[0.625rem] leading-snug ' + (selected ? 'text-emerald-50' : 'text-slate-600') }, option.producer.label + ' \u2192 ' + option.prey.label + ' \u2192 ' + option.predator.label)
-              );
-            })
-          ),
-          h('p', { className: 'text-[0.625rem] leading-relaxed text-slate-600' },
-            'Species, visuals, events, and baseline values change by scenario. The same two-population equations remain underneath so comparisons isolate interpretation rather than model structure.'
           )
         ),
 
@@ -13530,7 +13595,7 @@ function EcoPairMeasurement(props) {
             h('canvas', { 
               ref: canvasRef,
               role: 'img',
-              'aria-label': activeScenario.name + ' animated teaching simulation. Initial ' + activeScenario.prey.plural + ' (prey): ' + prey0 + '; initial ' + activeScenario.predator.plural + ' (predators): ' + pred0 + '. ' + (simPaused ? __alloT('stem.ecosystem.paused_dot', 'Paused.') : __alloT('stem.ecosystem.running_dot', 'Running.')),
+              'aria-label': __alloT('stem.ecosystem.sim_canvas_aria', '{name} animated teaching simulation. Initial {prey} (prey): {prey0}; initial {pred} (predators): {pred0}. {state}').replace('{name}', activeScenario.name).replace('{prey}', activeScenario.prey.plural).replace('{prey0}', prey0).replace('{pred}', activeScenario.predator.plural).replace('{pred0}', pred0).replace('{state}', simPaused ? __alloT('stem.ecosystem.paused_dot', 'Paused.') : __alloT('stem.ecosystem.running_dot', 'Running.')),
               'aria-describedby': 'eco-live-phase-status eco-live-telemetry eco-canvas-keys',
               'aria-keyshortcuts': 'ArrowUp ArrowDown ArrowLeft ArrowRight Enter Escape',
               tabIndex: 0,
@@ -13705,7 +13770,7 @@ function EcoPairMeasurement(props) {
           ),
           // ── NEW: Carrying Capacity slider ──
           h('div', { className: 'space-y-1' },
-            h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+            h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
               h('span', null, '\uD83C\uDF31 ' + __alloT('stem.ecosystem.carrying_capacity_k', 'Carrying Capacity (K)')),
               h('span', { className: 'text-amber-800 font-bold', style: onHostStyle }, carryingCapacity)
             ),
@@ -13713,7 +13778,7 @@ function EcoPairMeasurement(props) {
               type: 'range', min: activeModelRanges.carryingCapacity.min, max: activeModelRanges.carryingCapacity.max, step: activeModelRanges.carryingCapacity.step, value: carryingCapacity,
               disabled: experimentControlsLocked,
               'aria-label': __alloT('stem.ecosystem.aria_carrying_capacity', 'Carrying capacity'),
-              'aria-valuetext': carryingCapacity + ' carrying capacity',
+              'aria-valuetext': __alloT('stem.ecosystem.a11y_carrying_capacity_vt', '{n} carrying capacity').replace('{n}', carryingCapacity),
               className: 'w-full h-1.5 accent-amber-500',
               onChange: function(e) {
                 var newK = parseInt(e.target.value, 10);
@@ -13741,12 +13806,12 @@ function EcoPairMeasurement(props) {
               h('div', { className: 'flex gap-1' },
                 h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.populations', 'Populations'), 'aria-pressed': ecoGraphView === 'population',
                   className: 'flex-1 px-2 py-1 text-[0.6875rem] font-semibold rounded ' +
-                    (ecoGraphView === 'population' ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-600' + onHostInk),
+                    (ecoGraphView === 'population' ? 'bg-emerald-700 text-white' : 'bg-slate-200 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')),
                   onClick: function() { switchGraphView('population'); }
                 }, __alloT('stem.ecosystem.populations', 'Populations')),
                 h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.environment', 'Environment'), 'aria-pressed': ecoGraphView === 'environment',
                   className: 'flex-1 px-2 py-1 text-[0.6875rem] font-semibold rounded ' +
-                    (ecoGraphView === 'environment' ? 'bg-amber-700 text-white' : 'bg-slate-200 text-slate-600' + onHostInk),
+                    (ecoGraphView === 'environment' ? 'bg-amber-700 text-white' : 'bg-slate-200 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')),
                   onClick: function() { switchGraphView('environment'); }
                 }, __alloT('stem.ecosystem.environment', 'Environment'))
               ),
@@ -13896,7 +13961,7 @@ function EcoPairMeasurement(props) {
 
           // ── Description ──
           h('div', { className: 'flex items-start gap-2' },
-            h('p', { className: 'text-xs text-slate-600 flex-1' + onHostInk },
+            h('p', { className: 'text-xs flex-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
               'Explore a logistic extension of the Lotka-Volterra predator-prey model for the ' + activeScenario.name + ' scenario. The deterministic graph uses fourth-order Runge-Kutta integration; the animated scene uses separate stochastic teaching rules.'
             ),
             callTTS && h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.read_aloud', 'Read aloud'),
@@ -13908,7 +13973,7 @@ function EcoPairMeasurement(props) {
 
           // ── Preset buttons ──
           h('div', { className: 'flex gap-1 flex-wrap' },
-            h('p', { className: 'w-full text-[0.625rem] text-slate-600' + onHostInk }, 'Guided cases are outcome-labeled examples for learning the model, not blind inquiry trials. Set your own values for an open investigation.'),
+            h('p', { className: 'w-full text-[0.625rem] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Guided cases are outcome-labeled examples for learning the model, not blind inquiry trials. Set your own values for an open investigation.'),
             presetNames.map(function(name, idx) {
               return h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.aria_apply_pre', 'Apply ') + presetLabels[idx] + __alloT('stem.ecosystem.aria_preset_suffix', ' preset'),
                 key: name,
@@ -13916,25 +13981,25 @@ function EcoPairMeasurement(props) {
                 className: 'flex-1 px-2 py-1.5 text-[0.6875rem] font-semibold rounded-lg border transition-all motion-reduce:transition-none disabled:opacity-60 ' +
                   (presetsUsed[name]
                     ? 'border-emerald-400 bg-emerald-50 text-emerald-700'
-                    : 'transition-colors motion-reduce:transition-none border-slate-300 text-slate-600 hover:border-emerald-400 hover:bg-emerald-50 active:scale-[0.97]' + onHostInk),
+                    : 'transition-colors motion-reduce:transition-none border-slate-300 hover:border-emerald-400 hover:bg-emerald-50 active:scale-[0.97] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')),
                 style: { minWidth: 100 },
                 onClick: function() { applyPreset(name); }
               }, presetLabels[idx]);
             })
           ),
           h('fieldset', { className: 'rounded-lg border border-emerald-200 p-2' },
-            h('legend', { className: 'px-1 text-[0.6875rem] font-bold text-slate-700' + onHostInk }, 'Parameter range'),
+            h('legend', { className: 'px-1 text-[0.6875rem] font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, 'Parameter range'),
             h('div', { className: 'flex gap-2 flex-wrap', role: 'radiogroup', 'aria-label': __alloT('stem.ecosystem.a11y_model_parameter_range', 'Model parameter range') },
               [{ id: 'guided', label: 'Guided range', hint: 'Calibrated for readable coexistence and cause-and-effect experiments.' }, { id: 'full', label: 'Full range', hint: 'Includes collapse and numerical-edge combinations for advanced investigation.' }].map(function(option) {
                 return h('label', { key: option.id, className: 'flex-1 min-w-[150px] rounded border px-2 py-1.5 cursor-pointer ' + (modelRangeMode === option.id ? 'border-emerald-600 bg-emerald-50' : 'border-slate-300') },
-                  h('span', { className: 'flex items-center gap-2 text-[0.6875rem] font-bold text-slate-700' + onHostInk },
+                  h('span', { className: 'flex items-center gap-2 text-[0.6875rem] font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') },
                     h('input', { type: 'radio', name: 'eco-model-range', value: option.id, checked: modelRangeMode === option.id, disabled: experimentControlsLocked, onChange: function() {
                       var nextRanges = ECO_MODEL_RANGES[option.id];
                       updMulti({ modelRangeMode: option.id, prey0: ecoClamp(prey0, nextRanges.prey0.min, nextRanges.prey0.max), pred0: ecoClamp(pred0, nextRanges.pred0.min, nextRanges.pred0.max), preyBirth: ecoClamp(preyBirth, nextRanges.preyBirth.min, nextRanges.preyBirth.max), preyDeath: ecoClamp(preyDeath, nextRanges.preyDeath.min, nextRanges.preyDeath.max), predBirth: ecoClamp(predBirth, nextRanges.predBirth.min, nextRanges.predBirth.max), predDeath: ecoClamp(predDeath, nextRanges.predDeath.min, nextRanges.predDeath.max), carryingCapacity: ecoClamp(carryingCapacity, nextRanges.carryingCapacity.min, nextRanges.carryingCapacity.max), data: [], steps: 0, runPrediction: '', runPredictionReason: '', committedRunPrediction: null, completedRunCommitment: null, predictionFeedback: '', experimentReflection: '', poeStage: 'predict', uncertaintyResult: null, interventionResult: null });
                     } }),
                     option.label
                   ),
-                  h('span', { className: 'block pl-5 text-[0.625rem] text-slate-600' + onHostInk }, option.hint)
+                  h('span', { className: 'block pl-5 text-[0.625rem] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, option.hint)
                 );
               })
             )
@@ -13944,7 +14009,7 @@ function EcoPairMeasurement(props) {
           h('div', { className: 'grid grid-cols-2 gap-2' },
             // Prey Start
             h('div', { className: 'space-y-1' },
-              h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+              h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                 h('span', null, activeScenario.prey.emoji + ' ' + activeScenario.prey.label + ' \u2014 Prey Start'),
                 h('span', { className: 'text-emerald-700 font-bold' }, prey0)
               ),
@@ -13952,14 +14017,14 @@ function EcoPairMeasurement(props) {
                 type: 'range', min: activeModelRanges.prey0.min, max: activeModelRanges.prey0.max, step: activeModelRanges.prey0.step, value: prey0,
                 disabled: experimentControlsLocked,
                 'aria-label': __alloT('stem.ecosystem.aria_prey_start_pop', 'Prey start population'),
-                'aria-valuetext': prey0 + ' starting prey',
+                'aria-valuetext': __alloT('stem.ecosystem.a11y_starting_prey_vt', '{n} starting prey').replace('{n}', prey0),
                 className: 'w-full h-1.5 accent-emerald-500',
                 onChange: function(e) { updMulti({ prey0: parseInt(e.target.value, 10), uncertaintyResult: null, interventionResult: null }); }
               })
             ),
             // Predators
             h('div', { className: 'space-y-1' },
-              h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+              h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                 h('span', null, activeScenario.predator.emoji + ' ' + activeScenario.predator.label + ' \u2014 Predators'),
                 h('span', { className: 'text-red-600 font-bold' }, pred0)
               ),
@@ -13967,19 +14032,19 @@ function EcoPairMeasurement(props) {
                 type: 'range', min: activeModelRanges.pred0.min, max: activeModelRanges.pred0.max, step: activeModelRanges.pred0.step, value: pred0,
                 disabled: experimentControlsLocked,
                 'aria-label': __alloT('stem.ecosystem.aria_pred_start_pop', 'Predator start population'),
-                'aria-valuetext': pred0 + ' starting predators',
+                'aria-valuetext': __alloT('stem.ecosystem.a11y_starting_predators_vt', '{n} starting predators').replace('{n}', pred0),
                 className: 'w-full h-1.5 accent-red-500',
                 onChange: function(e) { updMulti({ pred0: parseInt(e.target.value, 10), uncertaintyResult: null, interventionResult: null }); }
               })
             ),
             // Prey Birth Rate
             h('div', { className: 'space-y-1' },
-              h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+              h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                 h('span', null, activeScenario.prey.label + ' \u2014 Prey intrinsic growth (r)'),
                 h('span', { className: 'text-green-800 font-bold', style: onHostStyle }, preyBirth.toFixed(3))
               ),
               h('input', {
-                type: 'range', 'aria-label': __alloT('stem.ecosystem.aria_prey_growth_r', 'prey intrinsic growth rate r'), 'aria-valuetext': preyBirth.toFixed(3) + ' growth rate', min: activeModelRanges.preyBirth.min, max: activeModelRanges.preyBirth.max, step: activeModelRanges.preyBirth.step, value: preyBirth,
+                type: 'range', 'aria-label': __alloT('stem.ecosystem.aria_prey_growth_r', 'prey intrinsic growth rate r'), 'aria-valuetext': __alloT('stem.ecosystem.a11y_growth_rate_vt', '{value} growth rate').replace('{value}', preyBirth.toFixed(3)), min: activeModelRanges.preyBirth.min, max: activeModelRanges.preyBirth.max, step: activeModelRanges.preyBirth.step, value: preyBirth,
                 disabled: experimentControlsLocked,
                 className: 'w-full h-1.5 accent-green-500',
                 onChange: function(e) { updMulti({ preyBirth: parseFloat(e.target.value), uncertaintyResult: null, interventionResult: null }); }
@@ -13987,12 +14052,12 @@ function EcoPairMeasurement(props) {
             ),
             // Pred Death Rate
             h('div', { className: 'space-y-1' },
-              h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+              h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                 h('span', null, activeScenario.predator.label + ' \u2014 Predator mortality (d)'),
                 h('span', { className: 'text-red-600 font-bold' }, predDeath.toFixed(3))
               ),
               h('input', {
-                type: 'range', 'aria-label': __alloT('stem.ecosystem.aria_pred_mortality_d', 'predator mortality coefficient d'), 'aria-valuetext': predDeath.toFixed(3) + ' mortality rate', min: activeModelRanges.predDeath.min, max: activeModelRanges.predDeath.max, step: activeModelRanges.predDeath.step, value: predDeath,
+                type: 'range', 'aria-label': __alloT('stem.ecosystem.aria_pred_mortality_d', 'predator mortality coefficient d'), 'aria-valuetext': __alloT('stem.ecosystem.a11y_mortality_rate_vt', '{value} mortality rate').replace('{value}', predDeath.toFixed(3)), min: activeModelRanges.predDeath.min, max: activeModelRanges.predDeath.max, step: activeModelRanges.predDeath.step, value: predDeath,
                 disabled: experimentControlsLocked,
                 className: 'w-full h-1.5 accent-red-500',
                 onChange: function(e) { updMulti({ predDeath: parseFloat(e.target.value), uncertaintyResult: null, interventionResult: null }); }
@@ -14000,12 +14065,12 @@ function EcoPairMeasurement(props) {
             ),
             // Prey Death Rate (interaction)
             h('div', { className: 'space-y-1' },
-              h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+              h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                 h('span', null, __alloT('stem.ecosystem.predation_coeff_a', 'Predation coefficient (a)')),
                 h('span', { className: 'text-orange-800 font-bold', style: onHostStyle }, preyDeath.toFixed(3))
               ),
               h('input', {
-                type: 'range', 'aria-label': __alloT('stem.ecosystem.aria_predation_coeff_a', 'predation coefficient a'), 'aria-valuetext': preyDeath.toFixed(3) + ' predation rate', min: activeModelRanges.preyDeath.min, max: activeModelRanges.preyDeath.max, step: activeModelRanges.preyDeath.step, value: preyDeath,
+                type: 'range', 'aria-label': __alloT('stem.ecosystem.aria_predation_coeff_a', 'predation coefficient a'), 'aria-valuetext': __alloT('stem.ecosystem.a11y_predation_rate_vt', '{value} predation rate').replace('{value}', preyDeath.toFixed(3)), min: activeModelRanges.preyDeath.min, max: activeModelRanges.preyDeath.max, step: activeModelRanges.preyDeath.step, value: preyDeath,
                 disabled: experimentControlsLocked,
                 className: 'w-full h-1.5 accent-orange-500',
                 onChange: function(e) { updMulti({ preyDeath: parseFloat(e.target.value), uncertaintyResult: null, interventionResult: null }); }
@@ -14013,12 +14078,12 @@ function EcoPairMeasurement(props) {
             ),
             // Pred Birth Rate (interaction)
             h('div', { className: 'space-y-1' },
-              h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+              h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                 h('span', null, __alloT('stem.ecosystem.pred_conversion_b', 'Predator conversion (b)')),
                 h('span', { className: 'text-blue-600 font-bold' }, predBirth.toFixed(3))
               ),
               h('input', {
-                type: 'range', 'aria-label': __alloT('stem.ecosystem.aria_pred_conversion_b', 'predator conversion coefficient b'), 'aria-valuetext': predBirth.toFixed(3) + ' conversion rate', min: activeModelRanges.predBirth.min, max: activeModelRanges.predBirth.max, step: activeModelRanges.predBirth.step, value: predBirth,
+                type: 'range', 'aria-label': __alloT('stem.ecosystem.aria_pred_conversion_b', 'predator conversion coefficient b'), 'aria-valuetext': __alloT('stem.ecosystem.a11y_conversion_rate_vt', '{value} conversion rate').replace('{value}', predBirth.toFixed(3)), min: activeModelRanges.predBirth.min, max: activeModelRanges.predBirth.max, step: activeModelRanges.predBirth.step, value: predBirth,
                 disabled: experimentControlsLocked,
                 className: 'w-full h-1.5 accent-blue-500',
                 onChange: function(e) { updMulti({ predBirth: parseFloat(e.target.value), uncertaintyResult: null, interventionResult: null }); }
@@ -14157,7 +14222,7 @@ function EcoPairMeasurement(props) {
                 h('label', { htmlFor: 'eco-replay-step', className: 'text-[0.6875rem] font-bold text-slate-700' }, 'Shared replay timeline'),
                 h('strong', { className: 'text-[0.6875rem] text-violet-800' }, 'Time ' + (replayCursor * ECO_MODEL_TIME_STEP).toFixed(1) + ' of ' + (replayMax * ECO_MODEL_TIME_STEP).toFixed(1))
               ),
-              h('input', { id: 'eco-replay-step', type: 'range', min: 0, max: replayMax, step: 1, value: replayCursor, 'aria-valuetext': 'Output step ' + replayCursor + ', modeled time ' + (replayCursor * ECO_MODEL_TIME_STEP).toFixed(1) + ' of ' + (replayMax * ECO_MODEL_TIME_STEP).toFixed(1), onChange: function(e) { upd('replayStep', parseInt(e.target.value, 10)); }, className: 'w-full h-2 accent-violet-600' }),
+              h('input', { id: 'eco-replay-step', type: 'range', min: 0, max: replayMax, step: 1, value: replayCursor, 'aria-valuetext': __alloT('stem.ecosystem.a11y_output_step_of_vt', 'Output step {step}, modeled time {time} of {total}').replace('{step}', replayCursor).replace('{time}', (replayCursor * ECO_MODEL_TIME_STEP).toFixed(1)).replace('{total}', (replayMax * ECO_MODEL_TIME_STEP).toFixed(1)), onChange: function(e) { upd('replayStep', parseInt(e.target.value, 10)); }, className: 'w-full h-2 accent-violet-600' }),
               h('div', { className: 'grid grid-cols-4 gap-1' },
                 h('button', { type: 'button', disabled: replayCursor <= 0, onClick: function() { upd('replayStep', 0); }, className: 'rounded border border-violet-300 px-2 py-1 text-[0.6875rem] font-semibold disabled:opacity-40' }, 'Start'),
                 h('button', { type: 'button', disabled: replayCursor <= 0, onClick: function() { upd('replayStep', Math.max(0, replayCursor - 1)); }, className: 'rounded border border-violet-300 px-2 py-1 text-[0.6875rem] font-semibold disabled:opacity-40' }, 'Previous'),
@@ -14204,7 +14269,7 @@ function EcoPairMeasurement(props) {
           ),
 
           effectiveAnalysisView === 'population' && data && data.length > 1 && h('section', { id: 'eco-analysis-panel-population', role: 'tabpanel', className: 'bg-white rounded-xl border border-slate-400 p-3 space-y-2', 'aria-labelledby': 'eco-analysis-tab-population' },
-            h('p', { className: 'text-xs font-bold text-slate-700' + onHostInk }, '\uD83D\uDCC8 ' + __alloT('stem.ecosystem.logistic_pp_approx', 'Logistic Predator-Prey Approximation')),
+            h('p', { className: 'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, '\uD83D\uDCC8 ' + __alloT('stem.ecosystem.logistic_pp_approx', 'Logistic Predator-Prey Approximation')),
             buildPopSVG(),
             // Legend
             h('div', { className: 'flex flex-wrap gap-x-4 gap-y-1 justify-center text-[0.6875rem]' },
@@ -14342,11 +14407,11 @@ function EcoPairMeasurement(props) {
               ),
               h('label', { htmlFor: 'eco-intervention-step', className: 'block text-[0.6875rem] font-bold text-slate-700' },
                 h('span', { className: 'flex justify-between gap-2 mb-1' }, h('span', null, 'Event step'), h('span', { className: 'font-mono text-orange-800' }, interventionStep)),
-                h('input', { id: 'eco-intervention-step', type: 'range', min: 5, max: 95, step: 5, value: interventionStep, 'aria-valuetext': 'step ' + interventionStep, onChange: function(e) { updMulti({ interventionStep: parseInt(e.target.value, 10), interventionResult: null }); }, className: 'w-full h-2 accent-orange-600' })
+                h('input', { id: 'eco-intervention-step', type: 'range', min: 5, max: 95, step: 5, value: interventionStep, 'aria-valuetext': __alloT('stem.ecosystem.a11y_step_vt', 'step {step}').replace('{step}', interventionStep), onChange: function(e) { updMulti({ interventionStep: parseInt(e.target.value, 10), interventionResult: null }); }, className: 'w-full h-2 accent-orange-600' })
               ),
               h('label', { htmlFor: 'eco-intervention-intensity', className: 'block text-[0.6875rem] font-bold text-slate-700' },
                 h('span', { className: 'flex justify-between gap-2 mb-1' }, h('span', null, 'Intensity'), h('span', { className: 'font-mono text-orange-800' }, Math.round(interventionIntensity * 100) + '%')),
-                h('input', { id: 'eco-intervention-intensity', type: 'range', min: 0.1, max: 0.7, step: 0.1, value: interventionIntensity, 'aria-valuetext': Math.round(interventionIntensity * 100) + ' percent intensity', onChange: function(e) { updMulti({ interventionIntensity: parseFloat(e.target.value), interventionResult: null }); }, className: 'w-full h-2 accent-orange-600' })
+                h('input', { id: 'eco-intervention-intensity', type: 'range', min: 0.1, max: 0.7, step: 0.1, value: interventionIntensity, 'aria-valuetext': __alloT('stem.ecosystem.a11y_percent_intensity_vt', '{pct} percent intensity').replace('{pct}', Math.round(interventionIntensity * 100)), onChange: function(e) { updMulti({ interventionIntensity: parseFloat(e.target.value), interventionResult: null }); }, className: 'w-full h-2 accent-orange-600' })
               ),
               h('button', { type: 'button', onClick: runInterventionScenario, className: 'min-h-10 rounded-lg bg-orange-700 px-3 py-2 text-[0.6875rem] font-bold text-white hover:bg-orange-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500' }, 'Run event scenario')
             ),
@@ -14355,7 +14420,7 @@ function EcoPairMeasurement(props) {
               ? h('div', { className: 'space-y-3' },
                   h('label', { htmlFor: 'eco-intervention-replay', className: 'block text-[0.6875rem] font-bold text-slate-700' },
                     h('span', { className: 'flex justify-between gap-2 mb-1' }, h('span', null, 'Scenario replay'), h('span', { className: 'font-mono text-orange-800' }, replayCursor + ' / ' + replayMax)),
-                    h('input', { id: 'eco-intervention-replay', type: 'range', min: 0, max: replayMax, step: 1, value: replayCursor, 'aria-valuetext': 'Output step ' + replayCursor + ', modeled time ' + (replayCursor * ECO_MODEL_TIME_STEP).toFixed(1), onChange: function(e) { upd('replayStep', parseInt(e.target.value, 10)); }, className: 'w-full h-2 accent-orange-600' })
+                    h('input', { id: 'eco-intervention-replay', type: 'range', min: 0, max: replayMax, step: 1, value: replayCursor, 'aria-valuetext': __alloT('stem.ecosystem.a11y_output_step_vt', 'Output step {step}, modeled time {time}').replace('{step}', replayCursor).replace('{time}', (replayCursor * ECO_MODEL_TIME_STEP).toFixed(1)), onChange: function(e) { upd('replayStep', parseInt(e.target.value, 10)); }, className: 'w-full h-2 accent-orange-600' })
                   ),
                   buildInterventionSVG(),
                   h('div', { className: 'flex flex-wrap justify-center gap-x-4 gap-y-1 text-[0.6875rem] text-slate-700' },
@@ -14394,7 +14459,7 @@ function EcoPairMeasurement(props) {
               ),
               h('label', { htmlFor: 'eco-uncertainty-variation', className: 'block text-[0.6875rem] font-bold text-slate-700' },
                 h('span', { className: 'flex justify-between gap-2 mb-1' }, h('span', null, 'Environmental variability'), h('span', { className: 'font-mono text-teal-800' }, Math.round(uncertaintyVariation * 100) + '%')),
-                h('input', { id: 'eco-uncertainty-variation', type: 'range', min: 0, max: 0.5, step: 0.05, value: uncertaintyVariation, 'aria-valuetext': Math.round(uncertaintyVariation * 100) + ' percent variability', onChange: function(e) { updMulti({ uncertaintyVariation: parseFloat(e.target.value), uncertaintyResult: null }); }, className: 'w-full h-2 accent-teal-600' })
+                h('input', { id: 'eco-uncertainty-variation', type: 'range', min: 0, max: 0.5, step: 0.05, value: uncertaintyVariation, 'aria-valuetext': __alloT('stem.ecosystem.a11y_percent_variability_vt', '{pct} percent variability').replace('{pct}', Math.round(uncertaintyVariation * 100)), onChange: function(e) { updMulti({ uncertaintyVariation: parseFloat(e.target.value), uncertaintyResult: null }); }, className: 'w-full h-2 accent-teal-600' })
               ),
               h('label', { htmlFor: 'eco-uncertainty-seed', className: 'block text-[0.6875rem] font-bold text-slate-700' },
                 h('span', { className: 'block mb-1' }, 'Reproducible seed'),
@@ -14437,7 +14502,7 @@ function EcoPairMeasurement(props) {
               : h('p', { className: 'rounded-lg border border-dashed border-teal-400 p-3 text-center text-[0.6875rem] text-slate-600' }, 'Choose settings and run repeated trials to reveal the range of possible model outcomes.')
           ),
           effectiveAnalysisView === 'phase' && data && data.length > 1 && h('section', { id: 'eco-analysis-panel-phase', role: 'tabpanel', className: 'bg-white rounded-xl border border-slate-400 p-3 space-y-2', 'aria-labelledby': 'eco-analysis-tab-phase', 'data-eco-advanced': 'true' },
-            h('p', { className: 'text-xs font-bold text-slate-700' + onHostInk }, '\uD83D\uDD04 ' + __alloT('stem.ecosystem.phase_portrait', 'Phase Portrait')),
+            h('p', { className: 'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, '\uD83D\uDD04 ' + __alloT('stem.ecosystem.phase_portrait', 'Phase Portrait')),
             buildPhaseSVG(),
             h('div', { className: 'flex gap-3 justify-center text-[0.6875rem]' },
               h('span', { className: 'flex items-center gap-1' }, h('span', { className: 'inline-block w-2 h-2 rounded-full bg-green-500' }), __alloT('stem.ecosystem.start', 'Start')),
@@ -14460,15 +14525,15 @@ function EcoPairMeasurement(props) {
               h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3' },
                 h('label', { className: 'block text-[0.6875rem] font-bold text-slate-700' },
                   h('span', { className: 'flex justify-between gap-2' }, h('span', null, 'Rotate view'), h('span', { className: 'font-mono text-indigo-700' }, Math.round(trajectoryAzimuth) + '\u00B0')),
-                  h('input', { type: 'range', min: -70, max: 70, step: 5, value: trajectoryAzimuth, 'aria-label': __alloT('stem.ecosystem.a11y_rotate_3d_trajectory_view', 'Rotate 3D trajectory view'), 'aria-valuetext': Math.round(trajectoryAzimuth) + ' degrees', onChange: function(e) { upd('trajectoryAzimuth', parseFloat(e.target.value)); }, className: 'w-full h-2 accent-indigo-600' })
+                  h('input', { type: 'range', min: -70, max: 70, step: 5, value: trajectoryAzimuth, 'aria-label': __alloT('stem.ecosystem.a11y_rotate_3d_trajectory_view', 'Rotate 3D trajectory view'), 'aria-valuetext': __alloT('stem.ecosystem.a11y_degrees_vt', '{deg} degrees').replace('{deg}', Math.round(trajectoryAzimuth)), onChange: function(e) { upd('trajectoryAzimuth', parseFloat(e.target.value)); }, className: 'w-full h-2 accent-indigo-600' })
                 ),
                 h('label', { className: 'block text-[0.6875rem] font-bold text-slate-700' },
                   h('span', { className: 'flex justify-between gap-2' }, h('span', null, 'View elevation'), h('span', { className: 'font-mono text-indigo-700' }, Math.round(trajectoryElevation) + '\u00B0')),
-                  h('input', { type: 'range', min: 10, max: 50, step: 2, value: trajectoryElevation, 'aria-label': __alloT('stem.ecosystem.a11y_change_3d_trajectory_elevation', 'Change 3D trajectory elevation'), 'aria-valuetext': Math.round(trajectoryElevation) + ' degrees', onChange: function(e) { upd('trajectoryElevation', parseFloat(e.target.value)); }, className: 'w-full h-2 accent-indigo-600' })
+                  h('input', { type: 'range', min: 10, max: 50, step: 2, value: trajectoryElevation, 'aria-label': __alloT('stem.ecosystem.a11y_change_3d_trajectory_elevation', 'Change 3D trajectory elevation'), 'aria-valuetext': __alloT('stem.ecosystem.a11y_degrees_vt', '{deg} degrees').replace('{deg}', Math.round(trajectoryElevation)), onChange: function(e) { upd('trajectoryElevation', parseFloat(e.target.value)); }, className: 'w-full h-2 accent-indigo-600' })
                 ),
                 h('label', { className: 'block text-[0.6875rem] font-bold text-slate-700' },
                   h('span', { className: 'flex justify-between gap-2' }, h('span', null, 'Trajectory time'), h('span', { className: 'font-mono text-indigo-700' }, replayCursor + ' / ' + replayMax)),
-                  h('input', { type: 'range', min: 0, max: replayMax, step: 1, value: replayCursor, 'aria-label': __alloT('stem.ecosystem.a11y_move_through_the_3d_trajectory_over_modeled_tim', 'Move through the 3D trajectory over modeled time'), 'aria-valuetext': 'Output step ' + replayCursor + ', modeled time ' + (replayCursor * ECO_MODEL_TIME_STEP).toFixed(1) + ' of ' + (replayMax * ECO_MODEL_TIME_STEP).toFixed(1), onChange: function(e) { upd('replayStep', parseInt(e.target.value, 10)); }, className: 'w-full h-2 accent-indigo-600' })
+                  h('input', { type: 'range', min: 0, max: replayMax, step: 1, value: replayCursor, 'aria-label': __alloT('stem.ecosystem.a11y_move_through_the_3d_trajectory_over_modeled_tim', 'Move through the 3D trajectory over modeled time'), 'aria-valuetext': __alloT('stem.ecosystem.a11y_output_step_of_vt', 'Output step {step}, modeled time {time} of {total}').replace('{step}', replayCursor).replace('{time}', (replayCursor * ECO_MODEL_TIME_STEP).toFixed(1)).replace('{total}', (replayMax * ECO_MODEL_TIME_STEP).toFixed(1)), onChange: function(e) { upd('replayStep', parseInt(e.target.value, 10)); }, className: 'w-full h-2 accent-indigo-600' })
                 )
               ),
               h('div', { className: 'flex justify-end' },
@@ -14533,7 +14598,7 @@ function EcoPairMeasurement(props) {
 
           // ── Snapshot button ──
           h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.take_snapshot', 'Take Snapshot'),
-            className: 'w-full py-1.5 rounded-lg text-xs font-semibold border border-slate-400 text-slate-600 hover:bg-slate-100 transition-all motion-reduce:transition-none active:scale-[0.97]' + onHostInk,
+            className: 'w-full py-1.5 rounded-lg text-xs font-semibold border border-slate-400 hover:bg-slate-100 transition-all motion-reduce:transition-none active:scale-[0.97] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600'),
             onClick: takeSnapshot
           }, '\uD83D\uDCF7 ' + __alloT('stem.ecosystem.take_snapshot', 'Take Snapshot')),
           h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.export_csv', 'Export CSV'), onClick: function() { try { var _d = (typeof d !== 'undefined' && d && d.data) ? d.data : []; if (!_d.length) return; var _csv = '\uFEFFstep,prey,predator\n' + _d.map(function(p,i){ return i + ',' + (p.prey||0) + ',' + (p.pred||0); }).join('\n'); var _b = new Blob([_csv], { type: 'text/csv;charset=utf-8' }); var _u = URL.createObjectURL(_b); var _a = document.createElement('a'); _a.href = _u; _a.download = 'ecosystem_' + Date.now() + '.csv'; document.body.appendChild(_a); _a.click(); _a.remove(); setTimeout(function(){ try { URL.revokeObjectURL(_u); } catch(_e){} }, 1500); if (typeof addToast === 'function') addToast('CSV saved!', 'success'); } catch(e){} }, className: 'w-full py-1.5 mt-1 rounded-lg text-xs font-semibold border border-emerald-500 text-emerald-700', style: { cursor: 'pointer' } }, __alloT('stem.ecosystem.export_csv', 'Export CSV')),
@@ -14590,7 +14655,7 @@ function EcoPairMeasurement(props) {
             h('canvas', { 
               ref: canvasRef,
               role: 'img',
-              'aria-label': activeScenario.name + ' ecosystem sandbox. Place ' + activeScenario.prey.plural + ' as prey, ' + activeScenario.predator.plural + ' as predators, or ' + activeScenario.producer.plural + ' as resource context. ' + (simPaused ? __alloT('stem.ecosystem.paused_dot', 'Paused.') : __alloT('stem.ecosystem.running_dot', 'Running.')),
+              'aria-label': __alloT('stem.ecosystem.sandbox_canvas_aria', '{name} ecosystem sandbox. Place {prey} as prey, {pred} as predators, or {producer} as resource context. {state}').replace('{name}', activeScenario.name).replace('{prey}', activeScenario.prey.plural).replace('{pred}', activeScenario.predator.plural).replace('{producer}', activeScenario.producer.plural).replace('{state}', simPaused ? __alloT('stem.ecosystem.paused_dot', 'Paused.') : __alloT('stem.ecosystem.running_dot', 'Running.')),
               'aria-describedby': 'eco-live-phase-status eco-sandbox-telemetry eco-canvas-keys',
               'aria-keyshortcuts': 'ArrowUp ArrowDown ArrowLeft ArrowRight Enter Escape',
               tabIndex: 0,
@@ -14627,7 +14692,7 @@ function EcoPairMeasurement(props) {
                 className: 'flex-1 px-1.5 py-2 text-[0.6875rem] font-bold rounded-lg border-2 transition-all motion-reduce:transition-none text-center ' +
                   (sandboxTool === tool.id
                     ? 'border-teal-400 bg-teal-50 text-teal-700 shadow'
-                    : 'transition-colors motion-reduce:transition-none border-slate-200 text-slate-600 hover:border-teal-600' + onHostInk),
+                    : 'transition-colors motion-reduce:transition-none border-slate-200 hover:border-teal-600 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')),
                 onClick: function() {
                   upd('sandboxTool', tool.id);
                   var canvasEl = document.querySelector('canvas[data-eco-canvas]');
@@ -14709,12 +14774,12 @@ function EcoPairMeasurement(props) {
 
           // ── Carrying Capacity slider (sandbox version) ──
           h('div', { className: 'space-y-1' },
-            h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+            h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
               h('span', null, '\uD83C\uDF31 ' + __alloT('stem.ecosystem.carrying_capacity_k', 'Carrying Capacity (K)')),
               h('span', { className: 'text-amber-800 font-bold', style: onHostStyle }, carryingCapacity)
             ),
             h('input', {
-              type: 'range', 'aria-label': __alloT('stem.ecosystem.aria_carrying_capacity_lc', 'carrying capacity'), 'aria-valuetext': carryingCapacity + ' carrying capacity', min: 30, max: 200, step: 5, value: carryingCapacity,
+              type: 'range', 'aria-label': __alloT('stem.ecosystem.aria_carrying_capacity_lc', 'carrying capacity'), 'aria-valuetext': __alloT('stem.ecosystem.a11y_carrying_capacity_vt', '{n} carrying capacity').replace('{n}', carryingCapacity), min: 30, max: 200, step: 5, value: carryingCapacity,
               disabled: experimentControlsLocked,
               className: 'w-full h-1.5 accent-amber-500',
               onChange: function(e) {
@@ -15201,7 +15266,7 @@ function EcoPairMeasurement(props) {
                 h('button', { type: 'button', onClick: closeConservDeepDive,
                   style: { background: isContrast ? 'rgba(15,23,42,0.6)' : 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', color: 'var(--allo-stem-text, #cbd5e1)', cursor: 'pointer', borderRadius: 8, padding: '6px 12px', fontWeight: 700, fontSize: 13 } }, '✕ ' + __alloT('stem.ecosystem.close', 'Close'))
               ),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: 10 } },
                 h('div', { style: { background: isContrast ? 'rgba(15,23,42,0.7)' : 'var(--allo-stem-canvas, #0f172a)', borderRadius: 10, padding: 12 } },
                   h('div', { style: { fontSize: 11, fontWeight: 700, color: consInk('#86efac'), letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 6 } }, '🌿 ' + __alloT('stem.ecosystem.ecology', 'Ecology')),
                   h('p', { style: { margin: 0, color: 'var(--allo-stem-text, #e2e8f0)', fontSize: 13, lineHeight: 1.55 } }, dd.knowledge)
@@ -15419,7 +15484,7 @@ function EcoPairMeasurement(props) {
               renderFoodWeb(),
 
               // Species preview cards
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: 10 } },
                 MAINE_SPECIES.map(function(s) {
                   return h('div', { key: s.id, style: { background: 'var(--allo-stem-canvas, #0f172a)', borderLeft: '3px solid ' + s.color, borderRadius: 10, padding: 12 } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 } },
@@ -15645,7 +15710,7 @@ function EcoPairMeasurement(props) {
             renderFoodWeb(),
 
             // Species cards with actions
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: 10 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,310px), 1fr))', gap: 10 } },
               conserve.species.map(function(s) {
                 var def = getSpeciesDef(s.id);
                 if (!def) return null;
@@ -15781,7 +15846,7 @@ function EcoPairMeasurement(props) {
                       s.label + ': ', h('span', { className: 'font-mono text-emerald-700' }, s.mapped + ' (' + s.val + '%)')),
                     h('input', { id: 'eq-' + s.key, type: 'range', min: 0, max: 100, step: 1, value: s.val,
                       onChange: function(e) { var p = {}; p[s.key] = parseInt(e.target.value, 10); setIQ(p); },
-                      className: 'w-full', 'aria-label': s.label, 'aria-valuetext': s.mapped + ' (' + s.val + ' percent)' }));
+                      className: 'w-full', 'aria-label': s.label, 'aria-valuetext': __alloT('stem.ecosystem.a11y_mapped_percent_vt', '{mapped} ({pct} percent)').replace('{mapped}', s.mapped).replace('{pct}', s.val) }));
                 })
               ),
               h('figure', { className: 'mb-3 space-y-2', 'aria-labelledby': 'eco-sweep-map-title' },
@@ -15999,7 +16064,7 @@ function EcoPairMeasurement(props) {
 
         // ═══ BADGES TAB (14 badges) ═══
         tab === 'badges' && h('div', { className: 'space-y-2' },
-          h('p', { className: 'text-xs font-bold text-slate-700' + onHostInk },
+          h('p', { className: 'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') },
             '\uD83C\uDFC5 ' + __alloT('stem.ecosystem.badges_earned', 'Badges Earned: ') + badgeCount + ' / ' + BADGES.length
           ),
           h('div', { className: 'w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-2' },
@@ -16030,7 +16095,7 @@ function EcoPairMeasurement(props) {
         ),
 
         // ── Keyboard shortcuts (updated) ──
-        h('div', { className: 'text-[0.6875rem] text-slate-600 text-center space-x-3' + onHostInk },
+        h('div', { className: 'text-[0.6875rem] text-center space-x-3 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
           h('span', null, 'E ' + __alloT('stem.ecosystem.explore', 'Explore')),
           h('span', null, 'S ' + __alloT('stem.ecosystem.sandbox', 'Sandbox')),
           h('span', null, 'C ' + __alloT('stem.ecosystem.conservation', 'Conservation')),

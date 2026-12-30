@@ -13,6 +13,7 @@ const writeGeneratedAtomic = require('../../dev-tools/write_generated_atomic.cjs
 
 const releaseScriptPattern = /<script\b[^>]*\bid=["']alloflow-release["'][^>]*>[\s\S]*?<\/script>/i;
 const MAX_RELEASE_ASSET_BYTES = 64 * 1024 * 1024;
+const FINISHED_EXAMPLE = './allopacks/current/photosynthesis_grade7.allopack.json';
 
 function normalizeShellHtml(html) {
     return html
@@ -182,6 +183,14 @@ function postbuild(options = {}) {
     // CRA's lazy chunks need approved digests too, without forcing every tool
     // to download during worker installation.
     const staticPaths = staticCodePaths(buildDir);
+    // The reader must be able to open this lesson without reaching the CDN.
+    // Verify it at build time and on demand, without slowing every install.
+    if (!isolatedFixture || fs.existsSync(path.join(buildDir, FINISHED_EXAMPLE))) {
+        const sample = assetBytes(buildDir, FINISHED_EXAMPLE);
+        const source = assetBytes(options.deliveryRoot || path.resolve(__dirname, '../..'), FINISHED_EXAMPLE);
+        if (!sample.equals(source)) throw new Error('Finished lesson differs from its source. Refresh with mirror_deliverables.');
+        staticPaths.push(FINISHED_EXAMPLE);
+    }
     for (const asset of staticPaths) releaseAssets.add(asset);
     const references = [
         ...Array.from(html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g), match => match[1]),
@@ -277,6 +286,7 @@ function assertReleaseDigests(buildDir) {
     if (!Array.isArray(precache) || !precache.length || new Set(precache).size !== precache.length) throw new Error('Invalid emitted release precache paths');
     const has = key => Object.prototype.hasOwnProperty.call(records, key);
     const required = new Set(['./index.html', './alloflow_desktop_bridge.js', './alloflow_update.js', ...staticCodePaths(root), ...precache]);
+    if (fs.existsSync(path.join(root, FINISHED_EXAMPLE))) required.add(FINISHED_EXAMPLE);
     for (const tag of html.match(/<(?:script|link)\b[^>]*>/gi) || []) {
         if (/^<link\b/i.test(tag) && !/(?<=[\s/])rel=["'][^"']*\bstylesheet\b[^"']*["']/i.test(tag)) continue;
         const reference = tag.match(/(?<=[\s/])(?:src|href)=(["'])([^"']+)\1/i)?.[2];

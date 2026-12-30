@@ -97,6 +97,54 @@ describe('1. Submit Work inbox passes the fill-blank AI verdict', () => {
 });
 
 describe('2. teacher-release copies are withheld until release', () => {
+  it('withholds the clues and new example on both delivery paths and binds them to an explicit release', () => {
+    for (const timing of ['teacher-graded', 'teacher-release']) {
+      const teacher = teacherQuiz(timing);
+      Object.assign(teacher.data.questions[0], {
+        optionFeedback: ['CLUE_A', 'RATIONALE_B', 'CLUE_C'],
+        transferPrompt: 'NEW_EXAMPLE', transferCriteria: ['NEW_CRITERIA'],
+      });
+      const signature = keyQuality.feedbackSignature(teacher.data);
+      for (const send of [live, pack]) {
+        const learner = send(teacher);
+        expect(JSON.stringify(learner)).not.toMatch(/CLUE_|RATIONALE_B|NEW_EXAMPLE|NEW_CRITERIA/);
+        expect(keyQuality.feedbackSignature(learner.data)).toBe(signature);
+      }
+      teacher.data.deliverySettings.feedbackReleasedFor = signature;
+      teacher.data.feedbackReleaseKeys = keyQuality.releaseKeyPayload(teacher.data, signature);
+      for (const send of [live, pack]) {
+        const learner = send(teacher);
+        expect(learner.data.questions[0].transferPrompt).toBeUndefined();
+        if (timing === 'teacher-graded') expect(learner.data.feedbackReleaseKeys).toBeUndefined();
+        else expect(learner.data.feedbackReleaseKeys.questions[0].key.transferPrompt).toBe('NEW_EXAMPLE');
+      }
+      teacher.data.questions[0].transferPrompt = 'Revised example';
+      for (const send of [live, pack]) expect(send(teacher).data.feedbackReleaseKeys).toBeUndefined();
+    }
+  });
+
+  it.each([' TEACHER-GRADED ', ' Teacher-Release ', 'teacher_only', 'teacher release'])('withholds imported timing %s on both student routes', timing => {
+    const teacher = teacherQuiz(timing);
+    Object.assign(teacher.data.questions[0], { optionFeedback: ['CLUE_A', 'CLUE_B', 'CLUE_C'], transferPrompt: 'UNRELEASED_PROMPT' });
+    const signature = keyQuality.feedbackSignature(teacher.data);
+    for (const send of [live, pack]) {
+      const learner = send(teacher);
+      expect(learner.data.answerKeysWithheld).toBe(true);
+      expect([...keysIn(learner)]).toEqual([]);
+      expect(JSON.stringify(learner)).not.toMatch(/CLUE_|UNRELEASED_PROMPT/);
+    }
+    teacher.data.deliverySettings.feedbackReleasedFor = signature;
+    teacher.data.feedbackReleaseKeys = keyQuality.releaseKeyPayload(teacher.data, signature);
+    for (const send of [live, pack]) {
+      const learner = send(teacher);
+      if (timing.trim().toLowerCase() === 'teacher-release') {
+        expect(learner.data.feedbackReleaseKeys.questions[0].key.transferPrompt).toBe('UNRELEASED_PROMPT');
+      } else expect(learner.data.feedbackReleaseKeys).toBeUndefined();
+    }
+    teacher.data.questions[0].transferPrompt = 'Changed prompt';
+    for (const send of [live, pack]) expect(send(teacher).data.feedbackReleaseKeys).toBeUndefined();
+  });
+
   it('both lanes strip the key and ship Sequence Sense in displayed order', () => {
     for (const lane of [live, pack]) {
       const out = lane(teacherQuiz());

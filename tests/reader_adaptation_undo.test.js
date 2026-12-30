@@ -29,6 +29,106 @@ async function previewAndApply({ $, click, settle }) {
   await click($('[data-adaptation-apply]')); await settle(10);
 }
 
+describe('repeated imports of an adapted reading', () => {
+  const pair = (options = {}) => {
+    const active = { id: 'herons', _artifactInstanceId: 'artifact-herons-selected', type: 'simplified', title: 'Herons', data: T0,
+      instructionalText: { form: 'adapted', role: 'supplemental' }, config: { language: 'English' } };
+    const other = { ...active, _artifactInstanceId: 'artifact-herons-other', levelCheck: { score: 2 } };
+    const view = mountHost(active, T2, options);
+    env.act(() => view.exposed.setHistory([other, active]));
+    return { ...view, active, other };
+  };
+
+  for (const handler of ['handleCheckAlignment', 'handleRegenerateWithRigor']) {
+    it(handler + ' updates only the chosen row and drops a result after navigation or import', async () => {
+      const active = { id: 'herons', _artifactInstanceId: 'artifact-herons-second', type: 'simplified', data: T0,
+        alignmentCheck: { improvement: 'Check the wording' }, instructionalText: { form: 'adapted' } };
+      const other = { ...active, _artifactInstanceId: 'artifact-herons-first' };
+      let calls = 0;
+      const deps = {
+        generatedContent: active, history: [other, active], textUndoRef: { current: {} },
+        gradeLevel: 'Grade 4', leveledTextLanguage: 'English', standardsInput: 'Quote a detail',
+        getSimplifiedRigorApi: () => env.M.SimplifiedView,
+        callGemini: async () => { calls++; return '{"status":"Aligned"}'; },
+        generateBilingualText: async () => { calls++; return T2; },
+        splitReferencesFromBody: env.M.TextPipelineHelpers.splitReferencesFromBody,
+        extractSourceTextForProcessing: env.M.TextPipelineHelpers.extractSourceTextForProcessing,
+        setGeneratedContent(next) { deps.generatedContent = typeof next === 'function' ? next(deps.generatedContent) : next; },
+        setHistory(next) { deps.history = next(deps.history); },
+        cleanJson: value => value, t: key => key, setIsProcessing() {}, setIsCheckingAlignment() {},
+        addToast() {}, speak() {}, warnLog(message, err) { throw err || Error(message); },
+      };
+      const actions = env.M.createHostHandlers(deps);
+      deps._getFreshTextComplexityEvidence = actions._getFreshTextComplexityEvidence;
+      await actions[handler]();
+      expect(calls).toBe(1);
+      expect(deps.history[0]).toBe(other);
+      expect(deps.history[1]).toEqual(deps.generatedContent);
+      if (handler === 'handleCheckAlignment') expect(deps.generatedContent.alignmentCheck.status).toBe('Aligned');
+      else expect(deps.generatedContent.data).toBe(T2);
+
+      for (const change of ['copy', 'project', 'edit']) {
+        deps.generatedContent = active;
+        deps.history = [other, active];
+        const result = actions[handler]();
+        if (change === 'copy') deps.generatedContent = other;
+        if (change === 'project') deps.textUndoRef.current = {};
+        if (change === 'edit') deps.generatedContent = { ...active, data: T1 };
+        const current = deps.generatedContent;
+        await result;
+        expect(deps.generatedContent).toBe(current);
+        expect(deps.history).toEqual([other, active]);
+      }
+      expect(calls).toBe(4);
+    });
+  }
+
+  it('applies a rewrite, Ctrl+Z, redo and Back only to the selected copy', async () => {
+    const view = pair();
+    const { exposed, $, key, settle, click, other } = view;
+    await previewAndApply(view);
+    const check = data => {
+      expect(exposed.history[0]).toBe(other);
+      expect(exposed.history[1].data).toBe(data);
+      expect(exposed.generatedContent.data).toBe(data);
+    };
+    check(T2);
+    await key('z'); await settle(10); check(T0);
+    await key('y'); await settle(10); check(T2);
+    await click($('[data-adaptation-undo]')); await settle(10); check(T0);
+    expect(other.levelCheck).toEqual({ score: 2 });
+  });
+
+  it('closes a preview when the selected copy changes even if the text and ID match', async () => {
+    const { exposed, $, click, settle, other } = pair();
+    await click($('[data-adapt-option="shorterSentences"]'));
+    await click($('[data-apply-complexity]')); await settle(10);
+    expect($('[data-adaptation-apply]')).not.toBeNull();
+    env.act(() => exposed.setGeneratedContent(other));
+    await settle(10);
+    expect($('[data-adaptation-apply]')).toBeNull();
+    expect(exposed.history.map(item => item.data)).toEqual([T0, T0]);
+  });
+
+  it('returns to the selected original when keeping the adapted text as a new copy', async () => {
+    const view = pair({ saveOriginalOnAdjust: true });
+    const reader = view.exposed.h.viewerKey;
+    await previewAndApply(view);
+    const { exposed, $, click, settle, active, other } = view;
+    expect(exposed.history).toHaveLength(3);
+    expect(exposed.history.slice(0, 2)).toEqual([other, active]);
+    expect(exposed.generatedContent).toBe(exposed.history[2]);
+    expect(exposed.history[2]._artifactInstanceId).toMatch(/^artifact-/);
+    expect(exposed.history[2]._artifactInstanceId).not.toBe(active._artifactInstanceId);
+    expect(exposed.h.viewerKey).toBe(reader);
+    await click($('[data-adaptation-undo]')); await settle(10);
+    expect(exposed.generatedContent).toBe(active);
+    env.act(() => exposed.setGeneratedContent(exposed.history[2]));
+    expect(exposed.h.viewerKey).not.toBe(reader);
+    expect($('[data-adaptation-undo]')).toBeNull();
+  });
+});
+
 describe('Ctrl+Z after applying an adaptation', () => {
   it('steps back one change at a time: the adaptation, then the manual edit before it', async () => {
     const view = mountHost({ id: 'adapted-1', type: 'simplified', title: 'Herons', data: T0, instructionalText: { form: 'adapted', role: 'supplemental' }, config: { language: 'English' } }, T2);

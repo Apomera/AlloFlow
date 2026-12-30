@@ -28,29 +28,47 @@
     return {
       practice: subjects('Make practice', 'What should students practice?', '#reading', '#math-practice', ['Browse ready-made activities', 'packets-packs.html']),
       progress: subjects('Check progress', 'What would you like to check?', '#reading-checks', 'packets-check.html', ['Check quick naming', 'packets-symbol-runner.html#check-mode']),
-      teach: subjects('Teach together', 'What are you teaching?', '#reading-together', '#math-together', ['Other classroom tools', '#tools']),
+      teach: subjects('Teach together', 'What are you teaching?', '#reading-together', '#math-together', ['More tools (AAC, Focus, Quiz, Pictures, Voice, RTI)', '#more-tools']),
       reading: { parent: 'practice', title: 'What should students work on?', choices: [
-        ['Letter sounds, rhyming or spelling', 'packets-make.html#help=standard'],
-        ['Vocabulary', 'packets-vocab.html#practice-mode'],
+        ['Guided Reading Pathway (K–12 · Steps 1–16 · adaptive practice & mini-books)', 'packets-pathway.html'],
+        ["Wordwright's Cottage & Story Trail (cozy phonics, vocab & storybooks)", 'packets-story-trail.html'],
+        ['Letter sounds, Heart Words, word chains or spelling', 'packets-make.html#help=standard'],
+        ['Vocabulary & deep word meanings', 'packets-vocab.html#practice-mode'],
         ['Listen and read along', 'packets-read-along.html'],
-        ['Choose missing words in a passage', 'packets-maze.html#practice-mode'],
+        ['Choose missing words in a passage (Maze)', 'packets-maze.html#practice-mode'],
         ['Name letters or sounds quickly', 'packets-symbol-runner.html#mode=letter_sounds']
+      ], shortcut: ['Elementary (K–5) & 6–12 Comprehension, Morphology, Grammar, Writing & Pathways', '#reading-hs'] },
+      'reading-hs': { parent: 'reading', title: 'Comprehension, Morphology, Grammar, Writing & Pathways (Grades 2–12)', choices: [
+        ['Guided reading comprehension (Elementary & 6–12)', 'packets-comprehension.html#zone=elem'],
+        ['Word parts, syllables & morphology (Elementary & 6–12)', 'packets-morphology.html#zone=elem'],
+        ['Grammar & academic syntax (Elementary & 6–12)', 'packets-grammar.html#zone=elem'],
+        ['K–12 Structured Writing Studio & choice boards', 'packets-choice.html#mode=writing'],
+        ['Listen and read along', 'packets-read-along.html'],
+        ['Elementary Reading Pathway (Grades 2–5 · 3 tracks)', 'packets-packs.html#path=path_25_reading'],
+        ['Middle School Reading Pathway (Grades 6–8 · 3 tracks)', 'packets-packs.html#path=path_68_reading'],
+        ['High School Reading Pathway (Grades 9–12 · 3 tracks)', 'packets-packs.html#path=path_912_reading']
       ] },
       'math-practice': { parent: 'practice', title: 'Which math skill?', choices: [
+        ['Guided Math Pathway (K–12 visual CRA, Steps 1–20 · visual models & spiral review)', 'packets-math-pathway.html'],
         ['Practice math facts', 'packets-math-practice.html'],
         ['Build with visual math manipulatives', 'packets-manipulatives.html'],
         ['Find the number that makes 10', 'packets-symbol-runner.html#mode=math_make_10'],
-        ['Explore STEM math quick checks', 'packets-stem-lab.html'],
+        ['Explore STEM math quick checks', 'packets-stem-lab.html']
+      ], shortcut: ['Grades 6–12 math & life skills (Placement, Secondary Studio, Money & Schedules)', '#math-practice-more'] },
+      'math-practice-more': { parent: 'math-practice', title: 'Grades 6–12 math & life skills', choices: [
+        ['Math Practice-Track Check (Grades 6–12)', 'packets-math-placement.html'],
+        ['Secondary Math Practice Maker (Grades 6–12)', 'packets-math-secondary.html'],
         ['Practice money, schedules and life skills', 'packets-life-skills.html']
       ] },
       'math-together': { parent: 'teach', title: 'What math skill are you teaching?', choices: [
         ['Teach a math fact step by step (on screen)', 'packets-math-teach.html'],
+        ['Teach a short visual math lesson (20 lessons)', 'packets-math-routines.html'],
         ['Model with visual math manipulatives', 'packets-manipulatives.html'],
         ['Open Math Intervention Studio (18 lessons)', 'packets-math-studio.html'],
-        ['Run a timed small-group lesson block', 'packets-lesson-block.html'],
-        ['Teach math facts with a teacher script', 'packets-math-practice.html#script=1']
-      ], shortcut: ['More math studios (Place Value, Area Models, Word Problems, Fractions, Time, Equations, Number Lines, Rotations)', '#math-together-more'] },
+        ['Run a timed small-group lesson block', 'packets-lesson-block.html']
+      ], shortcut: ['More math studios (Place Value, Area Models, Word Problems, Fractions, Time, Equations, Number Lines, Ratios, Coordinates, Geometry, Data, Rotations)', '#math-together-more'] },
       'math-together-more': { parent: 'math-together', title: 'More live math teaching studios', choices: [
+        ['Teach math facts with a teacher script', 'packets-math-practice.html#script=1'],
         ['Teach place value & regrouping (on screen)', 'packets-place-value-teach.html'],
         ['Teach multiplication area models & partial products (on screen)', 'packets-area-model-teach.html'],
         ['Teach word-problem schemas & bar models (on screen)', 'packets-word-problem-teach.html'],
@@ -58,6 +76,10 @@
         ['Teach analog clocks & elapsed time (on screen)', 'packets-time-teach.html'],
         ['Teach balance-scale equations (on screen)', 'packets-balance-teach.html'],
         ['Teach open number lines, integers & decimals (on screen)', 'packets-number-line-teach.html'],
+        ['Teach coordinate plane, slope & linear functions (on screen)', 'packets-coord-teach.html'],
+        ['Teach ratios, proportions & double number lines (on screen)', 'packets-ratio-teach.html'],
+        ['Teach geometry, angles, Pythagorean theorem & volume (on screen)', 'packets-geom-teach.html'],
+        ['Teach data, statistics, IQR & probability (on screen)', 'packets-data-teach.html'],
         ['Plan Mon–Fri small-group rotations', 'packets-week-planner.html'],
         ['Warm up make-10 or number sense', 'packets-symbol-runner.html#mode=math_make_10'],
         ['Model a STEM quick check lab', 'packets-stem-lab.html'],
@@ -68,7 +90,14 @@
         ['Reading word patterns', 'packets-cat.html'],
         ['Vocabulary', 'packets-vocab.html#check-mode'],
         ['Reading fluently or naming letters quickly', 'packets-literacy-cbm.html'],
-        ['Understanding a passage', 'packets-maze.html#check-mode']
+        ['Understanding a passage (Maze)', 'packets-maze.html#check-mode']
+      ], shortcut: ['Elementary (K–5) & 6–12 Comprehension, Morphology, Grammar & Pathways', '#reading-checks-hs'] },
+      'reading-checks-hs': { parent: 'reading-checks', title: 'Comprehension, Morphology, Grammar & Pathways (Grades 2–12)', choices: [
+        ['Elementary Reading Pathway (Grades 2–5 · 3 tracks)', 'packets-packs.html#path=path_25_reading'],
+        ['Guided reading comprehension (Elementary & 6–12)', 'packets-comprehension.html#zone=elem'],
+        ['Multisyllabic words & morphology (Elementary & 6–12)', 'packets-morphology.html#zone=elem'],
+        ['Grammar & academic syntax (Elementary & 6–12)', 'packets-grammar.html#zone=elem'],
+        ['3-Strand Reading Placement Check (Grades 6–12)', 'packets-packs.html#path=path_912_reading']
       ] },
       'reading-together': { parent: 'teach', title: 'What would help your class?', choices: [
         ['Teach sounds step by step', 'packets-make.html#teach=1'],
@@ -86,6 +115,15 @@
         ['Plan Mon–Fri small-group rotations', 'packets-week-planner.html'],
         ['Read a passage aloud', 'packets-read-along.html'],
         ['Make a choice board or writing activity', 'packets-choice.html']
+      ] },
+      'more-tools': { parent: 'teach', title: 'More classroom & teacher tools', choices: [
+        ['AAC communication boards', 'packets-aac.html'],
+        ['Focus & calm-down tools (SEL)', 'packets-sel.html'],
+        ['Bring in an activity from AlloFlow', 'packets-compile.html'],
+        ['Offline quiz & paper exit ticket', 'packets-quiz-export.html'],
+        ['Search free picture cards', 'packets-pictures.html'],
+        ['Download an offline computer voice', 'packets-voice.html'],
+        ['RTI studies & local norms', 'packets-rti.html']
       ] }
     };
   }
@@ -97,17 +135,58 @@
   var guide = document.getElementById('start');
   if (guide && guide.classList.contains('home-guide')) {
     var tools = document.getElementById('tools'), results = document.getElementById('results');
+    var porch = document.getElementById('front-porch');
     var question = guide.querySelector('h2'), shortcut = guide.querySelector('.guide-shortcut');
     var first = guide.querySelector('.guide-choices'), next = guide.querySelector('.guide-next');
     var back = guide.querySelector('.guide-back'), links = guide.querySelector('.guide-links');
     var homeTitle = question.textContent, steps = guideSteps();
+    var directoryExpanded = false;
+    var dirToggleWrap = document.getElementById('directory-toggle-wrap');
+    var dirToggleBtn = null;
+    if (tools && !dirToggleWrap) {
+      dirToggleWrap = document.createElement('div');
+      dirToggleWrap.id = 'directory-toggle-wrap';
+      dirToggleWrap.className = 'directory-toggle-wrap';
+      dirToggleBtn = document.createElement('button');
+      dirToggleBtn.type = 'button';
+      dirToggleBtn.id = 'directory-toggle-btn';
+      dirToggleBtn.className = 'btn directory-toggle-btn';
+      dirToggleBtn.setAttribute('aria-expanded', 'false');
+      dirToggleBtn.setAttribute('aria-controls', 'tools');
+      dirToggleBtn.textContent = 'Show All Tools Directory (49 tools & makers)';
+      dirToggleBtn.addEventListener('click', function () {
+        directoryExpanded = !directoryExpanded;
+        dirToggleBtn.setAttribute('aria-expanded', directoryExpanded ? 'true' : 'false');
+        dirToggleBtn.textContent = directoryExpanded
+          ? 'Hide All Tools Directory'
+          : 'Show All Tools Directory (49 tools & makers)';
+        tools.hidden = !directoryExpanded;
+        if (directoryExpanded) {
+          var searchInp = document.getElementById('hub-search');
+          if (searchInp && searchInp.focus) searchInp.focus({ preventScroll: true });
+        }
+      });
+      dirToggleWrap.appendChild(dirToggleBtn);
+      tools.parentNode.insertBefore(dirToggleWrap, tools);
+    }
     var showPath = function (event) {
       var id = (at.hash || '').slice(1), target = id && document.getElementById(id);
       var step = Object.prototype.hasOwnProperty.call(steps, id) ? steps[id] : null;
       var all = !!target && tools.contains(target), scores = !!target && results.contains(target);
       var home = !step && !all && !scores;
+      if (all) directoryExpanded = true;
+      if (porch) porch.hidden = !home;
       document.querySelector('.student-door').hidden = !home;
-      tools.hidden = !all;
+      if (dirToggleWrap) {
+        dirToggleWrap.hidden = !home;
+        if (dirToggleBtn) {
+          dirToggleBtn.setAttribute('aria-expanded', directoryExpanded ? 'true' : 'false');
+          dirToggleBtn.textContent = directoryExpanded
+            ? 'Hide All Tools Directory'
+            : 'Show All Tools Directory (49 tools & makers)';
+        }
+      }
+      tools.hidden = !(all || (home && directoryExpanded));
       results.hidden = !scores && !all;
       first.hidden = !home;
       links.hidden = !home;
@@ -167,34 +246,43 @@
     {
       label: 'Reading & sounds',
       links: [
+        ['packets-pathway.html', 'Guided Reading Pathway'],
         ['packets-make.html', 'Phonics & Sounds'],
         ['packets-sound-check.html', 'Sound Skills Check'],
         ['packets-cat.html', 'Word Reading Check'],
         ['packets-literacy-cbm.html', 'Reading Fluency Checks'],
         ['packets-symbol-runner.html', 'Quick Naming'],
         ['packets-maze.html', 'Maze Reading'],
+        ['packets-comprehension.html', 'Guided Comprehension'],
         ['packets-read-along.html', 'Read-Along'],
         ['packets-chain-teach.html', 'Teach Word Chaining'],
         ['packets-fluency-teach.html', 'Teach Fluency & Echo Reading'],
+        ['packets-story-trail.html', "Wordwright's Cottage (Story Trail)"],
+        ['packets-reading-plan.html', 'Reading plans'],
       ],
     },
     {
       label: 'Vocabulary & writing',
       links: [
         ['packets-vocab.html', 'Vocabulary'],
+        ['packets-morphology.html', 'Multisyllabic Words & Morphology'],
+        ['packets-grammar.html', 'Grammar & Academic Syntax'],
         ['packets-vocab-teach.html', 'Teach Vocabulary (On Screen)'],
         ['packets-morphology-teach.html', 'Teach Multisyllabic Words & Morphology'],
         ['packets-spelling-teach.html', 'Teach Spelling & Dictation'],
         ['packets-sentence-teach.html', 'Teach Sentence Building'],
         ['packets-choice.html', 'Choice, Sort & Write'],
+        ['packets-typing.html', 'Accessible Typing Practice'],
         ['packets-present-export.html', 'Present & print'],
       ],
     },
     {
       label: 'Math & STEM',
       links: [
+        ['packets-math-pathway.html', 'Guided Math Pathway'],
         ['packets-math-practice.html', 'Math Fact Practice'],
         ['packets-math-teach.html', 'Teach Math Facts (On Screen)'],
+        ['packets-math-routines.html', 'Visual Math Lessons'],
         ['packets-place-value-teach.html', 'Teach Place Value & Regrouping'],
         ['packets-area-model-teach.html', 'Teach Multiplication Area Models'],
         ['packets-word-problem-teach.html', 'Teach Word-Problem Schemas'],
@@ -202,9 +290,26 @@
         ['packets-time-teach.html', 'Teach Clocks & Elapsed Time'],
         ['packets-balance-teach.html', 'Teach Balance-Scale Equations'],
         ['packets-number-line-teach.html', 'Teach Open Number Lines & Integers'],
+        ['packets-coord-teach.html', 'Coordinate Plane & Linear Studio'],
+        ['packets-ratio-teach.html', 'Ratios & Double Number Line Studio'],
+        ['packets-geom-teach.html', 'Geometry, Angles & Volume Studio'],
+        ['packets-data-teach.html', 'Data, Statistics & Probability Studio'],
         ['packets-check.html', 'Math Check'],
         ['packets-manipulatives.html', 'Visual Math Manipulatives'],
         ['packets-math-studio.html', 'Math Intervention Studio'],
+        ['packets-math-placement.html', '6\u201312 Math Placement'],
+        ['packets-math-secondary.html', 'Secondary Math Studio (6\u201312)'],
+        ['packets-stem-suite.html', '10-Lab NGSS STEM Suite Hub'],
+        ['packets-graphcalc.html', 'Accessible Graphing Calculator'],
+        ['packets-algebra.html', 'Algebra & Equation Lab'],
+        ['packets-stats.html', 'Statistics & Data Lab'],
+        ['packets-calculus.html', 'Calculus & Riemann Sums Lab'],
+        ['packets-optics.html', 'Optics & Wave Physics Lab'],
+        ['packets-magnetism.html', 'Magnetism & Electromagnetism Lab'],
+        ['packets-physics.html', 'Physics Mechanics & Projectile Lab'],
+        ['packets-chemistry.html', 'Chemistry & Equation Balancing Lab'],
+        ['packets-genetics.html', 'Genetics & Punnett Square Lab'],
+        ['packets-dna.html', 'DNA & CRISPR Lab'],
         ['packets-stem-lab.html', 'STEM Quick Checks'],
       ],
     },
@@ -220,11 +325,13 @@
       label: 'Packs & playlists',
       links: [
         ['packets-class.html', 'Make for my class'],
+        ['packets-desk-cards.html', 'Multi-Tool QR Desk Cards'],
         ['packets-lesson-block.html', 'Small-Group Lesson Block'],
         ['packets-week-planner.html', 'Weekly Rotation Planner'],
         ['packets-quiz-export.html', 'Offline Quiz & Paper Exit Ticket'],
         ['packets-packs.html', 'Starter Pack Library'],
         ['packets-playlist.html', 'Unit Playlists'],
+        ['packets-open.html', 'Open a practice file'],
         ['packets-compile.html', 'Bring In from AlloFlow'],
       ],
     },
@@ -232,8 +339,22 @@
       label: 'Results',
       links: [
         ['packets-results.html', 'Add up results'],
+        ['packets-my-progress.html', 'My Reading & Math Progress (Students)'],
+        ['packets-district-console.html', 'District Progress Console'],
+        ['packets-district-setup.html', 'District Setup'],
         ['packets-rti.html', 'RTI studies and local norms'],
         ['packets-qr.html', 'Collect results by QR code'],
+      ],
+    },
+    {
+      label: 'Zero-AI District & Pilot Suite',
+      links: [
+        ['packets-typing.html', 'Accessible Typing Practice (K–12)'],
+        ['packets-stem-suite.html', '10-Lab NGSS STEM Hub (Grades 6–12)'],
+        ['packets-projector.html', 'Classroom Projector Launch Wall'],
+        ['packets-desk-cards.html', 'Multi-Tool QR Desk Cards'],
+        ['packets-pilot-kit.html', '6-Week District Pilot-in-a-Box'],
+        ['packets-vpat.html', 'WCAG 2.1 AA VPAT & IT Brief'],
       ],
     },
   ];
@@ -257,6 +378,10 @@
     TOP_MENU_GROUPS.forEach(function (group) {
       group.links.forEach(function (pair) { if (pair[0] === currentFile) tool = pair[1]; });
     });
+    if (!tool) {
+      var matchedChoice = step.choices.find(opensHere);
+      if (matchedChoice) tool = matchedChoice[0];
+    }
     if (!tool) return;
     var trail = document.createElement('nav');
     trail.className = 'guide-trail';
@@ -422,6 +547,16 @@
     if (quickNaming) extras.appendChild(quickNaming);
     more.appendChild(extras);
     row.appendChild(more);
+    // 2026-12-15: on a phone the Save row sits below these options. Repeat Save under "The file is ready".
+    var readyHead = sheet.querySelector('[data-ready-heading]') || Array.prototype.filter.call(sheet.querySelectorAll('h3'), function (h) { return h.textContent.trim() === 'The file is ready'; })[0];
+    var saveNear = null;
+    if (readyHead) {
+      saveNear = node('button', 'btn btn-primary save-near no-print', String(save.textContent || 'Save the file').trim());
+      saveNear.style.marginTop = '12px';
+      saveNear.hidden = true;
+      saveNear.addEventListener('click', function () { if (!save.hidden && !save.disabled) save.click(); });
+      readyHead.parentNode.appendChild(saveNear);
+    }
     // Practice now and Add to Unit Playlist arrive only after a successful build.
     function collectActions() {
       var hint = sheet.querySelector('#practice-now-hint');
@@ -432,6 +567,10 @@
     }
     function sync() {
       picker.hidden = save.hidden;
+      if (saveNear) {
+        saveNear.hidden = save.hidden || !!save.disabled;
+        saveNear.textContent = String(save.textContent || 'Save the file').trim();
+      }
       var named = names && !!names.value.trim();
       var url = preview.getAttribute('href') || '';
       var ready = !preview.hidden && !preview.disabled && (runner || /^packets-try\.html#blob:/.test(url));
@@ -481,7 +620,7 @@
     new window.MutationObserver(collectActions).observe(row, { childList: true });
     var availability = new window.MutationObserver(sync);
     availability.observe(preview, { attributes: true, attributeFilter: ['href', 'hidden', 'disabled'] });
-    availability.observe(save, { attributes: true, attributeFilter: ['hidden'] });
+    availability.observe(save, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
     if (scriptSrc) availability.observe(scriptSrc, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
     if (teachSrc) availability.observe(teachSrc, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
     if (names) names.addEventListener('input', function () {
@@ -543,7 +682,81 @@
       frag.appendChild(box);
     });
     nav.textContent = '';
+    var searchWrap = document.createElement('div');
+    searchWrap.className = 'top-menu-search-wrap';
+    var searchLbl = document.createElement('label');
+    searchLbl.className = 'sr-only';
+    var searchId = 'top-menu-search-' + (navIndex + 1);
+    searchLbl.setAttribute('for', searchId);
+    searchLbl.textContent = 'Filter tools in this menu';
+    var searchInp = document.createElement('input');
+    searchInp.type = 'search';
+    searchInp.id = searchId;
+    searchInp.className = 'top-menu-search';
+    searchInp.placeholder = 'Filter tools\u2026';
+    searchInp.autocomplete = 'off';
+    var searchStatus = document.createElement('span');
+    searchStatus.className = 'top-menu-search-status';
+    searchStatus.setAttribute('role', 'status');
+    searchStatus.setAttribute('aria-live', 'polite');
+    searchStatus.hidden = true;
+    searchWrap.append(searchLbl, searchInp, searchStatus);
+    nav.appendChild(searchWrap);
     nav.appendChild(frag);
+    var menuGroups = Array.prototype.slice.call(nav.querySelectorAll('.top-menu-group'));
+    function filterTopMenu() {
+      var q = String(searchInp.value || '').trim().toLowerCase();
+      var shown = 0;
+      menuGroups.forEach(function (grpEl) {
+        var lblEl = grpEl.querySelector('.top-menu-label');
+        var groupLabel = lblEl ? String(lblEl.textContent || '').toLowerCase() : '';
+        var links = Array.prototype.slice.call(grpEl.querySelectorAll('a'));
+        var grpMatches = 0;
+        links.forEach(function (a) {
+          var hit = !q || String(a.textContent || '').toLowerCase().indexOf(q) >= 0 || groupLabel.indexOf(q) >= 0;
+          a.hidden = !hit;
+          if (hit) { grpMatches += 1; shown += 1; }
+        });
+        if (lblEl) lblEl.hidden = q.length > 0 && grpMatches === 0;
+      });
+      if (!q) {
+        searchStatus.hidden = true;
+        searchStatus.textContent = '';
+      } else {
+        searchStatus.hidden = false;
+        searchStatus.textContent = shown ? (shown + ' tool' + (shown === 1 ? '' : 's')) : 'No matches';
+      }
+    }
+    searchInp.addEventListener('input', filterTopMenu);
+    searchInp.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Escape' || ev.key === 'Esc') && searchInp.value) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        searchInp.value = '';
+        filterTopMenu();
+        return;
+      }
+      if (ev.key === 'ArrowDown' || ev.key === 'Enter') {
+        var visibleLinks = Array.prototype.filter.call(nav.querySelectorAll('a'), function (a) { return !a.hidden; });
+        if (!visibleLinks.length) return;
+        if (ev.key === 'ArrowDown') {
+          ev.preventDefault();
+          if (visibleLinks[0].focus) visibleLinks[0].focus();
+        } else if (ev.key === 'Enter' && searchInp.value.trim()) {
+          ev.preventDefault();
+          visibleLinks[0].click();
+        }
+      }
+    });
+    var parentDetails = nav.parentElement;
+    if (parentDetails && parentDetails.tagName === 'DETAILS') {
+      parentDetails.addEventListener('toggle', function () {
+        if (!parentDetails.open && searchInp.value) {
+          searchInp.value = '';
+          filterTopMenu();
+        }
+      });
+    }
   });
   if (document.addEventListener) {
     var openMenus = function () { return Array.prototype.slice.call(document.querySelectorAll('details.top-menu[open]')); };
@@ -637,6 +850,17 @@
     var scope = root || document;
     Array.prototype.forEach.call(scope.querySelectorAll('a[href]'), function (a) {
       var rawHref = a.getAttribute('href') || '';
+      if (/^https:\/\/script\.new(?:\/|$|\?|#)/i.test(rawHref) || a.hasAttribute('data-math-studio-download-link')) {
+        a.hidden = true;
+        var outParent = a.parentElement;
+        if (outParent && outParent.tagName === 'LI') {
+          var visSib = Array.prototype.some.call(outParent.children, function (c) { return !c.hidden; });
+          var ownTxt = '';
+          Array.prototype.forEach.call(outParent.childNodes, function (n) { if (n.nodeType === 3) ownTxt += String(n.nodeValue || '').trim(); });
+          if (!visSib && !ownTxt) outParent.hidden = true;
+        }
+        return;
+      }
       var page = extractPageName(rawHref);
       if (!page || !Object.prototype.hasOwnProperty.call(OFFLINE_OMITTED_PAGES, page)) return;
       if (page === 'packets-drive.html') {
@@ -719,9 +943,1179 @@
     }
   }
 
+  // Hub directory search + grade/role filter chips on packets.html (dynamically enhanced, purely client-side, zero network).
+  (function initHubDirectoryFilter() {
+    var toolsRoot = document.getElementById('tools');
+    if (!toolsRoot || !document.getElementById('start')) return;
+    var bar = document.getElementById('hub-filter-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'hub-filter-bar';
+      bar.id = 'hub-filter-bar';
+      bar.setAttribute('role', 'search');
+      bar.setAttribute('aria-label', 'Filter Packets tools');
+      var lbl = document.createElement('label');
+      lbl.className = 'sr-only';
+      lbl.setAttribute('for', 'hub-search');
+      lbl.textContent = 'Find a Packets tool';
+      var inp = document.createElement('input');
+      inp.type = 'search';
+      inp.id = 'hub-search';
+      inp.className = 'hub-search-input';
+      inp.placeholder = 'Search tools (e.g., comprehension, morphology, phonics, math, AAC, SEL)\u2026';
+      inp.autocomplete = 'off';
+      var chipRow = document.createElement('div');
+      chipRow.className = 'hub-filter-chips';
+      chipRow.setAttribute('role', 'group');
+      chipRow.setAttribute('aria-label', 'Filter by grade or area');
+      [
+        ['all', 'All tools'],
+        ['k5', 'Grades K\u20135'],
+        ['612', 'Grades 6\u201312'],
+        ['math', 'Math & STEM'],
+        ['sped', 'Special Ed & AAC'],
+        ['teacher', 'Teacher & IT'],
+      ].forEach(function (pair, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hub-chip';
+        b.setAttribute('data-hub-filter', pair[0]);
+        b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+        b.textContent = pair[1];
+        chipRow.appendChild(b);
+      });
+      var st = document.createElement('p');
+      st.id = 'hub-filter-status';
+      st.className = 'hub-filter-status';
+      st.setAttribute('role', 'status');
+      st.setAttribute('aria-live', 'polite');
+      st.hidden = true;
+      var clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.id = 'hub-filter-clear';
+      clearBtn.className = 'btn btn-small';
+      clearBtn.textContent = 'Clear filters';
+      clearBtn.hidden = true;
+      var statusRow = document.createElement('div');
+      statusRow.className = 'hub-filter-status-row';
+      statusRow.append(st, clearBtn);
+      bar.append(lbl, inp, chipRow, statusRow);
+      toolsRoot.insertBefore(bar, toolsRoot.firstChild);
+    }
+    var input = document.getElementById('hub-search');
+    var status = document.getElementById('hub-filter-status');
+    var clearFilterBtn = document.getElementById('hub-filter-clear');
+    if (!input) return;
+    var chips = Array.prototype.slice.call(bar.querySelectorAll('[data-hub-filter]'));
+    var goalItems = Array.prototype.slice.call(toolsRoot.querySelectorAll('.goal-item'));
+    var foldItems = Array.prototype.slice.call(toolsRoot.querySelectorAll('.door-more-list > li'));
+    var folds = Array.prototype.slice.call(toolsRoot.querySelectorAll('details.door-fold'));
+    var activeTag = 'all';
+
+    function tagsForItem(el) {
+      var hrefs = Array.prototype.map.call(el.querySelectorAll('a[href]'), function (a) { return String(a.getAttribute('href') || '').toLowerCase(); }).join(' ');
+      var txt = (String(el.textContent || '') + ' ' + hrefs).toLowerCase();
+      var t = { all: true };
+      if (/packets-(?:make|sound-check|cat|literacy-cbm|symbol-runner|story-trail|chain-teach|spelling-teach|fluency-teach|read-along|vocab|maze|pathway|math-pathway|comprehension|morphology|grammar|choice|my-progress|packs|sentence-teach)\b/.test(hrefs)) t.k5 = true;
+      if (/packets-(?:comprehension|morphology|grammar|my-progress|vocab|maze|choice|playlist|packs|sentence-teach|morphology-teach|fluency-teach|pathway|math-pathway|math-placement|math-secondary|coord-teach|ratio-teach|geom-teach|data-teach)\b/.test(hrefs) || /6–12|6-12|secondary|high school|multisyllabic|syntax|morphology|comprehension/.test(txt)) t['612'] = true;
+      if (/packets-(?:math-pathway|math|check|manipulatives|stem|place-value|area-model|word-problem|fraction|time|balance|number-line|coord|ratio|geom|data)\b/.test(hrefs)) t.math = true;
+      if (/packets-(?:life-skills|aac|sel|choice|read-along|present-export|pictures)\b/.test(hrefs) || /udl|aac|calm|life skills|focus|switch/.test(txt)) t.sped = true;
+      if (/packets-(?:class|reading-plan|lesson-block|week-planner|quiz-export|packs|playlist|compile|results|rti|qr|it|verify|district-setup|district-console|voice|present-export|pictures)|-teach\.html/.test(hrefs)) t.teacher = true;
+      return t;
+    }
+
+    var allEntries = goalItems.concat(foldItems).map(function (el) {
+      return { el: el, text: String(el.textContent || '').toLowerCase(), tags: tagsForItem(el), fold: el.closest('details.door-fold') };
+    });
+
+    function applyFilter() {
+      var q = String(input.value || '').trim().toLowerCase();
+      var filtering = activeTag !== 'all' || q.length > 0;
+      var shown = 0;
+      allEntries.forEach(function (entry) {
+        var matchTag = activeTag === 'all' || !!entry.tags[activeTag];
+        var matchQ = !q || entry.text.indexOf(q) >= 0;
+        var vis = matchTag && matchQ;
+        entry.el.hidden = !vis;
+        if (vis) shown++;
+      });
+      folds.forEach(function (fold) {
+        var listItems = fold.querySelectorAll('.door-more-list > li');
+        var visibleInside = Array.prototype.some.call(listItems, function (li) { return !li.hidden; });
+        fold.hidden = filtering && !visibleInside;
+        if (filtering && visibleInside) fold.open = true;
+      });
+      var goalPicker = toolsRoot.querySelector('.goal-picker');
+      if (goalPicker) {
+        var anyGoal = goalItems.some(function (li) { return !li.hidden; });
+        goalPicker.hidden = filtering && !anyGoal;
+      }
+      if (clearFilterBtn) clearFilterBtn.hidden = !filtering;
+      if (status) {
+        if (!filtering) {
+          status.hidden = true;
+          status.textContent = '';
+        } else {
+          status.hidden = false;
+          status.textContent = shown
+            ? ('Showing ' + shown + ' matching tool' + (shown === 1 ? '' : 's') + '.')
+            : 'No matching tools found. Clear the search or select All tools.';
+        }
+      }
+    }
+
+    chips.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeTag = String(btn.getAttribute('data-hub-filter') || 'all');
+        chips.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        applyFilter();
+      });
+    });
+    input.addEventListener('input', applyFilter);
+    input.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Escape' || ev.key === 'Esc') && input.value) {
+        ev.preventDefault();
+        input.value = '';
+        applyFilter();
+      }
+    });
+    if (clearFilterBtn) {
+      clearFilterBtn.addEventListener('click', function () {
+        input.value = '';
+        activeTag = 'all';
+        chips.forEach(function (b, idx) { b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false'); });
+        applyFilter();
+        input.focus();
+      });
+    }
+
+    // Instant front-door quick-finder right on #start so teachers & students can jump to any tool in 1 second.
+    var startNav = document.getElementById('start');
+    var firstChoices = startNav && startNav.querySelector('.guide-choices');
+    if (startNav && firstChoices && !document.getElementById('home-quick-find')) {
+      var qf = document.createElement('div');
+      qf.className = 'home-quick-find';
+      qf.id = 'home-quick-find';
+      qf.setAttribute('role', 'search');
+      qf.setAttribute('aria-label', 'Quick-find any Packets tool');
+      var qfLbl = document.createElement('label');
+      qfLbl.className = 'sr-only';
+      qfLbl.setAttribute('for', 'home-quick-find-input');
+      qfLbl.textContent = 'Jump directly to any Packets tool';
+      var qfRow = document.createElement('div');
+      qfRow.className = 'home-quick-find-row';
+      var qfInp = document.createElement('input');
+      qfInp.type = 'search';
+      qfInp.id = 'home-quick-find-input';
+      qfInp.className = 'hub-search-input';
+      qfInp.placeholder = 'Know what you want? Type a tool or skill (e.g., Story Trail, Math Pathway, Phonics, AAC, Lesson Block)\u2026';
+      qfInp.autocomplete = 'off';
+      var qfKbd = document.createElement('kbd');
+      qfKbd.className = 'home-quick-find-kbd';
+      qfKbd.setAttribute('aria-hidden', 'true');
+      qfKbd.title = 'Press / to search';
+      qfKbd.textContent = '/';
+      var qfClear = document.createElement('button');
+      qfClear.type = 'button';
+      qfClear.className = 'btn btn-small';
+      qfClear.textContent = 'Clear';
+      qfClear.hidden = true;
+      qfRow.append(qfInp, qfKbd, qfClear);
+      var qfStatus = document.createElement('p');
+      qfStatus.className = 'hub-filter-status';
+      qfStatus.setAttribute('role', 'status');
+      qfStatus.setAttribute('aria-live', 'polite');
+      qfStatus.hidden = true;
+      var qfList = document.createElement('ul');
+      qfList.className = 'home-quick-find-results';
+      qfList.hidden = true;
+      qf.append(qfLbl, qfRow, qfStatus, qfList);
+      startNav.insertBefore(qf, firstChoices);
+
+      var catalog = [];
+      var seenHref = Object.create(null);
+      function pushCatalog(href, title, group) {
+        if (!href || !title) return;
+        var key = href.toLowerCase();
+        if (seenHref[key]) return;
+        seenHref[key] = true;
+        catalog.push({ href: href, title: title, group: group, haystack: (title + ' ' + group + ' ' + href).toLowerCase() });
+      }
+      pushCatalog('packets-math-pathway.html', 'Guided Math Pathway (Steps 1\u201320)', 'Math & STEM');
+      TOP_MENU_GROUPS.forEach(function (g) {
+        g.links.forEach(function (pair) { pushCatalog(pair[0], pair[1], g.label); });
+      });
+
+      var activeQfIdx = -1;
+      function syncQfHighlight() {
+        var links = Array.prototype.slice.call(qfList.querySelectorAll('.home-quick-find-link'));
+        if (!links.length) { activeQfIdx = -1; return; }
+        if (activeQfIdx >= links.length) activeQfIdx = links.length - 1;
+        links.forEach(function (a, i) {
+          var on = i === activeQfIdx;
+          a.classList.toggle('is-kb-active', on);
+          a.setAttribute('aria-current', on ? 'true' : 'false');
+        });
+      }
+      function updateQuickFind() {
+        var q = String(qfInp.value || '').trim().toLowerCase();
+        qfClear.hidden = !q;
+        qfList.textContent = '';
+        activeQfIdx = -1;
+        if (!q) {
+          qfList.hidden = true;
+          qfStatus.hidden = true;
+          qfStatus.textContent = '';
+          return;
+        }
+        var tokens = q.split(/\s+/).filter(Boolean);
+        var hits = catalog.filter(function (item) {
+          return tokens.every(function (tk) { return item.haystack.indexOf(tk) >= 0; });
+        }).slice(0, 10);
+        if (!hits.length) {
+          qfList.hidden = true;
+          qfStatus.hidden = false;
+          qfStatus.textContent = 'No quick match for \u201C' + qfInp.value.trim() + '\u201D. Try another word or browse All tools.';
+          return;
+        }
+        hits.forEach(function (item) {
+          var li = document.createElement('li');
+          var a = document.createElement('a');
+          a.className = 'home-quick-find-link';
+          a.href = item.href;
+          var t = document.createElement('strong');
+          t.textContent = item.title;
+          var b = document.createElement('span');
+          b.className = 'home-quick-find-group';
+          b.textContent = item.group;
+          a.append(t, b);
+          li.appendChild(a);
+          qfList.appendChild(li);
+        });
+        qfList.hidden = false;
+        qfStatus.hidden = false;
+        qfStatus.textContent = hits.length + ' quick match' + (hits.length === 1 ? '' : 'es') + ' \u2014 press Enter to open top match or use arrow keys.';
+        activeQfIdx = 0;
+        syncQfHighlight();
+      }
+      qfInp.addEventListener('input', updateQuickFind);
+      qfInp.addEventListener('keydown', function (ev) {
+        var links = Array.prototype.slice.call(qfList.querySelectorAll('.home-quick-find-link'));
+        if ((ev.key === 'Escape' || ev.key === 'Esc') && qfInp.value) {
+          ev.preventDefault();
+          qfInp.value = '';
+          updateQuickFind();
+          return;
+        }
+        if (ev.key === 'ArrowDown' && links.length) {
+          ev.preventDefault();
+          activeQfIdx = (activeQfIdx + 1) % links.length;
+          syncQfHighlight();
+          return;
+        }
+        if (ev.key === 'ArrowUp' && links.length) {
+          ev.preventDefault();
+          activeQfIdx = activeQfIdx <= 0 ? links.length - 1 : activeQfIdx - 1;
+          syncQfHighlight();
+          return;
+        }
+        if (ev.key === 'Enter' && links.length) {
+          var chosen = links[activeQfIdx >= 0 ? activeQfIdx : 0];
+          if (chosen) {
+            ev.preventDefault();
+            chosen.click();
+          }
+        }
+      });
+      qfClear.addEventListener('click', function () {
+        qfInp.value = '';
+        updateQuickFind();
+        qfInp.focus();
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
+        var tgt = ev.target;
+        var tag = tgt && tgt.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+        var targetInput = !qf.hidden ? qfInp : (!toolsRoot.hidden ? input : null);
+        if (!targetInput) return;
+        ev.preventDefault();
+        targetInput.focus();
+        if (typeof targetInput.select === 'function') targetInput.select();
+      });
+      // Hide quick-find when drilled into a sub-step or full directory view (#tools has its own full filter bar).
+      var syncQfVis = function () {
+        qf.hidden = firstChoices.hidden;
+      };
+      syncQfVis();
+      window.addEventListener('hashchange', syncQfVis);
+    }
+  })();
+
+  // 7. Unified opt-in UDL Reading Comfort:
+  //    - Passive preference hydration (data-udl-* + storage sync + window.AlloPacketUdl) runs on ALL pages loading packets-page.js.
+  //    - Interactive #udl-comfort-bar mounts on pathway/progress/open pages AND key student/family entry pages (packets.html, packets-packs.html, packets-story-trail.html, packets-symbol-runner.html).
+  //    Supports English + all 22 bilingual home languages (including RTL direction) with zero extra script tags.
+  //    Never writes to localStorage until the learner explicitly toggles a comfort preference or chooses a language.
+  (function initUnifiedUdlComfort() {
+    var UDL_KEY = 'alloflow-packets-udl/1';
+    var STORY_UDL_KEY = 'alloflow-story-trail-udl/1';
+    var isPrimaryComfortPage = /^(?:packets-pathway\.html|packets-math-pathway\.html|packets-my-progress\.html|packets-open\.html)$/.test(currentFile) ||
+      !!(document.getElementById('pw-stage-section') || document.getElementById('mpw-stage-section') || document.getElementById('device-pathways-launchpad') || document.getElementById('shelf-section'));
+    var isEntryComfortPage = /^(?:packets\.html|packets-packs\.html|packets-story-trail\.html|packets-symbol-runner\.html)$/.test(currentFile);
+    var shouldMountBar = isPrimaryComfortPage || isEntryComfortPage;
+
+    var UDL_RTL = { ar: 1, fa: 1, ps: 1, ur: 1 };
+    var UDL_LANG_LIST = [
+      ['en', 'English'],
+      ['es', 'Espa\u00f1ol'],
+      ['pt', 'Portugu\u00eas'],
+      ['fr', 'Fran\u00e7ais'],
+      ['ar', '\u0627\u0644\u0639\u0631\u0628\u064a\u0629'],
+      ['vi', 'Ti\u1ebfng Vi\u1ec7t'],
+      ['zh', '\u7b80\u4f53\u4e2d\u6587'],
+      ['so', 'Soomaali'],
+      ['ht', 'Krey\u00f2l Ayisyen'],
+      ['sw', 'Kiswahili'],
+      ['fa', '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc'],
+      ['ln', 'Ling\u00e1la'],
+      ['rw', 'Ikinyarwanda'],
+      ['rn', 'Ikirundi'],
+      ['ps', '\u067e\u069a\u062a\u0648'],
+      ['uk', '\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430'],
+      ['ru', '\u0420\u0443\u0441\u0441\u043a\u0438\u0439'],
+      ['hi', '\u0939\u093f\u0928\u094d\u0926\u0940'],
+      ['bn', '\u09ac\u09be\u0982\u09b2\u09be'],
+      ['ur', '\u0627\u0631\u062f\u0648'],
+      ['ne', '\u0928\u0947\u092a\u093e\u0932\u0940'],
+      ['ko', '\ud55c\uad6d\uc5b4'],
+      ['tl', 'Tagalog'],
+    ];
+    // [summary, large, spacing, warm, font, hc, reset, langLabel, slow]
+    var UDL_I18N = {
+      en: ['Reading comfort', 'Larger text', 'Extra spacing', 'Warm paper', 'Clear reading font', 'High contrast', 'Reset', 'Language', 'Slower voice'],
+      es: ['Comodidad de lectura', 'Texto m\u00e1s grande', 'M\u00e1s espacio', 'Papel c\u00e1lido', 'Letra clara', 'Alto contraste', 'Restablecer', 'Idioma', 'Voz m\u00e1s lenta'],
+      pt: ['Conforto de leitura', 'Texto maior', 'Mais espa\u00e7amento', 'Papel quente', 'Fonte clara', 'Alto contraste', 'Redefinir', 'Idioma', 'Voz mais lenta'],
+      fr: ['Confort de lecture', 'Texte plus grand', 'Plus d\u2019espacement', 'Papier chaud', 'Police claire', 'Contraste \u00e9lev\u00e9', 'R\u00e9initialiser', 'Langue', 'Voix plus lente'],
+      ar: ['\u0631\u0627\u062d\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629', '\u0646\u0635 \u0623\u0643\u0628\u0631', '\u062a\u0628\u0627\u0639\u062f \u0625\u0636\u0627\u0641\u064a', '\u0648\u0631\u0642 \u062f\u0627\u0641\u0626', '\u062e\u0637 \u0648\u0627\u0636\u062d', '\u062a\u0628\u0627\u064a\u0646 \u0639\u0627\u0644\u064d', '\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637', '\u0627\u0644\u0644\u063a\u0629', '\u0635\u0648\u062a \u0623\u0628\u0637\u0623'],
+      vi: ['Tho\u1ea3i m\u00e1i khi \u0111\u1ecdc', 'Ch\u1eef l\u1edbn h\u01a1n', 'Gi\u00e3n c\u00e1ch r\u1ed9ng', 'Gi\u1ea5y \u1ea5m', 'Ph\u00f4ng ch\u1eef r\u00f5', 'T\u01b0\u01a1ng ph\u1ea3n cao', '\u0110\u1eb7t l\u1ea1i', 'Ng\u00f4n ng\u1eef', 'Gi\u1ecdng ch\u1eadm h\u01a1n'],
+      zh: ['\u9605\u8bfb\u8212\u9002\u5ea6', '\u5927\u53f7\u5b57\u4f53', '\u589e\u5927\u95f4\u8ddd', '\u6696\u8272\u7eb8\u5f20', '\u6e05\u6670\u5b57\u4f53', '\u9ad8\u5bf9\u6bd4\u5ea6', '\u91cd\u7f6e', '\u8bed\u8a00', '\u8f83\u6162\u8bed\u901f'],
+      so: ['Raaxada akhriska', 'Qoraal weyn', 'Meel bannaan dheeraad ah', 'Warqad diirran', 'Farta cad', 'Muuqaal cad', 'Dib u deji', 'Luqad', 'Cod gaabis ah'],
+      ht: ['Konf\u00f2 pou li', 'T\u00e8ks pi gwo', 'Plis espas', 'Papye cho', 'L\u00e8t kl\u00e8', 'Gwo kontras', 'Reyinisyalize', 'Lang', 'Vwa pi dousman'],
+      sw: ['Faraja ya kusoma', 'Maandishi makubwa', 'Nafasi zaidi', 'Karatasi yenye joto', 'Herufi wazi', 'Utofautishaji mkuu', 'Weka upya', 'Lugha', 'Sauti ya polepole'],
+      fa: ['\u0631\u0627\u062d\u062a\u06cc \u062e\u0648\u0627\u0646\u062f\u0646', '\u0645\u062a\u0646 \u0628\u0632\u0631\u06af\u200c\u062a\u0631', '\u0641\u0627\u0635\u0644\u0647 \u0628\u06cc\u0634\u062a\u0631', '\u06a9\u0627\u063a\u0630 \u06af\u0631\u0645', '\u0642\u0644\u0645 \u0648\u0627\u0636\u062d', '\u06a9\u0646\u062a\u0631\u0627\u0633\u062a \u0628\u0627\u0644\u0627', '\u0628\u0627\u0632\u0646\u0634\u0627\u0646\u06cc', '\u0632\u0628\u0627\u0646', '\u0635\u062f\u0627\u06cc \u0622\u0647\u0633\u062a\u0647\u200c\u062a\u0631'],
+      ln: ['Bot\u00e1ngi ya malamu', 'Makomi minene', 'Esika mingi', 'Lokasa ya m\u0254t\u0254', 'Makomi ya polele', 'Bokeseni makasi', 'Zongisa', 'Lok\u00f3t\u00e1', 'Mong\u00f3ng\u00f3 ya mal\u025bmbe'],
+      rw: ['Uburyo bworoshye bwo gusoma', 'Inyuguti nini', 'Umwanya mwinshi', 'Urupapuro rworoshye', 'Inyandiko isobanutse', 'Itandukaniro rikomeye', 'Subiza uko byari', 'Ururimi', 'Ijwi rigenda gahoro'],
+      rn: ['Uburyo bworoshe bwo gusoma', 'Indome nini', 'Ikibanza kinini', 'Urupapuro rwiza', 'Inyandiko itomoye', 'Itandukaniro rikomeye', 'Subiza uko vyari', 'Ururimi', 'Ijwi rigenda bukebuke'],
+      ps: ['\u062f \u0644\u0648\u0633\u062a\u0644\u0648 \u0622\u0631\u0627\u0645\u062a\u064a\u0627', '\u0644\u0648\u06cc \u0645\u062a\u0646', '\u0693\u06cc\u0631 \u0648\u0627\u067c\u0646', '\u062a\u0648\u062f \u06a9\u0627\u063a\u0630', '\u0631\u0648\u069a\u0627\u0646\u0647 \u0644\u064a\u06a9\u0628\u06bc\u0647', '\u0644\u0648\u0693 \u062a\u0648\u067e\u064a\u0631', '\u0628\u064a\u0627 \u062a\u0646\u0638\u064a\u0645', '\u0698\u0628\u0647', '\u0648\u0631\u0648 \u063a\u0696'],
+      uk: ['\u041a\u043e\u043c\u0444\u043e\u0440\u0442 \u0447\u0438\u0442\u0430\u043d\u043d\u044f', '\u0411\u0456\u043b\u044c\u0448\u0438\u0439 \u0442\u0435\u043a\u0441\u0442', '\u0411\u0456\u043b\u044c\u0448\u0456 \u0456\u043d\u0442\u0435\u0440\u0432\u0430\u043b\u0438', '\u0422\u0435\u043f\u043b\u0438\u0439 \u043f\u0430\u043f\u0456\u0440', '\u0427\u0456\u0442\u043a\u0438\u0439 \u0448\u0440\u0438\u0444\u0442', '\u0412\u0438\u0441\u043e\u043a\u0438\u0439 \u043a\u043e\u043d\u0442\u0440\u0430\u0441\u0442', '\u0421\u043a\u0438\u043d\u0443\u0442\u0438', '\u041c\u043e\u0432\u0430', '\u041f\u043e\u0432\u0456\u043b\u044c\u043d\u0456\u0448\u0438\u0439 \u0433\u043e\u043b\u043e\u0441'],
+      ru: ['\u041a\u043e\u043c\u0444\u043e\u0440\u0442 \u0447\u0442\u0435\u043d\u0438\u044f', '\u041a\u0440\u0443\u043f\u043d\u044b\u0439 \u0442\u0435\u043a\u0441\u0442', '\u0411\u043e\u043b\u044c\u0448\u0438\u0435 \u0438\u043d\u0442\u0435\u0440\u0432\u0430\u043b\u044b', '\u0422\u0451\u043f\u043b\u0430\u044f \u0431\u0443\u043c\u0430\u0433\u0430', '\u0427\u0451\u0442\u043a\u0438\u0439 \u0448\u0440\u0438\u0444\u0442', '\u0412\u044b\u0441\u043e\u043a\u0438\u0439 \u043a\u043e\u043d\u0442\u0440\u0430\u0441\u0442', '\u0421\u0431\u0440\u043e\u0441\u0438\u0442\u044c', '\u042f\u0437\u044b\u043a', '\u041c\u0435\u0434\u043b\u0435\u043d\u043d\u044b\u0439 \u0433\u043e\u043b\u043e\u0441'],
+      hi: ['\u092a\u0922\u093c\u0928\u0947 \u0915\u0940 \u0938\u0941\u0935\u093f\u0927\u093e', '\u092c\u0921\u093c\u093e \u091f\u0947\u0915\u094d\u0938\u094d\u091f', '\u0905\u0927\u093f\u0915 \u0926\u0942\u0930\u0940', '\u0939\u0932\u094d\u0915\u093e \u0915\u093e\u0917\u091c\u093c', '\u0938\u094d\u092a\u0937\u094d\u091f \u092b\u093c\u0949\u0928\u094d\u091f', '\u0909\u091a\u094d\u091a \u0915\u0949\u0928\u094d\u091f\u094d\u0930\u093e\u0938\u094d\u091f', '\u0930\u0940\u0938\u0947\u091f', '\u092d\u093e\u0937\u093e', '\u0927\u0940\u092e\u0940 \u0906\u0935\u093e\u091c\u093c'],
+      bn: ['\u09aa\u09dc\u09be\u09b0 \u09b8\u09c1\u09ac\u09bf\u09a7\u09be', '\u09ac\u09dc \u09b2\u09c7\u0996\u09be', '\u09ac\u09c7\u09b6\u09bf \u09ab\u09be\u0981\u0995\u09be', '\u0989\u09b7\u09cd\u09a3 \u0995\u09be\u0997\u099c', '\u09b8\u09cd\u09aa\u09b7\u09cd\u099f \u09ab\u09a8\u09cd\u099f', '\u0989\u099a\u09cd\u099a \u0995\u09a8\u09cd\u099f\u09cd\u09b0\u09be\u09b8\u09cd\u099f', '\u09b0\u09bf\u09b8\u09c7\u099f', '\u09ad\u09be\u09b7\u09be', '\u09a7\u09c0\u09b0 \u0995\u09a3\u09cd\u09a0'],
+      ur: ['\u067e\u0691\u06be\u0646\u06d2 \u06a9\u06cc \u0633\u06c1\u0648\u0644\u062a', '\u0628\u0691\u0627 \u0645\u062a\u0646', '\u0632\u06cc\u0627\u062f\u06c1 \u0641\u0627\u0635\u0644\u06c1', '\u0646\u0631\u0645 \u06a9\u0627\u063a\u0630', '\u0648\u0627\u0636\u062d \u0641\u0648\u0646\u0679', '\u0632\u06cc\u0627\u062f\u06c1 \u06a9\u0646\u0679\u0631\u0627\u0633\u0679', '\u0631\u06cc \u0633\u06cc\u0679', '\u0632\u0628\u0627\u0646', '\u0622\u06c1\u0633\u062a\u06c1 \u0622\u0648\u0627\u0632'],
+      ne: ['\u092a\u0922\u094d\u0928\u0947 \u0938\u0939\u091c\u0924\u093e', '\u0920\u0942\u0932\u094b \u0905\u0915\u094d\u0937\u0930', '\u092c\u0922\u0940 \u0916\u093e\u0932\u0940 \u0920\u093e\u0909\u0901', '\u0928\u094d\u092f\u093e\u0928\u094b \u0915\u093e\u0917\u091c', '\u0938\u094d\u092a\u0937\u094d\u091f \u092b\u0928\u094d\u091f', '\u0909\u091a\u094d\u091a \u0915\u0928\u094d\u091f\u094d\u0930\u093e\u0938\u094d\u091f', '\u0930\u093f\u0938\u0947\u091f', '\u092d\u093e\u0937\u093e', '\u092c\u093f\u0938\u094d\u0924\u093e\u0930\u0948 \u0906\u0935\u093e\u091c'],
+      ko: ['\uc77d\uae30 \ud3b8\uc758', '\ud070 \uae00\uc790', '\ub113\uc740 \uac04\uaca9', '\ub530\ub73b\ud55c \uc885\uc774', '\ub610\ub837\ud55c \uae00\uaf34', '\uace0\ub300\ube44', '\ucd08\uae30\ud654', '\uc5b8\uc5b4', '\ub290\ub9b0 \ubaa9\uc18c\ub9ac'],
+      tl: ['Ginhawa sa pagbasa', 'Mas malaking teksto', 'Dagdag na espasyo', 'Mainit na papel', 'Malinaw na font', 'Mataas na contrast', 'I-reset', 'Wika', 'Mas mabagal na boses'],
+    };
+
+    function normLang(code) {
+      var c = String(code || 'en').trim().toLowerCase().split(/[-_]/)[0];
+      return Object.prototype.hasOwnProperty.call(UDL_I18N, c) ? c : 'en';
+    }
+
+    function getPack(code) {
+      var c = normLang(code);
+      var arr = UDL_I18N[c] || UDL_I18N.en;
+      return {
+        code: c,
+        rtl: !!UDL_RTL[c],
+        summary: arr[0],
+        large: arr[1],
+        spacing: arr[2],
+        warm: arr[3],
+        font: arr[4],
+        hc: arr[5],
+        reset: arr[6],
+        langLabel: arr[7],
+        slow: arr[8] || UDL_I18N.en[8],
+      };
+    }
+
+    function readUdl() {
+      var out = { large: false, spacing: false, warm: false, hc: false, font: false, slow: false, lang: 'en' };
+      try {
+        var st = window.localStorage;
+        if (!st || typeof st.getItem !== 'function') return out;
+        var raw = st.getItem(UDL_KEY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            out.large = !!p.large;
+            out.spacing = !!p.spacing;
+            out.warm = !!p.warm;
+            out.hc = !!p.hc;
+            out.font = !!p.font;
+            out.slow = !!p.slow;
+            out.lang = normLang(p.lang);
+            return out;
+          }
+        }
+        var rawStory = st.getItem(STORY_UDL_KEY);
+        if (rawStory) {
+          var ps = JSON.parse(rawStory);
+          if (ps && typeof ps === 'object') {
+            out.large = !!ps.largePrint;
+            out.spacing = !!ps.textSpacing;
+            out.font = ps.readFont === 'dyslexia' || ps.readFont === 'open';
+            if (Number(ps.rate) > 0 && Number(ps.rate) <= 0.86) out.slow = true;
+          }
+        }
+      } catch (_) {}
+      return out;
+    }
+
+    function writeUdl(prefs) {
+      try {
+        if (!window.localStorage || typeof window.localStorage.setItem !== 'function') return false;
+        window.localStorage.setItem(UDL_KEY, JSON.stringify({
+          large: !!prefs.large,
+          spacing: !!prefs.spacing,
+          warm: !!prefs.warm,
+          hc: !!prefs.hc,
+          font: !!prefs.font,
+          slow: !!prefs.slow,
+          lang: normLang(prefs.lang),
+        }));
+        return true;
+      } catch (_) { return false; }
+    }
+
+    function clearUdl() {
+      try {
+        if (window.localStorage && typeof window.localStorage.removeItem === 'function') {
+          window.localStorage.removeItem(UDL_KEY);
+        }
+      } catch (_) {}
+    }
+
+    var prefs = readUdl();
+    var rootEl = document.documentElement;
+    var bodyEl = document.body;
+    var buttons = {};
+    var foldEl = null;
+    var sumTextEl = null;
+    var sumCueEl = null;
+    var sumCountEl = null;
+    var rowEl = null;
+    var resetBtnEl = null;
+    var langLabelEl = null;
+    var langSelectEl = null;
+    var zenWrapEl = null;
+    var zenTitleEl = null;
+    var zenButtons = {};
+    var zenLangSelectEl = null;
+    var zenResetBtnEl = null;
+
+    var isResetting = false;
+    function syncPageLangSelects(nextLang, dispatchChange) {
+      ['pw-home-lang', 'mpw-home-lang'].forEach(function (id) {
+        var sel = document.getElementById(id);
+        if (sel && sel.value !== nextLang && sel.querySelector('option[value="' + nextLang + '"]')) {
+          sel.value = nextLang;
+          if (dispatchChange !== false) sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+    }
+    function performReset() {
+      isResetting = true;
+      try {
+        prefs = { large: false, spacing: false, warm: false, hc: false, font: false, slow: false, lang: 'en' };
+        if (bodyEl) {
+          bodyEl.setAttribute('data-udl-managed-large', '1');
+          bodyEl.setAttribute('data-udl-managed-hc', '1');
+        }
+        clearUdl();
+        applyPrefs();
+        syncPageLangSelects('en', true);
+        clearUdl();
+        notifyChange();
+      } finally {
+        isResetting = false;
+      }
+    }
+
+    function countActiveComfort() {
+      return (prefs.large ? 1 : 0) + (prefs.spacing ? 1 : 0) + (prefs.warm && !prefs.hc ? 1 : 0) + (prefs.font ? 1 : 0) + (prefs.hc ? 1 : 0) + (prefs.slow ? 1 : 0);
+    }
+
+    function applyLangUi() {
+      var pack = getPack(prefs.lang);
+      if (foldEl) {
+        if (pack.rtl) foldEl.setAttribute('dir', 'rtl');
+        else foldEl.removeAttribute('dir');
+        foldEl.setAttribute('data-udl-lang', pack.code);
+      }
+      if (sumTextEl) sumTextEl.textContent = pack.summary;
+      if (rowEl) rowEl.setAttribute('aria-label', pack.summary);
+      ['large', 'spacing', 'warm', 'font', 'hc', 'slow'].forEach(function (k) {
+        if (buttons[k]) buttons[k].textContent = pack[k];
+      });
+      if (resetBtnEl) resetBtnEl.textContent = pack.reset;
+      if (langLabelEl) langLabelEl.textContent = pack.langLabel;
+      if (langSelectEl && langSelectEl.value !== pack.code) langSelectEl.value = pack.code;
+      if (zenWrapEl) {
+        if (pack.rtl) zenWrapEl.setAttribute('dir', 'rtl');
+        else zenWrapEl.removeAttribute('dir');
+        zenWrapEl.setAttribute('aria-label', pack.summary);
+      }
+      if (zenTitleEl) zenTitleEl.textContent = pack.summary;
+      ['large', 'spacing', 'warm', 'font', 'hc', 'slow'].forEach(function (k) {
+        if (zenButtons[k]) zenButtons[k].textContent = pack[k];
+      });
+      if (zenResetBtnEl) zenResetBtnEl.textContent = pack.reset;
+      if (zenLangSelectEl) {
+        zenLangSelectEl.setAttribute('aria-label', pack.langLabel);
+        if (zenLangSelectEl.value !== pack.code) zenLangSelectEl.value = pack.code;
+      }
+    }
+
+    function notifyChange() {
+      try {
+        var detail = { prefs: Object.assign({}, prefs), lang: normLang(prefs.lang), rtl: !!UDL_RTL[normLang(prefs.lang)] };
+        if (typeof window.CustomEvent === 'function') {
+          window.dispatchEvent(new window.CustomEvent('alloflow-udl-change', { detail: detail }));
+        }
+      } catch (_) {}
+    }
+
+    function syncPageToggleButtons() {
+      ['pw-toggle-large', 'mpw-toggle-large'].forEach(function (id) {
+        var btn = document.getElementById(id);
+        if (btn && (prefs.large || (bodyEl && bodyEl.hasAttribute('data-udl-managed-large')))) {
+          btn.setAttribute('aria-pressed', prefs.large ? 'true' : 'false');
+        }
+      });
+      ['pw-toggle-hc', 'mpw-toggle-hc'].forEach(function (id) {
+        var btn = document.getElementById(id);
+        if (btn && (prefs.hc || (bodyEl && bodyEl.hasAttribute('data-udl-managed-hc')))) {
+          btn.setAttribute('aria-pressed', prefs.hc ? 'true' : 'false');
+        }
+      });
+    }
+
+    function applyPrefs() {
+      if (rootEl) {
+        if (prefs.large) rootEl.setAttribute('data-udl-large', '1'); else rootEl.removeAttribute('data-udl-large');
+        if (prefs.spacing) rootEl.setAttribute('data-udl-spacing', '1'); else rootEl.removeAttribute('data-udl-spacing');
+        if (prefs.warm && !prefs.hc) rootEl.setAttribute('data-udl-warm', '1'); else rootEl.removeAttribute('data-udl-warm');
+        if (prefs.hc) rootEl.setAttribute('data-udl-hc', '1'); else rootEl.removeAttribute('data-udl-hc');
+        if (prefs.font) rootEl.setAttribute('data-udl-font', '1'); else rootEl.removeAttribute('data-udl-font');
+        if (prefs.slow) rootEl.setAttribute('data-udl-slow', '1'); else rootEl.removeAttribute('data-udl-slow');
+      }
+      if (bodyEl) {
+        if (prefs.large) bodyEl.classList.add('pw-large-text'); else if (bodyEl.hasAttribute('data-udl-managed-large')) bodyEl.classList.remove('pw-large-text');
+        if (prefs.hc) bodyEl.classList.add('pw-high-contrast'); else if (bodyEl.hasAttribute('data-udl-managed-hc')) bodyEl.classList.remove('pw-high-contrast');
+      }
+      Object.keys(buttons).forEach(function (k) {
+        if (buttons[k]) buttons[k].setAttribute('aria-pressed', prefs[k] ? 'true' : 'false');
+      });
+      Object.keys(zenButtons).forEach(function (k) {
+        if (zenButtons[k]) zenButtons[k].setAttribute('aria-pressed', prefs[k] ? 'true' : 'false');
+      });
+      syncPageToggleButtons();
+      if (sumCountEl) {
+        var n = countActiveComfort();
+        sumCountEl.textContent = n > 0 ? String(n) : '';
+        sumCountEl.hidden = n <= 0;
+        if (sumCueEl) sumCueEl.hidden = n > 0;
+      }
+      applyLangUi();
+    }
+
+    var host = null;
+    var appendInsideHost = false;
+    if (shouldMountBar) {
+      host = document.querySelector('.pw-controls-bar') || document.getElementById('device-pathways-launchpad') || document.getElementById('drop-section') || document.getElementById('shelf-section');
+      if (host && host.classList.contains('pw-controls-bar')) {
+        appendInsideHost = true;
+      } else if (!host && isEntryComfortPage) {
+        if (currentFile === 'packets.html') {
+          host = document.querySelector('#main .hero .wrap') || document.querySelector('#main .wrap');
+          appendInsideHost = true;
+        } else if (currentFile === 'packets-packs.html') {
+          host = document.querySelector('.packs-pathway-strip') || document.querySelector('#main .wrap');
+          appendInsideHost = !!(host && !host.classList.contains('packs-pathway-strip'));
+        } else if (currentFile === 'packets-story-trail.html') {
+          host = document.getElementById('st-lite-bar') || document.querySelector('#main .st-intro');
+        } else if (currentFile === 'packets-symbol-runner.html') {
+          host = document.getElementById('reopen') || document.querySelector('#main .wrap');
+          appendInsideHost = !!(host && host.id !== 'reopen');
+        }
+      }
+    }
+    if (host && !document.getElementById('udl-comfort-bar')) {
+      var initPack = getPack(prefs.lang);
+      foldEl = document.createElement('details');
+      foldEl.id = 'udl-comfort-bar';
+      foldEl.className = 'udl-comfort-bar no-print pw-no-print';
+      var sum = document.createElement('summary');
+      sumTextEl = document.createElement('span');
+      sumTextEl.className = 'udl-comfort-title';
+      sumTextEl.textContent = initPack.summary;
+      sumCueEl = document.createElement('span');
+      sumCueEl.className = 'udl-comfort-cue hint';
+      sumCueEl.setAttribute('data-udl-comfort-cue', '1');
+      sumCueEl.textContent = '0.85x · 4 themes · 22 languages';
+      sumCueEl.hidden = countActiveComfort() > 0;
+      sum.setAttribute('aria-description', '0.85x slower voice, 4 visual themes, and 22 home languages');
+      sumCountEl = document.createElement('span');
+      sumCountEl.className = 'udl-comfort-count';
+      sumCountEl.setAttribute('data-udl-active-count', '1');
+      sumCountEl.hidden = true;
+      sum.append(sumTextEl, sumCueEl, sumCountEl);
+      rowEl = document.createElement('div');
+      rowEl.className = 'udl-comfort-row';
+      rowEl.setAttribute('role', 'group');
+      rowEl.setAttribute('aria-label', initPack.summary);
+      ['large', 'spacing', 'warm', 'font', 'hc', 'slow'].forEach(function (key) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-small udl-comfort-btn';
+        b.setAttribute('data-udl-toggle', key);
+        b.setAttribute('aria-pressed', prefs[key] ? 'true' : 'false');
+        b.textContent = initPack[key];
+        b.addEventListener('click', function () {
+          prefs[key] = !prefs[key];
+          if (key === 'hc' && prefs.hc) prefs.warm = false;
+          if (key === 'warm' && prefs.warm) prefs.hc = false;
+          if (bodyEl) {
+            if (key === 'large') bodyEl.setAttribute('data-udl-managed-large', '1');
+            if (key === 'hc') bodyEl.setAttribute('data-udl-managed-hc', '1');
+          }
+          writeUdl(prefs);
+          applyPrefs();
+          notifyChange();
+        });
+        buttons[key] = b;
+        rowEl.appendChild(b);
+      });
+      var langWrap = document.createElement('label');
+      langWrap.className = 'udl-comfort-lang-wrap';
+      langLabelEl = document.createElement('span');
+      langLabelEl.className = 'udl-comfort-lang-label';
+      langLabelEl.textContent = initPack.langLabel;
+      langSelectEl = document.createElement('select');
+      langSelectEl.id = 'udl-comfort-lang';
+      langSelectEl.className = 'udl-comfort-lang';
+      UDL_LANG_LIST.forEach(function (pair) {
+        var opt = document.createElement('option');
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        langSelectEl.appendChild(opt);
+      });
+      langSelectEl.value = initPack.code;
+      langSelectEl.addEventListener('change', function () {
+        var nextLang = normLang(langSelectEl.value);
+        prefs.lang = nextLang;
+        writeUdl(prefs);
+        applyPrefs();
+        notifyChange();
+        syncPageLangSelects(nextLang, true);
+      });
+      langWrap.append(langLabelEl, langSelectEl);
+      rowEl.appendChild(langWrap);
+
+      resetBtnEl = document.createElement('button');
+      resetBtnEl.type = 'button';
+      resetBtnEl.className = 'btn btn-small udl-comfort-reset';
+      resetBtnEl.setAttribute('data-udl-reset', '1');
+      resetBtnEl.textContent = initPack.reset;
+      resetBtnEl.addEventListener('click', performReset);
+      rowEl.appendChild(resetBtnEl);
+      foldEl.append(sum, rowEl);
+      if (appendInsideHost) {
+        host.appendChild(foldEl);
+      } else if (host.parentNode) {
+        host.parentNode.insertBefore(foldEl, host);
+      }
+    }
+
+    var zenOptions = document.querySelector('#pw-zen-tools .pw-zen-options, #mpw-zen-tools .pw-zen-options');
+    if (zenOptions && !document.getElementById('udl-zen-comfort')) {
+      var zPack = getPack(prefs.lang);
+      zenWrapEl = document.createElement('div');
+      zenWrapEl.id = 'udl-zen-comfort';
+      zenWrapEl.className = 'udl-zen-comfort';
+      zenWrapEl.setAttribute('role', 'group');
+      zenWrapEl.setAttribute('aria-label', zPack.summary);
+      zenTitleEl = document.createElement('span');
+      zenTitleEl.className = 'udl-zen-comfort-title';
+      zenTitleEl.textContent = zPack.summary;
+      zenWrapEl.appendChild(zenTitleEl);
+      var zenGrid = document.createElement('div');
+      zenGrid.className = 'udl-zen-comfort-row';
+      ['large', 'spacing', 'warm', 'font', 'hc', 'slow'].forEach(function (key) {
+        var zb = document.createElement('button');
+        zb.type = 'button';
+        zb.className = 'pw-btn pw-btn-quiet udl-comfort-btn';
+        zb.setAttribute('data-udl-zen-toggle', key);
+        zb.setAttribute('aria-pressed', prefs[key] ? 'true' : 'false');
+        zb.textContent = zPack[key];
+        zb.addEventListener('click', function () {
+          prefs[key] = !prefs[key];
+          if (key === 'hc' && prefs.hc) prefs.warm = false;
+          if (key === 'warm' && prefs.warm) prefs.hc = false;
+          if (bodyEl) {
+            if (key === 'large') bodyEl.setAttribute('data-udl-managed-large', '1');
+            if (key === 'hc') bodyEl.setAttribute('data-udl-managed-hc', '1');
+          }
+          writeUdl(prefs);
+          applyPrefs();
+          notifyChange();
+        });
+        zenButtons[key] = zb;
+        zenGrid.appendChild(zb);
+      });
+      zenLangSelectEl = document.createElement('select');
+      zenLangSelectEl.id = 'udl-zen-lang';
+      zenLangSelectEl.className = 'udl-comfort-lang udl-zen-lang';
+      zenLangSelectEl.setAttribute('aria-label', zPack.langLabel);
+      UDL_LANG_LIST.forEach(function (pair) {
+        var zOpt = document.createElement('option');
+        zOpt.value = pair[0];
+        zOpt.textContent = pair[1];
+        zenLangSelectEl.appendChild(zOpt);
+      });
+      zenLangSelectEl.value = zPack.code;
+      zenLangSelectEl.addEventListener('change', function () {
+        var nextLang = normLang(zenLangSelectEl.value);
+        prefs.lang = nextLang;
+        writeUdl(prefs);
+        applyPrefs();
+        notifyChange();
+        syncPageLangSelects(nextLang, true);
+      });
+      zenResetBtnEl = document.createElement('button');
+      zenResetBtnEl.type = 'button';
+      zenResetBtnEl.className = 'pw-btn pw-btn-quiet udl-comfort-reset';
+      zenResetBtnEl.setAttribute('data-udl-zen-reset', '1');
+      zenResetBtnEl.textContent = zPack.reset;
+      zenResetBtnEl.addEventListener('click', performReset);
+      zenGrid.append(zenLangSelectEl, zenResetBtnEl);
+      zenWrapEl.appendChild(zenGrid);
+      zenOptions.appendChild(zenWrapEl);
+    }
+
+    if (prefs.large || prefs.spacing || prefs.warm || prefs.hc || prefs.font || prefs.slow || prefs.lang !== 'en') applyPrefs();
+    window.addEventListener('storage', function (ev) {
+      if (ev && (ev.key === UDL_KEY || ev.key === STORY_UDL_KEY)) {
+        prefs = readUdl();
+        applyPrefs();
+        notifyChange();
+      }
+    });
+    window.AlloPacketUdl = {
+      STORAGE_KEY: UDL_KEY,
+      SUPPORTED_LANGS: UDL_LANG_LIST.map(function (p) { return p[0]; }),
+      isRtl: function (code) { return !!UDL_RTL[normLang(code || prefs.lang)]; },
+      getI18n: function (code) { return getPack(code || prefs.lang); },
+      getLang: function () { return normLang(prefs.lang); },
+      setLang: function (code, opts) {
+        var o = opts && typeof opts === 'object' ? opts : {};
+        var nextLang = normLang(code);
+        prefs.lang = nextLang;
+        if (o.persist !== false && !isResetting) writeUdl(prefs);
+        applyPrefs();
+        notifyChange();
+        if (!o.fromPageSelect) {
+          syncPageLangSelects(nextLang, false);
+        }
+      },
+      getPrefs: function () { return Object.assign({}, prefs); },
+      getPlaybackRate: function () { return prefs.slow ? 0.85 : 1; },
+      setPref: function (key, val) {
+        if (key === 'lang') { window.AlloPacketUdl.setLang(val); return; }
+        if (!Object.prototype.hasOwnProperty.call(prefs, key)) return;
+        prefs[key] = !!val;
+        if (key === 'hc' && prefs.hc) prefs.warm = false;
+        if (key === 'warm' && prefs.warm) prefs.hc = false;
+        if (bodyEl) {
+          if (key === 'large') bodyEl.setAttribute('data-udl-managed-large', '1');
+          if (key === 'hc') bodyEl.setAttribute('data-udl-managed-hc', '1');
+        }
+        writeUdl(prefs);
+        applyPrefs();
+        notifyChange();
+      },
+      reset: performReset,
+    };
+  })();
+
+  // 2026-12-28: Shared Cross-Packets Display & Focus Supports (Focus View #zen=1, 1/3/5-line reading ruler #ruler=1,
+  // low-glare themes #theme=..., spaced accessible typography, local Lexend / Atkinson Hyperlegible fonts when
+  // page CSP allows font-src 'self', and zero-PII sessionStorage persistence across Packets pages).
+  var displayApi = (function initPacketsDisplaySupports() {
+    var DISPLAY_SESSION_KEY = 'alloflow-packets-display/1';
+    var VALID_THEMES = { default: 1, warm: 1, sepia: 1, dim: 1, dark: 1, contrast: 1 };
+    var VALID_RULER_SIZES = { '1': 1, '3': 1, '5': 1 };
+    var pageName = String(currentFile || '').toLowerCase();
+    var supportsLocalFonts = /font-src[^;]*'self'/i.test(String(rule || ''));
+    var focusOn = false;
+    var rulerOn = false;
+    var rulerSize = '3';
+    var rulerBand = 4;
+    var activeFont = 'default';
+    var activeTheme = 'default';
+    var displayMenu = null;
+    var focusBtn = null;
+    var rulerBtn = null;
+    var rulerSizeBtns = [];
+    var exitFocusBtn = null;
+    var fontSel = null;
+    var themeSel = null;
+    var rulerTop = null;
+    var rulerBottom = null;
+
+    function readDisplayPrefs() {
+      try {
+        if (!window.sessionStorage) return null;
+        var raw = window.sessionStorage.getItem(DISPLAY_SESSION_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveDisplayPrefs() {
+      try {
+        if (!window.sessionStorage) return;
+        var isDefault = !focusOn && !rulerOn && rulerSize === '3' && activeFont === 'default' && activeTheme === 'default';
+        if (isDefault) {
+          window.sessionStorage.removeItem(DISPLAY_SESSION_KEY);
+        } else {
+          window.sessionStorage.setItem(DISPLAY_SESSION_KEY, JSON.stringify({
+            focus: focusOn,
+            ruler: rulerOn,
+            rulerSize: rulerSize,
+            font: activeFont,
+            theme: activeTheme,
+          }));
+        }
+      } catch (_) {}
+    }
+
+    function ensureLocalFontsLink() {
+      if (!supportsLocalFonts) return;
+      if (document.querySelector('link[href="packets-fonts.css"]')) return;
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'packets-fonts.css';
+      if (document.head) document.head.appendChild(link);
+    }
+
+    function setFocusView(on, opts) {
+      focusOn = !!on;
+      if (document.body) document.body.classList.toggle('packets-focus-mode', focusOn);
+      if (focusBtn) focusBtn.setAttribute('aria-pressed', focusOn ? 'true' : 'false');
+      if (exitFocusBtn) exitFocusBtn.hidden = !focusOn;
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    function setRulerBand(band) {
+      var next = Math.max(0, Math.min(12, Math.round(Number(band))));
+      if (!isFinite(next)) next = 4;
+      rulerBand = next;
+      document.documentElement.setAttribute('data-packets-ruler-band', String(rulerBand));
+    }
+
+    function updateRulerY(y) {
+      if (!rulerOn) return;
+      var vh = (window.innerHeight || 768);
+      var pct = Math.max(14, Math.min(86, Math.round(((Number(y) || (vh * 0.38)) / vh) * 100)));
+      setRulerBand(Math.round((pct - 14) / 6));
+    }
+
+    function syncRulerSizeUI() {
+      if (rulerBtn) rulerBtn.textContent = rulerSize + '-line reading ruler';
+      rulerSizeBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-packets-ruler-size-btn') === rulerSize ? 'true' : 'false');
+      });
+    }
+
+    function setRulerSize(size, opts) {
+      var next = String(size || '3').trim();
+      if (!Object.prototype.hasOwnProperty.call(VALID_RULER_SIZES, next)) next = '3';
+      rulerSize = next;
+      document.documentElement.setAttribute('data-packets-ruler-size', rulerSize);
+      syncRulerSizeUI();
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    function setReadingRuler(on, opts) {
+      rulerOn = !!on;
+      if (rulerBtn) rulerBtn.setAttribute('aria-pressed', rulerOn ? 'true' : 'false');
+      if (rulerOn) {
+        if (!rulerTop && document.body) {
+          rulerTop = document.createElement('div');
+          rulerTop.id = 'packets-reading-ruler-top';
+          rulerTop.className = 'packets-reading-ruler-shade';
+          rulerTop.setAttribute('aria-hidden', 'true');
+          rulerBottom = document.createElement('div');
+          rulerBottom.id = 'packets-reading-ruler-bottom';
+          rulerBottom.className = 'packets-reading-ruler-shade';
+          rulerBottom.setAttribute('aria-hidden', 'true');
+          document.body.append(rulerTop, rulerBottom);
+        }
+        if (rulerTop) rulerTop.hidden = false;
+        if (rulerBottom) rulerBottom.hidden = false;
+        document.documentElement.setAttribute('data-packets-ruler-size', rulerSize);
+        setRulerBand(rulerBand);
+      } else {
+        if (rulerTop) rulerTop.hidden = true;
+        if (rulerBottom) rulerBottom.hidden = true;
+      }
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    function setReadingFont(fontId, opts) {
+      var next = String(fontId || 'default').toLowerCase();
+      if ((next === 'lexend' || next === 'atkinson') && !supportsLocalFonts) next = 'spaced';
+      if (next !== 'lexend' && next !== 'atkinson' && next !== 'spaced') next = 'default';
+      activeFont = next;
+      if (next === 'lexend' || next === 'atkinson') ensureLocalFontsLink();
+      if (next === 'default') document.documentElement.removeAttribute('data-packets-font');
+      else document.documentElement.setAttribute('data-packets-font', next);
+      if (fontSel && fontSel.value !== next) fontSel.value = next;
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    function setReadingTheme(themeId, opts) {
+      var raw = String(themeId || 'default').toLowerCase().trim();
+      if (raw === 'highcontrast' || raw === 'high-contrast') raw = 'contrast';
+      var next = Object.prototype.hasOwnProperty.call(VALID_THEMES, raw) ? raw : 'default';
+      activeTheme = next;
+      if (next === 'default') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', next);
+      if (themeSel && themeSel.value !== next) themeSel.value = next;
+      if (!opts || opts.persist !== false) saveDisplayPrefs();
+    }
+
+    document.addEventListener('mousemove', function (e) {
+      if (rulerOn && e) updateRulerY(e.clientY);
+    }, { passive: true });
+    document.addEventListener('touchstart', function (e) {
+      if (rulerOn && e && e.touches && e.touches.length === 1) updateRulerY(e.touches[0].clientY);
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (rulerOn && e && e.touches && e.touches.length === 1) updateRulerY(e.touches[0].clientY);
+    }, { passive: true });
+    document.addEventListener('focusin', function (e) {
+      if (!rulerOn || !e || !e.target || typeof e.target.getBoundingClientRect !== 'function') return;
+      var rect = e.target.getBoundingClientRect();
+      if (rect && rect.height > 0) updateRulerY(rect.top + rect.height / 2);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!e || e.isComposing || e.keyCode === 229) return;
+      if (rulerOn && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        setRulerBand(rulerBand + (e.key === 'ArrowUp' ? -1 : 1));
+        return;
+      }
+      if (e.key === 'Escape' || e.key === 'Esc') {
+        if (displayMenu && displayMenu.open) {
+          var sum = displayMenu.querySelector('summary');
+          var inside = displayMenu.contains(document.activeElement);
+          displayMenu.open = false;
+          if (inside && sum && typeof sum.focus === 'function') sum.focus();
+          if (typeof e.preventDefault === 'function') e.preventDefault();
+          return;
+        }
+        if (rulerOn) setReadingRuler(false);
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (displayMenu && displayMenu.open && e && !displayMenu.contains(e.target)) {
+        displayMenu.open = false;
+      }
+    });
+
+    // Mount compact Display & Focus control in .top-row on standard Packets pages (skip Typing which has its own bar and Open sandbox).
+    var topRow = document.querySelector('header.top .top-row');
+    if (topRow && pageName !== 'packets-typing.html' && pageName !== 'packets-open.html' && !document.getElementById('packets-display-menu')) {
+      displayMenu = document.createElement('details');
+      displayMenu.id = 'packets-display-menu';
+      displayMenu.className = 'packets-display-menu no-print';
+      var summary = document.createElement('summary');
+      summary.textContent = 'Display & focus';
+      var panel = document.createElement('div');
+      panel.className = 'packets-display-panel';
+      panel.setAttribute('role', 'region');
+      panel.setAttribute('aria-label', 'Display and focus supports');
+
+      var heading = document.createElement('p');
+      heading.className = 'packets-display-panel-title';
+      heading.textContent = 'Reading & focus supports';
+
+      focusBtn = document.createElement('button');
+      focusBtn.type = 'button';
+      focusBtn.id = 'packets-focus-toggle';
+      focusBtn.className = 'packets-display-btn';
+      focusBtn.setAttribute('aria-pressed', 'false');
+      focusBtn.textContent = 'Focus view (hide extra chrome)';
+      focusBtn.addEventListener('click', function () { setFocusView(!focusOn); });
+
+      rulerBtn = document.createElement('button');
+      rulerBtn.type = 'button';
+      rulerBtn.id = 'packets-ruler-toggle';
+      rulerBtn.className = 'packets-display-btn';
+      rulerBtn.setAttribute('aria-pressed', 'false');
+      rulerBtn.textContent = '3-line reading ruler';
+      rulerBtn.addEventListener('click', function () { setReadingRuler(!rulerOn); });
+
+      var rulerSizeWrap = document.createElement('div');
+      rulerSizeWrap.className = 'packets-display-ruler-row';
+      var rulerSizeLabel = document.createElement('span');
+      rulerSizeLabel.id = 'packets-ruler-size-label';
+      rulerSizeLabel.className = 'packets-display-label';
+      rulerSizeLabel.textContent = 'Reading ruler height';
+      var rulerSizeGroup = document.createElement('div');
+      rulerSizeGroup.id = 'packets-ruler-size-group';
+      rulerSizeGroup.className = 'packets-display-size-group';
+      rulerSizeGroup.setAttribute('role', 'group');
+      rulerSizeGroup.setAttribute('aria-labelledby', 'packets-ruler-size-label');
+      [['1', '1 line'], ['3', '3 lines'], ['5', '5 lines']].forEach(function (pair) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'packets-display-size-btn';
+        b.setAttribute('data-packets-ruler-size-btn', pair[0]);
+        b.setAttribute('aria-pressed', pair[0] === rulerSize ? 'true' : 'false');
+        b.textContent = pair[1];
+        b.addEventListener('click', function () {
+          setRulerSize(pair[0]);
+          if (!rulerOn) setReadingRuler(true);
+        });
+        rulerSizeBtns.push(b);
+        rulerSizeGroup.appendChild(b);
+      });
+      var rulerHint = document.createElement('p');
+      rulerHint.className = 'packets-display-hint';
+      rulerHint.textContent = 'Move ruler with pointer, touch drag, or Alt+Up/Down. Esc turns off.';
+      rulerSizeWrap.append(rulerSizeLabel, rulerSizeGroup, rulerHint);
+
+      var fontLabel = document.createElement('label');
+      fontLabel.className = 'packets-display-label';
+      fontLabel.setAttribute('for', 'packets-font-select');
+      fontLabel.textContent = 'Reading text style';
+
+      fontSel = document.createElement('select');
+      fontSel.id = 'packets-font-select';
+      fontSel.className = 'packets-display-select';
+      var fontOptions = [['default', 'Default system font'], ['spaced', 'Spaced reading text (WCAG 1.4.12)']];
+      if (supportsLocalFonts) {
+        fontOptions.push(['lexend', 'Lexend (local dyslexia-friendly)']);
+        fontOptions.push(['atkinson', 'Atkinson Hyperlegible (local low-vision)']);
+      }
+      fontOptions.forEach(function (pair) {
+        var opt = document.createElement('option');
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        fontSel.appendChild(opt);
+      });
+      fontSel.addEventListener('change', function () { setReadingFont(fontSel.value); });
+      fontLabel.appendChild(fontSel);
+
+      var themeLabel = document.createElement('label');
+      themeLabel.className = 'packets-display-label';
+      themeLabel.setAttribute('for', 'packets-theme-select');
+      themeLabel.textContent = 'Page color & glare';
+
+      themeSel = document.createElement('select');
+      themeSel.id = 'packets-theme-select';
+      themeSel.className = 'packets-display-select';
+      [
+        ['default', 'Default page colors'],
+        ['warm', 'Warm cream (low glare)'],
+        ['sepia', 'Sepia paper'],
+        ['dim', 'Dim gray (soft contrast)'],
+        ['dark', 'Dark mode'],
+        ['contrast', 'High contrast (black / yellow)'],
+      ].forEach(function (pair) {
+        var opt = document.createElement('option');
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        themeSel.appendChild(opt);
+      });
+      themeSel.addEventListener('change', function () { setReadingTheme(themeSel.value); });
+      themeLabel.appendChild(themeSel);
+
+      panel.append(heading, focusBtn, rulerBtn, rulerSizeWrap, fontLabel, themeLabel);
+      displayMenu.append(summary, panel);
+
+      exitFocusBtn = document.createElement('button');
+      exitFocusBtn.type = 'button';
+      exitFocusBtn.id = 'packets-focus-exit';
+      exitFocusBtn.className = 'packets-focus-exit no-print';
+      exitFocusBtn.hidden = true;
+      exitFocusBtn.textContent = 'Exit focus view';
+      exitFocusBtn.addEventListener('click', function () { setFocusView(false); });
+
+      topRow.append(displayMenu, exitFocusBtn);
+    }
+
+    // Restore tab-scoped preferences from sessionStorage without writing when empty.
+    var savedPrefs = readDisplayPrefs();
+    if (savedPrefs) {
+      if (savedPrefs.theme) setReadingTheme(savedPrefs.theme, { persist: false });
+      if (savedPrefs.font) setReadingFont(savedPrefs.font, { persist: false });
+      if (savedPrefs.rulerSize) setRulerSize(savedPrefs.rulerSize, { persist: false });
+      if (savedPrefs.ruler) setReadingRuler(true, { persist: false });
+      if (savedPrefs.focus) setFocusView(true, { persist: false });
+    }
+
+    // Apply URL hash parameters (#zen=1, #ruler=1, #rulerSize=1|3|5, #font=lexend|atkinson|spaced, #theme=warm|sepia|dim|dark|contrast) non-destructively.
+    var rawHash = String((window.location && window.location.hash) || '').replace(/^#/, '');
+    if (rawHash) {
+      if (/(?:^|&)zen=1(?:&|$)/i.test(rawHash)) setFocusView(true);
+      var rulerSizeMatch = rawHash.match(/(?:^|&)rulerSize=(1|3|5)(?:&|$)/i);
+      if (rulerSizeMatch) setRulerSize(rulerSizeMatch[1]);
+      if (/(?:^|&)ruler=1(?:&|$)/i.test(rawHash)) setReadingRuler(true);
+      var fontMatch = rawHash.match(/(?:^|&)font=(lexend|atkinson|spaced)(?:&|$)/i);
+      if (fontMatch) setReadingFont(fontMatch[1]);
+      var themeMatch = rawHash.match(/(?:^|&)theme=(default|warm|sepia|dim|dark|contrast|highcontrast|high-contrast)(?:&|$)/i);
+      if (themeMatch) setReadingTheme(themeMatch[1]);
+    }
+
+    return {
+      setFocusView: setFocusView,
+      setReadingRuler: setReadingRuler,
+      setRulerSize: setRulerSize,
+      setReadingFont: setReadingFont,
+      setReadingTheme: setReadingTheme,
+      getDisplayState: function () {
+        return {
+          focus: focusOn,
+          ruler: rulerOn,
+          rulerSize: rulerSize,
+          rulerBand: rulerBand,
+          font: activeFont,
+          theme: activeTheme,
+          supportsLocalFonts: supportsLocalFonts,
+        };
+      },
+    };
+  })();
+
   window.AlloPacketPage = {
     isOfflineOnly: function () { return isOfflineOnly; },
     rewriteOfflineHref: rewriteOfflineHref,
     applyOfflineOnlyPrune: applyOfflineOnlyPrune,
+    setFocusView: displayApi.setFocusView,
+    setReadingRuler: displayApi.setReadingRuler,
+    setRulerSize: displayApi.setRulerSize,
+    setReadingFont: displayApi.setReadingFont,
+    setReadingTheme: displayApi.setReadingTheme,
+    getDisplayState: displayApi.getDisplayState,
   };
 })();

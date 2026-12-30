@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "ra-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ra-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "ra-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "ra-visual-situation",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ra-visual-argument",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ra-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "ra-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "ra-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "ra-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "ra-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ra-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ra-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -221,6 +267,82 @@
                   "anchorX": 79,
                   "anchorY": 72
                 }
+              ],
+              "explore": {
+                "imageHash": "img-jjn-1d31777d",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "speaker-podium",
+                  "x": 50,
+                  "y": 20,
+                  "label": "Speaker / Writer",
+                  "description": "Every rhetorical choice starts with who is speaking, what role they hold, and how they earn trust.",
+                  "check": {
+                    "resourceRef": "ra-quiz",
+                    "itemKey": "analysis-thesis"
+                  },
+                  "explain": {
+                    "resourceRef": "ra-frames",
+                    "itemKey": "analysis-thesis"
+                  },
+                  "practice": {
+                    "question": "Why identify the speaker’s role before assessing a speech?",
+                    "first": "It determines whether every claim is true.",
+                    "second": "It shapes what the audience may find credible.",
+                    "correctIndex": 1,
+                    "hint": "Consider how the same words sound from a witness and a stranger."
+                  },
+                  "reading": {
+                    "resourceRef": "ra-reading",
+                    "cue": "Who is speaking"
+                  }
+                },
+                {
+                  "id": "audience-group",
+                  "x": 25,
+                  "y": 79,
+                  "label": "Specific audience",
+                  "description": "Effective writers tailor tone, evidence, and concessions to the values and doubts of their real listeners.",
+                  "check": {
+                    "resourceRef": "ra-quiz",
+                    "itemKey": "diction-tone"
+                  },
+                  "explain": {
+                    "resourceRef": "ra-frames",
+                    "itemKey": "analysis-thesis"
+                  },
+                  "practice": {
+                    "question": "What would help tailor an opening to these listeners?",
+                    "first": "Identifying a concern they share",
+                    "second": "Counting the number of chairs",
+                    "correctIndex": 0,
+                    "hint": "Ask what might make the audience care about the proposal."
+                  }
+                },
+                {
+                  "id": "message-text",
+                  "x": 74,
+                  "y": 79,
+                  "label": "Message & purpose",
+                  "description": "Analyze HOW the text’s claims, structure, and word choices work on readers—not just whether you agree.",
+                  "check": {
+                    "resourceRef": "ra-quiz",
+                    "itemKey": "analysis-thesis"
+                  },
+                  "explain": {
+                    "resourceRef": "ra-frames",
+                    "itemKey": "analysis-thesis"
+                  },
+                  "practice": {
+                    "question": "Which question moves from summary to rhetorical analysis?",
+                    "first": "How does the opening shape the audience’s response?",
+                    "second": "Which topic appears in the opening?",
+                    "correctIndex": 0,
+                    "hint": "Look for a link between a choice and its effect."
+                  }
+                }
               ]
             },
             {
@@ -252,6 +374,92 @@
                   "position": "top-right",
                   "anchorX": 82,
                   "anchorY": 44
+                }
+              ],
+              "explore": {
+                "imageHash": "img-yv3-4a1f7ed6",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "ethos-appeal",
+                  "x": 19,
+                  "y": 60,
+                  "label": "Ethos (credibility & fairness)",
+                  "description": "Trustworthy sources, expertise, and fair treatment of counterclaims build the speaker’s credibility.",
+                  "check": {
+                    "resourceRef": "ra-quiz",
+                    "itemKey": "counterclaim-ethos"
+                  },
+                  "explain": {
+                    "resourceRef": "ra-frames",
+                    "itemKey": "counterclaim-ethos"
+                  },
+                  "practice": {
+                    "question": "How can a fair account of opposing views strengthen ethos?",
+                    "first": "It can signal intellectual honesty.",
+                    "second": "It proves the opposing view is false.",
+                    "correctIndex": 0,
+                    "hint": "Ethos concerns the audience’s trust in the speaker."
+                  },
+                  "reading": {
+                    "resourceRef": "ra-reading",
+                    "cue": "Showing fairness",
+                    "glossaryRef": "ra-glossary",
+                    "term": "Ethos"
+                  }
+                },
+                {
+                  "id": "pathos-appeal",
+                  "x": 50,
+                  "y": 60,
+                  "label": "Pathos (values & emotion)",
+                  "description": "Concrete human scenes and shared values help listeners care—always explain WHICH emotion and WHY it works.",
+                  "explain": {
+                    "resourceRef": "ra-frames",
+                    "itemKey": "pathos-imagery"
+                  },
+                  "practice": {
+                    "question": "A writer describes a child crossing a dangerous road. What should analysis add?",
+                    "first": "Only the label “pathos”",
+                    "second": "Which concern the scene evokes and why it matters",
+                    "correctIndex": 1,
+                    "hint": "Connect the image to a value listeners share."
+                  },
+                  "reading": {
+                    "resourceRef": "ra-reading",
+                    "cue": "Sharing vivid human moments",
+                    "glossaryRef": "ra-glossary",
+                    "term": "Pathos"
+                  }
+                },
+                {
+                  "id": "logos-appeal",
+                  "x": 82,
+                  "y": 60,
+                  "label": "Logos (logic & evidence)",
+                  "description": "Audited numbers, clear comparisons, and sound cause-and-effect reasoning persuade analytical decision-makers.",
+                  "check": {
+                    "resourceRef": "ra-quiz",
+                    "itemKey": "ethos-logos-audit"
+                  },
+                  "explain": {
+                    "resourceRef": "ra-frames",
+                    "itemKey": "ethos-logos-audit"
+                  },
+                  "practice": {
+                    "question": "Which use of numbers strengthens a logical appeal?",
+                    "first": "Comparing like periods using a documented measure",
+                    "second": "Presenting one large number with no context",
+                    "correctIndex": 0,
+                    "hint": "Check what was counted and what provides a baseline."
+                  },
+                  "reading": {
+                    "resourceRef": "ra-reading",
+                    "cue": "Backing a claim with checked data",
+                    "glossaryRef": "ra-glossary",
+                    "term": "Logos"
+                  }
                 }
               ]
             }
@@ -368,6 +576,106 @@
                   "anchorX": 71,
                   "anchorY": 62
                 }
+              ],
+              "explore": {
+                "imageHash": "img-c13-bcc16dbc",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "evidence-blocks",
+                  "x": 15,
+                  "y": 62,
+                  "label": "Verified evidence base",
+                  "description": "Strong arguments rest on concrete data, audits, or observable facts rather than vague assertions.",
+                  "check": {
+                    "resourceRef": "ra-quiz",
+                    "itemKey": "ethos-logos-audit"
+                  },
+                  "explain": {
+                    "resourceRef": "ra-frames",
+                    "itemKey": "ethos-logos-audit"
+                  },
+                  "practice": {
+                    "question": "Which detail lets the audience examine the evidence?",
+                    "first": "A named audit and its findings",
+                    "second": "An assurance that everyone agrees",
+                    "correctIndex": 0,
+                    "hint": "Look for a claim another person can verify."
+                  },
+                  "reading": {
+                    "resourceRef": "ra-reading",
+                    "cue": "A claim and evidence work together",
+                    "glossaryRef": "ra-glossary",
+                    "term": "Claim and Evidence"
+                  }
+                },
+                {
+                  "id": "reasoning-arch",
+                  "x": 50,
+                  "y": 42,
+                  "label": "Logical reasoning bridge",
+                  "description": "Reasoning connects evidence to the claim—watch for logical fallacies like straw man or false dilemma that crack the span.",
+                  "check": {
+                    "resourceRef": "ra-quiz",
+                    "itemKey": "false-dilemma"
+                  },
+                  "explain": {
+                    "resourceRef": "ra-frames",
+                    "itemKey": "straw-man"
+                  },
+                  "practice": {
+                    "question": "What would weaken the link between evidence and conclusion?",
+                    "first": "Explaining which options the evidence supports",
+                    "second": "Ruling out alternatives without examining them",
+                    "correctIndex": 1,
+                    "hint": "Test whether the argument makes an unjustified leap."
+                  }
+                },
+                {
+                  "id": "counterclaim-strut",
+                  "x": 72,
+                  "y": 64,
+                  "label": "Counterclaim & rebuttal",
+                  "description": "Addressing a real objection braces the bridge against criticism instead of pretending doubts do not exist.",
+                  "check": {
+                    "resourceRef": "ra-quiz",
+                    "itemKey": "counterclaim-ethos"
+                  },
+                  "explain": {
+                    "resourceRef": "ra-frames",
+                    "itemKey": "counterclaim-ethos"
+                  },
+                  "practice": {
+                    "question": "What gives this support its strength?",
+                    "first": "A response to the strongest actual objection",
+                    "second": "A caricature that is easy to dismiss",
+                    "correctIndex": 0,
+                    "hint": "Would the critic recognize the concern being answered?"
+                  }
+                },
+                {
+                  "id": "claim-tower",
+                  "x": 89,
+                  "y": 38,
+                  "label": "Defensible main claim",
+                  "description": "The claim stands tall only when anchored by verified evidence, sound logic, and fair rebuttal.",
+                  "check": {
+                    "resourceRef": "ra-quiz",
+                    "itemKey": "ethos-logos-audit"
+                  },
+                  "explain": {
+                    "resourceRef": "ra-frames",
+                    "itemKey": "ethos-logos-audit"
+                  },
+                  "practice": {
+                    "question": "Which revision best supports a bold conclusion?",
+                    "first": "Repeat the conclusion with stronger adjectives.",
+                    "second": "Explain how verified data supports its scope.",
+                    "correctIndex": 1,
+                    "hint": "Follow the tower down to what holds it up."
+                  }
+                }
               ]
             },
             {
@@ -405,6 +713,88 @@
                   "position": "top-right",
                   "anchorX": 81,
                   "anchorY": 56
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1g2v-42b9a4f2",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "student-speaker",
+                  "x": 22,
+                  "y": 52,
+                  "label": "Student testimony & visual",
+                  "description": "A calm student speaker pairing a bike-safety visual with the town’s own parking audit unites pathos, ethos, and logos.",
+                  "check": {
+                    "resourceRef": "ra-quiz",
+                    "itemKey": "ethos-logos-audit"
+                  },
+                  "explain": {
+                    "resourceRef": "ra-frames",
+                    "itemKey": "ethos-logos-audit"
+                  },
+                  "practice": {
+                    "question": "How can the visual and the town audit work together?",
+                    "first": "The image makes the accuracy of the audit irrelevant.",
+                    "second": "The image shows a risk and the audit gives its scale.",
+                    "correctIndex": 1,
+                    "hint": "Consider the different job each source can do."
+                  },
+                  "reading": {
+                    "resourceRef": "ra-reading",
+                    "cue": "I have biked River Road"
+                  }
+                },
+                {
+                  "id": "community-listeners",
+                  "x": 48,
+                  "y": 66,
+                  "label": "Neighbors & shop owners",
+                  "description": "Acknowledging that shop owners \"reasonably worry\" keeps community members open instead of defensive.",
+                  "check": {
+                    "resourceRef": "ra-quiz",
+                    "itemKey": "diction-tone"
+                  },
+                  "explain": {
+                    "resourceRef": "ra-frames",
+                    "itemKey": "diction-tone"
+                  },
+                  "practice": {
+                    "question": "What does “reasonably worry” suggest to local shop owners?",
+                    "first": "Their concerns are foolish.",
+                    "second": "Their concerns deserve consideration.",
+                    "correctIndex": 1,
+                    "hint": "Compare the effect of “reasonably” with a mocking word."
+                  }
+                },
+                {
+                  "id": "town-council",
+                  "x": 84,
+                  "y": 62,
+                  "label": "Council decision-makers",
+                  "description": "Decision-makers taking notes respond best to respectful tone, transparent numbers, and workable compromises.",
+                  "check": {
+                    "resourceRef": "ra-quiz",
+                    "itemKey": "counterclaim-ethos"
+                  },
+                  "explain": {
+                    "resourceRef": "ra-frames",
+                    "itemKey": "counterclaim-ethos"
+                  },
+                  "practice": {
+                    "question": "How could a speaker keep skeptical council members engaged?",
+                    "first": "Treat questions about costs as disloyal.",
+                    "second": "Acknowledge costs and explain a response.",
+                    "correctIndex": 1,
+                    "hint": "Think about what the council needs to decide."
+                  },
+                  "reading": {
+                    "resourceRef": "ra-reading",
+                    "cue": "each move fits the town council",
+                    "glossaryRef": "ra-glossary",
+                    "term": "Audience"
+                  }
                 }
               ]
             }
@@ -674,7 +1064,15 @@
               "The testimony is interesting and mentions a sixth-grader with a violin case and a municipal parking lot"
             ],
             "correctAnswer": "The speaker uses town parking data and respectful concession to reassure skeptical council members and build credibility",
-            "conceptLabel": "rhetorical analysis vs opinion or summary"
+            "conceptLabel": "rhetorical analysis vs opinion or summary",
+            "optionFeedback": [
+              "This argues your own opinion about bike lanes rather than analyzing HOW the speaker persuades the council.",
+              "Yes! A rhetorical analysis thesis names specific choices (town data, concession) and their effect on the audience.",
+              "Calling for a curbside ban states a policy opinion, not an analysis of the speaker’s rhetorical strategy.",
+              "Summarizing two details in the speech does not explain how the speaker’s moves persuade the audience."
+            ],
+            "transferPrompt": "Rewrite this topic opinion into a rhetorical analysis thesis: \"School start times should be later because teenagers need sleep.\"",
+            "studyKey": "analysis-thesis"
           },
           {
             "type": "mcq",
@@ -686,7 +1084,15 @@
               "It proves that every driver in town prefers walking over using curb parking"
             ],
             "correctAnswer": "It relies on an authority the council already trusts while supplying concrete quantitative evidence for the compromise",
-            "conceptLabel": "blended ethos and logos"
+            "conceptLabel": "blended ethos and logos",
+            "optionFeedback": [
+              "Exactly! Using the council’s own audit earns credibility (ethos) while supplying hard numbers (logos).",
+              "The speaker directly addresses the parking concern rather than hiding it—that transparency builds trust.",
+              "The speaker keeps relatable safety images alongside clear data rather than hiding behind jargon.",
+              "Data about nearby open spaces shows a compromise is workable; it does not claim every driver prefers walking."
+            ],
+            "transferPrompt": "When persuading a school principal to extend library hours, what single piece of evidence could build BOTH ethos and logos at once?",
+            "studyKey": "ethos-logos-audit"
           },
           {
             "type": "mcq",
@@ -698,7 +1104,15 @@
               "Statistical sampling bias"
             ],
             "correctAnswer": "Straw man distortion",
-            "conceptLabel": "identifying straw man fallacy"
+            "conceptLabel": "identifying straw man fallacy",
+            "optionFeedback": [
+              "An appeal to authority cites a credible expert—here the critic exaggerates the speaker’s position instead.",
+              "Circular reasoning repeats the claim as its own proof; this critic distorts what the speaker actually proposed.",
+              "Spot on! Turning a modest protected bike lane into \"shutting down every business\" attacks a distorted straw man.",
+              "Sampling bias involves flawed survey data, whereas this reply caricatures the speaker’s actual claim."
+            ],
+            "transferPrompt": "Spot the straw man: A student proposes adding one meatless lunch option on Fridays, and a critic replies, \"So you want to outlaw hamburgers forever?\" How would you expose that distortion?",
+            "studyKey": "straw-man"
           },
           {
             "type": "mcq",
@@ -710,7 +1124,15 @@
               "It includes too many verified attendance statistics without explaining their units"
             ],
             "correctAnswer": "It presents a false dilemma by ignoring practical middle options between two extremes",
-            "conceptLabel": "identifying false dilemma"
+            "conceptLabel": "identifying false dilemma",
+            "optionFeedback": [
+              "Yes! A false dilemma forces only two extreme choices while hiding reasonable middle-ground options.",
+              "Ad hominem attacks a person’s character rather than their argument; this sentence sets up an either/or trap.",
+              "Hasty generalization jumps to a broad conclusion from too few cases, not an artificial two-choice ultimatum.",
+              "No attendance statistics appear here—the flaw is presenting only two extreme outcomes."
+            ],
+            "transferPrompt": "A flyer says, \"Either ban all phones from school property or watch students fail every class.\" Name one practical middle option that breaks this false dilemma.",
+            "studyKey": "false-dilemma"
           },
           {
             "type": "mcq",
@@ -722,7 +1144,15 @@
               "It builds fairness and trust (ethos) while letting the writer answer the doubt directly"
             ],
             "correctAnswer": "It builds fairness and trust (ethos) while letting the writer answer the doubt directly",
-            "conceptLabel": "function of counterclaims"
+            "conceptLabel": "function of counterclaims",
+            "optionFeedback": [
+              "Good rhetoric is about credibility and clarity, not padding essay length.",
+              "Conceding a valid concern before responding actually shows confidence in your stance, not indecision.",
+              "No rhetorical move guarantees instant agreement—think about how fairness affects undecided listeners.",
+              "Exactly! Facing a real objection shows fairness (ethos) and lets you answer skeptics’ doubts before they dismiss you."
+            ],
+            "transferPrompt": "You are writing a letter proposing later morning bell times. What strong counterclaim from parents or coaches should you acknowledge and answer?",
+            "studyKey": "counterclaim-ethos"
           },
           {
             "type": "mcq",
@@ -734,7 +1164,15 @@
               "It turns a personal biking story into a formal citywide traffic safety statistic"
             ],
             "correctAnswer": "It shifts tone from calm to hostile, likely turning undecided council members away",
-            "conceptLabel": "diction, tone, and audience impact"
+            "conceptLabel": "diction, tone, and audience impact",
+            "optionFeedback": [
+              "Loaded insults replace data rather than adding municipal parking numbers.",
+              "Spot on! Loaded diction (\"greedy,\" \"obsess\") shifts the tone to hostile, alienating undecided decision-makers.",
+              "The insulting phrasing removes calm compromise without adding any distance measurements.",
+              "Changing adjectives alters tone and ethos—it does not introduce citywide statistics."
+            ],
+            "transferPrompt": "Revise this hostile sentence so it keeps its point while fitting a respectful school board hearing: \"Clueless administrators refuse to fix the pathetic gym ventilation.\"",
+            "studyKey": "diction-tone"
           },
           {
             "type": "shortAnswer",
@@ -769,22 +1207,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Addressing an audience of ____ who value ____, the speaker opens with ____ in order to establish ____."
+            "text": "Addressing an audience of ____ who value ____, the speaker opens with ____ in order to establish ____.",
+            "studyKey": "analysis-thesis"
           },
           {
-            "text": "By citing ____, the author appeals to logos because this evidence directly links ____ to ____."
+            "text": "By citing ____, the author appeals to logos because this evidence directly links ____ to ____.",
+            "studyKey": "ethos-logos-audit"
           },
           {
-            "text": "The vivid image of ____ shifts the reader’s attention toward ____, reinforcing the urgency of ____."
+            "text": "The vivid image of ____ shifts the reader’s attention toward ____, reinforcing the urgency of ____.",
+            "studyKey": "pathos-imagery"
           },
           {
-            "text": "Rather than dismissing opponents, the writer concedes that ____ and then counters with ____, which strengthens credibility by ____."
+            "text": "Rather than dismissing opponents, the writer concedes that ____ and then counters with ____, which strengthens credibility by ____.",
+            "studyKey": "counterclaim-ethos"
           },
           {
-            "text": "Word choices such as \"____\" create a ____ tone that fits this context because ____."
+            "text": "Word choices such as \"____\" create a ____ tone that fits this context because ____.",
+            "studyKey": "diction-tone"
           },
           {
-            "text": "Although the passage sounds forceful, the claim that ____ relies on a ____ fallacy because ____."
+            "text": "Although the passage sounds forceful, the claim that ____ relies on a ____ fallacy because ____.",
+            "studyKey": "straw-man"
           }
         ],
         "rubric": "| Criteria | 1 — Summary Only | 3 — Developing Analysis | 5 — Sharp Rhetorical Analysis |\n|---|---|---|---|\n| Focus | Agrees/disagrees with the topic or retells plot | Names appeals (ethos/pathos/logos) with quotes | Explains *how* specific choices affect a *specific audience* |\n| Evidence & Diction | Mentions ideas generally without quoting | Quotes phrases accurately | Analyzes exact diction, tone, evidence, and counterclaims |\n| Evaluation | Accepts claims at face value | Notices one strength or flaw | Evaluates reasoning validity, sufficiency of evidence, and any fallacies |"

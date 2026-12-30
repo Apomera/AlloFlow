@@ -93,6 +93,35 @@
             "label": "I explained an answer using lesson evidence",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "sv-reading"
+          },
+          {
+            "resourceRef": "sv-glossary"
+          },
+          {
+            "resourceRef": "sv-anchor"
+          },
+          {
+            "resourceRef": "sv-sort"
+          },
+          {
+            "resourceRef": "sv-frames"
+          },
+          {
+            "resourceRef": "sv-quiz"
+          },
+          {
+            "resourceRef": "sv-memory"
+          },
+          {
+            "resourceRef": "sv-faq"
+          },
+          {
+            "resourceRef": "sv-challenge"
+          }
         ]
       },
       "meta": "1st Grade • Start Here"
@@ -126,7 +155,69 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square Grade 1 learning image. Clearly drawn 2D CARTOON with clean dark outlines, flat warm colors, simple friendly shapes and minimal shading. No photographic realism, realistic skin texture, painterly rendering or 3D. Plain cream background, uncluttered large subjects. No text, letters, numbers, labels, logos, musical notes, sound waves or watermark. People have natural varied skin tones and childlike proportions; objects have recognizable functional shapes. Two side-by-side views of the SAME medium-brown-skinned child with short curly hair, glasses and teal shirt: left gently touches throat with two fingertips and lips closed; right lowers hand to lap with relaxed slightly parted lips. Simple calm cartoon.",
               "caption": "Hum softly, then stop. What can you feel?",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-y3z-912e239f",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-soft-hum",
+                  "label": "A soft hum",
+                  "description": "The child feels a hum with fingers resting gently on the throat. A hum can feel like a buzz.",
+                  "x": 23,
+                  "y": 43,
+                  "check": {
+                    "resourceRef": "sv-quiz",
+                    "itemKey": "question-62087b2eec"
+                  },
+                  "explain": {
+                    "resourceRef": "sv-frames",
+                    "itemKey": "frame-15a65cf861"
+                  },
+                  "reading": {
+                    "resourceRef": "sv-reading",
+                    "cue": "two fingers gently",
+                    "glossaryRef": "sv-glossary",
+                    "term": "Sound"
+                  },
+                  "practice": {
+                    "question": "Which clue could you feel during a hum?",
+                    "first": "A little buzz",
+                    "second": "A color change",
+                    "correctIndex": 0,
+                    "hint": "Think about what your fingers can feel."
+                  }
+                },
+                {
+                  "id": "hum-and-stop",
+                  "label": "Hum and stop",
+                  "description": "The child stops humming. You can compare the quiet moment with the hum.",
+                  "x": 73,
+                  "y": 43,
+                  "check": {
+                    "resourceRef": "sv-quiz",
+                    "itemKey": "question-62087b2eec"
+                  },
+                  "explain": {
+                    "resourceRef": "sv-frames",
+                    "itemKey": "frame-65e2e07ca2"
+                  },
+                  "reading": {
+                    "resourceRef": "sv-reading",
+                    "cue": "Make a soft hum",
+                    "glossaryRef": "sv-glossary",
+                    "term": "Test"
+                  },
+                  "practice": {
+                    "question": "What could you try twice to check for a buzz?",
+                    "first": "Hum softly, then stop.",
+                    "second": "Stay quiet both times.",
+                    "correctIndex": 0,
+                    "hint": "Choose a plan that gives you two different moments to compare."
+                  }
+                }
+              ]
             },
             {
               "id": "sv-lesson-2",
@@ -348,7 +439,69 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square Grade 1 learning image. Clearly drawn 2D CARTOON with clean dark outlines, flat warm colors, simple friendly shapes and minimal shading. No photographic realism, realistic skin texture, painterly rendering or 3D. Plain cream background, uncluttered large subjects. No text, letters, numbers, labels, logos, musical notes, sound waves or watermark. People have natural varied skin tones and childlike proportions; objects have recognizable functional shapes. A diverse pair of children at an accessible table: a light-skinned child with a short black bob seated in a manual wheelchair with visible wheels, and a dark-brown-skinned child with curly hair standing beside them. Both actively investigate a large simple frame drum resting on the table: seated child taps with a soft mallet, standing child gently touches the rim. No helper pushing the chair; clear hands.",
               "caption": "Watch, feel, or listen. Share what you notice.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-13qb-79980dc4",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "tap-the-drum",
+                  "label": "Tap the drum",
+                  "description": "The soft tip can tap the top of the drum. The top can move up and down.",
+                  "x": 49,
+                  "y": 44,
+                  "check": {
+                    "resourceRef": "sv-quiz",
+                    "itemKey": "question-2ddbf49ee5"
+                  },
+                  "explain": {
+                    "resourceRef": "sv-frames",
+                    "itemKey": "frame-84ba675ff7"
+                  },
+                  "reading": {
+                    "resourceRef": "sv-reading",
+                    "cue": "Its top shakes",
+                    "glossaryRef": "sv-glossary",
+                    "term": "Drum"
+                  },
+                  "practice": {
+                    "question": "What might shake just after the tap?",
+                    "first": "The other child’s chair",
+                    "second": "The skin on top of the drum",
+                    "correctIndex": 1,
+                    "hint": "Look for the part the tip touches."
+                  }
+                },
+                {
+                  "id": "feel-the-change",
+                  "label": "Feel the change",
+                  "description": "A hand can gently stop the drum top from shaking.",
+                  "x": 78,
+                  "y": 47,
+                  "check": {
+                    "resourceRef": "sv-quiz",
+                    "itemKey": "question-d8a59f7c1f"
+                  },
+                  "explain": {
+                    "resourceRef": "sv-frames",
+                    "itemKey": "frame-cb6407cd05"
+                  },
+                  "reading": {
+                    "resourceRef": "sv-reading",
+                    "cue": "stop the shake",
+                    "glossaryRef": "sv-glossary",
+                    "term": "Test"
+                  },
+                  "practice": {
+                    "question": "When would you listen for a change?",
+                    "first": "Before and after the touch",
+                    "second": "Only before the tap",
+                    "correctIndex": 0,
+                    "hint": "Think of the two sounds you want to compare."
+                  }
+                }
+              ]
             },
             {
               "id": "sv-lesson-6",
@@ -459,16 +612,20 @@
         "mode": "list",
         "items": [
           {
-            "text": "I saw or felt ____ when the drum was tapped."
+            "text": "I saw or felt ____ when the drum was tapped.",
+            "studyKey": "frame-84ba675ff7"
           },
           {
-            "text": "When we stopped the drum top, ____."
+            "text": "When we stopped the drum top, ____.",
+            "studyKey": "frame-cb6407cd05"
           },
           {
-            "text": "We tried again. I noticed ____."
+            "text": "We tried again. I noticed ____.",
+            "studyKey": "frame-65e2e07ca2"
           },
           {
-            "text": "My picture shows ____. I still want to check ____."
+            "text": "My picture shows ____. I still want to check ____.",
+            "studyKey": "frame-15a65cf861"
           }
         ],
         "rubric": "| Look for | Check |\n|---|---|\n| Names the idea | Uses a lesson word correctly |\n| Gives support | Points to an observation or worked example |"
@@ -492,7 +649,8 @@
               "Grow into a new shape"
             ],
             "correctAnswer": "Move back and forth",
-            "conceptLabel": "shaking sources"
+            "conceptLabel": "shaking sources",
+            "studyKey": "question-32856737c3"
           },
           {
             "type": "mcq",
@@ -504,7 +662,8 @@
               "Its shape looks round"
             ],
             "correctAnswer": "Its top starts to shake",
-            "conceptLabel": "shaking sources"
+            "conceptLabel": "shaking sources",
+            "studyKey": "question-2ddbf49ee5"
           },
           {
             "type": "mcq",
@@ -516,7 +675,8 @@
               "Hold your breath tightly"
             ],
             "correctAnswer": "Touch your throat gently",
-            "conceptLabel": "observe safely"
+            "conceptLabel": "observe safely",
+            "studyKey": "question-62087b2eec"
           },
           {
             "type": "mcq",
@@ -528,7 +688,8 @@
               "Use gentle taps and repeat"
             ],
             "correctAnswer": "Use gentle taps and repeat",
-            "conceptLabel": "observe safely"
+            "conceptLabel": "observe safely",
+            "studyKey": "question-d8a59f7c1f"
           },
           {
             "type": "mcq",
@@ -680,7 +841,70 @@
               "altSource": "vision",
               "altHash": "img-9zz-dc9ba40c",
               "decorative": false,
-              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response."
+              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response.",
+              "type": "image",
+              "explore": {
+                "imageHash": "img-9zz-dc9ba40c",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "pluck-a-string",
+                  "label": "Pluck a string",
+                  "description": "The finger pulls a string and lets go. Watch what the string does next.",
+                  "x": 41,
+                  "y": 40,
+                  "check": {
+                    "resourceRef": "sv-quiz",
+                    "itemKey": "question-32856737c3"
+                  },
+                  "explain": {
+                    "resourceRef": "sv-frames",
+                    "itemKey": "frame-15a65cf861"
+                  },
+                  "reading": {
+                    "resourceRef": "sv-reading",
+                    "cue": "string can shake",
+                    "glossaryRef": "sv-glossary",
+                    "term": "String"
+                  },
+                  "practice": {
+                    "question": "Which move is a vibration?",
+                    "first": "Back and forth",
+                    "second": "Just one way",
+                    "correctIndex": 0,
+                    "hint": "Pretend your finger is the string returning and moving again."
+                  }
+                },
+                {
+                  "id": "the-sound-fades",
+                  "label": "The sound fades",
+                  "description": "When the string stops moving, its sound fades away.",
+                  "x": 77,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "sv-quiz",
+                    "itemKey": "question-32856737c3"
+                  },
+                  "explain": {
+                    "resourceRef": "sv-frames",
+                    "itemKey": "frame-65e2e07ca2"
+                  },
+                  "reading": {
+                    "resourceRef": "sv-reading",
+                    "cue": "sound fades",
+                    "glossaryRef": "sv-glossary",
+                    "term": "Quiet"
+                  },
+                  "practice": {
+                    "question": "What might you hear as the string slows down?",
+                    "first": "A stronger sound",
+                    "second": "A softer sound",
+                    "correctIndex": 1,
+                    "hint": "Think of the last little bit of sound after a pluck."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -733,7 +957,69 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square Grade 1 learning image. Clearly drawn 2D CARTOON with clean dark outlines, flat warm colors, simple friendly shapes and minimal shading. No photographic realism, realistic skin texture, painterly rendering or 3D. Plain cream background, uncluttered large subjects. No text, letters, numbers, labels, logos, musical notes, sound waves or watermark. People have natural varied skin tones and childlike proportions; objects have recognizable functional shapes. A medium-brown-skinned teacher with dark hair and glasses and two children, one brown-skinned with curly hair and one pale-skinned with auburn hair, watch a thin tissue strip hanging freely from a stand near a compact speaker on a table. Paper does not touch speaker; no fan, no exaggerated flying paper or sound waves. Comfortable distances.",
               "caption": "Sound can make materials vibrate. With your teacher, look for movement at a safe sound level.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-tjn-daf1ab59",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-speaker",
+                  "label": "A speaker",
+                  "description": "A speaker can make sound. The teacher can let you watch nearby paper while it plays.",
+                  "x": 23,
+                  "y": 67,
+                  "check": {
+                    "resourceRef": "sv-quiz",
+                    "itemKey": "question-32856737c3"
+                  },
+                  "explain": {
+                    "resourceRef": "sv-frames",
+                    "itemKey": "frame-15a65cf861"
+                  },
+                  "reading": {
+                    "resourceRef": "sv-reading",
+                    "cue": "thin paper moving",
+                    "glossaryRef": "sv-glossary",
+                    "term": "Sound"
+                  },
+                  "practice": {
+                    "question": "What could you watch to check for motion?",
+                    "first": "The paint on the table",
+                    "second": "The hanging paper",
+                    "correctIndex": 1,
+                    "hint": "Find the thin strip near the speaker."
+                  }
+                },
+                {
+                  "id": "watch-the-paper",
+                  "label": "Watch the paper",
+                  "description": "Keep the paper in the same spot. Compare what it does with and without sound.",
+                  "x": 57,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "sv-quiz",
+                    "itemKey": "question-d8a59f7c1f"
+                  },
+                  "explain": {
+                    "resourceRef": "sv-frames",
+                    "itemKey": "frame-65e2e07ca2"
+                  },
+                  "reading": {
+                    "resourceRef": "sv-reading",
+                    "cue": "other things shake",
+                    "glossaryRef": "sv-glossary",
+                    "term": "Vibrate"
+                  },
+                  "practice": {
+                    "question": "What could the teacher change for the next try?",
+                    "first": "Move every object",
+                    "second": "Turn the sound off",
+                    "correctIndex": 1,
+                    "hint": "Keep the setup still so you can check what the sound does."
+                  }
+                }
+              ]
             },
             {
               "id": "sv-lesson-8",

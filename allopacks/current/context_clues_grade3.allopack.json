@@ -106,6 +106,35 @@
             "label": "I caught myself working out a real word and said how I did it",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cc-reading"
+          },
+          {
+            "resourceRef": "cc-glossary"
+          },
+          {
+            "resourceRef": "cc-anchor"
+          },
+          {
+            "resourceRef": "cc-sort"
+          },
+          {
+            "resourceRef": "cc-frames"
+          },
+          {
+            "resourceRef": "cc-quiz"
+          },
+          {
+            "resourceRef": "cc-memory"
+          },
+          {
+            "resourceRef": "cc-faq"
+          },
+          {
+            "resourceRef": "cc-challenge"
+          }
         ]
       },
       "meta": "3rd Grade • 4 goals • catch yourself doing it"
@@ -140,7 +169,53 @@
               "decorative": false,
               "imagenPrompt": "Square text-free educational scene in layered cut-paper landscape style. A visibly narrow woodland footpath passes between dense ferns and bushes. Two simple pairs of small boot prints lie one behind another along the narrow path, not beside each other. Focus on the thin passage and vegetation. No people, letters, numbers, signs or photorealism. Muted greens, warm sand, ivory margin.",
               "caption": "In the sentence, single file suggests that narrow means not wide. The path illustrates that possible meaning; the footprints do not measure its width or the number of walkers.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-2amv-3893d1e7",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "footprints",
+                  "x": 52,
+                  "y": 74,
+                  "label": "Single-file footprints",
+                  "description": "In the reading, \"single file\" gives a clue that a narrow trail fits walkers one behind another.",
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "surrounding-sentence"
+                  },
+                  "practice": {
+                    "question": "Hikers walk in single file. Which trail fits that clue?",
+                    "first": "A narrow path",
+                    "second": "A wide field",
+                    "correctIndex": 0,
+                    "hint": "How many people can stand side by side in a single file?"
+                  },
+                  "reading": {
+                    "resourceRef": "cc-reading",
+                    "cue": "The path was so narrow"
+                  }
+                },
+                {
+                  "id": "trail-edges",
+                  "x": 24,
+                  "y": 42,
+                  "label": "Read the sentence clues",
+                  "description": "Use the words around an unfamiliar word first — pictures support the story, while the sentence holds the text evidence.",
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "inferred-meaning"
+                  },
+                  "practice": {
+                    "question": "The picture shows a path. Where should you look to check what “narrow” means?",
+                    "first": "Only at the color of the dirt",
+                    "second": "At the words beside “narrow”",
+                    "correctIndex": 1,
+                    "hint": "Find a phrase that describes how the hikers walk."
+                  }
+                }
+              ]
             },
             {
               "id": "ccx-lesson-2",
@@ -153,7 +228,55 @@
               "decorative": false,
               "imagenPrompt": "Text-free literacy diagram: A middle line on a schematic page is gold, surrounded by four teal lines.",
               "caption": "The highlighted position represents an unfamiliar word within surrounding text. Use the actual sentence for clues; these marks are not readable words.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-5ub-5a5b3453",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "target-word",
+                  "x": 50,
+                  "y": 49,
+                  "label": "Highlighted word",
+                  "description": "Pause on the unfamiliar word, then look both before and after it instead of stopping cold.",
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "unknown-word"
+                  },
+                  "practice": {
+                    "question": "“A wren flew away.” You know “flew” and “away.” Which word needs a clue?",
+                    "first": "Flew",
+                    "second": "Wren",
+                    "correctIndex": 1,
+                    "hint": "Pause at the word you cannot explain yet."
+                  }
+                },
+                {
+                  "id": "context-lines",
+                  "x": 50,
+                  "y": 24,
+                  "label": "Words around it",
+                  "description": "Surrounding phrases often hide a definition, example, synonym, or contrast clue.",
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "surrounding-sentence"
+                  },
+                  "practice": {
+                    "question": "When one word is new, which words might give you a clue?",
+                    "first": "Words before and after it",
+                    "second": "Only the first word on the page",
+                    "correctIndex": 0,
+                    "hint": "Look on both sides of the unfamiliar word."
+                  },
+                  "reading": {
+                    "resourceRef": "cc-reading",
+                    "cue": "The words around a word",
+                    "glossaryRef": "cc-glossary",
+                    "term": "Context"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -302,6 +425,62 @@
                   "anchorX": 50,
                   "anchorY": 69
                 }
+              ],
+              "explore": {
+                "imageHash": "img-4b3-607c5cab",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "new-term",
+                  "x": 50,
+                  "y": 34,
+                  "label": "Unfamiliar word",
+                  "description": "Authors sometimes place a hard word right next to commas or dashes and explain it immediately.",
+                  "check": {
+                    "resourceRef": "cc-quiz",
+                    "itemKey": "definition-clue"
+                  },
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "surrounding-sentence"
+                  },
+                  "practice": {
+                    "question": "“A pup, a young dog, yawned.” What part explains “pup”?",
+                    "first": "Yawned",
+                    "second": "A young dog",
+                    "correctIndex": 1,
+                    "hint": "Read between the two commas."
+                  }
+                },
+                {
+                  "id": "stated-meaning",
+                  "x": 50,
+                  "y": 69,
+                  "label": "Definition in text",
+                  "description": "When the sentence itself states what the word means, that is a definition clue.",
+                  "check": {
+                    "resourceRef": "cc-quiz",
+                    "itemKey": "definition-clue"
+                  },
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "clue-type"
+                  },
+                  "practice": {
+                    "question": "“A burrow is a hole an animal lives in.” What clue is this?",
+                    "first": "A definition",
+                    "second": "An opposite",
+                    "correctIndex": 0,
+                    "hint": "Does the sentence tell you exactly what a burrow is?"
+                  },
+                  "reading": {
+                    "resourceRef": "cc-reading",
+                    "cue": "Sometimes the writer just tells you",
+                    "glossaryRef": "cc-glossary",
+                    "term": "Definition"
+                  }
+                }
               ]
             },
             {
@@ -315,7 +494,55 @@
               "decorative": false,
               "imagenPrompt": "Square text-free educational still life in layered cut-paper and pastel style: a yellow lemon, green lime and orange orange arranged separately with one cut citrus half showing segmented flesh. All clearly recognizable, clean ivory background, ample separation. No labels, letters, numbers, people or photorealism. Illustrates examples of citrus, not exact proportions.",
               "caption": "Citrus is a category that includes lemons, limes and oranges. The listed examples supply a clue; the picture is not a definition of every citrus fruit.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1037-46537fa6",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "lemon-example",
+                  "x": 25,
+                  "y": 28,
+                  "label": "Specific examples",
+                  "description": "Lemons, limes, and oranges are specific examples that point to the category word \"citrus.\"",
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "clue-type"
+                  },
+                  "practice": {
+                    "question": "“Citrus fruits include lemons and oranges.” Which words are examples?",
+                    "first": "Lemons and oranges",
+                    "second": "Citrus fruits",
+                    "correctIndex": 0,
+                    "hint": "Look for names of things that belong to the group."
+                  },
+                  "reading": {
+                    "resourceRef": "cc-reading",
+                    "cue": "She packed produce",
+                    "glossaryRef": "cc-glossary",
+                    "term": "Example"
+                  }
+                },
+                {
+                  "id": "orange-group",
+                  "x": 68,
+                  "y": 68,
+                  "label": "Example signal words",
+                  "description": "Look for signal words like \"such as,\" \"like,\" or \"including\" when an author lists examples.",
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "inferred-meaning"
+                  },
+                  "practice": {
+                    "question": "“Fruits such as limes grow here.” Which words introduce an example?",
+                    "first": "Such as",
+                    "second": "Grow here",
+                    "correctIndex": 0,
+                    "hint": "Find the words right before “limes.”"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -433,6 +660,54 @@
                   "anchorX": 71,
                   "anchorY": 49
                 }
+              ],
+              "explore": {
+                "imageHash": "img-43n-9502120c",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "first-word",
+                  "x": 28,
+                  "y": 48,
+                  "label": "Word to figure out",
+                  "description": "A synonym clue places a familiar word with a similar meaning nearby in the sentence.",
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "clue-type"
+                  },
+                  "practice": {
+                    "question": "“The tiny, little frog hopped.” Which word helps explain “tiny”?",
+                    "first": "Hopped",
+                    "second": "Little",
+                    "correctIndex": 1,
+                    "hint": "A synonym says nearly the same thing."
+                  }
+                },
+                {
+                  "id": "similar-word",
+                  "x": 72,
+                  "y": 48,
+                  "label": "Similar meaning nearby",
+                  "description": "Check if replacing the hard word with the similar word makes sense in that exact sentence.",
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "check-meaning"
+                  },
+                  "practice": {
+                    "question": "Try “quick” for “swift” in “a swift fox ran.” What should stay the same?",
+                    "first": "The meaning",
+                    "second": "The number of letters",
+                    "correctIndex": 0,
+                    "hint": "Read the sentence both ways and compare the ideas."
+                  },
+                  "reading": {
+                    "resourceRef": "cc-reading",
+                    "cue": "nearby word means almost the same thing",
+                    "glossaryRef": "cc-glossary",
+                    "term": "Synonym"
+                  }
+                }
               ]
             },
             {
@@ -458,6 +733,56 @@
                   "position": "top-right",
                   "anchorX": 70,
                   "anchorY": 49
+                }
+              ],
+              "explore": {
+                "imageHash": "img-47z-b9fc5713",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "short-bar",
+                  "x": 29,
+                  "y": 70,
+                  "label": "Known word",
+                  "description": "Contrast words like \"not,\" \"but,\" \"however,\" or \"instead\" tell you to flip the meaning of a known word.",
+                  "check": {
+                    "resourceRef": "cc-quiz",
+                    "itemKey": "antonym-not"
+                  },
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "clue-type"
+                  },
+                  "practice": {
+                    "question": "“It was not tall, but short.” What does “not” tell you to do?",
+                    "first": "Look for a word like tall",
+                    "second": "Look for an opposite",
+                    "correctIndex": 1,
+                    "hint": "Compare the ends of the two bars."
+                  }
+                },
+                {
+                  "id": "tall-bar",
+                  "x": 70,
+                  "y": 48,
+                  "label": "Contrasting meaning",
+                  "description": "Comparing short and tall shows how an opposite clue narrows down what the unfamiliar word means.",
+                  "check": {
+                    "resourceRef": "cc-quiz",
+                    "itemKey": "contrast-signals"
+                  },
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "inferred-meaning"
+                  },
+                  "practice": {
+                    "question": "“One bar was short. However, the other towered above it.” What does “towered” suggest?",
+                    "first": "It stood very tall.",
+                    "second": "It was just as short.",
+                    "correctIndex": 0,
+                    "hint": "“However” tells you a difference is coming."
+                  }
                 }
               ]
             }
@@ -725,22 +1050,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "I did not know the word ____."
+            "text": "I did not know the word ____.",
+            "studyKey": "unknown-word"
           },
           {
-            "text": "The sentence around it said ____."
+            "text": "The sentence around it said ____.",
+            "studyKey": "surrounding-sentence"
           },
           {
-            "text": "That is a ____ clue, because ____."
+            "text": "That is a ____ clue, because ____.",
+            "studyKey": "clue-type"
           },
           {
-            "text": "So I think ____ means ____."
+            "text": "So I think ____ means ____.",
+            "studyKey": "inferred-meaning"
           },
           {
-            "text": "I checked by ____, and I was ____."
+            "text": "I checked by ____, and I was ____.",
+            "studyKey": "check-meaning"
           },
           {
-            "text": "There was no clue here, so I ____."
+            "text": "There was no clue here, so I ____.",
+            "studyKey": "no-clue-strategy"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Word Detective |\n|---|---|---|---|\n| Naming the clue | Guesses a type | Names the type | Names the type and quotes the words that gave it away |\n| The meaning | A guess with no reason | A reasonable meaning | A meaning that fits the whole sentence when read back |\n| Knowing when to stop | Keeps guessing | Says it was hard | Says there was no clue and names what to do instead |"
@@ -763,7 +1094,15 @@
               "An antonym clue, since a flipping word is near"
             ],
             "correctAnswer": "A definition clue, since it says what it means",
-            "conceptLabel": "naming the clue type"
+            "conceptLabel": "naming the clue type",
+            "studyKey": "definition-clue",
+            "optionFeedback": [
+              "An example clue lists specific cases like \"lemons, limes, and oranges\" — here the sentence explains what a glacier is.",
+              "Right between the commas, the sentence directly defines glacier as a large mass of ice formed on land that moves under its own weight.",
+              "A synonym clue uses a single matching word nearby rather than a full explanation set off by commas.",
+              "An antonym clue signals an opposite with words like \"not,\" \"but,\" or \"however.\""
+            ],
+            "transferPrompt": "Read: \"A habitat, the natural home where an animal finds food and shelter, must stay healthy.\" Name the clue type and explain how the sentence helps you know what habitat means."
           },
           {
             "type": "mcq",
@@ -775,7 +1114,15 @@
               "A shambles is a word nobody uses any more"
             ],
             "correctAnswer": "A shambles means the opposite of tidy",
-            "conceptLabel": "signal words point the way"
+            "conceptLabel": "signal words point the way",
+            "studyKey": "antonym-not",
+            "optionFeedback": [
+              "The word \"not\" flips the meaning of tidy — so a shambles must mean messy or disorganized, the opposite of tidy.",
+              "Watch for the flipping word \"not\": it signals contrast rather than similarity.",
+              "\"The room was a shambles\" describes the room’s condition, not a type of room.",
+              "The sentence gives a real clue to the word’s meaning right beside it — check the contrast with \"not tidy.\""
+            ],
+            "transferPrompt": "Read: \"The water was not murky; it was crystal clear.\" Explain what the word \"not\" tells you about the meaning of murky."
           },
           {
             "type": "mcq",
@@ -787,7 +1134,15 @@
               "and, also, as well"
             ],
             "correctAnswer": "but, however, instead",
-            "conceptLabel": "signal words point the way"
+            "conceptLabel": "signal words point the way",
+            "studyKey": "contrast-signals",
+            "optionFeedback": [
+              "\"Such as,\" \"like,\" and \"including\" signal examples rather than opposites.",
+              "\"First,\" \"next,\" and \"finally\" show time order rather than contrasting meanings.",
+              "Words like \"but,\" \"however,\" and \"instead\" warn a reader that a contrasting or opposite idea is coming next.",
+              "\"And,\" \"also,\" and \"as well\" add similar ideas rather than flipping the meaning."
+            ],
+            "transferPrompt": "Write one sentence using \"however\" or \"instead\" to give a contrast clue for the word \"timid.\""
           },
           {
             "type": "mcq",
@@ -799,7 +1154,15 @@
               "able"
             ],
             "correctAnswer": "break",
-            "conceptLabel": "word parts"
+            "conceptLabel": "word parts",
+            "studyKey": "word-root",
+            "optionFeedback": [
+              "\"Un-\" is a prefix meaning \"not\" — take off the prefix too to find the base root word.",
+              "Removing the prefix \"un-\" and the suffix \"-able\" leaves the core root word \"break.\"",
+              "\"-able\" is a suffix meaning \"can be\" — take off both the prefix and the suffix to find the root.",
+              "\"-able\" is the suffix at the end, not the core root word."
+            ],
+            "transferPrompt": "Break the word \"reusable\" into prefix, root, and suffix, and use those parts to explain what reusable means."
           },
           {
             "type": "mcq",
@@ -811,7 +1174,15 @@
               "Ask somebody or look it up in a dictionary"
             ],
             "correctAnswer": "Ask somebody or look it up in a dictionary",
-            "conceptLabel": "knowing when to stop guessing"
+            "conceptLabel": "knowing when to stop guessing",
+            "studyKey": "no-clue-strategy",
+            "optionFeedback": [
+              "If the sentence truly has no context clue, re-reading the same sentence alone will not reveal the definition.",
+              "One hard word is no reason to abandon a book — there is a quick way to check it and keep reading.",
+              "Guessing randomly without clues can confuse the rest of the story.",
+              "When context does not give enough clues, asking someone or checking a dictionary is the smartest move."
+            ],
+            "transferPrompt": "You read: \"Maya carried the compass in her pocket.\" Imagine you do not know the word compass. Explain whether the sentence gives enough clues and what you should do next."
           },
           {
             "type": "shortAnswer",
@@ -910,6 +1281,84 @@
                   "anchorX": 75,
                   "anchorY": 49
                 }
+              ],
+              "explore": {
+                "imageHash": "img-3yf-5c1748ec",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "prefix-part",
+                  "x": 22,
+                  "y": 49,
+                  "label": "Prefix (un-)",
+                  "description": "A prefix at the beginning changes the meaning — \"un-\" means \"not.\"",
+                  "check": {
+                    "resourceRef": "cc-quiz",
+                    "itemKey": "word-root"
+                  },
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "clue-type"
+                  },
+                  "practice": {
+                    "question": "How does “un-” change “kind” in “unkind”?",
+                    "first": "It means very kind.",
+                    "second": "It means not kind.",
+                    "correctIndex": 1,
+                    "hint": "Put the meaning of the prefix before the root."
+                  },
+                  "reading": {
+                    "resourceRef": "cc-reading",
+                    "cue": "A prefix is a word part",
+                    "glossaryRef": "cc-glossary",
+                    "term": "Prefix"
+                  }
+                },
+                {
+                  "id": "root-part",
+                  "x": 50,
+                  "y": 49,
+                  "label": "Root (break)",
+                  "description": "The base root carries the core meaning inside the word.",
+                  "check": {
+                    "resourceRef": "cc-quiz",
+                    "itemKey": "word-root"
+                  },
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "inferred-meaning"
+                  },
+                  "practice": {
+                    "question": "Take “un-” and “-able” off “unbreakable.” Which word remains?",
+                    "first": "Break",
+                    "second": "Able",
+                    "correctIndex": 0,
+                    "hint": "Cover the two end pieces."
+                  }
+                },
+                {
+                  "id": "suffix-part",
+                  "x": 76,
+                  "y": 49,
+                  "label": "Suffix (-able)",
+                  "description": "A suffix at the end adjusts how the word works — \"-able\" means \"can be.\"",
+                  "check": {
+                    "resourceRef": "cc-quiz",
+                    "itemKey": "word-root"
+                  },
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "check-meaning"
+                  },
+                  "practice": {
+                    "question": "What does the ending of “washable” tell you?",
+                    "first": "It has been washed.",
+                    "second": "It can be washed.",
+                    "correctIndex": 1,
+                    "hint": "Use the ending of “breakable” as a clue."
+                  }
+                }
               ]
             },
             {
@@ -923,7 +1372,61 @@
               "decorative": false,
               "imagenPrompt": "Text-free literacy diagram: An open book has blank pages with a central fold.",
               "caption": "When context is insufficient, use a dictionary or ask someone who can explain. Compare the relevant meaning with the sentence.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-ah3-f14a84cb",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "dictionary-left",
+                  "x": 30,
+                  "y": 50,
+                  "label": "Look it up",
+                  "description": "When a sentence offers no context clue, checking a dictionary or asking someone is the smart strategy.",
+                  "check": {
+                    "resourceRef": "cc-quiz",
+                    "itemKey": "no-clue-strategy"
+                  },
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "no-clue-strategy"
+                  },
+                  "practice": {
+                    "question": "You find no helpful clue nearby. What could you try?",
+                    "first": "Check a dictionary.",
+                    "second": "Skip every new word.",
+                    "correctIndex": 0,
+                    "hint": "Find a source that lists meanings."
+                  },
+                  "reading": {
+                    "resourceRef": "cc-reading",
+                    "cue": "or use a dictionary"
+                  }
+                },
+                {
+                  "id": "dictionary-right",
+                  "x": 70,
+                  "y": 50,
+                  "label": "Match to the sentence",
+                  "description": "Many words have more than one meaning — check which dictionary meaning fits your sentence best.",
+                  "check": {
+                    "resourceRef": "cc-quiz",
+                    "itemKey": "no-clue-strategy"
+                  },
+                  "explain": {
+                    "resourceRef": "cc-frames",
+                    "itemKey": "check-meaning"
+                  },
+                  "practice": {
+                    "question": "In “the bat flew,” which dictionary meaning fits?",
+                    "first": "A stick used in a game",
+                    "second": "A flying animal",
+                    "correctIndex": 1,
+                    "hint": "Try each meaning with the action word."
+                  }
+                }
+              ]
             }
           ]
         }

@@ -42,7 +42,7 @@
         let bundleSize = 0;
         // read() deliberately drops example flags. Check those before normalization.
         if (/^\s*\{/.test(text)) {
-          const data = JSON.parse(text.trimStart());
+          const data = JSON.parse(text.trimStart(), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
           const raw = data.kind === 'alloflow-take-home-submission' ? data.takeHomeResult : data;
           if (marked(data) || excluded(raw) || (raw.items && raw.items.length > reader.MAX_ITEMS)) { skipped++; return; }
           if (data.kind === reader.BUNDLE_KIND && Array.isArray(data.sessions)) {
@@ -131,7 +131,7 @@
       let raw = await load(file, false);
       let data;
       if (!isText || /^\s*\{/.test(raw)) {
-        try { data = JSON.parse(raw.trimStart()); }
+        try { data = JSON.parse(raw.trimStart(), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); }
         catch (_) {
           if (isText) throw Error('Check the class file and open it again.');
           results.push(file);

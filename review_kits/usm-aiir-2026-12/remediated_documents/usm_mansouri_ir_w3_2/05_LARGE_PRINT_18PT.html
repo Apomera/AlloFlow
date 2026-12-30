@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Information Retrieval: Session 14 - Query Expansion (Fall 2022) (Accessible Rebuild) — Large Print 18pt Edition</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 2rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.75rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.08rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta { font-size: 0.92rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; padding: 0; font-size: 1rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.25rem 0; font-size: 0.9rem; }
+  .paper-fig figcaption { margin-top: 0.5rem; color: #1e293b; }
+  pre { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 0.65rem 0.8rem; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .eq-block { margin: 0.9rem 0; padding: 0.5rem 0.75rem; background: #f8fafc; border-left: 3px solid #005a8d; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 10pt; }
+    table { font-size: 8.5pt; }
+    th, td { padding: 4px 6px; }
+    pre { font-size: 7.8pt; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } table, th, td, aside, nav { border-color: CanvasText; } }
+</style>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uv5cA5yAgvC9GKtOLAfntEPoyXx7db3aYu62/s8/in8='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';"><style data-allo-large-print="1">
+  /* APH/ACB Large Print Edition (18pt sans-serif, high contrast, print-ready; uses system fallback if Atkinson Hyperlegible is not installed locally) */
+  @page{size:letter portrait;margin:0.65in;}
+  html,body{font-family:"Atkinson Hyperlegible",Verdana,Arial,Helvetica,sans-serif!important;font-size:calc(18pt * var(--allo-udl-scale, var(--allo-lv-scale, 1)))!important;line-height:1.7!important;letter-spacing:0.02em!important;background:#ffffff!important;color:#000000!important;margin:0;padding:0;}
+  body{padding:1.25rem!important;max-width:52rem!important;margin:0 auto!important;}
+  main,article,section,.page-shell,.doc-wrap,.container{max-width:100%!important;width:auto!important;padding:0!important;background:#ffffff!important;color:#000000!important;}
+  h1{font-size:1.55em!important;line-height:1.3!important;margin:0.8em 0 0.45em!important;color:#000000!important;}
+  h2{font-size:1.32em!important;line-height:1.32!important;margin:0.85em 0 0.4em!important;color:#000000!important;}
+  h3,h4,h5,h6{font-size:1.15em!important;line-height:1.35!important;margin:0.75em 0 0.35em!important;color:#000000!important;}
+  p,li,td,th,dd,dt,blockquote,figcaption,caption{font-size:1em!important;line-height:1.7!important;color:#000000!important;overflow-wrap:break-word!important;}
+  a{color:#0000ee!important;text-decoration:underline!important;text-underline-offset:0.15em!important;}
+  a:focus-visible,button:focus-visible{outline:3px solid #000000!important;outline-offset:3px!important;}
+  img,svg{max-width:100%!important;height:auto!important;}
+  table{width:100%!important;border-collapse:collapse!important;margin:1em 0!important;}
+  th,td{border:2px solid #000000!important;padding:0.45em 0.55em!important;text-align:start!important;background:#ffffff!important;}
+  th{background:#f1f5f9!important;font-weight:700!important;}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
+  @media (forced-colors:active){a:focus-visible,button:focus-visible{outline:3px solid Highlight!important;}}
+  @media print{body{padding:0!important;max-width:none!important;}h1,h2,h3,h4,h5,h6,caption{break-after:avoid;page-break-after:avoid;}tr,figure{break-inside:avoid;page-break-inside:avoid;}}
+  </style>
+<style>
+  .allo-lv-bar{background:#f1f5f9;border-bottom:2px solid #cbd5e1;padding:0.6rem 1.2rem;display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;font-size:0.84rem;color:#0f172a}
+  .allo-lv-btn{padding:0.35rem 0.68rem;min-height:36px;border-radius:6px;border:1px solid #64748b;background:#fff;color:#0f172a;font-weight:700;font-size:0.82rem;cursor:pointer}
+  .allo-lv-btn:focus-visible{outline:3px solid #004488;outline-offset:2px}
+  .allo-lv-btn[aria-pressed="true"]{background:#0f2942;color:#fff;border-color:#0f2942}
+  .allo-lv-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);clip:rect(0,0,0,0);white-space:nowrap}
+  body.allo-theme-yob,body.allo-theme-yob :is(main,article,section,aside,header,footer,nav,.allo-lv-bar,table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,fieldset,legend,details,summary,mark,dl,dt,dd,input,select,textarea,button,.allo-lv-btn,.card,.callout,.page-shell,.doc-wrap,.container){background:#000!important;background-image:none!important;color:#ffea00!important;border-color:#ffea00!important}
+  body.allo-theme-yob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary,legend,mark,svg){color:#ffea00!important}
+  body.allo-theme-yob svg :is(path,circle,rect,line,polygon,polyline,ellipse):not([fill="none"]){fill:currentColor!important}
+  body.allo-theme-yob svg :is(path,circle,rect,line,polygon,polyline,ellipse)[stroke]:not([stroke="none"]){stroke:currentColor!important}
+  body.allo-theme-yob .allo-lv-btn[aria-pressed="true"]{background:#ffea00!important;color:#000!important;border-color:#ffea00!important}
+  body.allo-theme-yob .allo-lv-btn:focus-visible,body.allo-theme-yob :is(a,button,input,select,textarea):focus-visible{outline:3px solid #ffea00!important;outline-offset:2px!important}
+  body.allo-theme-yob a{text-decoration:underline!important}
+  body.allo-theme-wob,body.allo-theme-wob :is(main,article,section,aside,header,footer,nav,.allo-lv-bar,table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,fieldset,legend,details,summary,mark,dl,dt,dd,input,select,textarea,button,.allo-lv-btn,.card,.callout,.page-shell,.doc-wrap,.container){background:#0b0f19!important;background-image:none!important;color:#fff!important;border-color:#94a3b8!important}
+  body.allo-theme-wob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary,legend,mark,svg){color:#fff!important}
+  body.allo-theme-wob svg :is(path,circle,rect,line,polygon,polyline,ellipse):not([fill="none"]){fill:currentColor!important}
+  body.allo-theme-wob svg :is(path,circle,rect,line,polygon,polyline,ellipse)[stroke]:not([stroke="none"]){stroke:currentColor!important}
+  body.allo-theme-wob .allo-lv-btn[aria-pressed="true"]{background:#fff!important;color:#0b0f19!important;border-color:#fff!important}
+  body.allo-theme-wob .allo-lv-btn:focus-visible,body.allo-theme-wob :is(a,button,input,select,textarea):focus-visible{outline:3px solid #93c5fd!important;outline-offset:2px!important}
+  body.allo-theme-wob a{color:#93c5fd!important;text-decoration:underline!important}
+  body.allo-lv-wide{letter-spacing:0.06em;word-spacing:0.14em;line-height:1.95!important}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.allo-lv-btn[aria-pressed="true"]{border:2px solid Highlight}.allo-lv-btn:focus-visible{outline:3px solid Highlight}}
+  @media print{.allo-lv-bar{display:none!important}}
+</style></head>
+<body>
+
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+<nav class="allo-lv-bar" data-allo-low-vision-bar="1" aria-label="Low-vision reading controls"><strong>Low-Vision Controls:</strong><span role="group" aria-label="Text size" style="display:inline-flex;flex-wrap:wrap;gap:0.35rem"><button type="button" class="allo-lv-btn" data-lv-size="1rem" data-lv-scale="1" aria-pressed="true">100%</button><button type="button" class="allo-lv-btn" data-lv-size="1.5rem" data-lv-scale="1.5" aria-pressed="false">150%</button><button type="button" class="allo-lv-btn" data-lv-size="2rem" data-lv-scale="2" aria-pressed="false">200% XL</button></span><span role="group" aria-label="Color theme" style="display:inline-flex;flex-wrap:wrap;gap:0.35rem"><button type="button" class="allo-lv-btn" data-lv-theme="std" aria-pressed="true">Standard</button><button type="button" class="allo-lv-btn" data-lv-theme="yob" aria-pressed="false">Yellow on Black</button><button type="button" class="allo-lv-btn" data-lv-theme="wob" aria-pressed="false">White on Black</button></span><span role="group" aria-label="Text spacing" style="display:inline-flex;flex-wrap:wrap;gap:0.35rem"><button type="button" class="allo-lv-btn" data-lv-wide="1" aria-pressed="false">Wide Spacing</button></span><span id="allo-lv-status" class="allo-lv-status" role="status" aria-live="polite"></span></nav>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine · Introduction to Information Retrieval (Fall 2022) · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Session 14: Query Expansion</h1>
+  <p class="meta"><strong>Instructor:</strong> Dr. Behrooz Mansouri · Department of Computer Science, University of Southern Maine · 52 Slides</p>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Information Needs, Queries &amp; Interaction</a></li>
+    <li><a href="#sec-2">2. Query Refinement: Stemming &amp; Spell Checking</a></li>
+    <li><a href="#sec-3">3. Noisy Channel Model for Spelling Correction</a></li>
+    <li><a href="#sec-4">4. Query Expansion &amp; Term Association Measures</a></li>
+    <li><a href="#sec-5">5. Relevance Feedback &amp; Pseudo-Relevance Feedback</a></li>
+    <li><a href="#sec-6">6. Personalization &amp; Local Geographic Search</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="sec-1" aria-labelledby="sec-1-h">
+  <h2 id="sec-1-h">1. Information Needs, Queries &amp; Interaction</h2>
+  <p>An <strong>information need</strong> (sometimes called an information problem) is the underlying cause of the query submitted to a search engine. A short keyword query can be a poor representation of that need: web queries average roughly 2.3 words compared to roughly 30 words in Community Question Answering (CQA) queries. Interaction during query formulation, reformulation, and result browsing helps refine the description of the user’s information need.</p>
+  <p>Historical intermediary query languages supported explicit operators such as wildcards (<code>!</code>), proximity windows (<code>/5</code> for 5-word windows, quotation marks for adjacent words, <code>P</code> for same paragraph), and Boolean logic. Modern users rely on simple keyword queries, where query refinement techniques are essential.</p>
+</section>
+
+<section id="sec-2" aria-labelledby="sec-2-h">
+  <h2 id="sec-2-h">2. Query Refinement: Stemming &amp; Spell Checking</h2>
+  <h3>Query-Based Stemming &amp; Stem Classes</h3>
+  <p>The initial stages of query processing must mirror document processing so query terms match indexed terms. In <strong>query-based stemming</strong>, documents are stored unstemmed and the query is expanded at search time using word variants (for example, expanding “rock climbing” with “climb”).</p>
+  <p>A <strong>stem class</strong> is the group of words mapped to the same stem by a stemmer (e.g., Porter stemmer on TREC News). Because raw stem classes can be overly broad, they are refined via co-occurrence analysis using <strong>Dice’s Coefficient</strong> and graph connected components:</p>
+  <div class="eq-block"><span class="eq-inline" role="math" aria-label="the Dice of open paren a comma b close paren equals the fraction with numerator 2 n sub a b and denominator n sub a plus n sub b" data-allo-latex="\text{Dice}(a, b) = \frac{2 n_{ab}}{n_a + n_b}" data-allo-spoken="the Dice of open paren a comma b close paren equals the fraction with numerator 2 n sub a b and denominator n sub a plus n sub b"><math aria-label="the Dice of open paren a comma b close paren equals the fraction with numerator 2 n sub a b and denominator n sub a plus n sub b" alttext="the Dice of open paren a comma b close paren equals the fraction with numerator 2 n sub a b and denominator n sub a plus n sub b"><mrow><mtext>Dice</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>2</mn><msub><mi>n</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub></mrow><mrow><msub><mi>n</mi><mi>a</mi></msub><mo>+</mo><msub><mi>n</mi><mi>b</mi></msub></mrow></mfrac></mrow></math></span></div>
+  <p>where <span class="eq-inline" role="math" aria-label="n sub a" data-allo-latex="n_a" data-allo-spoken="n sub a"><math aria-label="n sub a" alttext="n sub a"><msub><mi>n</mi><mi>a</mi></msub></math></span> and <span class="eq-inline" role="math" aria-label="n sub b" data-allo-latex="n_b" data-allo-spoken="n sub b"><math aria-label="n sub b" alttext="n sub b"><msub><mi>n</mi><mi>b</mi></msub></math></span> are the numbers of text windows containing terms <span class="eq-inline" role="math" aria-label="a" data-allo-latex="a" data-allo-spoken="a"><math aria-label="a" alttext="a"><mi>a</mi></math></span> and <span class="eq-inline" role="math" aria-label="b" data-allo-latex="b" data-allo-spoken="b"><math aria-label="b" alttext="b"><mi>b</mi></math></span>, and <span class="eq-inline" role="math" aria-label="n sub a b" data-allo-latex="n_{ab}" data-allo-spoken="n sub a b"><math aria-label="n sub a b" alttext="n sub a b"><msub><mi>n</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub></math></span> is the number of windows containing both.</p>
+
+  <h3>Spell Checking, Edit Distance &amp; Soundex</h3>
+  <ul>
+    <li>10–15% of all web queries contain spelling errors.</li>
+    <li><strong>Damerau-Levenshtein distance</strong> counts the minimum number of single-character insertions, deletions, substitutions, or adjacent transpositions needed to transform one word into another (about 80% of errors have edit distance 1).</li>
+    <li>Candidate lookup is accelerated by restricting to words starting with the same character, similar length, or matching phonetic code (such as <strong>Soundex</strong>).</li>
+    <li>Ranking “Did you mean...” suggestions requires <strong>context</strong> (e.g., “trial lawers” resolves to “trial lawyers” rather than “lowers” or “layers”) and handling <strong>run-on errors</strong> where spaces are omitted (e.g., “mainscourcebank”).</li>
+  </ul>
+</section>
+
+<section id="sec-3" aria-labelledby="sec-3-h">
+  <h2 id="sec-3-h">3. Noisy Channel Model for Spelling Correction</h2>
+  <p>In the noisy channel model, a user intends to write word <span class="eq-inline" role="math" aria-label="w" data-allo-latex="w" data-allo-spoken="w"><math aria-label="w" alttext="w"><mi>w</mi></math></span> according to language model probability <span class="eq-inline" role="math" aria-label="P of w" data-allo-latex="P(w)" data-allo-spoken="P of w"><math aria-label="P of w" alttext="P of w"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>w</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> (or contextual bigram <span class="eq-inline" role="math" aria-label="P of open paren w sub 1 divides w sub 2 close paren" data-allo-latex="P(w_1 | w_2)" data-allo-spoken="P of open paren w sub 1 divides w sub 2 close paren"><math aria-label="P of open paren w sub 1 divides w sub 2 close paren" alttext="P of open paren w sub 1 divides w sub 2 close paren"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>w</mi><mn>1</mn></msub><mi>|</mi><msub><mi>w</mi><mn>2</mn></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>), while a noisy channel introduces error <span class="eq-inline" role="math" aria-label="e" data-allo-latex="e" data-allo-spoken="e"><math aria-label="e" alttext="e"><mi>e</mi></math></span> with error-model probability <span class="eq-inline" role="math" aria-label="P of open paren e divides w close paren" data-allo-latex="P(e | w)" data-allo-spoken="P of open paren e divides w close paren"><math aria-label="P of open paren e divides w close paren" alttext="P of open paren e divides w close paren"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>e</mi><mi>|</mi><mi>w</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>. By Bayes’ rule, candidate corrections are ranked by:</p>
+  <div class="eq-block"><span class="eq-inline" role="math" aria-label="P of open paren w divides e close paren proportional to P of open paren e divides w close paren P of w" data-allo-latex="P(w | e) \propto P(e | w)\,P(w)" data-allo-spoken="P of open paren w divides e close paren proportional to P of open paren e divides w close paren P of w"><math aria-label="P of open paren w divides e close paren proportional to P of open paren e divides w close paren P of w" alttext="P of open paren w divides e close paren proportional to P of open paren e divides w close paren P of w"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>w</mi><mi>|</mi><mi>e</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>∝</mo><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>e</mi><mi>|</mi><mi>w</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>w</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></div>
+  <p>To incorporate previous-word context <span class="eq-inline" role="math" aria-label="w sub p" data-allo-latex="w_p" data-allo-spoken="w sub p"><math aria-label="w sub p" alttext="w sub p"><msub><mi>w</mi><mi>p</mi></msub></math></span> and handle run-on or ambiguous corrections, the language model interpolates unigram and bigram probabilities:</p>
+  <div class="eq-block"><span class="eq-inline" role="math" aria-label="P sub ctx of w equals lambda P of w plus open paren 1 minus lambda close paren times P of open paren w divides w sub p close paren" data-allo-latex="P_{\text{ctx}}(w) = \lambda P(w) + (1 - \lambda) P(w | w_p)" data-allo-spoken="P sub ctx of w equals lambda P of w plus open paren 1 minus lambda close paren times P of open paren w divides w sub p close paren"><math aria-label="P sub ctx of w equals lambda P of w plus open paren 1 minus lambda close paren times P of open paren w divides w sub p close paren" alttext="P sub ctx of w equals lambda P of w plus open paren 1 minus lambda close paren times P of open paren w divides w sub p close paren"><mrow><msub><mi>P</mi><mtext>ctx</mtext></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>w</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>λ</mi><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>w</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>w</mi><mi>|</mi><msub><mi>w</mi><mi>p</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></div>
+  <p>For example, given the query “Portland Moine”, both “Mine” and “Maine” have high prior probability <span class="eq-inline" role="math" aria-label="P of w" data-allo-latex="P(w)" data-allo-spoken="P of w"><math aria-label="P of w" alttext="P of w"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>w</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, but <span class="eq-inline" role="math" aria-label="P of open paren Maine divides Portland close paren is greater than P of open paren Mine divides Portland close paren" data-allo-latex="P(\text{Maine} | \text{Portland}) &gt; P(\text{Mine} | \text{Portland})" data-allo-spoken="P of open paren Maine divides Portland close paren is greater than P of open paren Mine divides Portland close paren"><math aria-label="P of open paren Maine divides Portland close paren is greater than P of open paren Mine divides Portland close paren" alttext="P of open paren Maine divides Portland close paren is greater than P of open paren Mine divides Portland close paren"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mtext>Maine</mtext><mi>|</mi><mtext>Portland</mtext><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>&gt;</mo><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mtext>Mine</mtext><mi>|</mi><mtext>Portland</mtext><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
+</section>
+
+<section id="sec-4" aria-labelledby="sec-4-h">
+  <h2 id="sec-4-h">4. Query Expansion &amp; Term Association Measures</h2>
+  <p>Automatic and semi-automatic query expansion improves recall by adding related terms identified through term co-occurrence across the entire collection, query logs, or top-ranked documents. General thesauri without context are typically ineffective.</p>
+  <div class="table-wrap">
+    <table id="tab-assoc">
+      <caption><strong>Table 1.</strong> Term Association Measures for Query Expansion (where <span class="eq-inline" role="math" aria-label="N" data-allo-latex="N" data-allo-spoken="N"><math aria-label="N" alttext="N"><mi>N</mi></math></span> is total windows, <span class="eq-inline" role="math" aria-label="n sub a" data-allo-latex="n_a" data-allo-spoken="n sub a"><math aria-label="n sub a" alttext="n sub a"><msub><mi>n</mi><mi>a</mi></msub></math></span> and <span class="eq-inline" role="math" aria-label="n sub b" data-allo-latex="n_b" data-allo-spoken="n sub b"><math aria-label="n sub b" alttext="n sub b"><msub><mi>n</mi><mi>b</mi></msub></math></span> are term window counts, and <span class="eq-inline" role="math" aria-label="n sub a b" data-allo-latex="n_{ab}" data-allo-spoken="n sub a b"><math aria-label="n sub a b" alttext="n sub a b"><msub><mi>n</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub></math></span> is co-occurrence count).</caption>
+      <thead>
+        <tr><th scope="col">Measure</th><th scope="col">Formula</th><th scope="col">Properties</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Dice’s Coefficient</th>
+          <td><span class="eq-inline" role="math" aria-label="the fraction with numerator 2 n sub a b and denominator n sub a plus n sub b" data-allo-latex="\frac{2 n_{ab}}{n_a + n_b}" data-allo-spoken="the fraction with numerator 2 n sub a b and denominator n sub a plus n sub b"><math aria-label="the fraction with numerator 2 n sub a b and denominator n sub a plus n sub b" alttext="the fraction with numerator 2 n sub a b and denominator n sub a plus n sub b"><mfrac><mrow><mn>2</mn><msub><mi>n</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub></mrow><mrow><msub><mi>n</mi><mi>a</mi></msub><mo>+</mo><msub><mi>n</mi><mi>b</mi></msub></mrow></mfrac></math></span></td>
+          <td>Symmetric overlap normalized by average term frequency</td>
+        </tr>
+        <tr>
+          <th scope="row">Mutual Information (MI)</th>
+          <td><span class="eq-inline" role="math" aria-label="the log of the fraction with numerator n sub a b times N and denominator n sub a n sub b" data-allo-latex="\log \frac{n_{ab} \cdot N}{n_a n_b}" data-allo-spoken="the log of the fraction with numerator n sub a b times N and denominator n sub a n sub b"><math aria-label="the log of the fraction with numerator n sub a b times N and denominator n sub a n sub b" alttext="the log of the fraction with numerator n sub a b times N and denominator n sub a n sub b"><mrow><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mfrac><mrow><msub><mi>n</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>⋅</mo><mi>N</mi></mrow><mrow><msub><mi>n</mi><mi>a</mi></msub><msub><mi>n</mi><mi>b</mi></msub></mrow></mfrac></mrow></math></span></td>
+          <td>Favors low-frequency terms; rank equivalent to <span class="eq-inline" role="math" aria-label="the fraction with numerator n sub a b and denominator n sub a n sub b" data-allo-latex="\frac{n_{ab}}{n_a n_b}" data-allo-spoken="the fraction with numerator n sub a b and denominator n sub a n sub b"><math aria-label="the fraction with numerator n sub a b and denominator n sub a n sub b" alttext="the fraction with numerator n sub a b and denominator n sub a n sub b"><mfrac><msub><mi>n</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mrow><msub><mi>n</mi><mi>a</mi></msub><msub><mi>n</mi><mi>b</mi></msub></mrow></mfrac></math></span></td>
+        </tr>
+        <tr>
+          <th scope="row">Expected Mutual Information (EMIM)</th>
+          <td><span class="eq-inline" role="math" aria-label="the fraction with numerator n sub a b and denominator N the log of the fraction with numerator n sub a b times N and denominator n sub a n sub b" data-allo-latex="\frac{n_{ab}}{N} \log \frac{n_{ab} \cdot N}{n_a n_b}" data-allo-spoken="the fraction with numerator n sub a b and denominator N the log of the fraction with numerator n sub a b times N and denominator n sub a n sub b"><math aria-label="the fraction with numerator n sub a b and denominator N the log of the fraction with numerator n sub a b times N and denominator n sub a n sub b" alttext="the fraction with numerator n sub a b and denominator N the log of the fraction with numerator n sub a b times N and denominator n sub a n sub b"><mrow><mfrac><msub><mi>n</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mi>N</mi></mfrac><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mfrac><mrow><msub><mi>n</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>⋅</mo><mi>N</mi></mrow><mrow><msub><mi>n</mi><mi>a</mi></msub><msub><mi>n</mi><mi>b</mi></msub></mrow></mfrac></mrow></math></span></td>
+          <td>Weights MI by joint probability to dampen rare-term bias</td>
+        </tr>
+        <tr>
+          <th scope="row">Pearson’s Chi-Squared (<span class="eq-inline" role="math" aria-label="chi squared" data-allo-latex="\chi^2" data-allo-spoken="chi squared"><math aria-label="chi squared" alttext="chi squared"><msup><mi>χ</mi><mn>2</mn></msup></math></span>)</th>
+          <td><span class="eq-inline" role="math" aria-label="the fraction with numerator open paren n sub a b minus n sub a n sub b divided by N close paren squared and denominator n sub a n sub b divided by N" data-allo-latex="\frac{(n_{ab} - n_a n_b / N)^2}{n_a n_b / N}" data-allo-spoken="the fraction with numerator open paren n sub a b minus n sub a n sub b divided by N close paren squared and denominator n sub a n sub b divided by N"><math aria-label="the fraction with numerator open paren n sub a b minus n sub a n sub b divided by N close paren squared and denominator n sub a n sub b divided by N" alttext="the fraction with numerator open paren n sub a b minus n sub a n sub b divided by N close paren squared and denominator n sub a n sub b divided by N"><mfrac><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>n</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>−</mo><msub><mi>n</mi><mi>a</mi></msub><msub><mi>n</mi><mi>b</mi></msub><mi>/</mi><mi>N</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mn>2</mn></msup><mrow><msub><mi>n</mi><mi>a</mi></msub><msub><mi>n</mi><mi>b</mi></msub><mi>/</mi><mi>N</mi></mrow></mfrac></math></span></td>
+          <td>Compares observed co-occurrence against independence expectation <span class="eq-inline" role="math" aria-label="n sub a n sub b divided by N" data-allo-latex="n_a n_b / N" data-allo-spoken="n sub a n sub b divided by N"><math aria-label="n sub a n sub b divided by N" alttext="n sub a n sub b divided by N"><mrow><msub><mi>n</mi><mi>a</mi></msub><msub><mi>n</mi><mi>b</mi></msub><mi>/</mi><mi>N</mi></mrow></math></span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Expanding on the whole query captures context: using Dice with “tropical fish” yields <em>goldfish, reptile, aquarium, coral, frog, exotic, stripe, regent, pet, wet</em>. Query logs with click data are an even stronger source (e.g., MSN log co-occurring query words for “tropical fish”: <em>stores, pictures, live, sale, types, clipart, blue, freshwater, aquarium, supplies</em>). Context vectors represent words by their co-occurring words so candidate expansion terms can be ranked against a query.</p>
+</section>
+
+<section id="sec-5" aria-labelledby="sec-5-h">
+  <h2 id="sec-5-h">5. Relevance Feedback &amp; Pseudo-Relevance Feedback</h2>
+  <p>In <strong>relevance feedback</strong>, a user marks relevant (and optionally non-relevant) documents in the initial result list, and the system reweights and expands the query. In <strong>pseudo-relevance feedback (PRF)</strong> (such as RM3), the system assumes the top-ranked documents are relevant without user input.</p>
+  <ul>
+    <li><strong>Full HTML Trap (“tropical fish” top-10):</strong> Raw top-10 documents are dominated by stopwords and HTML markup (<em>a: 926, td: 535, href: 495, http: 357, width: 345, com: 343</em>).</li>
+    <li><strong>Snippets without Stopwords:</strong> Filtering to hit summaries and removing stopwords surfaces domain terms: <em>fish (28), tropical (26), aquarium (8), freshwater (5), breeding (4), information (3), species (3), tank (2)</em>.</li>
+    <li><strong>Explicit Feedback (Document 7: “Breeding tropical fish”):</strong> Most frequent terms focus tightly on the user’s intent: <em>breeding (4), fish (4), tropical (4), marine (2), pond (2), coldwater (2), keeping (1), interested (1)</em>.</li>
+  </ul>
+  <p>While effective in laboratory benchmarks, PRF can fail when the initial top-ranked list contains few relevant documents; interactive query suggestion is more common in commercial search engines.</p>
+</section>
+
+<section id="sec-6" aria-labelledby="sec-6-h">
+  <h2 id="sec-6-h">6. Personalization &amp; Local Geographic Search</h2>
+  <p>Identical keyword queries can represent different information needs depending on who submitted the query, why, where, and what prior queries appeared in the session. Desktop/profile-based personalization raises privacy concerns and suffers from shifting user needs, whereas session query logs and cookies provide stronger short-term context.</p>
+  <p><strong>Local (Geographic) Search</strong> (relevant to 10–15% of queries) follows three steps: (1) identify the geographic region associated with web pages via metadata or place names in text, (2) identify the geographic region of the query or originating device, and (3) combine geographic signals with text and link-based features during ranking.</p>
+  <p><strong>Next Session:</strong> Learning to Rank models and Fusion methods for IR (reading: Chapter 6 of Croft et al.; consider RM3 for Assignment 3).</p>
+</section>
+</main>
+
+
+<script>(function(){var st=document.getElementById('allo-lv-status');function say(m){if(st)st.textContent=m;}document.querySelectorAll('[data-lv-size]').forEach(function(b){b.addEventListener('click',function(){document.documentElement.style.fontSize=b.dataset.lvSize;document.documentElement.style.setProperty('--allo-lv-scale',b.dataset.lvScale||'1');document.querySelectorAll('[data-lv-size]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Text size set to '+b.textContent);});});document.querySelectorAll('[data-lv-theme]').forEach(function(b){b.addEventListener('click',function(){document.body.classList.remove('allo-theme-yob','allo-theme-wob');if(b.dataset.lvTheme!=='std')document.body.classList.add('allo-theme-'+b.dataset.lvTheme);document.querySelectorAll('[data-lv-theme]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Color theme set to '+b.textContent);});});document.querySelectorAll('[data-lv-wide]').forEach(function(b){b.addEventListener('click',function(){var on=document.body.classList.toggle('allo-lv-wide');b.setAttribute('aria-pressed',on?'true':'false');say('Wide spacing '+(on?'enabled':'disabled'));});});})();</script>
+</body></html>

@@ -1,0 +1,5 @@
+OCR DRAFT NOTICE — English Historical Form Scan (1954 IRS Form 1040, en)
+Source PDF: 00_ORIGINAL_SOURCE.pdf (4 pages, 502,650 bytes, 4 scanned page images; 0 selectable text characters in original).
+Current status: An unsigned offline Tesseract WASM draft OCR remediation (01_ACCESSIBLE_HTML_PREFERRED.html and 02_ACCESSIBLE_TAGGED_PDF_UA1.pdf; ~85% OCR confidence, 0 failed / 19,854 passed PDF/UA-1 checks) has been generated for review.
+Known draft limitations: Form dot-leaders produce OCR character artifacts on dense tax lines, and tabular line items are flattened into paragraphs.
+Required next step: Complete line-by-line human proofreading and table/checkbox verification against 00_ORIGINAL_SOURCE.pdf before any official release.

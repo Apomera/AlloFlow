@@ -7,13 +7,14 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { transformSync } from '@babel/core';
 import { React } from './helpers/word_sounds_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
 const { act, Simulate } = require(resolve('desktop/web-app/node_modules/react-dom/test-utils'));
 const source = readFileSync('word_sounds_setup_source.jsx', 'utf8');
 const coreSource = readFileSync('word_sounds_core.js', 'utf8');
-const between = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));
+const between = (start, end) => sliceBetween(source, start, end, { file: 'word_sounds_setup_source.jsx' });
 const core = new Function('pronunciations', coreSource + ';return createWordSoundsCore({pronunciations});')({ lookup: (w) => ({ apple: ['10'], fire: ['1', '10'] }[w] || []) });
 
 describe('recommended lesson order', () => {

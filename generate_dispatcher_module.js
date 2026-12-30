@@ -3635,6 +3635,61 @@ const normalizeScaffoldExtras = (content, sourceText) => {
 // and labels are matched ignoring case/spacing; duplicates are merged; cards
 // that still match nothing are kept for the teacher to assign and left out of
 // play. Too few categories or placed cards is an error, not a blank board.
+// These are one-request choices from the reviewed resource commands.
+// Build prompts from known options only. The teacher's own instructions,
+// language, standards, grade and image policy still use the normal path.
+function requestedSortPractice(options, count) {
+    const mode = options?.support;
+    const guided = mode === 'guided', supported = mode === 'supported';
+    const independent = mode === 'challenging' || mode === 'advanced';
+    const examples = options?.examples ? options.examples === 'show' : guided;
+    const hints = options?.hints ? options.hints === 'show' : (guided || supported);
+    const reasons = options?.reasons ? options.reasons === 'require' : mode === 'advanced';
+    const hide = options?.pictures ? options.pictures === 'hide' : independent;
+    const requested = options?.cards || (!count && (guided ? 6 : mode === 'challenging' ? 15 : 0));
+    const cards = Number.isInteger(requested) && requested >= 4 && requested <= 30 ? requested : 0;
+    return { cards, examples, hints, reasons, hide, supported, instruction: [
+        options ? 'Give every category at least one playable card. Do not include any answer, score, explanation or learner response in a card.' : '',
+        guided ? 'Use concrete, easy-to-distinguish examples with concise wording.' : '',
+        independent ? 'Use more subtle contrasts that can still be sorted unambiguously.' : '',
+        hints ? 'Add sortHint to EACH category object, one short recognition cue that does not mention a playable card.' : '',
+        examples ? 'Add sortExample to EACH category object, a different completed example for that group. It must NOT occur in items, which includes only playable cards.' : ''
+    ].filter(Boolean).join('\n') };
+}
+function applySortPractice(content, practice, wordList, message) {
+    const key = s => String(s || '').trim().normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
+    const plain = s => typeof s === 'string' && s.trim() && s.length <= 300 && !/<\/?[a-z][^>]*>/i.test(s);
+    const used = new Set(content.items.map(item => key(item.content)));
+    const counts = new Set(content.items.map(item => item.categoryId));
+    const fail = () => { throw emptyGenerationError(message); };
+    if (!wordList && ((practice.cards && content.items.length !== practice.cards) ||
+      content.items.some(item => !content.categories.some(cat => cat.id === item.categoryId)))) fail();
+    for (const cat of content.categories) {
+        if (!wordList && !counts.has(cat.id)) fail();
+        if (practice.hints) {
+            if (!plain(cat.sortHint) || used.has(key(cat.sortHint))) fail();
+            cat.hintOnDemand = practice.supported;
+        } else { delete cat.sortHint; delete cat.hintOnDemand; }
+        if (practice.examples) {
+            if (!plain(cat.sortExample) || used.has(key(cat.sortExample))) fail();
+            used.add(key(cat.sortExample));
+        } else delete cat.sortExample;
+    }
+    if (practice.reasons) content.requireReasons = true;
+    if (practice.hide) content.hidePictures = true;
+}
+function chartDetailInstruction(options) {
+    if (!options) return '';
+    const points = ['key points', 'brief', 'original', 'expanded', 'in depth'].indexOf(options.detail) + 1;
+    return [
+        points ? 'Use ' + points + ' core bullet(s) per section.' : '',
+        points > 3 ? 'Explain how or why. Connect the idea to a concrete situation.' : '',
+        options.examples === 'show' ? 'Add a separate, concise worked example to each section as the worked field (a string).' : '',
+        options.examples === 'hide' ? 'Do not include worked examples.' : '',
+        options.starters === 'add' ? 'Add a short open sentence starter as the starter field on each section.' : '',
+        options.misconceptions === 'add' ? 'Add a misconception field on each section. In one line, correct a common mix-up.' : ''
+    ].filter(Boolean).join('\n');
+}
 const normalizeConceptSortContent = (raw) => {
     const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
     const key = v => String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' ');
@@ -3722,6 +3777,12 @@ const normalizeGlossaryTerms = (raw, sourceText) => {
         const example = _generatedText(item.example || item.exampleSentence);
         if (example) entry.example = example.slice(0, 600); else delete entry.example;
         delete entry.exampleSentence;
+        const exampleByLang = _wordListTextMap(item.exampleByLang, 600);
+        if (exampleByLang) entry.exampleByLang = exampleByLang; else delete entry.exampleByLang;
+        if (item.etymologyByLang !== undefined) {
+            const etymologyByLang = _wordListTextMap(item.etymologyByLang, 6000);
+            if (etymologyByLang) entry.etymologyByLang = etymologyByLang; else delete entry.etymologyByLang;
+        }
         if (Array.isArray(item.roots)) {
             const roots = _wordListRoots(item.roots);
             if (roots.length) entry.roots = roots; else delete entry.roots;
@@ -3945,14 +4006,26 @@ function buildWordListGlossaryPrompt(rawSeed, options = {}) {
     const customInstructions = _wordListOptionalText(options.customInstructions, 6000);
     const levelContext = _wordListOptionalText(options.levelContext, 2000);
     const translationShape = Object.fromEntries(plan.translationLanguages.map(language => [language, 'Translated term: Definition']));
+    const allLanguages = [plan.baseLanguage, ...plan.translationLanguages];
     const shape = { id: 0, term: 'Exact supplied term', def: 'Student-friendly definition', tier: 'Academic or Domain-Specific', pos: 'noun, verb, adjective or adverb (the sense defined)' };
     if (plan.translationLanguages.length) shape.translations = translationShape;
     if (options.useEmojis) shape.emoji = 'Optional separate emoji';
-    if (options.includeExampleSentence) shape.example = 'One clear grade-appropriate sentence using this term';
+    if (options.includeExampleSentence) {
+        shape.example = 'One clear grade-appropriate sentence using this term';
+        if (plan.translationLanguages.length) {
+            shape.exampleByLang = Object.fromEntries(plan.translationLanguages.map(language => [language, `One clear grade-appropriate sentence in ${language} using the ${language} term`]));
+        }
+    }
     if (options.includeEtymology) {
         shape.etymology = 'Optional accurate word history in the definition language';
-        shape.etymologyByLang = {};
-        shape.roots = [{ root: 'Source morpheme', lang: 'Origin language', meaning: 'Short 1-4 word meaning', related: ['Related word'] }];
+        shape.etymologyByLang = Object.fromEntries(allLanguages.map(language => [language, `Word history prose in ${language}`]));
+        const rootShape = { root: 'Source morpheme', lang: 'Origin language', meaning: 'Short 1-4 word meaning', related: ['Related word'] };
+        if (plan.translationLanguages.length) {
+            rootShape.langByLocale = Object.fromEntries(allLanguages.map(language => [language, `Origin language in ${language}`]));
+            rootShape.meaningByLang = Object.fromEntries(allLanguages.map(language => [language, `1-4 word meaning in ${language}`]));
+            rootShape.relatedByLang = Object.fromEntries(allLanguages.map(language => [language, [`Related ${language} word`]]));
+        }
+        shape.roots = [rootShape];
     }
     return `Create a glossary for an exact teacher-supplied word list for ${grade} students.
 There is no source passage. Define EVERY supplied term or phrase once, including multiword phrases. Do not select, add, replace, translate, correct, or change the supplied terms. The application will preserve their exact spelling and order.
@@ -3961,8 +4034,8 @@ TERM LANGUAGE: The teacher identifies the supplied terms as ${seed.termLanguage}
 DEFINITION LANGUAGE: Write def in ${plan.baseLanguage}. The teacher's terms retain their original language and spelling. Definitions must be understandable to ${grade} students.${levelContext ? '\n' + levelContext : ''}
 No sentence was supplied as evidence: omit contextSentence and all source quotations. Never imply that a definition, example or quotation appeared in a source passage. If a term has several meanings, give a concise usual educational meaning and note genuine ambiguity rather than inventing passage context. All entries need definitions; do not use Tier 2 or Tier 3 counts to drop entries. Classify tier as Academic or Domain-Specific when appropriate.
 ${plan.translationLanguages.length ? 'Include translations ONLY for these requested languages: ' + plan.translationLanguages.join(', ') + '. Each value must be plain text in the form "Translated term: Definition".' : 'Do not add translations or another language column.'}
-${options.includeExampleSentence ? `Include an "example" field for every term: ONE clear, natural, grade-appropriate model sentence in ${plan.baseLanguage} using the term (or a natural inflected form) in the sense defined (max 25 words). Keep this separate from omitted contextSentence and never present it as a source quotation.` : 'Do not add an example field.'}
-${options.includeEtymology ? 'For useful, well-established etymology, explain the actual supplied term and preserve its morphemes and original script. Do not substitute the history of an English translation. Omit unknown etymology and roots. Every item in "roots" MUST include "root" (morpheme), "lang" (origin language), and "meaning" (short 1-4 word meaning), plus optional "related" (plain text words), "langByLocale", and "meaningByLang"; "etymologyByLang" contains plain text prose.' : 'Do not add etymology or roots.'}
+${options.includeExampleSentence ? `Include an "example" field for every term: ONE clear, natural, grade-appropriate model sentence in ${plan.baseLanguage} using the term (or a natural inflected form) in the sense defined (max 25 words). Keep this separate from omitted contextSentence and never present it as a source quotation.${plan.translationLanguages.length ? ` Also include "exampleByLang" mapping EACH of [${plan.translationLanguages.join(', ')}] to ONE natural, grade-appropriate model sentence in that language using that language's translated term (max 25 words).` : ''}` : 'Do not add an example field.'}
+${options.includeEtymology ? `For useful, well-established etymology, explain the actual supplied term and preserve its morphemes and original script. Do not substitute the history of an English translation. Omit unknown etymology and roots.${plan.translationLanguages.length ? ` Populate "etymologyByLang" for EVERY language in [${allLanguages.join(', ')}]; in companion languages, explain the origin of the primary term in that companion language, and when the companion translation is not a cognate, add one brief sentence comparing or noting the companion word's own origin.` : ''} Every item in "roots" MUST include "root" (morpheme), "lang" (origin language), and "meaning" (short 1-4 word meaning), plus optional "related" (plain text words)${plan.translationLanguages.length ? `, REQUIRED "langByLocale" and "meaningByLang" for EVERY language in [${allLanguages.join(', ')}], and optional "relatedByLang" for genuine cognates in each language` : ''}; "etymologyByLang" contains plain text prose.` : 'Do not add etymology or roots.'}
 ${options.useEmojis ? 'An optional emoji may appear only in its separate emoji field.' : 'Do not add emoji.'}
 ${directives ? directives + '\n' : ''}${customInstructions ? 'Additional teacher instructions, within the exact-list requirements above: ' + customInstructions + '\n' : ''}Return ONLY ${options.local ? '{"terms": [...]}' : 'a JSON array'} with entries shaped as ${JSON.stringify(shape)}.
 Teacher word-list data:
@@ -4015,6 +4088,23 @@ function _wordListRoots(value, allowedNames) {
             const map = _wordListTextMap(candidate[key], 1200, allowedNames);
             if (map) entry[key] = map;
         }
+        if (_wordListPlainObject(candidate.relatedByLang)) {
+            const relatedMap = {};
+            let relCount = 0;
+            for (const key of Object.keys(candidate.relatedByLang)) {
+                const language = _wordListOptionalText(key, 120);
+                if (!language || ['__proto__', 'prototype', 'constructor'].includes(language.toLowerCase())) continue;
+                if (allowedNames && !allowedNames.has(language)) continue;
+                const rawList = candidate.relatedByLang[key];
+                const list = Array.isArray(rawList)
+                    ? [...new Set(rawList.map(v => _wordListOptionalText(v, 160)).filter(Boolean))].slice(0, 6)
+                    : [];
+                if (!list.length) continue;
+                Object.defineProperty(relatedMap, language, { value: list, enumerable: true, configurable: true, writable: true });
+                if (++relCount === 20) break;
+            }
+            if (relCount) entry.relatedByLang = relatedMap;
+        }
         output.push(entry);
     }
     return output;
@@ -4065,6 +4155,8 @@ function parseWordListGlossary(raw, rawSeed, options = {}) {
         if (options.includeExampleSentence !== false) {
             const example = _wordListOptionalText(row.example !== undefined ? row.example : row.exampleSentence, 600);
             if (example) entry.example = example;
+            const exampleByLang = _wordListTextMap(row.exampleByLang, 600, etymologyNames);
+            if (exampleByLang) entry.exampleByLang = exampleByLang;
         }
         if (options.includeEtymology !== false) {
             const etymologyByLang = _wordListTextMap(row.etymologyByLang, 6000, etymologyNames);
@@ -4308,13 +4400,13 @@ Return up to ${options.tier2Count || 0} Academic (Tier 2) and ${options.tier3Cou
 PRIMARY LANGUAGE: Write each visible term and definition in ${plan.baseLanguage}. ${options.levelContext || ''}
 Keep the exact vocabulary from the original source separately in sourceTerm, and record its language in sourceLanguage. If a term differs in the primary language, term is the natural ${plan.baseLanguage} equivalent; sourceTerm remains the original spelling. Never replace the source passage's vocabulary with unrelated terms.
 ${plan.translationLanguages.length ? 'Include translations ONLY for: ' + plan.translationLanguages.join(', ') + '. Each translations value must contain both the translated term and definition as "Term: Definition".' : 'Return no translation columns. Do not add English or any other second-language text.'}
-${options.includeExampleSentence ? `Include an "example" field for EVERY term: ONE clear, natural, grade-appropriate model sentence in ${plan.baseLanguage} using the term (or a natural inflected form) in the sense defined (max 25 words). Keep "example" distinct from "contextSentence" (the exact quote from the source).` : 'Do not add an example field.'}
+${options.includeExampleSentence ? `Include an "example" field for EVERY term: ONE clear, natural, grade-appropriate model sentence in ${plan.baseLanguage} using the term (or a natural inflected form) in the sense defined (max 25 words). Keep "example" distinct from "contextSentence" (the exact quote from the source).${plan.translationLanguages.length ? ` Also include "exampleByLang" mapping EACH of [${plan.translationLanguages.join(', ')}] to ONE clear, natural, grade-appropriate model sentence in that language using that language's translated term (max 25 words).` : ''}` : 'Do not add an example field.'}
 ${options.includeEtymology ? `For each word with useful etymology, explain the actual morphemes and origin of THIS ${plan.baseLanguage} term, its history in ${plan.baseLanguage}, and related words in ${plan.baseLanguage}. Do not substitute the history of its English translation. Preserve source-script morphemes verbatim. If unknown, omit etymology and roots.
-Write etymology in ${plan.baseLanguage}; etymologyByLang may contain prose for ${languages.join(', ')}. Each root has root, langByLocale and meaningByLang keyed by those languages, and optional related words in ${plan.baseLanguage}.` : 'Do not add etymology.'}
+Write "etymology" in ${plan.baseLanguage}.${plan.translationLanguages.length ? ` REQUIRED: fill "etymologyByLang" for EVERY language in [${languages.join(', ')}]. In each companion language, explain the origin of this ${plan.baseLanguage} term in that companion language, and when the companion translation is not a cognate, add one brief sentence comparing or noting the companion word's own origin. For EVERY root in "roots", fill "langByLocale" (origin language name in that locale) and "meaningByLang" (1-4 word gloss in that locale) for EVERY language in [${languages.join(', ')}], plus optional "related" in ${plan.baseLanguage} and optional "relatedByLang" for genuine cognates in each language.` : ` Each root has root, lang, meaning in ${plan.baseLanguage}, and optional related words in ${plan.baseLanguage}.`}` : 'Do not add etymology.'}
 ${options.useEmojis ? 'Use an optional separate emoji field; never place emoji inside term.' : 'Do not add emoji.'}
 ${options.directives || ''}
 ${options.customInstructions ? 'Additional vocabulary instructions: ' + options.customInstructions : ''}
-Return ONLY ${options.local ? '{"terms": [...]}' : 'a JSON array'} with entries shaped as {"term":"Term in ${plan.baseLanguage}","def":"Definition in ${plan.baseLanguage}","sourceTerm":"Exact source vocabulary","sourceLanguage":"Source language","contextSentence":"Sentence copied exactly from the source",${options.includeExampleSentence ? `"example":"One clear grade-appropriate sentence using this term in ${plan.baseLanguage}",` : ''}"tier":"Academic or Domain-Specific","pos":"noun, verb, adjective or adverb (the sense defined)","translations":{${plan.translationLanguages.map(language => JSON.stringify(language) + ':"Term: Definition"').join(',')}}${options.includeEtymology ? ',"etymology":"Optional primary-language prose","etymologyByLang":{},"roots":[{"root":"Source morpheme","lang":"Origin language","meaning":"Short meaning","related":["Related word"],"langByLocale":{},"meaningByLang":{}}]' : ''}}.
+Return ONLY ${options.local ? '{"terms": [...]}' : 'a JSON array'} with entries shaped as {"term":"Term in ${plan.baseLanguage}","def":"Definition in ${plan.baseLanguage}","sourceTerm":"Exact source vocabulary","sourceLanguage":"Source language","contextSentence":"Sentence copied exactly from the source",${options.includeExampleSentence ? `"example":"One clear grade-appropriate sentence using this term in ${plan.baseLanguage}",${plan.translationLanguages.length ? `"exampleByLang":{${plan.translationLanguages.map(language => JSON.stringify(language) + ':"One clear sentence in ' + language + ' using the ' + language + ' term"').join(',')}},` : ''}` : ''}"tier":"Academic or Domain-Specific","pos":"noun, verb, adjective or adverb (the sense defined)","translations":{${plan.translationLanguages.map(language => JSON.stringify(language) + ':"Term: Definition"').join(',')}}${options.includeEtymology ? `,"etymology":"Optional primary-language prose","etymologyByLang":{${languages.map(language => JSON.stringify(language) + ':"Prose in ' + language + '"').join(',')}},"roots":[{"root":"Source morpheme","lang":"Origin language in ${plan.baseLanguage}","meaning":"Short meaning in ${plan.baseLanguage}","related":["Related ${plan.baseLanguage} word"]${plan.translationLanguages.length ? `,"langByLocale":{${languages.map(language => JSON.stringify(language) + ':"Origin language in ' + language + '"').join(',')}},"meaningByLang":{${languages.map(language => JSON.stringify(language) + ':"1-4 word meaning in ' + language + '"').join(',')}},"relatedByLang":{${languages.map(language => JSON.stringify(language) + ':["Related ' + language + ' word"]').join(',')}}` : ''}}]` : ''}}.
 Source:\n${options.text || ''}`;
 };
 // A resource with nothing to use; the message avoids the words Full Pack treats as final, so it retries once.
@@ -4923,7 +5015,12 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         ) || '';
     // Curriculum Audit fixes add to the teacher's instructions instead of replacing them.
     const _auditFixes = configOverride && typeof configOverride.auditFixInstructions === 'string' ? configOverride.auditFixInstructions.slice(0, 4000) : '';
-    const effCustomInstructions = _auditFixes ? [_teacherInstructions, _auditFixes].filter(Boolean).join('\n\n') : _teacherInstructions;
+    const requestedOptions = !_isolatedContext && !_blankStart && configOverride?.resourcePreferences;
+    const preferences = requestedOptions && window.AlloModules?.ResourceContext?.adjustments;
+    if (requestedOptions && !preferences?.finishGeneration) throw new Error('Resource adjustments are unavailable. Reopen the resource and try again.');
+    const usualInstructions = _auditFixes ? [_teacherInstructions, _auditFixes].filter(Boolean).join('\n\n') : _teacherInstructions;
+    const adjustmentAdvice = preferences && preferences.generationAdvice(type, requestedOptions);
+    const effCustomInstructions = adjustmentAdvice ? [usualInstructions, adjustmentAdvice].filter(Boolean).join('\n\n') : usualInstructions;
     const _selectedSource = _seed ? { status: 'resolved', text: '', selection: 'seed', unitId: configOverride.unitId || activeUnitId || null }
         : resolveGenerationSource({ type, textOverride, inputText,
         history: generationHistory, config: configOverride, contextModule: _instructionalContextModule, selectedReadingSourceId, activeUnitId });
@@ -5820,7 +5917,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               ${levelContext}
               ${localLangInstruction}
               ${effGlossaryInstructions ? `Prioritize these terms or concepts if they appear: "${effGlossaryInstructions}".` : ''}
-              ${includeExampleSentence ? 'For each term, also include "example": ONE clear, natural, grade-appropriate model sentence using the term in the defined sense (max 25 words), distinct from "contextSentence".' : ''}
+              ${includeExampleSentence ? 'For each term, also include "example": ONE clear, natural, grade-appropriate model sentence using the term in the defined sense (max 25 words), distinct from "contextSentence". Vary sentence structures and everyday contexts across terms rather than repeating one template.' : ''}
               ${useEmojis ? 'Include a helpful emoji only when it clarifies the term, and put it in the separate "emoji" field, never inside "term".' : 'Do not use emojis.'}
               ${standardsDirective}
               ${dokDirective}
@@ -5858,7 +5955,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               1. An English definition of the word as it is used in this text. ${levelContext}
               2. The Tier category ("Academic" or "Domain-Specific").
               3. Translations into: ${langsReq.join(', ')}.
-              ${includeExampleSentence ? `4. Example Sentence for EVERY term: provide an "example" field containing ONE clear, natural, grade-appropriate English sentence (max 25 words) using the term (or a natural inflected form) in the sense defined. Keep "example" distinct from "contextSentence" (the exact quote from the source).` : ''}
+              ${includeExampleSentence ? `4. Example Sentence for EVERY term: provide an "example" field containing ONE clear, natural, grade-appropriate English sentence (max 25 words) using the term (or a natural inflected form) in the sense defined. Keep "example" distinct from "contextSentence" (the exact quote from the source), and vary contexts and sentence structures across terms. Also provide "exampleByLang" mapping EACH of [${langsReq.join(', ')}] to ONE clear, natural, grade-appropriate sentence in that language using that language's translated term (max 25 words).` : ''}
               ${includeEtymology ? `
               4. Etymology / Word Roots for EVERY term (Academic AND Domain-Specific):
                  Provide 2-4 plain sentences on the word's origin, appropriate for a ${effectiveGrade} student.
@@ -5870,15 +5967,15 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
                  - K-5: simple sentences like "Comes from the Greek word photo meaning light — the same root appears in photograph and photon."
                  - 6-12: break into prefix/root/suffix, name source languages, and mention entry-into-English date if known.
                  - Skip terms with no meaningful etymology (proper nouns, brand names, very recent coinages). If so, OMIT the etymology, etymologyByLang, roots, AND any related fields together.
-                 MULTI-LANGUAGE PROSE: Produce the etymology prose up front in ALL of these languages: ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).join(', ')}. Put each translation into the "etymologyByLang" object keyed by the English language name. Keep root morphemes in their source-language script (e.g. Greek "photo" stays as "photo" in every language version). Each language's prose should be 2-4 idiomatic sentences at roughly the same reading level — not a word-for-word translation of the English.
+                 MULTI-LANGUAGE PROSE: Produce the etymology prose up front in ALL of these languages: ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).join(', ')}. Put each translation into the "etymologyByLang" object keyed by the English language name. Keep root morphemes in their source-language script (e.g. Greek "photo" stays as "photo" in every language version). Each language's prose should be 2-4 idiomatic sentences at roughly the same reading level — not a word-for-word translation of the English; when a companion translation is not a cognate of the English term, add one brief sentence comparing or noting the companion word's own origin.
                  Output structure — add to each qualifying term:
                    "etymology": "English prose version (legacy field, mirrors etymologyByLang.English)",
                    "etymologyByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "prose in ${L}"`).join(', ')} },
                    "roots": [
-                     { "root": "photo",     "lang": "Greek", "meaning": "light",              "related": ["photograph", "photon", "photogenic"], "langByLocale": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "origin language in ${L}"`).join(', ')} }, "meaningByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "meaning in ${L}"`).join(', ')} } },
-                     { "root": "synthesis", "lang": "Greek", "meaning": "putting together",   "related": ["synthetic", "synthesize"], "langByLocale": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "origin language in ${L}"`).join(', ')} }, "meaningByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "meaning in ${L}"`).join(', ')} } }
+                     { "root": "photo",     "lang": "Greek", "meaning": "light",              "related": ["photograph", "photon", "photogenic"], "langByLocale": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "origin language in ${L}"`).join(', ')} }, "meaningByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "meaning in ${L}"`).join(', ')} }, "relatedByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": ["related ${L} word"]`).join(', ')} } },
+                     { "root": "synthesis", "lang": "Greek", "meaning": "putting together",   "related": ["synthetic", "synthesize"], "langByLocale": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "origin language in ${L}"`).join(', ')} }, "meaningByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": "meaning in ${L}"`).join(', ')} }, "relatedByLang": { ${[effectiveLanguage, ...langsReq].filter((v, i, a) => v && a.indexOf(v) === i).map(L => `"${L}": ["related ${L} word"]`).join(', ')} } }
                    ]
-                 Each root object MUST include "root" (source-language morpheme), "lang" (origin language name), and "meaning" (short 1-4 word English meaning), plus "langByLocale" and "meaningByLang" for each requested language and optional "related" (1-3 modern English words sharing this root). Never emit bare root strings without lang and meaning.
+                 Each root object MUST include "root" (source-language morpheme), "lang" (origin language name), and "meaning" (short 1-4 word English meaning), plus "langByLocale" and "meaningByLang" for each requested language and optional "related" / "relatedByLang" (1-3 words sharing this root in each language when genuine). Never emit bare root strings without lang and meaning.
               ` : ''}
               ${effGlossaryInstructions ? `IMPORTANT: Prioritize these specific terms/concepts if they appear in the text: "${effGlossaryInstructions}".` : ''}
               ${useEmojis ? 'Include a relevant emoji for each term in the separate "emoji" field shown in the return shape below. Never place the emoji inside the "term" text itself.' : 'Do not use emojis.'}
@@ -5888,7 +5985,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               ${standardsDirective}
               ${dokDirective}
               ${interestsDirective}
-              Return ONLY a JSON array: [{ "term": "Name", "def": "English Definition", "contextSentence": "Sentence copied from the source",${includeExampleSentence ? ' "example": "One clear grade-appropriate sentence using this term",' : ''} "tier": "Academic" | "Domain-Specific", "pos": "noun" | "verb" | "adjective" | "adverb"${useEmojis ? ', "emoji": "one emoji, or omit the field"' : ''}, "translations": { "Lang": "TranslatedTerm: TranslatedDefinition" }${includeEtymology ? ', "etymology": "..." (optional), "etymologyByLang": { "English": "...", "Spanish": "..." } (optional, one key per requested language), "roots": [{ "root": "...", "lang": "...", "meaning": "...", "related": ["..."], "langByLocale": {}, "meaningByLang": {} }] (optional)' : ''} }]
+              Return ONLY a JSON array: [{ "term": "Name", "def": "English Definition", "contextSentence": "Sentence copied from the source",${includeExampleSentence ? ` "example": "One clear grade-appropriate sentence using this term", "exampleByLang": { ${langsReq.map(L => `"${L}": "One clear sentence in ${L}"`).join(', ')} },` : ''} "tier": "Academic" | "Domain-Specific", "pos": "noun" | "verb" | "adjective" | "adverb"${useEmojis ? ', "emoji": "one emoji, or omit the field"' : ''}, "translations": { "Lang": "TranslatedTerm: TranslatedDefinition" }${includeEtymology ? ', "etymology": "..." (optional), "etymologyByLang": { "English": "...", "Spanish": "..." } (optional, one key per requested language), "roots": [{ "root": "...", "lang": "...", "meaning": "...", "related": ["..."], "langByLocale": {}, "meaningByLang": {}, "relatedByLang": {} }] (optional)' : ''} }]
               ${differentiationContext}
               Text: "${textToProcess}"
             `;
@@ -5903,7 +6000,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               For each term, provide:
               1. An English definition of the word as it is used in this text. ${levelContext}
               2. The Tier category ("Academic" or "Domain-Specific").
-              ${includeExampleSentence ? `3. Example Sentence for EVERY term: provide an "example" field containing ONE clear, natural, grade-appropriate English sentence (max 25 words) using the term (or a natural inflected form) in the sense defined. Keep "example" distinct from "contextSentence" (the exact quote from the source).` : ''}
+              ${includeExampleSentence ? `3. Example Sentence for EVERY term: provide an "example" field containing ONE clear, natural, grade-appropriate English sentence (max 25 words) using the term (or a natural inflected form) in the sense defined. Keep "example" distinct from "contextSentence" (the exact quote from the source), and vary contexts and sentence structures across terms.` : ''}
               ${includeEtymology ? `
               3. Etymology / Word Roots for EVERY term (Academic AND Domain-Specific):
                  Provide 2-4 plain sentences on the word's origin, appropriate for a ${effectiveGrade} student.
@@ -6062,7 +6159,8 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
             content = processedContent;
         } catch (parseErr) {
             if ((parseErr && parseErr.name === 'AbortError') || (generationSignal && generationSignal.aborted)) throw parseErr;
-            warnLog("Glossary Parse Error:", parseErr);
+            warnLog("[Glossary] Parse Error:", parseErr);
+            console.error('[Glossary] Failed to parse glossary JSON:', parseErr?.name || 'Error', parseErr?.message || '');
             throw new Error("Failed to parse Glossary JSON. The AI response was not valid.");
         }
         }
@@ -6564,6 +6662,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               ${lengthInstruction}
               ${formatInstruction}
               INSTRUCTIONAL PURPOSE: Create an adapted companion that supports reading the original. Preserve the original as the primary reading reference; do not claim this rewrite replaces it or is an unchanged original. This guidance applies even when no standards are attached.
+              - SOURCE GROUNDING (REQUIRED): Every factual claim, number, date, quantity, and unit must come from the source text. Do not invent statistics, examples with made-up figures, or background facts absent from the source.${usesLocalTextBackend ? ' LOCAL-MODEL CONSTRAINT: Simplify sentence structure and word choice paragraph-by-paragraph without adding commentary, extra facts, or unsupported details.' : ''}
               ${glossaryKeepInstruction(chunks[i], requiredTerms)}
               ${termMappingInstruction(termPairs)}
               ${!sameLanguage(sourceLanguage, effectiveLanguage) ? `Translate other source vocabulary naturally into ${effectiveLanguage} in context. Preserve appropriate proper names and the instructional intent.` : ''}
@@ -6794,6 +6893,14 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               };
           }
       }
+      const _sourceFidelity = computeAdaptationSourceFidelity(textWithoutRefs, fullTargetText, {
+          textFormat,
+          sameLanguage: sameLanguage(sourceLanguage, effectiveLanguage)
+      });
+      finalAdaptedItem = {
+          ...finalAdaptedItem,
+          config: { ...(finalAdaptedItem.config || _itemConfig), sourceFidelity: _sourceFidelity }
+      };
       // --- Automatic level check (judge once, re-level only on agreement) ------
       // Runs right after the adaptation, before the teacher sees it, so the
       // triangulated verdict (local Flesch-Kincaid + ONE model review, merged
@@ -9999,13 +10106,15 @@ ${modeListForAuto}
       } else if (type === 'concept-sort') {
          setGenerationStep(t('status_steps.categorizing_concepts'));
          const isLowerGrade = ['Kindergarten', '1st Grade', '2nd Grade', '3rd Grade', '4th Grade', '5th Grade'].includes(effectiveGrade);
-         const isAutoCount = !conceptItemCount || conceptItemCount === '';
+         const practice = requestedSortPractice(configOverride.sortOptions, conceptItemCount);
+         const sortCount = practice.cards || conceptItemCount;
+         const isAutoCount = !sortCount;
          const _sortTerms = _seed && _seed.kind === 'word-list' ? _seed.terms : null;
          const itemCountInstruction = _sortTerms ? `2. Make exactly one card for EACH of these ${_sortTerms.length} terms, using the term exactly as written (same spelling, same language). Do not add, drop, merge, or reword cards: ${JSON.stringify(_sortTerms)}`
             : isAutoCount
             ? _seed ? `2. Generate 10-14 items (cards) about the topic for students to sort into these categories. Each item must be accurate, unambiguous, and sortable into exactly ONE of the categories.`
             : `2. Generate items (cards) for students to sort into these categories. *** ITEM COUNT RULE *** Generate ONLY as many items as the source text can clearly support — items must be unambiguous, distinctive, and sortable into exactly ONE of the categories. Minimum 6 items. Maximum 30 items. Preferred: 12-18 items if the text supports it (richer texts can support more). Do NOT pad with weak or ambiguous items just to reach a count.`
-            : `2. Generate exactly ${conceptItemCount} items (cards) that students must sort into these categories.`;
+            : `2. Generate exactly ${sortCount} items (cards) that students must sort into these categories.`;
          let categoryInstruction = _sortTerms ? "1. Identify 2 or 3 meaningful, contrasting categories that these terms can be sorted into (for example by meaning, by concept, or by how they are used), so that every term fits exactly one category." : _seed ? "1. Identify 2 or 3 contrasting categories, concepts, or themes central to the topic (e.g., \"Renewable vs Non-Renewable\", \"Input vs Output\")." : "1. Identify 2 or 3 contrasting categories, concepts, or themes central to the text (e.g., \"Renewable vs Non-Renewable\", \"Federalist vs Anti-Federalist\", \"Input vs Output\").";
          if (selectedConcepts.length > 0) {
              categoryInstruction = `1. Use these specific categories: ${selectedConcepts.join(', ')}. Ensure items fit clearly into exactly one of these categories.`;
@@ -10027,7 +10136,7 @@ ${modeListForAuto}
          })();
          let result = '';
          if (usesLocalTextBackend) {
-         const localItemCount = isAutoCount ? 10 : Math.max(6, Math.min(Number(conceptItemCount) || 10, 12));
+         const localItemCount = practice.cards || (isAutoCount ? 10 : Math.max(6, Math.min(Number(conceptItemCount) || 10, 12)));
          const prompt = `
             ${_sortTerms ? 'Create a compact Concept Sort activity that sorts the teacher\'s own word list into categories.' : _seed ? `Create a compact Concept Sort activity about the topic "${_seed.text}". No source excerpt is provided: use accurate, widely accepted facts.` : 'Create a compact Concept Sort activity from the source excerpt.'}
             Audience: ${effectiveGrade} students.
@@ -10037,8 +10146,9 @@ ${modeListForAuto}
             ${emojiDirective}
             ${dokDirective}
             ${categoryInstruction}
-            ${_sortTerms ? 'Generate 2 or 3 categories and one card for each listed term.' : `Generate 2 or 3 categories and up to ${localItemCount} unambiguous cards.`}
-            Each card must clearly belong to exactly one category.
+            ${_sortTerms ? 'Generate 2 or 3 categories and one card for each listed term.' : `Generate 2 or 3 categories and ${practice.cards ? 'exactly' : 'up to'} ${localItemCount} unambiguous cards.`}
+            ${practice.instruction}
+Each card must clearly belong to exactly one category.
             Keep category labels short.
             Keep card text short: ${isLowerGrade ? '1-5 words' : '1 short phrase'}.
             ${effCustomInstructions ? `Custom focus: ${effCustomInstructions}` : ''}
@@ -10074,6 +10184,7 @@ ${modeListForAuto}
             Task:
             ${categoryInstruction}
             ${itemCountInstruction}
+${practice.instruction}
             Differentiation Strategy for ${effectiveGrade}:
             ${isLowerGrade
                 ? '- LOWER LEVEL: Focus on concrete, tangible examples. The content of the cards should be short (1-5 words) to act as captions for visual support.'
@@ -10117,6 +10228,17 @@ ${modeListForAuto}
                      return { ...(match || {}), id: (match && match.id) || ('w' + (index + 1)), content: term, categoryId: match ? match.categoryId : '' };
                  });
              }
+             // A generated response cannot silently enable practice requirements.
+             delete content.requireReasons;
+             delete content.hidePictures;
+             if (configOverride.sortOptions) {
+                 const key = 'resource_nav.adjust.generate_sort_error';
+                 const message = t(key);
+                 applySortPractice(content, practice, _sortTerms, message && message !== key ? message :
+                   'The sort did not match the requested cards or category supports. Try again or change the settings.');
+             } else {
+                 for (const cat of content.categories) { delete cat.sortHint; delete cat.sortExample; delete cat.hintOnDemand; }
+             }
              const orphanCount = content.items.filter(it => !content.categories.some(c => c.id === it.categoryId)).length;
              if (orphanCount) {
                  addToast(t('concept_sort.orphans_generated', { count: orphanCount }), 'warning');
@@ -10132,9 +10254,9 @@ ${modeListForAuto}
                      return !route || route.create !== 'off';
                  } catch (_) { return false; }
              })();
-             const shouldGenerateImages =
+             const shouldGenerateImages = !practice.hide && (
                  conceptImageMode === 'always' ||
-                 (conceptImageMode === 'auto' && conceptImagesAvailable);
+                 (conceptImageMode === 'auto' && conceptImagesAvailable));
              if (window.AlloImageGeneration?.isEnabled() !== false && shouldGenerateImages && content.items.length > 0) {
                  setGenerationStep('Generating card visuals...');
                  addToast(t('toasts.generating_card_visuals'), "info");
@@ -11077,8 +11199,9 @@ Return ONLY JSON:
               };
           } else if (templateType === 'guided-notes') {
               // AI generates fill-in-the-blank statements with the key term as the answer.
+              const pointRange = requestedOptions?.blanks > 10 && requestedOptions.blanks <= 12 ? '12' : '6-10';
               const prompt = `
-                  ${_noteTopic ? `Create GUIDED NOTES (fill-in-the-blank) about the topic "${_noteTopic}" (no source passage was provided) for a ${effectiveGrade} student. Produce 6-10 accurate, widely accepted statements capturing the key concepts, blanking out ONE key term per statement into before/answer/after.` : `Create GUIDED NOTES (fill-in-the-blank) from the following source text for a ${effectiveGrade} student. Produce 6-10 statements that capture the most important facts/concepts. In each statement, blank out ONE key term (the single most important word or short phrase). Split each statement into the text BEFORE the blank, the ANSWER (the blanked term), and the text AFTER the blank. Keep statements concise and factually grounded in the source.`}
+                  ${_noteTopic ? `Create GUIDED NOTES (fill-in-the-blank) about the topic "${_noteTopic}" (no source passage was provided) for a ${effectiveGrade} student. Produce ${pointRange} accurate, widely accepted statements capturing the key concepts, blanking out ONE key term per statement into before/answer/after.` : `Create GUIDED NOTES (fill-in-the-blank) from the following source text for a ${effectiveGrade} student. Produce ${pointRange} statements that capture the most important facts/concepts. In each statement, blank out ONE key term (the single most important word or short phrase). Split each statement into the text BEFORE the blank, the ANSWER (the blanked term), and the text AFTER the blank. Keep statements concise and factually grounded in the source.`}
                   ${_noteTopic ? `Topic: "${_noteTopic}"` : `Source: "${noteSourceText}"`}
                   ${languageDirective}
                   ${standardsDirective}
@@ -11811,7 +11934,8 @@ Return ONLY JSON:
               ${emojiDirective}
               ${dokDirective}
               ${effCustomInstructions ? `TEACHER INSTRUCTIONS: ${effCustomInstructions}` : ''}
-              The "chartType" value and every "iconPrompt" must stay in English (machine id / image-generator input).
+              ${chartDetailInstruction(configOverride.chartOptions)}
+The "chartType" value and every "iconPrompt" must stay in English (machine id / image-generator input).
               Return ONLY a JSON object with this exact shape:
               {
                 "chartType": "reference",
@@ -11848,6 +11972,26 @@ Return ONLY JSON:
               iconPrompt: String((s && s.iconPrompt) || ''),
               iconUrl: '',
           }));
+          if (configOverride.chartOptions) {
+              const { detail, examples, starters, misconceptions } = configOverride.chartOptions;
+              const count = ['key points', 'brief', 'original', 'expanded', 'in depth'].indexOf(detail) + 1;
+              sections.forEach((section, index) => {
+                  if (count) section.bullets = section.bullets.slice(0, count);
+                  const extra = [];
+                  for (const kind of [examples === 'show' && 'worked', starters === 'add' && 'starter', misconceptions === 'add' && 'misconception'].filter(Boolean)) {
+                      const text = rawSections[index]?.[kind];
+                      if (typeof text !== 'string' || !text.trim() || text.length > 500 || /<\/?[a-z][^>]*>/i.test(text)) {
+                          const key = 'resource_nav.adjust.generate_chart_error';
+                          const message = t(key);
+                          throw emptyGenerationError(message && message !== key ? message :
+                            'The chart is missing a requested example or prompt. Try again or change the settings.');
+                      }
+                      extra.push({ kind, text: text.trim(), index: section.bullets.length });
+                      section.bullets.push(text.trim());
+                  }
+                  if (extra.length) section.addedPoints = extra;
+              });
+          }
           content = {
               title: scaffolded.title || sourceTopic || 'Anchor Chart',
               chartType: resolvedChartType,
@@ -11856,8 +12000,10 @@ Return ONLY JSON:
           };
           metaInfo = `${effectiveGrade} - ${resolvedChartType}${usesLocalTextBackend ? ' - Local' : ''}`;
       }
+      if (preferences) content = preferences.finishGeneration(type, content, requestedOptions, t);
       if (!_blankStart && !hasMinimumContent(type, content)) throw emptyGenerationError(emptyResultMessage(t, getDefaultTitle, type));
-      let itemTitle = getDefaultTitle(type);
+      // Use the same noun in the new resource, browser tab and blank confirmation.
+      let itemTitle = _blankStart && type === 'quiz' ? tr('quiz.ui.assessment', 'Assessment') : getDefaultTitle(type);
       if (type === 'simplified') {
           itemTitle = `Adapted Text (${effectiveGrade})`;
       }
@@ -11945,7 +12091,7 @@ Return ONLY JSON:
           // If the audit on screen is the one this run replaced, show the new one.
           setGeneratedContent(prev => prev && prev.type === type && isSameLessonAudit(prev, _auditResourceIds(newItem), generationHistory) ? newItem : prev);
       }
-      const toastTitle = type === 'simplified' ? "Adapted Text" : getDefaultTitle(type);
+      const toastTitle = type === 'simplified' ? "Adapted Text" : itemTitle;
       if (type === 'analysis' && content.analysisIncomplete) {
           addToast(t(content.analysisCoverage ? 'analysis.partial' : 'analysis.incomplete_reason'), content.analysisCoverage ? 'info' : 'warning');
       } else if (_blankStart) {
@@ -12034,6 +12180,98 @@ Return ONLY JSON:
     }
 };
 
+const _FIDELITY_STOPWORDS = new Set([
+  'about','above','after','again','against','being','below','between','could','doing','during',
+  'every','first','found','great','house','large','might','never','other','place','point','right',
+  'shall','should','since','small','sound','still','study','their','there','these','thing','think',
+  'those','three','through','under','until','using','water','where','which','while','world','would',
+  'write','years','young','because','before','people','different','important','without'
+]);
+const _FIDELITY_COMMON_CAPS = new Set([
+  'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday',
+  'January','February','March','April','May','June','July','August','September','October','November','December',
+  'English','Spanish','French','German','Chinese','Arabic','Table','Figure','Section','Chapter','Part','Step','Note'
+]);
+
+function computeAdaptationSourceFidelity(sourceText, adaptedText, options = {}) {
+  const srcRaw = String(sourceText || '').trim();
+  const adpRaw = String(adaptedText || '').trim();
+  if (!srcRaw || !adpRaw) {
+    return { version: 1, status: 'unavailable', reason: 'empty-input', flags: [] };
+  }
+  if (options && options.sameLanguage === false) {
+    return { version: 1, status: 'unavailable', reason: 'cross-language', flags: [] };
+  }
+  const clean = (s) => String(s || '')
+    .replace(/⟦ALLOFLOW_CITATION_\d+⟧/g, ' ')
+    .replace(/\[\[CHART:[\s\S]*?\]\]/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[`*_#>~]/g, ' ');
+  const src = clean(srcRaw);
+  const adp = clean(adpRaw);
+
+  const extractNums = (s) => {
+    const out = new Set();
+    const matches = s.match(/\b\d+(?:[.,]\d+)?(?:%|(?=\b))/g) || [];
+    for (const m of matches) out.add(m.replace(/,/g, ''));
+    return out;
+  };
+  const srcNums = extractNums(src);
+  const adpNums = extractNums(adp);
+  const missingNumbers = [...srcNums].filter(n => !adpNums.has(n)).slice(0, 12);
+  const novelNumbers = [...adpNums].filter(n => !srcNums.has(n)).slice(0, 12);
+
+  const fmt = String((options && options.textFormat) || 'Standard Text');
+  const checkEntities = fmt === 'Standard Text' || fmt === 'Keep Source Format and Tone';
+  const extractMidCaps = (s) => {
+    const out = new Set();
+    const re = /(?:[a-z,;:])\s+([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})?)/g;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      const token = m[1].trim();
+      if (!_FIDELITY_COMMON_CAPS.has(token)) out.add(token);
+    }
+    return out;
+  };
+  const srcLower = src.toLowerCase();
+  const novelEntities = checkEntities
+    ? [...extractMidCaps(adp)].filter(ent => !srcLower.includes(ent.toLowerCase())).slice(0, 10)
+    : [];
+
+  const extractKeyWords = (s) => {
+    const words = (s.toLowerCase().match(/[a-z]{5,}/g) || [])
+      .filter(w => !_FIDELITY_STOPWORDS.has(w));
+    return [...new Set(words)];
+  };
+  const srcWords = extractKeyWords(src);
+  const adpWordSet = new Set(extractKeyWords(adp));
+  let matched = 0;
+  for (const w of srcWords) {
+    if (adpWordSet.has(w) || (w.length >= 6 && [...adpWordSet].some(a => a.startsWith(w.slice(0, 5)) || w.startsWith(a.slice(0, 5))))) {
+      matched++;
+    }
+  }
+  const keyTermOverlap = srcWords.length ? Math.round((matched / srcWords.length) * 100) / 100 : 1;
+
+  const flags = [];
+  if (novelNumbers.length > 0) flags.push('novel-numbers');
+  if (srcNums.size > 0 && missingNumbers.length >= Math.max(2, Math.ceil(srcNums.size * 0.5))) flags.push('missing-numbers');
+  if (novelEntities.length >= 2) flags.push('novel-entities');
+  if (srcWords.length >= 12 && keyTermOverlap < 0.25) flags.push('low-source-overlap');
+
+  return {
+    version: 1,
+    status: flags.length ? 'review-recommended' : 'grounded',
+    flags,
+    numberCountSource: srcNums.size,
+    numberCountAdapted: adpNums.size,
+    missingNumbers,
+    novelNumbers,
+    novelEntities,
+    keyTermOverlap
+  };
+}
+
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.GenDispatcher = {
   handleGenerate,
@@ -12100,7 +12338,8 @@ window.AlloModules.GenDispatcher = {
   resolveGlossaryLanguagePlan,
   stampNativeGlossaryTerms,
   buildNativeGlossaryPrompt,
-  normalizeFaqItems
+  normalizeFaqItems,
+  computeAdaptationSourceFidelity
 };
 
 window.AlloModules.GenDispatcherModule = true;

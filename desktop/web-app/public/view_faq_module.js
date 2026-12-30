@@ -445,7 +445,7 @@ function _ensureFaqViewA11yCss() {
     st.id = 'allo-faq-view-a11y-css';
     st.textContent = ['[data-faq-view] p,[data-faq-view] button,[data-faq-view] textarea,[data-faq-view] [data-faq-audio-group]{line-height:1.5}', '[data-faq-view] button,[data-faq-view] input,[data-faq-view] textarea{touch-action:manipulation;box-sizing:border-box}', '[data-faq-view] :focus-visible{outline:3px solid #0891b2;outline-offset:2px}', '@media(forced-colors:active){[data-faq-view] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-faq-view] button,[data-faq-view] input,[data-faq-view] textarea{border-color:ButtonText!important}}', '@media(prefers-reduced-motion:reduce){[data-faq-view] *{animation:none!important;transition:none!important}}', '@media screen{', '/* Reading themes (tinted & dim) */', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] :where(div,section,article,aside,p,span)[class*="bg-"]:not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]):not([data-faq-sentence="true"]){background-color:var(--allo-rt-surface-raised,#fffdf8)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-cyan-50"],[class*="bg-cyan-100"],[class*="bg-indigo-50"],[class*="bg-emerald-50"],[class*="bg-amber-50"],[class*="bg-rose-50"]):not(button):not([data-faq-sentence="true"]){background-color:var(--allo-rt-surface-muted,#f5efe2)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] :where(h1,h2,h3,h4,p,span,li,label,strong,em,div){color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]),:is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]) *{color:#ffffff!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] button:not([data-faq-sentence="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]){background-color:var(--allo-rt-control,#fffaf0)!important;border-color:var(--allo-rt-border,#94a3b8)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] button:not([data-faq-sentence="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]) *{color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] button[data-faq-sentence="true"]{background-color:transparent!important;border-color:transparent!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] button[data-faq-sentence="true"][data-faq-speaking="true"]{background-color:#facc15!important;color:#000000!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] :is(input:not([type="range"]),textarea){background-color:var(--allo-rt-control,#fffaf0)!important;border-color:var(--allo-rt-border,#64748b)!important;color:var(--allo-rt-fg,#1e293b)!important}', /* Dark theme */
     ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)){color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,p,span)[class*="bg-"]:not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]):not([data-faq-sentence="true"]){background-color:#1e293b!important;border-color:#334155!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-cyan-50"],[class*="bg-cyan-100"],[class*="bg-indigo-50"],[class*="bg-emerald-50"],[class*="bg-amber-50"],[class*="bg-rose-50"]):not(button):not([data-faq-sentence="true"]){background-color:#0f172a!important;border-color:#475569!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,p,span,li,label,strong,em,div){color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(.text-cyan-700,.text-cyan-800,.text-cyan-900){color:#a5f3fc!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(.text-indigo-800,.text-indigo-900,.text-indigo-950){color:#c7d2fe!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(.text-emerald-700,.text-emerald-800){color:#a7f3d0!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(.text-amber-800,.text-amber-900){color:#fde68a!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(.text-rose-700,.text-rose-800,.text-rose-900){color:#fecdd3!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-cyan-700"]){background-color:#0e7490!important;border-color:#22d3ee!important;color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-indigo-700"]){background-color:#4338ca!important;border-color:#818cf8!important;color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-emerald-700"]){background-color:#047857!important;border-color:#34d399!important;color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-amber-700"]){background-color:#b45309!important;border-color:#fbbf24!important;color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]) *{color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:not([data-faq-sentence="true"]):not(:disabled):not([aria-disabled="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]){background-color:#1e293b!important;border-color:#64748b!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:not([data-faq-sentence="true"]):not(:disabled):not([aria-disabled="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]) *{color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):not([data-faq-sentence="true"]){background-color:#0f172a!important;border:1px dashed #475569!important;color:#94a3b8!important;opacity:1!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):not([data-faq-sentence="true"]) *{color:#94a3b8!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) button[data-faq-sentence="true"]{background-color:transparent!important;border-color:transparent!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) button[data-faq-sentence="true"][data-faq-speaking="true"]{background-color:#facc15!important;color:#000000!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is(input:not([type="range"]),textarea){background-color:#0f172a!important;border-color:#64748b!important;color:#f8fafc!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is(input,textarea)::placeholder{color:#cbd5e1!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #67e8f9!important;outline-offset:2px}', /* High contrast theme */
-    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)){color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,p,span)[class*="bg-"]:not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]):not([data-faq-sentence="true"]){background-color:#000000!important;border-color:#ffffff!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,p,span,li,label,strong,em,div){color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4){color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]) *{color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:not([data-faq-sentence="true"]):not(:disabled):not([aria-disabled="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:not([data-faq-sentence="true"]):not(:disabled):not([aria-disabled="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]) *{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):not([data-faq-sentence="true"]){background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):not([data-faq-sentence="true"]) *{color:#cbd5e1!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button[data-faq-sentence="true"]{background-color:transparent!important;border-color:transparent!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) h4 button[data-faq-sentence="true"]{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button[data-faq-sentence="true"][data-faq-speaking="true"]{background-color:#ffff00!important;color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is(input:not([type="range"]),textarea){background-color:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is(input,textarea)::placeholder{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}', '}'].join('\n');
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)){color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,p,span)[class*="bg-"]:not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]):not([data-faq-sentence="true"]){background-color:#000000!important;border-color:#ffffff!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,p,span,li,label,strong,em,div){color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4){color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]) *{color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:not([data-faq-sentence="true"]):not(:disabled):not([aria-disabled="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:not([data-faq-sentence="true"]):not(:disabled):not([aria-disabled="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]) *{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):not([data-faq-sentence="true"]){background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):not([data-faq-sentence="true"]) *{color:#cbd5e1!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button[data-faq-sentence="true"]{background-color:transparent!important;border-color:transparent!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) h2 button[data-faq-sentence="true"]{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button[data-faq-sentence="true"][data-faq-speaking="true"]{background-color:#ffff00!important;color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is(input:not([type="range"]),textarea){background-color:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is(input,textarea)::placeholder{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}', '}'].join('\n');
     document.head.appendChild(st);
   } catch (_) {}
 }
@@ -508,6 +508,29 @@ function faqBuildStudyHtml(opts) {
   var _faqDir = /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:$|[-_])/i.test(_faqLang) ? 'rtl' : 'ltr';
   return '<!DOCTYPE html><html lang="' + esc(_faqLang) + '" dir="' + _faqDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>FAQ Study Sheet: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + p.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + p.text + ';line-height:1.6;background:' + p.bg + '}header{border-bottom:3px solid ' + p.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + p.h1 + '}h2{font-size:15px;margin:0;color:' + p.h2 + '}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + p.muted + '}.card{background:' + p.cardBg + ';border:1px solid ' + p.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}.badge.ok{background:' + p.okBg + ';color:' + p.okText + ';border:1px solid ' + p.okBorder + '}.badge.rev{background:' + p.revBg + ';color:' + p.revText + ';border:1px solid ' + p.revBorder + '}.recall{background:' + p.recallBg + ';border-inline-start:3px solid ' + p.recallBorder + ';padding:8px 10px;border-radius:6px;font-size:13px;margin-bottom:8px;color:' + p.text + '}.ans{background:' + p.ansBg + ';border-inline-start:3px solid ' + p.ansBorder + ';padding:9px 12px;border-radius:6px;font-size:13px;white-space:pre-wrap;color:' + p.text + '}.ev{margin:8px 0 0;padding-top:6px;border-top:1px solid ' + p.evBorder + ';font-size:12px;color:' + p.evText + '}.muted{color:' + p.muted + ';font-size:12px;font-style:italic;margin:6px 0 0}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + p.footerBorder + ';font-size:11px;color:' + p.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#0891b2!important}h1{color:#164e63!important}h2{color:#0f172a!important}.meta,.muted,footer{color:#475569!important}.card{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}.badge.ok{background:#dcfce7!important;color:#166534!important;border-color:#86efac!important}.badge.rev{background:#fef3c7!important;color:#92400e!important;border-color:#fcd34d!important}.recall{background:#eef2ff!important;border-inline-start-color:#4f46e5!important;color:#0f172a!important}.ans{background:#f8fafc!important;border-inline-start-color:#0891b2!important;color:#0f172a!important}.ev{border-top-color:#bae6fd!important;color:#155e75!important}}</style>' + '</head><body><header><h1>&#10067; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Questions:</strong> ' + audit.totalCount + '</span>' + (audit.reviewedCount > 0 ? '<span><strong>Self-Checked:</strong> ' + audit.gotItCount + ' Got it &middot; ' + audit.reviewCount + ' Review again</span>' : '') + '<span><strong>Mode:</strong> ' + (includeAnswers ? 'Full Study Reference' : 'Spoiler-Free Self-Check') + '</span>' + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '</div></header><main>' + (cardsHtml || '<p class="muted">No questions available.</p>') + '</main><footer>Generated by AlloFlow FAQ &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
 }
+function faqBuildPlainText(entries, title) {
+  var list = Array.isArray(entries) ? entries.filter(Boolean) : [];
+  if (!list.length) return '';
+  var lines = [];
+  var heading = String(title || '').trim();
+  if (heading) {
+    lines.push(heading);
+    lines.push('');
+  }
+  list.forEach(function (entry, i) {
+    var faq = entry && entry.faq ? entry.faq : entry;
+    if (!faq || typeof faq !== 'object') return;
+    var q = String(faq.question || '').trim();
+    var a = String(faq.answer || '').trim();
+    var ev = String(faq.evidence || faq.quote || faq.sourceRef || '').trim();
+    if (!q && !a) return;
+    lines.push(i + 1 + '. Q: ' + q);
+    if (a) lines.push('A: ' + a);
+    if (ev) lines.push('Source evidence: ' + ev);
+    lines.push('');
+  });
+  return lines.join('\n').trim();
+}
 var _lazyIcon = function (name) {
   return function (props) {
     var I = typeof window !== 'undefined' && window.AlloIcons && window.AlloIcons[name];
@@ -515,6 +538,7 @@ var _lazyIcon = function (name) {
   };
 };
 var CheckCircle2 = _lazyIcon('CheckCircle2');
+var Copy = _lazyIcon('Copy');
 var Pencil = _lazyIcon('Pencil');
 var ChevronDown = _lazyIcon('ChevronDown');
 var RefreshCw = _lazyIcon('RefreshCw');
@@ -530,6 +554,7 @@ function FaqView(props) {
   var [translationChoice, setTranslationChoice] = React.useState(null);
   var faqMountedRef = React.useRef(true);
   var copyTimerRef = React.useRef(null);
+  var copyAllTimerRef = React.useRef(null);
   var crisisNotice_state = React.useState('');
   var crisisNotice = crisisNotice_state[0];
   var setCrisisNotice = crisisNotice_state[1];
@@ -554,6 +579,10 @@ function FaqView(props) {
         clearTimeout(copyTimerRef.current);
         copyTimerRef.current = null;
       }
+      if (copyAllTimerRef.current) {
+        clearTimeout(copyAllTimerRef.current);
+        copyAllTimerRef.current = null;
+      }
     };
   }, []);
   // Accordion state — which FAQ items are currently expanded.
@@ -569,6 +598,9 @@ function FaqView(props) {
   var copiedFaqIdx_state = React.useState(-1);
   var copiedFaqIdx = copiedFaqIdx_state[0];
   var setCopiedFaqIdx = copiedFaqIdx_state[1];
+  var copiedAllFaq_state = React.useState(false);
+  var copiedAllFaq = copiedAllFaq_state[0];
+  var setCopiedAllFaq = copiedAllFaq_state[1];
   // Search & Active-Recall Self-Check state (student/reading study flow; inert in edit mode).
   var searchQuery_state = React.useState('');
   var searchQuery = searchQuery_state[0];
@@ -898,9 +930,14 @@ function FaqView(props) {
     setSearchQuery('');
     setStudyFilter('all');
     setShowSupportingText(false);
-    setOpenSupportingSet(new Set());
+    setOpenSupportingSet(new Set((visibleFaqEntries || []).flatMap((entry, index) => entry.item?.openEvidence === true ? [index] : [])));
     setTryDrafts({});
     setCrisisNotice('');
+    setCopiedAllFaq(false);
+    if (copyAllTimerRef.current) {
+      clearTimeout(copyAllTimerRef.current);
+      copyAllTimerRef.current = null;
+    }
     setStudyMarks(readStudyMarks(studyStorageKey));
   }, [studyStorageKey]);
   React.useEffect(function () {
@@ -1177,7 +1214,7 @@ function FaqView(props) {
         },
         "aria-disabled": unavailable,
         "aria-busy": busy,
-        className: 'min-h-11 min-w-11 max-w-full inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md text-xs font-bold border aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors motion-reduce:transition-none ' + (status === 'ready' ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : status === 'stale' || status === 'corrupt' ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'),
+        className: 'min-h-11 min-w-11 max-w-full inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md text-xs font-bold border aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors motion-reduce:transition-none ' + (status === 'ready' ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100' : status === 'stale' || status === 'corrupt' ? 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'),
         title: name + ' ' + entry.text.slice(0, 90),
         "aria-label": name
       }, busy ? /*#__PURE__*/React.createElement(RefreshCw, {
@@ -1241,6 +1278,7 @@ function FaqView(props) {
   };
   var handleAddFaqItem = function () {
     if (!canMutateFaqList) return;
+    var nextIdx = faqItems.length;
     var blank = leveledTextLanguage !== 'English' ? {
       question: '',
       answer: '',
@@ -1252,6 +1290,12 @@ function FaqView(props) {
     };
     replaceFaqList(faqItems.concat([blank]), null);
     announceFaq(label('faq.added_sr', 'Added new question.'));
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(function () {
+        var inputs = faqRootRef.current?.querySelectorAll('[data-faq-edit-question]');
+        (inputs?.[nextIdx] || inputs?.[inputs.length - 1])?.focus();
+      });
+    }
   };
   var handleRemoveFaqItem = function (idx) {
     if (!canMutateFaqList || idx < 0 || idx >= faqItems.length) return;
@@ -1265,6 +1309,19 @@ function FaqView(props) {
       after: JSON.stringify(nextList)
     });
     announceFaq(label('faq.removed_sr', 'Removed question.'));
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(function () {
+        var root = faqRootRef.current;
+        if (!root) return;
+        var undoBtn = root.querySelector('[data-faq-undo]');
+        if (undoBtn) {
+          undoBtn.focus();
+          return;
+        }
+        var inputs = root.querySelectorAll('[data-faq-edit-question]');
+        (inputs[Math.min(idx, inputs.length - 1)] || root.querySelector('[data-faq-add-first]') || root.querySelector('[data-faq-add]'))?.focus();
+      });
+    }
   };
   var handleMoveFaqItem = function (idx, delta) {
     if (!canMutateFaqList) return;
@@ -1284,6 +1341,30 @@ function FaqView(props) {
     nextList.splice(insertAt, 0, lastRemovedFaq.item);
     replaceFaqList(nextList, null);
     announceFaq(label('faq.restored_sr', 'Restored removed question.'));
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(function () {
+        var inputs = faqRootRef.current?.querySelectorAll('[data-faq-edit-question]');
+        (inputs?.[insertAt] || inputs?.[inputs.length - 1])?.focus();
+      });
+    }
+  };
+  var handleFaqHorizontalGroupKey = function (e, selector) {
+    if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+    var btns = Array.from(e.currentTarget.querySelectorAll(selector)).filter(function (b) {
+      return !b.disabled;
+    });
+    var cur = btns.indexOf(e.target);
+    if (cur < 0 || btns.length < 2) return;
+    var rtl = false;
+    try {
+      rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    } catch (_) {
+      rtl = false;
+    }
+    var nextIdx = e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1 : (cur + (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1) + btns.length) % btns.length;
+    e.preventDefault();
+    btns[nextIdx]?.focus();
   };
   // PASS 1: precompute sentence index ranges over rawFaqItems (matching
   // handleSpeak's unfiltered 'faq-active' queue) and project them onto
@@ -1367,6 +1448,63 @@ function FaqView(props) {
     if (typeof setIsPlaying === 'function') setIsPlaying(false);
     if (typeof setPlayingContentId === 'function') setPlayingContentId(null);
   };
+  var handleCopyAllFaq = function () {
+    var sourceEntries = filteredFaqEntries.length > 0 ? filteredFaqEntries : faqItems;
+    var full = faqBuildPlainText(sourceEntries, generatedContent?.title || '');
+    if (!full) return;
+    var onAllCopied = function () {
+      if (!faqMountedRef.current) return;
+      setCopiedAllFaq(true);
+      announceFaq(label('faq.copied_all_sr', 'Copied all questions and answers to clipboard.'));
+      if (typeof props.addToast === 'function') {
+        try {
+          props.addToast(label('faq.copied_all_toast', 'Copied Q&A to clipboard.'), 'success');
+        } catch (_) {}
+      }
+      if (copyAllTimerRef.current) clearTimeout(copyAllTimerRef.current);
+      copyAllTimerRef.current = setTimeout(function () {
+        copyAllTimerRef.current = null;
+        if (faqMountedRef.current) setCopiedAllFaq(false);
+      }, 2000);
+    };
+    var execCopyAll = function () {
+      var ta = null;
+      try {
+        if (typeof document !== 'undefined' && document.body) {
+          ta = document.createElement('textarea');
+          ta.value = full;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          if (typeof document.execCommand === 'function' && document.execCommand('copy')) onAllCopied();
+        }
+      } catch (_) {} finally {
+        try {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        } catch (_) {}
+      }
+    };
+    var navCopyAll = function () {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        Promise.resolve(navigator.clipboard.writeText(full)).then(onAllCopied).catch(execCopyAll);
+      } else {
+        execCopyAll();
+      }
+    };
+    if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      Promise.resolve(window.alloCopyText(full)).then(function (ok) {
+        if (ok) {
+          onAllCopied();
+          return;
+        }
+        navCopyAll();
+      }).catch(navCopyAll);
+    } else {
+      navCopyAll();
+    }
+  };
   var handlePlayAllFaq = function (e) {
     if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
     if (isFaqAudioPlaying) {
@@ -1409,7 +1547,7 @@ function FaqView(props) {
     ref: faqRootRef,
     "data-faq-view": true,
     className: "space-y-6"
-  }, /*#__PURE__*/React.createElement("span", {
+  }, isTeacherMode && !isEditingFaq && props.adjustmentPanel, /*#__PURE__*/React.createElement("span", {
     className: "sr-only",
     role: "status",
     "aria-live": "polite",
@@ -1424,7 +1562,7 @@ function FaqView(props) {
     "aria-atomic": "true",
     className: "rounded-lg border border-cyan-200 bg-cyan-50 p-3 text-sm text-cyan-900"
   }, audioNotice), isPlaying && playingContentId === 'faq-active' && /*#__PURE__*/React.createElement("div", {
-    className: "sticky top-0 z-20 bg-white/95 backdrop-blur shadow-sm rounded-lg p-3 mb-4 border border-cyan-100 flex items-center justify-between animate-in motion-reduce:animate-none fade-in slide-in-from-top-2",
+    className: "no-print print:hidden sticky top-0 z-20 bg-white/95 backdrop-blur shadow-sm rounded-lg p-3 mb-4 border border-cyan-100 flex items-center justify-between animate-in motion-reduce:animate-none fade-in slide-in-from-top-2",
     "aria-busy": isGeneratingAudio
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-3",
@@ -1463,7 +1601,7 @@ function FaqView(props) {
     className: "w-16 min-h-11 bg-transparent rounded-lg cursor-pointer accent-cyan-600"
   }), /*#__PURE__*/React.createElement("span", {
     "data-faq-speed-value": "true",
-    className: "text-xs font-bold text-slate-700 tabular-nums min-w-[2.5em] text-right"
+    className: "text-xs font-bold text-slate-700 tabular-nums min-w-[2.5em] text-end"
   }, Number(voiceSpeed || 1).toFixed(1), "×")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": t('common.stop') || 'Stop',
@@ -1476,7 +1614,7 @@ function FaqView(props) {
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-bold text-xs uppercase px-1"
   }, label('common.stop', 'Stop'))))), isTeacherMode && /*#__PURE__*/React.createElement("div", {
-    className: "bg-cyan-50 p-4 rounded-lg border border-cyan-100 mb-6 flex justify-between items-center flex-wrap gap-4",
+    className: "no-print print:hidden bg-cyan-50 p-4 rounded-lg border border-cyan-100 mb-6 flex justify-between items-center flex-wrap gap-4",
     "data-help-key": "faq_goal_panel"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-cyan-800 max-w-xl"
@@ -1537,7 +1675,7 @@ function FaqView(props) {
   }), isEditingFaq ? t('common.done_editing') || 'Done Editing' : t('faq.edit') || 'Edit FAQ'))),
   // Show all / Hide all + Play all + Self-Check & Search controls (only when not editing — teacher needs everything visible to edit)
   !isEditingFaq && faqItems.length > 0 && /*#__PURE__*/React.createElement("div", {
-    className: "space-y-2 mb-2"
+    className: "no-print print:hidden space-y-2 mb-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
   }, filteredFaqEntries.length > 0 && /*#__PURE__*/React.createElement("button", {
@@ -1584,6 +1722,7 @@ function FaqView(props) {
   }, "📎 "), showSupportingText ? label('faq.hide_supporting_text', 'Hide supporting text') : label('faq.show_supporting_text', 'Show supporting text')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-faq-study-mode": true,
+    "data-faq-self-test": "true",
     "aria-pressed": studyMode,
     title: studyMode ? label('faq.study_mode_off_tip', 'Exit Self-Check Mode to browse questions normally') : label('faq.study_mode_tip', 'Hide answers so you can recall them first, then mark Got it or Review again'),
     onClick: function () {
@@ -1594,13 +1733,26 @@ function FaqView(props) {
         } else {
           setStudyFilter('all');
         }
+        announceFaq(next ? label('faq.study_mode_on_sr', 'Self-test mode on. Answers are hidden until revealed.') : label('faq.study_mode_off_sr', 'Self-test mode off.'));
         return next;
       });
     },
     className: `min-h-11 px-3 py-1 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 ${studyMode ? 'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50'}`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, studyMode ? '✓ ' : '🧠 '), studyMode ? label('faq.study_mode_on', 'Self-Check On') : label('faq.study_mode', 'Self-Check Mode')), isTeacherMode && !isEditingFaq && hideFaqTranslationsForStudents && /*#__PURE__*/React.createElement("span", {
+  }, studyMode ? '✓ ' : '🧠 '), studyMode ? label('faq.study_mode_on', 'Self-Check On') : label('faq.study_mode', 'Self-Check Mode')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-faq-copy": "true",
+    disabled: filteredFaqEntries.length === 0,
+    title: label('faq.copy_all_tip', 'Copy visible questions and answers as plain text'),
+    onClick: handleCopyAllFaq,
+    className: "min-h-11 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600"
+  }, copiedAllFaq ? /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "✓") : /*#__PURE__*/React.createElement(Copy, {
+    size: 14,
+    "aria-hidden": "true"
+  }), ' ', copiedAllFaq ? label('common.copied_short', 'Copied') : label('faq.copy_qa', 'Copy Q&A')), isTeacherMode && !isEditingFaq && hideFaqTranslationsForStudents && /*#__PURE__*/React.createElement("span", {
     "data-faq-translations-locked": "true",
     className: "inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-900"
   }, label('quiz.ui.translations_hidden_from_students', 'Translations hidden from students')), canToggleFaqTranslations && /*#__PURE__*/React.createElement("button", {
@@ -1664,7 +1816,7 @@ function FaqView(props) {
     className: "relative flex-1 min-w-[11rem] max-w-xs"
   }, /*#__PURE__*/React.createElement("input", {
     type: "search",
-    "data-faq-search": true,
+    "data-faq-search": "true",
     value: searchQuery,
     onChange: function (e) {
       setSearchQuery(e.target.value);
@@ -1688,6 +1840,7 @@ function FaqView(props) {
     "data-faq-search-clear": true,
     onClick: function () {
       setSearchQuery('');
+      faqRootRef.current?.querySelector('[data-faq-search]')?.focus();
     },
     "aria-label": label('faq.clear_search', 'Clear search'),
     style: {
@@ -1697,14 +1850,19 @@ function FaqView(props) {
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "✕"))), /*#__PURE__*/React.createElement("span", {
-    className: "text-xs text-slate-600 italic ml-1"
+    className: "text-xs text-slate-600 italic ms-1"
   }, label('faq.disclosure_tip', 'Select Play all to listen straight through, or select any question or answer sentence to start there.'))), studyMode && /*#__PURE__*/React.createElement("div", {
     "data-faq-study-bar": true,
     className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap items-center gap-1.5"
+    className: "flex flex-wrap items-center gap-1.5",
+    role: "group",
+    "aria-label": label('faq.study_mode', 'Self-Check Mode'),
+    onKeyDown: function (e) {
+      handleFaqHorizontalGroupKey(e, 'button[data-faq-study-filter]');
+    }
   }, /*#__PURE__*/React.createElement("span", {
-    className: "text-xs font-bold text-indigo-900 mr-1",
+    className: "text-xs font-bold text-indigo-900 me-1",
     role: "status",
     "aria-live": "polite"
   }, label('faq.study_progress', 'Checked {done} of {total}').replace('{done}', String(reviewedCount)).replace('{total}', String(faqItems.length))), [['all', label('faq.filter_all', 'All') + ' (' + faqItems.length + ')'], ['review', label('faq.filter_review', 'Review again') + ' (' + reviewCount + ')'], ['got-it', label('faq.filter_got_it', 'Got it') + ' (' + gotItCount + ')']].map(function (pair) {
@@ -1723,7 +1881,10 @@ function FaqView(props) {
   })), reviewedCount > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-faq-study-reset": true,
-    onClick: clearStudyMarks,
+    onClick: function () {
+      clearStudyMarks();
+      faqRootRef.current?.querySelector('[data-faq-study-filter="all"]')?.focus();
+    },
     className: "min-h-11 px-2.5 py-1 rounded-full text-xs font-semibold text-indigo-800 hover:bg-indigo-100 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, label('faq.reset_checks', 'Reset checks'))), normalizedQuery && /*#__PURE__*/React.createElement("p", {
     role: "status",
@@ -1760,6 +1921,11 @@ function FaqView(props) {
     onClick: function () {
       setSearchQuery('');
       setStudyFilter('all');
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(function () {
+          (faqRootRef.current?.querySelector('[data-faq-search]') || faqRootRef.current?.querySelector('[data-faq-study-filter="all"]') || faqRootRef.current?.querySelector('button[aria-expanded]'))?.focus();
+        });
+      }
     },
     className: "min-h-11 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-cyan-800 border border-cyan-300 hover:bg-cyan-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600"
   }, label('faq.clear_filters', 'Show all questions'))), isTeacherMode && isEditingFaq && typeof handleFaqChange === 'function' && (hasFaqTranslations || hideFaqTranslationsForStudents) && /*#__PURE__*/React.createElement("div", {
@@ -1811,6 +1977,7 @@ function FaqView(props) {
           flex: '1 1 12rem'
         }
       }, isEditingFaq ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("textarea", {
+        "data-faq-edit-question": idx,
         "aria-label": t('faq.edit_question') || 'Edit FAQ question',
         value: faq.question ?? '',
         onChange: e => {
@@ -1829,7 +1996,7 @@ function FaqView(props) {
         rows: getRows(faq.question_en || ''),
         placeholder: t('common.placeholder_question_trans')
       })), /*#__PURE__*/React.createElement("div", {
-        className: "bg-slate-50 p-3 rounded border-l-4 border-cyan-400 text-slate-600 text-sm space-y-2"
+        className: "bg-slate-50 p-3 rounded border-s-4 border-cyan-400 text-slate-600 text-sm space-y-2"
       }, /*#__PURE__*/React.createElement("textarea", {
         "aria-label": t('faq.edit_answer') || 'Edit FAQ answer',
         value: faq.answer ?? '',
@@ -1860,7 +2027,7 @@ function FaqView(props) {
         placeholder: t('common.placeholder_answer_trans')
       })))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
         className: "flex flex-wrap items-center gap-2"
-      }, /*#__PURE__*/React.createElement("h4", {
+      }, /*#__PURE__*/React.createElement("h2", {
         className: "font-bold text-slate-800 text-lg mb-1 leading-relaxed flex-1 min-w-0"
       }, qSentencesForCount.map((s, sIdx) => {
         const currentGlobalIdx = qBase + sIdx;
@@ -1911,7 +2078,7 @@ function FaqView(props) {
       }), "(", bt(faq.question_en), ")"), /*#__PURE__*/React.createElement("div", {
         id: `faq-answer-${idx}`,
         hidden: !isExpanded,
-        className: "bg-slate-50 p-3 rounded border-l-4 border-cyan-400 text-slate-600 text-sm leading-relaxed animate-in motion-reduce:animate-none fade-in slide-in-from-top-1 duration-200"
+        className: "bg-slate-50 p-3 rounded border-s-4 border-cyan-400 text-slate-600 text-sm leading-relaxed animate-in motion-reduce:animate-none fade-in slide-in-from-top-1 duration-200"
       }, isExpanded && studyMode && tryDrafts[idx] && tryDrafts[idx].trim() && /*#__PURE__*/React.createElement("div", {
         "data-faq-try-compare": idx,
         className: "mb-2.5 rounded-md border border-indigo-200 bg-indigo-50/70 px-2.5 py-1.5 text-xs text-indigo-950"
@@ -1919,7 +2086,7 @@ function FaqView(props) {
         className: "font-bold"
       }, label('faq.your_recall', 'Your recall'), ":"), " ", tryDrafts[idx]), isExpanded && (() => {
         const aSentences = splitTextToSentences(faq.answer || '').filter(s => s && s.trim().length > 0);
-        return aSentences.map((s, sIdx) => {
+        const readings = aSentences.map((s, sIdx) => {
           const currentGlobalIdx = aBase + sIdx;
           const isActive = isPlaying && playingContentId === 'faq-active' && activeSentenceIdx === currentGlobalIdx;
           return /*#__PURE__*/React.createElement("button", {
@@ -1937,6 +2104,21 @@ function FaqView(props) {
             }
           }, renderFaqSentence(s), " ");
         });
+        const lead = faq.answerLead;
+        if (![1, 2].includes(lead) || lead >= readings.length || normalizedQuery || idx === currentlyReadingFaqIdx) return readings;
+        return /*#__PURE__*/React.createElement(React.Fragment, null, readings.slice(0, lead), /*#__PURE__*/React.createElement("details", {
+          "data-faq-more": idx,
+          className: "mt-1",
+          onKeyDown: function (e) {
+            if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.open = false;
+            e.currentTarget.querySelector('summary')?.focus();
+          }
+        }, /*#__PURE__*/React.createElement("summary", {
+          className: "min-h-11 cursor-pointer rounded-md py-3 font-semibold text-cyan-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600"
+        }, label('resource_nav.adjust.full_answer', 'Read the rest of the answer')), readings.slice(lead)));
       })(), isExpanded && (faq.evidence || faq.quote || faq.sourceRef) && /*#__PURE__*/React.createElement("p", {
         "data-faq-evidence": idx,
         className: "mt-2 pt-2 border-t border-cyan-200 text-xs text-cyan-900 bg-cyan-50/70 rounded px-2.5 py-1.5"
@@ -1959,11 +2141,14 @@ function FaqView(props) {
       })(), isExpanded && !effectiveHideFaqTranslations && faq.answer_en && /*#__PURE__*/React.createElement("p", _extends({}, _faqTranslationAttributes(generatedContent), {
         className: "text-xs text-slate-600 mt-2 pt-2 border-t border-slate-200 italic"
       }), "(", bt(faq.answer_en), ")"), isExpanded && /*#__PURE__*/React.createElement("div", {
-        className: "mt-2 flex flex-wrap items-center justify-between gap-2"
+        className: "no-print print:hidden mt-2 flex flex-wrap items-center justify-between gap-2"
       }, studyMode ? /*#__PURE__*/React.createElement("div", {
         className: "flex flex-wrap items-center gap-1.5",
         role: "group",
-        "aria-label": label('faq.self_check_group', 'Mark how well you know this answer')
+        "aria-label": label('faq.self_check_group', 'Mark how well you know this answer'),
+        onKeyDown: function (e) {
+          handleFaqHorizontalGroupKey(e, 'button');
+        }
       }, /*#__PURE__*/React.createElement("button", {
         type: "button",
         "data-faq-mark-got-it": idx,
@@ -2047,7 +2232,7 @@ function FaqView(props) {
         "aria-expanded": isExpanded,
         "aria-controls": `faq-answer-${idx}`,
         "aria-label": (isExpanded ? label('faq.collapse_answer_named', 'Hide answer: {question}') : label('faq.expand_answer_named', 'Show answer: {question}')).replace('{question}', () => faqQuestionName(faq) || label('faq.audio_item', 'FAQ') + ' ' + (idx + 1)),
-        className: "shrink-0 mt-2 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus-visible:ring-2 focus-visible:ring-cyan-600"
+        className: "no-print print:hidden shrink-0 mt-2 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus-visible:ring-2 focus-visible:ring-cyan-600"
       }, /*#__PURE__*/React.createElement("span", {
         className: "text-xs font-semibold"
       }, isExpanded ? label('faq.hide_answer_action', 'Hide answer') : label('faq.show_answer_action', 'Show answer')), /*#__PURE__*/React.createElement(ChevronDown, {
@@ -2065,7 +2250,8 @@ FaqView.helpers = {
   faqAuditStudy: faqAuditStudy,
   faqFindSupportingText: faqFindSupportingText,
   faqResolveSourceText: faqResolveSourceText,
-  faqBuildStudyHtml: faqBuildStudyHtml
+  faqBuildStudyHtml: faqBuildStudyHtml,
+  faqBuildPlainText: faqBuildPlainText
 };
 
   window.AlloModules = window.AlloModules || {};

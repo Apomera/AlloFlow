@@ -4,9 +4,82 @@
 // and hands chain words straight into Phonics Maker (AlloPacketHandoff.redirectDraft) or Spelling Studio.
 (function (root) {
   'use strict';
+  var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
+
+  var STORE_KEY = 'alloflow-chain-teach-firmup/1';
+  var FIRMUP_KIND = 'alloflow-chain-firmup/1';
+  var DEFAULT_MOVE_ON_DAYS = 2;
 
   var MAX_CHAIN = 16;
   var GRAPHEME_RE = /(?:igh|tch|dge|eigh|ough|qu|sh|ch|th|wh|ph|ck|ng|ai|ay|ee|ea|oa|oe|oo|ou|ow|oi|oy|au|aw|ar|er|ir|or|ur|kn|wr|mb|[a-z])/gi;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7'
+  };
+
+  function isCvdActive(doc, opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+
+  function prefersReducedMotion(win) {
+    try {
+      return !!(win && typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(win, node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion(win) ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  function svgEl(doc, tag, attrs, text) {
+    var el = doc.createElementNS(SVG_NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+    if (text != null) el.textContent = String(text);
+    return el;
+  }
+
+  function buildChainCvdLegendSvg(doc, diffKind) {
+    var svg = svgEl(doc, 'svg', {
+      viewBox: '0 0 460 34',
+      width: '100%',
+      height: '34',
+      preserveAspectRatio: 'xMinYMid meet',
+      role: 'img',
+      'aria-label': 'Okabe-Ito colorblind-safe word-chain cue key: unchanged sound solid blue, swapped sound dashed vermillion, added sound double green, hidden sound dotted orange',
+      'class': 'wc-cvd-svg',
+      'data-cvd-palette': 'okabe-ito',
+      'data-diff-kind': String(diffKind || 'swap')
+    });
+    var items = [
+      { x: 4, fill: '#E6F4FA', stroke: OKABE_ITO.blue, dash: '', label: 'Same', sym: '=' },
+      { x: 112, fill: '#FFF0E6', stroke: OKABE_ITO.vermillion, dash: '4 2', label: 'Swap', sym: '★' },
+      { x: 222, fill: '#E6F7F2', stroke: OKABE_ITO.green, dash: '6 1.5', label: 'Add', sym: '+' },
+      { x: 332, fill: '#FFF8E1', stroke: OKABE_ITO.orange, dash: '2 2', label: 'Hidden', sym: '?' }
+    ];
+    items.forEach(function (it) {
+      var attrs = { x: it.x, y: 5, width: 22, height: 22, rx: 4, fill: it.fill, stroke: it.stroke, 'stroke-width': 2.2 };
+      if (it.dash) attrs['stroke-dasharray'] = it.dash;
+      svg.appendChild(svgEl(doc, 'rect', attrs));
+      svg.appendChild(svgEl(doc, 'text', { x: it.x + 11, y: 20, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: '#111111' }, it.sym));
+      svg.appendChild(svgEl(doc, 'text', { x: it.x + 28, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#111111' }, it.label));
+    });
+    return svg;
+  }
 
   var PRESETS = [
     {
@@ -31,40 +104,50 @@
     }
   ];
 
-  function cleanStr(v, max) {
-    return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 200);
-  }
+  function cleanStr(v, max) { return CORE.cleanStr(v, max || 200); }
+  function escHtml(v) { return CORE.escHtml(v); }
+  function todayIso(now) { return CORE.todayIso(now); }
+  function localIso(now) { return CORE.localIso(now); }
+  function cleanCodeName(raw) { return CORE.cleanCodeName(raw); }
+  function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw); }
 
-  function escHtml(v) {
-    return String(v == null ? '' : v)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
-  function todayIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-
-  function localIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return todayIso(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
-  }
-
-  function cleanCodeName(raw) {
-    var t = String(raw == null ? '' : raw);
-    try { t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { t = t.replace(/[^\w .-]+/g, ''); }
-    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
-  }
-
-  function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[\r\n,;]+/).map(cleanCodeName).filter(Boolean);
-    var out = [];
-    for (var i = 0; i < parts.length && out.length < 6; i++) {
-      if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
+  var chainFirmUp = CORE.createFirmUpQueueHelpers({
+    storeKey: STORE_KEY,
+    kind: FIRMUP_KIND,
+    mode: 'items',
+    defaultMoveOnDays: DEFAULT_MOVE_ON_DAYS,
+    keyOf: function (entry) { return cleanStr(entry && (entry.nextWord || entry.word || ''), 48).toLowerCase(); },
+    normalizeEntry: function (item, k, normalizeDays) {
+      var w = cleanStr(item.word || item.nextWord || '', 48);
+      if (!w) return null;
+      var key = w.toLowerCase();
+      return {
+        key: key,
+        record: {
+          word: w,
+          prevWord: cleanStr(item.prevWord || '', 48),
+          firstTryDays: normalizeDays(item.firstTryDays),
+          active: item.active !== false
+        }
+      };
+    },
+    formatQueued: function (entry) {
+      return {
+        word: cleanStr(entry.nextWord || entry.word || '', 48),
+        prevWord: cleanStr(entry.prevWord || '', 48),
+        firstTryDays: [],
+        active: true
+      };
+    },
+    toActiveEntry: function (rec) {
+      return { word: rec.word, prevWord: rec.prevWord || '' };
     }
-    return out.length ? out : ['SmallGroup'];
-  }
+  });
+  var normalizeFirmUpStore = chainFirmUp.normalizeFirmUpStore;
+  var applyOutcomesToFirmUp = chainFirmUp.applyOutcomesToFirmUp;
+  var activeFirmUpEntries = chainFirmUp.activeFirmUpEntries;
+  var loadFirmUpStore = chainFirmUp.loadFirmUpStore;
+  var saveFirmUpStore = chainFirmUp.saveFirmUpStore;
 
   function splitGraphemes(word) {
     var clean = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
@@ -142,12 +225,7 @@
     try { return decodeURIComponent(m[1]); } catch (_) { return ''; }
   }
 
-  function csvCell(v) {
-    var s = String(v == null ? '' : v);
-    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
-    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-    return s;
-  }
+  function csvCell(v) { return CORE.csvCell(v); }
 
   function buildChainResultCsv(summary, opts) {
     var o = opts || {};
@@ -196,27 +274,44 @@
     var list = Array.isArray(words) ? words : [];
     var title = cleanStr(o.title || 'Word Chain Script & Cut-Apart Tiles', 120);
     var learners = parseLearnerCodes(o.learners).join(', ');
+    var useCvd = !!o.cvdPalette;
     var uniqueTiles = [];
     var seen = Object.create(null);
     var rowsHtml = list.map(function (w, idx) {
       var diff = computeChainDiff(idx === 0 ? '' : list[idx - 1], w);
       diff.nextTiles.forEach(function (t) { if (!seen[t]) { seen[t] = true; uniqueTiles.push(t); } });
-      return '<tr><td class="num">' + (idx + 1) + '</td><td><strong>' + escHtml(w) + '</strong></td><td>' +
-        escHtml(diff.nextTiles.join(' · ')) + '</td><td>' + escHtml(diff.summary) + '</td></tr>';
+      var kindTag = diff.kind === 'start' ? '[START] ' : (diff.kind === 'add' ? '[+ADD] ' : (diff.kind === 'delete' ? '[−DEL] ' : (diff.kind === 'swap' ? '[★SWAP] ' : '')));
+      return '<tr class="kind-' + escHtml(diff.kind) + '"><td class="num">' + (idx + 1) + '</td><td><strong>' + escHtml(w) + '</strong></td><td>' +
+        escHtml(diff.nextTiles.join(' · ')) + '</td><td><span class="diff-tag">' + escHtml(kindTag) + '</span>' + escHtml(diff.summary) + '</td></tr>';
     }).join('\n');
     var tilesHtml = uniqueTiles.map(function (t) {
       return '<span class="cut-tile">' + escHtml(t) + '</span>';
     }).join(' ');
+    var cvdCss = useCvd
+      ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}' +
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}' +
+        ':root[data-cvd-palette="okabe-ito"] th{background:#E6F4FA;border-color:#0072B2;color:#003B5C}' +
+        ':root[data-cvd-palette="okabe-ito"] tr.kind-swap td{border-left:4px dashed #D55E00}' +
+        ':root[data-cvd-palette="okabe-ito"] tr.kind-add td{border-left:4px solid #009E73}' +
+        ':root[data-cvd-palette="okabe-ito"] tr.kind-delete td{border-left:4px dotted #E69F00}' +
+        ':root[data-cvd-palette="okabe-ito"] .cut-tile{border:2.5px dashed #0072B2;background:#F5FAFD;color:#003B5C}' +
+        ':root[data-cvd-palette="okabe-ito"] .diff-tag{color:#D55E00;font-weight:800}'
+      : '';
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:20px auto;max-width:780px;line-height:1.45}' +
       'h1{font-size:1.3rem;margin:0 0 4px}h2{font-size:1.05rem;margin:16px 0 8px}.meta{font-size:.88rem;color:#333;margin:0 0 12px}' +
       'table{width:100%;border-collapse:collapse;margin-bottom:16px}th,td{border:1px solid #333;padding:7px 9px;text-align:left}th{background:#eef3f1}.num{width:2.2rem;text-align:center;font-weight:700}' +
       '.tiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cut-tile{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 10px;border:2px dashed #124e45;border-radius:8px;font-size:1.25rem;font-weight:800}' +
-      '@media print{body{margin:10px}}</style>\n' +
+      '.diff-tag{font-weight:700}:focus-visible{outline:3px solid #124e45;outline-offset:2px}' +
+      cvdCss +
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors: active){body,table,th,td,article,section,div,span{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
+      '@media (forced-colors:active){:focus-visible{outline:3px solid Highlight;outline-offset:2px}}' +
+      '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div,.cut-tile{border-color:#000;background:#fff;color:#000}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code names:</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Chain length:</strong> ' + list.length + ' words &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + '</p>\n' +
@@ -228,25 +323,100 @@
       '</body>\n</html>\n';
   }
 
-  function downloadBlob(doc, win, fileName, text, mime) {
-    var url = win.URL && typeof win.URL.createObjectURL === 'function'
-      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
-    if (!url) return false;
-    var a = doc.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-    return true;
+  function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
+
+  function mergeFirmUpStores(cur, inc) {
+    var base = normalizeFirmUpStore(cur);
+    var other = normalizeFirmUpStore(inc);
+    Object.keys(other.items).forEach(function (k) {
+      if (!base.items[k]) base.items[k] = other.items[k];
+      else {
+        var days = Array.from(new Set((base.items[k].firstTryDays || []).concat(other.items[k].firstTryDays || []))).sort();
+        base.items[k] = Object.assign({}, base.items[k], {
+          firstTryDays: days,
+          active: days.length >= base.moveOnDays ? false : (base.items[k].active || other.items[k].active)
+        });
+      }
+    });
+    return base;
   }
 
   function mount(doc, win) {
     if (!doc || !doc.getElementById('wc-start')) return;
     var $ = function (id) { return doc.getElementById(id); };
     var presetSel = $('wc-preset');
+    var storage = null;
+    try { storage = win && win.localStorage ? win.localStorage : null; } catch (_) { storage = null; }
+    var firmUpStore = loadFirmUpStore(storage);
+    var firmUpCtrl = null;
+    var cvdPalette = isCvdActive(doc);
+
+    function ensureSrStatus() {
+      var node = $('wc-sr-status');
+      if (!node && doc && doc.body) {
+        node = doc.createElement('div');
+        node.id = 'wc-sr-status';
+        node.className = 'sr-only';
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+        doc.body.appendChild(node);
+      }
+      return node;
+    }
+
+    function announce(msg) {
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = msg == null ? '' : String(msg);
+    }
+
+    function applyCvdPalette(on) {
+      cvdPalette = !!on;
+      if (doc && doc.documentElement) {
+        if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('wc-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+        btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      }
+    }
+
+    function mountCvdToggle() {
+      if ($('wc-cvd-toggle')) return $('wc-cvd-toggle');
+      var host = ($('wc-board-toggle') && $('wc-board-toggle').parentNode) || $('wc-setup');
+      if (!host) return null;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.id = 'wc-cvd-toggle';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      btn.addEventListener('click', function () {
+        applyCvdPalette(!cvdPalette);
+        if (state && state.idx < state.diffs.length) renderLive();
+        announce(cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+      });
+      host.appendChild(btn);
+      applyCvdPalette(cvdPalette);
+      return btn;
+    }
+
+    ensureSrStatus();
+    mountCvdToggle();
+
+    function renderFirmUpBanner() {
+      var banner = $('wc-firmup-banner');
+      var txt = $('wc-firmup-text');
+      if (!banner || !txt) return;
+      var entries = activeFirmUpEntries(firmUpStore);
+      if (!entries.length) { banner.hidden = true; return; }
+      txt.textContent = entries.length + ' word-chain swap' + (entries.length === 1 ? '' : 's') +
+        ' waiting for a 1-minute firm-up: ' + entries.slice(0, 6).map(function (e) { return e.word; }).join(', ') + '.';
+      banner.hidden = false;
+    }
 
     PRESETS.forEach(function (p) {
       var opt = doc.createElement('option');
@@ -292,15 +462,45 @@
       if (!found) return;
       $('wc-words').value = found.words.join(', ');
       updateHint();
+      announce('Loaded preset: ' + found.title + '.');
     });
     $('wc-words').addEventListener('input', updateHint);
 
-    // Pre-fill from #learners= & #words= handoffs, scrubbing hash immediately
+    var diBuilder = (win && win.AlloPacketDiBuilder) || (root && root.AlloPacketDiBuilder) || null;
+    if (diBuilder && $('wc-custom-builder') && $('wc-gen-build') && $('wc-gen-next')) {
+      var wcGenSeed = 20261218;
+      var runChainGen = function (nextVar) {
+        if (nextVar) wcGenSeed += 1;
+        var res = diBuilder.buildWordChain({
+          startWord: $('wc-gen-start') ? $('wc-gen-start').value : '',
+          targetGraphemes: $('wc-gen-targets') ? $('wc-gen-targets').value : '',
+          focus: $('wc-gen-focus') ? $('wc-gen-focus').value : 'any',
+          mode: $('wc-gen-mode') ? $('wc-gen-mode').value : 'chain',
+          length: $('wc-gen-length') ? $('wc-gen-length').value : 8,
+          seed: wcGenSeed
+        });
+        if (!res || !Array.isArray(res.words) || res.words.length < 2) {
+          if ($('wc-gen-status')) $('wc-gen-status').textContent = 'Could not build a chain with those filters. Try clearing the starting word or target letters.';
+          return;
+        }
+        presetSel.value = '__custom__';
+        $('wc-words').value = res.words.join(', ');
+        $('wc-words').dispatchEvent(new win.Event('input', { bubbles: true }));
+        if ($('wc-gen-status')) $('wc-gen-status').textContent = 'Built: ' + res.summary;
+        announce('Built custom word chain: ' + res.summary);
+      };
+      $('wc-gen-build').addEventListener('click', function () { wcGenSeed = 20261218; runChainGen(false); });
+      $('wc-gen-next').addEventListener('click', function () { runChainGen(true); });
+    }
+
+    // Pre-fill from #learners=, #words= & #from= handoffs, scrubbing hash immediately
     var rawHash = win.location && win.location.hash;
     var hLearners = parseHashParam(rawHash, 'learners');
     var hWords = parseHashParam(rawHash, 'words');
+    var hFrom = cleanStr(parseHashParam(rawHash, 'from'), 40).toLowerCase();
+    var cleanedL = [];
     if (hLearners && $('wc-learner')) {
-      var cleanedL = parseLearnerCodes(hLearners);
+      cleanedL = parseLearnerCodes(hLearners);
       if (cleanedL.length) $('wc-learner').value = cleanedL.join(', ');
     }
     if (hWords) {
@@ -308,6 +508,34 @@
       if (hwList.length >= 2) {
         presetSel.value = '__custom__';
         $('wc-words').value = hwList.join(', ');
+      } else if (hwList.length === 1) {
+        var seedWord = hwList[0];
+        var expanded = null;
+        if (diBuilder && typeof diBuilder.buildWordChain === 'function') {
+          var built = diBuilder.buildWordChain({ startWord: seedWord, focus: 'any', mode: 'chain', length: 5, seed: 20261218 });
+          if (built && Array.isArray(built.words) && built.words.length >= 2) {
+            expanded = built.words.slice(0, 5);
+            if (expanded[0].toLowerCase() !== seedWord.toLowerCase()) {
+              expanded = [seedWord].concat(expanded.filter(function (w) { return w.toLowerCase() !== seedWord.toLowerCase(); })).slice(0, 5);
+            }
+          }
+        }
+        if (!expanded || expanded.length < 2) {
+          var seedLower = seedWord.toLowerCase();
+          var fallbackPreset = PRESETS.find(function (p) { return p.words.indexOf(seedLower) >= 0; });
+          if (fallbackPreset) {
+            var pos = fallbackPreset.words.indexOf(seedLower);
+            expanded = fallbackPreset.words.slice(pos, pos + 5);
+            if (expanded.length < 2) expanded = fallbackPreset.words.slice(Math.max(0, pos - 4), pos + 1);
+          } else {
+            expanded = [seedWord, 'cat', 'sat', 'sit', 'sip'].slice(0, 5);
+          }
+        }
+        presetSel.value = '__custom__';
+        $('wc-words').value = expanded.join(', ');
+        if ($('wc-setup-status')) {
+          $('wc-setup-status').textContent = 'Expanded a 5-word chain from "' + seedWord + '".';
+        }
       } else {
         presetSel.value = PRESETS[0].id;
         $('wc-words').value = PRESETS[0].words.join(', ');
@@ -316,9 +544,43 @@
       presetSel.value = PRESETS[0].id;
       $('wc-words').value = PRESETS[0].words.join(', ');
     }
-    if (hLearners || hWords) {
+    if (hLearners || hWords || hFrom) {
       try { if (win.history && win.history.replaceState) win.history.replaceState(null, '', String(win.location.href || '').split('#')[0]); } catch (_) {}
     }
+    if (hFrom && CORE && typeof CORE.mountReturnContextBanner === 'function') {
+      CORE.mountReturnContextBanner(doc, win, {
+        from: hFrom,
+        learners: cleanedL,
+        setupHost: $('wc-setup'),
+        doneHost: $('wc-done')
+      });
+    }
+    if (CORE && typeof CORE.wireFirmUpControls === 'function') {
+      firmUpCtrl = CORE.wireFirmUpControls({
+        doc: doc,
+        win: win,
+        storageKey: STORE_KEY,
+        kind: FIRMUP_KIND,
+        bucket: 'items',
+        rememberCheckbox: $('wc-remember-firmup'),
+        bannerEl: $('wc-firmup-banner'),
+        clearBtn: $('wc-clear-firmup'),
+        learnerInput: $('wc-learner'),
+        statusEl: $('wc-setup-status'),
+        normalizeStore: normalizeFirmUpStore,
+        mergeStores: mergeFirmUpStores,
+        activeEntries: activeFirmUpEntries,
+        onStoreChange: function (st) { firmUpStore = st; renderFirmUpBanner(); }
+      });
+    } else if ($('wc-clear-firmup')) {
+      $('wc-clear-firmup').addEventListener('click', function () {
+        firmUpStore = chainFirmUp.emptyFirmUpStore();
+        saveFirmUpStore(storage, firmUpStore);
+        renderFirmUpBanner();
+        if ($('wc-setup-status')) $('wc-setup-status').textContent = 'Cleared saved word-chain firm-up list.';
+      });
+    }
+    renderFirmUpBanner();
     updateHint();
 
     var state = null;
@@ -372,6 +634,32 @@
       var isMulti = state.learners.length > 1;
       $('wc-progress').textContent = 'Step ' + (state.idx + 1) + ' of ' + state.diffs.length;
       $('wc-mode-tag').textContent = diff.kind === 'start' ? 'Start word' : (state.phase === 'build' ? 'Build on boards' : 'Blend & check');
+
+      var mltCue = $('wc-mlt-cue');
+      var modeTagEl = $('wc-mode-tag');
+      if (!mltCue && modeTagEl && modeTagEl.parentNode) {
+        mltCue = doc.createElement('span');
+        mltCue.id = 'wc-mlt-cue';
+        mltCue.className = 'wc-badge wc-badge-soft';
+        mltCue.setAttribute('data-mlt-cue', '1');
+        modeTagEl.parentNode.appendChild(doc.createTextNode(' '));
+        modeTagEl.parentNode.appendChild(mltCue);
+      }
+      if (mltCue) {
+        if (state.phase === 'fix') {
+          mltCue.setAttribute('data-mlt-phase', 'fix');
+          mltCue.textContent = 'Model · Lead · Test (Fix): Compare, blend together, students re-read';
+        } else if (state.phase === 'build' && diff.kind === 'start') {
+          mltCue.setAttribute('data-mlt-phase', 'model');
+          mltCue.textContent = 'Model (I Do) · Build & say the start word together';
+        } else if (state.phase === 'build') {
+          mltCue.setAttribute('data-mlt-phase', 'lead');
+          mltCue.textContent = 'Lead (We Do) · Say the swap and move one tile';
+        } else {
+          mltCue.setAttribute('data-mlt-phase', 'test');
+          mltCue.textContent = 'Test (You Do) · Students blend aloud and check boards';
+        }
+      }
       renderBilingualBar(state.phase === 'fix');
 
       var banner = $('wc-diff-banner');
@@ -389,6 +677,8 @@
 
       var tilesHost = $('wc-tiles');
       tilesHost.replaceChildren();
+      if (cvdPalette) tilesHost.setAttribute('data-cvd-palette', 'okabe-ito');
+      else tilesHost.removeAttribute('data-cvd-palette');
       var showTiles = state.phase === 'build' && diff.prevTiles.length ? diff.prevTiles : diff.nextTiles;
       showTiles.forEach(function (t, ti) {
         var span = doc.createElement('span');
@@ -396,14 +686,35 @@
         var cls = 'wc-tile';
         if (state.phase === 'build' && !diff.prevTiles.length) {
           cls += ' wc-tile-hidden';
+          span.setAttribute('data-cvd-role', 'hidden');
+          span.setAttribute('aria-label', 'Hidden sound tile');
           span.textContent = '?';
         } else {
-          if (isChanged) cls += ' wc-tile-changed';
+          if (isChanged) {
+            cls += ' wc-tile-changed';
+            span.setAttribute('data-cvd-role', diff.kind === 'add' ? 'added' : 'changed');
+            span.setAttribute('aria-label', t + ' (changed sound)');
+          } else {
+            span.setAttribute('data-cvd-role', 'unchanged');
+          }
           span.textContent = t;
         }
         span.className = cls;
         tilesHost.appendChild(span);
       });
+
+      var cvdCue = $('wc-cvd-cue');
+      if (!cvdCue && tilesHost && tilesHost.parentNode) {
+        cvdCue = doc.createElement('div');
+        cvdCue.id = 'wc-cvd-cue';
+        cvdCue.className = 'wc-cvd-cue';
+        tilesHost.parentNode.insertBefore(cvdCue, tilesHost.nextSibling);
+      }
+      if (cvdCue) {
+        cvdCue.replaceChildren();
+        cvdCue.hidden = !cvdPalette;
+        if (cvdPalette) cvdCue.appendChild(buildChainCvdLegendSvg(doc, diff.kind));
+      }
 
       var trailWords = state.diffs.slice(0, state.phase === 'build' ? state.idx : state.idx + 1).map(function (d) { return d.nextWord; });
       $('wc-trail').textContent = trailWords.length ? ('Chain so far: ' + trailWords.join(' → ')) : '';
@@ -490,6 +801,18 @@
       };
       $('wc-live').hidden = true;
       $('wc-done').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('wc-done'), { block: 'start' });
+      CORE.focusHeading(doc, 'wc-done-title');
+      announce('Word chain complete. Completed ' + state.recorded.length + ' step(s).');
+      if ($('wc-remember-firmup') && $('wc-remember-firmup').checked) {
+        var fOutcomes = lastSummary.steps.filter(function (s) { return s && s.diff && s.diff.nextWord; }).map(function (s) {
+          return { entry: { word: s.diff.nextWord, prevWord: s.diff.prevWord || '' }, firstTryGotIt: !!s.allRight };
+        });
+        firmUpStore = applyOutcomesToFirmUp(firmUpStore, fOutcomes);
+        if (firmUpCtrl) firmUpCtrl.setStore(firmUpStore, true);
+        else saveFirmUpStore(storage, firmUpStore);
+        renderFirmUpBanner();
+      }
       var total = lastSummary.steps.length;
       var rightCount = lastSummary.steps.filter(function (s) { return s.allRight; }).length;
       $('wc-done-lead').textContent = 'Completed ' + total + ' word-chain step(s) (' + state.words.join(' → ') + ').';
@@ -572,33 +895,52 @@
       $('wc-done').hidden = true;
       $('wc-live').hidden = false;
       renderLive();
+      scrollIntoViewRespectingMotion(win, $('wc-live'), { block: 'start' });
+      CORE.focusHeading(doc, 'wc-live-title');
+      announce('Started live word chain: ' + state.title + '. Step 1 of ' + state.diffs.length + '.');
     });
 
     function downloadSheet(words, title, statusEl) {
       var list = words && words.length ? words : parseChainWords($('wc-words').value);
       if (list.length < 2) { if (statusEl) statusEl.textContent = 'Enter at least 2 words first.'; return; }
-      var html = buildChainSheetHtml(list, { title: title || 'Word Chain Script & Cut-Apart Tiles', learners: $('wc-learner').value });
+      var html = buildChainSheetHtml(list, { title: title || 'Word Chain Script & Cut-Apart Tiles', learners: $('wc-learner').value, cvdPalette: cvdPalette });
       var name = 'Packets-word-chain-tiles-' + todayIso() + '.html';
       downloadBlob(doc, win, name, html, 'text/html;charset=utf-8');
       if (statusEl) statusEl.textContent = 'Downloaded ' + name + ' (printable chain script & cut-apart tiles).';
+      announce('Downloaded printable word-chain script ' + name + '.');
     }
     $('wc-print-sheet').addEventListener('click', function () { downloadSheet(null, '', $('wc-setup-status')); });
     $('wc-done-sheet').addEventListener('click', function () { if (lastSummary) downloadSheet(lastSummary.words, lastSummary.title, $('wc-done-status')); });
 
-    $('wc-reveal').addEventListener('click', function () { if (state) { state.phase = 'check'; resetGroupMarks(); renderLive(); } });
+    $('wc-reveal').addEventListener('click', function () {
+      if (state) {
+        state.phase = 'check';
+        resetGroupMarks();
+        renderLive();
+        var curDiff = state.diffs[state.idx];
+        announce(curDiff ? ('Revealed word ' + curDiff.nextWord + '. ' + curDiff.summary) : 'Revealed word.');
+      }
+    });
     $('wc-got-it').addEventListener('click', function () {
       if (!state) return;
       var m = Object.create(null);
       state.learners.forEach(function (c) { m[c] = true; });
       recordStep(m);
+      if (state.idx < state.diffs.length) announce('Marked Got it. Step ' + (state.idx + 1) + ' of ' + state.diffs.length + '.');
     });
     $('wc-not-yet').addEventListener('click', function () {
       if (!state) return;
       var m = Object.create(null);
       state.learners.forEach(function (c) { m[c] = false; });
       recordStep(m);
+      announce('Marked Not yet. Review sound swap correction.');
     });
-    $('wc-save-group-turn').addEventListener('click', function () { if (state) recordStep(pendingGroupMarks); });
+    $('wc-save-group-turn').addEventListener('click', function () {
+      if (state) {
+        recordStep(pendingGroupMarks);
+        announce('Recorded small-group marks.');
+      }
+    });
     $('wc-fix-continue').addEventListener('click', function () {
       if (!state) return;
       pushUndo();
@@ -606,15 +948,19 @@
       state.phase = state.buildFirst ? 'build' : 'check';
       resetGroupMarks();
       renderLive();
+      if (state.idx < state.diffs.length) announce('Moved to Step ' + (state.idx + 1) + ' of ' + state.diffs.length + '.');
     });
-    if ($('wc-undo')) $('wc-undo').addEventListener('click', function () { performUndo(); });
+    if ($('wc-undo')) $('wc-undo').addEventListener('click', function () { if (performUndo()) announce('Undid last step.'); });
     $('wc-finish-early').addEventListener('click', function () { if (state) finishChain(); });
     $('wc-cancel').addEventListener('click', function () {
       doc.body.classList.remove('wc-board-mode');
+      if ($('wc-board-toggle')) $('wc-board-toggle').setAttribute('aria-pressed', 'false');
       $('wc-live').hidden = true; $('wc-setup').hidden = false;
+      CORE.focusHeading(doc, 'wc-setup-title');
     });
     $('wc-teach-again').addEventListener('click', function () {
       $('wc-done').hidden = true; $('wc-setup').hidden = false;
+      CORE.focusHeading(doc, 'wc-setup-title');
     });
     if ($('wc-reteach-missed')) {
       $('wc-reteach-missed').addEventListener('click', function () {
@@ -650,28 +996,82 @@
         renderLive();
       });
     }
+    CORE.mountShortcutToggle(doc, $('wc-board-toggle') && $('wc-board-toggle').parentNode, { toggleId: 'wc-board-toggle' });
     $('wc-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('wc-board-mode');
       $('wc-board-toggle').setAttribute('aria-pressed', String(on));
+      announce(on ? 'Board mode turned on.' : 'Board mode turned off.');
     });
     if ($('wc-text-size')) {
       $('wc-text-size').addEventListener('click', function () {
         var on = doc.body.classList.toggle('wc-text-lg');
         $('wc-text-size').setAttribute('aria-pressed', String(on));
         $('wc-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+        announce(on ? 'Larger text turned on.' : 'Normal text restored.');
       });
     }
 
+    function navigateControlGroup(tgt, key) {
+      if (!tgt || typeof tgt.closest !== 'function') return false;
+      var group = tgt.closest('.wc-board-tools, .wc-controls, #wc-group-marks');
+      if (!group || typeof group.querySelectorAll !== 'function') return false;
+      var items = Array.prototype.filter.call(group.querySelectorAll('button, a[href]'), function (el) {
+        return el && !el.hidden && !el.disabled && !el.closest('[hidden]');
+      });
+      var idx = items.indexOf(tgt);
+      if (idx < 0 || items.length < 2) return false;
+      var nextIdx = idx;
+      if (key === 'arrowright') nextIdx = (idx + 1) % items.length;
+      else if (key === 'arrowleft') nextIdx = (idx - 1 + items.length) % items.length;
+      else if (key === 'home') nextIdx = 0;
+      else if (key === 'end') nextIdx = items.length - 1;
+      else return false;
+      if (items[nextIdx] && typeof items[nextIdx].focus === 'function') items[nextIdx].focus();
+      return true;
+    }
+
     doc.addEventListener('keydown', function (ev) {
-      if ($('wc-live').hidden || !state) return;
       if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       var tgt = ev.target;
       var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
-      if (k === 'escape' && doc.body.classList.contains('wc-board-mode')) { ev.preventDefault(); $('wc-board-toggle').click(); return; }
+
+      if (k === 'escape') {
+        if (!$('wc-live').hidden && doc.body.classList.contains('wc-board-mode')) {
+          ev.preventDefault();
+          CORE.wireBoardEscapeFocus(doc, { toggleId: 'wc-board-toggle' });
+          announce('Board mode turned off.');
+          return;
+        }
+        var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || doc.querySelector('details[open]');
+        if (openDetails) {
+          ev.preventDefault();
+          openDetails.open = false;
+          var sumEl = openDetails.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          announce('Closed panel.');
+          return;
+        }
+        return;
+      }
+
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+
+      if (k === 'arrowright' || k === 'arrowleft' || k === 'home' || k === 'end') {
+        if (navigateControlGroup(tgt, k)) { ev.preventDefault(); return; }
+      }
+
+      if (!CORE.isSingleKeyDisabled(doc) && k === 'c' && $('wc-cvd-toggle')) {
+        ev.preventDefault();
+        $('wc-cvd-toggle').click();
+        return;
+      }
+
+      if ($('wc-live').hidden || !state) return;
+      if (CORE.isSingleKeyDisabled(doc)) return;
+      if (k === 'a' && $('wc-text-size')) { ev.preventDefault(); $('wc-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('wc-board-toggle').click(); return; }
-      if (k === 'z') { ev.preventDefault(); performUndo(); return; }
+      if (k === 'z') { ev.preventDefault(); if (performUndo()) announce('Undid last step.'); return; }
       var onCtrl = (k === ' ' || k === 'enter') && tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]');
       if (onCtrl) return;
       if (state.phase === 'build' && (k === 'r' || k === ' ' || k === 'enter')) {
@@ -691,17 +1091,12 @@
       var name = 'Packets-word-chain-' + todayIso() + '.csv';
       downloadBlob(doc, win, name, currentCsv(), 'text/csv;charset=utf-8');
       $('wc-done-status').textContent = 'Saved ' + name + ' (readable by Add up results).';
+      announce('Saved word-chain results CSV ' + name + '.');
     });
     $('wc-open-results').addEventListener('click', function () {
       if (!lastSummary) return;
       var csv = currentCsv(), name = 'Packets-word-chain-' + todayIso() + '.csv';
-      if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.redirect === 'function') {
-        var bytes = new (win.TextEncoder || TextEncoder)().encode(csv);
-        win.AlloPacketHandoff.redirect(
-          { name: name, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
-          'packets-results.html', '#import-results'
-        ).catch(function () { downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8'); });
-      } else downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8');
+      CORE.sendCsvToAddUpResults(doc, win, { csv: csv, name: name, statusEl: $('wc-done-status') });
     });
     $('wc-send-drive').addEventListener('click', function () {
       if (!lastSummary) return;
@@ -758,6 +1153,53 @@
     if ($('wc-open-offline-quiz')) {
       $('wc-open-offline-quiz').addEventListener('click', function () { openOfflineQuiz(null, 'Word Chain', $('wc-setup-status')); });
     }
+    if ($('wc-save-student-chain')) {
+      $('wc-save-student-chain').addEventListener('click', function () {
+        var statusEl = $('wc-setup-status');
+        var btn = $('wc-save-student-chain');
+        var words = parseChainWords($('wc-words') ? $('wc-words').value : '');
+        if (words.length < 3) {
+          if (statusEl) statusEl.textContent = 'Enter at least 3 words in your chain first.';
+          return;
+        }
+        var loadOnce = function (src) {
+          return new Promise(function (resolve, reject) {
+            var ex = doc.querySelector('script[src="' + src + '"]');
+            if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
+            var s = doc.createElement('script');
+            s.src = src; s.async = false;
+            s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+            s.onerror = function () { reject(new Error('Could not load ' + src)); };
+            doc.head.appendChild(s);
+          });
+        };
+        btn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Building offline student Word Chain packet (.html)...';
+        Promise.all([loadOnce('word_sounds_take_home_loader.js'), loadOnce('packets_heart_words_en.js')]).then(function () {
+          var hwApi = win.AlloPacketHeartWords;
+          var loaderApi = win.AlloWordSoundsTakeHome;
+          if (!hwApi || !loaderApi) throw new Error('Word Chain builder could not load.');
+          var res = hwApi.buildWordChainPacket({
+            loader: loaderApi,
+            steps: words,
+            title: 'Word Chain Practice: ' + words[0] + ' to ' + words[words.length - 1],
+          });
+          var fname = 'word-chain-' + words[0].toLowerCase().replace(/[^a-z0-9]+/g, '') + '.html';
+          var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+          var u = URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.href = u; a.download = fname; a.hidden = true;
+          doc.body.appendChild(a);
+          try { a.click(); } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 15000);
+          }
+          if (statusEl) statusEl.textContent = 'Downloaded ' + fname + ' (' + res.stepCount + ' interactive 1-sound swaps, 100% offline).';
+        }).catch(function (err) {
+          if (statusEl) statusEl.textContent = 'Could not build student Word Chain packet: ' + String((err && err.message) || err);
+        }).finally(function () { btn.disabled = false; });
+      });
+    }
     if ($('wc-done-offline-quiz')) {
       $('wc-done-offline-quiz').addEventListener('click', function () {
         openOfflineQuiz(lastSummary && lastSummary.words, (lastSummary && lastSummary.title) || 'Word Chain', $('wc-done-status'));
@@ -776,6 +1218,7 @@
           title: (lastSummary && lastSummary.title) || 'Word Chaining',
           studioLabel: 'Word Chaining & Sound Swaps',
           items: items,
+          literacySkill: 'word_chain',
           homeTip: 'Say one word in the chain and ask your child which single sound changed to make the next word!',
           homeLang: langSelect ? String(langSelect.value || '') : '',
           stationBilingual: win.AlloPacketStationBilingual
@@ -811,31 +1254,19 @@
     return lines.join('\n');
   }
 
-  function buildDriveFormHandoffHref(title, linesText) {
-    var t = encodeURIComponent(String(title || 'Word Chain Quick Check').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-drive.html#form-title=' + t + '&form-lines=' + l;
-  }
-
-  function buildOfflineQuizHandoffHref(title, linesText) {
-    var t = encodeURIComponent(String(title || 'Word Chain Exit Ticket').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
-  }
-
-  function buildLessonBlockHandoffHref(learners, words) {
-    var lList = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
-    var wList = (Array.isArray(words) ? words : []).map(function (w) { return String(w || '').trim(); }).filter(Boolean).slice(0, 12);
-    var parts = ['preset=literacy_k3_20'];
-    if (lList.length) parts.push('learners=' + encodeURIComponent(lList.join(',')));
-    if (wList.length) parts.push('words=' + encodeURIComponent(wList.join(',')));
-    return 'packets-lesson-block.html#' + parts.join('&');
-  }
+  function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, 'Word Chain Quick Check'); }
+  function buildOfflineQuizHandoffHref(title, linesText) { return CORE.buildOfflineQuizHandoffHref(title, linesText, 'Word Chain Exit Ticket'); }
+  function buildLessonBlockHandoffHref(learners, words) { return CORE.buildLessonBlockHandoffHref('literacy_k3_20', learners, words); }
 
   var api = {
+    STORE_KEY: STORE_KEY,
+    FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
+    normalizeFirmUpStore: normalizeFirmUpStore,
+    applyOutcomesToFirmUp: applyOutcomesToFirmUp,
+    activeFirmUpEntries: activeFirmUpEntries,
+    loadFirmUpStore: loadFirmUpStore,
+    saveFirmUpStore: saveFirmUpStore,
     parseLearnerCodes: parseLearnerCodes,
     splitGraphemes: splitGraphemes,
     parseChainWords: parseChainWords,

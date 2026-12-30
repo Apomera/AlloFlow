@@ -59,6 +59,30 @@ test('masks only validated generated geography rows and still detects credential
     .filter(finding => finding.pattern === 'AWS Access Key ID').length, 1);
 });
 
+test('only exact reviewed MP3s in their own bank clear a Google key collision', () => {
+  const syntheticKey = 'AI' + 'za' + 'C'.repeat(35);
+  const shards = ['packets_story_trail_bram.js', 'packets_story_trail_harbor.js', 'packets_story_trail_linden_math.js']
+    .filter(file => fs.existsSync(path.join(__dirname, '..', file)));
+  for (const file of ['packets_gram_model_audio.js', 'packets_read_aloud_life_skills.js', ...shards]) {
+    const bank = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    const criticalLines = (text, filename = file) => scanText(text, filename)
+      .filter(finding => finding.severity === 'critical').map(finding => finding.line);
+    // Regenerated banks may contain no collisions at all.
+    for (const [clip] of bank.matchAll(/"data:audio\/mpeg;base64,[A-Za-z0-9+/=]+"/g)) {
+      if (!clip.includes('AI' + 'za')) continue;
+      const original = criticalLines(clip, 'src/unrelated.js');
+      if (!original.length) continue;
+      assert.deepEqual(criticalLines(clip), []);
+      assert.deepEqual(criticalLines(clip.replace('base64,', 'base64,AAAA')), original);
+      assert.deepEqual(criticalLines(clip.slice(0, -1)), original);
+    }
+    const extra = '"data:audio/mpeg;base64,SUQzBAAAAA' + syntheticKey + 'AAAA"';
+    const source = syntheticKey + '\n' + bank + '\n' + extra + '\n' + fineToken();
+    const last = source.split('\n').length;
+    assert.deepEqual(criticalLines(source), [1, last - 1, last]);
+  }
+});
+
 test('scans nested first-party services/catalog/tools and deduplicates canonical source', t => {
   const { root, put } = fixture(t);
   const files = ['src/data/nested.js', 'catalog/cloudflare-worker/src/routes.ts',

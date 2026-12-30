@@ -1,5 +1,6 @@
 {
   "lumen": {
+    "quick_launch_expand": "Choose sample ▾",
     "a11y_include_the_point_at_value_in_the_stats": "Include the point at {value1} {value2}, value {value3} in the stats",
     "a11y_remove_the_point_at_value": "Remove the point at {value1} {value2}, value {value3}",
     "sr_ai_proposed_competing_explanations": "AI proposed {value1} competing explanations.",
@@ -257,6 +258,13 @@
     "quick_launch": "Quick-launch practice canvas:",
     "starter_growth": "Plant Growth (Trend) →",
     "starter_scatter": "Paired Measures (Scatter) →",
-    "starter_multi": "Two Conditions (Multi-line) →"
+    "starter_multi": "Two Conditions (Multi-line) →",
+    "study_2d": "2D ladder",
+    "study_3d": "3D provenance ladder",
+    "study_compare": "Compare",
+    "study_views": "Provenance ladder views",
+    "study_leg_obs": "L0–L1 Observed / math",
+    "study_leg_org": "L2 AI-organized",
+    "study_leg_read": "L3 AI reading"
   }
 }

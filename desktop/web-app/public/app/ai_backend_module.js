@@ -1980,6 +1980,7 @@ class AIProvider {
             Object.defineProperty(this, '_imageConnection', { get: () => sanaSessionConnection });
         }
         this.apiKey = config.apiKey ?? '';
+        this.imageApiKey = config.imageApiKey ?? '';
         const normalizedBaseUrl = _normalizeHttpEndpoint(config.baseUrl, { allowHttp: config.allowHttp === true, allowLocalHttp: true });
         this.baseUrl = normalizedBaseUrl || (config.baseUrl ? '' : this._defaultBaseUrl());
         this.isCanvasEnv = config.isCanvasEnv || false;
@@ -3002,8 +3003,11 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
         switch (this.backend) {
             case 'gemini':
                 return this._geminiGenerateImage(prompt, width, quality, signal);
-            case 'claude':
-            // Claude doesn't support image generation — fall through to OpenAI-compatible
+            case 'claude': {
+                const err = new Error('Claude does not include image generation — choose a separate image provider (Gemini, OpenAI, or a local image generator) in AI Settings, or turn image generation off.');
+                err.isConfigState = true;
+                throw err;
+            }
             case 'openai':
             case 'localai':
             case 'lmstudio':
@@ -3042,7 +3046,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
         const runPrimary = () => {
             if (!this._imagesAllowed()) return null;
             if (_imgOvr === 'imagen') return this._geminiGenerateImage(prompt, width, quality, signal);
-            if (_imgOvr === 'flux') return this._openaiGenerateImage(prompt, width, quality, signal);
+            if (_imgOvr === 'openai' || _imgOvr === 'flux') return this._openaiGenerateImage(prompt, width, quality, signal);
             return this._generateImageByBackend(prompt, width, quality, signal);
         };
 
@@ -3069,7 +3073,13 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
             const abortError = new Error('Image generation cancelled.'); abortError.name = 'AbortError'; throw abortError;
         };
         throwIfAborted();
-        const url = `${this.baseUrl}/models/${geminiProviderModelId(this.models.image || this.models.imagen)}:generateContent${keyParam}`;
+        const effectiveBaseUrl = (this._imageProvider === 'imagen' && this.backend !== 'gemini')
+            ? 'https://generativelanguage.googleapis.com/v1beta'
+            : this.baseUrl;
+        const effectiveKey = (this._imageProvider === 'imagen' && this.backend !== 'gemini')
+            ? (this.imageApiKey || this.apiKey)
+            : (this.imageApiKey || this.apiKey);
+        const url = `${effectiveBaseUrl}/models/${geminiProviderModelId(this.models.image || this.models.imagen)}:generateContent${keyParam}`;
         const payload = {
             contents: [{ parts: [{ text: String(prompt || '') }] }],
             generationConfig: { responseModalities: ['TEXT', 'IMAGE'] },
@@ -3079,7 +3089,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
             throwIfAborted();
             const response = await this._requestFetch(url, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', ...(this.apiKey ? { 'x-goog-api-key': this.apiKey } : {}) },
+                headers: { 'Content-Type': 'application/json', ...(effectiveKey ? { 'x-goog-api-key': effectiveKey } : {}) },
                 body: JSON.stringify(payload),
                 ... (signal ? { signal } : {})
             });
@@ -3201,16 +3211,33 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
         }
 
         // ── Fallback: Ollama's /api/generate or OpenAI-compatible endpoint ──
-        const url = this.backend === 'ollama'
-            ? `${this.baseUrl}/api/generate`
-            : `${this.baseUrl}/v1/images/generations`;
+        const useSeparateOpenAi = this._imageProvider === 'openai' && this.backend !== 'openai';
+        const effectiveBaseUrl = useSeparateOpenAi ? 'https://api.openai.com' : this.baseUrl;
+        const effectiveKey = this.imageApiKey || this.apiKey;
+        const isOllamaImage = !useSeparateOpenAi && this.backend === 'ollama';
+        const url = isOllamaImage
+            ? `${effectiveBaseUrl}/api/generate`
+            : `${effectiveBaseUrl}/v1/images/generations`;
 
         const headers = { 'Content-Type': 'application/json' };
-        if (this.apiKey) headers['Authorization'] = `Bearer ${this.apiKey}`;
+        if (effectiveKey) headers['Authorization'] = `Bearer ${effectiveKey}`;
 
-        const payload = this.backend === 'ollama'
-            ? { model: this.models.image, prompt, stream: false }
-            : { model: this.models.image, prompt, n: 1, size: `${width}x${width}`, response_format: 'b64_json' };
+        const isOpenAiCloud = /^https:\/\/api\.openai\.com(?:\/|$)/i.test(String(effectiveBaseUrl || ''));
+        const effectiveModel = isOpenAiCloud && (!this.models.image || /^(?:gemini|imagen)-/i.test(String(this.models.image)))
+            ? 'gpt-image-1'
+            : this.models.image;
+        const effectiveSize = isOpenAiCloud ? '1024x1024' : `${width}x${width}`;
+        const isGptImageModel = /^gpt-image/i.test(String(effectiveModel || ''));
+
+        const payload = isOllamaImage
+            ? { model: effectiveModel, prompt, stream: false }
+            : {
+                model: effectiveModel,
+                prompt,
+                n: 1,
+                size: effectiveSize,
+                ...(isGptImageModel ? {} : { response_format: 'b64_json' }),
+            };
 
         throwIfAborted();
         const response = await this._fetchWithRetry(url, {
@@ -3222,7 +3249,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
         const data = await response.json();
 
         let base64;
-        if (this.backend === 'ollama') {
+        if (isOllamaImage) {
             base64 = data.images?.[0];
         } else {
             base64 = data.data?.[0]?.b64_json;

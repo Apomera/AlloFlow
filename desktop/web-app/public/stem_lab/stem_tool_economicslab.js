@@ -41,7 +41,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-economicslab-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-economicslab-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"economicsLab\"] :is(.economicslab-tool-shell .bg-white,.economicslab-tool-shell .bg-gradient-to-r,.economicslab-tool-shell .bg-slate-50,.economicslab-tool-shell .bg-blue-50,.economicslab-tool-shell .bg-indigo-50,.economicslab-tool-shell .bg-emerald-50,.economicslab-tool-shell .bg-green-50,.economicslab-tool-shell .bg-amber-50,.economicslab-tool-shell .bg-yellow-50,.economicslab-tool-shell .bg-orange-50,.economicslab-tool-shell .bg-red-50,.economicslab-tool-shell .bg-rose-50,.economicslab-tool-shell .bg-pink-50,.economicslab-tool-shell .bg-violet-50,.economicslab-tool-shell .bg-purple-50,.economicslab-tool-shell .bg-cyan-50,.economicslab-tool-shell .bg-sky-50,.economicslab-tool-shell .bg-zinc-50,.economicslab-tool-shell .bg-slate-100,.economicslab-tool-shell .bg-blue-100,.economicslab-tool-shell .bg-indigo-100,.economicslab-tool-shell .bg-emerald-100,.economicslab-tool-shell .bg-green-100,.economicslab-tool-shell .bg-amber-100,.economicslab-tool-shell .bg-red-100,.economicslab-tool-shell .bg-rose-100,.economicslab-tool-shell .bg-violet-100,.economicslab-tool-shell .bg-purple-100,.economicslab-tool-shell .bg-sky-100,.economicslab-tool-shell input,.economicslab-tool-shell textarea,.economicslab-tool-shell select,.economicslab-tabbar,.economicslab-tool-shell [role=\"tab\"][aria-selected=\"true\"],.economicslab-reference-shelf,.economicslab-reference-chip,.economicslab-canvas-shell,.economicslab-canvas-summary,.economicslab-teacher-prompt):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] [style]:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(199, 210, 254)\"],[style*=\"background-color: rgb(199, 210, 254)\"],[style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(125, 211, 252)\"],[style*=\"background-color: rgb(125, 211, 252)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"],[style*=\"background: rgb(74, 222, 128)\"],[style*=\"background-color: rgb(74, 222, 128)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] :is(.economicslab-topic-card):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(255, 255, 255)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] :is(.economicslab-tool-shell,.economicslab-tool-shell .bg-white,.economicslab-tool-shell .bg-gradient-to-r,.economicslab-tool-shell .bg-slate-50,.economicslab-tool-shell .bg-blue-50,.economicslab-tool-shell .bg-indigo-50,.economicslab-tool-shell .bg-emerald-50,.economicslab-tool-shell .bg-green-50,.economicslab-tool-shell .bg-amber-50,.economicslab-tool-shell .bg-yellow-50,.economicslab-tool-shell .bg-orange-50,.economicslab-tool-shell .bg-red-50,.economicslab-tool-shell .bg-rose-50,.economicslab-tool-shell .bg-pink-50,.economicslab-tool-shell .bg-violet-50,.economicslab-tool-shell .bg-purple-50,.economicslab-tool-shell .bg-cyan-50,.economicslab-tool-shell .bg-sky-50,.economicslab-tool-shell .bg-zinc-50,.economicslab-tool-shell .text-slate-800,.economicslab-tool-shell .text-slate-700,.economicslab-tool-shell .text-slate-600,.economicslab-tool-shell .text-slate-500,.economicslab-tool-shell .text-slate-400,.economicslab-tool-shell input,.economicslab-tool-shell textarea,.economicslab-tool-shell select,.economicslab-topic-card,.economicslab-tool-shell [role=\"tab\"][aria-selected=\"true\"],.economicslab-reference-shelf,.economicslab-reference-shelf-title,.economicslab-reference-shelf-count,.economicslab-reference-chip,.economicslab-canvas-summary,.economicslab-canvas-summary strong,.economicslab-teacher-prompt,.economicslab-teacher-prompt strong,.economicslab-tool-shell .text-amber-600,.economicslab-tool-shell .text-emerald-600,.economicslab-tool-shell .text-orange-600){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] [style]:is([style^=\"color: rgb(139, 92, 246)\"],[style*=\"; color: rgb(139, 92, 246)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(79, 70, 229)\"],[style*=\"; color: rgb(79, 70, 229)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(37, 99, 235)\"],[style*=\"; color: rgb(37, 99, 235)\"],[style^=\"color: rgb(147, 51, 234)\"],[style*=\"; color: rgb(147, 51, 234)\"],[style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(139, 92, 246)\"],[style*=\"; color: rgb(139, 92, 246)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(79, 70, 229)\"],[style*=\"; color: rgb(79, 70, 229)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(37, 99, 235)\"],[style*=\"; color: rgb(37, 99, 235)\"],[style^=\"color: rgb(147, 51, 234)\"],[style*=\"; color: rgb(147, 51, 234)\"],[style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(199, 210, 254)\"],[style*=\"background-color: rgb(199, 210, 254)\"],[style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(125, 211, 252)\"],[style*=\"background-color: rgb(125, 211, 252)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"],[style*=\"background: rgb(74, 222, 128)\"],[style*=\"background-color: rgb(74, 222, 128)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(59, 130, 246)\"],[style*=\"background-color: rgb(59, 130, 246)\"],[style*=\"background: rgb(217, 119, 6)\"],[style*=\"background-color: rgb(217, 119, 6)\"],[style*=\"background: rgb(148, 163, 184)\"],[style*=\"background-color: rgb(148, 163, 184)\"],[style*=\"background: rgb(248, 113, 113)\"],[style*=\"background-color: rgb(248, 113, 113)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"economicsLab\"] :is(.economicslab-tool-shell .bg-white,.economicslab-tool-shell .bg-gradient-to-r,.economicslab-tool-shell .bg-slate-50,.economicslab-tool-shell .bg-blue-50,.economicslab-tool-shell .bg-indigo-50,.economicslab-tool-shell .bg-emerald-50,.economicslab-tool-shell .bg-green-50,.economicslab-tool-shell .bg-amber-50,.economicslab-tool-shell .bg-yellow-50,.economicslab-tool-shell .bg-orange-50,.economicslab-tool-shell .bg-red-50,.economicslab-tool-shell .bg-rose-50,.economicslab-tool-shell .bg-pink-50,.economicslab-tool-shell .bg-violet-50,.economicslab-tool-shell .bg-purple-50,.economicslab-tool-shell .bg-cyan-50,.economicslab-tool-shell .bg-sky-50,.economicslab-tool-shell .bg-zinc-50,.economicslab-tool-shell .bg-slate-100,.economicslab-tool-shell .bg-blue-100,.economicslab-tool-shell .bg-indigo-100,.economicslab-tool-shell .bg-emerald-100,.economicslab-tool-shell .bg-green-100,.economicslab-tool-shell .bg-amber-100,.economicslab-tool-shell .bg-red-100,.economicslab-tool-shell .bg-rose-100,.economicslab-tool-shell .bg-violet-100,.economicslab-tool-shell .bg-purple-100,.economicslab-tool-shell .bg-sky-100,.economicslab-tool-shell input,.economicslab-tool-shell textarea,.economicslab-tool-shell select,.economicslab-tabbar,.economicslab-tool-shell [role=\"tab\"][aria-selected=\"true\"],.economicslab-reference-shelf,.economicslab-reference-chip,.economicslab-canvas-shell,.economicslab-canvas-summary,.economicslab-teacher-prompt):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] [style]:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(199, 210, 254)\"],[style*=\"background-color: rgb(199, 210, 254)\"],[style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(125, 211, 252)\"],[style*=\"background-color: rgb(125, 211, 252)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"],[style*=\"background: rgb(74, 222, 128)\"],[style*=\"background-color: rgb(74, 222, 128)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] :is(.economicslab-topic-card):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(255, 255, 255)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] :is(.economicslab-tool-shell,.economicslab-tool-shell .bg-white,.economicslab-tool-shell .bg-gradient-to-r,.economicslab-tool-shell .bg-slate-50,.economicslab-tool-shell .bg-blue-50,.economicslab-tool-shell .bg-indigo-50,.economicslab-tool-shell .bg-emerald-50,.economicslab-tool-shell .bg-green-50,.economicslab-tool-shell .bg-amber-50,.economicslab-tool-shell .bg-yellow-50,.economicslab-tool-shell .bg-orange-50,.economicslab-tool-shell .bg-red-50,.economicslab-tool-shell .bg-rose-50,.economicslab-tool-shell .bg-pink-50,.economicslab-tool-shell .bg-violet-50,.economicslab-tool-shell .bg-purple-50,.economicslab-tool-shell .bg-cyan-50,.economicslab-tool-shell .bg-sky-50,.economicslab-tool-shell .bg-zinc-50,.economicslab-tool-shell .text-slate-800,.economicslab-tool-shell .text-slate-700,.economicslab-tool-shell .text-slate-600,.economicslab-tool-shell .text-slate-500,.economicslab-tool-shell .text-slate-400,.economicslab-tool-shell input,.economicslab-tool-shell textarea,.economicslab-tool-shell select,.economicslab-topic-card,.economicslab-tool-shell [role=\"tab\"][aria-selected=\"true\"],.economicslab-reference-shelf,.economicslab-reference-shelf-title,.economicslab-reference-shelf-count,.economicslab-reference-chip,.economicslab-canvas-summary,.economicslab-canvas-summary strong,.economicslab-teacher-prompt,.economicslab-teacher-prompt strong,.economicslab-tool-shell .text-amber-600,.economicslab-tool-shell .text-emerald-600,.economicslab-tool-shell .text-orange-600){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] [style]:is([style^=\"color: rgb(139, 92, 246)\"],[style*=\"; color: rgb(139, 92, 246)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(79, 70, 229)\"],[style*=\"; color: rgb(79, 70, 229)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(37, 99, 235)\"],[style*=\"; color: rgb(37, 99, 235)\"],[style^=\"color: rgb(147, 51, 234)\"],[style*=\"; color: rgb(147, 51, 234)\"],[style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(139, 92, 246)\"],[style*=\"; color: rgb(139, 92, 246)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(79, 70, 229)\"],[style*=\"; color: rgb(79, 70, 229)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(37, 99, 235)\"],[style*=\"; color: rgb(37, 99, 235)\"],[style^=\"color: rgb(147, 51, 234)\"],[style*=\"; color: rgb(147, 51, 234)\"],[style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(199, 210, 254)\"],[style*=\"background-color: rgb(199, 210, 254)\"],[style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(125, 211, 252)\"],[style*=\"background-color: rgb(125, 211, 252)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"],[style*=\"background: rgb(74, 222, 128)\"],[style*=\"background-color: rgb(74, 222, 128)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(59, 130, 246)\"],[style*=\"background-color: rgb(59, 130, 246)\"],[style*=\"background: rgb(217, 119, 6)\"],[style*=\"background-color: rgb(217, 119, 6)\"],[style*=\"background: rgb(148, 163, 184)\"],[style*=\"background-color: rgb(148, 163, 184)\"],[style*=\"background: rgb(248, 113, 113)\"],[style*=\"background-color: rgb(248, 113, 113)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"economicsLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -50,6 +50,37 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
     var st = document.createElement('style');
     st.id = 'allo-stem-motion-reduce-css';
     st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
+    document.head.appendChild(st);
+  })();
+
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-economicslab-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-economicslab-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="economicsLab"]', '.economicslab-tool-shell'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.economicslab-canvas-shell,.economicslab-topic-card)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
     document.head.appendChild(st);
   })();
 
@@ -97,16 +128,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
       '.economicslab-tool-shell .text-amber-600{color:#b45309;}',
       '.economicslab-tool-shell .text-emerald-600{color:#047857;}',
       '.economicslab-tool-shell .text-orange-600{color:#c2410c;}',
+      '@media screen{',
       '.theme-dark .economicslab-tool-shell .text-blue-800,.theme-dark .economicslab-tool-shell .text-blue-700,.theme-dark .economicslab-tool-shell .text-blue-600,.theme-dark .economicslab-tool-shell .text-sky-800,.theme-dark .economicslab-tool-shell .text-sky-700,.theme-dark .economicslab-tool-shell .text-sky-600,.theme-dark .economicslab-tool-shell .text-cyan-800,.theme-dark .economicslab-tool-shell .text-cyan-700,.theme-dark .economicslab-tool-shell .text-cyan-600{color:#7dd3fc!important;}',
       '.theme-dark .economicslab-tool-shell .text-green-800,.theme-dark .economicslab-tool-shell .text-green-800,.theme-dark .economicslab-tool-shell .text-green-800,.theme-dark .economicslab-tool-shell .text-emerald-800,.theme-dark .economicslab-tool-shell .text-emerald-700,.theme-dark .economicslab-tool-shell .text-emerald-600{color:#86efac!important;}',
       '.theme-dark .economicslab-tool-shell .text-amber-800,.theme-dark .economicslab-tool-shell .text-amber-800,.theme-dark .economicslab-tool-shell .text-amber-600,.theme-dark .economicslab-tool-shell .text-orange-800,.theme-dark .economicslab-tool-shell .text-orange-700,.theme-dark .economicslab-tool-shell .text-orange-600{color:#fcd34d!important;}',
       '.theme-dark .economicslab-tool-shell .text-red-800,.theme-dark .economicslab-tool-shell .text-red-700,.theme-dark .economicslab-tool-shell .text-red-600,.theme-dark .economicslab-tool-shell .text-rose-800,.theme-dark .economicslab-tool-shell .text-rose-700,.theme-dark .economicslab-tool-shell .text-rose-600{color:#fda4af!important;}',
       '.theme-dark .economicslab-tool-shell .text-purple-800,.theme-dark .economicslab-tool-shell .text-purple-700,.theme-dark .economicslab-tool-shell .text-purple-600,.theme-dark .economicslab-tool-shell .text-violet-800,.theme-dark .economicslab-tool-shell .text-violet-700,.theme-dark .economicslab-tool-shell .text-violet-600,.theme-dark .economicslab-tool-shell .text-indigo-800,.theme-dark .economicslab-tool-shell .text-indigo-700,.theme-dark .economicslab-tool-shell .text-indigo-600{color:#c4b5fd!important;}',
-      '.theme-contrast .economicslab-tool-shell *{box-shadow:none!important;text-shadow:none!important;}',
-      '.theme-contrast .economicslab-tool-shell button:not([aria-pressed="true"]):not([aria-selected="true"]){background:var(--eco-button)!important;color:var(--eco-button-text)!important;border-color:var(--eco-button-border)!important;}',
-      '.theme-contrast .economicslab-tool-shell [role="tab"][aria-selected="true"]{outline:2px solid var(--eco-text);outline-offset:-2px;}',
-      '.theme-contrast .economicslab-tool-shell .text-blue-800,.theme-contrast .economicslab-tool-shell .text-blue-700,.theme-contrast .economicslab-tool-shell .text-blue-600,.theme-contrast .economicslab-tool-shell .text-sky-800,.theme-contrast .economicslab-tool-shell .text-sky-700,.theme-contrast .economicslab-tool-shell .text-sky-600,.theme-contrast .economicslab-tool-shell .text-cyan-800,.theme-contrast .economicslab-tool-shell .text-cyan-700,.theme-contrast .economicslab-tool-shell .text-cyan-600,.theme-contrast .economicslab-tool-shell .text-green-800,.theme-contrast .economicslab-tool-shell .text-green-800,.theme-contrast .economicslab-tool-shell .text-green-800,.theme-contrast .economicslab-tool-shell .text-emerald-800,.theme-contrast .economicslab-tool-shell .text-emerald-700,.theme-contrast .economicslab-tool-shell .text-emerald-600,.theme-contrast .economicslab-tool-shell .text-amber-800,.theme-contrast .economicslab-tool-shell .text-amber-800,.theme-contrast .economicslab-tool-shell .text-amber-600,.theme-contrast .economicslab-tool-shell .text-red-800,.theme-contrast .economicslab-tool-shell .text-red-700,.theme-contrast .economicslab-tool-shell .text-red-600,.theme-contrast .economicslab-tool-shell .text-rose-800,.theme-contrast .economicslab-tool-shell .text-rose-700,.theme-contrast .economicslab-tool-shell .text-rose-600,.theme-contrast .economicslab-tool-shell .text-purple-800,.theme-contrast .economicslab-tool-shell .text-purple-700,.theme-contrast .economicslab-tool-shell .text-purple-600,.theme-contrast .economicslab-tool-shell .text-violet-800,.theme-contrast .economicslab-tool-shell .text-violet-700,.theme-contrast .economicslab-tool-shell .text-violet-600,.theme-contrast .economicslab-tool-shell .text-indigo-800,.theme-contrast .economicslab-tool-shell .text-indigo-700,.theme-contrast .economicslab-tool-shell .text-indigo-600,.theme-contrast .economicslab-tool-shell .text-pink-800,.theme-contrast .economicslab-tool-shell .text-pink-700,.theme-contrast .economicslab-tool-shell .text-pink-600,.theme-contrast .economicslab-tool-shell .text-fuchsia-800,.theme-contrast .economicslab-tool-shell .text-fuchsia-700{color:var(--eco-text)!important;}',
-      '.theme-contrast .economicslab-tool-shell .border-blue-200,.theme-contrast .economicslab-tool-shell .border-indigo-200,.theme-contrast .economicslab-tool-shell .border-emerald-200,.theme-contrast .economicslab-tool-shell .border-green-200,.theme-contrast .economicslab-tool-shell .border-amber-200,.theme-contrast .economicslab-tool-shell .border-red-200,.theme-contrast .economicslab-tool-shell .border-rose-200,.theme-contrast .economicslab-tool-shell .border-violet-200,.theme-contrast .economicslab-tool-shell .border-purple-200,.theme-contrast .economicslab-tool-shell .border-cyan-200,.theme-contrast .economicslab-tool-shell .border-sky-200{border-color:var(--eco-border)!important;}',
+      '}',
+      '@media screen{.theme-contrast .economicslab-tool-shell *{box-shadow:none!important;text-shadow:none!important;}}',
+      '@media screen{.theme-contrast .economicslab-tool-shell button:not([aria-pressed="true"]):not([aria-selected="true"]){background:var(--eco-button)!important;color:var(--eco-button-text)!important;border-color:var(--eco-button-border)!important;}}',
+      '@media screen{.theme-contrast .economicslab-tool-shell [role="tab"][aria-selected="true"]{outline:2px solid var(--eco-text);outline-offset:-2px;}}',
+      '@media screen{.theme-contrast .economicslab-tool-shell .text-blue-800,.theme-contrast .economicslab-tool-shell .text-blue-700,.theme-contrast .economicslab-tool-shell .text-blue-600,.theme-contrast .economicslab-tool-shell .text-sky-800,.theme-contrast .economicslab-tool-shell .text-sky-700,.theme-contrast .economicslab-tool-shell .text-sky-600,.theme-contrast .economicslab-tool-shell .text-cyan-800,.theme-contrast .economicslab-tool-shell .text-cyan-700,.theme-contrast .economicslab-tool-shell .text-cyan-600,.theme-contrast .economicslab-tool-shell .text-green-800,.theme-contrast .economicslab-tool-shell .text-green-800,.theme-contrast .economicslab-tool-shell .text-green-800,.theme-contrast .economicslab-tool-shell .text-emerald-800,.theme-contrast .economicslab-tool-shell .text-emerald-700,.theme-contrast .economicslab-tool-shell .text-emerald-600,.theme-contrast .economicslab-tool-shell .text-amber-800,.theme-contrast .economicslab-tool-shell .text-amber-800,.theme-contrast .economicslab-tool-shell .text-amber-600,.theme-contrast .economicslab-tool-shell .text-red-800,.theme-contrast .economicslab-tool-shell .text-red-700,.theme-contrast .economicslab-tool-shell .text-red-600,.theme-contrast .economicslab-tool-shell .text-rose-800,.theme-contrast .economicslab-tool-shell .text-rose-700,.theme-contrast .economicslab-tool-shell .text-rose-600,.theme-contrast .economicslab-tool-shell .text-purple-800,.theme-contrast .economicslab-tool-shell .text-purple-700,.theme-contrast .economicslab-tool-shell .text-purple-600,.theme-contrast .economicslab-tool-shell .text-violet-800,.theme-contrast .economicslab-tool-shell .text-violet-700,.theme-contrast .economicslab-tool-shell .text-violet-600,.theme-contrast .economicslab-tool-shell .text-indigo-800,.theme-contrast .economicslab-tool-shell .text-indigo-700,.theme-contrast .economicslab-tool-shell .text-indigo-600,.theme-contrast .economicslab-tool-shell .text-pink-800,.theme-contrast .economicslab-tool-shell .text-pink-700,.theme-contrast .economicslab-tool-shell .text-pink-600,.theme-contrast .economicslab-tool-shell .text-fuchsia-800,.theme-contrast .economicslab-tool-shell .text-fuchsia-700{color:var(--eco-text)!important;}}',
+      '@media screen{.theme-contrast .economicslab-tool-shell .border-blue-200,.theme-contrast .economicslab-tool-shell .border-indigo-200,.theme-contrast .economicslab-tool-shell .border-emerald-200,.theme-contrast .economicslab-tool-shell .border-green-200,.theme-contrast .economicslab-tool-shell .border-amber-200,.theme-contrast .economicslab-tool-shell .border-red-200,.theme-contrast .economicslab-tool-shell .border-rose-200,.theme-contrast .economicslab-tool-shell .border-violet-200,.theme-contrast .economicslab-tool-shell .border-purple-200,.theme-contrast .economicslab-tool-shell .border-cyan-200,.theme-contrast .economicslab-tool-shell .border-sky-200{border-color:var(--eco-border)!important;}}',
+      '@media screen{',
       '.theme-dark .economicslab-tool-shell .text-pink-600,.theme-dark .economicslab-tool-shell .text-pink-700,.theme-dark .economicslab-tool-shell .text-pink-800{color:#f9a8d4!important;}',
       '.theme-dark .economicslab-tool-shell .bg-teal-50,.theme-dark .economicslab-tool-shell .bg-fuchsia-50{background:var(--eco-panel)!important;}',
       '.theme-dark .economicslab-tool-shell .bg-teal-100,.theme-dark .economicslab-tool-shell .bg-orange-100,.theme-dark .economicslab-tool-shell .bg-sky-200,.theme-dark .economicslab-tool-shell .bg-slate-200{background:var(--eco-deeper)!important;}',
@@ -117,6 +151,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
       '.theme-dark .economicslab-tool-shell .text-indigo-900,.theme-dark .economicslab-tool-shell .text-violet-900,.theme-dark .economicslab-tool-shell .text-purple-900,.theme-dark .economicslab-tool-shell .text-fuchsia-900{color:#c4b5fd!important;}',
       '.theme-dark .economicslab-tool-shell .text-red-900,.theme-dark .economicslab-tool-shell .text-rose-900{color:#fda4af!important;}',
       '.theme-dark .economicslab-tool-shell .text-slate-900,.theme-dark .economicslab-tool-shell .text-slate-950{color:var(--eco-text)!important;}',
+      '}',
       '.eco-hero-deck{position:relative;overflow:hidden;border-radius:18px;padding:18px 20px;margin-bottom:14px;background:linear-gradient(135deg,#0b132b 0%,#102a43 52%,#0f3d3e 100%);border:1px solid rgba(52,211,153,.38);box-shadow:0 16px 34px rgba(11,19,43,.24);color:#f8fafc}',
       '.eco-hero-deck h2{color:#ffffff!important}',
       '.eco-hero-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.45);color:#6ee7b7}',
@@ -129,18 +164,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
       '.eco-tools-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}',
       '.eco-hero-more-toggle{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(148,163,184,.5);color:#f8fafc;cursor:pointer}',
       '.eco-hero-more-toggle:hover{background:rgba(255,255,255,.2)}',
-      '@media (max-width:480px){.eco-hero-deck:not([data-hero-more="open"]) .eco-mini-chart{display:none}}',
+      '@media (max-width:480px){.eco-hero-deck:not([data-hero-more="open"]) .eco-mini-chart{display:none}.economicslab-tool-shell,.economicslab-tool-shell :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}.economicslab-tool-shell :is(h1,h2,h3,button,[role="tab"],.eco-telemetry-pill,.eco-preset-chip){max-width:100%;overflow-wrap:anywhere;white-space:normal}}',
       '.eco-hero-back{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(226,232,240,.28);color:#f8fafc;font-size:16px;font-weight:800;cursor:pointer}',
       '.eco-hero-back:hover{background:rgba(255,255,255,.2)}',
       '.economicslab-tool-shell button:focus-visible,.economicslab-tool-shell select:focus-visible,.economicslab-tool-shell input:focus-visible{outline:3px solid #10b981;outline-offset:2px}',
       '.economicslab-canvas-shell{box-shadow:0 8px 22px rgba(15,23,42,.08);border-radius:14px}',
       '.economicslab-tabbar{box-shadow:0 4px 12px rgba(15,23,42,.06);border-radius:14px}',
-      '.theme-contrast .eco-hero-deck{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffff00!important}',
-      '.theme-contrast .eco-hero-deck h2,.theme-contrast .eco-hero-deck p{color:#ffff00!important}',
-      '.theme-contrast .eco-hero-badge,.theme-contrast .eco-telemetry-pill,.theme-contrast .eco-mini-chart{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}',
-      '.theme-contrast .eco-telemetry-pill strong{color:#00ff00!important}',
-      '.theme-contrast .eco-preset-chip,.theme-contrast .eco-hero-back,.theme-contrast .eco-hero-more-toggle{background:#000000!important;border:2px solid #00ff00!important;color:#ffff00!important}',
-      '.theme-contrast .economicslab-tool-shell button:focus-visible,.theme-contrast .economicslab-tool-shell select:focus-visible,.theme-contrast .economicslab-tool-shell input:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}'
+      '@media screen{.theme-contrast .eco-hero-deck{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffff00!important}}',
+      '@media screen{.theme-contrast .eco-hero-deck h2,.theme-contrast .eco-hero-deck p{color:#ffff00!important}}',
+      '@media screen{.theme-contrast .eco-hero-badge,.theme-contrast .eco-telemetry-pill,.theme-contrast .eco-mini-chart{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}}',
+      '@media screen{.theme-contrast .eco-telemetry-pill strong{color:#00ff00!important}}',
+      '@media screen{.theme-contrast .eco-preset-chip,.theme-contrast .eco-hero-back,.theme-contrast .eco-hero-more-toggle{background:#000000!important;border:2px solid #00ff00!important;color:#ffff00!important}}',
+      '@media screen{.theme-contrast .economicslab-tool-shell button:focus-visible,.theme-contrast .economicslab-tool-shell select:focus-visible,.theme-contrast .economicslab-tool-shell input:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}}',
+      '@media print{.economicslab-tool-shell :is(button,[role="tablist"],input[type="range"]){display:none!important}.economicslab-tool-shell,.economicslab-tool-shell *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}.economicslab-tool-shell :is(canvas,svg,table){break-inside:avoid;max-width:100%}}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -1255,8 +1291,76 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
       return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
     }
 
+    // ── Ezekiel Supply/Demand Cobweb Dynamics ──
+    // Real lagged supply response: P_t = Pd(Q_t), Q_{t+1} = Ps^{-1}(P_t).
+    // Converges iff |md / ms| < 1, oscillates cleanly iff |md / ms| = 1,
+    // and diverges iff |md / ms| > 1.
+    function ezekielCobweb(opts) {
+      var o = opts || {};
+      var demInt = num(o.demInt, 90);
+      var demSlope = Math.max(0.05, Math.abs(num(o.demSlope, 0.8)));
+      var supInt = num(o.supInt, 10);
+      var supSlope = Math.max(0.05, Math.abs(num(o.supSlope, 0.8)));
+      var eqQ = (demInt - supInt) / (demSlope + supSlope);
+      var eqP = supInt + supSlope * eqQ;
+      var ratio = demSlope / supSlope;
+      var regime = Math.abs(ratio - 1) < 0.04 ? 'oscillating' : (ratio < 1 ? 'convergent' : 'divergent');
+      var maxCycles = Math.max(1, Math.min(12, Math.round(num(o.cycles, 5))));
+      var startQ = num(o.startQ, eqQ - 16);
+      var pd = function (q) { return demInt - demSlope * q; };
+      var ps = function (q) { return supInt + supSlope * q; };
+      var qCur = startQ;
+      var points = [{ q: qCur, p: ps(qCur), on: 'supply' }];
+      for (var step = 0; step < maxCycles; step++) {
+        var pDemand = pd(qCur);
+        points.push({ q: qCur, p: pDemand, on: 'demand' });
+        var qSupply = (pDemand - supInt) / supSlope;
+        points.push({ q: qSupply, p: pDemand, on: 'supply' });
+        qCur = qSupply;
+        if (!isFinite(qCur) || !isFinite(pDemand)) break;
+        if (Math.abs(qCur - eqQ) < 0.35 && regime === 'convergent') break;
+        if (qCur < -15 || qCur > 115 || pDemand < -15 || pDemand > 115) break;
+      }
+      return {
+        eqQ: eqQ,
+        eqP: eqP,
+        ratio: Number(ratio.toFixed(3)),
+        regime: regime,
+        points: points
+      };
+    }
+
+    // ── Sovereign Debt-to-GDP Dynamics & Debt-Service Interest Drag ──
+    // d_{t+1} = d_t * (1 + r_eff) / (1 + g_nom) + primaryDeficit
+    function stepMacroDebt(debtToGdp, opts) {
+      var o = opts || {};
+      var d0 = clamp(num(debtToGdp, 60), 0, 250);
+      var gdp = num(o.gdp, 2);
+      var inflation = num(o.inflation, 2);
+      var nominalRate = num(o.nominalRate, 3);
+      var spend = num(o.spend, 0);
+      var tax = num(o.tax, 0);
+      var primaryDeficit = spend - tax;
+      var riskSpread = d0 > 90 ? Math.min(4.5, (d0 - 90) * 0.04) : 0;
+      var effRate = Math.max(0, nominalRate + riskSpread);
+      var nomGrowth = gdp + inflation;
+      var debtServicePct = d0 * (effRate / 100);
+      var nextDebt = clamp(d0 * ((1 + effRate / 100) / Math.max(0.85, 1 + nomGrowth / 100)) + primaryDeficit, 0, 250);
+      var debtDrag = d0 > 90 ? Math.min(1.8, (d0 - 90) * 0.015 + riskSpread * 0.12) : 0;
+      return {
+        prevDebt: Math.round(d0 * 10) / 10,
+        nextDebt: Math.round(nextDebt * 10) / 10,
+        primaryDeficit: Math.round(primaryDeficit * 10) / 10,
+        riskSpread: Math.round(riskSpread * 100) / 100,
+        effRate: Math.round(effRate * 100) / 100,
+        debtServicePct: Math.round(debtServicePct * 10) / 10,
+        debtDrag: Math.round(debtDrag * 100) / 100
+      };
+    }
+
     return {
       num: num, clamp: clamp, seeded: seeded, tutorExplainCheck: tutorExplainCheck,
+      ezekielCobweb: ezekielCobweb, stepMacroDebt: stepMacroDebt,
       pfTax: pfTax, pfBudget: pfBudget, pfState: pfState, lifeYear: lifeYear, pfMinLoanYr: pfMinLoanYr, pfMinCardYr: pfMinCardYr,
       PF_HOUSING: PF_HOUSING, PF_INSURANCE_MONTHLY: PF_INSURANCE_MONTHLY, PF_OTHER_MONTHLY: PF_OTHER_MONTHLY, PF_LOAN_APR: PF_LOAN_APR, PF_CARD_APR: PF_CARD_APR, PF_ASSETS: PF_ASSETS, PF_DOWN_PAYMENT: PF_DOWN_PAYMENT, pfYearReturn: pfYearReturn, pfSwitchHousing: pfSwitchHousing, pfDebtPayments: pfDebtPayments,
       LIFE_EVENTS: LIFE_EVENTS, pickLifeEvent: pickLifeEvent, lifeEventEligible: lifeEventEligible, sanitizeAiLifeEffect: sanitizeAiLifeEffect,
@@ -1426,11 +1530,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
   }
 
   // Unified live ambient rAF manager for non-S&D tabs (zero overlap with S&D rAF)
-  var econLiveLoop = { raf: 0, canvas: null, tab: null, paint: null };
+  var econLiveLoop = { raf: 0, canvas: null, tab: null, paint: null, visResume: null };
   function econStopLiveLoop() {
     if (econLiveLoop.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(econLiveLoop.raf);
+    if (econLiveLoop.visResume && typeof document !== 'undefined') document.removeEventListener('visibilitychange', econLiveLoop.visResume);
     econLiveLoop.raf = 0;
     econLiveLoop.paint = null;
+    econLiveLoop.visResume = null;
   }
   function econLiveTick(now) {
     var L = econLiveLoop;
@@ -1438,7 +1544,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
     if (!L.canvas || L.canvas.isConnected === false || typeof L.paint !== 'function') return;
     if (econReducedMotion() || econIsHighContrast()) return;
     if (typeof document !== 'undefined' && document.hidden) {
-      if (typeof requestAnimationFrame === 'function') L.raf = requestAnimationFrame(econLiveTick);
+      L.visResume = function () {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        L.visResume = null;
+        if (L.canvas && L.canvas.isConnected !== false && typeof L.paint === 'function' && !L.raf && typeof requestAnimationFrame === 'function') {
+          L.raf = requestAnimationFrame(econLiveTick);
+        }
+      };
+      document.addEventListener('visibilitychange', L.visResume, { once: true });
       return;
     }
     L.paint((now || Date.now()) * 0.001);
@@ -1756,28 +1869,32 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
       ctx.restore();
     }
 
-    // Animated price-discovery cobweb & convergence trail toward equilibrium E*
+    // True Ezekiel Supply/Demand cobweb bouncing cleanly between Demand (vertical)
+    // and Supply (horizontal) so students see convergent (|md/ms| < 1),
+    // oscillating (|md/ms| = 1), and divergent (|md/ms| > 1) dynamics!
     if (!isHC && eqInRange) {
-      var cobStartQ = sdShifted ? sdBase.qStar : (Math.abs(wq - eqQ) > 4 ? wq : Math.max(6, Math.min(94, eqQ - 18)));
-      if (Math.abs(cobStartQ - eqQ) > 2.5) {
-        var cqCur = cobStartQ;
-        var cobN = 0;
-        var damp = 0.58;
-        _ecoCobX[cobN] = sdXr(cqCur); _ecoCobY[cobN] = sdYr(sdPs(cqCur)); cobN++;
-        for (var csStep = 0; csStep < 4 && cobN < 11; csStep++) {
-          var pAsk = sdPs(cqCur);
-          var qBid = eqQ + (cqCur - eqQ) * (-damp);
-          var pBid = sdPd(qBid);
-          _ecoCobX[cobN] = sdXr(cqCur); _ecoCobY[cobN] = sdYr(sdPd(cqCur)); cobN++;
-          _ecoCobX[cobN] = sdXr(qBid); _ecoCobY[cobN] = sdYr(pBid); cobN++;
-          cqCur = eqQ + (qBid - eqQ) * damp;
-          if (Math.abs(cqCur - eqQ) < 1.2 || !isFinite(pAsk)) break;
+      var cobStartQ = sdShifted ? sdBase.qStar : (Math.abs(wq - eqQ) > 4 ? wq : Math.max(10, Math.min(90, eqQ - 16)));
+      if (Math.abs(cobStartQ - eqQ) > 2.0) {
+        var cob = E.ezekielCobweb({
+          demInt: sdDemInt, demSlope: sdDemSlope,
+          supInt: sdSupInt, supSlope: sdSupSlope,
+          startQ: cobStartQ, cycles: 5
+        });
+        var cobPts = cob.points;
+        var cobN = Math.min(cobPts.length, _ecoCobX.length);
+        for (var ciMap = 0; ciMap < cobN; ciMap++) {
+          _ecoCobX[ciMap] = sdXr(cobPts[ciMap].q);
+          _ecoCobY[ciMap] = sdYr(cobPts[ciMap].p);
         }
         if (cobN >= 3) {
+          var cobStrokeRgb = cob.regime === 'convergent' ? '74,222,128' : (cob.regime === 'oscillating' ? '253,224,71' : '251,113,133');
           ctx.save();
-          ctx.strokeStyle = 'rgba(253,224,71,' + (isRM ? '0.28' : (0.20 + 0.12 * breathe).toFixed(3)) + ')';
-          ctx.lineWidth = 1.8;
-          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.rect(gx, gy, gw, gh);
+          ctx.clip();
+          ctx.strokeStyle = 'rgba(' + cobStrokeRgb + ',' + (isRM ? '0.42' : (0.28 + 0.16 * breathe).toFixed(3)) + ')';
+          ctx.lineWidth = 2.0;
+          ctx.setLineDash([6, 4]);
           ctx.beginPath();
           for (var ci0 = 0; ci0 < cobN; ci0++) {
             if (ci0 === 0) ctx.moveTo(_ecoCobX[ci0], _ecoCobY[ci0]);
@@ -1785,24 +1902,24 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
           }
           ctx.stroke();
           ctx.setLineDash([]);
-          // Animated glowing discovery bead gliding along cobweb path into E*
+          // Animated glowing discovery bead gliding along exact Ezekiel cobweb legs
           if (!isRM) {
             var cobSegs = cobN - 1;
-            var cobU = (tSec * 0.42) % 1;
+            var cobU = (tSec * 0.36) % 1;
             var cobPos = cobU * cobSegs;
             var cobIdx = Math.min(cobSegs - 1, Math.floor(cobPos));
             var cobFrac = cobPos - cobIdx;
             var cbx = _ecoCobX[cobIdx] + (_ecoCobX[cobIdx + 1] - _ecoCobX[cobIdx]) * cobFrac;
             var cby = _ecoCobY[cobIdx] + (_ecoCobY[cobIdx + 1] - _ecoCobY[cobIdx]) * cobFrac;
             if (hasRG) {
-              var cbGlow = ctx.createRadialGradient(cbx, cby, 1, cbx, cby, 11);
-              cbGlow.addColorStop(0, 'rgba(254,240,138,0.85)');
-              cbGlow.addColorStop(1, 'rgba(251,191,36,0)');
+              var cbGlow = ctx.createRadialGradient(cbx, cby, 1, cbx, cby, 12);
+              cbGlow.addColorStop(0, 'rgba(' + cobStrokeRgb + ',0.9)');
+              cbGlow.addColorStop(1, 'rgba(' + cobStrokeRgb + ',0)');
               ctx.fillStyle = cbGlow;
-              ctx.beginPath(); ctx.arc(cbx, cby, 11, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(cbx, cby, 12, 0, Math.PI * 2); ctx.fill();
             }
-            ctx.fillStyle = '#fef08a';
-            ctx.beginPath(); ctx.arc(cbx, cby, 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = cob.regime === 'divergent' ? '#fda4af' : '#fef08a';
+            ctx.beginPath(); ctx.arc(cbx, cby, 3.4, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
         }
@@ -2264,20 +2381,42 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
 
   // Glide the S&D curves to a new position instead of jumping (skipped when
   // the reader prefers reduced motion, checked every time a glide starts).
-  var econSdAnim = { shown: null, to: null, from: null, start: 0, raf: 0, canvas: null, tab: null, hoverQ: null, gliding: false, scratch: {} };
+  var econSdAnim = { shown: null, to: null, from: null, start: 0, raf: 0, canvas: null, tab: null, hoverQ: null, gliding: false, scratch: {}, ro: null, roCanvas: null };
   var SD_TWEEN_KEYS = ['dShift', 'sShift', 'dSlope', 'sSlope', 'ext'];
   function econReducedMotion() {
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
   }
+  function econSdEnsureRO(canvas) {
+    var A = econSdAnim;
+    if (A.roCanvas === canvas) return;
+    if (A.ro) { try { A.ro.disconnect(); } catch (e) {} A.ro = null; A.roCanvas = null; }
+    if (!canvas || typeof window === 'undefined' || typeof window.ResizeObserver !== 'function') return;
+    A.ro = new window.ResizeObserver(function () {
+      if (A.canvas === canvas && A.tab === 'supplyDemand' && A.to && canvas.isConnected !== false) {
+        var rp = econSdCopyInto(A.scratch, A.shown || A.to);
+        rp.hoverQ = A.hoverQ; rp._t = 0; rp._rm = econReducedMotion(); rp._hc = econIsHighContrast();
+        econSdPaint(canvas, rp);
+      }
+    });
+    A.ro.observe(canvas);
+    A.roCanvas = canvas;
+  }
   function econSdPaint(canvas, P) {
     var c2 = canvas.getContext && canvas.getContext('2d');
     if (!c2) return;
-    var W = (canvas.offsetWidth || 600) * 2;
-    if (canvas.width !== W) canvas.width = W;
-    if (canvas.height !== 500) canvas.height = 500;
-    c2.setTransform(1, 0, 0, 1, 0, 0);
-    c2.clearRect(0, 0, canvas.width, canvas.height);
-    econDrawSD(c2, canvas.width, 500, P);
+    econSdEnsureRO(canvas);
+    var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+    var cssW = canvas.offsetWidth || 600;
+    var cssH = canvas.offsetHeight || 250;
+    var pixW = Math.max(1, Math.round(cssW * dpr));
+    var pixH = Math.max(1, Math.round(cssH * dpr));
+    if (canvas.width !== pixW) canvas.width = pixW;
+    if (canvas.height !== pixH) canvas.height = pixH;
+    var drawW = cssW * 2;
+    var drawH = 500;
+    if (typeof c2.setTransform === 'function') c2.setTransform(pixW / drawW, 0, 0, pixH / drawH, 0, 0);
+    c2.clearRect(0, 0, drawW, drawH);
+    econDrawSD(c2, drawW, drawH, P);
   }
   function econSdBlend(snap, tween) {
     var P = Object.assign({}, snap);
@@ -2459,6 +2598,231 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
     return { slices: list, total: total };
   }
 
+  var ECO_STUDY_CFG = {
+    attr: 'data-economicslab-3d', rot: { x: 24, y: -26 }, fov: 32, fitSlack: 1.22,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x112a3d);
+      shade(0, -0.55, 0, 5.4, 3.2, 0.5);
+      var qx = function (q) { return (Math.max(0, Math.min(100, q)) / 100 - 0.5) * 3.9; };
+      var py = function (p) { return (Math.max(0, Math.min(100, p)) / 100) * 2.35; };
+      var pd = function (q) { return m.demInt - m.demSlope * q; };
+      var ps = function (q) { return m.supInt + m.supSlope * q; };
+      var base = new T.Mesh(new T.BoxGeometry(4.3, 0.12, 1.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.86 }));
+      base.position.set(0, -0.06, 0); S.model.add(base);
+      var gPts = [];
+      for (var gi = 0; gi <= 4; gi++) {
+        var gq = gi * 25;
+        gPts.push(new T.Vector3(qx(gq), 0.006, -0.75), new T.Vector3(qx(gq), 0.006, 0.75));
+        gPts.push(new T.Vector3(-1.95, py(gq), -0.68), new T.Vector3(1.95, py(gq), -0.68));
+        gPts.push(new T.Vector3(qx(gq), 0, -0.68), new T.Vector3(qx(gq), 2.35, -0.68));
+      }
+      S.model.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(gPts), new T.LineBasicMaterial({ color: hc ? 0x555555 : 0x334155 })));
+      var axMat = new T.LineBasicMaterial({ color: hc ? 0xffff00 : 0x94a3b8 });
+      S.model.add(new T.LineSegments(new T.BufferGeometry().setFromPoints([
+        new T.Vector3(-1.95, 0, -0.68), new T.Vector3(1.95, 0, -0.68),
+        new T.Vector3(-1.95, 0, -0.68), new T.Vector3(-1.95, 2.35, -0.68)
+      ]), axMat));
+      function clipPts(fn) {
+        var pts = [];
+        for (var i = 0; i <= 50; i++) {
+          var q = i * 2, p = fn(q);
+          if (p >= -0.01 && p <= 100.01) pts.push([q, Math.max(0, Math.min(100, p))]);
+        }
+        if (pts.length < 2) {
+          pts = [[0, Math.max(0, Math.min(100, fn(0)))], [100, Math.max(0, Math.min(100, fn(100)))]];
+        }
+        return pts;
+      }
+      function addRidge(pts, zBack, depth, color, opac) {
+        if (pts.length < 2) return;
+        var sh = new T.Shape();
+        sh.moveTo(qx(pts[0][0]), 0);
+        pts.forEach(function (pt) { sh.lineTo(qx(pt[0]), py(pt[1])); });
+        sh.lineTo(qx(pts[pts.length - 1][0]), 0);
+        sh.closePath();
+        var eg = new T.ExtrudeGeometry(sh, { depth: depth, bevelEnabled: false });
+        var mesh = new T.Mesh(eg, new T.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: hc ? 0.25 : 0.1, transparent: true, opacity: opac, roughness: 0.42, side: T.DoubleSide }));
+        mesh.position.z = zBack; S.model.add(mesh);
+        var curve = new T.CatmullRomCurve3(pts.map(function (pt) { return new T.Vector3(qx(pt[0]), py(pt[1]), zBack + depth / 2); }));
+        S.model.add(new T.Mesh(new T.TubeGeometry(curve, 36, 0.042, 8, false), new T.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: hc ? 0.55 : 0.28, roughness: 0.25 })));
+      }
+      var cD = hc ? 0x00ffff : 0x38bdf8;
+      var cS = hc ? 0xff4dff : 0xfb7185;
+      var cCS = hc ? 0x00ffff : 0x0ea5e9;
+      var cPS = hc ? 0x00ff00 : 0x10b981;
+      var cEq = hc ? 0xffff00 : 0xfbbf24;
+      var dPts = clipPts(pd);
+      var sPts = clipPts(ps);
+      addRidge(dPts, -0.52, 0.18, cD, hc ? 0.55 : 0.34);
+      addRidge(sPts, -0.22, 0.18, cS, hc ? 0.55 : 0.34);
+      var wq = Math.max(0, Math.min(100, m.wq || 0));
+      if (wq > 0.5) {
+        if (pd(0) > m.pc + 0.5) {
+          var cs = new T.Shape();
+          cs.moveTo(qx(0), py(m.pc));
+          cs.lineTo(qx(0), py(Math.min(100, pd(0))));
+          cs.lineTo(qx(wq), py(Math.min(100, Math.max(m.pc, pd(wq)))));
+          cs.lineTo(qx(wq), py(m.pc));
+          cs.closePath();
+          var csM = new T.Mesh(new T.ExtrudeGeometry(cs, { depth: 0.26, bevelEnabled: false }), new T.MeshStandardMaterial({ color: cCS, emissive: cCS, emissiveIntensity: hc ? 0.28 : 0.12, transparent: true, opacity: hc ? 0.65 : 0.44, roughness: 0.35 }));
+          csM.position.z = 0.08; S.model.add(csM);
+        }
+        if (m.pp > ps(0) + 0.5) {
+          var psS = new T.Shape();
+          psS.moveTo(qx(0), py(m.pp));
+          psS.lineTo(qx(wq), py(m.pp));
+          psS.lineTo(qx(wq), py(Math.max(0, Math.min(m.pp, ps(wq)))));
+          psS.lineTo(qx(0), py(Math.max(0, ps(0))));
+          psS.closePath();
+          var psM = new T.Mesh(new T.ExtrudeGeometry(psS, { depth: 0.26, bevelEnabled: false }), new T.MeshStandardMaterial({ color: cPS, emissive: cPS, emissiveIntensity: hc ? 0.28 : 0.12, transparent: true, opacity: hc ? 0.65 : 0.44, roughness: 0.35 }));
+          psM.position.z = 0.08; S.model.add(psM);
+        }
+      }
+      if (m.dwl > 0.5 && wq < m.eqQ - 0.5 && m.eqQ > 0 && m.eqQ <= 100 && m.eqP >= 0 && m.eqP <= 100) {
+        var dw = new T.Shape();
+        dw.moveTo(qx(wq), py(pd(wq)));
+        dw.lineTo(qx(m.eqQ), py(m.eqP));
+        dw.lineTo(qx(wq), py(ps(wq)));
+        dw.closePath();
+        var dwM = new T.Mesh(new T.ExtrudeGeometry(dw, { depth: 0.28, bevelEnabled: false }), new T.MeshStandardMaterial({ color: cEq, emissive: cEq, emissiveIntensity: 0.3, transparent: true, opacity: 0.62, roughness: 0.3 }));
+        dwM.position.z = 0.22; S.model.add(dwM);
+      }
+      if (m.floor > 0 && m.floor <= 100) {
+        var fl = new T.Mesh(new T.BoxGeometry(4.0, 0.03, 1.45), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf59e0b, transparent: true, opacity: 0.34 }));
+        fl.position.set(0, py(m.floor), -0.02); S.model.add(fl);
+      }
+      if (m.ceiling > 0 && m.ceiling <= 100) {
+        var cl = new T.Mesh(new T.BoxGeometry(4.0, 0.03, 1.45), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x34d399, transparent: true, opacity: 0.34 }));
+        cl.position.set(0, py(m.ceiling), -0.02); S.model.add(cl);
+      }
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (m.eqQ >= 0 && m.eqQ <= 100 && m.eqP >= 0 && m.eqP <= 100) {
+        var ex = qx(m.eqQ), ey = py(m.eqP);
+        var orb = new T.Mesh(new T.SphereGeometry(0.11, 20, 16), new T.MeshStandardMaterial({ color: cEq, emissive: cEq, emissiveIntensity: 0.72, roughness: 0.2 }));
+        orb.position.set(ex, ey, 0.22); S.model.add(orb);
+        var vStalk = new T.Mesh(new T.CylinderGeometry(0.018, 0.018, Math.max(0.02, ey), 8), new T.MeshStandardMaterial({ color: cEq, emissive: cEq, emissiveIntensity: 0.35 }));
+        vStalk.position.set(ex, ey / 2, 0.22); S.model.add(vStalk);
+        var hStalk = new T.Mesh(new T.BoxGeometry(Math.max(0.02, ex + 1.95), 0.024, 0.024), new T.MeshStandardMaterial({ color: cEq, emissive: cEq, emissiveIntensity: 0.35 }));
+        hStalk.position.set((ex - 1.95) / 2, ey, 0.22); S.model.add(hStalk);
+        if (mkLbl) {
+          var eLbl = mkLbl(T, m.eqTxt, { pos: [ex, Math.min(2.65, ey + 0.34), 0.26], color: '#fef9c3', border: hc ? '#ffff00' : '#fbbf24', height: 0.22, hc: hc });
+          if (eLbl) S.model.add(eLbl);
+        }
+      }
+      if (m.shifted && m.bQ >= 0 && m.bQ <= 100 && m.bP >= 0 && m.bP <= 100) {
+        var bOrb = new T.Mesh(new T.OctahedronGeometry(0.075, 0), new T.MeshStandardMaterial({ color: hc ? 0xff4dff : 0xcbd5e1, emissive: hc ? 0xff4dff : 0x64748b, emissiveIntensity: 0.4 }));
+        bOrb.position.set(qx(m.bQ), py(m.bP), 0.18); S.model.add(bOrb);
+      }
+      if (m.probe !== null && m.probe !== undefined) {
+        var pqx = qx(m.probe);
+        var pLine = new T.Mesh(new T.CylinderGeometry(0.015, 0.015, 2.35, 8), new T.MeshStandardMaterial({ color: 0xe2e8f0, emissive: 0x38bdf8, emissiveIntensity: 0.4 }));
+        pLine.position.set(pqx, 1.175, 0.42); S.model.add(pLine);
+      }
+      if (mkLbl) {
+        var dEnd = dPts[dPts.length - 1], sEnd = sPts[sPts.length - 1];
+        var dl = mkLbl(T, 'D', { pos: [Math.min(2.0, qx(dEnd[0]) + 0.14), Math.max(0.18, py(dEnd[1]) + 0.14), -0.42], color: '#e0f2fe', border: hc ? '#00ffff' : '#38bdf8', height: 0.22, hc: hc });
+        if (dl) S.model.add(dl);
+        var sl = mkLbl(T, 'S', { pos: [Math.min(2.0, qx(sEnd[0]) + 0.14), Math.min(2.5, py(sEnd[1]) + 0.14), -0.12], color: '#ffe4e6', border: hc ? '#ff4dff' : '#fb7185', height: 0.22, hc: hc });
+        if (sl) S.model.add(sl);
+        var ql = mkLbl(T, 'Q (0–100)', { pos: [0, -0.16, 0.96], color: '#cbd5e1', border: hc ? '#ffff00' : '#475569', height: 0.18, hc: hc });
+        if (ql) S.model.add(ql);
+        var pl = mkLbl(T, 'P ($)', { pos: [-2.18, 2.48, -0.62], color: '#cbd5e1', border: hc ? '#ffff00' : '#475569', height: 0.18, hc: hc });
+        if (pl) S.model.add(pl);
+      }
+      S.target.set(0, 1.0, 0.02);
+      S.fitPts = [
+        new T.Vector3(-2.45, -0.25, -0.82),
+        new T.Vector3(2.35, -0.25, 1.05),
+        new T.Vector3(-2.45, 2.72, 0.85),
+        new T.Vector3(2.35, 2.72, -0.82)
+      ];
+    }
+  };
+
+  function _econCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function computeTaxIncidenceSweep(baseOpts, taxes) {
+    var base = Object.assign({ dShift: 0, sShift: 0, dSlope: 0.8, sSlope: 0.8, ext: 0, monopoly: false }, baseOpts || {});
+    var list = Array.isArray(taxes) && taxes.length ? taxes : [-10, 0, 5, 10, 15, 20, 30];
+    var zeroOut = ECON_ENGINE.sdOutcome(Object.assign({}, base, { tax: 0, ceiling: 0, floor: 0 }));
+    var maxRev = -Infinity, lafferPeakTax = 0;
+    var rows = list.map(function (tx) {
+      var tVal = Number(tx) || 0;
+      var out = ECON_ENGINE.sdOutcome(Object.assign({}, base, { tax: tVal, ceiling: 0, floor: 0 }));
+      var govRev = Math.round(tVal * out.q);
+      if (tVal >= 0 && govRev > maxRev) { maxRev = govRev; lafferPeakTax = tVal; }
+      var buyerBurdenPct = tVal > 0 ? Math.round(((out.pc - zeroOut.pStar) / tVal) * 1000) / 10 : null;
+      return {
+        tax: tVal,
+        buyerPrice: Math.round(out.pc * 10) / 10,
+        sellerPrice: Math.round(out.pp * 10) / 10,
+        quantity: Math.round(out.q * 10) / 10,
+        consumerSurplus: Math.round(out.cs),
+        producerSurplus: Math.round(out.ps),
+        govRevenue: govRev,
+        deadweightLoss: Math.round(out.dwl),
+        buyerBurdenPct: buyerBurdenPct
+      };
+    });
+    return {
+      advisoryOnly: true,
+      lafferPeakTax: lafferPeakTax,
+      maxGovRevenue: maxRev > -Infinity ? maxRev : 0,
+      rows: rows
+    };
+  }
+
+  function taxSweepToCsv(sweep) {
+    var data = sweep && Array.isArray(sweep.rows) ? sweep : computeTaxIncidenceSweep();
+    var lines = [['Per-Unit Tax ($)', 'Buyer Price ($)', 'Seller Price ($)', 'Quantity Traded', 'Consumer Surplus ($)', 'Producer Surplus ($)', 'Gov Revenue ($)', 'Deadweight Loss ($)', 'Buyer Burden (%)'].map(_econCsvCell).join(',')];
+    data.rows.forEach(function (r) {
+      lines.push([r.tax, r.buyerPrice, r.sellerPrice, r.quantity, r.consumerSurplus, r.producerSurplus, r.govRevenue, r.deadweightLoss, r.buyerBurdenPct == null ? '' : r.buyerBurdenPct].map(_econCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloEconomicsLabPure = Object.freeze({
+      ECON_ENGINE: ECON_ENGINE,
+      computeTaxIncidenceSweep: computeTaxIncidenceSweep,
+      taxSweepToCsv: taxSweepToCsv
+    });
+  }
+
+  function EconomicsLabSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#0f172a', color: '#e2e8f0', border: '1px solid #38bdf8', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#f1f5f9', color: '#0f172a', border: '1px solid #475569', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-economicslab-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 4px', marginTop: 10, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-economicslab-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('economicsLab', {
     icon: "💹",
     label: "Economics Lab",
@@ -2526,7 +2890,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
       var stemCelebrate = ctx.celebrate;
       var stemBeep = ctx.beep;
       var callGemini = ctx.callGemini;
-      var callTTS = ctx.callTTS;
+      var _rawEconTTS = ctx.callTTS;
+      var callTTS = typeof _rawEconTTS === 'function' ? function (text, a, b, opts) {
+        if (_ecoGlobalMuted()) return;
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(text); return; } catch (_) {}
+        }
+        return _rawEconTTS(text, a, b, opts);
+      } : null;
       var callImagen = ctx.callImagen;
       var callGeminiVision = ctx.callGeminiVision;
       var gradeLevel = ctx.gradeLevel;
@@ -2779,6 +3150,8 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
           var macroUnemployment = num(d.macroUnemployment, 3.8);
 
           var macroTrade = num(d.macroTrade, -0.5);
+
+          var macroDebt = num(d.macroDebt, 60);
 
           var macroYear = Math.round(num(d.macroYear, 2025));
 
@@ -4569,13 +4942,13 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 // Basis 18rem: on a phone the mini chart wraps BELOW the title
                 // instead of squeezing it into a sliver that the chart overlaps.
                 React.createElement('div', { className: 'flex items-start gap-3 min-w-0', style: { flex: '1 1 18rem' } },
-                  React.createElement('button', {
+                  (!(ctx && ctx.hostOwnsBack) ? (React.createElement('button', {
                     type: 'button',
                     "aria-label": t('stem.economicslab.back_to_stem_tools', 'Back to STEM tools'),
                     title: t('stem.economicslab.back', 'Back'),
                     onClick: function () { setStemLabTool(null); },
                     className: 'eco-hero-back'
-                  }, '\u2190'),
+                  }, '\u2190')) : null),
                   ecoEmblemSvg,
                   React.createElement('div', { className: 'min-w-0' },
                     React.createElement('span', { className: 'eco-hero-badge' }, t('stem.economicslab.hero_badge', 'Economics · Markets, Finance & Macro Policy')),
@@ -5914,7 +6287,8 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
               ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); },
               style: { position: 'relative' }
             },
-              econTab !== 'inquiry' && React.createElement('button', {
+            (function () {
+              var ecoFsBtn = econTab !== 'inquiry' && React.createElement('button', {
                 type: 'button',
                 'data-allo-fs-btn': 'true',
                 'aria-pressed': 'false',
@@ -5922,13 +6296,8 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 'data-fs-out': econTab === 'supplyDemand' ? t('stem.economicslab.enter_fullscreen', 'View the supply and demand graph fullscreen') : t('stem.economicslab.enter_fullscreen_chart', 'View this chart fullscreen'),
                 'data-fs-in': econTab === 'supplyDemand' ? t('stem.economicslab.exit_fullscreen', 'Exit fullscreen supply and demand graph (Escape)') : t('stem.economicslab.exit_fullscreen_chart', 'Exit fullscreen chart (Escape)'),
                 style: { position: 'absolute', top: 8, right: 8, zIndex: 20, width: 34, height: 34, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid rgba(148,163,184,0.55)', color: '#e2e8f0', fontSize: 16, fontWeight: 700, cursor: 'pointer' }
-              }, React.createElement('span', { 'aria-hidden': 'true' }, '⛶')),
-
-              // The inquiry tab has its own SVG visualization — don't render a
-              // large permanently-empty canvas above it.
-              econTab === 'trade' && React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2 p-2 rounded-xl', style: { background: '#0f172a' }, 'data-economicslab-trade-visual': 'true', role: 'group', 'aria-label': t('stem.economicslab.trade_charts', 'Trade Lab charts'), 'aria-describedby': 'economicslab-canvas-summary' }, tradeChart('a'), tradeChart('b')),
-
-              econTab !== 'inquiry' && econTab !== 'trade' && React.createElement('canvas', {
+              }, React.createElement('span', { 'aria-hidden': 'true' }, '⛶'));
+              var ecoCanvasEl = econTab !== 'inquiry' && econTab !== 'trade' && React.createElement('canvas', {
 
                 ref: canvasRef,
 
@@ -5996,7 +6365,77 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                 style: { height: '250px', background: 'var(--allo-stem-canvas, #0f172a)', cursor: econTab === 'supplyDemand' ? 'crosshair' : 'default' }
 
-              }),
+              });
+              if (econTab === 'supplyDemand' && window.StemLab && window.StemLab.StudyStage) {
+                var hcEco = econIsHighContrast();
+                var eqQ3 = (sdDemInt - sdSupInt) / (sdDemSlope + sdSupSlope);
+                var eqP3 = sdSupInt + eqQ3 * sdSupSlope;
+                var ecoShifted = sdDemandShift !== 0 || sdSupplyShift !== 0;
+                var eqTxt3 = 'E* ($' + eqP3.toFixed(0) + ', ' + eqQ3.toFixed(0) + ')';
+                var ecoSig = [sdDemInt.toFixed(1), sdSupInt.toFixed(1), sdDemSlope.toFixed(2), sdSupSlope.toFixed(2), sdPriceFloor, sdPriceCeiling, sdTax, sdOut.q.toFixed(1), sdOut.dwl.toFixed(1), d.sdProbe == null ? '' : d.sdProbe, hcEco ? 1 : 0].join('|');
+                var ecoModel = {
+                  sig: ecoSig, hc: hcEco, demInt: sdDemInt, supInt: sdSupInt, demSlope: sdDemSlope, supSlope: sdSupSlope,
+                  eqQ: eqQ3, eqP: eqP3, wq: sdOut.q, pc: sdOut.pc, pp: sdOut.pp, dwl: sdOut.dwl,
+                  floor: sdPriceFloor, ceiling: sdPriceCeiling, shifted: ecoShifted, bQ: sdBase.qStar, bP: sdBase.pStar,
+                  probe: d.sdProbe, eqTxt: eqTxt3
+                };
+                var ecoCap = '3D market ridges · ' + eqTxt3 + ', CS $' + Math.round(sdOut.cs) + ', PS $' + Math.round(sdOut.ps) + (sdOut.dwl > 0.5 ? ', DWL $' + Math.round(sdOut.dwl) : '') + ' (drag to orbit).';
+                var ecoLeg = [
+                  { color: hcEco ? '#00ffff' : '#38bdf8', label: t('stem.economicslab.study_leg_d', 'Demand (D)'), line: true },
+                  { color: hcEco ? '#ff4dff' : '#fb7185', label: t('stem.economicslab.study_leg_s', 'Supply (S)'), line: true },
+                  { color: hcEco ? '#00ffff' : '#0ea5e9', label: t('stem.economicslab.study_leg_cs', 'Consumer surplus') },
+                  { color: hcEco ? '#00ff00' : '#10b981', label: t('stem.economicslab.study_leg_ps', 'Producer surplus') },
+                  { color: hcEco ? '#ffff00' : '#fbbf24', label: sdOut.dwl > 0.5 ? t('stem.economicslab.study_leg_dwl', 'Deadweight loss') : t('stem.economicslab.study_leg_eq', 'Equilibrium (E*)') }
+                ];
+                var sdGraphAccessBar = (function () {
+                  var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+                  var sampleCurve = function (fn) {
+                    var pts = [];
+                    for (var q = 0; q <= 100; q += 5) pts.push({ x: q, y: Math.max(0, Math.min(100, fn(q))) });
+                    return pts;
+                  };
+                  var playCurve = function (which) {
+                    var pts = sampleCurve(which === 'demand' ? function (q) { return sdDemInt - sdDemSlope * q; } : function (q) { return sdSupInt + sdSupSlope * q; });
+                    var msg = which === 'demand'
+                      ? ('Demand curve from $' + Math.max(0, sdDemInt).toFixed(0) + ' down to $' + Math.max(0, sdDemInt - sdDemSlope * 100).toFixed(0) + ', equilibrium at quantity ' + eqQ3.toFixed(0) + ', price $' + eqP3.toFixed(0) + '.')
+                      : ('Supply curve from $' + Math.max(0, sdSupInt).toFixed(0) + ' up to $' + Math.max(0, sdSupInt + sdSupSlope * 100).toFixed(0) + ', equilibrium at quantity ' + eqQ3.toFixed(0) + ', price $' + eqP3.toFixed(0) + '.');
+                    if (ga && typeof ga.sonifyPlan === 'function' && typeof ga.playPlan === 'function') {
+                      if (ga.isPlaying && ga.isPlaying('econ-sd-' + which) && ga.stop) { ga.stop(); return; }
+                      ga.playPlan(ga.sonifyPlan(pts, { ymin: 0, ymax: 100 }), { id: 'econ-sd-' + which });
+                    }
+                    if (ga && typeof ga.announceNow === 'function') ga.announceNow(msg, announceToSR);
+                    else if (typeof announceToSR === 'function') announceToSR(msg);
+                  };
+                  var cobInfo = E.ezekielCobweb({ demInt: sdDemInt, demSlope: sdDemSlope, supInt: sdSupInt, supSlope: sdSupSlope });
+                  return React.createElement('div', {
+                    'data-economicslab-graph-access': 'true',
+                    className: 'flex flex-wrap items-center gap-2 px-2.5 py-1.5 mt-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-[0.6875rem] text-slate-100'
+                  },
+                    React.createElement('button', { type: 'button', 'data-econ-sonify': 'demand', onClick: function () { playCurve('demand'); }, style: { minHeight: 44 }, className: 'px-2.5 py-1 rounded bg-sky-900/80 text-sky-100 border border-sky-600 font-bold' }, 'Hear Demand curve'),
+                    React.createElement('button', { type: 'button', 'data-econ-sonify': 'supply', onClick: function () { playCurve('supply'); }, style: { minHeight: 44 }, className: 'px-2.5 py-1 rounded bg-rose-900/80 text-rose-100 border border-rose-600 font-bold' }, 'Hear Supply curve'),
+                    React.createElement('span', { className: 'ml-auto font-mono text-amber-200' }, 'Cobweb |md/ms| = ' + cobInfo.ratio.toFixed(2) + ' (' + cobInfo.regime + ')')
+                  );
+                })();
+                var sdCanvas2d = React.createElement('div', { style: { position: 'relative', width: '100%' } }, ecoFsBtn, ecoCanvasEl, sdGraphAccessBar);
+                return React.createElement('div', { style: { width: '100%', minWidth: 0 } },
+                  React.createElement(window.StemLab.StudyStage, {
+                    React: React, t: t, name: 'economicslab', compareColumns: 400,
+                    cfg: ECO_STUDY_CFG, height: 'clamp(230px,30vw,320px)', contrast: hcEco,
+                    editorLabel: t('stem.economicslab.study_2d', '2D graph'),
+                    title: t('stem.economicslab.study_views', 'Supply and demand views'),
+                    views: [
+                      { label: t('stem.economicslab.study_3d', '3D market'), description: ecoCap, caption: ecoCap, legend: ecoLeg, model: ecoModel },
+                      { label: t('stem.economicslab.study_compare', 'Compare'), paired: true, description: ecoCap, caption: ecoCap, legend: ecoLeg, model: ecoModel }
+                    ]
+                  }, sdCanvas2d)
+                );
+              }
+              return React.createElement(React.Fragment, null,
+                ecoFsBtn,
+                econTab === 'trade' && React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2 p-2 rounded-xl', style: { background: '#0f172a' }, 'data-economicslab-trade-visual': 'true', role: 'group', 'aria-label': t('stem.economicslab.trade_charts', 'Trade Lab charts'), 'aria-describedby': 'economicslab-canvas-summary' }, tradeChart('a'), tradeChart('b')),
+                ecoCanvasEl
+              );
+            })(),
 
               // Key for the budget pie: the pie only prints a label on slices over
               // 6%, so small slices (often Fun or Insurance) had color alone.
@@ -6095,43 +6534,50 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     onClick: function () { updMany(Object.assign({}, calm, { sdDemandShift: q.dShift, sdSupplyShift: q.sShift, sdPriceCeiling: 0, sdPriceFloor: 0 })); } }, t('stem.economicslab.gap_show_market', 'Show this market on the graph (no control yet)')));
               })(),
 
-              // Educational Concept Panel
+              // Educational Concept Panel (static definitions folded; live slider feedback stays visible)
 
-              React.createElement('div', { className: 'bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-200 mb-4' },
+              React.createElement('div', { className: 'bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-3 border border-blue-200 mb-4' },
 
-                React.createElement('h4', { className: 'text-sm font-bold text-blue-800 mb-2' }, t('stem.economicslab.key_concepts', '\uD83D\uDCDA Key Concepts')),
+                React.createElement('details', { 'data-economicslab-key-concepts': 'true' },
 
-                React.createElement('div', { className: 'grid grid-cols-2 gap-3 text-[0.6875rem] text-slate-600 leading-relaxed' },
-
-                  React.createElement('div', null,
-
-                    React.createElement('span', { className: 'font-bold text-blue-700' }, t('stem.economicslab.law_of_demand', 'Law of Demand: ')),
-
-                    t('stem.economicslab.as_price_quantity_demanded_consumers_b', 'As price \u2191, quantity demanded \u2193. Consumers buy less when prices rise. The demand curve slopes downward.')
-
+                  React.createElement('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-sm font-bold text-blue-800 list-none' },
+                    React.createElement('span', null, t('stem.economicslab.key_concepts', '\uD83D\uDCDA Key Concepts')),
+                    React.createElement('span', { className: 'text-xs font-semibold text-blue-700' }, t('stem.economicslab.key_concepts_expand', 'Definitions \u25BE'))
                   ),
 
-                  React.createElement('div', null,
+                  React.createElement('div', { className: 'grid grid-cols-2 gap-3 text-[0.6875rem] text-slate-600 leading-relaxed mt-2.5 pt-2 border-t border-blue-200/70' },
 
-                    React.createElement('span', { className: 'font-bold text-red-600' }, t('stem.economicslab.law_of_supply', 'Law of Supply: ')),
+                    React.createElement('div', null,
 
-                    t('stem.economicslab.as_price_quantity_supplied_producers_m', 'As price \u2191, quantity supplied \u2191. Producers make more when prices are high. The supply curve slopes upward.')
+                      React.createElement('span', { className: 'font-bold text-blue-700' }, t('stem.economicslab.law_of_demand', 'Law of Demand: ')),
 
-                  ),
+                      t('stem.economicslab.as_price_quantity_demanded_consumers_b', 'As price \u2191, quantity demanded \u2193. Consumers buy less when prices rise. The demand curve slopes downward.')
 
-                  React.createElement('div', null,
+                    ),
 
-                    React.createElement('span', { className: 'font-bold text-amber-600' }, 'Equilibrium: '),
+                    React.createElement('div', null,
 
-                    t('stem.economicslab.where_supply_meets_demand_this_e_point', 'Where supply meets demand. This "E" point sets the market price (P*) and quantity (Q*) automatically.')
+                      React.createElement('span', { className: 'font-bold text-red-600' }, t('stem.economicslab.law_of_supply', 'Law of Supply: ')),
 
-                  ),
+                      t('stem.economicslab.as_price_quantity_supplied_producers_m', 'As price \u2191, quantity supplied \u2191. Producers make more when prices are high. The supply curve slopes upward.')
 
-                  React.createElement('div', null,
+                    ),
 
-                    React.createElement('span', { className: 'font-bold text-emerald-600' }, t('stem.economicslab.shifts_vs_movements', 'Shifts vs. Movements: ')),
+                    React.createElement('div', null,
 
-                    t('stem.economicslab.changing_the_price_moves_along_a_curve', 'Changing the price moves ALONG a curve. External factors (technology, income, preferences) SHIFT the entire curve.')
+                      React.createElement('span', { className: 'font-bold text-amber-600' }, 'Equilibrium: '),
+
+                      t('stem.economicslab.where_supply_meets_demand_this_e_point', 'Where supply meets demand. This "E" point sets the market price (P*) and quantity (Q*) automatically.')
+
+                    ),
+
+                    React.createElement('div', null,
+
+                      React.createElement('span', { className: 'font-bold text-emerald-600' }, t('stem.economicslab.shifts_vs_movements', 'Shifts vs. Movements: ')),
+
+                      t('stem.economicslab.changing_the_price_moves_along_a_curve', 'Changing the price moves ALONG a curve. External factors (technology, income, preferences) SHIFT the entire curve.')
+
+                    )
 
                   )
 
@@ -6245,7 +6691,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                   React.createElement('input', {
 
-                    type: 'range', 'aria-valuetext': (sdDemandShift === 0 ? 'no shift' : sdDemandShift > 0 ? ('shifted right ' + sdDemandShift) : ('shifted left ' + Math.abs(sdDemandShift))), 'aria-label': t('stem.economicslab.demand_shift_aria', 'Demand shift'), min: -5, max: 5, value: sdDemandShift,
+                    type: 'range', 'aria-valuetext': (sdDemandShift === 0 ? t('stem.economicslab.a11y_no_shift', 'no shift') : sdDemandShift > 0 ? t('stem.economicslab.a11y_shift_right', 'shifted right {val}').replace('{val}', sdDemandShift) : t('stem.economicslab.a11y_shift_left', 'shifted left {val}').replace('{val}', Math.abs(sdDemandShift))), 'aria-label': t('stem.economicslab.demand_shift_aria', 'Demand shift'), min: -5, max: 5, value: sdDemandShift,
 
                     onChange: function (e) { upd('sdDemandShift', parseInt(e.target.value)); },
 
@@ -6257,7 +6703,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                   React.createElement('input', {
 
-                    type: 'range', 'aria-valuetext': (sdSupplyShift === 0 ? 'no shift' : sdSupplyShift > 0 ? ('shifted right ' + sdSupplyShift) : ('shifted left ' + Math.abs(sdSupplyShift))), 'aria-label': t('stem.economicslab.supply_shift_aria', 'Supply shift'), min: -5, max: 5, value: sdSupplyShift,
+                    type: 'range', 'aria-valuetext': (sdSupplyShift === 0 ? t('stem.economicslab.a11y_no_shift', 'no shift') : sdSupplyShift > 0 ? t('stem.economicslab.a11y_shift_right', 'shifted right {val}').replace('{val}', sdSupplyShift) : t('stem.economicslab.a11y_shift_left', 'shifted left {val}').replace('{val}', Math.abs(sdSupplyShift))), 'aria-label': t('stem.economicslab.supply_shift_aria', 'Supply shift'), min: -5, max: 5, value: sdSupplyShift,
 
                     onChange: function (e) { upd('sdSupplyShift', parseInt(e.target.value)); },
 
@@ -6299,7 +6745,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                   React.createElement('input', {
 
-                    type: 'range', 'aria-valuetext': (sdPriceFloor === 0 ? 'no price floor' : '$' + sdPriceFloor + ' price floor'), 'aria-label': t('stem.economicslab.price_floor_aria', 'Price floor'), min: 0, max: 90, value: sdPriceFloor,
+                    type: 'range', 'aria-valuetext': (sdPriceFloor === 0 ? t('stem.economicslab.a11y_no_floor', 'no price floor') : t('stem.economicslab.a11y_price_floor_vt', '${val} price floor').replace('{val}', sdPriceFloor)), 'aria-label': t('stem.economicslab.price_floor_aria', 'Price floor'), min: 0, max: 90, value: sdPriceFloor,
 
                     onChange: function (e) { upd('sdPriceFloor', parseInt(e.target.value)); },
 
@@ -6311,7 +6757,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                   React.createElement('input', {
 
-                    type: 'range', 'aria-valuetext': (sdPriceCeiling === 0 ? 'no price ceiling' : '$' + sdPriceCeiling + ' price ceiling'), 'aria-label': t('stem.economicslab.price_ceiling_aria', 'Price ceiling'), min: 0, max: 90, value: sdPriceCeiling,
+                    type: 'range', 'aria-valuetext': (sdPriceCeiling === 0 ? t('stem.economicslab.a11y_no_ceiling', 'no price ceiling') : t('stem.economicslab.a11y_price_ceiling_vt', '${val} price ceiling').replace('{val}', sdPriceCeiling)), 'aria-label': t('stem.economicslab.price_ceiling_aria', 'Price ceiling'), min: 0, max: 90, value: sdPriceCeiling,
 
                     onChange: function (e) { upd('sdPriceCeiling', parseInt(e.target.value)); },
 
@@ -6323,7 +6769,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                   React.createElement('input', {
 
-                    type: 'range', 'aria-valuetext': (sdTax === 0 ? 'no tax or subsidy' : sdTax > 0 ? '$' + sdTax + ' per-unit tax' : '$' + (-sdTax) + ' per-unit subsidy'), 'aria-label': t('stem.economicslab.tax_subsidy_aria', 'Per-unit tax (right) or subsidy (left)'), min: -30, max: 30, value: sdTax,
+                    type: 'range', 'aria-valuetext': (sdTax === 0 ? t('stem.economicslab.a11y_no_tax_sub', 'no tax or subsidy') : sdTax > 0 ? t('stem.economicslab.a11y_tax_vt', '${val} per-unit tax').replace('{val}', sdTax) : t('stem.economicslab.a11y_subsidy_vt', '${val} per-unit subsidy').replace('{val}', -sdTax)), 'aria-label': t('stem.economicslab.tax_subsidy_aria', 'Per-unit tax (right) or subsidy (left)'), min: -30, max: 30, value: sdTax,
 
                     onChange: function (e) { upd('sdTax', parseInt(e.target.value)); },
 
@@ -6351,48 +6797,104 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 var rp2 = rp + 1, rq2 = Math.max(0, (sdDemInt - rp2) / sdDemSlope), rev2 = rp2 * rq2, revD = rp * rqd;
                 var elas = (rp / Math.max(0.01, rqd)) / sdDemSlope;
                 var onDemand = Math.abs(sdOut.q - sdOut.qd) < 0.01;
-                return React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3' },
-                  React.createElement('div', { className: 'bg-rose-50 rounded-xl p-3 border border-rose-200', 'data-economicslab-externality': 'true' },
-                    React.createElement('h4', { className: 'text-xs font-bold text-rose-900 mb-1 m-0' }, '🏭 ' + t('stem.economicslab.mf_title', 'Market failure lab')),
-                    React.createElement('label', { className: 'block text-[0.6875rem] font-bold text-rose-900' }, sdExt > 0 ? t('stem.economicslab.mf_cost', 'External cost (pollution)') + ': $' + sdExt + '/unit' : sdExt < 0 ? t('stem.economicslab.mf_benefit', 'External benefit (e.g. vaccines)') + ': $' + (-sdExt) + '/unit' : t('stem.economicslab.mf_none', 'No externality'),
-                      React.createElement('input', { type: 'range', min: -20, max: 30, step: 1, value: sdExt, 'aria-label': t('stem.economicslab.mf_aria', 'External cost per unit (right) or external benefit (left)'), 'aria-valuetext': sdExt === 0 ? 'none' : sdExt > 0 ? '$' + sdExt + ' external cost per unit' : '$' + (-sdExt) + ' external benefit per unit', onChange: function (e) { upd('sdExt', parseInt(e.target.value, 10)); }, className: 'w-full accent-rose-600' })),
-                    sdExt === 0
-                      ? React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' }, t('stem.economicslab.mf_intro', 'Slide right for a good that harms bystanders (pollution), left for one that helps them (vaccines). The dashed curve shows the true social cost or benefit.'))
-                      : React.createElement('div', { className: 'text-[0.6875rem] m-0 ' + (fixed ? 'text-green-800 font-bold' : 'text-rose-900') },
-                          sdMonopoly ? '🏢 ' + t('stem.economicslab.mf_mono_note', 'The Pigouvian challenge assumes many sellers. With one seller the best tax is smaller than the harm, or even a subsidy. Switch off “one seller” to try the challenge.') : fixed ? '✅ ' + t('stem.economicslab.mf_fixed', 'Fixed! Social deadweight loss is $0.') : fixedByControl ? '🤔 ' + t('stem.economicslab.mf_fixed_control', 'Social deadweight loss is $0, but a price control did it. Can you do it with a tax or subsidy alone?') : '🎯 ' + t('stem.economicslab.mf_challenge', 'Challenge: set the tax (or subsidy) that makes the social deadweight loss $0. Right now it is') + ' $' + Math.round(sdOut.socialDwl).toLocaleString() + '.',
-                          !sdMonopoly && !fixed && !fixedByControl && React.createElement('div', { className: 'text-slate-600 mt-1' }, t('stem.economicslab.mf_hint', 'Hint: compare the market quantity with S*, the quantity that is best for society.')))),
-                  React.createElement('div', { className: 'bg-green-50 rounded-xl p-3 border border-green-200', 'data-economicslab-revenue': 'true' },
-                    React.createElement('div', { className: 'flex items-center justify-between gap-2 mb-1' },
-                      React.createElement('h4', { className: 'text-xs font-bold text-green-900 m-0' }, '💰 ' + t('stem.economicslab.rev_title', 'Revenue & elasticity')),
-                      React.createElement('button', { type: 'button', 'aria-pressed': d.sdShowRevenue ? 'true' : 'false', onClick: function () { upd('sdShowRevenue', !d.sdShowRevenue); }, className: 'text-[0.6875rem] px-2 py-1 rounded-full border font-bold ' + (d.sdShowRevenue ? 'bg-green-800 text-white border-green-800' : 'bg-white text-green-900 border-green-700') }, d.sdShowRevenue ? t('stem.economicslab.rev_on', 'Showing on graph') : t('stem.economicslab.rev_show', 'Show on graph'))),
-                    rq > 0.05 ? React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' },
-                      (wedge
-                        ? t('stem.economicslab.rev_spend', 'Buyers spend') + ' $' + rp.toFixed(0) + ' × ' + rq.toFixed(1) + ' = $' + Math.round(rev).toLocaleString() + '; ' + t('stem.economicslab.rev_keep', 'sellers get') + ' $' + sdOut.pp.toFixed(0) + ' × ' + rq.toFixed(1) + ' = $' + Math.round(sdOut.pp * rq).toLocaleString() + (sdOut.pc > sdOut.pp ? ' ' + t('stem.economicslab.rev_keep_tax', '(the rest is tax).') : ' ' + t('stem.economicslab.rev_keep_sub', '(the government pays the difference).')) + ' '
-                        : t('stem.economicslab.rev_now', 'Sellers take in') + ' $' + rp.toFixed(0) + ' × ' + rq.toFixed(1) + ' = $' + Math.round(rev).toLocaleString() + '. ') +
-                      (onDemand
-                        ? t('stem.economicslab.rev_test_1', 'If the price rose $1, buyers would take') + ' ' + rq2.toFixed(1) + ' ' + t('stem.economicslab.rev_test_2', 'and revenue would') + ' ' + (rev2 > revD + 0.5 ? t('stem.economicslab.rev_rise', 'RISE to') : rev2 < revD - 0.5 ? t('stem.economicslab.rev_fall', 'FALL to') : t('stem.economicslab.rev_same', 'stay about')) + ' $' + Math.round(rev2).toLocaleString() + '. '
-                        : t('stem.economicslab.rev_ceiling', 'The ceiling is binding, so sellers (not buyers) limit how much is sold; the $1 test along demand does not apply here.') + ' ') +
-                      t('stem.economicslab.rev_elas', 'Demand elasticity here is') + ' ' + elas.toFixed(2) + ': ' + (elas > 1.05 ? t('stem.economicslab.rev_elastic', 'ELASTIC, so raising the price loses revenue.') : elas < 0.95 ? t('stem.economicslab.rev_inelastic', 'INELASTIC, so raising the price gains revenue.') : t('stem.economicslab.rev_unit', 'about unit elastic, so revenue barely changes.')))
-                      : React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' }, t('stem.economicslab.rev_none', 'Nothing is traded at these settings.'))),
-                  (function () {
-                    // The monopoly on today's curves with no policy, for the explanation.
-                    var mPure = E.sdOutcome({ dShift: sdDemandShift, sShift: sdSupplyShift, dSlope: sdDemSlope, sSlope: sdSupSlope, monopoly: true });
-                    var mMc = sdSupInt + sdSupSlope * mPure.q;
-                    var capFixed = sdMonopoly && sdOut.regime === 'ceiling' && sdTax === 0 && sdOut.atCompetitive;
-                    return React.createElement('div', { className: 'sm:col-span-2 bg-violet-50 rounded-xl p-3 border border-violet-200', 'data-economicslab-monopoly': 'true' },
+                return React.createElement('details', {
+                  'data-economicslab-advanced-lab': 'true',
+                  className: 'mb-3 rounded-xl border border-slate-300 bg-white/90 p-3'
+                },
+                  React.createElement('summary', {
+                    className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-slate-800 list-none'
+                  },
+                    React.createElement('span', null, '🏭 ' + t('stem.economicslab.advanced_market_lab', 'Advanced Market Lab: Externalities, Revenue & Monopoly')),
+                    React.createElement('span', { className: 'text-[0.6875rem] font-semibold', style: ctx.isContrast ? { color: '#ffff00' } : { color: '#3730a3' } }, t('stem.economicslab.advanced_expand', 'Expand controls ▾'))
+                  ),
+                  React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-2.5 border-t border-slate-200' },
+                    React.createElement('div', { className: 'bg-rose-50 rounded-xl p-3 border border-rose-200', 'data-economicslab-externality': 'true' },
+                      React.createElement('h4', { className: 'text-xs font-bold text-rose-900 mb-1 m-0' }, '🏭 ' + t('stem.economicslab.mf_title', 'Market failure lab')),
+                      React.createElement('label', { className: 'block text-[0.6875rem] font-bold text-rose-900' }, sdExt > 0 ? t('stem.economicslab.mf_cost', 'External cost (pollution)') + ': $' + sdExt + '/unit' : sdExt < 0 ? t('stem.economicslab.mf_benefit', 'External benefit (e.g. vaccines)') + ': $' + (-sdExt) + '/unit' : t('stem.economicslab.mf_none', 'No externality'),
+                        React.createElement('input', { type: 'range', min: -20, max: 30, step: 1, value: sdExt, 'aria-label': t('stem.economicslab.mf_aria', 'External cost per unit (right) or external benefit (left)'), 'aria-valuetext': sdExt === 0 ? 'none' : sdExt > 0 ? '$' + sdExt + ' external cost per unit' : '$' + (-sdExt) + ' external benefit per unit', onChange: function (e) { upd('sdExt', parseInt(e.target.value, 10)); }, className: 'w-full accent-rose-600' })),
+                      sdExt === 0
+                        ? React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' }, t('stem.economicslab.mf_intro', 'Slide right for a good that harms bystanders (pollution), left for one that helps them (vaccines). The dashed curve shows the true social cost or benefit.'))
+                        : React.createElement('div', { className: 'text-[0.6875rem] m-0 ' + (fixed ? 'text-green-800 font-bold' : 'text-rose-900') },
+                            sdMonopoly ? '🏢 ' + t('stem.economicslab.mf_mono_note', 'The Pigouvian challenge assumes many sellers. With one seller the best tax is smaller than the harm, or even a subsidy. Switch off “one seller” to try the challenge.') : fixed ? '✅ ' + t('stem.economicslab.mf_fixed', 'Fixed! Social deadweight loss is $0.') : fixedByControl ? '🤔 ' + t('stem.economicslab.mf_fixed_control', 'Social deadweight loss is $0, but a price control did it. Can you do it with a tax or subsidy alone?') : '🎯 ' + t('stem.economicslab.mf_challenge', 'Challenge: set the tax (or subsidy) that makes the social deadweight loss $0. Right now it is') + ' $' + Math.round(sdOut.socialDwl).toLocaleString() + '.',
+                            !sdMonopoly && !fixed && !fixedByControl && React.createElement('div', { className: 'text-slate-600 mt-1' }, t('stem.economicslab.mf_hint', 'Hint: compare the market quantity with S*, the quantity that is best for society.')))),
+                    React.createElement('div', { className: 'bg-green-50 rounded-xl p-3 border border-green-200', 'data-economicslab-revenue': 'true' },
                       React.createElement('div', { className: 'flex items-center justify-between gap-2 mb-1' },
-                        React.createElement('h4', { className: 'text-xs font-bold text-violet-900 m-0' }, '🏢 ' + t('stem.economicslab.mono_title', 'Market power')),
-                        React.createElement('button', { type: 'button', 'aria-pressed': sdMonopoly ? 'true' : 'false', 'data-economicslab-monopoly-toggle': 'true', onClick: function () { upd('sdMonopoly', !sdMonopoly); if (announceToSR) announceToSR(sdMonopoly ? t('stem.economicslab.mono_sr_off', 'Back to a competitive market.') : t('stem.economicslab.mono_sr_on', 'One seller now controls the market. The MR curve is drawn.')); }, className: 'text-[0.6875rem] px-2 py-1 rounded-full border font-bold ' + (sdMonopoly ? 'bg-violet-800 text-white border-violet-800' : 'bg-white text-violet-900 border-violet-700') },
-                          sdMonopoly ? t('stem.economicslab.mono_on', 'One seller: on') : t('stem.economicslab.mono_off', 'Make it one seller'))),
-                      !sdMonopoly
-                        ? React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' }, t('stem.economicslab.mono_intro', 'What if one company were the only seller, like a town’s only cable provider? Switch it on to see its marginal revenue (MR) curve and the amount it chooses to sell.'))
-                        : React.createElement('div', { className: 'text-[0.6875rem] text-slate-800 space-y-1' },
-                            React.createElement('p', { className: 'm-0' }, t('stem.economicslab.mono_explain_1', 'A single seller produces where marginal revenue equals marginal cost: Q') + ' ' + mPure.q.toFixed(1) + ' ' + t('stem.economicslab.mono_explain_2', 'at') + ' $' + mPure.pc.toFixed(0) + ', ' + t('stem.economicslab.mono_explain_3', 'versus Q') + ' ' + mPure.qStar.toFixed(1) + ' ' + t('stem.economicslab.mono_explain_2', 'at') + ' $' + mPure.pStar.toFixed(0) + ' ' + t('stem.economicslab.mono_explain_4', 'with competition. Its markup over marginal cost is') + ' $' + (mPure.pc - mMc).toFixed(0) + ', ' + t('stem.economicslab.mono_explain_5', 'and the deadweight loss is') + ' $' + Math.round(mPure.dwl).toLocaleString() + '.'),
-                            React.createElement('p', { className: 'm-0 ' + (capFixed ? 'text-green-800 font-bold' : 'text-violet-900') },
-                              capFixed ? '✅ ' + t('stem.economicslab.mono_fixed', 'Your price ceiling makes the monopolist sell the competitive amount. Under the cap, one more sale no longer lowers its price, so producing more pays.')
-                                : '🎯 ' + t('stem.economicslab.mono_challenge', 'Challenge: set a price ceiling that makes the monopolist sell the competitive amount,') + ' ' + mPure.qStar.toFixed(0) + ' ' + t('stem.economicslab.units', 'units') + '.'))
-                    );
-                  })());
+                        React.createElement('h4', { className: 'text-xs font-bold text-green-900 m-0' }, '💰 ' + t('stem.economicslab.rev_title', 'Revenue & elasticity')),
+                        React.createElement('button', { type: 'button', 'aria-pressed': d.sdShowRevenue ? 'true' : 'false', onClick: function () { upd('sdShowRevenue', !d.sdShowRevenue); }, className: 'text-[0.6875rem] px-2 py-1 rounded-full border font-bold ' + (d.sdShowRevenue ? 'bg-green-800 text-white border-green-800' : 'bg-white text-green-900 border-green-700') }, d.sdShowRevenue ? t('stem.economicslab.rev_on', 'Showing on graph') : t('stem.economicslab.rev_show', 'Show on graph'))),
+                      rq > 0.05 ? React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' },
+                        (wedge
+                          ? t('stem.economicslab.rev_spend', 'Buyers spend') + ' $' + rp.toFixed(0) + ' × ' + rq.toFixed(1) + ' = $' + Math.round(rev).toLocaleString() + '; ' + t('stem.economicslab.rev_keep', 'sellers get') + ' $' + sdOut.pp.toFixed(0) + ' × ' + rq.toFixed(1) + ' = $' + Math.round(sdOut.pp * rq).toLocaleString() + (sdOut.pc > sdOut.pp ? ' ' + t('stem.economicslab.rev_keep_tax', '(the rest is tax).') : ' ' + t('stem.economicslab.rev_keep_sub', '(the government pays the difference).')) + ' '
+                          : t('stem.economicslab.rev_now', 'Sellers take in') + ' $' + rp.toFixed(0) + ' × ' + rq.toFixed(1) + ' = $' + Math.round(rev).toLocaleString() + '. ') +
+                        (onDemand
+                          ? t('stem.economicslab.rev_test_1', 'If the price rose $1, buyers would take') + ' ' + rq2.toFixed(1) + ' ' + t('stem.economicslab.rev_test_2', 'and revenue would') + ' ' + (rev2 > revD + 0.5 ? t('stem.economicslab.rev_rise', 'RISE to') : rev2 < revD - 0.5 ? t('stem.economicslab.rev_fall', 'FALL to') : t('stem.economicslab.rev_same', 'stay about')) + ' $' + Math.round(rev2).toLocaleString() + '. '
+                          : t('stem.economicslab.rev_ceiling', 'The ceiling is binding, so sellers (not buyers) limit how much is sold; the $1 test along demand does not apply here.') + ' ') +
+                        t('stem.economicslab.rev_elas', 'Demand elasticity here is') + ' ' + elas.toFixed(2) + ': ' + (elas > 1.05 ? t('stem.economicslab.rev_elastic', 'ELASTIC, so raising the price loses revenue.') : elas < 0.95 ? t('stem.economicslab.rev_inelastic', 'INELASTIC, so raising the price gains revenue.') : t('stem.economicslab.rev_unit', 'about unit elastic, so revenue barely changes.')))
+                        : React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' }, t('stem.economicslab.rev_none', 'Nothing is traded at these settings.'))),
+                    (function () {
+                      // The monopoly on today's curves with no policy, for the explanation.
+                      var mPure = E.sdOutcome({ dShift: sdDemandShift, sShift: sdSupplyShift, dSlope: sdDemSlope, sSlope: sdSupSlope, monopoly: true });
+                      var mMc = sdSupInt + sdSupSlope * mPure.q;
+                      var capFixed = sdMonopoly && sdOut.regime === 'ceiling' && sdTax === 0 && sdOut.atCompetitive;
+                      return React.createElement('div', { className: 'sm:col-span-2 bg-violet-50 rounded-xl p-3 border border-violet-200', 'data-economicslab-monopoly': 'true' },
+                        React.createElement('div', { className: 'flex items-center justify-between gap-2 mb-1' },
+                          React.createElement('h4', { className: 'text-xs font-bold text-violet-900 m-0' }, '🏢 ' + t('stem.economicslab.mono_title', 'Market power')),
+                          React.createElement('button', { type: 'button', 'aria-pressed': sdMonopoly ? 'true' : 'false', 'data-economicslab-monopoly-toggle': 'true', onClick: function () { upd('sdMonopoly', !sdMonopoly); if (announceToSR) announceToSR(sdMonopoly ? t('stem.economicslab.mono_sr_off', 'Back to a competitive market.') : t('stem.economicslab.mono_sr_on', 'One seller now controls the market. The MR curve is drawn.')); }, className: 'text-[0.6875rem] px-2 py-1 rounded-full border font-bold ' + (sdMonopoly ? 'bg-violet-800 text-white border-violet-800' : 'bg-white text-violet-900 border-violet-700') },
+                            sdMonopoly ? t('stem.economicslab.mono_on', 'One seller: on') : t('stem.economicslab.mono_off', 'Make it one seller'))),
+                        !sdMonopoly
+                          ? React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' }, t('stem.economicslab.mono_intro', 'What if one company were the only seller, like a town’s only cable provider? Switch it on to see its marginal revenue (MR) curve and the amount it chooses to sell.'))
+                          : React.createElement('div', { className: 'text-[0.6875rem] text-slate-800 space-y-1' },
+                              React.createElement('p', { className: 'm-0' }, t('stem.economicslab.mono_explain_1', 'A single seller produces where marginal revenue equals marginal cost: Q') + ' ' + mPure.q.toFixed(1) + ' ' + t('stem.economicslab.mono_explain_2', 'at') + ' $' + mPure.pc.toFixed(0) + ', ' + t('stem.economicslab.mono_explain_3', 'versus Q') + ' ' + mPure.qStar.toFixed(1) + ' ' + t('stem.economicslab.mono_explain_2', 'at') + ' $' + mPure.pStar.toFixed(0) + ' ' + t('stem.economicslab.mono_explain_4', 'with competition. Its markup over marginal cost is') + ' $' + (mPure.pc - mMc).toFixed(0) + ', ' + t('stem.economicslab.mono_explain_5', 'and the deadweight loss is') + ' $' + Math.round(mPure.dwl).toLocaleString() + '.'),
+                              React.createElement('p', { className: 'm-0 ' + (capFixed ? 'text-green-800 font-bold' : 'text-violet-900') },
+                                capFixed ? '✅ ' + t('stem.economicslab.mono_fixed', 'Your price ceiling makes the monopolist sell the competitive amount. Under the cap, one more sale no longer lowers its price, so producing more pays.')
+                                  : '🎯 ' + t('stem.economicslab.mono_challenge', 'Challenge: set a price ceiling that makes the monopolist sell the competitive amount,') + ' ' + mPure.qStar.toFixed(0) + ' ' + t('stem.economicslab.units', 'units') + '.'))
+                      );
+                    })())
+                );
+              })(),
+
+              // ── Tax Incidence & Laffer Curve Sweep (offline CSV + print) ──
+              (function () {
+                var sweep = computeTaxIncidenceSweep({ dShift: sdDemandShift, sShift: sdSupplyShift, dSlope: sdDemSlope, sSlope: sdSupSlope, ext: sdExt, monopoly: sdMonopoly });
+                function downloadEconCsv() {
+                  try {
+                    var csv = taxSweepToCsv(sweep);
+                    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'economics-tax-incidence-sweep.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                    if (announceToSR) announceToSR('Market tax sweep CSV exported.');
+                  } catch (_) {}
+                }
+                return React.createElement('details', { className: 'rounded-xl border border-slate-300 bg-slate-50/80 p-3 mb-3', 'data-economicslab-tax-sweep': 'true' },
+                  React.createElement('summary', { className: 'cursor-pointer text-xs font-bold text-slate-800' }, '📊 Tax Incidence & Laffer Curve Sweep (Peak Gov Revenue at $' + sweep.lafferPeakTax + '/unit)'),
+                  React.createElement('div', { className: 'flex flex-wrap gap-2 mt-2 mb-2' },
+                    React.createElement('button', { type: 'button', 'data-economicslab-export-csv': 'true', onClick: downloadEconCsv, className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-700 text-white hover:bg-indigo-800' }, '📊 Export market CSV'),
+                    React.createElement('button', { type: 'button', 'data-economicslab-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-500 text-slate-800 bg-white' }, '🖨️ Print worksheet')
+                  ),
+                  React.createElement('div', { style: { overflowX: 'auto' } },
+                    React.createElement('table', { className: 'w-full text-xs', style: { borderCollapse: 'collapse' } },
+                      React.createElement('thead', null, React.createElement('tr', { className: 'border-b border-slate-300 text-slate-700' },
+                        ['Tax/Sub', 'Buyer P', 'Seller P', 'Qty', 'Gov Rev', 'DWL', 'Buyer Share'].map(function (col) { return React.createElement('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '5px 8px' } }, col); })
+                      )),
+                      React.createElement('tbody', null, sweep.rows.map(function (r) {
+                        return React.createElement('tr', { key: r.tax, className: 'border-b border-slate-200 text-slate-800' },
+                          React.createElement('th', { scope: 'row', style: { textAlign: 'left', padding: '5px 8px', fontFamily: 'monospace' } }, (r.tax < 0 ? '-$' + Math.abs(r.tax) : '$' + r.tax)),
+                          React.createElement('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, '$' + r.buyerPrice.toFixed(1)),
+                          React.createElement('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, '$' + r.sellerPrice.toFixed(1)),
+                          React.createElement('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.quantity.toFixed(1)),
+                          React.createElement('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, '$' + r.govRevenue.toLocaleString()),
+                          React.createElement('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, '$' + r.deadweightLoss.toLocaleString()),
+                          React.createElement('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.buyerBurdenPct == null ? '—' : (r.buyerBurdenPct + '%'))
+                        );
+                      }))
+                    )
+                  )
+                );
               })(),
 
               // ── Market Detective: predict, then check it on the graph ──
@@ -6533,7 +7035,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                   ),
 
-                  React.createElement('div', { className: 'grid grid-cols-3 gap-2 mt-2' },
+                  React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2' },
 
                     React.createElement('div', { className: 'bg-white rounded-lg p-2 text-center border border-cyan-100' },
 
@@ -8178,7 +8680,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 var mAuto = !mActive && d.macroAutopilot === true;
                 if (mAuto) { mRate = mTaylor; mRealRate = mRate - macroInflation; }
                 var mJitter = mActive ? function () { return 0.5; } : Math.random;
-                var demandImpulse = mSpend * 0.8 - mTax * 0.5 - (mRate - macroInflation - (mNeutral - 2)) * 0.4;
+                var demandImpulse = mSpend * 0.8 - mTax * 0.5 - (mRate - macroInflation - (mNeutral - 2)) * 0.4 - (typeof macroDebt === 'number' && macroDebt > 90 ? Math.min(1.8, (macroDebt - 90) * 0.015) : 0);
                 var mShockId = mActive && mission.shocks ? mission.shocks[mResults.length + 1] : null;
                 var shock = mActive ? (mShockId === 'oil' ? MACRO_SHOCKS[0] : null) : (Math.random() < 0.4 ? MACRO_SHOCKS[Math.floor(Math.random() * MACRO_SHOCKS.length)] : null);
                 var gdpNew = mClamp(Math.min(2 + (macroUnemployment - 2) / 0.35, 0.55 * macroGDP + 0.9 + demandImpulse + 0.1 * (macroUnemployment - 4) + (shock ? shock.gdp : 0) + (mJitter() - 0.5) * 0.6), -8, 10);
@@ -8187,6 +8689,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 var tradeNew = mClamp(macroTrade + (shock ? shock.trade : 0) - 0.05 * demandImpulse + (mJitter() - 0.5) * 0.4, -5, 5);
                 gdpNew = Math.round(gdpNew * 10) / 10; infNew = Math.round(infNew * 10) / 10;
                 unempNew = Math.round(unempNew * 10) / 10; tradeNew = Math.round(tradeNew * 10) / 10;
+                var debtStep = E.stepMacroDebt(macroDebt, { gdp: gdpNew, inflation: infNew, nominalRate: mRate, spend: mSpend, tax: mTax });
                 var lines = [];
                 if (mSpend > 0) lines.push(t('stem.economicslab.report_spend_up', '\uD83C\uDFDB\uFE0F Government spending ') + '+' + mSpend + t('stem.economicslab.report_spend_up_2', '% of GDP added demand (Keynesian multiplier) \u2014 but deficits must eventually be financed.'));
                 if (mSpend < 0) lines.push(t('stem.economicslab.report_spend_down', '\uD83C\uDFDB\uFE0F Austerity: spending cut ') + mSpend + t('stem.economicslab.report_spend_down_2', '% of GDP removed demand from the economy.'));
@@ -8194,6 +8697,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 if (mTax < 0) lines.push(t('stem.economicslab.report_tax_down', '\uD83D\uDCB8 Tax cut of ') + Math.abs(mTax) + t('stem.economicslab.report_tax_down_2', '% left households more to spend, boosting demand.'));
                 if (mRealRate - (mNeutral - 2) > 0.5) lines.push(t('stem.economicslab.report_real_high', '\uD83C\uDFE6 The real interest rate (your rate minus inflation) was above its ~1% neutral level, so borrowing was expensive \u2014 investment and hiring slowed (monetary brake).'));
                 if (mRealRate - (mNeutral - 2) < -0.5) lines.push(t('stem.economicslab.report_real_low', '\uD83C\uDFE6 The real interest rate (your rate minus inflation) was below its ~1% neutral level, so borrowing was cheap after inflation \u2014 credit-fueled demand rose (monetary gas pedal).'));
+                lines.push('🏦 Public debt: ' + debtStep.prevDebt.toFixed(1) + '% \u2192 ' + debtStep.nextDebt.toFixed(1) + '% of GDP (debt service ' + debtStep.debtServicePct.toFixed(1) + '% of GDP/yr' + (debtStep.debtDrag > 0 ? ', crowding-out drag \u2212' + debtStep.debtDrag.toFixed(2) + ' pts' : '') + ').');
                 lines.push(t('stem.economicslab.report_okun', '\uD83D\uDCCA Okun\'s law: growth of ') + gdpNew.toFixed(1) + t('stem.economicslab.report_okun_2', '% vs the ~2% trend moved unemployment to ') + unempNew.toFixed(1) + '%.');
                 if (mAuto) lines.push('🤖 ' + t('stem.economicslab.report_autopilot', 'Autopilot followed the Taylor rule and set the rate to') + ' ' + mRate.toFixed(2) + '%.');
                 else if (!mActive) lines.push('📏 ' + t('stem.economicslab.report_taylor', 'The Taylor rule would have set') + ' ' + mTaylor.toFixed(2) + '%; ' + t('stem.economicslab.report_taylor_you', 'you chose') + ' ' + mRate.toFixed(2) + '%.');
@@ -8201,7 +8705,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 if (mGoal === 'boost_growth') lines.push((gdpNew > macroGDP && demandImpulse > 0 ? '\uD83C\uDFAF ' : '\u26A0\uFE0F ') + t('stem.economicslab.goal_check_growth', 'Goal check \u2014 GDP growth: ') + macroGDP.toFixed(1) + '% \u2192 ' + gdpNew.toFixed(1) + '%' + (gdpNew > macroGDP ? (demandImpulse > 0 ? ' \u2713' : ' ' + t('stem.economicslab.goal_luck_growth', '(it rose, but not because of you: your policy took demand OUT)')) : ' ' + t('stem.economicslab.goal_missed_growth', '(what adds demand \u2014 spending, tax cuts, or cheaper credit?)')));
                 if (mGoal === 'cut_unemployment') lines.push((unempNew < macroUnemployment && demandImpulse > 0 ? '\uD83C\uDFAF ' : '\u26A0\uFE0F ') + t('stem.economicslab.goal_check_unemployment', 'Goal check \u2014 unemployment: ') + macroUnemployment.toFixed(1) + '% \u2192 ' + unempNew.toFixed(1) + '%' + (unempNew < macroUnemployment ? (demandImpulse > 0 ? ' \u2713' : ' ' + t('stem.economicslab.goal_luck_unemployment', '(it fell, but not because of you: your policy took demand OUT)')) : ' ' + t('stem.economicslab.goal_missed_unemployment', "(Okun's law: unemployment falls when growth beats the ~2% trend)")));
                 var hist = macroHistory.slice(-29);
-                hist.push({ year: macroYear, gdp: gdpNew, inflation: infNew, unemployment: unempNew, interest: mRate, auto: mAuto || undefined, from: macroHistory.length === 0 ? { gdp: macroGDP, inf: macroInflation, un: macroUnemployment } : undefined });
+                hist.push({ year: macroYear, gdp: gdpNew, inflation: infNew, unemployment: unempNew, interest: mRate, debt: debtStep.nextDebt, auto: mAuto || undefined, from: macroHistory.length === 0 ? { gdp: macroGDP, inf: macroInflation, un: macroUnemployment, debt: macroDebt } : undefined });
                 var mPatch = {};
                 if (mActive) {
                   var mRes = mResults.concat([{ gdp: gdpNew, inf: infNew, unemp: unempNew }]);
@@ -8219,7 +8723,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 }
                 mPatch.macroGDP = gdpNew; mPatch.macroInflation = infNew;
                 if (mAuto) mPatch.macroInterest = mRate;
-                mPatch.macroUnemployment = unempNew; mPatch.macroTrade = tradeNew;
+                mPatch.macroUnemployment = unempNew; mPatch.macroTrade = tradeNew; mPatch.macroDebt = debtStep.nextDebt;
                 mPatch.macroYear = macroYear + 1; mPatch.macroHistory = hist;
                 mPatch.macroReport = { year: macroYear, shock: shock, lines: lines };
                 updMany(mPatch);
@@ -8232,6 +8736,17 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 if (announceToSR) announceToSR('Year ' + macroYear + ' simulated. GDP growth ' + gdpNew.toFixed(1) + ' percent, inflation ' + infNew.toFixed(1) + ' percent, unemployment ' + unempNew.toFixed(1) + ' percent.' + (shock ? ' Shock: ' + shock.name + '.' : ''));
               };
               return React.createElement('div', { className: 'mt-4', 'data-economicslab-macro-controls': 'true' },
+                // Public Debt-to-GDP stock & sovereign interest drag indicator
+                (function () {
+                  var debtPreview = E.stepMacroDebt(macroDebt, { gdp: macroGDP, inflation: macroInflation, nominalRate: mRate, spend: mSpend, tax: mTax });
+                  return React.createElement('div', {
+                    'data-economicslab-macro-debt': 'true',
+                    className: 'flex flex-wrap items-center justify-between gap-2 px-3 py-2 mb-3 rounded-xl border text-xs ' + (macroDebt > 90 ? 'bg-amber-50 border-amber-400 text-amber-900' : 'bg-slate-50 border-slate-300 text-slate-800')
+                  },
+                    React.createElement('span', { className: 'font-bold' }, 'Public Debt: ' + macroDebt.toFixed(1) + '% of GDP'),
+                    React.createElement('span', { className: 'font-mono text-[0.6875rem]' }, 'Interest service: ' + debtPreview.debtServicePct.toFixed(1) + '% GDP/yr' + (debtPreview.debtDrag > 0 ? (' · Crowding-out drag: \u2212' + debtPreview.debtDrag.toFixed(2) + ' pts') : ' · Sustainable (<90% threshold)'))
+                  );
+                })(),
                 // Chart view: time series on one shared % axis, or a Phillips curve.
                 React.createElement('div', { className: 'flex flex-wrap items-center gap-2 mb-3', role: 'group', 'aria-label': t('stem.economicslab.macro_chart_view', 'Chart view'), 'data-economicslab-macro-chart-toggle': 'true' },
                   React.createElement('span', { className: 'text-[0.6875rem] font-bold text-slate-700' }, t('stem.economicslab.macro_chart_view', 'Chart view') + ':'),
@@ -8334,7 +8849,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     React.createElement('input', {
                       type: 'range', min: -3, max: 3, step: 0.5, value: mSpend,
                       'aria-label': t('stem.economicslab.spending_change_2', 'Government spending change, percent of GDP'),
-                      'aria-valuetext': (mSpend > 0 ? 'plus ' : '') + mSpend + ' percent of GDP',
+                      'aria-valuetext': (mSpend > 0 ? t('stem.economicslab.a11y_plus_gdp_vt', 'plus {val} percent of GDP') : t('stem.economicslab.a11y_gdp_vt', '{val} percent of GDP')).replace('{val}', mSpend),
                       onChange: function (e) { upd('macroSpend', parseFloat(e.target.value)); },
                       className: 'w-full accent-amber-500'
                     }),
@@ -8342,7 +8857,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     React.createElement('input', {
                       type: 'range', min: -3, max: 3, step: 0.5, value: mTax,
                       'aria-label': t('stem.economicslab.tax_change_2', 'Tax change, percent'),
-                      'aria-valuetext': (mTax > 0 ? 'plus ' : '') + mTax + ' percent',
+                      'aria-valuetext': (mTax > 0 ? t('stem.economicslab.a11y_plus_pct_vt', 'plus {val} percent') : t('stem.economicslab.a11y_pct_vt', '{val} percent')).replace('{val}', mTax),
                       onChange: function (e) { upd('macroTax', parseFloat(e.target.value)); },
                       className: 'w-full accent-amber-500'
                     }),
@@ -8661,7 +9176,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                   }, className: 'flex-1 px-2 py-1 rounded text-[0.625rem] font-bold', style: { background: sm.bg, color: sm.color, border: '1px solid ' + sm.border, cursor: 'pointer' } }, t('stem.economicslab.log_this_policy_mix', '\uD83D\uDCCB Log this policy mix')),
                   React.createElement('button', { type: 'button', onClick: function() { setIQ({ taxCut: 0, govSpend: 0, rateChange: 0, tariff: 0 }); }, className: 'px-2 py-1 rounded text-[0.625rem]', style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, t('stem.economicslab.reset', 'Reset'))
                 ),
-                iq.log.length > 0 && React.createElement('div', { className: 'p-1.5 rounded text-[0.5625rem] font-mono mb-2', style: { background: '#0a0a1a', maxHeight: 70, overflow: 'auto', border: '1px solid #1e293b' } },
+                iq.log.length > 0 && React.createElement('div', { tabIndex: 0, className: 'p-1.5 rounded text-[0.5625rem] font-mono mb-2', style: { background: '#0a0a1a', maxHeight: 70, overflow: 'auto', border: '1px solid #1e293b' } },
                   iq.log.slice(-5).map(function(e, i) { return React.createElement('div', { key: i }, e.t + '  ' + e.state + ' \u00B7 tx' + e.tx + ' sp' + e.sp + ' r' + e.r + ' tar' + e.tr + ' \u2192 gdp' + e.gdp + ' inf' + e.inf); })
                 ),
                 React.createElement('label', { htmlFor: 'econ-iq-hypothesis', className: 'block text-[0.625rem] font-bold opacity-85 mb-1' }, t('stem.economicslab.your_hypothesis_which_lever_has_the_mo', 'Your hypothesis (which lever has the most disagreement among economists in real life? Why?)')),
@@ -8686,7 +9201,65 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
               );
             })()
 
-            )
+            ),
+            React.createElement(EconomicsLabSheetExportBar, {
+              React: React,
+              isDark: ecoDark,
+              isContrast: !!ctx.isContrast,
+              onExport: function() {
+                var esc = function(s) {
+                  return String(s == null ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                };
+                var dShift = Number(d.sdDemandShift || 0);
+                var sShift = Number(d.sdSupplyShift || 0);
+                var pFloor = Number(d.sdPriceFloor || 0);
+                var pCeil = Number(d.sdPriceCeiling || 0);
+                var tabsExplored = (d.tabsViewed && typeof d.tabsViewed === 'object') ? Object.keys(d.tabsViewed).length : 1;
+                var metaRows = [
+                  ['Active Economics Topic', String(econTab || 'supplyDemand')],
+                  ['Demand Curve Shift', (dShift >= 0 ? '+' : '') + String(dShift)],
+                  ['Supply Curve Shift', (sShift >= 0 ? '+' : '') + String(sShift)],
+                  ['Price Controls', (pFloor ? ('Floor: $' + pFloor) : 'No floor') + ' \u00B7 ' + (pCeil ? ('Ceiling: $' + pCeil) : 'No ceiling')],
+                  ['Topics Explored', String(tabsExplored)]
+                ].map(function(r) {
+                  return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                }).join('');
+                var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                  '<meta name="referrer" content="no-referrer"><title>Economics Lab Sheet</title>' +
+                  '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0f172a;margin:0 0 6px;}h2{color:#334155;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f1f5f9;}.box{border:1.5px solid #334155;border-radius:8px;padding:12px;background:#f8fafc;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+                  '<h1>AlloFlow Economics Lab Sheet</h1>' +
+                  '<p>Zero-PII printable offline economics lab sheet \u00B7 Supply &amp; demand equilibrium, price controls, elasticity, and macroeconomic trade-offs.</p>' +
+                  '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+                  '<table><tbody>' + metaRows + '</tbody></table>' +
+                  '<h2>Core Market Concepts Reference</h2><table><thead><tr><th>Concept</th><th>Economic Meaning</th></tr></thead><tbody>' +
+                  '<tr><td><strong>Market Equilibrium (P*, Q*)</strong></td><td>Price where quantity demanded equals quantity supplied with zero shortage or surplus.</td></tr>' +
+                  '<tr><td><strong>Binding Price Controls</strong></td><td>A binding ceiling below P* creates a shortage; a binding floor above P* creates a surplus and deadweight loss.</td></tr>' +
+                  '</tbody></table>' +
+                  '<div class="box"><strong>Student Economics Reflection</strong>' +
+                  '<p>1. Predict how equilibrium price and quantity respond when demand shifts right while supply stays fixed:<br>________________________________________________________________________</p>' +
+                  '<p>2. Describe one real-world trade-off between lowering inflation and maintaining full employment:<br>________________________________________________________________________</p></div>' +
+                  '</main></body></html>';
+                try {
+                  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'alloflow-economicslab-lab-sheet.html';
+                  a.rel = 'noopener noreferrer';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                  var srMsg = t('stem.economicslab.sr_sheet_exported', 'Exported printable zero-PII Economics Lab Sheet (.html).');
+                  if (typeof announceToSR === 'function') announceToSR(srMsg);
+                  if (typeof addToast === 'function') addToast(t('stem.economicslab.toast_sheet_exported', 'Economics Lab Sheet (.html) downloaded'), 'success');
+                } catch (_) {}
+              },
+              ariaLabel: t('stem.economicslab.export_lab_sheet_aria', 'Export printable zero-PII Economics Lab Sheet HTML'),
+              label: '\uD83D\uDDA8\uFE0F ' + t('stem.economicslab.export_lab_sheet', 'Lab Sheet (.html)')
+            })
           );
       })();
     }

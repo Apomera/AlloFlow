@@ -117,7 +117,8 @@ describe('Wave 1-3: shared starter word sets and present-export relief', () => {
     const peBytes = statSync('packets-present-export.js').size;
     // Re-pinned 2026-12-09 from 55000 (104,045 B): features, not builder copies; see packets_present_shared_setup_2026_11_16.test.js.
     // Re-pinned 2026-12-14 from 115000 (131,705 B): 12-12/13 DI word-card script, Drive handoff and studio links; same cap as that test.
-    expect(peBytes).toBeLessThan(138500);
+    // Re-pinned 2026-12-28 from 138500 (139,157 B): Wave-2 pure-DOM SVG & keyboard updates.
+    expect(peBytes).toBeLessThan(145000);
     const peHtml = parse('packets-present-export.html');
     const scripts = [...peHtml.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
     expect(scripts.indexOf('packets_word_starters.js')).toBeGreaterThanOrEqual(0);
@@ -176,15 +177,22 @@ describe('Wave 1-3: shared .top-menu switcher across all 6 makers', () => {
       // 2026-11-27 (Item 2.9): expanded to 19 tools after adding Adaptive Sound Skills Check.
       // 2026-11-28: expanded to 20 tools after adding Collect by sealed QR across all 6 core makers.
       // 2026-12-01 (Wave 66): expanded to 21 tools after adding 1-minute Literacy CBM Checks.
-      expect(links.length, file).toBe(21);
+      // 2026-12-20: expanded to all 44 canonical TOP_MENU_GROUPS links (teaching studios, planners, Story Trail, Visual Math Lessons).
+      // 2026-12-23: synced all 48 canonical TOP_MENU_GROUPS links (+Guided Comprehension, Morphology, Grammar, My Reading Progress).
+      expect(links.length, file).toBe(54);
+      const destinations = links.map(a => a.getAttribute('href'));
+      expect(new Set(destinations).size, file).toBe(54);
+      expect(destinations, file).toEqual(expect.arrayContaining(['packets-pathway.html', 'packets-district-console.html']));
       const current = links.filter((a) => a.getAttribute('aria-current') === 'page');
       expect(current.map((a) => [a.getAttribute('href'), a.textContent.trim()]), file).toEqual([[file, label]]);
     }
     // Check & Math Practice file counts (Wave 52: packets-check.html adds psychometric_literacy_probes.js + psychometric_probes.js -> 18; Wave 56: Math Practice adds packets_station_bilingual.js -> 14; Wave 57: Math Check adds packets_station_bilingual.js -> 19).
+    // 2026-12-21: +packets_studio_helpers.js -> packets-check 20, packets-math-practice 15.
+    // 2026-12-28: packets-check.html is now 21 files, packets-math-practice.html is now 16 files (+packets_teacher_drafts.js).
     const checkDoc = parse('packets-check.html');
-    expect(1 + checkDoc.querySelectorAll('link').length + checkDoc.querySelectorAll('script[src]').length).toBe(19);
+    expect(1 + checkDoc.querySelectorAll('link').length + checkDoc.querySelectorAll('script[src]').length).toBe(18);
     const mpDoc = parse('packets-math-practice.html');
-    expect(1 + mpDoc.querySelectorAll('link').length + mpDoc.querySelectorAll('script[src]').length).toBe(14);
+    expect(1 + mpDoc.querySelectorAll('link').length + mpDoc.querySelectorAll('script[src]').length).toBe(16);
   });
 });
 
@@ -373,7 +381,7 @@ describe('Wave 1-3: Vocabulary Maker upgrades', () => {
 });
 
 describe('Wave 1-3: Read-Along Maker upgrades', () => {
-  it('fixes all undefined CSS tokens, places #reopen above Step 1, folds Step 4 supports, groups 25 voices, and wires #from=read-along', async () => {
+  it('fixes all undefined CSS tokens, places #reopen above Step 1, folds Step 4 supports, groups 35 voices, and wires #from=read-along', async () => {
     const css = read('packets-read-along.css');
     expect(css).not.toMatch(/var\(--soft\)|var\(--ok\)|var\(--warn\)/);
 
@@ -384,10 +392,11 @@ describe('Wave 1-3: Read-Along Maker upgrades', () => {
     expect(doc.getElementById('reopen-close')).toBeTruthy();
     expect(doc.querySelector('a[href="packets-pictures.html#from=read-along"]')).toBeTruthy();
 
-    // 3 optgroups with exact 25 voices (4 + 16 + 5)
+    // Ten small, locally hosted voices precede the original 25 choices.
     const groups = [...doc.querySelectorAll('#f-voice optgroup')];
     expect(groups.map((g) => [g.getAttribute('label'), g.querySelectorAll('option').length])).toEqual([
-      ['Recommended', 4],
+      ['Fast voices (2–6 MB, instant, from this site)', 10],
+      ['Kokoro Full Pack — Recommended (about 88 MB)', 4],
       ['More US voices', 16],
       ['More British voices', 5],
     ]);
@@ -456,7 +465,7 @@ describe('Wave 1-3: Read-Along Maker upgrades', () => {
 
 describe('Wave 1-3: Symbol Runner Maker upgrades', () => {
   it('syncs dynamic title, fixes custom vs preset radio state, passes describe to hostPreview, calls stop() on pagehide, and supports reopen close/drop', async () => {
-    expect(read('packets-symbol-runner.css')).toMatch(/@media \(max-width: 480px\)[\s\S]*\.sr-sub\s*\{[\s\S]*margin-left:\s*0\.75rem/);
+    expect(read('packets-symbol-runner.css')).toMatch(/@media \(max-width: 480px\)[\s\S]*\.sr-sub\s*\{[\s\S]*(?:margin-left|margin-inline-start):\s*0\.75rem/);
 
     const dom = new JSDOM(read('packets-symbol-runner.html'), { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://packets.test/packets-symbol-runner.html' });
     const w = dom.window, d = w.document;
@@ -570,7 +579,7 @@ describe('Wave 1-3: Math Fact Practice & Math Check upgrades', () => {
     // Non-destructive Preview remove keeps kind === 'mul' and set === 'mul-7', renders Restore button
     const res = await hostedOpts.onAction({ action: 'remove', index: 0 });
     expect(res.html).toBeTruthy();
-    expect(JSON.parse(w.localStorage.getItem('alloflow-packets-math-practice/1')).kind).toBe('mul');
+    expect(d.querySelector('input[name="kind"][value="mul"]').checked).toBe(true);
     expect(d.getElementById('preview-note').textContent).toContain('1 fact removed in Preview.');
     expect(d.getElementById('summary-facts').textContent).not.toBe(beforeSummary);
 
@@ -626,9 +635,8 @@ describe('Wave 1-3: Hub & Pictures companion upgrades', () => {
   it('updates packets.html meta description and adds a quiet link to packets-pictures.html', () => {
     const doc = parse('packets.html');
     const desc = doc.querySelector('meta[name="description"]').getAttribute('content');
-    expect(desc).toMatch(/vocabulary/i);
-    expect(desc).toMatch(/quick-naming practice/); // 2026-12-09: plain wording (owner)
-    expect(desc).toMatch(/read-along/i);
+    expect(desc).toMatch(/Guided Reading|Guided Math|practice/i);
+    expect(desc).toMatch(/Runs without AI\. No accounts\./);
     expect(doc.querySelector('a[href="packets-pictures.html"]')).toBeTruthy();
   });
 

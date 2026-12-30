@@ -24,10 +24,63 @@ function adventureSetupLimit(state) {
     : state.enableAutoClimax ? null : bounded(state.climaxMinTurns);
 }
 
+function _isAdventureSettingsRtl(node) {
+  try {
+    if (node && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      if (window.getComputedStyle(node).direction === 'rtl') return true;
+    }
+    if (typeof document !== 'undefined') {
+      if (document.documentElement?.dir === 'rtl' || document.body?.dir === 'rtl') return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
 function AdventureSettingsSurface({ theme, children, compact = false }) {
   const dark = theme === 'dark' || theme === 'contrast';
   const contrast = theme === 'contrast';
-  return <div data-adventure-settings className={compact ? 'as-compact' : ''} style={{
+  const handleSurfaceKeyDown = (e) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape' && !e.shiftKey) {
+      const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+      if (activeEl && activeEl.tagName === 'SELECT') {
+        try {
+          if (typeof activeEl.matches === 'function' && activeEl.matches(':open')) {
+            e.stopPropagation();
+            return;
+          }
+        } catch (_) {}
+      }
+      const openDetails = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]')) || null;
+      if (openDetails && e.currentTarget.contains(openDetails)) {
+        openDetails.open = false;
+        const sum = openDetails.querySelector(':scope > summary') || openDetails.querySelector('summary');
+        if (sum && typeof sum.focus === 'function') { try { sum.focus(); } catch (_) {} }
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      return;
+    }
+    if (e.target && e.target.tagName === 'SUMMARY' && e.target.parentElement?.matches?.('details[data-help-key="adventure_setting_section"]')) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
+        const summaries = Array.from(e.currentTarget.querySelectorAll('details[data-help-key="adventure_setting_section"] > summary'))
+          .filter((el) => !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+        const idx = summaries.indexOf(e.target);
+        if (idx >= 0 && summaries.length >= 2) {
+          let nextIdx = idx;
+          if (e.key === 'ArrowDown') nextIdx = (idx + 1) % summaries.length;
+          else if (e.key === 'ArrowUp') nextIdx = (idx - 1 + summaries.length) % summaries.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = summaries.length - 1;
+          e.preventDefault();
+          e.stopPropagation();
+          try { summaries[nextIdx].focus(); } catch (_) {}
+        }
+      }
+    }
+  };
+  return <div data-adventure-settings onKeyDown={handleSurfaceKeyDown} className={compact ? 'as-compact' : ''} style={{
     '--as-ink': dark ? '#f8fafc' : '#17233a', '--as-muted': dark ? '#cbd5e1' : '#475569',
     '--as-bg': contrast ? '#000' : dark ? '#0f172a' : '#fff',
     '--as-wash': contrast ? '#000' : dark ? '#1e293b' : '#f4f6fb',
@@ -37,6 +90,8 @@ function AdventureSettingsSurface({ theme, children, compact = false }) {
     <style>{`
       [data-adventure-settings]{color:var(--as-ink);background:var(--as-bg);font-size:14px;line-height:1.5;min-width:0}
       [data-adventure-settings] *{box-sizing:border-box}
+      [data-adventure-settings] :where(button,input,select,textarea,summary,label){touch-action:manipulation}
+      @media (prefers-reduced-motion: reduce){[data-adventure-settings],[data-adventure-settings] *{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
       [data-adventure-settings] [hidden]{display:none!important}
       [data-adventure-settings] .as-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
       [data-adventure-settings].as-compact .as-grid{grid-template-columns:1fr}
@@ -489,7 +544,31 @@ function AdventureSetupEditor(props) {
           {rigor.rubricPreset === 'custom' && props.isTeacherMode && <div style={{ marginTop: 12 }}>
             <p className="as-help">Define up to 8 custom criteria (1–4 scale), or load a starter template below to customize. Leave weights blank for equal weighting.</p>
             {rubricApi && rubricApi.CUSTOM_RUBRIC_TEMPLATES && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8, marginBottom: 8 }}>
+              <div
+                data-adventure-rubric-templates="true"
+                role="group"
+                aria-label={label('rubric_preset_label', 'Rubric framework')}
+                onKeyDown={(e) => {
+                  if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                  const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+                  if (btns.length < 2) return;
+                  const idx = btns.indexOf(e.target?.closest?.('button'));
+                  if (idx < 0) return;
+                  const rtl = _isAdventureSettingsRtl(e.currentTarget);
+                  const nextKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+                  const prevKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+                  let nextIdx = idx;
+                  if (e.key === nextKey) nextIdx = (idx + 1) % btns.length;
+                  else if (e.key === prevKey) nextIdx = (idx - 1 + btns.length) % btns.length;
+                  else if (e.key === 'Home') nextIdx = 0;
+                  else if (e.key === 'End') nextIdx = btns.length - 1;
+                  else return;
+                  e.preventDefault();
+                  try { btns[nextIdx].focus(); } catch (_) {}
+                }}
+                style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8, marginBottom: 8 }}
+              >
                 {Object.values(rubricApi.CUSTOM_RUBRIC_TEMPLATES).map(tpl => (
                   <button
                     key={tpl.id}

@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 let Context;
 const TEXT = 'The sun makes power.\nPanels catch it.';
@@ -100,9 +101,9 @@ it('still works after the card was saved and reopened, once or many times', () =
 
 describe('the repair in the app', () => {
   const shell = fs.readFileSync('AlloFlowANTI.txt', 'utf8');
-  const start = shell.indexOf('  const _readingRepairReady =');
+  const start = indexOfOrThrow(shell, '  const _readingRepairReady =');
   const END = '[history, isTeacherMode, isProcessing, _readingRepairReady]);';
-  const code = shell.slice(start, shell.indexOf(END, start) + END.length);
+  const code = shell.slice(start, indexOfOrThrow(shell, END, { from: start }) + END.length);
   function run(list, { isTeacherMode = true, isProcessing = false, blocked = false, open = list[0] } = {}) {
     const state = {}, addToast = vi.fn();
     const Effect = new Function('React', 'useEffect', 'isTeacherMode', 'isProcessing', 'supportDraftSessionRef', 'addToast', 't', 'state', 'first', 'open',

@@ -21,7 +21,7 @@ describe('Teamwork clipboard fallback accessibility', () => {
 
   it('provides named roving tabs linked to the active panel', () => {
     const text = source();
-    expect(text).toContain("role: 'tablist', 'aria-label': 'Teamwork & Collaboration tabs'");
+    expect(text).toContain(`role: 'tablist', 'aria-label': __alloT('sel.teamwork.a11y_teamwork_collaboration_tabs', "Teamwork & Collaboration tabs")`);
     expect(text).toContain("'data-teamwork-tab': t.id");
     expect(text).toContain("'tabIndex': isActive ? 0 : -1");
     expect(text).toContain("onKeyDown: function(e)");
@@ -33,8 +33,8 @@ describe('Teamwork clipboard fallback accessibility', () => {
     const text = source();
     expect(text).toContain("role: 'status'");
     expect(text).toContain("'Earlier conflict-coach records'");
-    expect(text).toContain("'aria-label': 'Team role coach response'");
-    expect(text).toContain("'aria-label': 'Teamwork challenge coach response'");
+    expect(text).toContain(`'aria-label': __alloT('sel.teamwork.a11y_team_role_coach_response', "Team role coach response")`);
+    expect(text).toContain(`'aria-label': __alloT('sel.teamwork.a11y_teamwork_challenge_coach_response', "Teamwork challenge coach response")`);
     // Scenario practice is now unscored; its keyboard and state semantics have browser coverage.
     // Communication planning replaces the profile quiz; browser tests cover its editable controls.
     expect(text).toContain("Draft changed. Review choices reset so you can check the new wording.");
@@ -45,7 +45,7 @@ describe('Teamwork clipboard fallback accessibility', () => {
     const text = source();
     // Hub-wide toolbar contract (tests/sel_toolbar_toggle_names.test.js): the sound
     // toggle is a switch named for sound; the badge toggle carries the count.
-    expect(text).toContain("'aria-label': 'Sound effects', 'aria-pressed': !!soundEnabled");
+    expect(text).toContain(`'aria-label': __alloT('sel.teamwork.a11y_sound_effects', "Sound effects"), 'aria-pressed': !!soundEnabled`);
     // shownBadges leaves out retired badges a student never earned (tests/sel_retired_badges.test.js).
     expect(text).toContain("'aria-label': Object.keys(earnedBadges).length + '/' + shownBadges.length + ' badges earned', 'aria-expanded': !!showBadgesPanel");
     // Named by its visible text (WCAG 2.5.3, Label in Name); no overriding label.

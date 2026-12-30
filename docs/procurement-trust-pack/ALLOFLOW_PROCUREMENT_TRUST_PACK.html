@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none';">
+<title>AlloFlow K–12 Procurement Trust Pack &amp; ESSA Tier IV Evidence Binder (Maine &amp; Federal)</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --ink-muted: #334155;
+    --pine: #0f4c45;
+    --pine-dark: #0a3631;
+    --pine-soft: #e6f4f1;
+    --navy: #1e3a5f;
+    --navy-soft: #eff6ff;
+    --amber: #7c2d12;
+    --amber-bg: #fff7ed;
+    --amber-border: #c2410c;
+    --surface: #ffffff;
+    --bg: #f1f5f9;
+    --border: #cbd5e1;
+    --focus: #1d4ed8;
+    --ok-bg: #ecfdf5;
+    --ok-ink: #065f46;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--bg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--pine-dark);
+    color: #ffffff;
+    padding: 0.75rem 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+    z-index: 1000;
+  }
+  .skip-link:focus {
+    left: 0.75rem;
+    top: 0.75rem;
+    outline: 3px solid #facc15;
+    outline-offset: 2px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    background: var(--pine-dark);
+    color: #ffffff;
+    border-bottom: 3px solid #14b8a6;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+  }
+  .brand small {
+    display: block;
+    font-weight: 500;
+    font-size: 0.8125rem;
+    color: #ccfbf1;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .nav-links a {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.45rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .nav-links a:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .btn-print {
+    background: #ffffff;
+    color: var(--pine-dark);
+    border: 2px solid #ffffff;
+    font-weight: 700;
+    font-size: 0.875rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .btn-print:hover {
+    background: #ccfbf1;
+    border-color: #ccfbf1;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1040px;
+    margin: 1.5rem auto 3rem;
+    padding: 0 1rem;
+  }
+
+  .sheet {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 2rem 2.25rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--pine);
+    margin: 0 0 0.35rem;
+  }
+
+  h1 {
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    line-height: 1.18;
+    margin: 0 0 0.75rem;
+    color: var(--ink);
+  }
+  h2 {
+    font-size: 1.4rem;
+    line-height: 1.25;
+    margin: 0 0 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--pine);
+    color: var(--pine-dark);
+  }
+  h3 {
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    margin: 1.25rem 0 0.45rem;
+    color: var(--navy);
+  }
+
+  p { margin: 0 0 0.85rem; }
+  ul, ol { margin: 0.4rem 0 1rem; padding-left: 1.35rem; }
+  li { margin-bottom: 0.4rem; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.875em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 0.1rem 0.32rem;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .callout {
+    border-left: 4px solid var(--pine);
+    background: var(--pine-soft);
+    padding: 0.9rem 1.1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 1rem 0;
+  }
+  .callout-warn {
+    border-left-color: var(--amber-border);
+    background: var(--amber-bg);
+    color: var(--ink);
+  }
+  .callout strong:first-child { color: var(--pine-dark); }
+  .callout-warn strong:first-child { color: var(--amber); }
+
+  /* KPI Summary Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+    gap: 0.9rem;
+    margin: 1.2rem 0;
+  }
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--pine);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+  }
+  .kpi-num {
+    display: block;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--pine-dark);
+    line-height: 1.15;
+    margin-bottom: 0.25rem;
+  }
+  .kpi-label {
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0.9rem 0 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    background: var(--surface);
+  }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.65rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th {
+    background: var(--pine-dark);
+    color: #ffffff;
+    font-weight: 700;
+  }
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+  tbody th {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .num { text-align: right; white-space: nowrap; }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--pine);
+    background: var(--pine-soft);
+    color: var(--pine-dark);
+    white-space: nowrap;
+  }
+  .badge-warn {
+    border-color: var(--amber-border);
+    background: var(--amber-bg);
+    color: var(--amber);
+  }
+
+  /* Interactive Deployment Mode Switcher */
+  .mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.75rem 0 1rem;
+  }
+  .mode-btn {
+    background: #f8fafc;
+    color: var(--ink);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .mode-btn[aria-pressed="true"] {
+    background: var(--pine-dark);
+    color: #ffffff;
+    border-color: var(--pine-dark);
+  }
+  .mode-panel {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Interactive 10-Minute IT Checklist */
+  .check-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.75rem 0 1rem;
+  }
+  .check-list li {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.65rem 0.85rem;
+    margin-bottom: 0.5rem;
+    background: #ffffff;
+  }
+  .check-list label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    cursor: pointer;
+  }
+  .check-list input[type="checkbox"] {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: 0.15rem;
+    accent-color: var(--pine-dark);
+    flex-shrink: 0;
+  }
+  .check-status {
+    font-weight: 700;
+    color: var(--pine-dark);
+    background: var(--ok-bg);
+    border: 1px solid #10b981;
+    border-radius: 6px;
+    padding: 0.55rem 0.85rem;
+    display: inline-block;
+    margin-top: 0.35rem;
+  }
+
+  /* Accessible SVG Container */
+  .diagram-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem;
+    background: #ffffff;
+    overflow-x: auto;
+    margin: 1rem 0;
+  }
+  .diagram-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 680px;
+  }
+
+  .meta-footer {
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 0.875rem;
+    margin: 1.5rem 0 2rem;
+  }
+
+  /* Forced Colors & High Contrast */
+  @media (forced-colors: active) {
+    .topbar, .sheet, .kpi, .callout, .mode-btn, .check-list li, .badge {
+      border: 1px solid CanvasText !important;
+    }
+    .mode-btn[aria-pressed="true"] {
+      background: Highlight !important;
+      color: HighlightText !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  /* Print Stylesheet (US Letter — tight 5-page Executive Binder) */
+  @page {
+    size: Letter portrait;
+    margin: 0.45in;
+  }
+  @media print {
+    body { background: #ffffff; font-size: 9.2pt; line-height: 1.32; }
+    .topbar, .no-print { display: none !important; }
+    .container { max-width: none; margin: 0; padding: 0; }
+    .sheet {
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      margin: 0;
+      page-break-after: always;
+      break-after: page;
+    }
+    .sheet:last-of-type {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    h1 { font-size: 18pt; margin-bottom: 0.45rem; }
+    h2 { font-size: 12.5pt; margin-bottom: 0.45rem; padding-bottom: 0.25rem; break-after: avoid; }
+    h3 { font-size: 10pt; margin: 0.65rem 0 0.3rem; break-after: avoid; }
+    p { margin-bottom: 0.45rem; }
+    .kpi-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.45rem;
+      margin: 0.6rem 0;
+    }
+    .kpi { padding: 0.5rem 0.6rem; }
+    .kpi-num { font-size: 12.5pt; }
+    .kpi-label { font-size: 7.8pt; line-height: 1.25; }
+    .callout, .mode-panel { padding: 0.55rem 0.75rem; margin: 0.5rem 0; }
+    .table-wrap { margin: 0.45rem 0 0.65rem; overflow: visible; }
+    table { font-size: 8.4pt; line-height: 1.28; }
+    th, td { padding: 0.35rem 0.5rem; }
+    thead { display: table-header-group; }
+    .check-list { margin: 0.35rem 0 0.45rem; }
+    .check-list li { padding: 0.35rem 0.55rem; margin-bottom: 0.3rem; }
+    .check-status { padding: 0.3rem 0.6rem; font-size: 8.5pt; }
+    .diagram-box { padding: 0.4rem; margin: 0.5rem 0; }
+    .kpi, .callout, .diagram-box, tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    thead th {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .diagram-box svg { min-width: 0; }
+    .meta-footer { margin: 0.4rem 0 0; font-size: 7.8pt; }
+  }
+
+  @media (max-width: 640px) {
+    .sheet { padding: 1.25rem 1rem; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      AlloFlow Procurement Trust Pack
+      <small>Maine K–12 Privacy · IT Security · WCAG 2.2 AA RFQ · ESSA Tier IV</small>
+    </div>
+    <nav class="nav-links" aria-label="Binder sections">
+      <a href="#sec-privacy">1. Maine NDPA</a>
+      <a href="#sec-security">2. HECVAT-Lite</a>
+      <a href="#sec-vpat">3. VPAT RFQ</a>
+      <a href="#sec-essa">4. ESSA Tier IV</a>
+      <button type="button" class="btn-print" id="btn-print-binder">Print / Save PDF</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="container" tabindex="-1">
+
+  <!-- COVER / EXECUTIVE OVERVIEW -->
+  <section class="sheet" aria-labelledby="cover-title">
+    <p class="eyebrow">AlloFlow Open-Source UDL Platform (GNU AGPL-3.0) · Maine K–12 Procurement Readiness · December 27, 2026</p>
+    <h1 id="cover-title">K–12 Procurement Trust Pack &amp; ESSA Tier IV Evidence Binder</h1>
+    <p>A unified, audit-honest intake packet for <strong>Portland Public Schools (PPS)</strong> and Maine School Administrative Units (SAUs) evaluating zero-cost, district-controlled instructional tools across student privacy, IT cybersecurity, ADA Title II accessibility certification, and ESSA federal grant eligibility.</p>
+
+    <div class="kpi-grid" aria-label="Key readiness metrics">
+      <div class="kpi">
+        <span class="kpi-num">$0 / seat</span>
+        <span class="kpi-label">GNU AGPL-3.0 open-source license; zero vendor lock-in or per-pupil SaaS renewal</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-num">0 Bytes PII</span>
+        <span class="kpi-label">Central student records held by AlloFlow in Modes A–C (offline or LEA Google Workspace)</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-num">Apr 26, 2027</span>
+        <span class="kpi-label">DOJ ADA Title II WCAG 2.1 AA deadline; Wave 1 8-module ACR budgeted at $7.5K–$18K</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-num">ESSA Tier IV</span>
+        <span class="kpi-label">Logic Model anchored in 8 IES/WWC Practice Guides + active Maine pilot evaluation plan</span>
+      </div>
+    </div>
+
+    <div class="callout callout-warn">
+      <strong>Honest Assurance Boundary (Read First):</strong> This binder compiles working counsel-review drafts, verified source-architecture disclosures, and a third-party audit RFQ. It is <strong>not</strong> an executed legal contract, an independent WCAG/SOC 2 certification, or an empirical efficacy study. Consistent with <code>docs/DATA_PRIVACY_POSTURE.md</code> and the October 24, 2026 District Cybersecurity Readiness Audit, each district must approve its exact deployment mode, execute applicable agreements, and retain release-specific verification evidence.
+    </div>
+
+    <h3>90-Day Maine District Procurement Sequence</h3>
+    <ol>
+      <li><strong>Days 1–30 (Privacy &amp; IT Intake):</strong> Counsel reviews and executes the <strong>Maine SDPC / MSPA NDPA</strong> with the Zero-PII &amp; District-Hosted Rider (Section 1); PPS IT runs the 10-minute independent packet check on <code>packets-verify.html</code> (Section 2).</li>
+      <li><strong>Days 15–60 (Grant-Funded Third-Party WCAG 2.2 AA ACR):</strong> Issue the 8-module Scoped VPAT 2.5Rev RFQ to MaineCITE / The Iris Network / WebAIM / Fable / Deque (Section 3) using MaineCF / Sam L. Cohen / FPPS grant funding.</li>
+      <li><strong>Days 30–90 (ESSA Tier IV &amp; Classroom Pilot):</strong> Co-review the ESSA Tier IV Logic Model (Section 4) with USM Cutler Institute / MEPRI or UMaine faculty to clear Title I / IV-A documentation and launch the 1-class Portland High School feasibility trial.</li>
+    </ol>
+  </section>
+
+  <!-- SECTION 1: MAINE SDPC / MSPA NDPA ZERO-PII RIDER -->
+  <section class="sheet" id="sec-privacy" aria-labelledby="h-privacy">
+    <p class="eyebrow">Section 1 · Student Data Privacy (Companion to 01_MAINE_SDPC_MSPA_ZERO_PII_ADDENDUM_DRAFT.md)</p>
+    <h2 id="h-privacy">Maine SDPC / MSPA NDPA — Zero-PII &amp; District-Hosted Architecture</h2>
+    <p>Commercial K–12 DPAs assume a cloud vendor holds student records on vendor servers. Select an approved AlloFlow deployment mode below to review exact data custody, Maine SIPA (<code>20-A M.R.S. §§ 951–953</code>), FERPA, COPPA (amended rule effective April 22, 2026), and PPRA boundaries.</p>
+
+    <div class="mode-tabs no-print" role="group" aria-label="Select AlloFlow deployment mode">
+      <button type="button" class="mode-btn" data-mode="modeA" aria-pressed="true">Mode A: Air-Gapped Offline</button>
+      <button type="button" class="mode-btn" data-mode="modeB" aria-pressed="false">Mode B: LEA Google Workspace ($0/yr)</button>
+      <button type="button" class="mode-btn" data-mode="modeC" aria-pressed="false">Mode C: LEA Docker Hub</button>
+      <button type="button" class="mode-btn" data-mode="modeD" aria-pressed="false">Mode D: Teacher Authoring Studio</button>
+    </div>
+
+    <div class="mode-panel" id="mode-detail" role="region" aria-live="polite" aria-label="Selected deployment mode details">
+      <h3>Mode A: Air-Gapped Offline Packets &amp; Standalone Tools (Lowest-Risk Day-1 Scope)</h3>
+      <p><strong>Provider Student Data Custody:</strong> None (0 bytes). Generated student <code>.html</code> packets enforce <code>default-src 'none'; connect-src 'none'</code> with SHA-256 script hashes. Zero accounts, zero cookies, zero ad trackers, zero AI during student use.</p>
+      <p><strong>Local Storage &amp; Cleanup:</strong> Student progress stays strictly in browser <code>localStorage</code> (<code>alloflow-take-home:*</code>) and saved CSV/JSON files until cleared via "Start over" or managed Chromebook logout profiles.</p>
+    </div>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Maine and federal privacy compliance summary">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Legal Authority</th>
+            <th scope="col">Architecture Alignment (Modes A–C)</th>
+            <th scope="col">Key Operational Safeguard</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Maine SIPA<br><code>20-A M.R.S. §§ 951–953</code></th>
+            <td>Zero targeted ads, zero profiling, zero sale of Student Data; publicly inspectable GNU AGPL-3.0 code.</td>
+            <td><strong>45-Day Deletion (§ 953):</strong> LEA executes instant hard-delete via <code>POST route=delete_student</code> across all sheets/SQLite tables with <code>AuditLog</code> receipt.</td>
+          </tr>
+          <tr>
+            <th scope="row">FERPA &amp; COPPA<br><code>34 CFR Part 99</code> · <code>16 CFR Part 312</code></th>
+            <td>LEA retains 100% direct control of records inside its own devices or Google Workspace tenant; no under-13 PII collected by Provider.</td>
+            <td>Default <code>PSEUDONYMOUS_ONLY=1</code> uses nature codes derived from OneRoster <code>sourcedId</code>; student emails never written to return CSV/JSON files.</td>
+          </tr>
+          <tr>
+            <th scope="row">PPRA (SEL &amp; Surveys)<br><code>20 U.S.C. § 1232h</code> (Aug 2026 DCL)</th>
+            <td>Focus &amp; Calm-Down Tools (<code>packets-sel.html</code>) are non-scored and keep reflections off storage/files by default.</td>
+            <td>LEA reviews any optional SEL reflection prompts for PPRA applicability and parental consent prior to classroom collection.</td>
+          </tr>
+          <tr>
+            <th scope="row">IDEA Confidentiality<br><code>34 CFR §§ 300.610–624</code></th>
+            <td>Protected clinical modules (<code>BehaviorLens</code>, <code>Dynamic Assessment</code>, <code>Report Writer</code>) excluded from Modes A–C and blocked from Canvas/AI by default.</td>
+            <td>Separate encrypted clinical workspace (<code>PBKDF2-SHA-256</code>, 600,000 rounds) + separate LEA approval required before real IEP record entry.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Exhibit E Statewide Piggybacking:</strong> Once one Maine SAU (e.g., PPS via TEC/MSPA) executes the Maine SDPC NDPA + Zero-PII Rider, all participating Maine SAUs may adopt identical terms via Exhibit E at $0 license cost.</p>
+  </section>
+
+  <!-- SECTION 2: K-12 HECVAT-LITE & 10-MINUTE IT SELF-VERIFICATION -->
+  <section class="sheet" id="sec-security" aria-labelledby="h-security">
+    <p class="eyebrow">Section 2 · IT Security &amp; AI Governance (Companion to 02_K12_HECVAT_LITE_AND_ZERO_EGRESS_ATTESTATION.md)</p>
+    <h2 id="h-security">K–12 HECVAT-Lite Controls &amp; 10-Minute IT Self-Audit</h2>
+    <p>Aligned to <strong>PPS Data &amp; Technology Goal 1 (AI Governance)</strong> and <strong>Goal 3 (Cybersecurity)</strong>, plus NIST CSF 2.0 and OWASP ASVS 5.0. Rather than trusting vendor promises, district IT can independently verify zero-egress behavior on any Chromebook in 10 minutes.</p>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-label="HECVAT-Lite control summary">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">HECVAT Domain</th>
+            <th scope="col">Verified AlloFlow Control</th>
+            <th scope="col">Source / Verification Proof</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Network Isolation &amp; CSP</th>
+            <td>Offline student files enforce <code>default-src 'none'; connect-src 'none'; script-src 'sha256-...'</code>; Domain Portal sandboxes HTML in <code>&lt;iframe sandbox="allow-scripts"&gt;</code>.</td>
+            <td><code>packets-verify.html</code> ("Look inside a file") &amp; DevTools Network tab.</td>
+          </tr>
+          <tr>
+            <th scope="row">RBAC &amp; Student QR Tokens</th>
+            <td>Constant-time token check (<code>constTimeEq_</code>), school/class RBAC, and learner-scoped <code>SyncTokens</code> stored strictly as <strong>SHA-256 hashes</strong> (7-day expiry, <code>ingest_only</code>, revocable).</td>
+            <td><code>apps_script/district_progress_hub/Code.gs</code> &amp; <code>district-hub/store.cjs</code>.</td>
+          </tr>
+          <tr>
+            <th scope="row">Cryptography &amp; Minimal OAuth</th>
+            <td>Sealed QR (<code>AFQR1:</code>) uses <code>X25519 + HKDF-SHA-256 + ChaCha20-Poly1305</code>. Domain Portal requests only <code>userinfo.email</code> + <code>drive.file</code>; Mailbox Lite uses <code>"oauthScopes": []</code>.</td>
+            <td><code>packets_qr_crypto.js</code>, <code>packets_domain_portal/appsscript.json</code>.</td>
+          </tr>
+          <tr>
+            <th scope="row">Student AI Hard Gate</th>
+            <td>Zero AI runs during student Packets or Typing Practice. Global disable flags (<code>--offline-only</code>, <code>__alloStudentAiDisabled</code>) verified across <strong>489 modules</strong>.</td>
+            <td><code>dev-tools/check_student_ai_gating.cjs --strict-stale</code> (0 new findings).</td>
+          </tr>
+          <tr>
+            <th scope="row">Input &amp; Formula Hygiene</th>
+            <td>All CSV/Sheets cells neutralize leading <code>= + - @ |</code> formulas; JSON revivers strip <code>__proto__</code>/<code>constructor</code>; CI enforces <code>verify:xss</code>, <code>verify:eval</code>, <code>verify:secrets</code>.</td>
+            <td><code>Code.gs</code> (<code>sheetCell_</code>, <code>safeJsonParse_</code>), <code>package.json</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Interactive 10-Minute District IT Pre-Pilot Verification Checklist</h3>
+    <ul class="check-list" id="it-checklist">
+      <li><label><input type="checkbox" class="it-chk"><span><strong>1. Inspect a generated student packet:</strong> Open any offline packet on <code>packets-verify.html</code> and confirm exact <code>connect-src 'none'</code> + SHA-256 script hash.</span></label></li>
+      <li><label><input type="checkbox" class="it-chk"><span><strong>2. Verify zero outbound network traffic:</strong> Complete a sample packet with Chrome DevTools Network tab open (or Wi-Fi off) and confirm <strong>0 outbound requests</strong>.</span></label></li>
+      <li><label><input type="checkbox" class="it-chk"><span><strong>3. Configure pseudonymous domain properties:</strong> In Mode B/C, set <code>PSEUDONYMOUS_ONLY=1</code> and <code>ALLOWED_DOMAIN=&lt;district domain&gt;</code>; keep raw legal names out of sheets.</span></label></li>
+      <li><label><input type="checkbox" class="it-chk"><span><strong>4. Test Maine 45-day hard deletion:</strong> Run <code>POST route=delete_student</code> on a synthetic test code and verify <code>AuditLog</code> deletion receipt across all 5 tables.</span></label></li>
+      <li><label><input type="checkbox" class="it-chk"><span><strong>5. Confirm Chromebook profile &amp; AI boundary:</strong> Confirm managed Chrome ephemeral logout clears shared-device storage and Mode D Cloud AI remains restricted to synthetic material until LEA AI Service Map sign-off.</span></label></li>
+    </ul>
+    <div class="check-status" id="it-check-status" role="status" aria-live="polite">0 of 5 IT pre-pilot checks completed</div>
+  </section>
+
+  <!-- SECTION 3: SCOPED VPAT 2.5REV / WCAG 2.2 AA RFQ & GRANT BUDGET -->
+  <section class="sheet" id="sec-vpat" aria-labelledby="h-vpat">
+    <p class="eyebrow">Section 3 · Digital Accessibility Certification (Companion to 03_SCOPED_VPAT_ACR_RFQ_AND_GRANT_BUDGET.md)</p>
+    <h2 id="h-vpat">Scoped Third-Party VPAT 2.5Rev / WCAG 2.2 AA Audit RFQ &amp; Grant Budget</h2>
+    <p>AlloFlow's internal automated Playwright sweeps currently report <strong>0 automated WCAG 2.2 AA violations</strong> across 154 STEM tools, 72 SEL tools, and 196 Packets states (<code>VPAT-2.5-WCAG-AlloFlow.md</code>). Because automated checks cannot substitute for independent assistive-technology (AT) testing before the <strong>April 26, 2027 DOJ ADA Title II deadline</strong> (<code>28 CFR Part 35, Subpart H</code>), Wave 1 scopes a fixed-fee external ACR tightly to the <strong>8 highest-impact PPS modules</strong>.</p>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Wave 1 in-scope accessibility audit modules">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">In-Scope Wave 1 Module</th>
+            <th scope="col">Primary AT &amp; Legal Test Focus (NVDA, VoiceOver, ChromeVox)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><th scope="row">Accessible Typing Practice</th><td>One-hand Left/Right modes, ARIA live updates without keystroke lag, dyslexia/HC themes, CSV export.</td></tr>
+          <tr><td>2</td><th scope="row">Guided Reading Pathway (Core + PowerUp)</th><td>Screen-reader reading order, Kokoro audio controls, Arabic RTL reflow, keyboard-only packet completion.</td></tr>
+          <tr><td>3</td><th scope="row">Guided Math Pathway &amp; Secondary Math</th><td>Keyboard alternatives to drag-and-drop (WCAG 2.5.7), math speech semantics, 24×24px target size (2.5.8).</td></tr>
+          <tr><td>4</td><th scope="row">Offline Quiz &amp; Paper Exit Ticket</th><td>Form labels, error identification (3.3.1/3.3.3), focus-not-obscured (2.4.11), accessible print output.</td></tr>
+          <tr><td>5</td><th scope="row">Focus &amp; Calm-Down Tools (SEL)</th><td><code>prefers-reduced-motion</code> pause/stop (2.2.2), calm non-flashing UI, keyboard tab landmarks.</td></tr>
+          <tr><td>6</td><th scope="row">Browser Video Studio (Captions)</th><td>WebVTT caption editing/display (1.2.2), keyboard timeline scrubbing, Windows Forced Colors.</td></tr>
+          <tr><td>7</td><th scope="row">Document / PDF Remediation Outputs</th><td>PDF/UA-2 tag tree, table header scope, alt text, 320px reflow on 2 PPS-style sample outputs.</td></tr>
+          <tr><td>8</td><th scope="row">District Progress Console (Teacher View)</th><td>Scrollable data-table keyboard navigation, Student Deep-Dive modal focus trap/restore, live regions.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Grant Budget &amp; Candidate Evaluators (4–8 Week Turnaround)</h3>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Third-party accessibility audit grant budget">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Wave 1 Budget Line Item</th>
+            <th scope="col" class="num">Nonprofit / Maine Partner<br>(MaineCITE · Iris Network · WebAIM)</th>
+            <th scope="col" class="num">Commercial Firm<br>(Deque · TPGi · Fable)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Independent Manual WCAG 2.2 AA Audit &amp; Signed ITI VPAT 2.5Rev ACR (8 Modules)</th>
+            <td class="num">$5,500</td>
+            <td class="num">$14,000</td>
+          </tr>
+          <tr>
+            <th scope="row">Disabled AT-User Testing Stipends (4–6 testers: blind, low-vision, motor/one-hand)</th>
+            <td class="num">$1,200</td>
+            <td class="num">$2,500</td>
+          </tr>
+          <tr>
+            <th scope="row">Post-Remediation Re-Test &amp; Public Final ACR Publication</th>
+            <td class="num">$800</td>
+            <td class="num">$1,500</td>
+          </tr>
+          <tr>
+            <th scope="row">Total One-Time Public-Good Certification Investment (Serves All 190+ Maine SAUs)</th>
+            <td class="num"><strong>$7,500</strong></td>
+            <td class="num"><strong>$18,000</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 4: ESSA TIER IV LOGIC MODEL & EVALUATION BRIEF -->
+  <section class="sheet" id="sec-essa" aria-labelledby="h-essa">
+    <p class="eyebrow">Section 4 · Federal Grant Evidence (Companion to 04_ESSA_TIER_IV_LOGIC_MODEL_AND_EVALUATION_BRIEF.md)</p>
+    <h2 id="h-essa">ESSA Tier IV ("Demonstrates a Rationale") Logic Model &amp; Maine Pilot Plan</h2>
+    <p>Under <strong>ESSA § 8101(21)(A)(iv)</strong>, Tier IV eligibility for Title I, II-A, III, and IV-A funding requires <strong>(1)</strong> a research-grounded Logic Model and <strong>(2)</strong> an ongoing evaluation effort. <em>WWC ratings below describe the published instructional practices—AlloFlow itself has not yet completed an independent empirical trial, and retains validated screeners (e.g., mCLASS) for statutory K–3 screening.</em></p>
+
+    <div class="diagram-box" tabindex="0" role="region" aria-label="ESSA Tier IV Logic Model diagram">
+      <svg viewBox="0 0 960 255" role="img" aria-labelledby="svg-lm-title svg-lm-desc">
+        <title id="svg-lm-title">AlloFlow ESSA Tier IV Logic Model</title>
+        <desc id="svg-lm-desc">Five-stage logic model flowing from Inputs (zero-cost AGPL-3.0 software, school Chromebooks, live teacher scripts, 22 home languages) to Activities (K-12 Reading Practice, Math CRA Practice, UDL Prep and Keyboarding) to Outputs (weekly dosage, 5-min DI reteach cycles, zero PII egress) to Short-Term Outcomes (task initiation, strategy transfer, reduced prep time) to Long-Term Outcomes (gains on external mCLASS, NWEA MAP, and Maine Through Year assessments plus ADA Title II readiness).</desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f4c45"/>
+          </marker>
+        </defs>
+        <!-- Stage 1 -->
+        <rect x="8" y="14" width="170" height="218" rx="8" fill="#e6f4f1" stroke="#0f4c45" stroke-width="2"/>
+        <rect x="8" y="14" width="170" height="32" rx="8" fill="#0a3631"/>
+        <text x="93" y="35" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">1. INPUTS</text>
+        <text x="20" y="68" fill="#0f172a" font-size="11.5" font-weight="600">• $0 AGPL-3.0 Software</text>
+        <text x="20" y="92" fill="#0f172a" font-size="11.5">• Existing Chromebooks &amp;</text>
+        <text x="28" y="108" fill="#0f172a" font-size="11.5">Google Workspace Hub</text>
+        <text x="20" y="132" fill="#0f172a" font-size="11.5">• Live Teacher Direct</text>
+        <text x="28" y="148" fill="#0f172a" font-size="11.5">Instruction Scripts</text>
+        <text x="20" y="172" fill="#0f172a" font-size="11.5">• 22 Home Languages,</text>
+        <text x="28" y="188" fill="#0f172a" font-size="11.5">Kokoro TTS &amp; UDL Access</text>
+        <text x="20" y="214" fill="#0f4c45" font-size="10.5" font-weight="700">Zero vendor accounts</text>
+
+        <line x1="178" y1="123" x2="198" y2="123" stroke="#0f4c45" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <!-- Stage 2 -->
+        <rect x="202" y="14" width="176" height="218" rx="8" fill="#eff6ff" stroke="#1e3a5f" stroke-width="2"/>
+        <rect x="202" y="14" width="176" height="32" rx="8" fill="#1e3a5f"/>
+        <text x="290" y="35" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">2. ACTIVITIES</text>
+        <text x="214" y="68" fill="#0f172a" font-size="11.5" font-weight="700">Routine A: Reading</text>
+        <text x="214" y="84" fill="#334155" font-size="11">Phonics, morphology, vocab,</text>
+        <text x="214" y="98" fill="#334155" font-size="11">context clues, fluency</text>
+        <text x="214" y="124" fill="#0f172a" font-size="11.5" font-weight="700">Routine B: Math CRA</text>
+        <text x="214" y="140" fill="#334155" font-size="11">Worked examples, number</text>
+        <text x="214" y="154" fill="#334155" font-size="11">lines, schemas, CCC facts</text>
+        <text x="214" y="180" fill="#0f172a" font-size="11.5" font-weight="700">Routine C: UDL &amp; Access</text>
+        <text x="214" y="196" fill="#334155" font-size="11">Accessible prep, 5-min DI,</text>
+        <text x="214" y="210" fill="#334155" font-size="11">one-hand/UDL keyboarding</text>
+
+        <line x1="378" y1="123" x2="398" y2="123" stroke="#0f4c45" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <!-- Stage 3 -->
+        <rect x="402" y="14" width="170" height="218" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+        <rect x="402" y="14" width="170" height="32" rx="8" fill="#334155"/>
+        <text x="487" y="35" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">3. OUTPUTS</text>
+        <text x="414" y="68" fill="#0f172a" font-size="11.5">• Active weekly dosage</text>
+        <text x="422" y="84" fill="#334155" font-size="11">(30–45 min/wk or 4×10m)</text>
+        <text x="414" y="110" fill="#0f172a" font-size="11.5">• Live teacher modeling &amp;</text>
+        <text x="422" y="126" fill="#334155" font-size="11">5-min DI cycles logged</text>
+        <text x="414" y="152" fill="#0f172a" font-size="11.5">• Equitable support usage</text>
+        <text x="422" y="168" fill="#334155" font-size="11">(TTS, L1, motor modes)</text>
+        <text x="414" y="196" fill="#0f4c45" font-size="11" font-weight="700">• 0 PII egress &amp; 0 critical</text>
+        <text x="422" y="212" fill="#0f4c45" font-size="11" font-weight="700">AT access barriers</text>
+
+        <line x1="572" y1="123" x2="592" y2="123" stroke="#0f4c45" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <!-- Stage 4 -->
+        <rect x="596" y="14" width="172" height="218" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+        <rect x="596" y="14" width="172" height="32" rx="8" fill="#9a3412"/>
+        <text x="682" y="35" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">4. SHORT-TERM</text>
+        <text x="608" y="68" fill="#0f172a" font-size="11.5">• Independent task start</text>
+        <text x="616" y="84" fill="#334155" font-size="11">&amp; completion (4–12 wks)</text>
+        <text x="608" y="110" fill="#0f172a" font-size="11.5">• Strategy transfer into</text>
+        <text x="616" y="126" fill="#334155" font-size="11">unfamiliar class texts</text>
+        <text x="608" y="152" fill="#0f172a" font-size="11.5">• Lower educator prep &amp;</text>
+        <text x="616" y="168" fill="#334155" font-size="11">faster skill grouping</text>
+        <text x="608" y="196" fill="#0f172a" font-size="11.5">• Multilingual &amp; IEP</text>
+        <text x="616" y="212" fill="#334155" font-size="11">access parity (Lau Plan)</text>
+
+        <line x1="768" y1="123" x2="788" y2="123" stroke="#0f4c45" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <!-- Stage 5 -->
+        <rect x="792" y="14" width="160" height="218" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+        <rect x="792" y="14" width="160" height="32" rx="8" fill="#065f46"/>
+        <text x="872" y="35" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">5. LONG-TERM</text>
+        <text x="804" y="68" fill="#0f172a" font-size="11.5" font-weight="700">External Growth:</text>
+        <text x="804" y="86" fill="#0f172a" font-size="11">• NWEA MAP Growth</text>
+        <text x="804" y="104" fill="#0f172a" font-size="11">• mCLASS DIBELS 8th</text>
+        <text x="804" y="122" fill="#0f172a" font-size="11">• Maine Through Year</text>
+        <text x="804" y="152" fill="#0f172a" font-size="11.5" font-weight="700">System Impact:</text>
+        <text x="804" y="170" fill="#334155" font-size="11">• ESSA Tier III → II</text>
+        <text x="804" y="188" fill="#334155" font-size="11">• Sustained FY28–29</text>
+        <text x="812" y="204" fill="#334155" font-size="11">district budget relief</text>
+
+        <text x="480" y="248" text-anchor="middle" fill="#334155" font-size="11" font-style="italic">Guardrails: Teacher mediation required · External assessments for Tier III+ · Creator COI disclosed · Independent PI controls analysis &amp; publication</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Active evaluation phases from ESSA Tier IV to Tier II">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Evaluation Phase</th>
+            <th scope="col">Target ESSA Tier</th>
+            <th scope="col">Anchor Maine Protocol &amp; External Measures</th>
+            <th scope="col" class="num">Timeline</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Phase 1A: Classroom Feasibility</th>
+            <td><span class="badge">Tier IV Active Eval</span></td>
+            <td>1 Grade 9 English class at Portland High School (<code>portland-high-school-rti-pilot.html</code>): 4-week 10-min context-clue routine; task initiation, transfer, and access-barrier metrics. Zero student PII sent to developers.</td>
+            <td>Spring / Fall 2027</td>
+          </tr>
+          <tr>
+            <th scope="row">Phase 1B: Educator Crossover</th>
+            <td><span class="badge">Tier IV Active Eval</span></td>
+            <td>UMaine Stage 1 Educator Crossover (<code>docs/umaine_collaboration/02_PILOT_PROTOCOL.md</code>): N=15–30 educators comparing usual prep vs. frozen AlloFlow workflow (blinded accessibility/quality rubrics, prep minutes, SUS).</td>
+            <td>Spring–Fall 2027</td>
+          </tr>
+          <tr>
+            <th scope="row">Phase 2: Multi-School Correlational</th>
+            <td><span class="badge">Targets Tier III</span></td>
+            <td>USM Cutler Institute / MEPRI partnership (2–4 Maine schools, N=150–300): Fall→Spring external NWEA MAP / mCLASS / Maine Through Year growth with statistical baseline &amp; subgroup controls.</td>
+            <td>SY 2027–2028</td>
+          </tr>
+          <tr>
+            <th scope="row">Phase 3: Matched QED</th>
+            <td><span class="badge badge-warn">Targets Tier II</span></td>
+            <td>Propensity-score-matched Maine consortium (N≥350, ≥2 sites) meeting WWC v5.0 baseline equivalence (|g| ≤ 0.25 SD) with independent PI publication rights regardless of outcome.</td>
+            <td>SY 2028–2029</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer class="meta-footer">
+  <p>AlloFlow Procurement Trust Pack · Zero-Egress Offline HTML Binder (<code>connect-src 'none'</code>) · Companion Markdown files in <code>docs/procurement-trust-pack/</code></p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var MODES = {
+    modeA: {
+      title: 'Mode A: Air-Gapped Offline Packets & Standalone Tools (Lowest-Risk Day-1 Scope)',
+      custody: 'None (0 bytes). Generated student .html packets enforce default-src \'none\'; connect-src \'none\' with SHA-256 script hashes. Zero accounts, zero cookies, zero ad trackers, zero AI during student use.',
+      storage: 'Student progress stays strictly in browser localStorage (alloflow-take-home:*) and saved CSV/JSON files until cleared via "Start over" or managed Chromebook logout profiles.'
+    },
+    modeB: {
+      title: 'Mode B: LEA-Owned Google Workspace Apps Script Hub / Domain Portal ($0/yr Recommended)',
+      custody: 'None (0 bytes to Provider). Apps Script executes inside the district\'s own Google Workspace domain ("Access: DOMAIN" or RBAC token-scoped); all Sheets/Drive data remain governed by the district\'s existing Google Workspace for Education agreement.',
+      storage: 'Pseudonymous learner codes (PSEUDONYMOUS_ONLY=1) and SHA-256 hashed 7-day student QR SyncTokens live strictly inside the district\'s Shared Drive Google Sheet. Instant admin hard-delete via POST route=delete_student.'
+    },
+    modeC: {
+      title: 'Mode C: Self-Hosted LEA Docker District Hub (district-hub/ — Node SQLite)',
+      custody: 'None (0 bytes to Provider). Runs entirely on district servers/VPC using Node 22+ built-in node:sqlite with zero third-party npm runtime dependencies and OneRoster 1.1 pseudonymous CSV import.',
+      storage: 'SQLite database on district infrastructure with RBAC tokens, immutable AuditLog, and full cascading student hard-delete for Maine 45-day statutory compliance.'
+    },
+    modeD: {
+      title: 'Mode D: Teacher Authoring Studio & Optional Cloud AI (Separate LEA Service Map Required)',
+      custody: 'Teacher-controlled authoring. Restricted to public or synthetic material until the LEA completes its AI Service Map review (Audit R01/R02) confirming contractual terms for the district\'s chosen AI provider (e.g., Workspace Gemini or local Ollama).',
+      storage: 'Protected clinical tools (BehaviorLens, Dynamic Assessment, Report Writer) remain blocked from external AI by default and require separate LEA approval + encrypted local recovery keys (PBKDF2-SHA-256, 600,000 iterations).'
+    }
+  };
+
+  var panel = document.getElementById('mode-detail');
+  var modeBtns = Array.prototype.slice.call(document.querySelectorAll('.mode-btn'));
+  modeBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-mode');
+      var info = MODES[key];
+      if (!info || !panel) return;
+      modeBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      panel.innerHTML = '';
+      var h = document.createElement('h3');
+      h.textContent = info.title;
+      var p1 = document.createElement('p');
+      var s1 = document.createElement('strong');
+      s1.textContent = 'Provider Student Data Custody: ';
+      p1.appendChild(s1);
+      p1.appendChild(document.createTextNode(info.custody));
+      var p2 = document.createElement('p');
+      var s2 = document.createElement('strong');
+      s2.textContent = 'Storage, Deletion & Controls: ';
+      p2.appendChild(s2);
+      p2.appendChild(document.createTextNode(info.storage));
+      panel.appendChild(h);
+      panel.appendChild(p1);
+      panel.appendChild(p2);
+    });
+  });
+
+  var checkboxes = Array.prototype.slice.call(document.querySelectorAll('.it-chk'));
+  var statusEl = document.getElementById('it-check-status');
+  function updateChecklistStatus() {
+    var done = checkboxes.filter(function (c) { return c.checked; }).length;
+    if (statusEl) {
+      statusEl.textContent = done + ' of ' + checkboxes.length + ' IT pre-pilot checks completed' + (done === checkboxes.length ? ' — Ready for pilot launch sign-off' : '');
+    }
+  }
+  checkboxes.forEach(function (c) { c.addEventListener('change', updateChecklistStatus); });
+
+  var printBtn = document.getElementById('btn-print-binder');
+  if (printBtn) {
+    printBtn.addEventListener('click', function () { window.print(); });
+  }
+})();
+</script>
+</body>
+</html>

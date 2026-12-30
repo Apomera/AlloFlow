@@ -507,7 +507,7 @@ const plt_early_childhood_5621 = [
     ],
     formulas: [
       'NAEYC Code of Ethical Conduct priority: above all, early childhood educators shall not harm children; never engage in practices that are emotionally damaging, physically harmful, disrespectful, or intimidating.',
-      'IDEA Part C to Part B transition: toddlers with an IFSP (birth–2) receive a transition plan at least 90 days before age 3 to ensure a seamless shift to preschool IEP services without a gap in support.',
+      'IDEA Part C to Part B transition: toddlers with an IFSP (birth–2) receive a transition plan at least 90 days before age 3 to coordinate Part B eligibility determination and, when eligible, a seamless transition to preschool IEP or community supports without a gap.',
       'FERPA & parental consent rules: education records are confidential; disclose only to school personnel with legitimate educational interest or with written parent consent; IDEA requires informed written parent consent before initial evaluation and initial special education placement.',
       'Mandatory reporting duty: educators must report reasonable suspicion of child abuse or neglect immediately to designated child protective services/authorities—never investigate independently, confront caregivers about suspicions, or promise secrecy.',
     ],

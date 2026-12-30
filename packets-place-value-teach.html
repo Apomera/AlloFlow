@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Teach Place Value &amp; Regrouping</title>
@@ -16,7 +16,13 @@
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_family_note.js" defer></script>
+<script src="packets_studio_helpers.js" defer></script>
+<script src="packets_teacher_drafts.js" defer></script>
+<script src="packets_teach_studio_core.js" defer></script>
+<script src="packets_di_example_builder.js" defer></script>
+<script src="packets_math_instruction.js" defer></script>
 <script src="packets_place_value_teach_studio.js" defer></script>
+<script src="packets_di_audio_refresher.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the main part</a>
@@ -27,6 +33,111 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
       <span id="product-name">AlloFlow Packets</span>
     </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+                                                                    <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+                                                                    <a href="packets-pathway.html">Guided Reading Pathway</a>
+                                                                    <a href="packets-make.html">Phonics &amp; Sounds</a>
+                                                                    <a href="packets-sound-check.html">Sound Skills Check</a>
+                                                                    <a href="packets-cat.html">Word Reading Check</a>
+                                                                    <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+                                                                    <a href="packets-symbol-runner.html">Quick Naming</a>
+                                                                    <a href="packets-maze.html">Maze Reading</a>
+                                                                    <a href="packets-comprehension.html">Guided Comprehension</a>
+                                                                    <a href="packets-read-along.html">Read-Along</a>
+                                                                    <a href="packets-chain-teach.html">Teach Word Chaining</a>
+                                                                    <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+                                                                    <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+                                                                    <a href="packets-reading-plan.html">Reading plans</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+                                                                    <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+                                                                    <a href="packets-vocab.html">Vocabulary</a>
+                                                                    <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+                                                                    <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+                                                                    <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+                                                                    <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+                                                                    <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+                                                                    <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+                                                                    <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+                                                                    <a href="packets-typing.html">Accessible Typing Practice</a>
+                                                                    <a href="packets-present-export.html">Present &amp; print</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+                                                                    <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+                                                                    <a href="packets-math-pathway.html">Guided Math Pathway</a>
+                                                                    <a href="packets-math-practice.html">Math Fact Practice</a>
+                                                                    <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+                                                                    <a href="packets-math-routines.html">Visual Math Lessons</a>
+                                                                    <a href="packets-place-value-teach.html" aria-current="page">Teach Place Value &amp; Regrouping</a>
+                                                                    <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+                                                                    <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+                                                                    <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+                                                                    <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+                                                                    <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+                                                                    <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+                                                                    <a href="packets-coord-teach.html">Coordinate Plane &amp; Linear Studio</a>
+                                                                    <a href="packets-ratio-teach.html">Ratios &amp; Double Number Line Studio</a>
+                                                                    <a href="packets-geom-teach.html">Geometry, Angles &amp; Volume Studio</a>
+                                                                    <a href="packets-data-teach.html">Data, Statistics &amp; Probability Studio</a>
+                                                                    <a href="packets-check.html">Math Check</a>
+                                                                    <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+                                                                    <a href="packets-math-studio.html">Math Intervention Studio</a>
+                                                                    <a href="packets-math-placement.html">6–12 Math Placement</a>
+                                                                    <a href="packets-math-secondary.html">Secondary Math Studio (6–12)</a>
+                                                                    <a href="packets-stem-suite.html">10-Lab NGSS STEM Suite Hub</a>
+                                                                    <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
+                                                                    <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
+                                                                    <a href="packets-stats.html">Statistics &amp; Data Lab</a>
+                                                                    <a href="packets-calculus.html">Calculus &amp; Riemann Sums Lab</a>
+                                                                    <a href="packets-optics.html">Optics &amp; Wave Physics Lab</a>
+                                                                    <a href="packets-magnetism.html">Magnetism &amp; Electromagnetism Lab</a>
+                                                                    <a href="packets-physics.html">Physics Mechanics &amp; Projectile Lab</a>
+                                                                    <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
+                                                                    <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
+                                                                    <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
+                                                                    <a href="packets-stem-lab.html">STEM Quick Checks</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+                                                                    <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+                                                                    <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+                                                                    <a href="packets-aac.html">AAC Boards</a>
+                                                                    <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+                                                                    <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+                                                                    <a href="packets-class.html">Make for my class</a>
+                                                                    <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+                                                                    <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+                                                                    <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+                                                                    <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+                                                                    <a href="packets-packs.html">Starter Pack Library</a>
+                                                                    <a href="packets-playlist.html">Unit Playlists</a>
+                                                                    <a href="packets-open.html">Open a practice file</a>
+                                                                    <a href="packets-compile.html">Bring In from AlloFlow</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+                                                                    <span class="top-menu-label" id="top-menu-g6">Results</span>
+                                                                    <a href="packets-results.html">Add up results</a>
+                                                                    <a href="packets-my-progress.html">My Reading &amp; Math Progress (Students)</a>
+                                                                    <a href="packets-district-console.html">District Progress Console</a>
+                                                                    <a href="packets-district-setup.html">District Setup</a>
+                                                                    <a href="packets-rti.html">RTI studies and local norms</a>
+                                                                    <a href="packets-qr.html">Collect results by QR code</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+                                                                    <span class="top-menu-label" id="top-menu-g7">Zero-AI District &amp; Pilot Suite</span>
+                                                                    <a href="packets-typing.html">Accessible Typing Practice (K–12)</a>
+                                                                    <a href="packets-stem-suite.html">10-Lab NGSS STEM Hub (Grades 6–12)</a>
+                                                                    <a href="packets-projector.html">Classroom Projector Launch Wall</a>
+                                                                    <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+                                                                    <a href="packets-pilot-kit.html">6-Week District Pilot-in-a-Box</a>
+                                                                    <a href="packets-vpat.html">WCAG 2.1 AA VPAT &amp; IT Brief</a>
+                                                                  </div>
+                                                                                                                                </nav>
+    </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
 <details class="proof">
@@ -52,6 +163,7 @@
   <div class="wrap wrap-narrow">
     <h1 class="pv-hide-board">Teach Place Value &amp; Regrouping</h1>
     <p class="lead pv-hide-board">Explicit visual routine that builds true base-10 understanding: <strong>Decompose &amp; check regrouping (I do)</strong> &rarr; <strong>Model Base-10 blocks &amp; 10-for-1 trades on screen (We do)</strong> &rarr; <strong>Solve on boards &amp; explain (You do)</strong>.</p>
+    <p class="hint pv-hide-board"><a href="packets-math-routines.html#routine=bridge-ten">Practice subtracting through ten on a number line</a></p>
 
     <section class="strand" id="pv-setup" aria-labelledby="pv-setup-title">
       <h2 id="pv-setup-title">1. Choose place-value &amp; regrouping problems</h2>
@@ -72,6 +184,43 @@
         <textarea id="pv-problems" rows="6" spellcheck="false" placeholder="27 + 15&#10;38 + 24&#10;42 - 17&#10;304 - 127"></textarea>
         <p id="pv-problems-hint" class="hint" role="status" aria-live="polite"></p>
       </div>
+      <details id="pv-custom-builder" class="field">
+        <summary>Build custom examples &amp; contrasts</summary>
+        <div class="field">
+          <label for="pv-gen-op">Operation</label>
+          <select id="pv-gen-op">
+            <option value="mix" selected>Addition &amp; subtraction mix</option>
+            <option value="add">Addition</option>
+            <option value="sub">Subtraction</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pv-gen-digits">Number size</label>
+          <select id="pv-gen-digits">
+            <option value="2d" selected>2-digit</option>
+            <option value="3d">3-digit</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pv-gen-mode">Regrouping focus</label>
+          <select id="pv-gen-mode">
+            <option value="ones-regroup" selected>Trade ones (10 ones &harr; 1 ten)</option>
+            <option value="no-regroup">No regrouping</option>
+            <option value="tens-regroup">Trade tens (10 tens &harr; 1 hundred)</option>
+            <option value="across-zero">Borrow across zero (3-digit)</option>
+            <option value="contrast-pairs">Contrast pairs: regroup vs. no regroup</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pv-gen-count">Number of problems (4–12)</label>
+          <input type="number" id="pv-gen-count" min="4" max="12" value="6">
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="pv-gen-build">Build custom set</button>
+          <button type="button" class="btn" id="pv-gen-next">Next variation</button>
+        </div>
+        <p id="pv-gen-status" class="hint" role="status" aria-live="polite"></p>
+      </details>
       <div class="field">
         <label for="pv-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
         <input type="text" id="pv-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
@@ -138,24 +287,27 @@
           <progress id="pv-wait-bar" class="pv-wait-bar" value="0" max="5000"></progress>
         </div>
 
-        <div id="pv-group-marks" class="pv-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+        <p id="pv-help-note" class="small" hidden></p>
+        <div id="pv-group-marks" class="pv-group-grid" role="group" aria-label="Per-student marks for Got it, Not yet or With help" hidden></div>
 
         <div class="pv-controls">
           <button type="button" class="btn" id="pv-toggle-trade" hidden>Show 10-for-1 trade (V)</button>
           <button type="button" class="btn btn-primary" id="pv-next-phase">Model with Base-10 chart (Space)</button>
           <button type="button" class="btn" id="pv-reveal" hidden>Reveal answer &amp; trade proof (R)</button>
           <button type="button" class="btn btn-primary" id="pv-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="pv-prompted" hidden>Correct with help</button>
           <button type="button" class="btn" id="pv-not-yet" hidden>Not yet (N)</button>
           <button type="button" class="btn btn-primary" id="pv-save-group-turn" hidden>Record group marks</button>
         </div>
 
         <div id="pv-correction" class="pv-correction" hidden>
+          <div id="pv-coach" class="math-coach"></div>
           <p><strong>Fix a regrouping error right away (4 steps):</strong></p>
           <ol>
             <li><strong>Start in the ones place:</strong> Compare or add the ones blocks first before touching tens.</li>
             <li><strong>Show the 10-for-1 trade:</strong> <span id="pv-fix-trade"></span></li>
             <li><strong>Check every place value together:</strong> <strong id="pv-fix-equation"></strong>.</li>
-            <li><strong>Come back later:</strong> Scheduled automatically after 2 problems.</li>
+            <li id="pv-return-plan">Revisit the problem without help.</li>
           </ol>
           <div class="pv-controls">
             <button type="button" class="btn btn-primary" id="pv-fix-continue">Continue (Space)</button>
@@ -176,8 +328,9 @@
       <h2 id="pv-done-title">Place-value lesson complete</h2>
       <p id="pv-done-lead" class="sheet-intro"></p>
       <div class="pv-summary-grid" id="pv-stats"></div>
+      <p class="hint" id="pv-evidence" role="status"></p>
       <div id="pv-still-box" class="pv-firmup-box" hidden>
-        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p><strong>Revisit without help in the next firm-up:</strong></p>
         <p id="pv-still-list"></p>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="pv-reteach-missed">Re-teach missed problems now</button>
@@ -219,6 +372,7 @@
       <a class="btn" href="packets.html">Packets home</a>
     </p>
   </div>
+<noscript><p class="note">Turn on JavaScript to open this math lesson.</p></noscript>
 </main>
 
 <footer class="foot">

@@ -30,7 +30,7 @@ function groupSlips(s){
 }
 function printGroup(slips){
  const s=session||draft();
- el('paper').innerHTML=slips?groupSlips(s):groupGuide(s);
+ setSafeDom(el('paper'),slips?groupSlips(s):groupGuide(s));
  window.print();
 }
-window.addEventListener('afterprint',()=>{el('paper').innerHTML=groupGuide(session||draft())});
+window.addEventListener('afterprint',()=>{setSafeDom(el('paper'),groupGuide(session||draft()))});

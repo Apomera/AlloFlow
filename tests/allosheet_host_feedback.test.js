@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 const host = readFileSync('AlloFlowANTI.txt', 'utf8');
 const bridgeSource = readFileSync('allo_sheet/host_bridge.js', 'utf8');
-const callback = host.slice(host.indexOf('  const openAlloSheet ='), host.indexOf('  // Build only when the teacher panel opens.'));
+const callback = sliceBetween(host, '  const openAlloSheet =', '  // Build only when the teacher panel opens.', { file: 'AlloFlowANTI.txt' });
 const sources = Array.from(host.matchAll(/onOpenAlloSheet[:={ ]+\(artifact\) => openAlloSheet\(artifact, '([^']+)'\)/g), m => m[1]);
 
 function setup(transfer) {

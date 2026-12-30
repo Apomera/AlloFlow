@@ -13,9 +13,9 @@ describe('Transitions control accessibility', () => {
 
   it('exposes explicit names on all three text inputs', () => {
     const text = source();
-    expect(text).toContain("h('input', { 'aria-label': 'Add an anchor'");
-    expect(text).toContain("h('input', { 'aria-label': 'Add a plan step'");
-    expect(text).toContain("h('input', { 'aria-label': 'Message the transition coach'");
+    expect(text).toContain(`h('input', { 'aria-label': __alloT('sel.transitions.a11y_add_an_anchor', "Add an anchor")`);
+    expect(text).toContain(`h('input', { 'aria-label': __alloT('sel.transitions.a11y_add_a_plan_step', "Add a plan step")`);
+    expect(text).toContain(`h('input', { 'aria-label': __alloT('sel.transitions.a11y_message_the_transition_coach', "Message the transition coach")`);
   });
 
   it('keeps remove controls at least 24 pixels and names the coach state', () => {

@@ -86,7 +86,55 @@ async function draftMissingImageDescriptions(resource, deps) {
   return summary;
 }
 
-function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPrev, hasNext, onNavigate, hideNavButtons = false, t, onUpdateResource, instanceId = '', language }) {
+function _ensureResourceContextA11yCss() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-resource-context-a11y-css')) return document.getElementById('allo-resource-context-a11y-css');
+  try {
+    const st = document.createElement('style');
+    st.id = 'allo-resource-context-a11y-css';
+    st.textContent = [
+      ':is([data-resource-clarity-footer],[data-help-key="topic_seed_notice"],[data-help-key="word_list_seed_notice"],[data-evidence-shelf]) :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #4338ca!important;outline-offset:2px!important}',
+      '@media (prefers-reduced-motion: reduce){:is([data-resource-clarity-footer],[data-help-key="topic_seed_notice"],[data-help-key="word_list_seed_notice"],[data-evidence-shelf]),:is([data-resource-clarity-footer],[data-help-key="topic_seed_notice"],[data-help-key="word_list_seed_notice"],[data-evidence-shelf]) *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors: active){:is([data-resource-clarity-footer],[data-help-key="topic_seed_notice"],[data-help-key="word_list_seed_notice"],[data-evidence-shelf]){background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}:is([data-resource-clarity-footer],[data-help-key="topic_seed_notice"],[data-help-key="word_list_seed_notice"],[data-evidence-shelf]) :is(button,input,select,summary){border:1px solid ButtonText!important;color:ButtonText!important}:is([data-resource-clarity-footer],[data-help-key="topic_seed_notice"],[data-help-key="word_list_seed_notice"],[data-evidence-shelf]) :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}:is([data-resource-clarity-footer],[data-help-key="topic_seed_notice"],[data-help-key="word_list_seed_notice"],[data-evidence-shelf]) :is([aria-current="true"],[aria-current="step"],[aria-pressed="true"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;forced-color-adjust:none!important}}'
+    ].join('\n');
+    document.head.appendChild(st);
+    return st;
+  } catch (_) {
+    return null;
+  }
+}
+_ensureResourceContextA11yCss();
+
+function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPrev, hasNext, onNavigate, onSelectResource, hideNavButtons = false, t, onUpdateResource, instanceId = '', language, lessonStudy, onStudyReady, lessonNavigation }) {
+  _ensureResourceContextA11yCss();
+  React.useEffect(() => {
+    if (!onStudyReady) return;
+    const items = resource?.type === 'image' ? resource.data?.visualPlan?.panels
+      : resource?.type === 'quiz' ? resource.data?.questions : resource?.type === 'sentence-frames' ? resource.data?.items : null;
+    const illustratedReading = resource?.type === 'simplified' && Array.isArray(history) && history.some(row => {
+      const panels = row?.type === 'image' && row.data?.visualPlan?.panels;
+      return Array.isArray(panels) && panels.some(panel => {
+        const points = panel?.explorePoints ?? panel?.explore?.points;
+        return Array.isArray(points) && points.some(point => point?.reading?.resourceRef === String(resource.id));
+      });
+    });
+    if (!illustratedReading && (!Array.isArray(items) || !items.some(item => item?.explore || item?.studyKey))) return;
+    // The alt-text service normally loads in the background. A linked
+    // illustration needs its pixel identity before showing any points.
+    const ready = () => {
+      if (typeof window.AlloModules?.AltText?.hashImage !== 'function') return false;
+      onStudyReady(true);
+      return true;
+    };
+    if (ready()) return;
+    const event = 'alloflow:module-registry-changed';
+    window.addEventListener(event, ready);
+    window.__alloPromoteModule?.('AltTextModule');
+    return () => window.removeEventListener(event, ready);
+  }, [resource, history, onStudyReady]);
+  const studyVisit = !teacher && !sync ? lessonStudy?.visit : null;
+  React.useEffect(() => {
+    if (studyVisit) return focusLessonStudy(lessonStudy);
+  }, [studyVisit]);
   const text = (key, fallback, params) => {
     const value = typeof t === 'function' ? t(key, params) : '';
     let result = typeof value === 'string' && value.trim() && value !== key ? value : fallback;
@@ -94,11 +142,52 @@ function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPre
     return result;
   };
   const title = item => String(item?.title || item?.data?.title || item?.type || text('resource_nav.untitled', 'Untitled resource')).trim();
-  const previous = history[index - 1], next = history[index + 1];
+  const list = Array.isArray(history) ? history : [];
+  const previous = list[index - 1], next = list[index + 1];
+  const canSwitch = !sync && list.length > 1 && typeof onSelectResource === 'function';
+  const [switcherOpen, setSwitcherOpen] = React.useState(false);
+  const switcherRef = React.useRef(null);
+  const switcherBtnRef = React.useRef(null);
+  React.useEffect(() => { setSwitcherOpen(false); }, [resource?.id]);
+  React.useEffect(() => {
+    if (!switcherOpen) return undefined;
+    const onPointerDown = (event) => {
+      if (switcherRef.current && !switcherRef.current.contains(event.target)) setSwitcherOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        setSwitcherOpen(false);
+        switcherBtnRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [switcherOpen]);
+  const focusResourceTarget = () => {
+    requestAnimationFrame(() => requestAnimationFrame(() => { const heading=document.getElementById('alloflow-resource-heading'); const target=heading?.getClientRects().length ? heading : document.getElementById('allo-resource'); target?.focus(); }));
+  };
+  const route = lessonNavigation && !teacher && !sync && !hideNavButtons && lessonRouteFor(list, index, lessonNavigation);
+  const backTo = studyVisit && lessonStudy.returnTo;
+  const returnLabel = backTo?.type === 'quiz' ? text('visual_panel.ui.return_question', 'Return to question')
+    : backTo?.type === 'sentence-frames' ? text('visual_panel.ui.return_draft', 'Return to writing')
+    : text('visual_panel.ui.return_diagram', 'Return to diagram');
   const navigate = direction => {
     if (sync || direction === 'prev' && !hasPrev || direction === 'next' && !hasNext) return;
+    setSwitcherOpen(false);
     onNavigate(direction);
-    requestAnimationFrame(() => requestAnimationFrame(() => { const heading=document.getElementById('alloflow-resource-heading'); const target=heading?.getClientRects().length ? heading : document.getElementById('allo-resource'); target?.focus(); }));
+    focusResourceTarget();
+  };
+  const selectFromSwitcher = (item) => {
+    setSwitcherOpen(false);
+    if (sync || !item || typeof onSelectResource !== 'function') return;
+    onSelectResource(item);
+    focusResourceTarget();
   };
   const issues = [];
   const scan = _rcfScanImages(resource), missing = scan.missing.length, stale = scan.stale;
@@ -191,11 +280,84 @@ function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPre
   const button = 'min-h-11 min-w-0 rounded-lg px-2 py-1 text-sm font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-indigo-600';
   return <div key={resource?.id} data-resource-clarity-footer className="relative shrink-0 border-t border-slate-300 bg-slate-50 px-2 py-1 pe-2 sm:pe-28 no-print">
     <div data-resource-nav-full hidden={navHidden}>
+    {route ? <LessonNavigator key={lessonResourceKey(route.current)}
+      route={route} navigation={lessonNavigation} history={history} index={index} study={lessonStudy}
+      text={text} title={title} hide={e => setNavHidden(e, true)} /> : <>
     <nav aria-label={text('resource_nav.label', 'Resource navigation')}><div data-resource-nav-row className={hideNavButtons && !sync ? 'flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5' : 'grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5'}>
       {(!hideNavButtons || !!sync) && <button type="button" disabled={!hasPrev || !!sync} onClick={() => navigate('prev')} className={button + ' order-2 sm:order-1 text-start truncate'} aria-label={previous ? text('resource_nav.previous_named', 'Previous resource: {title}', { title: title(previous) }) : text('resource_nav.previous', 'Previous resource')}><span aria-hidden="true">‹ </span>{previous ? <span aria-hidden="true">{title(previous)}</span> : text('resource_nav.previous', 'Previous resource')}</button>}
       <div className={hideNavButtons && !sync ? 'flex flex-wrap items-center justify-center gap-x-3 text-center min-w-0' : 'order-1 col-span-2 sm:order-2 sm:col-span-1 flex flex-wrap sm:flex-col items-center justify-center gap-x-2 text-center min-w-0'}>
-        <span className="text-xs font-semibold text-slate-700 whitespace-nowrap">{text('resource_nav.counter', 'Resource {current} of {total}', { current: index >= 0 ? index + 1 : '—', total: history.length })}</span>
-        {teacher && <details data-resource-sharing-check className="text-xs text-slate-900">
+        {backTo && <button type="button" data-study-back={backTo.type} onClick={lessonStudy.back}
+          className="min-h-11 min-w-0 max-w-full rounded-lg border border-indigo-300 bg-indigo-50 px-2 py-1 text-sm font-bold text-indigo-900 hover:bg-indigo-100"
+          title={returnLabel} style={{ overflowWrap:'anywhere', lineHeight:1.3 }}>
+          <span data-back-full="">{returnLabel}</span><span data-back-compact="">{text('common.back', 'Back')}<span className="sr-only">{' · ' + returnLabel}</span></span>
+        </button>}
+        {canSwitch ? (
+          <div ref={switcherRef} className="relative inline-flex items-center">
+            <button
+              ref={switcherBtnRef}
+              type="button"
+              data-resource-switcher-btn="true"
+              aria-haspopup="menu"
+              aria-expanded={switcherOpen}
+              aria-label={text('resource_nav.switch_pack_aria', 'Resource {current} of {total}. Jump to another resource in this pack', { current: index >= 0 ? index + 1 : '—', total: list.length })}
+              title={text('resource_nav.switch_pack_title', 'Jump to any resource in this pack (Alt+[ / Alt+])')}
+              onClick={() => setSwitcherOpen(prev => !prev)}
+              className="min-h-11 inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 whitespace-nowrap transition-colors"
+            >
+              <span>{text('resource_nav.counter', 'Resource {current} of {total}', { current: index >= 0 ? index + 1 : '—', total: list.length })}</span>
+              <span aria-hidden="true" className="text-xs opacity-75">{switcherOpen ? '▴' : '▾'}</span>
+            </button>
+            {switcherOpen && (
+              <div
+                role="menu"
+                data-resource-switcher-menu="true"
+                aria-label={text('resource_nav.switcher_menu_aria', 'Resources in this pack')}
+                className="absolute bottom-full left-1/2 -translate-x-1/2 z-30 mb-1.5 w-72 max-w-[calc(100vw-2rem)] max-h-[50vh] overflow-y-auto rounded-xl border border-slate-300 bg-white p-1.5 text-start shadow-xl"
+              >
+                <div className="px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center justify-between gap-2">
+                  <span>{text('resource_nav.pack_jump_label', 'Jump to resource')}</span>
+                  <span className="font-mono text-xs font-semibold text-slate-600">Alt+[ / ]</span>
+                </div>
+                {list.map((item, idx) => {
+                  const isCurrent = idx === index || (item?.id != null && item.id === resource?.id);
+                  const itemTitle = title(item);
+                  const itemType = item?.type ? String(item.type).replace(/[-_]+/g, ' ') : '';
+                  return (
+                    <button
+                      key={item?.id || idx}
+                      type="button"
+                      role="menuitem"
+                      aria-current={isCurrent ? 'true' : undefined}
+                      data-resource-switcher-item={idx}
+                      data-resource-switcher-current={isCurrent ? 'true' : undefined}
+                      onClick={() => selectFromSwitcher(item)}
+                      className={'w-full min-h-11 rounded-lg px-2.5 py-2 text-start flex items-center justify-between gap-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (isCurrent ? 'bg-indigo-50 text-indigo-950 font-bold border border-indigo-200' : 'text-slate-800 hover:bg-slate-100 font-medium')}
+                    >
+                      <span className="min-w-0 flex-1 truncate">
+                        <span className="me-1.5 tabular-nums opacity-60">{idx + 1}.</span>
+                        {itemTitle}
+                      </span>
+                      {itemType && (
+                        <span className={'shrink-0 rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wide ' + (isCurrent ? 'bg-indigo-700 text-white' : 'bg-slate-200/80 text-slate-700')}>
+                          {itemType}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : ((!hideNavButtons || sync || !teacher || list.length > 1) && (
+          <span className="text-xs font-semibold text-slate-700 whitespace-nowrap">{text('resource_nav.counter', 'Resource {current} of {total}', { current: index >= 0 ? index + 1 : '—', total: list.length })}</span>
+        ))}
+        {teacher && <details data-resource-sharing-check className="text-xs text-slate-900" onKeyDown={e => {
+          if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing) return;
+          e.preventDefault();
+          e.stopPropagation();
+          e.currentTarget.open = false;
+          e.currentTarget.querySelector('summary')?.focus();
+        }}>
           <summary className={'min-h-11 inline-flex items-center cursor-pointer rounded px-2 font-semibold focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (attention ? 'text-amber-900' : 'text-slate-700')}>{text('resource_check.title', 'Before sharing')}{attention ? ' · ' + attention : ''}</summary>
           <div className="absolute inset-x-2 bottom-full z-20 mb-1 max-h-[50vh] overflow-auto rounded-lg border border-slate-300 bg-white p-3 text-start text-sm shadow-lg">
             <p className="text-xs text-slate-700">{text('resource_check.scope', 'Checks cover detected image descriptions, partial checks, unreviewed edits, non-passage starts, and saved Notes/Timeline review states. This is not a complete accessibility or accuracy review.')}</p>
@@ -217,6 +379,7 @@ function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPre
       </div>
     </div></nav>
     {sync && <p role="status" className="mt-1 text-center text-xs text-slate-700">{text('resource_nav.following', 'Following your teacher’s resource. Your teacher controls navigation during this live lesson.')}</p>}
+    </>}
     </div>
     {!sync && <div data-resource-nav-mini hidden={!navHidden} className="text-center"><button type="button" data-resource-nav-show onClick={e => setNavHidden(e, false)} className="min-h-11 inline-flex items-center rounded px-3 text-xs font-semibold text-indigo-800 hover:underline focus-visible:ring-2 focus-visible:ring-indigo-600">{text('resource_nav.show', 'Show resource navigation')}{attention ? ' · ' + attention : ''}</button></div>}
   </div>;
@@ -337,4 +500,4 @@ function ResourceSeedNotice(props) {
   </>);
 }
 
-const ResourceContext = { ResourceClarityFooter, ResourceSeedNotice, draftMissingImageDescriptions };
+const ResourceContext = { ResourceClarityFooter, ResourceSeedNotice, draftMissingImageDescriptions, ensureA11yCss: _ensureResourceContextA11yCss };

@@ -5,11 +5,12 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const host = readFileSync('AlloFlowANTI.txt', 'utf8').replace(/\r\n/g, '\n');
 const cut = (from, to) => {
-  const a = host.indexOf(from);
-  const b = host.indexOf(to, a);
+  const a = indexOfOrThrow(host, from);
+  const b = indexOfOrThrow(host, to, { from: a });
   if (a < 0 || b < 0) throw new Error('host marker moved: ' + (a < 0 ? from : to));
   return host.slice(a, b);
 };

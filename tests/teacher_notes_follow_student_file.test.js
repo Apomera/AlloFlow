@@ -4,14 +4,15 @@
 // dashboard keys notes by it. Files saved before this keep the old per-import behaviour.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const phaseK = readFileSync('phase_k_helpers_source.jsx', 'utf8');
 const misc = readFileSync('misc_handlers_source.jsx', 'utf8');
 const teacher = readFileSync('teacher_source.jsx', 'utf8');
 
 const helperOf = (src) => {
-  const at = src.indexOf('const _alloStudentFileId = ');
-  return src.slice(at, src.indexOf('\n};\n', at) + 3);
+  const at = indexOfOrThrow(src, 'const _alloStudentFileId = ');
+  return src.slice(at, indexOfOrThrow(src, '\n};\n', { from: at }) + 3);
 };
 function device() {
   const store = new Map();

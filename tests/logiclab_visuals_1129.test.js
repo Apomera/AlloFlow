@@ -37,7 +37,7 @@ afterEach(async () => {
 function sourceFormulas() {
   const out = new Set();
   const grab = (start, re) => {
-    const a = SRC.indexOf(start);
+    const a = SRC.indexOf(start); // allow-raw-slice: returns early when a < 0
     if (a < 0) return;
     const b = SRC.indexOf('];', a);
     let m;

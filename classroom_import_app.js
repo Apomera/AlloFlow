@@ -270,7 +270,7 @@
       say('The download could not start. Your private preview remains available; try downloading again.');
       return;
     } finally { if (anchor) anchor.remove(); }
-    setTimeout(() => { if (downloadUrls.delete(url)) URL.revokeObjectURL(url); }, 1000);
+    setTimeout(() => { if (downloadUrls.delete(url)) URL.revokeObjectURL(url); }, 8000);
     $('confirm-new-class').checked = false; controls();
     say('Codename-only roster downloaded. In AlloFlow, open a new class and choose the replacement roster-file import. Keep this private preview only as long as needed.');
   };
@@ -378,7 +378,10 @@
       say(authReady ? 'Ready to connect. No Classroom data has been requested.' : 'Google authorization did not load. No Classroom data was requested.');
       controls();
     };
-    script.onerror = () => say('Google authorization could not load. Check the connection and school deployment settings.');
+    script.onerror = () => {
+      script.remove();
+      say('Google authorization could not load. Check the connection and school deployment settings.');
+    };
     document.head.appendChild(script);
   }
   const loadCfgBtn = $('load-district-config');

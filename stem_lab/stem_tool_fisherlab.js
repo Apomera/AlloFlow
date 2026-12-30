@@ -309,7 +309,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ".fl-fisherlab-root { container-type: inline-size; }",
       // The root is painted dark in every theme: pin light inks (HC keeps yellow).
       ".fl-fisherlab-root { --allo-stem-text:#e2e8f0; --allo-stem-text-soft:#cbd5e1; }",
-      ".theme-contrast .fl-fisherlab-root { --allo-stem-text:#ffff00; --allo-stem-text-soft:#ffff00; }",
+      "@media screen{.theme-contrast .fl-fisherlab-root { --allo-stem-text:#ffff00; --allo-stem-text-soft:#ffff00; }}",
       ".fl-fisherlab-root:has(.fl-theater) { container-type: normal; }",
       ".fl-large-text .fl-sim-instruments div, .fl-large-text .fl-sim-mission div { font-size:14px !important; line-height:1.5 !important; }",
       ".fl-sim-stage { position:relative; display:grid; grid-template-columns:180px minmax(0,1fr) 220px; grid-template-rows:auto clamp(420px,65vh,720px) auto auto; grid-template-areas:\"bar bar bar\" \"instruments scene mission\" \"controls controls controls\" \"log log log\"; gap:10px; overflow:hidden; border:1px solid #24475b; border-radius:12px; background:linear-gradient(145deg,#0b2233,#04121e); }",
@@ -3804,7 +3804,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var pct = total ? Math.max(0, Math.min(1, done / total)) : 0;
     return h('svg', {
       width: 116, height: 116, viewBox: '0 0 116 116', role: 'img',
-      'aria-label': done + ' of ' + total + ' achievements earned, ' + Math.round(pct * 100) + ' per cent.',
+      'aria-label': __alloT('stem.fisherlab.a11y_achievements_earned_pct', '{done} of {total} achievements earned, {pct} per cent.').replace('{done}', done).replace('{total}', total).replace('{pct}', Math.round(pct * 100)),
       style: { flex: '0 0 auto', display: 'block' }
     }, [
       h('circle', { key: 't', cx: 58, cy: 58, r: R, fill: 'none', stroke: 'rgba(148,163,184,0.22)', strokeWidth: 9 }),
@@ -16454,7 +16454,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         rumbleOsc.start(0);
         waveNoise.start(0);
         thunderOsc.start(0);
-        console.log('[FisherLab] Audio context initialized');
       } catch (e) {
         console.warn('[FisherLab] Audio init failed:', e);
         disposeAudioSynth();
@@ -18297,7 +18296,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-fisherlab-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-fisherlab-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"fisherLab\"] :is(.fl-sim-canvas):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] [style]:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(56, 189, 248)\"],[style*=\"background-color: rgb(56, 189, 248)\"],[style*=\"background: rgb(196, 181, 253)\"],[style*=\"background-color: rgb(196, 181, 253)\"],[style*=\"background: rgb(219, 231, 239)\"],[style*=\"background-color: rgb(219, 231, 239)\"],[style*=\"background: rgb(134, 239, 172)\"],[style*=\"background-color: rgb(134, 239, 172)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] [style]:is([style^=\"color: rgb(4, 20, 31)\"],[style*=\"; color: rgb(4, 20, 31)\"],[style^=\"color: rgb(8, 47, 73)\"],[style*=\"; color: rgb(8, 47, 73)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(4, 20, 31)\"],[style*=\"; color: rgb(4, 20, 31)\"],[style^=\"color: rgb(8, 47, 73)\"],[style*=\"; color: rgb(8, 47, 73)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(56, 189, 248)\"],[style*=\"background-color: rgb(56, 189, 248)\"],[style*=\"background: rgb(196, 181, 253)\"],[style*=\"background-color: rgb(196, 181, 253)\"],[style*=\"background: rgb(219, 231, 239)\"],[style*=\"background-color: rgb(219, 231, 239)\"],[style*=\"background: rgb(134, 239, 172)\"],[style*=\"background-color: rgb(134, 239, 172)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(14, 165, 233)\"],[style*=\"background-color: rgb(14, 165, 233)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"fisherLab\"] :is(.fl-sim-canvas):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] [style]:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(56, 189, 248)\"],[style*=\"background-color: rgb(56, 189, 248)\"],[style*=\"background: rgb(196, 181, 253)\"],[style*=\"background-color: rgb(196, 181, 253)\"],[style*=\"background: rgb(219, 231, 239)\"],[style*=\"background-color: rgb(219, 231, 239)\"],[style*=\"background: rgb(134, 239, 172)\"],[style*=\"background-color: rgb(134, 239, 172)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] [style]:is([style^=\"color: rgb(4, 20, 31)\"],[style*=\"; color: rgb(4, 20, 31)\"],[style^=\"color: rgb(8, 47, 73)\"],[style*=\"; color: rgb(8, 47, 73)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(4, 20, 31)\"],[style*=\"; color: rgb(4, 20, 31)\"],[style^=\"color: rgb(8, 47, 73)\"],[style*=\"; color: rgb(8, 47, 73)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(56, 189, 248)\"],[style*=\"background-color: rgb(56, 189, 248)\"],[style*=\"background: rgb(196, 181, 253)\"],[style*=\"background-color: rgb(196, 181, 253)\"],[style*=\"background: rgb(219, 231, 239)\"],[style*=\"background-color: rgb(219, 231, 239)\"],[style*=\"background: rgb(134, 239, 172)\"],[style*=\"background-color: rgb(134, 239, 172)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(14, 165, 233)\"],[style*=\"background-color: rgb(14, 165, 233)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"fisherLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -18317,13 +18316,48 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.fl-starter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 13px; border-radius: 10px; background: rgba(3,21,35,0.78); border: 1px solid rgba(125,211,252,0.38); color: #f0f9ff; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; }',
       '.fl-starter-chip:hover:not(:disabled) { background: rgba(14,165,233,0.28); border-color: #7dd3fc; color: #ffffff; }',
       '.fl-starter-chip:focus-visible, [data-fisherlab-command="true"] button:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }',
-      '.theme-contrast [data-stem-tool-shell="fisherLab"] [data-fisherlab-command="true"] { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; box-shadow: none !important; }',
-      '.theme-contrast [data-stem-tool-shell="fisherLab"] .fl-emblem-box, .theme-contrast [data-stem-tool-shell="fisherLab"] .fl-subject-badge, .theme-contrast [data-stem-tool-shell="fisherLab"] .fl-cycle-strip { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="fisherLab"] .fl-starter-label { color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="fisherLab"] .fl-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }'
+      '@media screen{.theme-contrast [data-stem-tool-shell="fisherLab"] [data-fisherlab-command="true"] { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; box-shadow: none !important; }}',
+      '@media screen{.theme-contrast [data-stem-tool-shell="fisherLab"] .fl-emblem-box, .theme-contrast [data-stem-tool-shell="fisherLab"] .fl-subject-badge, .theme-contrast [data-stem-tool-shell="fisherLab"] .fl-cycle-strip { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }}',
+      '@media screen{.theme-contrast [data-stem-tool-shell="fisherLab"] .fl-starter-label { color: #ffff00 !important; }}',
+      '@media screen{.theme-contrast [data-stem-tool-shell="fisherLab"] .fl-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }}',
+      '@media screen{.theme-contrast [data-stem-tool-shell="fisherLab"] :is([id^="fl-species-"] figure, figure[style*="244, 241, 232"], figure[style*="#f4f1e8"]) { background: #000000 !important; color: #ffff00 !important; border: 1px solid #ffff00 !important; }}',
+      '@media screen{.theme-contrast [data-stem-tool-shell="fisherLab"] :is([id^="fl-species-"] figure, figure[style*="244, 241, 232"], figure[style*="#f4f1e8"]) figcaption { color: #ffff00 !important; }}'
     ].join('\n');
     document.head.appendChild(st);
   })();
+
+  // ── Wave 22: Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7, 0 SSR bytes) ──
+  function __alloEnsureFisherLabW22A11yCss() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-fisherlab-w22-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-fisherlab-w22-a11y-css';
+    var scopes = ['[data-stem-tool-shell="fisherLab"]', '[data-fisherlab-command="true"]'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.fl-cycle-strip,.fl-emblem-box,.fl-subject-badge)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href],.fl-starter-chip)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  __alloEnsureFisherLabW22A11yCss();
+
   window.StemLab.registerTool('fisherLab', {
     label: 'FisherLab: Boating & Fishing Sim',
     title: 'FisherLab: Boating & Fishing Sim',
@@ -18335,6 +18369,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     tags: ['fishing', 'boating', 'navigation', 'maine', '3d', 'sim'],
     ready: true,
     render: function(ctx) {
+      try { __alloEnsureFisherLabW22A11yCss(); } catch (e) {}
       __alloFisherCtx = ctx; return _renderFisherLab(ctx); }
   });
 
@@ -19534,7 +19569,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         role: 'status',
         'aria-live': 'polite',
         'aria-atomic': 'true',
-        title: statusId === 'error' ? 'Recent voyage progress is not confirmed in browser storage' : label,
+        title: statusId === 'error' ? __alloT('stem.fisherlab.a11y_voyage_not_confirmed', 'Recent voyage progress is not confirmed in browser storage') : label,
         style: { padding: '6px 10px', borderRadius: 999, border: '1px solid ' + border, background: background, color: color, fontSize: 10, fontWeight: 900, whiteSpace: 'nowrap' }
       }, label);
     }
@@ -19586,7 +19621,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             type: 'button',
             className: 'fl-btn',
             disabled: !checkpoint,
-            title: checkpoint ? 'Download the newest safe paused voyage checkpoint' : 'Complete a safe voyage checkpoint before downloading',
+            title: checkpoint ? __alloT('stem.fisherlab.a11y_download_checkpoint_title', 'Download the newest safe paused voyage checkpoint') : __alloT('stem.fisherlab.a11y_complete_checkpoint_first', 'Complete a safe voyage checkpoint before downloading'),
             onClick: downloadVoyageRescue,
             style: { minHeight: 40, padding: '8px 12px', borderRadius: 7, border: '1px solid #7dd3fc', background: checkpoint ? '#075985' : '#334155', color: checkpoint ? '#f0f9ff' : '#94a3b8', fontSize: 11, fontWeight: 900, cursor: checkpoint ? 'pointer' : 'not-allowed', opacity: checkpoint ? 1 : 0.72 }
           }, 'Download rescue file'),
@@ -19721,7 +19756,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               className: 'fl-btn',
               'aria-pressed': selected,
               disabled: locked,
-              title: locked ? 'Leave the simulator to change scene motion for the next launch' : option.label,
+              title: locked ? __alloT('stem.fisherlab.a11y_leave_sim_motion_title', 'Leave the simulator to change scene motion for the next launch') : option.label,
               onClick: function() { updateAccessibilityPreference(option.key, option.label); },
               style: { minHeight: 36, padding: '6px 10px', borderRadius: 7, border: '1px solid ' + (selected ? '#7dd3fc' : 'rgba(148,163,184,0.34)'), background: selected ? '#075985' : '#1e293b', color: selected ? '#f0f9ff' : '#cbd5e1', fontSize: 10.5, fontWeight: 900, cursor: locked ? 'not-allowed' : 'pointer', opacity: locked ? 0.62 : 1 }
             }, h('span', { 'aria-hidden': 'true' }, option.icon + ' '), option.label);
@@ -19955,7 +19990,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ),
         !query && h('div', {
           role: 'tablist',
-          'aria-label': activeCatObj.name + ' sections',
+          'aria-label': __alloT('stem.fisherlab.a11y_category_sections', '{name} sections').replace('{name}', activeCatObj.name),
           style: { display: 'flex', flexWrap: 'wrap', gap: 5, padding: 6, background: 'rgba(15,23,42,0.35)', borderRadius: 8, border: '1px solid rgba(56,189,248,0.1)' }
         },
           activeCatObj.tabs.map(function(tId) {
@@ -20084,7 +20119,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('svg', {
           width: '100%', height: 140, viewBox: '0 0 320 140',
           role: 'img',
-          'aria-label': 'Species tolerance comparison. ' + fav[0].sp.name + ' currently matches ' + topN + ' of 5 selected conditions, the highest score in this teaching model.',
+          'aria-label': __alloT('stem.fisherlab.a11y_tolerance_comparison_aria', 'Species tolerance comparison. {name} currently matches {count} of 5 selected conditions, the highest score in this teaching model.').replace('{name}', function () { return fav[0].sp.name; }).replace('{count}', topN),
           style: { background: '#0a0a1a', borderRadius: 6, marginBottom: 10 }
         },
           [1, 2, 3, 4].map(function(g) { return h('line', { key: 'g' + g, x1: 60 + g * 50, y1: 12, x2: 60 + g * 50, y2: 122, stroke: '#1e293b', strokeDasharray: '2 3' }); }),
@@ -20827,24 +20862,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               // One-click Maritime Workflow Starters (44px touch targets, hidden under lock)
               !(ctx && (ctx.teacherLock || ctx.lockMode || ctx.locked)) && h('div', { className: 'fl-starter-bar', role: 'group', 'aria-label': __alloT('stem.fisherlab.a11y_quick_starters', 'Quick fisheries lab starters') },
-                h('span', { className: 'fl-starter-label' }, __alloT('stem.fisherlab.quick_launch', 'Quick launch:')),
-                [
-                  { id: 'sim', icon: '⛵', label: __alloT('stem.fisherlab.starter_sim', '3D Harbor Sim') },
-                  { id: 'chart', icon: '🗺️', label: __alloT('stem.fisherlab.starter_chart', 'Nautical Chart') },
-                  { id: 'species', icon: '🐟', label: __alloT('stem.fisherlab.starter_species', 'Species Guide') },
-                  { id: 'buoyage', icon: '⚓', label: __alloT('stem.fisherlab.starter_buoyage', 'Buoyage') },
-                  { id: 'regs', icon: '📜', label: __alloT('stem.fisherlab.starter_regs', 'Regional Regs') },
-                  { id: 'journal', icon: '📓', label: __alloT('stem.fisherlab.starter_journal', 'Field Journal') }
-                ].map(function(st) {
-                  return h('button', {
-                    key: 'fl-st-' + st.id, type: 'button', className: 'fl-starter-chip',
-                    onClick: function() { setTab(st.id); flAnnounce(st.label + ' section open'); }
-                  }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
-                })
+                h('details', { 'data-fl-quick-launch': 'true', style: { width: '100%' } },
+                  h('summary', { className: 'fl-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.fisherlab.quick_launch', 'Quick launch:') + ' (6)'),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                    [
+                      { id: 'sim', icon: '⛵', label: __alloT('stem.fisherlab.starter_sim', '3D Harbor Sim') },
+                      { id: 'chart', icon: '🗺️', label: __alloT('stem.fisherlab.starter_chart', 'Nautical Chart') },
+                      { id: 'species', icon: '🐟', label: __alloT('stem.fisherlab.starter_species', 'Species Guide') },
+                      { id: 'buoyage', icon: '⚓', label: __alloT('stem.fisherlab.starter_buoyage', 'Buoyage') },
+                      { id: 'regs', icon: '📜', label: __alloT('stem.fisherlab.starter_regs', 'Regional Regs') },
+                      { id: 'journal', icon: '📓', label: __alloT('stem.fisherlab.starter_journal', 'Field Journal') }
+                    ].map(function(st) {
+                      return h('button', {
+                        key: 'fl-st-' + st.id, type: 'button', className: 'fl-starter-chip',
+                        onClick: function() { setTab(st.id); flAnnounce(st.label + ' section open'); }
+                      }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
+                    })
+                  )
+                )
               )
             ),
             h('div', { className: 'fl-brief-visual' },
-              h('svg', { viewBox: '0 0 340 184', role: 'img', 'aria-label': 'Schematic training sequence from ' + activeRegion.portName + ' to ' + activeMission.destination + '; not a nautical chart', style: { width: '100%', height: '100%', minHeight: 160, borderRadius: 8, background: '#082f49', border: '1px solid rgba(186,230,253,0.24)', display: 'block' } },
+              h('svg', { viewBox: '0 0 340 184', role: 'img', 'aria-label': __alloT('stem.fisherlab.a11y_training_sequence_aria', 'Schematic training sequence from {port} to {dest}; not a nautical chart').replace('{port}', function () { return activeRegion.portName; }).replace('{dest}', function () { return activeMission.destination; }), style: { width: '100%', height: '100%', minHeight: 160, borderRadius: 8, background: '#082f49', border: '1px solid rgba(186,230,253,0.24)', display: 'block' } },
                 h('rect', { x: 0, y: 0, width: 340, height: 184, fill: '#082f49' }),
                 h('path', { d: 'M0 46 H340 M0 92 H340 M0 138 H340 M68 0 V184 M136 0 V184 M204 0 V184 M272 0 V184', stroke: '#7dd3fc', strokeWidth: 0.5, opacity: 0.18, fill: 'none' }),
                 h('path', { d: 'M0 90 Q80 72 130 45 T270 0 M0 106 Q80 88 145 53 T300 0 M0 122 Q85 99 156 67 T330 0', stroke: '#38bdf8', strokeWidth: 1, opacity: 0.26, fill: 'none' }),
@@ -21330,11 +21369,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('td', { style: tdStyle },
                     row.hasProfile ? h('div', { style: { display: 'grid', gap: 6, alignItems: 'start' } },
                       h('button', { type: 'button', className: 'fl-btn', onClick: function() { openMasterySpeciesProfile(row); },
-                        'aria-label': 'Open ' + row.label + ' profile for ' + row.regionLabel,
+                        'aria-label': __alloT('stem.fisherlab.a11y_open_profile_aria', 'Open {label} profile for {region}').replace('{label}', function () { return row.label; }).replace('{region}', function () { return row.regionLabel; }),
                         style: { minHeight: 40, padding: '7px 10px', borderRadius: 7, border: '1px solid rgba(125,211,252,0.42)', background: '#0c4a6e', color: '#e0f2fe', fontSize: 10.5, fontWeight: 900, cursor: 'pointer' } }, 'Open profile'),
                       CORE_FISHING_SPECIES[row.speciesId] ? h('button', { type: 'button', className: 'fl-btn', onClick: function() { prepareMasteryPractice(row); },
                         'data-fisherlab-prepare-practice': row.speciesId,
-                        'aria-label': 'Prepare a focused simulator voyage for ' + row.label,
+                        'aria-label': __alloT('stem.fisherlab.a11y_prepare_focused_voyage', 'Prepare a focused simulator voyage for {label}').replace('{label}', row.label),
                         style: { minHeight: 40, padding: '7px 10px', borderRadius: 7, border: '1px solid rgba(134,239,172,0.45)', background: '#14532d', color: '#dcfce7', fontSize: 10.5, fontWeight: 900, cursor: 'pointer' } }, 'Prepare voyage') :
                         h('span', { style: { color: '#94a3b8', fontSize: 9.5, lineHeight: 1.35 } }, 'Profile study only in this voyage build')) :
                       h('span', { style: { color: '#94a3b8', fontSize: 9.5 } }, 'Observed record only')));
@@ -21698,7 +21737,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('button', { type: 'button',
                 className: 'fl-btn',
                 'aria-pressed': !!stageExpanded,
-                title: stageExpanded ? 'Return the simulator to its normal size' : 'Give the simulator the whole window',
+                title: stageExpanded ? __alloT('stem.fisherlab.a11y_return_sim_normal_size', 'Return the simulator to its normal size') : __alloT('stem.fisherlab.a11y_give_sim_whole_window', 'Give the simulator the whole window'),
                 onClick: toggleStageExpanded,
                 style: { padding: '6px 10px', background: stageExpanded ? '#0ea5e9' : 'rgba(15,23,42,0.5)', color: stageExpanded ? '#04141f' : '#cbd5e1', border: '1px solid ' + (stageExpanded ? '#38bdf8' : 'rgba(100,116,139,0.3)'), borderRadius: 6, fontSize: 11, fontWeight: 800, cursor: 'pointer' }
               }, stageExpanded ? '⤡ Exit full screen' : '⛶ Full screen'),
@@ -21754,7 +21793,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               ),
               hud.trafficDecisionMade && !hud.trafficManeuverComplete ? h('div', { style: { marginTop: 7, paddingTop: 7, borderTop: '1px solid rgba(125,211,252,0.25)', display: 'grid', gap: 4, textAlign: 'left' } },
-                h('div', { 'aria-label': 'Closest point of approach watch with ' + trafficTrackDots.length + ' timed radar plots. ' + (hud.trafficRiskLabel || 'Monitoring bearing and range') + '. Bearing change ' + (hud.trafficBearingChange || 0).toFixed(1) + ' degrees. Range change ' + (hud.trafficRangeChange || 0).toFixed(1) + ' simulation units. ' + maneuverWindow.remaining.toFixed(1) + ' seconds remain before review.', style: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 8, justifyItems: 'center', paddingBottom: 6, marginBottom: 1, borderBottom: '1px solid rgba(125,211,252,0.18)' } },
+                h('div', { 'aria-label': __alloT('stem.fisherlab.a11y_cpa_watch_aria', 'Closest point of approach watch with {count} timed radar plots. {risk}. Bearing change {bearing} degrees. Range change {range} simulation units. {seconds} seconds remain before review.').replace('{count}', trafficTrackDots.length).replace('{risk}', function () { return hud.trafficRiskLabel || __alloT('stem.fisherlab.a11y_cpa_default_risk', 'Monitoring bearing and range'); }).replace('{bearing}', (hud.trafficBearingChange || 0).toFixed(1)).replace('{range}', (hud.trafficRangeChange || 0).toFixed(1)).replace('{seconds}', maneuverWindow.remaining.toFixed(1)), style: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 8, justifyItems: 'center', paddingBottom: 6, marginBottom: 1, borderBottom: '1px solid rgba(125,211,252,0.18)' } },
                   flRadarSvg(h, trafficTrackDots, { x: trafficPlotX, y: trafficPlotY }, trafficRiskColor, hud.trafficRiskLabel),
                   h('div', { style: { minWidth: 0 } },
                     h('span', { style: { display: 'block', marginBottom: 3, color: '#7dd3fc', fontSize: 9.5, fontWeight: 900, letterSpacing: '0.04em' } }, 'PLOT ' + trafficTrackDots.length + '/6 · 0.8 s interval'),
@@ -21786,7 +21825,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 (trafficIsStandOn || trafficIsRestricted) ? h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, color: hud.trafficObservedEnough ? '#86efac' : '#fef3c7', fontSize: 9 } },
                   h('span', null, (hud.trafficObservedEnough ? '✓ ' : '○ ') + (trafficIsRestricted ? 'Navigate cautiously 5 s' : 'Observe crossing 5 s')),
                   h('strong', null, Math.min(5, hud.trafficManeuverSeconds || 0).toFixed(1) + ' s')) : null,
-                h('div', { 'aria-label': 'Maneuver window. ' + maneuverWindow.remaining.toFixed(1) + ' seconds remain before review.', style: { display: 'grid', gap: 3, paddingTop: 3 } },
+                h('div', { 'aria-label': __alloT('stem.fisherlab.a11y_maneuver_window_aria', 'Maneuver window. {seconds} seconds remain before review.').replace('{seconds}', maneuverWindow.remaining.toFixed(1)), style: { display: 'grid', gap: 3, paddingTop: 3 } },
                   h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, color: maneuverWindowColor, fontSize: 9, fontWeight: 800 } },
                     h('span', null, 'Maneuver window'),
                     h('span', null, maneuverWindow.remaining.toFixed(1) + ' s left')),
@@ -21842,7 +21881,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               ) : null,
               // Signed speed through water, not engine throttle or speed over ground.
-              h('div', { 'data-water-speed-gauge': navigationReadout.direction, role:'img', 'aria-label':'Through-water speed: ' + navigationReadout.speedLabel,
+              h('div', { 'data-water-speed-gauge': navigationReadout.direction, role:'img', 'aria-label': __alloT('stem.fisherlab.a11y_through_water_speed', 'Through-water speed: {speed}').replace('{speed}', navigationReadout.speedLabel),
                 style:{marginTop:10,paddingTop:8,borderTop:'1px solid #31586f'} },
                 h('div', { 'aria-hidden':'true', style:{fontSize:11,color:'#cbd5e1',marginBottom:6} }, 'Through-water speed'),
                 h('div', { 'aria-hidden':'true', style:{position:'relative',height:10,background:'#1e293b',borderRadius:5,overflow:'hidden',border:'1px solid #56819a'} },
@@ -21859,7 +21898,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { height: 5, borderRadius: 4, overflow: 'hidden', background: 'rgba(148,163,184,0.22)', marginBottom: 6 } }, h('div', { style: { width: missionProgressPct + '%', height: '100%', background: 'linear-gradient(90deg,#22c55e,#38bdf8)', transition: 'width 0.25s ease' } })),
               h('div', { style: { fontSize: 10 } }, (hud.passedRedNun ? '✓ ' : '○ ') + buoyageCheck.objectiveLabel),
               h('div', { style: { fontSize: 10, color: hud.trafficManeuverReviewed || (hud.trafficDecisionMade && !hud.trafficDecisionCorrect) ? '#fdba74' : 'inherit' } }, hud.trafficManeuverComplete ? (hud.trafficManeuverReviewed ? '△ ' + hud.trafficManeuverLabel + ' reviewed' : '✓ ' + hud.trafficManeuverLabel) : hud.trafficDecisionMade ? (trafficIsRestricted ? '○ Slow + horn + avoid port' : trafficIsStandOn ? '○ Hold course + speed for 5 s' : '○ Slow + alter 15° starboard') : '○ Resolve crossing traffic'),
-              hud.trafficManeuverComplete ? h('div', { 'aria-label': 'Traffic encounter debrief. ' + (hud.trafficGradeLabel || 'Maneuver complete') + '. Closest approach ' + (isFinite(hud.trafficClosestRange) ? hud.trafficClosestRange.toFixed(1) : 'not available') + ' simulation units. Response time ' + (hud.trafficManeuverSeconds || 0).toFixed(1) + ' seconds. Radar evidence: ' + trafficEvidence.plotCount + ' plots, bearing change ' + trafficEvidence.bearingChange.toFixed(1) + ' degrees, range change ' + trafficEvidence.rangeChange.toFixed(1) + ' simulation units. ' + trafficEvidence.label + (trafficIsRestricted ? '. Rule 35 fog signal ' + (hud.trafficFogSignalMade ? 'logged' : 'not logged') : '') + (hud.radarCallMade ? '. Radar evidence call ' + (hud.radarCallCorrect ? 'correct' : 'needs review') + ': ' + hud.radarCallLabel : '') + '.', style: { margin: '5px 0 6px', padding: '5px 0', borderTop: '1px solid rgba(125,211,252,0.22)', borderBottom: '1px solid rgba(125,211,252,0.22)' } },
+              hud.trafficManeuverComplete ? h('div', { 'aria-label': __alloT('stem.fisherlab.a11y_debrief_aria', 'Traffic encounter debrief. {grade}. Closest approach {closest} simulation units. Response time {response} seconds. Radar evidence: {plots} plots, bearing change {bearing} degrees, range change {range} simulation units. {evidenceLabel}{fog}{radar}.').replace('{grade}', function () { return hud.trafficGradeLabel || __alloT('stem.fisherlab.a11y_debrief_default_grade', 'Maneuver complete'); }).replace('{closest}', function () { return isFinite(hud.trafficClosestRange) ? hud.trafficClosestRange.toFixed(1) : __alloT('stem.fisherlab.a11y_debrief_na', 'not available'); }).replace('{response}', (hud.trafficManeuverSeconds || 0).toFixed(1)).replace('{plots}', trafficEvidence.plotCount).replace('{bearing}', trafficEvidence.bearingChange.toFixed(1)).replace('{range}', trafficEvidence.rangeChange.toFixed(1)).replace('{evidenceLabel}', function () { return trafficEvidence.label; }).replace('{fog}', trafficIsRestricted ? __alloT('stem.fisherlab.a11y_debrief_fog_part', '. Rule 35 fog signal {status}').replace('{status}', hud.trafficFogSignalMade ? __alloT('stem.fisherlab.a11y_debrief_fog_logged', 'logged') : __alloT('stem.fisherlab.a11y_debrief_fog_missing', 'not logged')) : '').replace('{radar}', hud.radarCallMade ? __alloT('stem.fisherlab.a11y_debrief_radar_part', '. Radar evidence call {status}: {label}').replace('{status}', hud.radarCallCorrect ? __alloT('stem.fisherlab.a11y_debrief_radar_correct', 'correct') : __alloT('stem.fisherlab.a11y_debrief_radar_review', 'needs review')).replace('{label}', function () { return hud.radarCallLabel; }) : ''), style: { margin: '5px 0 6px', padding: '5px 0', borderTop: '1px solid rgba(125,211,252,0.22)', borderBottom: '1px solid rgba(125,211,252,0.22)' } },
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, color: trafficGradeColor, fontSize: 9, fontWeight: 900, textTransform: 'uppercase' } },
                   h('span', null, 'Encounter · ' + (hud.trafficGradeLabel || 'Complete')),
                   h('span', null, (hud.trafficGradeBonus || 0) ? '+' + hud.trafficGradeBonus + ' bonus' : hud.trafficGradeId === 'review' ? 'review' : 'complete')),
@@ -22296,7 +22335,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var trainingNoteStyle = { color: '#fde68a', marginTop: '6px', fontWeight: 'bold' };
               if (activeLobster.region === 'chesapeake') {
                 lawsCardContent = h('div', { style: trainingCardStyle },
-                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '11px' } }, 'CHESAPEAKE TRAINING PROFILE · VERIFY MD-DNR'),
+                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '0.75rem' } }, 'CHESAPEAKE TRAINING PROFILE · VERIFY MD-DNR'),
                   h('div', null, '1. ', h('strong', null, 'Scenario gauge: '), '5.0-inch hard-crab width, measured point to point.'),
                   h('div', null, '2. ', h('strong', null, 'Protection cue: '), 'Release a female carrying a visible external egg mass.'),
                   h('div', null, '3. ', h('strong', null, 'Live rules: '), 'Size, season, method, and possession limits depend on current Maryland rules and notices.'),
@@ -22304,7 +22343,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 );
               } else if (activeLobster.region === 'pnw') {
                 lawsCardContent = h('div', { style: trainingCardStyle },
-                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '11px' } }, 'WASHINGTON COMMERCIAL COASTAL TRAINING PROFILE'),
+                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '0.75rem' } }, 'WASHINGTON COMMERCIAL COASTAL TRAINING PROFILE'),
                   h('div', null, '1. ', h('strong', null, 'Scenario gauge: '), '6.25-inch Dungeness width for the commercial coastal profile.'),
                   h('div', null, '2. ', h('strong', null, 'Protection cue: '), 'Male-only harvest; identify the narrow male apron and release females.'),
                   h('div', null, '3. ', h('strong', null, 'Live rules: '), 'Recreational minimums and openings vary by marine area and fishery.'),
@@ -22312,7 +22351,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 );
               } else if (activeLobster.region === 'greatlakes') {
                 lawsCardContent = h('div', { style: trainingCardStyle },
-                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '11px' } }, 'GREAT LAKES CRAYFISH FIELD PROFILE'),
+                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '0.75rem' } }, 'GREAT LAKES CRAYFISH FIELD PROFILE'),
                   h('div', null, '1. ', h('strong', null, 'Measurement task: '), 'Record rostrum-to-tail length as field data; no Great Lakes-wide size threshold is scored.'),
                   h('div', null, '2. ', h('strong', null, 'Authority: '), 'State and provincial agencies set species, harvest, bait, and transport rules.'),
                   h('div', null, '3. ', h('strong', null, 'Biosecurity: '), 'Identify the species and never release or move live crayfish between watersheds.'),
@@ -22320,7 +22359,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 );
               } else {
                 lawsCardContent = h('div', { style: trainingCardStyle },
-                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '11px' } }, 'MAINE COMMERCIAL LOBSTER TRAINING PROFILE'),
+                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '0.75rem' } }, 'MAINE COMMERCIAL LOBSTER TRAINING PROFILE'),
                   h('div', null, '1. ', h('strong', null, 'Scenario gauge: '), '3.25-inch minimum and 5-inch maximum carapace length.'),
                   h('div', null, '2. ', h('strong', null, 'Protection cue: '), 'Release V-notched and egg-bearing females.'),
                   h('div', null, '3. ', h('strong', null, 'Live rules: '), 'License and federal-area combinations can require the most restrictive applicable gauge.'),
@@ -22391,12 +22430,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                      activeLobster.region === 'greatlakes' ? '🦞 GREAT LAKES CRAYFISH FIELD STATION' :
                      '🦞 DMR LOBSTER INSPECTION GAUGE STATION')
                   ),
-                  h('span', { style: { fontSize: '11px', background: 'rgba(239,68,68,0.15)', color: '#f87171', border: '1px solid rgba(239,68,68,0.3)', padding: '2px 8px', borderRadius: '4px' } }, 'PAUSED')
+                  h('span', { style: { fontSize: '0.75rem', background: 'rgba(239,68,68,0.15)', color: '#f87171', border: '1px solid rgba(239,68,68,0.3)', padding: '2px 8px', borderRadius: '4px' } }, 'PAUSED')
                 ),
                 h('div', { style: { display: 'flex', flex: 1, flexWrap: 'wrap', gap: '16px', minHeight: 0 } },
                   // Left Panel: Interactive Caliper Gauge board (SVG)
                   h('div', { style: { flex: '1.4 1 340px', minWidth: 'min(100%, 300px)', background: '#070f1e', borderRadius: '8px', border: '1px solid rgba(56,189,248,0.15)', display: 'flex', flexDirection: 'column', padding: '10px', position: 'relative', overflow: 'hidden' } },
-                    h('div', { style: { fontSize: '10px', color: '#94a3b8', marginBottom: '8px', fontWeight: 'bold' } }, 'TRAINING GAUGE · ALIGN JAWS TO REFERENCE POINTS'),
+                    h('div', { style: { fontSize: '0.75rem', color: '#94a3b8', marginBottom: '8px', fontWeight: 'bold' } }, 'TRAINING GAUGE · ALIGN JAWS TO REFERENCE POINTS'),
                     
                     // SVG Schematic
                     h('svg', {
@@ -22584,7 +22623,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     
                     // Slider input to adjust caliperVal
                     h('div', { style: { padding: '8px 10px', background: 'rgba(15,23,42,0.6)', borderRadius: '6px', marginTop: '10px' } },
-                      h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#94a3b8', marginBottom: '4px' } },
+                      h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '4px' } },
                         h('span', null, 'Caliper Jaw Width Adjustment:'),
                         h('span', { style: { color: '#f59e0b', fontWeight: 'bold' } }, caliperVal.toFixed(2) + ' in')
                       ),
@@ -22612,8 +22651,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // Right Panel
                   h('div', { style: { flex: '1 1 300px', minWidth: 'min(100%, 280px)', display: 'flex', flexDirection: 'column', gap: '12px' } },
                     h('div', { style: { background: 'rgba(15,23,42,0.6)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(56,189,248,0.1)' } },
-                      h('div', { style: { fontWeight: 'bold', fontSize: '11px', color: '#38bdf8', marginBottom: '8px' } }, 'SPECIMEN REPORT'),
-                      h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '11px' } },
+                      h('div', { style: { fontWeight: 'bold', fontSize: '0.75rem', color: '#38bdf8', marginBottom: '8px' } }, 'SPECIMEN REPORT'),
+                      h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.75rem' } },
                         h('div', null, 'Gender: ', h('b', { style: { color: activeLobster.isFemale ? '#f472b6' : '#60a5fa' } }, activeLobster.isFemale ? 'Female ♀' : 'Male ♂')),
                         
                         activeLobster.specimenType === 'lobster' ? (
@@ -22644,7 +22683,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       ),
                       h('button', { ref: decisionFocusRef, type: 'button', className: 'fl-btn', onClick: continueAfterShellfishReview, style: { width: '100%', marginTop: 10, padding: 10, border: 0, borderRadius: 6, background: '#38bdf8', color: '#082f49', fontWeight: 900, cursor: 'pointer' } }, 'Continue voyage')
                     ) : h('div', { style: { marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' } },
-                      h('div', { style: { textAlign: 'center', fontSize: '11px', color: '#94a3b8', marginBottom: '4px' } }, 'After locking the caliper, inspect the measurement and training rule, then confirm your compliance action:'),
+                      h('div', { style: { textAlign: 'center', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '4px' } }, 'After locking the caliper, inspect the measurement and training rule, then confirm your compliance action:'),
                       h('button', { type: 'button', className: 'fl-btn', disabled: !caliperCheck || !caliperCheck.accurate, onClick: function() { submitShellfishDecision('keep'); }, style: { padding: '10px', background: caliperCheck && caliperCheck.accurate ? '#10b981' : '#475569', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: caliperCheck && caliperCheck.accurate ? 'pointer' : 'not-allowed', fontSize: '12px' } }, 'CLASSIFY: LEGAL TO RETAIN'),
                       h('button', { type: 'button', className: 'fl-btn', disabled: !caliperCheck || !caliperCheck.accurate, onClick: function() { submitShellfishDecision('release'); }, style: { padding: '10px', background: caliperCheck && caliperCheck.accurate ? '#64748b' : '#1e293b', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: caliperCheck && caliperCheck.accurate ? 'pointer' : 'not-allowed', fontSize: '12px' } }, 'CLASSIFY: MUST RELEASE')
                     )
@@ -23022,7 +23061,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('figure', { key: 'art', style: { margin: '0 0 8px', padding: 8, background: '#f4f1e8', borderRadius: 8, border: '1px solid rgba(15,23,42,0.35)' } },
                   h('img', {
                     src: art.url,
-                    alt: 'Scientific illustration of ' + s.name + ' (' + s.sci + '). ' + s.idMarks,
+                    alt: __alloT('stem.fisherlab.a11y_species_illustration_alt', 'Scientific illustration of {name} ({sci}). {marks}').replace('{name}', s.name).replace('{sci}', s.sci).replace('{marks}', s.idMarks),
                     loading: 'lazy',
                     onError: function(e) { var f = e.target && e.target.closest && e.target.closest('figure'); if (f) f.style.display = 'none'; },
                     style: { display: 'block', width: '100%', maxWidth: 420, height: 'auto', margin: '0 auto' }
@@ -23035,7 +23074,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               (function() {
                 var feats = getCoreIdFeatures(s);
                 if (!feats.length) return null;
-                return h('div', { 'aria-label': 'Features to check: ' + feats.map(function(f) { return f.label; }).join(', '), style: { display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 6 } },
+                return h('div', { 'aria-label': __alloT('stem.fisherlab.a11y_features_to_check', 'Features to check: {list}').replace('{list}', feats.map(function(f) { return f.label; }).join(', ')), style: { display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 6 } },
                   feats.map(function(f) {
                     return h('span', { key: f.id, className: 'fl-pill', style: { background: 'rgba(56,189,248,0.14)', color: '#bae6fd' } }, '🔍 ' + f.label);
                   }));
@@ -23132,7 +23171,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 href: regulationProvenance.sourceUrl,
                 target: '_blank',
                 rel: 'noopener noreferrer',
-                'aria-label': 'Open current fishing regulations from ' + regulationProvenance.authority + ' in a new tab',
+                'aria-label': __alloT('stem.fisherlab.a11y_open_regulations_new_tab', 'Open current fishing regulations from {authority} in a new tab').replace('{authority}', regulationProvenance.authority),
                 style: {
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -24961,7 +25000,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         CHART_SYMBOLS.map(function(c, i) {
           return h('div', { key: i, style: { padding: 12, marginBottom: 10, background: 'rgba(15,23,42,0.55)', borderRadius: 8, borderLeft: '4px solid #38bdf8' } },
             h('div', { style: { fontSize: 13, fontWeight: 900, color: '#bae6fd', marginBottom: 8 } }, c.category),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: 10 } },
               c.items.map(function(it, ii) {
                 var sym = getCoreChartSymbol(it);
                 return h('div', { key: ii, style: { display: 'flex', gap: 10, alignItems: 'flex-start' } },
@@ -25127,7 +25166,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { style: { fontSize: 12, fontWeight: 900, color: '#c4b5fd', marginBottom: 2 } }, 'Fog signals — what each one sounds like'),
           h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: 8 } },
             'Drawn to scale in seconds. A prolonged blast runs 4–6 s, a short blast about 1 s, and a bell is struck rather than held — shown as a burst of strokes, not a bar.'),
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 12 } },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,300px), 1fr))', gap: 12 } },
             FOG_SIGNALS.map(function(sig) {
               return h('div', { key: sig.id },
                 h('div', { style: { display: 'flex', gap: 6, alignItems: 'baseline', flexWrap: 'wrap' } },

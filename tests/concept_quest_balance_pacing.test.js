@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const engine = require('../concept_quest_engine.js');
@@ -157,7 +158,10 @@ describe('Concept Quest question pacing', () => {
 describe('Concept Quest card', () => {
   it('is named Concept Quest in Assess so it is not mistaken for Adventure mode', () => {
     const source = readFileSync('view_quiz_source.jsx', 'utf8');
-    const card = source.slice(source.lastIndexOf('<div', source.indexOf("quiz.concept_quest_card_description") - 600), source.indexOf('data-open-concept-quest-solo'));
+    const descPos = indexOfOrThrow(source, "quiz.concept_quest_card_description", { file: 'view_quiz_source.jsx' });
+    const cardStart = source.lastIndexOf('<div', descPos - 600);
+    const cardEnd = indexOfOrThrow(source, 'data-open-concept-quest-solo', { file: 'view_quiz_source.jsx' });
+    const card = source.slice(cardStart, cardEnd);
     expect(card).toContain("quizCopy('concept_quest.title', 'Concept Quest')");
     expect(/role-playing adventure|RPG adventure/i.test(source)).toBe(false);
   });

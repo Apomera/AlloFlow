@@ -47,6 +47,9 @@ cse-config.json
 # TTS model files: Kokoro + Piper voices load from external CDNs at runtime
 # (HuggingFace), not from this repo. Any local copies are dev-only.
 *.onnx
+# Exception: Heart Fast TTS ONNX weights (~2.29 MB, Apache-2.0, pinned SHA-256).
+!runtime_assets/tts/heart_v2g_noint8.onnx
+!desktop/web-app/public/runtime_assets/tts/heart_v2g_noint8.onnx
 word_audio_bank_part*.json
 audio_bank.json
 Sample audiobank.txt

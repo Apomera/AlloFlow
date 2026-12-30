@@ -519,17 +519,37 @@ const _dsBridge = () => {
     window.__alloDeviceStoragePromise = window.alloDeviceStorage
       ? Promise.resolve(window.alloDeviceStorage)
       : new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          if (typeof window.__alloConfigureTrustedScript !== 'function') throw new Error('Trusted script delivery is unavailable.');
-          window.__alloConfigureTrustedScript(s, 'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=ds6-media-removal-intent');
-          s.onload = () => {
-            // Pages answers missing files with its SPA index as HTML 200 —
-            // verify the global actually appeared (lame.min.js lesson).
-            if (window.alloDeviceStorage) resolve(window.alloDeviceStorage);
-            else reject(new Error('device storage module missing after load'));
+          const primaryUrl = 'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=ds6-media-removal-intent';
+          const loadFrom = (url, allowFallback) => {
+            const s = document.createElement('script');
+            try {
+              if (typeof window.__alloConfigureTrustedScript !== 'function') throw new Error('Trusted script delivery is unavailable.');
+              window.__alloConfigureTrustedScript(s, url);
+            } catch (err) {
+              reject(err);
+              return;
+            }
+            const retryOrReject = (msg) => {
+              if (allowFallback && typeof window.__alloTrustedScriptFallbackUrl === 'function') {
+                const fb = window.__alloTrustedScriptFallbackUrl(primaryUrl);
+                if (fb && fb !== url) {
+                  try { s.remove(); } catch (_) {}
+                  loadFrom(fb, false);
+                  return;
+                }
+              }
+              reject(new Error(msg));
+            };
+            s.onload = () => {
+              // Pages answers missing files with its SPA index as HTML 200 —
+              // verify the global actually appeared (lame.min.js lesson).
+              if (window.alloDeviceStorage) resolve(window.alloDeviceStorage);
+              else retryOrReject('device storage module missing after load');
+            };
+            s.onerror = () => retryOrReject('device storage module failed to load');
+            document.head.appendChild(s);
           };
-          s.onerror = () => reject(new Error('device storage module failed to load'));
-          document.head.appendChild(s);
+          loadFrom(primaryUrl, true);
         }).catch((err) => {
           window.__alloDeviceStoragePromise = null;
           throw err;
@@ -540,7 +560,7 @@ const _dsBridge = () => {
 const _dsMirrorSet = (key, storedValue) => {
   if (!_dsBridgeWanted) return;
   _dsBridge().then((ds) => ds.set('app_kv', key, storedValue))
-    .catch((e) => warnLog(`storageDB bridge mirror failed [${key}]:`, e?.code || e?.message || e));
+    .catch(() => warnLog('storageDB bridge mirror failed'));
 };
 // ── Canvas localStorage continuity (2026-07-14) ────────────────────────
 // Settings and toggles all over the app (theme, voice, a11y, per-tool
@@ -562,6 +582,7 @@ const _isPrivateClassroomStorageKey = (key) => typeof key === 'string' && [
   'alloflow_inbox_session',
   'allo_teacher_comments',
   'allo_teacher_adv_overrides_v1',
+  'allo_teacher_learning_reviews_v1',
   'allo_cico_cards_v1',
   'alloflow_ac_imported_students',
   'alloflow_probe_history',
@@ -674,13 +695,15 @@ if (_dsBridgeWanted && typeof window !== 'undefined') {
     if (document.visibilityState === 'hidden') _lsSnapshot();
   });
 }
+// Keys can identify a profile. Errors can include source text or the failing
+// value. Keep diagnostics local to the operation and rethrow to strict callers.
 const storageDB = {
   get: async (key, options) => {
     const strict = !!(options && options.throwOnError);
     try {
       if (typeof window === 'undefined' || !window.idbKeyval) {
         if (strict) throw new Error('Device storage is not ready yet.');
-        warnLog('storageDB.get: IDB not yet loaded, returning null for', key); return null;
+        warnLog('storageDB read skipped while device storage is unavailable'); return null;
       }
       let val = await window.idbKeyval.get(key);
       if ((val === undefined || val === null) && _dsBridgeWanted && !(options && options.localOnly)) {
@@ -693,7 +716,7 @@ const storageDB = {
             try { await window.idbKeyval.set(key, val); } catch (_) {}
           }
         } catch (e) {
-          warnLog(`storageDB bridge read failed [${key}]:`, e?.code || e?.message || e);
+          warnLog('storageDB bridge read failed');
           if (strict) throw e;
           val = null;
         }
@@ -709,7 +732,7 @@ const storageDB = {
       }
       return JSON.parse(val, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (e) {
-      warnLog(`storageDB Read Error [${key}]:`, e);
+      warnLog('storageDB read failed');
       if (strict) throw e;
       return null;
     }
@@ -727,7 +750,7 @@ const storageDB = {
         error.code = 'storage-unavailable';
         throw error;
       }
-      warnLog('storageDB.set: IDB not yet loaded, skipping write for', key);
+      warnLog('storageDB write skipped while device storage is unavailable');
       return false;
     }
     try {
@@ -737,7 +760,7 @@ const storageDB = {
       _dsMirrorSet(key, valToStore);
       return true;
     } catch (e) {
-      warnLog(`storageDB Write Error [${key}]:`, e);
+      warnLog('storageDB write failed');
       // Local quota blew but the bridge bucket has its own (usually larger)
       // quota — still try to land the durable copy there.
       try {
@@ -751,19 +774,19 @@ const storageDB = {
   del: async (key) => {
     try {
       if (typeof window !== 'undefined' && window.idbKeyval) await window.idbKeyval.del(key);
-    } catch (e) { warnLog(`storageDB Del Error [${key}]:`, e); }
+    } catch (_) { warnLog('storageDB delete failed'); }
     if (_dsBridgeWanted) {
       _dsBridge().then((ds) => ds.remove('app_kv', key))
-        .catch((e) => warnLog(`storageDB bridge del failed [${key}]:`, e?.code || e?.message || e));
+        .catch(() => warnLog('storageDB bridge delete failed'));
     }
   },
   clear: async () => {
     try {
       if (typeof window !== 'undefined' && window.idbKeyval) await window.idbKeyval.clear();
-    } catch (e) { warnLog("storageDB Clear Error:", e); }
+    } catch (_) { warnLog('storageDB clear failed'); }
     if (_dsBridgeWanted) {
       _dsBridge().then((ds) => ds.clearNamespace('app_kv'))
-        .catch((e) => warnLog('storageDB bridge clear failed:', e?.code || e?.message || e));
+        .catch(() => warnLog('storageDB bridge clear failed'));
     }
   }
 };
@@ -1754,9 +1777,17 @@ function _renderDiagramSvg(tool, state, titleText) {
   if (!tool || !state) return null;
   var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var num = function (v, d) { var n = Number(v); return isFinite(n) ? n : d; };
+  // These drawings also pass through the host's static SVG policy. Size the
+  // preview in its container, and keep escaped punctuation in title/desc text
+  // when it cannot be represented in the optional accessible-name attribute.
+  var startDiagram = function (w, h, title, description) {
+    var name = title + ': ' + description;
+    var attr = /[<&\x00-\x1f]/.test(name) ? '' : ' aria-label="' + name + '"';
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img"' + attr + ' width="100%"><title>' + title + '</title><desc>' + description + '</desc>';
+  };
   var unavailable = function(label) {
     var text = esc(label + '. Interactive preview unavailable for this representation.');
-    return '<svg viewBox="0 0 420 80" role="img" aria-label="' + text + '" width="100%" style="max-width:460px"><title>' + esc(titleText || label) + '</title><desc>' + text + '</desc><text x="10" y="25" font-size="14">' + esc(label) + '</text><text x="10" y="52" font-size="12">Preview unavailable for this representation.</text></svg>';
+    return startDiagram(420, 80, esc(titleText || label), text) + '<text x="10" y="25" font-size="14">' + esc(label) + '</text><text x="10" y="52" font-size="12">Preview unavailable for this representation.</text></svg>';
   };
   if (tool === 'base10' && state.mode && state.mode !== 'blocks') {
     if (state.mode === 'fracBars') return _renderDiagramSvg('fractions', state, titleText);
@@ -1772,13 +1803,21 @@ function _renderDiagramSvg(tool, state, titleText) {
       }
       var label = frame ? 'Ten-frame: ' + count : 'Counters: ' + state.value + '. Yellow is positive; red is negative';
       var vh = Math.max(110, Math.ceil(slots / 5) * 44 + 46);
-      return '<svg viewBox="0 0 260 ' + vh + '" role="img" aria-label="' + esc(label) + '" width="100%" style="max-width:320px"><title>' + esc(titleText || label) + '</title><desc>' + esc(label) + '</desc>' + parts + '<text x="14" y="' + (vh-12) + '" font-size="14">' + esc(frame ? String(count) : String(state.value)) + '</text></svg>';
+      return startDiagram(260, vh, esc(titleText || label), esc(label)) + parts + '<text x="14" y="' + (vh-12) + '" font-size="14">' + esc(frame ? String(count) : String(state.value)) + '</text></svg>';
     }
     return unavailable('Unsupported manipulative mode');
   }
   if (tool === 'numberline') {
     var range = state.range || {};
-    var min = num(range.min, 0), max = num(range.max, 10);
+    var points = (Array.isArray(state.markers) ? state.markers.slice(0, 100) : []).map(function (m) {
+      var raw = typeof m === 'number' ? m : m && m.value;
+      if (raw == null || raw === '' || typeof raw === 'boolean') return null;
+      var value = num(raw, null);
+      return value == null ? null : { value: value, label: m && m.label ? String(m.label) : String(value) };
+    }).filter(Boolean);
+    var values = points.map(function (p) { return p.value; });
+    var min = num(range.min, Math.floor(Math.min.apply(Math, [0].concat(values))));
+    var max = num(range.max, Math.ceil(Math.max.apply(Math, [10].concat(values))));
     if (Math.abs(min) > 1e12 || Math.abs(max) > 1e12) return unavailable('Number line range');
     if (max <= min) max = min + 10;
     var W = 380, padX = 24, axisY = 46;
@@ -1796,18 +1835,15 @@ function _renderDiagramSvg(tool, state, titleText) {
       if (tv + step <= tv) break;
     }
     var markers = '', descParts = [];
-    (Array.isArray(state.markers) ? state.markers.slice(0, 100) : []).forEach(function (m) {
-      var mv = num(m && m.value, null);
-      if (mv == null) return;
-      var mx = sx(mv);
-      var lbl = (m && m.label) ? String(m.label) : String(mv);
+    points.forEach(function (m) {
+      var mv = m.value, mx = sx(mv), lbl = m.label;
       markers += '<circle cx="' + mx + '" cy="' + axisY + '" r="6" fill="#4f46e5"/>'
         + '<text x="' + mx + '" y="' + (axisY - 12) + '" font-size="11" font-weight="bold" fill="#4f46e5" text-anchor="middle">' + esc(lbl) + '</text>';
-      descParts.push(lbl + ' at ' + mv);
+      descParts.push(lbl === String(mv) ? lbl : lbl + ' at ' + mv);
     });
     var nlTitle = esc(titleText || 'Number line');
     var nlDesc = esc('Number line from ' + min + ' to ' + max + (descParts.length ? '. Marked: ' + descParts.join(', ') + '.' : '.'));
-    return '<svg viewBox="0 0 ' + W + ' 84" role="img" aria-label="' + nlTitle + ': ' + nlDesc + '" width="100%" style="max-width:420px"><title>' + nlTitle + '</title><desc>' + nlDesc + '</desc>'
+    return startDiagram(W, 84, nlTitle, nlDesc)
       + '<line x1="' + padX + '" y1="' + axisY + '" x2="' + (W - padX) + '" y2="' + axisY + '" stroke="#475569" stroke-width="2"/>'
       + ticks + markers + '</svg>';
   }
@@ -1832,12 +1868,12 @@ function _renderDiagramSvg(tool, state, titleText) {
       var px = cx(p.x), py = cy(p.y);
       var plbl = (p.label ? String(p.label) + ' ' : '') + '(' + Number(p.x) + ', ' + Number(p.y) + ')';
       plotted += '<circle cx="' + px + '" cy="' + py + '" r="5" fill="#4f46e5"/>'
-        + '<text x="' + (px + 7) + '" y="' + (py - 7) + '" font-size="10" font-weight="bold" fill="#4f46e5">' + esc(plbl) + '</text>';
+        + '<text x="' + (px > origin ? px - 7 : px + 7) + '" text-anchor="' + (px > origin ? 'end' : 'start') + '" y="' + (py < 23 ? py + 14 : py - 7) + '" font-size="10" font-weight="bold" fill="#4f46e5">' + esc(plbl) + '</text>';
       cDesc.push(plbl);
     });
     var cTitle = esc(titleText || 'Coordinate grid');
     var cDescStr = esc('Coordinate plane, axes from -' + R + ' to ' + R + (cDesc.length ? '. Points: ' + cDesc.join('; ') + '.' : '.'));
-    return '<svg viewBox="0 0 ' + S + ' ' + S + '" role="img" aria-label="' + cTitle + ': ' + cDescStr + '" width="100%" style="max-width:300px"><title>' + cTitle + '</title><desc>' + cDescStr + '</desc>'
+    return startDiagram(S, S, cTitle, cDescStr)
       + grid + axes + plotted + '</svg>';
   }
   if (tool === 'fractions') {
@@ -1858,7 +1894,7 @@ function _renderDiagramSvg(tool, state, titleText) {
     var frTitle = esc(titleText || ('Fraction ' + fLabel));
     var frDesc = esc(fNum + ' parts shaded, with ' + fDen + ' equal parts per whole (' + fLabel + ').');
     var height = wholes * 50 + 28;
-    return '<svg viewBox="0 0 320 ' + height + '" role="img" aria-label="' + frTitle + ': ' + frDesc + '" width="100%" style="max-width:360px"><title>' + frTitle + '</title><desc>' + frDesc + '</desc>' + fCells
+    return startDiagram(320, height, frTitle, frDesc) + fCells
       + '<text x="160" y="' + (height - 8) + '" font-size="14" font-weight="bold" fill="#4f46e5" text-anchor="middle">' + esc(fLabel) + '</text></svg>';
   }
   if (tool === 'base10') {
@@ -1885,7 +1921,7 @@ function _renderDiagramSvg(tool, state, titleText) {
     var bTotal = bK * 1000 + bH * 100 + bT * 10 + bO, bVW = Math.max(bx + 8, 80);
     var bTitle = esc(titleText || ('Base-ten blocks showing ' + bTotal));
     var bDesc = esc(bK + ' thousands, ' + bH + ' hundreds, ' + bT + ' tens, ' + bO + ' ones = ' + bTotal + '.');
-    return '<svg viewBox="0 0 ' + bVW + ' 120" role="img" aria-label="' + bTitle + ': ' + bDesc + '" width="100%" style="max-width:' + Math.min(bVW, 460) + 'px"><title>' + bTitle + '</title><desc>' + bDesc + '</desc>' + bParts + '<text x="8" y="118" font-size="12">' + esc(bTotal) + '</text></svg>';
+    return startDiagram(bVW, 120, bTitle, bDesc) + bParts + '<text x="8" y="118" font-size="12">' + esc(bTotal) + '</text></svg>';
   }
   if (tool === 'protractor') {
     var pAng = num(state.angle, 45);
@@ -1894,7 +1930,7 @@ function _renderDiagramSvg(tool, state, titleText) {
     var pex = (pvx + pLen * Math.cos(pRad)).toFixed(1), pey = (pvy - pLen * Math.sin(pRad)).toFixed(1);
     var prTitle = esc(titleText || (pAng + ' degree angle'));
     var prDesc = esc('An angle of ' + pAng + ' degrees between a horizontal ray and a second ray.');
-    return '<svg viewBox="0 0 220 220" role="img" aria-label="' + prTitle + ': ' + prDesc + '" width="100%" style="max-width:240px"><title>' + prTitle + '</title><desc>' + prDesc + '</desc>'
+    return startDiagram(220, 220, prTitle, prDesc)
       + '<line x1="' + pvx + '" y1="' + pvy + '" x2="' + (pvx + pLen) + '" y2="' + pvy + '" stroke="#475569" stroke-width="2"/>'
       + '<line x1="' + pvx + '" y1="' + pvy + '" x2="' + pex + '" y2="' + pey + '" stroke="#4f46e5" stroke-width="2"/>'
       + (pAng === 360 ? '<circle cx="' + pvx + '" cy="' + pvy + '" r="32" fill="none" stroke="#4f46e5"/>' : pAng > 0 ? '<path d="M ' + (pvx + 32) + ' ' + pvy + ' A 32 32 0 ' + (pAng > 180 ? 1 : 0) + ' 0 ' + (pvx + 32 * Math.cos(pRad)) + ' ' + (pvy - 32 * Math.sin(pRad)) + '" fill="none" stroke="#4f46e5"/>' : '')

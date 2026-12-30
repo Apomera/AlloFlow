@@ -48,6 +48,20 @@
     "credibility": "Founded in 1583 in Florence, the Accademia della Crusca is the oldest and most respected public scholarly authority on the Italian language.",
     "metadataSource": "explicit-override"
   },
+  "https://accuplacer.collegeboard.org/students/prepare-for-accuplacer/practice": {
+    "title": "Free ACCUPLACER Practice Resources – ACCUPLACER | College Board",
+    "organization": "accuplacer.collegeboard.org",
+    "summary": "We offer free practice tests and learning resources to help students prepare to succeed on each of the ACCUPLACER tests.",
+    "credibility": "accuplacer.collegeboard.org is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
+    "metadataSource": "page-metadata"
+  },
+  "https://accuplacer.collegeboard.org/students/prepare-for-accuplacer/whats-on-tests": {
+    "title": "Next-Generation ACCUPLACER Test Specifications and Content Domains",
+    "organization": "College Board (Public Overview)",
+    "summary": "Official public overview outlining Next-Generation Reading, Writing, Arithmetic, QAS, and AAF assessment domains.",
+    "credibility": "Official public overview outlining Next-Generation Reading, Writing, Arithmetic, QAS, and AAF assessment domains.",
+    "metadataSource": "pack-authored"
+  },
   "https://agilemanifesto.org/": {
     "title": "Manifesto for Agile Software Development",
     "organization": "Agile Alliance Founders",
@@ -1348,7 +1362,7 @@
   "https://crisp.org.uiowa.edu/volume-5-issue-20-september-26-2000": {
     "title": "Volume 5, Issue 20, September 26, 2000",
     "organization": "crisp.org.uiowa.edu",
-    "summary": "Volume 5, Number 20Submitted: August 25, 2000Resubmitted: September 23, 2000Accepted:................................................",
+    "summary": "Volume 5, Number 20Submitted: August 25, 2000Resubmitted: September 23, 2000Accepted:....................................................",
     "credibility": "crisp.org.uiowa.edu is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -4771,6 +4785,20 @@
     "credibility": "Official public Kubernetes, CNCF, etcd, Helm, or Gateway API documentation published by Helm / CNCF.",
     "metadataSource": "pack-authored"
   },
+  "https://hiset.org/test-takers-hiset-test-overview/": {
+    "title": "Test Takers Hiset Test Overview",
+    "organization": "hiset.org",
+    "summary": "This hiset.org resource addresses Test Takers Hiset Test Overview. Open the source to review its complete scope, definitions, recommendations, examples, publication date, and stated limitations.",
+    "credibility": "hiset.org is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
+    "metadataSource": "url-derived-reviewed-fallback"
+  },
+  "https://hiset.org/test-takers-prepare/": {
+    "title": "HiSET Test Taker Preparation and Five-Subtest Overview",
+    "organization": "PSI Services LLC / HiSET Program",
+    "summary": "Official public assessment overview describing the five HiSET subtests, question types, timing, and scaled score reporting.",
+    "credibility": "Official public assessment overview describing the five HiSET subtests, question types, timing, and scaled score reporting.",
+    "metadataSource": "pack-authored"
+  },
   "https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/wwc_foundationalreading_070516.pdf": {
     "title": "Foundational Skills to Support Reading for Understanding in Kindergarten Through 3rd Grade",
     "organization": "What Works Clearinghouse (WWC), Institute of Education Sciences (IES), U.S. Department of Education",
@@ -5242,6 +5270,13 @@
     "credibility": "Curated and published by the U.S. National Library of Medicine at the National Institutes of Health for evidence-based public health and clinical education.",
     "metadataSource": "explicit-override"
   },
+  "https://medlineplus.gov/medwords/medicalwords.html": {
+    "title": "Understanding Medical Words and Anatomy Reference",
+    "organization": "National Library of Medicine (NIH MedlinePlus)",
+    "summary": "Authoritative public-domain federal health terminology reference explaining medical prefixes, root words, suffixes, and body systems.",
+    "credibility": "Authoritative public-domain federal health terminology reference explaining medical prefixes, root words, suffixes, and body systems.",
+    "metadataSource": "pack-authored"
+  },
   "https://mocacognition.com/faq/": {
     "title": "Mocacognition.Com Resource",
     "organization": "mocacognition.com",
@@ -5333,6 +5368,13 @@
     "credibility": "Published by the Smithsonian Institution National Museum of African American History and Culture, an authoritative national public museum and historical research archive.",
     "metadataSource": "explicit-override"
   },
+  "https://nrsweb.org/about-nrs/educational-functioning-levels": {
+    "title": "National Reporting System (NRS) Educational Functioning Level Descriptors",
+    "organization": "U.S. Department of Education — OCTAE / NRSWeb",
+    "summary": "Federal WIOA Title II reference defining ABE and ESL Educational Functioning Levels 1 through 6.",
+    "credibility": "Federal WIOA Title II reference defining ABE and ESL Educational Functioning Levels 1 through 6.",
+    "metadataSource": "pack-authored"
+  },
   "https://nvd.nist.gov/vuln-metrics/cvss": {
     "title": "NVD Common Vulnerability Scoring System (CVSS) Metrics and Calculator",
     "organization": "National Institute of Standards and Technology (NIST NVD)",
@@ -5406,7 +5448,7 @@
   "https://openstax.org/books/biology/pages/35-2-how-neurons-communicate": {
     "title": "35.2 How Neurons Communicate - Biology | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "For the nervous system to function, neurons must be able to send and receive signals. These signals are possible because each neuron has a charged cellu................................................",
+    "summary": "For the nervous system to function, neurons must be able to send and receive signals. These signals are possible because each neuron has a charged cellu....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5435,7 +5477,7 @@
   "https://openstax.org/books/introduction-behavioral-neuroscience/pages/3-1-general-neurochemistry-principles": {
     "title": "3.1 General Neurochemistry Principles - Introduction to Behavioral Neuroscience | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Neurotransmitters are produced inside neurons. Their production depends upon the neuron obtaining an adequate supply of precursors from the blood. This ................................................",
+    "summary": "Neurotransmitters are produced inside neurons. Their production depends upon the neuron obtaining an adequate supply of precursors from the blood. This ....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5470,7 +5512,7 @@
   "https://openstax.org/books/introductory-statistics-2e/pages/6-1-the-standard-normal-distribution": {
     "title": "6.1 The Standard Normal Distribution - Introductory Statistics 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "The z-score tells you how many standard deviations the value x is above (to the right of) or below (to the left of) the mean, μ. Values of x that are la................................................",
+    "summary": "The z-score tells you how many standard deviations the value x is above (to the right of) or below (to the left of) the mean, μ. Values of x that are la....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5499,7 +5541,7 @@
   "https://openstax.org/books/lifespan-development/pages/7-2-cognition-in-middle-childhood": {
     "title": "7.2 Cognition in Middle Childhood - Lifespan Development | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "During middle childhood, children make impressive gains in cognitive development. Their ability to think logically and flexibly and remember information................................................",
+    "summary": "During middle childhood, children make impressive gains in cognitive development. Their ability to think logically and flexibly and remember information....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5528,7 +5570,7 @@
   "https://openstax.org/books/psychology-2e/pages/1-introduction": {
     "title": "Psychology 2e",
     "organization": "OpenStax, Rice University",
-    "summary": "Clive Wearing is an accomplished musician who lost his ability to form new memories when he became sick at the age of 46. While he can remember how to p................................................",
+    "summary": "Clive Wearing is an accomplished musician who lost his ability to form new memories when he became sick at the age of 46. While he can remember how to p....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5558,14 +5600,14 @@
   "https://openstax.org/books/psychology-2e/pages/11-8-cultural-understandings-of-personality": {
     "title": "11.8 Cultural Understandings of Personality - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Individualist cultures and collectivist cultures place emphasis on different basic values. People who live in individualist cultures tend to believe tha................................................",
+    "summary": "Individualist cultures and collectivist cultures place emphasis on different basic values. People who live in individualist cultures tend to believe tha....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
   "https://openstax.org/books/psychology-2e/pages/11-introduction": {
     "title": "Ch. 11 Introduction - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Three months before William Jefferson Blythe III was born, his father died in a car accident. He was raised by his mother, Virginia Dell, and grandparen................................................",
+    "summary": "Three months before William Jefferson Blythe III was born, his father died in a car accident. He was raised by his mother, Virginia Dell, and grandparen....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5657,7 +5699,7 @@
   "https://openstax.org/books/psychology-2e/pages/2-2-approaches-to-research": {
     "title": "2.2 Approaches to Research - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "In 2011, the New York Times published a feature story on Krista and Tatiana Hogan, Canadian twin girls. These particular twins are unique because Krista................................................",
+    "summary": "In 2011, the New York Times published a feature story on Krista and Tatiana Hogan, Canadian twin girls. These particular twins are unique because Krista....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5700,14 +5742,14 @@
   "https://openstax.org/books/psychology-2e/pages/3-introduction": {
     "title": "Ch. 3 Introduction - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Have you ever taken a device apart to find out how it works? Many of us have done so, whether to attempt a repair or simply to satisfy our curiosity. A ................................................",
+    "summary": "Have you ever taken a device apart to find out how it works? Many of us have done so, whether to attempt a repair or simply to satisfy our curiosity. A ....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
   "https://openstax.org/books/psychology-2e/pages/4-3-stages-of-sleep": {
     "title": "4.3 Stages of Sleep - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "As we begin to fall asleep, we enter NREM sleep, and brain wave patterns decrease in frequency and increase in amplitude. The first stage of NREM sleep ................................................",
+    "summary": "As we begin to fall asleep, we enter NREM sleep, and brain wave patterns decrease in frequency and increase in amplitude. The first stage of NREM sleep ....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5742,7 +5784,7 @@
   "https://openstax.org/books/psychology-2e/pages/6-4-observational-learning-modeling": {
     "title": "6.4 Observational Learning (Modeling) - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Of course, we don’t learn a behavior simply by observing a model. Bandura described specific steps in the process of modeling that must be followed if l................................................",
+    "summary": "Of course, we don’t learn a behavior simply by observing a model. Bandura described specific steps in the process of modeling that must be followed if l....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5764,7 +5806,7 @@
   "https://openstax.org/books/psychology-2e/pages/7-5-measures-of-intelligence": {
     "title": "7.5 Measures of Intelligence - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "It seems that the human understanding of intelligence is somewhat limited when we focus on traditional or academic-type intelligence. How then, can inte................................................",
+    "summary": "It seems that the human understanding of intelligence is somewhat limited when we focus on traditional or academic-type intelligence. How then, can inte....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5802,7 +5844,7 @@
   "https://openstax.org/books/psychology-2e/pages/9-4-death-and-dying": {
     "title": "9.4 Death and Dying - Psychology 2e | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "Every story has an ending. Death marks the end of your life story (Figure 9.21). Our culture and individual backgrounds influence how we view death. In ................................................",
+    "summary": "Every story has an ending. Death marks the end of your life story (Figure 9.21). Our culture and individual backgrounds influence how we view death. In ....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -5824,7 +5866,7 @@
   "https://openstax.org/books/psychology/pages/6-3-operant-conditioning": {
     "title": "6.3 Operant Conditioning - Psychology | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "The most effective way to teach a person or animal a new behavior is with positive reinforcement. In positive reinforcement, a desirable stimulus is add................................................",
+    "summary": "The most effective way to teach a person or animal a new behavior is with positive reinforcement. In positive reinforcement, a desirable stimulus is add....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5838,7 +5880,7 @@
   "https://openstax.org/books/psychology/pages/9-1-what-is-lifespan-development": {
     "title": "9.1 What Is Lifespan Development? - Psychology | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "There are many different theoretical approaches regarding human development. As we evaluate them in this chapter, recall that developmental psychology f................................................",
+    "summary": "There are many different theoretical approaches regarding human development. As we evaluate them in this chapter, recall that developmental psychology f....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "pack-authored"
   },
@@ -5999,7 +6041,7 @@
   "https://openstax.org/books/writing-guide/pages/13-introduction": {
     "title": "Ch. 13 Introduction - Writing Guide with Handbook | OpenStax",
     "organization": "OpenStax, Rice University",
-    "summary": "In every field, any claim you make about a debatable subject must be supported by evidence. To identify an unknown rock, for example, you scrape it with................................................",
+    "summary": "In every field, any claim you make about a debatable subject must be supported by evidence. To identify an unknown rock, for example, you scrape it with....................................................",
     "credibility": "OpenStax is a nonprofit educational initiative at Rice University whose openly licensed textbooks use expert authorship, faculty review, and a documented errata process. Textbook guidance should still be distinguished from an official assessment blueprint or primary empirical evidence.",
     "metadataSource": "page-metadata"
   },
@@ -6241,6 +6283,13 @@
     "credibility": "Official public cybersecurity standard or certification reference published by OWASP Foundation.",
     "metadataSource": "pack-authored"
   },
+  "https://owl.excelsior.edu/": {
+    "title": "Excelsior Online Writing Lab: Academic Revision, Rhetoric, and Grammar",
+    "organization": "Excelsior University",
+    "summary": "Open-access higher-education writing reference covering paragraph cohesion, concision, punctuation, and thesis development.",
+    "credibility": "Open-access higher-education writing reference covering paragraph cohesion, concision, punctuation, and thesis development.",
+    "metadataSource": "pack-authored"
+  },
   "https://owl.purdue.edu/owl/general_writing/academic_writing/index.html": {
     "title": "Purdue Online Writing Lab (OWL): Academic Writing and Rhetoric",
     "organization": "Purdue University",
@@ -6307,7 +6356,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC10976622/": {
     "title": "Functional analysis: what have we learned in 85 years? - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Even though the term “functional analysis” (FA) is prevalent in the current behavioral literature, the concept and process have roots in the early days of basic research in behavior analysis. Furthermore, the methodology developed in the field of FA ................................................",
+    "summary": "Even though the term “functional analysis” (FA) is prevalent in the current behavioral literature, the concept and process have roots in the early days of basic research in behavior analysis. Furthermore, the methodology developed in the field of FA ....................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6486,7 +6535,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC2846651/": {
     "title": "Temperament-Based Intervention: Re-examining Goodness of Fit - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "The purpose of this paper is to discuss how recent advances in the temperament field have contributed to the scientific foundation of temperament-based intervention. A presentation of the historical origins of temperament-based intervention is ................................................",
+    "summary": "The purpose of this paper is to discuss how recent advances in the temperament field have contributed to the scientific foundation of temperament-based intervention. A presentation of the historical origins of temperament-based intervention is ....................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6680,7 +6729,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4152423/": {
     "title": "The Flynn Effect: A Meta-analysis - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "The “Flynn effect” refers to the observed rise in IQ scores over time, resulting in norms obsolescence. Although the Flynn effect is widely accepted, most approaches to estimating it have relied upon “scorecard” approaches that make estimates of its ................................................",
+    "summary": "The “Flynn effect” refers to the observed rise in IQ scores over time, resulting in norms obsolescence. Although the Flynn effect is widely accepted, most approaches to estimating it have relied upon “scorecard” approaches that make estimates of its ....................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6716,7 +6765,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4321742/": {
     "title": "THE EMERGENCE OF THE DISORGANIZED/DISORIENTED (D) ATTACHMENT CLASSIFICATION, 1979–1982 - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "This article examines the emergence of the concept of infant disorganized/disoriented attachment, drawing on published and archival texts and interviews. Since this new classification was put forward by Main and Solomon (1986), ................................................",
+    "summary": "This article examines the emergence of the concept of infant disorganized/disoriented attachment, drawing on published and archival texts and interviews. Since this new classification was put forward by Main and Solomon (1986), ....................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6780,7 +6829,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4795959/": {
     "title": "Flashbulb Memories - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "We review and analyze the key theories, debates, findings, and omissions of the existing literature on flashbulb memories (FBMs), including what factors affect their formation, retention, and degree of confidence. We argue that FBMs do not require ................................................",
+    "summary": "We review and analyze the key theories, debates, findings, and omissions of the existing literature on flashbulb memories (FBMs), including what factors affect their formation, retention, and degree of confidence. We argue that FBMs do not require ....................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6808,7 +6857,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4975285/": {
     "title": "Measures of Diagnostic Accuracy: Basic Definitions - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Diagnostic accuracy relates to the ability of a test to discriminate between the target condition and health. This discriminative potential can be quantified by the measures of diagnostic accuracy such as sensitivity and specificity, predictive ................................................",
+    "summary": "Diagnostic accuracy relates to the ability of a test to discriminate between the target condition and health. This discriminative potential can be quantified by the measures of diagnostic accuracy such as sensitivity and specificity, predictive ....................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "pack-authored"
   },
@@ -6865,7 +6914,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC5628077/": {
     "title": "Collaborative meta-analysis finds no evidence of a strong interaction between stress and 5-HTTLPR genotype contributing to the development of depression - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "The hypothesis that the S allele of the 5-HTTLPR serotonin transporter promoter region is associated with increased risk of depression, but only in individuals exposed to stressful situations, has generated much interest, research, and controversy ................................................",
+    "summary": "The hypothesis that the S allele of the 5-HTTLPR serotonin transporter promoter region is associated with increased risk of depression, but only in individuals exposed to stressful situations, has generated much interest, research, and controversy ....................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -6943,7 +6992,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC6479931/": {
     "title": "Effectiveness of Structural–Strategic Family Therapy in the Treatment of Adolescents with Mental Health Problems and Their Families - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Mental health problems during adolescence constitute a major public health concern today for both families and stakeholders. Accordingly, different family-based interventions have emerged as an effective treatment for adolescents with certain ................................................",
+    "summary": "Mental health problems during adolescence constitute a major public health concern today for both families and stakeholders. Accordingly, different family-based interventions have emerged as an effective treatment for adolescents with certain ....................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -7042,7 +7091,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC7314895/": {
     "title": "Procedures and Accuracy of Discontinuous Measurement of Problem Behavior in Common Practice of Applied Behavior Analysis - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "Discontinuous measurement involves dividing an observation into intervals and recording whether a behavior occurred during some or all of each interval (i.e., interval recording) or at the exact time of observation (i.e., momentary time sampling; ................................................",
+    "summary": "Discontinuous measurement involves dividing an observation into intervals and recording whether a behavior occurred during some or all of each interval (i.e., interval recording) or at the exact time of observation (i.e., momentary time sampling; ....................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -7182,7 +7231,7 @@
   "https://pmc.ncbi.nlm.nih.gov/articles/PMC9461296/": {
     "title": "Paper 1: a systematic synthesis of narrative therapy treatment components for the treatment of eating disorders - PMC",
     "organization": "pmc.ncbi.nlm.nih.gov",
-    "summary": "There are presently a number of eating disorder treatment interventions that have a research-evidence base to support their effectiveness. However, rates of attrition and treatment outcomes demonstrate that there is no one-size fits all for the ................................................",
+    "summary": "There are presently a number of eating disorder treatment interventions that have a research-evidence base to support their effectiveness. However, rates of attrition and treatment outcomes demonstrate that there is no one-size fits all for the ....................................................",
     "credibility": "pmc.ncbi.nlm.nih.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -8529,7 +8578,7 @@
   "https://sites.ed.gov/idea/regs/b/b/300.101/c": {
     "title": "Sec. 300.101 (c) - Individuals with Disabilities Education Act",
     "organization": "Office of Special Education Programs, U.S. Department of Education",
-    "summary": "(c) Children advancing from grade to grade. (1) Each State must ensure that FAPE is available to any individual child with a disability who needs special education and related services, even though the child has not failed or been retained in a course or grade, and is advancing from grade to grade. (2) The determination................................................",
+    "summary": "(c) Children advancing from grade to grade. (1) Each State must ensure that FAPE is available to any individual child with a disability who needs special education and related services, even though the child has not failed or been retained in a course or grade, and is advancing from grade to grade. (2) The determination....................................................",
     "credibility": "Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -8627,7 +8676,7 @@
   "https://sites.ed.gov/idea/regs/c/f/303.521": {
     "title": "Sec. 303.521 System of payments and fees - Individuals with Disabilities Education Act",
     "organization": "Office of Special Education Programs, U.S. Department of Education",
-    "summary": "303.521 System of payments and fees. (a) General. If a State elects to adopt a system of payments in §303.500(b), the State’s system of payments policies must be in writing and specify which functions or services, if any, are subject to the system of payments (including any fees charged to the family as a result................................................",
+    "summary": "303.521 System of payments and fees. (a) General. If a State elects to adopt a system of payments in §303.500(b), the State’s system of payments policies must be in writing and specify which functions or services, if any, are subject to the system of payments (including any fees charged to the family as a result....................................................",
     "credibility": "Office of Special Education Programs, U.S. Department of Education is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
     "metadataSource": "page-metadata"
   },
@@ -9394,6 +9443,13 @@
     "credibility": "Maintained directly by the U.S. National Archives and Records Administration, the official federal custodian of America's founding constitutional records.",
     "metadataSource": "explicit-override"
   },
+  "https://www.archives.gov/founding-docs/declaration-transcript": {
+    "title": "The Declaration of Independence: Full Transcription",
+    "organization": "National Archives and Records Administration (NARA)",
+    "summary": "Primary U.S. government archival transcription of the July 4, 1776 Declaration of Independence establishing foundational natural-rights ideals.",
+    "credibility": "Primary U.S. government archival transcription of the July 4, 1776 Declaration of Independence establishing foundational natural-rights ideals.",
+    "metadataSource": "pack-authored"
+  },
   "https://www.archives.gov/research/catalog": {
     "title": "National Archives Catalog",
     "organization": "U.S. National Archives and Records Administration (NARA)",
@@ -9759,6 +9815,20 @@
     "credibility": "This peer-reviewed primary factorial experiment directly tests Kelley's consensus, distinctiveness, and consistency predictions and reports both canonical effects and departures from the idealized model.",
     "metadataSource": "pack-authored"
   },
+  "https://www.casas.org/product-overviews/assessments": {
+    "title": "Casas.Org Resource",
+    "organization": "casas.org",
+    "summary": "This casas.org resource addresses Casas.Org Resource. Open the source to review its complete scope, definitions, recommendations, examples, publication date, and stated limitations.",
+    "credibility": "casas.org is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
+    "metadataSource": "url-derived-reviewed-fallback"
+  },
+  "https://www.casas.org/product-overviews/curriculum-management-instruction/casas-competencies": {
+    "title": "CASAS Competencies and Content Standards Overview (STEPS & GOALS 2)",
+    "organization": "Comprehensive Adult Student Assessment Systems (CASAS)",
+    "summary": "Public competency catalog outlining real-world adult ESOL and ABE life-skill, reading, listening, and math domains.",
+    "credibility": "Public competency catalog outlining real-world adult ESOL and ABE life-skill, reading, listening, and math domains.",
+    "metadataSource": "pack-authored"
+  },
   "https://www.cdc.gov/act-early/about/developmental-monitoring-and-screening.html": {
     "title": "Developmental Monitoring and Screening",
     "organization": "Centers for Disease Control and Prevention",
@@ -9909,8 +9979,8 @@
   "https://www.cdc.gov/infection-control/hcp/basics/index.html": {
     "title": "CDC Infection Control Basics — Standard & Transmission-Based Precautions and PPE",
     "organization": "Centers for Disease Control and Prevention (CDC)",
-    "summary": "Official public federal healthcare & resident-safety reference published by Centers for Disease Control and Prevention (CDC).",
-    "credibility": "Official public federal healthcare & resident-safety reference published by Centers for Disease Control and Prevention (CDC).",
+    "summary": "National public-health clinical guideline covering hand hygiene, personal protective equipment sequences, and isolation controls.",
+    "credibility": "National public-health clinical guideline covering hand hygiene, personal protective equipment sequences, and isolation controls.",
     "metadataSource": "pack-authored"
   },
   "https://www.cdc.gov/infection-control/hcp/basics/standard-precautions.html": {
@@ -10548,6 +10618,13 @@
     "organization": "National Archives / Office of the Federal Register (eCFR)",
     "summary": "Official public federal HVAC/refrigerant compliance reference published by National Archives / Office of the Federal Register (eCFR).",
     "credibility": "Official public federal HVAC/refrigerant compliance reference published by National Archives / Office of the Federal Register (eCFR).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-G/part-483": {
+    "title": "Long-Term Care Facility Resident Rights (42 CFR Part 483)",
+    "organization": "Centers for Medicare and Medicaid Services (CMS)",
+    "summary": "Federal OBRA regulatory standard defining resident privacy, choice, freedom from restraints, and grievance protections.",
+    "credibility": "Federal OBRA regulatory standard defining resident privacy, choice, freedom from restraints, and grievance protections.",
     "metadataSource": "pack-authored"
   },
   "https://www.ecfr.gov/current/title-45/part-46/subpart-A": {
@@ -12065,6 +12142,48 @@
     "credibility": "Published by LSAC as the authoritative public overview of LSAT Reading Comprehension tasks. AlloFlow passages and comparative sets are independently authored and unofficial.",
     "metadataSource": "explicit-override"
   },
+  "https://www.maine.gov/dhhs/dlc/cna-registry": {
+    "title": "Maine Registry of Certified Nursing Assistants and Direct Care Workers",
+    "organization": "Maine Department of Health and Human Services (DHHS)",
+    "summary": "Official Maine state regulatory authority governing CNA training requirements, registry renewal, and scope-of-practice rules.",
+    "credibility": "Official Maine state regulatory authority governing CNA training requirements, registry renewal, and scope-of-practice rules.",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.maine.gov/dhhs/dlc/cna-registry/cna-information": {
+    "title": "Cna Information",
+    "organization": "maine.gov",
+    "summary": "This maine.gov resource addresses Cna Information. Open the source to review its complete scope, definitions, recommendations, examples, publication date, and stated limitations.",
+    "credibility": "maine.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
+    "metadataSource": "url-derived-reviewed-fallback"
+  },
+  "https://www.maine.gov/doe/learning/adulted": {
+    "title": "Maine Department of Education Office of Adult Education: High School Equivalency",
+    "organization": "Maine Department of Education",
+    "summary": "State public adult education portal supporting multilingual learners, civics instruction, English literacy, and naturalization readiness across Maine communities.",
+    "credibility": "State public adult education portal supporting multilingual learners, civics instruction, English literacy, and naturalization readiness across Maine communities.",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.maine.gov/doe/learning/adulted/collegetransitions": {
+    "title": "Maine Adult Education College Transitions Program Standards",
+    "organization": "Maine Department of Education Office of Adult Education",
+    "summary": "Official Maine adult-education guidance preparing adult learners to enter Southern Maine Community College and UMaine system credit courses.",
+    "credibility": "Official Maine adult-education guidance preparing adult learners to enter Southern Maine Community College and UMaine system credit courses.",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.maine.gov/sos/bmv/licenses/commercial.html": {
+    "title": "Maine Commercial Driver License (CDL) Manual",
+    "organization": "Maine Bureau of Motor Vehicles (BMV)",
+    "summary": "Official state commercial licensing guide covering Class B GVWR thresholds, pre-trip inspections, air brakes, and passenger endorsements.",
+    "credibility": "Official state commercial licensing guide covering Class B GVWR thresholds, pre-trip inspections, air brakes, and passenger endorsements.",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.maine.gov/sos/bmv/licenses/motorist-handbook.html": {
+    "title": "State of Maine Motorist Handbook and Study Guide",
+    "organization": "Maine Bureau of Motor Vehicles (Office of the Secretary of State)",
+    "summary": "Official Maine state manual defining Class C traffic signs, right-of-way, winter safety, school-bus stops, and hands-free laws.",
+    "credibility": "Official Maine state manual defining Class C traffic signs, right-of-way, winter safety, school-bus stops, and hands-free laws.",
+    "metadataSource": "pack-authored"
+  },
   "https://www.mba.com/exams/gmat-exam/about/data-insights": {
     "title": "GMAT Focus Edition Data Insights Overview",
     "organization": "Graduate Management Admission Council (GMAC)",
@@ -12907,6 +13026,13 @@
     "organization": "National Highway Traffic Safety Administration (NHTSA)",
     "summary": "Official public automotive certification, federal safety, emissions, or metrology reference published by National Highway Traffic Safety Administration (NHTSA).",
     "credibility": "Official public automotive certification, federal safety, emissions, or metrology reference published by National Highway Traffic Safety Administration (NHTSA).",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.nhtsa.gov/winter-driving-tips": {
+    "title": "Winter Driving Tips and Stopping Distance Safety",
+    "organization": "National Highway Traffic Safety Administration (NHTSA)",
+    "summary": "National highway safety resource explaining black ice traction, bridge deck freezing, skid recovery, and tire tread safety.",
+    "credibility": "National highway safety resource explaining black ice traction, bridge deck freezing, skid recovery, and tire tread safety.",
     "metadataSource": "pack-authored"
   },
   "https://www.nia.nih.gov/10-years-alzheimers-disease-and-related-dementias-research/advanced-understanding-dementia-risk": {
@@ -14440,6 +14566,34 @@
     "organization": "upress.umn.edu",
     "summary": "This is the current official documentation from the instrument owner, publisher, or originating academic team. It is a primary source for the instrument’s name, edition, purpose, structure, and intended use; it is not treated as independent evidence of comparative superiority.",
     "credibility": "upress.umn.edu is the primary publisher of this professional standard, framework, position, or practice resource. It is authoritative for the organization’s own guidance, but users should distinguish professional guidance from law, official test specifications, and independent empirical evidence.",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.uscis.gov/citizenship/find-study-materials-and-resources": {
+    "title": "Find Study Materials And Resources",
+    "organization": "uscis.gov",
+    "summary": "This uscis.gov resource addresses Find Study Materials And Resources. Open the source to review its complete scope, definitions, recommendations, examples, publication date, and stated limitations.",
+    "credibility": "uscis.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
+    "metadataSource": "url-derived-reviewed-fallback"
+  },
+  "https://www.uscis.gov/citizenship/learn-about-citizenship/the-naturalization-interview-and-test": {
+    "title": "The Naturalization Interview and Test | USCIS",
+    "organization": "uscis.gov",
+    "summary": "During your naturalization interview, a USCIS officer will ask you questions about your application and background. Unless you qualify for an exemption, you will also take a naturalization test which is made up of two components, an English and civics test.",
+    "credibility": "uscis.gov is the responsible government publisher, making this a primary source for its own regulations, guidance, data, or program materials. Verify the publication date, jurisdiction, and any later updates before applying it.",
+    "metadataSource": "page-metadata"
+  },
+  "https://www.uscis.gov/citizenship/learners/study-test": {
+    "title": "USCIS Citizenship Study Materials and Official Vocabulary Lists",
+    "organization": "U.S. Citizenship and Immigration Services (USCIS)",
+    "summary": "Official public-domain federal resource publishing civics study frameworks, reading and writing vocabulary lists, and 65/20 special-consideration guidelines.",
+    "credibility": "Official public-domain federal resource publishing civics study frameworks, reading and writing vocabulary lists, and 65/20 special-consideration guidelines.",
+    "metadataSource": "pack-authored"
+  },
+  "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2": {
+    "title": "USCIS Policy Manual, Volume 12, Part E, Chapter 2 · English and Civics Testing",
+    "organization": "U.S. Citizenship and Immigration Services (USCIS)",
+    "summary": "USCIS describes the English scoring criteria, civics test rules, special consideration and reexamination procedures.",
+    "credibility": "USCIS describes the English scoring criteria, civics test rules, special consideration and reexamination procedures.",
     "metadataSource": "pack-authored"
   },
   "https://www.usgs.gov/educational-resources": {

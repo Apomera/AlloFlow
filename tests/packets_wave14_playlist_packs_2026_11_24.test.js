@@ -524,8 +524,8 @@ describe('Wave 5A — #5 Static, CSP, A11y, US English, Contrast & siteBuild.pla
     const jsFiles = ['packet_playlist_builder.js', 'packets-playlist.js', 'packets_starter_packs.js', 'packets-packs.js'];
     const cssFiles = ['packets-playlist.css', 'packets-packs.css'];
     const pageSpecs = [
-      { file: 'packets-playlist.html', countWord: 'twenty-one', countNum: 21, feedbackHash: '#from-packets-playlist' },
-      { file: 'packets-packs.html', countWord: 'twenty-two', countNum: 22, feedbackHash: '#from-packets-packs' },
+      { file: 'packets-playlist.html', countWord: 'twenty-three', countNum: 23, feedbackHash: '#from-packets-playlist' },
+      { file: 'packets-packs.html', countWord: 'twenty-three', countNum: 23, feedbackHash: '#from-packets-packs' },
     ];
 
     for (const jf of jsFiles) {
@@ -560,7 +560,7 @@ describe('Wave 5A — #5 Static, CSP, A11y, US English, Contrast & siteBuild.pla
 
     for (const spec of pageSpecs) {
       const html = fs.readFileSync(path.join(ROOT, spec.file), 'utf8');
-      expect(html, `${spec.file} CSP`).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'");
+      expect(html, `${spec.file} CSP`).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'");
       expect(html, `${spec.file} British`).not.toMatch(BRITISH);
       expect(html, `${spec.file} Check a file`).not.toMatch(/Check a file/i);
       expect(html, `${spec.file} inline style/script/handlers`).not.toMatch(/<script(?![^>]*\bsrc=)|<style\b|\son[a-z]+\s*=|\sstyle\s*=|<form\b/i);

@@ -204,7 +204,8 @@ describe('M3: student math strings go through t()', () => {
   it('fills {params} in the English fallback', () => {
     const MathView = loadMathView({});
     const correct = MathView({ generatedContent: artifact, t: () => undefined, studentResponses: { r: { p: '27' } }, mathCheckResults: { r: { p: { checked: true, verdict: 'correct', score: 100, feedback: 'ok', hintsUsed: 2, xpAwarded: true, xpEarned: 5 } } } });
-    expect(text(correct)).toContain('-2 hints');
+    expect(text(correct)).toContain('Hints recorded · 2');
+    expect(text(correct)).not.toMatch(/-2 hints|\{count\}/);
     expect(text(correct)).toContain('+5 XP');
   });
 

@@ -332,7 +332,8 @@ describe('Optics feedback tools — AI grader, offline checklist, sleuth and qui
     expect(pass['Physics principle'], '"array" is not "ray", "imagined" is not "image"').toBe(false);
     const good = G.rubric('refraction', 'Because the water has a higher index, the light refracts toward the normal, as the diagram shows.');
     expect(good.criteria.every((c) => c.pass)).toBe(true);
-    expect(SRC).toContain("'Checklist: ' + (resp.score / 2) + ' of 5 parts present'");
+    // Went through the translator on 2026-12-26; still a count of parts, not a score.
+    expect(SRC).toContain("'Checklist: {value} of 5 parts present').replace('{value}', resp.score / 2)");
     expect(SRC).not.toContain("'Local rubric estimate: '");
   });
 

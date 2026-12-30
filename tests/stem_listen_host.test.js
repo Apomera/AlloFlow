@@ -2,6 +2,7 @@
 // mounted the way tests/stem_lab_teacher_split.test.js mounts it. STEM_LISTEN_HUB
 // points the suite at a hub copy; against the untouched base it fails.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -92,6 +93,7 @@ describe('the Listen toggle in the STEAM Lab header', () => {
     expect(host.querySelector('.stem-lab-actionbar [data-stem-more-item="narration"]')).toBeNull();
     expect(b.getAttribute('aria-label')).toBe('Listen');
     expect(b.textContent).toContain('Listen');
+    expect(b.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
     expect(b.getAttribute('aria-pressed')).toBe('false');
     expect(b.textContent).not.toContain('✓');
     expect(b.getAttribute('type')).toBe('button');
@@ -122,12 +124,26 @@ describe('the Listen toggle in the STEAM Lab header', () => {
     await click(listenBtn());
     expect(localStorage.getItem('alloflow_stem_listen')).toBe('on');
     expect(listenBtn().getAttribute('aria-pressed')).toBe('true');
-    expect(toasts.join(' ')).toContain('Alt+R');
+    const note = host.querySelector('[role=dialog] [data-stem-listen-notice]');
+    expect(note.querySelector('[role=note]').textContent).toContain('Alt+R');
+    expect(toasts.join(' ')).not.toContain('Alt+R');
+    const dismiss = note.querySelector('button');
+    expect(dismiss.getAttribute('aria-label')).toContain('Listen');
+    dismiss.focus();
+    await click(dismiss);
+    expect(document.activeElement).toBe(listenBtn());
+    expect(listenBtn().getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelector('[data-stem-listen-notice]')).toBeNull();
+    await click(listenBtn());
+    await click(listenBtn());
+    expect(host.querySelector('[data-stem-listen-notice]')).toBeTruthy();
+    await click(listenBtn());
+    expect(host.querySelector('[data-stem-listen-notice]')).toBeNull();
     expect(localStorage.getItem('alloflow_canvas_narrate')).toBeNull();
   });
   it('the keyboard help lists the shortcut', () => {
     const src = readFileSync(HUB, 'utf8');
-    const help = src.slice(src.indexOf('// ── Keyboard Help Panel ──'), src.indexOf('// ═══ XP Progress Overlay Panel ═══'));
+    const help = sliceBetween(src, '// ── Keyboard Help Panel ──', '// ═══ XP Progress Overlay Panel ═══');
     expect(help).toContain('"Alt+R"');
     expect(help).toContain('_listenHint');
   });

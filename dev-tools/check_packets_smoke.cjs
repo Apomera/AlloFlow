@@ -131,6 +131,21 @@ async function makeFiles() {
   out.selToolkit = SEL.buildSelPacket({ loader, lesson: SEL.lessonFromSel({ loader, title: 'Smoke SEL toolkit', blocks: SEL.mixedDefaultBlocks() }) }).html;
   const MC = require(path.join(ROOT, 'packets_main_app_compiler.js'));
   out.compiledActivity = MC.compileActivityPacket({ loader, artifact: MC.samples()[0].artifact }).html;
+  // 2026-12-23: Grades 6-12 secondary literacy builders added to permanent smoke gate.
+  const CPBank = require(path.join(ROOT, 'packets_comp_passages.js'));
+  const CP = require(path.join(ROOT, 'packet_comprehension_builder.js'));
+  const cpP = CPBank.passages()[0];
+  out.comprehension = CP.buildHtml({ loader, title: 'Smoke comprehension', mode: 'practice', passage: cpP, passages: [cpP], passageId: cpP.id, readAloud: true }).html;
+  const GRBank = require(path.join(ROOT, 'packets_grammar_bank.js'));
+  const GR = require(path.join(ROOT, 'packet_grammar_builder.js'));
+  const grU = GRBank.units()[0];
+  out.grammar = GR.buildHtml({ loader, title: 'Smoke grammar', mode: 'practice', unit: grU, unitId: grU.id, readAloud: true }).html;
+  const MPBank = require(path.join(ROOT, 'packets_morphology_bank.js'));
+  const MORPH = require(path.join(ROOT, 'packet_morphology_builder.js'));
+  const mpS = MPBank.sets()[0];
+  out.morphology = MORPH.buildHtml({ loader, title: 'Smoke morphology', mode: 'practice', set: mpS, setId: mpS.id, readAloud: true }).html;
+  const HSP = require(path.join(ROOT, 'packet_hs_placement_builder.js'));
+  out.hsPlacement = HSP.buildHtml({ loader, title: 'Smoke 6-12 placement' }).html;
   try {
     const tool = require(path.join(ROOT, 'dev-tools/make_word_sounds_packet.cjs'));
     const parts = tool.loadParts();
@@ -265,7 +280,8 @@ async function main() {
       const url = await maker.evaluate((text) => URL.createObjectURL(new Blob([text], { type: 'text/html' })), html);
       page = await context.newPage();
       await page.goto(base + 'packets-try.html#' + url, { waitUntil: 'load' });
-      await page.waitForTimeout(2000);
+      try { await page.waitForSelector('iframe', { state: 'attached', timeout: 10000 }); } catch (_) {}
+      await page.waitForTimeout(800);
       const tryFrame = page.frames().find((f) => f !== page.mainFrame());
       if (tryFrame) await runs(page, tryFrame, 'in Try it'); else check('file ' + kind + ' in Try it', false, 'no frame');
       await page.close();

@@ -3925,9 +3925,13 @@ window.SelHub = window.SelHub || {
                 backgroundColor: th.surface, border: '1px solid ' + th.border, color: th.ink
               }
             },
-              h('h4', { style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: th.ink } },
-                __alloT('sel.conflict.coach_title', 'Offline Calm-Down & I-Statement Coach')
-              ),
+              h('details', { 'data-cfl-offline-coach-details': 'true' },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: th.ink } },
+                  h('h4', { style: { display: 'inline', margin: 0, fontSize: 15, fontWeight: 800, color: th.ink } },
+                    __alloT('sel.conflict.coach_title', 'Offline Calm-Down & I-Statement Coach')
+                  )
+                ),
+                h('div', { style: { marginTop: 8 } },
               h('p', { style: { margin: '0 0 12px', fontSize: 12, lineHeight: 1.5, color: th.muted } },
                 __alloT('sel.conflict.coach_sub', 'Draft what you want to say after cooling down. Runs 100% locally with zero internet or AI calls and checks for clear feelings, specific moments, non-blaming phrasing, and a doable next step.')
               ),
@@ -4030,6 +4034,8 @@ window.SelHub = window.SelHub || {
                   h('strong', null, __alloT('sel.conflict.coach_starter_lbl', 'Starter frame: ')), co.result.reframeStarter
                 ),
                 h('p', { style: { margin: 0, fontSize: 11, color: th.muted, fontStyle: 'italic' } }, co.result.coolDownCue)
+              )
+              )
               )
             );
           })()
@@ -5046,15 +5052,21 @@ window.SelHub = window.SelHub || {
           _cflToast(msg, 'warning');
         };
         var fallbackCopy = function() {
+          var prevFocus = document.activeElement;
+          var ta = null;
           var ok = false;
           try {
-            var ta = document.createElement('textarea');
-            ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true');
+            ta = document.createElement('textarea');
+            ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.tabIndex = -1;
             ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
             document.body.appendChild(ta); ta.select();
             ok = !!(document.execCommand && document.execCommand('copy'));
-            document.body.removeChild(ta);
-          } catch (_) { ok = false; }
+          } catch (_) {
+            ok = false;
+          } finally {
+            if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+            try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true }); } catch (_f) { try { prevFocus.focus(); } catch (_f2) {} }
+          }
           if (ok) okFn(); else errFn();
         };
         if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') {

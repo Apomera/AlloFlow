@@ -149,6 +149,7 @@ describe('Wave 68B & 68C — SEL Hub Crisis Screening & Shared-Device FERPA Isol
     window.__alloflowSelSnapshots = null;
     window.__alloflowStudentArtifacts = null;
     window.__alloflowSelEngagement = null;
+    window.__alloflowSelToolData = null;
     window.__alloSelHubPendingTool = null;
     window.__alloStudentView = false;
     window.__alloQrStudentMode = false;
@@ -199,6 +200,48 @@ describe('Wave 68B & 68C — SEL Hub Crisis Screening & Shared-Device FERPA Isol
     expect(hrefs).toContain('sms:988');
     expect(hrefs).toContain('sms:741741?&body=HOME');
     expect(flags.some((f) => f.source === 'sel_hub_search' && f.severity === 'critical')).toBe(true);
+  });
+
+  it('opens the student project station, resumes it from the session and leaves the teacher library intact', async () => {
+    const key = 'alloflow_sel_stations';
+    const teacher = [{ id: 'library', name: 'Teacher library', tools: ['journal'], quests: [] }];
+    const assigned = [{ id: 'assignment', name: 'Assigned station', tools: ['journal'],
+      quests: [{ qid: 'step', type: 'manualComplete', label: 'Notice a feeling', params: {} }] }];
+    const guide = () => host.querySelector('#sel-active-station-guide');
+    localStorage.setItem(key, JSON.stringify(teacher));
+    window.__alloflowSelStations = assigned;
+    window.__alloflowSelProgress = { assignment: { step: { complete: true } } };
+    window.__alloflowSelEngagement = { streak: { count: 4, longest: 4 }, toolUsage: {} };
+    window.__alloflowSelSnapshots = [{ id: 'reflection', toolId: 'journal' }];
+    window.__alloflowSelToolData = { journal: { title: 'Earlier work' } };
+    window.__alloSelHubPendingTool = { stationId: 'assignment', toolId: '', label: '', at: Date.now() };
+    await mountHub({ isTeacherMode: false });
+    expect(guide()?.getAttribute('aria-label')).toContain('Assigned station');
+    expect(JSON.parse(localStorage.getItem(key))).toEqual(teacher);
+    expect(JSON.parse(sessionStorage.getItem(key))).toEqual(assigned);
+    await act(async () => root.unmount());
+    host.remove();
+    window.__alloflowSelStations = null;
+    await mountHub({ isTeacherMode: false });
+    expect(guide()?.getAttribute('aria-label')).toContain('Assigned station');
+    expect(window.__alloflowSelStations).toEqual(assigned);
+
+    await act(async () => {
+      // A shorter project has no station or previous learner's activity.
+      for (const [slot, event] of [['Stations', 'stations'], ['Progress', 'progress'], ['Snapshots', 'snapshots'],
+        ['ToolData', 'tooldata'], ['Engagement', 'engagement']]) {
+        window['__alloflowSel' + slot] = null;
+        window.dispatchEvent(new CustomEvent('alloflow-sel-' + event + '-restored'));
+      }
+    });
+    expect(guide()).toBeNull();
+    expect(window.__alloflowSelStations).toEqual([]);
+    expect(window.__alloflowSelProgress).toEqual({});
+    expect(window.__alloflowSelSnapshots).toEqual([]);
+    expect(window.__alloflowSelToolData).toEqual({});
+    expect(window.__alloflowSelEngagement).toMatchObject({ streak: { count: 0 }, toolUsage: {} });
+    expect(JSON.parse(localStorage.getItem(key))).toEqual(teacher);
+    expect(sessionStorage.getItem('alloflow_sel_active_station')).toBeNull();
   });
 
   it('SEL Station freeResponse enforces trimmed length, screens crisis disclosures, and keeps student progress out of global localStorage', async () => {

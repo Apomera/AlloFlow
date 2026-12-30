@@ -141,7 +141,8 @@ describe('host handleLaunchORF renders the passage, not [object Object]', () => 
 
   function runLaunch(bank, grade, form) {
     const fnSrc = extractConstFn(anti, 'handleLaunchORF');
-    let content = null;
+    let content = { type: 'quiz', data: 'unrelated previous lesson', _artifactInstanceId: 'artifact-oldlesson' };
+    let status, view;
     const toasts = [];
     // eslint-disable-next-line no-new-func
     const launch = new Function(...PARAMS, fnSrc + ' return handleLaunchORF;')(
@@ -149,19 +150,24 @@ describe('host handleLaunchORF renders the passage, not [object Object]', () => 
       (msg, level) => toasts.push({ msg, level }),
       () => '',
       () => {}, () => {}, () => {},
-      (updater) => { content = typeof updater === 'function' ? updater(null) : updater; },
-      () => {}, () => {}, () => {}, () => {},
+      (updater) => { content = typeof updater === 'function' ? updater(content) : updater; },
+      () => {}, (value) => { status = value; }, () => {}, (value) => { view = value; },
     );
     launch(grade, form);
-    return { content, toasts };
+    return { content, toasts, status, view };
   }
 
   it('the shipped JSON shape (array holding one passage object) becomes plain text', () => {
     const bank = { '2': { A: [{ grade: '2', title: 'The Garden', wordCount: 5, text: 'a b c d e' }] } };
-    const { content } = runLaunch(bank, '2', 'A');
+    const { content, status, view } = runLaunch(bank, '2', 'A');
     expect(content).not.toBeNull();
     expect(content.text).toBe('a b c d e');
     expect(content.sourceText).toBe('a b c d e');
+    expect(content.data).toBe(content.text);
+    expect(content.type).toBe('simplified');
+    expect(content._artifactInstanceId).toBeUndefined();
+    expect(view).toBe('simplified');
+    expect(status).toBe('idle');
     expect(content.isScreeningORF).toBe(true);
   });
 
@@ -174,7 +180,14 @@ describe('host handleLaunchORF renders the passage, not [object Object]', () => 
   it('a malformed entry refuses with a toast instead of loading garbage', () => {
     const bank = { '2': { A: [{ title: 'No text here' }] } };
     const { content, toasts } = runLaunch(bank, '2', 'A');
-    expect(content).toBeNull();
+    expect(content.data).toBe('unrelated previous lesson');
+    expect(toasts.some(x => x.level === 'warning')).toBe(true);
+  });
+
+  it('keeps the current lesson if the passage bank is not loaded', () => {
+    const { content, toasts, view } = runLaunch(null, '2', 'A');
+    expect(content.data).toBe('unrelated previous lesson');
+    expect(view).toBeUndefined();
     expect(toasts.some(x => x.level === 'warning')).toBe(true);
   });
 });

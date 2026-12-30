@@ -14,6 +14,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -135,7 +136,7 @@ describe('Wave 143: Cornell/CER Check Guards & RTL Cues, Playlist Stage Check Ba
     // 1. Practice Cornell Notes includes cue-word RTL sub-labels inside the table, Arabic directions, & worked examples
     const pracCorn = docx.buildCornellNotesDocx(cornellModel, { zip, mode: 'practice' });
     const pracCornXml = listZipEntries(pracCorn.bytes)['word/document.xml'].toString('utf8');
-    const cueTableXml = pracCornXml.slice(pracCornXml.indexOf('Cues &amp; Key Words'));
+    const cueTableXml = pracCornXml.slice(indexOfOrThrow(pracCornXml, 'Cues &amp; Key Words'));
     expect(cueTableXml).toContain('h\u00e1bitat');
     expect(cueTableXml).toContain('\u0645\u0648\u0637\u0646');
     expect(cueTableXml).toContain('\u0647\u062c\u0631\u0629');
@@ -147,7 +148,7 @@ describe('Wave 143: Cornell/CER Check Guards & RTL Cues, Playlist Stage Check Ba
     // 2. Check ('probe') Cornell Notes keeps opt-in UI directions while stripping glossary, cue sub-labels, and worked examples
     const chkCorn = docx.buildCornellNotesDocx(cornellModel, { zip, mode: 'probe' });
     const chkCornXml = listZipEntries(chkCorn.bytes)['word/document.xml'].toString('utf8');
-    const chkCueTable = chkCornXml.slice(chkCornXml.indexOf('Cues &amp; Key Words'));
+    const chkCueTable = chkCornXml.slice(indexOfOrThrow(chkCornXml, 'Cues &amp; Key Words'));
     expect(chkCornXml).toContain('Directions (Arabic)');
     expect(chkCornXml).not.toContain('\u0645\u0648\u0637\u0646');
     expect(chkCornXml).not.toContain('h\u00e1bitat');

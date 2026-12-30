@@ -24,7 +24,7 @@ function mount(overrides = {}) {
   const props = glossaryMediaProps({ ErrorBoundary: ({ children }) => children, setGlossarySort: vi.fn(), glossarySort: 'lesson', ...overrides });
   act(() => root.render(React.createElement(window.AlloModules.GlossaryView, props)));
   cleanups.push(() => { act(() => root.unmount()); container.remove(); });
-  return { container, props, section: container.querySelector('section[aria-label="glossary.title"]') };
+  return { container, props, section: container.querySelector('section[aria-label="Glossary"]') };
 }
 const click = (el) => { expect(el, 'element to click').toBeTruthy(); act(() => el.click()); };
 const toolsToggle = (view) => view.container.querySelector('[data-glossary-tools-toggle]');
@@ -35,11 +35,11 @@ const name = (el) => el.getAttribute('data-help-key') || el.getAttribute('aria-l
 const visibleNames = (view) => new Set(controls(view.section).filter(shown).map(name));
 
 describe('compact glossary toolbar', () => {
-  it('puts search, sort and the Tools toggle in one row, in reading order', () => {
+  it('puts search, sort, Edit, Tools, and Present & Export in one row, in reading order', () => {
     const view = mount();
     const row = view.section.querySelector('[data-glossary-compact-toolbar]');
     const items = [...row.children];
-    expect(items.map((el) => el.getAttribute('data-help-key') || el.getAttribute('role') || (el.hasAttribute('data-glossary-sort') ? 'sort' : el.hasAttribute('data-glossary-tools-toggle') ? 'tools' : el.hasAttribute('data-glossary-export-toggle') ? 'exports' : el.tagName))).toEqual(['glossary_search', 'sort', 'tools', 'exports']);
+    expect(items.map((el) => el.getAttribute('data-help-key') || el.getAttribute('role') || (el.hasAttribute('data-glossary-sort') ? 'sort' : el.hasAttribute('data-glossary-tools-toggle') ? 'tools' : el.hasAttribute('data-glossary-export-toggle') ? 'exports' : el.tagName))).toEqual(['glossary_search', 'sort', 'glossary_edit', 'tools', 'exports']);
     for (const el of controls(row).filter(shown)) expect(el.className.includes('min-h-11'), name(el) + ' is 44 px tall').toBe(true);
   });
 
@@ -50,6 +50,20 @@ describe('compact glossary toolbar', () => {
     expect(wrapper.firstElementChild.hasAttribute('data-glossary-skip')).toBe(true);
     expect(view.section.parentElement).toBe(wrapper);
     expect(view.container.querySelector('button, input, select, a[href], [tabindex="0"]').hasAttribute('data-glossary-skip')).toBe(true);
+  });
+
+  it.each([true, false])('skips to the first word in this glossary even when another is mounted (teacher %s)', isTeacherMode => {
+    const other = mount().container.querySelector('[data-glossary-word-list]');
+    const { container } = mount({ isTeacherMode });
+    const list = container.querySelector('[data-glossary-word-list]');
+    list.scrollIntoView = vi.fn();
+    const focus = vi.spyOn(list, 'focus');
+    click(container.querySelector('[data-glossary-skip]'));
+    expect(document.activeElement).toBe(list);
+    expect(document.activeElement).not.toBe(other);
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(list.scrollIntoView).toHaveBeenCalledWith({ block: 'start', inline: 'nearest', behavior: 'instant' });
+    expect(container.querySelector('[data-glossary-toolbar]').hasAttribute('data-glossary-teacher')).toBe(isTeacherMode);
   });
 
   it('gives the teacher a small vocabulary-type menu beside the word count', () => {
@@ -156,10 +170,11 @@ describe('Tools disclosure', () => {
     click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(shown(region(view))).toBe(true);
-    for (const selector of ['#glossary-study-tools-title', '[data-help-key="glossary_standard_flashcards"]', '[data-help-key="glossary_language_flashcards"]', '[aria-controls="glossary-games-tools"]', '[data-help-key="glossary_edit"]', '[aria-controls="glossary-teacher-tools"]', '[data-glossary-udl-goal]']) {
+    for (const selector of ['#glossary-study-tools-title', '[data-help-key="glossary_standard_flashcards"]', '[data-help-key="glossary_language_flashcards"]', '[aria-controls="glossary-games-tools"]', '[aria-controls="glossary-teacher-tools"]', '[data-glossary-udl-goal]']) {
       const el = region(view).querySelector(selector);
       expect(el && shown(el), selector).toBe(true);
     }
+    expect(shown(view.section.querySelector('[data-help-key="glossary_edit"]'))).toBe(true);
   });
 
   it('closing it also closes the game and teacher panels', () => {
@@ -185,7 +200,7 @@ describe('Tools disclosure', () => {
     };
     const first = mount();
     const level0 = visibleNames(first);
-    for (const key of ['glossary.search_placeholder', 'glossary_filter_all', 'Tools']) expect(level0.has(key), key).toBe(true);
+    for (const key of ['Search terms...', 'glossary_filter_all', 'Tools']) expect(level0.has(key), key).toBe(true);
     expect([...first.section.querySelectorAll('select')].filter(shown)).toHaveLength(2);
     click(toolsToggle(first));
     const level1 = visibleNames(first);
@@ -205,6 +220,46 @@ describe('Tools disclosure', () => {
     expect(games.has('glossary_word_search')).toBe(true);
     expect(teacher.has('glossary_export_standard')).toBe(false);
     expect(exports.has('glossary_export_standard')).toBe(true);
+  });
+
+  it('keeps a teacher glossary usable while translations are missing and accepts a translated goal', () => {
+    const offline = mount({ t: () => undefined });
+    expect(offline.section.getAttribute('aria-label')).toBe('Glossary');
+    expect(offline.section.querySelector('input[type="search"]').getAttribute('aria-label')).toBe('Search terms...');
+    click(toolsToggle(offline));
+    expect(region(offline).querySelector('[data-glossary-udl-goal]').textContent)
+      .toContain('UDL Goal: Providing options for language and symbols.');
+    expect(region(offline).querySelector('[data-help-key="glossary_standard_flashcards"]').textContent).toContain('Standard Deck');
+    expect(offline.container.querySelector('[data-glossary-word-list]').textContent).toContain('Leaf');
+    const translated = mount({ t: key => ({
+      'simplified.udl_goal': 'Meta DUA: Ayuda para leer.',
+      'glossary.udl_goal_desc': 'Palabras y símbolos.',
+      'flashcards.launch_standard': 'Tarjetas',
+    })[key] });
+    click(toolsToggle(translated));
+    expect(region(translated).querySelector('[data-glossary-udl-goal]').textContent).toBe('Meta DUA: Palabras y símbolos.');
+    expect(region(translated).querySelector('[data-help-key="glossary_standard_flashcards"]').textContent).toContain('Tarjetas');
+  });
+
+  it.each([
+    ['standard', false, 'Standard Deck', 'Not rated'],
+    ['standard', true, 'Standard Deck', 'Not checked'],
+    ['language', true, 'French Deck', 'Not checked'],
+  ])('names the %s deck and its buttons without language files (quiz %s)', (mode, quiz, title, pending) => {
+    const view = mount({
+      t: () => undefined, isTeacherMode: false, isInteractiveFlashcards: true,
+      isFlashcardQuizMode: quiz, flashcardMode: mode, flashcardLang: 'French',
+    });
+    const dialog = view.container.querySelector('[role="dialog"]');
+    expect(dialog.getAttribute('aria-label')).toBe(title);
+    expect(dialog.querySelector('button[aria-label="Close"]')).toBeTruthy();
+    expect(dialog.querySelector('[data-flashcard-progress-dots] button').getAttribute('aria-label'))
+      .toBe('Progress 1: Leaf, ' + pending);
+    for (const button of dialog.querySelectorAll('button')) {
+      const label = button.getAttribute('aria-label') || button.textContent.trim() || button.title;
+      expect(label, button.outerHTML.slice(0, 100)).toBeTruthy();
+      expect(label).not.toMatch(/undefined|\{lang\}/);
+    }
   });
 
   it('students get a Practice toggle without the teacher controls', () => {

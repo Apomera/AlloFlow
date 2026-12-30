@@ -191,7 +191,7 @@
         'aria-label': _sT('sel.safety.consent_aria', 'I understand the safety guidelines'),
         style: { minHeight: '44px', padding: '12px 32px', background: _isContrast ? '#ffff00' : '#2563eb', color: _isContrast ? '#000000' : '#fff', border: _isContrast ? '2px solid #ffff00' : 'none', borderRadius: '10px', fontWeight: 700, fontSize: '14px', cursor: 'pointer', touchAction: 'manipulation', boxShadow: _isContrast ? 'none' : '0 2px 8px rgba(37,99,235,0.3)' }
       }, isYoung ? _sT('sel.safety.consent_btn_young', 'I Understand \u2014 Let\u2019s Talk') : _sT('sel.safety.consent_btn', 'I Understand the Guidelines')),
-      h('p', { style: { fontSize: '11px', color: _isContrast ? '#ffff00' : '#475569', marginTop: '10px' } }, _sT('sel.safety.consent_once', 'This appears once per session for your awareness.'))
+      h('p', { style: { fontSize: '0.75rem', color: _isContrast ? '#ffff00' : '#475569', marginTop: '10px' } }, _sT('sel.safety.consent_once', 'This appears once per session for your awareness.'))
     );
   };
 
@@ -670,7 +670,7 @@
     var flags = (window.SelHub && window.SelHub._themeFlags) || {};
     var ink = flags.isContrast ? '#ffff00' : (flags.isDark !== false ? '#cbd5e1' : '#475569');   // shell is dark by default
     return h('p', {
-      style: { fontSize: '11px', color: ink, margin: '4px 0 0', lineHeight: 1.5 }
+      style: { fontSize: '0.75rem', color: ink, margin: '4px 0 0', lineHeight: 1.5 }
     }, body);
   };
 
@@ -795,12 +795,17 @@
       var a = document.createElement('a');
       a.href = url;
       a.download = _sanitizePrintFilename(filename, 'alloflow-sel-document.html');
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function() {
-        try { URL.revokeObjectURL(url); } catch (_) {}
-        try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
-      }, 1500);
+      var okD = false;
+      try {
+        document.body.appendChild(a);
+        a.click();
+        okD = true;
+      } finally {
+        setTimeout(function() {
+          try { URL.revokeObjectURL(url); } catch (_) {}
+          try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
+        }, okD ? 1500 : 0);
+      }
       return true;
     } catch (_) {
       return false;
@@ -1127,12 +1132,17 @@
       var dd = String(d.getDate()).padStart(2, '0');
       a.href = url;
       a.download = 'CONFIDENTIAL-my-note-' + yyyy + '-' + mm + '-' + dd + '.json';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function() {
-        try { URL.revokeObjectURL(url); } catch (_) {}
-        try { a.parentNode && a.parentNode.removeChild(a); } catch (_) {}
-      }, 1500);
+      var okD = false;
+      try {
+        document.body.appendChild(a);
+        a.click();
+        okD = true;
+      } finally {
+        setTimeout(function() {
+          try { URL.revokeObjectURL(url); } catch (_) {}
+          try { a.parentNode && a.parentNode.removeChild(a); } catch (_) {}
+        }, okD ? 1500 : 0);
+      }
       _showPrintPopupAlert(_sT('sel.safety.note_downloaded', 'Saved a private copy of your note to this device.'));
     } catch (e) {
       _showPrintPopupAlert(_sT('sel.safety.note_download_failed', 'Could not save your note file. Please tell a trusted adult or call/text 988 if you need help right now.'));

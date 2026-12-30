@@ -3,6 +3,47 @@
 // handleGeneratePOSData, handleMasteryGrading, formatInteractiveText,
 // handleCheckLevel.
 
+function _ensurePhaseNA11yCss() {
+    if (typeof document === 'undefined' || !document || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-phase-n-a11y-css')) return;
+    const st = document.createElement('style');
+    st.id = 'allo-phase-n-a11y-css';
+    st.textContent =
+        'a[href^="#allo-doc-"]:focus-visible,.allo-phase-n-link:focus-visible{outline:3px solid #4f46e5 !important;outline-offset:2px !important;}' +
+        '@media (prefers-reduced-motion: reduce){a[href^="#allo-doc-"],.allo-phase-n-link{animation-duration:0.01ms !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}' +
+        '@media (forced-colors: active){a[href^="#allo-doc-"],.allo-phase-n-link{color:LinkText !important;text-decoration:underline !important;}a[href^="#allo-doc-"]:focus-visible,.allo-phase-n-link:focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important;}}';
+    document.head.appendChild(st);
+}
+_ensurePhaseNA11yCss();
+
+function _announcePhaseNStatus(message) {
+    const clean = String(message == null ? '' : message).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 240);
+    if (!clean) return '';
+    try {
+        if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') {
+            window.announceToSR(clean);
+        }
+    } catch (_) {}
+    try {
+        if (typeof document !== 'undefined' && document && document.body && typeof document.createElement === 'function') {
+            let region = document.getElementById('allo-phase-n-status');
+            if (!region) {
+                region = document.createElement('div');
+                region.id = 'allo-phase-n-status';
+                region.setAttribute('role', 'status');
+                region.setAttribute('aria-live', 'polite');
+                region.setAttribute('aria-atomic', 'true');
+                region.setAttribute('data-allo-phase-n-status', 'true');
+                region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+                document.body.appendChild(region);
+            }
+            region.textContent = '';
+            region.textContent = clean;
+        }
+    } catch (_) {}
+    return clean;
+}
+
 const _phaseNBlockedKey = (key) => key === '__proto__' || key === 'constructor' || key === 'prototype';
 
 const _phaseNSafeJsonParse = (raw) => {
@@ -125,7 +166,12 @@ const addGlossaryTerm = async (rawWord, deps, quick = false) => {
     if (origin && !begin) throw new Error('Glossary helpers are not loaded. Reload and retry.');
     const task = origin ? begin(safeDeps, null, [], 'add:' + word.toLocaleLowerCase(), origin) : null;
     const invocationId = generatedContent?.id;
-    const visible = () => typeof safeDeps.getGlossaryLive !== 'function' || safeDeps.getGlossaryLive().resource?.id === invocationId;
+    const invocationInstanceId = generatedContent?._artifactInstanceId || '';
+    const visible = () => {
+        if (typeof safeDeps.getGlossaryLive !== 'function') return true;
+        const resource = safeDeps.getGlossaryLive().resource;
+        return resource?.id === invocationId && (resource?._artifactInstanceId || '') === invocationInstanceId;
+    };
     const current = () => !task || task.isCurrent();
     if (typeof setIsAddingTerm === 'function') setIsAddingTerm(true);
     try {
@@ -205,19 +251,24 @@ const addGlossaryTerm = async (rawWord, deps, quick = false) => {
         }
         if (visible()) {
             if (!quick && typeof setNewGlossaryTerm === 'function') setNewGlossaryTerm(previous => previous === rawWord ? '' : previous);
-            if (typeof addToast === 'function') addToast(tr('glossary.actions.added_term', 'Added term: ' + newTermItem.term, { term: newTermItem.term }), 'success');
+            const addedMsg = tr('glossary.actions.added_term', 'Added term: ' + newTermItem.term, { term: newTermItem.term });
+            if (typeof addToast === 'function') addToast(addedMsg, 'success');
+            _announcePhaseNStatus(addedMsg);
         }
         return true;
     } catch (error) {
         if (current() && visible()) {
             if (typeof warnLog === 'function') warnLog('Glossary add failed:', error);
-            if (typeof addToast === 'function') addToast(tr('glossary.actions.add_failed', 'Unable to add term right now.'), 'error');
+            const failMsg = tr('glossary.actions.add_failed', 'Unable to add term right now.');
+            if (typeof addToast === 'function') addToast(failMsg, 'error');
+            _announcePhaseNStatus(failMsg);
         }
         return false;
     } finally {
         task?.finish();
         const pendingAdd = safeDeps.glossaryTaskRegistry && [...safeDeps.glossaryTaskRegistry.values()].some(token =>
-            !token.finished && !token.controller.signal.aborted && token.invocationId === invocationId && token.channel.startsWith('add:'));
+            !token.finished && !token.controller.signal.aborted && token.invocationId === invocationId
+            && (token.invocationInstanceId || '') === invocationInstanceId && token.channel.startsWith('add:'));
         if (visible() && (!task || task.isOwner()) && !pendingAdd && typeof setIsAddingTerm === 'function') setIsAddingTerm(false);
     }
 };
@@ -397,7 +448,10 @@ const handleGeneratePOSData = async (deps) => {
     if (generatedContent.posEnriched) return;
     if (isAnalyzingPos) return;
     const targetId = generatedContent.id;
-    const notify = (msg, kind) => { if (typeof addToast === 'function') addToast(msg, kind); };
+    const notify = (msg, kind) => {
+        if (typeof addToast === 'function') addToast(msg, kind);
+        _announcePhaseNStatus(msg);
+    };
     const tr = (key, fallback) => { const v = typeof t === 'function' ? t(key) : undefined; return typeof v === 'string' && v && v !== key ? v : fallback; };
     const commitUpdated = (updated) => {
         if (typeof setGeneratedContent === 'function') {
@@ -1032,6 +1086,7 @@ const handleMasteryGrading = async (text, rubric, topic, draftCount = 1, deps) =
           throw new Error(typeof t === 'function' ? t('process.grading_error') : 'Grading failed.');
       }
       const locked = masteryLockScoreAndBreakdown(gradingData, { draftText: text, sourceText: lessonSourceText });
+      _announcePhaseNStatus('Mastery grading complete. Score: ' + locked.score + '%.');
       return {
           status: locked.status,
           score: locked.score,
@@ -1068,12 +1123,32 @@ const formatInteractiveText = (text, isCloze = false, isDarkBg = false, deps, in
   const { gradeLevel, leveledTextLanguage, currentUiLanguage, selectedLanguages, studentInterests, sourceTopic, inputText, history, generatedContent, apiKey, standardsInput, targetStandards, dokLevel, isLineFocusMode, clozeInstanceSet, glossaryDefinitionLevel, glossaryImageStyle, newGlossaryTerm, isAutoFillMode, isShowMeMode, autoRemoveWords, creativeMode, enableEmojiInline, useEmojis, isAnalyzingPos, focusMode, latestGlossary, toFocusText, alloBotRef, setGeneratedContent, setHistory, setError, setIsProcessing, setGenerationStep, setNewGlossaryTerm, setClozeInstanceSet, setGlossaryHealthIssues, setIsCheckingGlossaryHealth, setMasteryResult, setIsGradingMastery, setIsCheckingLevel, setLevelCheckResult, setIsGeneratingPOS, setIsAnalyzingPos, setIsAddingTerm, addToast, t, warnLog, debugLog, callGemini, callGeminiVision, callImagen, callGeminiImageEdit, cleanJson, safeJsonParse, sanitizeTruncatedCitations, normalizeResourceLinks, highlightGlossaryTerms, repairGeneratedText, getReadableContent, extractSourceTextForProcessing, calculateReadability, countWords, playSound, handleScoreUpdate, getDefaultTitle, parseTaggedContent, chunkText, _stripForImmersive, validateDraftQuality, RELEVANCE_GATE_PROMPT, ClozeInput, MathSymbol } = safeDeps;
   try { if (typeof window !== 'undefined' && window._DEBUG_PHASE_N) console.log("[PhaseN] formatInteractiveText fired"); } catch(_) {}
       if (typeof text !== 'string' || !text) return null;
-      // Inline math needs non-space inside both dollars and no digit after the
-      // closing one, so "Sam had $5 and spent $3" stays money, not math.
-      const parts = text.split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\*\*\*[^*\n]+?\*\*\*|\*\*.*?\*\*|\*[^*\n]+?\*|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
+      // Inline math stays on one line, requires non-space inside both dollars,
+      // and rejects currency/prose spans like "$15 ($USD)" or "$5 and $3".
+      const _isInlineMathToken = (token) => {
+          if (typeof token !== 'string' || token.length < 3) return false;
+          if (token.startsWith('$$') && token.endsWith('$$') && token.length > 4) return true;
+          if (!(token.startsWith('$') && token.endsWith('$'))) return false;
+          const body = token.slice(1, -1);
+          if (!body || /^\s|\s$/.test(body) || /\n/.test(body)) return false;
+          if (!/\\[a-zA-Z]+/.test(body)) {
+              if (/^\d[\d,]*(?:\.\d+)?(?:[,;:]?\s+[A-Za-z(]|\/$)/.test(body)) return false;
+              const words = body.match(/[A-Za-z]{2,}/g) || [];
+              if (words.length >= 4) return false;
+              let depth = 0;
+              for (let idx = 0; idx < body.length; idx++) {
+                  if (body[idx] === '(') depth++;
+                  else if (body[idx] === ')') depth--;
+                  if (depth < 0) return false;
+              }
+              if (depth !== 0) return false;
+          }
+          return true;
+      };
+      const parts = text.split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?!\d[\d,]*(?:\.\d{1,2})?(?:[,;:]?\s+[A-Za-z(]|\/\$))(?=\S)[^$\n]*?\S\$(?!\d)|\*\*\*[^*\n]+?\*\*\*|\*\*.*?\*\*|\*[^*\n]+?\*|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
       return parts.filter(p => p != null).map((part, i) => {
           if (/^\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]$/.test(part)) return <React.Fragment key={i}>{part.slice(1)}</React.Fragment>;
-          if ((part.startsWith('$') && part.endsWith('$')) || (part.startsWith('$$') && part.endsWith('$$'))) {
+          if (_isInlineMathToken(part)) {
                return <React.Fragment key={i}><MathSymbol text={part} /></React.Fragment>;
           }
           if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
@@ -1130,11 +1205,11 @@ const formatInteractiveText = (text, isCloze = false, isDarkBg = false, deps, in
                return finalContent;
           };
           const subParts = content.split(isBold
-              ? /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)|\*[^*\n]+?\*)/g
-              : /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
+              ? /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?!\d[\d,]*(?:\.\d{1,2})?(?:[,;:]?\s+[A-Za-z(]|\/\$))(?=\S)[^$\n]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)|\*[^*\n]+?\*)/g
+              : /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?!\d[\d,]*(?:\.\d{1,2})?(?:[,;:]?\s+[A-Za-z(]|\/\$))(?=\S)[^$\n]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
           const renderedSubParts = subParts.filter(sp => sp != null).map((subPart, sIdx) => {
                if (/^\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]$/.test(subPart)) return <React.Fragment key={sIdx}>{subPart.slice(1)}</React.Fragment>;
-               if ((subPart.startsWith('$') && subPart.endsWith('$')) || (subPart.startsWith('$$') && subPart.endsWith('$$'))) {
+               if (_isInlineMathToken(subPart)) {
                    return <React.Fragment key={sIdx}><MathSymbol text={subPart} /></React.Fragment>;
                }
                if (subPart.startsWith('[') && subPart.includes('](') && subPart.endsWith(')')) {
@@ -1387,7 +1462,9 @@ const handleCheckLevel = async (deps) => {
                 ? { ...current, levelCheck: finalAnalysis } : current;
             if (typeof setGeneratedContent === 'function') setGeneratedContent(attachReview);
             if (typeof setHistory === 'function') setHistory(previous => Array.isArray(previous) ? previous.map(attachReview) : previous);
-            if (typeof addToast === 'function') addToast(tr('toasts.level_analysis_complete', 'Reading level analysis complete.'), 'success');
+            const doneMsg = tr('toasts.level_analysis_complete', 'Reading level analysis complete.');
+            if (typeof addToast === 'function') addToast(doneMsg, 'success');
+            _announcePhaseNStatus(doneMsg);
             return;
         }
         const updatedContent = {
@@ -1404,14 +1481,18 @@ const handleCheckLevel = async (deps) => {
         if (typeof setHistory === 'function') {
             setHistory(prev => Array.isArray(prev) ? prev.map(item => item && item.id === generatedContent.id ? updatedContent : item) : prev);
         }
-        if (typeof addToast === 'function') addToast(tr('toasts.level_analysis_complete', 'Reading level analysis complete.'), "success");
+        const completeMsg = tr('toasts.level_analysis_complete', 'Reading level analysis complete.');
+        if (typeof addToast === 'function') addToast(completeMsg, "success");
+        _announcePhaseNStatus(completeMsg);
         if (alloBotRef && alloBotRef.current && typeof alloBotRef.current.speak === 'function') {
              alloBotRef.current.speak("I've verified the text complexity using a dual-check process. Review the rubric to see exactly how it aligns!", 'happy');
         }
     } catch (e) {
         if (typeof warnLog === 'function') warnLog("Unhandled error:", e);
-        if (typeof setError === 'function') setError(tr('errors.reading_level_check_failed', 'Reading level check failed.'));
+        const errMsg = tr('errors.reading_level_check_failed', 'Reading level check failed.');
+        if (typeof setError === 'function') setError(errMsg);
         if (typeof addToast === 'function') addToast(tr('toasts.level_check_failed', 'Reading level check failed.'), "error");
+        _announcePhaseNStatus(errMsg);
     } finally {
         if (typeof setIsCheckingLevel === 'function') setIsCheckingLevel(false);
     }
@@ -1420,6 +1501,7 @@ const handleCheckLevel = async (deps) => {
 if (typeof window !== 'undefined') {
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.PhaseNHelpers = {
+    announceStatus: _announcePhaseNStatus,
     handleQuickAddGlossary,
     handleAddGlossaryTerm,
     handleGeneratePOSData,

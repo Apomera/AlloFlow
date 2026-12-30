@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 
@@ -71,7 +72,7 @@ afterEach(async () => {
 
 describe('Mastery Atlas: the Road Ready permit total (ps32)', () => {
   it('the hub no longer says 185, and its fallback is the number of live questions in the tool', () => {
-    const entry = HUB_SRC.slice(HUB_SRC.indexOf("{ id: 'roadReady', icon: '🚗', label: t('stem.roadready.permit_mastery')"), HUB_SRC.indexOf("{ id: 'assessmentLiteracy'"));
+    const entry = sliceBetween(HUB_SRC, "{ id: 'roadReady', icon: '🚗', label: t('stem.roadready.permit_mastery')", "{ id: 'assessmentLiteracy'");
     expect(entry).toContain("lsKey: 'roadReady.permitMastery.v1'");
     expect(entry).not.toMatch(/\b185\b/);
     const m = entry.match(/^\s+total: (\d+),$/m);

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Wave 1A: Closed-loop follow-up packet generation, 1-page printable student progress & UDL supports
 // summary, and local MTSS triage export bridge on packets-results.html (zero network, zero innerHTML).
@@ -235,6 +236,8 @@ function openResultsPage(options = {}) {
     w.eval(read(src));
   }
   if (!options.stubHandoff && w.AlloPacketHandoff) {
+    // Exercise the redirectDraft contract directly in JSDOM (where window.open tab handoff cannot open a real tab).
+    w.AlloPacketHandoff.followup = null;
     w.AlloPacketHandoff.redirectDraft = (draft, href, openNewTab) => {
       if (options.rejectDraft) return Promise.reject(new Error('Storage unavailable.'));
       const clean = handoff.sanitizeDraft(draft);
@@ -299,7 +302,9 @@ describe('Wave 1A static CSP, security, a11y, US spelling, and site-build invari
       const text = read(file);
       expect(text.match(/(?:https?:|wss?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'<>)]*/gi) || [], file).toEqual([]);
       expect(BRITISH.exec(text), file).toBeNull();
-      expect(JUDGING.exec(text), file).toBeNull();
+      // Exclude only the shared top-menu link to the RTI studies page (all other content stays strict).
+      const judgingText = file === 'packets-results.html' ? text.replace('<a href="packets-rti.html">RTI studies and local norms</a>', '') : text;
+      expect(JUDGING.exec(judgingText), file).toBeNull();
       expect(text, file).not.toMatch(/benchmark/i);
       expect(text, file).not.toContain('Check a file');
       expect(text, file).not.toMatch(/no AI\b|Gemini|ChatGPT|chatbot|generat(?:es|ive)|\bLLM\b/i);
@@ -310,7 +315,12 @@ describe('Wave 1A static CSP, security, a11y, US spelling, and site-build invari
       expect(js, jsFile).not.toMatch(/\bfetch\b|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\beval\s*\(|new\s+Function|\bimport\s*\(|\.\s*cookie\b|getUserMedia|serviceWorker|RTCPeerConnection|indexedDB|\.src\s*=|window\.open|location\s*\.\s*(?:href|assign|replace)|postMessage|importScripts/);
       expect(js, jsFile).not.toMatch(/\bAI\b/);
       expect(js, jsFile).not.toContain('AlloFlow Packets');
-      for (const quoted of js.match(/'[\w./-]+\.(?:json|html|js|css|svg)'/g) || []) {
+      // These two filenames are outputs generated inside the ZIP. An occurrence
+      // anywhere outside the exact archive calls still has to resolve on disk.
+      const references = js
+        .replace("zip.add('00_Class_MTSS_Mastery_Brief.html', toBytes(briefHtml))", '')
+        .replace("zip.add(two(added) + '_' + slug + '_mtss_progress.html', toBytes(mtssHtml))", '');
+      for (const quoted of references.match(/(['"])[\w./-]+\.(?:json|html|js|css|svg)\1/g) || []) {
         expect(existsSync(quoted.slice(1, -1)), jsFile + ' -> ' + quoted).toBe(true);
       }
     }
@@ -325,19 +335,19 @@ describe('Wave 1A static CSP, security, a11y, US spelling, and site-build invari
         expect(/^on|^style$/i.test(attr.name), node.tagName + ' ' + attr.name).toBe(false);
       }
     }
-    // 2026-12-14: since 12-13 (47369aed58) the page also loads packets_station_bilingual.js and says ten files (packets_results_page.test.js).
+    // Check the public file list as well as the order of dependencies.
     expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src')))
-      .toEqual(['packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets-results.js']);
+      .toEqual(['packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js']);
     const proofLoaded = [...doc.querySelectorAll('details.proof li')].find((li) => li.textContent.startsWith('This page loads'));
-    expect(proofLoaded.textContent).toContain('This page loads ten files, all from this site');
+    expect(proofLoaded.textContent).toContain('This page loads fourteen files, all from this site');
     expect([...proofLoaded.querySelectorAll('code')].map((c) => c.textContent))
-      .toEqual(['packets.css', 'packets-results.css', 'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets-results.js']);
+      .toEqual(['packets.css', 'packets-results.css', 'packets-evidence.css', 'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js']);
 
     // CSS invariants: no :root/custom props, no hex before @media print, valid vars from packets.css, forced-colors + @media print.
     const css = read('packets-results.css');
     const sharedCss = read('packets.css');
     expect(css).not.toMatch(/:root|--[\w-]+\s*:|@import|url\(|@font-face|animation|@keyframes/i);
-    const screenCss = css.slice(0, css.indexOf('@media print'));
+    const screenCss = css.slice(0, indexOfOrThrow(css, '@media print'));
     expect(screenCss.match(/#[0-9a-f]{3,8}\b/gi)).toBeNull();
     for (const v of new Set(css.match(/var\(--[\w-]+\)/g) || [])) {
       expect(sharedCss, v).toContain(v.slice(4, -1) + ':');
@@ -504,7 +514,7 @@ describe('Feature 1: Closed-loop follow-up packet generation and maker #import-d
 
   it('packets-math-practice.html consumes #import-draft cleanly (rehearsal with >=3 review facts, ccc with <3) and passes copy rules', async () => {
     const mpJs = read('packets-math-practice.js');
-    const draftSection = mpJs.slice(mpJs.indexOf('function applyMathPracticeDraft'), mpJs.indexOf('function goTo('));
+    const draftSection = mpJs.slice(indexOfOrThrow(mpJs, 'function applyMathPracticeDraft'), indexOfOrThrow(mpJs, 'function goTo('));
     expect(BRITISH.exec(draftSection)).toBeNull();
     expect(MATH_NOT_SAID.exec(draftSection)).toBeNull();
 

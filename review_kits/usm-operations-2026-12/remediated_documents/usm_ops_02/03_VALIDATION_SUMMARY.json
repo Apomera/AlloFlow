@@ -1,0 +1,64 @@
+{
+  "document": {
+    "title": "University of Maine System Emotional Support Animal (ESA) Documentation Form",
+    "organization": "University of Southern Maine / University of Maine System Disability Services Center",
+    "sourceUrl": "https://usm.maine.edu/disability-services-center/wp-content/uploads/sites/280/2022/07/ESA-Documentation-Form-6.24.2024.pdf",
+    "originalPages": 3
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "pipeline": "AlloFlow remediation pipeline with local verification (veraPDF 1.30.2, axe-core, 2-stage QA)",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 10493,
+      "failedChecks": 5,
+      "passedRules": 1723,
+      "failedRules": 4,
+      "failedSummaries": [
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.5.25",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "If Lbl structure elements are present, the ListNumbering attribute shall be present on the respective L structure element; in such cases the value None shall not be used"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 2,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 20280,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 33
+  },
+  "comprehensiveQa": {
+    "stage1Fails": [],
+    "stage1Warns": [],
+    "stage2Findings": []
+  }
+}

@@ -17,7 +17,7 @@ function sheetText() {
 }
 function rules() {
   return sheetText().replace(/^@media screen\{/, '').replace(/\}$/, '').split('}').map((r) => r.trim()).filter(Boolean).map((r) => {
-    const i = r.indexOf('{');
+    const i = r.indexOf('{'); // allow-raw-slice: CSS rule delimiter split
     return { sel: r.slice(0, i), body: r.slice(i + 1) };
   });
 }

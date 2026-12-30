@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // 2026-11-17 (Aaron: "word sounds seems good"): a door to Symbol Runner from the Word Sounds sidebar panel.
 //   - view_sidebar_panels: the Word Sounds panel has a second button that opens the Fluency Maze view (math_fluency_module.js)
@@ -90,7 +91,7 @@ describe('the door in the Word Sounds panel', () => {
   it('the panel\'s parent hands it what it needs, and the labels are registered', () => {
     const src = read('view_sidebar_panels_source.jsx');
     expect(src).toContain('expandedTools, handleOpenWordSounds, t, setHistory, setGeneratedContent, setActiveView, gradeLevel, addToast\n                 })}');
-    const parent = src.slice(src.indexOf('function GeneratorActionsView(props) {'), src.indexOf('function GeneratorActionsView(props) {') + 20000);
+    const parent = src.slice(indexOfOrThrow(src, 'function GeneratorActionsView(props) {'), indexOfOrThrow(src, 'function GeneratorActionsView(props) {') + 20000);
     for (const name of ['setHistory', 'setGeneratedContent', 'setActiveView', 'gradeLevel', 'addToast']) expect(parent, name).toMatch(new RegExp('\\b' + name + '\\b'));
     const ui = JSON.parse(read('ui_strings.js')).fluency_maze;
     expect(ui).toMatchObject({ runner_title: 'Symbol Runner', runner_tagline: 'Quick naming practice', runner_history_title: 'Symbol Runner',
@@ -138,9 +139,9 @@ describe('Fluency Maze opened on its Symbol Runner tab', () => {
 describe('the host view', () => {
   it('hands config.startTab to the view as initialTab, keyed by the entry, and heads it Symbol Runner', () => {
     const anti = read('AlloFlowANTI.txt');
-    const at = anti.indexOf("{activeView === 'math-fluency-maze' && (() => {");
+    const at = indexOfOrThrow(anti, "{activeView === 'math-fluency-maze' && (() => {");
     expect(at).toBeGreaterThan(0);
-    const block = anti.slice(at, anti.indexOf("{activeView === 'stem-assessment'", at));
+    const block = anti.slice(at, indexOfOrThrow(anti, "{activeView === 'stem-assessment'", { from: at }));
     expect(block).toContain("const runnerFirst = generatedContent?.config?.startTab === 'runner';");
     expect(block).toContain("initialTab={runnerFirst ? 'runner' : 'maze'}");
     expect(block).toContain('key={generatedContent?.id || \'fluency-maze\'}');

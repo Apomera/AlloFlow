@@ -191,6 +191,14 @@ describe('Post-Deploy Enhancements (Items 1-10): Clinical Polish, Science Offlin
     });
     const blankBtn = host.querySelector('button[aria-label="Start a blank social story manually"]');
     await act(async () => { blankBtn.click(); });
+    const pageText = host.querySelector('textarea[aria-label="Story page text"]');
+    expect(pageText.value).toBe('');
+    expect(host.querySelector('button[aria-label="Present story full screen"]').disabled).toBe(true);
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set.call(pageText, 'I can ask for help.');
+      pageText.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => { host.querySelector('button[aria-label="Save story page text"]').click(); });
     expect(host.querySelector('button[aria-label="Record calm voice for this story page"]')).toBeTruthy();
 
     expect(host.querySelector('button[aria-label="Export social story as offline HTML storybook"]')).toBeTruthy();
@@ -200,13 +208,15 @@ describe('Post-Deploy Enhancements (Items 1-10): Clinical Polish, Science Offlin
       title: 'Fire Drill Calm Plan',
       pages: [
         { text: 'Sometimes the fire alarm makes a loud sound.', image: 'data:image/png;base64,AA==', audioData: 'data:audio/webm;base64,BB==' },
-        { text: 'I walk calmly with my class.', image: 'https://evil.example/tracker.png', audioData: 'javascript:alert(1)' }
+        { text: 'I walk calmly with my class.', language:'en-GB', image: 'https://evil.example/tracker.png', audioData: 'javascript:alert(1)' }
       ]
     });
     expect(storyHtml).toContain("default-src 'none'");
     expect(storyHtml).toContain('Fire Drill Calm Plan');
     expect(storyHtml).toContain('data:image/png;base64,AA==');
     expect(storyHtml).toContain('data:audio/webm;base64,BB==');
+    expect(storyHtml).toContain('"language":"en-GB"');
+    expect(storyHtml).toContain('id="story-print"');
     expect(storyHtml).not.toContain('evil.example');
     expect(storyHtml).not.toContain('javascript:alert(1)');
 
@@ -214,20 +224,22 @@ describe('Post-Deploy Enhancements (Items 1-10): Clinical Polish, Science Offlin
       title: 'Morning Arrival',
       items: [
         { label: 'Hang up backpack', image: 'data:image/png;base64,AA==', audioData: 'data:audio/webm;base64,CC==' },
-        { label: 'Sit at desk', image: 'http://bad.example/x.png' }
+        { label: 'Sit at desk', spokenText:'Me siento a la mesa.',language:'es-MX', image: 'http://bad.example/x.png' }
       ]
     });
     expect(seqHtml).toContain("default-src 'none'");
     expect(seqHtml).toContain('Morning Arrival');
     expect(seqHtml).toContain('data:audio/webm;base64,CC==');
     expect(seqHtml).not.toContain('bad.example');
+    expect(seqHtml).toContain('"language":"es-MX"');
+    expect(seqHtml).toContain('Me siento a la mesa.');
     expect(seqHtml).toContain('toggleDone(');
 
     // Launch Full-Screen Storybook Present Mode and exit cleanly
     const presentStoryBtn = host.querySelector('button[aria-label="Present story full screen"]');
     expect(presentStoryBtn).toBeTruthy();
     await act(async () => { presentStoryBtn.click(); });
-    expect(host.querySelector('[data-story-present-overlay="true"]')).toBeTruthy();
+    expect(host.querySelector('[data-story-present-overlay="true"]').textContent).toContain('I can ask for help.');
     await act(async () => { host.querySelector('button[aria-label="Exit full-screen story reader"]').click(); });
     expect(host.querySelector('[data-story-present-overlay="true"]')).toBeNull();
   }, 15000);
@@ -300,6 +312,14 @@ describe('Post-Deploy Enhancements (Items 1-10): Clinical Polish, Science Offlin
     await act(async () => {
       root.render(React.createElement(SymbolStudio, baseProps({ initialTab: 'quickboards' })));
     });
+    // A presentable First-Then needs two spoken labels.
+    for (const [label, value] of [['First activity','Read'],['Reward activity','Play']]) {
+      const input = host.querySelector('input[aria-label="' + label + '"]');
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(input, value);
+        input.dispatchEvent(new Event('input', {bubbles:true}));
+      });
+    }
     const presentQbBtn = host.querySelector('button[aria-label="Present Quick Board full screen for student"]');
     expect(presentQbBtn).toBeTruthy();
     await act(async () => { presentQbBtn.click(); });
@@ -353,8 +373,8 @@ describe('Post-Deploy Enhancements (Items 1-10): Clinical Polish, Science Offlin
     const ftBridgeBtn = host.querySelector('button[aria-label="Open current Now and Next steps as First-Then board"]');
     expect(ftBridgeBtn).toBeTruthy();
     await act(async () => { ftBridgeBtn.click(); });
-    expect(host.textContent).toContain('FIRST');
-    expect(host.textContent).toContain('THEN');
+    expect(host.querySelector('[aria-label="First activity"]').value).toBe('Recess');
+    expect(host.querySelector('[aria-label="Reward activity"]').value).toBe('All Done!');
   }, 15000);
 
   it('wires .obf board import and offline custom symbol pack import into packets-aac.html & packets-aac.js', () => {

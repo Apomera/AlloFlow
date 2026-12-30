@@ -36,11 +36,14 @@ afterEach(() => {
 function mount(role, extra = {}) {
   const base = { t: key => STRINGS[key] || key, APP_CONFIG: {}, isStudentLinkMode: false, history: [], ...extra };
   const props = new Proxy(base, { get: (o, k) => k in o ? o[k] : (typeof k === 'string' && /^(set|handle|on|toggle|open|close|start|join)/.test(k) ? () => {} : undefined) });
-  const Shell = () => React.createElement(window.AlloRoleContext.Provider, { value: role }, React.createElement(() => HeaderBar(props)));
+  const Header = () => HeaderBar(props);
+  const renderRole = value => act(() => root.render(React.createElement(window.AlloRoleContext.Provider, { value }, React.createElement(Header))));
   host = document.createElement('div'); document.body.append(host); root = createRoot(host);
-  act(() => root.render(React.createElement(Shell)));
+  renderRole(role);
+  return renderRole;
 }
 const toggle = () => host.querySelector('[data-compact-view-toggle]');
+const expandedControls = { UiLanguageSelector: () => null, GlobalMuteButton: () => null, AnimatedNumber: () => null };
 
 describe('student status translations', () => {
   it.each([
@@ -74,7 +77,7 @@ describe('student status translations', () => {
     const leave = vi.fn();
     localStorage.setItem('allo_header_collapsed', 'false');
     mount({ isTeacherMode: false, isIndependentMode: false, isParentMode: false }, {
-      UiLanguageSelector: () => null, GlobalMuteButton: () => null, AnimatedNumber: () => null,
+      ...expandedControls,
       t, activeSessionCode: 'Q7P3T', sessionData: {}, liveStatus: { leave }
     });
     const header = host.querySelector('header');
@@ -87,6 +90,107 @@ describe('student status translations', () => {
 });
 
 describe('compact header view switch', () => {
+  it.each(['Teacher Grading Dashboard', 'Lesson Map', 'Adapted Reading'])('identifies %s when another activity remains mounted', lessonContextLabel => {
+    mount({ isTeacherMode: true, isIndependentMode: false, isParentMode: false }, { lessonContextLabel });
+    const labels = [...host.querySelectorAll('header .sr-only')].map(el => el.textContent.trim());
+    expect(labels).toContain('/ ' + lessonContextLabel);
+    expect(labels).not.toContain('/ Simplified');
+  });
+
+  it.each([true, false])('reserves a quiet place for the voice control only when the Map requests it (%s)', enabled => {
+    mount({ isTeacherMode: true, isIndependentMode: false, isParentMode: false }, {
+      ...expandedControls, lessonMapMode: true, lessonMapVoiceSlot: enabled
+    });
+    const marker = '[data-lesson-map-voice-slot]';
+    const slot = host.querySelector('.allo-premium-compact-cluster + ' + marker);
+    expect(!!slot).toBe(enabled);
+    if (enabled) {
+      expect(slot.getAttribute('aria-hidden')).toBe('true');
+      expect(slot.tabIndex).toBe(-1);
+    }
+    vi.useFakeTimers();
+    try {
+      act(() => host.querySelector('[data-help-key="header_settings_toggle"]').click());
+      act(() => vi.advanceTimersByTime(50));
+      expect(host.querySelector('header').getAttribute('data-header-expanded')).toBe('true');
+      expect(host.querySelector(marker)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([[390, 844, false], [844, 390, false], [1366, 768, true]])('reclaims reading space after a confirmed role switch at %i x %i', (width, height, staysOpen) => {
+    const prior = [window.innerWidth, window.innerHeight];
+    try {
+      window.innerWidth = width;
+      window.innerHeight = height;
+      localStorage.setItem('allo_header_collapsed', 'false');
+      const role = { isTeacherMode: true, isIndependentMode: false, isParentMode: false, setIsTeacherMode: vi.fn() };
+      const update = mount(role, expandedControls);
+      const trigger = host.querySelector('[data-help-key="header_view_student"]');
+      const expanded = () => host.querySelector('header').getAttribute('data-header-expanded') === 'true';
+      trigger.focus();
+      act(() => trigger.click());
+      expect(expanded()).toBe(true);
+      update({ ...role, isTeacherMode: false });
+      expect(expanded()).toBe(staysOpen);
+      expect(localStorage.getItem('allo_header_collapsed')).toBe('false');
+      if (!staysOpen) expect(document.activeElement).toBe(host.querySelector('[data-help-key="header_settings_toggle"]'));
+    } finally {
+      [window.innerWidth, window.innerHeight] = prior;
+    }
+  });
+
+  it.each([[390, false], [1366, true]])('remembers the handoff across Student Focus at %ipx without changing the saved preference', (width, staysOpen) => {
+    const prior = window.innerWidth;
+    try {
+      window.innerWidth = width;
+      localStorage.setItem('allo_header_collapsed', 'false');
+      const role = { isTeacherMode: true, isIndependentMode: false, isParentMode: false, setIsTeacherMode: vi.fn() };
+      const props = { ...expandedControls, headerSessionRef: React.createRef() };
+      const unmountForFocus = () => { act(() => root.unmount()); host.remove(); root = null; };
+      const expanded = () => host.querySelector('header').getAttribute('data-header-expanded') === 'true';
+      mount(role, props);
+      expect(expanded()).toBe(true);
+      unmountForFocus();
+      mount({ ...role, isTeacherMode: false }, props);
+      expect(expanded()).toBe(staysOpen);
+      unmountForFocus();
+      mount({ ...role, isTeacherMode: false }, props);
+      expect(expanded()).toBe(staysOpen);
+      expect(localStorage.getItem('allo_header_collapsed')).toBe('false');
+      unmountForFocus();
+      mount({ ...role, isTeacherMode: false }, { ...props, headerSessionRef: React.createRef() });
+      expect(expanded()).toBe(true);
+    } finally {
+      window.innerWidth = prior;
+    }
+  });
+
+  it('keeps More open while a phone user is at the access-code prompt, then folds on confirmation', () => {
+    const width = window.innerWidth;
+    try {
+      window.innerWidth = 390;
+      localStorage.setItem('allo_header_collapsed', 'false');
+      const setIsGateOpen = vi.fn();
+      const role = { isTeacherMode: false, isIndependentMode: false, isParentMode: false, setIsTeacherMode: vi.fn() };
+      const update = mount(role, { ...expandedControls, APP_CONFIG: { _cfg_validation_key: 'k' }, setIsGateOpen });
+      const trigger = host.querySelector('[data-help-key="header_view_teacher"]');
+      trigger.focus();
+      act(() => trigger.click());
+      expect(setIsGateOpen).toHaveBeenCalledWith(true);
+      expect(role.setIsTeacherMode).not.toHaveBeenCalled();
+      update({ ...role });
+      expect(host.querySelector('[data-header-expanded="true"]')).not.toBeNull();
+      expect(document.activeElement).toBe(trigger);
+      update({ ...role, isTeacherMode: true });
+      expect(toggle().textContent).toBe('Student view');
+      expect(localStorage.getItem('allo_header_collapsed')).toBe('false');
+    } finally {
+      window.innerWidth = width;
+    }
+  });
+
   it('switches a teacher to student view in one click, labeled', () => {
     const setIsTeacherMode = vi.fn();
     mount({ isTeacherMode: true, isIndependentMode: false, isParentMode: false, setIsTeacherMode });
@@ -124,7 +228,7 @@ describe('compact header view switch', () => {
   });
 
   it('keeps one switch: the expanded header uses the same gated handler', () => {
-    // The expanded header needs far more props than this harness supplies, so check the source.
+    // Both buttons must share one handler for the access-code prompt.
     const src = readFileSync('view_header_source.jsx', 'utf8');
     const expanded = sliceBetween(src, 'id="tour-header-tools"', 'data-help-key={isTeacherMode ? "header_view_student" : "header_view_teacher"}', { file: 'view_header_source.jsx', label: 'expanded view switch' });
     expect(expanded).toContain('{viewModeAvailable && (');

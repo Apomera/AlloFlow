@@ -1,9 +1,25 @@
 /* Maker styles for packets-sel.html. Colors and radii come from packets.css. No address, no font, no image. */
 
+/* Role tabs (Teach Advisory | Counselor MTSS & CICO | Family PPRA, Calendar & Circles) */
+.sel-role-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 1rem 0 0.75rem; padding: 0.35rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--note); }
+.sel-role-tab { flex: 1 1 12rem; min-height: 44px; padding: 0.55rem 0.9rem; border: 1.5px solid transparent; border-radius: calc(var(--radius) - 3px); background: transparent; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; text-align: center; }
+.sel-role-tab:hover { background: var(--accent-soft); border-color: var(--line-strong); }
+.sel-role-tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.sel-role-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sel-role-hidden { display: none; }
+.sel-family-letter-grid { margin-bottom: 0.65rem; }
+@media (min-width: 44rem) { .sel-family-letter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Prominent 1-click Synthetic 12-Student School Cohort CTA beside MTSS CSV upload */
+#sel-mtss-rollup .af-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; margin-top: 0.6rem; }
+#mtss-load-demo { min-height: 44px; padding: 0.55rem 1rem; border: 2px solid var(--accent); border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font-weight: 700; cursor: pointer; }
+#mtss-load-demo:hover { filter: brightness(0.95); }
+#mtss-load-demo:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
 .starter-grid { display: grid; grid-template-columns: 1fr; gap: 0.7rem; margin-top: 0.75rem; }
 @media (min-width: 44rem) { .starter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.starter-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; width: 100%; min-height: 44px; padding: 0.85rem 1rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.starter-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; width: 100%; min-height: 44px; padding: 0.85rem 1rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: start; cursor: pointer; font: inherit; }
 .starter-card:hover { border-color: var(--accent); background: var(--accent-soft); }
 .starter-card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .starter-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -62,11 +78,58 @@
 .paper-sel-rounds { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 0.65rem; font-weight: 600; font-size: 0.92rem; }
 .paper-sel-round { display: inline-flex; align-items: center; gap: 0.4rem; }
 
+/* Counselor MTSS Tier 1-2-3 Rollup Dashboard & Restorative Circle Prompt Bank (strict style-src 'self') */
+.mtss-kpi-grid { display: grid; grid-template-columns: 1fr; gap: 0.7rem; }
+@media (min-width: 44rem) { .mtss-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.mtss-kpi-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.85rem 0.95rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+.mtss-kpi-label { font-size: 0.84rem; font-weight: 700; color: var(--muted); }
+.mtss-kpi-val { font-size: 1.5rem; font-weight: 800; line-height: 1.15; color: var(--ink); }
+.mtss-kpi-sub { font-size: 0.82rem; color: var(--muted); }
+.mtss-flag { display: inline-block; align-self: flex-start; padding: 0.14rem 0.52rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1.5px solid currentColor; }
+.mtss-flag-green { background: #ecfdf5; color: #065f46; border-color: #059669; }
+.mtss-flag-yellow { background: #fffbeb; color: #92400e; border-color: #d97706; }
+.mtss-flag-red { background: #fef2f2; color: #991b1b; border-color: #dc2626; }
+.mtss-table-wrap { overflow-x: auto; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+.mtss-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.mtss-table th, .mtss-table td { padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--line-strong); text-align: start; vertical-align: middle; }
+.mtss-table th { font-weight: 700; background: var(--accent-soft); color: var(--ink); }
+.mtss-table tr:last-child td { border-bottom: 0; }
+
+.circle-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-top: 0.6rem; }
+@media (min-width: 44rem) { .circle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.circle-card { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.85rem 0.95rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+.circle-card h4 { margin: 0; font-size: 0.98rem; color: var(--ink); }
+.circle-card-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.circle-badge { display: inline-block; padding: 0.08rem 0.45rem; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 0.75rem; font-weight: 700; color: var(--accent); background: var(--surface); }
+
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) .mtss-flag-green { background: #064e3b; color: #d1fae5; border-color: #34d399; }
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) .mtss-flag-yellow { background: #78350f; color: #fef3c7; border-color: #fbbf24; }
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) .mtss-flag-red { background: #7f1d1d; color: #fee2e2; border-color: #f87171; }
+}
+html[data-theme="dark"] .mtss-flag-green,
+html[data-reading-theme="dark"] .mtss-flag-green,
+html[class~="theme-dark"] .mtss-flag-green { background: #064e3b; color: #d1fae5; border-color: #34d399; }
+html[data-theme="dark"] .mtss-flag-yellow,
+html[data-reading-theme="dark"] .mtss-flag-yellow,
+html[class~="theme-dark"] .mtss-flag-yellow { background: #78350f; color: #fef3c7; border-color: #fbbf24; }
+html[data-theme="dark"] .mtss-flag-red,
+html[data-reading-theme="dark"] .mtss-flag-red,
+html[class~="theme-dark"] .mtss-flag-red { background: #7f1d1d; color: #fee2e2; border-color: #f87171; }
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .mtss-flag-green { background: #000000; color: #4ade80; border-color: #4ade80; }
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .mtss-flag-yellow { background: #000000; color: #ffff00; border-color: #ffff00; }
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .mtss-flag-red { background: #000000; color: #ff8080; border-color: #ff8080; }
+
+@media (forced-colors: active) {
+  .mtss-kpi-card, .mtss-table-wrap, .mtss-flag, .circle-card, .circle-badge { border-color: CanvasText; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .starter-card, .paper-sel-fold > summary::before { transition: none; }
 }
 
 /* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+html[data-udl-warm="1"] .paper-sel-fold,
 html[data-theme="warm"] .paper-sel-fold,
 html[data-reading-theme="warm"] .paper-sel-fold,
 html[data-theme="sepia"] .paper-sel-fold,
@@ -76,6 +139,7 @@ html[data-reading-theme="dim"] .paper-sel-fold,
 html[data-theme="dark"] .paper-sel-fold,
 html[data-reading-theme="dark"] .paper-sel-fold,
 html[class~="theme-dark"] .paper-sel-fold,
+html[data-udl-warm="1"] .paper-sel-sheet,
 html[data-theme="warm"] .paper-sel-sheet,
 html[data-reading-theme="warm"] .paper-sel-sheet,
 html[data-theme="sepia"] .paper-sel-sheet,
@@ -101,6 +165,7 @@ html[class~="theme-dark"] .starter-tag {
   border-color: var(--line-strong);
 }
 
+html[data-udl-hc="1"] .starter-card[aria-pressed="true"],
 html[data-theme="contrast"] .starter-card[aria-pressed="true"],
 html[data-reading-theme="highContrast"] .starter-card[aria-pressed="true"],
 html[class~="theme-contrast"] .starter-card[aria-pressed="true"] {
@@ -110,6 +175,7 @@ html[class~="theme-contrast"] .starter-card[aria-pressed="true"] {
   box-shadow: none;
 }
 
+html[data-udl-hc="1"] .starter-card:hover,
 html[data-theme="contrast"] .starter-card:hover,
 html[data-reading-theme="highContrast"] .starter-card:hover,
 html[class~="theme-contrast"] .starter-card:hover {
@@ -117,12 +183,16 @@ html[class~="theme-contrast"] .starter-card:hover {
   background: var(--bg);
 }
 
+html[data-udl-hc="1"] .starter-tag,
 html[data-theme="contrast"] .starter-tag,
 html[data-reading-theme="highContrast"] .starter-tag,
 html[class~="theme-contrast"] .starter-tag,
+html[data-udl-hc="1"] .circle-badge,
+html[data-udl-hc="1"] .print-preview,
 html[data-theme="contrast"] .print-preview,
 html[data-reading-theme="highContrast"] .print-preview,
 html[class~="theme-contrast"] .print-preview,
+html[data-udl-hc="1"] .print-preview-box,
 html[data-theme="contrast"] .print-preview-box,
 html[data-reading-theme="highContrast"] .print-preview-box,
 html[class~="theme-contrast"] .print-preview-box {
@@ -142,9 +212,31 @@ html[class~="theme-contrast"] .print-preview-box {
   }
 }
 
+.sel-assign-bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin: 0.6rem 0 0.25rem; }
+.sel-assign-trigger { border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 700; min-height: 44px; }
+.sel-assign-trigger:hover { background: var(--accent); color: var(--on-accent); }
+.assign-modal-backdrop { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(15, 23, 42, 0.68); overflow-y: auto; }
+.assign-modal-backdrop[hidden] { display: none; }
+.assign-modal-card { width: min(100%, 38rem); max-height: 92vh; overflow-y: auto; padding: 1.25rem 1.35rem; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28); }
+.assign-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.5rem; }
+.assign-modal-head h2 { margin: 0; font-size: 1.25rem; color: var(--ink); }
+.assign-field { margin-top: 0.75rem; }
+.assign-inline-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.3rem; }
+.assign-inline-row input { flex: 1 1 15rem; min-width: 0; margin-top: 0; }
+.assign-qr-panel { margin-top: 0.9rem; padding: 0.9rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--note); text-align: center; }
+.assign-qr-host { display: flex; justify-content: center; align-items: center; margin: 0 auto; }
+.assign-qr-svg { display: block; width: min(100%, 14rem); height: auto; background: #ffffff; border: 2px solid #0f172a; border-radius: 8px; }
+.assign-qr-caption { margin: 0.5rem 0 0; }
+.assign-qr-actions { justify-content: center; margin-top: 0.6rem; }
+.assign-blurb-actions { justify-content: flex-start; margin-top: 0.6rem; }
+.assign-status { margin-top: 0.65rem; font-weight: 700; color: var(--ink); min-height: 1.4em; }
+.assign-modal-fullscreen .assign-modal-card { width: min(100%, 54rem); max-height: 96vh; text-align: center; }
+.assign-modal-fullscreen .assign-qr-svg { width: min(82vw, 72vh, 34rem); }
+.assign-modal-fullscreen .assign-field { display: none; }
+
 @media (forced-colors: active) {
-  .starter-card[aria-pressed="true"] { border: 2px solid Highlight; }
-  .print-preview, .print-preview-box, .paper-sel-fold, .paper-sel-sheet, .paper-sel-card, .paper-sel-ft-box, .paper-sel-box, .paper-sel-breath-step, .paper-sel-chips li { border-color: CanvasText; }
+  .starter-card[aria-pressed="true"], .sel-role-tab[aria-selected="true"], #mtss-load-demo { background: Highlight; color: HighlightText; border: 2px solid Highlight; forced-color-adjust: none; }
+  .sel-role-tabs, .sel-role-tab, .print-preview, .print-preview-box, .paper-sel-fold, .paper-sel-sheet, .paper-sel-card, .paper-sel-ft-box, .paper-sel-box, .paper-sel-breath-step, .paper-sel-chips li, .assign-modal-card, .assign-qr-panel { border-color: CanvasText; }
   .paper-sel-fold > summary::before { border-color: CanvasText; }
 }
 

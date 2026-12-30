@@ -13,8 +13,8 @@ function storyText(c){
  const lines=c.q.split(/(?<=\.) /);
  return '<div class="story-reader"><div id="story-lines" class="story-words" aria-live="polite">'+lines.map((s,i)=>
   '<span'+(i===lines.length-1?' class="story-ask"':'')+'>'+s+'</span>').join(' ')+'</div>'+
-  '<div class="row story-read-tools"><button aria-pressed="false" onclick="storyLines(this,0)">Read in parts</button>'+
-  '<button hidden onclick="storyLines(this,-1)">Previous</button><button hidden onclick="storyLines(this,1)">Next line</button></div></div>';
+  '<div class="row story-read-tools"><button type="button" aria-pressed="false" data-act="story-lines" data-arg="0">Read in parts</button>'+
+  '<button type="button" hidden data-act="story-lines" data-arg="-1">Previous</button><button type="button" hidden data-act="story-lines" data-arg="1">Next line</button></div></div>';
 }
 function storyLines(button,move){
  const box=button.closest('.story-reader');
@@ -68,4 +68,7 @@ function storyContrast(pack){
  return '<details class="story-contrast"><summary>What changed between the stories?</summary>'+
   pack.cards.slice(0,2).map((c,i)=>'<p><b>'+(i+1)+'</b> · '+c.q+'</p>').join('')+
   '<p>'+pack.contrast+'</p></details>';
+}
+if(typeof registerActions==='function'){
+ registerActions({'story-lines':(btn,arg)=>storyLines(btn,Number(arg))});
 }

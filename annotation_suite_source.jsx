@@ -221,9 +221,15 @@ function isSafeVoiceAudio(a) {
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) button[data-allo-anno-del="true"]{background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}\n' +
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-anno-width-bar="true"]{background-color:#ffff00 !important;}\n' +
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-highlight-rect="true"]{background-color:rgba(255,255,0,0.22) !important;border-bottom-color:#00ffff !important;outline:1px solid #ffff00 !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :where([data-annotation-suite],[data-allo-anno="true"]) button:is(:disabled,[aria-disabled="true"]){background-color:#1e293b !important;border:2px dashed #64748b !important;color:#cbd5e1 !important;opacity:1 !important;cursor:not-allowed !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-annotation-suite],[data-allo-anno="true"]) button:is(:disabled,[aria-disabled="true"]),:is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-annotation-suite],[data-allo-anno="true"]) button:is(:disabled,[aria-disabled="true"]):hover{background-color:#000000 !important;background-image:none !important;border:2px dashed #94a3b8 !important;color:#e2e8f0 !important;opacity:1 !important;cursor:not-allowed !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-annotation-suite],[data-allo-anno="true"]) button:hover:not(:disabled):not([aria-disabled="true"]):not([data-anno-swatch="true"]){background-color:#00ff00 !important;background-image:none !important;color:#000000 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-annotation-suite],[data-allo-anno="true"]) button:hover:not(:disabled):not([aria-disabled="true"]):not([data-anno-swatch="true"]) :where(span,svg){color:#000000 !important;}\n' +
     '}\n' +
+    '[data-as-end="3"]{inset-inline-end:0.75rem;}\n' +
     '@media (forced-colors: active){[data-annotation-suite] button:focus-visible,[data-annotation-suite] a:focus-visible,[data-annotation-suite] input:focus-visible,[data-annotation-suite] select:focus-visible,[data-annotation-suite] textarea:focus-visible,[data-annotation-suite] summary:focus-visible,[data-annotation-suite] [role="button"]:focus-visible{outline:2px solid Highlight !important;outline-offset:2px;}[data-annotation-suite] button[aria-pressed="true"]{background:Highlight !important;color:HighlightText !important;border:2px solid Highlight !important;forced-color-adjust:none;}[data-allo-highlight-rect="true"]{border-bottom:3px solid Mark !important;outline:1px solid Mark !important;}}\n' +
-    '@media (prefers-reduced-motion: reduce) { .alloflow-undo-flash { animation: none !important; } [data-annotation-suite],[data-annotation-suite] *,[data-annotation-suite] *::before,[data-annotation-suite] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;} }';
+    '@media (prefers-reduced-motion: reduce) { .alloflow-undo-flash { animation: none !important; } [data-annotation-suite],[data-annotation-suite] *,[data-annotation-suite] *::before,[data-annotation-suite] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;} }\n' +
+    '@media print { [data-anno-sidebar="true"], [data-anno-sub-bar="true"], [data-anno-search-bar="true"], [data-allo-recording="true"], [data-anno-toolbar-btn="true"] { display: none !important; } }';
   document.head.appendChild(s);
 })();
 
@@ -704,13 +710,28 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove, isTeacher, onSaf
         style={{ background: palette.headerBg || palette.border, color: palette.text, borderBottom: '1px solid ' + palette.border }}
       >
         <span><span aria-hidden="true">📝 </span>{a.author === 'teacher' ? tr("annotation.ui.teacher_note", "Teacher note") : (a.authorName || tr("annotation.ui.student_note", "Student note"))}</span>
-        <div className="flex items-center gap-1">
+        <div data-anno-note-actions="true" onKeyDown={function (e) {
+          if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && b.getAttribute('aria-hidden') !== 'true');
+          const cur = btns.indexOf(e.target);
+          if (cur < 0 || btns.length < 2) return;
+          let rtl = false;
+          try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+          let next = cur;
+          if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = btns.length - 1;
+          else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+          else next = (cur - 1 + btns.length) % btns.length;
+          e.preventDefault();
+          btns[next] && btns[next].focus();
+        }} className="flex items-center gap-1">
           <button
             type="button"
             onClick={commit}
             className="inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/85 hover:bg-white text-xs font-bold"
             style={{ color: palette.text }}
-            aria-label={t("a11y.save_note")}
+            aria-label={t("a11y.save_note") || 'Save note'}
             title={isEditable ? tr("annotation.ui.save_close", "Save & close") : tr("annotation.ui.close", "Close")}
           >✓</button>
           {typeof onDelete === 'function' && (
@@ -725,7 +746,7 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove, isTeacher, onSaf
               onClick={function () { onDelete(a.id); }}
               className="inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/85 hover:bg-red-100 text-xs font-bold"
               style={{ color: palette.text }}
-              aria-label={t("a11y.delete_note")}
+              aria-label={t("a11y.delete_note") || 'Delete note'}
               title={tr("annotation.ui.delete", "Delete")}
             >✕</button>
           )}
@@ -749,13 +770,13 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove, isTeacher, onSaf
         rows={3}
         className="w-full p-2 text-xs resize-y bg-transparent outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-600"
         style={{ color: palette.text, minHeight: 60 }}
-        aria-label={t("a11y.note_content")}
+        aria-label={t("a11y.note_content") || 'Note content'}
       />
       {safetyHit && (
         <div
           role="alert"
           data-allo-note-safety-notice="true"
-          className="mx-2 mb-1.5 rounded border border-amber-500 bg-amber-50 px-2 py-1 text-[11px] leading-snug text-amber-950"
+          className="mx-2 mb-1.5 rounded border border-amber-500 bg-amber-50 px-2 py-1 text-xs leading-snug text-amber-950"
         >
           <strong>{tr("annotation.safety_title", "Support is available.")}</strong>{' '}
           {tr("annotation.safety_body", "If you feel unsafe or overwhelmed, talk with a trusted adult, teacher, or school counselor. In the US & Canada call or text 988 anytime.")}
@@ -868,15 +889,30 @@ function VoiceNoteBubble({ a, onDelete, draggable, onMove }) {
         className="flex items-center justify-between gap-2 px-2 py-1 text-xs font-bold uppercase tracking-wide rounded-t-lg"
         style={{ background: accent, color: 'white' }}
       >
-        <span>🎤 {isT ? tr("annotation.ui.teacher_voice_note", "Teacher voice note") : (a.authorName || tr("annotation.ui.voice_note", "Voice note"))}{dur != null ? ' • ' + dur + 's' : ''}</span>
-        <div className="flex items-center gap-1">
+        <span><span aria-hidden="true">🎤 </span>{isT ? tr("annotation.ui.teacher_voice_note", "Teacher voice note") : (a.authorName || tr("annotation.ui.voice_note", "Voice note"))}{dur != null ? ' • ' + dur + 's' : ''}</span>
+        <div data-anno-voice-actions="true" onKeyDown={function (e) {
+          if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && b.getAttribute('aria-hidden') !== 'true');
+          const cur = btns.indexOf(e.target);
+          if (cur < 0 || btns.length < 2) return;
+          let rtl = false;
+          try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+          let next = cur;
+          if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = btns.length - 1;
+          else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+          else next = (cur - 1 + btns.length) % btns.length;
+          e.preventDefault();
+          btns[next] && btns[next].focus();
+        }} className="flex items-center gap-1">
           <button
             ref={closeBtnRef}
             type="button"
             onClick={function () { setExpanded(false); }}
             className="inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/90 hover:bg-white text-xs font-bold"
             style={{ color: accent }}
-            aria-label={t("a11y.close_voice_note")}
+            aria-label={t("a11y.close_voice_note") || 'Close voice note'}
             title={tr("annotation.ui.close", "Close")}
           >✓</button>
           {typeof onDelete === 'function' && (
@@ -885,7 +921,7 @@ function VoiceNoteBubble({ a, onDelete, draggable, onMove }) {
               onClick={function () { onDelete(a.id); }}
               className="inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/90 hover:bg-red-100 text-xs font-bold"
               style={{ color: accent }}
-              aria-label={t("a11y.delete_voice_note")}
+              aria-label={t("a11y.delete_voice_note") || 'Delete voice note'}
               title={tr("annotation.ui.delete", "Delete")}
             >✕</button>
           )}
@@ -961,12 +997,27 @@ function RecordingOverlay({ x, y, elapsedSec, onStop, onCancel }) {
         <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden" role="progressbar" aria-label={tr("annotation.ui.voice_note_recording_time", "Voice note recording time")} aria-valuemin={0} aria-valuemax={VOICE_MAX_SECONDS} aria-valuenow={Math.min(VOICE_MAX_SECONDS, Math.floor(elapsedSec || 0))}>
           <div className="h-full bg-red-600 transition-all motion-reduce:transition-none" style={{ width: pct + '%' }}></div>
         </div>
-        <div className="flex items-center justify-end gap-2 mt-2">
+        <div data-allo-recording-actions="true" onKeyDown={function (e) {
+          if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+          const cur = btns.indexOf(e.target);
+          if (cur < 0 || btns.length < 2) return;
+          let rtl = false;
+          try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+          let next = cur;
+          if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = btns.length - 1;
+          else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+          else next = (cur - 1 + btns.length) % btns.length;
+          e.preventDefault();
+          btns[next] && btns[next].focus();
+        }} className="flex items-center justify-end gap-2 mt-2">
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-6 px-2 py-1 rounded text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200"
-            aria-label={t("a11y.cancel_recording")}
+            className="min-h-11 px-3 py-1.5 rounded text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+            aria-label={t("a11y.cancel_recording") || 'Cancel recording'}
           >{tr("annotation.ui.cancel", "Cancel")}</button>
           <button
             ref={stopBtnRef}
@@ -974,9 +1025,9 @@ function RecordingOverlay({ x, y, elapsedSec, onStop, onCancel }) {
             data-allo-recording-stop="true"
             data-help-key="annotation_recording_stop"
             onClick={onStop}
-            className="min-h-6 px-3 py-1 rounded text-xs font-bold text-white bg-red-700 hover:bg-red-800 flex items-center gap-1"
-            aria-label={t("a11y.stop_save_recording")}
-          ><span className="inline-block w-2 h-2 bg-white"></span> {tr("annotation.ui.stop", "Stop")}</button>
+            className="min-h-11 px-3.5 py-1.5 rounded text-xs font-bold text-white bg-red-700 hover:bg-red-800 flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+            aria-label={t("a11y.stop_save_recording") || 'Stop and save recording'}
+          ><span className="inline-block w-2 h-2 bg-white" aria-hidden="true"></span> {tr("annotation.ui.stop", "Stop")}</button>
         </div>
       </div>
     </div>
@@ -1070,7 +1121,7 @@ function HighlightOverlay({ a, onDelete }) {
               lineHeight: 1,
               zIndex: 50,
             }}
-            aria-label={t("a11y.delete_highlight")}
+            aria-label={t("a11y.delete_highlight") || 'Delete highlight'}
             title={tr("annotation.ui.delete_highlight", "Delete highlight")}
           >✕</button>
         )}
@@ -1203,7 +1254,7 @@ function DrawingOverlay({ a, onDelete }) {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             color: '#475569', lineHeight: 1,
           }}
-          aria-label={t("a11y.delete_drawing")}
+          aria-label={t("a11y.delete_drawing") || 'Delete drawing'}
           title={tr("annotation.ui.delete_drawing", "Delete drawing")}
         >✕</button>
       )}
@@ -2613,13 +2664,23 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
     <div
       data-annotation-suite="true"
       data-anno-sidebar="true"
-      className="fixed top-16 right-3 z-[60] bg-white border border-slate-300 rounded-xl shadow-2xl flex flex-col"
+      data-as-end="3" className="fixed top-16 end-3 z-[60] bg-white border border-slate-300 rounded-xl shadow-2xl flex flex-col"
       style={{ width: 300, maxWidth: 'calc(100vw - 1.5rem)', maxHeight: 'calc(100vh - 120px)' }}
       role="region"
       aria-labelledby="annotation-list-title"
       onKeyDown={function (e) {
         if (!e || e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
         if (e.key === 'Escape') {
+          try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {}
+          const openDetails = e.target && typeof e.target.closest === 'function' ? e.target.closest('details[open]') : null;
+          if (openDetails && e.currentTarget.contains(openDetails)) {
+            e.preventDefault();
+            e.stopPropagation();
+            openDetails.open = false;
+            const sum = openDetails.querySelector(':scope > summary');
+            if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+            return;
+          }
           e.preventDefault();
           e.stopPropagation();
           if (searchQuery) setSearchQuery('');
@@ -2631,7 +2692,22 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
         <h2 id="annotation-list-title" className="text-xs font-bold text-slate-800">
           <span aria-hidden="true">📋 </span>{tr("annotation.ui.annotations", "Annotations")} <span className="text-slate-600 font-normal">({hasSidebarFilters ? visible.length + '/' + counts.total : counts.total})</span>
         </h2>
-        <div className="flex items-center gap-1">
+        <div data-anno-sidebar-actions="true" onKeyDown={function (e) {
+          if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && b.getAttribute('aria-hidden') !== 'true');
+          const cur = btns.indexOf(e.target);
+          if (cur < 0 || btns.length < 2) return;
+          let rtl = false;
+          try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+          let next = cur;
+          if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = btns.length - 1;
+          else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+          else next = (cur - 1 + btns.length) % btns.length;
+          e.preventDefault();
+          btns[next] && btns[next].focus();
+        }} className="flex items-center gap-1">
           {onImport && (
             <button
               type="button"
@@ -2709,7 +2785,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
               }}
               placeholder={tr("annotation.ui.find_annotation", "Find annotation…")}
               aria-label={tr("annotation.ui.search_annotations", "Search annotations")}
-              className="w-full min-h-8 rounded-lg border border-slate-300 bg-white px-2.5 pr-8 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+              className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 pe-8 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
             />
             {searchQuery && (
               <button
@@ -2717,7 +2793,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
                 data-anno-sidebar-search-clear="true"
                 onClick={function (e) { var prev = e.currentTarget.previousElementSibling; setSearchQuery(''); try { prev && typeof prev.focus === 'function' && prev.focus(); } catch (_) {} }}
                 aria-label={tr("annotation.ui.clear_annotation_search", "Clear annotation search")}
-                className="absolute right-1 inline-flex min-h-6 min-w-6 items-center justify-center rounded text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                className="absolute end-1 inline-flex min-h-6 min-w-6 items-center justify-center rounded text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
               >
                 {X ? <X size={12} aria-hidden="true" /> : <span aria-hidden="true">✕</span>}
               </button>
@@ -2727,7 +2803,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
       )}
       {studyItems.length > 0 && (
         <details data-anno-study-drawer="true" className="border-b border-slate-200 bg-indigo-50/40 px-3 py-1.5 text-xs text-slate-800">
-          <summary className="cursor-pointer font-bold text-indigo-900 py-0.5">
+          <summary className="min-h-11 content-center cursor-pointer font-bold text-indigo-900 py-0.5">
             {tr("annotation.ui.study_tools_summary", "Study guide & self-check ({v1})", { v1: studyItems.length })}
           </summary>
           <div className="mt-2 space-y-2 pb-1">
@@ -2750,8 +2826,8 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
                   : tr("annotation.ui.recall_note_prompt", "Recall your note #{v1}", { v1: idx + 1 });
                 const answerText = item.kind === 'highlight' ? item.text : item.content;
                 return (
-                  <details key={key} className="rounded border border-slate-200 bg-white px-2 py-1">
-                    <summary className="cursor-pointer font-semibold text-slate-800">{promptText}</summary>
+                  <details key={key} data-anno-recall-item={key} className="rounded border border-slate-200 bg-white px-2 py-1">
+                    <summary className="min-h-11 content-center cursor-pointer font-semibold text-slate-800">{promptText}</summary>
                     <p className="mt-1 text-xs text-slate-700 break-words">{answerText}</p>
                     <label className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 cursor-pointer">
                       <input
@@ -2805,7 +2881,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
                 type="button"
                 data-anno-sidebar-reset="true"
                 onClick={resetSidebarFilters}
-                className="mt-2 inline-flex min-h-8 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold not-italic text-indigo-700 hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                className="mt-2 inline-flex min-h-11 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold not-italic text-indigo-700 hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
               >{tr("annotation.ui.reset_filters", "Reset filters")}</button>
             )}
           </div>

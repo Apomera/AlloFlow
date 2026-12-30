@@ -37,6 +37,11 @@ module.exports = {
       return ctx.el('li', {}, [b]);
     };
     ctx.root.appendChild(ctx.el('p', { id: qId, class: 'letters', style: 'text-align:center', text: ctx.L.quantity_discrimination_question }));
+    if (typeof ctx.speakText === 'function') {
+      var spQd = ctx.L.quantity_discrimination_question + ' ' + item.left + ', ' + item.right;
+      var hearBtn = ctx.el('button', { type: 'button', 'data-math-hear': '', 'aria-pressed': 'false', on: { click: function () { ctx.speakText(spQd, hearBtn); } }, text: ctx.L.mf_hear_problem || 'Hear problem' });
+      ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center;margin-bottom:8px' }, [hearBtn]));
+    }
     ctx.root.appendChild(ctx.el('ul', { class: 'pair', 'aria-labelledby': qId }, [make(item.left), make(item.right)]));
     // Keys 1 and 2 pick the first and the second number; Left/Right arrows move focus without submitting.
     ctx.keys(function (key) {

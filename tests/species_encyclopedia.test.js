@@ -11,6 +11,7 @@
  *   4. MIRRORS: the public copies of both tools are byte-identical (a stale copy loads silently).
  */
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -23,9 +24,8 @@ const BS = String.fromCharCode(92);
 
 // Bracket-match from the first opener after `anchor`, string- and comment-aware.
 function sliceBalanced(src, anchor) {
-  const at = src.indexOf(anchor);
-  if (at < 0) throw new Error('anchor not found: ' + anchor);
-  let i = src.indexOf(anchor) + anchor.length - 1;
+  const at = indexOfOrThrow(src, anchor);
+  let i = at + anchor.length - 1;
   const start = i;
   let depth = 0, q = null, esc = false, lc = false, bc = false;
   for (; i < src.length; i++) {

@@ -1,11 +1,12 @@
 // (2026-11-06) FDA letter: a row label ("1.") and its cell share one text line, a pen move apart. The move is too small for
 // the general "new block" rule, so both became one block and the row header cell stayed empty.
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import * as fs from 'fs';
 import * as path from 'path';
 
 const src = fs.readFileSync(path.resolve(__dirname, '..', process.env.ALLO_PIPELINE_SRC || 'doc_pipeline_source.jsx'), 'utf8');
-const slice = (a, b) => { const i = src.indexOf(a); const j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('marker missing: ' + a); return src.slice(i, j); };
+const slice = (a, b) => sliceBetween(src, a, b);
 const parse = new Function(slice('const _stage4_maskStrings = (s) => {', '  // _stage4_rewriteStream') + '\nreturn _stage4_parseBTSegments;')();
 
 const OPTS = { fine: true, splitFont: true };

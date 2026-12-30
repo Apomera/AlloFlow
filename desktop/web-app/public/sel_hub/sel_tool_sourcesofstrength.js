@@ -119,6 +119,7 @@
     color: 'amber',
     category: 'care-of-self',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       if (!ctx || !ctx.React) return null;
       var _souT = (ctx && ctx.theme) || {};
@@ -238,7 +239,7 @@
             }, 0);
           }
         }
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Sources of Strength sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.sourcesofstrength.a11y_sources_of_strength_sections', "Sources of Strength sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, ti) {
             var active = view === t.id;
@@ -297,10 +298,10 @@
           ),
 
           h('div', { style: { display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('map'); }, 'aria-label': 'Map my sources',
+            h('button', { type: 'button', onClick: function() { goto('map'); }, 'aria-label': __alloT('sel.sourcesofstrength.a11y_map_my_sources', "Map my sources"),
               style: { padding: '10px 22px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: _souBtnBd(), cursor: 'pointer', background: _souGradBtn('linear-gradient(135deg, #92400e 0%, #b45309 100%)'), color: _souFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '🗺️ Map my sources'),
-            h('button', { type: 'button', onClick: function() { goto('build'); }, 'aria-label': 'Build a source',
+            h('button', { type: 'button', onClick: function() { goto('build'); }, 'aria-label': __alloT('sel.sourcesofstrength.a11y_build_a_source', "Build a source"),
               style: { padding: '10px 22px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: '1px solid ' + _souBd('#475569'), background: _souBg('#1e293b'), color: _souFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🌱 Build a source')
           ),
 
@@ -459,7 +460,7 @@
               ),
               h('label', { htmlFor: 'sos-plan-' + s.id, style: { display: 'block', fontSize: 12, color: _souFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'My specific move (one small action I will take)'),
               h('textarea', { id: 'sos-plan-' + s.id, value: plan,
-                placeholder: 'e.g. "I will ask Coach if I can talk for 15 minutes after practice on Friday." Not vague; specific.',
+                placeholder: __alloT('sel.sourcesofstrength.a11y_e_g_i_will_ask_coach_if_i_can_talk_for_15_minutes_after', "e.g. \"I will ask Coach if I can talk for 15 minutes after practice on Friday.\" Not vague; specific."),
                 onChange: function(e) { setPlan(s.id, e.target.value); },
                 onBlur: function(e) { scanSosText(e.target.value); },
                 style: { width: '100%', minHeight: 60, padding: 8, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _souBd('#334155'), background: _souBg('#1e293b'), color: _souFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.65, resize: 'vertical' } })
@@ -488,7 +489,7 @@
             h('div', { style: { flex: 1, minWidth: 200, fontSize: 12.5, color: _souFg('#fde68a'), lineHeight: 1.55 } },
               h('strong', null, '🖨 Print my Sources map. ')),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _souBtnBd(), cursor: 'pointer', background: _souGradBtn('linear-gradient(135deg, #92400e 0%, #b45309 100%)'), color: _souFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('map'); }, 'aria-label': 'Back to map',
+            h('button', { type: 'button', onClick: function() { goto('map'); }, 'aria-label': __alloT('sel.sourcesofstrength.a11y_back_to_map', "Back to map"),
               style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _souBd('#475569'), background: _souBg('#1e293b'), color: _souFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -608,7 +609,7 @@
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { className: 'selh-sos', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Sources of Strength' },
+      return h('div', { className: 'selh-sos', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.sourcesofstrength.a11y_sources_of_strength', "Sources of Strength") },
         header(),
         navTabs(),
         (d._crisisTier >= 3 && typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

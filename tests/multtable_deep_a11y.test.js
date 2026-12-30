@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -148,7 +149,7 @@ describe('names, sizes and contrast (review F, G)', () => {
   it('pattern accents hold 4.5:1 against white text and in-pattern cells have a non-colour outline', async () => {
     const src = fs.readFileSync(FILE, 'utf8');
     // eslint-disable-next-line no-new-func
-    const PATTERNS = new Function('t', src.slice(src.indexOf('var PATTERNS = ['), src.indexOf('var renderPatterns')) + '\nreturn PATTERNS;')((k, fb) => fb);
+    const PATTERNS = new Function('t', sliceBetween(src, 'var PATTERNS = [', 'var renderPatterns', { file: FILE }) + '\nreturn PATTERNS;')((k, fb) => fb);
     for (const p of PATTERNS) expect(ratio(p.accent, '#ffffff'), p.id).toBeGreaterThanOrEqual(4.5);
     await mount({ lab: { _multExt: { mtTab: 'patterns', patternId: 'nines' } } });
     const lit = [...host.querySelectorAll('td.allo-mt-pattern-cell')];

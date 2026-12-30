@@ -110,7 +110,7 @@ function fitPrint(plans){
  for(const v of plans)if(v.parts)SheetSections.fit(v,measure,SheetView);
  let check=plans;
  while(check.length){
-  measure.innerHTML=check.map(v=>SheetView.pages(v)+SheetView.pages(v,true)).join('');
+  setSafeDom(measure,check.map(v=>SheetView.pages(v)+SheetView.pages(v,true)).join(''));
   const copies=measure.children;
   check=check.filter((v,j)=>{
    const a=copies[j*2].children,b=copies[j*2+1].children;
@@ -258,7 +258,11 @@ const operandNames={
  wideAdd:['First number','Add'],carryPlaces:['First number','Add'],wideSubtract:['Start','Take away'],tradePlaces:['Start','Take away'],crossZeros:['Start','Take away'],
  regroupAdd:['First number','Add'],columnSubtract:['Start','Take away'],regroupSubtract:['Start','Take away'],
  columns:['First number','Add'],unbundle:['Start','Take away'],quarters:['Whole set','Equal parts'],
- fraction:['Whole set','Quarters to use'],factor:['Product','Known factor']
+ fraction:['Whole set','Quarters to use'],factor:['Product','Known factor'],
+ equivalentScale:['Numerator','Denominator'],mixedImproper:['Total parts','Denominator'],fractionOps:['First number','Denominator'],
+ areaTwoDigit:['First factor','Second factor'],shareRemainders:['Total','Groups'],shareThreeDigit:['Total','Groups'],
+ decimalAdd:['First decimal (×10/×100)','Second decimal'],decimalSubtract:['Start decimal','Subtract decimal'],
+ signedOps:['Start integer','Change'],ratioRate:['First quantity','Units or scale'],linearEq:['Coefficient','Constant code']
 };
 const stripSets={
  fourths:[{parts:4,given:0,locked:false}],
@@ -671,7 +675,7 @@ function showDraft(){
   // order and its radio groups separate from the worksheet behind us.
   const page=el('draft-mat'),s=plan.s;
   page.className='ws-copy ws-'+s.size+' ws-'+s.columns+' ws-'+s.space+' ws-'+s.font;
-  page.innerHTML=SheetView.card(c,i,plan,false,true,false,{preview:true});
+  setSafeDom(page,SheetView.card(c,i,plan,false,true,false,{preview:true}));
   for(const input of page.querySelectorAll('input,textarea')){
    input.disabled=true;input.removeAttribute('name');
   }

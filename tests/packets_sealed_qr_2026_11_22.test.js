@@ -511,9 +511,9 @@ describe('Offline Sealed QR — teacher collector page (packets-qr.html) static 
 
     // Proof bar names every loaded file accurately
     const proofText = doc.querySelector('details.proof').textContent;
-    // 2026-11-23: an eleventh file, the QR reader jsQR (vendor/jsqr-1.4.0.js), for browsers with no reader of their own.
-    expect(proofText).toContain('eleven files');
-    for (const f of ['packets.css', 'packets-qr.css', 'packets-page.js', 'packets_qr_crypto.js', 'word_sounds_take_home_loader.js', 'packets_zip.js', 'packets_handoff.js', 'vendor/jsqr-1.4.0.js', 'packets-qr.js']) {
+    // 2026-12-21: twelfth file with packets_studio_helpers.js.
+    expect(proofText).toContain('twelve files');
+    for (const f of ['packets.css', 'packets-qr.css', 'packets-page.js', 'packets_studio_helpers.js', 'packets_qr_crypto.js', 'word_sounds_take_home_loader.js', 'packets_zip.js', 'packets_handoff.js', 'vendor/jsqr-1.4.0.js', 'packets-qr.js']) {
       expect(proofText).toContain(f);
     }
     expect(doc.body.textContent).toContain('School-managed devices only');

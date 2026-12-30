@@ -1,0 +1,23 @@
+name: Improvement idea
+description: Suggest a better way to complete a classroom task.
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue will be public.** Describe a fictional example without names, student records, screenshots, files, keys or private links.
+        [Report security concerns privately](https://github.com/Apomera/AlloFlow/security/policy).
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do, and what makes it difficult today?
+      description: Tell us where you are in AlloFlow and which part takes extra work.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a useful change let you do?
+      description: A concrete example or a way to tell that the change worked helps us test it.
+    validations:
+      required: true

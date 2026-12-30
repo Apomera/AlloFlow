@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Math fact practice on the Packets site, 2026-11-11: the two practice activities of the take-home engine
 // (word_sounds_take_home/check_adapters/math_ccc.js and math_rehearsal.js, built into
@@ -19,11 +20,13 @@ const NAME = 'AlloFlow Packets';
 const PAGE = 'packets-math-practice.html';
 const SCRIPT = 'packets-math-practice.js';
 const KEY = 'alloflow-packets-math-practice/1';
+const DRAFT_KEY = 'alloflow-packets-teacher-draft/1/math-practice';
 // 674ad195a5 (Wave 156 C1): data: images are allowed (pinned in packets_wave156...test.js); nothing can still connect.
 const RULE = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
 // 2026-11-14 (T1/makers2): packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added for reopen & batch .zip.
 // 2026-11-26 (Wave 56): packets_station_bilingual.js added for Station Mode & home-language bridge.
-const SCRIPTS = ['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets-math-practice.js'];
+// 2026-12-28: packets_teacher_drafts.js added for unified teacher draft persistence.
+const SCRIPTS = ['packets-page.js', 'packets_studio_helpers.js', 'packets_teacher_drafts.js', 'word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets-math-practice.js'];
 const X = String.fromCharCode(0xD7), MINUS = String.fromCharCode(0x2212), DIVIDE = String.fromCharCode(0xF7);
 
 // The loader as a page loads it, the builder, the "Check a file" core and the results reader.
@@ -374,7 +377,8 @@ describe('the file', () => {
       // Re-pinned 2026-12-01 from 198000 (~216 KB): Reading Tools 3-tab panel (Look | Read | Access), sticky header, and always-available Reading Ruler.
       // Re-pinned 2026-12-09 from 225000 (253,014 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
       // Re-pinned 2026-12-12 from 265000 (277,734 B): collision-free parallel examples, 5-grouped strategy teachCard, 2-teach adult cap, plus concurrent loader additions.
-      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(290000);
+      // 2026-12-25: re-pinned from 290000 (~308.6 KB) for takeHomeMathFactCore, extended math diagnostics, try-1/2 copy cue, 14-lang glossaries & keypad.
+      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(320000);
       expect(lessonOf(html)).toMatchObject({ mode: 'practice', audio: {}, images: {}, submit: null });
       // Its answers are the arithmetic of its facts.
       for (const it of lessonOf(html).blocks[0].items) {
@@ -476,7 +480,8 @@ describe('playing a cover, copy, compare file', () => {
     expect(csv.name).toMatch(/^My-math-facts-cover-copy-compare__BlueHeron7__\d{4}-\d{2}-\d{2}\.csv$/);
     const rows = parseCsv(csv.body);
     const header = rows[0];
-    expect(header).toEqual(reader.COLUMNS);
+    // 2026-12-25: math_ccc / math_rehearsal now export trailing recall_ms latency column for Results Accurate-but-Slow analysis.
+    expect(header).toEqual([...reader.COLUMNS, 'recall_ms']);
     const col = (row, name) => row[header.indexOf(name)];
     const items = rows.slice(1, 4);
     expect(items.map((r) => [col(r, 'item_id'), col(r, 'activity'), col(r, 'activity_title'), col(r, 'mode'), col(r, 'scored'), col(r, 'word'), col(r, 'target'), col(r, 'responses'),
@@ -585,7 +590,7 @@ describe('the results page reads a practice file as practice', () => {
 describe('Class Analytics files a practice file as a take-home practice session, never as a check', () => {
   const analytics = read('student_analytics_module.js');
   const cut = (source, start, end) => {
-    const a = source.indexOf(start), b = source.indexOf(end, a + start.length);
+    const a = indexOfOrThrow(source, start), b = indexOfOrThrow(source, end, { from: a + start.length });
     if (a < 0 || b < 0) throw Error('not found: ' + start);
     return source.slice(a, b);
   };
@@ -823,9 +828,10 @@ describe('the page as files', () => {
     const doc = parse(PAGE);
     const loads = 1 + doc.querySelectorAll('link').length + doc.querySelectorAll('script[src]').length;
     // 2026-11-14 (T1/makers2): 12 files; 2026-11-19 (Wave 2A): 13 files; 2026-11-26 (Wave 56): 14 files (page + icon + 3 stylesheets + 9 scripts).
-    expect(loads).toBe(14);
+    // 2026-12-21: 15 files (+packets_studio_helpers.js); 2026-12-28: 16 files (+packets_teacher_drafts.js).
+    expect(loads).toBe(16);
     const items = [...doc.querySelectorAll('details.proof .proof-body > ul:first-child > li')].map((li) => squash(li.textContent));
-    expect(items[3]).toBe('This page loads fourteen files, all from this site: the page itself, three stylesheets, nine scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page\'s source. It loads no fonts, no trackers and nothing from another site. Try it opens this site\'s preview page in a new tab.');
+    expect(items[3]).toBe('This page loads sixteen files, all from this site: the page itself, three stylesheets, eleven scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page\'s source. It loads no fonts, no trackers and nothing from another site. Try it opens this site\'s preview page in a new tab.');
     expect(squash(doc.querySelector('.proof-line').textContent)).toBe('This page runs without AI. No account. Nothing you choose leaves your device.');
     expect(squash(doc.querySelector('.foot').textContent)).toBe(squash(parse('packets-check.html').querySelector('.foot').textContent));
     expect(squash(doc.getElementById('when-line').textContent)).toBe('Accuracy first: use cover, copy, compare until the facts are right. Practice for speed comes later.');
@@ -883,7 +889,9 @@ describe('the page, run in jsdom with the scripts it names', () => {
     expect(page.$('known-sub').textContent).toBe('12 cards. 8 are facts the student knows.');
     page.tick('7 ' + X + ' 6', false);
     expect(page.$('known-line').textContent).toBe('New facts in this file: 7 ' + X + ' 6 and 7 ' + X + ' 8.');
-    expect(JSON.parse(page.w.localStorage.getItem(KEY)).known['mul-7']).toEqual(['mul:7:1', 'mul:7:2', 'mul:7:3', 'mul:7:4', 'mul:7:5', 'mul:7:7', 'mul:7:9', 'mul:7:10']);
+    const savedDraftRaw = page.w.localStorage.getItem(DRAFT_KEY);
+    const savedState = savedDraftRaw ? JSON.parse(savedDraftRaw).lesson : JSON.parse(page.w.localStorage.getItem(KEY));
+    expect(savedState.known['mul-7']).toEqual(['mul:7:1', 'mul:7:2', 'mul:7:3', 'mul:7:4', 'mul:7:5', 'mul:7:7', 'mul:7:9', 'mul:7:10']);
     page.$('next-2').click();
     await page.made();
     expect(page.seen('summary')).toBe(true);
@@ -905,7 +913,8 @@ describe('the page, run in jsdom with the scripts it names', () => {
     expect(verify.verifyPacket(html).result).toBe('closed');
     expect(page.asked).toEqual([]);
     // It opens again the way it was left.
-    const again = openPage({ storage: { [KEY]: page.w.localStorage.getItem(KEY) } });
+    const savedKey = page.w.localStorage.getItem(DRAFT_KEY) ? DRAFT_KEY : KEY;
+    const again = openPage({ storage: { [savedKey]: page.w.localStorage.getItem(savedKey) } });
     again.$('next-1').click();
     expect([again.seen('step-2'), again.ticks().filter(([, on]) => !on).map(([f]) => f)]).toEqual([true, ['7 ' + X + ' 6', '7 ' + X + ' 8']]);
     again.$('forget').click();
@@ -1036,11 +1045,13 @@ describe('the page, run in jsdom with the scripts it names', () => {
     page.$('next-2').click();
     await page.made();
 
-    // Keep one primary action per route. The print path uses secondary actions.
+    // The phone layout repeats the same Save action near the preview.
+    // Count the action once and verify that the shortcut has the same label.
     for (const s of page.d.querySelectorAll('section.sheet')) {
-      expect(s.querySelectorAll('.btn-primary:not(.output-together *)').length, s.id).toBeLessThanOrEqual(1);
+      expect(s.querySelectorAll('.btn-primary:not(.output-together *):not(.save-near)').length, s.id).toBeLessThanOrEqual(1);
     }
     const sheet = page.$('step-3');
+    expect(sheet.querySelector('.save-near').textContent).toBe(page.$('save').textContent);
     expect(sheet.dataset.output).toBe('device');
     expect(sheet.querySelectorAll('.output-actions .btn-primary')).toHaveLength(1);
     sheet.querySelector('input[value="together"]').click();
@@ -1172,12 +1183,12 @@ describe('the front door', () => {
     // 2026-12-01 (Decision 1 + Phase 2 hub simplification): Math Fact Practice and Math Check sit together in one goal item inside .goal-picker.
     const mathItem = [...doc.querySelectorAll('.goal-picker .goal-item')].find((li) => li.querySelector('a[href="' + PAGE + '"]'));
     expect(mathItem).toBeTruthy();
-    expect([...mathItem.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([PAGE, 'packets-check.html']);
+    expect([...mathItem.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([PAGE, 'packets-math-pathway.html', 'packets-check.html']);
     expect(doc.querySelectorAll('.goal-picker > .goal-grid > .goal-item')).toHaveLength(9);
     expect(existsSync(PAGE)).toBe(true);
     // Listed with the other builders on the front door and in the guide for school IT.
     for (const file of ['packets.html', 'packets-it.html']) expect(read(file), file).toContain('<code>packet_math_practice_builder.js</code>');
-    expect(doc.getElementById('today').textContent).toContain('math fact practice');
+    expect(doc.getElementById('today').textContent).toMatch(/math fact practice/i);
   });
 });
 

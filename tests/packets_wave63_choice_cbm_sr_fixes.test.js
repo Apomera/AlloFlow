@@ -523,7 +523,7 @@ describe('2. Literacy CBM Partial CLS/WWR, Timer Cue, Undo, Hesitation, Export &
   it('wires NWF Partial CLS/WWR modes, Undo, 60s timer alert + chime + auto-last, and ORF 3s hesitation nudge in packets-check.html', () => {
     vi.useFakeTimers();
     const html = read('packets-check.html');
-    // Static guards: zero inline style="", preserved 5 main children and 14 scripts
+    // Static guards include the shared studio helpers and five main children.
     expect(html).not.toMatch(/\sstyle\s*=/i);
     expect(html).not.toMatch(/https?:\/\//i);
     const dom = new JSDOM(html, {
@@ -534,7 +534,8 @@ describe('2. Literacy CBM Partial CLS/WWR, Timer Cue, Undo, Hesitation, Export &
     const w = dom.window;
     const doc = w.document;
     expect(doc.querySelectorAll('main .wrap > section, main .wrap > details')).toHaveLength(5);
-    expect(doc.querySelectorAll('script[src]')).toHaveLength(14);
+    expect(doc.querySelectorAll('script[src]')).toHaveLength(15);
+    expect(doc.querySelectorAll('script[src="packets_studio_helpers.js"]')).toHaveLength(1);
 
     let chimeCount = 0;
     w.AudioContext = class {

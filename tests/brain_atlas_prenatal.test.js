@@ -42,6 +42,10 @@ describe('Brain Atlas prenatal development timeline', () => {
         setLineDash: noop,
         translate: noop,
         rotate: noop,
+        scale: noop,
+        clip: noop,
+        strokeText: noop,
+        drawImage: noop,
         createLinearGradient: () => gradient,
         createRadialGradient: () => gradient,
         measureText: (text) => ({ width: String(text || '').length * 6 }),
@@ -78,7 +82,7 @@ describe('Brain Atlas prenatal development timeline', () => {
 
       expect(container.querySelectorAll('[data-brainatlas-prenatal-stage]')).toHaveLength(6);
       expect(container.querySelector('[data-brainatlas-prenatal-week]').textContent).toBe('Week 4');
-      expect(drawnText).toContain('Brain development before birth');
+      expect(drawnText.join(' ')).toContain('Week 4:');
 
       const week = container.querySelector('#brainatlas-prenatal-week');
       await React.act(async () => {
@@ -87,6 +91,7 @@ describe('Brain Atlas prenatal development timeline', () => {
       });
 
       expect(container.querySelector('[data-brainatlas-prenatal-week]').textContent).toBe('Week 24');
+      expect(drawnText.join(' ')).toContain('Week 24:');
       expect(container.querySelector('[data-brainatlas-prenatal-stage="prenatal_connections"]').getAttribute('aria-pressed')).toBe('true');
       expect(container.textContent).toMatch(/Connections organize/);
 

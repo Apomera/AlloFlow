@@ -171,7 +171,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
 }
 </style></head>
 <body>
-<a class="sr-only" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="sr-only" href="#main-content">Skip to main content</a></nav>
 <div id="allo-review-bar" data-allo-review-chrome="1" role="region" aria-label="Document review tools" lang="en"><div class="allo-rv-top"><div><p class="allo-rv-title">REVIEW COPY — DO NOT SHARE WITH STUDENTS</p><p class="allo-rv-sub">Read the document, fix any wording if needed, confirm below, and click Save reviewed copy to export a clean student copy without this bar.</p></div></div><div class="allo-rv-controls"><button type="button" id="allo-rv-edit-btn" aria-pressed="false">Edit text</button><label class="allo-rv-check"><input type="checkbox" id="allo-rv-confirm"> I have read this document and checked it against the original.</label><label for="allo-rv-name" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0">Your name (optional)</label><input type="text" id="allo-rv-name" maxlength="80" value="" placeholder="Your name (optional)" aria-label="Your name (optional, shown in reviewed footer)"><button type="button" id="allo-rv-save-btn" class="allo-rv-save" disabled>Save reviewed copy</button></div><div id="allo-review-status" role="status" aria-live="polite"></div><div id="allo-review-flags-panel" hidden></div></div>
 
 
@@ -305,7 +305,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
       <label for="s2-parent-notif">Date of parent/guardian notification of upcoming screener</label>
       <input type="text" id="s2-parent-notif" name="s2_parent_notif">
     </div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="English Language Proficiency Screener Scores table">
+    <div class="table-wrap" data-scroll-label="English Language Proficiency Screener Scores table">
       <table class="data-table">
         <caption class="sr-only">English Language Proficiency Screener Domain Scores</caption>
         <thead>
@@ -325,7 +325,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
     </div>
 
     <h3>Annual English Language Proficiency Assessment</h3>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Annual English Language Proficiency Assessment table">
+    <div class="table-wrap" data-scroll-label="Annual English Language Proficiency Assessment table">
       <table class="data-table compact-table">
         <caption class="sr-only">Annual English Language Proficiency Assessment Scores</caption>
         <thead>
@@ -342,7 +342,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
     </div>
 
     <h3>District Progress Monitoring Assessments</h3>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="District Progress Monitoring Assessments table">
+    <div class="table-wrap" data-scroll-label="District Progress Monitoring Assessments table">
       <table class="data-table compact-table">
         <caption class="sr-only">District Progress Monitoring Assessments</caption>
         <thead>
@@ -359,7 +359,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
     </div>
 
     <h3>State Academic Assessments</h3>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="State Academic Assessments table">
+    <div class="table-wrap" data-scroll-label="State Academic Assessments table">
       <table class="data-table compact-table">
         <caption class="sr-only">State Academic Assessments</caption>
         <thead>
@@ -573,7 +573,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
     <p class="note-line">*See <em>Maine DOE ILAP Companion Guide</em> for more details</p>
 
     <h3>WIDA ACCESS Online Accommodations, Grades 1-12</h3>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="WIDA ACCESS Online Accommodations, Grades 1-12 table">
+    <div class="table-wrap" data-scroll-label="WIDA ACCESS Online Accommodations, Grades 1-12 table">
       <table class="data-table wida-table">
         <caption class="sr-only">WIDA ACCESS Online Accommodations, Grades 1-12 by Language Domain (Listening, Speaking, Reading, Writing)</caption>
         <thead>
@@ -609,7 +609,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
     <h2 id="comments-heading">Quarterly Stakeholder Comments</h2>
     <div class="comment-block">
       <h3 id="comments-parent-h">Parent/Guardian/Caregiver Comments</h3>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Parent/Guardian/Caregiver Comments table">
+      <div class="table-wrap" data-scroll-label="Parent/Guardian/Caregiver Comments table">
         <table class="data-table comments-table">
           <caption class="sr-only">Parent/Guardian/Caregiver Comments by Quarter</caption>
           <thead>
@@ -630,7 +630,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
 
     <div class="comment-block">
       <h3 id="comments-student-h">Student Comments</h3>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Student Comments table">
+      <div class="table-wrap" data-scroll-label="Student Comments table">
         <table class="data-table comments-table">
           <caption class="sr-only">Student Comments by Quarter</caption>
           <thead>
@@ -651,7 +651,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
 
     <div class="comment-block">
       <h3 id="comments-teacher-h">Classroom &amp; Content Teacher Comments</h3>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Classroom &amp; Content Teacher Comments table">
+      <div class="table-wrap" data-scroll-label="Classroom &amp; Content Teacher Comments table">
         <table class="data-table comments-table">
           <caption class="sr-only">Classroom &amp; Content Teacher Comments by Quarter</caption>
           <thead>
@@ -672,7 +672,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
 
     <div class="comment-block">
       <h3 id="comments-esol-h">ESOL Staff Comments</h3>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="ESOL Staff Comments table">
+      <div class="table-wrap" data-scroll-label="ESOL Staff Comments table">
         <table class="data-table comments-table">
           <caption class="sr-only">ESOL Staff Comments by Quarter</caption>
           <thead>
@@ -763,7 +763,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
     </fieldset>
 
     <h3>Language Acquisition Committee (LAC) Members</h3>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Language Acquisition Committee (LAC) Members table">
+    <div class="table-wrap" data-scroll-label="Language Acquisition Committee (LAC) Members table">
       <table class="data-table">
         <caption class="sr-only">Language Acquisition Committee (LAC) Members</caption>
         <thead>

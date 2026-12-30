@@ -1,0 +1,835 @@
+{
+  "schema": "alloflow.public_showcase_targets.v1",
+  "curatedAt": "2026-12-20",
+  "lastProbedAt": "2026-12-20T22:26:00Z",
+  "lastBrowserVerifiedAt": "2026-12-20",
+  "note": "Read-only catalog mirroring docs/public-showcase-targets-backlog.md. Verify HTTP 200 and zero PII before downloading or remediating any file.",
+  "allowedHosts": [
+    "www.portlandmaine.gov",
+    "portlandmaine.gov",
+    "www.maine.gov",
+    "maine.gov",
+    "www.loc.gov",
+    "loc.gov",
+    "www.rtprides.org",
+    "rtprides.org",
+    "www.gpmetro.org",
+    "gpmetro.org",
+    "portlandschools.org",
+    "www.portlandschools.org",
+    "www.pwd.org",
+    "pwd.org",
+    "www.epa.gov",
+    "epa.gov",
+    "www.federalregister.gov",
+    "federalregister.gov",
+    "www.ada.gov",
+    "ada.gov",
+    "www.ed.gov",
+    "ed.gov",
+    "phs.portlandschools.org",
+    "king.portlandschools.org",
+    "kms.portlandschools.org",
+    "usm.maine.edu",
+    "digitalcommons.usm.maine.edu",
+    "catalog.usm.maine.edu",
+    "www.maine.edu"
+  ],
+  "targets": [
+    {
+      "id": "portland-me-acfr-fy2025",
+      "rank": 1,
+      "priority": "high",
+      "org": "City of Portland, ME",
+      "title": "Annual Comprehensive Financial Report — Fiscal Year 2025 (PDF)",
+      "urlStatus": "RAW-SUM",
+      "rawUrl": "https://www.portlandmaine.gov/DocumentCenter/View/16843/Annual-Comprehensive-Financial-Reports-Fiscal-Year-2025-PDF",
+      "landingUrl": "https://www.portlandmaine.gov/1120/Annual-Comprehensive-Financial-Reports-A",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "municipal",
+        "ada-title-ii",
+        "spanning-tables",
+        "charts"
+      ]
+    },
+    {
+      "id": "mainedoe-procedural-safeguards-multilingual",
+      "rank": 2,
+      "priority": "high",
+      "org": "Maine Department of Education",
+      "title": "Special Education Procedural Safeguards (MUSER / IDEA Part B) — Multilingual",
+      "urlStatus": "LANDING",
+      "rawUrl": null,
+      "landingUrl": "https://www.maine.gov/doe/learning/special-education/resources",
+      "languages": [
+        "en",
+        "ar",
+        "fr",
+        "so",
+        "es",
+        "pt",
+        "zh",
+        "rw",
+        "ln",
+        "sw",
+        "vi"
+      ],
+      "archetypes": [
+        "k12",
+        "state-agency",
+        "multilingual",
+        "rtl",
+        "idea"
+      ]
+    },
+    {
+      "id": "loc-nls-application-en-es",
+      "rank": 3,
+      "priority": "high",
+      "org": "Library of Congress NLS",
+      "title": "NLS Application for Free Library Service (Individuals & Institutions, Fillable PDFs)",
+      "urlStatus": "LANDING",
+      "rawUrl": null,
+      "landingUrl": "https://www.loc.gov/nls/how-to-enroll/apply-for-nls-services/application-in-english-and-spanish/",
+      "languages": [
+        "en",
+        "es"
+      ],
+      "archetypes": [
+        "library",
+        "fillable-form",
+        "acroform",
+        "multilingual"
+      ]
+    },
+    {
+      "id": "rtp-gpmetro-ada-paratransit-app",
+      "rank": 4,
+      "priority": "high",
+      "org": "Regional Transportation Program / GP METRO",
+      "title": "ADA Complementary Paratransit Application (Parts 1–8 + Release + Provider Verification)",
+      "urlStatus": "LANDING",
+      "rawUrl": null,
+      "landingUrl": "https://www.rtprides.org/catch-a-ride/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "transit",
+        "fillable-form",
+        "ada-title-ii"
+      ]
+    },
+    {
+      "id": "gpmetro-breez-titlevi-budgets",
+      "rank": 5,
+      "priority": "high",
+      "org": "Greater Portland METRO",
+      "title": "BREEZ Brochure, Title VI Program, 2026 Operating Budget & 2025 Operating/Capital Budget",
+      "urlStatus": "LANDING",
+      "rawUrl": null,
+      "landingUrl": "https://www.gpmetro.org/",
+      "languages": [
+        "en",
+        "ar",
+        "so",
+        "es",
+        "fr",
+        "pt"
+      ],
+      "archetypes": [
+        "transit",
+        "timetable",
+        "civil-rights",
+        "budget",
+        "multilingual"
+      ]
+    },
+    {
+      "id": "portland-me-budget-fy2025-2026",
+      "rank": 6,
+      "priority": "medium",
+      "org": "City of Portland, ME",
+      "title": "City of Portland Budget Book FY2026 & FY2025",
+      "urlStatus": "LANDING",
+      "rawUrl": null,
+      "landingUrl": "https://www.portlandmaine.gov/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "municipal",
+        "budget",
+        "spanning-tables"
+      ]
+    },
+    {
+      "id": "pps-me-approved-budget-fy2025-2026",
+      "rank": 7,
+      "priority": "medium",
+      "org": "Portland Public Schools, ME",
+      "title": "FY2026 Approved Budget ($171.8M) & FY2025 Approved Budget",
+      "urlStatus": "STALE-404",
+      "rawUrl": null,
+      "landingUrl": "https://portlandschools.org/departments/finance/budget-books",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "k12",
+        "budget",
+        "spanning-tables"
+      ]
+    },
+    {
+      "id": "pwd-2025-water-quality-ccr",
+      "rank": 8,
+      "priority": "medium",
+      "org": "Portland Water District",
+      "title": "2025 Annual Water Quality Report (2024 Data)",
+      "urlStatus": "VERIFIED-PDF",
+      "rawUrl": "https://www.pwd.org/wp-content/uploads/2025/05/2025_Annual_Water_Quality_Report.pdf",
+      "verifiedDirectUrls": [
+        "https://www.pwd.org/wp-content/uploads/2025/05/2025_Annual_Water_Quality_Report.pdf"
+      ],
+      "landingUrl": "https://www.pwd.org/publications/2025-annual-water-quality-report",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "utilities",
+        "ccr",
+        "tables",
+        "infographic"
+      ]
+    },
+    {
+      "id": "epa-pfas-notifications-guide-2025",
+      "rank": 9,
+      "priority": "medium",
+      "org": "U.S. EPA",
+      "title": "PFAS Notifications to Consumers: Quick Reference Guide (EPA 810-F-25-016)",
+      "urlStatus": "RAW-SUM",
+      "rawUrl": "https://www.epa.gov/system/files/documents/2025-01/pfas-notifications-to-consumers-quick-reference-guide.pdf",
+      "landingUrl": "https://www.epa.gov/sdwa/and-polyfluoroalkyl-substances-pfas-national-primary-drinking-water-regulation-npdwr",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "utilities",
+        "federal",
+        "regulatory-matrix"
+      ]
+    },
+    {
+      "id": "epa-ccr-quick-reference-guide",
+      "rank": 10,
+      "priority": "medium",
+      "org": "U.S. EPA",
+      "title": "Consumer Confidence Report Rule: A Quick Reference Guide (EPA 816-F-09-009)",
+      "urlStatus": "RAW-SUM",
+      "rawUrl": "https://www.epa.gov/system/files/documents/2026-04/ccr-quick-reference-guide.pdf",
+      "landingUrl": "https://www.epa.gov/ccr/consumer-confidence-report-rule-quick-reference-guide",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "utilities",
+        "federal",
+        "regulatory-matrix"
+      ]
+    },
+    {
+      "id": "portland-me-acfr-fy2024",
+      "rank": 11,
+      "priority": "low",
+      "org": "City of Portland, ME",
+      "title": "Annual Comprehensive Financial Report — Fiscal Year 2024 (PDF)",
+      "urlStatus": "RAW-SUM",
+      "rawUrl": "https://www.portlandmaine.gov/DocumentCenter/View/15017/Annual-Comprehensive-Financial-Reports-Fiscal-Year-2024-PDF",
+      "landingUrl": "https://www.portlandmaine.gov/1120/Annual-Comprehensive-Financial-Reports-A",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "municipal",
+        "spanning-tables",
+        "yoy-pair"
+      ]
+    },
+    {
+      "id": "maine-sos-absentee-voting",
+      "rank": 12,
+      "priority": "medium",
+      "org": "Maine Secretary of State",
+      "title": "Absentee Voting & Voter Registration Guides (Fillable PDFs)",
+      "urlStatus": "LANDING",
+      "rawUrl": null,
+      "landingUrl": "https://www.maine.gov/sos/cec/elec/voter-info/absentee.html",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "civic",
+        "voting",
+        "fillable-form",
+        "ada-title-ii"
+      ]
+    },
+    {
+      "id": "mainedot-ada-program-lpa-appendix-3a",
+      "rank": 13,
+      "priority": "low",
+      "org": "MaineDOT",
+      "title": "ADA Accessibility Program & LPA Manual Appendix 3A",
+      "urlStatus": "LANDING",
+      "rawUrl": null,
+      "landingUrl": "https://www.maine.gov/mdot/civilrights/ada/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "state-dot",
+        "ada-title-ii",
+        "compliance-manual"
+      ]
+    },
+    {
+      "id": "doj-ada-title-ii-web-rule-2024",
+      "rank": 14,
+      "priority": "high",
+      "org": "U.S. DOJ / ADA.gov",
+      "title": "2024 ADA Title II Web Accessibility Rule (89 FR 31320) & Small Entity Compliance Guide",
+      "urlStatus": "LANDING",
+      "rawUrl": null,
+      "landingUrl": "https://www.federalregister.gov/documents/2024/04/24/2024-07758/nondiscrimination-on-the-basis-of-disability-accessibility-of-web-information-and-services-of-state",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "federal",
+        "legal-baseline",
+        "ada-title-ii"
+      ]
+    },
+    {
+      "id": "phs-me-course-catalog",
+      "rank": 15,
+      "priority": "high",
+      "org": "Portland High School (ME)",
+      "title": "PHS 2025–2026 Course Catalog / Course Selection Guide",
+      "urlStatus": "VERIFIED-DOWNLOAD",
+      "contentType": "PDF",
+      "rawUrl": "https://phs.portlandschools.org/fs/resource-manager/view/0440944a-c40f-45bf-9cc8-23ff5d0422f2",
+      "verifiedDirectUrls": [
+        "https://phs.portlandschools.org/fs/resource-manager/view/0440944a-c40f-45bf-9cc8-23ff5d0422f2"
+      ],
+      "landingUrl": "https://phs.portlandschools.org/academics/course-catalog",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "k12",
+        "high-school",
+        "course-catalog",
+        "html-web"
+      ]
+    },
+    {
+      "id": "phs-me-bell-schedule",
+      "rank": 16,
+      "priority": "medium",
+      "org": "Portland High School (ME)",
+      "title": "PHS Blue & White Calendar & Bell Schedule",
+      "urlStatus": "LANDING",
+      "contentType": "WEB",
+      "rawUrl": null,
+      "landingUrl": "https://phs.portlandschools.org/news-calendars/blue-white-calendar-bell-schedule",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "k12",
+        "high-school",
+        "timetable",
+        "html-web"
+      ]
+    },
+    {
+      "id": "phs-me-school-handbook",
+      "rank": 17,
+      "priority": "high",
+      "org": "Portland High School (ME)",
+      "title": "PHS School Handbook",
+      "urlStatus": "LANDING",
+      "contentType": "WEB",
+      "rawUrl": null,
+      "landingUrl": "https://phs.portlandschools.org/student-life/school-handbook",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "k12",
+        "high-school",
+        "handbook",
+        "html-web"
+      ]
+    },
+    {
+      "id": "phs-me-portal-policies-info-night",
+      "rank": 18,
+      "priority": "medium",
+      "org": "Portland High School / PPS (ME)",
+      "title": "PHS Attendance, District Policies (JIC/JK/JICI) & 2026 HS Info Night PDF (check main site)",
+      "urlStatus": "LANDING",
+      "contentType": "WEB",
+      "rawUrl": null,
+      "landingUrl": "https://phs.portlandschools.org/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "k12",
+        "high-school",
+        "policies",
+        "slide-deck"
+      ]
+    },
+    {
+      "id": "kms-me-family-handbook",
+      "rank": 19,
+      "priority": "high",
+      "org": "King Middle School (ME)",
+      "title": "KMS Family Handbook (Crews, PBIS, Grading, Green/White Schedule)",
+      "urlStatus": "VERIFIED-DOWNLOAD",
+      "contentType": "WEB",
+      "rawUrl": null,
+      "verifiedDirectUrls": [
+        "https://docs.google.com/document/d/1C_KEr5b9WWUxQOl_cLbmCilwDlczNMA_4mbTe_oukjo/edit?usp=sharing"
+      ],
+      "landingUrl": "https://king.portlandschools.org/families/handbook",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "k12",
+        "middle-school",
+        "handbook",
+        "html-web"
+      ]
+    },
+    {
+      "id": "kms-me-el-athletics-newsletters",
+      "rank": 20,
+      "priority": "medium",
+      "org": "King Middle School / PPS (ME)",
+      "title": "KMS EL Education Model, Athletics Forms & 2026–2027 Calendars",
+      "urlStatus": "VERIFIED-DOWNLOAD",
+      "contentType": "PDF",
+      "rawUrl": "https://king.portlandschools.org/fs/resource-manager/view/2a2e0091-c0ac-43ee-93a3-79fc3f245393",
+      "verifiedDirectUrls": [
+        "https://king.portlandschools.org/fs/resource-manager/view/2a2e0091-c0ac-43ee-93a3-79fc3f245393",
+        "https://king.portlandschools.org/fs/resource-manager/view/af9f5f56-fabc-4947-a33c-cd5bf51d4332",
+        "https://king.portlandschools.org/fs/resource-manager/view/cd48fcc1-5078-4630-89ad-ab9676f4d158",
+        "https://king.portlandschools.org/fs/resource-manager/view/af97bb1f-99a2-456c-b483-556bf40178aa"
+      ],
+      "landingUrl": "https://kms.portlandschools.org/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "k12",
+        "middle-school",
+        "el-education",
+        "newsletter",
+        "html-web"
+      ]
+    },
+    {
+      "id": "usm-clery-security-fire-safety",
+      "rank": 21,
+      "priority": "high",
+      "org": "University of Southern Maine",
+      "title": "USM Annual Security & Fire Safety Report (Clery Act)",
+      "urlStatus": "VERIFIED-PDF",
+      "contentType": "PDF",
+      "rawUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2022/07/2025-Annual-Security-and-Fire-Safety-Report-Sept-20-2026.pdf",
+      "verifiedDirectUrls": [
+        "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2022/07/2025-Annual-Security-and-Fire-Safety-Report-Sept-20-2026.pdf",
+        "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2025/09/2024-Annual-Security-and-Fire-Safety-Report.pdf",
+        "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2024/10/2023-Annual-Security-and-Fire-Safety-Report.pdf",
+        "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2026/03/2022-ASR-FINAL.pdf",
+        "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2026/03/2021-ASR.pdf"
+      ],
+      "landingUrl": "https://usm.maine.edu/public-safety/annual-security-and-fire-safety-report/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "higher-ed",
+        "clery",
+        "spanning-tables",
+        "ada-title-ii"
+      ]
+    },
+    {
+      "id": "usm-common-data-set-archive",
+      "rank": 22,
+      "priority": "high",
+      "org": "University of Southern Maine",
+      "title": "USM Common Data Set Archive (2024–2026; check overlap w/ usm-aiir-2026-12)",
+      "urlStatus": "STALE-404",
+      "contentType": "PDF",
+      "rawUrl": null,
+      "landingUrl": "https://usm.maine.edu/department-of-analysis-applications-institutional-research/archived-reports/common-data-set-archive/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "higher-ed",
+        "spanning-tables",
+        "data-archive"
+      ]
+    },
+    {
+      "id": "usm-nursing-systematic-plan",
+      "rank": 23,
+      "priority": "medium",
+      "org": "University of Southern Maine",
+      "title": "USM School of Nursing — Systematic Plan of Evaluation",
+      "urlStatus": "REDIRECT",
+      "contentType": "PDF",
+      "rawUrl": null,
+      "landingUrl": "https://usm.maine.edu/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "higher-ed",
+        "healthcare",
+        "accreditation-matrix"
+      ]
+    },
+    {
+      "id": "usm-campus-sustainability-plan",
+      "rank": 24,
+      "priority": "medium",
+      "org": "University of Southern Maine",
+      "title": "USM Campus Sustainability Strategic Plan",
+      "urlStatus": "REDIRECT",
+      "contentType": "PDF",
+      "rawUrl": null,
+      "landingUrl": "https://usm.maine.edu/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "higher-ed",
+        "strategic-plan",
+        "charts"
+      ]
+    },
+    {
+      "id": "usm-lewiston-auburn-campus-map",
+      "rank": 25,
+      "priority": "medium",
+      "org": "University of Southern Maine",
+      "title": "USM Lewiston-Auburn Campus Map",
+      "urlStatus": "REDIRECT",
+      "contentType": "PDF",
+      "rawUrl": null,
+      "landingUrl": "https://usm.maine.edu/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "higher-ed",
+        "map-figure",
+        "alt-text"
+      ]
+    },
+    {
+      "id": "usm-catalogs-historical-archive",
+      "rank": 26,
+      "priority": "low",
+      "org": "University of Southern Maine",
+      "title": "USM Catalog User Guide & Historical Digital Commons Catalogs (2010–2015)",
+      "urlStatus": "LANDING",
+      "contentType": "PDF",
+      "rawUrl": null,
+      "landingUrl": "https://usm.maine.edu/registration-scheduling-services/academic-catalogs",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "higher-ed",
+        "catalog",
+        "multi-column",
+        "archive"
+      ]
+    },
+    {
+      "id": "usm-cutler-digital-commons",
+      "rank": 27,
+      "priority": "low",
+      "org": "USM Cutler Institute / Muskie School",
+      "title": "Cutler Institute / Muskie School Digital Commons Repository (check overlap w/ usm-cutler-2026-12)",
+      "urlStatus": "LANDING",
+      "contentType": "PDF",
+      "rawUrl": null,
+      "landingUrl": "https://digitalcommons.usm.maine.edu/cutler/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "higher-ed",
+        "public-policy",
+        "repository"
+      ]
+    },
+    {
+      "id": "usm-disability-and-financial-aid",
+      "rank": 28,
+      "priority": "high",
+      "org": "University of Southern Maine",
+      "title": "USM Disability Services Center & Cost of Attendance / Financial Aid Guides",
+      "urlStatus": "LANDING",
+      "contentType": "WEB",
+      "rawUrl": null,
+      "landingUrl": "https://usm.maine.edu/disability-services-center/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "higher-ed",
+        "disability-services",
+        "financial-aid"
+      ]
+    },
+    {
+      "id": "ums-annual-financial-reports-single-audit",
+      "rank": 29,
+      "priority": "high",
+      "org": "University of Maine System",
+      "title": "UMS Annual Financial Reports & Single Audit (Uniform Guidance)",
+      "urlStatus": "STALE-404",
+      "contentType": "PDF",
+      "rawUrl": null,
+      "landingUrl": "https://www.maine.edu/finance-controller/financial-reports/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "higher-ed",
+        "system-wide",
+        "spanning-tables",
+        "audit"
+      ]
+    },
+    {
+      "id": "ums-board-of-trustees-packets",
+      "rank": 30,
+      "priority": "medium",
+      "org": "University of Maine System",
+      "title": "UMS Board of Trustees Meeting Agendas & Materials Packets (2025–2026)",
+      "urlStatus": "LANDING",
+      "contentType": "PDF",
+      "rawUrl": null,
+      "landingUrl": "https://www.maine.edu/board-of-trustees/meeting-agendas-materials/board-of-trustees/",
+      "languages": [
+        "en"
+      ],
+      "archetypes": [
+        "higher-ed",
+        "governance",
+        "mixed-packet"
+      ]
+    }
+  ],
+  "probeResults": {
+    "portland-me-acfr-fy2025": {
+      "probedUrl": "rawUrl",
+      "ok": false,
+      "status": null,
+      "error": "fetch failed"
+    },
+    "mainedoe-procedural-safeguards-multilingual": {
+      "probedUrl": "landingUrl",
+      "ok": false,
+      "status": 403,
+      "error": "rate_limited_or_blocked_stop"
+    },
+    "loc-nls-application-en-es": {
+      "probedUrl": "landingUrl",
+      "ok": false,
+      "status": 404,
+      "contentType": "text/html; charset=UTF-8"
+    },
+    "rtp-gpmetro-ada-paratransit-app": {
+      "probedUrl": "landingUrl",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8"
+    },
+    "gpmetro-breez-titlevi-budgets": {
+      "probedUrl": "landingUrl",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "contentLength": 85146
+    },
+    "portland-me-budget-fy2025-2026": {
+      "probedUrl": "landingUrl",
+      "ok": false,
+      "status": null,
+      "error": "fetch failed"
+    },
+    "pps-me-approved-budget-fy2025-2026": {
+      "probedUrl": "landingUrl",
+      "ok": false,
+      "status": 405,
+      "contentType": "text/plain; charset=utf-8"
+    },
+    "pwd-2025-water-quality-ccr": {
+      "probedUrl": "landingUrl",
+      "ok": true,
+      "status": 200,
+      "contentType": "text/html; charset=UTF-8",
+      "finalUrl": "https://www.pwd.org/publications/2025-annual-water-quality-report/"
+    },
+    "epa-pfas-notifications-guide-2025": {
+      "probedUrl": "rawUrl",
+      "ok": false,
+      "status": 404,
+      "contentType": "text/html"
+    },
+    "epa-ccr-quick-reference-guide": {
+      "probedUrl": "rawUrl",
+      "ok": false,
+      "status": 404,
+      "contentType": "text/html"
+    },
+    "portland-me-acfr-fy2024": {
+      "probedUrl": "rawUrl",
+      "ok": false,
+      "status": null,
+      "error": "fetch failed"
+    },
+    "maine-sos-absentee-voting": {
+      "probedUrl": "landingUrl",
+      "ok": false,
+      "status": 403,
+      "error": "rate_limited_or_blocked_stop"
+    },
+    "mainedot-ada-program-lpa-appendix-3a": {
+      "probedUrl": "landingUrl",
+      "ok": false,
+      "status": 403,
+      "error": "rate_limited_or_blocked_stop"
+    },
+    "doj-ada-title-ii-web-rule-2024": {
+      "probedUrl": "landingUrl",
+      "ok": false,
+      "status": null,
+      "finalUrl": "https://unblock.federalregister.gov/",
+      "error": "host_not_allowlisted:unblock.federalregister.gov"
+    }
+  },
+  "browserVerification": {
+    "source": "Public PDF Link Inspector (host-verified browser check; 6 origins visited cleanly, 0 blocked)",
+    "verifiedDate": "2026-12-20",
+    "results": {
+      "pps-me-approved-budget-fy2025-2026": {
+        "checkedUrl": "https://portlandschools.org/departments/finance/budget-books",
+        "ok": false,
+        "status": 404,
+        "note": "Stale 404 landing URL (previously returned 405 on HEAD probe)."
+      },
+      "pwd-2025-water-quality-ccr": {
+        "checkedUrl": "https://www.pwd.org/publications/2025-annual-water-quality-report",
+        "ok": true,
+        "status": 200,
+        "state": "loaded",
+        "directPdfUrls": [
+          "https://www.pwd.org/wp-content/uploads/2025/05/2025_Annual_Water_Quality_Report.pdf"
+        ]
+      },
+      "phs-me-course-catalog": {
+        "checkedUrl": "https://phs.portlandschools.org/academics/course-catalog",
+        "ok": true,
+        "status": 200,
+        "finalUrl": "https://phs.portlandschools.org/academics",
+        "state": "redirected_loaded",
+        "directDownloadUrls": [
+          "https://phs.portlandschools.org/fs/resource-manager/view/0440944a-c40f-45bf-9cc8-23ff5d0422f2"
+        ],
+        "note": "Finalsite resource-manager download URL (explains why filetype:pdf searches missed it)."
+      },
+      "kms-me-family-handbook": {
+        "checkedUrl": "https://king.portlandschools.org/families/handbook",
+        "ok": true,
+        "status": 200,
+        "state": "loaded",
+        "subpagesVisited": 29,
+        "directExternalDocUrls": [
+          "https://docs.google.com/document/d/1C_KEr5b9WWUxQOl_cLbmCilwDlczNMA_4mbTe_oukjo/edit?usp=sharing"
+        ],
+        "note": "HTML page with 19 Finalsite board posts plus public Google Doc download (docs.google.com intentionally omitted from global allowedHosts to avoid allow-listing arbitrary Google Docs). Supply Lists & Title I do not appear as pages in King's nav/sitemap."
+      },
+      "kms-me-el-athletics-newsletters": {
+        "checkedUrl": "https://king.portlandschools.org/students1",
+        "ok": true,
+        "status": 200,
+        "state": "loaded",
+        "directDownloadUrls": [
+          {
+            "label": "Portland Public Schools Athletic & Co-Curricular Form",
+            "page": "/students1",
+            "url": "https://king.portlandschools.org/fs/resource-manager/view/2a2e0091-c0ac-43ee-93a3-79fc3f245393"
+          },
+          {
+            "label": "Download/Print One Page version (2026–2027 Calendar)",
+            "url": "https://king.portlandschools.org/fs/resource-manager/view/af9f5f56-fabc-4947-a33c-cd5bf51d4332"
+          },
+          {
+            "label": "Download/Print Two Pages version (2026–2027 Calendar)",
+            "url": "https://king.portlandschools.org/fs/resource-manager/view/cd48fcc1-5078-4630-89ad-ab9676f4d158"
+          },
+          {
+            "label": "Download/Print List Version* (2026–2027 Calendar)",
+            "url": "https://king.portlandschools.org/fs/resource-manager/view/af97bb1f-99a2-456c-b483-556bf40178aa"
+          }
+        ],
+        "note": "Finalsite /fs/resource-manager/view/... download URLs (explains why filetype:pdf searches missed them)."
+      },
+      "usm-clery-security-fire-safety": {
+        "checkedUrl": "https://usm.maine.edu/public-safety/annual-security-and-fire-safety-report/",
+        "ok": true,
+        "status": 200,
+        "state": "loaded",
+        "directPdfUrls": [
+          "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2022/07/2025-Annual-Security-and-Fire-Safety-Report-Sept-20-2026.pdf",
+          "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2025/09/2024-Annual-Security-and-Fire-Safety-Report.pdf",
+          "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2024/10/2023-Annual-Security-and-Fire-Safety-Report.pdf",
+          "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2026/03/2022-ASR-FINAL.pdf",
+          "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2026/03/2021-ASR.pdf"
+        ]
+      },
+      "usm-common-data-set-archive": {
+        "checkedUrl": "https://usm.maine.edu/department-of-analysis-applications-institutional-research/archived-reports/common-data-set-archive/",
+        "ok": false,
+        "status": 404,
+        "note": "Stale 404 landing URL."
+      },
+      "ums-annual-financial-reports-single-audit": {
+        "checkedUrl": "https://www.maine.edu/finance-controller/financial-reports/",
+        "ok": false,
+        "status": 404,
+        "note": "Stale 404 landing URL."
+      }
+    }
+  }
+}

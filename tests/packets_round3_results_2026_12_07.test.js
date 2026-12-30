@@ -11,6 +11,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -206,7 +207,7 @@ describe('1 (page). the Response to teaching card and the Word report show the r
     // The Word report gets a line for each session and the same note.
     const model = clone(w.AlloPacketResultsUi.buildProgressReportModel());
     const teaching = model.studentFocus.find((sf) => sf.learner === 'Owl').teaching;
-    expect(teaching.filter((l) => l.indexOf('/i/, ') === 0).map((l) => l.slice(0, l.indexOf(':')))).toEqual(['/i/, Dec 3', '/i/, Dec 5', '/i/, Dec 8', '/i/, date not saved']);
+    expect(teaching.filter((l) => l.indexOf('/i/, ') === 0).map((l) => l.slice(0, indexOfOrThrow(l, ':')))).toEqual(['/i/, Dec 3', '/i/, Dec 5', '/i/, Dec 8', '/i/, date not saved']);
     expect(teaching.join(' ')).toContain('Dates come from the clock of the student\'s device.');
     expect(teaching.join(' ')).not.toContain('Dec 20');
   });
@@ -223,8 +224,8 @@ describe('2. Sound Check levels: the results page names the activities the Sound
   // The results page does not load packet_sound_check_builder.js, so its table is a second copy. This reads both.
   const pageTable = () => {
     const src = read('packets-results.js');
-    const from = src.indexOf('var SC_LEVEL_GROUPS = {');
-    const body = src.slice(from + 'var SC_LEVEL_GROUPS = '.length, src.indexOf('};', from) + 1);
+    const from = indexOfOrThrow(src, 'var SC_LEVEL_GROUPS = {');
+    const body = src.slice(from + 'var SC_LEVEL_GROUPS = '.length, indexOfOrThrow(src, '};', { from: from }) + 1);
     return new Function('return (' + body + ');')();
   };
 

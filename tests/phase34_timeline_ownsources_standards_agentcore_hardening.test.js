@@ -1,4 +1,5 @@
 import { describe, expect, it, beforeAll } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -130,7 +131,7 @@ describe('Phase 34 — timeline_studio_module.js hardening', () => {
 
 describe('Phase 34 — own_sources_module.js hardening', () => {
   const src = read('own_sources_module.js');
-  const offset = src.indexOf('// Bundled with own_sources_module.js');
+  const offset = indexOfOrThrow(src, '// Bundled with own_sources_module.js', { file: 'own_sources_module.js' });
 
   function makeStorage() {
     const data = new Map();

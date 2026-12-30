@@ -6,6 +6,7 @@
 //  C2: single-item SR-announcement playback revoked the TTS blob only on 'ended'/'error'; an autoplay-blocked
 //      play() rejection fired neither, leaking the URL + listeners — now revoked on the rejection + a timeout.
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -87,7 +88,7 @@ describe('a provider throttle is a resumable UI state, not an authentication fai
     // shared _loadProjectFromFileInput; it rehydrates both markers, and both inputs use it.
     expect((view.match(/_remediationThrottlePaused: !!project\._remediationThrottlePaused/g) || []).length).toBe(1);
     expect((view.match(/_finalAuditThrottleDeferred: !!project\._finalAuditThrottleDeferred/g) || []).length).toBe(1);
-    const loader = view.slice(view.indexOf('const _loadProjectFromFileInput = (e, opts = {}) => {'));
+    const loader = view.slice(indexOfOrThrow(view, 'const _loadProjectFromFileInput = (e, opts = {}) => {'));
     expect(loader.indexOf('_remediationThrottlePaused: !!project._remediationThrottlePaused')).toBeGreaterThan(0);
     expect(loader.indexOf('_remediationThrottlePaused: !!project._remediationThrottlePaused')).toBeLessThan(loader.indexOf('\n  };\n'));
     expect(view).toContain('onChange={(e) => _loadProjectFromFileInput(e, { sidebar: false })}');

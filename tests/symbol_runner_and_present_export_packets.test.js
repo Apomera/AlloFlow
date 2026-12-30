@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 // 2026-11-18 (owner): plain set and toolbar names (no Star-Rail, RAS, Stroop, Subitizing), the same as the Packets maker.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -792,11 +793,7 @@ describe('9. Timed 1-minute Symbol Naming Check lifecycle, reopen, results reade
 
     // StudentAnalytics imports the check JSON cleanly via _acThReadFile without unknown_check
     const analyticsSrc = read('student_analytics_module.js');
-    const cut = (source, start, end) => {
-      const a = source.indexOf(start), b = source.indexOf(end, a + start.length);
-      if (a < 0 || b < 0) throw new Error('not found: ' + start);
-      return source.slice(a, b);
-    };
+    const cut = (source, start, end) => sliceBetween(source, start, end);
     const AC = new Function(
       cut(analyticsSrc, '  function _acTrimStudentData(data) {', '  function _acRestoreImportedStudents(raw) {') +
       cut(analyticsSrc, '  function _acWsSoundMastered(entry) {', '  async function _acCanonicalStudentName(') +
@@ -1559,7 +1556,8 @@ describe('18. Wave 4: Closed RTI loop from packets-results -> packets-vocab, pac
     await new Promise((r) => setTimeout(r, 20));
     expect(vw.location.hash).toBe('');
     expect(vw.document.getElementById('f-words').value).toBe('habitat\nphotosynthesis\nadapt\ncamouflage');
-    expect(JSON.parse(vw.localStorage.getItem('alloflow-packets-vocab/1')).words).toBe('habitat\nphotosynthesis\nadapt\ncamouflage');
+    const vocabDraft = JSON.parse(vw.localStorage.getItem('alloflow-packets-teacher-draft/1/vocab'));
+    expect(vocabDraft.lesson.words.map((x) => x.asset.word)).toEqual(['habitat', 'photosynthesis', 'adapt', 'camouflage']);
 
     // Open packets-make.html#rehearse=ship,frog
     const mDom = trackDom(new JSDOM(read('packets-make.html'), {
@@ -1578,7 +1576,8 @@ describe('18. Wave 4: Closed RTI loop from packets-results -> packets-vocab, pac
     expect(mw.location.hash).toBe('');
     expect(mw.document.querySelector('input[name="mode"][value="own"]').checked).toBe(true);
     expect(mw.document.getElementById('f-own').value).toBe('ship, frog');
-    expect(JSON.parse(mw.localStorage.getItem('alloflow-packets-maker/1')).own).toBe('ship, frog');
+    const makeDraft = JSON.parse(mw.localStorage.getItem('alloflow-packets-teacher-draft/1/make'));
+    expect(makeDraft.lesson.options.own).toBe('ship, frog');
   });
 });
 
@@ -1635,7 +1634,7 @@ describe('19. Wave 5: Closed RTI loop from packets-results -> packets-math-pract
     learnerRadio.checked = true;
     learnerRadio.dispatchEvent(new rw.Event('change', { bubbles: true }));
 
-    expect(rd.querySelectorAll('main a:not(.nav-new-tab)')).toHaveLength(0); // 2026-11-17: only the new-tab practice links
+    expect([...rd.querySelectorAll('main a')].every((a) => /^packets[a-z0-9_-]*\.html(?:[#?]|$)/i.test(a.getAttribute('href') || ''))).toBe(true);
     const links = [...rd.querySelectorAll('#learner-body a.nav-new-tab')].map((b) => ({ text: b.textContent.replace(' (opens in a new tab)', ''), href: b.getAttribute('href') }));
     const mathBtn = links.find((l) => /packets-math-practice\.html#rehearse=/.test(l.href));
     expect(mathBtn).toBeTruthy();
@@ -1662,7 +1661,7 @@ describe('19. Wave 5: Closed RTI loop from packets-results -> packets-math-pract
     await new Promise((r) => setTimeout(r, 20));
 
     expect(mw.location.hash).toBe('');
-    const savedState = JSON.parse(mw.localStorage.getItem('alloflow-packets-math-practice/1'));
+    const savedState = JSON.parse(mw.localStorage.getItem('alloflow-packets-teacher-draft/1/math-practice')).lesson;
     expect(savedState.kind).toBe('own');
     expect(savedState.method).toBe('rehearsal');
     expect(mw.document.getElementById('step-2').hidden).toBe(false);
@@ -1684,7 +1683,7 @@ describe('19. Wave 5: Closed RTI loop from packets-results -> packets-math-pract
     cw.fetch = () => Promise.resolve({ ok: false, status: 404, json: async () => ({}) });
     for (const s of cw.document.querySelectorAll('script[src]')) cw.eval(read(s.getAttribute('src')));
     await new Promise((r) => setTimeout(r, 20));
-    const cccSaved = JSON.parse(cw.localStorage.getItem('alloflow-packets-math-practice/1'));
+    const cccSaved = JSON.parse(cw.localStorage.getItem('alloflow-packets-teacher-draft/1/math-practice')).lesson;
     expect(cccSaved.kind).toBe('own');
     expect(cccSaved.method).toBe('ccc');
     expect(cw.document.getElementById('step-2').hidden).toBe(false);
@@ -1963,7 +1962,7 @@ describe('23. Wave 6: Class-wide Group RTI summary and 1-click small-group re-te
     expect(gm.textContent).toContain('3 of 3');
     expect(gm.textContent).toContain('d (2)');
     expect(gm.textContent).toContain('7 ' + X + ' 8');
-    expect(rd.querySelectorAll('main a:not(.nav-new-tab)')).toHaveLength(0); // 2026-11-17: only the new-tab practice links
+    expect([...rd.querySelectorAll('main a')].every((a) => /^packets[a-z0-9_-]*\.html(?:[#?]|$)/i.test(a.getAttribute('href') || ''))).toBe(true);
 
     const hrefs = [...gm.querySelectorAll('a.nav-new-tab')].map((b) => b.getAttribute('href'));
     const vocabHref = hrefs.find((h) => /^packets-vocab\.html#rehearse=/.test(h));

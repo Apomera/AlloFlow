@@ -392,6 +392,24 @@ describe('Tree Life Lab — the playback clock', () => {
     expect(ticks).toBeGreaterThan(5);
   });
 
+  it('survives a single slow frame past the stale threshold and resumes on the next beat', () => {
+    vi.useFakeTimers();
+    const E = engine();
+    let ticks = 0;
+    E.CLOCK.beat(function stamp() { ticks += 1; E.CLOCK.beat(stamp); });
+    E.CLOCK.ensure(true);
+    // Simulate a single WebGL/Chromebook frame stalling longer than HEARTBEAT_STALE_MS (1500ms).
+    vi.setSystemTime(Date.now() + 3700);
+    vi.advanceTimersByTime(200);
+    expect(ticks).toBe(1);
+    expect(E.CLOCK.running()).toBe(true);
+    // Follow-up ticks continue normally once beat() re-stamps.
+    vi.advanceTimersByTime(600);
+    expect(ticks).toBeGreaterThan(2);
+    expect(E.CLOCK.running()).toBe(true);
+    E.CLOCK.stop();
+  });
+
   it('survives a tick callback that throws instead of spinning on it', () => {
     vi.useFakeTimers();
     const E = engine();

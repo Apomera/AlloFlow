@@ -12,6 +12,7 @@
 //            non-content tag exclusion, dialog.tabIndex=-1, and Shift+Tab recovery
 
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -38,10 +39,7 @@ function sha256(filePath) {
 
 function extractConfirmationFn() {
   const src = readFileSync(resolve(ROOT, 'student_analytics_module.js'), 'utf8');
-  const start = src.indexOf('var studentAnalyticsConfirmSequence = 0;');
-  const end = src.indexOf('var useCallback = React.useCallback;', start);
-  if (start < 0 || end < 0) throw new Error('Confirmation markers missing');
-  return new Function('document', `${src.slice(start, end)}\nreturn askStudentAnalyticsConfirmation;`)(document);
+  return new Function('document', `${sliceBetween(src, 'var studentAnalyticsConfirmSequence = 0;', 'var useCallback = React.useCallback;', { file: 'student_analytics_module.js' })}\nreturn askStudentAnalyticsConfirmation;`)(document);
 }
 
 beforeAll(() => {

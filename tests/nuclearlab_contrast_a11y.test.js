@@ -141,20 +141,31 @@ describe('the source uses it', () => {
       // fillStyle — i.e. the ones that actually colour glyphs. Line and bar
       // colours have no contrast requirement.
       const inks = [];
-      const re = /c\.fillStyle = '([^']+)';/g;
+      const re = /c\.fillStyle = ([^;]+);/g;
+      const collectColours = (expression) => {
+        for (const match of expression.matchAll(/'(#[\da-fA-F]+|rgba?\([^']+\))'/g)) inks.push(match[1]);
+      };
       let m;
       while ((m = re.exec(loop))) {
         const rest = loop.slice(m.index + m[0].length);
         const nextFill = rest.search(/c\.fillStyle = /);
         const nextText = rest.search(/c\.fillText\(/);
-        if (nextText !== -1 && (nextFill === -1 || nextText < nextFill)) inks.push(m[1]);
+        if (nextText !== -1 && (nextFill === -1 || nextText < nextFill)) collectColours(m[1]);
       }
-      expect(inks.length, 'no text inks found — did the loop change shape?').toBeGreaterThan(4);
+      // The value ink in box() comes from its caller. Include all status
+      // branches, including the temperature palette declared above the calls.
+      const cells = [...loop.matchAll(/^\s*box\(\d+, [^\n]+/gm)];
+      expect(cells).toHaveLength(4);
+      for (const cell of cells) collectColours(cell[0]);
+      const temperature = /var colT = ([^;]+);/.exec(loop);
+      expect(temperature, 'fuel temperature palette').toBeTruthy();
+      collectColours(temperature[1]);
+      expect(new Set(inks).size, 'missing readout or alert colours').toBeGreaterThanOrEqual(10);
 
       const bad = [];
       for (const v of new Set(inks)) {
         const c = rgba(v);
-        if (!c) continue;
+        expect(c, 'unsupported panel colour ' + v).toBeTruthy();
         const r = ratio(flat(c), PANEL_BG);
         if (r < AA) bad.push(`${v} = ${r.toFixed(2)}:1`);
       }

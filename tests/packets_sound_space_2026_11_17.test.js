@@ -7,6 +7,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (file) => readFileSync(file, 'utf8');
 const core = new Function(read('word_sounds_core.js') + ';return createWordSoundsCore();')();
@@ -136,8 +137,8 @@ describe('the app\'s Word Sounds', () => {
     // 87e4562163 gave the control a help key (data-help-key).
     expect(src).toContain('!isFixedForm &&\n                /*#__PURE__*/ React.createElement(\n                  "label",\n                  { className: "flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs", "data-testid": "ws-sound-space", "data-help-key": "word_sounds_sound_spacing" },');
     // The order on screen: More, Some, Less; labels from the file's own words (one translation for both).
-    const at = src.indexOf('"data-testid": "ws-sound-space"');
-    const block = src.slice(at, src.indexOf('              );\n', at));
+    const at = indexOfOrThrow(src, '"data-testid": "ws-sound-space"');
+    const block = src.slice(at, indexOfOrThrow(src, '              );\n', { from: at }));
     expect([...block.matchAll(/value: "(more|some|less)"/g)].map((m) => m[1])).toEqual(['more', 'some', 'less']);
     expect(block).toContain('ts("word_sounds.take_home_player_tools_sounds")');
     // isFixedForm is defined before the choice reads it.

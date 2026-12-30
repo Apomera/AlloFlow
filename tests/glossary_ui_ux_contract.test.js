@@ -45,15 +45,18 @@ describe('Glossary focused UI and UX contract', () => {
     expect(source).toContain('Academic vocabulary');
     expect(source).toContain('Subject vocabulary');
     expect(source).toContain("aria-label={activityText('glossary.activities.word_search_language', 'Word Search language')} data-help-key=\"glossary_puzzle_lang\" value={wordSearchLang}");
-    expect(source).toContain("aria-label={t('flashcards.deck_standard')} value={standardDeckLang}");
-    expect(source).toContain("aria-label={t('flashcards.deck_language')} value={flashcardLang}");
+    expect(source).toContain("aria-label={standardDeckLabel} value={standardDeckLang}");
+    expect(source).toContain("aria-label={languageDeckLabel} value={flashcardLang}");
+    expect(source).toContain("glossaryText('flashcards.deck_language', '{lang} Deck', { lang: glossaryLanguageLabel(flashcardLang)");
   });
 
   it('uses stable entry identities for rows and flashcard review state', () => {
     expect(source).toContain('function getGlossaryEntryKey(item, idx)');
     expect(source).toContain("return 'entry:' + String(item.entryId)");
     expect(source).toContain("return 'id:' + String(item.id)");
-    expect(source).toContain('return getGlossaryEntryKey(item, idx)');
+    expect(source).toContain('return glossaryEvidenceKey(item, idx)');
+    expect(source).toContain('var base = getGlossaryEntryKey(item, idx)');
+    expect(source).toContain("return base.indexOf('index:') === 0 ? fp : base + ':' + fp");
     expect(source).toContain('key={getGlossaryEntryKey(item, idx)}');
   });
 

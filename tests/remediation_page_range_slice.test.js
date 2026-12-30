@@ -169,9 +169,11 @@ describe('decorative figure slots need no picture', () => {
 // USGS mineral guide 19-22 (2026-10-28): duplicate source links, running-header subtitle, "(N)" list numbers.
 describe('the link restore counts links the HTML already has by normalized URL', () => {
   it('the author\'s link without a trailing slash spends the budget of pdf.js\'s normalized URL', () => {
-    const PIPEFNS = PIPE;
-    expect(PIPEFNS.includes("const _urlKey = (u) => String(u).replace(/&amp;/g, '&').trim().replace(/^([a-z][a-z0-9+.-]*:\\/\\/[^/?#]*)/i, (s) => s.toLowerCase()).replace(/\\/+$/, '');")).toBe(true);
-    expect(PIPEFNS.includes('const k = _urlKey(l.url), have = _existing.get(k) || 0;')).toBe(true);
+    const restore = new Function(sliceBetween(PIPE, 'function _reattachSourceLinks(html, srcLinks) {', '\n// Emit accessibility-grade HTML', { ...F, includeStart: true })
+      + '\nreturn _reattachSourceLinks;')();
+    const html = '<a href="https://EXAMPLE.EDU">Open</a><p>Open site</p>';
+    expect(restore(html, [{ text: 'Open site', url: 'https://example.edu/' }])).toEqual({ count: 0, html });
+    expect(restore(html, [{ text: 'Open site', url: 'https://example.edu/other' }]).count).toBe(1);
   });
   it('a wrapped link continues the previous rect for the SAME url, wherever its annotation sits', () => {
     const site = sliceBetween(PIPE, 'const _lastByUrl = new Map();', '// Column-aware reading order', F);

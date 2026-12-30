@@ -32,7 +32,13 @@ function switchToB(view, extra = {}) {
   const old = view.props();
   view.rerender({ ...old, generatedContent: { ...old.generatedContent, id: 'glossary-b', data: [{ ...old.generatedContent.data[0], term: 'Root', entryId: 'root' }] }, ...extra });
 }
-async function more(view) { await click([...view.container.querySelectorAll('button')].find(button => button.textContent.includes('glossary.more_tools'))); }
+async function more(view) {
+  const tools = view.container.querySelector('[data-glossary-tools-toggle]');
+  if (tools.getAttribute('aria-expanded') !== 'true') await click(tools);
+  const moreTools = view.container.querySelector('[aria-controls="glossary-teacher-tools"]');
+  expect(moreTools.textContent).toContain('More tools');
+  await click(moreTools);
+}
 
 describe('glossary media cannot leak across resource transitions', () => {
   it('stops dictionary recordings when another glossary opens', async () => {
@@ -72,7 +78,7 @@ describe('glossary media cannot leak across resource transitions', () => {
     window.__alloRegenerateGlossaryAudio = vi.fn(() => request.promise);
     const view = mount({ isEditingGlossary: true, addToast });
     await click(view.container.querySelector('[data-glossary-audio-review-toggle]'));
-    const group = [...view.container.querySelectorAll('#glossary-edit-audio-review [role="group"]')].find(el => el.getAttribute('aria-label').includes('flashcards.back_label_def'));
+    const group = [...view.container.querySelectorAll('#glossary-edit-audio-review [role="group"]')].find(el => el.getAttribute('aria-label').includes('Definition'));
     await click(group.querySelectorAll('button')[1]);
     const old = view.props(); view.rerender({ ...old, generatedContent: { ...old.generatedContent, data: [{ ...old.generatedContent.data[0], def: 'An updated definition.' }] } });
     expect(window.__alloRegenerateGlossaryAudio.mock.calls[0][1].signal.aborted).toBe(true);
@@ -92,13 +98,35 @@ describe('glossary media cannot leak across resource transitions', () => {
     expect(setFlashcardIndex).toHaveBeenCalledWith(0);
     expect(view.container.textContent).toContain('Leaf');
   });
+  it('resets the teacher controls and pending navigation when an identical imported copy opens', async () => {
+    vi.useFakeTimers();
+    const base = glossaryMediaProps().generatedContent;
+    const data = [base.data[0], { ...base.data[0], entryId: 'second', term: 'Root' }];
+    const first = { ...base, data, _artifactInstanceId: 'artifact-glossary-one' };
+    const second = { ...first, _artifactInstanceId: 'artifact-glossary-two' };
+    const setFlashcardIndex = vi.fn(), setGlossarySearchTerm = vi.fn(), resetFilter = vi.fn();
+    const view = mount({ generatedContent: first, setGlossarySearchTerm, handleSetGlossaryFilterToAll: resetFilter });
+    await more(view);
+    view.rerender({ ...view.props(), generatedContent: second });
+    expect(view.container.querySelector('#glossary-teacher-tools')).toBeNull();
+    expect(setGlossarySearchTerm).toHaveBeenCalledWith('');
+    expect(resetFilter).toHaveBeenCalled();
+    view.rerender({ ...view.props(), isInteractiveFlashcards: true, flashcardIndex: 0, setFlashcardIndex });
+    await click(view.container.querySelectorAll('[data-flashcard-progress-dots] button')[1]);
+    view.rerender({ ...view.props(), generatedContent: first });
+    expect(setFlashcardIndex).toHaveBeenLastCalledWith(0);
+    setFlashcardIndex.mockClear();
+    act(() => vi.advanceTimersByTime(500));
+    expect(setFlashcardIndex).not.toHaveBeenCalled();
+  });
   it('cancels delayed flashcard navigation when another resource opens', async () => {
     vi.useFakeTimers();
     const initial = glossaryMediaProps().generatedContent;
     const setFlashcardIndex = vi.fn();
     const view = mount({ isInteractiveFlashcards: true, flashcardIndex: 0, setFlashcardIndex,
       generatedContent: { ...initial, data: [initial.data[0], { ...initial.data[0], entryId: 'second', term: 'Root' }] } });
-    const dots = [...view.container.querySelectorAll('button[aria-current],button[aria-label^="common.progress 2:"]')];
+    const dots = [...view.container.querySelectorAll('[data-flashcard-progress-dots] button')];
+    expect(dots[1].getAttribute('aria-label')).toBe('Progress 2: Root, Not rated');
     await click(dots.find(button => button.getAttribute('aria-label').includes('2:')));
     switchToB(view, { isInteractiveFlashcards: false, flashcardIndex: 0 }); setFlashcardIndex.mockClear();
     act(() => vi.advanceTimersByTime(500));

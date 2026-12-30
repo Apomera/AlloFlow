@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -97,8 +98,8 @@ describe('separate observation annotation lines', () => {
   it('renders separate strokes without drawing a connector between the old and new lines', async () => {
     const lab = await mount(); await lab.click(lab.start); await lab.key('Home'); await lab.key('Enter'); await lab.key('End'); await lab.key('Enter');
     const source = readFileSync('stem_lab/stem_tool_dissection.js', 'utf8');
-    const start = source.indexOf('  function drawDissectionAnnotations('), end = source.indexOf('\n  function dissectionEvidenceNote', start);
-    const validateStart = source.indexOf('  function isValidDissectionAnnotation(');
+    const start = indexOfOrThrow(source, '  function drawDissectionAnnotations('), end = indexOfOrThrow(source, '\n  function dissectionEvidenceNote', { from: start });
+    const validateStart = indexOfOrThrow(source, '  function isValidDissectionAnnotation(');
     const draw = new Function('isPlainDissectionRecord', source.slice(validateStart, end) + '; return drawDissectionAnnotations;')(value => value && typeof value === 'object' && !Array.isArray(value));
     const ctx = { beginPath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), stroke: vi.fn(), arc: vi.fn(), fill: vi.fn() };
     draw(ctx, lab.state.annotations, 500, 600);

@@ -2,6 +2,10 @@
 
 The **Preservation review** panel appears with a remediated document. It shows bounded rejection history from the content-preservation gates and offers an index of tables, cells, and images.
 
+## Check the current document
+
+When the review notice lists **Source locations**, compare the flagged link destinations or table entries with the original. Count the heading row as row 1. A complete word count can still hide a swapped address or meeting day. [How to check and correct these issues](audits/2026-12-19-document-remediation.md).
+
 ## Review a rejected suggestion
 
 1. Expand **Review rejected suggestions** to read the reason, pass, section, and rejection phase. Rejection history records discarded suggestions; it does not imply that the final document contains those proposed changes.

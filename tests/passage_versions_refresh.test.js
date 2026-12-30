@@ -7,6 +7,7 @@
 // ALLO_HOST_CANDIDATE points at a mutated copy for mutation checks.
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const createHostHandlers = new Function(readFileSync(process.env.ALLO_HOST_CANDIDATE || 'host_handlers_source.jsx', 'utf8') + '\nreturn createHostHandlers;')();
 const TEXT = 'The Moon orbits Earth.';
@@ -66,8 +67,8 @@ describe('host: an edit removes passage versions and remembers their languages',
 
 function recheckHandler() {
   const shell = readFileSync('AlloFlowANTI.txt', 'utf8');
-  const start = shell.indexOf('const recheckSourceAnalysis = ') + 'const recheckSourceAnalysis = '.length;
-  const end = shell.indexOf(';\n  const handleRestoreView', start);
+  const start = indexOfOrThrow(shell, 'const recheckSourceAnalysis = ') + 'const recheckSourceAnalysis = '.length;
+  const end = indexOfOrThrow(shell, ';\n  const handleRestoreView', { from: start });
   expect(end).toBeGreaterThan(start);
   return new Function('isTeacherMode', 'isProcessing', 'gradeLevel', 'dokLevel', 'handleGenerate', '_resourceMutationStateRef', 'onUpdateResource', 'return ' + shell.slice(start, end));
 }

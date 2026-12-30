@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 
@@ -221,7 +222,7 @@ describe('Load Progress type table: rrSanitizeSave (rb30)', () => {
   });
 
   it('every field in the Save Progress file has a row in the type table', () => {
-    const saved = Array.from(SRC.slice(SRC.indexOf("tool: 'roadReady',\n                    version: 1,"), SRC.indexOf("dailyChallenge: d.dailyChallenge || null")).matchAll(/^\s{20}([A-Za-z]+): /gm)).map((m) => m[1])
+    const saved = Array.from(sliceBetween(SRC, "tool: 'roadReady',\n                    version: 1,", "dailyChallenge: d.dailyChallenge || null").matchAll(/^\s{20}([A-Za-z]+): /gm)).map((m) => m[1])
       .filter((k) => ['tool', 'version', 'savedAt'].indexOf(k) === -1).concat(['dailyChallenge']);
     expect(saved.length).toBeGreaterThanOrEqual(34);
     expect(Object.keys(guards.RR_SAVE_FIELDS).sort()).toEqual(saved.slice().sort());

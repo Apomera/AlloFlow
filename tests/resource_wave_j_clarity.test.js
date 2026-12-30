@@ -3,6 +3,7 @@
 // SSR safety, and Help Mode regressions across MTSS Triage, SpEd Timelines,
 // Disproportionality Analyzer, Brand Profile Editor, Onboarding Coach, and Maine SLD Case Lab.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -168,7 +169,7 @@ describe('Wave J Resource Clarity, Reading Settings, Privacy Safety, SSR & Help 
     expect(new Set(releaseIds).size).toBe(1);
 
     const hsRaw = readFileSync(resolve(process.cwd(), 'help_strings.js'), 'utf8');
-    const hsObj = vm.runInNewContext('(' + hsRaw.slice(hsRaw.indexOf('{'), hsRaw.lastIndexOf('}') + 1) + ')');
+    const hsObj = vm.runInNewContext('(' + hsRaw.slice(indexOfOrThrow(hsRaw, '{'), hsRaw.lastIndexOf('}') + 1) + ')');
     const keyRe = /(?:['"]?data-help-key['"]?|['"]?helpKey['"]?)\s*[:=]\s*["']([a-z0-9_]+)["']/g;
     for (const srcFile of WAVE_J_SOURCES) {
       const txt = readFileSync(resolve(process.cwd(), srcFile), 'utf8');

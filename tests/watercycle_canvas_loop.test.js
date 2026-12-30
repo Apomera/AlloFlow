@@ -7,6 +7,49 @@ const WATER_CYCLE_PATHS = [
 ];
 
 describe('water cycle canvas animation loop', () => {
+  it('resizes the backing buffer once for a visible pane change and repaints paused frames', () => {
+    const source = readFileSync(WATER_CYCLE_PATHS[0], 'utf8');
+    const begin = source.indexOf('function resizeWaterCycleMap()');
+    const end = source.indexOf("if (typeof ResizeObserver !== 'undefined')", begin);
+    expect(begin).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(begin);
+    let draws = 0;
+    const canvas = { width: 600, height: 756, offsetWidth: 300, offsetHeight: 378, isConnected: true,
+      dataset: { wc2dPaused: 'true', activeStage: 'collection', climSolar: '125' }, _wcRedraw() { draws++; } };
+    const drop = { x: 150, y: 189 };
+    const resize = new Function('canvasEl', 'drop', `
+      var cW = canvasEl.width, cH = canvasEl.height, dpr = 2, wcAlive = true, wcChromeCache2d = { key: 'phone' };
+      var evapPs = [], rainPs = [drop], cloudPs = [], transPs = [], infiltPs = [], snowPs = [], fogPs = [], starField = [];
+      var lightning = { x: 111, branches: [] };
+      ${source.slice(begin, end)}
+      return resizeWaterCycleMap;`)(canvas, drop);
+    resize();
+    canvas.offsetWidth = 0;
+    resize();
+    expect(draws).toBe(0);
+    canvas.offsetWidth = 1004;
+    canvas.offsetHeight = 518;
+    resize();
+    resize();
+    expect(draws).toBe(1);
+    expect([canvas.width, canvas.height]).toEqual([2008, 1036]);
+    expect(drop.x).toBeCloseTo(502);
+    expect(drop.y).toBeCloseTo(259);
+    canvas.offsetWidth = 300;
+    canvas.offsetHeight = 378;
+    resize();
+    expect(draws).toBe(2);
+    expect([canvas.width, canvas.height]).toEqual([600, 756]);
+    expect(drop.x).toBeCloseTo(150);
+    expect(canvas.dataset).toEqual({ wc2dPaused: 'true', activeStage: 'collection', climSolar: '125' });
+    canvas.isConnected = false;
+    canvas.offsetWidth = 400;
+    resize();
+    expect(draws).toBe(2);
+    expect(source).toContain('wcResizeObserver2d.observe(canvasEl)');
+    expect(source).toContain('wcResizeObserver2d.disconnect()');
+  });
+
   it('cleans up frames/listeners while preserving journey progression under reduced motion', () => {
     WATER_CYCLE_PATHS.forEach((filePath) => {
       const source = readFileSync(filePath, 'utf8');

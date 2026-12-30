@@ -1,0 +1,224 @@
+{
+  "document": {
+    "title": "Long-Term Services and Supports (LTSS): Older Adults and Adults with Physical Disabilities 4-Year Report (Spring 2025)",
+    "organization": "Catherine Cutler Institute, Muskie School of Public Service, University of Southern Maine",
+    "sourceUrl": "https://legislature.maine.gov/doc/11733",
+    "originalPages": 51
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "pipeline": "Source-guided AlloFlow reading edition. Chromium tagged PDF, veraPDF 1.30.2, axe-core, accessibility tree checks and separate source comparisons.",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 186516,
+      "failedChecks": 179,
+      "passedRules": 1712,
+      "failedRules": 15,
+      "failedSummaries": [
+        {
+          "clause": "8.4.5.5.1",
+          "testNumber": 1,
+          "failedChecks": 5,
+          "description": "The font programs for all fonts used for rendering within a conforming file shall be embedded within that file, as defined in ISO 32000-2:2020, 9.9"
+        },
+        {
+          "clause": "Table 5. TOCI-Span",
+          "testNumber": 1,
+          "failedChecks": 22,
+          "description": "<TOCI> shall not contain <Span>"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The Metadata stream as specified in ISO 32000-2:2020, 14.3 in the document catalog dictionary shall contain a dc:title entry"
+        },
+        {
+          "clause": "8.2.5.8",
+          "testNumber": 1,
+          "failedChecks": 23,
+          "description": "Each TOCI in the table of contents shall identify the target of the reference using the Ref entry, either directly on the TOCI structure element itself or on one of its child structure elements"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.5.25",
+          "testNumber": 1,
+          "failedChecks": 8,
+          "description": "If Lbl structure elements are present, the ListNumbering attribute shall be present on the respective L structure element; in such cases the value None shall not be used"
+        },
+        {
+          "clause": "8.2.5.27",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "When present, the Caption element shall be the first or the last child of the structure element"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 41,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "Table 5. TOCI-Link",
+          "testNumber": 1,
+          "failedChecks": 22,
+          "description": "<TOCI> shall not contain <Link>"
+        },
+        {
+          "clause": "8.2.5.28.2",
+          "testNumber": 1,
+          "failedChecks": 2,
+          "description": "A Figure structure element shall have at least one of the following properties: a) an alternate description (Alt property), as specified in ISO 32000-2:2020, 14.9.3; b) a replacement text (ActualText property) that represents the content enclosed by the Figure structure element"
+        },
+        {
+          "clause": "Table 5. TOCI-content",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "<TOCI> shall not contain content items"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "Table 5. Document-Caption",
+          "testNumber": 1,
+          "failedChecks": 16,
+          "description": "<Document> shall not contain <Caption>"
+        },
+        {
+          "clause": "8.2.5.14",
+          "testNumber": 1,
+          "failedChecks": 5,
+          "description": "The Note standard structure type shall not be present in conforming documents unless role mapped to a structure element in the PDF 2.0 namespace"
+        },
+        {
+          "clause": "8.4.3",
+          "testNumber": 1,
+          "failedChecks": 30,
+          "description": "In all cases, where real content maps to Unicode PUA values, an ActualText or Alt entry shall be present"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 336096,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 27,
+    "byViewport": {
+      "320": {
+        "violations": 0,
+        "passes": 27,
+        "incomplete": [],
+        "overflow": 0,
+        "details": []
+      },
+      "1280": {
+        "violations": 0,
+        "passes": 27,
+        "incomplete": [],
+        "overflow": 0,
+        "details": []
+      }
+    }
+  },
+  "comprehensiveQa": {
+    "stage1Fails": [],
+    "stage1Warns": [],
+    "stage2Findings": [],
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "scope": "Repeated the speech dry run with the page limit set to the full PDF length after the standard 30-page inspection. The accessibility tree inspection is a simulation.",
+    "stage2Pdf": {
+      "pageCount": 43,
+      "pagesChecked": 43,
+      "pagesWithStruct": 43,
+      "roles": {
+        "Root": 43,
+        "Document": 43,
+        "NonStruct": 1059,
+        "P": 364,
+        "H1": 1,
+        "H2": 11,
+        "L": 10,
+        "LI": 60,
+        "LBody": 60,
+        "Link": 127,
+        "Span": 7,
+        "H3": 18,
+        "Lbl": 30,
+        "H4": 22,
+        "Table": 21,
+        "Caption": 21,
+        "TR": 104,
+        "TH": 161,
+        "TD": 221,
+        "H5": 25
+      },
+      "widgetCount": 0,
+      "unlabeledWidgets": 0,
+      "unlabeledSamples": []
+    },
+    "stage3VisionQaRan": false
+  },
+  "sourceFidelity": {
+    "scope": "Tables 1 to 12 and Figures 1 to 4 in the Maine report. The 21 reading tables include five paired coverage tables. In Figure 2, four bars have no printed counts. Source page 21 contains two wording questions.",
+    "htmlMatched": true,
+    "pdfMatched": true,
+    "sourceSha256": "09d4d768897d106e9f01625ce5df3174aacb88e093a8eae31a1c108bffe346b0",
+    "referenceSha256": "cde720b3bfa41af9dcd6730621fd8585bec7f93b488bad1d84195eca5a9093aa",
+    "htmlSha256": "ea4491703fb01aa16f91e8c9a049f90ac75173684eac627be85ca110cedb6cf0",
+    "pdfSha256": "6a2d2f2f9945349a9c70dce5625269aa44c09a5ffa307dbee5cbda10cd86a5e5",
+    "copies": {
+      "html": "ea4491703fb01aa16f91e8c9a049f90ac75173684eac627be85ca110cedb6cf0",
+      "pdf": "6a2d2f2f9945349a9c70dce5625269aa44c09a5ffa307dbee5cbda10cd86a5e5",
+      "docx": "bab8f7fa8179bf1dab016c52b0f491308f73ae311489859a406b27640fab5e3e",
+      "epub": "b50e8b3117647c782e2b4f3de726c30f8e572cf4dabf42a2f9fc933f91890a39",
+      "md": "b6a621a1653db0ed2c6d3622ca9f604ea2ebad2cdcdba56f85d488414fa204d2",
+      "brf": "32e1e67085968f8bee8b0c353596f36eb640aac847c1648af99e5e707565b68d"
+    },
+    "checkedOn": "2026-12-26",
+    "sourcePages": 51,
+    "pdfPages": 43,
+    "pdfPagesChecked": 43,
+    "readingTables": 21,
+    "readingRows": 83,
+    "checkedDataCells": 221,
+    "printedCellsComparedByPosition": 217,
+    "unlabeledChartCells": 4,
+    "narrativeBlocks": 256,
+    "abbreviations": 24,
+    "citedLinks": 39,
+    "formatScope": {
+      "html": "All reading table roles, scopes, labels and cells. Checked at 1280 and 320 CSS pixels.",
+      "pdf": "Associated marked text in tags for 21 tables. All pages included in the speech dry run.",
+      "docx": "Native tables, captions, repeat headers, first-column formatting, 4 internal bookmarks and a Word print proof. Word does not expose the same header scopes as HTML.",
+      "epub": "EPUBCheck 5.3.0 found no errors or warnings. Built-in checks covered 74 navigation links and native XHTML tables. Independent reading system review pending.",
+      "md": "Reproducible label and value records in reading order.",
+      "brf": "Uncontracted draft at 40 cells per line. Zero characters reported dropped. The numeric readback matched 827 items in order, including 45 dollar amounts and 40 percentages. Citation lines break after a slash. Full back-translation, tactile proof and specialist review are pending."
+    },
+    "ownerQuestions": [
+      "Confirm the date printed as 0/4/01/2022 for SHIP on page 21.",
+      "Confirm the wording printed as Disease of Related Dementia on page 21. The caregiver excerpt uses or."
+    ],
+    "reviewStatus": "Held for source-owner clarification and independent accessibility review. No endorsement, service eligibility decision or participant result."
+  },
+  "humanReviewRequired": true,
+  "humanReviewed": false
+}

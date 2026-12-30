@@ -410,7 +410,7 @@ const school_counselor_5422 = {
         {
           label: 'Professional framework',
           guidance:
-            'Use ASCA Ethical Standards (A.2 confidentiality, A.9 serious and foreseeable harm, A.11 abuse reporting), state mandated-reporter statutes, and FERPA need-to-know limits.',
+            'Use ASCA Ethical Standards (A.2 confidentiality, A.9 serious and foreseeable harm, A.12 child abuse reporting), state mandated-reporter statutes, and FERPA need-to-know limits.',
         },
         {
           label: 'Action plan',

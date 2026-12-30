@@ -24,7 +24,7 @@ describe('Aquaculture investigation loop', () => {
   afterEach(() => { if(root) act(() => root.unmount()); host.remove(); localStorage.clear(); vi.restoreAllMocks(); });
   it('keeps one next action visible while secondary home choices use native disclosures', () => {
     expect(host.querySelectorAll('.aq-next-action-card')).toHaveLength(1);
-    expect(host.querySelector('.aq-next-action-card').textContent).toContain('Start an ecosystem investigation');
+    expect(host.querySelector('.aq-next-action-card').textContent).toContain('how many fish can one tank hold?');
     for (const name of ['aq-profile-card', 'aq-learning-card', 'aq-journeys-card', 'aq-operations-card', 'aq-mission-studio']) {
       const section = host.querySelector('.' + name);
       expect(section.tagName).toBe('DETAILS'); expect(section.open).toBe(false);

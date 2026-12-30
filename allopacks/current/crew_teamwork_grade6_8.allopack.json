@@ -97,6 +97,45 @@
             "label": "I considered an accessible parts list and its dependencies, feedback and backups using a chosen or fictional group task",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cteam-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "cteam-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "cteam-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "cteam-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "cteam-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "cteam-frames",
+            "instruction": 7,
+            "revisitBefore": "cteam-directions"
+          },
+          {
+            "resourceRef": "cteam-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "cteam-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "cteam-faq",
+            "instruction": 10
+          }
         ]
       },
       "meta": "6th-8th Grade • Crew slot • 3 goals"
@@ -142,6 +181,68 @@
                   "position": "top-right",
                   "anchorX": 68,
                   "anchorY": 76
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1kaf-29c82fc5",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "the-missing-graphs",
+                  "label": "The missing graphs",
+                  "description": "The late-night work scene shows what can happen when everyone assumes a teammate has the graphs.",
+                  "x": 51,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "cteam-quiz",
+                    "itemKey": "question-75cc7d81fc"
+                  },
+                  "explain": {
+                    "resourceRef": "cteam-frames",
+                    "itemKey": "frame-c14482565d"
+                  },
+                  "reading": {
+                    "resourceRef": "cteam-reading",
+                    "cue": "Everyone assumes someone else has the graphs",
+                    "glossaryRef": "cteam-glossary",
+                    "term": "Part"
+                  },
+                  "practice": {
+                    "question": "What should the team have clarified before Thursday night?",
+                    "first": "Who would make the graphs and share them",
+                    "second": "Who could stay up latest to finish the poster",
+                    "correctIndex": 0,
+                    "hint": "Work backward from the missing graphs. Which question could have prevented the surprise?"
+                  }
+                },
+                {
+                  "id": "a-deadline-approaches",
+                  "label": "A deadline approaches",
+                  "description": "The calendar tells us time is short. It cannot explain why a teammate's work is missing.",
+                  "x": 82,
+                  "y": 21,
+                  "check": {
+                    "resourceRef": "cteam-quiz",
+                    "itemKey": "question-49fab38e66"
+                  },
+                  "explain": {
+                    "resourceRef": "cteam-frames",
+                    "itemKey": "frame-46f7762ae1"
+                  },
+                  "reading": {
+                    "resourceRef": "cteam-reading",
+                    "cue": "ask rather than infer effort",
+                    "glossaryRef": "cteam-glossary",
+                    "term": "Deadline"
+                  },
+                  "practice": {
+                    "question": "Before deciding a teammate avoided work, what could the group check?",
+                    "first": "Could everyone access the directions?",
+                    "second": "Does the team photo show everyone?",
+                    "correctIndex": 0,
+                    "hint": "A missed deadline tells you when a task was due. Ask about obstacles before assigning a reason."
+                  }
                 }
               ]
             }
@@ -387,6 +488,68 @@
                   "anchorX": 70,
                   "anchorY": 37
                 }
+              ],
+              "explore": {
+                "imageHash": "img-1id3-8de8a821",
+                "aspectRatio": 1.7751479289940828
+              },
+              "explorePoints": [
+                {
+                  "id": "a-visible-part",
+                  "label": "A visible part",
+                  "description": "Imagine one colored space is reserved for Lena's graphs. That gives everyone a place to look when assembling the poster.",
+                  "x": 66,
+                  "y": 43,
+                  "check": {
+                    "resourceRef": "cteam-quiz",
+                    "itemKey": "question-213940ff54"
+                  },
+                  "explain": {
+                    "resourceRef": "cteam-frames",
+                    "itemKey": "frame-e0b6a4df9b"
+                  },
+                  "reading": {
+                    "resourceRef": "cteam-reading",
+                    "cue": "on the shared slide, by Wednesday",
+                    "glossaryRef": "cteam-glossary",
+                    "term": "Visible"
+                  },
+                  "practice": {
+                    "question": "“I will make two graphs by Wednesday.” What detail is missing?",
+                    "first": "Where the graphs will be shared",
+                    "second": "How many graphs she will make",
+                    "correctIndex": 0,
+                    "hint": "Compare that promise with the work spaces on the screen. Would the group know where to find the file?"
+                  }
+                },
+                {
+                  "id": "spot-a-dependency",
+                  "label": "Spot a dependency",
+                  "description": "Lena cannot finish a graph without the numbers. She notices the missing data early enough to find another source.",
+                  "x": 85,
+                  "y": 36,
+                  "check": {
+                    "resourceRef": "cteam-quiz",
+                    "itemKey": "question-4485f41880"
+                  },
+                  "explain": {
+                    "resourceRef": "cteam-frames",
+                    "itemKey": "frame-65c9158fa8"
+                  },
+                  "reading": {
+                    "resourceRef": "cteam-reading",
+                    "cue": "the data she needs is in Omar's notebook",
+                    "glossaryRef": "cteam-glossary",
+                    "term": "Depend"
+                  },
+                  "practice": {
+                    "question": "What should Lena ask for in the teacher-approved channel?",
+                    "first": "A demand that Omar reply while sick",
+                    "second": "An accessible copy of the class record",
+                    "correctIndex": 1,
+                    "hint": "Look for the information the graph requires. Who else could make that information available?"
+                  }
+                }
               ]
             }
           ]
@@ -538,7 +701,8 @@
               "Groups spend the time arguing about who is in charge"
             ],
             "correctAnswer": "The work belongs to the group, so no piece belongs to anyone",
-            "conceptLabel": "the trap"
+            "conceptLabel": "the trap",
+            "studyKey": "question-75cc7d81fc"
           },
           {
             "type": "mcq",
@@ -550,7 +714,8 @@
               "Putting in less effort because responsibility is spread out"
             ],
             "correctAnswer": "Putting in less effort because responsibility is spread out",
-            "conceptLabel": "social loafing"
+            "conceptLabel": "social loafing",
+            "studyKey": "question-49fab38e66"
           },
           {
             "type": "mcq",
@@ -562,7 +727,8 @@
               "She told the teacher that Omar had not done his part"
             ],
             "correctAnswer": "She used the approved group channel to get a shared record",
-            "conceptLabel": "ask early"
+            "conceptLabel": "ask early",
+            "studyKey": "question-4485f41880"
           },
           {
             "type": "mcq",
@@ -574,7 +740,8 @@
               "Easy, medium, and hard"
             ],
             "correctAnswer": "What, where, and by when",
-            "conceptLabel": "name your part"
+            "conceptLabel": "name your part",
+            "studyKey": "question-213940ff54"
           },
           {
             "type": "mcq",
@@ -586,7 +753,8 @@
               "Help if you want to, and say which part was yours"
             ],
             "correctAnswer": "Help if you want to, and say which part was yours",
-            "conceptLabel": "parts have names"
+            "conceptLabel": "parts have names",
+            "studyKey": "question-89075fad04"
           },
           {
             "type": "shortAnswer",
@@ -612,22 +780,27 @@
         "mode": "list",
         "items": [
           {
-            "text": "The group is ____ and the whole is ____, due ____."
+            "text": "The group is ____ and the whole is ____, due ____.",
+            "studyKey": "frame-c14482565d"
           },
           {
-            "text": "My part of the whole is ____ (what), on ____ (where), by ____ (by when)."
+            "text": "My part of the whole is ____ (what), on ____ (where), by ____ (by when).",
+            "studyKey": "frame-e0b6a4df9b"
           },
           {
-            "text": "My part depends on ____ from ____. I will ask by ____."
+            "text": "My part depends on ____ from ____. I will ask by ____.",
+            "studyKey": "frame-65c9158fa8"
           },
           {
-            "text": "The ask, in one sentence: \"____?\""
+            "text": "The ask, in one sentence: \"____?\"",
+            "studyKey": "frame-6180c38224"
           },
           {
             "text": "I will know my part is at my own quality when ____."
           },
           {
-            "text": "If someone else's part is late on Friday, I will ____ and I will say ____."
+            "text": "If someone else's part is late on Friday, I will ____ and I will say ____.",
+            "studyKey": "frame-46f7762ae1"
           }
         ],
         "rubric": "| Criteria | 1 - Starting | 3 - Getting There | 5 - Crew Ready |\n|---|---|---|---|\n| What, where, by when | A topic (\"the graphs\") | What and by when | What, where, by when, and a name |\n| Depends and asks | Does not notice what the part depends on | Names what it depends on | Names it, and has the ask written with a date |\n| Own quality | \"Good enough for a group\" | Names one quality mark | Names what it would look like with only my name on it |\n"
@@ -704,6 +877,68 @@
                   "position": "top-right",
                   "anchorX": 61,
                   "anchorY": 34
+                }
+              ],
+              "explore": {
+                "imageHash": "img-15zb-3d687d8c",
+                "aspectRatio": 1.7751479289940828
+              },
+              "explorePoints": [
+                {
+                  "id": "plan-a-handoff",
+                  "label": "Plan a handoff",
+                  "description": "The baton stands for a piece another person needs. Agree on where and when to share it before the next part starts.",
+                  "x": 51,
+                  "y": 36,
+                  "check": {
+                    "resourceRef": "cteam-quiz",
+                    "itemKey": "question-4485f41880"
+                  },
+                  "explain": {
+                    "resourceRef": "cteam-frames",
+                    "itemKey": "frame-6180c38224"
+                  },
+                  "reading": {
+                    "resourceRef": "cteam-reading",
+                    "cue": "The second is asking early",
+                    "glossaryRef": "cteam-glossary",
+                    "term": "Ask early"
+                  },
+                  "practice": {
+                    "question": "Which request would let the next person plan their work?",
+                    "first": "“Can someone do something about the project?”",
+                    "second": "“Can we get the class totals on the slide by Tuesday?”",
+                    "correctIndex": 1,
+                    "hint": "Can the person receiving the request tell which piece to provide, where and when?"
+                  }
+                },
+                {
+                  "id": "finish-together",
+                  "label": "Finish together",
+                  "description": "The next runner needs a handoff to keep going. Similarly, a group can share help while keeping each person's contribution visible.",
+                  "x": 79,
+                  "y": 40,
+                  "check": {
+                    "resourceRef": "cteam-quiz",
+                    "itemKey": "question-89075fad04"
+                  },
+                  "explain": {
+                    "resourceRef": "cteam-frames",
+                    "itemKey": "frame-46f7762ae1"
+                  },
+                  "reading": {
+                    "resourceRef": "cteam-reading",
+                    "cue": "the whole is shared",
+                    "glossaryRef": "cteam-glossary",
+                    "term": "Whole"
+                  },
+                  "practice": {
+                    "question": "Your graphs are done but the captions are late. What can you do?",
+                    "first": "Silently redo every job and remove the other names.",
+                    "second": "Offer help and name your own completed part.",
+                    "correctIndex": 1,
+                    "hint": "Find an option that supports the shared result and gives accurate credit."
+                  }
                 }
               ]
             }

@@ -146,6 +146,75 @@ window.StemLab = window.StemLab || {
     document.head.appendChild(st);
   })();
 
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-lifeskills-fc-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-lifeskills-fc-css';
+    st.textContent = '@media (forced-colors: active) { [data-stem-tool-shell="lifeSkills"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="lifeSkills"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
+    document.head.appendChild(st);
+  })();
+
+  // ── Native Dark / Light / High-Contrast Theme Tokenization (AlloStemTheme + --allo-stem-*) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-lifeskills-theme-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-lifeskills-theme-css';
+    var D = '.lifeskills-tool-shell[data-lifeskills-theme="dark"],[data-stem-theme="dark"] .lifeskills-tool-shell,.theme-dark .lifeskills-tool-shell';
+    var C = '.lifeskills-tool-shell[data-lifeskills-theme="contrast"],[data-stem-theme="contrast"] .lifeskills-tool-shell,.theme-contrast .lifeskills-tool-shell';
+    st.textContent = [
+      '.lifeskills-tool-shell{--ls-surface:var(--allo-stem-surface,#ffffff);--ls-panel:var(--allo-stem-panel,#f8fafc);--ls-card:var(--allo-stem-card,#ffffff);--ls-border:var(--allo-stem-border,#cbd5e1);--ls-ink:var(--allo-stem-ink,#0f172a);--ls-muted:var(--allo-stem-muted,#475569);color:var(--ls-ink);}',
+      D + '{--ls-surface:var(--allo-stem-surface,#0f172a);--ls-panel:var(--allo-stem-panel,#1e293b);--ls-card:var(--allo-stem-card,#1e293b);--ls-border:var(--allo-stem-border,#334155);--ls-ink:var(--allo-stem-ink,#e2e8f0);--ls-muted:var(--allo-stem-muted,#94a3b8);background:var(--ls-surface);color:var(--ls-ink);border-radius:16px;padding:12px;color-scheme:dark;}',
+      D + ' .bg-white,' + D + ' [class*="bg-white/"]{background-color:var(--allo-stem-card,#1e293b)!important;color:var(--allo-stem-ink,#e2e8f0)!important;border-color:var(--allo-stem-border,#334155)!important;}',
+      D + ' .bg-slate-50,' + D + ' .bg-slate-100,' + D + ' .bg-slate-200,' + D + ' .bg-gray-50,' + D + ' .bg-gray-100,' + D + ' .bg-stone-50,' + D + ' .bg-stone-100{background-color:var(--allo-stem-panel,#172033)!important;color:var(--allo-stem-ink,#e2e8f0)!important;border-color:var(--allo-stem-border,#334155)!important;}',
+      D + ' .bg-emerald-50,' + D + ' .bg-emerald-100,' + D + ' .bg-green-50,' + D + ' .bg-green-100,' + D + ' .bg-lime-50{background-color:#0b261d!important;color:#d1fae5!important;border-color:#065f46!important;}',
+      D + ' .bg-teal-50,' + D + ' [class*="bg-teal-50/"],' + D + ' .bg-cyan-50,' + D + ' .bg-sky-50{background-color:#0b2330!important;color:#ccfbf1!important;border-color:#155e75!important;}',
+      D + ' .bg-blue-50,' + D + ' .bg-blue-100,' + D + ' .bg-indigo-50,' + D + ' [class*="bg-indigo-50/"],' + D + ' .bg-indigo-100{background-color:#161e3a!important;color:#e0e7ff!important;border-color:#3730a3!important;}',
+      D + ' .bg-violet-50,' + D + ' .bg-purple-50,' + D + ' .bg-fuchsia-50{background-color:#22173a!important;color:#ede9fe!important;border-color:#5b21b6!important;}',
+      D + ' .bg-amber-50,' + D + ' .bg-amber-100,' + D + ' .bg-orange-50,' + D + ' .bg-yellow-50{background-color:#2a1d0f!important;color:#fef3c7!important;border-color:#92400e!important;}',
+      D + ' .bg-rose-50,' + D + ' .bg-red-50,' + D + ' .bg-pink-50{background-color:#2f131b!important;color:#ffe4e6!important;border-color:#9f1239!important;}',
+      D + ' .text-slate-900,' + D + ' .text-slate-800,' + D + ' .text-slate-700,' + D + ' .text-gray-900,' + D + ' .text-gray-800,' + D + ' .text-gray-700{color:var(--allo-stem-ink,#f1f5f9)!important;}',
+      D + ' .text-slate-600,' + D + ' .text-slate-500,' + D + ' .text-gray-600,' + D + ' .text-gray-500{color:var(--allo-stem-muted,#cbd5e1)!important;}',
+      D + ' .text-emerald-900,' + D + ' .text-emerald-800,' + D + ' .text-emerald-700,' + D + ' .text-green-900,' + D + ' .text-green-800,' + D + ' .text-green-700{color:#86efac!important;}',
+      D + ' .text-teal-900,' + D + ' .text-teal-800,' + D + ' .text-teal-700,' + D + ' .text-cyan-900,' + D + ' .text-cyan-800,' + D + ' .text-cyan-700{color:#5eead4!important;}',
+      D + ' .text-sky-900,' + D + ' .text-sky-800,' + D + ' .text-sky-700,' + D + ' .text-blue-900,' + D + ' .text-blue-800,' + D + ' .text-blue-700{color:#93c5fd!important;}',
+      D + ' .text-indigo-900,' + D + ' .text-indigo-800,' + D + ' .text-indigo-700,' + D + ' .text-violet-900,' + D + ' .text-violet-800,' + D + ' .text-violet-700,' + D + ' .text-purple-800,' + D + ' .text-purple-700{color:#c7d2fe!important;}',
+      D + ' .text-amber-950,' + D + ' .text-amber-900,' + D + ' .text-amber-800,' + D + ' .text-amber-700,' + D + ' .text-orange-900,' + D + ' .text-orange-800,' + D + ' .text-orange-700{color:#fde68a!important;}',
+      D + ' .text-rose-900,' + D + ' .text-rose-800,' + D + ' .text-rose-700,' + D + ' .text-red-900,' + D + ' .text-red-800,' + D + ' .text-red-700{color:#fda4af!important;}',
+      D + ' .border-white,' + D + ' [class*="border-white/"],' + D + ' .border-slate-100,' + D + ' .border-slate-200,' + D + ' .border-slate-300,' + D + ' .border-slate-400,' + D + ' .border-gray-200,' + D + ' .border-gray-300{border-color:var(--allo-stem-border,#334155)!important;}',
+      D + ' :is(input,select,textarea){background-color:var(--allo-stem-surface,#0f172a)!important;color:var(--allo-stem-ink,#f8fafc)!important;border-color:var(--allo-stem-border,#475569)!important;}',
+      D + ' [style*="background:#fff"],' + D + ' [style*="background: #fff"],' + D + ' [style*="background-color: #fff"],' + D + ' [style*="background: rgb(255, 255, 255)"],' + D + ' [style*="background-color: rgb(255, 255, 255)"],' + D + ' [style*="background: rgb(248, 250, 252)"],' + D + ' [style*="background-color: rgb(248, 250, 252)"],' + D + ' [style*="background: rgb(241, 245, 249)"],' + D + ' [style*="background-color: rgb(241, 245, 249)"]{background-color:var(--allo-stem-card,#1e293b)!important;color:var(--allo-stem-ink,#e2e8f0)!important;}',
+      C + '{--ls-surface:#000000;--ls-panel:#000000;--ls-card:#000000;--ls-border:#fbbf24;--ls-ink:#ffffff;--ls-muted:#fde047;background:#000000!important;color:#ffffff!important;border:2px solid #fbbf24!important;border-radius:16px;padding:12px;color-scheme:dark;}',
+      C + ' [class*="bg-"]{background-color:#000000!important;color:#ffffff!important;border-color:#fbbf24!important;}',
+      C + ' [class*="text-"]{color:#ffffff!important;}',
+      C + ' :is(input,select,textarea){background-color:#000000!important;color:#ffffff!important;border:2px solid #fbbf24!important;}'
+    ].join('');
+    document.head.appendChild(st);
+  })();
+
+  // ── Scoped :focus-visible & forced-colors accessibility CSS (WCAG 2.4.7 / 2.4.11) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-lifeskills-focus-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-lifeskills-focus-a11y-css';
+    var scopes = ['[data-lifeskills-root]', '[data-stem-tool-shell="lifeSkills"]'];
+    var focusSel = scopes.map(function(s) {
+      return s + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + s + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(s) {
+      return s + ' :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"])';
+    }).join(', ');
+    st.textContent = [
+      focusSel + ' { outline: 3px solid #0f766e !important; outline-offset: 2px !important; box-shadow: 0 0 0 5px rgba(15,118,110,0.22) !important; }',
+      '.theme-contrast [data-lifeskills-root] :focus-visible, .theme-contrast [data-stem-tool-shell="lifeSkills"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '@media (forced-colors: active) {',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; forced-color-adjust: none !important; }',
+      '  ' + activeSel + ' * { color: HighlightText !important; forced-color-adjust: none !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   // ── Accessibility live region (WCAG 4.1.3) ──
   (function() {
     if (typeof document === 'undefined' || !document.body || document.getElementById('allo-live-lifeskills')) return;
@@ -9234,11 +9303,33 @@ window.StemLab = window.StemLab || {
   var _lsViewers = {};
   var _lsPointerDrag = {};
   var _lsBayRefCallbacks = {};
+  var _lsBayObservers = {};
   function getLifeSkillsBayRefCallback(bayId) {
     if (!_lsBayRefCallbacks[bayId]) {
       _lsBayRefCallbacks[bayId] = function(el) {
+        if (_lsBayObservers[bayId]) {
+          try { _lsBayObservers[bayId].disconnect(); } catch (_) {}
+          delete _lsBayObservers[bayId];
+        }
         var viewer = getLifeSkillsOrbitViewer(bayId);
         if (viewer && typeof viewer.attach === 'function') viewer.attach(el || null);
+        if (el && typeof ResizeObserver === 'function') {
+          var targetNode = el.parentElement || el;
+          var ro = new ResizeObserver(function() {
+            if (!el.isConnected) {
+              try { ro.disconnect(); } catch (_) {}
+              if (_lsBayObservers[bayId] === ro) delete _lsBayObservers[bayId];
+              return;
+            }
+            if (viewer && typeof viewer.resize === 'function') {
+              try { viewer.resize(); } catch (_) {}
+            } else if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof Event === 'function') {
+              try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+            }
+          });
+          _lsBayObservers[bayId] = ro;
+          try { ro.observe(targetNode); } catch (_) {}
+        }
       };
     }
     return _lsBayRefCallbacks[bayId];
@@ -9817,7 +9908,7 @@ window.StemLab = window.StemLab || {
   // Tool Registration
   // ═══════════════════════════════════════════════════════
 
-  window.StemLab.registerTool('lifeSkills', { color: 'teal',
+  window.StemLab.registerTool('lifeSkills', {
     title: 'Life Skills Lab',
     label: 'Life Skills Lab',
     icon: '\uD83E\uDDF0',
@@ -9826,9 +9917,15 @@ window.StemLab = window.StemLab || {
     color: 'cyan',
     category: 'Life Skills',
     gradeRange: 'K-12',
+    themeMode: 'native',
     render: function(ctx) {
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (typeof v !== 'string' || !v || v === k) ? (fb != null ? fb : k) : v; };
       var __alloAriaFill = function (template, values) { return String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; }); };
+      var _lsThemeApi = (typeof window !== 'undefined' && window.AlloStemTheme) ? window.AlloStemTheme : null;
+      var _lsIsContrast = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+      var _lsIsDark = !_lsIsContrast && !!(ctx && (ctx.isDark || ctx.theme === 'dark') || (!(ctx && ctx.theme) && _lsThemeApi && typeof _lsThemeApi.currentTheme === 'function' && _lsThemeApi.currentTheme() === 'dark'));
+      var _lsThemeMode = _lsIsContrast ? 'contrast' : (_lsIsDark ? 'dark' : 'light');
+      var _lsPalette = (_lsThemeApi && typeof _lsThemeApi.palette === 'function') ? _lsThemeApi.palette(_lsThemeMode) : null;
       var h = React.createElement;
       var d = (ctx.toolData && ctx.toolData.lifeSkills) || {};
       // A saved project is INPUT: a student can hand-edit it or carry it
@@ -10453,7 +10550,7 @@ window.StemLab = window.StemLab || {
       // is assigned further down and `var` hoists the declaration, not the value.
       var TAB_IDS = ['appointments', 'battle', 'bodycare', 'budget', 'carcare', 'challenge', 'communication', 'contract', 'cooking', 'credit', 'data', 'decision', 'dental', 'digitalsafety', 'foodconfidence', 'homerepair', 'homesafety', 'homesys', 'insurance', 'interviewstudio', 'laundry', 'learn', 'meds', 'overview', 'paycheck', 'prooflocker', 'records', 'resumebuilder', 'science', 'sleep', 'timemanagement', 'transport', 'workreadiness'];
       var tab = TAB_IDS.indexOf(d.tab) !== -1 ? d.tab : 'overview';
-      var glassCard = 'bg-white/70 backdrop-blur-md rounded-2xl border border-white/40 shadow-lg p-4';
+      var glassCard = 'bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-lg p-4';
       var rawRole = asText(d.lsLifeRole);
       var lsLifeRole = ['youth', 'teen', 'transition'].indexOf(rawRole) !== -1 ? rawRole : 'teen';
       var rawSupport = asText(d.lsSupportMode);
@@ -13080,13 +13177,20 @@ window.StemLab = window.StemLab || {
           var a = document.createElement('a');
           a.href = url;
           a.download = 'interview-prep-packet.txt';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function() { URL.revokeObjectURL(url); }, 500);
-          updMulti({ interviewSavedPacket: packet, interviewPacketMsg: 'Interview prep packet downloaded as a text file.', interviewPacketSavedAt: Date.now() });
-          checkBadge('interviewPacketBuilder');
-          announceToSR(__alloT('stem.lifeskills.sr_interview_prep_packet_downloaded', 'Interview prep packet downloaded'));
+          var okD = false;
+          try {
+            document.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 500 : 0);
+          }
+          if (okD) {
+            updMulti({ interviewSavedPacket: packet, interviewPacketMsg: 'Interview prep packet downloaded as a text file.', interviewPacketSavedAt: Date.now() });
+            checkBadge('interviewPacketBuilder');
+            announceToSR(__alloT('stem.lifeskills.sr_interview_prep_packet_downloaded', 'Interview prep packet downloaded'));
+          }
         } catch(e) {
           updMulti({ interviewSavedPacket: packet, interviewPacketMsg: 'Download was blocked. Use Copy packet or the preview text instead.', interviewPacketSavedAt: Date.now() });
           announceToSR(__alloT('stem.lifeskills.sr_download_blocked', 'Download blocked'));
@@ -13549,7 +13653,14 @@ window.StemLab = window.StemLab || {
       var domainAllowedIds = activeDomainObj && Array.isArray(activeDomainObj.ids) ? activeDomainObj.ids : null;
       var searchNeedle = lsTabSearch.trim().toLowerCase();
 
-      return h('div', { className: 'space-y-4' },
+      return h('div', {
+        className: 'lifeskills-tool-shell space-y-4',
+        'data-lifeskills-root': 'true',
+        'data-lifeskills-theme': _lsThemeMode,
+        style: _lsIsDark
+          ? { background: 'var(--allo-stem-surface, ' + ((_lsPalette && _lsPalette.surface) || '#0f172a') + ')', color: 'var(--allo-stem-ink, ' + ((_lsPalette && _lsPalette.ink) || '#e2e8f0') + ')' }
+          : (_lsIsContrast ? { background: '#000000', color: '#ffffff' } : undefined)
+      },
 
         // Badge toast
         asText(d.badgeToast) && h('div', { className: 'fixed top-4 right-4 z-50 bg-gradient-to-r from-amber-700 to-yellow-700 text-white px-4 py-2 rounded-xl shadow-lg text-sm font-bold animate-bounce' }, '\uD83C\uDFC6 Badge: ' + asText(d.badgeToast)),
@@ -13583,7 +13694,7 @@ window.StemLab = window.StemLab || {
                     h('span', { className: 'rounded-full px-2.5 py-0.5 text-xs font-black uppercase tracking-wider', style: { backgroundColor: isHC ? '#000000' : '#115e59', color: isHC ? '#ffff00' : '#ccfbf1', border: '1px solid ' + (isHC ? '#ffff00' : 'rgba(94,234,212,0.4)') } }, __alloT('stem.lifeskills.subject_badge', 'Applied STEAM · Life Readiness')),
                     h('span', { className: 'rounded-full px-2 py-0.5 text-xs font-bold', style: { backgroundColor: isHC ? '#000000' : '#0f172a', color: '#ffffff', border: '1px solid ' + (isHC ? '#ffffff' : 'rgba(255,255,255,0.25)') } }, roleBadgeTop + ' \u00B7 ' + supportBadgeTop)
                   ),
-                  h('h3', { className: 'text-lg sm:text-xl font-black tracking-tight flex items-center gap-2', style: { color: '#ffffff' } }, __alloT('stem.lifeskills.life_skills_lab', '\uD83E\uDDED Life Skills Lab')),
+                  h('h2', { className: 'text-lg sm:text-xl font-black tracking-tight flex items-center gap-2', style: { color: '#ffffff' } }, __alloT('stem.lifeskills.life_skills_lab', '\uD83E\uDDED Life Skills Lab')),
                   h('p', { className: 'text-[12px] mt-0.5', style: { color: isHC ? '#ffffff' : '#ccfbf1' } }, roleGradeText(
                     'Learn about money, safety, and how things work!',
                     'Essential knowledge: taxes, data analysis, home science',
@@ -14076,45 +14187,50 @@ window.StemLab = window.StemLab || {
             var overallDone = heatmapDomains.reduce(function(acc, item) { return acc + item.doneUnits; }, 0);
             var overallTotal = heatmapDomains.reduce(function(acc, item) { return acc + item.totalUnits; }, 0);
             var overallPct = overallTotal > 0 ? Math.round((overallDone / overallTotal) * 100) : 0;
-            return h('div', { className: glassCard + ' space-y-3', 'data-lifeskills-domain-heatmap': 'true' },
-              h('div', { className: 'flex items-center justify-between gap-3 flex-wrap' },
+            return h('details', { className: glassCard, 'data-lifeskills-domain-heatmap': 'true' },
+              h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-3 flex-wrap list-none' },
                 h('div', null,
                   h('p', { className: 'text-[12px] font-bold uppercase text-teal-900' }, '\uD83D\uDCCA 5-Domain Readiness Heatmap'),
                   h('h5', { className: 'text-sm font-black text-slate-900' }, overallDone + '/' + overallTotal + ' Mastery Checkpoints Completed (' + overallPct + '%)')
                 ),
-                lowestEntry && h('button', {
-                  type: 'button',
-                  'data-lifeskills-practice-next-gap': 'true',
-                  onClick: function() {
-                    updMulti({ tab: lowestEntry.nextGapTab, lsDomain: lowestEntry.dom.id });
-                    announceToSR('Practicing next gap in ' + lowestEntry.dom.label + ': ' + lowestEntry.nextGapTab);
-                  },
-                  className: 'px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-800 text-white hover:bg-teal-900 focus:outline-none focus:ring-2 focus:ring-teal-600'
-                }, '\uD83C\uDFAF Practice Next Gap (' + lowestEntry.dom.label + ' \u2192 ' + lowestEntry.nextGapTab + ')')
+                h('span', { className: 'text-xs font-bold text-teal-800' }, 'View domains & next gap \u25BE')
               ),
-              h('div', { className: 'grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5' },
-                heatmapDomains.map(function(entry) {
-                  var isLowest = lowestEntry && entry.dom.id === lowestEntry.dom.id && entry.pct < 100;
-                  return h('button', {
-                    key: entry.dom.id,
+              h('div', { className: 'mt-3 pt-3 border-t border-slate-200 space-y-3' },
+                lowestEntry && h('div', { className: 'flex justify-end' },
+                  h('button', {
                     type: 'button',
-                    'data-lifeskills-heatmap-domain': entry.dom.id,
+                    'data-lifeskills-practice-next-gap': 'true',
                     onClick: function() {
-                      updMulti({ tab: entry.nextGapTab, lsDomain: entry.dom.id });
-                      announceToSR('Opened ' + entry.dom.label + ' domain at ' + entry.nextGapTab);
+                      updMulti({ tab: lowestEntry.nextGapTab, lsDomain: lowestEntry.dom.id });
+                      announceToSR('Practicing next gap in ' + lowestEntry.dom.label + ': ' + lowestEntry.nextGapTab);
                     },
-                    className: 'text-left rounded-xl p-3 border transition-all focus:outline-none focus:ring-2 focus:ring-teal-700 ' + (isLowest ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-300 hover:border-teal-500')
-                  },
-                    h('div', { className: 'flex items-center justify-between gap-1 mb-1.5' },
-                      h('span', { className: 'text-xs font-black text-slate-900' }, entry.dom.icon + ' ' + entry.dom.label),
-                      h('span', { className: 'px-1.5 py-0.5 rounded-full text-[12px] font-bold ' + (entry.pct >= 80 ? 'bg-emerald-100 text-emerald-900' : isLowest ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-900') }, entry.pct + '%')
-                    ),
-                    h('div', { className: 'h-1.5 rounded-full bg-slate-200 overflow-hidden mb-1.5', role: 'progressbar', 'aria-valuenow': entry.pct, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': __alloAriaFill(__alloT('stem.lifeskills.a11y_mastery', '{label} mastery'), { label: entry.dom.label }) },
-                      h('div', { className: 'h-full rounded-full ' + (entry.pct >= 80 ? 'bg-emerald-700' : 'bg-teal-700'), style: { width: entry.pct + '%' } })
-                    ),
-                    h('p', { className: 'text-[12px] text-slate-700 font-medium' }, entry.learnDone + '/' + entry.learnTotal + ' learn \u00B7 ' + entry.partsSeen + '/' + entry.partsTotal + ' parts \u00B7 ' + entry.faultsSolved + '/' + entry.faultsTotal + ' faults')
-                  );
-                })
+                    className: 'px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-800 text-white hover:bg-teal-900 focus:outline-none focus:ring-2 focus:ring-teal-600'
+                  }, '\uD83C\uDFAF Practice Next Gap (' + lowestEntry.dom.label + ' \u2192 ' + lowestEntry.nextGapTab + ')')
+                ),
+                h('div', { className: 'grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5' },
+                  heatmapDomains.map(function(entry) {
+                    var isLowest = lowestEntry && entry.dom.id === lowestEntry.dom.id && entry.pct < 100;
+                    return h('button', {
+                      key: entry.dom.id,
+                      type: 'button',
+                      'data-lifeskills-heatmap-domain': entry.dom.id,
+                      onClick: function() {
+                        updMulti({ tab: entry.nextGapTab, lsDomain: entry.dom.id });
+                        announceToSR('Opened ' + entry.dom.label + ' domain at ' + entry.nextGapTab);
+                      },
+                      className: 'text-left rounded-xl p-3 border transition-all focus:outline-none focus:ring-2 focus:ring-teal-700 ' + (isLowest ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-300 hover:border-teal-500')
+                    },
+                      h('div', { className: 'flex items-center justify-between gap-1 mb-1.5' },
+                        h('span', { className: 'text-xs font-black text-slate-900' }, entry.dom.icon + ' ' + entry.dom.label),
+                        h('span', { className: 'px-1.5 py-0.5 rounded-full text-[12px] font-bold ' + (entry.pct >= 80 ? 'bg-emerald-100 text-emerald-900' : isLowest ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-900') }, entry.pct + '%')
+                      ),
+                      h('div', { className: 'h-1.5 rounded-full bg-slate-200 overflow-hidden mb-1.5', role: 'progressbar', 'aria-valuenow': entry.pct, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': __alloAriaFill(__alloT('stem.lifeskills.a11y_mastery', '{label} mastery'), { label: entry.dom.label }) },
+                        h('div', { className: 'h-full rounded-full ' + (entry.pct >= 80 ? 'bg-emerald-700' : 'bg-teal-700'), style: { width: entry.pct + '%' } })
+                      ),
+                      h('p', { className: 'text-[12px] text-slate-700 font-medium' }, entry.learnDone + '/' + entry.learnTotal + ' learn \u00B7 ' + entry.partsSeen + '/' + entry.partsTotal + ' parts \u00B7 ' + entry.faultsSolved + '/' + entry.faultsTotal + ' faults')
+                    );
+                  })
+                )
               )
             );
           })(),
@@ -14146,32 +14262,41 @@ window.StemLab = window.StemLab || {
               })
             )
           ),
-          h('div', { className: 'grid sm:grid-cols-2 xl:grid-cols-5 gap-3' },
-            [
-              { title: '10-minute money check', icon: '\uD83E\uDDFE', body: 'Estimate take-home pay, then jump to budget if there is time.', tab: 'paycheck' },
-              { title: 'Digital safety scan', icon: '\uD83D\uDD10', body: 'Spot scams, strengthen passwords, review privacy, and report harm.', tab: 'digitalsafety' },
-              { title: 'Paperwork quick sort', icon: '\uD83D\uDCC1', body: 'Find IDs, forms, receipts, deadlines, and private records before they are needed.', tab: 'records' },
-              { title: 'Trip plan check', icon: '\uD83D\uDE8C', body: 'Check route, stop, time buffer, fare, access needs, and backup plan.', tab: 'transport' },
-              { title: 'Job readiness check', icon: '\uD83D\uDCBC', body: 'Practice applications, interviews, schedules, first-day plans, and workplace questions.', tab: 'workreadiness' },
-              { title: 'Resume builder check', icon: '\uD83D\uDCC4', body: 'Turn real experiences into truthful, role-matched evidence bullets.', tab: 'resumebuilder' },
-              { title: 'Proof locker check', icon: '\uD83D\uDDC2\uFE0F', body: 'Collect projects, certificates, work samples, and safe share notes behind resume claims.', tab: 'prooflocker' },
-              { title: 'Interview practice check', icon: '\uD83C\uDFA4', body: 'Practice persona-style interview answers with STAR stories, read-aloud, and reflection.', tab: 'interviewstudio' },
-              { title: 'Communication reset', icon: '\uD83D\uDCAC', body: 'Practice pausing, clarifying, boundaries, repair, and trusted support.', tab: 'communication' },
-              { title: 'Time plan reset', icon: '\u23F3', body: 'Capture tasks, choose priorities, add buffers, reminders, and recovery steps.', tab: 'timemanagement' },
-              { title: 'Body comfort reset', icon: '\uD83E\uDDCD', body: 'Check posture, setup, movement breaks, and access needs.', tab: 'bodycare' },
-              { title: 'Food confidence check', icon: '\uD83E\uDD57', body: 'Plan leftovers, storage, labels, pantry meals, and safer choices.', tab: 'foodconfidence' },
-              { title: 'Appointment prep', icon: '\uD83D\uDCC5', body: 'Prepare notes, questions, support needs, and follow-up steps.', tab: 'appointments' },
-              { title: 'Home safety check', icon: '\uD83D\uDEE1\uFE0F', body: 'Practice alarms, exits, cleaners, first aid, and emergency contacts.', tab: 'homesafety' },
-              { title: 'Sleep wind-down', icon: '\uD83C\uDF19', body: 'Plan bedtime, wake time, screens, caffeine, and energy supports.', tab: 'sleep' },
-              { title: 'Medication label check', icon: '\uD83D\uDC8A', body: 'Practice active ingredients, warnings, storage, and questions to ask.', tab: 'meds' },
-              { title: 'Daily care reset', icon: '\uD83E\uDDB7', body: 'Build an oral-care routine and compare snack choices.', tab: 'dental' },
-              { title: 'Fast practice', icon: '\uD83C\uDFAF', body: 'Answer a few challenge questions and grow a streak.', tab: 'challenge' }
-            ].map(function(card) {
-              return h('button', { type: 'button', key: card.title, onClick: function() { updMulti({ tab: card.tab }); announceToSR('Opened ' + card.title); }, className: 'text-left rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-300 hover:shadow-md transition-all' },
-                h('div', { className: 'flex items-center gap-2 mb-2' }, h('span', { className: 'text-xl', 'aria-hidden': 'true' }, card.icon), h('span', { className: 'text-sm font-black text-slate-800' }, card.title)),
-                h('p', { className: 'text-xs text-slate-600 leading-relaxed' }, card.body)
-              );
-            })
+          h('details', { className: glassCard, 'data-lifeskills-quick-checks': 'true' },
+            h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 flex-wrap list-none' },
+              h('div', null,
+                h('p', { className: 'text-[12px] uppercase font-bold text-slate-600' }, '\u26A1 Quick 10-minute checks'),
+                h('h4', { className: 'text-sm font-black text-slate-800' }, 'Jump straight into 18 short skill drills')
+              ),
+              h('span', { className: 'text-xs font-bold text-teal-800' }, 'Browse 18 checks \u25BE')
+            ),
+            h('div', { className: 'mt-3 pt-3 border-t border-slate-200 grid sm:grid-cols-2 xl:grid-cols-5 gap-3' },
+              [
+                { title: '10-minute money check', icon: '\uD83E\uDDFE', body: 'Estimate take-home pay, then jump to budget if there is time.', tab: 'paycheck' },
+                { title: 'Digital safety scan', icon: '\uD83D\uDD10', body: 'Spot scams, strengthen passwords, review privacy, and report harm.', tab: 'digitalsafety' },
+                { title: 'Paperwork quick sort', icon: '\uD83D\uDCC1', body: 'Find IDs, forms, receipts, deadlines, and private records before they are needed.', tab: 'records' },
+                { title: 'Trip plan check', icon: '\uD83D\uDE8C', body: 'Check route, stop, time buffer, fare, access needs, and backup plan.', tab: 'transport' },
+                { title: 'Job readiness check', icon: '\uD83D\uDCBC', body: 'Practice applications, interviews, schedules, first-day plans, and workplace questions.', tab: 'workreadiness' },
+                { title: 'Resume builder check', icon: '\uD83D\uDCC4', body: 'Turn real experiences into truthful, role-matched evidence bullets.', tab: 'resumebuilder' },
+                { title: 'Proof locker check', icon: '\uD83D\uDDC2\uFE0F', body: 'Collect projects, certificates, work samples, and safe share notes behind resume claims.', tab: 'prooflocker' },
+                { title: 'Interview practice check', icon: '\uD83C\uDFA4', body: 'Practice persona-style interview answers with STAR stories, read-aloud, and reflection.', tab: 'interviewstudio' },
+                { title: 'Communication reset', icon: '\uD83D\uDCAC', body: 'Practice pausing, clarifying, boundaries, repair, and trusted support.', tab: 'communication' },
+                { title: 'Time plan reset', icon: '\u23F3', body: 'Capture tasks, choose priorities, add buffers, reminders, and recovery steps.', tab: 'timemanagement' },
+                { title: 'Body comfort reset', icon: '\uD83E\uDDCD', body: 'Check posture, setup, movement breaks, and access needs.', tab: 'bodycare' },
+                { title: 'Food confidence check', icon: '\uD83E\uDD57', body: 'Plan leftovers, storage, labels, pantry meals, and safer choices.', tab: 'foodconfidence' },
+                { title: 'Appointment prep', icon: '\uD83D\uDCC5', body: 'Prepare notes, questions, support needs, and follow-up steps.', tab: 'appointments' },
+                { title: 'Home safety check', icon: '\uD83D\uDEE1\uFE0F', body: 'Practice alarms, exits, cleaners, first aid, and emergency contacts.', tab: 'homesafety' },
+                { title: 'Sleep wind-down', icon: '\uD83C\uDF19', body: 'Plan bedtime, wake time, screens, caffeine, and energy supports.', tab: 'sleep' },
+                { title: 'Medication label check', icon: '\uD83D\uDC8A', body: 'Practice active ingredients, warnings, storage, and questions to ask.', tab: 'meds' },
+                { title: 'Daily care reset', icon: '\uD83E\uDDB7', body: 'Build an oral-care routine and compare snack choices.', tab: 'dental' },
+                { title: 'Fast practice', icon: '\uD83C\uDFAF', body: 'Answer a few challenge questions and grow a streak.', tab: 'challenge' }
+              ].map(function(card) {
+                return h('button', { type: 'button', key: card.title, onClick: function() { updMulti({ tab: card.tab }); announceToSR('Opened ' + card.title); }, className: 'text-left rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-300 hover:shadow-md transition-all' },
+                  h('div', { className: 'flex items-center gap-2 mb-2' }, h('span', { className: 'text-xl', 'aria-hidden': 'true' }, card.icon), h('span', { className: 'text-sm font-black text-slate-800' }, card.title)),
+                  h('p', { className: 'text-xs text-slate-600 leading-relaxed' }, card.body)
+                );
+              })
+            )
           ),
           h('div', { className: glassCard + ' space-y-3', 'data-lifeskills-action-plan': 'true' },
             h('div', { className: 'flex items-center justify-between gap-3 flex-wrap' },
@@ -14319,19 +14444,22 @@ window.StemLab = window.StemLab || {
               } catch (_) {}
               fail();
             }
-            return h('div', { className: glassCard + ' space-y-2.5', 'data-lifeskills-readiness-export': 'true' },
-              h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
+            return h('details', { className: glassCard, 'data-lifeskills-readiness-export': 'true' },
+              h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 flex-wrap list-none' },
                 h('div', null,
-                  h('p', { className: 'text-[12px] uppercase font-bold text-slate-600' }, 'Portable Readiness Summary (Zero-PII)'),
+                  h('p', { className: 'text-[12px] uppercase font-bold text-slate-600' }, '\uD83D\uDCCB Portable Readiness Summary (Zero-PII)'),
                   h('h5', { className: 'text-sm font-black text-slate-800' }, 'Share progress counts without free-text notes or identifiers')
                 ),
+                h('span', { className: 'text-xs font-bold text-teal-800' }, 'Expand & copy \u25BE')
+              ),
+              h('div', { className: 'mt-3 pt-3 border-t border-slate-200 space-y-2.5' },
                 h('div', { className: 'flex gap-2 flex-wrap' },
                   h('button', { type: 'button', onClick: copyReadinessSummary, className: 'px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-700 text-white hover:bg-teal-800' }, 'Copy Readiness Summary'),
                   h('button', { type: 'button', onClick: function() { speakLifeSkillsText(readinessSummary); }, className: 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-400 text-slate-800 hover:bg-slate-100' }, '\uD83D\uDD0A Read Summary Aloud')
-                )
-              ),
-              h('pre', { className: 'text-[12px] font-mono bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-700 whitespace-pre-wrap' }, readinessSummary),
-              exportMsg && h('p', { role: 'status', className: 'text-[12px] font-bold text-emerald-800' }, exportMsg)
+                ),
+                h('pre', { className: 'text-[12px] font-mono bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-700 whitespace-pre-wrap' }, readinessSummary),
+                exportMsg && h('p', { role: 'status', className: 'text-[12px] font-bold text-emerald-800' }, exportMsg)
+              )
             );
           })(),
           h('div', { className: glassCard + ' grid sm:grid-cols-3 gap-3' },

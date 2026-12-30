@@ -5,6 +5,7 @@
 // Fail-first: FE_FILE=C:/tmp/sports_labs_1123/fireecology/start_r3.js runs every block against the round-3
 // reference copy, where each one fails.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -138,8 +139,8 @@ describe('deep-time chart on a phone', () => {
     expect(html).toContain('viewBox="0 0 340 ');
     expect(html).toContain('>Plains Nations<');
     expect(html).toContain('years ago (each line is 10 times older)');
-    const block = html.slice(html.indexOf('data-fe-deeptime="6"'));
-    const region = block.slice(0, block.indexOf('</svg></div></div>') + 1);
+    const block = html.slice(indexOfOrThrow(html, 'data-fe-deeptime="6"'));
+    const region = block.slice(0, indexOfOrThrow(block, '</svg></div></div>') + 1);
     expect((region.match(/role="region"/g) || []).length).toBe(1);
     // the card keeps the full name
     expect(html).toContain('Blackfeet, Lakota, Comanche &amp; Plains Nations');

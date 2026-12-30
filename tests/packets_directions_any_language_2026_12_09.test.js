@@ -12,6 +12,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -73,7 +74,7 @@ const exportOf = (rows, opts = {}) => {
 
 const ES = () => repoIngest.loadDirectionsPreset('es');
 const PT = () => repoIngest.loadPtBrDirectionsPreset();
-const nameOf = (key) => key.slice(key.indexOf(':') + 1);
+const nameOf = (key) => key.slice(indexOfOrThrow(key, ':') + 1);
 const canvasLines = (rel) => {
   const m = read(rel).match(/\nconst INITIAL_LINES = (\[[\s\S]*?\n\]);/);
   return require('node:vm').runInNewContext('(' + m[1] + ')', Object.create(null));

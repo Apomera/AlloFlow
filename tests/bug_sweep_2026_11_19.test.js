@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -12,7 +13,7 @@ const exportSrc = read('export_source.jsx');
 const previewSrc = read('view_export_preview_source.jsx');
 
 describe('Bug sweep 2026-11-19: Alignment Report, Glossary alt text, and Live Quiz Presenter', () => {
-  const helperPrefix = dispatcherSrc.slice(0, dispatcherSrc.indexOf('const handleGenerate'));
+  const helperPrefix = dispatcherSrc.slice(0, indexOfOrThrow(dispatcherSrc, 'const handleGenerate'));
   const audit = new Function(helperPrefix + '\nreturn { harvestExistingAuditSignals, computeContentAccessibility };')();
 
   it('inspects quiz optionImageUrls and memory-aid visualImage in audit signals and accessibility checks', () => {
@@ -170,10 +171,8 @@ describe('Bug sweep 2026-11-19: Core Renderers', () => {
 });
 
 describe('Bug sweep 2026-11-19: Export & Preview Fixes', () => {
-  const compatStart = previewSrc.indexOf('function _builderH5PCompatibility(');
-  const compatEnd = previewSrc.indexOf('function _builderEditorPageCss(');
   const { _builderH5PCompatibility } = new Function(
-    previewSrc.slice(compatStart, compatEnd) + '\nreturn { _builderH5PCompatibility };'
+    sliceBetween(previewSrc, 'function _builderH5PCompatibility(', 'function _builderEditorPageCss(') + '\nreturn { _builderH5PCompatibility };'
   )();
 
   it('marks cornell-notes, lab-report, and fresh reading-response note-taking templates ready for H5P', () => {

@@ -658,6 +658,8 @@
       '#download-json{background:transparent;border:0;color:#475569;font-size:.82rem;font-weight:600;text-decoration:underline;cursor:pointer;padding:4px 6px}',
       '.af-credit{margin-top:16px;font-size:.8rem;color:#475569;text-align:center}',
       '@media (prefers-color-scheme:dark){body{background:#0f172a;color:#e2e8f0}main{background:#1e293b;border-color:#334155}h1{color:#e0e7ff}p,#not-worksheet,#download-json,.af-credit{color:#cbd5e1}#status{color:#f8fafc}.alt-actions{border-color:#334155}a{color:#a5b4fc}}',
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors: active){body,main{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important;box-shadow:none!important;forced-color-adjust:auto!important}#open,#download-json{border:1px solid ButtonText!important;color:ButtonText!important}#open:focus-visible,a:focus-visible,#download-json:focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}}',
       '</style>',
       '</head>',
       '<body>',
@@ -799,6 +801,22 @@
       meta: meta
     };
   }
+
+  (function injectLessonEnvelopeA11yCss() {
+    try {
+      if (typeof document === 'undefined') return;
+      var host = document.head || document.documentElement;
+      if (!host || typeof host.appendChild !== 'function' || document.getElementById('allo-lesson-envelope-a11y-css')) return;
+      var st = document.createElement('style');
+      st.id = 'allo-lesson-envelope-a11y-css';
+      st.textContent = [
+        '[data-allo-lesson-envelope] :is(button, a, input, select, [tabindex]):focus-visible { outline: 3px solid #6366f1; outline-offset: 2px; }',
+        '@media (prefers-reduced-motion: reduce) { [data-allo-lesson-envelope], [data-allo-lesson-envelope] * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }',
+        '@media (forced-colors: active) { [data-allo-lesson-envelope] { background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText !important; forced-color-adjust: auto !important; } [data-allo-lesson-envelope] :is(button, a, input, select, [tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }'
+      ].join('\n');
+      host.appendChild(st);
+    } catch (_) {}
+  })();
 
   return {
     FORMAT: FORMAT,

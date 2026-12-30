@@ -5,7 +5,7 @@ const views = [
   'lateral', 'medial', 'superior', 'inferior', 'cranialNervesWillis', 'homunculus', 'visualPathway', 'languageNetwork',
   'strokeTerritories', 'cerebellumClinic', 'brainstemCrossSection', 'csfHydrocephalus', 'prenatalDevelopment',
   'neurotransmitters', 'neuron', 'synapses', 'basalGangliaLoop', 'limbicPapezLoop', 'stimulate', 'sleepStages',
-  'eegWaves', 'crossLateral', 'neuromyths'
+  'eegWaves', 'crossLateral', 'neuromyths', 'signalJourney'
 ];
 const explanation = 'data-brainatlas-explanation';
 const overview = 'data-brainatlas-explanation-overview';

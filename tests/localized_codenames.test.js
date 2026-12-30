@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -54,9 +55,7 @@ describe('localized classroom codenames', () => {
 
   it('keeps each new word pair distinct in the roster and within the live name limit', () => {
     const teacher = readFileSync(resolve('teacher_source.jsx'), 'utf8');
-    const start = teacher.indexOf('const alloNormalizeRosterCodenameKey =');
-    const end = teacher.indexOf('const alloRosterCodenameWordOptions =', start);
-    const normalize = new Function(teacher.slice(start, end) + '\nreturn alloNormalizeRosterCodenameKey;')();
+    const normalize = new Function(sliceBetween(teacher, 'const alloNormalizeRosterCodenameKey =', 'const alloRosterCodenameWordOptions =', { file: 'teacher_source.jsx' }) + '\nreturn alloNormalizeRosterCodenameKey;')();
     for (const slug of ['hausa', 'hmong', 'igbo', 'indonesian', 'kinyarwanda', 'kirundi', 'swahili', 'tagalog', 'yoruba']) {
       const { adjectives, animals } = words(slug);
       expect(adjectives, slug).toHaveLength(46);

@@ -118,6 +118,12 @@ const _PROMPT_DIALOG_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-prompt-dialog="true"],
+  div.fixed:has(> [data-prompt-dialog="true"]) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-prompt-dialog="true"] .allo-docsuite,
   [data-prompt-dialog="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -296,6 +302,30 @@ function _promptUseFocusTrap(ref, isOpen, onEscape) {
       if (event.key === "Escape") {
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
         if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.tagName === "SELECT") {
+          try {
+            if (typeof activeEl.matches === "function" && activeEl.matches(":open")) return;
+          } catch (_) {
+          }
+        }
+        const openDetails = Array.from(dialog.querySelectorAll("details[open]"));
+        if (openDetails.length > 0) {
+          const targetDet = activeEl && typeof activeEl.closest === "function" && activeEl.closest("details[open]") || openDetails[openDetails.length - 1];
+          if (targetDet && dialog.contains(targetDet)) {
+            targetDet.open = false;
+            const summary = targetDet.querySelector(":scope > summary") || targetDet.querySelector("summary");
+            if (summary && typeof summary.focus === "function") {
+              try {
+                summary.focus();
+              } catch (_) {
+              }
+            }
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+        }
         event.preventDefault();
         event.stopPropagation();
         try {
@@ -639,7 +669,37 @@ function _PromptDialogInner({ promptDialog, setPromptDialog, t: _rawT }) {
       window.alloAnnounce(error, "assertive");
     }
   }, [error]);
+  const handlePromptButtonGroupKeyDown = (e) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    const key = e.key;
+    if (key !== "ArrowRight" && key !== "ArrowLeft" && key !== "Home" && key !== "End") return;
+    const container = e.currentTarget;
+    const items = Array.from(container.querySelectorAll("button:not([disabled])")).filter((el) => !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+    if (items.length < 2) return;
+    const idx = items.indexOf(e.target?.closest?.("button"));
+    if (idx < 0) return;
+    let isRtl = false;
+    try {
+      isRtl = typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(container).direction === "rtl" || typeof document !== "undefined" && (document.documentElement?.dir === "rtl" || document.body?.dir === "rtl");
+    } catch (_) {
+    }
+    const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+    let nextIdx = idx;
+    if (key === nextKey) nextIdx = (idx + 1) % items.length;
+    else if (key === prevKey) nextIdx = (idx - 1 + items.length) % items.length;
+    else if (key === "Home") nextIdx = 0;
+    else if (key === "End") nextIdx = items.length - 1;
+    else return;
+    e.preventDefault();
+    try {
+      items[nextIdx].focus();
+    } catch (_) {
+    }
+  };
+  const promptInputLabel = promptDialog.message || promptDialog.title || _promptCopy(t, "common.enter_value", "Enter Value");
   const inputCommonProps = {
+    id: "alloflow-prompt-input",
     ref: inputRef,
     value,
     onChange: (e) => {
@@ -649,7 +709,7 @@ function _PromptDialogInner({ promptDialog, setPromptDialog, t: _rawT }) {
     placeholder: promptDialog.placeholder || "",
     maxLength: maxLen > 0 ? maxLen : void 0,
     className: "w-full border-2 border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 rounded-xl px-4 py-3 text-sm outline-none transition-all motion-reduce:transition-none text-slate-800 placeholder:text-slate-600",
-    "aria-label": promptDialog.message || promptDialog.title || _promptCopy(t, "common.enter_value", "Enter Value"),
+    "aria-label": promptInputLabel,
     "aria-invalid": !!error,
     "aria-describedby": error ? "alloflow-prompt-error" : void 0
   };
@@ -658,7 +718,7 @@ function _PromptDialogInner({ promptDialog, setPromptDialog, t: _rawT }) {
     {
       "data-prompt-dialog": "true",
       role: "presentation",
-      className: "fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none",
+      className: "no-print print:hidden fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none",
       onMouseDown: (e) => {
         backdropDownRef.current = e.target === e.currentTarget;
       },
@@ -681,44 +741,54 @@ function _PromptDialogInner({ promptDialog, setPromptDialog, t: _rawT }) {
         onKeyDown: handleDialogKeyDown,
         className: "allo-docsuite bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto p-6 animate-in zoom-in-95 duration-200 motion-reduce:animate-none border-2 border-slate-200"
       },
-      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center shrink-0" }, /* @__PURE__ */ React.createElement(Edit3, { size: 20, className: "text-indigo-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h2", { id: "alloflow-prompt-title", className: "text-lg font-bold text-slate-800 flex-1 " + (choiceMode ? "min-w-0 break-words" : "truncate") }, promptDialog.title || t("common.enter_value") || "Enter Value"), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1 shrink-0" }, rsReady && /* @__PURE__ */ React.createElement(
-        "button",
+      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center shrink-0" }, /* @__PURE__ */ React.createElement(Edit3, { size: 20, className: "text-indigo-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h2", { id: "alloflow-prompt-title", className: "text-lg font-bold text-slate-800 flex-1 " + (choiceMode ? "min-w-0 break-words" : "truncate") }, promptDialog.title || t("common.enter_value") || "Enter Value"), /* @__PURE__ */ React.createElement(
+        "div",
         {
-          type: "button",
-          "data-prompt-dialog-reading-settings": "true",
-          "aria-haspopup": "dialog",
-          "aria-label": _promptCopy(t, "reading_settings.title", "Reading & Display Settings"),
-          title: _promptCopy(t, "reading_settings.title", "Reading & Display Settings"),
-          onClick: (e) => {
-            const opts = { opener: e.currentTarget, container: dialogRef.current, t };
-            if (typeof window.__alloOpenReadingSettings === "function") window.__alloOpenReadingSettings(opts);
-            else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+          className: "flex items-center gap-1 shrink-0",
+          "data-prompt-dialog-actions": "true",
+          onKeyDown: handlePromptButtonGroupKeyDown
+        },
+        rsReady && /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            "data-prompt-dialog-reading-settings": "true",
+            "aria-haspopup": "dialog",
+            "aria-label": _promptCopy(t, "reading_settings.title", "Reading & Display Settings"),
+            title: _promptCopy(t, "reading_settings.title", "Reading & Display Settings"),
+            onClick: (e) => {
+              const opts = { opener: e.currentTarget, container: dialogRef.current, t };
+              if (typeof window.__alloOpenReadingSettings === "function") window.__alloOpenReadingSettings(opts);
+              else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+            },
+            className: "w-11 h-11 shrink-0 rounded-full border border-slate-300 bg-white text-xs font-black text-slate-800 hover:bg-slate-100 flex items-center justify-center transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-700"
           },
-          className: "w-11 h-11 shrink-0 rounded-full border border-slate-300 bg-white text-xs font-black text-slate-800 hover:bg-slate-100 flex items-center justify-center transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-700"
-        },
-        /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")
-      ), canSpeakPrompt && /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          "data-prompt-dialog-listen": "true",
-          "aria-pressed": isSpeakingPrompt,
-          "aria-label": isSpeakingPrompt ? _promptCopy(t, "common.stop", "Stop") : _promptCopy(t, "common.listen", "Listen"),
-          title: isSpeakingPrompt ? _promptCopy(t, "common.stop", "Stop") : _promptCopy(t, "common.listen", "Listen"),
-          onClick: togglePromptSpeech,
-          className: "w-11 h-11 shrink-0 rounded-full border text-xs font-bold flex items-center justify-center transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-700 " + (isSpeakingPrompt ? "border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100")
-        },
-        /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, isSpeakingPrompt ? "\u23F9" : "\u{1F50A}")
-      ), /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          "aria-label": t("common.close") || "Close",
-          onClick: handleCancel,
-          className: "w-11 h-11 shrink-0 rounded-full hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-700"
-        },
-        /* @__PURE__ */ React.createElement(X, { size: 16, "aria-hidden": "true" })
-      ))),
+          /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")
+        ),
+        canSpeakPrompt && /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            "data-prompt-dialog-listen": "true",
+            "aria-pressed": isSpeakingPrompt,
+            "aria-label": isSpeakingPrompt ? _promptCopy(t, "common.stop", "Stop") : _promptCopy(t, "common.listen", "Listen"),
+            title: isSpeakingPrompt ? _promptCopy(t, "common.stop", "Stop") : _promptCopy(t, "common.listen", "Listen"),
+            onClick: togglePromptSpeech,
+            className: "w-11 h-11 shrink-0 rounded-full border text-xs font-bold flex items-center justify-center transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-700 " + (isSpeakingPrompt ? "border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100")
+          },
+          /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, isSpeakingPrompt ? "\u23F9" : "\u{1F50A}")
+        ),
+        /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            "aria-label": t("common.close") || "Close",
+            onClick: handleCancel,
+            className: "w-11 h-11 shrink-0 rounded-full hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-700"
+          },
+          /* @__PURE__ */ React.createElement(X, { size: 16, "aria-hidden": "true" })
+        )
+      )),
       /* @__PURE__ */ React.createElement("p", { id: "alloflow-prompt-description", className: "text-sm text-slate-700 leading-relaxed mb-4 whitespace-pre-wrap" }, bt(promptDialog.message)),
       choiceMode ? /* @__PURE__ */ React.createElement("fieldset", { "data-help-key": "prompt_dialog_choices", className: "min-w-0 space-y-3", "aria-describedby": error ? "alloflow-prompt-error" : void 0 }, /* @__PURE__ */ React.createElement("legend", { className: "sr-only" }, promptDialog.message), /* @__PURE__ */ React.createElement("div", { "data-testid": "prompt-dialog-choice-status", className: "flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, choices.length, " ", _promptCopy(t, "prompt_dialog.options_count", choices.length === 1 ? "option" : "options")), /* @__PURE__ */ React.createElement("span", { className: "rounded-full px-2 py-0.5 font-bold " + (validChoice ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-slate-100 text-slate-700") }, validChoice ? _promptCopy(t, "prompt_dialog.selected_badge", "\u2713 Selected") : _promptCopy(t, "prompt_dialog.select_one_badge", "Select one"))), choices.length >= 6 && /* @__PURE__ */ React.createElement(
         "input",
@@ -735,6 +805,17 @@ function _PromptDialogInner({ promptDialog, setPromptDialog, t: _rawT }) {
               e.preventDefault();
               e.stopPropagation();
               setChoiceQuery("");
+              return;
+            }
+            if (e.key === "ArrowDown" && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+              const firstRadio = dialogRef.current?.querySelector?.('input[type="radio"]:not([disabled])');
+              if (firstRadio) {
+                e.preventDefault();
+                try {
+                  firstRadio.focus();
+                } catch (_) {
+                }
+              }
             }
           },
           style: { minHeight: "44px" },
@@ -761,26 +842,35 @@ function _PromptDialogInner({ promptDialog, setPromptDialog, t: _rawT }) {
             className: "mt-1 h-4 w-4 shrink-0 accent-indigo-600"
           }
         ), /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1 break-words [overflow-wrap:anywhere]" }, /* @__PURE__ */ React.createElement("span", { id: "alloflow-prompt-choice-" + index, className: "block text-sm font-semibold text-slate-900" }, choice.label || choiceValue), choice.description && /* @__PURE__ */ React.createElement("span", { id: "alloflow-prompt-preview-" + index, className: "mt-1 block text-xs leading-relaxed text-slate-700" }, bt(choice.description))));
-      })) : /* @__PURE__ */ React.createElement("div", null, promptDialog.multiline ? /* @__PURE__ */ React.createElement("textarea", { ...inputCommonProps, rows: 4 }) : /* @__PURE__ */ React.createElement("input", { ...inputCommonProps, type: { text: "text", url: "url", email: "email", number: "number", search: "search", tel: "tel", password: "password" }[promptDialog.inputType] || "text" }), (maxLen > 0 || promptDialog.multiline) && /* @__PURE__ */ React.createElement("div", { className: "mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, promptDialog.multiline ? _promptCopy(t, "prompt_dialog.multiline_hint", "Ctrl/Cmd + Enter to submit") : ""), maxLen > 0 && /* @__PURE__ */ React.createElement("span", { "data-testid": "prompt-dialog-char-count", className: "font-mono font-semibold " + (nearMaxLen ? "text-amber-800" : "text-slate-600") }, value.length, " / ", maxLen))),
+      })) : /* @__PURE__ */ React.createElement("div", null, promptDialog.multiline ? /* @__PURE__ */ React.createElement("textarea", { ...inputCommonProps, "aria-label": promptInputLabel, rows: 4 }) : /* @__PURE__ */ React.createElement("input", { ...inputCommonProps, "aria-label": promptInputLabel, type: { text: "text", url: "url", email: "email", number: "number", search: "search", tel: "tel", password: "password" }[promptDialog.inputType] || "text" }), (maxLen > 0 || promptDialog.multiline) && /* @__PURE__ */ React.createElement("div", { className: "mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, promptDialog.multiline ? _promptCopy(t, "prompt_dialog.multiline_hint", "Ctrl/Cmd + Enter to submit") : ""), maxLen > 0 && /* @__PURE__ */ React.createElement("span", { "data-testid": "prompt-dialog-char-count", className: "font-mono font-semibold " + (nearMaxLen ? "text-amber-800" : "text-slate-600") }, value.length, " / ", maxLen))),
       error && /* @__PURE__ */ React.createElement("p", { id: "alloflow-prompt-error", role: "alert", className: "text-xs text-red-700 mt-2 font-semibold" }, error),
-      /* @__PURE__ */ React.createElement("div", { className: "flex gap-3 justify-end mt-5" + (choiceMode ? " flex-col sm:flex-row" : "") }, /* @__PURE__ */ React.createElement(
-        "button",
+      /* @__PURE__ */ React.createElement(
+        "div",
         {
-          type: "button",
-          onClick: handleCancel,
-          className: "min-h-11 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-600"
+          "data-prompt-dialog-footer": "true",
+          onKeyDown: handlePromptButtonGroupKeyDown,
+          className: "flex gap-3 justify-end mt-5" + (choiceMode ? " flex-col sm:flex-row" : "")
         },
-        promptDialog.cancelText || t("common.cancel") || "Cancel"
-      ), /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          onClick: handleSubmit,
-          disabled: choiceMode && !validChoice,
-          className: "min-h-11 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-colors motion-reduce:transition-none shadow-lg shadow-indigo-500/25 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 focus-visible:ring-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
-        },
-        promptDialog.confirmText || t("common.ok") || "OK"
-      ))
+        /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: handleCancel,
+            className: "min-h-11 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-600"
+          },
+          promptDialog.cancelText || t("common.cancel") || "Cancel"
+        ),
+        /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: handleSubmit,
+            disabled: choiceMode && !validChoice,
+            className: "min-h-11 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-colors motion-reduce:transition-none shadow-lg shadow-indigo-500/25 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 focus-visible:ring-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          },
+          promptDialog.confirmText || t("common.ok") || "OK"
+        )
+      )
     )
   );
 }

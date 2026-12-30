@@ -1,4 +1,5 @@
 import { loadMailboxLive, mailboxLiveSource } from './helpers/mailbox_live.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 // Executes the exact proposed host delta in memory until integrator 01 lands it.
 // Once integrated, the same tests execute the live host without applying a patch.
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,21 +18,17 @@ const host = firstHost.includes('function ReceivedReadingDeliveryStatus(props)')
   : applyPatch(firstHost, readFileSync('tests/fixtures/reports/connected-delivery-track13/recipient-integration.patch', 'utf8'));
 if (!host) throw new Error('Track 13 recipient integration patch no longer applies.');
 function callback(start, end, name, deps) {
-  const from = host.indexOf(start), to = host.indexOf(end, from);
-  if (from < 0 || to <= from) throw new Error('Missing host callback: ' + name);
-  return new Function(...Object.keys(deps), host.slice(from, to) + '\nreturn ' + name + ';')(...Object.values(deps));
+  return new Function(...Object.keys(deps), sliceBetween(host, start, end, { file: 'AlloFlowANTI.txt', label: name }) + '\nreturn ' + name + ';')(...Object.values(deps));
 }
 // The component's translator, cut from the host and run with no language pack and no
 // registered strings: t(key) is then undefined, so each `t(key) || 'English'` toast in the
 // callbacks below says its English text, and t(key, 'fallback') returns the fallback.
 const hostT = (() => {
-  const from = host.indexOf('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {'), to = host.indexOf('  return { t, isTranslating,', from);
-  if (from < 0 || to <= from) throw new Error('Missing host translator');
-  return new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; ' + host.slice(from, to) + '\nreturn t;')(null, {}, {});
+  return new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; ' + sliceBetween(host, '  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {', '  return { t, isTranslating,', { file: 'AlloFlowANTI.txt', label: 'host translator' }) + '\nreturn t;')(null, {}, {});
 })();
 // The real chunk store helpers (2026-10-05 added store.pending, which the receive path reads).
 function chunkHelpers() {
-  const fn = name => { const from = host.indexOf('function ' + name + '('); const to = host.indexOf('\nfunction ', from + 1); if (from < 0 || to < 0) throw new Error('Missing host helper: ' + name); return host.slice(from, to); };
+  const fn = name => sliceBetween(host, 'function ' + name + '(', '\nfunction ', { file: 'AlloFlowANTI.txt', label: name });
   // quickHash: the receive path fingerprints each delivered resource with the host's own hash.
   return new Function(['_alloPruneResChunks', '_alloFinishResChunk', '_alloCollectResChunk', '_alloQuickHash'].map(fn).join('\n') + '\nreturn { collect: _alloCollectResChunk, finish: _alloFinishResChunk, quickHash: _alloQuickHash };')();
 }

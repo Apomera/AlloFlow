@@ -51,7 +51,7 @@ beforeAll(() => {
 describe('the Command Center receipt', () => {
   it('passes the app’s own validator and the Firestore rule, for every station count and both levels', () => {
     for (const key of ['practice_1', 'practice_42', 'practice_9999', 'practice_s1', 'practice_s9999']) {
-      for (let solved = 0; solved <= 4; solved++) {
+      for (let solved = 0; solved <= 5; solved++) {
         for (const finished of [false, true]) {
           const r = P.receipt(key, solved, finished, 1758700000000);
           expect(normalizeLiveActivityProgress(r), key + ' ' + solved).toEqual(r);
@@ -62,9 +62,9 @@ describe('the Command Center receipt', () => {
         }
       }
     }
-    expect(P.receipt('practice_42', 2, false, 5)).toEqual({ version: 1, activityId: 'geometry-practice:practice_42', kind: 'geometry_practice', status: 'working', completed: 2, total: 4, at: 5 });
-    expect(P.receipt('practice_42', 4, true, 5).status).toBe('complete');
-    expect(P.receipt('practice_42', 9, true, 5).completed).toBe(4);
+    expect(P.receipt('practice_42', 2, false, 5)).toEqual({ version: 1, activityId: 'geometry-practice:practice_42', kind: 'geometry_practice', status: 'working', completed: 2, total: 5, at: 5 });
+    expect(P.receipt('practice_42', 5, true, 5).status).toBe('complete');
+    expect(P.receipt('practice_42', 9, true, 5).completed).toBe(5);
     expect(P.receipt('volumeExplorer', 1, false, 5)).toBeNull();
     expect(P.receipt('practice_42', 1, false, 0)).toBeNull();
   });
@@ -72,17 +72,17 @@ describe('the Command Center receipt', () => {
 
 describe('what the teacher reads', () => {
   const summary = (skills, extra) => Object.assign({ version: 1, rounds: 2, round: 'practice_42', at: 1, skills }, extra);
-  const four = (counts) => P.stations.map((station, i) => ({ station, firstTry: counts[i][0], tries: counts[i][1] }));
+  const four = (counts) => P.stations.map((station, i) => ({ station, firstTry: (counts[i] || [0, 0])[0], tries: (counts[i] || [0, 0])[1] }));
 
   it('is the student’s own record: first-try results per station, the round and the rounds finished', () => {
     const rec = { rounds: 3, done: [], current: 'practice_s7', skills: { 'Counting Coach': [true, true], 'Net Maker': [false, true, false], 'Crate Builder': [], 'L-Shape Scout': [true] } };
     expect(P.teacherSummary(rec, 'practice_s7', 9, 2)).toEqual({ version: 1, rounds: 3, round: 'practice_s7', at: 9, solved: 2, finished: false, skills: four([[2, 2], [1, 3], [0, 0], [1, 1]]) });
     const read = P.readTeacherSummary(P.teacherSummary(rec, 'practice_s7', 9, 2));
     expect(read).toMatchObject({ rounds: 3, round: 'practice_s7', roundLabel: 'Stretch round 7', solved: 2, finished: false, focus: 'Surface area from nets' });
-    // A finished round is in the record's done list; stations solved are bounded to 0..4.
+    // A finished round is in the record's done list; stations solved are bounded to 0..5.
     const done = Object.assign({}, rec, { done: ['practice_s7'] });
     expect(P.teacherSummary(done, 'practice_s7', 9, 4)).toMatchObject({ solved: 4, finished: true });
-    expect(P.teacherSummary(rec, 'practice_s7', 9, 12).solved).toBe(4);
+    expect(P.teacherSummary(rec, 'practice_s7', 9, 12).solved).toBe(5);
     expect(P.teacherSummary(rec, 'volumeExplorer', 9, 3)).toMatchObject({ round: '', solved: 0, finished: false });
   });
 
@@ -98,7 +98,7 @@ describe('what the teacher reads', () => {
       { station: '<img src=x onerror=alert(1)>', firstTry: 1, tries: 1 },
       { station: 'L-Shape Scout', firstTry: 1, tries: 2 }
     ], { round: '<b>practice_42</b>' }));
-    expect(read.skills.map((s) => [s.station, s.firstTry, s.tries])).toEqual([['Counting Coach', 0, 0], ['Net Maker', 0, 0], ['Crate Builder', 0, 0], ['L-Shape Scout', 1, 2]]);
+    expect(read.skills.map((s) => [s.station, s.firstTry, s.tries])).toEqual([['Counting Coach', 0, 0], ['Net Maker', 0, 0], ['Crate Builder', 0, 0], ['L-Shape Scout', 1, 2], ['Mirror Maker', 0, 0], ['Slice Keeper', 0, 0], ['View Finder', 0, 0]]);
     expect([read.round, read.roundLabel, read.solved, read.finished]).toEqual(['', '', 0, false]);
     const odd = P.readTeacherSummary(summary(four([[1, 1], [0, 0], [0, 0], [0, 0]]), { solved: 9, finished: 'yes' }));
     expect([odd.solved, odd.finished]).toEqual([0, false]);
@@ -116,7 +116,7 @@ describe('what the teacher reads', () => {
     };
     const cls = P.classSummary(map);
     expect(cls.students).toBe(2);
-    expect(cls.skills.map((s) => [s.firstTry, s.tries, s.students])).toEqual([[3, 4, 2], [3, 5, 2], [1, 1, 1], [1, 1, 1]]);
+    expect(cls.skills.map((s) => [s.firstTry, s.tries, s.students])).toEqual([[3, 4, 2], [3, 5, 2], [1, 1, 1], [1, 1, 1], [0, 0, 0], [0, 0, 0], [0, 0, 0]]);
     expect(cls.focus).toBe('Surface area from nets');
     expect(P.classSummary({}).students).toBe(0);
     expect(P.classSummary({ a: { geometryPractice: summary(four([[1, 1], [2, 2], [0, 0], [0, 0]])) } }).focus).toBe('');
@@ -166,9 +166,9 @@ describe('mounted', () => {
   function solve(idx, score, ctxExtra, log) {
     const lesson = P.lesson(42), last = sequence(lesson.npcs[idx].question).at(-1);
     window[ENGINE_KEY] = fakeEngine(lesson.npcs.map(live), log || [{ type: 'lesson_load', data: {} }]);
-    const answered = {}; for (let i = 0; i < 4; i++) if (i !== idx && Object.keys(answered).length < score) answered[i] = true;
+    const answered = {}; for (let i = 0; i < 5; i++) if (i !== idx && Object.keys(answered).length < score) answered[i] = true;
     const steps = sequence(lesson.npcs[idx].question).length;
-    const m = mount(Object.assign({}, base, { totalQ: 4, score, answeredNpcs: answered, showNpcDialog: true, dialogNpcIdx: idx, npcFollowUpStep: { [idx]: steps - 1 } }), ctxExtra);
+    const m = mount(Object.assign({}, base, { totalQ: 5, score, answeredNpcs: answered, showNpcDialog: true, dialogNpcIdx: idx, npcFollowUpStep: { [idx]: steps - 1 } }), ctxExtra);
     const right = [...m.container.querySelectorAll('.gw-dialog--npc button')].find((b) => b.textContent === last.choices[last.correct]);
     React.act(() => right.click());
     m.unmount();
@@ -181,7 +181,7 @@ describe('mounted', () => {
     expect(ref.path).toBe('artifacts/app-1/public/data/sessions/ABC123');
     expect(Object.keys(patch)).toEqual(['roster.uid-7.activityProgress']);
     const receipt = patch['roster.uid-7.activityProgress'];
-    expect(receipt).toMatchObject({ activityId: 'geometry-practice:practice_42', kind: 'geometry_practice', status: 'working', completed: 1, total: 4 });
+    expect(receipt).toMatchObject({ activityId: 'geometry-practice:practice_42', kind: 'geometry_practice', status: 'working', completed: 1, total: 5 });
     expect(normalizeLiveActivityProgress(receipt)).toEqual(receipt);
     expect(setDoc).toHaveBeenCalledTimes(1);
     const [docRef, data, options] = setDoc.mock.calls[0];
@@ -197,11 +197,11 @@ describe('mounted', () => {
   });
 
   it('the last station reports the finished round once, with the round counted', () => {
-    solve(3, 3, session);
+    solve(4, 4, session);
     expect(writer).toHaveBeenCalledTimes(1);
-    expect(writer.mock.calls[0][1]['roster.uid-7.activityProgress']).toMatchObject({ status: 'complete', completed: 4, total: 4 });
+    expect(writer.mock.calls[0][1]['roster.uid-7.activityProgress']).toMatchObject({ status: 'complete', completed: 5, total: 5 });
     expect(setDoc).toHaveBeenCalledTimes(1);
-    expect(setDoc.mock.calls[0][1].geometryPractice).toMatchObject({ rounds: 1, round: 'practice_42', solved: 4, finished: true });
+    expect(setDoc.mock.calls[0][1].geometryPractice).toMatchObject({ rounds: 1, round: 'practice_42', solved: 5, finished: true });
   });
 
   it('sends nothing outside a live session, from a teacher, or for a built-in lesson; a failed write stays quiet', async () => {
@@ -232,7 +232,7 @@ describe('mounted', () => {
   });
 
   it('the teacher dashboard shows the class’s skills, the focus, and each student’s results', () => {
-    const four = (counts) => P.stations.map((station, i) => ({ station, firstTry: counts[i][0], tries: counts[i][1] }));
+    const four = (counts) => P.stations.map((station, i) => ({ station, firstTry: (counts[i] || [0, 0])[0], tries: (counts[i] || [0, 0])[1] }));
     window[ENGINE_KEY] = fakeEngine();
     const studentProgressMap = {
       Ana: { studentNickname: 'Ana', geometryPractice: { version: 1, rounds: 2, round: 'practice_42', at: 1, skills: four([[2, 2], [1, 3], [0, 0], [1, 1]]) } },
@@ -261,7 +261,7 @@ describe('mounted', () => {
   });
 
   it('a class practice round: one number to type, who is on it, and the teacher can play it', () => {
-    const four = (counts) => P.stations.map((station, i) => ({ station, firstTry: counts[i][0], tries: counts[i][1] }));
+    const four = (counts) => P.stations.map((station, i) => ({ station, firstTry: (counts[i] || [0, 0])[0], tries: (counts[i] || [0, 0])[1] }));
     const eng = fakeEngine();
     window[ENGINE_KEY] = eng;
     const sp = (round, solved, finished) => ({ version: 1, rounds: 1, round, at: 1, solved, finished, skills: four([[1, 1], [0, 0], [0, 0], [0, 0]]) });
@@ -292,7 +292,7 @@ describe('mounted', () => {
     expect(c.querySelector('.gw-teacher-class-code').textContent).toBe('S77');
     expect(c.querySelector('.gw-teacher-class-how').textContent).toContain('Stretch round 77');
     expect(c.querySelector('[role="status"]').textContent).toBe('3 students on this round, 1 finished');
-    expect([...c.querySelectorAll('[data-gw-class-round-student]')].map((li) => li.textContent)).toEqual(['Ana: 2 of 4 stations', 'Ben: finished', 'Eve: 0 of 4 stations']);
+    expect([...c.querySelectorAll('[data-gw-class-round-student]')].map((li) => li.textContent)).toEqual(['Ana: 2 of 5 stations', 'Ben: finished', 'Eve: 0 of 5 stations']);
     // Play it here: closes the dashboard and starts that round on this screen.
     const started = [];
     window[ENGINE_KEY].startPracticeRound = (key) => { started.push(key); return 77; };
@@ -304,7 +304,7 @@ describe('mounted', () => {
     window[ENGINE_KEY] = fakeEngine();
     const cl = mount(Object.assign({}, base, { activeLesson: 'volumeExplorer', showTeacherView: true, studentProgressMap, classPracticeRound: 'practice_42' }), { activeSessionCode: 'ABC123', isTeacherMode: true });
     expect(cl.container.querySelector('.gw-teacher-class-code').textContent).toBe('42');
-    expect([...cl.container.querySelectorAll('[data-gw-class-round-student]')].map((li) => li.textContent)).toEqual(['Cy: 1 of 4 stations']);
+    expect([...cl.container.querySelectorAll('[data-gw-class-round-student]')].map((li) => li.textContent)).toEqual(['Cy: 1 of 5 stations']);
     React.act(() => cl.container.querySelector('[data-gw-class-round-clear]').click());
     expect(cl.bucket().classPracticeRound).toBe('');
     expect(cl.container.querySelector('.gw-teacher-class-code')).toBeNull();

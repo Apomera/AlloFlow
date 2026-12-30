@@ -177,7 +177,7 @@ describe('Sprint 12: Math Fact Teaching Studio Small-Group Scoring, RTL Bilingua
     Object.defineProperty(w, 'crypto', { configurable: true, value: webcrypto });
 
     const ctx = dom.getInternalVMContext();
-    for (const s of ['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_math_teach_studio.js']) {
+    for (const s of ['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_math_teach_studio.js']) {
       vm.runInContext(read(s), ctx, { filename: s });
     }
 

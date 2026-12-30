@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { React, baseProps, setupSymbolStudio } from './helpers/symbol_studio_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { createRoot } = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom/client'));
@@ -165,8 +166,8 @@ describe('Symbol Studio Phase 4 + Offline Symbol Packs + Expanded Open-Access Ba
 
   it('wires activeLessonText in AlloFlowANTI.txt strictly inside the lazy SymbolStudio CDNModuleGate (zero impact on non-users)', () => {
     const hostSrc = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
-    const gateStart = hostSrc.indexOf('<CDNModuleGate moduleKey="SymbolStudio"');
-    const gateEnd = hostSrc.indexOf('</CDNModuleGate>', gateStart);
+    const gateStart = indexOfOrThrow(hostSrc, '<CDNModuleGate moduleKey="SymbolStudio"');
+    const gateEnd = indexOfOrThrow(hostSrc, '</CDNModuleGate>', { from: gateStart });
     expect(gateStart).toBeGreaterThan(0);
     const gateBlock = hostSrc.slice(gateStart, gateEnd);
     expect(gateBlock).toContain('activeLessonText:');

@@ -4590,9 +4590,26 @@
     var store = ctx.sessionCache || (doc ? (doc.__mzTrail || (doc.__mzTrail = Object.create(null))) : null);
     if (!isWarmup && Number(item.blankNum) === 1 && store) store.mazeTrail = '';
     var trail = store ? (store.mazeTrail || '') : '';
+    var hearCtxBtn = (!isCheck && typeof ctx.deviceVoice === 'function') ? el('button', {
+      type: 'button',
+      'data-mz-hear-ctx': '1',
+      style: 'min-height:36px;padding:4px 10px;font-size:.86rem',
+      text: '\u25B6 Hear sentence context',
+      on: {
+        click: function () {
+          var v = ctx.deviceVoice('en-US');
+          if (v && typeof v.speak === 'function') {
+            var spoken = String(item.before || '').trim() + ' ... blank ... ' + String(item.after || '').trim();
+            v.speak(spoken);
+          }
+          if (typeof ctx.support === 'function') ctx.support('mazeContextAudio');
+        },
+      },
+    }) : null;
     var headerRow = el('div', { class: 'mz-meta' }, [
       isWarmup ? el('span', { class: 'mz-tag', text: L.mz_warmup_badge || 'Warm-up practice' }) : null,
       item.blankTotal ? el('span', { class: 'muted mz-pos', text: fmt(L.mz_progress || 'Blank {n} of {total}', { n: item.blankNum || 1, total: item.blankTotal }) }) : null,
+      hearCtxBtn,
     ]);
     var previewBanner = (!isCheck && !isWarmup && Number(item.blankNum) === 1) ? el('p', {
       class: 'muted',
@@ -4684,12 +4701,19 @@
         recordTrail(word);
         buttons.forEach(function (b, bi) {
           b.disabled = true;
-          if (bi === idx) { b.className = 'mz-opt is-right'; b.setAttribute('aria-pressed', 'true'); }
+          if (bi === idx) {
+            b.className = 'mz-opt is-right';
+            b.setAttribute('aria-pressed', 'true');
+            var kEl = b.querySelector('.mz-key');
+            if (kEl) kEl.textContent = '\u2713';
+          }
         });
       } else if (outcome === 'retry') {
         tried[idx] = true;
         buttons[idx].className = 'mz-opt is-tried';
         buttons[idx].setAttribute('aria-disabled', 'true');
+        var kRetry = buttons[idx].querySelector('.mz-key');
+        if (kRetry) kRetry.textContent = '\u2717';
         showMazeRetryCue(word, expected);
         for (var next = 0; next < buttons.length; next++) {
           if (!tried[next] && typeof buttons[next].focus === 'function') { buttons[next].focus(); break; }
@@ -4699,8 +4723,14 @@
         recordTrail(item.answer || word);
         buttons.forEach(function (b, bi) {
           b.disabled = true;
-          if (String(choices[bi] || '').trim().toLowerCase() === expected) b.className = 'mz-opt is-right';
-          else if (bi === idx) b.className = 'mz-opt is-tried';
+          var kEnd = b.querySelector('.mz-key');
+          if (String(choices[bi] || '').trim().toLowerCase() === expected) {
+            b.className = 'mz-opt is-right';
+            if (kEnd) kEnd.textContent = '\u2713';
+          } else if (bi === idx) {
+            b.className = 'mz-opt is-tried';
+            if (kEnd) kEnd.textContent = '\u2717';
+          }
         });
       }
     };
@@ -4712,6 +4742,8 @@
         'data-mz-choice': String(ci),
         'data-mz-word': choiceWord,
         'aria-label': 'Choice ' + (ci + 1) + ': ' + choiceWord,
+        'aria-keyshortcuts': String(ci + 1),
+        title: 'Shortcut: ' + (ci + 1),
         on: {
           click: function () { pickChoice(ci); },
           keydown: function (ev) {
@@ -4723,6 +4755,13 @@
               ev.preventDefault();
               var n2 = buttons[(ci - 1 + buttons.length) % buttons.length];
               if (n2 && typeof n2.focus === 'function') n2.focus();
+            } else if (ev.key === 'Home') {
+              ev.preventDefault();
+              if (buttons[0] && typeof buttons[0].focus === 'function') buttons[0].focus();
+            } else if (ev.key === 'End') {
+              ev.preventDefault();
+              var last = buttons[buttons.length - 1];
+              if (last && typeof last.focus === 'function') last.focus();
             }
           },
         },

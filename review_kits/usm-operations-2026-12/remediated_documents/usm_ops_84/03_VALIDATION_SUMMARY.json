@@ -1,0 +1,47 @@
+{
+  "documentTitle": "Transfer Map: CMCC A.S. in Exercise Science to USM B.S. in Exercise Science (May 2024)",
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/11/11.1.24-Transfer-Map-CMCC-AS-Exercise-Science-to-USM-BS-Exercise-Science.pdf",
+  "generatedAt": "2026-12-26T16:03:23.095Z",
+  "unsignedReviewDraft": true,
+  "originalPages": 3,
+  "originalPdfBytes": 266933,
+  "remediatedPdfBytes": 198068,
+  "accessibleHtmlBytes": 15545,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 40308,
+      "failedChecks": 13,
+      "passedRules": 1721,
+      "failedRules": 6
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 45209,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 19,
+    "incomplete": 0,
+    "mobile320Violations": 0,
+    "mobile320OverflowPx": 0
+  },
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "humanReviewed": false
+}

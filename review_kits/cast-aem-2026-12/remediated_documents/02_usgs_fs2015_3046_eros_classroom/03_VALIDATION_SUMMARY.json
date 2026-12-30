@@ -1,0 +1,90 @@
+{
+  "schema": "alloflow.doc_validation.v1",
+  "id": "02_usgs_fs2015_3046_eros_classroom",
+  "title": "USGS Fact Sheet 2015-3046: EROS Resources for the Classroom",
+  "profile": "PDF/UA-2",
+  "reportDate": "December 13, 2026",
+  "provenance": "backfilled_from_05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html",
+  "rawSourceReport": "05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html",
+  "before": {
+    "failedChecks": 18,
+    "failedRules": 5,
+    "passedChecks": null,
+    "passedRules": null,
+    "compliant": null
+  },
+  "after": {
+    "failedChecks": 0,
+    "passedChecks": 19001,
+    "failedRules": 0,
+    "passedRules": null,
+    "compliant": null,
+    "axeViolations": 0
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": null,
+    "incomplete": null
+  },
+  "equalAccess": {
+    "failures": 0,
+    "reviewRules": 3,
+    "potential": 3,
+    "manual": 0,
+    "score": 94
+  },
+  "wordCoverage": {
+    "matched": 580,
+    "total": 580
+  },
+  "aiReviewStatus": "unknown",
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required.",
+  "altFormats": {
+    "largePrint": {
+      "file": "06_LARGE_PRINT_18PT.html",
+      "bytes": 120948,
+      "sha256": "57bc2533a79a5ac4e4cb8feeec1ed86ff5fa9848e73bb3004c3c9495c0a68800",
+      "fontSizePt": 18,
+      "standard": "APH/ACB-Large-Print-18pt",
+      "lowVisionToolbar": true
+    },
+    "beforeAfter": {
+      "file": "07_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 17725,
+      "sha256": "d7ad4ddb737f49d3b0e55ac7b0257e6b126c648e2e79e40ea19c75a44d8ac5da"
+    },
+    "brf": {
+      "file": "08_BRAILLE_GRADE1.brf",
+      "bytes": 6719,
+      "sha256": "14ff58f3627169bbd64be22907b2dcd25c2dd0a7c0946728743aa18f5c45e0b5",
+      "standard": "UEB-Grade-1",
+      "engine": "fallback-nabcc",
+      "reviewRequired": true
+    },
+    "markdown": {
+      "file": "09_MARKDOWN.md",
+      "bytes": 5972,
+      "sha256": "90628997749bffddf80f11572624691bc73a701ecfbfb84af60617cf6c370997",
+      "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "epub": {
+      "file": "10_EBOOK_EPUB3.epub",
+      "bytes": 81861,
+      "sha256": "7fbce287d04f8fa5b2d03369e7ca68c40679526c21264eb62bf8a7a504cc19b1",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "11_WORD_EDITION.docx",
+      "bytes": 81021,
+      "sha256": "865717148d80749e6745ccc5b7004f710b2f4be9b7d9e0dfc4a16f82c4bcced2",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
+    }
+  }
+}

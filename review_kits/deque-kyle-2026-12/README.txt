@@ -1,4 +1,4 @@
-AlloFlow 10-Document Accessibility Showcase & Revised Sample Package
+AlloFlow 11-Document Accessibility Showcase & Revised Sample Package
 Prepared for: Kyle Paciello, ADS (Technical Manager, Document Accessibility — Deque)
 Date: December 13, 2026 (Follow-up to Dec 3, 2026 initial samples)
 
@@ -8,7 +8,7 @@ HOW TO OPEN
 - Locally from this folder: Double-click 00_START_HERE.html (or index.html — both are identical).
 - Zero JavaScript required on the dashboard; zero JSON clutter; works completely offline or online.
 
-WHAT IS INSIDE (10 VERIFIED DOCUMENTS)
+WHAT IS INSIDE (11 VERIFIED DOCUMENTS)
 --------------------------------------
 Section 1 — Primary Rebuilt Pair (Your Dec 3 Samples, Rebuilt Dec 13)
 1. remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/
@@ -43,6 +43,10 @@ Archetype D — Right-to-Left (Arabic RTL) & Multilingual Family Guides
    - PPS Title IA Parent Brochure — Arabic RTL (lang="ar" dir="rtl", 2 pp -> 2 pp UA-2): 38 failed (11 rules) -> 0 failed / 21,482 passed PDF/UA-2 (699/699 tokens)
 10. remediated_documents/10_pps_title1_parent_brochure_spanish/
     - PPS Title IA Parent Brochure — Spanish (lang="es", 2 pp -> 2 pp UA-2): 359 failed (7 rules) -> 0 failed / 18,575 passed PDF/UA-2 (450/450 tokens)
+
+Archetype E — 16:9 Widescreen Slide Decks (clean_rebuild Preset)
+11. remediated_documents/11_pps_prek_parent_u_16x9_slides/
+    - PPS Pre-K Parent U 19-Slide Deck (16:9 widescreen PDF/UA-2 clean rebuild + Accessible HTML, Unsigned Review Copy & Report)
 
 HONEST VERIFICATION NOTE
 ------------------------

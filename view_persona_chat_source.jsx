@@ -1,3 +1,12 @@
+function _ensurePersonaChatRtlCss() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-persona-chat-rtl-css')) return;
+  const st = document.createElement('style');
+  st.id = 'allo-persona-chat-rtl-css';
+  st.textContent = '[data-pc-tail="end"]{border-end-end-radius:0}[data-pc-tail="start"]{border-end-start-radius:0}';
+  document.head.appendChild(st);
+}
+try { _ensurePersonaChatRtlCss(); } catch (_) {}
+
 function PersonaEvidenceNote({ message, source, t, onCrossCheck, speakerName, mode }) {
   var label = function (key, fallback) { var value = t('persona.evidence.' + key); return value && value !== 'persona.evidence.' + key ? value : fallback; };
   var api = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PersonaEvidence;
@@ -5,11 +14,11 @@ function PersonaEvidenceNote({ message, source, t, onCrossCheck, speakerName, mo
   var passage = saved && api.resolve(saved.quote, source, saved.excerptFingerprint);
   if (!message.evidenceNote && !saved) return null;
   return <details className="mt-3 rounded-lg border border-amber-200 bg-amber-50/80 p-2 text-xs text-amber-900">
-    <summary className="cursor-pointer font-bold min-h-8 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800">{label('title', 'Evidence & simulation note')}</summary>
+    <summary className="cursor-pointer font-bold min-h-11 inline-flex items-center py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800">{label('title', 'Evidence & simulation note')}</summary>
     {message.evidenceNote && <p className="mt-1 leading-relaxed">{String(message.evidenceNote).slice(0, 600)}</p>}
     {passage && <div className="mt-3 rounded-lg border border-teal-200 bg-white p-3 text-slate-800">
       <p className="font-bold text-teal-900">{label('matched', 'Matched lesson passage')}{passage.topic ? ' · ' + passage.topic : ''}</p>
-      <blockquote className="mt-2 border-l-2 border-teal-500 pl-3 leading-relaxed whitespace-pre-wrap break-words">{passage.hasBefore ? '…' : ''}{passage.before}<mark className="bg-amber-100 text-slate-950">{passage.quote}</mark>{passage.after}{passage.hasAfter ? '…' : ''}</blockquote>
+      <blockquote className="mt-2 border-s-2 border-teal-500 ps-3 leading-relaxed whitespace-pre-wrap break-words">{passage.hasBefore ? '…' : ''}{passage.before}<mark className="bg-amber-100 text-slate-950">{passage.quote}</mark>{passage.after}{passage.hasAfter ? '…' : ''}</blockquote>
       <p className="mt-2 leading-relaxed text-slate-600">{label('check', 'Text match confirmed. Does this passage support the reply? A match does not verify every claim.')}</p>
     </div>}
     {saved && !passage && <p className="mt-2 leading-relaxed">{label('unavailable', 'The saved passage could not be matched to this lesson. Check the original source before using this claim.')}</p>}
@@ -25,7 +34,7 @@ function PersonaEvidenceNote({ message, source, t, onCrossCheck, speakerName, mo
               mode: mode || 'single'
             });
           }}
-          className="min-h-9 inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-1"
+          className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-1"
         >
           <Search size={13} aria-hidden="true" />
           {label('crosscheck_cta', 'Cross-check / press for evidence')}
@@ -46,6 +55,10 @@ function _ensurePersonaChatA11yCss() {
   st.id = 'allo-persona-chat-a11y-css';
   st.textContent = [
     '[data-persona-chat-dialog="true"] button,[data-persona-chat-dialog="true"] a,[data-persona-chat-dialog="true"] input,[data-persona-chat-dialog="true"] select,[data-persona-chat-dialog="true"] textarea,[data-persona-chat-dialog="true"] summary,[data-persona-role-swap] button,[data-persona-role-swap] input,[data-persona-role-swap] textarea,[data-persona-role-swap] summary{touch-action:manipulation;box-sizing:border-box;}',
+    '[data-persona-chat-dialog="true"] [data-persona-close]{inset-inline-end:1rem;}',
+    '[data-persona-chat-dialog="true"] [data-persona-start-slot]{inset-inline-start:1rem;}',
+    '[data-persona-chat-dialog="true"] [data-persona-sender-indent]{margin-inline-start:2.75rem;}',
+    '[data-persona-chat-dialog="true"] [data-persona-chat-header]{padding-inline-end:4rem;}',
     '[data-persona-chat-dialog="true"] :is(button,a,input,select,textarea,summary):focus-visible,[data-persona-role-swap] :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid #4338ca;outline-offset:2px;}',
     '@media (forced-colors: active){:is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid Highlight!important;outline-offset:2px;}:is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is(button,input,select,textarea){border-color:ButtonText!important;}}',
     '@media (prefers-reduced-motion: reduce){:is([data-persona-chat-dialog="true"],[data-persona-role-swap]),:is([data-persona-chat-dialog="true"],[data-persona-role-swap]) *,:is([data-persona-chat-dialog="true"],[data-persona-role-swap]) *::before,:is([data-persona-chat-dialog="true"],[data-persona-role-swap]) *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}',
@@ -64,30 +77,36 @@ function _ensurePersonaChatA11yCss() {
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) { color-scheme: dark; color: #f1f5f9 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(div,section,article,aside,header,footer,details,p,span)[class*="bg-"]:not([role="button"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) { background-color: #1e293b !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-teal-50"],[class*="bg-teal-100"],[class*="bg-emerald-50"],[class*="bg-amber-50"],[class*="bg-rose-50"],[class*="bg-purple-50"],[class*="bg-blue-50"]):not(button):not([role="button"]):not(input):not(textarea):not(select) { background-color: #0f172a !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
-    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,p,span,strong,em,li,label,summary,div) { color: #f1f5f9 !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) { color: #f1f5f9 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) span.bg-yellow-200 { background-color: #facc15 !important; color: #020617 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-purple-700,.text-purple-800) { color: #c7d2fe !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(.text-emerald-700,.text-emerald-800,.text-teal-700,.text-teal-800) { color: #a7f3d0 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(.text-amber-800,.text-amber-900) { color: #fde68a !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(.text-rose-700,.text-rose-800,.text-red-700,.text-red-800) { color: #fecaca !important; }',
-    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="from-indigo-"],[class*="from-purple-"]) { background-color: #4338ca !important; background-image: none !important; border-color: #818cf8 !important; color: #ffffff !important; }',
-    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-emerald-700"],[class*="bg-teal-700"]) { background-color: #047857 !important; border-color: #34d399 !important; color: #ffffff !important; }',
-    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]) * { color: #ffffff !important; }',
-    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) { background-color: #1e293b !important; border-color: #64748b !important; color: #f8fafc !important; }',
-    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) * { color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="from-indigo-"],[class*="from-purple-"]):not(:disabled) { background-color: #4338ca !important; background-image: none !important; border-color: #818cf8 !important; color: #ffffff !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-emerald-700"],[class*="bg-teal-700"]):not(:disabled) { background-color: #047857 !important; border-color: #34d399 !important; color: #ffffff !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]):not(:disabled) * { color: #ffffff !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not(:disabled):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) { background-color: #1e293b !important; border-color: #64748b !important; color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not(:disabled):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) * { color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:disabled { background-color: #0f172a !important; border: 1px dashed #64748b !important; color: #94a3b8 !important; opacity: 1 !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:disabled * { color: #94a3b8 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is(input,textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 2px !important; }',
     '  /* Wave 30B: High Contrast Mode & High Contrast Reading Theme */',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) { color-scheme: dark; color: #ffffff !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(div,section,article,aside,header,footer,details,p,span)[class*="bg-"]:not([role="button"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) { background-color: #000000 !important; background-image: none !important; border: 2px solid #ffffff !important; color: #ffffff !important; }',
-    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,p,span,strong,em,li,label,summary,div) { color: #ffffff !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) { color: #ffffff !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) span.bg-yellow-200 { background-color: #ffff00 !important; color: #000000 !important; }',
-    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,summary) { color: #ffff00 !important; }',
-    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]) { background-color: #ffff00 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
-    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]) * { color: #000000 !important; }',
-    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
-    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) * { color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,summary,legend) { color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]):not(:disabled) { background-color: #ffff00 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]):not(:disabled) * { color: #000000 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not(:disabled):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not(:disabled):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) * { color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:hover:not(:disabled) { background-color: #ffff00 !important; border-color: #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:hover:not(:disabled) * { color: #000000 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:disabled * { color: #cbd5e1 !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #000000 !important; border: 2px solid #ffffff !important; color: #ffffff !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is(input,textarea)::placeholder { color: #ffff00 !important; opacity: 1 !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
@@ -421,22 +440,37 @@ function PersonaRoleSwap(props) {
       {typeof props.onBack === 'function' && <button type="button" onClick={props.onBack} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{label('back', 'Back to interview')}</button>}
     </div>
     <p className="mt-1 text-xs leading-relaxed text-slate-600">{label('intro', 'Pick a question. Answer it the way {name} would, in their voice, and back it up with evidence from the source.', { name: names.join(' & ') })}</p>
-    {excerpt && <details className="mt-2 rounded-lg border border-teal-200 bg-teal-50/60 p-2 text-xs text-slate-800">
-      <summary className="cursor-pointer font-bold text-teal-900 min-h-8 py-1">{label('source', 'Read the source passage')}{indexedSource && indexedSource.paragraphs.length > 0 ? ' (¶1–¶' + indexedSource.paragraphs.length + ')' : ''}</summary>
+    {excerpt && <details data-persona-role-swap-source="true" onKeyDown={function (e) { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="mt-2 rounded-lg border border-teal-200 bg-teal-50/60 p-2 text-xs text-slate-800">
+      <summary className="cursor-pointer font-bold text-teal-900 min-h-11 flex items-center py-1">{label('source', 'Read the source passage')}{indexedSource && indexedSource.paragraphs.length > 0 ? ' (¶1–¶' + indexedSource.paragraphs.length + ')' : ''}</summary>
       <div data-persona-role-swap-passage tabIndex={0} role="region" aria-label={label('source', 'Read the source passage')} className="mt-1 max-h-48 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 space-y-2">
         {indexedSource && indexedSource.paragraphs.length > 0 ? indexedSource.paragraphs.map(function (para) {
-          return <p key={para.index} className="leading-relaxed"><span className="mr-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-900">{para.tag}</span>{para.text}</p>;
+          return <p key={para.index} className="leading-relaxed"><span className="me-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-xs font-bold text-teal-900">{para.tag}</span>{para.text}</p>;
         }) : excerpt}
       </div>
     </details>}
-    <div role="group" aria-labelledby={baseId + '-title'} className="mt-3 flex flex-wrap gap-2">
+    <div role="group" data-role-swap-question-group="true" aria-labelledby={baseId + '-title'} onKeyDown={function (e) {
+      if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+      var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(function (b) { return !b.hidden && !b.closest('[hidden], [inert]'); });
+      var cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      var rtl = false;
+      try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+      var nextIdx = cur;
+      if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = btns.length - 1;
+      else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+      else nextIdx = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[nextIdx]?.focus();
+    }} className="mt-3 flex flex-wrap gap-2">
       {questions.map(function (q) {
         var done = Boolean(answers[q.id] && String(answers[q.id].answer || '').trim());
         var text = q.own ? (String((answers[q.id] || {}).question || '').trim() || label('own_question', 'Your own question')) : q.text;
         return <button type="button" key={q.id} data-role-swap-question={q.id} data-role-swap-answered={done ? 'true' : undefined} aria-pressed={active && active.id === q.id} aria-description={done ? label('answered', 'Answered') : undefined}
           onClick={function () { update(function (next) { next.active = q.id; }); }}
-          className={'min-h-11 max-w-full text-left rounded-xl border px-3 py-2 text-xs font-bold [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ' + (active && active.id === q.id ? 'border-indigo-500 bg-indigo-100 text-indigo-950' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50')}>
-          {done && <CheckCircle2 size={12} aria-hidden="true" className="mr-1 inline text-emerald-700" />}
+          className={'min-h-11 max-w-full text-start rounded-xl border px-3 py-2 text-xs font-bold [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ' + (active && active.id === q.id ? 'border-indigo-500 bg-indigo-100 text-indigo-950' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50')}>
+          {done && <CheckCircle2 size={12} aria-hidden="true" className="me-1 inline text-emerald-700" />}
           {names.length > 1 ? q.speaker + ': ' : ''}{text}
         </button>;
       })}
@@ -458,7 +492,7 @@ function PersonaRoleSwap(props) {
     <fieldset className="mt-3 rounded-xl border border-slate-200 p-2">
       <legend className="px-1 text-xs font-bold text-slate-800">{label('check_title', 'Self-check')}</legend>
       {checkItems.map(function (item) {
-        return <label key={item[0]} className="flex min-h-8 items-start gap-2 text-xs leading-relaxed text-slate-800">
+        return <label key={item[0]} className="flex min-h-11 items-start gap-2 text-xs leading-relaxed text-slate-800">
           <input type="checkbox" data-role-swap-check={item[0]} checked={checks[item[0]] === true} onChange={function (e) { var on = e.target.checked; update(function (next) { next.checks[item[0]] = on; }); }} className="mt-0.5 h-4 w-4" />
           <span>{item[1]}</span>
         </label>;
@@ -469,7 +503,7 @@ function PersonaRoleSwap(props) {
         <div className="flex flex-wrap items-center gap-2 font-bold">
           <span>{readiness.ready ? '✓ Ready to save' : 'Readiness check'}</span>
           <span className="rounded-full bg-white border border-slate-200 px-2 py-0.5 tabular-nums">{readiness.totalWords} words</span>
-          {excerpt && <span className={'rounded-full px-2 py-0.5 border ' + (readiness.verifiedQuoteCount > 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800')}>
+          {excerpt && <span className={'rounded-full px-2 py-0.5 border ' + (readiness.verifiedQuoteCount > 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900')}>
             {readiness.verifiedQuoteCount > 0 ? ('✓ ' + readiness.verifiedQuoteCount + ' verified quote' + (readiness.verifiedQuoteCount === 1 ? '' : 's')) : 'Add a source quote'}
           </span>}
         </div>
@@ -574,6 +608,13 @@ function PersonaChatView(props) {
   var _summaryCopiedState = React.useState(false);
   var summaryCopied = _summaryCopiedState[0];
   var setSummaryCopied = _summaryCopiedState[1];
+  var _transcriptCopiedState = React.useState(false);
+  var transcriptCopied = _transcriptCopiedState[0];
+  var setTranscriptCopied = _transcriptCopiedState[1];
+  var _transcriptCopySrState = React.useState('');
+  var transcriptCopySrStatus = _transcriptCopySrState[0];
+  var setTranscriptCopySrStatus = _transcriptCopySrState[1];
+  var transcriptCopyTimerRef = React.useRef(null);
   React.useEffect(function () {
     if (typeof window === 'undefined') return undefined;
     var bump = function () { setAiConfigTick(function (n) { return n + 1; }); };
@@ -740,22 +781,22 @@ function PersonaChatView(props) {
                 var sel = typeof window !== 'undefined' && window.getSelection ? String(window.getSelection().toString() || '').trim() : '';
                 if (sel) insertSourceCitation('"' + sel.slice(0, 240) + '"');
               }}
-              className="rounded-md border border-teal-300 bg-white px-2 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
+              className="rounded-md border border-teal-300 bg-white px-2 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100"
             >
               Quote selected text
             </button>
           )}
-          <button type="button" onClick={function () { setIsSourceDrawerOpen(false); }} className="rounded-md border border-teal-300 bg-white px-2 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-100">Hide</button>
+          <button type="button" onClick={function () { setIsSourceDrawerOpen(false); }} className="rounded-md border border-teal-300 bg-white px-2 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100">Hide</button>
         </div>
       </div>
       <div className="space-y-2">
         {_indexedPersonaSource.paragraphs.map(function (para) {
           return <div key={para.index} className="rounded-lg border border-teal-200/80 bg-white p-2 leading-relaxed">
             <div className="flex items-start justify-between gap-2">
-              <p className="min-w-0 flex-1 whitespace-pre-wrap break-words"><span className="mr-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-900">{para.tag}</span>{para.text}</p>
+              <p className="min-w-0 flex-1 whitespace-pre-wrap break-words"><span className="me-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-xs font-bold text-teal-900">{para.tag}</span>{para.text}</p>
               {isPersonaFreeResponse && !showRoleSwap && (
                 <button type="button" data-persona-cite-para={para.index} onClick={function () { insertSourceCitation('[' + para.tag + ']'); }}
-                  className="shrink-0 rounded border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100">
+                  className="shrink-0 rounded border border-teal-200 bg-teal-50 px-2 py-0.5 text-xs font-bold text-teal-900 hover:bg-teal-100">
                   Cite {para.tag}
                 </button>
               )}
@@ -770,7 +811,7 @@ function PersonaChatView(props) {
     if (!tip || !tip.note || coachingDismissed || personaState.isLoading) return null;
     return <div data-persona-turn-coaching role="status" className="mx-3 mt-2 rounded-xl border border-indigo-200 bg-indigo-50/90 px-3 py-2 text-xs text-indigo-950 flex items-start justify-between gap-2">
       <div className="min-w-0 flex-1 leading-relaxed">
-        <span className="font-black uppercase tracking-wider text-indigo-800 mr-1.5">{tip.label || 'Inquiry tip'}:</span>
+        <span className="font-black uppercase tracking-wider text-indigo-800 me-1.5">{tip.label || 'Inquiry tip'}:</span>
         <span>{tip.note}</span>
       </div>
       <button type="button" aria-label={inquiryLabel('dismiss_tip_aria', 'Dismiss tip')} onClick={function () { setCoachingDismissed(true); }} className="shrink-0 rounded px-1.5 py-0.5 text-indigo-700 hover:bg-indigo-100 font-bold">×</button>
@@ -791,7 +832,7 @@ function PersonaChatView(props) {
             className="font-bold text-amber-950 underline decoration-amber-400">
             {showTeacherTierPreview ? 'Hide Teacher Choice Key & Audit' : 'Teacher Only: Preview Choice Key & Rigor Audit'}
           </button>
-          {audit && <span className={'rounded-full border px-2 py-0.5 text-[11px] font-bold ' + (audit.passed ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-100 border-amber-300 text-amber-900')}>
+          {audit && <span className={'rounded-full border px-2 py-0.5 text-xs font-bold ' + (audit.passed ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-100 border-amber-300 text-amber-900')}>
             {audit.passed ? '✓ Haladyna parity OK' : ('Skew flagged (' + (audit.metrics && audit.metrics.lengthRatio) + 'x)')}
           </span>}
         </div>
@@ -803,9 +844,9 @@ function PersonaChatView(props) {
               var flawName = opt && opt.flawType && _rigorApi && _rigorApi.FLAW_LABELS ? _rigorApi.FLAW_LABELS[opt.flawType] : '';
               return <li key={idx} className="flex flex-wrap items-center gap-1.5 rounded-lg bg-white px-2 py-1 border border-amber-100">
                 <span className="font-black text-slate-700">{String.fromCharCode(65 + idx)}.</span>
-                <span className={'rounded-full border px-2 py-0.5 text-[11px] font-bold ' + qualityTone(optTier)}>{qualityLabel(optTier)}</span>
-                {(moveName || flawName) && <span className="text-[11px] font-semibold text-slate-600">· {moveName || flawName}</span>}
-                {opt && opt.coachingTip && <span className="text-[11px] text-slate-600 w-full pl-4">{opt.coachingTip}</span>}
+                <span className={'rounded-full border px-2 py-0.5 text-xs font-bold ' + qualityTone(optTier)}>{qualityLabel(optTier)}</span>
+                {(moveName || flawName) && <span className="text-xs font-semibold text-slate-600">· {moveName || flawName}</span>}
+                {opt && opt.coachingTip && <span className="text-xs text-slate-600 w-full ps-4">{opt.coachingTip}</span>}
               </li>;
             })}
           </ul>
@@ -996,7 +1037,7 @@ function PersonaChatView(props) {
         <div role="status" data-persona-preflight-nudge className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 space-y-2">
           <div className="flex items-start justify-between gap-2">
             <p className="font-bold leading-relaxed">{personaState.preflightNudge.nudge}</p>
-            <button type="button" aria-label={inquiryLabel('dismiss_coaching_nudge_aria', 'Dismiss coaching nudge')} onClick={function () { if (typeof setPersonaState === 'function') setPersonaState(function (p) { return Object.assign({}, p, { preflightNudge: null }); }); }} className="shrink-0 rounded px-1.5 py-0.5 font-bold text-amber-800 hover:bg-amber-100">×</button>
+            <button type="button" aria-label={inquiryLabel('dismiss_coaching_nudge_aria', 'Dismiss coaching nudge')} onClick={function () { if (typeof setPersonaState === 'function') setPersonaState(function (p) { return Object.assign({}, p, { preflightNudge: null }); }); try { document.getElementById(id)?.focus(); } catch (_) {} }} className="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded font-bold text-amber-800 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700">×</button>
           </div>
           {Array.isArray(personaState.preflightNudge.stems) && personaState.preflightNudge.stems.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
@@ -1004,7 +1045,8 @@ function PersonaChatView(props) {
                 return <button type="button" key={sIdx} onClick={function () {
                   setPersonaInput(stem);
                   if (typeof setPersonaState === 'function') setPersonaState(function (p) { return Object.assign({}, p, { preflightNudge: null }); });
-                }} className="rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-left text-xs font-semibold text-amber-950 hover:bg-amber-100">
+                  try { document.getElementById(id)?.focus(); } catch (_) {}
+                }} className="min-h-11 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-start text-xs font-semibold text-amber-950 hover:bg-amber-100">
                   {stem}
                 </button>;
               })}
@@ -1039,21 +1081,37 @@ function PersonaChatView(props) {
             disabled: busy,
             label: composerLabel('dictate', 'Dictate'),
             onTranscript: function (spoken) {
-              var prev = String(value || '').trimEnd();
-              var merged = ((prev ? prev + ' ' : '') + spoken).slice(0, 2000);
+              var clean = String(spoken || '').trim();
+              if (!clean) return;
+              var prev = String(value || '');
+              var el = typeof document !== 'undefined' ? document.getElementById(id) : null;
+              var hasExplicitCaret = !personaAutoSend && el && Number.isInteger(el.selectionStart) && Number.isInteger(el.selectionEnd) && ((typeof document !== 'undefined' && document.activeElement === el) || el.selectionStart > 0 || el.selectionEnd > 0);
+              var start = hasExplicitCaret ? Math.max(0, Math.min(prev.length, el.selectionStart)) : prev.length;
+              var end = hasExplicitCaret ? Math.max(start, Math.min(prev.length, el.selectionEnd)) : start;
+              var before = prev.slice(0, start);
+              var after = prev.slice(end);
+              var lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
+              var trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
+              var merged = (before + lead + clean + trail + after).slice(0, 2000);
               setPersonaInput(merged);
               if (personaAutoSend && merged.trim() && !busy && !personaStudentTextAiOff) {
                 var crisis = _pcScreenCrisis(merged, { onSafetyFlag: props.onSafetyFlag || props.handleAiSafetyFlag || null, source: panel ? 'persona_panel_dictate' : 'persona_single_dictate' });
                 if (crisis) { setPersonaCrisisBanner(crisis.message); return; }
                 if (panel) { if (typeof handlePanelChatSubmit === 'function') handlePanelChatSubmit(merged); }
                 else if (typeof handlePersonaChatSubmit === 'function') handlePersonaChatSubmit(merged);
+              } else if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                var caretPos = Math.min(merged.length, before.length + lead.length + clean.length);
+                window.requestAnimationFrame(function () {
+                  if (!el.isConnected) return;
+                  try { el.focus(); if (typeof el.setSelectionRange === 'function') el.setSelectionRange(caretPos, caretPos); } catch (_) {}
+                });
               }
             },
           })}
         </div>
         <div className="flex items-center gap-2">
           {value.trim().length > 0 && !busy && (
-            <button type="button" data-persona-clear-draft onClick={() => setPersonaInput('')}
+            <button type="button" data-persona-clear-draft onClick={() => { setPersonaInput(''); try { document.getElementById(id)?.focus(); } catch (_) {} }}
               className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
               {composerLabel('clear', 'Clear')}
             </button>
@@ -1071,8 +1129,22 @@ function PersonaChatView(props) {
   var personaChatMountedRef = React.useRef(true);
   React.useEffect(function () {
     personaChatMountedRef.current = true;
-    return function () { personaChatMountedRef.current = false; };
+    return function () {
+      personaChatMountedRef.current = false;
+      if (transcriptCopyTimerRef.current) {
+        clearTimeout(transcriptCopyTimerRef.current);
+        transcriptCopyTimerRef.current = null;
+      }
+    };
   }, []);
+  React.useEffect(function () {
+    if (transcriptCopyTimerRef.current) {
+      clearTimeout(transcriptCopyTimerRef.current);
+      transcriptCopyTimerRef.current = null;
+    }
+    setTranscriptCopied(false);
+    setTranscriptCopySrStatus('');
+  }, [generatedContent && generatedContent.id, personaState.mode, personaState.selectedCharacter && personaState.selectedCharacter.name]);
   handlePersonaChatSubmit = function (inputOverride, fromSuggestion) {
     if (fromSuggestion) {
       var text = typeof inputOverride === 'string' ? inputOverride : '';
@@ -1308,6 +1380,14 @@ function PersonaChatView(props) {
         if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-persona-definition-dialog], [data-persona-reflection-dialog], [data-persona-summary-dialog], [data-persona-archive-dialog]')) {
           return;
         }
+        var openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          openDetails.querySelector('summary')?.focus();
+          return;
+        }
         // Role Swap holds unsaved student writing; Escape there must not close (and erase) it.
         if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-persona-role-swap]')) return;
         // Closing erases the interview, so Escape while typing does not close it.
@@ -1538,31 +1618,36 @@ function PersonaChatView(props) {
             }
             var localUrl = './allo_device_storage_module.js?v=ds6-media-removal-intent';
             var cdnUrl = 'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=ds6-media-removal-intent';
-            var attach = function (url, allowCdnFallback) {
+            var attach = function (url, allowCdnFallback, allowPinnedFallback) {
               var s = document.createElement('script');
+              var tryNext = function (errOrMsg) {
+                if (allowCdnFallback && !window._isDesktopBundledApp) { attach(cdnUrl, false, allowPinnedFallback); return; }
+                if (allowPinnedFallback && !window._isDesktopBundledApp && typeof window.__alloTrustedScriptFallbackUrl === 'function') {
+                  var fb = window.__alloTrustedScriptFallbackUrl(cdnUrl);
+                  if (fb && fb !== url) {
+                    try { s.remove(); } catch (_) {}
+                    attach(fb, false, false);
+                    return;
+                  }
+                }
+                window.__alloDeviceStoragePromise = null;
+                reject(errOrMsg instanceof Error ? errOrMsg : new Error(errOrMsg));
+              };
               try {
                 window.__alloConfigureTrustedScript(s, url);
               } catch (err) {
-                if (allowCdnFallback) { attach(cdnUrl, false); return; }
-                window.__alloDeviceStoragePromise = null;
-                reject(err);
+                if (allowCdnFallback) { attach(cdnUrl, false, allowPinnedFallback); return; }
+                tryNext(err);
                 return;
               }
               s.onload = function () {
                 if (window.alloDeviceStorage) resolve(window.alloDeviceStorage);
-                else {
-                  window.__alloDeviceStoragePromise = null;
-                  reject(new Error('device storage module missing after load'));
-                }
+                else tryNext('device storage module missing after load');
               };
-              s.onerror = function () {
-                if (allowCdnFallback && !window._isDesktopBundledApp) { attach(cdnUrl, false); return; }
-                window.__alloDeviceStoragePromise = null;
-                reject(new Error('device storage module failed to load'));
-              };
+              s.onerror = function () { tryNext('device storage module failed to load'); };
               document.head.appendChild(s);
             };
-            attach(localUrl, true);
+            attach(localUrl, true, true);
           });
     }
     return window.__alloDeviceStoragePromise.then(function (ds) {
@@ -2095,6 +2180,81 @@ function PersonaChatView(props) {
       language: personaState.language || (generatedContent && generatedContent.config && generatedContent.config.language) || ''
     };
   };
+  var hasTranscriptMessages = (Array.isArray(personaState.chatHistory) ? personaState.chatHistory : []).some(function (m) {
+    return m && typeof m.text === 'string' && m.text.trim();
+  });
+  var _handleCopyPersonaTranscript = function () {
+    var transcriptText = personaBuildTranscriptText(personaState.chatHistory, {
+      userLabel: (t('common.you') && t('common.you') !== 'common.you') ? t('common.you') : 'You',
+      defaultCharacterLabel: (personaState.selectedCharacter && personaState.selectedCharacter.name)
+        || ((t('common.character') && t('common.character') !== 'common.character') ? t('common.character') : 'Character')
+    });
+    if (!transcriptText) return;
+    var onTranscriptCopied = function () {
+      if (!personaChatMountedRef.current) return;
+      setTranscriptCopied(true);
+      var srMsg = (t('persona.transcript_copied_sr') && t('persona.transcript_copied_sr') !== 'persona.transcript_copied_sr')
+        ? t('persona.transcript_copied_sr')
+        : 'Transcript copied to clipboard.';
+      setTranscriptCopySrStatus(srMsg);
+      if (typeof props.announceToSR === 'function') {
+        try { props.announceToSR(srMsg); } catch (_) {}
+      }
+      var toastFn = typeof props.addToast === 'function' ? props.addToast : (typeof window !== 'undefined' && typeof window.addToast === 'function' ? window.addToast : null);
+      if (toastFn) {
+        try { toastFn(srMsg, 'success'); } catch (_) {}
+      }
+      if (transcriptCopyTimerRef.current) clearTimeout(transcriptCopyTimerRef.current);
+      transcriptCopyTimerRef.current = setTimeout(function () {
+        transcriptCopyTimerRef.current = null;
+        if (personaChatMountedRef.current) setTranscriptCopied(false);
+      }, 2000);
+    };
+    var fallbackCopyTranscript = function () {
+      var ta = null;
+      try {
+        if (typeof document !== 'undefined' && document.body) {
+          ta = document.createElement('textarea');
+          ta.value = transcriptText;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          try { ta.setSelectionRange(0, transcriptText.length); } catch (_) {}
+          if (typeof document.execCommand === 'function' && document.execCommand('copy')) {
+            onTranscriptCopied();
+          }
+        }
+      } catch (_) {} finally {
+        try { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); } catch (_) {}
+      }
+    };
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      Promise.resolve(navigator.clipboard.writeText(transcriptText)).then(onTranscriptCopied).catch(fallbackCopyTranscript);
+    } else {
+      fallbackCopyTranscript();
+    }
+  };
+  var renderCopyTranscriptButton = function () {
+    var copyLabel = (t('persona.copy_transcript') && t('persona.copy_transcript') !== 'persona.copy_transcript') ? t('persona.copy_transcript') : 'Copy transcript';
+    var copiedLabel = (t('common.copied') && t('common.copied') !== 'common.copied') ? t('common.copied') : 'Copied';
+    return (
+      <button type="button"
+        data-persona-copy-transcript="true"
+        onClick={_handleCopyPersonaTranscript}
+        disabled={!hasTranscriptMessages}
+        title={transcriptCopied ? copiedLabel : copyLabel}
+        aria-label={transcriptCopied ? copiedLabel : copyLabel}
+        className="min-w-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-white text-indigo-800 border border-indigo-300 shadow-sm hover:bg-indigo-50 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {transcriptCopied
+          ? <span aria-hidden="true">✓</span>
+          : <svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>}
+        <span className={transcriptCopied ? 'text-xs font-bold' : 'hidden xl:inline text-xs font-bold'}>{transcriptCopied ? copiedLabel : copyLabel}</span>
+      </button>
+    );
+  };
   var _handleCopyPersonaSummary = function () {
     if (!personaSummary || !hasRenderableSummaryContent) return;
     var text = personaBuildSummaryText(_personaSummaryPayload());
@@ -2193,7 +2353,7 @@ function PersonaChatView(props) {
         <div className="grid gap-2 sm:grid-cols-2">
           {critRows.map(function (row) {
             var sc = Math.max(0, Math.min(4, Math.round(Number(row.data.score))));
-            return <div key={row.key} className="rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm">
+            return <div key={row.key} className="rounded-xl border border-slate-200 bg-white p-3 text-start shadow-sm">
               <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-800">
                 <span>{row.label}</span>
                 <span className="tabular-nums text-indigo-700">{sc}/4</span>
@@ -2208,7 +2368,7 @@ function PersonaChatView(props) {
       )}
       {reflectionFeedbackData.nextStep && (
         <div className="rounded-xl border border-indigo-200 bg-indigo-50/80 p-3 text-xs text-indigo-950">
-          <strong className="uppercase tracking-wider text-indigo-800 mr-1">Next step to strengthen:</strong>
+          <strong className="uppercase tracking-wider text-indigo-800 me-1">Next step to strengthen:</strong>
           <span>{reflectionFeedbackData.nextStep}</span>
         </div>
       )}
@@ -2229,8 +2389,8 @@ function PersonaChatView(props) {
   var renderReflectionReferenceDrawer = function () {
     var recentTurns = (Array.isArray(personaState.chatHistory) ? personaState.chatHistory : []).slice(-8);
     if (!recentTurns.length && !_indexedPersonaSource.paragraphs.length) return null;
-    return <details data-persona-reflection-reference className="rounded-xl border border-teal-200 bg-teal-50/60 p-3 text-xs text-slate-800">
-      <summary className="cursor-pointer font-bold text-teal-900 min-h-8 py-1">
+    return <details data-persona-reflection-reference onKeyDown={function (e) { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="rounded-xl border border-teal-200 bg-teal-50/60 p-3 text-xs text-slate-800">
+      <summary className="cursor-pointer font-bold text-teal-900 min-h-11 py-1">
         Review interview highlights &amp; source passage{_indexedPersonaSource.paragraphs.length ? ' (¶1–¶' + _indexedPersonaSource.paragraphs.length + ')' : ''}
       </summary>
       <div className="mt-2 max-h-44 overflow-y-auto space-y-2 custom-scrollbar">
@@ -2247,7 +2407,7 @@ function PersonaChatView(props) {
           <div className="space-y-1 pt-1">
             <p className="font-black uppercase tracking-wider text-teal-900">Source passage</p>
             {_indexedPersonaSource.paragraphs.map(function (p) {
-              return <p key={p.index} className="rounded bg-white px-2 py-1 border border-teal-100 leading-relaxed"><span className="mr-1.5 inline-block rounded bg-teal-100 px-1 py-0.5 font-mono text-[11px] font-bold text-teal-900">{p.tag}</span>{p.text}</p>;
+              return <p key={p.index} className="rounded bg-white px-2 py-1 border border-teal-100 leading-relaxed"><span className="me-1.5 inline-block rounded bg-teal-100 px-1 py-0.5 font-mono text-xs font-bold text-teal-900">{p.tag}</span>{p.text}</p>;
             })}
           </div>
         )}
@@ -2265,7 +2425,7 @@ function PersonaChatView(props) {
         <ErrorBoundary fallbackMessage={t('persona.interface_error')}>
         {/* Outer theme-{theme} wrapper puts .theme-dark/.theme-contrast ABOVE .allo-docsuite
             so descendant dark-mode remap rules actually match inside this body portal. */}
-        <div className={`theme-${_personaShellTheme} fixed inset-0 z-[9999]`} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}>
+        <div role="presentation" className={`theme-${_personaShellTheme} fixed inset-0 z-[9999]`} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}>
         <div
             className={`allo-docsuite w-full h-full bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-1 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-300 ${_personaFontClass}`}
             data-reading-theme={_personaReadingTheme}
@@ -2283,11 +2443,11 @@ function PersonaChatView(props) {
                 <div role="region" aria-live="polite" aria-atomic="true" aria-label={t('persona.resume_title') || 'Resume saved interview'} className="absolute top-4 left-1/2 -translate-x-1/2 z-[10000] max-w-[94%] bg-amber-50 border-2 border-amber-300 text-amber-900 rounded-xl shadow-2xl px-4 py-2.5 flex flex-wrap items-center gap-3 animate-in motion-reduce:animate-none slide-in-from-top-2 duration-300">
                     <span className="text-sm font-medium">
                         💾 {(t('persona.resume_prompt') || 'Pick up your earlier interview with {name}?').replace('{name}', _resumeSnapshotName)}
-                        <span className="opacity-70 ml-1 text-xs">
+                        <span className="opacity-70 ms-1 text-xs">
                             ({(personaResumeOffer.state.chatHistory || []).length} {t('persona.resume_messages')}{personaResumeOffer.savedAt ? ', ' + new Date(personaResumeOffer.savedAt).toLocaleString() : ''} — {t('persona.resume_device_note')}; {t('persona.resume_recent_limit', { count: 80 })})
                         </span>
                     </span>
-                    <span className="flex items-center gap-2 ml-auto">
+                    <span className="flex items-center gap-2 ms-auto">
                         <button type="button" onClick={_handleResumeSnapshot} disabled={Boolean(personaState.isLoading || personaState.isGeneratingTopicSpark)} className="min-h-11 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold bg-amber-700 hover:bg-amber-800 text-white px-4 py-2 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2">
                             {t('persona.resume_btn') || 'Resume'}
                         </button>
@@ -2298,10 +2458,11 @@ function PersonaChatView(props) {
                 </div>
             )}
             <div className="bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-7xl relative border-2 sm:border-4 border-yellow-200 overflow-hidden flex flex-col md:flex-row h-[calc(100dvh-0.5rem)] sm:h-[90vh] md:h-[85vh]">
+                <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">{transcriptCopySrStatus}</span>
                 {personaState.mode === 'panel' ? (
                     <div className="bg-slate-50 w-full h-full flex flex-col overflow-hidden relative">
                         <div className="shrink-0 p-4 border-b border-indigo-100 bg-white z-20 relative flex justify-center items-center shadow-sm">
-                             <div className="absolute left-4 flex items-center gap-3">
+                             <div data-persona-start-slot className="absolute start-4 flex items-center gap-3">
                                  <span className="font-black text-indigo-900 text-lg uppercase tracking-tight hidden md:block">
                                      {t('persona.panel_header')}
                                  </span>
@@ -2317,10 +2478,11 @@ function PersonaChatView(props) {
                                 <HarmonyMeter score={panelHarmonyScore} />
                              </div>
                              <button type="button"
+                                data-persona-close
                                 data-help-key="persona_close" data-help-ignore
                                 data-persona-initial-focus
                                 onClick={_handleCloseAndClearSnapshot}
-                                className="absolute right-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                                className="absolute end-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                                 aria-label={t('common.close') || 'Close'}
                              >
                                 <X size={20} aria-hidden="true" />
@@ -2334,7 +2496,7 @@ function PersonaChatView(props) {
                                     aria-label={t('reading_settings.title') || 'Reading settings'}
                                     title={t('reading_settings.title') || 'Reading settings'}
                                     className="min-h-11 min-w-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 text-xs font-black"
-                                >Aa</button>
+                                ><span aria-hidden="true">Aa</span></button>
                             )}
                             <button type="button"
                                 aria-label={personaAutoRead ? (t('persona.auto_read_off') || 'Turn off auto-read') : (t('persona.auto_read_on') || 'Turn on auto-read')}
@@ -2459,6 +2621,7 @@ function PersonaChatView(props) {
                                 {transcriptSavePending ? <RefreshCw size={16} aria-hidden="true" className="animate-spin motion-reduce:animate-none"/> : <Save size={16} aria-hidden="true"/>}
                                 <span className="hidden xl:inline text-xs font-bold">{t('common.save') && t('common.save') !== 'common.save' ? t('common.save') : 'Save'}</span>
                             </button>
+                            {renderCopyTranscriptButton()}
                             {!personaStudentTextAiOff && <button type="button"
                                 onClick={_openPersonaSummary}
                                 disabled={!canGeneratePersonaSummary || summaryBusy}
@@ -2524,7 +2687,7 @@ function PersonaChatView(props) {
                                             {isActivePanelist && <span className="inline-flex items-center gap-1 text-xs text-yellow-700"><Volume2 size={12} className="animate-pulse motion-reduce:animate-none" /> {t('persona.active_speaker')}</span>}
                                             <span className="shrink-0 text-base transition-transform motion-reduce:transition-none group-open:rotate-180" aria-hidden="true">▾</span>
                                         </summary>
-                                        <div role="group" className="border-t border-current/10 px-3 py-3 space-y-3 text-left" aria-label={t('persona.panelist_details', { name: char?.name || t('persona.character_fallback') })}>
+                                        <div role="group" className="border-t border-current/10 px-3 py-3 space-y-3 text-start" aria-label={t('persona.panelist_details', { name: char?.name || t('persona.character_fallback') })}>
                                             <div>
                                                 <div className="mb-1 flex justify-between font-bold"><span>{t('persona.rapport_label')}</span><span>{rapport}%</span></div>
                                                 <div role="progressbar" aria-label={(t('persona.rapport_label') || 'Rapport') + ': ' + (char?.name || t('persona.character_fallback') || 'Character')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={rapport} aria-valuetext={`${rapport}%`} className="h-2 overflow-hidden rounded-full border border-slate-300 bg-white">
@@ -2557,7 +2720,7 @@ function PersonaChatView(props) {
                                                                                 : <span className="mt-0.5 h-3 w-3 shrink-0 rounded-full border-2 border-indigo-400" aria-hidden="true" />}
                                                                         <span>{quest.isCompleted ? <span className="sr-only">{completedLabel}: </span> : isLocked ? <span className="sr-only">{lockedLabel}: </span> : null}{quest.text}</span>
                                                                     </span>
-                                                                    {!quest.isCompleted && isLocked && <span className="mt-1 block pl-4 text-xs font-bold opacity-70">{inquiryLabel('bonus', 'Optional story bonus at rapport')} {quest.difficulty}</span>}
+                                                                    {!quest.isCompleted && isLocked && <span className="mt-1 block ps-4 text-xs font-bold opacity-70">{inquiryLabel('bonus', 'Optional story bonus at rapport')} {quest.difficulty}</span>}
                                                                 </li>
                                                             );
                                                         })}
@@ -2581,7 +2744,7 @@ function PersonaChatView(props) {
                             })}
                         </div>
                         <div className="flex-1 flex overflow-hidden">
-                            <div className={`w-1/4 min-w-[250px] border-r border-slate-200 bg-white flex flex-col p-4 overflow-hidden hidden md:flex transition-all motion-reduce:transition-none ${activeSpeakerName && activeSpeakerName === personaState.selectedCharacters?.[0]?.name ? 'ring-2 ring-yellow-200 ring-inset shadow-inner' : ''}`}>
+                            <div className={`w-1/4 min-w-[250px] border-e border-slate-200 bg-white flex flex-col p-4 overflow-hidden hidden md:flex transition-all motion-reduce:transition-none ${activeSpeakerName && activeSpeakerName === personaState.selectedCharacters?.[0]?.name ? 'ring-2 ring-yellow-200 ring-inset shadow-inner' : ''}`}>
                                 <CharacterColumn character={personaState.selectedCharacters[0]} side="left" onRetryPortrait={handleRetryPortraitGeneration} />
                             </div>
                             <div className="flex-1 flex flex-col bg-slate-50/50 relative min-w-0 md:min-w-[320px]">
@@ -2603,14 +2766,14 @@ function PersonaChatView(props) {
                                         return (
                                             <div key={idx} className={`flex flex-col ${isUser ? 'items-end' : isCharB ? 'items-end' : 'items-start'}`}>
                                                  <div role="group"
-                                                    className={`relative overflow-hidden max-w-[85%] p-4 rounded-2xl text-sm shadow-sm leading-relaxed border transition-all motion-reduce:transition-none ${
-                                                    isUser ? 'bg-indigo-100 text-indigo-900 border-indigo-200 rounded-br-none' :
-                                                    isCharB ? 'bg-rose-50 text-slate-800 border-rose-200 rounded-br-none mr-2' :
-                                                    'bg-white text-slate-700 border-slate-200 rounded-bl-none ml-2'
+                                                    data-pc-tail={isUser || isCharB ? 'end' : 'start'} className={`relative overflow-hidden max-w-[85%] p-4 rounded-2xl text-sm shadow-sm leading-relaxed border transition-all motion-reduce:transition-none ${
+                                                    isUser ? 'bg-indigo-100 text-indigo-900 border-indigo-200' :
+                                                    isCharB ? 'bg-rose-50 text-slate-800 border-rose-200 me-2' :
+                                                    'bg-white text-slate-700 border-slate-200 ms-2'
                                                     } ${isMessagePlayingNow ? 'ring-2 ring-yellow-200 border-yellow-300 shadow-md' : ''}`}
                                                     aria-label={!isUser ? (t('a11y.message_speaker_read_aloud', { name: speakerLabel }) || ('Message from ' + speakerLabel + '. Click any sentence to hear it read aloud.')) : undefined}
                                                  >
-                                                    {isMessagePlayingNow && <div className="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-300 animate-pulse motion-reduce:animate-none" />}
+                                                    {isMessagePlayingNow && <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-300 animate-pulse motion-reduce:animate-none" />}
                                                     {isUser ? (
                                                         bt(panelMainText.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1'))
                                                     ) : (
@@ -2692,7 +2855,7 @@ function PersonaChatView(props) {
                                                  <span className={`text-xs mt-1 px-1 font-bold uppercase tracking-wider flex items-center gap-1 ${isMessagePlayingNow ? 'text-yellow-700' : 'text-slate-600'}`}>
                                                     {speakerLabel}
                                                     {isUser && msg.inquiryMove && msg.inquiryMove.label && (
-                                                        <span data-persona-inquiry-move className="ml-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal text-indigo-800">
+                                                        <span data-persona-inquiry-move className="ms-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-bold normal-case tracking-normal text-indigo-800">
                                                             ✓ {msg.inquiryMove.label}
                                                         </span>
                                                     )}
@@ -2705,7 +2868,7 @@ function PersonaChatView(props) {
                                         <div role="status" aria-live="polite" className="flex justify-center p-4">
                                             <div className="bg-white px-4 py-2 rounded-full border border-indigo-100 shadow-sm flex items-center gap-2 text-xs font-bold text-slate-600">
                                                 <RefreshCw size={12} className="animate-spin motion-reduce:animate-none text-indigo-500"/> {t('persona.status_deliberating')}
-                                                <span className="flex items-center gap-0.5 ml-1" aria-hidden="true">
+                                                <span className="flex items-center gap-0.5 ms-1" aria-hidden="true">
                                                     <span className="w-1 h-1 rounded-full bg-indigo-400 animate-pulse motion-reduce:animate-none"></span>
                                                     <span className="w-1 h-1 rounded-full bg-indigo-400 animate-pulse motion-reduce:animate-none" style={{ animationDelay: '120ms' }}></span>
                                                     <span className="w-1 h-1 rounded-full bg-indigo-400 animate-pulse motion-reduce:animate-none" style={{ animationDelay: '240ms' }}></span>
@@ -2825,9 +2988,9 @@ function PersonaChatView(props) {
                                                         onClick={() => _handlePanelChoice(opt)}
                                                         onContextMenu={(e) => { e.preventDefault(); toggleEliminatedChoice(elimKey); }}
                                                         disabled={panelChoicePending || personaState.isLoading}
-                                                        className={`flex-1 text-left px-3 py-2 text-xs font-medium rounded-lg border-2 transition-all motion-reduce:transition-none duration-300 shadow-sm hover:scale-[1.01] active:scale-[0.99] ${isElim ? 'bg-slate-100 text-slate-600 border-slate-200 line-through opacity-65' : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 hover:border-indigo-300'}`}
+                                                        className={`flex-1 min-h-11 text-start px-3 py-2 text-xs font-medium rounded-lg border-2 transition-all motion-reduce:transition-none duration-300 shadow-sm hover:scale-[1.01] active:scale-[0.99] ${isElim ? 'bg-slate-100 text-slate-600 border-slate-200 line-through opacity-65' : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 hover:border-indigo-300'}`}
                                                     >
-                                                        <span className="opacity-50 mr-2">{String.fromCharCode(65+i)}.</span>
+                                                        <span className="opacity-50 me-2">{String.fromCharCode(65+i)}.</span>
                                                         {opt.text}
                                                     </button>
                                                     {!isPersonaFreeResponse && (
@@ -2895,7 +3058,7 @@ function PersonaChatView(props) {
                                 {/* Keep the panel free-response composer in a stable tree slot across loading/hints transitions so focus never drops. */}
                                 {!showRoleSwap && isPersonaFreeResponse && renderPersonaComposer(true)}
                             </div>
-                            <div className={`w-1/4 min-w-[250px] border-l border-slate-200 bg-white flex flex-col p-4 overflow-hidden hidden md:flex transition-all motion-reduce:transition-none ${activeSpeakerName && activeSpeakerName === personaState.selectedCharacters?.[1]?.name ? 'ring-2 ring-yellow-200 ring-inset shadow-inner' : ''}`}>
+                            <div className={`w-1/4 min-w-[250px] border-s border-slate-200 bg-white flex flex-col p-4 overflow-hidden hidden md:flex transition-all motion-reduce:transition-none ${activeSpeakerName && activeSpeakerName === personaState.selectedCharacters?.[1]?.name ? 'ring-2 ring-yellow-200 ring-inset shadow-inner' : ''}`}>
                                 <CharacterColumn character={personaState.selectedCharacters[1]} side="right" onRetryPortrait={handleRetryPortraitGeneration} />
                             </div>
                         </div>
@@ -2910,6 +3073,16 @@ function PersonaChatView(props) {
                                 onKeyDown={(e) => {
                                     if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                     if (e.key === 'Escape' && !reflectionBusy) {
+                                        const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+                                        const openDet = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]')) || e.currentTarget.querySelector('details[open]');
+                                        if (openDet && e.currentTarget.contains(openDet)) {
+                                            openDet.open = false;
+                                            const sum = openDet.querySelector(':scope > summary') || openDet.querySelector('summary');
+                                            if (sum && typeof sum.focus === 'function') { try { sum.focus(); } catch (_) {} }
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            return;
+                                        }
                                         e.preventDefault();
                                         e.stopPropagation();
                                         handleSetIsPersonaReflectionOpenToFalse();
@@ -2992,7 +3165,7 @@ function PersonaChatView(props) {
                                                             setPersonaReflectionInput((cur + sep + spoken).slice(0, 4000));
                                                         },
                                                     })}
-                                                    <p id="persona-reflection-count" className="ml-auto text-right text-xs font-medium text-slate-600 tabular-nums">{t('persona.reflection_character_count', { count: personaReflectionText.length, limit: 4000 }) || `${personaReflectionText.length} / 4000`}</p>
+                                                    <p id="persona-reflection-count" className="ms-auto text-end text-xs font-medium text-slate-600 tabular-nums">{t('persona.reflection_character_count', { count: personaReflectionText.length, limit: 4000 }) || `${personaReflectionText.length} / 4000`}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -3010,7 +3183,7 @@ function PersonaChatView(props) {
                     </div>
                 ) : (
                 <>
-                <button type="button" data-persona-character-details aria-expanded={characterDetailsOpen} aria-controls="persona-character-profile" onClick={() => setCharacterDetailsOpen(!characterDetailsOpen)} className="md:hidden flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 text-left text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600">
+                <button type="button" data-persona-character-details aria-expanded={characterDetailsOpen} aria-controls="persona-character-profile" onClick={() => setCharacterDetailsOpen(!characterDetailsOpen)} className="md:hidden flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 text-start text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600">
                     <span className="min-w-0"><span className="block text-sm font-bold">{personaState.selectedCharacter?.name || t('persona.character_fallback') || 'Character'}</span><span className="block text-xs text-slate-600">{navigationLabel(characterDetailsOpen ? 'hide_details' : 'show_details', characterDetailsOpen ? 'Hide character details' : 'Show character details')}</span></span>
                     <span aria-hidden="true" className="text-xl">{characterDetailsOpen ? '−' : '+'}</span>
                 </button>
@@ -3037,7 +3210,7 @@ function PersonaChatView(props) {
                                  {typeof handleRetryPortraitGeneration === 'function' && personaState.selectedCharacter && <button type="button"
                                      aria-label={t('persona.generate_portrait_for', { name: personaState.selectedCharacter?.name || t('persona.character_fallback') || 'character' }) || `Generate portrait for ${personaState.selectedCharacter?.name || 'character'}`}
                                      onClick={() => handleRetryPortraitGeneration(personaState.selectedCharacter)}
-                                     className="bg-yellow-500 hover:bg-yellow-600 text-yellow-900 px-4 py-2 rounded-full text-sm text-slate-600 group-hover:text-indigo-700 transition-colors motion-reduce:transition-none flex items-center gap-2 transition-all motion-reduce:transition-none shadow-md hover:shadow-lg"
+                                     className="min-h-11 bg-amber-300 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-full text-sm transition-colors motion-reduce:transition-none flex items-center gap-2 shadow-md hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                                  >
                                      <RefreshCw size={16} aria-hidden="true" />
                                      {t('persona.generate_portrait') || 'Generate portrait'}
@@ -3055,7 +3228,7 @@ function PersonaChatView(props) {
                         {personaState.selectedCharacter?.role || ''}{personaState.selectedCharacter?.year ? ` (${personaState.selectedCharacter.year})` : ''}
                      </div>
                      <div className="w-full bg-white p-4 rounded-xl border border-slate-400 text-sm text-slate-600 leading-relaxed font-serif italic shadow-sm relative">
-                         <Quote size={16} className="absolute top-2 left-2 text-slate-600 fill-current" aria-hidden="true" />
+                         <Quote size={16} className="absolute top-2 start-2 text-slate-600 fill-current" aria-hidden="true" />
                          "{bt(personaState.selectedCharacter?.context || '')}"
                      </div>
                      <div className="w-full mt-6">
@@ -3079,7 +3252,7 @@ function PersonaChatView(props) {
                          </div>
                      </div>
                      {personaState.selectedCharacter?.quests && personaState.selectedCharacter.quests.length > 0 && (
-                         <div className="w-full mt-6 text-left">
+                         <div className="w-full mt-6 text-start">
                              <h3 className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3 flex items-center gap-1">
                                  <Search size={12} aria-hidden="true"/> {inquiryLabel('topics', 'Topics to explore')}
                              </h3>
@@ -3117,14 +3290,15 @@ function PersonaChatView(props) {
                 </div>
                 <div className="flex-1 min-h-0 flex flex-col bg-white relative min-w-0">
                     <button type="button"
+                        data-persona-close
                         data-persona-initial-focus
                                 onClick={_handleCloseAndClearSnapshot}
-                        className="absolute top-4 right-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 z-50"
+                        className="absolute top-4 end-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 z-50"
                         aria-label={t('common.close') || 'Close'}
                     >
                         <X size={24} aria-hidden="true" />
                     </button>
-                    <div data-persona-chat-header className="bg-white border-b border-slate-100 p-3 xl:pr-14 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20 shadow-sm">
+                    <div data-persona-chat-header className="bg-white border-b border-slate-100 p-3 pe-16 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20 shadow-sm">
                         <div className="flex items-center gap-2 bg-gradient-to-r from-yellow-50 to-amber-50 px-3 py-1.5 rounded-lg border border-yellow-200">
                             <Star size={16} className="text-amber-700" aria-hidden="true" />
                             <div className="flex flex-col">
@@ -3143,7 +3317,32 @@ function PersonaChatView(props) {
                                 ></div>
                             </div>
                         </div>
-                        <div className="w-full xl:w-auto xl:flex-1 flex flex-wrap items-center justify-start xl:justify-end gap-2 min-w-0">
+                        <div
+                            data-persona-chat-toolbar="true"
+                            role="toolbar"
+                            aria-label={t('persona.chat_controls_aria') || 'Interview controls'}
+                            onKeyDown={(e) => {
+                                if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                                const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+                                if (btns.length < 2) return;
+                                const idx = btns.indexOf(e.target?.closest?.('button'));
+                                if (idx < 0) return;
+                                let isRtl = false;
+                                try { isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(e.currentTarget).direction === 'rtl') || (typeof document !== 'undefined' && (document.documentElement?.dir === 'rtl' || document.body?.dir === 'rtl')); } catch (_) {}
+                                const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+                                const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+                                let nextIdx = idx;
+                                if (e.key === nextKey) nextIdx = (idx + 1) % btns.length;
+                                else if (e.key === prevKey) nextIdx = (idx - 1 + btns.length) % btns.length;
+                                else if (e.key === 'Home') nextIdx = 0;
+                                else if (e.key === 'End') nextIdx = btns.length - 1;
+                                else return;
+                                e.preventDefault();
+                                try { btns[nextIdx].focus(); } catch (_) {}
+                            }}
+                            className="w-full xl:w-auto xl:flex-1 flex flex-wrap items-center justify-start xl:justify-end gap-1.5 min-w-0"
+                        >
                         {typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function' && (
                             <button type="button"
                                 data-persona-reading-settings="true"
@@ -3151,7 +3350,7 @@ function PersonaChatView(props) {
                                 aria-label={t('reading_settings.title') || 'Reading settings'}
                                 title={t('reading_settings.title') || 'Reading settings'}
                                 className="min-h-11 min-w-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 text-xs font-black"
-                            >Aa</button>
+                            ><span aria-hidden="true">Aa</span></button>
                         )}
                         <button type="button"
                             aria-label={personaAutoRead ? (t('persona.auto_read_off') || 'Turn off auto-read') : (t('persona.auto_read_on') || 'Turn on auto-read')}
@@ -3275,6 +3474,7 @@ function PersonaChatView(props) {
                             {transcriptSavePending ? <RefreshCw size={16} aria-hidden="true" className="animate-spin motion-reduce:animate-none"/> : <Save size={16} aria-hidden="true"/>}
                             <span className="hidden xl:inline text-xs font-bold">{t('common.save') && t('common.save') !== 'common.save' ? t('common.save') : 'Save'}</span>
                         </button>
+                        {renderCopyTranscriptButton()}
                         {!personaStudentTextAiOff && <button type="button"
                             onClick={_openPersonaSummary}
                             disabled={!canGeneratePersonaSummary || summaryBusy}
@@ -3351,7 +3551,7 @@ function PersonaChatView(props) {
                              const idx = personaDisplayStartIndex + visibleIdx;
                              const isUser = msg.role === 'user';
                              const isMessagePlayingNow = _isPersonaMessagePlaying(idx);
-                             let bubbleClass = 'bg-white text-slate-700 border-slate-200 rounded-bl-none font-serif text-base';
+                             let bubbleClass = 'bg-white text-slate-700 border-slate-200 font-serif text-base';
                              let speakerName = isUser ? t('common.you') : (personaState.selectedCharacter?.name || t('common.character'));
                              let avatarUrl = !isUser ? _safePersonaChatAvatarUrl(personaState.avatarUrl || personaState.selectedCharacter?.avatarUrl || null) : null;
                              if (!isUser && msg.speakerName && personaState.selectedCharacters.length > 0) {
@@ -3360,12 +3560,12 @@ function PersonaChatView(props) {
                                  const charData = personaState.selectedCharacters.find(c => c.name === msg.speakerName);
                                  if (charData) avatarUrl = _safePersonaChatAvatarUrl(charData.avatarUrl);
                                  if (charIndex === 1) {
-                                     bubbleClass = 'bg-rose-50 text-slate-800 border-rose-200 rounded-bl-none border';
+                                     bubbleClass = 'bg-rose-50 text-slate-800 border-rose-200 border';
                                  } else {
-                                     bubbleClass = 'bg-white text-slate-700 border-slate-200 rounded-bl-none border font-serif';
+                                     bubbleClass = 'bg-white text-slate-700 border-slate-200 border font-serif';
                                  }
                              } else if (isUser) {
-                                 bubbleClass = 'bg-indigo-50 text-indigo-900 border-indigo-200 rounded-br-none border';
+                                 bubbleClass = 'bg-indigo-50 text-indigo-900 border-indigo-200 border';
                              }
                              return (
                              <div key={idx} className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
@@ -3377,8 +3577,8 @@ function PersonaChatView(props) {
                                              </div>
                                          </div>
                                      )}
-                                     <div className={`relative overflow-hidden p-4 rounded-2xl text-sm shadow-sm leading-relaxed transition-all motion-reduce:transition-none ${bubbleClass} ${isMessagePlayingNow ? 'ring-2 ring-yellow-200 border-yellow-300 shadow-md' : ''}`}>
-                                         {isMessagePlayingNow && <div className="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-300 animate-pulse motion-reduce:animate-none" />}
+                                     <div data-pc-tail={isUser ? 'end' : 'start'} className={`relative overflow-hidden p-4 rounded-2xl text-sm shadow-sm leading-relaxed transition-all motion-reduce:transition-none ${bubbleClass} ${isMessagePlayingNow ? 'ring-2 ring-yellow-200 border-yellow-300 shadow-md' : ''}`}>
+                                         {isMessagePlayingNow && <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-300 animate-pulse motion-reduce:animate-none" />}
                                          {(() => {
                                              // Keep the English translation OUT of the TTS sentence spans:
                                              // new messages carry it in msg.translation; the split also
@@ -3464,10 +3664,10 @@ function PersonaChatView(props) {
                                          })()}
                                      </div>
                                  </div>
-                                 <span className={`text-xs mt-1 px-1 font-bold uppercase tracking-wider flex items-center gap-1 ${!isUser && avatarUrl ? 'ml-11' : ''} ${isMessagePlayingNow ? 'text-yellow-700' : 'text-slate-600'}`}>
+                                 <span data-persona-sender-indent={!isUser && avatarUrl ? '' : undefined} className={`text-xs mt-1 px-1 font-bold uppercase tracking-wider flex items-center gap-1 ${!isUser && avatarUrl ? 'ms-11' : ''} ${isMessagePlayingNow ? 'text-yellow-700' : 'text-slate-600'}`}>
                                      {speakerName}
                                      {isUser && msg.inquiryMove && msg.inquiryMove.label && (
-                                         <span data-persona-inquiry-move className="ml-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal text-indigo-800">
+                                         <span data-persona-inquiry-move className="ms-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-bold normal-case tracking-normal text-indigo-800">
                                              ✓ {msg.inquiryMove.label}
                                          </span>
                                      )}
@@ -3486,10 +3686,10 @@ function PersonaChatView(props) {
                                             </div>
                                         </div>
                                     )}
-                                    <div className="bg-white p-3 rounded-2xl border border-yellow-200 rounded-bl-none text-xs text-slate-600 italic flex items-center gap-2 shadow-sm">
+                                    <div data-pc-tail="start" className="bg-white p-3 rounded-2xl border border-yellow-200 text-xs text-slate-600 italic flex items-center gap-2 shadow-sm">
                                         <History size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none text-yellow-600"/>
                                         <span>{t('persona.status_thinking', { name: personaState.selectedCharacter?.name })}</span>
-                                        <span className="flex items-center gap-0.5 ml-1" aria-hidden="true">
+                                        <span className="flex items-center gap-0.5 ms-1" aria-hidden="true">
                                             <span className="w-1 h-1 rounded-full bg-yellow-500 animate-pulse motion-reduce:animate-none"></span>
                                             <span className="w-1 h-1 rounded-full bg-yellow-500 animate-pulse motion-reduce:animate-none" style={{ animationDelay: '120ms' }}></span>
                                             <span className="w-1 h-1 rounded-full bg-yellow-500 animate-pulse motion-reduce:animate-none" style={{ animationDelay: '240ms' }}></span>
@@ -3506,7 +3706,7 @@ function PersonaChatView(props) {
                         {!isPersonaFreeResponse && renderPersonaTurnError()}
                         {isPersonaFreeResponse && !showPersonaHints && !personaState.isLoading && (
                             <div className="px-4 pt-2 pb-0 flex justify-center animate-in motion-reduce:animate-none slide-in-from-bottom-2 fade-in">
-                                <span className={`text-xs font-bold px-3 py-1 rounded-full border shadow-sm transition-colors motion-reduce:transition-none ${!personaTurnHintsViewed ? 'bg-green-50 text-green-700 border-green-200' : 'bg-orange-50 text-orange-700 border-orange-200'}`}>
+                                <span className={`text-xs font-bold px-3 py-1 rounded-full border shadow-sm transition-colors motion-reduce:transition-none ${!personaTurnHintsViewed ? 'bg-green-50 text-green-900 border-green-200' : 'bg-orange-50 text-orange-900 border-orange-200'}`}>
                                     {!personaTurnHintsViewed ? t('persona.hard_mode_active') : t('persona.hints_viewed_status')}
                                 </span>
                             </div>
@@ -3540,13 +3740,13 @@ function PersonaChatView(props) {
                                         disabled={singleChoicePending || personaState.isLoading}
                                         onClick={() => handlePersonaChatSubmit(typeof q === 'string' ? q : q.text, true)}
                                         onContextMenu={(e) => { if (!isPersonaFreeResponse) { e.preventDefault(); toggleEliminatedChoice(elimKey); } }}
-                                        className={`flex-1 whitespace-normal text-left px-3 py-2 text-xs font-bold rounded-xl border transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${
+                                        className={`flex-1 min-h-11 whitespace-normal text-start px-3 py-2 text-xs font-bold rounded-xl border transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${
                                             isPersonaFreeResponse
                                             ? 'bg-yellow-50 text-yellow-800 border-yellow-200 hover:bg-yellow-100 [overflow-wrap:anywhere]'
                                             : (isElim ? 'bg-slate-100 text-slate-600 border-slate-200 line-through opacity-65 py-3 text-sm' : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 py-3 text-sm')
                                         }`}
                                     >
-                                        {!isPersonaFreeResponse && <span className="mr-2 opacity-80">{String.fromCharCode(65+i)}.</span>}
+                                        {!isPersonaFreeResponse && <span className="me-2 opacity-80">{String.fromCharCode(65+i)}.</span>}
                                         {typeof q === 'string' ? q : q.text}
                                     </button>
                                     {!isPersonaFreeResponse && (
@@ -3618,6 +3818,16 @@ function PersonaChatView(props) {
                                 onKeyDown={(e) => {
                                     if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                     if (e.key === 'Escape' && !reflectionBusy) {
+                                        const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+                                        const openDet = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]')) || e.currentTarget.querySelector('details[open]');
+                                        if (openDet && e.currentTarget.contains(openDet)) {
+                                            openDet.open = false;
+                                            const sum = openDet.querySelector(':scope > summary') || openDet.querySelector('summary');
+                                            if (sum && typeof sum.focus === 'function') { try { sum.focus(); } catch (_) {} }
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            return;
+                                        }
                                         e.preventDefault();
                                         e.stopPropagation();
                                         handleSetIsPersonaReflectionOpenToFalse();
@@ -3724,7 +3934,7 @@ function PersonaChatView(props) {
                                                         setPersonaReflectionInput((cur + sep + spoken).slice(0, 4000));
                                                     },
                                                 })}
-                                                <p id="persona-reflection-count" className="ml-auto text-right text-xs font-medium text-slate-600 tabular-nums">{t('persona.reflection_character_count', { count: personaReflectionText.length, limit: 4000 }) || `${personaReflectionText.length} / 4000`}</p>
+                                                <p id="persona-reflection-count" className="ms-auto text-end text-xs font-medium text-slate-600 tabular-nums">{t('persona.reflection_character_count', { count: personaReflectionText.length, limit: 4000 }) || `${personaReflectionText.length} / 4000`}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -3769,7 +3979,7 @@ function PersonaChatView(props) {
                                 setIsPersonaArchiveOpen(false);
                             }
                         }}
-                        className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm sm:p-6"
+                        className="fixed inset-0 z-[260] flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm sm:p-6"
                     >
                         <div className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl border-2 border-emerald-200 bg-white shadow-2xl">
                             <header className="flex items-start gap-3 border-b border-slate-200 bg-gradient-to-r from-emerald-50 to-teal-50 px-5 py-4">
@@ -3783,7 +3993,7 @@ function PersonaChatView(props) {
                                     ref={personaArchiveCloseRef}
                                     aria-label={t('common.close')}
                                     onClick={() => setIsPersonaArchiveOpen(false)}
-                                    className="rounded-full p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-800"
+                                    className="min-w-11 min-h-11 inline-flex items-center justify-center shrink-0 rounded-full p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-800"
                                 >
                                     <X size={18}/>
                                 </button>
@@ -3900,7 +4110,7 @@ function PersonaChatView(props) {
                                 setIsPersonaSummaryOpen(false);
                             }
                         }}
-                        className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm sm:p-6"
+                        className="fixed inset-0 z-[260] flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm sm:p-6"
                     >
                         <div className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-2xl border-2 border-violet-200 bg-white shadow-2xl">
                             <header className="flex items-start gap-3 border-b border-slate-200 bg-gradient-to-r from-violet-50 to-indigo-50 px-5 py-4">
@@ -3917,7 +4127,7 @@ function PersonaChatView(props) {
                                     data-persona-summary-initial-focus
                                     autoFocus
                                     onClick={() => setIsPersonaSummaryOpen(false)}
-                                    className="rounded-full p-2 text-slate-600 hover:bg-white hover:text-slate-900 disabled:opacity-50"
+                                    className="min-w-11 min-h-11 inline-flex items-center justify-center shrink-0 rounded-full p-2 text-slate-600 hover:bg-white hover:text-slate-900 disabled:opacity-50"
                                     aria-label={t('common.close')}
                                 >
                                     <X size={20} />
@@ -3969,7 +4179,7 @@ function PersonaChatView(props) {
                                                             <li key={idx} className="rounded-xl border border-indigo-100 bg-white p-4 shadow-sm">
                                                                 <p className="font-bold leading-relaxed text-slate-800">{item.text}</p>
                                                                 {item.evidence && (
-                                                                    <p className="mt-2 border-l-2 border-indigo-200 pl-3 text-xs leading-relaxed text-slate-600"><span className="font-bold">{t('persona.summary.evidence')}:</span> {item.evidence}</p>
+                                                                    <p className="mt-2 border-s-2 border-indigo-200 ps-3 text-xs leading-relaxed text-slate-600"><span className="font-bold">{t('persona.summary.evidence')}:</span> {item.evidence}</p>
                                                                 )}
                                                                 {item.confidence && (
                                                                     <p className="mt-2 text-xs font-bold uppercase tracking-wide text-indigo-600">{t('persona.summary.confidence', { value: item.confidence })}</p>
@@ -3983,7 +4193,7 @@ function PersonaChatView(props) {
                                             {summarySections.map((section) => (
                                                 <section key={section.key} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                                                     <h3 className="mb-2 text-xs font-black uppercase tracking-wider text-slate-700">{section.title}</h3>
-                                                    <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">
+                                                    <ul className="list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-slate-700">
                                                         {section.items.map((item, idx) => <li key={idx}>{item}</li>)}
                                                     </ul>
                                                 </section>
@@ -3996,7 +4206,7 @@ function PersonaChatView(props) {
                                             </aside>
                                         )}
                                         {summaryGeneratedAtLabel && (
-                                            <p className="text-right text-xs text-slate-600">{t('persona.summary.generated_at', { date: summaryGeneratedAtLabel })}</p>
+                                            <p className="text-end text-xs text-slate-600">{t('persona.summary.generated_at', { date: summaryGeneratedAtLabel })}</p>
                                         )}
                                     </div>
                                 ) : (
@@ -4038,6 +4248,26 @@ function PersonaChatView(props) {
         </div>
         </ErrorBoundary>
   );
+}
+
+function personaBuildTranscriptText(chatHistory, opts) {
+  var list = Array.isArray(chatHistory) ? chatHistory : [];
+  var cfg = opts && typeof opts === 'object' ? opts : {};
+  var userLabel = String(cfg.userLabel || 'You').trim() || 'You';
+  var defaultCharLabel = String(cfg.defaultCharacterLabel || 'Character').trim() || 'Character';
+  var lines = [];
+  list.forEach(function (msg) {
+    if (!msg || typeof msg !== 'object') return;
+    var rawText = typeof msg.text === 'string' ? msg.text.trim() : '';
+    if (!rawText) return;
+    var cleanText = rawText.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '$1').trim();
+    if (!cleanText) return;
+    var speaker = msg.role === 'user'
+      ? userLabel
+      : (typeof msg.speakerName === 'string' && msg.speakerName.trim() ? msg.speakerName.trim() : defaultCharLabel);
+    lines.push(speaker + ': ' + cleanText);
+  });
+  return lines.join('\n\n');
 }
 
 function _pcSummaryEsc(value) {

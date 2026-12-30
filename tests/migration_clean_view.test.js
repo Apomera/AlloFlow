@@ -145,7 +145,7 @@ describe('Temporarily inspect the migration model without guides', () => {
     const original = selectors.map(selector => ui.host.querySelector(selector).textContent); ui.click();
     for (const selector of selectors) {
       const text = ui.host.querySelector(selector).textContent;
-      expect(text).toMatch(/hidden/); expect(text).toMatch(/Restore the guides/); expect(text).not.toContain('marked outline stay visible'); expect(text).not.toContain('diamonds keep the marked tip positions visible');
+      expect(text).toMatch(/hidden/); expect(text).toMatch(/Turn off “Inspect without guides”/); expect(text).not.toContain('marked outline stay visible'); expect(text).not.toContain('The dashed outline keeps'); expect(text).not.toContain('diamonds mark the old tip positions');
     }
     ui.click(); expect(selectors.map(selector => ui.host.querySelector(selector).textContent)).toEqual(original);
   });

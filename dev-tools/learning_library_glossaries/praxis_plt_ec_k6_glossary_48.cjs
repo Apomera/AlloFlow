@@ -59,6 +59,7 @@ function makeEntry({
   };
 }
 
+// 2026-12-15: every 5621 entry cites the 5621 Study Companion (PLT library source gate).
 const plt_early_childhood_5621 = [
   // Chapter 1: Learning Theory, Cognition, and Transfer
   makeEntry({
@@ -135,7 +136,7 @@ const plt_early_childhood_5621 = [
     sectionId: 'plt5621-ch-03-section-02',
     sectionHeading:
       'Disability access, IDEA, Section 504, and classroom responsibility',
-    references: [IDEA_EVAL, OCR_504],
+    references: [PLT5621_ETS, IDEA_EVAL, OCR_504],
   }),
   makeEntry({
     id: 'plt5621-gloss-06',
@@ -180,7 +181,7 @@ const plt_early_childhood_5621 = [
     domainLabel: 'Students as Learners',
     sectionId: 'plt5621-ch-04-section-04',
     sectionHeading: 'Physical environment, engagement, and self-management',
-    references: [INTASC, WWC_BEHAVIOR],
+    references: [PLT5621_ETS, INTASC, WWC_BEHAVIOR],
   }),
 
   // Chapter 5: Standards, Objectives, Planning, and Resources
@@ -364,7 +365,7 @@ const plt_early_childhood_5621 = [
     domainLabel: 'Professional Development, Leadership, and Community',
     sectionId: 'plt5621-ch-10-section-04',
     sectionHeading: 'Mentoring, peer observation, and job-embedded learning',
-    references: [INTASC, WWC_GUIDES],
+    references: [PLT5621_ETS, INTASC, WWC_GUIDES],
   }),
 
   // Chapter 11: Collaboration, Families, Support Personnel, and Community
@@ -380,7 +381,7 @@ const plt_early_childhood_5621 = [
     domainLabel: 'Professional Development, Leadership, and Community',
     sectionId: 'plt5621-ch-11-section-02',
     sectionHeading: 'Reciprocal family partnership and language access',
-    references: [INTASC, OCR_EL],
+    references: [PLT5621_ETS, INTASC, OCR_EL],
   }),
   makeEntry({
     id: 'plt5621-gloss-22',
@@ -424,7 +425,7 @@ const plt_early_childhood_5621 = [
     domainLabel: 'Professional Development, Leadership, and Community',
     sectionId: 'plt5621-ch-12-section-03',
     sectionHeading: 'Disability rights, reporting, speech, and copyright',
-    references: [IDEA_CHILD_FIND, OCR_504],
+    references: [PLT5621_ETS, IDEA_CHILD_FIND, OCR_504],
   }),
 ];
 

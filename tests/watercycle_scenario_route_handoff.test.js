@@ -33,7 +33,8 @@ describe('Water Cycle scenario-to-route handoff', () => {
 
       expect(source).toContain('className: "wc-2d-route-note"');
       expect(source).toContain('className: "wc-route-choice-signal"');
-      expect(source).toContain('Relative route share " + wcRouteShares.runoff + " percent.');
+      expect(source).toContain("a11y_route_runoff_shortcut_aria");
+      expect(source).toContain(".replace('{share}', wcRouteShares.runoff)");
       expect(source).toContain('Strongest modeled signal: " + wcRouteLeaderLabel');
       expect(source).toContain('wcRouteShareDeltaCopy');
       expect(source).toContain('Saved baseline markers show each route');

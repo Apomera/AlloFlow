@@ -1,8 +1,9 @@
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
 const source = fs.readFileSync('stem_lab/stem_tool_nutritionlab.js', 'utf8');
-function slice(start, end) { const a = source.indexOf(start), b = source.indexOf(end, a); if (a < 0 || b < a) throw new Error(start); return source.slice(a, b); }
+function slice(start, end) { return sliceBetween(source, start, end); }
 const Box = new Function('R_NL', 'nlH', '__alloNLT', slice('  var _nlInkCache', '  // DATA') + slice('  function nl_today()', '  function nlNEDABanner(') + slice('  // Recipe planning helpers', '  // 32) PersonalCookingSkills') + '\nreturn PersonalRecipeBox;')(React, React.createElement, (_key, fallback) => fallback);
 const soup = { id: 'soup', name: 'Family soup', cuisine: 'Family', servings: 2, time: 20, ingredients: '1 cup broth\n1 carrot', steps: 'Heat at 180°C for 20 minutes.', tags: 'dinner', notes: 'Family note', custom: { keep: true } };
 const rice = { ...soup, id: 'rice', name: 'Rice bowl' };

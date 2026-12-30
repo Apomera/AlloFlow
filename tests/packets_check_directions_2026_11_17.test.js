@@ -33,6 +33,8 @@ const LINES = { qd: 'Tap the bigger number.', mn: 'Type the missing number.', on
   none: 'There is no clock. Take your time.', tries: 'You get one try for each one. You cannot go back.',
   mc: 'Type the answer to each one.', maze: 'Read the passage. At each blank, choose the one word out of three that makes the best sense in the sentence.',
   three: 'You have 3 minutes. Do as many as you can.',
+  // 2026-12-25 Wave 4: 5-minute (300s) custom preset duration recorded with Vertex AI Kore.
+  five: 'You have 5 minutes. Do as many as you can.',
   // 2026-11-30: the vocabulary check's directions (packet_vocab_builder.js vocabDirections) and the Adaptive Word Reading
   // Check's printed instruction lines (packet_cat_builder.js INSTRUCTION_LINES).
   vBlank: 'Read the sentence. Choose the word that fits in the blank.', vMeaning: 'Read the word. Choose what it means.',
@@ -58,7 +60,7 @@ describe('the recordings (packets_check_directions.js)', () => {
       expect(bytes.length / (D.ms[line] / 1000) / 1024, line).toBeGreaterThan(6);
       expect(bytes.length / (D.ms[line] / 1000) / 1024, line).toBeLessThan(10);
     }
-    expect(D.voice).toBe('Kokoro-82M text-to-speech (voice af_heart), a machine voice');
+    expect(D.voice).toBe('Vertex AI gemini-3.8-flash-tts (voice Kore), a machine voice');
     expect(D.humanReviewed).toBe(false);
     expect(D.made).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
@@ -93,8 +95,8 @@ describe('the builder', () => {
       expect(Object.keys(lesson.audio)).toHaveLength(3);
       // What the file says about itself.
       expect(made.manifest.speech).toEqual({ engine: 'none', note: 'The file plays recordings of its directions, only when Hear the directions is pressed. It does not use the voice of the device and makes no speech.',
-        recordings: { directions: 3, made: 'ahead of time, with Kokoro-82M text-to-speech (voice af_heart), a machine voice', humanReviewed: false } });
-      expect(made.manifest.attributions).toContain('Recordings of the directions: made ahead of time with Kokoro-82M text-to-speech (voice af_heart), a machine voice. No person has listened to each one.');
+        recordings: { directions: 3, made: 'ahead of time, with Vertex AI gemini-3.8-flash-tts (voice Kore), a machine voice', humanReviewed: false } });
+      expect(made.manifest.attributions).toContain('Recordings of the directions: made ahead of time with Vertex AI gemini-3.8-flash-tts (voice Kore), a machine voice. No person has listened to each one.');
       expect(made.html).toContain('The voice that reads the directions is a set of recordings made ahead of time with a computer voice; this file makes no speech itself.');
       // Still a file that can reach nothing: no address, no request, no speech engine.
       const script = [...new JSDOM(made.html).window.document.querySelectorAll('script')].find((node) => !node.type).textContent;
@@ -316,7 +318,7 @@ describe('the Get ready screen of a check that carries its directions', () => {
 describe('the pages', () => {
   it('the check maker loads the recordings and hands them to the builder; the pages say what a check now carries', () => {
     const page = read('packets-check.html');
-    expect(page).toContain('<script src="packets_check_directions.js" defer></script>');
+    expect(read('packets-check.js')).toContain("'packets_check_directions.js'");
     expect(read('packets-check.js')).toContain('directions: window.AlloPacketCheckDirections || null');
     expect(page).toContain('About 400 KB: each file carries a recording of its directions in a computer voice, which plays only when the student presses Hear the directions.');
     expect(page).not.toContain('A check file has no sound');

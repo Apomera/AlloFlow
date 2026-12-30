@@ -22,6 +22,38 @@ const _safeVideoHostedUrl = raw => {
   return '';
 };
 const _videoStudioReducedMotion = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const _ensureVideoStudioHostBridgeA11yCss = () => {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-video-studio-host-bridge-a11y-css')) return;
+  try {
+    const st = document.createElement('style');
+    st.id = 'allo-video-studio-host-bridge-a11y-css';
+    st.textContent = '[data-video-studio-host-bridge="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }\n' + '@media (prefers-reduced-motion: reduce) { [data-video-studio-host-bridge="true"], [data-video-studio-host-bridge="true"] *, [data-video-studio-spotlight="true"] { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }\n' + '@media (forced-colors: active) { [data-video-studio-host-bridge="true"] { background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; } [data-video-studio-host-bridge="true"] :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } [data-video-studio-host-bridge="true"] :focus-visible, [data-video-studio-spotlight="true"] { outline: 3px solid Highlight !important; outline-offset: 2px !important; border-color: Highlight !important; } }';
+    document.head.appendChild(st);
+  } catch (_) {}
+};
+const _announceVideoStudioHostStatus = message => {
+  const text = typeof message === 'string' ? message.trim() : '';
+  if (!text) return;
+  try {
+    if (typeof document !== 'undefined' && document.body) {
+      let region = document.getElementById('allo-video-studio-host-status');
+      if (!region) {
+        region = document.createElement('div');
+        region.id = 'allo-video-studio-host-status';
+        region.setAttribute('role', 'status');
+        region.setAttribute('aria-live', 'polite');
+        region.setAttribute('aria-atomic', 'true');
+        region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+        document.body.appendChild(region);
+      }
+      region.textContent = '';
+      region.textContent = text;
+    }
+    if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') window.announceToSR(text);
+  } catch (_) {}
+};
+_ensureVideoStudioHostBridgeA11yCss();
 const _videoStudioAiTextUsable = callGemini => {
   if (typeof window !== 'undefined') {
     const _qrMode = window.__alloQrStudentMode;
@@ -92,6 +124,7 @@ function VideoStudioHostBridgeView(props) {
   } = props;
   const [, setAiConfigTick] = React.useState(0);
   React.useEffect(() => {
+    _ensureVideoStudioHostBridgeA11yCss();
     if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
     const bump = () => setAiConfigTick(n => (n + 1) % 1000000);
     const evs = ['alloflow:ai-config-changed', 'alloflow:student-ai-config-changed', 'alloflow:ai-key-lock-changed', 'storage'];
@@ -154,7 +187,9 @@ function VideoStudioHostBridgeView(props) {
         return list.includes('source-input') ? list : ['source-input', ...list];
       });
       setActiveView('input');
-      addToast('Transcript sent to Source. Use the existing quiz and support tools from there.', 'success');
+      const transcriptMsg = 'Transcript sent to Source. Use the existing quiz and support tools from there.';
+      addToast(transcriptMsg, 'success');
+      if (typeof _announceVideoStudioHostStatus === 'function') _announceVideoStudioHostStatus(transcriptMsg);
       return {
         id: newId
       };
@@ -186,6 +221,7 @@ function VideoStudioHostBridgeView(props) {
         source: 'video_studio'
       };
       setHistory(prev => [...(Array.isArray(prev) ? prev : []), refItem]);
+      if (typeof _announceVideoStudioHostStatus === 'function') _announceVideoStudioHostStatus('Video reference added: ' + refTitle);
       return {
         id: newRefId
       };
@@ -261,6 +297,7 @@ function VideoStudioHostBridgeView(props) {
             const safeTop = Number.isFinite(rawTop) ? rawTop : 4;
             cursorMarker = document.createElement('div');
             cursorMarker.setAttribute('aria-hidden', 'true');
+            cursorMarker.setAttribute('data-video-studio-spotlight', 'true');
             cursorMarker.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;width:34px;height:34px;border:4px solid #f59e0b;border-radius:999px;left:' + safeLeft + 'px;top:' + safeTop + 'px;box-shadow:0 0 0 8px rgba(245,158,11,.24),0 4px 16px rgba(15,23,42,.35);background:rgba(255,255,255,.2)' + (reducedMotion ? '' : ';transition:transform .25s ease,opacity .25s ease');
             document.body.appendChild(cursorMarker);
             if (!reducedMotion && typeof requestAnimationFrame === 'function') {
@@ -344,7 +381,9 @@ function VideoStudioHostBridgeView(props) {
             reason: 'Stopped by the teacher.'
           };
         }
-        addToast('Official Text Adaptation tutorial finished. Video Studio is wrapping up the recording.', 'success');
+        const tutDoneMsg = 'Official Text Adaptation tutorial finished. Video Studio is wrapping up the recording.';
+        addToast(tutDoneMsg, 'success');
+        if (typeof _announceVideoStudioHostStatus === 'function') _announceVideoStudioHostStatus(tutDoneMsg);
         return {
           ok: true,
           completed
@@ -365,6 +404,7 @@ function VideoStudioHostBridgeView(props) {
       setActiveView(snapshot.activeView);
       setGradeLevel(snapshot.gradeLevel);
       setExpandedTools(snapshot.expandedTools);
+      if (typeof _announceVideoStudioHostStatus === 'function') _announceVideoStudioHostStatus('Workspace restored after official tutorial.');
       return true;
     },
     onPlanDemo: async (goal, options = {}) => {
@@ -524,6 +564,7 @@ function VideoStudioHostBridgeView(props) {
         const safeTop = Number.isFinite(rawTop) ? rawTop : 4;
         const marker = document.createElement('div');
         marker.setAttribute('aria-hidden', 'true');
+        marker.setAttribute('data-video-studio-spotlight', 'true');
         marker.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;width:32px;height:32px;border:4px solid #f59e0b;border-radius:999px;left:' + safeLeft + 'px;top:' + safeTop + 'px;box-shadow:0 0 0 8px rgba(245,158,11,.24),0 4px 16px rgba(15,23,42,.35);background:rgba(255,255,255,.18)' + (reducedMotion ? '' : ';transform:scale(1.2);transition:transform .3s ease,opacity .3s ease');
         document.body.appendChild(marker);
         cursorMarkers.add(marker);
@@ -601,7 +642,9 @@ function VideoStudioHostBridgeView(props) {
             reason: 'The AlloFlow tab never became visible, so no automatic actions were run.'
           };
         }
-        addToast('🎬 Demo Autopilot is driving AlloFlow — Video Studio is recording.', 'info');
+        const demoStartMsg = '🎬 Demo Autopilot is driving AlloFlow — Video Studio is recording.';
+        addToast(demoStartMsg, 'info');
+        if (typeof _announceVideoStudioHostStatus === 'function') _announceVideoStudioHostStatus('Demo Autopilot started.');
         const list = (Array.isArray(steps) ? steps : []).slice(0, MAX_DEMO_STEPS);
         let completed = 0;
         // Post-run objective audit reads these flags: only primitives,
@@ -743,7 +786,9 @@ function VideoStudioHostBridgeView(props) {
             reason: 'Stopped by the teacher.'
           };
         }
-        addToast('🎉 Demo finished — Video Studio is wrapping up the recording.', 'success');
+        const demoDoneMsg = '🎉 Demo finished — Video Studio is wrapping up the recording.';
+        addToast(demoDoneMsg, 'success');
+        if (typeof _announceVideoStudioHostStatus === 'function') _announceVideoStudioHostStatus('Demo finished. Video Studio is wrapping up the recording.');
         return {
           ok: true,
           completed,

@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 39, lane_bike (bk39), problem C: the emergency response window at a red light.
 // Runs the tool's own updateEmergency (cut from the source, as tests/roadready_roundabout_emergency.test.js
@@ -18,8 +19,8 @@ beforeAll(() => {
   loadTool(TOOL, 'roadReady');
   RR = window.__RR_TEST_EXPORTS__.roadReady;
   const source = fs.readFileSync(TOOL, 'utf8');
-  const start = source.indexOf('        var _nextDrillSpawn = 20;');
-  emergencySource = source.slice(start, source.indexOf('        var updateCyclists = function(dt)', start));
+  const start = indexOfOrThrow(source, '        var _nextDrillSpawn = 20;');
+  emergencySource = source.slice(start, indexOfOrThrow(source, '        var updateCyclists = function(dt)', { from: start }));
 });
 
 const DT = 1 / 60;

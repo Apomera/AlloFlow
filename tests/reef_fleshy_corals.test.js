@@ -34,7 +34,7 @@ describe('fleshy-polyp corals: registry', () => {
     expect(S.info('bubble_coral')).toMatchObject({ group: 'coral', habit: 'sessile', origin: 'base', lengthM: 0.25, depthM: [0, 40], schoolSize: null, healthStates: ['healthy', 'bleached', 'dead'] });
     expect(S.info('hammer_coral')).toMatchObject({ group: 'coral', habit: 'sessile', origin: 'base', lengthM: 0.3, depthM: [0, 40], healthStates: ['healthy', 'bleached', 'dead'] });
     expect(S.info('flowerpot_coral')).toMatchObject({ group: 'coral', habit: 'sessile', origin: 'base', lengthM: 0.22, depthM: [2, 18], healthStates: ['healthy', 'bleached', 'dead'] });
-    const at = S.ids.indexOf('orange_cup_coral');
+    const at = S.ids.indexOf('orange_cup_coral'); // allow-raw-slice: array indexOf
     expect(S.ids.slice(at + 1, at + 4)).toEqual(IDS);
     for (const id of IDS) {
       expect(S.ids.filter((x) => x === id)).toHaveLength(1);

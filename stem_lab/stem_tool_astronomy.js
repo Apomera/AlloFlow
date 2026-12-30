@@ -1724,7 +1724,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.cssText = 'width:100%;height:100%;display:block;touch-action:none;cursor:grab';
     host.appendChild(canvas);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
     var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(76, 1, 0.1, 900);
     var resources = new Set(), events = [], labels = [], stopped = false, lost = false, raf = 0;
     var model = null, elapsed = 0, lastTime = 0, onScreen = true, yaw = 0, pitch = 42, zoom = 1;
@@ -1846,8 +1846,30 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       ].join('\n')
     }));
     scene.add(new THREE.Points(starGeometry, starMaterial));
-    // Layered terrain and a pine silhouette anchor the observer beneath the sky.
-    var ground = new THREE.Mesh(own(new THREE.CircleGeometry(650, 96)), own(new THREE.MeshBasicMaterial({ color: 0x03070c })));
+    // Layered PBR terrain relief and a pine silhouette with subtle moonlight rim lighting.
+    if (typeof THREE.HemisphereLight === 'function') {
+      scene.add(new THREE.HemisphereLight(0x4a7ab5, 0x050912, 0.58));
+    }
+    if (typeof THREE.DirectionalLight === 'function') {
+      var moonRimLight = new THREE.DirectionalLight(0xa5d8ff, 0.56);
+      moonRimLight.position.set(-180, 95, -240);
+      scene.add(moonRimLight);
+    }
+    function makeNightHorizonMat(colorHex, emissiveHex, roughnessVal, extraOpts) {
+      if (typeof THREE.MeshStandardMaterial === 'function') {
+        return own(new THREE.MeshStandardMaterial(Object.assign({
+          color: colorHex,
+          emissive: emissiveHex,
+          emissiveIntensity: 0.34,
+          roughness: roughnessVal,
+          metalness: 0.06
+        }, extraOpts || {})));
+      }
+      return own(new THREE.MeshBasicMaterial(Object.assign({ color: colorHex }, extraOpts || {})));
+    }
+    var groundGeo = own(new THREE.CircleGeometry(650, 96));
+    if (typeof groundGeo.computeVertexNormals === 'function') groundGeo.computeVertexNormals();
+    var ground = new THREE.Mesh(groundGeo, makeNightHorizonMat(0x050b14, 0x02050a, 0.96));
     ground.rotation.x = -Math.PI / 2; ground.position.y = -3; scene.add(ground);
     for (var layer = 0; layer < 3; layer++) {
       var ridge = [], radius = 210 + layer * 75;
@@ -1859,7 +1881,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         ridge.push(x1,-4,z1,x1,y1,z1,x2,y2,z2,x1,-4,z1,x2,y2,z2,x2,-4,z2);
       }
       var rg = own(new THREE.BufferGeometry()); rg.setAttribute('position', new THREE.Float32BufferAttribute(ridge, 3));
-      scene.add(new THREE.Mesh(rg, own(new THREE.MeshBasicMaterial({ color: [0x050b13,0x0b1625,0x142237][layer], side: THREE.DoubleSide }))));
+      if (typeof rg.computeVertexNormals === 'function') rg.computeVertexNormals();
+      var ridgeColor = [0x091322, 0x101e33, 0x1a2c47][layer];
+      var ridgeEmissive = [0x03070e, 0x060f1d, 0x0b182c][layer];
+      scene.add(new THREE.Mesh(rg, makeNightHorizonMat(ridgeColor, ridgeEmissive, 0.92 - layer * 0.05, { side: THREE.DoubleSide })));
     }
     var trees = [];
     for (var ti = 0; ti < 150; ti++) {
@@ -1872,7 +1897,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       }
     }
     var treeGeometry = own(new THREE.BufferGeometry()); treeGeometry.setAttribute('position', new THREE.Float32BufferAttribute(trees, 3));
-    scene.add(new THREE.Mesh(treeGeometry, own(new THREE.MeshBasicMaterial({ color: 0x02060b, side: THREE.DoubleSide }))));
+    if (typeof treeGeometry.computeVertexNormals === 'function') treeGeometry.computeVertexNormals();
+    scene.add(new THREE.Mesh(treeGeometry, makeNightHorizonMat(0x040b14, 0x02050a, 0.94, { side: THREE.DoubleSide })));
     var glowCanvas = document.createElement('canvas'); glowCanvas.setAttribute('aria-hidden', 'true'); glowCanvas.width = glowCanvas.height = 64;
     var ctx = glowCanvas.getContext('2d'), gradient = ctx.createRadialGradient(32,32,0,32,32,32);
     gradient.addColorStop(0, 'rgba(255,255,255,1)'); gradient.addColorStop(.1,'rgba(235,250,255,.95)'); gradient.addColorStop(.3,'rgba(114,210,255,.3)'); gradient.addColorStop(1,'rgba(90,180,255,0)');
@@ -2005,27 +2031,29 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return null;
   }
 
-  // A stable panel resets its own scroll only when the section changes.
-  // Links inside the old content hand focus to the new panel; navigation
-  // controls outside it keep their focus for consecutive section changes.
+  // The host keys the entire plug-in by section. Keep a one-use focus request
+  // on the enclosing lab so the new panel can recover it after a remount.
+  var sectionFocus = new WeakMap();
+  function sectionOwner(root) {
+    return root.closest('[data-stem-lab]') || root.parentElement || root;
+  }
   function AstronomySectionPanel(props) {
     var React = props.React, panel = React.useRef(null);
     React.useEffect(function() {
       var node = panel.current;
       if (!node) return;
       node.scrollTop = 0;
-      var targetId = node.dataset.sectionTarget;
-      delete node.dataset.sectionTarget;
-      var target = targetId ? document.getElementById(targetId) : null;
-      if (target && node.contains(target)) {
-        delete node.dataset.focusNewSection;
-        target.focus({ preventScroll: true });
+      var root = node.closest('.selh-astronomy'), owner = sectionOwner(root);
+      var request = sectionFocus.get(owner);
+      sectionFocus.delete(owner);
+      if (!request || request.section !== props.sectionId) return;
+      // Never steal focus if the user has already moved on.
+      var current = document.activeElement;
+      if (current !== document.body && current !== owner && current !== request.origin) return;
+      var target = root.querySelector('#' + request.target) || node;
+      target.focus({ preventScroll: true });
+      if (target !== node && node.contains(target) && typeof target.scrollIntoView === 'function') {
         target.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'auto' });
-        return;
-      }
-      if (node.dataset.focusNewSection === 'true') {
-        delete node.dataset.focusNewSection;
-        node.focus({ preventScroll: true });
       }
     }, [props.sectionId]);
     return React.createElement('div', {
@@ -2193,31 +2221,193 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return { maxAlt: Math.round(maxAlt), circumpolar: circumpolar, view: maxAlt <= 0 ? 'never' : maxAlt < 20 ? 'low' : maxAlt < 45 ? 'fair' : 'high' };
   }
   if (window.__alloAstroPure) Object.assign(window.__alloAstroPure, { seasonalSky: seasonalSky, isMaineLocation: isMaineLocation, meteorRadiantView: meteorRadiantView });
+  // Keep the selected section fully visible without scrolling the surrounding lab.
+  function AstronomyTabRail(props) {
+    var React = props.React, h = React.createElement, holder = React.useRef(null);
+    var state = React.useState(0), edges = state[0], setEdges = state[1];
+    React.useEffect(function() {
+      var strip = holder.current && holder.current.querySelector('[role="tablist"]');
+      if (!strip) return;
+      function measure() {
+        var distance = Math.abs(strip.scrollLeft), remaining = strip.scrollWidth - strip.clientWidth - distance;
+        setEdges((distance > 1 ? 1 : 0) | (remaining > 1 ? 2 : 0));
+      }
+      function reveal() {
+        var active = strip.querySelector('[aria-selected="true"]');
+        if (active && strip.clientWidth) {
+          var view = strip.getBoundingClientRect(), tab = active.getBoundingClientRect();
+          if (tab.left < view.left + 12) strip.scrollLeft += tab.left - view.left - 12;
+          else if (tab.right > view.right - 12) strip.scrollLeft += tab.right - view.right + 12;
+        }
+        measure();
+      }
+      reveal();
+      var observer = typeof ResizeObserver === 'function' ? new ResizeObserver(reveal) : null;
+      if (observer) observer.observe(strip);
+      else window.addEventListener('resize', reveal);
+      strip.addEventListener('scroll', measure, { passive: true });
+      return function() {
+        strip.removeEventListener('scroll', measure);
+        if (observer) observer.disconnect();
+        else window.removeEventListener('resize', reveal);
+      };
+    }, [props.active]);
+    function scrollButton(forward) {
+      var enabled = !!(edges & (forward ? 2 : 1));
+      return h('button', {
+        type: 'button', 'aria-disabled': !enabled, tabIndex: enabled ? 0 : -1,
+        className: 'astr-focus astr-rail-scroll', 'aria-controls': 'astronomy-tabs',
+        'aria-label': forward ? props.next : props.previous,
+        onClick: function() {
+          if (!enabled) return;
+          var strip = holder.current.querySelector('[role="tablist"]');
+          var dir = getComputedStyle(strip).direction === 'rtl' ? -1 : 1;
+          strip.scrollLeft += (forward ? 1 : -1) * dir * Math.max(120, strip.clientWidth - 150);
+        }
+      }, h('svg', { width: 20, height: 20, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': 'true' },
+        h('path', { d: forward ? 'M7 4L13 10L7 16' : 'M13 4L7 10L13 16', stroke: 'currentColor', strokeWidth: 2.1, strokeLinecap: 'round', strokeLinejoin: 'round' })));
+    }
+    return h('div', { ref: holder, className: 'astr-rail', 'data-edges': edges },
+      scrollButton(false), props.children, scrollButton(true));
+  }
+
   // Header chip: says which place and sky darkness every section is using, and
   // opens the one chooser for both. No device location is ever requested.
   function AstronomySkyChip(props) {
     var React = props.React, h = React.createElement, t = props.t;
     var openState = React.useState(false), open = openState[0], setOpen = openState[1];
+    var trigger = React.useRef(null);
+    function closeSky() {
+      setOpen(false);
+      if (trigger.current) trigger.current.focus();
+    }
+    function escapeSky(event) {
+      if (!open || event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.keyCode === 229 || (event.nativeEvent && event.nativeEvent.isComposing)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeSky();
+    }
     var dark = props.bortle, darkInfo = props.bortleList.find(function(b) { return b.class === dark; }) || { name: '' };
     var fieldStyle = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 700, color: '#e2e8f0', flex: '1 1 200px', minWidth: 0 };
     var selectStyle = { minHeight: 44, minWidth: 0, maxWidth: '100%', padding: '7px 9px', borderRadius: 8, border: '1px solid #64748b', background: props.contrast ? '#000' : '#0f172a', color: '#f8fafc', fontSize: 13 };
     return h(React.Fragment, null,
-      h('button', { type: 'button', id: 'astronomy-your-sky', className: 'astr-focus astr-btn', 'aria-expanded': open, 'aria-controls': 'astronomy-your-sky-panel',
-        onClick: function() { setOpen(!open); },
-        style: { minHeight: 44, maxWidth: '100%', padding: '6px 12px', borderRadius: 999, border: '1px solid ' + (props.contrast ? '#fbbf24' : '#67e8f9'), background: props.contrast ? '#000' : '#0f172a', color: props.contrast ? '#fff' : '#a5f3fc', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', textAlign: 'left', lineHeight: 1.4 } },
-        h('span', { 'aria-hidden': 'true' }, '📍 '),
-        h('span', { 'data-astronomy-your-sky': 'summary' }, t('stem.astronomy.your_sky', 'Your sky') + ': ' + props.placeName + ' · ' + t('stem.astronomy.your_sky_bortle', 'Bortle') + ' ' + dark + (darkInfo.name ? ' (' + darkInfo.name + ')' : ''))),
+      h('button', { type: 'button', ref: trigger, id: 'astronomy-your-sky', className: 'astr-focus astr-btn astr-place', 'aria-expanded': open, 'aria-controls': open ? 'astronomy-your-sky-panel' : undefined,
+        onClick: function() { setOpen(!open); }, onKeyDown: escapeSky },
+        h('svg', { 'aria-hidden': 'true', width: 18, height: 18, viewBox: '0 0 24 24', stroke: 'currentColor', strokeWidth: 1.8, fill: 'none' },
+          h('path', { d: 'M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 0 1 16 0Z' }), h('circle', { cx: 12, cy: 10, r: 3 })),
+        h('span', { 'data-astronomy-your-sky': 'summary' }, t('stem.astronomy.your_sky', 'Your sky'),
+          h('span', { className: 'astr-place-name' }, ': ' + props.placeName),
+          h('span', { className: 'astr-sr-only' }, ' · ' + t('stem.astronomy.your_sky_bortle', 'Bortle') + ' ' + dark + (darkInfo.name ? ' (' + darkInfo.name + ')' : ''))),
+        h('svg', { 'aria-hidden': 'true', width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none' },
+          h('path', { d: open ? 'M2 9L7 4L12 9' : 'M2 5L7 10L12 5', stroke: 'currentColor', strokeWidth: 1.7 }))),
       open ? h('div', { id: 'astronomy-your-sky-panel', role: 'group', 'aria-label': t('stem.astronomy.your_sky_panel', 'Your place and sky darkness'),
+        className: 'astr-place-panel', onKeyDown: escapeSky,
+        onClick: function(event) { if (event.target.closest && event.target.closest('.astr-starter-chip')) closeSky(); },
         style: { flexBasis: '100%', display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'end', padding: 12, borderRadius: 12, border: '1px solid ' + (props.contrast ? '#fbbf24' : '#334155'), background: props.contrast ? '#000' : '#0b1220' } },
         h('label', { style: fieldStyle }, t('stem.astronomy.your_sky_place', 'Place'),
-          h('select', { id: 'astronomy-your-sky-place', className: 'astr-focus', value: props.siteId, style: selectStyle, onChange: function(e) { props.onPlace(e.target.value); } },
+          h('select', { id: 'astronomy-your-sky-place', 'aria-label': t('stem.astronomy.your_sky_place', 'Place'), className: 'astr-focus', value: props.siteId, style: selectStyle, onChange: function(e) { props.onPlace(e.target.value); } },
             props.sites.map(function(site) { return h('option', { key: site.id, value: site.id }, site.id === 'custom' ? t('stem.astronomy.obs_custom_site', 'Custom coordinates') : site.name); }))),
         h('label', { style: fieldStyle }, t('stem.astronomy.your_sky_darkness', 'Sky darkness'),
-          h('select', { id: 'astronomy-your-sky-darkness', className: 'astr-focus', value: dark, style: selectStyle, onChange: function(e) { props.onDark(Number(e.target.value)); } },
+          h('select', { id: 'astronomy-your-sky-darkness', 'aria-label': t('stem.astronomy.your_sky_darkness', 'Sky darkness'), className: 'astr-focus', value: dark, style: selectStyle, onChange: function(e) { props.onDark(Number(e.target.value)); } },
             props.bortleList.map(function(b) { return h('option', { key: b.class, value: b.class }, 'Bortle ' + b.class + ' — ' + b.name); }))),
+        props.siteId === 'custom' ? props.renderCoordinates(fieldStyle, selectStyle) : null,
         h('p', { style: { flexBasis: '100%', margin: 0, fontSize: 12, lineHeight: 1.6, color: '#cbd5e1' } },
-          t('stem.astronomy.your_sky_note', 'Every section uses this place and sky darkness. Your device location is never read.') + (props.siteId === 'custom' ? ' ' + t('stem.astronomy.your_sky_custom_hint', 'Enter the latitude and longitude in the 3D Observatory.') : ''))) : null);
+          t('stem.astronomy.your_sky_note', 'Every section uses this place and sky darkness. Your device location is never read.')),
+        h('button', { type: 'button', className: 'astr-btn astr-focus astr-finder-action', onClick: closeSky }, t('stem.astronomy.finder_done', 'Done')),
+        props.renderDetails()) : null);
   }
+  // An overhead projection of the same coordinates as the evening plan.
+  // Draw only catalog objects. The selected object's path is sampled every five minutes.
+  function eveningChart(h, sky, trail, selected, contrast, title, field) {
+    var cx = 180, cy = 172, radius = 140, accent = contrast ? '#ffff00' : '#ffd588';
+    var starPoints = {}, lines = [], ticks = [], icons = [], path = '', above = false;
+    function point(az, r) {
+      return [+(cx - r * sind(az)).toFixed(2), +(cy - r * cosd(az)).toFixed(2)];
+    }
+    function project(body) { return point(body.az, radius * (90 - body.alt) / 90); }
+    function dot(key, p, r, fill, attrs) {
+      return h('circle', Object.assign({ key: key, cx: p[0], cy: p[1], r: r, fill: fill }, attrs));
+    }
+    for (var a = 0; a < 360; a += 5) {
+      var major = a % 30 === 0;
+      ticks.push('M' + point(a, radius + 3) + 'L' + point(a, radius + (major ? 10 : 5)));
+    }
+    sky.stars.forEach(function(star) {
+      if (star.alt <= 0) return;
+      var p = starPoints[star.name] = project(star);
+      var size = Math.max(1.1, 2.8 - star.mag * 0.52);
+      var rgb = bvToRgb(BRIGHT_STAR_BV[star.name]);
+      var tint = contrast ? '#fff' : 'rgb(' + rgb.map(function(v) { return Math.round(255 * v); }).join(',') + ')';
+      if (star.mag < 1 && !contrast) icons.push(dot('glow-' + star.name, p, size * 3, 'url(#astr-finder-glow)'));
+      icons.push(dot(star.name, p, size, tint));
+    });
+    SKY_CONSTELLATION_LINES.forEach(function(guide) {
+      guide.edges.forEach(function(edge) {
+        if (starPoints[edge[0]] && starPoints[edge[1]]) lines.push('M' + starPoints[edge[0]] + 'L' + starPoints[edge[1]]);
+      });
+    });
+    sky.planets.forEach(function(body) {
+      if (body.alt <= 0) return;
+      var p = project(body);
+      if (!contrast) icons.push(dot('halo-' + body.id, p, 12, 'url(#astr-finder-glow)'));
+      icons.push(dot(body.id, p, 4.3, contrast ? '#000' : body.color, { stroke: '#fff', strokeWidth: 1.2 }));
+    });
+    if (sky.moon.alt > 0) {
+      var m = project(sky.moon), illumination = sky.moon.phase.illum;
+      var term = (1 - 2 * illumination) * 6;
+      icons.push(h('g', { key: 'moon', transform: 'translate(' + m + ') scale(' + (sky.moon.phase.waxing ? 1 : -1) + ' 1)' },
+        dot('disk', [0, 0], 6, contrast ? '#000' : '#203960', { stroke: '#fff', strokeWidth: 1 }),
+        h('path', { d: 'M0 -6A6 6 0 0 1 0 6A' + Math.abs(term) + ' 6 0 0 ' + (term < 0 ? 1 : 0) + ' 0 -6Z', fill: '#fff9da' })));
+    }
+    var markers = [];
+    trail.forEach(function(body, i) {
+      if (!body || body.alt <= 0) { above = false; return; }
+      var p = project(body);
+      path += (above ? 'L' : 'M') + p;
+      above = true;
+      if (i % 12 === 0) markers.push(dot('time-' + i, p, 3.2, '#071024', { stroke: accent, strokeWidth: 1.8 }));
+    });
+    var reticle = null;
+    if (selected && selected.alt > 0) {
+      var p = project(selected), x = p[0], y = p[1];
+      var hand = x > cx ? -1 : 1, up = y > cy ? -1 : 1;
+      // Lead inward, farther near north/south so the numbers clear the compass.
+      var lx = x + hand * 23, ly = y + up * (19 + Math.max(0, Math.abs(cy - y) - 90) * .4);
+      var distance = radius * (90 - selected.alt) / 90;
+      reticle = h('g', { 'data-finder-ring': 'true' },
+        h('path', { d: 'M' + point(selected.az - 5, radius) + 'A140 140 0 0 0 ' + point(selected.az + 5, radius), stroke: accent, strokeWidth: 4, fill: 'none', strokeLinecap: 'round' }),
+        distance < radius - 15 ? h('path', { d: 'M' + point(selected.az, distance + 12) + 'L' + point(selected.az, radius), stroke: accent, strokeWidth: 1.2, opacity: .6 }) : null,
+        dot('outer', p, 11, 'none', { stroke: '#081123', strokeWidth: 4 }),
+        dot('ring', p, 11, 'none', { stroke: accent, strokeWidth: 2.4 }),
+        h('path', { d: 'M' + (x + hand * 8) + ' ' + (y + up * 8) + 'L' + (lx - hand * 4) + ' ' + ly, stroke: accent, strokeWidth: 1.5, fill: 'none' }),
+        h('text', { x: lx, y: ly + 5, textAnchor: hand > 0 ? 'start' : 'end', fill: accent, stroke: '#081123', strokeWidth: 4, paintOrder: 'stroke', fontSize: 17, fontWeight: 750, direction: 'ltr' },
+          compassPoint(selected.az) + ' · ' + Math.round(selected.alt) + '°'));
+    }
+    return h('svg', { role: 'img', className: 'astr-finder-chart', viewBox: '0 0 360 344',
+      'aria-labelledby': 'astronomy-start-chart-title', 'aria-describedby': 'astronomy-start-chart-desc' },
+      h('title', { id: 'astronomy-start-chart-title' }, title),
+      h('defs', null,
+        h('clipPath', { id: 'astr-finder-clip' }, h('circle', { cx: cx, cy: cy, r: radius - 1 })),
+        h('radialGradient', { id: 'astr-finder-dome' },
+          h('stop', { offset: 0, stopColor: '#050d22' }), h('stop', { offset: .65, stopColor: '#0d2244' }),
+          h('stop', { offset: 1, stopColor: sky.sun.alt > -6 ? '#476b89' : '#1c4360' })),
+        h('radialGradient', { id: 'astr-finder-glow' },
+          h('stop', { offset: 0, stopColor: '#e0f2fe', stopOpacity: .65 }),
+          h('stop', { offset: 1, stopColor: '#7dd3fc', stopOpacity: 0 }))),
+      dot('dome', [cx, cy], radius, contrast ? '#000' : 'url(#astr-finder-dome)', { stroke: contrast ? '#fff' : '#90c6e6', strokeWidth: 1.5 }),
+      field,
+      h('path', { d: ticks.join(''), stroke: contrast ? '#fff' : '#79aac6', strokeWidth: 1.25 }),
+      h('g', { stroke: contrast ? '#bbb' : '#477895', fill: 'none', strokeDasharray: '3 6' },
+        h('circle', { cx: cx, cy: cy, r: radius / 3 }), h('circle', { cx: cx, cy: cy, r: 2 * radius / 3 }),
+        h('path', { d: 'M40 172H320M180 32V312' })),
+      h('path', { d: lines.join(''), stroke: contrast ? '#9ff' : '#74a8e4', strokeWidth: 1.25, fill: 'none' }),
+      h('path', { d: path, 'data-finder-track': 'true', fill: 'none', stroke: accent, strokeWidth: 2.5, strokeDasharray: '2 5', strokeLinecap: 'round' }),
+      markers, icons, reticle,
+      [['N',180,16], ['E',15,178], ['S',180,341], ['W',345,178]].map(function(c) {
+        return h('text', { key: c[0], x: c[1], y: c[2], fill: contrast ? '#fff' : '#d7edff', textAnchor: 'middle', fontSize: 17, fontWeight: 750 }, c[0]);
+      }));
+  }
+
   var OBSERVATORY_RATES = [
     { id: '1m', msPerSecond: 60000 }, { id: '10m', msPerSecond: 600000 },
     { id: '1h', msPerSecond: 3600000 }, { id: '1d', msPerSecond: 86400000 }
@@ -2377,6 +2567,33 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { setDraft(String(props.value)); setError(false); } } }),
       h('span', { id: props.id + '-help', role: error ? 'alert' : undefined, style: { fontSize: 11, color: error ? '#fda4af' : '#94a3b8' } },
         error ? t('stem.astronomy.obs_coordinate_error', 'Enter a number in this range; the sky keeps the last valid position.') + ' ' + props.min + ' … ' + props.max + '°' : props.hint));
+  }
+  // Keep the same coordinate validation in the small place chooser and the 3D controls.
+  function SiteCoordinates(props) {
+    var h = props.React.createElement, t = props.t;
+    var common = { React: props.React, t: t, inputStyle: props.inputStyle, fieldStyle: props.fieldStyle };
+    return h(props.React.Fragment, null,
+      h(ObservatoryCoordinateField, Object.assign({}, common, {
+        id: props.prefix + '-latitude', label: t('stem.astronomy.obs_latitude', 'Latitude (°, north positive)'),
+        min: -89.9, max: 89.9, value: props.place.lat, hint: t('stem.astronomy.obs_latitude_hint', 'North + · South − · −89.9° to +89.9°'),
+        onChange: function(value) { props.update({ obsLat: value }); }
+      })),
+      h(ObservatoryCoordinateField, Object.assign({}, common, {
+        id: props.prefix + '-longitude', label: t('stem.astronomy.obs_longitude', 'Longitude (°, east positive)'),
+        min: -180, max: 180, value: props.place.lon, hint: t('stem.astronomy.obs_longitude_hint', 'East + · West − · −180° to +180°'),
+        onChange: function(value) { props.update({ obsLon: value }); }
+      })));
+  }
+  function siteZones(place) {
+    var zones = [];
+    [place.timeZone, browserTimeZone(), 'UTC'].concat(OBSERVATORY_SITES.map(function(s) { return s.timeZone; })).forEach(function(z) {
+      if (z && zones.indexOf(z) === -1 && validTimeZone(z)) zones.push(z);
+    });
+    if (place.custom && typeof Intl !== 'undefined' && typeof Intl.supportedValuesOf === 'function') {
+      try { zones = Array.from(new Set(zones.concat(Intl.supportedValuesOf('timeZone')))); } catch (_) {}
+    }
+    // A stable order lets arrow keys move through a controlled native select.
+    return zones.sort();
   }
   function ObservatoryClockFields(props) {
     var React = props.React, h = React.createElement, t = props.t;
@@ -2901,7 +3118,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     React.useEffect(function() {
       var cancelled = false;
       setLoading(true);
-      loadObservatoryCatalog().then(function(cat) { if (!cancelled) { setCatalog(cat); setLoading(false); } });
+      // A quick tab change can dispose this view before the request starts.
+      // Avoid creating a shared request and timeout for an abandoned mount.
+      Promise.resolve().then(function() {
+        if (!cancelled) return loadObservatoryCatalog();
+      }).then(function(cat) {
+        if (!cancelled) { setCatalog(cat); setLoading(false); }
+      });
       return function() { cancelled = true; };
     }, [retry]);
     React.useEffect(function() {
@@ -3633,9 +3856,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   if (window.__alloAstroPure) Object.assign(window.__alloAstroPure, { tonightPlan: tonightPlan, skyTurnChallenge: skyTurnChallenge, SKY_TURN_HOURS: SKY_TURN_HOURS, laterTonight: laterTonight, friendlyDay: friendlyDay, nextMoonPhases: nextMoonPhases, nextMeteorShower: nextMeteorShower, eveningInstant: eveningInstant, compassPoint: compassPoint, METEOR_PEAK_DAYS: METEOR_PEAK_DAYS });
   function copyPlainText(text) {
     var fallbackCopy = function() {
+      var prevFocus = document.activeElement;
       var area = document.createElement('textarea'); area.value = text; area.setAttribute('readonly', ''); area.style.cssText = 'position:fixed;left:-9999px;top:0';
       document.body.appendChild(area); area.select();
-      var ok = false; try { ok = document.execCommand('copy'); } catch (_) { ok = false; } finally { area.remove(); }
+      var ok = false; try { ok = document.execCommand('copy'); } catch (_) { ok = false; } finally { area.remove(); if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} } }
       if (!ok) throw new Error('copy unavailable');
     };
     return Promise.resolve().then(function() {
@@ -3749,7 +3973,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.cssText = 'width:100%;height:100%;display:block;touch-action:none;cursor:grab';
     host.appendChild(canvas);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
     var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(70, 1, 0.1, 1500);
     var resources = new Set(), events = [], labelPool = [], stopped = false, lost = false, raf = 0;
     var model = null, elapsed = 0, lastTime = 0, onScreen = true, yaw = 180, pitch = 30, zoom = 1, width = 1, height = 1, liveTimer = 0, lastLiveUtc = 0;
@@ -4120,7 +4344,27 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         curtain.material.uniforms.intensity.value = (0.35 + info.level * 0.09) * current.dark * (info.overhead ? 1.1 : Math.min(1, 0.35 + info.topElevationDeg / 12));
       });
     }
-    // Landscapes are representative silhouettes, not surveys of the chosen place.
+    // Landscapes are representative PBR silhouettes under subtle moonlight rim lighting.
+    if (typeof THREE.HemisphereLight === 'function') {
+      scene.add(new THREE.HemisphereLight(0x3f6fa6, 0x050912, 0.48));
+    }
+    if (typeof THREE.DirectionalLight === 'function') {
+      var obsMoonRim = new THREE.DirectionalLight(0xa5d8ff, 0.44);
+      obsMoonRim.position.set(-220, 110, -260);
+      scene.add(obsMoonRim);
+    }
+    function makeObsHorizonMat(colorHex, roughnessVal, extraOpts) {
+      if (typeof THREE.MeshStandardMaterial === 'function') {
+        return own(new THREE.MeshStandardMaterial(Object.assign({
+          color: colorHex,
+          emissive: colorHex,
+          emissiveIntensity: 0.42,
+          roughness: roughnessVal,
+          metalness: 0.05
+        }, extraOpts || {})));
+      }
+      return own(new THREE.MeshBasicMaterial(Object.assign({ color: colorHex }, extraOpts || {})));
+    }
     function ridge(radius, baseHeight, amplitude, color, seedOffset, sharp) {
       var pts = [], steps = 240;
       function elevation(a) {
@@ -4134,7 +4378,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         pts.push(x1, -16, z1, x1, y1, z1, x2, y2, z2, x1, -16, z1, x2, y2, z2, x2, -16, z2);
       }
       var geometry = own(new THREE.BufferGeometry()); geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-      var mesh = new THREE.Mesh(geometry, own(new THREE.MeshBasicMaterial({ color: color, side: THREE.DoubleSide })));
+      if (typeof geometry.computeVertexNormals === 'function') geometry.computeVertexNormals();
+      var mesh = new THREE.Mesh(geometry, makeObsHorizonMat(color, 0.90, { side: THREE.DoubleSide }));
       envGroup.add(mesh); return mesh;
     }
     function trees(count, radius, minHeight, maxHeight, color, skipCenterAz, skipSpan) {
@@ -4168,7 +4413,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         if (item.material && item.material !== waterMaterial && resources.has(item.material)) { item.material.dispose(); resources.delete(item.material); }
       });
       var groundColor = { lake: 0x04080d, forest: 0x03070b, coast: 0x0a0c10, desert: 0x160f0a, arctic: 0x1a2130 }[env] || 0x03070b;
-      var ground = new THREE.Mesh(own(new THREE.CircleGeometry(700, 96)), own(new THREE.MeshBasicMaterial({ color: groundColor })));
+      var obsGroundGeo = own(new THREE.CircleGeometry(700, 96));
+      if (typeof obsGroundGeo.computeVertexNormals === 'function') obsGroundGeo.computeVertexNormals();
+      var ground = new THREE.Mesh(obsGroundGeo, makeObsHorizonMat(groundColor, 0.96));
       // The observer stands on a low rise: water sits 12 units below eye level so reflections read as a surface.
       ground.rotation.x = -Math.PI / 2; ground.position.y = -13; envGroup.add(ground);
       var eqRad = equatorAz * D2R;
@@ -4768,25 +5015,30 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   function SkyCatalogField(props) {
     var React = props.React, h = React.createElement;
     var catalog = useObservatoryCatalog(React).catalog;
-    if (!catalog || !catalog.count) return null;
-    var horizon = catalogHorizon(catalog, props.lst, props.lat, props.d, 1, 0);
+    var horizon = React.useMemo(function() {
+      if (!catalog || !catalog.count || (catalog.fallback && props.finder)) return null;
+      return catalogHorizon(catalog, props.lst, props.lat, props.d, 1, 0);
+    }, [catalog, props.lst, props.lat, props.d, props.finder]);
+    if (!horizon) return null;
     var limit = props.limit, order = catalog.byMag, dots = [], drawn = 0;
     var max = props.max || 900;
     for (var k = 0; k < order.length && drawn < max; k++) {
       var i = order[k];
       if (horizon.alts[i] <= 0) continue;
       var mag = horizon.extMags[i];
-      if (mag > limit) continue;
+      // The finder is a position guide. Plot a faint reference field even at twilight.
+      if (mag > limit && !(props.finder && mag <= 4.5)) continue;
       var rp = props.R * (90 - horizon.alts[i]) / 90;
       var x = props.cx - rp * sind(horizon.azs[i]), y = props.cy - rp * cosd(horizon.azs[i]);
-      var vis = Math.max(0, Math.min(1, (limit - mag + 0.6) * 0.55));
+      var vis = Math.max(props.finder ? 0.46 : 0, Math.min(1, (limit - mag + 0.6) * 0.55));
       var starFill = catalog.ci ? starSpectralHex(catalog.ci[i]) : '#f8fafc';
       dots.push(h('circle', { key: 'cat' + i, cx: Number(x.toFixed(2)), cy: Number(y.toFixed(2)),
         r: Number(Math.max(0.36, 1.55 - mag * 0.2).toFixed(2)), fill: starFill,
         opacity: Number((vis * (props.dim ? 0.3 : 1) * 0.88).toFixed(3)) }));
       drawn++;
     }
-    return h('g', { 'data-sky-layer': 'catalog-stars', 'data-catalog-stars': String(drawn), 'aria-hidden': 'true', pointerEvents: 'none', clipPath: 'url(#astronomy-sky-dome-clip)' }, dots);
+    return h('g', { 'data-sky-layer': 'catalog-stars', 'data-catalog-stars': String(drawn), 'aria-hidden': 'true', pointerEvents: 'none',
+      clipPath: props.finder ? 'url(#astr-finder-clip)' : 'url(#astronomy-sky-dome-clip)' }, dots);
   }
   // Stable component: owns the WebGL lifecycle and catalog loading for the observatory.
   function ObservatoryView(props) {
@@ -6485,7 +6737,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-astronomy-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-astronomy-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"astronomy\"] :is(.astr-primary,.astr-meter>span,.selh-astronomy[data-astronomy-theme=contrast] .astr-meter>span,.selh-astronomy[data-astronomy-theme=contrast] .astr-primary):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"astronomy\"] [style]:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(165, 243, 252)\"],[style*=\"background-color: rgb(165, 243, 252)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(234, 179, 8)\"],[style*=\"background-color: rgb(234, 179, 8)\"],[style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"],[style*=\"background: rgb(250, 204, 21)\"],[style*=\"background-color: rgb(250, 204, 21)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(241, 245, 249)\"],[style*=\"background-color: rgb(241, 245, 249)\"],[style*=\"background: rgb(253, 230, 138)\"],[style*=\"background-color: rgb(253, 230, 138)\"],[style*=\"background: rgb(253, 186, 116)\"],[style*=\"background-color: rgb(253, 186, 116)\"],[style*=\"background: rgb(254, 252, 232)\"],[style*=\"background-color: rgb(254, 252, 232)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"astronomy\"] :is(.astr-primary,.selh-astronomy[data-astronomy-theme=contrast] .astr-primary){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"astronomy\"] [style]:is([style^=\"color: rgb(15, 23, 42)\"],[style*=\"; color: rgb(15, 23, 42)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(8, 47, 73)\"],[style*=\"; color: rgb(8, 47, 73)\"],[style^=\"color: rgb(2, 6, 23)\"],[style*=\"; color: rgb(2, 6, 23)\"],[style^=\"color: rgb(161, 98, 7)\"],[style*=\"; color: rgb(161, 98, 7)\"],[style^=\"color: rgb(127, 29, 29)\"],[style*=\"; color: rgb(127, 29, 29)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"astronomy\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(15, 23, 42)\"],[style*=\"; color: rgb(15, 23, 42)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(8, 47, 73)\"],[style*=\"; color: rgb(8, 47, 73)\"],[style^=\"color: rgb(2, 6, 23)\"],[style*=\"; color: rgb(2, 6, 23)\"],[style^=\"color: rgb(161, 98, 7)\"],[style*=\"; color: rgb(161, 98, 7)\"],[style^=\"color: rgb(127, 29, 29)\"],[style*=\"; color: rgb(127, 29, 29)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(165, 243, 252)\"],[style*=\"background-color: rgb(165, 243, 252)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(234, 179, 8)\"],[style*=\"background-color: rgb(234, 179, 8)\"],[style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"],[style*=\"background: rgb(250, 204, 21)\"],[style*=\"background-color: rgb(250, 204, 21)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(241, 245, 249)\"],[style*=\"background-color: rgb(241, 245, 249)\"],[style*=\"background: rgb(253, 230, 138)\"],[style*=\"background-color: rgb(253, 230, 138)\"],[style*=\"background: rgb(253, 186, 116)\"],[style*=\"background-color: rgb(253, 186, 116)\"],[style*=\"background: rgb(254, 252, 232)\"],[style*=\"background-color: rgb(254, 252, 232)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"astronomy\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(59, 130, 246)\"],[style*=\"background-color: rgb(59, 130, 246)\"],[style*=\"background: rgb(167, 139, 250)\"],[style*=\"background-color: rgb(167, 139, 250)\"],[style*=\"background: rgb(249, 115, 22)\"],[style*=\"background-color: rgb(249, 115, 22)\"],[style*=\"background: rgb(236, 72, 153)\"],[style*=\"background-color: rgb(236, 72, 153)\"],[style*=\"background: rgb(168, 85, 247)\"],[style*=\"background-color: rgb(168, 85, 247)\"],[style*=\"background: rgb(6, 182, 212)\"],[style*=\"background-color: rgb(6, 182, 212)\"],[style*=\"background: rgb(14, 165, 233)\"],[style*=\"background-color: rgb(14, 165, 233)\"],[style*=\"background: rgb(20, 184, 166)\"],[style*=\"background-color: rgb(20, 184, 166)\"],[style*=\"background: rgb(16, 185, 129)\"],[style*=\"background-color: rgb(16, 185, 129)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"astronomy\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"astronomy\"] :is(.astr-primary,.astr-meter>span,.selh-astronomy[data-astronomy-theme=contrast] .astr-meter>span,.selh-astronomy[data-astronomy-theme=contrast] .astr-primary):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"astronomy\"] [style]:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(165, 243, 252)\"],[style*=\"background-color: rgb(165, 243, 252)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(234, 179, 8)\"],[style*=\"background-color: rgb(234, 179, 8)\"],[style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"],[style*=\"background: rgb(250, 204, 21)\"],[style*=\"background-color: rgb(250, 204, 21)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(241, 245, 249)\"],[style*=\"background-color: rgb(241, 245, 249)\"],[style*=\"background: rgb(253, 230, 138)\"],[style*=\"background-color: rgb(253, 230, 138)\"],[style*=\"background: rgb(253, 186, 116)\"],[style*=\"background-color: rgb(253, 186, 116)\"],[style*=\"background: rgb(254, 252, 232)\"],[style*=\"background-color: rgb(254, 252, 232)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"astronomy\"] :is(.astr-primary,.selh-astronomy[data-astronomy-theme=contrast] .astr-primary){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"astronomy\"] [style]:is([style^=\"color: rgb(15, 23, 42)\"],[style*=\"; color: rgb(15, 23, 42)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(8, 47, 73)\"],[style*=\"; color: rgb(8, 47, 73)\"],[style^=\"color: rgb(2, 6, 23)\"],[style*=\"; color: rgb(2, 6, 23)\"],[style^=\"color: rgb(161, 98, 7)\"],[style*=\"; color: rgb(161, 98, 7)\"],[style^=\"color: rgb(127, 29, 29)\"],[style*=\"; color: rgb(127, 29, 29)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"astronomy\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(15, 23, 42)\"],[style*=\"; color: rgb(15, 23, 42)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(8, 47, 73)\"],[style*=\"; color: rgb(8, 47, 73)\"],[style^=\"color: rgb(2, 6, 23)\"],[style*=\"; color: rgb(2, 6, 23)\"],[style^=\"color: rgb(161, 98, 7)\"],[style*=\"; color: rgb(161, 98, 7)\"],[style^=\"color: rgb(127, 29, 29)\"],[style*=\"; color: rgb(127, 29, 29)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(165, 243, 252)\"],[style*=\"background-color: rgb(165, 243, 252)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(234, 179, 8)\"],[style*=\"background-color: rgb(234, 179, 8)\"],[style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"],[style*=\"background: rgb(250, 204, 21)\"],[style*=\"background-color: rgb(250, 204, 21)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(241, 245, 249)\"],[style*=\"background-color: rgb(241, 245, 249)\"],[style*=\"background: rgb(253, 230, 138)\"],[style*=\"background-color: rgb(253, 230, 138)\"],[style*=\"background: rgb(253, 186, 116)\"],[style*=\"background-color: rgb(253, 186, 116)\"],[style*=\"background: rgb(254, 252, 232)\"],[style*=\"background-color: rgb(254, 252, 232)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"astronomy\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(59, 130, 246)\"],[style*=\"background-color: rgb(59, 130, 246)\"],[style*=\"background: rgb(167, 139, 250)\"],[style*=\"background-color: rgb(167, 139, 250)\"],[style*=\"background: rgb(249, 115, 22)\"],[style*=\"background-color: rgb(249, 115, 22)\"],[style*=\"background: rgb(236, 72, 153)\"],[style*=\"background-color: rgb(236, 72, 153)\"],[style*=\"background: rgb(168, 85, 247)\"],[style*=\"background-color: rgb(168, 85, 247)\"],[style*=\"background: rgb(6, 182, 212)\"],[style*=\"background-color: rgb(6, 182, 212)\"],[style*=\"background: rgb(14, 165, 233)\"],[style*=\"background-color: rgb(14, 165, 233)\"],[style*=\"background: rgb(20, 184, 166)\"],[style*=\"background-color: rgb(20, 184, 166)\"],[style*=\"background: rgb(16, 185, 129)\"],[style*=\"background-color: rgb(16, 185, 129)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"astronomy\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -6508,11 +6760,44 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       '.selh-astronomy .astr-starter-chip:hover:not(:disabled) { background: rgba(67,56,202,0.46); border-color: #c7d2fe; color: #ffffff; }',
       '.selh-astronomy .astr-starter-chip[data-active="true"] { background: #4338ca; border-color: #c7d2fe; color: #ffffff; }',
       '.selh-astronomy .astr-starter-chip:focus-visible { outline: 2.5px solid #a5b4fc; outline-offset: 2px; }',
-      '.theme-contrast .selh-astronomy .astr-telemetry-ribbon, [data-astronomy-theme="contrast"] .astr-telemetry-ribbon { background: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast .selh-astronomy .astr-emblem-box, .theme-contrast .selh-astronomy .astr-subject-badge, .theme-contrast .selh-astronomy .astr-telemetry-pill, .theme-contrast .selh-astronomy .astr-ladder-schematic, [data-astronomy-theme="contrast"] .astr-emblem-box, [data-astronomy-theme="contrast"] .astr-subject-badge, [data-astronomy-theme="contrast"] .astr-telemetry-pill, [data-astronomy-theme="contrast"] .astr-ladder-schematic { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast .selh-astronomy .astr-starter-label, [data-astronomy-theme="contrast"] .astr-starter-label { color: #ffff00 !important; }',
-      '.theme-contrast .selh-astronomy .astr-starter-chip, [data-astronomy-theme="contrast"] .astr-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast .selh-astronomy .astr-starter-chip[data-active="true"], [data-astronomy-theme="contrast"] .astr-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }'
+      '.selh-astronomy{container:astr-surface / inline-size;width:100%;min-width:0;--astr-line:#52718e;--astr-blue:#a5f3fc;--astr-gold:#ffd588;--astr-base:#081326;--astr-muted:#bed1e7}',
+      '.selh-astronomy .astr-toolbar,.selh-astronomy .astr-brand,.selh-astronomy .astr-place,.selh-astronomy .astr-section-picker{display:flex;align-items:center;gap:8px;min-width:0}',
+      '.selh-astronomy .astr-toolbar{flex-wrap:wrap;justify-content:space-between;padding:9px 14px;background:var(--astr-base);border-bottom:1px solid #273c57;flex:none}',
+      '.selh-astronomy #astronomy-sections,.selh-astronomy #astronomy-your-sky-panel select,.selh-astronomy[data-astronomy-theme=contrast] select,.theme-contrast [data-stem-tool-shell=astronomy] .selh-astronomy select{background-image:none!important;appearance:auto!important;color-scheme:dark}',
+      '.selh-astronomy .astr-place-panel :is(select,input){font-size:16px!important;white-space:nowrap}.selh-astronomy .astr-place-panel label{font-size:14px!important}.selh-astronomy .astr-place-panel{scroll-padding:8px;scrollbar-color:#91adc9 #152338}',
+      '.selh-astronomy .astr-rail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px;padding-inline:7px;flex:none;background:var(--allo-stem-deeper,#0a0e1a)}.selh-astronomy .astr-rail[data-edges="0"]{grid-template-columns:minmax(0,1fr)}',
+      '.selh-astronomy .astr-rail-scroll{display:grid;place-items:center;width:44px;height:44px;cursor:pointer;border-radius:9px;background:var(--astr-base);color:var(--astr-blue);border:1px solid var(--astr-line)}.selh-astronomy .astr-rail-scroll[aria-disabled=true]{cursor:default;opacity:.38}.selh-astronomy .astr-rail-scroll:dir(rtl) svg{transform:scaleX(-1)}',
+      '.selh-astronomy .astr-rail[data-edges="0"] .astr-rail-scroll{display:none}.selh-astronomy .astr-rail .astr-tabs{mask-image:linear-gradient(to right,transparent,black 11px,black calc(100% - 11px),transparent);min-width:0}.selh-astronomy .astr-tabs button{flex:none}',
+      '@container astr-surface (max-width:760px){.selh-astronomy .astr-rail{display:none}}',
+      '.selh-astronomy .astr-brand{margin-inline-end:auto}.selh-astronomy .astr-brand button{min-width:44px}',
+      '.selh-astronomy .astr-place,.selh-astronomy .astr-section-picker select{border:1px solid var(--astr-line);background:#101f35;border-radius:9px;min-height:44px;max-width:100%;min-width:0;padding:7px 11px;font-size:14px;line-height:1.4;font-weight:650;color:var(--astr-blue);cursor:pointer}',
+      '.selh-astronomy .astr-place{justify-content:center;text-align:start;overflow-wrap:anywhere}.selh-astronomy .astr-place svg{flex:none}',
+      '.selh-astronomy .astr-section-picker{color:var(--astr-muted);font-size:13px}.selh-astronomy .astr-section-picker select{color:#f8fafc}',
+      '.selh-astronomy .astr-place-panel{order:3;width:100%;min-width:0;max-height:min(47vh,380px);overflow:auto}.selh-astronomy .astr-telemetry-ribbon{width:100%;border-radius:8px}',
+      '.selh-astronomy .astr-telemetry-pill{white-space:normal;overflow-wrap:anywhere;font-size:13px}.selh-astronomy .astr-starter-bar summary{list-style-position:inside!important;min-height:44px;padding:10px 0}',
+      '.selh-astronomy .astr-tabs{padding:6px 10px!important;scrollbar-width:thin;scrollbar-color:#52718e transparent}.selh-astronomy .astr-tabs button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--astr-blue);color:var(--astr-blue)!important}',
+      '.selh-astronomy .astr-tonight{padding:14px;min-width:0}.selh-astronomy .astr-finder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"heading visual" "pick visual" "reading visual" "time visual" "launch visual";column-gap:18px;row-gap:16px;align-items:center;align-content:center;grid-template-rows:1fr auto auto auto 1fr;padding:20px clamp(20px,4cqi,54px);background:radial-gradient(ellipse at 80% 30%,#182f51 0,transparent 62%),linear-gradient(130deg,#112541,#071125 60%);border:1px solid #324d6e;border-radius:18px;overflow-wrap:anywhere;color:#f8fafc}',
+      '.selh-astronomy .astr-finder>*{min-width:0}.selh-astronomy .astr-finder-heading{grid-area:heading;align-self:end}.selh-astronomy .astr-finder-location,.selh-astronomy .astr-finder-clock{color:var(--astr-blue);font-size:14px;font-weight:650;line-height:1.5}',
+      '.selh-astronomy .astr-finder h2{color:#fff;font-size:clamp(29px,4cqi,46px);font-weight:720;line-height:1.13;letter-spacing:-.035em;margin:4px 0 0}',
+      '.selh-astronomy .astr-targets,.selh-astronomy .astr-times,.selh-astronomy .astr-finder-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:stretch}.selh-astronomy .astr-targets{grid-area:pick}',
+      '.selh-astronomy :is(.astr-targets,.astr-times) button,.selh-astronomy .astr-finder-action{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;border:1px solid var(--astr-line);border-radius:10px;padding:8px 13px;font-size:14px;line-height:1.35;cursor:pointer;font-weight:650;background:#0a192d;color:#edf6ff;overflow-wrap:anywhere}',
+      '.selh-astronomy .astr-targets button{border-radius:24px}.selh-astronomy .astr-targets button>span{display:flex;align-items:center;gap:8px;min-width:0}.selh-astronomy .astr-targets button[aria-pressed=true]{background:#342a24;color:var(--astr-gold);border-color:var(--astr-gold)}',
+      '.selh-astronomy .astr-target-dot{flex:none;width:13px;height:13px;border:1.5px solid currentColor;border-radius:50%}.selh-astronomy [aria-pressed=true] .astr-target-dot{box-shadow:inset 0 0 0 2px #342a24;background:currentColor}',
+      '.selh-astronomy .astr-finder-visual{grid-area:visual;text-align:center;margin:0}.selh-astronomy .astr-finder-chart{display:block;width:100%;max-width:425px;height:auto;margin:0 auto;forced-color-adjust:none}.selh-astronomy .astr-finder-visual figcaption{max-width:370px;margin:8px auto 0;color:var(--astr-muted);font-size:13px;line-height:1.5;text-wrap:pretty}',
+      '.selh-astronomy .astr-finder-reading{grid-area:reading}.selh-astronomy .astr-finder-reading strong{display:block;color:#f8fafc;font-weight:560;font-size:clamp(16px,1.75cqi,21px);line-height:1.45;margin-top:2px}.selh-astronomy .astr-finder-clock{font-variant-numeric:tabular-nums;color:var(--astr-gold)}',
+      '.selh-astronomy .astr-times{grid-area:time;max-width:396px}.selh-astronomy .astr-times button{flex:1 1 0;padding-inline:8px;font-variant-numeric:tabular-nums}.selh-astronomy .astr-times button[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--astr-blue);color:var(--astr-blue);background:#13344a;border-color:var(--astr-blue)}',
+      '.selh-astronomy .astr-finder-actions{grid-area:launch;align-self:start;margin-top:7px}.selh-astronomy .astr-finder-primary{background:var(--astr-blue);color:#072033;border-color:var(--astr-blue)}',
+      '.selh-astronomy :is(.astr-targets,.astr-times,.astr-finder-actions) button:hover{border-color:#f8fafc}.selh-astronomy .astr-full-plan{margin:12px 0 16px;border:1px solid #36506d;border-radius:12px;background:#101e32;color:#e2e8f0}.selh-astronomy .astr-full-plan summary{padding:13px 16px;font-size:15px;line-height:1.45;font-weight:700;cursor:pointer;color:var(--astr-blue)}.selh-astronomy .astr-full-plan>p{margin:0 16px 12px}.selh-astronomy .astr-full-plan>div{margin-inline:8px}',
+      '@container astr-surface (max-width: 760px){.selh-astronomy .astr-tabs,.selh-astronomy .astr-section-picker>span{display:none!important}.selh-astronomy .astr-toolbar{padding:8px;gap:7px}.selh-astronomy .astr-brand{width:100%}.selh-astronomy .astr-section-picker{flex:1 1 0}.selh-astronomy .astr-section-picker select{width:100%}.selh-astronomy .astr-place-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}',
+      '@container astr-surface (max-width: 620px){.selh-astronomy .astr-tonight{padding:8px}.selh-astronomy .astr-finder{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "pick" "visual" "reading" "time" "launch";grid-template-rows:auto;padding:16px 12px;gap:11px;text-align:center}.selh-astronomy .astr-finder-chart{max-width:282px}.selh-astronomy .astr-finder h2{font-size:27px}.selh-astronomy .astr-finder-location,.selh-astronomy .astr-finder-clock{font-size:13px}.selh-astronomy .astr-targets,.selh-astronomy .astr-finder-actions,.selh-astronomy .astr-times{justify-content:center;gap:6px;width:100%;margin:0 auto}.selh-astronomy :is(.astr-targets,.astr-times,.astr-finder-actions) button{font-size:13px;padding-inline:9px}.selh-astronomy .astr-finder-actions button{flex:1 1 0}.selh-astronomy .astr-finder-visual figcaption{font-size:12px;margin-top:4px}}',
+      '@container astr-surface (max-width: 355px){.selh-astronomy .astr-place,.selh-astronomy .astr-section-picker select{font-size:13px;padding-inline:7px}.selh-astronomy .astr-place svg:first-child{display:none}.selh-astronomy .astr-targets button{padding-inline:8px}.selh-astronomy .astr-targets button>span{gap:5px}.selh-astronomy .astr-times button{padding-inline:3px}.selh-astronomy .astr-finder-chart{max-width:237px}.selh-astronomy .astr-finder{padding:12px 9px}.selh-astronomy .astr-place-panel{padding:9px!important}}',
+      '.selh-astronomy[data-astronomy-theme=contrast]{--astr-line:#ff0;--astr-blue:#ff0;--astr-gold:#ff0;--astr-base:#000;--astr-muted:#fff}.selh-astronomy[data-astronomy-theme=contrast] :is(.astr-finder,.astr-finder button,.astr-place,.astr-section-picker select,.astr-full-plan,.astr-finder-action){background:#000;color:#fff;border-color:#ff0!important}.selh-astronomy[data-astronomy-theme=contrast] .astr-finder :is(button[aria-pressed=true],.astr-finder-primary){background:#ff0;color:#000;border-color:#ff0!important;box-shadow:none}',
+      '@media(forced-colors:active){.selh-astronomy .astr-finder .astr-finder-chart{background:#0a1b31!important;forced-color-adjust:none!important}.selh-astronomy :is(.astr-tabs button[aria-selected=true],.astr-finder button[aria-pressed=true]){outline:2px solid Highlight;outline-offset:-4px}.selh-astronomy [aria-pressed=true] .astr-target-dot{border-width:5px}}',
+      '@media screen{.theme-contrast .selh-astronomy .astr-telemetry-ribbon, [data-astronomy-theme="contrast"] .astr-telemetry-ribbon { background: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }}',
+      '@media screen{.theme-contrast .selh-astronomy .astr-emblem-box, .theme-contrast .selh-astronomy .astr-subject-badge, .theme-contrast .selh-astronomy .astr-telemetry-pill, .theme-contrast .selh-astronomy .astr-ladder-schematic, [data-astronomy-theme="contrast"] .astr-emblem-box, [data-astronomy-theme="contrast"] .astr-subject-badge, [data-astronomy-theme="contrast"] .astr-telemetry-pill, [data-astronomy-theme="contrast"] .astr-ladder-schematic { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }}',
+      '@media screen{.theme-contrast .selh-astronomy .astr-starter-label, [data-astronomy-theme="contrast"] .astr-starter-label, .theme-contrast .selh-astronomy .astr-starter-bar summary, [data-astronomy-theme="contrast"] .astr-starter-bar summary { color: #ffff00 !important; }}',
+      '@media screen{.theme-contrast .selh-astronomy .astr-starter-chip, [data-astronomy-theme="contrast"] .astr-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }}',
+      '@media screen{.theme-contrast .selh-astronomy .astr-starter-chip[data-active="true"], [data-astronomy-theme="contrast"] .astr-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }}'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -6529,6 +6814,62 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     ].join('\n');
     document.head.appendChild(st);
   })();
+
+  // ── Okabe-Ito Colorblind-Safe Spectral & Orbit Cues Bar (0-hook safe for render) ──
+  function AstronomyCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('.selh-astronomy')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'ob', txt: '\u25CF O/B Hot Blue-White [SPEC-OB]', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'af', txt: '\u25B2 A/F White-Yellow [SPEC-AF]', bg: '#56B4E9', fg: '#0f172a' },
+      { k: 'g', txt: '\u25A0 G Solar-Type [SPEC-G]', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'km', txt: '\u25C6 K/M Cool Orange-Red [SPEC-KM]', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'inner', txt: '\u2605 Inner Orbit (Solid)', bg: '#009E73', fg: '#ffffff' },
+      { k: 'outer', txt: '\u2726 Outer Orbit (Dashed)', bg: '#CC79A7', fg: '#0f172a' }
+    ];
+    return el('div', {
+      className: 'cvd-bar astr-cvd-bar',
+      'data-astronomy-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '6px 12px', background: 'rgba(15,23,42,0.85)', borderBottom: '1px solid rgba(148,163,184,0.28)' }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: '#1e293b', color: '#f8fafc', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      active && el('div', {
+        'data-astronomy-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito spectral class and orbit symbol cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
 
   window.StemLab.registerTool('astronomy', {
     icon: '🔭',
@@ -6599,6 +6940,15 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           delete s.dailyAnswer; delete s.journeyPaid;
           return Object.assign({}, safeP, { astronomy: s });
         });
+      }
+      function setObserverZone(place, instant, timeZone, extra) {
+        if (!validTimeZone(timeZone)) return;
+        var nextWall = utcMsToWallTime(instant, timeZone);
+        if (nextWall.year < 1900 || nextWall.year > 2099) {
+          if (typeof addToast === 'function') addToast(__alloT('stem.astronomy.obs_zone_out_of_range', 'This moment is outside 1900–2099 in that time zone. Choose a date further inside the supported range first.'));
+          return;
+        }
+        upd(Object.assign(observingInstantPatch(instant, timeZone), { obsLive: place.live && !place.playing }, extra || {}));
       }
       function boundedNumber(value, min, max, fallback) {
         if (value === null || value === '' || typeof value === 'boolean') return fallback;
@@ -6750,15 +7100,17 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       function activateAstronomyTab(tabId, targetId) {
         if (!TABS.some(function(tab) { return tab.id === tabId; })) return;
         if (tabId === activeTab) return;
-        var panel = document.getElementById('astronomy-main');
-        if (panel) {
-          panel.dataset.focusNewSection = panel.contains(document.activeElement) ? 'true' : 'false';
-          if (targetId) panel.dataset.sectionTarget = targetId;
-          else delete panel.dataset.sectionTarget;
+        var origin = document.activeElement, root = origin && origin.closest('.selh-astronomy');
+        if (!root && targetId) root = document.querySelector('.selh-astronomy');
+        if (root) {
+          var focusId = targetId;
+          if (!focusId && origin.closest('#astronomy-main')) focusId = 'astronomy-main';
+          else if (!focusId && origin.closest('#astronomy-tabs')) focusId = 'astronomy-tab-' + tabId;
+          else if (!focusId && origin.id === 'astronomy-sections') focusId = origin.id;
+          else if (!focusId && origin.closest('#astronomy-your-sky-panel')) focusId = 'astronomy-your-sky';
+          if (focusId) sectionFocus.set(sectionOwner(root), { section: tabId, target: focusId, origin: origin });
         }
         upd({ tab: tabId });
-        var selectedTab = document.getElementById('astronomy-tab-' + tabId);
-        if (selectedTab && typeof selectedTab.scrollIntoView === 'function') selectedTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }
       function handleAstronomyTabKey(event) {
         if (!event || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -6768,7 +7120,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         var nextIndex = currentIndex;
         if (event.key === 'Home') nextIndex = 0;
         else if (event.key === 'End') nextIndex = TABS.length - 1;
-        else if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % TABS.length;
+        else if ((event.key === 'ArrowRight') !== (getComputedStyle(event.currentTarget).direction === 'rtl')) nextIndex = (currentIndex + 1) % TABS.length;
         else nextIndex = (currentIndex - 1 + TABS.length) % TABS.length;
         activateAstronomyTab(TABS[nextIndex].id);
         var tabButtons = event.currentTarget.querySelectorAll('[role="tab"]');
@@ -6776,7 +7128,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       }
 
       var tabBar = h('div', {
-        role: 'tablist', 'aria-label': __alloT('stem.astronomy.astronomy_sections', 'Astronomy sections'), 'aria-orientation': 'horizontal', onKeyDown: handleAstronomyTabKey,
+        id: 'astronomy-tabs',
+        role: 'tablist', 'aria-label': __alloT('stem.astronomy.astronomy_sections', 'Astronomy sections'), 'aria-orientation': 'horizontal', onKeyDown: handleAstronomyTabKey, className: 'astr-tabs',
         style: { display: 'flex', gap: 4, padding: '10px 12px', borderBottom: '1px solid #1e293b', overflowX: 'auto', flexShrink: 0, background: 'var(--allo-stem-deeper, #0a0e1a)' }
       },
         TABS.map(function(t) {
@@ -6899,18 +7252,23 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             '.astr-btn:disabled{opacity:0.5;cursor:not-allowed}' +
             '.selh-astronomy{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-width:0}' +
             '.selh-astronomy *{box-sizing:border-box}.selh-astronomy button,.selh-astronomy input,.selh-astronomy select{font-family:inherit}' +
-            '.astr-launch-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}.astr-launch-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}' +
-            '.astr-launch-actions button{min-height:46px;padding:11px 18px;border-radius:10px;font-size:14px;font-weight:750;cursor:pointer}' +
             '.astr-observation-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid #36506d;border-radius:12px;background:#101e32;margin-bottom:12px}' +
             '.astr-observation-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:#cbd5e1}.astr-observation-meta span{padding:5px 9px;border:1px solid #475569;border-radius:6px;background:#0b1628}' +
             '.astr-observatory-controls button,.astr-observatory-controls input,.astr-observatory-controls select{min-height:44px}' +
+            '.astro-inspector-drawer{margin:10px 0 12px;border:1px solid #334155;border-radius:10px;background:#0b1628;overflow:hidden}' +
+            '.astro-inspector-drawer>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;cursor:pointer;font-size:13px;font-weight:750;color:#e2e8f0;list-style:none}' +
+            '.astro-inspector-drawer>summary::-webkit-details-marker{display:none}' +
+            '.astro-inspector-drawer>summary::after{content:"▸";color:#94a3b8;font-size:13px}' +
+            '.astro-inspector-drawer[open]>summary::after{content:"▾"}' +
+            '.astro-inspector-drawer>.astro-inspector-body{padding:10px 12px;border-top:1px solid #1e293b}' +
+            '@media screen{.selh-astronomy[data-astronomy-theme=contrast] .astro-inspector-drawer,.selh-astronomy[data-astronomy-theme=contrast] .astro-inspector-drawer>summary{background:#000!important;color:#fff!important;border-color:#fbbf24!important}}' +
             '.astr-time-tools{margin:10px 0 14px;padding:12px;border:1px solid #334155;border-radius:10px;background:#0b1628}' +
             '.astr-source-note{font-size:12px;line-height:1.6;color:#cbd5e1}.astr-source-note a{color:#a5f3fc;text-decoration:underline;text-underline-offset:3px}' +
-            '@media(max-width:600px){.astr-logo{display:none}.astr-launch-grid{grid-template-columns:1fr;gap:18px}.astr-launch-title{font-size:26px!important}.astr-section-picker{width:100%}.astr-section-picker select{flex:1}.astr-observation-bar{align-items:flex-start}}' +
-            '.selh-astronomy[data-astronomy-theme=contrast] :is(.astr-observation-bar,.astr-time-tools,.astr-observation-meta span){background:#000;color:#fff;border-color:#fbbf24}' +
+            '@media(max-width:600px){.astr-observation-bar{align-items:flex-start}}' +
+            '@media screen{.selh-astronomy[data-astronomy-theme=contrast] :is(.astr-observation-bar,.astr-time-tools,.astr-observation-meta span){background:#000;color:#fff;border-color:#fbbf24}}' +
             '.selh-astronomy[data-astronomy-theme=night] :is(input:not([type]),input[type=text],input[type=search],input[type=number],textarea,select){border-color:#64748b!important}' +
             '@media screen{.selh-astronomy[data-astronomy-theme="contrast"] #astro-print-region{background:#000!important;color:#fff!important;border-color:#fbbf24!important}.selh-astronomy[data-astronomy-theme="contrast"] #astro-print-region *{background:transparent!important;color:#fff!important;border-color:#fbbf24!important}}' +
-            '.selh-astronomy[data-astronomy-theme="contrast"] :is(button,input,textarea,select){border-color:#fbbf24!important}' +
+            '@media screen{.selh-astronomy[data-astronomy-theme="contrast"] :is(button,input,textarea,select){border-color:#fbbf24!important}}' +
             // WCAG 2.5.8: sliders, checkboxes and standalone reference links get a 24px minimum target.
             '.selh-astronomy input[type=range]{min-height:24px}.selh-astronomy input[type=checkbox]{width:24px;height:24px;flex:none}' +
             '.selh-astronomy a[target=_blank]:not(:is(p,li,span,strong,em,small,label,td,th,dd,dt,figcaption) a){display:inline-flex;align-items:center;min-height:24px;max-width:100%;overflow-wrap:anywhere}' +
@@ -6933,11 +7291,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             '.astr-quiz-q{padding:12px;border:1px solid #475569;border-radius:10px;background:#1e293b;margin-bottom:10px;color:#e2e8f0}.astr-quiz-num{color:#c7d2fe}.astr-quiz-right{border-left:4px solid #86efac}.astr-quiz-wrong{border-left:4px solid #fca5a5}' +
             '.astr-quiz-choice{display:block;width:100%;min-height:44px;text-align:left;padding:8px 12px;margin:0 0 6px;border:1px solid #64748b;border-radius:8px;background:#0f172a;color:#e2e8f0;font-size:13px;line-height:1.5;cursor:pointer}.astr-quiz-choice[aria-pressed=true]{border-color:#fbbf24;background:#1b2a44;box-shadow:inset 0 0 0 1px #fbbf24}.astr-quiz-locked{cursor:default}' +
             '.astr-quiz-feedback{margin-top:6px;font-size:12.5px;line-height:1.6;color:#e2e8f0}.astr-quiz-feedback:empty{display:none}' +
+            '@media screen{' +
             '.selh-astronomy[data-astronomy-theme=contrast] :is(.astr-card,.astr-next-mission,.astr-mission,.astr-choice,.astr-answer-list li,.astr-meter,.astr-quiz-q,.astr-quiz-choice){background:#000;color:#fff;border-color:#fbbf24}' +
             '.selh-astronomy[data-astronomy-theme=contrast] .astr-meter>span{background:#ffff00}.selh-astronomy[data-astronomy-theme=contrast] .astr-primary{background:#ffff00;color:#000;border-color:#ffff00}' +
             '.selh-astronomy[data-astronomy-theme=contrast] :is(.astr-card h2,.astr-card h3,.astr-mission strong,.astr-fieldset legend,.astr-quiz-num){color:#ffff00}' +
             '.selh-astronomy[data-astronomy-theme=contrast] .astr-quiz-choice[aria-pressed=true]{background:#1a1a00}' +
-            '@media (forced-colors:active){.astr-meter>span{forced-color-adjust:none;background:Highlight}.astr-primary,.astr-secondary{border:2px solid ButtonText}}'
+            '}' +
+            '@media (forced-colors:active){.astr-meter>span{forced-color-adjust:none;background:Highlight}.astr-primary,.astr-secondary{border:2px solid ButtonText}:is(.selh-astronomy,[data-stem-tool-shell="astronomy"]) [role="tab"]{border:1px solid ButtonText!important;background:ButtonFace!important;color:ButtonText!important}:is(.selh-astronomy,[data-stem-tool-shell="astronomy"]) [role="tab"][aria-selected="true"]{background:Highlight!important;color:HighlightText!important;border:2px solid Highlight!important;outline:2px solid Highlight!important;outline-offset:2px!important;forced-color-adjust:auto}}'
           }
         });
       }
@@ -7175,8 +7535,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('fieldset', { className: 'astr-fieldset', 'aria-describedby': showError ? 'astronomy-daily-error' : undefined },
               h('legend', null, texts.question),
               dailyQ.options.map(function(value, index) {
-                return h('label', { key: index, className: 'astr-choice' },
-                  h('input', { type: 'radio', name: 'astronomy-daily-choice', value: String(index), checked: pick === index, className: 'astr-focus', onChange: function() { upd({ dailyPick: index, dailyError: false }); } }),
+                return h('label', { key: index, className: 'astr-choice', htmlFor: 'astronomy-daily-choice-' + index },
+                  h('input', { type: 'radio', id: 'astronomy-daily-choice-' + index, name: 'astronomy-daily-choice', value: String(index), checked: pick === index, 'aria-label': texts.labels[index], className: 'astr-focus', onChange: function() { upd({ dailyPick: index, dailyError: false }); } }),
                   h('span', null, texts.labels[index]));
               })),
             showError ? h('p', { id: 'astronomy-daily-error', role: 'alert', className: 'astr-error' }, __alloT('stem.astronomy.journey_daily_choose_first', 'Choose an answer first.')) : null,
@@ -7188,6 +7548,128 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       // ──────────────────────────────────────────────────────────────
       // TONIGHT — what to look for
       // ──────────────────────────────────────────────────────────────
+      function renderEveningFinder(place, plan, names) {
+        var base = plan ? plan.evening.utcMs : place.utcMs;
+        var targets = [], options = [];
+        function direction(az) {
+          switch (compassPoint(az)) {
+            case 'N': return __alloT('stem.astronomy.finder_n', 'north');
+            case 'NNE': return __alloT('stem.astronomy.finder_nne', 'north-northeast');
+            case 'NE': return __alloT('stem.astronomy.finder_ne', 'northeast');
+            case 'ENE': return __alloT('stem.astronomy.finder_ene', 'east-northeast');
+            case 'E': return __alloT('stem.astronomy.finder_e', 'east');
+            case 'ESE': return __alloT('stem.astronomy.finder_ese', 'east-southeast');
+            case 'SE': return __alloT('stem.astronomy.finder_se', 'southeast');
+            case 'SSE': return __alloT('stem.astronomy.finder_sse', 'south-southeast');
+            case 'S': return __alloT('stem.astronomy.finder_s', 'south');
+            case 'SSW': return __alloT('stem.astronomy.finder_ssw', 'south-southwest');
+            case 'SW': return __alloT('stem.astronomy.finder_sw', 'southwest');
+            case 'WSW': return __alloT('stem.astronomy.finder_wsw', 'west-southwest');
+            case 'W': return __alloT('stem.astronomy.finder_w', 'west');
+            case 'WNW': return __alloT('stem.astronomy.finder_wnw', 'west-northwest');
+            case 'NW': return __alloT('stem.astronomy.finder_nw', 'northwest');
+            case 'NNW': return __alloT('stem.astronomy.finder_nnw', 'north-northwest');
+          }
+        }
+        function addTarget(id, star) {
+          var kind = star ? 'star' : id === 'moon' ? 'moon' : 'planet';
+          var key = kind === 'moon' ? id : kind + ':' + id;
+          if (targets.some(function(t) { return t.key === key; })) return;
+          var label = star ? star.name : kind === 'moon' ? __alloT('stem.astronomy.moon', 'Moon') : names[id];
+          targets.push({ kind: kind, id: star ? null : id, key: key, name: label,
+            ra: star ? star.ra * 15 : null, dec: star ? star.dec : null,
+            layer: star ? 'stars' : kind === 'moon' ? 'sunMoon' : 'planets' });
+        }
+        if (plan && !plan.evening.daylight) plan.things.forEach(function(thing) {
+          if (thing.kind === 'pairing') { addTarget(thing.pair.a); addTarget(thing.pair.b); }
+          else if (thing.kind === 'star') {
+            var star = BRIGHT_STARS.find(function(s) { return s.name === thing.star.name; });
+            if (star) addTarget(star.name, star);
+          } else addTarget(thing.kind === 'planet' ? thing.planet.id : 'moon');
+        });
+        // Wall time may cross midnight or a clock change. Use elapsed hours for the calculation.
+        for (var step = 0; step <= (targets.length ? 2 : 0); step++) {
+          var stamp = base + step * 3600000, wall = utcMsToWallTime(stamp, place.timeZone);
+          if (wall.year < 1900 || wall.year > 2099) break;
+          options.push({ hour: step, utc: stamp, wall: wall });
+        }
+        var choice = d.eveningChoice && d.eveningChoice.base === base && d.eveningChoice.site === place.site.id ? d.eveningChoice : {};
+        var selected = targets.find(function(t) { return t.key === choice.key; }) || targets[0];
+        var current = options.find(function(o) { return o.hour === choice.hour; }) || options[0] || { hour: 0, utc: base, wall: place.wall };
+        function choose(target, hour) {
+          upd({ eveningChoice: { base: base, site: place.site.id, key: target.key, hour: hour } });
+        }
+        var sky = observatoryBodies(current.utc, place.lat, place.lon), trail = [];
+        if (selected) {
+          var position = observatoryPositionAt(selected, place.lat, place.lon);
+          for (var n = 0; n <= (options.length - 1) * 12; n++) trail.push(position(base + n * 300000));
+        }
+        var body = trail[current.hour * 12], up = body && body.alt > 0;
+        var heading = selected ? journeyFill(__alloT('stem.astronomy.finder_heading', 'Find {name}'), { name: selected.kind === 'moon' ? names.moon : selected.name }) : __alloT('stem.astronomy.tonight_title_none', 'Tonight’s sky');
+        var location = place.custom ? __alloT('stem.astronomy.obs_custom_site', 'Custom coordinates') : place.site.name;
+        var moment = friendlyDay(current.utc, place.timeZone) + ' ' + current.wall.year + ' · ' + current.wall.timeText;
+        var positionText = !selected
+          ? (plan && plan.evening.daylight ? __alloT('stem.astronomy.finder_day', 'The sky stays bright here tonight. The chart shows positions only. Try another place in Your sky.')
+            : __alloT('stem.astronomy.finder_empty', 'Open the sky map to explore the constellations for this place.'))
+          : !up ? journeyFill(__alloT('stem.astronomy.finder_set', '{name} is below the horizon. Choose an earlier time to find it.'), { name: selected.name })
+          : journeyFill(__alloT('stem.astronomy.finder_look', 'Look {dir}, {height}° above the horizon.'), { dir: direction(body.az), height: Math.round(body.alt) });
+        var guide = selected
+          ? __alloT('stem.astronomy.finder_guide', 'The dotted line traces the path. The rim is the horizon and the center is overhead.')
+          : __alloT('stem.astronomy.finder_overhead', 'North is up and east is left. The rim is the horizon and the center is overhead.');
+        var description = location + ' · ' + current.wall.dateText + ' · ' + current.wall.timeText + ' ' + current.wall.offsetText + '. ' + positionText + ' ';
+        function enableLayer(layers) {
+          var next = Object.assign({}, layers && typeof layers === 'object' && !Array.isArray(layers) ? layers : {});
+          next[selected.layer] = true;
+          return next;
+        }
+        function openMap() {
+          var patch = { skyAnchorUtc: base, skyAnchorSrc: plan ? 'tonight' : null, skyTarget: selected ? selected.key : '', skyHourOffset: current.hour, skyDayOffset: 0 };
+          if (selected) patch.skyLayers = enableLayer(d.skyLayers);
+          upd(patch);
+          activateAstronomyTab('skymap');
+        }
+        function openObservatory() {
+          var patch = Object.assign(observingInstantPatch(current.utc, place.timeZone), { obsDrift: 0, obsFocusRequest: null });
+          if (selected) {
+            patch.obsFocusSerial = Number.isSafeInteger(d.obsFocusSerial) && d.obsFocusSerial < Number.MAX_SAFE_INTEGER ? d.obsFocusSerial + 1 : 1;
+            patch.obsFocusRequest = { serial: patch.obsFocusSerial, kind: selected.kind, id: selected.id, name: selected.name };
+            patch.obsLayers = enableLayer(d.obsLayers);
+          }
+          upd(patch);
+          activateAstronomyTab('observatory');
+        }
+        return h('section', { className: 'astr-finder', 'aria-labelledby': 'astronomy-start-title', 'data-finder-selection': selected ? selected.key : 'overview', 'data-finder-hour': current.hour },
+          h('div', { className: 'astr-finder-heading' },
+            h('div', { className: 'astr-finder-location' }, location),
+            h('h2', { id: 'astronomy-start-title' }, heading)),
+          targets.length > 1 ? h('div', { className: 'astr-targets', role: 'group', 'aria-label': __alloT('stem.astronomy.finder_pick', 'Choose an object to follow') },
+            targets.map(function(target) {
+              return a11yButton({ type: 'button', key: target.key, 'data-finder-pick': target.key, 'aria-pressed': selected === target,
+                onClick: function() { choose(target, current.hour); } },
+                h('span', null, h('span', { 'aria-hidden': 'true', className: 'astr-target-dot' }), target.name));
+            })) : null,
+          h('figure', { className: 'astr-finder-visual' },
+            eveningChart(h, sky, trail, body, astronomyContrast, heading,
+              selected && !astronomyContrast ? h(SkyCatalogField, { React: React, finder: true, max: 200, R: 140, cx: 180, cy: 172,
+                lst: sky.lst, lat: place.lat, d: sky.d, limit: limitingMagnitude(bortleClass, sky.sun.alt, sky.moon.alt, sky.moon.phase.illum) }) : null),
+            h('figcaption', { id: 'astronomy-start-chart-desc' },
+              h('span', { className: 'astr-sr-only' }, description), guide)),
+          h('div', { className: 'astr-finder-reading', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
+            h('span', { className: 'astr-sr-only' }, heading + '. '),
+            h('span', { className: 'astr-finder-clock' }, moment),
+            h('strong', null, positionText)),
+          options.length > 1 ? h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.finder_time', 'Follow the object through the evening'), className: 'astr-times' },
+            options.map(function(o) {
+              var label = o.hour === 0 ? __alloT('stem.astronomy.finder_start', 'Start') : o.hour === 1 ? __alloT('stem.astronomy.finder_hour', '+1 hour') : __alloT('stem.astronomy.finder_hours', '+2 hours');
+              return a11yButton({ type: 'button', key: o.hour, 'data-finder-time': o.hour, 'aria-pressed': current === o,
+                'aria-label': label + ' · ' + o.wall.dateText + ' ' + o.wall.timeText + ' ' + o.wall.offsetText,
+                onClick: function() { choose(selected, o.hour); } }, label);
+            })) : null,
+          h('div', { className: 'astr-finder-actions' },
+            a11yButton({ id: 'astronomy-finder-open-map', type: 'button', className: 'astr-finder-action astr-finder-primary', onClick: openMap }, __alloT('stem.astronomy.finder_map', 'Open sky map')),
+            a11yButton({ id: 'astronomy-finder-open-3d', type: 'button', className: 'astr-finder-action', onClick: openObservatory }, __alloT('stem.astronomy.start_3d', 'Open 3D sky'))));
+      }
+
       function renderTonight() {
         var now = new Date();
         var month = now.getMonth() + 1; // 1-12
@@ -7210,45 +7692,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         var moonPhase = MOON_PHASES.find(function (p) { return p.name === _mp.name; }) || MOON_PHASES[0];
         var phaseAge = _mp.ageDays, moonIllum = Math.round(_mp.illum * 100);
 
-        var previewPlace = observatoryResolve(d, now.getTime());
-        var previewSky = observatoryBodies(previewPlace.utcMs, previewPlace.lat, previewPlace.lon);
-        var previewStars = previewSky.stars.filter(function(star) { return star.alt > 0; });
-        function previewPoint(body) {
-          var radius = 104 * (90 - body.alt) / 90;
-          return [140 - radius * sind(body.az), 130 - radius * cosd(body.az)];
-        }
-        var previewDark = previewSky.sun.alt < -12;
-        var previewDrawing = h('svg', { viewBox: '0 0 280 260', role: 'img', 'aria-labelledby': 'astronomy-start-chart-title astronomy-start-chart-desc', style: { width: '100%', maxWidth: 290, display: 'block', margin: 'auto' } },
-          h('title', { id: 'astronomy-start-chart-title' }, __alloT('stem.astronomy.start_chart_title', 'Selected sky at a glance')),
-          h('desc', { id: 'astronomy-start-chart-desc' }, previewPlace.site.name + ', ' + previewPlace.wall.dateText + ' ' + previewPlace.wall.timeText + '. ' + __alloT('stem.astronomy.start_chart_desc', 'Overhead chart of bright reference stars. North is up and east is left. Stars are shown as position guides in daylight.')),
-          h('circle', { cx: 140, cy: 130, r: 104, fill: previewDark ? '#060f21' : '#193954', stroke: '#526c88', strokeWidth: 1.2 }),
-          [35, 69].map(function(r) { return h('circle', { key: r, cx: 140, cy: 130, r: r, fill: 'none', stroke: '#2b435d', strokeDasharray: '3 6' }); }),
-          h('path', { d: 'M36 130H244M140 26V234', stroke: '#2b435d', strokeDasharray: '3 6' }),
-          previewStars.map(function(star) { var point = previewPoint(star); return h('circle', { key: star.name, cx: point[0], cy: point[1], r: Math.max(1.2, 2.8 - star.mag * .4), fill: '#e2edff', opacity: previewDark ? .95 : .48 }); }),
-          previewSky.planets.filter(function(body) { return body.alt > 0; }).map(function(body) { var point = previewPoint(body); return h('circle', { key: body.name, cx: point[0], cy: point[1], r: 3.5, fill: body.color, stroke: '#e2e8f0', strokeWidth: .5 }); }),
-          [['N',140,15],['E',20,135],['S',140,253],['W',260,135]].map(function(c) { return h('text', { key: c[0], x: c[1], y: c[2], fill: '#cbd5e1', textAnchor: 'middle', fontSize: 12, fontWeight: 700 }, c[0]); }));
-
-        return h('div', { style: { padding: 16 } },
-          h('section', { 'aria-labelledby': 'astronomy-start-title', className: 'astr-launch-grid', style: { padding: '24px', border: '1px solid #36506d', borderRadius: 18, background: astronomyContrast ? '#000' : 'linear-gradient(125deg,#162945,#0b1628 68%)', marginBottom: 16 } },
-            h('div', null,
-              h('div', { style: { color: '#a5f3fc', letterSpacing: '.12em', fontWeight: 750, fontSize: 11, textTransform: 'uppercase' } }, __alloT('stem.astronomy.start_eyebrow', 'Your window into the night sky')),
-              h('h2', { id: 'astronomy-start-title', className: 'astr-launch-title', style: { fontSize: 32, lineHeight: 1.15, letterSpacing: '-.025em', color: '#f8fafc', margin: '12px 0' } }, __alloT('stem.astronomy.start_title', 'Find your place among the stars.')),
-              h('p', { style: { fontSize: 14, lineHeight: 1.7, color: '#cbd5e1', margin: 0, maxWidth: 470 } }, __alloT('stem.astronomy.start_intro', 'Choose a place and time, look around the sky, then select an object to learn what you are seeing. Real catalog stars and calculated planet positions bring each view to life.')),
-              h('div', { className: 'astr-launch-actions' },
-                a11yButton({ type: 'button', onClick: function() { activateAstronomyTab('observatory'); }, style: { background: '#a5f3fc', color: '#082f49', border: '1px solid #a5f3fc' } }, __alloT('stem.astronomy.start_3d', 'Open 3D sky') + ' →'),
-                a11yButton({ type: 'button', onClick: function() { activateAstronomyTab('skymap'); }, style: { background: '#101e32', color: '#e2e8f0', border: '1px solid #64748b' } }, __alloT('stem.astronomy.start_2d', 'Explore the sky map'))),
-              h('p', { className: 'astr-source-note', style: { margin: '14px 0 0' } }, __alloT('stem.astronomy.start_data', 'The star catalog is included for offline use. NOAA aurora forecasts are optional and need an internet connection.'))),
-            h('figure', { style: { margin: 0 } }, previewDrawing,
-              h('figcaption', { style: { textAlign: 'center', color: '#cbd5e1', fontSize: 12, lineHeight: 1.6, marginTop: 6 } }, previewPlace.site.name + ' · ' + previewPlace.wall.dateText + ' ' + previewPlace.wall.timeText + ' ' + previewPlace.wall.offsetText,
-                h('div', { style: { color: '#a5f3fc' } }, previewSky.sun.alt > 0 ? __alloT('stem.astronomy.start_day', 'Daylight · star positions shown as guides') : __alloT('stem.astronomy.start_reference', 'Bright reference stars · overhead view'))))),
-
-          h('div', { className: 'astr-journey-grid' }, renderDailyCard(), renderJourneyCard()),
-
+        var previewPlace = observatoryResolve(d, now.getTime()), plan = null;
+        try { plan = tonightPlan(previewPlace.utcMs, previewPlace); } catch (planError) { plan = null; }
+        var placeName = previewPlace.site.id === 'custom' ? __alloT('stem.astronomy.your_latitude_place', 'your place') : previewPlace.site.name;
+        var bodyNames = { moon: __alloT('stem.astronomy.body_moon', 'the Moon'), venus: __alloT('stem.astronomy.body_venus', 'Venus'), jupiter: __alloT('stem.astronomy.body_jupiter', 'Jupiter'), mars: __alloT('stem.astronomy.body_mars', 'Mars'), saturn: __alloT('stem.astronomy.body_saturn', 'Saturn'), mercury: __alloT('stem.astronomy.body_mercury', 'Mercury') };
+        return h('div', { className: 'astr-tonight' },
+          renderEveningFinder(previewPlace, plan, bodyNames),
           (function() {
-            var plan = null;
-            try { plan = tonightPlan(previewPlace.utcMs, { lat: previewPlace.lat, lon: previewPlace.lon, timeZone: previewPlace.timeZone }); } catch (planError) { plan = null; }
-            var placeName = previewPlace.site.id === 'custom' ? __alloT('stem.astronomy.your_latitude_place', 'your place') : previewPlace.site.name;
-            var bodyNames = { moon: __alloT('stem.astronomy.body_moon', 'the Moon'), venus: __alloT('stem.astronomy.body_venus', 'Venus'), jupiter: __alloT('stem.astronomy.body_jupiter', 'Jupiter'), mars: __alloT('stem.astronomy.body_mars', 'Mars'), saturn: __alloT('stem.astronomy.body_saturn', 'Saturn'), mercury: __alloT('stem.astronomy.body_mercury', 'Mercury') };
             var phaseNames = { new: __alloT('stem.astronomy.phase_new', 'New Moon'), firstQuarter: __alloT('stem.astronomy.phase_first_quarter', 'First Quarter'), full: __alloT('stem.astronomy.phase_full', 'Full Moon'), lastQuarter: __alloT('stem.astronomy.phase_last_quarter', 'Last Quarter') };
             var showerNames = { quadrantids: __alloT('stem.astronomy.quadrantids', 'Quadrantids'), lyrids: __alloT('stem.astronomy.lyrids', 'Lyrids'), etaaqu: __alloT('stem.astronomy.eta_aquariids', 'Eta Aquariids'), perseids: __alloT('stem.astronomy.perseids', 'Perseids'), orionids: __alloT('stem.astronomy.orionids', 'Orionids'), leonids: __alloT('stem.astronomy.leonids', 'Leonids'), geminids: __alloT('stem.astronomy.geminids', 'Geminids'), ursids: __alloT('stem.astronomy.ursids', 'Ursids') };
             function thingText(thing) {
@@ -7273,7 +7723,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               lines.push('', __alloT('stem.astronomy.tonight_method', 'Positions are calculated, not forecast: clouds, trees and buildings are not included. Directions are compass points; heights are degrees above a flat horizon.'));
               return lines.join('\n');
             }
-            return h('div', { id: 'astronomy-tonight-plan', 'data-astronomy-tonight': plan ? plan.date + '@' + plan.evening.timeText : 'unavailable' },
+            return h('details', { id: 'astronomy-tonight-plan', className: 'astr-full-plan', 'data-astronomy-tonight': plan ? plan.date + '@' + plan.evening.timeText : 'unavailable' },
+              h('summary', { className: 'astr-focus' }, __alloT('stem.astronomy.finder_details', 'Full observing plan and upcoming events')),
+              h('p', { className: 'astr-source-note' }, __alloT('stem.astronomy.start_data', 'The star catalog is included for offline use. NOAA aurora forecasts are optional and need an internet connection.')),
               sectionCard('🪐 ' + (!plan || !plan.things.length ? __alloT('stem.astronomy.tonight_title_none', 'Tonight’s sky')
                 : plan.things.length === 1 ? __alloT('stem.astronomy.tonight_title_one', 'One thing to see tonight')
                 : plan.things.length === 2 ? __alloT('stem.astronomy.tonight_title_two', 'Two things to see tonight')
@@ -7300,7 +7752,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 } },
                     a11yButton({ id: 'astronomy-tonight-open-map', type: 'button', className: 'astr-focus astr-btn', onClick: function() {
                       // The map opens at the evening instant the list was calculated for, not at "now" (often daytime in class).
-                      upd({ skyAnchorUtc: plan.evening.utcMs, skyAnchorSrc: 'tonight', skyHourOffset: 0, skyDayOffset: 0 });
+                      upd({ skyAnchorUtc: plan.evening.utcMs, skyAnchorSrc: 'tonight', skyTarget: '', skyHourOffset: 0, skyDayOffset: 0 });
                       activateAstronomyTab('skymap');
                     }, style: { minHeight: 44, padding: '8px 12px', borderRadius: 8, border: '1px solid #64748b', background: '#101e32', color: '#e2e8f0', fontSize: 12.5, cursor: 'pointer' } }, __alloT('stem.astronomy.tonight_open_map', 'See them on the Sky Map') + ' →'),
                     a11yButton({ id: 'astronomy-tonight-copy', type: 'button', className: 'astr-focus astr-btn', onClick: function() {
@@ -7310,6 +7762,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     plan.shower ? a11yButton({ type: 'button', className: 'astr-focus astr-btn', onClick: function() { upd({ tab: 'meteors', selectedShower: plan.shower.id }); }, style: { minHeight: 44, padding: '8px 12px', borderRadius: 8, border: '1px solid #64748b', background: '#101e32', color: '#e2e8f0', fontSize: 12.5, cursor: 'pointer' } }, __alloT('stem.astronomy.tonight_open_shower', 'About this meteor shower') + ' →') : null),
                   h('p', { style: { margin: '10px 0 0', fontSize: 12, color: '#94a3b8', lineHeight: 1.6 } }, __alloT('stem.astronomy.tonight_method', 'Positions are calculated, not forecast: clouds, trees and buildings are not included. Directions are compass points; heights are degrees above a flat horizon.')))));
           })(),
+
+          h('div', { className: 'astr-journey-grid' }, renderDailyCard(), renderJourneyCard()),
 
           h('section', { id: 'astronomy-simulator-starts', 'aria-labelledby': 'astronomy-simulator-starts-title', style: { marginBottom: 16 } },
             h('h2', { id: 'astronomy-simulator-starts-title', style: { fontSize: 18, color: '#f8fafc', margin: '0 0 6px' } }, __alloT('stem.astronomy.start_simulators', 'Try a simulator')),
@@ -7472,7 +7926,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         sky.planets.forEach(function(planet) {
           targetOptions.push({ id: 'planet:' + planet.id, label: planet.name + (planet.up ? '' : ' (below horizon)'), name: planet.name, body: planet });
         });
-        sky.stars.filter(function(star) { return star.mag <= 1.5; }).sort(function(a, b) { return a.mag - b.mag; }).forEach(function(star) {
+        sky.stars.filter(function(star) { return star.mag <= 1.5 || d.skyTarget === 'star:' + star.name; }).sort(function(a, b) { return a.mag - b.mag; }).forEach(function(star) {
           targetOptions.push({ id: 'star:' + star.name, label: star.name + (star.up ? '' : ' (below horizon)'), name: star.name, body: star });
         });
         var rawSkyTarget = typeof d.skyTarget === 'string' ? d.skyTarget : '';
@@ -8292,6 +8746,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               h('span', { id: 'astronomy-sky-shown-time', style: { fontSize: 12, color: '#f8fafc', fontWeight: 700 } }, journeyFill(__alloT('stem.astronomy.skymap_showing', 'Showing {when} (local time at this place)'), { when: localShown.toLocaleString(undefined, { timeZone: loc.timeZone, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) }))),
             bortlePreview.mode === 'daylight' && mapEvening && !showingTonight ? h('p', { id: 'astronomy-sky-daytime-hint', style: { margin: '0 0 9px', padding: '8px 10px', borderRadius: 8, border: '1px solid #fbbf24', background: '#1c1917', color: '#fde68a', fontSize: 12.5, lineHeight: 1.55 } },
               __alloT('stem.astronomy.skymap_daytime_hint', 'It is daytime on this map, so the Sun hides the stars. Press Tonight to see the sky after dark this evening.')) : null,
+            h('details', { className: 'astro-inspector-drawer', 'data-astro-inspector-drawer': 'skymap-ephemeris', style: { background: '#0b1628', border: '1px solid #334155', borderRadius: 10, marginBottom: 10 } },
+              h('summary', { className: 'astr-focus', style: { minHeight: 44, padding: '10px 12px', cursor: 'pointer', fontWeight: 750, fontSize: 13, color: '#e2e8f0', background: '#0b1628' } }, 'Sky Layers, Darkness & Target Controls'),
+              h('div', { className: 'astro-inspector-body' },
             h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_sky_map_layers', 'Sky map layers'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 9 } },
               layerToggle('stars', __alloT('stem.astronomy.layer_stars', 'Stars')),
               layerToggle('constellationLines', __alloT('stem.astronomy.layer_constellation_lines', 'Constellation lines')),
@@ -8327,6 +8784,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               }, targetOptions.map(function(option) { return h('option', { key: option.id || 'overview', value: option.id }, option.label); })),
               h('div', { id: 'astronomy-sky-target-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { flex: '2 1 260px', minWidth: 0, color: selectedTarget.body ? '#fde68a' : '#cbd5e1', fontSize: 11.5, lineHeight: 1.45 } }, targetStatus),
               h('div', { id: 'astronomy-sky-focus-legend', role: 'status', style: { flex: '1 1 100%', minWidth: 0, color: '#94a3b8', fontSize: 10.5, lineHeight: 1.4 } }, skyFocusLegend)
+            )
+              )
             )
           ),
           h('div', { id: 'astronomy-sky-layout', style: { display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-start', width: '100%', maxWidth: '100%', minWidth: 0 } },
@@ -11509,7 +11968,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('div', { role: 'group', 'aria-label': text('reference_choices', 'Published brightness examples'), style: { display: 'flex', flexWrap: 'wrap', gap: 7, marginBottom: 12 } },
             m.references.map(function(r) { return button(refText(r, 'name'), function() { chooseReference(r); }, m.referenceId === r.id, r.id); }),
             button(text('custom', 'Custom star'), function() { upd({ magnitudeReference: 'custom', magnitudeMv: m.absoluteV }); }, m.referenceId === 'custom', 'custom')),
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 12 } },
+          h('details', { className: 'astro-inspector-drawer', 'data-astro-inspector-drawer': 'magnitude-sliders', open: true, style: { background: '#0b1628', border: '1px solid #334155', borderRadius: 10, marginBottom: 12 } },
+            h('summary', { className: 'astr-focus', style: { minHeight: 44, padding: '10px 12px', cursor: 'pointer', fontWeight: 750, fontSize: 13, color: '#f8fafc', background: '#0b1628' } }, 'Magnitude, Distance & Dust Sliders'),
+            h('div', { className: 'astro-inspector-body', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 12 } },
             h('div', { style: panel },
               h('label', { htmlFor: 'astronomy-magnitude-mv', style: { color: gold, fontSize: 14, fontWeight: 700 } }, text('absolute_label', 'Absolute V magnitude M_V') + ': ' + signed(m.absoluteV)),
               h('input', { id: 'astronomy-magnitude-mv', type: 'range', min: -10, max: 15, step: 'any', value: m.absoluteV, className: 'astr-focus',
@@ -11534,7 +11995,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 onChange: function(e) { upd({ magnitudeAv: Number(e.target.value) }); }, style: { width: '100%', minHeight: 44, accentColor: gold } }),
               h('p', { id: 'astronomy-magnitude-av-help', style: prose }, text('dust_help', 'A_V is foreground extinction in the V band. Adding 1 mag transmits about 40% of the original V-band light. This assumption can be changed independently of distance.')),
               h('div', { role: 'group', 'aria-label': text('dust_examples', 'Dust examples'), style: { display: 'flex', flexWrap: 'wrap', gap: 7 } },
-                [0, 1, 3].map(function(av) { return button('A_V = ' + av, function() { upd({ magnitudeAv: av }); }, m.extinctionV === av, av); })))),
+                [0, 1, 3].map(function(av) { return button('A_V = ' + av, function() { upd({ magnitudeAv: av }); }, m.extinctionV === av, av); }))))),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,180px),1fr))', gap: 8, margin: '12px 0' } },
             metric('apparentV', text('apparent_label', 'Apparent V magnitude m_V'), m.apparentV, signed(m.apparentV) + ' mag'),
             metric('distanceModulus', text('distance_change', 'Change caused by distance'), m.distanceModulus, signed(m.distanceModulus) + ' mag'),
@@ -15126,8 +15587,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           if (pickedAt) pickedWhen = objectVisibility(pickedAt, resolved.utcMs, resolved.lat, resolved.lon, resolved.timeZone, 10);
         }
         var deepUp = DEEP_SKY.map(function(obj) { var p = horizonPoint(obj.ra, obj.dec, bodies.lst, resolved.lat, bodies.d, 1); return { obj: obj, alt: p.alt, az: p.az }; }).filter(function(x) { return !deepTime && x.alt > 5 && x.obj.mag < limit + 1; }).sort(function(a, b) { return a.obj.mag - b.obj.mag; });
-        var zoneOptions = [];
-        [resolved.timeZone].concat(OBSERVATORY_SITES.map(function(s) { return s.timeZone; }), [browserTimeZone(), 'UTC']).forEach(function(z) { if (z && zoneOptions.indexOf(z) === -1 && validTimeZone(z)) zoneOptions.push(z); });
+        var zoneOptions = siteZones(resolved);
         var reduced = _prefersReducedMotion;
         var inputStyle = { width: '100%', minWidth: 0, padding: 9, borderRadius: 8, border: '1px solid ' + obsBorder('#475569'), background: obsBg('#0f172a'), color: '#e2e8f0', fontSize: 13 };
         var fieldStyle = { display: 'grid', gap: 5, fontSize: 12, color: '#cbd5e1', minWidth: 0 };
@@ -15148,12 +15608,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           upd(patch);
         }
         function changeClockZone(timeZone, extra) {
-          var instant = displayedInstant(), nextWall = utcMsToWallTime(instant, timeZone);
-          if (nextWall.year < 1900 || nextWall.year > 2099) {
-            if (typeof addToast === 'function') addToast(__alloT('stem.astronomy.obs_zone_out_of_range', 'This moment is outside 1900–2099 in that time zone. Choose a date further inside the supported range first.'));
-            return;
-          }
-          upd(Object.assign(observingInstantPatch(instant, timeZone), { obsLive: resolved.live && !resolved.playing }, extra || {}));
+          setObserverZone(resolved, displayedInstant(), timeZone, extra);
         }
         function shiftTime(ms) { setInstant(displayedInstant() + ms); }
         function toggleTimeLapse() {
@@ -15310,9 +15765,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     if (site) changeClockZone(site.timeZone || resolved.timeZone, Object.assign({ obsSite: site.id, obsEnv: null }, site.id === 'custom' ? { obsLat: resolved.lat, obsLon: resolved.lon } : {}));
                   } },
                     OBSERVATORY_SITES.map(function(s) { return h('option', { key: s.id, value: s.id }, s.id === 'custom' ? __alloT('stem.astronomy.obs_custom_site', 'Custom coordinates') : s.name); }))),
-                resolved.custom ? h(ObservatoryCoordinateField, { React: React, t: __alloT, id: 'astronomy-latitude', label: __alloT('stem.astronomy.obs_latitude', 'Latitude (°, north positive)'), min: -89.9, max: 89.9, value: resolved.lat, inputStyle: inputStyle, fieldStyle: fieldStyle, hint: __alloT('stem.astronomy.obs_latitude_hint', 'North + · South − · −89.9° to +89.9°'), onChange: function(value) { upd({ obsLat: value }); } }) : null,
-                resolved.custom ? h(ObservatoryCoordinateField, { React: React, t: __alloT, id: 'astronomy-longitude', label: __alloT('stem.astronomy.obs_longitude', 'Longitude (°, east positive)'), min: -180, max: 180, value: resolved.lon, inputStyle: inputStyle, fieldStyle: fieldStyle, hint: __alloT('stem.astronomy.obs_longitude_hint', 'East + · West − · −180° to +180°'), onChange: function(value) { upd({ obsLon: value }); } }) : null,
-                  null,
+                resolved.custom ? h(SiteCoordinates, { React: React, t: __alloT, prefix: 'astronomy', inputStyle: inputStyle, fieldStyle: fieldStyle, place: resolved, update: upd }) : null
               ),
               h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.obs_time_group', 'Date and time'), style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'end', marginBottom: 10 } },
                 toggleButton('⏱ ' + __alloT('stem.astronomy.obs_live_now', 'Live now'), resolved.live, function() { if (resolved.live) setInstant(displayedInstant()); else upd({ obsLive: true, obsPlaying: false }); }, '#fde68a', 'live'),
@@ -15365,7 +15818,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   }))) : null,
               h('div', { id: 'astronomy-night-plan', hidden: !targets.length || d.obsPlanOpen !== true },
                 targets.length && d.obsPlanOpen === true ? h(ObservatoryNightPlan, { React: React, t: __alloT, resolved: resolved, targets: targets, deepTime: deepTime, contrast: astronomyContrast, surface: astronomySurface, onJump: function(utcMs, target) { if (target) focusSavedTarget(target, utcMs); else setInstant(utcMs); } }) : null),
-              h('div', { className: 'astr-time-tools astr-observatory-controls', role: 'group', 'aria-label': __alloT('stem.astronomy.obs_time_travel', 'Move through time') },
+              h('details', { className: 'astro-inspector-drawer', 'data-astro-inspector-drawer': 'observatory-ephemeris', style: { background: obsBg('#0b1628'), border: '1px solid ' + obsBorder('#334155'), borderRadius: 10, margin: '10px 0 12px' } },
+                h('summary', { className: 'astr-focus', style: { minHeight: 44, padding: '10px 12px', cursor: 'pointer', fontWeight: 750, fontSize: 13, color: '#a5f3fc', background: obsBg('#0b1628') } }, 'Ephemeris & Time-Travel Controls'),
+                h('div', { className: 'astr-time-tools astr-observatory-controls', role: 'group', 'aria-label': __alloT('stem.astronomy.obs_time_travel', 'Move through time'), style: { margin: 0, border: 0, background: obsBg('#0b1628') } },
                 h('div', { style: { fontSize: 13, fontWeight: 750, color: '#a5f3fc', marginBottom: 10 } }, __alloT('stem.astronomy.obs_time_travel', 'Move through time')),
                 h('label', { style: Object.assign({}, fieldStyle, { maxWidth: 320, marginBottom: 12 }) }, __alloT('stem.astronomy.obs_time_zone', 'Clock time zone'),
                   h('select', { 'aria-label': __alloT('stem.astronomy.obs_time_zone', 'Clock time zone'), value: resolved.timeZone, className: 'astr-focus', style: inputStyle, onChange: function(e) { changeClockZone(e.target.value); } },
@@ -15385,7 +15840,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   h('select', { 'aria-label': __alloT('stem.astronomy.obs_rate', 'Time-lapse speed'), value: resolved.rate, className: 'astr-focus', style: Object.assign({}, inputStyle, { width: 'auto' }), onChange: function(e) { upd({ obsRate: e.target.value }); } },
                     OBSERVATORY_RATES.map(function(r) { return h('option', { key: r.id, value: r.id }, { '1m': __alloT('stem.astronomy.obs_rate_1m', '1 min per second'), '10m': __alloT('stem.astronomy.obs_rate_10m', '10 min per second'), '1h': __alloT('stem.astronomy.obs_rate_1h', '1 hour per second'), '1d': __alloT('stem.astronomy.obs_rate_1d', '1 day per second') }[r.id]); })))
                 )
-              ),
+              )),
               h(ObservatoryWeatherPanel, { React: React, t: __alloT, resolved: resolved, contrast: astronomyContrast, surface: astronomySurface }),
               // Layers and simulations
               // The sky is the point, so everything that only changes how it is drawn
@@ -15421,7 +15876,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     OBSERVATORY_TRAIL_HOURS.map(function(hrs) { return h('option', { key: hrs, value: hrs }, hrs + ' ' + (hrs === 1 ? __alloT('stem.astronomy.obs_hour_word', 'hour') : __alloT('stem.astronomy.obs_hours_word', 'hours'))); }))),
                 h('span', { style: { fontSize: 11.5, color: '#cbd5e1', lineHeight: 1.55, flex: '1 1 260px' } },
                   __alloT('stem.astronomy.obs_trail_note', 'Each arc is where that star will be over the next few hours as Earth turns, computed the same way as its position now. Stars near the celestial pole trace short circles; stars near the celestial equator sweep the longest arcs. Play the time-lapse and watch them follow their own trails.'))) : null,
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))', gap: 10, marginBottom: 12 } },
+              h('details', { className: 'astro-inspector-drawer', 'data-astro-inspector-drawer': 'observatory-simulations', style: { background: obsBg('#0f172a'), border: '1px solid ' + obsBorder('#334155'), borderRadius: 10, marginBottom: 12 } },
+                h('summary', { className: 'astr-focus', style: { minHeight: 44, padding: '10px 12px', cursor: 'pointer', fontWeight: 750, fontSize: 12.5, color: '#e2e8f0', background: obsBg('#0f172a') } }, 'Deep-Time, Aurora & Meteor Sliders'),
+                h('div', { className: 'astro-inspector-body', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))', gap: 10 } },
                 h('label', { style: fieldStyle }, __alloT('stem.astronomy.obs_highlight', 'Highlight a constellation'),
                   h('select', { 'aria-label': __alloT('stem.astronomy.obs_highlight', 'Highlight a constellation'), value: resolved.highlight, className: 'astr-focus', style: inputStyle, onChange: function(e) { upd({ obsHighlight: e.target.value }); } },
                     [h('option', { key: '', value: '' }, __alloT('stem.astronomy.obs_none', 'None'))].concat(CONSTELLATIONS.filter(function(c) { return CONSTELLATION_PATTERNS[c.id]; }).map(function(c) { return h('option', { key: c.id, value: c.id }, c.name); })))),
@@ -15433,9 +15890,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('label', { style: fieldStyle }, __alloT('stem.astronomy.obs_drift_label', 'Deep time: star motion (±100,000 years)'),
                   h('input', { 'aria-label': __alloT('stem.astronomy.obs_drift_label', 'Deep time: star motion (±100,000 years)'), type: 'range', min: -100000, max: 100000, step: 2500, value: resolved.drift, className: 'astr-focus', 'aria-valuetext': driftLabel(resolved.drift), onChange: function(e) { upd({ obsDrift: e.target.value }); } }),
                   h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
-                    h('span', { style: { color: deepTime ? '#fbcfe8' : '#94a3b8', fontWeight: deepTime ? 700 : 400 } }, driftLabel(resolved.drift)),
+                    h('span', { style: { color: deepTime ? '#fbcfe8' : '#cbd5e1', fontWeight: deepTime ? 700 : 400 } }, driftLabel(resolved.drift)),
                     deepTime ? a11yButton({ type: 'button', onClick: function() { upd({ obsDrift: 0 }); }, style: { padding: '4px 8px', borderRadius: 6, border: '1px solid ' + obsBorder('#475569'), background: obsBg('#0f172a'), color: '#cbd5e1', cursor: 'pointer', fontSize: 11 } }, __alloT('stem.astronomy.obs_drift_reset', 'Back to today')) : null))
-              ),
+              )),
               deepTime ? h('p', { role: 'status', style: { margin: '0 0 12px', padding: '9px 11px', borderRadius: 8, background: obsBg('#2a1a2e'), border: '1px solid ' + obsBorder('#f9a8d4'), color: '#fbcfe8', fontSize: 12, lineHeight: 1.6 } },
                 h('strong', null, __alloT('stem.astronomy.obs_drift_banner', 'Deep-time view') + ': '),
                 __alloT('stem.astronomy.obs_drift_caveat', 'Star positions and brightnesses come from each star\'s measured distance and 3D velocity, moved in a straight line. That is a good approximation over tens of thousands of years, not a galactic orbit model. The Sun, Moon, planets, meteors, aurora and deep-sky objects are hidden because they would be meaningless at this range, and Earth\'s slow axis wobble is not extrapolated either, so treat compass directions as approximate. The sky is drawn dark so the change is visible.')) : null
@@ -16903,11 +17360,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               presets.map(function(preset){var active=type===preset.type&&aperture===preset.aperture&&focalLen===preset.focal&&eyepieceFl===preset.ep;
                 return a11yButton({key:preset.id,type:'button','aria-pressed':active,style:activeStyle(active),onClick:function(){upd({scopeType:preset.type,scopeAperture:preset.aperture,scopeFocalLen:preset.focal,eyepieceFl:preset.ep});}},preset.label+' · 20 mm');}),
               a11yButton({type:'button','aria-label':__alloT('stem.astronomy.a11y_reset_telescope_simulator','Reset telescope simulator'),style:buttonStyle,onClick:function(){upd({scopeType:'refractor',scopeAperture:100,scopeFocalLen:1000,eyepieceFl:25,scopeRayStage:'all'});}},__alloT('stem.astronomy.scope_reset','Reset optics'))),
-            h('div', { role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_telescope_optical_controls', 'Telescope optical controls') },
-              h('div', { style: { display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,220px),1fr))',gap:10 } },
-                slider('astronomy-scope-aperture',__alloT('stem.astronomy.aperture','Aperture'),aperture,50,400,10,'scopeAperture'),
-                slider('astronomy-scope-focal-length',__alloT('stem.astronomy.scope_focal','Objective focal length'),focalLen,300,3000,50,'scopeFocalLen'),
-                slider('astronomy-scope-eyepiece',__alloT('stem.astronomy.eyepiece_focal_length','Eyepiece focal length'),eyepieceFl,4,40,1,'eyepieceFl'))),
+            h('details', { className: 'astro-inspector-drawer', 'data-astro-inspector-drawer': 'scope-optics-sliders', open: true, style: { background: '#0b1628', border: '1px solid #334155', borderRadius: 10, margin: '8px 0 12px' } },
+              h('summary', { className: 'astr-focus', style: { minHeight: 44, padding: '10px 12px', cursor: 'pointer', fontWeight: 750, fontSize: 13, color: '#f8fafc', background: '#0b1628' } }, 'Telescope Aperture & Focal Sliders'),
+              h('div', { className: 'astro-inspector-body', role: 'group', 'aria-label': __alloT('stem.astronomy.a11y_telescope_optical_controls', 'Telescope optical controls') },
+                h('div', { style: { display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,220px),1fr))',gap:10 } },
+                  slider('astronomy-scope-aperture',__alloT('stem.astronomy.aperture','Aperture'),aperture,50,400,10,'scopeAperture'),
+                  slider('astronomy-scope-focal-length',__alloT('stem.astronomy.scope_focal','Objective focal length'),focalLen,300,3000,50,'scopeFocalLen'),
+                  slider('astronomy-scope-eyepiece',__alloT('stem.astronomy.eyepiece_focal_length','Eyepiece focal length'),eyepieceFl,4,40,1,'eyepieceFl')))),
             h('div', { id:'astronomy-scope-stats',role:'group','aria-label':__alloT('stem.astronomy.a11y_calculated_telescope_performance','Calculated telescope performance') },
               h('dl', { style: { display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,150px),1fr))',gap:8,margin:'12px 0' } },
                 [
@@ -18038,6 +18497,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   h('div', null,
                     slider('astr-ey-ap', __alloT('stem.astronomy.aperture', 'Aperture'), apMm, 50, 400, 10, apMm + ' mm', 'eyApertureMm'),
                     slider('astr-ey-fl', __alloT('stem.astronomy.ey_telescope_focal', 'Telescope focal length'), focalMm, 200, 4000, 50, focalMm + ' mm', 'eyFocalMm'))),
+                h('details', { className: 'astro-inspector-drawer', 'data-astro-inspector-drawer': 'eyepiece-sky-sliders', style: { background: '#0b1628', border: '1px solid #334155', borderRadius: 10 } },
+                  h('summary', { className: 'astr-focus', style: { minHeight: 44, padding: '10px 12px', cursor: 'pointer', fontWeight: 750, fontSize: 13, color: '#fed7aa', background: '#0b1628' } }, 'Eyepiece & Atmospheric Seeing Sliders'),
+                  h('div', { className: 'astro-inspector-body', style: { display: 'grid', gap: 10 } },
                 group(__alloT('stem.astronomy.ey_eyepiece_group', '2 · Eyepiece'), __alloT('stem.astronomy.ey_eyepiece_help', 'Magnification = telescope focal length ÷ eyepiece focal length. Field width ≈ apparent field ÷ magnification.'),
                   h('div', null,
                     slider('astr-ey-ep', __alloT('stem.astronomy.eyepiece_focal_length', 'Eyepiece focal length'), epFlMm, 4, 40, 1, epFlMm + ' mm', 'eyEpFlMm'),
@@ -18045,7 +18507,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 group(__alloT('stem.astronomy.ey_sky_group', '3 · Sky conditions'), __alloT('stem.astronomy.ey_sky_help', 'Lower seeing means steadier air; it controls a Gaussian blur in angular units. FWHM is the blur’s width at half its peak. Higher Bortle means a brighter sky; its contrast effect here is qualitative.'),
                   h('div', null,
                     slider('astr-ey-see', __alloT('stem.astronomy.ey_seeing', 'Seeing blur (FWHM)'), seeingArcsec, 0.5, 10, 0.5, number(seeingArcsec) + ' arcsec', 'eySeeing'),
-                    slider('astr-ey-bort', __alloT('stem.astronomy.sky_quality_bortle_2', 'Sky quality (Bortle)'), bortleSim, 1, 9, 1, 'Bortle ' + bortleSim, 'eyBortle'))),
+                    slider('astr-ey-bort', __alloT('stem.astronomy.sky_quality_bortle_2', 'Sky quality (Bortle)'), bortleSim, 1, 9, 1, 'Bortle ' + bortleSim, 'eyBortle')))
+                  )
+                ),
                 h('p', { style: { margin: 0, color: '#cbd5e1', fontSize: 12, lineHeight: 1.65 } },
                   __alloT('stem.astronomy.ey_dawes', 'Dawes double-star criterion') + ': ' + number(model.dawesArcsec, 2) + ' arcsec. ',
                   __alloT('stem.astronomy.ey_dawes_help', 'This aperture-based estimate is separate from atmospheric seeing. The sketch omits diffraction, optical aberrations and detector or eye response.')))),
@@ -18753,32 +19217,56 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       astronomyRootStyle['--allo-stem-text-soft'] = astronomySurface.textSoft;
       astronomyRootStyle['--allo-stem-border'] = astronomySurface.border;
 
+      var astroRootRef = React.useRef(null);
+      React.useEffect(function() {
+        var el = astroRootRef.current;
+        if (!el || typeof window === 'undefined') return;
+        function syncAstroInset() {
+          var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+          var note = link && link.parentElement;
+          if (!note) {
+            el.removeAttribute('data-astronomy-inset');
+            el.style.paddingBottom = '';
+            el.style.removeProperty('--astro-stage-room');
+            return;
+          }
+          var noteRect = note.getBoundingClientRect();
+          var hPx = Math.max(64, Math.ceil(noteRect.height) + 24);
+          var stageEl = el.querySelector('#astronomy-observatory-3d,#astronomy-meteor-3d');
+          var topRef = stageEl ? Math.max(0, Math.min(220, Math.round(stageEl.getBoundingClientRect().top))) : 140;
+          var room = Math.max(240, Math.round(Math.min(window.innerHeight, noteRect.top) - topRef - 12));
+          el.style.paddingBottom = hPx + 'px';
+          el.style.setProperty('--astro-stage-room', room + 'px');
+          el.setAttribute('data-astronomy-inset', 'true');
+        }
+        syncAstroInset();
+        var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncAstroInset) : null;
+        if (mo) mo.observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('resize', syncAstroInset);
+        return function() {
+          if (mo) mo.disconnect();
+          window.removeEventListener('resize', syncAstroInset);
+        };
+      }, []);
+
       return h('div', {
+        ref: astroRootRef,
         className: 'selh-astronomy',
+        'data-astronomy-tool': 'true',
         'data-astronomy-theme': astronomyContrast ? 'contrast' : 'night',
+        'data-cvd-palette': d._cvdPalette ? 'okabe-ito' : 'standard',
         onClickCapture: openFoldedTarget,
         style: astronomyRootStyle
       },
+        h('style', null, '[data-astronomy-tool="true"][data-astronomy-inset="true"] :is(#astronomy-observatory-3d,#astronomy-meteor-3d):not(:fullscreen){min-height:0!important;height:clamp(220px,calc(var(--astro-stage-room,360px) - 24px),360px)!important}'),
         // WCAG style block (focus rings, reduced-motion respect)
         wcagStyleBlock(),
         h(JourneyWatcher, { React: React, journey: journey, onClaim: claimMissions }),
         // Header
-        h('div', { style: { padding: '12px 16px', borderBottom: '1px solid #334155', background: astronomyContrast ? '#000' : '#101c30', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 } },
-!(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, 'aria-label': __alloT('stem.astronomy.a11y_back_to_stem_tools', 'Back to STEM tools'), className: 'astr-focus astr-btn', style: { width: 44, height: 44, borderRadius: 12, border: '1px solid #334155', background: 'rgba(15,23,42,.7)', color: '#cbd5e1', cursor: 'pointer', fontSize: 18, flexShrink: 0 } }, '←'),
-          h('div', { className: 'astr-logo astr-emblem-box', 'aria-hidden': 'true' },
-            h('svg', { width: 30, height: 30, viewBox: '0 0 36 36', fill: 'none' },
-              h('circle', { cx: 18, cy: 18, r: 12, stroke: '#a5b4fc', strokeWidth: 1.8, strokeDasharray: '4 3', fill: 'rgba(99,102,241,0.16)' }),
-              h('ellipse', { cx: 18, cy: 18, rx: 14, ry: 5.5, transform: 'rotate(-24 18 18)', stroke: '#38bdf8', strokeWidth: 1.8, fill: 'none' }),
-              h('circle', { cx: 18, cy: 18, r: 3.6, fill: '#fde047' }),
-              h('circle', { cx: 29, cy: 11, r: 2.0, fill: '#f8fafc' }),
-              h('circle', { cx: 8, cy: 25, r: 1.8, fill: '#c4b5fd' })
-            )
-          ),
-          h('div', { style: { flex: '1 1 210px', minWidth: 0 } },
-            h('span', { className: 'astr-subject-badge' }, __alloT('stem.astronomy.subject_badge', 'Observational Astronomy · Ephemeris · Deep Sky')),
-            h('h2', { style: { margin: 0, color: '#c7d2fe', fontSize: 20, fontWeight: 900 } }, __alloT('stem.astronomy.night_sky_astronomy', 'Night Sky & Astronomy')),
-            h('div', { style: { fontSize: 12, color: '#cbd5e1', marginTop: 2 } }, __alloT('stem.astronomy.earth_space_science_ngss_ms_ess1_hs_es', 'Earth & Space Science · NGSS MS-ESS1 · HS-ESS1'))
-          ),
+        h('div', { className: 'astr-toolbar' },
+          !ctx.hostOwnsBack && h('div', { className: 'astr-brand' },
+            h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, 'aria-label': __alloT('stem.astronomy.a11y_back_to_stem_tools', 'Back to STEM tools'), className: 'astr-focus astr-btn astr-place' }, '←'),
+            h('h2', { style: { margin: 0, color: '#e0e7ff', fontSize: 18, fontWeight: 750 } }, __alloT('stem.astronomy.night_sky_astronomy', 'Night Sky & Astronomy'))),
           h(AstronomySkyChip, { React: React, t: __alloT, contrast: astronomyContrast, sites: OBSERVATORY_SITES, bortleList: BORTLE, bortle: bortleClass,
             siteId: d.obsSite, placeName: d.obsSite === 'custom' ? ((d.skyCustomLocation && d.skyCustomLocation.name) || __alloT('stem.astronomy.obs_custom_site', 'Custom coordinates')) : (OBSERVATORY_SITES.find(function(site) { return site.id === d.obsSite; }) || OBSERVATORY_SITES[0]).name,
             onPlace: function(id) {
@@ -18786,12 +19274,45 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               if (!site) return;
               upd(Object.assign({ obsSite: site.id, obsEnv: null }, site.timeZone ? { obsTz: site.timeZone } : {}, site.id === 'custom' ? { obsLat: observatoryResolve(d).lat, obsLon: observatoryResolve(d).lon } : {}));
             },
-            onDark: function(value) { if (validBortle(value)) upd({ bortleClass: Math.round(value) }); } }),
-          h('label', { className: 'astr-section-picker', style: { display: 'flex', alignItems: 'center', gap: 8, color: '#cbd5e1', fontSize: 12 } }, __alloT('stem.astronomy.section_picker', 'Explore a section'),
-            h('select', { 'aria-label': __alloT('stem.astronomy.section_picker', 'Explore a section'), value: activeTab, className: 'astr-focus', onChange: function(e) { activateAstronomyTab(e.target.value); }, style: { minWidth: 0, minHeight: 44, border: '1px solid #64748b', borderRadius: 9, background: astronomyContrast ? '#000' : '#0b1628', color: '#e2e8f0', padding: '8px 10px', fontSize: 13 } },
+            onDark: function(value) { if (validBortle(value)) upd({ bortleClass: Math.round(value) }); },
+            renderCoordinates: function(fieldStyle, inputStyle) {
+              var place = observatoryResolve(d);
+              return h(React.Fragment, null,
+                h(SiteCoordinates, { React: React, t: __alloT, prefix: 'astronomy-your-sky', inputStyle: inputStyle, fieldStyle: fieldStyle, place: place, update: upd }),
+                h('label', { style: fieldStyle }, __alloT('stem.astronomy.obs_time_zone', 'Clock time zone'),
+                  h('select', { id: 'astronomy-your-sky-zone', 'aria-label': __alloT('stem.astronomy.obs_time_zone', 'Clock time zone'), className: 'astr-focus', style: inputStyle, value: place.timeZone, onChange: function(e) {
+                    setObserverZone(place, place.utcMs, e.target.value);
+                  } }, siteZones(place).map(function(z) { return h('option', { key: z, value: z }, z); }))));
+            }, renderDetails: renderSkyDetails }),
+          h('label', { className: 'astr-section-picker', htmlFor: 'astronomy-sections' },
+            h('span', null, __alloT('stem.astronomy.section_picker', 'Explore a section')),
+            h('select', { id: 'astronomy-sections', 'aria-label': __alloT('stem.astronomy.section_picker', 'Explore a section'), value: activeTab, className: 'astr-focus', onChange: function(e) { activateAstronomyTab(e.target.value); } },
               SECTION_GROUPS.map(function(group) { return h('optgroup', { key: group.label, label: group.label }, group.ids.map(function(id) { var tab = TABS.find(function(item) { return item.id === id; }); return h('option', { key: id, value: id }, tab.label); })); })))
         ),
-        (function() {
+        h(AstronomyCvdBar, {
+          React: React,
+          initial: !!d._cvdPalette,
+          onToggle: function(next) {
+            upd({ _cvdPalette: next });
+            if (typeof ctx.announceToSR === 'function') {
+              ctx.announceToSR(next
+                ? 'Okabe-Ito colorblind-safe astronomy spectral and orbit symbol cues enabled.'
+                : 'Standard astronomy palette restored.');
+            }
+          }
+        }),
+        h(AstronomyTabRail, { React: React, active: activeTab,
+          previous: __alloT('stem.astronomy.finder_previous', 'Show earlier sections'),
+          next: __alloT('stem.astronomy.finder_next', 'Show more sections') }, tabBar),
+        h(AstronomySectionPanel, { React: React, sectionId: activeTab },
+          SECTION_PURPOSE[activeTab] ? h('header', { id: 'astronomy-section-guide', style: { padding: '16px 16px 0', color: '#e2e8f0' } },
+            h('h2', { style: { margin: '0 0 6px', fontSize: 20, lineHeight: 1.3, color: '#f8fafc' } }, (TABS.find(function(tab) { return tab.id === activeTab; }) || { label: activeTab }).label),
+            h('p', { style: { margin: 0, maxWidth: 820, fontSize: 14, lineHeight: 1.65, color: '#cbd5e1' } }, SECTION_PURPOSE[activeTab])
+          ) : null,
+          body)
+      );
+
+      function renderSkyDetails() {
           var activeTabObj = TABS.find(function(tb) { return tb.id === activeTab; }) || { label: activeTab };
           var obsCoords = observatoryResolve(d);
           var latVal = (obsCoords && Number.isFinite(obsCoords.lat)) ? Math.abs(obsCoords.lat).toFixed(1) + (obsCoords.lat >= 0 ? '°N' : '°S') : '43.7°N';
@@ -18805,6 +19326,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             { id: 'hrDiagram', label: __alloT('stem.astronomy.starter_hr', 'H-R Star Diagram') }
           ];
           return h('section', { className: 'astr-telemetry-ribbon', 'aria-label': __alloT('stem.astronomy.telemetry_ribbon_aria', 'Observatory live telemetry and cosmic scale overview') },
+            h('div', { className: 'astr-source-note' }, __alloT('stem.astronomy.earth_space_science_ngss_ms_ess1_hs_es', 'Earth & Space Science · NGSS MS-ESS1 · HS-ESS1')),
             h('div', { className: 'astr-telemetry-strip', role: 'group', 'aria-label': __alloT('stem.astronomy.telemetry_pills_aria', 'Active sky observation telemetry') },
               h('span', { className: 'astr-telemetry-pill' }, __alloT('stem.astronomy.pill_section', 'Station:') + ' ' + activeTabObj.label),
               h('span', { className: 'astr-telemetry-pill' }, __alloT('stem.astronomy.pill_bortle', 'Darkness: Bortle') + ' ' + (Number.isFinite(bortleClass) ? bortleClass : 4)),
@@ -18842,29 +19364,26 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               )
             ),
             (activeTab !== 'quiz' && !isAstroLocked) && h('div', { className: 'astr-starter-bar', role: 'group', 'aria-label': __alloT('stem.astronomy.quick_sky_aria', 'Quick astronomy station launchers') },
-              h('span', { className: 'astr-starter-label' }, __alloT('stem.astronomy.quick_sky_label', 'Quick Stations:')),
-              astroStarters.map(function(stItem) {
-                return h('button', {
-                  key: stItem.id,
-                  type: 'button',
-                  className: 'astr-starter-chip',
-                  'data-active': activeTab === stItem.id ? 'true' : 'false',
-                  'aria-pressed': activeTab === stItem.id ? 'true' : 'false',
-                  onClick: function() { activateAstronomyTab(stItem.id); }
-                }, stItem.label);
-              })
+              h('details', { 'data-astr-quick-stations': 'true', style: { width: '100%' } },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', color: '#c7d2fe' } },
+                  h('span', { className: 'astr-starter-label' }, __alloT('stem.astronomy.quick_sky_label', 'Quick Stations:'))
+                ),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                  astroStarters.map(function(stItem) {
+                    return h('button', {
+                      key: stItem.id,
+                      type: 'button',
+                      className: 'astr-starter-chip',
+                      'data-active': activeTab === stItem.id ? 'true' : 'false',
+                      'aria-pressed': activeTab === stItem.id ? 'true' : 'false',
+                      onClick: function() { activateAstronomyTab(stItem.id); }
+                    }, stItem.label);
+                  })
+                )
+              )
             )
           );
-        })(),
-        tabBar,
-        h(AstronomySectionPanel, { React: React, sectionId: activeTab },
-          SECTION_PURPOSE[activeTab] ? h('header', { id: 'astronomy-section-guide', style: { padding: '16px 16px 0', color: '#e2e8f0' } },
-            h('h2', { style: { margin: '0 0 6px', fontSize: 20, lineHeight: 1.3, color: '#f8fafc' } }, (TABS.find(function(tab) { return tab.id === activeTab; }) || { label: activeTab }).label),
-            h('p', { style: { margin: 0, maxWidth: 820, fontSize: 14, lineHeight: 1.65, color: '#cbd5e1' } }, SECTION_PURPOSE[activeTab])
-          ) : null,
-          body)
-
-      );
+      }
     }
   });
 

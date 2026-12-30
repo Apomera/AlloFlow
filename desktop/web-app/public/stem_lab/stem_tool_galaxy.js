@@ -1377,7 +1377,7 @@ function renderGalaxyEvidenceWorkbench(o) {
       [data-bh-import-list] {list-style:none;margin:10px 0;padding:0;max-height:360px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;}
       [data-bh-import-list] li {border-bottom:1px solid #526889;padding:8px 0;overflow-wrap:anywhere;}
       [data-bh-import-preview] label {display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:10px 0;margin:0;cursor:pointer;font-weight:600;}
-      [data-bh-import-preview] input[type=checkbox] {width:20px;height:20px;flex-shrink:0;margin-top:2px;accent-color:#a5b4fc;}
+      [data-bh-import-preview] input[type=checkbox] {width:24px;height:24px;flex-shrink:0;margin-top:2px;accent-color:#a5b4fc;}
       [data-bh-import-preview] [data-bh-import-description] {display:block;font-weight:400;font-size:12px;line-height:1.5;margin-top:4px;color:#cbd5e1;}
       [data-bh-notebook] :focus-visible {outline:3px solid #a5b4fc;outline-offset:3px;}
       [data-bh-notebook] textarea {display:block;margin:6px 0;width:100%;min-height:60px;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#17253e;color:#f1f5f9;font:13px/1.5 system-ui;resize:vertical;}
@@ -1503,7 +1503,7 @@ function renderGalaxyEvidenceWorkbench(o) {
       [data-bh-inspector][hidden], [data-bh-selected-key][hidden] { display: none; }
       [data-bh-inspector] select { width: 100%; min-height: 44px; margin: 6px 0; padding: 8px; border: 1px solid #a69bc5; border-radius: 8px; background: #243550; color: #f5f3ff; font-size: 13px; }
       [data-bh-inspector] p { margin-top: 8px; font-size: 12px; line-height: 1.5; }
-      [data-bh-inspector] input[type="checkbox"] { width: 20px; height: 20px; min-height: 20px; flex-shrink: 0; margin: 0; accent-color: #c4b5fd; }
+      [data-bh-inspector] input[type="checkbox"] { width: 24px; height: 24px; min-height: 24px; flex-shrink: 0; margin: 0; accent-color: #c4b5fd; }
       [data-bh-local-metrics] { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #8b7aba66; font-size: 12px; }
       [data-bh-local-metrics][hidden] { display: none; }
       [data-bh-local-metrics] dt { color: #cbd5e1; }
@@ -1882,7 +1882,8 @@ function renderGalaxyEvidenceWorkbench(o) {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-galaxy-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-galaxy-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"galaxy\"] :is([data-galaxy-evidence-help],[data-galaxy-evidence-mission],[data-galaxy-evidence-mission]:hover,[data-galaxy-evidence-workbench] .galaxy-evidence-step,[data-galaxy-evidence-choice],[data-galaxy-evidence-choice]:hover,[data-galaxy-evidence-choice][data-selected=true],[data-galaxy-evidence-workbench] .galaxy-evidence-card,[data-galaxy-evidence-visited],[data-galaxy-evidence-visited][data-visited=true],[data-galaxy-evidence-observe],[data-galaxy-evidence-observe]:hover,[data-galaxy-evidence-observe][aria-pressed=true],[data-galaxy-evidence-workbench] textarea,[data-galaxy-evidence-check]:disabled,[data-galaxy-evidence-feedback],[data-galaxy-root],[data-bh-distance-key] i,[data-bh-distance-key] [data-bh-selected-key] i,[data-galaxy-root] [data-galaxy-real-sky-launcher],[data-galaxy-shapes],[data-galaxy-shapes] [data-galaxy-shape],[data-galaxy-shapes] [data-galaxy-shape]:hover,[data-galaxy-shapes] [data-galaxy-shape][aria-pressed=true],[data-galaxy-controls],[data-galaxy-controls] [role=tablist],[data-galaxy-view-angle][aria-pressed=true],[data-galaxy-info]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] [style]:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] :is([data-galaxy-evidence-workbench]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] :is([data-galaxy-evidence-workbench],[data-galaxy-evidence-workbench] h3,[data-galaxy-evidence-workbench] h4,[data-galaxy-evidence-workbench] .galaxy-evidence-eyebrow,[data-galaxy-evidence-workbench] .galaxy-evidence-heading h3 + p,[data-galaxy-evidence-help] summary,[data-galaxy-evidence-mission],[data-galaxy-evidence-workbench] .galaxy-evidence-question p,[data-galaxy-evidence-workbench] .galaxy-evidence-prediction legend,[data-galaxy-evidence-workbench] .galaxy-evidence-step,[data-galaxy-evidence-choice],[data-galaxy-evidence-progress],[data-galaxy-evidence-workbench] .galaxy-evidence-band-kind,[data-galaxy-evidence-workbench] .galaxy-evidence-card h5,[data-galaxy-evidence-visited],[data-galaxy-evidence-visited][data-visited=true],[data-galaxy-evidence-workbench] .galaxy-evidence-signal,[data-galaxy-evidence-workbench] .galaxy-evidence-look,[data-galaxy-evidence-observe],[data-galaxy-evidence-observe][aria-pressed=true],[data-galaxy-evidence-workbench] .galaxy-evidence-card-body label,[data-galaxy-evidence-workbench] textarea,[data-galaxy-evidence-workbench] .galaxy-evidence-model-note,[data-galaxy-evidence-workbench] .galaxy-evidence-reasoning > label,[data-galaxy-evidence-workbench] .galaxy-evidence-reasoning > p,[data-galaxy-evidence-check]:disabled,[data-galaxy-evidence-workbench] .galaxy-evidence-check-row p,[data-galaxy-evidence-workbench] .galaxy-evidence-your-prediction,[data-galaxy-evidence-workbench] .galaxy-evidence-takeaway,[data-galaxy-evidence-workbench] .galaxy-evidence-reflect,[data-galaxy-evidence-workbench] .galaxy-evidence-return,[data-galaxy-evidence-workbench] .galaxy-evidence-footer a,[data-galaxy-shapes] #galaxy-shape-label,[data-galaxy-shapes] [data-galaxy-shape],[data-galaxy-shapes] [data-galaxy-shape][aria-pressed=true],[data-galaxy-view-angle][aria-pressed=true]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] [style]:is([style^=\"color: rgb(99, 102, 241)\"],[style*=\"; color: rgb(99, 102, 241)\"],[style^=\"color: rgb(100, 116, 139)\"],[style*=\"; color: rgb(100, 116, 139)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(67, 56, 202)\"],[style*=\"; color: rgb(67, 56, 202)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(99, 102, 241)\"],[style*=\"; color: rgb(99, 102, 241)\"],[style^=\"color: rgb(100, 116, 139)\"],[style*=\"; color: rgb(100, 116, 139)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(67, 56, 202)\"],[style*=\"; color: rgb(67, 56, 202)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] button[class*=\"bg-gradient\"]{background-image:none!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"galaxy\"] :is([data-galaxy-evidence-help],[data-galaxy-evidence-mission],[data-galaxy-evidence-mission]:hover,[data-galaxy-evidence-workbench] .galaxy-evidence-step,[data-galaxy-evidence-choice],[data-galaxy-evidence-choice]:hover,[data-galaxy-evidence-choice][data-selected=true],[data-galaxy-evidence-workbench] .galaxy-evidence-card,[data-galaxy-evidence-visited],[data-galaxy-evidence-visited][data-visited=true],[data-galaxy-evidence-observe],[data-galaxy-evidence-observe]:hover,[data-galaxy-evidence-observe][aria-pressed=true],[data-galaxy-evidence-workbench] textarea,[data-galaxy-evidence-check]:disabled,[data-galaxy-evidence-feedback],[data-galaxy-root],[data-bh-distance-key] i,[data-bh-distance-key] [data-bh-selected-key] i,[data-galaxy-root] [data-galaxy-real-sky-launcher],[data-galaxy-shapes],[data-galaxy-shapes] [data-galaxy-shape],[data-galaxy-shapes] [data-galaxy-shape]:hover,[data-galaxy-shapes] [data-galaxy-shape][aria-pressed=true],[data-galaxy-controls],[data-galaxy-controls] [role=tablist],[data-galaxy-view-angle][aria-pressed=true],[data-galaxy-info]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] [style]:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] :is([data-galaxy-evidence-workbench]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] :is([data-galaxy-evidence-workbench],[data-galaxy-evidence-workbench] h3,[data-galaxy-evidence-workbench] h4,[data-galaxy-evidence-workbench] .galaxy-evidence-eyebrow,[data-galaxy-evidence-workbench] .galaxy-evidence-heading h3 + p,[data-galaxy-evidence-help] summary,[data-galaxy-evidence-mission],[data-galaxy-evidence-workbench] .galaxy-evidence-question p,[data-galaxy-evidence-workbench] .galaxy-evidence-prediction legend,[data-galaxy-evidence-workbench] .galaxy-evidence-step,[data-galaxy-evidence-choice],[data-galaxy-evidence-progress],[data-galaxy-evidence-workbench] .galaxy-evidence-band-kind,[data-galaxy-evidence-workbench] .galaxy-evidence-card h5,[data-galaxy-evidence-visited],[data-galaxy-evidence-visited][data-visited=true],[data-galaxy-evidence-workbench] .galaxy-evidence-signal,[data-galaxy-evidence-workbench] .galaxy-evidence-look,[data-galaxy-evidence-observe],[data-galaxy-evidence-observe][aria-pressed=true],[data-galaxy-evidence-workbench] .galaxy-evidence-card-body label,[data-galaxy-evidence-workbench] textarea,[data-galaxy-evidence-workbench] .galaxy-evidence-model-note,[data-galaxy-evidence-workbench] .galaxy-evidence-reasoning > label,[data-galaxy-evidence-workbench] .galaxy-evidence-reasoning > p,[data-galaxy-evidence-check]:disabled,[data-galaxy-evidence-workbench] .galaxy-evidence-check-row p,[data-galaxy-evidence-workbench] .galaxy-evidence-your-prediction,[data-galaxy-evidence-workbench] .galaxy-evidence-takeaway,[data-galaxy-evidence-workbench] .galaxy-evidence-reflect,[data-galaxy-evidence-workbench] .galaxy-evidence-return,[data-galaxy-evidence-workbench] .galaxy-evidence-footer a,[data-galaxy-shapes] #galaxy-shape-label,[data-galaxy-shapes] [data-galaxy-shape],[data-galaxy-shapes] [data-galaxy-shape][aria-pressed=true],[data-galaxy-view-angle][aria-pressed=true]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] [style]:is([style^=\"color: rgb(99, 102, 241)\"],[style*=\"; color: rgb(99, 102, 241)\"],[style^=\"color: rgb(100, 116, 139)\"],[style*=\"; color: rgb(100, 116, 139)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(67, 56, 202)\"],[style*=\"; color: rgb(67, 56, 202)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(99, 102, 241)\"],[style*=\"; color: rgb(99, 102, 241)\"],[style^=\"color: rgb(100, 116, 139)\"],[style*=\"; color: rgb(100, 116, 139)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(67, 56, 202)\"],[style*=\"; color: rgb(67, 56, 202)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] button[class*=\"bg-gradient\"]{background-image:none!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"galaxy\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
+    st.textContent += '.theme-contrast [data-galaxy-composition-card]{background:#000000!important;border-color:#ffff00!important;color:#ffff00!important}.theme-contrast [data-galaxy-composition-card] *{color:#ffff00!important}@media (forced-colors: active) { [data-stem-tool-shell="galaxy"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="galaxy"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -1948,11 +1949,11 @@ function renderGalaxyEvidenceWorkbench(o) {
       '.gx-starter-chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;background:#1e293b;border:1px solid rgba(165,180,252,.45);color:#f8fafc;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}',
       '.gx-starter-chip:hover{background:#312e81;border-color:#a5b4fc;color:#ffffff}',
       '.gx-starter-chip[aria-pressed="true"]{background:#4f46e5;border-color:#c7d2fe;color:#ffffff}',
-      '.theme-contrast .gx-hero-deck,.theme-contrast .gx-starter-bar{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffffff!important}',
-      '.theme-contrast .gx-hero-badge,.theme-contrast .gx-telemetry-pill{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}',
-      '.theme-contrast .gx-telemetry-pill strong,.theme-contrast .gx-starter-label{color:#00ff00!important}',
-      '.theme-contrast .gx-starter-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
-      '.theme-contrast .gx-starter-chip[aria-pressed="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}'
+      '@media screen{.theme-contrast .gx-hero-deck,.theme-contrast .gx-starter-bar{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffffff!important}}',
+      '@media screen{.theme-contrast .gx-hero-badge,.theme-contrast .gx-telemetry-pill{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}}',
+      '@media screen{.theme-contrast .gx-telemetry-pill strong,.theme-contrast .gx-starter-label{color:#00ff00!important}}',
+      '@media screen{.theme-contrast .gx-starter-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}}',
+      '@media screen{.theme-contrast .gx-starter-chip[aria-pressed="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -2232,6 +2233,114 @@ function renderGalaxyEvidenceWorkbench(o) {
 
     cv.setAttribute('data-fallback-drawn', type);
     return true;
+  }
+
+  // ── Okabe-Ito CVD Control Bar & Strict-CSP Zero-PII Printable Lab Sheet (Galaxy Explorer) ──
+  function _gxEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _exportGalaxyLabSheetHtml(opts) {
+    var galaxyType = opts.galaxyType || 'Spiral';
+    var simMode = opts.simMode || 'galaxy';
+    var cvdLabel = opts.cvdSafe ? 'Okabe-Ito Colorblind-Safe + Hubble & Spectral Symbols' : 'Standard';
+    var metaRows = [
+      ['Active Galaxy Morphology', galaxyType],
+      ['Simulation Mode', simMode],
+      ['Palette Mode', cvdLabel]
+    ].map(function(r) {
+      return '<tr><th>' + _gxEscHtml(r[0]) + '</th><td>' + _gxEscHtml(r[1]) + '</td></tr>';
+    }).join('');
+    var hubbleRows = [
+      ['\u25CF Spiral (Sa/Sb/Sc) [SPIRAL]', 'Wound star-forming disk arms', 'Circle cue (#0072B2)'],
+      ['\u25B2 Barred Spiral (SBa/SBb) [BAR]', 'Central bar feeding spiral arms', 'Triangle cue (#56B4E9)'],
+      ['\u25A0 Elliptical (E0\u2013E7) [ELLIP]', 'Older red-yellow stellar spheroid', 'Square cue (#E69F00)'],
+      ['\u25C6 Lenticular (S0) [S0]', 'Disk + bulge with low gas/dust', 'Diamond cue (#009E73)'],
+      ['\u2605 Irregular / Starburst [IRR]', 'Asymmetric tidal or starburst system', 'Star cue (#CC79A7)'],
+      ['\u2726 Redshift / Metallicity [SPEC]', 'Spectral shift & [Fe/H] indicator', 'Spark cue (#D55E00)']
+    ].map(function(r) {
+      return '<tr><td><strong>' + _gxEscHtml(r[0]) + '</strong></td><td>' + _gxEscHtml(r[1]) + '</td><td>' + _gxEscHtml(r[2]) + '</td></tr>';
+    }).join('');
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta name="referrer" content="no-referrer"><title>Galaxy Explorer Lab Sheet</title>' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#312e81;margin:0 0 6px;}h2{color:#4338ca;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#f5f3ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+      '<h1>AlloFlow Galaxy Explorer Lab Sheet</h1><p>Zero-PII printable offline astrophysics lab sheet \u00B7 Okabe-Ito Hubble class &amp; spectral symbol cues included.</p>' +
+      '<table><tbody>' + metaRows + '</tbody></table>' +
+      '<h2>Hubble Classification &amp; Spectral Symbol Key</h2><table><thead><tr><th>Class / Feature</th><th>Astrophysical Signature</th><th>Non-Color Cue</th></tr></thead><tbody>' + hubbleRows + '</tbody></table>' +
+      '<div class="box"><strong>Astrophysics Evidence Prompt:</strong> Compare Keplerian vs. flat dark-matter rotation curves and explain what star metallicity reveals about a galaxy\u2019s star-formation history.</div>' +
+      '</body></html>';
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'galaxy-explorer-lab-sheet.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    } catch (_) {}
+  }
+  function GalaxyCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('[data-galaxy-root]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'sp', txt: '\u25CF Spiral Sa/Sb/Sc [SPIRAL]', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'sb', txt: '\u25B2 Barred Spiral SBa/SBb [BAR]', bg: '#56B4E9', fg: '#0f172a' },
+      { k: 'el', txt: '\u25A0 Elliptical E0\u2013E7 [ELLIP]', bg: '#E69F00', fg: '#0f172a' },
+      { k: 's0', txt: '\u25C6 Lenticular S0 / Halo [S0]', bg: '#009E73', fg: '#ffffff' },
+      { k: 'ir', txt: '\u2605 Irregular / Starburst [IRR]', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'z', txt: '\u2726 Redshift / Spectral [SPEC]', bg: '#D55E00', fg: '#ffffff' }
+    ];
+    return el('div', {
+      className: 'cvd-bar galaxy-cvd-bar',
+      'data-galaxy-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '0 0 10px', padding: '8px 12px', borderRadius: 12, background: '#0f172a', border: '1px solid rgba(148,163,184,0.35)' }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: '#1e293b', color: '#f8fafc', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      el('button', {
+        type: 'button',
+        'data-galaxy-export': 'sheet',
+        'aria-label': 'Export Galaxy Explorer Lab Sheet as printable HTML',
+        onClick: function() { if (typeof props.onExportSheet === 'function') props.onExportSheet(active); },
+        style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: '#1e293b', color: '#f8fafc', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, '\u2B07 Export Lab Sheet (.html)'),
+      active && el('div', {
+        'data-galaxy-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito Hubble class and spectral symbol cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#020617', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
   }
 
   // ═══ 🔬 galaxy (galaxy) ═══
@@ -5658,6 +5767,7 @@ if (!window._galaxyHasLoadedOnce) {
 
             if (!canvasEl || !canvasEl.isConnected || !canvasEl._galaxyInit) return;
             var THREE = window.THREE;
+            if (!THREE || typeof THREE.Scene !== 'function') return;
 
             var W = canvasEl.offsetWidth, H = canvasEl.offsetHeight;
             var systemReducedMotion = false, localReducedMotion = canvasEl.getAttribute('data-reduce-motion') === 'true', reducedMotionQuery = null;
@@ -13904,7 +14014,7 @@ if (!window._galaxyHasLoadedOnce) {
 
 
 
-          return React.createElement("div", { ref: galaxyA11yRoot, "data-galaxy-root": "true", "data-galaxy-contrast": isContrast ? "true" : "false", role: "region", "aria-labelledby": "galaxy-tool-title", className: "max-w-7xl mx-auto animate-in fade-in duration-200", style: { position: 'relative', overflowX: 'clip' } },
+          return React.createElement("div", { ref: galaxyA11yRoot, "data-galaxy-root": "true", "data-cvd-palette": (d && d._cvdPalette) ? "okabe-ito" : "standard", "data-galaxy-contrast": isContrast ? "true" : "false", role: "region", "aria-labelledby": "galaxy-tool-title", className: "max-w-7xl mx-auto animate-in fade-in duration-200", style: { position: 'relative', overflowX: 'clip' } },
 
             renderTutorial('galaxy', _tutGalaxy),
 
@@ -13912,7 +14022,7 @@ if (!window._galaxyHasLoadedOnce) {
 
             React.createElement("div", { "data-galaxy-header": "true", className: "gx-hero-deck flex flex-wrap items-center gap-3 mb-3" },
 
-              React.createElement("button", { type: "button", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyCleanup) cv._galaxyCleanup(); setStemLabTool(null); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 transition-colors motion-reduce:transition-none", 'aria-label': __alloT('stem.galaxy.aria_back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-white" })),
+              (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyCleanup) cv._galaxyCleanup(); setStemLabTool(null); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 transition-colors motion-reduce:transition-none", 'aria-label': __alloT('stem.galaxy.aria_back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-white" }))) : null),
 
               React.createElement("svg", { width: 42, height: 42, viewBox: "0 0 64 64", className: "shrink-0", "aria-hidden": "true", focusable: "false" },
                 React.createElement("rect", { x: 2, y: 2, width: 60, height: 60, rx: 14, fill: isContrast ? "#000000" : "#030712", stroke: isContrast ? "#00ff00" : "rgba(165,180,252,0.55)", strokeWidth: 1.8 }),
@@ -13928,7 +14038,7 @@ if (!window._galaxyHasLoadedOnce) {
                   React.createElement("span", { className: "gx-hero-badge" }, __alloT('stem.galaxy.hero_badge', 'Astrophysics · Galaxies & Spacetime')),
                   !d.quizMode && React.createElement("span", { className: "gx-telemetry-pill" }, __alloT('stem.galaxy.pill_morphology', 'Type'), " ", React.createElement("strong", null, gType.label))
                 ),
-                React.createElement("h3", { id: "galaxy-tool-title", "data-galaxy-transition-focus": "true", tabIndex: -1, className: "mt-0.5 text-xl font-black text-white flex items-center gap-1.5" }, galaxyShapeIcon(React, 'grandDesign'), __alloT('stem.galaxy.header_title', 'Galaxy Explorer'))
+                React.createElement("h2", { id: "galaxy-tool-title", "data-galaxy-transition-focus": "true", tabIndex: -1, className: "mt-0.5 text-xl font-black text-white flex items-center gap-1.5" }, galaxyShapeIcon(React, 'grandDesign'), __alloT('stem.galaxy.header_title', 'Galaxy Explorer'))
               ),
 
               React.createElement("div", { "data-galaxy-navigation": "true", className: "ml-auto grid w-full grid-cols-2 gap-1 rounded-xl bg-slate-900/80 border border-white/15 p-1 sm:grid-cols-3 xl:flex xl:w-auto", role: "group", "aria-label": __alloT('stem.galaxy.mode_switcher_label', 'Galaxy Explorer modes') },
@@ -13977,7 +14087,28 @@ if (!window._galaxyHasLoadedOnce) {
 
             ),
 
-
+            React.createElement(GalaxyCvdBar, {
+              React: React,
+              initial: !!(d && d._cvdPalette),
+              onToggle: function(next) {
+                upd('_cvdPalette', next);
+                if (typeof ctx.announceToSR === 'function') {
+                  ctx.announceToSR(next
+                    ? 'Okabe-Ito colorblind-safe Hubble class and spectral symbol cues enabled.'
+                    : 'Standard Galaxy Explorer palette restored.');
+                }
+              },
+              onExportSheet: function(isCvd) {
+                _exportGalaxyLabSheetHtml({
+                  galaxyType: (gType && gType.label) ? gType.label : 'Spiral',
+                  simMode: simMode || 'galaxy',
+                  cvdSafe: isCvd
+                });
+                if (typeof ctx.announceToSR === 'function') {
+                  ctx.announceToSR('Galaxy Explorer printable lab sheet downloaded as HTML.');
+                }
+              }
+            }),
 
             // ── Galaxy Simulation Mode ──
 
@@ -14019,22 +14150,26 @@ if (!window._galaxyHasLoadedOnce) {
               role: "group",
               "aria-label": __alloT('stem.galaxy.starter_presets_aria', 'Starter galaxy explorations')
             },
-              React.createElement("span", { className: "gx-starter-label" }, __alloT('stem.galaxy.starter_presets_label', 'Quick Explorations:')),
-              [
-                { id: 'gx-bar', label: __alloT('stem.galaxy.starter_barred', '🌌 Barred Spiral'), active: simMode === 'galaxy' && galaxyType === 'barredSpiral', run: function () { patchGalaxy({ simMode: 'galaxy', galaxyType: 'barredSpiral' }); } },
-                { id: 'gx-gd', label: __alloT('stem.galaxy.starter_grand', '🌀 Grand Design'), active: simMode === 'galaxy' && galaxyType === 'grandDesign', run: function () { patchGalaxy({ simMode: 'galaxy', galaxyType: 'grandDesign' }); } },
-                { id: 'gx-ell', label: __alloT('stem.galaxy.starter_elliptical', '🟡 Elliptical'), active: simMode === 'galaxy' && galaxyType === 'elliptical', run: function () { patchGalaxy({ simMode: 'galaxy', galaxyType: 'elliptical' }); } },
-                { id: 'gx-bh', label: __alloT('stem.galaxy.starter_blackhole', '🕳️ Event Horizon'), active: simMode === 'blackHole', run: function () { patchGalaxy({ quizMode: false, simMode: 'blackHole' }); } },
-                { id: 'gx-star', label: __alloT('stem.galaxy.starter_starlife', '⭐ Stellar Lifecycle'), active: simMode === 'star', run: function () { patchGalaxy({ quizMode: false, simMode: 'star', showLifecycle: true }); } }
-              ].map(function (st) {
-                return React.createElement("button", {
-                  key: st.id,
-                  type: "button",
-                  className: "gx-starter-chip",
-                  "aria-pressed": st.active ? "true" : "false",
-                  onClick: function () { sfxGalClick(); st.run(); }
-                }, st.label);
-              })
+              React.createElement("details", { 'data-gx-quick-explorations': 'true', style: { width: '100%' } },
+                React.createElement("summary", { className: "gx-starter-label", style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.galaxy.starter_presets_label', 'Quick Explorations:') + ' (5)'),
+                React.createElement("div", { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
+                  [
+                    { id: 'gx-bar', label: __alloT('stem.galaxy.starter_barred', '🌌 Barred Spiral'), active: simMode === 'galaxy' && galaxyType === 'barredSpiral', run: function () { patchGalaxy({ simMode: 'galaxy', galaxyType: 'barredSpiral' }); } },
+                    { id: 'gx-gd', label: __alloT('stem.galaxy.starter_grand', '🌀 Grand Design'), active: simMode === 'galaxy' && galaxyType === 'grandDesign', run: function () { patchGalaxy({ simMode: 'galaxy', galaxyType: 'grandDesign' }); } },
+                    { id: 'gx-ell', label: __alloT('stem.galaxy.starter_elliptical', '🟡 Elliptical'), active: simMode === 'galaxy' && galaxyType === 'elliptical', run: function () { patchGalaxy({ simMode: 'galaxy', galaxyType: 'elliptical' }); } },
+                    { id: 'gx-bh', label: __alloT('stem.galaxy.starter_blackhole', '🕳️ Event Horizon'), active: simMode === 'blackHole', run: function () { patchGalaxy({ quizMode: false, simMode: 'blackHole' }); } },
+                    { id: 'gx-star', label: __alloT('stem.galaxy.starter_starlife', '⭐ Stellar Lifecycle'), active: simMode === 'star', run: function () { patchGalaxy({ quizMode: false, simMode: 'star', showLifecycle: true }); } }
+                  ].map(function (st) {
+                    return React.createElement("button", {
+                      key: st.id,
+                      type: "button",
+                      className: "gx-starter-chip",
+                      "aria-pressed": st.active ? "true" : "false",
+                      onClick: function () { sfxGalClick(); st.run(); }
+                    }, st.label);
+                  })
+                )
+              )
             ),
 
             !d.quizMode && simMode === 'galaxy' && React.createElement("div", null,
@@ -14230,23 +14365,23 @@ if (!window._galaxyHasLoadedOnce) {
                   [{ key: 'zoomIn', icon: '+', label: __alloT('stem.galaxy.camera_zoom_in', 'Zoom in'), action: function (cv) { if (cv._galaxyZoom) cv._galaxyZoom('in'); } },
                    { key: 'zoomOut', icon: '−', label: __alloT('stem.galaxy.camera_zoom_out', 'Zoom out'), action: function (cv) { if (cv._galaxyZoom) cv._galaxyZoom('out'); } },
                    { key: 'reset', icon: '⌂', label: __alloT('stem.galaxy.camera_reset', 'Reset camera'), action: function (cv) { if (cv._galaxyResetView) cv._galaxyResetView(); } }].map(function (control) {
-                    return React.createElement("button", { type: "button", key: control.key, title: control.label, "data-control-caption": control.key === 'zoomIn' ? __alloT('stem.galaxy.caption_zoom_in', 'Zoom +') : control.key === 'zoomOut' ? __alloT('stem.galaxy.caption_zoom_out', 'Zoom −') : __alloT('stem.galaxy.caption_reset', 'Reset'), "aria-label": control.label, onClick: function () { var cv = galaxyCanvasActive.current; if (cv) control.action(cv); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-950/75 text-lg font-black text-white shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none hover:border-cyan-300/50 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, control.icon);
+                    return React.createElement("button", { type: "button", key: control.key, title: control.label, "data-control-caption": control.key === 'zoomIn' ? __alloT('stem.galaxy.caption_zoom_in', 'Zoom +') : control.key === 'zoomOut' ? __alloT('stem.galaxy.caption_zoom_out', 'Zoom −') : __alloT('stem.galaxy.caption_reset', 'Reset'), "aria-label": control.label, onClick: function () { var cv = galaxyCanvasActive.current; if (cv) control.action(cv); }, style: { width: 44, height: 44, minWidth: 44, minHeight: 44 }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-950/75 text-lg font-black text-white shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none hover:border-cyan-300/50 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, control.icon);
                   }),
                   React.createElement("button", { type: "button", "data-control-caption": galaxyAutoRotate ? __alloT('stem.galaxy.caption_pause', 'Pause') : __alloT('stem.galaxy.caption_rotate', 'Rotate'), disabled: galaxyReducedMotion || galaxyInspection.active,
                     title: galaxyInspection.active ? __alloT('stem.galaxy.object_motion_paused', 'Return to galaxy before starting automatic camera motion.') : galaxyReducedMotion ? __alloT('stem.galaxy.camera_motion_disabled', 'Automatic rotation disabled by reduced-motion preference') : galaxyAutoRotate ? __alloT('stem.galaxy.camera_pause_rotation', 'Pause auto-rotation') : __alloT('stem.galaxy.camera_resume_rotation', 'Resume auto-rotation'),
                     "aria-label": galaxyInspection.active ? __alloT('stem.galaxy.object_motion_paused', 'Return to galaxy before starting automatic camera motion.') : galaxyReducedMotion ? __alloT('stem.galaxy.camera_motion_disabled', 'Automatic rotation disabled by reduced-motion preference') : galaxyAutoRotate ? __alloT('stem.galaxy.camera_pause_rotation', 'Pause auto-rotation') : __alloT('stem.galaxy.camera_resume_rotation', 'Resume auto-rotation'), "aria-describedby": "galaxy-motion-note", "aria-pressed": galaxyAutoRotate,
-                    onClick: function () { if (galaxyInspection.active) return; var next = !galaxyAutoRotate; upd('galaxyAutoRotate', next); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetAutoRotate) cv._galaxySetAutoRotate(next); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border text-lg font-black shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-60 " + (galaxyAutoRotate ? "border-cyan-300/40 bg-cyan-400/20 text-cyan-100" : "border-white/10 bg-slate-950/75 text-slate-300 hover:bg-slate-900") }, "↻"),
-                  React.createElement("button", { type: "button", "data-control-caption": __alloT('stem.galaxy.caption_labels', 'Labels'), title: galaxyHudHidden ? __alloT('stem.galaxy.camera_show_labels', 'Show simulation labels') : __alloT('stem.galaxy.camera_hide_labels', 'Hide simulation labels'), "aria-label": galaxyHudHidden ? __alloT('stem.galaxy.camera_show_labels', 'Show simulation labels') : __alloT('stem.galaxy.camera_hide_labels', 'Hide simulation labels'), "aria-pressed": !galaxyHudHidden, onClick: function () { var nextHidden = !galaxyHudHidden; upd('galaxyHudHidden', nextHidden); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetHudHidden) cv._galaxySetHudHidden(nextHidden); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-950/75 text-base font-black text-white shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none hover:border-indigo-300/50 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, galaxyHudHidden ? "◫" : "◩"),
+                    onClick: function () { if (galaxyInspection.active) return; var next = !galaxyAutoRotate; upd('galaxyAutoRotate', next); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetAutoRotate) cv._galaxySetAutoRotate(next); }, style: { width: 44, height: 44, minWidth: 44, minHeight: 44 }, className: "flex h-11 w-11 items-center justify-center rounded-xl border text-lg font-black shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-60 " + (galaxyAutoRotate ? "border-cyan-300/40 bg-cyan-400/20 text-cyan-100" : "border-white/10 bg-slate-950/75 text-slate-300 hover:bg-slate-900") }, "↻"),
+                  React.createElement("button", { type: "button", "data-control-caption": __alloT('stem.galaxy.caption_labels', 'Labels'), title: galaxyHudHidden ? __alloT('stem.galaxy.camera_show_labels', 'Show simulation labels') : __alloT('stem.galaxy.camera_hide_labels', 'Hide simulation labels'), "aria-label": galaxyHudHidden ? __alloT('stem.galaxy.camera_show_labels', 'Show simulation labels') : __alloT('stem.galaxy.camera_hide_labels', 'Hide simulation labels'), "aria-pressed": !galaxyHudHidden, onClick: function () { var nextHidden = !galaxyHudHidden; upd('galaxyHudHidden', nextHidden); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetHudHidden) cv._galaxySetHudHidden(nextHidden); }, style: { width: 44, height: 44, minWidth: 44, minHeight: 44 }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-950/75 text-base font-black text-white shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none hover:border-indigo-300/50 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, galaxyHudHidden ? "◫" : "◩"),
                   React.createElement("button", { type: "button", "data-control-caption": galaxyTourActive ? __alloT('stem.galaxy.caption_stop', 'Stop') : __alloT('stem.galaxy.caption_tour', 'Tour'), disabled: galaxyReducedMotion || galaxyInspection.active,
                     title: galaxyInspection.active ? __alloT('stem.galaxy.object_motion_paused', 'Return to galaxy before starting automatic camera motion.') : galaxyReducedMotion ? __alloT('stem.galaxy.camera_tour_disabled', 'Cinematic tour disabled by reduced-motion preference') : galaxyTourActive ? __alloT('stem.galaxy.camera_stop_tour', 'Stop cinematic tour') : __alloT('stem.galaxy.camera_start_tour', 'Start cinematic tour'),
                     "aria-label": galaxyInspection.active ? __alloT('stem.galaxy.object_motion_paused', 'Return to galaxy before starting automatic camera motion.') : galaxyReducedMotion ? __alloT('stem.galaxy.camera_tour_disabled', 'Cinematic tour disabled by reduced-motion preference') : galaxyTourActive ? __alloT('stem.galaxy.camera_stop_tour', 'Stop cinematic tour') : __alloT('stem.galaxy.camera_start_tour', 'Start cinematic tour'), "aria-describedby": "galaxy-motion-note", "aria-pressed": galaxyTourActive,
-                    onClick: function () { if (galaxyInspection.active) return; var nextTour = !galaxyTourActive; upd('galaxyTourActive', nextTour); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetTour) cv._galaxySetTour(nextTour); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border text-base font-black shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-fuchsia-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-60 " + (galaxyTourActive ? "border-fuchsia-300/50 bg-fuchsia-400/20 text-fuchsia-100" : "border-white/10 bg-slate-950/75 text-white hover:border-fuchsia-300/50 hover:bg-slate-900") }, galaxyTourActive ? "■" : "▶"),
-                  React.createElement("button", { type: "button", "data-galaxy-focus-enter": "true", "data-control-caption": __alloT('stem.galaxy.caption_focus', 'Focus'), disabled: !galaxySceneReady, title: __alloT('stem.galaxy.focus_title', 'Focus view — hide interface (H)'), "aria-label": __alloT('stem.galaxy.focus_title', 'Focus view — hide interface (H)'), "aria-keyshortcuts": "H", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetFocusView) cv._galaxySetFocusView(true); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-300/40 bg-slate-950/85 text-base font-black text-cyan-100 shadow-lg backdrop-blur-md disabled:opacity-40" }, "◌"),
-                  React.createElement("button", { type: "button", "data-control-caption": __alloT('stem.galaxy.caption_fullscreen', 'Full'), title: __alloT('stem.galaxy.camera_fullscreen', 'Toggle fullscreen'), 'aria-label': __alloT('stem.galaxy.camera_fullscreen', 'Toggle fullscreen'), onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyToggleFullscreen) cv._galaxyToggleFullscreen(); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-950/75 text-base font-black text-white shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none hover:border-indigo-300/50 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, "⛶"),
+                    onClick: function () { if (galaxyInspection.active) return; var nextTour = !galaxyTourActive; upd('galaxyTourActive', nextTour); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetTour) cv._galaxySetTour(nextTour); }, style: { width: 44, height: 44, minWidth: 44, minHeight: 44 }, className: "flex h-11 w-11 items-center justify-center rounded-xl border text-base font-black shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-fuchsia-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-60 " + (galaxyTourActive ? "border-fuchsia-300/50 bg-fuchsia-400/20 text-fuchsia-100" : "border-white/10 bg-slate-950/75 text-white hover:border-fuchsia-300/50 hover:bg-slate-900") }, galaxyTourActive ? "■" : "▶"),
+                  React.createElement("button", { type: "button", "data-galaxy-focus-enter": "true", "data-control-caption": __alloT('stem.galaxy.caption_focus', 'Focus'), disabled: !galaxySceneReady, title: __alloT('stem.galaxy.focus_title', 'Focus view — hide interface (H)'), "aria-label": __alloT('stem.galaxy.focus_title', 'Focus view — hide interface (H)'), "aria-keyshortcuts": "H", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetFocusView) cv._galaxySetFocusView(true); }, style: { width: 44, height: 44, minWidth: 44, minHeight: 44 }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-300/40 bg-slate-950/85 text-base font-black text-cyan-100 shadow-lg backdrop-blur-md disabled:opacity-40" }, "◌"),
+                  React.createElement("button", { type: "button", "data-control-caption": __alloT('stem.galaxy.caption_fullscreen', 'Full'), title: __alloT('stem.galaxy.camera_fullscreen', 'Toggle fullscreen'), 'aria-label': __alloT('stem.galaxy.camera_fullscreen', 'Toggle fullscreen'), onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyToggleFullscreen) cv._galaxyToggleFullscreen(); }, style: { width: 44, height: 44, minWidth: 44, minHeight: 44 }, className: "flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-slate-950/75 text-base font-black text-white shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none hover:border-indigo-300/50 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" }, "⛶"),
                   // Fullscreen no longer has to mean "lose the settings". Only useful
                   // while fullscreen, so it is not shown otherwise — an always-present
                   // button that does nothing on the normal page is worse than none.
-                  galaxyIsFullscreen && React.createElement("button", { type: "button", "data-galaxy-fullscreen-panel": "true", "data-control-caption": galaxyFullscreenPanel ? __alloT('stem.galaxy.caption_hide_panel', 'Hide') : __alloT('stem.galaxy.caption_show_panel', 'Panel'), title: galaxyFullscreenPanel ? __alloT('stem.galaxy.fullscreen_hide_panel', 'Hide the settings panel') : __alloT('stem.galaxy.fullscreen_show_panel', 'Show the settings panel'), "aria-label": galaxyFullscreenPanel ? __alloT('stem.galaxy.fullscreen_hide_panel', 'Hide the settings panel') : __alloT('stem.galaxy.fullscreen_show_panel', 'Show the settings panel'), "aria-pressed": galaxyFullscreenPanel, onClick: function () { var next = !galaxyFullscreenPanel; upd('galaxyFullscreenPanel', next); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetFullscreenSidebar) cv._galaxySetFullscreenSidebar(!next); }, className: "flex h-11 w-11 items-center justify-center rounded-xl border text-base font-black shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 " + (galaxyFullscreenPanel ? "border-cyan-300/40 bg-cyan-400/20 text-cyan-100" : "border-white/10 bg-slate-950/75 text-white hover:bg-slate-900") }, "▤")
+                  galaxyIsFullscreen && React.createElement("button", { type: "button", "data-galaxy-fullscreen-panel": "true", "data-control-caption": galaxyFullscreenPanel ? __alloT('stem.galaxy.caption_hide_panel', 'Hide') : __alloT('stem.galaxy.caption_show_panel', 'Panel'), title: galaxyFullscreenPanel ? __alloT('stem.galaxy.fullscreen_hide_panel', 'Hide the settings panel') : __alloT('stem.galaxy.fullscreen_show_panel', 'Show the settings panel'), "aria-label": galaxyFullscreenPanel ? __alloT('stem.galaxy.fullscreen_hide_panel', 'Hide the settings panel') : __alloT('stem.galaxy.fullscreen_show_panel', 'Show the settings panel'), "aria-pressed": galaxyFullscreenPanel, onClick: function () { var next = !galaxyFullscreenPanel; upd('galaxyFullscreenPanel', next); var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetFullscreenSidebar) cv._galaxySetFullscreenSidebar(!next); }, style: { width: 44, height: 44, minWidth: 44, minHeight: 44 }, className: "flex h-11 w-11 items-center justify-center rounded-xl border text-base font-black shadow-lg backdrop-blur-md transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 " + (galaxyFullscreenPanel ? "border-cyan-300/40 bg-cyan-400/20 text-cyan-100" : "border-white/10 bg-slate-950/75 text-white hover:bg-slate-900") }, "▤")
                 ),
                 React.createElement("button", { type: "button", "data-galaxy-focus-exit": "true", onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetFocusView) cv._galaxySetFocusView(false); } }, __alloT('stem.galaxy.focus_show_controls', 'Show controls · Esc')),
                 // Compact spectral legend — the letters "O B A F G K M" mean nothing
@@ -14427,7 +14562,7 @@ if (!window._galaxyHasLoadedOnce) {
                       React.createElement("button", { type: "button", "data-galaxy-nearby-previous": "true", "aria-label": __alloT('stem.galaxy.nearby_previous_aria', 'Select previous overlapping object'), onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyCycleNearby) cv._galaxyCycleNearby(-1); } }, __alloT('stem.galaxy.nearby_previous', 'Previous')),
                       React.createElement("button", { type: "button", "data-galaxy-nearby-next": "true", "aria-label": __alloT('stem.galaxy.nearby_next_aria', 'Select next overlapping object'), onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyCycleNearby) cv._galaxyCycleNearby(1); } }, __alloT('stem.galaxy.nearby_next', 'Next'))
                     ),
-                    React.createElement("p", { style: { marginTop: '4px', fontSize: '10px', color: '#cbd5e1' } }, __alloT('stem.galaxy.nearby_keyboard', '[ ] browse these objects')),
+                    React.createElement("p", { style: { marginTop: '4px', fontSize: '0.75rem', color: '#cbd5e1' } }, __alloT('stem.galaxy.nearby_keyboard', '[ ] browse these objects')),
                     React.createElement("p", { id: "galaxy-nearby-help", className: "sr-only" }, __alloT('stem.galaxy.nearby_depth_help', 'These objects overlap on screen but can lie at different depths in space. Inspect, then browse to compare them.'))
                   ),
                   React.createElement("p", { id: "galaxy-object-inspection-help", "data-galaxy-inspection-hint": "true" }, galaxyInspection.active && galaxyCrabComponents.available ? __alloT('stem.galaxy.object_inspection_crab', 'Illustrative 3D remnant: orbit to compare filamentary debris with the pulsar-powered interior. Colors and dimensions are schematic. Escape returns to the galaxy.') : galaxyInspection.active ? galaxyInspection.kind === 'nebula' && (galaxyInspection.label === t('stem.galaxy.helix_nebula', 'Helix Nebula') || galaxyInspection.label === t('stem.galaxy.ring_nebula', 'Ring Nebula')) && ((d.observeMode || 'visible') === 'visible' || d.observeMode === 'infrared') ? __alloT('stem.galaxy.object_inspection_planetary_shell', 'Illustrative 3D gas shell. Orbit to compare its shape; colors and dimensions are schematic. Escape returns to the galaxy.') : __alloT('stem.galaxy.object_inspection_active', 'Orbit around this object. Escape returns to the galaxy view.') : __alloT('stem.galaxy.object_inspection_hint', 'I or double-click to inspect · Escape clears selection'))
@@ -14498,7 +14633,7 @@ if (!window._galaxyHasLoadedOnce) {
                   React.createElement("div", { className: "mb-3 flex items-start gap-3" },
                     React.createElement("div", { className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-700 text-lg text-white shadow-md", "aria-hidden": true }, "✦"),
                     React.createElement("div", { className: "min-w-0" },
-                      React.createElement("h4", { className: "text-sm font-black text-slate-900" }, __alloT('stem.galaxy.controls_title', 'Galaxy controls')),
+                      React.createElement("h3", { className: "text-sm font-black text-slate-900" }, __alloT('stem.galaxy.controls_title', 'Galaxy controls')),
                       React.createElement("p", { className: "text-xs leading-relaxed text-slate-600" }, __alloT('stem.galaxy.controls_sub', 'Adjust the view without losing sight of the simulation.'))
                     )
                   ),
@@ -14559,11 +14694,11 @@ if (!window._galaxyHasLoadedOnce) {
               // ── Layer toggles ──
 
               !d.webglError && React.createElement("section", { "data-galaxy-view-angles": "true", "aria-labelledby": "galaxy-view-angles-title", className: "rounded-xl border border-slate-200 bg-white p-3 shadow-sm" },
-                React.createElement("div", { className: "flex items-center justify-between gap-2" },
-                React.createElement("h4", { id: "galaxy-view-angles-title", className: "text-sm font-black text-slate-900" }, __alloT('stem.galaxy.view_angles_title', 'Viewing angle')),
-                  React.createElement("div", { className: "flex shrink-0 items-center gap-1" },
+                React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" },
+                React.createElement("h3", { id: "galaxy-view-angles-title", className: "text-sm font-black text-slate-900" }, __alloT('stem.galaxy.view_angles_title', 'Viewing angle')),
+                  React.createElement("div", { className: "flex min-w-0 max-w-full flex-wrap items-center gap-1" },
                     React.createElement("button", { type: "button", "data-galaxy-undo-reset": "true", disabled: !galaxySceneReady || !galaxyResetUndo, title: __alloT('stem.galaxy.view_undo_hint', 'Restore the angle and zoom from before the latest reset'), "aria-label": __alloT('stem.galaxy.view_undo_hint', 'Restore the angle and zoom from before the latest reset'), onClick: function (event) { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyUndoReset) cv._galaxyUndoReset(); var resetButton = event.currentTarget.parentElement.querySelector('[data-galaxy-overview-reset]'); if (resetButton) resetButton.focus(); }, className: "min-h-[44px] rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 disabled:text-slate-400 disabled:hover:bg-transparent" }, __alloT('stem.galaxy.view_undo', 'Undo reset')),
-                  React.createElement("button", { type: "button", "data-galaxy-overview-reset": "true", disabled: !galaxySceneReady, onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyResetView) cv._galaxyResetView(); }, className: "min-h-[44px] rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 disabled:opacity-40" }, __alloT('stem.galaxy.view_overview', 'Reset view'))
+                  React.createElement("button", { type: "button", "data-galaxy-overview-reset": "true", disabled: !galaxySceneReady, onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyResetView) cv._galaxyResetView(); }, className: "min-h-[44px] rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:text-slate-600 disabled:hover:bg-transparent" }, __alloT('stem.galaxy.view_overview', 'Reset view'))
                   )
                 ),
                 React.createElement("p", { id: "galaxy-view-angles-help", className: "mt-1 text-xs leading-relaxed text-slate-600" }, __alloT('stem.galaxy.view_angles_help', 'Explore the shape from above or across its edge. Your zoom and selected object stay in place.')),
@@ -14581,7 +14716,7 @@ if (!window._galaxyHasLoadedOnce) {
                 ),
                 React.createElement("div", { "data-galaxy-orbit-controls": "true", role: "group", "aria-label": __alloT('stem.galaxy.orbit_controls', 'Orbit without dragging'), "aria-describedby": "galaxy-orbit-buttons-help", className: "mt-3 grid grid-cols-2 gap-2" },
                   [{ key: 'left', label: __alloT('stem.galaxy.orbit_left', 'Orbit left') }, { key: 'right', label: __alloT('stem.galaxy.orbit_right', 'Orbit right') }, { key: 'up', label: __alloT('stem.galaxy.orbit_up', 'Orbit up') }, { key: 'down', label: __alloT('stem.galaxy.orbit_down', 'Orbit down') }].map(function (control) {
-                    return React.createElement("button", { key: control.key, type: "button", "data-galaxy-orbit-step": control.key, disabled: !galaxySceneReady, onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyNudgeCamera) cv._galaxyNudgeCamera(control.key); }, className: "min-h-[44px] rounded-lg border border-slate-400 bg-white px-2 py-2 text-xs font-bold text-slate-800 disabled:opacity-40", style: { minHeight: '44px' } }, control.label);
+                    return React.createElement("button", { key: control.key, type: "button", "data-galaxy-orbit-step": control.key, disabled: !galaxySceneReady, onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyNudgeCamera) cv._galaxyNudgeCamera(control.key); }, className: "min-h-[44px] rounded-lg border border-slate-400 bg-white px-2 py-2 text-xs font-bold text-slate-800 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-600", style: { minHeight: '44px' } }, control.label);
                   })
                 ),
                 React.createElement("p", { id: "galaxy-orbit-buttons-help", className: "mt-2 text-xs leading-relaxed text-slate-600" }, __alloT('stem.galaxy.orbit_buttons_help', 'Use these buttons to orbit without dragging. Your zoom and selected object stay in place.')),
@@ -14592,7 +14727,7 @@ if (!window._galaxyHasLoadedOnce) {
                 React.createElement("div", { className: "mt-1" },
                   React.createElement("input", { type: "range", id: "galaxy-camera-zoom", "data-galaxy-zoom-slider": "true", min: 0, max: 100, step: 1, value: galaxyCameraFeedback.zoomPosition, style: { "--galaxy-zoom-fill": galaxyCameraFeedback.zoomPosition + "%" }, disabled: !galaxySceneReady, "aria-label": galaxyObjectFraming.contextual ? __alloT('stem.galaxy.object_zoom_label', 'Object zoom') : __alloT('stem.galaxy.view_zoom_label', 'Zoom'), "aria-valuetext": galaxyZoomStatus, "aria-describedby": "galaxy-camera-zoom-help", onChange: function (event) { var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetZoomPosition) cv._galaxySetZoomPosition(Number(event.target.value)); }, className: "block min-h-[44px] w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-40" }),
                   React.createElement("div", { id: "galaxy-camera-zoom-help", className: "flex flex-wrap items-center justify-between gap-x-2 text-xs text-slate-500" }, React.createElement("span", null, __alloT('stem.galaxy.view_zoom_wide', 'Wide field')),
-                    React.createElement("button", { type: "button", "data-galaxy-zoom-overview": "true", "data-galaxy-frame-object": galaxyObjectFraming.contextual ? 'view' : undefined, disabled: !galaxySceneReady || (galaxyObjectFraming.contextual && !galaxyObjectFraming.available), "aria-label": galaxyZoomResetHint, title: galaxyZoomResetHint, onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyResetZoom) cv._galaxyResetZoom(); }, className: "min-h-[44px] rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 disabled:opacity-40" }, galaxyObjectFraming.contextual ? __alloT('stem.galaxy.object_zoom_fit', '100% · Fit object') : __alloT('stem.galaxy.view_zoom_overview', '100% · Overview')),
+                    React.createElement("button", { type: "button", "data-galaxy-zoom-overview": "true", "data-galaxy-frame-object": galaxyObjectFraming.contextual ? 'view' : undefined, disabled: !galaxySceneReady || (galaxyObjectFraming.contextual && !galaxyObjectFraming.available), "aria-label": galaxyZoomResetHint, title: galaxyZoomResetHint, onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyResetZoom) cv._galaxyResetZoom(); }, className: "min-h-[44px] rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:text-slate-600 disabled:hover:bg-transparent" }, galaxyObjectFraming.contextual ? __alloT('stem.galaxy.object_zoom_fit', '100% · Fit object') : __alloT('stem.galaxy.view_zoom_overview', '100% · Overview')),
                     React.createElement("span", null, __alloT('stem.galaxy.view_zoom_close', 'Close detail')),
                     galaxyObjectFraming.contextual && React.createElement("p", { "data-galaxy-zoom-context-help": "true", className: "w-full leading-relaxed" }, galaxyObjectFraming.available ? galaxyZoomHelp : galaxyZoomResetHint))
                 ),
@@ -14615,12 +14750,12 @@ if (!window._galaxyHasLoadedOnce) {
               !d.webglError && React.createElement("section", { "data-galaxy-appearance": "true", "aria-labelledby": "galaxy-appearance-title", className: "rounded-xl border border-slate-200 bg-white p-3 shadow-sm" },
                 React.createElement("div", { className: "flex items-center justify-between gap-2" },
                   React.createElement("div", { className: "min-w-0" },
-                    React.createElement("h4", { id: "galaxy-appearance-title", className: "text-sm font-black text-slate-900" }, __alloT('stem.galaxy.appearance_title', 'Appearance')),
+                    React.createElement("h3", { id: "galaxy-appearance-title", className: "text-sm font-black text-slate-900" }, __alloT('stem.galaxy.appearance_title', 'Appearance')),
                     React.createElement("p", { "data-galaxy-appearance-current": "true", className: "mt-0.5 text-xs font-semibold text-indigo-700" }, activeGalaxyAppearance ? activeGalaxyAppearance.label : __alloT('stem.galaxy.appearance_custom', 'Custom'))
                   ),
                   React.createElement("button", { type: "button", "data-galaxy-appearance-reset": "true", disabled: galaxyBrightness === 1 && galaxyGlow === 1, onClick: function () { patchGalaxy({ galaxyBrightness: 1, galaxyGlow: 1 }); }, className: "min-h-[44px] rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 disabled:text-slate-400", "aria-label": __alloT('stem.galaxy.appearance_reset_aria', 'Reset brightness and glow') }, __alloT('stem.galaxy.appearance_reset', 'Reset'))
                 ),
-                React.createElement("button", { type: "button", "data-galaxy-focus-launcher": "true", disabled: !galaxySceneReady, onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetFocusView) cv._galaxySetFocusView(true); }, className: "mb-3 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-left text-xs font-bold text-white disabled:opacity-40" }, __alloT('stem.galaxy.focus_launcher', 'Focus view · hide interface'), React.createElement("span", { "aria-hidden": true, className: "rounded border border-white/30 px-1.5 py-0.5 text-xs text-cyan-100" }, "H")),
+                React.createElement("button", { type: "button", "data-galaxy-focus-launcher": "true", disabled: !galaxySceneReady, onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxySetFocusView) cv._galaxySetFocusView(true); }, className: "mb-3 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-left text-xs font-bold text-white disabled:cursor-not-allowed disabled:border-slate-600 disabled:bg-slate-700 disabled:text-slate-100" }, __alloT('stem.galaxy.focus_launcher', 'Focus view · hide interface'), React.createElement("span", { "aria-hidden": true, className: "rounded border border-white/30 px-1.5 py-0.5 text-xs text-cyan-100" }, "H")),
                 React.createElement("p", { id: "galaxy-appearance-help", className: "text-xs leading-relaxed text-slate-600" }, __alloT('stem.galaxy.appearance_help', 'Adjust how the scene looks. The galaxy and its measurements stay the same.')),
                 React.createElement("div", { className: "mt-3 grid grid-cols-3 gap-1.5", role: "group", "aria-label": __alloT('stem.galaxy.appearance_presets', 'Appearance presets') },
                   galaxyAppearancePresets.map(function (preset) {
@@ -14763,7 +14898,7 @@ if (!window._galaxyHasLoadedOnce) {
                   galaxyControlPanel === 'motion' && React.createElement("div", { className: "space-y-3", role: "tabpanel", id: "galaxy-panel-motion", "aria-labelledby": "galaxy-tab-motion" },              // ── Galaxy rotation & the dark matter mystery ──
 
               React.createElement("section", { "data-galaxy-motion-accessibility": "true", "aria-labelledby": "galaxy-motion-accessibility-title", className: "rounded-xl border border-slate-300 bg-white p-3" },
-                React.createElement("h4", { id: "galaxy-motion-accessibility-title", className: "text-sm font-black text-slate-900" }, __alloT('stem.galaxy.motion_accessibility_title', 'Motion accessibility')),
+                React.createElement("h3", { id: "galaxy-motion-accessibility-title", className: "text-sm font-black text-slate-900" }, __alloT('stem.galaxy.motion_accessibility_title', 'Motion accessibility')),
                 React.createElement("button", { type: "button", "data-galaxy-reduce-motion": "true", "data-galaxy-toggle": "reduce-motion", "aria-pressed": galaxyReduceMotion, "aria-describedby": "galaxy-reduce-motion-help", onClick: function () {
                   var next = !galaxyReduceMotion, cv = galaxyCanvasActive.current;
                   if (cv && cv._galaxySetReduceMotion) cv._galaxySetReduceMotion(next);
@@ -15296,7 +15431,7 @@ if (!window._galaxyHasLoadedOnce) {
                   galaxyControlPanel === 'discover' && React.createElement("div", { className: "space-y-3", role: "tabpanel", id: "galaxy-panel-discover", "aria-labelledby": "galaxy-tab-discover" },              // ── Warp points ──
 
                     React.createElement("section", { "data-galaxy-object-guide": "true", "aria-labelledby": "galaxy-object-guide-title", className: "rounded-xl border border-cyan-200 bg-white p-3 shadow-sm" },
-                      React.createElement("h4", { id: "galaxy-object-guide-title", className: "text-sm font-black text-slate-900" }, __alloT('stem.galaxy.object_guide_title', 'Find an object in 3D')),
+                      React.createElement("h3", { id: "galaxy-object-guide-title", className: "text-sm font-black text-slate-900" }, __alloT('stem.galaxy.object_guide_title', 'Find an object in 3D')),
                       React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-slate-600" }, __alloT('stem.galaxy.object_guide_help', 'Select a star or named nebula, then use Inspect object to orbit around it.')),
                       React.createElement("div", { className: "mt-3 grid grid-cols-2 gap-2", role: "group", "aria-label": __alloT('stem.galaxy.object_star_navigation', 'Select stars in the model') },
                         React.createElement("button", { type: "button", "data-galaxy-cycle-star": "previous", disabled: !galaxySceneReady || layers.arms === false, onClick: function () { var cv = galaxyCanvasActive.current; if (cv && cv._galaxyCycleStar) cv._galaxyCycleStar(-1); }, className: "min-h-[44px] rounded-lg border border-slate-300 bg-slate-50 px-2 py-2 text-xs font-bold text-slate-800 disabled:opacity-40" }, __alloT('stem.galaxy.object_previous_star', 'Previous star')),
@@ -16525,7 +16660,7 @@ if (!window._galaxyHasLoadedOnce) {
                       React.createElement("summary",{style:{minHeight:'44px',cursor:'pointer',fontSize:'12px',fontWeight:700}},__alloT('stem.galaxy.bh_moment_title','Fragment moments')),
                       React.createElement("p",{id:'black-hole-fragment-moment-help'},__alloT('stem.galaxy.bh_moment_help','Dots on the violet distance line mark this fragment’s moments. Jump with these buttons, or use PageUp and PageDown with the scene focused. Percentages refer to the full playback.')),
                       React.createElement("div",{className:'flex flex-wrap gap-2',role:'group','aria-label':__alloT('stem.galaxy.bh_moment_navigation','Navigate fragment moments')},['previous','next'].map(function(direction){return React.createElement("button",{key:direction,id:'black-hole-fragment-moment-'+direction,type:'button',disabled:!blackHoleReady||blackHoleDebrisUi[direction]<0,onClick:function(){var cv=blackHoleCanvasActive.current;if(cv&&cv._seekBlackHoleFragmentMoment)cv._seekBlackHoleFragmentMoment(direction);}},direction==='previous'?__alloT('stem.galaxy.bh_moment_previous','Previous fragment moment'):__alloT('stem.galaxy.bh_moment_next','Next fragment moment'));})),
-                      React.createElement("div",{className:'mt-2 flex flex-wrap gap-2',role:'group','aria-label':__alloT('stem.galaxy.bh_moment_list','Jump to a fragment moment')},blackHoleDebrisUi.moments.map(function(event,i){var label=blackHoleMomentLabel(event.key),percent=event.percent.toFixed(1)+'%';return React.createElement("button",{key:event.key+':'+i,'data-bh-moment-button':i,type:'button','aria-pressed':blackHoleDebrisUi.active===i,'aria-label':label+' · '+percent,disabled:!blackHoleReady,onClick:function(){var cv=blackHoleCanvasActive.current;if(cv&&cv._seekBlackHoleFragmentMoment)cv._seekBlackHoleFragmentMoment(i);}},label,React.createElement("span",{dir:'ltr',style:{display:'block',fontSize:'11px',opacity:.8}},percent));}))),
+                      React.createElement("div",{className:'mt-2 flex flex-wrap gap-2',role:'group','aria-label':__alloT('stem.galaxy.bh_moment_list','Jump to a fragment moment')},blackHoleDebrisUi.moments.map(function(event,i){var label=blackHoleMomentLabel(event.key),percent=event.percent.toFixed(1)+'%';return React.createElement("button",{key:event.key+':'+i,'data-bh-moment-button':i,type:'button','aria-pressed':blackHoleDebrisUi.active===i,'aria-label':label+' · '+percent,disabled:!blackHoleReady,onClick:function(){var cv=blackHoleCanvasActive.current;if(cv&&cv._seekBlackHoleFragmentMoment)cv._seekBlackHoleFragmentMoment(i);}},label,React.createElement("span",{dir:'ltr',style:{display:'block',fontSize: '0.75rem',opacity:.8}},percent));}))),
                     React.createElement("button",{type:'button',id:'black-hole-fragment-capture',disabled:!blackHoleReady||!blackHoleDebrisUi.capture,onClick:function(){pauseBlackHoleForInspection();var cv=blackHoleCanvasActive.current;if(cv&&cv._seekBlackHoleFragmentCapture)cv._seekBlackHoleFragmentCapture();}},__alloT('stem.galaxy.bh_pick_capture','Jump to this horizon crossing')),
                     React.createElement("label",{htmlFor:'black-hole-fragment-show-motion',style:{display:'flex',alignItems:'center',gap:'8px',minHeight:'44px',fontSize:'12px'}},React.createElement("input",{type:'checkbox',id:'black-hole-fragment-show-motion',checked:blackHoleShowMotion,disabled:!blackHoleReady,onChange:function(e){upd('blackHoleShowMotion',e.target.checked);var cv=blackHoleCanvasActive.current;if(cv&&cv._setBlackHoleMotion)cv._setBlackHoleMotion(e.target.checked);}}),__alloT('stem.galaxy.bh_motion_show','Show motion direction')),
                     React.createElement("dl",{id:'black-hole-fragment-metrics','data-bh-local-metrics':'true',hidden:true},
@@ -16596,7 +16731,7 @@ if (!window._galaxyHasLoadedOnce) {
               ),
               React.createElement("aside", { className: "space-y-3" },
                 React.createElement("div",{"data-bh-optics-controls":"true",hidden:!blackHoleOptical,className:"rounded-2xl border border-cyan-200 bg-white p-4 shadow-sm"},
-                  React.createElement("h4",{className:"text-sm font-black text-slate-900"},__alloT('stem.galaxy.bh_optical_title','Explore the bent light')),
+                  React.createElement("h3",{className:"text-sm font-black text-slate-900"},__alloT('stem.galaxy.bh_optical_title','Explore the bent light')),
                   React.createElement("p",{id:"black-hole-optical-description",className:"mt-2 text-xs leading-relaxed text-slate-700"},__alloT('stem.galaxy.bh_optical_description','Turn toward the edge of the disk to see its far side lifted above and below the shadow. Hide the disk to inspect the lensed sky.')),
                   [{field:'blackHoleOpticalDisk',checked:d.blackHoleOpticalDisk!==false,label:__alloT('stem.galaxy.bh_optical_disk','Show accretion disk')},{field:'blackHoleOpticalGrid',checked:!!d.blackHoleOpticalGrid,label:__alloT('stem.galaxy.bh_optical_grid','Show sky grid')},{field:'blackHoleOpticalMap',checked:!!d.blackHoleOpticalMap,label:__alloT('stem.galaxy.bh_optical_map','Show frequency-shift map')}].map(function(control){return React.createElement("label",{key:control.field,className:"mt-2 flex min-h-[44px] items-center gap-2 text-xs font-bold text-slate-800"},React.createElement("input",{type:"checkbox",checked:control.checked,disabled:!blackHoleReady||(control.field==='blackHoleOpticalMap'&&d.blackHoleOpticalDisk===false),onChange:function(e){upd(control.field,e.target.checked);}}),control.label);}),
                   React.createElement("label",{htmlFor:"black-hole-optical-brightness",className:"mt-3 block text-xs font-bold text-slate-800"},__alloT('stem.galaxy.bh_disk_label','Disk brightness: ')+Math.round(blackHoleDisk*100)+'%'),
@@ -16604,7 +16739,7 @@ if (!window._galaxyHasLoadedOnce) {
                   React.createElement("p",{className:"mt-3 text-xs leading-relaxed text-slate-700"},__alloT('stem.galaxy.bh_optical_scope','Light paths use a Schwarzschild model and a thin disk in circular motion. The sky and gas texture are illustrative. Fine photon subrings, time delays, and light from the dropped objects are not modeled here.')),
                   React.createElement("p",{className:"mt-3 rounded-lg bg-cyan-50 p-3 text-xs leading-relaxed text-cyan-950"},__alloT('stem.galaxy.bh_optical_saved','Your object release and timeline are preserved. Choose Object experiment to return.'))),
                 React.createElement("div", { "data-bh-experiment": "true", className: "rounded-2xl border border-cyan-200 bg-white p-4 shadow-sm" },
-                  React.createElement("h4", { className: "text-sm font-black text-slate-900" }, __alloT('stem.galaxy.tidal_forces_title','Tidal forces experiment')),
+                  React.createElement("h3", { className: "text-sm font-black text-slate-900" }, __alloT('stem.galaxy.tidal_forces_title','Tidal forces experiment')),
                   React.createElement("p", { id: "black-hole-drop-help", className: "mt-1 text-xs leading-relaxed text-slate-700" }, __alloT('stem.galaxy.bh_release_help','The object is waiting at the cyan marker. Change its sideways motion to compare falling, orbiting, and escaping.')),
                   React.createElement("label", { htmlFor: "black-hole-object", className: "mt-3 block text-xs font-bold text-slate-800" }, __alloT('stem.galaxy.bh_object_label','Object')),
                   React.createElement("select", { id: "black-hole-object", value: blackHoleDropObject, onChange: function(e){upd('blackHoleDropObject',e.target.value);}, className: "mt-1 min-h-[44px] w-full rounded-lg border border-slate-500 bg-white px-2 text-xs text-slate-900" },
@@ -18153,7 +18288,7 @@ if (!window._galaxyHasLoadedOnce) {
 
                         className: "text-center rounded-sm font-bold" + (hot ? " motion-safe:animate-pulse motion-reduce:animate-none" : ""),
 
-                        style: { gridColumnStart: el[1], gridRowStart: el[2], background: o.color + (hot ? '55' : '26'), border: '1px solid ' + o.color + (hot ? '' : '66'), color: o.color, fontSize: '8px', padding: '3px 0', boxShadow: hot ? '0 0 6px ' + o.color + '88' : 'none' }
+                        style: { gridColumnStart: el[1], gridRowStart: el[2], background: o.color + (hot ? '55' : '26'), border: '1px solid ' + o.color + (hot ? '' : '66'), color: o.color, fontSize: '0.75rem', padding: '3px 0', boxShadow: hot ? '0 0 6px ' + o.color + '88' : 'none' }
 
                       }, el[0]);
 
@@ -18336,7 +18471,7 @@ if (!window._galaxyHasLoadedOnce) {
               return h('div', { className: 'p-4 rounded-xl bg-slate-900 text-slate-100 border border-purple-400 space-y-3' },
                 h('h3', { 'data-galaxy-mode-heading': 'metalHunt', 'data-galaxy-transition-focus': 'true', tabIndex: -1, className: 'text-sm font-black text-purple-300' }, '🌟 ' + __alloT('stem.galaxy.mh_title', 'Stellar metallicity discovery')),
                 h('p', { className: 'text-[12px] text-slate-300 leading-relaxed' }, __alloT('stem.galaxy.mh_intro', 'A star’s heavy-element content (metallicity) records its birth gas. Log combinations, keep one as a comparison, and change one slider at a time to investigate composition and stellar lifetime.')),
-                h('div', { className: 'p-3 rounded-lg text-center', style: { background: sm.bg, border: '2px solid ' + sm.border } },
+                h('div', { 'data-galaxy-composition-card': 'true', className: 'p-3 rounded-lg text-center', style: { background: sm.bg, border: '2px solid ' + sm.border } },
                   h('div', { className: 'text-base font-black', style: { color: sm.color } }, sm.label),
                   h('div', { className: 'text-xs text-slate-700 mt-1' }, sm.desc),
                   h('p', { className: 'mt-2 text-xs text-slate-600 leading-relaxed' }, __alloT('stem.galaxy.mh_composition_note', 'These abundance groups are guides for this activity. Identifying a stellar population also needs other chemical and orbital evidence.'))

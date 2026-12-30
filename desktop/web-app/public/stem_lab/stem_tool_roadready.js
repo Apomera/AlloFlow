@@ -119,6 +119,38 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (document.head) document.head.appendChild(st);
   })();
 
+  // ── Wave 22: Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7, 0 SSR bytes) ──
+  function __alloEnsureRoadReadyW22A11yCss() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-roadready-w22-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-roadready-w22-a11y-css';
+    var scopes = ['[data-stem-tool-shell="roadReady"]', '[data-rr-view]', '.rr-page', '.rr-drive-shell'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[data-rr-focusable],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.rr-dk,.rr-lt)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  __alloEnsureRoadReadyW22A11yCss();
+
   // Responsive driving layout. Fixed-position overlays used to pile into the
   // mirror row on phones and short landscape windows; the dock now contracts
   // below the windshield and secondary controls remain scroll-safe.
@@ -134,7 +166,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.rr-learning-path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}.rr-learning-path button{display:flex;flex-direction:column;gap:8px;padding:18px;text-align:left;border:1px solid var(--allo-stem-border,#334155);border-radius:14px;background:var(--allo-stem-panel,#111827);color:var(--allo-stem-text,#e2e8f0);cursor:pointer;min-height:132px}.rr-learning-path strong{font-size:16px}.rr-learning-path small{font-size:13px;line-height:1.5;color:var(--allo-stem-text-soft,#94a3b8)}.rr-step-number{font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--rr-cyan,#22d3ee)}.rr-rule-brief{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rr-rule-brief article{padding:14px;border-radius:12px;background:var(--allo-stem-canvas,#0f172a);border:1px solid var(--allo-stem-border,#334155)}.rr-rule-brief h4{font-size:14px;margin:10px 0 6px}.rr-rule-brief p{font-size:13px;line-height:1.55;margin:0;color:var(--allo-stem-text-soft,#cbd5e1)}.rr-drive-dock{padding:6px;border-radius:12px;background:rgba(8,15,28,.92);border:1px solid #475569;box-shadow:0 6px 24px #0005}.rr-drive-dock button{min-height:38px}' +
       '@media(max-width:560px){.rr-drive-shell .touch-controls{bottom:calc(168px + env(safe-area-inset-bottom, 0px))!important}.rr-learning-path,.rr-rule-brief{grid-template-columns:1fr}.rr-learning-path button{min-height:0;padding:15px}.rr-rule-brief article{padding:14px}.rr-rule-brief h4{margin-top:4px}}' +
       ".rr-lesson-shell{padding:24px;max-width:1000px;margin:0 auto;color:var(--allo-stem-text,#e2e8f0)}.rr-lesson-shell *{box-sizing:border-box}.rr-lesson-shell button:focus-visible,[data-rr-view=\"scenarioBriefing\"] button:focus-visible{outline:3px solid var(--rr-amber,#fbbf24);outline-offset:3px}.rr-back-link{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--rr-blue,#60a5fa);background:none;border:0;cursor:pointer;font-size:13px;font-weight:700}.rr-lesson-eyebrow{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--rr-cyan,#22d3ee)}.rr-lesson-shell h2{font-size:clamp(25px,4vw,34px);letter-spacing:-.035em;margin:6px 0 8px;line-height:1.15}.rr-lesson-intro{font-size:14px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8);margin:0 0 22px;max-width:620px}.rr-vehicle-picker{padding:18px;border:1px solid var(--allo-stem-border,#334155);border-radius:16px;background:var(--allo-stem-panel,#111827);margin-bottom:28px}.rr-vehicle-picker h3{font-size:15px;margin:0 0 12px}.rr-vehicle-options{display:flex;flex-wrap:wrap;gap:8px}.rr-vehicle-options button{display:flex;align-items:center;gap:7px;min-height:44px;padding:9px 13px;border:1px solid var(--allo-stem-border,#334155);border-radius:9px;background:var(--allo-stem-canvas,#0f172a);color:var(--allo-stem-text,#e2e8f0);font-size:13px;font-weight:700;cursor:pointer}.rr-vehicle-options button[aria-pressed=\"true\"]{border-color:var(--rr-cyan,#22d3ee);box-shadow:inset 0 0 0 1px var(--rr-cyan,#22d3ee);background:color-mix(in srgb,var(--rr-cyan,#22d3ee) 12%,var(--allo-stem-canvas,#0f172a))}.rr-vehicle-picker p{font-size:13px;line-height:1.55;margin:12px 0 8px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-vehicle-picker details{font-size:12px;color:var(--allo-stem-text-soft,#94a3b8);line-height:1.6}.rr-vehicle-picker summary{cursor:pointer;padding:5px 0;width:fit-content}.rr-lesson-group{margin:0 0 28px}.rr-lesson-group>header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}.rr-lesson-group h3{font-size:19px;letter-spacing:-.02em;margin:0}.rr-lesson-group>header p{font-size:13px;color:var(--allo-stem-text-soft,#94a3b8);margin:0}.rr-lesson-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.rr-lesson-card{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:18px;text-align:left;border:1px solid var(--allo-stem-border,#334155);border-radius:14px;background:var(--allo-stem-panel,#111827);color:var(--allo-stem-text,#e2e8f0);cursor:pointer}@media(hover:hover){.rr-lesson-card:hover{border-color:var(--rr-cyan,#22d3ee);box-shadow:0 5px 18px #0002}.rr-vehicle-options button:hover{border-color:var(--rr-cyan,#22d3ee)}}.rr-lesson-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.rr-lesson-difficulty{font-size:11px;font-weight:700;color:var(--allo-stem-text-soft,#94a3b8)}.rr-limit-sign{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;width:54px;min-height:65px;border:2px solid #0f172a;outline:1px solid #cbd5e1;outline-offset:2px;border-radius:5px;background:#fff;color:#111827;padding:5px;line-height:1;box-shadow:0 3px 8px #0002}.rr-limit-sign small{font-size:8px;font-weight:800;letter-spacing:.04em}.rr-limit-sign strong{font-size:29px;letter-spacing:-.05em;margin:3px 0}.rr-limit-sign em{font-size:8px;font-weight:700;font-style:normal}.rr-lesson-name{font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.02em}.rr-lesson-skill{font-size:12px;font-weight:700;color:var(--rr-cyan,#22d3ee);margin-top:5px}.rr-lesson-description{font-size:13px;line-height:1.55;color:var(--allo-stem-text-soft,#94a3b8)}.rr-lesson-meta{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--allo-stem-text-soft,#94a3b8);text-transform:capitalize}.rr-lesson-meta span{padding:4px 7px;border:1px solid var(--allo-stem-border,#334155);border-radius:5px}.rr-lesson-goal{margin-top:auto;padding-top:12px;border-top:1px solid var(--allo-stem-border,#334155);font-size:12px;line-height:1.5}.rr-lesson-goal strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--allo-stem-text-soft,#94a3b8);margin-bottom:4px}.rr-lesson-open{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--rr-blue,#60a5fa)}.rr-lesson-open small{font-size:11px;font-weight:500;color:var(--allo-stem-text-soft,#94a3b8)}.rr-briefing-steps{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:4px 0 18px;list-style:none;font-size:12px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-briefing-steps li{display:flex;gap:7px;align-items:center}.rr-briefing-steps span{display:grid;place-items:center;width:23px;height:23px;border:1px solid var(--allo-stem-border,#475569);border-radius:50%;font-size:10px;font-weight:800}.rr-briefing-steps [aria-current=\"step\"]{font-weight:800;color:var(--rr-cyan,#22d3ee)}.rr-briefing-steps [aria-current=\"step\"] span{border-color:currentColor}.rr-briefing-header{padding:24px;background:linear-gradient(120deg,rgba(14,116,144,.18),transparent);border-bottom:1px solid var(--allo-stem-border,#334155);display:flex;align-items:center;gap:20px}.rr-briefing-header>div{min-width:0;flex:1}.rr-briefing-header h2{margin:5px 0 8px;font-size:clamp(24px,4vw,32px);letter-spacing:-.035em;line-height:1.15}.rr-briefing-header p{margin:0;font-size:14px;line-height:1.5;color:var(--allo-stem-text-soft,#94a3b8)}.rr-briefing-body{padding:22px;display:grid;gap:22px}.rr-briefing-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rr-briefing-vehicle{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;font-size:13px;padding:12px 14px;border:1px solid var(--allo-stem-border,#334155);border-radius:10px;background:var(--allo-stem-canvas,#0f172a)}.rr-briefing-vehicle small{display:block;color:var(--allo-stem-text-soft,#94a3b8);font-size:11px;margin-bottom:3px}.rr-briefing-vehicle>div{flex:1;min-width:130px}.rr-briefing-vehicle button{min-height:36px;padding:5px 10px;border:1px solid var(--allo-stem-border,#475569);border-radius:7px;background:transparent;color:var(--rr-blue,#60a5fa);font-size:12px;font-weight:700;cursor:pointer}@media(max-width:420px){.rr-briefing-vehicle button{width:100%;min-height:44px}.rr-briefing-body>div:last-child>button{flex:1 1 220px}}@media(max-width:560px){.rr-lesson-shell{padding:16px}.rr-vehicle-picker{padding:14px}.rr-vehicle-options button{flex:1 1 130px}.rr-briefing-header{padding:18px;gap:14px}.rr-briefing-body{padding:16px}.rr-briefing-header .rr-limit-sign{width:48px}.rr-lesson-card{padding:16px}}" +
-      ".rr-parking-shell{padding:18px;max-width:1020px;margin:0 auto;color:var(--allo-stem-text,#e2e8f0)}.rr-parking-shell *{box-sizing:border-box}.rr-parking-shell h2{font-size:27px;letter-spacing:-.03em;margin:8px 0}.rr-parking-intro{font-size:13px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8);margin:0 0 18px}.rr-parking-workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(270px,1fr);gap:18px;align-items:start}.rr-parking-scene{padding:10px;border:1px solid var(--allo-stem-border,#475569);border-radius:14px;background:var(--allo-stem-canvas,#0f172a)}.rr-parking-scene canvas{width:100%;height:auto;aspect-ratio:420/320;display:block;border-radius:8px}.rr-parking-scene-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 2px 10px;font-size:12px;font-weight:700}.rr-parking-scene-heading span{color:var(--allo-stem-text-soft,#94a3b8);font-weight:400}.rr-parking-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:12px 2px 4px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-legend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;background:#22d3ee;margin-right:6px}.rr-parking-legend span:last-child:before{background:transparent;border:1px dashed #4ade80}.rr-parking-key-help{font-size:12px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8);margin:10px 2px 2px}.rr-parking-sidebar{display:grid;gap:14px}.rr-parking-readout{padding:15px;background:var(--allo-stem-panel,#111827);border:1px solid var(--allo-stem-border,#334155);border-radius:14px}.rr-parking-response{display:grid;gap:5px;padding:10px 12px;margin-bottom:12px;border-radius:9px;background:rgba(14,116,144,.12);font-size:12px}.rr-parking-response strong{font-size:13px;color:var(--rr-cyan,#22d3ee)}.rr-parking-response span{color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-steering-track{position:relative;height:4px;background:var(--allo-stem-border,#475569);margin:6px 5px;border-radius:4px}.rr-parking-steering-track:after{content:'';position:absolute;left:50%;top:-3px;height:10px;width:1px;background:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-steering-track i{position:absolute;top:-3px;width:10px;height:10px;transform:translateX(-50%);border-radius:50%;background:var(--rr-cyan,#22d3ee);z-index:1}.rr-parking-readout h3{font-size:14px;margin:0 0 12px;font-weight:800}.rr-parking-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rr-parking-metrics>div{min-width:0;border:1px solid var(--allo-stem-border,#334155);border-radius:9px;padding:10px;background:var(--allo-stem-canvas,#0f172a)}.rr-parking-metrics dt{font-size:11px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-metrics dd{font-size:21px;font-weight:800;margin:5px 0;letter-spacing:-.02em}.rr-parking-metrics small{font-size:11px;line-height:1.4;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-readiness{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.45;background:rgba(14,116,144,.12);border:1px solid var(--allo-stem-border,#334155)}.rr-parking-readiness[data-ready=\"true\"]{border-color:var(--rr-cyan,#22d3ee);color:var(--rr-cyan,#22d3ee)}.rr-parking-coach{padding:15px;border:1px solid var(--allo-stem-border,#334155);background:var(--allo-stem-panel,#111827);border-radius:14px;font-size:13px;line-height:1.6}.rr-parking-coach h3{font-size:14px;margin:0 0 8px;font-weight:800}.rr-parking-coach p{margin:0 0 10px}.rr-parking-coach small{font-size:12px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-shell button:focus-visible{outline:3px solid var(--rr-amber,#fbbf24);outline-offset:3px}@media(max-width:680px){.rr-parking-shell{padding:14px}.rr-parking-workspace{grid-template-columns:minmax(0,1fr)}.rr-parking-sidebar>[role=group]{order:0}.rr-parking-shell h2{font-size:24px}.rr-parking-scene{max-width:460px;width:100%;margin:auto}}" +
+      ".rr-parking-shell{padding:18px;max-width:1020px;margin:0 auto;color:var(--allo-stem-text,#e2e8f0)}.rr-parking-shell *{box-sizing:border-box}.rr-parking-shell h2{font-size:27px;letter-spacing:-.03em;margin:8px 0}.rr-parking-intro{font-size:13px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8);margin:0 0 18px}.rr-parking-workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(min(100%,270px),1fr);gap:18px;align-items:start}.rr-parking-scene{padding:10px;border:1px solid var(--allo-stem-border,#475569);border-radius:14px;background:var(--allo-stem-canvas,#0f172a)}.rr-parking-scene canvas{width:100%;height:auto;aspect-ratio:420/320;display:block;border-radius:8px}.rr-parking-scene-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 2px 10px;font-size:12px;font-weight:700}.rr-parking-scene-heading span{color:var(--allo-stem-text-soft,#94a3b8);font-weight:400}.rr-parking-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:12px 2px 4px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-legend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;background:#22d3ee;margin-right:6px}.rr-parking-legend span:last-child:before{background:transparent;border:1px dashed #4ade80}.rr-parking-key-help{font-size:12px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8);margin:10px 2px 2px}.rr-parking-sidebar{display:grid;gap:14px}.rr-parking-readout{padding:15px;background:var(--allo-stem-panel,#111827);border:1px solid var(--allo-stem-border,#334155);border-radius:14px}.rr-parking-response{display:grid;gap:5px;padding:10px 12px;margin-bottom:12px;border-radius:9px;background:rgba(14,116,144,.12);font-size:12px}.rr-parking-response strong{font-size:13px;color:var(--rr-cyan,#22d3ee)}.rr-parking-response span{color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-steering-track{position:relative;height:4px;background:var(--allo-stem-border,#475569);margin:6px 5px;border-radius:4px}.rr-parking-steering-track:after{content:'';position:absolute;left:50%;top:-3px;height:10px;width:1px;background:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-steering-track i{position:absolute;top:-3px;width:10px;height:10px;transform:translateX(-50%);border-radius:50%;background:var(--rr-cyan,#22d3ee);z-index:1}.rr-parking-readout h3{font-size:14px;margin:0 0 12px;font-weight:800}.rr-parking-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rr-parking-metrics>div{min-width:0;border:1px solid var(--allo-stem-border,#334155);border-radius:9px;padding:10px;background:var(--allo-stem-canvas,#0f172a)}.rr-parking-metrics dt{font-size:11px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-metrics dd{font-size:21px;font-weight:800;margin:5px 0;letter-spacing:-.02em}.rr-parking-metrics small{font-size:11px;line-height:1.4;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-readiness{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.45;background:rgba(14,116,144,.12);border:1px solid var(--allo-stem-border,#334155)}.rr-parking-readiness[data-ready=\"true\"]{border-color:var(--rr-cyan,#22d3ee);color:var(--rr-cyan,#22d3ee)}.rr-parking-coach{padding:15px;border:1px solid var(--allo-stem-border,#334155);background:var(--allo-stem-panel,#111827);border-radius:14px;font-size:13px;line-height:1.6}.rr-parking-coach h3{font-size:14px;margin:0 0 8px;font-weight:800}.rr-parking-coach p{margin:0 0 10px}.rr-parking-coach small{font-size:12px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-shell button:focus-visible{outline:3px solid var(--rr-amber,#fbbf24);outline-offset:3px}@media(max-width:680px){.rr-parking-shell{padding:14px}.rr-parking-workspace{grid-template-columns:minmax(0,1fr)}.rr-parking-sidebar>[role=group]{order:0}.rr-parking-shell h2{font-size:24px}.rr-parking-scene{max-width:460px;width:100%;margin:auto}}" +
       '.touch-controls button{min-width:44px;min-height:44px}' +
       '[dir="rtl"] .rr-learning-path button,[dir="rtl"] .rr-lesson-card{text-align:right}[dir="rtl"] .rr-parking-legend span:before{margin-right:0;margin-left:6px}' +
       '#roadready-certificate{box-sizing:border-box}' +
@@ -144,6 +176,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.rr-drive-shell .rr-more-touch{top:calc(12% + 6px)!important;bottom:auto!important;left:10px!important;right:10px!important;width:auto!important;max-height:max(96px,calc(88% - 360px))!important;overflow:auto}.rr-world-controls button{min-width:44px;min-height:44px}' +
       '@media(max-height:560px){.rr-touch-secondary{flex-direction:row!important;flex-wrap:wrap-reverse;align-items:flex-end;max-width:calc(100% - 262px)}.rr-drive-shell .rr-more-touch{max-height:max(64px,calc(88% - 222px))!important}}' +
       '@media(max-height:560px){.rr-drive-shell{height:calc(100dvh - 42px)!important;min-height:320px!important}.rr-drive-dock{bottom:calc(96px + env(safe-area-inset-bottom, 0px))!important}.rr-drive-more{bottom:calc(140px + env(safe-area-inset-bottom, 0px))!important;max-height:150px;overflow:auto}.rr-touch-pedals{flex-direction:row!important;align-items:center}.rr-world-controls{max-height:150px;overflow:auto}}' +
+      '[data-rr-inset="true"] .rr-drive-shell:not(:fullscreen),.rr-drive-shell[data-rr-inset="true"]:not(:fullscreen){min-height:260px!important;height:clamp(260px,var(--rr-drive-room,calc(100dvh - 56px)),calc(100dvh - 56px))!important}' +
       '.rr-hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;text-align:left}' +
       '.rr-hero-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#0f172a;border:1px solid #38bdf8;color:#7dd3fc;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}' +
       '.rr-hero-telemetry{display:flex;flex-wrap:wrap;gap:6px;align-items:center}' +
@@ -288,6 +321,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     {
       id: 'sedan', name: 'Compact Sedan', icon: '🚗', type: 'gas',
       mass: 1450, cd: 0.28, area: 2.2, powerKW: 110, fuelCap: 48,
+      cgHeight: 0.52, trackWidth: 1.56, wheelbase: 2.70,
       cityMPG: 32, hwyMPG: 42, tank: 'gasoline',
       desc: 'A fuel-efficient 4-door compact — the most common US driving test vehicle. Manual or automatic.',
       tip: 'Best all-around learning vehicle. Low center of gravity = stable. Good visibility.'
@@ -295,13 +329,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     {
       id: 'suv', name: 'Midsize SUV', icon: '🚙', type: 'gas',
       mass: 1950, cd: 0.35, area: 2.9, powerKW: 180, fuelCap: 68,
+      cgHeight: 0.72, trackWidth: 1.64, wheelbase: 2.85,
       cityMPG: 22, hwyMPG: 28, tank: 'gasoline',
       desc: 'Taller ride height, more cargo, but worse aerodynamics and higher rollover risk in sharp turns.',
-      tip: 'Higher blind spots. Longer stopping distance due to mass. Cd × A ≈ 1.02 m² — almost 50% more drag than sedan.'
+      tip: 'Higher blind spots. Ideal μ·m·g braking cancels mass, but heavy SUVs carry ~35% more kinetic energy (½mv²), smaller tire load-sensitivity & brake-fade margins on hard stops, and higher rollover risk from a taller center of gravity. Cd × A ≈ 1.02 m² — almost 50% more drag than sedan.'
     },
     {
       id: 'truck', name: 'Pickup Truck', icon: '🛻', type: 'gas',
       mass: 2350, cd: 0.42, area: 3.2, powerKW: 220, fuelCap: 100,
+      cgHeight: 0.78, trackWidth: 1.72, wheelbase: 3.55,
       cityMPG: 18, hwyMPG: 24, tank: 'gasoline',
       desc: 'Full-size pickup. Tall cab, boxy shape = poor aero. Long wheelbase = wide turning radius.',
       tip: 'Watch for bed load affecting handling. Large blind spots. Tailgate-up improves MPG slightly (turbulence dome).'
@@ -309,6 +345,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     {
       id: 'ev', name: 'Electric Sedan', icon: '⚡', type: 'electric',
       mass: 1850, cd: 0.23, area: 2.3, powerKW: 220, fuelCap: 75,
+      cgHeight: 0.46, trackWidth: 1.60, wheelbase: 2.88,
       cityMPG: 130, hwyMPG: 115, tank: 'battery_kwh',
       desc: 'Battery electric. Instant torque, regenerative braking, near-zero idle waste. Very low Cd.',
       tip: 'Regen braking recaptures roughly half the braking energy in normal driving - about 50-60%, and more on a long downgrade where the deceleration is gentle. Hard stops still go mostly to the friction brakes as heat. Efficiency drops less at low speed than gas cars.'
@@ -316,6 +353,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     {
       id: 'hybrid', name: 'Hybrid Compact', icon: '🔋', type: 'hybrid',
       mass: 1550, cd: 0.26, area: 2.2, powerKW: 90, fuelCap: 45,
+      cgHeight: 0.52, trackWidth: 1.56, wheelbase: 2.70,
       cityMPG: 55, hwyMPG: 52, tank: 'gasoline',
       desc: 'Gas engine + electric motor. Regen braking captures energy usually lost as heat. Shines in city driving.',
       tip: 'City MPG often beats highway — opposite of gas cars! Stop-and-go is where hybrids win.'
@@ -323,6 +361,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     {
       id: 'school_bus', name: 'School Bus', icon: '🚌', type: 'diesel',
       mass: 11000, cd: 0.7, area: 7.5, powerKW: 200, fuelCap: 380,
+      cgHeight: 1.25, trackWidth: 2.15, wheelbase: 6.40,
       cityMPG: 7, hwyMPG: 9, tank: 'diesel',
       desc: 'Class C bus. Commercial operation requires the proper bus/CDL credential. Teaches bus protocol — when YOU must stop for a stopped bus.',
       tip: 'Red flashing lights + extended stop arm = ALL traffic must stop (both directions on undivided roads).'
@@ -3918,9 +3957,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return base;
   }
 
-  // Aerodynamic drag force in Newtons.
+  // Signed aerodynamic drag force in Newtons:
+  // 0.5 * rho * Cd * A * v * |v| so tailwinds stronger than vehicle speed (v < 0)
+  // push/assist the vehicle instead of reversing into resistive drag.
   function dragForce(v_ms, cd, area) {
-    return 0.5 * AIR_DENSITY * v_ms * v_ms * cd * area;
+    return 0.5 * AIR_DENSITY * v_ms * Math.abs(v_ms) * cd * area;
   }
 
   // Rolling resistance force in Newtons.
@@ -3933,18 +3974,94 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return dragForce(v_ms, vehicle.cd, vehicle.area) + rollingForce(vehicle.mass, rollingCoef(weather, tireOk));
   }
 
-  // Stopping distance formula. Returns { reaction_ft, braking_ft, total_ft }.
-  function stoppingDistance(v_mph, weather, reactionSec) {
+  // Stopping distance formula. Returns { reaction_ft, braking_ft, total_ft, mu }.
+  // Ideal Coulomb friction cancels vehicle mass (m*g*mu / m = mu*g). When an
+  // optional vehicle object is provided, also reports kinetic energy (1/2 m v^2),
+  // real-world tire load-sensitivity / brake-fade adjusted stopping distance,
+  // and static stability factor (SSF = track / 2*h_cg) rollover margin.
+  function stoppingDistance(v_mph, weather, reactionSec, vehicle) {
     var v_ms = v_mph * MPH_TO_MS;
     var rt = reactionSec || 1.5;
     var reactionM = v_ms * rt;
     var mu = frictionCoef(weather);
     var brakingM = (v_ms * v_ms) / (2 * mu * 9.81);
-    return {
+    var res = {
       reaction_ft: reactionM * FT_PER_M,
       braking_ft: brakingM * FT_PER_M,
       total_ft: (reactionM + brakingM) * FT_PER_M,
       mu: mu
+    };
+    if (vehicle && typeof vehicle === 'object' && isFinite(vehicle.mass) && vehicle.mass > 0) {
+      var keKJ = 0.5 * vehicle.mass * v_ms * v_ms / 1000;
+      // Tire load sensitivity + thermal brake-fade margin for heavier vehicles (>1450 kg)
+      var loadRatio = Math.max(0, (vehicle.mass - 1450) / 10000);
+      var loadSensFactor = Math.max(0.76, 1 - loadRatio * 0.22);
+      var effMu = mu * loadSensFactor;
+      var heavyBrakingM = (v_ms * v_ms) / (2 * effMu * 9.81);
+      var cgH = vehicle.cgHeight || 0.55;
+      var trk = vehicle.trackWidth || 1.60;
+      res.kineticEnergyKJ = Math.round(keKJ * 10) / 10;
+      res.loadSensitivityFactor = Math.round(loadSensFactor * 1000) / 1000;
+      res.effectiveMu = Math.round(effMu * 1000) / 1000;
+      res.heavyBraking_ft = heavyBrakingM * FT_PER_M;
+      res.heavyTotal_ft = (reactionM + heavyBrakingM) * FT_PER_M;
+      res.rolloverSSF = Math.round((trk / (2 * cgH)) * 100) / 100;
+    }
+    return res;
+  }
+
+  // Dynamic Longitudinal & Lateral Axle Load Transfer + Tire Friction-Circle Utilization.
+  // Longitudinal: dFz_long = m * ax * h_cg / L  (braking ax < 0 loads front axle)
+  // Lateral:      dFz_lat  = m * ay * h_cg / T  (cornering loads outer wheels; rollover if |ay| >= SSF*g)
+  function computeAxleLoadTransfer(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var mass = Math.max(500, Number(o.mass) || 1450);
+    var g = 9.81;
+    var W = mass * g;
+    var hCg = Math.max(0.25, Number(o.cgHeight) || 0.55);
+    var wheelbase = Math.max(1.8, Number(o.wheelbase) || 2.75);
+    var track = Math.max(1.2, Number(o.trackWidth) || 1.60);
+    var mu = Math.max(0.05, Number(o.mu) || 0.72);
+    var ax = Number.isFinite(Number(o.ax)) ? Number(o.ax) : 0; // m/s^2 (+accel, -brake)
+    var ay = Number.isFinite(Number(o.ay)) ? Number(o.ay) : 0; // m/s^2 (+right, -left)
+
+    var staticFrontFrac = 0.52;
+    var dFzLong = (mass * ax * hCg) / wheelbase; // braking (ax < 0) makes dFzLong < 0 -> increases front load
+    var frontLoadN = Math.max(W * 0.12, Math.min(W * 0.88, W * staticFrontFrac - dFzLong));
+    var rearLoadN = Math.max(W * 0.12, W - frontLoadN);
+
+    var dFzLat = (mass * ay * hCg) / track;
+    var leftLoadN = Math.max(0, Math.min(W, W * 0.5 + dFzLat));
+    var rightLoadN = Math.max(0, W - leftLoadN);
+
+    var maxGripAccel = mu * g;
+    var axNorm = ax / maxGripAccel;
+    var ayNorm = ay / maxGripAccel;
+    var gripUsage = Math.hypot(axNorm, ayNorm);
+    var ssf = track / (2 * hCg);
+    var rolloverRatio = Math.abs(ay) / (ssf * g);
+
+    return {
+      weightN: Math.round(W),
+      frontLoadN: Math.round(frontLoadN),
+      rearLoadN: Math.round(rearLoadN),
+      frontShare: Math.round((frontLoadN / W) * 1000) / 1000,
+      rearShare: Math.round((rearLoadN / W) * 1000) / 1000,
+      leftLoadN: Math.round(leftLoadN),
+      rightLoadN: Math.round(rightLoadN),
+      leftShare: Math.round((leftLoadN / W) * 1000) / 1000,
+      rightShare: Math.round((rightLoadN / W) * 1000) / 1000,
+      deltaFzLongN: Math.round(dFzLong),
+      deltaFzLatN: Math.round(dFzLat),
+      axG: Math.round((ax / g) * 1000) / 1000,
+      ayG: Math.round((ay / g) * 1000) / 1000,
+      axNorm: Math.round(axNorm * 1000) / 1000,
+      ayNorm: Math.round(ayNorm * 1000) / 1000,
+      gripUsage: Math.round(gripUsage * 1000) / 1000,
+      exceedingGrip: gripUsage > 1.0,
+      ssf: Math.round(ssf * 100) / 100,
+      rolloverRatio: Math.round(rolloverRatio * 1000) / 1000,
+      rolloverWarning: rolloverRatio > 0.72
     };
   }
 
@@ -3987,7 +4104,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var rollCoefMult = opts.tireUnderinflated ? 1.10 : 1.0; // ~3% MPG on a gas sedan: the fueleconomy.gov worst case
     var Fr = rollingForce(vehicle.mass, rollingCoef(weather, tireOk)) * rollCoefMult;
     var Fa = Math.max(0, vehicle.mass * accel_g * 9.81); // only accel costs; decel is free / regen
-    var mechPowerW = (Fd + Fr + Fa) * v_ms;
+    // Strong tailwinds reduce positive propulsion power needed (clamped at 0 so fuel is never negative)
+    var mechPowerW = Math.max(0, (Fd + Fr + Fa) * v_ms);
     // AC compressor: ~3 kW peak at full cooling, modeled as a parasitic load
     // on the engine's output. Real cars vary widely (1.5–5 kW); 2.5 kW is a
     // mid-range fixed-displacement compressor. EVs pay it directly from the
@@ -7346,9 +7464,41 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (count == null) { try { count = Object.keys(new node.constructor()).length; } catch (e) { count = -1; } keyCounts[node.type] = count; }
     return Object.keys(node).length === count;
   }
+  // Batched PBR MeshStandardMaterial factory for RoadReady 3D world/vehicle/road/foliage materials.
+  // Assigns physically plausible roughness & metalness contrast while staying batch-compatible.
+  function rrCreatePbrMat(T, opts) {
+    var o = Object.assign({}, opts || {});
+    if (o.roughness == null || o.metalness == null) {
+      var hex = typeof o.color === 'number' ? o.color : -1;
+      var r = (hex >> 16) & 255, g = (hex >> 8) & 255, b = hex & 255;
+      var isGreen = hex >= 0 && g > r * 1.18 && g > b * 1.18;
+      var isNeutralGrey = hex >= 0 && Math.abs(r - g) < 16 && Math.abs(g - b) < 16;
+      var isDarkMetal = isNeutralGrey && r >= 22 && r <= 146;
+      var isSnowTone = isNeutralGrey && r >= 205;
+      if (o.vertexColors) {
+        if (o.roughness == null) o.roughness = 0.90;
+        if (o.metalness == null) o.metalness = 0.02;
+      } else if (isGreen) {
+        if (o.roughness == null) o.roughness = 0.88;
+        if (o.metalness == null) o.metalness = 0.02;
+      } else if (isSnowTone) {
+        if (o.roughness == null) o.roughness = 0.62;
+        if (o.metalness == null) o.metalness = 0.03;
+      } else if (isDarkMetal) {
+        if (o.roughness == null) o.roughness = 0.44;
+        if (o.metalness == null) o.metalness = 0.48;
+      } else {
+        if (o.roughness == null) o.roughness = 0.72;
+        if (o.metalness == null) o.metalness = 0.08;
+      }
+    }
+    var Ctor = (T && T.MeshStandardMaterial) ? T.MeshStandardMaterial : (T && T.MeshLambertMaterial);
+    return new Ctor(o);
+  }
+
   function rrBatchPlainMaterial(T, material, held) {
     if (!material || Array.isArray(material)) return false;
-    if (material.type !== 'MeshLambertMaterial' && material.type !== 'MeshBasicMaterial') return false;
+    if (material.type !== 'MeshStandardMaterial' && material.type !== 'MeshLambertMaterial' && material.type !== 'MeshBasicMaterial') return false;
     if (material.transparent || material.opacity !== 1 || material.vertexColors || material.wireframe || !material.visible || material.alphaTest > 0) return false;
     if (material.map || material.alphaMap || material.envMap || material.lightMap || material.aoMap || material.emissiveMap || material.specularMap) return false;
     if (material.blending !== T.NormalBlending || !material.depthTest || !material.depthWrite || material.colorWrite === false) return false;
@@ -7360,6 +7510,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function rrBatchSignature(mesh, material, sway) {
     return [material.type, material.side, material.flatShading ? 1 : 0, material.fog ? 1 : 0,
       material.emissive ? material.emissive.getHex() : 0, material.emissiveIntensity,
+      material.roughness != null ? Math.round(material.roughness * 100) : -1,
+      material.metalness != null ? Math.round(material.metalness * 100) : -1,
       material.polygonOffset ? material.polygonOffsetFactor + '/' + material.polygonOffsetUnits : 0,
       material.depthFunc, material.toneMapped ? 1 : 0, material.dithering ? 1 : 0, material.shadowSide, material.combine, material.reflectivity,
       mesh.castShadow ? 1 : 0, mesh.receiveShadow ? 1 : 0, mesh.renderOrder, mesh.frustumCulled ? 1 : 0, mesh.layers.mask, sway ? 1 : 0].join('|');
@@ -7783,7 +7935,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (held.indexOf(mesh) >= 0 || !rrBatchPlainObject(mesh, keyCounts)) return false;
     var material = mesh.material, geometry = mesh.geometry;
     if (!material || Array.isArray(material) || held.indexOf(material) >= 0) return false;
-    if (material.type !== 'MeshLambertMaterial' && material.type !== 'MeshPhongMaterial' && material.type !== 'MeshBasicMaterial') return false;
+    if (material.type !== 'MeshStandardMaterial' && material.type !== 'MeshLambertMaterial' && material.type !== 'MeshPhongMaterial' && material.type !== 'MeshBasicMaterial') return false;
     if (material.vertexColors || material.wireframe || !material.visible || material.alphaTest > 0 || material.name || !material.color) return false;
     if (material.map || material.alphaMap || material.envMap || material.lightMap || material.aoMap || material.emissiveMap || material.specularMap) return false;
     if (material.clippingPlanes || material.colorWrite === false || material.onBeforeCompile !== T.Material.prototype.onBeforeCompile) return false;
@@ -7803,6 +7955,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return [material.type, material.transparent ? 1 : 0, material.opacity, material.blending, material.side, material.depthTest ? 1 : 0, material.depthWrite ? 1 : 0,
       material.depthFunc, material.fog ? 1 : 0, material.flatShading ? 1 : 0, material.emissive ? material.emissive.getHex() : 0, material.emissiveIntensity,
       material.specular ? material.specular.getHex() : 0, material.shininess || 0,
+      material.roughness != null ? Math.round(material.roughness * 100) : -1,
+      material.metalness != null ? Math.round(material.metalness * 100) : -1,
       material.polygonOffset ? material.polygonOffsetFactor + '/' + material.polygonOffsetUnits : 0, material.toneMapped ? 1 : 0, material.combine, material.reflectivity,
       mesh.receiveShadow ? 1 : 0, mesh.renderOrder, mesh.frustumCulled ? 1 : 0, mesh.layers.mask].join('|');
   }
@@ -7870,7 +8024,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       for (var c = 0; c < pivot.children.length; c++) {
         var child = pivot.children[c];
         if (!child.isMesh || child.children.length || (child.name !== 'rr_aiWheel' && child.name !== 'rr_aiHub')) return null;
-        if (!child.material || Array.isArray(child.material) || child.material.type !== 'MeshLambertMaterial' || child.material.vertexColors || child.material.map) return null;
+        if (!child.material || Array.isArray(child.material) || (child.material.type !== 'MeshStandardMaterial' && child.material.type !== 'MeshLambertMaterial') || child.material.vertexColors || child.material.map) return null;
         if (!child.geometry || !child.geometry.attributes || !child.geometry.attributes.position || !child.geometry.attributes.normal) return null;
         list.push(child);
       }
@@ -11905,7 +12059,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var timer = setInterval(function() { if (typeof document !== 'undefined' && document.hidden) return; setReadings(parkingPracticeMetrics(props.carRef.current, props.scenario)); }, 200);
       return function() { clearInterval(timer); };
     }, [props.carRef, props.scenario]);
-    var metric = function(label, value, hint, wide) { return h('div', { key: label, style: wide ? { gridColumn: '1 / -1' } : undefined }, h('dt', null, label), h('dd', null, value), h('small', null, hint)); };
+    var metric = function(label, value, hint, wide) { return h('div', { key: label, style: wide ? { gridColumn: '1 / -1' } : undefined }, h('dt', null, label), h('dd', null, value, h('small', { style: { display: 'block', fontWeight: 400, letterSpacing: 'normal', marginTop: 4 } }, hint))); };
     return h('section', { className: 'rr-parking-readout', 'aria-label': tr('stem.roadready.live_parking_measurements','Live parking measurements') },
       h('h3', null, 'Check your position'),
       h('div', { className: 'rr-parking-response', 'aria-label': tr('stem.roadready.car_response','Car response') },
@@ -12113,8 +12267,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var gfx = canvas.getContext('2d');
       rrCanvasRtl(gfx); // RTL: Arabic labels read right to left, boxes unchanged
       var lastT = performance.now();
+      var drillDisposed = false;
 
       var step = function(now) {
+        if (drillDisposed) return;
+        if (typeof document !== 'undefined' && document.hidden) { animRef.current = 0; return; }
         var dt = Math.min(0.05, (now - lastT) / 1000);
         lastT = now;
         timeRef.current += dt;
@@ -12293,8 +12450,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         gfx.fillText('R = reset', 20, 60);
       };
 
-      animRef.current = requestAnimationFrame(step);
-      return function() { if (animRef.current) cancelAnimationFrame(animRef.current); };
+      var onDrillVis = function() {
+        if (typeof document === 'undefined') return;
+        if (document.hidden) {
+          if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = 0; }
+        } else if (!drillDisposed && !animRef.current) {
+          lastT = performance.now();
+          animRef.current = requestAnimationFrame(step);
+        }
+      };
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onDrillVis);
+      if (!(typeof document !== 'undefined' && document.hidden)) animRef.current = requestAnimationFrame(step);
+      return function() {
+        drillDisposed = true;
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onDrillVis);
+        if (animRef.current) cancelAnimationFrame(animRef.current);
+      };
     }, [scn.id]);
 
     return h('div', { 'data-rr-drill': 'true', tabIndex: -1, className: 'rr-page', style: { padding: '14px', maxWidth: '760px', margin: '0 auto' } },
@@ -12316,10 +12487,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           style: { position: 'absolute', top: 8, right: 8, zIndex: 30, width: 34, height: 34, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid rgba(148,163,184,0.55)', color: '#e2e8f0', fontSize: 16, fontWeight: 700, cursor: 'pointer' }
         }, h('span', { 'aria-hidden': 'true' }, '⛶')),
         h('div', { style: { fontSize: '15px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', marginBottom: '4px' } }, scn.label + ' · ' + scn.difficulty),
-        h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '10px' } }, feedbackText),
+        h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '10px' } }, feedbackText),
         h('canvas', { ref: canvasRef, role: 'img', 'aria-label': __alloRRT('stem.roadready.a11y_top_down_2d_driving_scenario_your_car_obstacles', 'Top-down 2D driving scenario: your car, obstacles (cones, parked cars, or boundary lines), and the dashed practice boundary. The scene updates as you drive with WASD or arrow keys.'), style: { width: '100%', height: 'auto', aspectRatio: scn.curb.x > 0 ? '420 / 480' : '700 / 560', borderRadius: '8px', background: 'var(--allo-stem-panel, #1e293b)', display: 'block' } }),
         scn.curb.x > 0 ? h(ParkingClearanceToggle, { h: h, React: React, guidesRef: guidesRef }) : null,
-        h('div', { style: { marginTop: '8px', fontSize: '11px', color: 'var(--allo-stem-text, #cbd5e1)' } },
+        h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: 'var(--allo-stem-text, #cbd5e1)' } },
           'WASD or arrows: maneuver. Space: brake. Use Park + parking brake to finish curb parking. The training car starts stationary.'
         )
       )
@@ -12419,8 +12590,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var gfx = canvas.getContext('2d');
       rrCanvasRtl(gfx); // RTL: Arabic labels read right to left, boxes unchanged
       var lastT = performance.now();
+      var drillDisposed = false;
 
       var step = function(now) {
+        if (drillDisposed) return;
+        if (typeof document !== 'undefined' && document.hidden) { animRef.current = 0; return; }
         var dt = Math.min(0.05, (now - lastT) / 1000);
         lastT = now;
         timeRef.current += dt;
@@ -12542,8 +12716,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       };
 
-      animRef.current = requestAnimationFrame(step);
+      var onDrillVis = function() {
+        if (typeof document === 'undefined') return;
+        if (document.hidden) {
+          if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = 0; }
+        } else if (!drillDisposed && !animRef.current) {
+          lastT = performance.now();
+          animRef.current = requestAnimationFrame(step);
+        }
+      };
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onDrillVis);
+      if (!(typeof document !== 'undefined' && document.hidden)) animRef.current = requestAnimationFrame(step);
       return function() {
+        drillDisposed = true;
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onDrillVis);
         if (animRef.current) cancelAnimationFrame(animRef.current);
       };
     }, [st]);
@@ -12771,7 +12957,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       // Keep authored maneuver physics at 60 ticks/second on every display.
       var drillClock = { last: performance.now(), remainder: 0 };
+      var drillDisposed = false;
       var step = function(now) {
+        if (drillDisposed) return;
+        if (typeof document !== 'undefined' && document.hidden) { animRef.current = 0; return; }
         var ticks = drivingDrillTicks(drillClock, typeof now === 'number' ? now : performance.now());
         for (var tick = 0; tick < ticks && !doneRef.current; tick++) update();
         render();
@@ -12862,8 +13051,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       };
 
-      animRef.current = requestAnimationFrame(step);
-      return function() { if (animRef.current) cancelAnimationFrame(animRef.current); };
+      var onDrillVis = function() {
+        if (typeof document === 'undefined') return;
+        if (document.hidden) {
+          if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = 0; }
+        } else if (!drillDisposed && !animRef.current) {
+          drillClock.last = performance.now();
+          animRef.current = requestAnimationFrame(step);
+        }
+      };
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onDrillVis);
+      if (!(typeof document !== 'undefined' && document.hidden)) animRef.current = requestAnimationFrame(step);
+      return function() {
+        drillDisposed = true;
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onDrillVis);
+        if (animRef.current) cancelAnimationFrame(animRef.current);
+      };
     }, []);
 
     return h('div', { 'data-rr-drill': 'true', tabIndex: -1, style: { padding: '14px', maxWidth: '900px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
@@ -12876,9 +13079,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h(ParkingPracticeControls, { h: h, React: React, keysRef: keysRef, carRef: carRef, doneRef: doneRef, onReset: resetCar, label: __alloRRT('stem.roadready.drill_driving_controls', 'Driving controls'), hideReset: true, showStatus: true, t: tr }),
       h(RoadReadyControlSettings, { React: React, t: tr }),
       h('div', { role: 'region', 'aria-label': tr('stem.roadready.driving_instructor',"Driving instructor"), style: { marginTop: '10px', padding: '12px', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-        h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '6px' } }, '👨‍🏫 Instructor'),
+        h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '6px' } }, '👨‍🏫 Instructor'),
         h('div', { style: { fontSize: '14px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.55' } }, fbText),
-        h('div', { style: { marginTop: '8px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Practice on this empty training road. Check for traffic before each move, stop before changing direction, and keep the whole car clear of both curbs.')
+        h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Practice on this empty training road. Check for traffic before each move, stop before changing direction, and keep the whole car clear of both curbs.')
       )
     );
   }
@@ -13041,7 +13244,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       rrCanvasRtl(gfx); // RTL: Arabic labels read right to left, boxes unchanged
       // Keep authored maneuver physics at 60 ticks/second on every display.
       var drillClock = { last: performance.now(), remainder: 0 };
+      var drillDisposed = false;
       var step = function(now) {
+        if (drillDisposed) return;
+        if (typeof document !== 'undefined' && document.hidden) { animRef.current = 0; return; }
         var ticks = drivingDrillTicks(drillClock, typeof now === 'number' ? now : performance.now());
         for (var tick = 0; tick < ticks && !doneRef.current; tick++) update();
         render();
@@ -13127,8 +13333,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         gfx.restore();
 
       };
-      animRef.current = requestAnimationFrame(step);
-      return function() { if (animRef.current) cancelAnimationFrame(animRef.current); };
+      var onDrillVis = function() {
+        if (typeof document === 'undefined') return;
+        if (document.hidden) {
+          if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = 0; }
+        } else if (!drillDisposed && !animRef.current) {
+          drillClock.last = performance.now();
+          animRef.current = requestAnimationFrame(step);
+        }
+      };
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onDrillVis);
+      if (!(typeof document !== 'undefined' && document.hidden)) animRef.current = requestAnimationFrame(step);
+      return function() {
+        drillDisposed = true;
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onDrillVis);
+        if (animRef.current) cancelAnimationFrame(animRef.current);
+      };
     }, []);
 
     return h('div', { 'data-rr-drill': 'true', tabIndex: -1, style: { padding: '14px', maxWidth: '900px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
@@ -13141,9 +13361,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h(ParkingPracticeControls, { h: h, React: React, keysRef: keysRef, carRef: carRef, doneRef: doneRef, onReset: resetCar, label: __alloRRT('stem.roadready.drill_driving_controls', 'Driving controls'), hideReset: true, showStatus: true, t: tr }),
       h(RoadReadyControlSettings, { React: React, t: tr }),
       h('div', { role: 'region', 'aria-label': tr('stem.roadready.driving_instructor_2',__alloRRT('stem.roadready.drill_driving_instructor', 'Driving instructor')), style: { marginTop: '10px', padding: '12px', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-        h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a3a3a3))', textTransform: 'uppercase', marginBottom: '6px' } }, '👨‍🏫 Instructor'),
+        h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a3a3a3))', textTransform: 'uppercase', marginBottom: '6px' } }, '👨‍🏫 Instructor'),
         h('div', { style: { fontSize: '14px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.55' } }, fbText),
-        h('div', { style: { marginTop: '6px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, // Name the controls, as the parking drills do. This tip mentioned only R, so a
+        h('div', { style: { marginTop: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, // Name the controls, as the parking drills do. This tip mentioned only R, so a
         // student had no way to learn the drill accepts arrows as well as WASD.
         'WASD or arrows to drive. SHIFT or down arrow = reverse. Space = brake. Stop in the green target zone to finish. R = reset. Check around and behind before moving. Use mirrors as part of the scan, make small steering corrections, and stop if the path is unclear.')
       )
@@ -14290,6 +14510,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     dragForce: dragForce,
     rollingForce: rollingForce,
     resistiveForce: resistiveForce,
+    computeAxleLoadTransfer: computeAxleLoadTransfer,
     speedingThresholds: speedingThresholds,
     gradeAdjustedStopping: gradeAdjustedStopping,
     curveGripAndDilemma: curveGripAndDilemma,
@@ -14321,6 +14542,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     tags: ['driving', 'physics', 'safety', 'life-skills', 'maine'],
 
     render: function(ctx) {
+      try { __alloEnsureRoadReadyW22A11yCss(); } catch (e) {}
 
       __alloRRCtx = ctx;
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
@@ -14338,7 +14560,36 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var _rrMountedRef = useRef(false);
       useEffect(function() {
         _rrMountedRef.current = true;
-        return function() { _rrMountedRef.current = false; };
+        function syncRrInset() {
+          if (typeof window === 'undefined' || !document.body) return;
+          var shell = document.querySelector('[data-stem-tool-shell="roadReady"]') || document.querySelector('[data-rr-view], .rr-drive-shell, .rr-page');
+          if (!shell) return;
+          var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+          var note = link && link.parentElement;
+          if (!note) {
+            shell.removeAttribute('data-rr-inset');
+            shell.style.paddingBottom = '';
+            shell.style.removeProperty('--rr-drive-room');
+            return;
+          }
+          var noteRect = note.getBoundingClientRect();
+          var hPx = Math.max(64, Math.ceil(noteRect.height) + 24);
+          var driveEl = shell.querySelector('.rr-drive-shell') || (shell.classList && shell.classList.contains('rr-drive-shell') ? shell : null);
+          var topRef = driveEl ? Math.max(0, Math.min(220, Math.round(driveEl.getBoundingClientRect().top))) : 140;
+          var room = Math.max(260, Math.round(Math.min(window.innerHeight, noteRect.top) - topRef - 10));
+          shell.style.paddingBottom = hPx + 'px';
+          shell.style.setProperty('--rr-drive-room', room + 'px');
+          shell.setAttribute('data-rr-inset', 'true');
+        }
+        syncRrInset();
+        var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncRrInset) : null;
+        if (mo) mo.observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('resize', syncRrInset);
+        return function() {
+          _rrMountedRef.current = false;
+          if (mo) mo.disconnect();
+          window.removeEventListener('resize', syncRrInset);
+        };
       }, []);
       var _rrRideshareReqSeqRef = useRef(0);
       // CountUp helper component: animates numbers from 0 → target over ~800ms.
@@ -18303,7 +18554,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var step = function(now) {
           if (loopDisposed || !drivingRef.current) return;
           if (typeof document !== 'undefined' && document.hidden) {
-            animRef.current = requestAnimationFrame(step);
+            animRef.current = null;
             return;
           }
           var fault = driveFaultRef.current;
@@ -18329,6 +18580,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (!loopDisposed && drivingRef.current) animRef.current = requestAnimationFrame(step);
           }
         };
+        var onDriveVis = function() {
+          if (typeof document === 'undefined') return;
+          if (document.hidden) {
+            if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = null; }
+          } else if (!loopDisposed && drivingRef.current && !animRef.current) {
+            animRef.current = requestAnimationFrame(step);
+          }
+        };
+        if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onDriveVis);
         if (typeof window !== 'undefined' && window.__testHooks && window.__testHooks.roadReady) {
           window.__testHooks.roadReady.driveLoop = {
             step: function(now) { return step(now); },
@@ -19465,11 +19725,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // as the grade pitch so SB drivers don't get an inverted weight-transfer feel.
           car._pitchTarget = accel * 0.003 * (-aheadDirP) + gradePitch * 0.5;
           car._pitch = (car._pitch || 0) + (car._pitchTarget - (car._pitch || 0)) * dt * 5;
-          // Body roll on turns. Coefficient bumped 0.003 → 0.005 — was so subtle that you
-          // couldn't see the lean unless you slow-mo'd a screenshot. Now visibly tilts on
-          // sharp cornering at speed (~5° at full steering at 20 m/s) which sells the
-          // weight-transfer feel without crossing into cartoon territory.
-          car._rollTarget = -car.steering * Math.abs(car.speed) * 0.005;
+          // Dynamic longitudinal & lateral axle load transfer + live Tire Grip / Friction-Circle telemetry
+          var approxWheelbase = veh.wheelbase || 2.75;
+          var steerAngleRad = (car.steering || 0) * 0.42;
+          var latAccelMs2 = (car.speed * car.speed) * Math.tan(steerAngleRad) / approxWheelbase;
+          var axleLoad = computeAxleLoadTransfer({
+            mass: veh.mass,
+            cgHeight: veh.cgHeight || 0.55,
+            wheelbase: approxWheelbase,
+            trackWidth: veh.trackWidth || 1.60,
+            mu: mu,
+            ax: accel,
+            ay: latAccelMs2
+          });
+          car._axleLoad = axleLoad;
+          // Physical roll angle scales with lateral acceleration divided by Static Stability Factor (SSF)
+          var physRollTarget = -Math.max(-0.14, Math.min(0.14, (latAccelMs2 / (9.81 * Math.max(0.8, axleLoad.ssf))) * 0.16));
+          car._rollTarget = isFinite(physRollTarget) ? physRollTarget : (-car.steering * Math.abs(car.speed) * 0.005);
           car._roll = (car._roll || 0) + (car._rollTarget - (car._roll || 0)) * dt * 4;
           // Suspension bounce — speed-dependent road vibration
           var suspFreq = 3 + absSpeed * 0.3;
@@ -25021,6 +25293,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             });
           })();
           renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          if (typeof T.ACESFilmicToneMapping !== 'undefined') {
+            renderer.toneMapping = T.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.05;
+          }
+          if (typeof T.sRGBEncoding !== 'undefined') renderer.outputEncoding = T.sRGBEncoding;
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = T.PCFSoftShadowMap;
           // One shadow-map render per frame (requested before the main pass in
@@ -25028,13 +25305,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           renderer.shadowMap.autoUpdate = false;
           renderer.shadowMap.needsUpdate = true;
 
-          // ── Lighting ──
+          // ── PBR Studio/Outdoor Hemisphere + Sun Lighting ──
           var ambientColor = isNight && !isDawn ? 0x1a1a3a : isDawn ? 0xffa060 : 0xffffff;
-          var ambientInt = isNight && !isDawn ? 0.15 : isDawn ? 0.35 : 0.5;
+          var ambientInt = isNight && !isDawn ? 0.18 : isDawn ? 0.36 : 0.44;
           var ambient = new T.AmbientLight(ambientColor, ambientInt);
           scene.add(ambient);
-          var sunColor = isNight && !isDawn ? 0x4466aa : isDawn ? 0xff8844 : 0xfff5e0;
-          var sunInt = isNight && !isDawn ? 0.3 : isDawn ? 0.7 : 0.9;
+          if (typeof T.HemisphereLight === 'function') {
+            var hemiSkyCol = isNight && !isDawn ? 0x1e293b : isDawn ? 0xffb88c : isRain ? 0x94a3b8 : 0xbae6fd;
+            var hemiGndCol = isSnow ? 0xcbd5e1 : 0x2f4b26;
+            var hemiInt = isNight && !isDawn ? 0.20 : 0.52;
+            scene.add(new T.HemisphereLight(hemiSkyCol, hemiGndCol, hemiInt));
+          }
+          var sunColor = isNight && !isDawn ? 0x4466aa : isDawn ? 0xff9452 : 0xfff6e5;
+          var sunInt = isNight && !isDawn ? 0.34 : isDawn ? 0.82 : 1.08;
           var sun = new T.DirectionalLight(sunColor, sunInt);
           sun.position.set(isDawn ? 60 : 20, isDawn ? 5 : 30, isDawn ? -10 : 10);
           sun.castShadow = true;
@@ -25078,7 +25361,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
           groundGeo.setAttribute('color', new T.BufferAttribute(gCol, 3));
           groundGeo.computeVertexNormals();
-          var groundMat = new T.MeshLambertMaterial({ vertexColors: true });
+          var groundMat = rrCreatePbrMat(T, { vertexColors: true });
           var ground = new T.Mesh(groundGeo, groundMat);
           ground.rotation.x = -Math.PI / 2;
           ground.receiveShadow = true;
@@ -25230,9 +25513,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // We also swap to a Phong material so the directional sun/moon mesh actually
           // creates a specular highlight that reads as "wet shine".
           var roadColor = isSnow ? 0x8899a6 : isRainScene ? 0x1c2028 : 0x333842;
-          var roadMat = isRainScene
-            ? new T.MeshPhongMaterial({ color: roadColor, specular: 0xa6c8ea, shininess: 82 })
-            : new T.MeshLambertMaterial({ color: roadColor });
+          var roadMat = rrCreatePbrMat(T, {
+            color: roadColor,
+            roughness: isRainScene ? 0.16 : isSnow ? 0.62 : 0.84,
+            metalness: isRainScene ? 0.14 : 0.04
+          });
           rrApplyAsphaltReflectionShader(roadMat);
           // Needed below in multiple places — hoisted here so curved helpers see it.
           var _isRuralCurve = ['rural', 'snow', 'fog', 'dawn'].indexOf(currentScenario.id) !== -1;
@@ -25250,9 +25535,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var apRoad = new T.Mesh(new T.PlaneGeometry(ap[2], ap[3]), roadMat);
               apRoad.rotation.x = -Math.PI / 2; apRoad.position.set(raCenterX + ap[0], 0.011, raCenterZ + ap[1]); apRoad.receiveShadow = true; scene.add(apRoad);
             });
-            var raIsland = new T.Mesh(new T.CircleGeometry(5.25, 64), new T.MeshLambertMaterial({ color: 0x567447 }));
+            var raIsland = new T.Mesh(new T.CircleGeometry(5.25, 64), rrCreatePbrMat(T, { color: 0x567447 }));
             raIsland.rotation.x = -Math.PI / 2; raIsland.position.set(raCenterX, 0.018, raCenterZ); scene.add(raIsland);
-            var raCurb = new T.Mesh(new T.RingGeometry(5.25, 5.6, 64), new T.MeshLambertMaterial({ color: 0xb0b0aa }));
+            var raCurb = new T.Mesh(new T.RingGeometry(5.25, 5.6, 64), rrCreatePbrMat(T, { color: 0xb0b0aa }));
             raCurb.rotation.x = -Math.PI / 2; raCurb.position.set(raCenterX, 0.024, raCenterZ); scene.add(raCurb);
             var raEdgeMat = new T.MeshBasicMaterial({ color: 0xffffff });
             [5.72, 10.12].forEach(function(radius) {
@@ -25475,7 +25760,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Curved scenarios get segmented sidewalks so they ride alongside the
           // road instead of floating straight while the asphalt curves away.
           if (!_isRoundaboutRoad) {
-          var sidewalkMat = new T.MeshLambertMaterial({ color: isSnow ? 0xc0c8d0 : 0xb0a890 });
+          var sidewalkMat = rrCreatePbrMat(T, { color: isSnow ? 0xc0c8d0 : 0xb0a890 });
           if (_isRuralCurve || _isHwyCurve) {
             [-4.5, 4.5].forEach(function(offset) {
               for (var _sw = -MAP_SIZE; _sw < MAP_SIZE; _sw += 2) {
@@ -25501,7 +25786,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
 
           // ── Curbs (raised edges between road and sidewalk) ──
-          var curbMat = new T.MeshLambertMaterial({ color: 0x888888 });
+          var curbMat = rrCreatePbrMat(T, { color: 0x888888 });
           if (_isRuralCurve || _isHwyCurve) {
             [-3.5, 3.5].forEach(function(offset) {
               for (var _cb = -MAP_SIZE; _cb < MAP_SIZE; _cb += 2) {
@@ -25525,11 +25810,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // ── Street lamps (poles with point lights — key for night immersion) ──
           var lampMeshes = [];
-          var lampPostMat = new T.MeshLambertMaterial({ color: 0x444444 });
+          var lampPostMat = rrCreatePbrMat(T, { color: 0x444444 });
           // Referenced by the school-zone and parking sign posts below but never
           // created, so both scenarios threw while building the scene. Grey
           // galvanised post, matching the lamp posts above.
-          var signPostMat = new T.MeshLambertMaterial({ color: 0x8a8f98 });
+          var signPostMat = rrCreatePbrMat(T, { color: 0x8a8f98 });
           var lampBulbMat = new T.MeshBasicMaterial({ color: isNight ? 0xfff0cc : 0x999999 });
           for (var li = -MAP_SIZE; !_isRoundaboutRoad && li < MAP_SIZE; li += 8) {
             [-5.5, 5.5].forEach(function(xOff) {
@@ -25612,10 +25897,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // paddle held upright (different from the construction flagger's
             // 45° angled STOP). Reads as "civilian authority figure — slow
             // down now." Students who play this in class remember.
-            var cgVestMat = new T.MeshLambertMaterial({ color: 0xfde047 });
-            var cgPantsMat = new T.MeshLambertMaterial({ color: 0x1e293b });
-            var cgSkinMat = new T.MeshLambertMaterial({ color: 0xd4a373 });
-            var cgHatMat = new T.MeshLambertMaterial({ color: 0xfcd34d });
+            var cgVestMat = rrCreatePbrMat(T, { color: 0xfde047 });
+            var cgPantsMat = rrCreatePbrMat(T, { color: 0x1e293b });
+            var cgSkinMat = rrCreatePbrMat(T, { color: 0xd4a373 });
+            var cgHatMat = rrCreatePbrMat(T, { color: 0xfcd34d });
             var cgX = centerX - MAP_SIZE / 2 - 1.2; // on the crosswalk line
             var cgZ = -8;
             // Torso (yellow hi-vis)
@@ -25660,7 +25945,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var cyRA = Math.floor(MAP_SIZE / 2);
             // Mark all four pedestrian routes outside the curved connectors.
             var raCrosswalkMat = new T.MeshBasicMaterial({ color: 0xffffff });
-            var raLandingMat = new T.MeshLambertMaterial({ color: 0xb6bcc3 });
+            var raLandingMat = rrCreatePbrMat(T, { color: 0xb6bcc3 });
             for (var raArm = 0; raArm < 4; raArm++) {
               var raWalk = roundaboutCrosswalkPose(raArm);
               for (var stripeIndex = 0; stripeIndex < 9; stripeIndex++) {
@@ -25690,7 +25975,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ];
             var yieldRedMat = new T.MeshBasicMaterial({ color: 0xdc2626, side: T.DoubleSide });
             var yieldWhiteMat = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide });
-            var yieldPoleMat = new T.MeshLambertMaterial({ color: 0x888888 });
+            var yieldPoleMat = rrCreatePbrMat(T, { color: 0x888888 });
             approaches.forEach(function(ap, approachIndex) {
               var apX = ap.sx - MAP_SIZE / 2;
               var apZ = ap.sz - MAP_SIZE / 2;
@@ -25753,7 +26038,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // ── Construction cones (if construction scenario) ──
           if (currentScenario.id === 'construction') {
-            var coneMat = new T.MeshLambertMaterial({ color: 0xf97316 });
+            var coneMat = rrCreatePbrMat(T, { color: 0xf97316 });
             var coneStripeMat = new T.MeshBasicMaterial({ color: 0xffffff });
             for (var ci = 0; ci < 12; ci++) {
               var coneZ = -MAP_SIZE / 2 + 20 + ci * 3;
@@ -25772,8 +26057,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // ── Striped safety barrels along the lane-closure taper ──
             // Bigger than cones; the high-visibility drums with alternating
             // orange/white bands you see at every real MaineDOT work zone.
-            var barrelBandOrangeMat = new T.MeshLambertMaterial({ color: 0xf97316 });
-            var barrelBandWhiteMat = new T.MeshLambertMaterial({ color: 0xf0f0f0 });
+            var barrelBandOrangeMat = rrCreatePbrMat(T, { color: 0xf97316 });
+            var barrelBandWhiteMat = rrCreatePbrMat(T, { color: 0xf0f0f0 });
             for (var bri = 0; bri < 6; bri++) {
               var brZ = -MAP_SIZE / 2 + 14 + bri * 2.4;
               var brX = centerX - MAP_SIZE / 2 - 3.2; // closing off the left lane
@@ -25789,17 +26074,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 scene.add(band);
               });
               // Base plate (wider, black)
-              var basePlate = new T.Mesh(new T.CylinderGeometry(0.26, 0.26, 0.03, 12), new T.MeshLambertMaterial({ color: 0x1a1a1a }));
+              var basePlate = new T.Mesh(new T.CylinderGeometry(0.26, 0.26, 0.03, 12), rrCreatePbrMat(T, { color: 0x1a1a1a }));
               basePlate.position.set(brX, 0.015, brZ);
               scene.add(basePlate);
             }
             // ── Flagger (simple standing figure with a yellow hi-vis vest) ──
             // Human silhouette with body, head, arms. Hi-vis vest color says
             // "road worker, slow down." Positioned at the start of the taper.
-            var vestMat = new T.MeshLambertMaterial({ color: 0xfacc15 });
-            var pantsMat = new T.MeshLambertMaterial({ color: 0x444444 });
-            var skinMat = new T.MeshLambertMaterial({ color: 0xd4a373 });
-            var helmetMat = new T.MeshLambertMaterial({ color: 0xf97316 });
+            var vestMat = rrCreatePbrMat(T, { color: 0xfacc15 });
+            var pantsMat = rrCreatePbrMat(T, { color: 0x444444 });
+            var skinMat = rrCreatePbrMat(T, { color: 0xd4a373 });
+            var helmetMat = rrCreatePbrMat(T, { color: 0xf97316 });
             var flaggerX = centerX - MAP_SIZE / 2 - 2.5;
             var flaggerZ = -MAP_SIZE / 2 + 10;
             // Torso
@@ -25835,8 +26120,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Registered as 'rr_chunkFlag' so... no wait, that doesn't work
             // for this. Just a static static bright panel for now — pulsing
             // arrows would need its own per-frame handler.
-            var abPoleMat = new T.MeshLambertMaterial({ color: 0x333333 });
-            var abBoardMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
+            var abPoleMat = rrCreatePbrMat(T, { color: 0x333333 });
+            var abBoardMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
             var abLampMat = new T.MeshBasicMaterial({ color: 0xfbbf24 });
             var abX = centerX - MAP_SIZE / 2 - 3.8;
             var abZ = -MAP_SIZE / 2 + 6;
@@ -25893,8 +26178,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // ── Sidewalk furniture: benches, trash cans, newspaper boxes ──
           if (['residential', 'suburban', 'school_zone', 'night'].indexOf(currentScenario.id) !== -1) {
-            var benchMat = new T.MeshLambertMaterial({ color: 0x5c3a1e });
-            var trashMat = new T.MeshLambertMaterial({ color: 0x333333 });
+            var benchMat = rrCreatePbrMat(T, { color: 0x5c3a1e });
+            var trashMat = rrCreatePbrMat(T, { color: 0x333333 });
             for (var fi = 8; fi < MAP_SIZE; fi += 16) {
               // Bench (right sidewalk)
               var benchSeatGeo = new T.BoxGeometry(0.8, 0.05, 0.3);
@@ -25928,7 +26213,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }
             // School zone: flag pole
             if (currentScenario.id === 'school_zone') {
-              var flagPoleMat = new T.MeshLambertMaterial({ color: 0xaaaaaa });
+              var flagPoleMat = rrCreatePbrMat(T, { color: 0xaaaaaa });
               var fpGeo = new T.CylinderGeometry(0.04, 0.06, 6, 8);
               var fp = new T.Mesh(fpGeo, flagPoleMat);
               fp.position.set(centerX - MAP_SIZE / 2 - 5.5, 3, -10);
@@ -25945,7 +26230,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // ── Highway guardrails ──
           if (currentScenario.id === 'highway') {
-            var railMat = new T.MeshLambertMaterial({ color: 0x999999 });
+            var railMat = rrCreatePbrMat(T, { color: 0x999999 });
             [-7.5, 7.5].forEach(function(railOff) {
               for (var ri = -MAP_SIZE; ri < MAP_SIZE; ri += 2) {
                 // Post
@@ -25961,7 +26246,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               scene.add(beam);
             });
             // Highway median barrier
-            var medianMat = new T.MeshLambertMaterial({ color: 0x666666 });
+            var medianMat = rrCreatePbrMat(T, { color: 0x666666 });
             var medGeo = new T.BoxGeometry(0.3, 0.8, MAP_SIZE * 2);
             var med = new T.Mesh(medGeo, medianMat);
             med.position.set(centerX - MAP_SIZE / 2, 0.4, 0);
@@ -25973,10 +26258,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // arm + green panel; the sign text is simplified (just a white
             // box representing where "EXIT 12 · PORTLAND" would be printed)
             // to avoid the canvas-texture allocation on every render.
-            var gantryMat = new T.MeshLambertMaterial({ color: 0x3a3a3a });
-            var panelMat = new T.MeshLambertMaterial({ color: 0x0b5e2c }); // interstate green
-            var panelTextMat = new T.MeshLambertMaterial({ color: 0xf4f4f2 });
-            var panelBorderMat = new T.MeshLambertMaterial({ color: 0xf4f4f2 });
+            var gantryMat = rrCreatePbrMat(T, { color: 0x3a3a3a });
+            var panelMat = rrCreatePbrMat(T, { color: 0x0b5e2c }); // interstate green
+            var panelTextMat = rrCreatePbrMat(T, { color: 0xf4f4f2 });
+            var panelBorderMat = rrCreatePbrMat(T, { color: 0xf4f4f2 });
             [-30, 0, 30].forEach(function(gzOff) {
               var gantryX = centerX - MAP_SIZE / 2;
               var gantryZ = gzOff;
@@ -26014,8 +26299,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             });
             // ── I-295 interstate shield markers every ~12m on the shoulder ──
             // Small blue-shield roadside posts that say "you're on the interstate."
-            var shieldMat = new T.MeshLambertMaterial({ color: 0x1e3a8a });
-            var shieldWhiteMat = new T.MeshLambertMaterial({ color: 0xffffff });
+            var shieldMat = rrCreatePbrMat(T, { color: 0x1e3a8a });
+            var shieldWhiteMat = rrCreatePbrMat(T, { color: 0xffffff });
             for (var shZ = -MAP_SIZE + 10; shZ < MAP_SIZE; shZ += 24) {
               var shX = centerX - MAP_SIZE / 2 + 8.0;
               // Short post
@@ -26039,15 +26324,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // (outgoing mail) and lowered on others. Per-box deterministic hash
           // controls color + flag state so the same map looks the same every render.
           if (currentScenario.id === 'residential' || currentScenario.id === 'suburban' || currentScenario.id === 'school_zone') {
-            var hydrantMat = new T.MeshLambertMaterial({ color: 0xef4444 });
-            var mbPostMat = new T.MeshLambertMaterial({ color: 0x666666 });
+            var hydrantMat = rrCreatePbrMat(T, { color: 0xef4444 });
+            var mbPostMat = rrCreatePbrMat(T, { color: 0x666666 });
             var mbBodyMats = [
-              new T.MeshLambertMaterial({ color: 0xa0a4a8 }), // galvanized silver
-              new T.MeshLambertMaterial({ color: 0x2d4a2d }), // dark green
-              new T.MeshLambertMaterial({ color: 0x4a4a4a }), // slate
-              new T.MeshLambertMaterial({ color: 0x8c5a2a })  // rustic brown
+              rrCreatePbrMat(T, { color: 0xa0a4a8 }), // galvanized silver
+              rrCreatePbrMat(T, { color: 0x2d4a2d }), // dark green
+              rrCreatePbrMat(T, { color: 0x4a4a4a }), // slate
+              rrCreatePbrMat(T, { color: 0x8c5a2a })  // rustic brown
             ];
-            var mbFlagMat = new T.MeshLambertMaterial({ color: 0xdc2626 });
+            var mbFlagMat = rrCreatePbrMat(T, { color: 0xdc2626 });
             for (var pi = 6; pi < MAP_SIZE; pi += 12) {
               // Fire hydrant (right side) — unchanged
               var hyGeo = new T.CylinderGeometry(0.12, 0.14, 0.5, 8);
@@ -26112,8 +26397,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // urban. Placed along both curbs with enough density to catch the
           // eye from the cockpit.
           if (currentScenario.id === 'downtown') {
-            var pmPostMat = new T.MeshLambertMaterial({ color: 0x3a3a3a });
-            var pmHeadMat = new T.MeshLambertMaterial({ color: 0x5a5a5a });
+            var pmPostMat = rrCreatePbrMat(T, { color: 0x3a3a3a });
+            var pmHeadMat = rrCreatePbrMat(T, { color: 0x5a5a5a });
             var pmDisplayMat = new T.MeshBasicMaterial({ color: 0x2a2a2a });
             for (var pmZ = -MAP_SIZE + 2; pmZ < MAP_SIZE; pmZ += 3.2) {
               // Skip occasional spots (crosswalks, fire hydrants — the meter
@@ -26139,7 +26424,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }
             // Bike racks in clusters of 3 at ~15m spacing — each rack is
             // the classic inverted-U shape, in a tight row of three.
-            var brMat = new T.MeshLambertMaterial({ color: 0x4a4a4a });
+            var brMat = rrCreatePbrMat(T, { color: 0x4a4a4a });
             for (var brZ = -MAP_SIZE + 8; brZ < MAP_SIZE; brZ += 18) {
               [-1, 1].forEach(function(brSide) {
                 var brX = centerX - MAP_SIZE / 2 + brSide * 5.1;
@@ -26172,13 +26457,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var _wallScenarios = ['rural', 'fog', 'snow', 'dawn'];
           if (_wallScenarios.indexOf(currentScenario.id) !== -1) {
             var stoneMats = [
-              new T.MeshLambertMaterial({ color: 0x7a6e5c }),
-              new T.MeshLambertMaterial({ color: 0x6a6058 }),
-              new T.MeshLambertMaterial({ color: 0x5e5448 })
+              rrCreatePbrMat(T, { color: 0x7a6e5c }),
+              rrCreatePbrMat(T, { color: 0x6a6058 }),
+              rrCreatePbrMat(T, { color: 0x5e5448 })
             ];
             // Mossy stones in snow get paler (frost + snow dusting); in clear
             // rural they keep a hint of green.
-            var mossyMat = new T.MeshLambertMaterial({ color: isSnow ? 0xd0d6dc : 0x7c8872 });
+            var mossyMat = rrCreatePbrMat(T, { color: isSnow ? 0xd0d6dc : 0x7c8872 });
             var wallOff = 4.4; // just inside utility pole line (pole=6.5)
             for (var swY = -MAP_SIZE + 2; swY < MAP_SIZE; swY += 3) {
               // Leave occasional gaps — real walls tumble and crumble
@@ -26231,7 +26516,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // sine-wave road instead of drifting into the woods.
           var _poleScenarios = ['residential', 'suburban', 'school_zone', 'night', 'rural', 'fog', 'snow', 'dawn'];
           if (_poleScenarios.indexOf(currentScenario.id) !== -1) {
-            var telPoleMat = new T.MeshLambertMaterial({ color: 0x6b5b4b });
+            var telPoleMat = rrCreatePbrMat(T, { color: 0x6b5b4b });
             var wireMat = new T.MeshBasicMaterial({ color: 0x333333 });
             var _isRuralPole = ['rural', 'fog', 'snow', 'dawn'].indexOf(currentScenario.id) !== -1;
             var _isHwyPole = currentScenario.id === 'highway'; // not currently hit, but structured for future
@@ -26282,7 +26567,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
 
           // ── Road shoulder gravel strips ──
-          var shoulderMat = new T.MeshLambertMaterial({ color: isSnow ? 0xb0b8c0 : 0x706050 });
+          var shoulderMat = rrCreatePbrMat(T, { color: isSnow ? 0xb0b8c0 : 0x706050 });
           (_isRoundaboutRoad ? [] : [-3.7, 3.7]).forEach(function(offset) {
             var shGeo = new T.PlaneGeometry(0.6, MAP_SIZE * 2);
             var sh = new T.Mesh(shGeo, shoulderMat);
@@ -26415,7 +26700,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
 
           // ── Road surface detail: darker patches for wear + manhole covers ──
-          var patchMat = new T.MeshLambertMaterial({ color: isSnow ? 0x7a8490 : 0x282c32 });
+          var patchMat = rrCreatePbrMat(T, { color: isSnow ? 0x7a8490 : 0x282c32 });
           for (var rpi = 0; rpi < 15; rpi++) {
             var rpx = centerX - MAP_SIZE / 2 + (Math.random() - 0.5) * 5;
             var rpz = (Math.random() - 0.5) * MAP_SIZE * 1.5;
@@ -26427,7 +26712,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             scene.add(rpMesh);
           }
           // Manhole covers
-          var manholeMat = new T.MeshLambertMaterial({ color: 0x3a3a3a });
+          var manholeMat = rrCreatePbrMat(T, { color: 0x3a3a3a });
           for (var mhi = 0; mhi < 4; mhi++) {
             var mhGeo = new T.CylinderGeometry(0.25, 0.25, 0.02, 12);
             var mh = new T.Mesh(mhGeo, manholeMat);
@@ -26511,7 +26796,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var buildingMeshes = [];
           var buildColors = [0xb08c64, 0xa09078, 0x8c7a62, 0x9e8878, 0xc0a888];
           var roofColors = [0x7c3a1a, 0x5a3a2a, 0x444444, 0x6a4a3a, 0x8b5a3a];
-          var drivewayMat = new T.MeshLambertMaterial({ color: isSnow ? 0x909aa4 : 0x4a4a4a });
+          var drivewayMat = rrCreatePbrMat(T, { color: isSnow ? 0x909aa4 : 0x4a4a4a });
           if (map) {
             for (var by = 0; by < MAP_SIZE; by++) {
               for (var bx = 0; bx < MAP_SIZE; bx++) {
@@ -26519,7 +26804,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var bH = 3 + ((bx * 37 + by * 73) % 5);
                   var bGeo = new T.BoxGeometry(1, bH, 1);
                   var bCol = buildColors[(bx * 31 + by * 17) % buildColors.length];
-                  var bMat = new T.MeshLambertMaterial({ color: bCol });
+                  var bMat = rrCreatePbrMat(T, { color: bCol });
                   var bMesh = new T.Mesh(bGeo, bMat);
                   bMesh.position.set(bx - MAP_SIZE / 2, bH / 2, by - MAP_SIZE / 2);
                   bMesh.castShadow = true; bMesh.receiveShadow = true;
@@ -26558,7 +26843,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // Rooftop (slightly wider overhang)
                   var roofCol = roofColors[(bx * 13 + by * 29) % roofColors.length];
                   var roofBGeo = new T.BoxGeometry(1.12, 0.12, 1.12);
-                  var roofBMat = new T.MeshLambertMaterial({ color: roofCol });
+                  var roofBMat = rrCreatePbrMat(T, { color: roofCol });
                   var roofB = new T.Mesh(roofBGeo, roofBMat);
                   roofB.position.set(bx - MAP_SIZE / 2, bH + 0.06, by - MAP_SIZE / 2);
                   scene.add(roofB);
@@ -26604,11 +26889,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Rideshare marker — detaches with the old scene; ref would point at
             // a disposed mesh. Clearing forces lazy re-creation on next frame.
             rideshareMarkerRef.current = null;
-            var treeTrunkMat = new T.MeshLambertMaterial({ color: 0x5c3a1e });
-            var pineLeafMat = new T.MeshLambertMaterial({ color: isSnow ? 0xc8d0d8 : 0x1a5c1a });
-            var decidLeafMat = new T.MeshLambertMaterial({ color: isSnow ? 0xd4dce4 : 0x3a8a2a });
-            var autumnLeafMat = new T.MeshLambertMaterial({ color: isSnow ? 0xd0d4d8 : 0xc87020 });
-            var bushMat = new T.MeshLambertMaterial({ color: isSnow ? 0xb8c0c8 : 0x2a6a22 });
+            var treeTrunkMat = rrCreatePbrMat(T, { color: 0x5c3a1e });
+            var pineLeafMat = rrCreatePbrMat(T, { color: isSnow ? 0xc8d0d8 : 0x1a5c1a });
+            var decidLeafMat = rrCreatePbrMat(T, { color: isSnow ? 0xd4dce4 : 0x3a8a2a });
+            var autumnLeafMat = rrCreatePbrMat(T, { color: isSnow ? 0xd0d4d8 : 0xc87020 });
+            var bushMat = rrCreatePbrMat(T, { color: isSnow ? 0xb8c0c8 : 0x2a6a22 });
             for (var ty = 0; ty < MAP_SIZE; ty++) {
               for (var tx = 0; tx < MAP_SIZE; tx++) {
                 if (map[ty][tx] === 5) {
@@ -26680,7 +26965,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── Traffic light + stop sign meshes ──
           // Traffic lights are overhead-mounted on arms extending from roadside poles (US style)
           // (signalObjs is hoisted above the Free-Explore gate.)
-          var sigPoleMat = new T.MeshLambertMaterial({ color: 0x555555 });
+          var sigPoleMat = rrCreatePbrMat(T, { color: 0x555555 });
           signalsRef.current.forEach(function(s) {
             var sx = s.x - MAP_SIZE / 2;
             var sz = s.y - MAP_SIZE / 2;
@@ -26710,7 +26995,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               arm.rotation.z = Math.PI / 2; // horizontal
               scene.add(arm);
               // Light housing — hanging from the arm over the road
-              var housingMat = new T.MeshLambertMaterial({ color: 0x1a1a2e });
+              var housingMat = rrCreatePbrMat(T, { color: 0x1a1a2e });
               var housingGeo = new T.BoxGeometry(0.35, 0.9, 0.25);
               var housing = new T.Mesh(housingGeo, housingMat);
               housing.position.set(sx, 3.7, sz);
@@ -26795,10 +27080,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Darken by 12% for hood
           var cr = (customColorHex >> 16) & 0xff, cg = (customColorHex >> 8) & 0xff, cb = customColorHex & 0xff;
           var darkHex = (Math.floor(cr * 0.86) << 16) | (Math.floor(cg * 0.86) << 8) | Math.floor(cb * 0.86);
-          // Main body — subtle metallic clearcoat paint sheen
-          var bodyMat = T.MeshPhongMaterial
-            ? new T.MeshPhongMaterial({ color: customColorHex, specular: 0xa4c8e2, shininess: 72 })
-            : new T.MeshLambertMaterial({ color: customColorHex });
+          // Main body — PBR metallic automotive paint sheen
+          var bodyMat = rrCreatePbrMat(T, { color: customColorHex, roughness: 0.24, metalness: 0.55 });
           var bodyGeo = new T.BoxGeometry(1.9, 0.6, 0.95);
           var body = new T.Mesh(bodyGeo, bodyMat);
           body.position.y = 0.55;
@@ -26806,9 +27089,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           playerCarGroup.add(body);
           // Hood (sloped front)
           var hoodGeo = new T.BoxGeometry(0.5, 0.15, 0.9);
-          var hoodMat = T.MeshPhongMaterial
-            ? new T.MeshPhongMaterial({ color: darkHex, specular: 0x92b8d4, shininess: 62 })
-            : new T.MeshLambertMaterial({ color: darkHex });
+          var hoodMat = rrCreatePbrMat(T, { color: darkHex, roughness: 0.26, metalness: 0.52 });
           var hood = new T.Mesh(hoodGeo, hoodMat);
           hood.position.set(0.8, 0.78, 0);
           hood.rotation.z = -0.15;
@@ -26820,9 +27101,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           playerCarGroup.add(trunk);
           // Roof / cabin
           var roofGeo = new T.BoxGeometry(0.95, 0.42, 0.82);
-          var roofMat = T.MeshPhongMaterial
-            ? new T.MeshPhongMaterial({ color: 0x1ca8c4, specular: 0xa8d0e8, shininess: 76 })
-            : new T.MeshLambertMaterial({ color: 0x1ca8c4 });
+          var roofMat = rrCreatePbrMat(T, { color: 0x1ca8c4, roughness: 0.22, metalness: 0.58 });
           var roofMesh = new T.Mesh(roofGeo, roofMat);
           roofMesh.position.set(-0.1, 0.97, 0);
           playerCarGroup.add(roofMesh);
@@ -26845,7 +27124,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Two pivoting arms sitting at the base of the windshield. They sweep
           // when rain or snow is active (updated in the render loop via wiperL/wiperR refs).
           // Each wiper = a pivot group with an arm + blade so rotation.y sweeps naturally.
-          var wiperMat = new T.MeshLambertMaterial({ color: 0x0a0a0a });
+          var wiperMat = rrCreatePbrMat(T, { color: 0x0a0a0a });
           var wiperL = new T.Group();
           wiperL.position.set(0.5, 0.78, 0.22); // base of windshield, driver side
           var wArmL = new T.Mesh(new T.BoxGeometry(0.01, 0.03, 0.32), wiperMat);
@@ -26882,7 +27161,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           playerCarGroup.add(sideWinR);
           // Front bumper
           var bumperGeo = new T.BoxGeometry(0.1, 0.2, 0.98);
-          var bumperMat = new T.MeshLambertMaterial({ color: 0x1a1a2e });
+          var bumperMat = rrCreatePbrMat(T, { color: 0x1a1a2e });
           var fBumper = new T.Mesh(bumperGeo, bumperMat);
           fBumper.position.set(0.98, 0.38, 0);
           playerCarGroup.add(fBumper);
@@ -26900,7 +27179,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var mirGeo = new T.BoxGeometry(0.12, 0.08, 0.06);
           var mirMat = T.MeshPhongMaterial
             ? new T.MeshPhongMaterial({ color: customColorHex, specular: 0xa4c8e2, shininess: 72 })
-            : new T.MeshLambertMaterial({ color: customColorHex });
+            : rrCreatePbrMat(T, { color: customColorHex });
           var mirL = new T.Mesh(mirGeo, mirMat);
           mirL.position.set(0.25, 0.85, 0.52);
           playerCarGroup.add(mirL);
@@ -26913,7 +27192,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // itself around its own axis for the spin animation.
           // Tagged 'rr_playerWheelF' (front) or 'rr_playerWheelR' (rear) — only fronts
           // get the steering yaw applied each frame.
-          var wheelMat = new T.MeshLambertMaterial({ color: 0x111111 });
+          var wheelMat = rrCreatePbrMat(T, { color: 0x111111 });
           [[-0.55, 0.24, 0.5, 'R'], [-0.55, 0.24, -0.5, 'R'], [0.55, 0.24, 0.5, 'F'], [0.55, 0.24, -0.5, 'F']].forEach(function(pos) {
             var pivot = new T.Group();
             pivot.position.set(pos[0], pos[1], pos[2]);
@@ -27227,7 +27506,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           dashGroup.add(dashboardInstrumentGroup);
           // Dashboard panel (dark surface)
           var dashPanelGeo = new T.BoxGeometry(1.6, 0.35, 0.04);
-          var dashPanelMat = new T.MeshLambertMaterial({ color: 0x1a1a2e });
+          var dashPanelMat = rrCreatePbrMat(T, { color: 0x1a1a2e });
           var dashPanel = new T.Mesh(dashPanelGeo, dashPanelMat);
           dashPanel.position.set(0, -0.38, -0.7);
           dashGroup.add(dashPanel);
@@ -27307,13 +27586,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           dashboardInstrumentGroup.add(rpmNeedle);
           // Steering wheel (3D ring)
           var swGeo3d = new T.TorusGeometry(0.18, 0.015, 8, 24);
-          var swMat3d = new T.MeshLambertMaterial({ color: 0x333333 });
+          var swMat3d = rrCreatePbrMat(T, { color: 0x333333 });
           var sw3d = new T.Mesh(swGeo3d, swMat3d);
           sw3d.position.set(0, -0.45, -0.55);
           sw3d.rotation.x = -0.35;
           dashGroup.add(sw3d);
           // Steering wheel spokes
-          var spokeMat = new T.MeshLambertMaterial({ color: 0x444444 });
+          var spokeMat = rrCreatePbrMat(T, { color: 0x444444 });
           [0, Math.PI * 2 / 3, Math.PI * 4 / 3].forEach(function(ang) {
             var spokeGeo = new T.CylinderGeometry(0.008, 0.008, 0.15, 6);
             var spoke = new T.Mesh(spokeGeo, spokeMat);
@@ -27437,7 +27716,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // Snow drifts on road edges
           if (isSnow) {
-            var driftMat = new T.MeshLambertMaterial({ color: 0xe8eef4 });
+            var driftMat = rrCreatePbrMat(T, { color: 0xe8eef4 });
             for (var sdi = -MAP_SIZE; sdi < MAP_SIZE; sdi += 5) {
               [-3.8, 3.8].forEach(function(off) {
                 var driftW = 0.4 + Math.random() * 0.3;
@@ -28486,7 +28765,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var bShine = isBus ? 28 : 64;
               var bMat = T.MeshPhongMaterial
                 ? new T.MeshPhongMaterial({ color: tCol, specular: bSpec, shininess: bShine })
-                : new T.MeshLambertMaterial({ color: tCol });
+                : new T.MeshStandardMaterial({ color: tCol, roughness: 0.36, metalness: 0.25 });
               var bdy = new T.Mesh(bGeo, bMat);
               bdy.position.y = bH / 2 + 0.2;
               bdy.castShadow = true;
@@ -28497,7 +28776,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var busRoofGeo = new T.BoxGeometry(bLen * 0.9, 0.15, 0.95);
                 var busRoofMat = T.MeshPhongMaterial
                   ? new T.MeshPhongMaterial({ color: tCol, specular: bSpec, shininess: bShine })
-                  : new T.MeshLambertMaterial({ color: tCol });
+                  : new T.MeshStandardMaterial({ color: tCol, roughness: 0.42, metalness: 0.15 });
                 var busRoof = new T.Mesh(busRoofGeo, busRoofMat);
                 busRoof.position.set(0, bH + 0.28, 0);
                 cg.add(busRoof);
@@ -28528,7 +28807,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var vanRoofGeo = new T.BoxGeometry(bLen * 0.75, 0.5, 0.88);
                 var vanRoofMat = T.MeshPhongMaterial
                   ? new T.MeshPhongMaterial({ color: tCol, specular: bSpec, shininess: bShine })
-                  : new T.MeshLambertMaterial({ color: tCol });
+                  : new T.MeshStandardMaterial({ color: tCol, roughness: 0.38, metalness: 0.22 });
                 var vanRoof = new T.Mesh(vanRoofGeo, vanRoofMat);
                 vanRoof.position.set(-bLen * 0.08, bH + 0.45, 0);
                 cg.add(vanRoof);
@@ -28538,7 +28817,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var rGeo = new T.BoxGeometry(bLen * 0.5, cabH, 0.78);
                 var rMat = T.MeshPhongMaterial
                   ? new T.MeshPhongMaterial({ color: tCol, specular: bSpec, shininess: bShine })
-                  : new T.MeshLambertMaterial({ color: tCol });
+                  : new T.MeshStandardMaterial({ color: tCol, roughness: 0.36, metalness: 0.25 });
                 var roof = new T.Mesh(rGeo, rMat);
                 roof.position.set(-bLen * 0.05, bH + cabH / 2 + 0.18, 0);
                 cg.add(roof);
@@ -28573,13 +28852,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Trucks, buses, vans get bigger wheels (otherwise the tall body looks like
               // it's floating on tiny donuts). Tire width also scales so wheels read
               // clearly from a distance.
-              var wMat = new T.MeshLambertMaterial({ color: 0x0c0c0c });
+              var wMat = new T.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 0.85, metalness: 0.05 });
               var wR = isBus ? 0.32 : isTruck ? 0.27 : isVan ? 0.25 : isSUV ? 0.23 : 0.20;
               var wWidth = isBus ? 0.18 : isTruck ? 0.17 : isVan ? 0.15 : isSUV ? 0.14 : 0.13;
               var wZOff = 0.40;
               var wXAxle = bLen * 0.30;
               var wLift = 0.04;
-              var hubMat = new T.MeshLambertMaterial({ color: 0x909096 });
+              var hubMat = new T.MeshStandardMaterial({ color: 0x909096, roughness: 0.35, metalness: 0.55 });
               // Wheel positions tagged 'F' (front, +X) or 'R' (rear, -X). Each wheel gets
               // a parent steering pivot Group; only fronts get yaw applied per-frame.
               [[-wXAxle, wR + wLift, wZOff, 'R'], [-wXAxle, wR + wLift, -wZOff, 'R'], [wXAxle, wR + wLift, wZOff, 'F'], [wXAxle, wR + wLift, -wZOff, 'F']].forEach(function(wp) {
@@ -28855,18 +29134,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var pg = new T.Group();
               // Head
               var headGeo = new T.SphereGeometry(0.15, 8, 8);
-              var headMat = new T.MeshLambertMaterial({ color: new T.Color(p.color).getHex() });
+              var headMat = rrCreatePbrMat(T, { color: new T.Color(p.color).getHex() });
               var head = new T.Mesh(headGeo, headMat);
               head.position.y = 1.55; head.name = 'head';
               pg.add(head);
               // Torso
               var torsoGeo = new T.CylinderGeometry(0.12, 0.14, 0.5, 8);
-              var torsoMat = new T.MeshLambertMaterial({ color: 0x445566 });
+              var torsoMat = rrCreatePbrMat(T, { color: 0x445566 });
               var torso = new T.Mesh(torsoGeo, torsoMat);
               torso.position.y = 1.15;
               pg.add(torso);
               // Arms
-              var armMat = new T.MeshLambertMaterial({ color: new T.Color(p.color).getHex() });
+              var armMat = rrCreatePbrMat(T, { color: new T.Color(p.color).getHex() });
               var armGeo = new T.CylinderGeometry(0.04, 0.04, 0.4, 6);
               var armL = new T.Mesh(armGeo, armMat);
               armL.position.set(0, 1.1, 0.18); armL.name = 'armL';
@@ -28875,7 +29154,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               armR.position.set(0, 1.1, -0.18); armR.name = 'armR';
               pg.add(armR);
               // Legs
-              var legMat = new T.MeshLambertMaterial({ color: 0x2a2a3a });
+              var legMat = rrCreatePbrMat(T, { color: 0x2a2a3a });
               var legGeo = new T.CylinderGeometry(0.05, 0.05, 0.55, 6);
               var legL = new T.Mesh(legGeo, legMat);
               legL.position.set(0, 0.45, 0.08); legL.name = 'legL';
@@ -28888,20 +29167,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (p.kind === 'kid') {
                 pg.scale.setScalar(0.65);
               } else if (p.kind === 'jogger') {
-                var band = new T.Mesh(new T.BoxGeometry(0.3, 0.06, 0.32), new T.MeshLambertMaterial({ color: 0xef4444 }));
+                var band = new T.Mesh(new T.BoxGeometry(0.3, 0.06, 0.32), rrCreatePbrMat(T, { color: 0xef4444 }));
                 band.position.y = 1.62;
                 pg.add(band);
               } else if (p.kind === 'dogWalker') {
                 // Small dog — box body + head + 4 tiny legs on a cross-mounted group.
                 var dog = new T.Group();
-                var dogMat = new T.MeshLambertMaterial({ color: 0x78451a });
+                var dogMat = rrCreatePbrMat(T, { color: 0x78451a });
                 var dogBody = new T.Mesh(new T.BoxGeometry(0.28, 0.14, 0.12), dogMat);
                 dogBody.position.y = 0.22; dog.add(dogBody);
                 var dogHead = new T.Mesh(new T.BoxGeometry(0.12, 0.12, 0.12), dogMat);
                 dogHead.position.set(0.18, 0.3, 0); dog.add(dogHead);
                 var tailDog = new T.Mesh(new T.BoxGeometry(0.1, 0.04, 0.04), dogMat);
                 tailDog.position.set(-0.18, 0.26, 0); dog.add(tailDog);
-                var dLegMat = new T.MeshLambertMaterial({ color: 0x5a3214 });
+                var dLegMat = rrCreatePbrMat(T, { color: 0x5a3214 });
                 [[-0.1, 0.05], [-0.1, -0.05], [0.1, 0.05], [0.1, -0.05]].forEach(function(lp2) {
                   var dlg = new T.Mesh(new T.BoxGeometry(0.04, 0.18, 0.04), dLegMat);
                   dlg.position.set(lp2[0], 0.08, lp2[1]);
@@ -28945,8 +29224,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // direction, ±X is left/right of the bike, +Y is up.
               // The group rotates on rotation.y to align with heading at render time.
               var cg = new T.Group();
-              var wheelMat2 = new T.MeshLambertMaterial({ color: 0x1e1e1e });
-              var spokeMat = new T.MeshLambertMaterial({ color: 0xcfcfcf });
+              var wheelMat2 = rrCreatePbrMat(T, { color: 0x1e1e1e });
+              var spokeMat = rrCreatePbrMat(T, { color: 0xcfcfcf });
               var wheelR = isMoto ? 0.30 : 0.33;
               var wheelTube = isMoto ? 0.08 : 0.03;
               // Front wheel (at +Z = front of bike)
@@ -28967,7 +29246,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 cg.add(hub);
               });
               // Frame: triangular — top tube + down tube + seat tube + chain stay
-              var frameMat = new T.MeshLambertMaterial({ color: isMoto ? 0x3a424a : (cy.type === 'cyclist' ? ['#1e40af','#059669','#b91c1c','#d97706','#4c1d95'][ci % 5] : 0xef4444) });
+              var frameMat = rrCreatePbrMat(T, { color: isMoto ? 0x3a424a : (cy.type === 'cyclist' ? ['#1e40af','#059669','#b91c1c','#d97706','#4c1d95'][ci % 5] : 0xef4444) });
               if (typeof frameMat.color.set === 'function' && typeof frameMat.color.getHex() !== 'number') {
                 // Already set via hex string
               }
@@ -28986,7 +29265,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               topTube.rotation.x = Math.PI / 2;
               cg.add(topTube);
               // Seat (small cushion on seat post)
-              var seat = new T.Mesh(new T.BoxGeometry(0.08, 0.04, 0.22), new T.MeshLambertMaterial({ color: 0x1a1a1a }));
+              var seat = new T.Mesh(new T.BoxGeometry(0.08, 0.04, 0.22), rrCreatePbrMat(T, { color: 0x1a1a1a }));
               seat.position.set(0, wheelR + 0.58, -0.3);
               cg.add(seat);
               // Handlebar stem (vertical from front fork to bars)
@@ -29010,22 +29289,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Rider: torso
               var shirtColors = [0x06b6d4, 0xfbbf24, 0x22c55e, 0xec4899, 0xa78bfa];
               var riderColor = isMoto ? 0x1e293b : shirtColors[ci % shirtColors.length];
-              var torso = new T.Mesh(new T.BoxGeometry(0.32, 0.48, 0.22), new T.MeshLambertMaterial({ color: riderColor }));
+              var torso = new T.Mesh(new T.BoxGeometry(0.32, 0.48, 0.22), rrCreatePbrMat(T, { color: riderColor }));
               torso.position.set(0, wheelR + 0.88, -0.15);
               torso.rotation.x = 0.2; // slight lean forward
               cg.add(torso);
               // Rider: head
-              var head = new T.Mesh(new T.SphereGeometry(0.11, 10, 8), new T.MeshLambertMaterial({ color: 0xf5c28b }));
+              var head = new T.Mesh(new T.SphereGeometry(0.11, 10, 8), rrCreatePbrMat(T, { color: 0xf5c28b }));
               head.position.set(0, wheelR + 1.22, -0.05);
               cg.add(head);
               // Helmet — bright color for visibility (brightest cyclist-safety color is fluorescent yellow/green)
               var helmetColor = isMoto ? 0xef4444 : 0xeaff00;
-              var helmet = new T.Mesh(new T.SphereGeometry(0.14, 12, 8, 0, Math.PI * 2, 0, Math.PI / 1.8), new T.MeshLambertMaterial({ color: helmetColor }));
+              var helmet = new T.Mesh(new T.SphereGeometry(0.14, 12, 8, 0, Math.PI * 2, 0, Math.PI / 1.8), rrCreatePbrMat(T, { color: helmetColor }));
               helmet.position.set(0, wheelR + 1.28, -0.05);
               cg.add(helmet);
               // Arms going forward to the handlebars — two thin cylinders
               [-0.14, 0.14].forEach(function(ax) {
-                var arm = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 0.5, 6), new T.MeshLambertMaterial({ color: riderColor }));
+                var arm = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 0.5, 6), rrCreatePbrMat(T, { color: riderColor }));
                 arm.position.set(ax, wheelR + 0.92, 0.15);
                 arm.rotation.x = 1.1; // forward reach
                 cg.add(arm);
@@ -29082,7 +29361,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               _clearWl();
               if (wlVehicleAppearance) {
                 var hazardVehicleGroup = new T.Group();
-                var hvBodyMat = new T.MeshLambertMaterial({ color: wlVehicleAppearance.color });
+                var hvBodyMat = rrCreatePbrMat(T, { color: wlVehicleAppearance.color });
                 var hvBody = new T.Mesh(new T.BoxGeometry(
                   wlVehicleAppearance.bodyLength,
                   wlVehicleAppearance.bodyHeight,
@@ -29100,7 +29379,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   wlVehicleAppearance.bodyLength * (wlVehicleAppearance.stopArm ? 0.88 : 0.48),
                   wlVehicleAppearance.stopArm ? 0.28 : 0.42,
                   wlVehicleAppearance.bodyWidth * 0.88),
-                  new T.MeshLambertMaterial({ color: wlVehicleAppearance.color }));
+                  rrCreatePbrMat(T, { color: wlVehicleAppearance.color }));
                 hvCabin.position.set(wlVehicleAppearance.stopArm ? 0 : -0.12,
                   wlVehicleAppearance.bodyHeight + 0.34, 0);
                 hazardVehicleGroup.add(hvCabin);
@@ -29155,7 +29434,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     hazardVehicleGroup.add(hvLadderRung);
                   }
                 } else if (wl.kind === 'cruiser') {
-                  var hvDoorMat = new T.MeshLambertMaterial({ color: 0xf8fafc });
+                  var hvDoorMat = rrCreatePbrMat(T, { color: 0xf8fafc });
                   [1, -1].forEach(function(hvDoorSide) {
                     var hvDoorPanel = new T.Mesh(
                       new T.BoxGeometry(1.45, 0.42, 0.025), hvDoorMat);
@@ -29167,18 +29446,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 } else if (wl.kind === 'tractor') {
                   var hvTractorRoof = new T.Mesh(
                     new T.BoxGeometry(1.7, 0.12, 1.65),
-                    new T.MeshLambertMaterial({ color: 0xf97316 }));
+                    rrCreatePbrMat(T, { color: 0xf97316 }));
                   hvTractorRoof.position.set(-0.75,
                     wlVehicleAppearance.bodyHeight + 0.74, 0);
                   hazardVehicleGroup.add(hvTractorRoof);
                   var hvExhaust = new T.Mesh(
                     new T.CylinderGeometry(0.07, 0.09, 1.0, 8),
-                    new T.MeshLambertMaterial({ color: 0x334155 }));
+                    rrCreatePbrMat(T, { color: 0x334155 }));
                   hvExhaust.position.set(0.75,
                     wlVehicleAppearance.bodyHeight + 0.5, 0.62);
                   hazardVehicleGroup.add(hvExhaust);
                 }
-                var hvWheelMat = new T.MeshLambertMaterial({ color: 0x0b0b0c });
+                var hvWheelMat = rrCreatePbrMat(T, { color: 0x0b0b0c });
                 var hvWheelRadius = wlVehicleAppearance.stopArm ? 0.46
                   : wl.kind === 'firetruck' ? 0.48
                   : wl.kind === 'tractor' ? 0.55
@@ -29240,7 +29519,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var childGroup = new T.Group();
                 var isAdultPedestrian = wl.kind === 'pedestrian';
                 var personScale = isAdultPedestrian ? 1.25 : 1;
-                var bodyMat = new T.MeshLambertMaterial({
+                var bodyMat = rrCreatePbrMat(T, {
                   color: isAdultPedestrian ? 0x2563eb : 0xfbbf24 });
                 var torsoChild = new T.Mesh(new T.CylinderGeometry(
                   0.13 * personScale, 0.16 * personScale,
@@ -29250,14 +29529,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 childGroup.add(torsoChild);
                 var headChild = new T.Mesh(new T.SphereGeometry(
                   0.13 * personScale, 10, 8),
-                  new T.MeshLambertMaterial({ color: 0xf4c8a8 }));
+                  rrCreatePbrMat(T, { color: 0xf4c8a8 }));
                 headChild.position.y = 0.78 * personScale;
                 childGroup.add(headChild);
                 [-1, 1].forEach(function(personSide) {
                   var personLeg = new T.Mesh(new T.CylinderGeometry(
                     0.045 * personScale, 0.05 * personScale,
                     0.32 * personScale, 6),
-                    new T.MeshLambertMaterial({ color: 0x1f2937 }));
+                    rrCreatePbrMat(T, { color: 0x1f2937 }));
                   personLeg.position.set(personSide * 0.07 * personScale,
                     0.16 * personScale, 0);
                   childGroup.add(personLeg);
@@ -29265,7 +29544,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (!isAdultPedestrian) {
                   var packChild = new T.Mesh(
                     new T.BoxGeometry(0.18, 0.22, 0.12),
-                    new T.MeshLambertMaterial({ color: 0xdc2626 }));
+                    rrCreatePbrMat(T, { color: 0xdc2626 }));
                   packChild.position.set(-0.13, 0.45, 0);
                   childGroup.add(packChild);
                 }
@@ -29275,7 +29554,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               } else if (wl.kind === 'ball') {
                 var ballGroup = new T.Group();
                 var ballMesh = new T.Mesh(new T.SphereGeometry(0.22, 14, 10),
-                  new T.MeshLambertMaterial({ color: 0xf8fafc }));
+                  rrCreatePbrMat(T, { color: 0xf8fafc }));
                 ballMesh.position.y = 0.22;
                 ballMesh.castShadow = true;
                 ballGroup.add(ballMesh);
@@ -29292,7 +29571,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var wSize0 = wl.mass === 'massive' ? 1.5
                   : wl.mass === 'medium' ? 0.8 : 0.4;
                 var wGeo = new T.BoxGeometry(wSize0 * 1.5, wSize0, wSize0 * 0.6);
-                var wMat = new T.MeshLambertMaterial({
+                var wMat = rrCreatePbrMat(T, {
                   color: wl.mass === 'massive' ? 0x4a3520 : 0x8b6914 });
                 var wMesh = new T.Mesh(wGeo, wMat);
                 wMesh.castShadow = true;
@@ -29356,7 +29635,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var bodyCol = em.bodyColor || new T.Color(em.color).getHex();
               // Main body
               var eBGeo = new T.BoxGeometry(bodyLen, bodyH, bodyWidth);
-              var eBMat = new T.MeshLambertMaterial({ color: bodyCol });
+              var eBMat = rrCreatePbrMat(T, { color: bodyCol });
               var eBody = new T.Mesh(eBGeo, eBMat);
               eBody.position.y = bodyH / 2 + 0.2;
               eBody.castShadow = true;
@@ -29365,13 +29644,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (!isTruck) {
                 var cabGeo = new T.BoxGeometry(
                   bodyLen * 0.45, 0.4, bodyWidth * 0.9);
-                var cabMat = new T.MeshLambertMaterial({ color: bodyCol });
+                var cabMat = rrCreatePbrMat(T, { color: bodyCol });
                 var cab = new T.Mesh(cabGeo, cabMat);
                 cab.position.set(-bodyLen * 0.1, bodyH + 0.35, 0);
                 eGrp.add(cab);
               }
               // Wheels (4) — lifted by 0.04 to prevent Z-fighting with road surface
-              var ewMat = new T.MeshLambertMaterial({ color: 0x111111 });
+              var ewMat = rrCreatePbrMat(T, { color: 0x111111 });
               var emWheelRadius = isTruck ? 0.48 : em.kind === 'ambulance' ? 0.36 : 0.32;
               [[-bodyLen * 0.3, emWheelRadius + 0.04, bodyWidth * 0.48], [-bodyLen * 0.3, emWheelRadius + 0.04, -bodyWidth * 0.48], [bodyLen * 0.3, emWheelRadius + 0.04, bodyWidth * 0.48], [bodyLen * 0.3, emWheelRadius + 0.04, -bodyWidth * 0.48]].forEach(function(wp) {
                 var ewGeo = new T.CylinderGeometry(
@@ -29383,7 +29662,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               });
               // ── Light bar on roof ──
               var barGeo = new T.BoxGeometry(bodyLen * 0.5, 0.12, 0.7);
-              var barMat = new T.MeshLambertMaterial({ color: 0x222222 });
+              var barMat = rrCreatePbrMat(T, { color: 0x222222 });
               var bar = new T.Mesh(barGeo, barMat);
               var barY = bodyH + (isTruck ? 0.15 : 0.68);
               bar.position.set(0, barY, 0);
@@ -29446,7 +29725,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     fireSide * (bodyWidth * 0.5 + 0.014));
                   eGrp.add(fireStripe);
                 });
-                var fireLadderMat = new T.MeshLambertMaterial({ color: 0xcbd5e1 });
+                var fireLadderMat = rrCreatePbrMat(T, { color: 0xcbd5e1 });
                 [-0.42, 0.42].forEach(function(fireRailSide) {
                   var fireRail = new T.Mesh(
                     new T.BoxGeometry(bodyLen * 0.68, 0.08, 0.08),
@@ -29863,7 +30142,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 grassGeo.setAttribute('color', new T.BufferAttribute(grassCols, 3));
                 grassGeo.setIndex(new T.BufferAttribute(grassIdx, 1));
                 grassGeo.computeVertexNormals();
-                var grassMat = new T.MeshLambertMaterial({ vertexColors: true });
+                var grassMat = rrCreatePbrMat(T, { vertexColors: true });
                 var grass = new T.Mesh(grassGeo, grassMat);
                 grass.receiveShadow = true;
                 chunkGroup.add(grass);
@@ -29914,7 +30193,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
               rrBatchCut(chunkGroup, 'ground');
               // Build 3D objects for this chunk
-              var buildMats = [new T.MeshLambertMaterial({ color: 0xb08c64 }), new T.MeshLambertMaterial({ color: 0xa09078 }), new T.MeshLambertMaterial({ color: 0x8c7a62 })];
+              var buildMats = [rrCreatePbrMat(T, { color: 0xb08c64 }), rrCreatePbrMat(T, { color: 0xa09078 }), rrCreatePbrMat(T, { color: 0x8c7a62 })];
               // Tree palette varies by species. Materials reused across all trees
               // in a chunk for batching. Snow biomes desaturate everything.
               // FALL FOLIAGE: dawn / fog scenarios get Maine's iconic autumn
@@ -29922,12 +30201,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // moody-light scenarios are most evocative of October mornings.
               // Pines stay dark green (conifers don't turn).
               // (snowy + fallTinted are hoisted at the top of the chunk loop.)
-              var pineLeaf = new T.MeshLambertMaterial({ color: snowy ? 0xb8c4d0 : 0x1f5d2c });
-              var maple    = new T.MeshLambertMaterial({ color: snowy ? 0xc8d0d8 : (fallTinted ? 0xc62828 : 0x3a8a3a) });
-              var maple2   = new T.MeshLambertMaterial({ color: snowy ? 0xc8d0d8 : (fallTinted ? 0xed7d31 : 0x6ba84f) });
-              var birch    = new T.MeshLambertMaterial({ color: snowy ? 0xd6dde6 : (fallTinted ? 0xfbbf24 : 0xa8c66c) });
-              var darkBark = new T.MeshLambertMaterial({ color: 0x4a2e18 });
-              var lightBark= new T.MeshLambertMaterial({ color: 0xe8e0d4 });
+              var pineLeaf = rrCreatePbrMat(T, { color: snowy ? 0xb8c4d0 : 0x1f5d2c });
+              var maple    = rrCreatePbrMat(T, { color: snowy ? 0xc8d0d8 : (fallTinted ? 0xc62828 : 0x3a8a3a) });
+              var maple2   = rrCreatePbrMat(T, { color: snowy ? 0xc8d0d8 : (fallTinted ? 0xed7d31 : 0x6ba84f) });
+              var birch    = rrCreatePbrMat(T, { color: snowy ? 0xd6dde6 : (fallTinted ? 0xfbbf24 : 0xa8c66c) });
+              var darkBark = rrCreatePbrMat(T, { color: 0x4a2e18 });
+              var lightBark= rrCreatePbrMat(T, { color: 0xe8e0d4 });
               // Trees come in a few sizes. Each size is made once per chunk and shared: a forest
               // chunk used to make 3,000+ identical geometries, about half of its build time.
               var treeGeoCache = {};
@@ -29959,7 +30238,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Roof
                     if (chunk.biome === 'residential' || chunk.biome === 'suburban') {
                       // Peaked roof
-                      var rfMat = new T.MeshLambertMaterial({ color: (bHash & 1) ? 0x7a2a1a : 0x3a2a1a });
+                      var rfMat = rrCreatePbrMat(T, { color: (bHash & 1) ? 0x7a2a1a : 0x3a2a1a });
                       var rfGeo = new T.ConeGeometry(bW * 0.85, bH * 0.35, 4);
                       var rf = new T.Mesh(rfGeo, rfMat);
                       rf.rotation.y = Math.PI / 4;
@@ -29967,7 +30246,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       chunkGroup.add(rf);
                     } else if (chunk.biome === 'industrial') {
                       // Flat roof with a mechanical box on top
-                      var mBox = new T.Mesh(new T.BoxGeometry(bW * 0.4, 0.35, bW * 0.4), new T.MeshLambertMaterial({ color: 0x55606a }));
+                      var mBox = new T.Mesh(new T.BoxGeometry(bW * 0.4, 0.35, bW * 0.4), rrCreatePbrMat(T, { color: 0x55606a }));
                       mBox.position.set(wx, terrainYb + bH + 0.175, wz);
                       chunkGroup.add(mBox);
                       // ── Smokestack on ~30% of industrial buildings ──
@@ -29976,8 +30255,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       // the top. Adds the missing "industrial silhouette" cue
                       // that lets the player ID the biome at distance.
                       if ((bHash & 7) < 2) {
-                        var stkMat = new T.MeshLambertMaterial({ color: 0x8a7a6a });
-                        var stkCapMat = new T.MeshLambertMaterial({ color: 0x3a3a3a });
+                        var stkMat = rrCreatePbrMat(T, { color: 0x8a7a6a });
+                        var stkCapMat = rrCreatePbrMat(T, { color: 0x3a3a3a });
                         var stkH = 3.5 + (bHash & 3) * 0.4;
                         var stkX = wx + (bHash & 1 ? 0.25 : -0.25);
                         var stkZ = wz + (bHash & 2 ? 0.25 : -0.25);
@@ -30009,7 +30288,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       }
                     } else if (chunk.biome === 'commercial') {
                       // Flat roof + small parapet cap
-                      var cap = new T.Mesh(new T.BoxGeometry(bW + 0.08, 0.12, bW + 0.08), new T.MeshLambertMaterial({ color: 0x2a2a2a }));
+                      var cap = new T.Mesh(new T.BoxGeometry(bW + 0.08, 0.12, bW + 0.08), rrCreatePbrMat(T, { color: 0x2a2a2a }));
                       cap.position.set(wx, terrainYb + bH + 0.06, wz);
                       chunkGroup.add(cap);
                     }
@@ -30020,7 +30299,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if ((chunk.biome === 'residential' || chunk.biome === 'suburban')
                         && (currentScenario.id === 'dawn' || scn.weather === 'snow')
                         && (bHash & 3) === 0) {
-                      var chimMat = new T.MeshLambertMaterial({ color: 0x8a5a48 });
+                      var chimMat = rrCreatePbrMat(T, { color: 0x8a5a48 });
                       var chimney = new T.Mesh(new T.BoxGeometry(0.18, 0.65, 0.18), chimMat);
                       chimney.position.set(wx + 0.25, terrainYb + bH + 0.32, wz + 0.18);
                       chunkGroup.add(chimney);
@@ -30039,7 +30318,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Snow caps on roofs during snow weather — thin white layer
                     // sitting just above the roof peak/flat.
                     if (scn.weather === 'snow') {
-                      var snowCapMat = new T.MeshLambertMaterial({ color: 0xf8fafc });
+                      var snowCapMat = rrCreatePbrMat(T, { color: 0xf8fafc });
                       var snowCap = new T.Mesh(new T.BoxGeometry(bW + 0.14, 0.10, bW + 0.14), snowCapMat);
                       var capY = (chunk.biome === 'residential' || chunk.biome === 'suburban') ? bH + bH * 0.35 + 0.05
                                  : chunk.biome === 'industrial' ? bH + 0.4 : bH + 0.18;
@@ -30168,8 +30447,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 chunkGroup.add(lmGroup);
                 var _origChunkGroup_lm = chunkGroup;
                 chunkGroup = lmGroup;
-                var lmMainMat = new T.MeshLambertMaterial({ color: lt.color });
-                var lmRoofMat = new T.MeshLambertMaterial({ color: lt.roofColor });
+                var lmMainMat = rrCreatePbrMat(T, { color: lt.color });
+                var lmRoofMat = rrCreatePbrMat(T, { color: lt.roofColor });
 
                 if (lt.id === 'park') {
                   // Park: grass, trees, bench, sign
@@ -30182,13 +30461,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var parkBaseSize = lt.size * 0.55;
                   var parkBaseOffset = lm.side * 1.5;
                   var parkCenterX = lmCenterWX + parkBaseOffset;
-                  var parkBase = new T.Mesh(new T.BoxGeometry(parkBaseSize, 0.1, parkBaseSize), new T.MeshLambertMaterial({ color: 0x4ade80 }));
+                  var parkBase = new T.Mesh(new T.BoxGeometry(parkBaseSize, 0.1, parkBaseSize), rrCreatePbrMat(T, { color: 0x4ade80 }));
                   parkBase.position.set(parkCenterX, 0.05, lmCenterWZ);
                   chunkGroup.add(parkBase);
                   // Short flagstone walkway from the road-facing edge to the bench
                   // so the park reads as a place people actually enter (real town
                   // parks always have a path in from the sidewalk).
-                  var walkMat = new T.MeshLambertMaterial({ color: 0xa8a29e });
+                  var walkMat = rrCreatePbrMat(T, { color: 0xa8a29e });
                   var walkLen = Math.abs(parkBaseOffset) + parkBaseSize * 0.3;
                   var walk = new T.Mesh(new T.BoxGeometry(walkLen, 0.08, 0.5), walkMat);
                   walk.position.set(lmCenterWX + lm.side * (walkLen / 2 - 0.3), 0.09, lmCenterWZ);
@@ -30198,15 +30477,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   for (var pti = 0; pti < 3; pti++) {
                     var ptAngle = (pti / 3) * Math.PI * 2;
                     var ptRadius = parkBaseSize * 0.38;
-                    var ptTrunk = new T.Mesh(new T.CylinderGeometry(0.12, 0.18, 1.2, 6), new T.MeshLambertMaterial({ color: 0x5c3a1e }));
+                    var ptTrunk = new T.Mesh(new T.CylinderGeometry(0.12, 0.18, 1.2, 6), rrCreatePbrMat(T, { color: 0x5c3a1e }));
                     ptTrunk.position.set(parkCenterX + Math.cos(ptAngle) * ptRadius, 0.6, lmCenterWZ + Math.sin(ptAngle) * ptRadius);
                     chunkGroup.add(ptTrunk);
-                    var ptLeaf = new T.Mesh(new T.SphereGeometry(0.9, 8, 6), new T.MeshLambertMaterial({ color: 0x16a34a }));
+                    var ptLeaf = new T.Mesh(new T.SphereGeometry(0.9, 8, 6), rrCreatePbrMat(T, { color: 0x16a34a }));
                     ptLeaf.position.set(parkCenterX + Math.cos(ptAngle) * ptRadius, 1.7, lmCenterWZ + Math.sin(ptAngle) * ptRadius);
                     chunkGroup.add(ptLeaf);
                   }
                   // Bench — on the grass, oriented parallel to the road
-                  var benchMat = new T.MeshLambertMaterial({ color: 0x78350f });
+                  var benchMat = rrCreatePbrMat(T, { color: 0x78350f });
                   var bench = new T.Mesh(new T.BoxGeometry(0.4, 0.15, 1.5), benchMat);
                   bench.position.set(parkCenterX, 0.4, lmCenterWZ);
                   chunkGroup.add(bench);
@@ -30227,7 +30506,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       var fbCol = flowerPalette[(fbi * 2 + fbj) % flowerPalette.length];
                       var fbDx = fb.dx + ((fbj & 1) ? 0.18 : -0.18);
                       var fbDz = fb.dz + ((fbj & 2) ? 0.18 : -0.18);
-                      var fbMat = new T.MeshLambertMaterial({ color: fbCol });
+                      var fbMat = rrCreatePbrMat(T, { color: fbCol });
                       var fbMesh = new T.Mesh(new T.SphereGeometry(0.12, 6, 5), fbMat);
                       fbMesh.position.set(parkCenterX + fbDx, 0.22, lmCenterWZ + fbDz);
                       chunkGroup.add(fbMesh);
@@ -30240,7 +30519,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // posts spaced along walkways.
                   var parkLit = currentScenario.time === 'night' || currentScenario.id === 'dawn' || currentScenario.weather === 'fog';
                   if (parkLit) {
-                    var ppMat = new T.MeshLambertMaterial({ color: 0x2a2a2a });
+                    var ppMat = rrCreatePbrMat(T, { color: 0x2a2a2a });
                     var ppGlowMat = new T.MeshBasicMaterial({
                       color: 0xfff0cc, transparent: true, opacity: 0.75,
                       blending: T.AdditiveBlending, depthWrite: false
@@ -30275,14 +30554,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   lhBase.castShadow = true;
                   chunkGroup.add(lhBase);
                   // Red stripes (characteristic of Maine lighthouses)
-                  var stripeMat = new T.MeshLambertMaterial({ color: 0xdc2626 });
+                  var stripeMat = rrCreatePbrMat(T, { color: 0xdc2626 });
                   for (var lsi = 1; lsi < 4; lsi++) {
                     var stripe = new T.Mesh(new T.CylinderGeometry(0.92, 1.02, 0.5, 10), stripeMat);
                     stripe.position.set(lmCenterWX, lsi * (lt.height / 4), lmCenterWZ);
                     chunkGroup.add(stripe);
                   }
                   // Top housing
-                  var lhTop = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.8, 10), new T.MeshLambertMaterial({ color: 0x1a1a2e }));
+                  var lhTop = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.8, 10), rrCreatePbrMat(T, { color: 0x1a1a2e }));
                   lhTop.position.set(lmCenterWX, lt.height + 0.4, lmCenterWZ);
                   chunkGroup.add(lhTop);
                   // Light (glowing)
@@ -30324,8 +30603,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // they only render where they belong (no buoys on inland
                   // schools / libraries).
                   var lhRng = seededRandom(chunk.index * 23117 + 7);
-                  var trapWoodMat = new T.MeshLambertMaterial({ color: 0x6a4a2a });
-                  var trapWireMat = new T.MeshLambertMaterial({ color: 0x808a90 });
+                  var trapWoodMat = rrCreatePbrMat(T, { color: 0x6a4a2a });
+                  var trapWireMat = rrCreatePbrMat(T, { color: 0x808a90 });
                   // Traps stacked 2-2-1 like a small pyramid, off to the side
                   var trapBaseX = lmCenterWX + lm.side * 1.6;
                   var trapBaseZ = lmCenterWZ + 1.4;
@@ -30352,8 +30631,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var buoyRackY = 1.2;
                   var buoyRackX = lmCenterWX + lm.side * 2.6;
                   var buoyRackZ = lmCenterWZ - 1.2;
-                  var rackPostMat = new T.MeshLambertMaterial({ color: 0x5a3a20 });
-                  var rackPoleMat = new T.MeshLambertMaterial({ color: 0x4b3018 });
+                  var rackPostMat = rrCreatePbrMat(T, { color: 0x5a3a20 });
+                  var rackPoleMat = rrCreatePbrMat(T, { color: 0x4b3018 });
                   [-0.7, 0.7].forEach(function(rpZOff) {
                     var rackPost = new T.Mesh(new T.BoxGeometry(0.08, 1.4, 0.08), rackPostMat);
                     rackPost.position.set(buoyRackX, 0.7, buoyRackZ + rpZOff);
@@ -30374,15 +30653,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var bpZ = buoyRackZ - 0.6 + bi * 0.6;
                     var bpColors = buoyPalette[Math.floor(lhRng() * buoyPalette.length)];
                     // Body — short fat capsule (cylinder + two end caps approximated as one cyl)
-                    var buoyBody = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.32, 8), new T.MeshLambertMaterial({ color: bpColors[0] }));
+                    var buoyBody = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.32, 8), rrCreatePbrMat(T, { color: bpColors[0] }));
                     buoyBody.position.set(buoyRackX, buoyRackY - 0.32, bpZ);
                     chunkGroup.add(buoyBody);
                     // Painted stripe — narrow ring of accent color
-                    var buoyStripe = new T.Mesh(new T.CylinderGeometry(0.092, 0.092, 0.07, 8), new T.MeshLambertMaterial({ color: bpColors[1] }));
+                    var buoyStripe = new T.Mesh(new T.CylinderGeometry(0.092, 0.092, 0.07, 8), rrCreatePbrMat(T, { color: bpColors[1] }));
                     buoyStripe.position.set(buoyRackX, buoyRackY - 0.28, bpZ);
                     chunkGroup.add(buoyStripe);
                     // Short rope from cross-pole to buoy top
-                    var buoyRope = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.16, 4), new T.MeshLambertMaterial({ color: 0x2a2a2a }));
+                    var buoyRope = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.16, 4), rrCreatePbrMat(T, { color: 0x2a2a2a }));
                     buoyRope.position.set(buoyRackX, buoyRackY - 0.08, bpZ);
                     chunkGroup.add(buoyRope);
                   }
@@ -30410,7 +30689,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var chCrossLit = currentScenario.time === 'night' || currentScenario.id === 'dawn' || currentScenario.weather === 'fog';
                   var chCrossMat = chCrossLit
                     ? new T.MeshBasicMaterial({ color: 0xfff4c0 })
-                    : new T.MeshLambertMaterial({ color: 0xfacc15 });
+                    : rrCreatePbrMat(T, { color: 0xfacc15 });
                   var chCrossV = new T.Mesh(new T.BoxGeometry(0.08, 0.6, 0.08), chCrossMat);
                   chCrossV.position.set(lmCenterWX, lt.height * 1.15 + 1.3, lmCenterWZ - lt.size * 0.3);
                   chunkGroup.add(chCrossV);
@@ -30459,10 +30738,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var chCarColors = [0x1e40af, 0xdc2626, 0x059669, 0x4b5563, 0xfef3c7, 0x7c3aed];
                   for (var chCi = 0; chCi < 3; chCi++) {
                     var chCarColor = chCarColors[Math.floor(chRng() * chCarColors.length)];
-                    var chCarBodyMat = new T.MeshLambertMaterial({ color: chCarColor });
-                    var chCarCabMat = new T.MeshLambertMaterial({ color: Math.max(0, chCarColor - 0x202020) });
-                    var chCarWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var chCarWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var chCarBodyMat = rrCreatePbrMat(T, { color: chCarColor });
+                    var chCarCabMat = rrCreatePbrMat(T, { color: Math.max(0, chCarColor - 0x202020) });
+                    var chCarWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var chCarWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     var chCarX = lmCenterWX + lm.side * (lt.size * 0.5);
                     var chCarZ = lmCenterWZ - 1.6 + chCi * 1.6;
                     // Body (parallel to road = long axis along Z)
@@ -30499,7 +30778,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   gsCanopy.position.set(lmCenterWX + 1, lt.height * 0.9, lmCenterWZ);
                   chunkGroup.add(gsCanopy);
                   // Canopy pillars
-                  var pillarMat = new T.MeshLambertMaterial({ color: 0x4b5563 });
+                  var pillarMat = rrCreatePbrMat(T, { color: 0x4b5563 });
                   for (var gpi = -1; gpi <= 1; gpi += 2) {
                     for (var gpj = -1; gpj <= 1; gpj += 2) {
                       var pillar = new T.Mesh(new T.BoxGeometry(0.2, lt.height * 0.9, 0.2), pillarMat);
@@ -30508,7 +30787,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }
                   }
                   // Pumps
-                  var pumpMat = new T.MeshLambertMaterial({ color: 0xdc2626 });
+                  var pumpMat = rrCreatePbrMat(T, { color: 0xdc2626 });
                   for (var pmi = -1; pmi <= 1; pmi += 2) {
                     var pump = new T.Mesh(new T.BoxGeometry(0.4, 1.2, 0.3), pumpMat);
                     pump.position.set(lmCenterWX + 1, 0.6, lmCenterWZ + pmi * 0.6);
@@ -30523,10 +30802,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var gsRng = seededRandom(chunk.index * 14563 + 31);
                   var gsCarColors = [0xdc2626, 0x1e40af, 0x059669, 0xf59e0b, 0x4b5563, 0xfef3c7];
                   var gsCarColor = gsCarColors[Math.floor(gsRng() * gsCarColors.length)];
-                  var gsCarBodyMat = new T.MeshLambertMaterial({ color: gsCarColor });
-                  var gsCarCabMat = new T.MeshLambertMaterial({ color: Math.max(0, gsCarColor - 0x202020) });
-                  var gsCarWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                  var gsCarWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                  var gsCarBodyMat = rrCreatePbrMat(T, { color: gsCarColor });
+                  var gsCarCabMat = rrCreatePbrMat(T, { color: Math.max(0, gsCarColor - 0x202020) });
+                  var gsCarWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                  var gsCarWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                   var gsCarX = lmCenterWX + 1.7; // beside the pump on its road-facing side
                   var gsCarZ = lmCenterWZ - 0.6;
                   // Body + cabin
@@ -30552,7 +30831,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     chunkGroup.add(gsCarWheel);
                   });
                   // Fuel hose — thin black wire from pump to car's gas door
-                  var gsHoseMat = new T.MeshLambertMaterial({ color: 0x111111 });
+                  var gsHoseMat = rrCreatePbrMat(T, { color: 0x111111 });
                   var gsHose = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 0.7, 5), gsHoseMat);
                   gsHose.rotation.z = Math.PI / 2;
                   gsHose.position.set(lmCenterWX + 1.35, 0.65, gsCarZ);
@@ -30597,7 +30876,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     chunkGroup.add(fRoof);
                   }
                   // Entry door (facing road)
-                  var doorMat = new T.MeshLambertMaterial({ color: 0x78350f });
+                  var doorMat = rrCreatePbrMat(T, { color: 0x78350f });
                   var door = new T.Mesh(new T.BoxGeometry(0.6, 1.2, 0.1), doorMat);
                   door.position.set(lmCenterWX + lm.side * (lt.size * 0.4), 0.6, lmCenterWZ);
                   chunkGroup.add(door);
@@ -30606,9 +30885,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // the one thing in the world that ignores the time-of-day.
                   // Some windows are "off" deterministically by index for variety.
                   var lmIsNight = currentScenario.time === 'night' || currentScenario.id === 'dawn';
-                  var lmDayMat = new T.MeshLambertMaterial({ color: 0x60a5fa, emissive: 0x1e3a8a, emissiveIntensity: 0.3 });
-                  var lmLitMat = new T.MeshLambertMaterial({ color: 0xffeebb, emissive: 0xffaa44, emissiveIntensity: 0.7 });
-                  var lmDarkMat = new T.MeshLambertMaterial({ color: 0x1a2030, emissive: 0x000000, emissiveIntensity: 0 });
+                  var lmDayMat = rrCreatePbrMat(T, { color: 0x60a5fa, emissive: 0x1e3a8a, emissiveIntensity: 0.3 });
+                  var lmLitMat = rrCreatePbrMat(T, { color: 0xffeebb, emissive: 0xffaa44, emissiveIntensity: 0.7 });
+                  var lmDarkMat = rrCreatePbrMat(T, { color: 0x1a2030, emissive: 0x000000, emissiveIntensity: 0 });
                   for (var gwi = -1; gwi <= 1; gwi++) {
                     // Per-window deterministic "is the room lit" decision so the same
                     // landmark looks the same on every render — no flickering noise.
@@ -30635,7 +30914,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var hospLit = currentScenario.time === 'night' || currentScenario.id === 'dawn' || currentScenario.weather === 'fog';
                     var hcMatType = hospLit
                       ? new T.MeshBasicMaterial({ color: 0xff3a3a })
-                      : new T.MeshLambertMaterial({ color: 0xdc2626 });
+                      : rrCreatePbrMat(T, { color: 0xdc2626 });
                     var hcV = new T.Mesh(new T.BoxGeometry(0.3, 1.2, 0.1), hcMatType);
                     hcV.position.set(lmCenterWX, lt.height + 0.9, lmCenterWZ);
                     chunkGroup.add(hcV);
@@ -30665,11 +30944,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // beacons. Completes the hospital-police-fire silhouette
                     // trio so all three emergency landmarks have a parked
                     // emergency vehicle out front.
-                    var amBodyMat = new T.MeshLambertMaterial({ color: 0xfafafa });
-                    var amStripeMat = new T.MeshLambertMaterial({ color: 0xf97316 });
-                    var amCabMat = new T.MeshLambertMaterial({ color: 0xe5e7eb });
-                    var amWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var amWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var amBodyMat = rrCreatePbrMat(T, { color: 0xfafafa });
+                    var amStripeMat = rrCreatePbrMat(T, { color: 0xf97316 });
+                    var amCabMat = rrCreatePbrMat(T, { color: 0xe5e7eb });
+                    var amWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var amWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     var amX = lmCenterWX + lm.side * (lt.size * 0.5);
                     var amZ = lmCenterWZ + lt.size * 0.3;
                     // Tall boxy patient body
@@ -30712,10 +30991,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     chunkGroup.add(amBar);
                   } else if (lt.id === 'school') {
                     // Flagpole with American flag (waves in wind via chunk-walk loop)
-                    var flagPole = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 4, 6), new T.MeshLambertMaterial({ color: 0xd1d5db }));
+                    var flagPole = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 4, 6), rrCreatePbrMat(T, { color: 0xd1d5db }));
                     flagPole.position.set(lmCenterWX + lm.side * 2, 2, lmCenterWZ + 1.5);
                     chunkGroup.add(flagPole);
-                    var flag = new T.Mesh(new T.BoxGeometry(0.8, 0.5, 0.02), new T.MeshLambertMaterial({ color: 0xef4444 }));
+                    var flag = new T.Mesh(new T.BoxGeometry(0.8, 0.5, 0.02), rrCreatePbrMat(T, { color: 0xef4444 }));
                     flag.position.set(lmCenterWX + lm.side * 2 + lm.side * 0.4, 3.5, lmCenterWZ + 1.5);
                     flag.name = 'rr_chunkFlag';
                     flag._flagSeed = (ci * 37.3 + lm.centerY * 0.91) % 6.28;
@@ -30728,11 +31007,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // school-bus-stop-arm lesson covers what happens when the
                     // arm is extended; this static version just establishes
                     // the silhouette for "this is a school" recognition.
-                    var sbBodyMat = new T.MeshLambertMaterial({ color: 0xfacc15 });
-                    var sbWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
-                    var sbHoodMat = new T.MeshLambertMaterial({ color: 0x111111 });
-                    var sbWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var sbStopArmMat = new T.MeshLambertMaterial({ color: 0xdc2626 });
+                    var sbBodyMat = rrCreatePbrMat(T, { color: 0xfacc15 });
+                    var sbWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
+                    var sbHoodMat = rrCreatePbrMat(T, { color: 0x111111 });
+                    var sbWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var sbStopArmMat = rrCreatePbrMat(T, { color: 0xdc2626 });
                     var sbX = lmCenterWX + lm.side * (lt.size * 0.55);
                     var sbZ = lmCenterWZ - lt.size * 0.25;
                     // Long body (school buses are long)
@@ -30777,7 +31056,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       var roadCtr = iw.spline ? (iw.spline.centerAt(beaconZ - chunkWorldZ + ribbonChunkBaseY) - MAP_SIZE / 2) : 0;
                       var bPoleX = roadCtr + bSide * (roadHalfW + 0.8);
                       var bHt = iw.spline ? iw.spline.heightAt(beaconZ - chunkWorldZ + ribbonChunkBaseY) : 0;
-                      var bPole = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 3.0, 6), new T.MeshLambertMaterial({ color: 0x888888 }));
+                      var bPole = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 3.0, 6), rrCreatePbrMat(T, { color: 0x888888 }));
                       bPole.position.set(bPoleX, bHt + 1.5, beaconZ);
                       chunkGroup.add(bPole);
                       // Sign panel (fluorescent yellow-green diamond — school zone warning)
@@ -30797,10 +31076,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     });
                   } else if (lt.id === 'post') {
                     // Small American flag out front — real US post offices always have one.
-                    var poFlagPole = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 3.2, 6), new T.MeshLambertMaterial({ color: 0xd1d5db }));
+                    var poFlagPole = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 3.2, 6), rrCreatePbrMat(T, { color: 0xd1d5db }));
                     poFlagPole.position.set(lmCenterWX + lm.side * 1.8, 1.6, lmCenterWZ + 1.2);
                     chunkGroup.add(poFlagPole);
-                    var poFlag = new T.Mesh(new T.BoxGeometry(0.7, 0.42, 0.02), new T.MeshLambertMaterial({ color: 0x1e3a5f }));
+                    var poFlag = new T.Mesh(new T.BoxGeometry(0.7, 0.42, 0.02), rrCreatePbrMat(T, { color: 0x1e3a5f }));
                     poFlag.position.set(lmCenterWX + lm.side * 1.8 + lm.side * 0.35, 2.85, lmCenterWZ + 1.2);
                     poFlag.name = 'rr_chunkFlag';
                     poFlag._flagSeed = (ci * 19.7 + lm.centerY * 0.73 + 3.14) % 6.28;
@@ -30812,11 +31091,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // road-facing side without obstructing mail delivery —
                     // matches the real Grumman LLV that every rural Maine
                     // post office still uses.
-                    var ptBodyMat = new T.MeshLambertMaterial({ color: 0xfafafa });
-                    var ptStripeMat = new T.MeshLambertMaterial({ color: 0x1e40af });
-                    var ptStripeRedMat = new T.MeshLambertMaterial({ color: 0xdc2626 });
-                    var ptWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var ptWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var ptBodyMat = rrCreatePbrMat(T, { color: 0xfafafa });
+                    var ptStripeMat = rrCreatePbrMat(T, { color: 0x1e40af });
+                    var ptStripeRedMat = rrCreatePbrMat(T, { color: 0xdc2626 });
+                    var ptWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var ptWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     var ptX = lmCenterWX + lm.side * (lt.size * 0.5);
                     var ptZ = lmCenterWZ - 1.4;
                     // Boxy white step-van body
@@ -30854,7 +31133,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var pharmLit = currentScenario.time === 'night' || currentScenario.id === 'dawn' || currentScenario.weather === 'fog';
                     var pharmMat = pharmLit
                       ? new T.MeshBasicMaterial({ color: 0x4ade80 })
-                      : new T.MeshLambertMaterial({ color: 0x16a34a });
+                      : rrCreatePbrMat(T, { color: 0x16a34a });
                     var pV = new T.Mesh(new T.BoxGeometry(0.22, 0.9, 0.08), pharmMat);
                     pV.position.set(lmCenterWX, lt.height + 0.7, lmCenterWZ);
                     chunkGroup.add(pV);
@@ -30879,7 +31158,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var dinerLit = currentScenario.time === 'night' || currentScenario.id === 'dawn' || currentScenario.weather === 'fog';
                     var dnMarqueeMat = dinerLit
                       ? new T.MeshBasicMaterial({ color: 0xff8b3a })
-                      : new T.MeshLambertMaterial({ color: 0xc8651e });
+                      : rrCreatePbrMat(T, { color: 0xc8651e });
                     var dnMarquee = new T.Mesh(new T.BoxGeometry(2.2, 0.55, 0.15), dnMarqueeMat);
                     dnMarquee.position.set(lmCenterWX, lt.height + 0.9, lmCenterWZ);
                     chunkGroup.add(dnMarquee);
@@ -30904,13 +31183,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var dnRng = seededRandom(chunk.index * 41597 + 13);
                     var dnSedanColors = [0xdc2626, 0x059669, 0x4b5563, 0xfef3c7, 0x7c3aed];
                     var dnSedanColor = dnSedanColors[Math.floor(dnRng() * dnSedanColors.length)];
-                    var dnWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var dnWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var dnWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var dnWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     // Sedan
                     var dnSedanX = lmCenterWX + lm.side * (lt.size * 0.5);
                     var dnSedanZ = lmCenterWZ - 1.0;
-                    var dnSedanBodyMat = new T.MeshLambertMaterial({ color: dnSedanColor });
-                    var dnSedanCabMat = new T.MeshLambertMaterial({ color: Math.max(0, dnSedanColor - 0x202020) });
+                    var dnSedanBodyMat = rrCreatePbrMat(T, { color: dnSedanColor });
+                    var dnSedanCabMat = rrCreatePbrMat(T, { color: Math.max(0, dnSedanColor - 0x202020) });
                     var dnSedanBody = new T.Mesh(new T.BoxGeometry(0.85, 0.55, 1.7), dnSedanBodyMat);
                     dnSedanBody.position.set(dnSedanX, 0.5, dnSedanZ);
                     dnSedanBody.castShadow = true;
@@ -30930,9 +31209,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Pickup truck (rusted blue, open bed)
                     var dnPickupX = lmCenterWX + lm.side * (lt.size * 0.5);
                     var dnPickupZ = lmCenterWZ + 1.0;
-                    var dnPickupBodyMat = new T.MeshLambertMaterial({ color: 0x2d5078 });
-                    var dnPickupCabMat = new T.MeshLambertMaterial({ color: 0x1e3a5f });
-                    var dnPickupBedMat = new T.MeshLambertMaterial({ color: 0x1a3050 });
+                    var dnPickupBodyMat = rrCreatePbrMat(T, { color: 0x2d5078 });
+                    var dnPickupCabMat = rrCreatePbrMat(T, { color: 0x1e3a5f });
+                    var dnPickupBedMat = rrCreatePbrMat(T, { color: 0x1a3050 });
                     // Cab (front 50% of length, taller)
                     var dnPickupCab = new T.Mesh(new T.BoxGeometry(0.85, 0.95, 0.95), dnPickupCabMat);
                     dnPickupCab.position.set(dnPickupX, 0.7, dnPickupZ + 0.4);
@@ -30959,7 +31238,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     });
                   } else if (lt.id === 'fire') {
                     // Garage door (larger)
-                    var fdMat = new T.MeshLambertMaterial({ color: 0xfef3c7 });
+                    var fdMat = rrCreatePbrMat(T, { color: 0xfef3c7 });
                     var fd = new T.Mesh(new T.BoxGeometry(1.5, 1.8, 0.1), fdMat);
                     fd.position.set(lmCenterWX + lm.side * (lt.size * 0.4) - 0.5, 0.9, lmCenterWZ);
                     chunkGroup.add(fd);
@@ -30968,10 +31247,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // along the top + 6 wheels (dual rear axle). Positioned on
                     // the apron in front of the bay so the silhouette reads as
                     // "fire engine ready to roll" from the road.
-                    var ftBodyMat = new T.MeshLambertMaterial({ color: 0xc1121f });
-                    var ftCabMat = new T.MeshLambertMaterial({ color: 0x8a0e16 });
-                    var ftWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var ftLadderMat = new T.MeshLambertMaterial({ color: 0xe5e7eb });
+                    var ftBodyMat = rrCreatePbrMat(T, { color: 0xc1121f });
+                    var ftCabMat = rrCreatePbrMat(T, { color: 0x8a0e16 });
+                    var ftWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var ftLadderMat = rrCreatePbrMat(T, { color: 0xe5e7eb });
                     var ftX = lmCenterWX + lm.side * (lt.size * 0.5);
                     var ftZ = lmCenterWZ + lt.size * 0.3;
                     // Body — long rectangle (2.6m), wider than the cruiser
@@ -30984,7 +31263,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ftCab.position.set(ftX + 0.85, 1.5, ftZ);
                     chunkGroup.add(ftCab);
                     // Black windshield panel
-                    var ftWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var ftWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     var ftWin = new T.Mesh(new T.BoxGeometry(0.08, 0.45, 0.95), ftWinMat);
                     ftWin.position.set(ftX + 1.32, 1.55, ftZ);
                     chunkGroup.add(ftWin);
@@ -31044,9 +31323,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // visible out front. Black-and-white body + light bar
                     // tagged so the cruiser bar pulses on the same beacon
                     // animator as the rooftop dome at night/fog/dawn.
-                    var crBodyMat = new T.MeshLambertMaterial({ color: 0xffffff });
-                    var crHoodMat = new T.MeshLambertMaterial({ color: 0x1a1a2e });
-                    var crCabMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var crBodyMat = rrCreatePbrMat(T, { color: 0xffffff });
+                    var crHoodMat = rrCreatePbrMat(T, { color: 0x1a1a2e });
+                    var crCabMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     var crX = lmCenterWX + lm.side * (lt.size * 0.45);
                     var crZ = lmCenterWZ + lt.size * 0.25;
                     // Body
@@ -31063,7 +31342,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     crCab.position.set(crX, 0.92, crZ);
                     chunkGroup.add(crCab);
                     // Wheels — four small black cylinders
-                    var crWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
+                    var crWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
                     [[-0.6, -0.42], [0.6, -0.42], [-0.6, 0.42], [0.6, 0.42]].forEach(function(crwp) {
                       var crWheel = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, 0.12, 8), crWheelMat);
                       crWheel.rotation.x = Math.PI / 2;
@@ -31157,16 +31436,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // is picked from the chunk seed.
                     var mktRng = seededRandom(chunk.index * 27191 + 7);
                     var mktCarColors = [0xdc2626, 0x1e40af, 0x059669, 0xf59e0b, 0x4b5563, 0xfef3c7, 0x7c3aed];
-                    var mktWheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
-                    var mktWinMat = new T.MeshLambertMaterial({ color: 0x1e293b });
+                    var mktWheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
+                    var mktWinMat = rrCreatePbrMat(T, { color: 0x1e293b });
                     var mktLotX = lmCenterWX + lm.side * (lt.size * 0.55);
                     [
                       { dx: 0,    dz: -1.6 }, { dx: 0,    dz: 0 }, { dx: 0,    dz: 1.6 },
                       { dx: -1.4, dz: -0.8 }, { dx: -1.4, dz: 0.8 }
                     ].forEach(function(mp) {
                       var mktColor = mktCarColors[Math.floor(mktRng() * mktCarColors.length)];
-                      var mktBodyMat = new T.MeshLambertMaterial({ color: mktColor });
-                      var mktCabMat = new T.MeshLambertMaterial({ color: Math.max(0, mktColor - 0x202020) });
+                      var mktBodyMat = rrCreatePbrMat(T, { color: mktColor });
+                      var mktCabMat = rrCreatePbrMat(T, { color: Math.max(0, mktColor - 0x202020) });
                       var mcX = mktLotX + mp.dx;
                       var mcZ = lmCenterWZ + mp.dz;
                       var mcBody = new T.Mesh(new T.BoxGeometry(0.85, 0.55, 1.7), mktBodyMat);
@@ -31188,12 +31467,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     });
                     // Shopping cart corral — small wire-frame structure between
                     // the two parking rows so the lot reads as a real grocery lot.
-                    var mktCorralMat = new T.MeshLambertMaterial({ color: 0xa1a1aa });
+                    var mktCorralMat = rrCreatePbrMat(T, { color: 0xa1a1aa });
                     var mktCorralBase = new T.Mesh(new T.BoxGeometry(0.06, 1.0, 1.4), mktCorralMat);
                     mktCorralBase.position.set(mktLotX - 0.7, 0.5, lmCenterWZ);
                     chunkGroup.add(mktCorralBase);
                     // Two stacked carts (small boxes) inside the corral
-                    var mktCartMat = new T.MeshLambertMaterial({ color: 0xef4444 });
+                    var mktCartMat = rrCreatePbrMat(T, { color: 0xef4444 });
                     [-0.3, 0.0].forEach(function(cZOff) {
                       var mktCart = new T.Mesh(new T.BoxGeometry(0.42, 0.3, 0.55), mktCartMat);
                       mktCart.position.set(mktLotX - 0.7, 0.4, lmCenterWZ + cZOff);
@@ -31207,9 +31486,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // the road. All day-active so the farm looks like a farm even
                     // in bright daylight.
                     // Red barn off to one side of the farmhouse
-                    var barnMat = new T.MeshLambertMaterial({ color: 0xa02018 });
-                    var barnRoofMat = new T.MeshLambertMaterial({ color: 0x2a1a10 });
-                    var barnTrimMat = new T.MeshLambertMaterial({ color: 0xf1e8d6 });
+                    var barnMat = rrCreatePbrMat(T, { color: 0xa02018 });
+                    var barnRoofMat = rrCreatePbrMat(T, { color: 0x2a1a10 });
+                    var barnTrimMat = rrCreatePbrMat(T, { color: 0xf1e8d6 });
                     var barnX = lmCenterWX - lt.size * 0.55;
                     var barnZ = lmCenterWZ + lt.size * 0.15;
                     var barn = new T.Mesh(new T.BoxGeometry(2.4, 2.4, 3.2), barnMat);
@@ -31228,8 +31507,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     barnDoor.position.set(barnX + 1.22, 0.85, barnZ);
                     chunkGroup.add(barnDoor);
                     // Grain silo next to the barn
-                    var siloMat = new T.MeshLambertMaterial({ color: 0xb8bec8 });
-                    var siloCapMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
+                    var siloMat = rrCreatePbrMat(T, { color: 0xb8bec8 });
+                    var siloCapMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
                     var siloX = barnX - 1.6;
                     var silo = new T.Mesh(new T.CylinderGeometry(0.7, 0.75, 4.5, 12), siloMat);
                     silo.position.set(siloX, 2.25, barnZ - 0.2);
@@ -31244,7 +31523,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Classic Maine barn detail; weather sway registered with the
                     // chunk flag system so it waves like the other cloth-in-wind
                     // meshes without needing its own handler.
-                    var wvMat = new T.MeshLambertMaterial({ color: 0x3a3a3a });
+                    var wvMat = rrCreatePbrMat(T, { color: 0x3a3a3a });
                     var wvRod = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.6, 6), wvMat);
                     wvRod.position.set(barnX, 3.3, barnZ);
                     chunkGroup.add(wvRod);
@@ -31258,7 +31537,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Rooster vane — a flat silhouette that rotates with wind.
                     // Tagged 'rr_chunkFlag' so the existing wind handler spins it
                     // on Y (flags happen to use the right axis for this).
-                    var wvRoosterMat = new T.MeshLambertMaterial({ color: 0x2a2a2a, side: T.DoubleSide });
+                    var wvRoosterMat = rrCreatePbrMat(T, { color: 0x2a2a2a, side: T.DoubleSide });
                     var wvRooster = new T.Mesh(new T.BoxGeometry(0.5, 0.32, 0.02), wvRoosterMat);
                     wvRooster.position.set(barnX, 3.65, barnZ);
                     wvRooster.name = 'rr_chunkFlag';
@@ -31268,7 +31547,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // ── Round hay bales scattered in the side yard ──
                     // Three big round bales (the modern white-wrapped kind is
                     // common too, but we go with the classic golden straw look).
-                    var hayMat = new T.MeshLambertMaterial({ color: 0xc8a760 });
+                    var hayMat = rrCreatePbrMat(T, { color: 0xc8a760 });
                     [
                       { x: barnX - 2.8, z: barnZ + 2.0 },
                       { x: barnX - 3.6, z: barnZ + 1.3 },
@@ -31282,8 +31561,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       chunkGroup.add(hay);
                     });
                     // White split-rail fence along the road-facing edge — two rails on short posts
-                    var fencePostMat = new T.MeshLambertMaterial({ color: 0xe0d8c0 });
-                    var fenceRailMat = new T.MeshLambertMaterial({ color: 0xe8e0c8 });
+                    var fencePostMat = rrCreatePbrMat(T, { color: 0xe0d8c0 });
+                    var fenceRailMat = rrCreatePbrMat(T, { color: 0xe8e0c8 });
                     var fenceZ = lmCenterWZ + lt.size * 0.55;
                     for (var fenceI = -2; fenceI <= 2; fenceI++) {
                       var fpX = lmCenterWX + fenceI * 1.1;
@@ -31304,7 +31583,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // real color. Active dusk through dawn (any non-clear-day time).
                     var farmLit = currentScenario.time === 'night' || currentScenario.id === 'dawn' || currentScenario.weather === 'fog';
                     if (farmLit) {
-                      var fyPoleMat = new T.MeshLambertMaterial({ color: 0x444444 });
+                      var fyPoleMat = rrCreatePbrMat(T, { color: 0x444444 });
                       var fyPole = new T.Mesh(new T.CylinderGeometry(0.06, 0.08, 5, 6), fyPoleMat);
                       fyPole.position.set(lmCenterWX + lt.size * 0.45, 2.5, lmCenterWZ - lt.size * 0.3);
                       chunkGroup.add(fyPole);
@@ -31327,7 +31606,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // ─── LANDMARK SIGN (always visible from road) ───
                 if (lt.sign) {
                   // Sign post
-                  var spMat = new T.MeshLambertMaterial({ color: 0x4b5563 });
+                  var spMat = rrCreatePbrMat(T, { color: 0x4b5563 });
                   var signPole = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 2.5, 6), spMat);
                   signPole.position.set(lmCenterWX - lm.side * (lt.size * 0.55), 1.25, lmCenterWZ);
                   chunkGroup.add(signPole);
@@ -31391,7 +31670,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // splineCenter at the sign's Z.
                 var lmSignSplineCx = iw.spline ? (iw.spline.centerAt(landmarkSignZ - chunkWorldZ + ribbonChunkBaseY) - MAP_SIZE / 2) : 0;
                 var roadShoulderX = lmSignSplineCx + lm.side * roadsideOffsetFor(chunk, 1);
-                var signPost2Mat = new T.MeshLambertMaterial({ color: 0xd1d5db });
+                var signPost2Mat = rrCreatePbrMat(T, { color: 0xd1d5db });
                 function addRoadSign(shape, faceColor, label, labelColor, zOff) {
                   var postZ = landmarkSignZ + (zOff || 0);
                   var post = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.2, 6), signPost2Mat);
@@ -31457,7 +31736,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // by shape — diamond gets a corner wedge, others a flat
                     // ledge along the top width.
                     if (scn.weather === 'snow') {
-                      var sgCapMat = new T.MeshLambertMaterial({ color: 0xf2f5f8 });
+                      var sgCapMat = rrCreatePbrMat(T, { color: 0xf2f5f8 });
                       if (shape === 'diamond') {
                         var sgCapD = new T.Mesh(new T.BoxGeometry(0.04, 0.18, 0.36), sgCapMat);
                         sgCapD.position.set(roadShoulderX, 2.66, postZ);
@@ -31493,7 +31772,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // they get cleaned up when the chunk unloads.
                   s3.schoolBeaconsByChunk = s3.schoolBeaconsByChunk || {};
                   s3.schoolBeaconsByChunk[ci] = s3.schoolBeaconsByChunk[ci] || [];
-                  var _beaconBody = new T.MeshLambertMaterial({ color: 0x1a1a1a });
+                  var _beaconBody = rrCreatePbrMat(T, { color: 0x1a1a1a });
                   [-1, 1].forEach(function(beaconSide, bIdx) {
                     // Housing — small black cylinder
                     var bHousing = new T.Mesh(new T.CylinderGeometry(0.09, 0.11, 0.18, 10), _beaconBody);
@@ -31584,7 +31863,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var spSignX = spSplineCX + spOffset * Math.cos(spHeading);
                 var spSignZ = speedZ - spOffset * Math.sin(spHeading);
                 var spGroundY = iw.spline ? iw.spline.heightAt(spGridY - spOffset * Math.sin(spHeading)) : 0;
-                var spPost = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.4, 6), new T.MeshLambertMaterial({ color: 0xd1d5db }));
+                var spPost = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.4, 6), rrCreatePbrMat(T, { color: 0xd1d5db }));
                 spPost.position.set(spSignX, spGroundY + 1.2, spSignZ);
                 chunkGroup.add(spPost);
                 try {
@@ -31624,7 +31903,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var cvX = cvCenterX + cvOffset * Math.cos(cvHeading);
                 var cvSignZ = cvZ - cvOffset * Math.sin(cvHeading);
                 var cvGroundY = iw.spline ? iw.spline.heightAt(cvGridY - cvOffset * Math.sin(cvHeading)) : 0;
-                var cvPost = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.6, 6), new T.MeshLambertMaterial({ color: 0xd1d5db }));
+                var cvPost = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.6, 6), rrCreatePbrMat(T, { color: 0xd1d5db }));
                 cvPost.position.set(cvX, cvGroundY + 1.3, cvSignZ);
                 chunkGroup.add(cvPost);
                 try {
@@ -31690,26 +31969,26 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (ambRoll < 0.25) {
                   // Mailbox (residential biome weighting)
                   if (chunk.biome === 'residential' || chunk.biome === 'suburban' || chunk.biome === 'rural') {
-                    var mbPost = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 1.0, 5), new T.MeshLambertMaterial({ color: 0x78350f }));
+                    var mbPost = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 1.0, 5), rrCreatePbrMat(T, { color: 0x78350f }));
                     mbPost.position.set(ambX, 0.5, ambZ);
                     ambElevationGroup.add(mbPost);
-                    var mbBox = new T.Mesh(new T.BoxGeometry(0.4, 0.25, 0.25), new T.MeshLambertMaterial({ color: 0x4b5563 }));
+                    var mbBox = new T.Mesh(new T.BoxGeometry(0.4, 0.25, 0.25), rrCreatePbrMat(T, { color: 0x4b5563 }));
                     mbBox.position.set(ambX, 1.1, ambZ);
                     ambElevationGroup.add(mbBox);
-                    var mbFlag = new T.Mesh(new T.BoxGeometry(0.02, 0.12, 0.18), new T.MeshLambertMaterial({ color: 0xdc2626 }));
+                    var mbFlag = new T.Mesh(new T.BoxGeometry(0.02, 0.12, 0.18), rrCreatePbrMat(T, { color: 0xdc2626 }));
                     mbFlag.position.set(ambX + ambSide * 0.22, 1.22, ambZ);
                     ambElevationGroup.add(mbFlag);
                   }
                 } else if (ambRoll < 0.4) {
                   // Fire hydrant (all biomes except rural)
                   if (chunk.biome !== 'rural') {
-                    var fhBase = new T.Mesh(new T.CylinderGeometry(0.15, 0.18, 0.5, 8), new T.MeshLambertMaterial({ color: 0xdc2626 }));
+                    var fhBase = new T.Mesh(new T.CylinderGeometry(0.15, 0.18, 0.5, 8), rrCreatePbrMat(T, { color: 0xdc2626 }));
                     fhBase.position.set(ambX, 0.25, ambZ);
                     ambElevationGroup.add(fhBase);
-                    var fhTop = new T.Mesh(new T.SphereGeometry(0.17, 8, 6), new T.MeshLambertMaterial({ color: 0xdc2626 }));
+                    var fhTop = new T.Mesh(new T.SphereGeometry(0.17, 8, 6), rrCreatePbrMat(T, { color: 0xdc2626 }));
                     fhTop.position.set(ambX, 0.55, ambZ);
                     ambElevationGroup.add(fhTop);
-                    var fhNozzle = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 0.2, 5), new T.MeshLambertMaterial({ color: 0x4b5563 }));
+                    var fhNozzle = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 0.2, 5), rrCreatePbrMat(T, { color: 0x4b5563 }));
                     fhNozzle.rotation.z = Math.PI / 2;
                     fhNozzle.position.set(ambX - ambSide * 0.2, 0.35, ambZ);
                     ambElevationGroup.add(fhNozzle);
@@ -31720,10 +31999,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // Day/Night mid-drive. Previously the lit color + glow were baked at
                   // chunk-load time and never updated.
                   if (chunk.biome === 'commercial' || chunk.biome === 'suburban' || chunk.biome === 'residential') {
-                    var slPole = new T.Mesh(new T.CylinderGeometry(0.07, 0.09, 4.2, 6), new T.MeshLambertMaterial({ color: 0x4b5563 }));
+                    var slPole = new T.Mesh(new T.CylinderGeometry(0.07, 0.09, 4.2, 6), rrCreatePbrMat(T, { color: 0x4b5563 }));
                     slPole.position.set(ambX, 2.1, ambZ);
                     ambElevationGroup.add(slPole);
-                    var slArm = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 1.2, 4), new T.MeshLambertMaterial({ color: 0x4b5563 }));
+                    var slArm = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 1.2, 4), rrCreatePbrMat(T, { color: 0x4b5563 }));
                     slArm.rotation.z = Math.PI / 2;
                     slArm.position.set(ambX - ambSide * 0.6, 4.0, ambZ);
                     ambElevationGroup.add(slArm);
@@ -31758,10 +32037,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 } else if (ambRoll < 0.72) {
                   // Bench (near parks/schools/libraries in commercial/suburban areas)
                   if (chunk.biome === 'commercial' || chunk.biome === 'suburban') {
-                    var bchBase = new T.Mesh(new T.BoxGeometry(1.3, 0.12, 0.35), new T.MeshLambertMaterial({ color: 0x78350f }));
+                    var bchBase = new T.Mesh(new T.BoxGeometry(1.3, 0.12, 0.35), rrCreatePbrMat(T, { color: 0x78350f }));
                     bchBase.position.set(ambX, 0.35, ambZ);
                     ambElevationGroup.add(bchBase);
-                    var bchBack = new T.Mesh(new T.BoxGeometry(1.3, 0.5, 0.08), new T.MeshLambertMaterial({ color: 0x78350f }));
+                    var bchBack = new T.Mesh(new T.BoxGeometry(1.3, 0.5, 0.08), rrCreatePbrMat(T, { color: 0x78350f }));
                     bchBack.position.set(ambX + ambSide * 0.15, 0.65, ambZ);
                     ambElevationGroup.add(bchBack);
                   }
@@ -31774,16 +32053,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var parkedCarX = ambSplineCenter + ambSide * roadsideOffsetFor(chunk, 0.9);
                     var parkedColor = carColors[Math.floor(ambientRng() * carColors.length)];
                     // Car body
-                    var pcBody = new T.Mesh(new T.BoxGeometry(1.6, 0.8, 0.7), new T.MeshLambertMaterial({ color: parkedColor }));
+                    var pcBody = new T.Mesh(new T.BoxGeometry(1.6, 0.8, 0.7), rrCreatePbrMat(T, { color: parkedColor }));
                     pcBody.position.set(parkedCarX, 0.5, ambZ);
                     pcBody.castShadow = true;
                     ambElevationGroup.add(pcBody);
                     // Car roof/cabin (darker)
-                    var pcCabin = new T.Mesh(new T.BoxGeometry(0.9, 0.45, 0.65), new T.MeshLambertMaterial({ color: Math.max(0, parkedColor - 0x202020) }));
+                    var pcCabin = new T.Mesh(new T.BoxGeometry(0.9, 0.45, 0.65), rrCreatePbrMat(T, { color: Math.max(0, parkedColor - 0x202020) }));
                     pcCabin.position.set(parkedCarX + 0.05, 1.05, ambZ);
                     ambElevationGroup.add(pcCabin);
                     // Windows (glass)
-                    var pcWinMat = new T.MeshLambertMaterial({ color: 0x1e293b, emissive: 0x0f172a });
+                    var pcWinMat = rrCreatePbrMat(T, { color: 0x1e293b, emissive: 0x0f172a });
                     var pcWinFront = new T.Mesh(new T.BoxGeometry(0.1, 0.35, 0.5), pcWinMat);
                     pcWinFront.position.set(parkedCarX + 0.45, 1.05, ambZ);
                     ambElevationGroup.add(pcWinFront);
@@ -31791,7 +32070,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     pcWinBack.position.set(parkedCarX - 0.35, 1.05, ambZ);
                     ambElevationGroup.add(pcWinBack);
                     // Wheels (4 small black cylinders) — lifted to avoid Z-fighting with road
-                    var wheelMat = new T.MeshLambertMaterial({ color: 0x1a1a1a });
+                    var wheelMat = rrCreatePbrMat(T, { color: 0x1a1a1a });
                     [[-0.55, -0.35], [0.55, -0.35], [-0.55, 0.35], [0.55, 0.35]].forEach(function(wp) {
                       var wheel = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, 0.12, 8), wheelMat);
                       wheel.rotation.x = Math.PI / 2;
@@ -31829,8 +32108,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Guardrails on tight curves: place on the OUTSIDE of any bend
                 // where |heading| exceeds a threshold. Two visual elements per
                 // segment — post + horizontal beam — so it reads as W-beam rail.
-                var grMat = new T.MeshLambertMaterial({ color: 0xa8b0bc });
-                var grPostMat = new T.MeshLambertMaterial({ color: 0x4a4a52 });
+                var grMat = rrCreatePbrMat(T, { color: 0xa8b0bc });
+                var grPostMat = rrCreatePbrMat(T, { color: 0x4a4a52 });
                 var crackMat = new T.MeshBasicMaterial({ color: 0x16181c, transparent: true, opacity: 0.55 });
                 // rl42: the rows that hold guardrail cells, as one rail (rrGuardrailRailPlan, the same
                 // rows a car hits): a post on every even metre and at both ends, and a beam from each
@@ -31909,8 +32188,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // the same scan-the-treeline cue here.
                 if (chunk.biome === 'rural' && furnRng() < 0.32) {
                   var deerCount = 1 + Math.floor(furnRng() * 2);
-                  var deerMat = new T.MeshLambertMaterial({ color: 0x8a5a32 });
-                  var deerWhite = new T.MeshLambertMaterial({ color: 0xefe0c8 });
+                  var deerMat = rrCreatePbrMat(T, { color: 0x8a5a32 });
+                  var deerWhite = rrCreatePbrMat(T, { color: 0xefe0c8 });
                   for (var di = 0; di < deerCount; di++) {
                     var dZ = chunkWorldZ + 4 + furnRng() * (CHUNK_SIZE - 8);
                     var dSide = furnRng() < 0.5 ? -1 : 1;
@@ -31948,7 +32227,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Tiny billboards so they read as color specks without adding geometry cost.
                 if (chunk.biome === 'rural' || chunk.biome === 'residential') {
                   var flowerColors = [0xf5e050, 0xe85a7a, 0xb050e0, 0xffffff, 0xff9040];
-                  var tuftMat = new T.MeshLambertMaterial({ color: scn.weather === 'snow' ? 0xeef2f7 : 0x5a8a3a });
+                  var tuftMat = rrCreatePbrMat(T, { color: scn.weather === 'snow' ? 0xeef2f7 : 0x5a8a3a });
                   var flowerCount = chunk.biome === 'rural' ? 14 : 6;
                   for (var fli = 0; fli < flowerCount; fli++) {
                     var flZ = chunkWorldZ + 1 + furnRng() * (CHUNK_SIZE - 2);
@@ -31974,7 +32253,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // with a lamp head. At night the head emits a soft glow sphere.
                 if (chunk.biome === 'commercial' || chunk.biome === 'suburban' || chunk.biome === 'industrial') {
                   var isNightSL = scn.time === 'night' || scn.id === 'night';
-                  var slPoleMat = new T.MeshLambertMaterial({ color: 0x2a2e34 });
+                  var slPoleMat = rrCreatePbrMat(T, { color: 0x2a2e34 });
                   for (var slZ = chunkWorldZ + 6; slZ < chunkWorldZ + CHUNK_SIZE - 6; slZ += 10) {
                     var slSide = ((Math.floor(slZ) / 10) & 1) ? 1 : -1;
                     var slCx = lookupCenterAtZ(slZ);
@@ -31991,7 +32270,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     slArm.rotation.z = Math.PI / 2;
                     chunkGroup.add(slArm);
                     // Lamp head
-                    var slHead = new T.Mesh(new T.BoxGeometry(0.4, 0.14, 0.22), new T.MeshLambertMaterial({ color: 0x1a1a1a }));
+                    var slHead = new T.Mesh(new T.BoxGeometry(0.4, 0.14, 0.22), rrCreatePbrMat(T, { color: 0x1a1a1a }));
                     slHead.position.set(slCx + slSide * (roadsideOffsetFor(chunk, 0.4) - 2.4), slHy + 5.3, slZ);
                     chunkGroup.add(slHead);
                     // Glowing bulb + sodium-halo sphere at night
@@ -32008,7 +32287,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Utility poles & drooping wires (residential/rural) — wooden pole
                 // + crossbar + two droop-shaped line segments per span.
                 if (chunk.biome === 'residential' || chunk.biome === 'rural') {
-                  var upMat = new T.MeshLambertMaterial({ color: 0x6a4a2e });
+                  var upMat = rrCreatePbrMat(T, { color: 0x6a4a2e });
                   var wireMat = new T.MeshBasicMaterial({ color: 0x1a1a1a });
                   var upSpacing = 12;
                   var upStarts = [];
@@ -32028,7 +32307,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }
                   // Draw wires between consecutive poles — a thin slightly-drooping
                   // cylinder approximates a catenary without per-chunk shader cost.
-                  var crowMat = new T.MeshLambertMaterial({ color: 0x0a0a10 });
+                  var crowMat = rrCreatePbrMat(T, { color: 0x0a0a10 });
                   for (var wi = 0; wi < upStarts.length - 1; wi++) {
                     var pA = upStarts[wi], pB = upStarts[wi + 1];
                     [-0.45, 0.45].forEach(function(attach) {
@@ -32053,7 +32332,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         crBody.rotation.y = furnRng() * Math.PI * 0.4 - 0.2;
                         chunkGroup.add(crBody);
                         // Tiny beak
-                        var crBeak = new T.Mesh(new T.ConeGeometry(0.025, 0.08, 4), new T.MeshLambertMaterial({ color: 0x4a3a20 }));
+                        var crBeak = new T.Mesh(new T.ConeGeometry(0.025, 0.08, 4), rrCreatePbrMat(T, { color: 0x4a3a20 }));
                         crBeak.rotation.z = -Math.PI / 2;
                         crBeak.position.set(pA.x + 0.12, crY + 0.16, crZ);
                         chunkGroup.add(crBeak);
@@ -32071,7 +32350,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var lkX = lkCx + lkSide * 28;
                   var lkR = 6 + furnRng() * 4;
                   // Shore ring
-                  var shoreMat = new T.MeshLambertMaterial({ color: 0x7a6644 });
+                  var shoreMat = rrCreatePbrMat(T, { color: 0x7a6644 });
                   var shore = new T.Mesh(new T.CircleGeometry(lkR + 1.1, 24), shoreMat);
                   shore.rotation.x = -Math.PI / 2;
                   shore.position.set(lkX, lkHy - 0.02, lkZ);
@@ -32086,7 +32365,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   water._basePhase = furnRng() * Math.PI * 2;
                   chunkGroup.add(water);
                   // A couple of dockside reeds as vertical accents
-                  var reedMat = new T.MeshLambertMaterial({ color: scn.weather === 'snow' ? 0xc4caca : 0x5a7a3a });
+                  var reedMat = rrCreatePbrMat(T, { color: scn.weather === 'snow' ? 0xc4caca : 0x5a7a3a });
                   for (var rdi = 0; rdi < 4; rdi++) {
                     var rdAng = rdi / 4 * Math.PI * 2 + furnRng() * 0.5;
                     var reed = new T.Mesh(new T.BoxGeometry(0.05, 0.9, 0.05), reedMat);
@@ -32100,8 +32379,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var bgZ = chunkWorldZ + CHUNK_SIZE / 2;
                   var bgCx = lookupCenterAtZ(bgZ);
                   var bgHy = lookupHeightAtZ(bgZ);
-                  var bridgeMat = new T.MeshLambertMaterial({ color: 0x9aa3ad });
-                  var bridgeShade = new T.MeshLambertMaterial({ color: 0x6f7882 });
+                  var bridgeMat = rrCreatePbrMat(T, { color: 0x9aa3ad });
+                  var bridgeShade = rrCreatePbrMat(T, { color: 0x6f7882 });
                   // Span deck — wide enough to clear a crossing road; thick slab
                   var deck = new T.Mesh(new T.BoxGeometry(20, 0.6, 4), bridgeMat);
                   deck.position.set(bgCx, bgHy + 5.0, bgZ);
@@ -32133,8 +32412,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var barnCx = lookupCenterAtZ(barnZ);
                   var barnHy = lookupHeightAtZ(barnZ);
                   var barnX = barnCx + barnSide * 12;
-                  var barnMat = new T.MeshLambertMaterial({ color: 0xa82828 });
-                  var barnRoofMat = new T.MeshLambertMaterial({ color: 0x3a2418 });
+                  var barnMat = rrCreatePbrMat(T, { color: 0xa82828 });
+                  var barnRoofMat = rrCreatePbrMat(T, { color: 0x3a2418 });
                   var barnBody = new T.Mesh(new T.BoxGeometry(3.5, 2.6, 4.5), barnMat);
                   barnBody.position.set(barnX, barnHy + 1.3, barnZ);
                   barnBody.castShadow = true;
@@ -32144,11 +32423,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   barnRoof.position.set(barnX, barnHy + 3.5, barnZ);
                   barnRoof.scale.set(1.4, 1, 1);
                   chunkGroup.add(barnRoof);
-                  var barnDoor = new T.Mesh(new T.PlaneGeometry(1.0, 1.6), new T.MeshLambertMaterial({ color: 0xf5f0e0 }));
+                  var barnDoor = new T.Mesh(new T.PlaneGeometry(1.0, 1.6), rrCreatePbrMat(T, { color: 0xf5f0e0 }));
                   barnDoor.position.set(barnX + (barnSide < 0 ? 1.76 : -1.76), barnHy + 0.8, barnZ);
                   barnDoor.rotation.y = barnSide < 0 ? -Math.PI / 2 : Math.PI / 2;
                   chunkGroup.add(barnDoor);
-                  var siloMat = new T.MeshLambertMaterial({ color: 0xbcc4cc });
+                  var siloMat = rrCreatePbrMat(T, { color: 0xbcc4cc });
                   var silo = new T.Mesh(new T.CylinderGeometry(0.9, 0.9, 4.5, 14), siloMat);
                   silo.position.set(barnX + barnSide * 2.8, barnHy + 2.25, barnZ - 1.2);
                   silo.castShadow = true;
@@ -32156,7 +32435,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var siloCap = new T.Mesh(new T.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), siloMat);
                   siloCap.position.set(barnX + barnSide * 2.8, barnHy + 4.5, barnZ - 1.2);
                   chunkGroup.add(siloCap);
-                  var hayMat = new T.MeshLambertMaterial({ color: 0xd4b564 });
+                  var hayMat = rrCreatePbrMat(T, { color: 0xd4b564 });
                   for (var hbi = 0; hbi < 2; hbi++) {
                     var hay = new T.Mesh(new T.CylinderGeometry(0.45, 0.45, 0.8, 10), hayMat);
                     hay.rotation.z = Math.PI / 2;
@@ -32181,7 +32460,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Fence lines along pasture-adjacent rural stretches.
                 // White picket-style posts every 2m on one side for ~half the chunk.
                 if (chunk.biome === 'rural' && furnRng() < 0.6) {
-                  var fnMat = new T.MeshLambertMaterial({ color: 0xe8e4d6 });
+                  var fnMat = rrCreatePbrMat(T, { color: 0xe8e4d6 });
                   var fnSide = furnRng() < 0.5 ? -1 : 1;
                   var fnStart = chunkWorldZ + 2;
                   var fnEnd = chunkWorldZ + CHUNK_SIZE / 2 + furnRng() * (CHUNK_SIZE / 2 - 4);
@@ -32217,7 +32496,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var slX = slCx + slSide * (roadHalfW + 1.5);
                   if (visualCrossStreetClearanceAt(slX, slZ, 0.8)) return;
                   // Post
-                  var postMat = new T.MeshLambertMaterial({ color: 0x808888 });
+                  var postMat = rrCreatePbrMat(T, { color: 0x808888 });
                   var post = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 2.4, 5), postMat);
                   post.position.set(slX, slHy + 1.2, slZ);
                   chunkGroup.add(post);
@@ -32253,7 +32532,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // Snow cap accumulated on top edge of the sign in snow
                     // weather — small white ledge that follows the panel width.
                     if (scn.weather === 'snow') {
-                      var slCapMat = new T.MeshLambertMaterial({ color: 0xf2f5f8 });
+                      var slCapMat = rrCreatePbrMat(T, { color: 0xf2f5f8 });
                       var slCap = new T.Mesh(new T.BoxGeometry(0.04, 0.08, 0.6), slCapMat);
                       slCap.position.set(slX, slHy + 2.66, slZ);
                       chunkGroup.add(slCap);
@@ -32263,7 +32542,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Driveways in residential/suburban — small asphalt pads cutting
                 // from the curb into the yard, at semi-regular intervals.
                 if (chunk.biome === 'residential' || chunk.biome === 'suburban') {
-                  var dwMat = new T.MeshLambertMaterial({ color: scn.weather === 'snow' ? 0x8090a0 : 0x444a50 });
+                  var dwMat = rrCreatePbrMat(T, { color: scn.weather === 'snow' ? 0x8090a0 : 0x444a50 });
                   var dwCount = chunk.biome === 'residential' ? 3 : 2;
                   for (var dwI = 0; dwI < dwCount; dwI++) {
                     var dwZ = chunkWorldZ + 4 + furnRng() * (CHUNK_SIZE - 8);
@@ -32282,8 +32561,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Mailboxes in residential/rural biomes — small box on a stick.
                 if (chunk.biome === 'residential' || chunk.biome === 'rural') {
                   var mbCount = chunk.biome === 'residential' ? 3 : 1;
-                  var mbBoxMat = new T.MeshLambertMaterial({ color: 0x9a8a72 });
-                  var mbPostMat = new T.MeshLambertMaterial({ color: 0x6a4a2a });
+                  var mbBoxMat = rrCreatePbrMat(T, { color: 0x9a8a72 });
+                  var mbPostMat = rrCreatePbrMat(T, { color: 0x6a4a2a });
                   for (var mbI = 0; mbI < mbCount; mbI++) {
                     var mbZ = chunkWorldZ + 4 + furnRng() * (CHUNK_SIZE - 8);
                     var mbSide = furnRng() < 0.5 ? -1 : 1;
@@ -32319,7 +32598,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // stayed matte even though the wipers were on.
               var roadMat = scn.weather === 'rain'
                 ? new T.MeshPhongMaterial({ vertexColors: true, specular: 0xa6c8ea, shininess: 82 })
-                : new T.MeshLambertMaterial({ vertexColors: true });
+                : rrCreatePbrMat(T, { vertexColors: true });
               // Snow: packed snow on the road, a shade darker than the banks (round 35: 0.8 of 0x8c9ba8...), so the edge reads.
               var asphaltBase = scn.weather === 'snow' ? [0x707c86, 0x64707b, 0x7b8690]
                               : scn.weather === 'rain' ? [0x1c2028, 0x141820, 0x222830, 0x181c24]
@@ -32482,7 +32761,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                               : scn.weather === 'rain' ? 0x6e5a40
                               : (chunk.biome === 'rural' || chunk.biome === 'residential') ? 0x9b8364
                               : 0x808288;
-                var shldMat = new T.MeshLambertMaterial({ color: shldColor });
+                var shldMat = rrCreatePbrMat(T, { color: shldColor });
                 var shldWidth = roadLayout.shoulderWidth;
                 [-1, 1].forEach(function(shldSide) {
                   var shldVerts = new Float32Array(ribbonRows * 2 * 3);
@@ -32552,8 +32831,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var sbRng = seededRandom(chunk.index * 60013 + 41);
                 var sbBaseColor = 0xf2f5f8;     // crisp top
                 var sbDirtyColor = 0xc8d0d4;    // road-spray-tinted base
-                var sbBaseMat = new T.MeshLambertMaterial({ color: sbBaseColor });
-                var sbDirtyMat = new T.MeshLambertMaterial({ color: sbDirtyColor });
+                var sbBaseMat = rrCreatePbrMat(T, { color: sbBaseColor });
+                var sbDirtyMat = rrCreatePbrMat(T, { color: sbDirtyColor });
                 for (var sbZ = chunkWorldZ + 1.2; sbZ < chunkWorldZ + CHUNK_SIZE - 1.2; sbZ += 1.7 + sbRng() * 0.6) {
                   // Skip near intersection so cross-street stays plowed open
                   if (chunk.hasIntersection && Math.abs((sbZ - chunkWorldZ) - chunk.intersectionY) < 4) continue;
@@ -32600,7 +32879,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var msHt = iw.spline ? iw.spline.heightAt(msZ - chunkWorldZ + ribbonChunkBaseY) : 0;
                   var msX = msWX + msSide * (roadHalfW + 1.6);
                   // Sign post
-                  var msPostMat = new T.MeshLambertMaterial({ color: 0x4b5563 });
+                  var msPostMat = rrCreatePbrMat(T, { color: 0x4b5563 });
                   var msPost = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.6, 6), msPostMat);
                   msPost.position.set(msX, msHt + 1.3, msZ);
                   chunkGroup.add(msPost);
@@ -32611,7 +32890,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var msIsDark = scn.time === 'night' || scn.weather === 'fog' || scn.id === 'dawn';
                   var msPanelMat = msIsDark
                     ? new T.MeshBasicMaterial({ color: 0xfde047 })
-                    : new T.MeshLambertMaterial({ color: 0xfde047 });
+                    : rrCreatePbrMat(T, { color: 0xfde047 });
                   var msPanel = new T.Mesh(new T.BoxGeometry(0.85, 0.85, 0.04), msPanelMat);
                   msPanel.rotation.z = Math.PI / 4;
                   // Shift panel toward the road (away from msSide) so the
@@ -32656,7 +32935,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   } catch (msErr) {}
                   // Snow accumulation on the top diamond corner — small wedge.
                   if (scn.weather === 'snow') {
-                    var msCapMat = new T.MeshLambertMaterial({ color: 0xf2f5f8 });
+                    var msCapMat = rrCreatePbrMat(T, { color: 0xf2f5f8 });
                     var msCap = new T.Mesh(new T.BoxGeometry(0.04, 0.18, 0.32), msCapMat);
                     msCap.position.set(msX, msHt + 3.02, msZ);
                     msCap.rotation.x = Math.PI / 4;
@@ -32685,14 +32964,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var wtHt = iw.spline ? iw.spline.heightAt(wtSampleY) : 0;
                   var wtZ = chunkWorldZ + wtLocalZ;
                   // Tower — tapered tall white cylinder
-                  var wtTowerMat = new T.MeshLambertMaterial({ color: 0xf3f4f6 });
+                  var wtTowerMat = rrCreatePbrMat(T, { color: 0xf3f4f6 });
                   var wtTowerH = 18;
                   var wtTower = new T.Mesh(new T.CylinderGeometry(0.35, 0.7, wtTowerH, 10), wtTowerMat);
                   wtTower.position.set(wtX, wtHt + wtTowerH / 2, wtZ);
                   wtTower.castShadow = true;
                   chunkGroup.add(wtTower);
                   // Nacelle (housing at the top — small horizontal box facing road)
-                  var wtNacelleMat = new T.MeshLambertMaterial({ color: 0xe5e7eb });
+                  var wtNacelleMat = rrCreatePbrMat(T, { color: 0xe5e7eb });
                   var wtNacelle = new T.Mesh(new T.BoxGeometry(2.2, 0.9, 1.0), wtNacelleMat);
                   wtNacelle.position.set(wtX, wtHt + wtTowerH + 0.45, wtZ);
                   // Rotate so the nacelle's long axis (rotor shaft) points toward the road
@@ -32706,7 +32985,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // chunk-seeded base angle so each turbine catches the wind
                   // differently. Blades extend in the plane perpendicular to
                   // the road (horizontal Z-axis spin plane from driver POV).
-                  var wtBladeMat = new T.MeshLambertMaterial({ color: 0xfafafa });
+                  var wtBladeMat = rrCreatePbrMat(T, { color: 0xfafafa });
                   var wtBaseRot = wtRng() * Math.PI * 2;
                   for (var wbi = 0; wbi < 3; wbi++) {
                     var wbAngle = wtBaseRot + (wbi / 3) * Math.PI * 2;
@@ -32758,7 +33037,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var rkHt = iw.spline ? iw.spline.heightAt(rkSampleY) : 0;
                   var rkSize = 0.3 + rkRng() * 0.5;
                   var rkColor = rkPalette[Math.floor(rkRng() * rkPalette.length)];
-                  var rkMat = new T.MeshLambertMaterial({ color: rkColor });
+                  var rkMat = rrCreatePbrMat(T, { color: rkColor });
                   // Sphere with non-uniform scale + slight rotation reads as a
                   // weathered glacial boulder rather than a gray ball.
                   var rkMesh = new T.Mesh(new T.SphereGeometry(rkSize, 7, 5), rkMat);
@@ -32788,7 +33067,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 if (!mmSkip) {
                   var mmX = mmWX + mmSide * (roadHalfW + 0.85);
                   // Green metal post (shorter than warning sign posts — knee-high)
-                  var mmPostMat = new T.MeshLambertMaterial({ color: 0x4b5563 });
+                  var mmPostMat = rrCreatePbrMat(T, { color: 0x4b5563 });
                   var mmPost = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 1.0, 5), mmPostMat);
                   mmPost.position.set(mmX, mmHt + 0.5, mmZ);
                   chunkGroup.add(mmPost);
@@ -32832,13 +33111,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (chunk.biome === 'rural' && !chunk.hasIntersection) {
                 var rpRng = seededRandom(chunk.index * 81799 + 5);
                 var rpDarkPath = scn.time === 'night' || scn.weather === 'fog' || scn.id === 'dawn';
-                var rpPostMat = new T.MeshLambertMaterial({ color: 0xf3f4f6 });
+                var rpPostMat = rrCreatePbrMat(T, { color: 0xf3f4f6 });
                 var rpAmberMat = rpDarkPath
                   ? new T.MeshBasicMaterial({ color: 0xfbbf24 })
-                  : new T.MeshLambertMaterial({ color: 0xfbbf24 });
+                  : rrCreatePbrMat(T, { color: 0xfbbf24 });
                 var rpRedMat = rpDarkPath
                   ? new T.MeshBasicMaterial({ color: 0xef4444 })
-                  : new T.MeshLambertMaterial({ color: 0xef4444 });
+                  : rrCreatePbrMat(T, { color: 0xef4444 });
                 for (var rpZ = chunkWorldZ + 2; rpZ < chunkWorldZ + CHUNK_SIZE - 2; rpZ += 12) {
                   var rpJitter = (rpRng() - 0.5) * 1.4;
                   var rpZj = rpZ + rpJitter;
@@ -32984,7 +33263,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 });
               } else if (chunk.isHighway) {
                 // Limited-access highway: raised center barrier plus dashed white lane dividers.
-                var medianMat = new T.MeshLambertMaterial({ color: 0xb8bec7 });
+                var medianMat = rrCreatePbrMat(T, { color: 0xb8bec7 });
                 for (var medZ = chunkWorldZ + 0.5; medZ < chunkWorldZ + CHUNK_SIZE - 0.5; medZ += 2.0) {
                   var medCtr = markCenterAtZ(medZ);
                   var medHt = iw.spline ? iw.spline.heightAt(medZ - chunkWorldZ + ribbonChunkBaseY) : 0;
@@ -33186,7 +33465,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   chunkGroup.add(rrGatePivot);
                   rrVisual.gates.push(rrGatePivot);
                   // Pole
-                  var cbPole = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 4.0, 6), new T.MeshLambertMaterial({ color: 0xd1d5db }));
+                  var cbPole = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 4.0, 6), rrCreatePbrMat(T, { color: 0xd1d5db }));
                   cbPole.position.set(cbWorldX, cbGroundHt + 2.0, cbWorldZ);
                   chunkGroup.add(cbPole);
                   // Crossbuck: two white boards in an X shape at ~45°. The boards rotate
@@ -33233,14 +33512,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var rrTrain = new T.Group();
                     rrTrain.rotation.y = rrHd;
                     var engine = new T.Mesh(new T.BoxGeometry(5.2, 1.6, 1.7),
-                      new T.MeshLambertMaterial({ color: 0x1f4f78 }));
+                      rrCreatePbrMat(T, { color: 0x1f4f78 }));
                     engine.position.y = 0.9; rrTrain.add(engine);
                     var cab = new T.Mesh(new T.BoxGeometry(1.6, 1.0, 1.55),
-                      new T.MeshLambertMaterial({ color: 0xf59e0b }));
+                      rrCreatePbrMat(T, { color: 0xf59e0b }));
                     cab.position.set(1.25, 1.9, 0); rrTrain.add(cab);
                     [-5.2, -10.4].forEach(function(carOff, trainCarIdx) {
                       var freight = new T.Mesh(new T.BoxGeometry(4.7, 1.7, 1.65),
-                        new T.MeshLambertMaterial({ color: trainCarIdx ? 0x7c3f24 : 0x3f6b42 }));
+                        rrCreatePbrMat(T, { color: trainCarIdx ? 0x7c3f24 : 0x3f6b42 }));
                       freight.position.set(carOff, 0.95, 0); rrTrain.add(freight);
                     });
                     rrTrain.visible = false;
@@ -33480,7 +33759,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (chunk.workZone) {
                 // Streamed taper closes the oncoming-side lane while keeping the
                 // player's right-hand lane open through the active work zone.
-                var wzConeOrange = new T.MeshLambertMaterial({ color: 0xf97316 });
+                var wzConeOrange = rrCreatePbrMat(T, { color: 0xf97316 });
                 var wzConeWhite = new T.MeshBasicMaterial({ color: 0xffffff });
                 for (var wzI = 0; wzI < 9; wzI++) {
                   var wzZ = chunkWorldZ + 3 + wzI * 3.1;
@@ -33515,10 +33794,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var wzFlagLat = (roadHalfW + 0.7) * wzFlagSpec.lateral;
                 var wzFlagX = wzFlagCtr + wzFlagLat * wzFlagPerpX;
                 var wzFlagWorldZ = wzFlagZ + wzFlagLat * wzFlagPerpZ;
-                var wzVest = new T.Mesh(new T.BoxGeometry(0.42, 0.9, 0.28), new T.MeshLambertMaterial({ color: 0xf97316 }));
+                var wzVest = new T.Mesh(new T.BoxGeometry(0.42, 0.9, 0.28), rrCreatePbrMat(T, { color: 0xf97316 }));
                 wzVest.position.set(wzFlagX, wzFlagHt + 0.85, wzFlagWorldZ);
                 chunkGroup.add(wzVest);
-                var wzHead = new T.Mesh(new T.SphereGeometry(0.17, 8, 6), new T.MeshLambertMaterial({ color: 0xd6a06f }));
+                var wzHead = new T.Mesh(new T.SphereGeometry(0.17, 8, 6), rrCreatePbrMat(T, { color: 0xd6a06f }));
                 wzHead.position.set(wzFlagX, wzFlagHt + 1.48, wzFlagWorldZ);
                 chunkGroup.add(wzHead);
                 var wzHelmet = new T.Mesh(new T.SphereGeometry(0.19, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ color: 0xfacc15 }));
@@ -33526,7 +33805,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 chunkGroup.add(wzHelmet);
                 var wzPaddleX = wzFlagX - wzFlagSpec.lateral * 0.42 * wzFlagPerpX;
                 var wzPaddleZ = wzFlagWorldZ - wzFlagSpec.lateral * 0.42 * wzFlagPerpZ;
-                var wzPaddlePole = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 1.15, 5), new T.MeshLambertMaterial({ color: 0x4b5563 }));
+                var wzPaddlePole = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 1.15, 5), rrCreatePbrMat(T, { color: 0x4b5563 }));
                 wzPaddlePole.position.set(wzPaddleX, wzFlagHt + 1.05, wzPaddleZ);
                 chunkGroup.add(wzPaddlePole);
                 var wzPaddleCanvas = document.createElement('canvas');
@@ -33789,7 +34068,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // same way a real asphalt bump does. Keep the bump length
                   // in world Z very short (0.6m) so driving over it reads
                   // as a brief jolt rather than a ramp.
-                  var slabMat = new T.MeshLambertMaterial({ color: 0x4a2f1b });
+                  var slabMat = rrCreatePbrMat(T, { color: 0x4a2f1b });
                   var slabBumpHd = bumpHeading;
                   var slabSpan = roadHalfW * 2 - 0.6;
                   var slabSegmentCount = Math.max(5, Math.ceil(slabSpan / 1.0));
@@ -33860,7 +34139,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // reads clearly. Short segments tracking the spline.
                 // Grass shoulder strip — mowed lighter green between curb and
                 // the wild grass/tree line. Short ribbon segments.
-                var shoulderMat = new T.MeshLambertMaterial({ color: scn.weather === 'snow' ? 0xd8dde4 : 0x4a8a3a });
+                var shoulderMat = rrCreatePbrMat(T, { color: scn.weather === 'snow' ? 0xd8dde4 : 0x4a8a3a });
                 var shOff = roadHalfW + 0.4;
                 // Same intersection-clearance pattern as the dashed stripes:
                 // skip a ±3.5m window around the cross-street so the grass
@@ -33892,7 +34171,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // around Y so the BoxGeometry's long axis follows the road tangent
                 // (not raw +Z). On curves this stops the curb from "stepping" off
                 // the road edge.
-                var curbMat = new T.MeshLambertMaterial({ color: 0xb8b8b0 });
+                var curbMat = rrCreatePbrMat(T, { color: 0xb8b8b0 });
                 var edgeOff = roadHalfW + 0.1; // just outside the ribbon edge
                 // Skip the curb across the intersection — otherwise the concrete
                 // strip runs through the cross-street like a sidewalk barrier.
@@ -33999,7 +34278,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 dustGeo.setIndex(new T.BufferAttribute(dustIdx, 1));
                 dustGeo.computeVertexNormals();
                 chunkGroup.add(new T.Mesh(dustGeo, dustMat));
-                var snowPileMat = new T.MeshLambertMaterial({ color: 0xf0f4f8 });
+                var snowPileMat = rrCreatePbrMat(T, { color: 0xf0f4f8 });
                 for (var sI = 0; sI < 5; sI++) {
                   var snSide = sI % 2 === 0 ? -1 : 1;
                   var snZ = chunkWorldZ + 3 + sI * 6 + weatherRng() * 2;
@@ -34017,7 +34296,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   chunkGroup.add(snCap);
                 }
                 // Patches of snow on grass between objects
-                var snowPatchMat = new T.MeshLambertMaterial({ color: 0xffffff });
+                var snowPatchMat = rrCreatePbrMat(T, { color: 0xffffff });
                 for (var spI = 0; spI < 6; spI++) {
                   var spSide = weatherRng() < 0.5 ? -1 : 1;
                   var spZ = chunkWorldZ + weatherRng() * CHUNK_SIZE;
@@ -34168,7 +34447,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var owTexture = rrSharedCanvasTexture(s3, T, 'oneWay:' + (owDir > 0 ? 1 : -1), owCanvas);
                     var owMaterial = new T.MeshBasicMaterial({ map: owTexture, side: T.DoubleSide });
                     [-1, 1].forEach(function(owSide) {
-                      var owPole = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 2.3, 6), new T.MeshLambertMaterial({ color: 0x666666 }));
+                      var owPole = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 2.3, 6), rrCreatePbrMat(T, { color: 0x666666 }));
                       owPole.position.set(owSide * 4.15, 1.15, 3.55);
                       crossGroup.add(owPole);
                       var owFace = new T.Mesh(new T.PlaneGeometry(1.55, 0.65), owMaterial);
@@ -34216,7 +34495,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   crossGroup.add(crossStopBar);
                 });
                 chunkGroup.add(crossGroup);
-                var sigPoleMat2 = new T.MeshLambertMaterial({ color: 0x555555 });
+                var sigPoleMat2 = rrCreatePbrMat(T, { color: 0x555555 });
                 var streamedControlType = chunk.signalType || (ci % 2 === 0 ? 'light' : 'stop');
                 var isTrafficLight = streamedControlType === 'light';
                 // All signal hardware (pole, mast arm, lights, ped signal, stop signs)
@@ -34264,7 +34543,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if (chunk.lanesPerDirection > 1 && sp.label === 'main_0') {
                       var arrowHousing = new T.Mesh(
                         new T.BoxGeometry(0.38, 0.38, 0.28),
-                        new T.MeshLambertMaterial({ color: 0x111115 })
+                        rrCreatePbrMat(T, { color: 0x111115 })
                       );
                       arrowHousing.position.set(sp.x - 0.42, 4.48, poleLocalZ);
                       crossGroup.add(arrowHousing);
@@ -34294,12 +34573,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }
                     // Housing: tall black box holding 3 lights
                     var housingH = 1.2, housingW = 0.38, housingD = 0.28;
-                    var sigHousing = new T.Mesh(new T.BoxGeometry(housingW, housingH, housingD), new T.MeshLambertMaterial({ color: 0x111115 }));
+                    var sigHousing = new T.Mesh(new T.BoxGeometry(housingW, housingH, housingD), rrCreatePbrMat(T, { color: 0x111115 }));
                     sigHousing.position.set(sp.x, 5.1, poleLocalZ);
                     crossGroup.add(sigHousing);
                     // Visor awnings over each light (tiny black rectangles jutting out)
                     [0.38, 0, -0.38].forEach(function(vy) {
-                      var visor = new T.Mesh(new T.BoxGeometry(0.42, 0.04, 0.12), new T.MeshLambertMaterial({ color: 0x080808 }));
+                      var visor = new T.Mesh(new T.BoxGeometry(0.42, 0.04, 0.12), rrCreatePbrMat(T, { color: 0x080808 }));
                       visor.position.set(sp.x, 5.1 + vy + 0.20, poleLocalZ + housingD / 2 + 0.06);
                       crossGroup.add(visor);
                     });
@@ -34369,7 +34648,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var headPole = new T.Mesh(new T.CylinderGeometry(0.07, 0.09, 4.9, 8), sigPoleMat2);
                     headPole.position.set(headSpec.x, 2.45, headSpec.z);
                     crossGroup.add(headPole);
-                    var postHousingMat = new T.MeshLambertMaterial({ color: 0x111115 });
+                    var postHousingMat = rrCreatePbrMat(T, { color: 0x111115 });
                     var postHousing = new T.Mesh(new T.BoxGeometry(0.38, 1.2, 0.28), postHousingMat);
                     postHousing.position.set(headSpec.x, 4.35, headSpec.z);
                     if (headSpec.faceNX) postHousing.rotation.y = Math.PI / 2;
@@ -34440,7 +34719,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // the left and a raised hand (orange) on the right — so the
                   // student immediately recognizes the fixture even at distance.
                   var pedSigGeo = new T.BoxGeometry(0.36, 0.32, 0.18);
-                  var pedSigBox = new T.Mesh(pedSigGeo, new T.MeshLambertMaterial({ color: 0x111115 }));
+                  var pedSigBox = new T.Mesh(pedSigGeo, rrCreatePbrMat(T, { color: 0x111115 }));
                   pedSigBox.position.set(poleLocalX, 3.2, poleLocalZ);
                   crossGroup.add(pedSigBox);
                   try {
@@ -34572,10 +34851,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
                 if (streamedControlType === 'flagger') {
                   // Certified flagger and STOP/SLOW paddle for the temporary control.
-                  var flaggerBody = new T.Mesh(new T.BoxGeometry(0.45, 1.0, 0.3), new T.MeshLambertMaterial({ color: 0xf97316 }));
+                  var flaggerBody = new T.Mesh(new T.BoxGeometry(0.45, 1.0, 0.3), rrCreatePbrMat(T, { color: 0xf97316 }));
                   flaggerBody.position.set(3.9, 0.85, -3.2);
                   crossGroup.add(flaggerBody);
-                  var flaggerHead = new T.Mesh(new T.SphereGeometry(0.18, 8, 6), new T.MeshLambertMaterial({ color: 0xd6a06f }));
+                  var flaggerHead = new T.Mesh(new T.SphereGeometry(0.18, 8, 6), rrCreatePbrMat(T, { color: 0xd6a06f }));
                   flaggerHead.position.set(3.9, 1.55, -3.2);
                   crossGroup.add(flaggerHead);
                   var flaggerHelmet = new T.Mesh(new T.SphereGeometry(0.20, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ color: 0xfacc15 }));
@@ -35783,6 +36062,52 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           gfx.fillText(avgMpg > 0 && avgMpg < 999 ? avgMpg.toFixed(1) : '—', W / 2, H - 40);
           gfx.fillStyle = '#94a3b8'; gfx.font = '10px system-ui';
           gfx.fillText(veh.type === 'electric' ? 'MPGe AVG' : 'MPG AVG', W / 2, H - 22);
+          }
+
+          // ── Live Tire Grip / Friction-Circle & Axle Load Transfer HUD ──
+          if (!hudCompact && car._axleLoad) {
+            var al = car._axleLoad;
+            var fcR = 26;
+            var fcX = W - 164;
+            var fcY = H - 52;
+            gfx.save();
+            // Outer glass bezel
+            gfx.fillStyle = 'rgba(15,23,42,0.82)';
+            gfx.beginPath(); gfx.arc(fcX, fcY, fcR + 5, 0, Math.PI * 2); gfx.fill();
+            // Grip limit boundary ring (100% mu*g)
+            var gripPct = Math.min(1.35, al.gripUsage || 0);
+            var ringCol = gripPct >= 0.95 ? '#ef4444' : gripPct >= 0.70 ? '#f59e0b' : '#22c55e';
+            gfx.strokeStyle = ringCol; gfx.lineWidth = 2;
+            gfx.beginPath(); gfx.arc(fcX, fcY, fcR, 0, Math.PI * 2); gfx.stroke();
+            // Inner 50% ring & crosshairs
+            gfx.strokeStyle = 'rgba(148,163,184,0.35)'; gfx.lineWidth = 1;
+            gfx.beginPath(); gfx.arc(fcX, fcY, fcR * 0.5, 0, Math.PI * 2); gfx.stroke();
+            gfx.beginPath();
+            gfx.moveTo(fcX - fcR, fcY); gfx.lineTo(fcX + fcR, fcY);
+            gfx.moveTo(fcX, fcY - fcR); gfx.lineTo(fcX, fcY + fcR);
+            gfx.stroke();
+            // Live G-force vector dot (X = lateral, Y = -longitudinal so braking pushes forward/top)
+            var dotScale = fcR * 0.92;
+            var gxDot = Math.max(-fcR, Math.min(fcR, (al.ayNorm || 0) * dotScale));
+            var gyDot = Math.max(-fcR, Math.min(fcR, -(al.axNorm || 0) * dotScale));
+            gfx.strokeStyle = ringCol; gfx.lineWidth = 1.6;
+            gfx.beginPath(); gfx.moveTo(fcX, fcY); gfx.lineTo(fcX + gxDot, fcY + gyDot); gfx.stroke();
+            gfx.fillStyle = ringCol;
+            gfx.beginPath(); gfx.arc(fcX + gxDot, fcY + gyDot, 3.8, 0, Math.PI * 2); gfx.fill();
+            // Front / Rear axle load transfer bars next to friction circle
+            var barX = fcX + fcR + 10;
+            var barH = 38;
+            var fShare = Math.max(0.1, Math.min(0.9, al.frontShare || 0.52));
+            gfx.fillStyle = 'rgba(15,23,42,0.82)';
+            gfx.fillRect(barX - 2, fcY - barH / 2 - 2, 14, barH + 4);
+            gfx.fillStyle = '#38bdf8';
+            gfx.fillRect(barX, fcY - barH / 2, 10, barH * fShare);
+            gfx.fillStyle = '#f59e0b';
+            gfx.fillRect(barX, fcY - barH / 2 + barH * fShare, 10, barH * (1 - fShare));
+            gfx.fillStyle = '#cbd5e1'; gfx.font = 'bold 9px system-ui'; gfx.textAlign = 'center';
+            gfx.fillText('GRIP ' + Math.round(Math.min(100, gripPct * 100)) + '%', fcX, fcY + fcR + 13);
+            gfx.fillText('F/R', barX + 5, fcY + fcR + 13);
+            gfx.restore();
           }
 
           // ── Fuel gauge — vertical bar on the right side of MPG readout ──
@@ -37555,6 +37880,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           loopDisposed = true;
           drivingRef.current = false;
           keysRef.current = {};
+          if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onDriveVis);
           if (animRef.current) cancelAnimationFrame(animRef.current);
           animRef.current = null;
           window.removeEventListener('resize', onResize);
@@ -37857,7 +38183,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('button', { type: 'button',
               onClick: function() { updMulti({ tourCompleted: true, tourStep: 0, view: 'menu' }); },
-              style: { marginTop: '16px', padding: '6px 10px', borderRadius: '5px', border: 'none', background: 'transparent', color: '#cbd5e1', fontSize: '11px', cursor: 'pointer', textDecoration: 'underline' }
+              style: { marginTop: '16px', padding: '6px 10px', borderRadius: '5px', border: 'none', background: 'transparent', color: '#cbd5e1', fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline' }
             }, __alloT('stem.roadready.skip_tour', 'Skip tour'))
           )
         );
@@ -37951,7 +38277,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               h('h2', { style: { fontSize: '26px', fontWeight: 900, marginBottom: '4px', color: 'var(--allo-stem-text, #e2e8f0)', letterSpacing: '-0.02em' } }, 'RoadReady'),
               h('div', { style: { fontSize: '13px', color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 600 } }, __alloT('stem.roadready.driver_s_ed_automotive_science_maine_e', "Driver's Ed & Automotive Science — Maine edition")),
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-violet, #a78bfa)', marginTop: '4px' } }, __alloT('stem.roadready.learn_the_physics_pass_the_test_drive_', "Learn the physics. Pass the test. Drive safer.")),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-violet, #a78bfa)', marginTop: '4px' } }, __alloT('stem.roadready.learn_the_physics_pass_the_test_drive_', "Learn the physics. Pass the test. Drive safer.")),
               h('div', { className: 'rr-physics-strip' },
                 h('div', { className: 'rr-physics-head' },
                   h('span', { className: 'rr-physics-title' }, __alloT('stem.roadready.stopping_ref_title', 'Stopping Distance Physics Reference')),
@@ -38003,9 +38329,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             },
               h('div', { style: { fontSize: '28px', flexShrink: 0, lineHeight: 1 } }, '💬'),
               h('div', { style: { flex: 1 } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '4px' } }, __alloT('stem.roadready.today_s_driving_thought', "Today's Driving Thought")),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '4px' } }, __alloT('stem.roadready.today_s_driving_thought', "Today's Driving Thought")),
                 h('div', { style: { fontSize: '13px', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: '1.5', fontStyle: 'italic', marginBottom: '4px' } }, '"' + q.t + '"'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', textAlign: 'right' } }, '— ' + q.a)
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', textAlign: 'right' } }, '— ' + q.a)
               )
             );
           })(),
@@ -38036,10 +38362,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               : __alloT('stem.roadready.next_continue_learning', 'Continue learning');
             return h('section', { 'aria-label': __alloT('stem.roadready.a11y_recommended_next_step', 'Recommended next step'), style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--rr-cyan, #22d3ee)', borderRadius: '12px', padding: '14px 16px', marginBottom: '14px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' } },
               h('div', { style: { flex: '1 1 320px', minWidth: 0 } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' } }, eyebrow),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' } }, eyebrow),
                 h('div', { style: { fontSize: '15px', fontWeight: 850, marginBottom: '3px' } }, copy.title),
-                h('div', { style: { fontSize: '11px', lineHeight: 1.5, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, copy.detail),
-                step.kind === 'coach' ? h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '4px', fontStyle: 'italic' } }, (step.evidenceCount === 1 ? __alloT('stem.roadready.next_seen_one', 'Seen {n} time on your last drive.') : __alloT('stem.roadready.next_seen_n_times', 'Seen {n} times on your last drive.')).replace('{n}', String(step.evidenceCount))) : null
+                h('div', { style: { fontSize: '0.75rem', lineHeight: 1.5, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, copy.detail),
+                step.kind === 'coach' ? h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '4px', fontStyle: 'italic' } }, (step.evidenceCount === 1 ? __alloT('stem.roadready.next_seen_one', 'Seen {n} time on your last drive.') : __alloT('stem.roadready.next_seen_n_times', 'Seen {n} times on your last drive.')).replace('{n}', String(step.evidenceCount))) : null
               ),
               h('button', { type: 'button', onClick: go, style: { minHeight: '42px', padding: '10px 18px', borderRadius: '9px', border: 'none', background: 'var(--rr-cyan, #22d3ee)', color: 'var(--rr-cyan-ink, #ffffff)', fontSize: '12px', fontWeight: 900, cursor: 'pointer' } }, cta)
             );
@@ -38067,7 +38393,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', null,
               h('div', { style: { fontSize: '16px', fontWeight: 900 } }, __alloT('stem.roadready.free_explore', 'Free Explore')),
               h('div', { style: { fontSize: '12px', color: 'var(--rr-violet, #a78bfa)', marginTop: '2px' } }, __alloT('stem.roadready.open_sandbox_no_objectives_toggle_weat', 'Open sandbox. No objectives. Toggle weather, time, traffic live. Practice anything. Earn achievements.')),
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-violet, #a78bfa)', marginTop: '4px' } }, __alloT('stem.roadready.achievements_earned_count', '{n}/{m} achievements earned').replace('{n}', String(Object.keys(earnedBadges).length)).replace('{m}', String(ACHIEVEMENTS.length)))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-violet, #a78bfa)', marginTop: '4px' } }, __alloT('stem.roadready.achievements_earned_count', '{n}/{m} achievements earned').replace('{n}', String(Object.keys(earnedBadges).length)).replace('{m}', String(ACHIEVEMENTS.length)))
             )
           ),
           // ── Tool catalog, grouped by learner goal ──
@@ -38093,7 +38419,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('section', { key: goalId, 'aria-labelledby': headingId, style: { marginBottom: '18px' } },
                   h('div', { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px', marginBottom: '8px', paddingBottom: '4px', borderBottom: '1px solid var(--allo-stem-border, #334155)' } },
                     h('h3', { id: headingId, style: { margin: 0, fontSize: '13px', fontWeight: 900, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--rr-cyan, #22d3ee)' } }, goal.icon + ' ' + goal.label),
-                    h('span', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, list.length)
+                    h('span', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, list.length)
                   ),
                   h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 200px), 1fr))', gap: '10px' } },
                     list.map(function(f) {
@@ -38107,10 +38433,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         h('span', { 'aria-hidden': 'true', style: { fontSize: '22px', lineHeight: 1, flexShrink: 0 } }, f.icon),
                         h('span', { style: { minWidth: 0 } },
                           h('span', { style: { display: 'block', fontSize: '13px', fontWeight: 800, lineHeight: 1.25 } }, f.name),
-                          h('span', { style: { display: 'block', fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '3px', lineHeight: 1.4 } }, f.desc),
-                          note ? h('span', { style: { display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', marginTop: '4px' } }, note) : null
+                          h('span', { style: { display: 'block', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '3px', lineHeight: 1.4 } }, f.desc),
+                          note ? h('span', { style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', marginTop: '4px' } }, note) : null
                         ),
-                        f.view === 'dailyChallenge' && streak >= 3 ? h('span', { style: { position: 'absolute', top: '6px', right: '6px', background: 'var(--rr-red, #fca5a5)', color: '#0f172a', borderRadius: '10px', padding: '2px 6px', fontSize: '11px', fontWeight: 900 } }, '🔥 ' + streak) : null
+                        f.view === 'dailyChallenge' && streak >= 3 ? h('span', { style: { position: 'absolute', top: '6px', right: '6px', background: 'var(--rr-red, #fca5a5)', color: '#0f172a', borderRadius: '10px', padding: '2px 6px', fontSize: '0.75rem', fontWeight: 900 } }, '🔥 ' + streak) : null
                       );
                     })
                   )
@@ -38124,10 +38450,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             );
           })(),
-          // Maine facts strip
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.maine_state_rules_at_a_glance', '🌲 Maine state rules at a glance')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
+          // Maine facts strip (progressive disclosure)
+          h('details', { 'data-roadready-maine-facts': 'true', style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '12px 14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
+            h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase' } },
+              h('span', null, __alloT('stem.roadready.maine_state_rules_at_a_glance', '🌲 Maine state rules at a glance') + ' (7 rules)'),
+              h('span', { style: { fontSize: '0.75rem', opacity: 0.85 } }, '▾')
+            ),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginTop: '10px' } },
               h('div', null, __alloT('stem.roadready.permit_age', '• Permit age: '), h('b', null, MAINE_RULES.permitAge)),
               h('div', null, __alloT('stem.roadready.supervised_hours', '• Supervised hours: '), h('b', null, MAINE_RULES.supervisedHours)),
               h('div', null, __alloT('stem.roadready.bac_limit_21', '• BAC limit (21+): '), h('b', null, '0.08%')),
@@ -38137,14 +38466,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', null, __alloT('stem.roadready.child_passengers', '• Child passengers: '), h('b', null, __alloT('stem.roadready.maine_2081_age_weight_height', '§2081 age/weight/height rules')))
             )
           ),
-          // ── Progress Dashboard (compact summary) ──
-          h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0f172a, #1e1b4b)', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' } },
-              h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#fff' } }, __alloT('stem.roadready.your_progress', '📊 Your Progress')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, (d.totalDrives || 0) + ' drives · ' + Object.keys(scenariosDriven).length + '/' + SCENARIOS.length + ' scenarios')
+          // ── Progress Dashboard (compact summary, progressive disclosure) ──
+          h('details', { 'data-roadready-progress-summary': 'true', className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0f172a, #1e1b4b)', borderRadius: '12px', padding: '12px 14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
+            h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+              h('span', { style: { fontSize: '12px', fontWeight: 800, color: '#fff' } }, __alloT('stem.roadready.your_progress', '📊 Your Progress')),
+              h('span', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, (d.totalDrives || 0) + ' drives · ' + Object.keys(scenariosDriven).length + '/' + SCENARIOS.length + ' scenarios ▾')
             ),
             // Progress bars
-            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px', marginTop: '10px' } },
               // Scenarios explored
               (function() {
                 // Derive from SCENARIOS.length (a hardcoded /14 silently desyncs
@@ -38156,7 +38485,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('div', { style: { height: '100%', background: '#22d3ee', borderRadius: '2px', width: pct + '%', transition: 'width 0.8s ease-out' } })
                   ),
                   h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)' } }, h(CountUp, { value: pct, suffix: '%' })),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.scenarios', 'Scenarios'))
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.scenarios', 'Scenarios'))
                 );
               })(),
               // Achievements
@@ -38167,7 +38496,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('div', { style: { height: '100%', background: '#fbbf24', borderRadius: '2px', width: pct + '%', transition: 'width 0.8s ease-out' } })
                   ),
                   h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)' } }, h(CountUp, { value: pct, suffix: '%' })),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.badges', 'Badges'))
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.badges', 'Badges'))
                 );
               })(),
               // Permit readiness (based on last permit score)
@@ -38180,7 +38509,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('div', { style: { height: '100%', background: pct >= 80 ? '#4ade80' : '#f59e0b', borderRadius: '2px', width: pct + '%' } })
                   ),
                   h('div', { style: { fontSize: '14px', fontWeight: 800, color: pct >= 80 ? '#4ade80' : '#f59e0b' } }, pct ? pct + '%' : '—'),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.permit', 'Permit'))
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.permit', 'Permit'))
                 );
               })(),
               // Best safety score
@@ -38195,7 +38524,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('div', { style: { height: '100%', background: best >= 80 ? '#4ade80' : '#f59e0b', borderRadius: '2px', width: best + '%' } })
                   ),
                   h('div', { style: { fontSize: '14px', fontWeight: 800, color: best >= 80 ? '#4ade80' : '#f59e0b' } }, best || '—'),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.safety', 'Safety'))
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.safety', 'Safety'))
                 );
               })()
             )
@@ -38212,8 +38541,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             className: 'rr-dk', style: { width: '100%', background: 'linear-gradient(135deg, #78350f, #0f172a)', borderRadius: '12px', padding: '14px', border: '1px solid #fbbf24', marginBottom: '12px', cursor: 'pointer', textAlign: 'left', color: '#fff' }
           },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase' } }, __alloT('stem.roadready.achievements', '🏆 Achievements')),
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)' } }, Object.keys(earnedBadges).length + ' / ' + ACHIEVEMENTS.length + ' →')
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase' } }, __alloT('stem.roadready.achievements', '🏆 Achievements')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)' } }, Object.keys(earnedBadges).length + ' / ' + ACHIEVEMENTS.length + ' →')
             ),
             // Preview strip of most-recent 10 earned + a few unearned
             h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
@@ -38234,7 +38563,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           // Stats
-          drivingStats ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+          drivingStats ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
             // Every field is optional: an interrupted drive, or a project file
             // saved by an older version, can leave any of them unset, and raw
             // concatenation printed "undefined" straight to the learner. Show
@@ -38271,7 +38600,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
               }),
               h('span', null, __alloT('stem.roadready.reduced_motion', 'Reduced motion')),
-              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px' } }, __alloT('stem.roadready.stops_cloud_drift_camera_bob_and_skid_', '— stops cloud drift, camera bob, and skid-shake'))
+              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem' } }, __alloT('stem.roadready.stops_cloud_drift_camera_bob_and_skid_', '— stops cloud drift, camera bob, and skid-shake'))
             ),
             h('label', { style: { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', cursor: 'pointer', marginBottom: '8px' } },
               h('input', { type: 'checkbox', checked: !!calmDriveRef.current,
@@ -38291,14 +38620,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
               }),
               h('span', null, __alloT('stem.roadready.calm_drive', 'Calm Drive')),
-              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px' } }, __alloT('stem.roadready.quieter_engine_and_ambient_layers_no', '— quieter engine/ambient layers; no celebration bursts; safety cues stay on'))
+              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem' } }, __alloT('stem.roadready.quieter_engine_and_ambient_layers_no', '— quieter engine/ambient layers; no celebration bursts; safety cues stay on'))
             ),
             h('label', { style: { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', cursor: 'pointer', marginBottom: '8px' } },
               h('input', { type: 'checkbox', checked: d.instructorVoice !== false, 'data-rr-instructor-voice': 'true',
                 onChange: function(e) { setInstructorVoice(!!e.target.checked); }
               }),
               h('span', null, __alloT('stem.roadready.instructor_voice', '🗣️ Instructor voice')),
-              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px' } }, __alloT('stem.roadready.instructor_voice_hint', '— reads driving tips and warnings aloud; the on-screen messages stay'))
+              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem' } }, __alloT('stem.roadready.instructor_voice_hint', '— reads driving tips and warnings aloud; the on-screen messages stay'))
             ),
             h('label', { style: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', color: 'var(--allo-stem-text, #cbd5e1)', fontSize: '12px', flexWrap: 'wrap' } },
               h('span', { style: { minWidth: '86px', fontWeight: 800 } }, 'Driving HUD'),
@@ -38317,7 +38646,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('label', { style: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', color: 'var(--allo-stem-text, #cbd5e1)', fontSize: '12px', cursor: 'pointer' } },
               h('input', { type: 'checkbox', checked: d.realMirrors !== false, onChange: function(e) { upd('realMirrors', e.target.checked); } }),
-              h('span', null, 'Real scene mirrors ', h('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '11px' } }, '— turn off for a lower-cost schematic view'))
+              h('span', null, 'Real scene mirrors ', h('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem' } }, '— turn off for a lower-cost schematic view'))
             ),
             // Graphics level: Auto = device profile + frame-time governor (RR_GFX_LEVELS).
             h('label', { style: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px', color: 'var(--allo-stem-text, #cbd5e1)', fontSize: '12px', flexWrap: 'wrap' } },
@@ -38329,7 +38658,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('option', { value: 'low' }, __alloT('stem.roadready.gfx_level_low', 'Low'))
               )
             ),
-            h('div', { id: 'rr-gfx-quality-note', 'data-rr-gfx-note': 'true', style: { marginBottom: '8px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '11px', lineHeight: 1.45 } },
+            h('div', { id: 'rr-gfx-quality-note', 'data-rr-gfx-note': 'true', style: { marginBottom: '8px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', lineHeight: 1.45 } },
               __alloT('stem.roadready.gfx_hint', 'Lower levels run more smoothly on slower computers. The road and the rules stay the same.'), ' ',
               h('span', { 'data-rr-gfx-status': 'true' }, rrGfxStatusLine(d.gfxQuality, rrGfxReadDevice(), null))
             ),
@@ -38341,14 +38670,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
               }),
               h('span', null, __alloT('stem.roadready.ride_along_mode', '🎧 Ride-Along mode')),
-              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px' } }, __alloT('stem.roadready.ride_along_automatic_scope', '— automatic steering, braking, and narration on road scenarios; parking and roundabout courses stay hands-on'))
+              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem' } }, __alloT('stem.roadready.ride_along_automatic_scope', '— automatic steering, braking, and narration on road scenarios; parking and roundabout courses stay hands-on'))
             ),
             aiHintsEnabled && callGemini && h('label', { style: { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', cursor: 'pointer', marginTop: '8px' } },
               h('input', { type: 'checkbox', checked: !!d.coachMode,
                 onChange: function(e) { upd('coachMode', e.target.checked); }
               }),
               h('span', null, __alloT('stem.roadready.coach_mode', '🧑‍🏫 Coach Mode')),
-              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px' } }, __alloT('stem.roadready.a_calm_ai_coach_gives_one_specific_tip', '— a calm AI coach gives one specific tip every ~30s during drives'))
+              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem' } }, __alloT('stem.roadready.a_calm_ai_coach_gives_one_specific_tip', '— a calm AI coach gives one specific tip every ~30s during drives'))
             )
           ),
           // ── Progress Save/Load panel ──
@@ -38357,7 +38686,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // School Box and a home install — no account required (zero-PII by design).
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '12px' } },
             h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', marginBottom: '8px' } }, __alloT('stem.roadready.progress', '💾 Progress')),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px', lineHeight: '1.5' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px', lineHeight: '1.5' } },
               __alloT('stem.roadready.save_progress_about', 'Save a file of your progress. Load it on another device to pick up where you left off. No account needed.')),
             h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
               h('button', { type: 'button',
@@ -38412,8 +38741,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var url = URL.createObjectURL(blob);
                     var stamp = localDayKey();
                     var a = document.createElement('a');
-                    a.href = url; a.download = 'roadready_progress_' + stamp + '.json'; a.click();
-                    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                    var _okD = false; try { a.href = url; a.download = 'roadready_progress_' + stamp + '.json'; a.click(); _okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
                     addToast('💾 Progress saved');
                   } catch (saveErr) {
                     addToast('Save failed: ' + (saveErr && saveErr.message ? saveErr.message : 'unknown'));
@@ -38458,8 +38786,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     var url = URL.createObjectURL(blob);
                     var stamp = localDayKey();
                     var a = document.createElement('a');
-                    a.href = url; a.download = 'roadready_journal_' + stamp + '.md'; a.click();
-                    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                    var _okD = false; try { a.href = url; a.download = 'roadready_journal_' + stamp + '.md'; a.click(); _okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
                     addToast('📓 Journal exported');
                   } catch (jErr) {
                     addToast('Export failed.');
@@ -38473,7 +38800,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('input', {
                   id: 'rr-load-progress-file', type: 'file', accept: 'application/json,.json',
                   'aria-label': __alloT('stem.roadready.load_progress_file', 'Load RoadReady progress file'),
-                  style: { display: 'block', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', fontSize: '11px', color: 'inherit', cursor: 'pointer' },
+                  style: { display: 'block', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', fontSize: '0.75rem', color: 'inherit', cursor: 'pointer' },
                   onChange: function(e) {
                     var file = e.target.files && e.target.files[0];
                     if (!file) return;
@@ -38511,14 +38838,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               )
             ),
-            h('p', { id: 'rr-save-kept-note', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '8px 0 0', lineHeight: '1.5' } },
+            h('p', { id: 'rr-save-kept-note', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '8px 0 0', lineHeight: '1.5' } },
               !rrStorageKeeps ? __alloT('stem.roadready.save_not_kept_blocked', 'This browser is not letting Road Ready keep your progress on this device. When you close the page, it is gone. Use Save Progress to keep it in a file.')
               : (typeof window !== 'undefined' && window.__alloStemSavesRoadReady === true)
                 ? __alloT('stem.roadready.save_kept_on_device', 'This device keeps your progress and settings by itself: badges, drive counts, logbook scores and your display choices. It does not keep your name, plate or dates. Those are only in the file you save.')
                 : __alloT('stem.roadready.save_kept_permit_only', 'This device keeps your permit practice and parking scores by itself. It does not keep badges, drives, the logbook or settings after you close the page. Save a file to keep them.')),
-            rrStorageKeeps ? h('p', { id: 'rr-save-private-note', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '4px 0 0', lineHeight: '1.5' } },
+            rrStorageKeeps ? h('p', { id: 'rr-save-private-note', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '4px 0 0', lineHeight: '1.5' } },
               __alloT('stem.roadready.save_private_window_note', 'In a private or guest window, all of this is gone when you close the window.')) : null,
-            h('p', { id: 'rr-save-privacy-note', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '8px 0 0', lineHeight: '1.5' } },
+            h('p', { id: 'rr-save-privacy-note', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '8px 0 0', lineHeight: '1.5' } },
               __alloT('stem.roadready.save_privacy_note', 'This file includes the name and dates you typed. Keep it private.')),
             // Shared devices: the next student should not see the last student's name,
             // pledge, dates and logbook. Two steps (ask, then confirm), all real buttons.
@@ -38537,7 +38864,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     style: { minHeight: '36px', padding: '8px 14px', borderRadius: '8px', border: '1px solid #64748b', background: 'transparent', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' } }, __alloT('stem.roadready.start_fresh_no', 'Keep my progress'))
                 )
               ),
-              h('div', { id: 'rr-start-fresh-hint', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '6px', lineHeight: '1.5' } },
+              h('div', { id: 'rr-start-fresh-hint', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '6px', lineHeight: '1.5' } },
                 __alloT('stem.roadready.start_fresh_hint', 'On a shared device, use Start fresh before the next student.'))
             )
           )
@@ -38557,16 +38884,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '🌎'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900, marginBottom: '4px' } }, __alloT('stem.roadready.free_explore_2', 'Free Explore')),
             h('div', { style: { fontSize: '12px', color: '#c4b5fd' } }, __alloT('stem.roadready.no_timer_no_score_pressure_just_drive_', 'No timer. No score pressure. Just drive, explore, and learn at your own pace.')),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, __alloT('stem.roadready.all_conditions_are_changeable_mid_driv', 'All conditions are changeable mid-drive via the toolbar.'))
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, __alloT('stem.roadready.all_conditions_are_changeable_mid_driv', 'All conditions are changeable mid-drive via the toolbar.'))
           ),
           // Vehicle
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.vehicle', 'Vehicle')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.vehicle', 'Vehicle')),
             h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
               VEHICLES.map(function(v) {
                 var sel = v.id === selectedVehicle;
                 return h('button', { key: v.id, type: 'button', onClick: function() { upd('vehicle', v.id); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } },
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } },
                   v.icon + ' ' + v.name);
               })
             )
@@ -38575,28 +38902,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' } },
             // Map type
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.road_type', 'Road Type')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.road_type', 'Road Type')),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
                 [['residential','🏘️ Residential'],['suburban','🏙️ Suburban'],['highway','🛣️ Highway'],['rural','🌲 Rural'],['roundabout','🔄 Roundabout']].map(function(m) {
                   var sel = m[0] === feMap;
                   return h('button', { key: m[0], type: 'button', onClick: function() { upd('feMap', m[0]); },
-                    'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700, textAlign: 'left' } }, m[1]);
+                    'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, textAlign: 'left' } }, m[1]);
                 })
               )
             ),
             // Right column: weather + time + traffic
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
               h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.weather', 'Weather')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.weather', 'Weather')),
                 h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
                   [['clear','☀️'],['rain','🌧️'],['snow','❄️'],['fog','🌫️']].map(function(w) {
                     var sel = w[0] === feWeather;
                     return h('button', { key: w[0], type: 'button', onClick: function() { upd('feWeather', w[0]); },
-                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, w[1]);
+                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, w[1]);
                   })
                 ),
                 // Dynamic weather toggle — schedules realistic weather chains during the drive.
-                h('label', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginTop: '8px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', cursor: 'pointer' } },
+                h('label', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginTop: '8px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', cursor: 'pointer' } },
                   h('input', { type: 'checkbox', checked: !!d.dynamicWeather,
                     onChange: function(e) { upd('dynamicWeather', e.target.checked); }
                   }),
@@ -38604,22 +38931,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               ),
               h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.time', 'Time')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.time', 'Time')),
                 h('div', { style: { display: 'flex', gap: '4px' } },
                   [['day','☀️ Day'],['night','🌙 Night']].map(function(_rrItem) {
                     var sel = _rrItem[0] === feTime;
                     return h('button', { key: _rrItem[0], type: 'button', onClick: function() { upd('feTime', _rrItem[0]); },
-                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
+                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, _rrItem[1]);
                   })
                 )
               ),
               h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.traffic', 'Traffic')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.traffic', 'Traffic')),
                 h('div', { style: { display: 'flex', gap: '4px' } },
                   [['light','🚗 Light'],['medium','🚗🚗 Medium'],['heavy','🚗🚗🚗 Heavy']].map(function(_rrItem) {
                     var sel = _rrItem[0] === feTraffic;
                     return h('button', { key: _rrItem[0], type: 'button', onClick: function() { upd('feTraffic', _rrItem[0]); },
-                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
+                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, _rrItem[1]);
                   })
                 )
               )
@@ -38629,19 +38956,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Optional: attach a curated multi-stop trip. The quest system will auto-target
           // each landmark in order and issue a completion badge at the end.
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.road_trip_optional', '🗺️ Road Trip (optional)')),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } }, __alloT('stem.roadready.pick_a_curated_chain_of_stops_or_leave', 'Pick a curated chain of stops, or leave blank for open exploration.')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.road_trip_optional', '🗺️ Road Trip (optional)')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } }, __alloT('stem.roadready.pick_a_curated_chain_of_stops_or_leave', 'Pick a curated chain of stops, or leave blank for open exploration.')),
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' } },
               [{ id: null, icon: '❌', name: __alloT('stem.roadready.no_trip', 'No trip'), desc: __alloT('stem.roadready.open_exploration', 'Open exploration') }].concat(TRIPS).map(function(trip) {
                 var sel = (trip.id || null) === (d.freeExploreTrip || null);
                 var done = trip.id && d.completedTrips && d.completedTrips[trip.id];
                 return h('button', { key: trip.id || 'none', type: 'button',
                   onClick: function() { upd('freeExploreTrip', trip.id); },
-                  'aria-pressed': sel, className: 'rr-opt', style: { padding: '8px', borderRadius: '6px', border: '1px solid ' + (sel ? '#f59e0b' : '#334155'), background: sel ? 'rgba(245,158,11,0.15)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', textAlign: 'left' }
+                  'aria-pressed': sel, className: 'rr-opt', style: { padding: '8px', borderRadius: '6px', border: '1px solid ' + (sel ? '#f59e0b' : '#334155'), background: sel ? 'rgba(245,158,11,0.15)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', textAlign: 'left' }
                 },
                   h('div', { style: { fontWeight: 800, marginBottom: '2px' } }, trip.icon + ' ' + trip.name + (done ? ' ✓' : '')),
-                  h('div', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', lineHeight: '1.3' } }, trip.desc || ''),
-                  trip.goals ? h('div', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', marginTop: '3px' } }, trip.goals.length + ' stops') : null
+                  h('div', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', lineHeight: '1.3' } }, trip.desc || ''),
+                  trip.goals ? h('div', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', marginTop: '3px' } }, trip.goals.length + ' stops') : null
                 );
               })
             )
@@ -38652,17 +38979,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Lyft economics so the lesson lands.
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid ' + (d.rideshareMode ? '#fbbf24' : '#334155'), marginBottom: '10px' } },
             h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.rideshare_mode', '🚕 Rideshare Mode')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.rideshare_mode', '🚕 Rideshare Mode')),
               h('button', { type: 'button', onClick: function() { upd('rideshareMode', !d.rideshareMode); },
-                'aria-pressed': !!d.rideshareMode, className: 'rr-opt', style: { padding: '4px 12px', borderRadius: '6px', border: '1px solid ' + (d.rideshareMode ? '#fbbf24' : '#334155'), background: d.rideshareMode ? 'rgba(251,191,36,0.2)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontWeight: 800, cursor: 'pointer' }
+                'aria-pressed': !!d.rideshareMode, className: 'rr-opt', style: { padding: '4px 12px', borderRadius: '6px', border: '1px solid ' + (d.rideshareMode ? '#fbbf24' : '#334155'), background: d.rideshareMode ? 'rgba(251,191,36,0.2)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }
               }, d.rideshareMode ? 'ON' : 'OFF')
             ),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } },
               __alloT('stem.roadready.pick_up_passengers_and_drive_them_wher', 'Pick up passengers and drive them where they need to go. '),
               h('b', { style: { color: 'var(--rr-amber, #fbbf24)' } }, __alloT('stem.roadready.comfort_safety_beat_speed', 'Comfort + safety beat speed.')),
               __alloT('stem.roadready.tips_scale_with_smoothness_hard_brakes', ' Tips scale with smoothness — hard brakes, jackrabbits, and skids cost stars.')
             ),
-            d.rideshareTotal ? h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', marginTop: '6px' } },
+            d.rideshareTotal ? h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', marginTop: '6px' } },
               'Lifetime: ' + d.rideshareTotal.rides + ' rides · $' + (d.rideshareTotal.earnings || 0).toFixed(2) + ' earned'
             ) : null
           ),
@@ -38682,16 +39009,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }, d.rideshareMode ? '🚕 Start Driving (Rideshare)' : '🌎 Start Exploring'),
           // Seed input
           h('div', { style: { marginTop: '10px', display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'center' } },
-            h('label', { htmlFor: 'rr-world-seed', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.world_seed', 'World Seed:')),
+            h('label', { htmlFor: 'rr-world-seed', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.world_seed', 'World Seed:')),
             h('input', { id: 'rr-world-seed', type: 'number', value: d.worldSeed || '', placeholder: __alloT('stem.roadready.random', 'Random'),
               onChange: function(e) { upd('worldSeed', e.target.value ? parseInt(e.target.value, 10) : null); },
               style: { width: '100px', padding: '4px 8px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, #334155)', background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '12px', fontFamily: 'monospace', textAlign: 'center' }
             }),
             h('button', { type: 'button', onClick: function() { upd('worldSeed', Math.floor(Math.random() * 100000)); },
-              style: { padding: '4px 10px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+              style: { padding: '4px 10px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
             }, __alloT('stem.roadready.random_2', '🎲 Random'))
           ),
-          h('div', { style: { marginTop: '10px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center' } },
+          h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center' } },
             __alloT('stem.roadready.achievements_still_count_in_free_explo', 'Achievements still count in Free Explore. Practice stop signs, lane changes, moose dodging, and more — without the score stress.')
           )
         );
@@ -38730,12 +39057,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var mission = rrScenarioMission(s.id);
                 var rideAlongSupported = rideAlongSupportsScenario(s.id, false);
                 return h('button', { key: s.id, type: 'button', className: 'rr-lesson-card', onClick: function() { updMulti({ view: s.id === 'parking' ? 'parkingMenu' : 'scenarioBriefing', pendingScenario: s.id }); },
-                  'aria-label': s.name + '. ' + mission.title + '. Difficulty ' + s.difficulty + ' of 5. ' +
-                    (d.rideAlong ? (rideAlongSupported ? 'Ride-Along available. ' : 'Hands-on maneuver; Ride-Along unavailable. ') : '') + 'Open briefing.' },
+                  'aria-label': __alloT('stem.roadready.a11y_lesson_card_aria', '{name}. {title}. Difficulty {diff} of 5. {rideAlong}Open briefing.').replace('{name}', function () { return s.name; }).replace('{title}', function () { return mission.title; }).replace('{diff}', s.difficulty).replace('{rideAlong}', d.rideAlong ? (rideAlongSupported ? __alloT('stem.roadready.a11y_ridealong_avail', 'Ride-Along available. ') : __alloT('stem.roadready.a11y_ridealong_unavail', 'Hands-on maneuver; Ride-Along unavailable. ')) : '') },
                   h('span', { className: 'rr-lesson-card-top' },
                     h('span', { 'aria-hidden': 'true', style: { fontSize: '27px' } }, s.icon),
                     h('span', { className: 'rr-lesson-difficulty' }, 'Difficulty ' + s.difficulty + ' / 5'),
-                    h('span', { className: 'rr-limit-sign', 'aria-label': 'Posted limit ' + s.speedLimit + ' mph' }, h('small', null, 'LIMIT'), h('strong', null, s.speedLimit), h('em', null, 'MPH'))
+                    h('span', { className: 'rr-limit-sign', 'aria-label': __alloT('stem.roadready.a11y_posted_limit_aria', 'Posted limit {limit} mph').replace('{limit}', s.speedLimit) }, h('small', null, 'LIMIT'), h('strong', null, s.speedLimit), h('em', null, 'MPH'))
                   ),
                   h('span', null, h('span', { className: 'rr-lesson-name' }, s.name), h('span', { className: 'rr-lesson-skill', style: { display: 'block' } }, mission.title)),
                   h('span', { className: 'rr-lesson-description' }, __alloT('stem.roadready.' + s.id + '_desc', s.desc)),
@@ -38793,7 +39119,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('h2', { id: 'rr-briefing-title' }, briefingScenario.name),
                 h('p', null, 'Main skill: ' + briefingMission.title)
               ),
-              h('span', { className: 'rr-limit-sign', 'aria-label': 'Posted limit ' + briefingScenario.speedLimit + ' mph' }, h('small', null, 'LIMIT'), h('strong', null, briefingScenario.speedLimit), h('em', null, 'MPH'))
+              h('span', { className: 'rr-limit-sign', 'aria-label': __alloT('stem.roadready.a11y_posted_limit_aria', 'Posted limit {limit} mph').replace('{limit}', briefingScenario.speedLimit) }, h('small', null, 'LIMIT'), h('strong', null, briefingScenario.speedLimit), h('em', null, 'MPH'))
             ),
             h('div', { className: 'rr-briefing-body' },
               h('div', { className: 'rr-briefing-vehicle' },
@@ -38804,7 +39130,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'rr-briefing-facts' },
                 briefingFacts.map(function(item) {
                   return h('div', { key: item[0], style: { padding: '10px 12px', borderRadius: '10px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)' } },
-                    h('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '11px', fontWeight: 800, textTransform: 'uppercase' } }, item[0]),
+                    h('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase' } }, item[0]),
                     h('div', { style: { marginTop: '3px', fontSize: '13px', fontWeight: 800, textTransform: item[0] === 'Traffic' ? 'capitalize' : 'none' } }, item[1])
                   );
                 })
@@ -38818,7 +39144,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     { cue: 'MIRROR → SIGNAL → CHECK', title: 'Make your intention clear', text: 'Signal at least 100 feet before turning. Check mirrors and the blind spot before changing lanes; move only when clear.', color: '#115e59' }
                   ].map(function(rule, index) {
                     return h('article', { key: index },
-                      h('span', { style: { display: 'inline-block', padding: '5px 8px', borderRadius: index === 0 ? '4px' : '6px', fontSize: '11px', fontWeight: 900, letterSpacing: '.035em', background: rule.color, color: '#ffffff' } }, rule.cue),
+                      h('span', { style: { display: 'inline-block', padding: '5px 8px', borderRadius: index === 0 ? '4px' : '6px', fontSize: '0.75rem', fontWeight: 900, letterSpacing: '.035em', background: rule.color, color: '#ffffff' } }, rule.cue),
                       h('h4', null, __alloT('stem.roadready.brief_rule_' + index + '_title', rule.title)),
                       h('p', null, __alloT('stem.roadready.brief_rule_' + index + '_text', rule.text))
                     );
@@ -38830,7 +39156,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('h3', { style: { margin: '0 0 8px', fontSize: '14px' } }, 'Three success checks'),
                 briefingChecks.map(function(label, index) {
                   return h('div', { key: index, style: { display: 'flex', gap: '9px', alignItems: 'flex-start', margin: '7px 0', fontSize: '13px', lineHeight: 1.45 } },
-                    h('span', { 'aria-hidden': 'true', style: { flex: '0 0 22px', height: '22px', borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'rgba(34,211,238,0.15)', color: 'var(--rr-cyan, #22d3ee)', fontSize: '11px', fontWeight: 900 } }, index + 1),
+                    h('span', { 'aria-hidden': 'true', style: { flex: '0 0 22px', height: '22px', borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'rgba(34,211,238,0.15)', color: 'var(--rr-cyan, #22d3ee)', fontSize: '0.75rem', fontWeight: 900 } }, index + 1),
                     h('span', null, label)
                   );
                 })
@@ -38843,7 +39169,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   : rideAlongNotReady(briefingScenario.id) ? __alloT('stem.roadready.ra33_not_ready_long', 'Ride-Along is not ready for this road yet. You drive this one. The car stays in Park until you use the controls.')
                   : 'Ride-Along cannot safely follow this bounded maneuver. Starting here keeps the car in Park for manual control; choose a road scenario for automatic driving.'
               ) : null,
-              previousBriefingRecord ? h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Previous best safety: ' + previousBriefingRecord.bestSafety + ' · ' + (previousBriefingRecord.driveCount || 1) + ' qualifying drive' + ((previousBriefingRecord.driveCount || 1) === 1 ? '' : 's')) : null,
+              previousBriefingRecord ? h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Previous best safety: ' + previousBriefingRecord.bestSafety + ' · ' + (previousBriefingRecord.driveCount || 1) + ' qualifying drive' + ((previousBriefingRecord.driveCount || 1) === 1 ? '' : 's')) : null,
               h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap' } },
                 h('button', { type: 'button', onClick: function() { startDriving(briefingScenario.id, selectedVehicle); }, style: { flex: '1 1 220px', minHeight: '46px', border: 'none', borderRadius: '11px', background: 'linear-gradient(135deg, #0e7490, #1d4ed8)', color: '#fff', fontSize: '14px', fontWeight: 900, cursor: 'pointer' } },
                   (d.rideAlong && briefingRideAlongSupported ? 'Start Ride-Along · ' : d.rideAlong ? 'Start hands-on · ' : 'Start ') + briefingScenario.name),
@@ -38925,6 +39251,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'rr-drive-shell', 'data-rr-view': 'driving', style: { position: 'relative', width: '100%', height: 'clamp(360px, calc(100vh - 80px), 760px)', minHeight: '360px', background: '#000', borderRadius: '12px', overflow: 'hidden' }, ref: driveShellRef,
           // A press on the road view (not on a control) gives the keys back to the drive.
           onPointerDown: function(e) { var pressed = e.target; if (!(pressed && typeof pressed.closest === 'function' && pressed.closest('button, a, input, select, textarea, [role="dialog"], [role="alertdialog"]'))) focusDriveSurface(true); } },
+          h('style', null, '.rr-drive-shell:fullscreen,.rr-drive-shell:-webkit-full-screen{width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;max-height:none!important;border-radius:0!important;}'),
           // Three.js WebGL canvas (behind). role=img + aria-label so SR users
           // hear what the 3D scene contains; the HUD canvas above carries the
           // live driving data + controls reference.
@@ -39007,11 +39334,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // mirror unobstructed. Secondary controls disclose on demand.
           (function() {
             var preset = rrText(d.hudPreset) || (d.calmDrive ? 'calm' : 'driver');
-            var dockButton = { minHeight: '36px', padding: '6px 10px', borderRadius: '8px', background: 'rgba(2,6,23,0.84)', color: '#fff', border: '1px solid rgba(255,255,255,0.28)', fontSize: '11px', fontWeight: 800, cursor: 'pointer', backdropFilter: 'blur(6px)' };
+            var dockButton = { minHeight: '36px', padding: '6px 10px', borderRadius: '8px', background: 'rgba(2,6,23,0.84)', color: '#fff', border: '1px solid rgba(255,255,255,0.28)', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer', backdropFilter: 'blur(6px)' };
             return [
               h('div', { key: 'dock', className: 'rr-drive-dock', style: { position: 'absolute', bottom: 'calc(104px + env(safe-area-inset-bottom, 0px))', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '5px', zIndex: 21, whiteSpace: 'nowrap' } },
                 h('button', { type: 'button', onClick: exitDriving, 'aria-label': __alloT('stem.roadready.a11y_end_drive_and_open_debrief', 'End drive and open debrief'), 'aria-keyshortcuts': 'Escape', 'data-rr-focusable': 'true', style: Object.assign({}, dockButton, { background: 'rgba(185,28,28,0.9)', borderColor: '#fca5a5' }) }, 'End'),
-                rideAlongActiveUi ? h('span', { className: 'rr-ridealong-state' + (driveControlsOpen ? ' rr-more-open' : ''), role: 'status', 'aria-label': rideAlongEmergencyUi ? 'Ride-Along yielding to an emergency vehicle' : rideAlongPreparingUi ? 'Ride-Along active; safety scan in progress' : 'Ride-Along active; automatic driving in progress', style: { minHeight: '34px', padding: '0 9px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', background: rideAlongEmergencyUi ? 'rgba(185,28,28,0.94)' : rideAlongPreparingUi ? 'rgba(30,64,175,0.9)' : 'rgba(21,128,61,0.9)', color: '#fff', border: '1px solid ' + (rideAlongEmergencyUi ? '#fca5a5' : rideAlongPreparingUi ? '#93c5fd' : '#86efac'), fontSize: '11px', fontWeight: 900, letterSpacing: '0.02em' } },
+                rideAlongActiveUi ? h('span', { className: 'rr-ridealong-state' + (driveControlsOpen ? ' rr-more-open' : ''), role: 'status', 'aria-label': rideAlongEmergencyUi ? __alloT('stem.roadready.a11y_ridealong_emergency', 'Ride-Along yielding to an emergency vehicle') : rideAlongPreparingUi ? __alloT('stem.roadready.a11y_ridealong_preparing', 'Ride-Along active; safety scan in progress') : __alloT('stem.roadready.a11y_ridealong_auto', 'Ride-Along active; automatic driving in progress'), style: { minHeight: '34px', padding: '0 9px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', background: rideAlongEmergencyUi ? 'rgba(185,28,28,0.94)' : rideAlongPreparingUi ? 'rgba(30,64,175,0.9)' : 'rgba(21,128,61,0.9)', color: '#fff', border: '1px solid ' + (rideAlongEmergencyUi ? '#fca5a5' : rideAlongPreparingUi ? '#93c5fd' : '#86efac'), fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.02em' } },
                   rideAlongEmergencyUi ? '🚨 Yield' : rideAlongPreparingUi ? '🎧 Scan' : '🎧 Auto') : null,
                 h('button', { type: 'button', onClick: function() { togglePause(); }, 'aria-label': isPaused ? 'Resume drive' : 'Pause drive', 'aria-pressed': !!isPaused, 'aria-keyshortcuts': 'Space', 'data-rr-focusable': 'true', style: dockButton }, isPaused ? '▶ Resume' : '⏸ Pause'),
                 h('button', { type: 'button', onClick: function() {
@@ -39031,7 +39358,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     d.instructorVoice !== false ? __alloT('stem.roadready.instructor_voice_on', 'Instructor voice: On') : __alloT('stem.roadready.instructor_voice_off', 'Instructor voice: Off')),
                   d.freeExplore ? h('button', { type: 'button', onClick: function() { setWorldControlsOpen(!worldControlsOpen); }, 'aria-expanded': !!worldControlsOpen, 'aria-controls': 'rr-world-controls', 'data-rr-focusable': 'true', style: dockButton }, worldControlsOpen ? 'Hide world' : 'World settings') : null
                 ),
-                h('div', { style: { fontSize: '11px', lineHeight: 1.55, color: '#cbd5e1' } },
+                h('div', { style: { fontSize: '0.75rem', lineHeight: 1.55, color: '#cbd5e1' } },
                   isTouchDeviceRef.current && !rideAlongActiveUi ? h('span', { 'data-rr-touch-help': 'true' }, __alloT('stem.roadready.more_touch_help', 'Hold GO to speed up and BRAKE to slow down. Hold an arrow to steer. P, D and R change gear.')) : rideAlongActiveUi
                     ? h('span', null,
                         h('strong', { style: { color: '#86efac' } }, 'Ride-Along: '),
@@ -39043,7 +39370,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         h('strong', { style: { color: '#fff' } }, 'Observe: '), 'E/V signal · Z/X shoulder check · Q horn · Space pause')
                 ),
                 // Graphics level in use right now (read when the panel renders; never announced while driving).
-                h('div', { 'data-rr-gfx-live': 'true', style: { marginTop: '6px', fontSize: '11px', lineHeight: 1.45, color: '#94a3b8' } },
+                h('div', { 'data-rr-gfx-live': 'true', style: { marginTop: '6px', fontSize: '0.75rem', lineHeight: 1.45, color: '#94a3b8' } },
                   h('strong', { style: { color: '#fff' } }, __alloT('stem.roadready.gfx_label', 'Graphics'), ': '),
                   rrGfxStatusLine(d.gfxQuality, rrGfxReadDevice(), threeRef.current && threeRef.current._gfx),
                   (threeRef.current && threeRef.current.renderer && threeRef.current._gfxLevel === 'high' && threeRef.current.renderer._rrGfxAntialias === false)
@@ -39055,8 +39382,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rr-mission-complete-title', 'aria-describedby': 'rr-mission-complete-desc',
             style: { position: 'absolute', inset: 0, background: 'rgba(2,6,23,0.8)', zIndex: 32, display: 'grid', placeItems: 'center', padding: '18px', backdropFilter: 'blur(5px)' }
           },
-            h('div', { className: 'rr-mission-dialog-card', style: { width: 'min(460px, 100%)', maxHeight: 'calc(100% - 12px)', overflowY: 'auto', boxSizing: 'border-box', borderRadius: '16px', padding: '22px', background: 'var(--allo-stem-panel, #0f172a)', border: '2px solid ' + (missionComplete.passed ? '#4ade80' : '#fbbf24'), boxShadow: '0 20px 60px rgba(0,0,0,0.45)' } },
-              h('div', { style: { color: missionComplete.passed ? 'var(--rr-green, #4ade80)' : 'var(--rr-amber, #fbbf24)', fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.1em' } }, missionComplete.passed ? 'Mission passed' : 'Segment complete · review needed'),
+            h('div', { className: 'rr-mission-dialog-card', tabIndex: 0, style: { width: 'min(460px, 100%)', maxHeight: 'calc(100% - 12px)', overflowY: 'auto', boxSizing: 'border-box', borderRadius: '16px', padding: '22px', background: 'var(--allo-stem-panel, #0f172a)', border: '2px solid ' + (missionComplete.passed ? '#4ade80' : '#fbbf24'), boxShadow: '0 20px 60px rgba(0,0,0,0.45)' } },
+              h('div', { style: { color: missionComplete.passed ? 'var(--rr-green, #4ade80)' : 'var(--rr-amber, #fbbf24)', fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.1em' } }, missionComplete.passed ? 'Mission passed' : 'Segment complete · review needed'),
               h('h2', { id: 'rr-mission-complete-title', style: { margin: '5px 0 4px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '22px' } }, missionComplete.mission.title),
               h('p', { id: 'rr-mission-complete-desc', style: { margin: '0 0 13px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '12px', lineHeight: 1.5 } }, 'The car is safely paused. Your debrief will show one strength and the best next practice focus.'),
               h('div', { style: { display: 'grid', gap: '6px', marginBottom: '16px' } },
@@ -39076,7 +39403,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rr-pause-title', 'aria-describedby': 'rr-pause-desc',
             style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0,0,0,0.75)', zIndex: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', animation: reducedMotionRef.current ? 'none' : 'rr-fade-in 0.3s ease-out', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)' }
           },
-            h('div', { className: 'rr-pause-dialog-card', style: { background: 'linear-gradient(135deg, rgba(15,23,42,0.95), rgba(2,6,23,0.95))', borderRadius: '18px', padding: 'clamp(20px, 5vw, 36px) clamp(20px, 6vw, 44px)', border: '2px solid #22d3ee', boxShadow: '0 20px 60px rgba(34,211,238,0.3)', textAlign: 'center', width: 'min(420px, calc(100% - 24px))', maxHeight: 'calc(100% - 24px)', overflowY: 'auto', boxSizing: 'border-box' } },
+            h('div', { className: 'rr-pause-dialog-card', tabIndex: 0, style: { background: 'linear-gradient(135deg, rgba(15,23,42,0.95), rgba(2,6,23,0.95))', borderRadius: '18px', padding: 'clamp(20px, 5vw, 36px) clamp(20px, 6vw, 44px)', border: '2px solid #22d3ee', boxShadow: '0 20px 60px rgba(34,211,238,0.3)', textAlign: 'center', width: 'min(420px, calc(100% - 24px))', maxHeight: 'calc(100% - 24px)', overflowY: 'auto', boxSizing: 'border-box' } },
               h('div', { style: { fontSize: '64px', marginBottom: '12px', animation: reducedMotionRef.current ? 'none' : 'rr-pulse-soft 2s ease-in-out infinite' }, 'aria-hidden': 'true' }, '⏸'),
               h('h2', { id: 'rr-pause-title', style: { fontSize: '28px', fontWeight: 900, color: 'var(--rr-cyan, #22d3ee)', margin: '0 0 8px 0', letterSpacing: '0.12em' } }, 'PAUSED'),
               h('div', { id: 'rr-pause-desc', style: { fontSize: '12px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '22px' } }, __alloT('stem.roadready.take_a_breath_check_your_mirrors_plan_', 'Take a breath. Check your mirrors. Plan your next move.')),
@@ -39105,7 +39432,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'rr-drive-fault-title', 'aria-describedby': 'rr-drive-fault-desc', 'data-rr-drive-fault': 'true',
             style: { position: 'absolute', inset: 0, background: 'rgba(2,6,23,0.85)', zIndex: 34, display: 'grid', placeItems: 'center', padding: '18px' }
           },
-            h('div', { style: { width: 'min(420px, 100%)', maxHeight: 'calc(100% - 12px)', overflowY: 'auto', boxSizing: 'border-box', borderRadius: '16px', padding: '22px', background: '#0f172a', border: '2px solid #fbbf24', color: '#e2e8f0', textAlign: 'center' } },
+            h('div', { tabIndex: 0, style: { width: 'min(420px, 100%)', maxHeight: 'calc(100% - 12px)', overflowY: 'auto', boxSizing: 'border-box', borderRadius: '16px', padding: '22px', background: '#0f172a', border: '2px solid #fbbf24', color: '#e2e8f0', textAlign: 'center' } },
               h('h2', { id: 'rr-drive-fault-title', style: { margin: '0 0 8px', fontSize: '20px', color: '#fbbf24' } }, __alloT('stem.roadready.drive_fault_title', 'The drive stopped')),
               h('p', { id: 'rr-drive-fault-desc', style: { margin: '0 0 16px', fontSize: '14px', lineHeight: 1.5 } }, __alloT('stem.roadready.drive_fault_text', 'Something went wrong in the drive. You can keep going or go back to the menu.')),
               h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' } },
@@ -39143,10 +39470,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 'aria-keyshortcuts': 'B', 'data-rr-focusable': 'true',
                 style: { marginTop: '10px', minWidth: '160px', minHeight: '44px', padding: '10px 16px', borderRadius: '10px', border: '2px solid #fef2f2', background: '#fff', color: '#991b1b', fontSize: '13px', fontWeight: 900, cursor: 'pointer' }
               }, '✓ Fasten seatbelt'),
-              !isTouchDeviceRef.current ? h('div', { style: { marginTop: '8px', fontSize: '11px', color: '#fecaca' } }, 'Keyboard: B to buckle up')
+              !isTouchDeviceRef.current ? h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: '#fecaca' } }, 'Keyboard: B to buckle up')
                 : (!driveFsOn ? h('button', { type: 'button', onClick: toggleDriveFullscreen, 'data-rr-fullscreen-offer': 'true', 'data-rr-focusable': 'true', style: { display: 'block', margin: '8px auto 0', minWidth: '160px', minHeight: '44px', padding: '8px 14px', borderRadius: '10px', border: '2px solid #fecaca', background: 'transparent', color: '#fff', fontSize: '13px', fontWeight: 800, cursor: 'pointer' } }, __alloT('stem.roadready.drive_fs_offer', 'Use the full screen')) : null)
             ),
-            formalRideAlongPausedUi ? h('div', { style: { marginTop: '7px', fontSize: '11px', fontWeight: 800, color: '#fef3c7' } }, '🎧 Ride-Along is paused for evaluated drives. You are in control.') : null
+            formalRideAlongPausedUi ? h('div', { style: { marginTop: '7px', fontSize: '0.75rem', fontWeight: 800, color: '#fef3c7' } }, '🎧 Ride-Along is paused for evaluated drives. You are in control.') : null
           ) :
           // ── Grace period banner: follows the simulation-time safety scan ──
           (rideAlongActiveUi ? rideAlongPreparingUi : graceVisible) ? h('div', {
@@ -39156,10 +39483,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '13px', fontWeight: 700, marginBottom: '4px' } }, rideAlongActiveUi
               ? 'Automatic driving begins in ' + Math.max(1, Math.ceil((graceRef.current.until || 0) - driveUiSeconds)) + '…'
               : __alloT('stem.roadready.glance_at_each_mirror_before_you_pull_', 'Glance at each mirror before you pull out')),
-            h('div', { style: { fontSize: '11px', color: '#bbf7d0', lineHeight: '1.4' } }, rideAlongActiveUi
+            h('div', { style: { fontSize: '0.75rem', color: '#bbf7d0', lineHeight: '1.4' } }, rideAlongActiveUi
               ? 'Rearview · left mirror · right mirror. The car stays in Park until this safety scan finishes.'
               : __alloT('stem.roadready.rearview_top_center_left_mirror_top_le', 'Rearview (top center) · Left mirror (top left) · Right mirror (top right). Driving controls unlock after the scan.')),
-            formalRideAlongPausedUi ? h('div', { style: { marginTop: '5px', fontSize: '11px', fontWeight: 800, color: '#fef3c7' } }, 'Evaluated drive · manual control') : null
+            formalRideAlongPausedUi ? h('div', { style: { marginTop: '5px', fontSize: '0.75rem', fontWeight: 800, color: '#fef3c7' } }, 'Evaluated drive · manual control') : null
           ) : null,
           startupReleasePending && !graceVisible && !rideAlongPreparingUi ? h('div', {
             style: { position: 'absolute', top: '100px', left: '50%', transform: 'translateX(-50%)', padding: '12px 20px', borderRadius: '12px', background: 'linear-gradient(135deg, rgba(120,53,15,0.97), rgba(146,64,14,0.97))', border: '2px solid #fbbf24', color: 'var(--allo-stem-text, #e2e8f0)', zIndex: 27, textAlign: 'center', maxWidth: '420px', boxShadow: '0 6px 20px rgba(251,191,36,0.3)' },
@@ -39178,12 +39505,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             dir: rrPhysDir(), // steering, pedals: physical sides in every language
             'data-rr-controls-locked': touchControlsLockedUi ? 'true' : 'false'
           },
-            touchControlsLockedUi ? h('div', { 'aria-hidden': 'true', style: { alignSelf: 'center', padding: '3px 7px', borderRadius: '999px', background: 'rgba(15,23,42,0.92)', border: '1px solid #cbd5e1', color: '#fff', fontSize: '11px', fontWeight: 900, letterSpacing: '0.08em' } }, '🔒 SCAN') : null,
+            touchControlsLockedUi ? h('div', { 'aria-hidden': 'true', style: { alignSelf: 'center', padding: '3px 7px', borderRadius: '999px', background: 'rgba(15,23,42,0.92)', border: '1px solid #cbd5e1', color: '#fff', fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.08em' } }, '🔒 SCAN') : null,
             h('button', Object.assign({ type: 'button' }, drivingHoldProps('w', __alloT('stem.roadready.accelerate_touch_and_hold', 'Accelerate (touch and hold)'), 'Space Enter'), {
               style: { width: '60px', height: '60px', borderRadius: '50%', border: '2px solid #4ade80', background: 'rgba(34,197,94,0.3)', color: '#fff', cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer', touchAction: 'none', userSelect: 'none' }
             }), h('span', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: '1' } },
               h('span', { style: { fontSize: '17px' } }, '▲'),
-              h('span', { style: { marginTop: '3px', fontSize: '11px', fontWeight: 900, letterSpacing: '0.04em' } }, 'GO')
+              h('span', { style: { marginTop: '3px', fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.04em' } }, 'GO')
             )),
             h('div', { style: { display: 'flex', gap: '6px', justifyContent: 'center' } },
               // Steer left
@@ -39200,7 +39527,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { width: '60px', height: '60px', borderRadius: '50%', border: '2px solid #ef4444', background: 'rgba(239,68,68,0.3)', color: '#fff', cursor: 'pointer', touchAction: 'none', userSelect: 'none' }
             }), h('span', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: '1' } },
               h('span', { style: { fontSize: '17px' } }, '▼'),
-              h('span', { style: { marginTop: '3px', fontSize: '11px', fontWeight: 900, letterSpacing: '0.04em' } }, 'BRAKE')
+              h('span', { style: { marginTop: '3px', fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.04em' } }, 'BRAKE')
             ))
           ) : null,
           // Left side touch: gear + signals (same touch-only guard)
@@ -39216,7 +39543,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   key: touchGear, type: 'button',
                   onClick: function() { attemptDriveGear(touchGear, true); },
                   disabled: touchControlsLockedUi,
-                  'aria-label': 'Shift to ' + (touchGear === 'P' ? 'Park' : touchGear === 'D' ? 'Drive' : 'Reverse'),
+                  'aria-label': __alloT('stem.roadready.a11y_shift_to_aria', 'Shift to {gear}').replace('{gear}', touchGear === 'P' ? __alloT('stem.roadready.a11y_shift_park', 'Park') : touchGear === 'D' ? __alloT('stem.roadready.a11y_shift_drive', 'Drive') : __alloT('stem.roadready.a11y_shift_reverse', 'Reverse')),
                   'aria-pressed': driveGearUi === touchGear,
                   'data-rr-focusable': 'true',
                   style: { minWidth: '44px', minHeight: '44px', padding: '5px 8px', borderRadius: '8px', border: '2px solid ' + (driveGearUi === touchGear ? '#fbbf24' : '#64748b'), background: driveGearUi === touchGear ? 'rgba(251,191,36,0.38)' : 'rgba(15,23,42,0.76)', color: '#fff', fontSize: '13px', fontWeight: 900, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer' }
@@ -39229,22 +39556,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               'aria-pressed': turnSignalUi === -1,
               disabled: touchControlsLockedUi,
               'data-rr-focusable': 'true',
-              style: { minWidth: '66px', minHeight: '44px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #22c55e', background: turnSignalUi === -1 ? 'rgba(34,197,94,0.4)' : 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '11px', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer' }
+              style: { minWidth: '66px', minHeight: '44px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #22c55e', background: turnSignalUi === -1 ? 'rgba(34,197,94,0.4)' : 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.75rem', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer' }
             }, __alloT('stem.roadready.signal', '◄ Signal')),
             h('button', { type: 'button', onClick: function() { applyTurnSignal(blinkerRef.current === 1 ? 0 : 1, true); },
               'aria-label': __alloT('stem.roadready.toggle_right_turn_signal', 'Toggle right turn signal'),
               'aria-pressed': turnSignalUi === 1,
               disabled: touchControlsLockedUi,
               'data-rr-focusable': 'true',
-              style: { minWidth: '66px', minHeight: '44px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #22c55e', background: turnSignalUi === 1 ? 'rgba(34,197,94,0.4)' : 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '11px', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer' }
+              style: { minWidth: '66px', minHeight: '44px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #22c55e', background: turnSignalUi === 1 ? 'rgba(34,197,94,0.4)' : 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.75rem', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer' }
             }, __alloT('stem.roadready.signal_2', 'Signal ►'))
             ),
             h('div', { role: 'group', 'aria-label': __alloT('stem.roadready.a11y_shoulder_checks', 'Shoulder checks'), style: { display: 'flex', gap: '4px' } },
               h('button', Object.assign({ type: 'button' }, drivingHoldProps('z', 'Look over left shoulder (touch and hold)', 'Space Enter'), {
-                style: { minWidth: '66px', minHeight: '44px', padding: '5px 7px', borderRadius: '7px', border: '1px solid #38bdf8', background: 'rgba(14,116,144,0.32)', color: '#fff', fontSize: '11px', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer', touchAction: 'none', userSelect: 'none' }
+                style: { minWidth: '66px', minHeight: '44px', padding: '5px 7px', borderRadius: '7px', border: '1px solid #38bdf8', background: 'rgba(14,116,144,0.32)', color: '#fff', fontSize: '0.75rem', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer', touchAction: 'none', userSelect: 'none' }
               }), '👀 Look L'),
               h('button', Object.assign({ type: 'button' }, drivingHoldProps('x', 'Look over right shoulder (touch and hold)', 'Space Enter'), {
-                style: { minWidth: '66px', minHeight: '44px', padding: '5px 7px', borderRadius: '7px', border: '1px solid #38bdf8', background: 'rgba(14,116,144,0.32)', color: '#fff', fontSize: '11px', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer', touchAction: 'none', userSelect: 'none' }
+                style: { minWidth: '66px', minHeight: '44px', padding: '5px 7px', borderRadius: '7px', border: '1px solid #38bdf8', background: 'rgba(14,116,144,0.32)', color: '#fff', fontSize: '0.75rem', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer', touchAction: 'none', userSelect: 'none' }
               }), 'Look R 👀')
             )
           ) : null,
@@ -39261,7 +39588,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var remaining = Math.max(0, roadTestRef.current.durationSec - elapsed);
               var curScore = Math.max(0, roadTestRef.current.score);
               return h('div', null,
-                h('div', { className: 'rr-road-test-label', style: { fontSize: '11px', fontWeight: 800, color: '#bbf7d0', textTransform: 'uppercase', letterSpacing: '0.08em' } }, '🪪 Road Test · ' + Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0')),
+                h('div', { className: 'rr-road-test-label', style: { fontSize: '0.75rem', fontWeight: 800, color: '#bbf7d0', textTransform: 'uppercase', letterSpacing: '0.08em' } }, '🪪 Road Test · ' + Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0')),
                 h('div', { className: 'rr-road-test-score', style: { fontSize: '24px', fontWeight: 900, color: curScore >= 90 ? '#4ade80' : curScore >= 75 ? '#fbbf24' : '#ef4444' } }, curScore + ' / 100')
               );
             })()
@@ -39276,7 +39603,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var elapsed = Math.min(parentRef.current.durationSec,
                 Math.floor(evaluationElapsedSeconds(parentRef.current, driveUiSeconds)));
               var remaining = Math.max(0, parentRef.current.durationSec - elapsed);
-              return h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#fbcfe8', textTransform: 'uppercase', marginBottom: '4px', textAlign: 'center' } },
+              return h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#fbcfe8', textTransform: 'uppercase', marginBottom: '4px', textAlign: 'center' } },
                 '👨‍👧 ' + Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0') + ' · ' + parentRef.current.errors.length + ' marked'
               );
             })(),
@@ -39287,7 +39614,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     parentRef.current.errors.push({ cat: c[0], t: evaluationElapsedSeconds(parentRef.current, timeRef.current), speedMph: Math.abs(carRef.current.speed) * MS_TO_MPH });
                     addToast(c[1] + ' Marked: ' + c[0]);
                   },
-                  style: { padding: '5px 4px', borderRadius: '5px', border: '1px solid #f472b6', background: 'rgba(244,114,182,0.2)', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                  style: { padding: '5px 4px', borderRadius: '5px', border: '1px solid #f472b6', background: 'rgba(244,114,182,0.2)', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                 }, c[1] + ' ' + c[0]);
               })
             )
@@ -39301,7 +39628,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             style: { position: 'absolute', top: 'clamp(78px, 24%, 172px)', left: '10px', padding: '10px 12px', borderRadius: '10px', background: 'rgba(30,41,59,0.95)', border: '2px solid #38bdf8', zIndex: 24, color: '#fff', maxWidth: '260px', fontSize: '12px', lineHeight: '1.4', boxShadow: '0 4px 12px rgba(0,0,0,0.6)', animation: 'rr-fade-in 0.4s ease-out' },
             role: 'status', 'aria-live': 'polite'
           },
-            h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' } }, __alloT('stem.roadready.coach', '🧑‍🏫 Coach')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' } }, __alloT('stem.roadready.coach', '🧑‍🏫 Coach')),
             h('div', null, coachRef.current.lastTip)
           ) : null,
           // ── Free Explore: Road Trip progress HUD ──
@@ -39315,7 +39642,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { position: 'absolute', top: 'clamp(78px, 24%, 172px)', left: '10px', padding: '10px 12px', borderRadius: '10px', background: 'rgba(0,0,0,0.88)', border: '2px solid #f59e0b', zIndex: 24, color: '#fff', minWidth: '180px', maxWidth: '240px' },
               role: 'region', 'aria-label': __alloT('stem.roadready.a11y_road_trip_progress', 'Road trip progress')
             },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '3px' } }, tr.def.icon + ' ' + tr.def.name),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '3px' } }, tr.def.icon + ' ' + tr.def.name),
               // Progress dots — filled for completed, outline for remaining, current with ring.
               h('div', { style: { display: 'flex', gap: '5px', margin: '4px 0 6px 0' } },
                 tr.def.goals.map(function(g, idx) {
@@ -39325,7 +39652,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   });
                 })
               ),
-              cur ? h('div', { style: { fontSize: '11px', color: '#fde68a' } }, 'Next: ' + cur.label) : null,
+              cur ? h('div', { style: { fontSize: '0.75rem', color: '#fde68a' } }, 'Next: ' + cur.label) : null,
               // Abandon button
               h('button', { type: 'button',
                 onClick: function() {
@@ -39333,7 +39660,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   addToast('Trip abandoned.');
                   journalLog('trip_abandon', '🚪', 'Trip abandoned');
                 },
-                style: { marginTop: '6px', padding: '3px 8px', borderRadius: '5px', border: '1px solid #64748b', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '6px', padding: '3px 8px', borderRadius: '5px', border: '1px solid #64748b', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, __alloT('stem.roadready.abandon_trip', 'Abandon trip'))
             );
           })() : null,
@@ -39343,27 +39670,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           !startupOverlayVisibleUi && d.freeExplore && (challengeRef.current.offered || challengeRef.current.active) ? h('div', {
             className: 'rr-drive-overlay rr-challenge-card',
             style: { position: 'absolute', top: tripRef.current ? 'clamp(210px, 42%, 300px)' : 'clamp(78px, 24%, 172px)', left: '50%', transform: 'translateX(-50%)', padding: '12px 16px', borderRadius: '12px', background: 'rgba(0,0,0,0.92)', border: '2px solid ' + (challengeRef.current.active ? '#22d3ee' : '#fbbf24'), zIndex: 25, minWidth: 'min(280px, calc(100% - 20px))', maxWidth: 'min(420px, calc(100% - 20px))', boxSizing: 'border-box', color: '#fff', boxShadow: '0 4px 14px rgba(0,0,0,0.6)' },
-            role: 'region', 'aria-label': challengeRef.current.active ? 'Active driving challenge' : 'Driving challenge offer'
+            role: 'region', 'aria-label': challengeRef.current.active ? __alloT('stem.roadready.a11y_active_driving_challenge', 'Active driving challenge') : __alloT('stem.roadready.a11y_driving_challenge_offer', 'Driving challenge offer')
           },
             (function() {
               var ch = challengeRef.current;
               if (ch.active) {
                 var pct = Math.round((ch.active.progress || 0) * 100);
                 return [
-                  h('div', { key: 'h', style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' } }, __alloT('stem.roadready.active_challenge', '🎯 Active Challenge')),
+                  h('div', { key: 'h', style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' } }, __alloT('stem.roadready.active_challenge', '🎯 Active Challenge')),
                   h('div', { key: 't', style: { fontSize: '14px', fontWeight: 800 } }, ch.active.def.icon + ' ' + ch.active.def.title),
-                  h('div', { key: 'd', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '3px', lineHeight: '1.4' } }, ch.active.def.desc),
+                  h('div', { key: 'd', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '3px', lineHeight: '1.4' } }, ch.active.def.desc),
                   h('div', { key: 'pb', style: { height: '6px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', borderRadius: '3px', marginTop: '8px', overflow: 'hidden' } },
                     h('div', { style: { height: '100%', width: pct + '%', background: 'linear-gradient(90deg, #22d3ee, #10b981)', transition: 'width 0.2s' } })
                   ),
-                  h('div', { key: 'pt', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px', textAlign: 'right' } }, pct + '% · ' + Math.max(0, Math.ceil((ch.active.def.duration || 30) - ch.active.elapsed)) + 's left')
+                  h('div', { key: 'pt', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px', textAlign: 'right' } }, pct + '% · ' + Math.max(0, Math.ceil((ch.active.def.duration || 30) - ch.active.elapsed)) + 's left')
                 ];
               }
               if (ch.offered) {
                 return [
-                  h('div', { key: 'h', style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' } }, __alloT('stem.roadready.challenge_offered', '🎯 Challenge Offered')),
+                  h('div', { key: 'h', style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' } }, __alloT('stem.roadready.challenge_offered', '🎯 Challenge Offered')),
                   h('div', { key: 't', style: { fontSize: '14px', fontWeight: 800 } }, ch.offered.def.icon + ' ' + ch.offered.def.title),
-                  h('div', { key: 'd', style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginTop: '3px', lineHeight: '1.4' } }, ch.offered.def.desc),
+                  h('div', { key: 'd', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginTop: '3px', lineHeight: '1.4' } }, ch.offered.def.desc),
                   h('div', { key: 'btns', style: { display: 'flex', gap: '8px', marginTop: '10px' } },
                     h('button', { type: 'button',
                       onClick: function() {
@@ -39398,7 +39725,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ) : null,
           d.freeExplore && worldControlsOpen ? h('div', { id: 'rr-world-controls', className: 'rr-world-controls' + (isTouchDeviceRef.current && !rideAlongActiveUi ? ' rr-more-touch' : ''), role: 'region', 'aria-label': __alloT('stem.roadready.a11y_free_explore_world_settings', 'Free Explore world settings'), style: { position: 'absolute', bottom: 'calc(110px + env(safe-area-inset-bottom, 0px))', right: '10px', padding: '10px', borderRadius: '10px', background: 'rgba(0,0,0,0.88)', border: '1px solid #a78bfa', zIndex: 23, minWidth: '160px', maxWidth: 'calc(100% - 20px)', boxSizing: 'border-box', boxShadow: '0 10px 28px rgba(0,0,0,0.35)' } },
             h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase' } }, __alloT('stem.roadready.free_explore_4', '🌎 FREE EXPLORE')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase' } }, __alloT('stem.roadready.free_explore_4', '🌎 FREE EXPLORE')),
               h('button', { type: 'button', onClick: function() { setWorldControlsOpen(false); }, 'aria-label': __alloT('stem.roadready.a11y_close_world_settings', 'Close world settings'), 'data-rr-focusable': 'true', style: { width: '44px', height: '44px', borderRadius: '6px', border: '1px solid #64748b', background: 'rgba(15,23,42,0.8)', color: '#fff', cursor: 'pointer', fontSize: '18px', lineHeight: 1 } }, '×')
             ),
             // Weather row
@@ -39431,7 +39758,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var feNext = Object.assign({}, d.freeExploreScenario || {}, { time: _rrItem[0] });
                   updMulti({ freeExploreScenario: feNext });
                 },
-                  style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (active ? '#a78bfa' : '#334155'), background: active ? '#2e1065' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
+                  style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (active ? '#a78bfa' : '#334155'), background: active ? '#2e1065' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, _rrItem[1]);
               })
             ),
             // Traffic row
@@ -39449,7 +39776,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     infiniteWorldRef.current, trafficRef.current, currentScenario,
                     _rrItem[0], carRef.current);
                 },
-                  style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (active ? '#a78bfa' : '#334155'), background: active ? '#2e1065' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
+                  style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (active ? '#a78bfa' : '#334155'), background: active ? '#2e1065' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, _rrItem[1]);
               })
             ),
             // ── Radio station picker ──
@@ -39459,19 +39786,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var on = (radioRef.current.station || null) === stId;
                 return h('button', { key: rb[0], type: 'button', 'aria-pressed': on, 'data-rr-focusable': 'true',
                   onClick: function() { tuneRadio(stId); },
-                  style: { padding: '3px 6px', borderRadius: '4px', border: '1px solid ' + (on ? '#22d3ee' : '#334155'), background: on ? 'rgba(34,211,238,0.2)' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, h('span', { 'aria-hidden': 'true' }, rb[1] + ' '), rb[2]);
+                  style: { padding: '3px 6px', borderRadius: '4px', border: '1px solid ' + (on ? '#22d3ee' : '#334155'), background: on ? 'rgba(34,211,238,0.2)' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, h('span', { 'aria-hidden': 'true' }, rb[1] + ' '), rb[2]);
               })
             ),
             // Speed limit display
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center', marginTop: '4px' } }, 'Limit: ' + currentScenario.speedLimit + ' mph'),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center', marginTop: '4px' } }, 'Limit: ' + currentScenario.speedLimit + ' mph'),
             // Distance driven
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center', marginTop: '2px' } }, 'Dist: ' + (statsRef.current.distance / METERS_PER_MILE).toFixed(2) + ' mi'),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center', marginTop: '2px' } }, 'Dist: ' + (statsRef.current.distance / METERS_PER_MILE).toFixed(2) + ' mi'),
             // Infinite world info + current town
             infiniteWorldRef.current ? h('div', null,
-              challengeRef.current && challengeRef.current.currentTown ? h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', textAlign: 'center', marginTop: '3px', fontWeight: 700 } },
+              challengeRef.current && challengeRef.current.currentTown ? h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', textAlign: 'center', marginTop: '3px', fontWeight: 700 } },
                 '📍 ' + challengeRef.current.currentTown.name + ' · ' + challengeRef.current.currentTown.pop
               ) : null,
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-violet, #a78bfa)', textAlign: 'center', marginTop: '2px' } },
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-violet, #a78bfa)', textAlign: 'center', marginTop: '2px' } },
                 '🌍 Seed: ' + (d.worldSeed || '?') + (infiniteWorldRef.current.chunks[Math.floor(playerRoadStation(infiniteWorldRef.current, carRef.current) / CHUNK_SIZE)] ? ' · ' + infiniteWorldRef.current.chunks[Math.floor(playerRoadStation(infiniteWorldRef.current, carRef.current) / CHUNK_SIZE)].biome : '')
               )
             ) : null
@@ -39484,7 +39811,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { style: { padding: '20px', maxWidth: '900px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('h3', { style: { fontSize: '18px', fontWeight: 900, marginBottom: '4px' } }, __alloT('stem.roadready.automotive_science_lessons', 'Automotive Science Lessons')),
-          h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '14px' } }, __alloT('stem.roadready.real_physics_behind_every_driving_deci', 'Real physics behind every driving decision.')),
+          h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '14px' } }, __alloT('stem.roadready.real_physics_behind_every_driving_deci', 'Real physics behind every driving decision.')),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' } },
             Object.keys(LESSONS).map(function(key) {
               var les = LESSONS[key];
@@ -39492,7 +39819,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 className: 'rr-dk', style: { padding: '14px', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'linear-gradient(135deg, #1e1b4b, #0f172a)', color: '#fff', cursor: 'pointer', textAlign: 'left' } },
                 h('div', { style: { fontSize: '28px' } }, les.icon),
                 h('div', { style: { fontSize: '13px', fontWeight: 800, marginTop: '4px' } }, les.title),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, les.formula)
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, les.formula)
               );
             })
           )
@@ -39509,9 +39836,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900, textAlign: 'center', marginBottom: '14px' } }, les.title),
             h('p', { style: { fontSize: '13px', lineHeight: '1.7', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '14px' } }, __alloT('stem.roadready.' + (selectedLesson) + '_content', les.content)),
             h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.formula', 'Formula')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.formula', 'Formula')),
               h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', fontFamily: 'monospace', marginBottom: '6px' } }, les.formula),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } }, les.variables)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } }, les.variables)
             ),
             // Stopping-distance-vs-speed chart — makes the v² growth (and the friction effect) visible.
             selectedLesson === 'stopping' && (function() {
@@ -39523,7 +39850,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var sy = function(ft) { return pt + (1 - Math.min(ft, yMax) / yMax) * (H - pt - pb); };
               var curve = function(mu) { var pts = []; for (var s = 0; s <= xMax; s += 5) pts.push(sx(s).toFixed(1) + ',' + sy(distFt(s, mu)).toFixed(1)); return pts.join(' '); };
               return h('div', { style: { background: 'var(--allo-stem-deeper, #020617)', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, #334155)', marginBottom: '10px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.total_stopping_distance_vs_speed_the_v', 'Total stopping distance vs speed (the v² curve)')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.total_stopping_distance_vs_speed_the_v', 'Total stopping distance vs speed (the v² curve)')),
                 h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Stopping distance grows with the square of speed; at 60 mph about ' + Math.round(distFt(60, muDry)) + ' feet dry and ' + Math.round(distFt(60, muWet)) + ' feet wet.' },
                   [0, 0.25, 0.5, 0.75, 1].map(function(_rrItem, i) { var ft = yMax * _rrItem, y = sy(ft); return h('g', { key: i }, h('line', { x1: pl, y1: y, x2: W - pr, y2: y, stroke: '#1e293b', strokeWidth: 1 }), h('text', { x: pl - 3, y: y + 3, textAnchor: 'end', fontSize: 7, fill: '#64748b' }, Math.round(ft) + 'ft')); }),
                   [20, 40, 60, 80].map(function(s) { return h('text', { key: s, x: sx(s), y: H - pb + 10, textAnchor: 'middle', fontSize: 7, fill: '#64748b' }, s); }),
@@ -39542,8 +39869,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               );
             })(),
             h('div', { style: { background: 'rgba(251,191,36,0.08)', borderRadius: '10px', padding: '12px', border: '1px solid rgba(251,191,36,0.3)' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.practice', 'Practice')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, #fcd34d)' } }, les.practice)
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.practice', 'Practice')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #fcd34d)' } }, les.practice)
             )
           )
         );
@@ -39631,13 +39958,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Mode toggle
             h('div', { style: { display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '10px' } },
               h('button', { type: 'button', onClick: function() { upd('signsQuizMode', false); },
-                'aria-pressed': !quizMode, className: 'rr-opt', style: { padding: '6px 16px', borderRadius: '8px', border: '1px solid #4ade80', background: !quizMode ? '#14532d' : 'transparent', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                'aria-pressed': !quizMode, className: 'rr-opt', style: { padding: '6px 16px', borderRadius: '8px', border: '1px solid #4ade80', background: !quizMode ? '#14532d' : 'transparent', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
               }, __alloT('stem.roadready.browse', '📚 Browse')),
               h('button', { type: 'button', onClick: function() { updMulti({ signsQuizMode: true, signsQuizReverse: false, signsQuizIdx: 0, signsQuizScore: 0, signsQuizAnswered: null, signsQuizQuestions: null }); },
-                'aria-pressed': !!(quizMode && !quizReverse), className: 'rr-opt', style: { padding: '6px 16px', borderRadius: '8px', border: '1px solid #4ade80', background: (quizMode && !quizReverse) ? '#14532d' : 'transparent', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                'aria-pressed': !!(quizMode && !quizReverse), className: 'rr-opt', style: { padding: '6px 16px', borderRadius: '8px', border: '1px solid #4ade80', background: (quizMode && !quizReverse) ? '#14532d' : 'transparent', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
               }, __alloT('stem.roadready.name_the_sign', '🎯 Name the sign')),
               h('button', { type: 'button', onClick: function() { updMulti({ signsQuizMode: true, signsQuizReverse: true, signsQuizIdx: 0, signsQuizScore: 0, signsQuizAnswered: null, signsQuizQuestions: null }); },
-                'aria-pressed': !!(quizMode && quizReverse), className: 'rr-opt', style: { padding: '6px 16px', borderRadius: '8px', border: '1px solid #4ade80', background: (quizMode && quizReverse) ? '#14532d' : 'transparent', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                'aria-pressed': !!(quizMode && quizReverse), className: 'rr-opt', style: { padding: '6px 16px', borderRadius: '8px', border: '1px solid #4ade80', background: (quizMode && quizReverse) ? '#14532d' : 'transparent', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
               }, __alloT('stem.roadready.pick_the_sign', '🔁 Pick the sign'))
             )
           ),
@@ -39647,7 +39974,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               cats.map(function(c) {
                 var sel = c.id === selCat;
                 return h('button', { key: c.id, type: 'button', onClick: function() { upd('signsCat', c.id); },
-                  'aria-pressed': sel, className: 'rr-opt', style: { padding: '6px 14px', borderRadius: '6px', border: '1px solid ' + (sel ? c.color : '#334155'), background: sel ? 'rgba(74,222,128,0.15)' : 'var(--allo-stem-panel, #0f172a)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                  'aria-pressed': sel, className: 'rr-opt', style: { padding: '6px 14px', borderRadius: '6px', border: '1px solid ' + (sel ? c.color : '#334155'), background: sel ? 'rgba(74,222,128,0.15)' : 'var(--allo-stem-panel, #0f172a)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                 }, c.label);
               })
             ),
@@ -39659,8 +39986,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('div', { role: 'img', 'aria-label': sign.name, style: { flexShrink: 0, padding: '6px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px' } }, sign.svg()),
                     h('div', { style: { flex: 1 } },
                       h('div', { style: { fontSize: '13px', fontWeight: 800, marginBottom: '4px' } }, sign.name),
-                      h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5', marginBottom: '6px' } }, sign.meaning),
-                      h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, (rrIsRtl() ? '← ' : '→ ') + sign.when)
+                      h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5', marginBottom: '6px' } }, sign.meaning),
+                      h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, (rrIsRtl() ? '← ' : '→ ') + sign.when)
                     )
                   )
                 );
@@ -39676,7 +40003,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { style: { fontSize: '56px' } }, passed ? '🎉' : '📝'),
                 h('h3', { style: { fontSize: '20px', fontWeight: 900, marginTop: '8px' } }, __alloT('stem.roadready.quiz_complete', 'Quiz Complete!')),
                 h('div', { style: { fontSize: '36px', fontWeight: 900, color: passed ? 'var(--rr-green, #4ade80)' : 'var(--rr-amber, #fbbf24)', margin: '8px 0' } }, quizScore + ' / ' + totalQs),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } }, quizReverse ? '🔁 Pick-the-sign mode' : '🎯 Name-the-sign mode'),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } }, quizReverse ? '🔁 Pick-the-sign mode' : '🎯 Name-the-sign mode'),
                 h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, quizScore >= 9 ? 'Excellent!' : passed ? 'Good work — ready for the permit test.' : 'Keep studying. Switch to Browse mode to review.'),
                 h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'center', marginTop: '16px', flexWrap: 'wrap' } },
                   h('button', { type: 'button', onClick: function() { updMulti({ signsQuizIdx: 0, signsQuizScore: 0, signsQuizAnswered: null, signsQuizQuestions: null }); },
@@ -39696,7 +40023,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var answered = quizAnswered !== null && quizAnswered !== undefined;
             var isReverse = currentQ.reverse;
             return h('div', null,
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '12px', fontSize: '11px' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '12px', fontSize: '0.75rem' } },
                 h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Question ' + (quizIdx + 1) + ' / ' + totalQs + ' · ' + (isReverse ? '🔁 Pick-the-sign' : '🎯 Name-the-sign')),
                 h('span', { style: { color: 'var(--rr-green, #4ade80)', fontWeight: 700 } }, 'Score: ' + quizScore)
               ),
@@ -39725,10 +40052,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           updMulti({ signsQuizAnswered: ci, signsQuizScore: quizScore + (correct ? 1 : 0) });
                         },
                         style: { padding: '14px', borderRadius: '8px', border: '2px solid ' + bd, background: bg, cursor: answered ? 'default' : 'pointer', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' },
-                        'aria-label': 'Option ' + String.fromCharCode(65 + ci) + ': ' + signLibrary[idx].name
+                        'aria-label': __alloT('stem.roadready.a11y_option_letter_name', 'Option {letter}: {name}').replace('{letter}', String.fromCharCode(65 + ci)).replace('{name}', signLibrary[idx].name)
                       },
                         h('div', null, signLibrary[idx].svg()),
-                        h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, String.fromCharCode(65 + ci))
+                        h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, String.fromCharCode(65 + ci))
                       );
                     })
                   )
@@ -39745,11 +40072,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           var correct = ci === correctPos;
                           updMulti({ signsQuizAnswered: ci, signsQuizScore: quizScore + (correct ? 1 : 0) });
                         },
-                        style: { padding: '10px 14px', borderRadius: '8px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', cursor: answered ? 'default' : 'pointer', textAlign: 'left', lineHeight: '1.5' }
+                        style: { padding: '10px 14px', borderRadius: '8px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', cursor: answered ? 'default' : 'pointer', textAlign: 'left', lineHeight: '1.5' }
                       }, String.fromCharCode(65 + ci) + '. ' + signLibrary[idx].meaning);
                     })
                   ),
-              answered ? h('div', { style: { marginTop: '12px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', borderLeft: '3px solid #4ade80', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
+              answered ? h('div', { style: { marginTop: '12px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', borderLeft: '3px solid #4ade80', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
                 h('b', null, qSign.name + ': '), qSign.when
               ) : null,
               answered ? h('button', { type: 'button', onClick: function() { updMulti({ signsQuizIdx: quizIdx + 1, signsQuizAnswered: null }); },
@@ -39824,7 +40151,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('div', { style: { fontSize: '20px', marginBottom: '4px' } }, '🎲'),
                 __alloT('stem.roadready.standard_test', 'Quick Practice'),
-                h('div', { style: { fontSize: '11px', fontWeight: 600, marginTop: '2px', opacity: 0.85 } }, __alloT('stem.roadready.mixed_20_qs', '20 mixed questions'))
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 600, marginTop: '2px', opacity: 0.85 } }, __alloT('stem.roadready.mixed_20_qs', '20 mixed questions'))
               ),
               h('button', { type: 'button',
                 onClick: function() { upd('view', 'permitCategory'); },
@@ -39834,18 +40161,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('div', { style: { fontSize: '20px', marginBottom: '4px' } }, '📚'),
                 __alloT('stem.roadready.by_category', 'By Category'),
-                h('div', { style: { fontSize: '11px', fontWeight: 600, marginTop: '2px', opacity: 0.85 } }, __alloT('stem.roadready.pick_1_topic', 'Pick 1 topic'))
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 600, marginTop: '2px', opacity: 0.85 } }, __alloT('stem.roadready.pick_1_topic', 'Pick 1 topic'))
               ),
               h('button', { type: 'button',
                 onClick: function() { startTest(buildWeakTest(permitStats, __alloT), 'weak'); },
                 disabled: weakCats.length === 0,
-                'aria-label': weakCats.length === 0 ? 'Review weak areas: not enough data yet' : 'Review weak areas (' + weakCats.length + ' categories below 70%)',
+                'aria-label': weakCats.length === 0 ? __alloT('stem.roadready.a11y_weak_areas_empty', 'Review weak areas: not enough data yet') : __alloT('stem.roadready.a11y_weak_areas_count', 'Review weak areas ({count} categories below 70%)').replace('{count}', weakCats.length),
                 'data-rr-focusable': true,
                 style: { padding: '14px 10px', borderRadius: '10px', border: '1px solid ' + (weakCats.length === 0 ? '#475569' : '#ef4444'), background: weakCats.length === 0 ? '#0f172a' : '#1e293b', color: weakCats.length === 0 ? '#94a3b8' : '#fca5a5', fontSize: '13px', fontWeight: 800, cursor: weakCats.length === 0 ? 'not-allowed' : 'pointer', lineHeight: '1.3' }
               },
                 h('div', { style: { fontSize: '20px', marginBottom: '4px' } }, '🎯'),
                 __alloT('stem.roadready.weak_areas', 'Weak Areas'),
-                h('div', { style: { fontSize: '11px', fontWeight: 600, marginTop: '2px', opacity: 0.85 } }, weakCats.length === 0 ? 'Need 4+ Qs/category' : weakCats.length + ' below 70%')
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 600, marginTop: '2px', opacity: 0.85 } }, weakCats.length === 0 ? 'Need 4+ Qs/category' : weakCats.length + ' below 70%')
               ),
               // Review my misses: questions missed in past tests (saved on the device as bank indexes).
               h('button', { type: 'button',
@@ -39856,10 +40183,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('div', { 'aria-hidden': 'true', style: { fontSize: '20px', marginBottom: '4px' } }, '🔁'),
                 __alloT('stem.roadready.permit_review_misses', 'Review my misses'),
-                h('div', { style: { fontSize: '11px', fontWeight: 600, marginTop: '2px' } }, _missCount === 0 ? __alloT('stem.roadready.permit_review_misses_none', 'No missed questions saved') : __alloT('stem.roadready.permit_review_misses_count', '{n} to review').replace('{n}', String(_missCount)))
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 600, marginTop: '2px' } }, _missCount === 0 ? __alloT('stem.roadready.permit_review_misses_none', 'No missed questions saved') : __alloT('stem.roadready.permit_review_misses_count', '{n} to review').replace('{n}', String(_missCount)))
               )
             ),
-            h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '12px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', textAlign: 'left' } },
+            h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '12px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', textAlign: 'left' } },
               h('div', { style: { marginBottom: '4px' } }, __alloT('stem.roadready.wrong_answers_pause_3s_on_explanation_', '• Wrong answers pause 3s on explanation — read it')),
               h('div', { 'data-rr-permit-kept': rrStorageKeeps ? 'yes' : 'no' }, rrStorageKeeps ? __alloT('stem.roadready.per_category_mastery_is_saved_across_s', '• Per-category mastery is saved across sessions') : __alloT('stem.roadready.permit_stats_not_kept', '• This browser is not keeping your scores. They are gone when you close the page.')),
               h('div', { style: { marginTop: '4px' } }, rrStorageKeeps ? __alloT('stem.roadready.permit_misses_saved_note', '• Questions you miss are saved on this device (question numbers and dates only), so you can review them later') : __alloT('stem.roadready.permit_misses_not_kept', '• Questions you miss are listed for review until you close the page. This browser does not keep them after that.'))
@@ -39873,11 +40200,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var s = permitStats[cat.id] || { correct: 0, total: 0 };
                 var pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : null;
                 var color = pct === null ? '#64748b' : (pct >= 80 ? '#4ade80' : pct >= 70 ? '#fbbf24' : '#ef4444');
-                return h('div', { key: cat.id, style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '8px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', borderRadius: '6px', fontSize: '11px' } },
+                return h('div', { key: cat.id, style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '8px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', borderRadius: '6px', fontSize: '0.75rem' } },
                   h('span', { style: { fontSize: '14px' } }, cat.icon),
                   h('div', { style: { flex: 1, color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', fontWeight: 600 } }, cat.label),
                   h('div', { style: { color: color, fontWeight: 800, fontVariantNumeric: 'tabular-nums' } }, pct === null ? '—' : pct + '%'),
-                  h('div', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))', fontSize: '11px', minWidth: '32px', textAlign: 'right' } }, s.total + ' Qs')
+                  h('div', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))', fontSize: '0.75rem', minWidth: '32px', textAlign: 'right' } }, s.total + ' Qs')
                 );
               })
             )
@@ -39892,7 +40219,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('button', { type: 'button', onClick: function() { upd('view', 'permitStart'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_permit_start', 'Permit Start'))),
           h('div', { style: { background: 'linear-gradient(135deg, #78350f, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #fbbf24' } },
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900, marginBottom: '6px', textAlign: 'center' } }, __alloT('stem.roadready.practice_by_category', '📚 Practice by Category')),
-            h('div', { style: { fontSize: '11px', color: '#fcd34d', marginBottom: '14px', textAlign: 'center' } }, __alloT('stem.roadready.each_category_is_padded_to_a_20_questi', 'Each test has questions from that category only: up to 20 at a time.')),
+            h('div', { style: { fontSize: '0.75rem', color: '#fcd34d', marginBottom: '14px', textAlign: 'center' } }, __alloT('stem.roadready.each_category_is_padded_to_a_20_questi', 'Each test has questions from that category only: up to 20 at a time.')),
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
               PERMIT_CATEGORIES.map(function(cat) {
                 var s = permitStats2[cat.id] || { correct: 0, total: 0 };
@@ -39904,14 +40231,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   onClick: function() {
                     updMulti({ view: 'permit', permit: { questions: buildCategoryTest(cat.id, __alloT), index: 0, answers: [], score: 0, done: false, mode: 'category' } });
                   },
-                  'aria-label': 'Practice ' + cat.label + ', ' + testCount + ' question test, ' + bankCount + ' questions in this category' + (pct !== null ? ', current mastery ' + pct + '%' : ''),
+                  'aria-label': (pct !== null ? __alloT('stem.roadready.a11y_practice_cat_mastery', 'Practice {label}, {testCount} question test, {bankCount} questions in this category, current mastery {pct}%').replace('{pct}', pct) : __alloT('stem.roadready.a11y_practice_cat', 'Practice {label}, {testCount} question test, {bankCount} questions in this category')).replace('{label}', cat.label).replace('{testCount}', testCount).replace('{bankCount}', bankCount),
                   'data-rr-focusable': true,
                   style: { padding: '12px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px' }
                 },
                   h('span', { style: { fontSize: '20px' } }, cat.icon),
                   h('div', { style: { flex: 1 } },
                     h('div', { style: { fontWeight: 800, marginBottom: '2px' } }, cat.label),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.permit_cat_count', 'Test: {n} questions · {m} in this category').replace('{n}', String(testCount)).replace('{m}', String(bankCount)) + (pct !== null ? ' · ' + pct + '% mastery' : ''))
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.permit_cat_count', 'Test: {n} questions · {m} in this category').replace('{n}', String(testCount)).replace('{m}', String(bankCount)) + (pct !== null ? ' · ' + pct + '% mastery' : ''))
                   )
                 );
               })
@@ -40009,17 +40336,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 missedReviews.map(function(mr) {
                   var qm = mr.q;
                   return h('div', { key: mr.idx, style: { padding: '12px', borderRadius: '10px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '4px' } }, 'Question ' + (mr.idx + 1)),
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '4px' } }, 'Question ' + (mr.idx + 1)),
                     h('div', { style: { fontSize: '13px', fontWeight: 700, lineHeight: '1.5', marginBottom: '10px' } }, qm.q),
-                    h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', marginBottom: '4px', lineHeight: '1.5' } },
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', marginBottom: '4px', lineHeight: '1.5' } },
                       h('span', { style: { fontWeight: 700 } }, __alloT('stem.roadready.your_answer', '✗ Your answer: ')),
                       String.fromCharCode(65 + mr.chosen) + '. ' + (qm.a[mr.chosen] || '')
                     ),
-                    h('div', { style: { fontSize: '11px', color: 'var(--rr-green, #4ade80)', marginBottom: '8px', lineHeight: '1.5' } },
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', marginBottom: '8px', lineHeight: '1.5' } },
                       h('span', { style: { fontWeight: 700 } }, __alloT('stem.roadready.correct_answer', '✓ Correct answer: ')),
                       String.fromCharCode(65 + qm.correct) + '. ' + (qm.a[qm.correct] || '')
                     ),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.55', padding: '8px 10px', background: 'rgba(251,191,36,0.08)', borderLeft: '3px solid #fbbf24', borderRadius: '4px' } },
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.55', padding: '8px 10px', background: 'rgba(251,191,36,0.08)', borderLeft: '3px solid #fbbf24', borderRadius: '4px' } },
                       h('span', { style: { fontWeight: 700, color: 'var(--rr-amber, #fbbf24)' } }, 'Why: '), qm.exp
                     )
                   );
@@ -40051,8 +40378,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Question ' + (permitState.index + 1) + ' of ' + permitState.questions.length),
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700 } }, '✓ ' + permitState.score + '  ✗ ' + (permitState.answers.filter(function(a) { return a !== null && a.correct === false; }).length))
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Question ' + (permitState.index + 1) + ' of ' + permitState.questions.length),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700 } }, '✓ ' + permitState.score + '  ✗ ' + (permitState.answers.filter(function(a) { return a !== null && a.correct === false; }).length))
           ),
           // Leave the test: one confirm step. The test gets no score; nothing is shown as a result.
           permitState.leaveAsk
@@ -40146,7 +40473,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 style: { display: 'block', width: '100%', padding: '10px 14px', marginBottom: '6px', borderRadius: '8px', border: '1px solid ' + border, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: showResult ? 'default' : 'pointer', textAlign: 'left', fontSize: '12px' }
               }, String.fromCharCode(65 + i) + '. ' + opt,
                 // Right and wrong in words, not only in colour.
-                showResult && (chosen || correct) ? h('span', { 'data-rr-permit-mark': correct ? 'correct' : 'wrong', style: { display: 'block', marginTop: '3px', fontSize: '11px', fontWeight: 800 } },
+                showResult && (chosen || correct) ? h('span', { 'data-rr-permit-mark': correct ? 'correct' : 'wrong', style: { display: 'block', marginTop: '3px', fontSize: '0.75rem', fontWeight: 800 } },
                   (correct ? '✓ ' : '✗ ') + (chosen && correct ? __alloT('stem.roadready.permit_mark_yours_correct', 'Your answer. Correct')
                     : chosen ? __alloT('stem.roadready.permit_mark_yours', 'Your answer')
                     : __alloT('stem.roadready.permit_mark_correct', 'Correct answer'))) : null);
@@ -40156,13 +40483,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             lastAns ? h('div', {
               role: 'status', 'aria-live': 'polite', 'data-rr-permit-result-line': 'true',
               style: lastAns.correct
-                ? { marginTop: '10px', padding: '10px', borderRadius: '8px', background: 'rgba(34,211,238,0.1)', border: '1px solid var(--rr-cyan, #22d3ee)', fontSize: '11px', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: '1.5' }
+                ? { marginTop: '10px', padding: '10px', borderRadius: '8px', background: 'rgba(34,211,238,0.1)', border: '1px solid var(--rr-cyan, #22d3ee)', fontSize: '0.75rem', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: '1.5' }
                 : { marginTop: '10px', padding: '12px', borderRadius: '8px', background: 'rgba(239,68,68,0.12)', border: '2px solid #ef4444', fontSize: '12px', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: '1.55' }
             },
               lastAns.correct
                 ? h('span', null, h('b', null, __alloT('stem.roadready.correct', '✓ Correct. ')), q.exp)
                 : h('div', null,
-                    h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-red, #fca5a5)', marginBottom: '6px', letterSpacing: '0.05em' } }, __alloT('stem.roadready.incorrect_why_this_matters', '✗ INCORRECT — WHY THIS MATTERS')),
+                    h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-red, #fca5a5)', marginBottom: '6px', letterSpacing: '0.05em' } }, __alloT('stem.roadready.incorrect_why_this_matters', '✗ INCORRECT — WHY THIS MATTERS')),
                     h('div', null, q.exp)
                   )
             ) : null
@@ -40310,7 +40637,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '48px' } }, '🚗'),
               h('h2', { style: { fontSize: '20px', fontWeight: 900, color: '#f8fafc' } }, __alloT('stem.roadready.drive_debrief', 'Drive Debrief')),
               h('div', { style: { fontSize: '14px', color: gradeColor, fontWeight: 800, marginTop: '4px' } }, gradeLabel),
-              h('div', { style: { fontSize: '11px', color: '#cbd5e1', marginTop: '2px' } }, drivingStats.scenario + ' · ' + drivingStats.vehicle),
+              h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', marginTop: '2px' } }, drivingStats.scenario + ' · ' + drivingStats.vehicle),
               h('div', { style: { display: 'inline-flex', gap: '12px', marginTop: '8px' } },
                 h('span', { style: { padding: '4px 14px', borderRadius: '8px', background: gradeColor + '22', border: '2px solid ' + gradeColor, fontSize: '18px', fontWeight: 900, color: gradeColor } }, gradeLetter),
                 gradeXP > 0 ? h('span', { style: { padding: '4px 12px', borderRadius: '8px', background: '#1e3a5f', border: '1px solid #3b82f6', fontSize: '12px', fontWeight: 700, color: '#dbeafe' } }, '+' + gradeXP + ' XP') : null
@@ -40332,26 +40659,26 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '3px' } }, debriefPredictText.detail)
             ) : null,
             h('section', { 'aria-label': __alloT('stem.roadready.a11y_drive_result_and_next_step', 'Drive result and next step'), style: { background: 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', border: '1px solid ' + gradeColor, borderRadius: '12px', padding: '14px', marginBottom: '14px' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.5, marginBottom: '10px' } },
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.5, marginBottom: '10px' } },
                 isFreeExplore ? 'Exploration runs are ungraded. The evidence below can still guide your next practice.' : driveOutcome.detail
               ),
-              drivingStats.logbookAdded === false ? h('div', { role: 'status', 'data-rr-logbook-note': 'true', style: { padding: '8px 10px', borderRadius: '7px', background: 'rgba(148,163,184,0.12)', color: 'var(--allo-stem-text-soft, #cbd5e1)', fontSize: '11px', lineHeight: 1.5, marginBottom: '10px' } },
+              drivingStats.logbookAdded === false ? h('div', { role: 'status', 'data-rr-logbook-note': 'true', style: { padding: '8px 10px', borderRadius: '7px', background: 'rgba(148,163,184,0.12)', color: 'var(--allo-stem-text-soft, #cbd5e1)', fontSize: '0.75rem', lineHeight: 1.5, marginBottom: '10px' } },
                 __alloT('stem.roadready.db31_logbook_short', 'Too short to add to the logbook. A drive is logged after the car has moved for 30 seconds.')) : null,
-              !debriefEvidence.qualifying && !isFreeExplore && String(driveOutcome.detail || '').indexOf(debriefEvidence.reason) === -1 ? h('div', { role: 'status', style: { padding: '8px 10px', borderRadius: '7px', background: 'rgba(148,163,184,0.12)', color: 'var(--allo-stem-text-soft, #cbd5e1)', fontSize: '11px', lineHeight: 1.5, marginBottom: '10px' } }, debriefEvidence.reason) : null,
+              !debriefEvidence.qualifying && !isFreeExplore && String(driveOutcome.detail || '').indexOf(debriefEvidence.reason) === -1 ? h('div', { role: 'status', style: { padding: '8px 10px', borderRadius: '7px', background: 'rgba(148,163,184,0.12)', color: 'var(--allo-stem-text-soft, #cbd5e1)', fontSize: '0.75rem', lineHeight: 1.5, marginBottom: '10px' } }, debriefEvidence.reason) : null,
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '8px', marginBottom: '12px' } },
                 h('div', { style: { padding: '10px', borderRadius: '8px', background: 'var(--allo-stem-deeper, #020617)', borderTop: '3px solid var(--rr-green, #4ade80)' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Strength'),
-                  h('div', { style: { fontSize: '11px', fontWeight: 750, marginTop: '4px', lineHeight: 1.4 } }, debriefStrength)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Strength'),
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 750, marginTop: '4px', lineHeight: 1.4 } }, debriefStrength)
                 ),
                 h('div', { style: { padding: '10px', borderRadius: '8px', background: 'var(--allo-stem-deeper, #020617)', borderTop: '3px solid var(--rr-amber, #fbbf24)' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Next focus'),
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginTop: '4px' } }, debriefFocus.label),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '3px', lineHeight: 1.4 } }, debriefFocus.rule)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Next focus'),
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginTop: '4px' } }, debriefFocus.label),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '3px', lineHeight: 1.4 } }, debriefFocus.rule)
                 )
               ),
               h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
-                h('button', { type: 'button', onClick: function() { updMulti({ view: 'scenarioBriefing', pendingScenario: retryScenarioId, freeExplore: false, freeExploreScenario: null }); }, style: { minHeight: '40px', padding: '9px 15px', borderRadius: '8px', border: 'none', background: 'var(--rr-cyan, #22d3ee)', color: 'var(--rr-cyan-ink, #ffffff)', fontSize: '11px', fontWeight: 900, cursor: 'pointer' } }, 'Practice this now'),
-                h('button', { type: 'button', onClick: function() { setDebriefDetailsOpen(!debriefDetailsOpen); }, 'aria-expanded': debriefDetailsOpen, style: { minHeight: '40px', padding: '9px 15px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, #475569)', background: 'transparent', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontWeight: 750, cursor: 'pointer' } }, debriefDetailsOpen ? 'Hide drive details' : 'Show drive details')
+                h('button', { type: 'button', onClick: function() { updMulti({ view: 'scenarioBriefing', pendingScenario: retryScenarioId, freeExplore: false, freeExploreScenario: null }); }, style: { minHeight: '40px', padding: '9px 15px', borderRadius: '8px', border: 'none', background: 'var(--rr-cyan, #22d3ee)', color: 'var(--rr-cyan-ink, #ffffff)', fontSize: '0.75rem', fontWeight: 900, cursor: 'pointer' } }, 'Practice this now'),
+                h('button', { type: 'button', onClick: function() { setDebriefDetailsOpen(!debriefDetailsOpen); }, 'aria-expanded': debriefDetailsOpen, style: { minHeight: '40px', padding: '9px 15px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, #475569)', background: 'transparent', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontWeight: 750, cursor: 'pointer' } }, debriefDetailsOpen ? 'Hide drive details' : 'Show drive details')
               )
             ),
             // Keep the score tiles readable on phones/tablets instead of
@@ -40372,7 +40699,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('div', { key: stat[2], style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', color: 'var(--allo-stem-text, #e2e8f0)', borderRadius: '8px', padding: '10px', textAlign: 'center', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
                   h('div', { style: { fontSize: '16px' } }, stat[0]),
                   h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', marginTop: '2px' } }, stat[1]),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, stat[2])
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, stat[2])
                 );
               })
             ) : null,
@@ -40419,12 +40746,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     '@keyframes rrCineFadeIn { from{opacity:0;transform:scale(0)} to{opacity:1;transform:scale(1)} }'
                   ),
                   h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' } },
-                    h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)', textTransform: 'uppercase' } }, __alloT('stem.roadready.cinematic_replay', '🎬 Cinematic Replay')),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.debrief_events_count', '{n} events').replace('{n}', String(events.length)))
+                    h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)', textTransform: 'uppercase' } }, __alloT('stem.roadready.cinematic_replay', '🎬 Cinematic Replay')),
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.debrief_events_count', '{n} events').replace('{n}', String(events.length)))
                   ),
                   h('svg', {
                     role: 'img', focusable: 'false',
-                    'aria-label': __alloT('stem.roadready.cinematic_drive_path_replay_label', 'Cinematic drive-path replay from start to end') + '. ' + events.length + ' logged events.',
+                    'aria-label': __alloT('stem.roadready.a11y_cinematic_replay_logged', '{replay}. {count} logged events.').replace('{replay}', __alloT('stem.roadready.cinematic_drive_path_replay_label', 'Cinematic drive-path replay from start to end')).replace('{count}', events.length),
                     viewBox: '0 0 ' + W + ' ' + H,
                     width: '100%', height: '200',
                     style: { background: 'linear-gradient(135deg, #0a1628, #0f172a)', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' }
@@ -40466,12 +40793,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       style: { offsetPath: 'path("' + pathD + '")', offsetRotate: 'auto', animation: 'rrCineCar 4s linear forwards', filter: 'drop-shadow(0 0 3px #fff)' }
                     })
                   ),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px', textAlign: 'center' } }, __alloT('stem.roadready.start_end_events', '● START · ● END · 🏅 events'))
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px', textAlign: 'center' } }, __alloT('stem.roadready.start_end_events', '● START · ● END · 🏅 events'))
                 );
-              })() : h('div', { role: 'status', style: { marginBottom: '12px', padding: '10px', borderRadius: '8px', background: 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '11px', lineHeight: 1.5 } }, 'Drive a little farther to unlock the route replay.'),
+              })() : h('div', { role: 'status', style: { marginBottom: '12px', padding: '10px', borderRadius: '8px', background: 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', lineHeight: 1.5 } }, 'Drive a little farther to unlock the route replay.'),
               // Legacy canvas path kept for users who want a static view
               false && drivingStats.drivePath && drivingStats.drivePath.length > 5 ? h('div', { style: { marginBottom: '14px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.your_drive_path', '🗺️ Your Drive Path')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.your_drive_path', '🗺️ Your Drive Path')),
                 h('canvas', {
                   'aria-hidden': true,
                   ref: function(c) {
@@ -40529,8 +40856,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   style: { width: '100%', height: '140px', display: 'block', borderRadius: '8px', background: '#0a1628' }
                 })
               ) : null,
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.coach_s_feedback', '💡 Coach\'s Feedback')),
-              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } },
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.coach_s_feedback', '💡 Coach\'s Feedback')),
+              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } },
                 drivingStats.jackrabbits > 2 ? h('div', { style: { paddingLeft: '8px', borderLeft: '2px solid #f59e0b' } }, __alloT('stem.roadready.debrief_jackrabbits', '🚀 {n} jackrabbit starts — every hard acceleration wastes fuel. Imagine an egg between your foot and the pedal.').replace('{n}', String(drivingStats.jackrabbits))) : null,
                 drivingStats.hardBrakes > 2 ? h('div', { style: { paddingLeft: '8px', borderLeft: '2px solid #ef4444' } }, __alloT('stem.roadready.debrief_hard_brakes', '🛑 {n} hard brakes — hard braking means you were not reading the road ahead. Look 20 to 30 seconds down the road, not at the car in front of you.').replace('{n}', String(drivingStats.hardBrakes))) : null,
                 drivingStats.secondsOverLimit > 2 ? h('div', { style: { paddingLeft: '8px', borderLeft: '2px solid #ef4444' } }, (drivingStats.speedViolations === 1
@@ -40569,7 +40896,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // ── AI Drive Reflection: personalized coaching essay from callGemini ──
             debriefDetailsOpen && callGemini ? h('div', { style: { background: 'var(--allo-stem-panel, #1e293b)', borderRadius: '10px', padding: '14px', border: '1px solid #38bdf8', marginTop: '12px', marginBottom: '14px' } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.ai_reflection', '🧑‍🏫 AI Reflection')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.ai_reflection', '🧑‍🏫 AI Reflection')),
                 !d.lastReflection && !reflectionRef.current.inFlight ? h('button', { type: 'button',
                   onClick: function() {
                     if (reflectionRef.current.inFlight) return;
@@ -40648,14 +40975,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         });
                     }
                   },
-                  style: { padding: '6px 12px', borderRadius: '6px', border: '1px solid #38bdf8', background: 'rgba(56,189,248,0.2)', color: 'var(--rr-cyan, #22d3ee)', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                  style: { padding: '6px 12px', borderRadius: '6px', border: '1px solid #38bdf8', background: 'rgba(56,189,248,0.2)', color: 'var(--rr-cyan, #22d3ee)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                 }, __alloT('stem.roadready.generate', '✨ Generate')) : null,
                 d.lastReflection ? h('button', { type: 'button', onClick: function() { upd('lastReflection', null); },
-                  style: { padding: '4px 8px', borderRadius: '5px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                  style: { padding: '4px 8px', borderRadius: '5px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
                 }, ('↺ ' + __alloT('stem.roadready.nav_new', 'New'))) : null
               ),
               reflectionRef.current.inFlight ? h('div', null,
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic', marginBottom: '8px' } }, __alloT('stem.roadready.your_coach_is_thinking', '✨ Your coach is thinking...')),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic', marginBottom: '8px' } }, __alloT('stem.roadready.your_coach_is_thinking', '✨ Your coach is thinking...')),
                 h('div', { className: 'rr-shimmer', style: { height: '10px', marginBottom: '5px' } }),
                 h('div', { className: 'rr-shimmer', style: { height: '10px', marginBottom: '5px', width: '92%' } }),
                 h('div', { className: 'rr-shimmer', style: { height: '10px', marginBottom: '5px', width: '88%' } }),
@@ -40663,7 +40990,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { className: 'rr-shimmer', style: { height: '10px', marginBottom: '5px', width: '70%' } })
               ) :
               d.lastReflection ? h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7', whiteSpace: 'pre-wrap' } }, d.lastReflection.text) :
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } }, __alloT('stem.roadready.tap_generate_for_a_personalized_coachi', 'Tap Generate for a personalized coaching reflection based on this drive.'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } }, __alloT('stem.roadready.tap_generate_for_a_personalized_coachi', 'Tap Generate for a personalized coaching reflection based on this drive.'))
             ) : null,
             (function() {
               // One short question, answered by the student. The choices come from this
@@ -40672,7 +40999,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var reflectChoices = rrReflectionChoicesFor(rrList(drivingStats.events));
               return h('section', { 'data-rr-reflect': 'true', 'aria-labelledby': 'rr-reflect-question', style: { background: 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: '12px', padding: '14px', marginBottom: '14px' } },
                 h('div', { id: 'rr-reflect-question', style: { fontSize: '14px', fontWeight: 900, marginBottom: '2px' } }, __alloT('stem.roadready.db31_reflect_q', 'What will you do differently next time?')),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '8px' } }, __alloT('stem.roadready.db31_reflect_hint', 'Pick one. It is your plan.')),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '8px' } }, __alloT('stem.roadready.db31_reflect_hint', 'Pick one. It is your plan.')),
                 h('div', { role: 'group', 'aria-labelledby': 'rr-reflect-question', style: { display: 'grid', gap: '6px' } },
                   reflectChoices.map(function(choice) {
                     var chosen = debriefSession.plan === choice.id;
@@ -40682,12 +41009,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       (chosen ? '✓ ' : '') + choice.text);
                   })
                 ),
-                h('label', { htmlFor: 'rr-reflect-note', style: { display: 'block', fontSize: '11px', fontWeight: 700, marginTop: '10px', marginBottom: '4px' } }, __alloT('stem.roadready.db31_reflect_note_label', 'In your own words (you can skip this)')),
+                h('label', { htmlFor: 'rr-reflect-note', style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, marginTop: '10px', marginBottom: '4px' } }, __alloT('stem.roadready.db31_reflect_note_label', 'In your own words (you can skip this)')),
                 h('input', { id: 'rr-reflect-note', type: 'text', maxLength: 200, autoComplete: 'off', 'aria-describedby': 'rr-reflect-privacy',
                   value: debriefSession.note || '',
                   onChange: function(e) { setDebriefSession(Object.assign({}, debriefSession, { note: e.target.value })); },
                   style: { width: '100%', boxSizing: 'border-box', minHeight: '40px', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, #475569)', background: 'var(--allo-stem-deeper, #020617)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '13px' } }),
-                h('div', { id: 'rr-reflect-privacy', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '5px', lineHeight: 1.45 } }, __alloT('stem.roadready.db31_reflect_privacy', 'Only you see this. It is not saved and not exported. It is cleared when you start another drive or close Road Ready.'))
+                h('div', { id: 'rr-reflect-privacy', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '5px', lineHeight: 1.45 } }, __alloT('stem.roadready.db31_reflect_privacy', 'Only you see this. It is not saved and not exported. It is cleared when you start another drive or close Road Ready.'))
               );
             })(),
             h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' } },
@@ -40703,7 +41030,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Coaching debrief button — annotated incident-by-incident review with weather-aware advice.
               drivingStats.events && drivingStats.events.length > 0 ? h('button', { type: 'button',
                 onClick: function() { upd('view', 'driveDebrief'); },
-                'aria-label': 'View detailed coaching debrief, ' + drivingStats.events.length + ' moments to review',
+                'aria-label': __alloT('stem.roadready.a11y_view_coaching_debrief', 'View detailed coaching debrief, {count} moments to review').replace('{count}', drivingStats.events.length),
                 'data-rr-focusable': true,
                 style: { padding: '10px 20px', borderRadius: '8px', border: '1px solid #22d3ee', background: 'rgba(34,211,238,0.15)', color: '#67e8f9', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }
               }, '🎓 Coaching (' + drivingStats.events.length + ')') : null,
@@ -40733,13 +41060,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '36px' } }, '🎓'),
               h('div', null,
                 h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900, marginBottom: '2px' } }, __alloT('stem.roadready.coaching_debrief', 'Coaching Debrief')),
-                h('div', { style: { fontSize: '11px', color: '#67e8f9' } }, drivingStats.scenario + ' · ' + drivingStats.vehicle + ' · ' + drivingStats.time)
+                h('div', { style: { fontSize: '0.75rem', color: '#67e8f9' } }, drivingStats.scenario + ' · ' + drivingStats.vehicle + ' · ' + drivingStats.time)
               )
             ),
             // Type summary chips
             events.length > 0 ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' } },
               Object.keys(byType).map(function(_rrItem) {
-                return h('span', { key: _rrItem, style: { padding: '3px 10px', borderRadius: '12px', background: 'rgba(34,211,238,0.2)', border: '1px solid rgba(34,211,238,0.4)', fontSize: '11px', fontWeight: 700, color: '#67e8f9' } },
+                return h('span', { key: _rrItem, style: { padding: '3px 10px', borderRadius: '12px', background: 'rgba(34,211,238,0.2)', border: '1px solid rgba(34,211,238,0.4)', fontSize: '0.75rem', fontWeight: 700, color: '#67e8f9' } },
                   byType[_rrItem] + ' × ' + rrCoachCardFor(sampleByType[_rrItem]).title
                 );
               })
@@ -40752,9 +41079,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px' } },
               h('div', null,
                 h('div', { id: 'rr-rule-outcomes-title', style: { fontSize: '12px', fontWeight: 900, color: 'var(--rr-blue, #60a5fa)' } }, 'Rule outcomes'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '3px', lineHeight: '1.45' } }, 'Evidence from this drive’s recorded rule counters — not a guess based on the grade.')
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '3px', lineHeight: '1.45' } }, 'Evidence from this drive’s recorded rule counters — not a guess based on the grade.')
               ),
-              h('span', { style: { fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em', color: 'var(--rr-blue, #60a5fa)', whiteSpace: 'nowrap' } }, 'RULE EVIDENCE')
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.08em', color: 'var(--rr-blue, #60a5fa)', whiteSpace: 'nowrap' } }, 'RULE EVIDENCE')
             ),
             h('div', { style: { display: 'grid', gap: '6px', marginTop: '11px' } },
               ruleOutcomes.map(function(outcome) {
@@ -40763,12 +41090,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'aria-label': outcome.label + ': ' + outcome.statusLabel + '. ' + outcome.evidence,
                   style: { display: 'grid', gridTemplateColumns: '1fr auto', gap: '3px 10px', padding: '8px 9px', borderRadius: '8px', background: 'var(--allo-stem-deeper, rgba(2,6,23,0.42))', borderLeft: '3px solid ' + outcome.color }
                 },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)' } }, outcome.label),
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)' } }, outcome.label),
                   h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '7px', whiteSpace: 'nowrap' } },
-                    outcome.verified > 0 ? h('span', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)' } }, '✓ ' + outcome.verified + ' verified') : null,
-                    h('span', { style: { fontSize: '11px', fontWeight: 900, color: 'var(--allo-stem-text, #e2e8f0)' } }, outcome.statusLabel)
+                    outcome.verified > 0 ? h('span', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)' } }, '✓ ' + outcome.verified + ' verified') : null,
+                    h('span', { style: { fontSize: '0.75rem', fontWeight: 900, color: 'var(--allo-stem-text, #e2e8f0)' } }, outcome.statusLabel)
                   ),
-                  h('div', { style: { gridColumn: '1 / -1', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #cbd5e1))', lineHeight: '1.45' } },
+                  h('div', { style: { gridColumn: '1 / -1', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #cbd5e1))', lineHeight: '1.45' } },
                     outcome.evidence + ' · ' + outcome.action)
                 );
               })
@@ -40779,17 +41106,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             style: { background: 'linear-gradient(135deg, rgba(16,185,129,0.14), rgba(34,211,238,0.08))', borderRadius: '12px', padding: '14px', border: '1px solid rgba(52,211,153,0.45)', marginBottom: '14px' }
           },
             h('div', { id: 'rr-practice-focus-title', style: { fontSize: '12px', fontWeight: 900, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, 'Next practice focus'),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a7f3d0))', marginBottom: '10px', lineHeight: '1.5' } }, __alloT('stem.roadready.db31_focus_intro', 'Start with number 1. It cost the most safety points, and it happened most recently. One clear focus is easier to remember on your next drive.')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a7f3d0))', marginBottom: '10px', lineHeight: '1.5' } }, __alloT('stem.roadready.db31_focus_intro', 'Start with number 1. It cost the most safety points, and it happened most recently. One clear focus is easier to remember on your next drive.')),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
               practiceFocus.map(function(focus, focusIdx) {
                 return h('div', { key: focus.type, style: { display: 'grid', gridTemplateColumns: '26px 1fr auto', gap: '9px', alignItems: 'start', padding: '9px 10px', borderRadius: '9px', background: 'var(--allo-stem-deeper, rgba(15,23,42,0.45))', border: '1px solid rgba(52,211,153,0.2)' } },
-                  h('div', { style: { width: '22px', height: '22px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: focusIdx === 0 ? '#34d399' : 'rgba(52,211,153,0.22)', color: focusIdx === 0 ? '#052e16' : 'var(--rr-green, #4ade80)', fontSize: '11px', fontWeight: 900 } }, String(focusIdx + 1)),
+                  h('div', { style: { width: '22px', height: '22px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: focusIdx === 0 ? '#34d399' : 'rgba(52,211,153,0.22)', color: focusIdx === 0 ? '#052e16' : 'var(--rr-green, #4ade80)', fontSize: '0.75rem', fontWeight: 900 } }, String(focusIdx + 1)),
                   h('div', null,
                     h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--allo-stem-text, var(--allo-stem-text, #d1fae5))' } }, focus.label),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a7f3d0))', lineHeight: '1.45', marginTop: '2px' } }, focus.rule),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.45', marginTop: '3px' } }, focus.advice)
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a7f3d0))', lineHeight: '1.45', marginTop: '2px' } }, focus.rule),
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.45', marginTop: '3px' } }, focus.advice)
                   ),
-                  h('span', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', whiteSpace: 'nowrap' } }, focus.count + (focus.count === 1 ? ' moment' : ' moments'))
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', whiteSpace: 'nowrap' } }, focus.count + (focus.count === 1 ? ' moment' : ' moments'))
                 );
               })
             )
@@ -40820,11 +41147,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { flex: 1, minWidth: 0 } },
                     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' } },
                       h('div', { style: { fontSize: '13px', fontWeight: 800, color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } }, card.title),
-                      h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } },
+                      h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } },
                         (card.points > 0 ? __alloT('stem.roadready.db31_card_points', '-{n} safety').replace('{n}', String(Math.round(card.points))) + ' · ' : '') + mins + ':' + String(secs).padStart(2, '0'))
                     ),
                     // Physics readout: speed, conditions, distance for tailgates
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', fontFamily: 'monospace' } },
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', fontFamily: 'monospace' } },
                       ev.speedMph + ' mph' +
                       (ev.postedLimitMph ? ' · limit ' + ev.postedLimitMph : '') +
                       (conditions ? ' · ' + conditions + ' (μ=' + ev.mu + ')' : '') +
@@ -40842,7 +41169,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         },
                         style: { minHeight: '40px', padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, #475569)', background: 'var(--allo-stem-deeper, #020617)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '12px', fontWeight: 800, cursor: 'pointer' } },
                         __alloT('stem.roadready.db31_retry', 'Try this part again')),
-                      h('span', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.roadready.db31_retry_hint', 'Starts on the same road, a short way before this spot.'))
+                      h('span', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.roadready.db31_retry_hint', 'Starts on the same road, a short way before this spot.'))
                     ) : null
                   )
                 )
@@ -40859,13 +41186,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0c4a6e, #1e3a5f)', borderRadius: '14px', padding: '20px', border: '1px solid #38bdf8', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '❄️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.maine_winter_driving_survival_guide', 'Maine Winter Driving Survival Guide')),
-            h('div', { style: { fontSize: '11px', color: '#bae6fd' } }, __alloT('stem.roadready.the_skills_that_keep_mainers_alive_fro', 'The skills that keep Mainers alive from November to April.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#bae6fd' } }, __alloT('stem.roadready.the_skills_that_keep_mainers_alive_fro', 'The skills that keep Mainers alive from November to April.'))
           ),
           // Winter prep
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.before_you_drive', '🧊 Before You Drive')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.before_you_drive', '🧊 Before You Drive')),
             MAINE_RULES.winterRules.map(function(rule, i) {
-              return h('div', { key: i, style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', paddingLeft: '10px', borderLeft: '2px solid #22d3ee', marginBottom: '6px' } }, rule);
+              return h('div', { key: i, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', paddingLeft: '10px', borderLeft: '2px solid #22d3ee', marginBottom: '6px' } }, rule);
             })
           ),
           // Moose + deer
@@ -40876,12 +41203,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '28px', textAlign: 'center', marginBottom: '4px' } }, '🫎'),
               h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textAlign: 'center', marginBottom: '6px' } }, __alloT('stem.roadready.moose', 'Moose')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.mooseWarning)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.mooseWarning)
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '28px', textAlign: 'center', marginBottom: '4px' } }, '🦌'),
               h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textAlign: 'center', marginBottom: '6px' } }, __alloT('stem.roadready.deer', 'Deer')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.deerWarning)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.deerWarning)
             )
           ),
           // Fog + tires
@@ -40889,17 +41216,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '28px', textAlign: 'center', marginBottom: '4px' } }, '🌫️'),
               h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center', marginBottom: '6px' } }, __alloT('stem.roadready.coastal_fog', 'Coastal Fog')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.coastalFog)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.coastalFog)
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '28px', textAlign: 'center', marginBottom: '4px' } }, '🛞'),
               h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center', marginBottom: '6px' } }, __alloT('stem.roadready.studded_snow_tires', 'Studded/Snow Tires')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.studSnowTires)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.studSnowTires)
             )
           ),
           // Physics box
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.the_physics_of_winter', '🔬 The Physics of Winter')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.the_physics_of_winter', '🔬 The Physics of Winter')),
             h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
               __alloT('stem.roadready.dry_road_friction_0_72_snow_0_22_ice_0', 'Dry road friction μ ≈ 0.72. Snow ≈ 0.22. Ice ≈ 0.10. '),
               __alloT('stem.roadready.that_means_your_braking_distance_on_ic', 'That means your braking distance on ice is '), h('b', null, __alloT('stem.roadready.7_longer', '7× longer')), __alloT('stem.roadready.than_on_dry_pavement', ' than on dry pavement. '),
@@ -41040,7 +41367,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { style: { fontSize: '15px', fontWeight: 800, color: sec.color } }, sec.title)
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', marginBottom: '10px' } }, sec.challenges),
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } }, __alloT('stem.roadready.concrete_strategies', 'Concrete strategies')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } }, __alloT('stem.roadready.concrete_strategies', 'Concrete strategies')),
               h('ul', { style: { margin: 0, paddingLeft: '18px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', fontSize: '12px', lineHeight: '1.7' } },
                 sec.strategies.map(function(s, i) {
                   return h('li', { key: 'nd-' + sec.id + '-s-' + i, style: { marginBottom: '4px' } }, s);
@@ -41078,7 +41405,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('li', { key: 'rt-acc-' + i, style: { marginBottom: '4px' } }, a);
               })
             ),
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontStyle: 'italic', marginTop: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontStyle: 'italic', marginTop: '8px' } },
               __alloT('stem.roadready.call_ahead_ask_what_documentation_they', 'Call ahead. Ask what documentation they need. Going in with a script and a request beats showing up unprepared.'))
           ),
           // Disclosure guidance
@@ -41121,7 +41448,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 __alloT('stem.roadready.generally_not_required_and_can_affect_', 'Generally not required and can affect rates. Most disability advocates say disclose only if a specific incident, accommodation, or claim makes it relevant.')))
           ),
           // Sources
-          h('div', { style: { marginTop: '14px', padding: '10px 12px', background: 'var(--allo-stem-deeper, rgba(15,23,42,0.6))', borderRadius: '8px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', lineHeight: '1.6' } },
+          h('div', { style: { marginTop: '14px', padding: '10px 12px', background: 'var(--allo-stem-deeper, rgba(15,23,42,0.6))', borderRadius: '8px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', lineHeight: '1.6' } },
             h('b', { style: { color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, __alloT('stem.roadready.sources', '📚 Sources: ')),
             __alloT('stem.roadready.drexel_autism_driving_project_peer_rev', 'Drexel Autism Driving Project (peer-reviewed research on autistic driver outcomes); ADDitude Magazine + Russell Barkley\'s ADHD-and-driving research summaries; CHADD position statements on stimulant medication and driving safety; Autism Self Advocacy Network disclosure guidance. Identity-first language follows community-consensus norms (Kenny 2016, Bury 2020).')
           )
@@ -41184,14 +41511,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.choose_scenario', 'Choose scenario')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.choose_scenario', 'Choose scenario')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '6px' } },
               ['residential', 'suburban', 'highway', 'rural', 'school_zone'].map(function(sid) {
                 var sObj = SCENARIOS.find(function(x) { return x.id === sid; });
                 if (!sObj) return null;
                 var sel = sid === prScenario;
                 return h('button', { key: sid, type: 'button', onClick: function() { upd('parentRideScenario', sid); },
-                  'aria-pressed': sel, className: 'rr-opt', style: { padding: '10px', borderRadius: '8px', border: '1px solid ' + (sel ? '#f472b6' : '#334155'), background: sel ? 'rgba(244,114,182,0.15)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700, textAlign: 'left' } },
+                  'aria-pressed': sel, className: 'rr-opt', style: { padding: '10px', borderRadius: '8px', border: '1px solid ' + (sel ? '#f472b6' : '#334155'), background: sel ? 'rgba(244,114,182,0.15)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, textAlign: 'left' } },
                   sObj.icon + ' ' + sObj.name
                 );
               })
@@ -41227,12 +41554,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Category breakdown bars
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.errors_by_category', 'Errors by Category')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.errors_by_category', 'Errors by Category')),
             Object.keys(catLabels).map(function(cat) {
               var n = byCategory[cat] || 0;
               var pct = totalErrs > 0 ? Math.round(n / totalErrs * 100) : 0;
               return h('div', { key: cat, style: { marginBottom: '6px' } },
-                h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '2px' } },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '2px' } },
                   h('span', { style: { color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, catLabels[cat]),
                   h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, n)
                 ),
@@ -41244,9 +41571,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Coaching priority
           totalErrs > 0 ? h('div', { style: { background: 'rgba(244,114,182,0.1)', borderRadius: '12px', padding: '16px', border: '1px solid #f472b6', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', marginBottom: '6px' } }, __alloT('stem.roadready.coaching_priority', '🎯 COACHING PRIORITY')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', marginBottom: '6px' } }, __alloT('stem.roadready.coaching_priority', '🎯 COACHING PRIORITY')),
             h('div', { style: { fontSize: '13px', color: 'var(--rr-pink, #f9a8d4)', fontWeight: 700, marginBottom: '6px' } }, catLabels[topCat] + ' (' + byCategory[topCat] + ' events)'),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
               topCat === 'speed' ? 'Practice short drives where the only goal is speed-limit awareness. Cover the speedometer for 30-second stretches and have them estimate.' :
               topCat === 'signal' ? 'Drill signaling on every turn AND every lane change. Make it a verbal rule: "signal-mirror-blind spot."' :
               topCat === 'following' ? 'Use the 4-second rule out loud at every fixed object. Repeat until automatic, especially in rain (5 sec) and snow (6 sec).' :
@@ -41259,11 +41586,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             __alloT('stem.roadready.no_errors_marked_great_drive_keep_prac', '🌟 No errors marked! Great drive — keep practicing similar scenarios.')
           ),
           // Timeline
-          rrList(pr.errors).length > 0 ? h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px', maxHeight: '200px', overflowY: 'auto' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, 'TIMELINE'),
+          rrList(pr.errors).length > 0 ? h('div', { tabIndex: 0, style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px', maxHeight: '200px', overflowY: 'auto' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, 'TIMELINE'),
             rrList(pr.errors).map(function(e, i) {
               var mm = Math.floor(e.t / 60); var ss = Math.floor(e.t % 60);
-              return h('div', { key: i, style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '3px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
+              return h('div', { key: i, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '3px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
                 h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontFamily: 'monospace', marginRight: '8px' } }, (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss),
                 h('span', null, catLabels[e.cat] || e.cat),
                 h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', float: 'right' } }, Math.round(e.speedMph) + ' mph')
@@ -41283,8 +41610,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
                 var url = URL.createObjectURL(blob);
                 var a = document.createElement('a');
-                a.href = url; a.download = 'roadready_parent_check_' + new Date().toISOString().slice(0,10) + '.md'; a.click();
-                setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                var _okD = false; try { a.href = url; a.download = 'roadready_parent_check_' + new Date().toISOString().slice(0,10) + '.md'; a.click(); _okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
                 addToast('📋 Report exported');
               } catch(_) { addToast('Export failed.'); }
             },
@@ -41310,7 +41636,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
               h('div', null,
                 h('div', { style: { fontSize: '13px', fontWeight: 800, color: rtPretripOk ? 'var(--rr-green, #4ade80)' : 'var(--allo-stem-text, #e2e8f0)' } }, '1. Pre-Trip Inspection' + (rtPretripOk ? ' ✓' : '')),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.walk_around_vehicle_check_20_items_che', 'Walk-around vehicle check. 20+ items checked required.'))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.walk_around_vehicle_check_20_items_che', 'Walk-around vehicle check. 20+ items checked required.'))
               ),
               h('button', { type: 'button', onClick: function() { updMulti({ view: 'preTrip', roadTestStage: 'pretrip' }); },
                 style: { padding: '8px 14px', borderRadius: '8px', border: '1px solid #4ade80', background: rtPretripOk ? 'transparent' : 'rgba(74,222,128,0.15)', color: 'var(--rr-green, #4ade80)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
@@ -41322,7 +41648,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
               h('div', null,
                 h('div', { style: { fontSize: '13px', fontWeight: 800 } }, __alloT('stem.roadready.2_scored_driving_4_minutes', '2. Scored Driving (4 minutes)')),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.suburban_scenario_follow_speed_limits_', 'Suburban scenario. Follow speed limits, signal all turns, full stops, keep lane.'))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.suburban_scenario_follow_speed_limits_', 'Suburban scenario. Follow speed limits, signal all turns, full stops, keep lane.'))
               ),
               h('button', { type: 'button',
                 disabled: !rtPretripOk,
@@ -41335,7 +41661,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           // Scoring rubric
-          h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '6px' } }, __alloT('stem.roadready.scoring_rubric_maine_bmv_style', '📋 Scoring Rubric (Maine BMV style)')),
             h('div', null, __alloT('stem.roadready.starts_at_100_90_pass', '• Starts at 100. 90+ = PASS.')),
             h('div', null, __alloT('stem.roadready.speeding_5_15_over_1_per_second_max_10', '• Speeding 5-15 over: -1 per second (max -10).')),
@@ -41378,11 +41704,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   : rtrInsufficientEvidence
                     ? 'The timer finished, but a valid attempt needs at least 0.19 mi of evaluated driving. This attempt recorded ' + rtrDistanceMi.toFixed(2) + ' mi.'
                     : 'Need 90+ to pass. Review the deductions below and try again.'),
-            rtr.distanceMeters != null ? h('div', { style: { marginTop: '8px', fontSize: '11px', color: 'var(--rr-red, #fca5a5)' } }, 'Evaluated distance: ' + rtrDistanceMi.toFixed(2) + ' mi · minimum 0.19 mi') : null
+            rtr.distanceMeters != null ? h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)' } }, 'Evaluated distance: ' + rtrDistanceMi.toFixed(2) + ' mi · minimum 0.19 mi') : null
           ),
           // Deductions breakdown
           ded.length > 0 ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '10px' } }, 'Deductions — ' + ded.length + ' event' + (ded.length === 1 ? '' : 's')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '10px' } }, 'Deductions — ' + ded.length + ' event' + (ded.length === 1 ? '' : 's')),
             Object.keys(byType).map(function(_rrItem) {
               var label = { speed: '5-15 mph over', severe_speed: '15+ mph over', no_signal: 'Unsignaled lane change', crash: 'Crash' }[_rrItem] || _rrItem;
               return h('div', { key: _rrItem, style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '4px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
@@ -41397,11 +41723,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   __alloT('stem.roadready.clean_drive_no_deductions_recorded', '🌟 Clean drive — no deductions recorded.')
           ),
           // Timeline
-          ded.length > 0 ? h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px', maxHeight: '220px', overflowY: 'auto' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, 'TIMELINE'),
+          ded.length > 0 ? h('div', { tabIndex: 0, style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px', maxHeight: '220px', overflowY: 'auto' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, 'TIMELINE'),
             ded.map(function(e, i) {
               var mm = Math.floor(e.t / 60); var ss = Math.floor(e.t % 60);
-              return h('div', { key: i, style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '3px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', display: 'flex', justifyContent: 'space-between' } },
+              return h('div', { key: i, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '3px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', display: 'flex', justifyContent: 'space-between' } },
                 h('span', { style: { fontFamily: 'monospace', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '')),
                 h('span', { style: { flex: 1, marginLeft: '10px' } }, e.detail),
                 h('span', { style: { color: 'var(--rr-red, #fca5a5)', fontWeight: 700 } }, '-' + e.pts)
@@ -41434,7 +41760,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // hours are real behind-the-wheel time with a licensed adult, and no amount
             // of simulator practice counts toward them.
             h('div', { style: { fontSize: '12px', color: '#fde68a' } }, __alloT('stem.roadready.logbook_sessions_hours', '{n} sessions · {h} hours in the simulator').replace('{n}', String(logbook.length)).replace('{h}', String(totalHrs))),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } },
               'Maine separately requires 70 hours of real supervised driving (10 at night). Simulator time does not count toward that.'),
             // Print logbook for parent / instructor signature.
             logbook.length > 0 && window.SelHub && window.SelHub.printDoc && h('button', { type: 'button',
@@ -41459,7 +41785,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ]
                 });
               },
-              style: { marginTop: '10px', padding: '6px 14px', borderRadius: '8px', border: 'none', background: '#10b981', color: '#052e16', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+              style: { marginTop: '10px', padding: '6px 14px', borderRadius: '8px', border: 'none', background: '#10b981', color: '#052e16', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
             }, __alloT('stem.roadready.print_log_for_parent_instructor', '🖨 Print log for parent / instructor'))
           ),
           // Simulator time only. There used to be a progress bar here titled
@@ -41467,7 +41793,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // divided by 70. A progress bar is a stronger claim than any caption,
           // and simulator time counts for zero of those hours, so the control
           // itself is gone: no bar, no denominator, no percentage.
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
             totalHrs + ' hours logged in the simulator'
           ),
           logbook.length === 0 ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '40px', textAlign: 'center', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '12px' } },
@@ -41481,9 +41807,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // (it is a document for a parent or instructor); this is the
                 // on-screen title, so its fallback translates.
                 h('div', { style: { fontSize: '13px', fontWeight: 800 } }, [j.scenario || __alloT('stem.roadready.logbook_untitled_drive', 'Drive'), j.vehicle].filter(Boolean).join(' · ')),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, dt.toLocaleDateString() + (j.dayOnly ? '' : ' ' + dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, dt.toLocaleDateString() + (j.dayOnly ? '' : ' ' + dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })))
               ),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, __alloT('stem.roadready.logbook_duration_ms', '{m}m {s}s').replace('{m}', String(mm)).replace('{s}', String(ss)) +
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, __alloT('stem.roadready.logbook_duration_ms', '{m}m {s}s').replace('{m}', String(mm)).replace('{s}', String(ss)) +
                 (j.conditions ? ' · ' + j.conditions.weather + ' · ' + j.conditions.time : '') +
                 (j.dayOnly ? '' : ' · ' + ((j.entries || []).length) + ' events')
               )
@@ -41509,8 +41835,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
                 var url = URL.createObjectURL(blob);
                 var a = document.createElement('a');
-                a.href = url; a.download = 'roadready_logbook_' + localDayKey() + '.md'; a.click();
-                setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                var _okD = false; try { a.href = url; a.download = 'roadready_logbook_' + localDayKey() + '.md'; a.click(); _okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
                 addToast('📔 Logbook exported');
               } catch(_) { addToast('Export failed.'); }
             },
@@ -41564,20 +41889,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, cfg.icon),
             h('h2', { style: { fontSize: '22px', fontWeight: 900 } }, cfg.title),
             h('div', { style: { fontSize: '12px', color: cfg.subtitleColor || '#cbd5e1' } }, cfg.subtitle + ' · ' + __alloT('stem.roadready.drill_passed_count', '{n} / {m} passed').replace('{n}', String(passed)).replace('{m}', String(cfg.scenarios.length))),
-            allDone && passed === cfg.scenarios.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 700 } }, '✓ ' + (cfg.winMessage || 'All correct.')) : null
+            allDone && passed === cfg.scenarios.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 700 } }, '✓ ' + (cfg.winMessage || 'All correct.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, cfg.factsTitle || 'Key rules'),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, cfg.factsTitle || 'Key rules'),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               cfg.facts.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_2', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_2', 'Scenarios')),
           cfg.scenarios.map(rrRotateScenario).map(function(sc) {
             var scState = state[sc.id] || {};
             var answered = scState.answered !== undefined;
@@ -41585,7 +41910,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                scState.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_2', '✗ RETRY')) : null
+                scState.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_2', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -41598,16 +41923,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     key: ci, type: 'button',
                     disabled: answered,
                     onClick: function() { if (!answered) commit(sc, ci); },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid ' + (cfg.accentBorder || '#60a5fa'), lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid ' + (cfg.accentBorder || '#60a5fa'), lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
                 onClick: function() { retryOne(sc); },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -41821,7 +42146,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_2', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_4', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_2', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_4', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -41848,11 +42173,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #60a5fa', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #60a5fa', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -41861,7 +42186,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('defensiveState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -41976,24 +42301,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '🫎'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.moose_encounter_drill', 'Moose Encounter Drill')),
             h('div', { style: { fontSize: '12px', color: '#fcd34d' } }, 'Maine-specific · ' + moosePassed + ' / ' + MOOSE_SCENARIOS.length + ' passed'),
-            allDone ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } },
+            allDone ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } },
               moosePassed === MOOSE_SCENARIOS.length ? '✓ All correct — drive safe out there.' : 'Complete. Review the red ones and retry.'
             ) : null
           ),
           // Quick-facts carousel
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_six_things_to_know', 'Before the drill: six things to know')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_six_things_to_know', 'Before the drill: six things to know')),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               MOOSE_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
           // Scenarios
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_3', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_3', 'Scenarios')),
           MOOSE_SCENARIOS.map(rrRotateScenario).map(function(sc) {
             var state = mooseState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -42001,7 +42326,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_3', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_6', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_3', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_6', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -42028,11 +42353,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #f59e0b', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #f59e0b', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -42041,7 +42366,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('mooseState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -42153,20 +42478,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '🚨'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.emergency_vehicle_drill', 'Emergency Vehicle Drill')),
             h('div', { style: { fontSize: '12px', color: '#fca5a5' } }, 'Yield + Move Over · ' + emgPassed + ' / ' + EMG_SCENARIOS.length + ' passed'),
-            emgAllDone && emgPassed === EMG_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_know_the_rules', '✓ All correct — you know the rules.')) : null
+            emgAllDone && emgPassed === EMG_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_know_the_rules', '✓ All correct — you know the rules.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules', 'Key rules')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules', 'Key rules')),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               EMG_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_4', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_4', 'Scenarios')),
           EMG_SCENARIOS.map(rrRotateScenario).map(function(sc) {
             var state = emgState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -42174,7 +42499,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_4', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_8', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_4', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_8', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -42201,11 +42526,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #ef4444', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #ef4444', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -42214,7 +42539,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('emgState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -42312,20 +42637,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '🚌'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.school_bus_stop_drill', 'School Bus Stop Drill')),
             h('div', { style: { fontSize: '12px', color: '#fde68a' } }, 'Maine §2308 · ' + busPassed + ' / ' + BUS_SCENARIOS.length + ' passed'),
-            busAllDone && busPassed === BUS_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_ll_stop_when_it_counts', '✓ All correct — you\'ll stop when it counts.')) : null
+            busAllDone && busPassed === BUS_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_ll_stop_when_it_counts', '✓ All correct — you\'ll stop when it counts.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules_2', 'Key rules')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules_2', 'Key rules')),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               BUS_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_5', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_5', 'Scenarios')),
           BUS_SCENARIOS.map(rrRotateScenario).map(function(sc) {
             var state = busState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -42333,7 +42658,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_5', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_10', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_5', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_10', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -42360,11 +42685,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #fbbf24', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #fbbf24', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -42373,7 +42698,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('busState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -42485,20 +42810,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '🚂'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.railroad_crossing_drill', 'Railroad Crossing Drill')),
             h('div', { style: { fontSize: '12px', color: '#bfdbfe' } }, 'FRA + Maine rules · ' + rrPassed + ' / ' + RR_SCENARIOS.length + ' passed'),
-            rrAllDone && rrPassed === RR_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_know_the_rules_that_sa', '✓ All correct — you know the rules that save lives at crossings.')) : null
+            rrAllDone && rrPassed === RR_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_know_the_rules_that_sa', '✓ All correct — you know the rules that save lives at crossings.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_four_things_to_know', 'Before the drill: four things to know')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_four_things_to_know', 'Before the drill: four things to know')),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               RR_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_6', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_6', 'Scenarios')),
           RR_SCENARIOS.map(rrRotateScenario).map(function(sc) {
             var state = rrState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -42506,7 +42831,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_6', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_12', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_6', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_12', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -42533,11 +42858,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #60a5fa', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #60a5fa', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -42546,7 +42871,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('rrState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -42660,20 +42985,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '❄️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.winter_driving_drill', 'Winter Driving Drill')),
             h('div', { style: { fontSize: '12px', color: '#a5f3fc' } }, 'Ice · snow · skid recovery · ' + winterPassed + ' / ' + WINTER_SCENARIOS.length + ' passed'),
-            winterAllDone && winterPassed === WINTER_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_ready_for_your_first_maine', '✓ All correct — ready for your first Maine January.')) : null
+            winterAllDone && winterPassed === WINTER_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_ready_for_your_first_maine', '✓ All correct — ready for your first Maine January.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_six_things_to_know_2', 'Before the drill: six things to know')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_six_things_to_know_2', 'Before the drill: six things to know')),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               WINTER_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_7', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_7', 'Scenarios')),
           WINTER_SCENARIOS.map(rrRotateScenario).map(function(sc) {
             var state = winterState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -42681,7 +43006,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_7', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_14', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_7', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_14', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -42708,11 +43033,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #22d3ee', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #22d3ee', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -42721,7 +43046,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('winterState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -42833,20 +43158,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '🚧'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.construction_zone_drill', 'Construction Zone Drill')),
             h('div', { style: { fontSize: '12px', color: '#fed7aa' } }, 'Flaggers · merges · Move Over · ' + constrPassed + ' / ' + CONSTR_SCENARIOS.length + ' passed'),
-            constrAllDone && constrPassed === CONSTR_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_safe_in_any_work_zone', '✓ All correct — safe in any work zone.')) : null
+            constrAllDone && constrPassed === CONSTR_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_safe_in_any_work_zone', '✓ All correct — safe in any work zone.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules_3', 'Key rules')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules_3', 'Key rules')),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               CONSTR_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_8', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_8', 'Scenarios')),
           CONSTR_SCENARIOS.map(rrRotateScenario).map(function(sc) {
             var state = constrState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -42854,7 +43179,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_8', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_16', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_8', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_16', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -42881,11 +43206,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #f97316', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #f97316', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -42894,7 +43219,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('constrState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -43006,20 +43331,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '📘'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.teen_gdl_drill', 'Teen GDL Drill')),
             h('div', { style: { fontSize: '12px', color: '#a7f3d0' } }, 'Maine Graduated License rules · ' + gdlPassed + ' / ' + GDL_SCENARIOS.length + ' passed'),
-            gdlAllDone && gdlPassed === GDL_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_know_the_gdl_rules_col', '✓ All correct — you know the GDL rules cold.')) : null
+            gdlAllDone && gdlPassed === GDL_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_know_the_gdl_rules_col', '✓ All correct — you know the GDL rules cold.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.the_maine_gdl_system', 'The Maine GDL system')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.the_maine_gdl_system', 'The Maine GDL system')),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               GDL_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_9', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_9', 'Scenarios')),
           GDL_SCENARIOS.map(function(sc) {
             var state = gdlState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -43027,7 +43352,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_9', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_18', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_9', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_18', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -43054,11 +43379,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #34d399', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #34d399', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -43067,7 +43392,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('gdlState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -43135,31 +43460,31 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 className: 'rr-dk', style: { padding: '16px', borderRadius: '10px', border: '1px solid #7f1d1d', background: 'linear-gradient(135deg, #450a0a, #1e293b)', color: '#fff', cursor: 'pointer', textAlign: 'left' } },
                 h('div', { style: { fontSize: '32px' } }, ct.icon),
                 h('div', { style: { fontSize: '13px', fontWeight: 800, marginTop: '4px' } }, ct.title),
-                h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', marginTop: '4px', lineHeight: '1.4' } }, ct.desc)
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', marginTop: '4px', lineHeight: '1.4' } }, ct.desc)
               );
             })
           ) : h('div', null,
-            h('button', { type: 'button', onClick: function() { upd('crashLabPicked', null); }, style: { marginBottom: '10px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', background: 'none', border: 'none', cursor: 'pointer' } }, ('← ' + __alloT('stem.roadready.nav_all_crash_types', 'All crash types'))),
+            h('button', { type: 'button', onClick: function() { upd('crashLabPicked', null); }, style: { marginBottom: '10px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', background: 'none', border: 'none', cursor: 'pointer' } }, ('← ' + __alloT('stem.roadready.nav_all_crash_types', 'All crash types'))),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '18px', border: '1px solid #7f1d1d', marginBottom: '10px' } },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' } },
                 h('div', { style: { fontSize: '42px' } }, pickedType.icon),
                 h('div', null,
                   h('div', { style: { fontSize: '16px', fontWeight: 900 } }, pickedType.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', marginTop: '2px', lineHeight: '1.4' } }, pickedType.desc)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', marginTop: '2px', lineHeight: '1.4' } }, pickedType.desc)
                 )
               )
             ),
             h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginBottom: '10px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.the_physics', '🔬 The Physics')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.the_physics', '🔬 The Physics')),
               pickedType.physics.map(function(p, pi) {
-                return h('div', { key: pi, style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '4px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
+                return h('div', { key: pi, style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '4px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
                   h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, p.label),
                   h('span', { style: { fontWeight: 700, textAlign: 'right' } }, p.val)
                 );
               })
             ),
             h('div', { style: { background: 'rgba(74,222,128,0.1)', borderRadius: '10px', padding: '14px', border: '1px solid #4ade80' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.prevention', '🛡️ Prevention')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.prevention', '🛡️ Prevention')),
               h('div', { style: { fontSize: '12px', color: 'var(--rr-green, #4ade80)', lineHeight: '1.6' } }, pickedType.prevention)
             )
           )
@@ -43204,8 +43529,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { style: { fontSize: '32px', width: '40px', textAlign: 'center' } }, unlocked ? les.icon : '🔒'),
                 h('div', { style: { flex: 1 } },
                   h('div', { style: { fontSize: '13px', fontWeight: 800 } }, 'Lesson ' + les.n + ' · ' + les.title + (passed ? ' ✓' : '')),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px', lineHeight: '1.4' } }, les.desc),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, 'Goal: safety ' + les.minSafety + '+ · Best: ' + myBest)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px', lineHeight: '1.4' } }, les.desc),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, 'Goal: safety ' + les.minSafety + '+ · Best: ' + myBest)
                 ),
                 h('button', { type: 'button',
                   disabled: !unlocked,
@@ -43260,9 +43585,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '8px' } },
                 h('span', { style: { fontSize: '24px' } }, wl.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, wl.name),
-                wl.urgent ? h('span', { className: 'rr-dk', style: { marginLeft: 'auto', fontSize: '11px', padding: '2px 6px', borderRadius: '3px', background: '#7f1d1d', color: '#fecaca', fontWeight: 800 } }, 'URGENT') : null
+                wl.urgent ? h('span', { className: 'rr-dk', style: { marginLeft: 'auto', fontSize: '0.75rem', padding: '2px 6px', borderRadius: '3px', background: '#7f1d1d', color: '#fecaca', fontWeight: 800 } }, 'URGENT') : null
               ),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } }, __alloT('stem.roadready.what_do_you_do', 'What do you do?')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } }, __alloT('stem.roadready.what_do_you_do', 'What do you do?')),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '3px' } },
                 wl.choices.map(function(c, ci) {
                   var picked = st.answered === ci;
@@ -43285,18 +43610,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         }
                       }
                     },
-                    style: { padding: '6px 10px', borderRadius: '5px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '6px 10px', borderRadius: '5px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + c);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '8px', padding: '8px 10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '5px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #f97316', lineHeight: '1.5' } }, wl.correct) : null,
+              answered ? h('div', { style: { marginTop: '8px', padding: '8px 10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '5px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #f97316', lineHeight: '1.5' } }, wl.correct) : null,
               answered ? h('button', { type: 'button',
                 onClick: function() {
                   var ns = Object.assign({}, mgState);
                   delete ns[wl.id];
                   upd('maintenanceGame', ns);
                 },
-                style: { marginTop: '6px', padding: '3px 8px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '6px', padding: '3px 8px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -43458,19 +43783,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { flex: 1 } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
                       h('span', { style: { fontSize: '13px', fontWeight: 800 } }, em.title),
-                      h('span', { className: 'rr-dk', style: { fontSize: '11px', padding: '2px 6px', borderRadius: '3px', background: em.urgency === 'critical' ? '#7f1d1d' : '#78350f', color: em.urgency === 'critical' ? '#fecaca' : '#fde68a', fontWeight: 800, textTransform: 'uppercase' } }, em.urgency)
+                      h('span', { className: 'rr-dk', style: { fontSize: '0.75rem', padding: '2px 6px', borderRadius: '3px', background: em.urgency === 'critical' ? '#7f1d1d' : '#78350f', color: em.urgency === 'critical' ? '#fecaca' : '#fde68a', fontWeight: 800, textTransform: 'uppercase' } }, em.urgency)
                     ),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, em.scenario)
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, em.scenario)
                   ),
                   h('span', { style: { fontSize: '16px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, isOpen ? '▾' : '▸')
                 )
               ),
               isOpen ? h('div', { style: { padding: '0 14px 14px', borderTop: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', margin: '12px 0 6px 0' } }, __alloT('stem.roadready.what_to_do', '✓ What to do:')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', margin: '12px 0 6px 0' } }, __alloT('stem.roadready.what_to_do', '✓ What to do:')),
                 h('ol', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7', paddingLeft: '18px', margin: 0 } },
                   em.steps.map(function(s, si) { return h('li', { key: si, style: { marginBottom: '4px' } }, s); })
                 ),
-                h('div', { style: { marginTop: '12px', padding: '10px', borderRadius: '6px', background: 'rgba(127,29,29,0.3)', border: '1px solid #7f1d1d', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', lineHeight: '1.5' } },
+                h('div', { style: { marginTop: '12px', padding: '10px', borderRadius: '6px', background: 'rgba(127,29,29,0.3)', border: '1px solid #7f1d1d', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', lineHeight: '1.5' } },
                   h('span', { style: { fontWeight: 800 } }, __alloT('stem.roadready.never', '✗ Never: ')),
                   em.never
                 )
@@ -43479,9 +43804,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }),
           // 911 reminder
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #14532d, #0f172a)', borderRadius: '10px', padding: '14px', border: '1px solid #22c55e', marginTop: '14px', textAlign: 'center' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#4ade80', marginBottom: '4px' } }, __alloT('stem.roadready.in_any_real_emergency', '📞 In any real emergency')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#4ade80', marginBottom: '4px' } }, __alloT('stem.roadready.in_any_real_emergency', '📞 In any real emergency')),
             h('div', { style: { fontSize: '24px', fontWeight: 900, color: '#4ade80', letterSpacing: '0.1em' } }, __alloT('stem.roadready.call_911', 'CALL 911')),
-            h('div', { style: { fontSize: '11px', color: '#bbf7d0', marginTop: '4px' } }, __alloT('stem.roadready.state_your_location_first_then_the_sit', 'State your location first, then the situation. 911 dispatchers are trained — they\'ll help you think clearly.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#bbf7d0', marginTop: '4px' } }, __alloT('stem.roadready.state_your_location_first_then_the_sit', 'State your location first, then the situation. 911 dispatchers are trained — they\'ll help you think clearly.'))
           )
         );
       }
@@ -43515,7 +43840,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '32px', marginBottom: '6px' } }, '✅'),
             h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.pledge_signed', 'Pledge Signed')),
             h('div', { style: { fontSize: '12px', color: 'var(--rr-green, #4ade80)' } }, 'Signed by ' + (d.driverName || 'you') + ' on ' + pledgeDate),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', fontStyle: 'italic' } }, __alloT('stem.roadready.keep_your_commitment_read_it_again_any', 'Keep your commitment. Read it again any time — revisit before a long drive, or after a close call.'))
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', fontStyle: 'italic' } }, __alloT('stem.roadready.keep_your_commitment_read_it_again_any', 'Keep your commitment. Read it again any time — revisit before a long drive, or after a close call.'))
           ) : null,
           // Pledge text
           h('div', { className: 'rr-lt', style: { background: '#fefce8', borderRadius: '12px', padding: '24px', border: '3px double #84cc16', color: '#1e293b', marginBottom: '14px' } },
@@ -43526,8 +43851,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { color: '#1e293b' } }, p.text)
               );
             }),
-            h('div', { style: { textAlign: 'center', marginTop: '16px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, __alloT('stem.roadready.because_my_life_my_passengers_lives_an', 'Because my life, my passengers\' lives, and the lives of everyone on the road with me matter.')),
-            h('div', { style: { display: 'flex', justifyContent: 'space-around', marginTop: '20px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+            h('div', { style: { textAlign: 'center', marginTop: '16px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, __alloT('stem.roadready.because_my_life_my_passengers_lives_an', 'Because my life, my passengers\' lives, and the lives of everyone on the road with me matter.')),
+            h('div', { style: { display: 'flex', justifyContent: 'space-around', marginTop: '20px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
               h('div', { style: { textAlign: 'center' } },
                 h('div', { style: { borderTop: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', width: '180px', marginBottom: '4px' } }),
                 h('div', null, 'Signature (' + (d.driverName || 'name') + ')')
@@ -43560,8 +43885,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
                   var url = URL.createObjectURL(blob);
                   var a = document.createElement('a');
-                  a.href = url; a.download = 'drivers_pledge_' + (d.driverName || 'signed').replace(/\s+/g,'_') + '.md'; a.click();
-                  setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                  var _okD = false; try { a.href = url; a.download = 'drivers_pledge_' + (d.driverName || 'signed').replace(/\s+/g,'_') + '.md'; a.click(); _okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
                   addToast('📜 Pledge exported');
                 } catch(_) { addToast('Export failed'); }
               },
@@ -43569,7 +43893,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }, __alloT('stem.roadready.export_as_markdown', '📄 Export as Markdown')),
             h('button', { type: 'button',
               onClick: function() { upd('pledgeSigned', null); },
-              style: { padding: '12px 14px', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+              style: { padding: '12px 14px', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
             }, ('↺ ' + __alloT('stem.roadready.nav_reset', 'Reset')))
           )
         );
@@ -43652,13 +43976,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               marginBottom: '16px'
             }
           }, a11yClick(function() { upd('permitFlashFlipped', !fcFlipped); })),
-            h('div', { style: { fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '12px', color: fcFlipped ? '#67e8f9' : '#92400e', textAlign: 'center' } }, fcFlipped ? 'Answer' : 'Question ' + (fcIdx + 1)),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '12px', color: fcFlipped ? '#67e8f9' : '#92400e', textAlign: 'center' } }, fcFlipped ? 'Answer' : 'Question ' + (fcIdx + 1)),
             !fcFlipped ? h('div', { style: { fontSize: '16px', fontWeight: 700, lineHeight: '1.5', textAlign: 'center' } }, curCard.q.q) :
               h('div', null,
                 h('div', { style: { fontSize: '17px', fontWeight: 800, marginBottom: '12px', color: '#86efac', textAlign: 'center' } }, '✓ ' + curCard.q.a[curCard.q.correct]),
                 h('div', { style: { fontSize: '12px', color: '#e2e8f0', lineHeight: '1.6', padding: '12px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', borderLeft: '3px solid #38bdf8' } }, curCard.q.exp)
               ),
-            h('div', { style: { fontSize: '11px', textAlign: 'center', marginTop: '20px', color: fcFlipped ? '#cbd5e1' : '#57534e' } }, fcFlipped ? 'Tap to flip back' : 'Tap to reveal answer')
+            h('div', { style: { fontSize: '0.75rem', textAlign: 'center', marginTop: '20px', color: fcFlipped ? '#cbd5e1' : '#57534e' } }, fcFlipped ? 'Tap to flip back' : 'Tap to reveal answer')
           ),
           // Action buttons (only when flipped)
           fcFlipped ? h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
@@ -43679,13 +44003,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Utility row
           h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'space-between', marginTop: '12px' } },
             h('button', { type: 'button', onClick: function() { updMulti({ permitFlashIdx: Math.max(0, fcIdx - 1), permitFlashFlipped: false }); },
-              style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+              style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
             }, ('← ' + __alloT('stem.roadready.nav_prev', 'Prev'))),
             h('button', { type: 'button', onClick: function() { var fcCleared = { misses: fcStudy.misses, cards: {} }; lsSet(RR_PERMIT_STUDY_KEY, fcCleared); updMulti({ permitFlashHistory: {}, permitStudy: fcCleared, permitFlashAhead: false, permitFlashIdx: 0, permitFlashFlipped: false }); addToast('Progress reset'); },
-              style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+              style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
             }, ('↺ ' + __alloT('stem.roadready.nav_reset_all', 'Reset All'))),
             h('button', { type: 'button', onClick: function() { updMulti({ permitFlashIdx: fcIdx + 1, permitFlashFlipped: false }); },
-              style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+              style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
             }, (__alloT('stem.roadready.nav_skip', 'Skip') + ' →'))
           )
         );
@@ -43718,7 +44042,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   border: '1px solid ' + (isActive ? '#818cf8' : '#334155'),
                   background: isActive ? 'rgba(129,140,248,0.25)' : 'var(--allo-stem-panel, #1e293b)',
                   color: isActive ? 'var(--allo-stem-text, #e2e8f0)' : 'var(--allo-stem-text-soft, #94a3b8)',
-                  fontSize: '11px', fontWeight: isActive ? 800 : 600,
+                  fontSize: '0.75rem', fontWeight: isActive ? 800 : 600,
                   cursor: 'pointer', whiteSpace: 'nowrap'
                 }
               }, p.icon + ' ' + p.title);
@@ -43730,7 +44054,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '36px' } }, activePillar.icon),
               h('div', null,
                 h('div', { style: { fontSize: '17px', fontWeight: 900 } }, activePillar.title),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, __alloT('stem.roadready.' + (activePillarKey) + '_summary', activePillar.summary))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, __alloT('stem.roadready.' + (activePillarKey) + '_summary', activePillar.summary))
               )
             ),
             // If this pillar has a ranked ladder (right-of-way), render it numbered
@@ -43744,7 +44068,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { minWidth: '28px', fontSize: '20px', fontWeight: 900, color: 'var(--rr-violet, #a78bfa)' } }, item.rank),
                   h('div', { style: { flex: 1 } },
                     h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--rr-violet, #a78bfa)', marginBottom: '4px' } }, item.who),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: '1.55' } }, item.rule)
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: '1.55' } }, item.rule)
                   )
                 );
               })
@@ -43765,14 +44089,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Footer: cross-reference to Maine overrides + right-of-way quiz
           h('div', { style: { marginTop: '14px', padding: '12px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', borderRadius: '10px', border: '1px dashed var(--allo-stem-border, var(--allo-stem-border, #475569))' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } },
               __alloT('stem.roadready.state_rules_layer_on_top_maine_has_spe', '↪ State rules layer on top. Maine has specific overrides for BAC, phone use, school buses, move-over fines, and winter driving.')),
             h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
               h('button', { type: 'button', onClick: function() { updMulti({ view: 'rightOfWay', rowIdx: 0, rowAnswered: null, rowScore: 0 }); },
-                style: { padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#f59e0b', color: '#0f172a', fontSize: '11px', fontWeight: 800, cursor: 'pointer' }
+                style: { padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#f59e0b', color: '#0f172a', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }
               }, (__alloT('stem.roadready.nav_practice_right_of_way_quiz', 'Practice: Right-of-Way Quiz') + ' →')),
               h('button', { type: 'button', onClick: function() { updMulti({ view: 'permitStart' }); },
-                style: { padding: '8px 14px', borderRadius: '8px', border: '1px solid #60a5fa', background: 'transparent', color: 'var(--rr-blue, #60a5fa)', fontSize: '11px', fontWeight: 800, cursor: 'pointer' }
+                style: { padding: '8px 14px', borderRadius: '8px', border: '1px solid #60a5fa', background: 'transparent', color: 'var(--rr-blue, #60a5fa)', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }
               }, (__alloT('stem.roadready.nav_take_the_permit_test', 'Take the Permit Test') + ' →'))
             )
           )
@@ -43949,7 +44273,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #78350f, #0f172a)', borderRadius: '14px', padding: '20px', textAlign: 'center', marginBottom: '14px', border: '1px solid #f59e0b' } },
             h('div', { style: { fontSize: '36px' } }, '↔️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '18px', fontWeight: 900 } }, __alloT('stem.roadready.right_of_way_scenarios', 'Right-of-Way Scenarios')),
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', marginTop: '10px', fontSize: '11px' } },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', marginTop: '10px', fontSize: '0.75rem' } },
               h('span', { style: { color: '#fed7aa' } }, 'Scenario ' + (rIdx + 1) + ' / ' + rowScenarios.length),
               h('span', { style: { color: '#4ade80', fontWeight: 700 } }, 'Score: ' + rScore)
             )
@@ -43974,7 +44298,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, String.fromCharCode(65 + ci) + '. ' + c);
               })
             ),
-            answered ? h('div', { style: { marginTop: '12px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', borderLeft: '3px solid #f59e0b', fontSize: '11px', color: 'var(--rr-orange, #fdba74)', lineHeight: '1.6' } },
+            answered ? h('div', { style: { marginTop: '12px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', borderLeft: '3px solid #f59e0b', fontSize: '0.75rem', color: 'var(--rr-orange, #fdba74)', lineHeight: '1.6' } },
               h('b', null, __alloT('stem.roadready.explanation', '✓ Explanation: ')), cur.exp
             ) : null,
             answered ? h('button', { type: 'button', onClick: function() { updMulti({ rowIdx: rIdx + 1, rowAnswered: null }); },
@@ -44059,10 +44383,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Input form
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.your_dates_not_kept_heading', 'Your Dates (not kept after you close the page; Save Progress keeps them in a file)')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.your_dates_not_kept_heading', 'Your Dates (not kept after you close the page; Save Progress keeps them in a file)')),
             // auto-fit, not three fixed columns: three date inputs with their
             // native picker buttons ran 44px past the tool edge at 390px.
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: '10px', fontSize: '11px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: '10px', fontSize: '0.75rem' } },
               h('div', null,
                 h('label', { htmlFor: 'rr-gdl-birth-date', style: { display: 'block', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '4px' } }, __alloT('stem.roadready.birth_date', 'Birth date')),
                 h('input', { id: 'rr-gdl-birth-date', type: 'date', value: gdlBirth,
@@ -44088,12 +44412,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Current stage card
           h('div', { style: { background: 'linear-gradient(135deg, ' + stageInfo.color + '15, transparent)', borderRadius: '14px', padding: '20px', border: '2px solid ' + stageInfo.color, marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', color: stageInfo.color, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.current_stage', 'Current stage')),
+            h('div', { style: { fontSize: '0.75rem', color: stageInfo.color, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.current_stage', 'Current stage')),
             h('div', { style: { display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '10px' } },
               h('div', { style: { fontSize: '42px' } }, stageInfo.icon),
               h('div', null,
                 h('div', { style: { fontSize: '18px', fontWeight: 900, color: stageInfo.color } }, stageInfo.title),
-                birth ? h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, 'Age: ' + age.toFixed(1) + ' years' + (permitHeld !== null ? ' · Permit held ' + permitHeld.toFixed(1) + ' yrs' : '')) : null
+                birth ? h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, 'Age: ' + age.toFixed(1) + ' years' + (permitHeld !== null ? ' · Permit held ' + permitHeld.toFixed(1) + ' yrs' : '')) : null
               )
             ),
             h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, stageInfo.desc)
@@ -44114,10 +44438,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Restrictions
           birth ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.your_current_restrictions', '⚠️ Your current restrictions')),
-            restrictions.filter(function(r) { return r.active; }).length === 0 ? h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, __alloT('stem.roadready.no_active_restrictions_at_this_stage', 'No active restrictions at this stage.')) :
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.your_current_restrictions', '⚠️ Your current restrictions')),
+            restrictions.filter(function(r) { return r.active; }).length === 0 ? h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, __alloT('stem.roadready.no_active_restrictions_at_this_stage', 'No active restrictions at this stage.')) :
             restrictions.filter(function(r) { return r.active; }).map(function(r, ri) {
-              return h('div', { key: ri, style: { display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '6px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
+              return h('div', { key: ri, style: { display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '6px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
                 h('span', { style: { fontSize: '16px' } }, r.icon),
                 h('span', null, r.label)
               );
@@ -44132,9 +44456,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // it told a student they were N% of the way to a legal requirement that
             // simulator time cannot advance at all. The bar is gone; the requirement is
             // still taught, as a separate fact rather than as a score.
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.70_hour_supervised_driving_progress_fr', '📔 Simulator practice logged')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.70_hour_supervised_driving_progress_fr', '📔 Simulator practice logged')),
             h('div', { style: { fontSize: '20px', fontWeight: 800, color: 'var(--rr-green, #4ade80)' } }, totalHrs.toFixed(1) + ' hours'),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', lineHeight: 1.5 } }, __alloT('stem.roadready.note_the_70_hour_maine_requirement_is_', 'Maine separately requires 70 hours of real supervised driving, 10 of them at night, before the road test. Simulator hours do not count toward those 70 — that log is kept with a licensed adult in a real car.'))
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', lineHeight: 1.5 } }, __alloT('stem.roadready.note_the_70_hour_maine_requirement_is_', 'Maine separately requires 70 hours of real supervised driving, 10 of them at night, before the road test. Simulator hours do not count toward those 70 — that log is kept with a licensed adult in a real car.'))
           ) : null
         );
       }
@@ -44300,12 +44624,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'flex', gap: '16px', alignItems: 'center', marginBottom: '12px' } },
               h('div', { style: { fontSize: '56px' } }, todayChallenge.icon),
               h('div', { style: { flex: 1 } },
-                h('div', { style: { fontSize: '11px', color: doneToday ? 'var(--rr-green, #4ade80)' : 'var(--rr-amber, #fbbf24)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '4px' } }, doneToday ? '✓ Completed' : "Today's Challenge"),
+                h('div', { style: { fontSize: '0.75rem', color: doneToday ? 'var(--rr-green, #4ade80)' : 'var(--rr-amber, #fbbf24)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '4px' } }, doneToday ? '✓ Completed' : "Today's Challenge"),
                 h('div', { style: { fontSize: '18px', fontWeight: 900 } }, todayChallenge.title)
               )
             ),
             h('div', { style: { fontSize: '13px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', marginBottom: '10px' } }, todayChallenge.desc),
-            h('div', { style: { padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--rr-violet, #a78bfa)', borderLeft: '3px solid #a78bfa' } },
+            h('div', { style: { padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--rr-violet, #a78bfa)', borderLeft: '3px solid #a78bfa' } },
               h('b', null, __alloT('stem.roadready.goal', '🎯 Goal: ')), todayChallenge.goal
             ),
             // Action buttons
@@ -44340,7 +44664,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   if (dAwarded) upd('badges', daily);
                   addToast('✅ Challenge marked complete!');
                 },
-                style: { padding: '12px', borderRadius: '8px', border: '1px solid #4ade80', background: 'transparent', color: 'var(--rr-green, #4ade80)', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                style: { padding: '12px', borderRadius: '8px', border: '1px solid #4ade80', background: 'transparent', color: 'var(--rr-green, #4ade80)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
               }, __alloT('stem.roadready.mark_done', '✓ Mark Done'))
             ) : h('div', { style: { marginTop: '14px', padding: '12px', background: 'rgba(74,222,128,0.1)', borderRadius: '8px', textAlign: 'center', fontSize: '12px', color: 'var(--rr-green, #4ade80)' } },
               __alloT('stem.roadready.you_re_done_for_today_come_back_tomorr', '🎉 You\'re done for today! Come back tomorrow for a new challenge.')
@@ -44348,7 +44672,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Streak calendar / history (last 7 days placeholder)
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.why_streaks_matter', '🔥 Why streaks matter')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.why_streaks_matter', '🔥 Why streaks matter')),
             __alloT('stem.roadready.daily_practice_beats_cramming_15_minut', 'Daily practice beats cramming. 15 minutes a day for 30 days = 7.5 hours of spaced repetition — far more effective for passing the permit test than one 7-hour session.'),
             h('br'), h('br'),
             __alloT('stem.roadready.the_streak_also_builds_the_habit_of', 'The streak also builds the habit of '), h('b', null, __alloT('stem.roadready.thinking_about_driving_before_you_have', 'thinking about driving before you have to do it for real')), __alloT('stem.roadready.which_is_exactly_what_good_drivers_do', ' — which is exactly what good drivers do.')
@@ -44443,10 +44767,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h3', { style: { fontSize: '16px', fontWeight: 900, margin: 0 } }, curStep.title)
             ),
             h('div', { role: 'img', 'aria-label': curStep.title + '. ' + curStep.goal, style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '8px', padding: '12px', marginBottom: '12px' } }, curStep.svg()),
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-violet, #a78bfa)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.goal_2', '🎯 Goal')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-violet, #a78bfa)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.goal_2', '🎯 Goal')),
             h('div', { style: { fontSize: '13px', color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 700, marginBottom: '10px' } }, curStep.goal),
             h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', marginBottom: '10px' } }, curStep.detail),
-            h('div', { style: { padding: '10px', background: 'rgba(168,139,250,0.1)', borderRadius: '6px', borderLeft: '3px solid #8b5cf6', fontSize: '11px', color: 'var(--rr-violet, #a78bfa)', lineHeight: '1.5' } },
+            h('div', { style: { padding: '10px', background: 'rgba(168,139,250,0.1)', borderRadius: '6px', borderLeft: '3px solid #8b5cf6', fontSize: '0.75rem', color: 'var(--rr-violet, #a78bfa)', lineHeight: '1.5' } },
               h('b', { style: { color: 'var(--rr-violet, #a78bfa)' } }, __alloT('stem.roadready.why_it_matters_2', '🔬 Why it matters: ')), curStep.why
             )
           ),
@@ -44562,7 +44886,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '28px' } }, p.icon),
                 h('div', { style: { flex: 1 } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: p.urgent ? 'var(--rr-red, #fca5a5)' : 'var(--rr-orange, #fdba74)', textTransform: 'uppercase', letterSpacing: '0.1em' } }, p.time),
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: p.urgent ? 'var(--rr-red, #fca5a5)' : 'var(--rr-orange, #fdba74)', textTransform: 'uppercase', letterSpacing: '0.1em' } }, p.time),
                   h('div', { style: { fontSize: '14px', fontWeight: 900 } }, p.title)
                 )
               ),
@@ -44584,8 +44908,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
               var url = URL.createObjectURL(blob);
               var a = document.createElement('a');
-              a.href = url; a.download = 'post_crash_protocol.md'; a.click();
-              setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+              var _okD = false; try { a.href = url; a.download = 'post_crash_protocol.md'; a.click(); _okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
               addToast('📄 Protocol exported');
             } catch(_) { addToast('Export failed.'); }
           },
@@ -44607,7 +44930,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // 3-foot law card
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #14532d, #065f46)', borderRadius: '12px', padding: '18px', border: '2px solid #22c55e', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#bbf7d0', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.maine_law_29_a_m_r_s_2070', '⚖️ Maine Law: 29-A M.R.S. §2070')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#bbf7d0', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.maine_law_29_a_m_r_s_2070', '⚖️ Maine Law: 29-A M.R.S. §2070')),
             h('h3', { style: { fontSize: '18px', fontWeight: 900, color: '#fff', margin: '0 0 8px 0' } }, __alloT('stem.roadready.3_foot_passing_law', '3-Foot Passing Law')),
             h('div', { style: { fontSize: '12px', color: '#d1fae5', lineHeight: '1.6' } },
               __alloT('stem.roadready.when_passing_a_bicyclist_maine_law_req', 'When passing a bicyclist or roller skier, Maine law requires AT LEAST 3 FEET of clearance. '),
@@ -44635,7 +44958,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           // Key facts grid
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '10px', marginBottom: '14px' } },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: '10px', marginBottom: '14px' } },
             [
               { icon: '🚴', title: __alloT('stem.roadready.cyclists_are_vehicles', 'Cyclists are vehicles'), body: 'They can use the full lane, not just the shoulder. Especially when road surface or lane width makes shoulder-riding unsafe. Do NOT honk at cyclists taking the lane — they\'re legal.' },
               { icon: '🏍️', title: __alloT('stem.roadready.motorcyclists_swerve_for_reasons', 'Motorcyclists swerve for reasons'), body: __alloT('stem.roadready.what_looks_like_reckless_lane_weaving_', 'What looks like reckless lane weaving is usually: avoiding potholes, gravel, oil spots, grates, debris. A pothole that barely registers in your sedan can throw a motorcycle rider.') },
@@ -44651,7 +44974,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', { style: { fontSize: '28px' } }, c.icon),
                   h('div', null,
                     h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, c.title),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, c.body)
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, c.body)
                   )
                 )
               );
@@ -44659,7 +44982,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Right-hook danger illustration
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '16px', border: '1px solid #ef4444' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.the_right_hook_practice_avoiding_this', '⚠️ The Right-Hook — practice avoiding this')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.the_right_hook_practice_avoiding_this', '⚠️ The Right-Hook — practice avoiding this')),
             h('svg', { role: 'img', focusable: 'false', 'aria-label': __alloT('stem.roadready.right_hook_diagram_label', 'Diagram showing a car turning right across a cyclist traveling straight in the bike lane'), viewBox: '0 0 400 160', width: '100%', height: 160 },
               // Road
               h('rect', { x: 0, y: 40, width: 400, height: 80, fill: '#334155' }),
@@ -44752,7 +45075,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Legend
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center', marginBottom: '16px' } },
             legend.map(function(lg) {
-              return h('div', { key: lg.group, style: { display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
+              return h('div', { key: lg.group, style: { display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
                 h('div', { style: { width: '12px', height: '12px', borderRadius: '2px', background: lg.color } }),
                 h('span', null, lg.label)
               );
@@ -44787,10 +45110,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             legend.map(function(lg) {
               var keys = Object.keys(keyMap).filter(function(k) { return keyMap[k].group === lg.group; });
               return h('div', { key: lg.group, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', borderTop: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', borderRight: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', borderLeft: '4px solid ' + lg.color } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'color-mix(in srgb, ' + lg.color + ' 55%, var(--allo-stem-text, #e2e8f0))', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' } }, lg.label),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'color-mix(in srgb, ' + lg.color + ' 55%, var(--allo-stem-text, #e2e8f0))', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' } }, lg.label),
                 keys.map(function(k) {
-                  return h('div', { key: k, style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '3px 0', fontSize: '11px' } },
-                    h('kbd', { style: { padding: '2px 8px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', border: '1px solid ' + lg.color, borderRadius: '4px', fontSize: '11px', fontWeight: 800, color: 'color-mix(in srgb, ' + lg.color + ' 55%, var(--allo-stem-text, #e2e8f0))', fontFamily: 'monospace', minWidth: '24px', textAlign: 'center' } }, k === 'space' ? 'SPC' : k.toUpperCase()),
+                  return h('div', { key: k, style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '3px 0', fontSize: '0.75rem' } },
+                    h('kbd', { style: { padding: '2px 8px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', border: '1px solid ' + lg.color, borderRadius: '4px', fontSize: '0.75rem', fontWeight: 800, color: 'color-mix(in srgb, ' + lg.color + ' 55%, var(--allo-stem-text, #e2e8f0))', fontFamily: 'monospace', minWidth: '24px', textAlign: 'center' } }, k === 'space' ? 'SPC' : k.toUpperCase()),
                     h('span', { style: { color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, keyMap[k].label)
                   );
                 })
@@ -44799,20 +45122,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Keys that are not on the letter rows above.
           h('div', { 'data-rr-kb-more': 'true', style: { background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, #334155)', marginTop: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', color: 'var(--allo-stem-text, #e2e8f0)' } }, __alloT('stem.roadready.kb_more_keys', 'More keys')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', color: 'var(--allo-stem-text, #e2e8f0)' } }, __alloT('stem.roadready.kb_more_keys', 'More keys')),
             [['↑', __alloT('stem.roadready.kb_arrow_up', 'Up arrow: speed up (same as W)')],
              ['↓', __alloT('stem.roadready.kb_arrow_down', 'Down arrow: brake (same as S). Tap for a light brake. Hold for full braking.')],
              ['← →', __alloT('stem.roadready.kb_arrow_sides', 'Left and right arrows: steer (same as A and D)')],
              ['B', __alloT('stem.roadready.kb_fasten_seatbelt', 'Fasten seatbelt')],
              ['Esc', __alloT('stem.roadready.kb_escape', 'End the drive and open the debrief')]].map(function(row) {
-              return h('div', { key: row[0], style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '3px 0', fontSize: '11px' } },
-                h('kbd', { style: { padding: '2px 8px', background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #64748b)', borderRadius: '4px', fontSize: '11px', fontWeight: 800, fontFamily: 'monospace', minWidth: '24px', textAlign: 'center', color: 'var(--allo-stem-text, #e2e8f0)' } }, row[0]),
+              return h('div', { key: row[0], style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '3px 0', fontSize: '0.75rem' } },
+                h('kbd', { style: { padding: '2px 8px', background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #64748b)', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 800, fontFamily: 'monospace', minWidth: '24px', textAlign: 'center', color: 'var(--allo-stem-text, #e2e8f0)' } }, row[0]),
                 h('span', { style: { color: 'var(--allo-stem-text, #cbd5e1)' } }, row[1])
               );
             })
           ),
           // Tip
-          h('div', { style: { background: 'rgba(34,211,238,0.08)', borderRadius: '8px', padding: '12px', border: '1px solid #22d3ee', marginTop: '14px', fontSize: '11px', color: 'var(--rr-cyan, #22d3ee)', lineHeight: '1.5' } },
+          h('div', { style: { background: 'rgba(34,211,238,0.08)', borderRadius: '8px', padding: '12px', border: '1px solid #22d3ee', marginTop: '14px', fontSize: '0.75rem', color: 'var(--rr-cyan, #22d3ee)', lineHeight: '1.5' } },
             h('b', null, __alloT('stem.roadready.gamepad_support', '💡 Gamepad support: ')), __alloT('stem.roadready.roadready_auto_detects_a_connected_gam', 'Default gamepad controls: left stick steers, right stick checks shoulders, RT accelerates, LT brakes, A sounds the horn, B changes cameras, D-pad up/down selects Drive/Reverse, D-pad left/right signals, Back/View selects Park, and Start pauses. Use Controls to view or change your bindings.')
           )
         );
@@ -44847,16 +45170,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             goals.map(function(g) {
               var sel = g.id === helpGoal;
               return h('button', { key: g.id, type: 'button', onClick: function() { upd('helpGoal', g.id); },
-                'aria-pressed': sel, className: 'rr-opt', style: { padding: '6px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? 'var(--rr-cyan, #06b6d4)' : 'var(--allo-stem-border, #334155)'), background: sel ? 'rgba(6,182,212,0.15)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                'aria-pressed': sel, className: 'rr-opt', style: { padding: '6px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? 'var(--rr-cyan, #06b6d4)' : 'var(--allo-stem-border, #334155)'), background: sel ? 'rgba(6,182,212,0.15)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
               }, g.icon + ' ' + g.label);
             })
           ),
           // Results count
-          h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px' } }, filtered.length + ' feature' + (filtered.length === 1 ? '' : 's')),
+          h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px' } }, filtered.length + ' feature' + (filtered.length === 1 ? '' : 's')),
           // Results
           filtered.length === 0 ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '8px', padding: '28px', textAlign: 'center', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '12px' } },
             __alloT('stem.roadready.no_matches_try_different_keywords_or_s', 'No matches. Try different keywords or switch to "All".')
-          ) : h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '10px' } },
+          ) : h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '10px' } },
             filtered.map(function(f) {
               return h('button', { key: f.view, type: 'button', onClick: function() { upd('view', f.view); },
                 style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '8px', padding: '12px', minHeight: '104px', boxSizing: 'border-box', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', textAlign: 'left', display: 'flex', gap: '10px', alignItems: 'flex-start' }
@@ -44864,7 +45187,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { width: '32px', height: '32px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', lineHeight: 1, flexShrink: 0 } }, f.icon),
                 h('div', { style: { flex: 1, minWidth: 0 } },
                   h('div', { style: { fontSize: '12px', fontWeight: 800, marginBottom: '3px', lineHeight: '1.25', overflowWrap: 'anywhere' } }, f.name),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5', overflowWrap: 'anywhere' } }, f.desc)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5', overflowWrap: 'anywhere' } }, f.desc)
                 )
               );
             })
@@ -44957,18 +45280,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #831843, #0f172a)', borderRadius: '14px', padding: '20px', textAlign: 'center', marginBottom: '14px', border: '1px solid #f472b6' } },
             h('div', { style: { fontSize: '40px' } }, '🙅'),
             h('h2', { style: { color: '#f8fafc', fontSize: '18px', fontWeight: 900 } }, __alloT('stem.roadready.peer_pressure_practice_2', 'Peer Pressure Practice')),
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', marginTop: '10px', fontSize: '11px' } },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', marginTop: '10px', fontSize: '0.75rem' } },
               h('span', { style: { color: '#fbcfe8' } }, 'Scenario ' + (ppIdx + 1) + ' / ' + ppScenarios.length),
               h('span', { style: { color: '#4ade80', fontWeight: 700 } }, 'Safe choices: ' + ppScore)
             )
           ),
           // Friend speech bubble
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px', fontStyle: 'italic' } }, cur.context),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px', fontStyle: 'italic' } }, cur.context),
             h('div', { style: { display: 'flex', gap: '12px', alignItems: 'flex-start' } },
               h('div', { className: 'rr-dk', style: { width: '48px', height: '48px', borderRadius: '50%', background: 'linear-gradient(135deg, #be185d, #9d174d)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', flexShrink: 0 } }, '😐'),
               h('div', { style: { flex: 1, padding: '12px 14px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', borderRadius: '12px', borderTopLeftRadius: '2px', position: 'relative' } },
-                h('div', { style: { fontSize: '11px', color: 'var(--rr-pink, #f9a8d4)', fontWeight: 800, marginBottom: '4px' } }, cur.friend + ' says:'),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-pink, #f9a8d4)', fontWeight: 800, marginBottom: '4px' } }, cur.friend + ' says:'),
                 h('div', { style: { fontSize: '13px', color: 'var(--rr-pink, #f9a8d4)', lineHeight: '1.5' } }, cur.text)
               )
             )
@@ -44990,7 +45313,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, String.fromCharCode(65 + ci) + '. ' + c.text);
             })
           ),
-          answered ? h('div', { style: { marginTop: '12px', padding: '12px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', borderLeft: '3px solid ' + (pickedChoice.safe ? '#4ade80' : '#ef4444'), fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7' } },
+          answered ? h('div', { style: { marginTop: '12px', padding: '12px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', borderLeft: '3px solid ' + (pickedChoice.safe ? '#4ade80' : '#ef4444'), fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7' } },
             h('b', { style: { color: pickedChoice.safe ? 'var(--rr-green, #4ade80)' : 'var(--rr-red, #fca5a5)' } }, (pickedChoice.safe ? '✓ Safe choice. ' : '✗ Risky choice. ')), pickedChoice.reply
           ) : null,
           answered ? h('button', { type: 'button', onClick: function() {
@@ -45028,7 +45351,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '56px' } }, '⚡'),
               h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900, margin: '6px 0' } }, __alloT('stem.roadready.reaction_time_test_3', 'Reaction Time Test')),
               h('div', { style: { fontSize: '12px', color: '#a5f3fc', marginBottom: '16px', lineHeight: '1.6' } }, __alloT('stem.roadready.tap_the_colored_circle_as_fast_as_you_', 'Tap the colored circle as fast as you can when it appears. 5 trials baseline, then 5 with a teaching-model impairment lag. See how seconds change stopping distance.')),
-              h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', textAlign: 'left', marginBottom: '16px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7' } },
+              h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', textAlign: 'left', marginBottom: '16px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7' } },
                 h('b', { style: { color: 'var(--rr-cyan, #22d3ee)' } }, __alloT('stem.roadready.why_this_matters', 'Why this matters: ')),
                 __alloT('stem.roadready.a_0_08_bac_legal_limit_for_adults_adds', 'This simulator adds ~280 ms as a teaching model for impaired reaction. NHTSA lists reaction-time impairment at .08 BAC; at 55 mph, even a few tenths of a second can add car lengths before braking starts.')
               ),
@@ -45050,7 +45373,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '12px', color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } },
               (isBaseline ? '🧠 BASELINE TEST' : '🍺 SIMULATED IMPAIRED') + ' · Trial ' + (trialsDone + 1) + ' / 5'
             ),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '20px' } }, isBaseline ? 'Sober reaction' : 'Teaching model: +280ms lag'),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '20px' } }, isBaseline ? 'Sober reaction' : 'Teaching model: +280ms lag'),
             h('div', { className: 'rr-dk', style: { background: '#0a1628', borderRadius: '16px', padding: '40px 20px', border: '1px solid #1e3a5f', minHeight: '280px', display: 'flex', alignItems: 'center', justifyContent: 'center' } },
               rtPhase === 'waiting' ? h('div', { style: { fontSize: '18px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.wait_for_the_colored_circle', 'Wait for the colored circle...')) :
               rtPhase === 'react' ? h('button', { type: 'button',
@@ -45073,7 +45396,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, h('div', { style: { fontSize: '16px', fontWeight: 900, color: '#fff' } }, 'TAP!')) :
               null
             ),
-            rtTrials.length > 0 ? h('div', { style: { marginTop: '16px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Times: ' + rtTrials.map(function(_rrItem) { return _rrItem + 'ms'; }).join(', ')) : null
+            rtTrials.length > 0 ? h('div', { style: { marginTop: '16px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Times: ' + rtTrials.map(function(_rrItem) { return _rrItem + 'ms'; }).join(', ')) : null
           );
         }
         if (rtPhase === 'intro_impaired') {
@@ -45108,19 +45431,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' } },
               h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #14532d, #0f172a)', borderRadius: '12px', padding: '18px', textAlign: 'center', border: '2px solid #4ade80' } },
                 h('div', { style: { fontSize: '28px' } }, '🧠'),
-                h('div', { style: { fontSize: '11px', color: '#bbf7d0', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.baseline_sober', 'Baseline (sober)')),
+                h('div', { style: { fontSize: '0.75rem', color: '#bbf7d0', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.baseline_sober', 'Baseline (sober)')),
                 h('div', { style: { fontSize: '36px', fontWeight: 900, color: '#4ade80' } }, baseline + 'ms')
               ),
               h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #7c2d12, #0f172a)', borderRadius: '12px', padding: '18px', textAlign: 'center', border: '2px solid #f59e0b' } },
                 h('div', { style: { fontSize: '28px' } }, '🍺'),
-                h('div', { style: { fontSize: '11px', color: '#fde68a', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.impaired_0_08_bac', 'Modeled impairment')),
+                h('div', { style: { fontSize: '0.75rem', color: '#fde68a', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.impaired_0_08_bac', 'Modeled impairment')),
                 h('div', { style: { fontSize: '36px', fontWeight: 900, color: '#f59e0b' } }, impaired + 'ms')
               )
             ),
             h('div', { style: { background: 'linear-gradient(135deg, rgba(127,29,29,0.3), rgba(239,68,68,0.1))', borderRadius: '14px', padding: '20px', border: '2px solid #ef4444', marginBottom: '14px', textAlign: 'center' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.difference_in_stopping_distance_at_55_', 'Difference in stopping distance at 55 mph')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.difference_in_stopping_distance_at_55_', 'Difference in stopping distance at 55 mph')),
               h('div', { style: { fontSize: '48px', fontWeight: 900, color: 'var(--rr-red, #fca5a5)' } }, '+' + extraFt + ' ft'),
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', marginTop: '4px' } }, __alloT('stem.roadready.that_s_how_much_further_your_car_trave', 'That\'s how much FURTHER your car travels before you even start braking.'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', marginTop: '4px' } }, __alloT('stem.roadready.that_s_how_much_further_your_car_trave', 'That\'s how much FURTHER your car travels before you even start braking.'))
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7' } },
               h('div', { style: { fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '6px' } }, __alloT('stem.roadready.what_you_just_felt', '🎯 What you just felt:')),
@@ -45150,11 +45473,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { padding: '8px 16px', borderRadius: '8px', border: '1px solid #e5e7eb', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
             }, __alloT('stem.roadready.print', '🖨️ Print'))
           ),
-          h('div', { className: 'rr-lt', id: 'rr-cheatsheet', style: { background: '#fff', color: '#000', padding: '28px', borderRadius: '8px', fontSize: '11px', lineHeight: '1.5', fontFamily: '"Georgia", "Times New Roman", serif', border: '1px solid #e5e7eb' } },
+          h('div', { className: 'rr-lt', id: 'rr-cheatsheet', style: { background: '#fff', color: '#000', padding: '28px', borderRadius: '8px', fontSize: '0.75rem', lineHeight: '1.5', fontFamily: '"Georgia", "Times New Roman", serif', border: '1px solid #e5e7eb' } },
             // Header
             h('div', { style: { borderBottom: '3px double #000', paddingBottom: '8px', marginBottom: '14px' } },
               h('h1', { style: { fontSize: '22px', margin: 0, textAlign: 'center', fontWeight: 900 } }, __alloT('stem.roadready.roadready_study_cheat_sheet', 'RoadReady Study Cheat Sheet')),
-              h('div', { style: { textAlign: 'center', fontSize: '11px', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.maine_bmv_permit_test_condensed_key_po', 'Maine BMV Permit Test · Condensed key points'))
+              h('div', { style: { textAlign: 'center', fontSize: '0.75rem', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.maine_bmv_permit_test_condensed_key_po', 'Maine BMV Permit Test · Condensed key points'))
             ),
             // 3-column layout
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' } },
@@ -45190,7 +45513,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('li', null, __alloT('stem.roadready.count_after_front_car_passes_a_fixed_p', 'Count after front car passes a fixed point'))
                 ),
                 h('h3', { style: { fontSize: '13px', fontWeight: 900, margin: '0 0 6px 0', borderBottom: '1px solid #000' } }, __alloT('stem.roadready.stopping_distance_typical', 'STOPPING DISTANCE (typical)')),
-                h('table', { 'aria-label': __alloT('stem.roadready.stopping_distance_table_label', 'Typical stopping distance by road condition'), style: { width: '100%', fontSize: '11px', borderCollapse: 'collapse' } },
+                h('table', { 'aria-label': __alloT('stem.roadready.stopping_distance_table_label', 'Typical stopping distance by road condition'), style: { width: '100%', fontSize: '0.75rem', borderCollapse: 'collapse' } },
                   h('thead', null, h('tr', null,
                     h('th', { scope: 'col', style: { borderBottom: '1px solid #000', padding: '2px 4px', textAlign: 'left' } }, __alloT('stem.roadready.speed', 'Speed')),
                     h('th', { scope: 'col', style: { borderBottom: '1px solid #000', padding: '2px 4px', textAlign: 'right' } }, __alloT('stem.roadready.cheat_col_dry', 'Dry')),
@@ -45204,8 +45527,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('tr', null, h('th', { scope: 'row', style: { textAlign: 'left', fontWeight: 700 } }, __alloT('stem.roadready.65_mph', '65 mph')), h('td', { style: { textAlign: 'right' } }, __alloT('stem.roadready.cheat_stop_ft', '{n} ft').replace('{n}', String(Math.round(stoppingDistance(65, 'clear', 1.5).total_ft)))), h('td', { style: { textAlign: 'right' } }, __alloT('stem.roadready.cheat_stop_ft', '{n} ft').replace('{n}', String(Math.round(stoppingDistance(65, 'rain', 1.5).total_ft)))), h('td', { style: { textAlign: 'right' } }, __alloT('stem.roadready.cheat_stop_ft', '{n} ft').replace('{n}', String(Math.round(stoppingDistance(65, 'ice', 1.5).total_ft)))))
                   )
                 ),
-                h('div', { style: { fontSize: '11px', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.1_5s_reaction_time_braking_doubles_eac', 'Road Ready\'s model with a 1.5 s reaction time. Braking distance grows with speed squared: double the speed, about four times the braking distance.')),
-                h('div', { style: { fontSize: '11px', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.cheat_manual_stopping', 'Maine driver\'s manual table (dry, level road): 20 mph 45 ft, 30 mph 78 ft, 40 mph 125 ft, 50 mph 188 ft, 60 mph 272 ft, 70 mph 381 ft. The manual uses a shorter reaction time. Learn the manual\'s numbers for the permit test.'))
+                h('div', { style: { fontSize: '0.75rem', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.1_5s_reaction_time_braking_doubles_eac', 'Road Ready\'s model with a 1.5 s reaction time. Braking distance grows with speed squared: double the speed, about four times the braking distance.')),
+                h('div', { style: { fontSize: '0.75rem', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.cheat_manual_stopping', 'Maine driver\'s manual table (dry, level road): 20 mph 45 ft, 30 mph 78 ft, 40 mph 125 ft, 50 mph 188 ft, 60 mph 272 ft, 70 mph 381 ft. The manual uses a shorter reaction time. Learn the manual\'s numbers for the permit test.'))
               ),
               // Right column
               h('div', null,
@@ -45248,7 +45571,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             // Footer
-            h('div', { style: { borderTop: '2px double #000', paddingTop: '6px', marginTop: '12px', textAlign: 'center', fontSize: '11px', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+            h('div', { style: { borderTop: '2px double #000', paddingTop: '6px', marginTop: '12px', textAlign: 'center', fontSize: '0.75rem', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
               'RoadReady · AlloFlow · Printed ' + new Date().toLocaleDateString() + ' · Study the official Maine Driver\'s Manual for complete rules.'
             )
           )
@@ -45286,7 +45609,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var maxWeekdayMin = Math.max.apply(null, weekdayMin) || 1;
         // Renders a simple SVG line chart given values 0-100
         var drawLineChart = function(values, color, label) {
-          if (values.length < 2) return h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', padding: '20px', textAlign: 'center' } }, __alloT('stem.roadready.need_2_drives', 'Need 2+ drives'));
+          if (values.length < 2) return h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', padding: '20px', textAlign: 'center' } }, __alloT('stem.roadready.need_2_drives', 'Need 2+ drives'));
           var W = 600, H = 120, pad = 20;
           var stepX = (W - pad * 2) / (values.length - 1);
           var pathD = values.map(function(v, i) {
@@ -45327,19 +45650,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ) : h('div', null,
             // Trend charts
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.safety_score_trend', '🛡️ Safety Score Trend')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.safety_score_trend', '🛡️ Safety Score Trend')),
               drawLineChart(safetyTrend, '#4ade80', 'Safety'),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '6px', textAlign: 'right' } }, 'Latest: ' + safetyTrend[safetyTrend.length - 1] + ' · Best: ' + Math.max.apply(null, safetyTrend))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '6px', textAlign: 'right' } }, 'Latest: ' + safetyTrend[safetyTrend.length - 1] + ' · Best: ' + Math.max.apply(null, safetyTrend))
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.eco_score_trend', '🌿 Eco Score Trend')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.eco_score_trend', '🌿 Eco Score Trend')),
               drawLineChart(ecoTrend, '#fbbf24', 'Eco'),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '6px', textAlign: 'right' } }, 'Latest: ' + ecoTrend[ecoTrend.length - 1] + ' · Best: ' + Math.max.apply(null, ecoTrend))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '6px', textAlign: 'right' } }, 'Latest: ' + ecoTrend[ecoTrend.length - 1] + ' · Best: ' + Math.max.apply(null, ecoTrend))
             ),
             // Scenario donut + bests side by side
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' } },
               h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.favorite_scenarios', '🎯 Favorite Scenarios')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.favorite_scenarios', '🎯 Favorite Scenarios')),
                 (function() {
                   var total = anaLog.length || 1;
                   var colors = ['#22d3ee', '#fbbf24', '#4ade80', '#f472b6', '#a78bfa', '#f97316', '#60a5fa', '#ef4444'];
@@ -45362,7 +45685,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('circle', { cx: 50, cy: 50, r: 22, fill: '#0f172a' }),
                       h('text', { x: 50, y: 55, textAnchor: 'middle', fontSize: '12', fontWeight: 'bold', fill: '#fff' }, total)
                     ),
-                    h('div', { style: { flex: 1, fontSize: '11px' } },
+                    h('div', { style: { flex: 1, fontSize: '0.75rem' } },
                       scenEntries.slice(0, 6).map(function(e, ei) {
                         return h('div', { key: ei, style: { display: 'flex', alignItems: 'center', gap: '6px', padding: '2px 0' } },
                           h('div', { style: { width: '10px', height: '10px', borderRadius: '3px', background: colors[ei % colors.length] } }),
@@ -45375,8 +45698,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })()
               ),
               h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.personal_bests', '🏆 Personal Bests')),
-                h('div', { style: { fontSize: '11px' } },
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.personal_bests', '🏆 Personal Bests')),
+                h('div', { style: { fontSize: '0.75rem' } },
                   bestsEntries.slice(0, 8).map(function(b, bi) {
                     return h('div', { key: bi, style: { marginBottom: '6px' } },
                       h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '2px' } },
@@ -45393,26 +45716,26 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             // Hours by weekday
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.when_you_practice', '📅 When You Practice')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.when_you_practice', '📅 When You Practice')),
               h('div', { style: { display: 'flex', alignItems: 'flex-end', gap: '6px', height: '100px' } },
                 ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(function(day, di) {
                   var mins = weekdayMin[di];
                   var pct = mins / maxWeekdayMin;
                   return h('div', { key: di, style: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' } },
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '2px' } }, Math.round(mins) + 'm'),
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '2px' } }, Math.round(mins) + 'm'),
                     h('div', { style: { width: '100%', height: Math.max(4, pct * 60) + 'px', background: 'linear-gradient(0deg, #f472b6, #ec4899)', borderRadius: '4px 4px 0 0' } }),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, day)
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, day)
                   );
                 })
               )
             ),
             // Achievement unlock timeline — most recent 10
             Object.keys(earnedBadges).length > 0 ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.achievement_timeline', '🏅 Achievement Timeline')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.achievement_timeline', '🏅 Achievement Timeline')),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
                 ACHIEVEMENTS.filter(function(a) { return earnedBadges[a.id]; }).map(function(a, ai) {
                   return h('div', { key: a.id,
-                    style: { padding: '6px 10px', borderRadius: '6px', background: 'linear-gradient(135deg, rgba(251,191,36,0.2), rgba(245,158,11,0.2))', border: '1px solid #fbbf24', fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', display: 'flex', alignItems: 'center', gap: '4px' }
+                    style: { padding: '6px 10px', borderRadius: '6px', background: 'linear-gradient(135deg, rgba(251,191,36,0.2), rgba(245,158,11,0.2))', border: '1px solid #fbbf24', fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', display: 'flex', alignItems: 'center', gap: '4px' }
                   },
                     h('span', { style: { fontSize: '14px' } }, a.icon),
                     h('span', null, a.name)
@@ -45449,18 +45772,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Sliders
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '18px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
             h('div', { style: { marginBottom: '14px' } },
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '6px' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '6px' } },
                 h('span', { style: { color: 'var(--rr-red, #fca5a5)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.your_speed', '🚗 Your speed')),
                 h('span', { style: { color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 900 } }, dlSpeed + ' mph')
               ),
               h('input', { type: 'range', min: 15, max: 85, step: 5, value: dlSpeed,
                 'aria-label': __alloT('stem.roadready.your_speed_in_miles_per_hour', 'Your speed in miles per hour'),
-                'aria-valuetext': dlSpeed + ' miles per hour',
+                'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', dlSpeed),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('distractedSpeed', parseInt(e.target.value)); },
                 style: { width: '100%' }
               }),
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
                 h('span', null, __alloT('stem.roadready.15_school_zone', '15 (school zone)')),
                 h('span', null, __alloT('stem.roadready.35_city', '35 (city)')),
                 h('span', null, '55'),
@@ -45468,18 +45791,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             h('div', null,
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '6px' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '6px' } },
                 h('span', { style: { color: 'var(--rr-red, #fca5a5)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.glance_duration', '📱 Glance duration')),
                 h('span', { style: { color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 900 } }, __alloT('stem.roadready.n_seconds', '{n} seconds').replace('{n}', String(dlGlance)))
               ),
               h('input', { type: 'range', min: 1, max: 8, step: 0.5, value: dlGlance,
                 'aria-label': __alloT('stem.roadready.glance_away_duration_in_seconds', 'Glance away duration in seconds'),
-                'aria-valuetext': dlGlance + ' seconds',
+                'aria-valuetext': __alloT('stem.roadready.a11y_seconds', '{sec} seconds').replace('{sec}', dlGlance),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('distractedGlance', parseFloat(e.target.value)); },
                 style: { width: '100%' }
               }),
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
                 h('span', null, __alloT('stem.roadready.1s_check_mirror', '1s (check mirror)')),
                 h('span', null, __alloT('stem.roadready.3s_read_a_text', '3s (read a text)')),
                 h('span', null, '5s'),
@@ -45489,13 +45812,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Big result
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #7f1d1d, #450a0a)', borderRadius: '14px', padding: '20px', border: '2px solid #ef4444', marginBottom: '14px', textAlign: 'center' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.you_drove_blind_for', 'You drove BLIND for')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.you_drove_blind_for', 'You drove BLIND for')),
             h('div', { style: { fontSize: '56px', fontWeight: 900, color: 'var(--rr-red, #fca5a5)', lineHeight: 1, marginBottom: '4px' } }, distFt + ' ft'),
             h('div', { style: { fontSize: '13px', color: 'var(--rr-red, #fca5a5)' } }, '= ' + (distFt / 5280).toFixed(3) + ' miles with eyes off the road')
           ),
           // Visual to-scale road
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.to_scale_comparison', '📏 To-scale comparison')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.to_scale_comparison', '📏 To-scale comparison')),
             // SVG road with scale markers
             (function() {
               var maxFt = Math.max(distFt, 540);
@@ -45539,12 +45862,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Context / stats
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.nhtsa_data', '⚠️ NHTSA data')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, __alloT('stem.roadready.texting_while_driving', 'Texting while driving: '), h('b', null, __alloT('stem.roadready.6_crash_risk', '5 seconds eyes-off')), __alloT('stem.roadready.3_142_distracted_driving_deaths_in_the', '. At 55 mph, NHTSA compares that to driving a football-field length blind. Talking on a handheld phone roughly quadruples your crash risk — but TEXTING is in a different category again: a Virginia Tech study of truck drivers put it near 23×, because it takes your eyes, hands, and attention at the same time. NHTSA also reports 3,208 distracted-driving deaths and 315,167 injuries in 2024.'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.nhtsa_data', '⚠️ NHTSA data')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, __alloT('stem.roadready.texting_while_driving', 'Texting while driving: '), h('b', null, __alloT('stem.roadready.6_crash_risk', '5 seconds eyes-off')), __alloT('stem.roadready.3_142_distracted_driving_deaths_in_the', '. At 55 mph, NHTSA compares that to driving a football-field length blind. Talking on a handheld phone roughly quadruples your crash risk — but TEXTING is in a different category again: a Virginia Tech study of truck drivers put it near 23×, because it takes your eyes, hands, and attention at the same time. NHTSA also reports 3,208 distracted-driving deaths and 315,167 injuries in 2024.'))
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.maine_law_2', '⚖️ Maine law')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, __alloT('stem.roadready.all_handheld_phone_use_banned_while_dr', 'Maine §2121: handheld phone/device interaction is banned while operating, including when temporarily stopped in traffic. Texting: '), h('b', null, __alloT('stem.roadready.250_fine', '$250 fine')), __alloT('stem.roadready.first_offense_primary_enforcement_unde', ' minimum first offense under §2119. Hands-free is allowed only for drivers 18+ who are not on a learner\'s permit or intermediate license.'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.maine_law_2', '⚖️ Maine law')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, __alloT('stem.roadready.all_handheld_phone_use_banned_while_dr', 'Maine §2121: handheld phone/device interaction is banned while operating, including when temporarily stopped in traffic. Texting: '), h('b', null, __alloT('stem.roadready.250_fine', '$250 fine')), __alloT('stem.roadready.first_offense_primary_enforcement_unde', ' minimum first offense under §2119. Hands-free is allowed only for drivers 18+ who are not on a learner\'s permit or intermediate license.'))
             )
           ),
           // Interpretations
@@ -45557,7 +45880,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Challenge
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #14532d, #0f172a)', borderRadius: '10px', padding: '14px', border: '1px solid #22c55e', marginTop: '14px', textAlign: 'center' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#4ade80', marginBottom: '4px' } }, __alloT('stem.roadready.the_habit_that_saves_lives', '💚 The habit that saves lives')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#4ade80', marginBottom: '4px' } }, __alloT('stem.roadready.the_habit_that_saves_lives', '💚 The habit that saves lives')),
             h('div', { style: { fontSize: '12px', color: '#bbf7d0', lineHeight: '1.6' } }, __alloT('stem.roadready.every_notification_silence_the_phone_o', 'Every notification: silence the phone or put it in Do Not Disturb + Driving mode (automatic on most phones). The text can wait. The deer can\'t.'))
           )
         );
@@ -45617,7 +45940,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Color picker
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.paint_color', 'Paint Color')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.paint_color', 'Paint Color')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(90px, 1fr))', gap: '8px' } },
               paintOptions.map(function(po) {
                 var sel = po.color === curColor;
@@ -45625,43 +45948,43 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'aria-pressed': sel, className: 'rr-opt', style: { padding: '8px', borderRadius: '8px', border: '2px solid ' + (sel ? '#ec4899' : '#334155'), background: sel ? 'rgba(236,72,153,0.15)' : 'var(--allo-stem-panel, #1e293b)', cursor: 'pointer', textAlign: 'center' }
                 },
                   h('div', { style: { width: '100%', height: '28px', borderRadius: '4px', background: po.color, marginBottom: '4px', border: '1px solid rgba(0,0,0,0.3)' } }),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, po.name)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, po.name)
                 );
               })
             ),
             // Custom color input
             h('div', { style: { marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px' } },
-              h('label', { htmlFor: 'rr-custom-car-color', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.custom_car_color', 'Custom car color:')),
+              h('label', { htmlFor: 'rr-custom-car-color', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.custom_car_color', 'Custom car color:')),
               h('input', { id: 'rr-custom-car-color', type: 'color', value: curColor,
                 onChange: function(e) { upd('carColor', e.target.value); },
                 style: { width: '40px', height: '28px', border: 'none', background: 'transparent', cursor: 'pointer' }
               }),
-              h('code', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, curColor.toUpperCase())
+              h('code', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, curColor.toUpperCase())
             )
           ),
           // Driver name
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.driver_name_optional', 'Driver Name (optional)')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.driver_name_optional', 'Driver Name (optional)')),
             h('input', { type: 'text', 'aria-label': __alloT('stem.roadready.driver_first_name_optional_stays_on_de', 'Driver first name (optional, stays on device only)'), value: curDriverName, placeholder: __alloT('stem.roadready.your_first_name', 'Your first name'),
               maxLength: 20,
               onChange: function(e) { upd('driverName', e.target.value); },
               style: { width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '13px' }
             }),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, __alloT('stem.roadready.shows_up_on_your_debrief_certificates_', 'Shows up on your debrief certificates and journal exports. Stays on your device only — no cloud.'))
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, __alloT('stem.roadready.shows_up_on_your_debrief_certificates_', 'Shows up on your debrief certificates and journal exports. Stays on your device only — no cloud.'))
           ),
           // License plate
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.license_plate', 'License Plate')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.license_plate', 'License Plate')),
             h('input', { type: 'text', 'aria-label': __alloT('stem.roadready.custom_license_plate_up_to_7_letters_o', 'Custom license plate (up to 7 letters or numbers)'), value: curPlate, placeholder: __alloT('stem.roadready.e_g_maine07', 'e.g. MAINE07'),
               maxLength: 7,
               onChange: function(e) { upd('licensePlate', e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g, '')); },
               className: 'rr-lt', style: { width: '140px', padding: '10px 12px', borderRadius: '6px', border: '2px solid #000', background: '#fff', color: '#000', fontSize: '16px', fontWeight: 900, fontFamily: 'monospace', textAlign: 'center', letterSpacing: '0.1em' }
             }),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, __alloT('stem.roadready.7_characters_max_letters_numbers_only_', '7 characters max. Letters + numbers only. Pure personalization — no lookups or real data.'))
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, __alloT('stem.roadready.7_characters_max_letters_numbers_only_', '7 characters max. Letters + numbers only. Pure personalization — no lookups or real data.'))
           ),
           // Reset
           h('button', { type: 'button', onClick: function() { updMulti({ carColor: null, driverName: '', licensePlate: '' }); },
-            style: { padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+            style: { padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
           }, ('↺ ' + __alloT('stem.roadready.nav_reset_to_default', 'Reset to Default')))
         );
       }
@@ -45716,7 +46039,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // c.ring is the badge ring colour (data, also used as a border); as a
                 // heading ink on the canvas it needs the theme-aware accent instead.
                 h('div', { style: { fontSize: '14px', fontWeight: 900, color: tier === 'bronze' ? 'var(--rr-orange, #fdba74)' : tier === 'silver' ? 'var(--allo-stem-text-soft, #94a3b8)' : 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.1em' } }, (tier === 'bronze' ? '🥉 ' : tier === 'silver' ? '🥈 ' : '🥇 ') + tier + ' Tier'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, tierEarned + ' / ' + list.length)
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, tierEarned + ' / ' + list.length)
               ),
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '10px' } },
                 list.map(function(ach) {
@@ -45765,14 +46088,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }
                   },
                     // Rarity badge — top-right corner
-                    h('div', { style: { position: 'absolute', top: '6px', right: '6px', padding: '2px 6px', borderRadius: '3px', fontSize: '11px', fontWeight: 900, letterSpacing: '0.08em', color: rarityColors[rarity], border: '1px solid ' + rarityColors[rarity], background: 'rgba(0,0,0,0.4)', opacity: 0.95 } }, rarity),
+                    h('div', { style: { position: 'absolute', top: '6px', right: '6px', padding: '2px 6px', borderRadius: '3px', fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.08em', color: rarityColors[rarity], border: '1px solid ' + rarityColors[rarity], background: 'rgba(0,0,0,0.4)', opacity: 0.95 } }, rarity),
                     // Badge icon with tier ring
                     h('div', { style: { position: 'relative', width: '56px', height: '56px', margin: '8px auto 8px' } },
                       h('div', { style: { position: 'absolute', inset: 0, borderRadius: '50%', background: earned ? c.bg : '#1e293b', animation: earned ? 'rrGalGlow 2.5s ease-in-out infinite' : 'none', color: c.ring } }),
                       h('div', { style: { position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '28px', filter: earned ? 'none' : 'grayscale(1)' } }, earned ? ach.icon : '🔒')
                     ),
-                    h('div', { style: { fontSize: '11px', fontWeight: 800, color: earned ? '#f8fafc' : '#cbd5e1', marginBottom: '3px' } }, earned ? ach.name : '???'),
-                    h('div', { style: { fontSize: '11px', color: '#cbd5e1', lineHeight: '1.4' } }, ach.desc)
+                    h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: earned ? '#f8fafc' : '#cbd5e1', marginBottom: '3px' } }, earned ? ach.name : '???'),
+                    h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.4' } }, ach.desc)
                   );
                 })
               )
@@ -45796,15 +46119,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #78350f, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #f59e0b', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔄'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.roundabout_tutorial_3', 'Roundabout Tutorial')),
-            h('div', { style: { fontSize: '11px', color: '#fde68a' } }, __alloT('stem.roadready.roundabouts_reduce_fatal_crashes_by_90', 'Roundabouts are safer than signals: U.S. studies found 72% to 80% fewer injury crashes (IIHS). Here is how to use them.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#fde68a' } }, __alloT('stem.roadready.roundabouts_reduce_fatal_crashes_by_90', 'Roundabouts are safer than signals: U.S. studies found 72% to 80% fewer injury crashes (IIHS). Here is how to use them.'))
           ),
           roundSteps.map(function(rs) {
             return h('div', { key: rs.step, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '8px', display: 'flex', gap: '14px', alignItems: 'flex-start' } },
               h('div', { style: { fontSize: '32px', flexShrink: 0 } }, rs.icon),
               h('div', null,
                 h('div', { style: { fontSize: '12px', fontWeight: 800, marginBottom: '4px' } }, 'Step ' + rs.step + ': ' + rs.title),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5', marginBottom: '4px' } }, rs.desc),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, #fde68a)', lineHeight: '1.4' } }, '💡 ' + rs.tip)
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5', marginBottom: '4px' } }, rs.desc),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #fde68a)', lineHeight: '1.4' } }, '💡 ' + rs.tip)
               )
             );
           }),
@@ -45921,7 +46244,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #134e4a, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #14b8a6', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🚦'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.intersection_right_of_way_guide', 'Intersection Right-of-Way Guide')),
-            h('div', { style: { fontSize: '11px', color: '#99f6e4' } }, __alloT('stem.roadready.who_goes_first_the_answer_for_every_ty', 'Who goes first? The answer for every type.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#99f6e4' } }, __alloT('stem.roadready.who_goes_first_the_answer_for_every_ty', 'Who goes first? The answer for every type.'))
           ),
           intTypes.map(function(it) {
             return h('div', { key: it.type, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '8px' } },
@@ -45932,9 +46255,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '14px', alignItems: 'flex-start', flexWrap: 'wrap' } },
                 h('div', { style: { flex: '1 1 260px', minWidth: 0 } },
                   it.rules.map(function(r, ri) {
-                return h('div', { key: ri, style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', paddingLeft: '10px', borderLeft: '2px solid #14b8a6', marginBottom: '4px' } }, '• ' + r);
+                return h('div', { key: ri, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', paddingLeft: '10px', borderLeft: '2px solid #14b8a6', marginBottom: '4px' } }, '• ' + r);
               }),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, #fde68a)', marginTop: '6px' } }, '💡 ' + it.tip)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #fde68a)', marginTop: '6px' } }, '💡 ' + it.tip)
                 ),
                 INT_DIAGRAMS[it.type] ? h('svg', { viewBox: '0 0 120 120', width: '120', height: '120', 'aria-hidden': 'true', focusable: 'false',
                   className: 'rr-dk', style: { display: 'block', flexShrink: 0, borderRadius: '8px', background: '#0f172a', border: '1px solid var(--allo-stem-border, #334155)' } },
@@ -45964,7 +46287,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #881337, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #f43f5e', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔧'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.dashboard_warning_lights', 'Dashboard Warning Lights')),
-            h('div', { style: { fontSize: '11px', color: '#fda4af' } }, __alloT('stem.roadready.what_each_light_means_how_serious_it_i', 'What each light means, how serious it is, and exactly what to do.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#fda4af' } }, __alloT('stem.roadready.what_each_light_means_how_serious_it_i', 'What each light means, how serious it is, and exactly what to do.'))
           ),
           lights.map(function(lt, i) {
             return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', borderTop: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', borderRight: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', borderLeft: '4px solid ' + lt.color, marginBottom: '8px' } },
@@ -45973,10 +46296,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', { style: { fontSize: '18px' } }, lt.icon),
                   h('span', { style: { fontSize: '13px', fontWeight: 800 } }, lt.name)
                 ),
-                h('span', { className: 'rr-dk', style: { fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '4px', background: lt.severity === 'CRITICAL' ? '#7f1d1d' : lt.severity === 'MODERATE' ? '#78350f' : '#1e293b', color: lt.severity === 'CRITICAL' ? '#fca5a5' : lt.severity === 'MODERATE' ? '#fde68a' : '#94a3b8' } }, lt.severity)
+                h('span', { className: 'rr-dk', style: { fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '4px', background: lt.severity === 'CRITICAL' ? '#7f1d1d' : lt.severity === 'MODERATE' ? '#78350f' : '#1e293b', color: lt.severity === 'CRITICAL' ? '#fca5a5' : lt.severity === 'MODERATE' ? '#fde68a' : '#94a3b8' } }, lt.severity)
               ),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5', marginBottom: '6px' } }, lt.desc),
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-cyan, #22d3ee)', lineHeight: '1.4', paddingLeft: '8px', borderLeft: '2px solid #22d3ee' } }, '🔧 ' + lt.action)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5', marginBottom: '6px' } }, lt.desc),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-cyan, #22d3ee)', lineHeight: '1.4', paddingLeft: '8px', borderLeft: '2px solid #22d3ee' } }, '🔧 ' + lt.action)
             );
           })
         );
@@ -46037,12 +46360,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #3f6212, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #84cc16', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '✅'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.pre_trip_vehicle_inspection', 'Pre-Trip Vehicle Inspection')),
-            h('div', { style: { fontSize: '11px', color: '#d9f99d', marginBottom: '8px' } }, __alloT('stem.roadready.tap_each_item_as_you_complete_the_walk', 'Tap each item as you complete the walk-around. Pros do this every time.')),
+            h('div', { style: { fontSize: '0.75rem', color: '#d9f99d', marginBottom: '8px' } }, __alloT('stem.roadready.tap_each_item_as_you_complete_the_walk', 'Tap each item as you complete the walk-around. Pros do this every time.')),
             // Progress bar
             h('div', { style: { height: '8px', background: 'rgba(0,0,0,0.4)', borderRadius: '4px', overflow: 'hidden', marginTop: '8px' } },
               h('div', { style: { height: '100%', width: pctDone + '%', background: pctDone === 100 ? '#22c55e' : '#84cc16', transition: 'width 0.3s' } })
             ),
-            h('div', { style: { fontSize: '11px', color: '#d9f99d', marginTop: '4px', fontWeight: 700 } }, checkedCount + ' / ' + totalItems + ' completed (' + pctDone + '%)')
+            h('div', { style: { fontSize: '0.75rem', color: '#d9f99d', marginTop: '4px', fontWeight: 700 } }, checkedCount + ' / ' + totalItems + ' completed (' + pctDone + '%)')
           ),
           checks.map(function(ch) {
             return h('div', { key: ch.area, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '8px' } },
@@ -46058,7 +46381,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     next[item.id] = !done;
                     upd('preTripChecks', next);
                   },
-                  style: { display: 'flex', alignItems: 'flex-start', gap: '8px', width: '100%', textAlign: 'left', padding: '6px 8px', borderRadius: '6px', border: 'none', background: done ? 'rgba(132,204,22,0.1)' : 'transparent', cursor: 'pointer', fontSize: '11px', color: done ? 'var(--rr-green, #4ade80)' : 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: '1.5', marginBottom: '2px' }
+                  style: { display: 'flex', alignItems: 'flex-start', gap: '8px', width: '100%', textAlign: 'left', padding: '6px 8px', borderRadius: '6px', border: 'none', background: done ? 'rgba(132,204,22,0.1)' : 'transparent', cursor: 'pointer', fontSize: '0.75rem', color: done ? 'var(--rr-green, #4ade80)' : 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: '1.5', marginBottom: '2px' }
                 },
                   h('span', { style: { color: done ? 'var(--rr-green, #4ade80)' : 'var(--allo-stem-text-soft, #94a3b8)', fontWeight: 700, flexShrink: 0, fontSize: '14px' } }, done ? '✅' : '☐'),
                   h('span', { style: { textDecoration: done ? 'line-through' : 'none' } }, item.t)
@@ -46090,7 +46413,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
             }, ('↺ ' + __alloT('stem.roadready.nav_reset', 'Reset')))
           ),
-          h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '12px' } },
+          h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '12px' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.why_this_matters_2', '💡 Why this matters:')),
             __alloT('stem.roadready.maine_bmv_road_test_starts_with_a_brie', 'Maine BMV road test starts with a brief vehicle inspection. Examiners will check that signals, brakes, horn, wipers, and seat belts work. Failing this means the test is over before you even drive. Build the habit now.')
           )
@@ -46104,12 +46427,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #4c1d95, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #8b5cf6', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔬'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.vehicle_science_comparison', 'Vehicle Science Comparison')),
-            h('div', { style: { fontSize: '11px', color: '#ddd6fe' } }, __alloT('stem.roadready.mass_drag_area_mpg_why_these_numbers_m', 'Mass, drag, area, MPG — why these numbers matter'))
+            h('div', { style: { fontSize: '0.75rem', color: '#ddd6fe' } }, __alloT('stem.roadready.mass_drag_area_mpg_why_these_numbers_m', 'Mass, drag, area, MPG — why these numbers matter'))
           ),
           h('div', { style: { overflowX: 'auto' } },
-            h('table', { 'aria-label': __alloT('stem.roadready.vehicle_science_comparison_table_label', 'Vehicle science comparison'), style: { width: '100%', borderCollapse: 'collapse', fontSize: '11px' } },
+            h('table', { 'aria-label': __alloT('stem.roadready.vehicle_science_comparison_table_label', 'Vehicle science comparison'), style: { width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem' } },
               h('thead', null,
-                h('tr', { style: { background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontWeight: 700, textTransform: 'uppercase', fontSize: '11px' } },
+                h('tr', { style: { background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem' } },
                   ['', 'Vehicle', 'Mass (kg)', 'Cd', 'A (m²)', 'Cd×A', 'City MPG', 'Hwy MPG', 'Type'].map(function(col, ci) {
                     return h('th', { key: ci, scope: 'col', style: { padding: '8px', textAlign: 'left', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } }, col);
                   })
@@ -46132,8 +46455,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             )
           ),
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '10px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.key_insights', '🔑 Key Insights')),
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '10px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.key_insights', '🔑 Key Insights')),
             h('div', null, '• ', h('b', null, __alloT('stem.roadready.cd_a', 'Cd × A')), __alloT('stem.roadready.is_the_single_number_that_determines_d', ' is the single number that determines drag. Lower = less fuel wasted. The EV (0.53) beats the truck (1.34) by 2.5×.')),
             h('div', null, '• ', h('b', null, __alloT('stem.roadready.mass', 'Mass')), __alloT('stem.roadready.determines_braking_distance_heavier_sl', ' determines braking distance (heavier = slower to stop) and rolling resistance. The school bus is 7.6× heavier than the sedan.')),
             h('div', null, '• ', h('b', null, __alloT('stem.roadready.stopping_distance', 'Stopping distance')), __alloT('stem.roadready.example_at_55_mph_sedan_200_ft_school_', ' example at 55 mph on dry pavement: a sedan needs about 260 ft to stop — 120 ft of that is just reacting — while a loaded bus or truck needs closer to 390 ft. Physics is non-negotiable.')),
@@ -46154,7 +46477,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // The protocol
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.the_protocol_all_50_states', 'Emergency Vehicle Protocol')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.the_protocol_all_50_states', 'Emergency Vehicle Protocol')),
             [
               { step: '1. CHECK', desc: __alloT('stem.roadready.check_mirrors_to_identify_the_emergenc', 'Check mirrors to identify the emergency vehicle\'s position and direction.'), icon: '👀' },
               { step: '2. SIGNAL', desc: __alloT('stem.roadready.signal_right_to_indicate_your_intent_t', 'Signal RIGHT to indicate your intent to move over.'), icon: '➡️' },
@@ -46167,15 +46490,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { fontSize: '18px', flexShrink: 0 } }, s.icon),
                 h('div', null,
                   h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--rr-red, #fca5a5)' } }, s.step),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, s.desc)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, s.desc)
                 )
               );
             })
           ),
           // Special rules
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.special_situations', '⚠️ Special situations')),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.special_situations', '⚠️ Special situations')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
               h('div', { style: { marginBottom: '4px' } }, '• ', h('b', null, __alloT('stem.roadready.at_an_intersection', 'At an intersection:')), ' If already inside the intersection, clear it first, then move right. If stopped before the line, stay clear of cross traffic.'),
               h('div', { style: { marginBottom: '4px' } }, '• ', h('b', null, __alloT('stem.roadready.divided_highway', 'Divided highway:')), __alloT('stem.roadready.if_the_emergency_vehicle_is_on_the_oth', ' Maine §2054 does not list a median exception; move right when safe, stay clear of intersections, and stop until it passes.')),
               h('div', { style: { marginBottom: '4px' } }, '• ', h('b', null, __alloT('stem.roadready.cannot_move_right', 'Cannot move right:')), __alloT('stem.roadready.if_right_shoulder_is_blocked_stop_wher', ' If the right shoulder is blocked, signal and move as far right as practicable, stay clear of intersections, and stop where the lane stays clearest.')),
@@ -46185,8 +46508,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Consequences
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, __alloT('stem.roadready.why_this_matters_3', 'Why this matters')),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, __alloT('stem.roadready.why_this_matters_3', 'Why this matters')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.6' } },
               __alloT('stem.roadready.every_second_counts_for_emergency_resp', 'Every second counts for emergency responders. A 1-minute delay reaching a cardiac arrest patient reduces survival by 10%. In Maine, failure to yield to an emergency vehicle is a Class E crime with at least a $250 fine for a first offense; repeat offenses can trigger license suspension.')
             )
           ),
@@ -46197,7 +46520,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           },
             className: 'rr-dk', style: { width: '100%', padding: '14px', borderRadius: '10px', border: 'none', background: '#b91c1c', color: '#fff', fontSize: '15px', fontWeight: 900, cursor: 'pointer' }
           }, __alloT('stem.roadready.start_emergency_drill_sirens_will_be_f', '🚨 Start Emergency Drill — Sirens Will Be Frequent')),
-          h('div', { style: { marginTop: '8px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center' } },
+          h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center' } },
             __alloT('stem.roadready.emergency_vehicles_will_spawn_every_20', 'Emergency vehicles will spawn every 20-30 seconds. Practice until the response is automatic. Earns the "First Responder" achievement.')
           )
         );
@@ -46235,27 +46558,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0f172a, #7f1d1d)', borderRadius: '14px', padding: '20px', border: '1px solid #ef4444', marginBottom: '14px' } },
             h('div', { style: { fontSize: '36px', textAlign: 'center' } }, '🛑'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900, textAlign: 'center' } }, __alloT('stem.roadready.stopping_distance_lab_3', 'Stopping Distance Lab')),
-            h('div', { style: { fontSize: '11px', color: '#fecaca', textAlign: 'center', marginBottom: '14px' } }, __alloT('stem.roadready.play_with_speed_weather_and_reaction_t', 'Play with speed, weather, and reaction time. Watch the physics.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#fecaca', textAlign: 'center', marginBottom: '14px' } }, __alloT('stem.roadready.play_with_speed_weather_and_reaction_t', 'Play with speed, weather, and reaction time. Watch the physics.'))
           ),
           // Vehicle chip — with an honesty note: the lab's stopping model is the
           // ideal-friction formula d = v²/(2μg), which is MASS-INDEPENDENT, so
           // switching vehicles doesn't change the numbers. Without the note the
           // chip reads like an input and quietly contradicts the Vehicle
           // Comparison screen's "heavier = longer stops" teaching.
-          h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px', textAlign: 'center' } },
+          h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px', textAlign: 'center' } },
             'Vehicle: ' + currentVehicle.icon + ' ' + currentVehicle.name + ' (' + currentVehicle.mass + ' kg, Cd ' + currentVehicle.cd + ')',
-            h('div', { style: { fontSize: '11px', marginTop: '3px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))' } },
+            h('div', { style: { fontSize: '0.75rem', marginTop: '3px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))' } },
               __alloT('stem.roadready.ideal_tire_model_note', 'Ideal-tire model: braking distance here depends on speed and friction only. Real heavy vehicles stop longer (brake fade, tire loading) — see Vehicle Comparison.'))
           ),
           // Speed slider
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '6px' } },
-              h('span', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)' } }, 'SPEED'),
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)' } }, 'SPEED'),
               h('span', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', fontFamily: 'monospace' } }, labSpeed + ' mph')
             ),
             h('input', { type: 'range', min: 15, max: 90, step: 5, value: labSpeed,
               'aria-label': __alloT('stem.roadready.speed_in_miles_per_hour', 'Speed in miles per hour'),
-              'aria-valuetext': labSpeed + ' miles per hour',
+              'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', labSpeed),
               'data-rr-focusable': 'true',
               onChange: function(e) { upd('labSpeed', parseInt(e.target.value, 10)); },
               style: { width: '100%', accentColor: '#22d3ee' }
@@ -46264,17 +46587,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Reaction time slider
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '6px' } },
-              h('span', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)' } }, __alloT('stem.roadready.reaction_time', 'REACTION TIME')),
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)' } }, __alloT('stem.roadready.reaction_time', 'REACTION TIME')),
               h('span', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', fontFamily: 'monospace' } }, labReaction.toFixed(1) + ' s')
             ),
             h('input', { type: 'range', min: 0.5, max: 3, step: 0.1, value: labReaction,
               'aria-label': __alloT('stem.roadready.reaction_time_in_seconds', 'Reaction time in seconds'),
-              'aria-valuetext': labReaction.toFixed(1) + ' seconds',
+              'aria-valuetext': __alloT('stem.roadready.a11y_seconds', '{sec} seconds').replace('{sec}', labReaction.toFixed(1)),
               'data-rr-focusable': 'true',
               onChange: function(e) { upd('labReaction', parseFloat(e.target.value)); },
               style: { width: '100%', accentColor: '#22d3ee' }
             }),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } },
               labReaction < 1.0 ? 'Race car driver / formula 1 fit.'
                 : labReaction < 1.3 ? 'Sharp teen driver, alert.'
                 : labReaction < 1.7 ? 'Normal alert adult (~1.5 s is DMV standard).'
@@ -46284,45 +46607,45 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Weather selector
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } }, __alloT('stem.roadready.road_condition', 'ROAD CONDITION')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } }, __alloT('stem.roadready.road_condition', 'ROAD CONDITION')),
             h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
               weatherOpts.map(function(w) {
                 var sel = w.id === labWeather;
                 return h('button', { key: w.id, type: 'button', onClick: function() { upd('labWeather', w.id); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#22d3ee' : '#334155'), background: sel ? '#0c4a6e' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } },
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#22d3ee' : '#334155'), background: sel ? '#0c4a6e' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } },
                   w.label + ' (μ=' + w.mu + ')');
               })
             )
           ),
           // Tires selector — worn tread shaves ~25% off available grip.
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } }, 'TIRES'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } }, 'TIRES'),
             h('div', { style: { display: 'flex', gap: '6px' } },
               [['good', '✓ Good tread'], ['worn', '⚠️ Worn (-25% grip)']].map(function(_rrItem) {
                 var sel = _rrItem[0] === labTires;
                 return h('button', { key: _rrItem[0], type: 'button', onClick: function() { upd('labTires', _rrItem[0]); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#22d3ee' : '#334155'), background: sel ? '#0c4a6e' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#22d3ee' : '#334155'), background: sel ? '#0c4a6e' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, _rrItem[1]);
               })
             )
           ),
           // Results
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', textAlign: 'center' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', fontWeight: 700 } }, __alloT('stem.roadready.reaction_distance', 'Reaction Distance')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', fontWeight: 700 } }, __alloT('stem.roadready.reaction_distance', 'Reaction Distance')),
               h('div', { style: { fontSize: '24px', fontWeight: 900, color: 'var(--rr-amber, #fbbf24)', fontFamily: 'monospace', marginTop: '4px' } }, Math.round(sd.reaction_ft) + ' ft'),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.v_t_distance_covered_before_brakes_tou', 'v × t = distance covered before brakes touch'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.v_t_distance_covered_before_brakes_tou', 'v × t = distance covered before brakes touch'))
             ),
             h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', textAlign: 'center' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', fontWeight: 700 } }, __alloT('stem.roadready.braking_distance', 'Braking Distance')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', fontWeight: 700 } }, __alloT('stem.roadready.braking_distance', 'Braking Distance')),
               h('div', { style: { fontSize: '24px', fontWeight: 900, color: 'var(--rr-red, #fca5a5)', fontFamily: 'monospace', marginTop: '4px' } }, Math.round(sd.braking_ft) + ' ft'),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.v_2_g_grows_with_v_squared', 'v² / (2·μ·g) — grows with v squared'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.v_2_g_grows_with_v_squared', 'v² / (2·μ·g) — grows with v squared'))
             )
           ),
           // Total bar
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #450a0a, #7f1d1d)', borderRadius: '10px', padding: '16px', border: '2px solid #ef4444', textAlign: 'center', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: '#fecaca', textTransform: 'uppercase' } }, __alloT('stem.roadready.total_stopping_distance', 'Total Stopping Distance')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#fecaca', textTransform: 'uppercase' } }, __alloT('stem.roadready.total_stopping_distance', 'Total Stopping Distance')),
             h('div', { style: { fontSize: '42px', fontWeight: 900, color: '#fff', fontFamily: 'monospace', marginTop: '4px' } }, Math.round(sd.total_ft) + ' ft'),
-            h('div', { style: { fontSize: '11px', color: '#fca5a5', marginTop: '4px' } },
+            h('div', { style: { fontSize: '0.75rem', color: '#fca5a5', marginTop: '4px' } },
               sd.total_ft > 360 ? '⚠️ That is longer than a football field with its end zones (360 ft).' :
               sd.total_ft > 240 ? '⚠️ That is longer than a Boeing 747 (231 ft).' :
               sd.total_ft > 120 ? 'That is longer than a blue whale (100 ft).' :
@@ -46331,8 +46654,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Physics details panel
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.live_physics', '🔬 Live Physics')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '11px' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.live_physics', '🔬 Live Physics')),
+            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.75rem' } },
               h('div', null, h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.friction', 'Friction μ: ')), h('b', { style: { color: 'var(--rr-cyan, #22d3ee)' } }, sd.mu.toFixed(2))),
               h('div', null, h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.total_resist', 'Total resist: ')), h('b', { style: { color: 'var(--rr-cyan, #22d3ee)' } }, Math.round(resist) + ' N')),
               h('div', null, h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.safe_follow', 'Safe follow: ')), h('b', { style: { color: 'var(--rr-green, #4ade80)' } }, Math.round(followFt) + ' ft')),
@@ -46348,7 +46671,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var labReactPct = Math.min(100, sd.reaction_ft / labAxisMax * 100);
             var labBrakePct = Math.min(100 - labReactPct, sd.braking_ft / labAxisMax * 100);
             return h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.visual_scale', 'Visual Scale')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.visual_scale', 'Visual Scale')),
             h('div', { dir: rrPhysDir(), style: { position: 'relative', height: '32px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', overflow: 'hidden' } },
               h('div', { style: { position: 'absolute', left: 0, top: 0, height: '100%', width: labReactPct + '%', background: '#fbbf24' } }),
               h('div', { style: { position: 'absolute', left: labReactPct + '%', top: 0, height: '100%', width: labBrakePct + '%', background: '#ef4444' } }),
@@ -46357,12 +46680,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // The midpoint label used to hang 14px BELOW the bar while the bar
             // clipped its overflow, so "200 ft" was never visible. It lives on
             // the axis row now, between the two end labels.
-            h('div', { dir: rrPhysDir(), style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } },
+            h('div', { dir: rrPhysDir(), style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } },
               h('span', null, '0'),
               h('span', null, Math.round(labAxisMax / 2) + ' ft'),
               h('span', null, labAxisMax + ' ft')
             ),
-            h('div', { style: { display: 'flex', gap: '14px', fontSize: '11px', marginTop: '6px' } },
+            h('div', { style: { display: 'flex', gap: '14px', fontSize: '0.75rem', marginTop: '6px' } },
               h('span', null, h('span', { style: { color: 'var(--rr-amber, #fbbf24)' } }, '█ '), 'reaction'),
               h('span', null, h('span', { style: { color: 'var(--rr-red, #fca5a5)' } }, '█ '), 'braking')
             )
@@ -46408,7 +46731,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Sliders
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '12px' } },
                 h('div', { style: { background: '#1e293b', borderRadius: '8px', padding: '10px', border: '1px solid #475569' } },
-                  h('label', { htmlFor: 'rr-lab-grade-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
+                  h('label', { htmlFor: 'rr-lab-grade-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
                     h('span', null, tr('stem.roadready.grade_slider_label', 'Road Grade (-10% downhill to +10% uphill)')),
                     h('span', { style: { color: '#fde68a', fontFamily: 'monospace' } }, (gradePct > 0 ? '+' : '') + gradePct + '%')
                   ),
@@ -46421,7 +46744,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   })
                 ),
                 h('div', { style: { background: '#1e293b', borderRadius: '8px', padding: '10px', border: '1px solid #475569' } },
-                  h('label', { htmlFor: 'rr-lab-obstacle-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
+                  h('label', { htmlFor: 'rr-lab-obstacle-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
                     h('span', null, tr('stem.roadready.obstacle_slider_label', 'Available Distance to Obstacle')),
                     h('span', { style: { color: '#7dd3fc', fontFamily: 'monospace' } }, availDistFt + ' ft')
                   ),
@@ -46437,24 +46760,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Live physics readout cards
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: '8px', marginBottom: '12px' } },
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid #334155', textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.grade_eff_decel', 'Effective Decel')),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.grade_eff_decel', 'Effective Decel')),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#7dd3fc', fontFamily: 'monospace' } }, gs.effectiveDecelMs2 + ' m/s²'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, 'mu = ' + gs.mu + ' (' + labTires + ')')
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, 'mu = ' + gs.mu + ' (' + labTires + ')')
                 ),
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid #334155', textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.grade_total_stop', 'Graded Stop Dist')),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.grade_total_stop', 'Graded Stop Dist')),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#fde68a', fontFamily: 'monospace' } }, gs.cannotStopOnGrade ? 'Unstoppable' : (Math.round(gs.totalFt) + ' ft')),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, 'Level: ' + Math.round(gs.levelTotalFt) + ' ft')
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, 'Level: ' + Math.round(gs.levelTotalFt) + ' ft')
                 ),
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid ' + (gs.stoppedBeforeObstacle ? '#22c55e' : '#ef4444'), textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.residual_impact_speed', 'Impact at Obstacle')),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.residual_impact_speed', 'Impact at Obstacle')),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: gs.stoppedBeforeObstacle ? '#86efac' : '#fecaca', fontFamily: 'monospace' } }, gs.impactMph + ' mph'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, gs.stoppedBeforeObstacle ? ('Stopped ' + Math.round(gs.marginFt) + ' ft early') : (gs.impactEnergyPct + '% KE remaining'))
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, gs.stoppedBeforeObstacle ? ('Stopped ' + Math.round(gs.marginFt) + ' ft early') : (gs.impactEnergyPct + '% KE remaining'))
                 ),
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid #334155', textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.maine_follow_ref', 'Maine Rule Gap')),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.maine_follow_ref', 'Maine Rule Gap')),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#86efac', fontFamily: 'monospace' } }, gs.maineFollowSec + ' s'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, Math.round(gs.maineFollowFt) + ' ft (4s dry min)')
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, Math.round(gs.maineFollowFt) + ' ft (4s dry min)')
                 )
               ),
               // Accessible SVG v(x) deceleration curve (rendered via React.createElement)
@@ -46543,22 +46866,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   revealed ? h('button', {
                     type: 'button',
                     onClick: function() { updMulti({ rrGradeForecastPick: '', rrGradeForecastRevealed: false }); },
-                    style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                    style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                   }, tr('stem.roadready.forecast_try_again', 'Reset Choice')) : null,
-                  xpLocked ? h('span', { style: { fontSize: '11px', color: '#86efac', fontWeight: 700 } }, tr('stem.roadready.forecast_xp_locked', 'First-reveal XP locked for this profile')) : null
+                  xpLocked ? h('span', { style: { fontSize: '0.75rem', color: '#86efac', fontWeight: 700 } }, tr('stem.roadready.forecast_xp_locked', 'First-reveal XP locked for this profile')) : null
                 ),
                 revealed ? h('div', { role: 'status', style: { marginTop: '8px', padding: '10px', borderRadius: '6px', background: '#020617', border: '1px solid ' + (picked === ch.correctId ? '#22c55e' : '#f59e0b'), fontSize: '12px', color: '#f8fafc', lineHeight: '1.5' } },
                   h('div', { style: { fontWeight: 800, color: picked === ch.correctId ? '#86efac' : '#fde68a', marginBottom: '4px' } },
                     picked === ch.correctId ? tr('stem.roadready.forecast_correct', 'Forecast matched the physics!') : tr('stem.roadready.forecast_why_not', 'Why not? Misconception check:')),
                   h('div', { style: { marginBottom: '4px' } }, ch.whyNot[picked] || ch.revealSummary),
-                  h('div', { style: { color: '#cbd5e1', fontSize: '11px' } }, ch.revealSummary)
+                  h('div', { style: { color: '#cbd5e1', fontSize: '0.75rem' } }, ch.revealSummary)
                 ) : null
               ),
               // Deterministic Offline Driving Physics Coach (0 AI calls, 4-layer crisis-screened)
               h('div', { style: { background: '#1e293b', borderRadius: '10px', padding: '12px', border: '1px solid #38bdf8' } },
                 h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#7dd3fc', marginBottom: '4px' } },
                   tr('stem.roadready.offline_coach_title', 'Deterministic Offline Driving Physics Coach (Works 100% Offline)')),
-                h('label', { htmlFor: 'rr-offline-coach-stop-input', style: { display: 'block', fontSize: '11px', color: '#e2e8f0', marginBottom: '6px' } },
+                h('label', { htmlFor: 'rr-offline-coach-stop-input', style: { display: 'block', fontSize: '0.75rem', color: '#e2e8f0', marginBottom: '6px' } },
                   tr('stem.roadready.offline_coach_stop_label', 'Ask about grade, residual impact speed, tire wear, or Maine\'s 4-second dry following rule:')),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
                   h('input', {
@@ -46589,7 +46912,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         var res = offlinePhysicsCoach(prItem[1], { lab: 'stopping', labSpeed: labSpeed, labWeather: labWeather, labReaction: labReaction, labTires: labTires, gradePct: gradePct, availDistFt: availDistFt });
                         updMulti({ rrCoachStopQ: prItem[1], rrCoachStopAns: res.text });
                       },
-                      style: { padding: '5px 9px', borderRadius: '999px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }
+                      style: { padding: '5px 9px', borderRadius: '999px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }
                     }, prItem[1]);
                   })
                 ),
@@ -46794,7 +47117,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return h('button', {
             key: viewKey, type: 'button',
             onClick: function() { upd('view', viewKey); },
-            'aria-label': label + ' (' + difficulty + ')' + (best !== null ? ', best score ' + best : ''),
+            'aria-label': best !== null ? __alloT('stem.roadready.a11y_item_difficulty_best', '{label} ({difficulty}), best score {best}').replace('{label}', label).replace('{difficulty}', difficulty).replace('{best}', best) : label + ' (' + difficulty + ')',
             'data-rr-focusable': true,
             // minWidth 0: a grid track's `1fr` is minmax(auto, 1fr), and `auto`
             // is the item's min-content. Without this the name + difficulty pill
@@ -46807,10 +47130,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { fontSize: '24px' } }, icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, label)
               ),
-              h('span', { style: { padding: '2px 8px', borderRadius: '8px', background: diffWash(difficulty), border: '1px solid ' + diffColor(difficulty), fontSize: '11px', fontWeight: 800, color: diffColor(difficulty), textTransform: 'uppercase' } }, difficulty)
+              h('span', { style: { padding: '2px 8px', borderRadius: '8px', background: diffWash(difficulty), border: '1px solid ' + diffColor(difficulty), fontSize: '0.75rem', fontWeight: 800, color: diffColor(difficulty), textTransform: 'uppercase' } }, difficulty)
             ),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.4' } }, hint),
-            best !== null ? h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700 } }, '🏅 Personal best: ' + best + '/100') : null
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.4' } }, hint),
+            best !== null ? h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700 } }, '🏅 Personal best: ' + best + '/100') : null
           );
         };
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
@@ -46843,28 +47166,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #7c2d12, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #f97316', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '36px' } }, '💰'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.fuel_cost_calculator_3', 'Fuel Cost Calculator')),
-            h('div', { style: { fontSize: '11px', color: '#fed7aa' } }, __alloT('stem.roadready.see_what_driving_really_costs_by_vehic', 'See what driving really costs — by vehicle, habits, and fuel type.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#fed7aa' } }, __alloT('stem.roadready.see_what_driving_really_costs_by_vehic', 'See what driving really costs — by vehicle, habits, and fuel type.'))
           ),
           // Inputs
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.annual_miles', 'ANNUAL MILES')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.annual_miles', 'ANNUAL MILES')),
               h('input', { type: 'range', min: 3000, max: 30000, step: 1000, value: fcMiles,
-                'aria-label': __alloT('stem.roadready.annual_miles_driven', 'Annual miles driven'), 'aria-valuetext': fcMiles + ' miles per year',
+                'aria-label': __alloT('stem.roadready.annual_miles_driven', 'Annual miles driven'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_year', '{miles} miles per year').replace('{miles}', fcMiles),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('fcMiles', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#f97316' } }),
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center', fontFamily: 'monospace' } }, fcMiles.toLocaleString())
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.gas_gal', 'GAS $/GAL')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.gas_gal', 'GAS $/GAL')),
               h('input', { type: 'range', min: 2, max: 6, step: 0.10, value: fcGasPrice,
-                'aria-label': __alloT('stem.roadready.gas_price_per_gallon_in_dollars', 'Gas price per gallon in dollars'), 'aria-valuetext': '$' + fcGasPrice.toFixed(2) + ' per gallon',
+                'aria-label': __alloT('stem.roadready.gas_price_per_gallon_in_dollars', 'Gas price per gallon in dollars'), 'aria-valuetext': __alloT('stem.roadready.a11y_dollars_per_gallon', '${price} per gallon').replace('{price}', fcGasPrice.toFixed(2)),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('fcGasPrice', parseFloat(e.target.value)); }, style: { width: '100%', accentColor: '#f97316' } }),
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center', fontFamily: 'monospace' } }, '$' + fcGasPrice.toFixed(2))
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.electricity_kwh', 'ELECTRICITY $/kWh')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.electricity_kwh', 'ELECTRICITY $/kWh')),
               h('input', { type: 'range', min: 0.08, max: 0.35, step: 0.01, value: fcElecPrice,
                 'aria-label': __alloT('stem.roadready.electricity_price_per_kilowatt_hour_in', 'Electricity price per kilowatt-hour in dollars'), 'aria-valuetext': '$' + fcElecPrice.toFixed(2) + ' per kilowatt-hour',
                 'data-rr-focusable': 'true',
@@ -46874,9 +47197,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Results table
           h('div', { style: { overflowX: 'auto' } },
-            h('table', { 'aria-label': __alloT('stem.roadready.fuel_cost_comparison', 'Fuel cost comparison by vehicle'), style: { width: '100%', borderCollapse: 'collapse', fontSize: '11px' } },
+            h('table', { 'aria-label': __alloT('stem.roadready.fuel_cost_comparison', 'Fuel cost comparison by vehicle'), style: { width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem' } },
               h('thead', null,
-                h('tr', { style: { background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontWeight: 700, fontSize: '11px' } },
+                h('tr', { style: { background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontWeight: 700, fontSize: '0.75rem' } },
                   ['', 'Vehicle', 'AVG MPG', 'GAL/yr', '$/year', '$/mile', 'vs Sedan'].map(function(col, ci) {
                     return h('th', { key: ci, scope: 'col', style: { padding: '8px', textAlign: 'left', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } }, col);
                   })
@@ -46906,8 +47229,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             )
           ),
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '12px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.insights', '💡 Insights')),
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '12px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.insights', '💡 Insights')),
             h('div', null, __alloT('stem.roadready.the_average_american_drives_12_000_mi_', '• The average American drives ~12,000 mi/yr. At $3.50/gal in a 37-MPG sedan, that is ~$1,135/yr in fuel.')),
             h('div', null, __alloT('stem.roadready.switching_from_a_pickup_21_mpg_avg_to_', '• Switching from a pickup (21 MPG avg) to a hybrid (53 MPG avg) saves ~$'), Math.round((fcMiles / 21 - fcMiles / 53) * fcGasPrice), '/yr.'),
             h('div', null, __alloT('stem.roadready.the_ev_at', '• The EV at $'), fcElecPrice.toFixed(2), '/kWh costs ~$', Math.round(fcMiles / ((130 + 115) / 2 / 33.7) * fcElecPrice), '/yr — ', Math.round((1 - (fcMiles / ((130 + 115) / 2 / 33.7) * fcElecPrice) / ((fcMiles / 37) * fcGasPrice)) * 100), __alloT('stem.roadready.less_than_a_sedan', '% less than a sedan.')),
@@ -46950,54 +47273,54 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #064e3b, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #10b981', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '36px' } }, '🌿'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.hypermiling_lab_3', 'Hypermiling Lab')),
-            h('div', { style: { fontSize: '11px', color: '#86efac', marginTop: '4px' } }, __alloT('stem.roadready.see_how_speed_kills_your_mpg_find_your', 'See how speed kills your MPG. Find your sweet spot.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#86efac', marginTop: '4px' } }, __alloT('stem.roadready.see_how_speed_kills_your_mpg_find_your', 'See how speed kills your MPG. Find your sweet spot.'))
           ),
           // Vehicle picker
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.vehicle_3', 'Vehicle')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.vehicle_3', 'Vehicle')),
             h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
               VEHICLES.map(function(v) {
                 var sel = v.id === selectedVehicle;
                 return h('button', { key: v.id, type: 'button', onClick: function() { upd('vehicle', v.id); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#10b981' : '#334155'), background: sel ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, v.icon + ' ' + v.name);
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#10b981' : '#334155'), background: sel ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, v.icon + ' ' + v.name);
               })
             )
           ),
           // Weather picker
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.conditions', 'Conditions')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.conditions', 'Conditions')),
             h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
               [['dry','☀️ Dry'],['rain','🌧️ Rain'],['snow','❄️ Snow']].map(function(w) {
                 var sel = w[0] === weatherChoice;
                 return h('button', { key: w[0], type: 'button', onClick: function() { upd('hyperWeather', w[0]); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#10b981' : '#334155'), background: sel ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, w[1]);
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#10b981' : '#334155'), background: sel ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, w[1]);
               })
             ),
             h('div', { style: { display: 'flex', gap: '6px', marginTop: '8px', flexWrap: 'wrap' } },
               h('button', { type: 'button', onClick: function() { upd('hyperWinter', !hyperWinter); },
                 'aria-pressed': hyperWinter ? 'true' : 'false',
-                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperWinter ? '#10b981' : '#334155'), background: hyperWinter ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } },
+                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperWinter ? '#10b981' : '#334155'), background: hyperWinter ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } },
                 (hyperWinter ? '✓ ' : '') + '🌨 Maine winter (−5%)'),
               h('button', { type: 'button', onClick: function() { upd('hyperColdStart', !hyperColdStart); },
                 'aria-pressed': hyperColdStart ? 'true' : 'false',
-                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperColdStart ? '#10b981' : '#334155'), background: hyperColdStart ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } },
+                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperColdStart ? '#10b981' : '#334155'), background: hyperColdStart ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } },
                 (hyperColdStart ? '✓ ' : '') + '🥶 Cold start (−15%)'),
               // Tire pressure: 10% rolling-coef bump models badly underinflated tires (about -3% MPG on a gas car)
               h('button', { type: 'button', onClick: function() { upd('hyperTireLow', !hyperTireLow); },
                 'aria-pressed': hyperTireLow ? 'true' : 'false',
                 title: __alloT('stem.roadready.underinflated_tires_3_psi_low_across_a', 'Badly underinflated tires (about 25% low on all 4) cost a gas car roughly 3% MPG. Rule of thumb from fueleconomy.gov: about 0.2% for each 1 PSI low.'),
-                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperTireLow ? '#10b981' : '#334155'), background: hyperTireLow ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } },
+                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperTireLow ? '#10b981' : '#334155'), background: hyperTireLow ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } },
                 (hyperTireLow ? '✓ ' : '') + '🛞 Low tires (~−3%)'),
               // AC load: ~2.5 kW parasitic draw on the engine — bigger impact at low speed
               h('button', { type: 'button', onClick: function() { upd('hyperAcOn', !hyperAcOn); },
                 'aria-pressed': hyperAcOn ? 'true' : 'false',
                 title: __alloT('stem.roadready.air_conditioning_compressor_pulls_2_5_', 'Air conditioning compressor pulls ~2.5 kW. Hits hardest in city driving (10–15% MPG); tiny on the highway (~3%).'),
-                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperAcOn ? '#10b981' : '#334155'), background: hyperAcOn ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } },
+                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperAcOn ? '#10b981' : '#334155'), background: hyperAcOn ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } },
                 (hyperAcOn ? '✓ ' : '') + '❄️ A/C on (−10% city, −3% hwy)')
             ),
             // Headwind / tailwind slider
             h('div', { className: 'rr-dk', style: { marginTop: '8px', padding: '8px 10px', background: '#0b1220', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
-              h('label', { htmlFor: 'rr-hyper-wind', style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
+              h('label', { htmlFor: 'rr-hyper-wind', style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
                 h('span', null, __alloT('stem.roadready.wind_mph_relative_to_your_direction', '💨 Wind (mph relative to your direction)')),
                 h('span', { style: { color: hyperHeadwind > 0 ? '#fca5a5' : hyperHeadwind < 0 ? '#86efac' : '#94a3b8', fontWeight: 800 } }, (hyperHeadwind > 0 ? '+' : '') + hyperHeadwind + (hyperHeadwind > 0 ? ' headwind' : hyperHeadwind < 0 ? ' tailwind' : ' calm'))
               ),
@@ -47009,9 +47332,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 'aria-valuetext': __alloT('stem.roadready.wind_mph_relative_to_your_direction', '💨 Wind (mph relative to your direction)') + ': ' + (hyperHeadwind > 0 ? '+' : '') + hyperHeadwind,
                 style: { width: '100%', minHeight: 44, marginTop: '4px' }
               }),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))', marginTop: '2px' } }, __alloT('stem.roadready.drag_scales_with_relative_airspeed_squ', 'Drag scales with relative airspeed squared — a 20 mph headwind at 60 mph cruise is the same drag as an 80 mph car in still air.'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))', marginTop: '2px' } }, __alloT('stem.roadready.drag_scales_with_relative_airspeed_squ', 'Drag scales with relative airspeed squared — a 20 mph headwind at 60 mph cruise is the same drag as an 80 mph car in still air.'))
             ),
-            h('div', { style: { marginTop: '8px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.4' } },
+            h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.4' } },
               'Idle burn for ' + currentVehicle.name + ': ',
               h('b', { style: { color: 'var(--rr-amber, #fbbf24)' } }, hyperIdleGph.toFixed(2) + ' gal/hr'),
               hyperIdleGph > 0 ? ' (drive-thrus, long red lights, idling to warm the cabin all add up).' : ' (EVs use ~0 fuel at idle).'
@@ -47019,7 +47342,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // The chart
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.mpg_vs_speed_steady_cruise', 'MPG vs Speed (steady cruise)')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.mpg_vs_speed_steady_cruise', 'MPG vs Speed (steady cruise)')),
             h('canvas', {
               role: 'img',
               'aria-label': __alloT('stem.roadready.mpg_by_speed_chart_label', 'Miles per gallon by speed chart') + ': ' + currentVehicle.name + ' on ' + weatherChoice + ', best ' + maxMpg.toFixed(1) + ' miles per gallon at ' + bestSpeed + ' miles per hour',
@@ -47091,8 +47414,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             })
           ),
           // Insights
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.key_insights_2', '🔬 Key Insights')),
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.key_insights_2', '🔬 Key Insights')),
             h('div', null, '• ', h('b', null, __alloT('stem.roadready.hypermiling_sweet_spot', 'Sweet spot: {n} mph').replace('{n}', String(bestSpeed))), ' for the ' + currentVehicle.name + ' on ' + weatherChoice + '. Drive at this speed when you can.'),
             h('div', null, __alloT('stem.roadready.at_65_mph', '• At 65 mph, '), h('b', null, Math.round(dragShare * 100) + '%'), __alloT('stem.roadready.of_your_fuel_goes_to_fighting_air_not_', ' of your fuel goes to fighting AIR, not rolling friction. That share grows with v².')),
             h('div', null, __alloT('stem.roadready.going_75_mph_instead_of_65_mph_drag_is', '• Going 75 mph instead of 65 mph: drag is '), h('b', null, ((75 / 65) * (75 / 65)).toFixed(2) + '×'), __alloT('stem.roadready.higher_most_cars_lose_15_20_mpg', ' higher. Most cars lose 15-20% MPG.')),
@@ -47110,11 +47433,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #7f1d1d, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #ef4444', textAlign: 'center', marginBottom: '14px' } },
             h('div', { style: { fontSize: '42px' } }, '🔄'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.crash_replay_black_box_data', 'Crash Replay — Black Box Data')),
-            h('div', { style: { fontSize: '11px', color: '#fca5a5' } }, 'Last ' + (replay.length / 60).toFixed(1) + ' seconds before impact. Speed + steering trace.')
+            h('div', { style: { fontSize: '0.75rem', color: '#fca5a5' } }, 'Last ' + (replay.length / 60).toFixed(1) + ' seconds before impact. Speed + steering trace.')
           ),
           // Speed graph
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginBottom: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.speed_mph_over_time', 'Speed (mph) over time')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.speed_mph_over_time', 'Speed (mph) over time')),
             h('canvas', {
               role: 'img',
               'aria-label': __alloT('stem.roadready.crash_replay_chart_label', 'Crash replay speed and steering chart') + ': final ' + (replay.length / 60).toFixed(1) + ' seconds before impact, peak speed ' + Math.max.apply(null, replay.map(function(r) { return Math.abs(r.speed) * MS_TO_MPH; })).toFixed(1) + ' miles per hour',
@@ -47163,7 +47486,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             })
           ),
           // Analysis
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-red, #fca5a5)', marginBottom: '4px' } }, __alloT('stem.roadready.what_the_black_box_shows', '🔍 What the black box shows:')),
             replay.length > 20 ? h('div', null, __alloT('stem.roadready.speed_at_impact', '• Speed at impact: '), h('b', null, Math.round(Math.abs(replay[replay.length - 1].speed) * MS_TO_MPH) + ' mph')) : null,
             replay.length > 20 ? h('div', null, __alloT('stem.roadready.speed_2_seconds_before', '• Speed 2 seconds before: '), h('b', null, Math.round(Math.abs(replay[Math.max(0, replay.length - 120)].speed) * MS_TO_MPH) + ' mph')) : null,
@@ -47218,7 +47541,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               return h('div', { key: pi, style: styles }, '✦');
             }),
             // Header
-            h('div', { style: { fontSize: '11px', letterSpacing: '5px', color: '#7c5b18', fontWeight: 800, marginBottom: '4px' } }, __alloT('stem.roadready.safe_practice_achievement', 'SAFE PRACTICE ACHIEVEMENT')),
+            h('div', { style: { fontSize: '0.75rem', letterSpacing: '5px', color: '#7c5b18', fontWeight: 800, marginBottom: '4px' } }, __alloT('stem.roadready.safe_practice_achievement', 'SAFE PRACTICE ACHIEVEMENT')),
             // Custom SVG car illustration with user's color + plate
             h('svg', { 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 200 70', width: '160', height: '56', style: { margin: '4px auto 0' } },
               h('rect', { x: 30, y: 22, width: 140, height: 28, rx: 6, fill: certColor, stroke: '#422006', strokeWidth: 1 }),
@@ -47234,12 +47557,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '24px', fontWeight: 900, color: '#1e293b', marginBottom: '4px' } }, 'RoadReady'),
             h('div', { style: { fontSize: '12px', color: '#475569', marginBottom: '14px', fontStyle: 'italic' } }, __alloT('stem.roadready.driver_s_education_automotive_science', "Driver's Education & Automotive Science")),
             h('div', { style: { width: '60%', height: '1px', background: 'linear-gradient(90deg, transparent, #d4a843, transparent)', margin: '0 auto 16px' } }),
-            h('div', { style: { fontSize: '11px', color: '#475569', marginBottom: '2px' } }, __alloT('stem.roadready.this_recognizes_that', 'This recognizes that')),
+            h('div', { style: { fontSize: '0.75rem', color: '#475569', marginBottom: '2px' } }, __alloT('stem.roadready.this_recognizes_that', 'This recognizes that')),
             h('div', { style: { fontSize: '28px', fontWeight: 800, color: '#1e293b', marginBottom: '12px', fontFamily: '"Georgia", "Times New Roman", serif', fontStyle: 'italic' } }, certName),
-            h('div', { style: { fontSize: '11px', color: '#475569', marginBottom: '14px', maxWidth: '500px', margin: '0 auto 14px', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', color: '#475569', marginBottom: '14px', maxWidth: '500px', margin: '0 auto 14px', lineHeight: '1.6' } },
               'completed a qualifying RoadReady simulation with a safety-weighted score of ' + certOutcome.score + '. Their RoadReady log contains ' + certHours + ' hours of qualifying simulated practice.'
             ),
-            h('div', { style: { fontSize: '11px', color: '#a07830', fontWeight: 700, letterSpacing: '2px', marginBottom: '4px' } }, __alloT('stem.roadready.final_grade', 'FINAL GRADE')),
+            h('div', { style: { fontSize: '0.75rem', color: '#a07830', fontWeight: 700, letterSpacing: '2px', marginBottom: '4px' } }, __alloT('stem.roadready.final_grade', 'FINAL GRADE')),
             // Computed HERE — the debrief's local gradeLetter is unassigned in
             // this view branch and rendered as a blank grade on the certificate.
             h('div', { style: { fontSize: '48px', fontWeight: 900, color: '#a07830', marginBottom: '12px', lineHeight: '1' } },
@@ -47254,12 +47577,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('div', { key: si, style: { textAlign: 'center', padding: '6px', background: 'rgba(212,168,67,0.1)', borderRadius: '6px', border: '1px solid #d4a843' } },
                   h('div', { style: { fontSize: '14px' } }, s[0]),
                   h('div', { style: { fontSize: '15px', fontWeight: 800, color: '#422006' } }, s[1]),
-                   h('div', { style: { fontSize: '11px', color: '#475569', textTransform: 'uppercase', fontWeight: 700 } }, s[2])
+                   h('div', { style: { fontSize: '0.75rem', color: '#475569', textTransform: 'uppercase', fontWeight: 700 } }, s[2])
                 );
               })
             ),
             // Seals row
-            h('div', { style: { display: 'flex', justifyContent: 'center', gap: '20px', margin: '14px 0', fontSize: '11px' } },
+            h('div', { style: { display: 'flex', justifyContent: 'center', gap: '20px', margin: '14px 0', fontSize: '0.75rem' } },
               h('div', { style: { textAlign: 'center', opacity: permitPassed ? 1 : 0.68 } },
                 h('div', { style: { fontSize: '24px' } }, '📝'),
                 h('div', { style: { color: permitPassed ? '#15803d' : '#475569', fontWeight: 700 } }, permitPassed ? 'PERMIT PASSED' : 'permit pending')
@@ -47278,7 +47601,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('div', { style: { width: '60%', height: '1px', background: 'linear-gradient(90deg, transparent, #d4a843, transparent)', margin: '14px auto' } }),
             // Signature lines
-            h('div', { style: { display: 'flex', justifyContent: 'space-around', gap: '16px', flexWrap: 'wrap', fontSize: '11px', color: '#475569', marginTop: '10px' } },
+            h('div', { style: { display: 'flex', justifyContent: 'space-around', gap: '16px', flexWrap: 'wrap', fontSize: '0.75rem', color: '#475569', marginTop: '10px' } },
               h('div', { style: { textAlign: 'center' } },
                 h('div', { style: { borderTop: '1px solid #422006', width: '180px', marginBottom: '4px' } }),
                 h('div', null, __alloT('stem.roadready.optional_coach_acknowledgement', 'Optional Coach Acknowledgement'))
@@ -47288,12 +47611,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', null, __alloT('stem.roadready.date_2', 'Date'))
               )
             ),
-            h('div', { style: { fontSize: '11px', color: '#475569', marginTop: '18px' } }, 'Issued ' + certDate + ' · AlloFlow RoadReady · Portland, Maine'),
+            h('div', { style: { fontSize: '0.75rem', color: '#475569', marginTop: '18px' } }, 'Issued ' + certDate + ' · AlloFlow RoadReady · Portland, Maine'),
             // Was 8px italic muted — the smallest text on a document whose whole visual
             // language (double gold border, seals, letterspaced caps, a parent signature
             // line, "Portland, Maine") says "official". A disclaimer that quiet does not
             // do the job the rest of the layout makes necessary.
-            h('div', { style: { fontSize: '11px', color: '#7c2d12', background: 'rgba(251,191,36,0.18)', border: '1px solid #d4a843', borderRadius: '6px', padding: '8px 10px', marginTop: '14px', fontWeight: 700, lineHeight: 1.5 } },
+            h('div', { style: { fontSize: '0.75rem', color: '#7c2d12', background: 'rgba(251,191,36,0.18)', border: '1px solid #d4a843', borderRadius: '6px', padding: '8px 10px', marginTop: '14px', fontWeight: 700, lineHeight: 1.5 } },
               __alloT('stem.roadready.simulation_based_does_not_replace_stat', 'Simulation-based practice record. This is not a state document and confers nothing: it does not replace driver\'s education, the BMV knowledge test, the road test, or the 70 hours of real supervised driving Maine requires.'))
           ),
           h('button', { type: 'button', onClick: function() {
@@ -47388,7 +47711,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // A reaction-time exercise reachable only by mouse cannot be attempted
               // at all without one — not merely awkward, excluded. a11yClick adds the
               // Enter/Space handler alongside the click.
-              'aria-label': htState.responded ? 'Hazard response recorded' : 'Hazard spotted — press Enter or Space, or click, as fast as you can',
+              'aria-label': htState.responded ? __alloT('stem.roadready.a11y_hazard_response_recorded', 'Hazard response recorded') : __alloT('stem.roadready.a11y_hazard_spotted_prompt', 'Hazard spotted — press Enter or Space, or click, as fast as you can'),
               onKeyDown: function(e) {
                 if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
                 if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -47425,8 +47748,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ) : h('div', null,
                 h('div', { style: { fontSize: '48px', marginBottom: '8px' } }, htState.passed ? '✅' : '⏱️'),
                 h('div', { style: { fontSize: '18px', fontWeight: 800, color: htState.passed ? 'var(--rr-green, #4ade80)' : 'var(--rr-red, #fca5a5)' } }, htState.passed ? 'GOOD — ' + htState.reactionTime.toFixed(2) + 's' : 'TOO SLOW — ' + htState.reactionTime.toFixed(2) + 's'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, 'Required: under ' + htState.hazard.reactionLimit + ' seconds'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginTop: '8px', lineHeight: '1.5' } },
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, 'Required: under ' + htState.hazard.reactionLimit + ' seconds'),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginTop: '8px', lineHeight: '1.5' } },
                   htState.hazard.type === 'child' ? 'Children are unpredictable. In residential areas, always scan between parked cars.' :
                   htState.hazard.type === 'headOn' ? 'Head-on collisions are the deadliest. Move RIGHT immediately — never swerve left.' :
                   htState.hazard.type === 'ice' ? 'On ice: ease off gas, steer gently, do NOT brake hard. Let the car slow naturally.' :
@@ -47475,49 +47798,49 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #164e63, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #06b6d4', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🛡️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.insurance_cost_estimator', 'Insurance Cost Estimator')),
-            h('div', { style: { fontSize: '11px', color: '#a5f3fc' } }, __alloT('stem.roadready.see_how_age_driving_record_and_vehicle', 'See how age, driving record, and vehicle type affect your premium.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#a5f3fc' } }, __alloT('stem.roadready.see_how_age_driving_record_and_vehicle', 'See how age, driving record, and vehicle type affect your premium.'))
           ),
           // Inputs
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, 'AGE'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, 'AGE'),
               h('input', { type: 'range', min: 16, max: 75, value: insAge,
-                'aria-label': __alloT('stem.roadready.driver_age_in_years', 'Driver age in years'), 'aria-valuetext': insAge + ' years old',
+                'aria-label': __alloT('stem.roadready.driver_age_in_years', 'Driver age in years'), 'aria-valuetext': __alloT('stem.roadready.a11y_years_old', '{age} years old').replace('{age}', insAge),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('insAge', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#06b6d4' } }),
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, insAge + ' years old'),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center' } }, insAge < 25 ? 'Under 25 = higher rates' : insAge > 64 ? 'Senior rate applies' : 'Standard adult rate')
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center' } }, insAge < 25 ? 'Under 25 = higher rates' : insAge > 64 ? 'Senior rate applies' : 'Standard adult rate')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '6px' } }, __alloT('stem.roadready.driving_record', 'DRIVING RECORD')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '6px' } }, __alloT('stem.roadready.driving_record', 'DRIVING RECORD')),
               [['clean', '✅ Clean'], ['speeding', '⚠️ Speeding ticket'], ['accident', '💥 At-fault accident'], ['dui', '🚨 DUI/DWI']].map(function(r) {
                 var sel = insRecord === r[0];
                 return h('button', { key: r[0], type: 'button', onClick: function() { upd('insRecord', r[0]); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { display: 'block', width: '100%', padding: '6px', marginBottom: '3px', borderRadius: '6px', border: '1px solid ' + (sel ? '#06b6d4' : '#334155'), background: sel ? '#164e63' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700, textAlign: 'left' } }, r[1]);
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { display: 'block', width: '100%', padding: '6px', marginBottom: '3px', borderRadius: '6px', border: '1px solid ' + (sel ? '#06b6d4' : '#334155'), background: sel ? '#164e63' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, textAlign: 'left' } }, r[1]);
               })
             )
           ),
           // Vehicle selector
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '6px' } }, __alloT('stem.roadready.vehicle_type', 'VEHICLE TYPE')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '6px' } }, __alloT('stem.roadready.vehicle_type', 'VEHICLE TYPE')),
             h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
               [['sedan','🚗 Sedan'],['suv','🚙 SUV'],['truck','🛻 Truck'],['ev','⚡ EV'],['sports','🏎️ Sports']].map(function(v) {
                 var sel = insVehicle === v[0];
                 return h('button', { key: v[0], type: 'button', onClick: function() { upd('insVehicle', v[0]); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 12px', borderRadius: '6px', border: '1px solid ' + (sel ? '#06b6d4' : '#334155'), background: sel ? '#164e63' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, v[1]);
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 12px', borderRadius: '6px', border: '1px solid ' + (sel ? '#06b6d4' : '#334155'), background: sel ? '#164e63' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, v[1]);
               })
             )
           ),
           // Result
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0c4a6e, #0f172a)', borderRadius: '12px', padding: '20px', border: '2px solid #06b6d4', textAlign: 'center', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '4px' } }, __alloT('stem.roadready.estimated_annual_premium', 'ESTIMATED ANNUAL PREMIUM')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '4px' } }, __alloT('stem.roadready.estimated_annual_premium', 'ESTIMATED ANNUAL PREMIUM')),
             h('div', { style: { fontSize: '36px', fontWeight: 900, color: annualPremium > 3000 ? '#ef4444' : annualPremium > 2000 ? '#f59e0b' : '#4ade80', fontFamily: 'monospace' } }, '$' + annualPremium.toLocaleString()),
             h('div', { style: { fontSize: '14px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, '$' + monthlyPremium + '/month'),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '6px' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '6px' } },
               'Age factor: ' + ageFactor + '× · Record: ' + recordFactor + '× · Vehicle: ' + vehFactor + '×')
           ),
           // Impact comparison
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, __alloT('stem.roadready.how_your_choices_affect_cost', '💡 How your choices affect cost:')),
             h('div', null, '• ' + __alloT('stem.roadready.insurance_clean_vs_dui', 'Clean record vs DUI: saves ${n}/year').replace('{n}', String(Math.round(baseRate * ageFactor * vehFactor * 1.8)))),
             h('div', null, '• Turning 25: drops premium by ~$' + Math.round(baseRate * vehFactor * recordFactor * 0.5)),
@@ -47551,13 +47874,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #404040, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #a3a3a3', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔧'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.vehicle_maintenance_schedule', 'Vehicle Maintenance Schedule')),
-            h('div', { style: { fontSize: '11px', color: '#d4d4d4' } }, __alloT('stem.roadready.what_to_service_and_when_neglect_expen', 'What to service and when. Neglect = expensive breakdowns.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#d4d4d4' } }, __alloT('stem.roadready.what_to_service_and_when_neglect_expen', 'What to service and when. Neglect = expensive breakdowns.'))
           ),
           // Mileage slider
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a3a3a3))', marginBottom: '4px' } }, __alloT('stem.roadready.your_current_mileage', 'YOUR CURRENT MILEAGE')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a3a3a3))', marginBottom: '4px' } }, __alloT('stem.roadready.your_current_mileage', 'YOUR CURRENT MILEAGE')),
             h('input', { type: 'range', min: 0, max: 150000, step: 5000, value: mileage,
-              'aria-label': __alloT('stem.roadready.vehicle_odometer_mileage', 'Vehicle odometer mileage'), 'aria-valuetext': mileage.toLocaleString() + ' miles',
+              'aria-label': __alloT('stem.roadready.vehicle_odometer_mileage', 'Vehicle odometer mileage'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_vt', '{miles} miles').replace('{miles}', mileage.toLocaleString()),
               'data-rr-focusable': 'true',
               onChange: function(e) { upd('mileage', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#a3a3a3' } }),
             h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center', fontFamily: 'monospace' } }, mileage.toLocaleString() + ' miles')
@@ -47575,15 +47898,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', { style: { fontSize: '18px' } }, mi.icon),
                   h('div', null,
                     h('div', { style: { fontSize: '12px', fontWeight: 700 } }, mi.item),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Every ' + mi.interval.toLocaleString() + ' mi · ' + mi.cost)
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Every ' + mi.interval.toLocaleString() + ' mi · ' + mi.cost)
                   )
                 ),
                 h('div', { style: { textAlign: 'right' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 700, color: overdue ? 'var(--rr-red, #fca5a5)' : soon ? 'var(--rr-amber, #fbbf24)' : 'var(--rr-green, #4ade80)' } }, overdue ? 'OVERDUE' : soon ? 'DUE SOON' : 'OK'),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, overdue ? 'Was due at ' + nextDue.toLocaleString() + ' mi' : milesLeft.toLocaleString() + ' mi until next')
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: overdue ? 'var(--rr-red, #fca5a5)' : soon ? 'var(--rr-amber, #fbbf24)' : 'var(--rr-green, #4ade80)' } }, overdue ? 'OVERDUE' : soon ? 'DUE SOON' : 'OK'),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, overdue ? 'Was due at ' + nextDue.toLocaleString() + ' mi' : milesLeft.toLocaleString() + ' mi until next')
                 )
               ),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px', lineHeight: '1.4' } }, mi.desc)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px', lineHeight: '1.4' } }, mi.desc)
             );
           })
         );
@@ -47605,7 +47928,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '13px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.complete_a_drive_first_then_come_back_', 'Complete a drive first, then come back for AI analysis.'))
           ) : h('div', null,
             // Stats summary for AI
-            h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+            h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
               h('div', { style: { fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '4px' } }, __alloT('stem.roadready.your_last_drive_data_sent_to_ai', 'Your last drive data (sent to AI):')),
               // This panel shows the learner exactly what leaves the device, so
               // its labels are interface text and must translate. (The prompt
@@ -47678,10 +48001,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               __alloT('stem.roadready.ai_coach_is_analyzing_your_driving', 'AI coach is analyzing your driving...')
             ) : null,
             coachResponse ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '16px', border: '1px solid #a78bfa', marginTop: '10px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.coach_s_analysis', '🤖 Coach\'s Analysis')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.coach_s_analysis', '🤖 Coach\'s Analysis')),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7', whiteSpace: 'pre-wrap' } }, coachResponse),
               h('button', { type: 'button', onClick: function() { upd('coachResponse', null); },
-                style: { marginTop: '10px', padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '10px', padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, __alloT('stem.roadready.re_analyze', '🔄 Re-analyze'))
             ) : null
           )
@@ -47707,37 +48030,37 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #064e3b, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #34d399', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🗺️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.road_trip_planner_3', 'Road Trip Planner')),
-            h('div', { style: { fontSize: '11px', color: '#a7f3d0' } }, __alloT('stem.roadready.calculate_fuel_cost_driving_time_and_r', 'Calculate fuel cost, driving time, and rest stops.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#a7f3d0' } }, __alloT('stem.roadready.calculate_fuel_cost_driving_time_and_r', 'Calculate fuel cost, driving time, and rest stops.'))
           ),
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.distance_miles', 'DISTANCE (miles)')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.distance_miles', 'DISTANCE (miles)')),
               h('input', { type: 'range', min: 50, max: 3000, step: 50, value: tripDist,
-                'aria-label': __alloT('stem.roadready.trip_distance_in_miles', 'Trip distance in miles'), 'aria-valuetext': tripDist + ' miles',
+                'aria-label': __alloT('stem.roadready.trip_distance_in_miles', 'Trip distance in miles'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_vt', '{miles} miles').replace('{miles}', tripDist),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('tripDist', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#34d399' } }),
               h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, tripDist.toLocaleString() + ' mi')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.your_mpg', 'YOUR MPG')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.your_mpg', 'YOUR MPG')),
               h('input', { type: 'range', min: 15, max: 55, step: 1, value: tripMPG,
-                'aria-label': __alloT('stem.roadready.vehicle_fuel_efficiency_in_miles_per_g', 'Vehicle fuel efficiency in miles per gallon'), 'aria-valuetext': tripMPG + ' miles per gallon',
+                'aria-label': __alloT('stem.roadready.vehicle_fuel_efficiency_in_miles_per_g', 'Vehicle fuel efficiency in miles per gallon'), 'aria-valuetext': __alloT('stem.roadready.a11y_mpg_vt', '{mpg} miles per gallon').replace('{mpg}', tripMPG),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('tripMPG', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#34d399' } }),
               h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, tripMPG + ' MPG')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.gas_price', 'GAS PRICE')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.gas_price', 'GAS PRICE')),
               h('input', { type: 'range', min: 2, max: 6, step: 0.10, value: tripGasPrice,
-                'aria-label': __alloT('stem.roadready.gas_price_per_gallon', 'Gas price per gallon'), 'aria-valuetext': '$' + tripGasPrice.toFixed(2) + ' per gallon',
+                'aria-label': __alloT('stem.roadready.gas_price_per_gallon', 'Gas price per gallon'), 'aria-valuetext': __alloT('stem.roadready.a11y_dollars_per_gallon', '${price} per gallon').replace('{price}', tripGasPrice.toFixed(2)),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('tripGasPrice', parseFloat(e.target.value)); }, style: { width: '100%', accentColor: '#34d399' } }),
               h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, '$' + tripGasPrice.toFixed(2) + '/gal')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.avg_speed', 'AVG SPEED')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.avg_speed', 'AVG SPEED')),
               h('input', { type: 'range', min: 45, max: 80, step: 5, value: tripSpeed,
-                'aria-label': __alloT('stem.roadready.cruising_speed_in_miles_per_hour', 'Cruising speed in miles per hour'), 'aria-valuetext': tripSpeed + ' miles per hour',
+                'aria-label': __alloT('stem.roadready.cruising_speed_in_miles_per_hour', 'Cruising speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', tripSpeed),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('tripSpeed', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#34d399' } }),
               h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, tripSpeed + ' mph')
@@ -47753,11 +48076,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               return h('div', { key: r[2], style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '8px', padding: '12px', textAlign: 'center', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
                 h('div', { style: { fontSize: '18px' } }, r[0]),
                 h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--rr-green, #4ade80)', marginTop: '4px' } }, r[1]),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, r[2])
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, r[2])
               );
             })
           ),
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.trip_tips', '💡 Trip Tips')),
             h('div', null, '• Total trip time with stops: ~' + Math.floor(totalTime) + 'h ' + Math.round((totalTime % 1) * 60) + 'm'),
             h('div', null, __alloT('stem.roadready.stop_every_2_hours_fatigue_is_as_dange', '• Stop every 2 hours — fatigue impairs reaction, judgment, and lane control')),
@@ -47792,28 +48115,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #312e81, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #818cf8', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '📐'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.live_force_diagram_2', 'Live Force Diagram')),
-            h('div', { style: { fontSize: '11px', color: '#c7d2fe' } }, __alloT('stem.roadready.see_the_actual_forces_on_your_car_righ', 'See the actual forces on your car RIGHT NOW. Adjust speed and throttle.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#c7d2fe' } }, __alloT('stem.roadready.see_the_actual_forces_on_your_car_righ', 'See the actual forces on your car RIGHT NOW. Adjust speed and throttle.'))
           ),
           // Controls
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'SPEED'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'SPEED'),
               h('input', { type: 'range', min: 0, max: 85, step: 5, value: fdSpeed,
-                'aria-label': __alloT('stem.roadready.vehicle_speed_in_miles_per_hour', 'Vehicle speed in miles per hour'), 'aria-valuetext': fdSpeed + ' miles per hour',
+                'aria-label': __alloT('stem.roadready.vehicle_speed_in_miles_per_hour', 'Vehicle speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', fdSpeed),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('fdSpeed', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#818cf8' } }),
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, fdSpeed + ' mph')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'THROTTLE'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'THROTTLE'),
               h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: fdThrottle,
-                'aria-label': __alloT('stem.roadready.throttle_position_from_0_to_1', 'Throttle position from 0 to 1'), 'aria-valuetext': Math.round(fdThrottle * 100) + ' percent throttle',
+                'aria-label': __alloT('stem.roadready.throttle_position_from_0_to_1', 'Throttle position from 0 to 1'), 'aria-valuetext': __alloT('stem.roadready.a11y_percent_throttle', '{pct} percent throttle').replace('{pct}', Math.round(fdThrottle * 100)),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('fdThrottle', parseFloat(e.target.value)); }, style: { width: '100%', accentColor: '#818cf8' } }),
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, Math.round(fdThrottle * 100) + '%')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'SURFACE'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'SURFACE'),
               h('div', { style: { display: 'flex', gap: '3px', marginTop: '4px' } },
                 [['dry','☀️'],['rain','🌧'],['snow','❄'],['ice','🧊']].map(function(w) {
                   return h('button', { key: w[0], type: 'button', onClick: function() { upd('fdWeather', w[0]); },
@@ -47891,12 +48214,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'flex', gap: '4px', marginTop: '8px', justifyContent: 'center' } },
               VEHICLES.map(function(v) {
                 return h('button', { key: v.id, type: 'button', onClick: function() { upd('fdVehicle', v.id); },
-                  'aria-pressed': (fdVehicle === v.id), className: 'rr-dk', style: { padding: '4px 8px', borderRadius: '4px', border: '1px solid ' + (fdVehicle === v.id ? '#818cf8' : '#334155'), background: fdVehicle === v.id ? '#312e81' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px' } }, v.icon);
+                  'aria-pressed': (fdVehicle === v.id), className: 'rr-dk', style: { padding: '4px 8px', borderRadius: '4px', border: '1px solid ' + (fdVehicle === v.id ? '#818cf8' : '#334155'), background: fdVehicle === v.id ? '#312e81' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem' } }, v.icon);
               })
             )
           ),
           // Formulas
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '4px' } }, __alloT('stem.roadready.the_physics_2', '📏 The Physics')),
             h('div', null, 'F_drag = ½ρv²CdA = ½ × 1.225 × ' + v_ms.toFixed(1) + '² × ' + fdVeh.cd + ' × ' + fdVeh.area + ' = ', h('b', null, Math.round(Fd) + ' N')),
             // Show the ACTUAL weather-adjusted Crr (0.012 dry, 0.014 rain, 0.020
@@ -47925,42 +48248,42 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #831843, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #f472b6', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🏎️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.speed_comparison_3', 'Speed Comparison')),
-            h('div', { style: { fontSize: '11px', color: '#fbcfe8' } }, __alloT('stem.roadready.see_why_just_a_little_faster_is_so_dan', 'See WHY "just a little faster" is so dangerous. Side-by-side stopping distances.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#fbcfe8' } }, __alloT('stem.roadready.see_why_just_a_little_faster_is_so_dan', 'See WHY "just a little faster" is so dangerous. Side-by-side stopping distances.'))
           ),
           // Speed sliders
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid #4ade80' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)' } }, __alloT('stem.roadready.speed_a', 'SPEED A')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)' } }, __alloT('stem.roadready.speed_a', 'SPEED A')),
               h('input', { type: 'range', min: 15, max: 80, step: 5, value: sc1,
-                'aria-label': __alloT('stem.roadready.first_comparison_speed_in_miles_per_ho', 'First comparison speed in miles per hour'), 'aria-valuetext': sc1 + ' miles per hour',
+                'aria-label': __alloT('stem.roadready.first_comparison_speed_in_miles_per_ho', 'First comparison speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', sc1),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('scSpeed1', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#4ade80' } }),
               h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--rr-green, #4ade80)', textAlign: 'center' } }, sc1 + ' mph')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid #ef4444' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-red, #fca5a5)' } }, __alloT('stem.roadready.speed_b', 'SPEED B')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-red, #fca5a5)' } }, __alloT('stem.roadready.speed_b', 'SPEED B')),
               h('input', { type: 'range', min: 15, max: 80, step: 5, value: sc2,
-                'aria-label': __alloT('stem.roadready.second_comparison_speed_in_miles_per_h', 'Second comparison speed in miles per hour'), 'aria-valuetext': sc2 + ' miles per hour',
+                'aria-label': __alloT('stem.roadready.second_comparison_speed_in_miles_per_h', 'Second comparison speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', sc2),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('scSpeed2', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#ef4444' } }),
               h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--rr-red, #fca5a5)', textAlign: 'center' } }, sc2 + ' mph')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'SURFACE'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'SURFACE'),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '4px' } },
                 [['dry','☀️ Dry'],['rain','🌧 Rain'],['snow','❄ Snow'],['ice','🧊 Ice']].map(function(w) {
                   return h('button', { key: w[0], type: 'button', onClick: function() { upd('scWeather', w[0]); },
-                    'aria-pressed': (scWeather === w[0]), className: 'rr-opt', style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (scWeather === w[0] ? '#60a5fa' : '#334155'), background: scWeather === w[0] ? 'var(--allo-stem-deeper, #1e3a5f)' : 'transparent', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px' } }, w[1]);
+                    'aria-pressed': (scWeather === w[0]), className: 'rr-opt', style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (scWeather === w[0] ? '#60a5fa' : '#334155'), background: scWeather === w[0] ? 'var(--allo-stem-deeper, #1e3a5f)' : 'transparent', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem' } }, w[1]);
                 })
               )
             )
           ),
           // Side-by-side comparison bars
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px' } }, __alloT('stem.roadready.stopping_distance_reaction_braking', 'STOPPING DISTANCE (reaction + braking)')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px' } }, __alloT('stem.roadready.stopping_distance_reaction_braking', 'STOPPING DISTANCE (reaction + braking)')),
             // Speed A bar
             h('div', { style: { marginBottom: '12px' } },
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '4px' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '4px' } },
                 h('span', { style: { color: 'var(--rr-green, #4ade80)', fontWeight: 700 } }, sc1 + ' mph'),
                 h('span', { style: { color: 'var(--rr-green, #4ade80)' } }, Math.round(sd1.total_ft) + ' ft')
               ),
@@ -47973,7 +48296,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             // Speed B bar
             h('div', { style: { marginBottom: '12px' } },
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '4px' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '4px' } },
                 h('span', { style: { color: 'var(--rr-red, #fca5a5)', fontWeight: 700 } }, sc2 + ' mph'),
                 h('span', { style: { color: 'var(--rr-red, #fca5a5)' } }, Math.round(sd2.total_ft) + ' ft')
               ),
@@ -47984,12 +48307,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { style: { display: 'flex', gap: '12px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+            h('div', { style: { display: 'flex', gap: '12px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
               h('span', null, __alloT('stem.roadready.reaction_distance_2', '█ Reaction distance')), h('span', null, __alloT('stem.roadready.braking_distance_2', '█ Braking distance'))
             )
           ),
           // Insight
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', marginBottom: '4px' } }, __alloT('stem.roadready.the_math', '🔬 The Math')),
             h('div', null, __alloT('stem.roadready.speed_b_is', '• Speed B is '), h('b', null, (sc2 / sc1).toFixed(1) + '×'), __alloT('stem.roadready.faster_than_speed_a', ' faster than Speed A')),
             h('div', null, __alloT('stem.roadready.but_stopping_distance_is', '• But stopping distance is '), h('b', { style: { color: 'var(--rr-red, #fca5a5)' } }, (sd2.total_ft / sd1.total_ft).toFixed(1) + '×'), __alloT('stem.roadready.longer_because_v', ' longer (because v²)')),
@@ -48037,7 +48360,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Sliders
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '12px' } },
                 h('div', { style: { background: '#1e293b', borderRadius: '8px', padding: '10px', border: '1px solid #475569' } },
-                  h('label', { htmlFor: 'rr-curve-radius-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
+                  h('label', { htmlFor: 'rr-curve-radius-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
                     h('span', null, tr('stem.roadready.radius_slider_label', 'Curve Radius (R)')),
                     h('span', { style: { color: '#7dd3fc', fontFamily: 'monospace' } }, radiusFt + ' ft')
                   ),
@@ -48050,7 +48373,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   })
                 ),
                 h('div', { style: { background: '#1e293b', borderRadius: '8px', padding: '10px', border: '1px solid #475569' } },
-                  h('label', { htmlFor: 'rr-yellow-time-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
+                  h('label', { htmlFor: 'rr-yellow-time-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
                     h('span', null, tr('stem.roadready.yellow_slider_label', 'Yellow Light Duration (t_y)')),
                     h('span', { style: { color: '#fde68a', fontFamily: 'monospace' } }, yellowSec.toFixed(1) + ' s')
                   ),
@@ -48066,24 +48389,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Metric cards
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: '8px', marginBottom: '12px' } },
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid #334155', textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.curve_vmax', 'Max Curve Speed')),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.curve_vmax', 'Max Curve Speed')),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#7dd3fc', fontFamily: 'monospace' } }, cg2.vMaxMph + ' mph'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, 'mu = ' + cg2.mu + ' · R = ' + radiusFt + ' ft')
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, 'mu = ' + cg2.mu + ' · R = ' + radiusFt + ' ft')
                 ),
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid ' + (cg1.willSkid ? '#ef4444' : '#22c55e'), textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, 'Speed A (' + sc1 + ' mph) Grip'),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, 'Speed A (' + sc1 + ' mph) Grip'),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: cg1.willSkid ? '#fecaca' : '#86efac', fontFamily: 'monospace' } }, cg1.gripPct + '%'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, cg1.lateralG + 'g / ' + cg1.maxLateralG + 'g max')
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, cg1.lateralG + 'g / ' + cg1.maxLateralG + 'g max')
                 ),
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid ' + (cg2.willSkid ? '#ef4444' : '#22c55e'), textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, 'Speed B (' + sc2 + ' mph) Grip'),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, 'Speed B (' + sc2 + ' mph) Grip'),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: cg2.willSkid ? '#fecaca' : '#86efac', fontFamily: 'monospace' } }, cg2.gripPct + '%'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, cg2.willSkid ? 'SKID RISK (>100%)' : (cg2.lateralG + 'g lateral'))
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, cg2.willSkid ? 'SKID RISK (>100%)' : (cg2.lateralG + 'g lateral'))
                 ),
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid ' + (cg2.hasDilemmaZone ? '#f59e0b' : '#22c55e'), textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.dilemma_zone_card', 'Dilemma Zone (B)')),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.dilemma_zone_card', 'Dilemma Zone (B)')),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: cg2.hasDilemmaZone ? '#fde68a' : '#86efac', fontFamily: 'monospace' } }, cg2.hasDilemmaZone ? (Math.round(cg2.dilemmaZoneFt) + ' ft') : '0 ft'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, cg2.hasDilemmaZone ? 'Cannot stop or clear' : ('Option: ' + Math.round(cg2.optionZoneFt) + ' ft'))
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, cg2.hasDilemmaZone ? 'Cannot stop or clear' : ('Option: ' + Math.round(cg2.optionZoneFt) + ' ft'))
                 )
               ),
               // Accessible SVG Friction Circle + Yellow-Light Dilemma Zone Bar Chart (via React.createElement('svg'))
@@ -48182,22 +48505,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   revealed ? h('button', {
                     type: 'button',
                     onClick: function() { updMulti({ rrCurveForecastPick: '', rrCurveForecastRevealed: false }); },
-                    style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                    style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                   }, tr('stem.roadready.forecast_try_again', 'Reset Choice')) : null,
-                  xpLocked ? h('span', { style: { fontSize: '11px', color: '#86efac', fontWeight: 700 } }, tr('stem.roadready.forecast_xp_locked', 'First-reveal XP locked for this profile')) : null
+                  xpLocked ? h('span', { style: { fontSize: '0.75rem', color: '#86efac', fontWeight: 700 } }, tr('stem.roadready.forecast_xp_locked', 'First-reveal XP locked for this profile')) : null
                 ),
                 revealed ? h('div', { role: 'status', style: { marginTop: '8px', padding: '10px', borderRadius: '6px', background: '#020617', border: '1px solid ' + (picked === ch.correctId ? '#22c55e' : '#f59e0b'), fontSize: '12px', color: '#f8fafc', lineHeight: '1.5' } },
                   h('div', { style: { fontWeight: 800, color: picked === ch.correctId ? '#86efac' : '#fde68a', marginBottom: '4px' } },
                     picked === ch.correctId ? tr('stem.roadready.forecast_correct', 'Forecast matched the physics!') : tr('stem.roadready.forecast_why_not', 'Why not? Misconception check:')),
                   h('div', { style: { marginBottom: '4px' } }, ch.whyNot[picked] || ch.revealSummary),
-                  h('div', { style: { color: '#cbd5e1', fontSize: '11px' } }, ch.revealSummary)
+                  h('div', { style: { color: '#cbd5e1', fontSize: '0.75rem' } }, ch.revealSummary)
                 ) : null
               ),
               // Deterministic Offline Driving Physics Coach (0 AI calls, 4-layer crisis-screened)
               h('div', { style: { background: '#1e293b', borderRadius: '10px', padding: '12px', border: '1px solid #f472b6' } },
                 h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#fbcfe8', marginBottom: '4px' } },
                   tr('stem.roadready.offline_coach_curve_title', 'Deterministic Offline Curve & Intersection Coach (Works 100% Offline)')),
-                h('label', { htmlFor: 'rr-offline-coach-curve-input', style: { display: 'block', fontSize: '11px', color: '#e2e8f0', marginBottom: '6px' } },
+                h('label', { htmlFor: 'rr-offline-coach-curve-input', style: { display: 'block', fontSize: '0.75rem', color: '#e2e8f0', marginBottom: '6px' } },
                   tr('stem.roadready.offline_coach_curve_label', 'Ask about curve grip, skid speed, yellow-light dilemma zones, or Maine\'s 4-second dry rule:')),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
                   h('input', {
@@ -48228,7 +48551,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         var res = offlinePhysicsCoach(prItem[1], { lab: 'curve', scSpeed1: sc1, scSpeed2: sc2, scWeather: scWeather, radiusFt: radiusFt, yellowSec: yellowSec });
                         updMulti({ rrCoachCurveQ: prItem[1], rrCoachCurveAns: res.text });
                       },
-                      style: { padding: '5px 9px', borderRadius: '999px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }
+                      style: { padding: '5px 9px', borderRadius: '999px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }
                     }, prItem[1]);
                   })
                 ),
@@ -48247,7 +48570,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #78350f, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #fbbf24', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '👁️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.blind_spots_mirror_setup', 'Blind Spots & Mirror Setup')),
-            h('div', { style: { fontSize: '11px', color: '#fde68a' } }, __alloT('stem.roadready.where_vehicles_hide_and_the_mirror_tec', 'Where vehicles hide — and the mirror technique that eliminates 80% of blind spots.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#fde68a' } }, __alloT('stem.roadready.where_vehicles_hide_and_the_mirror_tec', 'Where vehicles hide — and the mirror technique that eliminates 80% of blind spots.'))
           ),
           // Top-down diagram of blind spots
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginBottom: '10px' } },
@@ -48313,19 +48636,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Mirror setup technique
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.bge_mirror_setting_eliminates_most_bli', '🪞 BGE Mirror Setting (eliminates most blind spots)')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.bge_mirror_setting_eliminates_most_bli', '🪞 BGE Mirror Setting (eliminates most blind spots)')),
             [
               { step: '1. Rearview mirror', desc: __alloT('stem.roadready.adjust_to_frame_the_entire_rear_window', 'Adjust to frame the entire rear window. You should see the road behind you centered in the mirror.') },
               { step: '2. Left side mirror', desc: __alloT('stem.roadready.lean_your_head_to_the_left_window_adju', 'Lean your head to the left window. Adjust the left mirror until you can JUST see the edge of your car. Sit back — now the mirror shows your blind spot, not the side of your car.') },
               { step: '3. Right side mirror', desc: __alloT('stem.roadready.lean_to_the_center_adjust_the_right_mi', 'Lean to the center. Adjust the right mirror the same way. When you sit normally, BOTH side mirrors show your blind spots.') },
               { step: '4. The result', desc: __alloT('stem.roadready.a_car_behind_you_appears_in_the_rearvi', 'A car behind you appears in the rearview mirror first. As it moves to pass, it enters the side mirror BEFORE it leaves the rearview. As it leaves the side mirror, it enters your peripheral vision. No gap = no blind spot.') }
             ].map(function(s, i) {
-              return h('div', { key: i, style: { paddingLeft: '10px', borderLeft: '2px solid #fbbf24', marginBottom: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } },
+              return h('div', { key: i, style: { paddingLeft: '10px', borderLeft: '2px solid #fbbf24', marginBottom: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } },
                 h('b', { style: { color: 'var(--rr-amber, #fbbf24)' } }, s.step + ': '), s.desc
               );
             })
           ),
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-red, #fca5a5)', marginBottom: '4px' } }, __alloT('stem.roadready.even_with_perfect_mirrors', '⚠️ Even with perfect mirrors:')),
             __alloT('stem.roadready.always_do_a_shoulder_check_head_turn_b', '• ALWAYS do a shoulder check (head turn) before changing lanes or merging.'),
             h('br'), __alloT('stem.roadready.the_dutch_reach_when_opening_your_door', '• The "Dutch reach" when opening your door checks for cyclists in your blind spot.'),
@@ -48353,21 +48676,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0c4a6e, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #38bdf8', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🌦️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.weather_impact_chart_3', 'Weather Impact Chart')),
-            h('div', { style: { fontSize: '11px', color: '#bae6fd' } }, __alloT('stem.roadready.same_car_same_speed_very_different_out', 'Same car, same speed, VERY different outcomes.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#bae6fd' } }, __alloT('stem.roadready.same_car_same_speed_very_different_out', 'Same car, same speed, VERY different outcomes.'))
           ),
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px', textAlign: 'center' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, 'SPEED'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, 'SPEED'),
             h('input', { type: 'range', min: 25, max: 75, step: 5, value: wcSpeed,
-              'aria-label': __alloT('stem.roadready.wind_chill_test_speed_in_miles_per_hou', 'Wind chill test speed in miles per hour'), 'aria-valuetext': wcSpeed + ' miles per hour',
+              'aria-label': __alloT('stem.roadready.wind_chill_test_speed_in_miles_per_hou', 'Wind chill test speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', wcSpeed),
               'data-rr-focusable': 'true',
               onChange: function(e) { upd('wcSpeed', parseInt(e.target.value)); }, style: { width: '60%', accentColor: '#38bdf8' } }),
             h('div', { style: { fontSize: '18px', fontWeight: 900 } }, wcSpeed + ' mph')
           ),
           // Comparison table
           h('div', { style: { overflowX: 'auto' } },
-            h('table', { 'aria-label': __alloT('stem.roadready.weather_impact_comparison', 'Weather impact comparison'), style: { width: '100%', borderCollapse: 'collapse', fontSize: '11px' } },
+            h('table', { 'aria-label': __alloT('stem.roadready.weather_impact_comparison', 'Weather impact comparison'), style: { width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem' } },
               h('thead', null,
-                h('tr', { style: { background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+                h('tr', { style: { background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
                   ['Condition', 'μ (friction)', 'Stop Dist', 'vs Dry', 'Following', 'Visibility'].map(function(col, i) {
                     return h('th', { key: i, scope: 'col', style: { padding: '8px', textAlign: 'left', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } }, col);
                   })
@@ -48393,13 +48716,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Visual bar comparison
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginTop: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } }, 'Stopping Distance at ' + wcSpeed + ' mph'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } }, 'Stopping Distance at ' + wcSpeed + ' mph'),
             weatherTypes.map(function(w) {
               var fwc = normalizeWeather(w.id);
               var sd = stoppingDistance(wcSpeed, fwc, 1.5);
               var maxAll = stoppingDistance(wcSpeed, 'ice', 1.5).total_ft;
               return h('div', { key: w.id, style: { marginBottom: '8px' } },
-                h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '2px' } },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '2px' } },
                   h('span', { style: { color: w.color } }, w.label),
                   h('span', { style: { color: w.color, fontWeight: 700 } }, Math.round(sd.total_ft) + ' ft')
                 ),
@@ -48409,7 +48732,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               );
             })
           ),
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '10px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '10px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, __alloT('stem.roadready.key_takeaway', '💡 Key Takeaway')),
             __alloT('stem.roadready.weather_on_ice_at_speed', 'On ice at {n} mph, your stopping distance is ').replace('{n}', String(wcSpeed)), h('b', { style: { color: 'var(--rr-red, #fca5a5)' } }, (stoppingDistance(wcSpeed, 'ice', 1.5).total_ft / stoppingDistance(wcSpeed, 'clear', 1.5).total_ft).toFixed(1) + '× longer'),
             __alloT('stem.roadready.than_on_dry_pavement_that_is_the_diffe', ' than on dry pavement. That is the difference between stopping safely and a collision. '),
@@ -48454,10 +48777,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { className: done || isCurrent ? 'rr-lt' : undefined, style: { width: '36px', height: '36px', borderRadius: '50%', background: done ? '#4ade80' : isCurrent ? '#f59e0b' : '#334155', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: done ? '16px' : '14px', fontWeight: 900, color: done || isCurrent ? '#000' : 'var(--allo-stem-text-soft, #94a3b8)', flexShrink: 0 } }, done ? '✓' : st.icon),
                 h('div', { style: { flex: 1 } },
                   h('div', { style: { fontSize: '13px', fontWeight: 800, color: done ? 'var(--rr-green, #4ade80)' : isCurrent ? 'var(--rr-amber, #fbbf24)' : 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Stage ' + (idx + 1) + ': ' + st.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, st.desc)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, st.desc)
                 ),
                 isCurrent && !locked ? h('button', { type: 'button', onClick: function() { upd('view', st.modes[0]); },
-                  style: { padding: '6px 14px', borderRadius: '6px', border: 'none', background: '#f59e0b', color: '#451a03', fontSize: '11px', fontWeight: 800, cursor: 'pointer', flexShrink: 0 } }, (__alloT('stem.roadready.nav_start', 'Start') + ' →')) : null
+                  style: { padding: '6px 14px', borderRadius: '6px', border: 'none', background: '#f59e0b', color: '#451a03', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer', flexShrink: 0 } }, (__alloT('stem.roadready.nav_start', 'Start') + ' →')) : null
               )
             );
           })
@@ -48510,7 +48833,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #134e4a, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #14b8a6', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '📋'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.maine_road_test_rubric', 'Maine Road Test Rubric')),
-            h('div', { style: { fontSize: '11px', color: '#99f6e4' } }, __alloT('stem.roadready.what_the_examiner_actually_grades_chec', 'What the examiner ACTUALLY grades. ⭐ = checked, ⭐⭐ = weighted, ⭐⭐⭐ = critical, ❌ = auto-fail.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#99f6e4' } }, __alloT('stem.roadready.what_the_examiner_actually_grades_chec', 'What the examiner ACTUALLY grades. ⭐ = checked, ⭐⭐ = weighted, ⭐⭐⭐ = critical, ❌ = auto-fail.'))
           ),
           rubricItems.map(function(cat) {
             return h('div', { key: cat.category, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '8px' } },
@@ -48518,8 +48841,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               cat.items.map(function(item, ii) {
                 return h('div', { key: ii, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', paddingLeft: '8px', borderLeft: '2px solid ' + (item.weight === '❌' ? '#ef4444' : '#334155'), marginBottom: '6px' } },
                   h('div', { style: { flex: 1 } },
-                    h('div', { style: { fontSize: '11px', fontWeight: 700, color: item.weight === '❌' ? 'var(--rr-red, #fca5a5)' : 'var(--allo-stem-text, #e2e8f0)' } }, item.skill),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.4' } }, item.note)
+                    h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: item.weight === '❌' ? 'var(--rr-red, #fca5a5)' : 'var(--allo-stem-text, #e2e8f0)' } }, item.skill),
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.4' } }, item.note)
                   ),
                   h('div', { style: { fontSize: '12px', flexShrink: 0, marginLeft: '8px' } }, item.weight)
                 );
@@ -48586,7 +48909,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             rtState.phase === 'waiting' ? h('div', null,
               h('div', { style: { fontSize: '24px', fontWeight: 800, marginBottom: '8px' } }, __alloT('stem.roadready.click_tap_to_start', 'Click / Tap to Start')),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.wait_for_green_then_click_as_fast_as_y', 'Wait for GREEN, then click as fast as you can.')),
-              rtState.times && rtState.times.length > 0 ? h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px' } }, rtState.times.length + ' attempts · Best: ' + rtState.bestTime + ' ms') : null
+              rtState.times && rtState.times.length > 0 ? h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px' } }, rtState.times.length + ' attempts · Best: ' + rtState.bestTime + ' ms') : null
             ) :
             rtState.phase === 'ready' ? h('div', null,
               h('div', { style: { fontSize: '48px', fontWeight: 900, color: 'var(--allo-stem-text, #e2e8f0)' } }, __alloT('stem.roadready.wait', '🔴 WAIT...')),
@@ -48610,28 +48933,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 rtState.lastTime < 500 ? 'Average — room to improve.' :
                 'Slow — this adds significant stopping distance.'
               ),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px' } }, 'At 60 mph, ' + rtState.lastTime + ' ms = ' + Math.round(rtState.lastTime / 1000 * 88) + ' feet traveled before you even touch the brake.'),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px' } }, 'At 60 mph, ' + rtState.lastTime + ' ms = ' + Math.round(rtState.lastTime / 1000 * 88) + ' feet traveled before you even touch the brake.'),
               h('div', { style: { fontSize: '12px', color: 'var(--rr-cyan, #22d3ee)', marginTop: '10px', fontWeight: 700 } }, __alloT('stem.roadready.click_to_try_again', 'Click to try again'))
             ) : null
           ),
           // Stats
           rtState.times && rtState.times.length > 0 ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.your_results', 'Your Results')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.your_results', 'Your Results')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '8px' } },
               h('div', { style: { textAlign: 'center' } },
                 h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--rr-green, #4ade80)' } }, rtState.bestTime + ' ms'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.best', 'Best'))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.best', 'Best'))
               ),
               h('div', { style: { textAlign: 'center' } },
                 h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--rr-cyan, #22d3ee)' } }, Math.round(rtState.times.reduce(function(a, b) { return a + b; }, 0) / rtState.times.length) + ' ms'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.average', 'Average'))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.average', 'Average'))
               ),
               h('div', { style: { textAlign: 'center' } },
                 h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, rtState.times.length),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.attempts', 'Attempts'))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.attempts', 'Attempts'))
               )
             ),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } },
               'At 60 mph, your best simple tap time of ' + rtState.bestTime + ' ms covers about ' + Math.round(rtState.bestTime / 1000 * 88) + ' feet before braking could begin; real hazard perception usually takes longer. ',
               __alloT('stem.roadready.fatigue_alcohol_or_phone_use_can_doubl', 'Fatigue, alcohol, or phone use can slow recognition and response. NHTSA lists reaction-time impairment at .08 BAC; your safest fix is more following distance and no impaired driving.')
             )
@@ -48678,50 +49001,50 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #1e1b4b, #0a0f1e)', borderRadius: '14px', padding: '20px', border: '1px solid #a78bfa', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔦'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.night_vision_math_3', 'Night Vision Math')),
-            h('div', { style: { fontSize: '11px', color: '#ddd6fe' } }, __alloT('stem.roadready.can_you_stop_within_what_your_headligh', 'Can you stop within what your headlights reveal? This is how night crashes happen.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#ddd6fe' } }, __alloT('stem.roadready.can_you_stop_within_what_your_headligh', 'Can you stop within what your headlights reveal? This is how night crashes happen.'))
           ),
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '4px' } }, 'SPEED'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '4px' } }, 'SPEED'),
               h('input', { type: 'range', min: 25, max: 80, step: 5, value: nvSpeed,
-                'aria-label': __alloT('stem.roadready.night_driving_speed_in_miles_per_hour', 'Night driving speed in miles per hour'), 'aria-valuetext': nvSpeed + ' miles per hour',
+                'aria-label': __alloT('stem.roadready.night_driving_speed_in_miles_per_hour', 'Night driving speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', nvSpeed),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('nvSpeed', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#a78bfa' } }),
               h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, nvSpeed + ' mph')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '6px' } }, 'HEADLIGHTS'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '6px' } }, 'HEADLIGHTS'),
               h('div', { style: { display: 'flex', gap: '6px' } },
                 h('button', { type: 'button', onClick: function() { upd('nvBeams', 'low'); },
-                  'aria-pressed': (nvBeams === 'low'), className: 'rr-dk', style: { flex: 1, padding: '8px', borderRadius: '6px', border: '1px solid ' + (nvBeams === 'low' ? '#a78bfa' : '#334155'), background: nvBeams === 'low' ? '#1e1b4b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, __alloT('stem.roadready.low_350_ft', '💡 Low (250 ft)')),
+                  'aria-pressed': (nvBeams === 'low'), className: 'rr-dk', style: { flex: 1, padding: '8px', borderRadius: '6px', border: '1px solid ' + (nvBeams === 'low' ? '#a78bfa' : '#334155'), background: nvBeams === 'low' ? '#1e1b4b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.roadready.low_350_ft', '💡 Low (250 ft)')),
                 h('button', { type: 'button', onClick: function() { upd('nvBeams', 'high'); },
-                  'aria-pressed': (nvBeams === 'high'), className: 'rr-dk', style: { flex: 1, padding: '8px', borderRadius: '6px', border: '1px solid ' + (nvBeams === 'high' ? '#fbbf24' : '#334155'), background: nvBeams === 'high' ? '#78350f' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, __alloT('stem.roadready.high_500_ft', '🔆 High (500 ft)'))
+                  'aria-pressed': (nvBeams === 'high'), className: 'rr-dk', style: { flex: 1, padding: '8px', borderRadius: '6px', border: '1px solid ' + (nvBeams === 'high' ? '#fbbf24' : '#334155'), background: nvBeams === 'high' ? '#78350f' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.roadready.high_500_ft', '🔆 High (500 ft)'))
               )
             )
           ),
           // Visual: headlight range vs stopping distance
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '16px', border: '2px solid ' + (overdriving ? '#ef4444' : '#4ade80'), marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: overdriving ? 'var(--rr-red, #fca5a5)' : 'var(--rr-green, #4ade80)', marginBottom: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: overdriving ? 'var(--rr-red, #fca5a5)' : 'var(--rr-green, #4ade80)', marginBottom: '8px' } },
               overdriving ? '⚠️ OVERDRIVING YOUR HEADLIGHTS — you CANNOT stop in time!' : '✅ You can stop within your headlight range'),
             // Headlight range bar
             h('div', { style: { marginBottom: '8px' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', marginBottom: '2px' } }, '🔦 Headlight range: ' + headlightRange + ' ft'),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', marginBottom: '2px' } }, '🔦 Headlight range: ' + headlightRange + ' ft'),
               h('div', { style: { height: '14px', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '3px' } },
                 h('div', { style: { height: '100%', background: 'linear-gradient(90deg, #fbbf24, #fbbf2433)', borderRadius: '3px', width: '100%' } })
               )
             ),
             // Stopping distance bar (overlaid on same scale)
             h('div', null,
-              h('div', { style: { fontSize: '11px', color: overdriving ? 'var(--rr-red, #fca5a5)' : 'var(--rr-green, #4ade80)', marginBottom: '2px' } }, '🛑 Stopping distance: ' + Math.round(nvSD.total_ft) + ' ft'),
+              h('div', { style: { fontSize: '0.75rem', color: overdriving ? 'var(--rr-red, #fca5a5)' : 'var(--rr-green, #4ade80)', marginBottom: '2px' } }, '🛑 Stopping distance: ' + Math.round(nvSD.total_ft) + ' ft'),
               h('div', { style: { height: '14px', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '3px' } },
                 h('div', { style: { height: '100%', background: overdriving ? '#ef4444' : '#4ade80', borderRadius: '3px', width: Math.min(100, nvSD.total_ft / headlightRange * 100) + '%', transition: 'width 0.3s' } })
               )
             ),
-            overdriving ? h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', marginTop: '8px', fontWeight: 700 } },
+            overdriving ? h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', marginTop: '8px', fontWeight: 700 } },
               '🔴 You are ' + Math.round(nvSD.total_ft - headlightRange) + ' ft PAST what you can see. An obstacle at the edge of your headlights = guaranteed crash.'
             ) : null
           ),
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '4px' } }, __alloT('stem.roadready.the_rule', '🔬 The Rule')),
             // This is the PHYSICS ceiling on ideal dry pavement, not a
             // recommendation. Real night guidance sits well below it, because
@@ -48791,7 +49114,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #064e3b, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #10b981', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '💵'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.first_car_buying_guide', 'First Car Buying Guide')),
-            h('div', { style: { fontSize: '11px', color: '#a7f3d0' } }, __alloT('stem.roadready.everything_they_don_t_teach_you_in_dri', 'Everything they don\'t teach you in driver\'s ed — the money, the negotiation, the traps.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#a7f3d0' } }, __alloT('stem.roadready.everything_they_don_t_teach_you_in_dri', 'Everything they don\'t teach you in driver\'s ed — the money, the negotiation, the traps.'))
           ),
           sections.map(function(sec) {
             return h('div', { key: sec.title, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '8px' } },
@@ -48800,7 +49123,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sec.title)
               ),
               sec.items.map(function(item, ii) {
-                return h('div', { key: ii, style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', paddingLeft: '10px', borderLeft: '2px solid #10b981', marginBottom: '5px' } }, item);
+                return h('div', { key: ii, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', paddingLeft: '10px', borderLeft: '2px solid #10b981', marginBottom: '5px' } }, item);
               })
             );
           })
@@ -48857,7 +49180,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #701a75, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #e879f9', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔍'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.know_your_car_3', 'Know Your Car')),
-            h('div', { style: { fontSize: '11px', color: '#f0abfc' } }, __alloT('stem.roadready.every_major_system_and_part_what_it_do', 'Every major system and part — what it does, why it matters, and what breaks.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#f0abfc' } }, __alloT('stem.roadready.every_major_system_and_part_what_it_do', 'Every major system and part — what it does, why it matters, and what breaks.'))
           ),
           carParts.map(function(area) {
             return h('div', { key: area.area, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '8px' } },
@@ -48867,8 +49190,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               area.parts.map(function(part, pi) {
                 return h('div', { key: pi, style: { paddingLeft: '10px', borderLeft: '2px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '6px' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, part.name),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } }, part.desc)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, part.name),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } }, part.desc)
                 );
               })
             );
@@ -48894,7 +49217,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ctx.React.createElement('details', { style: { marginTop: '14px', textAlign: 'left' } },
           ctx.React.createElement('summary', { style: { fontSize: '12px', color: 'var(--allo-stem-text-soft, #94a3b8)', cursor: 'pointer' } }, __alloT('stem.roadready.error_screen_details', 'Details for an adult')),
           ctx.React.createElement('p', { style: { fontSize: '12px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px' } }, String(renderErr.message || renderErr)),
-          ctx.React.createElement('pre', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', textAlign: 'left', maxHeight: '200px', overflow: 'auto', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', padding: '8px', borderRadius: '8px' } }, renderErr.stack || '')
+          ctx.React.createElement('pre', { tabIndex: 0, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', textAlign: 'left', maxHeight: '200px', overflow: 'auto', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', padding: '8px', borderRadius: '8px' } }, renderErr.stack || '')
         )
       );
     }

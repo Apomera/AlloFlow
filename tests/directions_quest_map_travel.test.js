@@ -176,7 +176,18 @@ describe('wiring: the map is a way to MOVE, and it stays accessible', () => {
   });
   it('NO GATING: no travel button is ever disabled, and every station stays reachable', () => {
     const view = viewSlice();
-    expect(view).not.toMatch(/disabled=\{/);
+    // Only an incomplete response can disable its own save action, and the
+    // optional step-focus card disables Previous/Next at its first/last step.
+    // Travel is always available.
+    const disabled = [...view.matchAll(/<button\b[^>]*?\bdisabled=\{[^>]*>/gs)];
+    const allowed = m =>
+      m[0].includes('data-board-share') ||
+      m[0].includes('data-step-prev') ||
+      m[0].includes('data-step-next');
+    expect(disabled.length).toBeGreaterThanOrEqual(1);
+    expect(disabled.every(allowed)).toBe(true);
+    expect(disabled.some(m => m[0].includes('data-board-share'))).toBe(true);
+    expect(view.slice(view.indexOf('function DirectionsResultView('))).not.toMatch(/disabled=\{/);
     expect(view).toMatch(/\{stations\.map\([^=]+=> \(\s*<li/); // the jump-to-any list walks the FULL station set
   });
   it('station names are translatable with the registry label as the fallback', () => {

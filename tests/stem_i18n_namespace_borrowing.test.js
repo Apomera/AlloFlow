@@ -119,6 +119,7 @@ const REVIEWED = [
   // engine itself writes (so the cache follows the language); graphcalc never shows the string. Same
   // referent by construction. Checked in the packs: the key is in none of the 63, so it is English
   // everywhere until registered.
+  'dataplot -> stem.graph_access',
   'graphcalc -> stem.graph_access',
   ...PICKER_OWN_NAMES.map((space) => `stem_lab_module -> ${space}`),
 ].sort();

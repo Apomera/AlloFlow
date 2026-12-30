@@ -297,3 +297,41 @@ Run the browser suites only when the machine is quiet: check `Get-CimInstance Wi
 1. Molecule lab dark theme contrast (see above) belongs to that tool's owner.
 2. ~~Commit by pathspec when Aaron asks~~ — done for us: another session's batch commit took all six files and the next commit deployed them (see the status note at the top). Nothing is pending.
 3. Not started: this tool has no ctx.t calls at all, so the new dock strings are English-only like the rest of it; localise with the tool if it enters the i18n lane.
+
+## Molecular processes (2026-12-26, uncommitted when written)
+
+Twelve presets behind one "Molecular" button, in three families (`MOL_GROUPS`). The five classic presets and their gas-law tools are unchanged.
+
+| Family | Presets |
+| --- | --- |
+| How particles pull | pair, dissolving, mixing, folding |
+| How particles move | molecules, infrared, brownian, conduction |
+| How matter changes | melting, evaporation, squeeze, reaction |
+
+- **Engine** (IIFE level, above `__alloParticleLabPure`): `makeMolecularSystem`, `advanceMolecular`, `molReadout`, `molRecord`. Lennard-Jones, bond springs, shifted charge forces, velocity Verlet with substeps, Langevin bath or a fixed-rate burner, piston walls, open lid. Particles carry their own `mass`, `kind`, `radius`. One model energy unit is about 1 kJ/mol, so readouts use kJ/mol directly.
+- **Second set** (`molSpecialForces`, `molAfterStep`, `molMoreReadout`): real pair curves, unlike-molecule strengths in `sys.cross`, a structure-based folding chain, light as a swinging field on the charges, end-wall baths in `sys.zones`, pressure from the virial.
+- **Same loop, one branch.** Both renderers (3D and flat) build `molSys` when `isMolecularPreset(preset)` and step it in place of `advanceParticles`. A frame gets at most `MOL_FRAME_BUDGET` ms of physics; slow devices lose simulated time, not frames.
+- **State** is one saved record, `molecular` (see `MOL_OPTIONS`; `restoreMolecularOptions` drops anything unknown). Choices that need a new sample rebuild through `resetKey` (list in `updateMolecular`); heat, lid, barrier, catalyst, light, pair distance and colors apply live.
+- **Readings across runs** live in `tallyRef` (`molTally`, `molTallyRows`), keyed by preset and series. They survive a reset, so a student builds a spectrum, an Arrhenius plot or a melting curve one setting at a time. They are saved with the project as `molTallies` when the chamber pauses or a step is measured.
+- **Trials, sweeps and snapshots are blocked** in these presets because they assume an ideal gas. "Keep this run to compare" replaces them. The lab report and the lab coach get `molecularReport` and `molecularCoachContext` instead of the gas-law text.
+- **Forces on one particle** (`molecular.probe`, `molForcesOn`, `molProbeFrame`, `molProbeCard`): every pull and push on `selectedParticle`, in pN, as lines and one net arrow in the scene and as a free-body card. `rest` is what neighbors do not explain (floor, gravity, chain stiffness, the bar's springs) and has its own row. The net force on a surface atom averages to zero, so the card teaches binding energy instead.
+- **Speeds** (`molTrackSpeeds`, `molSpeedProfile`): a fading histogram in real m/s against Maxwell's law, in molecules, evaporation and squeeze. Squeeze splits droplet and gas; both match the same curve.
+- **Steps that check themselves** (`molCollect`, `molStepResults`): each reading can add plain numbers to `molResults[preset]`; a step is ticked when its numbers exist, and shows them without stating the conclusion. A reading from the chamber before (`info.run`) is ignored. Both saved records pass through `restoreMolecularResults` and `restoreMolecularTallies`.
+- **Pull it free** (`molecular.pull`, only with `probe`; `molAimPull`, `molPullForces`, `molPullWork`): a force in pN that grows for 16 s on the chosen particle's whole molecule, in melting, evaporation, molecules and dissolving. It holds the particle object, not its index, because indexes shift when an atom escapes. The work is booked in `sys.pullWork`; conservation is start energy + heat + wall work + pull work. Results are tallies named `pull<substance|molecule|solvent>`, by neighbors at the start. An ion is free when no opposite ion touches it; the solvent always does. A particle that comes out with one or two neighbors still attached is counted apart, as `pair<...>`. For salt that is the lesson: over 78 pulls, 20 of 38 ions came out alone in the polar solvent and 5 of 40 in the nonpolar one, while the forces were alike.
+- **How far neighbors drift apart** (`molTrackRoam`, `molRoamProfile`), in melting: change in distance to the six nearest atoms, per state. Plain displacement does not work here, see trap 9.
+- **Map of states** (`molTrackMap`, `molMapDots`, `molStateMap`), in squeeze while the temperature is held: a dot at (volume, temperature) after 4 s of rest, as a small pie of packed and lone atoms. The dashed boundary is Guggenheim's rule with real critical data; checked against NIST. Tallies are named `<substance><kelvin>`. When heat is not held, the temperature chart takes its place.
+- **Speed and walls.** Molecular chambers also offer 4x; the classic presets still stop at 2x. The walls move on the chamber's own clock (`molSys.wallClock`) and glide during the substeps (`sys.wallAt`), so a squeeze does the same work at every speed.
+- **Traps found while building.**
+  1. Two solvent molecules could start nose to tail, fall into each other and open the chamber at 1e8 K. Settling has a speed cap, and `sys.capped` counts any use of the run-time one, which tests hold at zero.
+  2. Evaporation must open with vapor already above the liquid, or a closed lid cools too and the comparison teaches nothing.
+  3. `__alloParticleLabPure` is deep-frozen, functions included. Caching a result on an exported function throws.
+  4. The "has anything moved" fingerprint sums positions, so a mirror-image pair always looks still. Molecular chambers add their own clock.
+  5. Reaction hits are noticed after the step. Stored repulsion has to be added back and outgoing pairs counted, or the energetic share falls about 30% short of Arrhenius.
+  6. In the infrared gas the charges feel the light but not each other (`sys.thin`). With both, hydrogen-bonded clumps smear the spectrum.
+  7. Counting an ion pair as dissolved made hot oil look as good a solvent as water. `fraction` is single ions only; `paired` is separate.
+  8. An escaped atom's own kinetic energy is close to average. What sets it apart is that energy plus the climb it already paid for.
+  9. The small crystal slides and turns on the floor. Displacement from the start then reads 1.5 Å at 50 K although no atom leaves its place; distances between neighbors do not have that problem.
+  10. The high-contrast theme repaints inline backgrounds black, so legend swatches use `molSwatch` (background plus an inset shadow of the same color).
+  11. Walls that jump once per frame also strike atoms already moving away. At 4x that added about 10% to the work of a squeeze.
+- **Known limits.** Folding melts near 500 K, higher than real proteins. At 600 K the energetic share sits about 15% under Arrhenius; half of that is the fastest molecules being used up, the rest is not explained. On the map of states a gas in the right half of the two-phase area stays a gas for a long time (argon at 110 K and 90 cubic nanometers: 1% packed after a minute), because droplets need time to start and forces are cut off at 3 sigma.
+- **Tests:** `tests/particle_lab_molecular_states.test.js` (pulling, drift, map of states), `tests/particle_lab_molecular_evidence.test.js` (forces, speeds, balance, self-checking steps), `tests/particle_lab_molecular.test.js` (first set, checks every process must pass, controls), `tests/particle_lab_molecular_processes.test.js` (second set against theory) and `tests/particle_lab_molecular_browser.test.js` (3D run, layout, axe in three themes).

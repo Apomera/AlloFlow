@@ -188,9 +188,9 @@ function readDocxXml(bytes) {
 describe('Wave 64 — Static CSP, Script Counts, Zero Inline Styles, Zero Raw URLs, and MB Calibration', () => {
   it('enforces zero inline style="", zero raw URLs, unchanged script counts, and accurate "about X.X MB" loading text', () => {
     const htmlSpecs = [
-      // 2026-12-12: 9 initial scripts / 14 assets (packets_read_aloud_stem_lab.js loads on demand).
-      { file: 'packets-stem-lab.html', expectedScripts: 9, expectedAssets: 14 },
-      { file: 'packets-sel.html', expectedScripts: 9, expectedAssets: 14 },
+      // Both include studio helpers. SEL also includes the advisory presenter and its stylesheet.
+      { file: 'packets-stem-lab.html', expectedScripts: 10, expectedAssets: 15 },
+      { file: 'packets-sel.html', expectedScripts: 11, expectedAssets: 17 },
     ];
     const rawUrls = /(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}/i;
     const british = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;

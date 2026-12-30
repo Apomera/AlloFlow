@@ -22,8 +22,8 @@ beforeAll(() => {
   try { loadAlloModule('behavior_lens_module.js'); } catch (e) { /* UI half may need a host */ }
   P = window.AlloModules.BehaviorLensPracticum;
   if (!P) throw new Error('BehaviorLensPracticum did not register');
-  // The built-in scenarios, read from the shipped source.
-  const src = readFileSync('behavior_lens_module.js', 'utf8');
+  // The built-in scenarios, read from the lazy learning module that ships VirtualPracticum.
+  const src = readFileSync('behavior_lens_learning_module.js', 'utf8');
   const start = src.indexOf('const SCENARIOS = [', src.indexOf('const VirtualPracticum = '));
   const end = src.indexOf('];\n', start);
   SCENARIOS = new Function('return ' + src.slice(start + 'const SCENARIOS = '.length, end + 1))();

@@ -2,6 +2,7 @@
 // model with predict-first, and the fact audit. Calibrated against the pre-pass file
 // (C:/tmp/sports_labs_1123/fireecology/start.js): every describe block below fails there.
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -33,7 +34,7 @@ describe('one forest simulator model', () => {
 
   it('runs the side-by-side comparison through the same function', () => {
     const src = fs.readFileSync(FILE, 'utf8');
-    const compare = src.slice(src.indexOf("// Both forests step through the same fireSimAdvance"), src.indexOf("checkBadge('comparisonChamp')"));
+    const compare = sliceBetween(src, "// Both forests step through the same fireSimAdvance", "checkBadge('comparisonChamp')");
     expect(compare).toContain("fireSimAdvance(sim, 'culturalBurn')");
     expect(compare).toContain("fireSimAdvance(simB, 'suppress', 'comparison-wildfire')");
     // the drifted copy subtracted carbon on a cultural burn

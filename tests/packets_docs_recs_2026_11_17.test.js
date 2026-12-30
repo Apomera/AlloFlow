@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
@@ -32,9 +33,9 @@ const PROMISES = /\b(?:safe|safely|safety|safer|unsafe|secure|securely|security|
 // The body of packetCsv in the loader, as text: the columns and the trailer keys are read from it, not copied here.
 const loaderText = read(LOADER);
 const csvBody = (() => {
-  const start = loaderText.indexOf('function packetCsv(result) {');
+  const start = indexOfOrThrow(loaderText, 'function packetCsv(result) {');
   expect(start, 'packetCsv in the loader').toBeGreaterThan(0);
-  const end = loaderText.indexOf('\n  function ', start + 10);
+  const end = indexOfOrThrow(loaderText, '\n  function ', { from: start + 10 });
   return loaderText.slice(start, end);
 })();
 const csvColumns = () => {
@@ -54,7 +55,7 @@ describe('the About page', () => {
     expect(meta.getAttribute('content')).toBe(CSP);
     expect(parse(GUIDE).querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).toBe(CSP);
     const head = [...doc.head.children];
-    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true);
+    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true); // allow-raw-slice: array index lookup
     expect(doc.querySelector('meta[name="referrer"]').getAttribute('content')).toBe('no-referrer');
     expect(doc.querySelectorAll('style').length).toBe(0);
     for (const script of doc.querySelectorAll('script')) {
@@ -121,7 +122,7 @@ describe('the About page', () => {
     const guide = squash(parse(GUIDE).body.textContent);
     for (const piece of ['no sign-in, no cookies, no analytics', 'Find a picture', 'Look up a word online', 'class mailbox']) expect(guide, piece).toContain(piece);
     const time = doc.querySelector('time');
-    expect([time.getAttribute('datetime'), squash(time.parentNode.textContent)]).toEqual(['2026-12-12', 'Last updated: 2026-12-12.']); // 2026-12-12: pilot-readiness update
+    expect([time.getAttribute('datetime'), squash(time.parentNode.textContent)]).toEqual(['2026-12-18', 'Last updated: 2026-12-18.']); // 2026-12-18: quick wins + studio/loop parity update
   });
 
   it('has the header and footer of the other Packets pages, the product name once, and plain American words', () => {
@@ -180,8 +181,9 @@ describe('the IT guide, 2026-11-17', () => {
     const mentions = sentences(doc.body.textContent).filter((s) => /microphone/i.test(s));
     expect(mentions).toEqual([
       'The microphone is used only when the teacher presses Record.',
-      "If a teacher turns on optional Student Voice Practice in a read-along file, the student's microphone stays in browser memory only for local playback and is never saved or sent; it asks for the microphone only when opened directly in a browser, not inside the sandboxed frame on Open a practice file or check (packets-open.html).",
-      'Standard practice files and checks never use the microphone.',
+      'Optional Student Voice Practice in a read-along file and the practice-only Read-Back Mic in Grades 6–12 Comprehension can request microphone access when opened directly in a browser.',
+      'Guided Reading and the adult civics interview can also request microphone access for optional playback.',
+      'Standard practice files and checks (including scored Comprehension checks) never use the microphone.',
     ]);
     for (const s of sentences(doc.body.textContent).filter((line) => /Symbol Runner/.test(line))) expect(s).not.toMatch(/microphone|speech|voice|listen/i);
   });
@@ -222,7 +224,7 @@ describe('the IT guide, 2026-11-17', () => {
 
 describe('the file format document', () => {
   const md = read(FORMATS);
-  const columnTable = md.slice(md.indexOf('The columns, in order:'), md.indexOf('The trailer lines start with'));
+  const columnTable = md.slice(indexOfOrThrow(md, 'The columns, in order:'), indexOfOrThrow(md, 'The trailer lines start with'));
 
   it('names every CSV column the engine writes, in the order it writes them', () => {
     const columns = csvColumns();

@@ -39,8 +39,12 @@ module.exports = {
   },
   render: function (item, ctx) {
     var L = ctx.L, shown = item.shown || item.display, n = shown.length + 2;
-    var said = shown.split(String.fromCharCode(0x202F)).join('').replace(/_{2,}/, L.missing_number_blank).split(String.fromCharCode(0x2212)).join(L.missing_number_minus + ' ')
-      .split(String.fromCharCode(0xD7)).join(L.missing_number_times).split(String.fromCharCode(0xF7)).join(L.missing_number_divided).replace(/\s+/g, ' ');
+    var said = typeof ctx.mathSpeak === 'function'
+      ? ctx.mathSpeak(shown, false)
+      : shown.split(String.fromCharCode(0x202F)).join('').replace(/_{2,}/, L.missing_number_blank).replace(/(^|[(=\s])[\u2212-](?=\d|\()/g, '$1' + (L.op_negative || 'negative') + ' ')
+        .split(String.fromCharCode(0x2212)).join(L.missing_number_minus + ' ')
+        .split(String.fromCharCode(0xD7)).join(L.missing_number_times).split(String.fromCharCode(0xF7)).join(L.missing_number_divided).replace(/\s+/g, ' ');
+    var spokenTts = typeof ctx.mathSpeak === 'function' ? ctx.mathSpeak(shown, true) : said;
     // The blank shows what is being typed.
     var blank = ctx.el('span', { class: 'blank', text: '?' });
     var pieces = shown.split(/(_{2,})/).filter(function (part) { return part !== ''; }).map(function (part) { return /^_{2,}$/.test(part) ? blank : part; });
@@ -51,6 +55,10 @@ module.exports = {
     });
     ctx.root.appendChild(ctx.el('p', { class: 'letters', style: 'text-align:center', text: L.missing_number_question }));
     ctx.root.appendChild(ctx.el('p', { class: 'prompt', 'aria-hidden': 'true', style: 'white-space:nowrap;font-size:min(2.6rem,' + (137 / n | 0) + 'vw,' + (1130 / n | 0) + 'px)' }, pieces));
+    if (typeof ctx.speakText === 'function') {
+      var hearBtn = ctx.el('button', { type: 'button', 'data-math-hear': '', 'aria-pressed': 'false', on: { click: function () { ctx.speakText(L.missing_number_question + ' ' + spokenTts, hearBtn); } }, text: L.mf_hear_problem || 'Hear problem' });
+      ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center;margin-bottom:8px' }, [hearBtn]));
+    }
     ctx.root.appendChild(pad.node);
     if (!ctx.noFocus) pad.focus();
     return {

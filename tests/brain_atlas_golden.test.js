@@ -15,7 +15,7 @@ import { resetStemLab, loadTool, renderTool } from './helpers/stem_widgets_smoke
 // The quiz shuffles its options with Math.random(); freeze it so digests are stable.
 
 const FILE = 'stem_lab/stem_tool_brainatlas.js';
-const VIEWS = ['lateral', 'medial', 'superior', 'inferior', 'cranialNervesWillis', 'homunculus', 'visualPathway', 'languageNetwork', 'strokeTerritories', 'cerebellumClinic', 'brainstemCrossSection', 'csfHydrocephalus', 'neurotransmitters', 'neuron', 'prenatalDevelopment', 'synapses', 'basalGangliaLoop', 'limbicPapezLoop', 'neuromyths', 'stimulate', 'sleepStages', 'eegWaves', 'crossLateral'];
+const VIEWS = ['lateral', 'medial', 'superior', 'inferior', 'sectionExplorer', 'whiteMatterTracts', 'signalJourney', 'cranialNervesWillis', 'homunculus', 'visualPathway', 'languageNetwork', 'strokeTerritories', 'cerebellumClinic', 'brainstemCrossSection', 'csfHydrocephalus', 'neurotransmitters', 'neuron', 'prenatalDevelopment', 'synapses', 'basalGangliaLoop', 'limbicPapezLoop', 'neuromyths', 'stimulate', 'sleepStages', 'eegWaves', 'crossLateral'];
 
 function digest(html) {
   const count = (re) => (html.match(re) || []).length;

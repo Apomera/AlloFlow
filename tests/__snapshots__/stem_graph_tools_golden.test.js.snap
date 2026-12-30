@@ -5,9 +5,9 @@ exports[`math/logic graph cluster render goldens (default state) > renders + pin
   "buttons": 15,
   "circles": 1,
   "inputs": 2,
-  "lengthBucket": 69,
+  "lengthBucket": 70,
   "paths": 1,
-  "sha": "08d4302b91f3a631",
+  "sha": "2bcc249dad27fb81",
   "svgs": 1,
 }
 `;
@@ -19,7 +19,7 @@ exports[`math/logic graph cluster render goldens (default state) > renders + pin
   "inputs": 12,
   "lengthBucket": 312,
   "paths": 1,
-  "sha": "4bbae8486ae1fb9e",
+  "sha": "1b53fb508ce3dd61",
   "svgs": 7,
 }
 `;
@@ -41,9 +41,9 @@ exports[`math/logic graph cluster render goldens (default state) > renders + pin
   "buttons": 41,
   "circles": 2,
   "inputs": 21,
-  "lengthBucket": 157,
+  "lengthBucket": 159,
   "paths": 0,
-  "sha": "e805f9d67cf758e1",
+  "sha": "3950a00795480101",
   "svgs": 1,
 }
 `;
@@ -55,7 +55,7 @@ exports[`math/logic graph cluster render goldens (default state) > renders + pin
   "inputs": 9,
   "lengthBucket": 375,
   "paths": 12,
-  "sha": "881d60e6dd402abe",
+  "sha": "33f272465b112ca1",
   "svgs": 3,
 }
 `;
@@ -65,9 +65,9 @@ exports[`math/logic graph cluster render goldens (default state) > renders + pin
   "buttons": 17,
   "circles": 1,
   "inputs": 0,
-  "lengthBucket": 62,
+  "lengthBucket": 64,
   "paths": 1,
-  "sha": "74290dc7c881e7e8",
+  "sha": "b3a24dc27835f696",
   "svgs": 1,
 }
 `;
@@ -89,33 +89,33 @@ exports[`math/logic graph cluster render goldens (default state) > renders + pin
   "buttons": 35,
   "circles": 1,
   "inputs": 6,
-  "lengthBucket": 112,
+  "lengthBucket": 115,
   "paths": 1,
-  "sha": "fac32dd880b09605",
+  "sha": "4b92193dd4bc65bf",
   "svgs": 7,
 }
 `;
 
 exports[`math/logic graph cluster render goldens (default state) > renders + pins a digest for inequality 1`] = `
 {
-  "buttons": 44,
+  "buttons": 45,
   "circles": 6,
   "inputs": 8,
-  "lengthBucket": 171,
+  "lengthBucket": 175,
   "paths": 1,
-  "sha": "62db298c6031d710",
+  "sha": "64a9d0757b1642a1",
   "svgs": 2,
 }
 `;
 
 exports[`math/logic graph cluster render goldens (default state) > renders + pins a digest for logicLab 1`] = `
 {
-  "buttons": 44,
+  "buttons": 52,
   "circles": 23,
   "inputs": 1,
-  "lengthBucket": 180,
+  "lengthBucket": 195,
   "paths": 16,
-  "sha": "9ba69d650302fec3",
+  "sha": "fb68cae5e58e3251",
   "svgs": 2,
 }
 `;
@@ -123,12 +123,12 @@ exports[`math/logic graph cluster render goldens (default state) > renders + pin
 exports[`math/logic graph cluster render goldens (default state) > renders + pins a digest for probability 1`] = `
 {
   "buttons": 36,
-  "circles": 17,
+  "circles": 7,
   "inputs": 4,
-  "lengthBucket": 187,
+  "lengthBucket": 174,
   "paths": 2,
-  "sha": "6a0c6fe232ec826c",
-  "svgs": 4,
+  "sha": "34e66e026be4c4de",
+  "svgs": 3,
 }
 `;
 
@@ -137,9 +137,9 @@ exports[`math/logic graph cluster render goldens (default state) > renders + pin
   "buttons": 34,
   "circles": 0,
   "inputs": 3,
-  "lengthBucket": 130,
+  "lengthBucket": 131,
   "paths": 3,
-  "sha": "5751f84197bd0b32",
+  "sha": "912bc869e15c45ae",
   "svgs": 2,
 }
 `;

@@ -2303,6 +2303,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       '.allo-pt-shell .allo-pt-aura{animation:alloPtAuraBreathe 3.8s ease-in-out infinite;will-change:opacity;}',
       '@media(max-width:700px){.allo-pt-grid-2,.allo-pt-grid-3{grid-template-columns:minmax(0,1fr);}}',
       '@media(prefers-reduced-motion:reduce){.allo-pt-card,.allo-pt-shell *{transition:none!important;animation:none!important;transform:none!important;}.allo-pt-shell .allo-pt-bar-sheen{display:none!important;}}',
+      '@media screen {',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell{background:#0b1120!important;color:#f1f5f9!important;border-color:rgba(148,163,184,0.34)!important;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell button:focus-visible,.theme-dark:not(.theme-contrast) .allo-pt-shell textarea:focus-visible,.theme-dark:not(.theme-contrast) .allo-pt-shell input:focus-visible,.theme-dark:not(.theme-contrast) .allo-pt-shell select:focus-visible{outline:3px solid #fbbf24!important;outline-offset:2px;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-surface{background:#151e31!important;border-color:rgba(148,163,184,0.34)!important;color:#f1f5f9!important;}',
@@ -2312,7 +2313,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="background: rgb(255, 241, 242)"]{background:#341320!important;border-color:rgba(251,113,133,0.52)!important;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="background: rgb(236, 253, 245)"]{background:#0b2d23!important;border-color:rgba(52,211,153,0.50)!important;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="background: rgb(226, 232, 240)"]{background:#334155!important;}',
-      '.theme-dark:not(.theme-contrast) .allo-pt-shell :is(h1,h2,h3,h4,p,div,span,strong,li,label,button):not(.allo-pt-btn-primary){color:#f1f5f9!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell :is(h1,h2,h3,h4,p,div,span,strong,li,label,button):not(.allo-pt-btn-primary):not([data-study-stage]):not([data-study-stage] *){color:#f1f5f9!important;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="color: rgb(71, 85, 105)"]{color:#cbd5e1!important;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="color: rgb(146, 64, 14)"]{color:#fcd34d!important;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="color: rgb(159, 18, 57)"]{color:#fda4af!important;}',
@@ -2324,18 +2325,803 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       '.theme-dark:not(.theme-contrast) .allo-pt-shell svg path[fill^="url(#pt-emblem-sheet)"]{fill:#1e293b!important;stroke:#f8fafc!important;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell svg rect[fill^="url(#pt-ready-well)"]{fill:#334155!important;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell svg text{fill:#f8fafc!important;}',
+      '}',
       '.theme-contrast .allo-pt-shell{background:#000000!important;color:#ffff00!important;border-color:#ffff00!important;}',
       '.theme-contrast .allo-pt-shell button:focus-visible,.theme-contrast .allo-pt-shell textarea:focus-visible,.theme-contrast .allo-pt-shell input:focus-visible,.theme-contrast .allo-pt-shell select:focus-visible{outline:3px solid #ffffff!important;outline-offset:2px;}',
       '.theme-contrast .allo-pt-surface{background:#000000!important;border-color:#ffff00!important;color:#ffff00!important;}',
       '.theme-contrast .allo-pt-textarea{background:#000000!important;border:2px solid #ffff00!important;color:#ffffff!important;}',
       '.theme-contrast .allo-pt-btn-primary{background:#ffff00!important;color:#000000!important;border:2px solid #ffff00!important;}',
+      '.theme-contrast .allo-pt-btn-primary *,.theme-contrast .allo-pt-tab[aria-selected="true"] *{color:#000000!important;-webkit-text-fill-color:#000000!important;}',
       '.theme-contrast .allo-pt-shell .allo-pt-bar-sheen,.theme-contrast .allo-pt-shell .allo-pt-loupe-glint,.theme-contrast .allo-pt-shell .allo-pt-aura{display:none!important;animation:none!important;}',
       '.theme-contrast .allo-pt-shell .allo-pt-chain-flow,.theme-contrast .allo-pt-shell .allo-pt-beacon{animation:none!important;}'
     ].join('\n');
     document.head.appendChild(st);
   })();
 
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-papertrail-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-papertrail-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="paperTrail"]', '.allo-pt-shell'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.allo-pt-card,.allo-pt-surface)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href],.allo-pt-tab)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea,.allo-pt-textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
+  var PT_READY_STUDY_CFG = {
+    attr: 'data-papertrail-3d', rot: { x: 24, y: -18 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.74); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x16110a, hc ? 0 : 0x2c2114);
+      shade(0, -0.5, 0, 5.8, 3.6, 0.5);
+      // Warm archival desk slab
+      var desk = new T.Mesh(new T.BoxGeometry(4.6, 0.14, 2.5), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x1f1912, roughness: 0.88 }));
+      desk.position.set(0, -0.07, 0); S.model.add(desk);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var bars = Array.isArray(m.bars) ? m.bars : [];
+      var palette = hc ? [0x00ffff, 0xffff00, 0x00ff00, 0xff4dff] : [0xd97706, 0xf59e0b, 0x10b981, 0xf43f5e];
+      var borderHex = hc ? ['#00ffff', '#ffff00', '#00ff00', '#ff4dff'] : ['#d97706', '#f59e0b', '#10b981', '#f43f5e'];
+      var trackLen = 3.2;
+      bars.forEach(function (b, i) {
+        var z = (i - (bars.length - 1) / 2) * 0.54;
+        var col = palette[i % palette.length];
+        var pct = Math.max(0, Math.min(1, Number(b.pct) || 0));
+        // Frosted trough shell
+        var trough = new T.Mesh(new T.BoxGeometry(trackLen, 0.24, 0.30), new T.MeshStandardMaterial({ color: hc ? 0x111111 : 0x3b3124, transparent: true, opacity: hc ? 0.5 : 0.42, roughness: 0.7 }));
+        trough.position.set(0.25, 0.12, z); S.model.add(trough);
+        // Illuminated progress bar
+        var fw = Math.max(pct > 0 ? 0.14 : 0.04, trackLen * pct);
+        var fill = new T.Mesh(new T.BoxGeometry(fw, 0.28 + pct * 0.22, 0.26), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: pct > 0 ? (hc ? 0.38 : 0.24) : 0.06, roughness: 0.3 }));
+        fill.position.set(0.25 - trackLen / 2 + fw / 2, (0.28 + pct * 0.22) / 2, z); S.model.add(fill);
+        if (mkLbl) {
+          var shortLbl = String(b.label || '').split(' ')[0];
+          var lb = mkLbl(T, shortLbl + ' ' + String(b.val || ''), { pos: [-1.88, 0.36, z], color: '#fef3c7', border: borderHex[i % borderHex.length], height: 0.15, hc: hc });
+          if (lb) S.model.add(lb);
+        }
+      });
+      // Brass tick rails at 25/50/75/100%
+      [0.25, 0.5, 0.75, 1].forEach(function (f) {
+        var gx = 0.25 - trackLen / 2 + trackLen * f;
+        var tk = new T.Mesh(new T.BoxGeometry(0.018, 0.05, 2.25), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xd6c3a3, emissive: hc ? 0xffff00 : 0x92400e, emissiveIntensity: 0.2 }));
+        tk.position.set(gx, 0.03, 0); S.model.add(tk);
+      });
+      S.target.set(-0.22, 0.25, 0);
+      S.fitPts = [
+        new T.Vector3(-2.78, -0.22, -1.45),
+        new T.Vector3(2.22, -0.22, 1.45),
+        new T.Vector3(-2.78, 0.92, 1.45),
+        new T.Vector3(2.22, 0.92, -1.45)
+      ];
+    }
+  };
+
+  // ── Pure Form Readiness, Privacy-Timing Risk & 30% Rent Affordability Engine ──
+  function _ptClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _ptIsReducedMotion(propRM) {
+    if (propRM) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _ptStemPalette(isDark, isContrast) {
+    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName)
+      : null;
+    if (isContrast) {
+      return {
+        panel: (p && p.panel) || '#000000',
+        canvas: (p && p.canvas) || '#000000',
+        ink: (p && p.ink) || '#ffffff',
+        muted: (p && p.muted) || '#fde047',
+        border: (p && p.border) || '#ffff00',
+        buttonBg: (p && p.buttonBg) || '#000000',
+        buttonText: (p && p.buttonText) || '#ffff00',
+        activeBg: '#ffff00',
+        activeText: '#000000',
+        safeCol: '#00ff66',
+        warnCol: '#ffff00',
+        riskCol: '#ff6680',
+        taxCol: '#00ffff',
+        track: '#333333'
+      };
+    }
+    if (isDark) {
+      return {
+        panel: (p && p.panel) || '#111827',
+        canvas: (p && p.canvas) || '#020617',
+        ink: (p && p.ink) || '#f8fafc',
+        muted: (p && p.muted) || '#cbd5e1',
+        border: (p && p.border) || '#334155',
+        buttonBg: (p && p.buttonBg) || '#1e293b',
+        buttonText: (p && p.buttonText) || '#f8fafc',
+        activeBg: '#d97706',
+        activeText: '#ffffff',
+        safeCol: '#34d399',
+        warnCol: '#fbbf24',
+        riskCol: '#fb7185',
+        taxCol: '#38bdf8',
+        track: '#1e293b'
+      };
+    }
+    return {
+      panel: (p && p.panel) || '#ffffff',
+      canvas: (p && p.canvas) || '#fdfbf6',
+      ink: (p && p.ink) || '#0f172a',
+      muted: (p && p.muted) || '#475569',
+      border: (p && p.border) || '#cbd5e1',
+      buttonBg: (p && p.buttonBg) || '#f8f5ee',
+      buttonText: (p && p.buttonText) || '#0f172a',
+      activeBg: '#b45309',
+      activeText: '#ffffff',
+      safeCol: '#047857',
+      warnCol: '#b45309',
+      riskCol: '#be123c',
+      taxCol: '#0369a1',
+      track: '#e2e8f0'
+    };
+  }
+
+  var PAPERTRAIL_STAGE_PRESETS = [
+    { id: 'pre-offer', label: 'Pre-Offer Application', formType: 'jobapp', sensitiveFieldStage: 'pre-offer' },
+    { id: 'conditional-offer', label: 'Conditional Offer', formType: 'jobapp', sensitiveFieldStage: 'conditional-offer' },
+    { id: 'post-hire-onboarding', label: 'Post-Hire W-4 / Payroll', formType: 'w4', sensitiveFieldStage: 'post-hire-onboarding' },
+    { id: 'verified-lease', label: 'Verified Lease Screening', formType: 'lease', sensitiveFieldStage: 'verified-lease' }
+  ];
+
+  function analyzeFormDocumentReadiness(input) {
+    var opts = (input && typeof input === 'object') ? input : {};
+    var validForms = ['jobapp', 'w4', 'lease', 'medical', 'permit', 'iep'];
+    var rawForm = String(opts.formType || 'jobapp').toLowerCase().trim();
+    var formType = validForms.indexOf(rawForm) !== -1 ? rawForm : 'jobapp';
+
+    var rawTotal = Number(opts.totalFields);
+    var totalFields = isFinite(rawTotal) ? Math.max(1, Math.min(100, Math.round(rawTotal))) : 10;
+    var rawDone = Number(opts.fieldsCompleted);
+    var fieldsCompleted = isFinite(rawDone) ? Math.max(0, Math.min(totalFields, Math.round(rawDone))) : Math.min(totalFields, 7);
+
+    var rawStage = String(opts.sensitiveFieldStage || 'pre-offer').toLowerCase().trim();
+    var stage = 'pre-offer';
+    if (rawStage === 'pre-offer' || rawStage === 'pre_offer' || rawStage === 'application' || rawStage === 'interview' || rawStage === 'unverified-link') {
+      stage = 'pre-offer';
+    } else if (rawStage === 'conditional-offer' || rawStage === 'conditional_offer' || rawStage === 'offer') {
+      stage = 'conditional-offer';
+    } else if (rawStage === 'post-hire-onboarding' || rawStage === 'post_hire_onboarding' || rawStage === 'post-offer' || rawStage === 'post_hire' || rawStage === 'hired' || rawStage === 'onboarding') {
+      stage = 'post-hire-onboarding';
+    } else if (rawStage === 'verified-lease' || rawStage === 'verified_lease') {
+      stage = 'verified-lease';
+    } else if (rawStage === 'none') {
+      stage = 'none';
+    }
+
+    var rawHourly = Number(opts.grossHourly);
+    var grossHourly = isFinite(rawHourly) ? Math.max(0, Math.min(500, rawHourly)) : 18.5;
+    var rawHours = Number(opts.hoursPerWeek);
+    var hoursPerWeek = isFinite(rawHours) ? Math.max(0, Math.min(80, rawHours)) : 35;
+    var rawRent = Number(opts.monthlyRent);
+    var monthlyRent = isFinite(rawRent) ? Math.max(0, Math.min(20000, rawRent)) : 950;
+
+    // 1. Completion readiness & blank-line risk
+    var remainingFields = totalFields - fieldsCompleted;
+    var completionRatio = fieldsCompleted / totalFields;
+    var completionPct = Math.round(completionRatio * 1000) / 10;
+    var blankSignatureRisk = remainingFields > 0;
+
+    // 2. Pre-offer SSN / bank-info privacy risk detector
+    var preOfferRedFlag = stage === 'pre-offer';
+    var privacyLevel = 'none';
+    var privacyScore = 0;
+    var ssnSafeToShare = false;
+    var bankInfoSafeToShare = false;
+    var privacyAction = 'No sensitive SSN or bank fields requested at this stage.';
+    if (stage === 'pre-offer') {
+      privacyLevel = 'high';
+      privacyScore = 92;
+      ssnSafeToShare = false;
+      bankInfoSafeToShare = false;
+      privacyAction = 'Pre-offer privacy red flag: defer SSN and bank routing numbers ("available upon offer") until after a verified offer.';
+    } else if (stage === 'conditional-offer') {
+      privacyLevel = 'moderate';
+      privacyScore = 48;
+      ssnSafeToShare = false;
+      bankInfoSafeToShare = false;
+      privacyAction = 'Verify written offer details and confirm official HR channel before sharing tax or banking details.';
+    } else if (stage === 'post-hire-onboarding') {
+      privacyLevel = 'low';
+      privacyScore = 15;
+      ssnSafeToShare = true;
+      bankInfoSafeToShare = true;
+      privacyAction = 'Expected stage for official W-4 / I-9 / direct-deposit onboarding; confirm verified HR portal and keep copies.';
+    } else if (stage === 'verified-lease') {
+      privacyLevel = formType === 'lease' ? 'low' : 'moderate';
+      privacyScore = formType === 'lease' ? 22 : 55;
+      ssnSafeToShare = formType === 'lease';
+      bankInfoSafeToShare = false;
+      privacyAction = formType === 'lease'
+        ? 'Confirm verified landlord / screening agency and written lease terms; avoid sharing blank bank login credentials.'
+        : 'Confirm why screening details are requested for this document type before sharing.';
+    }
+
+    // 3. Illustrative gross & estimated-net paycheck breakdown (reuses progressive federal + FICA engine)
+    var weeklyGross = grossHourly * hoursPerWeek;
+    var annualGross = weeklyGross * 52;
+    var monthlyGross = annualGross / 12;
+    var biweeklyGross = annualGross / 26;
+    var paycheck = computePaycheckBreakdown(annualGross, 26);
+    var monthlyFederalTax = paycheck.federalTax / 12;
+    var monthlyFicaTax = paycheck.ficaTax / 12;
+    var monthlyEstNet = paycheck.annualNet / 12;
+    var biweeklyEstNet = paycheck.perPaycheckNet;
+
+    // 4. 30% rent-to-gross-income affordability ratio (HUD standard: >30% cost-burdened, >50% severely cost-burdened)
+    var rentToGrossRatio = monthlyGross > 0 ? (monthlyRent / monthlyGross) : (monthlyRent > 0 ? Infinity : 0);
+    var rentToGrossPct = isFinite(rentToGrossRatio) ? (Math.round(rentToGrossRatio * 1000) / 10) : 100;
+    var rentToNetRatio = monthlyEstNet > 0 ? (monthlyRent / monthlyEstNet) : (monthlyRent > 0 ? Infinity : 0);
+    var rentToNetPct = isFinite(rentToNetRatio) ? (Math.round(rentToNetRatio * 1000) / 10) : 100;
+    var maxRecommendedRent30Pct = monthlyGross * 0.30;
+    var exceeds30PctRule = rentToGrossRatio > 0.30 + 1e-9;
+    var severelyCostBurdened = rentToGrossRatio > 0.50 + 1e-9;
+    var affordabilityBand = severelyCostBurdened
+      ? 'severely-cost-burdened'
+      : (exceeds30PctRule ? 'cost-burdened' : 'affordable');
+    var monthlyAfterRentNet = monthlyEstNet - monthlyRent;
+
+    return {
+      educationalIllustrativeOnly: true,
+      formType: formType,
+      readiness: {
+        fieldsCompleted: fieldsCompleted,
+        totalFields: totalFields,
+        remainingFields: remainingFields,
+        completionRatio: Number(completionRatio.toFixed(4)),
+        completionPct: completionPct,
+        blankSignatureRisk: blankSignatureRisk
+      },
+      privacyRisk: {
+        stage: stage,
+        level: privacyLevel,
+        riskScore: privacyScore,
+        preOfferRedFlag: preOfferRedFlag,
+        ssnSafeToShare: ssnSafeToShare,
+        bankInfoSafeToShare: bankInfoSafeToShare,
+        action: privacyAction
+      },
+      paycheck: {
+        illustrative: true,
+        grossHourly: round2(grossHourly),
+        hoursPerWeek: round2(hoursPerWeek),
+        weeklyGross: round2(weeklyGross),
+        biweeklyGross: round2(biweeklyGross),
+        monthlyGross: round2(monthlyGross),
+        annualGross: round2(annualGross),
+        monthlyFederalTax: round2(monthlyFederalTax),
+        monthlyFicaTax: round2(monthlyFicaTax),
+        monthlyEstNet: round2(monthlyEstNet),
+        biweeklyEstNet: round2(biweeklyEstNet),
+        annualEstNet: round2(paycheck.annualNet),
+        effectiveFederalRatePct: paycheck.effectiveFederalRatePct,
+        marginalRatePct: paycheck.marginalRatePct
+      },
+      affordability: {
+        monthlyRent: round2(monthlyRent),
+        rentToGrossRatio: isFinite(rentToGrossRatio) ? Number(rentToGrossRatio.toFixed(4)) : Infinity,
+        rentToGrossPct: rentToGrossPct,
+        rentToNetPct: rentToNetPct,
+        maxRecommendedRent30Pct: round2(maxRecommendedRent30Pct),
+        exceeds30PctRule: exceeds30PctRule,
+        severelyCostBurdened: severelyCostBurdened,
+        affordabilityBand: affordabilityBand,
+        monthlyAfterRentNet: round2(monthlyAfterRentNet)
+      }
+    };
+  }
+
+  function PaperTrailBudgetRiskCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var __alloT = function (k, fb) { var v; try { v = (props && typeof props.t === 'function') ? props.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var propRM = !!(props && props.reduceMotion);
+    var pal = _ptStemPalette(isDark, isContrast);
+
+    var stStage = React.useState('pre-offer'), stage = stStage[0], setStage = stStage[1];
+    var stForm = React.useState('jobapp'), formType = stForm[0], setFormType = stForm[1];
+    var stWage = React.useState(18.5), grossHourly = stWage[0], setGrossHourly = stWage[1];
+    var stHours = React.useState(35), hoursPerWeek = stHours[0], setHoursPerWeek = stHours[1];
+    var stRent = React.useState(950), monthlyRent = stRent[0], setMonthlyRent = stRent[1];
+    var stDone = React.useState(7), fieldsCompleted = stDone[0], setFieldsCompleted = stDone[1];
+    var stWidth = React.useState(560), boxW = stWidth[0], setBoxW = stWidth[1];
+    var stDesc = React.useState(''), gaDesc = stDesc[0], setGaDesc = stDesc[1];
+    var stStep = React.useState(0), stepIdx = stStep[0], setStepIdx = stStep[1];
+    var stPlay = React.useState(false), isSonifying = stPlay[0], setIsSonifying = stPlay[1];
+    var stSweep = React.useState(1), sweepT = stSweep[0], setSweepT = stSweep[1];
+    var stAnim = React.useState(false), animating = stAnim[0], setAnimating = stAnim[1];
+
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var analysis = analyzeFormDocumentReadiness({
+      formType: formType,
+      fieldsCompleted: fieldsCompleted,
+      totalFields: 10,
+      sensitiveFieldStage: stage,
+      grossHourly: grossHourly,
+      hoursPerWeek: hoursPerWeek,
+      monthlyRent: monthlyRent
+    });
+
+    var gaSamples = [
+      { x: 0, y: analysis.paycheck.monthlyGross, label: 'Monthly Gross ($' + Math.round(analysis.paycheck.monthlyGross) + ')' },
+      { x: 1, y: analysis.paycheck.monthlyEstNet, label: 'Est. Monthly Net ($' + Math.round(analysis.paycheck.monthlyEstNet) + ')' },
+      { x: 2, y: analysis.affordability.monthlyRent, label: 'Monthly Rent ($' + Math.round(analysis.affordability.monthlyRent) + ', ' + analysis.affordability.rentToGrossPct + '% gross)' },
+      { x: 3, y: Math.max(0, analysis.affordability.monthlyAfterRentNet), label: 'After-Rent Net ($' + Math.round(analysis.affordability.monthlyAfterRentNet) + ')' },
+      { x: 4, y: analysis.privacyRisk.riskScore, label: 'Privacy Timing Risk (' + analysis.privacyRisk.level + ', ' + analysis.privacyRisk.riskScore + '/100)' }
+    ];
+
+    React.useEffect(function() {
+      var el = wrapRef.current;
+      if (!el) return undefined;
+      var measure = function() {
+        var w = el.clientWidth || 560;
+        setBoxW(Math.max(280, Math.min(840, Math.round(w))));
+      };
+      measure();
+      var ro = (typeof ResizeObserver === 'function')
+        ? new ResizeObserver(measure)
+        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? new window.ResizeObserver(measure) : null);
+      if (ro) {
+        ro.observe(el);
+        return function() { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', measure);
+        return function() { window.removeEventListener('resize', measure); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function() {
+      if (!animating) return undefined;
+      if (_ptIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+        setSweepT(1);
+        setAnimating(false);
+        return undefined;
+      }
+      var rafId = null;
+      var t0 = null;
+      var tick = function(now) {
+        if (_ptIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+          setSweepT(1);
+          setAnimating(false);
+          return;
+        }
+        if (t0 === null) t0 = now;
+        var prog = Math.min(1, (now - t0) / 950);
+        setSweepT(prog);
+        if (prog < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          setAnimating(false);
+        }
+      };
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setSweepT(1);
+        setAnimating(false);
+      }
+      return function() {
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+      };
+    }, [animating, propRM]);
+
+    React.useEffect(function() {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(280, boxW);
+      var cssH = 250;
+      var dpr = _ptClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      canvas.setAttribute('data-papertrail-budget-dpr', String(dpr));
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' || typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2.fillStyle = pal.canvas;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var pad = 18;
+      var barW = Math.max(160, cssW - pad * 2);
+      var gross = Math.max(1, analysis.paycheck.monthlyGross);
+      var taxTotal = analysis.paycheck.monthlyFederalTax + analysis.paycheck.monthlyFicaTax;
+      var rentVal = analysis.affordability.monthlyRent;
+      var afterRent = Math.max(0, analysis.affordability.monthlyAfterRentNet);
+      var tMix = Math.max(0.1, Math.min(1, sweepT));
+
+      // Top section: Monthly Gross Paycheck & 30% Rent Rule Bar
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11.5px system-ui, sans-serif';
+        ctx2.fillText(
+          'Illustrative Monthly Paycheck ($' + Math.round(gross) + ' gross) & Rent Ratio (' + analysis.affordability.rentToGrossPct + '%)',
+          pad,
+          22
+        );
+      }
+
+      var barY = 34;
+      var barH = 28;
+      ctx2.fillStyle = pal.track;
+      ctx2.fillRect(pad, barY, barW, barH);
+
+      var rentFrac = Math.min(1, rentVal / gross);
+      var taxFrac = Math.min(1 - rentFrac, taxTotal / gross);
+      var netLeftFrac = Math.max(0, Math.min(1 - rentFrac - taxFrac, afterRent / gross));
+
+      var rentPx = Math.round(barW * rentFrac * tMix);
+      var taxPx = Math.round(barW * taxFrac * tMix);
+      var netPx = Math.round(barW * netLeftFrac * tMix);
+
+      var rentCol = analysis.affordability.severelyCostBurdened
+        ? pal.riskCol
+        : (analysis.affordability.exceeds30PctRule ? pal.warnCol : pal.safeCol);
+      ctx2.fillStyle = rentCol;
+      ctx2.fillRect(pad, barY, rentPx, barH);
+      ctx2.fillStyle = pal.taxCol;
+      ctx2.fillRect(pad + rentPx, barY, taxPx, barH);
+      ctx2.fillStyle = pal.activeBg;
+      ctx2.fillRect(pad + rentPx + taxPx, barY, netPx, barH);
+
+      // 30% Rent Guideline & 50% Severe Burden Vertical Markers
+      var x30 = pad + Math.round(barW * 0.30);
+      var x50 = pad + Math.round(barW * 0.50);
+      if (typeof ctx2.save === 'function') ctx2.save();
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 3]);
+      ctx2.strokeStyle = pal.ink;
+      ctx2.lineWidth = 1.6;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(x30, barY - 4);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(x30, barY + barH + 10);
+      ctx2.stroke();
+      ctx2.strokeStyle = pal.riskCol;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(x50, barY - 4);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(x50, barY + barH + 10);
+      ctx2.stroke();
+      if (typeof ctx2.restore === 'function') ctx2.restore();
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 10px system-ui, sans-serif';
+        ctx2.fillText('30% cap ($' + Math.round(analysis.affordability.maxRecommendedRent30Pct) + ')', Math.max(pad, x30 - 30), barY + barH + 22);
+        ctx2.fillStyle = pal.riskCol;
+        ctx2.fillText('50% severe', Math.min(cssW - 68, x50 - 16), barY + barH + 22);
+      }
+
+      // Bottom left: Privacy-Timing Risk Semicircular Gauge
+      var gaugeCx = Math.round(cssW * 0.28);
+      var gaugeCy = 186;
+      var gaugeR = 52;
+      ctx2.strokeStyle = pal.track;
+      ctx2.lineWidth = 12;
+      ctx2.beginPath();
+      ctx2.arc(gaugeCx, gaugeCy, gaugeR, Math.PI, Math.PI * 2);
+      ctx2.stroke();
+
+      var riskAngle = Math.PI + Math.PI * (analysis.privacyRisk.riskScore / 100) * tMix;
+      var riskGaugeCol = analysis.privacyRisk.preOfferRedFlag
+        ? pal.riskCol
+        : (analysis.privacyRisk.level === 'moderate' ? pal.warnCol : pal.safeCol);
+      ctx2.strokeStyle = riskGaugeCol;
+      ctx2.lineWidth = 12;
+      ctx2.beginPath();
+      ctx2.arc(gaugeCx, gaugeCy, gaugeR, Math.PI, riskAngle);
+      ctx2.stroke();
+
+      // Gauge needle dot
+      var nx = gaugeCx + Math.cos(riskAngle) * gaugeR;
+      var ny = gaugeCy + Math.sin(riskAngle) * gaugeR;
+      ctx2.fillStyle = pal.ink;
+      ctx2.beginPath();
+      ctx2.arc(nx, ny, 5, 0, Math.PI * 2);
+      if (typeof ctx2.fill === 'function') ctx2.fill();
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Privacy-Timing Risk', gaugeCx - 54, 122);
+        ctx2.fillStyle = riskGaugeCol;
+        ctx2.font = 'bold 13px system-ui, sans-serif';
+        ctx2.fillText(analysis.privacyRisk.level.toUpperCase() + ' (' + analysis.privacyRisk.riskScore + ')', gaugeCx - 38, gaugeCy - 8);
+        ctx2.fillStyle = pal.muted;
+        ctx2.font = '10px system-ui, sans-serif';
+        ctx2.fillText(
+          analysis.privacyRisk.preOfferRedFlag ? 'SSN / Bank: DO NOT SHARE YET' : (analysis.privacyRisk.ssnSafeToShare ? 'Verified stage for SSN' : 'Verify before sharing'),
+          Math.max(10, gaugeCx - 74),
+          gaugeCy + 20
+        );
+      }
+
+      // Bottom right: Form Completion Readiness Ring
+      var ringCx = Math.round(cssW * 0.74);
+      var ringCy = 172;
+      var ringR = 40;
+      ctx2.strokeStyle = pal.track;
+      ctx2.lineWidth = 10;
+      ctx2.beginPath();
+      ctx2.arc(ringCx, ringCy, ringR, 0, Math.PI * 2);
+      ctx2.stroke();
+
+      var compEnd = -Math.PI / 2 + Math.PI * 2 * analysis.readiness.completionRatio * tMix;
+      ctx2.strokeStyle = analysis.readiness.blankSignatureRisk ? pal.warnCol : pal.safeCol;
+      ctx2.lineWidth = 10;
+      ctx2.beginPath();
+      ctx2.arc(ringCx, ringCy, ringR, -Math.PI / 2, compEnd);
+      ctx2.stroke();
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Form Completion', ringCx - 46, 122);
+        ctx2.font = 'bold 14px system-ui, sans-serif';
+        ctx2.fillText(Math.round(analysis.readiness.completionPct) + '%', ringCx - 16, ringCy + 5);
+        ctx2.fillStyle = pal.muted;
+        ctx2.font = '10px system-ui, sans-serif';
+        ctx2.fillText(
+          analysis.readiness.blankSignatureRisk ? (analysis.readiness.remainingFields + ' blank line(s) \u2014 strike N/A') : 'No unresolved blanks',
+          Math.max(cssW * 0.5, ringCx - 66),
+          ringCy + 56
+        );
+      }
+
+      // Stepper selection marker
+      var activeMetric = stepIdx % gaSamples.length;
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.muted;
+        ctx2.font = '10px system-ui, sans-serif';
+        ctx2.fillText('Focus: ' + gaSamples[activeMetric].label + ' \u00B7 Fictional practice estimate only', pad, cssH - 8);
+      }
+    }, [boxW, stage, formType, grossHourly, hoursPerWeek, monthlyRent, fieldsCompleted, sweepT, stepIdx, isDark, isContrast]);
+
+    var getGA = function() {
+      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    };
+
+    var handleDescribe = function() {
+      var ga = getGA();
+      var summary = 'PaperTrail readiness: ' + analysis.readiness.completionPct + '% complete (' + analysis.readiness.remainingFields + ' blanks). '
+        + 'Privacy timing (' + analysis.privacyRisk.stage + '): ' + analysis.privacyRisk.level + ' risk. '
+        + 'Illustrative monthly gross $' + Math.round(analysis.paycheck.monthlyGross)
+        + ' \u2192 est. net $' + Math.round(analysis.paycheck.monthlyEstNet)
+        + '; rent $' + Math.round(analysis.affordability.monthlyRent) + ' is ' + analysis.affordability.rentToGrossPct
+        + '% of gross (' + analysis.affordability.affordabilityBand + ').';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var dRes = ga.describeGraph(gaSamples, { name: 'Paycheck Affordability & Privacy Risk Meter', xLabel: 'Metric', yLabel: 'Value' });
+        if (dRes && dRes.text) summary = dRes.text + ' ' + summary;
+      }
+      setGaDesc(summary);
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(summary, props && props.announceToSR);
+      else if (props && typeof props.announceToSR === 'function') props.announceToSR(summary);
+    };
+
+    var handleSonify = function() {
+      var ga = getGA();
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setGaDesc('Audio sonification helper unavailable in this environment.');
+        return;
+      }
+      if (isSonifying && typeof ga.stop === 'function') {
+        ga.stop();
+        setIsSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(gaSamples, { name: 'Paycheck & privacy risk metrics' });
+      ga.playPlan(plan, { key: 'papertrail-budget-risk' });
+      setIsSonifying(true);
+    };
+
+    var handleStepKeyDown = function(e) {
+      var ga = getGA();
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, {
+          points: gaSamples,
+          index: stepIdx,
+          onMove: function(nextIdx) {
+            setStepIdx(nextIdx);
+            var item = gaSamples[nextIdx];
+            var msg = item ? item.label : ('Metric ' + (nextIdx + 1));
+            setGaDesc(msg);
+            if (typeof ga.announceNow === 'function') ga.announceNow(msg, props && props.announceToSR);
+          }
+        });
+      }
+    };
+
+    var btnStyle = function(active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 10,
+        border: '1px solid ' + (active ? pal.activeBg : pal.border),
+        background: active ? pal.activeBg : pal.buttonBg,
+        color: active ? pal.activeText : pal.buttonText,
+        fontWeight: 700,
+        fontSize: 12,
+        cursor: 'pointer'
+      };
+    };
+
+    return h('section', {
+      'data-papertrail-budget-risk-lab': 'true',
+      'aria-labelledby': 'pt-budget-risk-heading',
+      className: 'allo-pt-surface',
+      style: {
+        background: pal.panel,
+        color: pal.ink,
+        border: '1px solid ' + pal.border,
+        borderRadius: 14,
+        padding: 14,
+        marginTop: 16
+      }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+        h('div', { style: { minWidth: 0, flex: '1 1 220px' } },
+          h('h3', { id: 'pt-budget-risk-heading', style: { margin: 0, fontSize: 15, fontWeight: 900, color: pal.ink } },
+            'Paycheck, 30% Rent Affordability & Privacy-Timing Risk Meter'),
+          h('p', { id: 'pt-budget-risk-caption', style: { margin: '3px 0 0', fontSize: 12, color: pal.muted } },
+            'Est. $' + Math.round(analysis.paycheck.monthlyGross) + '/mo gross \u2192 $' + Math.round(analysis.paycheck.monthlyEstNet) + '/mo net \u00B7 Rent ' + analysis.affordability.rentToGrossPct + '% gross (' + analysis.affordability.affordabilityBand + ') \u00B7 Privacy risk: ' + analysis.privacyRisk.level)
+        ),
+        h('button', { type: 'button', 'data-pt-budget-animate': 'true', style: btnStyle(animating), onClick: function() { setSweepT(0); setAnimating(true); } }, 'Sweep Meters')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 12, border: '1px solid ' + pal.border, background: pal.canvas } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-label': __alloT('stem.papertrail.tax_svg_aria', 'Annual paycheck tax breakdown'),
+          'aria-labelledby': 'pt-budget-risk-heading',
+          'aria-describedby': 'pt-budget-risk-caption',
+          'data-papertrail-budget-risk-canvas': 'true',
+          style: { display: 'block', width: '100%', height: 250 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        PAPERTRAIL_STAGE_PRESETS.map(function(pr) {
+          var active = stage === pr.sensitiveFieldStage;
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'data-pt-stage': pr.sensitiveFieldStage,
+            'aria-pressed': active ? 'true' : 'false',
+            style: btnStyle(active),
+            onClick: function() { setStage(pr.sensitiveFieldStage); setFormType(pr.formType); }
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))', gap: 10, marginTop: 10 } },
+        h('div', null,
+          h('label', { htmlFor: 'pt-br-wage', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Hourly Wage: $' + grossHourly.toFixed(2) + '/hr'),
+          h('input', { id: 'pt-br-wage', type: 'range', min: 7.5, max: 50, step: 0.5, value: grossHourly, style: { width: '100%' }, onChange: function(e) { setGrossHourly(Number(e.target.value)); } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'pt-br-hours', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Hours / Week: ' + hoursPerWeek + ' hr'),
+          h('input', { id: 'pt-br-hours', type: 'range', min: 10, max: 50, step: 1, value: hoursPerWeek, style: { width: '100%' }, onChange: function(e) { setHoursPerWeek(Number(e.target.value)); } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'pt-br-rent', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Monthly Rent: $' + Math.round(monthlyRent)),
+          h('input', { id: 'pt-br-rent', type: 'range', min: 300, max: 3000, step: 50, value: monthlyRent, style: { width: '100%' }, onChange: function(e) { setMonthlyRent(Number(e.target.value)); } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'pt-br-fields', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Fields Completed: ' + fieldsCompleted + '/10'),
+          h('input', { id: 'pt-br-fields', type: 'range', min: 0, max: 10, step: 1, value: fieldsCompleted, style: { width: '100%' }, onChange: function(e) { setFieldsCompleted(Number(e.target.value)); } })
+        )
+      ),
+      h('p', { style: { margin: '10px 0 0', fontSize: 12, color: analysis.privacyRisk.preOfferRedFlag ? pal.riskCol : pal.ink, fontWeight: 700 } },
+        analysis.privacyRisk.action),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', 'data-pt-ga-describe': 'true', style: btnStyle(false), onClick: handleDescribe }, 'Describe Budget & Risk'),
+        h('button', { type: 'button', 'data-pt-ga-sonify': 'true', 'aria-pressed': isSonifying ? 'true' : 'false', style: btnStyle(isSonifying), onClick: handleSonify }, isSonifying ? 'Stop Audio' : 'Sonify Breakdown'),
+        h('button', {
+          type: 'button',
+          'data-pt-ga-step': 'true',
+          style: btnStyle(false),
+          onKeyDown: handleStepKeyDown,
+          onClick: function() {
+            var next = (stepIdx + 1) % gaSamples.length;
+            setStepIdx(next);
+            setGaDesc(gaSamples[next].label);
+          }
+        }, 'Step Metrics (Arrows)')
+      ),
+      gaDesc ? h('p', { 'data-pt-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
+    );
+  }
+
+  var _PAPERTRAIL_PURE_EXPORT = Object.freeze({
+    analyzeFormDocumentReadiness: analyzeFormDocumentReadiness,
+    PaperTrailBudgetRiskCanvas: PaperTrailBudgetRiskCanvas,
+    STAGE_PRESETS: PAPERTRAIL_STAGE_PRESETS
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloPaperTrailPure = _PAPERTRAIL_PURE_EXPORT;
+  }
+
+  function PaperTrailSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 12.5, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#451a03', color: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 12.5, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#fffbeb', color: '#92400e', border: '1px solid #d97706', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 12.5, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-papertrail-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, paddingTop: 10, marginTop: 10, borderTop: '1px solid ' + p.borderSoft, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-papertrail-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('paperTrail', {
+    themeMode: 'native',
     icon: '\uD83D\uDDC4\uFE0F',
     label: 'PaperTrail: Official Documents',
     desc: 'Practice reading and completing the documents adult life runs on — job applications, W-4s, leases, medical intake, permits, and your own IEP meeting invitation. Every field is decoded in plain language, the boxes that can cost you are flagged, and all practice uses a fictional identity because you should never type real personal information into a practice tool.',
@@ -2535,6 +3321,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       function fallbackCopy(text) {
         try {
           if (typeof document === 'undefined' || !document.body) return false;
+          var prevFocus = document.activeElement;
           var ta = document.createElement('textarea');
           ta.value = text;
           ta.setAttribute('readonly', 'true');
@@ -2542,11 +3329,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
           ta.setAttribute('aria-hidden', 'true');
           ta.tabIndex = -1;
           ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
-          document.body.appendChild(ta);
-          ta.select();
           var copiedOk = false;
-          try { copiedOk = !!document.execCommand('copy'); } catch (_) { copiedOk = false; }
-          document.body.removeChild(ta);
+          try {
+            document.body.appendChild(ta);
+            ta.select();
+            copiedOk = !!document.execCommand('copy');
+          } catch (_) { copiedOk = false; } finally {
+            if (ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} }
+            if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+          }
           return copiedOk;
         } catch (_) { return false; }
       }
@@ -2956,7 +3747,61 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
                 }, String(tb.badge))
               );
             })
-          )
+          ),
+          h(PaperTrailSheetExportBar, {
+            React: React,
+            isDark: isDark,
+            isContrast: isContrast,
+            borderSoft: pal.borderSoft,
+            onExport: function() {
+              var esc = function(s) {
+                return String(s == null ? '' : s)
+                  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+              };
+              var metaRows = [
+                ['Active Section', String(activeTab || 'home')],
+                ['Documents Decoded', String(decodedDocsCount) + ' / ' + String(DOCS.length)],
+                ['Fields Audited', String(auditedFieldsCount) + ' / ' + String(totalFields)],
+                ['Pressure Scenarios Practiced', String(scenGoodCount) + ' / ' + String(SCENARIOS.length)],
+                ['Work Rights Decisions', String(workDoneCount) + ' / ' + String(WORK_SCENARIOS.length)],
+                ['Overall Readiness', String(readiness && readiness.overallPct != null ? readiness.overallPct : 0) + '%']
+              ].map(function(r) {
+                return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+              }).join('');
+              var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                '<meta name="referrer" content="no-referrer"><title>PaperTrail Official Documents Lab Sheet</title>' +
+                '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#92400e;margin:0 0 6px;}h2{color:#b45309;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fffbeb;}.box{border:1.5px solid #d97706;border-radius:8px;padding:12px;background:#fffbeb;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+                '<h1>AlloFlow PaperTrail: Official Documents Lab Sheet</h1>' +
+                '<p>Zero-PII printable offline civic &amp; life-skills lab sheet \u00B7 Decoding official forms, spotting high-stakes clauses, and practicing protective boundaries (never write real SSNs, account numbers, or private IDs on practice sheets).</p>' +
+                '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+                '<table><tbody>' + metaRows + '</tbody></table>' +
+                '<h2>Before-You-Sign Checklist</h2><table><thead><tr><th>Check</th><th>Protective Action</th></tr></thead><tbody>' +
+                '<tr><td><strong>Pause Before Signing</strong></td><td>Ask for a copy to review overnight; legitimate employers and landlords allow time to read.</td></tr>' +
+                '<tr><td><strong>IDEA \u2192 ADA Transition</strong></td><td>After high school, workplace accommodations are request-driven (Task \u2192 Barrier \u2192 Adjustment); disclosure is your choice.</td></tr>' +
+                '</tbody></table>' +
+                '<div class="box"><strong>Student Document-Literacy Reflection</strong>' +
+                '<p>1. Name one high-stakes field on a lease, W-4, or job application that you should double-check before signing:<br>________________________________________________________________________</p>' +
+                '<p>2. Write one respectful sentence you can use if someone pressures you to sign a form on the spot:<br>________________________________________________________________________</p></div>' +
+                '</main></body></html>';
+              try {
+                var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'alloflow-papertrail-lab-sheet.html';
+                a.rel = 'noopener noreferrer';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                announceToSR(t('stem.papertrail.sr_sheet_exported', 'Exported printable zero-PII PaperTrail Lab Sheet (.html).'));
+                if (typeof ctx.addToast === 'function') ctx.addToast(t('stem.papertrail.toast_sheet_exported', 'PaperTrail Lab Sheet (.html) downloaded'), 'success');
+              } catch (_) {}
+            },
+            ariaLabel: t('stem.papertrail.export_lab_sheet_aria', 'Export printable zero-PII PaperTrail Lab Sheet HTML'),
+            label: '\uD83D\uDDA8\uFE0F ' + t('stem.papertrail.export_lab_sheet', 'Lab Sheet (.html)')
+          })
         );
       }
 
@@ -2993,7 +3838,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
           { id: 'wrk', label: __alloT('stem.paperTrail.meter_work', 'Work Rights Cases'), val: workDoneCount + '/' + WORK_SCENARIOS.length, pct: workPct, color: KIND.danger.bar, hi: isContrast ? '#ffff00' : '#f43f5e' }
         ];
         var trackX = 152, trackW = 304;
-        return h('svg', {
+        var ptReady2d = h('svg', {
           viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img',
           'aria-label': __alloT('stem.paperTrail.readiness_aria', 'PaperTrail readiness progress across documents, decoded fields, pressure scenarios, and work rights'),
           style: { display: 'block', maxWidth: 680, height: 'auto' }
@@ -3055,6 +3900,29 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
             );
           })
         );
+        if (!(window.StemLab && window.StemLab.StudyStage)) return ptReady2d;
+        var ptModel = {
+          sig: [bars.map(function (b) { return b.val; }).join('|'), isContrast ? 1 : 0].join('~'),
+          hc: isContrast,
+          bars: bars.map(function (b) { return { label: b.label, val: b.val, pct: b.pct }; })
+        };
+        var ptCap = '3D archival readiness deck across documents, decoded fields, pressure shields, and work rights (drag to orbit).';
+        var ptLeg = [
+          { color: isContrast ? '#00ffff' : '#d97706', label: __alloT('stem.paperTrail.study_leg_docs', 'Documents & fields') },
+          { color: isContrast ? '#00ff00' : '#10b981', label: __alloT('stem.paperTrail.study_leg_shield', 'Pressure shields') },
+          { color: isContrast ? '#ff4dff' : '#f43f5e', label: __alloT('stem.paperTrail.study_leg_work', 'Work rights') }
+        ];
+        return h('div', { style: { width: '100%', minWidth: 0 } },
+          h(window.StemLab.StudyStage, {
+            React: React, t: __alloT, name: 'papertrail', compareColumns: 420,
+            cfg: PT_READY_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+            editorLabel: __alloT('stem.paperTrail.study_2d', '2D meters'),
+            title: __alloT('stem.paperTrail.study_views', 'Readiness views'),
+            views: [
+              { label: __alloT('stem.paperTrail.study_3d', '3D readiness deck'), description: ptCap, caption: ptCap, legend: ptLeg, model: ptModel },
+              { label: __alloT('stem.paperTrail.study_compare', 'Compare'), paired: true, description: ptCap, caption: ptCap, legend: ptLeg, model: ptModel }
+            ]
+          }, ptReady2d));
       }
 
       // Visual SVG: Decorative Archival Document Provenance Blueprint for `doc` view
@@ -3295,27 +4163,38 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
             )
           ),
 
-          // Quick-Start Guided Chips
-          h('div', {
+          // Quick-Start Guided Chips (progressive disclosure)
+          h('details', {
+            'data-papertrail-quick-start': 'true',
             className: 'allo-pt-surface',
             style: {
-              display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
               padding: '10px 12px', borderRadius: 12, marginBottom: 14,
               background: pal.panelAlt, border: '1px solid ' + pal.borderSoft
             }
           },
-            h('span', { style: { fontSize: 11, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', color: pal.accent } },
-              __alloT('stem.paperTrail.quick_start', 'Quick Start:')),
-            starters.map(function(starter, i) {
-              return h('button', {
-                key: i, type: 'button', onClick: starter.action,
-                className: 'allo-pt-surface',
-                style: {
-                  fontSize: 12, fontWeight: 700, padding: '6px 10px', borderRadius: 999, minHeight: 32,
-                  background: pal.panel, border: '1px solid ' + pal.border, color: pal.textStrong, cursor: 'pointer'
-                }
-              }, starter.label + ' →');
-            })
+            h('summary', {
+              style: { cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 11, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', color: pal.accent }
+            },
+              h('span', null, '⚡ ' + __alloT('stem.paperTrail.quick_start', 'Quick Start') + ' (' + starters.length + ' guided paths)'),
+              h('span', { style: { fontWeight: 700, textTransform: 'none', color: pal.muted } }, '▾')
+            ),
+            h('div', {
+              style: {
+                display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
+                marginTop: 8, paddingTop: 8, borderTop: '1px solid ' + pal.borderSoft
+              }
+            },
+              starters.map(function(starter, i) {
+                return h('button', {
+                  key: i, type: 'button', onClick: starter.action,
+                  className: 'allo-pt-surface',
+                  style: {
+                    fontSize: 12, fontWeight: 700, padding: '6px 10px', borderRadius: 999, minHeight: 32,
+                    background: pal.panel, border: '1px solid ' + pal.border, color: pal.textStrong, cursor: 'pointer'
+                  }
+                }, starter.label + ' →');
+              })
+            )
           ),
 
           // Document Library Cards
@@ -3400,7 +4279,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
               h('div', { style: { fontSize: 12, lineHeight: 1.45, color: pal.muted, marginBottom: 8 } }, __alloT('stem.paperTrail.work_sub', 'What replaces your school plan after graduation, how to ask for what you need, and whether to disclose at all.')),
               h('div', { style: { fontSize: 11, fontWeight: 800, color: pal.accent } }, workDoneCount + '/' + WORK_SCENARIOS.length + ' ' + __alloT('stem.paperTrail.cases_considered', 'cases considered'))
             )
-          )
+          ),
+          h(PaperTrailBudgetRiskCanvas, {
+            React: React,
+            t: ctx.t,
+            isDark: isDark,
+            isContrast: isContrast,
+            reduceMotion: reduceMotion,
+            announceToSR: announceToSR
+          })
           )
         );
       }

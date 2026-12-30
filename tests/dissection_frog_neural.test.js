@@ -132,7 +132,7 @@ function fixture(overrides = {}, matrix) {
 }
 function actualTorso(W, H) {
   const ctx = new Context(), start = source.indexOf('var traceFrogTorso = function traceFrogTorso()'),
-    end = source.indexOf('function drawFrogLimbChain', start);
+    end = source.indexOf('// Dorsolateral folds, chromatophores', start);
   if (start < 0 || end <= start) throw Error('Missing actual frog head/torso');
   new Function('ctx', 'W', 'H', 'cx', 'cy', 'frogBreath', source.slice(start, end) + ';traceFrogTorso();')(ctx, W, H, W * .5, H * .45, 1);
   return ctx.path;
@@ -143,21 +143,25 @@ function nativeNeuralBlock() {
   if (start < 0 || end <= start) throw Error('Missing actual native frog nervous layer');
   return source.slice(start, end + '\n                }'.length);
 }
-function actualLaterRoutes(W, H) {
-  const ctx = new Context(), block = nativeNeuralBlock(), start = block.indexOf('ctx.beginPath();ctx.moveTo(cx+side*W*0.027'),
-    opticEnd = block.indexOf('});', start) + 3, cord = block.indexOf('ctx.beginPath();ctx.moveTo(cx,cy-H*0.255)', opticEnd),
-    end = block.lastIndexOf('ctx.restore();');
-  if (start < 0 || opticEnd <= start || cord < opticEnd || end <= cord) throw Error('Actual neural route extraction changed');
-  new Function('ctx', 'W', 'H', 'cx', 'cy', '[-1,1].forEach(function(side){' + block.slice(start, opticEnd) + block.slice(cord, end))(ctx, W, H, W * .5, H * .45);
-  return paints(ctx).map(e => ({ ...e, paths: samplePath(e.path) }));
+function literal(name) {
+  const start = source.indexOf('var ' + name + ' = {'), end = source.indexOf('\n  };', start);
+  if (start < 0 || end <= start) throw Error('Missing production palette: ' + name);
+  return new Function('return ' + source.slice(source.indexOf('{', start), end + 4))();
+}
+function paintedNerves(W, H) {
+  const ctx = new Context(), palette = literal('DISSECTION_DEEP_PALETTE');
+  production('paintFrogNervousLayer')(production('createDissectionDeepBrush', {
+    DISSECTION_DEEP_PALETTE: palette, DISSECTION_DEEP_FLAT: literal('DISSECTION_DEEP_FLAT') })(ctx, { width: W, height: H, detailed: true, view: 'dorsal' }));
+  const fills = paints(ctx).filter(e => e.operation === 'fill' && e.fill === palette.nerve.base).map(e => samplePath(e.path)[0]);
+  return { ctx, fills };
 }
 function painted(id) { return production('paintedSmallStructurePoint', { spec: { bodyShape: 'frog' }, frogNeuralGeometry: geometry })({ id }); }
 function runNativeLayer(W, H, { detail = true, accessible = false, highContrast = false } = {}) {
-  const ctx = new Context(), draw = vi.fn(), bindings = { ctx, W, H, cx: W * .5, cy: H * .45,
-    activeLayer: 'nervous', frogAccessible: accessible, highContrastEnabled: highContrast, sceneDetail: detail,
+  const ctx = new Context(), order = [], deep = vi.fn(() => order.push('nerves')), draw = vi.fn(() => order.push('brain:' + ctx.globalAlpha)), bindings = { ctx, W, H, cx: W * .5, cy: H * .45,
+    activeLayer: 'nervous', frogAccessible: accessible, highContrastEnabled: highContrast, sceneDetail: detail, paintCurrentDeepLayer: deep,
     lightDirection: 'left', paintCurrentOrganContact: () => {}, finishCurrentTissuePath: () => {}, drawFrogNeuralComplex: draw };
   new Function(...Object.keys(bindings), nativeNeuralBlock())(...Object.values(bindings));
-  return { ctx, draw };
+  return { ctx, draw, deep, order };
 }
 
 describe('registered intact frog dorsal brain anatomy', () => {
@@ -202,16 +206,14 @@ describe('registered intact frog dorsal brain anatomy', () => {
     const broad = atY(.170), medulla = atY(.197); expect(Math.max(...medulla) - Math.min(...medulla)).toBeLessThan((Math.max(...broad) - Math.min(...broad)) / 4);
   });
 
-  it.each(dimensions)('keeps brain and optic sample patches visible after all actual later native nerves at %s by %s', (W, H) => {
+  it.each(dimensions)('keeps brain and optic sample patches on their own clear tissue at %s by %s', (W, H) => {
     const g = geometry(W, H), body = samplePath(tracePath(g.body, W, H)), optic = samplePath(tracePath(g.regions.find(p => p.id === 'optic-right').region, W, H));
-    const routes = actualLaterRoutes(W, H); expect(routes).toHaveLength(16); expect(routes.every(e => e.operation === 'stroke')).toBe(true);
     for (const [target, own, minimum] of [[g.target, body, 12], [g.opticTarget, optic, 5.3]]) {
       const point = { x: target.x * W, y: target.y * H };
       expect(contains(point, own[0])).toBe(true); expect(distance(point, own) - .55 / 2).toBeGreaterThan(minimum);
       // A complete 3x3 specimen-pixel patch, rather than only an exact mathematical point.
       for (const dx of [-.5, 0, .5]) for (const dy of [-.5, 0, .5]) {
         const p = { x: point.x + dx, y: point.y + dy }; expect(contains(p, own[0])).toBe(true);
-        for (const route of routes) expect(distance(p, route.paths) - route.width / 2).toBeGreaterThan(5);
       }
     }
     const brain = { x: g.target.x * W, y: g.target.y * H };
@@ -223,15 +225,15 @@ describe('registered intact frog dorsal brain anatomy', () => {
   });
 
   it.each(dimensions)('preserves cranial/spinal neighbors and the actual medulla-to-cord connection at %s by %s', (W, H) => {
-    const g = geometry(W, H), body = samplePath(tracePath(g.body, W, H)), routes = actualLaterRoutes(W, H),
+    const g = geometry(W, H), body = samplePath(tracePath(g.body, W, H)), { fills } = paintedNerves(W, H),
       junction = { x: g.cordJunction.x * W, y: g.cordJunction.y * H };
     for (const [id, target] of Object.entries(g.nerveTargets)) {
       const point = { x: target.x * W, y: target.y * H };
       expect(contains(point, body[0]), id).toBe(false); expect(distance(point, body), id).toBeGreaterThan(7);
-      expect(Math.max(...routes.map(e => e.width / 2 - distance(point, e.paths))), id).toBeGreaterThan(.49);
+      expect(fills.some(nerve => contains(point, nerve)), id + ' sits on a painted nerve').toBe(true);
       expect(painted(id)).toEqual(target);
     }
-    expect(contains(junction, body[0])).toBe(true); expect(distance(junction, routes[2].paths)).toBeLessThan(1e-9);
+    expect(contains(junction, body[0])).toBe(true); expect(fills.some(nerve => contains(junction, nerve)), 'the cord continues from the medulla').toBe(true);
   });
 
   it('returns fresh deterministic anatomy and guards unusable dimensions before touching canvas state', () => {
@@ -242,21 +244,6 @@ describe('registered intact frog dorsal brain anatomy', () => {
       [r.start, ...r.curves.flat()].every(p => Number.isFinite(p.x) && Number.isFinite(p.y)))).toBe(true);
     const ctx = new Context(); for (const r of [null, {}, { start: {} }]) expect(trace(ctx, r, 500, 600)).toBe(false);
     expect(trace(null, saved.body, 500, 600)).toBe(false); expect(ctx.path).toEqual([]); expect(ctx.events).toEqual([]);
-  });
-
-  it('derives cranial, brachial and sciatic anchors from the actual line, quadratic and cubic courses', () => {
-    const W = 500, H = 600, routes = actualLaterRoutes(W, H), g = geometry(W, H);
-    function evaluate(path, t) {
-      const a = path[0].slice(1), command = path[1], c = command.slice(1), u = 1 - t;
-      if (command[0] === 'lineTo') return [u * a[0] + t * c[0], u * a[1] + t * c[1]];
-      if (command[0] === 'quadraticCurveTo') return [u * u * a[0] + 2 * u * t * c[0] + t * t * c[2], u * u * a[1] + 2 * u * t * c[1] + t * t * c[3]];
-      return [u ** 3 * a[0] + 3 * u * u * t * c[0] + 3 * u * t * t * c[2] + t ** 3 * c[4],
-        u ** 3 * a[1] + 3 * u * u * t * c[1] + 3 * u * t * t * c[3] + t ** 3 * c[5]];
-    }
-    for (const [id, index, t, command] of [['cranial_n', 1, .65, 'lineTo'], ['brachial_n', 13, .65, 'quadraticCurveTo'], ['sciatic_n', 12, .55, 'bezierCurveTo']]) {
-      const path = routes[index].path; expect(path[1][0]).toBe(command); const expected = evaluate(path, t);
-      expect(g.nerveTargets[id].x * W).toBeCloseTo(expected[0], 10); expect(g.nerveTargets[id].y * H).toBeCloseTo(expected[1], 10);
-    }
   });
 
   it('binds both painted anchors before generic jitter/view offsets in every teaching mode', () => {
@@ -354,35 +341,30 @@ describe('smooth bounded neural surface rendering', () => {
 });
 
 describe('actual frog nervous layer integration', () => {
-  it.each(dimensions)('uses the authored helper, correct alpha/detail gate, and unchanged later routes at %s by %s', (W, H) => {
+  it.each(dimensions)('paints the nerves first, then the intact brain with the correct alpha and detail gate at %s by %s', (W, H) => {
     for (const [settings, expected] of [[{}, true], [{ detail: false }, false], [{ accessible: true }, false], [{ highContrast: true }, false]]) {
-      const { ctx, draw } = runNativeLayer(W, H, settings); expect(draw).toHaveBeenCalledTimes(1);
+      const { ctx, draw, deep, order } = runNativeLayer(W, H, settings); expect(draw).toHaveBeenCalledTimes(1);
+      expect(deep).toHaveBeenCalledExactlyOnceWith('nervous'); expect(order).toEqual(['nerves', 'brain:' + (settings.accessible ? .98 : .96)]);
       const [target, options] = draw.mock.calls[0]; expect(target).toBe(ctx);
       expect(options).toMatchObject({ width: W, height: H, detailed: expected, lightDirection: 'left' });
       expect(typeof options.contact).toBe('function'); expect(typeof options.finish).toBe('function');
-      const expectedRoutes = actualLaterRoutes(W, H), actual = paints(ctx); expect(actual).toHaveLength(16);
-      actual.forEach((e, i) => { expect(e.path).toEqual(expectedRoutes[i].path); expect(e.width).toBe(expectedRoutes[i].width); expect(e.alpha).toBe(settings.accessible ? .92 : .76); });
       expect(ctx.stack).toEqual([]);
     }
   });
 
-  it('retains the continuous cord, paired radial branches and distinct limb-nerve courses behind their registered targets', () => {
-    const W = 500, H = 600, routes = actualLaterRoutes(W, H), g = geometry();
-    expect(routes.map(e => e.path.filter(op => op[0] !== 'moveTo').map(op => op[0]))).toEqual([
-      ['lineTo'], ['lineTo'], ['lineTo'], ...Array.from({ length: 9 }, () => ['lineTo', 'lineTo']),
-      ['bezierCurveTo'], ['quadraticCurveTo'], ['bezierCurveTo'], ['quadraticCurveTo']
-    ]);
-    expect(routes[2].path[0]).toEqual(['moveTo', g.cordJunction.x * W, g.cordJunction.y * H]);
-    expect(routes[2].width).toBeGreaterThan(routes[0].width);
-    const radial = routes.slice(3, 12);
-    radial.forEach((e, i) => {
-      const [leftStart, leftEnd, rightStart, rightEnd] = e.path;
-      expect(leftStart).toEqual(rightStart); expect(leftStart[1]).toBe(g.cordJunction.x * W);
-      expect(leftEnd[1] + rightEnd[1]).toBeCloseTo(W, 10); expect(leftEnd[2]).toBe(rightEnd[2]);
-      if (i) expect(leftStart[2]).toBeGreaterThan(radial[i - 1].path[0][2]);
-      expect(e.width).toBeLessThan(routes[0].width);
-    });
-    expect(nativeNeuralBlock().indexOf('drawFrogNeuralComplex')).toBeLessThan(nativeNeuralBlock().indexOf('ctx.moveTo(cx+side*W*0.027'));
+  it('paints mirrored spinal nerves, their ganglia, both limb trunks and one tapering cord', () => {
+    const W = 500, H = 600, { ctx, fills } = paintedNerves(W, H), cord = fills.at(-1), sides = fills.slice(0, -1);
+    expect(ctx.stack).toEqual([]); expect(sides.length % 2).toBe(0); expect(sides.length).toBeGreaterThan(40);
+    const box = points => [Math.min(...points.map(p => p.x)), Math.max(...points.map(p => p.x)), Math.min(...points.map(p => p.y)), Math.max(...points.map(p => p.y))];
+    const half = sides.length / 2;
+    for (let i = 0; i < half; i++) {
+      const [a, b, top, bottom] = box(sides[i]), [c, d, otherTop, otherBottom] = box(sides[half + i]);
+      expect(a + d).toBeCloseTo(W, 6); expect(b + c).toBeCloseTo(W, 6); expect(top).toBeCloseTo(otherTop, 6); expect(bottom).toBeCloseTo(otherBottom, 6);
+    }
+    const widthAt = y => { const near = cord.filter(p => Math.abs(p.y - y * H) < 8).map(p => p.x); return Math.max(...near) - Math.min(...near); };
+    expect(widthAt(.318)).toBeGreaterThan(widthAt(.40)); expect(widthAt(.471)).toBeGreaterThan(widthAt(.40)); expect(widthAt(.62)).toBeLessThan(widthAt(.40));
+    const on = (x, y) => fills.some(nerve => contains({ x: x * W, y: y * H }, nerve));
+    expect(on(.5, .44)).toBe(true); expect(sides.some(nerve => box(nerve)[3] > .79 * H), 'the sciatic course reaches the foot').toBe(true);
   });
 
   it('keeps production and the desktop mirror identical', () => {

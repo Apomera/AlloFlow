@@ -384,6 +384,29 @@
     { id: 'st_sel_calm', source: 'sel', activity: 'sel_calm_toolkit', starterId: 'sel_calm_reset_cards', domain: 'Focus & UDL', gradeBand: 'Grades K-12', label: 'Private Calm Reset Cards', summary: 'Optional private breathing, grounding, and stretch cards between tasks.', defaultMaxItems: 0 },
     { id: 'st_sel_udl_reflect', source: 'sel', activity: 'sel_udl_reflect', starterId: 'sel_udl_goal_check', domain: 'Focus & UDL', gradeBand: 'Grades 3-12', label: 'Private UDL Reflection & Goal Check', summary: 'Wrap up by choosing which learning supports helped most (notes private by default).', defaultMaxItems: 0 },
     { id: 'st_sel_task_chunks', source: 'sel', activity: 'sel_task_chunks', starterId: 'sel_task_chunks_routine', domain: 'Focus & UDL', gradeBand: 'Grades 3-12', label: 'Task Chunks & Step Breakdown', summary: 'Break a bigger assignment into calm, manageable steps with self-paced check-ins.', defaultMaxItems: 0 },
+    { id: 'st_morph_bridge_vccv', source: 'morphology', activity: 'morph_meaning', starterId: 'morph_z1_vccv', domain: 'Word Study', gradeBand: 'Grades 6-12', label: 'Word Study · Closed Syllables (VCCV)', summary: 'Divide multisyllabic words and deduce meanings in high school context sentences.', defaultMaxItems: 4 },
+    { id: 'st_morph_builder_affix', source: 'morphology', activity: 'morph_meaning', starterId: 'morph_z2_prefixes', domain: 'Word Study', gradeBand: 'Grades 6-12', label: 'Word Study · Academic Prefixes & Roots', summary: 'Peel academic prefixes (contra-, inter-, sub-, trans-) and unlock word meaning.', defaultMaxItems: 4 },
+    { id: 'st_morph_adv_roots', source: 'morphology', activity: 'morph_meaning', starterId: 'morph_z3_assimilated', domain: 'Word Study', gradeBand: 'Grades 9-12', label: 'Word Study · Prefixes & Latin Roots', summary: 'Decode high school words with chameleon prefixes (ir-, il-, im-, col-, ac-) and Latin roots.', defaultMaxItems: 4 },
+    { id: 'st_gram_bridge_complete', source: 'grammar', activity: 'gram_choice', starterId: 'gram_z1_complete', domain: 'Grammar & Syntax', gradeBand: 'Grades 6-12', label: 'Grammar · Complete Sentences & Run-Ons', summary: 'Spot and fix incomplete sentences and run-ons with Grammar Rule Cards.', defaultMaxItems: 4 },
+    { id: 'st_gram_builder_subord', source: 'grammar', activity: 'gram_clause_build', starterId: 'gram_z2_subord', domain: 'Grammar & Syntax', gradeBand: 'Grades 6-12', label: 'Grammar · Subordinating Clauses', summary: 'Build nuanced complex sentences using although, whereas, unless, and since.', defaultMaxItems: 4 },
+    { id: 'st_gram_adv_parallel', source: 'grammar', activity: 'gram_choice', starterId: 'gram_z3_parallel', domain: 'Grammar & Syntax', gradeBand: 'Grades 9-12', label: 'Grammar · Parallel Structure & Syntax', summary: 'Balance lists, correlative pairs, and academic comparisons cleanly.', defaultMaxItems: 4 },
+    { id: 'st_comp_hilo_first_shift', source: 'comprehension', activity: 'comp_passage_item', starterId: 'comp_hilo_first_shift', domain: 'Comprehension', gradeBand: 'Grades 6-12', label: 'Guided Reading · First Shift (Hi-Lo)', summary: 'Split-pane informational reading with click-a-sentence evidence and Look Back hints.', defaultMaxItems: 5 },
+    { id: 'st_comp_hs_urban_canopy', source: 'comprehension', activity: 'comp_passage_item', starterId: 'comp_hs_urban_canopy', domain: 'Comprehension', gradeBand: 'Grades 9-12', label: 'Guided Reading · Urban Tree Canopies', summary: 'Grade-level science reading with evidence selection, inference, and Look Back hints.', defaultMaxItems: 5 },
+    { id: 'st_comp_arg_solar', source: 'comprehension', activity: 'comp_passage_item', starterId: 'comp_arg_hs_community_solar', domain: 'Comprehension', gradeBand: 'Grades 9-12', label: 'Guided Reading · Paired Solar Arguments', summary: 'Evaluate opposing claims, click text evidence, and synthesize two viewpoints.', defaultMaxItems: 5 },
+    { id: 'st_math_visual_routine_g35', source: 'mathPlacement', activity: 'math_visual_routine', starterId: 'elem_visual_routines_g35', domain: 'Visual Math Lessons', gradeBand: 'Grades 3-5', label: 'Visual Math Lesson Routine', summary: 'Notice-and-wonder visual models for place value, fractions, area, and bar comparisons.', defaultMaxItems: 0 },
+    { id: 'st_math_elem_multidigit_g35', source: 'mathPlacement', activity: 'math_visual_practice', starterId: 'elem_multidigit_fractions_g35', domain: 'Math Practice', gradeBand: 'Grades 3-5', label: 'Multi-Digit & Fraction Strategy Practice', summary: 'Partial products, area-model multiplication, division remainders, and equivalent fractions.', defaultMaxItems: 0 },
+    { id: 'st_math_placement_g612', source: 'mathPlacement', activity: 'math_placement_item', starterId: 'hs_math_placement', domain: 'Math Placement', gradeBand: 'Grades 6-12', label: '3-Strand Math Practice-Track Check (24 items)', summary: 'Informal 3-strand diagnostic check across Rational Numbers, Algebra, and Linear/Geometry/Data.', defaultMaxItems: 0 },
+    { id: 'st_math_ms_integers', source: 'mathPlacement', activity: 'math_visual_practice', starterId: 'ms_integers_order_ops', domain: 'Secondary Math', gradeBand: 'Grades 6-8', label: 'Signed Integers & Order of Operations', summary: 'Add, subtract, multiply, and divide signed integers and apply order of operations.', defaultMaxItems: 0 },
+    { id: 'st_math_ms_rational_pct', source: 'mathPlacement', activity: 'math_visual_practice', starterId: 'ms_rational_percents', domain: 'Secondary Math', gradeBand: 'Grades 6-8', label: 'Rational Operations & Benchmark Percents', summary: 'Compute with signed fractions, decimals, and percent discounts or markups.', defaultMaxItems: 0 },
+    { id: 'st_math_ms_ratios', source: 'mathPlacement', activity: 'math_visual_practice', starterId: 'ms_ratios_proportions', domain: 'Secondary Math', gradeBand: 'Grades 6-8', label: 'Ratios, Unit Rates & Proportions', summary: 'Compare unit rates, scale recipes and maps, and solve proportional problems.', defaultMaxItems: 0 },
+    { id: 'st_math_ms_equations', source: 'mathPlacement', activity: 'math_visual_practice', starterId: 'ms_linear_equations', domain: 'Secondary Math', gradeBand: 'Grades 6-12', label: 'Linear Equations, Distribution & Inequalities', summary: 'Solve 1-step, 2-step, distributive, variables-on-both-sides equations and inequalities.', defaultMaxItems: 0 },
+    { id: 'st_math_ms_geo_slope', source: 'mathPlacement', activity: 'math_visual_practice', starterId: 'ms_geometry_slope_data', domain: 'Secondary Math', gradeBand: 'Grades 6-12', label: 'Linear Slope, Geometry & Data Reasoning', summary: 'Calculate slope, surface area, volume, angle relationships, median, and IQR.', defaultMaxItems: 0 },
+    { id: 'st_math_sec_rat_bridge', source: 'mathSecondary', activity: 'math_sec_rational', starterId: 'ms_rat_u1', domain: 'Secondary Math', gradeBand: 'Grades 6-12', label: 'Interactive Signed Integers & Number Line', summary: 'Add and subtract signed integers on a visual number line with 3-stage adaptive rescue.', defaultMaxItems: 0 },
+    { id: 'st_math_sec_rat_builder', source: 'mathSecondary', activity: 'math_sec_rational', starterId: 'ms_rat_u6', domain: 'Secondary Math', gradeBand: 'Grades 6-12', label: 'Interactive Order of Operations Step Evaluator', summary: 'Pick the first valid operation step and evaluate multi-step expressions with adaptive rescue.', defaultMaxItems: 0 },
+    { id: 'st_math_sec_alg_builder', source: 'mathSecondary', activity: 'math_sec_algebra', starterId: 'ms_alg_u5', domain: 'Secondary Math', gradeBand: 'Grades 6-12', label: 'Interactive 2-Step Equation Solver', summary: 'Solve 1- and 2-step equations line by line with inverse operations on both sides.', defaultMaxItems: 0 },
+    { id: 'st_math_sec_alg_stretch', source: 'mathSecondary', activity: 'math_sec_algebra', starterId: 'ms_alg_u7', domain: 'Secondary Math', gradeBand: 'Grades 6-12', label: 'Interactive Inequality Ray Plotter', summary: 'Solve 1- and 2-step inequalities, flip negative signs, and plot open/closed rays.', defaultMaxItems: 0 },
+    { id: 'st_math_sec_geo_builder', source: 'mathSecondary', activity: 'math_sec_geometry', starterId: 'ms_geo_u2', domain: 'Secondary Math', gradeBand: 'Grades 6-12', label: 'Interactive Rise/Run Slope Triangle', summary: 'Find slope from coordinate graphs and two points with rise-over-run scaffolding.', defaultMaxItems: 0 },
+    { id: 'st_math_sec_geo_stretch', source: 'mathSecondary', activity: 'math_sec_geometry', starterId: 'ms_geo_u8', domain: 'Secondary Math', gradeBand: 'Grades 6-12', label: 'Interactive Dot-Plot & Box-Plot Data Explorer', summary: 'Sort data sets and compute median, mean, and IQR using visual plots.', defaultMaxItems: 0 },
   ];
 
   // 7 Curated Cross-Curricular Starter Unit Arcs spanning Grades 2-12 and Transition.
@@ -596,6 +619,62 @@
     },
   ];
 
+  // Structured Grades 3-5, 6-8, and 9-12 Math Unit Playlists (kept separate from STARTER_ARCS to preserve its 12-item pin).
+  var MATH_STARTER_ARCS = [
+    {
+      id: 'arc_math_fluency_routines_g35',
+      gradeBand: 'Grades 3-5',
+      subject: 'Math Fluency & Visual Routines',
+      name: 'Grades 3-5 Visual Routines, Multi-Digit & Area Model Arc',
+      title: 'Visual Math Routines & Multi-Digit Unit',
+      summary: 'Start with a notice-and-wonder visual routine, practice partial-product multiplication and fractions, build area models, and reflect on helpful supports.',
+      adaptiveScaffold: true,
+      stageIds: ['st_math_visual_routine_g35', 'st_math_elem_multidigit_g35', 'st_manip_area_model_g4', 'st_sel_udl_reflect'],
+      suggestedGlossary: {
+        Product: { es: 'Producto', ar: '\u062d\u0627\u0635\u0644 \u0627\u0644\u0636\u0631\u0628' },
+        Quotient: { es: 'Cociente', ar: '\u062e\u0627\u0631\u062c \u0627\u0644\u0642\u0633\u0645\u0629' },
+        Fraction: { es: 'Fracci\u00f3n', ar: '\u0643\u0633\u0631' },
+        Equivalent: { es: 'Equivalente', ar: '\u0645\u062a\u0643\u0627\u0641\u0626' },
+      },
+    },
+    {
+      id: 'arc_math_rational_algebra_g68',
+      gradeBand: 'Grades 6-8',
+      subject: 'Middle Grades Math',
+      name: 'Grades 6-8 Integers, Ratios & Linear Equations Arc',
+      title: 'Middle Grades Rational & Algebra Unit',
+      summary: 'Combine signed integer operations, proportional unit rates, and 1- to 2-step equation solving with worked models and UDL reflection.',
+      adaptiveScaffold: true,
+      stageIds: ['st_math_ms_integers', 'st_math_ms_ratios', 'st_math_ms_equations', 'st_sel_udl_reflect'],
+      suggestedGlossary: {
+        Integer: { es: 'Entero', ar: '\u0639\u062f\u062f \u0635\u062d\u064a\u062d' },
+        Ratio: { es: 'Raz\u00f3n', ar: '\u0646\u0633\u0628\u0629' },
+        Equation: { es: 'Ecuaci\u00f3n', ar: '\u0645\u0639\u0627\u062f\u0644\u0629' },
+        Variable: { es: 'Variable', ar: '\u0645\u062a\u063a\u064a\u0631' },
+      },
+    },
+    {
+      id: 'arc_math_linear_geo_data_g912',
+      gradeBand: 'Grades 9-12',
+      subject: 'High School Math Foundations',
+      name: 'Grades 9-12 Percents, Multi-Step Equations & Slope/Data Arc',
+      title: 'High School Algebra, Slope & Data Unit',
+      summary: 'Connect rational percents and markups, multi-step equations with variables on both sides, and linear slope, geometry, and data reasoning.',
+      adaptiveScaffold: true,
+      stageIds: ['st_math_ms_rational_pct', 'st_math_ms_equations', 'st_math_ms_geo_slope', 'st_sel_udl_reflect'],
+      suggestedGlossary: {
+        Slope: { es: 'Pendiente', ar: '\u0627\u0644\u0645\u064a\u0644' },
+        Inequality: { es: 'Desigualdad', ar: '\u0645\u062a\u0628\u0627\u064a\u0646\u0629' },
+        Percent: { es: 'Porcentaje', ar: '\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629' },
+        Median: { es: 'Mediana', ar: '\u0627\u0644\u0648\u0633\u064a\u0637' },
+      },
+    },
+  ];
+
+  function allStarterArcs() {
+    return STARTER_ARCS.concat(MATH_STARTER_ARCS);
+  }
+
   function stageById(id) {
     for (var i = 0; i < STAGE_CATALOG.length; i++) {
       if (STAGE_CATALOG[i].id === id) return STAGE_CATALOG[i];
@@ -606,6 +685,9 @@
   function arcById(id) {
     for (var i = 0; i < STARTER_ARCS.length; i++) {
       if (STARTER_ARCS[i].id === id) return STARTER_ARCS[i];
+    }
+    for (var j = 0; j < MATH_STARTER_ARCS.length; j++) {
+      if (MATH_STARTER_ARCS[j].id === id) return MATH_STARTER_ARCS[j];
     }
     return null;
   }
@@ -621,6 +703,11 @@
       lifeSkills: g.lifeSkills || root.AlloPacketLifeSkills || null,
       sel: g.sel || root.AlloPacketSel || null,
       aac: g.aac || root.AlloPacketAac || null,
+      morphology: g.morphology || root.AlloPacketMorphology || (typeof require === 'function' ? (function () { try { return require('./packet_morphology_builder.js'); } catch (_) { return null; } })() : null),
+      comprehension: g.comprehension || root.AlloPacketComprehension || (typeof require === 'function' ? (function () { try { return require('./packet_comprehension_builder.js'); } catch (_) { return null; } })() : null),
+      grammar: g.grammar || root.AlloPacketGrammar || (typeof require === 'function' ? (function () { try { return require('./packet_grammar_builder.js'); } catch (_) { return null; } })() : null),
+      mathPlacement: g.mathPlacement || root.AlloPacketMathPlacement || (typeof require === 'function' ? (function () { try { return require('./packet_math_placement_builder.js'); } catch (_) { return null; } })() : null),
+      mathSecondary: g.mathSecondary || root.AlloPacketMathSecondary || (typeof require === 'function' ? (function () { try { return require('./packet_math_secondary_builder.js'); } catch (_) { return null; } })() : null),
     };
   }
 
@@ -670,11 +757,42 @@
     vocab_picture: { source: 'builtin', domain: 'Vocabulary', badge: 'Vocabulary', label: 'Vocabulary Pictures', summary: 'Connect vocabulary words with offline pictures.', defaultStarterId: '' },
     vocab_picture_word: { source: 'builtin', domain: 'Vocabulary', badge: 'Vocabulary', label: 'Picture to Word', summary: 'Choose the word that matches an offline picture.', defaultStarterId: '' },
     exit_ticket: { source: 'exitTicket', domain: 'Quick Check', badge: 'Quick Check', label: 'Offline Exit Ticket Quiz', summary: 'Answer auto-graded multiple-choice and short-response exit ticket questions.', defaultStarterId: '' },
+    morph_model: { source: 'morphology', domain: 'Word Study', badge: 'Word Study', label: 'Morphology Rule & Worked Model', summary: 'Preview the syllable or morpheme rule with a worked example before practice.', defaultStarterId: 'morph_z1_vccv' },
+    morph_peel: { source: 'morphology', domain: 'Word Study', badge: 'Word Study', label: 'Peel & Divide Words', summary: 'Divide multisyllabic words into syllables or morpheme parts.', defaultStarterId: 'morph_z1_vccv' },
+    morph_meaning: { source: 'morphology', domain: 'Word Study', badge: 'Word Study', label: 'Root-to-Meaning Deduction', summary: 'Use word parts and context sentences to deduce academic meanings.', defaultStarterId: 'morph_z2_prefixes' },
+    morph_build: { source: 'morphology', domain: 'Word Study', badge: 'Word Study', label: 'Build Academic Words', summary: 'Combine prefix, root, and suffix tiles to build academic words.', defaultStarterId: 'morph_z2_suffixes' },
+    morph_context: { source: 'morphology', domain: 'Word Study', badge: 'Word Study', label: 'Context Sentence Transfer', summary: 'Choose the exact multisyllabic word that fits a secondary academic sentence.', defaultStarterId: 'morph_z2_suffixes' },
+    morph_syllable_sort: { source: 'morphology', domain: 'Word Study', badge: 'Word Study', label: 'Pattern & Affix Sort', summary: 'Sort multisyllabic words by syllable division or affix pattern.', defaultStarterId: 'morph_z1_vcv' },
+    comp_model: { source: 'comprehension', domain: 'Comprehension', badge: 'Comprehension', label: 'Comprehension Strategy Model', summary: 'Preview the reading strategy and worked model before answering passage items.', defaultStarterId: 'comp_hs_urban_canopy' },
+    comp_passage_item: { source: 'comprehension', domain: 'Comprehension', badge: 'Comprehension', label: 'Guided Comprehension', summary: 'Split-pane passage reading with Look Back paragraph hints.', defaultStarterId: 'comp_hs_urban_canopy' },
+    comp_evidence_click: { source: 'comprehension', domain: 'Comprehension', badge: 'Comprehension', label: 'Text Evidence (Click a Sentence)', summary: 'Click the exact sentence in the passage that proves a claim.', defaultStarterId: 'comp_hs_urban_canopy' },
+    comp_organizer: { source: 'comprehension', domain: 'Comprehension', badge: 'Comprehension', label: 'Graphic Organizer', summary: 'Map key claims, causes, plot turns, or paired-text evidence into a structured organizer.', defaultStarterId: 'comp_hs_urban_canopy' },
+    comp_reflect: { source: 'comprehension', domain: 'Writing', badge: 'Writing', label: 'Written Synthesis', summary: 'Write a short text-based response using tiered scaffolds.', defaultStarterId: 'comp_hs_urban_canopy' },
+    gram_model: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Grammar Rule & Worked Model', summary: 'Preview the grammar rule with a worked example before editing sentences.', defaultStarterId: 'gram_z1_complete' },
+    gram_spot: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Spot & Fix Grammar', summary: 'Tap the grammar error in an academic sentence and pick the fix.', defaultStarterId: 'gram_z1_complete' },
+    gram_clause_build: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Clause & Connector Builder', summary: 'Slot exact conjunctions, punctuation, and parallel clauses.', defaultStarterId: 'gram_z2_bbs' },
+    gram_choice: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Academic Revision Choice', summary: 'Select the clearest, most concise, or parallel sentence revision.', defaultStarterId: 'gram_z3_combining' },
+    gram_sort: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Structure & Function Sort', summary: 'Classify academic sentences by structure or convention.', defaultStarterId: 'gram_z1_complete' },
+    gram_paragraph_edit: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Paragraph Editing', summary: 'Revise three connected syntax slots inside an academic paragraph.', defaultStarterId: 'gram_s2_z1_irreg_questions' },
+    gram_clause_tag: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Visual Clause Tagging', summary: 'Tag subjects, predicates, dependent clauses, and modifiers across sentence chunks.', defaultStarterId: 'gram_s2_z1_clause_foundations' },
+    math_placement_item: { source: 'mathPlacement', domain: 'Math Placement', badge: 'Math Placement', label: '3-Strand Math Practice-Track Check', summary: 'Informal 24-item math placement across Rational Numbers, Algebra, and Linear/Geometry/Data.', defaultStarterId: 'hs_math_placement' },
+    math_placement_summary: { source: 'mathPlacement', domain: 'Math Placement', badge: 'Math Placement', label: 'Per-Strand Math Track Card', summary: 'Diagnostic strand bars and independent Bridge, Builder, and Stretch starting tracks.', defaultStarterId: 'hs_math_placement' },
+    math_visual_practice: { source: 'mathPlacement', domain: 'Secondary Math', badge: 'Secondary Math', label: 'Math Strategy Practice', summary: 'Worked-example math practice across Grades 3-12 concepts.', defaultStarterId: 'ms_integers_order_ops' },
+    math_visual_routine: { source: 'mathPlacement', domain: 'Visual Math Lessons', badge: 'Visual Math Lessons', label: 'Visual Math Lesson Routine', summary: 'Notice-and-wonder visual models for place value, fractions, area, and comparisons.', defaultStarterId: 'elem_visual_routines_g35' },
+    math_sec_rational: { source: 'mathSecondary', domain: 'Secondary Math', badge: 'Secondary Math', label: 'Rational Numbers & Integers', summary: 'Interactive signed integers, rational operations, percents, and order of operations with 3-stage adaptive rescue.', defaultStarterId: 'ms_rat_u1' },
+    math_sec_algebra: { source: 'mathSecondary', domain: 'Secondary Math', badge: 'Secondary Math', label: 'Proportions, Expressions & Equations', summary: 'Interactive ratio tables, distributive area boxes, line-by-line equation solvers, and inequality ray plotters.', defaultStarterId: 'ms_alg_u5' },
+    math_sec_geometry: { source: 'mathSecondary', domain: 'Secondary Math', badge: 'Secondary Math', label: 'Linear, Geometry & Data Reasoning', summary: 'Interactive rise/run slope triangles, geometry & Pythagorean diagrams, and dot-plot/box-plot explorers.', defaultStarterId: 'ms_geo_u2' },
+    math_studio_worksheet: { source: 'builtin', domain: 'Math Studio', badge: 'Math Studio', label: 'Math Intervention Studio Worksheet', summary: 'Targeted visual math intervention items exported from Math Intervention Studio.', defaultStarterId: '' },
   };
 
   function resolveSourceForActivity(act) {
     if (act === 'concept_sort' || act === 'sequence_order' || act === 'tiered_writing' || act === 'choice_board') return 'choice';
     if (act === 'maze_reading') return 'maze';
+    if (act === 'morph_model' || /^morph_/.test(act)) return 'morphology';
+    if (act === 'comp_model' || act === 'comp_organizer' || /^comp_/.test(act)) return 'comprehension';
+    if (act === 'gram_model' || act === 'gram_paragraph_edit' || act === 'gram_clause_tag' || /^gram_/.test(act)) return 'grammar';
+    if (act === 'math_placement_item' || act === 'math_placement_summary' || act === 'math_visual_practice' || act === 'math_visual_routine') return 'mathPlacement';
+    if (act === 'math_sec_rational' || act === 'math_sec_algebra' || act === 'math_sec_geometry') return 'mathSecondary';
     if (/^manip_/.test(act)) return 'manipulatives';
     if (/^stem_/.test(act)) return 'stemLab';
     if (/^life_/.test(act)) return 'lifeSkills';
@@ -711,6 +829,11 @@
       lifeSkills: 'Life Skills',
       sel: 'Focus & UDL',
       aac: 'AAC Boards',
+      morphology: 'Word Study',
+      comprehension: 'Comprehension',
+      grammar: 'Grammar & Syntax',
+      mathPlacement: 'Secondary Math',
+      mathSecondary: 'Secondary Math',
       wordSounds: 'Word Sounds',
       builtin: 'Packet Activity',
     };
@@ -740,12 +863,189 @@
       : (cat && cat.defaultMaxItems ? cat.defaultMaxItems : 0);
 
     var items = null;
+    var stageMode = (spec && (spec.mode === 'probe' || spec.mode === 'check'))
+      ? spec.mode
+      : ((cat && (cat.mode === 'probe' || cat.mode === 'check')) ? cat.mode : undefined);
     var stretchItems = [];
+    var stretchActivity = '';
     var adapter = null;
     var extraCss = '';
     var extraLabels = null;
 
-    if (source === 'choice') {
+    var multiBlocks = null;
+    var multiTitles = null;
+
+    var resolvedUnitId = (spec && spec.unitId) ? String(spec.unitId).trim() : '';
+
+    if (source === 'morphology') {
+      if (!builders.morphology || !builders.morphology.ADAPTERS) {
+        throw new Error('Playlist stage "' + activity + '" requires AlloPacketMorphology.');
+      }
+      extraCss = builders.morphology.EXTRA_CSS || '';
+      if (Array.isArray(spec && spec.items) && spec.items.length) {
+        adapter = builders.morphology.ADAPTERS[activity];
+        items = clone(spec.items);
+      } else {
+        var mActs = Array.isArray(spec && spec.activities) && spec.activities.length
+          ? spec.activities.slice()
+          : ['morph_peel', 'morph_meaning', 'morph_build'];
+        var mLes = builders.morphology.buildLesson({
+          setId: starterId || 'morph_z1_vccv',
+          activities: mActs,
+          wordCount: Number(spec && spec.wordCount) || 6,
+          includeModel: !(spec && spec.includeModel === false),
+          includeTransferRecheck: !stageMode,
+          mode: stageMode || 'practice',
+        });
+        multiBlocks = clone(mLes.blocks).map(function (b) {
+          var lim = maxItems > 0 ? Math.min(b.items.length, Math.max(2, maxItems)) : Math.min(b.items.length, 3);
+          return { activity: b.activity, items: b.items.slice(0, lim) };
+        });
+        // Only offer unseen examples from the actual activity, never the
+        // introductory model, a transfer slot or a question already in the week.
+        var mMeanBlk = mLes.blocks.find(function (b) { return b.activity === 'morph_meaning'; });
+        var included = multiBlocks.find(function (b) { return b.activity === 'morph_meaning'; });
+        if (!stageMode && mMeanBlk && included) {
+          stretchActivity = 'morph_meaning';
+          stretchItems = clone(mMeanBlk.items.slice(included.items.length).filter(function (q) {
+            return !q.practice && !q.isTransferSlot;
+          // Keep one new word per stage. The last regular item in each
+          // published set is screened against the school reading samples.
+          }).slice(-1));
+        }
+        if (mLes.activityTitles && typeof mLes.activityTitles === 'object') multiTitles = clone(mLes.activityTitles);
+        items = multiBlocks[0].items;
+        activity = multiBlocks[0].activity;
+        adapter = builders.morphology.ADAPTERS[activity];
+        extraLabels = (adapter && adapter.labels) || null;
+      }
+    } else if (source === 'comprehension') {
+      if (!builders.comprehension || !builders.comprehension.ADAPTERS) {
+        throw new Error('Playlist stage "' + activity + '" requires AlloPacketComprehension.');
+      }
+      extraCss = builders.comprehension.EXTRA_CSS || '';
+      if (Array.isArray(spec && spec.items) && spec.items.length) {
+        adapter = builders.comprehension.ADAPTERS[activity];
+        extraLabels = (adapter && adapter.labels) || null;
+        items = clone(spec.items);
+      } else {
+        var cLes = builders.comprehension.buildLesson({
+          passageId: starterId || 'comp_hs_urban_canopy',
+          includeReflect: !!(spec && spec.includeReflect),
+          includeOrganizer: !(spec && spec.includeOrganizer === false),
+          maxItems: maxItems > 0 ? maxItems : 5,
+          mode: stageMode || 'practice',
+        });
+        multiBlocks = clone(cLes.blocks);
+        if (cLes.activityTitles && typeof cLes.activityTitles === 'object') multiTitles = clone(cLes.activityTitles);
+        items = multiBlocks[0].items;
+        activity = multiBlocks[0].activity;
+        adapter = builders.comprehension.ADAPTERS[activity];
+        extraLabels = (adapter && adapter.labels) || null;
+      }
+    } else if (source === 'grammar') {
+      if (!builders.grammar || !builders.grammar.ADAPTERS) {
+        throw new Error('Playlist stage "' + activity + '" requires AlloPacketGrammar.');
+      }
+      extraCss = builders.grammar.EXTRA_CSS || '';
+      if (Array.isArray(spec && spec.items) && spec.items.length) {
+        adapter = builders.grammar.ADAPTERS[activity];
+        extraLabels = (adapter && adapter.labels) || null;
+        items = clone(spec.items);
+      } else {
+        var gOpts = {
+          unitId: starterId || 'gram_z1_complete',
+          itemCount: maxItems > 0 ? maxItems : 6,
+          mode: stageMode || 'practice',
+        };
+        if (Array.isArray(spec && spec.formats) && spec.formats.length) {
+          gOpts.formats = spec.formats.slice();
+        }
+        var gLes = builders.grammar.buildLesson(gOpts);
+        multiBlocks = clone(gLes.blocks);
+        if (gLes.activityTitles && typeof gLes.activityTitles === 'object') multiTitles = clone(gLes.activityTitles);
+        if (!stageMode && gOpts.itemCount < 15) {
+          var gSeen = new Set();
+          gLes.blocks.forEach(function (b) { b.items.forEach(function (q) { gSeen.add(q.id); }); });
+          var more = builders.grammar.buildLesson(Object.assign({}, gOpts, {
+            itemCount: 15, includeModel: false, readAloud: false
+          })).blocks;
+          ['gram_choice', 'gram_clause_build', 'gram_spot'].some(function (kind) {
+            if (!multiBlocks.some(function (b) { return b.activity === kind; })) return false;
+            var reserve;
+            more.some(function (b) {
+              if (b.activity === kind) reserve = b.items.find(function (q) { return !q.practice && !gSeen.has(q.id); });
+              return !!reserve;
+            });
+            if (!reserve) return false;
+            stretchActivity = kind;
+            stretchItems = [clone(reserve)];
+            return true;
+          });
+        }
+        items = multiBlocks[0].items;
+        activity = multiBlocks[0].activity;
+        adapter = builders.grammar.ADAPTERS[activity];
+        extraLabels = (adapter && adapter.labels) || null;
+      }
+    } else if (source === 'mathPlacement') {
+      if (!builders.mathPlacement || !builders.mathPlacement.ADAPTERS) {
+        throw new Error('Playlist stage "' + activity + '" requires AlloPacketMathPlacement.');
+      }
+      extraCss = builders.mathPlacement.EXTRA_CSS || '';
+      if (Array.isArray(spec && spec.items) && spec.items.length) {
+        adapter = builders.mathPlacement.ADAPTERS[activity] || builders.mathPlacement.ADAPTERS.math_visual_practice;
+        extraLabels = (adapter && adapter.labels) || null;
+        items = clone(spec.items);
+      } else if (activity === 'math_placement_item' || activity === 'math_placement_summary') {
+        var mpLes = builders.mathPlacement.buildLesson({ title: label || '3-Strand Math Practice-Track Check' });
+        multiBlocks = clone(mpLes.blocks);
+        items = multiBlocks[0].items;
+        activity = multiBlocks[0].activity;
+        adapter = builders.mathPlacement.ADAPTERS[activity];
+        extraLabels = (adapter && adapter.labels) || null;
+      } else {
+        var mpAct = activity === 'math_visual_routine' ? 'math_visual_routine' : 'math_visual_practice';
+        var mpPrac = builders.mathPlacement.buildPracticeLesson({
+          moduleId: starterId || 'ms_integers_order_ops',
+          title: label,
+          maxItems: maxItems > 0 ? maxItems : 0,
+          activity: mpAct,
+        });
+        items = clone(mpPrac.blocks[0].items);
+        activity = mpAct;
+        adapter = builders.mathPlacement.ADAPTERS[activity] || builders.mathPlacement.ADAPTERS.math_visual_practice;
+        extraLabels = (adapter && adapter.labels) || null;
+      }
+    } else if (source === 'mathSecondary') {
+      if (!builders.mathSecondary || !builders.mathSecondary.ADAPTERS) {
+        throw new Error('Playlist stage "' + activity + '" requires AlloPacketMathSecondary.');
+      }
+      var mrCss = (root && root.AlloPacketMathRender && typeof root.AlloPacketMathRender.MATH_RENDER_CSS === 'string')
+        ? ('\n' + root.AlloPacketMathRender.MATH_RENDER_CSS)
+        : '';
+      extraCss = (builders.mathSecondary.EXTRA_CSS || '') + mrCss;
+      if (Array.isArray(spec && spec.items) && spec.items.length) {
+        adapter = builders.mathSecondary.ADAPTERS[activity] || builders.mathSecondary.ADAPTERS.math_sec_algebra;
+        extraLabels = (adapter && adapter.labels) || null;
+        items = clone(spec.items);
+      } else {
+        var msUnitId = (spec && spec.unitId) || starterId || (activity === 'math_sec_rational' ? 'ms_rat_u1' : (activity === 'math_sec_geometry' ? 'ms_geo_u2' : 'ms_alg_u5'));
+        resolvedUnitId = msUnitId;
+        var msLessonOpts = {
+          unitId: msUnitId,
+          title: label,
+          maxItems: maxItems > 0 ? maxItems : 0,
+          mode: (spec && (spec.mode === 'probe' || spec.mode === 'check')) ? 'probe' : 'practice',
+        };
+        if (spec && (spec.form === 'A' || spec.form === 'B')) msLessonOpts.form = spec.form;
+        var msLes = builders.mathSecondary.buildLesson(msLessonOpts);
+        items = clone(msLes.blocks[0].items);
+        activity = msLes.blocks[0].activity;
+        adapter = builders.mathSecondary.ADAPTERS[activity] || builders.mathSecondary.ADAPTERS.math_sec_algebra;
+        extraLabels = (adapter && adapter.labels) || null;
+      }
+    } else if (source === 'choice') {
       if (!builders.sortWrite || !builders.sortWrite.ADAPTERS || !builders.sortWrite.ADAPTERS[activity]) {
         throw new Error('Playlist stage "' + activity + '" requires AlloPacketSortWriteAdapters.');
       }
@@ -893,9 +1193,6 @@
       items = items.slice(0, maxItems);
     }
 
-    var stageMode = (spec && (spec.mode === 'probe' || spec.mode === 'check'))
-      ? spec.mode
-      : ((cat && (cat.mode === 'probe' || cat.mode === 'check')) ? cat.mode : undefined);
     if (stageMode === 'probe' || stageMode === 'check') {
       stretchItems = [];
       items.forEach(function (it) {
@@ -919,6 +1216,7 @@
       source: source,
       activity: activity,
       starterId: starterId,
+      unitId: resolvedUnitId || undefined,
       domain: domain,
       label: label || (adapter && adapter.title) || activity,
       summary: summary,
@@ -926,14 +1224,15 @@
       maxItems: maxItems,
       items: items,
       stretchItems: stretchItems,
+      stretchActivity: stretchActivity,
       adapter: adapter,
       extraCss: extraCss,
       extraLabels: extraLabels,
       importedPacket: !!(spec && spec.importedPacket),
-      blocks: (spec && Array.isArray(spec.blocks) && spec.blocks.length) ? clone(spec.blocks) : null,
+      blocks: multiBlocks || ((spec && Array.isArray(spec.blocks) && spec.blocks.length) ? clone(spec.blocks) : null),
       audio: (spec && spec.audio && typeof spec.audio === 'object') ? clone(spec.audio) : null,
       images: (spec && spec.images && typeof spec.images === 'object') ? clone(spec.images) : null,
-      activityTitles: (spec && spec.activityTitles && typeof spec.activityTitles === 'object') ? clone(spec.activityTitles) : null,
+      activityTitles: multiTitles || ((spec && spec.activityTitles && typeof spec.activityTitles === 'object') ? clone(spec.activityTitles) : null),
       extraMeta: (spec && spec.extraMeta && typeof spec.extraMeta === 'object') ? clone(spec.extraMeta) : null,
     };
   }
@@ -960,6 +1259,39 @@
     }
     if (src === 'aac' && builders.aac && builders.aac.ADAPTERS && builders.aac.ADAPTERS[activity]) {
       return { source: 'aac', adapter: builders.aac.ADAPTERS[activity], extraCss: builders.aac.EXTRA_CSS || '', extraLabels: null, needsWsCore: false };
+    }
+    if (src === 'morphology' && builders.morphology && builders.morphology.ADAPTERS) {
+      var mAdapter = builders.morphology.ADAPTERS[activity] || null;
+      if (mAdapter) {
+        return { source: 'morphology', adapter: mAdapter, extraCss: builders.morphology.EXTRA_CSS || '', extraLabels: mAdapter.labels || null, needsWsCore: false };
+      }
+    }
+    if (src === 'comprehension' && builders.comprehension && builders.comprehension.ADAPTERS) {
+      var cAdapter = builders.comprehension.ADAPTERS[activity] || null;
+      if (cAdapter) {
+        return { source: 'comprehension', adapter: cAdapter, extraCss: builders.comprehension.EXTRA_CSS || '', extraLabels: cAdapter.labels || null, needsWsCore: false };
+      }
+    }
+    if (src === 'grammar' && builders.grammar && builders.grammar.ADAPTERS) {
+      var gAdapter = builders.grammar.ADAPTERS[activity] || null;
+      if (gAdapter) {
+        return { source: 'grammar', adapter: gAdapter, extraCss: builders.grammar.EXTRA_CSS || '', extraLabels: gAdapter.labels || null, needsWsCore: false };
+      }
+    }
+    if (src === 'mathPlacement' && builders.mathPlacement && builders.mathPlacement.ADAPTERS) {
+      var mpAdapter = builders.mathPlacement.ADAPTERS[activity] || null;
+      if (mpAdapter) {
+        return { source: 'mathPlacement', adapter: mpAdapter, extraCss: builders.mathPlacement.EXTRA_CSS || '', extraLabels: mpAdapter.labels || null, needsWsCore: false };
+      }
+    }
+    if (src === 'mathSecondary' && builders.mathSecondary && builders.mathSecondary.ADAPTERS) {
+      var msAdapter = builders.mathSecondary.ADAPTERS[activity] || null;
+      if (msAdapter) {
+        var msMrCss = (root && root.AlloPacketMathRender && typeof root.AlloPacketMathRender.MATH_RENDER_CSS === 'string')
+          ? ('\n' + root.AlloPacketMathRender.MATH_RENDER_CSS)
+          : '';
+        return { source: 'mathSecondary', adapter: msAdapter, extraCss: (builders.mathSecondary.EXTRA_CSS || '') + msMrCss, extraLabels: msAdapter.labels || null, needsWsCore: false };
+      }
     }
     if (src === 'exitTicket') {
       return { source: 'exitTicket', adapter: EXIT_TICKET_ADAPTER, extraCss: EXIT_TICKET_CSS, extraLabels: EXIT_TICKET_ADAPTER.labels, needsWsCore: false };
@@ -1124,9 +1456,16 @@
     if (explicitClips && typeof explicitClips === 'object' && explicitClips.clips) return explicitClips;
     var reg = root && root.AlloPacketReadAloudClips;
     if (!reg || typeof reg !== 'object') return null;
-    var keyMap = { manipulatives: 'manipulatives', stemLab: 'stem_lab', lifeSkills: 'life_skills' };
-    var merged = { clips: {}, modes: {}, glue: [], voice: '', humanReviewed: false };
+    var keyMap = {
+      manipulatives: 'manipulatives',
+      stemLab: 'stem_lab',
+      lifeSkills: 'life_skills',
+      mathSecondary: 'math_secondary',
+      mathPlacement: 'math_secondary',
+    };
+    var merged = { clips: {}, modes: {}, spoken: {}, glue: [], voice: '', humanReviewed: false };
     var count = 0;
+    var spokenCount = 0;
     (sourcesUsed || []).forEach(function (src) {
       var rk = keyMap[src];
       var store = rk && reg[rk];
@@ -1140,7 +1479,16 @@
           count++;
         }
       });
+      if (store.spoken && typeof store.spoken === 'object') {
+        Object.keys(store.spoken).forEach(function (sk) {
+          if (!Object.prototype.hasOwnProperty.call(merged.spoken, sk)) {
+            merged.spoken[sk] = store.spoken[sk];
+            spokenCount++;
+          }
+        });
+      }
     });
+    if (!spokenCount) delete merged.spoken;
     return count ? merged : null;
   }
 
@@ -1298,6 +1646,7 @@
         source: st.source,
         activity: st.activity,
         starterId: st.starterId,
+        unitId: st.unitId || undefined,
         domain: st.domain,
         label: st.label,
         summary: st.summary || '',
@@ -1308,9 +1657,18 @@
         blockCount: stBlocks.length,
       });
       if (adaptiveOn && !isStageCheck && Array.isArray(st.stretchItems) && st.stretchItems.length) {
-        stretchMap[st.activity] = (stretchMap[st.activity] || []).concat(st.stretchItems.slice(0, 2).map(function (si, siIdx) {
-          var cp = clone(si);
-          cp.id = str(cp.id, 40) || ('stretch-' + st.activity + '-' + (siIdx + 1));
+        var kind = st.stretchActivity || st.activity;
+        // The roadmap occupies block 0. Keep the extension tied to the
+        // last matching block of this stage if the subject occurs twice.
+        var targetBlock = blocks.length;
+        if (st.stretchActivity) {
+          while (targetBlock > blocks.length - stBlocks.length && blocks[targetBlock - 1].activity !== kind) targetBlock--;
+          if (targetBlock <= blocks.length - stBlocks.length) return;
+        }
+        stretchMap[kind] = (stretchMap[kind] || []).concat(st.stretchItems.slice(0, 2).map(function (si, siIdx) {
+          var cp = (audioMap || imageMap) ? rewriteMediaRefs(clone(si), audioMap, imageMap, 0) : clone(si);
+          cp.id = str(cp.id, 40) || ('stretch-' + kind + '-' + (siIdx + 1));
+          if (st.stretchActivity) { cp.activity = kind; cp.blockIndex = targetBlock; }
           return cp;
         }));
       }
@@ -1385,8 +1743,32 @@
       bilingualGlossary: bilingualGlossary,
       stationMode: !!cfg.stationMode,
     });
-    var rev = 'p' + fnv1a(basis);
-    var lessonId = slug(title, 34) + '-playlist-' + rev.slice(0, 5);
+    // A changed prompt, option, key or passage must change the revision.
+    // Keep catalog IDs stable for weekly return matching. Exclude recorded media.
+    var readingContent = allBlocks.filter(function (b) {
+      return /^(?:comp_|gram_|morph_)/.test(b.activity);
+    });
+    var offered = new Set();
+    Object.keys(stretchMap).forEach(function (kind) {
+      if (!/^(?:gram_|morph_)/.test(kind)) return;
+      stretchMap[kind] = stretchMap[kind].filter(function (q) {
+        if (seenIds[q.id] || offered.has(q.id)) return false;
+        offered.add(q.id);
+        return true;
+      });
+      if (stretchMap[kind].length) readingContent.push({ activity: kind, extensions: stretchMap[kind] });
+      else delete stretchMap[kind];
+    });
+    var readingVersion = JSON.stringify(readingContent, function (k, v) {
+      if (/audio|clip|image/i.test(k) || (typeof v === 'string' && /^data:(audio|image)\//.test(v))) return undefined;
+      return v;
+    });
+    var rev = readingContent.length ? 'r3-' + fnv1a(basis + readingVersion) : 'p' + fnv1a(basis);
+    // A weekly unit keeps its catalog ID through both CSV and JSON. Different
+    // school tracks share learner-facing titles. The revision still distinguishes versions.
+    var lessonId = typeof cfg.weeklyPackId === 'string' && /^oer_(hs|ms)_t[123]_w(1[0-2]|[1-9])$/.test(cfg.weeklyPackId)
+      ? cfg.weeklyPackId
+      : slug(title, 34) + '-playlist-' + (readingContent.length ? rev : rev.slice(0, 5));
 
     var lesson = {
       schema: 'alloflow-take-home-lesson/v2',
@@ -1462,6 +1844,25 @@
       }
     }
     var readAloudClips = readAloudOn ? mergeReadAloudClipsForSources(assembled.sourcesUsed, opts.readAloudClips) : null;
+    if (readAloudOn && lesson && Array.isArray(lesson.blocks) && (assembled.sourcesUsed.indexOf('mathSecondary') >= 0 || assembled.sourcesUsed.indexOf('mathPlacement') >= 0)) {
+      var mathRender = opts.mathRender || (root && root.AlloPacketMathRender) || null;
+      var sbAudio = opts.stationBilingual || (root && root.AlloPacketStationBilingual) || null;
+      var spLang = Array.isArray(rawLangs) && rawLangs.length === 1 ? String(rawLangs[0] || 'en') : 'en';
+      var clipKeyFn = loader && typeof loader.readAloudClipKey === 'function' ? loader.readAloudClipKey : null;
+      lesson.blocks.forEach(function (blk) {
+        if (!blk || !/^(?:math_sec_|math_placement_|math_visual_)/.test(String(blk.activity || ''))) return;
+        (blk.items || []).forEach(function (it) {
+          if (!it || !it.prompt || it.spokenPrompt) return;
+          if (spLang === 'en' && readAloudClips && readAloudClips.spoken && clipKeyFn) {
+            var ck = clipKeyFn(it.prompt);
+            if (ck && readAloudClips.spoken[ck]) { it.spokenPrompt = readAloudClips.spoken[ck]; return; }
+          }
+          if (mathRender && typeof mathRender.toSpokenMath === 'function') {
+            try { it.spokenPrompt = mathRender.toSpokenMath(it.prompt, spLang, sbAudio); } catch (_) {}
+          }
+        });
+      });
+    }
 
     var buildOpts = {
       core: assembled.needsWsCore ? (opts.core || root.WS_CORE || (typeof root.createWordSoundsCore === 'function' ? root.createWordSoundsCore() : undefined)) : opts.core,
@@ -1552,6 +1953,7 @@
         source: m.source || (cat ? cat.source : '') || (meta ? meta.source : '') || resolveSourceForActivity(b0.activity),
         activity: b0.activity,
         starterId: m.starterId || (cat ? cat.starterId : '') || (meta ? meta.defaultStarterId : ''),
+        unitId: m.unitId || undefined,
         domain: m.domain || (cat ? cat.domain : '') || (meta ? meta.domain : ''),
         label: str(m.label || (cat ? cat.label : '') || (meta ? meta.label : '') || b0.activity, 80),
         summary: str(m.summary || (cat ? cat.summary : '') || (meta ? meta.summary : ''), 180),
@@ -1610,6 +2012,149 @@
     };
   }
 
+  function workspaceTypeForMathItem(it, act) {
+    var k = String((it && it.kind) || '').toLowerCase();
+    var a = String(act || '').toLowerCase();
+    var p = String((it && it.prompt) || '').toLowerCase();
+    if (k === 'slope_triangle' || /\bslope\b|coordinate|\by\s*=|graph\b/.test(p)) return 'coordinate_grid';
+    if (k === 'ratio_table' || /\bratio\b|unit rate|proportion|percent/.test(p)) return 'ratio_table';
+    if (k === 'data_plot' || /\bmedian\b|\bmean\b|\biqr\b|box plot|quartile/.test(p)) return 'data_plot';
+    if (k === 'area_box' || a === 'manip_area_model') return 'area_model';
+    if (k === 'number_line_signed' || k === 'inequality_ray' || a === 'manip_number_line') return 'number_line';
+    if (a === 'manip_base_ten') return 'columns';
+    if (a === 'manip_fraction_bars') return 'bar_model';
+    if (k === 'equation_steps' || k === 'order_ops' || k === 'geometry_visual' || a === 'manip_balance_scale' || a === 'math_sec_algebra' || /\bsolve\b|equation|=/.test(p)) return 'equation_steps';
+    return 'box';
+  }
+
+  function buildMathCompanionDocxModel(resultOrLesson, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var lesson = resultOrLesson && resultOrLesson.lesson ? resultOrLesson.lesson : resultOrLesson;
+    if (!lesson || !Array.isArray(lesson.blocks)) return null;
+    var stageMeta = (resultOrLesson && Array.isArray(resultOrLesson.stages))
+      ? resultOrLesson.stages
+      : ((lesson.playlist && Array.isArray(lesson.playlist.stages)) ? lesson.playlist.stages : []);
+    var title = str(o.title || lesson.title || 'Math Unit Companion Handout', 110);
+    var isCheck = o.mode === 'probe' || o.mode === 'check' || lesson.mode === 'probe';
+    var homeLanguages = Array.isArray(o.homeLanguages)
+      ? o.homeLanguages.slice()
+      : (Array.isArray(lesson.homeLanguages) ? lesson.homeLanguages.slice() : []);
+    var biLang = o.bilingualLang != null ? String(o.bilingualLang).trim().toLowerCase() : (homeLanguages[0] || '');
+    var sb = o.stationBilingual || (root && root.AlloPacketStationBilingual) || null;
+    var glossary = isCheck ? undefined : (o.bilingualGlossary || lesson.bilingualGlossary || undefined);
+    if (!isCheck && !glossary && biLang && sb && typeof sb.getMathGlossary === 'function') {
+      try {
+        var gRes = sb.getMathGlossary('secondary', biLang);
+        if (gRes && gRes.glossary && Object.keys(gRes.glossary).length) glossary = gRes.glossary;
+      } catch (_) {}
+    }
+
+    var sections = [];
+    var workedExamples = [];
+    var seenWorked = Object.create(null);
+    var mathActRe = /^(?:math_sec_|math_visual_|math_placement_|manip_|math_rehearsal$|math_ccc$|math_computation$|missing_number$|quantity_discrimination$|stem_geometry_grid$|math_studio_worksheet$)/i;
+    var blockMetaList = [];
+    stageMeta.forEach(function (m) {
+      var span = Math.max(1, Number(m && m.blockCount) || 1);
+      for (var bi = 0; bi < span; bi++) blockMetaList.push(m || {});
+    });
+    var blockCursor = 0;
+
+    lesson.blocks.forEach(function (blk) {
+      if (!blk || blk.activity === 'playlist_roadmap') return;
+      var meta = blockMetaList[blockCursor] || {};
+      blockCursor++;
+      var act = String(blk.activity || '');
+      if (!mathActRe.test(act)) return;
+      if (act === 'math_placement_summary') return;
+      var rawItems = Array.isArray(blk.items) ? blk.items : [];
+      if (!rawItems.length) return;
+      var stIsCheck = isCheck || meta.mode === 'probe' || meta.mode === 'check';
+      var secHeading = str(meta.label || (lesson.activityTitles && lesson.activityTitles[act]) || act, 90);
+      var secWs = workspaceTypeForMathItem(rawItems[0], act);
+      var secItems = [];
+
+      rawItems.forEach(function (it) {
+        if (!it || typeof it !== 'object') return;
+        var promptTxt = str(it.prompt || it.question || it.word || '', 360);
+        if (!promptTxt) return;
+        var ansTxt = it.answer != null ? String(it.answer)
+          : (it.target != null ? String(it.target)
+            : (it.expected != null ? String(it.expected) : ''));
+        var ws = workspaceTypeForMathItem(it, act);
+        var outIt = {
+          prompt: promptTxt,
+          expression: it.expression ? str(it.expression, 200) : '',
+          answer: str(ansTxt, 180),
+          workspaceType: ws,
+        };
+        if (Array.isArray(it.choices) && it.choices.length) {
+          outIt.choices = it.choices.map(function (c) {
+            return typeof c === 'string' ? c : String((c && (c.text || c.label || c.value)) || '');
+          }).filter(Boolean).slice(0, 6);
+        }
+        if (Array.isArray(it.solutionSteps) && it.solutionSteps.length) {
+          outIt.steps = it.solutionSteps.slice(0, 6);
+        } else if (it.rescue && Array.isArray(it.rescue.workedSteps) && it.rescue.workedSteps.length) {
+          outIt.steps = it.rescue.workedSteps.slice(0, 6);
+        }
+        if (!stIsCheck && it.hint) outIt.hint = str(it.hint, 220);
+        if (ws === 'ratio_table' && it.table && Array.isArray(it.table.headers) && it.table.headers.length >= 2) {
+          outIt.workspaceLabels = [String(it.table.headers[0]), String(it.table.headers[1])];
+        }
+        secItems.push(outIt);
+
+        if (!stIsCheck && workedExamples.length < 3) {
+          if (it.rescue && it.rescue.modelProblem) {
+            var mk = String(it.rescue.modelProblem).trim();
+            if (mk && !seenWorked[mk]) {
+              seenWorked[mk] = true;
+              workedExamples.push({
+                label: 'Worked Model — ' + secHeading,
+                prompt: mk,
+                steps: Array.isArray(it.rescue.workedSteps) ? it.rescue.workedSteps.slice(0, 5) : [],
+              });
+            }
+          } else if (it.workedExample) {
+            var wk = String(it.workedExample).trim();
+            if (wk && !seenWorked[wk]) {
+              seenWorked[wk] = true;
+              workedExamples.push({
+                label: 'Worked Example — ' + secHeading,
+                prompt: wk,
+                steps: [],
+              });
+            }
+          }
+        }
+      });
+
+      if (secItems.length) {
+        sections.push({
+          heading: secHeading,
+          workspaceType: secWs,
+          items: secItems,
+        });
+      }
+    });
+
+    if (!sections.length) return null;
+    return {
+      title: title,
+      subtitle: str(o.subtitle || 'Companion Math Handout & Teacher Answer Key', 120),
+      mode: isCheck ? 'probe' : 'practice',
+      directions: str(o.directions || 'Show your work using the structured math workspace for each problem, then write your final answer clearly.', 260),
+      bilingualLang: biLang || '',
+      homeLanguages: homeLanguages,
+      bilingualGlossary: glossary,
+      workedExamples: isCheck ? [] : workedExamples,
+      sections: sections,
+      answerKeyOn: o.answerKeyOn !== false,
+      fontFamily: o.fontFamily || undefined,
+      pageSize: o.pageSize || undefined,
+    };
+  }
+
   var api = {
     VERSION: VERSION,
     MIN_STAGES: MIN_STAGES,
@@ -1619,12 +2164,15 @@
     STAGE_CATALOG: STAGE_CATALOG,
     ACTIVITY_META: ACTIVITY_META,
     STARTER_ARCS: STARTER_ARCS,
+    MATH_STARTER_ARCS: MATH_STARTER_ARCS,
+    allStarterArcs: allStarterArcs,
     describeActivity: describeActivity,
     stageById: stageById,
     arcById: arcById,
     importPacketAsStage: importPacketAsStage,
     lessonFromPlaylist: lessonFromPlaylist,
     buildPlaylistPacket: buildPlaylistPacket,
+    buildMathCompanionDocxModel: buildMathCompanionDocxModel,
     readPlaylistPacket: readPlaylistPacket,
     codeName: codeName,
     withCodeName: withCodeName,

@@ -464,9 +464,22 @@ const useGameDialogFocus = (dialogRef, initialFocusRef, onClose, active = true, 
       // Nested selection/victory dialogs own Escape and Tab. Native bubbling
       // reaches this workspace before React's delegated dialog handlers.
       if (event.defaultPrevented) return;
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.target?.closest?.('[role="dialog"]') !== dialog) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key === 'Escape') { event.preventDefault(); closeHandlerRef.current?.(); return; }
+      if (event.key === 'Escape') {
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
+        const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          const sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
+        event.preventDefault(); event.stopPropagation(); closeHandlerRef.current?.(); return;
+      }
       if (event.key !== 'Tab') return;
       const focusable = getFocusable();
       if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
@@ -531,6 +544,98 @@ const speakText = (text) => {
 // hover in every theme and in high contrast, and no remap layer can break it.
 var GAME_HOVER_STYLE_ID = 'allo-game-hover-styles';
 var GAME_HOVER_CSS = [
+  '[data-help-key="concept_sort_game"] [data-help-key="concept_sort_deck"] button{min-height:44px;overflow-wrap:anywhere;}',
+  '[data-help-key="concept_sort_game"] [data-help-key="concept_sort_bucket"]{overflow-wrap:anywhere;}',
+  '[data-help-key="concept_sort_game"] [data-move-here]{min-height:44px;scroll-margin-block:8px;}',
+  '[data-help-key="concept_sort_game"] [data-sort-board]{scroll-padding-block:8px;}',
+  '[data-help-key="concept_sort_game"] [data-help-key="concept_sort_bucket"] [data-cs-bucket-header] > span{min-width:0;overflow-wrap:anywhere;}',
+  '@media (max-width:700px),(max-height:520px){',
+  '  [data-help-key="concept_sort_game"] [data-sort-board]{padding:10px;}',
+  '  [data-help-key="concept_sort_game"] [data-sort-board] > div:has(> [data-help-key="concept_sort_bucket"]){gap:12px;min-height:0;margin-bottom:12px;}',
+  '  [data-help-key="concept_sort_game"] [data-help-key="concept_sort_bucket"]{min-width:min(250px,100%);padding:8px;}',
+  '  [data-help-key="concept_sort_game"] [data-cs-bucket-header]{padding:4px 8px;margin-bottom:6px;}',
+  '  [data-help-key="concept_sort_game"] [data-cs-bucket-header] + div{min-height:44px;}',
+  '  [data-help-key="concept_sort_game"] [data-cs-bucket-header] + div > div:only-child.text-center.italic{padding-block:10px;}',
+  '  [data-help-key="concept_sort_game"] [data-help-key="concept_sort_deck"]{padding:8px 10px;}',
+  '  [data-help-key="concept_sort_game"] #concept-sort-deck-cards{min-height:0;padding-block:6px;}',
+  '  [data-help-key="concept_sort_game"] [data-help-key="concept_sort_deck"] > div > div:first-child{margin-bottom:2px;align-items:center;}',
+  '}',
+  // The entire card grows for longer words and larger text. Only the worksheet scrolls.
+  "@media screen {",
+  "[data-scramble-sheet] [data-scramble-actions]>button{min-width:0;min-height:44px;flex:1 1 auto;padding-inline:.5rem;overflow-wrap:anywhere;}",
+  "[data-scramble-sheet] input{min-width:0;}",
+  "[data-scramble-sheet] [data-scramble-finished]{padding:0;border:none;background:none;}",
+  "[data-scramble-sheet] [data-game-review]{margin-block-start:6px;}",
+  "@media (max-width:520px),(max-height:500px){[data-scramble-sheet] [data-scramble-decoration]{display:none;}[data-scramble-heading] #word-scramble-title{font-size:1.125rem;line-height:1.25;}[data-scramble-heading]>p{font-size:0.875rem;line-height:1.25;}[data-scramble-sheet]>[data-gm-end]{position:static;flex-wrap:wrap;align-self:end;}[data-scramble-sheet] [data-scramble-heading]{margin-bottom:6px;padding-block:0;}}",
+  "@media (max-width:480px){[data-scramble-sheet]{padding:10px;overflow-wrap:anywhere;}}",
+  ".glossary-matching-dialog [data-match-heading]{max-block-size:38%;flex:0 0 auto;overflow:auto;overflow-wrap:anywhere;}",
+  ".glossary-matching-dialog [data-match-actions]{margin-inline-start:auto;max-inline-size:100%;}",
+  ".glossary-matching-dialog [data-match-heading] button{min-inline-size:44px;min-block-size:44px;}",
+  ".glossary-matching-dialog [data-match-setup]{display:flex;align-items:center;justify-content:space-between;gap:0.3rem 1rem;flex-wrap:wrap;overflow-wrap:anywhere;}",
+  ".glossary-matching-dialog [data-match-setup]>label{max-inline-size:100%;margin:0;}",
+  ".glossary-matching-dialog [data-match-setup]>p{margin:0;flex:1 1 12rem;}",
+  ".glossary-matching-dialog [data-match-row]{height:auto;min-block-size:6rem;align-items:stretch;}",
+  ".glossary-matching-dialog [data-match-row='picture']{min-block-size:10rem;}",
+  ".glossary-matching-dialog [data-match-dot]{align-self:center;}",
+  ".glossary-matching-dialog [data-match-row] [data-help-key]{min-inline-size:0;height:auto;overflow:visible;overflow-wrap:anywhere;word-break:normal;}",
+  ".glossary-matching-dialog [data-match-row] [data-help-key]>span{min-width:0;overflow-wrap:anywhere;}",
+  ".glossary-matching-dialog [data-match-footer] button{flex-shrink:1;max-inline-size:75%;white-space:normal;min-block-size:44px;overflow-wrap:anywhere;}",
+  ".glossary-matching-dialog [data-match-footer] [role=progressbar]{min-inline-size:0;}",
+  ".glossary-matching-dialog [data-match-footer] [data-match-choice]{font-size:.875rem;line-height:1.2;font-weight:700;overflow-wrap:anywhere;max-height:3.6em;overflow:auto;}",
+  "@media (max-width:640px){",
+  ".glossary-matching-dialog [data-match-heading] #matching-game-title{font-size:1rem;line-height:1.2;}",
+  ".glossary-matching-dialog [data-match-row] [data-help-key]{padding:.5rem;}",
+  ".glossary-matching-dialog [data-match-actions]>button{padding-inline:8px;}",
+  ".glossary-matching-dialog [data-match-row]{min-block-size:5rem;}",
+  ".glossary-matching-dialog [data-match-grid] .w-2\\/5{width:44%;}",
+  ".glossary-matching-dialog [data-match-grid] .w-3\\/5{width:56%;}",
+  ".glossary-matching-dialog [data-match-scroll] [data-game-review]{margin-block-start:10px;}",
+  "}",
+  "@media (max-height:500px){",
+  ".glossary-matching-dialog [data-match-heading]{max-block-size:30%;}",
+  ".glossary-matching-dialog [data-match-scroll] [data-match-grid]{padding-block-start:10px;}",
+  ".glossary-matching-dialog [data-match-footer]{padding-block:4px;}",
+  ".glossary-matching-dialog [data-match-row]{min-block-size:4rem;}",
+  "}",
+  "}",
+  // The board, arrows and dialog actions share the same limited viewport.
+  // Let long labels wrap within the board and keep both bars scrollable at zoom.
+  '[data-organizer-game="timeline"] [data-sequence-tools], [data-organizer-game="timeline"] [data-sequence-tools] > *, [data-organizer-game="timeline"] [data-sequence-reason-toggle] > span, [data-organizer-recall] button{min-inline-size:0;overflow-wrap:anywhere;}',
+  '[data-organizer-game="timeline"] [data-sequence-tools] [data-org-move-pill]{flex-shrink:0;}',
+  '[data-organizer-game="timeline"] [data-sequence-tools] [data-org-move-pill] button{min-width:44px;min-height:44px;}',
+  '[data-organizer-game="timeline"] [data-sequence-handle]{min-width:44px;}',
+  '[data-organizer-game="timeline"] [data-sequence-reason-toggle]{flex-wrap:wrap;}',
+  '[data-organizer-game="timeline"] [data-sequence-reason-toggle] > span{flex-shrink:1;}',
+  '[data-organizer-game="timeline"] [data-sequence-reason-toggle] > span:first-child{flex:1 1 10rem;}',
+  '[data-game-review] [data-review-row] :where(div,p,span), [data-game-review] [data-recall-choice]{overflow-wrap:anywhere;}',
+  '[data-game-review] [data-recall-choice][aria-pressed="true"]{box-shadow:inset 0 0 0 2px currentColor;}',
+  '[data-game-review] [data-recall-choice]:focus-visible{outline:3px solid currentColor;outline-offset:2px;}',
+  '[data-organizer-game="timeline"] > [data-game-header], [data-help-key="concept_sort_game"] > [data-game-header]{max-height:29vh;overflow:auto;overflow-wrap:anywhere;}',
+  '[data-organizer-game="timeline"] > [data-org-bank]{max-height:32vh;overflow:auto;overflow-wrap:anywhere;}',
+  '[data-organizer-game="timeline"] > [data-org-bank] button{white-space:normal;min-height:44px;}',
+  '[data-organizer-game="timeline"] [data-sequence-step-id] > div:last-child{min-width:0;}',
+  '@media (max-width:700px),(max-height:520px){',
+  '  :is([data-organizer-game="timeline"],[data-help-key="concept_sort_game"]) > [data-game-header]{padding:8px 12px;gap:4px 10px;}',
+  '  :is([data-organizer-game="timeline"],[data-help-key="concept_sort_game"]) > [data-game-header] > div{max-width:100%;flex-wrap:wrap;gap:6px;}',
+  '  [data-organizer-game="timeline"] [data-org-canvas]{padding:12px;}',
+  '  [data-organizer-game="timeline"] [data-sequence-guide]{margin-bottom:12px;gap:5px;}',
+  '  [data-organizer-game="timeline"] [data-org-card]{padding:10px;}',
+  '  [data-organizer-game="timeline"] > [data-org-bank]{padding:7px 10px;gap:4px 10px;}',
+  '  [data-organizer-game="timeline"] > [data-org-bank] > div:last-child{flex:1 1 auto;gap:6px;}',
+  '  [data-organizer-game="timeline"] > [data-org-bank] button{flex:1 1 auto;padding:6px 10px;justify-content:center;}',
+  '  [data-organizer-game="timeline"] [data-org-canvas] > div:not([data-org-banner]){padding-inline:0;padding-bottom:12px;}',
+  '}',
+  '@media (max-width:639px){',
+  '  [data-organizer-game="timeline"] [data-sequence-step-id] > div:last-child{padding-inline:0;}',
+  '  [data-organizer-game="timeline"] [data-sequence-step-id] [data-org-dot]{display:none;}',
+  '  [data-organizer-game="timeline"] [data-org-track]{inset-inline-start:12px;}',
+  '  [data-organizer-game="timeline"] [data-org-track] + [role="list"] > * + *{margin-top:12px;}',
+  '}',
+  '@media (max-height:520px){',
+  '  :is([data-organizer-game="timeline"],[data-help-key="concept_sort_game"]) > [data-game-header] > div:first-child > p{display:none;}',
+  '  [data-organizer-game="timeline"] > [data-game-header] > div:last-child{flex:1 1 260px;justify-content:flex-end;}',
+  '  [data-organizer-game="timeline"] > [data-org-bank] > div:last-child{flex:1 1 360px;}',
+  '}',
   '.allo-ghov-soft:hover{background-color:#e2e8f0 !important;}',
   '.allo-ghov-tint:hover{background-color:#e0e7ff !important;}',
   '.theme-dark .allo-ghov-soft:hover{background-color:#334155 !important;}',
@@ -543,6 +648,29 @@ var GAME_HOVER_CSS = [
   '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class]{background-color:var(--allo-rt-surface-muted) !important;background-image:none !important;color:var(--allo-rt-fg) !important;border-bottom:1px solid var(--allo-rt-border) !important;}',
   '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class] :where(h1,h2,h3,h4,p,span,div,button,svg){color:var(--allo-rt-fg) !important;}',
   '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class] button:hover:not(:disabled){background-color:var(--allo-rt-surface-hover) !important;}',
+  '  [data-reading-theme="dark"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class], :is(.theme-dark,html.dark) [data-game-header="true"][class]{background-color:var(--allo-rt-surface-muted,#1e1b4b) !important;background-image:none !important;color:var(--allo-rt-fg,#f8fafc) !important;border-bottom:1px solid var(--allo-rt-border,#475569) !important;}',
+  '  [data-reading-theme="dark"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class] :where(h1,h2,h3,h4,p,span,div,button,svg), :is(.theme-dark,html.dark) [data-game-header="true"][class] :where(h1,h2,h3,h4,p,span,div,button,svg){color:var(--allo-rt-fg,#f8fafc) !important;}',
+  '  [data-reading-theme="dark"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class] button:hover:not(:disabled), :is(.theme-dark,html.dark) [data-game-header="true"][class] button:hover:not(:disabled){background-color:var(--allo-rt-surface-hover,#312e81) !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [aria-labelledby="definition-detective-title"] > div{color-scheme:dark;background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [aria-labelledby="definition-detective-title"] :where(.bg-indigo-50,.bg-amber-50,.bg-slate-50,.bg-white){background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [aria-labelledby="definition-detective-title"] :where(h1,h2,h3,p,span,li){color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [aria-labelledby="definition-detective-title"] :where(.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900,.text-indigo-800,.text-indigo-900){color:#e2e8f0 !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [aria-labelledby="definition-detective-title"] [data-help-key="detective_choice"]:not([data-answer-state="correct"]):not([data-answer-state="wrong"]){background-color:#1e293b !important;border-color:#64748b !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"]{color-scheme:dark;background-color:#0f172a !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] :where([data-help-key="crossword_clues_list"],.bg-white){background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] .bg-slate-50{background-color:#0f172a !important;border-color:#334155 !important;color:#e2e8f0 !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] :where(h1,h2,h3,h4,p,span,li,button){color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] :where(.text-slate-600,.text-slate-700,.text-slate-800){color:#e2e8f0 !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] .text-indigo-900{color:#c7d2fe !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] [data-help-key="crossword_controls"] button{background-color:#1e293b !important;border:1px solid #64748b !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] [data-cw-cell="true"][data-cw-state="idle"]{background-color:#1e293b !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] [data-cw-cell="true"][data-cw-state="selected"]{background-color:#312e81 !important;color:#fef08a !important;box-shadow:inset 0 0 0 2px #93c5fd !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-fill-gap-game] > div{color-scheme:dark;background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-fill-gap-game] :where(.bg-indigo-50,.bg-amber-50,.bg-white){background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-fill-gap-game] :where(h1,h2,h3,p,span,li){color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-fill-gap-game] :where(.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900,.text-indigo-800){color:#e2e8f0 !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-fill-gap-game] [data-fill-gap-blank]{border-color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-fill-gap-game] [data-fill-gap-word][data-fg-state="idle"]{background-color:#1e293b !important;border-color:#64748b !important;color:#f8fafc !important;}',
   '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class]{background-color:#000000 !important;border-bottom:2px solid #ffff00 !important;}',
   '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class] button:hover:not(:disabled){background-color:#000000 !important;outline:2px solid #ffff00;outline-offset:-2px;}',
   '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="detective_choice"][class]:hover:not(:disabled){background-color:var(--allo-rt-surface-hover) !important;border-color:var(--allo-rt-link) !important;}',
@@ -810,7 +938,16 @@ var GAME_HOVER_CSS = [
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-branch=\"pending\"] svg{color:#000000 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-branch=\"done\"],:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-step-num=\"true\"]{background-color:#00ff00 !important;border-color:#000000 !important;color:#000000 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-branch=\"done\"] svg{color:#000000 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:is(:disabled,[aria-disabled=\"true\"]){background-color:#1e293b !important;color:#cbd5e1 !important;border:2px dashed #64748b !important;opacity:1 !important;cursor:not-allowed !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:is(:disabled,[aria-disabled=\"true\"]) *{color:#cbd5e1 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:is(:disabled,[aria-disabled=\"true\"]),:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:is(:disabled,[aria-disabled=\"true\"]):hover{background-color:#000000 !important;background-image:none !important;color:#e2e8f0 !important;border:2px dashed #94a3b8 !important;opacity:1 !important;cursor:not-allowed !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:is(:disabled,[aria-disabled=\"true\"]) *,:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:is(:disabled,[aria-disabled=\"true\"]):hover *{color:#e2e8f0 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:hover:not(:disabled):not([aria-disabled=\"true\"]):not([data-org-card-btn=\"true\"]){background-color:#00ff00 !important;background-image:none !important;color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:hover:not(:disabled):not([aria-disabled=\"true\"]):not([data-org-card-btn=\"true\"]) *{color:#000000 !important;}",
   '}',
+  '[data-gm-end="4"]{inset-inline-end:1rem;}',
+  '[data-gm-end-neg="2"]{inset-inline-end:-0.5rem;}',
+  '[data-gm-rounded-s="md"]{border-start-start-radius:0.375rem;border-end-start-radius:0.375rem;}',
   '[role="dialog"] :where(button,a,summary,[role="button"],input,select,textarea,label){touch-action:manipulation;}',
   '@media (forced-colors: active){[role="dialog"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important;}}',
   '@media (prefers-reduced-motion: reduce){[role="dialog"],[role="dialog"] *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}}'
@@ -941,50 +1078,220 @@ const GameReadingSettingsButton = ({ className = '' }) => {
     <button type="button" aria-haspopup="dialog" aria-label={label} title={label} data-reading-settings-button="true"
       onClick={(event) => { handleRef.current = lib.openReadingSettings({ opener: event.currentTarget, t }); }}
       className={`min-w-11 min-h-11 px-2 inline-flex items-center justify-center rounded-full text-base font-bold leading-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 ${className}`}>
-      Aa
+      <span aria-hidden="true">Aa</span>
     </button>
   );
 };
 
-const GameReviewScreen = ({ score, title, items, onPlayAgain, onClose, t, onPractice, practiceCount = 0, playAgainLabel, focusOnMount = false }) => { if (typeof t === 'function') _alloW2DTFn = t;
+// A short, optional retrieval question. Use only learner-visible text and
+// the same relationships the game checks. Nothing here changes a score,
+// starts a request, or records another completion.
+const recallText = (t, key, fallback, values = {}) =>
+  gameMessage(t, key, fallback).replace(/\{(\w+)\}/g, (match, key) => String(values[key] ?? match));
+const recallKey = label => String(label ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+const recallChoices = (a, b) => Math.random() < 0.5 ? [a, b] : [b, a];
+
+function sortRecall(t, items, groups, misses) {
+  const groupOf = id => String(groups.find(group => group.id === id)?.label ?? '').trim();
+  // An image or a different card may disambiguate duplicate words in play.
+  // A text-only question cannot rely on either.
+  const names = new Map();
+  for (const item of items) {
+    const key = recallKey(item.content);
+    names.set(key, (names.get(key) || 0) + 1);
+  }
+  const earlier = new Map((misses || []).map(m => [m.itemId, m.placedCategoryId]));
+  const usable = it => recallKey(it.content) && names.get(recallKey(it.content)) === 1 && groupOf(it.categoryId);
+  const card = items.find(it => earlier.has(it.id) && usable(it)) || items.find(usable);
+  if (!card) return null;
+  const answer = groupOf(card.categoryId);
+  const other = id => groupOf(id) && recallKey(groupOf(id)) !== recallKey(answer);
+  const previous = earlier.get(card.id);
+  const distractor = groupOf(other(previous) ? previous : groups.find(g => other(g.id))?.id);
+  if (!distractor) return null;
+  return {
+    question: recallText(t, 'games.progress.sort_question', 'Which group fits “{item}”?', { item: card.content }),
+    choices: recallChoices(answer, distractor), answer,
+    clue: gameMessage(t, 'games.progress.sort_clue', 'Think of one feature the group shares. Does this example have it?'),
+    extend: recallText(t, 'games.progress.sort_extend', 'Say, draw or point to another example of “{group}”. What do the two examples share?', { group: answer }),
+  };
+}
+
+function sequenceRecall(t, items, graph, missedIndex) {
+  const byIndex = items.slice().sort((a, b) => a.originalIndex - b.originalIndex);
+  const names = byIndex.map(it => String(it.event ?? '').trim());
+  const keys = names.map(recallKey);
+  const usable = index => keys[index] && keys.indexOf(keys[index]) === keys.lastIndexOf(keys[index]);
+  const priority = byIndex.map(it => it.originalIndex).filter(usable);
+  if (priority.length < 2) return null;
+  const focus = priority.includes(missedIndex) ? missedIndex : priority[0];
+  if (graph.structureType === 'cycle') {
+    const stages = graph.cycleStages;
+    const stage = stages.findIndex(s => s.has(focus));
+    if (stage < 0 || stages.length < 3) return null;
+    const following = stages[(stage + 1) % stages.length];
+    const answer = names[priority.find(i => following.has(i))];
+    const distractor = names[priority.find(i => !following.has(i) && !stages[stage].has(i))];
+    if (!answer || !distractor) return null;
+    return {
+      question: recallText(t, 'games.progress.cycle_question', 'Which step belongs to the next stage after “{step}”?', { step: names[focus] }),
+      choices: recallChoices(answer, distractor), answer,
+      clue: gameMessage(t, 'games.progress.cycle_clue', 'Trace the cycle in the same direction. The last stage leads back to the first.'),
+      extend: gameMessage(t, 'games.progress.cycle_extend', 'Start somewhere else. Say or draw the steps until you get back to your starting point.'),
+    };
+  }
+  // Partial orders are not lists. Neither peer in a parallel pair has to go first.
+  const branch = graph.structureType === 'branching';
+  const before = (a, b) => branch ? graph.ancestors[b].has(a) : a < b;
+  const others = priority.filter(i => i !== focus);
+  const peer = branch ? others.find(i => !before(i, focus) && !before(focus, i)) : undefined;
+  const other = peer ?? others.find(i => Math.abs(i - focus) === 1) ?? others[0];
+  const choices = recallChoices(names[focus], names[other]);
+  const either = gameMessage(t, 'games.progress.either', 'Either order works');
+  if (branch) {
+    if (choices.some(choice => recallKey(choice) === recallKey(either))) return null;
+    choices.push(either);
+  }
+  return {
+    question: gameMessage(t, 'games.progress.order_question', 'Which of these two steps needs to come first?'),
+    choices, answer: peer != null ? either : names[before(focus, other) ? focus : other],
+    clue: branch
+      ? gameMessage(t, 'games.progress.branch_clue', 'Does one step depend on the other, or can the two paths run separately?')
+      : gameMessage(t, 'games.progress.order_clue', 'Picture what needs to be ready before each step. Try again.'),
+    extend: peer != null
+      ? gameMessage(t, 'games.progress.branch_extend', 'Show both paths. Explain why swapping these steps still works.')
+      : gameMessage(t, 'games.progress.order_extend', 'Say, draw or point to a clue that explains the order. What would change if you swapped the steps?'),
+  };
+}
+
+function OrganizerRecall({ challenge, onBack, t }) {
+  const [picked, setPicked] = useState(null);
+  const heading = useRef(null);
+  const feedback = useRef(null);
+  const id = React.useId();
+  const solved = picked === challenge.answer;
+  const message = solved ? challenge.extend : picked != null ? challenge.clue : '';
+  useEffect(() => { heading.current?.focus(); }, []);
+  useEffect(() => {
+    if (message) feedback.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [message]);
+  return (
+    <section data-game-review="true" data-organizer-recall aria-labelledby={id} className="max-w-2xl mx-auto rounded-2xl border-2 border-indigo-200 bg-white text-slate-900 overflow-hidden shadow-sm">
+      <div data-game-header="true" className="p-4 bg-indigo-700 text-white">
+        <p id={id + '-intro'} className="text-sm font-semibold">{gameMessage(t, 'games.progress.unscored', 'Practice · no points')}</p>
+        <div className="flex items-center gap-2">
+          <h3 id={id} ref={heading} tabIndex={-1} aria-describedby={id + '-intro'} className="flex-1 min-w-0 text-lg font-bold break-words">{challenge.question}</h3>
+          <SpeakButton text={[challenge.question, ...challenge.choices].join(' ')} />
+        </div>
+      </div>
+      <div role="group" aria-labelledby={id} className="p-4 space-y-2">
+        {challenge.choices.map((choice, i) => (
+          <button key={i} type="button" data-recall-choice aria-pressed={picked === choice} aria-disabled={solved}
+            onClick={() => { if (!solved) setPicked(choice); }}
+            className={`w-full min-h-11 px-4 py-3 rounded-xl border-2 font-semibold text-start break-words focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${picked === choice ? 'border-indigo-600 bg-indigo-50 text-indigo-950' : 'border-slate-300 hover:bg-slate-50'}`}>
+            {picked === choice && <span aria-hidden="true">{solved ? '✓ ' : '↺ '}</span>}<bdi>{choice}</bdi>
+          </button>
+        ))}
+      </div>
+      <div className="flex items-center gap-2 px-4 pb-3">
+        <div ref={feedback} data-recall-feedback role="status" aria-atomic="true" className="flex-1 min-w-0 break-words">
+          {message && <><strong>{solved ? gameMessage(t, 'common.correct', 'Correct') : gameMessage(t, 'games.progress.retry', 'Try again')}</strong> · {message}</>}
+        </div>
+        {message && <SpeakButton text={message} />}
+      </div>
+      <div data-game-review-footer="true" className="p-3 text-center border-t border-slate-200">
+        <button type="button" data-recall-back onClick={onBack} className="min-h-11 rounded-full px-5 py-2 text-sm font-bold bg-indigo-700 text-white focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600">
+          {gameMessage(t, 'games.progress.back', 'Back to review')}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+const GameReviewScreen = ({ score, title, items, onPlayAgain, onClose, t, onPractice, practiceCount = 0, playAgainLabel, focusOnMount = false, progress, onRecall, vocabulary }) => { if (typeof t === 'function') _alloW2DTFn = t;
   const reviewTitleId = React.useId();
   const reviewTitleRef = useRef(null);
-  useEffect(() => { if (focusOnMount) reviewTitleRef.current?.focus(); }, [focusOnMount]);
+  useEffect(() => {
+    if (!focusOnMount) return;
+    const title = reviewTitleRef.current;
+    if (title?.closest('[data-organizer-game="timeline"], [data-help-key="concept_sort_game"], [data-scramble-sheet]')) {
+      // The board can be much taller than the viewport. Centering the title
+      // alone leaves the questions and actions below the visible area.
+      title.focus({ preventScroll: true });
+      title.closest('[data-game-review]')?.scrollIntoView?.({ block: 'start', inline: 'nearest' });
+    } else title?.focus();
+  }, [focusOnMount]);
   const correct = items.filter(i => i.status === 'correct').length;
   const total = items.length;
+  const example = progress?.example === true;
+  const first = progress?.firstCheck;
+  const compare = first && (example || progress.attempts > 1);
+  const practiceButton = onPractice && practiceCount > 0 && <button type="button" data-game-review-practice onClick={onPractice} className="min-h-11 px-5 py-2 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2">{gameMessage(t, 'games.review.practice_words', 'Practice these words')} ({practiceCount})</button>;
+  const chip = 'bg-slate-950/35 px-3 py-1 rounded-full text-sm font-bold text-white border border-white/30';
   return (
     <div role="region" aria-labelledby={reviewTitleId} data-game-review="true" className={`mt-4 bg-white rounded-2xl border-2 border-indigo-100 shadow-lg overflow-hidden${useReducedMotion() ? '' : ' animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300'}`}>
       <div data-game-header="true" className="bg-gradient-to-r from-indigo-700 to-purple-700 p-4 text-white text-center">
         <h3 ref={reviewTitleRef} tabIndex={-1} id={reviewTitleId} aria-describedby={reviewTitleId + '-summary'} className="text-xl font-black">{title || _alloW2DT("games.ui.review", "Review")}</h3>
         <div id={reviewTitleId + '-summary'} className="flex flex-wrap items-center justify-center gap-3 mt-2">
-          <span data-org-score="true" className="bg-slate-950/35 px-3 py-1 rounded-full text-sm font-bold text-white border border-white/30">{score} {_alloW2DT("games.ui.pts", "pts")}</span>
-          <span data-org-score="true" className="bg-slate-950/35 px-3 py-1 rounded-full text-sm font-bold text-white border border-white/30">{correct}/{total} {gameMessage(t, 'common.correct', 'correct')}</span>
+          {vocabulary && <>
+            {vocabulary.checks > 1 && <span data-review-first className={chip}>
+              {gameMessage(t, 'games.progress.first', 'First check')} <bdi dir="ltr">{vocabulary.firstCorrect}/{vocabulary.total}</bdi>
+            </span>}
+            {vocabulary.firstIndependent < vocabulary.firstCorrect && <span data-vocabulary-independent className={chip}>
+              {gameMessage(t, 'games.progress.independent', 'First try without help')} <bdi dir="ltr">{vocabulary.firstIndependent}/{vocabulary.total}</bdi>
+            </span>}
+            <span data-vocabulary-total className={chip}>
+              {gameMessage(t, 'games.progress.whole_set', 'Whole set')} · <bdi dir="ltr">{vocabulary.correct}/{vocabulary.total}</bdi> {gameMessage(t, 'common.correct', 'correct')}
+            </span>
+            {vocabulary.attempted < vocabulary.total && <span data-vocabulary-left className={chip}>
+              {gameMessage(t, 'games.progress.left_to_try', 'Still to try')} · {vocabulary.total - vocabulary.attempted}
+            </span>}
+            <span data-org-score="true" className={chip}>{vocabulary.points} {_alloW2DT("games.ui.pts", "pts")}</span>
+          </>}
+          {!progress && !vocabulary && <span data-org-score="true" className={chip}>{score} {_alloW2DT("games.ui.pts", "pts")}</span>}
+          {compare && <span data-org-score="true" data-review-first className={chip}>
+            {gameMessage(t, 'games.progress.first', 'First check')} <bdi dir="ltr">{first.correct}/{first.total}</bdi>
+          </span>}
+          {example ? <span data-org-score="true" data-review-example className={chip}>
+            {gameMessage(t, 'games.progress.example', 'Example order · no points')}
+          </span> : <>
+            {(!vocabulary || vocabulary.checks > 1) && <span data-org-score="true" className={chip}>{vocabulary && <>{gameMessage(t, 'games.review.practice_round', 'Practice round')} · </>}{compare && <>{gameMessage(t, 'games.progress.final', 'Final check')} </>}<bdi dir="ltr">{correct}/{total}</bdi> {gameMessage(t, 'common.correct', 'correct')}</span>}
+            {progress && <span data-org-score="true" className={chip}>{score} {_alloW2DT("games.ui.pts", "pts")}</span>}
+            {progress?.answerRevealed && <span data-org-score="true" className={chip}>{gameMessage(t, 'games.progress.after_example', 'Practiced after seeing an example')}</span>}
+          </>}
+          {progress?.hintsUsed > 0 && <span data-org-score="true" className={chip}>{gameMessage(t, 'games.progress.moves', 'Hint moves')} · {progress.hintsUsed}</span>}
         </div>
       </div>
+      {vocabulary && practiceButton && <div className="px-3 pt-3 text-center">{practiceButton}</div>}
+      {onRecall && <div className="px-3 pt-3 text-center">
+        <button type="button" data-recall-start onClick={onRecall} className="min-h-11 px-5 py-2 rounded-full text-sm font-bold bg-indigo-50 border border-indigo-300 text-indigo-900 hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
+          {gameMessage(t, 'games.progress.recall', 'Try one from memory · no points')}
+        </button>
+      </div>}
       <div className="max-h-[300px] overflow-y-auto custom-scrollbar p-3">
         <div className="space-y-2">
           {items.map((item, idx) => (
-            <div key={idx} data-review-row={item.status === 'correct' ? 'correct' : 'incorrect'} className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all ${
-              item.status === 'correct' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
+            <div key={idx} data-review-row={example ? 'example' : item.status === 'correct' ? 'correct' : vocabulary && item.status === 'unanswered' ? 'unanswered' : 'incorrect'} className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all ${
+              example || (vocabulary && item.status === 'unanswered') ? 'border-slate-300' : item.status === 'correct' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
             }`}>
-              <div aria-hidden="true" className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-black ${
-                item.status === 'correct' ? 'bg-green-700 text-white' : 'bg-red-700 text-white'
-              }`} data-review-badge={item.status === 'correct' ? 'correct' : 'incorrect'}>
-                {item.status === 'correct' ? '\u2713' : '\u2717'}
+              <div aria-hidden={!example} className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-black ${
+                example ? 'bg-indigo-700 text-white' : vocabulary && item.status === 'unanswered' ? 'bg-slate-600 text-white' : item.status === 'correct' ? 'bg-green-700 text-white' : 'bg-red-700 text-white'
+              }`} data-review-badge={example ? 'example' : item.status === 'correct' ? 'correct' : vocabulary && item.status === 'unanswered' ? 'unanswered' : 'incorrect'}>
+                {example ? idx + 1 : item.status === 'correct' ? '\u2713' : vocabulary && item.status === 'unanswered' ? '\u2013' : '\u2717'}
               </div>
-              <span className="sr-only">{item.status === 'correct' ? gameMessage(t, 'common.correct', 'Correct') : item.status === 'unanswered' ? gameMessage(t, 'games.review.unanswered', 'Not answered') : gameMessage(t, 'common.incorrect', 'Incorrect')}</span>
+              <span className="sr-only">{example ? '' : item.status === 'correct' ? gameMessage(t, 'common.correct', 'Correct') : item.status === 'unanswered' ? gameMessage(t, 'games.review.unanswered', 'Not answered') : gameMessage(t, 'common.incorrect', 'Incorrect')}</span>
               <div className="flex-1 min-w-0">
                 <div className="font-bold text-sm text-slate-800 break-words">{item.label}</div>
                 {item.detail && <div className="text-sm leading-relaxed text-slate-600 break-words">{item.detail}</div>}
                 {item.note && <p className="mt-1 text-xs font-semibold text-slate-600">{item.note}</p>}
               </div>
-              <SpeakButton text={item.label} size={12} />
+              <SpeakButton text={vocabulary ? [item.label, item.detail, item.note].filter(Boolean).join('. ') : progress && item.detail ? [item.label, item.detail].join('. ') : item.label} size={12} />
             </div>
           ))}
         </div>
       </div>
       <div data-game-review-footer="true" className="p-3 border-t border-slate-200 flex flex-wrap gap-2 justify-center">
-        {onPractice && practiceCount > 0 && <button type="button" data-game-review-practice onClick={onPractice} className="min-h-11 px-5 py-2 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2">{gameMessage(t, 'games.review.practice_words', 'Practice these words')} ({practiceCount})</button>}
+        {!vocabulary && practiceButton}
         <button type="button" data-org-primary-btn="true" onClick={onPlayAgain} className="min-h-11 px-5 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
           <RefreshCw size={14} aria-hidden="true" /> {playAgainLabel || gameMessage(t, 'memory.play_again', 'Play Again')}
         </button>
@@ -1229,19 +1536,19 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
             <Brain size={20} aria-hidden="true" /> {t('memory.title')}
           </h3>
           <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-              <span className={`inline-flex items-center gap-1 text-[0.6875rem] font-bold border px-2 py-0.5 rounded-full ${isFullscreen ? 'bg-white/10 text-slate-100 border-white/20' : 'bg-slate-100 text-slate-700 border-slate-200'}`}>
+              <span className={`inline-flex items-center gap-1 text-xs font-bold border px-2 py-0.5 rounded-full ${isFullscreen ? 'bg-white/10 text-slate-100 border-white/20' : 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                 <RefreshCw size={10} className={isFullscreen ? 'text-slate-200' : 'text-slate-600'} aria-hidden="true" /> {t('memory.moves')}: {moves}
               </span>
-              <span className={`relative inline-flex items-center gap-1 text-[0.6875rem] font-bold border px-2 py-0.5 rounded-full ${!useReducedMotion() ? 'transition-all' : ''} ${scoreDelta !== null ? (scoreDelta > 0 ? `ring-2 ring-emerald-400 ${!useReducedMotion() ? 'scale-105' : ''}` : `ring-2 ring-red-400 ${!useReducedMotion() ? 'scale-105' : ''}`) : ''} ${isFullscreen ? 'bg-indigo-500/20 text-indigo-100 border-indigo-400/40' : 'bg-indigo-100 text-indigo-700 border-indigo-200'}`}>
+              <span className={`relative inline-flex items-center gap-1 text-xs font-bold border px-2 py-0.5 rounded-full ${!useReducedMotion() ? 'transition-all' : ''} ${scoreDelta !== null ? (scoreDelta > 0 ? `ring-2 ring-emerald-400 ${!useReducedMotion() ? 'scale-105' : ''}` : `ring-2 ring-red-400 ${!useReducedMotion() ? 'scale-105' : ''}`) : ''} ${isFullscreen ? 'bg-indigo-500/20 text-indigo-100 border-indigo-400/40' : 'bg-indigo-100 text-indigo-700 border-indigo-200'}`}>
                 <Trophy size={10} className="text-yellow-500" aria-hidden="true" /> {t('memory.score')}: {score}
                 {scoreDelta !== null && (
-                  <span className={`absolute -top-5 right-0 text-[0.6875rem] font-black pointer-events-none ${scoreDelta > 0 ? 'text-emerald-500' : 'text-red-500'} ${!useReducedMotion() ? 'animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-1 duration-300' : ''}`}>
+                  <span className={`absolute -top-5 end-0 text-xs font-black pointer-events-none ${isFullscreen ? (scoreDelta > 0 ? 'text-emerald-300' : 'text-red-300') : (scoreDelta > 0 ? 'text-emerald-700' : 'text-red-700')} ${!useReducedMotion() ? 'animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-1 duration-300' : ''}`}>
                     {scoreDelta > 0 ? `+${scoreDelta}` : scoreDelta}
                   </span>
                 )}
               </span>
-              <span className={`inline-flex items-center gap-1 text-[0.6875rem] font-bold border px-2 py-0.5 rounded-full ${isFullscreen ? 'bg-emerald-500/20 text-emerald-100 border-emerald-400/40' : 'bg-emerald-100 text-emerald-700 border-emerald-200'}`}>
-                <CheckCircle2 size={10} className="text-emerald-500" aria-hidden="true" /> {t('memory.pairs')}: {matchedPairs.size}/{totalPairs}
+              <span className={`inline-flex items-center gap-1 text-xs font-bold border px-2 py-0.5 rounded-full ${isFullscreen ? 'bg-emerald-500/20 text-emerald-100 border-emerald-400/40' : 'bg-emerald-100 text-emerald-700 border-emerald-200'}`}>
+                <CheckCircle2 size={10} className={isFullscreen ? 'text-emerald-300' : 'text-emerald-700'} aria-hidden="true" /> {t('memory.pairs')}: {matchedPairs.size}/{totalPairs}
               </span>
           </div>
         </div>
@@ -1283,7 +1590,7 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
       </div>
       {!isWon && totalPairs > 0 && (
         <div className="mb-5">
-          <div className={`flex items-center justify-between text-[0.6875rem] font-bold uppercase tracking-wider mb-1.5 ${isFullscreen ? 'text-slate-300' : 'text-slate-600'}`}>
+          <div className={`flex items-center justify-between text-xs font-bold uppercase tracking-wider mb-1.5 ${isFullscreen ? 'text-slate-300' : 'text-slate-600'}`}>
             <span>{t('memory.pairs')}</span>
             <span>{progressPct}%</span>
           </div>
@@ -1328,15 +1635,15 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
             </div>
             <div className={`grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-md mb-6`}>
               <div className={`rounded-xl border p-3 ${cardBg}`}>
-                <div className={`text-[0.6875rem] font-bold uppercase tracking-wider mb-1 ${labelColor}`}>{t('memory.score')}</div>
+                <div className={`text-xs font-bold uppercase tracking-wider mb-1 ${labelColor}`}>{t('memory.score')}</div>
                 <div className={`text-xl font-black ${valueColor}`}>{score}</div>
               </div>
               <div className={`rounded-xl border p-3 ${cardBg}`}>
-                <div className={`text-[0.6875rem] font-bold uppercase tracking-wider mb-1 ${labelColor}`}>{t('memory.moves')}</div>
+                <div className={`text-xs font-bold uppercase tracking-wider mb-1 ${labelColor}`}>{t('memory.moves')}</div>
                 <div className={`text-xl font-black ${valueColor}`}>{moves}</div>
               </div>
               <div className={`rounded-xl border p-3 ${cardBg}`}>
-                <div className={`text-[0.6875rem] font-bold uppercase tracking-wider mb-1 ${labelColor}`}>{_alloW2DT("games.ui.accuracy", "Accuracy")}</div>
+                <div className={`text-xs font-bold uppercase tracking-wider mb-1 ${labelColor}`}>{_alloW2DT("games.ui.accuracy", "Accuracy")}</div>
                 <div className={`text-xl font-black ${valueColor}`}>{accuracy}%</div>
               </div>
             </div>
@@ -1403,7 +1710,7 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
                       />
                     ) : (
                       <div className="w-full h-full flex justify-center overflow-y-auto custom-scrollbar px-1">
-                          <p className={`font-bold w-full my-auto leading-tight ${isMismatch ? 'text-red-900' : isMatched ? 'text-green-900' : 'text-slate-800'} ${card.isTerm ? 'text-xs sm:text-sm' : 'text-[0.6875rem] sm:text-[0.6875rem] font-normal text-slate-600 leading-snug'}`}>
+                          <p className={`font-bold w-full my-auto leading-tight ${isMismatch ? 'text-red-900' : isMatched ? 'text-green-900' : 'text-slate-800'} ${card.isTerm ? 'text-xs sm:text-sm' : 'text-xs sm:text-xs font-normal text-slate-600 leading-snug'}`}>
                             {card.content}
                           </p>
                       </div>
@@ -1469,15 +1776,61 @@ function MatchingClue({ clue, pictureMode, t }) { if (typeof t === 'function') _
   return <figure className="w-full min-w-0 flex flex-col items-center justify-center gap-1">
     {clue.image && failedImage !== clue.image
       ? <img src={clue.image} alt={clue.text} draggable={false} onError={() => setFailedImage(clue.image)} style={{ width: '100%', height: 104, objectFit: 'contain' }} />
-      : <div><span className="block text-[0.625rem] font-semibold text-slate-600">{clue.image ? gameMessage(t, 'matching.picture_unavailable', 'Picture unavailable') : gameMessage(t, 'matching.definition_clue', 'Definition clue')}</span><span>{clue.definition || clue.text}</span></div>}
-    {clue.image && clue.credit && <figcaption className="text-[0.5625rem] leading-tight text-slate-600 break-words">{clue.credit}</figcaption>}
+      : <div><span className="block text-xs font-semibold text-slate-600">{clue.image ? gameMessage(t, 'matching.picture_unavailable', 'Picture unavailable') : gameMessage(t, 'matching.definition_clue', 'Definition clue')}</span><span>{clue.definition || clue.text}</span></div>}
+    {clue.image && clue.credit && <figcaption className="text-xs leading-tight text-slate-600 break-words">{clue.credit}</figcaption>}
   </figure>;
 }
+// A retry contains only the words a learner wants to revisit. Keep its local
+// score separate from the full set. Reused item objects distinguish homonyms
+// without sending the words, clues or guesses to the completion history.
+let vocabularySetNumber = 0;
+const useVocabularyProgress = () => {
+  const session = useRef(null);
+  const [summary, setSummary] = useState(null);
+  const reset = () => {
+    session.current = null;
+    setSummary(null);
+  };
+  const check = (total, rows) => {
+    if (!session.current) {
+      session.current = {
+        id: Date.now().toString(36) + '-' + (++vocabularySetNumber).toString(36),
+        attempted: new Set(), solved: new Set(), points: 0
+      };
+    }
+    const state = session.current;
+    const previous = state.summary;
+    let newPoints = 0;
+    rows.forEach(row => {
+      if (!row.item) return;
+      if (row.attempted || row.correct) state.attempted.add(row.item);
+      if (!row.correct || state.solved.has(row.item)) return;
+      state.solved.add(row.item);
+      newPoints += row.points;
+    });
+    state.points += newPoints;
+    const next = {
+      id: state.id, total, attempted: state.attempted.size, correct: state.solved.size,
+      firstAttempted: previous?.firstAttempted ?? state.attempted.size,
+      firstCorrect: previous?.firstCorrect ?? state.solved.size,
+      firstIndependent: previous?.firstIndependent ?? rows.filter(row => row.correct && !row.supported).length,
+      checks: (previous?.checks || 0) + 1, points: state.points,
+      finishedNow: state.attempted.size === total && previous?.attempted !== total
+    };
+    state.summary = next;
+    setSummary(next);
+    return { progress: next, newPoints };
+  };
+  return { check, reset, summary, isSolved: item => !!session.current?.solved.has(item) };
+};
+
 const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, roundSize = 8 }) => {
   const { t } = useContext(LanguageContext);
   const [clueMode, setClueMode] = useState('definitions');
   const [isPracticeRound, setIsPracticeRound] = useState(false);
   const originalRoundRef = useRef([]);
+  const vocabulary = useVocabularyProgress();
+  const checkedRef = useRef(false);
   const focusRoundRef = useRef(false);
   const [items, setItems] = useState([]);
   const [rightCol, setRightCol] = useState([]);
@@ -1485,7 +1838,6 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   const [tempLine, setTempLine] = useState(null);
   const [isChecked, setIsChecked] = useState(false);
   const [snapTarget, setSnapTarget] = useState(null);
-  const [score, setScore] = useState(0);
   const [keyboardSelectedTerm, setKeyboardSelectedTerm] = useState(null);
   const [audioHintsEnabled, setAudioHintsEnabled] = useState(false);
   const [announcement, setAnnouncement] = useState('');
@@ -1497,7 +1849,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   const matchingCloseRef = useRef(null);
   const dragCleanupRef = useRef(null);
   useEffect(() => () => dragCleanupRef.current?.(), []);
-  useGameDialogFocus(matchingDialogRef, matchingCloseRef, onClose);
+  useGameDialogFocus(matchingDialogRef, matchingCloseRef, () => keyboardSelectedTerm ? clearSelection() : onClose?.());
   const readMatchingSelection = (text) => {
       if (!audioHintsEnabled || !text || typeof window === 'undefined') return;
       const player = window.AlloSpeechPlayer;
@@ -1536,13 +1888,14 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
         credit: item.imageAttribution ? [item.imageAttribution.set, item.imageAttribution.author, item.imageAttribution.license].filter(value => typeof value === 'string' && value.trim()).join(' · ') : ''
     }));
     originalRoundRef.current = validItems;
+    checkedRef.current = false;
+    vocabulary.reset();
     setIsPracticeRound(false);
     setItems(validItems);
     setRightCol(shuffleDefinitions(validItems));
     setConnections([]);
     setIsChecked(false);
     setSnapTarget(null);
-    setScore(0);
     setKeyboardSelectedTerm(null);
     setAnnouncement('');
   }, [data, roundSize, clueMode]);
@@ -1554,6 +1907,16 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       matchingDialogRef.current?.querySelector('[data-help-key="matching_term_item"]')?.focus();
     }
   }, [items, isChecked]);
+  // A clue image, text size change or rotation can move a connection after
+  // React measured it. Observe both ends without adding a second scroll area.
+  const [, redrawConnections] = React.useReducer(value => value + 1, 0);
+  useEffect(() => {
+    if (!connections.length || !canvasRef.current || typeof ResizeObserver === 'undefined') return;
+    const resize = new ResizeObserver(() => redrawConnections());
+    resize.observe(canvasRef.current);
+    canvasRef.current.querySelectorAll('[data-match-row]').forEach(row => resize.observe(row));
+    return () => resize.disconnect();
+  }, [connections.length, items, rightCol]);
   const getDotPos = (element) => {
       if (!element || !canvasRef.current) return { x: 0, y: 0 };
       const rect = element.getBoundingClientRect();
@@ -1563,45 +1926,65 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
           y: rect.top - canvasRect.top + rect.height / 2
       };
   };
-  const handleTermKeyDown = (e, termId) => {
-      if (isChecked || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          if (keyboardSelectedTerm === termId) {
-              setKeyboardSelectedTerm(null);
-              setAnnouncement(t('matching.aria_selection_cancelled'));
-          } else {
-              setKeyboardSelectedTerm(termId);
-              setAnnouncement(t('matching.aria_term_selected'));
-              readMatchingSelection(items.find(item => item.id === termId)?.term || termId);
-              if(playSound) playSound('click');
-          }
+  const focusCard = dot => dot?.parentElement?.querySelector('[data-help-key]')?.focus();
+  const clearSelection = () => {
+      focusCard(termRefs.current[keyboardSelectedTerm]);
+      setKeyboardSelectedTerm(null);
+      setAnnouncement(t('matching.aria_selection_cancelled'));
+  };
+  const selectTerm = (item, keyboard = false) => {
+      if (isChecked) return;
+      if (keyboardSelectedTerm === item.id) { clearSelection(); return; }
+      setKeyboardSelectedTerm(item.id);
+      setAnnouncement(t('matching.aria_term_selected') + ' ' + item.term);
+      readMatchingSelection(item.term);
+      if (playSound) playSound('click');
+      if (keyboard) {
+          const clue = rightCol.find(def => !connections.some(pair => pair.defId === def.id)) || rightCol[0];
+          focusCard(defRefs.current[clue?.id]);
       }
   };
-  const handleDefKeyDown = (e, defId) => {
+  const connect = (termId, defId, keyboard = false) => {
+      const filtered = connections.filter(c => c.termId !== termId && c.defId !== defId);
+      const next = [...filtered, { termId, defId, status: 'pending' }];
+      setConnections(next);
+      setKeyboardSelectedTerm(null);
+      const word = items.find(item => item.id === termId);
+      const clue = rightCol.find(def => def.id === defId);
+      setAnnouncement(t('matching.aria_connected') + ' ' + word?.term + ' · ' + clue?.text);
+      if (playSound) playSound('click');
+      if (keyboard) {
+          const open = items.find(item => !next.some(pair => pair.termId === item.id));
+          if (open) focusCard(termRefs.current[open.id]);
+          else matchingDialogRef.current?.querySelector('[data-help-key="matching_check_btn"]')?.focus();
+      }
+  };
+  const selectClue = (def, keyboard = false) => {
+      if (isChecked) return;
+      readMatchingSelection(def.text);
+      if (keyboardSelectedTerm) connect(keyboardSelectedTerm, def.id, keyboard);
+      else setAnnouncement(t('matching.aria_select_first'));
+  };
+  const activate = (e, select, item) => {
       if (isChecked || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          readMatchingSelection(rightCol.find(def => def.id === defId)?.text);
-          if (keyboardSelectedTerm) {
-              setConnections(prev => {
-                  const filtered = prev.filter(c => c.termId !== keyboardSelectedTerm && c.defId !== defId);
-                  return [...filtered, { termId: keyboardSelectedTerm, defId, status: 'pending' }];
-              });
-              setKeyboardSelectedTerm(null);
-              setAnnouncement(t('matching.aria_connected'));
-              if(playSound) playSound('click');
-          } else {
-              setAnnouncement(t('matching.aria_select_first'));
-          }
+          if (!e.repeat) select(item, true);
       }
+  };
+  const pairedWith = (id, fromWord) => {
+      const link = connections.find(pair => (fromWord ? pair.termId : pair.defId) === id);
+      if (!link) return undefined;
+      const label = fromWord ? rightCol.find(d => d.id === link.defId)?.text : items.find(i => i.id === link.termId)?.term;
+      return gameMessage(t, 'games.progress.paired_with', 'Paired with') + ' ' + label;
   };
   const handleMouseDown = (e, termId) => {
       if (isChecked) return;
       e.preventDefault();
       dragCleanupRef.current?.();
       const startPos = getDotPos(termRefs.current[termId]);
-      setConnections(prev => prev.filter(c => c.termId !== termId));
+      // Replace the previous link only after a valid drop. Cancelling a
+      // drag must leave the learner's previous answer intact.
       setTempLine({
           termId,
           start: startPos,
@@ -1656,13 +2039,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                   hitDefId = defId;
               }
           });
-          if (hitDefId) {
-              setConnections(prev => {
-                  const filtered = prev.filter(c => c.defId !== hitDefId);
-                  return [...filtered, { termId, defId: hitDefId, status: 'pending' }];
-              });
-              if (playSound) playSound('click');
-          }
+          if (hitDefId) connect(termId, hitDefId);
           setTempLine(null);
           setSnapTarget(null);
           setKeyboardSelectedTerm(null);
@@ -1689,34 +2066,50 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       const definition = rightCol.find(item => item.id === connection.defId);
       return !!term && !!definition && items.some(item => item.term === term.term && matchesMatchingClue(item, definition));
   };
-  const checkAnswers = () => {
-      if (isChecked || !items.length || !connections.length) return;
-      setIsChecked(true);
-      const correctCount = connections.filter(c => isCorrectConnection(c)).length;
-      const isPerfect = correctCount === items.length && connections.length === items.length;
-      const earnedPoints = correctCount * 25;
-      setScore(earnedPoints);
-      if (onScoreUpdate && isPerfect) onScoreUpdate(earnedPoints, "Matching Worksheet Complete");
-      if (playSound) playSound(isPerfect ? 'correct' : 'incorrect');
-      if (onGameComplete) {
-        onGameComplete('matching', {
-          score: earnedPoints,
-          correctMatches: correctCount,
-          totalPairs: items.length,
-          isPerfect: isPerfect
-        });
-      }
+  // Reserve correct meanings first. Each mistaken line can then account for
+  // only one remaining clue, including when several rows share a term.
+  const remaining = items.slice();
+  const matches = new Map();
+  const linked = connections.map(link => ({
+      term: items.find(item => item.id === link.termId),
+      clue: rightCol.find(item => item.id === link.defId),
+      correct: isCorrectConnection(link)
+  })).filter(link => link.term && link.clue);
+  const assign = (link, index) => {
+      if (index < 0) return;
+      const [item] = remaining.splice(index, 1);
+      matches.set(item, link);
   };
-  // Remove the meaning actually matched, even when two rows share a term label.
-  const practiceItems = items.slice();
-  connections.filter(isCorrectConnection).forEach(connection => {
-      const term = items.find(item => item.id === connection.termId);
-      const clue = rightCol.find(item => item.id === connection.defId);
-      const index = practiceItems.findIndex(item => item.term === term.term && matchesMatchingClue(item, clue));
-      if (index >= 0) practiceItems.splice(index, 1);
-  });
+  linked.filter(link => link.correct).forEach(link => assign(link, remaining.findIndex(item =>
+      item.term === link.term.term && matchesMatchingClue(item, link.clue))));
+  linked.filter(link => !link.correct).forEach(link => assign(link, remaining.includes(link.term)
+      ? remaining.indexOf(link.term) : remaining.findIndex(item => item.term === link.term.term)));
+  const practiceItems = items.filter(item => !matches.get(item)?.correct);
+  const checkAnswers = () => {
+      if (isChecked || !items.length || !connections.length || checkedRef.current) return;
+      checkedRef.current = true;
+      dragCleanupRef.current?.();
+      setTempLine(null);
+      setSnapTarget(null);
+      setKeyboardSelectedTerm(null);
+      setIsChecked(true);
+      const correctCount = items.length - practiceItems.length;
+      const isPerfect = correctCount === items.length;
+      const earnedPoints = correctCount * 25;
+      const { progress } = vocabulary.check(originalRoundRef.current.length, items.map(item => ({
+          item, attempted: matches.has(item), correct: !!matches.get(item)?.correct, points: 25
+      })));
+      if (onScoreUpdate && isPerfect) onScoreUpdate(progress.points, "Matching Worksheet Complete");
+      if (playSound) playSound(isPerfect ? 'correct' : 'incorrect');
+      if (onGameComplete) onGameComplete('matching', {
+          score: earnedPoints, correctMatches: correctCount, totalPairs: items.length,
+          isPerfect, roundProgress: progress
+      });
+  };
   const startMatchingRound = (round, practice = false) => {
       focusRoundRef.current = true;
+      checkedRef.current = false;
+      if (!practice) vocabulary.reset();
       setItems(round.slice());
       setIsPracticeRound(practice);
       dragCleanupRef.current?.();
@@ -1724,7 +2117,6 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       setSnapTarget(null);
       setConnections([]);
       setIsChecked(false);
-      setScore(0);
       setKeyboardSelectedTerm(null);
       setRightCol(shuffleDefinitions(round));
       setAnnouncement(practice ? gameMessage(t, 'games.review.practice_round', 'Practice round') : gameMessage(t, 'games.review.full_round', 'Full round restarted'));
@@ -1743,35 +2135,16 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
             </tr>)}</tbody></table>
         </section>
         <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
-        <div className="bg-white border-b border-slate-200 p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-sm no-print z-20 relative">
+        <div data-match-heading className="bg-white border-b border-slate-200 px-3 py-1 flex flex-wrap justify-between items-center gap-1 shadow-sm no-print z-20 relative">
             <div>
                  <h3 id="matching-game-title" className="font-bold text-lg flex items-center gap-2 text-indigo-900">
-                     <GitMerge size={20} className="text-orange-500"/> {t('matching.title')}
+                     <GitMerge size={20} className="text-orange-700"/> {t('matching.title')}
                  </h3>
-                 <p className="text-xs text-slate-600">{clueMode === 'pictures' ? gameMessage(t, 'matching.picture_instructions', 'Choose a word, then its picture. Words without pictures use definitions.') : t('matching.instructions')}</p>
-                 <label className="flex flex-wrap items-center gap-2 mt-2 text-xs font-semibold text-slate-700">
-                     {gameMessage(t, 'matching.match_with', 'Match words with')}
-                     <select aria-label={gameMessage(t, 'matching.match_with', 'Match words with')} aria-describedby="matching-mode-help" value={clueMode} onChange={event => setClueMode(event.target.value)} className="min-h-11 max-w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-slate-900">
-                         <option value="definitions">{gameMessage(t, 'matching.definitions', 'Definitions')}</option>
-                         <option value="pictures">{gameMessage(t, 'matching.pictures', 'Pictures')}</option>
-                     </select>
-                 </label>
-                 {isPracticeRound && <p className="mt-1 text-xs font-bold text-amber-800" data-game-practice-round>{gameMessage(t, 'games.review.practice_round', 'Practice round')} · {items.length}/{originalRoundRef.current.length} {gameMessage(t, 'matching.pairs', 'pairs')}</p>}
-                 <p id="matching-mode-help" className="text-xs text-slate-600 mt-1">{gameMessage(t, 'matching.mode_help', 'Changing this starts a new round.')}</p>
-                 {clueMode === 'pictures' && <p className="text-xs text-slate-600 mt-1" role="status">{gameMessage(t, 'matching.pictures', 'Pictures')}: {items.filter(item => item.image).length}/{items.length}. {gameMessage(t, 'matching.picture_fallback', 'Missing or unavailable pictures use text clues.')}</p>}
-                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                     <span className="inline-flex items-center gap-1 text-[0.6875rem] font-bold bg-slate-100 text-slate-700 border border-slate-400 px-2 py-0.5 rounded-full">
-                         <GitMerge size={10} className="text-slate-600"/> {t('matching.pairs') || 'Pairs'}: {connections.length}/{items.length}
-                     </span>
-                     {isChecked && (
-                         <span className={`inline-flex items-center gap-1 text-[0.6875rem] font-bold border px-2 py-0.5 rounded-full ${score === items.length * 25 ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-indigo-100 text-indigo-700 border-indigo-200'} ${!useReducedMotion() ? 'animate-in motion-reduce:animate-none zoom-in duration-300' : ''}`}>
-                             <Trophy size={10} className="text-yellow-500"/> {t('matching.score_display')}: {score} {_alloW2DT("games.ui.pts", "pts")}</span>
-                     )}
-                 </div>
+                 {isPracticeRound && <p className="mt-1 text-xs font-bold text-amber-800" data-game-practice-round>{gameMessage(t, 'games.review.practice_round', 'Practice round')} · <bdi dir="ltr">{items.length}/{originalRoundRef.current.length}</bdi> {gameMessage(t, 'matching.pairs', 'pairs')}</p>}
             </div>
-            <div className="flex flex-wrap justify-end items-center gap-1 p-1 rounded-full bg-slate-50 border border-slate-400 shadow-sm self-end sm:self-auto">
+            <div data-match-actions className="flex flex-wrap justify-end items-center gap-1">
                 <button type="button" onClick={() => printGlossarySheet(matchingDialogRef.current, glossarySheetPrintLabels(t, t('matching.print_title') || t('games.matching_title') || 'Matching'))} data-help-key="matching_print_btn" disabled={!items.length} className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-700 rounded-full focus:ring-2 focus:ring-indigo-500">
-                    <Printer size={14} aria-hidden="true" /> {t('common.print')}
+                    <Printer size={17} aria-hidden="true" /> <span className="sr-only sm:not-sr-only">{t('common.print')}</span>
                 </button>
                 <button
                     type="button"
@@ -1793,7 +2166,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                     aria-label={t('matching.reset_aria')}
                     data-help-key="matching_reset_btn"
                 >
-                    <RefreshCw size={14}/> {t('memory.reset') || 'Reset'}
+                    <RefreshCw size={17}/> <span className="sr-only sm:not-sr-only">{t('memory.reset') || 'Reset'}</span>
                 </button>
                 <GameReadingSettingsButton className="text-slate-600 allo-ghov-soft focus-visible:ring-indigo-500" />
                 <button
@@ -1810,27 +2183,26 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
         </div>
         <div
             ref={scrollRef}
-            className="flex-grow overflow-y-auto relative touch-pan-y bg-white"
+            data-match-scroll className="flex-grow min-h-0 overflow-y-auto relative touch-pan-y bg-white"
         >
         {isChecked && (
-          <div className="px-6 pb-2">
-            {items.length > 0 && score === items.length * 25 && !useReducedMotion() && <ConfettiExplosion />}
+          <div className="max-w-3xl mx-auto px-3 pb-2">
+            {items.length > 0 && vocabulary.summary?.correct === vocabulary.summary?.total && !useReducedMotion() && <ConfettiExplosion />}
             <GameReviewScreen
-              score={score}
+              score={vocabulary.summary?.points || 0}
               title={t('matching.title') || "Matching"}
-              items={connections.filter(isCorrectConnection).map(connection => {
-                const term = items.find(item => item.id === connection.termId);
-                const clue = rightCol.find(item => item.id === connection.defId);
-                return { label: term.term, detail: clue.definition || clue.text, status: 'correct' };
-              }).concat(practiceItems.map(item => {
-                const attempted = connections.some(connection => items.find(term => term.id === connection.termId)?.term === item.term && !isCorrectConnection(connection));
-                return {
-                  label: item.term,
-                  detail: item.def || item.description,
-                  status: attempted ? 'incorrect' : 'unanswered',
-                  note: !attempted ? gameMessage(t, 'games.review.unanswered', 'Not answered') : undefined
-                };
-              }))}
+              vocabulary={vocabulary.summary}
+              items={items.map(item => {
+                  const match = matches.get(item);
+                  const meaning = item.def || item.description;
+                  return {
+                      label: item.term,
+                      detail: match && !match.correct ? gameMessage(t, 'games.progress.meaning', 'Meaning') + ' · ' + meaning : meaning,
+                      status: match ? (match.correct ? 'correct' : 'incorrect') : 'unanswered',
+                      note: !match ? gameMessage(t, 'games.review.unanswered', 'Not answered') :
+                          !match.correct ? gameMessage(t, 'games.progress.your_match', 'Your match') + ' · ' + match.clue.text : undefined
+                  };
+              })}
               onPlayAgain={reset}
               playAgainLabel={isPracticeRound ? gameMessage(t, 'matching.restart_all', 'Restart all pairs') : undefined}
               onPractice={() => startMatchingRound(practiceItems, true)}
@@ -1842,8 +2214,20 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
           </div>
         )}
 
-            <div
-                className="relative min-h-full p-3 sm:p-8"
+          <div data-match-setup style={isChecked ? { display: 'none' } : undefined} className="max-w-4xl mx-auto pt-3 px-3 no-print">
+                 <p className="text-xs text-slate-600">{clueMode === 'pictures' ? gameMessage(t, 'matching.picture_instructions', 'Choose a word, then its picture. Words without pictures use definitions.') : gameMessage(t, 'games.progress.match_instructions', t('matching.instructions'))}</p>
+                 <label className="flex flex-wrap items-center gap-2 mt-2 text-xs font-semibold text-slate-700">
+                     {gameMessage(t, 'matching.match_with', 'Match words with')}
+                     <select aria-label={gameMessage(t, 'matching.match_with', 'Match words with')} aria-describedby="matching-mode-help" value={clueMode} onChange={event => setClueMode(event.target.value)} className="min-h-11 max-w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-slate-900">
+                         <option value="definitions">{gameMessage(t, 'matching.definitions', 'Definitions')}</option>
+                         <option value="pictures">{gameMessage(t, 'matching.pictures', 'Pictures')}</option>
+                     </select>
+                 </label>
+                 <p id="matching-mode-help" className="text-xs text-slate-600 mt-1">{gameMessage(t, 'matching.mode_help', 'Changing this starts a new round.')}</p>
+                 {clueMode === 'pictures' && <p className="text-xs text-slate-600 mt-1" role="status">{gameMessage(t, 'matching.pictures', 'Pictures')}: {items.filter(item => item.image).length}/{items.length}. {gameMessage(t, 'matching.picture_fallback', 'Missing or unavailable pictures use text clues.')}</p>}
+          </div>
+          <div
+            data-match-grid style={isChecked ? { display: 'none' } : undefined} className="relative min-h-full p-3 sm:p-8"
             >
                 <div className="hidden print:block mb-8 text-center">
                     <h2 className="text-2xl font-bold text-slate-800 mb-2">{t('matching.print_title')}</h2>
@@ -1919,22 +2303,13 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                     <div className="flex justify-between gap-3 sm:gap-12 h-full">
                         <div className="w-2/5 sm:w-1/3 min-w-0 space-y-6">
                             {items.map((item) => (
-                                <div key={item.id} className={`flex items-center justify-between ${clueMode === 'pictures' ? 'h-44' : 'h-28 sm:h-24'} group relative z-20`}>
+                                <div key={item.id} data-match-row={clueMode === 'pictures' ? 'picture' : 'term'} className={`flex items-center justify-between ${clueMode === 'pictures' ? 'h-44' : 'h-28 sm:h-24'} group relative z-20`}>
                                     <div
-                                        onClick={() => {
-                                            if (isChecked) return;
-                                            if (keyboardSelectedTerm === item.id) {
-                                                setKeyboardSelectedTerm(null);
-                                                setAnnouncement(t('matching.aria_selection_cancelled'));
-                                            } else {
-                                                setKeyboardSelectedTerm(item.id);
-                                                setAnnouncement(t('matching.aria_term_selected'));
-                                                readMatchingSelection(item.term);
-                                                if (playSound) playSound('click');
-                                            }
-                                        }}
-                                        onKeyDown={(e) => handleTermKeyDown(e, item.id)}
-                                        tabIndex={0}
+                                        onClick={() => selectTerm(item)}
+                                        onKeyDown={e => activate(e, selectTerm, item)}
+                                        aria-description={pairedWith(item.id, true)}
+                                        tabIndex={isChecked ? -1 : 0}
+                                        aria-disabled={isChecked || undefined}
                                         role="button"
                                         aria-label={`${t('matching.select_term_aria')}: ${item.term}`}
                                         aria-pressed={keyboardSelectedTerm === item.id}
@@ -1942,17 +2317,13 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                         className={`bg-indigo-50 border-2 border-indigo-100 p-3 rounded-lg w-full shadow-sm text-sm font-bold text-indigo-900 flex items-center justify-center text-center h-full break-words overflow-y-auto print:border-slate-300 print:bg-white print:text-black select-none cursor-pointer hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-400 transition-all ${keyboardSelectedTerm === item.id ? 'ring-4 ring-yellow-200 border-yellow-400 bg-yellow-50' : ''}`}
                                         data-help-key="matching_term_item"
                                     >
-                                        {item.term}
+                                        <span>{item.term}</span>
                                     </div>
                                     <div
                                         ref={el => termRefs.current[item.id] = el}
                                         onMouseDown={(e) => handleMouseDown(e, item.id)}
                                         onTouchStart={(e) => handleMouseDown(e, item.id)}
-                                        onKeyDown={(e) => handleTermKeyDown(e, item.id)}
-                                        tabIndex={0}
-                                        role="button"
-                                        aria-label={`${t('matching.select_term_aria')}: ${item.term}`}
-                                        aria-pressed={keyboardSelectedTerm === item.id}
+                                        data-match-dot aria-hidden="true"
                                         className={`w-6 h-6 shrink-0 bg-white border-4 rounded-full cursor-pointer touch-none hover:scale-110 transition-transform ms-1 sm:ms-4 print:bg-black print:border-black print:w-4 print:h-4 print:scale-100 focus:ring-4 focus:ring-indigo-300 ${
                                             (tempLine && tempLine.termId === item.id) || keyboardSelectedTerm === item.id
                                             ? 'border-yellow-500 ring-4 ring-yellow-200 scale-110 animate-pulse motion-reduce:animate-none'
@@ -1964,34 +2335,19 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                         </div>
                         <div className="w-3/5 sm:w-2/3 min-w-0 space-y-6">
                             {rightCol.map((def) => (
-                                <div key={def.id} className={`flex items-center justify-between ${clueMode === 'pictures' ? 'h-44' : 'h-28 sm:h-24'} relative z-20`}>
+                                <div key={def.id} data-match-row={def.image ? 'picture' : 'clue'} className={`flex items-center justify-between ${clueMode === 'pictures' ? 'h-44' : 'h-28 sm:h-24'} relative z-20`}>
                                     <div
                                         data-id={def.id}
                                         ref={el => defRefs.current[def.id] = el}
-                                        onKeyDown={(e) => handleDefKeyDown(e, def.id)}
-                                        tabIndex={0}
-                                        role="button"
-                                        aria-label={`${clueMode === 'pictures' && def.image ? gameMessage(t, 'matching.connect_picture_aria', 'Connect to picture') : t('matching.connect_def_aria')}: ${def.text}`}
+                                        data-match-dot aria-hidden="true"
                                         className={`def-dot w-6 h-6 shrink-0 bg-white border-4 rounded-full cursor-pointer transition-all me-1 sm:me-4 print:bg-black print:border-black print:w-4 print:h-4 focus:ring-4 focus:ring-indigo-300 ${snapTarget === def.id ? 'border-green-500 scale-125 bg-green-50' : 'border-slate-300 hover:border-slate-500'}`}
                                     ></div>
                                     <div
-                                        onClick={() => {
-                                            if (isChecked) return;
-                                            readMatchingSelection(def.text);
-                                            if (keyboardSelectedTerm) {
-                                                setConnections(prev => {
-                                                    const filtered = prev.filter(c => c.termId !== keyboardSelectedTerm && c.defId !== def.id);
-                                                    return [...filtered, { termId: keyboardSelectedTerm, defId: def.id, status: 'pending' }];
-                                                });
-                                                setKeyboardSelectedTerm(null);
-                                                setAnnouncement(t('matching.aria_connected'));
-                                                if (playSound) playSound('click');
-                                            } else {
-                                                setAnnouncement(t('matching.aria_select_first'));
-                                            }
-                                        }}
-                                        onKeyDown={(e) => handleDefKeyDown(e, def.id)}
-                                        tabIndex={0}
+                                        onClick={() => selectClue(def)}
+                                        onKeyDown={e => activate(e, selectClue, def)}
+                                        aria-description={pairedWith(def.id, false)}
+                                        tabIndex={isChecked ? -1 : 0}
+                                        aria-disabled={isChecked || undefined}
                                         role="button"
                                         aria-label={`${clueMode === 'pictures' && def.image ? gameMessage(t, 'matching.connect_picture_aria', 'Connect to picture') : t('matching.connect_def_aria')}: ${def.text}`}
                                         className={`bg-white border border-slate-400 p-3 rounded-lg w-full shadow-sm text-sm text-slate-700 flex items-center h-full break-words overflow-y-auto leading-snug print:border-slate-300 print:bg-white print:text-black select-none cursor-pointer hover:bg-slate-50 focus:ring-2 focus:ring-indigo-400 transition-colors ${keyboardSelectedTerm ? 'hover:border-indigo-300 hover:shadow-md' : ''}`}
@@ -2006,8 +2362,11 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                 </div>
             </div>
         </div>
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 no-print z-30">
-             <div className="flex-1 max-w-md">
+        <div data-match-footer hidden={isChecked} style={isChecked ? { display: 'none' } : undefined} className="px-3 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 no-print z-30">
+             <div className="flex-1 min-w-0 max-w-md">
+                 {keyboardSelectedTerm && <div data-match-choice>
+                     {gameMessage(t, 'games.progress.selected', 'Selected')} · <bdi>{items.find(item => item.id === keyboardSelectedTerm)?.term}</bdi>
+                 </div>}
                  {!isChecked && items.length > 0 && (
                      <div className="flex items-center gap-2">
                          <div className="h-1.5 flex-grow rounded-full bg-slate-200 overflow-hidden">
@@ -2021,7 +2380,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                  aria-valuenow={connections.length}
                              />
                          </div>
-                         <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 tabular-nums">{connections.length}/{items.length}</span>
+                         <span className="text-xs font-bold uppercase tracking-wider text-slate-600 tabular-nums"><bdi dir="ltr">{connections.length}/{items.length}</bdi></span>
                      </div>
                  )}
              </div>
@@ -2710,11 +3069,11 @@ const _gamesCheckCrisisText = (rawText) => {
     || /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)
     || /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s);
 };
-const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, onExplainIncorrect, initialImageSize, hideTranslations, stepReasons: initialStepReasons, onStepReasonsChange }) => {
+const TimelineGame = React.memo(({ data, resourceInstanceId, onClose, playSound, onScoreUpdate, onGameComplete, onExplainIncorrect, initialImageSize, hideTranslations, stepReasons: initialStepReasons, onStepReasonsChange }) => {
   const { t } = useContext(LanguageContext);
   const tr = (key, fallback) => gameMessage(t, key, fallback);
   const reducedMotion = useReducedMotion();
-  const [items, setItems] = useState([]);
+  const [items, setSequenceItems] = useState([]);
   const [structureType, setStructureType] = useState('linear');
   const [sequenceGraph, setSequenceGraph] = useState(() => buildSequenceGraph([], 'linear'));
   const [isWon, setIsWon] = useState(false);
@@ -2753,12 +3112,27 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   const pendingTimelineFocusRef = useRef(null);
   // Sticky for this data: a later scored round still reports the earlier reveal.
   const revealedThisSessionRef = useRef(false);
+  // Keep the first actual check across retries of this resource. The checked
+  // order itself stays local, and is invalidated by every kind of move.
+  const firstCheckRef = useRef(null);
+  const missedStepRef = useRef(null);
+  const [recall, setRecall] = useState(null);
+  const sessionHintsRef = useRef(0);
+  const checkedOrderRef = useRef(null);
+  const setItems = useCallback((next) => {
+      checkedOrderRef.current = null;
+      setLastCorrectCount(null);
+      setExplanations({});
+      setConfirmReveal(false);
+      setSequenceItems(next);
+  }, []);
+  const earned = isWon && !answerRevealed;
   const itemRefs = useRef([]);
   const itemButtonRefs = useRef([]);
   const normalizedItemsRef = useRef([]);
   const timelineDialogRef = useRef(null);
   const timelineCloseRef = useRef(null);
-  useGameDialogFocus(timelineDialogRef, timelineCloseRef, onClose);
+  useGameDialogFocus(timelineDialogRef, timelineCloseRef, recall ? () => setRecall(null) : onClose);
   useEffect(() => {
     const pending = pendingTimelineFocusRef.current;
     if (!pending) return;
@@ -2766,13 +3140,19 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     const dialog = timelineDialogRef.current;
     const findByAttr = (attr, val) =>
       Array.from(dialog?.querySelectorAll(`[${attr}]`) || []).find(el => el.getAttribute(attr) === String(val));
-    const target = pending.reasonInputId != null
+    const target = pending.revise
+        ? dialog?.querySelector('[data-sequence-revise]')
+        : pending.movedId != null
+        ? findByAttr('data-sequence-step-id', pending.movedId)?.querySelector('[data-org-card-btn]')
+        : pending.restart
+        ? itemButtonRefs.current[0]
+        : pending.reasonInputId != null
       ? findByAttr('data-sequence-reason-input', pending.reasonInputId)
       : pending.reasonToggleId != null
         ? findByAttr('data-sequence-reason-toggle', pending.reasonToggleId)
         : null;
     (target || timelineCloseRef.current || dialog)?.focus();
-  }, [openReasonStepId, items, isWon]);
+  }, [openReasonStepId, items, isWon, lastCorrectCount]);
   useEffect(() => {
     const panel = reasonPanelRef.current;
     if (!panel || openReasonStepId == null) return undefined;
@@ -2817,6 +3197,12 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     setOpenReasonStepId(null);
     setReasonCrisisMsg('');
     revealedThisSessionRef.current = false;
+      firstCheckRef.current = null;
+      missedStepRef.current = null;
+      setRecall(null);
+      sessionHintsRef.current = 0;
+      touchDragIdx.current = null;
+      setDraggingIdx(null);
     setAnnouncement(t('timeline.game.start_announcement'));
     setKeyboardLiftedIdx(null);
   }, [data]);
@@ -2879,6 +3265,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   const touchDragIdx = useRef(null);
   const handleTouchStart = (e, index) => {
     if (isWon) return;
+    if (openReasonStepId != null) return;
     touchDragIdx.current = index;
     setDraggingIdx(index);
   };
@@ -2962,10 +3349,23 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       }
   };
   const checkOrder = () => {
-    if (!items.length) return;
+    if (!items.length || isWon || checkedOrderRef.current === items) return;
+    checkedOrderRef.current = items;
+    setConfirmReveal(false);
+    setKeyboardLiftedIdx(null);
     const evalResult = evaluateSequenceOrder(items, sequenceGraph);
     const correctCount = evalResult.correctCount;
     const isCorrect = evalResult.isCorrect;
+    if (!isCorrect && missedStepRef.current == null) {
+        missedStepRef.current = items.find((_, i) => !evalResult.stepCorrect[i])?.originalIndex;
+    }
+    if (!firstCheckRef.current) {
+        firstCheckRef.current = {
+            correct: correctCount, total: items.length,
+            hintsUsed: sessionHintsRef.current, answerRevealed: revealedThisSessionRef.current,
+        };
+    }
+    setAttempts(attempts + 1);
     const hintPenalty = hintsUsed * 15;
     // Tuned bonus: linear decay 100 → 10 across attempts, no long plateau.
     const attemptBonus = Math.max(10, 100 - (attempts * 12));
@@ -2991,7 +3391,10 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
             eventsOrdered: items.length,
             totalEvents: items.length,
             attempts: attempts + 1,
+            firstCheck: { ...firstCheckRef.current },
+            ...(resourceInstanceId ? { resourceInstanceId } : {}),
             hintsUsed,
+            sessionHintsUsed: sessionHintsRef.current,
             answerRevealed: revealedThisSessionRef.current,
             bestScore: Math.max(bestScore, totalPoints),
             ...(structureType !== 'linear' ? { structureType } : {}),
@@ -3000,7 +3403,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
         }
         if (playSound) playSound('correct');
     } else {
-        setAttempts(prev => prev + 1);
+        pendingTimelineFocusRef.current = { revise: true };
         setScore(currentScore);
         setAnnouncement(
             t('timeline.game.partial_correct', { correct: correctCount, total: items.length }) ||
@@ -3013,6 +3416,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   const studentAiOff = gamesTextAiOff();
   const handleExplainClick = async (item) => {
       if (!onExplainIncorrect || studentAiOff) return;
+      if (checkedOrderRef.current !== items) return;
       const key = item.originalIndex;
       if (explanations[key] && explanations[key] !== 'loading') {
           setExplanations(prev => { const next = { ...prev }; delete next[key]; return next; });
@@ -3024,8 +3428,10 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
           const correctPosition = item.originalIndex;
           const sortedByCorrect = [...normalizedItemsRef.current];
           const text = await Promise.resolve(onExplainIncorrect(item, correctPosition, currentPosition, progressionLabel, sortedByCorrect));
+          if (checkedOrderRef.current !== items) return;
           setExplanations(prev => ({ ...prev, [key]: text || t('timeline.game.why_none') || 'No explanation available.' }));
       } catch (e) {
+          if (checkedOrderRef.current !== items) return;
           setExplanations(prev => ({ ...prev, [key]: t('timeline.game.why_failed') || "Couldn't generate an explanation right now." }));
       }
   };
@@ -3037,6 +3443,8 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       const [moved] = next.splice(move.fromIdx, 1);
       next.splice(move.toIdx, 0, moved);
       setItems(next);
+      sessionHintsRef.current += 1;
+      setKeyboardLiftedIdx(null);
       setHintsUsed(prev => prev + 1);
       setAnnouncement(t('timeline.game.hint_used', { item: moved.event }) || `Hint: "${moved.event}" moved to its correct spot.`);
       if (playSound) playSound('click');
@@ -3050,6 +3458,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       const sorted = [...items].sort((a, b) => rankOf(a) - rankOf(b));
       setItems(sorted);
       setOpenReasonStepId(null);
+      setKeyboardLiftedIdx(null);
       setAnswerRevealed(true);
       revealedThisSessionRef.current = true;
       setIsWon(true);
@@ -3057,7 +3466,15 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       setAnnouncement(t('timeline.game.answer_revealed_announce') || 'Answer revealed. No points awarded.');
       if (playSound) playSound('reveal');
   };
+  const hasPictures = items.some(item => item.image || item.imageUrl || item.visualUrl);
+  const strategy = structureType === 'cycle'
+    ? tr('games.progress.cycle_clue', 'Trace the cycle in the same direction. The last stage leads back to the first.')
+    : structureType === 'branching'
+    ? tr('games.progress.branch_clue', 'Does one step depend on the other, or can the two paths run separately?')
+    : tr('games.progress.order_clue', 'Picture what needs to be ready before each step. Try again.');
+  const challenge = useMemo(() => isWon ? sequenceRecall(t, items, sequenceGraph, missedStepRef.current) : null, [isWon, t, items, sequenceGraph]);
   const reset = () => {
+    setRecall(null);
      const itemsArray = normalizedItemsRef.current || [];
      setItems(createSequenceDerangement(itemsArray, sequenceGraph));
      setIsWon(false);
@@ -3065,7 +3482,9 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
      // itself is still reported with the completion (revealedThisSessionRef).
      setAnswerRevealed(false);
      setConfirmReveal(false);
-     setAttempts(prev => prev + 1);
+     pendingTimelineFocusRef.current = { restart: true };
+    touchDragIdx.current = null;
+    setDraggingIdx(null);
      setScore(0);
      setHintsUsed(0);
      setLastCorrectCount(null);
@@ -3089,14 +3508,14 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                <h3 id="timeline-game-title" className="font-bold text-lg flex items-center gap-2">
                    <ListOrdered size={20} className="text-yellow-300" aria-hidden="true"/> {t('timeline.game.header')}
                </h3>
-               <p className="text-xs text-indigo-50">{t('timeline.game.desc')}</p>
+               {!isWon && <p className="text-xs text-indigo-50">{tr('games.progress.order_intro', 'Use the arrows or drag a step to change its place.')}</p>}
            </div>
            <div className="flex flex-wrap items-center gap-3">
-               <div data-org-score="true" className="bg-indigo-800/70 px-4 py-1.5 rounded-full border border-indigo-400 flex items-center gap-2">
+               <div hidden={!!recall || answerRevealed} style={recall || answerRevealed ? { display: 'none' } : undefined} data-org-score="true" className="bg-indigo-800/70 px-4 py-1.5 rounded-full border border-indigo-400 flex items-center gap-2">
                    <Trophy size={14} className="text-yellow-300" aria-hidden="true"/>
                    <span className="font-bold text-sm">{gamePointsLabel(t, score)}</span>
                </div>
-               <label data-org-score="true" className="min-h-11 flex items-center gap-1.5 text-xs text-indigo-50 bg-indigo-800/70 px-2.5 py-1.5 rounded-full border border-indigo-400 cursor-pointer" title={t('timeline.game.image_size_title') || 'Adjust card image size for accessibility'}>
+               {hasPictures && !recall && <label data-org-score="true" className="min-h-11 flex items-center gap-1.5 text-xs text-indigo-50 bg-indigo-800/70 px-2.5 py-1.5 rounded-full border border-indigo-400 cursor-pointer" title={t('timeline.game.image_size_title') || 'Adjust card image size for accessibility'}>
                    <span className="font-bold uppercase tracking-wider text-xs">{t('timeline.game.image_size_label') || 'Image'}</span>
                    <input
                        type="range" min={64} max={300} step={16}
@@ -3107,23 +3526,25 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                        aria-valuetext={`${imageSize}px`}
                    />
                    <span className="font-bold w-7 text-end tabular-nums">{imageSize}</span>
-               </label>
+               </label>}
                <GameThemeToggle />
+               <span data-game-help-slot="" className="empty:hidden" />
                <button ref={timelineCloseRef} type="button" onClick={onClose} className="min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-indigo-500 rounded-full transition-colors focus:ring-2 focus:ring-white" aria-label={t('timeline.game.close_aria')}><X size={24} aria-hidden="true"/></button>
            </div>
        </div>
        <div data-org-canvas="true" className="flex-grow overflow-y-auto p-6 bg-slate-100 relative custom-scrollbar">
-           {isWon && !answerRevealed && !reducedMotion && <ConfettiExplosion />}
-           {answerRevealed && (
+           {recall && <OrganizerRecall t={t} challenge={recall} onBack={() => setRecall(null)} />}
+           {isWon && !recall && !answerRevealed && !reducedMotion && <ConfettiExplosion />}
+           {answerRevealed && !recall && (
                <div data-org-banner="true" className="max-w-3xl mx-auto mb-4 px-4 py-3 bg-slate-100 border border-slate-400 rounded-lg text-slate-800 text-sm font-medium text-center">
                    👁 {t('timeline.game.answer_revealed_banner') || 'Answer revealed — no points this round. Play again to try for a score.'}
                </div>
            )}
-           <div className="max-w-3xl mx-auto relative min-h-full pb-20">
+           <div hidden={!!recall} className={`max-w-3xl mx-auto relative ${isWon ? '' : 'min-h-full pb-20'}`}>
                {!isWon && (
-                   <div className="sticky top-0 z-30 flex flex-col items-center gap-2 mb-8">
+                   <div data-sequence-guide className="relative z-30 flex flex-col items-center gap-2 mb-8">
                        <div data-org-pill="true" className={`bg-white/95 backdrop-blur-sm px-6 py-2 rounded-full border border-indigo-200 shadow-sm text-indigo-700 text-xs font-bold uppercase tracking-wider flex items-center gap-2${reducedMotion ? '' : ' animate-in motion-reduce:animate-none slide-in-from-top-2'}`}>
-                           <ArrowDown size={14} aria-hidden="true" /> {t('timeline.game.arrange_instruction')} <ArrowDown size={14} aria-hidden="true" />
+                           <ArrowDown size={14} aria-hidden="true" /> {structureType === 'cycle' ? tr('games.progress.cycle_arrange', 'Connect the stages in a loop') : t('timeline.game.arrange_instruction')} <ArrowDown size={14} aria-hidden="true" />
                        </div>
                        {progressionLabel && (
                            <div data-org-accent-pill="true" className={`bg-indigo-700 text-white px-4 py-1.5 rounded-full text-xs font-bold flex flex-col items-center gap-0.5 shadow-md${reducedMotion ? '' : ' animate-in motion-reduce:animate-none slide-in-from-top-3'}`}>
@@ -3147,8 +3568,11 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                </div>
                            )}
                            {lastCorrectCount !== null && !isWon && (
-                               <div data-org-status-pill="true" className="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
-                                   {lastCorrectCount} / {items.length} {t('timeline.game.in_correct_position') || 'in correct position'}
+                               <div tabIndex={-1} data-sequence-revise data-org-status-pill="true" className="bg-amber-50 text-amber-900 border border-amber-300 px-3 py-2 rounded-xl text-sm font-bold shadow-sm focus:ring-2 focus:ring-indigo-600">
+                                   <bdi dir="ltr">{lastCorrectCount} / {items.length}</bdi> <bdi>{t('timeline.game.in_correct_position') || 'in correct position'}</bdi>
+                                   <div className="flex items-center gap-2 font-normal">
+                                       <span>{strategy}</span><SpeakButton text={strategy} />
+                                   </div>
                                </div>
                            )}
                            {bestScore > 0 && (
@@ -3202,34 +3626,44 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                onDragStart={(e) => handleDragStart(e, idx)}
                                onDragOver={(e) => handleDragOver(e, idx)}
                                onDragEnd={handleDragEnd}
-                               onTouchStart={(e) => handleTouchStart(e, idx)}
                                onTouchMove={handleTouchMove}
                                onTouchEnd={handleTouchEnd}
+                               onTouchCancel={handleTouchEnd}
                                className={`relative z-10 sm:flex sm:items-center sm:justify-between group rounded-2xl ${reducedMotion ? '' : 'transition-all duration-300'} ${isDragging ? `opacity-20 ${reducedMotion ? '' : 'scale-95'}` : 'opacity-100'} ${isLifted ? `z-50 ring-4 ring-yellow-400 ring-offset-4 shadow-2xl ${reducedMotion ? '' : 'scale-105'}` : ''}`}
                                data-help-key="timeline_draggable_item"
                                data-sequence-step-id={item.id}
                                data-sequence-branch-group={item.branchGroup || undefined}
                            >
                                <div className={`hidden sm:block sm:w-1/2 ${!isLeft ? 'order-1' : 'order-2'}`}></div>
-                               <div data-org-dot={isWon && isStepCorrect ? 'won' : 'idle'} style={isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : undefined} className={`absolute left-3 sm:left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full border-4 border-white shadow-sm z-20 ${reducedMotion ? '' : 'transition-all duration-300'} ${isWon && isStepCorrect ? `bg-green-500 ${reducedMotion ? '' : 'scale-110'}` : 'bg-indigo-300 group-hover:bg-indigo-500'}`}>
-                                   {isWon && isStepCorrect && (
-                                       <div className={`absolute -right-1 -top-1 text-green-500 opacity-75${reducedMotion ? '' : ' animate-ping motion-reduce:animate-none'}`}><CheckCircle2 size={24} aria-hidden="true"/></div>
+                               <div data-org-dot={earned && isStepCorrect ? 'won' : 'idle'} style={isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : undefined} className={`absolute left-3 sm:left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full border-4 border-white shadow-sm z-20 ${reducedMotion ? '' : 'transition-all duration-300'} ${earned && isStepCorrect ? `bg-green-500 ${reducedMotion ? '' : 'scale-110'}` : 'bg-indigo-300 group-hover:bg-indigo-500'}`}>
+                                   {earned && isStepCorrect && (
+                                       <div className={`absolute -right-1 -top-1 text-green-700 opacity-75${reducedMotion ? '' : ' animate-ping motion-reduce:animate-none'}`}><CheckCircle2 size={24} aria-hidden="true"/></div>
                                    )}
                                </div>
                                <div className={`sm:w-1/2 ps-10 sm:ps-0 ${isLeft ? 'sm:pe-12 sm:text-end order-1' : 'sm:ps-12 sm:text-start order-2'} ${reducedMotion ? '' : 'transition-all duration-300'}`}>
-                                   <div data-org-card="true" data-org-state={isWon ? 'won' : isLifted ? 'selected' : 'idle'} style={isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : undefined} className={`
+                                   <div data-org-card="true" data-org-state={answerRevealed ? 'example' : earned ? 'won' : isLifted ? 'selected' : 'idle'} style={isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : undefined} className={`
                                        relative p-5 rounded-2xl border-2 shadow-sm
-                                       ${isWon
+                                       ${answerRevealed ? 'bg-white border-indigo-200 text-slate-800' : earned
                                            ? 'bg-green-50 border-green-200 opacity-95'
                                            : `${colorClass} hover:shadow-md cursor-grab active:cursor-grabbing ${reducedMotion ? '' : 'transition-all transform duration-200 hover:-translate-y-1'}`
                                        }
                                    `}>
-                                       <div data-org-badge="true" className={`absolute top-3 ${isLeft ? 'right-3 sm:left-3 sm:right-auto' : 'right-3'} w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${isWon ? 'bg-green-200 text-green-900' : 'bg-black/10 text-slate-800'}`}>
-                                           {idx + 1}
+                                       <div data-sequence-tools className="flex items-center gap-2 mb-1">
+                                         <span data-org-badge="true" className={`min-w-6 h-6 px-1 rounded-full flex items-center justify-center text-xs font-black ${earned ? 'bg-green-200 text-green-900' : 'bg-black/10 text-slate-800'}`}>{idx + 1}</span>
+                                         {!isWon && <>
+                                           <span data-sequence-handle aria-hidden="true" style={{ touchAction: "none" }} onTouchStart={(e) => handleTouchStart(e, idx)}
+                                             className="flex-1 min-w-0 min-h-11 inline-flex items-center gap-1 cursor-grab select-none text-xs font-bold text-slate-700">
+                                             <GripVertical size={20} aria-hidden="true" /> <span className="break-words">{tr('games.progress.drag', 'Drag')}</span>
+                                           </span>
+                                           <div data-org-move-pill="true" role="group" aria-label={item.event} className="flex gap-1 bg-white/95 rounded-xl shadow-sm border border-slate-300">
+                                             <button type="button" onClick={(e) => { e.stopPropagation(); pendingTimelineFocusRef.current = { movedId: item.id }; moveItem(idx, 'up'); }} disabled={idx === 0} className="min-w-11 min-h-11 inline-flex items-center justify-center text-slate-700 hover:text-indigo-700 disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 rounded" aria-label={t('move_up')} data-help-key="timeline_move_up"><ArrowUp size={18} aria-hidden="true"/></button>
+                                             <button type="button" onClick={(e) => { e.stopPropagation(); pendingTimelineFocusRef.current = { movedId: item.id }; moveItem(idx, 'down'); }} disabled={idx === items.length - 1} className="min-w-11 min-h-11 inline-flex items-center justify-center text-slate-700 hover:text-indigo-700 disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 rounded" aria-label={t('move_down')} data-help-key="timeline_move_down"><ArrowDown size={18} aria-hidden="true"/></button>
+                                           </div>
+                                         </>}
                                        </div>
-                                       <div className="pe-6 sm:px-2">
+                                       <div className="min-w-0 break-words">
                                            {isWon && (item.date || item.date_en) && (
-                                               <div data-org-date="true" className={`inline-block px-2 py-0.5 rounded-md text-xs font-black uppercase tracking-wider mb-2 bg-green-100 text-green-800 ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in'}`}>
+                                               <div data-org-date={earned ? 'true' : 'example'} className={`inline-block px-2 py-0.5 rounded-md text-xs font-black uppercase tracking-wider mb-2 ${earned ? 'bg-green-100 text-green-800' : 'bg-indigo-50 text-indigo-800'} ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in'}`}>
                                                    {item.date}
                                                </div>
                                            )}
@@ -3281,11 +3715,11 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                                    loading="lazy"
                                                    src={item.image}
                                                    alt={item.decorative ? '' : (isWon && item.date ? `${item.date}: ${item.alt || item.event || ''}` : (item.alt || item.event || ''))}
-                                                   className={`mx-auto mb-2 object-contain rounded-lg bg-white border ${isWon ? 'border-green-200' : 'border-slate-200'}`}
+                                                   className={`mx-auto mb-2 object-contain rounded-lg bg-white border ${earned ? 'border-green-200' : 'border-slate-200'}`}
                                                    style={{ width: imageSize, height: imageSize }}
                                                />
                                            )}
-                                           <div className={`text-sm font-bold leading-snug flex items-center gap-1 ${isWon ? 'text-green-900' : ''}`}>
+                                           <div className={`text-sm font-bold leading-snug flex items-center gap-1 ${earned ? 'text-green-900' : ''}`}>
                                                {isWon ? (
                                                    <span>{item.event}</span>
                                                ) : (
@@ -3296,9 +3730,10 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                                            data-org-card-btn="true"
                                                            aria-pressed={isLifted}
                                                            aria-label={`${item.event}. ${t('timeline.game.position_aria', {pos: idx + 1, total: items.length})}. ${isLifted ? t('timeline.game.lifted_aria') : t('timeline.game.lift_aria')}`}
-                                                           onKeyDown={(event) => handleKeyDown(event, idx)}
+                                                           onKeyDownCapture={(event) => { if (event.key === 'Escape') handleKeyDown(event, idx); }}
+                                                       onKeyDown={(event) => handleKeyDown(event, idx)}
                                                            onClick={() => toggleKeyboardLift(idx)}
-                                                           className="min-h-11 flex-1 rounded-lg px-2 py-2 text-start focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                                                           className="min-h-11 min-w-0 break-words flex-1 rounded-lg px-2 py-2 text-start focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                                                        >
                                                            {item.event}
                                                        </button>
@@ -3307,7 +3742,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                                )}
                                            </div>
                                            {!hideTranslations && item.event_en && (
-                                               <div className={`text-xs italic mt-1 ${isWon ? 'text-green-800' : 'text-slate-700'}`}>
+                                               <div className={`text-xs italic mt-1 ${earned ? 'text-green-800' : 'text-slate-700'}`}>
                                                    {item.event_en}
                                                </div>
                                            )}
@@ -3377,7 +3812,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                                        }}
                                                        className="w-full min-h-11 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white/90 hover:bg-indigo-50 text-xs font-semibold text-indigo-800 text-start flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                                                    >
-                                                       <span className="truncate">
+                                                       <span className="min-w-0 break-words">
                                                            <span aria-hidden="true">{stepReasonTrimmed ? '✓ ' : '✎ '}</span>
                                                            {stepReasonTrimmed
                                                                ? tr('timeline.game.step_reason_saved_toggle', 'Why does this step come here? (Note added)')
@@ -3471,17 +3906,6 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                                </div>
                                            )}
                                        </div>
-                                       {!isWon && (
-                                           <div className="absolute top-1/2 -translate-y-1/2 right-2 text-black/15 p-1 group-hover:text-black/30">
-                                               <GripVertical size={20} aria-hidden="true" />
-                                           </div>
-                                       )}
-                                       {!isWon && (
-                                            <div data-org-move-pill="true" className="absolute -right-3 top-1/2 -translate-y-1/2 flex flex-col gap-1 opacity-100 bg-white/95 rounded-full p-1 shadow-sm border border-slate-300">
-                                                <button type="button" onClick={(e) => { e.stopPropagation(); moveItem(idx, 'up'); }} disabled={idx === 0} className="min-w-11 min-h-11 inline-flex items-center justify-center text-slate-700 hover:text-indigo-700 disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 rounded" aria-label={t('move_up')} data-help-key="timeline_move_up"><ArrowUp size={14} aria-hidden="true"/></button>
-                                                <button type="button" onClick={(e) => { e.stopPropagation(); moveItem(idx, 'down'); }} disabled={idx === items.length - 1} className="min-w-11 min-h-11 inline-flex items-center justify-center text-slate-700 hover:text-indigo-700 disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 rounded" aria-label={t('move_down')} data-help-key="timeline_move_down"><ArrowDown size={14} aria-hidden="true"/></button>
-                                            </div>
-                                       )}
                                    </div>
                                </div>
                            </div>
@@ -3501,11 +3925,13 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                    )}
                </div>
            </div>
-           {isWon && (
+           {isWon && !recall && (
              <div className="max-w-3xl mx-auto px-4 pb-6">
                <GameReviewScreen
                  score={score}
-                 title={t('timeline.game.header')}
+                 title={answerRevealed ? tr('games.progress.worked_example', 'Worked example') : t('timeline.game.header')}
+                            focusOnMount
+                            progress={{ example: answerRevealed, firstCheck: firstCheckRef.current, attempts, hintsUsed: sessionHintsRef.current, answerRevealed: revealedThisSessionRef.current }}
                  items={items.map((item, idx) => {
                    const ok = currentEvaluation.stepCorrect[idx] === true;
                    const noteText = String(stepReasons[String(item.id)] || '').trim();
@@ -3517,12 +3943,13 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                          ? `${tr('timeline.game.cycles_back_to', 'Cycles back to')}: ${items[0].event}`
                          : null;
                    return {
-                     label: `${idx + 1}. ${item.event}`,
+                     label: answerRevealed ? item.event : `${idx + 1}. ${item.event}`,
                      detail,
                      note: noteText ? `${tr('timeline.game.your_reason_label', 'Your note')}: ${noteText}` : undefined,
                      status: ok ? 'correct' : 'incorrect',
                    };
                  })}
+                 onRecall={challenge ? () => setRecall(challenge) : undefined}
                  onPlayAgain={reset}
                  onClose={onClose}
                  t={t}
@@ -3530,9 +3957,9 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
              </div>
            )}
        </div>
-       <div data-org-bank="true" className="p-4 bg-white border-t border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-20">
+       <div data-org-bank="true" hidden={!!recall} style={recall ? { display: 'none' } : undefined} className="p-4 bg-white border-t border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-20">
            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-               {isWon ? <span data-org-complete-status="true" className="text-green-700 flex items-center gap-1"><CheckCircle2 size={16} aria-hidden="true"/> {t('timeline.game.complete')}</span> : t('timeline.game.attempts', { attempts })}
+               {answerRevealed ? tr('games.progress.worked_example', 'Worked example') : earned ? <span data-org-complete-status="true" className="text-green-700 flex items-center gap-1"><CheckCircle2 size={16} aria-hidden="true"/> {t('timeline.game.complete')}</span> : t('timeline.game.attempts', { attempts })}
            </div>
            <div className="flex flex-wrap gap-3">
                <button
@@ -3549,12 +3976,13 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                        type="button"
                        onClick={useHint}
                        data-org-hint-btn="true"
-                       className="min-h-11 px-5 py-2.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2"
+                       className="min-h-11 px-5 py-2.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2"
                        aria-label={t('timeline.game.hint_aria') || 'Use a hint'}
+                       aria-describedby="sequence-move-cost"
                        title={t('timeline.game.hint_tooltip') || 'Move one item to its correct position (-15 pts)'}
                        data-help-key="timeline_hint_btn"
                    >
-                       💡 {t('timeline.game.hint') || 'Hint'} <span className="text-xs font-semibold">({Math.ceil(items.length / 3) - hintsUsed} {t('common.left') || 'left'})</span>
+                       {t('timeline.game.hint') || 'Hint'} <bdi dir="ltr" id="sequence-move-cost" className="text-xs font-bold">{gamePointsLabel(t, -15)}</bdi> <span className="sr-only">({Math.ceil(items.length / 3) - hintsUsed} {t('common.left') || 'left'})</span>
                    </button>
                )}
                {!isWon && (
@@ -3580,7 +4008,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                        type="button"
                        aria-label={t('common.check_order')}
                         onClick={checkOrder}
-                        disabled={items.length === 0}
+                        disabled={items.length === 0 || lastCorrectCount !== null}
                         data-org-primary-btn="true"
                         className="min-h-11 px-6 py-2.5 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-200 hover:shadow-indigo-300 flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed"
                         data-help-key="timeline_check_btn"
@@ -3593,13 +4021,33 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     </div>
   );
 });
-const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, onScoreUpdate, onGameComplete, onExplainIncorrect, imageScale, onImageScaleChange, allowAddItems = true, placementReasons: initialPlacementReasons, onPlacementReasonsChange }) => {
+const ConceptSortGame = React.memo(({ data, resourceInstanceId, onClose, playSound, onGenerateItem, onScoreUpdate, onGameComplete, onExplainIncorrect, imageScale, onImageScaleChange, allowAddItems = true, placementReasons: initialPlacementReasons, onPlacementReasonsChange }) => {
   // Image scale: defaults to 2.0 if host doesn't pass one. Bounded 0.5–3.0 to
   // match the host's slider range. Used to scale card visuals during play.
   const _imgScale = (typeof imageScale === 'number' && imageScale >= 0.5 && imageScale <= 3.0) ? imageScale : 2.0;
   const _imgPx = Math.round(64 * _imgScale); // base 64px (w-16 h-16)
   const { t } = useContext(LanguageContext);
   const tr = (key, fallback) => gameMessage(t, key, fallback);
+  // null is the unsorted tray. A real category may be named "deck".
+  // Imported ids can be missing or collide after string conversion. One
+  // control, note key and score entry must represent exactly one card.
+  const playableIds = (cards, existing = []) => {
+    const claimed = new Set(existing.map(it => String(it.id)));
+    const reserved = new Set(cards.map(it => String(it.id)));
+    return cards.map((card, index) => {
+      const raw = card.id;
+      const key = String(raw ?? '');
+      const safe = (typeof raw === 'string' || Number.isFinite(raw)) && key.trim() &&
+        !['__proto__', 'prototype', 'constructor'].includes(key) && !claimed.has(key);
+      let id = raw;
+      if (!safe) {
+        let serial = index + existing.length;
+        do { id = 'sort-card-' + serial++; } while (claimed.has(id) || reserved.has(id));
+      }
+      claimed.add(String(id));
+      return { ...card, id };
+    });
+  };
   const normalizePlacementReasons = (raw) => {
     const out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -3653,40 +4101,30 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
   // eventual completion not perfect, and its misplacements are what we report.
   const sessionMissRef = useRef(false);
   const firstMissesRef = useRef(null);
+  const firstCheckRef = useRef(null);
+  const [recall, setRecall] = useState(null);
+  // A pending generated card or explanation belongs only to this open board.
+  const boardRevision = useRef(0);
+  const checkedBoardRef = useRef(null);
+  const invalidateBoard = () => {
+      boardRevision.current += 1;
+      setRecall(null);
+      checkedBoardRef.current = null;
+      setIsAdding(false);
+      setDraggedItem(null);
+      setKeyboardSelectedItemId(null);
+  };
   const deckScrollRef = useRef(null);
-  // The unsorted deck is position:fixed, so it sits OUTSIDE the document
-  // flow: the scrolling board above reserves no space for it and the last
-  // row of sorted cards ends up underneath the bar. Its height is not a
-  // constant we can hard-code either - it grows with the image-size slider
-  // (cards scale to 3x) and with wrapping header chips. So measure the real
-  // rendered height and pad the board by exactly that much.
-  const deckBarRef = useRef(null);
-  const [deckBarHeight, setDeckBarHeight] = useState(0);
+  // Sibling flex rows give the board a real scroll boundary above the deck.
+  // Native keyboard focus can now reveal a destination even after zooming.
   const [isDeckCollapsed, setIsDeckCollapsed] = useState(false);
   const [deckCanScrollRight, setDeckCanScrollRight] = useState(false);
   const [deckCanScrollLeft, setDeckCanScrollLeft] = useState(false);
-  useEffect(() => {
-      const el = deckBarRef.current;
-      if (!el) return undefined;
-      const measure = () => setDeckBarHeight(el.offsetHeight || 0);
-      measure();
-      // ResizeObserver catches the cases a one-time measure misses: the image
-      // slider resizing every card, the header chips wrapping, collapse/expand.
-      let ro = null;
-      try {
-          if (typeof ResizeObserver === "function") { ro = new ResizeObserver(measure); ro.observe(el); }
-      } catch (_) { ro = null; }
-      window.addEventListener("resize", measure);
-      return () => {
-          try { if (ro) ro.disconnect(); } catch (_) {}
-          window.removeEventListener("resize", measure);
-      };
-  }, [isDeckCollapsed]);
   const menuRef = useRef(null);
   const conceptSortDialogRef = useRef(null);
   const conceptSortCloseRef = useRef(null);
   const pendingConceptFocusRef = useRef(null);
-  useGameDialogFocus(conceptSortDialogRef, conceptSortCloseRef, onClose);
+  useGameDialogFocus(conceptSortDialogRef, conceptSortCloseRef, recall ? () => setRecall(null) : onClose);
   React.useLayoutEffect(() => {
       const pending = pendingConceptFocusRef.current;
       if (!pending) return;
@@ -3721,6 +4159,12 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       panel.addEventListener('keydown', onPanelKeyDown);
       return () => panel.removeEventListener('keydown', onPanelKeyDown);
   }, [openReasonItemId]);
+  // Per-card “Ask why” remains optional. An explicit practice-copy
+  // requirement checks for a response only, never its content or quality.
+  const requireReasons = data?.requireReasons === true;
+  const reasonNeeded = tr('resource_nav.adjust.need_reason', 'Give a reason for each placement before checking. Reasons do not change your score.');
+  const missingReasons = requireReasons ? items.filter(i => i.currentContainer !== null &&
+    !String(placementReasons[String(i.id)] || i.placementReason || '').trim()) : [];
   const isWon = isChecked && items.length > 0 && items.every(i => i.currentContainer === i.categoryId);
   const pastelColors = [
     'bg-blue-50 border-blue-200 hover:border-blue-300',
@@ -3752,17 +4196,24 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     const cats = (Array.isArray(data.categories) ? data.categories : []).filter(c => c && c.id != null && c.id !== '' && !seenCats.has(String(c.id)) && seenCats.add(String(c.id)));
     const idByKey = new Map(cats.map(c => [String(c.id), c.id]));
     const allItems = (Array.isArray(data.items) ? data.items : []).filter(Boolean);
-    const rawItems = allItems.filter(it => idByKey.has(String(it.categoryId))).map(it => ({ ...it, categoryId: idByKey.get(String(it.categoryId)) }));
+    const rawItems = allItems.filter(it => idByKey.has(String(it.categoryId))).map(it => ({
+    ...it, ...(data.hidePictures === true ? { image: null } : {}), categoryId: idByKey.get(String(it.categoryId))
+  }));
     setBuckets(cats);
     setOrphanCount(allItems.length - rawItems.length);
     setUnplayable(cats.length === 0 || rawItems.length === 0);
     scoreTrackerRef.current = makeSortScoreTracker();
     sessionMissRef.current = false;
     firstMissesRef.current = null;
+    firstCheckRef.current = null;
+    invalidateBoard();
+    setNewItemText('');
+    setAnnouncement('');
+    setIsDeckCollapsed(false);
     const seedReasons = normalizePlacementReasons(initialPlacementReasonsRef.current);
-    const initItems = rawItems.map((item, i) => ({
+    const initItems = playableIds(rawItems).map(item => ({
         ...item,
-        currentContainer: 'deck',
+        currentContainer: null,
         placementReason: seedReasons[String(item.id)] || '',
         colorIdx: Math.floor(Math.random() * pastelColors.length)
     }));
@@ -3819,11 +4270,11 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
   const handleDrop = (e, targetContainerId) => {
     e.preventDefault();
     if (isChecked || !draggedItem || lockedIds.has(draggedItem.id)) return;
-    if (targetContainerId === 'deck' && openReasonItemId === draggedItem.id) setOpenReasonItemId(null);
+    if (targetContainerId === null && openReasonItemId === draggedItem.id) setOpenReasonItemId(null);
     setItems(prev => prev.map(item =>
       item.id === draggedItem.id ? { ...item, currentContainer: targetContainerId } : item
     ));
-    const bucketLabel = targetContainerId === 'deck'
+    const bucketLabel = targetContainerId === null
       ? (t('concept_sort.unsorted_aria') || 'unsorted deck')
       : ((buckets.find(b => b.id === targetContainerId) || {}).label || targetContainerId);
     setAnnouncement(`${draggedItem.content}: ${t('concept_sort.announce.moved_to') || 'moved to'} ${bucketLabel}`);
@@ -3844,14 +4295,14 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       }
   };
   const handleKeyboardMove = (targetContainerId) => {
-      if (!keyboardSelectedItemId) return;
+      if (keyboardSelectedItemId == null || isChecked || lockedIds.has(keyboardSelectedItemId)) return;
       const movedItem = items.find(it => it.id === keyboardSelectedItemId);
-      if (targetContainerId === 'deck' && openReasonItemId === keyboardSelectedItemId) setOpenReasonItemId(null);
+      if (targetContainerId === null && openReasonItemId === keyboardSelectedItemId) setOpenReasonItemId(null);
       pendingConceptFocusRef.current = { itemId: keyboardSelectedItemId };
       setItems(prev => prev.map(item =>
         item.id === keyboardSelectedItemId ? { ...item, currentContainer: targetContainerId } : item
       ));
-      const bucketLabel = targetContainerId === 'deck'
+      const bucketLabel = targetContainerId === null
         ? (t('concept_sort.unsorted_aria') || 'unsorted deck')
         : ((buckets.find(b => b.id === targetContainerId) || {}).label || targetContainerId);
       if (movedItem) {
@@ -3861,13 +4312,13 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       if (playSound) playSound('click');
   };
   useEffect(() => {
-      if (keyboardSelectedItemId && menuRef.current) {
+      if (keyboardSelectedItemId != null && menuRef.current) {
           const firstButton = menuRef.current.querySelector('button[data-move-here]');
           if (firstButton) firstButton.focus();
       }
   }, [keyboardSelectedItemId]);
   const handleAddItem = async () => {
-      if (!newItemText.trim()) return;
+      if (!allowAddItems || !newItemText.trim() || isAdding || isChecked) return;
       if (_gamesCheckCrisisText(newItemText)) {
           const crisisMsg = 'You matter, and help is available right now. Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency. Please reach out to a trusted adult.';
           setAnnouncement(crisisMsg);
@@ -3881,9 +4332,11 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
           if (typeof window !== 'undefined' && window.AlloFlowUX && typeof window.AlloFlowUX.toast === 'function') window.AlloFlowUX.toast(message, 'info');
           return;
       }
+      const revision = boardRevision.current;
       setIsAdding(true);
       try {
           const newItem = await Promise.resolve(onGenerateItem(newItemText, buckets));
+          if (boardRevision.current !== revision || gamesTextAiOff()) return;
           const home = newItem ? buckets.find(b => String(b.id) === String(newItem.categoryId)) : null;
           if (newItem && !home) {
               const message = t('concept_sort.add_item_no_category') || 'That card could not be matched to one of these categories. Try different words.';
@@ -3892,9 +4345,9 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
           } else if (newItem) {
               setIsChecked(false);
               setItems(prev => [...prev, {
-                  ...newItem,
+                  ...playableIds([newItem], prev)[0],
                   categoryId: home.id,
-                  currentContainer: 'deck',
+                  currentContainer: null,
                   colorIdx: prev.length + Math.floor(Math.random() * 10)
               }]);
               setNewItemText('');
@@ -3903,18 +4356,31 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       } catch (e) {
           warnLog("Add item failed", e);
       } finally {
-          setIsAdding(false);
+          if (boardRevision.current === revision) setIsAdding(false);
       }
   };
   const checkAnswers = () => {
-    if (unplayable) return;
+    if (unplayable || isChecked || !items.length || checkedBoardRef.current === items || items.some(i => i.currentContainer === null)) return;
+    if (missingReasons.length) {
+        const id = missingReasons[0].id;
+        setAnnouncement(reasonNeeded);
+        if (openReasonItemId === id) reasonPanelRef.current?.querySelector('textarea')?.focus();
+        else {
+            pendingConceptFocusRef.current = { reasonInputId: id };
+            setOpenReasonItemId(id);
+        }
+        return;
+    }
+    invalidateBoard();
+    checkedBoardRef.current = items;
+    setAttempts(attempts + 1);
     let correctCount = 0;
     let incorrectCount = 0;
     let delta = 0;
     if (!scoreTrackerRef.current) scoreTrackerRef.current = makeSortScoreTracker();
     const tracker = scoreTrackerRef.current;
     items.forEach(item => {
-      if (item.currentContainer !== 'deck') {
+      if (item.currentContainer !== null) {
           if (item.currentContainer === item.categoryId) {
             correctCount++;
             delta += tracker.correct(item.id);
@@ -3927,6 +4393,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     // Locked cards were already awarded, so a retry earns only the fixes.
     const earnedPoints = Math.max(0, score + delta);
     const total = items.length;
+    if (!firstCheckRef.current) firstCheckRef.current = { correct: correctCount, total };
     pendingConceptFocusRef.current = { selector: correctCount === total ? '[role="region"] h3' : '[data-help-key="concept_sort_retry_incorrect"]' };
     setScore(earnedPoints);
     setBestScore(prev => Math.max(prev, earnedPoints));
@@ -3934,7 +4401,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     setIsChecked(true);
     const cleanedPlacementReasons = {};
     items.forEach(it => {
-      if (it.currentContainer !== 'deck') {
+      if (it.currentContainer !== null) {
         const note = String(placementReasons[String(it.id)] || it.placementReason || '').trim();
         if (note) cleanedPlacementReasons[String(it.id)] = note;
       }
@@ -3957,7 +4424,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     // on incorrect-but-not-yet-perfect runs — so partial-attempt data
     // reaches the teacher dashboard, not just perfect-completion runs.
     const incorrectPlacements = items
-      .filter(it => it.currentContainer !== 'deck' && it.currentContainer !== it.categoryId)
+      .filter(it => it.currentContainer !== null && it.currentContainer !== it.categoryId)
       .map(it => {
           const placedCat = (data.categories || []).find(c => c.id === it.currentContainer);
           const correctCat = (data.categories || []).find(c => c.id === it.categoryId);
@@ -3985,6 +4452,8 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
             // "Fix the N incorrect" or a Reset reports its first misplacements.
             isPerfect: !sessionMissRef.current,
             attempts: attempts + 1,
+            firstCheck: { ...firstCheckRef.current },
+            ...(resourceInstanceId ? { resourceInstanceId } : {}),
             bestScore: Math.max(bestScore, earnedPoints),
             incorrectPlacements: firstMissesRef.current || [],
             ...(hasPlacementReasons ? { placementReasons: cleanedPlacementReasons } : {}),
@@ -4002,6 +4471,8 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
             totalItems: total,
             isPerfect: false,
             attempts: attempts + 1,
+            firstCheck: { ...firstCheckRef.current },
+            ...(resourceInstanceId ? { resourceInstanceId } : {}),
             bestScore: Math.max(bestScore, earnedPoints),
             incorrectPlacements,
             ...(hasPlacementReasons ? { placementReasons: cleanedPlacementReasons } : {}),
@@ -4021,13 +4492,16 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
           const correct = buckets.find(b => b.id === item.categoryId);
           const chosen = buckets.find(b => b.id === item.currentContainer);
           const text = await Promise.resolve(onExplainIncorrect(item, correct, chosen));
+          if (checkedBoardRef.current !== items) return;
           setExplanations(prev => ({ ...prev, [item.id]: text || t('concept_sort.why_none') || "No explanation available." }));
       } catch (e) {
+          if (checkedBoardRef.current !== items) return;
           setExplanations(prev => ({ ...prev, [item.id]: t('concept_sort.why_failed') || "Couldn't generate an explanation right now." }));
       }
   };
+  const challenge = useMemo(() => isWon ? sortRecall(t, items, buckets, firstMissesRef.current) : null, [isWon, t, items, buckets]);
   const reset = () => {
-    const resetItems = items.map(i => ({ ...i, currentContainer: 'deck', placementReason: '' }));
+    const resetItems = items.map(i => ({ ...i, currentContainer: null, placementReason: '' }));
     for (let i = resetItems.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [resetItems[i], resetItems[j]] = [resetItems[j], resetItems[i]];
@@ -4036,9 +4510,13 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     setIsDeckCollapsed(false);
     setItems(resetItems);
     setIsChecked(false);
-    setScore(0);
-    scoreTrackerRef.current = makeSortScoreTracker();
-    setAttempts(prev => prev + 1);
+    invalidateBoard();
+    // A reset mid-sort does not erase an earlier mistake or pay for a card twice.
+    // Play Again after a completed round starts a new points total.
+    if (isWon) {
+        setScore(0);
+        scoreTrackerRef.current = makeSortScoreTracker();
+    }
     setExplanations({});
     placementReasonsRef.current = {};
     setPlacementReasons({});
@@ -4055,17 +4533,17 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
   // forward was Reset, which sent all cards back, correct ones included.
   const retryIncorrect = () => {
     if (!isChecked) return;
-    const correctIds = new Set(items.filter(i => i.currentContainer !== 'deck' && i.currentContainer === i.categoryId).map(i => i.id));
-    const returned = items.filter(i => i.currentContainer !== 'deck' && i.currentContainer !== i.categoryId);
+    const correctIds = new Set(items.filter(i => i.currentContainer !== null && i.currentContainer === i.categoryId).map(i => i.id));
+    const returned = items.filter(i => i.currentContainer !== null && i.currentContainer !== i.categoryId);
     if (!returned.length) return;
     pendingConceptFocusRef.current = { itemId: returned[0].id };
     setIsDeckCollapsed(false);
-    const nextItems = items.map(i => (correctIds.has(i.id) ? i : { ...i, currentContainer: 'deck' }));
+    const nextItems = items.map(i => (correctIds.has(i.id) ? i : { ...i, currentContainer: null }));
     setItems(nextItems);
     setLockedIds(correctIds);
     setIsChecked(false);
     setOpenReasonItemId(null);
-    setAttempts(prev => prev + 1);
+    invalidateBoard();
     setExplanations(prev => { const next = { ...prev }; returned.forEach(i => { delete next[i.id]; }); return next; });
     setKeyboardSelectedItemId(null);
     const tmpl = t('concept_sort.announce.retry_incorrect');
@@ -4074,19 +4552,19 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       : `${correctIds.size} correct card${correctIds.size === 1 ? '' : 's'} kept in place. ${returned.length} returned to the deck to sort again.`);
     if (playSound) playSound('click');
   };
-  const incorrectPlacedCount = isChecked ? items.filter(i => i.currentContainer !== 'deck' && i.currentContainer !== i.categoryId).length : 0;
+  const incorrectPlacedCount = isChecked ? items.filter(i => i.currentContainer !== null && i.currentContainer !== i.categoryId).length : 0;
   const renderCard = (item) => {
     const isLongTextCard = String(item.content || '').length > 80;
     // Reviewed author feedback is plain text and becomes available only after
     // a placement is checked. Do not mount answer text in the unsorted deck.
     const authoredExplanation = typeof item.explanation === 'string' && item.explanation.length <= 1500
       ? item.explanation.trim() : '';
-    const canReview = isChecked && item.currentContainer !== 'deck';
+    const canReview = isChecked && item.currentContainer !== null;
     const imageDescription = item.image ? matchingImageDescription(item) : '';
     const cardDescription = imageDescription && imageDescription !== item.content
       ? `${item.content}. ${imageDescription}` : item.content;
     let statusClass = `${pastelColors[item.colorIdx % pastelColors.length]} border-2`;
-    if (isChecked && item.currentContainer !== 'deck') {
+    if (isChecked && item.currentContainer !== null) {
         if (item.currentContainer === item.categoryId) {
             statusClass = "border-green-500 bg-green-50 ring-2 ring-green-200";
         } else {
@@ -4102,15 +4580,15 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       ? `${cardDescription}. ${gameMessage(t, 'concept_sort.locked_aria', 'Correct and locked in place.')}`
       : canReview
         ? `${cardDescription}. ${item.currentContainer === item.categoryId ? gameMessage(t, 'common.correct', 'Correct') : gameMessage(t, 'common.incorrect', 'Incorrect')}. ${gameMessage(t, 'concept_sort.sorted_aria', 'Sorted')}: ${buckets.find(b => b.id === item.currentContainer)?.label || item.currentContainer}.`
-        : `${cardDescription}. ${item.currentContainer === 'deck' ? t('concept_sort.unsorted_aria') : t('concept_sort.sorted_aria')}. ${t('concept_sort.move_aria')}`;
+        : `${cardDescription}. ${item.currentContainer === null ? t('concept_sort.unsorted_aria') : t('concept_sort.sorted_aria')}. ${t('concept_sort.move_aria')}`;
     const isInteractiveCard = !isChecked && !locked;
-    const isPlaced = item.currentContainer !== 'deck';
+    const isPlaced = item.currentContainer !== null;
     const cardReasonRaw = typeof placementReasons[String(item.id)] === 'string'
       ? placementReasons[String(item.id)]
       : (typeof item.placementReason === 'string' ? item.placementReason : '');
     const cardReasonTrimmed = cardReasonRaw.trim();
-    // The teacher can ask for a reason on chosen cards. It is a prompt, never a gate.
-    const reasonRequested = item.askReason === true;
+    // A request on one card by itself is always optional.
+    const reasonRequested = requireReasons || item.askReason === true;
     const isReasonOpen = isPlaced && isInteractiveCard && openReasonItemId === item.id;
     const placedBucketLabel = isPlaced
       ? (buckets.find(b => b.id === item.currentContainer)?.label || item.currentContainer)
@@ -4125,7 +4603,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     return (
       <div
         key={item.id}
-        data-cs-card-state={isChecked && item.currentContainer !== 'deck' ? (item.currentContainer === item.categoryId ? 'correct' : 'wrong') : keyboardSelectedItemId === item.id ? 'selected' : locked ? 'locked' : 'idle'}
+        data-cs-card-state={isChecked && item.currentContainer !== null ? (item.currentContainer === item.categoryId ? 'correct' : 'wrong') : keyboardSelectedItemId === item.id ? 'selected' : locked ? 'locked' : 'idle'}
         data-concept-sort-item-id={isInteractiveCard ? undefined : item.id}
         data-help-key={isInteractiveCard ? undefined : 'concept_sort_card_item'}
         data-locked={locked ? 'true' : undefined}
@@ -4247,7 +4725,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                         </label>
                         <textarea
                             id={reasonInputId}
-                            data-concept-sort-reason-input={item.id}
+                            required={requireReasons} data-concept-sort-reason-input={item.id}
                             rows={2}
                             maxLength={500}
                             value={cardReasonRaw}
@@ -4262,7 +4740,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                         )}
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-xs text-slate-600">
-                                {reasonRequested ? tr('concept_sort.placement_reason_requested_hint', 'Your teacher asked for a reason on this card. It does not change your score.') : tr('concept_sort.placement_reason_optional_hint', 'Optional note — never required to sort')}
+                                {requireReasons ? reasonNeeded : reasonRequested ? tr('concept_sort.placement_reason_requested_hint', 'Your teacher asked for a reason on this card. It does not change your score.') : tr('concept_sort.placement_reason_optional_hint', 'Optional note — never required to sort')}
                             </span>
                             <div className="flex items-center gap-1.5">
                                 {cardReasonTrimmed && (
@@ -4303,9 +4781,9 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                 {cardReasonTrimmed}
             </div>
         )}
-        {isChecked && item.currentContainer !== 'deck' && item.currentContainer !== item.categoryId && (
+        {isChecked && item.currentContainer !== null && item.currentContainer !== item.categoryId && (
              <>
-               <div className="absolute -top-2 -right-2 bg-red-700 text-white rounded-full p-0.5"><X size={12}/></div>
+               <div data-gm-end-neg="2" className="absolute -top-2 -end-2 bg-red-700 text-white rounded-full p-0.5"><X size={12}/></div>
                <div className="mt-1 text-xs font-bold text-red-800 text-center leading-tight">
                  ✗ → {buckets.find(b => b.id === item.categoryId)?.label}
                </div>
@@ -4319,7 +4797,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                  return (
                  <button type="button"
                    onClick={(e) => { e.stopPropagation(); handleExplainClick(item); }}
-                   className="mt-1 w-full min-h-6 text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-white border border-indigo-200 hover:border-indigo-400 rounded px-1.5 py-1 transition-colors"
+                   className="mt-1 w-full min-h-11 text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-white border border-indigo-200 hover:border-indigo-400 rounded px-1.5 py-1 transition-colors"
                    aria-expanded={Boolean(explanations[item.id] && explanations[item.id] !== 'loading')}
                    aria-label={whyAria}
                  >
@@ -4336,7 +4814,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
         )}
         {isChecked && item.currentContainer === item.categoryId && (
              <>
-               <div className="absolute -top-2 -right-2 bg-green-700 text-white rounded-full p-0.5"><CheckCircle2 size={12}/></div>
+               <div data-gm-end-neg="2" className="absolute -top-2 -end-2 bg-green-700 text-white rounded-full p-0.5"><CheckCircle2 size={12}/></div>
                <div className="mt-1 text-xs font-bold text-green-800 text-center">✓</div>
              </>
         )}
@@ -4357,7 +4835,8 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       </div>
     );
   };
-  const deckItems = useMemo(() => items.filter(i => i.currentContainer === 'deck'), [items]);
+  const selectedCard = keyboardSelectedItemId == null ? null : items.find(i => i.id === keyboardSelectedItemId);
+  const deckItems = useMemo(() => items.filter(i => i.currentContainer === null), [items]);
   const resolveBucketStyles = (rawColor) => {
       const fallbackKey = 'blue';
       if (!rawColor) return bucketColorMap[fallbackKey];
@@ -4383,6 +4862,18 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
           window.removeEventListener('resize', checkScroll);
       };
   }, [deckItems.length, isDeckCollapsed]);
+  const canAddCard = allowAddItems && !studentAiOff && !!onGenerateItem && !isChecked;
+  React.useLayoutEffect(() => {
+      if (canAddCard || !isAdding) return;
+      // A teacher can turn off additions with a card request still in flight.
+      boardRevision.current += 1;
+      setIsAdding(false);
+      setNewItemText('');
+  }, [canAddCard, isAdding]);
+  const showCardRow = !isChecked && (deckItems.length > 0 || canAddCard);
+  const placementSummary = recallText(t, 'games.progress.sorted', '{correct} of {total} cards sorted correctly', {
+      correct: items.length - incorrectPlacedCount, total: items.length,
+  });
   // Auto-hide the keyboard tip after 15 seconds if user never engages with it.
   useEffect(() => {
       if (hasUsedKeyboardCard || hintAutoHidden) return;
@@ -4397,20 +4888,22 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
             <h3 id="concept-sort-game-title" className="font-bold text-lg flex items-center gap-2" data-help-key="concept_sort_header">
                 <Filter size={20} className="text-yellow-300"/> {t('concept_sort.title')}
             </h3>
-            <p className="text-xs text-indigo-100">{t('concept_sort.subtitle')}</p>
+            {!isWon && <p className="text-xs text-indigo-100">{tr('games.progress.sort_intro', 'Choose a card, then a group. You can also drag it.')}</p>}
         </div>
         <div className="flex items-center gap-4">
-            <div data-cs-score-pill="true" className="bg-indigo-800/50 px-4 py-1.5 rounded-full border border-indigo-500 flex items-center gap-2">
+            <div hidden={!!recall} style={recall ? { display: 'none' } : undefined} data-cs-score-pill="true" className="bg-indigo-800/50 px-4 py-1.5 rounded-full border border-indigo-500 flex items-center gap-2">
                 <Trophy size={14} className="text-yellow-300"/>
                 <span className="font-bold text-sm">{gamePointsLabel(t, score)}</span>
             </div>
             <GameThemeToggle />
+            <span data-game-help-slot="" className="empty:hidden" />
             <button ref={conceptSortCloseRef} type="button" onClick={onClose} className="min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-indigo-500 rounded-full transition-colors focus:ring-2 focus:ring-white" aria-label={t('concept_sort.close_aria')}><X size={24} aria-hidden="true"/></button>
         </div>
       </div>
       <div
-          className="flex-grow overflow-y-auto p-6 relative"
-          style={{ paddingBottom: (deckBarHeight ? deckBarHeight + 24 : 200) + "px" }}
+          data-sort-board
+          className="flex-grow min-h-0 overflow-y-auto p-6 relative"
+          style={{ paddingBottom: '24px' }}
       >
            {unplayable && (
                <div role="alert" data-concept-sort-unplayable="true" className="max-w-xl mx-auto mt-8 p-6 bg-amber-50 border-2 border-amber-300 rounded-xl text-center text-amber-900">
@@ -4418,7 +4911,9 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                    <p className="text-sm mt-2">{t('concept_sort.not_playable_body') || 'It needs at least one category and one card that belongs to it. A teacher can fix it in the review panel.'}</p>
                </div>
            )}
-           <div ref={menuRef} className="flex flex-wrap justify-center gap-6 mb-12 min-h-[300px]">
+           {requireReasons && !isChecked && !unplayable && !recall && <p data-cs-required className="mb-3 rounded-xl bg-indigo-50 p-3 text-sm font-semibold text-indigo-900">{reasonNeeded}</p>}
+           {recall && <OrganizerRecall t={t} challenge={recall} onBack={() => setRecall(null)} />}
+           <div ref={menuRef} hidden={!!recall} style={recall ? { display: 'none' } : undefined} className="flex flex-wrap justify-center gap-6 mb-12 min-h-[300px]">
                {!unplayable && buckets.map((bucket) => {
                    const styles = resolveBucketStyles(bucket.color);
                    return (
@@ -4433,18 +4928,27 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                                <span>{bucket.label}</span>
                                <SpeakButton text={bucket.label} size={12} />
                            </div>
-                           <div className="flex-grow space-y-2 min-h-[100px]">
+                           {typeof bucket.sortHint === 'string' && bucket.sortHint && (bucket.hintOnDemand ?
+                       <details data-cs-hint className="mb-2 rounded-lg bg-white px-3 text-start text-sm text-slate-800">
+                         <summary className="min-h-11 cursor-pointer py-3 font-bold">{tr('resource_nav.adjust.category_hint', 'Category hint')}</summary>
+                         <p className="pb-2"><bdi>{bucket.sortHint}</bdi> <SpeakButton text={bucket.sortHint} size={12} /></p>
+                       </details> :
+                       <p data-cs-hint className="mb-2 text-sm text-slate-800"><bdi>{bucket.sortHint}</bdi> <SpeakButton text={bucket.sortHint} size={12} /></p>)}
+                   {typeof bucket.sortExample === 'string' && bucket.sortExample && <p data-cs-example className="mb-2 rounded-lg bg-teal-50 p-2 text-sm text-teal-950">
+                     <b>{tr('resource_nav.adjust.model', 'Example only')}</b> · <bdi>{bucket.sortExample}</bdi> <SpeakButton text={bucket.sortExample} size={12} />
+                   </p>}
+                   <div className="flex-grow space-y-2 min-h-[100px]">
                                {items.filter(i => i.currentContainer === bucket.id).map(item => <React.Fragment key={item.id}>{renderCard(item)}</React.Fragment>)}
                                {items.filter(i => i.currentContainer === bucket.id).length === 0 && (
                                    <div className="text-center text-slate-600 text-xs italic py-8">{t('concept_sort.drop_placeholder')}</div>
                                )}
                            </div>
-                           {keyboardSelectedItemId && (
+                           {keyboardSelectedItemId != null && (
                                <button type="button"
                                     data-move-here="true"
-                                    aria-label={`${t('concept_sort.move_here') || 'Move here'}: ${bucket.label}`}
+                                    dir="auto"
                                     onClick={() => handleKeyboardMove(bucket.id)}
-                                    onKeyDown={(e) => {
+                                    onKeyDownCapture={(e) => {
                                       if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                       if (e.key === 'Escape') {
                                         e.preventDefault();
@@ -4455,51 +4959,62 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                                         setAnnouncement(t('concept_sort.announce.move_cancelled') || 'Move cancelled.');
                                       }
                                     }}
-                                    className="w-full mt-2 py-2 bg-indigo-100 text-indigo-800 font-bold text-xs rounded-lg border-2 border-indigo-200 hover:bg-indigo-200 hover:border-indigo-300 animate-pulse motion-reduce:animate-none"
+                                    className="w-full mt-2 py-2 bg-indigo-100 text-indigo-800 font-bold text-xs rounded-lg border-2 border-indigo-200 hover:bg-indigo-200 hover:border-indigo-300 px-2 break-words focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                                >
-                                   {t('concept_sort.move_here')}
+                                   {recallText(t, 'games.progress.place', 'Move “{item}” to {group}', { item: selectedCard?.content || tr('games.progress.card', 'Card'), group: bucket.label })}
                                </button>
                            )}
                        </div>
                    );
                })}
            </div>
-           {isWon && !useReducedMotion() && <ConfettiExplosion />}
-           {isWon && (
+           {isWon && !recall && !useReducedMotion() && <ConfettiExplosion />}
+           {isWon && !recall && (
              <GameReviewScreen
                score={score}
                title={t('concept_sort.title')}
+               progress={{ firstCheck: firstCheckRef.current, attempts }}
                items={items.map(i => {
-                 const noteText = String(placementReasons[String(i.id)] || i.placementReason || '').trim();
+                 const missed = firstMissesRef.current?.find(p => p.itemId === i.id);
+                   const finalGroup = buckets.find(b => b.id === i.categoryId)?.label || i.categoryId;
+                   const noteText = String(placementReasons[String(i.id)] || i.placementReason || '').trim();
                  return {
                    label: i.content,
-                   detail: buckets.find(b => b.id === i.categoryId)?.label || i.categoryId,
+                   detail: missed
+                           ? [tr('games.progress.before', 'First placed in'), missed.placedCategoryLabel, '·', tr('games.progress.now', 'Now in'), finalGroup].join(' ')
+                           : finalGroup,
                    note: noteText ? `${tr('concept_sort.your_reason_label', 'Your note')}: ${noteText}` : undefined,
                    status: i.currentContainer === i.categoryId ? 'correct' : 'incorrect'
                  };
                })}
+               focusOnMount
+               onRecall={challenge ? () => setRecall(challenge) : undefined}
                onPlayAgain={reset}
                onClose={onClose}
                t={t}
              />
            )}
-           <div
-                ref={deckBarRef}
-                hidden={unplayable}
+      </div>
+      <div
+                hidden={unplayable || isWon}
                 data-help-key="concept_sort_deck"
                 onDragOver={handleDragOver}
-                onDrop={(e) => handleDrop(e, 'deck')}
-                className={`bg-white border-t border-slate-200 fixed bottom-0 left-0 right-0 p-4 z-20 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] transition-colors duration-300 ${isChecked ? '' : 'hover:bg-slate-50'}`}
-                style={{ maxHeight: '55vh', overflowY: 'auto' }}
+                onDrop={(e) => handleDrop(e, null)}
+                className={`bg-white border-t border-slate-200 shrink-0 p-4 z-20 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] transition-colors duration-300 ${isChecked ? '' : 'hover:bg-slate-50'}`}
+                style={{ maxHeight: '48vh', overflowY: 'auto' }}
             >
                <div className="max-w-6xl mx-auto relative">
                    <div className="flex justify-between items-start mb-2" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
                        <div className="flex items-center gap-3 flex-wrap">
-                           <h4 className="text-sm font-bold text-slate-600 uppercase tracking-wider">{t('concept_sort.unsorted_cards')} ({deckItems.length})</h4>
+                           <h4 className="text-sm font-bold text-slate-700">
+                               {isChecked ? placementSummary : showCardRow ? <>{t('concept_sort.unsorted_cards')} ({deckItems.length})</> : tr('games.progress.ready', 'All cards placed. Ready to check?')}
+                           </h4>
                            {/* Collapse hides the CARD ROW only - the heading, its count and the
                                drop target all stay, so a collapsed deck still accepts a card
                                and still says how many are left to sort. */}
                            <button type="button"
+                               hidden={!showCardRow}
+                               style={!showCardRow ? { display: 'none' } : undefined}
                                onClick={() => setIsDeckCollapsed(v => !v)}
                                aria-expanded={!isDeckCollapsed}
                                aria-controls="concept-sort-deck-cards"
@@ -4513,17 +5028,17 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                                    ? (t('concept_sort.deck_expand') || 'Show cards')
                                    : (t('concept_sort.deck_collapse') || 'Hide cards')}
                            </button>
-                           {keyboardSelectedItemId && !hasUsedKeyboardCard && (
+                           {keyboardSelectedItemId != null && !hasUsedKeyboardCard && (
                                <span className="text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">
                                    {t('concept_sort.pick_category_hint') || 'Now pick a category to drop this card into.'}
                                </span>
                            )}
-                           {!keyboardSelectedItemId && !hasUsedKeyboardCard && !hintAutoHidden && items.length > 0 && (
+                           {showCardRow && keyboardSelectedItemId == null && !hasUsedKeyboardCard && !hintAutoHidden && items.length > 0 && (
                                <span className="text-xs text-slate-600 italic">
                                    {t('concept_sort.keyboard_tip') || 'Tip: press Enter on a card to sort with the keyboard.'}
                                </span>
                            )}
-                           {attempts > 0 && (
+                           {attempts > 0 && !isChecked && (
                                <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                                    {t('concept_sort.try_number', { n: attempts + 1 }) || `Try ${attempts + 1}`}{bestScore > 0 ? ` · ${t('timeline.game.best') || 'Best'}: ${gamePointsLabel(t, bestScore)}` : ''}
                                </span>
@@ -4534,7 +5049,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                                </span>
                            )}
                            {orphanCount > 0 && !unplayable && (
-                               <span data-concept-sort-orphans="true" className="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full">
+                               <span data-concept-sort-orphans="true" className="text-xs font-medium text-amber-900 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full">
                                    {t('concept_sort.orphans_left_out', { count: orphanCount }) || `${orphanCount} card(s) left out: no matching category.`}
                                </span>
                            )}
@@ -4572,9 +5087,10 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                            </button>
                            <button type="button"
                                aria-label={t('common.check_answers')}
-                                data-help-key="concept_sort_check_answers"
+                                aria-description={missingReasons.length ? reasonNeeded : undefined}
+                       data-help-key="concept_sort_check_answers" hidden={isChecked}
                                 onClick={checkAnswers}
-                                disabled={unplayable || isChecked || items.some(i => i.currentContainer === 'deck')}
+                                disabled={unplayable || isChecked || items.some(i => i.currentContainer === null)}
                                 className="px-6 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                            >
                                {t('concept_sort.check_answers')}
@@ -4591,10 +5107,10 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                            )}
                        </div>
                    </div>
-                   <div id="concept-sort-deck-cards" ref={deckScrollRef} hidden={isDeckCollapsed}
-                       style={{ display: isDeckCollapsed ? 'none' : undefined, maxHeight: 'min(32vh, 300px)', overflowY: 'auto', alignItems: 'flex-start' }}
+                   <div id="concept-sort-deck-cards" ref={deckScrollRef} hidden={!showCardRow || isDeckCollapsed}
+                       style={{ display: !showCardRow || isDeckCollapsed ? 'none' : undefined, maxHeight: 'min(32vh, 300px)', overflowY: 'auto', alignItems: 'flex-start' }}
                        className="flex gap-3 overflow-x-auto pb-4 pt-2 px-1 custom-scrollbar min-h-[140px] relative">
-                       {allowAddItems && !studentAiOff && onGenerateItem && !isChecked && (<div data-cs-add-card="true" className="min-w-[160px] w-[160px] h-[120px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-lg flex flex-col items-center justify-center p-3 shrink-0 hover:border-indigo-300 transition-colors group">
+                       {canAddCard && (<div data-cs-add-card="true" className="min-w-[160px] w-[160px] h-[120px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-lg flex flex-col items-center justify-center p-3 shrink-0 hover:border-indigo-300 transition-colors group">
                            {isAdding ? (
                                <div className="text-center text-indigo-700 text-xs font-bold animate-pulse motion-reduce:animate-none">{t('concept_sort.generating_item')}</div>
                            ) : (
@@ -4625,13 +5141,13 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                                {renderCard(item)}
                            </div>
                        ))}
-                       {deckItems.length === 0 && !isWon && (
+                       {deckItems.length === 0 && !isChecked && (
                            <div className="text-slate-600 italic font-bold text-sm mt-4 text-center w-full">
                                {t('concept_sort.word_bank_empty')}
                            </div>
                        )}
                    </div>
-                   {!isDeckCollapsed && deckCanScrollLeft && (
+                   {showCardRow && !isDeckCollapsed && deckCanScrollLeft && (
                        <button type="button"
                            onClick={() => {
                                const el = deckScrollRef.current;
@@ -4643,7 +5159,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                            ‹
                        </button>
                    )}
-                   {!isDeckCollapsed && deckCanScrollRight && (
+                   {showCardRow && !isDeckCollapsed && deckCanScrollRight && (
                        <button type="button"
                            onClick={() => {
                                const el = deckScrollRef.current;
@@ -4656,7 +5172,6 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                        </button>
                    )}
                </div>
-           </div>
       </div>
     </div>
   );
@@ -5497,7 +6012,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
       );
   };
   return (
-      <div ref={gameContainerRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="cause-effect-game-title" data-organizer-game="cause-effect" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}`}>
+      <div ref={gameContainerRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="cause-effect-game-title" data-organizer-game="cause-effect" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col overflow-x-hidden${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}`}>
           <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
           <div data-game-header="true" className="bg-gradient-to-r from-orange-700 to-teal-700 p-3 sm:p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30">
               <div>
@@ -5551,7 +6066,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                 </div>
               )}
               {keyboardSelectedItemId && (
-                <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/10 backdrop-blur-[2px] p-4" onClick={cancelCauseEffectSelection}>
+                <div role="presentation" className="fixed inset-0 z-[260] flex items-center justify-center bg-black/10 backdrop-blur-[2px] p-4" onClick={cancelCauseEffectSelection}>
                     <div
                         ref={moveMenuRef}
                         data-org-subdialog="true"
@@ -5647,13 +6162,13 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
               </div>
           </div>
           {/* Item bank */}
-          <div data-org-bank="true" className="h-44 bg-white border-t border-slate-200 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-40">
-              <div className="max-w-6xl mx-auto">
-                  <div className="flex justify-between items-center mb-2">
-                      <div className="flex items-center gap-3 flex-wrap">
-                          <h4 className="text-sm font-bold text-slate-700 uppercase tracking-wider">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
+          <div data-org-bank="true" className="h-44 bg-white border-t border-slate-200 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-40 overflow-x-hidden">
+              <div className="max-w-6xl mx-auto w-full min-w-0">
+                  <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
+                      <div className="flex items-center gap-3 flex-wrap min-w-0">
+                          <h4 className="text-sm font-bold text-slate-700 uppercase tracking-wider break-words [overflow-wrap:anywhere]">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
                           {attempts > 0 && (
-                              <span data-org-status-pill="true" className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full">
+                              <span data-org-status-pill="true" className="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full">
                                   {attempts} {_alloW2DT("games.ui.incorrect_attempt", "incorrect attempt")}{attempts !== 1 ? 's' : ''}
                               </span>
                           )}
@@ -5934,7 +6449,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
     chip: 'text-indigo-800 border-s-4 border-indigo-400 hover:bg-indigo-50 focus:ring-indigo-500'
   };
   return (
-    <div ref={gameContainerRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tchart-game-title" data-organizer-game="tchart" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}` }>
+    <div ref={gameContainerRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tchart-game-title" data-organizer-game="tchart" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col overflow-x-hidden${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}` }>
       <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
       <div data-game-header="true" className="bg-gradient-to-r from-cyan-700 to-indigo-700 p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30">
         <div>
@@ -5988,7 +6503,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
           </div>
         )}
         {keyboardSelectedItemId && (
-          <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={cancelTChartSelection}>
+          <div role="presentation" className="fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4" onClick={cancelTChartSelection}>
             <div
               ref={moveMenuRef}
               data-org-subdialog="true"
@@ -6030,13 +6545,13 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
         </div>
         {renderColumn('right', rightTitle, rightItems, rightColors)}
       </div>
-      <div data-org-bank="true" className="bg-white border-t border-slate-200 shadow-inner p-4 flex-shrink-0 max-h-[40vh] flex flex-col">
-        <div className="max-w-6xl mx-auto w-full">
-          <div className="flex justify-between items-center mb-2">
-            <div className="flex items-center gap-3 flex-wrap">
-              <h4 className="text-sm font-bold text-slate-700 uppercase tracking-wider">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
+      <div data-org-bank="true" className="bg-white border-t border-slate-200 shadow-inner p-4 flex-shrink-0 max-h-[40vh] flex flex-col overflow-x-hidden">
+        <div className="max-w-6xl mx-auto w-full min-w-0">
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
+            <div className="flex items-center gap-3 flex-wrap min-w-0">
+              <h4 className="text-sm font-bold text-slate-700 uppercase tracking-wider break-words [overflow-wrap:anywhere]">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
               {attempts > 0 && (
-                <span data-org-status-pill="true" className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full">{attempts} {_alloW2DT("games.ui.incorrect_attempt", "incorrect attempt")}{attempts !== 1 ? 's' : ''}</span>
+                <span data-org-status-pill="true" className="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full">{attempts} {_alloW2DT("games.ui.incorrect_attempt", "incorrect attempt")}{attempts !== 1 ? 's' : ''}</span>
               )}
             </div>
             <button
@@ -6269,7 +6784,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
     );
   };
   return (
-    <div ref={gameContainerRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="multi-bucket-game-title" data-organizer-game="multi-bucket" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}` }>
+    <div ref={gameContainerRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="multi-bucket-game-title" data-organizer-game="multi-bucket" className={`fixed inset-0 z-[200] bg-slate-50 flex flex-col overflow-x-hidden${reducedMotion ? '' : ' animate-in motion-reduce:animate-none zoom-in-95'}` }>
       <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
       <div data-game-header="true" className={`bg-gradient-to-r ${headerGradient} p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30`}>
         <div>
@@ -6314,7 +6829,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
           </div>
         )}
         {keyboardSelectedItemId && (
-          <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={cancelMultiBucketSelection}>
+          <div role="presentation" className="fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4" onClick={cancelMultiBucketSelection}>
             <div
               ref={moveMenuRef}
               data-org-subdialog="true"
@@ -6373,13 +6888,13 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
           })}
         </div>
       </div>
-      <div data-org-bank="true" className="bg-white border-t border-slate-200 shadow-inner p-4 flex-shrink-0 max-h-[35vh] flex flex-col">
-        <div className="max-w-6xl mx-auto w-full">
-          <div className="flex justify-between items-center mb-2">
-            <div className="flex items-center gap-3 flex-wrap">
-              <h4 className="text-sm font-bold text-slate-700 uppercase tracking-wider">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
+      <div data-org-bank="true" className="bg-white border-t border-slate-200 shadow-inner p-4 flex-shrink-0 max-h-[35vh] flex flex-col overflow-x-hidden">
+        <div className="max-w-6xl mx-auto w-full min-w-0">
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
+            <div className="flex items-center gap-3 flex-wrap min-w-0">
+              <h4 className="text-sm font-bold text-slate-700 uppercase tracking-wider break-words [overflow-wrap:anywhere]">{t('concept_sort.unsorted_cards') || 'Unsorted Items'} ({bankItems.length})</h4>
               {attempts > 0 && (
-                <span data-org-status-pill="true" className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full">{attempts} {_alloW2DT("games.ui.incorrect_attempt", "incorrect attempt")}{attempts !== 1 ? 's' : ''}</span>
+                <span data-org-status-pill="true" className="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full">{attempts} {_alloW2DT("games.ui.incorrect_attempt", "incorrect attempt")}{attempts !== 1 ? 's' : ''}</span>
               )}
             </div>
             <button
@@ -7059,7 +7574,7 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                     onClick={(e) => e.stopPropagation()}
                     onMouseDown={(e) => handleGripDown(e, step.id)}
                     onTouchStart={(e) => handleGripDown(e, step.id)}
-                    className="absolute top-1 right-1 z-30 p-1 rounded-lg cursor-grab active:cursor-grabbing text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors"
+                    className="absolute top-1 end-1 z-30 p-1 rounded-lg cursor-grab active:cursor-grabbing text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors"
                     aria-label={t('games.pipeline.drag_reposition_aria') || 'Drag to reposition'}
                     title={t('games.pipeline.drag_reposition_aria') || 'Drag to reposition'}
                   >
@@ -7739,7 +8254,7 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
                  <div className="text-sm font-bold text-slate-600">
                     <div>{clues.across.length + clues.down.length} {t('games.crossword.clues')}</div>
                     {layout.placed > 0 && layout.considered > layout.placed && (
-                      <div className="mt-0.5 text-[0.6875rem] font-medium text-slate-600">
+                      <div className="mt-0.5 text-xs font-medium text-slate-600">
                         {t('games.crossword.placed_count', { placed: layout.placed, total: layout.considered })
                           || (layout.placed + ' of ' + layout.considered + ' terms fit this grid')}
                       </div>
@@ -8244,7 +8759,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
                 ref={bingoCloseRef}
                 type="button"
                 onClick={handleCloseBingo}
-                className="absolute top-4 right-4 min-w-11 min-h-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors motion-reduce:transition-none no-print rounded-full p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500"
+                data-gm-end="4" className="absolute top-4 end-4 min-w-11 min-h-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors motion-reduce:transition-none no-print rounded-full p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500"
                 data-help-key="bingo_close_btn" aria-label={t('bingo.close_generator')}
             >
                 <X size={24} aria-hidden="true" />
@@ -8276,7 +8791,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
                                 type="checkbox"
                                 checked={settings.includeImages}
                                 onChange={(e) => setSettings({...settings, includeImages: e.target.checked})}
-                                className="rounded border-slate-300 text-rose-500 focus:ring-rose-200 h-4 w-4"
+                                className="rounded border-slate-300 text-rose-700 focus:ring-rose-200 h-4 w-4"
                                 data-help-key="bingo_images_chk" aria-label={t('bingo.include_pictures')}
                             />
                             <div className="flex items-center gap-1">
@@ -8429,7 +8944,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
                                     {callerQueue.slice(0, currentCallIndex + 1).reverse().map((item, i) => (
                                         <div key={currentCallIndex - i} className={`bg-white p-3 rounded border shadow-sm flex items-center justify-between motion-safe:animate-in motion-reduce:animate-none motion-safe:slide-in-from-left-2 ${i === 0 ? 'border-teal-400 ring-1 ring-teal-200' : 'border-slate-400'}`}>
                                             <span className="font-bold text-slate-800 text-sm">{item.term}</span>
-                                            <span className="text-[0.6875rem] text-slate-600 font-mono">#{currentCallIndex - i + 1}</span>
+                                            <span className="text-xs text-slate-600 font-mono">#{currentCallIndex - i + 1}</span>
                                         </div>
                                     ))}
                                     {currentCallIndex === -1 && <p className="text-center text-slate-600 text-xs py-4 italic">{t('bingo.history_empty')}</p>}
@@ -8463,7 +8978,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
                                         {card.map((cell, cellIdx) => (
                                             <div
                                                 key={cellIdx}
-                                                className={`border border-slate-400 flex flex-col items-center justify-center text-center p-1 text-[0.6875rem] sm:text-xs font-bold leading-tight overflow-hidden break-words ${cell.type === 'free' ? 'bg-yellow-400 text-black print:bg-black print:text-white border-yellow-500' : 'bg-slate-50 text-slate-700'}`}
+                                                className={`border border-slate-400 flex flex-col items-center justify-center text-center p-1 text-xs font-bold leading-tight overflow-hidden break-words ${cell.type === 'free' ? 'bg-yellow-400 text-black print:bg-black print:text-white border-yellow-500' : 'bg-slate-50 text-slate-700'}`}
                                             >
                                                 {cell.type === 'free' ? (
                                                     <span className="text-black font-black print:text-white">★ {t('bingo.free_space')} ★</span>
@@ -8498,7 +9013,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
         </div>
         <style>{`
             @media print {
-                body * { visibility: hidden; }
+                :where(body:has(#bingo-print-area)) * { visibility: hidden; }
                 #bingo-print-area, #bingo-print-area * { visibility: visible; }
                 #bingo-print-area {
                     position: absolute;
@@ -8935,7 +9450,7 @@ const StudentBingoGame = React.memo(({ data, onClose, playSound, onGameComplete 
                                     {showImages && cell.imageUrl && (
                                         <img src={cell.imageUrl} alt="" aria-hidden="true" className={`w-8 h-8 sm:w-10 sm:h-10 object-contain rounded mb-0.5 ${isMarked && cell.type !== 'free' ? 'opacity-100' : ''}`} />
                                     )}
-                                    <span style={{ overflowWrap: 'anywhere' }} className={`w-full text-[0.6875rem] sm:text-xs font-bold leading-tight break-words ${isMarked && cell.type !== 'free' ? 'opacity-100' : ''}`}>
+                                    <span style={{ overflowWrap: 'anywhere' }} className={`w-full text-xs font-bold leading-tight break-words ${isMarked && cell.type !== 'free' ? 'opacity-100' : ''}`}>
                                         {cell.text}
                                     </span>
                                     {isMarked && (
@@ -8997,9 +9512,16 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
   const [announcement, setAnnouncement] = useState('');
   const [isPracticeRound, setIsPracticeRound] = useState(false);
   const originalItemsRef = useRef([]);
+  const vocabulary = useVocabularyProgress();
   const hadMistakeRef = useRef(false);
   const scrambleDialogRef = useRef(null);
   const scrambleInputRef = useRef(null);
+  const pendingWordFocus = useRef(false);
+  React.useLayoutEffect(() => {
+      if (!pendingWordFocus.current) return;
+      pendingWordFocus.current = false;
+      if (!isGameOver) scrambleInputRef.current?.focus();
+  }, [gameItems, currentIndex, isGameOver]);
   const scrambleTimerRef = useRef(null);
   const roundLockedRef = useRef(false);
   useEffect(() => () => clearTimeout(scrambleTimerRef.current), []);
@@ -9030,6 +9552,7 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
         [items[i], items[j]] = [items[j], items[i]];
     }
     originalItemsRef.current = items;
+    vocabulary.reset();
     hadMistakeRef.current = false;
     setIsPracticeRound(false);
     setGameItems(items);
@@ -9051,19 +9574,22 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
   const scrambleCompleteFiredRef = useRef(false);
   useEffect(() => {
       if (!isGameOver) { scrambleCompleteFiredRef.current = false; return; }
-      if (scrambleCompleteFiredRef.current || typeof onGameComplete !== 'function') return;
+      if (scrambleCompleteFiredRef.current || !gameItems.length || results.length !== gameItems.length) return;
       scrambleCompleteFiredRef.current = true;
-      const correctCount = results.filter(r => r && r.correct).length;
+      const correctCount = results.filter(r => r.correct).length;
       const totalItems = gameItems.length;
-      onGameComplete('wordScramble', {
-          score,
-          correctCount,
-          totalItems,
-          isPerfect: totalItems > 0 && correctCount === totalItems
+      const { progress, newPoints } = vocabulary.check(originalItemsRef.current.length, results.map(result => ({
+          item: gameItems[result.itemIndex], attempted: result.attempted, correct: result.correct,
+          supported: result.needsPractice, points: result.points
+      })));
+      if (newPoints > 0 && onScoreUpdate) onScoreUpdate(newPoints, "Word Scramble Complete");
+      if (onGameComplete) onGameComplete('wordScramble', {
+          score, correctCount, totalItems, isPerfect: correctCount === totalItems, roundProgress: progress
       });
-  }, [isGameOver, results, gameItems.length, score, onGameComplete]);
+  }, [isGameOver, results, gameItems, score, onGameComplete, onScoreUpdate]);
   const practiceItems = results.filter(result => !result.correct || result.needsPractice).map(result => gameItems[result.itemIndex]).filter(Boolean);
   const startScrambleRound = (items, practice = false) => {
+      if (!practice) vocabulary.reset();
       setGameItems(items.slice());
       setIsPracticeRound(practice);
       hadMistakeRef.current = false;
@@ -9071,11 +9597,11 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
       clearTimeout(scrambleTimerRef.current);
       roundLockedRef.current = false;
       setIsGameOver(false); setResults([]); setCurrentIndex(0); setScore(0); setGuess(''); setFeedback('idle'); setHintLevel(0);
-      if (items.length > 0) { setScrambled(scrambleWord(items[0].letters)); requestAnimationFrame(() => scrambleInputRef.current?.focus()); }
+      if (items.length > 0) { setScrambled(scrambleWord(items[0].letters)); pendingWordFocus.current = true; }
       else setScrambled('');
   };
   const resetScrambleGame = () => startScrambleRound(originalItemsRef.current);
-  const nextRound = (currentScore) => {
+  const nextRound = () => {
       clearTimeout(scrambleTimerRef.current);
       if (currentIndex < gameItems.length - 1) {
           const nextIdx = currentIndex + 1;
@@ -9087,12 +9613,10 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
           setFeedback('idle');
           setHintLevel(0);
           setAnnouncement(t('games.scramble.progress', { current: nextIdx + 1, total: gameItems.length }));
-          requestAnimationFrame(() => scrambleInputRef.current?.focus());
+          pendingWordFocus.current = true;
       } else {
           setIsGameOver(true);
-          setAnnouncement(`${t('games.syntax.complete')}. ${t('games.scramble.score')}: ${currentScore}`);
-          if (onScoreUpdate) onScoreUpdate(currentScore, "Word Scramble Complete");
-          if (playSound) playSound('correct');
+          setAnnouncement('');
       }
   };
   const handleCheck = () => {
@@ -9108,11 +9632,12 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
           setFeedback('correct');
           setAnnouncement(t('games.scramble.correct') || 'Correct');
           const needsPractice = hintLevel > 0 || hadMistakeRef.current;
-          setResults(prev => [...prev, { term: currentItem.display, def: currentItem.def, correct: true, itemIndex: currentIndex, needsPractice, usedHint: hintLevel > 0 }]);
-          const newScore = score + Math.max(0, 10 - hintLevel * 3);
+          const points = Math.max(0, 10 - hintLevel * 3);
+          setResults(prev => [...prev, { term: currentItem.display, def: currentItem.def, correct: true, itemIndex: currentIndex, needsPractice, usedHint: hintLevel > 0, points }]);
+          const newScore = score + points;
           setScore(newScore);
           scrambleTimerRef.current = setTimeout(() => {
-              nextRound(newScore);
+              nextRound();
           }, 1000);
       } else {
           if (playSound) playSound('incorrect');
@@ -9128,10 +9653,11 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
       clearTimeout(scrambleTimerRef.current);
       const currentItem = gameItems[currentIndex];
       if (currentItem) {
-          setResults(prev => [...prev, { term: currentItem.display, def: currentItem.def, correct: false, itemIndex: currentIndex, needsPractice: true }]);
+          const attempted = hadMistakeRef.current;
+          setResults(prev => [...prev, { term: currentItem.display, def: currentItem.def, correct: false, itemIndex: currentIndex, needsPractice: true, attempted }]);
           setAnnouncement(`${currentItem.display}. ${t('common.skip')}`);
       }
-      nextRound(score);
+      nextRound();
   };
   const useHint = () => {
       if (roundLockedRef.current || isGameOver) return;
@@ -9149,6 +9675,7 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
   const hintText = hintLevel > 0 && hintCells.length
       ? hintCells.slice(0, hintLevel).join('') + '_ '.repeat(Math.max(0, hintCells.length - hintLevel)).trim()
       : null;
+  const practiceOnly = isPracticeRound && vocabulary.isSolved(gameItems[currentIndex]);
   const scrambledTiles = gameGraphemes(scrambled);
   const usedTileIndices = (() => {
       const used = new Set();
@@ -9167,9 +9694,9 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
   };
   return (
     <div ref={scrambleDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="word-scramble-title" className="fixed inset-0 z-[260] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in-95">
-        <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col relative max-h-[95vh] overflow-y-auto p-4 sm:p-8 text-center border-4 border-indigo-500">
+        <div data-scramble-sheet className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col relative max-h-[95vh] overflow-y-auto p-4 sm:p-8 text-center border-4 border-indigo-500">
             <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
-            <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
+            <div data-gm-end="4" className="absolute top-4 end-4 flex items-center gap-2 z-10">
                 <GameThemeToggle showReadingSettings={false} variant="surface" />
                 <GameReadingSettingsButton className="text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 focus-visible:ring-indigo-600" />
                 <button
@@ -9181,25 +9708,21 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
                     <X size={24} aria-hidden="true" />
                 </button>
             </div>
-            <div className="mb-6 pt-8 sm:pt-0">
-                <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4 text-indigo-600">
+            <div data-scramble-heading className={isGameOver ? "sr-only" : "mb-6 pt-8 sm:pt-0"}>
+                <div data-scramble-decoration className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4 text-indigo-600">
                     <Type size={32} aria-hidden="true" />
                 </div>
                 <h2 id="word-scramble-title" className="text-3xl font-black text-indigo-900 mb-2">{t('games.scramble.title')}</h2>
                 <p className="text-slate-600 font-medium">{t('games.scramble.subtitle')}</p>
-                {isPracticeRound && <p className="mt-2 text-sm font-bold text-amber-800" data-game-practice-round>{gameMessage(t, 'games.review.practice_round', 'Practice round')} · {gameItems.length}/{originalItemsRef.current.length} {gameMessage(t, 'games.review.words', 'words')}</p>}
+                {isPracticeRound && <p className="mt-2 text-sm font-bold text-amber-800" data-game-practice-round>{gameMessage(t, 'games.review.practice_round', 'Practice round')} · <bdi dir="ltr">{gameItems.length}/{originalItemsRef.current.length}</bdi> {gameMessage(t, 'games.review.words', 'words')}</p>}
             </div>
-            <div className="flex-grow flex flex-col items-center justify-center min-h-[300px] bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 p-3 sm:p-6 gap-4 sm:gap-6">
+            <div data-scramble-finished={isGameOver || undefined} className="flex-grow shrink-0 min-w-0 flex flex-col items-center justify-center min-h-[300px] bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 p-3 sm:p-6 gap-4 sm:gap-6">
                 {isGameOver ? (
-                    <div role="status" className="text-center motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in">
-                        {!useReducedMotion() && <ConfettiExplosion />}
-                        <Trophy size={64} className="text-yellow-500 mx-auto mb-4" aria-hidden="true"/>
-                        <h2 className="text-3xl font-black text-slate-800 mb-2">{t('games.syntax.complete')}</h2>
-                        <div className="text-lg font-bold text-indigo-600 mb-6 bg-indigo-50 px-4 py-2 rounded-full border border-indigo-100 inline-block">
-                            {t('games.scramble.score')}: {score}
-                        </div>
+                    <div className="w-full min-w-0 text-center motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in">
+                        {results.length > 0 && results.every(r => r.correct) && !useReducedMotion() && <ConfettiExplosion />}
                         <GameReviewScreen
                           score={score}
+                          vocabulary={vocabulary.summary}
                           title={t('games.scramble.title')}
                           items={results.map(r => ({ label: r.term, detail: r.def, status: r.correct ? 'correct' : 'unanswered', note: !r.correct ? gameMessage(t, 'games.review.skipped', 'Skipped') : r.usedHint ? gameMessage(t, 'games.review.hint_used', 'Solved with a hint') : r.needsPractice ? gameMessage(t, 'games.review.another_try', 'Solved after another try') : undefined }))}
                           onPlayAgain={resetScrambleGame}
@@ -9218,7 +9741,7 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
                         <div className="w-full space-y-2">
                             <div className="flex items-center justify-between w-full px-4 border-b border-slate-200 pb-2">
                                  <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">{t('games.scramble.progress', { current: currentIndex + 1, total: gameItems.length })}</span>
-                                 <div className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full font-bold text-sm">{t('flashcards.score_label')} {score}</div>
+                                 <div className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full font-bold text-sm">{t('flashcards.score_label')} {isPracticeRound ? (vocabulary.summary?.points || 0) + results.reduce((sum, result) => sum + (result.correct && !vocabulary.isSolved(gameItems[result.itemIndex]) ? result.points : 0), 0) : score}</div>
                             </div>
                             <progress aria-label={gameMessage(t, 'games.scramble.progress_label', 'Words completed')} max={gameItems.length} value={results.length} className="w-full h-2 accent-indigo-600" />
                         </div>
@@ -9253,11 +9776,13 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
                             })}
                         </div>
                         <p className="text-xs text-slate-600">
-                          {gameMessage(t, 'games.scramble.word_points', 'Points available for this word')}: <strong>{Math.max(0, 10 - hintLevel * 3)}</strong>
+                          {practiceOnly ? gameMessage(t, 'games.progress.practice_only', 'You already solved this word. Try it again without extra points.') : <>
+                                   {gameMessage(t, 'games.scramble.word_points', 'Points available for this word')}: <strong>{Math.max(0, 10 - hintLevel * 3)}</strong>
                           {' · '}{gameMessage(t, 'games.scramble.hint_cost_note', 'Each hint reduces this word by 3 points, down to 0.')}
+                               </>}
                         </p>
                         {hintText && (
-                            <div className="bg-amber-50 border-2 border-amber-300 text-amber-800 px-4 py-2 rounded-xl font-mono text-xl tracking-[0.3em] font-bold motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in">
+                            <div className="bg-amber-50 border-2 border-amber-300 text-amber-900 px-4 py-2 rounded-xl font-mono text-xl tracking-[0.3em] font-bold motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in">
                                 {hintText}
                             </div>
                         )}
@@ -9294,8 +9819,8 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
                                 )}
                             </div>
                             <p role="status" className="min-h-6 text-sm font-bold text-slate-700">{feedback === 'correct' ? gameMessage(t, 'games.scramble.correct', 'Correct!') : feedback === 'incorrect' ? gameMessage(t, 'games.scramble.incorrect', 'Try again. Use the clue or ask for a hint.') : ''}</p>
-                            <div className="flex gap-2 w-full">
-                                <button type="button" disabled={feedback === 'correct' || hintLevel >= Math.max(1, hintCells.length - 1)} onClick={useHint} className="flex-1 py-3 rounded-xl font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors flex items-center justify-center gap-1 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2" aria-label={t('games.scramble.get_hint_aria') || 'Get a hint'}>
+                            <div className="flex flex-wrap gap-2 w-full" data-scramble-actions>
+                                <button type="button" disabled={feedback === 'correct' || hintLevel >= Math.max(1, hintCells.length - 1)} onClick={useHint} className="flex-1 py-3 rounded-xl font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors flex items-center justify-center gap-1 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2" aria-label={t('games.scramble.get_hint_aria') || 'Get a hint'}>
                                     <HelpCircle size={14} aria-hidden="true"/> {t('games.scramble.hint_button') || 'Hint'}
                                 </button>
                                 <button type="button" data-help-ignore="true"
@@ -9440,9 +9965,14 @@ const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
         speakText(st.phase === 'answered' ? st.fullSentence(st.current) : st.spokenSentence(st.current));
         return;
       }
-      if (st.phase === 'answered' && event.key === 'ArrowRight') {
-        event.preventDefault();
-        st.next();
+      if (st.phase === 'answered') {
+        if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+          event.preventDefault();
+          st.next();
+        } else if (event.key === 'Enter' && !(target && target.closest && target.closest('button,a'))) {
+          event.preventDefault();
+          st.next();
+        }
       }
     };
     dialog.addEventListener('keydown', onKeyDown);
@@ -9871,7 +10401,7 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
         return;
       }
       if (st.phase === 'feedback' && st.answer) {
-        if (event.key === 'ArrowRight') {
+        if (event.key === 'ArrowRight' || event.key === 'PageDown') {
           event.preventDefault();
           st.next();
         } else if (event.key === 'Enter' && !(target && target.closest && target.closest('button,a'))) {
@@ -9883,7 +10413,7 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
     dialog.addEventListener('keydown', onKeyDown);
     return () => dialog.removeEventListener('keydown', onKeyDown);
   }, []);
-  const choiceStyle = 'w-full min-w-0 max-w-full min-h-14 rounded-xl border-2 px-4 py-4 text-left text-base sm:text-lg font-bold break-words [overflow-wrap:anywhere] focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2';
+  const choiceStyle = 'w-full min-w-0 max-w-full min-h-14 rounded-xl border-2 px-4 py-4 text-start text-base sm:text-lg font-bold break-words [overflow-wrap:anywhere] focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2';
   return (
     <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="definition-detective-title" aria-describedby="detective-instructions"
       className="fixed inset-0 z-[260] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
@@ -9974,13 +10504,13 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
 // 'arc-5' (Story Map; rendered as 5-column row since true SVG arc + drag is
 // out of scope for v1).
 const _MultiZoneColorMap = {
-  indigo:  { panel: 'bg-indigo-50/70',  header: 'bg-indigo-600 text-white',  dot: 'text-indigo-500',  ring: 'ring-indigo-300', border: 'border-indigo-200' },
+  indigo:  { panel: 'bg-indigo-50/70',  header: 'bg-indigo-600 text-white',  dot: 'text-indigo-700',  ring: 'ring-indigo-300', border: 'border-indigo-200' },
   emerald: { panel: 'bg-emerald-50/70', header: 'bg-emerald-700 text-white', dot: 'text-emerald-500', ring: 'ring-emerald-300', border: 'border-emerald-200' },
   amber:   { panel: 'bg-amber-50/70',   header: 'bg-amber-700 text-white',   dot: 'text-amber-500',   ring: 'ring-amber-300',   border: 'border-amber-200' },
   rose:    { panel: 'bg-rose-50/70',    header: 'bg-rose-700 text-white',    dot: 'text-rose-500',    ring: 'ring-rose-300',    border: 'border-rose-200' },
-  sky:     { panel: 'bg-sky-50/70',     header: 'bg-sky-700 text-white',     dot: 'text-sky-500',     ring: 'ring-sky-300',     border: 'border-sky-200' },
+  sky:     { panel: 'bg-sky-50/70',     header: 'bg-sky-700 text-white',     dot: 'text-sky-700',     ring: 'ring-sky-300',     border: 'border-sky-200' },
   violet:  { panel: 'bg-violet-50/70',  header: 'bg-violet-600 text-white',  dot: 'text-violet-500',  ring: 'ring-violet-300',  border: 'border-violet-200' },
-  cyan:    { panel: 'bg-cyan-50/70',    header: 'bg-cyan-700 text-white',    dot: 'text-cyan-500',    ring: 'ring-cyan-300',    border: 'border-cyan-200' },
+  cyan:    { panel: 'bg-cyan-50/70',    header: 'bg-cyan-700 text-white',    dot: 'text-cyan-700',    ring: 'ring-cyan-300',    border: 'border-cyan-200' },
   red:     { panel: 'bg-red-50/70',     header: 'bg-red-700 text-white',     dot: 'text-red-500',     ring: 'ring-red-300',     border: 'border-red-200' },
 };
 const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, topicTitle = "", gameKey, gameLabel, zoneConfig, layoutMode = 'columns', captionText = "" }) => {
@@ -10146,11 +10676,11 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
           aria-pressed={selected}
           aria-label={_alloW2DT("games.ui.press_to", "{v1}, {v2}. Press to {v3}.", { v1: item.text, v2: zoneLabel, v3: selected ? 'cancel selection' : 'select and move' })}
           onClick={(event) => toggleMultiZoneSelection(event, item)}
-          className={`min-h-11 flex-1 min-w-0 rounded-l-md px-3 py-2 text-left text-xs font-medium text-slate-800 hover:bg-indigo-50/40 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 ${reducedMotion ? '' : 'transition-colors'}`}
+          data-gm-rounded-s="md" className={`min-h-11 flex-1 min-w-0 rounded-s-md px-3 py-2 text-start text-xs font-medium text-slate-800 hover:bg-indigo-50/40 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 ${reducedMotion ? '' : 'transition-colors'}`}
         >
           {item.text}
         </button>
-        <div className="flex items-center pr-1 shrink-0">
+        <div className="flex items-center pe-1 shrink-0">
           <SpeakButton text={item.text} label={_alloW2DT("games.ui.read", "Read {v1}", { v1: item.text })} size={13} />
         </div>
       </div>
@@ -10206,7 +10736,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
             {!isWon && !keyboardSelectedItemId && <DiagramSortTipButton hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} tipId="multi-zone-sort-tip-panel" variant="surface" />}
             <div data-org-score="true" className="min-h-11 flex items-center bg-slate-100 px-3 py-1.5 rounded-full text-sm font-bold text-slate-800 border border-slate-300">{_alloW2DT("games.ui.score", "Score:")} <span className="text-indigo-700 ms-1">{score}</span></div>
             <GameThemeToggle variant="surface" />
-            <button type="button" onClick={reset} className="min-h-11 px-3 py-1.5 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 rounded-md hover:bg-amber-100 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2">{_alloW2DT("games.memory.reset", "Reset")}</button>
+            <button type="button" onClick={reset} className="min-h-11 px-3 py-1.5 text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 rounded-md hover:bg-amber-100 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2">{_alloW2DT("games.memory.reset", "Reset")}</button>
             <button ref={closeButtonRef} type="button" onClick={onClose} className="min-h-11 px-3 py-1.5 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 rounded-md hover:bg-slate-200 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">{_alloW2DT("games.ui.close", "Close")}</button>
           </div>
         </div>

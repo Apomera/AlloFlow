@@ -626,6 +626,13 @@
     "wb_coach_offline_btn": "Get Socratic Question (Offline)",
     "wb_coach_thinking": "Thinking…",
     "wb_coach_ai_btn": "Ask AI Thinking Partner",
-    "wb_coach_read": "Read Question Aloud"
+    "wb_coach_read": "Read Question Aloud",
+    "study_2d": "2D scatter",
+    "study_3d": "3D layers",
+    "study_compare": "Compare",
+    "study_views": "Scatter plot views",
+    "study_leg_pooled": "All cases trend",
+    "study_leg_group": "Group layers",
+    "study_leg_test": "Test outlier"
   }
 }

@@ -46,6 +46,7 @@ test('binocular controls change the real drawing and preserve independent optics
   const pupil = page.locator('[data-optics-exit-pupil]');
   const initialField = Number(await field.getAttribute('data-optics-field'));
   const initialScale = await zoom.evaluate(el => (el as SVGGraphicsElement).transform.baseVal.consolidate()!.matrix.a);
+  await page.getByRole('group', { name: 'Binocular examples', exact: true }).locator('summary').click();
   await page.getByRole('button', { name: '10 × 42', exact: true }).click();
   await expect(zoom).toHaveAttribute('data-optics-zoom', '10');
   await expect(pupil).toHaveAttribute('data-optics-exit-pupil', '4.200');
@@ -57,6 +58,7 @@ test('binocular controls change the real drawing and preserve independent optics
   await page.keyboard.press('End');
   await expect(pupil).toHaveAttribute('data-optics-exit-pupil', '5.000');
   expect(Number(await field.getAttribute('data-optics-field'))).toBe(smallerField);
+  await page.getByRole('group', { name: 'Example eye pupil', exact: true }).locator('summary').press('Enter');
   await page.getByRole('button', { name: 'Low light · 6 mm', exact: true }).click();
   await expect(page.getByRole('img', { name: /gold exit pupil/ })).toHaveAccessibleName(/6 millimeters/);
   await hostRerender(page);

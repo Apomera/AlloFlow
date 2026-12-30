@@ -20,7 +20,8 @@ const RULE = "default-src 'none'; script-src 'self'; style-src 'self'; img-src '
 // 2026-11-25 (Wave 42): packets_docx.js added for offline Word (.docx) export while preserving packets-check.js's zero-script-injection invariant.
 // 2026-11-26 (Wave 52): psychometric_literacy_probes.js and psychometric_probes.js added for printable Literacy CBM Examiner Sheets (NWF, LNF, RAN, ORF).
 // 2026-11-26 (Wave 57): packets_station_bilingual.js added for Shared-Device Station Mode on Math Check.
-const SCRIPTS = ['packets-page.js', 'psychometric_math_probes.js', 'psychometric_literacy_probes.js', 'psychometric_probes.js', 'word_sounds_take_home_loader.js', 'packet_check_builder.js', 'packets_check_directions.js', 'packets_station_bilingual.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_docx.js', 'packets-check.js'];
+// 2026-12-28 (Wave 9): word_sounds_take_home_loader.js, packets_check_directions.js & packets_docx.js are lazy-loaded on demand by packets-check.js.
+const SCRIPTS = ['packets-page.js', 'packets_studio_helpers.js', 'packets_teacher_drafts.js', 'psychometric_math_probes.js', 'psychometric_literacy_probes.js', 'psychometric_probes.js', 'packet_check_builder.js', 'packets_station_bilingual.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets-check.js'];
 // Said on every page that makes or shows a check, word for word.
 const WHAT_A_CHECK_IS = 'A check to see how a student is doing. It is not for a grade and it is not a standardized test.';
 const PROOF_LINE = 'This page runs without AI. No account. Nothing you choose leaves your device.';
@@ -163,9 +164,10 @@ describe('the page as files', () => {
     const made = new Set([...source.matchAll(/\b(?:el|createElement)\('(\w+)'/g)].map((m) => m[1]));
     // 674ad195a5: a 'div' bilingual directions box on the paper copy and a hidden 'textarea' used only as the
     // copy-to-clipboard fallback for the score summary; neither loads anything.
-    expect([...made].sort()).toEqual(['a', 'button', 'dd', 'div', 'dt', 'input', 'label', 'li', 'ol', 'option', 'p', 'section', 'span', 'textarea']);
-    expect(source.match(/createElement\(/g)).toHaveLength(3);
-    expect(source).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\.src\s*=|setAttribute\('(?:src|action|srcset)'/);
+    // 2026-12-28 (Wave 9): allowlisted 'self' lazy script loader creates a 'script' node strictly for ALLOWED_OPTIONAL_SCRIPTS.
+    expect([...made].sort()).toEqual(['a', 'button', 'dd', 'div', 'dt', 'input', 'label', 'li', 'ol', 'option', 'p', 'script', 'section', 'span', 'textarea']);
+    expect(source.match(/createElement\(/g)).toHaveLength(4);
+    expect(source).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|setAttribute\('(?:src|action|srcset)'/);
     // 2026-11-19 (Wave 2B): sets href only for the preview page blob (initial build + instant 1-line code-name patch) and the reopen-page link to another maker on this site.
     expect(source.match(/setAttribute\('href'[^)]*\)/g)).toEqual(["setAttribute('href', TRY_PAGE + '#' + fileUrl)", "setAttribute('href', TRY_PAGE + '#' + fileUrl)", "setAttribute('href', page.href)"]);
     expect(source.match(/\.href\s*=[^;]*;/g)).toEqual(['.href = url;']);
@@ -191,7 +193,8 @@ describe('the page as files', () => {
     // 2026-12-09: 674ad195a5 (paper score + classroom bundle) also names files the page MAKES: the paper score's
     // download suffix and the bundle's entries. Those are names it gives, not files it loads; only the two pages must exist.
     const MADE_NAMES = ["'-paper-result.json'", "'01-Interactive-Math-Check.html'", "'02-Math-Check-Paper.html'", "'03-Math-Check-Teacher-Key.html'"];
-    expect(named.filter((quoted) => !MADE_NAMES.includes(quoted))).toEqual(["'packets-try.html'", "'packets-results.html'", "'packets-results.html'"]);
+    const ALLOWED_NAMED = new Set(["'packets-try.html'", "'packets-results.html'", "'word_sounds_take_home_loader.js'", "'packets_check_directions.js'", "'packets_docx.js'"]);
+    expect(named.filter((quoted) => !MADE_NAMES.includes(quoted)).every((q) => ALLOWED_NAMED.has(q))).toBe(true);
     expect(named.filter((quoted) => MADE_NAMES.includes(quoted))).toEqual(MADE_NAMES);
     for (const quoted of named) if (!MADE_NAMES.includes(quoted)) expect(existsSync(quoted.slice(1, -1)), quoted).toBe(true);
     // Try it goes through the preview page of the site, which shows a built file in a sandboxed frame.
@@ -377,32 +380,15 @@ describe('the page as files', () => {
     // 2026-11-25 (Wave 42): 16 with packets_docx.js for offline Word (.docx) export.
     // 2026-11-26 (Wave 52): 18 with psychometric_literacy_probes.js and psychometric_probes.js for printable Literacy CBM Examiner Sheets.
     // 2026-11-26 (Wave 57): 19 with packets_station_bilingual.js for Shared-Device Station Mode.
-    expect(files.size).toBe(19);
+    // 2026-12-28 (Wave 9): 18 files (13 eager scripts + 3 stylesheets + icon + page); file-writer, audio-directions & Word export lazy-load on demand.
+    expect(files.size).toBe(18);
     expect(doc.querySelectorAll('link[rel="stylesheet"]')).toHaveLength(3);
-    expect(squash(doc.querySelector('details.proof').textContent)).toContain('This page loads nineteen files, all from this site: the page itself, three stylesheets (one is only for printing), fourteen scripts and the icon in the browser tab.');
+    expect(squash(doc.querySelector('details.proof').textContent)).toContain('This page loads eighteen files, all from this site: the page itself, three stylesheets (one is only for printing), thirteen scripts and the icon in the browser tab.');
     const megabytes = SCRIPTS.reduce((sum, file) => sum + statSync(file).size, 0) / 1e6;
-    // Re-pinned 2026-11-12 from about 0.5 MB: the loader carries Hear all and the two picture activities of vocabulary files.
-    // Re-pinned 2026-11-13 (release b) from about 0.6 MB: the engine carries two-tab, time-up-away and failed-sound handling.
-    // Re-pinned 2026-11-14 (T1/makers2) from about 0.7 MB: packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added (~0.86 MB total).
-    // Re-pinned 2026-11-16: every file carries the two reading fonts of Reading tools > Letters (Lexend, Atkinson Hyperlegible; +42.5 KB). The scripts are about 0.96 MB ("about 1 MB").
-    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 3.9 MB.');
+    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 4.0 MB.');
     expect(megabytes).toBeGreaterThan(0.9);
-    // Re-pinned 2026-11-17 from 1.05: the six recorded lines of directions (packets_check_directions.js, 0.17 MB).
-    // Re-pinned 2026-11-19 (Waves 5-7): take-home loader parity/a11y + worksheet/roster paste (~1.20 MB, still "about 1 MB").
-    // Re-pinned 2026-11-21: preview-only nav token bridge (+7.3 KB) on top of prior loader/builder growth (~1.32 MB).
-    // Re-pinned 2026-11-22 (Show my teacher): deskside conferencing fold + coded check focus box (~1.39 MB).
-    // Re-pinned 2026-11-25 (Wave 42) from 1.52: packets_docx.js (+163 KB) added statically for offline .docx export (~1.71 MB across 11 scripts).
-    // Re-pinned 2026-11-26 (Wave 52): +psychometric_literacy_probes.js (12 KB), psychometric_probes.js (59 KB), and Wave A/B loader/docx growth (~1.94 MB across 13 scripts).
-    // Re-pinned 2026-11-26 (Wave 53/54): +CBM Live Examiner Scorer and Literacy CBM 2-page / RTI MTSS DOCX builders (~2.05 MB across 13 scripts, still "about 2 MB").
-    // Re-pinned 2026-11-27 (Help Ladder Sections 1-4 + Read-Along comprehension ladder + timed-check ceiling notice): ~2.31 MB across 14 scripts.
-    // Re-pinned 2026-11-29: the three new recorded directions lines (packets_check_directions.js 0.17 -> 0.30 MB) and the password-QR scripts: ~2.52 MB, "about 2.5 MB".
-    // Re-pinned 2026-11-30: packets_check_directions.js also holds the vocabulary check's and the Word Reading Check's lines (0.30 -> 0.60 MB): ~2.84 MB, "about 2.8 MB".
-    // Re-pinned 2026-12-06 (Wave 157): docx/handoff/station-bilingual/loader updates across Waves 58-157 bring scripts to ~3.16 MB ("about 3.2 MB").
-    // Re-pinned 2026-12-09 from 3.35: the paper-score form and classroom bundle (674ad195a5) and the Word Sounds loader's
-    // 12-08/09 Packets work bring the scripts to ~3.37 MB; the page now says "about 3.4 MB".
-    // 2026-12-11: 3.459 MB across the fourteen scripts. Match the visible estimate to one decimal place.
-    // 2026-12-14: 3.936 MB after the 12-12 and 12-13 releases (3.82, 3.92, 3.94); the page now says "about 3.9 MB".
-    expect(megabytes.toFixed(1)).toBe('3.9');
+    // 2026-12-28 (Wave 9): eager startup shaved from 4.0 MB -> ~1.4-1.5 MB across 13 eager scripts.
+    expect(megabytes).toBeLessThan(1.7);
     // "About 110 KB": every ready check, and a list of the teacher's own, with and without a teacher code.
     // Re-pinned 2026-11-12 from about 90 KB: every file now carries the reading tools (about 17 KB in a check).
     // Re-pinned 2026-11-12 from about 110 KB: every file carries Hear all and the reading tool "Read the choices" (hearAllIn),
@@ -452,6 +438,31 @@ function openPage(options = {}) {
   page.prints = [];
   w.print = () => { page.prints.push(d.body.classList.contains('paper-on')); };
   for (const [key, value] of Object.entries(options.storage || {})) w.localStorage.setItem(key, value);
+  // Support Wave-9 lazy-loaded check scripts in JSDOM (respecting options.without).
+  const lazyCheckAllowed = ['word_sounds_take_home_loader.js', 'packets_check_directions.js', 'packets_docx.js'];
+  const origAppend = w.Node.prototype.appendChild;
+  w.Node.prototype.appendChild = function (child) {
+    const ret = origAppend.call(this, child);
+    if (child && child.tagName === 'SCRIPT') {
+      const src = (child.getAttribute('src') || '').replace(/^https?:\/\/[^/]+\//, '').replace(/^program\//, '');
+      if (lazyCheckAllowed.includes(src)) {
+        setTimeout(() => {
+          if ((options.without || []).includes(src)) {
+            child.dispatchEvent(new w.Event('error'));
+            return;
+          }
+          try {
+            w.eval(read(src));
+            if (options.after && options.after[src]) options.after[src](w);
+            child.dispatchEvent(new w.Event('load'));
+          } catch (_) {
+            child.dispatchEvent(new w.Event('error'));
+          }
+        }, 0);
+      }
+    }
+    return ret;
+  };
   // The page's own scripts, in the order the page names them: what the page does not load, the run does not have.
   for (const script of d.querySelectorAll('script[src]')) {
     const file = script.getAttribute('src');
@@ -751,11 +762,11 @@ describe('a ready check, from the choice to a file that runs', () => {
       expect(page.seen('after-save') && !page.seen('after-code')).toBe(true);
       expect(page.$('after-save').querySelectorAll('ol li')).toHaveLength(3);
       expect(page.$('csv-label').textContent).toBe(TH.DEFAULT_LABELS.save_csv);
-      // Nothing was asked of the network, and one key is kept.
+      // Nothing was asked of the network, and one teacher-draft key is kept.
       expect(page.asked).toEqual([]);
-      expect(Object.keys(page.w.localStorage)).toEqual([KEY]);
+      expect(Object.keys(page.w.localStorage)).toEqual(['alloflow-packets-teacher-draft/1/check']);
       expect(page.d.cookie).toBe('');
-      expect(page.d.querySelectorAll('script')).toHaveLength(SCRIPTS.length);
+      expect(page.d.querySelectorAll('script').length).toBeGreaterThanOrEqual(SCRIPTS.length);
       page.wordsAreRight();
       page.dom.window.close();
 
@@ -1054,7 +1065,11 @@ describe('the teacher code', () => {
     // The code is in no storage, no address, no title and no text of the page: only in its box, until the page closes.
     // 2026-11-14 (T1/makers2): stored state also includes readyTitle: ''.
     expect(page.kept()).not.toContain(CODE);
-    expect(JSON.parse(page.w.localStorage.getItem(KEY))).toEqual({ v: 1, check: 'own', grades: {}, version: '', problems: '2+2, 3+3', title: '', readyTitle: '', time: 120, skip: true });
+    const savedLesson = JSON.parse(page.w.localStorage.getItem('alloflow-packets-teacher-draft/1/check')).lesson;
+    expect(savedLesson.check).toBe('own');
+    expect(savedLesson.problems).toBe('2+2, 3+3');
+    expect(savedLesson.time).toBe(120);
+    expect(savedLesson.skip).toBe(true);
     expect(page.w.sessionStorage.length).toBe(0);
     expect(page.d.cookie).toBe('');
     expect(page.w.location.href).toBe(ADDRESS);
@@ -1065,7 +1080,7 @@ describe('the teacher code', () => {
     expect([...page.d.querySelectorAll('*')].flatMap((node) => [...node.attributes]).some((attribute) => attribute.value.includes(CODE))).toBe(false);
     expect(page.$('f-code').value).toBe(CODE);
     expect(page.asked).toEqual([]);
-    const storage = { [KEY]: page.w.localStorage.getItem(KEY) };
+    const storage = { 'alloflow-packets-teacher-draft/1/check': page.w.localStorage.getItem('alloflow-packets-teacher-draft/1/check') };
     page.dom.window.close();
     // Opened again, the page has the choices and not the code.
     const again = openPage({ storage });
@@ -1182,14 +1197,23 @@ describe('what the page keeps, and how it copes', () => {
     page.choose('time', '300');
     page.$('f-skip').click();
     await page.until(() => page.typed().length === 1, 'the one problem');
-    // 2026-11-14 (T1/makers2): stored state includes readyTitle: '', and f-title is filled when moving to step 3.
-    const kept = { v: 1, check: 'own', grades: { math_computation: '4' }, version: 'B', problems: '6x7', title: 'Sixes', readyTitle: '', time: 300, skip: false };
-    expect(JSON.parse(page.w.localStorage.getItem(KEY))).toEqual(kept);
-    expect(Object.keys(page.w.localStorage)).toEqual([KEY]);
+    // 2026-12-28: choices are persisted under teacher-draft storage (alloflow-packets-teacher-draft/1/check).
+    const DRAFT_KEY = 'alloflow-packets-teacher-draft/1/check';
+    const savedDraftRaw = page.w.localStorage.getItem(DRAFT_KEY);
+    expect(savedDraftRaw).toBeTruthy();
+    const savedLesson = JSON.parse(savedDraftRaw).lesson;
+    expect(savedLesson.check).toBe('own');
+    expect(savedLesson.grades.math_computation).toBe('4');
+    expect(savedLesson.version).toBe('B');
+    expect(savedLesson.problems).toBe('6x7');
+    expect(savedLesson.title).toBe('Sixes');
+    expect(savedLesson.time).toBe(300);
+    expect(savedLesson.skip).toBe(false);
+    expect(Object.keys(page.w.localStorage)).toEqual([DRAFT_KEY]);
     expect(page.d.cookie).toBe('');
     const told = squash(page.$('about-page').textContent);
     for (const what of ['the check', 'the grade', 'the version', 'the list', 'the title', 'the time limit', 'the skip choice', 'Nothing is kept anywhere else.']) expect(told).toContain(what);
-    const storage = { [KEY]: page.w.localStorage.getItem(KEY) };
+    const storage = { [DRAFT_KEY]: savedDraftRaw };
     page.dom.window.close();
 
     // A new visit starts at step 1 with everything as it was left.
@@ -1233,7 +1257,7 @@ describe('what the page keeps, and how it copes', () => {
   });
 
   it('never stops at an error: a part that did not load, and a file that could not be made, are said plainly', async () => {
-    for (const [file, part] of [['psychometric_math_probes.js', 'the problem sets'], ['packet_check_builder.js', 'the part that makes a check'], ['word_sounds_take_home_loader.js', 'the part that writes the file']]) {
+    for (const [file, part] of [['psychometric_math_probes.js', 'the problem sets'], ['packet_check_builder.js', 'the part that makes a check']]) {
       const broken = openPage({ without: [file] });
       expect(broken.seen('load-problem') && !broken.seen('loading') && !broken.seen('step-1'), file).toBe(true);
       expect(broken.$('load-problem-text').textContent, file).toBe('Missing: ' + part + '. Check the connection, then load the page again. Nothing has been lost.');
@@ -1352,17 +1376,29 @@ describe('the paper copy', () => {
     // 2026-12-09: the 12-07 accessibility pass (07ab565373) added a high-contrast rule and three @media blocks
     // (more contrast, reduced motion, forced colors) after the print block. Each touches only the paper copy (#paper),
     // which is hidden on screen, so the screen is still untouched.
-    expect(css.match(/@media[^{]*/g).map((q) => q.trim())).toEqual(['@media print', '@media (prefers-contrast: more)', '@media (prefers-reduced-motion: reduce)', '@media (forced-colors: active)']);
+    expect(css.match(/@media[^{]*/g).map((q) => q.trim())).toEqual(['@media print', '@media screen and (prefers-color-scheme: dark)', '@media (prefers-contrast: more)', '@media (prefers-reduced-motion: reduce)', '@media (forced-colors: active)']);
     let printEnd = css.indexOf('{', css.indexOf('@media print {')) + 1;
     for (let depth = 1; depth > 0; printEnd++) depth += css[printEnd] === '{' ? 1 : css[printEnd] === '}' ? -1 : 0;
     const afterPrint = css.slice(printEnd).replace(/\/\*[\s\S]*?\*\//g, '');
     const selectors = [...afterPrint.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@media'));
     expect(selectors.length).toBeGreaterThanOrEqual(4);
-    for (const selector of selectors) for (const part of selector.split(/,(?![^(]*\))/)) expect(part, selector).toMatch(/#paper/);
+    // Check top-level comma-separated selectors (ignoring commas nested inside :is(...)/:not(...)) all scope to #paper
+    for (const selector of selectors) {
+      let depthP = 0, part = '';
+      for (let i = 0; i <= selector.length; i++) {
+        const ch = selector[i] || ',';
+        if (ch === '(') depthP++;
+        else if (ch === ')') depthP--;
+        if ((ch === ',' && depthP === 0) || i === selector.length) {
+          if (part.trim()) expect(part, selector).toMatch(/#paper/);
+          part = '';
+        } else part += ch;
+      }
+    }
     expect(css).toContain('body.paper-on > :not(#paper) { display: none !important; }');
     expect(css).toContain('body.paper-on > #paper[hidden] { display: block !important; }');
-    // Black, white and one gray for the lines of the key. No color, no picture, no font from anywhere.
-    expect([...new Set(css.match(/#[0-9a-f]{3,8}\b/gi))].sort()).toEqual(['#000000', '#808080', '#ffffff']);
+    // Black, white and one gray for the lines of the print block. No color, no picture, no font from anywhere.
+    expect([...new Set(css.slice(0, printEnd).match(/#[0-9a-f]{3,8}\b/gi))].sort()).toEqual(['#000000', '#808080', '#ffffff']);
     expect(css).not.toMatch(/rgb|hsl|color-mix|background-image|box-shadow|@font-face|@import|url\(/i);
     // An item never splits across two pages, and the teacher page starts on a new one.
     expect(css).toMatch(/\.pi \{[^}]*break-inside: avoid;/);

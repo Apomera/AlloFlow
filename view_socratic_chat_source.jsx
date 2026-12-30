@@ -86,7 +86,8 @@ function _ensureSocraticChatA11yCss() {
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:disabled :where(span, svg) { color: #cbd5e1 !important; }',
     '}',
     '@media (forced-colors: active) { [data-socratic-chat="true"] { border: 1px solid CanvasText !important; } [data-socratic-chat="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
-    '@media (prefers-reduced-motion: reduce) { [data-socratic-chat="true"], [data-socratic-chat="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+    '@media (prefers-reduced-motion: reduce) { [data-socratic-chat="true"], [data-socratic-chat="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    '@media print { [data-socratic-chat="true"] { display: none !important; } }'
   ].join('\n');
   document.head.appendChild(style);
 }
@@ -107,9 +108,12 @@ function SocraticChat({
   isSocraticDragging,
   isSocraticExpanded,
   isSocraticThinking,
+  onRoomTranscriptEvent = null,
   onSafetyFlag = null,
   recognitionRef,
   renderFormattedText,
+  roomAiPaused = false,
+  roomMonitorActive = false,
   setIsSocraticDictating,
   setIsSocraticDragging,
   setSocraticInput,
@@ -139,13 +143,65 @@ function SocraticChat({
   const X = _w.X || noop;
   const RefreshCw = _w.RefreshCw || noop;
   const Send = _w.Send || noop;
+  const _socraticFallbacks = {
+    'socratic.title': 'Socratic Tutor',
+    'socratic.auto_read': 'Auto-read replies aloud',
+    'socratic.auto_send': 'Auto-send voice input',
+    'socratic.expand_tooltip': 'Expand chat',
+    'socratic.collapse_tooltip': 'Collapse chat',
+    'socratic.drag_hint': 'Drag to move chat',
+    'socratic.placeholder': 'Ask a question or explain your thinking...',
+    'socratic.listening': 'Listening...',
+    'common.close': 'Close',
+    'common.enter_socratic_input': 'Enter message for Socratic Tutor',
+    'common.socratic_submit': 'Send message',
+  };
   const _rawT = t;
-  t = typeof _rawT === 'function' ? _rawT : (k => k);
+  t = (k, ...rest) => {
+    const v = typeof _rawT === 'function' ? _rawT(k, ...rest) : '';
+    return (typeof v === 'string' && v.trim()) ? v : (_socraticFallbacks[k] || k);
+  };
   const previousFocusRef = React.useRef(typeof document !== 'undefined' ? document.activeElement : null);
   const socraticInputRef = React.useRef(null);
   const isComposingRef = React.useRef(false);
   const spokeViaSynthRef = React.useRef(false);
   const [crisisNotice, setCrisisNotice] = React.useState('');
+  const [chatCopied, setChatCopied] = React.useState(false);
+  const copyTimerRef = React.useRef(null);
+  React.useEffect(() => () => { if (copyTimerRef.current) clearTimeout(copyTimerRef.current); }, []);
+  const handleCopySocraticChat = () => {
+    const list = Array.isArray(socraticMessages) ? socraticMessages : [];
+    if (!list.length) return;
+    const text = list.map((m) => {
+      const role = m && m.role === 'user' ? (studentNickname || socraticLabel('socratic.role_student', 'Student')) : socraticLabel('socratic.role_tutor', 'Tutor');
+      const body = String((m && (m.text || m.content)) || '').trim();
+      return body ? `${role}: ${body}` : '';
+    }).filter(Boolean).join('\n\n');
+    if (!text) return;
+    const markCopied = () => {
+      setChatCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setChatCopied(false), 2000);
+    };
+    try {
+      if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+        Promise.resolve(window.alloCopyText(text)).then((ok) => { if (ok !== false) markCopied(); }, () => {});
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(markCopied, () => {});
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { if (document.execCommand('copy')) markCopied(); } finally { ta.remove(); }
+    } catch (_) {}
+  };
   const isDictatingRef = React.useRef(!!isSocraticDictating);
   isDictatingRef.current = !!isSocraticDictating;
   const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
@@ -179,7 +235,7 @@ function SocraticChat({
   // dark / contrast themes we hand off to chatStyles since the teal would
   // be illegible against those backgrounds.
   const _container = chatStyles.container || 'bg-white border-2 border-teal-500 shadow-2xl';
-  const _header = chatStyles.header || 'bg-teal-700 text-white';
+  const _header = chatStyles.header || 'bg-teal-800 text-white';
   const _body = chatStyles.body || 'bg-slate-50';
   const _modelBubble = chatStyles.modelBubble || 'bg-white text-slate-700 border border-slate-400';
   const _userBubble = chatStyles.userBubble || 'bg-teal-700 text-white';
@@ -221,6 +277,23 @@ function SocraticChat({
     } catch (_) { return false; }
   };
   const [socraticAiAvailable, setSocraticAiAvailable] = React.useState(readSocraticAiAvailable);
+  const effectiveSocraticAiAvailable = socraticAiAvailable && !roomAiPaused;
+  const emitRoomEvent = React.useCallback((kind, previewText, extra = {}) => {
+    if (!roomMonitorActive || typeof onRoomTranscriptEvent !== 'function') return;
+    const studentCode = String(studentNickname || 'Student').trim().slice(0, 40) || 'Student';
+    const preview = String(previewText || '').replace(/\s+/g, ' ').trim().slice(0, kind === 'safety-flag' ? 120 : 180);
+    if (!preview) return;
+    try {
+      onRoomTranscriptEvent({
+        id: 'air-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
+        kind,
+        studentCode,
+        preview,
+        timestamp: Date.now(),
+        ...extra,
+      });
+    } catch (_) {}
+  }, [roomMonitorActive, onRoomTranscriptEvent, studentNickname]);
   React.useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const syncAi = () => setSocraticAiAvailable(readSocraticAiAvailable());
@@ -302,7 +375,7 @@ function SocraticChat({
     if (e?.nativeEvent?.isComposing || isComposingRef.current) { e.preventDefault(); return; }
     e.preventDefault();
     const trimmed = String(socraticInput || '').trim();
-    if (!socraticAiAvailable || !trimmed || isSocraticThinking) return;
+    if (!effectiveSocraticAiAvailable || !trimmed || isSocraticThinking) return;
     let clean = String(trimmed || '');
     try { clean = clean.normalize('NFKC'); } catch (_) {}
     clean = clean.replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
@@ -335,10 +408,12 @@ function SocraticChat({
     if (crisisHit) {
       setCrisisNotice(socraticLabel('socratic.crisis_support', 'It sounds like you may be going through a hard time. Please talk with a trusted adult, school counselor, or call/text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.'));
       if (typeof onSafetyFlag === 'function') { try { onSafetyFlag({ tool: 'socratic_chat', source: 'socratic_chat', category: crisisHit.category || 'self_harm', severity: 'critical', context: clean.slice(0, 120), timestamp: Date.now() }); } catch (_) {} }
+      emitRoomEvent('safety-flag', clean, { category: crisisHit.category || 'self_harm', severity: 'critical' });
       try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Socratic Chat', contentSnippet: clean.slice(0, 200) }); } catch (_) {}
       return;
     }
     if (crisisNotice) setCrisisNotice('');
+    emitRoomEvent('student-turn', clean);
     if (typeof handleSocraticSubmit === 'function') handleSocraticSubmit();
   };
   React.useEffect(() => {
@@ -347,6 +422,22 @@ function SocraticChat({
     }
   }, [socraticAiAvailable]);
   const safeMessages = Array.isArray(socraticMessages) ? socraticMessages.filter(m => m && typeof m === 'object') : [];
+  const lastEmittedTutorIdxRef = React.useRef(safeMessages.length);
+  React.useEffect(() => {
+    if (!roomMonitorActive || typeof onRoomTranscriptEvent !== 'function') {
+      lastEmittedTutorIdxRef.current = safeMessages.length;
+      return;
+    }
+    if (safeMessages.length > lastEmittedTutorIdxRef.current) {
+      for (let i = lastEmittedTutorIdxRef.current; i < safeMessages.length; i += 1) {
+        const msg = safeMessages[i];
+        if (msg && msg.role === 'model' && !msg.isWelcome && msg.text) {
+          emitRoomEvent('tutor-turn', msg.text);
+        }
+      }
+    }
+    lastEmittedTutorIdxRef.current = safeMessages.length;
+  }, [safeMessages.length, roomMonitorActive, onRoomTranscriptEvent, emitRoomEvent]);
   const hasConversationTurns = safeMessages.some(m => !m.isWelcome);
   const rigorApi = typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.SocraticRigor : null;
   const indexedSource = React.useMemo(() => {
@@ -417,28 +508,32 @@ function SocraticChat({
   };
 
   const handleRequestHintStep = () => {
-    if (!socraticAiAvailable || isSocraticThinking || typeof handleSocraticSubmit !== 'function') return;
+    if (!effectiveSocraticAiAvailable || isSocraticThinking || typeof handleSocraticSubmit !== 'function') return;
     const nextStep = Math.min(4, hintStepState + 1);
     setHintStepState(nextStep);
+    const promptText = socraticLabel('socratic.hint_step_prompt', 'Can you give me a smaller Step {step} hint?', { step: nextStep });
+    emitRoomEvent('student-turn', promptText);
     handleSocraticSubmit({
-      text: socraticLabel('socratic.hint_step_prompt', 'Can you give me a smaller Step {step} hint?', { step: nextStep }),
+      text: promptText,
       hintStep: nextStep
     });
   };
 
   const handleRequestSourceClue = () => {
-    if (!socraticAiAvailable || isSocraticThinking || typeof handleSocraticSubmit !== 'function') return;
+    if (!effectiveSocraticAiAvailable || isSocraticThinking || typeof handleSocraticSubmit !== 'function') return;
     const clueStep = Math.max(2, hintStepState);
     setHintStepState(clueStep);
+    const promptText = socraticLabel('socratic.source_clue_prompt', 'Which part of the lesson passage gives a clue for this?');
+    emitRoomEvent('student-turn', promptText);
     handleSocraticSubmit({
-      text: socraticLabel('socratic.source_clue_prompt', 'Which part of the lesson passage gives a clue for this?'),
+      text: promptText,
       hintStep: clueStep,
       clueFocus: true
     });
   };
 
   const handleRunTeachBackCheck = async () => {
-    if (teachBackBusy || !socraticAiAvailable || typeof handleSocraticTeachBackCheck !== 'function') return;
+    if (teachBackBusy || !effectiveSocraticAiAvailable || typeof handleSocraticTeachBackCheck !== 'function') return;
     const clean = String(teachBackDraft || '').trim();
     if (clean.length < 6) {
       setTeachBackError('Write at least one sentence in your own words before checking.');
@@ -492,13 +587,15 @@ function SocraticChat({
       ref={socraticChatRef}
       data-socratic-chat="true"
       tabIndex={-1}
-      className={`fixed z-[110] ${_container} rounded-2xl flex flex-col overflow-hidden animate-in motion-reduce:animate-none slide-in-from-bottom-10 fade-in duration-300 ${isSocraticExpanded ? 'w-[48rem] h-[44rem]' : 'w-80 h-[28rem]'} max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)]`}
+      className={`fixed z-[210] ${_container} rounded-2xl flex flex-col overflow-hidden animate-in motion-reduce:animate-none slide-in-from-bottom-10 fade-in duration-300 ${isSocraticExpanded ? 'w-[48rem] h-[44rem]' : 'w-80 h-[28rem]'} max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)]`}
       role="dialog"
       aria-modal="false"
       aria-labelledby={titleId}
       aria-describedby={descId}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || isComposingRef.current) && typeof handleSetShowSocraticChatToFalse === 'function') {
+        if (e.key === 'Escape' && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || isComposingRef.current) && typeof handleSetShowSocraticChatToFalse === 'function') {
+          if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+          try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {}
           e.stopPropagation();
           handleSetShowSocraticChatToFalse();
         }
@@ -529,6 +626,18 @@ function SocraticChat({
           <MessageCircleQuestion size={18} aria-hidden="true"/> {t('socratic.title')}
         </h3>
         <div className="flex items-center gap-1">
+          {Array.isArray(socraticMessages) && socraticMessages.length > 0 && (
+            <button
+              type="button"
+              data-socratic-copy="true"
+              onClick={handleCopySocraticChat}
+              className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 text-xs font-bold ${_secondaryButton}`}
+              title={chatCopied ? socraticLabel('socratic.copied_chat', 'Copied conversation') : socraticLabel('socratic.copy_chat', 'Copy conversation')}
+              aria-label={chatCopied ? socraticLabel('socratic.copied_chat', 'Copied conversation') : socraticLabel('socratic.copy_chat', 'Copy conversation')}
+            >
+              <span aria-hidden="true">{chatCopied ? '✓' : '📋'}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleToggleSocraticAutoRead}
@@ -570,13 +679,24 @@ function SocraticChat({
       </div>
       <div
         id={logId}
-        className={`flex-1 overflow-y-auto p-4 ${_body} space-y-3 custom-scrollbar`}
+        tabIndex={0}
+        className={`flex-1 overflow-y-auto p-4 ${_body} space-y-3 custom-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500`}
         ref={socraticScrollRef}
         role="log"
         aria-live="polite"
         aria-relevant="additions text"
         aria-label={t('socratic.title')}
       >
+        {roomMonitorActive && (
+          <div role="status" data-socratic-room-monitor-badge="true" className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-900">
+            {socraticLabel('socratic.room_monitor_active', 'Teacher room monitor active · Session-only pseudonym summary')}
+          </div>
+        )}
+        {socraticAiAvailable && roomAiPaused && (
+          <div role="status" data-socratic-room-paused="true" className="rounded-xl border border-amber-400 bg-amber-50 p-3 text-xs font-bold text-amber-950">
+            {socraticLabel('socratic.room_ai_paused', 'AI tutor is paused by your teacher for this session. Existing messages remain readable below.')}
+          </div>
+        )}
         {crisisNotice && (
           <div role="alert" data-socratic-crisis-notice className="rounded-xl border-2 border-rose-500 bg-rose-50 p-3 text-xs font-semibold text-rose-900">
             {crisisNotice}
@@ -593,8 +713,8 @@ function SocraticChat({
                 {offlinePrompts.map((promptItem, pIdx) => <li key={pIdx}>{bt(promptItem)}</li>)}
               </ol>
               {indexedSource.paragraphs.length > 0 && (
-                <details className="rounded-lg border border-teal-100 bg-teal-50/60 p-2">
-                  <summary className="cursor-pointer font-bold text-teal-900 min-h-8 py-0.5">Lesson Passage (¶1–¶{indexedSource.paragraphs.length})</summary>
+                <details data-socratic-offline-passage="true" onKeyDown={(e) => { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="rounded-lg border border-teal-100 bg-teal-50/60 p-2">
+                  <summary className="cursor-pointer font-bold text-teal-900 min-h-11 flex items-center py-1">Lesson Passage (¶1–¶{indexedSource.paragraphs.length})</summary>
                   <div className="mt-1.5 max-h-32 overflow-y-auto space-y-1.5 custom-scrollbar">
                     {indexedSource.paragraphs.slice(0, 6).map(para => (
                       <p key={para.index} className="leading-relaxed text-slate-700">
@@ -618,6 +738,33 @@ function SocraticChat({
                 />
               </label>
               <div className="flex flex-wrap items-center gap-2">
+                {typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && React.createElement(window.AlloDictationButton, {
+                  t,
+                  label: socraticLabel('socratic.dictate_offline_note', 'Dictate study takeaway'),
+                  onTranscript: (spoken) => {
+                    const clean = String(spoken || '').trim();
+                    if (!clean) return;
+                    const prev = String(offlineNoteDraft || '');
+                    const el = (socraticChatRef && socraticChatRef.current || document).querySelector('[data-socratic-offline-input]');
+                    const hasExplicitCaret = el && Number.isInteger(el.selectionStart) && Number.isInteger(el.selectionEnd) && ((typeof document !== 'undefined' && document.activeElement === el) || el.selectionStart > 0 || el.selectionEnd > 0);
+                    const start = hasExplicitCaret ? Math.max(0, Math.min(prev.length, el.selectionStart)) : prev.length;
+                    const end = hasExplicitCaret ? Math.max(start, Math.min(prev.length, el.selectionEnd)) : start;
+                    const before = prev.slice(0, start);
+                    const after = prev.slice(end);
+                    const lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
+                    const trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
+                    const nextVal = (before + lead + clean + trail + after).slice(0, 2500);
+                    setOfflineNoteDraft(nextVal);
+                    if (offlineNoteStatus) setOfflineNoteStatus('');
+                    if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                      const caretPos = Math.min(nextVal.length, before.length + lead.length + clean.length);
+                      window.requestAnimationFrame(() => {
+                        if (!el.isConnected) return;
+                        try { el.focus(); if (typeof el.setSelectionRange === 'function') el.setSelectionRange(caretPos, caretPos); } catch (_) {}
+                      });
+                    }
+                  }
+                })}
                 <button
                   type="button"
                   data-socratic-offline-save
@@ -652,7 +799,20 @@ function SocraticChat({
           <div data-socratic-role="model" className={`${_modelBubble} p-3 rounded-xl text-xs leading-relaxed`}>
             <p>{socraticLabel('socratic.empty_welcome', 'Ask a question about this lesson or share your thinking to get a guiding prompt.')}</p>
             {socraticAiAvailable && typeof setSocraticInput === 'function' && (
-              <div data-socratic-starters className="mt-2.5 flex flex-col gap-1.5" role="group" aria-label={socraticLabel('socratic.starters_label', 'Starter prompts')}>
+              <div data-socratic-starters className="mt-2.5 flex flex-col gap-1.5" role="group" aria-label={socraticLabel('socratic.starters_label', 'Starter prompts')} onKeyDown={(e) => {
+                if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+                const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+                const cur = btns.indexOf(e.target);
+                if (cur < 0 || btns.length < 2) return;
+                let nextIdx = cur;
+                if (e.key === 'Home') nextIdx = 0;
+                else if (e.key === 'End') nextIdx = btns.length - 1;
+                else if (e.key === 'ArrowDown') nextIdx = (cur + 1) % btns.length;
+                else nextIdx = (cur - 1 + btns.length) % btns.length;
+                e.preventDefault();
+                btns[nextIdx]?.focus();
+              }}>
                 {[
                   socraticLabel('socratic.starter_simpler', 'Can you explain this part in simpler words?'),
                   socraticLabel('socratic.starter_hint', 'Give me a small hint on where to start.'),
@@ -727,10 +887,10 @@ function SocraticChat({
         )}
       </div>
       {socraticAiAvailable && showSourceDrawer && indexedSource.paragraphs.length > 0 && (
-        <section data-socratic-source-drawer aria-label={socraticLabel('socratic.source_passage_aria', 'Lesson source passage')} className="shrink-0 max-h-36 overflow-y-auto border-t border-teal-200 bg-teal-50/90 px-3 py-2 text-xs text-slate-800 space-y-1.5 custom-scrollbar">
+        <section data-socratic-source-drawer aria-label={socraticLabel('socratic.source_passage_aria', 'Lesson source passage')} onKeyDown={(e) => { if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); const dlg = (socraticChatRef && socraticChatRef.current) || e.currentTarget.closest('[role="dialog"]'); setShowSourceDrawer(false); dlg?.querySelector('[data-socratic-source-toggle]')?.focus(); }} className="shrink-0 max-h-36 overflow-y-auto border-t border-teal-200 bg-teal-50/90 px-3 py-2 text-xs text-slate-800 space-y-1.5 custom-scrollbar">
           <div className="flex items-center justify-between gap-2">
             <span className="font-black uppercase tracking-wider text-teal-900">Lesson Passage (¶1–¶{indexedSource.paragraphs.length})</span>
-            <button type="button" onClick={() => setShowSourceDrawer(false)} className="min-h-11 rounded border border-teal-300 bg-white px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100">Hide</button>
+            <button type="button" onClick={(e) => { const dlg = (socraticChatRef && socraticChatRef.current) || e.currentTarget.closest('[role="dialog"]'); setShowSourceDrawer(false); dlg?.querySelector('[data-socratic-source-toggle]')?.focus(); }} className="min-h-11 rounded border border-teal-300 bg-white px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100">Hide</button>
           </div>
           {indexedSource.paragraphs.slice(0, 8).map(para => (
             <div key={para.index} className="flex items-start justify-between gap-1.5 rounded bg-white p-1.5 border border-teal-100">
@@ -740,9 +900,28 @@ function SocraticChat({
               </p>
               {typeof setSocraticInput === 'function' && (
                 <button type="button" data-socratic-cite-para={para.index} onClick={() => {
-                  const cur = String(socraticInput || '').trimEnd();
-                  setSocraticInput(((cur ? cur + ' ' : '') + '[' + para.tag + '] ').slice(0, 2000));
-                  try { socraticInputRef.current?.focus(); } catch (_) {}
+                  const prev = String(socraticInput || '');
+                  const el = socraticInputRef.current;
+                  const hasExplicitCaret = el && Number.isInteger(el.selectionStart) && Number.isInteger(el.selectionEnd) && ((typeof document !== 'undefined' && document.activeElement === el) || el.selectionStart > 0 || el.selectionEnd > 0);
+                  const start = hasExplicitCaret ? Math.max(0, Math.min(prev.length, el.selectionStart)) : prev.length;
+                  const end = hasExplicitCaret ? Math.max(start, Math.min(prev.length, el.selectionEnd)) : start;
+                  const before = prev.slice(0, start);
+                  const after = prev.slice(end);
+                  const lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
+                  const tagText = '[' + para.tag + ']';
+                  const trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : (!after ? ' ' : '');
+                  const nextVal = (before + lead + tagText + trail + after).slice(0, 2000);
+                  setSocraticInput(nextVal);
+                  const caretPos = Math.min(nextVal.length, before.length + lead.length + tagText.length + (trail ? 1 : 0));
+                  try {
+                    el?.focus();
+                    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                      window.requestAnimationFrame(() => {
+                        if (!el || !el.isConnected) return;
+                        try { el.focus(); if (typeof el.setSelectionRange === 'function') el.setSelectionRange(caretPos, caretPos); } catch (_) {}
+                      });
+                    }
+                  } catch (_) {}
                 }} className="min-h-11 shrink-0 rounded border border-teal-200 bg-teal-50 px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100">
                   Cite
                 </button>
@@ -752,10 +931,10 @@ function SocraticChat({
         </section>
       )}
       {socraticAiAvailable && showTeachBack && (
-        <section data-socratic-teachback-panel aria-label={socraticLabel('socratic.teachback_panel_aria', 'Explain it back mastery check')} className="shrink-0 max-h-72 overflow-y-auto border-t-2 border-teal-300 bg-teal-50/80 p-3 text-xs text-slate-800 space-y-2 custom-scrollbar">
+        <section data-socratic-teachback-panel aria-label={socraticLabel('socratic.teachback_panel_aria', 'Explain it back mastery check')} onKeyDown={(e) => { if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); const dlg = (socraticChatRef && socraticChatRef.current) || e.currentTarget.closest('[role="dialog"]'); setShowTeachBack(false); dlg?.querySelector('[data-socratic-action="teach-back"]')?.focus(); }} className="shrink-0 max-h-72 overflow-y-auto border-t-2 border-teal-300 bg-teal-50/80 p-3 text-xs text-slate-800 space-y-2 custom-scrollbar">
           <div className="flex items-center justify-between gap-2">
             <span className="font-black uppercase tracking-wider text-teal-900">Explain It Back · Mastery Check</span>
-            <button type="button" onClick={() => setShowTeachBack(false)} className="min-h-11 rounded border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100">Close</button>
+            <button type="button" onClick={(e) => { const dlg = (socraticChatRef && socraticChatRef.current) || e.currentTarget.closest('[role="dialog"]'); setShowTeachBack(false); dlg?.querySelector('[data-socratic-action="teach-back"]')?.focus(); }} className="min-h-11 rounded border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100">Close</button>
           </div>
           {teachBackResult ? (
             <div className="space-y-2" data-socratic-teachback-result>
@@ -858,25 +1037,69 @@ function SocraticChat({
                 className="w-full rounded-lg border border-teal-300 bg-white p-2 text-xs text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
               />
               {teachBackError && <p role="alert" className="text-xs font-semibold text-rose-800">{teachBackError}</p>}
-              <button
-                type="button"
-                data-socratic-teachback-submit
-                disabled={teachBackBusy || !teachBackDraft.trim() || typeof handleSocraticTeachBackCheck !== 'function'}
-                onClick={handleRunTeachBackCheck}
-                className="min-h-11 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-50"
-              >
-                {teachBackBusy ? 'Checking…' : 'Check my explanation'}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && React.createElement(window.AlloDictationButton, {
+                  t,
+                  label: t('socratic.teachback_input_label') || 'Dictate explanation',
+                  onTranscript: (spoken) => {
+                    const clean = String(spoken || '').trim();
+                    if (!clean) return;
+                    const prev = String(teachBackDraft || '');
+                    const el = (socraticChatRef && socraticChatRef.current || document).querySelector('[data-socratic-teachback-input]');
+                    const hasExplicitCaret = el && Number.isInteger(el.selectionStart) && Number.isInteger(el.selectionEnd) && ((typeof document !== 'undefined' && document.activeElement === el) || el.selectionStart > 0 || el.selectionEnd > 0);
+                    const start = hasExplicitCaret ? Math.max(0, Math.min(prev.length, el.selectionStart)) : prev.length;
+                    const end = hasExplicitCaret ? Math.max(start, Math.min(prev.length, el.selectionEnd)) : start;
+                    const before = prev.slice(0, start);
+                    const after = prev.slice(end);
+                    const lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
+                    const trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
+                    const nextVal = (before + lead + clean + trail + after).slice(0, 2500);
+                    setTeachBackDraft(nextVal);
+                    if (teachBackError) setTeachBackError('');
+                    if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                      const caretPos = Math.min(nextVal.length, before.length + lead.length + clean.length);
+                      window.requestAnimationFrame(() => {
+                        if (!el.isConnected) return;
+                        try { el.focus(); if (typeof el.setSelectionRange === 'function') el.setSelectionRange(caretPos, caretPos); } catch (_) {}
+                      });
+                    }
+                  }
+                })}
+                <button
+                  type="button"
+                  data-socratic-teachback-submit
+                  disabled={teachBackBusy || !effectiveSocraticAiAvailable || !teachBackDraft.trim() || typeof handleSocraticTeachBackCheck !== 'function'}
+                  onClick={handleRunTeachBackCheck}
+                  className="min-h-11 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-50"
+                >
+                  {teachBackBusy ? 'Checking…' : 'Check my explanation'}
+                </button>
+              </div>
             </div>
           )}
         </section>
       )}
       {socraticAiAvailable && (
-        <div data-socratic-scaffold-bar className="shrink-0 flex flex-wrap items-center gap-1.5 border-t border-slate-200 bg-slate-50 px-2.5 py-1.5">
+        <div data-socratic-scaffold-bar role="group" aria-label={socraticLabel('socratic.scaffold_bar_aria', 'Study supports')} onKeyDown={(e) => {
+          if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && !b.closest('[hidden], [inert]'));
+          const cur = btns.indexOf(e.target);
+          if (cur < 0 || btns.length < 2) return;
+          let rtl = false;
+          try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+          let nextIdx = cur;
+          if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = btns.length - 1;
+          else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+          else nextIdx = (cur - 1 + btns.length) % btns.length;
+          e.preventDefault();
+          btns[nextIdx]?.focus();
+        }} className="shrink-0 flex flex-wrap items-center gap-1.5 border-t border-slate-200 bg-slate-50 px-2.5 py-1.5">
           <button
             type="button"
             data-socratic-action="hint"
-            disabled={isSocraticThinking}
+            disabled={isSocraticThinking || roomAiPaused}
             onClick={handleRequestHintStep}
             className="min-h-11 rounded-full border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
           >
@@ -885,7 +1108,7 @@ function SocraticChat({
           <button
             type="button"
             data-socratic-action="source-clue"
-            disabled={isSocraticThinking}
+            disabled={isSocraticThinking || roomAiPaused}
             onClick={handleRequestSourceClue}
             className="min-h-11 rounded-full border border-sky-300 bg-white px-2.5 py-1 text-xs font-bold text-sky-900 hover:bg-sky-50 transition-colors motion-reduce:transition-none disabled:opacity-50"
           >
@@ -934,7 +1157,7 @@ function SocraticChat({
               }
             }
           }}
-          disabled={isSocraticThinking || !canDictate || !socraticAiAvailable}
+          disabled={isSocraticThinking || !canDictate || !effectiveSocraticAiAvailable}
           className={`min-w-11 min-h-11 p-2 rounded-lg transition-colors motion-reduce:transition-none shadow-sm flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 ${isSocraticDictating ? 'bg-red-700 text-white animate-pulse motion-reduce:animate-none' : _inputMicButton}`}
           title={canDictate ? t('socratic.mic_tooltip') : socraticLabel('socratic.mic_unavailable', 'Voice input is not supported in this browser')}
           aria-label={canDictate ? t('socratic.mic_tooltip') : socraticLabel('socratic.mic_unavailable', 'Voice input is not supported in this browser')}
@@ -954,13 +1177,13 @@ function SocraticChat({
           placeholder={isSocraticDictating ? t('socratic.listening') : t('socratic.placeholder')}
           className={`flex-grow min-h-11 text-xs p-2 border ${_input} rounded-lg focus-visible:ring-2 focus-visible:outline-none transition-all motion-reduce:transition-none`}
           autoFocus
-          disabled={isSocraticThinking || !socraticAiAvailable}
+          disabled={isSocraticThinking || !effectiveSocraticAiAvailable}
           aria-controls={logId}
         />
         <button
           type="submit"
           aria-label={t('common.socratic_submit')}
-          disabled={!socraticAiAvailable || !String(socraticInput || '').trim() || isSocraticThinking}
+          disabled={!effectiveSocraticAiAvailable || !String(socraticInput || '').trim() || isSocraticThinking}
           className={`min-w-11 min-h-11 p-2 rounded-lg disabled:opacity-60 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none shadow-sm flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 ${_button}`}
         >
           {isSocraticThinking ? <RefreshCw size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/> : <Send size={16} aria-hidden="true"/>}
@@ -1005,6 +1228,8 @@ function SocraticDragLayer({
   };
   return (
     <div
+        role="presentation"
+        aria-hidden="true"
         className="fixed inset-0 z-[109] cursor-grabbing touch-none"
         onMouseMove={(e) => updateSocraticDragPos(e.clientX, e.clientY)}
         onTouchMove={(e) => {

@@ -113,6 +113,46 @@
             "kind": "manual",
             "resourceRef": "pb-notes"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "pb-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "pb-notes",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "pb-glossary",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "pb-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "pb-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "pb-discussion",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "pb-quiz",
+            "instruction": 7,
+            "revisitBefore": "pb-notes",
+            "revisitFocus": "pb-note-4"
+          },
+          {
+            "resourceRef": "pb-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "pb-challenge",
+            "instruction": 8
+          }
         ]
       },
       "timestamp": "2026-11-02T01:08:18.382Z",
@@ -171,7 +211,62 @@
               "alt": "Ivory and orange folded-paper bridge spans two indigo block forms above an open gap.",
               "altHash": "img-pez-b9d82bce",
               "altSource": "vision",
-              "decorative": false
+              "decorative": false,
+              "type": "image",
+              "explore": {
+                "imageHash": "img-pez-b9d82bce",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "shape-under-test",
+                  "label": "Shape under test",
+                  "description": "The drawing shows one folded bridge. The team compares it with an unfolded sheet of the same paper.",
+                  "x": 51,
+                  "y": 44,
+                  "explain": {
+                    "resourceRef": "pb-frames",
+                    "itemKey": "frame-f01d7a40b8"
+                  },
+                  "reading": {
+                    "resourceRef": "pb-reading",
+                    "cue": "changed variable is paper shape",
+                    "glossaryRef": "pb-glossary",
+                    "term": "Changed variable"
+                  },
+                  "practice": {
+                    "question": "What belongs in the other condition?",
+                    "first": "Flat paper from a thicker pack",
+                    "second": "Flat paper from the same pack",
+                    "correctIndex": 1,
+                    "hint": "Keep the material fixed so you can study one change."
+                  }
+                },
+                {
+                  "id": "keep-the-span-fixed",
+                  "label": "Keep the span fixed",
+                  "description": "The blocks mark the ends of the gap. The plan calls for 10 cm between them in each run.",
+                  "x": 84,
+                  "y": 75,
+                  "explain": {
+                    "resourceRef": "pb-frames",
+                    "itemKey": "frame-b67ee3b09b"
+                  },
+                  "reading": {
+                    "resourceRef": "pb-reading",
+                    "cue": "marked 10 cm gap",
+                    "glossaryRef": "pb-glossary",
+                    "term": "Constant"
+                  },
+                  "practice": {
+                    "question": "What would a smaller gap only for folded sheets change?",
+                    "first": "Both span and shape",
+                    "second": "Only paper shape",
+                    "correctIndex": 0,
+                    "hint": "Compare the distance the sheet must cross before looking at the folds."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -275,7 +370,62 @@
               "alt": "An orange-edged paper bridge spans two indigo blocks, with an empty shallow cup and blank paper set beside it.",
               "altHash": "img-vob-4a266272",
               "altSource": "vision",
-              "decorative": false
+              "decorative": false,
+              "type": "image",
+              "explore": {
+                "imageHash": "img-vob-4a266272",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "fresh-sheets",
+                  "label": "Fresh sheets",
+                  "description": "Each run starts with a new sheet. A dent left by an earlier load could affect the next count.",
+                  "x": 28,
+                  "y": 79,
+                  "explain": {
+                    "resourceRef": "pb-frames",
+                    "itemKey": "frame-afe67d58f5"
+                  },
+                  "reading": {
+                    "resourceRef": "pb-reading",
+                    "cue": "fresh sheet, not a re-read",
+                    "glossaryRef": "pb-glossary",
+                    "term": "Trial"
+                  },
+                  "practice": {
+                    "question": "Which plan adds a fourth flat trial?",
+                    "first": "Reload the third sheet after a break",
+                    "second": "Test an unused matching sheet",
+                    "correctIndex": 1,
+                    "hint": "Check whether the paper has already carried a load."
+                  }
+                },
+                {
+                  "id": "the-loading-cup",
+                  "label": "The loading cup",
+                  "description": "The cup goes at the center of every bridge before counters are added. An empty cup must pass the rule first.",
+                  "x": 86,
+                  "y": 66,
+                  "explain": {
+                    "resourceRef": "pb-frames",
+                    "itemKey": "frame-b67ee3b09b"
+                  },
+                  "reading": {
+                    "resourceRef": "pb-reading",
+                    "cue": "Center the same shallow",
+                    "glossaryRef": "pb-glossary",
+                    "term": "Constant"
+                  },
+                  "practice": {
+                    "question": "Why empty the cup between runs?",
+                    "first": "To start every trial at the same load",
+                    "second": "To find the highest count more quickly",
+                    "correctIndex": 0,
+                    "hint": "Imagine leaving two counters inside at the start of just one run."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -734,7 +884,62 @@
               "alt": "An open blank notebook sits beside an empty paper cup, a folded-paper sample and an orange pencil shape.",
               "altHash": "img-j2v-962d65ac",
               "altSource": "vision",
-              "decorative": false
+              "decorative": false,
+              "type": "image",
+              "explore": {
+                "imageHash": "img-j2v-962d65ac",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "last-successful-count",
+                  "label": "Last successful count",
+                  "description": "A lab note records the most counters that met every part of the rule. A short hold still fails.",
+                  "x": 32,
+                  "y": 29,
+                  "explain": {
+                    "resourceRef": "pb-frames",
+                    "itemKey": "frame-acaffd8004"
+                  },
+                  "reading": {
+                    "resourceRef": "pb-reading",
+                    "cue": "Record the last passing count",
+                    "glossaryRef": "pb-glossary",
+                    "term": "Measured variable"
+                  },
+                  "practice": {
+                    "question": "Ten pass. Eleven stay up for four seconds before slipping. What goes in the notebook?",
+                    "first": "10 counters",
+                    "second": "11 counters",
+                    "correctIndex": 0,
+                    "hint": "Check the five-second rule before recording the larger number."
+                  }
+                },
+                {
+                  "id": "all-six-records",
+                  "label": "All six records",
+                  "description": "Use the pencil to list all three counts for each shape. One high count can hide variation.",
+                  "x": 72,
+                  "y": 83,
+                  "explain": {
+                    "resourceRef": "pb-frames",
+                    "itemKey": "frame-15695d00cd"
+                  },
+                  "reading": {
+                    "resourceRef": "pb-reading",
+                    "cue": "how counts vary",
+                    "glossaryRef": "pb-glossary",
+                    "term": "Trial"
+                  },
+                  "practice": {
+                    "question": "Which notes would let you compare variation within each design?",
+                    "first": "The largest count in each list",
+                    "second": "Two lists of three counts",
+                    "correctIndex": 1,
+                    "hint": "Ask which record still shows the lower runs."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -940,28 +1145,35 @@
         "mode": "list",
         "items": [
           {
-            "text": "The plan deliberately changes ___. It records ___ using the rule ___."
+            "text": "The plan deliberately changes ___. It records ___ using the rule ___.",
+            "studyKey": "frame-f01d7a40b8"
           },
           {
-            "text": "Keeping ___ consistent matters because otherwise ___."
+            "text": "Keeping ___ consistent matters because otherwise ___.",
+            "studyKey": "frame-b67ee3b09b"
           },
           {
-            "text": "If ___ counters succeed and the next one fails, the recorded count is ___ because ___."
+            "text": "If ___ counters succeed and the next one fails, the recorded count is ___ because ___.",
+            "studyKey": "frame-acaffd8004"
           },
           {
-            "text": "A fresh-sheet trial adds ___; reading one result again does not ___."
+            "text": "A fresh-sheet trial adds ___; reading one result again does not ___.",
+            "studyKey": "frame-afe67d58f5"
           },
           {
-            "text": "The flat results are ___ and the folded results are ___. Under these conditions, they support ___."
+            "text": "The flat results are ___ and the folded results are ___. Under these conditions, they support ___.",
+            "studyKey": "frame-dde3635e81"
           },
           {
             "text": "My remaining question is ___. To investigate it, I would repeat or compare ___ because ___. I would record ___ using ___ and keep ___ consistent. The result would still not tell us ___."
           },
           {
-            "text": "Within the flat trials, the counts ___. Within the folded trials, the counts ___. For each shape, I describe the counts as matching or varying because the recorded values ___."
+            "text": "Within the flat trials, the counts ___. Within the folded trials, the counts ___. For each shape, I describe the counts as matching or varying because the recorded values ___.",
+            "studyKey": "frame-15695d00cd"
           },
           {
-            "text": "My comparison asks ___. I would deliberately change ___, keep ___ consistent, and record ___ using the rule ___."
+            "text": "My comparison asks ___. I would deliberately change ___, keep ___ consistent, and record ___ using the rule ___.",
+            "studyKey": "frame-4b9324ec0a"
           }
         ],
         "rubric": "Choose only the starters that help you. Use a response box or your own wording; you do not need to fill every box. Put your final explanation in the fourth notebook row. Use accurate method details and results from both shapes, and consider whether each shape's repeated counts match or vary. Explain why a fairness choice matters, follow the counting rule and keep your conclusion within the tested conditions. Match your next test to a remaining question and explain how it could help. Completing boxes alone does not show the reasoning."
@@ -1419,7 +1631,62 @@
               "alt": "Ivory and orange folded-paper bridge spans two indigo block forms above an open gap.",
               "altHash": "img-pez-b9d82bce",
               "altSource": "vision",
-              "decorative": false
+              "decorative": false,
+              "type": "image",
+              "explore": {
+                "imageHash": "img-pez-b9d82bce",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "scope-of-the-result",
+                  "label": "Scope of the result",
+                  "description": "A drawing shows the shape of a bridge. To judge how it performed, compare all the counts the team recorded.",
+                  "x": 44,
+                  "y": 48,
+                  "explain": {
+                    "resourceRef": "pb-frames",
+                    "itemKey": "frame-dde3635e81"
+                  },
+                  "reading": {
+                    "resourceRef": "pb-reading",
+                    "cue": "apply only to this paper",
+                    "glossaryRef": "pb-glossary",
+                    "term": "Fair comparison"
+                  },
+                  "practice": {
+                    "question": "What would help decide if a different type of paper behaves the same way?",
+                    "first": "Draw a larger copy of this bridge",
+                    "second": "Repeat the comparison with that paper",
+                    "correctIndex": 1,
+                    "hint": "Check which paper types have actually been tested so far."
+                  }
+                },
+                {
+                  "id": "a-new-question",
+                  "label": "A new question",
+                  "description": "The support spacing was constant in the first comparison. A new investigation could vary that spacing deliberately.",
+                  "x": 16,
+                  "y": 78,
+                  "explain": {
+                    "resourceRef": "pb-frames",
+                    "itemKey": "frame-4b9324ec0a"
+                  },
+                  "reading": {
+                    "resourceRef": "pb-reading",
+                    "cue": "propose one clear next test",
+                    "glossaryRef": "pb-glossary",
+                    "term": "Variable"
+                  },
+                  "practice": {
+                    "question": "How could the team investigate gap width on its own?",
+                    "first": "Use one paper shape at two widths of gap",
+                    "second": "Use a new paper shape at each gap width",
+                    "correctIndex": 0,
+                    "hint": "Choose one new variable while holding paper shape steady."
+                  }
+                }
+              ]
             }
           ]
         }

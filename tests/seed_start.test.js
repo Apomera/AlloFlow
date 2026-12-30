@@ -9,6 +9,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const DISPATCHER = readFileSync(process.env.ALLO_DISPATCHER_CANDIDATE || 'generate_dispatcher_source.jsx', 'utf8');
 const SIDEBAR = readFileSync(process.env.ALLO_SIDEBAR_CANDIDATE || 'view_sidebar_panels_module.js', 'utf8');
@@ -314,7 +315,7 @@ describe('provenance stays with the teacher', () => {
 
 // The sidebar notice: slice the shipped component by its braces and render it.
 function sliceBlock(text, start) {
-  const at = text.indexOf(start);
+  const at = indexOfOrThrow(text, start);
   expect(at, 'missing ' + start).toBeGreaterThanOrEqual(0);
   const body = /\)\s*\{|=>\s*\{/g; body.lastIndex = at;
   let depth = 0, i = body.exec(text).index;
@@ -326,8 +327,8 @@ describe('the sidebar offers it only where it works', () => {
   const mounted = [];
   beforeAll(() => {
     // useAiTextAvailable installs the module's own stylesheet on mount: the real constant and installer, which sit just above it.
-    const cssAt = SIDEBAR.indexOf('const _SIDEBAR_PANELS_A11Y_CSS = `');
-    const cssEnd = SIDEBAR.indexOf('function useAiTextAvailable(', cssAt);
+    const cssAt = indexOfOrThrow(SIDEBAR, 'const _SIDEBAR_PANELS_A11Y_CSS = `');
+    const cssEnd = indexOfOrThrow(SIDEBAR, 'function useAiTextAvailable(', { from: cssAt });
     if (cssAt < 0 || cssEnd < 0) throw new Error('sidebar stylesheet installer not found above useAiTextAvailable');
     Notice = new Function('React', SIDEBAR.slice(cssAt, cssEnd) + sliceBlock(SIDEBAR, 'function useAiTextAvailable(') + '\n'
       + sliceBlock(SIDEBAR, 'function createPathFork(') + '\nconst PathFork = createPathFork();\n' + sliceBlock(SIDEBAR, 'function OtherWaysToStart(') + '\n'

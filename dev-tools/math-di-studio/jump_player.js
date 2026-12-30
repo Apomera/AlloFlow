@@ -40,7 +40,7 @@ function enhanceJumpLines(progress,stopReading,restorers){
     start.value=trail.length?String(trail[0]):'';
     start.disabled=trail.length>1;
    }
-   surface.innerHTML=JumpLine.graphic(line,trail);
+   setSafeDom(surface,JumpLine.graphic(line,trail));
    const latest=find('.jump-last');
    latest.hidden=log.hidden=trail.length<2;
    latest.textContent=latest.hidden?'':JumpLine.describe(trail.at(-2),trail.at(-1));

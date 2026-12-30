@@ -1,5 +1,15 @@
 {
   "music": {
+    "leg_sum": "Summed wave",
+    "leg_centroid": "Spectral centroid",
+    "leg_lpf": "LPF cutoff wall",
+    "leg_attenuated": "Attenuated raw partial",
+    "leg_adsr": "ADSR curtain",
+    "leg_mod_wave": "Modulated wave",
+    "leg_env_guide": "Amplitude guide",
+    "jump_3d_harmonics": "View 3D harmonics ↑",
+    "change_preset_engine": "Change preset or synth engine ▾",
+    "expand_chords": "Chord buttons & inversions ▾",
     "aria_roll_grid": "Piano roll. Arrow keys move between steps and notes; Enter or Space places or removes a note.",
     "aria_drum_grid": "Drum steps. Arrow keys move between steps and drums; Enter or Space turns a step on or off.",
     "aria_melody_grid": "Melody steps. Left and right arrows move between steps; Enter or Space changes the note.",
@@ -657,6 +667,22 @@
     "harm_aria_rule": "Harmonic n is n times the lowest frequency and 1/n as tall. The bottom wave is all of them added together.",
     "harm_sum_label": "= Added together",
     "harm_scale_note": "×3 means 3 times the lowest frequency; 1/3 is how tall it is. All rows use one height scale. Two cycles of the lowest harmonic are shown.",
-    "iv_marker_note": "Dashed lines with triangles mark where the waves start together again."
+    "iv_marker_note": "Dashed lines with triangles mark where the waves start together again.",
+    "study_tasks_toggle": "Tasks & Starters ▾",
+    "study_harm_cap": "Front gold tube sums partials 1f–10f ({wf}). Gold wall marks LPF {hz} Hz; cyan beacon marks centroid {c} Hz.",
+    "study_env_cap": "ADSR curtain shapes the {wf} wave amplitude: A {a}s · D {dc}s · S {s}% · R {r}s.",
+    "study_scope": "Oscilloscope",
+    "study_views": "Sound wave views",
+    "study_harmonics_3d": "3D harmonics",
+    "study_envelope_3d": "3D envelope",
+    "study_compare": "Compare",
+    "engine_aria": "{label} engine",
+    "key_out_of_scale_aria": "{note} (out of scale)",
+    "fm_ratio_valuetext": "{ratio} to 1 ratio",
+    "fm_depth_valuetext": "depth {depth}",
+    "supersaw_voices_valuetext": "{n} voices",
+    "supersaw_detune_valuetext": "{n} cents",
+    "a11y_interval_button": "{name} interval",
+    "a11y_percent_vt": "{val} percent"
   }
 }

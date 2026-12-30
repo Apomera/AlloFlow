@@ -1613,7 +1613,8 @@ describe('space station tool', () => {
         expect(capillaryChallenge.textContent).toContain('Overflow stayed contained');
         expect(live.host.textContent).toIncludeText('1 wick underfills');
         expect(live.host.textContent).toIncludeText('1 contained overflows');
-        expect(live.host.textContent).toIncludeText('0 wick transfers');
+        // Flight log omits zero counts.
+        expect(live.host.textContent).not.toContain('wick transfers');
         expect(live.host.textContent).toIncludeText('3-D transfer interrupted');
         expect(canvas._issInteriorCapillaryComplete).toBe(false);
         expect(canvas._issInteriorCapillaryAttempts).toBe(3);
@@ -4612,7 +4613,7 @@ describe('space station tool', () => {
       // swings 3.5s-5.7s with machine load, so against vitest's 5s default it
       // fails intermittently and the failure reads as "a module renders wrong"
       // rather than "the box was busy". Same fix as the catalog test below.
-    }, 30000);
+    }, 90000);
 
     it('renders every operations mode, preset scenario and emergency', () => {
       // Same class again: the Operations tab is the tool's most branch-heavy

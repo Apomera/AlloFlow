@@ -1171,6 +1171,14 @@
     "svg_q1": "I",
     "svg_q2": "II",
     "svg_q3": "III",
-    "svg_q4": "IV"
+    "svg_q4": "IV",
+    "study_2d": "2D grid",
+    "study_3d": "3D quadrants",
+    "study_compare": "Compare",
+    "study_views": "Quadrant coordinate views",
+    "study_leg_focus": "Focus point",
+    "study_leg_refx": "Reflect x-axis",
+    "study_leg_refy": "Reflect y-axis",
+    "study_leg_refo": "Reflect origin"
   }
 }

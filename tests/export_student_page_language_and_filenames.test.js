@@ -4,6 +4,7 @@
 // after a time limit so the download fallback still runs. Uses the real
 // generateFullPackHTML.
 import { beforeAll, describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
@@ -112,13 +113,13 @@ describe('small page fixes', () => {
 describe('Class Mailbox send from the student page', () => {
   it('limits each part so a hung request reaches the download fallback', () => {
     const html = pipeline.generateFullPackHTML(history, 'Lesson', false, {}, { classPublicJwk: { kty: 'RSA', n: 'test', e: 'AQAB' } });
-    const send = html.slice(html.indexOf("a: 'putsubmission'"), html.indexOf('mailboxDelivered = true;'));
+    const send = sliceBetween(html, "a: 'putsubmission'", 'mailboxDelivered = true;');
     expect(send).toContain('new AbortController()');
     expect(send).toContain('partCtl.abort(); }, 25000)');
     expect(send).toContain('signal: partCtl ? partCtl.signal : undefined');
     expect(send).toContain('clearTimeout(partTimer)');
     // The timeout error lands in the existing catch, which runs the download.
-    const after = html.slice(html.indexOf('mailboxDelivered = true;'));
+    const after = html.slice(indexOfOrThrow(html, 'mailboxDelivered = true;'));
     expect(after.indexOf('catch (mailboxErr)')).toBeLessThan(after.indexOf('if (!mailboxDelivered)'));
   });
 });

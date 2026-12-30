@@ -55,12 +55,12 @@ test.describe('phone footer', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test('numbered guidance opens the matching list without changing saved evidence', async ({ page }) => {
     const notes = { 'sheepHeart|sup_vena_h': 'My saved observation' }, confidence = { 'sheepHeart|sup_vena_h': 2 };
-    await mount(page, { selectedOrgan: 'sup_vena_h', largeText: true, organSearch: 'old filter', directoryFilter: 'recorded', organNotes: notes, organConfidence: confidence });
+    await mount(page, { selectedOrgan: 'sup_vena_h', labelMode: 'hidden', largeText: true, organSearch: 'old filter', directoryFilter: 'recorded', organNotes: notes, organConfidence: confidence });
     const guide = page.locator('[data-diss-marker-guide]');
     await expect(guide).toBeVisible();
     expect(await guide.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     const drawing = await paint(page);
-    expect(drawing.labels.some(item => item.text.includes('Adaptive labels') || item.text.includes('BPM') || item.text === 'MODEL TRACE')).toBe(false);
+    expect(drawing.labels.some(item => /numbered parts? /.test(item.text) || item.text.includes('BPM') || item.text === 'MODEL TRACE')).toBe(false);
     await page.locator('.diss-stage').screenshot({ path: out + '/phone-preserved-heart.png' });
     await guide.getByRole('button', { name: 'Browse structures', exact: true }).tap();
     await expect(page.locator('#diss-organ-search')).toBeFocused();
@@ -121,6 +121,7 @@ test('heart trace follows living-model playback, pause and reduced motion', asyn
   expect(await pixels()).toEqual(paused);
   await page.evaluate(() => (window as any).__ctx.updateMulti('dissection', { livingFunctionPaused: false, reducedMotion: true }));
   await expect.poll(() => canvas.evaluate((el: any) => el._dissMotionReduced)).toBe(true);
+  await pixels(); // Settling read: Chrome may switch this canvas to CPU drawing here, which shifts shading by one level.
   const reduced = await pixels();
   expect(await pixels()).toEqual(reduced);
   await page.evaluate(() => (window as any).__ctx.update('dissection', 'livingFunctionEnabled', false));

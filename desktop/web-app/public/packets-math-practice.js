@@ -22,6 +22,46 @@
   var METHOD_IDS = ['ccc', 'rehearsal'];
   var MAX_TYPED = 2000;
   var TIMES = String.fromCharCode(0xD7), MINUS = String.fromCharCode(0x2212), DIVIDE = String.fromCharCode(0xF7);
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7'
+  };
+  var OKABE_ITO_OP_CUES = {
+    add: { accent: OKABE_ITO.blue, borderStyle: 'solid', tag: 'ADD (+)' },
+    sub: { accent: OKABE_ITO.vermillion, borderStyle: 'dashed', tag: 'SUB (-)' },
+    mul: { accent: OKABE_ITO.green, borderStyle: 'double', tag: 'MUL (x)' },
+    div: { accent: OKABE_ITO.purple, borderStyle: 'dotted', tag: 'DIV (/)' },
+    own: { accent: OKABE_ITO.orange, borderStyle: 'solid', tag: 'OWN' }
+  };
+  var cvdPalette = false;
+
+  function isCvdActive(opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(cvdPalette || (typeof document !== 'undefined' && document.documentElement && document.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito'));
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
 
   // ---------------------------------------------------------------------------
   // Pure Monochrome Printable Math Fact Practice Worksheet Builder (Wave 6)
@@ -29,6 +69,8 @@
   // Strictly monochrome (#000000, #ffffff, #808080), zero-network CSP, script-src 'none'.
   // ---------------------------------------------------------------------------
   function escHtml(value) {
+    var _h = typeof window !== 'undefined' && window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.escHtml === 'function') return _h.escHtml(value);
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -55,6 +97,26 @@
     if (op === 'div' && b !== 0 && a % b === 0) return String(a / b);
     return '';
   }
+  function classifyExtendedWorksheetFact(expr, answer, isExt) {
+    var e = String(expr || '').trim();
+    var a = String(answer == null ? '' : answer).trim();
+    if (/=|__|[a-zA-Z]/.test(e)) return 'equation';
+    if (/\d+\s*\/\s*\d+/.test(e) || /\d+\s*\/\s*\d+/.test(a)) return 'fraction';
+    if (/\d\.\d|\.\d/.test(e) || /\d\.\d|\.\d/.test(a)) return 'decimal';
+    if (/^\s*[-\u2212]|\(\s*[-\u2212]/.test(e) || /^\s*[-\u2212]/.test(a)) return 'signed';
+    if (isExt || /\^|[\u00B2\u00B3]/.test(e)) return 'multi';
+    return '';
+  }
+  function parseBinarySignedOrDecimal(expr) {
+    var s = String(expr || '').trim();
+    var m = /^([-\u2212]?\d+(?:\.\d+)?)\s*([-+xX*/:\u2212\u2013\u2014\u00D7\u00F7])\s*\(?([-\u2212]?\d+(?:\.\d+)?)\)?$/.exec(s);
+    if (!m) return null;
+    var pa = Number(m[1].replace(/\u2212/g, '-'));
+    var pb = Number(m[3].replace(/\u2212/g, '-'));
+    var pop = normalizeOp(m[2]);
+    if (!Number.isFinite(pa) || !Number.isFinite(pb) || !pop) return null;
+    return { a: pa, b: pb, op: pop };
+  }
   function normalizeWorksheetFact(raw) {
     if (raw == null) return null;
     if (typeof raw === 'string') {
@@ -63,27 +125,90 @@
       var m = /^(\d+)\s*([-+xX*/:\u2212\u2013\u2014\u00D7\u00F7])\s*(\d+)$/.exec(trimmed);
       if (m) {
         var pa = Number(m[1]), pb = Number(m[3]), pop = normalizeOp(m[2]);
-        return { a: pa, b: pb, op: pop, expr: pa + ' ' + opSymbol(pop) + ' ' + pb, hasEquals: false, answer: computeAnswer(pa, pb, pop) };
+        var ans0 = computeAnswer(pa, pb, pop);
+        var ext0 = classifyExtendedWorksheetFact(pa + ' ' + opSymbol(pop) + ' ' + pb, ans0, false);
+        return { a: pa, b: pb, op: pop, expr: pa + ' ' + opSymbol(pop) + ' ' + pb, hasEquals: false, answer: ans0, allowExtended: !!ext0, extKind: ext0 };
       }
-      return { a: null, b: null, op: '', expr: trimmed, hasEquals: trimmed.indexOf('=') >= 0, answer: '' };
+      var sd = parseBinarySignedOrDecimal(trimmed);
+      var extStr = classifyExtendedWorksheetFact(trimmed, '', false);
+      if (sd && extStr !== 'fraction' && extStr !== 'equation') {
+        var sdAns = sd.op === 'add' ? sd.a + sd.b : sd.op === 'sub' ? sd.a - sd.b : sd.op === 'mul' ? sd.a * sd.b : (sd.b !== 0 ? sd.a / sd.b : NaN);
+        var sdAnsStr = Number.isFinite(sdAns) ? String(Math.round(sdAns * 1e6) / 1e6) : '';
+        var sdKind = classifyExtendedWorksheetFact(trimmed, sdAnsStr, true);
+        return { a: sd.a, b: sd.b, op: sd.op, expr: trimmed, hasEquals: false, answer: sdAnsStr, allowExtended: true, extKind: sdKind };
+      }
+      return { a: null, b: null, op: '', expr: trimmed, hasEquals: trimmed.indexOf('=') >= 0, answer: '', allowExtended: !!extStr, extKind: extStr };
     }
     var src = raw.fact && typeof raw.fact === 'object' ? raw.fact : raw;
     var op = normalizeOp(src.op);
     var a = src.a != null && src.a !== '' && Number.isFinite(Number(src.a)) ? Number(src.a) : null;
     var b = src.b != null && src.b !== '' && Number.isFinite(Number(src.b)) ? Number(src.b) : null;
-    var customWord = raw.word != null ? String(raw.word).trim() : (raw.prompt != null ? String(raw.prompt).trim() : '');
+    var customWord = raw.word != null ? String(raw.word).trim() : (raw.prompt != null ? String(raw.prompt).trim() : (raw.expr != null ? String(raw.expr).trim() : ''));
     if (customWord && (a === null || b === null || !op)) {
       var m2 = /^(\d+)\s*([-+xX*/:\u2212\u2013\u2014\u00D7\u00F7])\s*(\d+)$/.exec(customWord);
       if (m2) {
         a = Number(m2[1]);
         b = Number(m2[3]);
         op = normalizeOp(m2[2]);
+      } else {
+        var sd2 = parseBinarySignedOrDecimal(customWord);
+        if (sd2 && !/\d+\s*\/\s*\d+/.test(customWord) && customWord.indexOf('=') < 0) {
+          a = sd2.a;
+          b = sd2.b;
+          op = sd2.op;
+        }
       }
     }
     var expr = customWord || (a !== null && b !== null && op ? (a + ' ' + opSymbol(op) + ' ' + b) : '');
     if (!expr) return null;
     var ans = raw.answer != null && raw.answer !== '' ? String(raw.answer).trim() : (a !== null && b !== null && op ? computeAnswer(a, b, op) : '');
-    return { a: a, b: b, op: op, expr: expr, hasEquals: expr.indexOf('=') >= 0, answer: ans };
+    var isExtFlag = !!(raw.allowExtended || src.allowExtended);
+    var extKind = raw.extKind || classifyExtendedWorksheetFact(expr, ans, isExtFlag);
+    var wordStory = raw.wordStory != null ? String(raw.wordStory).trim() : '';
+    return { a: a, b: b, op: op, expr: expr, hasEquals: expr.indexOf('=') >= 0, answer: ans, allowExtended: isExtFlag || !!extKind, extKind: extKind, wordStory: wordStory };
+  }
+  function formatMathExprHtml(raw) {
+    var s = String(raw == null ? '' : raw);
+    var re = /((?:[-\u2212])?)(\d+)\/([1-9]\d*)|([A-Za-z0-9)])\^([-\u2212]?\d+)|([\u00B2\u00B3])|(_{2,})/g;
+    var out = [], last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) out.push(escHtml(s.slice(last, m.index)));
+      if (m[2] != null && m[3] != null) {
+        var sign = m[1] ? escHtml(m[1] === '-' ? MINUS : m[1]) : '';
+        out.push(sign + '<span class="ws-frac" aria-label="' + escHtml((m[1] ? 'negative ' : '') + m[2] + ' over ' + m[3]) + '"><span class="ws-frac-num">' + escHtml(m[2]) + '</span><span class="ws-frac-den">' + escHtml(m[3]) + '</span></span>');
+      } else if (m[4] != null && m[5] != null) {
+        out.push(escHtml(m[4]) + '<sup>' + escHtml(m[5].replace('-', MINUS)) + '</sup>');
+      } else if (m[6] != null) {
+        out.push('<sup>' + (m[6] === '\u00B2' ? '2' : '3') + '</sup>');
+      } else if (m[7] != null) {
+        out.push('<span class="ws-blank" aria-label="blank"></span>');
+      }
+      last = re.lastIndex;
+    }
+    if (last < s.length) out.push(escHtml(s.slice(last)));
+    return out.join('');
+  }
+  function appendFormattedMathDom(parent, raw) {
+    var s = String(raw == null ? '' : raw);
+    var re = /((?:[-\u2212])?)(\d+)\/([1-9]\d*)|([A-Za-z0-9)])\^([-\u2212]?\d+)|([\u00B2\u00B3])/g;
+    var last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) parent.appendChild(doc.createTextNode(s.slice(last, m.index)));
+      if (m[2] != null && m[3] != null) {
+        if (m[1]) parent.appendChild(doc.createTextNode(m[1] === '-' ? MINUS : m[1]));
+        var frac = el('span', 'ws-frac');
+        frac.appendChild(el('span', 'ws-frac-num', m[2]));
+        frac.appendChild(el('span', 'ws-frac-den', m[3]));
+        parent.appendChild(frac);
+      } else if (m[4] != null && m[5] != null) {
+        parent.appendChild(doc.createTextNode(m[4]));
+        parent.appendChild(el('sup', '', m[5].replace('-', MINUS)));
+      } else if (m[6] != null) {
+        parent.appendChild(el('sup', '', m[6] === '\u00B2' ? '2' : '3'));
+      }
+      last = re.lastIndex;
+    }
+    if (last < s.length) parent.appendChild(doc.createTextNode(s.slice(last)));
   }
   function svgTenFrame(a, b) {
     var total = a + b;
@@ -150,13 +275,17 @@
     out.push('</svg>');
     return out.join('');
   }
-  function svgArrayGrid(rows, cols) {
+  function svgArrayGrid(rows, cols, splitAfterFive) {
     var rCount = Math.min(rows, 10), cCount = Math.min(cols, 10);
     var step = 11, pad = 10;
     var w = pad * 2 + cCount * step;
     var h = pad * 2 + rCount * step;
-    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Array dot grid of ' + rows + ' rows by ' + cols + ' columns">'];
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Array dot grid of ' + rows + ' rows by ' + cols + ' columns' + (splitAfterFive ? ' divided after row 5' : '') + '">'];
     out.push('<rect x="' + (pad - 3) + '" y="' + (pad - 3) + '" width="' + (cCount * step + 6) + '" height="' + (rCount * step + 6) + '" fill="#ffffff" stroke="#808080" stroke-width="1" stroke-dasharray="2 2"/>');
+    if (splitAfterFive) {
+      var divider = pad + 5 * step;
+      out.push('<line x1="4" x2="' + (w - 4) + '" y1="' + divider + '" y2="' + divider + '" stroke="#000000" stroke-width="2"/>');
+    }
     for (var r = 0; r < rCount; r++) {
       for (var c = 0; c < cCount; c++) {
         out.push('<circle cx="' + (pad + c * step + step / 2) + '" cy="' + (pad + r * step + step / 2) + '" r="3.2" fill="#000000"/>');
@@ -182,6 +311,125 @@
     out.push('</svg>');
     return out.join('');
   }
+  function svgSignedNumberLine(a, b, op, expr) {
+    var w = 228, h = 50, x0 = 14, x1 = w - 14, yLine = 32;
+    var hasNums = Number.isFinite(a) && Number.isFinite(b) && (op === 'add' || op === 'sub');
+    var maxSpan = hasNums ? Math.max(10, Math.ceil((Math.max(Math.abs(a), Math.abs(b)) + 2) / 5) * 5) : 10;
+    if (maxSpan > 20) maxSpan = 20;
+    var tickStep = maxSpan <= 10 ? 2 : 5;
+    var cue = hasNums
+      ? ('Start at ' + String(a).replace('-', MINUS) + ', move ' + (op === 'sub' ? (b >= 0 ? 'left ' + b : 'right ' + Math.abs(b)) : (b >= 0 ? 'right ' + b : 'left ' + Math.abs(b))))
+      : (op === 'mul' || op === 'div' ? 'Same signs -> +, different signs -> ' + MINUS : 'Use 0 as your landmark');
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Signed integer number line: ' + escHtml(cue) + '">'];
+    out.push('<text x="' + (w / 2).toFixed(1) + '" y="10" text-anchor="middle" font-size="8.2" fill="#000000">' + escHtml(cue) + '</text>');
+    out.push('<line x1="' + x0 + '" y1="' + yLine + '" x2="' + x1 + '" y2="' + yLine + '" stroke="#000000" stroke-width="1.4"/>');
+    out.push('<path d="M ' + (x0 + 4) + ' ' + (yLine - 3) + ' L ' + x0 + ' ' + yLine + ' L ' + (x0 + 4) + ' ' + (yLine + 3) + '" fill="none" stroke="#000000" stroke-width="1.2"/>');
+    out.push('<path d="M ' + (x1 - 4) + ' ' + (yLine - 3) + ' L ' + x1 + ' ' + yLine + ' L ' + (x1 - 4) + ' ' + (yLine + 3) + '" fill="none" stroke="#000000" stroke-width="1.2"/>');
+    var xOf = function (v) { return x0 + 8 + ((v + maxSpan) / (2 * maxSpan)) * (x1 - x0 - 16); };
+    for (var n = -maxSpan; n <= maxSpan; n += tickStep) {
+      var tx = xOf(n).toFixed(1);
+      var isZero = n === 0;
+      var tall = isZero ? 7 : 4;
+      out.push('<line x1="' + tx + '" y1="' + (yLine - tall) + '" x2="' + tx + '" y2="' + (yLine + tall) + '" stroke="#000000" stroke-width="' + (isZero ? '1.8' : '0.9') + '"/>');
+      out.push('<text x="' + tx + '" y="' + (h - 2) + '" text-anchor="middle" font-size="' + (isZero ? '8.5' : '7.5') + '" font-weight="' + (isZero ? '700' : '400') + '" fill="#000000">' + (n < 0 ? MINUS + Math.abs(n) : String(n)) + '</text>');
+    }
+    if (hasNums && Math.abs(a) <= maxSpan) {
+      var sx = xOf(a);
+      out.push('<circle cx="' + sx.toFixed(1) + '" cy="' + yLine + '" r="3.4" fill="#000000"/>');
+      var delta = op === 'sub' ? -b : b;
+      if (delta !== 0) {
+        var dir = delta > 0 ? 1 : -1;
+        var ax1 = Math.max(x0 + 10, Math.min(x1 - 10, sx + dir * 22));
+        out.push('<line x1="' + sx.toFixed(1) + '" y1="' + (yLine - 11) + '" x2="' + ax1.toFixed(1) + '" y2="' + (yLine - 11) + '" stroke="#808080" stroke-width="1.3"/>');
+        out.push('<path d="M ' + (ax1 - dir * 3.8).toFixed(1) + ' ' + (yLine - 14) + ' L ' + ax1.toFixed(1) + ' ' + (yLine - 11) + ' L ' + (ax1 - dir * 3.8).toFixed(1) + ' ' + (yLine - 8) + '" fill="none" stroke="#808080" stroke-width="1.3"/>');
+      }
+    }
+    out.push('</svg>');
+    return out.join('');
+  }
+  function svgFractionBars(expr) {
+    var w = 228, h = 66, bx = 34, bw = 182, bh = 14;
+    var fracs = [];
+    var re = /([-\u2212]?\d+)\/([1-9]\d*)/g, m;
+    while ((m = re.exec(String(expr || ''))) !== null && fracs.length < 2) {
+      fracs.push({ n: Number(m[1].replace(/\u2212/g, '-')), d: Number(m[2]), raw: m[1].replace('-', MINUS) + '/' + m[2] });
+    }
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Monochrome fraction bar model for ' + escHtml(expr) + '">'];
+    out.push('<text x="' + (bx + bw / 2).toFixed(1) + '" y="9" text-anchor="middle" font-size="7.8" fill="#000000">1 whole (align equal-size parts)</text>');
+    var drawBar = function (y, f) {
+      var parts = Math.max(1, Math.min(f.d, 12));
+      var shaded = Math.max(0, Math.min(Math.abs(f.n), parts));
+      out.push('<text x="' + (bx - 4) + '" y="' + (y + 10) + '" text-anchor="end" font-size="8.2" font-weight="700" fill="#000000">' + escHtml(f.raw) + '</text>');
+      out.push('<rect x="' + bx + '" y="' + y + '" width="' + bw + '" height="' + bh + '" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>');
+      var cw = bw / parts;
+      for (var i = 0; i < parts; i++) {
+        var cx = bx + i * cw;
+        if (i < shaded) {
+          out.push('<rect x="' + (cx + 0.6).toFixed(1) + '" y="' + (y + 0.6) + '" width="' + Math.max(1, cw - 1.2).toFixed(1) + '" height="' + (bh - 1.2) + '" fill="#808080"/>');
+        }
+        if (i > 0) {
+          out.push('<line x1="' + cx.toFixed(1) + '" y1="' + y + '" x2="' + cx.toFixed(1) + '" y2="' + (y + bh) + '" stroke="#000000" stroke-width="0.9"/>');
+        }
+      }
+    };
+    if (fracs[0]) drawBar(14, fracs[0]);
+    if (fracs[1]) drawBar(32, fracs[1]);
+    var blankY = fracs.length >= 2 ? 50 : 32;
+    out.push('<text x="' + (bx - 4) + '" y="' + (blankY + 9) + '" text-anchor="end" font-size="7.5" fill="#000000">Work</text>');
+    out.push('<rect x="' + bx + '" y="' + blankY + '" width="' + bw + '" height="12" fill="#ffffff" stroke="#808080" stroke-width="1" stroke-dasharray="3 2"/>');
+    out.push('</svg>');
+    return out.join('');
+  }
+  function svgDecimalPlaceGrid(expr) {
+    var w = 228, h = 68;
+    var cols = [
+      { label: 'Tens', w: 38 },
+      { label: 'Ones', w: 38 },
+      { label: '.', w: 18, dot: true },
+      { label: 'Tenths', w: 46 },
+      { label: 'Hund.', w: 46 }
+    ];
+    var ox = 22, oy = 16, rowH = 15;
+    var totalW = cols.reduce(function (s, c) { return s + c.w; }, 0);
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Decimal place-value alignment grid for ' + escHtml(expr) + '">'];
+    out.push('<text x="' + (w / 2).toFixed(1) + '" y="10" text-anchor="middle" font-size="8" fill="#000000">Line up decimal points by place value</text>');
+    var x = ox;
+    for (var ci = 0; ci < cols.length; ci++) {
+      var col = cols[ci];
+      out.push('<rect x="' + x + '" y="' + oy + '" width="' + col.w + '" height="13" fill="#ffffff" stroke="#000000" stroke-width="1"/>');
+      out.push('<text x="' + (x + col.w / 2).toFixed(1) + '" y="' + (oy + 9.5) + '" text-anchor="middle" font-size="' + (col.dot ? '10' : '7.5') + '" font-weight="700" fill="#000000">' + escHtml(col.label) + '</text>');
+      for (var r = 0; r < 3; r++) {
+        var ry = oy + 13 + r * rowH;
+        out.push('<rect x="' + x + '" y="' + ry + '" width="' + col.w + '" height="' + rowH + '" fill="#ffffff" stroke="' + (r === 2 ? '#000000' : '#808080') + '" stroke-width="' + (r === 2 ? '1.1' : '0.8') + '"/>');
+        if (col.dot) {
+          out.push('<circle cx="' + (x + col.w / 2).toFixed(1) + '" cy="' + (ry + rowH / 2 + 2).toFixed(1) + '" r="1.6" fill="#000000"/>');
+        }
+      }
+      x += col.w;
+    }
+    var lineY = oy + 13 + 2 * rowH;
+    out.push('<line x1="' + (ox - 10) + '" y1="' + lineY + '" x2="' + (ox + totalW) + '" y2="' + lineY + '" stroke="#000000" stroke-width="1.6"/>');
+    out.push('</svg>');
+    return out.join('');
+  }
+  function svgEquationBalance(expr) {
+    var w = 228, h = 62;
+    var parts = String(expr || '').split('=');
+    var lhs = parts[0] ? parts[0].trim().slice(0, 18) : String(expr || '').trim().slice(0, 18);
+    var rhs = parts[1] ? parts[1].trim().slice(0, 18) : '?';
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Equation balance scale: ' + escHtml(lhs) + ' equals ' + escHtml(rhs) + '">'];
+    out.push('<text x="' + (w / 2).toFixed(1) + '" y="10" text-anchor="middle" font-size="7.8" fill="#000000">Keep both sides equal to isolate the unknown</text>');
+    out.push('<rect x="16" y="16" width="76" height="20" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>');
+    out.push('<text x="54" y="29" text-anchor="middle" font-size="9.5" font-weight="700" fill="#000000">' + escHtml(lhs) + '</text>');
+    out.push('<rect x="136" y="16" width="76" height="20" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>');
+    out.push('<text x="174" y="29" text-anchor="middle" font-size="9.5" font-weight="700" fill="#000000">' + escHtml(rhs) + '</text>');
+    out.push('<text x="114" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">=</text>');
+    out.push('<line x1="28" y1="40" x2="200" y2="40" stroke="#000000" stroke-width="2"/>');
+    out.push('<polygon points="114,41 102,57 126,57" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>');
+    out.push('<line x1="88" y1="57" x2="140" y2="57" stroke="#000000" stroke-width="1.4"/>');
+    out.push('</svg>');
+    return out.join('');
+  }
   function svgPartWhole(label) {
     var w = 150, h = 38;
     return '<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Strategy workspace">' +
@@ -192,6 +440,11 @@
       '</svg>';
   }
   function strategyAidFor(item) {
+    if (!item) return svgPartWhole('Show your thinking');
+    if (item.extKind === 'equation') return svgEquationBalance(item.expr);
+    if (item.extKind === 'fraction') return svgFractionBars(item.expr);
+    if (item.extKind === 'decimal') return svgDecimalPlaceGrid(item.expr);
+    if (item.extKind === 'signed') return svgSignedNumberLine(item.a, item.b, item.op, item.expr);
     if (item.hasEquals || item.a === null || item.b === null || !item.op) {
       return svgPartWhole('Show your thinking');
     }
@@ -378,6 +631,12 @@
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
   function renderVerticalStackHtml(item) {
+    if (item && item.op === 'div') {
+      return '<div class="ws-div" aria-label="' + escHtml(item.expr) + '">' +
+        '<span class="ws-div-by">' + escHtml(item.b) + '</span>' +
+        '<span class="ws-div-in">' + escHtml(item.a) + '</span>' +
+        '</div>';
+    }
     var sym = opSymbol(item.op);
     return '<div class="ws-stack" aria-label="' + escHtml(item.expr) + '">' +
       '<span class="ws-stack-a">' + escHtml(item.a) + '</span>' +
@@ -387,7 +646,9 @@
       '</div>';
   }
   function isStackableFact(item) {
-    return !!(item && !item.hasEquals && item.a !== null && item.b !== null && item.op);
+    if (!item || item.hasEquals || item.a === null || item.b === null || !item.op) return false;
+    if (item.extKind === 'equation' || item.extKind === 'fraction' || item.extKind === 'decimal' || item.extKind === 'signed') return false;
+    return true;
   }
   function wsSelfReflectionHtml(enabled) {
     if (!enabled) return '';
@@ -407,10 +668,14 @@
     var out = [];
     var seen = Object.create(null);
     var blocked = Object.create(null);
+    var blockedExprs = Object.create(null);
+    var normExprKey = function (s) { return String(s || '').replace(/\u2212/g, '-').replace(/\u00D7/g, '*').replace(/\u00F7/g, '/').replace(/\s+/g, '').toLowerCase(); };
     var blockKey = function (op, a, b) { blocked[op + ':' + a + ':' + b] = true; };
     for (var bi = 0; bi < list.length; bi++) {
       var bt = normalizeWorksheetFact(list[bi]);
-      if (!bt || bt.a === null || bt.b === null || !bt.op) continue;
+      if (!bt) continue;
+      if (bt.expr) blockedExprs[normExprKey(bt.expr)] = true;
+      if (bt.a === null || bt.b === null || !bt.op) continue;
       var ba = bt.a, bb = bt.b, bop = bt.op;
       blockKey(bop, ba, bb);
       if (bop === 'add') {
@@ -447,12 +712,63 @@
     };
     var add = function (key, label, text) {
       if (seen[key] || out.length >= 3) return;
+      var flatText = normExprKey(text);
+      var bKeys = Object.keys(blockedExprs);
+      for (var bk = 0; bk < bKeys.length; bk++) {
+        if (bKeys[bk].length >= 3 && flatText.indexOf(bKeys[bk]) >= 0) return;
+      }
+      // A custom set can exhaust the candidates or contain an intermediate step.
+      var expressions = /(\d+)\s*([+\u2212\u00D7\u00F7])\s*(\d+)/g, part;
+      while ((part = expressions.exec(text))) {
+        if (isBlocked(normalizeOp(part[2]), Number(part[1]), Number(part[3]))) return;
+      }
       seen[key] = true;
       out.push({ label: label, text: text });
     };
+    var addFirstSafeExt = function (key, label, candidates) {
+      if (seen[key] || out.length >= 3) return;
+      for (var ci = 0; ci < candidates.length; ci++) {
+        var before = out.length;
+        add(key, label, candidates[ci]);
+        if (out.length > before) return;
+      }
+    };
     for (var i = 0; i < list.length && out.length < 3; i++) {
       var it = normalizeWorksheetFact(list[i]);
-      if (!it || it.a === null || it.b === null || !it.op) continue;
+      if (!it) continue;
+      if (it.extKind === 'signed') {
+        addFirstSafeExt('ext-signed', 'Signed integers', [
+          '\u22124 + 7 = 3 (start at \u22124, move 4 right to 0, then 3 more right to 3).',
+          '\u22125 + 8 = 3 (start at \u22125, move 5 right to 0, then 3 more right to 3).',
+          '\u22123 + 9 = 6 (start at \u22123, move 3 right to 0, then 6 more right to 6).'
+        ]);
+        continue;
+      }
+      if (it.extKind === 'fraction') {
+        addFirstSafeExt('ext-frac', 'Fractions (common denominator)', [
+          '1/3 + 1/6 -> rewrite 1/3 as 2/6, then 2/6 + 1/6 = 3/6 = 1/2.',
+          '1/5 + 3/10 -> rewrite 1/5 as 2/10, then 2/10 + 3/10 = 5/10 = 1/2.',
+          '2/3 \u2212 1/6 -> rewrite 2/3 as 4/6, then 4/6 \u2212 1/6 = 3/6 = 1/2.'
+        ]);
+        continue;
+      }
+      if (it.extKind === 'decimal') {
+        addFirstSafeExt('ext-dec', 'Decimals (align place value)', [
+          '1.4 + 2.35 -> line up decimal points: 1.40 + 2.35 = 3.75.',
+          '2.6 + 1.15 -> line up decimal points: 2.60 + 1.15 = 3.75.',
+          '4.5 \u2212 1.25 -> line up decimal points: 4.50 \u2212 1.25 = 3.25.'
+        ]);
+        continue;
+      }
+      if (it.extKind === 'equation') {
+        addFirstSafeExt('ext-eq', '1-step equation (inverse operation)', [
+          '4n = 28 -> divide both sides by 4 -> n = 7 (check: 4 \u00D7 7 = 28).',
+          '5k = 35 -> divide both sides by 5 -> k = 7 (check: 5 \u00D7 7 = 35).',
+          'n + 6 = 14 -> subtract 6 from both sides -> n = 8 (check: 8 + 6 = 14).'
+        ]);
+        continue;
+      }
+      if (it.a === null || it.b === null || !it.op) continue;
       var a = it.a, b = it.b, op = it.op;
       if (op === 'add') {
         if (a === 0 || b === 0 || a === 1 || b === 1) {
@@ -558,15 +874,23 @@
     var pageSize = resolveWsPageSize(opts.pageSize);
     var hasExplicitForm = opts.form != null && String(opts.form).trim() !== '';
     var form = resolveWsForm(opts.form);
-    var includeAnswerKey = opts.includeAnswerKey !== false;
-    var selfReflection = !!opts.selfReflection;
+    var answerKeyOnly = opts.answerKeyOnly === true;
+    var includeAnswerKey = answerKeyOnly || opts.includeAnswerKey !== false;
+    var selfReflection = !answerKeyOnly && !!opts.selfReflection;
     var directions = opts.directions != null ? String(opts.directions).trim()
       : (scaffolded ? 'Use the visual model and workspace to solve each fact.' : 'Write the answer for each math fact.');
     var rawFacts = Array.isArray(opts.facts) ? opts.facts : [];
+    var wantStoriesWs = opts.includeWordProblems === true;
+    var mpBuilderRef = (typeof window !== 'undefined' && window.AlloPacketMathPractice) || null;
     var items = [];
     for (var i = 0; i < rawFacts.length; i++) {
       var norm = normalizeWorksheetFact(rawFacts[i]);
-      if (norm) items.push(norm);
+      if (norm) {
+        if (wantStoriesWs && !norm.wordStory && mpBuilderRef && typeof mpBuilderRef.buildContextualWordProblem === 'function') {
+          norm.wordStory = mpBuilderRef.buildContextualWordProblem(norm, (opts.seed || title) + ':' + i);
+        }
+        items.push(norm);
+      }
     }
     var formSeed = opts.seed != null && String(opts.seed).trim() ? String(opts.seed).trim() : title;
     items = shuffleFactsForForm(items, form, formSeed);
@@ -616,8 +940,15 @@
       '.ws-stack-op { grid-column: 1; padding-right: 8px; border-bottom: 2px solid #000000; }',
       '.ws-stack-b { grid-column: 2; text-align: right; padding-left: 6px; border-bottom: 2px solid #000000; }',
       '.ws-stack-ans { grid-column: 1 / -1; height: ' + den.stackAnsH + '; }',
+      '.ws-div { display: inline-flex; align-items: flex-start; font-size: ' + den.stackSize + '; font-weight: 700; line-height: 1.15; margin: 18px auto 4px; font-variant-numeric: tabular-nums lining-nums; }',
+      '.ws-div-by { padding: 3px 6px 0 0; }',
+      '.ws-div-in { padding: 3px 4px 0 8px; border-top: 2px solid #000000; border-left: 2px solid #000000; border-top-left-radius: 6px; }',
       '.ws-num { font-weight: 700; min-width: 24px; color: #000000; }',
       '.ws-expr { font-weight: 600; color: #000000; }',
+      '.ws-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 2px; font-size: 0.88em; }',
+      '.ws-frac-num { display: block; padding: 0 3px 1px; border-bottom: 1.4px solid #000000; }',
+      '.ws-frac-den { display: block; padding: 1px 3px 0; }',
+      '.ws-expr sup, .ak-grid sup { font-size: 0.7em; line-height: 0; vertical-align: super; }',
       '.ws-blank { display: inline-block; min-width: 44px; border-bottom: 1.5px solid #000000; margin-left: 4px; }',
       '.ws-scaffold-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: ' + den.scaffoldGap + '; margin-top: 12px; }',
       '.ws-card { border: 1.5px solid #000000; padding: ' + den.cardPad + '; background: #ffffff; break-inside: avoid; }',
@@ -625,9 +956,10 @@
       '.ws-card-top-vertical { flex-direction: column; align-items: center; }',
       '.ws-card-top-vertical .ws-num { align-self: flex-start; font-size: ' + den.metaSize + '; }',
       '.ws-aid { margin: 6px 0 8px; }',
+      '.ws-story { margin: 4px 0 6px; font-size: ' + den.metaSize + '; font-weight: 400; line-height: 1.38; color: #000000; }',
       '.aid-svg { display: block; max-width: 100%; height: auto; }',
       '.ws-work { min-height: ' + den.workMinH + '; border: 1px dashed #808080; padding: 4px 6px; font-size: 11px; color: #000000; }',
-      'section.answer-key { break-before: page; page-break-before: always; padding-top: 4px; }',
+      'section.answer-key { ' + (answerKeyOnly ? '' : 'break-before: page; page-break-before: always; ') + 'padding-top: 4px; }',
       '.ak-head { border-bottom: 2px solid #000000; padding-bottom: 6px; margin-bottom: 12px; }',
       '.ak-head h2 { margin: 0 0 4px; font-size: 18px; color: #000000; }',
       '.ak-note { margin: 0; font-size: 12px; color: #000000; }',
@@ -642,8 +974,23 @@
       '.ws-checkbox { display: inline-block; width: 15px; height: 15px; border: 1.5px solid #000000; background: #ffffff; }',
       '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #000000; }',
       '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }',
-      '@media print { body { padding: 0; } }'
-    ].join('\n');
+      ':focus-visible { outline: 3px solid #000000; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+      '@media (forced-colors: active) { body, .ws-card, .ws-bilingual-box, .ws-self-reflect, .paper-glossary, .paper-examples { background: Canvas; color: CanvasText; border-color: CanvasText; } .ws-head, .ak-head, .ws-line, .ws-blank, .ws-checkbox, .ws-self-reflect-line { border-color: CanvasText; } }',
+      '@media print { body { padding: 0; } .ws-card, .ws-work, .paper-examples, .answer-key { background: #ffffff !important; border-color: #000000 !important; color: #000000 !important; } }'
+    ];
+    var useCvd = isCvdActive(opts);
+    if (useCvd) {
+      css.push(
+        ':root[data-cvd-palette="okabe-ito"] { --cvd-blue: #0072B2; --cvd-orange: #E69F00; --cvd-vermillion: #D55E00; --cvd-green: #009E73; --cvd-purple: #CC79A7; }',
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible { outline: 3px solid #0072B2; outline-offset: 2px; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-card { border: 2px solid var(--cvd-blue); }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-work { border: 1.5px dashed var(--cvd-vermillion); background: #FFFDF8; }',
+        ':root[data-cvd-palette="okabe-ito"] .paper-examples { border-color: var(--cvd-green); border-left-width: 5px; }',
+        ':root[data-cvd-palette="okabe-ito"] .ak-head { border-bottom-color: var(--cvd-purple); }'
+      );
+    }
+    css = css.join('\n');
 
     var rawBiLangs = Array.isArray(opts.homeLanguages) && opts.homeLanguages.length
       ? opts.homeLanguages
@@ -656,83 +1003,86 @@
     var showFormBadge = hasExplicitForm || form !== 'A';
     var formTag = showFormBadge ? (' <span class="ws-form-badge">Form ' + escHtml(form) + '</span>') : '';
     var body = [];
-    body.push('<main class="ws-sheet" data-mode="' + (scaffolded ? 'scaffolded' : 'independent') + '" data-layout="' + layout + '" data-density="' + den.name + '" data-font="' + escHtml(font.key) + '" data-page-size="' + pageSize + '" data-form="' + escHtml(form) + '"' + (biLangsClean.length ? (' data-bilingual-lang="' + escHtml(biLangsClean[0]) + '"') : '') + '>');
-    body.push('<header class="ws-head">');
-    body.push('<div class="ws-meta"><div class="ws-field"><span>Name:</span><span class="ws-line"></span></div><div class="ws-field ws-field-date"><span>Date:</span><span class="ws-line"></span></div>' + formTag + '</div>');
-    body.push('<h1 class="ws-title">' + escHtml(title) + '</h1>');
-    if (directions) body.push('<p class="ws-directions">' + escHtml(directions) + '</p>');
-    body.push('</header>');
-    if (biBannerHtml) body.push(biBannerHtml);
-    if (opts.bilingualGlossary && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
-      var wsGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(opts.bilingualGlossary, { homeLanguages: opts.homeLanguages });
-      if (wsGlossHtml) body.push(wsGlossHtml);
-    }
-    if (opts.workedExamples !== false) {
-      var mathExList = Array.isArray(opts.workedExamples) ? opts.workedExamples : workedExamplesForMathFacts(items);
-      if (mathExList.length) {
-        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
-          var exHtml = window.AlloPacketHandoff.renderPaperWorkedExamplesHtml(mathExList, { mode: opts.mode || 'practice' });
-          if (exHtml) body.push(exHtml);
-        } else {
-          body.push('<section class="paper-examples" data-paper-examples="1"><p class="paper-examples-head">Worked Example Reference (Practice)</p><ul class="paper-examples-list">'
-            + mathExList.map(function (ex) {
-                return '<li class="paper-examples-item"><strong>' + escHtml(ex.label || 'Example') + ':</strong> ' + escHtml(ex.text || '') + '</li>';
-              }).join('')
-            + '</ul></section>');
+    if (!answerKeyOnly) {
+      body.push('<main class="ws-sheet" data-mode="' + (scaffolded ? 'scaffolded' : 'independent') + '" data-layout="' + layout + '" data-density="' + den.name + '" data-font="' + escHtml(font.key) + '" data-page-size="' + pageSize + '" data-form="' + escHtml(form) + '"' + (biLangsClean.length ? (' data-bilingual-lang="' + escHtml(biLangsClean[0]) + '"') : '') + '>');
+      body.push('<header class="ws-head">');
+      body.push('<div class="ws-meta"><div class="ws-field"><span>Name:</span><span class="ws-line"></span></div><div class="ws-field ws-field-date"><span>Date:</span><span class="ws-line"></span></div>' + formTag + '</div>');
+      body.push('<h1 class="ws-title">' + escHtml(title) + '</h1>');
+      if (directions) body.push('<p class="ws-directions">' + escHtml(directions) + '</p>');
+      body.push('</header>');
+      if (biBannerHtml) body.push(biBannerHtml);
+      if (opts.bilingualGlossary && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryHtml === 'function') {
+        var wsGlossHtml = window.AlloPacketHandoff.renderPaperGlossaryHtml(opts.bilingualGlossary, { homeLanguages: opts.homeLanguages });
+        if (wsGlossHtml) body.push(wsGlossHtml);
+      }
+      if (opts.workedExamples !== false) {
+        var mathExList = Array.isArray(opts.workedExamples) ? opts.workedExamples : workedExamplesForMathFacts(items);
+        if (mathExList.length) {
+          if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
+            var exHtml = window.AlloPacketHandoff.renderPaperWorkedExamplesHtml(mathExList, { mode: opts.mode || 'practice' });
+            if (exHtml) body.push(exHtml);
+          } else {
+            body.push('<section class="paper-examples" data-paper-examples="1"><p class="paper-examples-head">Worked Example Reference (Practice)</p><ul class="paper-examples-list">'
+              + mathExList.map(function (ex) {
+                  return '<li class="paper-examples-item"><strong>' + escHtml(ex.label || 'Example') + ':</strong> ' + escHtml(ex.text || '') + '</li>';
+                }).join('')
+              + '</ul></section>');
+          }
         }
       }
-    }
 
-    if (scaffolded) {
-      body.push('<div class="ws-scaffold-list">');
-      for (var s = 0; s < items.length; s++) {
-        var it = items[s];
-        var stackCard = layout === 'vertical' && isStackableFact(it);
-        body.push('<article class="ws-card">');
-        if (stackCard) {
-          body.push('<div class="ws-card-top ws-card-top-vertical"><span class="ws-num">' + (s + 1) + '.</span>' + renderVerticalStackHtml(it) + '</div>');
-        } else {
-          var promptHtml = it.hasEquals ? escHtml(it.expr) : (escHtml(it.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
-          body.push('<div class="ws-card-top"><span class="ws-num">' + (s + 1) + '.</span><span class="ws-expr">' + promptHtml + '</span></div>');
+      if (scaffolded) {
+        body.push('<div class="ws-scaffold-list">');
+        for (var s = 0; s < items.length; s++) {
+          var it = items[s];
+          var stackCard = layout === 'vertical' && isStackableFact(it);
+          body.push('<article class="ws-card">');
+          if (stackCard) {
+            body.push('<div class="ws-card-top ws-card-top-vertical"><span class="ws-num">' + (s + 1) + '.</span>' + renderVerticalStackHtml(it) + '</div>');
+          } else {
+            var promptHtml = it.hasEquals ? formatMathExprHtml(it.expr) : (formatMathExprHtml(it.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
+            body.push('<div class="ws-card-top"><span class="ws-num">' + (s + 1) + '.</span><span class="ws-expr">' + promptHtml + '</span></div>');
+          }
+          if (it.wordStory) body.push('<p class="ws-story" data-mp-word-story="1">' + escHtml(it.wordStory) + '</p>');
+          body.push('<div class="ws-aid">' + strategyAidFor(it) + '</div>');
+          body.push('<div class="ws-work">Workspace</div>');
+          body.push('</article>');
         }
-        body.push('<div class="ws-aid">' + strategyAidFor(it) + '</div>');
-        body.push('<div class="ws-work">Workspace</div>');
-        body.push('</article>');
-      }
-      body.push('</div>');
-    } else {
-      body.push('<div class="ws-grid' + (layout === 'vertical' ? ' ws-grid-vertical' : '') + '">');
-      for (var k = 0; k < items.length; k++) {
-        var item = items[k];
-        if (layout === 'vertical' && isStackableFact(item)) {
-          body.push('<div class="ws-item ws-item-vertical"><span class="ws-num">' + (k + 1) + '.</span>' + renderVerticalStackHtml(item) + '</div>');
-        } else {
-          var lineHtml = item.hasEquals ? escHtml(item.expr) : (escHtml(item.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
-          body.push('<div class="ws-item"><span class="ws-num">' + (k + 1) + '.</span><span class="ws-expr">' + lineHtml + '</span></div>');
+        body.push('</div>');
+      } else {
+        body.push('<div class="ws-grid' + (layout === 'vertical' ? ' ws-grid-vertical' : '') + '">');
+        for (var k = 0; k < items.length; k++) {
+          var item = items[k];
+          if (layout === 'vertical' && isStackableFact(item)) {
+            body.push('<div class="ws-item ws-item-vertical"><span class="ws-num">' + (k + 1) + '.</span>' + renderVerticalStackHtml(item) + (item.wordStory ? ('<p class="ws-story" data-mp-word-story="1">' + escHtml(item.wordStory) + '</p>') : '') + '</div>');
+          } else {
+            var lineHtml = item.hasEquals ? formatMathExprHtml(item.expr) : (formatMathExprHtml(item.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
+            body.push('<div class="ws-item"><span class="ws-num">' + (k + 1) + '.</span><span class="ws-expr">' + lineHtml + (item.wordStory ? ('<p class="ws-story" data-mp-word-story="1">' + escHtml(item.wordStory) + '</p>') : '') + '</span></div>');
+          }
         }
+        body.push('</div>');
       }
-      body.push('</div>');
+      if (selfReflection) body.push(wsSelfReflectionHtml(true));
+      body.push('</main>');
     }
-    if (selfReflection) body.push(wsSelfReflectionHtml(true));
-    body.push('</main>');
 
     if (includeAnswerKey) {
       var akSuffix = showFormBadge ? (' (Form ' + escHtml(form) + ')') : '';
-      body.push('<section class="answer-key" aria-label="Teacher Answer Key">');
+      body.push('<section class="answer-key" data-answer-key-only="' + (answerKeyOnly ? 'true' : 'false') + '" aria-label="Teacher Answer Key">');
       body.push('<div class="ak-head"><h2>' + escHtml(title) + akSuffix + ' &mdash; Teacher Answer Key</h2><p class="ak-note">Teacher copy. Keep separate from student sheets.</p></div>');
       body.push('<ol class="ak-grid">');
       for (var j = 0; j < items.length; j++) {
         var ak = items[j];
         var akText = ak.hasEquals
-          ? (escHtml(ak.expr) + (ak.answer !== '' ? ' <span class="ak-a">(Answer: ' + escHtml(ak.answer) + ')</span>' : ''))
-          : (escHtml(ak.expr) + ' = <span class="ak-a">' + escHtml(ak.answer) + '</span>');
+          ? (formatMathExprHtml(ak.expr) + (ak.answer !== '' ? ' <span class="ak-a">(Answer: ' + formatMathExprHtml(ak.answer) + ')</span>' : ''))
+          : (formatMathExprHtml(ak.expr) + ' = <span class="ak-a">' + formatMathExprHtml(ak.answer) + '</span>');
         body.push('<li><span class="ak-n">' + (j + 1) + '.</span>' + akText + '</li>');
       }
       body.push('</ol>');
       body.push('</section>');
     }
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
       '<title>' + escHtml(title) + (showFormBadge ? (' — Form ' + escHtml(form)) : '') + '</title>\n<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body.join('\n') + '\n</body>\n</html>\n';
   }
@@ -762,6 +1112,87 @@
   var productName = function () { var node = $('product-name'); return node ? String(node.textContent || '').trim() : ''; };
   var said = function (error) { return String((error && error.message) || error || ''); };
 
+  // Idempotent screen-reader live region (role="status" aria-live="polite" aria-atomic="true")
+  function ensureSrStatus() {
+    var node = $('packets-sr-status');
+    if (!node && doc && doc.body) {
+      node = doc.createElement('div');
+      node.id = 'packets-sr-status';
+      node.className = 'sr-only';
+      doc.body.appendChild(node);
+    }
+    if (node) {
+      if (node.classList && !node.classList.contains('sr-only')) node.classList.add('sr-only');
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+
+  function announce(msg) {
+    var sr = ensureSrStatus();
+    if (sr) sr.textContent = msg == null ? '' : String(msg);
+  }
+
+  function syncOperationCvdCues() {
+    var on = isCvdActive();
+    Array.prototype.forEach.call(doc.querySelectorAll('#kinds .radio'), function (card) {
+      var input = card.querySelector('input[name="kind"]');
+      var val = input ? String(input.value || '') : '';
+      var cue = OKABE_ITO_OP_CUES[val];
+      if (!cue) return;
+      card.setAttribute('data-cvd-op', cue.tag);
+      if (on) {
+        card.setAttribute('data-cvd-palette', 'okabe-ito');
+        card.style.borderColor = cue.accent;
+        card.style.borderStyle = cue.borderStyle;
+        card.style.borderWidth = '2px';
+      } else {
+        card.removeAttribute('data-cvd-palette');
+        card.style.borderColor = '';
+        card.style.borderStyle = '';
+        card.style.borderWidth = '';
+      }
+    });
+  }
+
+  function applyCvdPalette(on) {
+    cvdPalette = !!on;
+    if (doc && doc.documentElement) {
+      if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('mp-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+    }
+    syncOperationCvdCues();
+  }
+
+  function mountCvdToggle() {
+    if ($('mp-cvd-toggle')) return $('mp-cvd-toggle');
+    var host = (doc.querySelector && doc.querySelector('.maker-tools')) || (doc.querySelector && doc.querySelector('main .wrap')) || doc.body;
+    if (!host) return null;
+    var btn = el('button', 'btn btn-text btn-small', 'Colorblind palette (C)');
+    btn.type = 'button';
+    btn.id = 'mp-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', isCvdActive() ? 'true' : 'false');
+    btn.addEventListener('click', function () {
+      applyCvdPalette(!isCvdActive());
+      announce(isCvdActive()
+        ? 'Okabe-Ito colorblind palette turned on.'
+        : 'Okabe-Ito colorblind palette turned off.');
+    });
+    var modeSwitch = host.querySelector && host.querySelector('.math-mode-switch');
+    if (modeSwitch && modeSwitch.parentNode === host) host.insertBefore(btn, modeSwitch);
+    else host.appendChild(btn);
+    applyCvdPalette(isCvdActive());
+    return btn;
+  }
+
   var loader, builder;
   var state = null;
   var step = 1;
@@ -777,7 +1208,7 @@
 
   // title (2026-11-13): the file's title, empty for the builder's own. learner: a student's code name for the file. It is
   // not kept: the next file is often for someone else.
-  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, known: Object.create(null), title: '', learner: '', stationMode: false, homeLanguages: [], bilingualGlossary: {}, wsReflection: false, teachMissed: true, repeatMissed: false }; }
+  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, factFamily: false, allowExtended: false, readAloud: false, includeWordProblems: false, includeStrategyHints: false, known: Object.create(null), title: '', learner: '', stationMode: false, homeLanguages: [], bilingualGlossary: {}, wsReflection: false, teachMissed: true, repeatMissed: false, deviceVoice: false }; }
   function cleanHomeLanguages(list) {
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (c) {
@@ -795,7 +1226,7 @@
       var map = raw[rawTerm];
       if (!map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = {};
-      Object.keys(map).slice(0, 12).forEach(function (code) {
+      Object.keys(map).slice(0, 16).forEach(function (code) {
         var lc = String(code || '').trim().toLowerCase();
         var val = typeof map[code] === 'string' ? map[code].replace(/\s+/g, ' ').trim().slice(0, 160) : '';
         if (/^[a-z]{2,8}$/.test(lc) && lc !== '__proto__' && lc !== 'constructor' && lc !== 'prototype' && val) kept[lc] = val;
@@ -833,44 +1264,44 @@
   }
   var MATH_STARTER_GLOSSARIES = {
     add: {
-      Add: { es: 'Sumar', ar: '\u062c\u0645\u0639' },
-      Sum: { es: 'Suma', ar: '\u0645\u062c\u0645\u0648\u0639' },
-      Plus: { es: 'M\u00e1s', ar: '\u0632\u0627\u0626\u062f' },
-      Total: { es: 'Total', ar: '\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a' },
-      'Make ten': { es: 'Formar diez', ar: '\u062a\u0643\u0648\u064a\u0646 \u0639\u0634\u0631\u0629' },
-      Doubles: { es: 'Dobles', ar: '\u0627\u0644\u0645\u0636\u0627\u0639\u0641\u0627\u062a' },
+      Add: { es: 'Sumar', pt: 'Somar', fr: 'Additionner', ar: '\u062c\u0645\u0639', vi: 'C\u1ed9ng', zh: '\u52a0', so: 'Ku dar', ht: 'Adisyone', sw: 'Jumlisha', fa: '\u062c\u0645\u0639 \u06a9\u0631\u062f\u0646', ln: 'Kobakisa', rw: 'Guteranya', rn: 'Guteranya', ps: '\u062c\u0645\u0639 \u06a9\u0648\u0644' },
+      Sum: { es: 'Suma', pt: 'Soma', fr: 'Somme', ar: '\u0645\u062c\u0645\u0648\u0639', vi: 'T\u1ed5ng', zh: '\u548c', so: 'Wadarta', ht: 'S\u00f2m', sw: 'Jumla', fa: '\u062d\u0627\u0635\u0644 \u062c\u0645\u0639', ln: 'Mosangani', rw: 'Igiteranyo', rn: 'Igiteranyo', ps: '\u0645\u062c\u0645\u0648\u0639\u0647' },
+      Plus: { es: 'M\u00e1s', pt: 'Mais', fr: 'Plus', ar: '\u0632\u0627\u0626\u062f', vi: 'C\u1ed9ng v\u1edbi', zh: '\u52a0\u4e0a', so: 'Iyo', ht: 'Plis', sw: 'Zaidi ya', fa: '\u0628\u0647 \u0639\u0644\u0627\u0648\u0647', ln: 'Na', rw: 'Guteranyaho', rn: 'Guteranyako', ps: '\u062c\u0645\u0639' },
+      Total: { es: 'Total', pt: 'Total', fr: 'Total', ar: '\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a', vi: 'T\u1ed5ng s\u1ed1', zh: '\u603b\u6570', so: 'Isugeyn', ht: 'Total', sw: 'Jumla yote', fa: '\u0645\u062c\u0645\u0648\u0639 \u06a9\u0644', ln: 'Nyonso', rw: 'Byose hamwe', rn: 'Vyose hamwe', ps: '\u067c\u0648\u0644' },
+      'Make ten': { es: 'Formar diez', pt: 'Fazer dez', fr: 'Faire dix', ar: '\u062a\u0643\u0648\u064a\u0646 \u0639\u0634\u0631\u0629', vi: 'T\u1ea1o th\u00e0nh m\u01b0\u1eddi', zh: '\u51d1\u5341', so: 'Samee toban', ht: 'F\u00e8 dis', sw: 'Tengeneza kumi', fa: '\u062f\u0647 \u0633\u0627\u062e\u062a\u0646', ln: 'Kosala zomi', rw: 'Kugira icumi', rn: 'Gushitsa icumi', ps: '\u0644\u0633 \u062c\u0648\u0693\u0648\u0644' },
+      Doubles: { es: 'Dobles', pt: 'Dobros', fr: 'Doubles', ar: '\u0627\u0644\u0645\u0636\u0627\u0639\u0641\u0627\u062a', vi: 'G\u1ea5p \u0111\u00f4i', zh: '\u53cc\u500d', so: 'Laba-laab', ht: 'Doub', sw: 'Maradufu', fa: '\u062f\u0648 \u0628\u0631\u0627\u0628\u0631', ln: 'Mbala mibale', rw: 'Gukuba kabiri', rn: 'Gukuba kabiri', ps: '\u062f\u0648\u0647 \u0686\u0646\u062f\u0647' },
     },
     sub: {
-      Subtract: { es: 'Restar', ar: '\u0637\u0631\u062d' },
-      Difference: { es: 'Diferencia', ar: '\u0627\u0644\u0641\u0631\u0642' },
-      Minus: { es: 'Menos', ar: '\u0646\u0627\u0642\u0635' },
-      'Take away': { es: 'Quitar', ar: '\u0625\u0632\u0627\u0644\u0629' },
-      'Count back': { es: 'Contar hacia atr\u00e1s', ar: '\u0627\u0644\u0639\u062f \u062a\u0646\u0627\u0632\u0644\u064a\u0627' },
-      'Related fact': { es: 'Operaci\u00f3n relacionada', ar: '\u062d\u0642\u064a\u0642\u0629 \u0645\u0631\u062a\u0628\u0637\u0629' },
+      Subtract: { es: 'Restar', pt: 'Subtrair', fr: 'Soustraire', ar: '\u0637\u0631\u062d', vi: 'Tr\u1eeb', zh: '\u51cf', so: 'Ka jar', ht: 'Soustr\u00e8', sw: 'Toa', fa: '\u062a\u0641\u0631\u06cc\u0642 \u06a9\u0631\u062f\u0646', ln: 'Kolongola', rw: 'Gukuramo', rn: 'Gukuramwo', ps: '\u0645\u0646\u0641\u064a \u06a9\u0648\u0644' },
+      Difference: { es: 'Diferencia', pt: 'Diferen\u00e7a', fr: 'Diff\u00e9rence', ar: '\u0627\u0644\u0641\u0631\u0642', vi: 'Hi\u1ec7u', zh: '\u5dee', so: 'Farqi', ht: 'Diferans', sw: 'Tofauti', fa: '\u062a\u0641\u0627\u0648\u062a', ln: 'Bokeseni', rw: 'Ikinyuranyo', rn: 'Itandukaniro', ps: '\u062a\u0648\u067e\u06cc\u0631' },
+      Minus: { es: 'Menos', pt: 'Menos', fr: 'Moins', ar: '\u0646\u0627\u0642\u0635', vi: 'Tr\u1eeb \u0111i', zh: '\u51cf\u53bb', so: 'Ka go', ht: 'Mwens', sw: 'Kasoro', fa: '\u0645\u0646\u0647\u0627\u06cc', ln: 'Kolongola', rw: 'Gukuraho', rn: 'Gukurako', ps: '\u0645\u0646\u0641\u064a' },
+      'Take away': { es: 'Quitar', pt: 'Tirar', fr: 'Enlever', ar: '\u0625\u0632\u0627\u0644\u0629', vi: 'B\u1edbt \u0111i', zh: '\u62ff\u8d70', so: 'Ka qaad', ht: 'Retire', sw: 'Ondoa', fa: '\u0628\u0631\u062f\u0627\u0634\u062a\u0646', ln: 'Kolongola', rw: 'Gukuraho', rn: 'Gukura', ps: '\u0644\u0631\u06d0 \u06a9\u0648\u0644' },
+      'Count back': { es: 'Contar hacia atr\u00e1s', pt: 'Contar para tr\u00e1s', fr: 'Compter \u00e0 rebours', ar: '\u0627\u0644\u0639\u062f \u062a\u0646\u0627\u0632\u0644\u064a\u0627', vi: '\u0110\u1ebfm l\u00f9i', zh: '\u5012\u6570', so: 'Dib u tiri', ht: 'Konte bak', sw: 'Hesabu nyuma', fa: '\u0634\u0645\u0627\u0631\u0634 \u0645\u0639\u06a9\u0648\u0633', ln: 'Kotanga na nsima', rw: 'Kubara usubira inyuma', rn: 'Guharura usubira inyuma', ps: '\u0634\u0627 \u062a\u0647 \u0634\u0645\u06d0\u0631\u0644' },
+      'Related fact': { es: 'Operaci\u00f3n relacionada', pt: 'Fato relacionado', fr: 'Fait li\u00e9', ar: '\u062d\u0642\u064a\u0642\u0629 \u0645\u0631\u062a\u0628\u0637\u0629', vi: 'Ph\u00e9p t\u00ednh li\u00ean quan', zh: '\u76f8\u5173\u7b97\u5f0f', so: 'Xaqiiqo la xiriirta', ht: 'Operasyon ki gen rap\u00f2', sw: 'Uhusiano wa hesabu', fa: '\u0631\u0627\u0628\u0637\u0647 \u0645\u0631\u062a\u0628\u0637', ln: 'Bosangani ya motango', rw: 'Imibare bifitanye isano', rn: 'Ibiharuro bifitaniye isano', ps: '\u0627\u0693\u0648\u0646\u062f \u062d\u0642\u06cc\u0642\u062a' },
     },
     mul: {
-      Multiply: { es: 'Multiplicar', ar: '\u0636\u0631\u0628' },
-      Product: { es: 'Producto', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0636\u0631\u0628' },
-      Factor: { es: 'Factor', ar: '\u0639\u0627\u0645\u0644' },
-      'Equal groups': { es: 'Grupos iguales', ar: '\u0645\u062c\u0645\u0648\u0639\u0627\u062a \u0645\u062a\u0633\u0627\u0648\u064a\u0629' },
-      Array: { es: 'Matriz', ar: '\u0645\u0635\u0641\u0648\u0641\u0629' },
-      'Skip count': { es: 'Contar de salto en salto', ar: '\u0627\u0644\u0639\u062f \u0627\u0644\u0642\u0641\u0632\u064a' },
+      Multiply: { es: 'Multiplicar', pt: 'Multiplicar', fr: 'Multiplier', ar: '\u0636\u0631\u0628', vi: 'Nh\u00e2n', zh: '\u4e58', so: 'Ku dhufo', ht: 'Miltipliye', sw: 'Zidisha', fa: '\u0636\u0631\u0628 \u06a9\u0631\u062f\u0646', ln: 'Kobakisa mbala mingi', rw: 'Gukuba', rn: 'Gukuba', ps: '\u0636\u0631\u0628 \u06a9\u0648\u0644' },
+      Product: { es: 'Producto', pt: 'Produto', fr: 'Produit', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0636\u0631\u0628', vi: 'T\u00edch', zh: '\u79ef', so: 'Natiijada isku-dhufashada', ht: 'Pwodwi', sw: 'Zao', fa: '\u062d\u0627\u0635\u0644 \u0636\u0631\u0628', ln: 'Mbano ya kobakisa', rw: 'Igikubwa', rn: 'Igikubwa', ps: '\u062d\u0627\u0635\u0644 \u0636\u0631\u0628' },
+      Factor: { es: 'Factor', pt: 'Fator', fr: 'Facteur', ar: '\u0639\u0627\u0645\u0644', vi: 'Th\u1eeba s\u1ed1', zh: '\u56e0\u6570', so: 'Qaybiye', ht: 'Fakt\u00e8', sw: 'Kigawe', fa: '\u0639\u0627\u0645\u0644', ln: 'Motango ya kobakisa', rw: 'Ikigabanya', rn: 'Ikigabanya', ps: '\u0639\u0627\u0645\u0644' },
+      'Equal groups': { es: 'Grupos iguales', pt: 'Grupos iguais', fr: 'Groupes \u00e9gaux', ar: '\u0645\u062c\u0645\u0648\u0639\u0627\u062a \u0645\u062a\u0633\u0627\u0648\u064a\u0629', vi: 'Nh\u00f3m b\u1eb1ng nhau', zh: '\u7b49\u91cf\u5206\u7ec4', so: 'Kooxo siman', ht: 'Gwoup egal', sw: 'Makundi sawa', fa: '\u06af\u0631\u0648\u0647\u200c\u0647\u0627\u06cc \u0645\u0633\u0627\u0648\u06cc', ln: 'Bituluku ya ndenge moko', rw: 'Amatsinda angana', rn: 'Imigwi ingana', ps: '\u0645\u0633\u0627\u0648\u064a \u0689\u0644\u06d0' },
+      Array: { es: 'Matriz', pt: 'Matriz', fr: 'Tableau', ar: '\u0645\u0635\u0641\u0648\u0641\u0629', vi: 'M\u1ea3ng h\u00e0ng c\u1ed9t', zh: '\u9635\u5217', so: 'Safaf', ht: 'Tablo ranje', sw: 'Mpangilio wa safu', fa: '\u0622\u0631\u0627\u06cc\u0647', ln: 'Milongo', rw: 'Imirongo', rn: 'Imirongo', ps: '\u0642\u0637\u0627\u0631\u0648\u0646\u0647' },
+      'Skip count': { es: 'Contar de salto en salto', pt: 'Contar pulando', fr: 'Compter par bonds', ar: '\u0627\u0644\u0639\u062f \u0627\u0644\u0642\u0641\u0632\u064a', vi: '\u0110\u1ebfm c\u00e1ch qu\u00e3ng', zh: '\u8df3\u6570', so: 'Tiri booddo', ht: 'Konte pa so', sw: 'Hesabu kwa kuruka', fa: '\u0634\u0645\u0627\u0631\u0634 \u067e\u0631\u0634\u06cc', ln: 'Kotanga na kopumbwa', rw: 'Kubara usimbuka', rn: 'Guharura usimba', ps: '\u067e\u0647 \u067c\u0648\u067e \u0634\u0645\u06d0\u0631\u0644' },
     },
     div: {
-      Divide: { es: 'Dividir', ar: '\u0642\u0633\u0645\u0629' },
-      Quotient: { es: 'Cociente', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629' },
-      'Share equally': { es: 'Repartir en partes iguales', ar: '\u0627\u0644\u062a\u0642\u0633\u064a\u0645 \u0628\u0627\u0644\u062a\u0633\u0627\u0648\u064a' },
-      Divisor: { es: 'Divisor', ar: '\u0627\u0644\u0645\u0642\u0633\u0648\u0645 \u0639\u0644\u064a\u0647' },
-      'Fact family': { es: 'Familia de operaciones', ar: '\u0639\u0627\u0626\u0644\u0629 \u0627\u0644\u062d\u0642\u0627\u0626\u0642' },
-      Inverse: { es: 'Inverso', ar: '\u0639\u0643\u0633\u064a' },
+      Divide: { es: 'Dividir', pt: 'Dividir', fr: 'Diviser', ar: '\u0642\u0633\u0645\u0629', vi: 'Chia', zh: '\u9664', so: 'Qaybi', ht: 'Divize', sw: 'Gawanya', fa: '\u062a\u0642\u0633\u06cc\u0645 \u06a9\u0631\u062f\u0646', ln: 'Kokabola', rw: 'Kugabanya', rn: 'Kugabura', ps: '\u062a\u0642\u0633\u06cc\u0645 \u06a9\u0648\u0644' },
+      Quotient: { es: 'Cociente', pt: 'Quociente', fr: 'Quotient', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629', vi: 'Th\u01b0\u01a1ng', zh: '\u5546', so: 'Qaybta', ht: 'Kosyan', sw: 'Hisa', fa: '\u062e\u0627\u0631\u062c \u0642\u0633\u0645\u062a', ln: 'Mbano ya kokabola', rw: 'Ikigabanyo', rn: 'Ikigaburo', ps: '\u062e\u0627\u0631\u062c \u0642\u0633\u0645\u062a' },
+      'Share equally': { es: 'Repartir en partes iguales', pt: 'Repartir igualmente', fr: 'Partager \u00e9galement', ar: '\u0627\u0644\u062a\u0642\u0633\u064a\u0645 \u0628\u0627\u0644\u062a\u0633\u0627\u0648\u064a', vi: 'Chia \u0111\u1ec1u', zh: '\u5e73\u5747\u5206', so: 'U qaybi si siman', ht: 'Pataje egal', sw: 'Gawa sawa', fa: '\u062a\u0642\u0633\u06cc\u0645 \u0645\u0633\u0627\u0648\u06cc', ln: 'Kokabola ndenge moko', rw: 'Gusaranganya kimwe', rn: 'Gusaranganya neza', ps: '\u0645\u0633\u0627\u0648\u064a \u0648\u06d0\u0634\u0644' },
+      Divisor: { es: 'Divisor', pt: 'Divisor', fr: 'Diviseur', ar: '\u0627\u0644\u0645\u0642\u0633\u0648\u0645 \u0639\u0644\u064a\u0647', vi: 'S\u1ed1 chia', zh: '\u9664\u6570', so: 'Qaybiyaha', ht: 'Diviz\u00e8', sw: 'Kigawanyi', fa: '\u0645\u0642\u0633\u0648\u0645 \u0639\u0644\u06cc\u0647', ln: 'Mokaboli', rw: 'Ikigabanya', rn: 'Ikigabura', ps: '\u0645\u0642\u0633\u0648\u0645 \u0639\u0644\u06cc\u0647' },
+      'Fact family': { es: 'Familia de operaciones', pt: 'Fam\u00edlia de fatos', fr: 'Famille d\u2019op\u00e9rations', ar: '\u0639\u0627\u0626\u0644\u0629 \u0627\u0644\u062d\u0642\u0627\u0626\u0642', vi: 'Gia \u0111\u00ecnh ph\u00e9p t\u00ednh', zh: '\u7b97\u5f0f\u5bb6\u65cf', so: 'Qoyska xaqiiqooyinka', ht: 'Fanmi operasyon', sw: 'Familia ya hesabu', fa: '\u062e\u0627\u0646\u0648\u0627\u062f\u0647 \u0639\u062f\u062f\u06cc', ln: 'Libota ya mitango', rw: 'Umuryango w\u2019imibare', rn: 'Umuryango w\u2019ibiharuro', ps: '\u062f \u062d\u0642\u0627\u06cc\u0642\u0648 \u06a9\u0648\u0631\u0646\u06cd' },
+      Inverse: { es: 'Inverso', pt: 'Inverso', fr: 'Inverse', ar: '\u0639\u0643\u0633\u064a', vi: 'Ph\u00e9p t\u00ednh ng\u01b0\u1ee3c', zh: '\u9006\u8fd0\u7b97', so: 'Liddi', ht: 'Env\u00e8s', sw: 'Kinyume', fa: '\u0645\u0639\u06a9\u0648\u0633', ln: 'Na ngambo mosusu', rw: 'Ikinyuranyo', rn: 'Igihushane', ps: '\u0645\u0639\u06a9\u0648\u0633' },
     },
     own: {
-      Sum: { es: 'Suma', ar: '\u0645\u062c\u0645\u0648\u0639' },
-      Difference: { es: 'Diferencia', ar: '\u0627\u0644\u0641\u0631\u0642' },
-      Product: { es: 'Producto', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0636\u0631\u0628' },
-      Quotient: { es: 'Cociente', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629' },
-      Equation: { es: 'Ecuaci\u00f3n', ar: '\u0645\u0639\u0627\u062f\u0644\u0629' },
-      'Fact family': { es: 'Familia de operaciones', ar: '\u0639\u0627\u0626\u0644\u0629 \u0627\u0644\u062d\u0642\u0627\u0626\u0642' },
+      Sum: { es: 'Suma', pt: 'Soma', fr: 'Somme', ar: '\u0645\u062c\u0645\u0648\u0639', vi: 'T\u1ed5ng', zh: '\u548c', so: 'Wadarta', ht: 'S\u00f2m', sw: 'Jumla', fa: '\u062d\u0627\u0635\u0644 \u062c\u0645\u0639', ln: 'Mosangani', rw: 'Igiteranyo', rn: 'Igiteranyo', ps: '\u0645\u062c\u0645\u0648\u0639\u0647' },
+      Difference: { es: 'Diferencia', pt: 'Diferen\u00e7a', fr: 'Diff\u00e9rence', ar: '\u0627\u0644\u0641\u0631\u0642', vi: 'Hi\u1ec7u', zh: '\u5dee', so: 'Farqi', ht: 'Diferans', sw: 'Tofauti', fa: '\u062a\u0641\u0627\u0648\u062a', ln: 'Bokeseni', rw: 'Ikinyuranyo', rn: 'Itandukaniro', ps: '\u062a\u0648\u067e\u06cc\u0631' },
+      Product: { es: 'Producto', pt: 'Produto', fr: 'Produit', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0636\u0631\u0628', vi: 'T\u00edch', zh: '\u79ef', so: 'Natiijada isku-dhufashada', ht: 'Pwodwi', sw: 'Zao', fa: '\u062d\u0627\u0635\u0644 \u0636\u0631\u0628', ln: 'Mbano ya kobakisa', rw: 'Igikubwa', rn: 'Igikubwa', ps: '\u062d\u0627\u0635\u0644 \u0636\u0631\u0628' },
+      Quotient: { es: 'Cociente', pt: 'Quociente', fr: 'Quotient', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629', vi: 'Th\u01b0\u01a1ng', zh: '\u5546', so: 'Qaybta', ht: 'Kosyan', sw: 'Hisa', fa: '\u062e\u0627\u0631\u062c \u0642\u0633\u0645\u062a', ln: 'Mbano ya kokabola', rw: 'Ikigabanyo', rn: 'Ikigaburo', ps: '\u062e\u0627\u0631\u062c \u0642\u0633\u0645\u062a' },
+      Equation: { es: 'Ecuaci\u00f3n', pt: 'Equa\u00e7\u00e3o', fr: '\u00c9quation', ar: '\u0645\u0639\u0627\u062f\u0644\u0629', vi: 'Ph\u01b0\u01a1ng tr\u00ecnh', zh: '\u65b9\u7a0b', so: 'Isla\u2019eg', ht: 'Ekwasyon', sw: 'Mlinganyo', fa: '\u0645\u0639\u0627\u062f\u0644\u0647', ln: 'Bokokani', rw: 'Ingano', rn: 'Ubungane', ps: '\u0645\u0639\u0627\u062f\u0644\u0647' },
+      'Fact family': { es: 'Familia de operaciones', pt: 'Fam\u00edlia de fatos', fr: 'Famille d\u2019op\u00e9rations', ar: '\u0639\u0627\u0626\u0644\u0629 \u0627\u0644\u062d\u0642\u0627\u0626\u0642', vi: 'Gia \u0111\u00ecnh ph\u00e9p t\u00ednh', zh: '\u7b97\u5f0f\u5bb6\u65cf', so: 'Qoyska xaqiiqooyinka', ht: 'Fanmi operasyon', sw: 'Familia ya hesabu', fa: '\u062e\u0627\u0646\u0648\u0627\u062f\u0647 \u0639\u062f\u062f\u06cc', ln: 'Libota ya mitango', rw: 'Umuryango w\u2019imibare', rn: 'Umuryango w\u2019ibiharuro', ps: '\u062f \u062d\u0642\u0627\u06cc\u0642\u0648 \u06a9\u0648\u0631\u0646\u06cd' },
     },
   };
   function activeMathStarterGlossary() {
@@ -892,7 +1323,15 @@
     { code: 'ln', label: 'Lingala (Ling\u00e1la)' },
     { code: 'rw', label: 'Kinyarwanda (Ikinyarwanda)' },
     { code: 'rn', label: 'Kirundi (Ikirundi)' },
-    { code: 'ps', label: 'Pashto (\u067e\u069a\u062a\u0648)' }
+    { code: 'ps', label: 'Pashto (\u067e\u069a\u062a\u0648)' },
+    { code: 'uk', label: 'Ukrainian (\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430)' },
+    { code: 'ru', label: 'Russian (\u0420\u0443\u0441\u0441\u043a\u0438\u0439)' },
+    { code: 'hi', label: 'Hindi (\u0939\u093f\u0928\u094d\u0926\u0940)' },
+    { code: 'bn', label: 'Bengali (\u09ac\u09be\u0982\u09b2\u09be)' },
+    { code: 'ur', label: 'Urdu (\u0627\u0631\u062f\u0648)' },
+    { code: 'ne', label: 'Nepali (\u0928\u0947\u092a\u093e\u0932\u0940)' },
+    { code: 'ko', label: 'Korean (\ud55c\uad6d\uc5b4)' },
+    { code: 'tl', label: 'Tagalog / Filipino (Tagalog)' }
   ];
   function syncStationBilingualUi() {
     var box = $('f-station-mode');
@@ -987,9 +1426,11 @@
   // ---------------------------------------------------------------------------
   // What this page keeps: the last choices, in this browser only
   // ---------------------------------------------------------------------------
+  var drafts = null;
   function remember() {
+    if (drafts) return drafts.saveLocal();
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, known: state.known, title: state.title, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), wsReflection: !!state.wsReflection, teachMissed: state.teachMissed !== false, repeatMissed: !!state.repeatMissed }));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, factFamily: !!state.factFamily, allowExtended: !!state.allowExtended, readAloud: !!state.readAloud, includeWordProblems: !!state.includeWordProblems, includeStrategyHints: !!state.includeStrategyHints, known: state.known, title: state.title, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), wsReflection: !!state.wsReflection, teachMissed: state.teachMissed !== false, repeatMissed: !!state.repeatMissed, deviceVoice: !!state.deviceVoice }));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
@@ -998,11 +1439,12 @@
     var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
     try {
       if (!window.localStorage || typeof window.localStorage.getItem !== 'function') return empty;
-      var raw = window.localStorage.getItem(SHARED_UDL_KEY);
+      var _h = window.AlloPacketStudioHelpers;
+      var raw = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, SHARED_UDL_KEY, null) : window.localStorage.getItem(SHARED_UDL_KEY);
       if (!raw) return empty;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(raw, { fallback: null })
+        : JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
@@ -1013,7 +1455,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: frm,
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : ''
+        bilingualLang: /^(?:es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(bi) ? bi : ''
       };
     } catch (_) {
       return empty;
@@ -1043,9 +1485,11 @@
   function recall() {
     var fresh = defaults(), saved = null;
     try {
-      saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || 'null', function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var _h = window.AlloPacketStudioHelpers;
+      var rawSaved = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, STORE_KEY, null) : window.localStorage.getItem(STORE_KEY);
+      saved = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(rawSaved || 'null', { fallback: null })
+        : JSON.parse(rawSaved || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (_) { saved = null; }
     if (!saved || saved.v !== 1) {
       hadSavedMakerState = false;
@@ -1064,16 +1508,25 @@
     if (typeof saved.title === 'string') fresh.title = saved.title.slice(0, 80);
     if (METHOD_IDS.indexOf(saved.method) >= 0) fresh.method = saved.method;
     fresh.recallFirst = !!saved.recallFirst;
+    fresh.factFamily = saved.factFamily === true;
+    fresh.allowExtended = saved.allowExtended === true;
+    fresh.readAloud = saved.readAloud === true;
+    fresh.includeWordProblems = saved.includeWordProblems === true;
+    fresh.includeStrategyHints = saved.includeStrategyHints === true;
     fresh.stationMode = saved.stationMode === true;
     fresh.wsReflection = saved.wsReflection === true;
     if (saved.teachMissed === false) fresh.teachMissed = false;
     if (saved.repeatMissed === true) fresh.repeatMissed = true;
+    if (saved.deviceVoice === true) fresh.deviceVoice = true;
     if (Array.isArray(saved.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(saved.homeLanguages);
     if (saved.bilingualGlossary && typeof saved.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(saved.bilingualGlossary);
+  function isValidKnownKey(k) {
+    return typeof k === 'string' && (/^(add|sub|mul|div):\d{1,3}:\d{1,3}$/.test(k) || /^ext:.{1,45}=.{1,24}$/.test(k));
+  }
     if (saved.known && typeof saved.known === 'object' && !Array.isArray(saved.known)) {
       Object.keys(saved.known).forEach(function (source) {
         var keys = saved.known[source];
-        if ((source === OWN || setRow(source)) && Array.isArray(keys)) fresh.known[source] = keys.filter(function (k) { return typeof k === 'string' && /^(add|sub|mul|div):\d{1,3}:\d{1,3}$/.test(k); }).slice(0, 60);
+        if ((source === OWN || setRow(source)) && Array.isArray(keys)) fresh.known[source] = keys.filter(isValidKnownKey).slice(0, 60);
       });
     }
     return fresh;
@@ -1141,10 +1594,10 @@
   function typedParts() { return String(state.facts || '').replace(/^\uFEFF/, '').split(/[,;\n]+/).map(function (part) { return part.trim(); }).filter(Boolean); }
   function reason(error) { return capital(said(error).replace(/^Fact [^:]*: /, '').replace(/^".*" is not a fact\./, 'This is not a fact.')); }
   function checkPart(part, seen) {
-    var parsed;
-    // A number with a decimal point ("2.5 + 1") is a fact, with a number this practice does not take.
-    if (/\d\.\d|(?:^|[^\d])\.\d/.test(part)) return { text: part, ok: false, says: 'Whole numbers only.' };
-    try { parsed = builder.parseFacts(part); } catch (error) { return { text: part, ok: false, says: reason(error) }; }
+    var parsed, allowExt = !!(state && state.allowExtended);
+    // A number with a decimal point ("2.5 + 1") is a fact, with a number this practice does not take unless extended mode is enabled.
+    if (!allowExt && /\d\.\d|(?:^|[^\d])\.\d/.test(part)) return { text: part, ok: false, says: 'Whole numbers only.' };
+    try { parsed = builder.parseFacts(part, { allowExtended: allowExt }); } catch (error) { return { text: part, ok: false, says: reason(error) }; }
     if (parsed.length !== 1) return { text: part, ok: false, says: 'This is not a fact.' };
     var f = parsed[0], key = builder.factKey(f), written;
     try { written = builder.factWord(f, loader); } catch (error) { return { text: part, ok: false, says: reason(error) }; }
@@ -1170,10 +1623,11 @@
   function inspectQuickFact(raw) {
     var text = String(raw || '').trim();
     if (!text) return null;
-    if (/\d\.\d|(?:^|[^\d])\.\d/.test(text)) return { ok: false, says: 'Whole numbers only.' };
+    var allowExt = !!(state && state.allowExtended);
+    if (!allowExt && /\d\.\d|(?:^|[^\d])\.\d/.test(text)) return { ok: false, says: 'Whole numbers only.' };
     var parsed;
-    try { parsed = builder.parseFacts(text); } catch (error) { return { ok: false, says: reason(error) }; }
-    if (!parsed || !parsed.length) return { ok: false, says: 'Type a fact like 7 x 8 or 9 + 6.' };
+    try { parsed = builder.parseFacts(text, { allowExtended: allowExt }); } catch (error) { return { ok: false, says: reason(error) }; }
+    if (!parsed || !parsed.length) return { ok: false, says: allowExt ? 'Type a fact like 7 x 8, -6 + 9, 1/2 + 1/4, or 3x = 24.' : 'Type a fact like 7 x 8 or 9 + 6.' };
     if (parsed.length > 1) return { ok: true, multi: true, rawList: text, count: parsed.length };
     var f = parsed[0], key = builder.factKey(f), written;
     try { written = builder.factWord(f, loader); } catch (error) { return { ok: false, says: reason(error) }; }
@@ -1189,6 +1643,13 @@
       turnFact: hasTurn ? turn : null,
       turnWord: hasTurn ? word(turn) : '',
     };
+  }
+  function syncQuickFactPlaceholder() {
+    var inp = $('mp-quick-fact');
+    if (!inp) return;
+    inp.placeholder = state && state.allowExtended
+      ? 'Quick add a fact, e.g. -6 + 9, 1/2 + 1/4, or 3x = 24 (press Enter)'
+      : 'Quick add a fact, e.g. 7 x 8 (press Enter)';
   }
   function appendQuickFacts(rawText, includeTurnaround) {
     var incomingParts = String(rawText || '').replace(/^\uFEFF/, '').split(/[,;\n]+/).map(function (p) { return p.trim(); }).filter(Boolean);
@@ -1332,6 +1793,11 @@
     if (sets) { drawSets(); drawSetResult(); } else show('set-result', false);
     if (state.kind === OWN) {
       if ($('f-facts').value !== state.facts) $('f-facts').value = state.facts;
+      if ($('f-allow-extended')) {
+        $('f-allow-extended').checked = !!state.allowExtended;
+        if ($('f-allow-extended').parentNode) $('f-allow-extended').parentNode.classList.toggle('is-on', !!state.allowExtended);
+      }
+      syncQuickFactPlaceholder();
       drawOwn();
     }
   }
@@ -1350,7 +1816,7 @@
     return pick.set ? builder.knownByOrder(pick.set.id) : [];
   }
   function planNow(pick, mode) {
-    var input = { mode: mode, recallFirst: !!state.recallFirst, known: knownNow(pick) };
+    var input = { mode: mode, recallFirst: !!state.recallFirst, factFamily: !!state.factFamily, allowExtended: !!state.allowExtended, known: knownNow(pick) };
     if (pick.set) input.factSet = pick.set.id; else input.facts = pick.facts;
     return builder.planMathPractice(input);
   }
@@ -1429,7 +1895,15 @@
   function showMathHelp() {
     setText('math-help-now', (state.recallFirst ? 'Answer from memory' : 'Study first')
       + (state.teachMissed === false ? ' · Extra help off' : ' · Teach after a miss')
-      + (state.repeatMissed ? ' · Repeat missed at end' : ''));
+      + (state.repeatMissed ? ' · Repeat missed at end' : '')
+      + (state.factFamily ? ' · Fact families' : '')
+      + (state.readAloud ? ' · Hear problem' : '')
+      + (state.deviceVoice ? ' · Read aloud' : '')
+      + (state.includeWordProblems ? ' · Word stories' : '')
+      + (state.includeStrategyHints ? ' · Strategy hints' : ''));
+    setText('size-note', (state.readAloud || state.deviceVoice)
+      ? 'About 260 KB. The file works offline and reads each problem aloud using the device voice.'
+      : 'About 260 KB. The file works offline and has no sound.');
   }
   function drawStep2() {
     var pick = chosen();
@@ -1446,6 +1920,11 @@
     syncRadios('recall', state.recallFirst ? 'memory' : 'study');
     if ($('f-teach-missed')) $('f-teach-missed').checked = state.teachMissed !== false;
     if ($('f-repeat-missed')) $('f-repeat-missed').checked = !!state.repeatMissed;
+    if ($('f-fact-family')) $('f-fact-family').checked = !!state.factFamily;
+    if ($('f-read-aloud')) $('f-read-aloud').checked = !!state.readAloud;
+    if ($('f-word-problems')) $('f-word-problems').checked = !!state.includeWordProblems;
+    if ($('f-strategy-hints')) $('f-strategy-hints').checked = !!state.includeStrategyHints;
+    if ($('mp-device-voice')) $('mp-device-voice').checked = !!state.deviceVoice;
     drawKnown();
   }
   function stopAtStep2() {
@@ -1502,6 +1981,123 @@
     show('save', false);
     show('after-save', false);
     show('build-problem', false);
+    syncCopyProblemSetUi(false);
+  }
+  function copyMathTextSafe(text, onOk, onFail) {
+    var payload = String(text == null ? '' : text);
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.copyTextSafe === 'function') {
+      _h.copyTextSafe(payload, doc, window, { onOk: onOk, onFail: onFail });
+      return;
+    }
+    var runFb = function () {
+      var ok = false;
+      var ta = null;
+      var prev = doc && doc.activeElement ? doc.activeElement : null;
+      try {
+        if (doc && doc.body && typeof doc.execCommand === 'function') {
+          ta = doc.createElement('textarea');
+          ta.value = payload;
+          ta.readOnly = true;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.tabIndex = -1;
+          ta.className = 'sr-only';
+          doc.body.appendChild(ta);
+          if (typeof ta.focus === 'function') ta.focus();
+          if (typeof ta.select === 'function') ta.select();
+          if (typeof ta.setSelectionRange === 'function') {
+            try { ta.setSelectionRange(0, ta.value.length); } catch (_) {}
+          }
+          ok = !!doc.execCommand('copy');
+        }
+      } catch (_) {
+        ok = false;
+      } finally {
+        if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} }
+        if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+      }
+      if (ok) { if (typeof onOk === 'function') onOk(); }
+      else if (typeof onFail === 'function') onFail();
+    };
+    try {
+      var clip = window.navigator && window.navigator.clipboard;
+      if (clip && typeof clip.writeText === 'function') {
+        var p = clip.writeText(payload);
+        if (p && typeof p.then === 'function') {
+          p.then(function () { if (typeof onOk === 'function') onOk(); }, runFb);
+          return;
+        }
+      }
+    } catch (_) {}
+    runFb();
+  }
+  function buildProblemSetText() {
+    var title = (built && built.title) || String(state.title || '').trim() || titleFallback() || 'Math Fact Practice';
+    var prompts = [];
+    if (built && built.plan && Array.isArray(built.plan.cards) && built.plan.cards.length) {
+      prompts = built.plan.cards.map(function (c) { return builder.factWord(c.fact, loader).word; });
+    } else {
+      var pick = chosen();
+      if (pick && Array.isArray(pick.facts) && pick.facts.length) {
+        prompts = pick.facts.map(word);
+      }
+    }
+    if (!prompts.length) return { text: '', count: 0 };
+    var lines = [
+      title,
+      'Name: ________________________    Date: ____________',
+      '',
+    ];
+    prompts.forEach(function (expr, idx) {
+      var text = String(expr || '');
+      lines.push((idx + 1) + '. ' + (text.indexOf('=') >= 0 ? text : (text + ' = ____')));
+    });
+    return { text: lines.join('\n'), count: prompts.length };
+  }
+  var copyProblemsResetTimer = 0;
+  function mountCopyProblemSetButton() {
+    var box = $('summary');
+    if (!box || $('mp-copy-problems')) return;
+    var row = el('p', 'row');
+    row.id = 'mp-copy-problems-row';
+    row.hidden = true;
+    var btn = el('button', 'btn btn-small', 'Copy problem set');
+    btn.type = 'button';
+    btn.id = 'mp-copy-problems';
+    btn.setAttribute('data-math-practice-copy', 'true');
+    var status = el('span', 'hint', '');
+    status.id = 'mp-copy-problems-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    btn.addEventListener('click', function () {
+      var payload = buildProblemSetText();
+      if (!payload.text) {
+        status.textContent = 'Choose math facts first to copy a problem set.';
+        return;
+      }
+      copyMathTextSafe(payload.text, function () {
+        btn.textContent = 'Copied problem set';
+        status.textContent = 'Copied ' + count(payload.count, 'practice problem') + ' (prompts only, no answers).';
+        clearTimeout(copyProblemsResetTimer);
+        copyProblemsResetTimer = setTimeout(function () { btn.textContent = 'Copy problem set'; }, 2000);
+      }, function () {
+        status.textContent = 'Could not copy the problem set on this browser.';
+      });
+    });
+    row.appendChild(btn);
+    row.appendChild(status);
+    box.appendChild(row);
+  }
+  function syncCopyProblemSetUi(ready) {
+    clearTimeout(copyProblemsResetTimer);
+    copyProblemsResetTimer = 0;
+    var btn = $('mp-copy-problems');
+    if (btn) btn.textContent = 'Copy problem set';
+    var row = $('mp-copy-problems-row');
+    var status = $('mp-copy-problems-status');
+    if (status) status.textContent = '';
+    if (row) row.hidden = !ready;
   }
   function making(text) { show('making', true); setText('making-line', text); }
   function problem(text) {
@@ -1519,15 +2115,17 @@
   function planSpec(pick, mode) {
     var omitKeys = Object.keys(previewOmit);
     var recallFirst = !!state.recallFirst;
+    var factFamily = !!state.factFamily;
+    var allowExtended = !!state.allowExtended;
     if (!omitKeys.length) {
-      var plain = { mode: mode, recallFirst: recallFirst, known: knownNow(pick) };
+      var plain = { mode: mode, recallFirst: recallFirst, factFamily: factFamily, allowExtended: allowExtended, known: knownNow(pick) };
       if (pick.set) plain.factSet = pick.set.id; else plain.facts = pick.facts;
       return { input: plain, edited: false, facts: pick.facts };
     }
     var sourceFacts = pick.facts;
     if (pick.set && mode === 'ccc') {
       try {
-        var basePlan = builder.planMathPractice({ mode: mode, recallFirst: recallFirst, factSet: pick.set.id });
+        var basePlan = builder.planMathPractice({ mode: mode, recallFirst: recallFirst, factFamily: factFamily, factSet: pick.set.id });
         if (basePlan && Array.isArray(basePlan.cards) && basePlan.cards.length) {
           sourceFacts = basePlan.cards.map(function (c) { return c.fact; });
         }
@@ -1549,7 +2147,7 @@
         });
       } catch (_) {}
     }
-    return { input: { mode: mode, recallFirst: recallFirst, facts: keptFacts, known: knownKeys }, edited: true, facts: keptFacts };
+    return { input: { mode: mode, recallFirst: recallFirst, factFamily: factFamily, allowExtended: allowExtended, facts: keptFacts, known: knownKeys }, edited: true, facts: keptFacts };
   }
   function make() {
     clearTimeout(buildTimer);
@@ -1564,10 +2162,17 @@
       if (spec.edited && !state.title && pick.set) input.title = titleFallback();
       // 2026-12-07: "After a miss, teach the fact" (on unless the teacher turned it off).
       if (state.teachMissed === false) input.teachMissed = false;
+      if (state.includeWordProblems) input.includeWordProblems = true;
+      if (state.includeStrategyHints) input.includeStrategyHints = true;
+      if (state.deviceVoice === true) input.deviceVoice = true;
       lesson = builder.lessonFromMathPractice(input);
       var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
       var pktOpts = { lesson: lesson, loader: activeLoader, title: state.title };
       if (state.repeatMissed) pktOpts.repeatMissed = true;
+      if (state.readAloud) pktOpts.readAloud = true;
+      if (state.includeWordProblems) pktOpts.includeWordProblems = true;
+      if (state.includeStrategyHints) pktOpts.includeStrategyHints = true;
+      if (state.deviceVoice === true) pktOpts.deviceVoice = true;
       if (state.stationMode) pktOpts.stationMode = true;
       var homeLangs = cleanHomeLanguages(state.homeLanguages);
       if (homeLangs.length) pktOpts.homeLanguages = homeLangs;
@@ -1694,6 +2299,27 @@
       });
     }
   }
+  function syncMathStoryTrailLink(factList, titleStr) {
+    var tryEl = $('try');
+    if (!tryEl || !tryEl.parentNode) return;
+    var link = $('mp-story-trail-link');
+    var clean = Array.isArray(factList) ? factList.filter(Boolean).slice(0, 24) : [];
+    if (!clean.length) {
+      if (link) link.hidden = true;
+      return;
+    }
+    if (!link) {
+      link = el('a', 'btn', 'Open in Story Trail');
+      link.id = 'mp-story-trail-link';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('data-mp-story-trail', '1');
+      if (tryEl.nextSibling) tryEl.parentNode.insertBefore(link, tryEl.nextSibling);
+      else tryEl.parentNode.appendChild(link);
+    }
+    link.href = 'packets-story-trail.html#subject=math&title=' + encodeURIComponent(String(titleStr || 'Math Fact Practice').slice(0, 64)) + '&words=' + encodeURIComponent(clean.join(','));
+    link.hidden = false;
+  }
   function applySingleCodeName() {
     if (!built || !built.baseHtml) return;
     var single = activeSingleCode();
@@ -1757,7 +2383,8 @@
     }
     rows.push(['Feedback', 'Right or wrong after every answer. After a wrong answer the file shows the answer, the student types it while looking, and then answers again from memory. Up to 3 tries from memory on each card.']);
     rows.push(['After 3 misses', result.lesson.teachFacts ? 'The file shows the fact with its answer and a line that counts it out. Nothing is asked on that card.' : 'No teaching card.']);
-    if (result.lesson.repeatMissed) rows.push(['At the end', 'Any fact missed on all 3 tries comes back once more so you can see if teaching held.']);
+    if (result.lesson.repeatMissed) rows.push(['At the end', 'Each card missed on the first try comes back once with the answer covered.']);
+    if (result.lesson.deviceVoice) rows.push(['Read aloud', 'On, using only a voice built into the student\'s device.']);
     rows.push(['Clock', 'None.']);
     rows.push(['Title', result.lesson.title]);
     // Keep the set number on downloads without changing the scored lesson ID.
@@ -1773,14 +2400,41 @@
     show('view-di-script', true);
     if ($('teach-facts-live')) {
       var liveFactList = activeFacts.slice(0, 12).map(word);
+      syncMathStoryTrailLink(activeFacts.slice(0, 24).map(word), result.lesson.title || 'Math Fact Practice');
       $('teach-facts-live').href = liveFactList.length
         ? ('packets-math-teach.html#rehearse=' + encodeURIComponent(liveFactList.join(',')) + (state.learner ? ('&learner=' + encodeURIComponent(state.learner)) : ''))
         : 'packets-math-teach.html';
       show('teach-facts-live', true);
       var hasMulDiv = activeFacts.some(function (f) { return f && (f.op === 'mul' || f.op === 'div'); });
-      var compHref = (hasMulDiv ? 'packets-area-model-teach.html' : 'packets-number-line-teach.html')
-        + (state.learner ? ('#learners=' + encodeURIComponent(state.learner)) : '');
+      var extKinds = activeFacts.map(function (f) {
+        return f && f.allowExtended ? classifyExtendedWorksheetFact(f.word, f.answer, true) : '';
+      }).filter(Boolean);
+      var compPage = hasMulDiv ? 'packets-area-model-teach.html' : 'packets-number-line-teach.html';
       var compLabel = hasMulDiv ? 'Model arrays live' : 'Model on number line live';
+      var lbVisKey = hasMulDiv ? 'area_model' : 'number_line';
+      if (extKinds.indexOf('equation') >= 0) {
+        compPage = 'packets-balance-teach.html';
+        compLabel = 'Model equations on balance scale live';
+        lbVisKey = 'balance_scale';
+      } else if (extKinds.indexOf('fraction') >= 0) {
+        compPage = 'packets-fraction-teach.html';
+        compLabel = 'Model fractions live';
+        lbVisKey = 'fraction_compare';
+      } else if (extKinds.indexOf('signed') >= 0) {
+        compPage = 'packets-number-line-teach.html';
+        compLabel = 'Model integers on number line live';
+        lbVisKey = 'number_line';
+      } else if (extKinds.indexOf('decimal') >= 0) {
+        compPage = 'packets-place-value-teach.html';
+        compLabel = 'Model place value live';
+        lbVisKey = 'place_value';
+      }
+      var compHashParts = [];
+      if (state.learner) compHashParts.push('learners=' + encodeURIComponent(state.learner));
+      if (liveFactList.length && compPage !== 'packets-fraction-teach.html') {
+        compHashParts.push('problems=' + encodeURIComponent(liveFactList.slice(0, 8).join('\n')));
+      }
+      var compHref = compPage + (compHashParts.length ? ('#' + compHashParts.join('&')) : '');
       var compLink = $('teach-visual-companion');
       if (!compLink && $('teach-facts-live').parentNode) {
         compLink = doc.createElement('a');
@@ -1809,7 +2463,6 @@
         lbAfter.parentNode.insertBefore(lbLink, lbAfter.nextSibling);
       }
       if (lbLink) {
-        var lbVisKey = hasMulDiv ? 'area_model' : 'number_line';
         var lbTitle = String(state.title || 'Math Facts Live Block').replace(/\|/g, '-').slice(0, 90);
         var lbSteps = [
           '5 | Concrete Visual Model | ' + lbVisKey + ' | Model strategy visually before fluency',
@@ -1827,6 +2480,7 @@
     show('paper-choices', true);
     show('math-ws-options', true);
     show('save', true);
+    syncCopyProblemSetUi(true);
     try { drawPaper(result, plan); } catch (_) { clearPaper(); }
     setText('making-said', 'The file is ready: ' + count(cards, 'card') + ', ' + fileSize(built.bytes) + '.');
     drawBatch();
@@ -1856,13 +2510,31 @@
   function drawPaper(result, plan) {
     var host = $('paper');
     if (!host || !plan || !Array.isArray(plan.cards) || !plan.cards.length) { clearPaper(); return; }
+    var pOpts = mathWorksheetOpts();
+    var fontEntry = resolveWsFont(pOpts.fontFamily);
     var title = (result && result.lesson && result.lesson.title) || 'Math fact practice';
-    var items = plan.cards.map(function (c) { return builder.factWord(c.fact, loader); });
+    var addPaperStories = !!(state && state.includeWordProblems && builder && typeof builder.buildContextualWordProblem === 'function');
+    var baseItems = plan.cards.map(function (c, idx) {
+      var fw = builder.factWord(c.fact, loader);
+      if (addPaperStories) {
+        var st = builder.buildContextualWordProblem(c.fact, 'paper:' + idx);
+        if (st) fw = Object.assign({}, fw, { wordStory: st });
+      }
+      return fw;
+    });
+    var items = pOpts.form !== 'A' ? shuffleFactsForForm(baseItems, pOpts.form, title) : baseItems;
     host.textContent = '';
+    host.setAttribute('data-density', pOpts.density);
+    host.setAttribute('data-page-size', pOpts.pageSize);
+    host.setAttribute('data-font', fontEntry.key);
+    host.setAttribute('data-form', pOpts.form);
+    host.style.fontFamily = fontEntry.stack;
+    host.style.letterSpacing = fontEntry.letterSpacing;
+    host.style.wordSpacing = fontEntry.wordSpacing;
 
     var sheet = el('section', 'paper-sheet');
     sheet.setAttribute('aria-label', 'Practice sheet');
-    sheet.appendChild(el('h2', 'paper-title', title));
+    sheet.appendChild(el('h2', 'paper-title', title + (pOpts.form !== 'A' ? (' (Form ' + pOpts.form + ')') : '')));
     var who = el('div', 'paper-who');
     who.appendChild(paperField('Name', false));
     who.appendChild(paperField('Date', true));
@@ -1871,8 +2543,30 @@
     sheet.appendChild(el('p', 'paper-how', recallSheet
       ? '1. Read each fact and write the answer from memory. 2. Compare your answers with the teacher answer key on the separate sheet. 3. Write any missed fact once on the right.'
       : '1. Look at the fact on the left and say it to yourself. 2. Fold or cover the left column. 3. Write the answer from memory in the middle column. 4. Uncover and compare. If it does not match, write the whole fact once on the right.'));
+    var sbPaper = window.AlloPacketStationBilingual || window.AlloStationBilingual || null;
+    var paperLangs = cleanHomeLanguages(state && state.homeLanguages);
+    if (paperLangs.length && sbPaper && sbPaper.LANGUAGES) {
+      paperLangs.forEach(function (code) {
+        var pack = sbPaper.LANGUAGES[code];
+        var s = pack && pack.strings;
+        var biText = (s && s.intro_practice) || (s && s.intro) || '';
+        if (!biText) return;
+        var box = el('div', 'paper-bilingual-box');
+        box.setAttribute('lang', code);
+        box.setAttribute('dir', (pack && pack.dir === 'rtl') ? 'rtl' : 'ltr');
+        box.setAttribute('data-bilingual-lang', code);
+        box.style.margin = '4px 0 6px';
+        box.style.padding = '5px 8px';
+        box.style.border = '1.5px solid #000000';
+        box.style.color = '#000000';
+        box.style.background = '#ffffff';
+        box.appendChild(el('p', 'paper-bilingual-head', (s && s.directions_heading) || (pack && pack.name) || code));
+        box.appendChild(el('p', 'paper-bilingual-text', biText));
+        sheet.appendChild(box);
+      });
+    }
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperGlossaryCard === 'function') {
-      var mpGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(doc, cleanGlossaryObj(state && state.bilingualGlossary), { homeLanguages: cleanHomeLanguages(state && state.homeLanguages) });
+      var mpGlossCard = window.AlloPacketHandoff.renderPaperGlossaryCard(doc, cleanGlossaryObj(state && state.bilingualGlossary), { homeLanguages: paperLangs });
       if (mpGlossCard) sheet.appendChild(mpGlossCard);
     }
 
@@ -1892,11 +2586,21 @@
     var tbody = el('tbody');
     items.forEach(function (it, idx) {
       var tr = el('tr');
+      var hasEq = String(it.word || '').indexOf('=') >= 0;
       tr.appendChild(el('td', 'pc-n', String(idx + 1) + '.'));
-      if (!recallSheet) tr.appendChild(el('td', 'pc-look', it.word + ' = ' + it.answer));
+      if (!recallSheet) {
+        var lookCell = el('td', 'pc-look');
+        appendFormattedMathDom(lookCell, hasEq ? (it.word + ' (' + it.answer + ')') : (it.word + ' = ' + it.answer));
+        tr.appendChild(lookCell);
+      }
       var tryCell = el('td', 'pc-try');
-      tryCell.appendChild(doc.createTextNode(it.word + ' ='));
+      appendFormattedMathDom(tryCell, hasEq ? (it.word + '  Answer:') : (it.word + ' ='));
       tryCell.appendChild(el('span', 'paper-blank'));
+      if (it.wordStory) {
+        var storyDiv = el('div', 'paper-story', it.wordStory);
+        storyDiv.setAttribute('data-mp-word-story', '1');
+        tryCell.appendChild(storyDiv);
+      }
       tr.appendChild(tryCell);
       var fixCell = el('td', 'pc-fix');
       fixCell.appendChild(el('span', 'paper-blank paper-blank-wide'));
@@ -1929,23 +2633,30 @@
     }
     host.appendChild(sheet);
 
-    var teacher = el('section', 'paper-teacher');
-    teacher.setAttribute('aria-label', 'Answer key');
-    teacher.appendChild(el('h2', 'paper-title', title + ' \u2014 Answer key'));
-    teacher.appendChild(el('p', 'paper-keep', 'For the teacher. Keep this sheet apart from the student copy.'));
-    if (plan.mode === 'rehearsal') {
-      teacher.appendChild(el('p', 'paper-meta', 'New ' + (plan.newFacts.length === 1 ? 'fact' : 'facts') + ': ' + listed(plan.newFacts.map(word)) + '. Known facts: ' + listed(plan.knownFacts.map(word)) + '.'));
+    if (pOpts.includeAnswerKey) {
+      var teacher = el('section', 'paper-teacher');
+      teacher.setAttribute('aria-label', 'Answer key');
+      teacher.appendChild(el('h2', 'paper-title', title + (pOpts.form !== 'A' ? (' (Form ' + pOpts.form + ')') : '') + ' \u2014 Answer key'));
+      teacher.appendChild(el('p', 'paper-keep', 'For the teacher. Keep this sheet apart from the student copy.'));
+      if (plan.mode === 'rehearsal') {
+        teacher.appendChild(el('p', 'paper-meta', 'New ' + (plan.newFacts.length === 1 ? 'fact' : 'facts') + ': ' + listed(plan.newFacts.map(word)) + '. Known facts: ' + listed(plan.knownFacts.map(word)) + '.'));
+      }
+      var keyList = el('ol', items.length > 20 ? 'paper-key key-cols-3' : 'paper-key');
+      items.forEach(function (it, idx) {
+        var li = el('li');
+        var hasEqKey = String(it.word || '').indexOf('=') >= 0;
+        li.appendChild(el('span', 'kn', String(idx + 1) + '.'));
+        var kw = el('span', 'kw');
+        appendFormattedMathDom(kw, it.word);
+        li.appendChild(kw);
+        var ka = el('span', 'ka');
+        appendFormattedMathDom(ka, hasEqKey ? ('(Answer: ' + it.answer + ')') : ('= ' + it.answer));
+        li.appendChild(ka);
+        keyList.appendChild(li);
+      });
+      teacher.appendChild(keyList);
+      host.appendChild(teacher);
     }
-    var keyList = el('ol', items.length > 20 ? 'paper-key key-cols-3' : 'paper-key');
-    items.forEach(function (it, idx) {
-      var li = el('li');
-      li.appendChild(el('span', 'kn', String(idx + 1) + '.'));
-      li.appendChild(el('span', 'kw', it.word));
-      li.appendChild(el('span', 'ka', '= ' + it.answer));
-      keyList.appendChild(li);
-    });
-    teacher.appendChild(keyList);
-    host.appendChild(teacher);
 
     if (doc.body) doc.body.classList.add('paper-on');
     paperOn = true;
@@ -1967,9 +2678,16 @@
   }
   function worksheetFactsFromBuilt() {
     if (!built || !built.plan || !Array.isArray(built.plan.cards)) return [];
-    return built.plan.cards.map(function (c) {
+    var addStories = !!(state && state.includeWordProblems && builder && typeof builder.buildContextualWordProblem === 'function');
+    return built.plan.cards.map(function (c, idx) {
       var fw = builder.factWord(c.fact, loader);
-      return { a: c.fact.a, b: c.fact.b, op: c.fact.op, word: fw.word, answer: fw.answer };
+      var out = { a: c.fact.a, b: c.fact.b, op: c.fact.op, word: fw.word, answer: fw.answer };
+      if (c.fact && c.fact.allowExtended) out.allowExtended = true;
+      if (addStories) {
+        var st = builder.buildContextualWordProblem(c.fact, 'ws:' + idx);
+        if (st) out.wordStory = st;
+      }
+      return out;
     });
   }
   function downloadBlobWithRevoke(blob, filename) {
@@ -2091,15 +2809,17 @@
     var ps = $('f-ws-page-size') ? $('f-ws-page-size').value : 'letter';
     var frm = $('f-ws-form') ? $('f-ws-form').value : 'A';
     var keyBox = $('f-ws-key');
+    var stepsBox = $('f-ws-worked-steps');
     var refBox = $('f-ws-reflection');
     return {
       scaffolded: sup !== 'independent',
       layout: lay === 'vertical' ? 'vertical' : 'horizontal',
-      density: (den === 'primary' || den === 'compact') ? den : 'standard',
+      density: (den === 'primary' || den === 'compact' || den === 'large_print') ? den : 'standard',
       fontFamily: fnt || 'arial',
       pageSize: ps === 'a4' ? 'a4' : 'letter',
       form: resolveWsForm(frm),
       includeAnswerKey: keyBox ? !!keyBox.checked : true,
+      includeWorkedSteps: stepsBox ? !!stepsBox.checked : true,
       selfReflection: refBox ? !!refBox.checked : !!(state && state.wsReflection),
     };
   }
@@ -2187,6 +2907,10 @@
   function worksheetFactsWithAids(rawFacts, withAids) {
     return (Array.isArray(rawFacts) ? rawFacts : []).map(function (f) {
       var clone = Object.assign({}, f);
+      if (clone.wordStory && !clone.prompt) {
+        var exprLabel = clone.word || (clone.a != null && clone.b != null && clone.op ? (clone.a + ' ' + opSymbol(clone.op) + ' ' + clone.b) : '');
+        clone.prompt = clone.wordStory + (exprLabel ? ('  (' + exprLabel + ' = ____)') : '');
+      }
       if (withAids) {
         var norm = normalizeWorksheetFact(clone);
         if (norm) {
@@ -2230,6 +2954,8 @@
       if (a + b === 10) return 'Make 10 pair: fill a ten-frame.';
       if (Math.abs(a - b) === 1) { var sm = Math.min(a, b); return 'Near double: ' + sm + ' + ' + sm + ' = ' + (sm * 2) + ', plus 1 = ' + n + '.'; }
       if (a + b > 10 && a < 10 && b < 10) { var hi = Math.max(a, b), lo = Math.min(a, b), t10 = 10 - hi; return 'Bridge 10: ' + hi + ' + ' + t10 + ' = 10, then 10 + ' + (lo - t10) + ' = ' + n + '.'; }
+      var ones = a % 10 + b % 10;
+      if (ones >= 10) return 'Trade 10 of the ' + ones + ' ones for one ten. Add ' + (a - a % 10) + ' + ' + (b - b % 10) + ' + 10 + ' + (ones - 10) + ' = ' + n + '.';
       return 'Start at ' + Math.max(a, b) + ' and count up ' + Math.min(a, b) + '.';
     }
     if (op === 'sub') {
@@ -2238,6 +2964,7 @@
       if (a === 10) return 'From 10: ' + b + ' + ' + n + ' = 10.';
       if (a === b * 2) return 'Half a double: ' + b + ' + ' + b + ' = ' + a + '.';
       if (a > 10 && n < 10 && b > 1) { var dn = a - 10; return 'Bridge to 10: ' + a + ' \u2212 ' + dn + ' = 10, then 10 \u2212 ' + (b - dn) + ' = ' + n + '.'; }
+      if (a < 100 && a % 10 < b % 10) return 'Trade 1 ten for 10 ones. ' + (a % 10 + 10) + ' \u2212 ' + (b % 10) + ' = ' + (n % 10) + ' in the ones place. Now subtract the tens.';
       return 'Think addition: ' + b + ' + ' + n + ' = ' + a + '.';
     }
     if (op === 'mul') {
@@ -2248,7 +2975,7 @@
       if (a === 10 || b === 10) return 'Place a 0 in the ones place.';
       if (a === 9 || b === 9) { var d9 = a === 9 ? b : a; return '10 groups minus 1: (10 \u00D7 ' + d9 + ') \u2212 ' + d9 + ' = ' + n + '.'; }
       if (a > 10 || b > 10) { var mHi = a >= b ? a : b, mLo = a >= b ? b : a, tM = Math.floor(mHi / 10) * 10, oM = mHi - tM; return oM > 0 ? 'Tens and ones: (' + tM + ' \u00D7 ' + mLo + ') + (' + oM + ' \u00D7 ' + mLo + ') = ' + n + '.' : 'Tens: ' + mHi + ' \u00D7 ' + mLo + ' = ' + n + '.'; }
-      if (a >= 6 && b >= 6) return 'Split at 5: (5 \u00D7 ' + b + ' = ' + (5 * b) + ') + (' + (a - 5) + ' \u00D7 ' + b + ' = ' + ((a - 5) * b) + ') = ' + n + '.';
+      if (a >= 6 && b >= 6) return 'Split at 5 rows. 5 \u00D7 ' + b + ' = ' + (5 * b) + ' and ' + (a - 5) + ' \u00D7 ' + b + ' = ' + ((a - 5) * b) + '. Add ' + (5 * b) + ' + ' + ((a - 5) * b) + ' = ' + n + '.';
       if (a === b) return 'Square array: ' + a + ' equal rows of ' + a + '.';
       if (a === 4 || b === 4) { var d4 = a === 4 ? b : a; return 'Double twice: ' + d4 + ' -> ' + (d4 * 2) + ' -> ' + n + '.'; }
       if (a === 3 || b === 3) { var d3 = a === 3 ? b : a; return 'Double plus 1 group: ' + (d3 * 2) + ' + ' + d3 + ' = ' + n + '.'; }
@@ -2262,11 +2989,51 @@
     }
     return '';
   }
+  function routineExtendedCopy(expr, ans, extKind) {
+    if (extKind === 'equation') {
+      return {
+        line: 'Keep both sides of ' + expr + ' balanced. Use the inverse operation to find the unknown: ' + ans + '.',
+        strategy: 'Undo the operation on the unknown on both sides, then substitute ' + ans + ' back in to check.'
+      };
+    }
+    if (extKind === 'fraction') {
+      return {
+        line: 'Model ' + expr + ' with equal-size fraction parts to get ' + ans + '.',
+        strategy: 'Match denominators before adding or subtracting, multiply across for \u00D7, or multiply by the reciprocal for \u00F7, then simplify.'
+      };
+    }
+    if (extKind === 'decimal') {
+      return {
+        line: 'Align place values (ones, tenths, hundredths) for ' + expr + ' to get ' + ans + '.',
+        strategy: 'Estimate the whole-number answer first, line up decimal points for + and \u2212, and check reasonableness.'
+      };
+    }
+    if (extKind === 'signed') {
+      return {
+        line: 'Locate the starting value on a number line around 0 and move for ' + expr + ' to land on ' + ans + '.',
+        strategy: 'Use 0 as a landmark: adding moves right, subtracting moves left, and opposite signs cancel in zero pairs.'
+      };
+    }
+    return {
+      line: 'Break ' + expr + ' by place value to find ' + ans + '.',
+      strategy: 'Estimate first, compute by place value or partial products, and check each column.'
+    };
+  }
   function routineFacts(cards) {
     var seen = Object.create(null), out = [];
     (Array.isArray(cards) ? cards : []).forEach(function (card) {
       var f = card && card.fact, key = f ? builder.factKey(f) : '';
       if (!key || seen[key]) return;
+      if (f.allowExtended) {
+        var extWord = word(f);
+        var extAns = String(f.answer != null ? f.answer : '');
+        if (!extWord || !extAns) return;
+        seen[key] = true;
+        var extKind = classifyExtendedWorksheetFact(extWord, extAns, true);
+        var copy = routineExtendedCopy(extWord, extAns, extKind);
+        out.push({ word: extWord, answer: extAns, line: copy.line, strategy: copy.strategy, goesWith: '', a: null, b: null, op: '', allowExtended: true, extKind: extKind, role: card.role });
+        return;
+      }
       var answer = builder.answerOf(f);
       if (!Number.isSafeInteger(answer) || answer < 0) return;
       seen[key] = true;
@@ -2276,7 +3043,7 @@
       var goesWith = '';
       if (other) { try { goesWith = word(other) + ' = ' + builder.answerOf(other); } catch (_) { goesWith = ''; } }
       var line = String(ROUTINE_LINES[f.op] || '').replace('{a}', String(f.a)).replace('{b}', String(f.b)).replace('{answer}', String(answer));
-      out.push({ word: word(f), answer: String(answer), line: line, strategy: routineStrategyFor(f, answer), goesWith: goesWith, a: f.a, b: f.b, op: f.op });
+      out.push({ word: word(f), answer: String(answer), line: line, strategy: routineStrategyFor(f, answer), goesWith: goesWith, a: f.a, b: f.b, op: f.op, role: card.role });
     });
     return out;
   }
@@ -2286,9 +3053,31 @@
     var title = String(o.title || 'Math Fact Practice').trim() || 'Math Fact Practice';
     var facts = (Array.isArray(o.facts) ? o.facts : []).filter(function (f) { return f && f.word; });
     var first = facts[0] || null;
-    var said = first ? escHtml(first.word + ' = ' + first.answer) : '';
-    var asked = first ? escHtml(first.word) : '';
-    var many = facts.length > 10;
+    var firstHasEq = !!(first && String(first.word).indexOf('=') >= 0);
+    var said = first ? (firstHasEq ? (formatMathExprHtml(first.word) + ' (Answer: ' + formatMathExprHtml(first.answer) + ')') : (formatMathExprHtml(first.word) + ' = ' + formatMathExprHtml(first.answer))) : '';
+    var asked = first ? formatMathExprHtml(first.word) : '';
+    var many = facts.length > 5;
+    var hasExt = facts.some(function (f) { return !!(f && f.allowExtended); });
+    var split = first && !first.allowExtended && first.op === 'mul' && first.a >= 6 && first.a <= 8 && first.b >= 6 && first.b <= 8;
+    var picture = '';
+    if (split) {
+      picture = '<div class="model">' + svgArrayGrid(first.a, first.b, true) + '</div>';
+    } else if (first && first.allowExtended) {
+      var firstNorm = normalizeWorksheetFact(first);
+      if (firstNorm && firstNorm.extKind && firstNorm.extKind !== 'multi') {
+        picture = '<div class="model">' + strategyAidFor(firstNorm) + '</div>';
+      }
+    }
+    var guide = first && (first.extKind === 'equation' ? 'Which inverse operation keeps both sides balanced and isolates the unknown?'
+      : first.extKind === 'fraction' ? 'How do we make equal-size parts so we can combine or compare the numerators?'
+      : first.extKind === 'decimal' ? 'Where does the decimal point line up, and does our estimate match?'
+      : first.extKind === 'signed' ? 'Where do we start on the number line, and which direction do we move past 0?'
+      : first.allowExtended ? 'How can we break this problem apart by place value and check our estimate?'
+      : split ? 'How many dots are below the first five rows? How do we put the two parts together?'
+      : first.op === 'mul' ? 'How many groups do we need? How many go in each group?'
+      : first.op === 'div' ? 'How many rows of ' + first.b + ' can we make with ' + first.a + '?'
+      : first.op === 'add' ? 'What happens to the ones when we combine both groups?'
+      : 'How can we use addition to prove our difference?');
     var plan = o.plan && typeof o.plan === 'object' ? o.plan : null;
     var css = '@page{margin:11mm}*{box-sizing:border-box}' +
       'body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:' + (many ? '11.5px' : '13px') + ';line-height:1.38;color:#000000;background:#ffffff}' +
@@ -2304,17 +3093,32 @@
       '.facts li{break-inside:avoid;border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}' +
       '.fact-main{flex:1 1 auto;min-width:0}' +
       '.fact{font-weight:700;font-variant-numeric:tabular-nums}.how{display:block;font-size:.94em}' +
+      '.ws-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 2px;font-size:.88em}' +
+      '.ws-frac-num{display:block;padding:0 3px 1px;border-bottom:1.2px solid #000000}' +
+      '.ws-frac-den{display:block;padding:1px 3px 0}' +
+      'sup{font-size:.7em;line-height:0;vertical-align:super}' +
       '.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.9em;padding-top:1px}' +
       '.note{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:8px;break-inside:avoid}' +
-      '@media print{.screen{display:none}body{padding:0}}';
+      '.model{float:right;margin:0 0 6px 10px}.model svg{display:block}.box{clear:both}' +
+      ':focus-visible{outline:3px solid #000000;outline-offset:2px}' +
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors: active){body,.box,.note,.tag,.fix-tbl th,.fix-tbl td{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
+      '@media screen and (max-width:620px){.facts{columns:1}.model{float:none;margin:0}}' +
+      '@media print{.screen{display:none}body{padding:0}.box,.note,.tag{border-color:#000000!important;background:#ffffff!important;color:#000000!important}}';
+    var routineCvd = isCvdActive(o);
+    if (routineCvd) {
+      css += ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73}' +
+        ':root[data-cvd-palette="okabe-ito"] .tag{border-color:var(--cvd-blue);color:var(--cvd-blue)}' +
+        ':root[data-cvd-palette="okabe-ito"] .box{border:1.5px solid var(--cvd-blue)}' +
+        ':root[data-cvd-palette="okabe-ito"] .note{border:1.5px dashed var(--cvd-vermillion)}';
+    }
     var steps = first ? [
-      '<li><span class="tag">I Do</span><strong>Show it.</strong> Write the fact and its answer where the student can see them. Say: &ldquo;This is ' + said + '.&rdquo;</li>',
-      '<li><span class="tag">We Do</span><strong>Say it together.</strong> Say: &ldquo;Say it with me. ' + said + '.&rdquo;</li>',
-      '<li><span class="tag">We Do</span><strong>Copy it.</strong> The student writes the whole fact while looking at it.</li>',
-      '<li><span class="tag">You Do</span><strong>Cover it and ask.</strong> Cover the answer. Ask: &ldquo;What is ' + asked + '?&rdquo; Wait up to 3 seconds for the answer.</li>',
-      '<li><span class="tag">You Do</span><strong>Confirm or correct.</strong> If the answer is right, say: &ldquo;Yes. ' + said + '.&rdquo; If it is not, uncover the answer, say it together again, then cover it and ask once more.</li>',
-      '<li><span class="tag">I Do / We Do</span><strong>Show why.</strong> Use counters or draw dots in 5-groups, and say that fact&rsquo;s counting line and strategy cue from the list below.</li>',
-      '<li><span class="tag">Delayed return</span><strong>Go back 2 facts.</strong> Ask 2 other facts, then come back and ask ' + asked + ' again from memory, and once more before you stop.</li>'
+      '<li><span class="tag">I Do</span><strong>Show why.</strong> Write ' + asked + '. Model each step with a drawing or counters. &ldquo;' + escHtml(first.strategy || first.line || '') + ' So ' + said + '.&rdquo;</li>',
+      '<li><span class="tag">We Do</span>Rebuild the example together. &ldquo;' + escHtml(guide) + '&rdquo; Have the student point, say or write the steps.</li>',
+      '<li><span class="tag">You Do</span>Cover the answer and model. &ldquo;What is ' + asked + '?&rdquo; Give the student time to respond independently.</li>',
+      '<li><span class="tag">Correction</span>For a miss, model the tricky step, say the fact together, then cover it and ask again.</li>',
+      '<li><span class="tag">Delayed return</span><strong>Go back 2 facts.</strong> After two other facts ask ' + asked + ' again without hints.</li>',
+      '<li><span class="tag">Transfer</span>Give a fresh fact that uses the same strategy. Ask the student to show how it works.</li>'
     ] : [];
     var examples = workedExamplesForMathFacts(facts);
     var strategyBox = examples.length
@@ -2322,12 +3126,19 @@
         examples.map(function (ex) { return '<p><strong>' + escHtml(ex.label) + ':</strong> ' + escHtml(ex.text) + '</p>'; }).join('') +
         '</div>\n'
       : '';
+    var extFixRows = hasExt ? (
+      '<tr><td>Drops or flips a negative sign</td><td>Mark 0 on the number line, name the starting side, and ask whether the move heads left or right.</td></tr>' +
+      '<tr><td>Adds or subtracts denominators straight across</td><td>Draw two fraction bars of the same whole and rename both fractions into equal-size pieces first.</td></tr>' +
+      '<tr><td>Misaligns decimal place values</td><td>Write the numbers in a place-value grid with decimal points stacked before computing, and check against a whole-number estimate.</td></tr>' +
+      '<tr><td>Applies the inverse step to only one side of an equation</td><td>Sketch a balance scale, record the same operation under both sides, and substitute the answer back to verify.</td></tr>'
+    ) : '';
     var fixTable = '<div class="box" data-routine-fixes><strong>Quick fixes by error pattern</strong>' +
       '<table class="fix-tbl"><thead><tr><th>If the student...</th><th>What to say and do</th></tr></thead><tbody>' +
       '<tr><td>Mixes up the sign (adds instead of multiplies, or adds instead of subtracts)</td><td>Point to the sign, name it aloud (&ldquo;times means equal groups&rdquo;), and draw the first group together.</td></tr>' +
       '<tr><td>Is off by 1 while counting</td><td>Slow down; touch each dot or hop once and group dots by 5s before recounting.</td></tr>' +
       '<tr><td>Drifts while skip-counting</td><td>Anchor on a friendly landmark (5 groups or 10 groups) and adjust up or down from there.</td></tr>' +
       '<tr><td>Answers right, but slowly (over 3 seconds)</td><td>Name the strategy shortcut out loud once, then ask the fact again after 2 known facts.</td></tr>' +
+      extFixRows +
       '</tbody></table></div>\n';
     var rehearsalBox = '';
     if (plan && plan.mode === 'rehearsal') {
@@ -2341,7 +3152,11 @@
         '</div>\n';
     }
     var rows = facts.map(function (f) {
-      return '<li><div class="fact-main"><span class="fact">' + escHtml(f.word + ' = ' + f.answer) + '</span>' +
+      var hasEqRow = String(f.word || '').indexOf('=') >= 0;
+      var headHtml = hasEqRow
+        ? (formatMathExprHtml(f.word) + ' (Answer: ' + formatMathExprHtml(f.answer) + ')')
+        : (formatMathExprHtml(f.word) + ' = ' + formatMathExprHtml(f.answer));
+      return '<li><div class="fact-main"><span class="fact">' + headHtml + '</span>' +
         (f.line ? '<span class="how">Say and show: ' + escHtml(f.line) + '</span>' : '') +
         (f.strategy ? '<span class="how">Strategy: ' + escHtml(f.strategy) + '</span>' : '') +
         (f.goesWith ? '<span class="how">Goes with it: ' + escHtml(f.goesWith) + '.</span>' : '') + '</div>' +
@@ -2350,21 +3165,21 @@
     var familyCueHtml = (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBilingualFamilyDiCueBlock === 'function' && Array.isArray(o.homeLanguages) && o.homeLanguages.length)
       ? window.AlloPacketHandoff.buildBilingualFamilyDiCueBlock(o.homeLanguages, 'math')
       : '';
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    return '<!doctype html>\n<html lang="en"' + (routineCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
       '<title>' + escHtml('Teacher routine: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teacher routine for a missed fact</h1>\n' +
       '<p class="sub">' + escHtml(title) + '. For the adult. Not for the student to read.</p>\n' +
       '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
       rehearsalBox +
-      (first ? '<h2>What to say and do</h2>\n<p>The words below use the first fact of the file, ' + asked + '. Use the fact the student missed.</p>\n<ol>\n' + steps.join('\n') + '\n</ol>\n' : '') +
+      (first ? '<h2>What to say and do</h2>\n<p>Use the missed fact in place of this example.</p>\n' + picture + '<ol>\n' + steps.join('\n') + '\n</ol>\n' : '') +
       strategyBox +
       fixTable +
       familyCueHtml +
-      '<p class="note">The practice file follows the same steps on screen. After a wrong answer it shows the answer, the student types it while looking, and then answers again from memory, up to 3 tries.' +
-      (o.cardOn ? ' After 3 misses it shows the fact with its answer and the same counting line as in the list below.' : '') + '</p>\n' +
+      '<p class="note">In the file, students copy the correct answer after a miss and try again from memory, up to 3 tries.' +
+      (o.cardOn ? ' Common mistakes get a short explanation. After 3 misses the file models the fact.' : '') + '</p>\n' +
       '<h2>The facts in this file</h2>\n' +
-      '<p class="sub">Clipboard key: circle + if right on the first try; circle \u2212 if missed; put a star beside \u2212 when right after going back 2 facts.</p>\n' +
+      '<p class="sub">Circle + for an independent answer or \u2212 for a miss. Write P for prompted, C for corrected, R for later recall or T for transfer.</p>\n' +
       '<ul class="facts" data-routine-facts>\n' + rows.join('\n') + '\n</ul>\n</body>\n</html>\n';
   }
   window.AlloMathWorksheet.buildMathRoutineHtml = buildMathRoutineHtml;
@@ -2372,30 +3187,48 @@
   function openMathRoutineModal() {
     if (!built || !built.plan) return;
     var rFacts = routineFacts(built.plan.cards);
+    var demo = workedExamplesForMathFacts(rFacts)[0];
     var st = {
       title: built.title || 'Math Fact Practice',
       mode: built.plan.mode || 'ccc',
       facts: rFacts,
+      parallelDemo: demo ? demo.text : '',
       homeLanguages: cleanHomeLanguages(state && state.homeLanguages),
     };
+    if (window.AlloPacketMathDiScripts && typeof window.AlloPacketMathDiScripts.openMathRoutineDiScript === 'function') {
+      window.AlloPacketMathDiScripts.openMathRoutineDiScript(st);
+      return;
+    }
     if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openMathRoutineDiScript === 'function') {
       window.AlloPacketPrintCards.openMathRoutineDiScript(st);
       return;
     }
-    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.ensurePrintCards === 'function') {
-      window.AlloPacketHandoff.ensurePrintCards(doc, window).then(function (pc) {
-        if (pc && typeof pc.openMathRoutineDiScript === 'function') pc.openMathRoutineDiScript(st);
-        else downloadRoutine();
-      }).catch(function () { downloadRoutine(); });
-      return;
+    if (doc && doc.head) {
+      var existing = doc.querySelector('script[src="packets_print_di_scripts.js"]');
+      if (!existing) {
+        var sc = doc.createElement('script');
+        sc.src = 'packets_print_di_scripts.js';
+        sc.defer = true;
+        sc.addEventListener('load', function () {
+          if (window.AlloPacketMathDiScripts && typeof window.AlloPacketMathDiScripts.openMathRoutineDiScript === 'function') {
+            window.AlloPacketMathDiScripts.openMathRoutineDiScript(st);
+          } else {
+            downloadRoutine();
+          }
+        }, { once: true });
+        sc.addEventListener('error', function () { downloadRoutine(); }, { once: true });
+        doc.head.appendChild(sc);
+        return;
+      }
     }
     downloadRoutine();
   }
   function downloadRoutine() {
     if (!built || !built.plan) return;
-    var html = buildMathRoutineHtml({ title: built.title, facts: routineFacts(built.plan.cards), cardOn: !!(built.lesson && built.lesson.teachFacts), plan: built.plan, homeLanguages: cleanHomeLanguages(state && state.homeLanguages) });
+    var html = buildMathRoutineHtml({ title: built.title, facts: routineFacts(built.plan.cards), cardOn: !!(built.lesson && built.lesson.teachFacts), plan: built.plan, homeLanguages: cleanHomeLanguages(state && state.homeLanguages), cvdPalette: isCvdActive() });
     var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
     downloadBlobWithRevoke(new Blob([html], { type: 'text/html' }), slug + '-teacher-routine.html');
+    announce('Downloaded teacher routine ' + slug + '-teacher-routine.html.');
   }
   function downloadWorksheet() {
     if (!built) return;
@@ -2412,12 +3245,15 @@
       form: opts.form,
       includeAnswerKey: opts.includeAnswerKey,
       selfReflection: opts.selfReflection,
+      includeWordProblems: !!(state && state.includeWordProblems),
       homeLanguages: cleanHomeLanguages(state && state.homeLanguages),
       bilingualGlossary: Object.keys(wsGloss).length ? wsGloss : undefined,
       workedExamples: opts.scaffolded ? undefined : false,
+      cvdPalette: isCvdActive(),
     });
     var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
     downloadBlobWithRevoke(new Blob([html], { type: 'text/html' }), slug + '-math-worksheet.html');
+    announce('Downloaded printable math worksheet ' + slug + '-math-worksheet.html.');
   }
   function downloadDocx() {
     if (!built) return;
@@ -2441,31 +3277,41 @@
     Promise.all([ensureZip(), ensureDocx()]).then(function (mods) {
       var zipMod = mods[0], docxMod = mods[1];
       var slug = snap.slug || snap.plain.replace(/\.html$/i, '') || 'math-practice';
+      var hasStoriesDocx = orderedFacts.some(function (f) { return !!(f && f.wordStory); });
       var model = {
         title: snap.title,
         subtitle: opts.form !== 'A' ? ('Form ' + opts.form) : '',
         directions: opts.scaffolded
           ? 'Use the visual model and workspace to solve each math fact.'
           : 'Write the answer to each math fact.',
-        layout: opts.layout,
+        layout: hasStoriesDocx ? 'horizontal' : opts.layout,
         density: opts.density,
         pageSize: opts.pageSize,
         fontFamily: resolveWsFont(opts.fontFamily).docxName,
         scaffolded: opts.scaffolded,
         facts: worksheetFactsWithAids(orderedFacts, opts.scaffolded),
         answerKeyOn: opts.includeAnswerKey,
+        includeWorkedSteps: opts.includeWorkedSteps,
         selfReflection: opts.selfReflection,
         homeLanguages: cleanHomeLanguages(state && state.homeLanguages),
         bilingualGlossary: Object.keys(docxGloss).length ? docxGloss : undefined,
         workedExamples: opts.scaffolded ? workedExamplesForMathFacts(orderedFacts) : undefined,
       };
-      var prep = opts.scaffolded
-        ? (typeof docxMod.prepareImagesAsync === 'function'
-          ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(model, window, doc); }).then(function (p) { return p || model; }, function () { return prepareMathAidsFallback(model); })
-          : prepareMathAidsFallback(model))
-        : Promise.resolve(model);
-      return prep.then(function (prepared) {
-        var result = docxMod.buildMathWorksheetDocx(prepared, { zip: zipMod, filename: slug + '-math-worksheet.docx', selfReflection: opts.selfReflection });
+      var buildDocx = function () {
+        var docxOpts = { zip: zipMod, filename: slug + '-math-worksheet.docx', selfReflection: opts.selfReflection, includeWorkedSteps: opts.includeWorkedSteps, workedSolutions: opts.includeWorkedSteps, mathTypography: true, win: window, doc: doc };
+        if (typeof docxMod.buildMathWorksheetDocxAsync === 'function') {
+          return Promise.resolve().then(function () { return docxMod.buildMathWorksheetDocxAsync(model, docxOpts); });
+        }
+        var prep = opts.scaffolded
+          ? (typeof docxMod.prepareImagesAsync === 'function'
+            ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(model, window, doc); }).then(function (p) { return p || model; }, function () { return prepareMathAidsFallback(model); })
+            : prepareMathAidsFallback(model))
+          : Promise.resolve(model);
+        return prep.then(function (prepared) {
+          return docxMod.buildMathWorksheetDocx(prepared, docxOpts);
+        });
+      };
+      return buildDocx().then(function (result) {
         var ok = docxMod.downloadDocx(result, window, doc);
         restore();
         if (!ok) {
@@ -2517,13 +3363,14 @@
           pageSize: opts.pageSize,
           form: opts.form,
           selfReflection: opts.selfReflection,
+          includeWordProblems: !!(state && state.includeWordProblems),
           homeLanguages: bundleLangs,
           bilingualGlossary: Object.keys(bundleGloss).length ? bundleGloss : undefined,
           workedExamples: bundleExamples,
         };
         var wsScaffolded = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: true, includeAnswerKey: false }));
         var wsIndependent = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: false, includeAnswerKey: false, workedExamples: false }));
-        var wsAnswerKey = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: false, includeAnswerKey: true, workedExamples: false }));
+        var wsAnswerKey = buildMathWorksheetHtml(Object.assign({}, sharedHtmlOpts, { scaffolded: false, includeAnswerKey: true, answerKeyOnly: true, workedExamples: false }));
         var bundleFiles = [
           { name: '01-Interactive-Math-Practice.html', role: 'Student digital', note: 'Offline interactive Math Fact Practice (open in any browser)' },
           { name: '02-Worksheet-Scaffolded.html', role: 'Student paper', note: 'Printable scaffolded worksheet with visual models (no answer key)' },
@@ -2600,12 +3447,27 @@
         bilingualGlossary: Object.keys(bundleGloss).length ? bundleGloss : undefined,
         workedExamples: undefined,
       };
-      var prep = typeof docxMod.prepareImagesAsync === 'function'
-        ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(scaffModel, window, doc); }).then(function (p) { return p || scaffModel; }, function () { return prepareMathAidsFallback(scaffModel); })
-        : prepareMathAidsFallback(scaffModel);
-      return prep.then(function (preparedScaff) {
-        var d1 = docxMod.buildMathWorksheetDocx(preparedScaff, { zip: window.AlloPacketZip, filename: '05-Worksheet-Scaffolded.docx', selfReflection: opts.selfReflection });
-        var d2 = docxMod.buildMathWorksheetDocx(indepModel, { zip: window.AlloPacketZip, filename: '06-Worksheet-Independent.docx', selfReflection: opts.selfReflection });
+      var buildPair = function () {
+        var scaffOpts = { zip: window.AlloPacketZip, filename: '05-Worksheet-Scaffolded.docx', selfReflection: opts.selfReflection, mathTypography: true, win: window, doc: doc };
+        var indepOpts = { zip: window.AlloPacketZip, filename: '06-Worksheet-Independent.docx', selfReflection: opts.selfReflection, mathTypography: true, win: window, doc: doc };
+        if (typeof docxMod.buildMathWorksheetDocxAsync === 'function') {
+          return Promise.all([
+            Promise.resolve().then(function () { return docxMod.buildMathWorksheetDocxAsync(scaffModel, scaffOpts); }),
+            Promise.resolve().then(function () { return docxMod.buildMathWorksheetDocxAsync(indepModel, indepOpts); })
+          ]);
+        }
+        var prep = typeof docxMod.prepareImagesAsync === 'function'
+          ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(scaffModel, window, doc); }).then(function (p) { return p || scaffModel; }, function () { return prepareMathAidsFallback(scaffModel); })
+          : prepareMathAidsFallback(scaffModel);
+        return prep.then(function (preparedScaff) {
+          return [
+            docxMod.buildMathWorksheetDocx(preparedScaff, scaffOpts),
+            docxMod.buildMathWorksheetDocx(indepModel, indepOpts)
+          ];
+        });
+      };
+      return buildPair().then(function (pair) {
+        var d1 = pair[0], d2 = pair[1];
         finishZip([
           { name: '05-Worksheet-Scaffolded.docx', bytes: d1.bytes },
           { name: '06-Worksheet-Independent.docx', bytes: d2.bytes },
@@ -2625,6 +3487,7 @@
     if (tempUrl) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
     show('after-save', true);
     $('after-save').focus();
+    announce('Saved offline math practice file ' + built.name + '.');
   }
 
   // ---------------------------------------------------------------------------
@@ -2645,6 +3508,15 @@
       facts: typeof raw.facts === 'string' ? raw.facts.slice(0, MAX_TYPED) : '',
       method: METHOD_IDS.indexOf(raw.method) >= 0 ? raw.method : '',
       recallFirst: !!raw.recallFirst,
+      factFamily: !!raw.factFamily,
+      allowExtended: !!raw.allowExtended,
+      readAloud: !!raw.readAloud,
+      teachMissed: raw.teachMissed === false ? false : true,
+      repeatMissed: !!raw.repeatMissed,
+      stationMode: !!raw.stationMode,
+      homeLanguages: cleanHomeLanguages(raw.homeLanguages),
+      bilingualGlossary: cleanGlossaryObj(raw.bilingualGlossary),
+      wsReflection: !!raw.wsReflection,
       known: Object.create(null),
       title: typeof raw.title === 'string' ? raw.title.slice(0, 80) : '',
     };
@@ -2657,7 +3529,7 @@
       Object.keys(raw.known).forEach(function (source) {
         var keys = raw.known[source];
         if ((source === OWN || setRow(source)) && Array.isArray(keys)) {
-          out.known[source] = keys.filter(function (k) { return typeof k === 'string' && /^(add|sub|mul|div):\d{1,3}:\d{1,3}$/.test(k); }).slice(0, 60);
+          out.known[source] = keys.filter(isValidKnownKey).slice(0, 60);
         }
       });
     }
@@ -2666,9 +3538,11 @@
   function readPresets() {
     var parsed = null;
     try {
-      parsed = JSON.parse(window.localStorage.getItem(PRESET_KEY) || 'null', function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var _h = window.AlloPacketStudioHelpers;
+      var rawPresets = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, PRESET_KEY, null) : window.localStorage.getItem(PRESET_KEY);
+      parsed = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(rawPresets || 'null', { fallback: null })
+        : JSON.parse(rawPresets || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (_) { parsed = null; }
     var rawList = Array.isArray(parsed) ? parsed : (parsed && parsed.v === 1 && Array.isArray(parsed.items) ? parsed.items : []);
     var list = [], seen = Object.create(null);
@@ -2727,6 +3601,15 @@
       facts: state.facts,
       method: state.method,
       recallFirst: !!state.recallFirst,
+      factFamily: !!state.factFamily,
+      allowExtended: !!state.allowExtended,
+      readAloud: !!state.readAloud,
+      teachMissed: state.teachMissed !== false,
+      repeatMissed: !!state.repeatMissed,
+      stationMode: !!state.stationMode,
+      homeLanguages: cleanHomeLanguages(state.homeLanguages),
+      bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary),
+      wsReflection: !!state.wsReflection,
       known: knownCopy,
       title: state.title,
     };
@@ -2773,13 +3656,22 @@
     fresh.facts = match.facts;
     fresh.method = match.method;
     fresh.recallFirst = !!match.recallFirst;
-    fresh.teachMissed = state.teachMissed !== false;
+    fresh.factFamily = !!match.factFamily;
+    fresh.allowExtended = !!match.allowExtended;
+    fresh.readAloud = !!match.readAloud;
+    fresh.teachMissed = match.teachMissed === false ? false : true;
+    fresh.repeatMissed = !!match.repeatMissed;
+    fresh.stationMode = !!match.stationMode;
+    fresh.homeLanguages = cleanHomeLanguages(match.homeLanguages);
+    fresh.bilingualGlossary = cleanGlossaryObj(match.bilingualGlossary);
+    fresh.wsReflection = !!match.wsReflection;
     fresh.title = match.title;
     Object.keys(match.known || {}).forEach(function (source) {
       if (Array.isArray(match.known[source])) fresh.known[source] = match.known[source].slice();
     });
     state = fresh;
     remember();
+    if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
     if (typeof syncStationBilingualUi === 'function') syncStationBilingualUi();
     drawStep1();
     if (step === 2) drawStep2();
@@ -2876,7 +3768,8 @@
   function loadRosterFile(file) {
     setText('batch-problem', '');
     if (!file) return;
-    if (file.size > MAX_ROSTER_BYTES) { setText('batch-problem', 'That text file is too large. Choose a plain .txt list of code names.'); return; }
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_ROSTER_BYTES) : file.size > MAX_ROSTER_BYTES) { setText('batch-problem', 'That text file is too large. Choose a plain .txt list of code names.'); return; }
     if (typeof FileReader !== 'function') { setText('batch-problem', 'This browser cannot read local files here.'); return; }
     var reader = new FileReader();
     reader.onload = function () {
@@ -2943,6 +3836,17 @@
     if ((fresh.stationMode || fresh.homeLanguages.length || Object.keys(fresh.bilingualGlossary).length) && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
     if (got.kind === OWN) {
       fresh.facts = got.facts;
+      if (got.facts) {
+        var reopenExt = false;
+        String(got.facts).split(/\r?\n/).forEach(function (line) {
+          var t = line.trim();
+          if (!t || reopenExt) return;
+          try { builder.parseFacts(t); } catch (_) {
+            try { if (builder.parseFacts(t, { allowExtended: true }).length) reopenExt = true; } catch (_2) {}
+          }
+        });
+        if (reopenExt) fresh.allowExtended = true;
+      }
       if (got.method === 'rehearsal') fresh.known[OWN] = got.known.slice();
       items.push(capital(count(got.facts ? got.facts.split('\n').length : 0, 'fact')) + '. They are in step 1, under My own facts.');
     } else {
@@ -2988,7 +3892,8 @@
   }
   function openReopenFile(file) {
     if (!file) return;
-    if (file.size > MAX_REOPEN_BYTES) { reopenPending = null; showReopen('This file is too large to be a practice file made here.', [], null); return; }
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_REOPEN_BYTES) : file.size > MAX_REOPEN_BYTES) { reopenPending = null; showReopen('This file is too large to be a practice file made here.', [], null); return; }
     var done = function (buf) {
       var text = typeof TextDecoder === 'function' ? new TextDecoder('utf-8').decode(buf) : '';
       reopenText(text, file.name, buf);
@@ -3054,6 +3959,26 @@
       });
     }
   }
+  function parseFactWithExtendedFallback(part) {
+    try {
+      var whole = builder.parseFacts(part);
+      if (whole && whole.length) return whole;
+    } catch (_) {}
+    try {
+      var ext = builder.parseFacts(part, { allowExtended: true });
+      if (ext && ext.length) return ext;
+    } catch (_) {}
+    return [];
+  }
+  function serializableFactText(f) {
+    var w = word(f);
+    if (!f || !f.allowExtended) return w;
+    try {
+      var reparsed = builder.parseFacts(w, { allowExtended: true });
+      if (reparsed && reparsed.length === 1 && String(reparsed[0].answer) === String(f.answer)) return w;
+    } catch (_) {}
+    return w + ' | ' + String(f.answer);
+  }
   function applyRehearseHash() {
     var hash = window.location ? String(window.location.hash || '') : '';
     if (!/^#(?:rehearse=|family=|script=|teach=)/i.test(hash)) return false;
@@ -3107,8 +4032,7 @@
     decode(rehearsePart).split(/[,;\n]+/).forEach(function (tok) {
       var part = String(tok || '').trim();
       if (!part || missedFacts.length >= builder.MAX_FACTS) return;
-      var parsed = [];
-      try { parsed = builder.parseFacts(part); } catch (_) { parsed = []; }
+      var parsed = parseFactWithExtendedFallback(part);
       parsed.forEach(function (f) {
         var key = builder.factKey(f);
         if (seen[key] || missedFacts.length >= builder.MAX_FACTS) return;
@@ -3124,8 +4048,7 @@
       decode(knownPart).split(/[,;\n]+/).forEach(function (tok) {
         var part = String(tok || '').trim();
         if (!part || missedFacts.length + knownFacts.length >= builder.MAX_FACTS) return;
-        var parsed = [];
-        try { parsed = builder.parseFacts(part); } catch (_) { parsed = []; }
+        var parsed = parseFactWithExtendedFallback(part);
         parsed.forEach(function (f) {
           var key = builder.factKey(f);
           if (seen[key] || blockedKnown[key] || missedFacts.length + knownFacts.length >= builder.MAX_FACTS) return;
@@ -3136,7 +4059,9 @@
     }
     state.kind = OWN;
     resetPreview(true);
-    state.facts = missedFacts.concat(knownFacts).map(word).join('\n');
+    var hasExtHash = missedFacts.concat(knownFacts).some(function (f) { return !!(f && f.allowExtended); });
+    if (hasExtHash) state.allowExtended = true;
+    state.facts = missedFacts.concat(knownFacts).map(serializableFactText).join('\n');
     state.title = 'Practice missed math facts';
     state.teachMissed = true;
     state.repeatMissed = true;
@@ -3176,8 +4101,7 @@
     rawMissed.forEach(function (tok) {
       var part = String(tok || '').trim();
       if (!part || missedFacts.length >= builder.MAX_FACTS) return;
-      var parsed = [];
-      try { parsed = builder.parseFacts(part); } catch (_) { parsed = []; }
+      var parsed = parseFactWithExtendedFallback(part);
       parsed.forEach(function (f) {
         var key = builder.factKey(f);
         if (seen[key] || missedFacts.length >= builder.MAX_FACTS) return;
@@ -3196,8 +4120,7 @@
     rawKnown.forEach(function (tok) {
       var part = String(tok || '').trim();
       if (!part || missedFacts.length + knownFacts.length >= builder.MAX_FACTS) return;
-      var parsed = [];
-      try { parsed = builder.parseFacts(part); } catch (_) { parsed = []; }
+      var parsed = parseFactWithExtendedFallback(part);
       parsed.forEach(function (f) {
         var key = builder.factKey(f);
         if (seen[key] || blockedKnown[key] || missedFacts.length + knownFacts.length >= builder.MAX_FACTS) return;
@@ -3207,13 +4130,17 @@
     });
     state.kind = OWN;
     resetPreview(true);
-    state.facts = missedFacts.concat(knownFacts).map(word).join('\n');
+    var hasExtDraft = draft.allowExtended === true || missedFacts.concat(knownFacts).some(function (f) { return !!(f && f.allowExtended); });
+    if (hasExtDraft) state.allowExtended = true;
+    state.facts = missedFacts.concat(knownFacts).map(serializableFactText).join('\n');
     var draftTitle = typeof draft.title === 'string' ? draft.title.replace(/\s+/g, ' ').trim().slice(0, 80) : '';
     state.title = draftTitle || 'Follow-up math fact practice';
     state.teachMissed = draft.teachMissed === false ? false : true;
     state.repeatMissed = draft.repeatMissed === false ? false : true;
+    state.deviceVoice = draft.deviceVoice === true;
     if ($('f-teach-missed')) $('f-teach-missed').checked = state.teachMissed;
     if ($('f-repeat-missed')) $('f-repeat-missed').checked = state.repeatMissed;
+    if ($('mp-device-voice')) $('mp-device-voice').checked = state.deviceVoice;
     showMathHelp();
     if (Array.isArray(draft.homeLanguages) && draft.homeLanguages.length) {
       state.homeLanguages = cleanHomeLanguages(draft.homeLanguages);
@@ -3242,9 +4169,20 @@
 
   // A file handed over by "Change this file" on Open a practice file (packets-open.html, packets_handoff.js),
   // or a follow-up draft handed over via #import-draft from Add up results.
+  function isFollowupTab() {
+    var ho = window.AlloPacketHandoff;
+    return !!(ho && ho.followup && typeof ho.followup.isEditor === 'function' && ho.followup.isEditor());
+  }
   function takeHanded() {
     var handoff = window.AlloPacketHandoff;
     if (!handoff) return;
+    if (isFollowupTab() && handoff.followup && typeof handoff.followup.mount === 'function') {
+      handoff.followup.mount(doc, 'math_practice', function (draft) {
+        applyMathPracticeDraft(draft);
+        return true;
+      });
+      return;
+    }
     var draftHash = handoff.DRAFT_HASH || '#import-draft';
     if (typeof handoff.takeDraft === 'function' && window.location.hash === draftHash) {
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
@@ -3294,8 +4232,60 @@
     if (step === 3) { drawTitle(); syncCodeName(); syncStationBilingualUi(); if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection; drawBatch(); makeSoon(30); }
     if (!quiet && !stayed) {
       var heading = $('step-' + step + '-title');
-      if (heading) { heading.focus(); if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' }); }
+      if (heading) { heading.focus(); scrollIntoViewRespectingMotion(heading, { block: 'start' }); }
+      announce('Step ' + step + ' of 3.');
     }
+  }
+
+  var MP_QUICK_RECIPES = [
+    { id: 'make-10-ccc', label: 'Make-10 Addition (CCC)', kind: 'add', setId: 'add-make-10', method: 'ccc', sub: 'Pairs that make 10, with cover, copy, compare.' },
+    { id: 'doubles-rehearsal', label: 'Doubles & Near-Doubles (Rehearsal)', kind: 'add', setId: 'add-near-doubles', method: 'rehearsal', sub: 'Near-doubles facts after the doubles and make-10 facts a student already knows.' },
+    { id: 'times-rehearsal', label: 'Times Tables: \u00d7 6 (Rehearsal)', kind: 'mul', setId: 'mul-6', method: 'rehearsal', sub: 'The \u00d7 6 table, building on the earlier tables a student already knows.' },
+    { id: 'sub-20-ccc', label: 'Subtraction Within 20 (CCC)', kind: 'sub', setId: 'sub-rest-20', method: 'ccc', sub: 'Take-away facts from 11 to 16, with cover, copy, compare.' }
+  ];
+  function mountMpQuickRecipes() {
+    var step1 = $('step-1');
+    if (!step1 || $('mp-quick-recipes')) return;
+    var anchor = step1.querySelector('fieldset');
+    var wrap = el('div', 'quick-classroom-recipes mp-quick-recipes');
+    wrap.id = 'mp-quick-recipes';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Quick-start classroom recipes');
+    wrap.appendChild(el('span', 'quick-classroom-recipes-head', 'Quick-start classroom recipes'));
+    var row = el('div', 'quick-classroom-recipes-row');
+    var status = el('p', 'hint quick-classroom-recipes-status');
+    status.id = 'mp-quick-recipes-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    var btns = [];
+    MP_QUICK_RECIPES.forEach(function (rec) {
+      if (!setRow(rec.setId) || METHOD_IDS.indexOf(rec.method) < 0) return;
+      var btn = el('button', 'btn btn-small', rec.label);
+      btn.type = 'button';
+      btn.setAttribute('data-mp-recipe', rec.id);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.title = rec.sub;
+      btn.addEventListener('click', function () {
+        state.kind = rec.kind;
+        state.sets[rec.kind] = rec.setId;
+        state.method = rec.method;
+        state.recallFirst = false;
+        resetPreview(false);
+        remember();
+        setText('step-1-problem', '');
+        drawStep1();
+        btns.forEach(function (other) { other.setAttribute('aria-pressed', String(other === btn)); });
+        status.textContent = 'Loaded recipe: ' + rec.label + '. ' + rec.sub + ' Press Next to review how to practice.';
+        announce('Loaded recipe: ' + rec.label + '.');
+      });
+      btns.push(btn);
+      row.appendChild(btn);
+    });
+    if (!btns.length) return;
+    wrap.appendChild(row);
+    wrap.appendChild(status);
+    if (anchor) step1.insertBefore(wrap, anchor);
+    else step1.appendChild(wrap);
   }
 
   function wire() {
@@ -3303,13 +4293,30 @@
       tab.addEventListener('click', function () { goTo(Number(tab.getAttribute('data-go'))); });
     });
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="kind"]'), function (radio) {
-      radio.addEventListener('change', function () { if (!radio.checked) return; state.kind = radio.value; resetPreview(false); remember(); setText('step-1-problem', ''); drawStep1(); });
+      radio.addEventListener('change', function () { if (!radio.checked) return; state.kind = radio.value; resetPreview(false); remember(); setText('step-1-problem', ''); drawStep1(); announce('Selected math facts category: ' + radio.value + '.'); });
     });
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="method"]'), function (radio) {
-      radio.addEventListener('change', function () { if (!radio.checked) return; state.method = radio.value; resetPreview(false); remember(); setText('step-2-problem', ''); drawStep2(); });
+      radio.addEventListener('change', function () { if (!radio.checked) return; state.method = radio.value; resetPreview(false); remember(); setText('step-2-problem', ''); drawStep2(); announce('Selected practice method: ' + radio.value + '.'); });
     });
     if ($('f-teach-missed')) $('f-teach-missed').addEventListener('change', function () { state.teachMissed = this.checked; showMathHelp(); remember(); });
     if ($('f-repeat-missed')) $('f-repeat-missed').addEventListener('change', function () { state.repeatMissed = this.checked; showMathHelp(); remember(); });
+    if ($('f-fact-family')) $('f-fact-family').addEventListener('change', function () { state.factFamily = this.checked; resetPreview(false); showMathHelp(); remember(); if (step === 2) drawStep2(); });
+    if ($('f-read-aloud')) $('f-read-aloud').addEventListener('change', function () { state.readAloud = this.checked; showMathHelp(); remember(); });
+    if ($('f-word-problems')) $('f-word-problems').addEventListener('change', function () { state.includeWordProblems = this.checked; showMathHelp(); remember(); if (step === 3) makeSoon(30); });
+    if ($('f-strategy-hints')) $('f-strategy-hints').addEventListener('change', function () { state.includeStrategyHints = this.checked; showMathHelp(); remember(); if (step === 3) makeSoon(30); });
+    if ($('mp-device-voice')) $('mp-device-voice').addEventListener('change', function () { state.deviceVoice = this.checked; showMathHelp(); remember(); });
+    if ($('f-allow-extended')) $('f-allow-extended').addEventListener('change', function () {
+      state.allowExtended = this.checked;
+      if (this.parentNode) this.parentNode.classList.toggle('is-on', this.checked);
+      syncQuickFactPlaceholder();
+      var qf = $('mp-quick-fact');
+      if (qf && qf.value && typeof qf.dispatchEvent === 'function' && typeof Event === 'function') {
+        try { qf.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {}
+      }
+      resetPreview(false);
+      remember();
+      drawOwn();
+    });
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="recall"]'), function (radio) {
       radio.addEventListener('change', function () { if (!radio.checked) return; state.recallFirst = radio.value === 'memory'; resetPreview(false); remember(); setText('step-2-problem', ''); drawStep2(); });
     });
@@ -3319,7 +4326,41 @@
     $('back-3').addEventListener('click', function () { goTo(2); });
     $('fix-choices').addEventListener('click', function () { goTo(2); });
     $('retry').addEventListener('click', function () { makeSoon(30); });
+    mountMpQuickRecipes();
     mountQuickFactBar();
+    mountCopyProblemSetButton();
+    ensureSrStatus();
+    mountCvdToggle();
+    doc.addEventListener('keydown', function (ev) {
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var tgt = ev.target;
+      var tag = tgt && tgt.tagName ? String(tgt.tagName).toUpperCase() : '';
+      var k = String(ev.key || '').toLowerCase();
+      if (k === 'escape') {
+        if ($('reopen-note') && !$('reopen-note').hidden) {
+          ev.preventDefault();
+          reopenPending = null;
+          show('reopen-note', false);
+          if ($('reopen-choose') && typeof $('reopen-choose').focus === 'function') { try { $('reopen-choose').focus(); } catch (_) {} }
+          announce('Closed file note.');
+          return;
+        }
+        var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || doc.querySelector('details[open]');
+        if (openDetails) {
+          ev.preventDefault();
+          openDetails.open = false;
+          var sumEl = openDetails.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          announce('Closed panel.');
+        }
+        return;
+      }
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+      if (k === 'c' && !ev.shiftKey) {
+        var btn = $('mp-cvd-toggle');
+        if (btn) { ev.preventDefault(); btn.click(); }
+      }
+    });
     $('f-facts').addEventListener('input', function () {
       state.facts = this.value.slice(0, MAX_TYPED);
       resetPreview(false);
@@ -3364,10 +4405,16 @@
       });
     }
     if ($('print')) $('print').addEventListener('click', printPaper);
+    var syncPaperOpts = function () {
+      if (built && built.plan) { try { drawPaper({ lesson: built.lesson }, built.plan); } catch (_) {} }
+    };
+    ['f-ws-density', 'f-ws-font', 'f-ws-page-size', 'f-ws-form', 'f-ws-key', 'f-ws-worked-steps'].forEach(function (id) {
+      if ($(id)) $(id).addEventListener('change', syncPaperOpts);
+    });
     if ($('f-ws-reflection')) $('f-ws-reflection').addEventListener('change', function () {
       state.wsReflection = !!this.checked;
       remember();
-      if (built && built.plan) { try { drawPaper({ lesson: built.lesson }, built.plan); } catch (_) {} }
+      syncPaperOpts();
     });
     if ($('download-worksheet')) $('download-worksheet').addEventListener('click', downloadWorksheet);
     if ($('view-di-script')) $('view-di-script').addEventListener('click', openMathRoutineModal);
@@ -3409,7 +4456,22 @@
       show('load-problem', true);
       return;
     }
-    state = recall();
+    var followupMode = isFollowupTab();
+    state = followupMode ? defaults() : recall();
+    var helper = window.AlloPacketTeacherDrafts;
+    if (helper) drafts = helper.stateEditor({
+      editor: 'math-practice', local: !followupMode, initial: defaults(), get: function () { return state; },
+      fields: 'f-ws-support f-ws-layout f-ws-density f-ws-font f-ws-page-size f-ws-form f-ws-key',
+      validate: function (s) { return (!s.kind || KINDS.indexOf(s.kind) >= 0) && (!s.method || METHOD_IDS.indexOf(s.method) >= 0); },
+      apply: function (next, startup) {
+        state = next;
+        if (startup) { hadSavedMakerState = true; return; }
+        goTo(1, false);
+        syncStationBilingualUi();
+        if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
+      }
+    });
+    if (drafts && !followupMode) drafts.loadLocal();
     if (loader.DEFAULT_LABELS && loader.DEFAULT_LABELS.save_work) setText('csv-label', loader.DEFAULT_LABELS.save_work);
     // "Open a file I made" and one file for each student are extras: without their scripts the page works as before.
     var kit = window.AlloPacketReopen;

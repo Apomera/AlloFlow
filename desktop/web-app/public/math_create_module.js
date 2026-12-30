@@ -54,6 +54,7 @@ function _alloE2T(key, fallback, params) {
       SC + ' :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #4f46e5 !important; outline-offset: 2px !important; }',
       '@media (prefers-reduced-motion: reduce) { ' + SC + ', ' + SC + ' * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
       '@media (forced-colors: active) { ' + SC + ' { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ' + SC + ' button, ' + SC + ' input, ' + SC + ' select, ' + SC + ' textarea { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + SC + ' :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media print { [data-math-create-backdrop="true"], ' + SC + ' { display: none !important; } }',
       '@media screen {',
       RT + ' ' + SC + ' { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
       RT + ' ' + SC + ' :where(div, section, article, aside, header, footer, li, details, label):is([class*="bg-"], [style*="background"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]) { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
@@ -816,7 +817,8 @@ function _alloE2T(key, fallback, params) {
         }, tool.icon, " ", tool.label))));
 
     return React.createElement("div", {
-      className: "fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4",
+      "data-math-create-backdrop": "true",
+      className: "fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print print:hidden",
       onMouseDown: function (e) { backdropDownRef.current = e.target === e.currentTarget; },
       onClick: function (e) {
         var startedOnBackdrop = backdropDownRef.current;

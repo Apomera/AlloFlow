@@ -97,6 +97,45 @@
             "label": "I made or rehearsed a support request using a real or fictional situation and an accessible response mode",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ca-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "ca-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "ca-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ca-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "ca-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "ca-frames",
+            "instruction": 7,
+            "revisitBefore": "ca-directions"
+          },
+          {
+            "resourceRef": "ca-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "ca-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "ca-faq",
+            "instruction": 10
+          }
         ]
       },
       "meta": "6th-8th Grade • Crew slot • 3 goals"
@@ -142,6 +181,40 @@
                   "position": "bottom-right",
                   "anchorX": 66,
                   "anchorY": 79
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1azj-2ce7ae17",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "start-with-the-work",
+                  "label": "Start with the work",
+                  "description": "Tomas can point to the part he keeps erasing. A first request for help is enough to start a conversation.",
+                  "x": 47,
+                  "y": 77,
+                  "check": {
+                    "resourceRef": "ca-quiz",
+                    "itemKey": "question-6c56e03441"
+                  },
+                  "explain": {
+                    "resourceRef": "ca-frames",
+                    "itemKey": "frame-1b77e9f503"
+                  },
+                  "reading": {
+                    "resourceRef": "ca-reading",
+                    "cue": "He has been erasing and guessing",
+                    "glossaryRef": "ca-glossary",
+                    "term": "Persevere"
+                  },
+                  "practice": {
+                    "question": "Which action could help Tomas keep going after three difficult days?",
+                    "first": "Show where he stopped and ask for help.",
+                    "second": "Keep erasing so no one sees the difficulty.",
+                    "correctIndex": 0,
+                    "hint": "Think about which choice lets someone respond while Tomas still has time to try again."
+                  }
                 }
               ]
             }
@@ -389,6 +462,124 @@
                   "anchorX": 74,
                   "anchorY": 82
                 }
+              ],
+              "explore": {
+                "imageHash": "img-14z7-abb81bb3",
+                "aspectRatio": 1.7751479289940828
+              },
+              "explorePoints": [
+                {
+                  "id": "describe",
+                  "label": "Describe",
+                  "description": "Use the magnifying glass as a reminder to name an observable detail.",
+                  "x": 73,
+                  "y": 14,
+                  "check": {
+                    "resourceRef": "ca-quiz",
+                    "itemKey": "question-2eb201e468"
+                  },
+                  "explain": {
+                    "resourceRef": "ca-frames",
+                    "itemKey": "frame-98dd6b6394"
+                  },
+                  "reading": {
+                    "resourceRef": "ca-reading",
+                    "cue": "say the facts of the situation",
+                    "glossaryRef": "ca-glossary",
+                    "term": "Describe"
+                  },
+                  "practice": {
+                    "question": "Which opening describes what happened without guessing anyone's motives?",
+                    "first": "“You wanted to make the problems impossible.”",
+                    "second": "“I missed the setup on three problems.”",
+                    "correctIndex": 1,
+                    "hint": "Which sentence could a second person check by looking at the work?"
+                  }
+                },
+                {
+                  "id": "express",
+                  "label": "Express",
+                  "description": "The heart stands for how the situation affects Tomas. He can share the effect in words or another way.",
+                  "x": 73,
+                  "y": 38,
+                  "check": {
+                    "resourceRef": "ca-quiz",
+                    "itemKey": "question-2eb201e468"
+                  },
+                  "explain": {
+                    "resourceRef": "ca-frames",
+                    "itemKey": "frame-a5046dacc6"
+                  },
+                  "reading": {
+                    "resourceRef": "ca-reading",
+                    "cue": "say how it is affecting you",
+                    "glossaryRef": "ca-glossary",
+                    "term": "Express"
+                  },
+                  "practice": {
+                    "question": "Which line describes an effect on Tomas?",
+                    "first": "“There are three equations on this page.”",
+                    "second": "“I feel stuck when I have to start.”",
+                    "correctIndex": 1,
+                    "hint": "One line counts problems. Look for a line about the experience of doing them."
+                  }
+                },
+                {
+                  "id": "ask",
+                  "label": "Ask",
+                  "description": "The hand is a reminder to request one concrete action. Tomas wants a demonstration and a chance to practice.",
+                  "x": 73,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "ca-quiz",
+                    "itemKey": "question-1edf66be1a"
+                  },
+                  "explain": {
+                    "resourceRef": "ca-frames",
+                    "itemKey": "frame-05b73774dd"
+                  },
+                  "reading": {
+                    "resourceRef": "ca-reading",
+                    "cue": "Could you show me two examples",
+                    "glossaryRef": "ca-glossary",
+                    "term": "Ask"
+                  },
+                  "practice": {
+                    "question": "Which detail would make a request for examples clearer?",
+                    "first": "“How do I start the first equation?”",
+                    "second": "“Could you help with all these problems?”",
+                    "correctIndex": 0,
+                    "hint": "Find a request the teacher could act on in the next few minutes."
+                  }
+                },
+                {
+                  "id": "reinforce",
+                  "label": "Reinforce",
+                  "description": "The people icon suggests the benefit of working together. Explain how the requested help would make another attempt possible.",
+                  "x": 73,
+                  "y": 82,
+                  "check": {
+                    "resourceRef": "ca-quiz",
+                    "itemKey": "question-2eb201e468"
+                  },
+                  "explain": {
+                    "resourceRef": "ca-frames",
+                    "itemKey": "frame-0cc19390e6"
+                  },
+                  "reading": {
+                    "resourceRef": "ca-reading",
+                    "cue": "say why it helps",
+                    "glossaryRef": "ca-glossary",
+                    "term": "Reinforce"
+                  },
+                  "practice": {
+                    "question": "What could Tomas add after asking for an example?",
+                    "first": "“There were word problems yesterday.”",
+                    "second": "“Then I can try the next one on my own.”",
+                    "correctIndex": 1,
+                    "hint": "Which sentence connects the help to what happens next?"
+                  }
+                }
               ]
             }
           ]
@@ -545,7 +736,8 @@
               "Because pushing through alone is against the rules"
             ],
             "correctAnswer": "Because asking is how persevering actually works",
-            "conceptLabel": "asking is persevering"
+            "conceptLabel": "asking is persevering",
+            "studyKey": "question-6c56e03441"
           },
           {
             "type": "mcq",
@@ -557,7 +749,8 @@
               "Describe, ask, express, reinforce"
             ],
             "correctAnswer": "Describe, express, ask, reinforce",
-            "conceptLabel": "four moves order"
+            "conceptLabel": "four moves order",
+            "studyKey": "question-2eb201e468"
           },
           {
             "type": "mcq",
@@ -581,7 +774,8 @@
               "\"Could you show me two examples of setting one up, and then watch me try one?\""
             ],
             "correctAnswer": "\"Could you show me two examples of setting one up, and then watch me try one?\"",
-            "conceptLabel": "identify the ask"
+            "conceptLabel": "identify the ask",
+            "studyKey": "question-1edf66be1a"
           },
           {
             "type": "mcq",
@@ -593,7 +787,8 @@
               "Ask for a time to come back"
             ],
             "correctAnswer": "Decide you do not deserve support",
-            "conceptLabel": "options after first ask"
+            "conceptLabel": "options after first ask",
+            "studyKey": "question-36259c5246"
           },
           {
             "type": "shortAnswer",
@@ -619,22 +814,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Describe: In ____, the last ____ had ____, and I ____."
+            "text": "Describe: In ____, the last ____ had ____, and I ____.",
+            "studyKey": "frame-98dd6b6394"
           },
           {
-            "text": "Express: I am ____ because ____."
+            "text": "Express: I am ____ because ____.",
+            "studyKey": "frame-a5046dacc6"
           },
           {
-            "text": "Ask: Could you ____?"
+            "text": "Ask: Could you ____?",
+            "studyKey": "frame-05b73774dd"
           },
           {
-            "text": "Reinforce: If ____, then I can ____, and ____."
+            "text": "Reinforce: If ____, then I can ____, and ____.",
+            "studyKey": "frame-0cc19390e6"
           },
           {
-            "text": "If that does not work, my next option is ____."
+            "text": "If that does not work, my next option is ____.",
+            "studyKey": "frame-2a49d0db33"
           },
           {
-            "text": "Asking this is persevering because ____."
+            "text": "Asking this is persevering because ____.",
+            "studyKey": "frame-1b77e9f503"
           }
         ],
         "rubric": "| Practice focus | Starting with support | Adding detail | Clear planning |\n|---|---|---|---|\n| Describe | Signals that help is needed | Names a task or difficulty | Shares a relevant detail without blame |\n| Ask | Uses a word, gesture or AAC request | Names one possible support | Names a useful next step or asks an adult to help choose it |\n| Reinforce | Explores why support could help | Explains one benefit | Connects a benefit to the learning task |\n\nAccept speech, writing, drawing, AAC and fictional examples. This rubric guides practice; a complete script is never required to receive help."
@@ -723,6 +924,68 @@
                   "position": "bottom-right",
                   "anchorX": 90,
                   "anchorY": 24
+                }
+              ],
+              "explore": {
+                "imageHash": "img-145v-480590ed",
+                "aspectRatio": 1.7751479289940828
+              },
+              "explorePoints": [
+                {
+                  "id": "change-the-channel",
+                  "label": "Change the channel",
+                  "description": "The message icon suggests another way to ask. A written note gives the learner time to choose the words.",
+                  "x": 69,
+                  "y": 22,
+                  "check": {
+                    "resourceRef": "ca-quiz",
+                    "itemKey": "question-36259c5246"
+                  },
+                  "explain": {
+                    "resourceRef": "ca-frames",
+                    "itemKey": "frame-2a49d0db33"
+                  },
+                  "reading": {
+                    "resourceRef": "ca-reading",
+                    "cue": "Ask in writing if speaking is hard",
+                    "glossaryRef": "ca-glossary",
+                    "term": "Option"
+                  },
+                  "practice": {
+                    "question": "If speaking feels hard, which choice keeps the request open?",
+                    "first": "Wait until the assignment is over.",
+                    "second": "Leave a note with a question.",
+                    "correctIndex": 1,
+                    "hint": "Look for a way to communicate the same need in another form."
+                  }
+                },
+                {
+                  "id": "agree-on-a-time",
+                  "label": "Agree on a time",
+                  "description": "A clock can stand for returning to the conversation after a pause.",
+                  "x": 89,
+                  "y": 25,
+                  "check": {
+                    "resourceRef": "ca-quiz",
+                    "itemKey": "question-36259c5246"
+                  },
+                  "explain": {
+                    "resourceRef": "ca-frames",
+                    "itemKey": "frame-2a49d0db33"
+                  },
+                  "reading": {
+                    "resourceRef": "ca-reading",
+                    "cue": "Ask for a time to come back",
+                    "glossaryRef": "ca-glossary",
+                    "term": "Specific"
+                  },
+                  "practice": {
+                    "question": "An adult is busy right now. What would give the request a clear next step?",
+                    "first": "“Could we talk after lunch?”",
+                    "second": "“I guess I should never ask.”",
+                    "correctIndex": 0,
+                    "hint": "A delay may be about timing. Look for a specific chance to meet again."
+                  }
                 }
               ]
             }

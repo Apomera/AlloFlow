@@ -1,0 +1,51 @@
+{
+  "documentId": "usm_ops_102",
+  "title": "Pre-Business Pathway",
+  "sourceUrl": "https://usm.maine.edu/early-college/wp-content/uploads/sites/283/2024/02/Pre-Business-Pathway-1.pdf",
+  "verifiedAt": "2026-12-18T21:32:55.488Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 681,
+    "failedChecks": 216,
+    "passedRules": 1721,
+    "failedRules": 6,
+    "topFailures": [
+      "8.2.2 (211): Content that is not considered real shall be an artifact",
+      "8.9.3.3 (1): Every page that includes an annotation shall contain a Tabs entry in its page dictionary in accordance with ISO 32000-2:2020, Table 31, and its value shall be A, W or S",
+      "6.2 (1): The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true",
+      "8.4.4 (1): The default natural language for content and text strings shall be specified using the Lang entry, with a non-empty value, in the catalog dictionary",
+      "8.11.1 (1): The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML",
+      "8.2.1 (1): The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7"
+    ]
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 12032,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 42,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 42,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

@@ -37,6 +37,7 @@ function _ensureOnboardingCoachA11yCss() {
     "@media (prefers-reduced-motion: reduce) {",
     '  [data-onboarding-coach="true"], [data-onboarding-coach="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
     "}",
+    '@media print { [data-onboarding-coach="true"] { display: none !important; } }',
     "@media screen {",
     '  html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body [data-onboarding-coach="true"] [role="dialog"], html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body [data-onboarding-coach="true"] [role="alertdialog"], html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body [data-onboarding-coach="true"] :where(div, section, article, aside, header, footer, details, li):is([class*="bg-"], [style*="background"], [data-help-key]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]) { background: var(--allo-rt-surface, #faf5eb) !important; background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
     '  html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body [data-onboarding-coach="true"] :where(h1, h2, h3, h4, p, span, label, li, strong, small, summary, div):not(.text-white) { color: var(--allo-rt-fg, #1f2937) !important; }',
@@ -479,8 +480,33 @@ function OnboardingCoach(props) {
     setConfirmReset(false);
     setIsOpen(false);
   };
-  useCoachDialogFocus(isOpen, panelRef, closePanel, null, launcherRef);
+  var handlePanelEscape = function() {
+    if (speakingRef.current) {
+      stopCoachSpeech();
+      return;
+    }
+    if (confirmReset) {
+      setConfirmReset(false);
+      return;
+    }
+    closePanel();
+  };
+  useCoachDialogFocus(isOpen, panelRef, handlePanelEscape, null, launcherRef);
   useCoachDialogFocus(showConsent, consentRef, handleConsentDecline, consentDeclineRef, panelRef);
+  var handleCoachRovingKeyDown = function(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    var isRtl = typeof document !== "undefined" && (document.documentElement && document.documentElement.dir === "rtl" || event.currentTarget && typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(event.currentTarget).direction === "rtl");
+    var nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    var prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== "Home" && event.key !== "End") return;
+    var items = Array.prototype.slice.call(event.currentTarget.querySelectorAll("button:not([disabled])"));
+    var idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === "Home") items[0].focus();
+    else if (event.key === "End") items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
   var coachSpeechMountedRef = React.useRef(true);
   var coachBionicHookRef = React.useRef(typeof window !== "undefined" && typeof window.__alloUseBionic === "function" ? window.__alloUseBionic : function() {
     return false;
@@ -737,7 +763,7 @@ function OnboardingCoach(props) {
       var label = t(titleKey);
       if (!label || label === titleKey) {
         var fallback = {
-          full: "Full AlloFlow",
+          full: "Full Workspace",
           guided: "Guided Mode",
           learning_tools: "Learning Tools",
           educator: "Educator Tools"
@@ -895,7 +921,7 @@ function OnboardingCoach(props) {
       style: {
         position: props.embedded ? "relative" : "fixed",
         bottom: props.embedded ? void 0 : "24px",
-        right: props.embedded ? void 0 : "24px",
+        insetInlineEnd: props.embedded ? void 0 : "24px",
         zIndex: 9e3,
         minHeight: "44px",
         padding: "10px 20px",
@@ -976,6 +1002,7 @@ function OnboardingCoach(props) {
           width: "100%",
           maxHeight: "90vh",
           overflowY: "auto",
+          textAlign: "start",
           boxShadow: "0 25px 60px rgba(0,0,0,0.35)"
         }
       },
@@ -988,7 +1015,7 @@ function OnboardingCoach(props) {
         alignItems: "center",
         justifyContent: "space-between",
         borderRadius: "20px 20px 0 0"
-      } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "12px" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "32px" }, "aria-hidden": "true" }, "\u{1F916}"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "onboarding-panel-title", style: { margin: 0, fontSize: "18px", fontWeight: 800 } }, t("onboarding.panel_title") || "Hi! I\u2019m AlloBot."), /* @__PURE__ */ React.createElement("p", { id: "onboarding-panel-description", style: { margin: "2px 0 0", fontSize: "12px", color: "#eef2ff" } }, bt(t("onboarding.panel_subtitle") || "Pick the option that best fits how you\u2019ll use AlloFlow today.")))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 } }, canOpenCoachReadingSettings && /* @__PURE__ */ React.createElement(
+      } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "12px" } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: "32px" }, "aria-hidden": "true" }, "\u{1F916}"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "onboarding-panel-title", style: { margin: 0, fontSize: "18px", fontWeight: 800 } }, t("onboarding.panel_title") || "Hi! I\u2019m AlloBot."), /* @__PURE__ */ React.createElement("p", { id: "onboarding-panel-description", style: { margin: "2px 0 0", fontSize: "12px", color: "#eef2ff" } }, bt(t("onboarding.panel_subtitle") || "Pick the option that best fits how you\u2019ll use AlloFlow today.")))), /* @__PURE__ */ React.createElement("div", { "data-onboarding-header-actions": "true", onKeyDown: handleCoachRovingKeyDown, style: { display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 } }, canOpenCoachReadingSettings && /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -1012,7 +1039,7 @@ function OnboardingCoach(props) {
             fontWeight: 700
           }
         },
-        "Aa"
+        /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -1264,7 +1291,7 @@ function OnboardingCoach(props) {
               width: "100%",
               minHeight: "44px",
               padding: "12px 14px",
-              textAlign: "left",
+              textAlign: "start",
               border: "none",
               background: "transparent",
               cursor: "pointer",
@@ -1367,7 +1394,7 @@ function OnboardingCoach(props) {
             color: "#3b0764",
             lineHeight: 1.5,
             borderTopLeftRadius: "4px"
-          } }, /* @__PURE__ */ React.createElement("div", { "aria-live": "polite", "aria-busy": "true", "aria-atomic": "true" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { display: "inline-block", marginRight: "6px" } }, "\u{1F916}"), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 700 } }, t("onboarding.coach_thinking") || "AlloBot is thinking\u2026"), thinkingPhase >= 1 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "12px", color: "#6d28d9" } }, t("onboarding.coach_thinking_long") || "Still working \u2014 Gemini is taking a moment.")), thinkingPhase >= 2 && /* @__PURE__ */ React.createElement(
+          } }, /* @__PURE__ */ React.createElement("div", { "aria-live": "polite", "aria-busy": "true", "aria-atomic": "true" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { display: "inline-block", marginInlineEnd: "6px" } }, "\u{1F916}"), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 700 } }, t("onboarding.coach_thinking") || "AlloBot is thinking\u2026"), thinkingPhase >= 1 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", fontSize: "12px", color: "#6d28d9" } }, t("onboarding.coach_thinking_long") || "Still working \u2014 Gemini is taking a moment.")), thinkingPhase >= 2 && /* @__PURE__ */ React.createElement(
             "button",
             {
               type: "button",
@@ -1431,7 +1458,7 @@ function OnboardingCoach(props) {
             }
           },
           t("onboarding.coach_retry") || "Try again"
-        )), coachAvailable && !inFlight && lastChips.length > 0 && /* @__PURE__ */ React.createElement("div", { style: {
+        )), coachAvailable && !inFlight && lastChips.length > 0 && /* @__PURE__ */ React.createElement("div", { "data-coach-action-chips": "true", onKeyDown: handleCoachRovingKeyDown, style: {
           marginBottom: "10px",
           display: "flex",
           flexWrap: "wrap",
@@ -1492,7 +1519,7 @@ function OnboardingCoach(props) {
             style: { marginBottom: "10px" }
           },
           /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 6px", fontSize: "12px", fontWeight: 700, color: "#475569" } }, copy("onboarding.starter_prompts_heading", "Try asking:")),
-          /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: "8px" } }, starterPrompts.map(function(promptText, pIdx) {
+          /* @__PURE__ */ React.createElement("div", { onKeyDown: handleCoachRovingKeyDown, style: { display: "flex", flexWrap: "wrap", gap: "8px" } }, starterPrompts.map(function(promptText, pIdx) {
             return /* @__PURE__ */ React.createElement(
               "button",
               {
@@ -1513,7 +1540,7 @@ function OnboardingCoach(props) {
                   fontSize: "12px",
                   fontWeight: 600,
                   cursor: "pointer",
-                  textAlign: "left"
+                  textAlign: "start"
                 }
               },
               promptText
@@ -1695,12 +1722,13 @@ function OnboardingCoach(props) {
           maxWidth: "520px",
           width: "100%",
           padding: "24px",
+          textAlign: "start",
           boxShadow: "0 30px 70px rgba(0,0,0,0.4)"
         }
       },
       /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: "12px", marginBottom: "14px" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { fontSize: "36px" } }, "\u{1F6E1}\uFE0F"), /* @__PURE__ */ React.createElement("h2", { id: "onboarding-consent-title", style: { margin: 0, fontSize: "17px", fontWeight: 800, color: "#0f172a" } }, t("onboarding.coach_consent_title") || "A heads-up about AlloBot")),
       /* @__PURE__ */ React.createElement("p", { id: "onboarding-consent-description", style: { margin: "0 0 14px", fontSize: "13px", color: "#334155", lineHeight: 1.55 } }, t("onboarding.coach_consent_body") || "AlloBot is powered by Google Gemini. When you ask a question, the text you type is sent over the internet to Google's servers and may be logged there. AlloFlow blocks student data from your screen automatically, but it cannot read your mind \u2014 please do not type student names, ID numbers, test scores, addresses, or birthdays into the chat. Ask about strategies and tools in general terms."),
-      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: "10px", justifyContent: "flex-end", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { "data-coach-consent-actions": "true", onKeyDown: handleCoachRovingKeyDown, style: { display: "flex", gap: "10px", justifyContent: "flex-end", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
         "button",
         {
           ref: consentDeclineRef,

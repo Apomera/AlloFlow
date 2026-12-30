@@ -115,11 +115,11 @@ describe('Wave 14 Activity Compiler static invariants, CSP, a11y, US spelling, a
     expect(html).not.toMatch(/<details class="proof"[^>]*\bopen\b/);
     expect(html).toContain('This page runs without AI. No account. Nothing you choose leaves your device.');
 
-    // Exact file count (16) and MB estimate
+    // Exact file count (17) and MB estimate
     const refs = [...html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/gi)].map((m) => m[1]);
     const loadedFiles = ['packets-compile.html', ...refs];
-    expect(loadedFiles.length).toBe(16);
-    expect(html).toContain('<span id="file-count">sixteen</span>');
+    expect(loadedFiles.length).toBe(17);
+    expect(html).toContain('<span id="file-count">seventeen</span>');
     const totalBytes = loadedFiles.reduce((sum, f) => sum + fs.statSync(path.join(ROOT, f)).size, 0);
     const actualMb = totalBytes / (1024 * 1024);
     const mbMatch = html.match(/about\s+([0-9.]+)\s+MB/i);
@@ -551,6 +551,7 @@ describe('Wave 14 Educator Compiler Page (packets-compile.html), #import-draft, 
       'packets_verify_core.js',
       'packets_handoff.js',
       'packets_zip.js',
+      'packets_studio_helpers.js',
     ];
     for (const s of scripts) {
       vm.runInContext(readRoot(s), dom.getInternalVMContext(), { filename: s });

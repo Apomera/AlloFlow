@@ -31,9 +31,12 @@ const makeT = strings => (key, params) => {
 };
 const t = makeT(STRINGS);
 const helperSlice = sliceBetween(host, 'function _alloNormalizeDirectionsData(', 'let globalAudioCtx');
-const { normalize, evaluate } = new Function(helperSlice + ';return { normalize: _alloNormalizeDirectionsData, evaluate: _alloEvaluateObjectives };')();
+const { normalize, evaluate, boardEvidence } = new Function(helperSlice + ';return { normalize: _alloNormalizeDirectionsData, evaluate: _alloEvaluateObjectives, boardEvidence: _alloBoardEvidence };')();
 const adapterSlice = sliceBetween(host, 'function _alloBuildDirectionsResultAdapter(', 'let globalMuteEnabled');
 const adapter = new Function('_alloStudentSafeResources', 'sanitizeHtml', helperSlice + adapterSlice + ';return _alloBuildDirectionsResultAdapter;')(items => items.filter(item => item && item.type !== 'lesson-plan'), text => text);
+const identity = new Function('window', sliceBetween(host, '// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY', '// END ALLO_ARTIFACT_INSTANCE_IDENTITY') + ';return window.AlloArtifactIdentity;')({});
+const checklists = new Function('getArtifactResponseId', '_alloNormalizeDirectionsData',
+  sliceBetween(host, 'function _alloDirectionChecklists(', 'function _alloBuildDirectionsResultAdapter(') + ';return _alloDirectionChecklists;')(identity.getArtifactResponseId, normalize);
 const ctx = { window: { React, AlloModules: {}, sanitizeHtml: text => text } };
 vm.runInNewContext(read('view_directions_result_module.js'), ctx);
 vm.runInNewContext(read('view_directions_composer_module.js'), ctx);
@@ -92,14 +95,31 @@ describe('lesson plans and directions have distinct labels', () => {
 });
 
 describe('directions i18n: the view has its own keys', () => {
-  it('shows "Your goals" and the device note, never the command palette strings', () => {
+  it('shows "Your goals" and the checkbox instructions, never the command palette strings', () => {
     const text = textOf(React.createElement(View, { t, title: 'Homework', bodyHtml: '',
       goalViews: [{ id: 'g1', label: 'Read', kind: 'manual', done: true }, { id: 'g2', label: 'Write', kind: 'manual', done: false }] }));
     expect(text).toContain('Your goals · 1/2');
     expect(text).not.toContain('Check assignment progress');
     expect(text).not.toContain('Hear how many assignment goals');
-    expect(text).toContain(String(STRINGS.directions.goals_device_note));
+    expect(text).toContain(String(STRINGS.directions.goals_manual_note));
+    expect(text).not.toContain('earn XP');
     expect(t('directions.your_goals')).toBe('Check assignment progress');
+  });
+  it('explains how the available goals are checked and ignores missing activities', () => {
+    const manual = { id: 'read', label: 'Read aloud', kind: 'manual' };
+    const activity = { id: 'visit', label: 'Open the quiz', kind: 'visited' };
+    const missing = { ...activity, id: 'gone', missing: true };
+    const render = goalViews => textOf(React.createElement(View, { t, title: 'Homework', bodyHtml: '', goalViews }));
+    const { goals_manual_note, goals_automatic_note, goals_device_note } = STRINGS.directions;
+    for (const [goals, note] of [
+      [[manual, missing], goals_manual_note], [[activity], goals_automatic_note],
+      [[manual, activity], goals_device_note], [[missing], null],
+    ]) {
+      const text = render(goals);
+      for (const label of [goals_manual_note, goals_automatic_note, goals_device_note]) {
+        expect(text.includes(label), label).toBe(note === label);
+      }
+    }
   });
   it('registers every key the result view asks for, and every quest-map station type, in both string files', () => {
     const viewSource = read('view_directions_result_source.jsx');
@@ -149,7 +169,6 @@ describe('directions whose resources are not in the pack', () => {
   });
   it('deleting a resource that directions use shows a notice and still deletes it', () => {
     const handlers = read('host_handlers_source.jsx');
-    const start = indexOfOrThrow(handlers, 'const handleDeleteHistoryItem = (e, id, itemRef = null) => {');
     const toasts = [];
     const d = { history: pack(), generatedContent: null, t, addToast: (message, kind, options) => toasts.push([message, kind, options]), _alloNormalizeDirectionsData: normalize,
       _alloSafeArtifactPublicIdValue: value => value == null ? '' : String(value), getArtifactInstanceId: () => '',
@@ -157,7 +176,7 @@ describe('directions whose resources are not in the pack', () => {
       getMathResourceStateKey: item => item ? item.id : '', sameArtifactInstance: (a, b) => a === b, getArtifactPublicId: item => item && item.id,
       clearMathResourceState: () => {}, getMathStoredProblemKeys: () => [], setHistory: update => { d.history = update(d.history); },
       removeArtifactInstanceFromList: list => list, _alloArtifactListLength: list => list.length };
-    const remove = new Function('__d', handlers.slice(start, indexOfOrThrow(handlers, 'const handleGenerateExtensionGuide', { from: start })) + ';return handleDeleteHistoryItem;')(d);
+    const { handleDeleteHistoryItem: remove } = new Function(handlers + '\nreturn createHostHandlers;')()(d);
     const before = d.history.map(item => item.id);
     remove(null, 'res-b');
     expect(d.history.map(item => item.id)).not.toContain('res-b');
@@ -176,16 +195,91 @@ describe('directions whose resources are not in the pack', () => {
 });
 
 describe("the student's choice is kept and reported", () => {
+  it('deletes, reminds and restores by the actual assignment even after another copy is imported', () => {
+    const data = { body: 'Follow the plan', softGate: true, objectives: [{ id: 'plan', kind: 'manual', label: 'I read it' }] };
+    const live = { history: identity.normalizeArtifactInstanceIds([directions(data), directions(data)]) };
+    const [first, second] = live.history.map(identity.getArtifactResponseId);
+    const original = { [first]: { manual: { plan: false } }, [second]: { manual: { plan: true } } };
+    let undo;
+    const deps = { ...identity, history: live.history, directionsProgress: original, t,
+      _resourceMutationStateRef: { current: live }, _alloNormalizeDirectionsData: normalize,
+      _alloSafeArtifactPublicIdValue: value => String(value ?? ''), _alloSafeArtifactField: (item, key) => item?.[key],
+      clearMathResourceState() {}, getMathStoredProblemKeys: () => [],
+      addToast: (_text, _kind, options) => { undo = options?.action?.onClick; },
+      setDirectionsProgress: update => { deps.directionsProgress = update(deps.directionsProgress); },
+      setHistory: update => { live.history = identity.normalizeArtifactInstanceIds(update(live.history), live.history); } };
+    const create = new Function(read('host_handlers_source.jsx') + '\nreturn createHostHandlers;')();
+    create(deps).handleDeleteHistoryItem(null, first, live.history[0]);
+    expect(deps.directionsProgress).toEqual({ [second]: original[second] });
+    deps.setHistory(rows => [...rows, directions(data)]);
+    deps.directionsProgress[first] = { choice: 'new' };
+    const gate = sliceBetween(read('misc_handlers_source.jsx'), '    // Phase 2 SOFT gate', '    if (!isWide) {');
+    const remind = new Function('deps', 'history', 'directionsProgress', 'addToast', '_alloEvaluateObjectives', `
+      const { t, _alloNormalizeDirectionsData } = deps;
+      const isTeacherMode = false, options = {}, item = { id: 'quiz', type: 'quiz' };
+      const _softGateNudgedRef = { current: new Set() }, _alloObjectiveSignals = {}, _miscIsBlockedKey = () => false;
+      ${gate}`);
+    const toast = vi.fn();
+    remind(deps, live.history, deps.directionsProgress, toast, evaluate);
+    expect(toast).not.toHaveBeenCalled();
+    remind(deps, live.history, {}, toast, evaluate);
+    expect(toast).toHaveBeenCalledOnce();
+    undo();
+    expect(live.history.map(row => deps.directionsProgress[identity.getArtifactResponseId(row)])).toEqual([
+      original[first], original[second], { choice: 'new' }
+    ]);
+  });
+
+  it('keeps numeric goal IDs on a round trip and skips malformed checkmarks', () => {
+    const row = directions({ body: 'Follow the plan', objectives: [0, 1, 2].map(id => ({ id, kind: 'manual', label: 'Step ' + id })) });
+    const saved = { [row.id]: { manual: { 0: true, 1: true, 2: 'yes' } } };
+    const progress = checklists([row], saved);
+    expect(progress).toEqual({ [row.id]: { manual: { 0: true, 1: true } } });
+    const model = adapter({ item: row, progress, history: [row], signals: {}, t });
+    expect(model.viewProps.goalViews.map(item => item.done)).toEqual([true, true, false]);
+    expect(checklists([row], { [row.id]: { manual: [true, true] } })).toEqual({});
+    expect(checklists([row], { [row.id]: { manual: Object.create({ 1: true }) } })).toEqual({});
+  });
+
+  it('separates checkmarks and activity selections, excluding unrelated goals, device history and delivery details', () => {
+    const data = { body: 'Pick a task', objectives: [
+      { id: 'check', kind: 'manual', label: 'I checked' },
+      { id: 'signal', kind: 'visited', label: 'I opened the quiz', resourceRef: 'res-b' }
+    ], choiceBoard: board };
+    const rows = identity.normalizeArtifactInstanceIds([directions(data), directions(data), ...pack().slice(1)]);
+    const [first, second] = rows.map(identity.getArtifactResponseId);
+    const progress = { [first]: { manual: { check: true, signal: true, old: true }, choice: 'res-b', startedAt: 'private', evidenceSent: { code: 'class' } },
+      [second]: { manual: { check: false }, choice: 'res-a', xpBaseline: 95 }, orphan: { choice: 'res-b' }, _visited: { 'res-a': true } };
+    expect(checklists(rows, progress)).toEqual({ [first]: { manual: { check: true }, choice: 'res-b' }, [second]: { choice: 'res-a' } });
+    expect(checklists(rows.slice(0, 2), progress)).toEqual({ [first]: { manual: { check: true } } });
+    expect(checklists(rows, null)).toEqual({});
+    for (const [index, row] of rows.slice(0, 2).entries()) {
+      const model = adapter({ item: row, progressId: identity.getArtifactResponseId(row), progress, history: rows, signals: {}, t });
+      expect(model.viewProps.goalViews[0].done).toBe(index === 0);
+    }
+    expect(progress[first].manual).toEqual({ check: true, signal: true, old: true });
+  });
+
   const reportSource = sliceBetween(host, '  // Phase 2 return path (student side)', '  const mbChunkStoreRef = useRef(null);');
   async function report(item, prog) {
-    const sent = []; let pending; let progress = { [item.id]: prog };
-    new Function('useEffect', 'mbStudent', 'isTeacherMode', 'history', 'homeworkShelf', 'directionsProgress', '_alloNormalizeDirectionsData', '_alloEvaluateObjectives',
+    const id = identity.getArtifactResponseId(item);
+    const sent = []; let pending; let progress = { [id]: prog };
+    new Function('_alloBoardEvidence', 'getArtifactResponseId', 'useEffect', 'mbStudent', 'isTeacherMode', 'history', 'homeworkShelf', 'directionsProgress', '_alloNormalizeDirectionsData', '_alloEvaluateObjectives',
       '_alloObjectiveSignals', 'mbNicknameRef', 'globalPoints', 'mbRtcRef', '_alloMailboxCallWithRetry', 'setDirectionsProgress', 'warnLog', 'setTimeout', 'clearTimeout', 'gameCompletions', reportSource)(
-      fn => fn(), { code: 'C1', uid: 'u1' }, false, [item], null, progress, normalize, evaluate, {}, { current: 'Ada' }, 0,
+      boardEvidence, identity.getArtifactResponseId, fn => fn(), { code: 'C1', uid: 'u1' }, false, [item], null, progress, normalize, evaluate, {}, { current: 'Ada' }, 0,
       { current: { dc: { readyState: 'open', send: text => sent.push(JSON.parse(text)) } } }, async () => {}, update => { progress = update(progress); }, () => {}, fn => { pending = fn(); return 1; }, () => {}, {});
     await pending;
-    return { sent, progress: progress[item.id] };
+    return { sent, progress: progress[id] };
   }
+  it('uses the second directions page’s own report and receipt', async () => {
+    const data = { body: 'Pick one.', choiceBoard: board };
+    const [, second] = identity.normalizeArtifactInstanceIds([directions(data), directions(data)]);
+    const result = await report(second, { startedAt: '2026-11-30T10:00:00Z', choice: 'res-a' });
+    expect(result.sent[0].directionsId).toBe(identity.getArtifactResponseId(second));
+    expect(result.sent[0].directionsId).not.toBe(second.id);
+    expect(result.progress.evidenceSent.choice).toBe('res-a');
+    expect((await report(second, result.progress)).sent).toHaveLength(0);
+  });
   it('reports the chosen activity, also for directions that have no goals', async () => {
     const item = directions({ body: 'Pick one.', choiceBoard: board });
     const first = await report(item, { startedAt: '2026-09-27T10:00:00Z', choice: 'res-b' });
@@ -193,6 +287,20 @@ describe("the student's choice is kept and reported", () => {
     expect(first.sent[0]).toMatchObject({ kind: 'hw-evidence', directionsId: 'dir-1', total: 0, choice: { resourceId: 'res-b', label: 'Quiz' } });
     expect((await report(item, first.progress)).sent).toHaveLength(0);
     expect((await report(item, { ...first.progress, choice: 'res-a' })).sent[0].choice).toEqual({ resourceId: 'res-a', label: 'Glossary' });
+  });
+  it('reports grouped access and explicit explanations, including changes with the same count', async () => {
+    const item = directions({ body: 'Pick one.', choiceBoard: { ...board, rule: 'one' } });
+    const start = { startedAt: '2026-09-27T10:00:00Z', paperChoices: ['res-b'], boardResponse: { mode: 'written', answer: 'Unsent', shared: false } };
+    const first = await report(item, start);
+    expect(first.sent[0]).toMatchObject({ total: 2, doneCount: 1, boardEvidence: { observed: [], paper: ['Quiz'] } });
+    expect(JSON.stringify(first.sent)).not.toContain('Unsent');
+    const second = await report(item, { ...first.progress, boardResponse: { mode: 'written', answer: 'I made equal parts.', shared: true } });
+    expect(second.sent[0].boardEvidence.response).toEqual({ mode: 'written', answer: 'I made equal parts.' });
+    expect(second.sent[0].doneCount).toBe(2);
+    expect(second.sent[0].objectives.every(o => !o.confirmed)).toBe(true);
+    const changed = await report(item, { ...second.progress, boardResponse: { mode: 'visual', answer: 'Private', shared: true } });
+    expect(changed.sent[0].boardEvidence.response).toEqual({ mode: 'visual', answer: '' });
+    expect((await report(item, changed.progress)).sent).toHaveLength(0);
   });
   it('the teacher side keeps the reported choice', () => {
     const live = read('mailbox_live_module.js');
@@ -204,9 +312,11 @@ describe("the student's choice is kept and reported", () => {
   });
   it('the selection lives in the persisted goal progress, and the return banner is translated', () => {
     expect(host).not.toContain('directionsChoiceSelection');
-    expect(host).toContain("selectedChoiceRef: (directionsProgress[generatedContent.id] && directionsProgress[generatedContent.id].choice) || ''");
-    expect(host).toContain('setDirectionsProgress(previous => ({ ...previous, [generatedContent.id]: { ...(previous[generatedContent.id] || {}), choice: resourceId } }));');
-    expect(host).toContain("try { storageDB.set('allo_directions_progress_v1', directionsProgress); } catch (_) {}");
+    expect(host).toContain("selectedChoiceRef: directionsProgress[activeResponseId]?.choice || ''");
+    expect(host).toContain('setDirectionsProgress(previous => ({ ...previous, [activeResponseId]: { ...(previous[activeResponseId] || {}), choice: resourceId } }));');
+    expect(host).toContain("try { storageDB.set('allo_directions_progress_v1', deviceDirectionsProgress); } catch (_) {}");
+    expect(host).toContain('toggleManualObjective(activeResponseId, goalId)');
+    expect(host).toContain('progressId: activeResponseId');
     expect(host).toContain("{t('directions.you_chose', { label: directionsChoiceOrigin.label }) || ('You chose ' + directionsChoiceOrigin.label + '.')}");
     expect(host).toContain(">{t('directions.back_to_directions') || 'Back to directions'}</button>");
     expect(t('directions.you_chose', { label: 'Quiz' })).toBe('You chose Quiz.');

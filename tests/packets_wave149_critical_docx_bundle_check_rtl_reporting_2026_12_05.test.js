@@ -21,6 +21,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -184,7 +185,7 @@ describe('Wave 149: Critical Export Fixes, Check-Mode Integrity, OOXML RTL, & Re
       passage: 'Maya checked the solar panels while the station drifted quietly above Earth.',
     }, { zip });
     const cbmXml = listZipEntries(cbmRes.bytes)['word/document.xml'].toString('utf8');
-    const pageBreakIdx = cbmXml.indexOf('<w:br w:type="page"/>');
+    const pageBreakIdx = indexOfOrThrow(cbmXml, '<w:br w:type="page"/>');
     expect(pageBreakIdx).toBeGreaterThan(0);
     const page1Xml = cbmXml.slice(0, pageBreakIdx);
     const page2Xml = cbmXml.slice(pageBreakIdx);
@@ -371,7 +372,7 @@ describe('Wave 149: Critical Export Fixes, Check-Mode Integrity, OOXML RTL, & Re
 
     // 3. Math Practice bundle: student DOCX omits Answer Key, Independent omits worked examples
     const mpSrc = read('packets-math-practice.js');
-    const mpBundleIdx = mpSrc.indexOf('05-Worksheet-Scaffolded.docx');
+    const mpBundleIdx = indexOfOrThrow(mpSrc, '05-Worksheet-Scaffolded.docx');
     expect(mpBundleIdx).toBeGreaterThan(0);
     const mpBundleSlice = mpSrc.slice(mpBundleIdx - 1400, mpBundleIdx + 200);
     expect(mpBundleSlice.match(/answerKeyOn:\s*false/g)?.length).toBe(2);

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const NarrationPlanner = require('../desktop/mcp/remediation_narration_plan.cjs');
@@ -274,8 +275,8 @@ describe('3. Deterministic Arabic Presentation-Form NFKC repair + RTL attribute 
 
   it('is wired into runDeterministicWcagFixes in doc_pipeline_source.jsx', () => {
     const src = readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
-    const orchStart = src.indexOf('const runDeterministicWcagFixes = (html) => {');
-    const orchEnd = src.indexOf('return result;\n  };', orchStart);
+    const orchStart = indexOfOrThrow(src, 'const runDeterministicWcagFixes = (html) => {');
+    const orchEnd = indexOfOrThrow(src, 'return result;\n  };', { from: orchStart });
     const orch = src.slice(orchStart, orchEnd);
     expect(orch).toContain('_alloNormalizeArabicRtlHtml(result).html');
     expect(orch.indexOf('_alloNormalizeArabicRtlHtml')).toBeLessThan(orch.indexOf('fixLangSpans'));

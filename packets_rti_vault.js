@@ -184,7 +184,7 @@
     var plain = open(bodyKey(dataKey, unb64(vault.salt, 32)), { nonce: vault.nonce, box: vault.data }, header(vault.locks));
     if (!plain && allowMiss) return null;
     if (!plain) throw damaged();
-    try { return JSON.parse(fromUtf8(plain)); } catch (_) { throw lockError('damaged', 'This locked study is damaged. Use another saved copy.'); }
+    try { return JSON.parse(fromUtf8(plain), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { throw lockError('damaged', 'This locked study is damaged. Use another saved copy.'); }
   }
   function check(vault) {
     if (!isLocked(vault)) throw lockError('format', 'Choose a locked RTI study file.');

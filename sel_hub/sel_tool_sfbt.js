@@ -86,6 +86,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
     color: 'purple',
     category: 'inner-work',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _sfT = (ctx && ctx.theme) || {};
       var _sfHC = !!_sfT.isContrast, _sfL = !_sfHC && !_sfT.isDark;
@@ -189,7 +190,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
           { id: 'print', label: 'Print', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'SFBT sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.sfbt.a11y_sfbt_sections', "SFBT sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -249,7 +250,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
             h('label', { htmlFor: 'sf-problem', style: { display: 'block', fontSize: 12, color: _sfFg('#c4b5fd'), fontWeight: 800, marginBottom: 6 } }, 'What is the thing you would like to be different?'),
             h('div', { style: { fontSize: 12, color: _sfFg('#94a3b8'), marginBottom: 8, lineHeight: 1.5, fontStyle: 'italic' } }, 'No need to diagnose it; name it however it feels true to you.'),
             h('textarea', { id: 'sf-problem', value: d.problem || '',
-              placeholder: 'e.g. I have been arguing with my mom every day after school.',
+              placeholder: __alloT('sel.sfbt.a11y_e_g_i_have_been_arguing_with_my_mom_every_day_after_scho', "e.g. I have been arguing with my mom every day after school."),
               onChange: function(e) { setSF({ problem: e.target.value }); },
               onBlur: function(e) { scanSfbtText(e.target.value); },
               style: { width: '100%', minHeight: 70, padding: 10, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _sfBd('#334155'), background: _sfBg('#1e293b'), color: _sfFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.65, resize: 'vertical' } })
@@ -304,7 +305,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
           h('div', { style: { padding: 14, borderRadius: 10, background: _sfBg('#0f172a'), borderTop: '1px solid ' + _sfBd('#1e293b'), borderRight: '1px solid ' + _sfBd('#1e293b'), borderBottom: '1px solid ' + _sfBd('#1e293b'), borderLeft: '3px solid ' + _sfBd('#a855f7'), marginBottom: 10 } },
             h('label', { htmlFor: 'sf-miracle', style: { display: 'block', fontSize: 12, color: _sfFg('#c4b5fd'), fontWeight: 800, marginBottom: 6 } }, 'What would the first small sign be?'),
             h('textarea', { id: 'sf-miracle', value: d.miracle || '',
-              placeholder: 'Tomorrow morning, when I wake up and the miracle has happened, the first thing I would notice is...',
+              placeholder: __alloT('sel.sfbt.a11y_tomorrow_morning_when_i_wake_up_and_the_miracle_has_happ', "Tomorrow morning, when I wake up and the miracle has happened, the first thing I would notice is..."),
               onChange: function(e) { setSF({ miracle: e.target.value }); },
               onBlur: function(e) { scanSfbtText(e.target.value); },
               style: { width: '100%', minHeight: 110, padding: 10, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _sfBd('#334155'), background: _sfBg('#1e293b'), color: _sfFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.7, resize: 'vertical' } })
@@ -314,7 +315,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
             h('label', { htmlFor: 'sf-miracle-diff', style: { display: 'block', fontSize: 12, color: _sfFg('#c4b5fd'), fontWeight: 800, marginBottom: 6 } }, 'Throughout that day, what would specifically be different?'),
             h('div', { style: { fontSize: 12, color: _sfFg('#94a3b8'), marginBottom: 6, lineHeight: 1.5, fontStyle: 'italic' } }, 'In your body, your mood, what you say, what others say to you, your interactions with the specific people involved...'),
             h('textarea', { id: 'sf-miracle-diff', value: d.miracleDifferences || '',
-              placeholder: 'My mom and I would... I would feel... My body would... At school...',
+              placeholder: __alloT('sel.sfbt.a11y_my_mom_and_i_would_i_would_feel_my_body_would_at_school', "My mom and I would... I would feel... My body would... At school..."),
               onChange: function(e) { setSF({ miracleDifferences: e.target.value }); },
               onBlur: function(e) { scanSfbtText(e.target.value); },
               style: { width: '100%', minHeight: 110, padding: 10, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _sfBd('#334155'), background: _sfBg('#1e293b'), color: _sfFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.7, resize: 'vertical' } })
@@ -324,7 +325,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
             h('label', { htmlFor: 'sf-miracle-already', style: { display: 'block', fontSize: 12, color: _sfFg('#bbf7d0'), fontWeight: 800, marginBottom: 6 } }, '🌱 What pieces of the miracle are ALREADY happening sometimes?'),
             h('div', { style: { fontSize: 12, color: _sfFg('#94a3b8'), marginBottom: 6, lineHeight: 1.5, fontStyle: 'italic' } }, 'The key SFBT move: look at your miracle description and find the parts that already happen, even occasionally. Those are the seeds.'),
             h('textarea', { id: 'sf-miracle-already', value: d.miracleAlreadyHappening || '',
-              placeholder: 'Last Saturday morning, some of this was already...',
+              placeholder: __alloT('sel.sfbt.a11y_last_saturday_morning_some_of_this_was_already', "Last Saturday morning, some of this was already..."),
               onChange: function(e) { setSF({ miracleAlreadyHappening: e.target.value }); },
               onBlur: function(e) { scanSfbtText(e.target.value); },
               style: { width: '100%', minHeight: 90, padding: 10, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _sfBd('#334155'), background: _sfBg('#1e293b'), color: _sfFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.7, resize: 'vertical' } })
@@ -365,7 +366,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
             h('input', { id: 'sf-now', type: 'range', min: 0, max: 10, value: scaleNow,
               'aria-valuetext': scaleNow + ' out of 10',
               onChange: function(e) { setSF({ scaleNow: clampScale(e.target.value, 5) }); },
-              style: { width: '100%', minHeight: 44 }, 'aria-label': 'Where am I now, 0 to 10' }),
+              style: { width: '100%', minHeight: 44 }, 'aria-label': __alloT('sel.sfbt.a11y_where_am_i_now_0_to_10', "Where am I now, 0 to 10") }),
             h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, color: _sfFg('#94a3b8'), marginTop: 4 } },
               h('span', null, '0 = worst it has ever been'),
               h('span', null, '10 = miracle')
@@ -379,7 +380,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
             h('input', { id: 'sf-goal', type: 'range', min: 0, max: 10, value: scaleGoal,
               'aria-valuetext': scaleGoal + ' out of 10',
               onChange: function(e) { setSF({ scaleGoal: clampScale(e.target.value, 8) }); },
-              style: { width: '100%', minHeight: 44 }, 'aria-label': 'Realistic goal, 0 to 10' })
+              style: { width: '100%', minHeight: 44 }, 'aria-label': __alloT('sel.sfbt.a11y_realistic_goal_0_to_10', "Realistic goal, 0 to 10") })
           ),
 
           // The key SFBT move: why this number not lower (or coping question at 0)
@@ -398,7 +399,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
             h('label', { htmlFor: 'sf-step', style: { display: 'block', fontSize: 12, color: _sfFg('#e9d5ff'), fontWeight: 800, marginBottom: 6 } }, stepHeading),
             h('div', { style: { fontSize: 12, color: _sfFg('#94a3b8'), marginBottom: 6, lineHeight: 1.5, fontStyle: 'italic' } }, stepSub),
             h('textarea', { id: 'sf-step', value: d.scaleNextStep || '',
-              placeholder: 'The smallest thing I could do is...',
+              placeholder: __alloT('sel.sfbt.a11y_the_smallest_thing_i_could_do_is', "The smallest thing I could do is..."),
               onChange: function(e) { setSF({ scaleNextStep: e.target.value }); },
               onBlur: function(e) { scanSfbtText(e.target.value); },
               style: { width: '100%', minHeight: 80, padding: 10, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _sfBd('#334155'), background: _sfBg('#1e293b'), color: _sfFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.7, resize: 'vertical' } })
@@ -424,7 +425,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
             h('label', { htmlFor: 'sf-exceptions', style: { display: 'block', fontSize: 12, color: _sfFg('#bbf7d0'), fontWeight: 800, marginBottom: 6 } }, 'When does this NOT happen, or happen less?'),
             h('div', { style: { fontSize: 12, color: _sfFg('#94a3b8'), marginBottom: 6, lineHeight: 1.5, fontStyle: 'italic' } }, 'Think about: specific days, specific people you are with, specific times of day, places, activities. What is different about those moments?'),
             h('textarea', { id: 'sf-exceptions', value: d.exceptions || '',
-              placeholder: 'The arguments happen less when... On Saturdays, ... When I am with...',
+              placeholder: __alloT('sel.sfbt.a11y_the_arguments_happen_less_when_on_saturdays_when_i_am_wi', "The arguments happen less when... On Saturdays, ... When I am with..."),
               onChange: function(e) { setSF({ exceptions: e.target.value }); },
               onBlur: function(e) { scanSfbtText(e.target.value); },
               style: { width: '100%', minHeight: 130, padding: 10, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _sfBd('#334155'), background: _sfBg('#1e293b'), color: _sfFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.7, resize: 'vertical' } })
@@ -434,7 +435,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
             h('label', { htmlFor: 'sf-compliments', style: { display: 'block', fontSize: 12, color: _sfFg('#e9d5ff'), fontWeight: 800, marginBottom: 6 } }, '🌟 What strengths are you already using?'),
             h('div', { style: { fontSize: 12, color: _sfFg('#94a3b8'), marginBottom: 6, lineHeight: 1.5, fontStyle: 'italic' } }, 'In SFBT this is called "compliments" — naming what is already strong in how you are handling things, even if imperfectly.'),
             h('textarea', { id: 'sf-compliments', value: d.compliments || '',
-              placeholder: 'I am already... I have been...',
+              placeholder: __alloT('sel.sfbt.a11y_i_am_already_i_have_been', "I am already... I have been..."),
               onChange: function(e) { setSF({ compliments: e.target.value }); },
               onBlur: function(e) { scanSfbtText(e.target.value); },
               style: { width: '100%', minHeight: 90, padding: 10, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _sfBd('#334155'), background: _sfBg('#1e293b'), color: _sfFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.7, resize: 'vertical' } })
@@ -454,7 +455,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
               h('strong', null, '🖨 Print preview. '),
               'Use your browser\'s print dialog to print or save as PDF.'),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _sfHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _sfHC ? '#000000' : 'linear-gradient(135deg, #7c3aed 0%, #9333ea 100%)', color: _sfFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': __alloT('sel.sfbt.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _sfBd('#475569'), background: _sfBg('#1e293b'), color: _sfFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -599,7 +600,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sfbt'))) {
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { className: 'selh-sfbt', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Solution-Focused Brief Therapy' },
+      return h('div', { className: 'selh-sfbt', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.sfbt.a11y_solution_focused_brief_therapy', "Solution-Focused Brief Therapy") },
         header(),
         navTabs(),
         (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

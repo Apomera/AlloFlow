@@ -54,6 +54,133 @@
   var said = function (error) { return String((error && error.message) || error || ''); };
 
   var loader, builder;
+  var OPTIONAL_SCRIPT_LOADS = Object.create(null);
+  var ALLOWED_OPTIONAL_SCRIPTS = {
+    'word_sounds_take_home_loader.js': function () { return window.AlloWordSoundsTakeHome || null; },
+    'packets_check_directions.js': function () { return window.AlloPacketCheckDirections || null; },
+    'packets_docx.js': function () { return window.AlloPacketDocx || null; },
+  };
+  var FALLBACK_SAVE_CSV = 'Save results as a spreadsheet file (CSV)';
+  var FALLBACK_CHECK_LABELS = {
+    check_one_minute: '1 minute',
+    check_minutes: '{n} minutes',
+    check_seconds: '{n} seconds',
+    check_ready_timed: 'You have {time}. Do as many as you can.',
+    check_ready_untimed: 'There is no clock. Take your time.',
+  };
+  var FALLBACK_CHECK_ADAPTERS = {
+    quantity_discrimination: {
+      labels: { quantity_discrimination_question: 'Which number is bigger?' },
+      prepare: function (p) {
+        p = p || {};
+        var whole = function (v) { return (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isSafeInteger(Number(v)) && Math.abs(Number(v)) <= 99999999; };
+        if (!whole(p.left) || !whole(p.right)) return { missing: ['two whole numbers'] };
+        var left = Number(p.left), right = Number(p.right);
+        if (left === right) return { missing: ['two different numbers'] };
+        var bigger = Math.max(left, right);
+        if (p.answer != null && (!whole(p.answer) || Number(p.answer) !== bigger)) return { missing: ['an answer that is the bigger number'] };
+        return { item: { word: left + ' or ' + right, left: left, right: right, answer: String(bigger) } };
+      },
+    },
+    missing_number: {
+      labels: { missing_number_question: 'What number is missing?', missing_number_label: '{problem}. Type the missing number.' },
+      prepare: function (p) {
+        p = p || {};
+        var display = String(p.display == null ? '' : p.display).replace(/\s+/g, ' ').trim();
+        if (!display || display.length > 40 || (display.match(/_{2,}/g) || []).length !== 1) return { missing: ['a problem with one blank written as __'] };
+        if (p.answer == null || p.answer === '' || !Number.isSafeInteger(Number(p.answer)) || Math.abs(Number(p.answer)) > 99999999) return { missing: ['a whole-number answer'] };
+        return { item: { word: display, display: display, answer: String(Number(p.answer)) } };
+      },
+    },
+    math_computation: {
+      labels: { math_computation_label: '{problem}. Type the answer.' },
+      prepare: function (p) {
+        p = p || {};
+        var whole = function (v) { return v != null && v !== '' && Number.isSafeInteger(Number(v)) && Math.abs(Number(v)) <= 99999999; };
+        if (p.a == null && p.b == null && p.display != null) {
+          var display = String(p.display).replace(/\s+/g, ' ').trim();
+          if (!display || display.length > 40) return { missing: ['a problem of 1 to 40 characters'] };
+          if (!whole(p.answer)) return { missing: ['a whole-number answer'] };
+          return { item: { word: display, display: display, answer: String(Number(p.answer)) } };
+        }
+        if (!whole(p.a) || !whole(p.b)) return { missing: ['two whole numbers'] };
+        var a = Number(p.a), b = Number(p.b);
+        var symbol = p.op === 'add' ? '+' : p.op === 'sub' ? String.fromCharCode(0x2212) : p.op === 'mul' ? String.fromCharCode(0xD7) : p.op === 'div' ? String.fromCharCode(0xF7) : '';
+        if (!symbol) return { missing: ['an operation: add, sub, mul or div'] };
+        if (p.op === 'div' && b === 0) return { missing: ['a divisor that is not 0'] };
+        if (p.op === 'div' && a % b !== 0 && p.allowRemainder !== true) return { missing: ['a division with no remainder'] };
+        var answer = p.op === 'add' ? a + b : p.op === 'sub' ? a - b : p.op === 'mul' ? a * b : Math.trunc(a / b);
+        if (!whole(answer)) return { missing: ['an answer of 8 digits or fewer'] };
+        if (p.answer != null && Number(p.answer) !== answer) return { missing: ['an answer that matches the problem'] };
+        var item = { word: a + ' ' + symbol + ' ' + b, a: a, b: b, symbol: symbol, answer: String(answer) };
+        if (p.op === 'div' && p.allowRemainder === true) item.remainder = true;
+        return { item: item };
+      },
+    },
+  };
+  function checkAdapters() {
+    var active = loader || window.AlloWordSoundsTakeHome;
+    if (active && active.CHECK_ADAPTERS) return active.CHECK_ADAPTERS;
+    return FALLBACK_CHECK_ADAPTERS;
+  }
+  function checkLabels() {
+    var active = loader || window.AlloWordSoundsTakeHome;
+    if (active && active.CHECK_LABELS) return active.CHECK_LABELS;
+    return FALLBACK_CHECK_LABELS;
+  }
+  function ensureOptionalScript(file) {
+    var getter = has(ALLOWED_OPTIONAL_SCRIPTS, file) ? ALLOWED_OPTIONAL_SCRIPTS[file] : null;
+    if (!getter) return Promise.resolve(null);
+    var readyVal = getter();
+    if (readyVal) {
+      if (file === 'word_sounds_take_home_loader.js') loader = readyVal;
+      return Promise.resolve(readyVal);
+    }
+    if (!doc || !doc.head) return Promise.resolve(null);
+    if (!OPTIONAL_SCRIPT_LOADS[file]) {
+      OPTIONAL_SCRIPT_LOADS[file] = new Promise(function (resolve) {
+        var settled = false;
+        var sc = doc.createElement('script');
+        var finish = function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          sc.onload = sc.onerror = null;
+          if (sc.parentNode) sc.parentNode.removeChild(sc);
+          var val = getter();
+          if (file === 'word_sounds_take_home_loader.js' && val) {
+            loader = val;
+            if (val.DEFAULT_LABELS && val.DEFAULT_LABELS.save_csv) setText('csv-label', val.DEFAULT_LABELS.save_csv);
+          }
+          if (!val) delete OPTIONAL_SCRIPT_LOADS[file];
+          resolve(val || null);
+        };
+        var timer = setTimeout(finish, 8000);
+        sc.src = file;
+        sc.onload = sc.onerror = finish;
+        try {
+          doc.head.appendChild(sc);
+        } catch (_) {
+          finish();
+        }
+      });
+    }
+    return OPTIONAL_SCRIPT_LOADS[file];
+  }
+  function needsDirectionsScript() {
+    return true;
+  }
+  function ensureBuildScripts(todo) {
+    var loads = [];
+    if (!loader && window.AlloWordSoundsTakeHome) loader = window.AlloWordSoundsTakeHome;
+    if (!loader || typeof loader.buildHtml !== 'function') loads.push(ensureOptionalScript('word_sounds_take_home_loader.js'));
+    if (needsDirectionsScript(todo) && !window.AlloPacketCheckDirections) loads.push(ensureOptionalScript('packets_check_directions.js'));
+    if (!loads.length) return null;
+    return Promise.all(loads).then(function () {
+      if (!loader && window.AlloWordSoundsTakeHome) loader = window.AlloWordSoundsTakeHome;
+      return loader;
+    });
+  }
   var bank = {};            // the problem sets, under the names the builder asks for
   var ready = [];           // the ready checks this page can make
   var lessons = {};         // one lesson for each check, grade and version, as the builder makes it
@@ -76,15 +203,19 @@
   // untimed (an accommodation) is for one student's file: it is not kept, so the page never opens with it on.
   // title: the title of your own problems; readyTitle (2026-11-13): a title for a ready check, empty for the builder's own.
   // learner (2026-11-13): a student's code name for the file. It is not kept: the next file is often for someone else.
-  function defaults() { return { check: '', grades: {}, version: '', problems: '', title: '', readyTitle: '', time: TIME_DEFAULT, skip: true, allowRemainders: false, untimed: false, learner: '', stationMode: false, homeLanguages: [] }; }
+  function defaults() { return { check: '', grades: {}, version: '', problems: '', title: '', readyTitle: '', time: TIME_DEFAULT, skip: true, allowRemainders: false, untimed: false, timeMultiplier: 1, verticalMath: false, hideTimer: false, readAloud: false, learner: '', stationMode: false, homeLanguages: [] }; }
 
   // ---------------------------------------------------------------------------
   // What this page keeps: the last choices, in this browser only. Never the teacher code or a code name.
   // ---------------------------------------------------------------------------
+  var drafts = null;
   function remember() {
+    if (drafts) return drafts.saveLocal();
     try {
       window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, check: state.check, grades: state.grades, version: state.version,
-        problems: state.problems, title: state.title, readyTitle: state.readyTitle, time: state.time, skip: state.skip }));
+        problems: state.problems, title: state.title, readyTitle: state.readyTitle, time: state.time, skip: state.skip,
+        allowRemainders: !!state.allowRemainders, homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [],
+        stationMode: !!state.stationMode }));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
@@ -93,11 +224,12 @@
     var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
     try {
       if (!window.localStorage || typeof window.localStorage.getItem !== 'function') return empty;
-      var raw = window.localStorage.getItem(SHARED_UDL_KEY);
+      var _h = window.AlloPacketStudioHelpers;
+      var raw = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, SHARED_UDL_KEY, null) : window.localStorage.getItem(SHARED_UDL_KEY);
       if (!raw) return empty;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(raw, { fallback: null })
+        : JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
@@ -106,7 +238,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : ''
+        bilingualLang: /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(bi) ? bi : ''
       };
     } catch (_) {
       return empty;
@@ -133,9 +265,11 @@
   function recall() {
     var fresh = defaults(), saved = null;
     try {
-      saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || 'null', function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var _h = window.AlloPacketStudioHelpers;
+      var rawSaved = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, STORE_KEY, null) : window.localStorage.getItem(STORE_KEY);
+      saved = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(rawSaved || 'null', { fallback: null })
+        : JSON.parse(rawSaved || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (_) { saved = null; }
     if (!saved || saved.v !== 1) {
       hadSavedMakerState = false;
@@ -155,6 +289,12 @@
     if (typeof saved.readyTitle === 'string') fresh.readyTitle = saved.readyTitle.slice(0, 80);
     if (TIME_CHOICES.indexOf(saved.time) >= 0) fresh.time = saved.time;
     if (typeof saved.skip === 'boolean') fresh.skip = saved.skip;
+    if (typeof saved.allowRemainders === 'boolean') fresh.allowRemainders = saved.allowRemainders;
+    if (typeof saved.stationMode === 'boolean') fresh.stationMode = saved.stationMode;
+    if (Array.isArray(saved.homeLanguages)) {
+      fresh.homeLanguages = saved.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); })
+        .filter(function (c, i, arr) { return /^[a-z]{2,3}$/.test(c) && arr.indexOf(c) === i; });
+    }
     return fresh;
   }
 
@@ -166,10 +306,20 @@
     if (x < 0 || y < 0) return x < 0 && y < 0 ? (a < b ? -1 : a > b ? 1 : 0) : x < 0 ? 1 : -1;
     return x - y;
   }
-  function formLesson(id, grade, version, untimed) {
-    var key = id + '|' + grade + '|' + version + (untimed ? '|untimed' : '');
+  function formLesson(id, grade, version, untimed, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var mult = untimed ? 1 : (o.timeMultiplier === 1.5 || o.timeMultiplier === 2 ? o.timeMultiplier : 1);
+    var vMath = !!o.verticalMath, hTimer = !!o.hideTimer, rAloud = !!o.readAloud;
+    var key = id + '|' + grade + '|' + version + (untimed ? '|untimed' : (mult > 1 ? '|x' + mult : '')) + (vMath ? '|v' : '') + (hTimer ? '|ht' : '') + (rAloud ? '|ra' : '');
     if (!has(lessons, key)) {
-      try { lessons[key] = builder.lessonFromMathForm({ bank: bank, measure: id, grade: grade, form: version, untimed: !!untimed }); } catch (_) { lessons[key] = null; }
+      try {
+        var req = { bank: bank, measure: id, grade: grade, form: version, untimed: !!untimed };
+        if (mult > 1) req.timeMultiplier = mult;
+        if (vMath) req.verticalMath = true;
+        if (hTimer) req.hideTimer = true;
+        if (rAloud) req.readAloud = true;
+        lessons[key] = builder.lessonFromMathForm(req);
+      } catch (_) { lessons[key] = null; }
     }
     return lessons[key];
   }
@@ -224,7 +374,7 @@
   // Its spaces do not break (2026-11-13, teacher-journey L11): "__ + 8 = 14" stays on one line at any width.
   // tests/packets_maker_examples.test.js works each one out again from the builder.
   function cardExample(id, item) {
-    var adapter = loader.CHECK_ADAPTERS[id], words = (adapter && adapter.labels) || {}, made = null;
+    var adapter = checkAdapters()[id], words = (adapter && adapter.labels) || {}, made = null;
     try { made = adapter.prepare(item, {}); } catch (_) { made = null; }
     if (!made || !made.item) return '';
     var problem = String(made.item.word).replace(/ /g, NBSP);
@@ -232,7 +382,7 @@
     return ask ? 'Example: ' + ask + ' Answer: ' + made.item.answer + '.' : '';
   }
   function ownExample() {
-    var seen = checkPart(OWN_EXAMPLE), label = loader.CHECK_ADAPTERS.math_computation.labels.math_computation_label;
+    var seen = checkPart(OWN_EXAMPLE), label = checkAdapters().math_computation.labels.math_computation_label;
     return seen.ok && label ? 'Example: You type ' + OWN_EXAMPLE + '. The student sees ' + label.replace('{problem}', function () { return String(seen.text).replace(/ /g, NBSP); }) + ' Answer: ' + seen.answer + '.' : '';
   }
   // What one version holds, in numbers: said at step 2 and again in the summary.
@@ -312,12 +462,22 @@
       drawFormLine();
     });
   }
+  function currentCheckExtras() {
+    return {
+      timeMultiplier: (!state || state.untimed) ? 1 : (state.timeMultiplier === 1.5 || state.timeMultiplier === 2 ? state.timeMultiplier : 1),
+      verticalMath: !!(state && state.verticalMath),
+      hideTimer: !!(state && state.hideTimer),
+      readAloud: !!(state && state.readAloud),
+    };
+  }
   function drawFormLine() {
     var grade = gradeNow();
     if (!grade) { setText('form-line', 'Choose a grade.'); setText('form-sub', ''); return; }
-    var lesson = formLesson(state.check, grade, versionNow(), state.untimed);
+    var extras = currentCheckExtras();
+    var lesson = formLesson(state.check, grade, versionNow(), state.untimed, extras);
     var items = lesson.blocks[0].items, practice = items.length - scoredItems(lesson).length;
-    setText('form-line', count(scoredItems(lesson).length, readyRow(state.check).item) + '. ' + (lesson.timeLimitS ? capital(minutes(lesson.timeLimitS)) : state.untimed ? 'Untimed: no clock' : 'No clock') + '. '
+    var extTag = (!state.untimed && extras.timeMultiplier > 1) ? (' (' + extras.timeMultiplier + 'x extended time)') : '';
+    setText('form-line', count(scoredItems(lesson).length, readyRow(state.check).item) + '. ' + (lesson.timeLimitS ? capital(minutes(lesson.timeLimitS)) + extTag : state.untimed ? 'Untimed: no clock' : 'No clock') + '. '
       + (practice ? count(practice, 'practice question') + ' first.' : 'No practice questions.'));
     setText('form-sub', mixOf(lesson));
     setText('step-2-problem', '');
@@ -327,9 +487,20 @@
     if (!row || !box) return;
     box.checked = !!state.untimed;
     box.parentNode.classList.toggle('is-on', box.checked);
-    if (box.checked) $('untimed-box').open = true;
+    var extSel = $('f-ext-time');
+    if (extSel) {
+      extSel.disabled = !!state.untimed;
+      extSel.value = state.untimed ? '1' : String(state.timeMultiplier === 1.5 || state.timeMultiplier === 2 ? state.timeMultiplier : 1);
+    }
+    if (box.checked || (state.timeMultiplier > 1)) $('untimed-box').open = true;
     setText('untimed-item', row.item);
     show('untimed-rate', builder.MEASURES[row.id].unit === 'digits_correct_per_minute');
+  }
+  function drawCheckSupports() {
+    var vBox = $('f-vertical-math'), hBox = $('f-hide-timer'), rBox = $('f-read-aloud');
+    if (vBox) { vBox.checked = !!state.verticalMath; vBox.parentNode.classList.toggle('is-on', vBox.checked); }
+    if (hBox) { hBox.checked = !!state.hideTimer; hBox.parentNode.classList.toggle('is-on', hBox.checked); }
+    if (rBox) { rBox.checked = !!state.readAloud; rBox.parentNode.classList.toggle('is-on', rBox.checked); }
   }
   function drawReady() {
     var row = readyRow(state.check);
@@ -386,7 +557,7 @@
     try { builtOne = builder.lessonFromMathProblems({ problems: [problem], allowRemainders: !!(state && state.allowRemainders) }); } catch (error) { return out(reason(error)); }
     act = builtOne.blocks[0].activity;
     raw = builtOne.blocks[0].items[0];
-    try { made = loader.CHECK_ADAPTERS[act].prepare(raw, {}); } catch (_) { made = null; }
+    try { made = checkAdapters()[act].prepare(raw, {}); } catch (_) { made = null; }
     if (!made || !made.item) return out('This cannot be used' + (made && made.missing ? ': it needs ' + made.missing.join(', ') : '') + '.');
     if (given != null && String(given) !== made.item.answer) return out(made.item.word + ' is ' + made.item.answer + ', not ' + given + '.');
     // An answer below 0 is shown with the minus sign the problems use (U+2212), not a hyphen (2026-11-13, teacher-journey pass).
@@ -401,8 +572,13 @@
       + ': the keypad in the file gets a minus key. Change ' + (below.length === 1 ? 'it' : 'them') + ' if that is not what you meant.';
   }
   function ownLesson() {
-    return builder.lessonFromMathProblems({ title: state.title, problems: ownRows.filter(function (row) { return row.ok; }).map(function (row) { return row.problem; }),
-      timeLimitS: state.time || null, allowSkip: state.skip, allowRemainders: !!state.allowRemainders });
+    var extras = currentCheckExtras();
+    var req = { title: state.title, problems: ownRows.filter(function (row) { return row.ok; }).map(function (row) { return row.problem; }),
+      timeLimitS: state.time || null, allowSkip: state.skip, allowRemainders: !!state.allowRemainders };
+    if (extras.verticalMath) req.verticalMath = true;
+    if (extras.hideTimer) req.hideTimer = true;
+    if (extras.readAloud) req.readAloud = true;
+    return builder.lessonFromMathProblems(req);
   }
   function updateOwnLengthWarn() {
     var warnEl = $('own-length-warn');
@@ -410,8 +586,22 @@
     var good = ownRows.filter(function (row) { return row.ok; }).length;
     var secs = Number(state.time) || 0;
     var needed = secs > 0 ? Math.min(60, Math.round((secs / 60) * 20)) : 0;
+    var parts = [];
     if (!ownStop && good > 0 && needed > 0 && good < needed) {
-      warnEl.textContent = 'With ' + count(good, 'problem') + ' on a ' + minutes(secs) + ' clock, fast students may finish before time runs out. Add more problems (aim for at least ' + needed + ') or choose a shorter clock so the check runs the full time.';
+      parts.push('With ' + count(good, 'problem') + ' on a ' + minutes(secs) + ' clock, fast students may finish before time runs out. Add more problems (aim for at least ' + needed + ') or choose a shorter clock so the check runs the full time.');
+    }
+    if (!ownStop && secs > 0) {
+      var dirBank = window.AlloPacketCheckDirections;
+      var timeLine = builder && typeof builder.readyTimeLine === 'function' && loader && loader.CHECK_LABELS
+        ? builder.readyTimeLine(loader.CHECK_LABELS, secs)
+        : '';
+      var hasRecordedTime = !!(dirBank && dirBank.clips && timeLine && typeof dirBank.clips[timeLine] === 'string' && dirBank.clips[timeLine].indexOf('data:audio/') === 0);
+      if (dirBank && dirBank.clips && timeLine && !hasRecordedTime) {
+        parts.push('Note: the pre-recorded directions clip covers task and one-try rules, not ' + minutes(secs) + '. Read the time limit aloud before starting.');
+      }
+    }
+    if (parts.length) {
+      warnEl.textContent = parts.join(' ');
       warnEl.hidden = false;
     } else {
       warnEl.textContent = '';
@@ -436,6 +626,78 @@
     remember();
     drawOwn();
     return true;
+  }
+  function mountChkQuickRecipes() {
+    var step1 = $('step-1');
+    if (!step1 || $('chk-quick-recipes')) return;
+    var anchor = step1.querySelector('fieldset');
+    var CHK_RECIPES = [
+      {
+        id: 'add-20',
+        label: '1-Min Addition Facts to 20',
+        title: '1-Min Addition Facts to 20',
+        problems: ['2 + 5', '4 + 7', '6 + 6', '8 + 5', '9 + 4', '7 + 6', '8 + 8', '9 + 7', '5 + 8', '6 + 9', '7 + 8', '9 + 8', '8 + 6', '11 + 5', '12 + 6', '13 + 4', '10 + 9', '14 + 5', '11 + 7', '12 + 8'],
+      },
+      {
+        id: 'sub-20',
+        label: '1-Min Subtraction Within 20',
+        title: '1-Min Subtraction Within 20',
+        problems: ['9 - 4', '10 - 3', '12 - 5', '11 - 6', '13 - 7', '14 - 8', '15 - 6', '16 - 9', '17 - 8', '18 - 9', '14 - 5', '13 - 4', '12 - 7', '15 - 8', '16 - 7', '17 - 9', '19 - 6', '20 - 8', '18 - 7', '20 - 11'],
+      },
+      {
+        id: 'mul-facts',
+        label: '1-Min Multiplication Facts',
+        title: '1-Min Multiplication Facts',
+        problems: ['2 x 3', '3 x 4', '4 x 5', '5 x 6', '6 x 3', '7 x 2', '8 x 3', '9 x 2', '4 x 6', '5 x 7', '6 x 6', '7 x 4', '8 x 4', '9 x 3', '6 x 7', '7 x 8', '8 x 6', '9 x 5', '8 x 8', '9 x 7'],
+      },
+      {
+        id: 'mixed-ops',
+        label: '1-Min Mixed Operations',
+        title: '1-Min Mixed Operations',
+        problems: ['6 + 7', '14 - 6', '4 x 5', '24 / 6', '8 + 9', '17 - 8', '6 x 7', '36 / 9', '9 + 5', '15 - 7', '8 x 4', '28 / 7', '7 + 8', '19 - 6', '5 x 9', '42 / 6', '11 + 6', '18 - 9', '7 x 6', '48 / 8'],
+      },
+    ];
+    var wrap = el('div', 'quick-classroom-recipes');
+    wrap.id = 'chk-quick-recipes';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Quick-start check recipes');
+    wrap.appendChild(el('span', 'quick-classroom-recipes-head', 'Quick-start check recipes'));
+    var row = el('div', 'quick-classroom-recipes-row');
+    var status = el('p', 'hint quick-classroom-recipes-status');
+    status.id = 'chk-quick-recipes-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+
+    var btns = [];
+    CHK_RECIPES.forEach(function (rec) {
+      var btn = el('button', 'btn btn-small', rec.label);
+      btn.type = 'button';
+      btn.setAttribute('data-chk-recipe', rec.id);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.addEventListener('click', function () {
+        state.check = OWN;
+        state.problems = rec.problems.join('\n');
+        state.time = 60;
+        state.skip = true;
+        state.allowRemainders = false;
+        state.title = rec.title;
+        if ($('f-problems')) $('f-problems').value = state.problems;
+        resetPreview(false);
+        remember();
+        syncCheck();
+        drawOwnPanel();
+        btns.forEach(function (other) {
+          other.setAttribute('aria-pressed', String(other === btn));
+        });
+        status.textContent = 'Loaded recipe: ' + rec.label + ' (20 problems, 1 minute). Press Next to review or adjust.';
+      });
+      btns.push(btn);
+      row.appendChild(btn);
+    });
+    wrap.appendChild(row);
+    wrap.appendChild(status);
+    if (anchor) step1.insertBefore(wrap, anchor);
+    else step1.appendChild(wrap);
   }
   function mountQuickProblemBar() {
     var area = $('f-problems');
@@ -624,7 +886,7 @@
       var mine = ownLesson();
       return { own: true, lesson: mine, version: '', name: fileStem(mine.title) + '.html', problems: ownRows.filter(function (row) { return row.ok; }).map(function (row) { return row.text; }) };
     }
-    var row = readyRow(state.check), grade = gradeNow(), lesson = formLesson(row.id, grade, version, state.untimed);
+    var row = readyRow(state.check), grade = gradeNow(), extras = currentCheckExtras(), lesson = formLesson(row.id, grade, version, state.untimed, extras);
     if (!lesson) throw new Error('there is no version ' + version + ' for this grade');
     var key = formEditKey(row.id, grade, version, state.untimed);
     var edited = version === versionNow() && previewOmitKey === key && Object.keys(previewOmit).length > 0;
@@ -638,8 +900,9 @@
       if (!/ \(edited\)$/i.test(lesson.title)) lesson.title = lesson.title + ' (edited)';
       if (title && !/ \(edited\)$/i.test(title)) title = title + ' (edited)';
     }
-    return { own: false, row: row, grade: grade, version: version, untimed: !!state.untimed, edited: edited, lesson: lesson, title: title,
-      name: row.slug + '-g' + grade + '-' + version + (state.untimed ? '-untimed' : '') + (edited ? '-edited' : '') + '.html' };
+    var extSlug = (!state.untimed && extras.timeMultiplier > 1) ? ('-' + extras.timeMultiplier + 'x') : '';
+    return { own: false, row: row, grade: grade, version: version, untimed: !!state.untimed, extendedTime: (!state.untimed && extras.timeMultiplier > 1) ? (extras.timeMultiplier + 'x') : '', edited: edited, lesson: lesson, title: title,
+      name: row.slug + '-g' + grade + '-' + version + (state.untimed ? '-untimed' : extSlug) + (edited ? '-edited' : '') + '.html' };
   }
   function plan() { return planFor(state.check === OWN ? '' : versionNow()); }
   var autoQrCtrl = null;
@@ -647,7 +910,9 @@
     // 2026-11-17: the recordings of the directions (packets_check_directions.js). The builder puts them only into the two
     // checks for the youngest students, and only when every line of the Get ready screen has one.
     var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
-    return builder.buildCheckPacket({ lesson: todo.lesson, title: todo.own ? '' : todo.title, teacherCode: codeNow(), loader: activeLoader, learner: learner || '', directions: window.AlloPacketCheckDirections || null, stationMode: !!state.stationMode, homeLanguages: Array.isArray(state.homeLanguages) && state.homeLanguages.length ? state.homeLanguages.slice() : undefined, stationBilingual: window.AlloPacketStationBilingual || null });
+    var req = { lesson: todo.lesson, title: todo.own ? '' : todo.title, teacherCode: codeNow(), loader: activeLoader, learner: learner || '', directions: window.AlloPacketCheckDirections || null, stationMode: !!state.stationMode, homeLanguages: Array.isArray(state.homeLanguages) && state.homeLanguages.length ? state.homeLanguages.slice() : undefined, stationBilingual: window.AlloPacketStationBilingual || null };
+    if (state && state.readAloud) req.readAloud = true;
+    return builder.buildCheckPacket(req);
   }
   function clearBuilt() {
     buildRun++;
@@ -684,14 +949,35 @@
     var run = buildRun, todo, result;
     try {
       todo = plan();
-      result = buildFor(todo, '');
     } catch (error) {
-      var msg = 'The file could not be put together (' + (said(error) || 'no reason was given') + '). Your choices are still here.';
-      if (run === buildRun) problem(msg);
-      return Promise.resolve({ html: null, said: said(error) || msg });
+      var planMsg = 'The file could not be put together (' + (said(error) || 'no reason was given') + '). Your choices are still here.';
+      if (run === buildRun) problem(planMsg);
+      return Promise.resolve({ html: null, said: said(error) || planMsg });
     }
-    if (run === buildRun) drawResult(result, todo);
-    return Promise.resolve(built && built.html ? { html: built.html, url: fileUrl } : { html: null, said: 'Could not update the file.' });
+    var finishMake = function () {
+      if (run !== buildRun) return { html: null, said: 'Build superseded.' };
+      if (!loader && window.AlloWordSoundsTakeHome) loader = window.AlloWordSoundsTakeHome;
+      if (!loader || typeof loader.buildHtml !== 'function' || !loader.CHECK_ADAPTERS || !loader.CHECK_ADAPTERS.math_computation) {
+        var missMsg = 'This page could not load the part that writes the file. Check the connection, then try again.';
+        problem(missMsg);
+        return { html: null, said: missMsg };
+      }
+      try {
+        result = buildFor(todo, '');
+      } catch (error) {
+        var msg = 'The file could not be put together (' + (said(error) || 'no reason was given') + '). Your choices are still here.';
+        if (run === buildRun) problem(msg);
+        return { html: null, said: said(error) || msg };
+      }
+      if (run === buildRun) drawResult(result, todo);
+      return built && built.html ? { html: built.html, url: fileUrl } : { html: null, said: 'Could not update the file.' };
+    };
+    var pending = ensureBuildScripts(todo);
+    if (pending) {
+      making('Loading the file builder…');
+      return pending.then(finishMake, finishMake);
+    }
+    return Promise.resolve(finishMake());
   }
   function describePreview(lesson) {
     var out = [], blocks = lesson && Array.isArray(lesson.blocks) ? lesson.blocks : [];
@@ -853,12 +1139,29 @@
     if (!todo.own) rows.push(['Grade', gradeWord(todo.grade, true)], ['Version', todo.version]);
     rows.push([capital(item) + 's', todo.own ? items + ': ' + todo.problems.join(', ') + '. ' + skip : items + '. ' + mixOf(todo.lesson) + ' ' + skip]);
     var usual = todo.untimed && todo.lesson.check.usualTimeLimitS;
+    var extTime = !todo.untimed && todo.lesson.check && todo.lesson.check.extendedTime;
+    var extUsual = extTime && todo.lesson.check.usualTimeLimitS;
     if (usual && check.scoreUnit === 'digits_correct_per_minute') score = 'There is no score per minute: the results show the digits and the ' + item + 's correct.';
-    rows.push(['Time', (limit ? capital(minutes(limit)) + '. The clock does not stop and does not give time back. '
+    rows.push(['Time', (limit ? capital(minutes(limit)) + (extTime ? ' (' + extTime + ' extended time; usual time is ' + minutes(extUsual || limit) + '). ' : '. ') + 'The clock does not stop and does not give time back. '
       : usual ? 'Untimed (an accommodation): no clock, the student does every ' + item + '. The usual time is ' + minutes(usual) + '. The results say "untimed" and are kept apart from timed results. '
       : 'No clock. ') + score]);
     rows.push(['Practice first', practice ? count(practice, 'practice question') + ', not scored.' : 'None.']);
     rows.push(['Teacher screen', coded ? 'Opens only with your teacher code. It shows the score and each answer.' : 'Shows only the score, not each answer. No teacher code is set.']);
+    if (result.spokenTimeOmitted && limit) rows.push(['Spoken directions', 'Plays task and one-try rules (no pre-recorded clip for ' + minutes(limit) + '; tell the student the time limit aloud).']);
+    var homeLangList = Array.isArray(state.homeLanguages) ? state.homeLanguages.filter(Boolean) : [];
+    if (homeLangList.length) {
+      var sbObj = window.AlloPacketStationBilingual;
+      var langNames = homeLangList.map(function (c) {
+        var pack = sbObj && sbObj.LANGUAGES && sbObj.LANGUAGES[c];
+        return pack && pack.name ? pack.name : String(c).toUpperCase();
+      });
+      rows.push(['Home-language directions', langNames.join(', ') + '. Written and spoken directions switch offline (spoken home-language directions use the device local voice; English uses pre-recorded clips).']);
+    }
+    var accessNotes = [];
+    if (state && state.verticalMath) accessNotes.push('vertical multi-digit display with scratchpad');
+    if (state && state.hideTimer) accessNotes.push('countdown bar hidden by default');
+    if (state && state.readAloud) accessNotes.push('local device voice Hear problem button');
+    if (accessNotes.length) rows.push(['Display and access', capital(accessNotes.join(', ')) + '.']);
     if (state.stationMode) rows.push(['Station Mode', 'On. Clears between students and holds up to 15 sealed results in tab memory.']);
     rows.push(['Title', result.manifest.title]);
     built = { html: html, baseHtml: baseHtml, baseRows: rows, items: items, item: item, limit: limit, usual: usual,
@@ -987,6 +1290,11 @@
     if (list.names.length < 2) { setText('batch-problem', 'Type at least two code names for a .zip file, or press Save the file above for one student.'); return; }
     if (!built) { setText('batch-problem', 'The file above is not ready yet.'); return; }
     if (!window.AlloPacketZip || typeof window.AlloPacketZip.create !== 'function') { setText('batch-problem', 'This page could not load the part that makes .zip files. Load the page again.'); return; }
+    var pending = ensureBuildScripts(built.todo);
+    if (pending) {
+      setText('batch-said', 'Loading the file builder…');
+      return pending.then(function () { return makeBatch(); });
+    }
     var versions = batchVersions(list.names.length), bases = {}, rotating = batchRotates();
     var csvCellSafe = function (v) {
       var s = String(v == null ? '' : v);
@@ -1082,13 +1390,13 @@
   var fill = function (text, values) { return String(text).replace(/\{(\w+)\}/g, function (all, key) { return has(values, key) ? String(values[key]) : all; }); };
   // A time in the file's own words: "1 minute", "2 minutes", "90 seconds".
   function fileTime(seconds) {
-    var words = loader.CHECK_LABELS, n = Math.round(seconds);
+    var words = checkLabels(), n = Math.round(seconds);
     if (n % 60 === 0) return n === 60 ? words.check_one_minute : fill(words.check_minutes, { n: n / 60 });
     return fill(words.check_seconds, { n: n });
   }
   // The check as the file holds it: the samples (the practice questions) and the scored items, in order, each with its answer.
   function paperOf(lesson) {
-    var block = lesson.blocks[0], adapter = loader.CHECK_ADAPTERS[block.activity], check = lesson.check || {};
+    var block = lesson.blocks[0], adapter = checkAdapters()[block.activity], check = lesson.check || {};
     var rows = block.items.map(function (raw, i) {
       var made = adapter && typeof adapter.prepare === 'function' ? adapter.prepare(raw || {}, {}) : null;
       if (!made || !made.item) throw new Error('item ' + (i + 1) + ' cannot be printed');
@@ -1281,7 +1589,7 @@
   }
   // A worked example of digits correct, counted by the file's own scoring of one item.
   function digitExample(paper) {
-    var adapter = loader.CHECK_ADAPTERS.math_computation;
+    var adapter = checkAdapters().math_computation;
     var row = paper.items.filter(function (item) { return /^[0-9]{2,}$/.test(item.answer); })[0];
     if (!row || !adapter || typeof adapter.score !== 'function') return '';
     var key = row.answer, wrote = key.slice(0, -1) + ((Number(key.charAt(key.length - 1)) + 1) % 10);
@@ -1386,7 +1694,7 @@
         paperHowEl.parentNode.insertBefore(box, insertRef);
       });
     }
-    setText('paper-time', paper.limit ? fill(loader.CHECK_LABELS.check_ready_timed, { time: fileTime(paper.limit) }) : loader.CHECK_LABELS.check_ready_untimed);
+    setText('paper-time', paper.limit ? fill(checkLabels().check_ready_timed, { time: fileTime(paper.limit) }) : checkLabels().check_ready_untimed);
     show('paper-samples-part', paper.samples.length > 0);
     $('paper-samples').className = 'paper-items paper-samples cols-' + plan.cols;
     paper.samples.forEach(function (row, i) { $('paper-samples').appendChild(paperItem(row, 'Practice', sampleShapes[i])); });
@@ -1475,25 +1783,42 @@
       attempted = Math.min(totalItems, attempted);
       correct = Math.min(attempted, correct);
     }
+    var possibleDigits = (paper && Array.isArray(paper.items) && attempted > 0)
+      ? paper.items.slice(0, attempted).reduce(function (sum, row) {
+          var ansStr = String(row && row.answer != null ? row.answer : '').replace(/^-/, '');
+          return sum + Math.max(1, ansStr.length);
+        }, 0)
+      : 0;
     var rawDig = String(($('f-ps-digits') && $('f-ps-digits').value) || '').trim();
     var digitsCorrect = rawDig !== '' ? Math.max(0, Math.floor(Number(rawDig) || 0)) : null;
+    var digitsCapped = false;
+    if (digitsCorrect !== null && possibleDigits > 0 && digitsCorrect > possibleDigits) {
+      digitsCorrect = possibleDigits;
+      digitsCapped = true;
+    }
     var limitS = paper && paper.limit ? Number(paper.limit) : null;
     var rawSecStr = String(($('f-ps-seconds') && $('f-ps-seconds').value) || '').trim();
     var rawSecNum = rawSecStr === '' ? NaN : Number(rawSecStr);
     var elapsedS = rawSecStr === ''
       ? Math.max(1, Math.floor(Number(limitS) || 120))
       : Math.max(1, Math.floor(isFinite(rawSecNum) ? rawSecNum : (Number(limitS) || 120)));
+    var elapsedCapped = false;
+    if (limitS && elapsedS > limitS) {
+      elapsedS = limitS;
+      elapsedCapped = true;
+    }
     var familyLang = String(($('f-ps-lang') && $('f-ps-lang').value) || '').trim().toLowerCase();
     var accPct = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
     var kind = (paper && paper.kind) || 'math_computation';
-    var measure = kind === 'math_computation' ? (limitS && digitsCorrect !== null ? 'math_dcpm' : 'math_items') : kind;
+    var measure = kind === 'math_computation' ? (limitS ? 'math_dcpm' : 'math_items') : kind;
     var scoreUnit = measure === 'math_dcpm' ? 'digits_correct_per_minute' : 'items_correct';
+    var digitsMissing = !!(measure === 'math_dcpm' && digitsCorrect === null);
     var stoppedEarly = totalItems > 0 && attempted < totalItems && (!limitS || elapsedS < limitS);
     var completion = stoppedEarly ? 'ended_early' : (limitS && elapsedS >= limitS ? 'time' : 'complete');
     var earlyComplete = !!(limitS && completion === 'complete' && elapsedS < limitS);
     var tooFast = !!(measure === 'math_dcpm' && earlyComplete && elapsedS < 20);
-    var prorated = !!(measure === 'math_dcpm' && earlyComplete && elapsedS >= 20);
-    var noScoreReason = stoppedEarly ? 'stopped_early' : (tooFast ? 'too_fast' : '');
+    var prorated = !!(measure === 'math_dcpm' && earlyComplete && elapsedS >= 20 && !digitsMissing);
+    var noScoreReason = stoppedEarly ? 'stopped_early' : (tooFast ? 'too_fast' : (digitsMissing ? 'digits_empty' : ''));
     var scoreVal = noScoreReason
       ? null
       : (measure === 'math_dcpm'
@@ -1510,8 +1835,12 @@
       correct: correct,
       attempted: attempted,
       digitsCorrect: digitsCorrect,
+      possibleDigits: possibleDigits,
+      digitsCapped: digitsCapped,
+      digitsMissing: digitsMissing,
       limitS: limitS,
       elapsedS: elapsedS,
+      elapsedCapped: elapsedCapped,
       accPct: accPct,
       scoreUnit: scoreUnit,
       scoreVal: scoreVal,
@@ -1530,12 +1859,15 @@
       ? ' (stopped early \u2014 no score)'
       : (v.noScoreReason === 'too_fast'
           ? ' (under 20s \u2014 no score)'
-          : (v.measure === 'math_dcpm' && v.scoreVal !== null ? (' (' + v.scoreVal + ' DCPM' + (v.prorated ? ', prorated' : '') + ')') : ''));
+          : (v.noScoreReason === 'digits_empty'
+              ? ' (enter digits correct for DCPM \u2014 blank saves with no score)'
+              : (v.measure === 'math_dcpm' && v.scoreVal !== null ? (' (' + v.scoreVal + ' DCPM' + (v.prorated ? ', prorated' : '') + ')') : '')));
     var digPart = v.digitsCorrect !== null
-      ? (' \u00b7 ' + v.digitsCorrect + ' digits correct' + rateNote)
+      ? (' \u00b7 ' + v.digitsCorrect + ' digits correct' + (v.digitsCapped ? (' (capped at ' + v.possibleDigits + ' possible)') : '') + rateNote)
       : (v.noScoreReason ? (' \u00b7' + rateNote) : '');
-    var timePart = v.limitS ? (v.elapsedS + 's of ' + v.limitS + 's limit') : (v.elapsedS + 's (untimed)');
+    var timePart = v.limitS ? (v.elapsedS + 's of ' + v.limitS + 's limit' + (v.elapsedCapped ? ' (capped at limit)' : '')) : (v.elapsedS + 's (untimed)');
     setText('ps-preview', (v.displayLearner || v.learner || 'Student') + ': ' + v.correct + ' of ' + v.attempted + ' attempted (' + v.accPct + '% accuracy)' + digPart + ' \u00b7 ' + timePart + '.');
+    setText('ps-problem', v.digitsMissing ? 'Enter Digits correct to calculate a DCPM score for this timed math check.' : '');
   }
   function paperFnv1a(source) {
     var h = 2166136261 >>> 0;
@@ -1625,6 +1957,7 @@
         itemsCorrect: v.correct,
         itemsAttempted: v.attempted,
         digitsCorrect: v.digitsCorrect,
+        digitsPossible: v.possibleDigits || null,
         timeLimitS: v.limitS,
         elapsedS: v.elapsedS,
         hiddenS: 0,
@@ -1698,23 +2031,36 @@
     var done = function () { setText('ps-preview', 'Copied score summary to clipboard.'); };
     var fail = function () { setText('ps-problem', 'Could not copy automatically. Select and copy the preview line above.'); };
     var execFallback = function () {
+      var prevFocus = doc && doc.activeElement;
+      var ta = null;
+      var ok = false;
       try {
         if (doc.body && typeof doc.execCommand === 'function') {
-          var ta = doc.createElement('textarea');
+          ta = doc.createElement('textarea');
           ta.value = text;
           ta.setAttribute('readonly', '');
           ta.style.position = 'fixed';
+          ta.style.top = '0';
+          ta.style.left = '-9999px';
           ta.style.opacity = '0';
           doc.body.appendChild(ta);
           ta.focus();
           ta.select();
-          var ok = doc.execCommand('copy');
-          doc.body.removeChild(ta);
-          if (ok) { done(); return; }
+          ok = doc.execCommand('copy');
         }
-      } catch (_) {}
+      } catch (_) {
+      } finally {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+      }
+      if (ok) { done(); return; }
       fail();
     };
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.copyTextSafe === 'function') {
+      _h.copyTextSafe(text, doc, window, { onOk: done, onFail: fail });
+      return;
+    }
     try {
       if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
         window.navigator.clipboard.writeText(text).then(done, execFallback);
@@ -1726,6 +2072,13 @@
   function downloadMathPaperDocx() {
     setText('ps-problem', '');
     if (!currentPaper) { setText('ps-problem', 'Build a math check first.'); return; }
+    if (!window.AlloPacketDocx) {
+      setText('ps-preview', 'Loading Word export builder…');
+      return ensureOptionalScript('packets_docx.js').then(function (mod) {
+        if (!mod) { setText('ps-problem', 'The Word conference report builder is not loaded.'); return; }
+        downloadMathPaperDocx();
+      });
+    }
     var docxMod = window.AlloPacketDocx;
     var zipMod = window.AlloPacketZip;
     if (!docxMod || typeof docxMod.buildProgressReportDocx !== 'function' || !zipMod) {
@@ -1812,13 +2165,53 @@
     if (!paper || paper.kind !== 'math_computation') return 'horizontal';
     var all = (paper.samples || []).concat(paper.items || []);
     if (!all.length) return 'horizontal';
-    var allStackable = all.every(function (row) {
+    var hasStackable = all.some(function (row) {
+      return row.display == null && row.a != null && row.b != null;
+    });
+    if (!hasStackable) return 'horizontal';
+    var allNonDiv = all.every(function (row) {
       return row.display == null && row.a != null && row.b != null && row.symbol !== DIVIDE;
     });
-    return allStackable ? 'vertical' : 'horizontal';
+    return allNonDiv ? 'vertical' : 'mixed';
+  }
+  function docxModelFromPaper(paper, pOpts, langs) {
+    var words = teacherWords(paper);
+    var example = digitExample(paper);
+    var hasPractice = !!(paper.samples && paper.samples.length);
+    return {
+      title: paper.title,
+      mode: 'probe',
+      directions: currentPaperHow,
+      timeLimitSeconds: paper.limit || 0,
+      facts: docxFactsFromPaper(paper),
+      layout: docxLayoutFromPaper(paper),
+      perItemLayout: paper.kind === 'math_computation',
+      separatePractice: hasPractice,
+      practiceHeading: hasPractice ? 'Practice. These do not count.' : undefined,
+      scoredHeading: hasPractice ? 'Start when your teacher says.' : undefined,
+      teacherScoringPage: !!pOpts.includeKey,
+      scoreUnit: paper.unit,
+      allowSkip: !!paper.skip,
+      administrationScript: pOpts.includeKey ? words.give : undefined,
+      scoringSteps: pOpts.includeKey ? words.score : undefined,
+      dcpmExample: (pOpts.includeKey && example) ? example : undefined,
+      paperVsScreenNote: pOpts.includeKey ? 'Scores on paper and on screen may differ. Compare a student with their own earlier results, gathered the same way.' : undefined,
+      density: pOpts.density,
+      pageSize: pOpts.pageSize,
+      fontFamily: pOpts.fontFamily,
+      homeLanguages: langs.length ? langs : undefined,
+      bilingualLang: langs[0] || undefined,
+      answerKeyOn: pOpts.includeKey,
+    };
   }
   function downloadDocx() {
     if (!paperOn || !currentPaper) return;
+    if (!window.AlloPacketDocx) {
+      return ensureOptionalScript('packets_docx.js').then(function (mod) {
+        if (!mod) return problem('This page could not load the part that makes Word files. Load the page again.');
+        return downloadDocx();
+      });
+    }
     var docxMod = window.AlloPacketDocx;
     var zipMod = window.AlloPacketZip;
     if (!docxMod || typeof docxMod.buildMathWorksheetDocx !== 'function' || typeof docxMod.downloadDocx !== 'function') {
@@ -1832,20 +2225,8 @@
       var stem = (built && built.todo && built.todo.name) ? built.todo.name.replace(/\.html$/i, '') : fileStem(paper.title);
       var pOpts = paperPrintOpts();
       var chkLangs = Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : [];
-      var result = docxMod.buildMathWorksheetDocx({
-        title: paper.title,
-        mode: 'probe',
-        directions: currentPaperHow,
-        timeLimitSeconds: paper.limit || 0,
-        facts: docxFactsFromPaper(paper),
-        layout: docxLayoutFromPaper(paper),
-        density: pOpts.density,
-        pageSize: pOpts.pageSize,
-        fontFamily: pOpts.fontFamily,
-        homeLanguages: chkLangs.length ? chkLangs : undefined,
-        bilingualLang: chkLangs[0] || undefined,
-        answerKeyOn: pOpts.includeKey,
-      }, { zip: zipMod, filename: stem + '-math-worksheet.docx', density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily, homeLanguages: chkLangs.length ? chkLangs : undefined, bilingualLang: chkLangs[0] || undefined });
+      var result = docxMod.buildMathWorksheetDocx(docxModelFromPaper(paper, pOpts, chkLangs),
+        { zip: zipMod, filename: stem + '-math-worksheet.docx', density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily, homeLanguages: chkLangs.length ? chkLangs : undefined, bilingualLang: chkLangs[0] || undefined });
       var ok = docxMod.downloadDocx(result, window, doc);
       if (!ok) {
         return problem('This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.');
@@ -1894,8 +2275,17 @@
     var sampleShapes = laid.shapes.slice(0, paper.samples.length);
     var itemShapes = laid.shapes.slice(paper.samples.length);
     var how = PAPER_HOW[paper.kind] + (all.some(function (row) { return row.remainder; }) ? ' Leave out the remainder.' : '') + (laid.cols > 1 ? ' Go across each row.' : '') + (paper.skip ? ' If you get stuck, go on to the next one.' : '');
-    var timeLine = paper.limit ? fill(loader.CHECK_LABELS.check_ready_timed, { time: fileTime(paper.limit) }) : loader.CHECK_LABELS.check_ready_untimed;
+    var timeLine = paper.limit ? fill(checkLabels().check_ready_timed, { time: fileTime(paper.limit) }) : checkLabels().check_ready_untimed;
+    var rawChkBi = Array.isArray(pOpts.homeLanguages) && pOpts.homeLanguages.length
+      ? pOpts.homeLanguages
+      : (pOpts.bilingualLang ? [pOpts.bilingualLang] : ((state && Array.isArray(state.homeLanguages) && state.homeLanguages.length) ? state.homeLanguages : (readSharedUdlDefaults().bilingualLang ? [readSharedUdlDefaults().bilingualLang] : [])));
+    var chkBiLangs = rawChkBi.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; })
+      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(c) && arr.indexOf(c) === i; });
+    var chkBiBannerHtml = (!includeKey && chkBiLangs.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
+      ? window.AlloPacketHandoff.renderBilingualDirectionsHtml(chkBiLangs, 'math', { mode: 'probe' })
+      : '';
     var head = metrics.page + 12 * Math.ceil(paper.title.length / 50) + 15 + 8 * Math.ceil(how.length / 70) + 12 + 10
+      + (chkBiBannerHtml ? (6 + chkBiLangs.length * 14) : 0)
       + (paper.samples.length ? 12 + rowsOf(sampleShapes, laid.cols, metrics).reduce(function (sum, row) { return sum + row.mm; }, 0) : 0);
     var sheets = sheetsOf(rowsOf(itemShapes, laid.cols, metrics), metrics.down - metrics.turn - head, metrics);
     var extraSpacing = font.id === 'opendyslexic' ? 'letter-spacing:0.03em;word-spacing:0.1em;line-height:1.45;' : 'line-height:1.3;';
@@ -1908,14 +2298,6 @@
     var scalePs = density === 'primary' ? '27pt' : (density === 'compact' ? '19pt' : '22pt');
     var scalePl = density === 'primary' ? '24pt' : (density === 'compact' ? '17pt' : '20pt');
     var scalePp = density === 'primary' ? '31pt' : (density === 'compact' ? '22pt' : '26pt');
-    var rawChkBi = Array.isArray(pOpts.homeLanguages) && pOpts.homeLanguages.length
-      ? pOpts.homeLanguages
-      : (pOpts.bilingualLang ? [pOpts.bilingualLang] : ((state && Array.isArray(state.homeLanguages) && state.homeLanguages.length) ? state.homeLanguages : (readSharedUdlDefaults().bilingualLang ? [readSharedUdlDefaults().bilingualLang] : [])));
-    var chkBiLangs = rawChkBi.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; })
-      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c) && arr.indexOf(c) === i; });
-    var chkBiBannerHtml = (!includeKey && chkBiLangs.length && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
-      ? window.AlloPacketHandoff.renderBilingualDirectionsHtml(chkBiLangs, 'math', { mode: 'probe' })
-      : '';
     var css = [
       '@page{size:' + (pageSize === 'a4' ? 'A4' : 'letter') + ' portrait;margin:12mm 15mm}',
       '*{box-sizing:border-box}',
@@ -2049,6 +2431,12 @@
   }
   function downloadBundle() {
     if (!built || !paperOn || !currentPaper) return;
+    if (!window.AlloPacketDocx) {
+      return ensureOptionalScript('packets_docx.js').then(function (mod) {
+        if (!mod) return problem('This page could not load the part that makes Word files. Load the page again.');
+        return downloadBundle();
+      });
+    }
     var zipMod = window.AlloPacketZip;
     var docxMod = window.AlloPacketDocx;
     if (!zipMod || typeof zipMod.create !== 'function') {
@@ -2064,20 +2452,8 @@
       var paperHtml = buildMathCheckPaperHtml(paper, Object.assign({}, pOpts, { includeKey: false }));
       var keyHtml = buildMathCheckPaperHtml(paper, Object.assign({}, pOpts, { includeKey: true }));
       var bundleLangs = Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : [];
-      var docxRes = docxMod.buildMathWorksheetDocx({
-        title: paper.title,
-        mode: 'probe',
-        directions: currentPaperHow,
-        timeLimitSeconds: paper.limit || 0,
-        facts: docxFactsFromPaper(paper),
-        layout: docxLayoutFromPaper(paper),
-        density: pOpts.density,
-        pageSize: pOpts.pageSize,
-        fontFamily: pOpts.fontFamily,
-        homeLanguages: bundleLangs.length ? bundleLangs : undefined,
-        bilingualLang: bundleLangs[0] || undefined,
-        answerKeyOn: pOpts.includeKey,
-      }, { zip: zipMod, filename: "04-Math-Check-Editable.docx", density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily, homeLanguages: bundleLangs.length ? bundleLangs : undefined, bilingualLang: bundleLangs[0] || undefined });
+      var docxRes = docxMod.buildMathWorksheetDocx(docxModelFromPaper(paper, pOpts, bundleLangs),
+        { zip: zipMod, filename: "04-Math-Check-Editable.docx", density: pOpts.density, pageSize: pOpts.pageSize, fontFamily: pOpts.fontFamily, homeLanguages: bundleLangs.length ? bundleLangs : undefined, bilingualLang: bundleLangs[0] || undefined });
       var enc = new TextEncoder();
       var zip = zipMod.create();
       var bundleFiles = [
@@ -2185,7 +2561,7 @@
     if (Array.isArray(result.homeLanguages)) {
       fresh.homeLanguages = result.homeLanguages
         .map(function (c) { return String(c || '').trim().toLowerCase(); })
-        .filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
+        .filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(c); });
     }
     if (typeof result.stationMode === 'boolean') fresh.stationMode = result.stationMode;
     if (result.title) items.push('Title: ' + result.title + (/[.!?]$/.test(result.title) ? '' : '.'));
@@ -2206,7 +2582,8 @@
   }
   function openReopenFile(file) {
     if (!file) return;
-    if (file.size > 60 * 1024 * 1024) { showReopen('This file is larger than 60 MB, so it cannot be opened here.', [], null); return; }
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, 60 * 1024 * 1024) : file.size > 60 * 1024 * 1024) { showReopen('This file is larger than 60 MB, so it cannot be opened here.', [], null); return; }
     var done = function (buf) {
       var text = typeof TextDecoder === 'function' ? new TextDecoder('utf-8').decode(buf) : '';
       reopenText(text, file.name, buf);
@@ -2296,11 +2673,35 @@
     var handoff = window.AlloPacketHandoff;
     var hash = window.location.hash;
     var isOwnHash = !!(hash && hash.indexOf('#own=') === 0);
+    var isLearnersHash = !!(hash && /(?:^#|&)learners=/.test(hash));
     var draftHash = (handoff && handoff.DRAFT_HASH) || '#import-draft';
     var isDraft = !!(handoff && hash === draftHash && typeof handoff.takeDraft === 'function');
     var isFile = !!(handoff && reopenKit && typeof handoff.take === 'function' && hash === handoff.HASH);
-    if (!isOwnHash && !isDraft && !isFile) return;
+    if (!isOwnHash && !isLearnersHash && !isDraft && !isFile) return;
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+    if (isLearnersHash) {
+      var rawLearners = '';
+      hash.replace(/^#/, '').split('&').forEach(function (part) {
+        if (part.indexOf('learners=') !== 0) return;
+        try { rawLearners = decodeURIComponent(part.slice(9).replace(/\+/g, ' ')); } catch (_) { rawLearners = ''; }
+      });
+      var cleanFn = (builder && typeof builder.codeName === 'function')
+        ? builder.codeName
+        : function (s) { return String(s || '').replace(/[^\w .-]+/g, '').trim().slice(0, 40); };
+      var seenL = Object.create(null);
+      var parsedCodes = [];
+      String(rawLearners || '').split(/[\r\n,;]+/).forEach(function (part) {
+        var c = cleanFn(part);
+        if (!c || c === 'SmallGroup' || seenL[c] || parsedCodes.length >= MAX_STUDENTS) return;
+        seenL[c] = true;
+        parsedCodes.push(c);
+      });
+      if (parsedCodes.length && $('f-batch-names')) {
+        $('f-batch-names').value = parsedCodes.join('\n');
+        batchNamesChanged();
+      }
+      if (!isOwnHash && !isDraft && !isFile) return;
+    }
     if (isOwnHash) {
       try {
         applyOwnCheckFromTeach(decodeURIComponent(hash.slice(5)), 'Quick check on taught facts');
@@ -2386,6 +2787,7 @@
       show('panel-ready', !mine);
       show('panel-own', mine);
       if (mine) drawOwnPanel(); else drawReady();
+      drawCheckSupports();
       drawCode();
       setText('step-2-problem', stop);
     }
@@ -2415,7 +2817,7 @@
     var selected = Array.isArray(state.homeLanguages) ? state.homeLanguages : [];
     host.textContent = '';
     host.appendChild(el('p', 'field-label', 'Home-language directions (optional)'));
-    host.appendChild(el('p', 'hint', 'Adds a toggle for offline directions in selected home languages alongside English. Math problems stay unchanged.'));
+    host.appendChild(el('p', 'hint', 'Adds an offline toggle for written and spoken directions in selected home languages alongside English (spoken home-language directions use the device local voice; English uses pre-recorded clips). Math problems stay unchanged.'));
     var list = el('p', 'pill-list');
     sb.listLanguages().forEach(function (lang) {
       var on = selected.indexOf(lang.code) >= 0;
@@ -2429,6 +2831,7 @@
         if (cb.checked) { if (cur.indexOf(lang.code) < 0) cur.push(lang.code); }
         else { cur = cur.filter(function (c) { return c !== lang.code; }); }
         state.homeLanguages = cur;
+        remember();
         item.classList.toggle('is-on', cb.checked);
         if (typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, cur, { mode: 'check' });
         if (step === 3) makeSoon(30);
@@ -2455,6 +2858,7 @@
     $('back-3').addEventListener('click', function () { goTo(2); });
     $('fix-choices').addEventListener('click', function () { goTo(2); });
     $('retry').addEventListener('click', function () { makeSoon(30); });
+    mountChkQuickRecipes();
     mountQuickProblemBar();
     $('f-problems').addEventListener('input', function () {
       state.problems = this.value.slice(0, MAX_TYPED);
@@ -2495,7 +2899,8 @@
         var file = this.files && this.files[0];
         this.value = '';
         if (!file) return;
-        if (file.size > 65536) { setText('batch-problem', 'That text file is too large for a list of code names.'); return; }
+        var _h = window.AlloPacketStudioHelpers;
+        if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, 65536) : file.size > 65536) { setText('batch-problem', 'That text file is too large for a list of code names.'); return; }
         var r = new FileReader();
         r.onload = function () {
           var lines = String(r.result || '').replace(/^\uFEFF/, '').split(/\r?\n/).map(cleanRosterLine).filter(Boolean);
@@ -2511,11 +2916,47 @@
     if ($('f-remainders')) {
       $('f-remainders').addEventListener('change', function () {
         state.allowRemainders = this.checked;
+        remember();
         this.parentNode.classList.toggle('is-on', this.checked);
         drawOwn();
       });
     }
-    $('f-untimed').addEventListener('change', function () { state.untimed = this.checked; resetPreview(false); this.parentNode.classList.toggle('is-on', this.checked); drawFormLine(); });
+    $('f-untimed').addEventListener('change', function () {
+      state.untimed = this.checked;
+      if (this.checked) state.timeMultiplier = 1;
+      resetPreview(false);
+      this.parentNode.classList.toggle('is-on', this.checked);
+      drawUntimed();
+      drawFormLine();
+    });
+    if ($('f-ext-time')) {
+      $('f-ext-time').addEventListener('change', function () {
+        var m = Number(this.value);
+        state.timeMultiplier = (m === 1.5 || m === 2) ? m : 1;
+        if (state.timeMultiplier > 1) state.untimed = false;
+        resetPreview(false);
+        drawUntimed();
+        drawFormLine();
+      });
+    }
+    if ($('f-vertical-math')) {
+      $('f-vertical-math').addEventListener('change', function () {
+        state.verticalMath = this.checked;
+        this.parentNode.classList.toggle('is-on', this.checked);
+      });
+    }
+    if ($('f-hide-timer')) {
+      $('f-hide-timer').addEventListener('change', function () {
+        state.hideTimer = this.checked;
+        this.parentNode.classList.toggle('is-on', this.checked);
+      });
+    }
+    if ($('f-read-aloud')) {
+      $('f-read-aloud').addEventListener('change', function () {
+        state.readAloud = this.checked;
+        this.parentNode.classList.toggle('is-on', this.checked);
+      });
+    }
     $('f-code').addEventListener('input', function () { drawCode(); if (!codeProblem()) setText('step-2-problem', ''); });
     $('code-show').addEventListener('click', function () { showCode(this.getAttribute('aria-pressed') !== 'true'); });
     $('save').addEventListener('click', saveFile);
@@ -2535,6 +2976,7 @@
     });
     if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () {
       state.stationMode = this.checked;
+      remember();
       if (this.parentNode && this.parentNode.classList) this.parentNode.classList.toggle('is-on', this.checked);
       if (step === 3) makeSoon(30);
     });
@@ -2564,6 +3006,10 @@
         $('f-remainders').checked = false;
         if ($('f-remainders').parentNode && $('f-remainders').parentNode.classList) $('f-remainders').parentNode.classList.remove('is-on');
       }
+      if ($('f-ext-time')) { $('f-ext-time').value = '1'; $('f-ext-time').disabled = false; }
+      ['f-vertical-math', 'f-hide-timer', 'f-read-aloud'].forEach(function (id) {
+        if ($(id)) { $(id).checked = false; if ($(id).parentNode && $(id).parentNode.classList) $(id).parentNode.classList.remove('is-on'); }
+      });
       if ($('f-batch-names')) $('f-batch-names').value = '';
       state.homeLanguages = [];
       drawBilingualPicker();
@@ -3020,13 +3466,23 @@
   }
   function syncLitDocxButton() {
     var docxMod = window.AlloPacketDocx;
-    var available = !!(docxMod && typeof docxMod.buildLiteracyCbmDocx === 'function');
+    var available = !!(window.AlloPacketZip && (!docxMod || typeof docxMod.buildLiteracyCbmDocx === 'function'));
     show('lit-cbm-download-docx', available);
     var btn = $('lit-cbm-download-docx');
     if (btn) btn.disabled = !available;
   }
   function downloadLitExaminerDocx() {
     setText('lit-cbm-problem', '');
+    if (!window.AlloPacketDocx) {
+      setText('lit-cbm-info', 'Loading Word examiner sheet builder…');
+      return ensureOptionalScript('packets_docx.js').then(function (mod) {
+        if (!mod || typeof mod.buildLiteracyCbmDocx !== 'function') {
+          setText('lit-cbm-problem', 'The Word examiner sheet builder is not loaded.');
+          return;
+        }
+        downloadLitExaminerDocx();
+      });
+    }
     var docxMod = window.AlloPacketDocx;
     if (!docxMod || typeof docxMod.buildLiteracyCbmDocx !== 'function') {
       setText('lit-cbm-problem', 'The Word examiner sheet builder is not loaded.');
@@ -3246,10 +3702,10 @@
   }
 
   function start() {
-    loader = window.AlloWordSoundsTakeHome;
+    loader = window.AlloWordSoundsTakeHome || null;
     builder = window.AlloPacketChecks;
     var missing = [];
-    if (!loader || typeof loader.buildHtml !== 'function' || !loader.CHECK_ADAPTERS || !loader.CHECK_ADAPTERS.math_computation) missing.push('the part that writes the file');
+    if (loader && (typeof loader.buildHtml !== 'function' || !loader.CHECK_ADAPTERS || !loader.CHECK_ADAPTERS.math_computation)) missing.push('the part that writes the file');
     if (!builder || typeof builder.buildCheckPacket !== 'function' || typeof builder.lessonFromMathForm !== 'function' || typeof builder.lessonFromMathProblems !== 'function'
       || typeof builder.parseProblems !== 'function') missing.push('the part that makes a check');
     if (!missing.length) {
@@ -3265,7 +3721,21 @@
     fallbackTitle = builder.lessonFromMathProblems({ problems: [{ a: 1, b: 1, op: 'add' }] }).title;
     drawCards();
     state = recall();
-    if (loader.DEFAULT_LABELS && loader.DEFAULT_LABELS.save_csv) setText('csv-label', loader.DEFAULT_LABELS.save_csv);
+    var helper = window.AlloPacketTeacherDrafts;
+    if (helper) drafts = helper.stateEditor({
+      editor: 'check', initial: defaults(), get: function () { return state; },
+      fields: 'f-docx-density f-docx-page-size f-math-print-font f-docx-key',
+      validate: function (s) { return !s.check || s.check === OWN || !!readyRow(s.check); },
+      apply: function (next, startup) {
+        state = next;
+        if (startup) { hadSavedMakerState = true; return; }
+        goTo(1, false);
+        drawBilingualPicker();
+        if ($('f-problems')) $('f-problems').value = state.problems;
+      }
+    });
+    if (drafts) drafts.loadLocal();
+    setText('csv-label', (loader && loader.DEFAULT_LABELS && loader.DEFAULT_LABELS.save_csv) || FALLBACK_SAVE_CSV);
     // "Open a file I made" and one file for each student are extras: without their scripts the page works as before.
     var kit = window.AlloPacketReopen;
     reopenKit = kit && typeof kit.readCheck === 'function' && window.AlloPacketVerify && typeof window.AlloPacketVerify.readParts === 'function' && typeof FileReader === 'function' ? kit : null;

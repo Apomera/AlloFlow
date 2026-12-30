@@ -238,7 +238,7 @@ describe('project-file roundtrip (teacher dashboard reads submitted files)', () 
 
   it('project load restores the student copy AND banks it for the teacher', () => {
     expect(misc).toContain('if (rawData.conceptMastery && rawData.conceptMastery.attempts)');
-    expect(misc).toContain('setConceptMasteryLocal({ attempts: rawData.conceptMastery.attempts })');
+    expect(misc).toContain('setConceptMasteryLocal({ attempts: rawData.conceptMastery?.attempts || {} })');
     expect(misc).toContain('bankImportedConceptMastery(rawData.conceptMastery)');
     // handleLoadProject moved to host_handlers_source.jsx (wave 6, 2026-11-16); the helper
     // reads the host with moved handlers put back in place.

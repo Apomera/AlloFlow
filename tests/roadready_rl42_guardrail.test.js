@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -217,7 +218,7 @@ describe('Road Ready rl42: the 3D rail is drawn from the same rows, post to post
   });
 
   it('the renderer draws rrGuardrailRailPlan (High detail only): shared shapes, beams pitched to the road height, road marks on one beam in two, no driveway or mailbox by a rail', () => {
-    const furniture = src.slice(src.indexOf('              if (isHighLOD && iw.spline) {\n                var furnRng'), src.indexOf("rrBatchCut(chunkGroup, 'furniture');"));
+    const furniture = sliceBetween(src, '              if (isHighLOD && iw.spline) {\n                var furnRng', "rrBatchCut(chunkGroup, 'furniture');");
     expect(furniture.length).toBeGreaterThan(1000);
     expect(furniture).toContain('var grPlan = rrGuardrailRailPlan(iw, ci, roadsideOffsetFor(chunk, 0.25)), grRailRows = {};');
     expect(furniture).toContain('var grPostGeo = new T.BoxGeometry(0.08, 1.0, 0.08), grBeamGeo = new T.BoxGeometry(0.06, 0.18, 1);');

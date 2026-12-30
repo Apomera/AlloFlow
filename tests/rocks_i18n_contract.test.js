@@ -19,6 +19,7 @@
 // the tool shipped 17 "undefined" strings. Resolve the dotted key the way the
 // app does (AlloFlowANTI.txt:1748, `key.split('.')`) or do not conclude anything.
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 const strings = JSON.parse(readFileSync('ui_strings.js', 'utf8'));
@@ -104,7 +105,7 @@ describe('screen-reader text goes through the translator like everything else', 
   it('has a catalogue key for every gloss the table defines', () => {
     const s = src();
     const at = s.indexOf('var RK_TEXTURE_GLOSS = {');
-    const block = s.slice(at, s.indexOf('};', at));
+    const block = s.slice(at, indexOfOrThrow(s, '};', { from: at }));
     const ids = [...block.matchAll(/'([\w-]+)':\s*'/g)].map((x) => x[1]);
     expect(ids.length).toBeGreaterThan(10);
     const strings = JSON.parse(readFileSync('ui_strings.js', 'utf8'));
@@ -358,7 +359,7 @@ describe('quiz answer / option identity', () => {
   // the bank authors it; the six moved questions are checked here.
   it('rock-cycle quiz: every answer is one of its own options, localized', () => {
     const all = src();
-    const s = all.slice(all.indexOf("// ── From the Rock Cycle tool's quiz"), all.indexOf('// The authored bank put every correct answer FIRST'));
+    const s = sliceBetween(all, "// ── From the Rock Cycle tool's quiz", '// The authored bank put every correct answer FIRST');
     const rows = [...s.matchAll(/\n\s+a:\s*(.+?),\s*\n\s+options:\s*\[([^\]]*)\]/g)];
     expect(rows.length, 'rock-cycle questions found').toBe(6);
     const problems = [];

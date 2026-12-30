@@ -99,6 +99,44 @@
             "label": "I drew a number line to solve at least one problem",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "fr-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "fr-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "fr-math",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "fr-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "fr-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "fr-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "fr-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "fr-challenge",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "fr-anchor",
+            "instruction": 9
+          }
         ]
       },
       "meta": "3rd-4th Grade • 3 goals • drawing encouraged"
@@ -133,7 +171,69 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free fraction diagram: Four equal unshaded strip parts sit above a line with five ticks spanning one whole.",
               "caption": "The tall endpoint ticks are 0 and 1. Four equal intervals require five boundary ticks including both endpoints. The denominator counts intervals, not ticks.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-25n-329abbf4",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-single-space",
+                  "label": "A single space",
+                  "description": "Treat the whole strip as one. Four equal spaces fit inside it, so one space is a fourth.",
+                  "x": 23,
+                  "y": 34,
+                  "check": {
+                    "resourceRef": "fr-quiz",
+                    "itemKey": "question-bd348aa2b0"
+                  },
+                  "explain": {
+                    "resourceRef": "fr-frames",
+                    "itemKey": "frame-4a801b4b54"
+                  },
+                  "reading": {
+                    "resourceRef": "fr-reading",
+                    "cue": "how many equal pieces the whole",
+                    "glossaryRef": "fr-glossary",
+                    "term": "Denominator"
+                  },
+                  "practice": {
+                    "question": "Which count gives the denominator?",
+                    "first": "The four equal spaces",
+                    "second": "The five marks",
+                    "correctIndex": 0,
+                    "hint": "Slide your finger over the gaps. A starting mark takes up no distance."
+                  }
+                },
+                {
+                  "id": "where-one-ends",
+                  "label": "Where one ends",
+                  "description": "The tall mark on the right ends the trip from zero to one. The distance between those endpoints defines the unit.",
+                  "x": 86,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "fr-quiz",
+                    "itemKey": "question-73c5c06491"
+                  },
+                  "explain": {
+                    "resourceRef": "fr-frames",
+                    "itemKey": "frame-46d697e917"
+                  },
+                  "reading": {
+                    "resourceRef": "fr-reading",
+                    "cue": "this distance sets the size",
+                    "glossaryRef": "fr-glossary",
+                    "term": "Whole"
+                  },
+                  "practice": {
+                    "question": "Starting at zero, where would four fourth-sized steps take you?",
+                    "first": "To the end of one whole",
+                    "second": "To the third cut",
+                    "correctIndex": 0,
+                    "hint": "Count each jump, including the final one from the last cut to the endpoint."
+                  }
+                }
+              ]
             },
             {
               "id": "fn-lesson-2",
@@ -146,7 +246,69 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free fraction diagram: A strip has 4 equal parts, the first 3 teal. Below, a dot marks 3 of 4 equal intervals from the left unit endpoint.",
               "caption": "The tall endpoint ticks are 0 and 1. The dot is 3/4. Count the equal spaces from 0, not the tick marks.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-2ef-83046fe7",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "three-jumps",
+                  "label": "Three jumps",
+                  "description": "Trace the three colored spaces above the line. They count three parts of a whole split into four.",
+                  "x": 40,
+                  "y": 35,
+                  "check": {
+                    "resourceRef": "fr-quiz",
+                    "itemKey": "question-73c5c06491"
+                  },
+                  "explain": {
+                    "resourceRef": "fr-frames",
+                    "itemKey": "frame-a90f1233a8"
+                  },
+                  "reading": {
+                    "resourceRef": "fr-reading",
+                    "cue": "how many of those pieces you counted",
+                    "glossaryRef": "fr-glossary",
+                    "term": "Numerator"
+                  },
+                  "practice": {
+                    "question": "Which part of 3/4 tells you to take three jumps?",
+                    "first": "The numerator",
+                    "second": "The denominator",
+                    "correctIndex": 0,
+                    "hint": "One number sets the size of a jump. Look for the other number, which counts completed jumps."
+                  }
+                },
+                {
+                  "id": "a-stopping-place",
+                  "label": "A stopping place",
+                  "description": "The dot marks the end of the third jump. One fourth remains before the end of the whole.",
+                  "x": 68,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "fr-quiz",
+                    "itemKey": "question-73c5c06491"
+                  },
+                  "explain": {
+                    "resourceRef": "fr-frames",
+                    "itemKey": "frame-a90f1233a8"
+                  },
+                  "reading": {
+                    "resourceRef": "fr-reading",
+                    "cue": "Walk three of the four steps",
+                    "glossaryRef": "fr-glossary",
+                    "term": "Fourths"
+                  },
+                  "practice": {
+                    "question": "Which fraction names the distance from the dot to one?",
+                    "first": "3/4",
+                    "second": "1/4",
+                    "correctIndex": 1,
+                    "hint": "Count only the unshaded part beyond the dot."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -282,7 +444,69 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free fraction diagram: Two aligned number lines have two and four equal intervals. Both dots lie halfway along the same whole, joined by a dashed vertical guide.",
               "caption": "Both lines use the same 0 and 1 endpoints and scale. The upper dot is 1/2; the lower is 2/4. Their alignment shows equal value.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-2yj-e70d6706",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "one-of-two",
+                  "label": "One of two",
+                  "description": "The top dot marks one of two equal steps. Follow the dotted guide down without moving sideways.",
+                  "x": 50,
+                  "y": 34,
+                  "check": {
+                    "resourceRef": "fr-quiz",
+                    "itemKey": "question-637bd63d20"
+                  },
+                  "explain": {
+                    "resourceRef": "fr-frames",
+                    "itemKey": "frame-dd87744976"
+                  },
+                  "reading": {
+                    "resourceRef": "fr-reading",
+                    "cue": "Cut it into two equal pieces",
+                    "glossaryRef": "fr-glossary",
+                    "term": "Halves"
+                  },
+                  "practice": {
+                    "question": "How far along the whole is this dot?",
+                    "first": "One fourth",
+                    "second": "Half of the way",
+                    "correctIndex": 1,
+                    "hint": "Compare the distance from the start to the dot with the distance left to travel."
+                  }
+                },
+                {
+                  "id": "two-of-four",
+                  "label": "Two of four",
+                  "description": "Two fourth-sized jumps reach the lower dot. Both number lines use the same whole.",
+                  "x": 50,
+                  "y": 65,
+                  "check": {
+                    "resourceRef": "fr-quiz",
+                    "itemKey": "question-e043ad9774"
+                  },
+                  "explain": {
+                    "resourceRef": "fr-frames",
+                    "itemKey": "frame-dd87744976"
+                  },
+                  "reading": {
+                    "resourceRef": "fr-reading",
+                    "cue": "Same location, two names",
+                    "glossaryRef": "fr-glossary",
+                    "term": "Equivalent"
+                  },
+                  "practice": {
+                    "question": "If you cut every fourth in half, which name fits the same dot?",
+                    "first": "2/8",
+                    "second": "4/8",
+                    "correctIndex": 1,
+                    "hint": "The pieces become half as long. You need twice as many to reach the same spot."
+                  }
+                }
+              ]
             },
             {
               "id": "fn-lesson-4",
@@ -295,7 +519,69 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free fraction diagram: Aligned lines divide the same whole into fourths and eighths. The first eighth dot is left of the first fourth dot.",
               "caption": "Both left endpoints are 0 and both right endpoints are 1. The upper dot is 1/4; the lower is 1/8. For the same whole, more equal parts make each unit fraction smaller.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-30n-410ca890",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "compare-first-jumps",
+                  "label": "Compare first jumps",
+                  "description": "The top dot is one fourth from the start. The bottom dot marks just one eighth of the same length.",
+                  "x": 32,
+                  "y": 36,
+                  "check": {
+                    "resourceRef": "fr-quiz",
+                    "itemKey": "question-d315023b67"
+                  },
+                  "explain": {
+                    "resourceRef": "fr-frames",
+                    "itemKey": "frame-79ee3c995f"
+                  },
+                  "reading": {
+                    "resourceRef": "fr-reading",
+                    "cue": "which one sits farther to the right",
+                    "glossaryRef": "fr-glossary",
+                    "term": "Compare"
+                  },
+                  "practice": {
+                    "question": "Which jump moves farther from zero?",
+                    "first": "One fourth",
+                    "second": "One eighth",
+                    "correctIndex": 0,
+                    "hint": "Compare the two landing points measured from their matching starts."
+                  }
+                },
+                {
+                  "id": "more-cuts-shorter-steps",
+                  "label": "More cuts, shorter steps",
+                  "description": "Eight little jumps fit into the same whole as four larger ones. The lower dot marks just the first little jump.",
+                  "x": 23,
+                  "y": 65,
+                  "check": {
+                    "resourceRef": "fr-quiz",
+                    "itemKey": "question-d315023b67"
+                  },
+                  "explain": {
+                    "resourceRef": "fr-frames",
+                    "itemKey": "frame-4962ac8936"
+                  },
+                  "reading": {
+                    "resourceRef": "fr-reading",
+                    "cue": "more equal pieces means smaller unit fractions",
+                    "glossaryRef": "fr-glossary",
+                    "term": "Unit"
+                  },
+                  "practice": {
+                    "question": "How many of the lower jumps reach the top dot's position?",
+                    "first": "Four",
+                    "second": "Two",
+                    "correctIndex": 1,
+                    "hint": "Imagine lining up pairs of eighths along the strip of fourths."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -628,11 +914,13 @@
             "steps": [
               {
                 "explanation": "The denominator is 4 because the whole was cut into 4 equal pieces.",
-                "latex": ""
+                "latex": "",
+                "hint": "Mark the ends of one whole. Count spaces between the marks."
               },
               {
                 "explanation": "The first mark after 0 is one piece from the start, so the numerator is 1.",
-                "latex": ""
+                "latex": "",
+                "hint": "The bottom number names the equal parts in the whole. For the top number, count the jumps to the mark you want."
               },
               {
                 "explanation": "That location is named 1/4.",
@@ -647,11 +935,13 @@
             "steps": [
               {
                 "explanation": "Cutting the same whole into 8 pieces makes each piece smaller than cutting it into 4.",
-                "latex": ""
+                "latex": "",
+                "hint": "Draw two strips of exactly the same length. Split each strip the way its fraction says."
               },
               {
                 "explanation": "So one piece out of 8 is closer to zero than one piece out of 4.",
-                "latex": ""
+                "latex": "",
+                "hint": "Shade one part of each strip. Line up their ends. Which shaded part reaches farther?"
               },
               {
                 "explanation": "More pieces means smaller pieces: 1/4 > 1/8.",
@@ -666,11 +956,13 @@
             "steps": [
               {
                 "explanation": "Cut 0 to 1 into 4 equal pieces and walk 2 of them.",
-                "latex": ""
+                "latex": "",
+                "hint": "Fold a strip in half and mark the fold. Keep that mark in place."
               },
               {
                 "explanation": "You stop exactly halfway, which is where 1/2 is.",
-                "latex": ""
+                "latex": "",
+                "hint": "Show fourths on the same strip. Count how many fourths reach the fold you marked."
               },
               {
                 "explanation": "So 2/4 and 1/2 are equivalent — same place, two names.",
@@ -685,11 +977,13 @@
             "steps": [
               {
                 "explanation": "The denominator 3 means 3 equal pieces make one whole.",
-                "latex": ""
+                "latex": "",
+                "hint": "Sketch the number line and divide one whole into thirds."
               },
               {
                 "explanation": "The numerator 3 means you walk all 3 pieces.",
-                "latex": ""
+                "latex": "",
+                "hint": "Start at zero. Take the jumps named by the top number. Which label is under your last landing?"
               },
               {
                 "explanation": "Walking every piece brings you to the whole, which is 1.",
@@ -704,11 +998,13 @@
             "steps": [
               {
                 "explanation": "Four fourths get you exactly to 1.",
-                "latex": ""
+                "latex": "",
+                "hint": "Draw a line that extends past one whole. Keep the spacing the same on both sides of the whole."
               },
               {
                 "explanation": "The fifth fourth is one more piece beyond that.",
-                "latex": ""
+                "latex": "",
+                "hint": "Start at zero. Count out the fourths in the fraction. How far beyond the whole do you land?"
               },
               {
                 "explanation": "So 5/4 sits one fourth to the right of 1.",
@@ -723,11 +1019,13 @@
             "steps": [
               {
                 "explanation": "All three have the same denominator, so the pieces are the same size.",
-                "latex": ""
+                "latex": "",
+                "hint": "Do all of these fractions name pieces of the same size?"
               },
               {
                 "explanation": "When piece size matches, more pieces means farther from 0.",
-                "latex": ""
+                "latex": "",
+                "hint": "Place a dot for each fraction on the same line. Read the dots from left to right."
               },
               {
                 "explanation": "Counting up the numerators gives 1/4, then 2/4, then 3/4.",
@@ -876,7 +1174,8 @@
               "Whether the fraction is big or small"
             ],
             "correctAnswer": "How many equal pieces the whole was cut into",
-            "conceptLabel": "fraction parts"
+            "conceptLabel": "fraction parts",
+            "studyKey": "question-bd348aa2b0"
           },
           {
             "type": "mcq",
@@ -888,7 +1187,8 @@
               "Past 1, to the right of the whole"
             ],
             "correctAnswer": "Exactly halfway between 0 and 1",
-            "conceptLabel": "equivalent fractions"
+            "conceptLabel": "equivalent fractions",
+            "studyKey": "question-637bd63d20"
           },
           {
             "type": "mcq",
@@ -900,7 +1200,8 @@
               "You cannot compare them without a calculator"
             ],
             "correctAnswer": "1/3, because fewer pieces means bigger pieces",
-            "conceptLabel": "comparing unit fractions"
+            "conceptLabel": "comparing unit fractions",
+            "studyKey": "question-d315023b67"
           },
           {
             "type": "mcq",
@@ -912,7 +1213,8 @@
               "It is a specific spot on the number line, three-fourths of the way from 0 to 1"
             ],
             "correctAnswer": "It is a specific spot on the number line, three-fourths of the way from 0 to 1",
-            "conceptLabel": "fraction as a number"
+            "conceptLabel": "fraction as a number",
+            "studyKey": "question-73c5c06491"
           },
           {
             "type": "mcq",
@@ -924,7 +1226,8 @@
               "1/3 and 1/4"
             ],
             "correctAnswer": "2/4 and 1/2",
-            "conceptLabel": "equivalent fractions"
+            "conceptLabel": "equivalent fractions",
+            "studyKey": "question-e043ad9774"
           },
           {
             "type": "shortAnswer",
@@ -959,22 +1262,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "The denominator ____ tells me the whole was cut into ____ equal pieces."
+            "text": "The denominator ____ tells me the whole was cut into ____ equal pieces.",
+            "studyKey": "frame-4a801b4b54"
           },
           {
-            "text": "To find ____ on the number line, I start at 0 and walk ____ pieces."
+            "text": "To find ____ on the number line, I start at 0 and walk ____ pieces.",
+            "studyKey": "frame-a90f1233a8"
           },
           {
-            "text": "____ and ____ are equivalent because ____."
+            "text": "____ and ____ are equivalent because ____.",
+            "studyKey": "frame-dd87744976"
           },
           {
-            "text": "I know ____ is bigger than ____ because ____."
+            "text": "I know ____ is bigger than ____ because ____.",
+            "studyKey": "frame-79ee3c995f"
           },
           {
-            "text": "For the same whole, when the denominator gets bigger, each unit fraction gets ____, because ____."
+            "text": "For the same whole, when the denominator gets bigger, each unit fraction gets ____, because ____.",
+            "studyKey": "frame-4962ac8936"
           },
           {
-            "text": "A fraction is a number because ____."
+            "text": "A fraction is a number because ____.",
+            "studyKey": "frame-46d697e917"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Mathematician |\n|---|---|---|---|\n| Vocabulary | Says top and bottom number | Uses numerator or denominator | Uses both terms correctly every time |\n| Reasoning | States the answer only | Gives one reason | Explains using pieces or the number line |\n| Representation | No drawing | Draws a line | Draws a labeled line that matches the explanation |"

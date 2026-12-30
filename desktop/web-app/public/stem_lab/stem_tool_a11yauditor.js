@@ -39,6 +39,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
       '@keyframes alloA11ySheenDrift { 0% { transform: translateX(-100px); opacity: 0; } 18% { opacity: 0.42; } 82% { opacity: 0.42; } 100% { transform: translateX(350px); opacity: 0; } }',
       '@keyframes alloA11yArcBreathe { 0%, 100% { opacity: 0.20; } 50% { opacity: 0.44; } }',
       '#allo-a11y-lab .al-panel { box-shadow: 0 8px 20px -14px rgba(15,118,110,0.22); }',
+      '@media screen and (max-width:480px){[data-stem-tool-shell="a11yAuditor"],[data-stem-tool-shell="a11yAuditor"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="a11yAuditor"] .flex{flex-wrap:wrap}[data-stem-tool-shell="a11yAuditor"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell="a11yAuditor"] :is(h1,h2,h3,h4,p,span,button,a,[role="tab"]){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell="a11yAuditor"] :is(button,a){white-space:normal}}',
+      '@media (forced-colors:active){[data-stem-tool-shell="a11yAuditor"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell="a11yAuditor"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}',
       '#allo-a11y-lab .al-card { transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }',
       '#allo-a11y-lab .al-card:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -12px rgba(15,118,110,0.28); }',
       '#allo-a11y-lab .al-reticle-orbit { transform-box: fill-box; transform-origin: center; animation: alloA11yReticleSpin 28s linear infinite; will-change: transform; }',
@@ -48,11 +50,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
       '#allo-a11y-lab .al-halo-breathe { transform-box: fill-box; transform-origin: center; animation: alloA11yHaloBreathe 3.8s ease-in-out infinite; will-change: transform, opacity; }',
       '#allo-a11y-lab .al-sheen-sweep { animation: alloA11ySheenDrift 5.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; will-change: transform, opacity; }',
       '#allo-a11y-lab .al-arc-breathe { animation: alloA11yArcBreathe 3.6s ease-in-out infinite; will-change: opacity; }',
+      '@media screen {',
       '.theme-contrast #allo-a11y-lab .al-hero, .theme-contrast #allo-a11y-lab .al-panel, #allo-a11y-lab.al-contrast .al-hero, #allo-a11y-lab.al-contrast .al-panel, #allo-a11y-lab.al-contrast .bg-white, #allo-a11y-lab.al-contrast .bg-slate-50, #allo-a11y-lab.al-contrast .bg-slate-100, #allo-a11y-lab.al-contrast .bg-slate-200, #allo-a11y-lab.al-contrast .bg-teal-50, #allo-a11y-lab.al-contrast .bg-teal-100, #allo-a11y-lab.al-contrast .bg-indigo-50, #allo-a11y-lab.al-contrast .bg-indigo-100, #allo-a11y-lab.al-contrast .bg-amber-50, #allo-a11y-lab.al-contrast .bg-amber-100, #allo-a11y-lab.al-contrast .bg-red-50, #allo-a11y-lab.al-contrast .bg-red-100, #allo-a11y-lab.al-contrast .bg-emerald-50, #allo-a11y-lab.al-contrast .bg-emerald-100, #allo-a11y-lab.al-contrast .bg-green-50, #allo-a11y-lab.al-contrast .bg-green-100, #allo-a11y-lab.al-contrast .bg-blue-50, #allo-a11y-lab.al-contrast .bg-blue-100, #allo-a11y-lab.al-contrast .bg-pink-50, #allo-a11y-lab.al-contrast .bg-pink-100 { background: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #fbbf24 !important; box-shadow: none !important; }',
-      '#allo-a11y-lab.al-contrast p, #allo-a11y-lab.al-contrast span, #allo-a11y-lab.al-contrast div:not([data-a11y-swatch="true"]):not([data-a11y-swatch-text="true"]), #allo-a11y-lab.al-contrast li, #allo-a11y-lab.al-contrast label, #allo-a11y-lab.al-contrast h2, #allo-a11y-lab.al-contrast h3, #allo-a11y-lab.al-contrast h4, #allo-a11y-lab.al-contrast h5, #allo-a11y-lab.al-contrast pre, #allo-a11y-lab.al-contrast table, #allo-a11y-lab.al-contrast caption, #allo-a11y-lab.al-contrast th, #allo-a11y-lab.al-contrast td, #allo-a11y-lab.al-contrast strong, #allo-a11y-lab.al-contrast code { color: #ffffff !important; }',
+      '#allo-a11y-lab.al-contrast p:not([data-study-stage] p), #allo-a11y-lab.al-contrast span:not([data-study-stage] span), #allo-a11y-lab.al-contrast div:not([data-a11y-swatch="true"]):not([data-a11y-swatch-text="true"]):not([data-study-stage]):not([data-study-stage] div), #allo-a11y-lab.al-contrast li:not([data-study-stage] li), #allo-a11y-lab.al-contrast label, #allo-a11y-lab.al-contrast h2, #allo-a11y-lab.al-contrast h3, #allo-a11y-lab.al-contrast h4, #allo-a11y-lab.al-contrast h5, #allo-a11y-lab.al-contrast pre, #allo-a11y-lab.al-contrast table, #allo-a11y-lab.al-contrast caption, #allo-a11y-lab.al-contrast th, #allo-a11y-lab.al-contrast td, #allo-a11y-lab.al-contrast strong, #allo-a11y-lab.al-contrast code { color: #ffffff !important; }',
       '#allo-a11y-lab.al-contrast input, #allo-a11y-lab.al-contrast textarea, #allo-a11y-lab.al-contrast select { background: #000000 !important; color: #ffffff !important; border-color: #fde047 !important; }',
-      '#allo-a11y-lab.al-contrast button { background: #000000 !important; color: #fde047 !important; border: 1.5px solid #fde047 !important; }',
-      '#allo-a11y-lab.al-contrast button[aria-selected="true"], #allo-a11y-lab.al-contrast button[aria-pressed="true"] { background: #fde047 !important; color: #000000 !important; }',
+      '#allo-a11y-lab.al-contrast button:not([data-study-stage] button) { background: #000000 !important; color: #fde047 !important; border: 1.5px solid #fde047 !important; }',
+      '#allo-a11y-lab.al-contrast button[aria-selected="true"]:not([data-study-stage] button), #allo-a11y-lab.al-contrast button[aria-pressed="true"]:not([data-study-stage] button) { background: #fde047 !important; color: #000000 !important; }',
+      '#allo-a11y-lab#allo-a11y-lab.al-contrast button[aria-selected="true"]:not([data-study-stage] button) *, #allo-a11y-lab#allo-a11y-lab.al-contrast button[aria-pressed="true"]:not([data-study-stage] button) * { color: #000000 !important; }',
+      '}',
+      '@media screen {',
       '#allo-a11y-lab.al-dark { background: #0b1120 !important; color: #f1f5f9 !important; padding: 14px; border-radius: 16px; }',
       '#allo-a11y-lab.al-dark .al-hero, #allo-a11y-lab.al-dark .al-panel, #allo-a11y-lab.al-dark .bg-white { background: #0f172a !important; background-image: none !important; color: #f1f5f9 !important; border-color: #334155 !important; }',
       '#allo-a11y-lab.al-dark .bg-slate-50, #allo-a11y-lab.al-dark .bg-slate-100, #allo-a11y-lab.al-dark .bg-teal-50, #allo-a11y-lab.al-dark .bg-indigo-50, #allo-a11y-lab.al-dark .bg-blue-50, #allo-a11y-lab.al-dark .bg-emerald-50, #allo-a11y-lab.al-dark .bg-green-50, #allo-a11y-lab.al-dark .bg-amber-50, #allo-a11y-lab.al-dark .bg-red-50, #allo-a11y-lab.al-dark .bg-pink-50, #allo-a11y-lab.al-dark .bg-gradient-to-r.from-teal-50, #allo-a11y-lab.al-dark .bg-gradient-to-r.from-amber-50 { background: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
@@ -65,11 +71,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
       '#allo-a11y-lab.al-dark .text-purple-800, #allo-a11y-lab.al-dark .text-pink-800, #allo-a11y-lab.al-dark .text-pink-700 { color: #f0abfc !important; }',
       '#allo-a11y-lab.al-dark .bg-teal-100, #allo-a11y-lab.al-dark .bg-indigo-100, #allo-a11y-lab.al-dark .bg-emerald-100, #allo-a11y-lab.al-dark .bg-green-100, #allo-a11y-lab.al-dark .bg-amber-100, #allo-a11y-lab.al-dark .bg-red-100, #allo-a11y-lab.al-dark .bg-slate-200 { background: #334155 !important; color: #f8fafc !important; }',
       '#allo-a11y-lab.al-dark input, #allo-a11y-lab.al-dark textarea, #allo-a11y-lab.al-dark select { background: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      '}',
       '.theme-contrast #allo-a11y-lab .al-sheen-sweep, .theme-contrast #allo-a11y-lab .al-reticle-bloom, .theme-contrast #allo-a11y-lab .al-halo-breathe, .theme-contrast #allo-a11y-lab .al-arc-breathe, #allo-a11y-lab.al-contrast .al-sheen-sweep, #allo-a11y-lab.al-contrast .al-reticle-bloom, #allo-a11y-lab.al-contrast .al-halo-breathe, #allo-a11y-lab.al-contrast .al-arc-breathe { display: none !important; animation: none !important; }',
       '.theme-contrast #allo-a11y-lab .al-reticle-orbit, .theme-contrast #allo-a11y-lab .al-rail-flow, .theme-contrast #allo-a11y-lab .al-beacon-pulse, #allo-a11y-lab.al-contrast .al-reticle-orbit, #allo-a11y-lab.al-contrast .al-rail-flow, #allo-a11y-lab.al-contrast .al-beacon-pulse { animation: none !important; }',
       '#allo-a11y-lab.al-reduced-motion *, #allo-a11y-lab.al-reduced-motion .al-card, #allo-a11y-lab.al-reduced-motion .al-reticle-orbit, #allo-a11y-lab.al-reduced-motion .al-reticle-bloom, #allo-a11y-lab.al-reduced-motion .al-rail-flow, #allo-a11y-lab.al-reduced-motion .al-beacon-pulse, #allo-a11y-lab.al-reduced-motion .al-halo-breathe, #allo-a11y-lab.al-reduced-motion .al-arc-breathe { animation: none !important; transition: none !important; transform: none !important; }',
       '#allo-a11y-lab.al-reduced-motion .al-sheen-sweep { display: none !important; animation: none !important; }',
-      '@media (prefers-reduced-motion: reduce) { #allo-a11y-lab .al-card, #allo-a11y-lab .al-reticle-orbit, #allo-a11y-lab .al-reticle-bloom, #allo-a11y-lab .al-rail-flow, #allo-a11y-lab .al-beacon-pulse, #allo-a11y-lab .al-halo-breathe, #allo-a11y-lab .al-arc-breathe { animation: none !important; transition: none !important; transform: none !important; } #allo-a11y-lab .al-sheen-sweep { display: none !important; animation: none !important; } }'
+      '@media (prefers-reduced-motion: reduce) { #allo-a11y-lab .al-card, #allo-a11y-lab .al-reticle-orbit, #allo-a11y-lab .al-reticle-bloom, #allo-a11y-lab .al-rail-flow, #allo-a11y-lab .al-beacon-pulse, #allo-a11y-lab .al-halo-breathe, #allo-a11y-lab .al-arc-breathe { animation: none !important; transition: none !important; transform: none !important; } #allo-a11y-lab .al-sheen-sweep { display: none !important; animation: none !important; } }',
+      '#allo-a11y-lab :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #0f766e !important; outline-offset: 2px !important; box-shadow: 0 0 0 5px rgba(20,184,166,0.22) !important; }',
+      '#allo-a11y-lab.al-dark :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #38bdf8 !important; outline-offset: 2px !important; box-shadow: 0 0 0 5px rgba(56,189,248,0.24) !important; }',
+      '#allo-a11y-lab.al-contrast :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible, .theme-contrast #allo-a11y-lab :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '@media (forced-colors: active) { #allo-a11y-lab :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; forced-color-adjust: auto !important; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -1996,6 +2007,623 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
   })();
   try { window.__alloA11yPure = __alloA11yPure; } catch (_e) {}
 
+  // ══════════════════════════════════════════════════════════
+  // WCAG 2.2 + APCA + VIÉNOT/MACHADO CVD CONTRAST ENGINE & HIDPI CANVAS
+  // Exported on window.__alloA11yAuditorPure alongside existing __alloA11yPure.
+  // ══════════════════════════════════════════════════════════
+  var CVD_MATRICES_VIENOT = {
+    protanopia:   [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+    deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820,  0.042940, 0.968881]],
+    tritanopia:   [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]]
+  };
+
+  var A11Y_CONTRAST_PRESETS = [
+    { id: 'bw_max', label: 'Black on White (21:1)', fgHex: '#000000', bgHex: '#ffffff', fontSizePx: 16, isBold: false },
+    { id: 'red_green_trap', label: 'Red on Green CVD Trap', fgHex: '#ff3b30', bgHex: '#007a33', fontSizePx: 16, isBold: false },
+    { id: 'red_dark_protan', label: 'Red on Dark Slate', fgHex: '#ef4444', bgHex: '#111827', fontSizePx: 16, isBold: false },
+    { id: 'teal_aa', label: 'Teal AA/AAA Safe', fgHex: '#0f5e59', bgHex: '#ffffff', fontSizePx: 16, isBold: false },
+    { id: 'low_gray_fail', label: 'Low-Contrast Gray Fail', fgHex: '#94a3b8', bgHex: '#ffffff', fontSizePx: 16, isBold: false }
+  ];
+
+  function _a11ySrgbLin22(ch) {
+    var c = Math.max(0, Math.min(255, Number(ch) || 0)) / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+
+  function _a11ySrgbDelin22(lin) {
+    var v = Math.max(0, Math.min(1, Number(lin) || 0));
+    return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+  }
+
+  function _a11yRelLum22(rgb) {
+    return 0.2126 * _a11ySrgbLin22(rgb[0]) + 0.7152 * _a11ySrgbLin22(rgb[1]) + 0.0722 * _a11ySrgbLin22(rgb[2]);
+  }
+
+  function _a11yContrast22(fgRgb, bgRgb) {
+    var l1 = _a11yRelLum22(fgRgb);
+    var l2 = _a11yRelLum22(bgRgb);
+    var hi = Math.max(l1, l2);
+    var lo = Math.min(l1, l2);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  function _a11yApcaEstimate(fgRgb, bgRgb) {
+    function yApca(rgb) {
+      var y = 0.2126729 * Math.pow(rgb[0] / 255, 2.4) +
+              0.7151522 * Math.pow(rgb[1] / 255, 2.4) +
+              0.0721750 * Math.pow(rgb[2] / 255, 2.4);
+      return y < 0.022 ? y + Math.pow(0.022 - y, 1.414) : y;
+    }
+    var yTxt = yApca(fgRgb);
+    var yBg = yApca(bgRgb);
+    var lc = 0;
+    var polarity = 'equal';
+    if (Math.abs(yBg - yTxt) < 0.0005) {
+      lc = 0;
+    } else if (yBg > yTxt) {
+      polarity = 'dark-on-light';
+      var sapcPos = (Math.pow(yBg, 0.56) - Math.pow(yTxt, 0.57)) * 1.14;
+      lc = sapcPos < 0.1 ? 0 : (sapcPos - 0.027) * 100;
+    } else {
+      polarity = 'light-on-dark';
+      var sapcNeg = (Math.pow(yBg, 0.65) - Math.pow(yTxt, 0.62)) * 1.14;
+      lc = sapcNeg > -0.1 ? 0 : (sapcNeg + 0.027) * 100;
+    }
+    var absLc = Math.abs(lc);
+    return {
+      lc: lc,
+      absLc: absLc,
+      polarity: polarity,
+      meetsBodyText: absLc >= 75,
+      meetsLargeText: absLc >= 45
+    };
+  }
+
+  function _a11yRgbToHsl(rgb) {
+    var r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    var l = (mx + mn) / 2, h = 0, s = 0;
+    if (mx !== mn) {
+      var d = mx - mn;
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+      else if (mx === g) h = ((b - r) / d + 2) * 60;
+      else h = ((r - g) / d + 4) * 60;
+    }
+    return [h, s, l];
+  }
+
+  function _a11yHslToRgb(hh, ss, ll) {
+    hh = ((hh % 360) + 360) % 360 / 360;
+    ss = Math.max(0, Math.min(1, ss));
+    ll = Math.max(0, Math.min(1, ll));
+    if (ss === 0) {
+      var g = Math.round(ll * 255);
+      return [g, g, g];
+    }
+    var q = ll < 0.5 ? ll * (1 + ss) : ll + ss - ll * ss;
+    var p = 2 * ll - q;
+    function hue(t2) {
+      if (t2 < 0) t2 += 1;
+      if (t2 > 1) t2 -= 1;
+      if (t2 < 1 / 6) return p + (q - p) * 6 * t2;
+      if (t2 < 1 / 2) return q;
+      if (t2 < 2 / 3) return p + (q - p) * (2 / 3 - t2) * 6;
+      return p;
+    }
+    return [
+      Math.round(hue(hh + 1 / 3) * 255),
+      Math.round(hue(hh) * 255),
+      Math.round(hue(hh - 1 / 3) * 255)
+    ];
+  }
+
+  function _a11ySimVienot(rgb, mode) {
+    var mat = CVD_MATRICES_VIENOT[mode];
+    if (!mat) return [rgb[0], rgb[1], rgb[2]];
+    var lr = _a11ySrgbLin22(rgb[0]);
+    var lg = _a11ySrgbLin22(rgb[1]);
+    var lb = _a11ySrgbLin22(rgb[2]);
+    return [0, 1, 2].map(function (row) {
+      var lv = mat[row][0] * lr + mat[row][1] * lg + mat[row][2] * lb;
+      return Math.round(Math.max(0, Math.min(255, _a11ySrgbDelin22(lv) * 255)));
+    });
+  }
+
+  function _a11yRgbDist(a, b) {
+    return Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2));
+  }
+
+  function evaluateWcagAndCvdContrast(opts) {
+    opts = opts && typeof opts === 'object' ? opts : {};
+    var fgRgb = __alloA11yPure.parseColor(opts.fgHex != null ? opts.fgHex : '#1e293b') || [30, 41, 59];
+    var bgRgb = __alloA11yPure.parseColor(opts.bgHex != null ? opts.bgHex : '#ffffff') || [255, 255, 255];
+    var fontSizePx = Number(opts.fontSizePx);
+    if (!isFinite(fontSizePx)) fontSizePx = 16;
+    fontSizePx = Math.max(8, Math.min(96, fontSizePx));
+    var isBold = !!opts.isBold;
+    var isLargeText = fontSizePx >= 24 || (isBold && fontSizePx >= 18.66);
+
+    var fgLuminance = _a11yRelLum22(fgRgb);
+    var bgLuminance = _a11yRelLum22(bgRgb);
+    var contrastRatio = _a11yContrast22(fgRgb, bgRgb);
+    var passAANormal = contrastRatio >= 4.5;
+    var passAALarge = contrastRatio >= 3.0;
+    var passAAANormal = contrastRatio >= 7.0;
+    var passAAALarge = contrastRatio >= 4.5;
+    var passAA = isLargeText ? passAALarge : passAANormal;
+    var passAAA = isLargeText ? passAAALarge : passAAANormal;
+    var verdict = passAAA ? 'AAA' : (passAA ? 'AA' : (passAALarge ? 'AA-Large' : 'Fail'));
+    var apca = _a11yApcaEstimate(fgRgb, bgRgb);
+
+    var baseDist = _a11yRgbDist(fgRgb, bgRgb);
+    var profiles = [
+      { id: 'typical', label: 'Typical Vision' },
+      { id: 'protanopia', label: 'Protanopia (No L-cone)' },
+      { id: 'deuteranopia', label: 'Deuteranopia (No M-cone)' },
+      { id: 'tritanopia', label: 'Tritanopia (No S-cone)' }
+    ];
+    var cvd = {};
+    var cvdList = profiles.map(function (pf) {
+      var sf = pf.id === 'typical' ? fgRgb : _a11ySimVienot(fgRgb, pf.id);
+      var sb = pf.id === 'typical' ? bgRgb : _a11ySimVienot(bgRgb, pf.id);
+      var cr = _a11yContrast22(sf, sb);
+      var dist = _a11yRgbDist(sf, sb);
+      var entry = {
+        id: pf.id,
+        label: pf.label,
+        fgHex: __alloA11yPure.rgbToHex(sf),
+        bgHex: __alloA11yPure.rgbToHex(sb),
+        fgLuminance: _a11yRelLum22(sf),
+        bgLuminance: _a11yRelLum22(sb),
+        contrastRatio: cr,
+        contrastRatioRounded: Math.round(cr * 100) / 100,
+        passAANormal: cr >= 4.5,
+        passAALarge: cr >= 3.0,
+        passAAANormal: cr >= 7.0,
+        passAA: isLargeText ? cr >= 3.0 : cr >= 4.5,
+        passAAA: isLargeText ? cr >= 4.5 : cr >= 7.0,
+        colorDistance: dist,
+        colorRetentionPct: baseDist > 1e-6 ? Math.round((dist / baseDist) * 1000) / 10 : 100,
+        contrastDropPct: contrastRatio > 1e-6 ? Math.round(((contrastRatio - cr) / contrastRatio) * 1000) / 10 : 0
+      };
+      cvd[pf.id] = entry;
+      return entry;
+    });
+
+    // Sweep foreground lightness 0% -> 100% holding FG hue/sat & BG fixed
+    var hsl = _a11yRgbToHsl(fgRgb);
+    var contrastCurve = [];
+    for (var lp = 0; lp <= 100; lp += 5) {
+      var cand = _a11yHslToRgb(hsl[0], hsl[1], lp / 100);
+      contrastCurve.push({
+        lightnessPct: lp,
+        hex: __alloA11yPure.rgbToHex(cand),
+        contrastRatio: _a11yContrast22(cand, bgRgb),
+        apcaAbsLc: _a11yApcaEstimate(cand, bgRgb).absLc
+      });
+    }
+
+    return {
+      fgHex: __alloA11yPure.rgbToHex(fgRgb),
+      bgHex: __alloA11yPure.rgbToHex(bgRgb),
+      fontSizePx: fontSizePx,
+      isBold: isBold,
+      isLargeText: isLargeText,
+      fgLuminance: fgLuminance,
+      bgLuminance: bgLuminance,
+      fgLightnessPct: Math.round(hsl[2] * 100),
+      contrastRatio: contrastRatio,
+      contrastRatioRounded: Math.round(contrastRatio * 100) / 100,
+      wcag: {
+        passAANormal: passAANormal,
+        passAALarge: passAALarge,
+        passAAANormal: passAAANormal,
+        passAAALarge: passAAALarge,
+        passAA: passAA,
+        passAAA: passAAA,
+        requiredAA: isLargeText ? 3.0 : 4.5,
+        requiredAAA: isLargeText ? 4.5 : 7.0,
+        verdict: verdict
+      },
+      apca: apca,
+      cvd: cvd,
+      cvdList: cvdList,
+      contrastCurve: contrastCurve
+    };
+  }
+
+  function A11yContrastCvdCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'a11ycvd';
+
+    var themeName = (props && props.isContrast) || (props && props.theme === 'contrast')
+      ? 'contrast'
+      : (((props && props.isDark) || (props && props.theme === 'dark')) ? 'dark' : 'light');
+    var isContrast = themeName === 'contrast';
+    var isDark = themeName === 'dark';
+    var announce = props && typeof props.announceToSR === 'function' ? props.announceToSR : null;
+
+    var stPreset = useState('red_green_trap'), presetId = stPreset[0], setPresetId = stPreset[1];
+    var stFg = useState((props && props.initialFg) || '#ff3b30'), fgHex = stFg[0], setFgHex = stFg[1];
+    var stBg = useState((props && props.initialBg) || '#007a33'), bgHex = stBg[0], setBgHex = stBg[1];
+    var stSize = useState(16), fontSizePx = stSize[0], setFontSizePx = stSize[1];
+    var stBold = useState(false), isBold = stBold[0], setIsBold = stBold[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonifying = useState(false), sonifying = stSonifying[0], setSonifying = stSonifying[1];
+    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var cur = evaluateWcagAndCvdContrast({
+      fgHex: fgHex,
+      bgHex: bgHex,
+      fontSizePx: fontSizePx,
+      isBold: isBold
+    });
+
+    function applyPreset(pr) {
+      setPresetId(pr.id);
+      setFgHex(pr.fgHex);
+      setBgHex(pr.bgHex);
+      setFontSizePx(pr.fontSizePx);
+      setIsBold(!!pr.isBold);
+    }
+
+    function updateFgLightness(nextLPct) {
+      var rgb = __alloA11yPure.parseColor(fgHex) || [30, 41, 59];
+      var hsl = _a11yRgbToHsl(rgb);
+      var nextRgb = _a11yHslToRgb(hsl[0], hsl[1], Math.max(0, Math.min(100, nextLPct)) / 100);
+      setPresetId('custom');
+      setFgHex(__alloA11yPure.rgbToHex(nextRgb));
+    }
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function curveSamples() {
+      return cur.contrastCurve.map(function (pt) {
+        return { x: pt.lightnessPct, y: Number(pt.contrastRatio.toFixed(2)) };
+      });
+    }
+
+    function handleDescribe() {
+      var ga = getGraphAccess();
+      var samples = curveSamples();
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, { name: 'WCAG 2.2 contrast ratio across foreground lightness', xLabel: 'Foreground lightness (%)', yLabel: 'Contrast ratio (:1)' });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        text = 'Pair ' + cur.fgHex + ' on ' + cur.bgHex + ' has WCAG 2.2 contrast ' + cur.contrastRatio.toFixed(2) +
+          ':1 (' + cur.wcag.verdict + ', APCA Lc ' + Math.round(cur.apca.lc) + '). Protanopia: ' +
+          cur.cvd.protanopia.contrastRatio.toFixed(2) + ':1, Deuteranopia: ' +
+          cur.cvd.deuteranopia.contrastRatio.toFixed(2) + ':1, Tritanopia: ' +
+          cur.cvd.tritanopia.contrastRatio.toFixed(2) + ':1.';
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonify() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification is unavailable in this environment.');
+        return;
+      }
+      var key = 'a11y-contrast-cvd';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(curveSamples(), { duration: 2.0 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
+        if (w >= 240) setCssWidth(Math.min(920, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, cssWidth);
+      var cssH = 290;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(themeName)
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0f172a') : ((astPal && astPal.canvas) || '#ffffff'));
+      var plotBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#f8fafc');
+      var borderCol = isContrast ? '#fde047' : (isDark ? '#475569' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+      var muted = isContrast ? '#fde047' : (isDark ? '#94a3b8' : '#475569');
+      var curveCol = isContrast ? '#00ffff' : '#0ea5e9';
+      var aaCol = isContrast ? '#ffff00' : '#f59e0b';
+      var aaaCol = isContrast ? '#00ff00' : '#10b981';
+
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      // Top section: WCAG 2.2 Contrast Curve across FG lightness 0% -> 100%
+      var padL = 50, padR = 20, padT = 24, plotH = 128;
+      var plotW = Math.max(120, cssW - padL - padR);
+      ctx2.fillStyle = plotBg;
+      ctx2.fillRect(padL, padT, plotW, plotH);
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1.2;
+      ctx2.strokeRect(padL, padT, plotW, plotH);
+
+      var sxL = function (lp) { return padL + (Math.max(0, Math.min(100, lp)) / 100) * plotW; };
+      var syCR = function (r) { return padT + plotH - ((Math.max(1, Math.min(21, r)) - 1) / 20) * plotH; };
+
+      // Threshold lines: 3:1 (AA Large), 4.5:1 (AA Normal), 7:1 (AAA)
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 4]);
+      ctx2.strokeStyle = aaCol;
+      ctx2.lineWidth = 1.2;
+      ctx2.beginPath(); ctx2.moveTo(padL, syCR(3.0)); ctx2.lineTo(padL + plotW, syCR(3.0)); ctx2.stroke();
+      ctx2.beginPath(); ctx2.moveTo(padL, syCR(4.5)); ctx2.lineTo(padL + plotW, syCR(4.5)); ctx2.stroke();
+      ctx2.strokeStyle = aaaCol;
+      ctx2.beginPath(); ctx2.moveTo(padL, syCR(7.0)); ctx2.lineTo(padL + plotW, syCR(7.0)); ctx2.stroke();
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+      // Contrast curve polyline
+      ctx2.strokeStyle = curveCol;
+      ctx2.lineWidth = 2.5;
+      ctx2.beginPath();
+      for (var ci = 0; ci < cur.contrastCurve.length; ci++) {
+        var pt = cur.contrastCurve[ci];
+        var cx = sxL(pt.lightnessPct), cy = syCR(pt.contrastRatio);
+        if (ci === 0) ctx2.moveTo(cx, cy); else ctx2.lineTo(cx, cy);
+      }
+      ctx2.stroke();
+
+      // Current foreground lightness marker
+      ctx2.fillStyle = aaaCol;
+      ctx2.beginPath();
+      ctx2.arc(sxL(cur.fgLightnessPct), syCR(cur.contrastRatio), 6, 0, Math.PI * 2);
+      ctx2.fill();
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px sans-serif';
+        ctx2.textAlign = 'left';
+        ctx2.fillText('WCAG 2.2 Contrast Curve (FG Lightness 0% → 100%) · APCA Lc ' + Math.round(cur.apca.lc), padL, 15);
+        ctx2.fillStyle = muted;
+        ctx2.font = '10px sans-serif';
+        ctx2.textAlign = 'right';
+        ctx2.fillText('21:1', padL - 6, padT + 8);
+        ctx2.fillText('7:1', padL - 6, syCR(7.0) + 3);
+        ctx2.fillText('4.5:1', padL - 6, syCR(4.5) + 3);
+        ctx2.fillText('1:1', padL - 6, padT + plotH);
+      }
+
+      // Bottom section: Live 4-Vision CVD Swatch Comparison (Typical, Protanopia, Deuteranopia, Tritanopia)
+      var swTop = padT + plotH + 24;
+      var swGap = 8;
+      var swW = Math.max(52, (plotW - swGap * 3) / 4);
+      var swH = 98;
+      for (var si = 0; si < cur.cvdList.length; si++) {
+        var prof = cur.cvdList[si];
+        var sx = padL + si * (swW + swGap);
+        ctx2.fillStyle = prof.bgHex;
+        ctx2.fillRect(sx, swTop, swW, swH - 34);
+        ctx2.strokeStyle = borderCol;
+        ctx2.lineWidth = 1.2;
+        ctx2.strokeRect(sx, swTop, swW, swH);
+        ctx2.fillStyle = plotBg;
+        ctx2.fillRect(sx + 1, swTop + swH - 34, swW - 2, 33);
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = prof.fgHex;
+          ctx2.font = (isBold ? 'bold ' : '') + Math.max(12, Math.min(24, fontSizePx)) + 'px sans-serif';
+          ctx2.textAlign = 'center';
+          ctx2.fillText('Aa', sx + swW / 2, swTop + (swH - 34) * 0.65);
+
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 10px sans-serif';
+          var shortName = prof.id === 'typical' ? 'Typical' : (prof.id === 'protanopia' ? 'Protan' : (prof.id === 'deuteranopia' ? 'Deutan' : 'Tritan'));
+          ctx2.fillText(shortName, sx + swW / 2, swTop + swH - 20);
+          ctx2.fillStyle = prof.passAA ? aaaCol : aaCol;
+          ctx2.font = 'bold 10px monospace';
+          ctx2.fillText(prof.contrastRatio.toFixed(2) + ':1 ' + (prof.passAA ? 'AA' : 'Fail'), sx + swW / 2, swTop + swH - 7);
+        }
+      }
+    }, [cssWidth, fgHex, bgHex, fontSizePx, isBold, themeName]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
+    var cardBorder = isContrast ? '#fde047' : (isDark ? '#334155' : '#cbd5e1');
+    var inkText = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var mutedText = isContrast ? '#fde047' : (isDark ? '#94a3b8' : '#475569');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        fontSize: 12,
+        fontWeight: 700,
+        cursor: 'pointer',
+        border: (isContrast ? '2px solid ' : '1px solid ') + (active ? (isContrast ? '#00ff00' : '#0d9488') : cardBorder),
+        background: active ? (isContrast ? '#00ff00' : '#0f766e') : (isContrast ? '#000000' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: active ? (isContrast ? '#000000' : '#ffffff') : inkText
+      };
+    };
+
+    return h('section', {
+      ref: wrapRef,
+      'data-a11y-contrast-cvd-lab': 'true',
+      'aria-labelledby': uid + '-heading',
+      style: { padding: 14, borderRadius: 14, background: cardBg, border: (isContrast ? '2px solid ' : '1px solid ') + cardBorder, color: inkText, marginTop: 12, marginBottom: 12 }
+    },
+      h('h4', { id: uid + '-heading', style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: inkText } },
+        'WCAG 2.2 Contrast Curve & Live 4-Vision CVD Swatch Analyzer'),
+      h('p', { id: uid + '-caption', style: { margin: '0 0 10px', fontSize: 12, color: mutedText, lineHeight: 1.5 } },
+        'Exact WCAG 2.2 relative luminance L = 0.2126R + 0.7152G + 0.0722B, APCA perceptual Lc estimate, and Viénot/Machado protanopia/deuteranopia/tritanopia linear-RGB simulation.'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+        A11Y_CONTRAST_PRESETS.map(function (pr) {
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'data-a11y-contrast-preset': pr.id,
+            'aria-pressed': presetId === pr.id ? 'true' : 'false',
+            onClick: function () { applyPreset(pr); },
+            style: btnStyle(presetId === pr.id)
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        h('button', {
+          type: 'button',
+          'data-a11y-bold-toggle': 'true',
+          'aria-pressed': isBold ? 'true' : 'false',
+          onClick: function () { setIsBold(!isBold); },
+          style: btnStyle(isBold)
+        }, isBold ? 'Bold Weight: ON' : 'Bold Weight: OFF'),
+        h('button', {
+          type: 'button',
+          'data-a11y-contrast-describe': 'true',
+          onClick: handleDescribe,
+          style: btnStyle(false)
+        }, 'Describe Curve'),
+        h('button', {
+          type: 'button',
+          'data-a11y-contrast-sonify': 'true',
+          onClick: handleSonify,
+          style: btnStyle(sonifying)
+        }, sonifying ? 'Stop Audio' : 'Sonify Curve')
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10, marginBottom: 10 } },
+        h('div', null,
+          h('label', { htmlFor: uid + '-fgl', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            'FG Lightness: ' + cur.fgLightnessPct + '% (' + cur.fgHex + ')'),
+          h('input', {
+            id: uid + '-fgl', type: 'range', min: 0, max: 100, step: 2, value: cur.fgLightnessPct,
+            onChange: function (e) { updateFgLightness(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-fsize', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            'Text Size: ' + cur.fontSizePx + ' px (' + (cur.isLargeText ? 'Large' : 'Normal') + ')'),
+          h('input', {
+            id: uid + '-fsize', type: 'range', min: 12, max: 36, step: 1, value: fontSizePx,
+            onChange: function (e) { setFontSizePx(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        )
+      ),
+      h('canvas', {
+        ref: canvasRef,
+        'data-a11y-contrast-cvd-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': uid + '-heading ' + uid + '-caption',
+        style: { display: 'block', maxWidth: '100%', borderRadius: 8, marginBottom: 10 }
+      }),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8, fontSize: 12 } },
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'WCAG 2.2 Ratio: '), cur.contrastRatio.toFixed(2) + ':1 (' + cur.wcag.verdict + ')'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'APCA Estimate: '), 'Lc ' + cur.apca.lc.toFixed(1)),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Protanopia: '), cur.cvd.protanopia.contrastRatio.toFixed(2) + ':1'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Deuteranopia: '), cur.cvd.deuteranopia.contrastRatio.toFixed(2) + ':1')
+      ),
+      descText ? h('p', {
+        role: 'status',
+        'data-a11y-contrast-description': 'true',
+        style: { margin: '8px 0 0', fontSize: 12, color: mutedText, lineHeight: 1.45 }
+      }, descText) : null
+    );
+  }
+
+  try {
+    window.__alloA11yAuditorPure = Object.assign(window.__alloA11yAuditorPure || {}, {
+      CVD_MATRICES_VIENOT: CVD_MATRICES_VIENOT,
+      A11Y_CONTRAST_PRESETS: A11Y_CONTRAST_PRESETS,
+      evaluateWcagAndCvdContrast: evaluateWcagAndCvdContrast,
+      A11yContrastCvdCanvas: A11yContrastCvdCanvas
+    });
+  } catch (_e2) {}
+
+  var A11Y_POUR_STUDY_CFG = {
+    attr: 'data-a11yauditor-3d', rot: { x: 22, y: -16 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x091322, hc ? 0 : 0x162447);
+      shade(0, -0.5, 0, 6.2, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var base = new T.Mesh(new T.BoxGeometry(5.0, 0.16, 1.8), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x1e293b, roughness: 0.7 }));
+      base.position.set(0, 0.08, 0); S.model.add(base);
+      var lintel = new T.Mesh(new T.BoxGeometry(4.8, 0.20, 1.05), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x1e293b, roughness: 0.55 }));
+      lintel.position.set(0, 1.38, 0); S.model.add(lintel);
+      var lintelTrim = new T.Mesh(new T.BoxGeometry(4.86, 0.05, 1.11), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x818cf8, emissive: hc ? 0xffff00 : 0x6366f1, emissiveIntensity: hc ? 0.45 : 0.24 }));
+      lintelTrim.position.set(0, 1.50, 0); S.model.add(lintelTrim);
+      var cols = [
+        { x: -1.74, col: hc ? 0x00ffff : 0x14b8a6, hex: hc ? '#00ffff' : '#2dd4bf', ltr: 'P', name: 'Perceivable', sub: 'Alt · Contrast' },
+        { x: -0.58, col: hc ? 0x00ff66 : 0x3b82f6, hex: hc ? '#00ff66' : '#60a5fa', ltr: 'O', name: 'Operable', sub: 'Keys · Focus' },
+        { x: 0.58, col: hc ? 0xff80ff : 0x8b5cf6, hex: hc ? '#ff80ff' : '#c084fc', ltr: 'U', name: 'Understandable', sub: 'Labels · Lang' },
+        { x: 1.74, col: hc ? 0xffff00 : 0xf59e0b, hex: hc ? '#ffff00' : '#fbbf24', ltr: 'R', name: 'Robust', sub: 'Name · Role' }
+      ];
+      cols.forEach(function (c) {
+        var shaft = new T.Mesh(new T.CylinderGeometry(0.24, 0.28, 1.06, 20), new T.MeshStandardMaterial({ color: c.col, emissive: c.col, emissiveIntensity: hc ? 0.34 : 0.18, roughness: 0.52 }));
+        shaft.position.set(c.x, 0.72, 0); S.model.add(shaft);
+        var cap = new T.Mesh(new T.BoxGeometry(0.68, 0.10, 0.68), new T.MeshStandardMaterial({ color: hc ? 0x111111 : 0x334155, roughness: 0.5 }));
+        cap.position.set(c.x, 1.24, 0); S.model.add(cap);
+        var med = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, 0.08, 18), new T.MeshStandardMaterial({ color: c.col, emissive: c.col, emissiveIntensity: 0.48 }));
+        med.rotation.x = Math.PI / 2; med.position.set(c.x, 0.72, 0.32); S.model.add(med);
+        if (mkLbl) {
+          S.model.add(mkLbl(T, c.ltr + ' · ' + c.name, { pos: [c.x, 1.76, 0], color: '#f8fafc', border: c.hex, height: 0.14, hc: hc }));
+          S.model.add(mkLbl(T, c.sub, { pos: [c.x, 0.18, 0.72], color: '#e2e8f0', border: c.hex, height: 0.11, hc: hc }));
+        }
+      });
+      S.target.set(0, 0.84, 0.05);
+      S.fitPts = [
+        new T.Vector3(-2.65, -0.05, -0.85),
+        new T.Vector3(2.65, -0.05, 1.05),
+        new T.Vector3(-2.65, 2.02, 1.05),
+        new T.Vector3(2.65, 2.02, -0.85)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('a11yAuditor', {
     _engine: __alloA11yPure,
     icon: '\uD83E\uDDAE',
@@ -2004,6 +2632,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
     color: 'teal',
     category: 'coding',
     gradeRange: '6-12',
+    themeMode: 'native',
     // Quest hooks were absent entirely, so nothing outside the badge tab verified that a
     // student did anything. These mirror the badge checks that require real work (the
     // fields are maintained by the same update sites the badges read); the cross-check
@@ -2089,6 +2718,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
 
       // ── Mounted flag to prevent stale setState on unmounted component (StrictMode-safe) ──
       var _mounted = React.useRef(true);
+      var _a11yLiveState = React.useState('');
+      var a11yLiveStatus = _a11yLiveState[0];
+      var setA11yLiveStatus = _a11yLiveState[1];
       React.useEffect(function() {
         _mounted.current = true;
         return function() { _mounted.current = false; };
@@ -2569,10 +3201,56 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url; a.download = 'a11y-audit-' + new Date().toISOString().split('T')[0] + '.json';
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-        updMulti({ reportsDownloaded: reportsDownloaded + 1 });
-        if (addToast) addToast(t('stem.a11yauditor.toast_report_downloaded', 'Audit report downloaded!'), 'success');
+        var okD = false;
+        try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0); }
+        if (okD) {
+          updMulti({ reportsDownloaded: reportsDownloaded + 1 });
+          if (addToast) addToast(t('stem.a11yauditor.toast_report_downloaded', 'Audit report downloaded!'), 'success');
+        }
+      };
+
+      // ── Export strict-CSP zero-PII HTML Compliance Report ──
+      var exportA11yHtmlReport = function() {
+        var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+        var da = deterministicAudit;
+        var aiPart = auditResult && auditResult.score >= 0 ? auditResult : null;
+        var summaryRows = [
+          ['Standard Reference', 'WCAG 2.2 AA (ADA Title II baseline: WCAG 2.1 AA)'],
+          ['Audits Completed', String(auditsCompleted)],
+          ['Common WCAG Criteria Explored', Math.min(10, criteriaExplored) + ' / 10'],
+          ['Measured Findings (Code-Checked)', da ? String((da.findings || []).length) : '0 (run an audit to populate)'],
+          ['Measured Warnings (Human Review)', da ? String((da.warnings || []).length) : '0'],
+          ['AI Score Estimate', aiPart ? (String(aiPart.score) + '/100 (Grade ' + (aiPart.grade || '-') + ')') : 'Offline / deterministic mode']
+        ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+        var findingItems = da && Array.isArray(da.findings) && da.findings.length
+          ? da.findings.map(function(f) { return '<li><strong>' + esc(f.wcag || 'WCAG') + ' ' + esc(f.criterion) + ':</strong> ' + esc(f.detail) + '</li>'; }).join('')
+          : '<li>No deterministic HTML failures recorded yet. Paste HTML or run an audit to list code-verified issues.</li>';
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Digital Accessibility Audit Report</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0f766e;margin:0 0 6px;}h2{color:#115e59;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0fdfa;width:36%;}.box{border:1.5px solid #0f766e;border-radius:8px;padding:12px;background:#f0fdfa;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+          '<h1>AlloFlow Digital Accessibility Lab Report</h1><p>Zero-PII printable offline summary \u00B7 Automated checks never replace keyboard and screen-reader testing.</p>' +
+          '<table><tbody>' + summaryRows + '</tbody></table>' +
+          '<h2>Measured Findings</h2><ul>' + findingItems + '</ul>' +
+          '<div class="box"><strong>Manual Verification Checklist</strong><p>1. Can every interactive control be reached and activated using Tab, Shift+Tab, Enter, Space, and Escape?<br>________________________________________________________________________</p>' +
+          '<p>2. Which finding would you fix first to help screen-reader or low-vision users most?<br>________________________________________________________________________</p></div></body></html>';
+        try {
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            var u = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = u;
+            a.download = 'a11y-audit-report.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+            var msg = t('stem.a11yauditor.html_report_exported_sr', 'Downloaded printable Accessibility Audit Report (.html).');
+            setA11yLiveStatus(msg);
+            if (typeof announceToSR === 'function') announceToSR(msg);
+            if (addToast) addToast(msg, 'success');
+          }
+        } catch (_) {}
       };
 
       // Knowbility cards count (and earn XP) once each, not once per click.
@@ -2959,18 +3637,26 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
         id: 'allo-a11y-lab',
         className: 'space-y-4 animate-in fade-in duration-200' + (isDark ? ' al-dark' : '') + (isContrast ? ' al-contrast' : '') + (reduceMotion ? ' al-reduced-motion' : '')
       },
+        h('div', {
+          role: 'status',
+          'aria-live': 'polite',
+          'aria-atomic': 'true',
+          'data-a11y-live-status': '1',
+          className: 'sr-only',
+          style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 }
+        }, a11yLiveStatus),
 
         // Civic Tech Workbench Hero Header
         h('div', { className: 'al-hero al-panel rounded-2xl border-2 p-3.5 md:p-4 ' + (isContrast ? 'bg-black border-yellow-300' : 'bg-gradient-to-r from-teal-50 via-white to-cyan-50 border-teal-200') },
           h('div', { className: 'flex flex-wrap items-center gap-3' },
-            !isEmbedded && h('button', Object.assign({
+            !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (h('button', Object.assign({
               type: 'button',
               className: 'p-2 rounded-full hover:bg-teal-100 text-teal-800 border border-teal-300 bg-white transition-colors shrink-0',
               'aria-label': t('stem.a11yauditor.back_to_stem_tools', 'Back to STEM tools'),
               title: t('stem.a11yauditor.back', 'Back')
             }, a11yClick(function() { ctx.setStemLabTool(null); })),
               h(ArrowLeft, { size: 18 })
-            ),
+            )) : null),
             // Bespoke SVG Optical Accessibility Reticle & Sculpted Shield Emblem
             h('div', { className: 'w-11 h-11 rounded-xl flex items-center justify-center shadow-sm shrink-0 ' + (isContrast ? 'bg-black border-2 border-yellow-300' : 'bg-teal-800'), 'aria-hidden': 'true' },
               h('svg', { viewBox: '0 0 40 40', width: 34, height: 34, focusable: 'false' },
@@ -2999,16 +3685,23 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
             ),
             h('div', { className: 'flex-1 min-w-[200px]' },
               h('div', { className: 'flex flex-wrap items-center gap-2' },
-                h('h2', { className: 'text-lg md:text-xl font-black text-slate-900 m-0' + onHostInk }, t('stem.a11yauditor.digital_accessibility_lab', '\u267F Digital Accessibility Lab')),
+                h('h2', { className: 'text-lg md:text-xl font-black m-0 ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, t('stem.a11yauditor.digital_accessibility_lab', '\u267F Digital Accessibility Lab')),
                 h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300' }, t('stem.a11yauditor.wcag_badge', 'WCAG 2.2 AA · Tech'))
               ),
-              h('p', { className: 'text-xs text-slate-700 mt-0.5 mb-0' + onHostInk }, t('stem.a11yauditor.be_an_accessibility_change_agent_audit', 'Be an Accessibility Change Agent \u2014 Audit, Learn, Advocate'))
+              h('p', { className: 'text-xs mt-0.5 mb-0 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, t('stem.a11yauditor.be_an_accessibility_change_agent_audit', 'Be an Accessibility Change Agent \u2014 Audit, Learn, Advocate'))
             ),
             // Live lab telemetry pills
             h('div', { className: 'flex flex-wrap items-center gap-1.5' },
               h('span', { className: 'bg-white text-teal-900 border border-teal-300 px-2.5 py-1 rounded-full text-xs font-bold' }, '🔍 ' + auditsCompleted + ' ' + t('stem.a11yauditor.metric_audits', 'audits')),
               h('span', { className: 'bg-white text-indigo-900 border border-indigo-300 px-2.5 py-1 rounded-full text-xs font-bold' }, '📖 ' + Math.min(10, criteriaExplored) + '/10 ' + t('stem.a11yauditor.metric_wcag', 'WCAG')),
-              h('span', { className: 'bg-white text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full text-xs font-bold' }, '🏅 ' + badges.length + '/' + AUDIT_BADGES.length)
+              h('span', { className: 'bg-white text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full text-xs font-bold' }, '🏅 ' + badges.length + '/' + AUDIT_BADGES.length),
+              h('button', {
+                type: 'button',
+                'data-a11yauditor-export': 'html',
+                onClick: exportA11yHtmlReport,
+                className: 'min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold border border-teal-700 bg-teal-700 text-white hover:bg-teal-800 transition-colors',
+                'aria-label': t('stem.a11yauditor.export_report_html_aria', 'Export Accessibility Audit Report as printable HTML')
+              }, '\u2B07 ' + t('stem.a11yauditor.export_report_html', 'Export Report (.html)'))
             )
           )
         ),
@@ -3506,7 +4199,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
 
         // ═══ LEARN WCAG TAB ═══
         tab === 'learn' && h('div', { className: 'space-y-4' },
-          h('p', { className: 'text-sm text-slate-600 text-center mb-1' + onHostInk }, t('stem.a11yauditor.learn_intro_v2', 'WCAG 2.2 (the current W3C standard, October 2023) has 55 success criteria at Levels A and AA. Below are 10 of the most common, plus the six that are new in 2.2. Select any criterion to learn more.')),
+          h('p', { className: 'text-sm text-center mb-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.a11yauditor.learn_intro_v2', 'WCAG 2.2 (the current W3C standard, October 2023) has 55 success criteria at Levels A and AA. Below are 10 of the most common, plus the six that are new in 2.2. Select any criterion to learn more.')),
 
           // Sub-mode switcher (role="group" with aria-pressed — never role="tab", preserving exact 6 top-level tabs)
           h('div', {
@@ -3943,9 +4636,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
           // ── SUB-PANEL C: POUR Diagram, Contrast Checker, Focus Demo & WCAG Reference ──
           (learnSubMode === 'all' || learnSubMode === 'guide') && h('div', { className: 'space-y-3' },
           // ── POUR 4-Pillar Visual Diagram SVG ──
-          h('div', { className: 'al-panel rounded-2xl border-2 border-indigo-200 bg-white p-4' },
-            h('div', { className: 'text-xs font-black text-indigo-900 uppercase tracking-wider mb-2 text-center' }, t('stem.a11yauditor.pour_diagram_title', 'The 4 WCAG POUR Principles')),
-            h('svg', { viewBox: '0 0 440 86', className: 'w-full h-auto block max-w-2xl mx-auto', role: 'img', 'aria-label': t('stem.a11yauditor.pour_diagram_aria', 'The four WCAG principles: Perceivable, Operable, Understandable, Robust') },
+          (function () {
+            var pour2d = h('svg', { viewBox: '0 0 440 86', className: 'w-full h-auto block max-w-2xl mx-auto', role: 'img', 'aria-label': t('stem.a11yauditor.pour_diagram_aria', 'The four WCAG principles: Perceivable, Operable, Understandable, Robust') },
               h('defs', null,
                 h('linearGradient', { id: 'a11y-pour-rail', x1: '0', y1: '0', x2: '1', y2: '0' },
                   h('stop', { offset: '0%', stopColor: isContrast ? '#fde047' : '#0f766e' }),
@@ -3980,8 +4672,34 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
                   h('text', { x: pl.x + 49, y: 68, textAnchor: 'middle', fill: isContrast ? '#fde047' : (isDark ? '#cbd5e1' : '#334155'), fontSize: 8.5, fontWeight: 600 }, pl.sub)
                 );
               })
-            )
-          ),
+            );
+            var pourBody = pour2d;
+            if (window.StemLab && window.StemLab.StudyStage) {
+              var prModel = { sig: isContrast ? 'hc' : 'std', hc: isContrast };
+              var prCap = '3D WCAG POUR colonnade: Perceivable, Operable, Understandable, and Robust columns supporting accessible design together (drag to orbit).';
+              var prLeg = [
+                { color: isContrast ? '#00ffff' : '#14b8a6', label: t('stem.a11yauditor.study_leg_p', 'Perceivable') },
+                { color: isContrast ? '#00ff66' : '#3b82f6', label: t('stem.a11yauditor.study_leg_o', 'Operable') },
+                { color: isContrast ? '#ff80ff' : '#8b5cf6', label: t('stem.a11yauditor.study_leg_u', 'Understandable') },
+                { color: isContrast ? '#ffff00' : '#f59e0b', label: t('stem.a11yauditor.study_leg_r', 'Robust') }
+              ];
+              pourBody = h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
+                h(window.StemLab.StudyStage, {
+                  React: React, t: t, name: 'a11yauditor', compareColumns: 420,
+                  cfg: A11Y_POUR_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+                  editorLabel: t('stem.a11yauditor.study_2d', '2D principles'),
+                  title: t('stem.a11yauditor.study_views', 'POUR principle views'),
+                  views: [
+                    { label: t('stem.a11yauditor.study_3d', '3D POUR colonnade'), description: prCap, caption: prCap, legend: prLeg, model: prModel },
+                    { label: t('stem.a11yauditor.study_compare', 'Compare'), paired: true, description: prCap, caption: prCap, legend: prLeg, model: prModel }
+                  ]
+                }, pour2d));
+            }
+            return h('div', { className: 'al-panel rounded-2xl border-2 border-indigo-200 bg-white p-4' },
+              h('div', { className: 'text-xs font-black text-indigo-900 uppercase tracking-wider mb-2 text-center' }, t('stem.a11yauditor.pour_diagram_title', 'The 4 WCAG POUR Principles')),
+              pourBody
+            );
+          })(),
 
           // ── Interactive Contrast & CVD (Color-Vision Deficiency) Lab (real WCAG 2.2 + Brettel/Vienot math) ──
           (function() {
@@ -4315,7 +5033,17 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
                   )
                 )
               ),
-              h('p', { className: 'text-[0.625rem] text-slate-600 m-0' }, t('stem.a11yauditor.large_18pt_or_14pt_bold_this_is_the_ex', 'Large = 18pt+ (or 14pt+ bold). This is the exact math axe / WAVE / Lighthouse use.'))
+              h('p', { className: 'text-[0.625rem] text-slate-600 m-0' }, t('stem.a11yauditor.large_18pt_or_14pt_bold_this_is_the_ex', 'Large = 18pt+ (or 14pt+ bold). This is the exact math axe / WAVE / Lighthouse use.')),
+              h(A11yContrastCvdCanvas, {
+                React: React,
+                isDark: isDark,
+                isContrast: isContrast,
+                theme: isContrast ? 'contrast' : (isDark ? 'dark' : 'light'),
+                reduceMotion: reduceMotion,
+                announceToSR: announceToSR,
+                initialFg: ccFg,
+                initialBg: ccBg
+              })
             );
           })(),
 
@@ -4488,20 +5216,25 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
             );
           }),
 
-          // ── New in WCAG 2.2 (October 2023) ──
-          h('section', { className: 'rounded-2xl border-2 border-indigo-300 bg-white p-4', 'aria-labelledby': 'a11yaud-wcag22-h' },
-            h('h4', { id: 'a11yaud-wcag22-h', className: 'text-sm font-black text-slate-800 mb-1' }, t('stem.a11yauditor.wcag22_heading', 'New in WCAG 2.2')),
-            h('p', { className: 'text-[0.75rem] text-slate-700 mb-3' }, t('stem.a11yauditor.wcag22_intro', 'WCAG 2.2 kept everything in WCAG 2.1, added these six Level A and AA criteria, and removed one old criterion, 4.1.1 Parsing, because modern browsers and assistive technology no longer need it. U.S. law for state and local governments (ADA Title II, 2024) still points to WCAG 2.1 AA; a page that meets WCAG 2.2 AA generally meets 2.1 AA too.')),
-            h('ul', { className: 'space-y-2' }, WCAG22_NEW.map(function (c) {
-              return h('li', { key: c.id, className: 'rounded-xl border border-slate-300 p-3' },
-                h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                  h('span', { className: 'bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-lg text-xs font-bold' }, c.id),
-                  h('span', { className: 'font-bold text-sm text-slate-800' }, c.name),
-                  h('span', { className: 'text-[0.6875rem] text-slate-700 font-bold' }, t('stem.a11yauditor.level', 'Level '), c.level)
-                ),
-                h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, t(c.key, c.desc))
-              );
-            }))
+          // ── New in WCAG 2.2 (October 2023, progressive disclosure) ──
+          h('details', { className: 'rounded-2xl border-2 border-indigo-300 bg-white p-4', 'data-a11yaud-wcag22': 'true' },
+            h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-sm font-black text-slate-800 list-none' },
+              h('span', { id: 'a11yaud-wcag22-h' }, '📋 ' + t('stem.a11yauditor.wcag22_heading', 'New in WCAG 2.2') + ' (' + WCAG22_NEW.length + ' criteria)'),
+              h('span', { className: 'text-xs font-bold text-indigo-700' }, t('stem.a11yauditor.wcag22_expand', 'Expand guide ▾'))
+            ),
+            h('section', { className: 'mt-3 pt-3 border-t border-indigo-100', 'aria-labelledby': 'a11yaud-wcag22-h' },
+              h('p', { className: 'text-[0.75rem] text-slate-700 mb-3' }, t('stem.a11yauditor.wcag22_intro', 'WCAG 2.2 kept everything in WCAG 2.1, added these six Level A and AA criteria, and removed one old criterion, 4.1.1 Parsing, because modern browsers and assistive technology no longer need it. U.S. law for state and local governments (ADA Title II, 2024) still points to WCAG 2.1 AA; a page that meets WCAG 2.2 AA generally meets 2.1 AA too.')),
+              h('ul', { className: 'space-y-2' }, WCAG22_NEW.map(function (c) {
+                return h('li', { key: c.id, className: 'rounded-xl border border-slate-300 p-3' },
+                  h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                    h('span', { className: 'bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-lg text-xs font-bold' }, c.id),
+                    h('span', { className: 'font-bold text-sm text-slate-800' }, c.name),
+                    h('span', { className: 'text-[0.6875rem] text-slate-700 font-bold' }, t('stem.a11yauditor.level', 'Level '), c.level)
+                  ),
+                  h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, t(c.key, c.desc))
+                );
+              }))
+            )
           )
           )
         ),
@@ -4533,7 +5266,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
           ),
           // Programs
           h('div', { className: 'space-y-3' },
-            h('h4', { className: 'text-sm font-black text-indigo-800 uppercase tracking-widest' + onHostInk }, t('stem.a11yauditor.key_programs', 'Key Programs')),
+            h('h4', { className: 'text-sm font-black uppercase tracking-widest ' + (onHostInk ? onHostInk.trim() : 'text-indigo-800') }, t('stem.a11yauditor.key_programs', 'Key Programs')),
             // AccessU
             // These cards are "mark as explored" buttons. They used to end in fake link text
             // ("knowbility.org/programs/...") that was not a link; the one real link is below.
@@ -4556,7 +5289,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
                 )
               )
             ),
-            h('a', { href: 'https://knowbility.org/', target: '_blank', rel: 'noopener noreferrer', className: 'inline-block text-xs font-bold text-indigo-800 underline hover:text-indigo-900' + onHostInk },
+            h('a', { href: 'https://knowbility.org/', target: '_blank', rel: 'noopener noreferrer', className: 'inline-block text-xs font-bold underline ' + (onHostInk ? onHostInk.trim() : 'text-indigo-800 hover:text-indigo-900') },
               t('stem.a11yauditor.knowbility_site_link', 'Read about AccessU and AIR at knowbility.org'), h('span', { className: 'sr-only' }, t('stem.a11yauditor.opens_new_tab', ' (opens in a new tab)')))
           ),
           // Get Involved
@@ -4768,8 +5501,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
 
         // ═══ HISTORY TAB ═══
         tab === 'history' && h('div', { className: 'space-y-3' },
-          h('h3', { className: 'text-sm font-bold text-slate-700 text-center' + onHostInk }, t('stem.a11yauditor.audit_history', 'Audit History')),
-          auditHistory.length === 0 && h('p', { className: 'text-sm text-slate-600 text-center py-8' + onHostInk }, t('stem.a11yauditor.no_audits_yet_run_your_first_audit_to_', 'No audits yet. Run your first audit to see results here.')),
+          h('h3', { className: 'text-sm font-bold text-center ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, t('stem.a11yauditor.audit_history', 'Audit History')),
+          auditHistory.length === 0 && h('p', { className: 'text-sm text-center py-8 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.a11yauditor.no_audits_yet_run_your_first_audit_to_', 'No audits yet. Run your first audit to see results here.')),
           auditHistory.slice().reverse().map(function(entry, i) {
             // Saved history is input too: coerce every field before rendering it.
             var input = _str(entry.input, 200), when = new Date(entry.date), dateText = isNaN(when.getTime()) ? '' : when.toLocaleDateString();

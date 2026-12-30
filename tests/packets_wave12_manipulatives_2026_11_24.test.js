@@ -481,7 +481,7 @@ describe('Wave 3A — Maker page (packets-manipulatives.html), Reopen, Batch .zi
     const builderJs = fs.readFileSync(path.join(ROOT, 'packet_manipulative_builder.js'), 'utf8');
 
     // CSP & zero inline script/style/handlers/form
-    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'");
+    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'");
     expect(html).not.toMatch(/<script(?![^>]*\bsrc=)/i);
     expect(html).not.toMatch(/<style\b/i);
     expect(html).not.toMatch(/\son[a-z]+\s*=/i);
@@ -492,8 +492,8 @@ describe('Wave 3A — Maker page (packets-manipulatives.html), Reopen, Batch .zi
     expect(html.match(/AlloFlow Packets/g)).toHaveLength(1);
     expect(html).toContain('<details class="proof">');
     expect(html).toContain('This page runs without AI. No account. Nothing you choose leaves your device.');
-    // 2026-12-12: packets-manipulatives.html loads 14 initial files (packets_read_aloud_manipulatives.js loads on demand) and accurately says fourteen.
-    expect(html).toContain('<span id="file-count">fourteen</span>');
+    // 2026-12-21: packets-manipulatives.html loads 15 initial files (packets_studio_helpers.js added; packets_read_aloud_manipulatives.js loads on demand).
+    expect(html).toContain('<span id="file-count">fifteen</span>');
     expect(html).toContain('href="packets-verify.html">Look inside a file</a>');
     expect(html).toContain('<a href="packets-feedback.html#from-packets-manipulatives">Send feedback</a> <a href="./">More from AlloFlow</a>');
     expect(html + '\n' + js + '\n' + builderJs).not.toMatch(/Check a file/i);

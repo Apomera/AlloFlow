@@ -159,7 +159,10 @@ function main() {
       if (crSet.size !== 4) {
         throw new Error(`Within-item duplicate choiceRationales in patched ${packStem}:${itemId}`);
       }
-      const wc = warningCodes(item);
+      // 2026-12-15: guided items are exempt from key-stem-lexical-leakage, as in the
+      // owner-approved 2026-12-09 zero-warning gate (tests/test_prep_non_eppp_source_leakage).
+      const guided = item.expansionStatus === 'assistant-authored-guided-reasoning-task';
+      const wc = warningCodes(item).filter((code) => !(guided && code === 'key-stem-lexical-leakage'));
       if (wc.length) {
         throw new Error(`Warning codes [${wc.join(',')}] on patched ${packStem}:${itemId}`);
       }

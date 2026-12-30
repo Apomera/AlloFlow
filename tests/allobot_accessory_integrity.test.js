@@ -19,6 +19,7 @@
 // don't just delete the assertion.
 
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -206,7 +207,7 @@ describe('AlloBot accessory integrity', () => {
 
     // CSS only tweens `d` between paths with the same command structure. Every
     // mouth, mood or viseme, is two Q segments so no state change snaps.
-    const mouthPaths = [...SRC.slice(SRC.indexOf('const getMouthPath = '), SRC.indexOf('const avatarDepthFilter')).matchAll(/return "([^"]+)";/g)].map((m) => m[1]);
+    const mouthPaths = [...sliceBetween(SRC, 'const getMouthPath = ', 'const avatarDepthFilter').matchAll(/return "([^"]+)";/g)].map((m) => m[1]);
     expect(mouthPaths.length).toBeGreaterThanOrEqual(8);
     for (const d of mouthPaths) {
       expect((d.match(/Q/g) || []).length, `mouth path snaps instead of tweening: ${d}`).toBe(2);
@@ -385,7 +386,8 @@ describe('AlloBot accessory integrity', () => {
     }
     expect(SRC).toContain("if (isTestPrepHubOpen) return 'test-prep-kit';");
     expect(SRC).toContain("activeView === 'output' && generatedContent?.type === 'word-sounds'");
-    const bot = ANTI.slice(ANTI.indexOf('<AlloBot'), ANTI.indexOf('/>', ANTI.indexOf('<AlloBot')));
+    const botAt = indexOfOrThrow(ANTI, '<AlloBot');
+    const bot = ANTI.slice(botAt, indexOfOrThrow(ANTI, '/>', { from: botAt }));
     expect(bot).toContain('accessoryFromView');
     expect(bot).toContain('isBlueprintMode={!!activeBlueprint}');
     for (const key of ['activeView', 'isInteractiveFlashcards', 'isReadingLibraryOpen', 'isTestPrepHubOpen', 'generatedContent']) {
@@ -683,7 +685,7 @@ describe('AlloBot accessory integrity', () => {
     // transform. If it drifts back outside, the eye is pinned again and a
     // pupil becomes necessary, which is how this regressed the first time.
     const faceEnd = SRC.indexOf('data-allobot-face-cue="soft-cheeks"');
-    const gazeGroup = SRC.slice(SRC.indexOf('data-allobot-prop-gaze={'), faceEnd);
+    const gazeGroup = SRC.slice(indexOfOrThrow(SRC, 'data-allobot-prop-gaze={'), faceEnd);
     expect(gazeGroup).toContain('data-allobot-eye="left"');
     expect(gazeGroup).toContain('data-allobot-eye="right"');
     expect(gazeGroup).toContain('data-allobot-eye-core="left"');
@@ -691,7 +693,7 @@ describe('AlloBot accessory integrity', () => {
     // ...but the bead must stay OUT of the blink-gated details group. That
     // group goes to opacity 0 below half-closed, so an eye inside it is
     // deleted for the 150ms of a blink rather than closing to a slit.
-    const detailsGroup = SRC.slice(SRC.indexOf('data-allobot-eye-details={'), faceEnd);
+    const detailsGroup = SRC.slice(indexOfOrThrow(SRC, 'data-allobot-eye-details={'), faceEnd);
     expect(detailsGroup).not.toContain('data-allobot-eye="left"');
     expect(detailsGroup).not.toContain('data-allobot-eye="right"');
     expect(detailsGroup).toContain('data-allobot-eye-core="left"');

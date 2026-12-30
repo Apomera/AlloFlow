@@ -75,6 +75,10 @@ function loadGlobal(file, globalName) {
   ctx.self = ctx;
   ctx.globalThis = ctx;
   vm.createContext(ctx);
+  if (file !== 'packets_results_reader.js' && file !== 'packets_teach_studio_core.js') {
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'packets_teach_studio_core.js'), 'utf8'), ctx, { filename: 'packets_teach_studio_core.js' });
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'packets_math_instruction.js'), 'utf8'), ctx, { filename: 'packets_math_instruction.js' });
+  }
   vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), ctx, { filename: file });
   return ctx[globalName];
 }
@@ -360,6 +364,8 @@ describe('Wave 52: All 14 Teaching Studios CSV BOM + hardened formula guard + of
       frCaptured = frDoc.activeElement && frDoc.activeElement.tagName === 'TEXTAREA' ? frDoc.activeElement.value : '';
       return true;
     };
+    frWin.eval(fs.readFileSync(path.join(ROOT, 'packets_teach_studio_core.js'), 'utf8'));
+    frWin.eval(fs.readFileSync(path.join(ROOT, 'packets_math_instruction.js'), 'utf8'));
     frWin.eval(fs.readFileSync(path.join(ROOT, 'packets_fraction_teach_studio.js'), 'utf8'));
     const frBtn = frDoc.getElementById('fr-copy-form-lines');
     frBtn.focus();
@@ -385,6 +391,8 @@ describe('Wave 52: All 14 Teaching Studios CSV BOM + hardened formula guard + of
       return true;
     };
     mtWin.eval(fs.readFileSync(path.join(ROOT, 'packet_math_practice_builder.js'), 'utf8'));
+    mtWin.eval(fs.readFileSync(path.join(ROOT, 'packets_teach_studio_core.js'), 'utf8'));
+    mtWin.eval(fs.readFileSync(path.join(ROOT, 'packets_math_instruction.js'), 'utf8'));
     mtWin.eval(fs.readFileSync(path.join(ROOT, 'packets_math_teach_studio.js'), 'utf8'));
     const mtFacts = mtDoc.getElementById('mt-facts');
     if (mtFacts && !mtFacts.value.trim()) mtFacts.value = '7 + 8\n8 + 9';
@@ -397,15 +405,17 @@ describe('Wave 52: All 14 Teaching Studios CSV BOM + hardened formula guard + of
     expect(mtDoc.querySelectorAll('textarea[readonly]').length).toBe(0);
     expect(mtDoc.activeElement).toBe(mtBtn);
 
-    // 3. Structural contract across all 11 studios with clipboard copy
+    // 3. Structural contract: shared core owns copyTextViaTextarea (with ta.focus()) + single clipboard.writeText; all 11 studios delegate to CORE.copyTextOffline
+    const coreSrc = fs.readFileSync(path.join(ROOT, 'packets_teach_studio_core.js'), 'utf8');
+    expect(coreSrc).toContain('function copyTextViaTextarea(doc, text)');
+    expect(coreSrc).toContain('if (typeof ta.focus === \'function\') ta.focus();');
+    expect(coreSrc).toContain('function copyTextOffline(docOrText, winOrDoc, text, onOk, onFail)');
+    expect((coreSrc.match(/clipboard\.writeText\(/g) || []).length).toBe(1);
     for (const file of CLIPBOARD_11_STUDIOS) {
       const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
-      expect(src, `${file} defines copyTextViaTextarea`).toContain('function copyTextViaTextarea(doc, text)');
-      expect(src, `${file} defines copyTextOffline`).toContain('function copyTextOffline(doc, win, text, onOk, onFail)');
+      expect(src, `${file} delegates copyTextOffline to CORE`).toContain('return CORE.copyTextOffline(doc, win, text, onOk, onFail);');
       expect(src, `${file} calls copyTextOffline`).toContain('copyTextOffline(doc, win,');
-      // Only copyTextOffline itself should call navigator.clipboard.writeText
-      const writeTextCalls = src.match(/clipboard\.writeText\(/g) || [];
-      expect(writeTextCalls.length, `${file} must route all clipboard.writeText calls through copyTextOffline`).toBe(1);
+      expect((src.match(/clipboard\.writeText\(/g) || []).length, `${file} must not bypass CORE.copyTextOffline`).toBe(0);
     }
   });
 

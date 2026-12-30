@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -72,7 +73,7 @@ describe('Road Ready ra41 F2: guardrails stand off the pavement, on the road nor
   it('the 3D rail is built from the same rail point as the cells: every post stands in or within 1.5 m of its row\'s guardrail cell', () => {
     // the renderer (ROADSIDE FURNITURE): rl42: the rail of rrGuardrailRailPlan (the rows that hold cells), posts and
     // beams on the rail line rrGuardrailRailPoint gives (roadready_rl42_guardrail checks the plan against the cells)
-    const furniture = src.slice(src.indexOf('                // Guardrails on tight curves: place on the OUTSIDE of any bend'), src.indexOf('                // Mile markers'));
+    const furniture = sliceBetween(src, '                // Guardrails on tight curves: place on the OUTSIDE of any bend', '                // Mile markers');
     expect(furniture).toContain('var grSide = guardrailSideForRoad(iw.spline, grGridY);');
     expect(furniture).toContain('var grPlan = rrGuardrailRailPlan(iw, ci, roadsideOffsetFor(chunk, 0.25)), grRailRows = {};');
     expect(furniture).toContain('return { x: grPoint.x - MAP_SIZE / 2, h: iw.spline.heightAt(grPoint.station), z: grPoint.y - chunkBY + chunkWorldZ };');

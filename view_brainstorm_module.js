@@ -36,7 +36,7 @@
   if (typeof document === 'undefined' || !document.head || document.getElementById('allo-brainstorm-a11y-css')) return;
   var st = document.createElement('style');
   st.id = 'allo-brainstorm-a11y-css';
-  st.textContent = ['[data-help-key="brainstorm_panel"] button,[data-help-key="brainstorm_panel"] input,[data-help-key="brainstorm_panel"] select,[data-help-key="brainstorm_panel"] textarea,[data-help-key="brainstorm_panel"] summary{touch-action:manipulation;box-sizing:border-box}', '[data-help-key="brainstorm_panel"] button:focus-visible,[data-help-key="brainstorm_panel"] input:focus-visible,[data-help-key="brainstorm_panel"] select:focus-visible,[data-help-key="brainstorm_panel"] textarea:focus-visible,[data-help-key="brainstorm_panel"] summary:focus-visible,[data-help-key="brainstorm_panel"] [data-help-key="brainstorm_rubric"]:focus-visible{outline:3px solid #4f46e5;outline-offset:2px}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid #fbbf24!important;outline-offset:2px}', '.theme-contrast [data-help-key="brainstorm_panel"] :focus-visible,[data-reading-theme="highContrast"] [data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}', '@media screen{', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(div,p,details,fieldset,table,thead,tbody,th,td)[class*="bg-"]{background-color:var(--allo-rt-surface-raised,#fffaf5)!important;background-image:none!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] fieldset{border-color:var(--allo-rt-border,#a85b2f)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where([data-activity-portfolio-bar],thead,thead th,span[class*="bg-"]){background-color:var(--allo-rt-surface-muted,#f6dcc9)!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,legend,summary,th,td,div,svg){color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:var(--allo-rt-control,#fffaf5)!important;border:1px solid var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#5c3318)!important;opacity:1!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2)!important;border-color:var(--allo-rt-link,#1e4ed2)!important;color:#ffffff!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"]{color-scheme:dark;color:#f1f5f9}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(div,p,details,fieldset,table,tbody,td)[class*="bg-"]{background-color:#1e293b!important;background-image:none!important;border-color:#475569!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] fieldset{border-color:#475569!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where([data-activity-portfolio-bar],thead,thead th,span[class*="bg-"]){background-color:#0f172a!important;border-color:#64748b!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,legend,summary,th,td,div){color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-indigo-700,.text-indigo-800,.text-indigo-900){color:#c7d2fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-amber-700,.text-amber-800,.text-amber-900,.text-yellow-800,.text-yellow-900){color:#fde68a!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-cyan-700,.text-cyan-900){color:#a5f3fc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-emerald-700,.text-emerald-800,.text-emerald-900){color:#a7f3d0!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-violet-700,.text-violet-800,.text-violet-900,.text-violet-950){color:#ddd6fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-rose-700,.text-rose-900){color:#fecdd3!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:#0f172a!important;border:1px solid #64748b!important;color:#f8fafc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:#4338ca!important;border-color:#a5b4fc!important;color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled{background-color:#1e293b!important;border:1px dashed #475569!important;color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled :where(span,svg){color:#94a3b8!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"]{color-scheme:dark;color:#ffff00}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(div,p,details,fieldset,table,thead,tbody,th,td,span)[class*="bg-"]{background-color:#000000!important;background-image:none!important;border-color:#ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] fieldset{border:2px solid #ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(th,td){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,legend,summary,th,td,div,svg){color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled :where(span,svg){color:#cbd5e1!important}', '}', '@media (forced-colors:active){[data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-help-key="brainstorm_panel"] button,[data-help-key="brainstorm_panel"] input,[data-help-key="brainstorm_panel"] select,[data-help-key="brainstorm_panel"] textarea,[data-help-key="brainstorm_panel"] summary{border:1px solid ButtonText}}', '@media (prefers-reduced-motion:reduce){[data-help-key="brainstorm_panel"] *,[data-help-key="brainstorm_panel"] *::before,[data-help-key="brainstorm_panel"] *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}'].join('');
+  st.textContent = ['[data-help-key="brainstorm_panel"] button,[data-help-key="brainstorm_panel"] input,[data-help-key="brainstorm_panel"] select,[data-help-key="brainstorm_panel"] textarea,[data-help-key="brainstorm_panel"] summary{touch-action:manipulation;box-sizing:border-box}', '[data-help-key="brainstorm_panel"] button:focus-visible,[data-help-key="brainstorm_panel"] input:focus-visible,[data-help-key="brainstorm_panel"] select:focus-visible,[data-help-key="brainstorm_panel"] textarea:focus-visible,[data-help-key="brainstorm_panel"] summary:focus-visible,[data-help-key="brainstorm_panel"] [data-help-key="brainstorm_rubric"]:focus-visible{outline:3px solid #4f46e5;outline-offset:2px}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid #fbbf24!important;outline-offset:2px}', '.theme-contrast [data-help-key="brainstorm_panel"] :focus-visible,[data-reading-theme="highContrast"] [data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}', '@media screen{', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(div,p,details,fieldset,table,thead,tbody,th,td)[class*="bg-"]{background-color:var(--allo-rt-surface-raised,#fffaf5)!important;background-image:none!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] fieldset{border-color:var(--allo-rt-border,#a85b2f)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where([data-activity-portfolio-bar],thead,thead th,span[class*="bg-"]){background-color:var(--allo-rt-surface-muted,#f6dcc9)!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,legend,summary,th,td,div,svg){color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:var(--allo-rt-control,#fffaf5)!important;border:1px solid var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#5c3318)!important;opacity:1!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2)!important;border-color:var(--allo-rt-link,#1e4ed2)!important;color:#ffffff!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"]{color-scheme:dark;color:#f1f5f9}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(div,p,details,fieldset,table,tbody,td)[class*="bg-"]{background-color:#1e293b!important;background-image:none!important;border-color:#475569!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] fieldset{border-color:#475569!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where([data-activity-portfolio-bar],thead,thead th,span[class*="bg-"]){background-color:#0f172a!important;border-color:#64748b!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,legend,summary,th,td,div){color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-indigo-700,.text-indigo-800,.text-indigo-900){color:#c7d2fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-amber-700,.text-amber-800,.text-amber-900,.text-yellow-800,.text-yellow-900){color:#fde68a!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-cyan-700,.text-cyan-900){color:#a5f3fc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-emerald-700,.text-emerald-800,.text-emerald-900){color:#a7f3d0!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-violet-700,.text-violet-800,.text-violet-900,.text-violet-950){color:#ddd6fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(.text-rose-700,.text-rose-900){color:#fecdd3!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:#0f172a!important;border:1px solid #64748b!important;color:#f8fafc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:#4338ca!important;border-color:#a5b4fc!important;color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled{background-color:#1e293b!important;border:1px dashed #64748b!important;color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled :where(span,svg){color:#94a3b8!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"]{color-scheme:dark;color:#ffff00}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(div,p,details,fieldset,table,thead,tbody,th,td,span)[class*="bg-"]{background-color:#000000!important;background-image:none!important;border-color:#ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] fieldset{border:2px solid #ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(th,td){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,legend,summary,th,td,div,svg){color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(button,input,select,textarea,summary){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:hover:not(:disabled){background-color:#ffff00!important;border-color:#ffff00!important;color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:hover:not(:disabled) :where(span,svg){color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):hover:not(:disabled){background-color:#000000!important;border-color:#ffff00!important;color:#ffff00!important;outline:2px solid #ffffff!important;outline-offset:1px!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):hover:not(:disabled) :where(span,svg){color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled :where(span,svg){color:#cbd5e1!important}', '}', '@media (forced-colors:active){[data-help-key="brainstorm_panel"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-help-key="brainstorm_panel"] button,[data-help-key="brainstorm_panel"] input,[data-help-key="brainstorm_panel"] select,[data-help-key="brainstorm_panel"] textarea,[data-help-key="brainstorm_panel"] summary{border:1px solid ButtonText}}', '@media (prefers-reduced-motion:reduce){[data-help-key="brainstorm_panel"] *,[data-help-key="brainstorm_panel"] *::before,[data-help-key="brainstorm_panel"] *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}'].join('');
   document.head.appendChild(st);
 }
 ensureBrainstormPolishCss();
@@ -89,6 +89,13 @@ function projectStudentActivityResource(resource) {
   ['id', 'artifactInstanceId', 'unitId', 'sourceFingerprint', 'title', 'timestamp', 'language', 'gradeLevel', 'sourceTitle', 'sourceId', 'lessonId'].forEach(key => {
     if (typeof resource[key] === 'string' || typeof resource[key] === 'number') result[key] = resource[key];
   });
+  // Reordered copies must rejoin their own work when the student file opens.
+  const instance = resource._artifactInstanceId;
+  if (typeof instance === 'string' && /^artifact-[A-Za-z0-9_-]{8,128}$/.test(instance)) {
+    result._artifactInstanceId = instance;
+    const key = String(result.id ?? '').slice(0, 240) + '::artifact:' + instance;
+    if (resource._learnerResponseId === key) result._learnerResponseId = key;
+  }
   if (resource.config && typeof resource.config === 'object') {
     const config = {};
     ['language', 'grade', 'gradeLevel'].forEach(key => {
@@ -958,9 +965,11 @@ function ActivityResponseField(props) {
     }
   };
   var DictationBtn = typeof window !== 'undefined' && (window.AlloModules?.DictationButton || window.AlloDictationButton);
+  var fieldRef = React.useRef(null);
   return /*#__PURE__*/React.createElement("div", {
     className: "mt-1 mb-2"
   }, /*#__PURE__*/React.createElement("textarea", {
+    ref: fieldRef,
     "data-activity-response": props.responseKey,
     value: value,
     onFocus: function () {
@@ -985,8 +994,27 @@ function ActivityResponseField(props) {
     t: props.t,
     label: activityT(props.t, 'common.dictate', 'Dictate'),
     onTranscript: function (spoken) {
-      var prev = String(value || '').trimEnd();
-      handleValue((prev ? prev + ' ' : '') + spoken);
+      var clean = String(spoken || '').trim();
+      if (!clean) return;
+      var prev = String(value || '');
+      var el = fieldRef.current;
+      var pos = el && Number.isInteger(el.selectionEnd) ? Math.max(0, Math.min(prev.length, el.selectionEnd)) : prev.length;
+      var before = prev.slice(0, pos);
+      var after = prev.slice(pos);
+      var lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
+      var trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
+      var nextVal = before + lead + clean + trail + after;
+      handleValue(nextVal);
+      if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        var caretPos = before.length + lead.length + clean.length;
+        window.requestAnimationFrame(function () {
+          if (!el.isConnected) return;
+          try {
+            el.focus();
+            if (typeof el.setSelectionRange === 'function') el.setSelectionRange(caretPos, caretPos);
+          } catch (_) {}
+        });
+      }
     }
   })) : null);
 }
@@ -1054,9 +1082,9 @@ function ActivityArtifactSummary(props) {
     className: "flex flex-wrap items-center gap-1.5",
     "aria-label": (t('brainstorm.resource_status') || 'Activity resources') + ': ' + readyCount + '/' + definitions.length
   }, /*#__PURE__*/React.createElement("span", {
-    className: "text-xs font-black uppercase tracking-wider text-slate-600 mr-1"
+    className: "text-xs font-black uppercase tracking-wider text-slate-600 me-1"
   }, t('brainstorm.resource_status') || 'Resources'), pills, generationMeta && generationMeta.attempts > 1 ? /*#__PURE__*/React.createElement("span", {
-    className: "text-xs font-bold rounded-full border px-2 py-0.5 border-amber-200 bg-amber-50 text-amber-800",
+    className: "text-xs font-bold rounded-full border px-2 py-0.5 border-amber-200 bg-amber-50 text-amber-900",
     title: t('brainstorm.recovered_tip') || 'The activity response was repaired automatically after an incomplete first response.'
   }, (t('brainstorm.recovered_attempts') || 'Recovered after {n} attempts').replace('{n}', String(generationMeta.attempts))) : null), reviewCount > 0 ? /*#__PURE__*/React.createElement("div", {
     className: "mt-1 flex flex-wrap items-center gap-2",
@@ -1231,7 +1259,7 @@ function DiscussionKitBody(props) {
     }, /*#__PURE__*/React.createElement("h5", {
       className: "text-xs font-bold uppercase tracking-wider text-slate-600 mb-1"
     }, _bsOwn(depthLabels, set.depth) || set.depth || ''), /*#__PURE__*/React.createElement("ol", {
-      className: "list-decimal ml-5 text-sm text-slate-700 space-y-1"
+      className: "list-decimal ms-5 text-sm text-slate-700 space-y-1"
     }, qs.map(function (q, qIdx) {
       return /*#__PURE__*/React.createElement("li", {
         key: qIdx
@@ -1284,7 +1312,7 @@ function DiscussionKitBody(props) {
   }, /*#__PURE__*/React.createElement("strong", {
     className: "block uppercase tracking-wider text-xs mb-1"
   }, t('brainstorm.look_fors') || 'Participation look-fors'), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc ml-4 space-y-0.5"
+    className: "list-disc ms-4 space-y-0.5"
   }, lookFors.map(function (l, lIdx) {
     return /*#__PURE__*/React.createElement("li", {
       key: lIdx
@@ -1347,6 +1375,14 @@ function JigsawBody(props) {
     var isChunkSpeaking = props.speakingSlot === chunkSlot;
     return /*#__PURE__*/React.createElement("details", {
       key: cIdx,
+      "data-jigsaw-chunk-details": cIdx,
+      onKeyDown: function (e) {
+        if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.currentTarget.open = false;
+        e.currentTarget.querySelector('summary')?.focus();
+      },
       className: "mb-2 rounded-lg border border-emerald-200 bg-white group"
     }, /*#__PURE__*/React.createElement("summary", {
       className: "cursor-pointer list-none min-h-11 px-3 py-2 text-sm font-bold text-emerald-900 flex items-center justify-between hover:bg-emerald-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
@@ -1377,7 +1413,7 @@ function JigsawBody(props) {
     }, /*#__PURE__*/React.createElement("strong", {
       className: "block text-xs uppercase tracking-wider text-emerald-900 mb-1"
     }, t('brainstorm.teach_back_points') || 'When you teach your group, cover:'), /*#__PURE__*/React.createElement("ul", {
-      className: "list-disc ml-4 text-xs space-y-0.5"
+      className: "list-disc ms-4 text-xs space-y-0.5"
     }, keyPoints.map(function (p, pIdx) {
       return /*#__PURE__*/React.createElement("li", {
         key: pIdx
@@ -1387,7 +1423,7 @@ function JigsawBody(props) {
     }, /*#__PURE__*/React.createElement("strong", {
       className: "block uppercase tracking-wider text-xs mb-1"
     }, t('brainstorm.teach_back_questions') || 'Check your group understood:'), /*#__PURE__*/React.createElement("ol", {
-      className: "list-decimal ml-4 space-y-0.5"
+      className: "list-decimal ms-4 space-y-0.5"
     }, checkQs.map(function (q, qIdx) {
       return /*#__PURE__*/React.createElement("li", {
         key: qIdx
@@ -1425,7 +1461,7 @@ function JigsawBody(props) {
     hasAnswers: checksDone > 0,
     onRetrySave: props.onRetrySave
   }) : null, /*#__PURE__*/React.createElement("ol", {
-    className: "list-decimal ml-5 text-sm text-slate-700 space-y-1"
+    className: "list-decimal ms-5 text-sm text-slate-700 space-y-1"
   }, checks.map(function (c, aIdx) {
     return /*#__PURE__*/React.createElement("li", {
       key: aIdx
@@ -1437,6 +1473,14 @@ function JigsawBody(props) {
       question: activityDisplayText(c && c.q)
     }) : null);
   })), isTeacherMode ? /*#__PURE__*/React.createElement("details", {
+    "data-jigsaw-answer-key": "true",
+    onKeyDown: function (e) {
+      if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.open = false;
+      e.currentTarget.querySelector('summary')?.focus();
+    },
     className: "mt-2"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "cursor-pointer list-none inline-flex min-h-11 items-center gap-2 text-xs font-bold text-violet-700 hover:bg-violet-50 px-3 py-1.5 rounded-full border border-violet-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
@@ -1444,7 +1488,7 @@ function JigsawBody(props) {
     size: 14,
     "aria-hidden": "true"
   }), " ", t('brainstorm.answer_key') || 'Answer key (teacher only)'), /*#__PURE__*/React.createElement("ol", {
-    className: "list-decimal ml-5 text-xs text-slate-600 mt-2 space-y-1"
+    className: "list-decimal ms-5 text-xs text-slate-600 mt-2 space-y-1"
   }, checks.map(function (c, aIdx) {
     return /*#__PURE__*/React.createElement("li", {
       key: aIdx
@@ -1514,6 +1558,85 @@ function _brainstormAiDoor(kind, t) {
       title: blockedTitle
     };
   }
+}
+function activityBuildPlainText(items, opts) {
+  var list = (Array.isArray(items) ? items : []).filter(function (it) {
+    return it && typeof it === 'object';
+  });
+  var cfg = opts && typeof opts === 'object' ? opts : {};
+  var includeTeacherNotes = cfg.includeTeacherNotes === true;
+  var title = activityDisplayText(cfg.title || '');
+  var prompt = activityDisplayText(cfg.prompt || '');
+  var parts = [];
+  if (title) parts.push(title);
+  if (prompt && prompt !== title) parts.push('Prompt: ' + prompt);
+  list.forEach(function (item, idx) {
+    var num = idx + 1;
+    var itemTitle = activityDisplayText(item.title || '') || 'Idea ' + num;
+    var lines = [num + '. ' + itemTitle];
+    if (item.kind === 'discussion') {
+      if (item.protocol) lines.push('Protocol: ' + activityDisplayText(item.protocol));
+      if (item.grouping) lines.push('Grouping: ' + activityDisplayText(item.grouping));
+      if (item.openingQuestion) lines.push('Opening Question: ' + activityDisplayText(item.openingQuestion));
+      (Array.isArray(item.questionSets) ? item.questionSets : []).forEach(function (set) {
+        var qs = activityNonEmpty(set && set.questions);
+        if (!qs.length) return;
+        lines.push((set && set.depth ? String(set.depth).toUpperCase() + ' ' : '') + 'Questions:');
+        qs.forEach(function (q, qIdx) {
+          lines.push('  ' + (qIdx + 1) + ') ' + activityDisplayText(q));
+        });
+      });
+      if (item.talkStems && typeof item.talkStems === 'object') {
+        var stemLines = [];
+        ['agree', 'disagree', 'clarify', 'build'].forEach(function (cat) {
+          var sList = activityNonEmpty(item.talkStems[cat]);
+          if (sList.length) stemLines.push('  ' + cat + ': ' + sList.map(activityDisplayText).join(' | '));
+        });
+        if (stemLines.length) lines.push('Talk Stems:\n' + stemLines.join('\n'));
+      }
+      if (includeTeacherNotes && item.facilitationNotes) lines.push('Facilitation Notes: ' + activityDisplayText(item.facilitationNotes));
+      if (includeTeacherNotes && Array.isArray(item.lookFors) && activityNonEmpty(item.lookFors).length) {
+        lines.push('Look-Fors:\n' + activityNonEmpty(item.lookFors).map(function (l) {
+          return '  - ' + activityDisplayText(l);
+        }).join('\n'));
+      }
+    } else if (item.kind === 'jigsaw') {
+      var chunks = Array.isArray(item.chunks) ? item.chunks : [];
+      lines.push('Home Groups of ' + String(item.groupSize || chunks.length || 4));
+      chunks.forEach(function (chunk, cIdx) {
+        if (!chunk || typeof chunk !== 'object') return;
+        lines.push('Expert Group ' + (cIdx + 1) + (chunk.label ? ' — ' + activityDisplayText(chunk.label) : '') + ':');
+        if (chunk.expertPacket) lines.push('  ' + activityDisplayText(chunk.expertPacket));
+        var tb = chunk.teachBack && typeof chunk.teachBack === 'object' ? chunk.teachBack : {};
+        activityNonEmpty(tb.keyPoints).forEach(function (p) {
+          lines.push('  - Key Point: ' + activityDisplayText(p));
+        });
+        activityNonEmpty(tb.checkQuestions).forEach(function (q) {
+          lines.push('  - Check: ' + activityDisplayText(q));
+        });
+      });
+      if (item.homeGroupTask) lines.push('Home-Group Task: ' + activityDisplayText(item.homeGroupTask));
+      if (item.synthesisOrganizer) lines.push('Putting It Together: ' + activityDisplayText(item.synthesisOrganizer));
+      var checks = (Array.isArray(item.accountabilityCheck) ? item.accountabilityCheck : []).filter(function (c) {
+        return c && String(c.q == null ? '' : c.q).trim();
+      });
+      if (checks.length) {
+        lines.push('Accountability Check:');
+        checks.forEach(function (c, aIdx) {
+          lines.push('  ' + (aIdx + 1) + ') ' + activityDisplayText(c.q));
+          if (includeTeacherNotes && c.answer && String(c.answer).trim()) {
+            lines.push('     Answer Key: ' + activityDisplayText(c.answer));
+          }
+        });
+      }
+    } else {
+      if (item.description) lines.push(activityDisplayText(item.description));
+      if (item.connection) lines.push('Connection: ' + activityDisplayText(item.connection));
+    }
+    if (includeTeacherNotes && item.guide) lines.push('Teacher Guide:\n' + activityDisplayText(item.guide));
+    parts.push(lines.join('\n'));
+  });
+  return list.length > 0 || prompt ? parts.join('\n\n') : '';
 }
 function BrainstormView(props) {
   ensureBrainstormPolishCss();
@@ -1585,6 +1708,9 @@ function BrainstormView(props) {
   var [speakingSlot, setSpeakingSlot] = React.useState(null);
   var speakingSlotRef = React.useRef(null);
   speakingSlotRef.current = speakingSlot;
+  var [brainstormCopied, setBrainstormCopied] = React.useState(false);
+  var [brainstormCopySrStatus, setBrainstormCopySrStatus] = React.useState('');
+  var brainstormCopyTimerRef = React.useRef(null);
   var mountedBsRef = React.useRef(true);
   React.useEffect(function () {
     mountedBsRef.current = true;
@@ -1607,6 +1733,10 @@ function BrainstormView(props) {
     }
     return function () {
       mountedBsRef.current = false;
+      if (brainstormCopyTimerRef.current) {
+        clearTimeout(brainstormCopyTimerRef.current);
+        brainstormCopyTimerRef.current = null;
+      }
       if (typeof window !== 'undefined') {
         window.removeEventListener('allo-speech-state', onSpeechState);
         window.removeEventListener('alloflow-mute-changed', onMuteChange);
@@ -1616,11 +1746,112 @@ function BrainstormView(props) {
   }, []);
   React.useEffect(function () {
     setSpeakingSlot(null);
+    if (brainstormCopyTimerRef.current) {
+      clearTimeout(brainstormCopyTimerRef.current);
+      brainstormCopyTimerRef.current = null;
+    }
+    setBrainstormCopied(false);
+    setBrainstormCopySrStatus('');
     return function () {
       _brainstormStopSpeech();
     };
   }, [resourceId]);
   var items = Array.isArray(generatedContent?.data) ? generatedContent.data : [];
+  var validIdeaCount = items.filter(function (it) {
+    return it && typeof it === 'object';
+  }).length;
+  var brainstormPromptText = activityDisplayText(generatedContent && (generatedContent.prompt || generatedContent.topic || generatedContent.config && (generatedContent.config.prompt || generatedContent.config.topic)) || '');
+  var brainstormPlainText = activityBuildPlainText(items, {
+    title: generatedContent?.title || '',
+    prompt: brainstormPromptText,
+    includeTeacherNotes: !!isTeacherMode
+  });
+  var handleCopyBrainstorm = function () {
+    if (!brainstormPlainText) return;
+    var onCopied = function () {
+      if (!mountedBsRef.current) return;
+      setBrainstormCopied(true);
+      var srMsg = label('brainstorm.copied_sr', 'Ideas copied to clipboard.');
+      setBrainstormCopySrStatus(srMsg);
+      if (typeof props.announceToSR === 'function') {
+        try {
+          props.announceToSR(srMsg);
+        } catch (_) {}
+      }
+      var toastFn = typeof props.addToast === 'function' ? props.addToast : typeof window !== 'undefined' && typeof window.addToast === 'function' ? window.addToast : null;
+      if (toastFn) {
+        try {
+          toastFn(label('brainstorm.copied_toast', 'Ideas copied to clipboard.'), 'success');
+        } catch (_) {}
+      }
+      if (brainstormCopyTimerRef.current) clearTimeout(brainstormCopyTimerRef.current);
+      brainstormCopyTimerRef.current = setTimeout(function () {
+        brainstormCopyTimerRef.current = null;
+        if (mountedBsRef.current) setBrainstormCopied(false);
+      }, 2000);
+    };
+    var fallbackCopy = function () {
+      var ta = null;
+      try {
+        if (typeof document !== 'undefined' && document.body) {
+          ta = document.createElement('textarea');
+          ta.value = brainstormPlainText;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            ta.setSelectionRange(0, brainstormPlainText.length);
+          } catch (_) {}
+          if (typeof document.execCommand === 'function' && document.execCommand('copy')) onCopied();
+        }
+      } catch (_) {} finally {
+        try {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        } catch (_) {}
+      }
+    };
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      Promise.resolve(navigator.clipboard.writeText(brainstormPlainText)).then(onCopied).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  };
+  var ideaCountPill = /*#__PURE__*/React.createElement("span", {
+    "data-brainstorm-count": "true",
+    className: "inline-flex items-center rounded-full border border-amber-300 bg-white px-2.5 py-1 text-xs font-bold text-amber-900 tabular-nums"
+  }, validIdeaCount, " ", validIdeaCount === 1 ? label('brainstorm.idea_singular', 'idea') : label('brainstorm.idea_plural', 'ideas'));
+  var copyIdeasButton = /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-brainstorm-copy": "true",
+    disabled: !brainstormPlainText,
+    onClick: handleCopyBrainstorm,
+    title: label('brainstorm.copy_ideas_tip', 'Copy prompt and ideas as plain text'),
+    className: "no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-800 border border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, brainstormCopied ? /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "✓") : /*#__PURE__*/React.createElement("svg", {
+    "aria-hidden": "true",
+    focusable: "false",
+    width: "14",
+    height: "14",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "9",
+    y: "9",
+    width: "13",
+    height: "13",
+    rx: "2",
+    ry: "2"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+  })), /*#__PURE__*/React.createElement("span", null, brainstormCopied ? label('common.copied_short', 'Copied') : label('brainstorm.copy_ideas', 'Copy ideas')));
   var _bsSlotToGroupKey = function (slotKey) {
     var s = String(slotKey || '');
     var mChunk = s.match(/^jigsaw-(\d+)-chunk-(\d+)$/);
@@ -1716,7 +1947,12 @@ function BrainstormView(props) {
   return /*#__PURE__*/React.createElement("div", {
     className: "space-y-6",
     "data-help-key": "brainstorm_panel"
-  }, !isTeacherMode && activityAudit && activityAudit.totalPrompts > 0 && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", {
+    role: "status",
+    "aria-live": "polite",
+    "aria-atomic": "true",
+    className: "sr-only"
+  }, brainstormCopySrStatus), !isTeacherMode && activityAudit && activityAudit.totalPrompts > 0 && /*#__PURE__*/React.createElement("div", {
     "data-activity-portfolio-bar": true,
     className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-2.5"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1736,23 +1972,25 @@ function BrainstormView(props) {
     disabled: activityAudit.answeredCount === 0,
     onClick: downloadActivityPortfolio,
     className: "min-h-11 rounded-lg border border-indigo-300 bg-white hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed px-3 py-1.5 text-xs font-bold text-indigo-800 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, "📄 ", activityT(t, 'brainstorm.download_portfolio', 'Download Activity Portfolio (HTML)'))), !isTeacherMode && KR && bsAudio && bsAudio.totalCount > 0 && /*#__PURE__*/React.createElement("div", {
+  }, "📄 ", activityT(t, 'brainstorm.download_portfolio', 'Download Activity Portfolio (HTML)'))), !isTeacherMode && /*#__PURE__*/React.createElement("div", {
     "data-brainstorm-karaoke-bar": "true",
-    className: "no-print flex flex-wrap items-center justify-end gap-2"
-  }, /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
+    className: "no-print flex flex-wrap items-center justify-between gap-2"
+  }, ideaCountPill, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-2"
+  }, copyIdeasButton, KR && bsAudio && bsAudio.totalCount > 0 && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
     audio: bsAudio,
     isTeacherMode: false,
     t: t
-  })), isTeacherMode && (textAiDoor?.disabled || imageAiDoor?.disabled) && typeof window !== 'undefined' && window.AlloAiSetupNotice ? React.createElement(window.AlloAiSetupNotice, {
+  }))), isTeacherMode && (textAiDoor?.disabled || imageAiDoor?.disabled) && typeof window !== 'undefined' && window.AlloAiSetupNotice ? React.createElement(window.AlloAiSetupNotice, {
     t,
     kind: textAiDoor?.disabled ? 'text' : 'images'
   }) : null, isTeacherMode && /*#__PURE__*/React.createElement("div", {
-    className: "bg-yellow-50 p-4 rounded-lg border border-yellow-100 mb-6 flex flex-wrap justify-between items-center gap-4"
+    className: "no-print print:hidden bg-yellow-50 p-4 rounded-lg border border-yellow-100 mb-6 flex flex-wrap justify-between items-center gap-4"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-yellow-900 flex-grow"
   }, /*#__PURE__*/React.createElement("strong", null, t('brainstorm.udl_goal_label') || 'UDL Goal:'), " ", t('brainstorm.udl_goal_body') || 'Providing options for engagement. Connecting concepts to student lives and physical activities increases relevance and motivation.'), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
-  }, KR && bsAudio && bsAudio.totalCount > 0 && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
+  }, ideaCountPill, copyIdeasButton, KR && bsAudio && bsAudio.totalCount > 0 && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
     audio: bsAudio,
     isTeacherMode: !!isTeacherMode,
     t: t
@@ -1914,7 +2152,7 @@ function BrainstormView(props) {
     size: 14,
     "aria-hidden": "true"
   }), t('brainstorm.student_worksheet') || 'Student Worksheet', /*#__PURE__*/React.createElement("span", {
-    className: "text-emerald-800 ml-0.5 group-open:rotate-180 transition-transform motion-reduce:transition-none",
+    className: "text-emerald-800 ms-1 group-open:rotate-180 transition-transform motion-reduce:transition-none",
     "aria-hidden": "true"
   }, "▾")), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 bg-emerald-50/40 rounded-lg p-4 text-sm text-slate-700 border border-emerald-200",
@@ -1985,7 +2223,7 @@ function BrainstormView(props) {
     size: 14,
     "aria-hidden": "true"
   }), activityDisplayText(idea.rubric.title) || t('brainstorm.activity_rubric_title') || 'Activity Rubric', /*#__PURE__*/React.createElement("span", {
-    className: "text-violet-800 ml-0.5 group-open:rotate-180 transition-transform motion-reduce:transition-none",
+    className: "text-violet-800 ms-1 group-open:rotate-180 transition-transform motion-reduce:transition-none",
     "aria-hidden": "true"
   }, "▾")), /*#__PURE__*/React.createElement("div", {
     tabIndex: isTeacherMode && isEditingBrainstorm ? undefined : 0,
@@ -2246,7 +2484,8 @@ BrainstormView.helpers = {
   activityResponseKey: activityResponseKey,
   activityCollectPrompts: activityCollectPrompts,
   activityAuditResponses: activityAuditResponses,
-  activityBuildPortfolioHtml: activityBuildPortfolioHtml
+  activityBuildPortfolioHtml: activityBuildPortfolioHtml,
+  activityBuildPlainText: activityBuildPlainText
 };
 
   window.AlloModules = window.AlloModules || {};

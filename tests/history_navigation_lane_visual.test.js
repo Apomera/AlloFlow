@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -50,7 +51,7 @@ describe('calm History/Create navigation lane', () => {
     // single Save Project dialog (3-option radio chooser) rather than two separate menu rows.
     expect(historySource).not.toContain('data-help-key="history_save_student"');
     const host = read('AlloFlowANTI.txt');
-    const dialog = host.slice(host.indexOf('{showSaveModal && ('), host.indexOf('{isTranslateModalOpen && '));
+    const dialog = sliceBetween(host, '{showSaveModal && (', '{isTranslateModalOpen && ', { file: 'AlloFlowANTI.txt' });
     expect(dialog).toContain('moduleKey="SidebarPanels.SaveProjectForm"');
     const saveModal = read('view_sidebar_panels_source.jsx').split('function SaveProjectForm(')[1];
     expect(saveModal).toContain('value="full"');

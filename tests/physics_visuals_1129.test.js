@@ -4,6 +4,7 @@
 // PHYSICS_VISUALS_SRC=<path> runs the same checks against another copy (fail-first).
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const SRC_PATH = process.env.PHYSICS_VISUALS_SRC || 'stem_lab/stem_tool_physics.js';
 const source = readFileSync(SRC_PATH, 'utf8');
@@ -370,7 +371,7 @@ describe('hostile input stays safe', () => {
 
 describe('canvas loop changes (source level)', () => {
   it('reduced motion, read in the frame, settles the flight at once with the same steps', () => {
-    const at = source.indexOf("physMotionReduced = !!(motionQuery && motionQuery.matches) || !!canvasEl.closest('.reduce-motion');\n              tick += physMotionReduced ? 0 : 1;");
+    const at = indexOfOrThrow(source, "physMotionReduced = !!(motionQuery && motionQuery.matches) || !!canvasEl.closest('.reduce-motion');\n              tick += physMotionReduced ? 0 : 1;");
     expect(at).toBeGreaterThan(0);
     const loop = source.slice(at, at + 1600);
     expect(loop).toContain('var finishNow = physMotionReduced && _ss > 0');

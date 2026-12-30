@@ -11,7 +11,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-decomposer-hc-extra-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-decomposer-hc-extra-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}";
+    st.textContent = ".theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}@media (forced-colors:active){[data-stem-tool-shell=\"decomposer\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"decomposer\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]) *{color:HighlightText!important;forced-color-adjust:none!important}}";
     document.head.appendChild(st);
   })();
   (function() {
@@ -1469,6 +1469,61 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       { id: 'waterlogged', label: 'Soggy Unturned Bin', browns: 62, greens: 38, moisture: 88, aeration: 18, summary: 'Good C:N (~28.6:1) ruined by waterlogged pore oxygen starvation' }
     ];
 
+    // Continuous bimodal mesophilic (~32°C) + thermophilic (~58°C) Q10 activity
+    // curve coupled with bell-shaped WFPS moisture-oxygen response (peaking ~50-60%
+    // moisture and dropping cleanly under waterlogging >70%).
+    function computeDecompositionRate(conditions) {
+      var c = (conditions && typeof conditions === 'object') ? conditions : {};
+      var tempC = _clamp(c.tempC, -10, 80, 25);
+      var humidity = _clamp(c.humidity, 0, 100, 70);
+      var oxygen = _clamp(c.oxygen, 0, 100, 50);
+
+      // 1. Bimodal Q10 temperature response (mesophilic peak ~32°C + thermophilic peak ~58°C)
+      var tempFactor = 0;
+      if (tempC > 0) {
+        var thawRamp = Math.min(1, tempC / 5);
+        var mesoQ10 = 0.86 * Math.pow(2, (tempC - 32) / 10) / (1 + Math.exp((tempC - 41) / 3.0)) * thawRamp;
+        var thermoPeak = 1.0 * Math.exp(-Math.pow(tempC - 58, 2) / (2 * 8.5 * 8.5)) / (1 + Math.exp((tempC - 68) / 2.2));
+        tempFactor = Math.min(1, Math.max(mesoQ10, thermoPeak) + 0.14 * Math.min(mesoQ10, thermoPeak));
+      }
+
+      // 2. Bell-shaped Water-Filled Pore Space (WFPS) moisture response peaking at 55%
+      var moistureFactor = 0;
+      if (humidity > 0) {
+        if (humidity <= 55) {
+          moistureFactor = Math.exp(-Math.pow(humidity - 55, 2) / (2 * 24 * 24)) * Math.min(1, humidity / 15);
+        } else {
+          moistureFactor = Math.exp(-Math.pow(humidity - 55, 2) / (2 * 22 * 22));
+        }
+      }
+
+      // 3. Waterlogging (>70% moisture) fills air pores and chokes effective O2 diffusion
+      var waterlogFactor = humidity > 70 ? Math.max(0.15, 1 - ((humidity - 70) / 36)) : 1;
+      var effectiveO2 = _clamp(oxygen * waterlogFactor, 0, 100, 0);
+      var oxygenFactor = effectiveO2 <= 0 ? 0 : Math.min(1, (effectiveO2 * 1.2) / (effectiveO2 + 20));
+
+      var rate = Number((tempFactor * moistureFactor * oxygenFactor).toFixed(4));
+      var category = rate < 0.05 ? 'stopped' : rate < 0.22 ? 'slow' : rate < 0.58 ? 'medium' : 'fast';
+      var guild = tempC <= 0 ? 'Frozen dormant'
+        : tempC >= 45 && tempC <= 68 ? 'Thermophilic bacteria'
+          : tempC > 68 ? 'Heat-inhibited (>68\u00B0C denaturation)'
+            : 'Mesophilic microbes & fungi';
+
+      return {
+        tempC: tempC,
+        humidity: humidity,
+        oxygen: oxygen,
+        tempFactor: Number(tempFactor.toFixed(4)),
+        moistureFactor: Number(moistureFactor.toFixed(4)),
+        waterlogFactor: Number(waterlogFactor.toFixed(4)),
+        effectiveO2: Number(effectiveO2.toFixed(1)),
+        oxygenFactor: Number(oxygenFactor.toFixed(4)),
+        rate: rate,
+        category: category,
+        guild: guild
+      };
+    }
+
     function computeCompostKinetics(params) {
       var p = (params && typeof params === 'object') ? params : {};
       var browns = Math.round(_clamp(p.browns, 0, 100, 62));
@@ -1492,24 +1547,63 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
       var cnScore = (cnRatio >= 25 && cnRatio <= 30) ? 1.0
         : (cnRatio < 25 ? Math.max(0.22, 1 - (25 - cnRatio) * 0.055) : Math.max(0.18, 1 - (cnRatio - 30) * 0.026));
-      var moistureScore = (moisture >= 45 && moisture <= 65) ? 1.0
-        : (moisture < 45 ? Math.max(0.06, moisture / 45) : Math.max(0.20, 1 - (moisture - 65) * 0.023));
+      // Bell-shaped WFPS moisture score peaking at 50-60% and dropping smoothly when dry or waterlogged
+      var moistureScore = moisture <= 0 ? 0.02
+        : (moisture <= 55
+          ? Math.max(0.06, Math.exp(-Math.pow(moisture - 55, 2) / (2 * 24 * 24)) * Math.min(1, moisture / 18))
+          : Math.max(0.14, Math.exp(-Math.pow(moisture - 55, 2) / (2 * 22 * 22))));
       var o2Score = effectiveO2 >= 60 ? 1.0 : Math.max(0.10, effectiveO2 / 60);
       var activityIndex = Number((cnScore * moistureScore * o2Score).toFixed(3));
 
-      // Ambient 60°F -> thermophilic ceiling 155°F when activityIndex === 1
-      var peakTempF = Math.round(60 + 95 * Math.pow(activityIndex, 0.72));
-      var days = [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30];
-      var shape = [0.00, 0.44, 0.84, 1.00, 0.96, 0.84, 0.66, 0.48, 0.34, 0.24, 0.16];
+      // Dynamic 30-day coupled thermal-substrate ODE (ambient 60°F -> mesophilic -> thermophilic -> curing)
+      // C:N ratio controls readily biodegradable N-available kinetics; moisture controls heat capacity
+      // (wetter piles have higher thermal inertia) and WFPS oxygen transfer.
+      var ambientF = 60;
+      var tempF = ambientF;
+      var labileC = 1.0; // normalized readily-degradable substrate pool
+      var thermalInertia = 0.78 + 0.55 * (moisture / 100);
+      var nAccel = cnRatio < 25 ? 1.18 : (cnRatio <= 32 ? 1.0 : Math.max(0.38, 32 / cnRatio));
+      var heatLossK = 0.165 / thermalInertia;
+      var maxMetabolicDrive = 30.5 * Math.pow(activityIndex, 0.72) / thermalInertia;
+      var dt = 0.5;
+      var sampleDays = [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30];
+      var sampleMap = Object.create(null);
+      sampleMap[0] = ambientF;
+      var peakTempF = ambientF;
+      var peakDay = 0;
+      var thermophilicStepDays = 0;
+
+      for (var step = 1; step <= 60; step++) {
+        var day = step * dt;
+        var tempCNow = (tempF - 32) * (5 / 9);
+        // Microbial self-heating accelerates smoothly from mesophilic into thermophilic range,
+        // and self-limits above 155°F (68°C) so piles never run away unphysically.
+        var bioTherm = computeDecompositionRate({ tempC: tempCNow, humidity: moisture, oxygen: aeration }).tempFactor;
+        var bioRate = (0.34 + 0.92 * bioTherm) * nAccel * (labileC / (0.28 + labileC));
+        var dTdt = (maxMetabolicDrive * bioRate - heatLossK * (tempF - ambientF));
+        tempF = Math.max(ambientF, Math.min(162, tempF + dTdt * dt));
+        var substrateBurn = 0.088 * activityIndex * bioRate * dt;
+        labileC = Math.max(0.03, labileC - substrateBurn);
+        if (tempF > peakTempF) {
+          peakTempF = tempF;
+          peakDay = day;
+        }
+        if (tempF >= 131) thermophilicStepDays += dt;
+        if (step % 6 === 0) {
+          sampleMap[Math.round(day)] = Math.round(tempF);
+        }
+      }
+
+      peakTempF = Math.round(peakTempF);
+      var thermophilicDays = Math.round(thermophilicStepDays);
       var curve = [];
-      var thermophilicDays = 0;
-      for (var i = 0; i < days.length; i++) {
-        var dayTempF = Math.round(60 + (peakTempF - 60) * shape[i]);
-        if (dayTempF >= 131) thermophilicDays += 3;
+      for (var i = 0; i < sampleDays.length; i++) {
+        var dDay = sampleDays[i];
+        var dayTempF = sampleMap[dDay] != null ? sampleMap[dDay] : ambientF;
         var dayGuild = dayTempF >= 131
           ? 'Thermophilic bacteria'
-          : (days[i] >= 18 && peakTempF >= 105 ? 'Actinomycetes & fungi (curing)' : (dayTempF >= 80 ? 'Mesophilic bacteria' : 'Slow psychrophilic microbes'));
-        curve.push({ day: days[i], tempF: dayTempF, guild: dayGuild });
+          : (dDay > peakDay && peakTempF >= 105 ? 'Actinomycetes & fungi (curing)' : (dayTempF >= 80 ? 'Mesophilic bacteria' : 'Slow psychrophilic microbes'));
+        curve.push({ day: dDay, tempF: dayTempF, guild: dayGuild });
       }
 
       var pathogenKillReached = peakTempF >= 131 && thermophilicDays >= 3;
@@ -1540,6 +1634,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         cnStatus: cnStatus,
         activityIndex: activityIndex,
         peakTempF: peakTempF,
+        peakDay: Number(peakDay.toFixed(1)),
         thermophilicDays: thermophilicDays,
         pathogenKillReached: pathogenKillReached,
         dominantGuild: dominantGuild,
@@ -1941,22 +2036,31 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           ? 'If decomposers stop working, where do the nutrients inside fallen leaves stay stuck?'
           : 'Why can plants not compensate for lost soil nitrate simply by increasing photosynthesis in bright sunlight?';
       } else {
-        var tempC = _clamp(st.tempC, -10, 60, 25);
+        var tempC = _clamp(st.tempC, -10, 75, 25);
         var humidity = _clamp(st.humidity, 0, 100, 70);
         var oxygen = _clamp(st.oxygen, 0, 100, 50);
+        var rateInfo = computeDecompositionRate({ tempC: tempC, humidity: humidity, oxygen: oxygen });
         if (tempC <= 0) {
           severity = 'warning';
           findings.push('Frozen dormancy (' + tempC + '\u00B0C): ice locks water films and halts microbial enzyme kinetics.');
-          actionSteps.push('Warm temperature into the 25\u201338\u00B0C active zone to restart biological decomposition.');
-        } else if (tempC < 16 || tempC >= 40) {
+          actionSteps.push('Warm temperature into the mesophilic (25\u201338\u00B0C) or thermophilic (50\u201362\u00B0C) zone to restart decay.');
+        } else if (tempC > 68) {
+          severity = 'warning';
+          findings.push('Extreme heat denaturation (' + tempC + '\u00B0C): enzymes denature above ~68\u00B0C, suppressing even thermophiles.');
+          actionSteps.push('Turn and vent the pile back toward 52\u201362\u00B0C so thermophilic hot composting thrives.');
+        } else if (tempC < 15) {
           severity = 'caution';
-          findings.push('Thermal stress (' + tempC + '\u00B0C): outside the 16\u201339\u00B0C mesophilic peak window in this rate model.');
-          actionSteps.push('Adjust temperature between 25\u00B0C and 38\u00B0C and compare your logged rate.');
+          findings.push('Cool Q\u2081\u2080 slowdown (' + tempC + '\u00B0C): low kinetic energy slows mesophilic enzymes.');
+          actionSteps.push('Warm toward 30\u201335\u00B0C (mesophilic) or 55\u201360\u00B0C (thermophilic hot compost) and compare rates.');
         }
-        if (humidity < 45) {
+        if (humidity < 40) {
           if (severity === 'optimal') severity = 'caution';
-          findings.push('Moisture deficit (' + humidity + '% humidity): microbes need moisture films to secrete digestive enzymes.');
-          actionSteps.push('Raise humidity to 70%+ to observe rapid microbial breakdown.');
+          findings.push('Moisture deficit (' + humidity + '% moisture): microbes need water films to secrete digestive enzymes.');
+          actionSteps.push('Raise moisture into the optimal 50\u201360% WFPS window.');
+        } else if (humidity > 72) {
+          severity = 'warning';
+          findings.push('Waterlogging (' + humidity + '% moisture): excess water fills pore spaces, cutting effective O\u2082 to ' + rateInfo.effectiveO2 + '% and slowing aerobic decay.');
+          actionSteps.push('Dry or add carbon browns to bring moisture back to 50\u201360% for peak air-water balance.');
         }
         if (oxygen < 45) {
           severity = 'warning';
@@ -1964,10 +2068,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           actionSteps.push('Increase oxygen above 70% (like turning a compost bin) to unlock fast hot composting.');
         }
         if (findings.length === 0) {
-          headline = 'Healthy Aerobic Decomposition Window (' + tempC + '\u00B0C \u00B7 ' + humidity + '% RH \u00B7 ' + oxygen + '% O\u2082)';
-          findings.push('Warmth, moisture, and oxygen are all aligned for active aerobic decay.');
-          actionSteps.push('Hold two sliders high and drop the third to 0 to prove whether all three factors are necessary.');
-          socraticQuestion = 'Which single variable, when dropped to zero, stops decomposition even if the other two stay optimal?';
+          headline = 'Healthy Aerobic Decomposition Window (' + tempC + '\u00B0C \u00B7 ' + humidity + '% moisture \u00B7 ' + rateInfo.effectiveO2 + '% eff. O\u2082 \u00B7 ' + rateInfo.guild + ')';
+          findings.push('Warmth, pore moisture (WFPS), and oxygen are aligned for active aerobic decay.');
+          actionSteps.push('Compare 32\u00B0C (mesophilic) vs. 58\u00B0C (thermophilic hot compost) and test waterlogging above 80% moisture.');
+          socraticQuestion = 'Why does raising moisture from 55% to 95% slow decomposition even though microbes need water?';
         } else {
           headline = 'Decomposition Rate Bottleneck Diagnosed';
           socraticQuestion = band === 'k2' || band === 'g35'
@@ -2010,6 +2114,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       evaluateMixPrediction: evaluateMixPrediction,
       explainQuizDistractor: explainQuizDistractor,
       answerMaterialQuestionOffline: answerMaterialQuestionOffline,
+      computeDecompositionRate: computeDecompositionRate,
       computeCompostKinetics: computeCompostKinetics,
       evaluateCompostForecast: evaluateCompostForecast,
       evaluateFoodWebPerturbation: evaluateFoodWebPerturbation,
@@ -2096,10 +2201,708 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   }
 
 
+  function _dcClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _dcClampNum(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) n = fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function _dcMoistureFactor(moisturePct) {
+    var m = _dcClampNum(moisturePct, 0, 100, 60);
+    // Bell-shaped WFPS optimum peaking at 60% (55-65% optimal), tapering in drought & hypoxia
+    var gauss = Math.exp(-Math.pow(m - 60, 2) / (2 * 22 * 22));
+    var dryGate = m < 10 ? (0.04 + 0.96 * (m / 10)) : 1;
+    var wetGate = m > 85 ? Math.max(0.18, 1 - 0.82 * ((m - 85) / 15)) : 1;
+    return Math.max(0.02, Math.min(1, gauss * dryGate * wetGate));
+  }
+
+  function _dcTempFactor(tempC) {
+    var tc = _dcClampNum(tempC, -5, 55, 22);
+    if (tc <= 0) return 0.05 * Math.pow(2, (tc - 20) / 10);
+    if (tc <= 38) return Math.pow(2, (tc - 20) / 10);
+    return Math.pow(2, 18 / 10) * Math.exp(-0.18 * (tc - 38));
+  }
+
+  // 3-Pool Soil Carbon Decomposition ODE (Litter -> Humus + CO2) with Arrhenius/Q10 kinetics,
+  // bell-shaped moisture optimum (~60% WFPS), C:N mineralization/immobilization threshold at 25:1,
+  // and exact mass conservation (C_litter + C_humus + C_CO2 === C_initial) via RK4 integration.
+  function simulateSoilDecompositionODE(opts) {
+    var cfg = opts && typeof opts === 'object' ? opts : {};
+    var tempC = _dcClampNum(cfg.tempC, -5, 55, 22);
+    var moisturePct = _dcClampNum(cfg.moisturePct, 0, 100, 60);
+    var cnRatio = _dcClampNum(cfg.cnRatio, 5, 120, 20);
+    var initialCarbonG = _dcClampNum(cfg.initialCarbonG, 1, 10000, 100);
+    var days = Math.round(_dcClampNum(cfg.days, 1, 365, 90));
+
+    var q10 = 2.0;
+    var kBase = 0.032;
+    var cue = 0.35; // microbial carbon use efficiency (humification fraction)
+    var cnMicrobe = 8.75;
+    var cnThreshold = cnMicrobe / cue; // 25.0:1 critical mineralization/immobilization threshold
+    var tempFactor = _dcTempFactor(tempC);
+    var moistureFactor = _dcMoistureFactor(moisturePct);
+    var cnFactor = _dcClampNum(25 / Math.max(10, cnRatio), 0.25, 1.35, 1);
+
+    var kEff = kBase * tempFactor * moistureFactor * cnFactor;
+    var kHumus = 0.06 * kEff;
+    var netNitrogenFluxPerGC = (1 / cnRatio) - (1 / cnThreshold);
+    var nitrogenRegime = Math.abs(cnRatio - cnThreshold) < 0.05
+      ? 'balanced'
+      : (cnRatio < cnThreshold ? 'mineralization' : 'immobilization');
+
+    var cLitter = initialCarbonG;
+    var cHumus = 0;
+    var cCo2 = 0;
+    var maxMassBalanceErrorG = 0;
+    var subSteps = 4;
+    var dt = 1 / subSteps;
+
+    var deriv = function (cl, ch) {
+      var dL = -kEff * cl;
+      var dH = cue * kEff * cl - kHumus * ch;
+      var dC = (1 - cue) * kEff * cl + kHumus * ch;
+      return [dL, dH, dC];
+    };
+
+    var samples = [{
+      day: 0,
+      litterG: cLitter,
+      humusG: cHumus,
+      co2G: cCo2,
+      totalCarbonG: cLitter + cHumus + cCo2,
+      massBalanceErrorG: 0,
+      co2RateGPerDay: (1 - cue) * kEff * cLitter,
+      netNitrogenG: 0
+    }];
+
+    for (var day = 1; day <= days; day++) {
+      for (var sub = 0; sub < subSteps; sub++) {
+        var k1 = deriv(cLitter, cHumus);
+        var k2 = deriv(cLitter + 0.5 * dt * k1[0], cHumus + 0.5 * dt * k1[1]);
+        var k3 = deriv(cLitter + 0.5 * dt * k2[0], cHumus + 0.5 * dt * k2[1]);
+        var k4 = deriv(cLitter + dt * k3[0], cHumus + dt * k3[1]);
+
+        cLitter += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+        cHumus += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+        cCo2 += (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+      }
+      var tot = cLitter + cHumus + cCo2;
+      var err = Math.abs(tot - initialCarbonG);
+      if (err > maxMassBalanceErrorG) maxMassBalanceErrorG = err;
+      var decomposedG = Math.max(0, initialCarbonG - cLitter);
+      samples.push({
+        day: day,
+        litterG: cLitter,
+        humusG: cHumus,
+        co2G: cCo2,
+        totalCarbonG: tot,
+        massBalanceErrorG: err,
+        co2RateGPerDay: (1 - cue) * kEff * cLitter + kHumus * cHumus,
+        netNitrogenG: decomposedG * netNitrogenFluxPerGC
+      });
+    }
+
+    var moistureCurve = [];
+    for (var mp = 0; mp <= 100; mp += 5) {
+      moistureCurve.push({ moisturePct: mp, factor: _dcMoistureFactor(mp) });
+    }
+    var tempCurve = [];
+    for (var tp = 0; tp <= 45; tp += 5) {
+      tempCurve.push({ tempC: tp, factor: _dcTempFactor(tp) });
+    }
+
+    var last = samples[samples.length - 1];
+    return {
+      tempC: tempC,
+      moisturePct: moisturePct,
+      cnRatio: cnRatio,
+      initialCarbonG: initialCarbonG,
+      days: days,
+      q10: q10,
+      kBase: kBase,
+      cue: cue,
+      cnThreshold: cnThreshold,
+      tempFactor: tempFactor,
+      moistureFactor: moistureFactor,
+      cnFactor: cnFactor,
+      effectiveRateK: kEff,
+      halfLifeDays: kEff > 1e-9 ? Math.LN2 / kEff : Infinity,
+      netNitrogenFluxPerGC: netNitrogenFluxPerGC,
+      cumulativeNetNitrogenG: last.netNitrogenG,
+      nitrogenRegime: nitrogenRegime,
+      finalLitterG: last.litterG,
+      finalHumusG: last.humusG,
+      finalCo2G: last.co2G,
+      finalTotalCarbonG: last.totalCarbonG,
+      maxMassBalanceErrorG: maxMassBalanceErrorG,
+      massConserved: maxMassBalanceErrorG < 1e-6,
+      samples: samples,
+      moistureCurve: moistureCurve,
+      tempCurve: tempCurve
+    };
+  }
+
+  function DecomposerCarbonCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!R) return null;
+    var el = R.createElement;
+    var isContrast = !!(props && (props.isContrast || props.theme === 'contrast'));
+    var isDark = !isContrast && !!(props && (props.isDark || props.theme === 'dark'));
+
+    var tempSt = R.useState(props && props.initialTempC != null ? props.initialTempC : 22);
+    var tempC = tempSt[0], setTempC = tempSt[1];
+    var moistSt = R.useState(props && props.initialMoisturePct != null ? props.initialMoisturePct : 60);
+    var moisturePct = moistSt[0], setMoisturePct = moistSt[1];
+    var cnSt = R.useState(props && props.initialCnRatio != null ? props.initialCnRatio : 18);
+    var cnRatio = cnSt[0], setCnRatio = cnSt[1];
+    var descSt = R.useState(false);
+    var descOpen = descSt[0], setDescOpen = descSt[1];
+    var sonSt = R.useState(false);
+    var sonifying = sonSt[0], setSonifying = sonSt[1];
+
+    var canvasRef = R.useRef(null);
+    var wrapRef = R.useRef(null);
+
+    var ode = R.useMemo(function () {
+      return simulateSoilDecompositionODE({
+        tempC: tempC,
+        moisturePct: moisturePct,
+        cnRatio: cnRatio,
+        initialCarbonG: 100,
+        days: 90
+      });
+    }, [tempC, moisturePct, cnRatio]);
+
+    var graphSeries = R.useMemo(function () {
+      return ode.samples.map(function (pt) { return { x: pt.day, y: pt.co2G }; });
+    }, [ode]);
+
+    var graphAccess = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    var graphDesc = R.useMemo(function () {
+      if (graphAccess && typeof graphAccess.describeGraph === 'function' && graphSeries.length >= 2) {
+        try {
+          var d = graphAccess.describeGraph(graphSeries, { name: 'Cumulative respired CO2 carbon (g) over 90 days' });
+          if (d && d.text) return d.text;
+        } catch (_) {}
+      }
+      return 'After 90 days: Litter ' + ode.finalLitterG.toFixed(1) + 'g, Humus ' + ode.finalHumusG.toFixed(1) + 'g, CO2 ' + ode.finalCo2G.toFixed(1) + 'g (sum ' + ode.finalTotalCarbonG.toFixed(2) + 'g).';
+    }, [graphAccess, graphSeries, ode]);
+
+    R.useEffect(function () {
+      return function () {
+        try {
+          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          if (g && g.isPlaying && g.isPlaying('dc-carbon-co2') && g.stop) g.stop();
+        } catch (_) {}
+      };
+    }, []);
+
+    var headingId = 'dc-carbon-ode-heading';
+    var summaryId = 'dc-carbon-ode-summary';
+    var tempId = 'dc-carbon-temp';
+    var moistId = 'dc-carbon-moist';
+    var cnId = 'dc-carbon-cn';
+
+    R.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+
+      function draw() {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 700);
+        var W = Math.max(300, Math.min(920, Math.round(rectW)));
+        var H = Math.round(Math.max(225, Math.min(285, W * 0.36)));
+        var dpr = _dcClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+
+        var safeStrokeRect = function (rx, ry, rw, rh) { if (typeof ctx2.strokeRect === 'function') ctx2.strokeRect(rx, ry, rw, rh); };
+        var safeFillText = function (txt, tx, ty) { if (typeof ctx2.fillText === 'function') ctx2.fillText(txt, tx, ty); };
+        var safeDash = function (arr) { if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash(arr); };
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#0b1220') : ((ast && ast.canvas) || '#f8fafc'));
+        var panelBg = isContrast ? '#000000' : (isDark ? '#111b2e' : '#ffffff');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+        var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+        var border = isContrast ? '#ffff00' : (isDark ? '#334155' : '#94a3b8');
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var gap = 10;
+        var colW = Math.floor((W - gap * 3) / 2);
+        var pT = 26, pH = H - 46;
+
+        // Panel 1: 3-Pool Carbon Mass Balance (Litter + Humus + CO2 = C0)
+        var x1 = gap;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(x1, pT, colW, pH);
+        ctx2.strokeStyle = border;
+        safeStrokeRect(x1, pT, colW, pH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        safeFillText('Carbon Pool Mass Balance (g C, 0–90 d)', x1 + 4, 17);
+
+        var C0 = ode.initialCarbonG;
+        var yOfC = function (val) { return pT + pH - 14 - (val / (C0 * 1.08)) * (pH - 26); };
+        var xOfDay = function (dy) { return x1 + 8 + (dy / ode.days) * (colW - 16); };
+
+        // Conservation line C_total === C0
+        ctx2.strokeStyle = isContrast ? '#ffff00' : '#94a3b8';
+        ctx2.lineWidth = 1.2;
+        safeDash([4, 3]);
+        ctx2.beginPath();
+        ctx2.moveTo(x1 + 8, yOfC(C0)); ctx2.lineTo(x1 + colW - 8, yOfC(C0));
+        ctx2.stroke();
+        safeDash([]);
+
+        var drawCurve = function (key, col) {
+          ctx2.strokeStyle = col;
+          ctx2.lineWidth = 2.2;
+          ctx2.beginPath();
+          ode.samples.forEach(function (pt, idx) {
+            var px = xOfDay(pt.day), py = yOfC(pt[key]);
+            if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+          });
+          ctx2.stroke();
+        };
+        drawCurve('litterG', isContrast ? '#00ff66' : '#22c55e');
+        drawCurve('humusG', isContrast ? '#ffff00' : '#d97706');
+        drawCurve('co2G', isContrast ? '#00ffff' : '#38bdf8');
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '600 9px system-ui, sans-serif';
+        safeFillText('Litter ' + ode.finalLitterG.toFixed(0) + 'g · Humus ' + ode.finalHumusG.toFixed(0) + 'g · CO₂ ' + ode.finalCo2G.toFixed(0) + 'g', x1 + 6, pT + pH - 4);
+
+        // Panel 2: Moisture Bell-Curve f(theta) + Q10 & C:N Regime
+        var x2 = gap * 2 + colW;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(x2, pT, colW, pH);
+        ctx2.strokeStyle = border;
+        safeStrokeRect(x2, pT, colW, pH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        safeFillText('Moisture Bell Curve f(θ) & Q10 = 2.0', x2 + 4, 17);
+
+        // Shaded 55-65% WFPS optimum zone
+        var x55 = x2 + 8 + 0.55 * (colW - 16);
+        var x65 = x2 + 8 + 0.65 * (colW - 16);
+        ctx2.fillStyle = isContrast ? 'rgba(0,255,102,0.18)' : 'rgba(34,197,94,0.16)';
+        ctx2.fillRect(x55, pT + 6, Math.max(4, x65 - x55), pH - 22);
+
+        ctx2.strokeStyle = isContrast ? '#00ffff' : '#0ea5e9';
+        ctx2.lineWidth = 2.2;
+        ctx2.beginPath();
+        ode.moistureCurve.forEach(function (pt, idx) {
+          var mx = x2 + 8 + (pt.moisturePct / 100) * (colW - 16);
+          var my = pT + pH - 16 - pt.factor * (pH - 30);
+          if (idx === 0) ctx2.moveTo(mx, my); else ctx2.lineTo(mx, my);
+        });
+        ctx2.stroke();
+
+        // Current moisture dot
+        var curMx = x2 + 8 + (ode.moisturePct / 100) * (colW - 16);
+        var curMy = pT + pH - 16 - ode.moistureFactor * (pH - 30);
+        ctx2.fillStyle = isContrast ? '#ffff00' : '#f43f5e';
+        ctx2.beginPath();
+        ctx2.arc(curMx, curMy, 4.8, 0, Math.PI * 2);
+        ctx2.fill();
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '600 9px system-ui, sans-serif';
+        safeFillText('f(T)=' + ode.tempFactor.toFixed(2) + ' · f(θ)=' + ode.moistureFactor.toFixed(2) + ' · C:N=' + ode.cnRatio.toFixed(0) + ':1 (' + ode.nitrogenRegime + ')', x2 + 6, pT + pH - 4);
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '600 10px system-ui, sans-serif';
+        safeFillText(
+          'Mass balance error: ' + ode.maxMassBalanceErrorG.toExponential(1) + ' g | k_eff=' + ode.effectiveRateK.toFixed(4) + '/d | t½=' + (isFinite(ode.halfLifeDays) ? ode.halfLifeDays.toFixed(1) + 'd' : '∞') + ' | Net N: ' + (ode.cumulativeNetNitrogenG >= 0 ? '+' : '') + ode.cumulativeNetNitrogenG.toFixed(2) + 'g',
+          gap, H - 5
+        );
+      }
+
+      draw();
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function () { draw(); });
+        ro.observe(wrap || cv);
+      }
+      return function () { if (ro) ro.disconnect(); };
+    }, [ode, isContrast, isDark]);
+
+    var toggleSonify = function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setDescOpen(true);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying('dc-carbon-co2')) {
+        if (ga.stop) ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(graphSeries, {});
+      if (plan) {
+        setSonifying(true);
+        var hd = ga.playPlan(plan, { key: 'dc-carbon-co2', onEnd: function () { setSonifying(false); } });
+        if (!hd) setSonifying(false);
+      }
+    };
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#111b2e' : '#ffffff');
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#475569' : '#94a3b8');
+    var textCol = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var subCol = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? '#ffff00' : (active ? '#16a34a' : '#64748b')),
+        background: isContrast ? (active ? '#ffff00' : '#000000') : (active ? '#15803d' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? (active ? '#000000' : '#ffffff') : (active ? '#ffffff' : textCol)
+      };
+    };
+
+    var presets = [
+      { id: 'compost', label: 'Rich Compost (C:N 16)', tc: 28, m: 60, cn: 16 },
+      { id: 'leaves', label: 'Leaf Litter (C:N 35)', tc: 18, m: 55, cn: 35 },
+      { id: 'sawdust', label: 'Woody Sawdust (C:N 80)', tc: 22, m: 58, cn: 80 },
+      { id: 'bog', label: 'Waterlogged (95% WFPS)', tc: 16, m: 95, cn: 28 }
+    ];
+
+    return el('section', {
+      'data-decomposer-carbon-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 14, border: '1px solid ' + cardBorder, background: cardBg, color: textCol, padding: 14, marginTop: 14, marginBottom: 10 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h3', { id: headingId, style: { margin: 0, fontSize: 15, fontWeight: 800, color: textCol } }, 'Soil Carbon Pool Mass-Balance & Q10 Moisture-Response ODE'),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          'Regime: ' + ode.nitrogenRegime + ' (C:N ' + ode.cnRatio.toFixed(0) + ':1 vs 25:1) · ΣC = ' + ode.finalTotalCarbonG.toFixed(1) + 'g')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        presets.map(function (pr) {
+          return el('button', {
+            key: pr.id, type: 'button', 'data-dc-carbon-preset': pr.id, style: btnStyle(false),
+            onClick: function () { setTempC(pr.tc); setMoisturePct(pr.m); setCnRatio(pr.cn); }
+          }, pr.label);
+        }),
+        el('button', { type: 'button', 'data-dc-carbon-describe': 'true', 'aria-pressed': descOpen ? 'true' : 'false', style: btnStyle(descOpen), onClick: function () { setDescOpen(function (o) { return !o; }); } }, descOpen ? 'Hide Carbon Summary' : 'Describe Graph'),
+        el('button', { type: 'button', 'data-dc-carbon-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', style: btnStyle(sonifying), onClick: toggleSonify }, sonifying ? 'Stop Audio Flux' : 'Sonify CO₂ Curve')
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-decomposer-carbon-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+        })
+      ),
+      el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10, marginTop: 10 } },
+        el('div', null,
+          el('label', { htmlFor: tempId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Soil Temp: ' + tempC.toFixed(0) + ' °C'),
+          el('input', { id: tempId, type: 'range', min: 0, max: 45, step: 1, value: tempC, onChange: function (e) { setTempC(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: moistId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Moisture (WFPS): ' + moisturePct.toFixed(0) + '%'),
+          el('input', { id: moistId, type: 'range', min: 5, max: 100, step: 1, value: moisturePct, onChange: function (e) { setMoisturePct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: cnId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Substrate C:N Ratio: ' + cnRatio.toFixed(0) + ':1'),
+          el('input', { id: cnId, type: 'range', min: 10, max: 90, step: 1, value: cnRatio, onChange: function (e) { setCnRatio(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      el('p', { id: summaryId, 'data-dc-carbon-description': 'true', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
+        'Conservation: C_litter (' + ode.finalLitterG.toFixed(1) + 'g) + C_humus (' + ode.finalHumusG.toFixed(1) + 'g) + C_CO2 (' + ode.finalCo2G.toFixed(1) + 'g) = ' + ode.finalTotalCarbonG.toFixed(2) + 'g. ' +
+        (descOpen ? ('Graph summary: ' + graphDesc) : '')
+      )
+    );
+  }
+
+  var __alloDecomposerPure = Object.freeze({
+    simulateSoilDecompositionODE: simulateSoilDecompositionODE,
+    DecomposerCarbonCanvas: DecomposerCarbonCanvas,
+    clampedDpr: _dcClampedDpr
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloDecomposerPure = __alloDecomposerPure;
+  }
+
   /* ═══════════════════════════════════════════════════════════
      Register Tool
      ═══════════════════════════════════════════════════════════ */
+  var decompStudy = {
+      attr: 'data-decomposer-3d', rot: { x: 22, y: -24 }, fov: 32, fitSlack: 1.2,
+      lights: function (T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function (T, S, m) {
+        if (S && S.renderer && typeof S.renderer.setPixelRatio === 'function') {
+          S.renderer.setPixelRatio(_dcClampedDpr());
+        }
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x081322, hc ? 0 : 0x162d47);
+        shade(0, -1.12, 0, 3.8, 2.8, 0.56);
+        var plate = new T.Mesh(
+          new T.BoxGeometry(6.0, 0.1, 3.6),
+          new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f2036, roughness: 0.85, metalness: 0.12 })
+        );
+        plate.position.set(0, -1.06, 0);
+        S.model.add(plate);
+        var atoms = (m.atoms || []).map(function (nd, idx) {
+          var ax = m.decomposed ? ((nd.x - 148) / 76) * 1.55 : ((nd.x - 148) / 56) * 1.55;
+          var ay = ((88 - nd.y) / 60) * 0.95 + 0.08;
+          var az = m.decomposed ? 0 : (idx === 0 ? 0.06 : ((idx % 2 === 0 ? -1 : 1) * 0.16));
+          var r3 = 0.24 + (nd.r / 24) * 0.20;
+          return { sym: nd.sym, count: nd.count, color: nd.color, primary: nd.primary, pos: new T.Vector3(ax, ay, az), r: r3 };
+        });
+        var mkLbl = window.StemLab.makeStudyLabel;
+        var normF = String(m.formula || '').replace(/₂/g, '2').replace(/₃/g, '3').replace(/₄/g, '4');
+        var exactGeom = null;
+        if (!m.decomposed) {
+          var bySym = {};
+          atoms.forEach(function (a) { bySym[a.sym] = a; });
+          if (normF === 'H2O' && bySym.H && bySym.O) {
+            exactGeom = {
+              tag: ' · 104.5° bent',
+              nodes: [
+                { sym: 'O', color: bySym.O.color, primary: true, pos: new T.Vector3(0, 0.30, 0), r: 0.42 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(-0.78, -0.30, 0), r: 0.27 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(0.78, -0.30, 0), r: 0.27 }
+              ],
+              bonds: [[0, 1, 1], [0, 2, 1]]
+            };
+          } else if (normF === 'CO2' && bySym.C && bySym.O) {
+            exactGeom = {
+              tag: ' · 180° linear',
+              nodes: [
+                { sym: 'C', color: bySym.C.color, primary: true, pos: new T.Vector3(0, 0.08, 0), r: 0.38 },
+                { sym: 'O', color: bySym.O.color, primary: false, pos: new T.Vector3(-1.12, 0.08, 0), r: 0.34 },
+                { sym: 'O', color: bySym.O.color, primary: false, pos: new T.Vector3(1.12, 0.08, 0), r: 0.34 }
+              ],
+              bonds: [[0, 1, 2], [0, 2, 2]]
+            };
+          } else if (normF === 'CH4' && bySym.C && bySym.H) {
+            exactGeom = {
+              tag: ' · 109.5° tetrahedral',
+              nodes: [
+                { sym: 'C', color: bySym.C.color, primary: true, pos: new T.Vector3(0, 0.08, 0), r: 0.38 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(0.68, 0.76, 0.68), r: 0.24 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(-0.68, 0.76, -0.68), r: 0.24 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(-0.68, -0.60, 0.68), r: 0.24 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(0.68, -0.60, -0.68), r: 0.24 }
+              ],
+              bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1]]
+            };
+          } else if (normF === 'NH3' && bySym.N && bySym.H) {
+            exactGeom = {
+              tag: ' · 107° trigonal pyramidal',
+              nodes: [
+                { sym: 'N', color: bySym.N.color, primary: true, pos: new T.Vector3(0, 0.44, 0), r: 0.39 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(0.92, -0.22, 0.0), r: 0.25 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(-0.46, -0.22, 0.80), r: 0.25 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(-0.46, -0.22, -0.80), r: 0.25 }
+              ],
+              bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1]]
+            };
+          } else if (normF === 'O3' && bySym.O) {
+            exactGeom = {
+              tag: ' · 116.8° bent',
+              nodes: [
+                { sym: 'O', color: bySym.O.color, primary: true, pos: new T.Vector3(0, 0.30, 0), r: 0.38 },
+                { sym: 'O', color: bySym.O.color, primary: false, pos: new T.Vector3(-0.96, -0.28, 0), r: 0.35 },
+                { sym: 'O', color: bySym.O.color, primary: false, pos: new T.Vector3(0.96, -0.28, 0), r: 0.35 }
+              ],
+              bonds: [[0, 1, 2], [0, 2, 1]]
+            };
+          } else if (normF === 'H2O2' && bySym.H && bySym.O) {
+            exactGeom = {
+              tag: ' · non-planar (111.5°)',
+              nodes: [
+                { sym: 'O', color: bySym.O.color, primary: true, pos: new T.Vector3(-0.56, 0.14, 0.0), r: 0.36 },
+                { sym: 'O', color: bySym.O.color, primary: true, pos: new T.Vector3(0.56, 0.14, 0.0), r: 0.36 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(-0.92, -0.62, 0.42), r: 0.24 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(0.92, 0.56, -0.68), r: 0.24 }
+              ],
+              bonds: [[0, 1, 1], [0, 2, 1], [1, 3, 1]]
+            };
+          } else if (normF === 'NaCl' && bySym.Na && bySym.Cl) {
+            var latNodes = [], latBonds = [], dL = 0.58;
+            for (var xi = 0; xi < 2; xi++) {
+              for (var yi = 0; yi < 2; yi++) {
+                for (var zi = 0; zi < 2; zi++) {
+                  var isCl = (xi + yi + zi) % 2 === 1;
+                  latNodes.push({
+                    sym: isCl ? 'Cl⁻' : 'Na⁺',
+                    color: isCl ? bySym.Cl.color : bySym.Na.color,
+                    primary: !isCl,
+                    pos: new T.Vector3((xi - 0.5) * dL * 2, (yi - 0.5) * dL * 2 + 0.08, (zi - 0.5) * dL * 2),
+                    r: isCl ? 0.30 : 0.22,
+                    noLbl: !(yi === 1 && zi === 1)
+                  });
+                }
+              }
+            }
+            for (var iA = 0; iA < latNodes.length; iA++) {
+              for (var iB = iA + 1; iB < latNodes.length; iB++) {
+                if (latNodes[iA].pos.distanceTo(latNodes[iB].pos) < dL * 2.15) latBonds.push([iA, iB, 1]);
+              }
+            }
+            exactGeom = { tag: ' · cubic ionic lattice', nodes: latNodes, bonds: latBonds };
+          }
+        }
+        if (exactGeom) {
+          var bondColE = hc ? 0x00ffff : 0xfbbf24;
+          var bondMatE = new T.MeshStandardMaterial({ color: bondColE, emissive: bondColE, emissiveIntensity: 0.32, roughness: 0.35, metalness: 0.38 });
+          exactGeom.nodes.forEach(function (nd, idx) {
+            var hexE = hc ? (nd.primary ? 0xffff00 : 0x00ff00) : new T.Color(nd.color || '#38bdf8').getHex();
+            var spE = new T.Mesh(
+              new T.SphereGeometry(nd.r, 24, 18),
+              new T.MeshStandardMaterial({ color: hexE, emissive: hexE, emissiveIntensity: hc ? 0.26 : 0.16, roughness: 0.30, metalness: 0.20 })
+            );
+            spE.position.copy(nd.pos);
+            S.model.add(spE);
+            if (mkLbl && !nd.noLbl) {
+              var lblE = mkLbl(T, nd.sym, {
+                pos: [nd.pos.x, nd.pos.y + nd.r + 0.24, nd.pos.z],
+                color: hc ? '#ffff00' : '#f8fafc',
+                border: hc ? '#ffff00' : (nd.primary ? '#38bdf8' : '#64748b'),
+                height: 0.22, hc: hc
+              });
+              if (lblE) S.model.add(lblE);
+            }
+          });
+          exactGeom.bonds.forEach(function (bp) {
+            var pA = exactGeom.nodes[bp[0]].pos;
+            var pB = exactGeom.nodes[bp[1]].pos;
+            var order = bp[2] || 1;
+            var dir = new T.Vector3().subVectors(pB, pA);
+            var len = dir.length();
+            if (len < 0.01) return;
+            var offsets = order === 2 ? [-0.075, 0.075] : [0];
+            offsets.forEach(function (off) {
+              var bMesh = new T.Mesh(new T.CylinderGeometry(order === 2 ? 0.04 : 0.055, order === 2 ? 0.04 : 0.055, len, 12), bondMatE);
+              bMesh.position.copy(pA).addScaledVector(dir, 0.5);
+              bMesh.position.z += off;
+              bMesh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize());
+              S.model.add(bMesh);
+            });
+          });
+          if (mkLbl) {
+            var sLblE = mkLbl(T, m.formula + exactGeom.tag, {
+              pos: [0, 1.72, 0], color: '#86efac', border: '#22c55e', height: 0.26, hc: hc
+            });
+            if (sLblE) S.model.add(sLblE);
+          }
+          S.target.set(0, 0.16, 0);
+          S.fitPts = [
+            new T.Vector3(-2.4, -1.0, -1.2), new T.Vector3(2.4, -1.0, 1.2),
+            new T.Vector3(-2.2, 1.92, 1.2), new T.Vector3(2.2, 1.92, -1.2)
+          ];
+          return;
+        }
+        atoms.forEach(function (at, idx) {
+          var hex = hc ? (idx % 2 === 0 ? 0xffff00 : 0x00ff00) : new T.Color(at.color || '#38bdf8').getHex();
+          var sph = new T.Mesh(
+            new T.SphereGeometry(at.r, 24, 18),
+            new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: hc ? 0.28 : 0.16, roughness: 0.28, metalness: 0.22 })
+          );
+          sph.position.copy(at.pos);
+          S.model.add(sph);
+          if (m.decomposed && T.TorusGeometry) {
+            var well = new T.Mesh(
+              new T.TorusGeometry(at.r + 0.22, 0.032, 10, 28),
+              new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xfbbf24, emissive: hc ? 0x00ffff : 0xd97706, emissiveIntensity: 0.55 })
+            );
+            well.rotation.x = Math.PI / 2;
+            well.position.set(at.pos.x, -0.96, at.pos.z);
+            S.model.add(well);
+            var beam = new T.Mesh(
+              new T.CylinderGeometry(at.r * 0.85, at.r + 0.16, Math.max(0.1, at.pos.y + 0.96), 16, 1, true),
+              new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xfbbf24, transparent: true, opacity: 0.14, side: T.DoubleSide, depthWrite: false })
+            );
+            beam.position.set(at.pos.x, (at.pos.y - 0.96) / 2, at.pos.z);
+            S.model.add(beam);
+          }
+          if (mkLbl) {
+            var sp = mkLbl(T, at.sym + ' \u00D7' + at.count, {
+              pos: [at.pos.x, at.pos.y + at.r + (at.primary ? 0.34 : 0.28), at.pos.z],
+              color: hc ? '#ffff00' : '#f8fafc',
+              border: hc ? '#ffff00' : (at.primary ? '#38bdf8' : '#64748b'),
+              height: 0.25, hc: hc
+            });
+            if (sp) S.model.add(sp);
+          }
+        });
+        if (atoms.length > 1) {
+          for (var bi = 1; bi < atoms.length; bi++) {
+            var pA = m.decomposed ? atoms[bi - 1].pos : atoms[0].pos;
+            var pB = atoms[bi].pos;
+            var dir = new T.Vector3().subVectors(pB, pA);
+            var len = dir.length();
+            if (len < 0.01) continue;
+            var bondCol = hc ? (m.decomposed ? 0xff8800 : 0x00ffff) : (m.decomposed ? 0xf87171 : (m.isIonic ? 0x38bdf8 : 0xfbbf24));
+            var bond = new T.Mesh(
+              new T.CylinderGeometry(m.decomposed ? 0.022 : 0.055, m.decomposed ? 0.022 : 0.055, len, 12),
+              new T.MeshStandardMaterial({ color: bondCol, emissive: bondCol, emissiveIntensity: m.decomposed ? 0.25 : 0.35, transparent: m.decomposed, opacity: m.decomposed ? 0.45 : 1, roughness: 0.35, metalness: 0.4 })
+            );
+            bond.position.copy(pA).addScaledVector(dir, 0.5);
+            bond.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize());
+            S.model.add(bond);
+          }
+        }
+        if (mkLbl) {
+          var stateLbl = mkLbl(T, m.formula + (m.decomposed ? ' · Separated' : (m.isIonic ? ' · Ionic' : ' · Bonded')), {
+            pos: [0, 1.38, 0], color: m.decomposed ? '#fca5a5' : '#86efac',
+            border: m.decomposed ? '#ef4444' : '#22c55e', height: 0.28, hc: hc
+          });
+          if (stateLbl) S.model.add(stateLbl);
+        }
+        S.target.set(0, 0.05, 0);
+        S.fitPts = [
+          new T.Vector3(-2.8, -1.0, -1.4), new T.Vector3(2.8, -1.0, 1.4),
+          new T.Vector3(-2.6, 1.5, 1.3), new T.Vector3(2.6, 1.5, -1.3)
+        ];
+      }
+    };
+  function DecomposerSheetExportBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-decomposer-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      className: 'px-2.5 py-1 text-[0.6875rem] font-bold rounded-full',
+      style: {
+        minHeight: 44,
+        padding: '6px 12px',
+        backgroundColor: p.isContrast ? '#000000' : 'rgba(15,23,42,0.52)',
+        color: p.isContrast ? '#ffff00' : '#ffffff',
+        border: p.isContrast ? '2px solid #ffff00' : '1px solid rgba(253,224,71,0.55)',
+        cursor: 'pointer'
+      }
+    }, p.label);
+  }
+
   window.StemLab.registerTool('decomposer', {
+    themeMode: 'native',
     icon: '\uD83C\uDF42',
     label: "Material Decomposer",
     desc: "Break everyday compounds into their constituent elements and explore molecules, atoms, bonds, states of matter, and chemical reactions.",
@@ -2264,11 +3067,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           var property = '_decomposerSize' + key;
           var watch = canvas[property];
           if (!watch) {
-            watch = { width: canvas.offsetWidth, dpr: window.devicePixelRatio || 1 };
+            watch = { width: canvas.offsetWidth, dpr: _dcClampedDpr() };
             watch.changed = function() {
               if (!canvas.isConnected) { releaseDecomposerCanvasSize(canvas, key); return; }
               var width = canvas.offsetWidth;
-              var dpr = window.devicePixelRatio || 1;
+              var dpr = _dcClampedDpr();
               if (width > 0 && (width !== watch.width || dpr !== watch.dpr)) {
                 watch.width = width; watch.dpr = dpr;
                 watch.redraw(canvas);
@@ -2283,7 +3086,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           }
           watch.redraw = redraw;
           watch.width = canvas.offsetWidth;
-          watch.dpr = window.devicePixelRatio || 1;
+          watch.dpr = _dcClampedDpr();
         }
         function releaseDecomposerCanvasSize(canvas, key) {
           var property = '_decomposerSize' + key;
@@ -3173,7 +3976,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           if (tab !== 'visualize') return;
           watchDecomposerCanvasSize(canvas, 'Atoms', canvasRef);
           var width = canvas.offsetWidth || 500;
-          var ratio = window.devicePixelRatio || 1;
+          var ratio = _dcClampedDpr();
           var resizeOnly = canvas._dcAnimRunning && canvas._dcFormula === sel.formula + (decomposed ? '_d' : '_a');
           // Prevent re-init if already running for same formula
           if (resizeOnly && canvas._dcDrawWidth === width && canvas._dcDrawDpr === ratio) return;
@@ -3271,6 +4074,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
           function draw() {
             if (!canvas.isConnected) { cancelAnimationFrame(animId); canvas._dcAnimRunning = false; releaseDecomposerCanvasSize(canvas, 'Atoms'); return; }
+            if (typeof document !== 'undefined' && document.hidden) {
+              canvas._dcAnimId = null;
+              document.addEventListener('visibilitychange', function () {
+                if (!document.hidden && canvas.isConnected && !canvas._dcAnimId) {
+                  animId = requestAnimationFrame(draw);
+                  canvas._dcAnimId = animId;
+                }
+              }, { once: true });
+              return;
+            }
             var pausedMotion = canvas.dataset.motionPaused === 'true' || dcPrefersReducedMotion(reduceMotion);
             var isHC = dcIsHighContrast(isContrast);
             var paintKey = canvas.dataset.formula + '|' + canvas.dataset.decomposed + '|' + canvas.dataset.materialName + '|' + canvas.dataset.elementsJson + '|' + (isHC ? '1' : '0');
@@ -3714,7 +4527,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             }
           },
             h('div', { className: 'flex flex-wrap items-center gap-3' },
-              !ctx.embedded && h('button', { type: 'button',
+              !ctx.embedded && (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button',
                 onClick: function() { setStemLabTool(null); },
                 className: 'transition-colors p-2 rounded-xl active:scale-[0.97]',
                 style: {
@@ -3724,7 +4537,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   minWidth: 36, minHeight: 36
                 },
                 'aria-label': __alloT('stem.decomposer.a11y_back_to_tools', 'Back to tools')
-              }, h(ArrowLeft, { size: 18, style: { color: isContrast ? '#ffff00' : '#ffffff' } })),
+              }, h(ArrowLeft, { size: 18, style: { color: isContrast ? '#ffff00' : '#ffffff' } }))) : null),
               /* Bespoke Orbital & Molecular Lattice SVG Emblem */
               h('svg', {
                 width: 44, height: 44, viewBox: '0 0 44 44',
@@ -3819,7 +4632,57 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     color: isContrast ? '#ffff00' : '#e9d5ff',
                     border: isContrast ? '1px solid #ffff00' : '1px solid rgba(192,132,252,0.45)'
                   }
-                }, '\uD83C\uDFC5 ' + badges.length + '/' + BADGES.length)
+                }, '\uD83C\uDFC5 ' + badges.length + '/' + BADGES.length),
+                h(DecomposerSheetExportBtn, {
+                  React: React,
+                  isContrast: isContrast,
+                  ariaLabel: __alloT('stem.decomposer.export_lab_sheet_aria', 'Export printable zero-PII Material Decomposer Lab Sheet HTML'),
+                  label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.decomposer.export_lab_sheet', 'Lab Sheet (.html)'),
+                  onExport: function() {
+                    var esc = function(s) {
+                      return String(s == null ? '' : s)
+                        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                    };
+                    var metaRows = [
+                      ['Selected Material', String((sel && sel.name) || 'Water')],
+                      ['Chemical Formula', String((sel && sel.formula) || 'H2O')],
+                      ['Molar Mass', String((sel && sel.molarMass) || '')],
+                      ['Total Atoms in Unit', String(totalAtoms || 0)],
+                      ['Research Points', String(researchPoints || 0)],
+                      ['Badges Earned', String(badges.length) + ' / ' + String(BADGES.length)]
+                    ].map(function(r) {
+                      return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                    }).join('');
+                    var elemRows = (sel && Array.isArray(sel.elements) ? sel.elements : []).map(function(el) {
+                      return '<tr><td><strong>' + esc(el.sym) + '</strong></td><td>' + esc(el.name) + '</td><td>' + esc(String(el.num || '')) + '</td><td>' + esc(String(el.count || 0)) + '</td></tr>';
+                    }).join('');
+                    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                      '<meta name="referrer" content="no-referrer"><title>Material Decomposer Lab Sheet</title>' +
+                      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#78350f;margin:0 0 6px;}h2{color:#9a3412;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fffbeb;}.box{border:1.5px solid #b45309;border-radius:8px;padding:12px;background:#fffbeb;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                      '<h1>AlloFlow Material Decomposer Lab Sheet</h1><p>Zero-PII printable offline chemistry lab sheet \u00B7 Atomic breakdown, molecular composition, molar mass, and conservation of matter.</p>' +
+                      '<table><tbody>' + metaRows + '</tbody></table>' +
+                      '<h2>Elemental Breakdown</h2><table><thead><tr><th>Symbol</th><th>Element</th><th>Atomic #</th><th>Atom Count</th></tr></thead><tbody>' + elemRows + '</tbody></table>' +
+                      '<div class="box"><strong>Student Chemistry Reflection</strong>' +
+                      '<p>1. How does the chemical formula tell you the ratio of each element in one molecule or formula unit?<br>________________________________________________________________________</p>' +
+                      '<p>2. When a material decomposes or reacts, why does the total count of each type of atom stay conserved?<br>________________________________________________________________________</p></div>' +
+                      '</body></html>';
+                    try {
+                      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                      var url = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'alloflow-decomposer-lab-sheet.html';
+                      a.rel = 'noopener noreferrer';
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                      if (typeof announceToSR === 'function') announceToSR(__alloT('stem.decomposer.sr_sheet_exported', 'Exported printable zero-PII Material Decomposer Lab Sheet (.html).'));
+                      if (typeof addToast === 'function') addToast(__alloT('stem.decomposer.toast_sheet_exported', 'Material Decomposer Lab Sheet (.html) downloaded'), 'success');
+                    } catch (_) {}
+                  }
+                })
               )
             )
           ),
@@ -4030,13 +4893,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                         nodes.push({ el: sel.elements[0], x: Math.round(cx + Math.cos(ang) * rad), y: Math.round(cy + Math.sin(ang) * rad * 0.78), r: 19, primary: k === 0 });
                       }
                     }
+                  } else if (nEl === 2) {
+                    nodes.push({ el: sel.elements[0], x: cx - 44, y: cy, r: 23, primary: true });
+                    nodes.push({ el: sel.elements[1], x: cx + 44, y: cy, r: 20, primary: false });
                   } else {
                     nodes.push({ el: sel.elements[0], x: cx, y: cy, r: 23, primary: true });
                     var others = sel.elements.slice(1);
                     for (var j = 0; j < others.length; j++) {
                       var angle = ((j + 0.5) / others.length) * Math.PI * 2 - Math.PI / 2;
-                      var rx = others.length === 1 ? 66 : 74;
-                      var ry = others.length === 1 ? 0 : 44;
+                      var rx = 74;
+                      var ry = 44;
                       nodes.push({ el: others[j], x: Math.round(cx + Math.cos(angle) * rx), y: Math.round(cy + Math.sin(angle) * ry), r: 20, primary: false });
                     }
                   }
@@ -4050,7 +4916,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 var massX = 308;
                 var barW = 192;
                 var curBarX = massX;
-                return h('div', {
+                var mol2d = h('div', {
                   className: 'rounded-xl overflow-hidden mb-3',
                   style: {
                     backgroundColor: svgBg,
@@ -4190,6 +5056,25 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                       sel.elements.length + ' unique ' + (sel.elements.length === 1 ? 'element' : 'elements') + ' \u00B7 Click below to split')
                   )
                 );
+                if (!window.StemLab || !window.StemLab.StudyStage) return mol2d;
+                var dAtoms = nodes.map(function (nd) { return { sym: nd.el.sym, count: nd.el.count, color: nd.el.color, x: nd.x, y: nd.y, r: nd.r, primary: !!nd.primary }; });
+                var dSig = [sel.formula, decomposed ? 1 : 0, isIonic ? 1 : 0, isContrast ? 1 : 0, dAtoms.length].join('|');
+                var dCap = sel.name + ' (' + sel.formula + ') · ' + (decomposed ? 'separated into element wells' : (isIonic ? 'ionic lattice attraction' : 'bonded molecular geometry')) + ' (drag to orbit).';
+                var dLegend = [
+                  { color: isContrast ? '#ffff00' : (dAtoms[0] ? dAtoms[0].color : '#38bdf8'), label: __alloT('stem.decomposer.study_leg_atoms', 'Element atoms') },
+                  { color: isContrast ? '#00ffff' : (decomposed ? '#f87171' : (isIonic ? '#38bdf8' : '#fbbf24')), label: decomposed ? __alloT('stem.decomposer.study_leg_trace', 'Broken bond trace') : __alloT('stem.decomposer.study_leg_bond', 'Chemical bond'), line: true },
+                  { color: isContrast ? '#00ffff' : '#fbbf24', label: __alloT('stem.decomposer.study_leg_well', 'Containment well') }
+                ];
+                return h('div', { className: 'mb-3' }, h(window.StemLab.StudyStage, {
+                  React: React, t: ctx.t, name: 'decomposer', keepWidth: true, compareColumns: 420,
+                  cfg: decompStudy, height: 'clamp(220px,30vw,310px)', contrast: isContrast,
+                  editorLabel: __alloT('stem.decomposer.study_2d', '2D schematic'),
+                  title: __alloT('stem.decomposer.study_views', 'Molecular structure views'),
+                  views: [
+                    { label: __alloT('stem.decomposer.study_3d', '3D molecule'), description: dCap, caption: dCap, legend: dLegend, model: { sig: dSig, hc: isContrast, formula: sel.formula, decomposed: !!decomposed, isIonic: isIonic, atoms: dAtoms } },
+                    { label: __alloT('stem.decomposer.study_compare', 'Compare'), paired: true, description: dCap, caption: dCap, legend: dLegend, model: { sig: dSig, hc: isContrast, formula: sel.formula, decomposed: !!decomposed, isIonic: isIonic, atoms: dAtoms } }
+                  ]
+                }, mol2d));
               })(),
 
               /* Decompose / reassemble button */
@@ -4744,7 +5629,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                       if (!c) return;
                       var hasRG = typeof c.createRadialGradient === 'function';
                       var hasLG = typeof c.createLinearGradient === 'function';
-                      var dpr = window.devicePixelRatio || 1;
+                      var dpr = _dcClampedDpr();
                       var cw = canvas.offsetWidth || 500;
                       var ch = 320;
                       canvas.width = cw * dpr; canvas.height = ch * dpr; canvas.style.height = ch + 'px';
@@ -5191,8 +6076,17 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                         c.restore();
 
                         if (!staticSoil) {
-                          soilTick++;
-                          canvas._sceneAnimId = requestAnimationFrame(drawOutdoorsLivingSoil);
+                          if (typeof document !== 'undefined' && document.hidden) {
+                            canvas._sceneAnimId = null;
+                            document.addEventListener('visibilitychange', function () {
+                              if (!document.hidden && canvas.isConnected && !canvas._sceneAnimId) {
+                                canvas._sceneAnimId = requestAnimationFrame(drawOutdoorsLivingSoil);
+                              }
+                            }, { once: true });
+                          } else {
+                            soilTick++;
+                            canvas._sceneAnimId = requestAnimationFrame(drawOutdoorsLivingSoil);
+                          }
                         }
                       }
                       drawOutdoorsLivingSoil();
@@ -5405,8 +6299,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
              ═══════════════════════════════════════════════════ */
           tab === 'reactions' && h('div', null,
             h('div', { className: 'text-center mb-4' },
-              h('h4', { className: 'text-lg font-bold text-slate-800 tracking-tight' + onHostInk }, '\uD83C\uDF0B Reaction Lab'),
-              h('p', { className: 'text-xs text-slate-600 mt-1' + onHostInk }, 'Pick two materials and see what happens when they react!')
+              h('h4', { className: 'text-lg font-bold tracking-tight ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, '\uD83C\uDF0B Reaction Lab'),
+              h('p', { className: 'text-xs mt-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Pick two materials and see what happens when they react!')
             ),
 
             // Material picker — two slots
@@ -5735,8 +6629,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
              ═══════════════════════════════════════════════════ */
           tab === 'states' && h('div', null,
             h('div', { className: 'text-center mb-3' },
-              h('h4', { className: 'text-lg font-bold text-slate-800 tracking-tight' + onHostInk }, '\uD83C\uDF21\uFE0F States of Matter'),
-              h('p', { className: 'text-xs text-slate-600 mt-1' + onHostInk }, 'See how ' + sel.name + ' particles behave as a solid, liquid, or gas. Drag the temperature slider!')
+              h('h4', { className: 'text-lg font-bold tracking-tight ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, '\uD83C\uDF21\uFE0F States of Matter'),
+              h('p', { className: 'text-xs mt-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'See how ' + sel.name + ' particles behave as a solid, liquid, or gas. Drag the temperature slider!')
             ),
 
             // Temperature slider
@@ -5784,7 +6678,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   var hasLG2 = typeof c2.createLinearGradient === 'function';
                   var hasRG2 = typeof c2.createRadialGradient === 'function';
                   var hasGrad2 = hasLG2 && hasRG2;
-                  var dpr = window.devicePixelRatio || 1;
+                  var dpr = _dcClampedDpr();
                   var cw = canvas.offsetWidth || 500;
                   var ch2 = 240;
                   var targetW2 = cw * dpr, targetH2 = ch2 * dpr;
@@ -5860,6 +6754,15 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
                   function drawState() {
                     if (!canvas.isConnected) { cancelAnimationFrame(canvas._stateAnimId); releaseDecomposerCanvasSize(canvas, 'States'); return; }
+                    if (typeof document !== 'undefined' && document.hidden) {
+                      canvas._stateAnimId = null;
+                      document.addEventListener('visibilitychange', function () {
+                        if (!document.hidden && canvas.isConnected && !canvas._stateAnimId) {
+                          canvas._stateAnimId = requestAnimationFrame(drawState);
+                        }
+                      }, { once: true });
+                      return;
+                    }
                     var pausedMotion = canvas.dataset.motionPaused === 'true' || dcPrefersReducedMotion(reduceMotion);
                     var isHCSt = dcIsHighContrast(isContrast);
                     if (pausedMotion && !firstStatePaint) {
@@ -6193,12 +7096,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             /* Quiz header / stats */
             h('div', { className: 'flex flex-wrap items-center gap-3 mb-3' },
               h('div', { className: 'flex-1 min-w-0', style: { flexBasis: '12em' } },
-                h('h4', { className: 'font-bold text-slate-800' + onHostInk }, '\uD83E\uDDE0 Chemistry Quiz'),
-                h('p', { className: 'text-xs text-slate-600' + onHostInk }, 'Test your knowledge of chemical formulas, elements, and bonds')
+                h('h4', { className: 'font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, '\uD83E\uDDE0 Chemistry Quiz'),
+                h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Test your knowledge of chemical formulas, elements, and bonds')
               ),
               quizScore > 0 && h('div', { className: 'text-right' },
                 h('div', { className: 'text-sm font-bold' + (onHostInk || ' text-emerald-600') }, '\u2B50 ' + quizScore + ' correct'),
-                h('div', { className: 'text-xs text-slate-600' + onHostInk },
+                h('div', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                   '\uD83D\uDD25 Streak: ' + quizStreak + ' | Best: ' + bestStreak
                 )
               )
@@ -6207,7 +7110,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             /* Start quiz / next question button */
             (!quizMode || !quizQ) && h('div', { className: 'text-center py-8' },
               h('div', { className: 'text-5xl mb-3' }, '\uD83E\uDDEA'),
-              h('p', { className: 'text-sm text-slate-600 mb-4' + onHostInk }, 'Ready to test your chemistry knowledge?'),
+              h('p', { className: 'text-sm mb-4 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Ready to test your chemistry knowledge?'),
               h('button', { type: 'button', id: 'stem-decomposer-quiz-start', 'aria-label': __alloT('stem.decomposer.a11y_start_quiz', 'Start Quiz'),
                 onClick: function() {
                   updMulti({ quizMode: true, quizQ: makeQuiz() });
@@ -6369,8 +7272,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           tab === 'tutor' && h('div', null,
 
             h('div', { className: 'flex flex-wrap items-center gap-2 mb-3' },
-              h('h4', { className: 'font-bold text-slate-800' + onHostInk }, '\uD83E\uDD16 Chemistry AI Tutor'),
-              h('span', { className: 'text-xs text-slate-600' + onHostInk }, 'Ask me anything about ' + sel.name + '!')
+              h('h4', { className: 'font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, '\uD83E\uDD16 Chemistry AI Tutor'),
+              h('span', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Ask me anything about ' + sel.name + '!')
             ),
 
             /* Chat messages */
@@ -6411,7 +7314,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             ),
 
             h('p', { id: 'stem-decomposer-tutor-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
-              className: 'text-xs text-slate-700 mb-3' + onHostInk }, !callGemini
+              className: 'text-xs mb-3 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, !callGemini
                 ? __alloT('stem.decomposer.tutor_unavailable', 'The AI tutor is unavailable in this session.') : (d.aiStatus || '')),
 
             /* Input */
@@ -6493,15 +7396,15 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               });
             }
             function rateState(conditions) {
-              var rate = (conditions.tempC > 15 && conditions.tempC < 40 ? 1 : 0.2) * (conditions.humidity / 100) * (conditions.oxygen / 100);
-              return rate < 0.05 ? 'stopped' : rate < 0.25 ? 'slow' : rate < 0.6 ? 'medium' : 'fast';
+              return DECOMPOSER_ENGINE.computeDecompositionRate(conditions).category;
             }
-            var state = rateState(iq);
+            var rateDetail = DECOMPOSER_ENGINE.computeDecompositionRate(iq);
+            var state = rateDetail.category;
             var rateMeta = Object.create(null);
             rateMeta.stopped = { label: '🧊 Stopped', name: 'Stopped', color: '#0e7490', bg: '#ecfeff', border: '#67e8f9', desc: 'Temperature out of range or no moisture/oxygen.' };
-            rateMeta.slow    = { label: '🐢 Slow', name: 'Slow', color: '#92400e', bg: '#fffbeb', border: '#fcd34d', desc: 'Marginal conditions. Months to years.' };
-            rateMeta.medium  = { label: '🟢 Medium', name: 'Medium', color: '#047857', bg: '#ecfdf5', border: '#86efac', desc: 'Normal compost conditions. Weeks to months.' };
-            rateMeta.fast    = { label: '🔥 Fast (hot compost)', name: 'Fast (hot compost)', color: '#b91c1c', bg: '#fef2f2', border: '#fca5a5', desc: 'Optimal: 30-40°C, 70%+ humidity, abundant O₂. Days to weeks.' };
+            rateMeta.slow    = { label: '🐢 Slow', name: 'Slow', color: '#92400e', bg: '#fffbeb', border: '#fcd34d', desc: 'Marginal, cold, dry, or waterlogged conditions. Months to years.' };
+            rateMeta.medium  = { label: '🟢 Medium', name: 'Medium', color: '#047857', bg: '#ecfdf5', border: '#86efac', desc: 'Active compost conditions. Weeks to months.' };
+            rateMeta.fast    = { label: '🔥 Fast (hot compost)', name: 'Fast (hot compost)', color: '#b91c1c', bg: '#fef2f2', border: '#fca5a5', desc: 'Optimal mesophilic (~32\u00B0C) or thermophilic (~55\u201362\u00B0C) heat, 50\u201360% WFPS moisture, abundant O\u2082.' };
             var sm = _ownGet(rateMeta, state) || rateMeta.stopped;
             var readings = Array.isArray(iq.log) ? iq.log.slice(-8) : [];
             // Older saved activities have readings but no sequence counter.
@@ -6605,10 +7508,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   'aria-label': __alloT('stem.decomposer.estimated_rate', 'Estimated decomposition rate'),
                   className: 'p-3 rounded-lg text-center', style: { background: sm.bg, border: '2px solid ' + sm.border } },
                   h('div', { className: 'text-base font-black', style: { color: sm.color } }, sm.label),
-                  h('div', { className: 'text-[0.6875rem] text-slate-700 mt-1' }, sm.desc)
+                  h('div', { className: 'text-[0.6875rem] text-slate-700 mt-1' }, sm.desc),
+                  h('div', { className: 'text-[0.6875rem] font-mono text-slate-700 mt-1' },
+                    'Activity: ' + Math.round(rateDetail.rate * 100) + '% · ' + rateDetail.guild + ' · Effective O\u2082: ' + rateDetail.effectiveO2 + '%' + (iq.humidity > 70 ? ' (waterlogged pores)' : ''))
                 ),
                 h('div', { className: 'grid gap-3', style: { gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,9em),1fr))' } },
-                  [{ k: 'tempC', l: 'Temp (°C)', mn: -10, mx: 60, st: 1 },
+                  [{ k: 'tempC', l: 'Temp (°C)', mn: -10, mx: 75, st: 1 },
                    { k: 'humidity', l: 'Humidity (%)', mn: 0, mx: 100, st: 5 },
                    { k: 'oxygen', l: 'Oxygen (%)', mn: 0, mx: 100, st: 5 }].map(function(s) {
                     return h('div', { key: s.k },
@@ -7233,37 +8138,43 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
              Badges Section (always visible)
              ═══════════════════════════════════════════════════ */
           h('div', { className: 'border-t border-slate-200 pt-3 mt-4 mb-3' },
-            h('div', { className: 'flex items-center gap-2 mb-2' },
-              h('span', { className: 'text-sm font-bold text-slate-700' + onHostInk }, '\uD83C\uDFC5 Badges'),
-              h('span', { className: 'text-xs text-slate-600' + onHostInk },
-                badges.length + ' / ' + BADGES.length + ' earned'
+            h('details', { 'data-decomposer-badges': 'true', className: 'mb-2' },
+              h('summary', { className: 'cursor-pointer select-none text-sm font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') },
+                '\uD83C\uDFC5 Badges · ' + badges.length + ' / ' + BADGES.length + ' earned'
+              ),
+              h('div', { className: 'grid gap-1.5 mt-2', style: { gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,8em),1fr))' } },
+                BADGES.map(function(b) {
+                  var earned = badges.indexOf(b.id) >= 0;
+                  return h('div', {
+                    key: b.id,
+                    style: { minWidth: 0, overflowWrap: 'anywhere' },
+                    className: 'rounded-xl border p-2 text-center transition-all '
+                      + (earned
+                        ? 'bg-amber-50 border-amber-300 shadow-sm'
+                        : 'bg-slate-50 border-slate-300'),
+                    title: b.desc
+                  },
+                    h('div', { className: 'text-xl' }, earned ? b.icon : '\uD83D\uDD12'),
+                    h('div', { className: 'text-[0.6875rem] font-bold mt-0.5 ' + (earned ? 'text-amber-700' : 'text-slate-600') },
+                      b.label
+                    ),
+                    earned && h('div', { className: 'text-[0.6875rem] text-amber-700 font-bold' }, '+' + b.xp + ' XP')
+                  );
+                })
               )
-            ),
-            h('div', { className: 'grid gap-1.5', style: { gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,8em),1fr))' } },
-              BADGES.map(function(b) {
-                var earned = badges.indexOf(b.id) >= 0;
-                return h('div', {
-                  key: b.id,
-                  style: { minWidth: 0, overflowWrap: 'anywhere' },
-                  className: 'rounded-xl border p-2 text-center transition-all '
-                    + (earned
-                      ? 'bg-amber-50 border-amber-300 shadow-sm'
-                      : 'bg-slate-50 border-slate-300'),
-                  title: b.desc
-                },
-                  h('div', { className: 'text-xl' }, earned ? b.icon : '\uD83D\uDD12'),
-                  h('div', { className: 'text-[0.6875rem] font-bold mt-0.5 ' + (earned ? 'text-amber-700' : 'text-slate-600') },
-                    b.label
-                  ),
-                  earned && h('div', { className: 'text-[0.6875rem] text-amber-700 font-bold' }, '+' + b.xp + ' XP')
-                );
-              })
             ),
             renderGoalDetails('badges')
           ),
 
 
           ),
+
+          h(DecomposerCarbonCanvas, {
+            React: React,
+            isDark: isDark,
+            isContrast: isContrast,
+            reduceMotion: reduceMotion
+          }),
 
           /* ═══════════════════════════════════════════════════
              Snapshot Button

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none';">
+<title>University of Maine System Residency Review Request Form (Large Print 18pt)</title>
+<style>
+  :root {
+    --navy: #003366;
+    --gold: #c69214;
+    --accent: #0f766e;
+    --surface: #f4f7fb;
+    --ink: #111827;
+    --muted: #374151;
+    --border: #475569;
+    --border-light: #cbd5e1;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 16px; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--ink); background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.58; overflow-wrap: break-word; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  nav.skip-nav { position: relative; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: var(--navy); color: #ffffff; padding: 10px 16px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  a { color: #004488; text-underline-offset: 2px; }
+  a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; border-radius: 2px; }
+  header.doc-header { border-bottom: 4px solid var(--navy); padding-bottom: 1rem; margin-bottom: 1.4rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.65rem; line-height: 1.25; color: var(--navy); margin: 0 0 0.5rem; }
+  h2 { font-size: 1.24rem; color: var(--navy); border-bottom: 2px solid var(--gold); padding-bottom: 0.25rem; margin: 1.75rem 0 0.75rem; }
+  h3 { font-size: 1.05rem; color: #1e3a5f; margin: 1.2rem 0 0.45rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 6px 16px; background: var(--surface); border: 1px solid var(--border-light); border-radius: 6px; padding: 0.8rem 1rem; font-size: 0.9rem; margin: 0.6rem 0; }
+  .meta-grid p, .meta { margin: 0.2rem 0; font-size: 0.91rem; color: var(--muted); }
+  nav.toc { background: #f8fafc; border: 1px solid var(--border-light); border-left: 4px solid var(--navy); border-radius: 6px; padding: 0.9rem 1.2rem; margin-bottom: 1.4rem; font-size: 0.91rem; }
+  nav.toc h2 { margin: 0 0 0.45rem; border: 0; padding: 0; font-size: 1rem; }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; }
+  nav.toc li { margin-bottom: 0.3rem; }
+  .callout, .form-note { background: var(--surface); border: 1px solid var(--border-light); border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.92rem; }
+  fieldset { border: 1.5px solid var(--border-light); border-radius: 6px; padding: 1rem 1.15rem; margin: 1rem 0 1.35rem; background: #ffffff; }
+  legend { font-weight: 700; color: var(--navy); padding: 0 0.4rem; font-size: 1rem; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0.85rem 1.1rem; }
+  .field-row { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.75rem; break-inside: avoid; }
+  .field-grid .field-row { margin-bottom: 0; }
+  .field-row.full { grid-column: 1 / -1; }
+  label.field-label { font-weight: 600; color: var(--ink); font-size: 0.94rem; }
+  .hint { font-size: 0.83rem; color: var(--muted); }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], textarea, select {
+    width: 100%; max-width: 100%; padding: 0.5rem 0.65rem; min-height: 2.5rem;
+    border: 1.5px solid var(--border); border-radius: 4px; background: #ffffff; color: var(--ink); font: inherit; line-height: 1.4;
+  }
+  textarea { resize: vertical; min-height: 4.5rem; }
+  .choice-list { list-style: none; padding: 0; margin: 0.4rem 0; display: flex; flex-direction: column; gap: 0.45rem; }
+  .choice-inline { flex-direction: row; flex-wrap: wrap; gap: 0.65rem 1.35rem; }
+  .choice-item { display: flex; align-items: flex-start; gap: 0.55rem; }
+  .choice-item input[type="checkbox"], .choice-item input[type="radio"] { width: 1.2rem; height: 1.2rem; margin-top: 0.2rem; flex-shrink: 0; accent-color: var(--navy); }
+  .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.35rem; border: 1px solid var(--border-light); border-radius: 6px; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  caption { text-align: left; font-weight: 700; color: var(--navy); background: var(--surface); padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border-light); }
+  th, td { border-bottom: 1px solid var(--border-light); border-right: 1px solid #e2e8f0; padding: 0.5rem 0.65rem; text-align: left; vertical-align: middle; }
+  th:last-child, td:last-child { border-right: 0; }
+  thead th { background: #e9eff6; color: var(--navy); font-weight: 700; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  td.center { text-align: center; }
+  td.center input[type="radio"], td.center input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: var(--navy); cursor: pointer; }
+  td input[type="text"], td input[type="number"] { min-height: 2.15rem; padding: 0.3rem 0.45rem; font-size: 0.88rem; }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin-bottom: 0.38rem; }
+  footer { margin-top: 2.25rem; padding-top: 0.9rem; border-top: 1px solid var(--border-light); font-size: 0.86rem; color: var(--muted); }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 9.5pt; }
+    nav.skip-nav, .skip-link { display: none !important; }
+    .table-wrap { overflow: visible; border: none; }
+    tr, fieldset, .callout { break-inside: avoid; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) {
+    a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid Highlight; }
+    input, textarea, fieldset, th, td { border: 1px solid CanvasText; }
+  }
+
+  fieldset { min-width: 0; max-width: 100%; }
+  .table-wrap { max-width: 100%; min-width: 0; }
+</style>
+<style data-allo-large-print="1">
+  /* APH/ACB Large Print Edition (18pt sans-serif, high contrast, print-ready; uses system fallback if Atkinson Hyperlegible is not installed locally) */
+  @page{size:letter portrait;margin:0.65in;}
+  html,body{font-family:"Atkinson Hyperlegible",Verdana,Arial,Helvetica,sans-serif!important;font-size:calc(18pt * var(--allo-udl-scale, var(--allo-lv-scale, 1)))!important;line-height:1.7!important;letter-spacing:0.02em!important;background:#ffffff!important;color:#000000!important;margin:0;padding:0;}
+  body{padding:1.25rem!important;max-width:52rem!important;margin:0 auto!important;}
+  main,article,section,.page-shell,.doc-wrap,.container{max-width:100%!important;width:auto!important;padding:0!important;background:#ffffff!important;color:#000000!important;}
+  h1{font-size:1.55em!important;line-height:1.3!important;margin:0.8em 0 0.45em!important;color:#000000!important;}
+  h2{font-size:1.32em!important;line-height:1.32!important;margin:0.85em 0 0.4em!important;color:#000000!important;}
+  h3,h4,h5,h6{font-size:1.15em!important;line-height:1.35!important;margin:0.75em 0 0.35em!important;color:#000000!important;}
+  p,li,td,th,dd,dt,blockquote,figcaption,caption{font-size:1em!important;line-height:1.7!important;color:#000000!important;overflow-wrap:break-word!important;}
+  a{color:#0000ee!important;text-decoration:underline!important;text-underline-offset:0.15em!important;}
+  a:focus-visible,button:focus-visible{outline:3px solid #000000!important;outline-offset:3px!important;}
+  img,svg{max-width:100%!important;height:auto!important;}
+  table{width:100%!important;border-collapse:collapse!important;margin:1em 0!important;}
+  th,td{border:2px solid #000000!important;padding:0.45em 0.55em!important;text-align:start!important;background:#ffffff!important;}
+  th{background:#f1f5f9!important;font-weight:700!important;}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
+  @media (forced-colors:active){a:focus-visible,button:focus-visible{outline:3px solid Highlight!important;}}
+  @media print{body{padding:0!important;max-width:none!important;}h1,h2,h3,h4,h5,h6,caption{break-after:avoid;page-break-after:avoid;}tr,figure{break-inside:avoid;page-break-inside:avoid;}}
+  </style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+</nav>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Student Financial Services &amp; UMS Operations</p>
+  <h1>University of Maine System Residency Review Request Form</h1>
+  <p class="meta"><strong>Source Document:</strong> <a href="https://www.maine.edu/apls/wp-content/uploads/sites/42/2026/08/Residency-Review-Request-Form-University-of-Maine-System.pdf">UMS Residency Review Request Form PDF</a> (University of Maine System Administrative Practice Letters / Student Financial Services, 7 pages) &middot; <a href="00_ORIGINAL_SOURCE.pdf">Open local source PDF</a></p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Applicant Information and Maine Residency Guidance</a></li>
+    <li><a href="#sec-2">2. Residency Classifications and Required Documentation</a></li>
+    <li><a href="#sec-3">3. Campus Submission Directory, Affirmation, and Signature</a></li>
+    <li><a href="#sec-4">4. Additional Information for Non-Immigrant U.S. Visa Holders (TPS)</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+  <div class="form-note" role="note" aria-label="Interactive accessible form draft notice">
+    <p><strong>Interactive Accessible HTML Form (Unsigned Draft):</strong> All fields, checkboxes, and radio groups below are native keyboard- and screen-reader-accessible controls matching the original PDF form (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Complete locally and print or save as PDF to submit per office instructions.</p>
+  </div>
+  <form aria-label="University of Maine System Residency Review Request Form">
+  <section id="sec-1" aria-labelledby="sec-1-h">
+    <h2 id="sec-1-h">1. Applicant Information and Maine Residency Guidance</h2>
+    <p>The status of student residency is defined by a number of factors and determined upon admission to each University of Maine System institution. To determine eligibility for in-state tuition, this Residency Review Request Form must be submitted to the Bursar with supporting documentation no later than the first day of the semester for which the change is requested. Review <a href="https://www.maine.edu/apls/apl-iv-g/">UMS Administrative Practice Letter IV-G: Tuition Residency Classification</a> and <a href="https://www.maine.gov/revenue/taxes/income-estate-tax/guidance-documents">Maine Revenue Services Residency Guidance Documents</a>.</p>
+
+    <fieldset>
+      <legend>Applicant Information (Page 1)</legend>
+      <div class="field-grid">
+        <div class="field-row"><label class="field-label" for="res_lname">Last (Family) Name</label><input type="text" id="res_lname" name="last_name" autocomplete="family-name"></div>
+        <div class="field-row"><label class="field-label" for="res_fname">First (Given) Name</label><input type="text" id="res_fname" name="first_name" autocomplete="given-name"></div>
+        <div class="field-row"><label class="field-label" for="res_sid">UMS Student ID</label><input type="text" id="res_sid" name="student_id"></div>
+        <div class="field-row"><label class="field-label" for="res_dob">Birthdate (mm/dd/yyyy)</label><input type="date" id="res_dob" name="dob" autocomplete="bday"></div>
+        <div class="field-row full"><label class="field-label" for="res_addr">Current Address (Street, city, state, ZIP)</label><input type="text" id="res_addr" name="current_address" autocomplete="street-address"></div>
+        <div class="field-row">
+          <span class="field-label" id="res_housing_lbl">Housing Status</span>
+          <div class="choice-list choice-inline" role="radiogroup" aria-labelledby="res_housing_lbl">
+            <div class="choice-item"><input type="radio" id="res_rent" name="housing_status" value="rent"><label for="res_rent">Rent</label></div>
+            <div class="choice-item"><input type="radio" id="res_own" name="housing_status" value="own"><label for="res_own">Own</label></div>
+          </div>
+        </div>
+        <div class="field-row"><label class="field-label" for="res_sem">Semester Sought</label><input type="text" id="res_sem" name="semester_sought"></div>
+        <div class="field-row full"><label class="field-label" for="res_app_addr">Address When Applied to University</label><input type="text" id="res_app_addr" name="application_address"></div>
+        <div class="field-row"><label class="field-label" for="res_arrived">Date Arrived in Maine</label><input type="date" id="res_arrived" name="date_arrived_maine"></div>
+        <div class="field-row"><label class="field-label" for="res_enrolled">Date Enrolled at University</label><input type="date" id="res_enrolled" name="date_enrolled"></div>
+      </div>
+    </fieldset>
+
+    <h3>Maine Residency Eligibility Guidance</h3>
+    <ul>
+      <li>An individual who has established a permanent place of abode in the State of Maine for at least 12 consecutive months (one year) prior to the first day of classes of the term for which Maine residency is sought.</li>
+      <li>An individual who has established a permanent place of abode in the State of Maine AND has spent more than 183 days in Maine during the tax year, for other than educational purposes.</li>
+      <li><strong>Permanent Place of Abode:</strong> A house, apartment, dwelling place, or other residence maintained as a household for the entire tax year (whether owned or rented), excluding seasonal camps/cottages, hotels/motels, or temporary school-year student housing.</li>
+      <li>In-state tuition is not available for anyone holding a non-immigrant visa, except under the specific non-U.S. citizen exceptions listed below.</li>
+    </ul>
+    <div class="callout">
+      <p><strong>Important Presumption:</strong> A full-time enrolled student, as defined by the University, is presumed to be in Maine for educational purposes. A residence established for attending the University does not by itself confer in-state tuition eligibility; the burden is on the student to prove Maine residence for other than educational purposes.</p>
+    </div>
+  </section>
+
+  <section id="sec-2" aria-labelledby="sec-2-h">
+    <h2 id="sec-2-h">2. Residency Classifications and Required Documentation</h2>
+
+    <fieldset>
+      <legend>A. Student Residency Status (All Three Conditions Must Apply)</legend>
+      <ul class="choice-list">
+        <li class="choice-item"><input type="checkbox" id="res_a1" name="sec_a_1"><label for="res_a1">Lived in Maine for other than educational purposes for 12 consecutive months prior to the first day of classes, or established a permanent place of abode in Maine; AND</label></li>
+        <li class="choice-item"><input type="checkbox" id="res_a2" name="sec_a_2"><label for="res_a2">Not dependent on a parent or legal guardian's tax return; AND</label></li>
+        <li class="choice-item"><input type="checkbox" id="res_a3" name="sec_a_3"><label for="res_a3">Did not receive in-state tuition at another higher education institution outside Maine immediately preceding enrollment.</label></li>
+      </ul>
+      <p class="hint"><strong>Supporting Documentation:</strong> Proof of employment for at least one year, student Maine resident tax return, and/or parent(s) Maine resident tax return.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>B. Dependent Status</legend>
+      <ul class="choice-list">
+        <li class="choice-item"><input type="checkbox" id="res_b1" name="sec_b_1"><label for="res_b1">Dependent of parent(s) and/or legally appointed guardian whose legal state of residence is Maine; OR</label></li>
+        <li class="choice-item"><input type="checkbox" id="res_b2" name="sec_b_2"><label for="res_b2">Dependent student of parent(s) legally separated, divorced, or living apart who has a parent who is a legal resident of Maine.</label></li>
+      </ul>
+      <p class="hint"><strong>Supporting Documentation:</strong> Parent(s) Maine resident tax return, legal documentation of residency, and custodial/guardianship verification.</p>
+      <div class="field-grid" style="margin-top:0.65rem;">
+        <div class="field-row"><label class="field-label" for="res_p_lname">Parent's Last Name</label><input type="text" id="res_p_lname" name="parent_last_name"></div>
+        <div class="field-row"><label class="field-label" for="res_p_fname">Parent's First Name</label><input type="text" id="res_p_fname" name="parent_first_name"></div>
+        <div class="field-row full"><label class="field-label" for="res_p_addr">Parent's Current Address (and Rent or Own)</label><input type="text" id="res_p_addr" name="parent_address"></div>
+        <div class="field-row"><label class="field-label" for="res_p_prev">Previous Addresses and Dates of Residence</label><input type="text" id="res_p_prev" name="parent_prev_addr"></div>
+        <div class="field-row"><label class="field-label" for="res_p_arr">Parent Date Arrived in Maine</label><input type="date" id="res_p_arr" name="parent_arrived_maine"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>C. Spouse or Domestic Partner Status</legend>
+      <ul class="choice-list">
+        <li class="choice-item"><input type="checkbox" id="res_c1" name="sec_c_1"><label for="res_c1">Spouse or domestic partner of a legal resident of Maine, or whose employment began at least 12 consecutive months prior to the first day of classes.</label></li>
+      </ul>
+      <p class="hint"><strong>Supporting Documentation:</strong> Legal marriage verification or notarized Affidavit of Domestic Partnership, plus Maine resident tax return or residency documentation.</p>
+      <div class="field-grid" style="margin-top:0.65rem;">
+        <div class="field-row"><label class="field-label" for="res_s_lname">Spouse / Partner Last Name</label><input type="text" id="res_s_lname" name="spouse_last_name"></div>
+        <div class="field-row"><label class="field-label" for="res_s_fname">Spouse / Partner First Name</label><input type="text" id="res_s_fname" name="spouse_first_name"></div>
+        <div class="field-row full"><label class="field-label" for="res_s_addr">Spouse / Partner Current Address (and Rent or Own)</label><input type="text" id="res_s_addr" name="spouse_address"></div>
+        <div class="field-row full"><label class="field-label" for="res_s_prev">Previous Addresses and Dates of Residence</label><input type="text" id="res_s_prev" name="spouse_prev_addr"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>D. Military Status</legend>
+      <ul class="choice-list">
+        <li class="choice-item"><input type="checkbox" id="res_d1" name="sec_d_1"><label for="res_d1">Current member or honorably discharged Veteran of the U.S. Armed Forces (documentation: DD214, GI Bill Certificate of Eligibility, Military ID card, or travel orders).</label></li>
+        <li class="choice-item"><input type="checkbox" id="res_d2" name="sec_d_2"><label for="res_d2">Dependent of an active member or honorably discharged Veteran using VA educational benefits (documentation: DD214, Certificate of Eligibility, Military ID, and legal dependent verification).</label></li>
+      </ul>
+    </fieldset>
+
+    <fieldset>
+      <legend>E. Other Considerations (Maine Employer Tuition Benefits)</legend>
+      <ul class="choice-list">
+        <li class="choice-item"><input type="checkbox" id="res_e1" name="sec_e_1"><label for="res_e1">Non-Maine resident working for a Maine employer providing tuition benefits paid directly to the institution (documentation: proof of employment including date of hire and current employment verification).</label></li>
+      </ul>
+    </fieldset>
+
+    <fieldset>
+      <legend>F. Non-U.S. Citizens</legend>
+      <ul class="choice-list">
+        <li class="choice-item"><input type="checkbox" id="res_f1" name="sec_f_1"><label for="res_f1"><strong>Non-Immigrant Visa with DHS Emergent Exception (SSR or TPS):</strong> Provide DHS or University DSO verification, identity document (passport, birth certificate with photo ID, or national ID with photo/fingerprint), date of entry (passport or Form I-94), and a statement of economic hardship with supporting documentation.</label></li>
+        <li class="choice-item"><input type="checkbox" id="res_f2" name="sec_f_2"><label for="res_f2"><strong>Permanent Resident / Conditional Permanent Resident / Applicant:</strong> Provide Green Card or Form I-485 confirmation AND verification of living in Maine for non-educational purposes for at least 12 consecutive months.</label></li>
+        <li class="choice-item"><input type="checkbox" id="res_f3" name="sec_f_3"><label for="res_f3"><strong>Refugee Resettled Directly in Maine:</strong> Provide Form I-94, Form I-485, or Form I-730 AND verification of housing and living in Maine.</label></li>
+        <li class="choice-item"><input type="checkbox" id="res_f4" name="sec_f_4"><label for="res_f4"><strong>Refugee Initially Resettled Outside Maine:</strong> Provide Form I-94, Form I-485, or Form I-730 AND verification of living in Maine for non-educational purposes for at least 12 consecutive months.</label></li>
+        <li class="choice-item"><input type="checkbox" id="res_f5" name="sec_f_5"><label for="res_f5"><strong>Asylum Seeker or Asylee:</strong> Provide Form I-94 or Form I-589 confirmation AND verification of living in Maine for non-educational purposes for at least 12 consecutive months.</label></li>
+      </ul>
+    </fieldset>
+
+    <div class="field-row">
+      <label class="field-label" for="res_statement">Optional Statement of Additional Circumstances</label>
+      <textarea id="res_statement" name="additional_circumstances" rows="4"></textarea>
+    </div>
+  </section>
+
+  <section id="sec-3" aria-labelledby="sec-3-h">
+    <h2 id="sec-3-h">3. Campus Submission Directory, Affirmation, and Signature</h2>
+    <p>Submit the completed application, optional additional circumstances statement, and all supporting documentation to your University Student Financial Services Office, which forwards materials to the Residency Review Committee (meeting at least monthly).</p>
+    <div class="table-wrap" tabindex="0">
+      <table id="tab-campuses">
+        <caption><strong>Table 1.</strong> University of Maine System Campus Student Financial Services Submission Contacts (Page 4)</caption>
+        <thead><tr><th scope="col">Institution</th><th scope="col">Submission Email</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">University of Maine (UMaine) and UMaine at Machias (UMM)</th><td><a href="mailto:um.sfs@maine.edu">um.sfs@maine.edu</a></td></tr>
+          <tr><th scope="row">University of Southern Maine (USM)</th><td><a href="mailto:usm.studentaccounts@maine.edu">usm.studentaccounts@maine.edu</a></td></tr>
+          <tr><th scope="row">University of Maine at Farmington (UMF)</th><td><a href="mailto:umfbus@maine.edu">umfbus@maine.edu</a></td></tr>
+          <tr><th scope="row">University of Maine at Fort Kent (UMFK)</th><td><a href="mailto:umfkbus@maine.edu">umfkbus@maine.edu</a></td></tr>
+          <tr><th scope="row">University of Maine at Presque Isle (UMPI)</th><td><a href="mailto:umpi-sfs@maine.edu">umpi-sfs@maine.edu</a></td></tr>
+          <tr><th scope="row">University of Maine at Augusta (UMA)</th><td><a href="mailto:studentaccounts@maine.edu">studentaccounts@maine.edu</a></td></tr>
+          <tr><th scope="row">University of Maine School of Law (LAW)</th><td><a href="mailto:mainelaw.finance@maine.edu">mainelaw.finance@maine.edu</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <fieldset>
+      <legend>Student Affirmation and Signature</legend>
+      <p>I affirm that all information and answers in this Residency Review application are complete, true, and correct to the best of my knowledge and belief. I understand that any misrepresentation, falsification, or omission may render this application void, cause denial or revocation of residency changes, and result in disciplinary review under the Student Conduct Code.</p>
+      <div class="field-grid">
+        <div class="field-row"><label class="field-label" for="res_sig">Signature of Student</label><input type="text" id="res_sig" name="student_signature"></div>
+        <div class="field-row"><label class="field-label" for="res_sig_date">Date</label><input type="date" id="res_sig_date" name="signature_date"></div>
+      </div>
+    </fieldset>
+  </section>
+
+  <section id="sec-4" aria-labelledby="sec-4-h">
+    <h2 id="sec-4-h">4. Additional Information for Non-Immigrant U.S. Visa Holders (TPS)</h2>
+    <p>For current Temporary Protected Status (TPS) designated countries and official eligibility language, consult the <a href="https://www.uscis.gov/humanitarian/temporary-protected-status">USCIS Temporary Protected Status (TPS) Portal</a>.</p>
+    <h3>TPS Eligibility and Ineligibility Bars</h3>
+    <ul>
+      <li><strong>Eligible:</strong> Nationals (or stateless habitual residents) of a TPS-designated country who file during open initial/re-registration or late initial windows and maintain Continuous Physical Presence (CPP) and Continuous Residence (CR) in the United States (disclosing any brief, casual, and innocent departures).</li>
+      <li><strong>Ineligible:</strong> Individuals convicted of any felony or 2+ misdemeanors in the U.S., inadmissible under INA section 212(a), subject to mandatory asylum bars, or failing CPP, CR, or registration requirements without good cause.</li>
+      <li><strong>Translation Certification:</strong> Any non-English document requires a complete English translation certified by a competent translator.</li>
+    </ul>
+
+    <div class="table-wrap" tabindex="0">
+      <table id="tab-tps-evidence">
+        <caption><strong>Table 2.</strong> Acceptable Identity, Nationality, Entry, and Continuous Residence Evidence for TPS Applicants (Pages 6&ndash;7)</caption>
+        <thead><tr><th scope="col">Evidence Category</th><th scope="col">Acceptable Documentation</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Primary Identity and Nationality Evidence</th><td>Copy of passport; birth certificate with photo ID; or national identity document with photograph and/or fingerprint (e.g., national ID card or naturalization certificate from Embassy/Consulate).</td></tr>
+          <tr><th scope="row">If No Primary Evidence</th><td>Affidavit documenting unsuccessful efforts to obtain primary documents, explaining why consular processes were unavailable, and affirming nationality (USCIS may conduct an interview).</td></tr>
+          <tr><th scope="row">Secondary Identity and Nationality Evidence</th><td>Nationality documents without photo/fingerprint, baptismal certificate indicating nationality, school or medical records, other immigration records, or affidavits from friends/family detailing birth date, birth place, and parental nationality. (Note: birth in a TPS country does not automatically establish nationality.)</td></tr>
+          <tr><th scope="row">Date of Entry Evidence</th><td>Copy of passport, Form I-94 Arrival/Departure Record, or Continuous Residence records.</td></tr>
+          <tr><th scope="row">Continuous Residence (CR) Evidence</th><td>Employment records, rent receipts, utility bills, company receipts/letters, U.S. school records, hospital/medical records, or attestations from church, union, or community organization officials. (See Form I-821 instructions.)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  </form>
+</main>
+<footer>
+  <p><strong>Unsigned Accessibility Working Draft:</strong> Rebuilt from the official UMS Residency Review Request Form (<code>00_ORIGINAL_SOURCE.pdf</code>, 7 pages) for human assistive-technology review.</p>
+</footer>
+</body>
+</html>

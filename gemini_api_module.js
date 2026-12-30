@@ -520,6 +520,7 @@ const createGeminiAPI = (deps) => {
         '#alloflow-quota-banner button:focus-visible { outline: 3px solid #ffffff !important; outline-offset: 2px !important; }',
         '@media (prefers-reduced-motion: reduce) { #alloflow-quota-banner, #alloflow-quota-banner * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }',
         '@media (forced-colors: active) { #alloflow-quota-banner { background: Canvas !important; color: CanvasText !important; border-bottom: 2px solid CanvasText !important; } #alloflow-quota-banner button { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } #alloflow-quota-banner button:focus-visible { outline: 3px solid Highlight !important; } }',
+        '@media print { #alloflow-quota-banner { display: none !important; } }',
         '@media screen {',
         `${RT} #alloflow-quota-banner { background: #7c1d1d !important; color: #ffffff !important; border-bottom: 2px solid #991b1b !important; }`,
         `${RT} #alloflow-quota-banner span, ${RT} #alloflow-quota-banner button { color: #ffffff !important; }`,
@@ -1689,7 +1690,7 @@ const _abortError = () => { const error = new Error('AI request cancelled.'); er
           const raw = await r.text().catch(() => '');
           _guardRequest(request);
           let data = null;
-          try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = null; }
+          try { data = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (_) { data = null; }
           return { r, raw, data };
         } finally {
           if (timer !== null) clearTimeout(timer);
@@ -1805,6 +1806,7 @@ if (typeof window !== 'undefined') {
                 '#alloflow-quota-banner button:focus-visible { outline: 3px solid #ffffff !important; outline-offset: 2px !important; }',
                 '@media (prefers-reduced-motion: reduce) { #alloflow-quota-banner, #alloflow-quota-banner * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }',
                 '@media (forced-colors: active) { #alloflow-quota-banner { background: Canvas !important; color: CanvasText !important; border-bottom: 2px solid CanvasText !important; } #alloflow-quota-banner button { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } #alloflow-quota-banner button:focus-visible { outline: 3px solid Highlight !important; } }',
+                '@media print { #alloflow-quota-banner { display: none !important; } }',
                 '@media screen {',
                 `${RT} #alloflow-quota-banner { background: #7c1d1d !important; color: #ffffff !important; border-bottom: 2px solid #991b1b !important; }`,
                 `${RT} #alloflow-quota-banner span, ${RT} #alloflow-quota-banner button { color: #ffffff !important; }`,

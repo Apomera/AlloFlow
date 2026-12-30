@@ -1,4 +1,5 @@
 import { sidebarView } from './helpers/workspace_sidebar.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { describe, it, expect } from 'vitest';
 import { loadAlloModule } from './setup.js';
 // Host files (ANTI, its mirror, App.jsx) come back with the code moved out of them (host_handlers_source.jsx,
@@ -127,7 +128,7 @@ describe('Guided Mode host wiring', () => {
     // history writes, and advance the captured step at most once.
     const effectStart = app.indexOf('const _guidedSeenHistoryIdsRef');
     expect(effectStart).toBeGreaterThan(-1);
-    const effect = app.slice(effectStart, app.indexOf('// Fluency export helpers.', effectStart));
+    const effect = app.slice(effectStart, indexOfOrThrow(app, '// Fluency export helpers.', { from: effectStart }));
     expect(effect).toContain('guidedActiveSteps[currentIndex]');
     expect(effect).toContain('const added = []');
     expect(effect).toContain('_guidedAdvanceTokenRef');
@@ -174,7 +175,7 @@ describe('Guided Mode host wiring', () => {
     // 2026-12-14: 47369aed58 gives the resume toast an English fallback through a local tt(key, fallback),
     // which still looks the key up with t(k).
     const resumeAt = header.indexOf('const startGuidedModeFromHeader = () => {');
-    const resume = header.slice(resumeAt, header.indexOf('const isDesktopBundledApp', resumeAt));
+    const resume = header.slice(resumeAt, indexOfOrThrow(header, 'const isDesktopBundledApp', { from: resumeAt }));
     expect(resume).toContain("const v = typeof t === 'function' ? t(k) : '';");
     expect(resume).toContain("addToast(tt('guided.resumed', 'Resumed your guided tutorial.'), 'success')");
     expect(header).toContain("t('toolbar.guided_mode_start_over')");
@@ -197,7 +198,7 @@ describe('Guided Mode host wiring', () => {
     // 4a3792bad9: both buttons now sit inside one `{!isLast && (<div className="allo-guided-primary-actions">…)}` row.
     const rowStart = banner.indexOf('{!isLast && (\n          <div className="allo-guided-primary-actions"');
     expect(rowStart).toBeGreaterThan(-1);
-    const row = banner.slice(rowStart, banner.indexOf('\n        )}', rowStart));
+    const row = banner.slice(rowStart, banner.indexOf('\n        )}', rowStart)); // allow-raw-slice: rowStart guarded by toBeGreaterThan(-1)
     expect(row).toContain('{stepDone && !phaseCheckpointReady && <button type="button" data-allo-primary-cta="true" disabled={guidedBusy} data-help-key="guided_next_step" onClick={continueFromStep}');
     expect(row).toContain('{!stepDone && !phaseCheckpointReady && guidedStep > 0 && <button type="button" disabled={guidedBusy} data-help-key="guided_skip_step" onClick={() => handleGuidedSkip(true)}');
     expect(banner).not.toContain('background: guidedEngaged ?');
@@ -279,7 +280,7 @@ describe('Guided Mode pause semantics', () => {
     expect(app).toContain("t('guided.progress_not_saved_exit')");
     expect(banner).toContain('requestResumeLater');
     expect(banner).toContain('pendingUnsafeExit');
-    const handler = app.slice(app.indexOf('const handleExitGuidedMode'), app.indexOf('const [showGuidedTip'));
+    const handler = sliceBetween(app, 'const handleExitGuidedMode', 'const [showGuidedTip');
     expect(handler).not.toContain('resetGuidedProgress');
     expect(handler).not.toContain('localStorage.removeItem');
   });
@@ -384,7 +385,7 @@ describe('Guided Mode controlled-journey safeguards', () => {
   it('defaults automatic advancement off, preserves explicit opt-in, and pauses on errors', () => {
     const start = app.indexOf('const [guidedAutoAdvance, setGuidedAutoAdvance] = useState(');
     expect(start).toBeGreaterThan(-1);
-    const declaration = app.slice(start, app.indexOf('\n', start));
+    const declaration = app.slice(start, app.indexOf('\n', start)); // allow-raw-slice: start guarded by toBeGreaterThan(-1)
     const initialize = localStorage => new Function('useState', 'localStorage', declaration + '\nreturn guidedAutoAdvance;')(value => [value(), () => {}], localStorage);
     for (const [stored, expected] of [[null, false], ['false', false], ['true', true], ['invalid', false]]) {
       expect(initialize({ getItem: () => stored })).toBe(expected);
@@ -448,7 +449,7 @@ describe('Guided Mode cleanup contracts', () => {
   });
 
   it('restores a temporary target tabindex after focus leaves', () => {
-    const helper = app.slice(app.indexOf('const focusGuidedTarget'), app.indexOf('const handleCompleteGuidedMode'));
+    const helper = sliceBetween(app, 'const focusGuidedTarget', 'const handleCompleteGuidedMode');
     expect(helper).toContain("const previousTabIndex = target.getAttribute('tabindex')");
     expect(helper).toContain("target.addEventListener('blur', restoreTabIndex, { once: true })");
     expect(helper).toContain("target.removeAttribute('tabindex')");

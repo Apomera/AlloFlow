@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -128,8 +129,7 @@ describe('Cybersecurity hardening (2026-12-05) — Electron Fuses, Nginx API Iso
     const fb = JSON.parse(read('desktop/web-app/firebase.json'));
     const fbf = JSON.parse(read('desktop/web-app/firebase.functions.json'));
     const headersTxt = read('_headers');
-    const appBlockStart = headersTxt.indexOf('\n/app/*\n');
-    const appBlock = headersTxt.slice(appBlockStart, headersTxt.indexOf('\n\n', appBlockStart));
+    const appBlock = sliceBetween(headersTxt, '\n/app/*\n', '\n\n');
     const edgeEnforced = appBlock.match(/^\s*Content-Security-Policy:\s*(.+)$/m)?.[1]?.trim();
     const edgeRo = appBlock.match(/^\s*Content-Security-Policy-Report-Only:\s*(.+)$/m)?.[1]?.trim();
 

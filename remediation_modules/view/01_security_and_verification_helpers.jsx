@@ -51,19 +51,19 @@ function AlloHelpDirectory({ t, idBase, intro }) {
   const titles = _helpDirectoryGroupTitles(tt);
   const headingId = (idBase || 'allo-help-directory') + '-h';
   return (
-    <section aria-labelledby={headingId} className="space-y-2 text-left">
+    <section aria-labelledby={headingId} className="space-y-2 text-start">
       <h4 id={headingId} className="text-sm font-bold text-slate-800">{tt('pdf_audit.help_directory.heading') || 'Where to get expert help'}</h4>
-      {intro !== false && <p className="text-[11px] text-slate-700 leading-relaxed">{tt('pdf_audit.help_directory.intro') || 'Automated remediation cannot finish every document. These organizations offer free guidance, accessible formats, testing with disabled users, or paid remediation.'}</p>}
+      {intro !== false && <p className="text-xs text-slate-700 leading-relaxed">{tt('pdf_audit.help_directory.intro') || 'Automated remediation cannot finish every document. These organizations offer free guidance, accessible formats, testing with disabled users, or paid remediation.'}</p>}
       <div className="grid grid-cols-1 gap-2">
         {dir.groups.map((g) => (
           <div key={g.id} className="bg-white rounded-lg border border-slate-200 p-2.5">
-            <h5 className="text-[11px] font-black text-slate-800 mb-1">{titles[g.id] || g.title}</h5>
+            <h5 className="text-xs font-black text-slate-800 mb-1">{titles[g.id] || g.title}</h5>
             <ul className="space-y-1 list-none">
               {sortByName(g.entries).map((e) => {
                 const _safeHref = _viewSafeHttpUrl(e.url);
                 const _linkLabel = e.id === 'at_programs' ? (tt('pdf_audit.help_directory.at_programs_name') || e.name) : e.name;
                 return (
-                <li key={e.id} className="text-[11px] text-slate-700 leading-snug">
+                <li key={e.id} className="text-xs text-slate-700 leading-snug">
                   {_safeHref ? (
                   <a href={_safeHref} target="_blank" rel="noopener noreferrer" className="font-bold text-indigo-800 hover:text-indigo-950 underline">
                     {_linkLabel}
@@ -80,7 +80,7 @@ function AlloHelpDirectory({ t, idBase, intro }) {
           </div>
         ))}
       </div>
-      <p className="text-[11px] text-slate-700 italic leading-relaxed">
+      <p className="text-xs text-slate-700 italic leading-relaxed">
         {tt('pdf_audit.help_directory.disclaimer') || dir.disclaimer}{' '}
         {(tt('pdf_audit.help_directory.checked') || 'Checked {date}.').replace('{date}', dir.checked)}
       </p>
@@ -1079,6 +1079,52 @@ function _pdfSafeT(tFn, key, english, params) {
   }
   return out;
 }
+// Only render ordinal positions. URLs, cell contents and nearby source text
+// are not needed here, even if an older saved result supplied extra fields.
+function _PdfSourceCheckLocations({ note, t }) {
+  const isLink = note?.kind === 'linkDestination';
+  if ((!isLink && note?.kind !== 'tableAssociation') || !Array.isArray(note.evidence)) return null;
+  const say = (id, text, params) => _pdfSafeT(t, 'pdf_audit.source_check.' + id, text, params);
+  const positive = n => Number.isSafeInteger(n) && n > 0;
+  const locations = note.evidence.slice(0, 8).filter(e => e && (isLink ? positive(e.link)
+    : positive(e.table) && positive(e.row) && positive(e.column)));
+  if (!locations.length) return null;
+  const messages = {
+    'wrong-target': say('wrong_target', 'The name leads to another destination.'),
+    'missing-target': say('missing_target', 'Check for a missing or unnamed link.'),
+    'missing-table': say('missing_table', 'The table is missing from the reading copy.'),
+    'missing-column': say('missing_column', 'Check the column heading.'),
+    'missing-row': say('missing_row', 'Check for a missing row.'),
+    'duplicate-row': say('duplicate_row', 'More than one row has this label.'),
+    'wrong-header': say('wrong_header', 'Check which headings a screen reader announces.'),
+    'changed-cell': say('changed_cell', 'The entry differs or is missing.'),
+  };
+  const total = positive(note.count) ? Math.max(note.count, locations.length) : locations.length;
+  return (
+    <details className="mt-1 rounded border border-sky-200 bg-white px-2 py-1 font-normal text-slate-900" data-source-locations={note.kind}>
+      <summary className="cursor-pointer font-bold text-indigo-900">
+        {say('locations', 'Source locations ({shown} of {total})', { shown: locations.length, total })}
+      </summary>
+      <ul className="my-1 space-y-1 list-none">
+        {locations.map((e, i) => (
+          <li key={i}>
+            <strong>
+              {positive(e.page) ? say('page', 'Page {page}', { page: e.page }) + ' · ' : ''}
+              {isLink ? say('link', 'Link {link}', { link: e.link }) :
+                say('cell', 'Table {table}, row {row}, column {column}', { table: e.table, row: e.row, column: e.column })}
+            </strong>
+            {' — '}{typeof e.reason === 'string' && Object.prototype.hasOwnProperty.call(messages, e.reason)
+              ? messages[e.reason] : say('compare', 'Compare with the original.')}
+          </li>
+        ))}
+      </ul>
+      <p>{isLink
+        ? say('links_help', 'Compare the name and address of each link with the original. Check the destination before opening it.')
+        : say('tables_help', 'Count the heading row as row 1. Read each flagged entry together with its row and column headings.')}</p>
+    </details>
+  );
+}
+
 function _PdfAuditVerificationEngineList({ coverage, engineLabel, reasons, t }) {
   const __t = (key, english, params) => _pdfSafeT(t, key, english, params);
   const value = coverage || {};
@@ -1087,7 +1133,7 @@ function _PdfAuditVerificationEngineList({ coverage, engineLabel, reasons, t }) 
   const freshness = _pdfVerificationFreshness(reasons);
   const qualifier = freshness === 'changed' ? __t('pdf_audit.ui.check_predates_the_latest_edit_run', 'Check predates the latest edit; run again.') : __t('pdf_audit.ui.not_confirmed_for_this_document_version', 'Not confirmed for this document version.');
   return (
-    <ul data-testid="pdf-verification-engine-list" className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-1 text-[11px]">
+    <ul data-testid="pdf-verification-engine-list" className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-1 text-xs">
       {[
         ['ai', 'AI', value.ai], ['axe', 'axe-core', value.axe], ['equal-access', 'Equal Access', value.equalAccess],
       ].map(([engine, name, state]) => <li key={engine} data-engine={engine}>
@@ -1104,7 +1150,7 @@ function _PdfAuditVerificationReasons({ reasons, verificationState, t }) {
   return <div data-testid="pdf-verification-explanation" className="mt-2 text-xs">
     {context.message && <p className="font-semibold">{context.message}</p>}
     {context.next && <p className="mt-1">{context.next}</p>}
-    {messages.length > 0 && <details className="mt-2"><summary className="font-bold cursor-pointer">{__t("pdf_audit.ui.why_this_status", "Why this status?")}</summary><ul className="mt-1 ml-5 list-disc space-y-1">{messages.map(message => <li key={message}>{message}</li>)}</ul></details>}
+    {messages.length > 0 && <details className="mt-2"><summary className="font-bold cursor-pointer">{__t("pdf_audit.ui.why_this_status", "Why this status?")}</summary><ul className="mt-1 ms-5 list-disc space-y-1">{messages.map(message => <li key={message}>{message}</li>)}</ul></details>}
   </div>;
 }
 
@@ -1285,7 +1331,7 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
           <h3 id="pdf-html-structure-details-heading" className="text-sm font-black text-sky-950">{__t("pdf_audit.ui.html_foundations_all_18_checks", "HTML foundations: all 18 checks")}</h3>
           <p data-testid="pdf-html-foundation-explanation" className="mt-1 text-xs leading-relaxed">{__t("pdf_audit.ui.every_foundation_is_shown_below_passed", "Every foundation is shown below. “Passed / detected” means the expected HTML pattern is present; it does not prove that its value or wording is correct. “Missing” means the pattern applies but was not detected. “Not applicable” means this document has no matching content need. This is not a WCAG score, remediation target, or exported-PDF validation result.")}</p>
           <p data-testid="pdf-html-foundation-provenance-explanation" className="mt-1 text-xs leading-relaxed">{__t("pdf_audit.ui.each_row_keeps_four_evidence_sources", "Each row keeps four evidence sources separate: the deterministic HTML detector, AI review, axe-core, and IBM Equal Access. “Not tested” is intentional when an engine’s configured rules do not cover that foundation. Safe fixes reuse meaning already present in the document; ambiguous semantics remain for review. Every applied fix is re-audited by all three verification engines.")}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-bold" data-testid="pdf-html-foundation-summary">
+          <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-bold" data-testid="pdf-html-foundation-summary">
             <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-900">{summary.passed} {__t("pdf_audit.ui.passed", "passed")}</span>
             <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-rose-900">{summary.missing} {__t("pdf_audit.ui.missing_2", "missing")}</span>
             <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-slate-800">{summary.notApplicable} {__t("pdf_audit.ui.not_applicable_2", "not applicable")}</span>
@@ -1301,7 +1347,7 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
               >
                 {allBusy ? __t("pdf_audit.ui.fixing_and_re_verifying", "Fixing and re-verifying…") : (__t("pdf_audit.ui.fix_all_safe_missing_foundations", "Fix all safe missing foundations (") + fixableItems.length + ')')}
               </button>
-              <span className="ml-2">{__t("pdf_audit.ui.one_guarded_batch_followed_by_ai", "One guarded batch, followed by AI + axe-core + Equal Access verification.")}</span>
+              <span className="ms-2">{__t("pdf_audit.ui.one_guarded_batch_followed_by_ai", "One guarded batch, followed by AI + axe-core + Equal Access verification.")}</span>
             </div>
           )}
         </div>
@@ -1309,7 +1355,7 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-md border border-sky-300 bg-white px-2 py-1 text-[11px] font-bold text-sky-900 hover:bg-sky-100 focus-visible:ring-2 focus-visible:ring-sky-500"
+            className="shrink-0 rounded-md border border-sky-300 bg-white px-2 py-1 text-xs font-bold text-sky-900 hover:bg-sky-100 focus-visible:ring-2 focus-visible:ring-sky-500"
             aria-label={__t("pdf_audit.ui.close_html_structure_details", "Close HTML structure details")}
           >{__t("pdf_audit.translate.close", "Close")}</button>
         )}
@@ -1321,7 +1367,7 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
       )}
       {items.length > 0 ? (
         <div className="mt-3 overflow-x-auto rounded-lg border border-sky-200 bg-white">
-          <table className="w-full border-collapse text-left text-[11px] leading-relaxed">
+          <table className="w-full border-collapse text-start text-xs leading-relaxed">
             <thead className="bg-sky-100/80 text-sky-950">
               <tr>
                 <th scope="col" className="px-2.5 py-2 font-black">{__t("pdf_audit.ui.foundation", "Foundation")}</th>
@@ -1358,7 +1404,7 @@ function _PdfHtmlFoundationMatrix({ foundations, imageConcern, imageDetail, onCl
                               <strong>{label}:</strong>
                               <span>
                                 <span className={'inline-block rounded-full border px-1.5 py-0.5 font-bold ' + meta.className}>{meta.label}</span>
-                                <span className="mt-0.5 block text-[10px] leading-snug text-slate-600">{entry.detail}</span>
+                                <span className="mt-0.5 block text-xs leading-snug text-slate-600">{entry.detail}</span>
                               </span>
                             </li>
                           );

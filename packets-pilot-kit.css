@@ -1,0 +1,675 @@
+/* Turnkey 6-Week District Pilot-in-a-Box (packets-pilot-kit.html)
+   Strict CSP-safe (zero inline styles), 320px reflow-safe, Forced-Colors ready. */
+.pilot-main {
+  padding: 14px 0 40px;
+}
+
+.pilot-hero,
+.pilot-section {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #cbd5e1);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+
+.pilot-hero {
+  border-top: 3px solid var(--accent, #1d4ed8);
+}
+
+.pilot-kicker {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent, #1d4ed8);
+}
+
+.pilot-hero h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+}
+
+.pilot-lead {
+  margin: 0 0 10px;
+  max-width: 78ch;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.pilot-section h2 {
+  margin: 0 0 8px;
+  font-size: 1.22rem;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+
+.pilot-preset-row,
+.pilot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pilot-preset-row {
+  gap: 6px;
+}
+
+.pilot-preset-row .pilot-size-btn {
+  min-height: 44px;
+  padding: 0.45rem 0.72rem;
+  font-size: 0.84rem;
+}
+
+.pilot-label-inline {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink, #0f172a);
+}
+
+.pilot-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  align-items: end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.pilot-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pilot-field label {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.pilot-field input {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line-strong, #64748b);
+  background: var(--surface, #ffffff);
+  color: var(--ink, #0f172a);
+  font: inherit;
+}
+
+.pilot-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pilot-kpi {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line, #cbd5e1);
+  border-top: 3px solid var(--accent, #1d4ed8);
+  background: var(--note, #f8fafc);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+
+.pilot-hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pilot-hero-cta-row .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.pilot-dual-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink, #0f172a);
+  cursor: pointer;
+}
+
+.pilot-dual-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent, #1d4ed8);
+}
+
+.pilot-kpi strong {
+  display: block;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted, #334155);
+}
+
+.pilot-kpi span {
+  display: block;
+  margin-top: 4px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink, #0f172a);
+}
+
+.pilot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.pilot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #cbd5e1);
+  border-top: 3px solid var(--accent, #1d4ed8);
+  background: var(--note, #f8fafc);
+  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.06);
+}
+
+.pilot-badge {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line-strong, #64748b);
+  background: var(--surface, #ffffff);
+  color: var(--ink, #0f172a);
+}
+
+.pilot-card h3 {
+  margin: 0;
+  font-size: 1.04rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.pilot-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted, #334155);
+  flex: 1 1 auto;
+}
+
+.pilot-status {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted, #334155);
+}
+
+.pilot-verify-box {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 2px solid var(--accent, #1d4ed8);
+  background: var(--note, #f8fafc);
+}
+
+.pilot-verify-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.pilot-verify-list li {
+  margin: 4px 0;
+}
+
+.pilot-role-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #cbd5e1);
+  background: var(--note, #f8fafc);
+}
+
+.pilot-role-btn[aria-pressed="true"],
+.pilot-tab-btn[aria-pressed="true"] {
+  background: var(--accent, #1d4ed8);
+  color: var(--on-accent, #ffffff);
+  border-color: var(--accent, #1d4ed8);
+}
+
+.pilot-role-match {
+  border: 2px solid var(--accent, #1d4ed8);
+  box-shadow: 0 0 0 1px var(--accent, #1d4ed8);
+}
+
+.pilot-role-dim {
+  opacity: 0.58;
+}
+
+.pilot-tier-strip {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong, #64748b);
+  background: var(--note, #f8fafc);
+}
+
+.pilot-tier-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pilot-tier-meta {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+}
+
+.pilot-milestones {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 0.88rem;
+}
+
+.pilot-milestones li {
+  margin: 4px 0;
+}
+
+.pilot-tco-details {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #cbd5e1);
+  background: var(--note, #f8fafc);
+}
+
+.pilot-tco-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.pilot-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pilot-field select {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line-strong, #64748b);
+  background: var(--surface, #ffffff);
+  color: var(--ink, #0f172a);
+  font: inherit;
+}
+
+.pilot-gate-banner {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--accent, #1d4ed8);
+  background: var(--accent-soft, #dbeafe);
+  color: var(--ink, #0f172a);
+  font-size: 0.94rem;
+}
+
+.pilot-migration-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.pilot-migration-panel {
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #cbd5e1);
+  background: var(--note, #f8fafc);
+}
+
+.pilot-migration-panel h3 {
+  margin: 0 0 6px;
+  font-size: 1.06rem;
+}
+
+.pilot-migration-tag {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent, #1d4ed8);
+}
+
+.pilot-migration-steps {
+  margin: 8px 0 12px;
+  padding-left: 20px;
+  font-size: 0.9rem;
+}
+
+.pilot-migration-steps li {
+  margin: 5px 0;
+}
+
+.pilot-table-wrap {
+  overflow-x: auto;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+
+.pilot-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.pilot-table th,
+.pilot-table td {
+  border: 1px solid var(--line, #cbd5e1);
+  padding: 7px 9px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pilot-table th {
+  background: var(--surface, #ffffff);
+  border-bottom: 2px solid var(--line-strong, #64748b);
+  font-weight: 700;
+}
+
+.pilot-more-menu {
+  position: relative;
+  display: inline-block;
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.pilot-more-menu[open] {
+  flex-basis: 100%;
+}
+
+.pilot-more-menu > summary {
+  list-style: none;
+  min-height: 44px;
+}
+
+.pilot-more-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pilot-more-menu > summary::after {
+  content: " ▾";
+  font-size: 0.85em;
+}
+
+.pilot-more-menu[open] > summary::after {
+  content: " ▴";
+}
+
+.pilot-more-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong, #64748b);
+  background: var(--note, #f8fafc);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.pilot-milestones-details {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line, #cbd5e1);
+  background: var(--surface, #ffffff);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.pilot-milestones-details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.88rem;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+.pilot-hero,
+.pilot-section,
+.pilot-card,
+.pilot-kpi,
+.pilot-verify-box,
+.pilot-role-bar,
+.pilot-tier-strip,
+.pilot-tco-details,
+.pilot-more-menu,
+.pilot-more-body,
+.pilot-milestones-details,
+.pilot-gate-banner,
+.pilot-migration-panel,
+.pilot-field {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.pilot-main code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.pilot-field input,
+.pilot-field select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.pilot-actions select,
+.pilot-tier-controls select {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.pilot-actions .btn,
+.pilot-preset-row .btn,
+.pilot-role-bar .btn,
+.pilot-migration-tabs .btn,
+.pilot-card .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.pilot-table-wrap {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pilot-card,
+  .pilot-kpi {
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  }
+  .pilot-card:not(.pilot-role-dim):hover,
+  .pilot-kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09);
+    border-color: var(--line-strong, #64748b);
+  }
+  .pilot-card.pilot-role-match:hover {
+    border-color: var(--accent, #1d4ed8);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12), 0 0 0 1px var(--accent, #1d4ed8);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .pilot-hero,
+  .pilot-section {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.34);
+  }
+  .pilot-card,
+  .pilot-kpi {
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+  }
+}
+
+:is(:root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark, :root[data-theme="dim"], :root[data-reading-theme="dim"]) .pilot-hero,
+:is(:root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark, :root[data-theme="dim"], :root[data-reading-theme="dim"]) .pilot-section {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.34);
+}
+
+:is(:root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark, :root[data-theme="dim"], :root[data-reading-theme="dim"]) .pilot-card,
+:is(:root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark, :root[data-theme="dim"], :root[data-reading-theme="dim"]) .pilot-kpi {
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+:is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .pilot-hero,
+:is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .pilot-section,
+:is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .pilot-card,
+:is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .pilot-kpi {
+  box-shadow: none;
+  border-top-color: var(--accent, #ffff00);
+}
+
+@media (max-width: 520px) {
+  .pilot-hero,
+  .pilot-section {
+    padding: 14px 12px;
+  }
+  .pilot-grid,
+  .pilot-kpis,
+  .pilot-inputs,
+  .pilot-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pilot-actions select,
+  .pilot-tier-controls select {
+    width: 100%;
+  }
+}
+
+@media (forced-colors: active) {
+  .pilot-hero,
+  .pilot-section,
+  .pilot-card,
+  .pilot-kpi,
+  .pilot-verify-box,
+  .pilot-role-bar,
+  .pilot-tier-strip,
+  .pilot-tco-details,
+  .pilot-more-body,
+  .pilot-milestones-details,
+  .pilot-gate-banner,
+  .pilot-migration-panel {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+  .pilot-role-btn[aria-pressed="true"],
+  .pilot-tab-btn[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+}
+
+@media print {
+  header.top,
+  footer.foot,
+  .no-print,
+  .pilot-role-bar,
+  .pilot-preset-row,
+  .pilot-actions,
+  .pilot-hero-cta-row,
+  .pilot-more-menu,
+  #pilot-more-artifacts,
+  .pilot-migration-tabs,
+  .pilot-status {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .pilot-main {
+    padding: 0;
+  }
+  .pilot-hero,
+  .pilot-section {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #64748b;
+    box-shadow: none !important;
+    margin: 10px 0;
+    padding: 12px 14px;
+  }
+  .pilot-card,
+  .pilot-kpi,
+  .pilot-gate-banner,
+  .pilot-migration-panel,
+  .pilot-tier-strip,
+  .pilot-verify-box {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border-color: #94a3b8 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pilot-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pilot-section h2,
+  .pilot-section h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .pilot-badge,
+  .pilot-table th,
+  .pilot-table td,
+  .pilot-field input,
+  .pilot-field select {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #94a3b8 !important;
+  }
+  .pilot-table-wrap {
+    overflow: visible !important;
+  }
+}

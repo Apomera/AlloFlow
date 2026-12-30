@@ -1,5 +1,6 @@
 // Phase R2 regression suite — P0/P1 semantic & STEM fidelity, fix-loop retention, and extraction.
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
@@ -26,11 +27,7 @@ beforeAll(() => {
 });
 
 function extractPureFn(name, stopMarker) {
-  const start = dpSource.indexOf(name);
-  if (start < 0) throw new Error('Could not locate ' + name);
-  const end = dpSource.indexOf(stopMarker, start);
-  if (end < 0) throw new Error('Could not locate stop marker ' + stopMarker);
-  return dpSource.slice(start, end);
+  return sliceBetween(dpSource, name, stopMarker, { file: 'doc_pipeline_source.jsx' });
 }
 
 describe('Phase R2 · P0-5 Polarity, link-anchor, ARIA, and STEM/Arabic fidelity', () => {
@@ -179,8 +176,11 @@ describe('Phase R2 · Form blanks, quote-aware chunking, multi-session merge & e
     expect(officeSrc).toContain("if (local === 'acc')");
 
     // MCP finalizeEdited calls pipeline.numericFidelityLosses with plainHtmlText + creditFolioAndLists
-    expect(driverSrc).toContain('pipeline.numericFidelityLosses(coverageSourceText, plainHtmlText, html');
-    expect(driverSrc).toContain('numericReviewRequired: numericLossValues.length > 0');
+    // (2026-12-15: a scan's source is the coverage text with its markdown stripped.)
+    expect(driverSrc).toContain('const strip = pipeline.stripScanReadingMarkup;');
+    expect(driverSrc).toContain('const numSrc = scanned ? strip(coverageSourceText) : coverageSourceText;');
+    expect(driverSrc).toContain('pipeline.numericFidelityLosses(numSrc, plainHtmlText, html');
+    expect(driverSrc).toContain('numericReviewRequired: numericCheckIncomplete || numericLossValues.length > 0');
   });
 
   it('detectFormBlanks & applyFormBlanks parse question prompts, isolate adjacent checkboxes, attach <label for>, set 24px targets, and strip placeholder markers', () => {

@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { React, ReactDOMServer, extractReactSsrStyles } from './stem_widgets_smoke_harness.js';
+
+// Support a shared install when this checkout is a nested worktree.
+export const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
 new Function('window', readFileSync('app_styles_module.js', 'utf8'))(window);
 

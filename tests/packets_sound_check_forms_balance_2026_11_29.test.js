@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const sc = require('../packet_sound_check_builder.js');
@@ -11,7 +12,7 @@ const allItems = () => forms.flatMap((f) => [1, 2, 3, 4, 5, 6, 7].flatMap((lv) =
 // The CMU Pronouncing Dictionary (general American), stress marks left out: word -> its sounds (first reading).
 const SOUNDS = {};
 for (const line of read('data/vendor/cmudict/cmudict.dict').split('\n')) {
-  const at = line.indexOf(' ');
+  const at = line.indexOf(' '); // allow-raw-slice: guarded by at > 0 on next line
   const word = at > 0 ? line.slice(0, at) : '';
   if (word && !SOUNDS[word]) SOUNDS[word] = line.slice(at + 1).replace(/#.*$/, '').trim().split(/\s+/).map((p) => p.replace(/\d/g, ''));
 }

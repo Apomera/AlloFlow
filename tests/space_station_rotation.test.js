@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 // Run the same pure functions as the flight deck, including the non-WebGL path.
 const source = readFileSync('stem_lab/stem_tool_spacestation.js', 'utf8');
-const physics = source.slice(source.indexOf('  function issSpinProduct('), source.indexOf('  function issExteriorScene('));
-const trackSource = source.slice(source.indexOf('  function issSpinTrack('), source.indexOf('  function issSpinPlot('));
+const physics = sliceBetween(source, '  function issSpinProduct(', '  function issExteriorScene(');
+const trackSource = sliceBetween(source, '  function issSpinTrack(', '  function issSpinPlot(');
 const { run, jets, advance, torque, rotate, product, turn, crossings, live, track, camera, span, minimum, direction } =
   new Function(physics + trackSource + `
     return { run: issSpinRun, jets: issSpinJets, advance: issSpinAdvance, torque: issSpinTorque,

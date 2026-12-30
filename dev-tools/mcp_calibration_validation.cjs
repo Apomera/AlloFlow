@@ -6,7 +6,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
 const { validateManifest, summarizeUnit, summarizeBrowser } = require('./remediation_validation.cjs');
-const { captureIdentity, compareIdentity } = require('./remediation_validation_identity.cjs');
+const { captureIdentity, compareIdentity, withBundleSources } = require('./remediation_validation_identity.cjs');
 const manifest = require('./mcp_calibration_validation.json');
 const ROOT = path.resolve(__dirname, '..');
 
@@ -19,10 +19,10 @@ function runCli(cli, args, env, logFile) {
   } finally { fs.closeSync(log); }
 }
 
-function executeCalibration({ reportDir, selection = manifest, run = runCli, capture = () => captureIdentity(ROOT, [...selection.unit, ...selection.browser, ...selection.identityInputs]) }) {
+function executeCalibration({ reportDir, selection = manifest, run = runCli, capture = () => captureIdentity(ROOT, [...selection.unit, ...selection.browser, ...withBundleSources(selection).identityInputs]) }) {
   fs.mkdirSync(reportDir, { recursive: true });
   const summaryFile = path.join(reportDir, 'summary.json');
-  const summary = { runId: randomUUID(), status: 'running', startedAt: new Date().toISOString(), identityScope: 'Declared manifest inputs, selected suites, tool versions and Git HEAD', identity: {}, phases: { unit: { status: 'not-started' }, browser: { status: 'not-started' } } };
+  const summary = { runId: randomUUID(), status: 'running', startedAt: new Date().toISOString(), identityScope: 'Declared inputs, MCPB sources, selected suites, tool versions and Git HEAD', identity: {}, phases: { unit: { status: 'not-started' }, browser: { status: 'not-started' } } };
   const save = () => {
     const pending = summaryFile + '.' + summary.runId + '.tmp';
     fs.writeFileSync(pending, JSON.stringify(summary, null, 2) + '\n');
@@ -90,7 +90,7 @@ function executeCalibration({ reportDir, selection = manifest, run = runCli, cap
 }
 
 function main(args = process.argv.slice(2)) {
-  if (args.length === 1 && args[0] === '--list') { validateManifest(manifest); console.log(JSON.stringify(manifest, null, 2)); return; }
+  if (args.length === 1 && args[0] === '--list') { validateManifest(manifest); console.log(JSON.stringify(withBundleSources(manifest), null, 2)); return; }
   if (args.length && (args.length !== 2 || args[0] !== '--report-dir' || !args[1])) throw new Error('Usage: mcp_calibration_validation.cjs [--list | --report-dir PATH]');
   return executeCalibration({ reportDir: path.resolve(ROOT, args[1] || 'test-results/mcp-calibration') });
 }

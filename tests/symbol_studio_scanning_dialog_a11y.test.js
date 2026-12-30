@@ -58,7 +58,10 @@ describe('Symbol Studio scanning and dialog accessibility', () => {
     expect(modal).toContain("'aria-describedby': 'ss-dialog-description'");
     expect(modal).toContain("id: 'ss-dialog-description'");
     expect(modal).toContain('focusable.indexOf(document.activeElement) === -1');
-    expect(modal).toContain("ev.stopPropagation(); onClose && onClose()");
+    expect(modal).toContain('ev.preventDefault(); ev.stopPropagation()');
+    expect(modal).toContain("if (tab === 'board' && editingCellId) closeBoardInspector()");
+    expect(modal).toContain("else if (tab === 'board' && boardPanel) openBoardTool('')");
+    expect(modal).toContain("else if (onClose) onClose()");
   });
 
   it('keeps the deploy mirror identical', () => {

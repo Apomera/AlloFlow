@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none';">
+<title>Prior Approval Form (Transfer Credit Approval) | University of Southern Maine</title>
+<style>
+  :root {
+    --navy: #003366;
+    --gold: #c69214;
+    --accent: #0f766e;
+    --surface: #f4f7fb;
+    --ink: #111827;
+    --muted: #374151;
+    --border: #475569;
+    --border-light: #cbd5e1;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 16px; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--ink); background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.58; overflow-wrap: break-word; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  nav.skip-nav { position: relative; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: var(--navy); color: #ffffff; padding: 10px 16px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  a { color: #004488; text-underline-offset: 2px; }
+  a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; border-radius: 2px; }
+  header.doc-header { border-bottom: 4px solid var(--navy); padding-bottom: 1rem; margin-bottom: 1.4rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.65rem; line-height: 1.25; color: var(--navy); margin: 0 0 0.5rem; }
+  h2 { font-size: 1.24rem; color: var(--navy); border-bottom: 2px solid var(--gold); padding-bottom: 0.25rem; margin: 1.75rem 0 0.75rem; }
+  h3 { font-size: 1.05rem; color: #1e3a5f; margin: 1.2rem 0 0.45rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 6px 16px; background: var(--surface); border: 1px solid var(--border-light); border-radius: 6px; padding: 0.8rem 1rem; font-size: 0.9rem; margin: 0.6rem 0; }
+  .meta-grid p, .meta { margin: 0.2rem 0; font-size: 0.91rem; color: var(--muted); }
+  nav.toc { background: #f8fafc; border: 1px solid var(--border-light); border-left: 4px solid var(--navy); border-radius: 6px; padding: 0.9rem 1.2rem; margin-bottom: 1.4rem; font-size: 0.91rem; }
+  nav.toc h2 { margin: 0 0 0.45rem; border: 0; padding: 0; font-size: 1rem; }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; }
+  nav.toc li { margin-bottom: 0.3rem; }
+  .callout, .form-note { background: var(--surface); border: 1px solid var(--border-light); border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.92rem; }
+  fieldset { border: 1.5px solid var(--border-light); border-radius: 6px; padding: 1rem 1.15rem; margin: 1rem 0 1.35rem; background: #ffffff; }
+  legend { font-weight: 700; color: var(--navy); padding: 0 0.4rem; font-size: 1rem; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0.85rem 1.1rem; }
+  .field-row { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.75rem; break-inside: avoid; }
+  .field-grid .field-row { margin-bottom: 0; }
+  .field-row.full { grid-column: 1 / -1; }
+  label.field-label { font-weight: 600; color: var(--ink); font-size: 0.94rem; }
+  .hint { font-size: 0.83rem; color: var(--muted); }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], textarea, select {
+    width: 100%; max-width: 100%; padding: 0.5rem 0.65rem; min-height: 2.5rem;
+    border: 1.5px solid var(--border); border-radius: 4px; background: #ffffff; color: var(--ink); font: inherit; line-height: 1.4;
+  }
+  textarea { resize: vertical; min-height: 4.5rem; }
+  .choice-list { list-style: none; padding: 0; margin: 0.4rem 0; display: flex; flex-direction: column; gap: 0.45rem; }
+  .choice-inline { flex-direction: row; flex-wrap: wrap; gap: 0.65rem 1.35rem; }
+  .choice-item { display: flex; align-items: flex-start; gap: 0.55rem; }
+  .choice-item input[type="checkbox"], .choice-item input[type="radio"] { width: 1.2rem; height: 1.2rem; margin-top: 0.2rem; flex-shrink: 0; accent-color: var(--navy); }
+  .table-wrap { position: relative; overflow-x: auto; max-width: 100%; margin: 1rem 0 1.35rem; border: 1px solid var(--border-light); border-radius: 6px; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  caption { text-align: left; font-weight: 700; color: var(--navy); background: var(--surface); padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border-light); }
+  th, td { border-bottom: 1px solid var(--border-light); border-right: 1px solid #e2e8f0; padding: 0.5rem 0.65rem; text-align: left; vertical-align: middle; }
+  th:last-child, td:last-child { border-right: 0; }
+  thead th { background: #e9eff6; color: var(--navy); font-weight: 700; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  td.center { text-align: center; }
+  td.center input[type="radio"], td.center input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: var(--navy); cursor: pointer; }
+  td input[type="text"], td input[type="number"] { min-height: 2.15rem; padding: 0.3rem 0.45rem; font-size: 0.88rem; }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin-bottom: 0.38rem; }
+  footer { margin-top: 2.25rem; padding-top: 0.9rem; border-top: 1px solid var(--border-light); font-size: 0.86rem; color: var(--muted); }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 9.5pt; }
+    nav.skip-nav, .skip-link { display: none !important; }
+    .table-wrap { overflow: visible; border: none; }
+    tr, fieldset, .callout { break-inside: avoid; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) {
+    a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid Highlight; }
+    input, textarea, fieldset, th, td { border: 1px solid CanvasText; }
+  }
+
+  fieldset { min-width: 0; max-width: 100%; }
+  .table-wrap { max-width: 100%; min-width: 0; }
+  legend { max-width: 100%; overflow-wrap: break-word; }
+  form, section, main { max-width: 100%; min-width: 0; }
+  .field-grid, .form-grid { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 560px) { .field-grid, .form-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } }
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+</nav>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Office of Registration and Scheduling Services &middot; Revised 12/10/2026</p>
+  <h1>Prior Approval Form (Transfer Credit Approval)</h1>
+  <p class="meta">2-Page Department Pre-Approval Form for External and Inter-Campus Transfer Credits &middot; <a href="00_ORIGINAL_SOURCE.pdf">Open local source PDF</a></p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-policies">1. Purpose, Policies, and Requirements</a></li>
+    <li><a href="#sec-student">2. Student Information</a></li>
+    <li><a href="#sec-ums">3. Option 1: Enrollment at USM and/or Another UMS School</a></li>
+    <li><a href="#sec-nonums">4. Option 2: Study at a Regionally Accredited Non-UMS U.S. Institution</a></li>
+    <li><a href="#sec-sigs">5. Required Signatures</a></li>
+    <li><a href="#sec-contact">6. Office of Registration and Scheduling Services Contact Information</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+  <div class="form-note" role="note" aria-label="Interactive accessible form draft notice">
+    <p><strong>Interactive Accessible HTML Form (Unsigned Draft):</strong> All fields, checkboxes, and radio groups below are native keyboard- and screen-reader-accessible controls matching the original PDF form (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Complete locally and print or save as PDF to submit per office instructions.</p>
+  </div>
+  <form aria-label="USM Prior Approval Form for Transfer Credits">
+  <section id="sec-policies" aria-labelledby="h-policies">
+    <h2 id="h-policies">1. Purpose, Policies, and Requirements</h2>
+    <p>If you need assistance with this form, please contact the Office of Registration and Scheduling Services.</p>
+    <p>This form serves to document department approval of transfer credits before you take a course at another university and to ensure your credits transfer back to the University of Southern Maine (USM) as expected. Carefully review the information below, then complete the sections that apply to you.</p>
+    <ul>
+      <li><strong>Credits in Residence Requirement:</strong> To meet USM's credits in residence requirement, all undergraduate students must earn a minimum of 30 credit hours at USM, including at least nine in their major at the 200-level or above.</li>
+      <li><strong>Financial Aid Notice:</strong> Student Financial Services does not automatically adjust a student's financial aid for recipients attending other University of Maine System (UMS) institutions. Please meet with your financial aid counselor prior to submitting this form.</li>
+      <li><strong>Study Abroad Students:</strong> If you plan on studying abroad, please fill out the Study Abroad Course Approval Form, available on the <a href="https://usm.maine.edu/office-international-programs/applications-for-study-abroad/">USM Applications for Study Abroad webpage</a>.</li>
+      <li><strong>Approved Transfer Credits:</strong> Before completing this form, you must connect with your university or faculty advisor to determine if the credits you earn outside of USM will meet major or minor requirements. To find established equivalent courses at other institutions, please refer to the <a href="https://mainestreetcs.maine.edu/psp/CSPRDG/EMPLOYEE/SA/c/UM_SA.UM_TRNSFER_GUEST.GBL?">University of Maine System Transfer Equivalency Table</a>.</li>
+      <li><strong>Required Approvals:</strong> After confirming equivalence, you will need both the dean's office and either your university or faculty advisor to sign the completed form.</li>
+      <li><strong>Official Transcript Submission:</strong> Once you have successfully completed the course with a C- or higher, it is your responsibility to request that the outside institution send an official transcript to <a href="mailto:edocs@maine.edu">edocs@maine.edu</a> in order for USM to process your transfer credits. Greater Portland Alliance of Colleges and Universities (GPACU) students do not need to submit a transcript.</li>
+    </ul>
+  </section>
+
+  <section id="sec-student" aria-labelledby="h-student">
+    <h2 id="h-student">2. Student Information</h2>
+    <fieldset>
+      <legend>Student Identification</legend>
+      <div class="field-grid">
+        <div class="field-row"><label class="field-label" for="pa_name">Student Name (Full name)</label><input type="text" id="pa_name" name="student_name" autocomplete="name"></div>
+        <div class="field-row"><label class="field-label" for="pa_dob">Date of Birth (MM/DD/YYYY)</label><input type="date" id="pa_dob" name="dob" autocomplete="bday"></div>
+        <div class="field-row"><label class="field-label" for="pa_major">Declared USM Academic Major</label><input type="text" id="pa_major" name="major"></div>
+        <div class="field-row"><label class="field-label" for="pa_id">Student ID (7 digits)</label><input type="text" id="pa_id" name="student_id" inputmode="numeric"></div>
+      </div>
+    </fieldset>
+    <p>Complete either Section 3 (UMS institution enrollment) or Section 4 (non-UMS regionally accredited U.S. institution) depending on your request.</p>
+  </section>
+
+  <section id="sec-ums" aria-labelledby="h-ums">
+    <h2 id="h-ums">3. Option 1: Enrollment at USM and/or Another UMS School</h2>
+    <p>Select each applicable University of Maine System institution for the semester requested and list the number of credits being taken:</p>
+    <div class="table-wrap" tabindex="0">
+      <table>
+        <caption><strong>Table 1.</strong> UMS Campuses and Credit-Hour Entry</caption>
+        <thead>
+          <tr><th scope="col">Select</th><th scope="col">Institution</th><th scope="col">Number of Credits</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="center"><input type="checkbox" id="pa_ums_uma" name="ums_uma"><label for="pa_ums_uma" class="sr-only">Select University of Maine at Augusta (UMA)</label></td><th scope="row">University of Maine at Augusta (UMA)</th><td><label for="pa_cred_uma" class="sr-only">Credits at University of Maine at Augusta (UMA)</label><input type="number" id="pa_cred_uma" name="credits_uma" min="0" max="24" step="0.5"></td></tr>
+          <tr><td class="center"><input type="checkbox" id="pa_ums_umf" name="ums_umf"><label for="pa_ums_umf" class="sr-only">Select University of Maine at Farmington (UMF)</label></td><th scope="row">University of Maine at Farmington (UMF)</th><td><label for="pa_cred_umf" class="sr-only">Credits at University of Maine at Farmington (UMF)</label><input type="number" id="pa_cred_umf" name="credits_umf" min="0" max="24" step="0.5"></td></tr>
+          <tr><td class="center"><input type="checkbox" id="pa_ums_umfk" name="ums_umfk"><label for="pa_ums_umfk" class="sr-only">Select University of Maine at Fort Kent (UMFK)</label></td><th scope="row">University of Maine at Fort Kent (UMFK)</th><td><label for="pa_cred_umfk" class="sr-only">Credits at University of Maine at Fort Kent (UMFK)</label><input type="number" id="pa_cred_umfk" name="credits_umfk" min="0" max="24" step="0.5"></td></tr>
+          <tr><td class="center"><input type="checkbox" id="pa_ums_umm" name="ums_umm"><label for="pa_ums_umm" class="sr-only">Select University of Maine at Machias (UMM)</label></td><th scope="row">University of Maine at Machias (UMM)</th><td><label for="pa_cred_umm" class="sr-only">Credits at University of Maine at Machias (UMM)</label><input type="number" id="pa_cred_umm" name="credits_umm" min="0" max="24" step="0.5"></td></tr>
+          <tr><td class="center"><input type="checkbox" id="pa_ums_umpi" name="ums_umpi"><label for="pa_ums_umpi" class="sr-only">Select University of Maine at Presque Isle (UMPI)</label></td><th scope="row">University of Maine at Presque Isle (UMPI)</th><td><label for="pa_cred_umpi" class="sr-only">Credits at University of Maine at Presque Isle (UMPI)</label><input type="number" id="pa_cred_umpi" name="credits_umpi" min="0" max="24" step="0.5"></td></tr>
+          <tr><td class="center"><input type="checkbox" id="pa_ums_um" name="ums_um"><label for="pa_ums_um" class="sr-only">Select University of Maine at Orono (UM)</label></td><th scope="row">University of Maine at Orono (UM)</th><td><label for="pa_cred_um" class="sr-only">Credits at University of Maine at Orono (UM)</label><input type="number" id="pa_cred_um" name="credits_um" min="0" max="24" step="0.5"></td></tr>
+          <tr><td class="center"><input type="checkbox" id="pa_ums_usm" name="ums_usm"><label for="pa_ums_usm" class="sr-only">Select University of Southern Maine (USM)</label></td><th scope="row">University of Southern Maine (USM)</th><td><label for="pa_cred_usm" class="sr-only">Credits at University of Southern Maine (USM)</label><input type="number" id="pa_cred_usm" name="credits_usm" min="0" max="24" step="0.5"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-nonums" aria-labelledby="h-nonums">
+    <h2 id="h-nonums">4. Option 2: Study at a Regionally Accredited Non-UMS U.S. Institution</h2>
+    <p>Fill out the institution details and proposed course equivalencies for any regionally accredited institution in the United States outside the University of Maine System:</p>
+    <fieldset>
+      <legend>External Institution Details</legend>
+      <div class="field-grid">
+        <div class="field-row full"><label class="field-label" for="pa_ext_inst">Institution Name (Full name of regionally accredited institution)</label><input type="text" id="pa_ext_inst" name="ext_institution"></div>
+        <div class="field-row"><label class="field-label" for="pa_ext_sem">Semester (for example, Fall 2023)</label><input type="text" id="pa_ext_sem" name="ext_semester"></div>
+        <div class="field-row"><label class="field-label" for="pa_ext_csz">Institution City, State, ZIP Code</label><input type="text" id="pa_ext_csz" name="ext_city_state_zip"></div>
+      </div>
+    </fieldset>
+
+    <div class="table-wrap" tabindex="0">
+      <table>
+        <caption><strong>Table 2.</strong> Proposed External Courses and USM Equivalents (4 Entry Rows Plus Example)</caption>
+        <thead>
+          <tr><th scope="col">Row</th><th scope="col">Institution</th><th scope="col">Course Number</th><th scope="col">Course Title</th><th scope="col">Credits</th><th scope="col">USM Equivalent (Advisor/Dean Use Only)</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Example</th><td>SMCC</td><td>ART 115</td><td>Drawing I</td><td>3</td><td>ART 151</td></tr>
+          <tr><th scope="row">Course 1</th><td><label for="pa_c1_inst" class="sr-only">Course 1 Institution</label><input type="text" id="pa_c1_inst" name="c1_inst"></td><td><label for="pa_c1_num" class="sr-only">Course 1 Number</label><input type="text" id="pa_c1_num" name="c1_num"></td><td><label for="pa_c1_title" class="sr-only">Course 1 Title</label><input type="text" id="pa_c1_title" name="c1_title"></td><td><label for="pa_c1_cred" class="sr-only">Course 1 Credits</label><input type="number" id="pa_c1_cred" name="c1_cred" min="0" max="12" step="0.5"></td><td><label for="pa_c1_eq" class="sr-only">Course 1 USM Equivalent</label><input type="text" id="pa_c1_eq" name="c1_eq"></td></tr>
+          <tr><th scope="row">Course 2</th><td><label for="pa_c2_inst" class="sr-only">Course 2 Institution</label><input type="text" id="pa_c2_inst" name="c2_inst"></td><td><label for="pa_c2_num" class="sr-only">Course 2 Number</label><input type="text" id="pa_c2_num" name="c2_num"></td><td><label for="pa_c2_title" class="sr-only">Course 2 Title</label><input type="text" id="pa_c2_title" name="c2_title"></td><td><label for="pa_c2_cred" class="sr-only">Course 2 Credits</label><input type="number" id="pa_c2_cred" name="c2_cred" min="0" max="12" step="0.5"></td><td><label for="pa_c2_eq" class="sr-only">Course 2 USM Equivalent</label><input type="text" id="pa_c2_eq" name="c2_eq"></td></tr>
+          <tr><th scope="row">Course 3</th><td><label for="pa_c3_inst" class="sr-only">Course 3 Institution</label><input type="text" id="pa_c3_inst" name="c3_inst"></td><td><label for="pa_c3_num" class="sr-only">Course 3 Number</label><input type="text" id="pa_c3_num" name="c3_num"></td><td><label for="pa_c3_title" class="sr-only">Course 3 Title</label><input type="text" id="pa_c3_title" name="c3_title"></td><td><label for="pa_c3_cred" class="sr-only">Course 3 Credits</label><input type="number" id="pa_c3_cred" name="c3_cred" min="0" max="12" step="0.5"></td><td><label for="pa_c3_eq" class="sr-only">Course 3 USM Equivalent</label><input type="text" id="pa_c3_eq" name="c3_eq"></td></tr>
+          <tr><th scope="row">Course 4</th><td><label for="pa_c4_inst" class="sr-only">Course 4 Institution</label><input type="text" id="pa_c4_inst" name="c4_inst"></td><td><label for="pa_c4_num" class="sr-only">Course 4 Number</label><input type="text" id="pa_c4_num" name="c4_num"></td><td><label for="pa_c4_title" class="sr-only">Course 4 Title</label><input type="text" id="pa_c4_title" name="c4_title"></td><td><label for="pa_c4_cred" class="sr-only">Course 4 Credits</label><input type="number" id="pa_c4_cred" name="c4_cred" min="0" max="12" step="0.5"></td><td><label for="pa_c4_eq" class="sr-only">Course 4 USM Equivalent</label><input type="text" id="pa_c4_eq" name="c4_eq"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-sigs" aria-labelledby="h-sigs">
+    <h2 id="h-sigs">5. Required Signatures</h2>
+    <fieldset>
+      <legend>Student, Advisor, and Dean / Director Approvals</legend>
+      <div class="field-grid">
+        <div class="field-row"><label class="field-label" for="pa_sig_stu">Student Signature</label><input type="text" id="pa_sig_stu" name="sig_student"></div>
+        <div class="field-row"><label class="field-label" for="pa_date_stu">Student Date</label><input type="date" id="pa_date_stu" name="date_student"></div>
+        <div class="field-row"><label class="field-label" for="pa_sig_adv">University or Faculty Advisor Signature</label><input type="text" id="pa_sig_adv" name="sig_advisor"></div>
+        <div class="field-row"><label class="field-label" for="pa_date_adv">Advisor Date</label><input type="date" id="pa_date_adv" name="date_advisor"></div>
+        <div class="field-row"><label class="field-label" for="pa_sig_dean">Dean or Director Signature</label><input type="text" id="pa_sig_dean" name="sig_dean"></div>
+        <div class="field-row"><label class="field-label" for="pa_date_dean">Dean / Director Date</label><input type="date" id="pa_date_dean" name="date_dean"></div>
+      </div>
+    </fieldset>
+    <p><em>Form revision date: Revised 12/10/2026. Form to be returned to the Office of Registration and Scheduling Services.</em></p>
+  </section>
+
+  <section id="sec-contact" aria-labelledby="h-contact">
+    <h2 id="h-contact">6. Office of Registration and Scheduling Services Contact Information</h2>
+    <p>Return completed forms or request assistance from the Office of Registration and Scheduling Services:</p>
+    <ul>
+      <li><strong>Portland Campus:</strong> 140 Luther Bonney Hall, Portland, Maine</li>
+      <li><strong>Gorham Campus:</strong> 107 Bailey Hall, Gorham, Maine</li>
+      <li><strong>Telephone:</strong> <a href="tel:+12077805230">(207) 780-5230</a></li>
+      <li><strong>Teletypewriter (TTY):</strong> <a href="tel:711">711</a></li>
+      <li><strong>Fax:</strong> <a href="tel:+12077805517">(207) 780-5517</a></li>
+      <li><strong>Email:</strong> <a href="mailto:registerusm@maine.edu">registerusm@maine.edu</a></li>
+      <li><strong>Website:</strong> <a href="https://usm.maine.edu/reg">USM Office of Registration and Scheduling Services</a></li>
+    </ul>
+  </section>
+  </form>
+</main>
+<footer>
+  <p><strong>Unsigned Accessibility Working Draft:</strong> Rebuilt from the official USM Prior Approval Form (<code>00_ORIGINAL_SOURCE.pdf</code>, 2 pages) for human assistive-technology review.</p>
+</footer>
+</body>
+</html>

@@ -461,6 +461,7 @@ async function openMaker({ voiceInit } = {}) {
       if (src === 'packets_audio_kit.js') w.eval(read('packets_audio_kit.js'));
       if (src === 'runtime_graph_host.js') w._alloInstallRuntimeGraphHost = (catalog, target) => { target.__alloCreateVerifiedWorker = () => {}; };
       if (src === 'kokoro_tts_loader.js') w._kokoroTTS = { init: voiceInit || (async () => true), speak: async () => null };
+      if (src === 'kokoro_fast_tts_loader.js') w._kokoroFastTTS = { init: voiceInit || (async () => true), speak: async () => null };
       setTimeout(() => node.onload && node.onload(), 0);
       return node;
     }
@@ -513,23 +514,31 @@ describe('6. the maker does not lose a typed passage without a warning', () => {
 });
 
 describe('7. a voice download that is blocked is said in plain words', () => {
-  it('no browser wording, no stuck progress line, and what the teacher can do instead', async () => {
+  it.each([
+    ['af_heart_fast', 'Check that this page and its voice files are available on your network.'],
+    ['af_heart', 'A school or office network may block the download (it comes from huggingface.co).'],
+  ])('no browser wording, no stuck progress line, and what the teacher can do instead with %s', async (voice, hint) => {
     let late = null;
-    const page = await openMaker({ voiceInit: async (onProgress) => { late = onProgress; onProgress({ stage: 'Downloading voice model (~88MB)', pct: 0.1 }); throw new TypeError('Failed to fetch'); } });
+    const stage = voice.endsWith('_fast') ? 'Loading Heart Fast (~2.3 MB)' : 'Downloading voice model (~88MB)';
+    const page = await openMaker({ voiceInit: async (onProgress) => { late = onProgress; onProgress({ stage, pct: 0.1 }); throw new TypeError('Failed to fetch'); } });
     try {
+      page.$('f-voice').value = voice;
+      page.$('f-voice').dispatchEvent(new page.w.Event('change', { bubbles: true }));
+      expect(page.$('f-voice').value).toBe(voice);
       page.type('f-text', 'The fox ran to the den.');
       page.$('get-voice').click();
       await until(() => page.$('voice-problem').textContent !== '', 'the problem line');
       const said = page.$('voice-problem').textContent;
       expect(said).not.toMatch(/Failed to fetch|TypeError/);
-      expect(said).toBe('The computer voice could not be downloaded here. A school or office network may block the download (it comes from huggingface.co).'
+      expect(late).toBeTypeOf('function');
+      expect(said).toBe('The computer voice could not be downloaded here. ' + hint
         + ' Nothing was changed, and your passage is still here. You can try again, or try on another network.'
         + ' You can also make the file without the computer voice: record your own voice in step 3, or save it with no recordings.'
         + ' A file with no recordings still shows the passage with the Reading tools, and if you tick "Tap a word to hear it (local device voice)" in step 4 it can read with a voice already on the student\'s device.');
       // The progress line is gone, and a late report from the download does not bring it back.
       expect(page.$('voice-making').hidden).toBe(true);
       expect(page.$('voice-line').textContent).toBe('');
-      late({ stage: 'Downloading voice model (~88MB)', pct: 0.1 });
+      late({ stage, pct: 0.1 });
       expect(page.$('voice-making').hidden).toBe(true);
       expect(page.$('voice-line').textContent).not.toContain('10 percent');
       expect(page.$('get-voice').disabled).toBe(false);
@@ -564,8 +573,8 @@ describe('8. the words on the maker page', () => {
     expect(proof).not.toMatch(/\b(sixteen|seventeen|16|17) files\b/);
     // Every file the page itself asks for at the start is named.
     const asked = Array.from(doc.querySelectorAll('link[rel="stylesheet"][href], script[src]')).map((n) => n.getAttribute('href') || n.getAttribute('src'));
-    // 2026-11-26 (Wave K): Wave 56 added packets_station_bilingual.js (15 -> 16 stylesheets + scripts).
-    expect(asked.length).toBe(16);
+    // 2026-12-21: added packets_studio_helpers.js (16 -> 17 stylesheets + scripts).
+    expect(asked.length).toBe(17);
     for (const name of asked) expect(proof).toContain(name);
     for (const name of ['packets_audio_kit.js', 'lame.min.js', 'packets_vocab_bank_en.js', 'word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js', 'packets_my_words.js']) expect(proof).toContain(name);
     // The microphone lines agree with the file's Save my recording button.

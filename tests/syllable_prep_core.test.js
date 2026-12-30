@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const core = require('../syllable_prep_core.js');
@@ -30,8 +31,8 @@ describe('English table', () => {
   });
   it('every entry keeps the letters of its word', () => {
     const text = readFileSync('syllable_table_en.js', 'utf8');
-    const start = text.indexOf('var sureText = ') + 'var sureText = '.length;
-    const sure = JSON.parse(text.slice(start, text.indexOf('";', start) + 1));
+    const start = indexOfOrThrow(text, 'var sureText = ') + 'var sureText = '.length;
+    const sure = JSON.parse(text.slice(start, indexOfOrThrow(text, '";', { from: start }) + 1));
     expect(sure.length).toBeGreaterThan(100000);
     for (const entry of sure.split(' ')) {
       const parts = entry.split('|');

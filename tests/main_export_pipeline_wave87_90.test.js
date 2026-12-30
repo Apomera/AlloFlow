@@ -16,6 +16,7 @@
 
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -261,7 +262,7 @@ describe('Wave 87: SchoolRewards CSV UTF-8 BOM & Word Sounds wsOpenKey opener is
 
   it('Word Sounds embedded printable answer-key script wsOpenKey() severs window.opener', () => {
     const wsSrc = readFileSync(resolve(ROOT, 'word_sounds_module.js'), 'utf8');
-    const idx = wsSrc.indexOf('function wsOpenKey()');
+    const idx = indexOfOrThrow(wsSrc, 'function wsOpenKey()', { file: 'word_sounds_module.js' });
     expect(idx).toBeGreaterThan(0);
     const snippet = wsSrc.slice(idx, idx + 420);
     expect(snippet).toContain('try{w.opener=null;}catch(e){}');

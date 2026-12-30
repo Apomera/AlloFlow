@@ -40,6 +40,27 @@ describe('strict repair preserves source associations in every document size', (
  }
 });
 describe('bounded accessibility additions remain useful', () => {
+ it('rejects an alias pointing at another source action, including a referenced or image-only name', async () => {
+  const actions = '<a href="https://school.example/am">Morning form</a>' +
+    '<a href="https://school.example/pm"><img alt="Evening form" src="__ALLOFLOW_DATAURL_FINAL_1__"></a>' +
+    '<span id="evening">Evening form</span>';
+  for (const attr of ['aria-label="Evening form"', 'aria-labelledby="evening"', 'aria-hidden="true"']) {
+   const input = doc(actions + prose);
+   const h = make(s => s.replace('/am">', '/am" ' + attr + '>'));
+   expect(await h.run(input), attr).toBe(input);
+   const expected = attr.includes('aria-hidden')
+    ? { reason: 'source-visibility-changed', sourceLocation: 'document' }
+    : { reason: 'link-destination-changed', sourceLocation: 'link:1' };
+   expect(h.evidence[0].candidateRejections, attr).toContainEqual(expect.objectContaining(expected));
+   expect(JSON.stringify(h.evidence)).not.toMatch(/school\.example|Evening form/);
+  }
+ });
+ it('permits a helpful accessible name for a generic link without moving its destination', async () => {
+  const input = doc('<a href="https://school.example/am">More</a><a href="https://school.example/pm">More</a>' + prose);
+  const h = make(s => s.replace('/am">', '/am" aria-label="More about the morning workshop">'));
+  expect(await h.run(input)).toContain('More about the morning workshop');
+  expect(h.evidence[0].candidateRejectionCount).toBe(0);
+ });
  it('accepts a useful alt on an image-only document', async () => {
   const input = doc('<img src="__ALLOFLOW_DATAURL_FINAL_1__" alt="">');
   const out = input.replace('alt=""', 'alt="Two seedlings compare growth: the seedling under sunlight has four leaves and an upright stem; the seedling in shade has two leaves and a bent stem."');

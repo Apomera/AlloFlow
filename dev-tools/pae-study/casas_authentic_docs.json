@@ -1,0 +1,836 @@
+{
+  "title": "Authentic Everyday Documents (CASAS STEPS Reading & Listening)",
+  "disclaimer": "Original everyday practice documents created for Portland, Maine adult learners. All names, account numbers, and phone numbers (555-01xx) are fictional sample data. Unaffiliated with CASAS.",
+  "documents": [
+    {
+      "id": "casas-doc-01",
+      "title": "Maine Pay Stub & Payroll Deductions",
+      "category": "Employment & Pay",
+      "efl": "EFL 4",
+      "docType": "stub",
+      "header": {
+        "org": "Casco Bay Linen & Hospitality Services · Portland, ME",
+        "subtitle": "Biweekly Earnings Statement (Sample Only)"
+      },
+      "fields": [
+        ["Employee Name", "Samira O. (Sample)"],
+        ["Employee ID", "EMP-0000-412"],
+        ["Pay Period", "Oct 6 – Oct 19"],
+        ["Pay Date", "Friday, Oct 24"],
+        ["Deposit Method", "Direct Deposit (Checking ****0019)"],
+        ["Gross Pay", "$1,443.00"],
+        ["Total Deductions", "$331.39"],
+        ["Net Pay (Take-Home)", "$1,111.61"]
+      ],
+      "columns": ["Line Item", "Hours / Rate", "Current Amount"],
+      "rows": [
+        ["Regular Pay", "72.0 hrs @ $18.50", "$1,332.00"],
+        ["Overtime Pay (1.5x)", "4.0 hrs @ $27.75", "$111.00"],
+        ["Federal Income Tax", "Withholding", "-$118.40"],
+        ["Maine State Income Tax", "Withholding", "-$54.60"],
+        ["Social Security (FICA)", "6.2% statutory", "-$89.47"],
+        ["Medicare Tax", "1.45% statutory", "-$20.92"],
+        ["Employee Health Plan", "Biweekly share", "-$48.00"]
+      ],
+      "footnotes": [
+        "Report any timecard or pay rate error to Payroll at (207) 555-0114 within 5 business days of the pay date."
+      ],
+      "audioScript": "Hello, this is Jordan from Casco Bay Payroll calling about your October 24 statement. Your four overtime hours from the Saturday banquet were added at the overtime rate, so your net deposit of one thousand one hundred eleven dollars and sixty-one cents will arrive Friday morning. If you want to change your health plan option for next year, please bring the open-enrollment form to the front office by Wednesday, November 5.",
+      "questions": [
+        {
+          "id": "casas-doc-01-q1",
+          "skill": "Reading",
+          "prompt": "How much money is actually deposited into Samira's checking account on October 24?",
+          "choices": [
+            "$1,443.00",
+            "$1,332.00",
+            "$1,111.61",
+            "$331.39"
+          ],
+          "answer": 2,
+          "explanation": "Net Pay (Take-Home) is $1,111.61, which is Gross Pay ($1,443.00) minus Total Deductions ($331.39)."
+        },
+        {
+          "id": "casas-doc-01-q2",
+          "skill": "Reading",
+          "prompt": "Which single deduction took the largest dollar amount out of this paycheck?",
+          "choices": [
+            "Federal Income Tax",
+            "Social Security (FICA)",
+            "Maine State Income Tax",
+            "Employee Health Plan"
+          ],
+          "answer": 0,
+          "explanation": "Federal Income Tax is -$118.40, which is larger than Social Security (-$89.47), Maine State Income Tax (-$54.60), and Health Plan (-$48.00)."
+        },
+        {
+          "id": "casas-doc-01-q3",
+          "skill": "Listening",
+          "prompt": "According to the payroll voicemail, what is the deadline to submit a health plan change form?",
+          "choices": [
+            "Friday, October 24",
+            "Within 5 business days",
+            "Saturday morning",
+            "Wednesday, November 5"
+          ],
+          "answer": 3,
+          "explanation": "Jordan explains that the open-enrollment form for next year's health plan must be brought to the front office by Wednesday, November 5."
+        }
+      ]
+    },
+    {
+      "id": "casas-doc-02",
+      "title": "Prescription Medicine Bottle Label",
+      "category": "Health & Pharmacy",
+      "efl": "EFL 2",
+      "docType": "label",
+      "header": {
+        "org": "Bayside Community Pharmacy · 402 Sample Congress St., Portland, ME",
+        "subtitle": "Prescription Medication Label · Phone: (207) 555-0182"
+      },
+      "fields": [
+        ["Rx Number", "RX-0000-819"],
+        ["Patient", "David K. (Sample)"],
+        ["Medication", "AMOXICILLIN 500 MG CAPSULES"],
+        ["Directions", "Take 1 capsule by mouth 3 times a day (every 8 hours) for 7 days."],
+        ["Quantity", "21 capsules"],
+        ["Refills Remaining", "0 refills (Doctor approval required)"],
+        ["Date Filled", "November 3"],
+        ["Discard After", "November 3 (Next Year)"]
+      ],
+      "footnotes": [
+        "IMPORTANT: Finish all 21 capsules even if you start to feel better after 2 or 3 days.",
+        "Take with a full glass of water. May be taken with food if stomach upset occurs."
+      ],
+      "audioScript": "Hello David, this is Bayside Community Pharmacy calling with a reminder about your amoxicillin prescription. Your medicine is ready at the walk-up counter today until six p.m. Please remember to space your capsules about eight hours apart—for example, at seven in the morning, three in the afternoon, and eleven at night—and call your clinic right away if you notice a skin rash.",
+      "questions": [
+        {
+          "id": "casas-doc-02-q1",
+          "skill": "Reading",
+          "prompt": "How many capsules should the patient take in one full day?",
+          "choices": [
+            "1 capsule",
+            "3 capsules",
+            "7 capsules",
+            "8 capsules"
+          ],
+          "answer": 1,
+          "explanation": "The directions state: 'Take 1 capsule by mouth 3 times a day (every 8 hours)'—that equals 3 capsules per day."
+        },
+        {
+          "id": "casas-doc-02-q2",
+          "skill": "Reading",
+          "prompt": "What should the patient do if symptoms disappear on Day 4?",
+          "choices": [
+            "Stop taking the medicine and save the rest",
+            "Take two capsules at once to finish faster",
+            "Keep taking all 21 capsules until the bottle is empty",
+            "Ask the pharmacy for an automatic refill"
+          ],
+          "answer": 2,
+          "explanation": "The label warns to finish all 21 capsules even if you start to feel better after 2 or 3 days."
+        },
+        {
+          "id": "casas-doc-02-q3",
+          "skill": "Listening",
+          "prompt": "In the pharmacy voicemail, what should David do if he develops a skin rash?",
+          "choices": [
+            "Call his clinic right away",
+            "Wait until his next refill",
+            "Take the capsule with extra food",
+            "Return the bottle before 6:00 p.m."
+          ],
+          "answer": 0,
+          "explanation": "The pharmacist instructs David to call his clinic right away if he notices a skin rash."
+        }
+      ]
+    },
+    {
+      "id": "casas-doc-03",
+      "title": "Greater Portland METRO Bus Schedule (Route 1)",
+      "category": "Transportation",
+      "efl": "EFL 3",
+      "docType": "schedule",
+      "header": {
+        "org": "Greater Portland METRO · Route 1 (Congress Street)",
+        "subtitle": "Weekday Eastbound Schedule · Serving 14 Locust St. Learning Lab"
+      },
+      "fields": [
+        ["Local Adult Fare", "$2.00 cash (exact change) or smart card"],
+        ["Reduced Fare", "$1.00 (Seniors 65+, riders with disabilities, youth)"],
+        ["Nearest Stop to PAE", "Congress St. & India St. (2-minute walk to 14 Locust St.)"],
+        ["Rider Info Line", "(207) 555-0130 · Mon–Fri 6:00 a.m. – 8:00 p.m."]
+      ],
+      "columns": ["Trip", "Portland Transp. Ctr.", "Congress & St. John", "Monument Sq.", "Congress & India (PAE)"],
+      "rows": [
+        ["Trip A", "7:15 a.m.", "7:21 a.m.", "7:32 a.m.", "7:38 a.m."],
+        ["Trip B", "7:45 a.m.", "7:51 a.m.", "8:02 a.m.", "8:08 a.m."],
+        ["Trip C", "8:15 a.m.", "8:21 a.m.", "8:32 a.m.", "8:38 a.m."],
+        ["Trip D", "8:45 a.m.", "8:51 a.m.", "9:02 a.m.", "9:08 a.m."]
+      ],
+      "footnotes": [
+        "Drivers do not carry change. Signal the driver early and pull the yellow cord one block before your stop."
+      ],
+      "audioScript": "Attention Greater Portland METRO Route 1 riders: due to street plowing near Munjoy Hill this morning, Trip C leaving the Transportation Center at eight fifteen is running ten minutes behind schedule. Also, the stop at Congress and India is temporarily moved one block west to Congress and Pearl Street until noon. Please watch your step on icy curbs.",
+      "questions": [
+        {
+          "id": "casas-doc-03-q1",
+          "skill": "Reading",
+          "prompt": "If your ESOL class at 14 Locust St. starts at 8:30 a.m., which is the latest bus from Monument Square that gets you to Congress & India before class begins?",
+          "choices": [
+            "Trip A (7:32 a.m.)",
+            "Trip B (8:02 a.m.)",
+            "Trip C (8:32 a.m.)",
+            "Trip D (9:02 a.m.)"
+          ],
+          "answer": 1,
+          "explanation": "Trip B leaves Monument Square at 8:02 a.m. and reaches Congress & India at 8:08 a.m., giving time for the 2-minute walk before 8:30 a.m. Trip C arrives at 8:38 a.m., which is late."
+        },
+        {
+          "id": "casas-doc-03-q2",
+          "skill": "Reading",
+          "prompt": "How many minutes does a normal eastbound trip take from Congress & St. John to Monument Square?",
+          "choices": [
+            "11 minutes",
+            "6 minutes",
+            "17 minutes",
+            "23 minutes"
+          ],
+          "answer": 0,
+          "explanation": "Each trip leaves Congress & St. John at :21 or :51 and arrives at Monument Square at :32 or :02, which is 11 minutes."
+        },
+        {
+          "id": "casas-doc-03-q3",
+          "skill": "Listening",
+          "prompt": "According to the transit announcement, where should riders get off for PAE before noon today?",
+          "choices": [
+            "Congress and St. John Street",
+            "Portland Transportation Center",
+            "Congress and Pearl Street",
+            "Munjoy Hill turnaround"
+          ],
+          "answer": 2,
+          "explanation": "The announcement states that the Congress and India stop is temporarily moved one block west to Congress and Pearl Street until noon."
+        }
+      ]
+    },
+    {
+      "id": "casas-doc-04",
+      "title": "Apartment Lease & Maine Security Deposit Notice",
+      "category": "Housing & Tenant Rights",
+      "efl": "EFL 5",
+      "docType": "notice",
+      "header": {
+        "org": "Fore River Residential Management · Portland, ME",
+        "subtitle": "12-Month Apartment Lease Summary & Maine Tenant Rights Notice"
+      },
+      "fields": [
+        ["Rental Unit", "125 Sample Elm St., Apt. 2B, Portland, ME"],
+        ["Lease Term", "September 1 – August 31 (12 months)"],
+        ["Monthly Rent", "$1,450.00 (due on the 1st of each month)"],
+        ["Late Fee Policy", "Grace period of 15 days; maximum late fee is 4% ($58.00) after the 16th"],
+        ["Security Deposit", "$1,450.00 (held in separate bank account)"],
+        ["Included Utilities", "Heat, hot water, cold water, and trash removal"],
+        ["Tenant Utilities", "Electricity and optional internet service"],
+        ["Maintenance Line", "(207) 555-0166 (24-hour emergency heat/water repair)"]
+      ],
+      "footnotes": [
+        "Maine Law Summary: A landlord may not charge more than 2 months' rent as a security deposit. For a written lease, the landlord must return the deposit—or send a written itemized list of damages—within 30 days after the tenancy ends. Normal wear and tear cannot be deducted."
+      ],
+      "audioScript": "Hi, this is Elena from Fore River Residential Management returning your call about moving out on August thirty-first. Please remember to schedule your walk-through inspection at least three days early and leave your forwarding address in writing with the keys so we can mail your security deposit check within thirty days. As long as the apartment is broom-clean and undamaged, normal paint scuffing is considered wear and tear and will not be charged.",
+      "questions": [
+        {
+          "id": "casas-doc-04-q1",
+          "skill": "Reading",
+          "prompt": "Under this lease and Maine law, when can the landlord charge a $58.00 late fee?",
+          "choices": [
+            "On the 2nd day of the month",
+            "After the 5th day of the month",
+            "Only if rent is paid after the 15-day grace period",
+            "Whenever the electricity bill is late"
+          ],
+          "answer": 2,
+          "explanation": "The lease notes a 15-day grace period, with the maximum 4% ($58.00) late fee applying only after the 16th."
+        },
+        {
+          "id": "casas-doc-04-q2",
+          "skill": "Reading",
+          "prompt": "Which utility bill is the tenant responsible for paying separately?",
+          "choices": [
+            "Heat",
+            "Hot water",
+            "Trash removal",
+            "Electricity"
+          ],
+          "answer": 3,
+          "explanation": "Heat, hot water, cold water, and trash removal are included in rent; the tenant pays electricity (and optional internet)."
+        },
+        {
+          "id": "casas-doc-04-q3",
+          "skill": "Listening",
+          "prompt": "What two things does Elena ask the tenant to do before returning the keys on August 31?",
+          "choices": [
+            "Repaint the walls and pay a $58 fee",
+            "Cancel the water service and mail the keys to City Hall",
+            "Sign a new 12-month lease and pay a second security deposit",
+            "Schedule a walk-through at least 3 days early and leave a written forwarding address"
+          ],
+          "answer": 3,
+          "explanation": "Elena asks the tenant to schedule a walk-through at least three days early and leave a forwarding address in writing with the keys."
+        }
+      ]
+    },
+    {
+      "id": "casas-doc-05",
+      "title": "Clinic Appointment & Telehealth Reminder",
+      "category": "Healthcare & Telehealth",
+      "efl": "EFL 3",
+      "docType": "notice",
+      "header": {
+        "org": "Greater Portland Community Health Center",
+        "subtitle": "Upcoming Video Telehealth Appointment Reminder"
+      },
+      "fields": [
+        ["Patient", "Nadia B. (Sample)"],
+        ["Provider", "Dr. Hannah Park, Family Medicine"],
+        ["Visit Type", "Video Telehealth Follow-Up (No travel needed)"],
+        ["Appointment Date", "Thursday, November 14"],
+        ["Appointment Time", "2:30 p.m."],
+        ["Online Check-In", "Log into patient portal 15 minutes early (2:15 p.m.)"],
+        ["Interpreter Service", "Free medical interpreter available (request 24+ hours ahead)"],
+        ["Clinic Phone", "(207) 555-0148 (press 2 to reschedule or request interpreter)"]
+      ],
+      "footnotes": [
+        "Please have your current medicine bottles and blood pressure log ready before the video starts.",
+        "Call at least 24 hours ahead if you must cancel or switch to an in-person clinic visit."
+      ],
+      "audioScript": "Hello Nadia, this is the care coordinator at Greater Portland Community Health Center confirming your video visit with Dr. Park on Thursday, November fourteenth at two thirty p.m. Good news—we have already confirmed a French medical interpreter who will join the video room with you at two twenty-five. If your home Wi-Fi is not working that day, you can call us by Wednesday at two thirty to switch to a phone visit or an in-person room.",
+      "questions": [
+        {
+          "id": "casas-doc-05-q1",
+          "skill": "Reading",
+          "prompt": "What time should Nadia log into the patient portal for check-in?",
+          "choices": [
+            "2:00 p.m.",
+            "2:15 p.m.",
+            "2:30 p.m.",
+            "2:45 p.m."
+          ],
+          "answer": 1,
+          "explanation": "The reminder directs patients to log in 15 minutes early, which is 2:15 p.m. for a 2:30 p.m. visit."
+        },
+        {
+          "id": "casas-doc-05-q2",
+          "skill": "Reading",
+          "prompt": "How much does a medical interpreter cost at this clinic?",
+          "choices": [
+            "It is free when requested ahead of time",
+            "$15 per appointment",
+            "$24 per hour",
+            "Interpreters are only for in-person visits"
+          ],
+          "answer": 0,
+          "explanation": "The card states: 'Free medical interpreter available (request 24+ hours ahead).'"
+        },
+        {
+          "id": "casas-doc-05-q3",
+          "skill": "Listening",
+          "prompt": "According to the care coordinator's voicemail, what can Nadia do if her home Wi-Fi stops working?",
+          "choices": [
+            "Skip the visit and pay a fine",
+            "Go to the pharmacy instead",
+            "Wait until 2:25 p.m. Thursday to call Dr. Park",
+            "Call by Wednesday at 2:30 p.m. to switch to a phone or in-person visit"
+          ],
+          "answer": 3,
+          "explanation": "The care coordinator says Nadia can call by Wednesday at 2:30 p.m. to change to a phone visit or an in-person clinic room."
+        }
+      ]
+    },
+    {
+      "id": "casas-doc-06",
+      "title": "Workplace Shift Schedule & Call-Out Policy",
+      "category": "Workplace Policies",
+      "efl": "EFL 4",
+      "docType": "schedule",
+      "header": {
+        "org": "Harborview Senior Living · Dining Services Department",
+        "subtitle": "Weekly Shift Schedule (Week of November 10)"
+      },
+      "fields": [
+        ["Department Supervisor", "Marcus D. · Duty Desk (207) 555-0191"],
+        ["Meal Break Rule", "30-minute unpaid break required on every shift over 6 consecutive hours"],
+        ["Call-Out Policy", "Must phone supervisor directly at least 2 hours before shift start"],
+        ["Shift Swap Rule", "Written supervisor approval needed at least 24 hours before swap"]
+      ],
+      "columns": ["Employee", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      "rows": [
+        ["Fatima H.", "6:30a–2:30p", "6:30a–2:30p", "OFF", "6:30a–2:30p", "6:30a–2:30p", "7:00a–12:00p"],
+        ["Carlos R.", "OFF", "11:00a–7:30p", "11:00a–7:30p", "11:00a–7:30p", "11:00a–7:30p", "11:00a–7:30p"],
+        ["Jean-Luc B.", "11:00a–7:30p", "OFF", "6:30a–2:30p", "OFF", "11:00a–7:30p", "7:00a–3:30p"]
+      ],
+      "footnotes": [
+        "Text messages alone are not accepted for same-day sick calls. If the duty desk goes to voicemail, leave your name, shift time, and callback number."
+      ],
+      "audioScript": "Hi team, this is Marcus in Dining Services. Because of the holiday family dinner on Friday night, we need one extra server from four p.m. to eight p.m. on Friday. If you are off Friday afternoon—like Fatima after her morning shift—and want four extra hours, please call the duty desk before two p.m. Thursday so I can update the posted schedule.",
+      "questions": [
+        {
+          "id": "casas-doc-06-q1",
+          "skill": "Reading",
+          "prompt": "If Carlos feels sick before his Tuesday shift, what is the latest time he should phone the supervisor?",
+          "choices": [
+            "9:00 a.m.",
+            "6:30 a.m.",
+            "10:30 a.m.",
+            "11:00 a.m."
+          ],
+          "answer": 0,
+          "explanation": "Carlos starts Tuesday at 11:00 a.m., and the policy requires calling at least 2 hours before the shift begins—by 9:00 a.m."
+        },
+        {
+          "id": "casas-doc-06-q2",
+          "skill": "Reading",
+          "prompt": "On which day does Fatima's shift NOT exceed 6 consecutive hours?",
+          "choices": [
+            "Monday",
+            "Tuesday",
+            "Friday",
+            "Saturday"
+          ],
+          "answer": 3,
+          "explanation": "Fatima's Saturday shift is 7:00 a.m. to 12:00 p.m. (5 hours), whereas her weekday shifts are 8 hours (6:30 a.m. to 2:30 p.m.)."
+        },
+        {
+          "id": "casas-doc-06-q3",
+          "skill": "Listening",
+          "prompt": "According to Marcus's announcement, what is the deadline to volunteer for the extra Friday evening shift?",
+          "choices": [
+            "Before 2:00 p.m. Thursday",
+            "Before 4:00 p.m. Friday",
+            "Before 6:30 a.m. Monday",
+            "Within 2 hours of Friday dinner"
+          ],
+          "answer": 0,
+          "explanation": "Marcus asks anyone interested in the 4:00 p.m. to 8:00 p.m. Friday shift to call the duty desk before 2:00 p.m. Thursday."
+        }
+      ]
+    },
+    {
+      "id": "casas-doc-07",
+      "title": "Electric Utility Bill & Winter Heating Rights Notice",
+      "category": "Utilities & Household Bills",
+      "efl": "EFL 5",
+      "docType": "table",
+      "header": {
+        "org": "Pine Tree Electric Delivery · Southern Maine",
+        "subtitle": "Monthly Residential Statement & Winter Consumer Rights"
+      },
+      "fields": [
+        ["Account Number", "ACCT-0000-7741"],
+        ["Service Address", "88 Sample Deering Ave., Apt. 3, Portland, ME"],
+        ["Billing Period", "October 22 – November 20 (30 days)"],
+        ["Total Amount Due", "$94.85"],
+        ["Payment Due Date", "December 18"],
+        ["Customer Support", "(207) 555-0124 · Mon–Fri 7:30 a.m. – 6:00 p.m."]
+      ],
+      "columns": ["Statement Section", "Usage / Details", "Amount"],
+      "rows": [
+        ["Previous Balance", "Bill dated Oct 21", "$112.40"],
+        ["Payment Received", "Thank you (Nov 12)", "-$112.40"],
+        ["Electricity Delivery", "340 kWh basic & delivery", "$51.25"],
+        ["Electricity Supply", "340 kWh standard offer", "$43.60"],
+        ["Current Total Due", "Due by Dec 18", "$94.85"]
+      ],
+      "footnotes": [
+        "Maine Winter Protection (Nov 15 – Apr 15): Utilities cannot disconnect residential electric service during Maine's winter period without following Maine Public Utilities Commission contact and payment-plan rules.",
+        "Need help paying heating or electric bills? Ask your local Community Action Agency about HEAP / LIHEAP energy assistance or budget billing."
+      ],
+      "audioScript": "This is an automated courtesy message from Pine Tree Electric Delivery. Winter weather is arriving in Maine, and our Equal Payment Plan lets households spread high winter bills evenly across all twelve months with no extra fee. If you ever fall behind on a bill between November fifteenth and April fifteenth, call customer support right away to set up a manageable payment arrangement and keep your service protected.",
+      "questions": [
+        {
+          "id": "casas-doc-07-q1",
+          "skill": "Reading",
+          "prompt": "Why is the carried-over balance from the previous month $0.00?",
+          "choices": [
+            "The customer did not use electricity in October",
+            "The previous balance of $112.40 was paid in full on November 12",
+            "Electricity supply was waived for winter",
+            "The utility gave a $94.85 credit"
+          ],
+          "answer": 1,
+          "explanation": "The statement shows a Previous Balance of $112.40 and a Payment Received of -$112.40 on November 12, leaving only the new $94.85 charges."
+        },
+        {
+          "id": "casas-doc-07-q2",
+          "skill": "Reading",
+          "prompt": "During which dates do Maine's winter disconnection protection rules apply?",
+          "choices": [
+            "October 22 through November 20",
+            "November 15 through April 15",
+            "December 18 through March 1",
+            "Year-round with no dates listed"
+          ],
+          "answer": 1,
+          "explanation": "The Winter Protection footnote clearly specifies November 15 through April 15."
+        },
+        {
+          "id": "casas-doc-07-q3",
+          "skill": "Listening",
+          "prompt": "What benefit of the Equal Payment Plan is described in the recorded message?",
+          "choices": [
+            "It cuts electricity rates in half",
+            "It cancels any unpaid balance after April 15",
+            "It automatically enrolls every apartment in HEAP",
+            "It spreads winter bills evenly across 12 months with no extra fee"
+          ],
+          "answer": 3,
+          "explanation": "The message explains that the Equal Payment Plan spreads high winter bills evenly across all twelve months with no extra fee."
+        }
+      ]
+    },
+    {
+      "id": "casas-doc-08",
+      "title": "Portland Public Schools Family Permission & Early-Release Notice",
+      "category": "Family & Education",
+      "efl": "EFL 3",
+      "docType": "notice",
+      "header": {
+        "org": "East End Community School · Portland Public Schools (Sample Notice)",
+        "subtitle": "Early-Release Day Reminder & Science Museum Field Trip Permission"
+      },
+      "fields": [
+        ["Early-Release Date", "Wednesday, October 23"],
+        ["Early Dismissal Time", "12:15 p.m. (Normal dismissal is 3:05 p.m.)"],
+        ["School Lunch", "Hot lunch IS served at 11:30 a.m. before dismissal"],
+        ["After-School Program", "CLOSED on early-release Wednesday"],
+        ["Field Trip Date", "Tuesday, October 29 (9:15 a.m. – 1:45 p.m.)"],
+        ["Permission Slip Due", "Friday, October 18 to homeroom teacher"],
+        ["Trip Cost", "$0.00 (Free for all students; school bag lunch available)"],
+        ["Family Liaison Desk", "(207) 555-0155 (Multilingual family support)"]
+      ],
+      "footnotes": [
+        "Students without a signed permission slip by Friday, October 18 will stay at school in another supervised classroom.",
+        "Please write an updated daytime emergency phone number on the back of the permission slip."
+      ],
+      "audioScript": "Hello East End families, this is Principal Rivera with two quick reminders. First, this Wednesday, October twenty-third is an early-release day, so school buses will drop students off two hours and fifty minutes earlier than usual, and there is no after-school care. Second, please sign and return the science museum permission slip by this Friday—even if your child plans to bring lunch from home—so they can ride the bus with their class.",
+      "questions": [
+        {
+          "id": "casas-doc-08-q1",
+          "skill": "Reading",
+          "prompt": "What time will students be dismissed on Wednesday, October 23?",
+          "choices": [
+            "11:30 a.m.",
+            "12:15 p.m.",
+            "1:45 p.m.",
+            "3:05 p.m."
+          ],
+          "answer": 1,
+          "explanation": "The notice states Early Dismissal Time is 12:15 p.m. (normal dismissal is 3:05 p.m.)."
+        },
+        {
+          "id": "casas-doc-08-q2",
+          "skill": "Reading",
+          "prompt": "What happens if a student does not turn in a signed permission slip by Friday, October 18?",
+          "choices": [
+            "The family must pay a late fee",
+            "The student is sent home early on October 29",
+            "The teacher signs the form for the parent",
+            "The student stays at school in a supervised classroom during the trip"
+          ],
+          "answer": 3,
+          "explanation": "The footnote states that students without a signed slip by Friday, October 18 will stay at school in another supervised classroom."
+        },
+        {
+          "id": "casas-doc-08-q3",
+          "skill": "Listening",
+          "prompt": "What does Principal Rivera remind families about children who bring lunch from home on the field trip?",
+          "choices": [
+            "They do not need a permission slip",
+            "They must stay in after-school care",
+            "They still need a signed permission slip by Friday to ride the bus",
+            "They should arrive at school at 11:30 a.m."
+          ],
+          "answer": 2,
+          "explanation": "Principal Rivera emphasizes returning the signed slip by Friday even if the child brings lunch from home so they can ride the trip bus."
+        }
+      ]
+    },
+    {
+      "id": "casas-doc-09",
+      "title": "Community Food Pantry & WIC Clinic Hours Card",
+      "category": "Community Resources",
+      "efl": "EFL 2",
+      "docType": "schedule",
+      "header": {
+        "org": "Portland Neighborhood Resource Hub · Sample Community Card",
+        "subtitle": "Weekly Food Pantry & WIC Family Nutrition Hours"
+      },
+      "fields": [
+        ["Location", "210 Sample Forest Ave., Ground Floor, Portland, ME"],
+        ["Bus Access", "METRO Route 2 (stops directly across the street)"],
+        ["Food Pantry Info", "No income paperwork needed for emergency pantry box; bring reusable bags"],
+        ["WIC Eligibility", "Pregnant/postpartum parents and children under age 5 (by appointment)"],
+        ["Appointment Desk", "(207) 555-0173"]
+      ],
+      "columns": ["Service", "Open Days", "Hours"],
+      "rows": [
+        ["Food Pantry (Morning)", "Tuesday & Saturday", "9:00 a.m. – 12:00 p.m."],
+        ["Food Pantry (Evening)", "Thursday", "3:00 p.m. – 6:30 p.m."],
+        ["WIC Nutrition Clinic", "Monday – Thursday", "8:30 a.m. – 4:00 p.m."],
+        ["WIC Nutrition Clinic", "Friday", "8:30 a.m. – 12:30 p.m."],
+        ["All Services", "Sunday", "CLOSED"]
+      ],
+      "footnotes": [
+        "Halal, vegetarian, and infant formula options are available—please let the check-in desk know your household needs."
+      ],
+      "audioScript": "Thank you for calling the Portland Neighborhood Resource Hub. Because of the Thanksgiving holiday next Thursday, our evening food pantry will be closed Thursday afternoon. Instead, we will hold an extra fresh-produce and grocery distribution on Wednesday from two p.m. to six p.m. WIC appointments scheduled for Friday morning will remain open as usual starting at eight thirty.",
+      "questions": [
+        {
+          "id": "casas-doc-09-q1",
+          "skill": "Reading",
+          "prompt": "If a worker finishes a job shift at 4:30 p.m. on a normal week, when can they visit the Food Pantry?",
+          "choices": [
+            "Tuesday at 5:00 p.m.",
+            "Thursday between 4:30 p.m. and 6:30 p.m.",
+            "Friday at 5:00 p.m.",
+            "Sunday afternoon"
+          ],
+          "answer": 1,
+          "explanation": "On a normal week, the Food Pantry has evening hours on Thursday from 3:00 p.m. to 6:30 p.m."
+        },
+        {
+          "id": "casas-doc-09-q2",
+          "skill": "Reading",
+          "prompt": "What are visitors asked to bring to the Food Pantry?",
+          "choices": [
+            "Reusable bags",
+            "Tax returns and pay stubs",
+            "A doctor's prescription",
+            "A $2.00 entry fee"
+          ],
+          "answer": 0,
+          "explanation": "The card states no income paperwork is needed for an emergency box and asks visitors to bring reusable bags."
+        },
+        {
+          "id": "casas-doc-09-q3",
+          "skill": "Listening",
+          "prompt": "According to the holiday recording, when is the extra food pantry distribution happening instead of Thursday?",
+          "choices": [
+            "Monday from 8:30 a.m. to 4:00 p.m.",
+            "Friday from 3:00 p.m. to 6:30 p.m.",
+            "Sunday from 9:00 a.m. to 12:00 p.m.",
+            "Wednesday from 2:00 p.m. to 6:00 p.m."
+          ],
+          "answer": 3,
+          "explanation": "The recording announces an extra Wednesday distribution from 2:00 p.m. to 6:00 p.m. because Thursday is closed for the holiday."
+        }
+      ]
+    },
+    {
+      "id": "casas-doc-10",
+      "title": "Checking Account Statement & Overdraft Fee Notice",
+      "category": "Personal Finance",
+      "efl": "EFL 5",
+      "docType": "table",
+      "header": {
+        "org": "Casco Bay Community Credit Union · Portland, ME",
+        "subtitle": "Monthly Checking Statement & Overdraft Alert (Sample)"
+      },
+      "fields": [
+        ["Member Account", "CHK-0000-4821"],
+        ["Statement Period", "October 1 – October 31"],
+        ["Beginning Balance", "$420.00"],
+        ["Ending Balance", "-$57.50 (Overdrawn)"],
+        ["Overdraft Fee Rate", "$35.00 per paid item when balance drops below $0.00"],
+        ["Member Services", "(207) 555-0109 · Ask about free text balance alerts"]
+      ],
+      "columns": ["Date", "Transaction Description", "Change", "Balance"],
+      "rows": [
+        ["Oct 1", "Beginning Balance", "—", "$420.00"],
+        ["Oct 3", "Employer Direct Deposit", "+$815.00", "$1,235.00"],
+        ["Oct 4", "Rent Check #1042", "-$950.00", "$285.00"],
+        ["Oct 12", "Hannaford Groceries (Debit)", "-$142.50", "$142.50"],
+        ["Oct 19", "Utility Auto-Pay Withdrawal", "-$165.00", "-$22.50"],
+        ["Oct 19", "Overdraft Fee Assessed", "-$35.00", "-$57.50"]
+      ],
+      "footnotes": [
+        "Tip: You may opt out of overdraft coverage on everyday debit-card purchases at no cost, or link a savings account for automatic transfer protection ($0 transfer fee)."
+      ],
+      "audioScript": "Hello, this is Priya from Casco Bay Community Credit Union calling about your October checking statement. Because this is your first overdraft in the past twelve months, we can waive the thirty-five-dollar fee if you bring your account back above zero within five business days. You can also stop by the Congress Street branch to link your savings account so future automatic bills pull from savings for free instead of triggering a fee.",
+      "questions": [
+        {
+          "id": "casas-doc-10-q1",
+          "skill": "Reading",
+          "prompt": "Which transaction caused the account balance to drop below $0.00?",
+          "choices": [
+            "Rent Check #1042 on Oct 4",
+            "Hannaford Groceries on Oct 12",
+            "Utility Auto-Pay Withdrawal on Oct 19",
+            "Employer Direct Deposit on Oct 3"
+          ],
+          "answer": 2,
+          "explanation": "After groceries on Oct 12, the balance was still $142.50. The Oct 19 Utility Auto-Pay of -$165.00 brought the balance to -$22.50."
+        },
+        {
+          "id": "casas-doc-10-q2",
+          "skill": "Reading",
+          "prompt": "Before the $35.00 overdraft fee was added, how far below zero was the account?",
+          "choices": [
+            "$22.50 below zero",
+            "$35.00 below zero",
+            "$57.50 below zero",
+            "$142.50 below zero"
+          ],
+          "answer": 0,
+          "explanation": "On Oct 19, the Utility Auto-Pay left a balance of -$22.50 before the -$35.00 fee brought it to -$57.50."
+        },
+        {
+          "id": "casas-doc-10-q3",
+          "skill": "Listening",
+          "prompt": "According to Priya's call, how can the member have the $35.00 overdraft fee waived?",
+          "choices": [
+            "Close the savings account immediately",
+            "Cancel employer direct deposit",
+            "Wait until the next monthly statement on November 30",
+            "Bring the account balance back above $0 within 5 business days"
+          ],
+          "answer": 3,
+          "explanation": "Priya explains that because it is the first overdraft in 12 months, the credit union can waive the $35 fee if the member brings the balance back above zero within five business days."
+        }
+      ]
+    },
+    {
+      "id": "casas-doc-11",
+      "title": "Healthcare & Hospitality Job Posting & Qualifications",
+      "category": "Career & Job Search",
+      "efl": "EFL 4",
+      "docType": "notice",
+      "header": {
+        "org": "Bayside Medical Center · Portland, ME",
+        "subtitle": "Job Opening: Patient Support & Hospitality Aide (Job #ME-4410)"
+      },
+      "fields": [
+        ["Schedule", "Full-Time (36 hrs/week) · 2nd Shift: 3:00 p.m. – 11:30 p.m., rotating weekends"],
+        ["Base Pay", "$19.25 per hour"],
+        ["Evening Differential", "+$1.50 per hour for all hours worked after 3:00 p.m."],
+        ["Benefits", "Medical/dental insurance after 30 days, paid time off, discounted METRO bus pass"],
+        ["Required Education", "High school diploma, HiSET/GED, OR active enrollment in adult education"],
+        ["Physical Requirement", "Able to stand/walk during shift and lift up to 40 lbs safely"],
+        ["Preferred Skills", "Bilingual (French, Portuguese, Spanish, Arabic, or Somali); CPR or Maine CNA"],
+        ["Application Deadline", "Friday, November 15 at 4:00 p.m. (Submit at HR Desk, Main Lobby)"]
+      ],
+      "footnotes": [
+        "No prior hospital experience is required—paid 2-week on-the-job training is provided for all new hires.",
+        "Questions? Call Talent Services at (207) 555-0198."
+      ],
+      "audioScript": "Hello job seekers, this is Talent Services at Bayside Medical Center. We are hosting walk-in mini-interviews for the Patient Support and Hospitality Aide position this Thursday from one p.m. to four p.m. in the Main Lobby conference room. You do not need an appointment—just bring a one-page resume or work history list and two professional or teacher references. We welcome learners currently enrolled at Portland Adult Education.",
+      "questions": [
+        {
+          "id": "casas-doc-11-q1",
+          "skill": "Reading",
+          "prompt": "Including the evening differential, what is the total hourly pay for the 2nd Shift (3:00 p.m. – 11:30 p.m.)?",
+          "choices": [
+            "$19.25 per hour",
+            "$20.25 per hour",
+            "$20.75 per hour",
+            "$21.50 per hour"
+          ],
+          "answer": 2,
+          "explanation": "Base pay is $19.25/hr plus the $1.50/hr evening differential for hours after 3:00 p.m., totaling $20.75 per hour."
+        },
+        {
+          "id": "casas-doc-11-q2",
+          "skill": "Reading",
+          "prompt": "Can someone who is still studying for their HiSET at Portland Adult Education qualify to apply?",
+          "choices": [
+            "Yes, because active enrollment in adult education meets the education requirement",
+            "No, because a 4-year college degree is mandatory",
+            "No, because 2 years of hospital experience is required",
+            "Only if they already hold a Maine CNA license"
+          ],
+          "answer": 0,
+          "explanation": "Under Required Education, the posting explicitly accepts 'High school diploma, HiSET/GED, OR active enrollment in adult education,' and Maine CNA is listed only as preferred."
+        },
+        {
+          "id": "casas-doc-11-q3",
+          "skill": "Listening",
+          "prompt": "What two items should candidates bring to the Thursday walk-in mini-interviews?",
+          "choices": [
+            "A driver's license and a METRO bus pass",
+            "A medical exam report and a uniform deposit",
+            "A signed lease and a HiSET diploma",
+            "A one-page resume or work history list and two references"
+          ],
+          "answer": 3,
+          "explanation": "The announcement asks candidates to bring a one-page resume or work history list and two professional or teacher references."
+        }
+      ]
+    },
+    {
+      "id": "casas-doc-12",
+      "title": "Workplace Safety & Chemical Label (OSHA/SDS)",
+      "category": "Workplace Safety",
+      "efl": "EFL 6",
+      "docType": "label",
+      "header": {
+        "org": "CleanCoast Commercial Sanitizer · OSHA HazCom Secondary Label",
+        "subtitle": "Signal Word: DANGER · Concentrated Surface Disinfectant (Quaternary Ammonium)"
+      },
+      "fields": [
+        ["Hazard Warning", "Causes severe skin burns and serious eye damage; harmful if swallowed"],
+        ["Incompatible Chemicals", "NEVER mix with bleach or acidic cleaners—releases toxic gas"],
+        ["Required PPE (Diluting)", "Chemical-resistant nitrile gloves and indirect-vent splash goggles"],
+        ["Dilution Ratio", "1 fluid ounce (1 oz) concentrate per 1 gallon of cool water"],
+        ["First Aid — Eyes", "Rinse continuously at eyewash station for at least 15 minutes; remove contacts if easy; seek immediate medical care"],
+        ["First Aid — Skin", "Remove contaminated clothing; flush skin with water for 15 minutes"],
+        ["Storage", "Keep tightly capped in locked supply closet away from food and heat"],
+        ["Safety Data Sheet (SDS)", "Red SDS Binder at Janitorial Closet B and Nurse Station 2"]
+      ],
+      "footnotes": [
+        "OSHA Right-to-Know: Every worker has the right to inspect the Safety Data Sheet (SDS) before using any chemical and to receive free required PPE from the employer."
+      ],
+      "audioScript": "Attention Environmental Services night shift: we have installed a new automatic dispenser in Supply Closet B for CleanCoast Sanitizer. Always press the blue button to fill spray bottles with cool water—never use hot water, because hot water causes chemical vapors that irritate lungs. If a bottle's secondary label ever peels off or becomes unreadable, do not guess what is inside; bring it straight to the shift lead for replacement.",
+      "questions": [
+        {
+          "id": "casas-doc-12-q1",
+          "skill": "Reading",
+          "prompt": "If a worker needs to prepare 3 gallons of diluted sanitizer solution, how much concentrate should they measure?",
+          "choices": [
+            "1 fluid ounce",
+            "2 fluid ounces",
+            "3 fluid ounces",
+            "15 fluid ounces"
+          ],
+          "answer": 2,
+          "explanation": "The dilution ratio is 1 fluid ounce of concentrate per 1 gallon of cool water, so 3 gallons require 3 fluid ounces."
+        },
+        {
+          "id": "casas-doc-12-q2",
+          "skill": "Reading",
+          "prompt": "What is the immediate first step if this chemical splashes into a worker's eyes?",
+          "choices": [
+            "Wait 10 minutes to see if stinging stops",
+            "Neutralize it with bleach and mild soap",
+            "Rinse continuously at an eyewash station for at least 15 minutes and get medical care",
+            "Wipe the eye with a dry towel and finish the shift"
+          ],
+          "answer": 2,
+          "explanation": "First Aid — Eyes directs rinsing continuously at an eyewash station for at least 15 minutes (removing contacts if easy) and seeking immediate medical care."
+        },
+        {
+          "id": "casas-doc-12-q3",
+          "skill": "Listening",
+          "prompt": "According to the shift briefing, why must workers NEVER use hot water with the sanitizer dispenser?",
+          "choices": [
+            "Hot water turns the blue button off",
+            "Hot water creates chemical vapors that can irritate the lungs",
+            "Hot water makes the label peel off the bottle",
+            "Hot water doubles the dilution ratio"
+          ],
+          "answer": 1,
+          "explanation": "The briefing warns never to use hot water because it causes chemical vapors that irritate the lungs."
+        }
+      ]
+    }
+  ]
+}

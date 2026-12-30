@@ -1,6 +1,7 @@
 // Setup syllable review (2026-11-08): words the dictionary and saved reviews do not know get one
 // background AlloBot guess. The review box starts with that guess; the teacher still listens and confirms.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -12,7 +13,7 @@ const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/c
 const { act, Simulate } = require(resolve('desktop/web-app/node_modules/react-dom/test-utils'));
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const source = readFileSync('word_sounds_setup_source.jsx', 'utf8');
-const between = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));
+const between = (start, end) => sliceBetween(source, start, end, { file: 'word_sounds_setup_source.jsx' });
 const core = new Function(readFileSync('word_sounds_core.js', 'utf8') + ';return createWordSoundsCore({pronunciations:{lookup:()=>[]}});')();
 const componentCode = transformSync(between('function WordSoundsSyllableCountReview(', 'function buildWordPracticeSelection('), {
   plugins: ['@babel/plugin-transform-react-jsx'], configFile: false, babelrc: false,

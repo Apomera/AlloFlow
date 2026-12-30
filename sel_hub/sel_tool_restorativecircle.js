@@ -2387,7 +2387,7 @@ window.SelHub = window.SelHub || {
           Promise.resolve().then(function() { return window.SelHub.copyText(body); }).then(function(ok) { if (ok !== false) okFn(); else errFn(); }).catch(errFn);
           return;
         }
-        var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.setAttribute('aria-label', __alloT('sel.restorativecircle.copy_buffer_aria', 'Clipboard copy buffer')); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+        var execCopy = function() { var prevFocus = document.activeElement, ta = null; try { ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.setAttribute('aria-label', __alloT('sel.restorativecircle.copy_buffer_aria', 'Clipboard copy buffer')); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); return !!document.execCommand('copy'); } catch (_) { return false; } finally { if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} } if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} } } };
         var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
         if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
           Promise.resolve().then(function() { return window.alloCopyText(body); }).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }).catch(fallbackFn);
@@ -2705,7 +2705,11 @@ window.SelHub = window.SelHub || {
         var roleLabels = { accountability: 'Taking accountability', listening: 'Reflective listening', facilitator: 'Circle keeper' };
         var res = _rcLoc.coachResult;
         return h('section', { 'data-rc-coach': 'true', 'aria-labelledby': 'rc-coach-title', style: _rcBenchCard },
-          h('h4', { id: 'rc-coach-title', style: { margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: _rcBenchFg } }, 'Offline Restorative Phrasing & Repair Coach'),
+          h('details', { 'data-rc-coach-details': 'true' },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: _rcBenchFg } },
+              h('h4', { id: 'rc-coach-title', style: { display: 'inline', margin: 0, fontSize: 16, fontWeight: 800, color: _rcBenchFg } }, 'Offline Restorative Phrasing & Repair Coach')
+            ),
+            h('div', { style: { marginTop: 8 } },
           h('p', { style: { margin: '0 0 12px', fontSize: 13, color: _rcBenchMuted } }, 'Test what you plan to say in a repair conversation. Runs completely offline with built-in restorative phrasing checks and safety screening.'),
           h('div', { role: 'group', 'aria-label': __alloT('sel.restorativecircle.coach_role_group_aria', 'Choose restorative conversation role'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
             _RC_ENGINE.coachRoles.map(function(rk) {
@@ -2780,6 +2784,8 @@ window.SelHub = window.SelHub || {
                   res.adultLine ? h('p', { style: { margin: 0 } }, res.adultLine) : null
                 )
           ) : null
+          )
+          )
         );
       };
 
@@ -2789,9 +2795,6 @@ window.SelHub = window.SelHub || {
         // ── Header ──
         h('div', { className: 'flex items-center justify-between' },
           h('div', { className: 'flex items-center gap-3' },
-            h('button', Object.assign({ type: 'button', 'aria-label': 'Back to SEL tools', className: 'p-2 rounded-full hover:bg-amber-100 text-amber-800 transition-colors inline-flex items-center justify-center', style: { minWidth: 44, minHeight: 44 } }, ctx.a11yClick(function() { ctx.setSelHubTool(null); })),
-              h(ArrowLeft, { size: 20 })
-            ),
             h('div', null,
               h('h2', { className: 'text-xl font-black text-slate-100' }, '\uD83E\uDEB6 Restorative Circle'),
               h('p', { className: 'text-xs text-slate-300' }, 'Community building, repair, and the wisdom of sitting in circle')

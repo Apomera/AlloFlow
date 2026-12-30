@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -32,7 +33,7 @@ describe('Blueprint generation-matrix review UI', () => {
     for (const handler of ['const handleTypeChange = (index, newType) => {', 'const handleDirectiveChange = (index, newText) => {']) {
       const at = source.indexOf(handler);
       expect(at, handler).toBeGreaterThan(-1);
-      const body = source.slice(at, source.indexOf('syncChanges(newItems);', at));
+      const body = source.slice(at, indexOfOrThrow(source, 'syncChanges(newItems);', { from: at }));
       for (const reset of ['generationVariants: [],', 'generationIdentity: null,', 'generationAction: null,', 'explicitVariantKey: null,', 'variantKeyDerived: false,']) {
         expect(body, handler + ' ' + reset).toContain(reset);
       }

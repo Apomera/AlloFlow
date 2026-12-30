@@ -1,4 +1,5 @@
 import { withLiveRouting } from './helpers/live_session_routing.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { mailboxLiveSource } from './helpers/mailbox_live.js';
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 import fs from 'fs';
@@ -32,7 +33,7 @@ describe('Fast Wins Batch (Fixes 1-6)', () => {
   it('1. Symbol Runner and Fluency Maze trigger __alloLazyMathFluency and subscribe to module load across hosts & sidebar', () => {
     const map = fs.readFileSync(path.join(ROOT, 'view_lesson_map_source.jsx'), 'utf8');
     expect(map).toContain("onLaunchFluencyMaze: () => launchFluency('math-fluency-maze'");
-    expect(map.slice(map.indexOf('function launchFluency('), map.indexOf('openFluencyItem({'))).toContain('window.__alloLazyMathFluency?.()');
+    expect(sliceBetween(map, 'function launchFluency(', 'openFluencyItem({')).toContain('window.__alloLazyMathFluency?.()');
     const sidebar = fs.readFileSync(path.join(ROOT, 'view_sidebar_panels_source.jsx'), 'utf8');
     expect(sidebar).toMatch(/const launchMaze = \(\) => \{\s*try \{ window\.__alloLazyMathFluency\?\.\(\); \}/);
     expect(sidebar).toMatch(/const openSymbolRunner = \(\) => \{\s*try \{ window\.__alloLazyMathFluency\?\.\(\); \}/);
@@ -95,15 +96,25 @@ describe('Fast Wins Batch (Fixes 1-6)', () => {
       };
       await act(async () => { root.render(React.createElement(FabStack, props)); });
       // 2026-12-08: no loose "›" beside the launcher; tucking lives in the open panel.
+      // Student mode defaults to docked on the right edge so the launcher stays out of the way.
       expect(host.querySelector('[data-fab-collapse-btn]')).toBeNull();
-      expect(host.querySelector('[data-fab-edge-tab="false"]')).toBeTruthy();
+      expect(host.querySelector('[data-fab-edge-tab="true"]')).toBeTruthy();
+      expect(host.querySelector('[data-fab-docked="true"]')).toBeTruthy();
       expect(host.querySelector('.alloflow-student-tools-launcher').parentElement.querySelectorAll('button').length).toBe(1);
 
       await act(async () => { root.render(React.createElement(FabStack, { ...props, isFabExpanded: true })); });
       const dockToggle = host.querySelector('[data-fab-dock-toggle="true"]');
       expect(dockToggle).toBeTruthy();
-      expect(dockToggle.getAttribute('aria-pressed')).toBe('false');
+      expect(dockToggle.getAttribute('aria-pressed')).toBe('true');
       await act(async () => { dockToggle.click(); });
+      expect(localStorage.getItem('alloflow_tools_tab_collapsed')).toBe('0');
+
+      await act(async () => { root.render(React.createElement(FabStack, props)); });
+      expect(host.querySelector('[data-fab-edge-tab="false"]')).toBeTruthy();
+      expect(host.querySelector('[data-fab-docked="false"]')).toBeTruthy();
+
+      await act(async () => { root.render(React.createElement(FabStack, { ...props, isFabExpanded: true })); });
+      await act(async () => { host.querySelector('[data-fab-dock-toggle="true"]').click(); });
       expect(localStorage.getItem('alloflow_tools_tab_collapsed')).toBe('1');
 
       await act(async () => { root.render(React.createElement(FabStack, props)); });

@@ -21,13 +21,13 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(async () => { await browser?.close(); }, 60_000);
 
-async function open(flashcard, enlarged) {
+async function open(flashcard, enlarged, student = false) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
   await page.setContent('<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body><main id="root" data-allo-anno-host="true" class="p-4"></main></body></html>');
   await page.addStyleTag({ content: css });
   await page.addScriptTag({ content: runtime });
-  for (const file of ['app_styles_module.js', 'glossary_helpers_module.js', 'view_glossary_module.js']) await page.addScriptTag({ content: readFileSync(file, 'utf8') });
-  await page.evaluate(({ fixture, translations, flashcard, enlarged }) => {
+  for (const file of ['app_styles_module.js', 'glossary_helpers_module.js', process.env.GLOSSARY_VIEW_MODULE || 'view_glossary_module.js']) await page.addScriptTag({ content: readFileSync(file, 'utf8') });
+  await page.evaluate(({ fixture, translations, flashcard, enlarged, student }) => {
     const props = new Function('return ' + fixture)()();
     const data = [{ ...props.generatedContent.data[0], image: '', contextSentence: 'The leaf captures sunlight. '.repeat(12) + 'https://example.test/' + 'longpath'.repeat(20) },
       { entryId: 'arabic', term: 'ورقة', termLanguage: 'Arabic', definitionLanguage: 'Arabic', def: 'جزء من النبات يلتقط ضوء الشمس.', contextSentence: 'تمتص ورقة النبات ضوء الشمس لتنمو. '.repeat(12), contextSentenceLanguage: 'Arabic' }];
@@ -35,13 +35,15 @@ async function open(flashcard, enlarged) {
     props.filteredGlossaryData = data.map((item, index) => ({ ...item, _originalIdx: index }));
     props.displayLanguages = []; props.selectedLanguages = [];
     props.handleExportGlossaryFile = () => {};
+    if (student) { props.isTeacherMode = false; props.setGlossarySort = () => {}; }
     props.isInteractiveFlashcards = flashcard; props.isFlashcardFlipped = true;
     props.t = key => { const value = key.split('.').reduce((obj, part) => obj && obj[part], translations); return typeof value === 'string' ? value : key; };
     window.createRoot(document.getElementById('root')).render(React.createElement(React.Fragment, null,
       React.createElement(window.AlloModules.AppStyles.AppStyles, { baseFontSize: enlarged ? 32 : 16, lineHeight: enlarged ? 2 : 1.5, letterSpacing: enlarged ? 0.08 : 0 }),
       React.createElement(window.AlloModules.GlossaryView, props)));
-  }, { fixture: glossaryMediaProps.toString(), translations: JSON.parse(readFileSync('ui_strings.js', 'utf8')), flashcard, enlarged });
+  }, { fixture: glossaryMediaProps.toString(), translations: JSON.parse(readFileSync('ui_strings.js', 'utf8')), flashcard, enlarged, student });
   await page.locator(flashcard ? '[data-flashcard-meaning]' : '[data-glossary-meaning]').first().waitFor();
+  if (student) return page;
   const surface = flashcard ? page.locator('[role=dialog]') : page.locator('[data-glossary-toolbar]');
   const toggle = surface.getByLabel('Show source sentences', { exact: true });
   expect(await toggle.isChecked()).toBe(false);
@@ -53,6 +55,38 @@ async function open(flashcard, enlarged) {
 }
 
 describe('glossary source quote layout in the browser', () => {
+  it.each([false, true])('fits the student search and selected sort in a narrow reading pane, enlarged = %s', async enlarged => {
+    const page = await open(false, enlarged, true);
+    try {
+      // Reproduce the space inside a phone's resource card, independent of the viewport.
+      const bar = page.locator('[data-glossary-toolbar]');
+      for (const [width, pane, dir] of [[390, 332, 'ltr'], [320, 262, 'ltr'], [844, 320, 'rtl']]) {
+        await page.setViewportSize({ width, height: 850 });
+        await bar.evaluate((el, [w, d]) => { el.style.width = w + 'px'; el.dir = d; }, [pane, dir]);
+        const fit = await bar.evaluate(el => {
+          const field = el.querySelector('input[type="search"]'), sort = el.querySelector('[data-glossary-sort] select');
+          const practice = el.querySelector('[data-glossary-tools-toggle]');
+          const fits = (control, label, arrow) => {
+            const cs = getComputedStyle(control), context = document.createElement('canvas').getContext('2d');
+            context.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+            const width = context.measureText(label).width + (parseFloat(cs.letterSpacing) || 0) * label.length;
+            return control.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - arrow >= width;
+          };
+          const controls = [field, sort, practice];
+          return { search: fits(field, field.placeholder, 0), sort: fits(sort, sort.selectedOptions[0].text, 20),
+            fitsPane: el.scrollWidth <= el.clientWidth + 1, touch: controls.every(node => node.offsetHeight >= 44) };
+        });
+        expect(fit, [width, pane, dir].join('/')).toEqual({ search: true, sort: true, fitsPane: true, touch: true });
+      }
+      await bar.getByRole('searchbox').focus();
+      await page.keyboard.press('Tab');
+      await expect.poll(() => bar.locator('select:focus').count()).toBe(1);
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      expect(await bar.locator('[data-glossary-tools-toggle]').getAttribute('aria-expanded')).toBe('true');
+    } finally { await page.close(); }
+  }, 45_000);
+
   it.each([false, true])('keeps long quotes inside centered word-list columns with enlarged reading settings = %s', async enlarged => {
     const page = await open(false, enlarged);
     try {

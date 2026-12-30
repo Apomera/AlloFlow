@@ -19,6 +19,7 @@ function createWorksheetLessons(math,skills,api){
  // Inverse forms may be useful in review, but a related reviewed equation
  // should not supply the answer to an exit problem when another fact fits.
  function family(c){
+  if(c.nonWhole||(c.n!==undefined&&(typeof c.n!=='number'||c.n<0)))return c.id+'/'+c.a+'/'+c.b;
   const m=c.math?.match(/^(\d+|□) ([+×−÷]) (\d+|□) = (\d+|□)$/);
   let a,b,op;
   if(m){

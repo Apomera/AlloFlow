@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { describe, it, expect, vi, afterEach } from 'vitest';
@@ -6,13 +7,9 @@ import { React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
 const require = createRequire(import.meta.url);
 const { act } = require(resolve('desktop/web-app/node_modules/react-dom/test-utils'));
 const source = readFileSync('view_history_panel_source.jsx', 'utf8');
-const start = source.indexOf('// HISTORY_DISPLAY_FORMAT_START'), end = source.indexOf('// HISTORY_DISPLAY_FORMAT_END', start);
-if (start < 0 || end < 0) throw Error('History display helpers missing');
-// The display helpers read saved rows through the component's own getSafeArtifactField, defined just above the
-// marked block: run the real definition with them.
-const fieldStart = source.indexOf('  const getSafeArtifactField = (item, field) => {'), fieldEnd = source.indexOf('  const getSafeArraySnapshot = ', fieldStart);
-if (fieldStart < 0 || fieldEnd < 0) throw Error('History getSafeArtifactField helper missing');
-const block = source.slice(fieldStart, fieldEnd) + source.slice(start, end);
+const block =
+  sliceBetween(source, '  const getSafeArtifactField = (item, field) => {', '  const getSafeArraySnapshot = ', { file: 'view_history_panel_source.jsx', label: 'getSafeArtifactField' }) +
+  sliceBetween(source, '// HISTORY_DISPLAY_FORMAT_START', '// HISTORY_DISPLAY_FORMAT_END', { file: 'view_history_panel_source.jsx', label: 'HISTORY_DISPLAY_FORMAT' });
 function display(getDefaultTitle = type => type, intl = Intl) {
   return Function('getDefaultTitle', 'Intl', block + '\nreturn { getSafeRowDate, formatHistoryDate, getResourceTypeLabel, getHistoryDisplayTitle, getHistoryDisplayMeta };')(getDefaultTitle, intl);
 }

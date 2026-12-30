@@ -49,10 +49,14 @@ test('drops pointer-only controls when printing but keeps the readings', async (
   expect(before).toBeGreaterThan(0);
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
   await page.waitForTimeout(200);
-  const opened = await page.evaluate(() => [...document.querySelectorAll('.allo-tree-lab details')].map(d => {
-    const body = [...d.children].find(c => c.tagName !== 'SUMMARY') as HTMLElement;
-    return { open: (d as HTMLDetailsElement).open, h: body ? Math.round(body.getBoundingClientRect().height) : 0 };
-  }));
+  const opened = await page.evaluate(() => [...document.querySelectorAll('.allo-tree-lab details')]
+    // Exclude disclosures inside pointer-only controls hidden in @media print (e.g. .allo-tree-camera-controls).
+    .filter(d => d.getClientRects().length > 0)
+    .map(d => {
+      const body = [...d.children].find(c => c.tagName !== 'SUMMARY') as HTMLElement;
+      return { open: (d as HTMLDetailsElement).open, h: body ? Math.round(body.getBoundingClientRect().height) : 0 };
+    }));
+  expect(opened.length).toBeGreaterThan(0);
   expect(opened.every(d => d.open)).toBe(true);
   expect(opened.every(d => d.h > 0)).toBe(true);
   // Afterwards the page goes back to how the learner left it.

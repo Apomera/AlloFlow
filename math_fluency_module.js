@@ -96,10 +96,17 @@
       '.mf-wide-sheet .mf-teacher-report-actions button, .mf-wide-sheet .mf-teacher-report-chips button { font-size: 13px; padding: 8px 12px; min-height: 36px; }',
       '.mf-wide-sheet .mf-teacher-report-targets, .mf-wide-sheet .mf-teacher-report-maze { font-size: 13px; }',
       '.mf-wide-sheet .mf-metric-card > div:first-of-type { white-space: nowrap; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-mf-learner-bar="true"] { background-color: #1e293b !important; border-color: #475569 !important; color: #f8fafc !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-mf-learner-bar="true"] #mf-learner-name { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-mf-learner-bar="true"] [role="status"] { color: #cbd5e1 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-mf-learner-bar="true"] { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-mf-learner-bar="true"] #mf-learner-name { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-mf-learner-bar="true"] [role="status"] { color: #ffffff !important; }',
       // The results sheet was laid out for a 400px sidebar (9-11px text). At full width, scale its sections up so a student can read them.
       '@media (min-width: 900px) { .mf-results-panel.mf-wide-sheet > *:not(header) { zoom: 1.18; } }',
       '@media (max-width: 520px) { .mf-wide-sheet .mf-results-metrics { grid-template-columns: repeat(2, 1fr) !important; } }',
       '@media print { .mf-wide-sheet { position: absolute !important; inset: auto !important; left: 0 !important; top: 0 !important; width: 100% !important; padding: 0 !important; overflow: visible !important; border: 0 !important; } }',
+      '@media (forced-colors: active) { .fixed.inset-0, .mf-wide-sheet, .mf-results-panel, .mf-problem-card, .mf-metric-card, .mf-maze-hud, .mf-maze-quest, .mf-maze-gate { background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText !important; box-shadow: none !important; } .fixed.inset-0 :is(button, input, select, [tabindex]):focus-visible, .mf-maze-action-button:focus-visible, .mf-maze-move-button:focus-visible, .mf-maze-gate-key:focus-visible, [data-math-maze-canvas]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } .fixed.inset-0 :is(button, input, select), .mf-maze-hud-stat, .mf-maze-comfort-toggle, .mf-maze-view-control { border: 1px solid ButtonText !important; color: ButtonText !important; } .fixed.inset-0 :is(button[aria-pressed="true"], [aria-current="step"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; forced-color-adjust: none !important; } }',
     ].join('\n');
     document.head.appendChild(mfA11yStyle);
   }
@@ -1172,12 +1179,18 @@
 
   // CBM digits correct: each correct digit in its place value. An answer with
   // the opposite sign is a different number, so it earns no digit credit (the
-  // keypad's minus key let 12 answered as -12 score 2 of 2). Zero has no sign.
+  // keypad's minus key let 12 answered as -12 score 2 of 2). Zero has no sign
+  // (-0 scores as 0, while -10 vs 0 has a negative sign and earns 0). Extra
+  // leading digits beyond expectedDigits.length deduct 1 digit each so a wrong
+  // answer like 18 for 8 or 156 for 56 can never earn 100% credit.
   function countCorrectDigits(expected, actual) {
     if (!Number.isFinite(Number(expected)) || !Number.isFinite(Number(actual))) return 0;
-    if (Number(expected) * Number(actual) < 0) return 0;
-    var expectedDigits = String(Math.abs(Math.trunc(Number(expected))));
-    var actualDigits = String(Math.abs(Math.trunc(Number(actual))));
+    var expNum = Math.trunc(Number(expected)) || 0;
+    var actNum = Math.trunc(Number(actual)) || 0;
+    if ((expNum < 0) !== (actNum < 0)) return 0;
+    var expectedDigits = String(Math.abs(expNum));
+    var actualDigits = String(Math.abs(actNum));
+    var extraDigits = Math.max(0, actualDigits.length - expectedDigits.length);
     var len = Math.max(expectedDigits.length, actualDigits.length);
     expectedDigits = expectedDigits.padStart(len, ' ');
     actualDigits = actualDigits.padStart(len, ' ');
@@ -1185,7 +1198,7 @@
     for (var i = 0; i < len; i++) {
       if (expectedDigits[i] !== ' ' && expectedDigits[i] === actualDigits[i]) correct++;
     }
-    return correct;
+    return Math.max(0, correct - extraDigits);
   }
 
   // Keeps digits and one leading minus sign, so letters and symbols never reach the answer box.
@@ -1973,6 +1986,32 @@
       return buildTeacherReport(history, factMastery, {
         days: reportDays, mode: reportMode, operation: reportOperation
       }, normalizeGrade(gradeLevel) || String(gradeLevel || 'Unknown'), readMazeLifetime(), new Date());
+    }
+
+    function exportTeacherReportToMathPacket() {
+      try {
+        var report = getTeacherReport();
+        var targets = Array.isArray(report && report.suggestedTargets) ? report.suggestedTargets : [];
+        var fallbackProbs = targets.length ? targets : (Array.isArray(results) && results.length ? results : problems);
+        var res = exportFluencyToMathPacket({
+          grade: report && report.grade ? report.grade : (normalizeGrade(gradeLevel) || String(gradeLevel || '')),
+          operation: reportOperation && reportOperation !== 'all' ? reportOperation : operation,
+          title: 'Grade ' + (report && report.grade ? report.grade : String(gradeLevel || '')) + ' Math Fluency Practice',
+          suggestedTargets: targets,
+          problems: fallbackProbs,
+          udl: {
+            reduceMotion: !!reducedMotion,
+            highContrast: !!highContrast,
+            readAloud: !!readAloud,
+            calmDisplay: !!calmDisplay
+          }
+        }, { addToast: addToast, t: tt });
+        if (res && !res.ok) {
+          addToast(tt('math_fluency.packet_export_empty', 'Complete practice or select targets before exporting a Math Packet.'), 'warning');
+        }
+      } catch (e) {
+        addToast(tt('math_fluency.packet_export_failed', 'Could not open Math Packet from fluency report.'), 'warning');
+      }
     }
 
     function exportTeacherReport() {
@@ -3063,7 +3102,7 @@
             student: probeStudent,
             grade: setupNormalizedGrade || tt('math_fluency.grade_unknown', 'unknown')
           })) : null,
-          h('div', { style: { marginTop: '7px', color: '#64748b', fontSize: '10px', lineHeight: 1.4 } },
+          h('div', { style: { marginTop: '7px', color: '#475569', fontSize: '10px', lineHeight: 1.4 } },
             supportLabels.length
               ? tt('math_fluency.supports_on', 'Supports on') + ': ' + supportLabels.join(', ')
               : tt('math_fluency.standard_display_and_controls', 'Standard display and controls'))
@@ -3115,7 +3154,7 @@
             h('p', { style: { margin: '3px 0 0', fontSize: '10px', lineHeight: 1.35, color: highContrast ? '#000' : 'rgba(255,255,255,0.82)' } }, tt('math_fluency.fluency_hero_subtitle', 'Build accuracy, confidence, and efficient recall - one fact at a time.'))
           )
         ),
-        h('div', { className: 'mf-fluency-hero-controls', 'aria-expanded': String(soundEnabled), style: { display: 'flex', gap: '6px' } },
+        h('div', { className: 'mf-fluency-hero-controls', style: { display: 'flex', gap: '6px' } },
           h('button', { 'aria-expanded': String(soundEnabled),
             onClick: function () { setSoundEnabled(!soundEnabled); },
             title: soundEnabled ? tt('math_fluency.mute_sounds', 'Mute sounds') : tt('math_fluency.enable_sounds', 'Enable sounds'),
@@ -3467,6 +3506,7 @@
             ),
             h('div', { className: 'mf-teacher-report-actions' },
               h('button', { type: 'button', onClick: exportTeacherReport }, 'CSV'),
+              h('button', { type: 'button', 'data-testid': 'mf-export-math-packet', onClick: exportTeacherReportToMathPacket }, tt('math_fluency.export_math_packet', 'Math Packet')),
               h('button', { type: 'button', onClick: printTeacherReport }, 'Print'),
               h('button', { type: 'button', autoFocus: true, className: 'mf-teacher-report-close', onClick: closeTeacherReport }, tt('math_fluency.close_report', 'Close report'))
             )
@@ -4401,26 +4441,112 @@
         '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine',
         '10': 'ten', '11': 'eleven', '12': 'twelve', '13': 'thirteen',
         '14': 'fourteen', '15': 'fifteen', '16': 'sixteen', '17': 'seventeen',
-        '18': 'eighteen', '19': 'nineteen', '20': 'twenty',
+        '18': 'eighteen', '19': 'nineteen', '20': 'twenty', '24': 'twenty-four',
         '25': 'twenty-five', '30': 'thirty', '35': 'thirty-five', '36': 'thirty-six',
         '40': 'forty', '49': 'forty-nine', '50': 'fifty', '60': 'sixty',
         '64': 'sixty-four', '70': 'seventy', '80': 'eighty', '81': 'eighty-one',
         '90': 'ninety', '100': 'one hundred',
       };
 
+      function formatMathDisplay(raw) {
+        var s = String(raw == null ? '' : raw);
+        if (!s) return '';
+        return s.replace(/(\d)\s+x\s+(\d)/gi, '$1 \u00d7 $2');
+      }
+
+      function formatMathCanvas(raw) {
+        return formatMathDisplay(raw)
+          .replace(/\^2\b/g, '\u00b2')
+          .replace(/\^3\b/g, '\u00b3')
+          .replace(/(^|[(\s=+\u00d7\u00f7<>≤≥])-(\d)/g, '$1\u2212$2');
+      }
+
+      function hasMathExpr(raw) {
+        var s = formatMathDisplay(raw).trim();
+        if (!s) return false;
+        var mr = root && root.AlloPacketMathRender;
+        if (mr && typeof mr.hasMathNotation === 'function' && mr.hasMathNotation(s)) return true;
+        return /(?:\d+\s*\/\s*\d+|\^|\u221a|[\u00b2\u00b3]|[+\u2212\u00d7\u00f7=<>≤≥]|^\s*-\d|%)/.test(s);
+      }
+
+      function toSpokenMathSafe(raw, lang) {
+        var s = formatMathDisplay(raw).trim();
+        if (!s) return '';
+        var low = s.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(DIGIT_WORDS, low)) return DIGIT_WORDS[low];
+        var mr = root && root.AlloPacketMathRender;
+        var prepped = s.replace(/\?/g, ' what number ').replace(/\s+/g, ' ').trim();
+        if (mr && typeof mr.toSpokenMath === 'function') {
+          try {
+            var spoken = mr.toSpokenMath(prepped, lang || 'en', root.AlloPacketStationBilingual);
+            if (spoken && spoken.trim()) return spoken.trim();
+          } catch (_) {}
+        }
+        return prepped
+          .replace(/\u221a\s*\(([^)]+)\)/g, 'square root of $1')
+          .replace(/\u221a\s*([A-Za-z0-9.]+)/g, 'square root of $1')
+          .replace(/\^2\b|\u00b2/g, ' squared')
+          .replace(/\^3\b|\u00b3/g, ' cubed')
+          .replace(/\^([0-9]+)/g, ' to the power of $1')
+          .replace(/(\d+)\s*\/\s*(\d+)/g, '$1 over $2')
+          .replace(/%/g, ' percent')
+          .replace(/\u2264|<=/g, ' is less than or equal to ')
+          .replace(/\u2265|>=/g, ' is greater than or equal to ')
+          .replace(/</g, ' is less than ')
+          .replace(/>/g, ' is greater than ')
+          .replace(/\u00d7/g, ' times ')
+          .replace(/\u00f7/g, ' divided by ')
+          .replace(/\+/g, ' plus ')
+          .replace(/=/g, ' equals ')
+          .replace(/(^|[(\s=+\u00d7\u00f7])[-−](\d)/g, '$1negative $2')
+          .replace(/[-−]/g, ' minus ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function renderMathTextInto(doc, el, rawText, lang) {
+        var formatted = formatMathDisplay(rawText);
+        var mr = root && root.AlloPacketMathRender;
+        if (formatted && hasMathExpr(formatted) && mr && typeof mr.renderMathNodes === 'function') {
+          el.replaceChildren();
+          var node = mr.renderMathNodes(doc, formatted, {
+            lang: lang || 'en',
+            stationBilingual: root.AlloPacketStationBilingual,
+          });
+          if (node) {
+            el.appendChild(node);
+            return;
+          }
+        }
+        el.textContent = formatted;
+      }
+
+      function isDistinctMathPrompt(item) {
+        if (!item || item.dots > 0) return false;
+        var cat = String(item.category || '').toLowerCase();
+        if (cat === 'color_stroop' || cat === 'size_stroop' || cat === 'quantity_stroop' || cat === 'flanker') return false;
+        var disp = item.display != null ? String(item.display).trim().toLowerCase() : '';
+        var ans = item.answer != null ? String(item.answer).trim().toLowerCase() : '';
+        return !!(disp && ans && disp !== ans && (cat === 'number' || hasMathExpr(disp) || hasMathExpr(ans)));
+      }
+
       function resolveSpokenCueText(item, options) {
         if (!item) return '';
         var opts = options && typeof options === 'object' ? options : {};
+        var lang = opts.lang || 'en';
         var cat = String(item.category || '').toLowerCase();
         var raw = String(item.answer || item.display || '').trim();
         var low = raw.toLowerCase();
         if (!low) return '';
-        var disp = item.display != null ? String(item.display).trim().toLowerCase() : '';
-        var digitSpoken = Object.prototype.hasOwnProperty.call(DIGIT_WORDS, low) ? DIGIT_WORDS[low] : low;
+        var dispRaw = item.display != null ? String(item.display).trim() : '';
+        var disp = dispRaw.toLowerCase();
+        var digitSpoken = Object.prototype.hasOwnProperty.call(DIGIT_WORDS, low)
+          ? DIGIT_WORDS[low]
+          : (hasMathExpr(raw) ? toSpokenMathSafe(raw, lang) : low);
         if (cat === 'color_stroop') return opts.allowStroop === true ? low : '';
         if (cat === 'size_stroop' || cat === 'quantity_stroop') return opts.allowStroop === true ? digitSpoken : '';
-        if (!item.dots && disp && disp !== low && (cat === 'number' || /^\d{1,3}$/.test(low))) {
-          return opts.allowStroop === true ? digitSpoken : '';
+        if (!item.dots && disp && disp !== low && (cat === 'number' || /^\d{1,3}$/.test(low) || hasMathExpr(dispRaw))) {
+          return opts.allowStroop === true ? digitSpoken : toSpokenMathSafe(dispRaw, lang);
         }
         if (cat === 'number' || item.dots > 0 || /^\d{1,2}$/.test(low)) return digitSpoken;
         if (cat === 'word' || cat === 'chunk') return low;
@@ -4440,6 +4566,15 @@
         var key = String(item.phonemeKey || item.answer || '').trim().toLowerCase();
         if (!key) return '';
         if (item.dots > 0) return '';
+        if (cat === 'number') {
+          if (isDistinctMathPrompt(item) && opts.allowStroop !== true) return '';
+          var numWord = Object.prototype.hasOwnProperty.call(DIGIT_WORDS, key) ? DIGIT_WORDS[key] : '';
+          var nUri = wordAudio && (
+            (numWord && typeof wordAudio[numWord] === 'string' && /^data:audio\//i.test(wordAudio[numWord]) ? wordAudio[numWord] : '') ||
+            (typeof wordAudio[key] === 'string' && /^data:audio\//i.test(wordAudio[key]) ? wordAudio[key] : '')
+          );
+          return nUri || '';
+        }
         if (cat === 'word') {
           var wUri = wordAudio && typeof wordAudio[key] === 'string' && /^data:audio\//i.test(wordAudio[key]) ? wordAudio[key] : '';
           return wUri;
@@ -4501,12 +4636,20 @@
         return MODES[0];
       }
 
+      function isMathAnswerToken(tok) {
+        var s = String(tok == null ? '' : tok).trim();
+        if (!s) return false;
+        return /^[-−]?\d+(?:\.\d+)?%?$/.test(s)
+          || /^[-−]?\d+\/[1-9]\d*$/.test(s)
+          || /^[a-z]\s*(?:=|<=|>=|<|>|\u2264|\u2265)\s*[-−]?\d+(?:\.\d+)?(?:\/[1-9]\d*)?%?$/i.test(s);
+      }
+
       function normalizeSymbolItem(raw, fallbackCategory, pictureMap) {
         var obj = typeof raw === 'object' && raw !== null ? Object.assign({}, raw) : { display: String(raw == null ? '' : raw), answer: String(raw == null ? '' : raw) };
         var answer = String(obj.answer != null ? obj.answer : obj.display != null ? obj.display : '').trim();
         var display = String(obj.display != null ? obj.display : answer).trim();
         if (!answer) return null;
-        var cat = obj.category || (/^[0-9]+$/.test(answer) ? 'number' : (fallbackCategory && fallbackCategory !== 'mixed' ? fallbackCategory : 'letter'));
+        var cat = obj.category || (isMathAnswerToken(answer) ? 'number' : (fallbackCategory && fallbackCategory !== 'mixed' ? fallbackCategory : 'letter'));
         var pic = pictureMap && (pictureMap[answer] || pictureMap[answer.toLowerCase()]);
         return {
           display: display,
@@ -4532,33 +4675,115 @@
       // 2026-11-17: letters and digits of any language, with an apostrophe or hyphen inside a word (don't, self-made), up to
       // 16 characters (it was A-Z and 0-9 only, at most 8, so "beautiful" and "niño" were dropped without a word). A word of
       // more than one letter is a word, not a letter. customSymbolReport says what was kept and what was left out, and why.
+      // 2026-12-25: unified with packet_symbol_runner_builder.js to also parse prompt|answer math pairs and secondary math symbols.
       var CUSTOM_OK = (function () { try { return new RegExp("^[\\p{L}\\p{N}](?:[\\p{L}\\p{M}\\p{N}'\u2019-]*[\\p{L}\\p{M}\\p{N}])?$", 'u'); } catch (_) { return /^[A-Za-z0-9](?:[A-Za-z0-9'-]*[A-Za-z0-9])?$/; } })();
+      var CUSTOM_PROMPT_OK = (function () {
+        try { return new RegExp("^[\\p{L}\\p{M}\\p{N}\\s+\\-\u2212\u2013\u00d7*/\u00f7?=()'\u2019_.,^\u00b2\u00b3\u221a%<>\u2264\u2265:]{1,24}$", 'u'); }
+        catch (_) { return /^[A-Za-z0-9\s+\-\u2212\u2013\u00d7*/\u00f7?=()'_\.,^\u00b2\u00b3\u221a%<>\u2264\u2265:]{1,24}$/; }
+      })();
+      var HAS_ALNUM = (function () {
+        try { return new RegExp('[\\p{L}\\p{N}]', 'u'); } catch (_) { return /[A-Za-z0-9]/; }
+      })();
+      function hasHtmlTagPattern(s) {
+        return /<[a-z\/!?]/i.test(String(s || ''));
+      }
+      function cleanCustomMathAnswer(raw) {
+        var s = String(raw == null ? '' : raw).replace(/^\uFEFF/, '').replace(/\s+/g, ' ').trim();
+        try { s = s.normalize('NFC'); } catch (_) {}
+        if (!s || s.length > 24 || hasHtmlTagPattern(s)) return '';
+        if (CUSTOM_OK.test(s) || isMathAnswerToken(s)) return s;
+        var stripped = s.replace(/^["'\u201c\u201d\u2018\u2019(\[{]+|["'\u201c\u201d\u2018\u2019)\]}.,!?:;]+$/g, '');
+        if (stripped && !hasHtmlTagPattern(stripped) && (CUSTOM_OK.test(stripped) || isMathAnswerToken(stripped))) return stripped;
+        return '';
+      }
       function customSymbolReport(input, pictureMap) {
-        var parts = Array.isArray(input)
-          ? input
-          : String(input == null ? '' : input).replace(/^\uFEFF/, '').split(/\r?\n/).map(function (line) {
-              return line.replace(/^\s*(?:\(\d{1,3}\)|\d{1,3}[.)]|[\u2022\u25CF\u25CB\u25AA\u2023\u2043*\u2013\u2014-])\s+/, '');
-            }).join('\n').split(/[\s,;|\r\n]+/);
+        var segments = [];
+        if (Array.isArray(input)) {
+          segments = input;
+        } else {
+          String(input == null ? '' : input).replace(/^\uFEFF/, '').split(/\r?\n/).forEach(function (line) {
+            var cleaned = line.replace(/^\s*(?:\(\d{1,3}\)|\d{1,3}[.)]|[\u2022\u25CF\u25CB\u25AA\u2023\u2043*\u2013\u2014-])\s+/, '').trim();
+            if (!cleaned) return;
+            cleaned.split(/[,;]+/).forEach(function (seg) {
+              var t = seg.trim();
+              if (t) segments.push(t);
+            });
+          });
+        }
         var out = [], skipped = [];
         var seen = Object.create(null);
-        for (var i = 0; i < parts.length; i++) {
-          var raw = parts[i];
-          var s = typeof raw === 'object' && raw !== null ? String(raw.answer || raw.display || '').trim() : String(raw == null ? '' : raw).replace(/^\uFEFF/, '').trim();
+        function pushSingleToken(rawTok, rawObj) {
+          var s = String(rawTok == null ? '' : rawTok).replace(/^\uFEFF/, '').trim();
           try { s = s.normalize('NFC'); } catch (_) {}
-          if (!s) continue;
-          if (!CUSTOM_OK.test(s)) {
+          if (!s) return;
+          if (hasHtmlTagPattern(s)) { skipped.push({ text: s, why: 'characters' }); return; }
+          var isMathTok = isMathAnswerToken(s);
+          if (!isMathTok && !CUSTOM_OK.test(s)) {
             var stripped = s.replace(/^["'\u201c\u201d\u2018\u2019(\[{]+|["'\u201c\u201d\u2018\u2019)\]}.,!?:;]+$/g, '');
-            if (stripped && CUSTOM_OK.test(stripped)) s = stripped;
+            if (stripped && !hasHtmlTagPattern(stripped) && (CUSTOM_OK.test(stripped) || isMathAnswerToken(stripped))) {
+              s = stripped;
+              isMathTok = isMathAnswerToken(s);
+            }
           }
-          if (s.length > 16) { skipped.push({ text: s, why: 'long' }); continue; }
-          if (!CUSTOM_OK.test(s)) { skipped.push({ text: s, why: 'characters' }); continue; }
+          if (s.length > 16) { skipped.push({ text: s, why: 'long' }); return; }
+          if (!isMathTok && !CUSTOM_OK.test(s)) { skipped.push({ text: s, why: 'characters' }); return; }
           var key = s.toLowerCase();
-          if (seen[key]) continue;
-          if (out.length >= 60) { skipped.push({ text: s, why: 'over60' }); continue; }
+          if (seen[key]) return;
+          if (out.length >= 60) { skipped.push({ text: s, why: 'over60' }); return; }
           seen[key] = true;
-          var cat = /^[0-9]+$/.test(s) ? 'number' : Array.from(s).length > 1 ? 'word' : 'letter';
-          var item = normalizeSymbolItem(typeof raw === 'object' && raw !== null ? Object.assign({ category: cat }, raw) : { display: s, answer: s, category: cat }, null, pictureMap);
+          var cat = isMathTok ? 'number' : (Array.from(s).length > 1 ? 'word' : 'letter');
+          var item = normalizeSymbolItem(rawObj ? Object.assign({ category: cat }, rawObj) : { display: s, answer: s, category: cat }, null, pictureMap);
           if (item) out.push(item);
+        }
+        for (var i = 0; i < segments.length; i++) {
+          var raw = segments[i];
+          if (typeof raw === 'object' && raw !== null) {
+            var oDisp = String(raw.display != null ? raw.display : (raw.word != null ? raw.word : (raw.answer || ''))).trim();
+            var oAns = String(raw.answer != null ? raw.answer : oDisp).trim();
+            if (oDisp && oAns && oDisp !== oAns) {
+              var oKey = oDisp.toLowerCase() + '\x1f' + oAns.toLowerCase();
+              if (!seen[oKey] && out.length < 60 && !hasHtmlTagPattern(oDisp) && !hasHtmlTagPattern(oAns)) {
+                seen[oKey] = true;
+                var oCat = raw.category || (isMathAnswerToken(oAns) ? 'number' : (Array.from(oAns).length > 1 ? 'word' : 'letter'));
+                var oItem = normalizeSymbolItem(Object.assign({}, raw, { display: oDisp, answer: oAns, category: oCat }), null, pictureMap);
+                if (oItem) out.push(oItem);
+              }
+              continue;
+            }
+            pushSingleToken(oAns || oDisp, raw);
+            continue;
+          }
+          var segText = String(raw == null ? '' : raw).replace(/^\uFEFF/, '').trim();
+          try { segText = segText.normalize('NFC'); } catch (_) {}
+          if (!segText) continue;
+          if (segText.indexOf('|') >= 0) {
+            var pipeParts = segText.split('|');
+            if (pipeParts.length === 2) {
+              var promptPart = pipeParts[0].replace(/\s+/g, ' ').trim();
+              var ansPart = cleanCustomMathAnswer(pipeParts[1]);
+              if (promptPart.length > 24 || pipeParts[1].trim().length > 24) {
+                skipped.push({ text: segText, why: 'long' });
+                continue;
+              }
+              if (!promptPart || !ansPart || hasHtmlTagPattern(promptPart) || !CUSTOM_PROMPT_OK.test(promptPart) || !HAS_ALNUM.test(promptPart)) {
+                skipped.push({ text: segText, why: 'characters' });
+                continue;
+              }
+              var pKey = promptPart.toLowerCase() + '\x1f' + ansPart.toLowerCase();
+              if (seen[pKey]) continue;
+              if (out.length >= 60) { skipped.push({ text: segText, why: 'over60' }); continue; }
+              seen[pKey] = true;
+              var pCat = isMathAnswerToken(ansPart) ? 'number' : (Array.from(ansPart).length > 1 ? 'word' : 'letter');
+              var pItem = normalizeSymbolItem({ display: promptPart, answer: ansPart, category: pCat }, null, pictureMap);
+              if (pItem) out.push(pItem);
+              continue;
+            }
+            pipeParts.forEach(function (part) {
+              String(part || '').trim().split(/\s+/).forEach(function (tok) { if (tok) pushSingleToken(tok, null); });
+            });
+            continue;
+          }
+          segText.split(/\s+/).forEach(function (tok) { if (tok) pushSingleToken(tok, null); });
         }
         return { items: out, skipped: skipped };
       }
@@ -4951,8 +5176,8 @@
 
       function matchTypedSymbol(typed, item) {
         if (!item) return 'miss';
-        var clean = String(typed == null ? '' : typed).trim();
-        var ans = String(item.answer || '').trim();
+        var clean = String(typed == null ? '' : typed).replace(/\u2212/g, '-').trim();
+        var ans = String(item.answer || '').replace(/\u2212/g, '-').trim();
         if (!clean || !ans) return 'miss';
         if (item.category === 'color_stroop' && clean.length === 1) {
           var lc = clean.toLowerCase();
@@ -4966,6 +5191,12 @@
           ans = ans.toLowerCase();
         }
         if (clean === ans) return 'match';
+        if (item.category === 'number') {
+          var cCompact = clean.replace(/\s+/g, '');
+          var aCompact = ans.replace(/\s+/g, '');
+          if (cCompact === aCompact) return 'match';
+          if (aCompact.length > cCompact.length && aCompact.indexOf(cCompact) === 0) return 'prefix';
+        }
         if (ans.length > clean.length && ans.indexOf(clean) === 0) return 'prefix';
         return 'miss';
       }
@@ -5012,7 +5243,7 @@
           '.asr-pill{padding:4px 10px;border-radius:999px;background:#1e293b;border:1px solid #475569;font-size:13px;font-weight:700}',
           '.asr-hc .asr-pill{background:#000;border-color:#ff0;color:#ff0}',
           '.asr-controls{display:flex;flex-wrap:wrap;gap:6px}',
-          '.asr-btn{min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font:inherit;font-size:13px;font-weight:700;cursor:pointer}',
+          '.asr-btn{min-height:44px;padding:6px 12px;border-radius:9px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font:inherit;font-size:13px;font-weight:700;cursor:pointer}',
           '.asr-btn:hover{border-color:#93c5fd}',
           '.asr-btn[aria-pressed="true"]{background:#312e81;border-color:#818cf8;color:#fff}',
           '.asr-hc .asr-btn{background:#000;color:#ff0;border-color:#ff0}',
@@ -5076,6 +5307,15 @@
           '.asr-hc .asr-ran-cell[data-active="true"]{background:#ff0;color:#000}',
           '.asr-legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:12px;color:#cbd5e1;font-weight:700}',
           '.asr-hc .asr-legend{color:#ff0}',
+          '.am-math{display:inline;font-variant-numeric:tabular-nums}',
+          '.am-math-vis{display:inline}',
+          '.am-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:-.35em;margin:0 .14em;line-height:1.06;font-size:.9em}',
+          '.am-frac-num{display:block;padding:0 .16em;text-align:center;border-bottom:1.5px solid currentColor}',
+          '.am-frac-den{display:block;padding:.06em .16em 0;text-align:center}',
+          '.am-sqrt{display:inline-flex;align-items:baseline;white-space:nowrap;margin:0 .06em}',
+          '.am-sqrt-sign{font-size:1.05em;line-height:1;margin-right:.04em}',
+          '.am-sqrt-rad{display:inline-block;border-top:1.5px solid currentColor;padding:.04em .14em 0}',
+          '.am-sup,.am-sub{font-size:.74em;line-height:0}',
         ].join('\n');
         doc.head.appendChild(s);
       }
@@ -5211,8 +5451,17 @@
         var audioMode = cfg.audioMode === 'name' || cfg.audioMode === 'sound' ? cfg.audioMode : 'auto';
         var destroyed = false;
 
-        function resolveItemAudio(item) {
-          return resolvePhonemeAudioUri(item, phonemeAudio, { letterAudio: letterAudio, wordAudio: wordAudio, audioMode: audioMode, modeId: modeId });
+        var activeLang = String(cfg.lang || (doc && doc.documentElement && doc.documentElement.lang) || 'en').trim() || 'en';
+        var activeLangBase = activeLang.toLowerCase().split(/[-_]/)[0] || 'en';
+
+        function resolveItemAudio(item, opts) {
+          return resolvePhonemeAudioUri(item, phonemeAudio, {
+            letterAudio: letterAudio,
+            wordAudio: wordAudio,
+            audioMode: audioMode,
+            modeId: modeId,
+            allowStroop: !!(opts && opts.allowStroop),
+          });
         }
 
         function pickLocalSpeechVoice() {
@@ -5223,6 +5472,11 @@
           if (!Array.isArray(voices) || !voices.length) return null;
           var localVoices = voices.filter(function (v) { return v && v.localService === true; });
           if (!localVoices.length) return null;
+          if (activeLangBase && activeLangBase !== 'en') {
+            var langRe = new RegExp('^' + activeLangBase.replace(/[^a-z]/g, '') + '\\b', 'i');
+            var matchedLocal = localVoices.filter(function (v) { return langRe.test(String(v.lang || '')); });
+            if (matchedLocal.length) return matchedLocal[0];
+          }
           var enLocal = localVoices.filter(function (v) { return /^en\b/i.test(String(v.lang || '')); });
           return enLocal[0] || localVoices[0];
         }
@@ -5251,7 +5505,7 @@
         }
         function playAnchorAudio(item, opts) {
           if (soundMuted || destroyed || (typeof _mfGlobalMuted === 'function' && _mfGlobalMuted()) || _srTtsProviderOff()) return false;
-          var uri = resolveItemAudio(item);
+          var uri = resolveItemAudio(item, opts);
           if (uri && typeof root.Audio === 'function') {
             try {
               stopClip();
@@ -5271,7 +5525,8 @@
             } catch (_) {}
           }
           if (cfg.localSpeechFallback === false) return false;
-          var spoken = resolveSpokenCueText(item, opts);
+          var spokenOpts = Object.assign({ lang: activeLangBase }, opts || {});
+          var spoken = resolveSpokenCueText(item, spokenOpts);
           var voice = spoken ? pickLocalSpeechVoice() : null;
           if (!spoken || !voice) return false;
           try {
@@ -5661,7 +5916,7 @@
             tricky.appendChild(tl);
             var tr = doc.createElement('div');
             tr.className = 'asr-tricky-row';
-            st.focusSuggestions.slice(0, 4).forEach(function (a) { var b = doc.createElement('span'); b.className = 'asr-tricky-sym'; b.textContent = a; tr.appendChild(b); });
+            st.focusSuggestions.slice(0, 4).forEach(function (a) { var b = doc.createElement('span'); b.className = 'asr-tricky-sym'; renderMathTextInto(doc, b, a, activeLangBase); tr.appendChild(b); });
             tricky.appendChild(tr);
           }
           var adult = doc.createElement('details');
@@ -5759,8 +6014,20 @@
               cueImg.removeAttribute('src');
             }
             colorLegend.hidden = current.category !== 'color_stroop';
-            cueText.textContent = cueLine(current);
-            var hasSpokenFallback = cfg.localSpeechFallback !== false && !!resolveSpokenCueText(current) && !!pickLocalSpeechVoice();
+            var cueStr = cueLine(current);
+            var formattedDisp = formatMathDisplay(current.display);
+            if (current.category !== 'flanker' && current.category !== 'quantity_stroop' && current.category !== 'size_stroop' && current.category !== 'color_stroop' && !current.dots && current.category !== 'sound' && hasMathExpr(formattedDisp) && root.AlloPacketMathRender && typeof root.AlloPacketMathRender.renderMathNodes === 'function') {
+              var marker = '\x00MATH\x00';
+              var tpl = T('cue_say', { s: marker });
+              var parts = tpl.split(marker);
+              cueText.replaceChildren();
+              if (parts[0]) cueText.appendChild(doc.createTextNode(parts[0]));
+              cueText.appendChild(root.AlloPacketMathRender.renderMathNodes(doc, formattedDisp, { lang: activeLangBase, stationBilingual: root.AlloPacketStationBilingual }));
+              if (parts[1]) cueText.appendChild(doc.createTextNode(parts[1]));
+            } else {
+              cueText.textContent = cueStr;
+            }
+            var hasSpokenFallback = cfg.localSpeechFallback !== false && !!resolveSpokenCueText(current, { lang: activeLangBase }) && !!pickLocalSpeechVoice();
             hearBtn.hidden = !(resolveItemAudio(current) || hasSpokenFallback) || current.dots > 0 || !started;
             lockRow.hidden = controlMode !== 'lockon' || viewMode === 'grid' || !started;
             keypad.hidden = !started;
@@ -5776,7 +6043,11 @@
               kb.className = 'asr-key';
               kb.setAttribute('data-sr-choice', ch);
               var cInfo = current.category === 'color_stroop' ? COLOR_SHAPES[String(ch).toLowerCase()] : null;
-              kb.textContent = cInfo ? (cInfo.shape + ' ' + ch) : ch;
+              if (cInfo) {
+                kb.textContent = cInfo.shape + ' ' + ch;
+              } else {
+                renderMathTextInto(doc, kb, ch, activeLangBase);
+              }
               kb.addEventListener('click', function () {
                 if (controlMode === 'lockon' && !locked) {
                   say(T('aim_first_long', { lane: laneIn[current.lane] }));
@@ -5831,7 +6102,7 @@
                   cell.appendChild(l);
                 });
               } else {
-                cell.textContent = qItem.display;
+                renderMathTextInto(doc, cell, qItem.display, activeLangBase);
               }
               ranGrid.appendChild(cell);
             });
@@ -6057,11 +6328,12 @@
             return;
           }
           ctx.fillStyle = highContrast ? '#ffff00' : '#ffffff';
-          var fontSize = item.display.length > 7 ? 26 : item.display.length > 4 ? 34 : item.display.length > 2 ? 42 : item.display.length > 1 ? 56 : 70;
+          var dispCanvas = formatMathCanvas(item.display);
+          var fontSize = dispCanvas.length > 7 ? 26 : dispCanvas.length > 4 ? 34 : dispCanvas.length > 2 ? 42 : dispCanvas.length > 1 ? 56 : 70;
           ctx.font = '800 ' + fontSize + 'px system-ui, -apple-system, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(item.display, cx, cy, Math.max(24, bw - 16));
+          ctx.fillText(dispCanvas, cx, cy, Math.max(24, bw - 16));
         }
 
         function tick() {
@@ -6091,7 +6363,7 @@
         canvas.addEventListener('pointerdown', aimFromPointer);
 
         var singleKeyRe = (function () {
-          try { return new RegExp("^[\\p{L}\\p{N}'\\u2019-]$", 'u'); } catch (_) { return /^[A-Za-z0-9'\u2019-]$/; }
+          try { return new RegExp("^[\\p{L}\\p{N}'\\u2019\\-/.%=<>\\u2264\\u2265]$", 'u'); } catch (_) { return /^[A-Za-z0-9'\u2019\-/.%=<>]$/; }
         })();
 
         function onKeyDown(e) {
@@ -6304,6 +6576,25 @@
         return s;
       }
 
+      var PRINT_MATH_CSS = '.am-math{display:inline;font-variant-numeric:tabular-nums}.am-math-vis{display:inline}.am-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:-.35em;margin:0 .14em;line-height:1.06;font-size:.9em}.am-frac-num{display:block;padding:0 .16em;text-align:center;border-bottom:1.5px solid currentColor}.am-frac-den{display:block;padding:.06em .16em 0;text-align:center}.am-sqrt{display:inline-flex;align-items:baseline;white-space:nowrap;margin:0 .06em}.am-sqrt-sign{font-size:1.05em;line-height:1;margin-right:.04em}.am-sqrt-rad{display:inline-block;border-top:1.5px solid currentColor;padding:.04em .14em 0}.am-sup,.am-sub{font-size:.74em;line-height:0}';
+
+      function renderMathPrintHtml(rawText) {
+        var formatted = formatMathDisplay(rawText);
+        if (!formatted) return '';
+        if (hasMathExpr(formatted)) {
+          var mr = root && root.AlloPacketMathRender;
+          if (mr && typeof mr.renderMathHtml === 'function') {
+            try { return mr.renderMathHtml(formatted); } catch (_) {}
+          }
+          var safe = escPrint(formatted)
+            .replace(/(\d{1,3})\s*\/\s*(\d{1,3})(?![0-9/])/g, '<span class="am-frac"><span class="am-frac-num">$1</span><span class="am-frac-den">$2</span></span>')
+            .replace(/\^([0-9]+)/g, '<sup class="am-sup">$1</sup>')
+            .replace(/\u221a\s*([A-Za-z0-9.]+)/g, '<span class="am-sqrt"><span class="am-sqrt-sign">\u221a</span><span class="am-sqrt-rad">$1</span></span>');
+          return '<span class="am-math">' + safe + '</span>';
+        }
+        return escPrint(formatted);
+      }
+
       function renderPrintPromptHtml(it) {
         if (!it) return '';
         if (it.dots > 0) {
@@ -6326,7 +6617,7 @@
             return ci === mid ? '<u style="font-weight:900">' + escPrint(ch) + '</u>' : escPrint(ch);
           }).join('');
         }
-        return escPrint(it.display);
+        return renderMathPrintHtml(it.display);
       }
 
       function buildPrintableRanSheetHtml(options) {
@@ -6398,6 +6689,7 @@
           '.meta{font-size:13px;color:#334155;margin:8px 0}',
           '.partner-check{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-top:8px;color:#1e293b}',
           '.scores{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;margin-top:10px}',
+          PRINT_MATH_CSS,
           '@media print{body{margin:10mm} .noprint{display:none}}',
           '</style>',
           '</head>',
@@ -6482,6 +6774,7 @@
           '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}',
           '.key-table th{background:#f1f5f9}',
           '.attr-note{font-size:12px;color:#475569;margin-top:10px}',
+          PRINT_MATH_CSS,
           '@media print{body{margin:10mm} .noprint{display:none} .sr-fc-row{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
           '</style>',
           '</head>',
@@ -6527,10 +6820,10 @@
           var hasVisualPrompt = it.dots > 0 || it.category === 'size_stroop' || it.category === 'color_stroop' || it.category === 'flanker';
           var promptHtml = hasVisualPrompt
             ? renderPrintPromptHtml(it)
-            : escPrint(dispText);
+            : renderMathPrintHtml(dispText);
           var modelHtml = (hasVisualPrompt || (dispText && dispText !== cleanAns))
-            ? (promptHtml + ' &rarr; <strong>' + escPrint(cleanAns) + '</strong>')
-            : ('<strong>' + escPrint(cleanAns) + '</strong>');
+            ? (promptHtml + ' &rarr; <strong>' + renderMathPrintHtml(cleanAns) + '</strong>')
+            : ('<strong>' + renderMathPrintHtml(cleanAns) + '</strong>');
           return '<tr class="ccc-row">'
             + '<td class="ccc-num">' + (idx + 1) + '</td>'
             + '<td class="ccc-study">' + picHtml + '<span class="ccc-model">' + modelHtml + '</span></td>'
@@ -6575,6 +6868,7 @@
           '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}',
           '.key-table th{background:#f1f5f9}',
           '.attr-note{font-size:12px;color:#475569;margin-top:10px}',
+          PRINT_MATH_CSS,
           '@media print{body{margin:10mm} .noprint{display:none} .ccc-row{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
           '</style>',
           '</head>',
@@ -10907,6 +11201,232 @@
     );
   }
 
+  // ── Fluency -> Standalone Math Packets Bridge (Wave 15B) ──
+  function _mfResolveLocalFirstPacketUrl(pageFile, hashFragment, locOverride) {
+    var cleanPage = String(pageFile || 'packets-math-practice.html').replace(/^\/+/, '');
+    var hash = hashFragment ? (hashFragment.charAt(0) === '#' ? hashFragment : ('#' + hashFragment)) : '';
+    var loc = locOverride || (typeof window !== 'undefined' && window.location) || null;
+    var proto = loc && loc.protocol ? String(loc.protocol).toLowerCase() : '';
+    var host = loc && loc.hostname ? String(loc.hostname).toLowerCase() : '';
+    var isLocal = !proto || proto === 'file:' || proto === 'app:' || proto === 'capacitor:'
+      || host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === ''
+      || /\.local$/.test(host) || /^staging\./.test(host) || /staging/.test(host);
+    if (isLocal) return './' + cleanPage + hash;
+    return 'https://alloflow-packets.pages.dev/' + cleanPage + hash;
+  }
+
+  function _mfOpSymbol(op, fallbackSym) {
+    if (fallbackSym) return String(fallbackSym);
+    var k = String(op || '').toLowerCase();
+    if (k === 'add' || k === '+') return '+';
+    if (k === 'sub' || k === '-') return '\u2212';
+    if (k === 'mul' || k === 'x' || k === '*') return '\u00d7';
+    if (k === 'div' || k === '/') return '\u00f7';
+    return '+';
+  }
+
+  function _mfInferFluencyPacketRoute(grade, operation, strand, items) {
+    var gStr = String(grade == null ? '' : grade).trim().toLowerCase();
+    var gMatch = /\d+/.exec(gStr);
+    var gNum = gMatch ? Number(gMatch[0]) : NaN;
+    var combined = [
+      String(strand || ''),
+      String(operation || ''),
+      gStr,
+      (items || []).slice(0, 6).map(function (it) { return (it.prompt || '') + ' ' + (it.skill || ''); }).join(' ')
+    ].join(' ').toLowerCase();
+    var hasSecondaryTopic = /\b(algebra|equation|linear|slope|inequalit|quadratic|system|function|polynomial|ratio|proportion|percent|integer|signed|negative|rational|exponent|radical|trig|sin|cos|tan|geometry|angle|volume|pythagorean|surface area|median|iqr|histogram|coordinate)\b/.test(combined);
+    var isSecondary = hasSecondaryTopic || (Number.isFinite(gNum) && gNum >= 6) || /^(hs|high|middle|6-8|9-12|6-12)$/.test(gStr);
+    var inferredStrand = 'rational_ops';
+    if (/\b(geometry|angle|triangle|circle|volume|surface|pythagorean|slope|coordinate|graph|median|mean|iqr|box|dot|trig|sin|cos|tan|similar)\b/.test(combined)) {
+      inferredStrand = 'geometry_data';
+    } else if (/\b(algebra|equation|variable|inequalit|quadratic|system|function|ratio|proportion|unit rate|scale|like terms|distribut)\b/.test(combined)) {
+      inferredStrand = 'proportions_algebra';
+    } else if (strand && /^(rational_ops|proportions_algebra|geometry_data)$/i.test(String(strand).trim())) {
+      inferredStrand = String(strand).trim().toLowerCase();
+    }
+    return {
+      route: isSecondary ? 'secondary' : 'practice',
+      targetPage: isSecondary ? 'packets-math-secondary.html' : 'packets-math-practice.html',
+      strand: inferredStrand
+    };
+  }
+
+  function _mfNormalizeFluencyBridgeItems(input) {
+    var src = input && typeof input === 'object' ? input : {};
+    var rawList = [];
+    if (Array.isArray(input)) {
+      rawList = input;
+    } else {
+      var missed = [];
+      if (Array.isArray(src.missedProblems) && src.missedProblems.length) missed = missed.concat(src.missedProblems);
+      if (Array.isArray(src.missedFacts) && src.missedFacts.length) missed = missed.concat(src.missedFacts);
+      if (Array.isArray(src.suggestedTargets) && src.suggestedTargets.length) missed = missed.concat(src.suggestedTargets);
+      if (Array.isArray(src.results) && src.results.length) {
+        var wrong = src.results.filter(function (r) { return r && (r.correct === false || r.isCorrect === false); });
+        missed = missed.concat(wrong.length ? wrong : src.results);
+      }
+      if (!missed.length && Array.isArray(src.problems) && src.problems.length) missed = src.problems;
+      if (!missed.length && Array.isArray(src.items) && src.items.length) missed = src.items;
+      rawList = missed;
+    }
+    var seen = Object.create(null);
+    var out = [];
+    rawList.forEach(function (entry) {
+      if (!entry || out.length >= 24) return;
+      var p = entry.problem && typeof entry.problem === 'object' ? entry.problem : entry;
+      var prompt = '';
+      var answer = p.answer != null ? String(p.answer).trim() : (entry.expected != null ? String(entry.expected).trim() : '');
+      var op = p.op || entry.op || src.operation || '';
+      if (typeof p === 'string') {
+        prompt = p.trim();
+      } else if (typeof p.prompt === 'string' && p.prompt.trim()) {
+        prompt = p.prompt.trim();
+      } else if (typeof p.question === 'string' && p.question.trim()) {
+        prompt = p.question.trim();
+      } else if (typeof p.display === 'string' && p.display.trim()) {
+        prompt = p.display.trim();
+      } else if (p.a != null && p.b != null) {
+        var sym = _mfOpSymbol(op, p.symbol);
+        prompt = p.a + ' ' + sym + ' ' + p.b;
+        if (!answer) {
+          var aN = Number(p.a), bN = Number(p.b);
+          if (Number.isFinite(aN) && Number.isFinite(bN)) {
+            if (sym === '+') answer = String(aN + bN);
+            else if (sym === '\u2212' || sym === '-') answer = String(aN - bN);
+            else if (sym === '\u00d7' || sym === 'x' || sym === '*') answer = String(aN * bN);
+            else if ((sym === '\u00f7' || sym === '/') && bN !== 0) answer = String(aN / bN);
+          }
+        }
+      }
+      if (!prompt) return;
+      var dedupKey = prompt.toLowerCase().replace(/\s+/g, '');
+      if (seen[dedupKey]) return;
+      seen[dedupKey] = true;
+      var hint = typeof p.hint === 'string' && p.hint.trim() ? p.hint.trim() : '';
+      if (!hint && typeof getStrategyHint === 'function' && p.a != null && p.b != null) {
+        try {
+          var sh = getStrategyHint({ a: Number(p.a), b: Number(p.b), op: op || 'add', answer: Number(answer) });
+          if (typeof sh === 'string') hint = sh;
+          else if (sh && typeof sh === 'object') hint = String(sh.tip || sh.hint || sh.strategy || sh.label || '').trim();
+        } catch (_) {}
+      }
+      out.push({
+        prompt: prompt,
+        answer: answer,
+        skill: String(p.skill || p.factFamily || op || src.operation || 'fluency').trim(),
+        hint: hint,
+        steps: Array.isArray(p.steps) ? p.steps.slice() : (hint ? [hint] : [])
+      });
+    });
+    return out;
+  }
+
+  function exportFluencyToMathPacket(input, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var src = (input && typeof input === 'object' && !Array.isArray(input)) ? input : {};
+    var items = _mfNormalizeFluencyBridgeItems(input);
+    var grade = String(src.grade || o.grade || '').trim();
+    var operation = String(src.operation || o.operation || '').trim();
+    var strand = String(src.strand || o.strand || '').trim();
+    var title = String(src.title || o.title || (grade ? ('Grade ' + grade + ' Math Fluency Practice') : 'Math Fluency Practice')).trim().slice(0, 140);
+    var lang = String(src.lang || o.lang || 'en').trim();
+    var udl = Object.assign({}, src.udl || {}, o.udl || {});
+    var routeInfo = _mfInferFluencyPacketRoute(grade, operation, strand, items);
+
+    if (!items.length) {
+      return {
+        ok: false,
+        reason: 'no-problems',
+        route: routeInfo.route,
+        targetPage: routeInfo.targetPage,
+        strand: routeInfo.strand,
+        title: title,
+        grade: grade,
+        itemCount: 0,
+        items: [],
+        payload: null,
+        delegated: false,
+        url: ''
+      };
+    }
+
+    var payload = {
+      title: title,
+      grade: grade,
+      strand: routeInfo.strand,
+      lang: lang,
+      udl: udl,
+      items: items,
+      problems: items
+    };
+
+    var hashParts = [];
+    if (routeInfo.route === 'secondary') hashParts.push('strand=' + encodeURIComponent(routeInfo.strand));
+    hashParts.push('from=alloflow');
+    hashParts.push('import-draft=1');
+    var probLines = items.slice(0, 16).map(function (it) {
+      return routeInfo.route === 'secondary' && it.answer ? (it.prompt + ' | ' + it.answer) : it.prompt;
+    });
+    if (probLines.length) hashParts.push('problems=' + encodeURIComponent(probLines.join('\n')));
+    if (title) hashParts.push('title=' + encodeURIComponent(title));
+    if (lang && lang !== 'en') hashParts.push('lang=' + encodeURIComponent(lang));
+    var fallbackUrl = _mfResolveLocalFirstPacketUrl(routeInfo.targetPage, hashParts.join('&'), o.location);
+
+    var methodName = routeInfo.route === 'secondary'
+      ? 'handleSendToSecondaryMathPacket'
+      : 'handleSendToMathPracticePacket';
+
+    var pe = o.packetExports
+      || (typeof window !== 'undefined' && (window.AlloPacketExports || (window.AlloModules && window.AlloModules.PacketExports)))
+      || null;
+    var handlerObj = null;
+    if (pe && typeof pe[methodName] === 'function') {
+      handlerObj = pe;
+    } else if (pe && typeof pe.createHandlers === 'function') {
+      try {
+        handlerObj = pe.createHandlers({
+          addToast: typeof o.addToast === 'function' ? o.addToast : function () {},
+          t: typeof o.t === 'function' ? o.t : function (k) { return k; },
+          generatedContent: { title: title, grade: grade, strand: routeInfo.strand, language: lang, problems: items },
+          sourceTopic: title,
+          currentUiLanguage: lang
+        });
+      } catch (_) {
+        handlerObj = null;
+      }
+    }
+
+    var delegated = false;
+    var resultPromise = null;
+    if (!o.dryRun && handlerObj && typeof handlerObj[methodName] === 'function') {
+      delegated = true;
+      resultPromise = handlerObj[methodName](payload);
+    } else if (!o.dryRun) {
+      var openerFn = typeof o.openWindow === 'function'
+        ? o.openWindow
+        : (typeof window !== 'undefined' && typeof window.open === 'function' ? function (u) { return window.open(u, '_blank', 'noopener'); } : null);
+      if (openerFn) {
+        try { openerFn(fallbackUrl, '_blank', 'noopener'); } catch (_) {}
+      }
+    }
+
+    return {
+      ok: true,
+      route: routeInfo.route,
+      targetPage: routeInfo.targetPage,
+      strand: routeInfo.strand,
+      title: title,
+      grade: grade,
+      itemCount: items.length,
+      items: items,
+      payload: payload,
+      delegated: delegated,
+      promise: resultPromise,
+      url: fallbackUrl
+    };
+  }
+
   // ── Register modules ──
 
   // A keyed session owns all state and storage for exactly one learner.
@@ -10979,9 +11499,9 @@
           style: { minHeight: '44px', border: 0, background: '#92400e', color: '#fff', fontWeight: 800, fontSize: '14px', cursor: 'pointer' }
         }, tt('math_fluency.return_to_teacher', 'Return to teacher'))
       ) : null,
-      !isStudentView && h('div', { className: 'mb-3 rounded-lg border border-slate-300 p-3' },
+      !isStudentView && h('div', { 'data-mf-learner-bar': 'true', className: 'mb-3 rounded-lg border border-slate-300 bg-white p-3' },
         h('label', { htmlFor: 'mf-learner-name' }, tt('math_fluency.learner_name', 'Learner name or unique classroom identifier')),
-        h('input', { id: 'mf-learner-name', value: name, disabled: active || locked || !!props.learnerId, onChange: function (e) { setName(e.target.value); }, className: 'ml-2 min-h-11 border border-slate-400 rounded p-2' }),
+        h('input', { id: 'mf-learner-name', value: name, disabled: active || locked || !!props.learnerId, onChange: function (e) { setName(e.target.value); }, className: 'ml-2 min-h-11 border border-slate-400 bg-white text-slate-900 rounded p-2' }),
         !props.learnerId && h('button', { type: 'button', disabled: active || locked, className: 'ml-2 min-h-11 rounded bg-indigo-700 text-white px-3', onClick: function () { var clean = name.trim(); setWho(function (previous) { var prev = (previous && typeof previous === 'object') ? previous : { epoch: 0 }; return { id: clean ? 'name:' + clean.toLowerCase() : null, name: clean, pending: null, epoch: (Number(prev.epoch) || 0) + 1 }; }); } }, tt('math_fluency.use_learner', 'Use learner')),
         h('p', { role: 'status', className: 'mt-2 text-sm text-slate-600' }, who.id ? tt('math_fluency.learner_separate', 'Progress is kept separately for this learner: ') + who.name : tt('math_fluency.anonymous_session', 'Unnamed practice stays in this session. Choose a learner to save separate progress.'))),
       h(MathFluencySession, Object.assign({}, props, { key: (who.id || 'session') + ':' + who.epoch, learnerId: who.id, learnerName: who.name, initialPendingConfig: who.pending, onActiveChange: setActive,
@@ -11031,6 +11551,7 @@
       || 'All items were finished early, so the rate was prorated to a full minute.') : '');
   };
 
+  MathFluencyPanel.exportFluencyToMathPacket = exportFluencyToMathPacket;
   window.AlloModules.MathFluency = MathFluencyPanel;
   window.AlloModules.FluencyMaze = FluencyMazePanel;
   window.AlloModules.SymbolRunner = SymbolRunnerPanel;
@@ -11038,6 +11559,8 @@
   // tests (tests/math_fluency.test.js). Read-only pure fns + the benchmark table;
   // zero behavior change (mirrors the symbol_studio initialTab seam pattern).
   window.AlloModules.MathFluencyInternals = {
+    exportFluencyToMathPacket: exportFluencyToMathPacket,
+    _mfResolveLocalFirstPacketUrl: _mfResolveLocalFirstPacketUrl,
     _srAssetBases: _srAssetBases, _srFetchJson: _srFetchJson, _srBetterRun: _srBetterRun, _srRoundRecord: _srRoundRecord, _srHistory: _srHistory, _srTricky: _srTricky, _srSettings: _srSettings,
     getBenchmark: getBenchmark, getBenchmarkLabel: getBenchmarkLabel,
     analyzeErrors: analyzeErrors, getSeason: getSeason, BENCHMARKS: BENCHMARKS,

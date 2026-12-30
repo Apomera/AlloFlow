@@ -3,6 +3,7 @@
 // (2026-10-29: "Draw with Excalidraw" and the Educator Hub Whiteboard both did).
 // isAllowedWhiteboardPage is lifted from main.cjs and run against fixed ports.
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 const electron = readFileSync('desktop/electron/main.cjs', 'utf8');
@@ -45,7 +46,7 @@ describe('desktop Whiteboard child window', () => {
   });
 
   it('opens it as a locked-down child and keeps its navigation and popups in bounds', () => {
-    const handler = electron.slice(electron.indexOf('if (isAllowedWhiteboardPage(url)) {'), electron.indexOf('// In-app popup views'));
+    const handler = sliceBetween(electron, 'if (isAllowedWhiteboardPage(url)) {', '// In-app popup views');
     expect(handler).toContain("action: 'allow'");
     for (const pref of ['contextIsolation: true', 'nodeIntegration: false', 'sandbox: true', 'nodeIntegrationInSubFrames: false', 'webSecurity: true', 'devTools: false']) expect(handler).toContain(pref);
     expect(handler).not.toContain('preload');

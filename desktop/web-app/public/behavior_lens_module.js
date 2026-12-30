@@ -406,29 +406,39 @@
             var blocked = Array.prototype.slice.call(document.body.children).map(function(el) {
                 return { el: el, hadInert: el.hasAttribute('inert'), ariaHidden: el.getAttribute('aria-hidden') };
             });
+            var isDark = document.documentElement.classList.contains('theme-dark');
+            var isHC = document.documentElement.classList.contains('high-contrast');
+            var isDim = document.documentElement.getAttribute('data-reading-theme') === 'dim';
+            var dlgBg = isHC ? '#000000' : isDark ? '#0f172a' : isDim ? '#1e2128' : '#ffffff';
+            var dlgFg = isHC ? '#ffffff' : isDark ? '#f8fafc' : isDim ? '#e6e8ee' : '#0f172a';
+            var dlgDesc = isHC ? '#e2e8f0' : isDark ? '#cbd5e1' : isDim ? '#c4c9d4' : '#334155';
+            var dlgBorder = isHC ? '2px solid #ffffff' : (isDark || isDim) ? '1px solid #334155' : '1px solid #cbd5e1';
+            var cancelBg = isHC ? '#000000' : isDark ? '#1e293b' : isDim ? '#252830' : '#ffffff';
+            var cancelBorder = isHC ? '#ffffff' : (isDark || isDim) ? '#64748b' : '#475569';
             var overlay = document.createElement('div');
             overlay.setAttribute('role', 'presentation');
             overlay.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.78);display:flex;align-items:center;justify-content:center;padding:20px;';
             var dialog = document.createElement('div');
+            dialog.className = 'bl-confirm-dialog';
             dialog.setAttribute('role', 'alertdialog');
             dialog.setAttribute('aria-modal', 'true');
             dialog.setAttribute('aria-labelledby', idBase + '-title');
             dialog.setAttribute('aria-describedby', idBase + '-description');
-            dialog.style.cssText = 'box-sizing:border-box;width:min(32rem,100%);background:#fff;color:#0f172a;border-radius:14px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.45);font-family:system-ui,sans-serif;';
+            dialog.style.cssText = 'box-sizing:border-box;width:min(32rem,100%);background:' + dlgBg + ';color:' + dlgFg + ';border:' + dlgBorder + ';border-radius:14px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.45);font-family:system-ui,sans-serif;';
             var title = document.createElement('h2');
             title.id = idBase + '-title';
             title.textContent = String(options.title || 'Please confirm');
-            title.style.cssText = 'margin:0 0 8px;font-size:1.25rem;line-height:1.3;color:#0f172a;';
+            title.style.cssText = 'margin:0 0 8px;font-size:1.25rem;line-height:1.3;color:' + dlgFg + ';';
             var description = document.createElement('p');
             description.id = idBase + '-description';
             description.textContent = String(message || 'Continue with this action?');
-            description.style.cssText = 'margin:0;color:#334155;line-height:1.55;white-space:pre-line;';
+            description.style.cssText = 'margin:0;color:' + dlgDesc + ';line-height:1.55;white-space:pre-line;';
             var actions = document.createElement('div');
             actions.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:20px;';
             var cancel = document.createElement('button');
             cancel.type = 'button';
             cancel.textContent = String(options.cancelText || __alloT('common.cancel', 'Cancel'));
-            cancel.style.cssText = 'min-height:44px;padding:9px 16px;border:2px solid #475569;border-radius:8px;background:#fff;color:#0f172a;font-weight:700;cursor:pointer;';
+            cancel.style.cssText = 'min-height:44px;padding:9px 16px;border:2px solid ' + cancelBorder + ';border-radius:8px;background:' + cancelBg + ';color:' + dlgFg + ';font-weight:700;cursor:pointer;';
             var confirm = document.createElement('button');
             confirm.type = 'button';
             confirm.textContent = String(options.confirmText || 'Delete');
@@ -565,6 +575,20 @@
             }
             .bl-root :focus:not(:focus-visible) { outline: none !important; }
             @media (forced-colors: active) {
+                .bl-root, .bl-root [role="dialog"] {
+                    background: Canvas !important;
+                    color: CanvasText !important;
+                    border-color: CanvasText !important;
+                }
+                .bl-root :where(button, input, select, textarea) {
+                    border-color: ButtonText !important;
+                }
+                .bl-root button:is([aria-pressed="true"], [aria-selected="true"]) {
+                    forced-color-adjust: none;
+                    background: Highlight !important;
+                    color: HighlightText !important;
+                    border-color: Highlight !important;
+                }
                 .bl-root button:focus-visible,
                 .bl-root input:focus-visible,
                 .bl-root select:focus-visible,
@@ -577,214 +601,223 @@
             }
             /* WCAG 1.4.3: Contrast fixes for low-contrast text classes */
             .bl-root .text-slate-600 { color: #475569 !important; }
-            /* WCAG 1.4.4: Minimum text size (override sub-10px text) */
-            .bl-root [class*="text-\\[9px\\]"] { font-size: 10px !important; }
-            .bl-root [class*="text-\\[8px\\]"] { font-size: 9px !important; }
+            /* WCAG 1.4.4: Minimum text size (scalable rem floor) */
+            .bl-root [class*="text-\\[9px\\]"] { font-size: 0.75rem !important; }
+            .bl-root [class*="text-\\[8px\\]"] { font-size: 0.75rem !important; }
             /* Screen reader only utility */
             .bl-sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0; }
-            /* ── AlloFlow Dark Mode, High Contrast & 7 Reading Themes ── */
-            html.theme-dark .bl-root {
+            /* ── AlloFlow Dark Mode, High Contrast & 7 Reading Themes (screen-only so printed reports stay light) ── */
+            @media screen {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root {
                 background-color: #0f172a !important;
                 color: #f1f5f9 !important;
             }
-            html.theme-dark .bl-root .bg-white,
-            html.theme-dark .bl-root .bg-white\\/80,
-            html.theme-dark .bl-root .bg-white\\/90,
-            html.theme-dark .bl-root .bg-white\\/95 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-white,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-white\\/80,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-white\\/90,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-white\\/95 {
                 background-color: #1e293b !important;
                 color: #f1f5f9;
             }
-            html.theme-dark .bl-root .bg-slate-50,
-            html.theme-dark .bl-root .bg-slate-50\\/30,
-            html.theme-dark .bl-root .bg-slate-50\\/90,
-            html.theme-dark .bl-root .bg-slate-100,
-            html.theme-dark .bl-root .bg-slate-200 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-50\\/30,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-50\\/70,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-50\\/80,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-50\\/90,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-100\\/90,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-200 {
                 background-color: #0f172a !important;
                 color: #e2e8f0;
             }
-            html.theme-dark .bl-root .bg-indigo-50,
-            html.theme-dark .bl-root .bg-indigo-50\\/40,
-            html.theme-dark .bl-root .bg-indigo-50\\/50,
-            html.theme-dark .bl-root .bg-indigo-50\\/60,
-            html.theme-dark .bl-root .bg-indigo-50\\/70,
-            html.theme-dark .bl-root .bg-indigo-100 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-indigo-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-indigo-50\\/40,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-indigo-50\\/50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-indigo-50\\/60,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-indigo-50\\/70,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-indigo-100 {
                 background-color: #1e1b4b !important;
                 color: #e0e7ff !important;
             }
-            html.theme-dark .bl-root .bg-emerald-50,
-            html.theme-dark .bl-root .bg-emerald-50\\/50,
-            html.theme-dark .bl-root .bg-emerald-100,
-            html.theme-dark .bl-root .bg-green-50,
-            html.theme-dark .bl-root .bg-green-100,
-            html.theme-dark .bl-root .bg-teal-50,
-            html.theme-dark .bl-root .bg-teal-100 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-emerald-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-emerald-50\\/50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-emerald-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-green-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-green-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-teal-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-teal-100 {
                 background-color: #064e3b !important;
                 color: #d1fae5 !important;
             }
-            html.theme-dark .bl-root .bg-amber-50,
-            html.theme-dark .bl-root .bg-amber-100,
-            html.theme-dark .bl-root .bg-orange-50,
-            html.theme-dark .bl-root .bg-orange-100 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-amber-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-amber-50\\/70,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-amber-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-orange-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-orange-100 {
                 background-color: #451a03 !important;
                 color: #fde68a !important;
             }
-            html.theme-dark .bl-root .bg-rose-50,
-            html.theme-dark .bl-root .bg-rose-100,
-            html.theme-dark .bl-root .bg-red-50,
-            html.theme-dark .bl-root .bg-red-100 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-rose-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-rose-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-red-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-red-100 {
                 background-color: #4c0519 !important;
                 color: #ffe4e6 !important;
             }
-            html.theme-dark .bl-root .bg-purple-50,
-            html.theme-dark .bl-root .bg-purple-50\\/30,
-            html.theme-dark .bl-root .bg-purple-100,
-            html.theme-dark .bl-root .bg-violet-50,
-            html.theme-dark .bl-root .bg-violet-100 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-purple-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-purple-50\\/30,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-purple-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-violet-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-violet-100 {
                 background-color: #2e1065 !important;
                 color: #ede9fe !important;
             }
-            html.theme-dark .bl-root .bg-sky-50,
-            html.theme-dark .bl-root .bg-blue-50,
-            html.theme-dark .bl-root .bg-blue-100 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-sky-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-blue-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-blue-100 {
                 background-color: #0c4a6e !important;
                 color: #e0f2fe !important;
             }
-            html.theme-dark .bl-root .text-slate-900,
-            html.theme-dark .bl-root .text-slate-800 { color: #f8fafc !important; }
-            html.theme-dark .bl-root .text-slate-700 { color: #e2e8f0 !important; }
-            html.theme-dark .bl-root :where(.text-slate-600, .text-slate-500) { color: #cbd5e1 !important; }
-            html.theme-dark .bl-root .text-indigo-950,
-            html.theme-dark .bl-root .text-indigo-900,
-            html.theme-dark .bl-root .text-indigo-800,
-            html.theme-dark .bl-root .text-indigo-700,
-            html.theme-dark .bl-root .text-indigo-600 { color: #c7d2fe !important; }
-            html.theme-dark .bl-root .text-emerald-950,
-            html.theme-dark .bl-root .text-emerald-900,
-            html.theme-dark .bl-root .text-emerald-800,
-            html.theme-dark .bl-root .text-emerald-700,
-            html.theme-dark .bl-root .text-green-900,
-            html.theme-dark .bl-root .text-green-800,
-            html.theme-dark .bl-root .text-green-700,
-            html.theme-dark .bl-root .text-green-600 { color: #6ee7b7 !important; }
-            html.theme-dark .bl-root .text-amber-950,
-            html.theme-dark .bl-root .text-amber-900,
-            html.theme-dark .bl-root .text-amber-800,
-            html.theme-dark .bl-root .text-amber-700,
-            html.theme-dark .bl-root .text-orange-900,
-            html.theme-dark .bl-root .text-orange-800,
-            html.theme-dark .bl-root .text-orange-700 { color: #fcd34d !important; }
-            html.theme-dark .bl-root .text-rose-900,
-            html.theme-dark .bl-root .text-rose-800,
-            html.theme-dark .bl-root .text-rose-700,
-            html.theme-dark .bl-root .text-red-950,
-            html.theme-dark .bl-root .text-red-900,
-            html.theme-dark .bl-root .text-red-800,
-            html.theme-dark .bl-root .text-red-700,
-            html.theme-dark .bl-root .text-red-600 { color: #fda4af !important; }
-            html.theme-dark .bl-root .text-purple-900,
-            html.theme-dark .bl-root .text-purple-800,
-            html.theme-dark .bl-root .text-purple-700,
-            html.theme-dark .bl-root .text-violet-950,
-            html.theme-dark .bl-root .text-violet-900,
-            html.theme-dark .bl-root .text-violet-800,
-            html.theme-dark .bl-root .text-violet-700 { color: #ddd6fe !important; }
-            html.theme-dark .bl-root .text-blue-900,
-            html.theme-dark .bl-root .text-blue-800,
-            html.theme-dark .bl-root .text-blue-700 { color: #93c5fd !important; }
-            html.theme-dark .bl-root .border-slate-100,
-            html.theme-dark .bl-root .border-slate-200,
-            html.theme-dark .bl-root .border-slate-300,
-            html.theme-dark .bl-root .border-slate-400 { border-color: #334155 !important; }
-            html.theme-dark .bl-root .border-indigo-200,
-            html.theme-dark .bl-root .border-indigo-300 { border-color: #4338ca !important; }
-            html.theme-dark .bl-root .border-emerald-200,
-            html.theme-dark .bl-root .border-emerald-300 { border-color: #059669 !important; }
-            html.theme-dark .bl-root .border-amber-200,
-            html.theme-dark .bl-root .border-amber-300 { border-color: #d97706 !important; }
-            html.theme-dark .bl-root .border-red-200,
-            html.theme-dark .bl-root .border-red-300 { border-color: #e11d48 !important; }
-            html.theme-dark .bl-root kbd {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-slate-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-slate-800 { color: #f8fafc !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-slate-700 { color: #e2e8f0 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root :where(.text-slate-600, .text-slate-500) { color: #cbd5e1 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-indigo-950,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-indigo-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-indigo-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-indigo-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-indigo-600 { color: #c7d2fe !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-emerald-950,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-emerald-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-emerald-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-emerald-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-green-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-green-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-green-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-green-600 { color: #6ee7b7 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-amber-950,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-amber-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-amber-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-amber-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-orange-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-orange-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-orange-700 { color: #fcd34d !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-rose-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-rose-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-rose-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-red-950,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-red-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-red-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-red-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-red-600 { color: #fda4af !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-purple-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-purple-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-purple-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-violet-950,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-violet-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-violet-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-violet-700 { color: #ddd6fe !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-blue-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-blue-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-blue-700 { color: #93c5fd !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-slate-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-slate-200,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-slate-300,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-slate-400 { border-color: #334155 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-indigo-200,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-indigo-300 { border-color: #4338ca !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-emerald-200,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-emerald-300 { border-color: #059669 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-amber-200,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-amber-300 { border-color: #d97706 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-red-200,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-red-300 { border-color: #e11d48 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root kbd {
                 background-color: #0f172a !important;
                 color: #cbd5e1 !important;
                 border-color: #475569 !important;
             }
-            html.theme-dark .bl-root .bl-chart-svg text { fill: #e2e8f0 !important; }
-            html.theme-dark .bl-root .bl-chart-svg .bl-chart-grid { stroke: #334155 !important; }
-            html.theme-dark .bl-root .bl-chart-svg .bl-chart-line { stroke: #818cf8 !important; }
-            html.theme-dark .bl-root .bl-chart-svg .bl-chart-dot { fill: #818cf8 !important; stroke: #0f172a !important; }
-            html.theme-dark .bl-root .bl-pocket-section,
-            html.theme-dark .bl-root .bl-hyp-step,
-            html.theme-dark .bl-root .bl-escalation-phase,
-            html.theme-dark .bl-root .bl-crisis-tier,
-            html.theme-dark .bl-root .bl-traffic-zone {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-chart-svg text { fill: #e2e8f0 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-chart-svg .bl-chart-grid { stroke: #334155 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-chart-svg .bl-chart-line { stroke: #818cf8 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-chart-svg .bl-chart-dot { fill: #818cf8 !important; stroke: #0f172a !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-pocket-section,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-hyp-step,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-escalation-phase,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-crisis-tier,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-traffic-zone {
                 background-color: #1e293b !important;
                 color: #f1f5f9 !important;
             }
-            html.theme-dark .bl-root .bl-hyp-step textarea,
-            html.theme-dark .bl-root .bl-pocket-section textarea,
-            html.theme-dark .bl-root .bl-crisis-tier textarea,
-            html.theme-dark .bl-root .bl-traffic-zone textarea {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-hyp-step textarea,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-pocket-section textarea,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-crisis-tier textarea,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-traffic-zone textarea {
                 background-color: #0f172a !important;
                 color: #f8fafc !important;
             }
-            html.theme-dark .bl-root input,
-            html.theme-dark .bl-root select,
-            html.theme-dark .bl-root textarea {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root input,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root select,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root textarea {
                 background-color: #0f172a !important;
                 color: #f8fafc !important;
                 border-color: #475569 !important;
             }
-            html.theme-dark .bl-root button:focus-visible,
-            html.theme-dark .bl-root input:focus-visible,
-            html.theme-dark .bl-root select:focus-visible,
-            html.theme-dark .bl-root textarea:focus-visible {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root button:focus-visible,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root input:focus-visible,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root select:focus-visible,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root textarea:focus-visible {
                 outline-color: #818cf8 !important;
                 box-shadow: 0 0 0 2px #0f172a !important;
             }
-            html.high-contrast .bl-root,
-            html.high-contrast .bl-root .bg-white,
-            html.high-contrast .bl-root .bg-white\\/80,
-            html.high-contrast .bl-root .bg-slate-50,
-            html.high-contrast .bl-root .bg-slate-50\\/90,
-            html.high-contrast .bl-root .bg-slate-100,
-            html.high-contrast .bl-root .bg-slate-200,
-            html.high-contrast .bl-root .bg-indigo-50,
-            html.high-contrast .bl-root .bg-indigo-50\\/40,
-            html.high-contrast .bl-root .bg-indigo-50\\/50,
-            html.high-contrast .bl-root .bg-indigo-50\\/60,
-            html.high-contrast .bl-root .bg-indigo-50\\/70,
-            html.high-contrast .bl-root .bg-emerald-50,
-            html.high-contrast .bl-root .bg-emerald-50\\/50,
-            html.high-contrast .bl-root .bg-amber-50,
-            html.high-contrast .bl-root .bg-red-50,
-            html.high-contrast .bl-root .bg-violet-50,
-            html.high-contrast .bl-root .bg-orange-50 {
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-white,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-white\\/80,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-50\\/70,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-50\\/80,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-50\\/90,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-100,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-100\\/90,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-200,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-indigo-50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-indigo-50\\/40,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-indigo-50\\/50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-indigo-50\\/60,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-indigo-50\\/70,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-emerald-50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-emerald-50\\/50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-amber-50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-amber-50\\/70,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-red-50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-violet-50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-orange-50 {
                 background-color: #000000 !important;
                 color: #ffffff !important;
                 border-color: #ffffff !important;
             }
-            html.high-contrast .bl-root :where(.text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-indigo-950, .text-indigo-900, .text-indigo-800, .text-emerald-900, .text-amber-900, .text-red-900) { color: #ffffff !important; }
-            html.high-contrast .bl-root .bl-chart-svg text { fill: #ffffff !important; }
-            html.high-contrast .bl-root .bl-chart-svg .bl-chart-grid { stroke: #ffffff !important; }
-            html.high-contrast .bl-root .bl-chart-svg .bl-chart-line { stroke: #fde047 !important; }
-            html.high-contrast .bl-root .bl-chart-svg .bl-chart-dot { fill: #fde047 !important; stroke: #000000 !important; }
-            html.high-contrast .bl-root .bl-pocket-section,
-            html.high-contrast .bl-root .bl-hyp-step,
-            html.high-contrast .bl-root .bl-escalation-phase,
-            html.high-contrast .bl-root .bl-crisis-tier,
-            html.high-contrast .bl-root .bl-traffic-zone {
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root :where(.text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-indigo-950, .text-indigo-900, .text-indigo-800, .text-emerald-900, .text-amber-900, .text-red-900) { color: #ffffff !important; }
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-chart-svg text { fill: #ffffff !important; }
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-chart-svg .bl-chart-grid { stroke: #ffffff !important; }
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-chart-svg .bl-chart-line { stroke: #fde047 !important; }
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-chart-svg .bl-chart-dot { fill: #fde047 !important; stroke: #000000 !important; }
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-pocket-section,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-hyp-step,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-escalation-phase,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-crisis-tier,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-traffic-zone {
                 background-color: #000000 !important;
                 color: #ffffff !important;
                 border-color: #ffffff !important;
             }
-            html.high-contrast .bl-root input,
-            html.high-contrast .bl-root select,
-            html.high-contrast .bl-root textarea {
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root input,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root select,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root textarea {
                 background-color: #000000 !important;
                 color: #ffffff !important;
                 border: 2px solid #ffffff !important;
             }
-            html.high-contrast .bl-root button:focus-visible {
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root button:focus-visible {
                 outline: 3px solid #fde047 !important;
                 box-shadow: 0 0 0 2px #000000 !important;
             }
@@ -805,8 +838,11 @@
             [data-reading-theme="dim"] .bl-root .bg-white,
             [data-reading-theme="dim"] .bl-root .bg-white\\/80 { background-color: #252830 !important; color: #e6e8ee !important; }
             [data-reading-theme="dim"] .bl-root .bg-slate-50,
+            [data-reading-theme="dim"] .bl-root .bg-slate-50\\/70,
+            [data-reading-theme="dim"] .bl-root .bg-slate-50\\/80,
             [data-reading-theme="dim"] .bl-root .bg-slate-50\\/90,
             [data-reading-theme="dim"] .bl-root .bg-slate-100,
+            [data-reading-theme="dim"] .bl-root .bg-slate-100\\/90,
             [data-reading-theme="dim"] .bl-root .bg-slate-200 { background-color: #1f2229 !important; color: #d5d9e2 !important; }
             [data-reading-theme="dim"] .bl-root .bg-indigo-50,
             [data-reading-theme="dim"] .bl-root .bg-indigo-50\\/40,
@@ -819,6 +855,7 @@
             [data-reading-theme="dim"] .bl-root .bg-emerald-100,
             [data-reading-theme="dim"] .bl-root .bg-green-50 { background-color: #163029 !important; color: #d1fae5 !important; }
             [data-reading-theme="dim"] .bl-root .bg-amber-50,
+            [data-reading-theme="dim"] .bl-root .bg-amber-50\\/70,
             [data-reading-theme="dim"] .bl-root .bg-amber-100,
             [data-reading-theme="dim"] .bl-root .bg-orange-50 { background-color: #382615 !important; color: #fde68a !important; }
             [data-reading-theme="dim"] .bl-root .bg-red-50,
@@ -844,12 +881,13 @@
             [data-reading-theme="dim"] .bl-root input,
             [data-reading-theme="dim"] .bl-root select,
             [data-reading-theme="dim"] .bl-root textarea { background-color: #1c1e24 !important; color: #e6e8ee !important; border-color: #4b5263 !important; }
+            }
         `;
         document.head.appendChild(a11yStyle);
     }
 
     const h = React.createElement;
-    const { useState, useEffect, useRef, useMemo, useCallback, useReducer, useContext } = React;
+    const { useState, useEffect, useRef, useMemo, useCallback, useReducer, useContext, Fragment } = React;
     const BehaviorLensToolStateContext = React.createContext(null);
     const useDurableToolState = (key, initialValue) => {
         const context = useContext(BehaviorLensToolStateContext);
@@ -2257,7 +2295,7 @@ Return ONLY valid JSON:
                         type: 'button',
                         'data-bl-abc-modal-initial': 'true',
                         onClick: requestClose,
-                        className: 'p-1.5 rounded-full hover:bg-slate-100 text-slate-600 hover:text-slate-600 transition-colors'
+                        className: 'min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded-full hover:bg-slate-100 text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none'
                     }, h(X, { size: 18 }))
                 ),
                 !entry && onDraftChange && h('p', { className: 'px-6 pt-4 text-sm text-slate-700' }, 'For ' + studentName + '. Your draft is kept in this workspace and excluded from reports until you save.'),
@@ -2983,7 +3021,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                         'data-bl-abc-pattern-strip': true,
                         className: 'flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border border-indigo-200 bg-indigo-50/50 px-3.5 py-2 text-xs text-slate-800'
                     },
-                        h('span', { className: 'font-black text-indigo-900 uppercase tracking-wide text-[11px]' }, '⚡ Pattern Snapshot'),
+                        h('span', { className: 'font-black text-indigo-900 uppercase tracking-wide text-xs' }, '⚡ Pattern Snapshot'),
                         h('span', null, h('strong', null, `${sorted.length}`), ` ${sorted.length === 1 ? 'record' : 'records'}`),
                         intStats.n > 0 && h('span', null, 'Avg intensity: ', h('strong', null, `${Number(intStats.mean).toFixed(1)}/5`), ` (n=${intStats.n})`),
                         topHourEntry && h('span', null, 'Peak hour: ', h('strong', null, formatHourWindow(Number(topHourEntry[0]))), ` (${topHourEntry[1]})`),
@@ -3010,7 +3048,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                         }, tt('common.cancel', 'Cancel'))
                     ),
                 h('button', { type: 'button', onClick: () => { pendingFocusRef.current = { kind: 'selectAll' }; setSelectedIds(new Set()); setConfirmBulkDelete(false); },
-                    className: 'ms-auto text-xs text-red-600 hover:text-red-600 font-bold transition-colors'
+                    className: 'ms-auto min-h-11 px-2.5 rounded-lg text-xs text-red-700 hover:text-red-900 hover:bg-red-50 font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600'
                 }, tt('behavior_lens.clear_selection', 'Clear selection'))
             ),
             // Entries table
@@ -3500,7 +3538,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                             onReviewTarget && h('button', { type: 'button', onClick: () => onReviewTarget(plan.targetId), className: buttonClass }, 'Review all observations for this target')));
                 })),
             h('details', { className: 'rounded-xl border border-slate-300 bg-white p-4' },
-                h('summary', { className: 'min-h-11 py-2 font-bold text-indigo-800 cursor-pointer' }, 'Optional: AI-assisted plan draft'),
+                h('summary', { className: 'min-h-11 py-2 font-bold text-indigo-800 cursor-pointer' }, 'Optional: Multi-week intervention plan draft (offline & AI)'),
                 h(InterventionPlanGenerator, { studentName, abcEntries, observationSessions, aiAnalysis, callGemini, t, addToast })));
     };
 
@@ -3600,7 +3638,8 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
             if (typeof document === 'undefined' || !fieldId) return;
             const el = document.getElementById(fieldId);
             if (el) {
-                try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+                const _sb = typeof window !== 'undefined' && typeof window.__alloScrollBehavior === 'function' ? window.__alloScrollBehavior() : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+                try { el.scrollIntoView({ behavior: _sb, block: 'center' }); } catch (_) {}
                 try { el.focus(); } catch (_) {}
             }
         };
@@ -3683,7 +3722,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                 h('div', { className: 'flex items-center justify-between gap-2 text-xs font-bold text-indigo-950' },
                     h('span', null, tt('behavior_lens.bipdoc.completeness', 'Plan completeness: {done} of {total} core sections', { done: completedCount, total: completenessItems.length })),
                     h('div', { className: 'flex items-center gap-2' },
-                        hasUnsavedChanges && h('span', { role: 'status', 'data-bl-bip-unsaved': true, className: 'px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold' }, tt('behavior_lens.bipdoc.unsaved', 'Unsaved edits')),
+                        hasUnsavedChanges && h('span', { role: 'status', 'data-bl-bip-unsaved': true, className: 'px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold' }, tt('behavior_lens.bipdoc.unsaved', 'Unsaved edits')),
                         h('span', null, pctComplete + '%')
                     )
                 ),
@@ -3910,6 +3949,22 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
             if (addToast) addToast(tt('behavior_lens.dbr.deleted_row_toast', 'Rating removed'), 'info');
         };
 
+        const copyDbrSummary = () => {
+            if (!series.points.length) return;
+            const targetName = (activeTargetObj && activeTargetObj.label) || customTarget.trim() || 'Daily target behavior';
+            const lines = [
+                `DIRECT BEHAVIOR RATING (0–10) — ${studentName || 'Student'}`,
+                `Target: ${targetName} | Ratings: ${series.count} | Mean: ${series.mean}/10${parsedGoal != null ? ` | Goal: ${parsedGoal}/10` : ''}${series.trend !== 'none' ? ` | Trend: ${series.trend}` : ''}`,
+                phaseMeans.length > 1 ? `By Phase: ${phaseMeans.map(pm => `${pm.phase} ${pm.mean}/10 (n=${pm.count})`).join(' · ')}` : '',
+                '',
+                'Recent Ratings:',
+                ...series.points.slice(-10).reverse().map(p => `- ${p.localDate} (${p.periodLabel}, ${p.phase}): ${p.rating}/10${p.notes ? ' — ' + p.notes : ''}`)
+            ].filter(Boolean);
+            blWriteClipboard(lines.join('\n'), addToast).then(ok => {
+                if (ok && addToast) addToast(tt('behavior_lens.dbr.copied_summary', 'Copied DBR summary!'), 'success');
+            });
+        };
+
         const downloadDbrCsv = () => {
             if (!series.points.length) return;
             const headers = ['Date', 'Period', 'Target', 'Dimension', 'Phase', 'Rating (0-10)', 'Notes'];
@@ -4059,6 +4114,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                         h('span', { className: 'px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-900' }, tt('behavior_lens.dbr.stat_mean', 'Mean: {m}/10', { m: series.mean })),
                         series.trend !== 'none' && h('span', { className: 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-900' }, tt('behavior_lens.dbr.stat_trend', 'Trend: {t}', { t: series.trend })),
                         h('button', { type: 'button', onClick: undoLastRating, className: 'min-h-11 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50' }, tt('behavior_lens.dbr.undo_btn', 'Undo last')),
+                        h('button', { type: 'button', onClick: copyDbrSummary, 'data-bl-dbr-copy': true, className: 'min-h-11 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50' }, tt('behavior_lens.dbr.copy_btn', '📋 Copy Summary')),
                         h('button', { type: 'button', onClick: downloadDbrCsv, className: 'min-h-11 px-2.5 py-1 rounded-lg border border-indigo-300 bg-indigo-50 text-xs font-bold text-indigo-900 hover:bg-indigo-100' }, tt('behavior_lens.dbr.csv_btn', 'Export CSV'))
                     )
                 ),
@@ -4846,7 +4902,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                         'aria-label': 'Session notes',
                         className: 'w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500'
                     }),
-                    h('p', { className: 'hidden sm:block text-center text-[11px] text-slate-400', 'data-bl-obs-shortcuts': true }, 'Keys: P start/pause · Space log event/episode')
+                    h('p', { className: 'hidden sm:block text-center text-xs text-slate-200', 'data-bl-obs-shortcuts': true }, 'Keys: P start/pause · Space log event/episode')
                 )
             )
         );
@@ -5905,7 +5961,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                             title: counters.length === 1 ? 'Tap or press 1 / Space' : `Tap or press ${idx + 1}`,
                             className: `${counters.length === 1 ? 'bl-freq-tap-solo w-32 h-32' : 'w-20 h-20'} rounded-full active:scale-95 transition-all shadow-xl flex flex-col items-center justify-center text-xl font-black`,
                             style: { background: color, color: '#0f172a', boxShadow: `0 8px 24px ${color}40` }
-                        }, h('span', null, '+1'), h('span', { 'aria-hidden': 'true', className: 'text-[10px] font-bold opacity-75' }, `Key ${idx + 1}`)),
+                        }, h('span', null, '+1'), h('span', { 'aria-hidden': 'true', className: 'text-xs font-bold opacity-75' }, `Key ${idx + 1}`)),
                         // Decrement
                         h('button', { type: 'button', "aria-label": 'Subtract one from ' + (counter.label || 'unlabeled behavior'),
                             onClick: () => decrementCounter(counter.id),
@@ -5939,16 +5995,16 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                 ),
                 h('button', { type: 'button', "aria-label": running ? 'Pause recording' : 'Start recording', 'data-bl-initial-focus': true,
                     onClick: toggleRunning,
-                    className: `px-5 py-2 rounded-full text-sm font-bold transition-colors ${running ? 'bg-amber-500 hover:bg-amber-400 text-slate-900' : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300'}`
+                    className: `min-h-11 px-5 py-2 rounded-full text-sm font-bold transition-colors ${running ? 'bg-amber-500 hover:bg-amber-400 text-slate-900' : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300'}`
                 }, running ? '⏸ Pause' : '▶ Start'),
                 tapHistory.length > 0 && h('button', {
                     type: 'button',
                     'aria-label': 'Undo last tally',
                     'data-bl-freq-undo': true,
                     onClick: undoLastTap,
-                    className: 'px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition-colors'
+                    className: 'min-h-11 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition-colors'
                 }, '↩ Undo tap (Z)'),
-                h('span', { className: 'hidden sm:inline text-[11px] text-slate-400', 'data-bl-freq-shortcuts': true }, counters.length === 1 ? 'Keys: 1/Space +1 · Z undo · P pause' : `Keys: 1–${counters.length} +1 · Z undo · P pause`),
+                h('span', { className: 'hidden sm:inline text-xs text-slate-200', 'data-bl-freq-shortcuts': true }, counters.length === 1 ? 'Keys: 1/Space +1 · Z undo · P pause' : `Keys: 1–${counters.length} +1 · Z undo · P pause`),
                 h('p', { role: 'status', 'aria-live': 'polite', className: 'bl-sr-only', 'data-freq-announcement': true }, announcement),
                 suspendedFor != null && h('p', { role: 'status', 'data-freq-suspended': suspendedFor, className: 'w-full text-center text-sm text-amber-200' },
                     tt('behavior_lens.interval.suspended', 'Recording paused: this page stopped running for {n} seconds (screen locked or another app). That time is not counted. Resume when you are watching again.', { n: suspendedFor })),
@@ -6261,7 +6317,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                         'data-bl-interval-countdown': true,
                         className: 'px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-xs font-bold text-indigo-200 tabular-nums'
                     }, `Interval #${currentInterval + 1} · ${Math.max(0, Math.ceil(secondsLeft == null ? intervalSec : secondsLeft))}s left`),
-                    h('span', { className: 'hidden sm:inline text-[11px] text-slate-400', 'data-bl-interval-shortcuts': true }, 'Keys: Space/M mark · P pause')
+                    h('span', { className: 'hidden sm:inline text-xs text-slate-200', 'data-bl-interval-shortcuts': true }, 'Keys: Space/M mark · P pause')
                 ),
                 h('div', { className: 'max-w-xl mx-auto' },
                     h('input', {
@@ -6431,7 +6487,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                     className: 'flex flex-col items-center gap-1 p-1.5 rounded-lg border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 transition-colors'
                 },
                     h('img', { src: hit.dataUri, alt: hit.label || hit.word || '', className: 'w-8 h-8 object-contain' }),
-                    h('span', { className: 'text-[10px] font-bold text-slate-700 truncate w-full text-center' }, hit.label || hit.word)
+                    h('span', { className: 'text-xs font-bold text-slate-700 truncate w-full text-center' }, hit.label || hit.word)
                 ))
             )
         );
@@ -7132,7 +7188,7 @@ Analyze which routines are behavioral hotspots and return ONLY valid JSON:
             // AI analyze button
             callGemini && h('button', { type: 'button', onClick: handleAnalyze,
                 disabled: analyzing || Object.values(matrix).every(v => v === 0), 'aria-busy': analyzing,
-                className: 'w-full py-3 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:from-orange-400 disabled:opacity-50 transition-all flex items-center justify-center gap-2'
+                className: 'w-full py-3 bg-gradient-to-r from-orange-700 to-amber-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:from-orange-700 disabled:opacity-50 transition-all flex items-center justify-center gap-2'
             }, analyzing ? '⏳ Analyzing...' : ('🧠 ' + (tt('behavior_lens.hotspot.analyze', 'Analyze Hotspots')))),
             // Analysis results
             analysis && h('div', { className: 'bg-orange-50 rounded-xl border border-orange-200 p-5 animate-in slide-in-from-bottom-4 duration-300' },
@@ -7168,7 +7224,7 @@ Analyze which routines are behavioral hotspots and return ONLY valid JSON:
 
     // ─── ExportPanel ────────────────────────────────────────────────────
     // Export behavioral data as JSON, CSV, or summary text
-    const ExportPanel = ({ abcEntries, observationSessions, studentName, targetBehaviors = [], aiAnalysis, t, onOpenAlloSheetReview }) => {
+    const ExportPanel = ({ abcEntries, observationSessions, studentName, targetBehaviors = [], aiAnalysis, t, addToast, onOpenAlloSheetReview }) => {
         const exportDurableCtx = React.useContext(BehaviorLensToolStateContext);
         const exportRuntime = getBehaviorLensWorkspaceRuntime();
         const exportToolState = exportDurableCtx?.state || {};
@@ -7918,7 +7974,7 @@ Analyze this document and return ONLY valid JSON:
                     redaction && redaction.risky.length ? ' ' + tt('behavior_lens.record.redaction_risky', 'Kept because they are also common words: {names}.', { names: redaction.risky.join(', ') }) : ''),
                 h('button', { type: 'button', onClick: handleSummarize,
                     disabled: loading || text.trim().length < 50, 'aria-busy': loading,
-                    className: 'w-full py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all flex items-center justify-center gap-2'
+                    className: 'w-full py-3 bg-gradient-to-r from-cyan-700 to-cyan-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all flex items-center justify-center gap-2'
                 }, loading ? '⏳ Analyzing...' : ('🧠 ' + (tt('behavior_lens.record.analyze', 'AI Summarize'))))
             ),
             summary && h('div', { className: 'bg-cyan-50 rounded-xl border border-cyan-200 p-5 animate-in slide-in-from-bottom-4 duration-300 space-y-2' },
@@ -8426,7 +8482,7 @@ Generate 3 SMART behavioral goals and return ONLY valid JSON:
                 }, '⚡ ' + tt('behavior_lens.goals.offline_suggest', 'Suggest Function-Matched Goals (Offline)')),
                 callGemini && h('button', { type: 'button', onClick: handleSuggest,
                     disabled: suggesting,
-                    className: 'flex-1 min-h-11 py-3 bg-gradient-to-r from-lime-500 to-emerald-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all text-sm'
+                    className: 'flex-1 min-h-11 py-3 bg-gradient-to-r from-lime-700 to-emerald-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all text-sm'
                 }, suggesting ? '⏳ Generating...' : ('🧠 ' + (tt('behavior_lens.goals.suggest', 'AI Suggest Goals'))))
             ),
             // Suggestions
@@ -8754,7 +8810,7 @@ Generate a behavior contract and return ONLY valid JSON:
                         h('div', { className: 'text-sm font-semibold text-slate-700' }, c.target ? c.target.slice(0, 60) + (c.target.length > 60 ? '…' : '') : 'Untitled'),
                         h('div', { className: 'text-xs text-slate-600 mt-0.5' }, `${fmtDate(c.savedAt)} • ${c.duration || '—'} • ${c.status || 'active'}`)
                     ),
-                    h('span', { style: { fontSize: '8px', padding: '2px 6px', borderRadius: 8, background: (statusColors[c.status] || statusColors.active).bg, color: (statusColors[c.status] || statusColors.active).text, border: `1px solid ${(statusColors[c.status] || statusColors.active).border}`, fontWeight: 700, textTransform: 'uppercase' } }, c.status || 'active'),
+                    h('span', { style: { fontSize: '0.75rem', padding: '2px 6px', borderRadius: 8, background: (statusColors[c.status] || statusColors.active).bg, color: (statusColors[c.status] || statusColors.active).text, border: `1px solid ${(statusColors[c.status] || statusColors.active).border}`, fontWeight: 700, textTransform: 'uppercase' } }, c.status || 'active'),
                     h('button', { type: 'button', onClick: () => deleteHistoryItem(c.id), 'aria-label': (tt('behavior_lens.raw.delete', 'Delete')) + ' ' + (c.target || 'contract'), className: 'ms-2 text-slate-600 hover:text-red-500 text-sm transition-colors', title: (tt('behavior_lens.raw.delete', 'Delete')) }, '✕')
                 ))
             ),
@@ -8762,7 +8818,7 @@ Generate a behavior contract and return ONLY valid JSON:
             h('div', { className: 'flex items-center gap-2' },
                 h('span', { className: 'text-xs font-bold text-slate-600 uppercase' }, tt('behavior_lens.status', 'Status:')),
                 ['active', 'expired', 'renewed'].map(s => h('button', { type: 'button', key: s, onClick: () => setStatus(s),
-                    style: { fontSize: '10px', padding: '3px 10px', borderRadius: 20, fontWeight: 700, textTransform: 'uppercase', border: `1.5px solid ${statusColors[s].border}`, background: status === s ? statusColors[s].bg : 'transparent', color: status === s ? statusColors[s].text : '#94a3b8', cursor: 'pointer', transition: 'all .15s' }
+                    style: { fontSize: '0.75rem', padding: '3px 10px', borderRadius: 20, fontWeight: 700, textTransform: 'uppercase', border: `1.5px solid ${statusColors[s].border}`, background: status === s ? statusColors[s].bg : 'transparent', color: status === s ? statusColors[s].text : '#94a3b8', cursor: 'pointer', transition: 'all .15s' }
                 }, s))
             ),
             // Contract form
@@ -8770,7 +8826,7 @@ Generate a behavior contract and return ONLY valid JSON:
                 h('div', { className: 'text-center border-b border-slate-200 pb-4 mb-4' },
                     h('h2', { className: 'text-xl font-black text-slate-800' }, '📜 ' + (tt('behavior_lens.contract.title', 'Behavior Contract'))),
                     h('p', { className: 'text-xs text-slate-600 mt-1' }, `Student: ${studentName || '___'} | Duration: ${duration}`),
-                    h('span', { style: { display: 'inline-block', marginTop: 6, fontSize: '10px', padding: '2px 10px', borderRadius: 20, fontWeight: 700, textTransform: 'uppercase', background: sc.bg, color: sc.text, border: `1px solid ${sc.border}` } }, status)
+                    h('span', { style: { display: 'inline-block', marginTop: 6, fontSize: '0.75rem', padding: '2px 10px', borderRadius: 20, fontWeight: 700, textTransform: 'uppercase', background: sc.bg, color: sc.text, border: `1px solid ${sc.border}` } }, status)
                 ),
                 // Target behavior
                 h('div', null,
@@ -9562,11 +9618,11 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
             return h('div', { ref: dialogRef, tabIndex: -1, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'First-Then board', className: 'fixed inset-0 z-[300] bg-slate-900 flex flex-col' },
                 h('div', { className: 'flex flex-wrap items-center gap-2 p-4 shrink-0' },
                     h('div', { className: 'flex gap-2' },
-                        h('button', { type: 'button', "aria-label": 'Show choice board', onClick: () => setMode('choice'), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '🔲 Choices'),
-                        h('button', { type: 'button', "aria-label": 'Edit choice board', onClick: () => setEditing(true), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '✏️ Edit')
+                        h('button', { type: 'button', "aria-label": 'Show choice board', onClick: () => setMode('choice'), className: 'min-h-11 px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '🔲 Choices'),
+                        h('button', { type: 'button', "aria-label": 'Edit choice board', onClick: () => setEditing(true), className: 'min-h-11 px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '✏️ Edit')
                     ),
-                    h('span', { className: 'text-white/60 text-xs font-bold text-center flex-[1_1_100%] order-3 sm:order-none sm:flex-1 sm:basis-auto truncate' }, tt('behavior_lens.first_then', 'First → Then')),
-                    h('button', { type: 'button', "aria-label": "Close choice board", onClick: onClose, className: 'order-2 sm:order-none px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, tt('behavior_lens.close', '✕ Close'))
+                    h('span', { className: 'text-slate-200 text-xs font-bold text-center flex-[1_1_100%] order-3 sm:order-none sm:flex-1 sm:basis-auto truncate' }, tt('behavior_lens.first_then', 'First → Then')),
+                    h('button', { type: 'button', "aria-label": "Close choice board", onClick: onClose, className: 'min-h-11 order-2 sm:order-none px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, tt('behavior_lens.close', '✕ Close'))
                 ),
                 h('div', { className: 'flex-1 grid grid-cols-2 gap-6 p-6 overflow-y-auto sm:overflow-hidden' },
                     // FIRST panel
@@ -9598,7 +9654,7 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
                 firstDone && h('div', { className: 'p-4 flex justify-center' },
                     h('button', { type: 'button', "aria-label": "Reset",
                         onClick: () => setFirstDone(false),
-                        className: 'px-6 py-2 rounded-full bg-white/10 text-white text-sm font-bold hover:bg-white/20 transition-colors'
+                        className: 'min-h-11 px-6 py-2 rounded-full bg-white/10 text-white text-sm font-bold hover:bg-white/20 transition-colors'
                     }, '↺ Reset')
                 )
             );
@@ -9608,12 +9664,12 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
             // Toolbar
             h('div', { className: 'flex flex-wrap items-center gap-2 p-4 shrink-0' },
                 h('div', { className: 'flex gap-2 flex-wrap' },
-                    h('button', { type: 'button', "aria-label": 'Show first-then board', onClick: () => setMode('firstThen'), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '➡️ First/Then'),
-                    h('button', { type: 'button', "aria-label": 'Edit choice board', onClick: () => setEditing(true), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '✏️ Edit'),
-                    log.length > 0 && h('button', { type: 'button', 'aria-expanded': showLog ? 'true' : 'false', onClick: () => setShowLog(v => !v), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, `📋 ${log.length} chosen`)
+                    h('button', { type: 'button', "aria-label": 'Show first-then board', onClick: () => setMode('firstThen'), className: 'min-h-11 px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '➡️ First/Then'),
+                    h('button', { type: 'button', "aria-label": 'Edit choice board', onClick: () => setEditing(true), className: 'min-h-11 px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '✏️ Edit'),
+                    log.length > 0 && h('button', { type: 'button', 'aria-expanded': showLog ? 'true' : 'false', onClick: () => setShowLog(v => !v), className: 'min-h-11 px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, `📋 ${log.length} chosen`)
                 ),
-                h('span', { className: 'text-white/60 text-xs font-bold text-center flex-[1_1_100%] order-3 sm:order-none sm:flex-1 sm:basis-auto truncate' }, studentName ? `For: ${studentName} ` : 'Choice Board'),
-                h('button', { type: 'button', "aria-label": "Close choice board", onClick: onClose, className: 'order-2 sm:order-none px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, tt('behavior_lens.close', '✕ Close'))
+                h('span', { className: 'text-slate-200 text-xs font-bold text-center flex-[1_1_100%] order-3 sm:order-none sm:flex-1 sm:basis-auto truncate' }, studentName ? `For: ${studentName} ` : 'Choice Board'),
+                h('button', { type: 'button', "aria-label": "Close choice board", onClick: onClose, className: 'min-h-11 order-2 sm:order-none px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, tt('behavior_lens.close', '✕ Close'))
             ),
             showLog && log.length > 0 && h('div', { className: 'mx-6 mb-2 rounded-xl bg-slate-800 border border-slate-700 p-3 text-xs text-slate-200 flex flex-wrap items-center justify-between gap-2' },
                 h('div', { className: 'flex flex-wrap gap-1.5 items-center' },
@@ -9680,8 +9736,28 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
         ];
         // Kept with the student's workspace (ratings were lost on close).
         const [ratings, setRatings] = useDurableToolState('environmentAuditRatings', {});
+        const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
         const [aiRecs, setAiRecs] = useState(null);
         const [loading, setLoading] = useState(false);
+
+        const lowAreas = items.filter(it => ratings[it.id] > 0 && ratings[it.id] <= 2);
+        const formatAuditSummary = () => [
+            `CLASSROOM ENVIRONMENT AUDIT — ${studentName || 'Classroom'} (${new Date().toLocaleDateString()})`,
+            score.complete ? `Overall Score: ${total}/${maxScore} (${pct}% — ${grade.label})` : `Rated: ${score.rated}/${score.of} areas`,
+            '',
+            ...items.map(it => `- ${it.label}: ${ratings[it.id] ? `${ratings[it.id]}/5` : 'Not rated'}`),
+            lowAreas.length ? `\nPriority Gaps (<=2/5): ${lowAreas.map(a => a.label).join(', ')}` : ''
+        ].filter(Boolean).join('\n');
+
+        const syncGapsToBip = () => {
+            if (!lowAreas.length) return;
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            if (!runtime || typeof runtime.mergeBipDocumentPatch !== 'function') return;
+            const gapStrategies = lowAreas.map(a => `Strengthen ${a.label.toLowerCase()} (${a.desc})`);
+            const merged = Array.from(new Set([...(bipDocument?.antecedentStrategies || []), ...gapStrategies]));
+            setBipDocument(runtime.mergeBipDocumentPatch(bipDocument, { antecedentStrategies: merged }, 'audit'));
+            if (addToast) addToast(tt('behavior_lens.audit.synced_bip', 'Added {n} environment support(s) to Unified BIP', { n: gapStrategies.length }), 'success');
+        };
 
         const score = ratedChecklistScore(items.map(it => it.id), ratings);
         const total = score.total;
@@ -9765,11 +9841,26 @@ Provide improvement recommendations and return ONLY valid JSON:
                     )
                 )
             ),
-            // AI recommend
-            callGemini && h('button', { type: 'button', onClick: handleRecommend,
-                disabled: loading || score.rated < 3, 'aria-busy': loading,
-                className: 'w-full py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
-            }, loading ? '⏳ Analyzing...' : ('🧠 ' + (tt('behavior_lens.audit.recommend', 'AI Recommend Improvements')))),
+            // Offline actions + AI recommend
+            h('div', { className: 'flex flex-wrap gap-2 print:hidden' },
+                lowAreas.length > 0 && h('button', {
+                    type: 'button',
+                    onClick: syncGapsToBip,
+                    'data-bl-audit-sync-bip': true,
+                    className: 'min-h-11 px-4 py-2 rounded-xl border border-indigo-400 bg-indigo-50 text-indigo-900 font-bold text-xs hover:bg-indigo-100 transition-colors'
+                }, `📑 Add ${lowAreas.length} Low-Scoring Gap${lowAreas.length === 1 ? '' : 's'} to Unified BIP`),
+                score.rated > 0 && h('button', {
+                    type: 'button',
+                    'data-bl-audit-copy': true,
+                    onClick: () => blWriteClipboard(formatAuditSummary(), addToast).then(ok => { if (ok && addToast) addToast(tt('behavior_lens.toast.copied', 'Copied!'), 'success'); }),
+                    className: 'min-h-11 px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs hover:bg-slate-100 transition-colors'
+                }, '📋 Copy Audit'),
+                h('button', { type: 'button', onClick: blPrintPanel, className: 'min-h-11 px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs hover:bg-slate-100 transition-colors' }, '🖨️ Print'),
+                callGemini && h('button', { type: 'button', onClick: handleRecommend,
+                    disabled: loading || score.rated < 3, 'aria-busy': loading,
+                    className: 'flex-1 min-h-11 py-3 px-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all text-sm'
+                }, loading ? '⏳ Analyzing...' : ('🧠 ' + (tt('behavior_lens.audit.recommend', 'AI Recommend Improvements'))))
+            ),
             // Recommendations
             aiRecs && h('div', { className: 'bg-blue-50 rounded-xl border border-blue-200 p-5 animate-in slide-in-from-bottom-4 duration-300' },
                 aiRecs.summary && h('p', { className: 'text-sm text-blue-700 mb-3 font-medium' }, aiRecs.summary),
@@ -9827,17 +9918,83 @@ Provide improvement recommendations and return ONLY valid JSON:
     window.AlloModules.BehaviorLensTriangulation = Object.freeze({ observationSessionLine });
 
     const TriangulationCheck = ({ abcEntries, observationSessions, aiAnalysis, studentName, callGemini, t, addToast }) => {
-        const [analysis, setAnalysis] = useState(null);
+        const durableCtx = React.useContext(BehaviorLensToolStateContext);
+        const toolState = durableCtx?.state || {};
+        const interviews = Array.isArray(toolState.fbaInterviews) ? toolState.fbaInterviews : [];
+        const dbrList = Array.isArray(toolState.dbrRatings) ? toolState.dbrRatings : [];
+        const [analysis, setAnalysis] = useDurableToolState('triangulationAnalysis', null);
         const [loading, setLoading] = useState(false);
 
         const sources = [
             { key: 'abc', label: (tt('behavior_lens.raw.abc_data', 'ABC Data')), icon: '📋', count: abcEntries.length, color: '#6366f1' },
             { key: 'obs', label: (tt('behavior_lens.raw.observations', 'Observations')), icon: '🔍', count: observationSessions.length, color: '#10b981' },
+            { key: 'interviews', label: 'FBA Interviews', icon: '🗣️', count: interviews.length, color: '#0ea5e9' },
+            { key: 'dbr', label: 'Daily Ratings (DBR)', icon: '📊', count: dbrList.length, color: '#f59e0b' },
             { key: 'ai', label: (tt('behavior_lens.raw.ai_analysis', 'AI Analysis')), icon: '🧠', count: aiAnalysis ? 1 : 0, color: '#8b5cf6' },
         ];
-        // The AI analysis is worked out FROM the ABC data, so it is not an independent source:
-        // "3/3 sources" could rest on one source agreeing with itself.
+        // The AI analysis is worked out FROM the ABC data, so it is not an independent source.
         const totalSources = sources.filter(s => s.key !== 'ai' && s.count > 0).length;
+
+        const runOfflineTriangulation = () => {
+            const topOf = (list, field) => {
+                const counts = {};
+                (list || []).forEach(e => { const v = String(e?.[field] || '').trim(); if (v) counts[v] = (counts[v] || 0) + 1; });
+                return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+            };
+            const topBeh = topOf(abcEntries, 'behavior')[0];
+            const topAnt = topOf(abcEntries, 'antecedent')[0];
+            const topSet = topOf(abcEntries, 'setting')[0];
+            const topFn = topOf(abcEntries, 'function')[0];
+            const obsBehaviors = Array.from(new Set((observationSessions || []).map(s => String(s?.behavior || '').trim()).filter(Boolean)));
+            const interviewRoles = Array.from(new Set(interviews.map(iv => iv?.role || iv?.respondentRole).filter(Boolean)));
+
+            const convergentThemes = [];
+            const divergentFindings = [];
+            const dataGaps = [];
+
+            if (topBeh) convergentThemes.push(`Primary documented ABC behavior: "${topBeh[0]}" (${topBeh[1]}/${abcEntries.length} entries)${topAnt ? `, most commonly preceded by "${topAnt[0]}"` : ''}.`);
+            if (topSet) convergentThemes.push(`Peak setting in ABC records: ${topSet[0]} (${topSet[1]}×).`);
+            if (obsBehaviors.length > 0 && topBeh) {
+                const overlap = obsBehaviors.some(b => b.toLowerCase().includes(topBeh[0].toLowerCase().slice(0, 8)) || topBeh[0].toLowerCase().includes(b.toLowerCase().slice(0, 8)));
+                if (overlap) convergentThemes.push(`Direct timed observations (${observationSessions.length} session${observationSessions.length === 1 ? '' : 's'}) track the same primary behavior as ABC logs.`);
+                else divergentFindings.push(`Timed observations focus on (${obsBehaviors.slice(0, 2).join(', ')}) while ABC logs emphasize "${topBeh[0]}". Confirm team alignment on the target definition.`);
+            }
+            if (interviewRoles.length >= 2) convergentThemes.push(`Multi-voice indirect input collected across ${interviewRoles.length} perspectives (${interviewRoles.join(', ')}).`);
+            if (dbrList.length > 0) {
+                const runtime = getBehaviorLensWorkspaceRuntime();
+                const dbrSum = runtime && typeof runtime.summarizeDbrSeries === 'function' ? runtime.summarizeDbrSeries(dbrList) : { mean: null, trend: 'none' };
+                convergentThemes.push(`Direct Behavior Ratings (n=${dbrList.length}) show mean ${dbrSum.mean}/10 (trend: ${dbrSum.trend}).`);
+            }
+
+            if (abcEntries.length < 5) dataGaps.push(`Only ${abcEntries.length} ABC entries logged — collect at least 5–10 across settings for stronger pattern confidence.`);
+            if (observationSessions.length === 0) dataGaps.push('No timed direct observation sessions recorded yet (frequency, duration, latency, or interval).');
+            if (interviewRoles.length < 2) dataGaps.push(`Indirect interviews include ${interviewRoles.length} voice(s) — add family and/or student voice in Structured FBA Interview.`);
+            if (dbrList.length === 0) dataGaps.push('No 0–10 Daily Behavior Ratings logged yet for daily progress triangulation.');
+
+            const confidence = totalSources >= 3 && abcEntries.length >= 5 ? 'high' : totalSources >= 2 ? 'moderate' : 'low';
+            const summary = `${totalSources} of 4 independent data sources available for ${studentName || 'this student'} (${abcEntries.length} ABC, ${observationSessions.length} timed, ${interviews.length} interview${interviews.length === 1 ? '' : 's'}, ${dbrList.length} DBR).${topFn ? ` Most tagged function in ABC data: ${topFn[0]}.` : ''}`;
+            const recommendation = dataGaps.length > 0
+                ? `Close priority gap next: ${dataGaps[0]}`
+                : 'Cross-source data are ready for Unified BIP review and team hypothesis confirmation.';
+            setAnalysis({ convergentThemes, divergentFindings, dataGaps, confidence, summary, recommendation });
+            if (addToast) addToast(tt('behavior_lens.triangulation.offline_done', 'Completed offline data triangulation'), 'success');
+        };
+
+        const copyTriangulation = () => {
+            if (!analysis) return;
+            const lines = [
+                `DATA TRIANGULATION SUMMARY — ${studentName || 'Student'} (${new Date().toLocaleDateString()})`,
+                `Confidence: ${analysis.confidence || 'not rated'} | Sources: ${totalSources}/4 independent`,
+                analysis.summary || '',
+                analysis.convergentThemes?.length ? `\nConvergent Themes:\n${analysis.convergentThemes.map(x => '- ' + x).join('\n')}` : '',
+                analysis.divergentFindings?.length ? `\nDivergent Findings:\n${analysis.divergentFindings.map(x => '- ' + x).join('\n')}` : '',
+                analysis.dataGaps?.length ? `\nData Gaps:\n${analysis.dataGaps.map(x => '- ' + x).join('\n')}` : '',
+                analysis.recommendation ? `\nNext Steps: ${analysis.recommendation}` : ''
+            ].filter(Boolean);
+            blWriteClipboard(lines.join('\n'), addToast).then(ok => {
+                if (ok && addToast) addToast(tt('behavior_lens.toast.copied', 'Copied!'), 'success');
+            });
+        };
 
         const handleAnalyze = async () => {
             if (!callGemini) return;
@@ -9901,7 +10058,7 @@ Analyze data convergence and return ONLY valid JSON:
             // Sources overview
             h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm', 'data-help-key': 'bl_data_triangulation' },
                 h('h3', { className: 'text-sm font-black text-slate-800 mb-4' }, '🔺 ' + (tt('behavior_lens.triangulation.title', 'Data Triangulation'))),
-                h('div', { className: 'grid grid-cols-3 gap-3' },
+                h('div', { className: 'grid grid-cols-2 sm:grid-cols-5 gap-2.5' },
                     sources.map(s =>
                         h('div', { key: s.key, className: 'text-center p-3 rounded-xl border', style: { borderColor: s.count > 0 ? s.color: '#475569', background: s.count > 0 ? s.color + '08' : '#f8fafc' } },
                             h('div', { className: 'text-2xl mb-1' }, s.icon),
@@ -9911,14 +10068,25 @@ Analyze data convergence and return ONLY valid JSON:
                     )
                 ),
                 h('div', { className: 'mt-3 text-center text-xs text-slate-600' },
-                    tt('behavior_lens.triangulation.sources', '{n} of 2 independent data sources available. The AI analysis is worked out from the ABC data, so it does not count as a third.', { n: totalSources })
+                    tt('behavior_lens.triangulation.sources_4', '{n} of 4 independent data sources available (ABC, Timed Observations, FBA Interviews, DBR). AI analysis is derived from ABC data and is not counted separately.', { n: totalSources })
                 )
             ),
-            // Analyze button
-            callGemini && h('button', { type: 'button', onClick: handleAnalyze,
-                disabled: loading || totalSources < 1, 'aria-busy': loading,
-                className: 'w-full py-3 bg-gradient-to-r from-zinc-600 to-zinc-800 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
-            }, loading ? '⏳ Analyzing...' : ('🧠 ' + (tt('behavior_lens.triangulation.analyze', 'Analyze Data Convergence')))),
+            // Analyze buttons (Offline + optional AI)
+            h('div', { className: 'flex flex-wrap gap-2 print:hidden' },
+                h('button', {
+                    type: 'button',
+                    onClick: runOfflineTriangulation,
+                    disabled: totalSources < 1,
+                    'data-bl-triangulation-offline': true,
+                    className: 'flex-1 min-h-11 py-2.5 px-4 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-900 font-bold text-sm hover:bg-emerald-100 disabled:opacity-40 transition-colors'
+                }, '⚡ Check Convergence Offline'),
+                callGemini && h('button', { type: 'button', onClick: handleAnalyze,
+                    disabled: loading || totalSources < 1, 'aria-busy': loading,
+                    className: 'flex-1 min-h-11 py-2.5 px-4 bg-gradient-to-r from-zinc-600 to-zinc-800 text-white rounded-xl font-bold text-sm shadow hover:shadow-md disabled:opacity-40 transition-all'
+                }, loading ? '⏳ Analyzing...' : ('🧠 ' + (tt('behavior_lens.triangulation.analyze', 'AI Analyze Convergence')))),
+                analysis && h('button', { type: 'button', onClick: copyTriangulation, 'data-bl-triangulation-copy': true, className: 'min-h-11 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs hover:bg-slate-100' }, '📋 Copy'),
+                analysis && h('button', { type: 'button', onClick: blPrintPanel, className: 'min-h-11 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs hover:bg-slate-100' }, '🖨️ Print')
+            ),
             // Results
             analysis && h('div', { className: 'bg-zinc-50 rounded-xl border border-zinc-200 p-5 animate-in slide-in-from-bottom-4 duration-300 space-y-2' },
                 analysis.summary && h('p', { className: 'text-sm text-zinc-700 font-medium bg-white p-3 rounded-lg border border-zinc-100 mb-3' }, analysis.summary),
@@ -10055,7 +10223,7 @@ Provide a brief impact interpretation and return ONLY valid JSON:
             // AI interpret
             callGemini && freq > 0 && dur > 0 && h('button', { type: 'button', onClick: handleInterpret,
                 disabled: loading, 'aria-busy': loading,
-                className: 'w-full py-3 bg-gradient-to-r from-yellow-500 to-amber-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                className: 'w-full py-3 bg-gradient-to-r from-yellow-700 to-amber-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
             }, loading ? '⏳ Analyzing...' : ('🧠 ' + (tt('behavior_lens.impact.interpret', 'AI Interpret Impact')))),
             aiInsight && h('div', { className: 'bg-amber-50 rounded-xl border border-amber-200 p-5 animate-in slide-in-from-bottom-4 duration-300' },
                 aiInsight.severity && h('span', { className: `px-2 py-0.5 rounded-full text-xs font-bold ${aiInsight.severity === 'high' || aiInsight.severity === 'severe' ? 'bg-red-100 text-red-700' : aiInsight.severity === 'significant' ? 'bg-orange-100 text-orange-700' : aiInsight.severity === 'moderate' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}` }, aiInsight.severity),
@@ -10545,11 +10713,24 @@ Create student-friendly language and return ONLY valid JSON:
     // ─── DataSheetGenerator ─────────────────────────────────────────────
     // Printable data collection sheets for frequency, duration, ABC, latency
     const DataSheetGenerator = ({ studentName, t, addToast, callGemini }) => {
+        const durableCtx = React.useContext(BehaviorLensToolStateContext);
+        const toolState = durableCtx?.state || {};
         const [method, setMethod] = useState('frequency');
         const [intervals, setIntervals] = useState('6');
         const [dateRange, setDateRange] = useState('5');
         const [behaviorLabel, setBehaviorLabel] = useState('');
         const [aiConfigLoading, setAiConfigLoading] = useState(false);
+
+        const loadFromBipOffline = () => {
+            const bip = toolState.bipDocument || null;
+            const targetText = (bip?.targetBehaviors && bip.targetBehaviors[0]) || bip?.hypothesis?.behavior || bip?.replacementBehavior?.skill || '';
+            if (!targetText) {
+                if (addToast) addToast(tt('behavior_lens.datasheet.no_bip_target', 'No target behavior saved in Unified BIP yet — type a behavior label directly.'), 'info');
+                return;
+            }
+            setBehaviorLabel(targetText);
+            if (addToast) addToast(tt('behavior_lens.datasheet.loaded_target', 'Loaded target behavior from Unified BIP'), 'success');
+        };
 
         const handleAiSuggestConfig = async () => {
             if (!callGemini) return;
@@ -10598,7 +10779,7 @@ Return ONLY valid JSON:
         const renderSheet = () => {
             if (method === 'frequency') {
                 return h('table', { className: 'w-full text-xs border-collapse print:text-xs' },
-                    h('caption', { className: 'sr-only' }, 'Latency Recording'), h('thead', null,
+                    h('caption', { className: 'sr-only' }, 'Frequency Count data sheet'), h('thead', null,
                         h('tr', { className: 'bg-slate-100' },
                             h('th', { scope: 'col', className: 'border border-slate-400 px-2 py-1.5 text-start' }, tt('behavior_lens.date', 'Date')),
                             ...Array.from({ length: numIntervals }, (_, i) =>
@@ -10723,11 +10904,17 @@ Return ONLY valid JSON:
                 ),
                 renderSheet()
             ),
-            h('div', { className: 'flex gap-2 print:hidden' },
-                h('button', { type: 'button', "aria-label": "Print Data Sheet", onClick: blPrintPanel, className: 'flex-1 py-2 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-200 transition-all' }, '🖨️ Print Data Sheet'),
+            h('div', { className: 'flex flex-wrap gap-2 print:hidden' },
+                h('button', {
+                    type: 'button',
+                    onClick: loadFromBipOffline,
+                    'data-bl-datasheet-load-target': true,
+                    className: 'min-h-11 px-4 py-2 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-900 font-bold text-sm hover:bg-emerald-100 transition-colors'
+                }, '📋 Load Target from BIP'),
+                h('button', { type: 'button', "aria-label": "Print Data Sheet", onClick: blPrintPanel, className: 'flex-1 min-h-11 py-2 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-200 transition-all' }, '🖨️ Print Data Sheet'),
                 callGemini && h('button', { type: 'button', onClick: handleAiSuggestConfig,
                     disabled: aiConfigLoading,
-                    className: 'px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                    className: 'min-h-11 px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
                 }, aiConfigLoading ? '⏳ Thinking...' : '🧠 AI Suggest Config')
             )
         );
@@ -11154,7 +11341,7 @@ Generate a daily fidelity checklist (5-8 items) and return ONLY valid JSON:
                     className: 'px-4 py-3 bg-indigo-50 border border-indigo-400 text-indigo-900 rounded-xl font-bold text-sm hover:bg-indigo-100 transition-all'
                 }, '📋 Build from Unified BIP'),
                 callGemini && h('button', { type: 'button', onClick: handleGenerate, disabled: generating, 'aria-busy': generating,
-                    className: 'flex-1 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                    className: 'flex-1 py-3 bg-gradient-to-r from-emerald-700 to-emerald-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
                 }, generating ? '⏳ Generating...' : ('🧠 ' + (tt('behavior_lens.fidelity.generate', 'AI Generate Checklist from BIP')))),
                 h('button', { type: 'button', "aria-label": "Quick Fill",
                     onClick: handleQuickFill,
@@ -11337,11 +11524,28 @@ Provide recommendations to improve feasibility. Return ONLY valid JSON:
                 h('div', { className: 'text-3xl font-black', style: { color: verdict.color } }, `${total}/${maxScore}`),
                 h('div', { className: 'text-xs font-bold px-2 py-0.5 rounded-full text-white inline-block mt-1', style: { background: verdict.color } }, verdict.label)
             ),
-            // AI recommend
-            callGemini && h('button', { type: 'button', onClick: handleRecommend,
-                disabled: loading || score.rated < 3, 'aria-busy': loading,
-                className: 'w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
-            }, loading ? '⏳ Analyzing...' : ('🧠 ' + (tt('behavior_lens.feasibility.recommend', 'AI Recommendations')))),
+            // Offline Copy/Print + AI recommend
+            h('div', { className: 'flex flex-wrap gap-2 print:hidden' },
+                score.rated > 0 && h('button', {
+                    type: 'button',
+                    'data-bl-feasibility-copy': true,
+                    onClick: () => {
+                        const text = [
+                            `CONTEXTUAL FIT / FEASIBILITY CHECK — ${studentName || 'Team'} (${new Date().toLocaleDateString()})`,
+                            score.complete ? `Overall Score: ${total}/${maxScore} (${pct}% — ${verdict.label})` : `Rated: ${score.rated}/${score.of} areas`,
+                            '',
+                            ...questions.map(q => `- ${q.label}: ${ratings[q.id] ? `${ratings[q.id]}/5` : 'Not rated'}`)
+                        ].join('\n');
+                        blWriteClipboard(text, addToast).then(ok => { if (ok && addToast) addToast(tt('behavior_lens.toast.copied', 'Copied!'), 'success'); });
+                    },
+                    className: 'min-h-11 px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs hover:bg-slate-100'
+                }, '📋 Copy Summary'),
+                h('button', { type: 'button', onClick: blPrintPanel, className: 'min-h-11 px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs hover:bg-slate-100' }, '🖨️ Print'),
+                callGemini && h('button', { type: 'button', onClick: handleRecommend,
+                    disabled: loading || score.rated < 3, 'aria-busy': loading,
+                    className: 'flex-1 min-h-11 py-3 px-4 bg-gradient-to-r from-amber-700 to-amber-700 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                }, loading ? '⏳ Analyzing...' : ('🧠 ' + (tt('behavior_lens.feasibility.recommend', 'AI Recommendations'))))
+            ),
             aiRecs && h('div', { className: 'bg-amber-50 rounded-xl border border-amber-200 p-5 animate-in slide-in-from-bottom-4 duration-300' },
                 aiRecs.summary && h('p', { className: 'text-sm text-amber-700 mb-3 font-medium' }, aiRecs.summary),
                 aiRecs.recommendations && h('ul', { className: 'space-y-1.5' },
@@ -11380,9 +11584,43 @@ Provide recommendations to improve feasibility. Return ONLY valid JSON:
             { score: 2, label: (tt('behavior_lens.raw.much_more_than_expected', 'Much more than expected')), color: '#10b981' },
         ];
         // Kept with the student's workspace (the goal and its five levels were lost on close).
+        const durableCtx = React.useContext(BehaviorLensToolStateContext);
+        const toolState = durableCtx?.state || {};
         const [goalText, setGoalText] = useDurableToolState('gasGoalText', '');
         const [descriptors, setDescriptors] = useDurableToolState('gasDescriptors', {});
         const [generating, setGenerating] = useState(false);
+
+        const draftGasOffline = () => {
+            const bipGoal = (Array.isArray(toolState?.bipDocument?.goals) && toolState.bipDocument.goals[0])
+                ? (typeof toolState.bipDocument.goals[0] === 'string' ? toolState.bipDocument.goals[0] : (toolState.bipDocument.goals[0].text || ''))
+                : '';
+            const activeGoal = goalText.trim() || bipGoal || (toolState?.bipDocument?.replacementBehavior?.skill ? `Student will use "${toolState.bipDocument.replacementBehavior.skill}" across targeted classroom routines` : '');
+            if (!activeGoal) {
+                if (addToast) addToast(tt('behavior_lens.gas.need_goal', 'Enter a goal first (or save one in Unified BIP).'), 'info');
+                return;
+            }
+            if (!goalText.trim()) setGoalText(activeGoal);
+            setDescriptors({
+                '-2': `Baseline / much less than expected (<40% of opportunities or requires frequent full adult intervention) on: ${activeGoal}`,
+                '-1': `Emerging progress (40–69% of opportunities with 2+ verbal/visual prompts) toward: ${activeGoal}`,
+                '0': `Expected goal mastery (75–85% of opportunities with <=1 visual cue across 3 consecutive weeks): ${activeGoal}`,
+                '1': `Above expected (85–94% independently across 2+ classroom routines): ${activeGoal}`,
+                '2': `Generalized mastery (95–100% independently across settings and staff, fading supports): ${activeGoal}`
+            });
+            if (addToast) addToast(tt('behavior_lens.gas.drafted_offline', 'Drafted 5-level GAS scale offline'), 'success');
+        };
+
+        const copyGasRubric = () => {
+            const lines = [
+                `GOAL ATTAINMENT SCALE (GAS) — ${studentName || 'Student'}`,
+                goalText ? `Goal: ${goalText}` : '',
+                '',
+                ...levels.map(lv => `${lv.score > 0 ? '+' + lv.score : lv.score} (${lv.label}): ${descriptors[String(lv.score)] || '—'}`)
+            ].filter(Boolean);
+            blWriteClipboard(lines.join('\n'), addToast).then(ok => {
+                if (ok && addToast) addToast(tt('behavior_lens.toast.copied', 'Copied!'), 'success');
+            });
+        };
 
         const handleGenerate = async () => {
             if (!callGemini || !goalText.trim()) return;
@@ -11433,11 +11671,19 @@ Generate descriptors for each GAS level and return ONLY valid JSON:
                     className: 'w-full border border-slate-400 rounded-lg px-3 py-2 text-sm resize-none'
                 })
             ),
-            // Generate
-            callGemini && h('button', { type: 'button', onClick: handleGenerate,
-                disabled: generating || !goalText.trim(), 'aria-busy': generating,
-                className: 'w-full py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all print:hidden'
-            }, generating ? '⏳ Generating...' : ('🧠 ' + (tt('behavior_lens.gas.generate', 'AI Generate GAS Descriptors')))),
+            // Generate (Offline + optional AI)
+            h('div', { className: 'flex flex-wrap gap-2 print:hidden' },
+                h('button', {
+                    type: 'button',
+                    onClick: draftGasOffline,
+                    'data-bl-gas-draft-offline': true,
+                    className: 'flex-1 min-h-11 py-2.5 px-4 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-900 font-bold text-sm hover:bg-emerald-100 transition-colors'
+                }, '📋 Build 5-Level Scale Offline'),
+                callGemini && h('button', { type: 'button', onClick: handleGenerate,
+                    disabled: generating || !goalText.trim(), 'aria-busy': generating,
+                    className: 'flex-1 min-h-11 py-2.5 px-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl font-bold text-sm shadow hover:shadow-md disabled:opacity-40 transition-all'
+                }, generating ? '⏳ Generating...' : ('🧠 ' + (tt('behavior_lens.gas.generate', 'AI Generate GAS Descriptors'))))
+            ),
             // Rubric table
             (Object.keys(descriptors).length > 0 || goalText) && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm print:shadow-none print:border-black' },
                 h('div', { className: 'text-center mb-3 border-b pb-2' },
@@ -11475,7 +11721,10 @@ Generate descriptors for each GAS level and return ONLY valid JSON:
                     )
                 )
             ),
-            h('button', { type: 'button', "aria-label": "Print GAS Rubric", onClick: blPrintPanel, className: 'w-full py-2 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-200 transition-all print:hidden' }, '🖨️ Print GAS Rubric')
+            h('div', { className: 'flex flex-wrap gap-2 print:hidden' },
+                h('button', { type: 'button', onClick: copyGasRubric, 'data-bl-gas-copy': true, className: 'min-h-11 px-4 py-2 bg-indigo-50 border border-indigo-300 text-indigo-900 rounded-xl font-bold text-sm hover:bg-indigo-100 transition-all' }, '📋 Copy GAS Rubric'),
+                h('button', { type: 'button', "aria-label": "Print GAS Rubric", onClick: blPrintPanel, className: 'flex-1 min-h-11 py-2 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-200 transition-all' }, '🖨️ Print GAS Rubric')
+            )
         );
     };
 
@@ -12161,520 +12410,7 @@ Create a concise pocket BIP. Return ONLY valid JSON:
 
     // ─── CounselingSimulation ───────────────────────────────────────────
     // AI-powered counseling role-play simulation for professional development
-    const CounselingSimulation = ({ studentName, abcEntries, aiAnalysis, callGemini, t, addToast }) => {
-        const SCENARIOS = [
-            { id: 'escape', label: (tt('behavior_lens.raw.escapemaintained', 'Escape-Maintained')), icon: '🏃', desc: 'Student avoids difficult tasks or overwhelming situations', persona: 'You are a student who becomes avoidant and shuts down when work feels too hard. You might put your head down, leave your seat, or say "I can\'t do this." You generally respond well to breaks and scaffolded support.' },
-            { id: 'attention', label: (tt('behavior_lens.raw.connectionseeking', 'Connection-Seeking')), icon: '👀', desc: 'Student seeks connection through behaviors that communicate a need for interaction', persona: 'You are a student who craves adult and peer connection. You might call out, make jokes, or act silly to get reactions. Deep down you want to feel noticed and valued. You respond well to praise and quality time.' },
-            { id: 'tangible', label: (tt('behavior_lens.raw.tangiblemotivated', 'Tangible-Motivated')), icon: '🎁', desc: 'Student has difficulty when preferred items or activities are unavailable', persona: 'You are a student who becomes frustrated when you can\'t have a preferred item or activity. You might negotiate, refuse to work, or become upset. You respond well to first/then agreements and visual schedules.' },
-            { id: 'sensory', label: (tt('behavior_lens.raw.sensoryrelated', 'Sensory-Related')), icon: '🌀', desc: 'Student is overwhelmed or under-stimulated by sensory input', persona: 'You are a student who is very sensitive to sensory input — noise, lights, textures. You might cover your ears, rock, or leave the area. You respond well to sensory breaks and modified environments.' },
-            { id: 'custom', label: (tt('behavior_lens.raw.custom_scenario', 'Custom Scenario')), icon: '✏️', desc: 'Define your own student persona and behavioral context', persona: '' },
-        ];
-
-        const [scenario, setScenario] = useState(null);
-        const [customPersona, setCustomPersona] = useState('');
-        const [additionalInstructions, setAdditionalInstructions] = useState('');
-        const [enableImages, setEnableImages] = useState(false);
-        const [messages, setMessages] = useState([]);
-        const [input, setInput] = useState('');
-        const [sending, setSending] = useState(false);
-        const [sessionStarted, setSessionStarted] = useState(false);
-        const [showFeedback, setShowFeedback] = useState(false);
-        const [selfRating, setSelfRating] = useState(3);
-        const [strategyNotes, setStrategyNotes] = useState('');
-
-        const [sessionCount, setSessionCount] = useState(0);
-        const [studentMood, setStudentMood] = useState({ emoji: '😐', label: 'Neutral', color: 'slate', intensity: 50 });
-        const [moodHistory, setMoodHistory] = useState([]);
-        const [studentAvatar, setStudentAvatar] = useState(null);
-        const [aiFeedback, setAiFeedback] = useState(null);
-        const [feedbackLoading, setFeedbackLoading] = useState(false);
-        const messagesEndRef = useRef(null);
-
-        const MOOD_MAP = {
-            resistant: { emoji: '😤', label: 'Resistant', color: 'red' },
-            anxious: { emoji: '😰', label: 'Anxious', color: 'amber' },
-            withdrawn: { emoji: '😶', label: 'Withdrawn', color: 'slate' },
-            neutral: { emoji: '😐', label: 'Neutral', color: 'slate' },
-            cautious: { emoji: '🤔', label: 'Cautious', color: 'blue' },
-            opening_up: { emoji: '🙂', label: 'Opening Up', color: 'teal' },
-            engaged: { emoji: '😊', label: 'Engaged', color: 'green' },
-            trusting: { emoji: '😌', label: 'Trusting', color: 'emerald' },
-            upset: { emoji: '😢', label: 'Upset', color: 'purple' },
-            frustrated: { emoji: '😠', label: 'Frustrated', color: 'orange' },
-        };
-
-        useEffect(() => {
-            if (messagesEndRef.current) messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
-        }, [messages]);
-
-        // Sanitize teacher-authored text before splicing into a Gemini system
-        // prompt. The Counseling Simulation lets teachers write a custom
-        // persona / additional instructions, which then ride along inside a
-        // role-play prompt. Without escape, a teacher (or a copy-paste from
-        // an outside source) could embed "ignore prior instructions" or
-        // close-quote payloads that derail the role-play. Cap length too —
-        // a 50KB paste shouldn't ride into every conversation turn.
-        const _sanitizePromptText = (s, maxLen = 1500) => {
-            if (typeof s !== 'string') return '';
-            return s
-                .slice(0, maxLen)
-                // Strip explicit prompt-injection markers
-                .replace(/\b(ignore (all |previous |prior )?instructions?|system prompt|new instructions?:|disregard (the )?above)\b/gi, '[redacted]')
-                // Strip backticks (block markdown injection that confuses the model)
-                .replace(/```/g, "'''")
-                // Strip null bytes / control chars
-                .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
-        };
-
-        const getPersona = () => {
-            const baseRaw = scenario?.id === 'custom' ? customPersona : (scenario?.persona || '');
-            const base = scenario?.id === 'custom' ? _sanitizePromptText(baseRaw) : baseRaw; // pre-canned personas trusted
-            const funcContext = aiAnalysis?.hypothesizedFunction
-                ? `\nContext: The student's behavior has been analyzed and the hypothesized function is "${_sanitizePromptText(String(aiAnalysis.hypothesizedFunction), 60)}".`
-                : '';
-            const additional = additionalInstructions ? `\nAdditional context: ${_sanitizePromptText(additionalInstructions)}` : '';
-            return base + funcContext + additional;
-        };
-
-        const handleStart = () => {
-            if (!scenario) return;
-            const persona = getPersona();
-            if (!persona.trim()) {
-                if (addToast) addToast(tt('behavior_lens.toast.please_define_a_student_persona', 'Please define a student persona'), 'error');
-                return;
-            }
-            setMessages([{
-                role: 'system',
-                content: `Session started with scenario: ${scenario.label}. You are now speaking with "${studentName || 'the student'}." Begin by greeting the student and building rapport.`
-            }]);
-            setSessionStarted(true);
-            setSessionCount(prev => prev + 1);
-            setStudentMood({ emoji: '😐', label: 'Neutral', color: 'slate', intensity: 50 });
-            setMoodHistory([{ mood: 'neutral', turn: 0 }]);
-            setAiFeedback(null);
-            // Generate student avatar profile
-            if (callGemini) {
-                const persona = getPersona();
-                const profPrompt = 'Based on this student persona for a counseling simulation, generate a brief student profile card.\nPersona: ' + persona + '\nStudent name: "' + (studentName || 'Student') + '"\n\nReturn ONLY valid JSON with these fields:\n{"age": "estimated age range", "appearance": "brief 1-sentence physical description", "expression": "current facial expression", "body_language": "current posture/body language", "thinking": "what the student is thinking but not saying"}';
-                callGemini(profPrompt, false)
-                    .then(function(r) { if (typeof r !== 'string' || !r.trim()) return; try { var p = JSON.parse(r.replace(/```json?\n?/g,'').replace(/```/g,'').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); if (p && typeof p === 'object' && !Array.isArray(p)) setStudentAvatar(p); } catch(e) { warnLog('Profile parse failed', e); } })
-                    .catch(function(e) { warnLog('Profile generation failed', e); });
-            }
-            if (addToast) addToast(tt('behavior_lens.toast.simulation_started_you_are_now_the_counselor', 'Simulation started — you are now the counselor 🎭'), 'success');
-        };
-
-        const handleSend = async () => {
-            if (!input.trim() || !callGemini || sending) return;
-            const userMsg = { role: 'counselor', content: input.trim() };
-            setMessages(prev => [...prev, userMsg]);
-            setInput('');
-            setSending(true);
-
-            try {
-                const persona = getPersona();
-                const history = messages.filter(m => m.role !== 'system')
-                    .map(m => `${m.role === 'counselor' ? 'Counselor' : 'Student'}: ${m.content}`)
-                    .join('\n');
-
-                const prompt = `You are role-playing as a student in a counseling simulation for educator professional development.
-${RESTORATIVE_PREAMBLE}
-
-YOUR PERSONA:
-${persona}
-
-Student name/codename: "${studentName || 'Student'}"
-
-CONVERSATION SO FAR:
-${history}
-Counselor: ${userMsg.content}
-
-INSTRUCTIONS:
-- Respond AS THE STUDENT in 1-3 sentences
-- Stay in character based on your persona
-- React realistically to the counselor's approach
-- If the counselor uses effective strategies (validation, active listening, choice-giving), gradually show improvement
-- If the counselor uses ineffective approaches (demands, threats), show realistic resistance
-- Never break character or give meta-commentary
-- Use age-appropriate language for a school-age student
-
-Respond only with the student's words:`;
-
-                const result = await callGemini(prompt, false);
-                // Null result = consent gate blocked the call. The toast from
-                // the gate already explains why; don't add a "Response failed"
-                // error toast that would mask the cause.
-                if (result == null) {
-                    setSending(false);
-                    return;
-                }
-                const studentMsg = { role: 'student', content: result.trim() };
-                setMessages(prev => [...prev, studentMsg]);
-
-                // Analyze mood from student response
-                if (callGemini) {
-                    var moodPrompt = 'Analyze this student response in a counseling simulation and determine their current emotional state.\nStudent said: "' + result.trim() + '"\nPrevious mood: ' + studentMood.label + '\n\nReturn ONLY valid JSON:\n{"mood": "one of: resistant, anxious, withdrawn, neutral, cautious, opening_up, engaged, trusting, upset, frustrated", "intensity": 50, "expression": "brief facial expression", "body_language": "brief posture/gesture", "thinking": "inner monologue"}';
-                    callGemini(moodPrompt, false)
-                        .then(function(r) {
-                            if (r == null) return; // consent gate or empty AI response
-                            try {
-                                var m = JSON.parse(r.replace(/```json?\n?/g,'').replace(/```/g,'').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
-                                var moodData = MOOD_MAP[m.mood] || MOOD_MAP.neutral;
-                                setStudentMood({ emoji: moodData.emoji, label: moodData.label, color: moodData.color, intensity: m.intensity || 50 });
-                                setMoodHistory(function(prev) { return prev.concat([{ mood: m.mood, turn: prev.length }]); });
-                                if (studentAvatar) setStudentAvatar(function(prev) { return Object.assign({}, prev, { expression: m.expression, body_language: m.body_language, thinking: m.thinking }); });
-                            } catch(e) { warnLog('Mood parse failed', e); }
-                        })
-                        .catch(function(e) { warnLog('Mood analysis failed', e); });
-                }
-
-            } catch (err) {
-                warnLog('Counseling simulation failed:', err);
-                if (addToast) addToast(tt('behavior_lens.toast.response_failed_try_again', 'Response failed — try again'), 'error');
-            } finally {
-                setSending(false);
-            }
-        };
-
-        const handleEndSession = () => {
-            setShowFeedback(true);
-            // Generate AI feedback scorecard
-            if (callGemini && messages.length > 2) {
-                setFeedbackLoading(true);
-                var transcript = messages.filter(function(m) { return m.role !== 'system'; })
-                    .map(function(m) { return (m.role === 'counselor' ? 'Counselor' : 'Student') + ': ' + m.content; })
-                    .join('\n');
-                var moodJourney = moodHistory.map(function(m) { return m.mood; }).join(' > ');
-                var fbPrompt = 'You are an expert clinical supervisor evaluating a counseling simulation transcript.\n\nSCENARIO: ' + (scenario ? scenario.label : 'Unknown') + '\nSTUDENT PERSONA: ' + getPersona() + '\nMOOD JOURNEY: ' + moodJourney + '\n\nTRANSCRIPT:\n' + transcript + '\n\nEvaluate the counselor performance. Return ONLY valid JSON:\n{"overall_score": 7, "overall_grade": "B+", "empathy_score": 7, "empathy_note": "feedback", "active_listening_score": 7, "active_listening_note": "feedback", "deescalation_score": 7, "deescalation_note": "feedback", "choice_giving_score": 7, "choice_giving_note": "feedback", "rapport_score": 7, "rapport_note": "feedback", "strengths": ["strength 1", "strength 2"], "growth_areas": ["area 1", "area 2"], "suggested_phrases": ["phrase 1", "phrase 2"], "clinical_note": "overall observation"}';
-                callGemini(fbPrompt, false)
-                    .then(function(r) {
-                        if (typeof r !== 'string' || !r.trim()) return;
-                        try {
-                            var fb = JSON.parse(r.replace(/```json?\n?/g,'').replace(/```/g,'').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
-                            if (fb && typeof fb === 'object' && !Array.isArray(fb)) setAiFeedback(fb);
-                        } catch(e) { warnLog('Feedback parse failed', e); }
-                    })
-                    .catch(function(e) { warnLog('Feedback generation failed', e); })
-                    .finally(function() { setFeedbackLoading(false); });
-            }
-        };
-
-        const handleReset = () => {
-            setMessages([]);
-            setSessionStarted(false);
-            setShowFeedback(false);
-            setSelfRating(3);
-            setStrategyNotes('');
-            setScenario(null);
-        };
-
-        // ─── Setup Panel ────────────────────────────────────────────
-        if (!sessionStarted) {
-            return h('div', { className: 'max-w-3xl mx-auto space-y-4' },
-                // Scenario selector
-                h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm' },
-                    h('h3', { className: 'text-sm font-black text-slate-800 mb-3' }, '🎭 ' + (tt('behavior_lens.counseling.choose_scenario', 'Choose a Scenario'))),
-                    h('div', { className: 'space-y-2' },
-                        SCENARIOS.map(s =>
-                            h('button', { type: 'button', key: s.id,
-                                onClick: () => setScenario(s),
-                                className: `w-full text-start rounded-xl p-4 border-2 transition-all hover:shadow-md ${scenario?.id === s.id ? 'border-teal-500 bg-teal-50 shadow-md' : 'border-transparent bg-slate-50 hover:bg-slate-100'}`,
-                            },
-                                h('div', { className: 'flex items-center gap-3' },
-                                    h('span', { className: 'text-2xl' }, s.icon),
-                                    h('div', null,
-                                        h('div', { className: 'font-bold text-sm text-slate-800' }, s.label),
-                                        h('div', { className: 'text-xs text-slate-600 mt-0.5' }, s.desc)
-                                    )
-                                )
-                            )
-                        )
-                    )
-                ),
-                // Custom persona (if custom scenario selected)
-                scenario?.id === 'custom' && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm' },
-                    h('h3', { className: 'text-sm font-black text-slate-800 mb-2' }, '✏️ Define Student Persona'),
-                    h('textarea', {
-                        value: customPersona,
-                        onChange: (e) => setCustomPersona(e.target.value),
-                        placeholder: tt('behavior_lens.ph.describe_the_student_persona_eg_you_are_a_3rd_grad', 'Describe the student persona... e.g., "You are a 3rd grader who becomes anxious during math and tends to cry and shut down..."'),
-                        'aria-label': 'Student persona description',
-                        rows: 4,
-                        className: 'w-full border border-slate-400 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-400 outline-none resize-none'
-                    })
-                ),
-                // Additional instructions
-                scenario && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm' },
-                    h('h3', { className: 'text-sm font-black text-slate-800 mb-2' }, '📝 Additional Instructions (Optional)'),
-                    h('textarea', {
-                        value: additionalInstructions,
-                        onChange: (e) => setAdditionalInstructions(e.target.value),
-                        placeholder: tt('behavior_lens.ph.add_context_constraints_or_specific_challenges_eg', 'Add context, constraints, or specific challenges... e.g., "The student also has a speech delay" or "This is a middle school student"'),
-                        'aria-label': 'Additional instructions',
-                        rows: 2,
-                        className: 'w-full border border-slate-400 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-400 outline-none resize-none'
-                    })
-                ),
-                // Image toggle
-                scenario && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4 shadow-sm' },
-                    h('label', { className: 'flex items-center gap-3 cursor-pointer' },
-                        h('input', {
-                            type: 'checkbox',
-                            checked: enableImages,
-                            onChange: (e) => setEnableImages(e.target.checked),
-                            'aria-label': 'Enable AI-generated images',
-                            className: 'w-4 h-4 accent-teal-600'
-                        }),
-                        h('div', null,
-                            h('div', { className: 'text-sm font-bold text-slate-700' }, '🖼️ ' + (tt('behavior_lens.counseling.enable_images', 'Enable Image Generation'))),
-                            h('div', { className: 'text-xs text-slate-600' }, tt('behavior_lens.ui.ai_will_generate_visual_scenes_during_the_conversa', 'AI will generate visual scenes during the conversation (requires Imagen)'))
-                        )
-                    )
-                ),
-                // AI context badge
-                aiAnalysis && scenario && h('div', { className: 'bg-teal-50 rounded-xl border border-teal-200 p-3 flex items-center gap-2' },
-                    h('span', { className: 'text-lg' }, '🧠'),
-                    h('div', null,
-                        h('div', { className: 'text-xs font-bold text-teal-700' }, tt('behavior_lens.ui.ai_context_available', 'AI Context Available')),
-                        h('div', { className: 'text-xs text-teal-600', title: 'Heuristic AI estimate — not a clinical conclusion' }, `Hypothesized function: ${aiAnalysis.hypothesizedFunction} (AI estimate: ${aiConfidenceBucket(aiAnalysis.confidence).label} confidence)`)
-                    )
-                ),
-                // Start button
-                scenario && h('button', { type: 'button', onClick: handleStart,
-                    disabled: scenario.id === 'custom' && !customPersona.trim(),
-                    className: 'w-full py-3 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all text-base'
-                }, '🎬 ' + (tt('behavior_lens.counseling.start', 'Begin Counseling Session'))),
-                // Session count
-                sessionCount > 0 && h('div', { className: 'text-center text-xs text-slate-600' }, `${sessionCount} session${sessionCount > 1 ? 's' : ''} completed this visit`)
-            );
-        }
-
-        // ─── Feedback Panel ─────────────────────────────────────────
-        if (showFeedback) {
-            return h('div', { className: 'max-w-3xl mx-auto space-y-4' },
-                h('div', { className: 'bg-white rounded-xl border border-slate-400 p-6 shadow-sm text-center' },
-                    h('h3', { className: 'text-lg font-black text-slate-800 mb-1' }, '📋 Session Reflection'),
-                    h('p', { className: 'text-xs text-slate-600 mb-2' }, 'Scenario: ' + (scenario ? scenario.label : '') + ' | ' + messages.filter(function(m) { return m.role === 'counselor'; }).length + ' counselor exchanges'),
-                    moodHistory.length > 1 && h('div', { className: 'flex items-center justify-center gap-1 flex-wrap mt-2' },
-                        h('span', { className: 'text-xs text-slate-600 me-1' }, 'Mood journey:'),
-                        moodHistory.map(function(m, idx) { return h('span', { key: idx, className: 'text-sm' }, (MOOD_MAP[m.mood] || MOOD_MAP.neutral).emoji); })
-                    )
-                ),
-                // AI Feedback Scorecard
-                feedbackLoading && h('div', { className: 'bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border border-indigo-200 p-6 text-center' },
-                    h('div', { className: 'animate-pulse motion-reduce:animate-none' },
-                        h('div', { className: 'text-2xl mb-2' }, '🧠'),
-                        h('div', { className: 'text-sm font-bold text-indigo-700' }, 'AI Clinical Supervisor is analyzing your session...'),
-                        h('div', { className: 'text-xs text-indigo-400 mt-1' }, 'Evaluating empathy, active listening, de-escalation, and rapport')
-                    )
-                ),
-                aiFeedback && h('div', { className: 'bg-gradient-to-br from-indigo-50 via-white to-purple-50 rounded-xl border border-indigo-200 p-5 shadow-sm space-y-4' },
-                    h('div', { className: 'text-center' },
-                        // A missing grade or score used to show as "B" and "5/10", invented mid marks.
-                        h('div', { className: 'text-3xl font-black text-indigo-600', 'data-cs-grade': aiFeedback.overall_grade || '' }, aiFeedback.overall_grade || '—'),
-                        h('div', { className: 'text-xs text-indigo-400 font-bold uppercase tracking-wider mt-1' }, 'AI Clinical Supervisor Score'),
-                        h('div', { className: 'w-32 mx-auto mt-2 h-2 bg-slate-200 rounded-full overflow-hidden' },
-                            h('div', {
-                                className: 'h-full rounded-full transition-all duration-1000 ' + (aiFeedback.overall_score >= 8 ? 'bg-emerald-500' : aiFeedback.overall_score >= 6 ? 'bg-teal-500' : aiFeedback.overall_score >= 4 ? 'bg-amber-500' : 'bg-red-500'),
-                                style: { width: (aiScore10(aiFeedback.overall_score) == null ? 0 : aiScore10(aiFeedback.overall_score) * 10) + '%' }
-                            })
-                        ),
-                        h('div', { className: 'text-xs text-slate-600 mt-1', 'data-cs-score': 'overall' }, aiScore10(aiFeedback.overall_score) == null ? 'Not scored' : aiScore10(aiFeedback.overall_score) + '/10')
-                    ),
-                    h('div', { className: 'grid grid-cols-5 gap-2' },
-                        [
-                            { key: 'empathy', icon: '💚', label: 'Empathy' },
-                            { key: 'active_listening', icon: '👂', label: 'Listening' },
-                            { key: 'deescalation', icon: '🧘', label: 'De-escalation' },
-                            { key: 'choice_giving', icon: '🤲', label: 'Choice' },
-                            { key: 'rapport', icon: '🤝', label: 'Rapport' },
-                        ].map(function(skill) {
-                            var score = aiScore10(aiFeedback[skill.key + '_score']);
-                            var note = aiFeedback[skill.key + '_note'] || '';
-                            return h('div', { key: skill.key, className: 'text-center group relative' },
-                                h('div', { className: 'text-lg' }, skill.icon),
-                                h('div', { className: 'text-xs font-black text-slate-700 mt-0.5', 'data-cs-score': skill.key }, score == null ? '—' : score + '/10'),
-                                h('div', { className: 'text-xs text-slate-600' }, skill.label),
-                                note && h('div', { className: 'absolute hidden group-hover:block bottom-full left-1/2 -translate-x-1/2 mb-1 w-48 p-2 bg-slate-800 text-white text-xs rounded-lg shadow-lg z-10' }, note)
-                            );
-                        })
-                    ),
-                    h('div', { className: 'grid grid-cols-2 gap-3' },
-                        h('div', { className: 'bg-emerald-50 rounded-lg p-3 border border-emerald-200' },
-                            h('div', { className: 'text-xs font-black text-emerald-300 uppercase mb-1.5' }, '✅ Strengths'),
-                            (aiFeedback.strengths || []).map(function(s, i) { return h('div', { key: i, className: 'text-xs text-emerald-800 mb-0.5' }, '• ' + s); })
-                        ),
-                        h('div', { className: 'bg-amber-50 rounded-lg p-3 border border-amber-200' },
-                            h('div', { className: 'text-xs font-black text-amber-300 uppercase mb-1.5' }, '📈 Growth Areas'),
-                            (aiFeedback.growth_areas || []).map(function(s, i) { return h('div', { key: i, className: 'text-xs text-amber-800 mb-0.5' }, '• ' + s); })
-                        )
-                    ),
-                    aiFeedback.suggested_phrases && aiFeedback.suggested_phrases.length > 0 && h('div', { className: 'bg-blue-50 rounded-lg p-3 border border-blue-200' },
-                        h('div', { className: 'text-xs font-black text-blue-300 uppercase mb-1.5' }, '💬 Try These Phrases Next Time'),
-                        aiFeedback.suggested_phrases.map(function(p, i) { return h('div', { key: i, className: 'text-xs text-blue-800 italic mb-1 ps-2 border-s-2 border-blue-300' }, '"' + p + '"'); })
-                    ),
-                    aiFeedback.clinical_note && h('div', { className: 'text-xs text-slate-300 italic text-center pt-2 border-t border-slate-200' },
-                        '🧠 ' + aiFeedback.clinical_note
-                    )
-                ),
-                h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm space-y-4' },
-                    h('div', null,
-                        h('label', { className: 'block text-xs font-bold text-slate-600 uppercase mb-2' }, '🌟 Self-Assessment: How effective was my counseling?'),
-                        h('input', { type: 'range', min: 1, max: 5, value: selfRating, onChange: (e) => setSelfRating(parseInt(e.target.value)), 'aria-label': 'Self-assessment rating 1 to 5', 'aria-valuetext': selfRating + ' / 5', className: 'w-full accent-teal-600' }),
-                        h('div', { className: 'flex justify-between text-xs text-slate-600 mt-0.5' },
-                            h('span', null, tt('behavior_lens.needs_practice', 'Needs practice')),
-                            h('span', null, tt('behavior_lens.getting_there', 'Getting there')),
-                            h('span', null, tt('behavior_lens.feeling_confident', 'Feeling confident'))
-                        )
-                    ),
-                    h('div', null,
-                        h('label', { className: 'block text-xs font-bold text-slate-600 uppercase mb-2' }, '📝 What strategies did I use? What would I try differently?'),
-                        h('textarea', {
-                            value: strategyNotes,
-                            onChange: (e) => setStrategyNotes(e.target.value),
-                            'aria-label': 'Counseling strategy reflection notes',
-                            rows: 4,
-                            placeholder: tt('behavior_lens.ph.reflect_on_your_approachn_what_worked_welln_what_w', 'Reflect on your approach...\n• What worked well?\n• What would you do differently?\n• What strategies do you want to practice next?'),
-                            className: 'w-full border border-slate-400 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-400 outline-none resize-none'
-                        })
-                    )
-                ),
-                // Conversation review
-                h('details', { className: 'bg-slate-50 rounded-xl border border-slate-400 p-4' },
-                    h('summary', { className: 'text-xs font-bold text-slate-600 cursor-pointer' }, '💬 Review Conversation'),
-                    h('div', { className: 'mt-3 space-y-2 max-h-64 overflow-y-auto' },
-                        messages.filter(m => m.role !== 'system').map((m, i) =>
-                            h('div', { key: i, className: `text-xs p-2 rounded-lg ${m.role === 'counselor' ? 'bg-teal-50 text-teal-800 ms-8' : 'bg-white text-slate-300 me-8 border border-slate-400'}` },
-                                h('span', { className: 'font-bold' }, m.role === 'counselor' ? '🧑‍⚕️ You: ' : '🧒 Student: '),
-                                m.content
-                            )
-                        )
-                    )
-                ),
-                // Export transcript
-                h('button', { type: 'button', "aria-label": "Export Transcript",
-                    onClick: () => {
-                        const header = `Counseling Simulation Transcript\nScenario: ${scenario?.label || 'Unknown'}\nExchanges: ${messages.filter(m => m.role === 'counselor').length}\nSelf-Rating: ${selfRating}/5\nNotes: ${strategyNotes || '(none)'}\n${'─'.repeat(40)}`;
-                        const lines = messages.filter(m => m.role !== 'system').map(m => `${m.role === 'counselor' ? 'Counselor' : 'Student'}: ${m.content}`);
-                        blWriteClipboard([header, ...lines].join('\n'), addToast).then(() => { if (addToast) addToast(t('toasts.transcript_copied'), 'success'); });
-                    },
-                    className: 'w-full py-2 bg-slate-50 text-slate-700 border border-slate-400 rounded-xl text-xs font-bold hover:bg-slate-100 transition-all'
-                }, '📋 Export Transcript'),
-                h('div', { className: 'flex gap-3' },
-                    h('button', { type: 'button', "aria-label": "New Session",
-                        onClick: handleReset,
-                        className: 'flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-200 transition-all'
-                    }, '🔄 New Session'),
-                    h('button', { type: 'button', "aria-label": "Save & Close",
-                        onClick: () => { if (addToast) addToast(tt('behavior_lens.toast.reflection_saved', 'Reflection saved ✨'), 'success'); handleReset(); },
-                        className: 'flex-1 py-3 bg-gradient-to-r from-teal-700 to-cyan-700 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-xl transition-all'
-                    }, '✅ Save & Close')
-                )
-            );
-        }
-
-        // ─── Chat Interface ─────────────────────────────────────────
-        return h('div', { className: 'max-w-3xl mx-auto flex flex-col', style: { height: 'calc(100vh - 200px)', minHeight: '400px' } },
-            // Header with student profile card
-            h('div', { className: 'bg-gradient-to-r from-teal-500 to-cyan-500 rounded-t-xl flex-shrink-0' },
-                h('div', { className: 'p-4 text-white flex items-center justify-between' },
-                    h('div', null,
-                        h('h3', { className: 'font-black text-sm' }, '🎭 Counseling Simulation'),
-                        h('p', { className: 'text-xs opacity-80' }, scenario.label + ' • ' + (studentName || 'Student') + ' • ' + messages.filter(function(m) { return m.role === 'counselor'; }).length + ' exchanges')
-                    ),
-                    h('button', { type: 'button', "aria-label": "End Session",
-                        onClick: handleEndSession,
-                        className: 'px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-xs font-bold transition-all'
-                    }, '⏹ End Session')
-                ),
-                // Dynamic student profile card
-                (studentAvatar || studentMood) && h('div', { className: 'mx-3 mb-3 bg-white/15 backdrop-blur-sm rounded-xl p-3 flex items-center gap-3' },
-                    h('div', { className: 'relative' },
-                        h('div', {
-                            className: 'w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-2xl transition-all duration-500'
-                        }, studentMood.emoji || '😐'),
-                        h('div', {
-                            className: 'absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full border-2 border-teal-500 bg-' + (studentMood.color || 'slate') + '-400 transition-colors duration-500'
-                        })
-                    ),
-                    h('div', { className: 'flex-1 min-w-0' },
-                        h('div', { className: 'flex items-center gap-2' },
-                            h('span', { className: 'text-xs font-black text-white' }, studentName || 'Student'),
-                            h('span', {
-                                className: 'px-1.5 py-0.5 rounded-full text-xs font-bold bg-' + (studentMood.color || 'slate') + '-400/30 text-white transition-colors duration-500'
-                            }, studentMood.label || 'Neutral')
-                        ),
-                        studentAvatar && h('div', { className: 'text-xs text-white/70 mt-0.5 truncate' },
-                            (studentAvatar.expression || '') + ' • ' + (studentAvatar.body_language || '')
-                        ),
-                        studentAvatar && studentAvatar.thinking && h('div', { className: 'text-xs text-white/50 italic mt-0.5 truncate' },
-                            '💭 "' + studentAvatar.thinking + '"'
-                        )
-                    ),
-                    h('div', { className: 'w-16 flex flex-col items-center gap-0.5' },
-                        h('div', { className: 'text-xs text-white/60 font-bold uppercase' }, 'Intensity'),
-                        h('div', { className: 'w-full h-1.5 bg-white/20 rounded-full overflow-hidden' },
-                            h('div', {
-                                className: 'h-full bg-' + (studentMood.color || 'slate') + '-300 rounded-full transition-all duration-700',
-                                style: { width: (studentMood.intensity || 50) + '%' }
-                            })
-                        ),
-                        h('div', { className: 'text-xs text-white/50' }, (studentMood.intensity || 50) + '%')
-                    )
-                )
-            ),
-            // Messages
-            h('div', { className: 'flex-1 overflow-y-auto bg-white border-x border-slate-200 p-4 space-y-3' },
-                messages.map((m, i) =>
-                    m.role === 'system'
-                        ? h('div', { key: i, className: 'text-center text-xs text-slate-600 italic py-2' }, m.content)
-                        : h('div', { key: i, className: `flex ${m.role === 'counselor' ? 'justify-end' : 'justify-start'}` },
-                            h('div', {
-                                className: `max-w-[80%] rounded-2xl px-4 py-3 shadow-sm ${m.role === 'counselor'
-                                    ? 'bg-gradient-to-br from-teal-700 to-teal-700 text-white rounded-tr-sm'
-                                    : 'bg-slate-100 text-slate-800 border border-slate-400 rounded-tl-sm'
-                                    }`
-                            },
-                                h('div', { className: 'text-xs font-bold mb-1 opacity-70' }, m.role === 'counselor' ? '🧑‍⚕️ You (Counselor)' : `🧒 ${studentName || 'Student'}`),
-                                h('div', { className: 'text-sm leading-relaxed' }, m.content)
-                            )
-                        )
-                ),
-                sending && h('div', { className: 'flex justify-start' },
-                    h('div', { className: 'bg-slate-100 border border-slate-400 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm' },
-                        h('div', { className: 'text-xs font-bold mb-1 text-slate-600' }, `🧒 ${studentName || 'Student'}`),
-                        h('div', { className: 'text-sm text-slate-600 animate-pulse motion-reduce:animate-none' }, '● ● ●')
-                    )
-                ),
-                h('div', { ref: messagesEndRef })
-            ),
-            // Input bar
-            h('div', { className: 'bg-white border border-slate-400 rounded-b-xl p-3 flex-shrink-0' },
-                h('div', { className: 'flex gap-2' },
-                    h('input', {
-                        type: 'text',
-                        value: input,
-                        onChange: (e) => setInput(e.target.value),
-                        onKeyDown: (e) => { if (!e || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } },
-                        placeholder: tt('behavior_lens.ph.respond_as_the_counselor', 'Respond as the counselor...'),
-                        'aria-label': 'Your counselor response',
-                        disabled: sending,
-                        className: 'flex-1 border border-slate-400 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-teal-400 outline-none disabled:opacity-50'
-                    }),
-                    h('button', { type: 'button',
-                        onClick: handleSend,
-                        disabled: !input.trim() || sending,
-                        className: 'px-5 py-2.5 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl font-bold text-sm shadow hover:shadow-lg disabled:opacity-40 transition-all'
-                    , 'aria-label': 'Send message' }, sending ? '⏳' : '📨')
-                ),
-                h('div', { className: 'flex items-center justify-between mt-2' },
-                    h('div', { className: 'text-xs text-slate-600' }, '💡 Tip: Try validation, active listening, and offering choices'),
-                    h('button', { type: 'button', onClick: handleEndSession,
-                        className: 'text-xs text-red-600 hover:text-red-600 font-bold transition-all'
-                    }, tt('behavior_lens.end_session', 'End Session →'))
-                )
-            )
-        );
-    };
+    // CounselingSimulation lazy-loaded from behavior_lens_learning_module.js via BehaviorLensLearningSlot.
 
     // ─── StudentSelfCheck ───────────────────────────────────────────────
     // Student-facing reflection tool: captures the student's own perspective
@@ -13282,7 +13018,7 @@ Write 2-3 sentences that are professional, warm, and collaborative. Focus on par
                         h('button', { type: 'button', "aria-label": "Merge Data",
                             onClick: handleMerge,
                             disabled: importPreview.newAbc.length === 0 && importPreview.newObs.length === 0 && !(importPreview.newHome || []).length && !(importPreview.newSelf || []).length,
-                            className: 'flex-1 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                            className: 'flex-1 py-2.5 bg-gradient-to-r from-emerald-700 to-teal-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
                         }, '✅ Merge Data')
                     )
                 )
@@ -13549,9 +13285,9 @@ Rewrite each section to be warmer, more accessible, and family-friendly. Keep ev
         if (showPrint) {
             return h('div', { className: 'max-w-2xl mx-auto space-y-4' },
                 h('div', { className: 'bg-white rounded-xl border border-slate-400 p-6 shadow-sm space-y-4' },
-                    h('div', { className: 'flex items-center justify-between' },
+                    h('div', { className: 'no-print print:hidden flex items-center justify-between' },
                         h('h3', { className: 'text-sm font-black text-slate-800' }, '🖨️ Print Preview'),
-                        h('button', { type: 'button', "aria-label": "Back to Editor", onClick: () => setShowPrint(false), className: 'text-xs text-slate-600 hover:text-slate-600' }, '← Back to Editor')
+                        h('button', { type: 'button', "aria-label": "Back to Editor", onClick: () => setShowPrint(false), className: 'min-h-11 inline-flex items-center px-2 rounded-lg text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600' }, '← Back to Editor')
                     ),
                     h('div', { className: 'border border-slate-400 rounded-lg p-5 bg-slate-50 space-y-3 text-xs text-slate-700 leading-relaxed' },
                         h('h4', { className: 'text-center font-black text-sm text-slate-800 border-b border-cyan-300 pb-2' }, '📋 Consent for Behavioral Data Exchange'),
@@ -13666,12 +13402,86 @@ Rewrite each section to be warmer, more accessible, and family-friendly. Keep ev
 
     // ─── InterventionPlanGenerator ─────────────────────────────────────
     const InterventionPlanGenerator = ({ studentName, abcEntries, observationSessions, aiAnalysis, callGemini, t, addToast }) => {
+        const durableCtx = React.useContext(BehaviorLensToolStateContext);
+        const toolState = durableCtx?.state || {};
         const [plan, setPlan] = useDurableToolState('interventionAiPlan', '');
         const generation = useRef(0);
         useEffect(() => () => { generation.current += 1; }, []);
         const [generating, setGenerating] = useState(false);
         const [weeks, setWeeks] = useState(4);
         const [preAiPlan, setPreAiPlan] = useState(null);
+
+        const draftInterventionPlanOffline = () => {
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            const entries = Array.isArray(abcEntries) ? abcEntries : [];
+            const bip = runtime && typeof runtime.buildCanonicalBipDocument === 'function'
+                ? runtime.buildCanonicalBipDocument(toolState, [], aiAnalysis)
+                : (toolState.bipDocument || null);
+            const topOf = (field) => {
+                const counts = {};
+                entries.forEach(e => { const v = String(e?.[field] || '').trim(); if (v) counts[v] = (counts[v] || 0) + 1; });
+                return Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+            };
+            const topBehaviors = (bip?.targetBehaviors && bip.targetBehaviors.length) ? bip.targetBehaviors : topOf('behavior').slice(0, 2);
+            const topAnts = topOf('antecedent').slice(0, 2);
+            const funcLabel = bip?.hypothesis?.functionLabel || aiAnalysis?.hypothesizedFunction || 'Under team review (confirm via ABC & interviews)';
+            const matchedFn = ['Escape', 'Attention', 'Tangible', 'Sensory'].find(k => String(funcLabel).toLowerCase().includes(k.toLowerCase()));
+            const fctWords = matchedFn && FCT_REPLACEMENT_WORDS[matchedFn] ? FCT_REPLACEMENT_WORDS[matchedFn].words.slice(0, 5) : ['break', 'help', 'wait', 'space'];
+            const repSkill = bip?.replacementBehavior?.skill || `Use functional communication ("${fctWords[0]}" / "${fctWords[1] || 'help'}") instead of challenging behavior`;
+            const strategies = (bip?.antecedentStrategies || []).filter(Boolean);
+            const reinforcers = bip?.reinforcementPlan?.reinforcers || 'Preferred activity, choice break, and specific labeled praise (5:1)';
+            const goals = (bip?.goals || []).map(g => typeof g === 'string' ? g : (g.text || '')).filter(Boolean);
+
+            const milestones = [];
+            for (let w = 1; w <= weeks; w++) {
+                if (w === 1) milestones.push(`- Week 1: Establish visual cues, teach "${repSkill}" during calm moments, and collect baseline/initial daily ratings.`);
+                else if (w === weeks) milestones.push(`- Week ${w}: Review ${weeks}-week DBR & ABC trend, check fidelity (>=80%), and decide whether to fade prompts or adjust supports.`);
+                else if (w === 2) milestones.push(`- Week 2: Prompt "${repSkill}" proactively before known triggers${topAnts[0] ? ` (${topAnts[0]})` : ''}; reinforce immediately on dense schedule.`);
+                else milestones.push(`- Week ${w}: Gradually fade adult prompts toward independent skill use and thin reinforcement schedule as target stabilizes.`);
+            }
+
+            const reviewDate = bip?.reviewDate || (() => {
+                const d = new Date();
+                d.setDate(d.getDate() + weeks * 7);
+                return d.toISOString().slice(0, 10);
+            })();
+
+            const drafted = [
+                `${weeks}-WEEK BEHAVIOR INTERVENTION PLAN (OFFLINE DRAFT)`,
+                `Student Reference: ${studentName || 'Student'} | Created: ${new Date().toLocaleDateString()} | Target Review: ${reviewDate}`,
+                '',
+                '1. TARGET BEHAVIORS',
+                ...(topBehaviors.length ? topBehaviors.map(b => `- ${b}`) : ['- Define observable, measurable target behavior in Unified BIP']),
+                '',
+                '2. MEASURABLE GOALS',
+                ...(goals.length ? goals.map(g => `- ${g}`) : [`- Use "${repSkill}" in at least 4 of 5 opportunities across 3 consecutive school days by ${reviewDate}.`]),
+                '',
+                '3. INTERVENTION STRATEGIES (HYPOTHESIZED FUNCTION: ' + funcLabel + ')',
+                ...(strategies.length ? strategies.map(s => `- Proactive: ${s}`) : ['- Proactive: Preview transitions, chunk demanding tasks, and offer structured choices.']),
+                `- Reinforcement: ${reinforcers}`,
+                `- Calm Response: ${bip?.responseProtocol || 'Stay calm, gesture to replacement skill, reduce verbal demands, and allow brief reset.'}`,
+                '',
+                `4. WEEKLY MILESTONES (${weeks} WEEKS)`,
+                ...milestones,
+                '',
+                '5. DATA COLLECTION SCHEDULE',
+                `- Log brief Quick ABC notes for incidents (current log: ${entries.length} ABC entries, ${observationSessions?.length || 0} timed sessions).`,
+                '- Record 0–10 Direct Behavior Rating (DBR) daily and check Teacher Fidelity Checklist 2–3×/week.',
+                '',
+                '6. REVIEW DATES',
+                `- Midpoint check-in: Week ${Math.max(1, Math.floor(weeks / 2))} | Formal team & family review: ${reviewDate}`,
+                '',
+                '7. REPLACEMENT BEHAVIORS',
+                `- Teach and reinforce: ${repSkill}`,
+                '',
+                '8. FUNCTIONAL COMMUNICATION TRAINING (FCT)',
+                `- Recommended target words/cards: ${fctWords.join(', ')}`
+            ].join('\n');
+
+            if (String(plan || '').trim()) setPreAiPlan(plan);
+            setPlan(drafted);
+            if (addToast) addToast(tt('behavior_lens.intervention.drafted_offline', 'Drafted {w}-week intervention plan offline', { w: weeks }), 'success');
+        };
 
         const handleGenerate = async () => {
             if (!callGemini) return;
@@ -13747,19 +13557,28 @@ Use plain text formatting. Be specific and actionable.`;
                     aiAnalysis && h('span', { className: 'text-purple-500 font-bold' }, `🧠 Function: ${aiAnalysis.hypothesizedFunction}`)
                 )
             ),
-            callGemini && h('button', { type: 'button', onClick: handleGenerate,
-                disabled: generating, 'aria-busy': generating,
-                className: 'w-full py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
-            }, generating ? '⏳ Generating Plan...' : '🧠 Generate Intervention Plan'),
-            plan && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm' },
+            h('div', { className: 'flex flex-col sm:flex-row gap-2 print:hidden' },
+                h('button', {
+                    type: 'button',
+                    onClick: draftInterventionPlanOffline,
+                    'data-bl-interv-draft-offline': true,
+                    className: 'flex-1 min-h-11 py-3 px-4 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-900 font-bold text-sm hover:bg-emerald-100 transition-colors'
+                }, `📋 Draft ${weeks}-Week Plan Offline`),
+                callGemini && h('button', { type: 'button', onClick: handleGenerate,
+                    disabled: generating, 'aria-busy': generating,
+                    className: 'flex-1 min-h-11 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all text-sm'
+                }, generating ? '⏳ Generating Plan...' : '🧠 AI Generate Intervention Plan')
+            ),
+            plan && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm print:shadow-none' },
                 h('textarea', {
                     value: plan,
                     onChange: e => { generation.current += 1; setGenerating(false); setPlan(e.target.value); },
                     rows: 20,
-                    className: 'w-full text-sm text-slate-700 leading-relaxed resize-none outline-none focus:ring-2 focus:ring-indigo-300',
+                    className: 'w-full text-sm text-slate-700 leading-relaxed resize-y outline-none focus:ring-2 focus:ring-indigo-300 print:hidden',
                     'aria-label': 'Behavior intervention plan'
                 }),
-                h('div', { className: 'flex gap-2 mt-3' },
+                h('div', { 'aria-hidden': 'true', className: 'hidden print:block text-sm text-slate-700 whitespace-pre-wrap leading-relaxed' }, plan),
+                h('div', { className: 'flex gap-2 mt-3 print:hidden' },
                     h('button', { type: 'button', "aria-label": "Copy",
                         onClick: () => { blWriteClipboard(plan, addToast).then(() => { if (addToast) addToast(tt('behavior_lens.toast.copied', 'Copied!'), 'success'); }); },
                         className: 'px-4 py-2 bg-slate-100 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-200'
@@ -13771,9 +13590,11 @@ Use plain text formatting. Be specific and actionable.`;
                     }, '↩️ Undo AI')
                 )
             ),
-            // FCT Vocabulary Readiness card — appears when plan exists and function is known
-            plan && aiAnalysis?.hypothesizedFunction && (function () {
-                const behaviorFn = aiAnalysis.hypothesizedFunction;
+            // FCT Vocabulary Readiness card — appears when plan exists and function is known (offline or AI)
+            plan && (function () {
+                const rawFn = aiAnalysis?.hypothesizedFunction || toolState?.bipDocument?.hypothesis?.functionLabel || '';
+                const behaviorFn = ['Escape', 'Attention', 'Tangible', 'Sensory'].find(k => String(rawFn).toLowerCase().includes(k.toLowerCase())) || aiAnalysis?.hypothesizedFunction;
+                if (!behaviorFn) return null;
                 const fctData = FCT_REPLACEMENT_WORDS[behaviorFn];
                 if (!fctData) return null;
                 let famData = {};
@@ -14120,32 +13941,32 @@ Use professional, objective language. Do NOT use the student codename — use "t
         if (!currentStep) return null;
 
         const progress = Math.round(((currentStep.id - 1) / (FBA_STEPS.length - 1)) * 100);
-        const stepColors = currentStep.id <= 2 ? 'from-indigo-500 to-blue-600' : currentStep.id <= 4 ? 'from-purple-500 to-violet-600' : currentStep.id <= 6 ? 'from-emerald-500 to-teal-600' : 'from-amber-500 to-orange-500';
+        const stepColors = currentStep.id <= 2 ? 'from-indigo-700 to-blue-700' : currentStep.id <= 4 ? 'from-purple-700 to-violet-700' : currentStep.id <= 6 ? 'from-emerald-700 to-teal-700' : 'from-amber-700 to-orange-700';
 
         return h('div', { className: `bg-gradient-to-r ${stepColors} rounded-xl p-4 text-white shadow-lg relative overflow-hidden` },
             h('div', { className: 'absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2' }),
             h('button', { type: 'button', 'aria-label': 'Dismiss',
                 onClick: () => setDismissed(true),
-                className: 'absolute top-2 right-2 text-white/40 hover:text-white/80 text-sm z-10'
+                className: 'absolute top-1.5 right-1.5 min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-white/90 hover:text-white hover:bg-white/15 text-sm font-bold z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
             }, '✕'),
-            h('div', { className: 'flex items-center gap-3 mb-3' },
+            h('div', { className: 'flex items-center gap-3 mb-3 pe-11' },
                 h('div', { className: 'w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl' }, currentStep.icon),
                 h('div', null,
-                    h('div', { className: 'text-xs font-bold text-white/60 uppercase tracking-wider' }, `🧭 Step ${currentStep.id} of ${FBA_STEPS.length}`),
+                    h('div', { className: 'text-xs font-bold text-white/95 uppercase tracking-wider' }, `🧭 Step ${currentStep.id} of ${FBA_STEPS.length}`),
                     h('div', { className: 'text-sm font-black' }, currentStep.label)
                 )
             ),
-            h('p', { className: 'text-xs text-white/80 mb-3' }, currentStep.desc),
+            h('p', { className: 'text-xs text-white/95 mb-3' }, currentStep.desc),
             h('div', { className: 'flex items-center gap-3' },
                 currentStep.tool && onOpenTool && h('button', { type: 'button', 'aria-label': 'Open the tool for: ' + currentStep.label,
                     onClick: () => onOpenTool(currentStep.tool),
-                    className: 'px-4 py-1.5 bg-white text-slate-800 rounded-lg text-xs font-black hover:bg-white/90 transition-all shadow-sm'
+                    className: 'min-h-11 px-4 py-1.5 bg-white text-slate-900 rounded-lg text-xs font-black hover:bg-white/90 transition-all shadow-sm'
                 }, tt('behavior_lens.fba.open_tool', '→ Open Tool')),
                 h('div', { className: 'flex-1' },
                     h('div', { className: 'w-full bg-white/20 rounded-full h-1.5 overflow-hidden' },
-                        h('div', { role: 'progressbar', 'aria-label': 'Observation workflow progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': Math.round(progress), className: 'h-full bg-white/80 rounded-full transition-all duration-700', style: { width: `${progress}%` } })
+                        h('div', { role: 'progressbar', 'aria-label': 'Observation workflow progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': Math.round(progress), className: 'h-full bg-white/90 rounded-full transition-all duration-700', style: { width: `${progress}%` } })
                     ),
-                    h('div', { className: 'text-xs text-white/50 mt-1 text-end' }, tt('behavior_lens.fba.progress_pct_v2', '{pct}% through FBA workflow', { pct: progress }))
+                    h('div', { className: 'text-xs text-white/95 mt-1 text-end' }, tt('behavior_lens.fba.progress_pct_v2', '{pct}% through FBA workflow', { pct: progress }))
                 )
             )
         );
@@ -15327,12 +15148,26 @@ Provide a brief (3-4 sentence) personalized reflection. If correct, affirm their
             { id: 'phases', label: 'Phases' }
         ];
 
-        const renderMetric = (label, value, color) => h('div', {
-            className: 'rounded-xl border border-' + color + '-200 bg-' + color + '-50 p-3 text-center'
-        },
-            h('div', { className: 'text-xl font-black text-' + color + '-800' }, value),
-            h('div', { className: 'text-xs font-bold text-slate-600' }, label)
-        );
+        const metricToneMap = {
+            indigo: { box: 'border-indigo-200 bg-indigo-50', val: 'text-indigo-800' },
+            emerald: { box: 'border-emerald-200 bg-emerald-50', val: 'text-emerald-800' },
+            amber: { box: 'border-amber-200 bg-amber-50', val: 'text-amber-800' },
+            red: { box: 'border-red-200 bg-red-50', val: 'text-red-800' },
+            rose: { box: 'border-rose-200 bg-rose-50', val: 'text-rose-800' },
+            purple: { box: 'border-purple-200 bg-purple-50', val: 'text-purple-800' },
+            blue: { box: 'border-blue-200 bg-blue-50', val: 'text-blue-800' },
+            teal: { box: 'border-teal-200 bg-teal-50', val: 'text-teal-800' },
+            slate: { box: 'border-slate-200 bg-slate-50', val: 'text-slate-800' }
+        };
+        const renderMetric = (label, value, color) => {
+            const tone = metricToneMap[color] || metricToneMap.slate;
+            return h('div', {
+                className: `rounded-xl border ${tone.box} p-3 text-center`
+            },
+                h('div', { className: `text-xl font-black ${tone.val}` }, value),
+                h('div', { className: 'text-xs font-bold text-slate-600' }, label)
+            );
+        };
 
         const renderIntensity = () => {
             if (intensityData.length === 0) {
@@ -15917,8 +15752,61 @@ Keep the language strengths-based and restorative. Use "your child" not the code
             if (topWords.length > 0 && topWords[0][1] >= 3) {
                 patterns.push({ icon: '🔑', text: `Common trigger words: "${topWords.map(([w, c]) => `${w} (×${c})`).join(', ')}"`, type: 'trigger' });
             }
+            // Peak setting
+            const settingCounts = {};
+            abcEntries.forEach(e => { const s = String(e?.setting || '').trim(); if (s) settingCounts[s] = (settingCounts[s] || 0) + 1; });
+            const topSetting = Object.entries(settingCounts).sort((a, b) => b[1] - a[1])[0];
+            if (topSetting && topSetting[1] >= 2 && topSetting[1] >= abcEntries.length * 0.4) {
+                patterns.push({ icon: '🗺️', text: `Peak environment: ${topSetting[0]} (${topSetting[1]} of ${abcEntries.length} incidents, ${Math.round(topSetting[1] / abcEntries.length * 100)}%)`, type: 'setting' });
+            }
+            // Top A -> B -> C chain
+            const chainCounts = {};
+            abcEntries.forEach(e => {
+                const a = String(e?.antecedent || '').trim();
+                const b = String(e?.behavior || '').trim();
+                const c = String(e?.consequence || '').trim();
+                if (a && b) {
+                    const key = `${a} → ${b}${c ? ` → ${c}` : ''}`;
+                    chainCounts[key] = (chainCounts[key] || 0) + 1;
+                }
+            });
+            const topChain = Object.entries(chainCounts).sort((a, b) => b[1] - a[1])[0];
+            if (topChain && topChain[1] >= 2) {
+                patterns.push({ icon: '🔗', text: `Repeating chain (${topChain[1]}×): ${topChain[0]}`, type: 'chain' });
+            }
             return patterns;
         }, [abcEntries]);
+
+        const offlinePreventionBrief = useMemo(() => {
+            if (!Array.isArray(abcEntries) || abcEntries.length < 3) return null;
+            const topOf = (field) => {
+                const counts = {};
+                abcEntries.forEach(e => { const v = String(e?.[field] || '').trim(); if (v) counts[v] = (counts[v] || 0) + 1; });
+                return Object.entries(counts).sort((a, b) => b[1] - a[1])[0] || null;
+            };
+            const topAnt = topOf('antecedent');
+            const topSet = topOf('setting');
+            const topCon = topOf('consequence');
+            const fnCounts = {};
+            abcEntries.forEach(e => { const f = abcEntryFunction(e); if (f) fnCounts[f] = (fnCounts[f] || 0) + 1; });
+            const topFn = Object.entries(fnCounts).sort((a, b) => b[1] - a[1])[0];
+            const tips = [];
+            if (topAnt) tips.push(`Pre-correct right before "${topAnt[0]}" (${topAnt[1]}× logged): preview expectations, offer 2 safe choices, and cue the replacement skill.`);
+            if (topSet) tips.push(`Front-load environmental supports in ${topSet[0]} (${topSet[1]}× logged): check seating, visual schedule, and quiet reset access before starting.`);
+            if (topCon) tips.push(`Review the maintaining consequence ("${topCon[0]}") so the replacement skill earns the same need faster and easier than the challenging behavior.`);
+            if (topFn) tips.push(`Match reinforcement to the tagged function (${topFn[0]}): deliver scheduled check-ins or planned breaks proactively before escalation.`);
+            if (!tips.length) tips.push('Log specific antecedents and settings across 5+ incidents to unlock targeted preventive cues.');
+            const text = [
+                'OFFLINE PROACTIVE PREVENTION BRIEF',
+                `Based on ${abcEntries.length} logged ABC observations`,
+                '',
+                ...localPatterns.map(p => `- ${p.text}`),
+                '',
+                'Recommended Proactive Moves:',
+                ...tips.map((t2, i) => `${i + 1}. ${t2}`)
+            ].join('\n');
+            return { tips, text };
+        }, [abcEntries, localPatterns]);
 
         const handleAIAnalysis = async () => {
             if (!callGemini || abcEntries.length < 3) return;
@@ -15966,13 +15854,13 @@ Be specific with percentages where possible. Keep language strengths-based and a
             } finally { setAnalyzing(false); }
         };
 
-        const typeColors = { time: 'bg-blue-50 border-blue-200 text-blue-700', day: 'bg-purple-50 border-purple-200 text-purple-700', trend: 'bg-emerald-50 border-emerald-200 text-emerald-700', trigger: 'bg-amber-50 border-amber-200 text-amber-700' };
+        const typeColors = { time: 'bg-blue-50 border-blue-200 text-blue-700', day: 'bg-purple-50 border-purple-200 text-purple-700', trend: 'bg-emerald-50 border-emerald-200 text-emerald-700', trigger: 'bg-amber-50 border-amber-200 text-amber-700', setting: 'bg-indigo-50 border-indigo-200 text-indigo-700', chain: 'bg-rose-50 border-rose-200 text-rose-700' };
 
         return h('div', { className: 'max-w-2xl mx-auto space-y-4' },
             h('div', { className: 'text-center py-3' },
                 h('div', { className: 'text-4xl mb-2' }, '🔮'),
                 h('h2', { className: 'text-lg font-black text-slate-800' }, tt('behavior_lens.ui.predictive_insights', 'Predictive Insights')),
-                h('p', { className: 'text-xs text-slate-600 mt-1' }, tt('behavior_lens.ui.aipowered_pattern_analysis_with_proactive_preventi', 'AI-powered pattern analysis with proactive prevention strategies'))
+                h('p', { className: 'text-xs text-slate-600 mt-1' }, tt('behavior_lens.ui.aipowered_pattern_analysis_with_proactive_preventi', 'Offline & AI pattern analysis with proactive prevention strategies'))
             ),
             // Local patterns
             localPatterns.length > 0 && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm' },
@@ -15984,6 +15872,20 @@ Be specific with percentages where possible. Keep language strengths-based and a
                             h('span', { className: 'text-xs font-bold' }, p.text)
                         )
                     )
+                )
+            ),
+            // Offline Proactive Prevention Brief
+            offlinePreventionBrief && h('div', { className: 'bg-emerald-50/60 rounded-xl border border-emerald-300 p-5 shadow-sm space-y-2.5', 'data-bl-predict-offline-brief': true },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('h3', { className: 'text-sm font-black text-emerald-950' }, '🛡️ Proactive Prevention Brief (Offline)'),
+                    h('button', {
+                        type: 'button',
+                        onClick: () => blWriteClipboard(offlinePreventionBrief.text, addToast).then(ok => { if (ok && addToast) addToast(tt('behavior_lens.toast.copied', 'Copied!'), 'success'); }),
+                        className: 'px-3 py-1 rounded-lg border border-emerald-400 bg-white text-xs font-bold text-emerald-900 hover:bg-emerald-100'
+                    }, '📋 Copy Brief')
+                ),
+                h('ol', { className: 'list-decimal ps-5 space-y-1.5 text-xs text-slate-800 leading-relaxed' },
+                    offlinePreventionBrief.tips.map((tip, i) => h('li', { key: i }, tip))
                 )
             ),
             abcEntries.length < 3 && h('div', { className: 'text-center py-8 bg-white rounded-xl border border-slate-400' },
@@ -16350,7 +16252,7 @@ Provide:
                 }),
                 callGemini && h('button', { type: 'button', onClick: handleReframe,
                     disabled: loading || !input.trim(), 'aria-busy': loading,
-                    className: 'w-full mt-3 py-2.5 bg-gradient-to-r from-teal-500 to-emerald-600 text-white rounded-xl font-bold shadow hover:shadow-md disabled:opacity-40 transition-all'
+                    className: 'w-full mt-3 py-2.5 bg-gradient-to-r from-teal-700 to-emerald-700 text-white rounded-xl font-bold shadow hover:shadow-md disabled:opacity-40 transition-all'
                 }, loading ? '⏳ Reframing...' : '✨ Reframe Through Strengths Lens')
             ),
             // Output
@@ -16505,7 +16407,7 @@ Remember: this is about growth, not guilt. Keep the tone supportive and empoweri
             ),
             callGemini && abcEntries.length >= 5 && h('button', { type: 'button', onClick: handleAIAnalysis,
                 disabled: analyzing, 'aria-busy': analyzing,
-                className: 'w-full py-3 bg-gradient-to-r from-teal-500 to-cyan-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                className: 'w-full py-3 bg-gradient-to-r from-teal-700 to-cyan-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
             }, analyzing ? '⏳ Reflecting...' : '🪞 Run AI Bias Reflection Analysis'),
             aiReport && h('div', { className: 'bg-white rounded-xl border border-teal-200 p-5 shadow-sm' },
                 h('div', { className: 'text-xs text-slate-700 whitespace-pre-wrap leading-relaxed' }, aiReport),
@@ -16754,7 +16656,7 @@ For each of the 3 categories, suggest a specific, age-appropriate restitution ac
                         h('input', { value: whatDamaged, onChange: e => setWhatDamaged(e.target.value), 'aria-label': 'Property, feeling of safety, learning', placeholder: 'Property, feeling of safety, learning...', className: 'w-full border border-slate-400 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-amber-300' })
                     )
                 ),
-                callGemini && h('button', { type: 'button', onClick: handleGenerate, disabled: generating || !incident.trim(), 'aria-busy': generating, className: 'w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all' }, generating ? '⏳ Generating restitution options...' : '🧠 AI Suggest Restitution Options')
+                callGemini && h('button', { type: 'button', onClick: handleGenerate, disabled: generating || !incident.trim(), 'aria-busy': generating, className: 'w-full min-h-11 py-3 bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all' }, generating ? '⏳ Generating restitution options...' : '🧠 AI Suggest Restitution Options')
             ),
             // Suggestions cards
             suggestions && !selectedPlan && h('div', { className: 'space-y-3' },
@@ -16990,10 +16892,56 @@ For each of the 3 categories, suggest a specific, age-appropriate restitution ac
     const FamilyVoiceCollector = ({ studentName, callGemini, t, addToast }) => {
         // Kept with the student's workspace: the toast said "added" and it vanished on close.
         const [entries, setEntries] = useDurableToolState('familyVoiceEntries', []);
+        const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
         const [observation, setObservation] = useState('');
         const [category, setCategory] = useState('strength');
         const [translateLang, setTranslateLang] = useState('');
         const [translating, setTranslating] = useState(false);
+
+        const copyFamilySummary = () => {
+            if (!entries.length) return;
+            const lines = [
+                `FAMILY VOICE SUMMARY — ${studentName || 'Student'} (${new Date().toLocaleDateString()})`,
+                '',
+                ...entries.map(e => `[${e.categoryLabel || e.category}] ${e.text}${e.translated ? `\n  Translation: ${e.translated}` : ''}`)
+            ];
+            blWriteClipboard(lines.join('\n'), addToast).then(ok => {
+                if (ok && addToast) addToast(tt('behavior_lens.toast.copied', 'Copied!'), 'success');
+            });
+        };
+
+        const syncFamilyVoiceToBip = () => {
+            if (!entries.length) return;
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            if (!runtime || typeof runtime.mergeBipDocumentPatch !== 'function') return;
+            const strengths = entries.filter(e => e.category === 'strength').map(e => e.text);
+            const suggestions = entries.filter(e => e.category === 'suggestion').map(e => e.text);
+            const contexts = entries.filter(e => e.category === 'context' || e.category === 'culture').map(e => e.text);
+            const patch = {};
+            if (suggestions.length || strengths.length) {
+                patch.antecedentStrategies = Array.from(new Set([
+                    ...(bipDocument?.antecedentStrategies || []),
+                    ...suggestions.slice(0, 3).map(s => `Family suggestion: ${s}`),
+                    ...strengths.slice(0, 2).map(s => `Build on student strength: ${s}`)
+                ]));
+            }
+            if (contexts.length) {
+                const existing = String(bipDocument?.hypothesis?.settingEvents || '').trim();
+                const addition = `Family context: ${contexts.slice(0, 2).join('; ')}`;
+                patch.hypothesis = {
+                    ...(bipDocument?.hypothesis || {}),
+                    settingEvents: existing && !existing.includes(contexts[0]) ? `${existing}; ${addition}` : (existing || addition)
+                };
+            }
+            if (!Object.keys(patch).length) {
+                patch.antecedentStrategies = Array.from(new Set([
+                    ...(bipDocument?.antecedentStrategies || []),
+                    `Family perspective: ${entries[0].text}`
+                ]));
+            }
+            setBipDocument(runtime.mergeBipDocumentPatch(bipDocument, patch, 'familyvoice'));
+            if (addToast) addToast(tt('behavior_lens.family_voice.synced_bip', 'Synced family insights to Unified BIP'), 'success');
+        };
 
         const categories = [
             { id: 'strength', icon: '⭐', label: (tt('behavior_lens.raw.strengthcelebration', 'Strength/Celebration')), color: 'green' },
@@ -17048,6 +16996,7 @@ For each of the 3 categories, suggest a specific, age-appropriate restitution ac
             h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm' },
                 h('div', { className: 'flex flex-wrap gap-1.5 mb-3' },
                     categories.map(c => h('button', { type: 'button', key: c.id,
+                        'aria-pressed': category === c.id ? 'true' : 'false',
                         onClick: () => setCategory(c.id),
                         className: `px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${category === c.id ? catColors[c.color] : 'bg-white border-slate-100 text-slate-600'}`
                     }, `${c.icon} ${c.label}`))
@@ -17078,6 +17027,12 @@ For each of the 3 categories, suggest a specific, age-appropriate restitution ac
                     }),
                     h('span', { className: 'text-xs text-slate-600 self-center' }, 'then tap translate on any entry below')
                 )
+            ),
+            // Family Voice action bar (Sync to BIP, Copy, Print)
+            entries.length > 0 && h('div', { className: 'flex flex-wrap gap-2 print:hidden' },
+                h('button', { type: 'button', onClick: syncFamilyVoiceToBip, 'data-bl-family-sync-bip': true, className: 'min-h-10 px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-900 font-bold text-xs hover:bg-indigo-100 transition-colors' }, '📑 Sync Family Insights to Unified BIP'),
+                h('button', { type: 'button', onClick: copyFamilySummary, 'data-bl-family-copy': true, className: 'min-h-10 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs hover:bg-slate-100 transition-colors' }, '📋 Copy Summary'),
+                h('button', { type: 'button', onClick: blPrintPanel, className: 'min-h-10 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs hover:bg-slate-100 transition-colors' }, '🖨️ Print')
             ),
             // Entries
             entries.length === 0
@@ -17289,9 +17244,23 @@ For each of the 3 categories, suggest a specific, age-appropriate restitution ac
         const [selectedQuadrant, setSelectedQuadrant] = useState(null);
         // Kept with the student's workspace (it was lost when the panel closed).
         const [toolkit, setToolkit] = useDurableToolState('selfRegulationToolkit', { high_unpleasant: [], high_pleasant: [], low_unpleasant: [], low_pleasant: [] });
+        const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
         const [customStrategy, setCustomStrategy] = useState('');
         const [aiLoading, setAiLoading] = useState(false);
         const [showPrint, setShowPrint] = useState(false);
+
+        const syncToolkitToBip = () => {
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            if (!runtime || typeof runtime.mergeBipDocumentPatch !== 'function') return;
+            const chosen = Array.from(new Set(Object.values(toolkit || {}).flat().filter(Boolean)));
+            if (!chosen.length) return;
+            const merged = Array.from(new Set([
+                ...(bipDocument?.antecedentStrategies || []),
+                ...chosen.slice(0, 6).map(s => `Self-regulation option: ${s}`)
+            ]));
+            setBipDocument(runtime.mergeBipDocumentPatch(bipDocument, { antecedentStrategies: merged }, 'selfregulation'));
+            if (addToast) addToast(tt('behavior_lens.selfreg.synced_bip', 'Synced {n} self-regulation option(s) to Unified BIP', { n: Math.min(6, chosen.length) }), 'success');
+        };
 
         // Energy-level quadrants (our own framework, not trademarked)
         const quadrants = [
@@ -17436,7 +17405,7 @@ Example: ["strategy 1", "strategy 2", "strategy 3", "strategy 4"]`;
                         h('div', { className: 'flex flex-wrap gap-1.5' },
                             strategies.map(s => {
                                 const isSelected = myStrats.includes(s);
-                                return h('button', { type: 'button', "aria-label": "Add Custom", key: s, onClick: () => isSelected ? removeStrategy(q.id, s) : addStrategy(q.id, s), className: `px-2.5 py-1 rounded-lg text-xs font-bold border transition-all ${isSelected ? `${c.badge} ${c.border}` : 'bg-slate-50 text-slate-600 border-slate-100 hover:bg-slate-100'}` }, isSelected ? `✔ ${s}` : s);
+                                return h('button', { type: 'button', 'aria-pressed': isSelected ? 'true' : 'false', key: s, onClick: () => isSelected ? removeStrategy(q.id, s) : addStrategy(q.id, s), className: `px-2.5 py-1 rounded-lg text-xs font-bold border transition-all ${isSelected ? `${c.badge} ${c.border}` : 'bg-slate-50 text-slate-600 border-slate-100 hover:bg-slate-100'}` }, isSelected ? `✔ ${s}` : s);
                             })
                         )
                     )
@@ -17448,7 +17417,7 @@ Example: ["strategy 1", "strategy 2", "strategy 3", "strategy 4"]`;
                         h('input', { value: customStrategy, onChange: e => setCustomStrategy(e.target.value), onKeyDown: e => { if (!e || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') addCustom(q.id); }, 'aria-label': 'Type your own strategy', placeholder: 'Type your own strategy...', className: 'flex-1 border border-slate-400 rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-300' }),
                         h('button', { type: 'button', onClick: () => addCustom(q.id), disabled: !customStrategy.trim(), className: 'px-3 py-2 bg-slate-800 text-white rounded-lg text-xs font-bold disabled:opacity-40' }, '+')
                     ),
-                    callGemini && h('button', { type: 'button', "aria-label": "A I Suggest", onClick: () => handleAISuggest(q.id), disabled: aiLoading, 'aria-busy': aiLoading, className: 'w-full mt-2 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl font-bold text-xs hover:from-purple-700 hover:to-indigo-700 transition-all disabled:opacity-50' }, aiLoading ? '⏳ Thinking...' : '🧠 AI Suggest Strategies for Me')
+                    callGemini && h('button', { type: 'button', "aria-label": "AI Suggest Strategies for Me", onClick: () => handleAISuggest(q.id), disabled: aiLoading, 'aria-busy': aiLoading, className: 'w-full mt-2 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl font-bold text-xs hover:from-purple-700 hover:to-indigo-700 transition-all disabled:opacity-50' }, aiLoading ? '⏳ Thinking...' : '🧠 AI Suggest Strategies for Me')
                 )
             );
         }
@@ -17476,9 +17445,10 @@ Example: ["strategy 1", "strategy 2", "strategy 3", "strategy 4"]`;
                     );
                 })
             ),
-            totalStrategies > 0 && h('div', { className: 'flex gap-2' },
-                h('button', { type: 'button', onClick: () => setShowPrint(true), className: 'flex-1 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 transition-all' }, `📇 View My Toolkit Card (${totalStrategies} strategies)`),
-                h('button', { type: 'button', onClick: exportToolkit, 'aria-label': 'Copy toolkit to clipboard', className: 'px-4 py-2.5 bg-white text-slate-600 border border-slate-400 rounded-xl font-bold text-sm hover:bg-slate-50 transition-all' }, '📋')
+            totalStrategies > 0 && h('div', { className: 'flex flex-wrap gap-2' },
+                h('button', { type: 'button', onClick: () => setShowPrint(true), className: 'flex-1 min-h-11 py-2.5 px-3 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 transition-all' }, `📇 View My Toolkit Card (${totalStrategies} strategies)`),
+                h('button', { type: 'button', onClick: syncToolkitToBip, 'data-bl-selfreg-sync-bip': true, className: 'min-h-11 px-4 py-2.5 bg-indigo-50 text-indigo-900 border border-indigo-300 rounded-xl font-bold text-xs hover:bg-indigo-100 transition-all' }, '📑 Sync to Unified BIP'),
+                h('button', { type: 'button', onClick: exportToolkit, 'aria-label': 'Copy toolkit to clipboard', className: 'min-h-11 px-4 py-2.5 bg-white text-slate-600 border border-slate-400 rounded-xl font-bold text-sm hover:bg-slate-50 transition-all' }, '📋')
             )
         );
     };
@@ -17681,7 +17651,7 @@ Example: ["strategy 1", "strategy 2", "strategy 3", "strategy 4"]`;
 
     // ─── ReplacementBehaviorPlanner ──────────────────────────────────────
     // Map target behaviors to replacement/expected behaviors with strategies
-    const ReplacementBehaviorPlanner = ({ abcEntries, t, addToast, callGemini }) => {
+    const ReplacementBehaviorPlanner = ({ abcEntries, studentName, t, addToast, callGemini }) => {
         // Kept with the student's workspace (plans and their progress were lost on close).
         const [plans, setPlans] = useDurableToolState('replacementPlans', []);
         const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
@@ -17878,12 +17848,27 @@ JSON only, no markdown.`;
                             ),
                             plan.teachingStrategy && h('p', { className: 'text-xs text-blue-600 mb-1' }, `📚 ${plan.teachingStrategy}`),
                             plan.reinforcement && h('p', { className: 'text-xs text-amber-600 mb-2' }, `⭐ ${plan.reinforcement}`),
-                            h('div', { className: 'flex gap-1' },
-                                progressOptions.map(po =>
-                                    h('button', { type: 'button', key: po.id,
-                                        onClick: () => setPlans(prev => prev.map(p => p.id === plan.id ? { ...p, progress: po.id } : p)),
-                                        className: `px-2 py-0.5 rounded-full text-xs font-bold transition-all ${plan.progress === po.id ? po.color : 'bg-white text-slate-600 border border-slate-100'}`
-                                    }, po.label)
+                            h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                                h('div', { className: 'flex flex-wrap gap-1' },
+                                    progressOptions.map(po =>
+                                        h('button', { type: 'button', key: po.id,
+                                            'aria-pressed': plan.progress === po.id ? 'true' : 'false',
+                                            onClick: () => setPlans(prev => prev.map(p => p.id === plan.id ? { ...p, progress: po.id } : p)),
+                                            className: `px-2 py-0.5 rounded-full text-xs font-bold transition-all ${plan.progress === po.id ? po.color : 'bg-white text-slate-600 border border-slate-100'}`
+                                        }, po.label)
+                                    )
+                                ),
+                                h('div', { className: 'flex gap-1 print:hidden' },
+                                    h('button', {
+                                        type: 'button',
+                                        'data-bl-replace-copy': true,
+                                        onClick: () => {
+                                            const text = `REPLACEMENT BEHAVIOR PLAN (${studentName || 'Student'})\nFunction: ${fn.label}\nTarget: ${plan.targetBehavior}\nReplacement Skill: ${plan.replacement}${plan.teachingStrategy ? `\nTeaching: ${plan.teachingStrategy}` : ''}${plan.reinforcement ? `\nReinforcement: ${plan.reinforcement}` : ''}\nStatus: ${prog.label}`;
+                                            blWriteClipboard(text, addToast).then(ok => { if (ok && addToast) addToast(tt('behavior_lens.toast.copied', 'Copied!'), 'success'); });
+                                        },
+                                        className: 'px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200'
+                                    }, '📋 Copy'),
+                                    h('button', { type: 'button', onClick: blPrintPanel, className: 'px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200' }, '🖨️ Print')
                                 )
                             )
                         );
@@ -17904,8 +17889,29 @@ JSON only, no markdown.`;
         const [newHighP, setNewHighP] = useState('');
         const [sequences, setSequences] = useDurableToolState('momentumSequences', []);
         const [attempts, setAttempts] = useDurableToolState('momentumAttempts', []);
+        const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
         const [aiLoading, setAiLoading] = useState(false);
         const [activeView, setActiveView] = useState('setup'); // setup | sequence | log
+
+        const copyMomentumSequence = (seq) => {
+            if (!seq || !Array.isArray(seq.steps)) return;
+            const text = `BEHAVIOR MOMENTUM SEQUENCE — ${studentName || 'Student'}\n` + seq.steps.map((s, i) => `${i + 1}. [${s.type === 'high' ? 'High-P' : 'Target Low-P'}] ${s.request}`).join('\n');
+            blWriteClipboard(text, addToast).then(ok => {
+                if (ok && addToast) addToast(tt('behavior_lens.toast.copied', 'Copied!'), 'success');
+            });
+        };
+
+        const syncMomentumToBip = (seq) => {
+            if (!seq || !Array.isArray(seq.steps)) return;
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            if (!runtime || typeof runtime.mergeBipDocumentPatch !== 'function') return;
+            const highs = seq.steps.filter(s => s.type === 'high').map(s => s.request).join(' -> ');
+            const low = seq.steps.find(s => s.type === 'low')?.request || lowPRequest;
+            const strategy = `Behavior momentum sequence before "${low}": ${highs}`;
+            const merged = Array.from(new Set([...(bipDocument?.antecedentStrategies || []), strategy]));
+            setBipDocument(runtime.mergeBipDocumentPatch(bipDocument, { antecedentStrategies: merged }, 'behaviormomentum'));
+            if (addToast) addToast(tt('behavior_lens.momentum.synced_bip', 'Synced momentum sequence to Unified BIP'), 'success');
+        };
 
         const addHighP = () => {
             if (!newHighP.trim()) return;
@@ -18047,10 +18053,12 @@ Example: ["give me a high five", "hand me that pencil", "say your name", "touch 
                     : sequences.map(seq => h('div', { key: seq.id, className: 'bg-white rounded-xl border border-slate-400 p-4 shadow-sm' },
                         h('div', { className: 'flex items-center justify-between mb-3' },
                             h('span', { className: 'text-xs text-slate-600' }, fmtDate(seq.createdAt)),
-                            h('div', { className: 'flex gap-1' },
+                            h('div', { className: 'flex flex-wrap gap-1' },
                                 h('button', { type: 'button', onClick: () => logAttempt(seq.id, 'success'), className: 'px-2 py-1 bg-green-100 text-green-700 rounded-lg text-xs font-bold hover:bg-green-200' }, '✅ Worked'),
                                 h('button', { type: 'button', onClick: () => logAttempt(seq.id, 'partial'), className: 'px-2 py-1 bg-amber-100 text-amber-700 rounded-lg text-xs font-bold hover:bg-amber-200' }, '🔶 Partial'),
-                                h('button', { type: 'button', "aria-label": "Log Attempt", onClick: () => logAttempt(seq.id, 'failed'), className: 'px-2 py-1 bg-red-100 text-red-700 rounded-lg text-xs font-bold hover:bg-red-200' }, '❌ Didn\'t work')
+                                h('button', { type: 'button', "aria-label": "Mark attempt as didn't work", onClick: () => logAttempt(seq.id, 'failed'), className: 'px-2 py-1 bg-red-100 text-red-700 rounded-lg text-xs font-bold hover:bg-red-200' }, '❌ Didn\'t work'),
+                                h('button', { type: 'button', onClick: () => copyMomentumSequence(seq), 'data-bl-momentum-copy': true, className: 'px-2 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold hover:bg-slate-200' }, '📋 Copy'),
+                                h('button', { type: 'button', onClick: () => syncMomentumToBip(seq), 'data-bl-momentum-sync-bip': true, className: 'px-2 py-1 bg-indigo-100 text-indigo-800 rounded-lg text-xs font-bold hover:bg-indigo-200' }, '📑 Sync BIP')
                             )
                         ),
                         h('div', { className: 'flex items-center gap-1 flex-wrap' },
@@ -18407,7 +18415,7 @@ For each suggestion, rate the effort level (Low/Medium/High) and expected impact
             // AI analysis button
             callGemini && abcEntries.length >= 3 && h('button', { type: 'button', onClick: handleAIAnalysis,
                 disabled: analyzing, 'aria-busy': analyzing,
-                className: 'w-full py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
+                className: 'w-full py-3 bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all'
             }, analyzing ? '⏳ Analyzing antecedents...' : '🛠️ Generate AI Modification Plan'),
             // AI suggestions
             aiSuggestions && h('div', { className: 'bg-white rounded-xl border border-amber-200 p-5 shadow-sm' },
@@ -18445,7 +18453,7 @@ For each suggestion, rate the effort level (Low/Medium/High) and expected impact
                 h('button', { type: 'button', "aria-label": "Track This Modification",
                     onClick: handleAddMod,
                     disabled: !newMod.change.trim(),
-                    className: 'w-full py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-xl font-bold shadow hover:shadow-md disabled:opacity-40 transition-all'
+                    className: 'w-full py-2.5 bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-xl font-bold shadow hover:shadow-md disabled:opacity-40 transition-all'
                 }, '📋 Track This Modification')
             ),
             // Tracked modifications
@@ -18690,7 +18698,10 @@ For each suggestion, rate the effort level (Low/Medium/High) and expected impact
         const chatEndRef = useRef(null);
 
         useEffect(() => {
-            if (chatEndRef.current) chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
+            if (chatEndRef.current && typeof chatEndRef.current.scrollIntoView === 'function') {
+                const _sb = typeof window !== 'undefined' && typeof window.__alloScrollBehavior === 'function' ? window.__alloScrollBehavior() : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+                chatEndRef.current.scrollIntoView({ behavior: _sb });
+            }
         }, [messages]);
 
         const clearChat = async () => {
@@ -19860,7 +19871,28 @@ Fill in clinically appropriate values. replacementBehavior is the ALTERNATIVE be
                 h('div', null,
                     h('label', { htmlFor: 'bl-definition-text', className: 'block text-sm font-bold text-slate-800 mb-1' }, 'Observable definition'),
                     h('textarea', { id: 'bl-definition-text', value: draft.definition || '', maxLength: 4000, onChange: event => update({ definition: event.target.value }), rows: 4, placeholder: 'For example: Says “help,” raises a hand, or presents a help card during a task.', className: fieldClass }),
-                    h('p', { className: 'mt-1 text-sm text-slate-700' }, 'Include what counts and when an occurrence begins or ends. Avoid guessing why it happens.')
+                    h('p', { className: 'mt-1 text-sm text-slate-700' }, 'Include what counts and when an occurrence begins or ends. Avoid guessing why it happens.'),
+                    (() => {
+                        const defText = String(draft.definition || '').trim();
+                        if (!defText) return null;
+                        const subjectiveHits = defText.match(/\b(angry|mad|upset|frustrated|defiant|disrespectful|rude|lazy|unmotivated|stubborn|bad\s+attitude|mean|noncompliant|manipulative)\b/gi) || [];
+                        const passiveHit = /\b(not\s+(?:listening|working|trying|following|doing|paying\s+attention)|refuses?\s+to|doesn'?t\s+(?:do|work|listen))\b/i.test(defText);
+                        const wordCount = defText.split(/\s+/).filter(Boolean).length;
+                        const hasObservableVerb = /\b(says?|speaks?|shouts?|yells?|raises?|stands?|leaves?|walks?|runs?|pushes?|throws?|hits?|kicks?|puts?|places?|turns?|writes?|looks?|taps?|hands?|presents?|covers?|cries?|drops?|slams?|moves?)\b/i.test(defText);
+                        const checks = [
+                            { ok: subjectiveHits.length === 0, msg: subjectiveHits.length ? `Objective check: Replace subjective wording (${Array.from(new Set(subjectiveHits.map(s => s.toLowerCase()))).join(', ')}) with what an observer can see or hear.` : 'Objective check: Free of subjective/internal-state labels.' },
+                            { ok: !passiveHit, msg: passiveHit ? 'Dead Man\'s Test: Rewrite "not doing/refuses" into an observable action the student actually performs.' : 'Dead Man\'s Test: Describes an active, observable behavior.' },
+                            { ok: wordCount >= 5 && hasObservableVerb, msg: (wordCount >= 5 && hasObservableVerb) ? 'Stranger Test: Clear action verbs and enough detail for two observers to agree.' : 'Stranger Test: Add specific action verbs (e.g., raises hand, leaves seat, pushes paper) so two observers would score it identically.' }
+                        ];
+                        const allGood = checks.every(c => c.ok);
+                        return h('div', {
+                            'data-bl-opdef-rubric': true,
+                            className: `mt-2 rounded-lg border p-3 text-xs space-y-1 ${allGood ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'}`
+                        },
+                            h('div', { className: 'font-black uppercase tracking-wide' }, allGood ? '✅ Observable Definition Check: Ready' : '🔍 Observable Definition Check (Offline Rubric)'),
+                            checks.map((c, idx) => h('div', { key: idx }, (c.ok ? '✓ ' : '⚠️ ') + c.msg))
+                        );
+                    })()
                 ),
                 h('div', null,
                     h('label', { htmlFor: 'bl-definition-measure', className: 'block text-sm font-bold text-slate-800 mb-1' }, 'What do you want to measure?'),
@@ -20117,17 +20149,28 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
                 h('h3', { className: 'text-xs font-bold text-slate-600 mb-2' }, '📈 Comparison Chart'),
                 chartSvg()
             ),
-            hasData && diagnosis && h('div', { className: `bg-${diagnosis.color}-50 rounded-xl border border-${diagnosis.color}-200 p-4 shadow-sm` },
-                h('div', { className: 'flex items-start gap-3' },
-                    h('span', { className: 'text-2xl' }, diagnosis.icon),
-                    h('div', { className: 'flex-1' },
-                        h('h3', { className: `text-sm font-black text-${diagnosis.color}-800` }, diagnosis.label),
-                        h('p', { className: `text-xs text-${diagnosis.color}-700 mt-1 leading-relaxed` }, diagnosis.desc),
-                        h('p', { className: 'text-xs text-slate-500 mt-2 italic leading-relaxed' },
-                            tt('behavior_lens.cantdo.threshold_note', 'This uses a ~15-percentage-point improvement over baseline as the threshold for a "meaningful" change — a rule of thumb, not a validated cutoff. It is a screening hypothesis from a few probes, not a diagnosis; confirm with more opportunities and classroom data.'))
+            hasData && diagnosis && (() => {
+                const CDWD_TONE_MAP = {
+                    green: { box: 'bg-green-50 border-green-200', title: 'text-green-800', desc: 'text-green-700' },
+                    red: { box: 'bg-red-50 border-red-200', title: 'text-red-800', desc: 'text-red-700' },
+                    amber: { box: 'bg-amber-50 border-amber-200', title: 'text-amber-800', desc: 'text-amber-700' },
+                    purple: { box: 'bg-purple-50 border-purple-200', title: 'text-purple-800', desc: 'text-purple-700' },
+                    blue: { box: 'bg-blue-50 border-blue-200', title: 'text-blue-800', desc: 'text-blue-700' },
+                    slate: { box: 'bg-slate-50 border-slate-300', title: 'text-slate-800', desc: 'text-slate-700' }
+                };
+                const tone = CDWD_TONE_MAP[diagnosis.color] || CDWD_TONE_MAP.slate;
+                return h('div', { className: `${tone.box} rounded-xl border p-4 shadow-sm`, 'data-bl-cdwd-diagnosis': diagnosis.type },
+                    h('div', { className: 'flex items-start gap-3' },
+                        h('span', { className: 'text-2xl' }, diagnosis.icon),
+                        h('div', { className: 'flex-1' },
+                            h('h3', { className: `text-sm font-black ${tone.title}` }, diagnosis.label),
+                            h('p', { className: `text-xs ${tone.desc} mt-1 leading-relaxed` }, diagnosis.desc),
+                            h('p', { className: 'text-xs text-slate-600 mt-2 italic leading-relaxed' },
+                                tt('behavior_lens.cantdo.threshold_note', 'This uses a ~15-percentage-point improvement over baseline as the threshold for a "meaningful" change — a rule of thumb, not a validated cutoff. It is a screening hypothesis from a few probes, not a diagnosis; confirm with more opportunities and classroom data.'))
+                        )
                     )
-                )
-            ),
+                );
+            })(),
             // AI Analysis
             hasData && callGemini && h('button', { type: 'button', "aria-label": "Run Ai Analysis",
                 onClick: runAiAnalysis,
@@ -20684,7 +20727,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
                                 'aria-label': 'Data collection type for ' + ((tgt.name || '').trim() || 'target behavior'),
                                 className: 'min-w-0 max-w-full text-xs border border-slate-400 rounded-lg px-2 py-1.5 bg-white font-medium'
                             }, DATA_TYPES.map(dt => h('option', { key: dt.id, value: dt.id }, `${dt.icon} ${dt.label}`))),
-                            targets.length > 1 && h('button', { type: 'button', onClick: () => removeTarget(tgt.id), title: 'Remove target', 'aria-label': 'Remove target ' + ((tgt.name || '').trim() || 'unnamed'), className: 'text-red-600 hover:text-red-600 text-sm' }, '✕')
+                            targets.length > 1 && h('button', { type: 'button', onClick: () => removeTarget(tgt.id), title: 'Remove target', 'aria-label': 'Remove target ' + ((tgt.name || '').trim() || 'unnamed'), className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                         )
                     )
                 ),
@@ -21373,7 +21416,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
                                     h('span', { className: 'text-xs text-slate-600' }, 'Phase Δ at:'),
                                     h('input', { type: 'number', min: 2, value: tier.phaseChange, onChange: e => updateMbTier(idx, 'phaseChange', parseInt(e.target.value) || 2), 'aria-label': 'Phase change at session', className: 'w-12 text-xs border border-slate-400 rounded px-1 py-0.5 text-center' })
                                 ),
-                                mbTierData.length > 2 && h('button', { type: 'button', onClick: () => removeMbTier(idx), title: 'Remove tier', 'aria-label': 'Remove multiple-baseline tier', className: 'text-red-600 hover:text-red-600 text-sm ms-2' }, '✕')
+                                mbTierData.length > 2 && h('button', { type: 'button', onClick: () => removeMbTier(idx), title: 'Remove tier', 'aria-label': 'Remove multiple-baseline tier', className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-sm ms-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                             ),
                             // Quick add row
                             h('div', { className: 'flex gap-2 items-center' },
@@ -21385,7 +21428,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
                                 tier.data.map((d, di) =>
                                     h('div', { key: di, className: 'px-2 py-0.5 bg-slate-50 border border-slate-400 rounded text-xs font-mono text-slate-600 flex items-center gap-1' },
                                         `S${d.session}: ${d.value}`,
-                                        h('button', { type: 'button', onClick: () => removeMbTierPoint(idx, di), title: 'Remove this point', 'aria-label': 'Remove session ' + d.session + ' from ' + tier.name, className: 'text-red-600 hover:text-red-600 text-xs ms-0.5' }, '✕')
+                                        h('button', { type: 'button', onClick: () => removeMbTierPoint(idx, di), title: 'Remove this point', 'aria-label': 'Remove session ' + d.session + ' from ' + tier.name, className: 'min-h-6 min-w-6 inline-flex items-center justify-center rounded text-red-700 hover:text-red-900 hover:bg-red-100 text-xs ms-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                                     )
                                 )
                             )
@@ -21494,7 +21537,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
                             h('div', { className: 'flex items-center gap-2 mb-2' },
                                 h('div', { className: 'w-3 h-3 rounded-full', style: { backgroundColor: atColors[idx % atColors.length] } }),
                                 h('input', { value: cond.name, onChange: e => updateAtCondition(idx, 'name', e.target.value), className: 'text-sm font-bold text-slate-800 border-none bg-transparent focus:outline-none focus:ring-2 focus:ring-indigo-300 rounded flex-1', 'aria-label': `Condition ${idx + 1} name`, placeholder: `Condition ${idx + 1}` }),
-                                atConditions.length > 2 && h('button', { type: 'button', onClick: () => setAtConditions(prev => prev.filter((_, i) => i !== idx)), title: 'Remove condition', 'aria-label': 'Remove alternating-treatment condition', className: 'text-red-600 hover:text-red-600 text-sm ms-2' }, '✕')
+                                atConditions.length > 2 && h('button', { type: 'button', onClick: () => setAtConditions(prev => prev.filter((_, i) => i !== idx)), title: 'Remove condition', 'aria-label': 'Remove alternating-treatment condition', className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-sm ms-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                             ),
                             h('div', { className: 'flex gap-2 items-center' },
                                 h('input', { type: 'number', min: 0, step: 'any', value: cond.newVal, onChange: e => updateAtCondition(idx, 'newVal', e.target.value), onKeyDown: e => { if (!e || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') addAtPoint(idx); }, 'aria-label': 'New session value for condition ' + (idx + 1), placeholder: `Session ${cond.data.length + 1} value`, className: 'flex-1 text-xs border border-slate-400 rounded-lg px-2 py-1.5 bg-white' }),
@@ -21504,7 +21547,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
                                 cond.data.map((d, di) =>
                                     h('div', { key: di, className: 'px-2 py-0.5 bg-slate-50 border border-slate-400 rounded text-xs font-mono text-slate-600 flex items-center gap-1' },
                                         `S${d.session}: ${d.value}`,
-                                        h('button', { type: 'button', onClick: () => removeAtPoint(idx, di), title: 'Remove this point', 'aria-label': 'Remove session ' + d.session + ' from ' + cond.name, className: 'text-red-600 hover:text-red-600 text-xs ms-0.5' }, '✕')
+                                        h('button', { type: 'button', onClick: () => removeAtPoint(idx, di), title: 'Remove this point', 'aria-label': 'Remove session ' + d.session + ' from ' + cond.name, className: 'min-h-6 min-w-6 inline-flex items-center justify-center rounded text-red-700 hover:text-red-900 hover:bg-red-100 text-xs ms-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                                     )
                                 )
                             )
@@ -21690,7 +21733,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
                                     h('td', { className: 'px-3 py-1 text-end' },
                                         h('button', { type: 'button',
                                             onClick: () => deleteManualPoint(i),
-                                            'aria-label': 'Close', className: 'text-red-600 hover:text-red-600 font-bold'
+                                            'aria-label': 'Remove data point', className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600'
                                         }, '✕')
                                     )
                                 )
@@ -22219,6 +22262,7 @@ Keep under 200 words. Use bullet points.`);
             { id: 'DRL', name: 'Differential Reinforcement of Low Rates', icon: '📉', when: 'When the behavior is acceptable but occurs too frequently', example: 'Student asks questions 30x/class → start by reinforcing 25 or fewer, then lower the limit step by step toward about 5', steps: ['Set a criterion slightly below current rate', 'Reinforce when behavior occurs at or below criterion', 'Gradually lower the criterion over time', 'Maintain the final criterion with intermittent reinforcement'], color: 'purple' },
         ];
 
+        const DR_BORDER_MAP = { indigo: 'border-indigo-400', emerald: 'border-emerald-400', amber: 'border-amber-400', purple: 'border-purple-400' };
         return h('div', { className: 'max-w-2xl mx-auto space-y-4' },
             h('div', { className: 'text-center py-3' },
                 h('div', { className: 'text-4xl mb-2' }, '🎯'),
@@ -22227,8 +22271,8 @@ Keep under 200 words. Use bullet points.`);
             ),
             h('div', { className: 'space-y-3' },
                 STRATEGIES.map(s =>
-                    h('div', { key: s.id, className: `bg-white rounded-xl border-2 ${selected === s.id ? `border-${s.color}-400` : 'border-slate-200'} overflow-hidden transition-all shadow-sm` },
-                        h('button', { type: 'button', onClick: () => setSelected(selected === s.id ? null : s.id),
+                    h('div', { key: s.id, className: `bg-white rounded-xl border-2 ${selected === s.id ? (DR_BORDER_MAP[s.color] || 'border-indigo-400') : 'border-slate-200'} overflow-hidden transition-all shadow-sm` },
+                        h('button', { type: 'button', 'aria-expanded': selected === s.id ? 'true' : 'false', onClick: () => setSelected(selected === s.id ? null : s.id),
                             className: 'w-full text-start p-4'
                         },
                             h('div', { className: 'flex items-center gap-3' },
@@ -22265,6 +22309,8 @@ Keep under 200 words. Use bullet points.`);
 
     // ─── BIPGenerator ───────────────────────────────────────────────────
     const BIPGenerator = ({ studentName, studentKey, abcEntries, callGemini, t, addToast }) => {
+        const durableCtx = React.useContext(BehaviorLensToolStateContext);
+        const toolState = durableCtx?.state || {};
         // Kept with the student's workspace (the plan and its edits were lost on close).
         const [plan, setPlan] = useDurableToolState('bipDraft', '');
         const [loading, setLoading] = useState(false);
@@ -22272,7 +22318,63 @@ Keep under 200 words. Use bullet points.`);
         const [editedPlan, setEditedPlan] = useDurableToolState('bipEditedDraft', '');
         const [prefSummary] = useDurableToolState('preferenceAssessmentSummary', null);
 
+        const draftBipOffline = () => {
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            const entries = Array.isArray(abcEntries) ? abcEntries : [];
+            const bip = runtime && typeof runtime.buildCanonicalBipDocument === 'function'
+                ? runtime.buildCanonicalBipDocument(toolState, [], null)
+                : (toolState.bipDocument || null);
+            const topOf = (field) => {
+                const counts = {};
+                entries.forEach(e => { const v = String(e?.[field] || '').trim(); if (v) counts[v] = (counts[v] || 0) + 1; });
+                return Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+            };
+            const topBeh = (bip?.targetBehaviors && bip.targetBehaviors.length) ? bip.targetBehaviors.join('; ') : (topOf('behavior')[0] || 'Define observable target behavior');
+            const topAnt = bip?.hypothesis?.antecedent || topOf('antecedent')[0] || 'Transition or high-demand independent task';
+            const topCon = bip?.hypothesis?.consequence || topOf('consequence')[0] || 'Task delay or adult/peer response';
+            const funcLabel = bip?.hypothesis?.functionLabel || (() => {
+                const fnCounts = {};
+                entries.forEach(e => { const f = abcEntryFunction(e); if (f) fnCounts[f] = (fnCounts[f] || 0) + 1; });
+                return Object.entries(fnCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Under team review';
+            })();
+            const repSkill = bip?.replacementBehavior?.skill || 'Request a 2-minute break or adult help using agreed-upon cue';
+            const strategies = (bip?.antecedentStrategies || []).filter(Boolean);
+            const prefRatings = toolState.reinforcerRatings && typeof toolState.reinforcerRatings === 'object' ? topRanked(toolState.reinforcerRatings, 3).map(x => x.item) : [];
+            const reinforcers = [bip?.reinforcementPlan?.reinforcers, prefRatings.length ? `Top rated preferences: ${prefRatings.join(', ')}` : '', (prefSummary && prefSummary.text) || ''].filter(Boolean).join(' | ');
+
+            const drafted = [
+                `DRAFT BEHAVIOR INTERVENTION PLAN (BIP) — ${studentName || 'Student'}`,
+                `Drafted Offline: ${new Date().toLocaleDateString()} | ABC Entries Reviewed: ${entries.length}`,
+                '',
+                '1. TARGET BEHAVIOR DEFINITION (OPERATIONAL DEFINITION)',
+                `- Target Behavior: ${topBeh}`,
+                bip?.hypothesis?.settingEvents ? `- Setting Events: ${bip.hypothesis.settingEvents}` : '- Setting Events: Document sleep, transitions, or environmental factors with team.',
+                '',
+                '2. HYPOTHESIZED FUNCTION OF BEHAVIOR (TEAM HYPOTHESIS TO CONFIRM)',
+                `- Hypothesized Function: ${funcLabel}`,
+                `- Typical Pattern: When "${topAnt}" occurs, the student engages in "${topBeh}", typically followed by "${topCon}".`,
+                '',
+                '3. PROACTIVE / ANTECEDENT STRATEGIES',
+                ...(strategies.length ? strategies.map(s => `- ${s}`) : ['- Preview transitions and expectations visually before challenging routines.', '- Chunk multi-step tasks and embed structured choices.']),
+                '',
+                '4. TEACHING / REPLACEMENT BEHAVIOR STRATEGIES (ASSENT-BASED)',
+                `- Replacement Skill: ${repSkill}`,
+                bip?.replacementBehavior?.teachingPlan ? `- Teaching Plan: ${bip.replacementBehavior.teachingPlan}` : '- Model and practice the replacement skill during calm moments; prompt early before escalation.',
+                '',
+                '5. CONSEQUENCE / REACTIVE STRATEGIES (LEAST-RESTRICTIVE, POSITIVE FIRST)',
+                `- Positive Reinforcement: ${reinforcers || 'Deliver immediate labeled praise and preferred earned activity when replacement skill is used.'}`,
+                `- Calm Response Protocol: ${bip?.responseProtocol || 'Stay calm, reduce verbal demands, gesture to replacement skill, and ensure safety.'}`,
+                ...(bip?.crisisSteps && bip.crisisSteps.length ? [`- Safety / Crisis Steps: ${bip.crisisSteps.join('; ')}`] : [])
+            ].join('\n');
+
+            setPlan(drafted);
+            setEditedPlan(drafted);
+            setIsEditing(false);
+            if (addToast) addToast(tt('behavior_lens.bip.drafted_offline', 'Drafted structured BIP offline from workspace data'), 'success');
+        };
+
         const handleGenerate = async () => {
+            if (!callGemini) return;
             setLoading(true);
             try {
                 // Get Preferences
@@ -22330,27 +22432,39 @@ Use a clear, professional tone suitable for an IEP team. Keep it structured and 
                 ),
                 h('p', { className: 'text-xs text-slate-600 mt-1' }, 'Synthesizes ABC & Preference data into a formal, editable BIP')
             ),
-            !plan && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-6 text-center shadow-sm' },
-                h('p', { className: 'text-sm text-slate-600 mb-4' }, `Ready to generate a BIP for ${studentName}? This will analyze their ABC data and preferences.`),
-                h('button', { type: 'button', onClick: handleGenerate,
-                    disabled: loading || !studentName, 'aria-busy': loading,
-                    className: 'px-6 py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-md hover:bg-indigo-700 disabled:opacity-50 transition-colors'
-                }, loading ? '⏳ Analyzing Data...' : '✨ Generate BIP Document')
+            !plan && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-6 text-center shadow-sm space-y-4' },
+                h('p', { className: 'text-sm text-slate-600' }, `Ready to draft a BIP for ${studentName || 'this student'}? This synthesizes their ABC data, Unified BIP, and preferences.`),
+                h('div', { className: 'flex flex-col sm:flex-row justify-center gap-2' },
+                    h('button', {
+                        type: 'button',
+                        onClick: draftBipOffline,
+                        disabled: !studentName,
+                        'data-bl-bipgen-draft-offline': true,
+                        className: 'min-h-11 px-5 py-3 bg-emerald-50 border border-emerald-400 text-emerald-900 rounded-xl font-bold hover:bg-emerald-100 disabled:opacity-50 transition-colors text-sm'
+                    }, '📋 Draft BIP Offline (From Data)'),
+                    callGemini && h('button', { type: 'button', onClick: handleGenerate,
+                        disabled: loading || !studentName, 'aria-busy': loading,
+                        className: 'min-h-11 px-6 py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-md hover:bg-indigo-700 disabled:opacity-50 transition-colors text-sm'
+                    }, loading ? '⏳ Analyzing Data...' : '✨ AI Generate BIP Document')
+                )
             ),
-            plan && !isEditing && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-6 shadow-sm relative group' },
-                h('button', { type: 'button', "aria-label": "Edit", 
-                    onClick: () => setIsEditing(true),
-                    className: 'absolute top-4 right-4 p-2 bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity'
-                }, '✏️ Edit'),
-                h('h3', { className: 'text-sm font-bold text-slate-800 mb-4 border-b pb-2' }, `Draft BIP: ${studentName}`),
+            plan && !isEditing && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-6 shadow-sm print:shadow-none' },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-4 border-b pb-2' },
+                    h('h3', { className: 'text-sm font-bold text-slate-800' }, `Draft BIP: ${studentName}`),
+                    h('button', { type: 'button', "aria-label": "Edit",
+                        onClick: () => { setEditedPlan(plan); setIsEditing(true); },
+                        className: 'print:hidden px-3 py-1.5 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 rounded-lg text-xs font-bold transition-colors'
+                    }, '✏️ Edit')
+                ),
                 h('div', { className: 'bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4' },
                     h('p', { className: 'text-xs text-amber-800 leading-relaxed' },
-                        tt('behavior_lens.bip.disclaimer', '⚠️ AI-generated DRAFT — not a completed FBA or a finalized BIP. The hypothesized function is a hypothesis to confirm with data. A qualified team member (school psychologist / BCBA) must review, correct, and finalize this plan with the IEP team, the student, and the family before use.'))
+                        tt('behavior_lens.bip.disclaimer', '⚠️ DRAFT plan — not a completed FBA or a finalized BIP. The hypothesized function is a hypothesis to confirm with data. A qualified team member (school psychologist / BCBA) must review, correct, and finalize this plan with the IEP team, the student, and the family before use.'))
                 ),
                 h('div', { className: 'text-xs text-slate-700 whitespace-pre-wrap leading-relaxed' }, plan),
-                h('div', { className: 'flex gap-2 mt-6 pt-4 border-t border-slate-100' },
+                h('div', { className: 'flex flex-wrap gap-2 mt-6 pt-4 border-t border-slate-100 print:hidden' },
                     h('button', { type: 'button', onClick: () => { blWriteClipboard(plan, addToast).then(() => { if (addToast) addToast(tt('behavior_lens.toast.copied', 'Copied!'), 'success'); }); }, className: 'px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold hover:bg-indigo-100' }, '📋 Copy to Clipboard'),
-                    h('button', { type: 'button', "aria-label": "Print Document", onClick: blPrintPanel, className: 'px-4 py-2 bg-slate-50 text-slate-700 rounded-lg text-xs font-bold hover:bg-slate-100' }, '🖨️ Print Document')
+                    h('button', { type: 'button', "aria-label": "Print Document", onClick: blPrintPanel, className: 'px-4 py-2 bg-slate-50 text-slate-700 rounded-lg text-xs font-bold hover:bg-slate-100' }, '🖨️ Print Document'),
+                    h('button', { type: 'button', onClick: draftBipOffline, className: 'px-4 py-2 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-bold hover:bg-emerald-100' }, '🔄 Refresh Offline Draft')
                 )
             ),
             isEditing && h('div', { className: 'bg-white rounded-xl border border-indigo-200 p-6 shadow-sm ring-2 ring-indigo-50' },
@@ -22372,6 +22486,7 @@ Use a clear, professional tone suitable for an IEP team. Keep it structured and 
     // ─── FCTTemplate ────────────────────────────────────────────────────
     // Functional Communication Training planning tool
     const FCTTemplate = ({ studentName, abcEntries, callGemini, t, addToast }) => {
+        const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
         const [func, setFunc] = useState('');
         const [modality, setModality] = useState('');
         const [targetPhrase, setTargetPhrase] = useState('');
@@ -22394,6 +22509,63 @@ Use a clear, professional tone suitable for an IEP team. Keep it structured and 
             { id: 'gesture', label: (tt('behavior_lens.raw.gesture', 'Gesture')), icon: '☝️', desc: 'Pointing, head nod, raising hand' },
             { id: 'written', label: (tt('behavior_lens.raw.written', 'Written')), icon: '✏️', desc: 'Written notes or typing' },
         ];
+
+        const buildFctPlanOffline = () => {
+            if (!func || !modality) return;
+            const fnObj = FUNCTIONS.find(f => f.id === func) || { label: func, phrase: 'I need help' };
+            const modObj = MODALITIES.find(m => m.id === modality) || { label: modality };
+            const phrase = String(targetPhrase || fnObj.phrase).trim();
+            const beh = String(currentBehavior || (bipDocument?.targetBehaviors && bipDocument.targetBehaviors[0]) || 'challenging behavior').trim();
+            const payoff = func === 'escape' ? 'an immediate brief break (1–2 min) or task chunking'
+                : func === 'attention' ? 'immediate brief adult check-in and warm positive attention'
+                    : func === 'tangible' ? 'immediate brief access to the requested item or clear First-Then turn'
+                        : 'immediate access to the approved sensory tool or movement break';
+            const drafted = [
+                `FUNCTIONAL COMMUNICATION TRAINING (FCT) PLAN`,
+                `Function: ${fnObj.label} | Modality: ${modObj.label} | Target Response: "${phrase}"`,
+                `Replacing: ${beh}`,
+                '',
+                '1. TEACHING PROCEDURE',
+                `- Practice "${phrase}" (${modObj.label}) during calm, low-demand moments first, then prompt right before typical triggers for ${beh}.`,
+                `- Immediately honor the communication with ${payoff} so it works faster and easier than ${beh}.`,
+                '',
+                '2. PROMPT HIERARCHY (MOST-TO-LEAST)',
+                '- Start with full model / visual cue directly in front of the student → fade to gestural point → fade to brief 3–5 second expectant wait → independent initiation.',
+                '',
+                '3. REINFORCEMENT SCHEDULE',
+                '- Acquisition phase: Continuous (FR-1) — honor every prompted or independent communication immediately.',
+                '- Maintenance phase: Once independent in >=80% of opportunities, gradually introduce a visual "wait" cue (5s → 15s → 1 min) before delivering reinforcement.',
+                '',
+                '4. GENERALIZATION PLAN',
+                `- Keep the ${modObj.label} cue accessible across classroom, specials, hallway, and home; coach all staff and family to honor "${phrase}" consistently.`,
+                '',
+                '5. DATA COLLECTION TARGETS',
+                '- Track Prompted vs. Independent FCT responses per day alongside frequency/intensity of ' + beh + '.',
+                '',
+                '6. TROUBLESHOOTING',
+                `- If ${beh} occurs instead of "${phrase}", stay calm, ensure safety, do not lecture, wait for a brief calm moment, and gently prompt the communication response.`
+            ].join('\n');
+            setPlan(drafted);
+            if (addToast) addToast(tt('behavior_lens.fct.built_offline', 'Built FCT implementation plan offline'), 'success');
+        };
+
+        const syncFctToBip = () => {
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            if (!runtime || typeof runtime.mergeBipDocumentPatch !== 'function') return;
+            const fnObj = FUNCTIONS.find(f => f.id === func);
+            const modObj = MODALITIES.find(m => m.id === modality);
+            const phrase = String(targetPhrase || fnObj?.phrase || '').trim();
+            if (!phrase) return;
+            const skillText = `${phrase}${modObj ? ` (${modObj.label})` : ''}`;
+            setBipDocument(runtime.mergeBipDocumentPatch(bipDocument, {
+                replacementBehavior: {
+                    ...(bipDocument?.replacementBehavior || {}),
+                    skill: skillText,
+                    teachingPlan: `FCT (${modObj?.label || 'communication'}): Prompt early, honor immediately on FR-1, then fade prompts.`
+                }
+            }, 'fct'));
+            if (addToast) addToast(tt('behavior_lens.fct.synced_bip', 'Synced FCT replacement skill to Unified BIP'), 'success');
+        };
 
         const handleGenerate = async () => {
             if (!callGemini || !func || !modality) return;
@@ -22440,7 +22612,7 @@ Keep under 250 words. Use clear sections.`);
                 h('h3', { className: 'text-xs font-bold text-slate-600 mb-3' }, '🧠 Behavior Function'),
                 h('div', { className: 'grid grid-cols-2 gap-2' },
                     FUNCTIONS.map(f =>
-                        h('button', { type: 'button', key: f.id,
+                        h('button', { type: 'button', key: f.id, 'aria-pressed': func === f.id ? 'true' : 'false',
                             onClick: () => { setFunc(f.id); if (!targetPhrase || FUNCTIONS.some(x => x.phrase === targetPhrase)) setTargetPhrase(f.phrase); },
                             className: `text-start p-3 rounded-xl border-2 transition-all ${func === f.id ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 hover:border-slate-300'}`
                         },
@@ -22460,7 +22632,7 @@ Keep under 250 words. Use clear sections.`);
                 h('h3', { className: 'text-xs font-bold text-slate-600 mb-3' }, '📢 Communication Modality'),
                 h('div', { className: 'grid grid-cols-3 gap-2' },
                     MODALITIES.map(m =>
-                        h('button', { type: 'button', key: m.id,
+                        h('button', { type: 'button', key: m.id, 'aria-pressed': modality === m.id ? 'true' : 'false',
                             onClick: () => setModality(m.id),
                             className: `text-center p-2 rounded-xl border-2 transition-all ${modality === m.id ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 hover:border-slate-300'}`
                         },
@@ -22475,16 +22647,38 @@ Keep under 250 words. Use clear sections.`);
                 h('label', { className: 'text-xs font-bold text-slate-600' }, '💬 Target Communication Response'),
                 h('input', { value: targetPhrase, onChange: e => setTargetPhrase(e.target.value), 'aria-label': 'Target communication response', placeholder: tt('behavior_lens.ph.eg_i_need_a_break', 'e.g. "I need a break"'), className: 'w-full text-xs border border-slate-400 rounded-lg px-3 py-2 mt-1' })
             ),
-            // Generate button
-            h('button', { type: 'button', onClick: handleGenerate,
-                disabled: loading || !func || !modality, 'aria-busy': loading,
-                className: 'w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl font-bold text-sm hover:from-emerald-600 hover:to-teal-700 transition-all disabled:opacity-50 shadow-lg'
-            }, loading ? '⏳ Generating Plan...' : '🧠 Generate FCT Plan'),
-            // Generated plan
-            plan && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm' },
+            // Offline Build + Sync to Unified BIP + optional AI Generate
+            h('div', { className: 'flex flex-col sm:flex-row gap-2 print:hidden' },
+                h('button', {
+                    type: 'button',
+                    onClick: buildFctPlanOffline,
+                    disabled: !func || !modality,
+                    'data-bl-fct-draft-offline': true,
+                    className: 'flex-1 min-h-11 py-3 px-4 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-900 font-bold text-sm hover:bg-emerald-100 disabled:opacity-50 transition-colors'
+                }, '📋 Build FCT Plan Offline'),
+                (func || targetPhrase.trim()) && h('button', {
+                    type: 'button',
+                    onClick: syncFctToBip,
+                    'data-bl-fct-sync-bip': true,
+                    className: 'min-h-11 py-3 px-4 rounded-xl border border-indigo-400 bg-indigo-50 text-indigo-900 font-bold text-sm hover:bg-indigo-100 transition-colors'
+                }, '📑 Sync to Unified BIP'),
+                callGemini && h('button', { type: 'button', onClick: handleGenerate,
+                    disabled: loading || !func || !modality, 'aria-busy': loading,
+                    className: 'flex-1 min-h-11 py-3 bg-gradient-to-r from-emerald-700 to-teal-700 text-white rounded-xl font-bold text-sm hover:from-emerald-800 hover:to-teal-700 transition-all disabled:opacity-50 shadow-lg'
+                }, loading ? '⏳ Generating Plan...' : '🧠 AI Generate FCT Plan')
+            ),
+            // Generated plan (editable + print-clean)
+            plan && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm print:shadow-none' },
                 h('h3', { className: 'text-sm font-bold text-slate-800 mb-3' }, '📋 FCT Implementation Plan'),
-                h('div', { className: 'text-xs text-slate-700 whitespace-pre-wrap leading-relaxed' }, plan),
-                h('div', { className: 'flex gap-2 mt-4' },
+                h('textarea', {
+                    value: plan,
+                    onChange: (e) => setPlan(e.target.value),
+                    'aria-label': 'Editable FCT implementation plan',
+                    rows: 14,
+                    className: 'w-full text-xs text-slate-700 whitespace-pre-wrap leading-relaxed outline-none focus:ring-2 focus:ring-emerald-300 rounded resize-y print:hidden'
+                }),
+                h('div', { 'aria-hidden': 'true', className: 'hidden print:block text-xs text-slate-700 whitespace-pre-wrap leading-relaxed' }, plan),
+                h('div', { className: 'flex gap-2 mt-4 print:hidden' },
                     h('button', { type: 'button', onClick: () => { blWriteClipboard(plan, addToast).then(() => { if (addToast) addToast(tt('behavior_lens.toast.copied', 'Copied!'), 'success'); }); }, className: 'px-3 py-1.5 bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold' }, '📋 Copy'),
                     h('button', { type: 'button', "aria-label": "Print", onClick: blPrintPanel, className: 'px-3 py-1.5 bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold' }, '🖨️ Print')
                 )
@@ -24109,7 +24303,7 @@ Keep it under 150 words.`);
                     mediaUrl && mediaType === 'audio' && h('audio', { ref: bindMediaPlayer, src: mediaUrl, controls: true, className: 'w-full mt-3' })
                 ),
                 // Process Button
-                h('button', { type: 'button', "aria-label": "Process Interaction Analysis", onClick: processInteractionAnalysis, disabled: !mediaFile || !targetBehaviors.trim() || iaProcessing, className: 'w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all text-base' }, iaProcessing ? '🎥 Analyzing interaction...' : '🎥 Analyze Interaction'),
+                h('button', { type: 'button', "aria-label": "Process Interaction Analysis", onClick: processInteractionAnalysis, disabled: !mediaFile || !targetBehaviors.trim() || iaProcessing, className: 'w-full py-3 bg-gradient-to-r from-emerald-700 to-teal-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl disabled:opacity-40 transition-all text-base' }, iaProcessing ? '🎥 Analyzing interaction...' : '🎥 Analyze Interaction'),
 
                 // ── RESULTS ──
                 iaResults && h('div', { className: 'space-y-4' },
@@ -24430,7 +24624,7 @@ Example format: ["Turn on water", "Pump soap in hands", "Rub hands together for 
                                 PROMPT_LEVELS.map(p => h('option', { key: p.id, value: p.id }, `${p.icon} ${p.label}`))
                             ),
                             mastered && h('span', { 'data-task-mastered': step.id, className: 'text-xs font-bold text-green-600' }, '✓ MAS'),
-                            steps.length > 1 && h('button', { type: 'button', onClick: () => removeStep(step.id), title: 'Remove step', 'aria-label': 'Remove task analysis step', className: 'text-red-600 hover:text-red-600 text-sm' }, '✕')
+                            steps.length > 1 && h('button', { type: 'button', onClick: () => removeStep(step.id), title: 'Remove step', 'aria-label': 'Remove task analysis step', className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                         );
                     })
                 ),
@@ -24821,7 +25015,7 @@ Example format: ["Turn on water", "Pump soap in hands", "Rub hands together for 
                     h('p', { className: 'text-xs opacity-80' }, tt('behavior_lens.ui.tap_each_item_when_student_engages_with_it', 'Tap each item when student engages with it'))
                 ),
                 h('div', { className: 'grid grid-cols-2 gap-2' },
-                    validItems.map(item => h('button', { type: 'button', "aria-label": "Record Free Op", key: item, onClick: () => recordFreeOp(item), className: 'py-4 bg-white rounded-xl border-2 border-slate-200 hover:border-amber-400 text-sm font-bold text-slate-800 relative' },
+                    validItems.map(item => h('button', { type: 'button', 'aria-label': 'Record interaction with ' + item, key: item, onClick: () => recordFreeOp(item), className: 'py-4 bg-white rounded-xl border-2 border-slate-200 hover:border-amber-400 text-sm font-bold text-slate-800 relative' },
                         item,
                         h('span', { className: 'absolute top-1 right-2 text-xs font-bold text-amber-600' }, freeOpData[item] || 0)
                     ))
@@ -25504,7 +25698,7 @@ Keep the language professional but accessible.`;
                             h('label', { className: 'flex items-center gap-1 text-xs text-slate-600 cursor-pointer' },
                                 h('input', { type: 'checkbox', checked: ci.reverse, onChange: () => setCustomItems(prev => prev.map((c, j) => j === i ? { ...c, reverse: !c.reverse } : c)), className: 'accent-purple-600' }), 'Reverse'
                             ),
-                            h('button', { type: 'button', onClick: () => setCustomItems(prev => prev.filter((_, j) => j !== i)), title: 'Close', 'aria-label': 'Close', className: 'text-red-600 hover:text-red-600 text-xs font-bold' }, '×')
+                            h('button', { type: 'button', onClick: () => setCustomItems(prev => prev.filter((_, j) => j !== i)), title: 'Remove item', 'aria-label': 'Remove item', className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '×')
                         )
                     )
                 )
@@ -26061,7 +26255,7 @@ Keep the language professional but accessible.`;
                 h('button', { type: 'button', onClick: exportPNG, className: 'px-3 py-1.5 bg-indigo-50 text-indigo-700 border border-indigo-600 rounded-lg text-xs font-bold hover:bg-indigo-100 transition-all' }, '📷 Export PNG'),
                 h('button', { type: 'button', onClick: copyCSV, className: 'px-3 py-1.5 bg-slate-50 text-slate-700 border border-slate-400 rounded-lg text-xs font-bold hover:bg-slate-100 transition-all' }, '📋 Copy Data'),
                 ...phases.map((p, i) => h('span', { key: i, className: 'flex items-center gap-1 px-2 py-1 bg-red-50 border border-red-200 rounded-lg text-xs font-medium text-red-700' },
-                    `S${p.session}: ${p.label}`, h('button', { type: 'button', onClick: () => removePhase(i), title: 'Close', 'aria-label': 'Close', className: 'ms-1 text-red-600 hover:text-red-600' }, '×')
+                    `S${p.session}: ${p.label}`, h('button', { type: 'button', onClick: () => removePhase(i), title: 'Remove phase', 'aria-label': 'Remove phase ' + p.label, className: 'ms-1 min-h-6 min-w-6 inline-flex items-center justify-center rounded text-red-700 hover:text-red-900 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '×')
                 ))
             ),
             // Add phase form
@@ -26434,7 +26628,7 @@ Keep the language professional but accessible.`;
                                     className: `min-w-7 h-7 px-1 rounded-lg border-2 flex items-center justify-center font-bold text-xs transition-colors ${comp.status === value ? (value === 'done' ? 'bg-green-700 border-green-700 text-white' : value === 'missed' ? 'bg-red-700 border-red-700 text-white' : 'bg-slate-600 border-slate-600 text-white') : 'bg-white border-slate-300 text-slate-700'}`
                                 }, mark))),
                             h('input', { value: comp.desc, onChange: e => updateComponent(comp.id, 'desc', e.target.value), 'aria-label': 'Step ' + (i + 1) + ' description', placeholder: `Step ${i + 1}: e.g. "Deliver token within 5s of target behavior"`, className: 'flex-1 text-xs border border-slate-400 rounded-lg px-2 py-1.5' }),
-                            components.length > 1 && h('button', { type: 'button', onClick: () => removeComponent(comp.id), title: 'Remove step', 'aria-label': 'Remove step ' + (i + 1), className: 'text-red-600 hover:text-red-600 text-sm' }, '✕')
+                            components.length > 1 && h('button', { type: 'button', onClick: () => removeComponent(comp.id), title: 'Remove step', 'aria-label': 'Remove step ' + (i + 1), className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                         )
                     )
                 ),
@@ -26484,6 +26678,110 @@ Keep the language professional but accessible.`;
 
     // ─── NaturalLanguageABC ─────────────────────────────────────
 
+    // Shared deterministic offline note-to-ABC extractor for NaturalLanguageABC & VoiceToABC.
+    // Never fabricates intensity or time; leaves fields blank/editable when absent in source text.
+    function parseNotesToAbcOffline(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return [];
+        const runtime = getBehaviorLensWorkspaceRuntime();
+        const blocks = text
+            .split(/\n{2,}|(?=\n\s*(?:[-*•]|\d+[.)]|at\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?\b))/i)
+            .map(s => s.replace(/^[\s\-*•]+/, '').trim())
+            .filter(Boolean);
+        const chunks = blocks.length > 1
+            ? blocks
+            : text.split(/\n+/).map(s => s.trim()).filter(Boolean);
+
+        const extractClock = (str) => {
+            const m = str.match(/\b(\d{1,2}:\d{2}\s*(?:am|pm)?|\d{1,2}\s*(?:am|pm))\b/i);
+            return m ? parseNoteClock(m[1]) : '';
+        };
+        const extractIntensity = (str) => {
+            const m = str.match(/\b(?:intensity|level|rating)\s*(?:of|:|=)?\s*([1-5])(?:\s*\/\s*5)?\b/i)
+                || str.match(/\b([1-5])\s*\/\s*5\b/);
+            return m ? runtime.normalizeIntensity(m[1]) : null;
+        };
+        const extractSetting = (str) => {
+            const m = str.match(/\b(?:during|in|at)\s+(math(?:\s+(?:class|block))?|reading(?:\s+(?:class|block|group))?|science(?:\s+lab)?|ela|writing|recess|lunch|cafeteria|hallway|gym|pe|art|music|circle\s+time|morning\s+meeting|small\s+group|independent\s+work|transition(?:s)?|library|bus|arrival|dismissal)\b/i);
+            return m ? m[1].trim() : '';
+        };
+        const inferFn = (con) => {
+            const low = String(con || '').toLowerCase();
+            if (!low) return 'unknown';
+            if (/\b(break|delay|paused|avoid|left|sent out|removed|escape|stop(?:ped)?\s+(?:work|task))\b/.test(low)) return 'escape';
+            if (/\b(laughed|peer|attention|talked|reprimand|redirect|checked in|1-on-1|hug)\b/.test(low)) return 'attention';
+            if (/\b(ipad|tablet|toy|item|snack|kept|gained|access|preferred|device|game)\b/.test(low)) return 'tangible';
+            if (/\b(headphones|sensory|fidget|quiet|rocking|lights|covered ears)\b/.test(low)) return 'sensory';
+            return 'unknown';
+        };
+
+        return chunks.slice(0, 50).map(raw => {
+            const cleaned = raw.replace(/\s+/g, ' ').trim();
+            const clock = extractClock(cleaned);
+            const intensity = extractIntensity(cleaned);
+            const setting = extractSetting(cleaned);
+
+            // Check for explicit A:/B:/C: markers first
+            const explicitA = cleaned.match(/\b(?:A|Antecedent)\s*:\s*([^|;\n]+?)(?=\s*(?:\||;|\b(?:B|Behavior|C|Consequence|Note|Notes)\s*:|$))/i);
+            const explicitB = cleaned.match(/\b(?:B|Behavior)\s*:\s*([^|;\n]+?)(?=\s*(?:\||;|\b(?:C|Consequence|A|Antecedent|Note|Notes)\s*:|$))/i);
+            const explicitC = cleaned.match(/\b(?:C|Consequence)\s*:\s*([^|;\n]+?)(?=\s*(?:\||;|\b(?:Note|Notes|Intensity|Function)\s*:|$))/i);
+
+            let antecedent = '', behavior = '', consequence = '';
+            if (explicitB) {
+                antecedent = explicitA ? explicitA[1].trim() : '';
+                behavior = explicitB[1].trim();
+                consequence = explicitC ? explicitC[1].trim() : '';
+            } else {
+                // Narrative sentence splitting: "When/After <A>, <B>. Afterward/Then/Teacher <C>."
+                const sentences = cleaned.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+                const first = sentences[0] || cleaned;
+                const rest = sentences.slice(1).join(' ').trim();
+                const whenMatch = first.match(/^(?:(?:at\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*,?\s*)?(?:during|in)\s+[^,]+,\s*)?(?:when|after|before|while|upon)\s+([^,;.]+)[,;]\s*(.+)$/i);
+                if (whenMatch) {
+                    antecedent = whenMatch[1].trim();
+                    const tail = whenMatch[2].trim();
+                    const thenMatch = tail.match(/^(.+?)(?:,?\s+(?:and\s+)?(?:then|so|afterward|afterwards|leading\s+to|resulting\s+in|teacher|staff|peers?)\s+)(.+)$/i);
+                    if (thenMatch && !rest) {
+                        behavior = thenMatch[1].trim();
+                        consequence = thenMatch[2].trim();
+                    } else {
+                        behavior = tail;
+                        consequence = rest;
+                    }
+                } else if (sentences.length >= 3) {
+                    antecedent = sentences[0];
+                    behavior = sentences[1];
+                    consequence = sentences.slice(2).join(' ');
+                } else if (sentences.length === 2) {
+                    behavior = sentences[0];
+                    consequence = sentences[1];
+                } else {
+                    const arrowParts = cleaned.split(/\s*(?:->|→)\s*/).filter(Boolean);
+                    if (arrowParts.length >= 3) {
+                        antecedent = arrowParts[0];
+                        behavior = arrowParts[1];
+                        consequence = arrowParts.slice(2).join(' → ');
+                    } else {
+                        behavior = cleaned;
+                    }
+                }
+            }
+
+            return {
+                antecedent: antecedent.slice(0, 500),
+                behavior: behavior.slice(0, 500),
+                consequence: consequence.slice(0, 500),
+                setting: setting.slice(0, 120),
+                notes: '',
+                function: inferFn(consequence),
+                intensity,
+                clock
+            };
+        }).filter(e => e.behavior);
+    }
+    window.AlloModules = window.AlloModules || {};
+    window.AlloModules.BehaviorLensNotesParser = Object.freeze({ parseNotesToAbcOffline });
+
     const NaturalLanguageABC = ({ abcEntries, setAbcEntries, callGemini, t, addToast, studentName }) => {
 
         const [rawText, setRawText] = useState('');
@@ -26496,6 +26794,17 @@ Keep the language professional but accessible.`;
         const [notesDate, setNotesDate] = useState(() => blLocalDateKey(new Date()));
 
 
+
+        const handleParseOffline = () => {
+            if (!rawText.trim() || rawText.length > 3000) return;
+            const entries = parseNotesToAbcOffline(rawText);
+            if (!entries.length) {
+                if (addToast) addToast(tt('behavior_lens.toast.failed_to_parse_notes', 'Could not extract an observation — add a short description first.'), 'warning');
+                return;
+            }
+            setParsedEntries(entries);
+            if (addToast) addToast(tt('behavior_lens.toast.parsed_offline', 'Structured {n} ABC {label} offline — review & edit before adding.', { n: entries.length, label: entries.length === 1 ? 'entry' : 'entries' }), 'success');
+        };
 
         const handleParse = async () => {
 
@@ -26561,7 +26870,13 @@ Keep the language professional but accessible.`;
 
         const removeParsed = (idx) => setParsedEntries(prev => prev.filter((_, i) => i !== idx));
 
-        const functionColors = { escape: 'red', attention: 'blue', tangible: 'amber', sensory: 'purple', unknown: 'slate' };
+        const functionPillClasses = {
+            escape: 'bg-red-100 text-red-700',
+            attention: 'bg-blue-100 text-blue-700',
+            tangible: 'bg-amber-100 text-amber-700',
+            sensory: 'bg-purple-100 text-purple-700',
+            unknown: 'bg-slate-100 text-slate-700'
+        };
 
         const functionEmojis = { escape: '🏃', attention: '👋', tangible: '🎁', sensory: '✨', unknown: '❓' };
 
@@ -26583,12 +26898,21 @@ Keep the language professional but accessible.`;
 
                 h('textarea', { value: rawText, onChange: (e) => setRawText(e.target.value), placeholder: (tt('behavior_lens.raw.example_during_math_class_when_asked_to_complete_worksheet_p', 'Example: During math class, when asked to complete worksheet problems, Johnny pushed his papers off the desk...')), 'aria-label': 'Raw behavior observation text', className: 'w-full h-40 p-3 border border-slate-400 rounded-lg text-sm resize-y focus:ring-2 focus:ring-violet-400 focus:border-violet-400', rows: 6 }),
 
-                h('div', { className: 'flex items-center justify-between' },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
 
                     // Only the first 3,000 characters were read, and "Add all" then cleared the rest.
                     h('span', { className: 'text-xs ' + (rawText.length > 3000 ? 'font-bold text-red-800' : 'text-slate-600'), role: rawText.length > 3000 ? 'alert' : undefined }, rawText.length > 3000 ? rawText.length + '/3000 characters: parse these notes in parts. Only 3,000 characters can be read at once.' : rawText.length + '/3000 characters'),
 
-                    h('button', { type: 'button', onClick: handleParse, disabled: parsing || !rawText.trim() || rawText.length > 3000, className: 'px-4 py-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-bold rounded-lg text-sm hover:from-violet-700 hover:to-fuchsia-700 transition-all disabled:opacity-40 flex items-center gap-2' }, parsing ? '⏳ Parsing...' : '🤖 Parse with AI')
+                    h('div', { className: 'flex flex-wrap gap-2' },
+                        h('button', {
+                            type: 'button',
+                            onClick: handleParseOffline,
+                            disabled: !rawText.trim() || rawText.length > 3000,
+                            'data-bl-nlabc-parse-offline': true,
+                            className: 'min-h-11 px-4 py-2 rounded-lg border border-emerald-400 bg-emerald-50 text-emerald-900 font-bold text-sm hover:bg-emerald-100 transition-colors disabled:opacity-40'
+                        }, '⚡ Parse Offline'),
+                        callGemini && h('button', { type: 'button', onClick: handleParse, disabled: parsing || !rawText.trim() || rawText.length > 3000, className: 'min-h-11 px-4 py-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-bold rounded-lg text-sm hover:from-violet-700 hover:to-fuchsia-700 transition-all disabled:opacity-40 flex items-center gap-2' }, parsing ? '⏳ Parsing...' : '🤖 Parse with AI')
+                    )
 
                 )
 
@@ -26613,7 +26937,7 @@ Keep the language professional but accessible.`;
 
                             h('div', { className: 'flex items-center gap-2' },
 
-                                h('span', { className: 'px-2 py-0.5 bg-' + (functionColors[entry.function] || 'slate') + '-100 text-' + (functionColors[entry.function] || 'slate') + '-700 rounded-full text-xs font-bold' }, (functionEmojis[entry.function] || '❓') + ' ' + (entry.function || 'unknown').toUpperCase()),
+                                h('span', { className: 'px-2 py-0.5 rounded-full text-xs font-bold ' + (functionPillClasses[entry.function] || functionPillClasses.unknown) }, (functionEmojis[entry.function] || '❓') + ' ' + (entry.function || 'unknown').toUpperCase()),
 
                                 h('span', { className: 'text-xs text-slate-600' }, 'Intensity: ' + (entry.intensity == null ? 'Not rated' : entry.intensity + '/5')),
 
@@ -26717,7 +27041,9 @@ Keep the language professional but accessible.`;
     window.AlloModules.BehaviorLensIepGoals = Object.freeze({ iepGoalsText });
 
     const IEPGoalGenerator = ({ abcEntries, observationSessions, studentProfile, studentName, callGemini, t, addToast }) => {
-
+        const durableCtx = React.useContext(BehaviorLensToolStateContext);
+        const toolState = durableCtx?.state || {};
+        const [bipDocument, setBipDocument] = useDurableToolState('bipDocument', null);
         const [generating, setGenerating] = useState(false);
 
         const [result, setResult] = useDurableToolState('iepGoalDraft', null);
@@ -26739,6 +27065,114 @@ Keep the language professional but accessible.`;
             { id: 'self_management', label: '🧠 Self-Management', desc: 'Self-monitoring and regulation' },
 
         ];
+
+        const draftIepGoalsOffline = () => {
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            const entries = Array.isArray(abcEntries) ? abcEntries : [];
+            const sessions = Array.isArray(observationSessions) ? observationSessions : [];
+            const bip = runtime && typeof runtime.buildCanonicalBipDocument === 'function'
+                ? runtime.buildCanonicalBipDocument(toolState, [], null)
+                : (bipDocument || null);
+            const dbrList = Array.isArray(toolState.dbrRatings) ? toolState.dbrRatings : [];
+            const dbrSummary = runtime && typeof runtime.summarizeDbrSeries === 'function'
+                ? runtime.summarizeDbrSeries(dbrList)
+                : { count: dbrList.length, mean: null };
+            const topOf = (field) => {
+                const counts = {};
+                entries.forEach(e => { const v = String(e?.[field] || '').trim(); if (v) counts[v] = (counts[v] || 0) + 1; });
+                return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+            };
+            const topBeh = topOf('behavior')[0];
+            const topAnt = topOf('antecedent')[0];
+            const topSet = topOf('setting')[0];
+            const intensities = entries.map(e => Number(e?.intensity)).filter(n => Number.isFinite(n) && n > 0);
+            const avgInt = intensities.length ? (intensities.reduce((a, b) => a + b, 0) / intensities.length).toFixed(1) : null;
+            const funcLabel = bip?.hypothesis?.functionLabel || 'under team review';
+            const repSkill = bip?.replacementBehavior?.skill || 'request a 2-minute break or adult help using an agreed-upon cue';
+            const strategies = (bip?.antecedentStrategies || []).filter(Boolean);
+            const who = studentName || 'The student';
+
+            const baselineDesc = entries.length > 0
+                ? `${entries.length} documented ABC entry${entries.length === 1 ? '' : 's'}${topBeh ? ` (primary: "${topBeh[0]}", ${topBeh[1]}×)` : ''}${avgInt ? `, mean intensity ${avgInt}/5` : ''}${dbrSummary.count > 0 ? `, DBR mean ${dbrSummary.mean}/10 (n=${dbrSummary.count})` : ''}`
+                : 'Collect 5–10 baseline ABC or DBR data points across 2 weeks to establish numeric baseline.';
+
+            const presentLevel = `${who} has ${entries.length} logged ABC observation${entries.length === 1 ? '' : 's'} and ${sessions.length} timed observation session${sessions.length === 1 ? '' : 's'}${topSet ? `, most frequently during ${topSet[0]}` : ''}. ${topAnt ? `Common documented antecedents include "${topAnt[0]}". ` : ''}${dbrSummary.count > 0 ? `Recent 0–10 Daily Behavior Ratings average ${dbrSummary.mean}/10 across ${dbrSummary.count} ratings. ` : ''}Team functional hypothesis: ${funcLabel}.${customContext.trim() ? ' Additional team context: ' + customContext.trim() : ''}`;
+
+            const goalByType = {
+                behavior_reduction: {
+                    goal: `Given proactive supports (${strategies[0] || 'visual cues and pre-correction'}) during ${topSet ? topSet[0] : 'challenging routines'}, ${who} will use the replacement skill ("${repSkill}") in place of ${topBeh ? topBeh[0] : 'target challenging behavior'} in 4 out of 5 opportunities across 3 consecutive school weeks.`,
+                    targetCriteria: '80% of opportunities (4/5) across 3 consecutive weeks',
+                    measurementMethod: 'ABC data log & 0–10 Direct Behavior Rating (DBR)'
+                },
+                skill_acquisition: {
+                    goal: `Given modeling and visual cues, ${who} will independently initiate "${repSkill}" when encountering difficult tasks or transitions in 4 out of 5 opportunities across 4 consecutive school days.`,
+                    targetCriteria: '4/5 independent initiations across 4 consecutive days',
+                    measurementMethod: 'Replacement behavior trial sheet & teacher checklist'
+                },
+                social_emotional: {
+                    goal: `When experiencing frustration during ${topSet ? topSet[0] : 'classroom routines'}, ${who} will identify their regulation zone and select an approved calming strategy or break option with no more than 1 adult visual prompt in 80% of opportunities.`,
+                    targetCriteria: '80% of opportunities with <=1 visual prompt',
+                    measurementMethod: 'Self-monitoring log & DBR summary'
+                },
+                academic_behavior: {
+                    goal: `Given chunked assignments and a visual timer during ${topSet ? topSet[0] : 'independent work'}, ${who} will remain engaged and complete assigned chunks while using "${repSkill}" as needed, achieving an average DBR score of 7/10 or higher across 3 consecutive weeks.`,
+                    targetCriteria: 'DBR mean >= 7/10 across 3 consecutive weeks',
+                    measurementMethod: 'Direct Behavior Rating (0–10) & work-completion log'
+                },
+                self_management: {
+                    goal: `Using a visual self-monitoring checklist, ${who} will accurately rate their own routine engagement and use "${repSkill}" before escalation in 4 out of 5 school days across 2 consecutive weeks.`,
+                    targetCriteria: '4/5 days with >=80% student-teacher rating agreement',
+                    measurementMethod: 'Student self-check card & teacher fidelity log'
+                }
+            };
+            const picked = goalByType[goalType] || goalByType.behavior_reduction;
+
+            const drafted = {
+                presentLevel,
+                annualGoals: [
+                    {
+                        goalNumber: 1,
+                        goal: picked.goal,
+                        baseline: baselineDesc,
+                        targetCriteria: picked.targetCriteria,
+                        measurementMethod: picked.measurementMethod,
+                        schedule: 'Daily DBR / weekly ABC data review'
+                    }
+                ],
+                shortTermObjectives: [
+                    { objectiveNumber: 1, relatedGoal: 1, objective: `With 1 gestural or visual prompt, ${who} will demonstrate "${repSkill}" in 3 out of 5 opportunities.`, targetDate: 'Quarter 1 / Week 6', criteria: '60% with visual prompt' },
+                    { objectiveNumber: 2, relatedGoal: 1, objective: `Independently, ${who} will demonstrate "${repSkill}" in 4 out of 5 opportunities across 2 settings.`, targetDate: 'Quarter 2 / Week 12', criteria: '80% across 2 settings' }
+                ],
+                accommodations: strategies.length ? strategies : ['Chunk multi-step assignments into smaller sections', 'Provide visual schedule and 2-minute transition warnings', 'Offer discreet access to break card / quiet reset space'],
+                progressMonitoring: {
+                    frequency: 'Daily 0–10 DBR & ongoing ABC logging',
+                    method: 'Direct Behavior Rating, ABC tracking, and weekly fidelity checks',
+                    reportingSchedule: 'Every grading period / IEP progress report cycle'
+                },
+                suggestedInterventions: [
+                    `Teach and reinforce replacement skill: ${repSkill}`,
+                    `Reinforcement: ${bip?.reinforcementPlan?.reinforcers || 'Scheduled earned choice & 5:1 specific praise'}`,
+                    `Calm response: ${bip?.responseProtocol || 'Reduce verbal demands and gesture to replacement skill'}`
+                ]
+            };
+            setResult(drafted);
+            if (addToast) addToast(tt('behavior_lens.iepgoals.drafted_offline', 'Drafted IEP behavioral goal packet offline from data'), 'success');
+        };
+
+        const syncGoalsToBip = () => {
+            if (!result || !Array.isArray(result.annualGoals) || !result.annualGoals.length) return;
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            if (!runtime || typeof runtime.mergeBipDocumentPatch !== 'function') return;
+            const newGoalTexts = result.annualGoals.map(g => String(g?.goal || '').trim()).filter(Boolean);
+            const existingGoals = Array.isArray(bipDocument?.goals) ? bipDocument.goals : [];
+            const existingTexts = new Set(existingGoals.map(g => typeof g === 'string' ? g : (g?.text || '')));
+            const mergedGoals = [
+                ...existingGoals,
+                ...newGoalTexts.filter(txt => !existingTexts.has(txt))
+            ];
+            setBipDocument(runtime.mergeBipDocumentPatch(bipDocument, { goals: mergedGoals }, 'iepgoals'));
+            if (addToast) addToast(tt('behavior_lens.iepgoals.synced_bip', 'Synced {n} IEP goal(s) to Unified BIP', { n: newGoalTexts.length }), 'success');
+        };
 
         const handleGenerate = async () => {
 
@@ -26789,11 +27223,19 @@ Keep the language professional but accessible.`;
 
                 h('textarea', { value: customContext, onChange: (e) => setCustomContext(e.target.value), 'aria-label': 'Additional context', placeholder: (tt('behavior_lens.raw.additional_context', 'Additional context...')), className: 'w-full p-2 border border-slate-400 rounded-lg text-xs resize-none', rows: 3 }),
 
-                h('div', { className: 'flex items-center justify-between bg-slate-50 rounded-lg p-3' },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-lg p-3' },
 
                     h('div', { className: 'text-xs text-slate-600' }, '📋 ' + abcEntries.length + ' ABC entries • 🔍 ' + observationSessions.length + ' observations'),
 
-                    h('button', { type: 'button', onClick: handleGenerate, disabled: generating || abcEntries.length === 0, 'aria-busy': generating, className: 'px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-lg text-sm hover:from-blue-700 hover:to-indigo-700 disabled:opacity-40' }, generating ? '⏳ Generating...' : '🤖 Generate IEP Goals')
+                    h('div', { className: 'flex flex-wrap gap-2' },
+                        h('button', {
+                            type: 'button',
+                            onClick: draftIepGoalsOffline,
+                            'data-bl-iepgoals-draft-offline': true,
+                            className: 'min-h-11 px-4 py-2 rounded-lg border border-emerald-400 bg-emerald-50 text-emerald-900 font-bold text-sm hover:bg-emerald-100 transition-colors'
+                        }, '📋 Draft Goals Offline'),
+                        callGemini && h('button', { type: 'button', onClick: handleGenerate, disabled: generating || abcEntries.length === 0, 'aria-busy': generating, className: 'min-h-11 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-lg text-sm hover:from-blue-700 hover:to-indigo-700 disabled:opacity-40' }, generating ? '⏳ Generating...' : '🤖 AI Generate IEP Goals')
+                    )
 
                 )
 
@@ -26801,7 +27243,11 @@ Keep the language professional but accessible.`;
 
             result && h('div', { className: 'space-y-3' },
 
-                h('div', { className: 'flex gap-2 justify-end' }, h('button', { type: 'button', "aria-label": "Copy All", onClick: copyToClipboard, className: 'px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg text-xs font-bold hover:bg-blue-200' }, '📋 Copy All'), h('button', { type: 'button', "aria-label": "Print", onClick: blPrintPanel, className: 'px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg text-xs font-bold hover:bg-blue-200' }, '🖨️ Print')),
+                h('div', { className: 'flex flex-wrap gap-2 justify-end print:hidden' },
+                    h('button', { type: 'button', onClick: syncGoalsToBip, 'data-bl-iepgoals-sync-bip': true, className: 'px-3 py-1.5 bg-indigo-700 text-white rounded-lg text-xs font-bold hover:bg-indigo-800' }, '📑 Sync Goals to Unified BIP'),
+                    h('button', { type: 'button', "aria-label": "Copy All", onClick: copyToClipboard, className: 'px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg text-xs font-bold hover:bg-blue-200' }, '📋 Copy All'),
+                    h('button', { type: 'button', "aria-label": "Print", onClick: blPrintPanel, className: 'px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg text-xs font-bold hover:bg-blue-200' }, '🖨️ Print')
+                ),
 
                 h('div', { className: 'bg-white rounded-xl border border-blue-200 p-4' },
 
@@ -26971,13 +27417,43 @@ Keep the language professional but accessible.`;
 
         const onTrackCount = studentCaseData.filter(s => s.status === 'on_track').length;
 
+        const buildOfflineCaseloadBrief = () => {
+            if (!studentCaseData.length) return;
+            const urgentNames = studentCaseData.filter(s => s.status === 'urgent').map(s => `${s.name} (mean ${s.avgIntensity}/5, ${s.abcCount} entries)`);
+            const attnNames = studentCaseData.filter(s => s.status === 'needs_attention').map(s => `${s.name} (${s.abcCount} entries${s.daysSinceEntry != null ? `, ${s.daysSinceEntry}d ago` : ''})`);
+            const lines = [
+                `CASELOAD SNAPSHOT (${new Date().toLocaleDateString()}) — ${studentCaseData.length} students`,
+                `• Urgent: ${urgentCount} | Needs Attention: ${attentionCount} | On Track: ${onTrackCount}`,
+                urgentNames.length ? `Priority review (Urgent): ${urgentNames.join('; ')}` : 'Priority review: No urgent intensity flags on this device.',
+                attnNames.length ? `Follow-up check (Needs Attention): ${attnNames.slice(0, 6).join('; ')}` : ''
+            ].filter(Boolean);
+            setCaseloadSummary(lines.join('\n'));
+            if (addToast) addToast(tt('behavior_lens.caseload.brief_ready', 'Caseload brief generated offline'), 'success');
+        };
+
+        const exportCaseloadCsv = () => {
+            if (!studentCaseData.length) return;
+            const headers = ['Student', 'Status', 'ABC Entries', 'Avg Intensity', 'Days Since Last Entry', 'Data Source'];
+            const rows = sorted.map(s => [
+                s.name,
+                statusConfig[s.status]?.label || s.status,
+                s.abcCount,
+                s.avgIntensity,
+                s.daysSinceEntry == null ? '' : s.daysSinceEntry,
+                s.source
+            ].map(csvCell).join(','));
+            const csv = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\n');
+            blSafeDownload(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `CONFIDENTIAL_caseload_${blLocalDateKey(new Date())}.csv`);
+            if (addToast) addToast(tt('behavior_lens.caseload.csv_exported', 'Exported caseload CSV'), 'success');
+        };
+
         return h('div', { className: 'space-y-4' },
 
             h('div', { className: 'bg-gradient-to-r from-teal-50 to-cyan-50 rounded-xl p-4 border border-teal-200' },
 
                 h('div', { className: 'flex items-center gap-2 mb-1', 'data-help-key': 'bl_caseload_dashboard' }, h('span', { className: 'text-2xl' }, '👥'), h('h3', { className: 'text-lg font-black text-teal-800' }, tt('behavior_lens.ui.caseload_dashboard', 'Caseload Dashboard'))),
 
-                h('p', { className: 'text-xs text-teal-600' }, "Bird's-eye view of your caseload with status indicators, trends, and AI summary.")
+                h('p', { className: 'text-xs text-teal-600' }, "Bird's-eye view of your caseload with status indicators, CSV export, and offline/AI summary.")
 
             ),
 
@@ -26991,9 +27467,33 @@ Keep the language professional but accessible.`;
 
             ),
 
-            h('div', { className: 'flex gap-2' },
+            h('div', { className: 'flex flex-wrap items-center gap-2' },
 
-                h('button', { type: 'button', onClick: handleCaseloadSummary, disabled: summaryLoading || studentCaseData.length === 0, className: 'px-3 py-1.5 bg-teal-700 text-white font-bold rounded-lg text-xs hover:bg-teal-700 disabled:opacity-40' }, summaryLoading ? '⏳ Generating...' : '🤖 AI Caseload Summary'),
+                h('button', {
+                    type: 'button',
+                    onClick: buildOfflineCaseloadBrief,
+                    disabled: studentCaseData.length === 0,
+                    'data-bl-caseload-offline-brief': true,
+                    className: 'px-3 py-1.5 bg-emerald-50 border border-emerald-400 text-emerald-900 font-bold rounded-lg text-xs hover:bg-emerald-100 disabled:opacity-40'
+                }, '📋 Offline Brief'),
+                callGemini && h('button', { type: 'button', onClick: handleCaseloadSummary, disabled: summaryLoading || studentCaseData.length === 0, className: 'px-3 py-1.5 bg-teal-700 text-white font-bold rounded-lg text-xs hover:bg-teal-800 disabled:opacity-40' }, summaryLoading ? '⏳ Generating...' : '🤖 AI Caseload Summary'),
+                h('button', {
+                    type: 'button',
+                    onClick: exportCaseloadCsv,
+                    disabled: studentCaseData.length === 0,
+                    'data-bl-caseload-export-csv': true,
+                    className: 'px-3 py-1.5 bg-slate-100 border border-slate-300 text-slate-700 font-bold rounded-lg text-xs hover:bg-slate-200 disabled:opacity-40'
+                }, '📥 Export CSV'),
+                h('select', {
+                    value: sortBy,
+                    onChange: (e) => setSortBy(e.target.value),
+                    'aria-label': 'Sort caseload by',
+                    className: 'px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700'
+                },
+                    h('option', { value: 'status' }, 'Sort: Priority'),
+                    h('option', { value: 'abcCount' }, 'Sort: Entries'),
+                    h('option', { value: 'name' }, 'Sort: Name')
+                ),
 
                 h('div', { className: 'flex gap-1 ms-auto' }, ['all', 'urgent', 'needs_attention', 'on_track'].map(f => h('button', { type: 'button', 'aria-label': 'Show ' + (f === 'all' ? 'all students' : statusConfig[f].label), 'aria-pressed': filterStatus === f ? 'true' : 'false', key: f, onClick: () => setFilterStatus(f), className: 'px-2 py-1 rounded text-xs font-bold transition-all ' + (filterStatus === f ? 'bg-teal-200 text-teal-800' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') }, f === 'all' ? 'All' : f === 'needs_attention' ? '🟡' : f === 'urgent' ? '🔴' : '🟢')))
 
@@ -27056,7 +27556,76 @@ Keep the language professional but accessible.`;
             return previous.map(item => item.name === name ? { ...item, mtssTier: tier } : item);
         });
 
-        const tierConfig = { 1: { label: (tt('behavior_lens.raw.tier_1_universal', 'Tier 1 — Universal')), color: 'emerald', emoji: '🟢', pct: '80%' }, 2: { label: (tt('behavior_lens.raw.tier_2_targeted', 'Tier 2 — Targeted')), color: 'amber', emoji: '🟡', pct: '15%' }, 3: { label: (tt('behavior_lens.raw.tier_3_intensive', 'Tier 3 — Intensive')), color: 'red', emoji: '🔴', pct: '5%' } };
+        const tierConfig = {
+            1: {
+                label: (tt('behavior_lens.raw.tier_1_universal', 'Tier 1 — Universal')),
+                emoji: '🟢', pct: '80%',
+                box: 'bg-emerald-50 border-emerald-200', title: 'text-emerald-800',
+                badge: 'text-emerald-700 border-emerald-200', sub: 'text-emerald-700',
+                empty: 'text-emerald-700', chip: 'border-emerald-200', sel: 'text-emerald-700'
+            },
+            2: {
+                label: (tt('behavior_lens.raw.tier_2_targeted', 'Tier 2 — Targeted')),
+                emoji: '🟡', pct: '15%',
+                box: 'bg-amber-50 border-amber-200', title: 'text-amber-800',
+                badge: 'text-amber-700 border-amber-200', sub: 'text-amber-700',
+                empty: 'text-amber-700', chip: 'border-amber-200', sel: 'text-amber-700'
+            },
+            3: {
+                label: (tt('behavior_lens.raw.tier_3_intensive', 'Tier 3 — Intensive')),
+                emoji: '🔴', pct: '5%',
+                box: 'bg-red-50 border-red-200', title: 'text-red-800',
+                badge: 'text-red-700 border-red-200', sub: 'text-red-700',
+                empty: 'text-red-700', chip: 'border-red-200', sel: 'text-red-700'
+            }
+        };
+
+        const runOfflineTierCheck = () => {
+            const runtime = getBehaviorLensWorkspaceRuntime();
+            const ctx = { selectedStudent, abcEntries, studentRoster, storage: caseloadStorage() };
+            const recs = [];
+            let withData = 0;
+            students.forEach(name => {
+                const found = caseloadStudentEntries(name, ctx);
+                if (found.source === 'none' || !found.entries.length) return;
+                withData += 1;
+                const currentTier = getTier(name);
+                const count = found.entries.length;
+                const intensity = runtime.summarizeIntensity(found.entries);
+                const mean = intensity.mean;
+                let recommendedTier = 1;
+                let reason = `${count} logged entries${mean != null ? `, avg intensity ${mean.toFixed(1)}/5` : ''} — Universal Tier 1 supports appropriate`;
+                if (count >= 10 || (mean != null && mean >= 4.0 && count >= 3)) {
+                    recommendedTier = 3;
+                    reason = `${count} logged entries${mean != null ? `, avg intensity ${mean.toFixed(1)}/5` : ''} — meets Tier 3 intensive review threshold`;
+                } else if (count >= 4 || (mean != null && mean >= 3.0 && count >= 2)) {
+                    recommendedTier = 2;
+                    reason = `${count} logged entries${mean != null ? `, avg intensity ${mean.toFixed(1)}/5` : ''} — meets Tier 2 targeted check-in threshold`;
+                }
+                if (recommendedTier !== currentTier) {
+                    recs.push({ student: name, currentTier, recommendedTier, reason });
+                }
+            });
+            const t1 = students.filter(s => getTier(s) === 1).length;
+            const t2 = students.filter(s => getTier(s) === 2).length;
+            const t3 = students.filter(s => getTier(s) === 3).length;
+            setAiRecs({
+                summary: `Offline MTSS Review (${students.length} students; ${withData} with on-device ABC data): Tier 1 (${t1}), Tier 2 (${t2}), Tier 3 (${t3}). ${recs.length ? `${recs.length} suggested placement review${recs.length === 1 ? '' : 's'} flagged by local thresholds.` : 'Current placements align with on-device ABC counts and intensity thresholds.'}`,
+                recommendations: recs
+            });
+            if (addToast) addToast(tt('behavior_lens.mtss.offline_done', 'Completed offline MTSS tier check'), 'success');
+        };
+
+        const copyMtssSummary = () => {
+            const lines = [`MTSS/RTI TIER ROSTER (${new Date().toLocaleDateString()})`];
+            [3, 2, 1].forEach(tierNum => {
+                const list = students.filter(s => getTier(s) === tierNum);
+                lines.push(`\n${tierConfig[tierNum].emoji} ${tierConfig[tierNum].label} (${list.length}): ${list.length ? list.join(', ') : 'None'}`);
+            });
+            blWriteClipboard(lines.join('\n'), addToast).then(ok => {
+                if (ok && addToast) addToast(tt('behavior_lens.toast.copied', 'Copied!'), 'success');
+            });
+        };
 
         const handleAiRecommendations = async () => {
 
@@ -27098,23 +27667,23 @@ Keep the language professional but accessible.`;
 
             const tierStudents = students.filter(s => getTier(s) === tierNum);
 
-            return h('div', { className: 'bg-' + tc.color + '-50 rounded-xl border-2 border-' + tc.color + '-200 p-4' },
+            return h('div', { className: `${tc.box} rounded-xl border-2 p-4` },
 
                 h('div', { className: 'flex items-center justify-between mb-3' },
 
-                    h('h4', { className: 'text-sm font-bold text-' + tc.color + '-800' }, tc.emoji + ' ' + tc.label),
+                    h('h4', { className: `text-sm font-bold ${tc.title}` }, tc.emoji + ' ' + tc.label),
 
-                    h('div', { className: 'flex items-center gap-2' }, h('span', { className: 'px-2 py-0.5 bg-white rounded-full text-xs font-bold text-' + tc.color + '-700 border border-' + tc.color + '-200' }, tierStudents.length + ' students'), h('span', { className: 'text-xs text-' + tc.color + '-500' }, '~' + tc.pct))
+                    h('div', { className: 'flex items-center gap-2' }, h('span', { className: `px-2 py-0.5 bg-white rounded-full text-xs font-bold border ${tc.badge}` }, tierStudents.length + ' students'), h('span', { className: `text-xs ${tc.sub}` }, '~' + tc.pct))
 
                 ),
 
-                tierStudents.length === 0 ? h('p', { className: 'text-xs text-' + tc.color + '-400 italic text-center py-2' }, tt('behavior_lens.ui.no_students', 'No students')) :
+                tierStudents.length === 0 ? h('p', { className: `text-xs ${tc.empty} italic text-center py-2` }, tt('behavior_lens.ui.no_students', 'No students')) :
 
-                    h('div', { className: 'flex flex-wrap gap-2' }, tierStudents.map(name => h('div', { key: name, className: 'flex items-center gap-1 bg-white rounded-lg px-3 py-1.5 border border-' + tc.color + '-200' },
+                    h('div', { className: 'flex flex-wrap gap-2' }, tierStudents.map(name => h('div', { key: name, className: `flex items-center gap-1 bg-white rounded-lg px-3 py-1.5 border ${tc.chip}` },
 
                         h('span', { className: 'text-xs font-bold text-slate-700' }, name),
 
-                        h('select', { value: tierNum, onChange: (e) => setTier(name, parseInt(e.target.value)), 'aria-label': 'MTSS tier level for ' + name, className: 'ms-1 text-xs bg-white border border-slate-400 rounded px-1 text-' + tc.color + '-700 font-bold cursor-pointer' }, h('option', { value: 1 }, 'T1'), h('option', { value: 2 }, 'T2'), h('option', { value: 3 }, 'T3'))
+                        h('select', { value: tierNum, onChange: (e) => setTier(name, parseInt(e.target.value)), 'aria-label': 'MTSS tier level for ' + name, className: `ms-1 text-xs bg-white border border-slate-400 rounded px-1 ${tc.sel} font-bold cursor-pointer` }, h('option', { value: 1 }, 'T1'), h('option', { value: 2 }, 'T2'), h('option', { value: 3 }, 'T3'))
 
                     )))
 
@@ -27128,13 +27697,29 @@ Keep the language professional but accessible.`;
 
                 h('div', { className: 'flex items-center gap-2 mb-1' }, h('span', { className: 'text-2xl' }, '🏗️'), h('h3', { className: 'text-lg font-black text-orange-800' }, tt('behavior_lens.ui.mtssrti_tier_manager', 'MTSS/RTI Tier Manager'))),
 
-                h('p', { className: 'text-xs text-orange-600' }, tt('behavior_lens.ui.visual_multitiered_system_of_supports_assign_stude', 'Visual multi-tiered system of supports. Assign students to tiers, get AI-powered placement recommendations.'))
+                h('p', { className: 'text-xs text-orange-700' }, tt('behavior_lens.ui.visual_multitiered_system_of_supports_assign_stude', 'Visual multi-tiered system of supports. Assign students to tiers, run offline threshold checks, or get AI-powered placement recommendations.'))
 
             ),
 
             h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4' },
 
-                h('button', { type: 'button', onClick: handleAiRecommendations, disabled: recsLoading || students.length === 0, className: 'px-3 py-1.5 bg-orange-700 text-white font-bold rounded-lg text-xs hover:bg-orange-700 disabled:opacity-40 mb-4' }, recsLoading ? '⏳ Analyzing...' : '🤖 AI Tier Recommendations'),
+                h('div', { className: 'flex flex-wrap gap-2 mb-4' },
+                    h('button', {
+                        type: 'button',
+                        onClick: runOfflineTierCheck,
+                        disabled: students.length === 0,
+                        'data-bl-mtss-offline-check': true,
+                        className: 'min-h-10 px-3 py-1.5 rounded-lg border border-emerald-400 bg-emerald-50 text-emerald-900 font-bold text-xs hover:bg-emerald-100 disabled:opacity-40'
+                    }, '📋 Check Tier Rules (Offline)'),
+                    callGemini && h('button', { type: 'button', onClick: handleAiRecommendations, disabled: recsLoading || students.length === 0, className: 'min-h-10 px-3 py-1.5 bg-orange-700 text-white font-bold rounded-lg text-xs hover:bg-orange-800 disabled:opacity-40' }, recsLoading ? '⏳ Analyzing...' : '🤖 AI Tier Recommendations'),
+                    h('button', {
+                        type: 'button',
+                        onClick: copyMtssSummary,
+                        disabled: students.length === 0,
+                        'data-bl-mtss-copy': true,
+                        className: 'min-h-10 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs hover:bg-slate-100 disabled:opacity-40'
+                    }, '📋 Copy Roster')
+                ),
 
                 aiRecs && h('div', { className: 'mb-4 bg-orange-50 border border-orange-200 rounded-xl p-4 space-y-2' },
 
@@ -27403,7 +27988,7 @@ Keep the language professional but accessible.`;
 
                 !graphExport && !hasPhaseData && setActivePanel && h('button', { type: 'button', "aria-label": "Open ABA Graph to enable auto-fill",
                     onClick: () => setActivePanel('abagraph'),
-                    className: 'w-full py-2 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-600 transition-all mb-2'
+                    className: 'w-full min-h-11 py-2 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 transition-all motion-reduce:transition-none mb-2'
                 }, '📈 Open ABA Graph to enable auto-fill'),
 
                 h('div', null, h('label', { className: 'text-xs font-bold text-slate-600 uppercase tracking-wider' }, '📊 Baseline Phase (A)'), h('input', { value: baselineData, onChange: e => setBaselineData(e.target.value), 'aria-label': 'Baseline phase (A) data, separated by commas', placeholder: tt('behavior_lens.ph.eg_12_15_14_13_16', 'e.g. 12, 15, 14, 13, 16'), className: 'w-full mt-1 p-2 border border-slate-400 rounded-lg text-xs' })),
@@ -27429,19 +28014,23 @@ Keep the language professional but accessible.`;
 
                 h('div', { className: 'grid grid-cols-3 gap-3' },
 
-                    [['Tau-U', results.tauU, results.tauInterp, Number(results.tauU) <= -0.2 ? 'red' : 'indigo'], ['NAP', results.nap + '%', results.napInterp, 'purple'], ['PND', results.pnd + '%', results.pndInterp, 'violet']].map(([label, val, interp, color]) =>
+                    [['Tau-U', results.tauU, results.tauInterp, Number(results.tauU) <= -0.2 ? 'red' : 'indigo'], ['NAP', results.nap + '%', results.napInterp, 'purple'], ['PND', results.pnd + '%', results.pndInterp, 'violet']].map(([label, val, interp, color]) => {
+                        const esTone = {
+                            red: { card: 'bg-red-50 border-red-200', lbl: 'text-red-700', val: 'text-red-800', pill: 'text-red-700 bg-red-100' },
+                            indigo: { card: 'bg-indigo-50 border-indigo-200', lbl: 'text-indigo-700', val: 'text-indigo-800', pill: 'text-indigo-700 bg-indigo-100' },
+                            purple: { card: 'bg-purple-50 border-purple-200', lbl: 'text-purple-700', val: 'text-purple-800', pill: 'text-purple-700 bg-purple-100' },
+                            violet: { card: 'bg-violet-50 border-violet-200', lbl: 'text-violet-700', val: 'text-violet-800', pill: 'text-violet-700 bg-violet-100' }
+                        }[color] || { card: 'bg-slate-50 border-slate-200', lbl: 'text-slate-700', val: 'text-slate-800', pill: 'text-slate-700 bg-slate-100' };
+                        return h('div', { key: label, className: `${esTone.card} rounded-xl border p-4 text-center` },
 
-                        h('div', { key: label, className: 'bg-' + color + '-50 rounded-xl border border-' + color + '-200 p-4 text-center' },
+                            h('div', { className: `text-xs font-bold ${esTone.lbl} uppercase` }, label),
 
-                            h('div', { className: 'text-xs font-bold text-' + color + '-700 uppercase' }, label),
+                            h('div', { className: `text-2xl font-black ${esTone.val} my-1` }, val),
 
-                            h('div', { className: 'text-2xl font-black text-' + color + '-800 my-1' }, val),
+                            h('div', { className: `text-xs font-bold ${esTone.pill} px-2 py-0.5 rounded-full inline-block` }, interp)
 
-                            h('div', { className: 'text-xs font-bold text-' + color + '-600 px-2 py-0.5 bg-' + color + '-100 rounded-full inline-block' }, interp)
-
-                        )
-
-                    )
+                        );
+                    })
 
                 ),
 
@@ -27533,7 +28122,7 @@ Keep the language professional but accessible.`;
 
                     h('div', { className: 'text-xs text-slate-600' }, '📋 ' + abcEntries.length + ' ABC entries • 🔍 ' + observationSessions.length + ' sessions'),
 
-                    h('button', { type: 'button', onClick: handleCoach, disabled: loading, 'aria-busy': loading, className: 'px-4 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 text-white font-bold rounded-lg text-sm hover:from-amber-600 hover:to-yellow-600 disabled:opacity-40' }, loading ? '⏳ Analyzing...' : '🎓 Get Coaching Tips')
+                    h('button', { type: 'button', onClick: handleCoach, disabled: loading, 'aria-busy': loading, className: 'px-4 py-2 bg-gradient-to-r from-amber-700 to-yellow-700 text-white font-bold rounded-lg text-sm hover:from-amber-800 hover:to-yellow-700 disabled:opacity-40' }, loading ? '⏳ Analyzing...' : '🎓 Get Coaching Tips')
 
                 )
 
@@ -27560,12 +28149,19 @@ Keep the language professional but accessible.`;
                 (coaching.tips || []).filter(tip => !dismissed.has(tip.title)).map((tip, i) => {
 
                     const pc = priorityColors[tip.priority] || 'slate';
+                    const pTone = {
+                        red: { border: 'border-red-200', badge: 'bg-red-100 text-red-700' },
+                        amber: { border: 'border-amber-200', badge: 'bg-amber-100 text-amber-700' },
+                        blue: { border: 'border-blue-200', badge: 'bg-blue-100 text-blue-700' },
+                        emerald: { border: 'border-emerald-200', badge: 'bg-emerald-100 text-emerald-700' },
+                        slate: { border: 'border-slate-200', badge: 'bg-slate-100 text-slate-700' }
+                    }[pc] || { border: 'border-slate-200', badge: 'bg-slate-100 text-slate-700' };
 
-                    return h('div', { key: i, className: 'bg-white rounded-xl border border-' + pc + '-200 p-4' },
+                    return h('div', { key: i, className: `bg-white rounded-xl border ${pTone.border} p-4` },
 
                         h('div', { className: 'flex items-center justify-between mb-2' },
 
-                            h('div', { className: 'flex items-center gap-2' }, h('span', { className: 'text-lg' }, tip.icon || '💡'), h('h4', { className: 'text-sm font-bold text-slate-800' }, tip.title), h('span', { className: 'px-2 py-0.5 rounded-full text-xs font-bold bg-' + pc + '-100 text-' + pc + '-700' }, priorityLabels[tip.priority] || 'Medium')),
+                            h('div', { className: 'flex items-center gap-2' }, h('span', { className: 'text-lg' }, tip.icon || '💡'), h('h4', { className: 'text-sm font-bold text-slate-800' }, tip.title), h('span', { className: `px-2 py-0.5 rounded-full text-xs font-bold ${pTone.badge}` }, priorityLabels[tip.priority] || 'Medium')),
 
                             h('button', { type: 'button', onClick: () => setDismissed(prev => new Set([...prev, tip.title])), title: 'Dismiss tip', 'aria-label': 'Dismiss tip: ' + tip.title, className: 'text-slate-600 hover:text-slate-700 text-sm' }, '✕')
 
@@ -27725,7 +28321,7 @@ Keep the language professional but accessible.`;
                 }, '📂 Load Student Workspaces'),
                 h('input', { ref: compareFileInputRef, type: 'file', accept: '.json', multiple: true, onChange: handleLoadComparisonFiles, 'aria-label': 'Load BehaviorLens workspaces for comparison', className: 'hidden' }),
                 h('span', { className: 'text-xs text-slate-600' }, comparisonWorkspaces.length + ' student(s) loaded'),
-                comparisonWorkspaces.length > 0 && h('button', { type: 'button', "aria-label": "Clear All", onClick: () => setComparisonWorkspaces([]), className: 'text-xs text-red-600 hover:text-red-600 ms-auto' }, '✕ Clear All')
+                comparisonWorkspaces.length > 0 && h('button', { type: 'button', "aria-label": "Clear All", onClick: () => setComparisonWorkspaces([]), className: 'min-h-11 px-2.5 rounded-lg text-xs font-bold text-red-700 hover:text-red-900 hover:bg-red-50 ms-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕ Clear All')
             ),
 
             // Empty state
@@ -28230,7 +28826,7 @@ Keep the language professional but accessible.`;
                         h('input', { type: 'text', value: p.label, 'aria-label': 'Phase label', placeholder: tt('behavior_lens.ph.phase_label', 'Phase label'), onChange: e => setPhases(prev => prev.map((pp, j) => j === i ? { ...pp, label: e.target.value } : pp)), className: 'px-2 py-1.5 border border-slate-400 rounded text-xs flex-1' }),
                         h('input', { type: 'date', value: p.startDate, onChange: e => setPhases(prev => prev.map((pp, j) => j === i ? { ...pp, startDate: e.target.value } : pp)), 'aria-label': 'Phase start date', className: 'px-2 py-1.5 border border-slate-400 rounded text-xs' }),
                         h('input', { type: 'color', value: p.color, onChange: e => setPhases(prev => prev.map((pp, j) => j === i ? { ...pp, color: e.target.value } : pp)), 'aria-label': 'Phase color', className: 'w-8 h-8 border-0 rounded cursor-pointer' }),
-                        h('button', { type: 'button', onClick: () => setPhases(prev => prev.filter((_, j) => j !== i)), title: 'Close', className: 'text-red-600 hover:text-red-600 text-sm' }, '✕')
+                        h('button', { type: 'button', onClick: () => setPhases(prev => prev.filter((_, j) => j !== i)), title: 'Remove phase', 'aria-label': 'Remove phase ' + (p.label || (i + 1)), className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                     )),
                     h('button', { type: 'button', "aria-label": "+ Add Phase", onClick: () => setPhases(prev => [...prev, { label: `Phase ${prev.length + 1}`, startDate: '', color: '#ec4899' }]), className: 'px-3 py-1 bg-indigo-600 text-white rounded text-xs font-bold hover:bg-indigo-700' }, '+ Add Phase')
                 )
@@ -28272,6 +28868,26 @@ Keep the language professional but accessible.`;
         const interimText = dictation.interim;
         const startRecording = dictation.start;
         const stopRecording = () => dictation.stop();
+
+        const parseTranscriptOffline = () => {
+            if (!transcript.trim()) return;
+            const extracted = parseNotesToAbcOffline(transcript).map((e, i) => ({
+                id: 'voice_off_' + Date.now() + '_' + i,
+                clock: e.clock || '',
+                antecedent: e.antecedent,
+                behavior: e.behavior,
+                consequence: e.consequence,
+                intensity: e.intensity,
+                notes: e.setting ? ('Setting: ' + e.setting) : '',
+                _selected: true
+            }));
+            if (!extracted.length) {
+                if (addToast) addToast(tt('behavior_lens.toast.transcript_no_valid_entries', 'Could not extract an observation — add a short description first.'), 'warning');
+                return;
+            }
+            setParsedEntries(extracted);
+            if (addToast) addToast(tt('behavior_lens.toast.parsed_offline', 'Structured {n} ABC {label} offline — review before adding.', { n: extracted.length, label: extracted.length === 1 ? 'entry' : 'entries' }), 'success');
+        };
 
         const parseTranscript = async () => {
             if (!transcript.trim() || !callGemini) return;
@@ -28358,16 +28974,24 @@ Keep the language professional but accessible.`;
             h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4' },
                 h('div', { className: 'flex items-center justify-between mb-2' },
                     h('h4', { className: 'text-xs font-bold text-slate-700 uppercase' }, '📝 Transcript'),
-                    transcript && h('button', { type: 'button', "aria-label": "Clear", onClick: () => { setTranscript(''); setParsedEntries([]); }, className: 'text-xs text-red-600 hover:text-red-600' }, '✕ Clear')
+                    transcript && h('button', { type: 'button', "aria-label": "Clear", onClick: () => { setTranscript(''); setParsedEntries([]); }, className: 'min-h-11 px-2.5 rounded-lg text-xs font-bold text-red-700 hover:text-red-900 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕ Clear')
                 ),
                 h('textarea', { 'aria-label': 'Observation transcript', value: transcript, onChange: event => { setTranscript(event.target.value); setParsedEntries([]); }, rows: 4, className: 'w-full text-sm text-slate-700 border border-slate-400 rounded-lg p-3', placeholder: 'Type or paste the observation notes to review.' }),
                 interimText && h('p', { role: 'status', className: 'text-sm text-slate-600 italic' }, interimText)
             ),
-            // Parse button
-            transcript && !parsing && parsedEntries.length === 0 && h('button', { type: 'button', "aria-label": "Parse ABC Entries from Transcript",
-                onClick: parseTranscript, disabled: !callGemini,
-                className: 'px-4 py-2 bg-gradient-to-r from-rose-600 to-pink-600 text-white font-bold rounded-xl text-xs hover:from-rose-700 hover:to-pink-700 disabled:opacity-40 transition-all shadow-sm'
-            }, '🤖 Parse ABC Entries from Transcript'),
+            // Parse buttons (Offline + optional AI)
+            transcript && !parsing && parsedEntries.length === 0 && h('div', { className: 'flex flex-wrap gap-2' },
+                h('button', {
+                    type: 'button',
+                    onClick: parseTranscriptOffline,
+                    'data-bl-voice-parse-offline': true,
+                    className: 'min-h-11 px-4 py-2 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-900 font-bold text-xs hover:bg-emerald-100 transition-colors'
+                }, '⚡ Parse Offline (No AI)'),
+                callGemini && h('button', { type: 'button', "aria-label": "Parse ABC Entries from Transcript",
+                    onClick: parseTranscript,
+                    className: 'min-h-11 px-4 py-2 bg-gradient-to-r from-rose-600 to-pink-600 text-white font-bold rounded-xl text-xs hover:from-rose-700 hover:to-pink-700 disabled:opacity-40 transition-all shadow-sm'
+                }, '🤖 Parse ABC Entries with AI')
+            ),
             parsing && h('div', { className: 'text-center py-4' },
                 h('div', { className: 'text-lg animate-spin motion-reduce:animate-none inline-block' }, '⏳'),
                 h('p', { className: 'text-xs text-slate-600 mt-1' }, tt('behavior_lens.ui.ai_is_analyzing_your_transcript', 'AI is analyzing your transcript...'))
@@ -28606,8 +29230,34 @@ Keep the language professional but accessible.`;
         const [targetId, setTargetId] = useState(initialScope?.targetId || '');
         const [customFrom, setCustomFrom] = useState('');
         const [customTo, setCustomTo] = useState('');
-        const [bcbaName, setBcbaName] = useState('');
+        const [bcbaName, setBcbaName] = useDurableToolState('progressReportPreparer', '');
         const [generating, setGenerating] = useState(false);
+
+        const copyPlainTextProgressSummary = () => {
+            const goals = Array.isArray(prToolState.smartGoals) ? prToolState.smartGoals : [];
+            const fidHistory = prToolState.fidelityHistory && typeof prToolState.fidelityHistory === 'object' ? prToolState.fidelityHistory : {};
+            const fidDates = Object.keys(fidHistory).sort().slice(-7);
+            const fidAvg = fidDates.length
+                ? Math.round(fidDates.reduce((s, d) => {
+                    const vals = Object.values(fidHistory[d] || {});
+                    return s + (vals.length ? (vals.filter(Boolean).length / vals.length) * 100 : 0);
+                }, 0) / fidDates.length)
+                : null;
+            const lines = [
+                `BEHAVIORAL PROGRESS SUMMARY — ${selectedStudent || 'Student'} (${new Date().toLocaleDateString()})`,
+                `Scope: ${scopeLabel} | Audience: ${audience.toUpperCase()}${bcbaName ? ` | Prepared by: ${bcbaName}` : ''}`,
+                `ABC Entries: ${analytics.totalEntries} | Timed Sessions: ${analytics.totalSessions} | Mean Intensity: ${analytics.avgIntensity}${analytics.trend ? ` | Trend: ${analytics.trend.direction}` : ''}`,
+                prDbr.count > 0 ? `Direct Behavior Rating (0–10): Mean ${prDbr.mean}/10 across ${prDbr.count} ratings (Trend: ${prDbr.trend})` : '',
+                fidAvg != null ? `Plan Implementation Fidelity (${fidDates.length}d avg): ${fidAvg}%` : '',
+                analytics.topBehaviors.length ? `Top Behaviors: ${analytics.topBehaviors.slice(0, 4).map(([b, c]) => `${b} (${c}x)`).join(', ')}` : '',
+                analytics.topAntecedents.length ? `Common Antecedents: ${analytics.topAntecedents.slice(0, 3).map(([a, c]) => `${a} (${c}x)`).join(', ')}` : '',
+                prHasBip ? `\nUnified BIP Summary:\n- Function: ${prBip.hypothesis.functionLabel || 'Under review'}\n- Replacement Skill: ${prBip.replacementBehavior.skill || 'Not set'}\n- Antecedent Supports: ${(prBip.antecedentStrategies || []).join('; ') || 'None'}` : '',
+                goals.length ? `\nActive SMART Goals (${goals.length}):\n${goals.slice(0, 4).map((g, i) => `${i + 1}. ${g.text || g.goal || ''}`).join('\n')}` : ''
+            ].filter(Boolean);
+            blWriteClipboard(lines.join('\n'), addToast).then(ok => {
+                if (ok && addToast) addToast(tt('behavior_lens.pr.copied_summary', 'Copied plain-text progress summary!'), 'success');
+            });
+        };
         const [aiRecs, setAiRecs] = useState('');
         const [recsLoading, setRecsLoading] = useState(false);
         const [sections, setSections] = useState({
@@ -29166,18 +29816,25 @@ p { font-size: 12px; color: #475569; margin-bottom: 6px; }
                 )
             ),
 
-            // Generate button
-            h('div', { className: 'flex gap-3' },
+            // Generate & Copy buttons
+            h('div', { className: 'flex flex-wrap gap-2' },
                 h('button', { type: 'button', "aria-label": "Generate Report",
                     onClick: generateReport, disabled: generating || !!scopeError || analytics.totalEntries + analytics.totalSessions === 0, 'aria-busy': generating,
-                    className: 'flex-1 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold rounded-xl text-sm hover:from-emerald-700 hover:to-teal-700 transition-all shadow-lg disabled:opacity-40'
+                    className: 'flex-1 min-h-11 py-3 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold rounded-xl text-sm hover:from-emerald-700 hover:to-teal-700 transition-all shadow-lg disabled:opacity-40'
                 }, generating ? '⏳ Generating Report...' : '📄 Generate Progress Report'),
+                h('button', {
+                    type: 'button',
+                    onClick: copyPlainTextProgressSummary,
+                    disabled: !!scopeError || (analytics.totalEntries + analytics.totalSessions === 0 && prDbr.count === 0),
+                    'data-bl-pr-copy-text': true,
+                    className: 'min-h-11 px-4 py-3 bg-indigo-50 border border-indigo-300 text-indigo-900 font-bold rounded-xl text-xs hover:bg-indigo-100 transition-all disabled:opacity-40'
+                }, '📋 Copy Text Summary'),
                 h('button', { type: 'button', onClick: () => {
                         const allKeys = ['cover', 'profile', 'abcSummary', 'chart', 'observations'];
                         const allOn = allKeys.every(k => sections[k]);
                         setSections(prev => { const next = { ...prev }; allKeys.forEach(k => next[k] = !allOn); return next; });
                     },
-                    className: 'px-4 py-3 bg-white border border-slate-400 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-50 transition-all'
+                    className: 'min-h-11 px-4 py-3 bg-white border border-slate-400 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-50 transition-all'
                 }, ['cover', 'profile', 'abcSummary', 'chart', 'observations'].every(key => sections[key]) ? 'Deselect standard sections' : 'Select standard sections')
             ),
 
@@ -29215,476 +29872,7 @@ p { font-size: 12px; color: #475569; margin-bottom: 6px; }
     window.AlloModules = window.AlloModules || {};
     window.AlloModules.BehaviorLensPracticum = Object.freeze({ practicumKeyProblem });
 
-    const VirtualPracticum = ({ t, addToast, callGemini }) => {
-        const [mode, setMode] = useState(null); // 'mts' | 'partial' | 'whole'
-        const [scenarioIdx, setScenarioIdx] = useState(0);
-        const [phase, setPhase] = useState('setup'); // 'setup' | 'observe' | 'results'
-        const [currentInterval, setCurrentInterval] = useState(0);
-        const [userResponses, setUserResponses] = useState([]);
-        const [showFeedback, setShowFeedback] = useState(false);
-        const [countdown, setCountdown] = useState(0);
-        const timerRef = useRef(null);
-        const [aiScenarios, setAiScenarios] = useState([]);
-        const [generatingAi, setGeneratingAi] = useState(false);
-        const [aiTopicInput, setAiTopicInput] = useState('');
-
-        const METHODS = [
-            { id: 'mts', label: (tt('behavior_lens.raw.momentary_time_sampling', 'Momentary Time Sampling (MTS)')), icon: '⏱️', desc: 'Record whether the behavior is occurring at the exact END of each interval', color: 'indigo' },
-            { id: 'partial', label: (tt('behavior_lens.raw.partial_interval', 'Partial Interval Recording')), icon: '📊', desc: 'Record YES if the behavior occurred at ANY point during the interval', color: 'amber' },
-            { id: 'whole', label: (tt('behavior_lens.raw.whole_interval', 'Whole Interval Recording')), icon: '📐', desc: 'Record YES only if the behavior occurred for the ENTIRE interval', color: 'emerald' },
-        ];
-
-        // 5 realistic observation scenarios, each with 10 intervals and expert answer keys
-        const SCENARIOS = [
-            {
-                title: 'Scenario 1: Off-Task During Math',
-                student: 'Alex',
-                setting: 'Math class, independent work time. 10 intervals of 30 seconds each.',
-                behaviorDef: 'Off-task: Eyes not directed at worksheet or materials for >3 consecutive seconds.',
-                narrative: [
-                    'Alex is writing on worksheet, looking at paper.',
-                    'Alex looks up at ceiling, then back at paper after 5 seconds.',
-                    'Alex turns to neighbor, talks for the full 30 seconds.',
-                    'Alex is writing answers, focused the entire time.',
-                    'Alex stares out the window for the last 10 seconds.',
-                    'Alex drums pencil on desk but eyes are on paper, writing.',
-                    'Alex lays head on desk, no work for entire interval.',
-                    'Alex picks up pencil at second 25 and writes briefly.',
-                    'Alex is working diligently the entire interval.',
-                    'Alex fidgets but continues working on problems throughout.',
-                ],
-                expertKeys: {
-                    mts:     [false, false, true,  false, true,  false, true,  false, false, false],
-                    partial: [false, true,  true,  false, true,  false, true,  true,  false, false],
-                    whole:   [false, false, true,  false, false, false, true,  false, false, false],
-                },
-            },
-            {
-                title: 'Scenario 2: Hand-Raising in Science',
-                student: 'Mia',
-                setting: 'Science class, whole-group discussion. 10 intervals of 20 seconds each.',
-                behaviorDef: 'Appropriate hand-raising: Hand raised above shoulder while seated, without calling out.',
-                narrative: [
-                    'Mia\'s hand is raised for the entire interval, quiet and still.',
-                    'Mia calls out "I know!" without raising hand.',
-                    'Mia raises hand at second 15, keeps it up through the end.',
-                    'Mia is writing notes, hand down.',
-                    'Mia raises hand at second 5, puts it down at second 10, raises again at second 18.',
-                    'Mia raises hand and simultaneously calls out "Pick me!"',
-                    'Mia sits quietly without raising hand, looking at teacher.',
-                    'Mia raises hand for the full interval, waiting patiently.',
-                    'Mia waves hand frantically but does not call out.',
-                    'Mia raises hand calmly for the last 3 seconds.',
-                ],
-                expertKeys: {
-                    mts:     [true,  false, true,  false, true,  false, false, true,  true,  true],
-                    partial: [true,  false, true,  false, true,  false, false, true,  true,  true],
-                    whole:   [true,  false, false, false, false, false, false, true,  true,  false],
-                },
-            },
-            {
-                title: 'Scenario 3: Self-Stimulatory Behavior',
-                student: 'Jordan',
-                setting: 'Resource room, 1:1 instruction. 10 intervals of 15 seconds each.',
-                behaviorDef: 'Hand-flapping: Rapid repetitive waving/shaking of one or both hands at or above waist level.',
-                narrative: [
-                    'Jordan flaps both hands for the entire interval.',
-                    'Jordan is calm, hands on table, responding to teacher.',
-                    'Jordan flaps briefly (2 sec) when shown a new picture, then stops.',
-                    'Jordan flaps right hand for about 8 seconds, then stops.',
-                    'Jordan claps hands once, then rests them. No flapping.',
-                    'Jordan flaps intensely for the full 15 seconds after hearing a loud noise.',
-                    'Jordan taps fingers on table rhythmically but no flapping.',
-                    'Jordan flaps at second 12 and continues past interval end.',
-                    'Jordan plays with a fidget toy, no flapping observed.',
-                    'Jordan flaps both hands for the entire interval during a transition.',
-                ],
-                expertKeys: {
-                    mts:     [true,  false, false, false, false, true,  false, true,  false, true],
-                    partial: [true,  false, true,  true,  false, true,  false, true,  false, true],
-                    whole:   [true,  false, false, false, false, true,  false, false, false, true],
-                },
-            },
-            {
-                title: 'Scenario 4: On-Task Reading',
-                student: 'Sam',
-                setting: 'ELA class, silent sustained reading. 10 intervals of 30 seconds each.',
-                behaviorDef: 'On-task reading: Eyes directed at book, turning pages, no talking or looking around for >5 sec.',
-                narrative: [
-                    'Sam reads silently the entire time, turns one page.',
-                    'Sam reads for 20 seconds, then looks up for 10 seconds.',
-                    'Sam stares at the cover of the book, does not open it.',
-                    'Sam reads diligently, lips moving slightly (subvocalization).',
-                    'Sam flips to a different chapter, reads for the full interval.',
-                    'Sam looks at neighbor\'s book for 8 seconds, then returns to own book.',
-                    'Sam reads the entire interval without interruption.',
-                    'Sam puts book down, puts head on desk for 25 seconds, picks book up at second 28.',
-                    'Sam reads for the full interval, makes a quiet comment to self.',
-                    'Sam reads the entire interval, occasionally underlining text.',
-                ],
-                expertKeys: {
-                    mts:     [true,  false, false, true,  true,  true,  true,  false, true,  true],
-                    partial: [true,  true,  false, true,  true,  true,  true,  true,  true,  true],
-                    whole:   [true,  false, false, true,  true,  false, true,  false, true,  true],
-                },
-            },
-            {
-                title: 'Scenario 5: Peer Interaction at Recess',
-                student: 'Riley',
-                setting: 'Playground recess. 10 intervals of 1 minute each.',
-                behaviorDef: 'Positive peer interaction: Verbal or physical engagement with ≥1 peer (talking, playing cooperatively, sharing).',
-                narrative: [
-                    'Riley plays tag with 3 classmates, laughing the entire time.',
-                    'Riley sits alone on the bench, watching others play.',
-                    'Riley joins a group, talks for 40 sec, then walks away.',
-                    'Riley plays catch with a peer for the full minute.',
-                    'Riley approaches a group but stands on the edge without speaking.',
-                    'Riley pushes a peer (not positive), then walks away.',
-                    'Riley and a peer build a sandcastle together cooperatively.',
-                    'Riley wanders the perimeter of the playground alone.',
-                    'Riley talks to the recess aide but no peer interaction.',
-                    'Riley plays a cooperative game with 2 peers for the full interval.',
-                ],
-                expertKeys: {
-                    mts:     [true,  false, false, true,  false, false, true,  false, false, true],
-                    partial: [true,  false, true,  true,  false, false, true,  false, false, true],
-                    whole:   [true,  false, false, true,  false, false, true,  false, false, true],
-                },
-            },
-        ];
-
-        const ALL_SCENARIOS = [...SCENARIOS, ...aiScenarios];
-
-        // ── AI Scenario Generator ──
-        const generateAiScenario = async () => {
-            if (!callGemini) { if (addToast) addToast(t('toasts.ai_available_2'), 'warning'); return; }
-            setGeneratingAi(true);
-            try {
-                const topicHint = aiTopicInput.trim() ? `The scenario should relate to: "${aiTopicInput.trim()}".` : 'Choose a realistic school-based scenario.';
-                const prompt = `You are an ABA (Applied Behavior Analysis) expert creating training scenarios for data collection practice.
-
-Generate ONE realistic classroom observation scenario for training BCBAs/teachers on interval recording methods.
-${topicHint}
-
-Return ONLY valid JSON (no markdown fences) in this exact format:
-{
-  "title": "Scenario: [descriptive title]",
-  "student": "[student first name]",
-  "setting": "[classroom setting and interval details, e.g. 'Math class, independent work. 10 intervals of 30 seconds each.']",
-  "behaviorDef": "[operationally defined target behavior with clear observable criteria]",
-  "narrative": [
-    "[interval 1: describe exactly what the student is doing in 1-2 sentences]",
-    "[interval 2: ...]",
-    "...10 intervals total"
-  ],
-  "expertKeys": {
-    "mts": [true/false x10 - did behavior occur at the EXACT END of each interval?],
-    "partial": [true/false x10 - did behavior occur at ANY point during the interval?],
-    "whole": [true/false x10 - did behavior occur for the ENTIRE interval?]
-  }
-}
-
-IMPORTANT rules for expert keys:
-- MTS: true ONLY if behavior is actively occurring at the exact moment the interval ends
-- Partial: true if the behavior occurred for ANY amount of time during the interval
-- Whole: true ONLY if the behavior occurred continuously for the ENTIRE interval
-- Make the scenario nuanced: include clear positives, clear negatives, and subtle/ambiguous intervals
-- Ensure narrative descriptions provide enough detail to determine the correct answer for all 3 methods
-- Each narrative entry should be exactly 1-2 sentences
-- The narrative array must have exactly 10 entries
-- Each expertKeys array must have exactly 10 boolean values`;
-
-                const raw = await callGemini(prompt);
-                if (raw == null) return;
-                // Strip markdown code fences if present
-                const cleaned = raw.replace(/```(?:json)?\s*/gi, '').replace(/```\s*/g, '').trim();
-                const parsed = JSON.parse(cleaned, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
-                // Validate structure
-                if (!parsed.title || !Array.isArray(parsed.narrative) || parsed.narrative.length !== 10) {
-                    throw new Error('Invalid scenario structure');
-                }
-                const keyProblem = practicumKeyProblem(parsed.expertKeys, 10);
-                if (keyProblem) {
-                    if (addToast) addToast(tt('behavior_lens.practicum.ai_key_rejected', 'The AI answer key did not hold together ({problem}), so the scenario was not added. Try again.', { problem: keyProblem }), 'error');
-                    return;
-                }
-                // Prefix title with AI badge
-                parsed.title = `🤖 ${parsed.title}`;
-                parsed._aiGenerated = true;
-                setAiScenarios(prev => [...prev, parsed]);
-                setScenarioIdx(ALL_SCENARIOS.length); // Jump to the newly added scenario
-                setAiTopicInput('');
-                if (addToast) addToast(t('toasts.ai_scenario_generated'), 'success');
-            } catch (err) {
-                console.warn('AI scenario generation failed:', err);
-                if (addToast) addToast(t('toasts.failed_generate_scenario_try_again'), 'error');
-            } finally {
-                setGeneratingAi(false);
-            }
-        };
-
-        const scenario = ALL_SCENARIOS[scenarioIdx] || ALL_SCENARIOS[0];
-        const totalIntervals = scenario.narrative.length;
-
-        const startObservation = () => {
-            setUserResponses(new Array(totalIntervals).fill(null));
-            setCurrentInterval(0);
-            setPhase('observe');
-            setShowFeedback(false);
-            setCountdown(5);
-        };
-
-        // Countdown timer for each interval
-        useEffect(() => {
-            if (phase !== 'observe') return;
-            if (countdown > 0) {
-                timerRef.current = setTimeout(() => setCountdown(countdown - 1), 1000);
-                return () => clearTimeout(timerRef.current);
-            }
-        }, [phase, countdown]);
-
-        const recordResponse = (value) => {
-            setUserResponses(prev => {
-                const next = [...prev];
-                next[currentInterval] = value;
-                return next;
-            });
-            if (currentInterval < totalIntervals - 1) {
-                setCurrentInterval(currentInterval + 1);
-                setCountdown(5);
-            } else {
-                setPhase('results');
-            }
-        };
-
-        // Calculate accuracy
-        const expertKey = scenario.expertKeys[mode] || [];
-        const correctCount = userResponses.filter((r, i) => r === expertKey[i]).length;
-        const accuracy = totalIntervals > 0 ? Math.round((correctCount / totalIntervals) * 100) : 0;
-
-        const resetPracticum = () => {
-            setPhase('setup');
-            setUserResponses([]);
-            setCurrentInterval(0);
-            setShowFeedback(false);
-        };
-
-        const nextScenario = () => {
-            setScenarioIdx((scenarioIdx + 1) % ALL_SCENARIOS.length);
-            resetPracticum();
-        };
-
-        // ── Setup Screen ──
-        if (phase === 'setup') {
-            return h('div', { className: 'max-w-2xl mx-auto space-y-5' },
-                h('div', { className: 'text-center py-4' },
-                    h('div', { className: 'text-5xl mb-3' }, '🎬'),
-                    h('h2', { className: 'text-xl font-black text-slate-800 flex items-center justify-center' },
-                        tt('behavior_lens.ui.virtual_practicum', 'Virtual Practicum'),
-                        h(InfoTooltip, { text: 'Practice ABA data collection methods with simulated classroom scenarios. Your accuracy is compared against an expert answer key.' })
-                    ),
-                    h('p', { className: 'text-sm text-slate-600 mt-2' }, 'Interactive training for data collection accuracy')
-                ),
-                // Scenario card
-                h('div', { className: 'bg-white rounded-xl border border-slate-400 p-5 shadow-sm' },
-                    h('div', { className: 'flex items-center justify-between mb-3' },
-                        h('h3', { className: 'text-sm font-black text-slate-800' }, `📋 ${scenario.title}`),
-                        h('span', { className: 'text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold' }, `${scenarioIdx + 1} of ${ALL_SCENARIOS.length}`),
-                        scenario._aiGenerated && h('span', { className: 'text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-bold ms-1' }, '🤖 AI')
-                    ),
-                    h('div', { className: 'space-y-2 text-xs text-slate-600' },
-                        h('p', null, h('strong', null, 'Student: '), scenario.student),
-                        h('p', null, h('strong', null, 'Setting: '), scenario.setting),
-                        h('p', { className: 'bg-indigo-50 border border-indigo-100 rounded-lg p-3 font-medium text-indigo-800' },
-                            h('strong', null, '🎯 Target Behavior: '), scenario.behaviorDef
-                        )
-                    ),
-                    h('div', { className: 'flex justify-end gap-2 mt-3' },
-                        h('button', { type: 'button', onClick: () => setScenarioIdx((scenarioIdx + ALL_SCENARIOS.length - 1) % ALL_SCENARIOS.length), className: 'text-xs px-3 py-1.5 bg-slate-100 text-slate-600 rounded-lg font-bold hover:bg-slate-200' }, '← Prev'),
-                        h('button', { type: 'button', "aria-label": "Next", onClick: () => setScenarioIdx((scenarioIdx + 1) % ALL_SCENARIOS.length), className: 'text-xs px-3 py-1.5 bg-slate-100 text-slate-600 rounded-lg font-bold hover:bg-slate-200' }, 'Next →')
-                    )
-                ),
-                // ── AI Generate Scenario ──
-                callGemini && h('div', { className: 'bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl border border-purple-200 p-4 shadow-sm' },
-                    h('div', { className: 'flex items-center gap-2 mb-2' },
-                        h('span', { className: 'text-lg' }, '🤖'),
-                        h('h3', { className: 'text-sm font-bold text-purple-800' }, 'AI Scenario Generator'),
-                        h('span', { className: 'text-xs text-purple-500 font-medium' }, 'Create unique practice scenarios')
-                    ),
-                    h('div', { className: 'flex gap-2 items-center' },
-                        h('input', {
-                            value: aiTopicInput,
-                            onChange: e => setAiTopicInput(e.target.value),
-                            onKeyDown: e => { if (!e || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !generatingAi) generateAiScenario(); },
-                            placeholder: 'Optional: topic hint (e.g. "elopement", "vocal stereotypy")',
-                            'aria-label': 'AI scenario topic hint',
-                            disabled: generatingAi,
-                            className: 'flex-1 text-xs border border-purple-600 rounded-lg px-3 py-2 bg-white/80 placeholder:text-purple-300 disabled:opacity-50'
-                        }),
-                        h('button', { type: 'button', "aria-label": "Generate Ai Scenario",
-                            onClick: generateAiScenario,
-                            disabled: generatingAi,
-                            className: 'px-4 py-2 bg-purple-600 text-white rounded-lg text-xs font-bold hover:bg-purple-700 disabled:opacity-50 transition-all whitespace-nowrap flex items-center gap-1'
-                        }, generatingAi ? h('span', { className: 'animate-spin motion-reduce:animate-none inline-block' }, '⏳') : '✿', generatingAi ? ' Generating...' : ' Generate')
-                    ),
-                    aiScenarios.length > 0 && h('p', { className: 'text-xs text-purple-700 mt-2' }, `${aiScenarios.length} AI scenario${aiScenarios.length > 1 ? 's' : ''} generated this session`)
-                ),
-                // Method selection
-                !mode ? h('div', { className: 'space-y-3' },
-                    h('h3', { className: 'text-sm font-bold text-slate-700 text-center' }, '📏 Choose Your Recording Method'),
-                    METHODS.map(m => h('button', { type: 'button',
-                        key: m.id,
-                        onClick: () => setMode(m.id),
-                        className: `w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-100 hover:border-${m.color}-400 hover:bg-${m.color}-50 transition-all text-start group shadow-sm hover:shadow-md`
-                    },
-                        h('div', { className: `w-12 h-12 rounded-full bg-${m.color}-100 flex items-center justify-center text-2xl shrink-0` }, m.icon),
-                        h('div', null,
-                            h('span', { className: 'text-sm font-bold text-slate-800 block' }, m.label),
-                            h('span', { className: 'text-xs text-slate-600' }, m.desc)
-                        )
-                    ))
-                ) : h('div', { className: 'space-y-3' },
-                    h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4 shadow-sm' },
-                        h('div', { className: 'flex items-center justify-between' },
-                            h('div', { className: 'flex items-center gap-2' },
-                                h('span', { className: 'text-lg' }, METHODS.find(m => m.id === mode)?.icon),
-                                h('span', { className: 'text-sm font-bold text-slate-700' }, METHODS.find(m => m.id === mode)?.label)
-                            ),
-                            h('button', { type: 'button', "aria-label": "Change", onClick: () => setMode(null), className: 'text-xs text-indigo-600 font-bold hover:underline' }, 'Change')
-                        ),
-                        h('p', { className: 'text-xs text-slate-600 mt-2' }, METHODS.find(m => m.id === mode)?.desc)
-                    ),
-                    h('div', { className: 'text-center pt-2' },
-                        h('button', { type: 'button', "aria-label": "Start Observation",
-                            onClick: startObservation,
-                            className: 'px-8 py-3 bg-gradient-to-r from-indigo-700 to-purple-700 text-white font-black rounded-xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 text-sm'
-                        }, '▶️ Start Observation')
-                    )
-                )
-            );
-        }
-
-        // ── Observation Screen ──
-        if (phase === 'observe') {
-            const methodInfo = METHODS.find(m => m.id === mode);
-            const narrativeText = scenario.narrative[currentInterval];
-            const isWaiting = countdown > 0;
-            return h('div', { className: 'max-w-2xl mx-auto space-y-4' },
-                // Progress bar
-                h('div', { className: 'flex items-center gap-3' },
-                    h('span', { className: 'text-xs font-bold text-slate-600 uppercase tracking-wider' }, `Interval ${currentInterval + 1}/${totalIntervals}`),
-                    h('div', { className: 'flex-1 bg-slate-100 h-2 rounded-full overflow-hidden' },
-                        h('div', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': Math.round(((currentInterval + 1) / totalIntervals) * 100), className: 'h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-500', style: { width: `${((currentInterval + 1) / totalIntervals) * 100}%` } })
-                    ),
-                    h('span', { className: 'text-xs font-bold text-indigo-600' }, `${methodInfo?.icon} ${methodInfo?.label}`)
-                ),
-                // Scenario narrative card
-                h('div', { className: 'bg-white rounded-2xl border-2 border-indigo-100 p-6 shadow-sm relative overflow-hidden' },
-                    h('div', { className: 'absolute top-0 left-0 w-2 h-full bg-indigo-500' }),
-                    h('div', { className: 'flex items-start gap-3 mb-4' },
-                        h('div', { className: 'w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-lg shrink-0' }, '👁️'),
-                        h('div', null,
-                            h('h4', { className: 'text-xs font-bold text-slate-600 uppercase tracking-wider' }, `Interval ${currentInterval + 1}: observe`),
-                            h('p', { className: 'text-base text-slate-800 font-medium leading-relaxed mt-1' }, `"${narrativeText}"`)
-                        )
-                    ),
-                    isWaiting && h('div', { className: 'text-center py-3' },
-                        h('div', { className: 'text-4xl font-black text-indigo-600 animate-pulse motion-reduce:animate-none' }, countdown),
-                        h('p', { className: 'text-xs text-slate-600 mt-1' }, 'Read the observation above...')
-                    )
-                ),
-                // Recording buttons
-                !isWaiting && h('div', { className: 'space-y-3' },
-                    h('p', { className: 'text-center text-sm font-bold text-slate-700' },
-                        mode === 'mts' ? 'Was the behavior occurring at the END of this interval?' :
-                        mode === 'partial' ? 'Did the behavior occur at ANY point during this interval?' :
-                        'Did the behavior occur for the ENTIRE interval?'
-                    ),
-                    h('div', { className: 'grid grid-cols-2 gap-4' },
-                        h('button', { type: 'button', "aria-label": "YES",
-                            onClick: () => recordResponse(true),
-                            className: 'p-6 rounded-xl border-2 border-emerald-600 bg-emerald-50 hover:bg-emerald-100 hover:border-emerald-400 transition-all font-black text-emerald-800 text-xl text-center shadow-sm hover:shadow-md'
-                        }, '✅ YES'),
-                        h('button', { type: 'button', "aria-label": "NO",
-                            onClick: () => recordResponse(false),
-                            className: 'p-6 rounded-xl border-2 border-red-600 bg-red-50 hover:bg-red-100 hover:border-red-400 transition-all font-black text-red-800 text-xl text-center shadow-sm hover:shadow-md'
-                        }, '❌ NO')
-                    )
-                )
-            );
-        }
-
-        // ── Results Screen ──
-        if (phase === 'results') {
-            const badge = accuracy >= 90 ? { icon: '🏆', label: 'Expert Observer', color: 'emerald' } :
-                          accuracy >= 70 ? { icon: '🎯', label: 'Proficient', color: 'blue' } :
-                          accuracy >= 50 ? { icon: '📚', label: 'Developing', color: 'amber' } :
-                                           { icon: '🔄', label: 'Practice More', color: 'red' };
-
-            return h('div', { className: 'max-w-2xl mx-auto space-y-5' },
-                // Header
-                h('div', { className: 'text-center py-4' },
-                    h('div', { className: 'text-5xl mb-3' }, badge.icon),
-                    h('h2', { className: 'text-2xl font-black text-slate-800' }, `${accuracy}% Accuracy`),
-                    h('p', { className: `text-sm font-bold text-${badge.color}-600 mt-1` }, badge.label),
-                    h('p', { className: 'text-xs text-slate-600 mt-1' }, `${correctCount} of ${totalIntervals} intervals correct using ${METHODS.find(m => m.id === mode)?.label}`)
-                ),
-                // Accuracy bar
-                h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4 shadow-sm' },
-                    h('div', { className: 'w-full bg-slate-100 h-5 rounded-full overflow-hidden' },
-                        h('div', {
-                            className: `h-full rounded-full transition-all duration-700 ${accuracy >= 90 ? 'bg-emerald-500' : accuracy >= 70 ? 'bg-blue-500' : accuracy >= 50 ? 'bg-amber-500' : 'bg-red-500'}`,
-                            style: { width: `${accuracy}%` }
-                        })
-                    )
-                ),
-                // Per-interval feedback
-                h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4 shadow-sm' },
-                    h('div', { className: 'flex items-center justify-between mb-3' },
-                        h('h3', { className: 'text-sm font-bold text-slate-700' }, '📋 Interval-by-Interval Review'),
-                        h('button', { type: 'button', 'aria-expanded': String(showFeedback), onClick: () => setShowFeedback(!showFeedback), className: 'text-xs text-indigo-600 font-bold hover:underline' }, showFeedback ? 'Hide Details' : 'Show Details')
-                    ),
-                    // Quick view row
-                    h('div', { className: 'flex gap-1 flex-wrap mb-2' },
-                        userResponses.map((r, i) => {
-                            const correct = r === expertKey[i];
-                            return h('div', {
-                                key: i,
-                                className: `w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold border ${correct ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-red-50 border-red-300 text-red-700'}`,
-                                title: `Interval ${i + 1}: ${correct ? 'Correct' : 'Incorrect'}`
-                            }, correct ? '✓' : '✗');
-                        })
-                    ),
-                    showFeedback && h('div', { className: 'space-y-2 mt-3 border-t border-slate-100 pt-3' },
-                        userResponses.map((r, i) => {
-                            const correct = r === expertKey[i];
-                            return h('div', { key: i, className: `text-xs p-3 rounded-lg border ${correct ? 'bg-emerald-50 border-emerald-100' : 'bg-red-50 border-red-100'}` },
-                                h('div', { className: 'flex items-center justify-between mb-1' },
-                                    h('span', { className: 'font-bold text-slate-700' }, `Interval ${i + 1}`),
-                                    h('span', { className: `font-bold ${correct ? 'text-emerald-600' : 'text-red-600'}` }, correct ? '✅ Correct' : '❌ Incorrect')
-                                ),
-                                h('p', { className: 'text-slate-600 italic' }, `"${scenario.narrative[i]}"`),
-                                !correct && h('p', { className: 'text-red-700 mt-1 font-medium' },
-                                    `You answered ${r ? 'YES' : 'NO'}, but the expert answer was ${expertKey[i] ? 'YES' : 'NO'}. `,
-                                    mode === 'mts' ? 'For MTS, only mark YES if the behavior was actively occurring at the exact last moment of the interval.' :
-                                    mode === 'partial' ? 'For partial interval, mark YES if the behavior happened at any point, even briefly.' :
-                                    'For whole interval, only mark YES if the behavior lasted the entire interval without stopping.'
-                                )
-                            );
-                        })
-                    )
-                ),
-                // Actions
-                h('div', { className: 'flex gap-3' },
-                    h('button', { type: 'button', onClick: resetPracticum, className: 'flex-1 px-4 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-200 transition-colors' }, '🔄 Retry Same Scenario'),
-                    h('button', { type: 'button', onClick: nextScenario, className: 'flex-1 px-4 py-3 bg-gradient-to-r from-indigo-700 to-purple-700 text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all' }, '➡️ Next Scenario'),
-                    h('button', { type: 'button', "aria-label": "Change Method", onClick: () => { setMode(null); resetPracticum(); }, className: 'px-4 py-3 bg-amber-50 text-amber-700 border border-amber-600 rounded-xl font-bold text-sm hover:bg-amber-100 transition-colors' }, '📏 Change Method')
-                )
-            );
-        }
-
-        return null;
-    };
+    // VirtualPracticum lazy-loaded from behavior_lens_learning_module.js via BehaviorLensLearningSlot.
 
     // ─── ToolSelectionWizard Component ──────────────────────────────────
     const ToolSelectionWizard = ({ onClose, onSelectTool, t }) => {
@@ -31195,6 +31383,14 @@ IMPORTANT rules for expert keys:
         const [measurementLaunch, setMeasurementLaunch] = useState(null);
         const [showStudentSetup, setShowStudentSetup] = useState(false);
         const [collapsedCategories, setCollapsedCategories] = useState({});
+        const [toolCardDensity, setToolCardDensity] = useState(() => {
+            try { return localStorage.getItem('bl_card_density') === 'compact' ? 'compact' : 'detailed'; } catch { return 'detailed'; }
+        });
+        const setCardDensityPref = (mode) => {
+            const next = mode === 'compact' ? 'compact' : 'detailed';
+            setToolCardDensity(next);
+            try { localStorage.setItem('bl_card_density', next); } catch {}
+        };
         const [visitedPanels, setVisitedPanels] = useState(new Set());
         const [showWelcome, setShowWelcome] = useState(() => { try { return !localStorage.getItem('bl_onboarded'); } catch { return true; } });
         const [activeCat, setActiveCat] = useState(null);
@@ -34696,10 +34892,17 @@ Use professional language. Refer to "the student" (not the codename).`;
                     ['share', tt('behavior_lens.cycle.tab_share', '5. Share')],
                     ['tools', 'All tools']
                 ];
-            const hubNavigation = h('nav', { 'aria-label': 'Behavior Lens workspace', className: 'flex flex-wrap gap-2 mb-5' },
+            const hubNavigation = h('nav', {
+                'aria-label': 'Behavior Lens workspace',
+                'data-bl-hub-nav': true,
+                className: 'inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-100/90 p-1 mb-5 w-full'
+            },
                 cycleTabs.map(([id, label]) => h('button', {
                     key: id, type: 'button', 'aria-current': hubView === id ? 'page' : undefined,
-                    onClick: () => setHubView(id), className: 'min-h-11 rounded-lg px-3.5 py-2 text-sm font-bold ' + (hubView === id ? 'bg-indigo-100 text-indigo-900 border border-indigo-300' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50')
+                    onClick: () => setHubView(id),
+                    className: 'min-h-11 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold transition-all ' + (hubView === id
+                        ? 'bg-white text-indigo-900 border border-indigo-200 shadow-sm'
+                        : 'border border-transparent text-slate-600 hover:text-slate-900 hover:bg-white/70')
                 }, label)));
             const privateLabelDisplay = !isParentMode && String(toolState.privateStudentLabel || '').trim();
             if (hubView === 'today') {
@@ -34814,17 +35017,17 @@ Use professional language. Refer to "the student" (not the codename).`;
                                             ? { label: 'Log today’s 0–10 daily rating', onClick: () => launchHubTool('dbr') }
                                             : { label: 'Prepare team progress review', onClick: () => launchHubTool('export') };
                         return h('section', {
-                            className: 'rounded-xl border border-indigo-200 bg-white p-4 shadow-sm space-y-3',
+                            className: 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3',
                             'aria-label': 'Student clinical snapshot',
                             'data-bl-clinical-glance': true
                         },
                             h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-                                h('h3', { className: 'text-sm font-black text-slate-900 uppercase tracking-wide' }, 'At a glance · Offline summary'),
-                                h('div', { className: 'flex flex-wrap gap-1.5' },
-                                    h('button', { type: 'button', onClick: nextStep.onClick, 'data-bl-next-step-btn': true, className: 'px-2.5 py-1 rounded-lg bg-indigo-700 text-xs font-bold text-white hover:bg-indigo-800 transition-colors' }, `→ Next: ${nextStep.label}`),
-                                    h('button', { type: 'button', onClick: () => launchHubTool('overview'), className: 'px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-800' }, '📊 Overview'),
-                                    h('button', { type: 'button', onClick: () => launchHubTool('trends'), className: 'px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-800' }, '📈 Trends'),
-                                    h('button', { type: 'button', onClick: () => launchHubTool('pocket'), className: 'px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-800' }, '📇 Pocket BIP')
+                                h('h3', { className: 'text-xs font-black text-slate-600 uppercase tracking-wider' }, 'At a glance · Offline summary'),
+                                h('div', { className: 'flex flex-wrap items-center gap-1.5' },
+                                    h('button', { type: 'button', onClick: nextStep.onClick, 'data-bl-next-step-btn': true, className: 'px-3 py-1.5 rounded-lg bg-indigo-700 text-xs font-bold text-white hover:bg-indigo-800 shadow-sm transition-colors' }, `→ Next: ${nextStep.label}`),
+                                    h('button', { type: 'button', onClick: () => launchHubTool('overview'), className: 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-indigo-800 transition-colors' }, '📊 Overview'),
+                                    h('button', { type: 'button', onClick: () => launchHubTool('trends'), className: 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-indigo-800 transition-colors' }, '📈 Trends'),
+                                    h('button', { type: 'button', onClick: () => launchHubTool('pocket'), className: 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-indigo-800 transition-colors' }, '📇 Pocket BIP')
                                 )
                             ),
                             h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs' },
@@ -34879,8 +35082,8 @@ Use professional language. Refer to "the student" (not the codename).`;
                                     onClick: () => setHubView(st.id),
                                     className: `rounded-lg border px-2.5 py-1.5 text-start transition-colors ${st.ready ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`
                                 },
-                                    h('div', { className: 'text-[11px] font-black leading-tight' }, (st.ready ? '✓ ' : '○ ') + st.label),
-                                    h('div', { className: 'text-[11px] opacity-80 truncate' }, st.status)
+                                    h('div', { className: 'text-xs font-black leading-tight' }, (st.ready ? '✓ ' : '○ ') + st.label),
+                                    h('div', { className: 'text-xs opacity-80 truncate' }, st.status)
                                 ))
                             )
                         );
@@ -34926,42 +35129,44 @@ Use professional language. Refer to "the student" (not the codename).`;
                                 h('span', { className: 'block' }, 'Resume ' + item.label.toLowerCase()), h('span', { className: 'block text-xs font-normal mt-1' }, (item.draft.target?.label || 'Target not assigned') + ' · ' + (item.draft.elapsed ?? item.draft.timer ?? 0) + ' seconds recorded')))),
                         !isParentMode && h('p', { className: 'mt-3 text-sm text-slate-700' }, toolState.abcObservationDraft ? 'You have an unfinished observation. Resume it to review your notes and save the record.' : 'Timed recording also lets you resume a saved recording draft.')
                     ),
-                    selectedStudent && !isParentMode && h('section', { className: cardClass, 'aria-labelledby': 'bl-today-targets' },
-                        h('div', { className: 'flex flex-col sm:flex-row sm:items-start justify-between gap-3' },
-                            h('div', { className: 'min-w-0 flex-1' }, h('h3', { id: 'bl-today-targets', className: 'text-base font-bold text-slate-900' }, hasDefinitionDraft ? 'Continue your target definition' : 'What are you observing?'),
-                                h('p', { className: 'mt-1 text-sm text-slate-700 break-words' }, hasDefinitionDraft ? (definitionDraft.label || 'Your unfinished definition is ready to continue.') : targetBehaviors.length ? targetBehaviors.filter(item => item.active !== false).slice(0, 3).map(item => item.label).join(' · ') || 'No active targets. Choose a target when you are ready.' : 'Define a target once, then use it in observations and review.')),
-                            h('button', { type: 'button', onClick: () => launchHubTool('opdef'), className: actionClass }, hasDefinitionDraft ? 'Continue definition' : 'Define a target')),
-                        targetBehaviors.some(target => target.active !== false) && h('div', { className: 'mt-3 space-y-2' }, targetBehaviors.filter(target => target.active !== false).slice(0, 3).map(target => h('div', { key: target.id, className: 'flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3' },
-                            h('div', { className: 'min-w-0 flex-1' }, h('p', { className: 'text-sm font-bold text-slate-900 break-words' }, target.label), h('p', { className: 'text-xs text-slate-700' }, ({ count: 'Count occurrences', duration: 'Time duration', latency: 'Time from cue to response', interval: 'Sample intervals', context: 'Context note' })[target.measurement] || 'Count occurrences')),
-                            h('button', { type: 'button', onClick: () => startTargetMeasurement(target), 'aria-label': 'Measure ' + target.label, className: actionClass }, 'Measure'))))
+                    selectedStudent && h('div', { className: !isParentMode ? 'grid grid-cols-1 lg:grid-cols-2 gap-4 items-start' : 'space-y-4', 'data-bl-today-grid': true },
+                        !isParentMode && h('section', { className: cardClass, 'aria-labelledby': 'bl-today-targets' },
+                            h('div', { className: 'flex flex-col sm:flex-row sm:items-start justify-between gap-3' },
+                                h('div', { className: 'min-w-0 flex-1' }, h('h3', { id: 'bl-today-targets', className: 'text-base font-bold text-slate-900' }, hasDefinitionDraft ? 'Continue your target definition' : 'What are you observing?'),
+                                    h('p', { className: 'mt-1 text-sm text-slate-600 break-words' }, hasDefinitionDraft ? (definitionDraft.label || 'Your unfinished definition is ready to continue.') : targetBehaviors.length ? targetBehaviors.filter(item => item.active !== false).slice(0, 3).map(item => item.label).join(' · ') || 'No active targets. Choose a target when you are ready.' : 'Define a target once, then use it in observations and review.')),
+                                h('button', { type: 'button', onClick: () => launchHubTool('opdef'), className: actionClass + ' shrink-0' }, hasDefinitionDraft ? 'Continue definition' : 'Define a target')),
+                            targetBehaviors.some(target => target.active !== false) && h('div', { className: 'mt-3 space-y-2' }, targetBehaviors.filter(target => target.active !== false).slice(0, 3).map(target => h('div', { key: target.id, className: 'flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3' },
+                                h('div', { className: 'min-w-0 flex-1' }, h('p', { className: 'text-sm font-bold text-slate-900 break-words' }, target.label), h('p', { className: 'text-xs text-slate-600' }, ({ count: 'Count occurrences', duration: 'Time duration', latency: 'Time from cue to response', interval: 'Sample intervals', context: 'Context note' })[target.measurement] || 'Count occurrences')),
+                                h('button', { type: 'button', onClick: () => startTargetMeasurement(target), 'aria-label': 'Measure ' + target.label, className: actionClass }, 'Measure'))))
+                        ),
+                        h('section', { className: cardClass, 'aria-labelledby': 'bl-today-review' },
+                            h('div', { className: 'flex flex-wrap items-center justify-between gap-3' },
+                                h('h3', { id: 'bl-today-review', className: 'text-base font-bold text-slate-900' }, 'Review and follow through'),
+                                h('button', { type: 'button', onClick: () => launchHubTool('overview'), className: actionClass }, 'Review observations')),
+                            h('p', { className: 'mt-2 text-sm text-slate-600' }, isParentMode ? 'Bring your observations and preferences to the next team conversation.' : abcEntries.length || observationSessions.length ? abcEntries.length + ' context observations · ' + observationSessions.length + ' observation sessions. Review their settings and measurement details before drawing conclusions.' : 'Your observations will appear here. A context note is a useful place to start.'),
+                            !isParentMode && (supports.length > 0 || toolState.supportStrategyDraft?.strategy) && h('div', { className: 'mt-4 space-y-3', 'data-bl-today-supports': true },
+                                h('h4', { className: 'text-xs font-black uppercase tracking-wide text-slate-600' }, 'Supports to follow through'),
+                                supports.slice(0, 3).map(plan => h('div', { key: plan.id, className: 'rounded-lg bg-slate-50 border border-slate-200 p-3' },
+                                    h('p', { className: 'text-sm font-bold text-slate-900 break-words' }, targetBehaviors.find(target => target.id === plan.targetId)?.label || plan.targetLabel || 'Support strategy'),
+                                    h('p', { className: 'text-sm text-slate-800 break-words mt-1' }, plan.strategy),
+                                    h('p', { className: 'text-xs text-slate-600 mt-1' }, (plan.owner || 'Responsibility not assigned') + ' · ' + plan.status),
+                                    h('p', { className: 'text-xs font-bold mt-1 ' + (plan.reviewDate && plan.reviewDate <= todayKey ? 'text-amber-900' : 'text-slate-600') }, plan.reviewDate ? (plan.reviewDate <= todayKey ? 'Review due: ' : 'Review: ') + plan.reviewDate : 'Review date not set'))),
+                                toolState.supportStrategyDraft?.strategy && h('button', { type: 'button', onClick: () => launchHubTool('intervention'), className: actionClass }, 'Continue support strategy')),
+                            !isParentMode && recent.map(entry => h('div', { key: entry.id, className: 'mt-3 border-t border-slate-200 pt-2.5 flex items-baseline justify-between gap-2' },
+                                h('p', { className: 'text-sm font-bold text-slate-800 truncate' }, entry.behavior || 'Observation'),
+                                h('p', { className: 'text-xs text-slate-600 shrink-0' }, fmtDate(entry.occurredAt || entry.timestamp)))),
+                            h('div', { className: 'mt-4 flex flex-wrap gap-2' },
+                                h('button', { type: 'button', onClick: () => launchHubTool(isParentMode ? 'familyvoice' : 'intervention'), className: actionClass }, isParentMode ? 'Share family perspectives' : 'Work on a support plan'),
+                                !isParentMode && h('button', { type: 'button', onClick: () => launchHubTool('bipdoc'), className: actionClass }, tt('behavior_lens.today.open_bipdoc', 'Unified BIP')),
+                                !isParentMode && h('button', { type: 'button', onClick: () => launchHubTool('dbr'), className: actionClass }, tt('behavior_lens.today.quick_dbr', 'Quick daily rating (0–10)')),
+                                !isParentMode && h('button', { type: 'button', onClick: () => { setToolState(previous => ({ ...previous, reviewPresentation: { ...previous.reviewPresentation, mode: 'document' } })); launchHubTool('overview'); }, className: actionClass }, 'Prepare a progress review'))
+                        )
                     ),
-                    selectedStudent && h('section', { className: cardClass, 'aria-labelledby': 'bl-today-review' },
-                        h('div', { className: 'flex flex-wrap items-center justify-between gap-3' },
-                            h('h3', { id: 'bl-today-review', className: 'text-base font-bold text-slate-900' }, 'Review and follow through'),
-                            h('button', { type: 'button', onClick: () => launchHubTool('overview'), className: actionClass }, 'Review observations')),
-                        h('p', { className: 'mt-2 text-sm text-slate-700' }, isParentMode ? 'Bring your observations and preferences to the next team conversation.' : abcEntries.length || observationSessions.length ? abcEntries.length + ' context observations · ' + observationSessions.length + ' observation sessions. Review their settings and measurement details before drawing conclusions.' : 'Your observations will appear here. A context note is a useful place to start.'),
-                        !isParentMode && (supports.length > 0 || toolState.supportStrategyDraft?.strategy) && h('div', { className: 'mt-4 space-y-3', 'data-bl-today-supports': true },
-                            h('h4', { className: 'text-sm font-bold text-slate-900' }, 'Supports to follow through'),
-                            supports.slice(0, 3).map(plan => h('div', { key: plan.id, className: 'rounded-lg bg-slate-50 border border-slate-300 p-3' },
-                                h('p', { className: 'text-sm font-bold text-slate-900 break-words' }, targetBehaviors.find(target => target.id === plan.targetId)?.label || plan.targetLabel || 'Support strategy'),
-                                h('p', { className: 'text-sm text-slate-800 break-words mt-1' }, plan.strategy),
-                                h('p', { className: 'text-xs text-slate-700 mt-1' }, (plan.owner || 'Responsibility not assigned') + ' · ' + plan.status),
-                                h('p', { className: 'text-sm font-bold mt-1 ' + (plan.reviewDate && plan.reviewDate <= todayKey ? 'text-amber-900' : 'text-slate-700') }, plan.reviewDate ? (plan.reviewDate <= todayKey ? 'Review due: ' : 'Review: ') + plan.reviewDate : 'Review date not set'))),
-                            toolState.supportStrategyDraft?.strategy && h('button', { type: 'button', onClick: () => launchHubTool('intervention'), className: actionClass }, 'Continue support strategy')),
-                        !isParentMode && recent.map(entry => h('div', { key: entry.id, className: 'mt-3 border-t border-slate-200 pt-3' },
-                            h('p', { className: 'text-sm font-bold text-slate-800 break-words' }, entry.behavior || 'Observation'),
-                            h('p', { className: 'text-sm text-slate-700' }, fmtDate(entry.occurredAt || entry.timestamp)))),
-                        h('div', { className: 'mt-4 flex flex-wrap gap-2' },
-                            h('button', { type: 'button', onClick: () => launchHubTool(isParentMode ? 'familyvoice' : 'intervention'), className: actionClass }, isParentMode ? 'Share family perspectives' : 'Work on a support plan'),
-                            !isParentMode && h('button', { type: 'button', onClick: () => launchHubTool('bipdoc'), className: actionClass }, tt('behavior_lens.today.open_bipdoc', 'Unified BIP')),
-                            !isParentMode && h('button', { type: 'button', onClick: () => launchHubTool('dbr'), className: actionClass }, tt('behavior_lens.today.quick_dbr', 'Quick daily rating (0–10)')),
-                            !isParentMode && h('button', { type: 'button', onClick: () => { setToolState(previous => ({ ...previous, reviewPresentation: { ...previous.reviewPresentation, mode: 'document' } })); launchHubTool('overview'); }, className: actionClass }, 'Prepare a progress review'))
-                    ),
-                    selectedStudent && !isParentMode && h('section', { className: cardClass, 'aria-labelledby': 'bl-today-fba-guide', 'data-bl-today-workflow': true },
+                    selectedStudent && !isParentMode && h('section', { className: 'rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3', 'aria-labelledby': 'bl-today-fba-guide', 'data-bl-today-workflow': true },
                         h('div', { className: 'flex flex-col sm:flex-row sm:items-center justify-between gap-3' },
                             h('div', { className: 'min-w-0 flex-1' },
-                                h('h3', { id: 'bl-today-fba-guide', className: 'text-base font-bold text-slate-900' }, tt('behavior_lens.today.fba_guide_title', 'Step-by-step FBA-to-BIP guide')),
-                                h('p', { className: 'mt-1 text-sm text-slate-700' }, (() => {
+                                h('h3', { id: 'bl-today-fba-guide', className: 'text-sm font-bold text-slate-900' }, tt('behavior_lens.today.fba_guide_title', 'Step-by-step FBA-to-BIP guide')),
+                                h('p', { className: 'mt-0.5 text-xs text-slate-600' }, (() => {
                                     const completedSubs = Object.values(workflowSubSteps || {}).filter(Boolean).length;
                                     return completedSubs > 0
                                         ? tt('behavior_lens.today.fba_guide_progress', '{n} checklist items completed. Continue consent, definition, interviews, observations, hypothesis, support plan, and progress graphing.', { n: completedSubs })
@@ -35312,6 +35517,19 @@ Use professional language. Refer to "the student" (not the codename).`;
                     });
                     const favTools = toolsWithCat.filter(t => favorites.includes(t.id));
 
+                    const isCompact = toolCardDensity === 'compact';
+                    const allCatKeys = categories.map(c => c.key).filter(k => toolsWithCat.some(t => t.cat === k));
+                    const anyCatExpanded = allCatKeys.some(k => !collapsedCategories[k]);
+                    const toggleAllCategories = () => {
+                        if (anyCatExpanded) {
+                            const next = {};
+                            allCatKeys.forEach(k => { next[k] = true; });
+                            setCollapsedCategories(next);
+                        } else {
+                            setCollapsedCategories({});
+                        }
+                    };
+
                     const renderCard = (tool) => {
                         const cc = colorClasses[tool.color];
                         const isFav = favorites.includes(tool.id);
@@ -35330,36 +35548,80 @@ Use professional language. Refer to "the student" (not the codename).`;
                             : tool.aiMode === 'ai-only'
                                 ? 'bg-purple-50 text-purple-800 border border-purple-200'
                                 : 'bg-emerald-50 text-emerald-800 border border-emerald-200';
+                        if (isCompact) {
+                            return h('article', {
+                                key: tool.id,
+                                'aria-labelledby': titleId,
+                                'aria-describedby': descriptionId,
+                                'data-bl-ai-mode': tool.aiMode,
+                                'data-bl-card-mode': 'compact',
+                                className: `relative flex flex-col justify-between gap-2 text-start p-3.5 rounded-xl border border-slate-200 bg-white transition-all ${isDisabled ? 'opacity-60' : 'hover:border-indigo-300 hover:shadow-md'}`
+                            },
+                                h('div', { className: 'flex items-start gap-2.5 pe-7' },
+                                    h('div', { 'aria-hidden': 'true', className: `w-9 h-9 rounded-lg ${cc.icon} flex items-center justify-center text-lg shrink-0` }, tool.icon),
+                                    h('div', { className: 'min-w-0 flex-1' },
+                                        h('h3', { id: titleId, className: 'text-sm font-bold text-slate-900 leading-snug' }, DualLabel(tool.title)),
+                                        h('p', { id: descriptionId, className: 'text-xs text-slate-600 line-clamp-2 mt-0.5' }, tool.plain || autoTip(tool.desc))
+                                    )
+                                ),
+                                h('button', {
+                                    type: 'button',
+                                    onClick: () => toggleFav(tool.id),
+                                    'aria-label': `${isFav ? 'Remove' : 'Add'} ${tool.title} ${isFav ? 'from' : 'to'} favorites`,
+                                    'aria-pressed': isFav ? 'true' : 'false',
+                                    className: `absolute top-2 right-2 w-7 h-7 rounded-lg inline-flex items-center justify-center text-base transition-all hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${isFav ? 'text-yellow-500' : 'text-slate-400 hover:text-yellow-600'}`,
+                                    title: isFav ? 'Remove from favorites' : 'Add to favorites'
+                                }, h('span', { 'aria-hidden': 'true' }, isFav ? '★' : '☆')),
+                                h('div', { className: 'flex items-center justify-between gap-2 pt-1' },
+                                    h('span', { className: `inline-block text-xs font-bold px-2 py-0.5 rounded-full ${aiBadgeClass}` }, aiBadgeLabel),
+                                    h('button', {
+                                        type: 'button',
+                                        disabled: isDisabled,
+                                        onClick: () => handleToolOpen(tool.id),
+                                        'aria-label': isDisabled ? (prerequisite || `Open ${tool.title} (unavailable)`) : `Open ${tool.title}`,
+                                        'aria-describedby': descriptionId,
+                                        className: `min-h-9 px-3 py-1 rounded-lg border text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${isDisabled ? 'border-slate-200 bg-slate-100 text-slate-500 cursor-not-allowed' : 'border-indigo-200 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`
+                                    }, isDisabled ? 'Locked' : 'Open →')
+                                )
+                            );
+                        }
                         return h('article', {
                             key: tool.id,
                             'aria-labelledby': titleId,
                             'aria-describedby': descriptionId,
                             'data-bl-ai-mode': tool.aiMode,
-                            className: `relative text-start p-5 rounded-xl border-2 transition-all ${cc.border} bg-white shadow-sm ${isDisabled ? 'opacity-60' : cc.hover + ' hover:shadow-md'}`
+                            'data-bl-card-mode': 'detailed',
+                            className: `relative flex flex-col justify-between text-start p-4 rounded-xl border border-slate-200 bg-white shadow-sm transition-all ${isDisabled ? 'opacity-60' : 'hover:border-indigo-300 hover:shadow-md'}`
                         },
-                            h('button', {
-                                type: 'button',
-                                onClick: () => toggleFav(tool.id),
-                                'aria-label': `${isFav ? 'Remove' : 'Add'} ${tool.title} ${isFav ? 'from' : 'to'} favorites`,
-                                'aria-pressed': isFav ? 'true' : 'false',
-                                className: `absolute top-2 right-2 w-8 h-8 min-w-8 min-h-8 rounded-lg inline-flex items-center justify-center text-lg transition-all hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${isFav ? 'text-yellow-500' : 'text-slate-600 hover:text-yellow-600'}`,
-                                title: isFav ? 'Remove from favorites' : 'Add to favorites'
-                            }, h('span', { 'aria-hidden': 'true' }, isFav ? '★' : '☆')),
-                            h('div', { 'aria-hidden': 'true', className: `w-12 h-12 rounded-xl ${cc.icon} flex items-center justify-center text-2xl mb-3` }, tool.icon),
-                            h('h3', { id: titleId, className: 'text-sm font-black text-slate-800 mb-1 pe-8' }, DualLabel(tool.title)),
-                            tool.plain && h('p', { className: 'text-xs font-semibold text-indigo-800 mb-1' }, tool.plain),
-                            h('p', { id: descriptionId, className: 'text-xs text-slate-600 leading-relaxed' }, autoTip(tool.desc)),
-                            h('div', { className: 'mt-3 flex flex-wrap items-center gap-1.5' },
-                                h('span', { className: `inline-block text-xs font-bold px-2 py-0.5 rounded-full ${aiBadgeClass}` }, aiBadgeLabel),
-                                showBadge && h('span', { className: `inline-block text-xs font-bold px-2 py-0.5 rounded-full ${cc.bg} text-slate-600` }, tool.badge)
+                            h('div', null,
+                                h('button', {
+                                    type: 'button',
+                                    onClick: () => toggleFav(tool.id),
+                                    'aria-label': `${isFav ? 'Remove' : 'Add'} ${tool.title} ${isFav ? 'from' : 'to'} favorites`,
+                                    'aria-pressed': isFav ? 'true' : 'false',
+                                    className: `absolute top-2.5 right-2.5 w-8 h-8 min-w-8 min-h-8 rounded-lg inline-flex items-center justify-center text-lg transition-all hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${isFav ? 'text-yellow-500' : 'text-slate-400 hover:text-yellow-600'}`,
+                                    title: isFav ? 'Remove from favorites' : 'Add to favorites'
+                                }, h('span', { 'aria-hidden': 'true' }, isFav ? '★' : '☆')),
+                                h('div', { className: 'flex items-center gap-3 mb-2 pe-8' },
+                                    h('div', { 'aria-hidden': 'true', className: `w-10 h-10 rounded-xl ${cc.icon} flex items-center justify-center text-xl shrink-0` }, tool.icon),
+                                    h('h3', { id: titleId, className: 'text-sm font-black text-slate-900 leading-snug' }, DualLabel(tool.title))
+                                ),
+                                tool.plain && h('p', { className: 'text-xs font-semibold text-indigo-800 mb-1' }, tool.plain),
+                                h('p', { id: descriptionId, className: 'text-xs text-slate-600 leading-relaxed' }, autoTip(tool.desc))
                             ),
-                            h('button', {
-                                type: 'button',
-                                disabled: isDisabled,
-                                onClick: () => handleToolOpen(tool.id),
-                                'aria-describedby': descriptionId,
-                                className: `mt-4 w-full min-h-11 px-3 py-2 rounded-lg border-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${isDisabled ? 'border-slate-300 bg-slate-100 text-slate-600 cursor-not-allowed' : cc.border + ' ' + cc.bg + ' text-slate-800 hover:bg-white'}`
-                            }, isDisabled ? (prerequisite || 'Add observations to use this tool') : `Open ${tool.title}`)
+                            h('div', { className: 'mt-3 space-y-2.5' },
+                                h('div', { className: 'flex flex-wrap items-center gap-1.5' },
+                                    h('span', { className: `inline-block text-xs font-bold px-2 py-0.5 rounded-full ${aiBadgeClass}` }, aiBadgeLabel),
+                                    showBadge && h('span', { className: `inline-block text-xs font-bold px-2 py-0.5 rounded-full ${cc.bg} text-slate-600` }, tool.badge)
+                                ),
+                                h('button', {
+                                    type: 'button',
+                                    disabled: isDisabled,
+                                    onClick: () => handleToolOpen(tool.id),
+                                    'aria-describedby': descriptionId,
+                                    className: `w-full min-h-10 px-3 py-2 rounded-lg border text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${isDisabled ? 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed' : 'border-slate-300 bg-slate-50 text-slate-800 hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-900'}`
+                                }, isDisabled ? (prerequisite || 'Add observations to use this tool') : `Open ${tool.title}`)
+                            )
                         );
                     };
 
@@ -35374,34 +35636,56 @@ Use professional language. Refer to "the student" (not the codename).`;
                                 onChange: (e) => setSearchQuery(e.target.value),
                                 placeholder: tt('behavior_lens.ph.search_tools_plain', 'Search {count} tools by name or problem (e.g., "how often", "two observers", "break card")…', { count: tools.length }),
                                 'aria-label': 'Search BehaviorLens tools',
-                                className: 'w-full px-4 py-3 ps-4 bg-white rounded-xl border border-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm'
+                                className: 'w-full px-4 py-3 ps-4 pe-12 bg-white rounded-xl border border-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm'
                             }),
                             searchQuery && h('button', { type: 'button',
                                 onClick: () => setSearchQuery(''),
-                                'aria-label': 'Close', className: 'absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-600'
+                                'aria-label': 'Close', className: 'absolute end-1 top-1/2 -translate-y-1/2 min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600'
                             }, '✕')
                         ),
-                        // ── Category & Offline Filter Chips ──
-                        h('div', { className: 'flex flex-wrap gap-2' },
+                        // ── Category, Offline & View Controls ──
+                        h('div', { className: 'flex flex-wrap items-center gap-2' },
                             h('button', { type: 'button', "aria-label": "All",
                                 onClick: () => { setActiveCat(null); setOfflineOnlyFilter(false); },
-                                className: `px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-all ${!activeCat && !offlineOnlyFilter ? 'bg-indigo-100 border-indigo-400 text-indigo-700 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`
+                                className: `px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${!activeCat && !offlineOnlyFilter ? 'bg-indigo-100 border-indigo-400 text-indigo-800 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`
                             }, 'All'),
                             h('button', {
                                 type: 'button',
                                 'aria-pressed': offlineOnlyFilter ? 'true' : 'false',
                                 'data-bl-offline-filter': true,
                                 onClick: () => setOfflineOnlyFilter(v => !v),
-                                className: `px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-all ${offlineOnlyFilter ? 'bg-emerald-100 border-emerald-500 text-emerald-900 shadow-sm' : 'bg-white border-emerald-300 text-emerald-800 hover:bg-emerald-50'}`
+                                className: `px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${offlineOnlyFilter ? 'bg-emerald-100 border-emerald-500 text-emerald-900 shadow-sm' : 'bg-white border-emerald-300 text-emerald-800 hover:bg-emerald-50'}`
                             }, tt('behavior_lens.hub.filter_works_without_ai', 'Works without AI')),
                             categories.map(cat => {
                                 const cleanCatLabel = cat.label.split(' ').slice(1).join(' ');
                                 return h('button', { type: 'button', 'aria-label': cleanCatLabel, 'aria-pressed': activeCat === cat.key,
                                     key: 'chip-' + cat.key,
                                     onClick: () => setActiveCat(activeCat === cat.key ? null : cat.key),
-                                    className: `flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-all ${activeCat === cat.key ? 'bg-indigo-100 border-indigo-400 text-indigo-700 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`
+                                    className: `flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${activeCat === cat.key ? 'bg-indigo-100 border-indigo-400 text-indigo-800 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`
                                 }, h('span', { 'aria-hidden': 'true', className: 'text-sm' }, cat.icon), cleanCatLabel);
-                            })
+                            }),
+                            h('div', { className: 'ms-auto flex items-center gap-1.5' },
+                                h('div', { role: 'group', 'aria-label': 'Tool card view', 'data-bl-card-density': true, className: 'inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5' },
+                                    h('button', {
+                                        type: 'button',
+                                        'aria-pressed': toolCardDensity === 'compact' ? 'true' : 'false',
+                                        onClick: () => setCardDensityPref('compact'),
+                                        className: `px-2.5 py-1 rounded-md text-xs font-bold transition-all ${toolCardDensity === 'compact' ? 'bg-white text-indigo-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`
+                                    }, 'Compact'),
+                                    h('button', {
+                                        type: 'button',
+                                        'aria-pressed': toolCardDensity === 'detailed' ? 'true' : 'false',
+                                        onClick: () => setCardDensityPref('detailed'),
+                                        className: `px-2.5 py-1 rounded-md text-xs font-bold transition-all ${toolCardDensity === 'detailed' ? 'bg-white text-indigo-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`
+                                    }, 'Detailed')
+                                ),
+                                !(searchQuery || activeCat || offlineOnlyFilter) && h('button', {
+                                    type: 'button',
+                                    'data-bl-tools-expand-all': true,
+                                    onClick: toggleAllCategories,
+                                    className: 'px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors'
+                                }, anyCatExpanded ? 'Collapse all' : 'Expand all')
+                            )
                         ),
 
                         // ── Quick Launch Bar (BCBA-priority tools) ──
@@ -35430,85 +35714,19 @@ Use professional language. Refer to "the student" (not the codename).`;
                             )
                         ),
 
-                        // ── Workspace Save/Load (Top) ──
-                        h('div', { className: 'flex flex-wrap items-center gap-2' },
-                            !isParentMode && h('button', { type: 'button', onClick: handleSaveWorkspace,
-                                className: `flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${dataChangedSinceSave ? 'bg-amber-50 border-2 border-amber-600 text-amber-700 hover:bg-amber-100 animate-pulse motion-reduce:animate-none' : 'bg-indigo-50 border border-indigo-600 text-indigo-700 hover:bg-indigo-100'}`
-                            }, dataChangedSinceSave ? '🔴 ' : '💾 ', tt('behavior_lens.hub.download_backup', 'Download backup')),
-                            !isParentMode && h('button', { type: 'button', "aria-label": "Load workspace from file",
-                                onClick: () => fileInputRef.current?.click(),
-                                className: 'flex items-center gap-1.5 px-4 py-2 bg-emerald-50 border border-emerald-600 rounded-xl text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all'
-                            }, '📂 ', tt('behavior_lens.hub.load_workspace', 'Load Workspace')),
-                            h('input', { ref: fileInputRef, type: 'file', accept: '.json', onChange: handleLoadWorkspace, 'aria-label': 'Load BehaviorLens workspace JSON file', className: 'hidden' }),
-                            lastSavedAt && h('span', { className: 'text-xs text-slate-600 italic' }, `Last backup: ${new Date(lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`)
-                        ),
-
-                        h('p', { role: 'status', className: 'text-xs text-slate-700' }, localPersistenceError
-                            ? 'Browser save needs attention. Download a backup to keep a file copy.'
-                            : 'Changes save automatically in this browser. Download a backup to keep a file copy.'),
                         // ── Favorites Bar ──
-                        favTools.length > 0 && h('div', { className: 'bg-gradient-to-r from-yellow-50 to-amber-50 rounded-xl border border-yellow-200 p-3' },
-                            h('div', { className: 'text-xs font-black text-yellow-600 uppercase tracking-wider mb-2' }, '⭐ ', tt('behavior_lens.hub.favorites', 'Favorites')),
+                        favTools.length > 0 && h('div', { className: 'bg-amber-50/70 rounded-xl border border-amber-200 p-3' },
+                            h('div', { className: 'text-xs font-black text-amber-800 uppercase tracking-wider mb-2' }, '⭐ ', tt('behavior_lens.hub.favorites', 'Favorites')),
                             h('div', { className: 'flex flex-wrap gap-2' },
                                 favTools.map(tool => h('button', { type: 'button', "aria-label": 'Open ' + tool.title,
                                     key: 'fav-' + tool.id,
                                     onClick: () => handleToolOpen(tool.id),
-                                    className: `flex items-center gap-1.5 px-3 py-1.5 bg-white rounded-lg border border-yellow-600 text-xs font-bold text-slate-700 hover:bg-yellow-100 transition-all shadow-sm`
+                                    className: `flex items-center gap-1.5 px-3 py-1.5 bg-white rounded-lg border border-amber-300 text-xs font-bold text-slate-800 hover:bg-amber-50 transition-all shadow-sm`
                                 }, h('span', null, tool.icon), tool.title))
                             )
                         ),
 
-                        // ── Student Profile Card ──
-                        !isParentMode && h(StudentProfileEditor, { profile: studentProfile, onChange: setStudentProfile, studentName: selectedStudent, t }),
-
-                        // ── Student Dashboard Card ──
-                        selectedStudent && (abcEntries.length > 0 || observationSessions.length > 0) &&
-                        h('div', { className: 'bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border border-indigo-200 p-4' },
-                            h('div', { className: 'flex items-center justify-between mb-3' },
-                                h('div', { className: 'flex items-center gap-2' },
-                                    h('div', { className: 'w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm font-black' }, selectedStudent.charAt(0).toUpperCase()),
-                                    h('span', { className: 'text-sm font-black text-indigo-800' }, selectedStudent)
-                                ),
-                                h('span', { className: 'text-xs text-indigo-400' }, new Date().toLocaleDateString())
-                            ),
-                            h('div', { className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
-                                h('div', { className: 'bg-white rounded-lg p-2 text-center border border-indigo-100' },
-                                    h('div', { className: 'text-lg font-black text-indigo-600' }, abcEntries.length),
-                                    h('div', { className: 'text-xs text-slate-600 font-bold' }, tt('behavior_lens.hub.abc_entries', 'ABC Entries'))
-                                ),
-                                h('div', { className: 'bg-white rounded-lg p-2 text-center border border-indigo-100' },
-                                    h('div', { className: 'text-lg font-black text-emerald-600' }, observationSessions.length),
-                                    h('div', { className: 'text-xs text-slate-600 font-bold' }, tt('behavior_lens.hub.observations', 'Observations'))
-                                ),
-                                h('div', { className: 'bg-white rounded-lg p-2 text-center border border-indigo-100' },
-                                    h('div', { className: 'text-lg font-black text-amber-600' }, sessionNotes.length),
-                                    h('div', { className: 'text-xs text-slate-600 font-bold' }, tt('behavior_lens.hub.notes', 'Notes'))
-                                ),
-                                h('div', { className: 'bg-white rounded-lg p-2 text-center border border-indigo-100' },
-                                    h('div', { className: 'text-lg font-black text-purple-600' },
-                                        getBehaviorLensWorkspaceRuntime().summarizeIntensity(abcEntries).mean == null ? 'Not rated' : getBehaviorLensWorkspaceRuntime().summarizeIntensity(abcEntries).mean.toFixed(1)
-                                    ),
-                                    h('div', { className: 'text-xs text-slate-600 font-bold' }, tt('behavior_lens.hub.avg_intensity', 'Avg Intensity'))
-                                )
-                            )
-                        ),
-
-                        // ── Mini Heatmap (inline in hub) ──
-                        selectedStudent && abcEntries.length > 0 && h('div', { className: 'bg-white rounded-xl border border-slate-400 p-3' },
-                            h('div', { className: 'flex items-center justify-between mb-2' },
-                                h('div', { className: 'flex items-center gap-2' },
-                                    h('span', { className: 'text-sm' }, '📅'),
-                                    h('span', { className: 'text-xs font-black text-slate-600 uppercase tracking-wider' }, '4-Week Activity')
-                                ),
-                                !isParentMode && h('button', { type: 'button', "aria-label": "View Full",
-                                    onClick: () => handleToolOpen('heatmap'),
-                                    className: 'text-xs text-indigo-500 font-bold hover:text-indigo-700 transition-colors'
-                                }, 'View Full →')
-                            ),
-                            h(BehaviorHeatmap, { abcEntries, mini: true, onOpenTool: isParentMode ? undefined : (toolId) => handleToolOpen(toolId), t, addToast })
-                        ),
-
-                        // ── Categorized Tool Grid (or search/filter results) ──
+                        // ── Categorized Tool Grid (FIRST so tools are immediately visible!) ──
                         (searchQuery || activeCat || offlineOnlyFilter)
                             ? h('div', null,
                                 h('div', { className: 'text-xs font-bold text-slate-600 mb-2' },
@@ -35518,47 +35736,107 @@ Use professional language. Refer to "the student" (not the codename).`;
                                             ? tt('behavior_lens.hub.filter_offline_count', '{n} tools work without AI', { n: filtered.length })
                                             : `${filtered.length} tool${filtered.length !== 1 ? 's' : ''} in ${categories.find(c => c.key === activeCat)?.label || activeCat}${offlineOnlyFilter ? ' · Works without AI' : ''}`
                                 ),
-                                h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-4' }, filtered.map(renderCard))
+                                h('div', { className: isCompact ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5' : 'grid grid-cols-1 md:grid-cols-3 gap-3.5' }, filtered.map(renderCard))
                             )
                             : h('div', { className: 'space-y-3' },
                                 categories.map(cat => {
                                     const catTools = toolsWithCat.filter(t => t.cat === cat.key);
                                     if (catTools.length === 0) return null;
                                     const isOpen = !collapsedCategories[cat.key];
-                                    return h('div', { key: cat.key, className: 'rounded-xl border border-slate-400 bg-white shadow-sm overflow-hidden' },
+                                    return h('div', { key: cat.key, className: 'rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden' },
                                         h('button', { type: 'button', 'aria-label': cat.label, 'aria-expanded': isOpen, 'aria-controls': 'bl-category-' + cat.key,
                                             onClick: () => toggleCat(cat.key),
-                                            className: 'w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-slate-100 transition-all text-start'
+                                            className: 'w-full flex items-center justify-between px-4 py-3 bg-slate-50/80 hover:bg-slate-100 transition-all text-start'
                                         },
                                             h('div', { className: 'flex items-center gap-2' },
                                                 h('span', { className: 'text-lg' }, cat.icon),
-                                                h('span', { className: 'text-sm font-black text-slate-700' }, cat.label),
+                                                h('span', { className: 'text-sm font-black text-slate-800' }, cat.label),
                                                 h('span', { className: 'ms-2 px-2 py-0.5 bg-slate-200 text-slate-800 text-xs font-bold rounded-full' }, catTools.length)
                                             ),
                                             h('span', { className: 'text-slate-600 text-sm transition-transform ' + (isOpen ? 'rotate-180' : '') }, '▾')
                                         ),
-                                        isOpen && h('div', { id: 'bl-category-' + cat.key, className: 'grid grid-cols-1 md:grid-cols-3 gap-3 p-3' },
+                                        isOpen && h('div', { id: 'bl-category-' + cat.key, className: isCompact ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 p-3' : 'grid grid-cols-1 md:grid-cols-3 gap-3 p-3' },
                                             catTools.map(renderCard)
                                         )
                                     );
                                 })
                             ),
 
-                        // ── Workspace Save/Load (Bottom) ──
-                        h('div', { className: 'flex flex-wrap items-center gap-2 pt-2' },
-                            !isParentMode && h('button', { type: 'button', onClick: handleSaveWorkspace,
-                                className: `flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${dataChangedSinceSave ? 'bg-amber-50 border-2 border-amber-600 text-amber-700 hover:bg-amber-100 animate-pulse motion-reduce:animate-none' : 'bg-indigo-50 border border-indigo-600 text-indigo-700 hover:bg-indigo-100'}`
-                            }, dataChangedSinceSave ? '🔴 ' : '💾 ', tt('behavior_lens.hub.download_backup', 'Download backup')),
-                            !isParentMode && h('button', { type: 'button', "aria-label": "Load workspace from file",
-                                onClick: () => fileInputRef.current?.click(),
-                                className: 'flex items-center gap-1.5 px-4 py-2 bg-emerald-50 border border-emerald-600 rounded-xl text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all'
-                            }, '📂 ', tt('behavior_lens.hub.load_workspace', 'Load Workspace')),
-                            !isParentMode && h('button', { type: 'button', onClick: importOtherToolReferences,
-                                className: 'flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition-all'
-                            }, 'Import other-tool references'),
-                            h('input', { ref: fileInputRef, type: 'file', accept: '.json', onChange: handleLoadWorkspace, 'aria-label': 'Load BehaviorLens workspace JSON file', className: 'hidden' }),
-                            h('input', { ref: compareFileInputRef, type: 'file', accept: '.json', multiple: true, onChange: handleLoadComparisonFiles, 'aria-label': 'Load BehaviorLens workspaces for comparison', className: 'hidden' }),
-                            lastSavedAt && h('span', { className: 'text-xs text-slate-600 italic' }, `Last backup: ${new Date(lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`)
+                        // ── Secondary Workspace Snapshot, Profile & Backups (kept below tools to keep catalog clean) ──
+                        h('details', { className: 'rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-3', 'data-bl-tools-workspace-extras': true },
+                            h('summary', { className: 'min-h-10 py-1 text-xs font-black uppercase tracking-wider text-slate-700 cursor-pointer select-none' },
+                                '📂 Student Profile, 4-Week Activity & Workspace Backups'
+                            ),
+                            h('div', { className: 'pt-3 space-y-4' },
+                                // Student Profile Card
+                                !isParentMode && h(StudentProfileEditor, { profile: studentProfile, onChange: setStudentProfile, studentName: selectedStudent, t }),
+                                // Student Dashboard Card
+                                selectedStudent && (abcEntries.length > 0 || observationSessions.length > 0) &&
+                                h('div', { className: 'bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border border-indigo-200 p-4' },
+                                    h('div', { className: 'flex items-center justify-between mb-3' },
+                                        h('div', { className: 'flex items-center gap-2' },
+                                            h('div', { className: 'w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm font-black' }, selectedStudent.charAt(0).toUpperCase()),
+                                            h('span', { className: 'text-sm font-black text-indigo-800' }, selectedStudent)
+                                        ),
+                                        h('span', { className: 'text-xs text-indigo-400' }, new Date().toLocaleDateString())
+                                    ),
+                                    h('div', { className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
+                                        h('div', { className: 'bg-white rounded-lg p-2 text-center border border-indigo-100' },
+                                            h('div', { className: 'text-lg font-black text-indigo-600' }, abcEntries.length),
+                                            h('div', { className: 'text-xs text-slate-600 font-bold' }, tt('behavior_lens.hub.abc_entries', 'ABC Entries'))
+                                        ),
+                                        h('div', { className: 'bg-white rounded-lg p-2 text-center border border-indigo-100' },
+                                            h('div', { className: 'text-lg font-black text-emerald-600' }, observationSessions.length),
+                                            h('div', { className: 'text-xs text-slate-600 font-bold' }, tt('behavior_lens.hub.observations', 'Observations'))
+                                        ),
+                                        h('div', { className: 'bg-white rounded-lg p-2 text-center border border-indigo-100' },
+                                            h('div', { className: 'text-lg font-black text-amber-600' }, sessionNotes.length),
+                                            h('div', { className: 'text-xs text-slate-600 font-bold' }, tt('behavior_lens.hub.notes', 'Notes'))
+                                        ),
+                                        h('div', { className: 'bg-white rounded-lg p-2 text-center border border-indigo-100' },
+                                            h('div', { className: 'text-lg font-black text-purple-600' },
+                                                getBehaviorLensWorkspaceRuntime().summarizeIntensity(abcEntries).mean == null ? 'Not rated' : getBehaviorLensWorkspaceRuntime().summarizeIntensity(abcEntries).mean.toFixed(1)
+                                            ),
+                                            h('div', { className: 'text-xs text-slate-600 font-bold' }, tt('behavior_lens.hub.avg_intensity', 'Avg Intensity'))
+                                        )
+                                    )
+                                ),
+                                // Mini Heatmap
+                                selectedStudent && abcEntries.length > 0 && h('div', { className: 'bg-white rounded-xl border border-slate-300 p-3' },
+                                    h('div', { className: 'flex items-center justify-between mb-2' },
+                                        h('div', { className: 'flex items-center gap-2' },
+                                            h('span', { className: 'text-sm' }, '📅'),
+                                            h('span', { className: 'text-xs font-black text-slate-600 uppercase tracking-wider' }, '4-Week Activity')
+                                        ),
+                                        !isParentMode && h('button', { type: 'button', "aria-label": "View Full",
+                                            onClick: () => handleToolOpen('heatmap'),
+                                            className: 'text-xs text-indigo-600 font-bold hover:text-indigo-800 transition-colors'
+                                        }, 'View Full →')
+                                    ),
+                                    h(BehaviorHeatmap, { abcEntries, mini: true, onOpenTool: isParentMode ? undefined : (toolId) => handleToolOpen(toolId), t, addToast })
+                                ),
+                                // Single Consolidated Workspace Backup / Load Controls
+                                h('div', { className: 'space-y-2' },
+                                    h('p', { role: 'status', className: 'text-xs text-slate-700' }, localPersistenceError
+                                        ? 'Browser save needs attention. Download a backup to keep a file copy.'
+                                        : 'Changes save automatically in this browser. Download a backup to keep a file copy.'),
+                                    h('div', { className: 'flex flex-wrap items-center gap-2' },
+                                        !isParentMode && h('button', { type: 'button', onClick: handleSaveWorkspace,
+                                            className: `flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${dataChangedSinceSave ? 'bg-amber-50 border-2 border-amber-600 text-amber-700 hover:bg-amber-100 animate-pulse motion-reduce:animate-none' : 'bg-indigo-50 border border-indigo-600 text-indigo-700 hover:bg-indigo-100'}`
+                                        }, dataChangedSinceSave ? '🔴 ' : '💾 ', tt('behavior_lens.hub.download_backup', 'Download backup')),
+                                        !isParentMode && h('button', { type: 'button', "aria-label": "Load workspace from file",
+                                            onClick: () => fileInputRef.current?.click(),
+                                            className: 'flex items-center gap-1.5 px-4 py-2 bg-emerald-50 border border-emerald-600 rounded-xl text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-all'
+                                        }, '📂 ', tt('behavior_lens.hub.load_workspace', 'Load Workspace')),
+                                        !isParentMode && h('button', { type: 'button', onClick: importOtherToolReferences,
+                                            className: 'flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition-all'
+                                        }, 'Import other-tool references'),
+                                        h('input', { ref: fileInputRef, type: 'file', accept: '.json', onChange: handleLoadWorkspace, 'aria-label': 'Load BehaviorLens workspace JSON file', className: 'hidden' }),
+                                        h('input', { ref: compareFileInputRef, type: 'file', accept: '.json', multiple: true, onChange: handleLoadComparisonFiles, 'aria-label': 'Load BehaviorLens workspaces for comparison', className: 'hidden' }),
+                                        lastSavedAt && h('span', { className: 'text-xs text-slate-600 italic' }, `Last backup: ${new Date(lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`)
+                                    )
+                                )
+                            )
                         )
                     );
                 })(),
@@ -35765,7 +36043,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                         onClick: () => { setQuickJumpQuery(''); setQuickJumpIndex(0); setShowQuickJump(true); },
                         className: 'shrink-0 ms-auto min-h-10 px-3 py-1.5 rounded-full border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 transition-colors flex items-center gap-1.5',
                         title: tt('behavior_lens.quick_jump.title_hint', 'Jump to any tool (Ctrl+K)')
-                    }, '🔍 ', h('span', { className: 'hidden sm:inline' }, tt('behavior_lens.quick_jump.button', 'Jump')), h('kbd', { className: 'hidden md:inline-block px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-mono text-slate-600' }, 'Ctrl+K')),
+                    }, '🔍 ', h('span', { className: 'hidden sm:inline' }, tt('behavior_lens.quick_jump.button', 'Jump')), h('kbd', { className: 'hidden md:inline-block px-1.5 py-0.5 rounded bg-white border border-slate-300 text-xs font-mono text-slate-600' }, 'Ctrl+K')),
                     h('button', { type: 'button', ref: behaviorLensCloseRef, 'aria-label': tt('behavior_lens.header.close_aria', 'Close BehaviorLens'), onClick: onClose,
                         className: 'shrink-0 min-w-11 min-h-11 p-2 rounded-full text-slate-600 hover:bg-slate-100 transition-colors' }, h(X, { size: 24, 'aria-hidden': 'true' })),
                     h('div', { className: 'w-full flex flex-wrap items-center gap-2' },
@@ -35941,7 +36219,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                         selectedStudent && h('div', { className: 'flex flex-wrap items-center gap-2 min-w-0' },
                             !isParentMode && switchableNames.length > 1
                                 ? h('div', { className: 'flex items-center gap-1.5' },
-                                    h('label', { htmlFor: 'bl-inpanel-student-switch', className: 'text-[11px] font-bold uppercase tracking-wide text-slate-600 shrink-0' }, 'Student:'),
+                                    h('label', { htmlFor: 'bl-inpanel-student-switch', className: 'text-xs font-bold uppercase tracking-wide text-slate-600 shrink-0' }, 'Student:'),
                                     h('select', {
                                         id: 'bl-inpanel-student-switch',
                                         'aria-label': tt('behavior_lens.header.switch_active_student_aria', 'Switch active student'),
@@ -35951,8 +36229,8 @@ Use professional language. Refer to "the student" (not the codename).`;
                                     }, switchableNames.map(name => h('option', { key: name, value: name }, name)))
                                 )
                                 : h('span', { className: 'inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-900' }, '👤 ', selectedStudent),
-                            activePrivateLabel && h('span', { className: 'rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-800' }, activePrivateLabel),
-                            h('span', { className: 'text-[11px] font-semibold text-slate-600 hidden md:inline' }, `${abcEntries.length} ABC · ${observationSessions.length} timed`),
+                            activePrivateLabel && h('span', { className: 'rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-xs font-bold text-indigo-800' }, activePrivateLabel),
+                            h('span', { className: 'text-xs font-semibold text-slate-600 hidden md:inline' }, `${abcEntries.length} ABC · ${observationSessions.length} timed`),
                             !isParentMode && h('button', {
                                 type: 'button',
                                 'data-bl-global-quick-abc-trigger': true,
@@ -35966,7 +36244,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                             'data-bl-recent-bar': true,
                             'aria-label': tt('behavior_lens.header.recent_favorite_tools_aria', 'Recent and favorite BehaviorLens tools')
                         },
-                            h('span', { className: 'text-[11px] font-bold text-slate-600 uppercase tracking-wide shrink-0 me-1' }, 'Switch:'),
+                            h('span', { className: 'text-xs font-bold text-slate-600 uppercase tracking-wide shrink-0 me-1' }, 'Switch:'),
                             quickTools.map(tool => h('button', {
                                 key: tool.id,
                                 type: 'button',
@@ -36120,7 +36398,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                             }, 'Esc')
                         ),
                         h('div', { className: 'max-h-[55vh] overflow-y-auto p-2 space-y-1', role: 'listbox', 'aria-label': tt('behavior_lens.quick_jump.matching_tools_aria', 'Matching BehaviorLens tools') },
-                            !q && h('div', { className: 'px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-500' },
+                            !q && h('div', { className: 'px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-slate-600' },
                                 recentToolIds.length > 0 ? 'Quick Actions, Recent & Students' : 'Quick Actions & Launch'
                             ),
                             ranked.length === 0
@@ -36144,21 +36422,21 @@ Use professional language. Refer to "the student" (not the codename).`;
                                             h('div', { className: 'min-w-0' },
                                                 h('div', { className: 'text-sm font-bold truncate' }, item.title, isFav && h('span', { className: 'ms-1.5 text-amber-600', 'aria-label': tt('behavior_lens.quick_jump.favorite_aria', 'Favorite') }, '★')),
                                                 (item.plain || item.desc) && h('div', { className: 'text-xs text-slate-600 truncate' }, item.plain || item.desc),
-                                                prereq && h('div', { className: 'text-[11px] font-bold text-amber-800 truncate' }, prereq)
+                                                prereq && h('div', { className: 'text-xs font-bold text-amber-800 truncate' }, prereq)
                                             )
                                         ),
                                         h('div', { className: 'flex items-center gap-1.5 shrink-0' },
-                                            item.stage && h('span', { className: 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200' }, item.stage),
+                                            item.stage && h('span', { className: 'px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200' }, item.stage),
                                             item.kind === 'tool' && h('span', {
-                                                className: `px-2 py-0.5 rounded-full text-[10px] font-bold ${item.aiMode === 'ai-only' ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800'}`
+                                                className: `px-2 py-0.5 rounded-full text-xs font-bold ${item.aiMode === 'ai-only' ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800'}`
                                             }, item.aiMode === 'ai-only' ? 'AI' : 'Offline')
                                         )
                                     );
                                 })
                         ),
-                        h('div', { className: 'flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2 text-[11px] text-slate-600' },
+                        h('div', { className: 'flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-600' },
                             h('span', null, '↑↓ Move · Enter Open · Esc Close'),
-                            !isParentMode && h('span', null, 'Tip: ', h('kbd', { className: 'px-1 py-0.5 rounded border border-slate-300 bg-white font-mono text-[10px]' }, 'Ctrl+Shift+L'), ' opens Quick ABC anywhere')
+                            !isParentMode && h('span', null, 'Tip: ', h('kbd', { className: 'px-1 py-0.5 rounded border border-slate-300 bg-white font-mono text-xs' }, 'Ctrl+Shift+L'), ' opens Quick ABC anywhere')
                         )
                     )
                 );
@@ -36300,6 +36578,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                     targetBehaviors,
                     aiAnalysis: currentAnalysis,
                     t,
+                    addToast,
                     onOpenAlloSheetReview: openAlloSheetHandoffReview
                 }),
                 activePanel === 'record' && h(RecordReview, {
@@ -36445,14 +36724,14 @@ Use professional language. Refer to "the student" (not the codename).`;
                     t,
                     addToast
                 }),
-                activePanel === 'counseling' && h(CounselingSimulation, {
+                activePanel === 'counseling' && h(BehaviorLensLearningSlot, { slotName: 'CounselingSimulation', slotProps: {
                     studentName: selectedStudent,
                     abcEntries,
                     aiAnalysis: currentAnalysis,
                     callGemini: callGeminiWithContext,
                     t,
                     addToast
-                }),
+                } }),
                 activePanel === 'snapshot' && h(SnapshotExchange, {
                     studentName: selectedStudent,
                     studentKey,
@@ -36640,6 +36919,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                 }),
                 activePanel === 'replacebehavior' && h(ReplacementBehaviorPlanner, {
                     abcEntries,
+                    studentName: selectedStudent,
                     callGemini: callGeminiWithContext,
                     t,
                     addToast
@@ -36866,7 +37146,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                     aiAnalysis, targetBehaviors, studentProfile, selectedStudent,
                     callGemini: callGeminiWithContext, addToast, t
                 }),
-                activePanel === 'practicum' && h(VirtualPracticum, { t, addToast, callGemini: callGeminiWithContext }),
+                activePanel === 'practicum' && h(BehaviorLensLearningSlot, { slotName: 'VirtualPracticum', slotProps: { t, addToast, callGemini: callGeminiWithContext } }),
                 activePanel === 'skilltracker' && h(SkillTracker, {
                     t, addToast,
                     onOpenTool: launchHubTool
@@ -38374,7 +38654,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                     activePanel === 'skilltracker' && h(SkillTracker, { t, addToast, onOpenTool: openPracticePanel, ephemeralOnly: true }),
                     activePanel === 'abaquiz' && h(BehaviorLensLearningSlot, { slotName: 'ABAQuiz', slotProps: { t, addToast } }),
                     activePanel === 'functionquiz' && h(BehaviorLensLearningSlot, { slotName: 'FunctionQuiz', slotProps: { t, addToast } }),
-                    activePanel === 'practicum' && h(VirtualPracticum, { t, addToast, callGemini: null }),
+                    activePanel === 'practicum' && h(BehaviorLensLearningSlot, { slotName: 'VirtualPracticum', slotProps: { t, addToast, callGemini: null } }),
                     activePanel === 'casestudy' && h(BehaviorLensLearningSlot, { slotName: 'CaseStudyEngine', slotProps: { callGemini: null, t, addToast } }),
                     activePanel === 'opdef' && h(OperationalDefinitionBuilder, {
                         studentName: practiceCaseName,
@@ -38460,6 +38740,7 @@ Use professional language. Refer to "the student" (not the codename).`;
         return h(api.Boundary, {
             React,
             feature: 'behavior-lens',
+            setupDialog: true,
             onClose: props.onClose,
             practiceDoor: {
                 title: tt('behavior_lens.practice.door_title', 'Just learning or practicing?'),
@@ -38486,7 +38767,10 @@ Use professional language. Refer to "the student" (not the codename).`;
         CASE_STUDY_PHASES,
         CASE_TEMPLATES,
         parseCaseStudyScore,
-        caseStudyTotals
+        caseStudyTotals,
+        aiConfidenceBucket,
+        aiScore10,
+        practicumKeyProblem
     });
     window.AlloModules.BehaviorLens = BehaviorLensProtectedBoundary;
     window.AlloModules.BehaviorLensLearnPractice = BehaviorLensLearnPractice;

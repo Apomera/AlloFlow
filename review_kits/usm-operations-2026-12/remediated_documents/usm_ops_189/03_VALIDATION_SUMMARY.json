@@ -1,0 +1,57 @@
+{
+  "id": "usm_ops_189",
+  "folder": "usm_ops_189",
+  "title": "NEASC/CIHE Visiting Evaluation Team Report for the University of Southern Maine (April 10 to 13, 2011)",
+  "shortTitle": "NEASC 2011 Evaluation Team Report (41 pp.)",
+  "office": "USM Institutional Accreditation (NECHE/NEASC)",
+  "pages": 41,
+  "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NEHCE_NEASC_evaluation_report_final_2011.pdf",
+  "sourceLabel": "NEASC 2011 Evaluation Team Report for USM (PDF, 41 Pages)",
+  "generatedAt": "2026-12-27T03:51:04.037Z",
+  "baseline": {
+    "bytes": 256307,
+    "compliant": false,
+    "failedRules": 8,
+    "failedChecks": 16,
+    "passedRules": 1719,
+    "passedChecks": 97964
+  },
+  "remediated": {
+    "htmlBytes": 144744,
+    "pdfBytes": 469554,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 95731,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 18,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 18,
+      "violationIds": [],
+      "overflowPx": 0
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true,
+  "fullVerbatimEdition": true
+}

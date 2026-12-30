@@ -53,6 +53,13 @@
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  #spotlight-message-panel,
+  [data-spotlight-glow-ring="true"],
+  div.fixed:has(> #spotlight-message-panel) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #spotlight-message-panel,
   #spotlight-message-panel[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -274,12 +281,73 @@ function SpotlightTourView(props) {
   var panelRef = React.useRef(null);
   var closeButtonRef = React.useRef(null);
   var playAloudRef = React.useRef(null);
+  var _isSpotlightRtl = function (node) {
+    try {
+      if (node && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+        if (window.getComputedStyle(node).direction === 'rtl') return true;
+      }
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.dir === 'rtl' || document.body && document.body.dir === 'rtl') return true;
+      }
+    } catch (_) {}
+    return false;
+  };
+  var _handleSpotlightGroupKeyDown = function (e) {
+    if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    var key = e.key;
+    if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+    var container = e.currentTarget;
+    var items = Array.from(container.querySelectorAll('button:not([disabled])')).filter(function (el) {
+      return !el.closest('[hidden], [inert], [aria-hidden="true"]');
+    });
+    if (items.length < 2) return;
+    var idx = items.indexOf(e.target && typeof e.target.closest === 'function' ? e.target.closest('button') : null);
+    if (idx < 0) return;
+    var rtl = _isSpotlightRtl(container);
+    var nextKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+    var prevKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+    var nextIdx = idx;
+    if (key === nextKey) nextIdx = (idx + 1) % items.length;else if (key === prevKey) nextIdx = (idx - 1 + items.length) % items.length;else if (key === 'Home') nextIdx = 0;else if (key === 'End') nextIdx = items.length - 1;else return;
+    e.preventDefault();
+    try {
+      items[nextIdx].focus();
+    } catch (_) {}
+  };
+  var _collapseSpotlightDetailsIfOpen = function () {
+    var root = panelRef.current;
+    if (!root) return false;
+    var activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+    if (activeEl && activeEl.tagName === 'SELECT') {
+      try {
+        if (typeof activeEl.matches === 'function' && activeEl.matches(':open')) return true;
+      } catch (_) {}
+    }
+    var openList = Array.from(root.querySelectorAll('details[open]'));
+    if (!openList.length) return false;
+    var targetDet = activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]') || openList[openList.length - 1];
+    if (targetDet && root.contains(targetDet)) {
+      targetDet.open = false;
+      var sum = targetDet.querySelector(':scope > summary') || targetDet.querySelector('summary');
+      if (sum && typeof sum.focus === 'function') {
+        try {
+          sum.focus();
+        } catch (_) {}
+      }
+      return true;
+    }
+    return false;
+  };
   React.useEffect(function () {
     if (typeof document === 'undefined') return undefined;
     var onDocumentKeyDown = function (e) {
       if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
       if (e.defaultPrevented || e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (_collapseSpotlightDetailsIfOpen()) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         dismissSpotlight();
@@ -701,7 +769,7 @@ function SpotlightTourView(props) {
     id: "allo-spotlight-tour-a11y-css"
   }, SPOTLIGHT_TOUR_ANIMATION_CSS), /*#__PURE__*/React.createElement("div", {
     "data-help-ignore": "true",
-    className: "fixed inset-0 z-[10998] pointer-events-none bg-black/5",
+    className: "no-print print:hidden fixed inset-0 z-[10998] pointer-events-none bg-black/5",
     role: "presentation",
     "aria-hidden": "true",
     onPointerDown: e => e.stopPropagation(),
@@ -739,7 +807,7 @@ function SpotlightTourView(props) {
       if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         e.stopPropagation();
-        dismissSpotlight();
+        if (!_collapseSpotlightDetailsIfOpen()) dismissSpotlight();
       }
     },
     className: `p-6 rounded-2xl relative overflow-visible group transition-all duration-300 motion-reduce:transition-none ${isContrast ? 'bg-black border-4 border-yellow-400 text-yellow-300' : isDark ? 'bg-slate-900/95 backdrop-blur-2xl shadow-[0_0_40px_rgba(139,92,246,0.3)] border border-white/10 ring-1 ring-white/20 text-slate-100' : 'bg-white backdrop-blur-xl shadow-2xl border-2 border-indigo-200 text-slate-900'}`,
@@ -773,7 +841,9 @@ function SpotlightTourView(props) {
     size: 18,
     className: isContrast ? 'text-black' : 'text-white fill-white/20'
   })), _msgTitle || _helpTitleFallback), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1 shrink-0"
+    className: "flex items-center gap-1 shrink-0",
+    "data-spotlight-actions": "true",
+    onKeyDown: _handleSpotlightGroupKeyDown
   }, rsReady && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-help-ignore": "true",
@@ -839,7 +909,7 @@ function SpotlightTourView(props) {
   })))), /*#__PURE__*/React.createElement("div", {
     id: "spotlight-message-body",
     "data-help-key": "spotlight_tour_body",
-    className: `text-sm leading-relaxed space-y-3 relative z-10 max-h-[60vh] overflow-y-auto pr-2 ${isDark ? 'text-slate-200 custom-scrollbar-dark' : isContrast ? 'text-yellow-200' : 'text-slate-700'}`
+    className: `text-sm leading-relaxed space-y-3 relative z-10 max-h-[60vh] overflow-y-auto pe-2 ${isDark ? 'text-slate-200 custom-scrollbar-dark' : isContrast ? 'text-yellow-200' : 'text-slate-700'}`
   }, _msgText.split(/\r?\n/).map((line, i) => {
     const cleanLine = line.trim();
     if (!cleanLine) return /*#__PURE__*/React.createElement("div", {
@@ -910,7 +980,8 @@ function SpotlightTourView(props) {
     },
     className: `min-h-11 inline-flex items-center gap-1 rounded-full border px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${isContrast ? 'border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300' : isDark ? 'border-indigo-400/60 bg-indigo-950/80 text-indigo-200 hover:bg-indigo-900 hover:text-white focus-visible:ring-white' : 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 hover:text-indigo-950 focus-visible:ring-indigo-700'}`
   }, /*#__PURE__*/React.createElement("span", null, _label('tour.view_in_guided_tour', 'View in Guided Tour')), /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true"
+    "aria-hidden": "true",
+    className: "inline-block rtl:rotate-180"
   }, "→")), /*#__PURE__*/React.createElement("span", {
     role: "status",
     "aria-live": "polite",
@@ -921,7 +992,7 @@ function SpotlightTourView(props) {
     "aria-hidden": "true",
     className: `w-1.5 h-1.5 rounded-full ${ttsState === 'playing' ? 'bg-amber-400 animate-pulse motion-reduce:animate-none' : 'bg-indigo-400'}`
   }), /*#__PURE__*/React.createElement("span", null, _ttsStatusText)) : null), /*#__PURE__*/React.createElement("span", {
-    className: `ml-auto inline-flex items-center gap-1.5 shrink-0 ${isContrast ? 'text-yellow-300' : isDark ? 'text-slate-300' : 'text-slate-600'}`
+    className: `ms-auto inline-flex items-center gap-1.5 shrink-0 ${isContrast ? 'text-yellow-300' : isDark ? 'text-slate-300' : 'text-slate-600'}`
   }, canReadAloud && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("kbd", {
     className: `px-1.5 py-0.5 rounded border text-xs font-mono ${isContrast ? 'bg-black border-yellow-400 text-yellow-300' : isDark ? 'bg-white/10 border-white/20 text-slate-100' : 'bg-slate-100 border-slate-300 text-slate-800'}`
   }, "R"), /*#__PURE__*/React.createElement("span", null, _label('tour.shortcut_read', 'read'), " ·")), /*#__PURE__*/React.createElement("kbd", {
@@ -951,7 +1022,7 @@ function SpotlightTourView(props) {
     d: "M12 21l-12-18h24z"
   })))), _helpBeam && /*#__PURE__*/React.createElement("svg", {
     "data-spotlight-help-beam": "true",
-    className: "fixed inset-0 pointer-events-none",
+    className: "no-print print:hidden fixed inset-0 pointer-events-none",
     style: {
       overflow: 'visible',
       zIndex: 11050
@@ -1503,11 +1574,44 @@ function HelpModeBanner({
   setRunTour,
   onExit
 }) {
+  const handleBannerKeyDown = e => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape' && !e.shiftKey) {
+      if (typeof onExit === 'function') {
+        e.preventDefault();
+        e.stopPropagation();
+        onExit();
+      }
+      return;
+    }
+  };
+  const handleBannerActionsKeyDown = e => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    const key = e.key;
+    if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+    const items = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+    if (items.length < 2) return;
+    const idx = items.indexOf(e.target?.closest?.('button'));
+    if (idx < 0) return;
+    let isRtl = false;
+    try {
+      isRtl = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(e.currentTarget).direction === 'rtl' || typeof document !== 'undefined' && (document.documentElement?.dir === 'rtl' || document.body?.dir === 'rtl');
+    } catch (_) {}
+    const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    let nextIdx = idx;
+    if (key === nextKey) nextIdx = (idx + 1) % items.length;else if (key === prevKey) nextIdx = (idx - 1 + items.length) % items.length;else if (key === 'Home') nextIdx = 0;else if (key === 'End') nextIdx = items.length - 1;else return;
+    e.preventDefault();
+    try {
+      items[nextIdx].focus();
+    } catch (_) {}
+  };
   return /*#__PURE__*/React.createElement("div", {
     role: "region",
     "aria-label": t('help_mode.active_banner_aria') || 'Help Mode active',
     "data-help-mode-banner": "true",
     "data-help-ignore": "true",
+    onKeyDown: handleBannerKeyDown,
     style: {
       zIndex: 11045
     },
@@ -1523,9 +1627,11 @@ function HelpModeBanner({
     className: "inline-flex items-center gap-1.5"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true",
-    className: `inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-black ${theme === 'contrast' ? 'bg-yellow-400 text-black' : 'bg-amber-400 text-slate-950'}`
+    className: `inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-black ${theme === 'contrast' ? 'bg-yellow-400 text-black' : 'bg-amber-400 text-slate-950'}`
   }, "?"), /*#__PURE__*/React.createElement("span", null, t('help_mode.banner_text') || 'Help Mode — click any control to see what it does')), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1.5"
+    className: "flex items-center gap-1.5",
+    "data-help-banner-actions": "true",
+    onKeyDown: handleBannerActionsKeyDown
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-help-ignore": "true",
@@ -1566,7 +1672,7 @@ function HelpModeBanner({
       }
       setRunTour(true);
     },
-    className: `min-h-9 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 ${theme === 'contrast' ? 'border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300' : theme === 'dark' ? 'border-indigo-400 bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:ring-indigo-300' : 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800 focus-visible:ring-indigo-700'}`
+    className: `min-h-11 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${theme === 'contrast' ? 'border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300' : theme === 'dark' ? 'border-indigo-400 bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:ring-indigo-300' : 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800 focus-visible:ring-indigo-700'}`
   }, (isTeacherMode || isIndependentMode) && tourResumeStep > 0 ? t('tour.resume_tour_step', {
     step: tourResumeStep + 1
   }) || `Resume Tour (${tourResumeStep + 1})` : t('tour.start_tour') || 'Start Tour'), /*#__PURE__*/React.createElement("button", {
@@ -1574,7 +1680,7 @@ function HelpModeBanner({
     "data-help-ignore": "true",
     "data-help-banner-exit": "true",
     onClick: onExit,
-    className: `min-h-9 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300' : theme === 'dark' ? 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700 focus-visible:ring-white' : 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200 focus-visible:ring-indigo-700'}`
+    className: `min-h-11 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300' : theme === 'dark' ? 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700 focus-visible:ring-white' : 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200 focus-visible:ring-indigo-700'}`
   }, t('help_mode.exit_esc') || 'Exit (Esc)'))));
 }
 window.AlloModules.TourRuntime = {

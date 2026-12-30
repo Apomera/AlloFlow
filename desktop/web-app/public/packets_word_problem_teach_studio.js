@@ -5,6 +5,8 @@
 // standard alloflow-packet-result/1 CSV (activity: math_studio_worksheet), and zero-script printable SVG bar-model worksheet.
 (function (root) {
   'use strict';
+  var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
+  var mathDI = (root && root.AlloPacketMathInstruction) || (typeof require === 'function' ? require('./packets_math_instruction.js') : null);
 
   var FIRMUP_KIND = 'alloflow-wordprob-firmup/1';
   var STORE_KEY = 'alloflow-wordprob-teach-firmup/1';
@@ -13,12 +15,47 @@
   var MAX_PROBLEMS = 16;
   var MAX_RECHECKS = 2;
   var SVG_NS = 'http://www.w3.org/2000/svg';
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7'
+  };
+
+  function isCvdActive(doc, opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+
+  function prefersReducedMotion(win) {
+    try {
+      return !!(win && typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(win, node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion(win) ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
 
   var SCHEMA_INFO = {
     total: { label: 'Total (Part + Part = Whole)', cue: 'Two or more parts combine to make one total whole.' },
     compare: { label: 'Compare (Big − Small = Difference)', cue: 'Two quantities are compared side by side to find how many more or fewer.' },
     change: { label: 'Change (Start ± Change = End)', cue: 'One starting amount increases or decreases to reach an ending amount.' },
-    groups: { label: 'Equal Groups (Groups × Each = Total)', cue: 'Equal-sized groups repeat to build a total amount.' }
+    groups: { label: 'Equal Groups (Groups × Each = Total)', cue: 'Equal-sized groups repeat to build a total, or a total splits into equal groups.' },
+    mult_compare: { label: 'Multiplicative Compare (Base × Times = Scaled)', cue: 'One quantity is a number of times as many as a base amount.' },
+    two_step: { label: 'Two-Step Chained Schema (Step 1 → Step 2)', cue: 'Solve the first hidden step and carry that result into the second bar model.' },
+    ratio: { label: 'Ratio & Double Number Line (Scale Both Quantities)', cue: 'Align both quantities at 0 and multiply or divide BOTH number lines by the same scale factor.' }
   };
 
   var PRESETS = [
@@ -54,87 +91,183 @@
     }
   ];
 
-  function todayIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-
-  function localIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return todayIso(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
-  }
-
-  function cleanStr(v, max) {
-    return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 280);
-  }
-
-  function escHtml(v) {
-    return String(v == null ? '' : v)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
-  function safeParseJson(raw) {
-    try {
-      return JSON.parse(String(raw || ''), function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
-    } catch (_) {
-      return null;
+  var EXTENDED_PRESETS = [
+    {
+      id: 'keyword_traps_unknowns',
+      title: 'Extended: Start-Unknown & Keyword-Trap Schemas',
+      entries: [
+        { schema: 'change', unknownSlot: 'start', story: 'Some clay blocks sat on the art table. Students used 6 blocks and 14 blocks were left. How many blocks were there at the start?', a: 'Start: ?', b: '− 6 used', unknown: 'End: 14', equation: '? − 6 = 14 → 14 + 6 = 20', answer: '20 blocks' },
+        { schema: 'compare', unknownSlot: 'big', story: 'Maya has 12 stickers. Maya has 5 fewer stickers than Nora. How many stickers does Nora have?', a: 'Nora: ?', b: 'Maya: 12', unknown: '5 more', equation: '12 + 5 = 17', answer: '17 stickers' },
+        { schema: 'compare', unknownSlot: 'small', story: 'Maya walked 20 laps. Maya walked 4 more laps than Leo. How many laps did Leo walk?', a: 'Maya: 20', b: '4 more', unknown: 'Leo laps', equation: '20 − 4 = 16', answer: '16 laps' },
+        { schema: 'total', unknownSlot: 'a', story: 'A jar holds 19 marbles in all. Eight marbles are green and the rest are blue. How many marbles are blue?', a: '? blue', b: '8 green', unknown: 'Total: 19', equation: '19 − 8 = 11', answer: '11 blue marbles' }
+      ]
+    },
+    {
+      id: 'mult_compare_division',
+      title: 'Extended: Multiplicative Compare & Partitive / Quotitive Division',
+      entries: [
+        { schema: 'mult_compare', unknownSlot: 'scaled', story: 'Sam built 6 paper cranes. Priya built 3 times as many paper cranes as Sam. How many paper cranes did Priya build?', a: 'Sam: 6', b: '3 times as many', unknown: 'Priya cranes', equation: '3 × 6 = 18', answer: '18 paper cranes' },
+        { schema: 'mult_compare', unknownSlot: 'base', story: 'A giraffe is 20 feet tall, which is 4 times as tall as a pony. How tall is the pony?', a: 'Pony: ?', b: '4 times as tall', unknown: 'Giraffe: 20 ft', equation: '20 ÷ 4 = 5', answer: '5 feet' },
+        { schema: 'groups', unknownSlot: 'each', story: 'Twenty-four markers are shared equally among 4 art tables. How many markers does each table get?', a: '4', b: '? markers each', unknown: 'Total: 24', equation: '24 ÷ 4 = 6', answer: '6 markers' },
+        { schema: 'groups', unknownSlot: 'groups', story: 'A coach has 30 tennis balls and packs 6 balls into each tube. How many tubes can the coach fill?', a: '? tubes', b: '6 balls each', unknown: 'Total: 30', equation: '30 ÷ 6 = 5', answer: '5 tubes' }
+      ]
+    },
+    {
+      id: 'two_step_extra_info',
+      title: 'Extended: 2-Step Chained Bars & Extraneous Details',
+      entries: [
+        { schema: 'two_step', story: 'Ms. Lin bought 4 packs of 6 pencils and found 5 loose pencils in her desk. How many pencils does she have in all?', a: 'Step 1: 4 × 6', b: 'Step 2: + 5 loose', unknown: 'Total pencils', equation: '(4 × 6) + 5 = 29', answer: '29 pencils' },
+        { schema: 'two_step', story: 'A baker made 30 rolls, gave 6 rolls to volunteers, and packed the rest equally into 4 bags. How many rolls are in each bag?', a: 'Step 1: 30 − 6', b: 'Step 2: ÷ 4 bags', unknown: 'Rolls per bag', equation: '(30 − 6) ÷ 4 = 6', answer: '6 rolls' },
+        { schema: 'total', story: 'Nine students played soccer and 7 students played tag. [extra: Recess ended at 12:30 PM.] How many students played those two games?', a: '9 soccer', b: '7 tag', unknown: 'Total students', equation: '9 + 7 = 16', answer: '16 students', extra: 'Recess ended at 12:30 PM.' },
+        { schema: 'compare', story: 'A red kite flew 45 feet high and a blue kite flew 28 feet high. [extra: Both kites have 3 bows on their tails.] How much higher did the red kite fly?', a: 'Red: 45 ft', b: 'Blue: 28 ft', unknown: 'Difference', equation: '45 − 28 = 17', answer: '17 feet higher', extra: 'Both kites have 3 bows on their tails.' }
+      ]
+    },
+    {
+      id: 'ratio_double_number_line',
+      title: 'Extended: Ratios, Unit Rates & Double Number Lines (Grades 6–7)',
+      entries: [
+        { schema: 'ratio', story: 'A muffin recipe uses 3 cups of flour for 2 batches. At this rate, how many cups of flour are needed for 6 batches?', a: '3 cups flour', b: '2 batches → 6 batches', unknown: '? cups flour', equation: '3 × (6 ÷ 2) = 9', answer: '9 cups flour' },
+        { schema: 'ratio', story: 'A cyclist rides 12 miles in 3 hours at a steady speed. How far will the cyclist ride in 5 hours?', a: '12 miles', b: '3 hours → 5 hours', unknown: '? miles', equation: '(12 ÷ 3) × 5 = 20', answer: '20 miles' },
+        { schema: 'ratio', story: 'A bracelet pattern uses 4 green beads for every 5 blue beads. How many green beads match 15 blue beads?', a: '4 green beads', b: '5 blue → 15 blue', unknown: '? green beads', equation: '4 × (15 ÷ 5) = 12', answer: '12 green beads' },
+        { schema: 'ratio', story: 'Three museum tickets cost $18. At the same unit rate, how much do 7 tickets cost?', a: '$18', b: '3 tickets → 7 tickets', unknown: '? dollars', equation: '($18 ÷ 3) × 7 = $42', answer: '$42' }
+      ]
     }
+  ];
+
+  function allPresets() {
+    return PRESETS.concat(EXTENDED_PRESETS);
   }
+
+  function todayIso(now) { return CORE.todayIso(now); }
+
+  function localIso(now) { return CORE.localIso(now); }
+
+  function cleanStr(v, max) { return CORE.cleanStr(v, max || 280); }
+
+  function escHtml(v) { return CORE.escHtml(v); }
+
+  function safeParseJson(raw) { return CORE.safeParseJson(raw); }
 
   function normalizeSchema(raw) {
     var s = String(raw || '').trim().toLowerCase();
+    if (s === 'ratio' || s === 'rate' || s === 'unit_rate' || s === 'dnl' || s === 'double_number_line' || s === 'proportional') return 'ratio';
+    if (s === 'mult_compare' || s === 'mult-compare' || s === 'multiplicative' || s === 'times') return 'mult_compare';
+    if (s === 'two_step' || s === 'two-step' || s === '2step' || s === 'twostep') return 'two_step';
     if (s === 'compare' || s === 'difference') return 'compare';
     if (s === 'change' || s === 'join' || s === 'separate') return 'change';
-    if (s === 'groups' || s === 'equal_groups' || s === 'mult') return 'groups';
+    if (s === 'groups' || s === 'equal_groups' || s === 'mult' || s === 'division' || s === 'div') return 'groups';
     return 'total';
   }
 
-  function probKey(entry) {
-    return normalizeSchema(entry && entry.schema) + '|' + cleanStr(entry && entry.story, 120).toLowerCase();
-  }
-
-  function cleanCodeName(raw) {
-    var t = String(raw == null ? '' : raw);
-    try { t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { t = t.replace(/[^\w .-]+/g, ''); }
-    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
-  }
-
-  function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[\r\n,;]+/).map(cleanCodeName).filter(Boolean);
-    var out = [];
-    for (var i = 0; i < parts.length && out.length < 6; i++) {
-      if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
+  function extractExtraFromStory(storyRaw, explicitExtra) {
+    var raw = cleanStr(storyRaw, 340);
+    var extra = cleanStr(explicitExtra || '', 180);
+    var m = /\[extra:\s*([^\]]+)\]/i.exec(raw);
+    if (m && m[1]) {
+      var inner = cleanStr(m[1], 180);
+      if (!extra) extra = inner;
+      raw = raw.replace(m[0], inner).replace(/\s{2,}/g, ' ').trim();
     }
-    return out.length ? out : ['SmallGroup'];
+    return { story: raw, extra: extra };
   }
 
-  function parseHashLearners(hashStr) {
-    var m = /(?:^|[#&])learners=([^&]+)/.exec(String(hashStr || ''));
-    if (!m) return [];
-    var decoded = '';
-    try { decoded = decodeURIComponent(m[1]); } catch (_) { return []; }
-    var raw = parseLearnerCodes(decoded);
-    return (raw.length === 1 && raw[0] === 'SmallGroup' && !/smallgroup/i.test(decoded)) ? [] : raw;
+  function maskStoryNumbers(story) {
+    var s = String(story || '');
+    var masked = s.replace(/\$?\d+(?:[.,:/]\d+)*%?/g, '[ ___ ]');
+    var wordRe = /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|twice|double|triple|half)\b/gi;
+    return masked.replace(wordRe, '[ ___ ]');
   }
+
+  function resolveUnknownSlot(entry) {
+    var e = entry || {};
+    var schema = normalizeSchema(e.schema);
+    var explicit = String(e.unknownSlot || '').trim().toLowerCase();
+    var a = String(e.a || '');
+    var b = String(e.b || '');
+    var u = String(e.unknown || '');
+
+    if (schema === 'compare') {
+      if (explicit === 'a' || explicit === 'big' || explicit === 'top') return 'big';
+      if (explicit === 'b' || explicit === 'small' || explicit === 'bottom') return 'small';
+      if (explicit === 'diff' || explicit === 'difference') return 'diff';
+      if (/\?/.test(a)) return 'big';
+      if (/\?/.test(b)) return 'small';
+      if (/\b(?:more|fewer|less|taller|shorter|older|younger|longer|diff)\b/i.test(b) &&
+          !/\b(?:diff|more|fewer|less|taller|shorter|older|younger|longer)\b/i.test(u)) {
+        return 'small';
+      }
+      return 'diff';
+    }
+    if (schema === 'change') {
+      if (explicit === 'a' || explicit === 'start') return 'start';
+      if (explicit === 'b' || explicit === 'change') return 'change';
+      if (explicit === 'end' || explicit === 'result') return 'end';
+      if (/\?/.test(a)) return 'start';
+      if (/\?/.test(b)) return 'change';
+      return 'end';
+    }
+    if (schema === 'groups') {
+      if (explicit === 'a' || explicit === 'groups' || explicit === 'quotitive') return 'groups';
+      if (explicit === 'b' || explicit === 'each' || explicit === 'size' || explicit === 'partitive') return 'each';
+      if (explicit === 'whole' || explicit === 'total') return 'whole';
+      if (/\?/.test(a)) return 'groups';
+      if (/\?/.test(b)) return 'each';
+      return 'whole';
+    }
+    if (schema === 'mult_compare') {
+      if (explicit === 'a' || explicit === 'base' || explicit === 'unit') return 'base';
+      if (explicit === 'b' || explicit === 'scaled' || explicit === 'total') return 'scaled';
+      if (/\?/.test(a)) return 'base';
+      return 'scaled';
+    }
+    if (schema === 'two_step') {
+      return explicit || 'final';
+    }
+    // total
+    if (explicit === 'a' || explicit === 'part1') return 'a';
+    if (explicit === 'b' || explicit === 'part2') return 'b';
+    if (explicit === 'whole' || explicit === 'total') return 'whole';
+    if (/\?/.test(a)) return 'a';
+    if (/\?/.test(b)) return 'b';
+    return 'whole';
+  }
+
+  function probKey(entry) {
+    var clean = extractExtraFromStory(entry && entry.story, entry && entry.extra);
+    return normalizeSchema(entry && entry.schema) + '|' + cleanStr(clean.story, 120).toLowerCase();
+  }
+
+  function cleanCodeName(raw) { return CORE.cleanCodeName(raw); }
+
+  function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw); }
 
   function parseProblemLines(text) {
     var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
     var out = [];
     var seen = Object.create(null);
     for (var i = 0; i < lines.length && out.length < MAX_PROBLEMS; i++) {
-      var p = lines[i].split('|').map(function (s) { return cleanStr(s, 280); });
+      var p = lines[i].split('|').map(function (s) { return cleanStr(s, 340); });
       if (p.length < 2) continue;
+      var extraRaw = '';
+      var slotRaw = '';
+      for (var pi = 7; pi < p.length; pi++) {
+        var col = p[pi];
+        if (!col) continue;
+        var sm = /^slot:\s*([a-z0-9_]+)$/i.exec(col);
+        if (sm) slotRaw = sm[1].toLowerCase();
+        else if (!extraRaw) extraRaw = col;
+      }
+      var extracted = extractExtraFromStory(p[1], extraRaw);
       var entry = {
         schema: normalizeSchema(p[0]),
-        story: p[1],
+        story: extracted.story,
         a: p[2] || 'Known 1',
         b: p[3] || 'Known 2',
         unknown: p[4] || 'Unknown (?)',
         equation: p[5] || '',
-        answer: p[6] || ''
+        answer: p[6] || '',
+        extra: extracted.extra || '',
+        unknownSlot: slotRaw || ''
       };
       var k = probKey(entry);
       if (!entry.story || seen[k]) continue;
@@ -144,29 +277,131 @@
     return out;
   }
 
-  function formatProblemLines(entries) {
-    return (Array.isArray(entries) ? entries : []).map(function (e) {
-      return [e.schema, e.story, e.a, e.b, e.unknown, e.equation, e.answer].join(' | ');
-    }).join('\n');
+  function formatProblemLine(e) {
+    if (!e) return '';
+    var parts = [e.schema, e.story, e.a, e.b, e.unknown, e.equation, e.answer];
+    if (e.extra) parts.push(e.extra);
+    if (e.unknownSlot) parts.push('slot:' + e.unknownSlot);
+    return parts.join(' | ');
   }
 
-  // Pure-DOM SVG tape diagram generator (zero innerHTML)
-  function buildTapeDiagramSvg(doc, entry, solved) {
+  function formatProblemLines(entries) {
+    return (Array.isArray(entries) ? entries : []).map(formatProblemLine).join('\n');
+  }
+
+  function buildWordProblemTransfer(entries) {
+    var list = Array.isArray(entries) ? entries : [];
+    if (!list.length) return null;
+    var used = Object.create(null);
+    list.forEach(function (e) { used[probKey(e)] = true; });
+    var schema = normalizeSchema(list[list.length - 1].schema);
+    var pool = {
+      total: [
+        { schema: 'total', story: 'A shelf holds 17 chapter books and 9 picture books. How many books are on the shelf in all?', a: '17 chapter', b: '9 picture', unknown: 'Total books', equation: '17 + 9 = 26', answer: '26 books' },
+        { schema: 'total', unknownSlot: 'b', story: 'A box holds 21 crayons in all. Twelve crayons are red and the rest are blue. How many crayons are blue?', a: '12 red', b: '? blue', unknown: 'Total: 21', equation: '21 − 12 = 9', answer: '9 blue crayons' }
+      ],
+      compare: [
+        { schema: 'compare', story: 'Elena collected 23 leaves and Omar collected 15 leaves. How many more leaves did Elena collect?', a: 'Elena: 23', b: 'Omar: 15', unknown: 'Difference', equation: '23 − 15 = 8', answer: '8 more leaves' },
+        { schema: 'compare', unknownSlot: 'big', story: 'Jules has 11 cards. Jules has 6 fewer cards than Theo. How many cards does Theo have?', a: 'Theo: ?', b: 'Jules: 11', unknown: '6 more', equation: '11 + 6 = 17', answer: '17 cards' }
+      ],
+      change: [
+        { schema: 'change', story: 'A bus carried 28 riders. At the library stop, 9 riders got off. How many riders are still on the bus?', a: 'Start: 28', b: '− 9 got off', unknown: 'Riders left', equation: '28 − 9 = 19', answer: '19 riders' },
+        { schema: 'change', unknownSlot: 'start', story: 'Some folders were in a bin. After 7 folders were handed out, 16 folders remained. How many folders started in the bin?', a: 'Start: ?', b: '− 7 handed out', unknown: 'End: 16', equation: '16 + 7 = 23', answer: '23 folders' }
+      ],
+      groups: [
+        { schema: 'groups', story: 'Five trays each hold 7 fruit cups. How many fruit cups are on the trays in total?', a: '5', b: '7 cups', unknown: 'Total cups', equation: '5 × 7 = 35', answer: '35 fruit cups' },
+        { schema: 'groups', unknownSlot: 'each', story: 'Thirty-two stickers are shared equally among 4 friends. How many stickers does each friend receive?', a: '4', b: '? stickers each', unknown: 'Total: 32', equation: '32 ÷ 4 = 8', answer: '8 stickers' }
+      ],
+      mult_compare: [
+        { schema: 'mult_compare', unknownSlot: 'scaled', story: 'A ribbon is 7 inches long. A rope is 4 times as long as the ribbon. How long is the rope?', a: 'Ribbon: 7 in', b: '4 times as long', unknown: 'Rope length', equation: '4 × 7 = 28', answer: '28 inches' }
+      ],
+      two_step: [
+        { schema: 'two_step', story: 'A gardener planted 3 rows of 8 seeds and then planted 6 more seeds in a pot. How many seeds did she plant in all?', a: 'Step 1: 3 × 8', b: 'Step 2: + 6 seeds', unknown: 'Total seeds', equation: '(3 × 8) + 6 = 30', answer: '30 seeds' }
+      ],
+      ratio: [
+        { schema: 'ratio', story: 'A trail mix uses 5 scoops of oats for every 2 scoops of raisins. How many scoops of oats match 8 scoops of raisins?', a: '5 scoops oats', b: '2 raisins → 8 raisins', unknown: '? scoops oats', equation: '5 × (8 ÷ 2) = 20', answer: '20 scoops oats' }
+      ]
+    };
+    var cands = pool[schema] || pool.total;
+    for (var i = 0; i < cands.length; i++) {
+      if (!used[probKey(cands[i])]) return Object.assign({}, cands[i]);
+    }
+    return null;
+  }
+
+  function parseMultiplier(str, fallback) {
+    var m = /(\d+)/.exec(String(str || ''));
+    var n = m ? Number(m[1]) : (fallback || 3);
+    return Math.max(2, Math.min(6, Math.round(n)));
+  }
+
+  function cleanUnknownLabel(primary, fallback, solved, answer) {
+    if (solved && answer) return String(answer);
+    var p = String(primary || '').trim();
+    if (p && /\?/.test(p)) return p;
+    var f = String(fallback || p || 'Unknown').trim();
+    return '? (' + f + ')';
+  }
+
+  // Pure-DOM SVG tape diagram & double number line generator (zero innerHTML), clickable segments to toggle Known/Unknown highlight + Okabe-Ito CVD palette
+  function buildTapeDiagramSvg(doc, entry, solved, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var cvd = isCvdActive(doc, o);
+    var highlighted = (o.highlightedSegments && typeof o.highlightedSegments === 'object') ? o.highlightedSegments : {};
+    var segCounter = 0;
+    var schema = normalizeSchema(entry && entry.schema);
+    var slot = resolveUnknownSlot(entry);
     var svg = doc.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 600 150');
+    svg.setAttribute('viewBox', schema === 'two_step' ? '0 0 600 176' : (schema === 'ratio' ? '0 0 600 172' : '0 0 600 150'));
     svg.setAttribute('class', 'wp-diagram-svg');
     svg.setAttribute('role', 'img');
-    var info = SCHEMA_INFO[entry.schema] || SCHEMA_INFO.total;
-    svg.setAttribute('aria-label', info.label + ' bar model');
+    var info = SCHEMA_INFO[schema] || SCHEMA_INFO.total;
+    svg.setAttribute('aria-label', info.label + ' visual model');
+    svg.setAttribute('data-unknown-slot', slot);
+    if (schema === 'ratio') svg.setAttribute('data-wp-dnl', '1');
+    if (cvd) svg.setAttribute('data-cvd-palette', 'okabe-ito');
+
+    function addSvg(tag, attrs, parent) {
+      var el = doc.createElementNS(SVG_NS, tag);
+      Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+      (parent || svg).appendChild(el);
+      return el;
+    }
+
+    if (cvd) {
+      var defs = addSvg('defs', {});
+      var patA = addSvg('pattern', { id: 'wp-cvd-part-a', width: 10, height: 10, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+      addSvg('rect', { width: 10, height: 10, fill: '#E6F4FA' }, patA);
+      addSvg('line', { x1: 0, y1: 0, x2: 0, y2: 10, stroke: OKABE_ITO.sky, 'stroke-width': 2.2, opacity: 0.45 }, patA);
+
+      var patB = addSvg('pattern', { id: 'wp-cvd-part-b', width: 10, height: 10, patternUnits: 'userSpaceOnUse' }, defs);
+      addSvg('rect', { width: 10, height: 10, fill: '#F9EAF3' }, patB);
+      addSvg('circle', { cx: 3, cy: 3, r: 1.3, fill: OKABE_ITO.purple, opacity: 0.45 }, patB);
+      addSvg('circle', { cx: 8, cy: 8, r: 1.3, fill: OKABE_ITO.purple, opacity: 0.45 }, patB);
+
+      var patUnk = addSvg('pattern', { id: 'wp-cvd-unknown', width: 10, height: 10, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(-45)' }, defs);
+      addSvg('rect', { width: 10, height: 10, fill: '#FFF4D6' }, patUnk);
+      addSvg('line', { x1: 0, y1: 0, x2: 0, y2: 10, stroke: OKABE_ITO.orange, 'stroke-width': 2.2, opacity: 0.45 }, patUnk);
+    }
 
     function rect(x, y, w, h, fill, stroke, dash) {
+      var idx = segCounter++;
+      var isHi = !!highlighted[idx];
       var r = doc.createElementNS(SVG_NS, 'rect');
       r.setAttribute('x', String(x)); r.setAttribute('y', String(y));
       r.setAttribute('width', String(w)); r.setAttribute('height', String(h));
-      r.setAttribute('rx', '8'); r.setAttribute('fill', fill);
-      r.setAttribute('stroke', stroke); r.setAttribute('stroke-width', '2.5');
+      r.setAttribute('rx', '8');
+      r.setAttribute('fill', isHi ? '#fef08a' : fill);
+      r.setAttribute('stroke', isHi ? '#b45309' : stroke);
+      r.setAttribute('stroke-width', isHi ? '3.5' : (cvd ? '2.8' : '2.2'));
       if (dash) r.setAttribute('stroke-dasharray', dash);
+      r.setAttribute('data-wp-segment', String(idx));
+      r.setAttribute('role', 'button');
+      r.setAttribute('tabindex', '0');
+      r.setAttribute('aria-pressed', isHi ? 'true' : 'false');
+      r.setAttribute('aria-label', 'Toggle Known/Unknown highlight on diagram segment ' + (idx + 1));
       svg.appendChild(r);
+      return r;
     }
     function txt(x, y, str, size, weight, fill) {
       var t = doc.createElementNS(SVG_NS, 'text');
@@ -176,82 +411,254 @@
       t.setAttribute('font-size', String(size || 16));
       t.setAttribute('font-weight', String(weight || 700));
       t.setAttribute('fill', fill || '#163531');
-      t.textContent = String(str || '').slice(0, 34);
+      t.textContent = String(str || '').slice(0, 38);
       svg.appendChild(t);
+    }
+    var fillA = cvd ? 'url(#wp-cvd-part-a)' : '#e8f3ef';
+    var strokeA = cvd ? OKABE_ITO.blue : '#124e45';
+    var inkA = cvd ? '#003B5C' : '#163531';
+    var fillB = cvd ? 'url(#wp-cvd-part-b)' : '#ffffff';
+    var strokeB = cvd ? OKABE_ITO.purple : '#124e45';
+    var dashB = cvd ? '7 2.5' : '';
+    var inkB = cvd ? '#4A1736' : '#163531';
+    var fillUnk = cvd ? (solved ? '#D6F5EB' : 'url(#wp-cvd-unknown)') : (solved ? '#d1fae5' : '#fef3c7');
+    var strokeUnk = cvd ? (solved ? OKABE_ITO.green : OKABE_ITO.vermillion) : (solved ? '#047857' : '#b45309');
+    var dashUnk = solved ? (cvd ? '10 2' : '') : '6 4';
+    var inkUnk = cvd ? (solved ? '#004D38' : '#7A2E00') : (solved ? '#065f46' : '#78350f');
+
+    function boxStyle(isUnk, altKnown) {
+      if (isUnk) return { fill: fillUnk, stroke: strokeUnk, dash: dashUnk, ink: inkUnk };
+      if (altKnown) return { fill: fillB, stroke: strokeB, dash: dashB, ink: inkB };
+      return { fill: fillA, stroke: strokeA, dash: '', ink: inkA };
     }
 
     var ansLabel = solved && entry.answer ? entry.answer : ('? (' + entry.unknown + ')');
-    if (entry.schema === 'compare') {
-      rect(30, 22, 540, 44, '#e8f3ef', '#124e45');
-      txt(300, 44, entry.a, 18, 800, '#163531');
-      rect(30, 82, 330, 44, '#ffffff', '#124e45');
-      txt(195, 104, entry.b, 18, 700, '#163531');
-      rect(368, 82, 202, 44, solved ? '#d1fae5' : '#fef3c7', '#b45309', solved ? '' : '6 4');
-      txt(469, 104, ansLabel, 16, 800, '#78350f');
-    } else if (entry.schema === 'change') {
-      rect(24, 44, 172, 58, '#e8f3ef', '#124e45');
-      txt(110, 73, entry.a, 16, 800, '#163531');
-      rect(214, 44, 172, 58, '#ffffff', '#124e45');
-      txt(300, 73, entry.b, 16, 700, '#163531');
-      rect(404, 44, 172, 58, solved ? '#d1fae5' : '#fef3c7', '#b45309', solved ? '' : '6 4');
-      txt(490, 73, ansLabel, 16, 800, '#78350f');
-      txt(205, 73, '→', 22, 800, '#124e45');
-      txt(395, 73, '→', 22, 800, '#124e45');
-    } else if (entry.schema === 'groups') {
-      var n = Math.max(2, Math.min(8, Math.round(Number(entry.a) || 4)));
-      rect(30, 18, 540, 40, solved ? '#d1fae5' : '#fef3c7', '#b45309', solved ? '' : '6 4');
-      txt(300, 38, ansLabel, 17, 800, '#78350f');
-      var gap = 8;
-      var boxW = Math.floor((540 - gap * (n - 1)) / n);
-      for (var i = 0; i < n; i++) {
-        var bx = 30 + i * (boxW + gap);
-        rect(bx, 74, boxW, 54, '#e8f3ef', '#124e45');
-        txt(bx + boxW / 2, 101, entry.b, n > 5 ? 12 : 15, 700, '#163531');
+    if (schema === 'compare') {
+      var topUnk = slot === 'big';
+      var botLeftUnk = slot === 'small';
+      var diffUnk = slot === 'diff';
+      var topSt = boxStyle(topUnk, false);
+      var leftSt = boxStyle(botLeftUnk, true);
+      var diffSt = boxStyle(diffUnk, true);
+
+      var topText = topUnk ? cleanUnknownLabel(entry.a, entry.unknown, solved, entry.answer) : entry.a;
+      var leftText = botLeftUnk ? cleanUnknownLabel(entry.unknown, entry.b, solved, entry.answer) : entry.b;
+      var diffText = diffUnk ? ansLabel : (botLeftUnk ? entry.b : entry.unknown);
+
+      rect(30, 22, 540, 44, topSt.fill, topSt.stroke, topSt.dash);
+      txt(300, 44, topText, 18, 800, topSt.ink);
+      rect(30, 82, 330, 44, leftSt.fill, leftSt.stroke, leftSt.dash);
+      txt(195, 104, leftText, 17, 700, leftSt.ink);
+      rect(368, 82, 202, 44, diffSt.fill, diffSt.stroke, diffSt.dash);
+      txt(469, 104, diffText, 16, 800, diffSt.ink);
+    } else if (schema === 'change') {
+      var stStart = boxStyle(slot === 'start', false);
+      var stChg = boxStyle(slot === 'change', true);
+      var stEnd = boxStyle(slot === 'end', false);
+      var tStart = slot === 'start' ? cleanUnknownLabel(entry.a, 'Start', solved, entry.answer) : entry.a;
+      var tChg = slot === 'change' ? cleanUnknownLabel(entry.b, 'Change', solved, entry.answer) : entry.b;
+      var tEnd = slot === 'end' ? ansLabel : entry.unknown;
+
+      rect(24, 44, 172, 58, stStart.fill, stStart.stroke, stStart.dash);
+      txt(110, 73, tStart, 16, 800, stStart.ink);
+      rect(214, 44, 172, 58, stChg.fill, stChg.stroke, stChg.dash);
+      txt(300, 73, tChg, 16, 700, stChg.ink);
+      rect(404, 44, 172, 58, stEnd.fill, stEnd.stroke, stEnd.dash);
+      txt(490, 73, tEnd, 16, 800, stEnd.ink);
+      txt(205, 73, '→', 22, 800, strokeA);
+      txt(395, 73, '→', 22, 800, strokeA);
+    } else if (schema === 'groups') {
+      var topIsWholeUnk = slot === 'whole';
+      var topGrpSt = boxStyle(topIsWholeUnk, false);
+      rect(30, 18, 540, 40, topGrpSt.fill, topGrpSt.stroke, topGrpSt.dash);
+      txt(300, 38, topIsWholeUnk ? ansLabel : entry.unknown, 17, 800, topGrpSt.ink);
+      if (slot === 'groups') {
+        // Quotitive division: size of each group is known, number of groups is unknown
+        var qBoxSt = boxStyle(false, false);
+        var qUnkSt = boxStyle(true, false);
+        rect(30, 74, 132, 54, qBoxSt.fill, qBoxSt.stroke, '');
+        txt(96, 101, entry.b, 14, 700, qBoxSt.ink);
+        rect(170, 74, 132, 54, qBoxSt.fill, qBoxSt.stroke, '');
+        txt(236, 101, entry.b, 14, 700, qBoxSt.ink);
+        txt(334, 101, '…', 24, 800, strokeA);
+        rect(368, 74, 202, 54, qUnkSt.fill, qUnkSt.stroke, qUnkSt.dash);
+        txt(469, 101, cleanUnknownLabel(entry.a, 'How many groups?', solved, entry.answer), 15, 800, qUnkSt.ink);
+      } else {
+        var n = Math.max(2, Math.min(8, Math.round(Number(entry.a) || 4)));
+        var gap = 8;
+        var boxW = Math.floor((540 - gap * (n - 1)) / n);
+        var eachUnk = slot === 'each';
+        var cellSt = boxStyle(eachUnk, false);
+        var cellTxt = eachUnk ? (solved && entry.answer ? entry.answer : '?') : entry.b;
+        for (var i = 0; i < n; i++) {
+          var bx = 30 + i * (boxW + gap);
+          rect(bx, 74, boxW, 54, cellSt.fill, cellSt.stroke, cellSt.dash);
+          txt(bx + boxW / 2, 101, cellTxt, n > 5 ? 12 : 15, eachUnk ? 800 : 700, cellSt.ink);
+        }
       }
+    } else if (schema === 'mult_compare') {
+      var kTimes = parseMultiplier(entry.b, 3);
+      var baseUnk = slot === 'base';
+      var baseSt = boxStyle(baseUnk, false);
+      var scaledSt = boxStyle(!baseUnk, true);
+      var unitW = Math.floor((540 - 6 * (kTimes - 1)) / kTimes);
+      rect(30, 18, Math.max(120, unitW), 44, baseSt.fill, baseSt.stroke, baseSt.dash);
+      txt(30 + Math.max(120, unitW) / 2, 40, baseUnk ? cleanUnknownLabel(entry.a, '1 unit', solved, entry.answer) : entry.a, 15, 800, baseSt.ink);
+      txt(30 + Math.max(120, unitW) + 96, 40, '(' + entry.b + ')', 14, 700, '#475569');
+      for (var m = 0; m < kTimes; m++) {
+        var mx = 30 + m * (unitW + 6);
+        rect(mx, 78, unitW, 44, scaledSt.fill, scaledSt.stroke, scaledSt.dash);
+        txt(mx + unitW / 2, 100, baseUnk ? (solved && entry.answer ? entry.answer : '?') : entry.a, kTimes > 4 ? 12 : 14, 700, scaledSt.ink);
+      }
+      txt(300, 138, !baseUnk ? ('Total: ' + ansLabel) : ('Total: ' + entry.unknown), 14, 800, !baseUnk ? scaledSt.ink : '#124e45');
+    } else if (schema === 'two_step') {
+      var s1St = boxStyle(false, false);
+      var s2St = boxStyle(false, true);
+      var finSt = boxStyle(true, false);
+      rect(30, 16, 250, 50, s1St.fill, s1St.stroke, '');
+      txt(155, 41, entry.a, 15, 800, s1St.ink);
+      txt(300, 41, '→', 20, 800, '#124e45');
+      rect(320, 16, 250, 50, '#f8fafc', '#64748b', '4 4');
+      txt(445, 41, solved ? 'Step 1 done' : 'Step 1 result (?)', 14, 700, '#475569');
+      txt(300, 86, '↓', 20, 800, '#124e45');
+      rect(30, 106, 250, 52, s2St.fill, s2St.stroke, '');
+      txt(155, 132, entry.b, 15, 700, s2St.ink);
+      txt(300, 132, '→', 20, 800, '#124e45');
+      rect(320, 106, 250, 52, finSt.fill, finSt.stroke, finSt.dash);
+      txt(445, 132, ansLabel, 16, 800, finSt.ink);
+    } else if (schema === 'ratio') {
+      // Double Number Line SVG for Ratios & Unit Rates
+      var line1 = doc.createElementNS(SVG_NS, 'line');
+      line1.setAttribute('x1', '54'); line1.setAttribute('y1', '54'); line1.setAttribute('x2', '566'); line1.setAttribute('y2', '54');
+      line1.setAttribute('stroke', '#124e45'); line1.setAttribute('stroke-width', '3');
+      svg.appendChild(line1);
+      var line2 = doc.createElementNS(SVG_NS, 'line');
+      line2.setAttribute('x1', '54'); line2.setAttribute('y1', '120'); line2.setAttribute('x2', '566'); line2.setAttribute('y2', '120');
+      line2.setAttribute('stroke', '#1d4ed8'); line2.setAttribute('stroke-width', '3');
+      svg.appendChild(line2);
+      var bParts = String(entry.b || '').split(/\s*(?:->|→)\s*/);
+      var bBase = bParts[0] || String(entry.b || 'Base');
+      var bTarget = bParts[1] || 'Scaled';
+      // Zero ticks
+      rect(34, 16, 48, 28, '#eef6f3', '#124e45', ''); txt(58, 30, '0', 14, 800, '#124e45');
+      rect(34, 130, 48, 28, '#e0f2fe', '#1d4ed8', ''); txt(58, 144, '0', 14, 800, '#1d4ed8');
+      // Base rate column
+      rect(170, 12, 162, 34, '#eef6f3', '#124e45', ''); txt(251, 29, entry.a, 14, 800, '#124e45');
+      rect(170, 128, 162, 34, '#e0f2fe', '#1d4ed8', ''); txt(251, 145, bBase, 14, 800, '#1d4ed8');
+      // Scaled target column (unknown top)
+      var unSt = boxStyle(true, false);
+      rect(392, 12, 174, 34, unSt.fill, unSt.stroke, unSt.dash); txt(479, 29, solved && entry.answer ? entry.answer : cleanUnknownLabel(entry.unknown, 'Scaled ?', solved, entry.answer), 14, 800, unSt.ink);
+      rect(392, 128, 174, 34, '#e0f2fe', '#1d4ed8', ''); txt(479, 145, bTarget, 14, 800, '#1d4ed8');
+      txt(362, 87, 'Scale both lines equally →', 12, 800, '#475569');
     } else {
       // Total (Part + Part = Whole)
-      var topIsUnknown = !/\?/.test(entry.a) && !/\?/.test(entry.b);
-      rect(30, 18, 540, 44, topIsUnknown ? (solved ? '#d1fae5' : '#fef3c7') : '#e8f3ef', topIsUnknown ? '#b45309' : '#124e45', topIsUnknown && !solved ? '6 4' : '');
-      txt(300, 40, topIsUnknown ? ansLabel : entry.unknown, 18, 800, topIsUnknown ? '#78350f' : '#163531');
-      rect(30, 78, 265, 50, '#ffffff', '#124e45');
-      txt(162, 103, entry.a, 17, 700, '#163531');
-      var bUnknown = /\?/.test(entry.b);
-      rect(305, 78, 265, 50, bUnknown ? (solved ? '#d1fae5' : '#fef3c7') : '#ffffff', bUnknown ? '#b45309' : '#124e45', bUnknown && !solved ? '6 4' : '');
-      txt(437, 103, bUnknown && solved ? entry.answer : entry.b, 17, 700, bUnknown ? '#78350f' : '#163531');
+      var topWholeUnk = slot === 'whole';
+      var aUnk = slot === 'a';
+      var bUnk = slot === 'b';
+      var topTotSt = boxStyle(topWholeUnk, false);
+      var aSt = boxStyle(aUnk, true);
+      var bSt = boxStyle(bUnk, true);
+
+      rect(30, 18, 540, 44, topTotSt.fill, topTotSt.stroke, topTotSt.dash);
+      txt(300, 40, topWholeUnk ? ansLabel : entry.unknown, 18, 800, topTotSt.ink);
+      rect(30, 78, 265, 50, aSt.fill, aSt.stroke, aSt.dash);
+      txt(162, 103, aUnk ? cleanUnknownLabel(entry.a, 'Part 1', solved, entry.answer) : entry.a, 17, 700, aSt.ink);
+      rect(305, 78, 265, 50, bSt.fill, bSt.stroke, bSt.dash);
+      txt(437, 103, bUnk ? cleanUnknownLabel(entry.b, 'Part 2', solved, entry.answer) : entry.b, 17, 700, bSt.ink);
     }
     return svg;
   }
 
-  // Static SVG string for zero-script printable HTML worksheet (all text strictly escaped)
-  function buildPrintableSvgString(entry) {
-    if (entry.schema === 'compare') {
-      return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
-        '<rect x="10" y="10" width="580" height="42" rx="6" fill="#eef6f3" stroke="#124e45" stroke-width="2"/>' +
-        '<text x="300" y="36" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.a) + '</text>' +
-        '<rect x="10" y="64" width="350" height="42" rx="6" fill="#fff" stroke="#124e45" stroke-width="2"/>' +
-        '<text x="185" y="90" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.b) + '</text>' +
-        '<rect x="370" y="64" width="220" height="42" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>' +
-        '<text x="480" y="90" text-anchor="middle" font-size="15" font-weight="700">? (' + escHtml(entry.unknown) + ')</text></svg>';
+  // Static SVG string for zero-script printable HTML worksheet (all text strictly escaped, handles all 6 schemas + unknownSlot + CVD palette)
+  function buildPrintableSvgString(entry, useCvd) {
+    var schema = normalizeSchema(entry && entry.schema);
+    var slot = resolveUnknownSlot(entry);
+    var stA = useCvd ? OKABE_ITO.blue : '#124e45';
+    var bgA = useCvd ? '#E6F4FA' : '#eef6f3';
+    var stB = useCvd ? OKABE_ITO.purple : '#124e45';
+    var bgB = useCvd ? '#F9EAF3' : '#fff';
+    var dashB = useCvd ? ' stroke-dasharray="7 2.5"' : '';
+    var stU = useCvd ? OKABE_ITO.vermillion : '#b45309';
+    var bgU = useCvd ? '#FFF4D6' : '#fffbeb';
+    var sw = useCvd ? '2.4' : '2';
+    function r(x, y, w, h, unk, alt) {
+      var fill = unk ? bgU : (alt ? bgB : bgA);
+      var stroke = unk ? stU : (alt ? stB : stA);
+      var dash = unk ? ' stroke-dasharray="6 4"' : (alt ? dashB : '');
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"' + dash + '/>';
     }
-    if (entry.schema === 'groups') {
+    function t(x, y, s, sz) {
+      return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + (sz || 15) + '" font-weight="700">' + escHtml(String(s || '').slice(0, 38)) + '</text>';
+    }
+    if (schema === 'compare') {
+      var topT = slot === 'big' ? cleanUnknownLabel(entry.a, entry.unknown, false) : entry.a;
+      var leftT = slot === 'small' ? cleanUnknownLabel(entry.unknown, entry.b, false) : entry.b;
+      var diffT = slot === 'diff' ? ('? (' + entry.unknown + ')') : (slot === 'small' ? entry.b : entry.unknown);
+      return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
+        r(10, 10, 580, 42, slot === 'big', false) + t(300, 36, topT) +
+        r(10, 64, 350, 42, slot === 'small', true) + t(185, 90, leftT) +
+        r(370, 64, 220, 42, slot === 'diff', true) + t(480, 90, diffT) + '</svg>';
+    }
+    if (schema === 'change') {
+      var c1 = slot === 'start' ? cleanUnknownLabel(entry.a, 'Start', false) : entry.a;
+      var c2 = slot === 'change' ? cleanUnknownLabel(entry.b, 'Change', false) : entry.b;
+      var c3 = slot === 'end' ? ('? (' + entry.unknown + ')') : entry.unknown;
+      return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
+        r(10, 32, 174, 56, slot === 'start', false) + t(97, 65, c1, 14) +
+        t(198, 66, '→', 18) +
+        r(212, 32, 174, 56, slot === 'change', true) + t(299, 65, c2, 14) +
+        t(400, 66, '→', 18) +
+        r(414, 32, 174, 56, slot === 'end', false) + t(501, 65, c3, 14) + '</svg>';
+    }
+    if (schema === 'groups') {
+      var topUnk = slot === 'whole';
+      var topBar = r(10, 10, 580, 40, topUnk, false) + t(300, 35, topUnk ? ('? (' + entry.unknown + ')') : entry.unknown);
+      if (slot === 'groups') {
+        return '<svg viewBox="0 0 600 120" width="100%" height="96">' + topBar +
+          r(10, 62, 140, 46, false, false) + t(80, 90, entry.b, 13) +
+          r(158, 62, 140, 46, false, false) + t(228, 90, entry.b, 13) +
+          t(330, 90, '…', 20) +
+          r(362, 62, 228, 46, true, false) + t(476, 90, cleanUnknownLabel(entry.a, '? groups', false), 14) + '</svg>';
+      }
       var n = Math.max(2, Math.min(8, Math.round(Number(entry.a) || 4)));
       var gap = 6, bw = Math.floor((580 - gap * (n - 1)) / n), boxes = '';
+      var eachUnk = slot === 'each';
       for (var i = 0; i < n; i++) {
         var bx = 10 + i * (bw + gap);
-        boxes += '<rect x="' + bx + '" y="62" width="' + bw + '" height="46" rx="6" fill="#eef6f3" stroke="#124e45" stroke-width="2"/>' +
-          '<text x="' + (bx + bw / 2) + '" y="90" text-anchor="middle" font-size="13" font-weight="700">' + escHtml(entry.b) + '</text>';
+        boxes += r(bx, 62, bw, 46, eachUnk, false) + t(bx + bw / 2, 90, eachUnk ? '?' : entry.b, 13);
       }
-      return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
-        '<rect x="10" y="10" width="580" height="40" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>' +
-        '<text x="300" y="35" text-anchor="middle" font-size="15" font-weight="700">? (' + escHtml(entry.unknown) + ')</text>' + boxes + '</svg>';
+      return '<svg viewBox="0 0 600 120" width="100%" height="96">' + topBar + boxes + '</svg>';
     }
+    if (schema === 'mult_compare') {
+      var kt = parseMultiplier(entry.b, 3);
+      var bUnk = slot === 'base';
+      var uw = Math.floor((580 - 6 * (kt - 1)) / kt);
+      var row2 = '';
+      for (var mi = 0; mi < kt; mi++) {
+        var mxx = 10 + mi * (uw + 6);
+        row2 += r(mxx, 62, uw, 40, !bUnk, true) + t(mxx + uw / 2, 87, bUnk ? '?' : entry.a, 13);
+      }
+      return '<svg viewBox="0 0 600 128" width="100%" height="104">' +
+        r(10, 10, Math.max(120, uw), 40, bUnk, false) + t(10 + Math.max(120, uw) / 2, 35, bUnk ? cleanUnknownLabel(entry.a, '1 unit', false) : entry.a, 13) +
+        t(10 + Math.max(120, uw) + 90, 35, '(' + entry.b + ')', 13) +
+        row2 +
+        t(300, 120, 'Total: ' + (!bUnk ? ('? (' + entry.unknown + ')') : entry.unknown), 13) + '</svg>';
+    }
+    if (schema === 'two_step') {
+      return '<svg viewBox="0 0 600 140" width="100%" height="114">' +
+        r(10, 10, 260, 44, false, false) + t(140, 37, entry.a, 14) +
+        t(300, 37, '→', 18) +
+        r(330, 10, 260, 44, false, true) + t(460, 37, 'Step 1 result (?)', 13) +
+        t(300, 72, '↓', 16) +
+        r(10, 86, 260, 44, false, true) + t(140, 113, entry.b, 14) +
+        t(300, 113, '→', 18) +
+        r(330, 86, 260, 44, true, false) + t(460, 113, '? (' + entry.unknown + ')', 14) + '</svg>';
+    }
+    // total
     return '<svg viewBox="0 0 600 120" width="100%" height="96">' +
-      '<rect x="10" y="10" width="580" height="42" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>' +
-      '<text x="300" y="36" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.unknown) + '</text>' +
-      '<rect x="10" y="64" width="285" height="44" rx="6" fill="#eef6f3" stroke="#124e45" stroke-width="2"/>' +
-      '<text x="152" y="91" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.a) + '</text>' +
-      '<rect x="305" y="64" width="285" height="44" rx="6" fill="#fff" stroke="#124e45" stroke-width="2"/>' +
-      '<text x="447" y="91" text-anchor="middle" font-size="15" font-weight="700">' + escHtml(entry.b) + '</text></svg>';
+      r(10, 10, 580, 42, slot === 'whole', false) + t(300, 36, slot === 'whole' ? ('? (' + entry.unknown + ')') : entry.unknown) +
+      r(10, 64, 285, 44, slot === 'a', true) + t(152, 91, slot === 'a' ? cleanUnknownLabel(entry.a, 'Part 1', false) : entry.a) +
+      r(305, 64, 285, 44, slot === 'b', true) + t(447, 91, slot === 'b' ? cleanUnknownLabel(entry.b, 'Part 2', false) : entry.b) + '</svg>';
   }
 
   function normalizeFirmUpStore(raw) {
@@ -263,20 +670,24 @@
         if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
         var it = src.items[k];
         if (!it || typeof it !== 'object' || !it.story) return;
+        var extracted = extractExtraFromStory(it.story, it.extra);
         var entry = {
           schema: normalizeSchema(it.schema),
-          story: cleanStr(it.story, 280),
+          story: cleanStr(extracted.story, 280),
           a: cleanStr(it.a || '', 60),
           b: cleanStr(it.b || '', 60),
           unknown: cleanStr(it.unknown || '', 60),
           equation: cleanStr(it.equation || '', 80),
-          answer: cleanStr(it.answer || '', 80)
+          answer: cleanStr(it.answer || '', 80),
+          extra: cleanStr(extracted.extra || '', 180),
+          unknownSlot: cleanStr(it.unknownSlot || '', 24).toLowerCase()
         };
         var key = probKey(entry);
         var days = Array.isArray(it.firstTryDays)
           ? it.firstTryDays.filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); })
           : [];
-        items[key] = Object.assign({}, entry, { firstTryDays: Array.from(new Set(days)).sort(), active: it.active !== false });
+        items[key] = Object.assign({}, entry, { firstTryDays: Array.from(new Set(days)).sort(),
+          lastMiss: /^\d{4}-\d{2}-\d{2}$/.test(it.lastMiss) ? it.lastMiss : '', active: it.active !== false });
       });
     }
     return { kind: FIRMUP_KIND, moveOnDays: moveDays, items: items };
@@ -300,6 +711,7 @@
         var mergedDays = Array.from(new Set((base.items[k].firstTryDays || []).concat(inItem.firstTryDays || []))).sort();
         base.items[k] = Object.assign({}, base.items[k], {
           firstTryDays: mergedDays,
+          lastMiss: base.items[k].lastMiss || inItem.lastMiss,
           active: mergedDays.length >= base.moveOnDays ? false : (base.items[k].active || inItem.active)
         });
       }
@@ -321,7 +733,7 @@
       if (!out || !out.entry || !out.entry.story) return;
       var key = probKey(out.entry);
       if (out.firstTryGotIt === false) {
-        st.items[key] = Object.assign({}, out.entry, { firstTryDays: [], active: true });
+        st.items[key] = Object.assign({}, out.entry, { firstTryDays: [], lastMiss: day, active: true });
       } else if (out.firstTryGotIt === true && st.items[key] && st.items[key].active) {
         var days = st.items[key].firstTryDays.slice();
         if (days.indexOf(day) < 0) days.push(day);
@@ -335,195 +747,24 @@
 
   function createSchemaSession(entries, opts) {
     var o = opts || {};
-    var learners = Array.isArray(o.learners) && o.learners.length ? o.learners.slice(0, 6) : parseLearnerCodes(o.learner);
-    var queue = [];
-    var seen = Object.create(null);
-    (Array.isArray(o.firmUpEntries) ? o.firmUpEntries : []).forEach(function (e) {
-      var k = probKey(e);
-      if (!e || !e.story || seen[k]) return;
-      seen[k] = true;
-      queue.push({ key: k, entry: e, isFirmUp: true, isRecheck: false, recheckNum: 0 });
+    var list = Array.isArray(entries) ? entries.slice() : [];
+    var transferId = o.transferId || '';
+    if (o.includeTransfer && !o.startAtCheck && list.length) {
+      var tr = buildWordProblemTransfer(list);
+      if (tr) {
+        list.push(tr);
+        transferId = probKey(tr);
+      }
+    }
+    return mathDI.createModelSession(list, o, {
+      model: 'read', guided: 'model', check: 'solve', key: probKey, showGuided: true,
+      startAtCheck: !!o.startAtCheck,
+      transferId: transferId,
+      parseLearners: parseLearnerCodes, maxRechecks: MAX_RECHECKS
     });
-    (Array.isArray(entries) ? entries : []).forEach(function (e) {
-      var k = probKey(e);
-      if (!e || !e.story || seen[k]) return;
-      seen[k] = true;
-      queue.push({ key: k, entry: e, isFirmUp: false, isRecheck: false, recheckNum: 0 });
-    });
-
-    var idx = 0;
-    var phase = 'read'; // read -> model -> solve -> fix
-    var revealed = false;
-    var recheckCount = Object.create(null);
-    var perItem = Object.create(null);
-    var perLearner = Object.create(null);
-    learners.forEach(function (c) { perLearner[c] = Object.create(null); });
-    var startedAt = Date.now();
-    var itemStartedAt = startedAt;
-
-    function current() { return idx < queue.length ? queue[idx] : null; }
-
-    function advancePhase() {
-      if (!current()) return 'done';
-      if (phase === 'read') phase = 'model';
-      else if (phase === 'model') { phase = 'solve'; revealed = false; itemStartedAt = Date.now(); }
-      else if (phase === 'fix') {
-        idx++;
-        revealed = false;
-        phase = current() && current().isRecheck ? 'solve' : 'read';
-        itemStartedAt = Date.now();
-      }
-      return phase;
-    }
-
-    function reveal() { revealed = true; return revealed; }
-
-    var undoStack = [];
-    function cloneMap(obj) {
-      var out = Object.create(null);
-      Object.keys(obj).forEach(function (k) { out[k] = Object.assign({}, obj[k]); });
-      return out;
-    }
-    function pushUndo() {
-      var learnersCopy = Object.create(null);
-      learners.forEach(function (c) { learnersCopy[c] = cloneMap(perLearner[c]); });
-      undoStack.push({
-        idx: idx, phase: phase, revealed: revealed,
-        queue: queue.slice(),
-        recheckCount: Object.assign(Object.create(null), recheckCount),
-        perItem: cloneMap(perItem),
-        perLearner: learnersCopy
-      });
-      if (undoStack.length > 40) undoStack.shift();
-    }
-    function undo() {
-      if (!undoStack.length) return false;
-      var snap = undoStack.pop();
-      idx = snap.idx; phase = snap.phase; revealed = snap.revealed;
-      queue = snap.queue; recheckCount = snap.recheckCount; perItem = snap.perItem; perLearner = snap.perLearner;
-      itemStartedAt = Date.now();
-      return true;
-    }
-
-    function markGroup(marksByLearner, nowMs) {
-      var item = current();
-      if (!item) return { action: 'done' };
-      pushUndo();
-      var now = typeof nowMs === 'number' ? nowMs : Date.now();
-      var elapsed = Math.max(0, now - itemStartedAt);
-      var allRight = true;
-      learners.forEach(function (code) {
-        var gotIt = !marksByLearner || marksByLearner[code] !== false;
-        if (!gotIt) allRight = false;
-        var lr = perLearner[code][item.key];
-        if (!lr) {
-          lr = {
-            key: item.key,
-            entry: item.entry,
-            isFirmUp: item.isFirmUp,
-            firstTryGotIt: gotIt,
-            finalGotIt: gotIt,
-            tries: 0,
-            timeMs: elapsed
-          };
-          perLearner[code][item.key] = lr;
-        }
-        lr.tries += 1;
-        lr.finalGotIt = gotIt;
-        lr.timeMs = elapsed;
-      });
-
-      var rec = perItem[item.key];
-      if (!rec) {
-        rec = {
-          key: item.key,
-          entry: item.entry,
-          isFirmUp: item.isFirmUp,
-          firstTryGotIt: allRight,
-          finalGotIt: allRight,
-          tries: 0,
-          rechecked: false
-        };
-        perItem[item.key] = rec;
-      }
-      rec.tries += 1;
-      if (item.isRecheck) rec.rechecked = true;
-      rec.finalGotIt = allRight;
-
-      if (allRight) {
-        idx++;
-        revealed = false;
-        phase = current() && current().isRecheck ? 'solve' : 'read';
-        itemStartedAt = Date.now();
-        return { action: 'next', done: idx >= queue.length };
-      }
-      var prev = recheckCount[item.key] || 0;
-      var scheduled = false;
-      if (prev < MAX_RECHECKS) {
-        recheckCount[item.key] = prev + 1;
-        queue.splice(Math.min(queue.length, idx + 3), 0, {
-          key: item.key,
-          entry: item.entry,
-          isFirmUp: item.isFirmUp,
-          isRecheck: true,
-          recheckNum: recheckCount[item.key]
-        });
-        scheduled = true;
-      }
-      phase = 'fix';
-      revealed = true;
-      return { action: 'fix', scheduledReturn: scheduled, done: false };
-    }
-
-    function mark(gotIt, nowMs) {
-      var map = Object.create(null);
-      learners.forEach(function (c) { map[c] = !!gotIt; });
-      return markGroup(map, nowMs);
-    }
-
-    function summary() {
-      var outcomes = Object.keys(perItem).map(function (k) { return perItem[k]; });
-      var outcomesByLearner = {};
-      learners.forEach(function (c) {
-        outcomesByLearner[c] = Object.keys(perLearner[c]).map(function (k) { return perLearner[c][k]; });
-      });
-      return {
-        startedAt: startedAt,
-        finishedAt: Date.now(),
-        learners: learners.slice(),
-        outcomes: outcomes,
-        outcomesByLearner: outcomesByLearner,
-        firstTryRight: outcomes.filter(function (o) { return o.firstTryGotIt === true; }),
-        recheckRight: outcomes.filter(function (o) { return o.firstTryGotIt === false && o.finalGotIt === true; }),
-        needFirmUp: outcomes.filter(function (o) { return o.firstTryGotIt === false; }),
-        taughtEntries: outcomes.map(function (o) { return o.entry; })
-      };
-    }
-
-    return {
-      learners: function () { return learners.slice(); },
-      queue: function () { return queue.slice(); },
-      index: function () { return idx; },
-      phase: function () { return phase; },
-      revealed: function () { return revealed; },
-      current: current,
-      isDone: function () { return idx >= queue.length; },
-      advancePhase: advancePhase,
-      reveal: reveal,
-      mark: mark,
-      markGroup: markGroup,
-      canUndo: function () { return undoStack.length > 0; },
-      undo: undo,
-      summary: summary
-    };
   }
 
-  function csvCell(v) {
-    var s = String(v == null ? '' : v);
-    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
-    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-    return s;
-  }
+  function csvCell(v) { return CORE.csvCell(v); }
 
   function buildSchemaResultCsv(summary, opts) {
     var o = opts || {};
@@ -562,7 +803,7 @@
           it.firstTryGotIt ? '1' : '0',
           Math.max(1, Number(it.tries) || 1),
           Math.max(0, Math.round(Number(it.timeMs) || 0)),
-          it.isFirmUp ? 'bar_model;firm_up' : 'bar_model',
+          (it.isFirmUp ? 'bar_model;firm_up' : 'bar_model') + ';' + mathDI.supports(it),
           ''
         ].map(csvCell).join(','));
       });
@@ -576,25 +817,38 @@
     var list = Array.isArray(entries) ? entries : [];
     var title = cleanStr(o.title || 'Math Word-Problem Bar-Model Worksheet', 120);
     var learners = parseLearnerCodes(o.learners).join(', ');
+    var useCvd = !!o.cvdPalette;
     var blocks = list.map(function (e, idx) {
       var label = (SCHEMA_INFO[e.schema] || SCHEMA_INFO.total).label;
       return '<div class="prob"><p class="story"><strong>' + (idx + 1) + '. [' + escHtml(label) + ']</strong> ' + escHtml(e.story) + '</p>' +
-        buildPrintableSvgString(e) +
+        buildPrintableSvgString(e, useCvd) +
         '<p class="work"><strong>Equation:</strong> _________________________ &nbsp;&nbsp; <strong>Answer + Unit:</strong> _________________________</p></div>';
     }).join('\n');
     var keyRows = list.map(function (e, idx) {
       return '<tr><td class="num">' + (idx + 1) + '</td><td>' + escHtml(e.schema) + '</td><td><strong>' + escHtml(e.equation) + '</strong></td><td>' + escHtml(e.answer) + '</td></tr>';
     }).join('\n');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' +
+    var cvdCss = useCvd
+      ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}' +
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}' +
+        ':root[data-cvd-palette="okabe-ito"] .prob{border:2px solid #0072B2}' +
+        ':root[data-cvd-palette="okabe-ito"] th{background:#E6F4FA;border-color:#0072B2;color:#003B5C}' +
+        ':root[data-cvd-palette="okabe-ito"] .cut{border-top:2px dashed #009E73}'
+      : '';
+
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:20px auto;max-width:780px;line-height:1.45}' +
       'h1{font-size:1.3rem;margin:0 0 4px}h2{font-size:1.05rem;margin:16px 0 6px}.meta{font-size:.88rem;color:#333;margin:0 0 12px}' +
       '.prob{border:1px solid #333;border-radius:8px;padding:10px 12px;margin-bottom:12px;break-inside:avoid}.story{margin:0 0 8px}.work{margin:8px 0 0;font-size:.94rem}' +
       '.cut{border-top:2px dashed #666;margin:18px 0 10px;padding-top:10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:7px 9px;text-align:left}th{background:#eef3f1}.num{width:2.2rem;text-align:center;font-weight:700}' +
-      '@media print{body{margin:10px}.cut{page-break-before:always;border-top:none}}</style>\n' +
+      ':focus-visible{outline:3px solid #124e45;outline-offset:2px}' +
+      cvdCss +
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
+      '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div{border-color:#000;background:#fff;color:#000}.cut{page-break-before:always;border-top:none}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name:</strong> ______________________ &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Read &rarr; Map Bar Model &rarr; Write Equation &rarr; Label Answer.</p>\n' +
@@ -606,74 +860,80 @@
       '</body>\n</html>\n';
   }
 
-  function downloadBlob(doc, win, fileName, text, mime) {
-    var url = win.URL && typeof win.URL.createObjectURL === 'function'
-      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
-    if (!url) return false;
-    var a = doc.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-    return true;
-  }
+  function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
 
-  function copyTextViaTextarea(doc, text) {
-    if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
-    var ta = doc.createElement('textarea');
-    ta.value = String(text == null ? '' : text);
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    ta.style.top = '0';
-    ta.style.opacity = '0';
-    var prev = doc.activeElement;
-    doc.body.appendChild(ta);
-    var ok = false;
-    try {
-      ta.focus();
-      ta.select();
-      if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, ta.value.length);
-      ok = !!doc.execCommand('copy');
-    } catch (_) {
-      ok = false;
-    } finally {
-      if (ta.parentNode) ta.parentNode.removeChild(ta);
-      if (prev && typeof prev.focus === 'function') {
-        try { prev.focus(); } catch (_) {}
-      }
-    }
-    return ok;
-  }
-
-  function copyTextOffline(doc, win, text, onOk, onFail) {
-    var payload = String(text == null ? '' : text);
-    var fallback = function () {
-      if (copyTextViaTextarea(doc, payload)) {
-        if (typeof onOk === 'function') onOk();
-      } else if (typeof onFail === 'function') {
-        onFail();
-      }
-    };
-    if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-      try {
-        var p = win.navigator.clipboard.writeText(payload);
-        if (p && typeof p.then === 'function') {
-          p.then(function () { if (typeof onOk === 'function') onOk(); }, fallback);
-          return;
-        }
-      } catch (_) {}
-    }
-    fallback();
-  }
+  function copyTextOffline(doc, win, text, onOk, onFail) { return CORE.copyTextOffline(doc, win, text, onOk, onFail); }
 
   function mount(doc, win) {
     if (!doc || !doc.getElementById('wp-start')) return;
     var $ = function (id) { return doc.getElementById(id); };
     var firmUpStore = normalizeFirmUpStore(null);
+    var firmUpCtrl = null;
+    var coverNumbers = false;
+    var strikeExtra = false;
+    var session = null;
+    var activeTitle = 'Word-Problem Schemas';
+    var waitTimer = null;
+    var lastSummary = null;
+    var pendingGroupMarks = Object.create(null);
+    var cvdPalette = isCvdActive(doc);
+
+    function ensureSrStatus() {
+      var node = $('wp-sr-status');
+      if (!node && doc && doc.body) {
+        node = doc.createElement('div');
+        node.id = 'wp-sr-status';
+        node.className = 'sr-only';
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+        doc.body.appendChild(node);
+      }
+      return node;
+    }
+
+    function announce(msg) {
+      var text = msg == null ? '' : String(msg);
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = text;
+    }
+
+    function applyCvdPalette(on) {
+      cvdPalette = !!on;
+      if (doc && doc.documentElement) {
+        if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('wp-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+        btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      }
+    }
+
+    function mountCvdToggle() {
+      if ($('wp-cvd-toggle')) return $('wp-cvd-toggle');
+      var host = ($('wp-board-toggle') && $('wp-board-toggle').parentNode) || $('wp-setup');
+      if (!host) return null;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.id = 'wp-cvd-toggle';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      btn.addEventListener('click', function () {
+        applyCvdPalette(!cvdPalette);
+        if (session && !session.isDone()) renderLive();
+        announce(cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+      });
+      host.appendChild(btn);
+      applyCvdPalette(cvdPalette);
+      return btn;
+    }
+
+    ensureSrStatus();
+    mountCvdToggle();
     try {
       var saved = win.localStorage && win.localStorage.getItem(STORE_KEY);
       if (saved) {
@@ -689,6 +949,15 @@
       opt.textContent = p.title + ' (' + p.entries.length + ' problems)';
       presetSel.appendChild(opt);
     });
+    var extGroup = doc.createElement('optgroup');
+    extGroup.label = 'Extended Schemas (Keyword Traps, Mult-Compare, Division, 2-Step & Extra Info)';
+    EXTENDED_PRESETS.forEach(function (p) {
+      var opt = doc.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.title + ' (' + p.entries.length + ' problems)';
+      extGroup.appendChild(opt);
+    });
+    presetSel.appendChild(extGroup);
     var customOpt = doc.createElement('option');
     customOpt.value = '__custom__';
     customOpt.textContent = 'Custom schema problems (edit below)';
@@ -729,70 +998,113 @@
       box.hidden = !active.length;
       if (!active.length) return;
       $('wp-firmup-heading').textContent = '1-minute firm-up ready (' + active.length + (active.length === 1 ? ' problem' : ' problems') + ')';
-      $('wp-firmup-list').textContent = active.map(function (e) { return '[' + e.schema + '] ' + e.equation; }).join(' · ');
+      $('wp-firmup-list').textContent = active.map(function (e) { return '[' + e.schema + '] ' + (e.equation || e.story.slice(0, 42)); }).join(' · ');
       if ($('wp-move-days')) $('wp-move-days').value = String(firmUpStore.moveOnDays || DEFAULT_MOVE_ON_DAYS);
     }
 
     function persistFirmUpIfOptedIn() {
-      try {
-        if (!win.localStorage) return;
-        if ($('wp-remember-firmup') && $('wp-remember-firmup').checked) {
-          win.localStorage.setItem(STORE_KEY, JSON.stringify(firmUpStore));
-        } else {
-          win.localStorage.removeItem(STORE_KEY);
-        }
-      } catch (_) {}
+      if (firmUpCtrl) firmUpCtrl.setStore(firmUpStore, true);
     }
 
     presetSel.addEventListener('change', function () {
-      var found = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      var found = allPresets().find(function (p) { return p.id === presetSel.value; });
       if (!found) return;
+      activeTitle = found.title;
       $('wp-problems').value = formatProblemLines(found.entries);
       updateHint();
+      announce('Loaded preset: ' + found.title + '.');
     });
-    $('wp-problems').addEventListener('input', updateHint);
+    $('wp-problems').addEventListener('input', function () {
+      presetSel.value = '__custom__';
+      updateHint();
+    });
+    var diBuilder = (win && win.AlloPacketDiBuilder) || (root && root.AlloPacketDiBuilder) || null;
+    if (diBuilder && typeof diBuilder.buildWordProblemSet === 'function' && $('wp-custom-builder') && $('wp-gen-build') && $('wp-gen-next')) {
+      var wpGenSeed = 20261218;
+      var runWpGen = function (nextVar) {
+        if (nextVar) wpGenSeed += 1;
+        var res = diBuilder.buildWordProblemSet({
+          schema: $('wp-gen-schema') ? $('wp-gen-schema').value : 'contrast-keyword-traps',
+          count: $('wp-gen-count') ? $('wp-gen-count').value : 6,
+          seed: wpGenSeed
+        });
+        if (!res || !Array.isArray(res.lines) || !res.lines.length) {
+          if ($('wp-gen-status')) $('wp-gen-status').textContent = 'Could not build word problems with those settings.';
+          return;
+        }
+        $('wp-problems').value = res.lines.join('\n');
+        $('wp-problems').dispatchEvent(new win.Event('input', { bubbles: true }));
+        if ($('wp-gen-status')) $('wp-gen-status').textContent = 'Built: ' + res.summary;
+        announce('Built custom word problems: ' + res.summary);
+      };
+      $('wp-gen-build').addEventListener('click', function () { wpGenSeed = 20261218; runWpGen(false); });
+      $('wp-gen-next').addEventListener('click', function () { runWpGen(true); });
+    }
     presetSel.value = PRESETS[0].id;
     $('wp-problems').value = formatProblemLines(PRESETS[0].entries);
-    var handedLearners = parseHashLearners(win.location && win.location.hash);
-    if (handedLearners.length && $('wp-learner')) {
-      $('wp-learner').value = handedLearners.join(', ');
-      try { if (win.history && win.history.replaceState) win.history.replaceState(null, '', String(win.location.href || '').split('#')[0]); } catch (_) {}
-    }
+    CORE.applySharedStudioHash(doc, win, {
+      learnerInput: $('wp-learner'),
+      presetSelect: presetSel,
+      problemsInput: $('wp-problems'),
+      problemJoin: '\n',
+      langSelect: langSelect,
+      quickCheckbox: $('wp-quick-check'),
+      statusEl: $('wp-setup-status'),
+      setupHost: $('wp-setup'),
+      doneHost: $('wp-done'),
+      validateProblems: function (txt) {
+        var list = parseProblemLines(txt);
+        return { ok: list.length > 0, count: list.length };
+      },
+      onApplied: function () {
+        updateHint();
+      }
+    });
     updateHint();
-    renderFirmUpBanner();
+    firmUpCtrl = CORE.wireFirmUpControls({
+      doc: doc,
+      win: win,
+      storageKey: STORE_KEY,
+      kind: FIRMUP_KIND,
+      bucket: 'items',
+      rememberCheckbox: $('wp-remember-firmup'),
+      moveDaysSelect: $('wp-move-days'),
+      bannerEl: $('wp-firmup-banner'),
+      clearBtnId: 'wp-clear-firmup',
+      learnerInput: $('wp-learner'),
+      statusEl: $('wp-setup-status'),
+      normalizeStore: normalizeFirmUpStore,
+      mergeStores: mergeFirmUpStores,
+      activeEntries: activeFirmUpEntries,
+      onStoreChange: function (st) {
+        firmUpStore = st;
+        renderFirmUpBanner();
+      }
+    });
+    CORE.applyOfflineOnlyStudioGuards(doc);
 
-    if ($('wp-remember-firmup')) $('wp-remember-firmup').addEventListener('change', persistFirmUpIfOptedIn);
-    if ($('wp-move-days')) {
-      $('wp-move-days').addEventListener('change', function () {
-        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('wp-move-days').value) || DEFAULT_MOVE_ON_DAYS));
-        persistFirmUpIfOptedIn();
-      });
-    }
     if ($('wp-load-firmup') && $('wp-firmup-file')) {
       $('wp-load-firmup').addEventListener('click', function () { $('wp-firmup-file').click(); });
       $('wp-firmup-file').addEventListener('change', function () {
         var f = $('wp-firmup-file').files && $('wp-firmup-file').files[0];
         $('wp-firmup-file').value = '';
         if (!f) return;
+        var _sh = root && root.AlloPacketStudioHelpers;
+        var _okSize = (_sh && typeof _sh.isFileWithinLimit === 'function')
+          ? _sh.isFileWithinLimit(f, 2 * 1024 * 1024)
+          : !!(typeof f.size === 'number' && Number.isFinite(f.size) && f.size >= 0 && f.size <= 2 * 1024 * 1024);
+        if (!_okSize) { $('wp-setup-status').textContent = 'That firm-up file is too large (max 2 MB).'; return; }
         f.text().then(function (txt) {
           var parsed = safeParseJson(txt);
           if (!parsed || parsed.kind !== FIRMUP_KIND) {
             $('wp-setup-status').textContent = 'That file is not a saved Word-Problem Schema firm-up file.';
             return;
           }
-          firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
-          persistFirmUpIfOptedIn();
-          renderFirmUpBanner();
+          firmUpCtrl.mergeImported(parsed);
           $('wp-setup-status').textContent = 'Merged saved firm-up file (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up problem(s)).';
         }, function () { $('wp-setup-status').textContent = 'Could not read that file.'; });
       });
     }
-
-    var session = null;
-    var activeTitle = 'Word-Problem Schemas';
-    var waitTimer = null;
-    var lastSummary = null;
-    var pendingGroupMarks = Object.create(null);
 
     function resetGroupMarks() {
       pendingGroupMarks = Object.create(null);
@@ -802,6 +1114,7 @@
     function stopWaitTimer() {
       if (waitTimer) { win.clearInterval(waitTimer); waitTimer = null; }
     }
+    if (win && typeof win.addEventListener === 'function') win.addEventListener('pagehide', stopWaitTimer);
 
     function startWaitTimer() {
       stopWaitTimer();
@@ -836,6 +1149,55 @@
       var msg = ph === 'fix' ? (s.try_again || s.intro || '') : (s.intro || s.directions_heading || '');
       bar.textContent = (pack.nativeName || pack.name) + ' — ' + msg;
       bar.hidden = !msg;
+      if ($('wp-bilingual-gloss')) CORE.renderStudioBilingualGlossary(doc, $('wp-bilingual-gloss'), 'wp', code, bi);
+    }
+
+    function renderStoryBox(entry, ph) {
+      var box = $('wp-story');
+      if (!box) return;
+      box.replaceChildren();
+      var rawStory = String((entry && entry.story) || '');
+      var extraText = String((entry && entry.extra) || '').trim();
+      var doMask = ph === 'read' && coverNumbers;
+      var displayStory = doMask ? maskStoryNumbers(rawStory) : rawStory;
+      var displayExtra = extraText ? (doMask ? maskStoryNumbers(extraText) : extraText) : '';
+      var idxExtra = displayExtra ? displayStory.indexOf(displayExtra) : -1;
+      if (idxExtra >= 0 && (ph === 'read' || ph === 'model')) {
+        if (idxExtra > 0) box.appendChild(doc.createTextNode(displayStory.slice(0, idxExtra)));
+        var el = doc.createElement(strikeExtra ? 'del' : 'span');
+        el.className = strikeExtra ? 'wp-extra-struck' : 'wp-extra-cand';
+        el.textContent = displayExtra;
+        box.appendChild(el);
+        var tail = displayStory.slice(idxExtra + displayExtra.length);
+        if (tail) box.appendChild(doc.createTextNode(tail));
+      } else {
+        box.textContent = displayStory;
+      }
+      var covBtn = $('wp-cover-numbers');
+      if (covBtn) {
+        covBtn.hidden = ph !== 'read';
+        covBtn.setAttribute('aria-pressed', String(coverNumbers));
+        covBtn.textContent = coverNumbers ? 'Show numbers' : 'Cover numbers (Numberless)';
+      }
+      var extBtn = $('wp-strike-extra');
+      if (extBtn) {
+        extBtn.hidden = !(extraText && (ph === 'read' || ph === 'model'));
+        extBtn.setAttribute('aria-pressed', String(strikeExtra));
+        extBtn.textContent = strikeExtra ? 'Restore extra detail' : 'Strike out extra detail';
+      }
+    }
+
+    if ($('wp-cover-numbers')) {
+      $('wp-cover-numbers').addEventListener('click', function () {
+        coverNumbers = !coverNumbers;
+        renderLive();
+      });
+    }
+    if ($('wp-strike-extra')) {
+      $('wp-strike-extra').addEventListener('click', function () {
+        strikeExtra = !strikeExtra;
+        renderLive();
+      });
     }
 
     function renderGroupChips(show) {
@@ -847,18 +1209,41 @@
         var btn = doc.createElement('button');
         btn.type = 'button';
         btn.className = 'wp-student-chip';
-        var ok = pendingGroupMarks[code] !== false;
-        btn.setAttribute('data-learner-chip', code);
-        btn.setAttribute('aria-pressed', String(ok));
-        btn.textContent = code + ': ' + (ok ? 'Got it' : 'Not yet');
-        btn.addEventListener('click', function () {
-          pendingGroupMarks[code] = !(pendingGroupMarks[code] !== false);
-          renderGroupChips(true);
-        });
+        mathDI.groupButton(btn, code, pendingGroupMarks, session);
         host.appendChild(btn);
       });
     }
 
+    function mountMath(el, expr) {
+      if (!el) return;
+      if (CORE && typeof CORE.mountStudioMath === 'function') {
+        CORE.mountStudioMath(doc, el, expr, langSelect ? langSelect.value : '');
+      } else {
+        el.textContent = String(expr == null ? '' : expr);
+      }
+    }
+
+    var SHELL = (win && win.AlloPacketTeachStudioShell) || (typeof AlloPacketTeachStudioShell !== 'undefined' ? AlloPacketTeachStudioShell : null);
+    var shellRecovery = null;
+    var visualShield = null;
+    var wpHighlightedSegments = Object.create(null);
+    var wpLastStoryKey = '';
+    if ($('wp-diagram')) {
+      var toggleWpSeg = function (segId) {
+        if (!session || session.isDone() || segId == null) return;
+        wpHighlightedSegments[segId] = !wpHighlightedSegments[segId];
+        renderLive();
+      };
+      $('wp-diagram').addEventListener('click', function (ev) {
+        var seg = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-wp-segment]') : null;
+        if (seg) toggleWpSeg(seg.getAttribute('data-wp-segment'));
+      });
+      $('wp-diagram').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        var seg = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('[data-wp-segment]') : null;
+        if (seg) { ev.preventDefault(); toggleWpSeg(seg.getAttribute('data-wp-segment')); }
+      });
+    }
     function renderLive() {
       if (!session) return;
       if (session.isDone()) { finishSession(); return; }
@@ -866,22 +1251,31 @@
       var q = session.queue();
       var ph = session.phase();
       var rev = session.revealed();
+      if (shellRecovery) shellRecovery.save({ prefix: 'wp', title: activeTitle, preset: $('wp-preset') ? $('wp-preset').value : '', itemsText: $('wp-problems') ? $('wp-problems').value : '', index: typeof session.index === 'function' ? session.index() : 0, total: typeof session.total === 'function' ? session.total() : (typeof session.queue === 'function' ? session.queue().length : 0), phase: ph });
+      if (visualShield) visualShield.sync({ inCheckPhase: ph === 'solve', revealed: rev, hintShown: typeof session.hintShown === 'function' ? session.hintShown() : false });
+      var independent = ph === 'solve' && !rev && !session.hintShown();
       var isMulti = session.learners().length > 1;
       var info = SCHEMA_INFO[item.entry.schema] || SCHEMA_INFO.total;
+      if (ph !== 'read' && coverNumbers) coverNumbers = false;
 
       $('wp-progress').textContent = (session.index() + 1) + ' of ' + q.length;
-      $('wp-tag').textContent = item.isRecheck ? ('Delayed return #' + item.recheckNum) : (item.isFirmUp ? '1-minute firm-up' : info.label);
+      $('wp-tag').textContent = independent && !item.isRecheck && !item.isFirmUp && !item.isTransfer ? 'Your turn' : item.isRecheck ? ('Delayed return #' + item.recheckNum) : (item.isTransfer ? 'Near transfer' : (item.isFirmUp ? '1-minute firm-up' : info.label));
 
       renderBilingualBar(ph);
-      $('wp-story').textContent = item.entry.story;
+      renderStoryBox(item.entry, ph);
 
       var diag = $('wp-diagram');
       diag.replaceChildren();
-      if (ph === 'read') {
+      var storyK = probKey(item.entry);
+      if (wpLastStoryKey !== storyK) {
+        wpLastStoryKey = storyK;
+        wpHighlightedSegments = Object.create(null);
+      }
+      if (ph === 'read' || independent) {
         diag.hidden = true;
       } else {
         diag.hidden = false;
-        diag.appendChild(buildTapeDiagramSvg(doc, item.entry, rev));
+        diag.appendChild(buildTapeDiagramSvg(doc, item.entry, rev, { highlightedSegments: wpHighlightedSegments }));
       }
 
       var sol = $('wp-solution-box');
@@ -894,7 +1288,7 @@
       } else {
         sol.hidden = false;
         sol.classList.remove('wp-solution-hidden');
-        sol.textContent = item.entry.equation + '  →  ' + item.entry.answer;
+        mountMath(sol, item.entry.equation + '  →  ' + item.entry.answer);
       }
 
       $('wp-correction').hidden = ph !== 'fix';
@@ -939,32 +1333,37 @@
         $('wp-step-label').textContent = 'Correction · Fix a schema miss right away';
         $('wp-prompt').textContent = 'Walk back through the tape diagram together so students see why the operation fits.';
         $('wp-fix-schema').textContent = info.label + ' — ' + info.cue;
-        $('wp-fix-eq').textContent = item.entry.equation;
+        mountMath($('wp-fix-eq'), item.entry.equation);
         $('wp-fix-ans').textContent = item.entry.answer;
         $('wp-next-phase').hidden = true; $('wp-reveal').hidden = true;
         $('wp-got-it').hidden = true; $('wp-not-yet').hidden = true;
         $('wp-save-group-turn').hidden = true;
       }
+      if (mathDI) mathDI.renderSupport(doc, 'wp', session, renderLive, resetGroupMarks);
     }
 
     function finishSession() {
       stopWaitTimer();
+      if (shellRecovery) shellRecovery.clear();
       doc.body.classList.remove('wp-board-mode');
       if ($('wp-board-toggle')) $('wp-board-toggle').setAttribute('aria-pressed', 'false');
       lastSummary = session.summary();
+      if (mathDI) mathDI.renderEvidence(doc, 'wp', lastSummary);
       firmUpStore = applyOutcomesToFirmUp(firmUpStore, lastSummary.outcomes, { moveOnDays: firmUpStore.moveOnDays });
       persistFirmUpIfOptedIn();
       renderFirmUpBanner();
 
       $('wp-live').hidden = true;
       $('wp-done').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('wp-done'), { block: 'start' });
       var total = lastSummary.outcomes.length;
       $('wp-done-lead').textContent = 'Taught ' + total + (total === 1 ? ' word problem' : ' word problems') + ' (' + activeTitle + '). Save the CSV for Add up results or download the printable bar-model worksheet.';
+      announce('Word-problem schema lesson complete. Taught ' + total + (total === 1 ? ' problem.' : ' problems.'));
       var stats = $('wp-stats');
       stats.replaceChildren();
       [
         [String(lastSummary.firstTryRight.length) + ' / ' + total, 'Got it on first try'],
-        [String(lastSummary.recheckRight.length), 'Fixed on delayed return'],
+        [String(lastSummary.recheckRight.length), 'Corrected on return'],
         [String(lastSummary.needFirmUp.length), 'Queued for next firm-up']
       ].forEach(function (pair) {
         var box = doc.createElement('div');
@@ -983,10 +1382,15 @@
       if ($('wp-done-lesson-block')) {
         $('wp-done-lesson-block').setAttribute('href', buildLessonBlockHandoffHref(lastSummary && lastSummary.learners));
       }
+      if ($('wp-done-secondary')) {
+        $('wp-done-secondary').setAttribute('href', buildSecondaryMathHandoffHref(lastSummary && lastSummary.learners));
+      }
       if ($('wp-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
         win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('wp-group-breakdown'), lastSummary, {
           studioPage: 'packets-word-problem-teach.html',
-          labelOf: function (e) { return e ? (e.equation || e.text || '') : ''; },
+          forwardProblems: true,
+          problemLineOf: formatProblemLine,
+          labelOf: function (e) { return e ? (e.equation || e.story || '') : ''; },
           offlineQuizHrefOf: function (entries, code) { return buildOfflineQuizHandoffHref(code + ' — Word-Problem Exit Ticket', buildSchemaFormLines(entries)); }
         });
       }
@@ -1000,27 +1404,172 @@
         $('wp-setup-status').textContent = 'Enter at least one word problem first.';
         return;
       }
-      var sel = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      var sel = allPresets().find(function (p) { return p.id === presetSel.value; });
       activeTitle = sel ? sel.title : 'Word-Problem Schemas';
-      session = createSchemaSession(entries, { firmUpEntries: useFirmUp, learners: parseLearnerCodes($('wp-learner').value) });
+      coverNumbers = false;
+      strikeExtra = false;
+      session = createSchemaSession(entries, {
+        firmUpEntries: useFirmUp,
+        firmUpStore: firmUpStore,
+        day: todayIso(),
+        startAtCheck: !!($('wp-quick-check') && $('wp-quick-check').checked),
+        includeTransfer: !!($('wp-include-transfer') && $('wp-include-transfer').checked),
+        learners: parseLearnerCodes($('wp-learner').value)
+      });
       resetGroupMarks();
       $('wp-setup-status').textContent = '';
       $('wp-setup').hidden = true;
       $('wp-done').hidden = true;
       $('wp-live').hidden = false;
       renderLive();
+      scrollIntoViewRespectingMotion(win, $('wp-live'), { block: 'start' });
+      announce('Started live word-problem schema lesson: ' + activeTitle + '.');
+    });
+
+    function downloadVisualPractice(list, statusEl) {
+      var vp = (win && win.AlloPacketMathVisualPractice) || (root && root.AlloPacketMathVisualPractice) || null;
+      if (!vp || typeof vp.downloadPracticeHtml !== 'function') {
+        if (statusEl) statusEl.textContent = 'Visual practice builder is not loaded.';
+        return;
+      }
+      var entries = list && list.length ? list : parseProblemLines($('wp-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      var vpItems = entries.map(function (e, i) {
+        var info = SCHEMA_INFO[e.schema] || SCHEMA_INFO.total;
+        var ansStr = cleanStr(e.answer, 80);
+        var mAns = /^(-?\d+(?:\.\d+)?)/.exec(ansStr);
+        var accepted = [ansStr];
+        if (mAns && accepted.indexOf(mAns[1]) < 0) accepted.push(mAns[1]);
+        var diagHints = [];
+        var mEq = /(\d+(?:\.\d+)?)\s*([+\-−×*÷/])\s*(\d+(?:\.\d+)?)/.exec(String(e.equation || ''));
+        if (mEq && mAns) {
+          var n1 = Number(mEq[1]), op = mEq[2], n2 = Number(mEq[3]), ansN = Number(mAns[1]);
+          var trap = (op === '-' || op === '−') ? (n1 + n2) : (op === '+' ? Math.abs(n1 - n2) : ((op === '×' || op === '*') ? (n1 + n2) : Math.round(n1 * n2)));
+          if (Number.isFinite(trap) && trap !== ansN) {
+            diagHints.push({ match: String(trap), code: 'diag_keyword_trap', feedback: 'Check the bar model rather than a keyword — what is known and what is missing?' });
+          }
+        }
+        return {
+          id: 'wp-vp-' + String(i + 1).padStart(2, '0'),
+          prompt: e.story,
+          word: cleanStr(e.equation || e.story, 80),
+          target: ansStr,
+          acceptedAnswers: accepted,
+          answerKind: mAns ? 'number' : 'text',
+          svgPrompt: vp.svgToStaticMarkup(buildTapeDiagramSvg(doc, e, false)),
+          svgHint: vp.svgToStaticMarkup(buildTapeDiagramSvg(doc, e, false)),
+          hintText: info.label + ' — ' + info.cue,
+          solutionText: (e.equation ? (e.equation + ' → ') : '') + ansStr,
+          tag: info.label,
+          diagHints: diagHints
+        };
+      });
+      var res = vp.downloadPracticeHtml(doc, win, {
+        prefix: 'wp',
+        studioTitle: 'Word-Problem Schemas & Bar Models',
+        title: activeTitle + ' — Visual Practice',
+        learners: parseLearnerCodes($('wp-learner').value),
+        homeLang: langSelect ? String(langSelect.value || '') : '',
+        stationBilingual: win.AlloPacketStationBilingual,
+        items: vpItems
+      });
+      if (statusEl) statusEl.textContent = res.ok ? ('Downloaded ' + res.fileName + ' (offline interactive SVG practice).') : 'Download unavailable in this browser.';
+    }
+    if ($('wp-visual-practice')) $('wp-visual-practice').addEventListener('click', function () { downloadVisualPractice(null, $('wp-setup-status')); });
+    if ($('wp-done-visual-practice')) $('wp-done-visual-practice').addEventListener('click', function () { downloadVisualPractice(lastSummary && lastSummary.taughtEntries, $('wp-done-status')); });
+    function downloadQuickCheck(list, statusEl) {
+      var entries = list && list.length ? list : parseProblemLines($('wp-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioQuickCheck !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline Student Exit Check builder is unavailable on this page.';
+        return;
+      }
+      var langCode = langSelect ? String(langSelect.value || '') : '';
+      return CORE.downloadStudioQuickCheck({
+        doc: doc,
+        win: win,
+        prefix: 'wp',
+        studioTitle: 'Word-Problem Schemas & Bar Models',
+        title: activeTitle + ' — Student Exit Check',
+        maxItems: 5,
+        learners: parseLearnerCodes($('wp-learner') ? $('wp-learner').value : ''),
+        homeLang: langCode,
+        stationBilingual: win.AlloPacketStationBilingual,
+        mathRender: win.AlloPacketMathRender,
+        items: entries.slice(0, 5).map(function (e, i) {
+          var info = SCHEMA_INFO[e.schema] || SCHEMA_INFO.total;
+          var ansStr = cleanStr(e.answer, 80);
+          var mAns = /^(-?\d+(?:\.\d+)?)/.exec(ansStr);
+          var accepted = [ansStr];
+          if (mAns && accepted.indexOf(mAns[1]) < 0) accepted.push(mAns[1]);
+          return {
+            id: 'wp-chk-' + String(i + 1).padStart(2, '0'),
+            prompt: e.story,
+            word: cleanStr(e.equation || e.story, 80),
+            target: ansStr,
+            acceptedAnswers: accepted,
+            answerKind: mAns ? 'number' : 'text',
+            svgEl: buildTapeDiagramSvg(doc, e, false),
+            tag: info.label
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('wp-exit-check')) $('wp-exit-check').addEventListener('click', function () { downloadQuickCheck(null, $('wp-setup-status')); });
+    if ($('wp-done-exit-check')) $('wp-done-exit-check').addEventListener('click', function () {
+      var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
+        ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
+      downloadQuickCheck(missed || (lastSummary && lastSummary.taughtEntries), $('wp-done-status'));
     });
 
     function downloadSheet(list, statusEl) {
       var entries = list && list.length ? list : parseProblemLines($('wp-problems').value);
       if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
-      var html = buildSchemaWorksheetHtml(entries, { title: activeTitle, learners: $('wp-learner').value });
+      var html = buildSchemaWorksheetHtml(entries, { title: activeTitle, learners: $('wp-learner').value, cvdPalette: cvdPalette });
       var name = 'Packets-bar-model-worksheet-' + todayIso() + '.html';
       downloadBlob(doc, win, name, html, 'text/html;charset=utf-8');
       if (statusEl) statusEl.textContent = 'Downloaded ' + name + ' (print-ready SVG bar-model worksheet).';
+      announce('Downloaded printable bar-model worksheet ' + name + '.');
     }
     $('wp-print-sheet').addEventListener('click', function () { downloadSheet(null, $('wp-setup-status')); });
     $('wp-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('wp-done-status')); });
+    function downloadDocx(list, statusEl) {
+      var entries = list && list.length ? list : parseProblemLines($('wp-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioVisualDocx !== 'function') {
+        if (statusEl) statusEl.textContent = 'Word (.docx) export is unavailable on this page.';
+        return;
+      }
+      CORE.downloadStudioVisualDocx({
+        doc: doc,
+        win: win,
+        studioKey: 'wp',
+        studioLabel: 'Word-Problem Schemas & Bar Models',
+        title: activeTitle,
+        learners: $('wp-learner') ? $('wp-learner').value : '',
+        homeLang: langSelect ? String(langSelect.value || '') : '',
+        stationBilingual: win.AlloPacketStationBilingual,
+        workspaceType: 'bar_model',
+        directions: 'Name the problem schema, label the bar model with known parts and ?, write the equation, and include units.',
+        bigIdea: 'Understanding the mathematical relationship in a story — not guessing from keywords — determines the operation.',
+        items: entries.map(function (e) {
+          var info = SCHEMA_INFO[e.schema] || SCHEMA_INFO.total;
+          return {
+            prompt: e.story,
+            expression: e.equation,
+            answer: e.answer,
+            note: info.label + ' — ' + (e.equation ? (e.equation + ' → ') : '') + e.answer,
+            svgEl: buildTapeDiagramSvg(doc, e, false),
+            imageAlt: 'Tape diagram bar model for ' + info.label,
+            workspaceType: 'bar_model'
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('wp-download-docx')) $('wp-download-docx').addEventListener('click', function () { downloadDocx(null, $('wp-setup-status')); });
+    if ($('wp-done-docx')) $('wp-done-docx').addEventListener('click', function () { downloadDocx(lastSummary && lastSummary.taughtEntries, $('wp-done-status')); });
     if ($('wp-done-family-note')) {
       $('wp-done-family-note').addEventListener('click', function () {
         if (!win.AlloPacketFamilyNote) return;
@@ -1030,6 +1579,7 @@
         win.AlloPacketFamilyNote.downloadFamilyNote(doc, win, name, {
           title: activeTitle,
           studioLabel: 'Word-Problem Schemas & Bar Models',
+          studioKey: 'wp',
           items: entries.map(function (e) {
             return { primary: (SCHEMA_INFO[e.schema] ? SCHEMA_INFO[e.schema].label : e.schema) + ': ' + (e.equation || e.answer), secondary: e.story };
           }),
@@ -1076,27 +1626,73 @@
       openOfflineQuiz(missed || (lastSummary && lastSummary.taughtEntries), $('wp-done-status'), missed ? ' Firm-Up Exit Ticket' : ' Exit Ticket');
     });
 
-    $('wp-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
-    $('wp-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
-    $('wp-got-it').addEventListener('click', function () { if (session) { session.mark(true); resetGroupMarks(); renderLive(); } });
-    $('wp-not-yet').addEventListener('click', function () { if (session) { session.mark(false); resetGroupMarks(); renderLive(); } });
+    $('wp-next-phase').addEventListener('click', function () {
+      if (!session) return;
+      coverNumbers = false;
+      var nextPh = session.advancePhase();
+      resetGroupMarks();
+      renderLive();
+      announce('Moved to ' + (nextPh === 'model' ? 'Step 2: Map the bar model together.' : (nextPh === 'solve' ? 'Step 3: Write equation and solve.' : 'next step.')));
+    });
+    $('wp-reveal').addEventListener('click', function () {
+      if (!session) return;
+      session.reveal();
+      var cur = session.current();
+      renderLive();
+      announce(cur && cur.entry ? ('Revealed equation and answer: ' + cur.entry.equation + ', ' + cur.entry.answer + '.') : 'Revealed equation and answer.');
+    });
+    $('wp-got-it').addEventListener('click', function () {
+      if (!session) return;
+      coverNumbers = false;
+      strikeExtra = false;
+      session.mark(true);
+      resetGroupMarks();
+      renderLive();
+      announce('Marked Got it.');
+    });
+    $('wp-not-yet').addEventListener('click', function () {
+      if (!session) return;
+      coverNumbers = false;
+      strikeExtra = false;
+      session.mark(false);
+      resetGroupMarks();
+      renderLive();
+      announce('Marked Not yet. Review schema bar model.');
+    });
     $('wp-save-group-turn').addEventListener('click', function () {
       if (!session) return;
-      session.markGroup(pendingGroupMarks); resetGroupMarks(); renderLive();
+      coverNumbers = false;
+      strikeExtra = false;
+      session.markGroup(pendingGroupMarks);
+      resetGroupMarks();
+      renderLive();
+      announce('Recorded small-group marks.');
     });
-    $('wp-fix-continue').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    $('wp-fix-continue').addEventListener('click', function () {
+      if (!session) return;
+      coverNumbers = false;
+      strikeExtra = false;
+      session.advancePhase();
+      resetGroupMarks();
+      renderLive();
+      announce('Continuing to next word problem.');
+    });
     if ($('wp-undo')) {
       $('wp-undo').addEventListener('click', function () {
-        if (session && session.undo()) { resetGroupMarks(); renderLive(); }
+        if (session && session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); }
       });
     }
     $('wp-finish-early').addEventListener('click', function () { if (session) finishSession(); });
     $('wp-cancel').addEventListener('click', function () {
       stopWaitTimer(); doc.body.classList.remove('wp-board-mode');
       $('wp-live').hidden = true; $('wp-setup').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('wp-setup'), { block: 'start' });
+      announce('Returned to word-problem setup.');
     });
     $('wp-teach-again').addEventListener('click', function () {
       $('wp-done').hidden = true; $('wp-setup').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('wp-setup'), { block: 'start' });
+      announce('Ready to choose another word-problem deck.');
     });
     if ($('wp-reteach-missed')) {
       $('wp-reteach-missed').addEventListener('click', function () {
@@ -1115,40 +1711,44 @@
         $('wp-setup').hidden = true;
         $('wp-live').hidden = false;
         renderLive();
+        scrollIntoViewRespectingMotion(win, $('wp-live'), { block: 'start' });
+        announce('Started re-teach session for ' + missedEntries.length + ' missed problem(s).');
       });
     }
+    CORE.mountShortcutToggle(doc, $('wp-board-toggle') && $('wp-board-toggle').parentNode, { toggleId: 'wp-board-toggle' });
     $('wp-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('wp-board-mode');
       $('wp-board-toggle').setAttribute('aria-pressed', String(on));
+      announce(on ? 'Board mode turned on.' : 'Board mode turned off.');
     });
     if ($('wp-text-size')) {
       $('wp-text-size').addEventListener('click', function () {
         var on = doc.body.classList.toggle('wp-text-lg');
         $('wp-text-size').setAttribute('aria-pressed', String(on));
         $('wp-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+        announce(on ? 'Larger text turned on.' : 'Normal text restored.');
       });
     }
 
-    doc.addEventListener('keydown', function (ev) {
-      if ($('wp-live').hidden || !session) return;
-      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      var tgt = ev.target;
-      var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
-      var k = String(ev.key || '').toLowerCase();
-      var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('wp-board-mode')) { ev.preventDefault(); $('wp-board-toggle').click(); return; }
-      if (k === 'b') { ev.preventDefault(); $('wp-board-toggle').click(); return; }
-      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
-      if (k === ' ' || k === 'enter') {
-        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'read' || ph === 'model' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
-      } else if (k === 'r' && ph === 'solve' && !session.revealed()) {
-        ev.preventDefault(); session.reveal(); renderLive();
-      } else if (k === 'g' && ph === 'solve') {
-        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
-      } else if (k === 'n' && ph === 'solve') {
-        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+    CORE.wireStudioShortcuts(doc, {
+      prefix: 'wp',
+      checkPhase: 'solve',
+      advancePhases: ['read', 'model', 'fix'],
+      getSession: function () { return session; },
+      getPendingMarks: function () { return pendingGroupMarks; },
+      renderLive: renderLive,
+      announce: announce,
+      onAfterUndo: function () { resetGroupMarks(); renderLive(); announce('Undid last mark.'); },
+      onAdvance: function (ph) { coverNumbers = false; if (ph === 'fix') strikeExtra = false; session.advancePhase(); resetGroupMarks(); renderLive(); },
+      onMarked: function () { coverNumbers = false; strikeExtra = false; resetGroupMarks(); renderLive(); },
+      onKey: function (k, ph, ev) {
+        if (k === 'v' && ph === 'solve' && session && !session.revealed() && visualShield && visualShield.isHidden()) { ev.preventDefault(); visualShield.toggle(); return true; }
+        if (k === 'v' && ph === 'solve' && !session.revealed()) {
+          ev.preventDefault();
+          if (typeof session.toggleHint === 'function') { session.toggleHint(); renderLive(); }
+          return true;
+        }
+        return false;
       }
     });
 
@@ -1158,6 +1758,7 @@
       var name = 'Packets-word-problem-schemas-' + todayIso() + '.csv';
       downloadBlob(doc, win, name, currentCsv(), 'text/csv;charset=utf-8');
       $('wp-done-status').textContent = 'Saved ' + name + ' (readable by Add up results).';
+      announce('Saved word-problem results CSV ' + name + '.');
     });
     $('wp-open-results').addEventListener('click', function () {
       if (!lastSummary) return;
@@ -1186,12 +1787,26 @@
       downloadBlob(doc, win, name, JSON.stringify(firmUpStore, null, 2) + '\n', 'application/json;charset=utf-8');
       $('wp-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up problems).';
     });
+    if (SHELL) {
+      shellRecovery = SHELL.createSessionRecovery('alloflow-teach-recovery/wp', {
+        doc: doc,
+        hostEl: $('wp-setup'),
+        restore: function (snap) {
+          if (snap.preset && $('wp-preset')) $('wp-preset').value = snap.preset;
+          if (snap.itemsText && $('wp-problems')) $('wp-problems').value = snap.itemsText;
+          if ($('wp-start')) $('wp-start').click();
+        }
+      });
+      shellRecovery.mountPrompt($('wp-setup'), doc);
+      SHELL.wireCopyRecapButton(doc, 'wp-copy-summary', function () { return lastSummary ? SHELL.buildDefaultRecapText(lastSummary, { title: activeTitle + ' — Recap', date: todayIso() }) : ''; }, 'wp-done-status');
+      visualShield = SHELL.wireAntiSpoilerVisualShield(doc, { prefix: 'wp', visualElId: 'wp-help-visual', isCheckPhase: function () { return !!(session && session.phase() === 'solve'); }, isRevealed: function () { return !!(session && session.revealed()); }, onToggle: function () { if (session && !(typeof session.isDone === 'function' ? session.isDone() : session.done())) renderLive(); } });
+    }
   }
 
   function buildSchemaFormLines(entries) {
     var list = Array.isArray(entries) ? entries : [];
     var schemaKeys = ['total', 'compare', 'change', 'groups'];
-    return list.map(function (e) {
+    var lines = list.map(function (e) {
       var prompt = cleanStr(e.story, 340).replace(/\|/g, ' - ');
       var ansStr = cleanStr(e.answer, 120).replace(/\|/g, ' - ');
       var mAns = /^(\d+(?:\.\d+)?)(.*)$/.exec(ansStr);
@@ -1229,40 +1844,41 @@
         return sk === normalizeSchema(e.schema) ? ('*' + lbl) : lbl;
       });
       return 'Which schema matches this story? ' + prompt + ' | ' + opts.join(' | ');
-    }).join('\n');
+    });
+    return mathDI ? mathDI.balanceAnswers(lines) : lines.join('\n');
   }
 
-  function buildDriveFormHandoffHref(title, linesText) {
-    var t = encodeURIComponent(cleanStr(title || 'Word-Problem Schema Quick Check', 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-drive.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, "Word-Problem Schema Quick Check"); }
 
-  function buildOfflineQuizHandoffHref(title, linesText) {
-    var t = encodeURIComponent(cleanStr(title || 'Word-Problem Schema Exit Ticket', 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildOfflineQuizHandoffHref(title, linesText) { return CORE.buildOfflineQuizHandoffHref(title, linesText, "Word-Problem Schema Exit Ticket"); }
 
-  function buildLessonBlockHandoffHref(learners) {
-    var list = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
-    return 'packets-lesson-block.html#preset=math_schema_20' + (list.length ? ('&learners=' + encodeURIComponent(list.join(','))) : '');
+  function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref("math_schema_20", learners); }
+
+  function buildSecondaryMathHandoffHref(learners) {
+    return CORE && typeof CORE.buildSecondaryMathHandoffHref === 'function'
+      ? CORE.buildSecondaryMathHandoffHref('algebra', 'ms_alg_u1', learners)
+      : 'packets-math-secondary.html#strand=algebra&unit=ms_alg_u1';
   }
 
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     SCHEMA_INFO: SCHEMA_INFO,
     PRESETS: PRESETS,
+    EXTENDED_PRESETS: EXTENDED_PRESETS,
     parseLearnerCodes: parseLearnerCodes,
     parseProblemLines: parseProblemLines,
+    formatProblemLine: formatProblemLine,
     formatProblemLines: formatProblemLines,
+    resolveUnknownSlot: resolveUnknownSlot,
+    maskStoryNumbers: maskStoryNumbers,
+    buildWordProblemTransfer: buildWordProblemTransfer,
     buildTapeDiagramSvg: buildTapeDiagramSvg,
+    buildPrintableSvgString: buildPrintableSvgString,
     buildSchemaFormLines: buildSchemaFormLines,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
     buildLessonBlockHandoffHref: buildLessonBlockHandoffHref,
+    buildSecondaryMathHandoffHref: buildSecondaryMathHandoffHref,
     normalizeFirmUpStore: normalizeFirmUpStore,
     mergeFirmUpStores: mergeFirmUpStores,
     exportFirmUpStoreJson: exportFirmUpStoreJson,

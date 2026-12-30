@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
@@ -8,7 +9,7 @@ const ROOT = process.cwd();
 const readRepo = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
 
 function extractBraceBlock(src, anchor) {
-  const start = src.indexOf(anchor);
+  const start = indexOfOrThrow(src, anchor, { file: 'source' });
   if (start < 0) throw new Error('Anchor not found: ' + anchor);
   let depth = 0;
   let open = -1;
@@ -204,7 +205,7 @@ describe('Wave 8B — Preview/Exporter UI Polish (Custom Color, Brand Match, Pre
   });
 
   it('Brand Match runs generated theme HTML through sanitizeStyleForWCAG', () => {
-    const brandIdx = viewCore.indexOf("style.id = 'brand-theme';");
+    const brandIdx = indexOfOrThrow(viewCore, "style.id = 'brand-theme';", { file: 'viewCore' });
     expect(brandIdx).toBeGreaterThan(0);
     const brandSlice = viewCore.slice(brandIdx, brandIdx + 1600);
     expect(brandSlice).toContain('sanitizeStyleForWCAG(fullHtml)');
@@ -212,7 +213,7 @@ describe('Wave 8B — Preview/Exporter UI Polish (Custom Color, Brand Match, Pre
   });
 
   it('Preview audio uses _audioReadyText instead of raw doc.body.textContent and strips editor chrome', () => {
-    const audioIdx = viewCore.indexOf('id="preview-audio-dl-btn"');
+    const audioIdx = indexOfOrThrow(viewCore, 'id="preview-audio-dl-btn"', { file: 'viewCore' });
     expect(audioIdx).toBeGreaterThan(0);
     const audioSlice = viewCore.slice(audioIdx, audioIdx + 900);
     expect(audioSlice).toContain('_audioReadyText(previewHtml)');

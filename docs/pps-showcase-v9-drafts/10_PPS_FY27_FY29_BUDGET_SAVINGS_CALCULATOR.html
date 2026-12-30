@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Interactive PPS FY27&ndash;FY29 Budget &amp; AlloFlow Savings Calculator</title>
+<style>
+  :root {
+    --navy: #0b2545;
+    --blue: #005a8d;
+    --teal: #0d6e6e;
+    --gold: #ffd166;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --line: #e2e8f0;
+    --bg: #f8fafc;
+    --ok: #047857;
+    --ok-bg: #f0fdf4;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --purple: #6d28d9;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  nav.skip-nav { position: relative; }
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--navy);
+    color: #fff;
+    padding: 0.6rem 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    z-index: 1000;
+  }
+  .skip-link:focus { position: fixed; top: 0.5rem; left: 0.5rem; outline: 3px solid var(--gold); outline-offset: 2px; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .table-wrap:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+  nav.top-nav { background: #071a33; padding: 0.5rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.16); }
+  nav.top-nav .inner, header.hero .inner, main, footer .inner { max-width: 1180px; margin: 0 auto; }
+  nav.top-nav .inner { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  nav.top-nav a { color: #fff; font-weight: 700; font-size: 0.82rem; text-decoration: underline; text-underline-offset: 2px; }
+  nav.top-nav span.cur { background: var(--gold); color: var(--ink); font-size: 0.8rem; font-weight: 800; padding: 0.22rem 0.62rem; border-radius: 6px; }
+  nav.top-nav span.tag { color: #e2e8f0; font-size: 0.79rem; font-weight: 600; margin-inline-start: auto; }
+  header.hero { background: linear-gradient(135deg, #0b2545 0%, #0d4f6e 100%); color: #fff; padding: 1.35rem 1.25rem; border-bottom: 5px solid var(--gold); }
+  .kicker { margin: 0 0 0.25rem; font-size: 0.77rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); }
+  header.hero h1 { margin: 0 0 0.35rem; font-size: clamp(1.38rem, 2.5vw, 1.75rem); line-height: 1.2; }
+  header.hero p { margin: 0; color: #e2e8f0; max-width: 900px; font-size: 0.92rem; }
+  main { padding: 1.15rem 1.25rem 2.5rem; }
+  .note {
+    background: var(--warn-bg);
+    border: 1px solid #d97706;
+    border-inline-start: 5px solid var(--warn);
+    color: #451a03;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.86rem;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.15rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+  }
+  .card h2 {
+    margin: 0 0 0.55rem;
+    font-size: 1.1rem;
+    color: var(--navy);
+    border-inline-start: 4px solid var(--blue);
+    padding-inline-start: 0.55rem;
+  }
+  .card h3 { margin: 0.75rem 0 0.4rem; font-size: 0.94rem; color: var(--teal); }
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.85rem;
+  }
+  .btn {
+    padding: 0.45rem 0.9rem;
+    min-height: 38px;
+    border: 1.5px solid var(--navy);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--navy); color: #fff; }
+  .btn[aria-pressed="true"] { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+  .btn.sec { border-color: var(--teal); color: var(--teal); }
+  .btn.sec:hover { background: var(--teal); color: #fff; }
+  .preset-actions { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 0.7rem;
+    margin: 0 0 0.85rem;
+  }
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 0.72rem 0.88rem;
+  }
+  .kpi.ok { border-top-color: var(--ok); background: var(--ok-bg); }
+  .kpi.gold { border-top-color: #b45309; background: #fffbeb; }
+  .kpi strong { display: block; font-size: 1.38rem; color: var(--navy); line-height: 1.18; }
+  .kpi span { display: block; font-size: 0.78rem; font-weight: 700; color: #334155; margin-top: 2px; }
+  .kpi small { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+  .bar-box { margin: 0.6rem 0 0.85rem; }
+  .bar-track {
+    display: flex;
+    height: 22px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #e2e8f0;
+    border: 1px solid var(--border);
+  }
+  .seg-l1 { background: #047857; }
+  .seg-l2 { background: #005a8d; }
+  .seg-l3 { background: #6d28d9; }
+  .bar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    margin-top: 0.45rem;
+    font-size: 0.81rem;
+    font-weight: 600;
+    color: #334155;
+  }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-inline-end: 5px; vertical-align: -1px; }
+  .status {
+    margin: 0 0 0.8rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 7px;
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 0.84rem;
+  }
+  .table-wrap {
+    position: relative;
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    margin-bottom: 0.5rem;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 640px; }
+  th, td { padding: 0.48rem 0.6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  thead th { background: var(--navy); color: #fff; font-size: 0.78rem; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tr.sub-row td, tr.sub-row th { background: #eff6ff !important; font-weight: 700; color: var(--navy); }
+  tr.tot-row td, tr.tot-row th { background: var(--ok-bg) !important; font-weight: 800; color: #064e3b; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  input[type="number"], select {
+    padding: 0.3rem 0.45rem;
+    min-height: 34px;
+    border: 1.5px solid #64748b;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.84rem;
+    background: #fff;
+    color: var(--ink);
+  }
+  input[type="number"].amt { width: 96px; text-align: right; }
+  input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--navy); cursor: pointer; }
+  .grid-inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    gap: 0.75rem;
+  }
+  .field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--navy); margin-bottom: 0.22rem; }
+  .field input[type="number"], .field select { width: 100%; }
+  .field small { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+  .pill {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .pill-t1 { background: #dcfce7; color: #14532d; border-color: #86efac; }
+  .pill-t2 { background: #e0f2fe; color: #0c4a6e; border-color: #7dd3fc; }
+  .pill-t3 { background: #f3e8ff; color: #581c87; border-color: #d8b4fe; }
+  details { border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.9rem; background: #fff; margin-bottom: 0.85rem; }
+  summary { font-weight: 700; color: var(--navy); cursor: pointer; font-size: 0.9rem; }
+  .excl-list { margin: 0.55rem 0 0; padding-inline-start: 1.2rem; font-size: 0.83rem; color: #334155; }
+  .excl-list li { margin-bottom: 0.28rem; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82em; background: #f1f5f9; color: #0f172a; padding: 1px 4px; border-radius: 4px; }
+  nav.top-nav code, footer code { background: rgba(255,255,255,0.16); color: #ffffff; }
+  footer { background: var(--navy); color: #e2e8f0; padding: 1rem 1.25rem; font-size: 0.82rem; }
+  footer a { color: var(--gold); font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+  @media (forced-colors: active) { .card, .kpi, .note, .table-wrap, details { border: 1px solid CanvasText; } }
+  @media print {
+    nav.skip-nav, nav.top-nav, .preset-bar { display: none !important; }
+    body { background: #fff; font-size: 9pt; }
+    .card { break-inside: avoid; box-shadow: none; }
+    table { min-width: 0; font-size: 8pt; }
+    .bar-track, .seg-l1, .seg-l2, .seg-l3 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+<nav class="top-nav" aria-label="PPS budget tools navigation"><div class="inner">
+  <a href="09_PPS_FPO_FY28_BUDGET_BRIEF.html">&larr; 1-Page FPO Committee Brief</a>
+  <span class="cur" aria-current="page">Interactive FY27&ndash;FY29 Savings Calculator</span>
+  <span class="tag">Portland Public Schools &middot; FY27 Enacted Baseline ($179.32M / $167.00M Local) &middot; Offline (<code>connect-src 'none'</code>)</span>
+</div></nav>
+
+<header class="hero"><div class="inner">
+  <p class="kicker">Portland Public Schools (Maine) &middot; FY27 Enacted Budget Baseline &rarr; FY28/FY29 Planning Model</p>
+  <h1>Interactive PPS Budget &amp; AlloFlow Savings Calculator (FY27&ndash;FY29)</h1>
+  <p>Model line-item software consolidations, print/supply reductions, April 26, 2027 ADA Title II compliance avoidance, and optional Special Education UDL/MTSS cost avoidance &mdash; with <strong>$0 software license fee (GNU AGPL-3.0)</strong> and zero network egress.</p>
+</div></header>
+
+<main id="main-content">
+  <div class="note" role="note">
+    <strong>PLANNING MODEL &mdash; NOT A FORMAL VENDOR QUOTE OR BUDGET GUARANTEE:</strong> Pre-loaded dollar amounts are taken verbatim from PPS&rsquo;s <em>FY2027 Board of Education Recommended Budget Book</em> (April 14, 2026), City of Portland FY27 Appropriation Resolve ($167,001,038 local / $135,441,246 tax levy / $20.423B valuation), Sept 18, 2026 Finance Memo ($1.64M projected unassigned fund balance / $3.90M cliff), and FY27 FPO Asks. Toggle any line item or adjust assumptions to match PPS purchasing contracts. Core enterprise systems (~$1.39M+) are permanently excluded below.
+  </div>
+
+  <section class="card" aria-labelledby="dash-h">
+    <h2 id="dash-h">Executive Net Impact Dashboard (Live Recalculation)</h2>
+    <div class="preset-bar" role="group" aria-label="Scenario presets and export tools">
+      <button type="button" class="btn" id="preCons" aria-pressed="false">Conservative (Immediate FY28)</button>
+      <button type="button" class="btn" id="preMod" aria-pressed="true">Moderate (Phased Rollout)</button>
+      <button type="button" class="btn" id="preFull" aria-pressed="false">Full Adoption (UDL + SpEd)</button>
+      <div class="preset-actions">
+        <button type="button" class="btn sec" id="csvBtn">Export Scenario CSV</button>
+        <button type="button" class="btn sec" id="printBtn">Print Summary</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpiGrid" role="region" aria-label="Calculated savings summary cards"></div>
+
+    <div class="bar-box" aria-label="3-year savings composition by layer">
+      <div class="bar-track" id="layerBar" role="img" aria-label="Proportional breakdown of 3-year net savings across Layers 1, 2, and 3"></div>
+      <div class="bar-legend" id="layerLegend"></div>
+    </div>
+
+    <p id="liveStatus" class="status" role="status" aria-live="polite"></p>
+
+    <div class="table-wrap" data-scroll-label="3-year net fiscal impact breakdown">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Fiscal Layer</th>
+            <th scope="col" class="num">Year 1 (FY27&ndash;28)</th>
+            <th scope="col" class="num">Annual Recurring (FY28+)</th>
+            <th scope="col" class="num">3-Year Cumulative</th>
+            <th scope="col" class="num">% of $3.90M Cliff</th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="soft-h">
+    <h2 id="soft-h">Layer 1A: Addressable FY27 Software &amp; EdTech Subscriptions ($322,854 Pool)</h2>
+    <p style="margin:0 0 0.65rem;font-size:0.86rem;color:#334155;">Check items PPS considers replacing with AlloFlow ($0 AGPL-3.0 on PPS&rsquo;s existing $42K/yr Google Workspace + Chromebook+ fleet). Set the replacement dollar amount (e.g., partial swap on PebbleGo/Adobe/PAE) and whether savings begin in <strong>Year 1 (FY28)</strong> or <strong>Year 2 (FY29 after pilot)</strong>.</p>
+    <div class="table-wrap" data-scroll-label="Addressable FY27 software subscriptions table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" style="width:44px">Use</th>
+            <th scope="col">FY27 Line Item &amp; Budget Source</th>
+            <th scope="col">Tier</th>
+            <th scope="col" class="num">FY27 Budget</th>
+            <th scope="col" class="num">Target Savings ($)</th>
+            <th scope="col">Start Phase</th>
+          </tr>
+        </thead>
+        <tbody id="softBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="ops-h">
+    <h2 id="ops-h">Layer 1B: Operational Print, Adaptive Supplies, Vendor PD &amp; Optional Overhead</h2>
+    <div class="grid-inputs">
+      <div class="field">
+        <label for="printPct">Printing &amp; Photocopying Trim (% of $180,263)</label>
+        <input id="printPct" type="number" min="0" max="50" step="1" value="12">
+        <small>FY27 Photocopying $149,577 + Printing $30,686 (p. 26). Digital packets &amp; Finalsite HTML.</small>
+      </div>
+      <div class="field">
+        <label for="supY1">Supplemental / SpEd Math &amp; AT / HS STEM — Yr 1 ($)</label>
+        <input id="supY1" type="number" min="0" max="214000" step="1000" value="25000">
+        <small>Pool: $214K ($41K SpEd Math, $110K SpEd Supplies, $17K ECSE AT, $16K HS STEM, $30K Supp).</small>
+      </div>
+      <div class="field">
+        <label for="supRec">Supplemental / SpEd Math &amp; AT / HS STEM — Yr 2+ ($/yr)</label>
+        <input id="supRec" type="number" min="0" max="214000" step="1000" value="30000">
+        <small>Steady-state savings via Symbol Studio AAC, virtual STEAM labs &amp; leveled AlloPacks.</small>
+      </div>
+      <div class="field">
+        <label for="pdY1">Vendor Software PD &amp; Onboarding — Yr 1 ($)</label>
+        <input id="pdY1" type="number" min="0" max="47400" step="500" value="12000">
+        <small>Targeted $47.4K pool (excludes Character Strong &amp; Boost PD already listed in Layer 1A).</small>
+      </div>
+      <div class="field">
+        <label for="pdRec">Vendor Software PD &amp; Onboarding — Yr 2+ ($/yr)</label>
+        <input id="pdRec" type="number" min="0" max="47400" step="500" value="15000">
+        <small>Built-in AlloFlow PD Hub &amp; UDL Guide offset vendor-specific training.</small>
+      </div>
+      <div class="field">
+        <label for="ovhY1">Less: AlloFlow Adoption Overhead — Yr 1 ($)</label>
+        <input id="ovhY1" type="number" min="0" max="100000" step="1000" value="12000">
+        <small>Software = $0. Optional API/hosting/IT governance &amp; internal PD buffer deducted from cash.</small>
+      </div>
+      <div class="field">
+        <label for="ovhRec">Less: AlloFlow Adoption Overhead — Yr 2+ ($/yr)</label>
+        <input id="ovhRec" type="number" min="0" max="100000" step="1000" value="8000">
+        <small>Ongoing optional enterprise API / maintenance reserve (deducted from Layer 1 net).</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="ada-h">
+    <h2 id="ada-h">Layer 2: Unbudgeted April 26, 2027 ADA Title II &amp; Title VI Compliance Avoidance</h2>
+    <p style="margin:0 0 0.65rem;font-size:0.86rem;color:#334155;">FY27 budgets <strong>$0</strong> for ADA Title II PDF/web remediation. Figures below are <strong>already net of realistic paid local human QA, AT form testing, and MMC native-language review</strong> (comparing AlloFlow&rsquo;s 990 pre-remediated drafts against $52K&ndash;$335K commercial remediation/translation bids).</p>
+    <div class="grid-inputs">
+      <div class="field">
+        <label for="adaY1">Year 1 Backlog Net Avoidance ($)</label>
+        <input id="adaY1" type="number" min="0" max="200000" step="1000" value="60000">
+        <small>v9 benchmarks: $27K (Lean EN + 25 ML), $60K (Full Wave 1), $110K (Expanded 82 ML sets).</small>
+      </div>
+      <div class="field">
+        <label for="adaRec">Day-2 Ongoing Annual Net Avoidance (FY28+, $/yr)</label>
+        <input id="adaRec" type="number" min="0" max="50000" step="1000" value="16000">
+        <small>250&ndash;450 refreshed PDFs/yr + 258 HTML-conversion candidates ($8K&ndash;$25K/yr vendor avoidance).</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="sped-h">
+    <h2 id="sped-h">Layer 3 (Optional): Strategic Special Education UDL/MTSS Cost Avoidance</h2>
+    <p style="margin:0 0 0.65rem;font-size:0.86rem;color:#334155;">FY27 Special Education totals <strong>$28.85M</strong> (+9.3% YoY; $7.42M above Maine EPS formula), including <strong>$3.60M</strong> private OOD tuition, <strong>$200K</strong> OOD busing, and <strong>$424,056</strong> contracted Psych/BCBA ($344.1K) &amp; Tutoring/Ed Techs ($80K) &mdash; plus a <strong>$1.18M Nov 2026 transfer</strong> into contracted SpEd. Set to 0 in Conservative mode to exclude all clinical placement assumptions.</p>
+    <div class="grid-inputs">
+      <div class="field">
+        <label for="spedPct">Contracted Tutoring/BCBA Documentation Trim (% of $424,056)</label>
+        <input id="spedPct" type="number" min="0" max="25" step="1" value="5">
+        <small>Behavior Lens FBA/BIP + Report Writer + UDL scaffolds (0% / 5% / 10%).</small>
+      </div>
+      <div class="field">
+        <label for="oodCount">Prevented Private OOD Placements (Starting Yr 2, count)</label>
+        <input id="oodCount" type="number" min="0" max="6" step="0.5" value="1">
+        <small>IEP-driven LRE retention only &mdash; never a budget quota (0 Conservative, 1 Mod, 2.5 Full).</small>
+      </div>
+      <div class="field">
+        <label for="oodCost">Avg Annual Cost per OOD Placement (Tuition + Transp, $)</label>
+        <input id="oodCost" type="number" min="50000" max="200000" step="5000" value="110000">
+        <small>Typical Maine special-purpose private placement ($80K&ndash;$120K tuition + $15K&ndash;$30K OOD bus).</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="cap-h">
+    <h2 id="cap-h">Strictly Separate: Non-Cash Educator Preparation Capacity Reclaimed</h2>
+    <p style="margin:0 0 0.65rem;font-size:0.86rem;color:#334155;">Salaried teacher time saved does <strong>not</strong> reduce cash payroll and is <strong>excluded from all cash totals above</strong>. Modeled across PPS&rsquo;s <strong>631.5</strong> teachers/coaches (36-week school year) at the contractual <strong>$40.00/hr</strong> PEA rate (2025&ndash;2028 CBA).</p>
+    <div class="grid-inputs" style="margin-bottom:0.75rem">
+      <div class="field">
+        <label for="adoptPct">Active Educator Adoption Rate (% of 631.5)</label>
+        <input id="adoptPct" type="number" min="0" max="100" step="5" value="45">
+      </div>
+      <div class="field">
+        <label for="hrsWk">Prep Hours Reclaimed per Adopting Educator / Week</label>
+        <input id="hrsWk" type="number" min="0" max="6" step="0.25" value="1.5">
+      </div>
+      <div class="field">
+        <label for="peaRate">Reference Hourly Rate ($/hr, PEA CBA = $40)</label>
+        <input id="peaRate" type="number" min="20" max="100" step="5" value="40">
+      </div>
+    </div>
+    <div class="kpis" id="capKpis" role="region" aria-label="Non-cash educator capacity metrics"></div>
+  </section>
+
+  <details>
+    <summary>Explicitly Excluded Core Systems (~$1.39M+ Permanently Left Untouched in This Model)</summary>
+    <ul class="excl-list">
+      <li><strong>IT Security, Network &amp; Device Management:</strong> EMP Network Monitoring ($108,090), Mimecast ($55,836), JAMF ($41,000), DeepSeas MDR ($29,250), SolarWinds ($25,000), Asset Mgmt ($25,000), Ditto ($25,000), Securly ($21,450), SentinelOne ($21,000), VMware ($16,500), Virtru ($10,727), Nessus ($8,400), Fortinet ($4,535), Zoom/GoDaddy/M365/Extreme/Passwords.</li>
+      <li><strong>ERP, Payroll, HR &amp; Operations:</strong> ADP Payroll ($363,680), Munis ($120,000), QuickBooks ($5,000), Frontline ($75,000), Vector ($47,500), Tyler Tech Bus Routing ($46,220), LINQ Nutrition ($28,000), Facilities Work Order/Vape ($26,000), Asana ($9,000).</li>
+      <li><strong>SIS, Statutory Compliance, Core HQIM &amp; Human Services:</strong> PowerSchool Analytics ($54,752), Infinite Campus ($38,000), DMG Scheduling ($48,200), Acuity/EDMS MaineCare ($18,000), Naviance ($16,000), <strong>ELLevation WIDA/ILAP ($67,000)</strong>, <strong>mClass K&ndash;3 Screener ($26,100)</strong>, <strong>Illustrative Math HQIM ($58,385)</strong>, Cognia ($8,897), Follett/Sora ($32,004), <strong>Google Workspace ($42,000)</strong>, FinalSite CMS ($26,750), ReachMyTeach SMS ($35,000), and <strong>Human Oral Interpreters ($66,000 across ML/HR/Facilities)</strong>.</li>
+    </ul>
+  </details>
+</main>
+
+<footer><div class="inner">
+  <p><strong>Contact:</strong> <a href="mailto:aaron.pomeranz@maine.edu">aaron.pomeranz@maine.edu</a> &middot; GNU AGPL-3.0 ($0 software license) &middot; Offline, zero-egress planning model (no PPS or Board endorsement implied). Automated accessibility checks are advisory pre-screens only, never legal certification.</p>
+</div></footer>
+
+<script>
+(function(){
+  var CLIFF = 3900000;
+  var LOCAL_BUDGET = 167001038;
+  var VALUATION = 20423000000;
+  var MEDIAN_HOME = 566600;
+  var PRINT_POOL = 180263;
+  var SPED_CONTRACT_POOL = 424056;
+  var TEACHERS = 631.5;
+
+  var SOFT_ITEMS = [
+    {id:'magic', name:'MagicSchool AI (Elem/Sec Networks, p. 98)', tier:'Tier 1 Direct', tcls:'pill-t1', budget:13200, cons:{on:true, amt:13200, ph:'y1'}, mod:{on:true, amt:13200, ph:'y1'}, full:{on:true, amt:13200, ph:'y1'}},
+    {id:'gizmos', name:'ExploreLearning Gizmos (Elem/Sec, p. 98)', tier:'Tier 1 Direct', tcls:'pill-t1', budget:5670, cons:{on:true, amt:5670, ph:'y1'}, mod:{on:true, amt:5670, ph:'y1'}, full:{on:true, amt:5670, ph:'y1'}},
+    {id:'wevideo', name:'WeVideo (Elem/Sec, p. 98)', tier:'Tier 1 Direct', tcls:'pill-t1', budget:1700, cons:{on:true, amt:1700, ph:'y1'}, mod:{on:true, amt:1700, ph:'y1'}, full:{on:true, amt:1700, ph:'y1'}},
+    {id:'pebble', name:'Pebble Go & Typing (Elem/Sec, p. 97 — Typing ~$5K)', tier:'Tier 1 Split', tcls:'pill-t1', budget:16961, cons:{on:true, amt:5000, ph:'y1'}, mod:{on:true, amt:12000, ph:'y1'}, full:{on:true, amt:16961, ph:'y1'}},
+    {id:'qualtrics', name:'Qualtrics Survey Software (Data & Tech, p. 87)', tier:'Tier 1 Direct', tcls:'pill-t1', budget:3100, cons:{on:false, amt:3100, ph:'y1'}, mod:{on:true, amt:3100, ph:'y1'}, full:{on:true, amt:3100, ph:'y1'}},
+    {id:'adobe', name:'Adobe (Data & Tech, p. 87 — Acrobat remediation seats)', tier:'Tier 1 Trim', tcls:'pill-t1', budget:2625, cons:{on:true, amt:1000, ph:'y1'}, mod:{on:true, amt:1000, ph:'y1'}, full:{on:true, amt:2000, ph:'y1'}},
+    {id:'classify', name:'Classify Assessment Bank (Elem/Sec, p. 98)', tier:'Tier 1 Direct', tcls:'pill-t1', budget:12472, cons:{on:true, amt:12472, ph:'y1'}, mod:{on:true, amt:12472, ph:'y1'}, full:{on:true, amt:12472, ph:'y1'}},
+    {id:'imse', name:'IMSE Lab for Reading Specialists (Elem/Sec, p. 97)', tier:'Tier 1 Direct', tcls:'pill-t1', budget:1500, cons:{on:true, amt:1500, ph:'y1'}, mod:{on:true, amt:1500, ph:'y1'}, full:{on:true, amt:1500, ph:'y1'}},
+    {id:'breathe', name:'Breathe — Character Strong Tier 3 (SpEd, p. 121)', tier:'Tier 2 Pilot', tcls:'pill-t2', budget:20000, cons:{on:false, amt:20000, ph:'y2'}, mod:{on:true, amt:20000, ph:'y1'}, full:{on:true, amt:20000, ph:'y1'}},
+    {id:'secsel', name:'Secondary SEL Curric — Character Strong (p. 98)', tier:'Tier 2 Pilot', tcls:'pill-t2', budget:33000, cons:{on:false, amt:33000, ph:'y2'}, mod:{on:true, amt:33000, ph:'y2'}, full:{on:true, amt:33000, ph:'y1'}},
+    {id:'elemsel', name:'Elem PurposeFULL People + PD (p. 97 — $30.4K + $2.5K)', tier:'Tier 2 Long-Term', tcls:'pill-t2', budget:32884, cons:{on:false, amt:32884, ph:'y2'}, mod:{on:false, amt:32884, ph:'y2'}, full:{on:true, amt:32884, ph:'y2'}},
+    {id:'hsmathrti', name:'HS Math RTI Systems (Elem/Sec, p. 98)', tier:'Tier 2 Pilot', tcls:'pill-t2', budget:45000, cons:{on:false, amt:45000, ph:'y2'}, mod:{on:true, amt:45000, ph:'y2'}, full:{on:true, amt:45000, ph:'y1'}},
+    {id:'boost', name:'Boost Reading + Coach PD (p. 97 — $32.8K + $1.1K)', tier:'Tier 2 Pilot', tcls:'pill-t2', budget:33893, cons:{on:false, amt:33893, ph:'y2'}, mod:{on:true, amt:33893, ph:'y2'}, full:{on:true, amt:33893, ph:'y1'}},
+    {id:'lexia', name:'Lexia Power Up (Elem/Sec, p. 98)', tier:'Tier 2 Pilot', tcls:'pill-t2', budget:34650, cons:{on:false, amt:34650, ph:'y2'}, mod:{on:false, amt:34650, ph:'y2'}, full:{on:true, amt:34650, ph:'y2'}},
+    {id:'mathassess', name:'Math Assessment Licenses (Elem/Sec, p. 97)', tier:'Tier 2 Pilot', tcls:'pill-t2', budget:21544, cons:{on:false, amt:21544, ph:'y2'}, mod:{on:false, amt:21544, ph:'y2'}, full:{on:true, amt:21544, ph:'y2'}},
+    {id:'science', name:'Science Licenses — Amplify (Elem/Sec, p. 97)', tier:'Tier 2 Pilot', tcls:'pill-t2', budget:4655, cons:{on:false, amt:4655, ph:'y2'}, mod:{on:false, amt:4655, ph:'y2'}, full:{on:true, amt:4655, ph:'y2'}},
+    {id:'pae', name:'Portland Adult Education Software Licenses (FPO #968)', tier:'Tier 2 PAE', tcls:'pill-t3', budget:40000, cons:{on:true, amt:5000, ph:'y1'}, mod:{on:true, amt:10000, ph:'y1', amtRec:15000}, full:{on:true, amt:15000, ph:'y1', amtRec:25000}}
+  ];
+
+  var PRESETS = {
+    cons: {printPct:5, supY1:10000, supRec:10000, pdY1:5000, pdRec:5000, ovhY1:5000, ovhRec:3000, adaY1:27000, adaRec:8000, spedPct:0, oodCount:0, oodCost:110000, adoptPct:25, hrsWk:1.0, peaRate:40},
+    mod:  {printPct:12, supY1:25000, supRec:30000, pdY1:12000, pdRec:15000, ovhY1:12000, ovhRec:8000, adaY1:60000, adaRec:16000, spedPct:5, oodCount:1, oodCost:110000, adoptPct:45, hrsWk:1.5, peaRate:40},
+    full: {printPct:20, supY1:45000, supRec:55000, pdY1:20000, pdRec:25000, ovhY1:20000, ovhRec:15000, adaY1:110000, adaRec:25000, spedPct:10, oodCount:2.5, oodCost:110000, adoptPct:65, hrsWk:2.0, peaRate:40}
+  };
+
+  var activePreset = 'mod';
+  var paeExtraRec = 5000;
+  var softBody = document.getElementById('softBody');
+  var softRows = {};
+
+  function usd(n){
+    var neg = n < 0;
+    return (neg ? '-$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US');
+  }
+  function mk(t, c, txt){
+    var e = document.createElement(t);
+    if(c) e.className = c;
+    if(txt !== undefined) e.textContent = String(txt);
+    return e;
+  }
+
+  SOFT_ITEMS.forEach(function(item){
+    var tr = document.createElement('tr');
+    var tdChk = document.createElement('td');
+    var chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.id = 'chk_' + item.id;
+    chk.setAttribute('aria-label', 'Include ' + item.name);
+    tdChk.appendChild(chk);
+    tr.appendChild(tdChk);
+
+    var thName = mk('th', '', '');
+    thName.setAttribute('scope', 'row');
+    var lbl = mk('label', '', item.name);
+    lbl.setAttribute('for', chk.id);
+    lbl.style.cursor = 'pointer';
+    thName.appendChild(lbl);
+    tr.appendChild(thName);
+
+    var tdTier = document.createElement('td');
+    tdTier.appendChild(mk('span', 'pill ' + item.tcls, item.tier));
+    tr.appendChild(tdTier);
+
+    tr.appendChild(mk('td', 'num', usd(item.budget)));
+
+    var tdAmt = mk('td', 'num', '');
+    var inp = document.createElement('input');
+    inp.type = 'number';
+    inp.className = 'amt';
+    inp.min = '0';
+    inp.max = String(item.budget);
+    inp.step = '100';
+    inp.setAttribute('aria-label', 'Target savings dollars for ' + item.name);
+    tdAmt.appendChild(inp);
+    tr.appendChild(tdAmt);
+
+    var tdPh = document.createElement('td');
+    var sel = document.createElement('select');
+    sel.setAttribute('aria-label', 'Start phase for ' + item.name);
+    var o1 = mk('option', '', 'Year 1 (FY28)'); o1.value = 'y1';
+    var o2 = mk('option', '', 'Year 2+ (FY29 Pilot)'); o2.value = 'y2';
+    sel.appendChild(o1); sel.appendChild(o2);
+    tdPh.appendChild(sel);
+    tr.appendChild(tdPh);
+
+    softBody.appendChild(tr);
+    softRows[item.id] = {chk:chk, inp:inp, sel:sel, item:item};
+
+    chk.addEventListener('change', function(){ activePreset = 'custom'; updatePresetButtons(); calc(); });
+    inp.addEventListener('input', function(){ activePreset = 'custom'; if(item.id==='pae') paeExtraRec = 0; updatePresetButtons(); calc(); });
+    sel.addEventListener('change', function(){ activePreset = 'custom'; updatePresetButtons(); calc(); });
+  });
+
+  var fieldIds = ['printPct','supY1','supRec','pdY1','pdRec','ovhY1','ovhRec','adaY1','adaRec','spedPct','oodCount','oodCost','adoptPct','hrsWk','peaRate'];
+  var fields = {};
+  fieldIds.forEach(function(id){
+    fields[id] = document.getElementById(id);
+    fields[id].addEventListener('input', function(){ activePreset = 'custom'; updatePresetButtons(); calc(); });
+  });
+
+  var preBtns = {cons:document.getElementById('preCons'), mod:document.getElementById('preMod'), full:document.getElementById('preFull')};
+  function updatePresetButtons(){
+    Object.keys(preBtns).forEach(function(k){
+      preBtns[k].setAttribute('aria-pressed', activePreset === k ? 'true' : 'false');
+    });
+  }
+
+  function applyPreset(key){
+    activePreset = key;
+    var p = PRESETS[key];
+    fieldIds.forEach(function(id){ fields[id].value = p[id]; });
+    paeExtraRec = (key === 'mod') ? 5000 : (key === 'full' ? 10000 : 0);
+    SOFT_ITEMS.forEach(function(item){
+      var cfg = item[key];
+      var r = softRows[item.id];
+      r.chk.checked = cfg.on;
+      r.inp.value = cfg.amt;
+      r.sel.value = cfg.ph;
+    });
+    updatePresetButtons();
+    calc();
+  }
+
+  var lastModel = null;
+
+  function calc(){
+    var softY1 = 0, softRec = 0, activeCount = 0;
+    SOFT_ITEMS.forEach(function(item){
+      var r = softRows[item.id];
+      if(!r.chk.checked) return;
+      activeCount++;
+      var val = Math.max(0, Math.min(item.budget, Number(r.inp.value) || 0));
+      var recVal = (item.id === 'pae') ? Math.min(item.budget, val + paeExtraRec) : val;
+      if(r.sel.value === 'y1'){
+        softY1 += val;
+        softRec += recVal;
+      } else {
+        softRec += recVal;
+      }
+    });
+
+    var printPct = Math.max(0, Number(fields.printPct.value) || 0);
+    var printSave = Math.round((PRINT_POOL * (printPct / 100)) / 100) * 100;
+    if(printPct === 5) printSave = 9000;
+    if(printPct === 12) printSave = 21600;
+    if(printPct === 20) printSave = 36000;
+
+    var supY1 = Math.max(0, Number(fields.supY1.value) || 0);
+    var supRec = Math.max(0, Number(fields.supRec.value) || 0);
+    var pdY1 = Math.max(0, Number(fields.pdY1.value) || 0);
+    var pdRec = Math.max(0, Number(fields.pdRec.value) || 0);
+    var ovhY1 = Math.max(0, Number(fields.ovhY1.value) || 0);
+    var ovhRec = Math.max(0, Number(fields.ovhRec.value) || 0);
+
+    var l1GrossY1 = softY1 + printSave + supY1 + pdY1;
+    var l1GrossRec = softRec + printSave + supRec + pdRec;
+    var l1NetY1 = l1GrossY1 - ovhY1;
+    var l1NetRec = l1GrossRec - ovhRec;
+    var l1Net3 = l1NetY1 + 2 * l1NetRec;
+
+    var adaY1 = Math.max(0, Number(fields.adaY1.value) || 0);
+    var adaRec = Math.max(0, Number(fields.adaRec.value) || 0);
+    var ada3 = adaY1 + 2 * adaRec;
+
+    var coreY1 = l1NetY1 + adaY1;
+    var coreRec = l1NetRec + adaRec;
+    var core3 = coreY1 + 2 * coreRec;
+
+    var spedPct = Math.max(0, Number(fields.spedPct.value) || 0);
+    var spedContractSave = Math.round((SPED_CONTRACT_POOL * (spedPct / 100)) / 1000) * 1000;
+    var oodCount = Math.max(0, Number(fields.oodCount.value) || 0);
+    var oodCost = Math.max(0, Number(fields.oodCost.value) || 0);
+    var spedY1 = spedContractSave;
+    var spedRec = spedContractSave + (oodCount * oodCost);
+    var sped3 = spedY1 + 2 * spedRec;
+
+    var totY1 = coreY1 + spedY1;
+    var totRec = coreRec + spedRec;
+    var tot3 = totY1 + 2 * totRec;
+
+    var cliffPct = (totRec / CLIFF) * 100;
+    var homeTax = (totRec / VALUATION) * MEDIAN_HOME;
+    var localPct = (totRec / LOCAL_BUDGET) * 100;
+
+    // KPI cards
+    var kpiGrid = document.getElementById('kpiGrid');
+    while(kpiGrid.firstChild) kpiGrid.removeChild(kpiGrid.firstChild);
+    [
+      {val:usd(totY1), lbl:'Year 1 Net Impact (FY27–28)', sub:'Cash ' + usd(l1NetY1) + ' + ADA ' + usd(adaY1) + ' + SpEd ' + usd(spedY1), cls:''},
+      {val:usd(totRec) + '/yr', lbl:'FY28+ Recurring Run-Rate', sub:localPct.toFixed(2) + '% of $167.0M local budget', cls:'ok'},
+      {val:usd(tot3), lbl:'3-Year Cumulative Net Impact', sub:'$0 software license (GNU AGPL-3.0)', cls:'ok'},
+      {val:cliffPct.toFixed(1) + '% of Cliff', lbl:'Share of $3.90M FY28 Cliff', sub:'~$' + homeTax.toFixed(2) + '/yr median home tax relief', cls:'gold'}
+    ].forEach(function(k){
+      var d = mk('div', 'kpi' + (k.cls ? ' ' + k.cls : ''));
+      d.appendChild(mk('strong', '', k.val));
+      d.appendChild(mk('span', '', k.lbl));
+      d.appendChild(mk('small', '', k.sub));
+      kpiGrid.appendChild(d);
+    });
+
+    // Stacked bar
+    var bar = document.getElementById('layerBar');
+    var leg = document.getElementById('layerLegend');
+    while(bar.firstChild) bar.removeChild(bar.firstChild);
+    while(leg.firstChild) leg.removeChild(leg.firstChild);
+    var p1 = tot3 > 0 ? Math.max(0, (l1Net3 / tot3) * 100) : 0;
+    var p2 = tot3 > 0 ? Math.max(0, (ada3 / tot3) * 100) : 0;
+    var p3 = tot3 > 0 ? Math.max(0, (sped3 / tot3) * 100) : 0;
+    [['seg-l1', p1, 'Layer 1 Direct Cash Cuts: ' + usd(l1Net3) + ' (' + p1.toFixed(0) + '%)'],
+     ['seg-l2', p2, 'Layer 2 ADA/Title VI Avoidance: ' + usd(ada3) + ' (' + p2.toFixed(0) + '%)'],
+     ['seg-l3', p3, 'Layer 3 SpEd UDL/OOD Avoidance: ' + usd(sped3) + ' (' + p3.toFixed(0) + '%)']
+    ].forEach(function(s){
+      var seg = mk('div', s[0]);
+      seg.style.width = s[1].toFixed(2) + '%';
+      bar.appendChild(seg);
+      var item = mk('span', '');
+      item.appendChild(mk('span', 'swatch ' + s[0]));
+      item.appendChild(document.createTextNode(s[2]));
+      leg.appendChild(item);
+    });
+
+    // Summary Table
+    var sb = document.getElementById('summaryBody');
+    while(sb.firstChild) sb.removeChild(sb.firstChild);
+    [
+      ['Layer 1A: Selected Software & EdTech Swaps (' + activeCount + ' lines)', softY1, softRec, softY1 + 2*softRec, ''],
+      ['Layer 1B: Print/Copy (' + printPct + '%), Adaptive Supplies & Vendor PD', printSave + supY1 + pdY1, printSave + supRec + pdRec, (printSave+supY1+pdY1) + 2*(printSave+supRec+pdRec), ''],
+      ['Less: Optional API / Hosting / IT Governance Overhead ($0 license)', -ovhY1, -ovhRec, -(ovhY1 + 2*ovhRec), ''],
+      ['LAYER 1 NET: Pure Direct Cash-Budget Cuts', l1NetY1, l1NetRec, l1Net3, 'sub-row'],
+      ['Layer 2: Unbudgeted Apr 26, 2027 ADA Title II & Title VI Avoidance (Net of QA/MMC)', adaY1, adaRec, ada3, ''],
+      ['SUBTOTAL (Layers 1 + 2 — Zero SpEd Placement Assumptions)', coreY1, coreRec, core3, 'sub-row'],
+      ['Layer 3 (Optional): Strategic SpEd Tutoring/BCBA & OOD Avoidance', spedY1, spedRec, sped3, ''],
+      ['GRAND TOTAL COMBINED NET FISCAL IMPACT (Layers 1 + 2 + 3)', totY1, totRec, tot3, 'tot-row']
+    ].forEach(function(r){
+      var tr = mk('tr', r[4]);
+      var th = mk('th', '', r[0]); th.setAttribute('scope', 'row');
+      tr.appendChild(th);
+      tr.appendChild(mk('td', 'num', usd(r[1])));
+      tr.appendChild(mk('td', 'num', usd(r[2])));
+      tr.appendChild(mk('td', 'num', usd(r[3])));
+      tr.appendChild(mk('td', 'num', ((r[2] / CLIFF) * 100).toFixed(1) + '%'));
+      sb.appendChild(tr);
+    });
+
+    // Non-cash educator capacity
+    var adoptPct = Math.max(0, Math.min(100, Number(fields.adoptPct.value) || 0));
+    var hrsWk = Math.max(0, Number(fields.hrsWk.value) || 0);
+    var peaRate = Math.max(0, Number(fields.peaRate.value) || 0);
+    var activeTeachers = Math.round(TEACHERS * (adoptPct / 100));
+    var annHrs = Math.round(activeTeachers * hrsWk * 36);
+    var eqFte = annHrs / 1400;
+    var impVal = annHrs * peaRate;
+
+    var capKpis = document.getElementById('capKpis');
+    while(capKpis.firstChild) capKpis.removeChild(capKpis.firstChild);
+    [
+      [activeTeachers.toLocaleString('en-US') + ' Teachers', adoptPct + '% of 631.5 teachers & coaches'],
+      [annHrs.toLocaleString('en-US') + ' hrs/yr', 'Prep time reclaimed (36-wk school year)'],
+      ['~' + eqFte.toFixed(1) + ' FTEs', 'Instructional capacity equivalent (1,400 hrs/FTE)'],
+      [usd(impVal) + '/yr', 'Imputed value @ $' + peaRate + '/hr PEA rate (non-cash)']
+    ].forEach(function(c){
+      var k = mk('div', 'kpi');
+      k.appendChild(mk('strong', '', c[0]));
+      k.appendChild(mk('span', '', c[1]));
+      capKpis.appendChild(k);
+    });
+
+    document.getElementById('liveStatus').textContent =
+      'Updated model (' + activeCount + ' software lines selected): ' + usd(totY1) + ' Year 1, ' + usd(totRec) + '/yr recurring (' + cliffPct.toFixed(1) + '% of $3.90M FY28 cliff), ' + usd(tot3) + ' 3-year net cumulative. Non-cash teacher capacity: ' + annHrs.toLocaleString('en-US') + ' hrs/yr.';
+
+    lastModel = {l1NetY1:l1NetY1, l1NetRec:l1NetRec, l1Net3:l1Net3, adaY1:adaY1, adaRec:adaRec, ada3:ada3, spedY1:spedY1, spedRec:spedRec, sped3:sped3, totY1:totY1, totRec:totRec, tot3:tot3, annHrs:annHrs, impVal:impVal};
+    if(typeof window.__alloSyncScrollRegions === 'function') window.__alloSyncScrollRegions();
+  }
+
+  preBtns.cons.addEventListener('click', function(){ applyPreset('cons'); });
+  preBtns.mod.addEventListener('click', function(){ applyPreset('mod'); });
+  preBtns.full.addEventListener('click', function(){ applyPreset('full'); });
+  document.getElementById('printBtn').addEventListener('click', function(){ window.print(); });
+  document.getElementById('csvBtn').addEventListener('click', function(){
+    if(!lastModel) return;
+    var rows = [
+      ['Metric','Year 1 ($)','Recurring Annual ($/yr)','3-Year Cumulative ($)'],
+      ['Layer 1 Net: Direct Cash-Budget Cuts', lastModel.l1NetY1, lastModel.l1NetRec, lastModel.l1Net3],
+      ['Layer 2 Net: ADA Title II & Title VI Avoidance', lastModel.adaY1, lastModel.adaRec, lastModel.ada3],
+      ['Subtotal: Cash + ADA Avoidance', lastModel.l1NetY1+lastModel.adaY1, lastModel.l1NetRec+lastModel.adaRec, lastModel.l1Net3+lastModel.ada3],
+      ['Layer 3 Optional: SpEd Cost Avoidance', lastModel.spedY1, lastModel.spedRec, lastModel.sped3],
+      ['Total Combined Net Fiscal Impact', lastModel.totY1, lastModel.totRec, lastModel.tot3],
+      ['Non-Cash Educator Prep Capacity (Hours / Imputed Value)', lastModel.annHrs, lastModel.annHrs, lastModel.impVal]
+    ];
+    var csv = rows.map(function(r){ return r.map(function(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }).join(','); }).join('\r\n');
+    var blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'pps_fy27_fy29_alloflow_savings_scenario.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  });
+
+  applyPreset('mod');
+})();
+</script>
+<script data-allo-scroll-tabindex="1">(function(){function sync(){var els=document.querySelectorAll('.table-wrap');for(var i=0;i<els.length;i++){var el=els[i];if(el.scrollWidth>el.clientWidth){el.setAttribute('tabindex','0');el.setAttribute('role','group');el.setAttribute('aria-label',el.getAttribute('data-scroll-label')||'Scrollable table');}else{el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');}}}window.__alloSyncScrollRegions=sync;if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',sync,{once:true});}else{sync();}window.addEventListener('load',sync);window.addEventListener('resize',sync,{passive:true});})();</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 // "Prepare lesson" without an AI call for what the sound dictionary and the
 // app's word lists supply. These tests run the real generation loop, the real
@@ -12,11 +13,7 @@ const builder = require('../dev-tools/build_word_sounds_phonemes.cjs');
 const coreSource = readFileSync('word_sounds_core.js', 'utf8');
 const core = new Function(coreSource + ';return createWordSoundsCore;')()({ phonemes, pronunciations });
 const source = readFileSync('word_sounds_setup_source.jsx', 'utf8');
-const between = (start, end) => {
-  const a = source.indexOf(start), b = source.indexOf(end, a + start.length);
-  if (a < 0 || b < a) throw Error('Missing production boundary: ' + start);
-  return source.slice(a, b);
-};
+const between = (start, end) => sliceBetween(source, start, end, { file: 'word_sounds_setup_source.jsx' });
 const lists = builder.appWordLists(core);
 const alloData = { SOUND_MATCH_POOL: lists.soundMatchPool, RIME_FAMILIES: { all: lists.rimeFamilies },
   SIGHT_WORD_PRESETS: { all: lists.sightWords }, WORD_FAMILY_PRESETS: { all: lists.wordFamilies } };

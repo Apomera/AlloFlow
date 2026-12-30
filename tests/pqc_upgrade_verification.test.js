@@ -20,6 +20,7 @@ import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import worker from '../catalog/cloudflare-worker/src/index.js';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -101,9 +102,9 @@ describe('PQC 1 — SubmissionCrypto X-Wing (ML-KEM-768 + X25519) + OpenSSL 3.5 
     };
 
     const anti = fs.readFileSync(path.join(ROOT, 'AlloFlowANTI.txt'), 'utf8');
-    const idStart = anti.indexOf('const alloSafeRosterLearnerId =');
+    const idStart = indexOfOrThrow(anti, 'const alloSafeRosterLearnerId =');
     const keyStart = anti.indexOf('const alloSanitizeRosterSubmissionKey =');
-    const keyEnd = anti.indexOf('const alloSanitizeRosterIdentityHistory =', keyStart);
+    const keyEnd = indexOfOrThrow(anti, 'const alloSanitizeRosterIdentityHistory =', { from: keyStart });
     const antiSanitize = new Function(
       anti.slice(idStart, keyEnd) + '; return alloSanitizeRosterSubmissionKey;'
     )();

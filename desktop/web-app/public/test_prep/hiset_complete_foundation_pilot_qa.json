@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "packId": "hiset-complete-foundation-pilot",
+  "libraryId": "hiset-complete-foundation-pilot-learning-library",
+  "version": "1.0.1-internal-preview",
+  "status": "pass",
+  "generatedAt": "2026-12-27",
+  "metrics": {
+    "itemCount": 100,
+    "domainCounts": {
+      "hiset-reading": 20,
+      "hiset-writing": 20,
+      "hiset-math": 25,
+      "hiset-science": 20,
+      "hiset-social-studies": 15
+    },
+    "answerDistribution": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "verifiedRoutinesPassed": 20,
+    "verifiedRoutinesTotal": 20,
+    "chapterCount": 5,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "flashcardCount": 20,
+    "workshopCount": 3,
+    "nearDuplicatePromptPairs": 0,
+    "crossPackOverlaps": 0,
+    "scannedPeerPacks": [
+      "ged_complete_foundation_pilot.json",
+      "casas_nrs_efl_foundation_pilot.json",
+      "uscis_citizenship_foundation_pilot.json"
+    ],
+    "blueprintCoreStatus": "pass"
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "hiset-complete-foundation-pilot",
+    "packVersion": "1.0.1-internal-preview",
+    "blueprintLabel": "HiSET Five-Subtest High School Equivalency Public Assessment Domains (Maine HSE)",
+    "itemCount": 100,
+    "units": {
+      "declaredCount": 5,
+      "representedCount": 5,
+      "missing": [],
+      "itemsPerUnit": {
+        "hiset-reading": 20,
+        "hiset-writing": 20,
+        "hiset-math": 25,
+        "hiset-science": 20,
+        "hiset-social-studies": 15
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 20,
+      "representedCount": 20,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 20,
+      "minItemsPerDeclaredTopic": 3,
+      "medianItemsPerDeclaredTopic": 5,
+      "itemsPerTopic": {
+        "HS1.1": 5,
+        "HS1.2": 5,
+        "HS1.3": 5,
+        "HS1.4": 5,
+        "HS2.1": 5,
+        "HS2.2": 5,
+        "HS2.3": 5,
+        "HS2.4": 5,
+        "HS3.1": 6,
+        "HS3.2": 6,
+        "HS3.3": 6,
+        "HS3.4": 7,
+        "HS4.1": 5,
+        "HS4.2": 5,
+        "HS4.3": 5,
+        "HS4.4": 5,
+        "HS5.1": 4,
+        "HS5.2": 4,
+        "HS5.3": 4,
+        "HS5.4": 3
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 100,
+      "counts": {
+        "0": 25,
+        "1": 25,
+        "2": 25,
+        "3": 25
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 100,
+      "keyCycleSharePercent": 19.2,
+      "keyLongestSharePercent": 32,
+      "keyLongerByQuarterSharePercent": 0,
+      "distractorRationaleCount": 300,
+      "distinctDistractorRationaleCount": 300,
+      "repeatedDistractorRationaleSharePercent": 0.3,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 5,
+      "sections": 20,
+      "knowledgeChecks": 20,
+      "flashcards": 20,
+      "memoryAids": 5,
+      "diagrams": 5,
+      "diagramPlacements": 5,
+      "glossaryTerms": 25,
+      "constructedResponseWorkshops": 3,
+      "topicDiagnosticRoutes": 20,
+      "remediationPlaybooks": 5,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 2,
+      "sourceCatalog": 4
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 5,
+      "sectionCount": 20,
+      "sectionsPerChapter": 4
+    },
+    "crossReferences": {
+      "checked": 870,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "findings": []
+}

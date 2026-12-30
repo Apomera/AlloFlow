@@ -104,6 +104,44 @@
             "label": "I named three living things from my own neighborhood and their roles",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ec-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "ec-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "ec-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ec-outline",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ec-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "ec-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "ec-frames",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "ec-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ec-challenge",
+            "instruction": 8
+          }
         ]
       },
       "meta": "5th Grade • 4 goals • systems thinking"
@@ -138,7 +176,91 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: Arrows lead from a green plant to a rabbit and then to a brown bird of prey.",
               "caption": "Arrows point from food to eater: plant to rabbit to hawk. This is one possible feeding path, not a complete diet.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-8kf-cd3293d9",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "plant",
+                  "x": 16,
+                  "y": 50,
+                  "label": "Plant (producer)",
+                  "description": "Start at the green plant. As a producer, it stores energy in food before any animal eats it.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "energy-origin"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "producer"
+                  },
+                  "practice": {
+                    "question": "Which member stores sunlight’s energy in food before another member eats it?",
+                    "first": "The rabbit",
+                    "second": "The green plant",
+                    "correctIndex": 1,
+                    "hint": "Trace the first feeding arrow back to its source."
+                  },
+                  "reading": {
+                    "resourceRef": "ec-reading",
+                    "cue": "Producers make their own food",
+                    "glossaryRef": "ec-glossary",
+                    "term": "Producer"
+                  }
+                },
+                {
+                  "id": "rabbit",
+                  "x": 50,
+                  "y": 49,
+                  "label": "Rabbit (consumer)",
+                  "description": "Follow the arrow from the plant to the rabbit. The arrow points from food to eater, showing energy moving into the rabbit.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "energy-origin"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "energy-flow"
+                  },
+                  "practice": {
+                    "question": "Why does the arrow point toward the rabbit?",
+                    "first": "The plant eats the rabbit.",
+                    "second": "Energy in food reaches the rabbit.",
+                    "correctIndex": 1,
+                    "hint": "Follow what happens when a rabbit takes a bite."
+                  },
+                  "reading": {
+                    "resourceRef": "ec-reading",
+                    "cue": "Consumers eat other living things",
+                    "glossaryRef": "ec-glossary",
+                    "term": "Consumer"
+                  }
+                },
+                {
+                  "id": "hawk",
+                  "x": 85,
+                  "y": 50,
+                  "label": "Hawk (predator)",
+                  "description": "This single path ends at the hawk. One line from plant to rabbit to hawk is a food chain, not a complete diet.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "chain-vs-web"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "chain-vs-web"
+                  },
+                  "practice": {
+                    "question": "How many paths from plant to hawk are shown in this chain?",
+                    "first": "Two separate paths",
+                    "second": "One path",
+                    "correctIndex": 1,
+                    "hint": "Follow each arrow once and look for a fork."
+                  }
+                }
+              ]
             },
             {
               "id": "ec-lesson-2",
@@ -151,7 +273,85 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: A green plant connects by arrows to a rabbit and a mouse; both animals connect to a bird of prey.",
               "caption": "Plant material can feed rabbits and mice; both can feed hawks. Arrows show food-to-eater energy transfer. This is a small model, not a complete local web.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-gcb-e7710f9f",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "branching-plant",
+                  "x": 16,
+                  "y": 50,
+                  "label": "Shared plant food",
+                  "description": "Two arrows leave the plant, feeding both rabbits and mice. Overlapping paths turn a chain into a food web.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "chain-vs-web"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "chain-vs-web"
+                  },
+                  "practice": {
+                    "question": "What makes this picture a web instead of a single chain?",
+                    "first": "One plant feeds more than one consumer.",
+                    "second": "The plant has several leaves.",
+                    "correctIndex": 0,
+                    "hint": "Look for a place where energy can follow two different paths."
+                  }
+                },
+                {
+                  "id": "mouse",
+                  "x": 50,
+                  "y": 73,
+                  "label": "Mouse path",
+                  "description": "The mouse is one of two prey paths leading to the hawk. Losing mice reduces food for hawks and changes pressure on plant seeds.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "chain-reaction"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "chain-reaction"
+                  },
+                  "practice": {
+                    "question": "If mice become scarce, which link is directly reduced?",
+                    "first": "Energy from sunlight to plants",
+                    "second": "Energy from mice to hawks",
+                    "correctIndex": 1,
+                    "hint": "Follow an arrow that starts at the mouse."
+                  },
+                  "reading": {
+                    "resourceRef": "ec-reading",
+                    "cue": "A food chain is one straight path",
+                    "glossaryRef": "ec-glossary",
+                    "term": "Food chain"
+                  }
+                },
+                {
+                  "id": "web-hawk",
+                  "x": 86,
+                  "y": 50,
+                  "label": "Connected predator",
+                  "description": "Two arrows arrive at the hawk from different prey. A change in one prey population ripples through the web.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "chain-reaction"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "chain-reaction"
+                  },
+                  "practice": {
+                    "question": "If one prey population falls, how could the hawk still get food?",
+                    "first": "Use another prey path in the web",
+                    "second": "Get energy directly from sunlight",
+                    "correctIndex": 0,
+                    "hint": "Count the arrows that end at the hawk."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -307,7 +507,63 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: An arrow leads from a golden Sun disk toward a green plant rooted in a soil patch.",
               "caption": "In this meadow model, plants capture sunlight and store energy in food. Some ecosystems instead begin with chemical energy.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-8b7-bcb3d4db",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "sun",
+                  "x": 18,
+                  "y": 22,
+                  "label": "Sun (energy source)",
+                  "description": "In this meadow model, sunlight is the primary energy source that powers producers at the start of every feeding path.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "energy-origin"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "energy-flow"
+                  },
+                  "practice": {
+                    "question": "Where does energy enter this meadow model?",
+                    "first": "As sunlight",
+                    "second": "As minerals in soil",
+                    "correctIndex": 0,
+                    "hint": "Follow the light toward the leaves."
+                  },
+                  "reading": {
+                    "resourceRef": "ec-reading",
+                    "cue": "Every living thing has to get energy",
+                    "glossaryRef": "ec-glossary",
+                    "term": "Energy"
+                  }
+                },
+                {
+                  "id": "meadow-plant",
+                  "x": 67,
+                  "y": 56,
+                  "label": "Producer in soil",
+                  "description": "Green leaves capture sunlight to make food, while roots stand in soil for water and mineral nutrients.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "energy-origin"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "producer"
+                  },
+                  "practice": {
+                    "question": "Which part of the plant captures light for food making?",
+                    "first": "Roots underground",
+                    "second": "Green leaves",
+                    "correctIndex": 1,
+                    "hint": "Find where the sunlight lands."
+                  }
+                }
+              ]
             },
             {
               "id": "ec-lesson-4",
@@ -320,7 +576,57 @@
               "decorative": false,
               "imagenPrompt": "Square educational botanical cut-paper collage for Grade 5. Layered matte paper with subtle fibers, crisp hand-cut shapes and gentle shadows, restrained forest green, ochre and cream palette. Clear scientific subject, not photorealistic, not cartoon characters. No people, faces with expressions, words, letters, numbers, labels, arrows, logos or watermark. One American black bear beside a berry bush and a small fish on a stream bank. Its snout touches the berries; fish remains visible next to its front paws. Natural bear anatomy. No blood, no anthropomorphic expression.",
               "caption": "Berries and fish illustrate two kinds of food in a black bear diet. Availability varies with place and season.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-2n3n-29b800d5",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "berries",
+                  "x": 85,
+                  "y": 36,
+                  "label": "Berries (plant food)",
+                  "description": "The black bear eats plant parts like berries, connecting it directly to producers in the food web.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "chain-vs-web"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "energy-flow"
+                  },
+                  "practice": {
+                    "question": "When a bear eats berries, which way does energy move?",
+                    "first": "From the bear to the berry plant",
+                    "second": "From the berry plant to the bear",
+                    "correctIndex": 1,
+                    "hint": "The eater receives energy stored in its food."
+                  }
+                },
+                {
+                  "id": "fish",
+                  "x": 66,
+                  "y": 79,
+                  "label": "Fish (animal food)",
+                  "description": "Because the bear eats both plants and animals like fish, it is an omnivore with multiple links in the web.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "chain-vs-web"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "chain-vs-web"
+                  },
+                  "practice": {
+                    "question": "Why does a bear eating berries and fish count as an omnivore?",
+                    "first": "It eats both plants and animals.",
+                    "second": "It eats two kinds of animals.",
+                    "correctIndex": 0,
+                    "hint": "Decide where each of the two foods came from."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -425,7 +731,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: A ten-by-ten array of green dots points toward a smaller array with two columns and five rows.",
               "caption": "100 equal energy markers become 10 at the next level in this simplified 10% model. Actual transfer efficiency varies; energy is transformed, not destroyed.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-n3z-f0d05b8d",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "hundred-markers",
+                  "x": 24,
+                  "y": 44,
+                  "label": "100 energy markers",
+                  "description": "One hundred markers represent energy stored at one feeding level, such as meadow plants or grasshoppers.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "ten-percent"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "ten-percent"
+                  },
+                  "practice": {
+                    "question": "What do the 100 markers measure here?",
+                    "first": "Exactly 100 living plants",
+                    "second": "An amount of stored energy",
+                    "correctIndex": 1,
+                    "hint": "The next group shows how much passes to another feeding level."
+                  }
+                },
+                {
+                  "id": "ten-markers",
+                  "x": 73,
+                  "y": 45,
+                  "label": "10 markers passed on",
+                  "description": "Only about 10% moves to the next level in this model. The rest is used for life processes and released as heat.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "ten-percent"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "ten-percent"
+                  },
+                  "practice": {
+                    "question": "If one level has 200 energy units, about how many reach the next in this model?",
+                    "first": "20 units",
+                    "second": "180 units",
+                    "correctIndex": 0,
+                    "hint": "Use the same share as 10 markers out of 100."
+                  },
+                  "reading": {
+                    "resourceRef": "ec-reading",
+                    "cue": "simplified model uses about ten percent"
+                  }
+                }
+              ]
             },
             {
               "id": "ec-lesson-6",
@@ -438,7 +798,57 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: Golden dots in brown soil have arrows pointing toward the branching roots of a green plant.",
               "caption": "Dots symbolize dissolved mineral nutrients taken up by roots, not energy or particles drawn to scale. Nutrients cycle; energy does not cycle back to the Sun.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-7n3-402a9502",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "mineral-dots",
+                  "x": 30,
+                  "y": 65,
+                  "label": "Mineral nutrients",
+                  "description": "The yellow dots stand for dissolved mineral nutrients in the soil, returned when decomposers break down dead matter.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "decomposer-role"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "decomposer-role"
+                  },
+                  "practice": {
+                    "question": "What do the yellow dots stand for after dead matter breaks down?",
+                    "first": "Minerals available in soil",
+                    "second": "Sunlight stored in the ground",
+                    "correctIndex": 0,
+                    "hint": "Follow the path toward the roots."
+                  }
+                },
+                {
+                  "id": "nutrient-to-plant",
+                  "x": 50,
+                  "y": 42,
+                  "label": "Nutrients cycle to plants",
+                  "description": "Roots take up recycled mineral nutrients so the plant can build new tissue. Matter cycles, while energy does not.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "decomposer-role"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "producer"
+                  },
+                  "practice": {
+                    "question": "Which plant part takes up dissolved minerals from soil?",
+                    "first": "Roots",
+                    "second": "Flowers",
+                    "correctIndex": 0,
+                    "hint": "Trace the dots from soil into the plant."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -852,7 +1262,15 @@
               "Water in the ecosystem"
             ],
             "correctAnswer": "The Sun",
-            "conceptLabel": "energy origin"
+            "conceptLabel": "energy origin",
+            "studyKey": "energy-origin",
+            "optionFeedback": [
+              "Soil supplies mineral nutrients and water, not the light energy that powers food-making in meadow plants.",
+              "A hawk releases body heat as it uses food; heat is energy leaving the body, not the original source.",
+              "Sunlight powers meadow plants to store energy in food, which then passes to herbivores and to the hawk.",
+              "Plants need water as a material input, but water itself does not supply the energy to make food."
+            ],
+            "transferPrompt": "In a sunny pond, tiny green algae are eaten by water fleas, which are eaten by minnows, which are eaten by a heron. Trace the energy in the heron back to its primary source and explain how it moved."
           },
           {
             "type": "mcq",
@@ -864,7 +1282,15 @@
               "They return nutrients from dead material back to the soil for producers"
             ],
             "correctAnswer": "They return nutrients from dead material back to the soil for producers",
-            "conceptLabel": "decomposer role"
+            "conceptLabel": "decomposer role",
+            "studyKey": "decomposer-role",
+            "optionFeedback": [
+              "Predator numbers depend on available prey and energy; decomposers work on dead organic material instead.",
+              "Producers capture sunlight to make food. Decomposers break down dead matter rather than photosynthesizing.",
+              "Energy enters through producers and flows upward; decomposers recycle mineral nutrients, not energy back to the Sun.",
+              "Decomposers break down dead leaves and organisms so mineral nutrients return to the soil for plants to use again."
+            ],
+            "transferPrompt": "Every autumn, thick layers of dead leaves fall onto a forest floor, yet a few summers later those old leaves are gone and new saplings are thriving. Explain the role decomposers played."
           },
           {
             "type": "mcq",
@@ -876,7 +1302,15 @@
               "Hawks must eat only rare meadow plants instead of small wild animals"
             ],
             "correctAnswer": "Only part of the energy moves up each level, about 10% in our model",
-            "conceptLabel": "ten percent rule"
+            "conceptLabel": "ten percent rule",
+            "studyKey": "ten-percent",
+            "optionFeedback": [
+              "Because each level uses most energy for living and releases heat, far less energy remains to support top predators.",
+              "The 10% model describes energy transfer between feeding levels, not how often hawks nest.",
+              "Even with plenty of prey in sight, energy loss at each feeding step limits how many predators a meadow can support.",
+              "Hawks are carnivores that eat animals, not plants — and each feeding step passes on only a small share of energy."
+            ],
+            "transferPrompt": "A coral reef has huge fields of algae, thousands of small plant-eating fish, and only a few reef sharks. Use the 10% energy transfer model to explain why there are so few sharks."
           },
           {
             "type": "mcq",
@@ -888,7 +1322,15 @@
               "Decomposers disappear because they only eat mice"
             ],
             "correctAnswer": "Hawk numbers drop and seed-eating insects may increase",
-            "conceptLabel": "chain reactions"
+            "conceptLabel": "chain reactions",
+            "studyKey": "chain-reaction",
+            "optionFeedback": [
+              "In a food web, organisms are connected — losing one population changes food supply for predators and competition for shared food.",
+              "With fewer mice to eat, hawks lose a food source while seed-eating insects face less competition for plant seeds.",
+              "Grass is a producer that gets energy from sunlight; losing an animal that eats grass does not starve the grass.",
+              "Decomposers break down dead leaves, wood, and many kinds of dead organisms — not just one animal species."
+            ],
+            "transferPrompt": "In a kelp forest, sea otters eat sea urchins, and sea urchins eat kelp. Predict what could happen to both the sea urchins and the kelp if most sea otters disappeared."
           },
           {
             "type": "mcq",
@@ -900,7 +1342,15 @@
               "A chain shows one path; a web shows all the connections at once"
             ],
             "correctAnswer": "A chain shows one path; a web shows all the connections at once",
-            "conceptLabel": "chain vs web"
+            "conceptLabel": "chain vs web",
+            "studyKey": "chain-vs-web",
+            "optionFeedback": [
+              "Both food chains and food webs can model land or water ecosystems; the difference is how many paths they show.",
+              "A food web includes producers, consumers, and decomposers — showing how many feeding paths connect.",
+              "Compare the single-line diagram with the branching diagram: one traces a single route while the other shows overlapping routes.",
+              "A food chain follows one food-to-eater path, while a food web combines many overlapping feeding paths in the same habitat."
+            ],
+            "transferPrompt": "A student draws grass -> rabbit -> fox, and another student adds mice, hawks, and berries connected by branching arrows. Explain which model is a food chain and which is a food web."
           },
           {
             "type": "shortAnswer",
@@ -935,22 +1385,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "____ is a producer because ____."
+            "text": "____ is a producer because ____.",
+            "studyKey": "producer"
           },
           {
-            "text": "Energy moves from ____ to ____ when ____."
+            "text": "Energy moves from ____ to ____ when ____.",
+            "studyKey": "energy-flow"
           },
           {
-            "text": "Decomposers matter because without them ____."
+            "text": "Decomposers matter because without them ____.",
+            "studyKey": "decomposer-role"
           },
           {
-            "text": "There are fewer ____ than ____ because ____."
+            "text": "There are fewer ____ than ____ because ____.",
+            "studyKey": "ten-percent"
           },
           {
-            "text": "If ____ disappeared from this ecosystem, then ____, and then ____."
+            "text": "If ____ disappeared from this ecosystem, then ____, and then ____.",
+            "studyKey": "chain-reaction"
           },
           {
-            "text": "A food web is different from a food chain because ____."
+            "text": "A food web is different from a food chain because ____.",
+            "studyKey": "chain-vs-web"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Ecologist |\n|---|---|---|---|\n| Roles | Names organisms only | Uses producer/consumer/decomposer | Uses all roles precisely, including trophic levels |\n| Energy | Does not mention energy | Says energy moves | Explains energy loss and why predators are rare |\n| Systems thinking | One-step effect | Two-step chain | Traces effects through 3+ connections in a web |"
@@ -1015,7 +1471,71 @@
               "decorative": false,
               "imagenPrompt": "Square educational botanical cut-paper collage for Grade 5. Layered matte paper with subtle fibers, crisp hand-cut shapes and gentle shadows, restrained forest green, ochre and cream palette. Clear scientific subject, not photorealistic, not cartoon characters. No people, faces with expressions, words, letters, numbers, labels, arrows, logos or watermark. A rooted Venus flytrap with green leaves and hinged reddish trap lobes with fine edge teeth. One trap holds a tiny insect; several others open. Sunlit plant in a small soil patch. Plant anatomy not monsters, no eyes.",
               "caption": "The Venus flytrap photosynthesizes; captured prey supplies nutrients that are scarce in its soil. It remains a producer in this lesson.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-2trv-a119df4f",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "flytrap-sun",
+                  "x": 12,
+                  "y": 12,
+                  "label": "Sunlight for food",
+                  "description": "Even though it traps insects, the Venus flytrap uses sunlight and photosynthesis to make its own food — so it is a producer.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "energy-origin"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "producer"
+                  },
+                  "practice": {
+                    "question": "Can a Venus flytrap make its own sugars using sunlight?",
+                    "first": "No, all its food comes from insects.",
+                    "second": "Yes, it has green leaves.",
+                    "correctIndex": 1,
+                    "hint": "Look for a feature it shares with meadow grasses."
+                  }
+                },
+                {
+                  "id": "flytrap-leaves",
+                  "x": 45,
+                  "y": 58,
+                  "label": "Photosynthetic leaves",
+                  "description": "Green leaf blades capture light energy just like other producers; soil nutrients are simply scarce in its bog habitat.",
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "producer"
+                  },
+                  "practice": {
+                    "question": "What job do the green surfaces perform even when no insect arrives?",
+                    "first": "Capture light",
+                    "second": "Absorb solid soil",
+                    "correctIndex": 0,
+                    "hint": "Find where the plant can use energy from the Sun."
+                  }
+                },
+                {
+                  "id": "flytrap-trap",
+                  "x": 76,
+                  "y": 28,
+                  "label": "Trap for extra nutrients",
+                  "description": "Captured insects supply scarce minerals like nitrogen rather than replacing photosynthesis for energy.",
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "producer"
+                  },
+                  "practice": {
+                    "question": "Which benefit does a flytrap get from insects in nutrient-poor soil?",
+                    "first": "A source of nitrogen",
+                    "second": "A replacement for all sunlight",
+                    "correctIndex": 0,
+                    "hint": "Separate mineral needs from the energy used to make sugar."
+                  }
+                }
+              ]
             },
             {
               "id": "ec-lesson-8",
@@ -1028,7 +1548,63 @@
               "decorative": false,
               "imagenPrompt": "Square educational botanical cut-paper collage for Grade 5. Layered matte paper with subtle fibers, crisp hand-cut shapes and gentle shadows, restrained forest green, ochre and cream palette. Clear scientific subject, not photorealistic, not cartoon characters. No people, faces with expressions, words, letters, numbers, labels, arrows, logos or watermark. Scientific conceptual magnified view of decomposer bacteria: several small simple rounded rod-shaped paper cells around fragments of brown organic material on cream background. No eyes, mouths, limbs, no actual deer carcass. Clearly a microscopic schematic, not an actual scale photograph.",
               "caption": "A magnified symbolic view represents bacteria near dead organic matter. Decomposition returns nutrients; the cells are not shown at actual size.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-243b-3121b3c9",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "dead-leaves",
+                  "x": 33,
+                  "y": 52,
+                  "label": "Dead organic matter",
+                  "description": "Fallen leaves still hold mineral nutrients locked inside dead plant tissue until decomposers break them down.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "decomposer-role"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "decomposer-role"
+                  },
+                  "practice": {
+                    "question": "When a leaf falls, where are many of its minerals at first?",
+                    "first": "Still in the leaf tissue",
+                    "second": "Gone from the ecosystem",
+                    "correctIndex": 0,
+                    "hint": "Think about what decomposers will break down."
+                  }
+                },
+                {
+                  "id": "bacteria",
+                  "x": 70,
+                  "y": 16,
+                  "label": "Decomposer bacteria",
+                  "description": "Magnified symbolic bacteria represent decomposers breaking down dead material and releasing nutrients back to the soil.",
+                  "check": {
+                    "resourceRef": "ec-quiz",
+                    "itemKey": "decomposer-role"
+                  },
+                  "explain": {
+                    "resourceRef": "ec-frames",
+                    "itemKey": "decomposer-role"
+                  },
+                  "practice": {
+                    "question": "How can bacteria help new plants grow?",
+                    "first": "Send unused sunlight back to the Sun",
+                    "second": "Release nutrients as dead matter breaks down",
+                    "correctIndex": 1,
+                    "hint": "Look for the path from old leaves toward the soil."
+                  },
+                  "reading": {
+                    "resourceRef": "ec-reading",
+                    "cue": "Decomposers get the least attention",
+                    "glossaryRef": "ec-glossary",
+                    "term": "Decomposer"
+                  }
+                }
+              ]
             }
           ]
         }

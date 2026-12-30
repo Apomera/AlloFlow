@@ -17,9 +17,9 @@ function texel(h, u, v) { const im = part(h, 'fins') ? meshes(h.root).find(m => 
 
 describe('reef predator specimens', () => {
   it('registers three lofted fish after the bannerfish with sourced sizes, depths and portrait views', () => {
-    const at = S.ids.indexOf('longfin_bannerfish');
+    const at = S.ids.indexOf('longfin_bannerfish'); // allow-raw-slice: array indexOf
     expect(S.ids.slice(at + 1, at + 4)).toEqual(IDS);
-    expect(S.info('blackfin_barracuda')).toMatchObject({ group: 'fish', habit: 'school', lengthM: 0.8, depthM: [1, 100], schoolSize: [8, 24], origin: 'centre', healthStates: ['healthy'] });
+    expect(S.info('blackfin_barracuda')).toMatchObject({ group: 'fish', habit: 'school', lengthM: 0.8, depthM: [1, 100], schoolSize: [14, 46], origin: 'centre', healthStates: ['healthy'] });
     expect(S.info('titan_triggerfish')).toMatchObject({ group: 'fish', habit: 'solitary', lengthM: 0.6, depthM: [1, 50], schoolSize: null });
     expect(S.info('bluefin_trevally')).toMatchObject({ group: 'fish', habit: 'solitary', lengthM: 0.6, depthM: [1, 190], schoolSize: null });
     for (const id of IDS) expect(S.info(id).portrait.dir).toHaveLength(3);
@@ -93,10 +93,12 @@ describe('reef predators on the dive', () => {
       session.run(0.5);
       const find = id => census(session).find(o => o.speciesId === id);
       for (const id of IDS) { expect(find(id), id).toBeTruthy(); expect(session.controller.findSpecies(id)?.uid).toBe(find(id).uid); }
-      const school = find('blackfin_barracuda').object; let n = 0; school.traverse(o => { if (o.isInstancedMesh && o.userData.part === 'body') n = o.count; });
-      expect(n).toBeGreaterThanOrEqual(8); expect(n).toBeLessThanOrEqual(24);
+      const school = find('blackfin_barracuda').object; let n = 0, body = null; school.traverse(o => { if (o.isInstancedMesh && o.userData.part === 'body') { n = o.count; body = o; } });
+      expect(n).toBeGreaterThanOrEqual(8); expect(n).toBeLessThanOrEqual(46);
       const track = [];
-      for (let k = 0; k < 40; k++) { session.run(1); track.push(school.position.clone()); }
+      // The school turns as a column, so the circle is the path of one fish in it.
+      const fishAt = (i) => { const m = new T.Matrix4(); body.getMatrixAt(i, m); school.updateMatrixWorld(true); return new T.Vector3().setFromMatrixPosition(m.premultiply(body.matrixWorld)); };
+      for (let k = 0; k < 40; k++) { session.run(1); track.push(fishAt(n >> 1)); }
       const centre = track.reduce((c, p) => c.add(p), new T.Vector3()).multiplyScalar(1 / track.length);
       const radii = track.map(p => Math.hypot(p.x - centre.x, p.z - centre.z)), speeds = track.slice(1).map((p, i) => p.distanceTo(track[i]));
       // An easy cruise (0.22 to 0.3 m/s by design); the school only speeds up briefly when it
@@ -112,6 +114,7 @@ describe('reef predators on the dive', () => {
       const terrain = scope.terrainTest.createTerrain(site.seed, site.depthM, 4.5);
       const lowest = Math.min(...track.map(p => p.y - terrain.floorY(p.x, p.z)));
       expect(lowest).toBeGreaterThan(1.8);
+      for (let i = 0; i < n; i++) { const p = fishAt(i); expect(p.y - terrain.floorY(p.x, p.z), 'every fish is clear of the bottom').toBeGreaterThan(0.6); expect(p.y).toBeLessThan(0); }
       expect(centre.y - terrain.floorY(centre.x, centre.z)).toBeGreaterThan(find('titan_triggerfish').pos.y - terrain.floorY(find('titan_triggerfish').pos.x, find('titan_triggerfish').pos.z) + 1);
       expect(errors).toEqual([]);
     } finally { session.dispose(); }

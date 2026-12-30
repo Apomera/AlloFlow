@@ -1068,8 +1068,6 @@
     "particlelab3d",
     "geometryworld_builder",
     "butterfly",
-    "heatLab",
-    "nuclearLab",
     "graph_access",
     "cellular",
     "gw",
@@ -1077,8 +1075,10 @@
     "weather",
     "papertrail",
     "solarSystem",
-    "worldBuilder",
-    "openbim"
+    "openbim",
+    "heatLab",
+    "nuclearLab",
+    "worldBuilder"
   ],
   "dedicatedCoreSections": [
     "sel",

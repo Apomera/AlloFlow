@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -64,12 +65,12 @@ function loadAppliedChallenge() {
 
 function loadDocxSpecFn() {
   const src = fs.readFileSync(path.join(ROOT, 'remediation_modules', 'view', '02_docx_odt_pptx_exporters.js'), 'utf8');
-  const start = src.indexOf('function _htmlToDocxSpec(html) {');
-  const end = src.indexOf('// end _htmlToDocxSpec', start);
+  const start = indexOfOrThrow(src, 'function _htmlToDocxSpec(html) {');
+  const end = indexOfOrThrow(src, '// end _htmlToDocxSpec', { from: start });
   // 2026-12-14: _htmlToDocxSpec numbers ordered lists through the module-level _alloListOrdinals (cf737513fd).
   // Prepend the real helper, as tests/glossary_non_html_exports_wave12.test.js:49 does.
-  const ordinalsStart = src.indexOf('function _alloListOrdinals(list, items) {');
-  const ordinalsEnd = src.indexOf('function _alloPrefixPlainListNumbers(', ordinalsStart);
+  const ordinalsStart = indexOfOrThrow(src, 'function _alloListOrdinals(list, items) {');
+  const ordinalsEnd = indexOfOrThrow(src, 'function _alloPrefixPlainListNumbers(', { from: ordinalsStart });
   if (start === -1 || end < start || ordinalsStart === -1 || ordinalsEnd < ordinalsStart) throw new Error('missing _htmlToDocxSpec or its list numbering helper');
   const dom = new JSDOM('<!doctype html><html><body></body></html>');
   const fn = new Function('DOMParser', 'Node', src.slice(ordinalsStart, ordinalsEnd) + src.slice(start, end) + '\nreturn _htmlToDocxSpec;');

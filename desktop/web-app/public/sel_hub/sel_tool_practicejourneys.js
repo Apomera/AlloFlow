@@ -1294,12 +1294,17 @@
         const url = URL.createObjectURL(blob), a = el("a");
         a.href = url;
         a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => {
-          try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
-          try { URL.revokeObjectURL(url); } catch (_) {}
-        }, 1500);
+        let okD = false;
+        try {
+          document.body.appendChild(a);
+          a.click();
+          okD = true;
+        } finally {
+          setTimeout(() => {
+            try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {}
+            try { URL.revokeObjectURL(url); } catch (_) {}
+          }, okD ? 1500 : 0);
+        }
         message("Downloaded " + filename + ".");
       } catch (err) {
         message("Could not download field journey journal.", true);

@@ -1,0 +1,82 @@
+{
+  "document": {
+    "title": "Master's Thesis Defense Form",
+    "department": "Department of Computer Science, University of Southern Maine",
+    "sourcePageUrl": "https://usm.maine.edu/department-computer-science/student-resources/",
+    "sourcePdfUrl": "https://drive.google.com/file/d/1bkfTO4daQIKKumITGbx2Mrg3BmZUJngp/view",
+    "pages": 3
+  },
+  "policy": {
+    "status": "unsigned_working_draft",
+    "humanReviewRequired": true
+  },
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedRules": 1722,
+      "failedRules": 5,
+      "passedChecks": 2072,
+      "failedChecks": 1084,
+      "ruleSummaries": [
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        },
+        {
+          "clause": "8.4.4",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The default natural language for content and text strings shall be specified using the Lang entry, with a non-empty value, in the catalog dictionary"
+        },
+        {
+          "clause": "6.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 1080,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.2.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 20637,
+      "failedChecks": 0,
+      "ruleSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 19,
+    "incomplete": 0,
+    "violationDetails": []
+  },
+  "stage1ComprehensiveQa": {
+    "status": "checked",
+    "fails": 0,
+    "warns": 0
+  },
+  "stage2SpeechDryRun": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0
+  },
+  "mathMlAf": {
+    "htmlFormulas": 0,
+    "pdfFormulaAfAttached": 0
+  }
+}

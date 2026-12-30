@@ -290,7 +290,7 @@ window.StemLab = window.StemLab || {
       '.semiconductor-lab input[type="range"]{height:9px;border:1px solid #64748b;border-radius:999px;appearance:none;-webkit-appearance:none;cursor:pointer}',
       '.semiconductor-lab input[type="range"]::-webkit-slider-thumb{width:21px;height:21px;border:3px solid #ecfeff;border-radius:50%;appearance:none;-webkit-appearance:none;background:#0891b2;box-shadow:0 0 0 3px rgba(34,211,238,.22),0 2px 7px rgba(0,0,0,.5)}',
       '.semiconductor-lab input[type="range"]::-moz-range-thumb{width:17px;height:17px;border:3px solid #ecfeff;border-radius:50%;background:#0891b2;box-shadow:0 0 0 3px rgba(34,211,238,.22),0 2px 7px rgba(0,0,0,.5)}',
-      '.semiconductor-lab input[type="checkbox"]{width:18px;height:18px;flex:0 0 18px;accent-color:#22d3ee}',
+      '.semiconductor-lab input[type="checkbox"]{width:24px;height:24px;flex:0 0 24px;accent-color:#22d3ee}',
       '.semi-stat-card{min-height:58px;border-color:#64748b!important;background:linear-gradient(145deg,rgba(30,41,59,.96),rgba(15,23,42,.98))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}',
       '.semiconductor-lab canvas{border:2px solid #64748b!important;background-color:#020617!important;box-shadow:0 0 0 1px rgba(103,232,249,.12),inset 0 0 28px rgba(8,145,178,.08),0 14px 30px rgba(2,8,23,.28)!important}',
       '.semi-workspace{padding:10px;border:1px solid rgba(100,116,139,.82);border-radius:14px;background:rgba(2,6,23,.48)}',
@@ -306,7 +306,46 @@ window.StemLab = window.StemLab || {
       '@keyframes semiGlow{0%,100%{box-shadow:0 0 0 5px rgba(34,211,238,.09),0 0 22px rgba(34,211,238,.22)}50%{box-shadow:0 0 0 6px rgba(34,211,238,.13),0 0 32px rgba(34,211,238,.38)}}',
       '@media(max-width:640px){.semiconductor-lab{padding:10px;border-radius:14px}.semi-lab-header{align-items:flex-start;padding:11px}.semi-brand-mark{width:42px;height:42px;flex-basis:42px}.semi-progress-card{width:100%}.semi-subtool-nav{gap:8px!important}.semi-simulation-select{order:2;min-width:calc(100% - 100px)!important}.semi-live-badge{order:3}.semi-slider-row{display:grid!important;grid-template-columns:1fr auto}.semi-slider-row input[type="range"]{grid-column:1/-1;grid-row:2}.semi-slider-label{width:auto!important}.semi-slider-output{width:auto!important}.semi-workspace{padding:7px}}',
       '@media(prefers-reduced-motion:reduce){.semi-brand-mark,.semi-live-dot{animation:none!important}.semiconductor-lab button:not(:disabled):hover,.semi-guided-step[data-state="active"]{transform:none}}',
-      '@media(forced-colors:active){.semiconductor-lab,.semi-lab-header,.semi-guided-card,.semi-workspace{border:2px solid CanvasText}.semi-live-dot{background:Highlight}.semi-progress-fill{background:Highlight}.semiconductor-lab :is(button,select,input,textarea,summary):focus-visible{outline:3px solid Highlight!important}}'
+      '@media(forced-colors:active){.semiconductor-lab,.semi-lab-header,.semi-guided-card,.semi-workspace{border:2px solid CanvasText}.semi-live-dot{background:Highlight}.semi-progress-fill{background:Highlight}.semiconductor-lab :is(button,select,input,textarea,summary):focus-visible{outline:3px solid Highlight!important}}',
+      '.semiconductor-lab{container-type:inline-size;padding:clamp(8px,1.5vw,14px)}',
+      '.semi-lab-header.semi-compact{padding:8px 12px;margin-bottom:6px;gap:6px 10px}',
+      '.semi-compact .semi-brand-mark{width:34px;height:34px;flex:0 0 34px;border-radius:9px;box-shadow:0 0 12px rgba(34,211,238,.2)}',
+      '.semi-compact .semi-header-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}',
+      '.semi-compact .semi-back-inline{min-height:36px;padding:4px 9px;margin:0!important;flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}',
+      '.semi-compact .semi-header-title-wrap{display:flex;align-items:baseline;gap:6px;min-width:0;flex:1 1 150px}',
+      '.semi-compact .semi-header-title-wrap h2{font-size:18px;line-height:1.15;margin:0}',
+      '.semi-compact .semi-meta-row{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;width:100%;font-size:11px}',
+      '.semi-compact .semi-progress-card{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;padding:4px 8px;flex:1 1 200px}',
+      '.semi-compact .semi-progress-track{height:5px;margin-top:0;flex:1 1 80px;min-width:60px}',
+      '.semi-compact .semi-live-badge{min-height:24px;padding:2px 7px;font-size:11px}',
+      '.semi-mode-tabs.semi-compact-tabs{padding:4px!important;gap:4px!important;margin-bottom:6px!important;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}',
+      '.semi-mode-tabs.semi-compact-tabs .semi-mode-tab{padding:5px 6px!important;min-height:40px;font-size:13px;text-align:center;justify-content:center;overflow-wrap:anywhere}',
+      '.semi-tab-hero-fold{margin:0 0 6px;border-radius:10px;padding:0 10px}',
+      '.semi-tab-hero-fold>summary{cursor:pointer;min-height:38px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;list-style:none;padding:4px 0}',
+      '.semi-tab-hero-fold>summary::-webkit-details-marker{display:none}',
+      '.semi-tab-hero-fold>p{margin:0 0 8px;font-size:12px;line-height:1.45;color:#cbd5e1}',
+      '.semi-subtool-nav.semi-compact-nav{padding:5px 8px!important;margin-bottom:6px!important;gap:6px!important;flex-wrap:wrap}',
+      '.semi-subtool-nav.semi-compact-nav .semi-nav-step{width:38px;height:38px;min-height:38px;font-size:16px}',
+      '.semi-subtool-nav.semi-compact-nav .semi-simulation-select{min-height:38px!important;padding:4px 8px!important;min-width:0!important;flex:1 1 160px}',
+      '.semi-toolbar-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0!important;margin-bottom:6px}',
+      '.semi-toolbar-row button{min-height:36px!important;padding:4px 10px!important;font-size:12px}',
+      '.semi-routes-fold{margin:0 0 6px!important;padding:0 10px!important;border-radius:10px}',
+      '.semi-routes-fold>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:12px;font-weight:750;color:#e2e8f0;padding:4px 0}',
+      '.semi-routes-fold[open]{padding-bottom:10px!important}',
+      '.semi-guided-card.semi-compact-guided{padding:6px 10px!important;margin-bottom:6px!important}',
+      '.semi-compact-guided .semi-guided-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}',
+      '.semi-compact-guided .semi-guided-fold{flex:1 1 160px;min-width:0}',
+      '.semi-compact-guided .semi-guided-fold>summary{cursor:pointer;min-height:36px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none}',
+      '.semi-compact-guided .semi-guided-fold>summary::-webkit-details-marker{display:none}',
+      '.semi-compact-guided .semi-guided-step{min-height:0;padding:7px 9px;font-size:12px}',
+      '.semi-compact-guided .semi-action{min-height:36px;padding:4px 10px;font-size:12px}',
+      '.semi-material-bar{padding:5px 8px!important;margin-bottom:6px!important;gap:4px 8px!important}',
+      '.semi-material-bar select{min-height:38px!important;padding:4px 8px!important;min-width:0!important;flex:1 1 160px}',
+      '.semi-workspace{padding:6px!important}',
+      '.semi-workspace [data-study-stage]{margin-bottom:6px}',
+      '.theme-contrast .semi-tab-hero-fold>summary,.theme-contrast .semi-routes-fold>summary,.theme-contrast .semi-guided-fold>summary{color:#ffff00!important}',
+      '@container(max-width:600px){.semi-compact .semi-brand-mark{width:28px;height:28px;flex-basis:28px}.semi-compact .semi-brand-mark svg{width:22px;height:22px}.semi-compact .semi-header-title-wrap h2{font-size:16px}.semi-compact .semi-eg-svg{display:none!important}.semi-compact .semi-progress-card{padding:3px 6px;gap:6px}.semi-mode-tabs.semi-compact-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.semi-mode-tabs.semi-compact-tabs .semi-mode-tab{min-height:36px;font-size:12px;padding:4px!important}.semi-subtool-nav.semi-compact-nav{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:5px!important}.semi-subtool-nav.semi-compact-nav>label,.semi-subtool-nav.semi-compact-nav .semi-live-badge{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}.semi-subtool-nav.semi-compact-nav .semi-live-badge{display:none}.semi-subtool-nav.semi-compact-nav .semi-simulation-select{grid-column:2;order:0!important;min-width:0!important;width:100%}.semi-subtool-nav.semi-compact-nav .semi-nav-step:first-of-type{grid-column:1;grid-row:1}.semi-subtool-nav.semi-compact-nav .semi-nav-step:last-of-type{grid-column:3;grid-row:1}.semi-subtool-nav.semi-compact-nav .semi-simulation-select{grid-row:1}.semi-subtool-nav.semi-compact-nav>label{grid-row:2;font-size:11px;display:none}.semi-material-bar #semiconductor-material-help{display:none}}',
+      '@container(max-width:360px){.semi-compact .semi-header-title-wrap h2{font-size:15px}.semi-compact .semi-progress-summary{font-size:11px}}'
     ].join('');
     document.head.appendChild(semiUiStyle);
   }
@@ -397,12 +436,58 @@ window.StemLab = window.StemLab || {
     return Math.exp(Math.max(-740, Math.min(700, Math.log(mat.ni) + 1.5*Math.log(T/300)
       + mat.bandGap/(2*8.617333262e-5*300) - gap/(2*8.617333262e-5*T))));
   }
-  function semiJunction(bias) {
-    var V = Math.max(-3, Math.min(3, Number(bias) || 0)), barrier = .7-V;
-    return { bias:V, regime:V>0?'Forward bias':V<0?'Reverse bias':'Equilibrium', valid:barrier>.05,
-      widthUm:Math.sqrt(2*11.7*8.854e-14*Math.max(0,barrier)/1.602e-19*2e-16)*1e4,
-      // Illustrative ideal diode: Is=1 pA, ideality=1.5, T=300 K.
-      currentA:V<.65 ? 1e-12*Math.expm1(V/(1.5*8.617333262e-5*300)) : null };
+  function semiJunction(bias, opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
+    var V = Math.max(-3, Math.min(3, Number(bias) || 0));
+    var T = Math.max(100, Math.min(600, Number(o.temperature) || 300));
+    var kT = 8.617333262e-5 * T; // thermal voltage V_T = kT/q (eV == V)
+    // Realistic default Si doping (NA = 6.77436e15, ND = 1.90896e16 cm^-3) yields
+    // exact V_bi = V_T * ln(NA*ND/ni^2) = 0.700 V and (1/NA + 1/ND) = 2.0e-16 cm^3 at 300 K.
+    var NA = Math.max(1e13, Math.min(1e20, Number(o.NA) || 6.774358791173783e15));
+    var ND = Math.max(1e13, Math.min(1e20, Number(o.ND) || 1.9089596830335468e16));
+    var epsR = Math.max(1, Number(o.epsR) || 11.7);
+    var matRef = (o.material && typeof o.material === 'object') ? o.material : { bandGap: 1.12, tempCoeff: -2.7e-4, ni: 1.5e10 };
+    var gap = semiBandGap(matRef, T, o.materialKey || 'silicon');
+    var ni = Math.max(1, Number(o.ni) || semiIntrinsic(matRef, T, gap) || 1.5e10);
+    var vbi = Math.max(0.05, kT * Math.log((NA * ND) / (ni * ni)));
+    var barrier = vbi - V;
+    var invDoping = (1 / NA) + (1 / ND);
+    var widthUm = Math.sqrt(2 * epsR * 8.854e-14 * Math.max(0, barrier) / 1.602e-19 * invDoping) * 1e4;
+    var xpUm = widthUm * (ND / (NA + ND));
+    var xnUm = widthUm * (NA / (NA + ND));
+    // Unified Shockley + series resistance Rs across ALL voltages (-3 V to +3 V):
+    // eliminates the former currentA: null cliff at V >= 0.65 V.
+    var ideality = Math.max(1, Math.min(3, Number(o.ideality) || 1.5));
+    var rs = Math.max(0.1, Number(o.rs) || 10);
+    var isat = (Number(o.isat) || 1e-12) * Math.pow(T / 300, 3) * Math.exp((gap / 8.617333262e-5) * (1 / 300 - 1 / T));
+    var currentA;
+    if (V <= 0) {
+      currentA = isat * Math.expm1(V / (ideality * kT));
+    } else {
+      var lo = 0, hi = V / rs;
+      for (var k = 0; k < 72; k++) {
+        var mid = (lo + hi) / 2;
+        var drop = ideality * kT * Math.log1p(mid / isat) + rs * mid;
+        if (drop < V) lo = mid; else hi = mid;
+      }
+      currentA = (lo + hi) / 2;
+    }
+    return {
+      bias: V,
+      temperature: T,
+      NA: NA,
+      ND: ND,
+      ni: ni,
+      vbi: vbi,
+      barrier: barrier,
+      regime: V > 0 ? 'Forward bias' : V < 0 ? 'Reverse bias' : 'Equilibrium',
+      valid: barrier > 0.05,
+      widthUm: widthUm,
+      xpUm: xpUm,
+      xnUm: xnUm,
+      rs: rs,
+      currentA: currentA
+    };
   }
   function semiCarriers(ni, donors) {
     // Fully ionized, uncompensated donors at equilibrium: n-p=ND and np=ni².
@@ -414,37 +499,152 @@ window.StemLab = window.StemLab || {
     var n=Number(value);
     return Math.max(min,Math.min(max,value==null||!isFinite(n)?fallback:n));
   }
-  function semiMOS(type, gate, drain) {
+  function semiMOS(type, gate, drain, opts) {
+    var o = (opts && typeof opts === 'object') ? opts : null;
     var polarity=type==='mosfet-p'?-1:1;
     var vg=semiNumber(gate,0,-5,5),vd=semiNumber(drain,polarity*5,-10,10);
-    var overdrive=polarity*vg-1.5,ds=polarity*vd,beta=polarity===1?.001:.0005;
+    var vth = o && isFinite(Number(o.vth)) ? Math.max(0.2, Number(o.vth)) : 1.5;
+    var overdrive=polarity*vg-vth,ds=polarity*vd,beta=polarity===1?.001:.0005;
+    var T = o && isFinite(Number(o.temperature)) ? Math.max(150, Math.min(500, Number(o.temperature))) : 300;
+    var kT = 8.617333262e-5 * T;
+    var nSub = o && isFinite(Number(o.subthresholdN)) ? Math.max(1, Number(o.subthresholdN)) : 1.25;
+    var subthresholdSwingMvDec = nSub * kT * Math.LN10 * 1000;
+    var defaultLambda = 0.02; // 1/V channel-length modulation parameter
+    var lambda = o && isFinite(Number(o.lambda)) ? Math.max(0, Number(o.lambda)) : (o && o.physical ? defaultLambda : 0);
+    var applySubthreshold = !!(o && (o.subthreshold || o.physical));
     var valid=ds>=0,channel=overdrive>0,id=0,region='Cutoff';
-    if(!valid)region='Reverse drain polarity: outside model';
-    else if(channel){
+    // Weak-inversion exponential subthreshold current (always computed for inspection)
+    var iSub = (valid && !channel && ds > 0)
+      ? (beta * Math.pow(nSub * kT, 2) * Math.exp(Math.max(-45, overdrive / (nSub * kT))) * (1 - Math.exp(-ds / kT)))
+      : 0;
+    var idMod = 0;
+    if(!valid){
+      region='Reverse drain polarity: outside model';
+    } else if(channel){
       region=ds===0?'Zero drain bias':ds<overdrive?'Linear (triode)':'Saturation';
-      id=ds<overdrive?beta*(overdrive*ds-ds*ds/2):beta*overdrive*overdrive/2;
+      var baseId = ds<overdrive ? beta*(overdrive*ds-ds*ds/2) : (beta*overdrive*overdrive/2);
+      // Smooth channel-length modulation (1 + lambda * (Vds - Vdsat)) in saturation
+      var satExcess = ds > overdrive ? (ds - overdrive) : 0;
+      idMod = baseId * (1 + defaultLambda * satExcess);
+      id = baseId * (1 + lambda * satExcess);
+    } else if (applySubthreshold && ds > 0 && polarity * vg > 0.2) {
+      region = 'Subthreshold (weak inversion)';
+      id = iSub;
+      idMod = iSub;
     }
-    return {gate:vg,drain:vd,polarity:polarity,overdrive:Math.max(0,overdrive),channel:channel,
-      currentA:valid?polarity*id:null,region:region,valid:valid,beta:beta};
+    return {
+      gate:vg, drain:vd, polarity:polarity, vth:vth, overdrive:Math.max(0,overdrive), channel:channel,
+      currentA:valid?(polarity*id):null,
+      modulatedCurrentA:valid?(polarity*idMod):null,
+      subthresholdCurrentA:valid?(polarity*iSub):null,
+      subthresholdSwingMvDec:subthresholdSwingMvDec,
+      lambda:o && isFinite(Number(o.lambda)) ? Math.max(0, Number(o.lambda)) : defaultLambda,
+      region:region, valid:valid, beta:beta
+    };
   }
-  function semiSolar(mat, light, temperature, areaCm2, resistance, openCircuit) {
+  function semiSolar(mat, light, temperature, areaCm2, resistance, openCircuit, opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
     var G=semiNumber(light,1000,0,1200),T=semiNumber(temperature,300,270,370);
     var area=semiNumber(areaCm2,100,10,500)/10000,R=semiNumber(resistance,100,0,1e5);
-    // Empirical I-V shape: exponent 10; its analytic maximum calibrates efficiency.
-    // This is a consistent teaching curve, not a detailed cell/MPPT device model.
-    var exponent=10,xmp=Math.pow(1/(exponent+1),1/exponent),ff=xmp*exponent/(exponent+1);
     var input=G*area;
-    var isc=mat.eff*1000*area/(mat.Voc*ff)*(G/1000)*(1+.0005*(T-298));
-    var voc=G>0?Math.max(0,mat.Voc*(1-.0045*(T-298))+1.5*8.617333262e-5*T*Math.log(G/1000)):0;
-    function current(v){return voc>0?isc*Math.max(0,1-Math.pow(Math.max(0,v)/voc,exponent)):0;}
-    var vmp=xmp*voc,imp=current(vmp),pmax=vmp*imp;
-    var lo=0,hi=voc;
-    if(!openCircuit && R>0)for(var k=0;k<60;k++){var v=(lo+hi)/2;if(current(v)>v/R)lo=v;else hi=v;}
-    var loadV=openCircuit?voc:R===0?0:(lo+hi)/2;
-    var loadI=openCircuit?0:R===0?isc:loadV/R;
-    return {G:G,T:T,area:area,R:R,Voc:voc,Isc:isc,Vmp:vmp,Imp:imp,Pmax:pmax,
-      efficiency:input>0?pmax/input:0,FF:voc*isc>0?pmax/(voc*isc):0,
-      loadV:loadV,loadI:loadI,loadPower:loadV*loadI,current:current};
+    if (G <= 0 || !mat || !(mat.Voc > 0) || !(mat.eff > 0)) {
+      return { G:G, T:T, area:area, R:R, Voc:0, Isc:0, Vmp:0, Imp:0, Pmax:0, efficiency:0, FF:0, loadV:0, loadI:0, loadPower:0, rs:0, rsh:0, current:function(){return 0;} };
+    }
+    // Single-diode photovoltaic equation:
+    // I(V) = I_ph - I_0 * (exp((V + I*Rs) / (n*V_T)) - 1) - (V + I*Rs) / R_sh
+    var n = Math.max(1.0, Math.min(3.0, Number(o.ideality) || 1.2));
+    var vtStc = 8.617333262e-5 * 298;
+    var nVtStc = n * vtStc;
+    var vt = 8.617333262e-5 * T;
+    var nVt = n * vt;
+    // Area-normalized specific parasitic resistances (commercial Si cell) so scaling area preserves Voc & FF
+    var rsSpec = 0.00004;  // ohm * m^2 (~0.004 ohm for 100 cm^2)
+    var rshSpec = 2.5;     // ohm * m^2 (~250 ohm for 100 cm^2)
+    var rsRef = rsSpec / Math.max(1e-6, area);
+    var rshRef = rshSpec / Math.max(1e-6, area);
+    var rs = (o.rs != null && isFinite(Number(o.rs))) ? Math.max(0, Number(o.rs)) : rsRef;
+    var rsh = (o.rsh != null && isFinite(Number(o.rsh))) ? Math.max(0.5, Number(o.rsh)) : rshRef;
+
+    function solveDiodeI(iph, i0, nvt, rsVal, rshVal, v) {
+      if (v < 0) v = 0;
+      var f0 = iph - i0 * Math.expm1(Math.min(500, v / nvt)) - v / rshVal;
+      if (f0 <= 0) return 0;
+      if (rsVal <= 1e-12) return Math.max(0, f0);
+      // Safeguarded Newton-Raphson inside bracket [lo, hi] for machine-precision implicit I(V)
+      var lo = 0, hi = Math.max(0, f0);
+      var cur = Math.min(hi, iph / (1 + rsVal / rshVal));
+      var tol = 1e-15 * Math.max(1, iph);
+      for (var iter = 0; iter < 60; iter++) {
+        var vj = v + cur * rsVal;
+        var expv = Math.exp(Math.min(500, vj / nvt));
+        var f = iph - i0 * (expv - 1) - vj / rshVal - cur;
+        if (f > 0) lo = Math.max(lo, cur); else hi = Math.min(hi, cur);
+        if (Math.abs(f) <= tol && (hi - lo) <= tol * 10) break;
+        var df = -i0 * expv * (rsVal / nvt) - rsVal / rshVal - 1;
+        var next = cur - f / df;
+        if (next > lo && next < hi) cur = next; else cur = (lo + hi) * 0.5;
+      }
+      return cur;
+    }
+    function findMPP(iFn, vHi) {
+      var phi = (Math.sqrt(5) - 1) * 0.5;
+      var a = 0, b = vHi;
+      var c = b - phi * (b - a), d = a + phi * (b - a);
+      var fc = c * iFn(c), fd = d * iFn(d);
+      for (var k = 0; k < 80; k++) {
+        if (fc < fd) { a = c; c = d; fc = fd; d = a + phi * (b - a); fd = d * iFn(d); }
+        else { b = d; d = c; fd = fc; c = b - phi * (b - a); fc = c * iFn(c); }
+      }
+      var vmp = (a + b) * 0.5;
+      var imp = iFn(vmp);
+      return { vmp: vmp, imp: imp, pmax: vmp * imp };
+    }
+
+    // Calibrate STC photocurrent I_ph,stc so Pmax(1000 W/m^2, 298 K) matches mat.eff * 1000 * area
+    var targetPmaxStc = mat.eff * 1000 * area;
+    var iphStc = targetPmaxStc / Math.max(0.05, mat.Voc * 0.80);
+    var i0Stc = 1e-12;
+    for (var cal = 0; cal < 16; cal++) {
+      i0Stc = Math.max(1e-24, (iphStc - mat.Voc / rshRef) / Math.expm1(Math.min(500, mat.Voc / nVtStc)));
+      var mppStc = findMPP(function (v) { return solveDiodeI(iphStc, i0Stc, nVtStc, rsRef, rshRef, v); }, mat.Voc);
+      if (mppStc.pmax > 0) iphStc *= targetPmaxStc / mppStc.pmax;
+      if (Math.abs(mppStc.pmax - targetPmaxStc) <= 1e-14 * targetPmaxStc) break;
+    }
+    i0Stc = Math.max(1e-24, (iphStc - mat.Voc / rshRef) / Math.expm1(Math.min(500, mat.Voc / nVtStc)));
+
+    // Operating irradiance G & temperature T
+    var iph = iphStc * (G / 1000) * (1 + 0.0005 * (T - 298));
+    var vocNominal = Math.max(0, mat.Voc * (1 - 0.0045 * (T - 298)) + nVt * Math.log(G / 1000));
+    var i0 = vocNominal > 0
+      ? Math.max(1e-24, (iph - vocNominal / rshRef) / Math.expm1(Math.min(500, vocNominal / nVt)))
+      : i0Stc;
+    function current(v) { return vocNominal > 0 ? solveDiodeI(iph, i0, nVt, rs, rsh, Math.max(0, v)) : 0; }
+    // Solve actual Voc where current(v) === 0 (reflects R_sh degradation too)
+    var vLo = 0, vHi = Math.max(0.01, vocNominal * 1.05);
+    for (var vk = 0; vk < 64; vk++) {
+      var vm = (vLo + vHi) * 0.5;
+      var fOc = iph - i0 * Math.expm1(Math.min(500, vm / nVt)) - vm / rsh;
+      if (fOc > 0) vLo = vm; else vHi = vm;
+    }
+    var voc = (o.rsh != null && isFinite(Number(o.rsh))) ? (vLo + vHi) * 0.5 : vocNominal;
+    var isc = current(0);
+    var mpp = findMPP(current, voc);
+    var vmp = mpp.vmp, imp = mpp.imp, pmax = mpp.pmax;
+    var lo = 0, hi = voc;
+    if (!openCircuit && R > 0) {
+      for (var k = 0; k < 64; k++) {
+        var v = (lo + hi) * 0.5;
+        if (current(v) > v / R) lo = v; else hi = v;
+      }
+    }
+    var loadV = openCircuit ? voc : R === 0 ? 0 : (lo + hi) * 0.5;
+    var loadI = openCircuit ? 0 : R === 0 ? isc : loadV / R;
+    return {
+      G:G, T:T, area:area, R:R, rs:rs, rsh:rsh, ideality:n,
+      Voc:voc, Isc:isc, Vmp:vmp, Imp:imp, Pmax:pmax,
+      efficiency:input>0?pmax/input:0, FF:voc*isc>0?pmax/(voc*isc):0,
+      loadV:loadV, loadI:loadI, loadPower:loadV*loadI, current:current
+    };
   }
   function semiAmplifier(baseGain, vin, freq, supply, resistance, bias, follower) {
     var Vdd=semiNumber(supply,5,1,12),f=semiNumber(freq,1000,10,100000);
@@ -1074,9 +1274,9 @@ window.StemLab = window.StemLab || {
         comparison.sameGate&&h('p',null,'The gates match, so the curves overlap. Change the gate voltage to compare.'),
         h('label',{className:'semi-mos-curve-control'},'Gate VGS for comparison',
           h('input',{type:'range',min:m.polarity===1?0:-5,max:m.polarity===1?5:0,step:.1,value:m.gate,disabled:!props.onExperiment,
-            'aria-label':t('stem.semiconductor.gate_vgs_for_curve_comparison','Gate VGS for curve comparison'),'aria-valuetext':m.gate.toFixed(2)+' volts',
+            'aria-label':t('stem.semiconductor.gate_vgs_for_curve_comparison','Gate VGS for curve comparison'),'aria-valuetext':__alloT('stem.semiconductor.a11y_gate_volts','{v} volts').replace('{v}',m.gate.toFixed(2)),
             onChange:function(e){props.onExperiment({gateVoltage:Number(e.target.value)});}}))),
-      h('svg',{viewBox:'0 0 560 300',role:'img','data-mos-curve':true,'aria-label':'MOSFET output curve at gate '+m.gate.toFixed(2)+' V. '+description+' '+reading+(comparison?' Amber reference curve: gate '+comparison.referenceModel.gate.toFixed(2)+' V; current at the same drain bias '+semiSweepValue(comparison.referenceModel.currentA===null?null:comparison.referenceModel.currentA*1000)+' mA.':'')},
+      h('svg',{viewBox:'0 0 560 300',role:'img','data-mos-curve':true,'aria-label':__alloT('stem.semiconductor.a11y_mosfet_curve_aria','MOSFET output curve at gate {gate} V. {desc} {reading}{ref}').replace('{gate}',function(){return m.gate.toFixed(2);}).replace('{desc}',function(){return description;}).replace('{reading}',function(){return reading;}).replace('{ref}',comparison?__alloT('stem.semiconductor.a11y_mosfet_ref_part',' Amber reference curve: gate {refGate} V; current at the same drain bias {refCurrent} mA.').replace('{refGate}',function(){return comparison.referenceModel.gate.toFixed(2);}).replace('{refCurrent}',function(){return semiSweepValue(comparison.referenceModel.currentA===null?null:comparison.referenceModel.currentA*1000);}):'')},
         c.boundary!==null&&h('g',null,
           h('rect',{x:b.left,y:b.top,width:c.boundaryX-b.left,height:b.bottom-b.top,fill:'#164e63',fillOpacity:.35}),
           h('rect',{x:c.boundaryX,y:b.top,width:b.right-c.boundaryX,height:b.bottom-b.top,fill:'#4c1d95',fillOpacity:.2})),
@@ -1615,7 +1815,7 @@ window.StemLab = window.StemLab || {
         h('p',null,'Choose A as your reference and B as your comparison. This reads the saved run and does not change the simulation.'),
         h('div',{className:'semi-study-grid'},select('Comparison sample A',ai,'compareA'),select('Comparison sample B',bi,'compareB')),
         comparison.error?h('p',{role:'status'},comparison.error):h('div',null,
-          comparison.rows.map(function(r){return h('section',{key:r.label,'aria-label':r.label+' comparison'},
+          comparison.rows.map(function(r){return h('section',{key:r.label,'aria-label':__alloT('stem.semiconductor.a11y_label_comparison','{label} comparison').replace('{label}',r.label)},
             h('h4',{style:{marginTop:16}},r.label+' ('+r.unit+')'),
             h('table',null,h('caption',null,'A → B · '+r.label),
               h('tbody',null,[['A',semiSweepValue(r.a)+' '+r.unit],['B',semiSweepValue(r.b)+' '+r.unit],['Change (B − A)',semiSweepValue(r.delta)+' '+r.unit]].map(function(row){return h('tr',{key:row[0]},h('th',{scope:'row'},row[0]),h('td',null,row[1]));}))),
@@ -1660,7 +1860,7 @@ window.StemLab = window.StemLab || {
       h('h4',null,run.output.label+(run.reference?' and '+run.reference.label:'')+' ('+run.output.unit+')'),
       h('p',null,run.xLabel+' ('+run.xUnit+') · '+(run.output.scale==='log'?'Logarithmic':'Linear')+' output axis.'),
       h('p',null,'Held constant: '+run.held+'.'),
-      h('svg',{viewBox:'0 0 660 330',role:'img','aria-label':'Saved '+run.output.label+' curve with '+run.points.length+' recorded samples. Select a sample below for its reading.',style:{width:'100%',display:'block',background:'#07111f',borderRadius:8}},
+      h('svg',{viewBox:'0 0 660 330',role:'img','aria-label':__alloT('stem.semiconductor.a11y_saved_curve_aria','Saved {label} curve with {count} recorded samples. Select a sample below for its reading.').replace('{label}',function(){return run.output.label;}).replace('{count}',run.points.length),style:{width:'100%',display:'block',background:'#07111f',borderRadius:8}},
         g.yTicks.map(function(tk,i){return h('g',{key:'y'+i},h('line',{x1:80,x2:620,y1:tk.y,y2:tk.y,stroke:'#334155'}),h('text',{x:73,y:tk.y+4,textAnchor:'end',fill:'#e2e8f0',fontSize:15},tk.label));}),
         g.xTicks.map(function(tk,i){return h('text',{key:'x'+i,x:tk.x,y:282,textAnchor:'middle',fill:'#e2e8f0',fontSize:16},tk.label);}),
         h('text',{x:350,y:313,textAnchor:'middle',fill:'#e2e8f0',fontSize:17},run.xLabel+' ('+run.xUnit+')'),
@@ -1725,7 +1925,7 @@ window.StemLab = window.StemLab || {
       h('p',null,'A · solid cyan line and circles: '+props.a.label),
       h('p',null,'B · dashed lavender line and squares: '+props.b.label),
       run.reference&&h('p',null,'This overlay compares delivered power only. Review each saved sweep to see its available-maximum reference curve.'),
-      h('svg',{viewBox:'0 0 660 330',role:'img','aria-label':'Overlay of two saved '+run.output.label+' sweeps. Shared-input comparisons follow in the table.',style:{width:'100%',display:'block',background:'#07111f',borderRadius:8}},
+      h('svg',{viewBox:'0 0 660 330',role:'img','aria-label':__alloT('stem.semiconductor.a11y_overlay_sweeps_aria','Overlay of two saved {label} sweeps. Shared-input comparisons follow in the table.').replace('{label}',function(){return run.output.label;}),style:{width:'100%',display:'block',background:'#07111f',borderRadius:8}},
         g.yTicks.map(function(tk,i){return h('g',{key:'y'+i},h('line',{x1:80,x2:620,y1:tk.y,y2:tk.y,stroke:'#334155'}),h('text',{x:73,y:tk.y+4,textAnchor:'end',fill:'#e2e8f0',fontSize:17},tk.label));}),
         g.xTicks.map(function(tk,i){return h('text',{key:'x'+i,x:tk.x,y:285,textAnchor:'middle',fill:'#e2e8f0',fontSize:18},tk.label);}),
         h('text',{x:350,y:316,textAnchor:'middle',fill:'#e2e8f0',fontSize:19},run.xLabel+' ('+run.xUnit+')'),
@@ -1802,7 +2002,7 @@ window.StemLab = window.StemLab || {
         h('p',null,run.scope),
         stale&&h('p',{role:'status'},'The simulation’s fixed settings have changed. This recorded curve stays unchanged. Selecting a sample reapplies the settings listed above.'),
         run.prediction&&h('p',null,'Prediction recorded before this run: '+run.prediction),
-        h('svg',{className:'semi-sweep-plot',viewBox:'0 0 660 310',role:'img','aria-label':run.output.label+(run.reference?' and '+run.reference.label:'')+' sweep. Eleven samples; readings and inspection buttons follow in the table.',style:{width:'100%',display:'block',background:'#07111f',borderRadius:10}},
+        h('svg',{className:'semi-sweep-plot',viewBox:'0 0 660 310',role:'img','aria-label':__alloT('stem.semiconductor.a11y_sweep_eleven_aria','{label}{ref} sweep. Eleven samples; readings and inspection buttons follow in the table.').replace('{label}',function(){return run.output.label;}).replace('{ref}',run.reference?__alloT('stem.semiconductor.a11y_sweep_and_ref',' and {ref}').replace('{ref}',function(){return run.reference.label;}):''),style:{width:'100%',display:'block',background:'#07111f',borderRadius:10}},
           h('title',null,run.output.label+(run.reference?' and '+run.reference.label:'')+' versus '+run.xLabel),
           g.yTicks.map(function(tk,i){return h('g',{key:'y'+i},h('line',{x1:80,x2:620,y1:tk.y,y2:tk.y,stroke:'#334155'}),h('text',{className:'semi-sweep-y-label',x:72,y:tk.y+4,textAnchor:'end',fill:'#e2e8f0',fontSize:12},tk.label));}),
           g.xTicks.map(function(tk,i){return h('g',{key:'x'+i},h('line',{x1:tk.x,x2:tk.x,y1:40,y2:260,stroke:'#1e293b'}),h('text',{x:tk.x,y:281,textAnchor:'middle',fill:'#e2e8f0',fontSize:12},tk.label));}),
@@ -1817,7 +2017,7 @@ window.StemLab = window.StemLab || {
         run.points.every(function(p){return p.y==null;})&&h('p',{role:'status'},'No samples fall within the model’s valid range. Choose a different range and run again.'),
         h('p',null,'Baseline: '+semiSweepValue(run.baseline.x)+' '+run.xUnit+' → '+semiSweepValue(run.baseline.y)+(run.baseline.y==null?'':(' '+run.output.unit))+'.'),
         run.reference&&h('p',null,'Available maximum at baseline: '+semiSweepValue(run.baseline.reference)+' W.'),
-        h('label',null,'Inspect sample',h('input',{type:'range',min:0,max:10,step:1,value:box.selected==null?0:box.selected,'aria-valuetext':box.selected==null?'No sample applied. Use the table or move this slider.':'Sample '+(box.selected+1)+': '+semiSweepValue(selected.x)+' '+run.xUnit,onChange:function(e){apply(Number(e.target.value));},style:{width:'100%',minHeight:44}})),
+        h('label',null,'Inspect sample',h('input',{type:'range',min:0,max:10,step:1,value:box.selected==null?0:box.selected,'aria-valuetext':box.selected==null?__alloT('stem.semiconductor.a11y_sweep_no_sample','No sample applied. Use the table or move this slider.'):__alloT('stem.semiconductor.a11y_sweep_sample_vt','Sample {num}: {val} {unit}').replace('{num}',box.selected+1).replace('{val}',function(){return semiSweepValue(selected.x);}).replace('{unit}',function(){return run.xUnit;}),onChange:function(e){apply(Number(e.target.value));},style:{width:'100%',minHeight:44}})),
         h('p',null,'Use the slider or a table button to apply a sample to the simulation above, including its 3D view when enabled.'),
         selected&&h('p',null,'Last applied: '+semiSweepValue(selected.x)+' '+run.xUnit+' → '+semiSweepValue(selected.y)+(selected.y==null?'':(' '+run.output.unit))+' · '+selected.status),
         run.reference&&selected&&h('p',{'data-solar-sweep-reading':true},'At this sample: '+semiSweepValue(selected.voltage)+' V × '+semiSweepValue(selected.current)+' A = '+semiSweepValue(selected.y)+' W delivered; '+semiSweepValue(selected.reference)+' W available. '+(selected.fraction==null?'No available power, so a delivered/available percentage is not defined.':semiSweepValue(selected.fraction*100)+'% of available power delivered.')),
@@ -2061,12 +2261,15 @@ window.StemLab = window.StemLab || {
     var polyPts = model.curve.map(function(pt) { return pxX(pt.tempK).toFixed(1) + ',' + pxY(pt.egEv).toFixed(1); }).join(' ');
     var specX = function(nm) { return 64 + (Math.max(300, Math.min(1800, nm)) - 300) / 1500 * 430; };
     return h('section', { className: 'semi-learn-lab', 'data-learn-photonic-lab': 'true', style: cardStyle, 'aria-labelledby': 'semi-photonic-lab-title' },
-      h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
-        h('h4', { id: 'semi-photonic-lab-title', style: { margin: 0, fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#67e8f9' } },
-          t('stem.semiconductor.photonic_lab_title', 'LED Photonic Band-Gap & Thermal Drift Lab')),
-        h('span', { style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, border: isContrast ? '1px solid #ffff00' : '1px solid #475569', color: isContrast ? '#ffff00' : '#fde68a' } },
-          model.material.gapType === 'direct' ? t('stem.semiconductor.direct_gap', 'Direct gap') : t('stem.semiconductor.indirect_gap', 'Indirect gap'))
-      ),
+      h('details', { 'data-semi-photonic-lab-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: isContrast ? '#ffff00' : '#67e8f9' } },
+          h('h4', { id: 'semi-photonic-lab-title', style: { display: 'inline', margin: 0, fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#67e8f9' } },
+            t('stem.semiconductor.photonic_lab_title', 'LED Photonic Band-Gap & Thermal Drift Lab')),
+          ' ',
+          h('span', { style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, border: isContrast ? '1px solid #ffff00' : '1px solid #475569', color: isContrast ? '#ffff00' : '#fde68a', marginLeft: 6 } },
+            model.material.gapType === 'direct' ? t('stem.semiconductor.direct_gap', 'Direct gap') : t('stem.semiconductor.indirect_gap', 'Indirect gap'))
+        ),
+        h('div', { style: { marginTop: 10 } },
       h('p', { style: { fontSize: 12, margin: '0 0 10px', lineHeight: 1.5, color: isContrast ? '#ffffff' : '#cbd5e1' } },
         t('stem.semiconductor.photonic_lab_desc', 'Track Varshni E_g(T) = E_g(0) - αT²/(T+β), emission wavelength λ = 1240/E_g, intrinsic carrier surge n_i(T), and -2 mV/K diode forward-voltage shift across 200 K to 450 K.')),
       h('div', { className: 'flex flex-wrap gap-1.5 mb-2', role: 'group', 'aria-label': t('stem.semiconductor.photonic_material_group', 'Choose photonic semiconductor') },
@@ -2171,6 +2374,8 @@ window.StemLab = window.StemLab || {
         revealed && chosenOpt && h('p', { role: 'status', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: chosenOpt.correct ? (isContrast ? '#ffff00' : '#6ee7b7') : (isContrast ? '#ffffff' : '#fde68a') } },
           chosenOpt.correct ? chosenOpt.why : chosenOpt.whyNot)
       )
+      )
+      )
     );
   }
 
@@ -2229,8 +2434,11 @@ window.StemLab = window.StemLab || {
     }
     var maxBarMw = Math.max(10, model.pTotalMw, Math.max.apply(null, model.sweep.map(function(s) { return s.pTotalMw; })));
     return h('section', { className: 'semi-learn-lab', 'data-learn-cmos-lab': 'true', style: cardStyle, 'aria-labelledby': 'semi-cmos-lab-title' },
-      h('h4', { id: 'semi-cmos-lab-title', style: { margin: '0 0 6px', fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#a78bfa' } },
-        t('stem.semiconductor.cmos_lab_title', 'CMOS Switching Power & Noise-Margin Budget Lab')),
+      h('details', { 'data-semi-cmos-lab-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: isContrast ? '#ffff00' : '#a78bfa' } },
+          h('h4', { id: 'semi-cmos-lab-title', style: { display: 'inline', margin: 0, fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#a78bfa' } },
+            t('stem.semiconductor.cmos_lab_title', 'CMOS Switching Power & Noise-Margin Budget Lab'))),
+        h('div', { style: { marginTop: 10 } },
       h('p', { style: { fontSize: 12, margin: '0 0 10px', lineHeight: 1.5, color: isContrast ? '#ffffff' : '#cbd5e1' } },
         t('stem.semiconductor.cmos_lab_desc', 'Compare quadratic dynamic switching power P_dyn = α·C_L·V_DD²·f (α = 0.20) against exponential subthreshold leakage P_leak and symmetric CMOS noise margins NM_H / NM_L.')),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10, marginBottom: 10 } },
@@ -2332,6 +2540,8 @@ window.StemLab = window.StemLab || {
         chosenOpt && h('p', { role: 'status', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: chosenOpt.correct ? (isContrast ? '#ffff00' : '#6ee7b7') : (isContrast ? '#ffffff' : '#fde68a') } },
           chosenOpt.correct ? chosenOpt.why : chosenOpt.whyNot)
       )
+      )
+      )
     );
   }
 
@@ -2358,47 +2568,52 @@ window.StemLab = window.StemLab || {
       alertState[1](scr.crisis ? scr.message : '');
     }
     return h('section', { className: 'semi-learn-lab', 'data-learn-offline-coach': 'true', style: cardStyle, 'aria-labelledby': 'semi-offline-coach-title' },
-      h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
-        h('h4', { id: 'semi-offline-coach-title', style: { margin: 0, fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#6ee7b7' } },
-          t('stem.semiconductor.offline_coach_title', 'Deterministic Offline Semiconductor Coach')),
-        h('span', { style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, border: isContrast ? '1px solid #ffff00' : '1px solid #34d399', color: isContrast ? '#ffff00' : '#6ee7b7' } },
-          t('stem.semiconductor.offline_ready_badge', 'Works 100% offline · ') + advice.gradeBand)
-      ),
-      h('p', { style: { fontSize: 12, margin: '0 0 6px', lineHeight: 1.5 } },
-        h('strong', null, t('stem.semiconductor.coach_diagnosis_label', 'Live bench diagnosis: ')), advice.diagnosis),
-      h('p', { style: { fontSize: 12, margin: '0 0 10px', lineHeight: 1.5, color: isContrast ? '#ffff00' : '#bae6fd' } },
-        h('strong', null, t('stem.semiconductor.coach_socratic_label', 'Socratic hint: ')), advice.socraticHint),
-      h('label', { htmlFor: 'semi-coach-note', style: { display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6 } },
-        t('stem.semiconductor.coach_question_label', 'Optional lab question or reflection'),
-        h('textarea', {
-          id: 'semi-coach-note', rows: 2, maxLength: 500, value: qState[0],
-          'aria-label': t('stem.semiconductor.coach_question_aria', 'Semiconductor coach question'),
-          placeholder: t('stem.semiconductor.coach_question_placeholder', 'Ask what happens if you heat silicon, dope with boron, or reverse-bias a diode...'),
-          onChange: function(e) { handleCoachQuestion(e.target.value); },
-          style: { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 4, padding: 8, borderRadius: 8, border: isContrast ? '1px solid #ffff00' : '1px solid #64748b', background: isContrast ? '#000000' : '#020617', color: '#ffffff', fontSize: 12 }
-        })
-      ),
-      alertState[0] && h('p', { role: 'alert', style: { margin: '6px 0 8px', padding: 10, border: '2px solid #f59e0b', borderRadius: 8, background: '#1c1917', color: '#fef3c7', fontSize: 12 } }, alertState[0]),
-      h('div', { className: 'flex flex-wrap gap-2 mt-2' },
-        h('button', {
-          type: 'button',
-          onClick: function() { if (props.onOpenWorkspace) props.onOpenWorkspace(advice.subtool); },
-          style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: isContrast ? '#ffff00' : '#0e7490', color: isContrast ? '#000000' : '#ffffff', border: isContrast ? '2px solid #ffff00' : '1px solid #67e8f9' }
-        }, t('stem.semiconductor.coach_open_bench', 'Test this in Explore')),
-        h('button', {
-          type: 'button',
-          onClick: function() { if (props.onSpeak) props.onSpeak(advice.summary); },
-          style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: isContrast ? '#000000' : '#334155', color: isContrast ? '#ffff00' : '#f8fafc', border: isContrast ? '1px solid #ffff00' : '1px solid #64748b' }
-        }, t('stem.semiconductor.coach_read_aloud', '🔊 Read coach hint')),
-        props.onAskAI && h('button', {
-          type: 'button',
-          onClick: function() {
-            var scr = semiScreenSafety(qState[0], props.onSafetyFlag);
-            if (scr.crisis) { alertState[1](scr.message); return; }
-            props.onAskAI('semiconductor lab guidance for ' + advice.subtool, qState[0]);
-          },
-          style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: isContrast ? '#000000' : '#4f46e5', color: '#ffffff', border: isContrast ? '1px solid #ffff00' : '1px solid #818cf8' }
-        }, t('stem.semiconductor.coach_ask_ai', '🤖 Ask AI Tutor'))
+      h('details', { 'data-semi-offline-coach-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: isContrast ? '#ffff00' : '#6ee7b7' } },
+          h('h4', { id: 'semi-offline-coach-title', style: { display: 'inline', margin: 0, fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#6ee7b7' } },
+            t('stem.semiconductor.offline_coach_title', 'Deterministic Offline Semiconductor Coach')),
+          ' ',
+          h('span', { style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, border: isContrast ? '1px solid #ffff00' : '1px solid #34d399', color: isContrast ? '#ffff00' : '#6ee7b7', marginLeft: 6 } },
+            t('stem.semiconductor.offline_ready_badge', 'Works 100% offline · ') + advice.gradeBand)
+        ),
+        h('div', { style: { marginTop: 10 } },
+          h('p', { style: { fontSize: 12, margin: '0 0 6px', lineHeight: 1.5 } },
+            h('strong', null, t('stem.semiconductor.coach_diagnosis_label', 'Live bench diagnosis: ')), advice.diagnosis),
+          h('p', { style: { fontSize: 12, margin: '0 0 10px', lineHeight: 1.5, color: isContrast ? '#ffff00' : '#bae6fd' } },
+            h('strong', null, t('stem.semiconductor.coach_socratic_label', 'Socratic hint: ')), advice.socraticHint),
+          h('label', { htmlFor: 'semi-coach-note', style: { display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6 } },
+            t('stem.semiconductor.coach_question_label', 'Optional lab question or reflection'),
+            h('textarea', {
+              id: 'semi-coach-note', rows: 2, maxLength: 500, value: qState[0],
+              'aria-label': t('stem.semiconductor.coach_question_aria', 'Semiconductor coach question'),
+              placeholder: t('stem.semiconductor.coach_question_placeholder', 'Ask what happens if you heat silicon, dope with boron, or reverse-bias a diode...'),
+              onChange: function(e) { handleCoachQuestion(e.target.value); },
+              style: { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 4, padding: 8, borderRadius: 8, border: isContrast ? '1px solid #ffff00' : '1px solid #64748b', background: isContrast ? '#000000' : '#020617', color: '#ffffff', fontSize: 12 }
+            })
+          ),
+          alertState[0] && h('p', { role: 'alert', style: { margin: '6px 0 8px', padding: 10, border: '2px solid #f59e0b', borderRadius: 8, background: '#1c1917', color: '#fef3c7', fontSize: 12 } }, alertState[0]),
+          h('div', { className: 'flex flex-wrap gap-2 mt-2' },
+            h('button', {
+              type: 'button',
+              onClick: function() { if (props.onOpenWorkspace) props.onOpenWorkspace(advice.subtool); },
+              style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: isContrast ? '#ffff00' : '#0e7490', color: isContrast ? '#000000' : '#ffffff', border: isContrast ? '2px solid #ffff00' : '1px solid #67e8f9' }
+            }, t('stem.semiconductor.coach_open_bench', 'Test this in Explore')),
+            h('button', {
+              type: 'button',
+              onClick: function() { if (props.onSpeak) props.onSpeak(advice.summary); },
+              style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: isContrast ? '#000000' : '#334155', color: isContrast ? '#ffff00' : '#f8fafc', border: isContrast ? '1px solid #ffff00' : '1px solid #64748b' }
+            }, t('stem.semiconductor.coach_read_aloud', '🔊 Read coach hint')),
+            props.onAskAI && h('button', {
+              type: 'button',
+              onClick: function() {
+                var scr = semiScreenSafety(qState[0], props.onSafetyFlag);
+                if (scr.crisis) { alertState[1](scr.message); return; }
+                props.onAskAI('semiconductor lab guidance for ' + advice.subtool, qState[0]);
+              },
+              style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: isContrast ? '#000000' : '#4f46e5', color: '#ffffff', border: isContrast ? '1px solid #ffff00' : '1px solid #818cf8' }
+            }, t('stem.semiconductor.coach_ask_ai', '🤖 Ask AI Tutor'))
+          )
+        )
       )
     );
   }
@@ -2418,6 +2633,357 @@ window.StemLab = window.StemLab || {
     orderOptions: orderOptions,
     formatTransistorCount: formatTransistorCount
   });
+
+  function semiWavelengthColor(nm) {
+    if (nm < 380) return 0x8b5cf6;
+    if (nm > 750) return 0xb91c1c;
+    var r = 0, g = 0, b = 0;
+    if (nm < 440) { r = -(nm - 440) / 60; b = 1; }
+    else if (nm < 490) { g = (nm - 440) / 50; b = 1; }
+    else if (nm < 510) { g = 1; b = -(nm - 510) / 20; }
+    else if (nm < 580) { r = (nm - 510) / 70; g = 1; }
+    else if (nm < 645) { r = 1; g = -(nm - 645) / 65; }
+    else { r = 1; }
+    return (Math.round(r * 255) << 16) | (Math.round(g * 255) << 8) | Math.round(b * 255);
+  }
+
+  var bandStudy = {
+    attr: 'data-semi-band-model', rot: { x: 16, y: -22 }, fov: 31, fitSlack: 1.15,
+    lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.94); },
+    build: function (T, S, m) {
+      var shade = window.StemLab.studyBackdrop(T, S, m.hc ? 0 : 0x050e1f, m.hc ? 0 : 0x16324d);
+      var solids = window.StemLab.makeStudySolids(T);
+      var gapH = m.conductor ? 0 : Math.min(2.2, Math.max(0.22, m.gap * 0.42));
+      var slabH = 1.02, vTop = -gapH / 2, cBot = gapH / 2;
+      var vColor = m.hc ? 0xff00ff : new T.Color(/^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#3b82f6').getHex();
+      var cColor = m.hc ? 0x00ffff : (m.conductor ? vColor : 0x2c5282);
+      var gold = m.hc ? 0xffff00 : 0xfcd34d;
+      var floorY = Math.min(-1.55, vTop - slabH - 0.18);
+      shade(0, floorY - 0.04, 0, 5.2, 2.7, 0.88);
+      solids.box(0, floorY - 0.08, 0, 7.2, 0.12, 3.0, 0x0f1f33);
+      solids.box(0, floorY - 0.01, 1.46, 7.2, 0.03, 0.05, 0x38bdf8);
+      function slab(yCenter, h, color, opacity, rimColor, name) {
+        var mesh = new T.Mesh(new T.BoxGeometry(5.4, h, 2.0), new T.MeshStandardMaterial({
+          color: color, transparent: opacity < 1, opacity: opacity, roughness: 0.28, metalness: 0.35
+        }));
+        mesh.position.set(0, yCenter, 0);
+        mesh.name = name;
+        S.model.add(mesh);
+        solids.box(0, yCenter + (name === 'Valence band' ? h / 2 : -h / 2), 0, 5.44, 0.045, 2.04, rimColor);
+      }
+      if (m.conductor) {
+        slab(-0.22, 1.25, vColor, 0.92, 0x67e8f9, 'Valence band');
+        slab(0.28, 1.15, cColor, 0.56, 0xa5f3fc, 'Conduction band');
+      } else {
+        slab(vTop - slabH / 2, slabH, vColor, 0.92, 0x7dd3fc, 'Valence band');
+        slab(cBot + slabH / 2, slabH, cColor, 0.56, 0x67e8f9, 'Conduction band');
+        // Front-right Eg caliper bracket kept clear of the slabs at default angle
+        solids.box(3.02, 0, 0.95, 0.07, gapH, 0.07, gold);
+        solids.box(2.86, vTop, 0.95, 0.4, 0.055, 0.09, gold);
+        solids.box(2.86, cBot, 0.95, 0.4, 0.055, 0.09, gold);
+        solids.column(3.02, vTop, 0.95, 0.1, 0.1, 0.12, gold, 10);
+        solids.column(3.02, cBot - 0.12, 0.95, 0.1, 0.1, 0.12, gold, 10);
+      }
+      if (m.showFermi) {
+        var fy = m.conductor ? 0.32 : 0;
+        var fermi = new T.Mesh(new T.BoxGeometry(5.55, 0.03, 2.08), new T.MeshBasicMaterial({
+          color: m.hc ? 0xffff00 : 0xf59e0b, transparent: true, opacity: m.hc ? 0.85 : 0.38, depthWrite: false
+        }));
+        fermi.position.set(0, fy, 0);
+        fermi.name = 'Fermi level';
+        S.model.add(fermi);
+        solids.box(0, fy, 1.05, 5.58, 0.04, 0.05, m.hc ? 0xffff00 : 0xfbbf24);
+      }
+      if (m.showPhoton && !m.conductor) {
+        var pCol = m.hc ? 0xffff00 : semiWavelengthColor(m.photonNm);
+        var pz = 1.24;
+        var pts = [];
+        for (var i = 0; i <= 24; i++) {
+          var u = i / 24;
+          pts.push(new T.Vector3(-2.55 + u * 1.9, vTop + 0.06 + Math.sin(u * Math.PI * 5) * 0.16, pz));
+        }
+        var curve = new T.CatmullRomCurve3(pts);
+        var wave = new T.Mesh(new T.TubeGeometry(curve, 36, 0.05, 8, false), new T.MeshBasicMaterial({ color: pCol }));
+        wave.name = 'Photon';
+        S.model.add(wave);
+        var arrowH = m.photonAllowed ? gapH + 0.04 : Math.max(0.16, gapH * Math.min(0.84, m.photonEnergy / Math.max(0.1, m.gap)));
+        var riseCol = m.photonAllowed ? 0x34d399 : 0xfb7185;
+        var rise = new T.Mesh(new T.CylinderGeometry(0.055, 0.055, arrowH, 10), new T.MeshBasicMaterial({ color: riseCol }));
+        rise.position.set(-0.5, vTop + arrowH / 2, pz);
+        rise.name = 'Transition';
+        S.model.add(rise);
+        var tip = new T.Mesh(new T.ConeGeometry(0.15, 0.25, 12), new T.MeshBasicMaterial({ color: riseCol }));
+        tip.position.set(-0.5, vTop + arrowH + 0.08, pz);
+        S.model.add(tip);
+        var electron = new T.Mesh(new T.SphereGeometry(0.19, 16, 12), new T.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.65, roughness: 0.22, metalness: 0.3 }));
+        electron.position.set(-0.5, m.photonAllowed ? cBot + 0.24 : vTop + 0.18, pz);
+        electron.name = 'Excited electron';
+        S.model.add(electron);
+        if (m.photonAllowed) {
+          var hole = new T.Mesh(new T.TorusGeometry(0.17, 0.045, 8, 20), new T.MeshBasicMaterial({ color: 0xf43f5e }));
+          hole.position.set(-0.5, vTop - 0.24, pz);
+          hole.name = 'Vacated hole';
+          S.model.add(hole);
+        }
+      }
+      solids.mesh(S.model, 'Band landmarks');
+      var mkBandLbl = window.StemLab.makeStudyLabel;
+      if (mkBandLbl) {
+        var bL1 = mkBandLbl(T, 'Ec', { pos: [-2.95, cBot + slabH * 0.55, 1.05], color: '#a5f3fc', border: '#67e8f9', height: 0.30, hc: m.hc });
+        var bL2 = mkBandLbl(T, 'Ev', { pos: [-2.95, vTop - slabH * 0.55, 1.05], color: '#bfdbfe', border: '#60a5fa', height: 0.30, hc: m.hc });
+        if (bL1) S.model.add(bL1); if (bL2) S.model.add(bL2);
+        if (!m.conductor) {
+          var bEg = mkBandLbl(T, 'Eg ' + m.gap.toFixed(2) + ' eV', { pos: [3.22, 0.0, 1.15], color: '#fef08a', border: '#fbbf24', height: 0.30, hc: m.hc });
+          if (bEg) S.model.add(bEg);
+        }
+        if (m.showFermi) {
+          var bEf = mkBandLbl(T, 'EF', { pos: [0.0, (m.conductor ? 0.32 : 0) + 0.02, 1.25], color: '#fde68a', border: '#f59e0b', height: 0.28, hc: m.hc });
+          if (bEf) S.model.add(bEf);
+        }
+      }
+      S.target.set(0, 0, 0.1);
+      S.fitPts = [
+        new T.Vector3(-3.7, floorY - 0.15, -1.7), new T.Vector3(3.7, floorY - 0.15, 1.7),
+        new T.Vector3(-3.5, cBot + slabH + 0.28, 1.6), new T.Vector3(3.5, cBot + slabH + 0.28, -1.6)
+      ];
+    }
+  };
+
+  var junctionStudy = {
+    attr: 'data-semi-junction-model', rot: { x: 20, y: -18 }, fov: 32, fitSlack: 1.16,
+    lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.94); },
+    build: function (T, S, m) {
+      var shade = window.StemLab.studyBackdrop(T, S, m.hc ? 0 : 0x050d1e, m.hc ? 0 : 0x162d47);
+      var solids = window.StemLab.makeStudySolids(T);
+      var totalW = 7.2, slabH = 1.65, slabD = 2.4;
+      var depW = m.showDep ? Math.max(0.28, Math.min(3.1, (m.depW / 120) * 3.0)) : 0.08;
+      var sideW = Math.max(0.6, (totalW - depW) / 2);
+      var gold = m.hc ? 0xffff00 : 0xfbbf24;
+      shade(0, -1.16, 0, 5.4, 2.8, 0.88);
+      solids.box(0, -1.12, 0, 7.6, 0.12, 2.85, 0x0f1f33);
+      function slab(x, w, color, opacity, name) {
+        var isDep = name === 'Depletion zone';
+        var mesh = new T.Mesh(new T.BoxGeometry(w, slabH, slabD), new T.MeshStandardMaterial({
+          color: color,
+          transparent: opacity < 1,
+          opacity: opacity,
+          roughness: isDep ? 0.18 : 0.32,
+          metalness: isDep ? 0.12 : 0.45,
+          emissive: isDep ? gold : 0x000000,
+          emissiveIntensity: isDep ? 0.24 : 0
+        }));
+        mesh.position.set(x, -0.22, 0);
+        mesh.name = name;
+        S.model.add(mesh);
+      }
+      slab(-(depW + sideW) / 2, sideW, m.hc ? 0x00ffff : 0x1d4ed8, 0.78, 'P-type slab');
+      slab((depW + sideW) / 2, sideW, m.hc ? 0xff00ff : 0xb91c1c, 0.78, 'N-type slab');
+      if (m.showDep) {
+        slab(0, depW, gold, 0.24, 'Depletion zone');
+        // Clean depletion-zone core lighting highlighting space-charge region
+        if (typeof T.PointLight === 'function' && !m.hc) {
+          var depLight = new T.PointLight(gold, m.bias > 0.2 ? 1.4 : 0.85, 4.5);
+          depLight.position.set(0, 0.15, slabD * 0.55);
+          depLight.name = 'Depletion glow light';
+          S.model.add(depLight);
+        }
+        [-depW / 2, depW / 2].forEach(function (ex) {
+          solids.box(ex, -0.22, slabD / 2, 0.035, slabH + 0.04, 0.04, gold);
+          solids.box(ex, -0.22, -slabD / 2, 0.035, slabH + 0.04, 0.04, gold);
+        });
+        if (m.valid && depW > 0.35) {
+          var accMat = new T.MeshStandardMaterial({ color: m.hc ? 0x00ffff : 0x93c5fd, roughness: 0.25, metalness: 0.35, emissive: 0x1d4ed8, emissiveIntensity: 0.25 });
+          var donMat = new T.MeshStandardMaterial({ color: m.hc ? 0xffff00 : 0xfca5a5, roughness: 0.25, metalness: 0.35, emissive: 0xb91c1c, emissiveIntensity: 0.25 });
+          for (var r = -1; r <= 1; r++) {
+            var iy = -0.22 + r * 0.48;
+            var neg = new T.Mesh(new T.SphereGeometry(0.11, 12, 8), accMat);
+            neg.position.set(-depW * 0.28, iy, 0.25); neg.name = 'Acceptor ion'; S.model.add(neg);
+            var pos = new T.Mesh(new T.SphereGeometry(0.11, 12, 8), donMat);
+            pos.position.set(depW * 0.28, iy, 0.25); pos.name = 'Donor ion'; S.model.add(pos);
+          }
+        }
+      }
+      if (m.showCarriers) {
+        var holeGeo = new T.TorusGeometry(0.12, 0.036, 8, 18);
+        var holeMat = new T.MeshBasicMaterial({ color: m.hc ? 0x00ffff : 0x60a5fa });
+        var elecGeo = new T.SphereGeometry(0.11, 12, 8);
+        var elecMat = new T.MeshBasicMaterial({ color: m.hc ? 0xffff00 : 0xf87171 });
+        var shift = m.bias > 0.15 ? 0.6 : (m.bias < -0.15 ? -0.35 : 0);
+        for (var k = 0; k < 4; k++) {
+          var z = -0.65 + (k % 2) * 1.2;
+          var y = -0.58 + Math.floor(k / 2) * 0.65;
+          var hMesh = new T.Mesh(holeGeo, holeMat);
+          hMesh.position.set(-depW / 2 - 0.5 - (k * 0.35) + shift, y, z);
+          hMesh.name = 'Hole'; S.model.add(hMesh);
+          var eMesh = new T.Mesh(elecGeo, elecMat);
+          eMesh.position.set(depW / 2 + 0.5 + (k * 0.35) - shift, y, z);
+          eMesh.name = 'Electron'; S.model.add(eMesh);
+        }
+      }
+      if (m.showField) {
+        var fLen = Math.max(0.45, Math.min(2.2, depW * 0.85));
+        for (var fi = -1; fi <= 1; fi += 2) {
+          var fy = -0.22 + fi * 0.55;
+          var shaft = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, fLen, 10), new T.MeshBasicMaterial({ color: gold }));
+          shaft.rotation.z = Math.PI / 2; shaft.position.set(0, fy, slabD / 2 + 0.12);
+          shaft.name = 'E-field'; S.model.add(shaft);
+          var head = new T.Mesh(new T.ConeGeometry(0.1, 0.2, 12), new T.MeshBasicMaterial({ color: gold }));
+          head.rotation.z = Math.PI / 2; head.position.set(-fLen / 2 - 0.08, fy, slabD / 2 + 0.12);
+          S.model.add(head);
+        }
+      }
+      // Elevated potential-energy barrier ribbon: height follows Vbi - bias
+      var stepH = Math.max(0.08, Math.min(1.85, (0.7 - m.bias) * 0.45));
+      var rPts = [];
+      for (var ri = 0; ri <= 24; ri++) {
+        var x = -3.4 + ri / 24 * 6.8;
+        var tFrac = Math.max(0, Math.min(1, (x + depW / 2) / Math.max(0.18, depW)));
+        var sCurve = tFrac * tFrac * (3 - 2 * tFrac);
+        rPts.push(new T.Vector3(x, 0.92 + stepH * (1 - sCurve), 0));
+      }
+      var ribbon = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(rPts), 32, 0.055, 8, false), new T.MeshBasicMaterial({ color: m.hc ? 0xffff00 : 0x38bdf8 }));
+      ribbon.name = 'Potential barrier';
+      S.model.add(ribbon);
+      if (m.led && m.bias > 0.2) {
+        var glow = new T.Mesh(new T.SphereGeometry(0.85, 20, 14), new T.MeshBasicMaterial({
+          color: 0xfde047, transparent: true, opacity: Math.min(0.45, 0.16 + m.bias * 0.16), depthWrite: false
+        }));
+        glow.position.set(0, 0.82, 0);
+        glow.name = 'LED glow analogy';
+        S.model.add(glow);
+      }
+      solids.mesh(S.model, 'Junction frame');
+      var mkPnLbl = window.StemLab.makeStudyLabel;
+      if (mkPnLbl) {
+        var pL1 = mkPnLbl(T, 'P-type', { pos: [-(depW + sideW) / 2, 0.72, 1.25], color: '#bfdbfe', border: '#3b82f6', height: 0.30, hc: m.hc });
+        var pL2 = mkPnLbl(T, 'N-type', { pos: [(depW + sideW) / 2, 0.72, 1.25], color: '#fecaca', border: '#ef4444', height: 0.30, hc: m.hc });
+        var pLb = mkPnLbl(T, 'Barrier', { pos: [0, 0.92 + stepH * 0.65 + 0.42, 0.2], color: '#7dd3fc', border: '#38bdf8', height: 0.28, hc: m.hc });
+        if (pL1) S.model.add(pL1); if (pL2) S.model.add(pL2); if (pLb) S.model.add(pLb);
+        if (m.showDep && depW > 0.35) {
+          var pLd = mkPnLbl(T, 'Depletion', { pos: [0, -0.92, 1.58], color: '#fde68a', border: '#fbbf24', height: 0.26, hc: m.hc });
+          if (pLd) S.model.add(pLd);
+        }
+      }
+      S.target.set(0, 0.2, 0);
+      S.fitPts = [
+        new T.Vector3(-3.8, -1.2, -1.5), new T.Vector3(3.8, -1.2, 1.5),
+        new T.Vector3(-3.6, 0.95 + stepH + 0.2, 1.5), new T.Vector3(3.6, 0.95 + stepH + 0.2, -1.5)
+      ];
+    }
+  };
+
+  var deviceStudy = {
+    attr: 'data-semi-device-model', rot: { x: 24, y: -24 }, fov: 32, fitSlack: 1.16,
+    lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.95); },
+    build: function (T, S, m) {
+      var shade = window.StemLab.studyBackdrop(T, S, m.hc ? 0 : 0x040d1d, m.hc ? 0 : 0x162f48);
+      var solids = window.StemLab.makeStudySolids(T);
+      shade(0, -1.35, 0, 5.2, 3.0, 0.9);
+      solids.box(0, -1.26, 0, 6.8, 0.18, 3.2, 0x0d1c2e);
+      if (m.cmos) {
+        var outCol = m.hc ? 0xffff00 : (m.cmosTransition ? 0xfbbf24 : (m.cmosOut ? 0x34d399 : 0xef4444));
+        solids.box(-1.6, -0.5, 0, 2.2, 1.12, 1.85, m.pmosOn ? 0x2563eb : 0x1e3a5f);
+        solids.box(1.6, -0.5, 0, 2.2, 1.12, 1.85, m.nmosOn ? 0xdc2626 : 0x451a1a);
+        // Supply rails: VDD on PMOS (left), GND on NMOS (right)
+        solids.box(-1.6, 0.56, -0.55, 2.1, 0.16, 0.28, 0xef4444);
+        solids.box(1.6, -1.1, 0.55, 2.1, 0.14, 0.28, 0x94a3b8);
+        solids.box(0, 0.28, 0, 3.6, 0.18, 0.34, 0xfbbf24);
+        solids.column(0, 0.37, 0, 0.08, 0.08, 0.36, outCol, 12);
+        var beacon = new T.Mesh(new T.SphereGeometry(0.42, 18, 12), new T.MeshStandardMaterial({ color: outCol, emissive: outCol, emissiveIntensity: 0.55, roughness: 0.22, metalness: 0.3 }));
+        beacon.position.set(0, 1.0, 0); beacon.name = 'CMOS output'; S.model.add(beacon);
+        solids.box(-1.6, 0.14, 0.1, 1.4, 0.16, 1.2, 0x93c5fd);
+        solids.box(1.6, 0.14, 0.1, 1.4, 0.16, 1.2, 0xfca5a5);
+        solids.mesh(S.model, 'CMOS die');
+        var mkCmosLbl = window.StemLab.makeStudyLabel;
+        if (mkCmosLbl) {
+          var cL1 = mkCmosLbl(T, 'VDD', { pos: [-1.6, 0.95, -0.55], color: '#fecaca', border: '#ef4444', height: 0.28, hc: m.hc });
+          var cL2 = mkCmosLbl(T, 'GND', { pos: [1.6, -1.38, 0.65], color: '#e2e8f0', border: '#94a3b8', height: 0.26, hc: m.hc });
+          var cL3 = mkCmosLbl(T, 'OUT', { pos: [0, 1.62, 0], color: '#fef08a', border: '#fbbf24', height: 0.28, hc: m.hc });
+          if (cL1) S.model.add(cL1); if (cL2) S.model.add(cL2); if (cL3) S.model.add(cL3);
+        }
+        S.target.set(0, 0, 0);
+        S.fitPts = [new T.Vector3(-3.5, -1.35, -1.65), new T.Vector3(3.5, 1.5, 1.65)];
+        return;
+      }
+      if (m.bjt) {
+        solids.box(0, -0.82, 0, 5.2, 0.64, 2.0, 0xb91c1c);
+        solids.box(0, -0.18, 0, 5.2, 0.56, 2.0, 0x1d4ed8);
+        solids.box(0, 0.42, 0, 5.2, 0.6, 2.0, 0xdc2626);
+        if (m.isOn) {
+          var flow = new T.Mesh(new T.BoxGeometry(1.15, 1.72, 2.08), new T.MeshBasicMaterial({ color: m.hc ? 0xffff00 : 0x34d399, transparent: true, opacity: 0.42, depthWrite: false }));
+          flow.position.set(0, -0.16, 0); flow.name = 'BJT conduction'; S.model.add(flow);
+        }
+        solids.box(-1.7, 0.78, 0, 0.95, 0.16, 1.5, 0xcbd5e1);
+        solids.box(2.7, -0.18, 0, 0.24, 0.34, 1.35, 0xfbbf24);
+        solids.box(1.7, -1.16, 0, 0.95, 0.14, 1.5, 0xcbd5e1);
+        solids.mesh(S.model, 'BJT stack');
+        var mkBjtLbl = window.StemLab.makeStudyLabel;
+        if (mkBjtLbl) {
+          var jL1 = mkBjtLbl(T, 'E', { pos: [-1.7, 1.18, 0], color: '#fecaca', border: '#ef4444', height: 0.28, hc: m.hc });
+          var jL2 = mkBjtLbl(T, 'B', { pos: [3.05, 0.0, 0], color: '#fde68a', border: '#fbbf24', height: 0.28, hc: m.hc });
+          var jL3 = mkBjtLbl(T, 'C', { pos: [1.7, -1.42, 0], color: '#fecaca', border: '#ef4444', height: 0.28, hc: m.hc });
+          if (jL1) S.model.add(jL1); if (jL2) S.model.add(jL2); if (jL3) S.model.add(jL3);
+        }
+        S.target.set(0, -0.15, 0);
+        S.fitPts = [new T.Vector3(-3.5, -1.35, -1.65), new T.Vector3(3.5, 1.05, 1.65)];
+        return;
+      }
+      // Planar MOSFET cutaway with front-exposed inversion channel wedge
+      var isP = m.isP;
+      var bodyCol = m.hc ? 0x222222 : (isP ? 0x7f1d1d : 0x172554);
+      var wellCol = m.hc ? (isP ? 0x00ffff : 0xff00ff) : (isP ? 0x2563eb : 0xdc2626);
+      solids.box(0, -0.64, -0.06, 5.8, 1.1, 2.26, bodyCol);
+      solids.box(-1.85, -0.34, 0.02, 1.45, 0.64, 2.42, wellCol);
+      solids.box(1.85, -0.34, 0.02, 1.45, 0.64, 2.42, wellCol);
+      // Gate oxide (translucent SiO2 slab cleanly above body and wells)
+      var oxide = new T.Mesh(new T.BoxGeometry(2.58, 0.2, 2.38), new T.MeshStandardMaterial({
+        color: m.hc ? 0xffffff : 0x93c5fd, transparent: true, opacity: 0.54, roughness: 0.14, metalness: 0.15
+      }));
+      oxide.position.set(0, 0.05, 0.02); oxide.name = 'Gate oxide'; S.model.add(oxide);
+      // Raised metal electrodes: Source, Gate, Drain
+      solids.box(-1.85, 0.16, 0.02, 0.92, 0.34, 1.95, 0xcbd5e1);
+      solids.box(1.85, 0.16, 0.02, 0.92, 0.34, 1.95, 0xcbd5e1);
+      solids.box(0, 0.33, 0.02, 2.28, 0.36, 1.98, m.channel ? 0xfbbf24 : 0x64748b);
+      if (m.channel) {
+        var sat = /saturation/i.test(m.region || '');
+        var segs = 12;
+        var chCol = m.hc ? 0xffff00 : 0x34d399;
+        for (var i = 0; i < segs; i++) {
+          var u = (i + 0.5) / segs;
+          var x = -1.12 + u * 2.24;
+          var hSeg = sat ? Math.max(0.04, 0.26 * (1 - 0.84 * u)) : 0.22;
+          // Push channel forward of the body front face so pinch-off reads unmistakably
+          solids.box(x, -0.09 - hSeg / 2, 1.12, 0.22, hSeg, 0.18, chCol);
+        }
+        var beads = Math.max(1, Math.min(6, Math.round(m.currentPct / 18)));
+        var beadGeo = new T.SphereGeometry(0.11, 12, 8);
+        var beadMat = new T.MeshBasicMaterial({ color: m.currentPct > 0.1 ? (m.hc ? 0xffff00 : 0x67e8f9) : 0x94a3b8 });
+        for (var bi = 0; bi < beads; bi++) {
+          var bu = (bi + 0.5) / beads;
+          var bx = -1.0 + bu * 2.0;
+          var bDrop = sat ? (0.09 + 0.13 * (1 - 0.84 * bu)) : 0.2;
+          var bead = new T.Mesh(beadGeo, beadMat);
+          bead.position.set(bx, -bDrop, 1.28);
+          bead.name = 'Channel carrier';
+          S.model.add(bead);
+        }
+      }
+      solids.mesh(S.model, 'MOSFET cutaway');
+      var mkMosLbl = window.StemLab.makeStudyLabel;
+      if (mkMosLbl) {
+        var mL1 = mkMosLbl(T, 'Source', { pos: [-1.85, 0.78, 0.15], color: '#e2e8f0', border: '#94a3b8', height: 0.28, hc: m.hc });
+        var mL2 = mkMosLbl(T, 'Gate', { pos: [0, 0.98, 0.15], color: '#fde68a', border: '#fbbf24', height: 0.28, hc: m.hc });
+        var mL3 = mkMosLbl(T, 'Drain', { pos: [1.85, 0.78, 0.15], color: '#e2e8f0', border: '#94a3b8', height: 0.28, hc: m.hc });
+        if (mL1) S.model.add(mL1); if (mL2) S.model.add(mL2); if (mL3) S.model.add(mL3);
+        if (m.channel) {
+          var mLc = mkMosLbl(T, 'Channel', { pos: [0, -0.52, 1.38], color: '#6ee7b7', border: '#34d399', height: 0.26, hc: m.hc });
+          if (mLc) S.model.add(mLc);
+        }
+      }
+      S.target.set(0, -0.22, 0.1);
+      S.fitPts = [new T.Vector3(-3.5, -1.35, -1.65), new T.Vector3(3.5, 0.82, 1.65)];
+    }
+  };
 
   window.StemLab.registerTool('semiconductor', {
     icon: '\uD83D\uDCA0',
@@ -3228,15 +3794,57 @@ window.StemLab = window.StemLab || {
           var canvas = document.getElementById('semi-bandgap-canvas');
           if (!canvas) return;
           if (canvasA11yDesc) canvasA11yDesc(canvas, 'Band gap energy diagram. Shows valence and conduction bands for ' + mat.name + '. Band gap is ' + Eg.toFixed(2) + ' electron volts at ' + tempK + ' Kelvin.');
-          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
+          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } if (typeof document !== 'undefined' && document.hidden) { animRef.current = null; document.addEventListener('visibilitychange', function() { if (!document.hidden && canvas.isConnected && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }, { once: true }); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
           draw();
           return function() { cancelAnimationFrame(animRef.current); };
         }, [tab, subtool, d.motionPaused, d.material, d.temperature, d.showPhoton, d.showFermi, d.photonNm]);
 
+        var bandEditor = h('div', { 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); }, style: { position: 'relative' } },
+            h('button', {
+              type: 'button',
+              'data-allo-fs-btn': 'true',
+              'aria-pressed': 'false',
+              'aria-label': t('stem.semiconductor.enter_fullscreen', 'View the band gap diagram fullscreen'),
+              'data-fs-out': t('stem.semiconductor.enter_fullscreen', 'View the band gap diagram fullscreen'),
+              'data-fs-in': t('stem.semiconductor.exit_fullscreen', 'Exit fullscreen band gap diagram (Escape)'),
+              style: { position: 'absolute', top: 8, right: 8, zIndex: 20, width: 34, height: 34, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid ' + 'rgba(148,163,184,0.55)', color: '#e2e8f0', fontSize: 16, fontWeight: 700, cursor: 'pointer' }
+            }, h('span', { 'aria-hidden': 'true' }, '⛶')),
+          h('canvas', { 
+            id: 'semi-bandgap-canvas', width: 440, height: 240,
+            className: 'block w-full max-w-5xl mx-auto rounded-lg bg-slate-950 border border-slate-500',
+            tabIndex: 0,
+            role: 'img', 'aria-label': __alloT('stem.semiconductor.a11y_bandgap_aria', 'Band gap diagram for {name} at {temp} kelvin. Band gap {gap} electron volts. {kind} Use the material selector and temperature slider to change this visualization.').replace('{name}', function () { return mat.name; }).replace('{temp}', tempK).replace('{gap}', Eg.toFixed(2)).replace('{kind}', isConductor ? __alloT('stem.semiconductor.a11y_bandgap_conductor', 'Conductor: the bands overlap, so electrons move freely.') : isInsulator ? __alloT('stem.semiconductor.a11y_bandgap_insulator', 'Insulator: the gap is far too wide for thermal energy to bridge.') : __alloT('stem.semiconductor.a11y_bandgap_semi', 'Semiconductor: thermal energy lifts some electrons across the gap.'))
+          })
+          );
+        var bandTip = __alloT('stem.semiconductor.study_band_tip', 'Vertical height represents electron energy (not distance). Gold marks Eg; amber plane shows the Fermi level.');
+        var bandModel = {
+          sig: [matKeySafe, Eg.toFixed(3), !!d.showPhoton, photonNm, !!d.showFermi, isContrast].join('/'),
+          gap: Eg, color: mat.color, conductor: isConductor, showFermi: !!d.showFermi,
+          showPhoton: !!d.showPhoton, photonNm: photonNm, photonEnergy: photonEnergy, photonAllowed: photonAllowed, hc: isContrast
+        };
+        var bandLegend = [
+          { color: isContrast ? '#00ffff' : '#2c5282', label: __alloT('stem.semiconductor.leg_cb', 'Conduction band') },
+          { color: isContrast ? '#ff00ff' : mat.color, label: __alloT('stem.semiconductor.leg_vb', 'Valence band') },
+          { color: isContrast ? '#ffff00' : '#f59e0b', label: __alloT('stem.semiconductor.leg_ef', 'Fermi level'), line: true },
+          { color: isContrast ? '#ffff00' : '#fcd34d', label: 'Eg = ' + Eg.toFixed(2) + ' eV' }
+        ];
+        var bandStage = window.StemLab.StudyStage
+          ? h(window.StemLab.StudyStage, {
+              React: React, t: ctx.t, name: 'bandgap', keepWidth: true, compareColumns: 420, cfg: bandStudy,
+              height: 'clamp(230px,31vw,340px)', contrast: isContrast,
+              editorLabel: __alloT('stem.semiconductor.study_diagram', 'Diagram'),
+              title: __alloT('stem.semiconductor.study_band_views', 'Band gap views'),
+              views: [
+                { label: __alloT('stem.semiconductor.study_bands_3d', '3D bands'), description: mat.name + ' · Eg ' + Eg.toFixed(2) + ' eV · ' + bandTip, caption: mat.name + ' · Eg = ' + Eg.toFixed(2) + ' eV · ' + bandTip, legend: bandLegend, model: bandModel },
+                { label: __alloT('stem.semiconductor.study_compare', 'Compare'), paired: true, description: mat.name + ' · ' + bandTip, caption: bandTip, legend: bandLegend, model: bandModel }
+              ]
+            }, bandEditor)
+          : bandEditor;
+
         return h('div', null,
           // A single named selector keeps all eight comparison materials available
           // without placing eight focus stops between the learner and the diagram.
-          h('div', { className: 'flex flex-wrap items-center gap-2 mb-3 rounded-lg border border-slate-600 bg-slate-900/60 p-2' },
+          h('div', { className: 'semi-material-bar flex flex-wrap items-center gap-2 mb-3 rounded-lg border border-slate-600 bg-slate-900/60 p-2' },
             h('label', { htmlFor: 'semiconductor-material-select', className: 'text-sm font-bold text-slate-100' }, t('stem.semiconductor.material', 'Material')),
             h('select', {
               id: 'semiconductor-material-select',
@@ -3256,27 +3864,7 @@ window.StemLab = window.StemLab || {
             })),
             h('span', { id: 'semiconductor-material-help', className: 'w-full text-xs text-slate-300' }, t('stem.semiconductor.material_help', 'Choose a material, then compare its band gap and classification in the diagram.'))
           ),
-          h('div', { 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); }, style: { position: 'relative' } },
-            h('button', {
-              type: 'button',
-              'data-allo-fs-btn': 'true',
-              'aria-pressed': 'false',
-              'aria-label': t('stem.semiconductor.enter_fullscreen', 'View the band gap diagram fullscreen'),
-              'data-fs-out': t('stem.semiconductor.enter_fullscreen', 'View the band gap diagram fullscreen'),
-              'data-fs-in': t('stem.semiconductor.exit_fullscreen', 'Exit fullscreen band gap diagram (Escape)'),
-              style: { position: 'absolute', top: 8, right: 8, zIndex: 20, width: 34, height: 34, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid ' + 'rgba(148,163,184,0.55)', color: '#e2e8f0', fontSize: 16, fontWeight: 700, cursor: 'pointer' }
-            }, h('span', { 'aria-hidden': 'true' }, '⛶')),
-          h('canvas', { 
-            id: 'semi-bandgap-canvas', width: 440, height: 240,
-            className: 'block w-full max-w-5xl mx-auto rounded-lg bg-slate-950 border border-slate-500',
-            tabIndex: 0,
-            role: 'img', 'aria-label': 'Band gap diagram for ' + mat.name + ' at ' + tempK + ' kelvin. '
-              + 'Band gap ' + Eg.toFixed(2) + ' electron volts. '
-              + (isConductor ? 'Conductor: the bands overlap, so electrons move freely.'
-                 : isInsulator ? 'Insulator: the gap is far too wide for thermal energy to bridge.'
-                 : 'Semiconductor: thermal energy lifts some electrons across the gap.')
-              + ' Use the material selector and temperature slider to change this visualization.'
-          }),
+          bandStage,
           sliderRow('Temperature', tempK, 50, 800, 10, function(v) { upd('temperature', v); }, ' K'),
           h('div', { className: 'flex flex-wrap items-center gap-3 mt-2' },
             h('label', { className: 'flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer' },
@@ -3289,7 +3877,6 @@ window.StemLab = window.StemLab || {
             ),
             callGemini && btn('\uD83E\uDD16 AI Explain', function() { askAI('band gap of ' + mat.name + ' semiconductor'); }),
             btn('\uD83D\uDD0A Read', function() { speakText(mat.name + ' has a band gap of ' + Eg.toFixed(2) + ' electron volts. ' + (isConductor ? 'It is a conductor.' : isInsulator ? 'It is an insulator.' : 'It is a semiconductor.')); }, 'transition-colors bg-slate-600 text-slate-200 hover:bg-slate-700')
-          )
           ),
           semiGapLadderFigure(h, t, semiGapLadder(Object.keys(MATERIALS).map(function(key) {
             return { key: key, name: MATERIALS[key].name, gap: semiBandGap(MATERIALS[key], tempK, key), selected: key === matKeySafe };
@@ -3507,7 +4094,7 @@ window.StemLab = window.StemLab || {
           // Only loop while there's a moving free carrier to animate (dopant set).
           // The intrinsic (none) lattice is static — paint it once; the effect
           // re-fires and restarts the loop when the student picks a real dopant.
-          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } canvasRef(canvas); if (dopantKey !== 'none' && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
+          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } if (typeof document !== 'undefined' && document.hidden) { animRef.current = null; document.addEventListener('visibilitychange', function() { if (!document.hidden && canvas.isConnected && dopantKey !== 'none' && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }, { once: true }); return; } canvasRef(canvas); if (dopantKey !== 'none' && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
           draw();
           return function() { cancelAnimationFrame(animRef.current); };
         }, [tab, subtool, d.motionPaused, dopantKey, d.dopantCount, d.crystalSize, d.crystalView]);
@@ -3888,13 +4475,12 @@ window.StemLab = window.StemLab || {
         React.useEffect(function() {
           var canvas = document.getElementById('semi-pn-canvas');
           if (!canvas) return;
-          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animFrameRef.current); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animFrameRef.current = requestAnimationFrame(draw); }
+          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animFrameRef.current); return; } if (typeof document !== 'undefined' && document.hidden) { animFrameRef.current = null; document.addEventListener('visibilitychange', function() { if (!document.hidden && canvas.isConnected && !d.motionPaused && !semiReducedMotion()) animFrameRef.current = requestAnimationFrame(draw); }, { once: true }); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animFrameRef.current = requestAnimationFrame(draw); }
           draw();
           return function() { cancelAnimationFrame(animFrameRef.current); };
         }, [tab, subtool, d.motionPaused, d.pnBias, d.pnShowField, d.pnShowCarriers, d.pnShowDepletion, d.pnShowIV, d.pnLedMode]);
 
-        return h('div', null,
-          h('canvas', { 
+        var pnCanvas = h('canvas', { 
             id: 'semi-pn-canvas', width: 440, height: 280,
             className: 'block w-full max-w-5xl mx-auto rounded-lg bg-slate-950 border border-slate-500',
             // The depletion width is the quantity this view exists to show, so the
@@ -3902,7 +4488,34 @@ window.StemLab = window.StemLab || {
             role: 'img', 'aria-label': 'P-N junction diagram. Bias ' + bias.toFixed(1)
               + ' volts. ' + (bias > 0 ? 'Forward biased' : bias < 0 ? 'Reverse biased' : 'Zero bias, equilibrium')
               + '. ' + (pnDepletionLabel || '')
-          }),
+          });
+        var pnTip = __alloT('stem.semiconductor.study_junction_tip', 'Blue is P-type, red is N-type. Top ribbon shows the energy barrier lowering under forward bias and rising under reverse bias.');
+        var pnModel = {
+          sig: [bias.toFixed(2), showField, showCarriers, showDepletion, !!d.pnLedMode, pnModelValid, isContrast].join('/'),
+          bias: bias, depW: depletionW, valid: pnModelValid, showField: showField,
+          showCarriers: showCarriers, showDep: showDepletion, led: !!d.pnLedMode, hc: isContrast
+        };
+        var pnLegend = [
+          { color: isContrast ? '#00ffff' : '#1d4ed8', label: 'P-type (holes)' },
+          { color: isContrast ? '#ff00ff' : '#b91c1c', label: 'N-type (electrons)' },
+          { color: isContrast ? '#ffff00' : '#fbbf24', label: 'Depletion / E-field' },
+          { color: isContrast ? '#ffff00' : '#38bdf8', label: 'Potential barrier', line: true }
+        ];
+        var pnStage = window.StemLab.StudyStage
+          ? h(window.StemLab.StudyStage, {
+              React: React, t: ctx.t, name: 'pnjunction', keepWidth: true, compareColumns: 420, cfg: junctionStudy,
+              height: 'clamp(236px,32vw,348px)', contrast: isContrast,
+              editorLabel: __alloT('stem.semiconductor.study_diagram', 'Diagram'),
+              title: __alloT('stem.semiconductor.study_junction_views', 'P-N junction views'),
+              views: [
+                { label: __alloT('stem.semiconductor.study_junction_3d', '3D junction'), description: pn.regime + ' · ' + bias.toFixed(1) + ' V · ' + pnTip, caption: pn.regime + ' · ' + bias.toFixed(1) + ' V · ' + pnTip, legend: pnLegend, model: pnModel },
+                { label: __alloT('stem.semiconductor.study_compare', 'Compare'), paired: true, description: pn.regime + ' · ' + pnTip, caption: pnTip, legend: pnLegend, model: pnModel }
+              ]
+            }, pnCanvas)
+          : pnCanvas;
+
+        return h('div', null,
+          pnStage,
           h('div',{className:'semi-inspector-controls',role:'group','aria-label':t('stem.semiconductor.bias_presets','Bias presets')},
             h('button',{type:'button',onClick:function(){upd('pnBias',-1);}},t('stem.semiconductor.reverse_preset','Reverse −1 V')),
             h('button',{type:'button',onClick:function(){upd('pnBias',0);}},t('stem.semiconductor.equilibrium_preset','Equilibrium 0 V')),
@@ -4277,7 +4890,7 @@ window.StemLab = window.StemLab || {
         React.useEffect(function() {
           var canvas = document.getElementById('semi-transistor-canvas');
           if (!canvas) return;
-          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
+          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } if (typeof document !== 'undefined' && document.hidden) { animRef.current = null; document.addEventListener('visibilitychange', function() { if (!document.hidden && canvas.isConnected && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }, { once: true }); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
           draw();
           return function() { cancelAnimationFrame(animRef.current); };
         }, [tab, subtool, d.motionPaused, d.transistorType, d.gateVoltage, d.drainVoltage, d.showCMOS, d.deviceView]);
@@ -4296,11 +4909,40 @@ window.StemLab = window.StemLab || {
             var entry=semiMOSComparisonCapture(Object.assign({},d,{transistorType:type,gateVoltage:mos.gate,drainVoltage:mos.drain}),reference,observation);if(!entry)return false;
             setToolSnapshots(function(prev){return (Array.isArray(prev)?prev:[]).concat([entry]);});
             addToast('Gate comparison and evidence saved to your notebook.','success');return true;
-          }}):h('canvas', {
-            id: 'semi-transistor-canvas', width: 440, height: showCMOS ? 200 : 220,
-            className: 'block w-full max-w-5xl mx-auto rounded-lg bg-slate-950 border border-slate-500',
-            role: 'img', 'aria-label': (showCMOS ? 'CMOS inverter' : type + ' transistor') + '. ' + transistorReadout
-          }),
+          }}):(function(){
+            var trCanvas = h('canvas', {
+              id: 'semi-transistor-canvas', width: 440, height: showCMOS ? 200 : 220,
+              className: 'block w-full max-w-5xl mx-auto rounded-lg bg-slate-950 border border-slate-500',
+              role: 'img', 'aria-label': __alloT('stem.semiconductor.a11y_transistor_aria', '{kind}. {readout}').replace('{kind}', showCMOS ? __alloT('stem.semiconductor.a11y_cmos_inverter', 'CMOS inverter') : __alloT('stem.semiconductor.a11y_transistor_type', '{type} transistor').replace('{type}', function () { return type; })).replace('{readout}', function () { return transistorReadout; })
+            });
+            if (!window.StemLab.StudyStage) return trCanvas;
+            var trTip = showCMOS
+              ? __alloT('stem.semiconductor.study_cmos_tip', 'Shared gate switches complementary PMOS and NMOS blocks. Beacon reflects the inverter output.')
+              : isMos
+                ? __alloT('stem.semiconductor.study_mos_tip', 'Green channel forms beneath gate oxide above threshold and pinches toward the drain in saturation.')
+                : __alloT('stem.semiconductor.study_bjt_tip', 'Qualitative N-P-N emitter/base/collector layer stack showing conduction onset near 0.6 V.');
+            var trModel = {
+              sig: [type, showCMOS, isOn, mos.region, Vg.toFixed(2), Vd.toFixed(2), cmosOut, cmosTransition, isContrast].join('/'),
+              isP: isP, cmos: showCMOS, bjt: !isMos && !showCMOS, isOn: isOn, channel: !!(isMos && mos.channel),
+              region: isMos ? mos.region : '', currentPct: currentPct, pmosOn: Vg < 3.5, nmosOn: Vg > 1.5,
+              cmosOut: cmosOut, cmosTransition: cmosTransition, hc: isContrast
+            };
+            var trLegend = showCMOS
+              ? [{ color: '#2563eb', label: 'PMOS' }, { color: '#dc2626', label: 'NMOS' }, { color: '#fbbf24', label: 'Shared gate' }, { color: cmosOut ? '#34d399' : '#ef4444', label: 'OUT' }]
+              : isMos
+                ? [{ color: isP ? '#2563eb' : '#dc2626', label: 'Source / Drain' }, { color: '#93c5fd', label: 'Gate oxide' }, { color: '#fbbf24', label: 'Gate' }, { color: '#34d399', label: 'Channel' }]
+                : [{ color: '#dc2626', label: 'N-type (E / C)' }, { color: '#1d4ed8', label: 'P-type (B)' }, { color: '#34d399', label: 'Conduction' }];
+            return h(window.StemLab.StudyStage, {
+              React: React, t: ctx.t, name: 'transistor', keepWidth: true, compareColumns: 420, cfg: deviceStudy,
+              height: 'clamp(228px,30vw,332px)', contrast: isContrast,
+              editorLabel: __alloT('stem.semiconductor.study_diagram', 'Diagram'),
+              title: __alloT('stem.semiconductor.study_device_views', 'Transistor views'),
+              views: [
+                { label: __alloT('stem.semiconductor.study_device_3d', '3D device'), description: transistorReadout + ' ' + trTip, caption: trTip, legend: trLegend, model: trModel },
+                { label: __alloT('stem.semiconductor.study_compare', 'Compare'), paired: true, description: transistorReadout + ' ' + trTip, caption: trTip, legend: trLegend, model: trModel }
+              ]
+            }, trCanvas);
+          })(),
           sliderRow(showCMOS ? 'Input V' : isMos ? 'Gate VGS' : 'Base VBE', Vg, isP&&!showCMOS?-5:0, isP&&!showCMOS?0:!isMos?.9:5, !isMos?.01:.1, function(v) {
             upd('gateVoltage', v);
             if (isOn) tryAwardXP('trans-on', 10, 'Turned transistor ON');
@@ -4477,7 +5119,7 @@ window.StemLab = window.StemLab || {
           line(210,150,365,150,output?'#34D399':'#CBD5E1','out');
           shapes.push(h('circle',{key:'node',cx:210,cy:150,r:4,fill:'#F8FAFC'}));
           label(385,154,'Q = '+(+output),'q');label(45,70,'PMOS','p-name');label(45,220,'NMOS','n-name');
-          return h('svg',{viewBox:'0 0 440 315',style:{width:'100%',maxWidth:'620px',display:'block',margin:'0 auto'},role: 'img','aria-label':gateType+' CMOS switches. Pull-up '+(cmos.pullup?'conducts':'is open')+'. Pull-down '+(cmos.pulldown?'conducts':'is open')+'. Output '+(+output)+'.'},shapes);
+          return h('svg',{viewBox:'0 0 440 315',style:{width:'100%',maxWidth:'620px',display:'block',margin:'0 auto'},role: 'img','aria-label':__alloT('stem.semiconductor.a11y_cmos_switches_aria','{gate} CMOS switches. Pull-up {pullup}. Pull-down {pulldown}. Output {out}.').replace('{gate}',function(){return gateType;}).replace('{pullup}',cmos.pullup?__alloT('stem.semiconductor.a11y_conducts','conducts'):__alloT('stem.semiconductor.a11y_is_open','is open')).replace('{pulldown}',cmos.pulldown?__alloT('stem.semiconductor.a11y_conducts','conducts'):__alloT('stem.semiconductor.a11y_is_open','is open')).replace('{out}',+output)},shapes);
         }
         return h('div',null,
           h('section',{className:'semi-study'},h('p',null,'INPUTS → RULE → RESULT'),h('h4',null,'Build an explanation one input row at a time'),
@@ -4798,7 +5440,7 @@ window.StemLab = window.StemLab || {
           h('canvas', { 
             id: 'semi-iv-canvas', width: 440, height: 260,
             className: 'block w-full max-w-5xl mx-auto rounded-lg bg-slate-950 border border-slate-500',
-            role: 'img', 'aria-label': 'I-V curve for ' + device + ' at V=' + sweepV.toFixed(2) + 'V, I=' + iDisplay
+            role: 'img', 'aria-label': __alloT('stem.semiconductor.a11y_iv_curve_aria', 'I-V curve for {device} at V={voltage}V, I={current}').replace('{device}', function () { return device; }).replace('{voltage}', sweepV.toFixed(2)).replace('{current}', function () { return iDisplay; })
           }),
           sliderRow('Sweep V', sweepV, IV_V_MIN, IV_V_MAX, 0.05, function(v) { upd('ivSweepV', v); }, ' V'),
           sliderRow('Temp', ivTemp, 200, 500, 10, function(v) { upd('ivTemp', v); }, ' K'),
@@ -5254,7 +5896,7 @@ window.StemLab = window.StemLab || {
         React.useEffect(function() {
           var canvas = document.getElementById('semi-solar-canvas');
           if (!canvas) return;
-          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
+          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } if (typeof document !== 'undefined' && document.hidden) { animRef.current = null; document.addEventListener('visibilitychange', function() { if (!document.hidden && canvas.isConnected && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }, { once: true }); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
           draw();
           return function() { cancelAnimationFrame(animRef.current); };
         }, [tab, subtool, d.motionPaused, d.solarIrradiance, d.solarTemp, d.solarArea, d.solarMaterial, d.solarShowPV, d.solarLoadR, d.solarOpen]);
@@ -5272,7 +5914,7 @@ window.StemLab = window.StemLab || {
           h('canvas', { 
             id: 'semi-solar-canvas', width: 440, height: 230,
             className: 'block w-full max-w-5xl mx-auto rounded-lg bg-slate-950 border border-slate-500',
-            role: 'img', 'aria-label': sMat.name + ' solar cell. Available maximum ' + Pmax.toFixed(3) + ' watts. Delivered to load ' + solar.loadPower.toFixed(3) + ' watts.'
+            role: 'img', 'aria-label': __alloT('stem.semiconductor.a11y_solar_cell_aria', '{name} solar cell. Available maximum {pmax} watts. Delivered to load {load} watts.').replace('{name}', function () { return sMat.name; }).replace('{pmax}', Pmax.toFixed(3)).replace('{load}', solar.loadPower.toFixed(3))
           }),
           sliderRow('Irradiance', irradiance, 0, 1200, 50, function(v) { upd('solarIrradiance', v); }, ' W/m\u00B2'),
           sliderRow('Cell Temp', temp, 270, 370, 5, function(v) { upd('solarTemp', v); }, ' K'),
@@ -5285,7 +5927,7 @@ window.StemLab = window.StemLab || {
           h('div',{className:'semi-slider-row flex items-center gap-2'},
             h('label',{htmlFor:'semi-solar-load',className:'semi-slider-label'},'Load resistance'),
             h('input',{id:'semi-solar-load',type:'range',min:-2,max:4,step:.05,value:Math.log10(Math.max(.01,loadR)),
-              'aria-valuetext':d.solarOpen?'Open circuit':loadR===0?'Short circuit':loadR.toPrecision(3)+' ohms',
+              'aria-valuetext':d.solarOpen?__alloT('stem.semiconductor.a11y_solar_open_vt','Open circuit'):loadR===0?__alloT('stem.semiconductor.a11y_solar_short_vt','Short circuit'):__alloT('stem.semiconductor.a11y_solar_ohms_vt','{ohms} ohms').replace('{ohms}',loadR.toPrecision(3)),
               onChange:function(e){updMulti({solarLoadR:Math.pow(10,Number(e.target.value)),solarOpen:false});},className:'flex-1'}),
             h('output',{className:'semi-slider-output'},d.solarOpen?'Open':loadR===0?'Short':loadR.toPrecision(3)+' Ω')),
           h('div',{className:'semi-study'},
@@ -5418,7 +6060,7 @@ window.StemLab = window.StemLab || {
               h('tbody',null,model.points.map(function(p){return h('tr',{key:p.year},
                 h('td',null,p.year),h('th',{scope:'row'},h('button',{type:'button','aria-pressed':p.year===year,'aria-label':'Inspect '+p.name,onClick:function(){chooseYear(p.year);},style:{minHeight:'44px',textAlign:'left',whiteSpace:'normal'}},p.name),
                   h('div',{style:{fontWeight:'normal',fontSize:'12px'}},p.dies+' compute die'+(p.dies===1?'':'s')),
-                  h('a',{href:p.source,target:'_blank',rel:'noopener noreferrer','aria-label':'Source for '+p.name},'Source')),
+                  h('a',{href:p.source,target:'_blank',rel:'noopener noreferrer','aria-label':__alloT('stem.semiconductor.a11y_source_for','Source for {name}').replace('{name}',p.name)},'Source')),
                 h('td',null,formatTransistorCount(p.transistors)));})))
           ),
           h('details',{className:'semi-study'},h('summary',null,'History and interpretation'),
@@ -5796,7 +6438,7 @@ window.StemLab = window.StemLab || {
         React.useEffect(function() {
           var canvas = document.getElementById('semi-amp-canvas');
           if (!canvas) return;
-          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
+          function draw() { if (!canvas.isConnected) { cancelAnimationFrame(animRef.current); return; } if (typeof document !== 'undefined' && document.hidden) { animRef.current = null; document.addEventListener('visibilitychange', function() { if (!document.hidden && canvas.isConnected && !d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }, { once: true }); return; } canvasRef(canvas); if (!d.motionPaused && !semiReducedMotion()) animRef.current = requestAnimationFrame(draw); }
           draw();
           return function() { cancelAnimationFrame(animRef.current); };
         }, [tab, subtool, d.motionPaused, d.ampType, d.ampVin, d.ampFreq, d.ampVdd, d.ampRd, d.ampShowBode, d.ampBiasPoint]);
@@ -5814,7 +6456,7 @@ window.StemLab = window.StemLab || {
           h('canvas', { 
             id: 'semi-amp-canvas', width: 440, height: 240,
             className: 'block w-full max-w-5xl mx-auto rounded-lg bg-slate-950 border border-slate-500',
-            role: 'img', 'aria-label': amp.name + ' amplifier. Gain magnitude at '+freq+' Hz is '+response.magnitude.toFixed(2)+'. Output '+response.min.toFixed(3)+' to '+response.max.toFixed(3)+' volts. '+(response.clipped?'Clipped at supply rails.':'Within supply rails.')
+            role: 'img', 'aria-label': __alloT('stem.semiconductor.a11y_amp_aria', '{name} amplifier. Gain magnitude at {freq} Hz is {mag}. Output {min} to {max} volts. {clip}').replace('{name}', function () { return amp.name; }).replace('{freq}', freq).replace('{mag}', response.magnitude.toFixed(2)).replace('{min}', response.min.toFixed(3)).replace('{max}', response.max.toFixed(3)).replace('{clip}', response.clipped ? __alloT('stem.semiconductor.a11y_amp_clipped', 'Clipped at supply rails.') : __alloT('stem.semiconductor.a11y_amp_within', 'Within supply rails.'))
           }),
           sliderRow('Input amplitude', Vin * 1000, 0, 200, 1, function(v) { upd('ampVin', v / 1000); }, ' mV'),
           sliderRow('Frequency', freq, 10, 100000, 10, function(v) { upd('ampFreq', v); }, ' Hz'),
@@ -6350,13 +6992,13 @@ window.StemLab = window.StemLab || {
         selectSubtool(nextTool.id);
       }
 
-      var backBtn = h('button', Object.assign({
+      var backBtn = (!(ctx && ctx.hostOwnsBack) ? (h('button', Object.assign({
         type: 'button',
         onClick: function() { setStemLabTool(null); if (announceToSR) announceToSR(__alloT('stem.semiconductor.sr_returned_to_steam_lab_tools', 'Returned to STEAM Lab tools')); },
-        className: 'semi-action flex items-center gap-1 rounded-lg border border-slate-600 bg-slate-900/80 px-3 py-2 text-xs font-bold text-slate-100 hover:border-cyan-400 hover:bg-slate-800 hover:text-white transition-colors mb-3'
+        className: 'semi-action semi-back-inline flex items-center gap-1 rounded-lg border border-slate-600 bg-slate-900/80 px-2.5 py-1.5 text-xs font-bold text-slate-100 hover:border-cyan-400 hover:bg-slate-800 hover:text-white transition-colors'
       }, a11yClick ? a11yClick(function() { setStemLabTool(null); }) : {}),
         h(ArrowLeft, { size: 14 }), t('stem.semiconductor.back_to_stem_lab', ' Back to STEAM Lab')
-      );
+      )) : null);
 
       var semiconductorTabKeyDown = function(e, index) {
         var nextIndex = -1;
@@ -6371,7 +7013,7 @@ window.StemLab = window.StemLab || {
         if (nextTab) { nextTab.focus(); nextTab.click(); }
       };
 
-      var tabBar = h('div', { className: 'semi-mode-tabs flex flex-wrap gap-2 mb-3', role: 'tablist', 'aria-label': t('stem.semiconductor.semiconductor_lab_navigation', 'Semiconductor Lab navigation') },
+      var tabBar = h('div', { className: 'semi-mode-tabs semi-compact-tabs flex flex-wrap gap-2 mb-3', role: 'tablist', 'aria-label': t('stem.semiconductor.semiconductor_lab_navigation', 'Semiconductor Lab navigation') },
         ['explore', 'challenge', 'battle', 'learn'].map(function(tb, tabIndex) {
           var labels = { explore: '\uD83D\uDD2C Explore', challenge: '\uD83C\uDFC6 Challenge', battle: '\u2694\uFE0F Battle', learn: '\uD83D\uDCDA Learn' };
           var active = tab === tb;
@@ -6395,27 +7037,42 @@ window.StemLab = window.StemLab || {
         learn:     { accent: '#4ade80', soft: 'rgba(34,197,94,0.18)',  icon: '\uD83D\uDCDA', title: t('stem.semiconductor.learn_reference_history', 'Learn \u2014 reference + history'),               hint: t('stem.semiconductor.learn_history_empirical', 'Bardeen, Brattain and Shockley developed the transistor at Bell Labs; the 1956 Nobel Prize recognized their work. Moore’s annual 1965 projection was revised toward two-year doubling in 1975. Counts, density and performance are different measures.') }
       };
       var meta = (typeof tab === 'string' && _semiHasOwn.call(TAB_META, tab)) ? TAB_META[tab] : TAB_META.explore;
-      var tabHero = h('div', {
-        className: 'semi-tab-hero',
-        style: {
-          margin: '4px 0 12px',
-          padding: '12px 14px',
-          borderRadius: 12,
-          background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(15,23,42,0) 100%)',
-          border: '1px solid ' + meta.accent + '55',
-          borderLeft: '4px solid ' + meta.accent,
-          display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
-        }
-      },
-        h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-        h('div', { style: { flex: 1, minWidth: 220 } },
-          h('h3', { style: { color: 'rgb(' + [16, 8, 0].map(function (s) { return Math.round((parseInt(meta.accent.slice(1), 16) >> s & 255) * 0.55 + 115); }).join(',') + ')', fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-          h('p', { style: { margin: '3px 0 0', color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.5 } }, meta.hint)
-        )
-      );
+      var tabHero = tab === 'explore'
+        ? h('details', {
+            className: 'semi-tab-hero semi-tab-hero-fold',
+            style: {
+              background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(15,23,42,0) 100%)',
+              border: '1px solid ' + meta.accent + '55',
+              borderLeft: '4px solid ' + meta.accent
+            }
+          },
+            h('summary', { style: { color: 'rgb(' + [16, 8, 0].map(function (s) { return Math.round((parseInt(meta.accent.slice(1), 16) >> s & 255) * 0.55 + 115); }).join(',') + ')' } },
+              h('span', { 'aria-hidden': 'true' }, meta.icon),
+              h('span', null, meta.title)
+            ),
+            h('p', null, meta.hint)
+          )
+        : h('div', {
+            className: 'semi-tab-hero',
+            style: {
+              margin: '4px 0 8px',
+              padding: '8px 12px',
+              borderRadius: 10,
+              background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(15,23,42,0) 100%)',
+              border: '1px solid ' + meta.accent + '55',
+              borderLeft: '4px solid ' + meta.accent,
+              display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap'
+            }
+          },
+            h('div', { style: { fontSize: 22, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+            h('div', { style: { flex: 1, minWidth: 200 } },
+              h('h3', { style: { color: 'rgb(' + [16, 8, 0].map(function (s) { return Math.round((parseInt(meta.accent.slice(1), 16) >> s & 255) * 0.55 + 115); }).join(',') + ')', fontSize: 14, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
+              h('p', { style: { margin: '2px 0 0', color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.4 } }, meta.hint)
+            )
+          );
 
       var subtoolNav = tab === 'explore' ? h('div', {
-        className: 'semi-subtool-nav flex items-center gap-3 mb-3 p-3 rounded-xl bg-slate-800/70 border border-slate-600 flex-wrap',
+        className: 'semi-subtool-nav semi-compact-nav flex items-center gap-3 mb-3 p-3 rounded-xl bg-slate-800/70 border border-slate-600 flex-wrap',
         role: 'navigation', 'aria-label': t('stem.semiconductor.semiconductor_sub_tools', 'Semiconductor simulations')
       },
         h('label', { htmlFor: 'semiconductor-simulation-select', className: 'text-xs font-bold text-slate-200' }, t('stem.semiconductor.simulation', 'Simulation')),
@@ -6576,7 +7233,7 @@ window.StemLab = window.StemLab || {
           if(announceToSR)announceToSR(__alloT('stem.semiconductor.sr_snapshot_saved', 'Snapshot saved'));
         },
         className: 'semi-snapshot mt-3 ml-auto px-5 py-2 text-xs font-black text-white bg-gradient-to-r from-cyan-700 to-indigo-600 rounded-full hover:from-cyan-700 hover:to-indigo-600 shadow-md hover:shadow-lg transition-all',
-        'aria-label': snapshotLabel + '. Save the current Semiconductor Lab state to your notebook.',
+        'aria-label': __alloT('stem.semiconductor.a11y_save_state_notebook', '{label}. Save the current Semiconductor Lab state to your notebook.').replace('{label}', snapshotLabel),
         title: t('stem.semiconductor.save_current_state_to_notebook','Save current state to notebook')
       }, snapshotLabel);
 
@@ -6926,28 +7583,32 @@ window.StemLab = window.StemLab || {
         return done ? 'done' : active ? 'active' : 'upcoming';
       }
       var quickStart = tab === 'explore' ? h('section', {
-        className: 'semi-guided-card mb-3 rounded-xl border border-cyan-400/70 bg-cyan-950/50 p-3',
+        className: 'semi-guided-card semi-compact-guided mb-3 rounded-xl border border-cyan-400/70 bg-cyan-950/50 p-3',
         'aria-labelledby': 'semiconductor-quick-start-title'
       },
-        h('div', { className: 'flex flex-wrap items-center gap-2' },
-          h('div', { id: 'semiconductor-quick-start-title', className: 'text-sm font-black text-cyan-100' }, t('stem.semiconductor.guided_experiment', 'Guided experiment')),
-          h('span', { className: 'rounded-full border border-cyan-400/50 bg-cyan-950 px-2 py-1 text-[0.6875rem] font-bold text-cyan-50' }, guidedSaved ? t('stem.semiconductor.complete', 'Complete') : guidedProgressStep + '/3 · ' + t('stem.semiconductor.three_short_steps', '3 short steps'))
-        ),
-        h('ol', { className: 'mt-3', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 8 } },
-          h('li', { className: guidedStepClass(guidedReady, !guidedReady), 'data-state': guidedStepState(guidedReady, !guidedReady) }, h('strong', { className: 'block ' + (guidedReady ? 'text-emerald-300' : 'text-cyan-100') }, guidedReady ? '✓ Baseline loaded' : '1. Set up'), quick.action),
-          h('li', { className: guidedStepClass(guidedChanged, guidedReady && !guidedChanged), 'data-state': guidedStepState(guidedChanged, guidedReady && !guidedChanged) }, h('strong', { className: 'block ' + (guidedChanged ? 'text-emerald-300' : 'text-cyan-100') }, guidedChanged ? '✓ Change observed' : '2. Change'), quick.change),
-          h('li', { id: 'semiconductor-guided-question', className: guidedStepClass(guidedSaved, guidedChanged && !guidedSaved), 'data-state': guidedStepState(guidedSaved, guidedChanged && !guidedSaved) }, h('strong', { className: 'block ' + (guidedSaved ? 'text-emerald-300' : 'text-cyan-100') }, guidedSaved ? '✓ Explanation saved' : '3. Explain'), quick.notice)
-        ),
-        h('div', { className: 'mt-3 flex flex-wrap items-center gap-2' },
-          h('button', {
-            type: 'button', onClick: applyGuidedSetup,
-            className: 'semi-action min-h-11 rounded-lg border border-cyan-200/60 bg-cyan-700 px-4 py-2 text-sm font-black text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-300'
-          }, guidedReady ? t('stem.semiconductor.reload_baseline', 'Reload baseline') : t('stem.semiconductor.load_guided_setup', 'Load guided setup')),
-          guidedReady && h('span', { className: 'text-sm font-semibold ' + (guidedSaved ? 'text-emerald-300' : guidedChanged ? 'text-amber-200' : 'text-cyan-100'), role: 'status' }, guidedSaved
-            ? t('stem.semiconductor.experiment_complete', 'Observation saved — experiment complete.')
-            : guidedChanged ? t('stem.semiconductor.change_detected', 'Change detected — explain what you observed.')
-            : t('stem.semiconductor.baseline_ready', 'Baseline ready — continue with step 2.')),
-          guidedSaved && h('button', { type: 'button', onClick: openNextWorkspace, className: 'min-h-10 rounded-lg border border-cyan-400/70 bg-cyan-950/60 px-3 py-2 text-sm font-black text-cyan-100 hover:bg-cyan-900/70 focus:outline-none focus:ring-2 focus:ring-cyan-300' }, 'Next workspace →')
+        h('div', { className: 'semi-guided-bar' },
+          h('details', { className: 'semi-guided-fold', open: guidedReady || undefined },
+            h('summary', null,
+              h('span', { id: 'semiconductor-quick-start-title', className: 'text-sm font-black text-cyan-100' }, t('stem.semiconductor.guided_experiment', 'Guided experiment')),
+              h('span', { className: 'rounded-full border border-cyan-400/50 bg-cyan-950 px-2 py-0.5 text-[0.6875rem] font-bold text-cyan-50' }, guidedSaved ? t('stem.semiconductor.complete', 'Complete') : guidedProgressStep + '/3 · ' + t('stem.semiconductor.three_short_steps', '3 short steps'))
+            ),
+            h('ol', { className: 'mt-2', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 6 } },
+              h('li', { className: guidedStepClass(guidedReady, !guidedReady), 'data-state': guidedStepState(guidedReady, !guidedReady) }, h('strong', { className: 'block ' + (guidedReady ? 'text-emerald-300' : 'text-cyan-100') }, guidedReady ? '✓ Baseline loaded' : '1. Set up'), quick.action),
+              h('li', { className: guidedStepClass(guidedChanged, guidedReady && !guidedChanged), 'data-state': guidedStepState(guidedChanged, guidedReady && !guidedChanged) }, h('strong', { className: 'block ' + (guidedChanged ? 'text-emerald-300' : 'text-cyan-100') }, guidedChanged ? '✓ Change observed' : '2. Change'), quick.change),
+              h('li', { id: 'semiconductor-guided-question', className: guidedStepClass(guidedSaved, guidedChanged && !guidedSaved), 'data-state': guidedStepState(guidedSaved, guidedChanged && !guidedSaved) }, h('strong', { className: 'block ' + (guidedSaved ? 'text-emerald-300' : 'text-cyan-100') }, guidedSaved ? '✓ Explanation saved' : '3. Explain'), quick.notice)
+            )
+          ),
+          h('div', { className: 'flex flex-wrap items-center gap-2' },
+            h('button', {
+              type: 'button', onClick: applyGuidedSetup,
+              className: 'semi-action min-h-11 rounded-lg border border-cyan-200/60 bg-cyan-700 px-3 py-1.5 text-xs font-black text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-300'
+            }, guidedReady ? t('stem.semiconductor.reload_baseline', 'Reload baseline') : t('stem.semiconductor.load_guided_setup', 'Load guided setup')),
+            guidedReady && h('span', { className: 'text-xs font-semibold ' + (guidedSaved ? 'text-emerald-300' : guidedChanged ? 'text-amber-200' : 'text-cyan-100'), role: 'status' }, guidedSaved
+              ? t('stem.semiconductor.experiment_complete', 'Observation saved — experiment complete.')
+              : guidedChanged ? t('stem.semiconductor.change_detected', 'Change detected — explain what you observed.')
+              : t('stem.semiconductor.baseline_ready', 'Baseline ready — continue with step 2.')),
+            guidedSaved && h('button', { type: 'button', onClick: openNextWorkspace, className: 'min-h-9 rounded-lg border border-cyan-400/70 bg-cyan-950/60 px-3 py-1 text-xs font-black text-cyan-100 hover:bg-cyan-900/70 focus:outline-none focus:ring-2 focus:ring-cyan-300' }, 'Next workspace →')
+          )
         )
 
       ) : null;
@@ -6981,7 +7642,7 @@ window.StemLab = window.StemLab || {
       function focusExperiment(){requestAnimationFrame(function(){var el=document.getElementById('semiconductor-simulation-select');if(el){el.focus();el.scrollIntoView({block:'nearest'});}});}
       function openRouteLesson(id){updMulti({subtool:id,mode:'explore',guidedSetupSubtool:null,guidedObservationSaved:null,aiExplain:null});focusExperiment();}
       function openNotebook(){upd('notebookOpen',true);requestAnimationFrame(function(){var el=document.querySelector('#semiconductor-notebook-preview summary');if(el){el.focus();el.scrollIntoView({block:'nearest'});}});}
-      var learningRoutes=tab==='explore'&&h('details',{className:'semi-study','data-learning-routes':true},
+      var learningRoutes=tab==='explore'&&h('details',{className:'semi-study semi-routes-fold','data-learning-routes':true},
         h('summary',null,'Choose a question / learning route'),
         h('p',null,'Choose a route, then continue to its first lesson without a saved explanation. You can open any lesson directly; selecting a route does not reset an experiment.'),
         h('div',{className:'semi-inspector-controls',role:'group','aria-label':t('stem.semiconductor.learning_routes','Learning routes')},SEMI_ROUTES.map(function(route){
@@ -7060,7 +7721,7 @@ window.StemLab = window.StemLab || {
               entry.gateComparison&&h('p',null,'Restore experiment reopens the 3D curve with both gate settings and your explanation. Live readings use the current model; this saved evidence stays unchanged.'),
               h('div',{className:'semi-inspector-controls'},
                 h('label',null,h('input',{type:'checkbox',checked:checked,disabled:!entry.workspace||!checked&&comparisonEntries.length>=2,onChange:function(){toggleComparison(entry);},'aria-label':'Compare '+entry.label}),' Compare this entry'),
-                h('button',{type:'button',disabled:!entry.workspace,onClick:function(){restoreNotebook(entry);},'aria-label':'Restore '+entry.label},'Restore experiment'))
+                h('button',{type:'button',disabled:!entry.workspace,onClick:function(){restoreNotebook(entry);},'aria-label':__alloT('stem.semiconductor.a11y_restore_label','Restore {label}').replace('{label}',entry.label)},'Restore experiment'))
             ));
         })),
         filteredEntries.length>notebookLimit&&btn('Show more entries',function(){upd('notebookLimit',notebookLimit+20);})
@@ -7085,8 +7746,9 @@ window.StemLab = window.StemLab || {
         })
       );
       var bandGapTelemetrySvg = tab === 'explore' && h('svg', {
-        width: 132, height: 46, viewBox: '0 0 132 46', 'aria-hidden': 'true',
-        style: { display: 'block', flexShrink: 0, borderRadius: 8, background: 'rgba(2,6,23,0.78)', border: '1px solid rgba(103,232,249,0.34)' }
+        className: 'semi-eg-svg',
+        width: 120, height: 38, viewBox: '0 0 132 46', 'aria-hidden': 'true',
+        style: { display: 'block', flexShrink: 0, borderRadius: 7, background: 'rgba(2,6,23,0.78)', border: '1px solid rgba(103,232,249,0.34)' }
       },
         h('rect', { x: 8, y: 5, width: 52, height: Math.max(6, Math.floor((36 - gapPx) / 2)), rx: 2, fill: 'rgba(56,189,248,0.35)', stroke: '#38bdf8', strokeWidth: 1 }),
         h('rect', { x: 8, y: 41 - Math.max(6, Math.floor((36 - gapPx) / 2)), width: 52, height: Math.max(6, Math.floor((36 - gapPx) / 2)), rx: 2, fill: 'rgba(167,139,250,0.35)', stroke: '#a78bfa', strokeWidth: 1 }),
@@ -7094,47 +7756,42 @@ window.StemLab = window.StemLab || {
         h('text', { x: 68, y: 18, fill: '#67e8f9', fontSize: 10, fontWeight: 800 }, 'Eg ' + activeEg.toFixed(2) + ' eV'),
         h('text', { x: 68, y: 34, fill: '#fde68a', fontSize: 10, fontWeight: 700 }, activeTempK + ' K')
       );
-      var labHeader = h('header', { className: 'semi-lab-header' },
-        h('span', { className: 'semi-brand-mark', 'aria-hidden': 'true' }, semiChipEmblem),
-        h('div', { className: 'semi-header-copy', style: { minWidth: 0 } },
-          h('div', { className: 'flex flex-wrap items-center gap-1.5 mb-1' },
-            h('span', { className: 'semi-telemetry-pill', style: { display: 'inline-flex', alignItems: 'center', padding: '2px 8px', borderRadius: 20, border: '1px solid rgba(103,232,249,0.45)', background: 'rgba(8,47,73,0.75)', color: '#67e8f9', fontSize: 10, fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase' } }, t('stem.semiconductor.subject_badge', 'Engineering · Solid-State')),
-            h('span', { className: 'semi-header-kicker' }, t('stem.semiconductor.interactive_chip_lab', 'Interactive chip lab')),
-            tab === 'explore' && h('span', { className: 'semi-telemetry-pill', style: { display: 'inline-flex', alignItems: 'center', padding: '2px 8px', borderRadius: 20, border: '1px solid rgba(251,191,36,0.42)', background: 'rgba(15,23,42,0.72)', color: '#fde68a', fontSize: 10, fontWeight: 800, fontVariantNumeric: 'tabular-nums' } }, (activeMat.symbol || activeMat.name) + ' · ' + activeTempK + ' K')
-          ),
-          h('div', { className: 'flex flex-wrap items-baseline gap-2' },
+      var labHeader = h('header', { className: 'semi-lab-header semi-compact' },
+        h('div', { className: 'semi-header-row' },
+          backBtn,
+          h('span', { className: 'semi-brand-mark', 'aria-hidden': 'true' }, semiChipEmblem),
+          h('div', { className: 'semi-header-title-wrap' },
             h('h2', { className: 'm-0 text-xl font-black text-white' }, t('stem.semiconductor.semiconductor_lab_2', 'Semiconductor Lab')),
             h('span', { className: 'text-[0.625rem] font-bold text-slate-300' }, 'v3.0')
           ),
-          h('p', { className: 'semi-header-subtitle' }, tab === 'explore'
-            ? getSubtoolLabel(subtool) + ' · ' + t('stem.semiconductor.header_explore_hint', 'Change a control and watch the model respond.')
-            : meta.title + ' · ' + progressText)
+          tab === 'explore' && h('span', { className: 'semi-telemetry-pill', style: { display: 'inline-flex', alignItems: 'center', padding: '2px 7px', borderRadius: 20, border: '1px solid rgba(251,191,36,0.42)', background: 'rgba(15,23,42,0.72)', color: '#fde68a', fontSize: 10, fontWeight: 800, fontVariantNumeric: 'tabular-nums' } }, (activeMat.symbol || activeMat.name) + ' · ' + activeEg.toFixed(2) + ' eV · ' + activeTempK + ' K'),
+          bandGapTelemetrySvg
         ),
-        bandGapTelemetrySvg,
-        h('div', { className: 'semi-progress-card' },
-          h('div', { className: 'flex items-center justify-between gap-2' },
+        h('div', { className: 'semi-meta-row' },
+          h('div', { className: 'semi-progress-card' },
             h('span', { className: 'semi-live-badge' },
               h('span', { className: 'semi-live-dot', 'aria-hidden': 'true' }),
               tab === 'explore' ? t('stem.semiconductor.simulation_live', 'Simulation live') : tab.charAt(0).toUpperCase() + tab.slice(1) + ' mode'
             ),
-            h('span', { id: 'semiconductor-progress-summary', className: 'text-xs font-black text-cyan-50', 'aria-label': 'Progress: ' + progressText + ' Notebook: ' + notebookCount }, '\u2B50 ' + (getStemXP ? getStemXP() : 0) + ' XP · Notebook ' + notebookCount)
-          ),
-          tab === 'explore' && h('div', { className: 'semi-progress-track', role: 'progressbar', 'aria-label': t('stem.semiconductor.experiment_progress','Experiment progress'), 'aria-valuemin': 0, 'aria-valuemax': 3, 'aria-valuenow': guidedProgressStep, 'aria-valuetext': guidedProgressStep + ' of 3 steps complete' },
-            h('span', { className: 'semi-progress-fill', style: { width: guidedProgressPercent + '%' } })
+            h('span', { id: 'semiconductor-progress-summary', className: 'semi-progress-summary text-xs font-black text-cyan-50', 'aria-label': __alloT('stem.semiconductor.a11y_progress_summary_aria', 'Progress: {progress} Notebook: {count}').replace('{progress}', function () { return progressText; }).replace('{count}', notebookCount) }, '\u2B50 ' + (getStemXP ? getStemXP() : 0) + ' XP · Notebook ' + notebookCount),
+            tab === 'explore' && h('div', { className: 'semi-progress-track', role: 'progressbar', 'aria-label': t('stem.semiconductor.experiment_progress','Experiment progress'), 'aria-valuemin': 0, 'aria-valuemax': 3, 'aria-valuenow': guidedProgressStep, 'aria-valuetext': guidedProgressStep + ' of 3 steps complete' },
+              h('span', { className: 'semi-progress-fill', style: { width: guidedProgressPercent + '%' } })
+            )
           )
         )
       );
 
       return h('div', { className: 'semiconductor-lab flex flex-col h-full', 'data-mode': tab, role: 'application', 'aria-label': t('stem.semiconductor.semiconductor_lab', 'Semiconductor Lab') },
-        backBtn,
         labHeader,
         tabBar,
         h('div', { role: 'tabpanel', id: 'semiconductor-panel-' + tab,
           'aria-labelledby': 'semiconductor-tab-' + tab, tabIndex: 0 },
           tabHero,
           subtoolNav,
-          tab === 'explore' && h('div',{className:'semi-inspector-controls'},h('button',{type:'button','aria-pressed':!!d.motionPaused,onClick:function(){upd('motionPaused',!d.motionPaused);}},d.motionPaused ? t('stem.semiconductor.resume_motion','Resume particle motion') : t('stem.semiconductor.pause_motion','Pause particle motion'))),
-          h('div',{className:'semi-inspector-controls'},btn('Open notebook ('+notebookCount+')',openNotebook)),
+          h('div', { className: 'semi-inspector-controls semi-toolbar-row' },
+            tab === 'explore' && h('button', { type: 'button', 'aria-pressed': !!d.motionPaused, onClick: function() { upd('motionPaused', !d.motionPaused); } }, d.motionPaused ? t('stem.semiconductor.resume_motion', 'Resume particle motion') : t('stem.semiconductor.pause_motion', 'Pause particle motion')),
+            btn('Open notebook (' + notebookCount + ')', openNotebook)
+          ),
           learningRoutes,
           quickStart,
           tab === 'explore' && guidedReady && baselineEvidence && h('div',{className:'semi-study'},

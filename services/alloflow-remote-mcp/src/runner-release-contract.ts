@@ -9,8 +9,8 @@ export const RUNNER_RELEASE_CONTRACT = {
     "checkpointEngineAbi": 1
   },
   "build": {
-    "runnerBuildSha256": "e3301e55bd9154a15c34a0b73411e150726efd1c22eed5a5e64c043114280ba8",
-    "manifestSha256": "4ed52c5dd638fbf509b2747650e16e567f7c97be019d56413c2feb11a3574056"
+    "runnerBuildSha256": "763b716aca8d7ec0767e977447b46832b37dab1fa0f6394407fe02b59f4a4f65",
+    "manifestSha256": "ad16795ae2e3b30b7ea7a346cfa866c782d1883fb86992dc6ccd1c038f1fe952"
   },
   "modelConfig": {
     "geminiBase": "http://gemini.internal/v1beta/models"

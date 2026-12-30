@@ -56,7 +56,9 @@ describe('Sprint 5: Class <-> Results <-> Drive handoff bridges', () => {
     expect(staticDoc.getElementById('send-csv-drive')?.tagName).toBe('BUTTON');
     expect(staticDoc.getElementById('send-docx-drive')?.tagName).toBe('BUTTON');
     // Zero unexpected links inside <main> (XSS-hardening invariant in packets_results_page.test.js)
-    expect(staticDoc.querySelectorAll('main a:not(.nav-new-tab):not(#scan-more-qr)').length).toBe(0);
+    const extraLinks = staticDoc.querySelectorAll('main a:not(.nav-new-tab):not(#scan-more-qr)');
+    expect([...extraLinks].map(a => [a.id, a.getAttribute('href')]))
+      .toEqual([['results-reading-plan', 'packets-reading-plan.html']]);
 
     // Run page in jsdom with mocked showDirectoryPicker + AlloPacketHandoff.redirect
     const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://packets.test/site/packets-results.html' });
@@ -205,8 +207,10 @@ describe('Sprint 5: packets-drive.html batch delivery, capability readout & Pack
     expect(capCard.hidden).toBe(false);
     expect(capCard.textContent).toContain('v35');
     expect(capCard.textContent).toContain('Google Workspace (school.edu)');
-    expect(capCard.textContent).toContain('Locked to school.edu');
-    expect(capCard.textContent).toContain('form');
+    expect(capCard.textContent).toContain('Address filter · school.edu');
+    expect(capCard.textContent).toContain('This does not check student sign-in');
+    expect(capCard.textContent).toContain('Google Forms · Update the script to check permission');
+    expect(capCard.textContent).not.toContain('Authorized');
 
     // Pick folder & batch send
     const folderBtn = d.getElementById('drive-pick-folder');

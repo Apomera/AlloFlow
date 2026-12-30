@@ -4,15 +4,16 @@ import { resolve } from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd();
 const read = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
 const readBytes = (rel) => readFileSync(resolve(ROOT, rel));
 
 function sliceBetween(source, startMarker, endMarker) {
-  const start = source.indexOf(startMarker);
+  const start = indexOfOrThrow(source, startMarker);
   expect(start, `Missing marker: ${startMarker}`).toBeGreaterThanOrEqual(0);
-  const end = source.indexOf(endMarker, start + startMarker.length);
+  const end = indexOfOrThrow(source, endMarker, { from: start + startMarker.length });
   expect(end, `Missing end marker: ${endMarker}`).toBeGreaterThan(start);
   return source.slice(start, end);
 }

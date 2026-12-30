@@ -1,0 +1,49 @@
+{
+  "documentId": "usm_ops_126",
+  "title": "Transfer Articulation Agreement: EMCC AAS Electrical and Automation Technology to USM BS Technology Management",
+  "pages": 4,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2022/09/WEB-2022-Renewal-EMCC-AAS-Electrical-and-Automation-Tech-to-USM-BS-Tech-Managment.pdf",
+  "source_url": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2022/09/WEB-2022-Renewal-EMCC-AAS-Electrical-and-Automation-Tech-to-USM-BS-Tech-Managment.pdf",
+  "baseline_failed": 143,
+  "rebuild_failed": 0,
+  "rebuild_passed": 44981,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-18T23:05:49.896Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 47984,
+    "failedChecks": 143,
+    "passedRules": 1715,
+    "failedRules": 12
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 44981,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 42,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 42,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

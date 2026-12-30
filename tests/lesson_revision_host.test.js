@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import vm from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -281,7 +282,7 @@ const fencedPayload = (prompt, tag) => {
   const body = String(prompt).split(tag + ':\n')[1];
   const open = '<UNTRUSTED_' + tag + '>\n', close = '\n</UNTRUSTED_' + tag + '>';
   if (!body || !body.startsWith(open) || body.indexOf(close) < 0) throw new Error('payload for ' + tag + ' is not fenced');
-  return JSON.parse(body.slice(open.length, body.indexOf(close)));
+  return JSON.parse(body.slice(open.length, indexOfOrThrow(body, close)));
 };
 
 describe('native pending-proposal follow-ups and retained Undo', () => {

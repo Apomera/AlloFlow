@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {webcrypto,createHash} from 'node:crypto';
 import {React,ReactDOMClient,resetStemLab,makeCtx} from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const candidate=resolve(process.env.GW_PRINT_FOCUS_CANDIDATE || 'stem_lab/stem_tool_printlab.js');
@@ -11,10 +12,10 @@ const load=p=>new Function(readFileSync(p,'utf8'))();
 beforeAll(()=>{
   THREE={};new Function('exports','module',readFileSync('vendor/three-r128/three.min.js','utf8'))(THREE,{exports:THREE});
   const host=readFileSync('stem_lab/stem_lab_module.js','utf8').replace(/\r\n/g,'\n');
-  const start=host.indexOf('      var _previousStemToolRef = React.useRef(null);'),end=host.indexOf('      React.useEffect(function () {\n        if (!stemLabTool) return;',start);
+  const start=indexOfOrThrow(host, '      var _previousStemToolRef = React.useRef(null);'),end=indexOfOrThrow(host, '      React.useEffect(function () {\n        if (!stemLabTool) return;', { from: start });
   expect(start).toBeGreaterThan(0);expect(end).toBeGreaterThan(start);
   hostEffect=new Function('React','_stemDialogRef','stemLabTool',host.slice(start,end));
-  const mountStart=host.indexOf('      var _stemOpenerRef = React.useRef(null);');expect(mountStart).toBeGreaterThan(0);
+  const mountStart=indexOfOrThrow(host, '      var _stemOpenerRef = React.useRef(null);');expect(mountStart).toBeGreaterThan(0);
   hostMountEffect=new Function('React','_stemDialogRef',host.slice(mountStart,start));
 });
 beforeEach(()=>{

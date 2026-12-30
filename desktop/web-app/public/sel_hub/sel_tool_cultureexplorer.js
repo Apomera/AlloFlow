@@ -2455,7 +2455,7 @@ window.SelHub = window.SelHub || {
             return h('article', { key: card.id, 'data-ce-teacher-card': card.id, 'aria-label': tcFromLabel + ': ' + card.subject, className: 'bg-white rounded-xl border-2 border-cyan-700 p-4 space-y-2' },
               h('div', { className: 'flex items-start gap-2' },
                 h('h4', { className: 'flex-1 text-sm font-black text-slate-800' }, card.subject),
-                h('span', { className: 'bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded-full text-[11px] font-bold' }, tcFromLabel)
+                h('span', { className: 'bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded-full text-xs font-bold' }, tcFromLabel)
               ),
               renderTeacherCardBody(card)
             );
@@ -2606,7 +2606,7 @@ window.SelHub = window.SelHub || {
             var okFn = function() { if (!mountedRef.current) return; toast(__alloT('sel.cultureExplorer.summary_copied', 'Culture summary copied to clipboard'), 'success'); ann('Culture summary copied to clipboard.'); };
             var errFn = function() { if (!mountedRef.current) return; toast(__alloT('sel.cultureExplorer.copy_failed', 'Copy failed — try Download .txt'), 'warning'); };
             if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve().then(function() { return window.SelHub.copyText(body); }).then(function(ok) { if (ok !== false) okFn(); else errFn(); }).catch(errFn); return; }
-            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var execCopy = function() { var prevFocus = document.activeElement, ta = null; try { ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); return !!document.execCommand('copy'); } catch (_) { return false; } finally { if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} } if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} } } };
             var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
             if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve().then(function() { return window.alloCopyText(body); }).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }).catch(fallbackFn); return; }
             try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve().then(function() { return navigator.clipboard.writeText(body); }).then(okFn).catch(fallbackFn); return; } } catch (_) {}
@@ -4378,10 +4378,14 @@ window.SelHub = window.SelHub || {
                 color: th.ink
               }
             },
-              h('h4', { id: 'ce-coach-title', style: { margin: '0 0 6px 0', fontSize: 16, fontWeight: 900, color: th.ink } },
-                __alloT('sel.cultureExplorer.coach.title', 'Offline Cultural Reflection & Respectful Inquiry Coach')
-              ),
-              h('p', { style: { margin: '0 0 12px 0', fontSize: 13, lineHeight: 1.5, color: th.muted } },
+              h('details', { 'data-ce-offline-coach-details': 'true' },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: th.ink } },
+                  h('h4', { id: 'ce-coach-title', style: { display: 'inline', margin: 0, fontSize: 16, fontWeight: 900, color: th.ink } },
+                    __alloT('sel.cultureExplorer.coach.title', 'Offline Cultural Reflection & Respectful Inquiry Coach')
+                  )
+                ),
+                h('div', { style: { marginTop: 8 } },
+                  h('p', { style: { margin: '0 0 12px 0', fontSize: 13, lineHeight: 1.5, color: th.muted } },
                 __alloT('sel.cultureExplorer.coach.subtitle', 'Works 100% offline. Draft a reflection, comparison note, or interview question to check specificity, nuance, curiosity, and voice attribution.')
               ),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 } },
@@ -4481,6 +4485,8 @@ window.SelHub = window.SelHub || {
                 h('p', { style: { margin: 0, fontSize: 13, fontStyle: 'italic', color: th.muted } },
                   h('strong', { style: { fontStyle: 'normal', color: th.ink } }, __alloT('sel.cultureExplorer.coach.prompt_label', 'Respectful inquiry prompt: ')), res.inquiryPrompt
                 )
+              )
+              )
               )
             );
           })()

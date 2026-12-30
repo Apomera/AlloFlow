@@ -9,6 +9,7 @@
 // A number the tool shows must come from the function that models it: these tests run the functions.
 
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -248,8 +249,7 @@ describe('fx30 drills whose options are rotated on screen', () => {
     expect(keyed).toMatch(/call a ride or a trusted adult/);
     expect(en.get('duidrill_exp1')).toContain('§1311');
     // rrRotateScenario is not in the test exports: run the production function sliced from the source.
-    const a = src.indexOf('function rrRotateScenario('), b = src.indexOf('function buildRandomTest(');
-    const rotate = new Function(src.slice(a, b) + ';return rrRotateScenario;')();
+    const rotate = new Function(sliceBetween(src, 'function rrRotateScenario(', 'function buildRandomTest(') + ';return rrRotateScenario;')();
     for (let i = 0; i < 6; i++) {
       const sc = { id: 'x', choices: [1, 2, 3, 4].map((n) => en.get('duidrill_c1_' + n)), correct: Number(block[1]) };
       const r = rotate(sc, i);

@@ -55,8 +55,8 @@ async function journey(page: Page, phone: boolean) {
   await expect(next).toBeDisabled(); await expect(previous).toBeDisabled();
   await expect(next).toHaveText('Next cycle position'); await expect(previous).toHaveText('Previous cycle position');
   for (const button of [next, previous]) {
-    await expect(button).toHaveAttribute('aria-controls', 'migration-flight-stage');
-    await expect(button).toHaveAttribute('aria-describedby', 'migration-study-adjacent-help');
+    await expect(button).toHaveAttribute('aria-controls', /^migration-flight-stage(-|$)/);
+    await expect(button).toHaveAttribute('aria-describedby', /^migration-study-adjacent-help(-|$)/);
     const box = await button.boundingBox(); expect(box!.width).toBeGreaterThanOrEqual(44); expect(box!.height).toBeGreaterThanOrEqual(44);
   }
   await expect(page.locator("[data-migration-id=\"migration-study-adjacent-help\"]")).toContainText('Predict how the wingtip will move');

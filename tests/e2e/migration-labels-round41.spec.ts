@@ -34,22 +34,23 @@ async function openFormation(page: Page, dark = false) {
 }
 async function readout(page: Page) {
   return board(page).evaluate(node => {
-    const meter = node.querySelector('[data-formation-efficiency-meter]') as HTMLMeterElement;
     return {
-      efficiency: node.querySelector('[data-formation-efficiency]')!.textContent!.trim(),
+      lifted: node.querySelector('[data-formation-lifted]')!.textContent!.trim(),
       saving: node.querySelector('[data-formation-saving]')!.textContent!.trim(),
+      extra: node.querySelector('[data-formation-saving]')!.previousElementSibling!.textContent!.trim().startsWith('Extra work'),
       rotations: node.querySelector('[data-formation-rotations]')!.textContent!.trim(),
-      meter: { value: meter.value, min: meter.min, max: meter.max },
       description: document.querySelector('[data-formation-position]')!.textContent!
     };
   });
 }
 async function expectConsistentReadout(page: Page) {
-  const result = await readout(page), efficiency = Number(result.efficiency.replace('%', ''));
-  expect(result.meter).toEqual({ value: efficiency, min: 0, max: 100 });
-  expect(efficiency).toBeGreaterThanOrEqual(0); expect(efficiency).toBeLessThanOrEqual(100);
-  expect(result.description).toContain('Formation efficiency: ' + efficiency + '%');
-  expect(Number(result.saving.replace('%', ''))).toBe(Math.round(efficiency * .22));
+  const result = await readout(page), [lifted, followers] = result.lifted.match(/^(\d+) of (\d+)$/)!.slice(1).map(Number);
+  expect(followers).toBe(8); expect(lifted).toBeLessThanOrEqual(followers);
+  expect(result.description).toMatch(/^Bird \d+: \d+% from the left, \d+% from the top/);
+  // Birds in sinking air work up to 10% harder, so the flock saves at most what the helped birds save.
+  const saved = Number(result.saving.replace('%', '')) * (result.extra ? -1 : 1), best = Math.round(lifted / followers * 22);
+  expect(saved).toBeLessThanOrEqual(best); expect(saved).toBeGreaterThanOrEqual(Math.floor(lifted / followers * 22 - (followers - lifted) / followers * 10));
+  if (lifted === followers) expect(saved).toBe(22);
   expect(result.rotations).toBe('3');
   return result;
 }
@@ -120,8 +121,6 @@ async function assertSemanticBoard(page: Page) {
   await expect(page.locator('[data-formation-figure]')).toHaveAccessibleName(/\S/);
   expect(await board(page).evaluate(node => node.tagName)).toBe('FIGCAPTION');
   await expect(board(page).locator('dl')).toHaveCount(1);
-  await expect(board(page).locator('[data-formation-efficiency-meter]')).toHaveRole('meter');
-  await expect(board(page).locator('[data-formation-efficiency-meter]')).toHaveAccessibleName(/formation efficiency/i);
   const described = await field(page).getAttribute('aria-describedby'), key = page.locator('[data-formation-wake-key]');
   expect(described!.split(' ')).toContain(await key.getAttribute('id'));
   await expect(key).toHaveRole('list');
@@ -137,7 +136,7 @@ for (const theme of ['light', 'dark']) test('formation labels reflow and remain 
   await page.setViewportSize({ width: 1280, height: 1000 }); await openFormation(page, theme === 'dark');
   const initial = await data(page); await assertSemanticBoard(page);
   await activate(page, page.getByRole('button', { name: 'Auto-form V formation', exact: true })); await paint(page);
-  const formed = await expectConsistentReadout(page); expect(formed.efficiency).toBe('100%'); expect(formed.saving).toBe('22%');
+  const formed = await expectConsistentReadout(page); expect(formed.lifted).toBe('8 of 8'); expect(formed.saving).toBe('22%');
   await page.locator('[data-formation-bird-select]').selectOption('1');
   await activate(page, page.locator('[data-formation-focus]')); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Shift+ArrowUp');
   await expect(field(page)).toBeFocused(); await paint(page); const moved = await expectConsistentReadout(page);
@@ -176,7 +175,7 @@ test('long translated formation labels retain their shape cues in forced colors'
       const style = getComputedStyle(element);
       return { text: element.textContent?.trim(), color: style.color, contrast: contrast(style.color, background) };
     });
-    const back = header.querySelector('.migration-command-main>button')!, style = getComputedStyle(back);
+    const back = header.querySelector(':scope>button')!, style = getComputedStyle(back);
     return { canvas, button, background, labels, back: { color: style.color, background: style.backgroundColor, contrast: contrast(style.color, style.backgroundColor) } };
   });
   expect(headerProof.background).toBe(headerProof.canvas.background);
@@ -193,7 +192,7 @@ test('long translated formation labels retain their shape cues in forced colors'
     const w = window as any, original = w.__ctx.t;
     w.__ctx.t = (key: string, fallback: string, ...args: any[]) => {
       const value = original(key, fallback, ...args);
-      return key.startsWith('stem.migration.formation_') ? 'Ausführliche Übersetzung: ' + value + ' — zusätzliche Erläuterung für den genauen Vergleich.' : value;
+      return /^stem\.migration\.(formation|vee)_/.test(key) ? 'Ausführliche Übersetzung: ' + value + ' — zusätzliche Erläuterung für den genauen Vergleich.' : value;
     };
     w.__rerender();
   });

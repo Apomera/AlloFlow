@@ -1,19 +1,19 @@
 {
   "schema": "feature-registry-inventory/v1",
   "counts": {
-    "commands": 416,
+    "commands": 417,
     "panels": 34,
     "resourceTypes": 26,
     "sidebarControls": 18,
     "stemTools": 152,
     "selTools": 72,
     "alloPacks": 101,
-    "hubCards": 82,
-    "appsScripts": 7,
+    "hubCards": 86,
+    "appsScripts": 8,
     "modules": 246,
     "langPacks": 63,
-    "unitTestFiles": 10943,
-    "e2eSpecs": 1965
+    "unitTestFiles": 11220,
+    "e2eSpecs": 1973
   },
   "commands": [
     {
@@ -1091,6 +1091,13 @@
       "id": "open_jigsaw_builder",
       "label": "Build a jigsaw activity",
       "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "open_keyboard_shortcuts",
+      "label": "Show keyboard shortcuts",
+      "roles": "all",
       "opensPanel": "",
       "gated": false
     },
@@ -5188,8 +5195,20 @@
           "title": "AlloSheet"
         },
         {
+          "id": "directions",
+          "title": "Lesson Directions"
+        },
+        {
+          "id": "teaching-workspace",
+          "title": "Teaching Workspace"
+        },
+        {
           "id": "polls-signups",
           "title": "Polls &amp; Sign-ups"
+        },
+        {
+          "id": "teacher-dashboard",
+          "title": "Teacher Dashboard"
         },
         {
           "id": "assessment-center",
@@ -5238,6 +5257,10 @@
         {
           "id": "communications-studio",
           "title": "Communications Studio"
+        },
+        {
+          "id": "family-bridge",
+          "title": "Family Bridge"
         }
       ]
     },
@@ -5504,6 +5527,14 @@
   ],
   "scripts": [
     {
+      "script": "district_progress_hub",
+      "version": "",
+      "actions": [],
+      "scopes": [],
+      "access": "",
+      "manifest": false
+    },
+    {
       "script": "educator_evaluation",
       "version": "",
       "actions": [],
@@ -5565,10 +5596,11 @@
     },
     {
       "script": "session_mailbox",
-      "version": "35",
+      "version": "36",
       "actions": [
         "activityupsert",
         "auth",
+        "checkdrive",
         "claim",
         "clonepack",
         "closeall",
@@ -5955,7 +5987,7 @@
     "yoruba"
   ],
   "tests": {
-    "unit": 10943,
-    "e2e": 1965
+    "unit": 11220,
+    "e2e": 1973
   }
 }

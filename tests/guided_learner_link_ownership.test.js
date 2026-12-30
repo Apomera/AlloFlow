@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 // Host files are read through the helper so handlers moved to host_handlers_source.jsx
 // (wave 6, 2026-11-16) are found where they used to be.
@@ -8,11 +9,7 @@ import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
 
 const host = readFileSync('AlloFlowANTI.txt', 'utf8').replace(/\r\n/g, '\n');
-function block(start, end) {
-  const i = host.indexOf(start), j = host.indexOf(end, i);
-  if (i < 0 || j < 0) throw Error('Missing host block ' + start);
-  return host.slice(i, j);
-}
+const block = (start, end) => sliceBetween(host, start, end, { file: 'AlloFlowANTI.txt' });
 const passageA = 'Plants make sugars.', passageB = 'Lava forms rocks.';
 const row = (id, text) => ({ id, type: 'glossary', sourceSnapshot: { text }, data: { terms: [id] } });
 const url = id => 'https://class.test/assignment/' + id;

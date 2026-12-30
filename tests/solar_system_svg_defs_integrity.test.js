@@ -50,6 +50,10 @@ describe('every SVG def referenced by the tool exists', () => {
       )) {
         defined.add(m[2]);
       }
+      // The rover field labs write their graphs as SVG markup, so read ids from tags too.
+      for (const m of source.matchAll(new RegExp(`<(${tags})\\s[^>]*?\\bid="([A-Za-z0-9_-]+)"`, 'g'))) {
+        defined.add(m[2]);
+      }
 
       // Guard against a regex change quietly matching nothing.
       expect(referenced.length, 'url(#id) references must parse').toBeGreaterThanOrEqual(20);

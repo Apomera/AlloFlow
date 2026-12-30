@@ -10,6 +10,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const tool = require('../dev-tools/make_word_sounds_packet.cjs');
@@ -92,8 +93,8 @@ describe('Hear all keeps no screen alive', () => {
 
   it('the shell has the one listener; hearAllIn adds none of its own', async () => {
     const html = await wsFile(['isolation']);
-    const src = html.slice(html.indexOf('(function takeHomeShell('));
-    const hear = src.slice(src.indexOf('var hearAllIn'), src.indexOf('var autoHear'));
+    const src = html.slice(indexOfOrThrow(html, '(function takeHomeShell('));
+    const hear = src.slice(indexOfOrThrow(src, 'var hearAllIn'), indexOfOrThrow(src, 'var autoHear'));
     expect(hear.length).toBeGreaterThan(1000);
     expect(hear).not.toContain('doc.addEventListener');
     expect(hear).toContain('hearStops.push(');
@@ -213,7 +214,7 @@ describe('the open page and a damaged file', () => {
     expect(await choose(html.replace(/\n/g, '\r\n'))).toEqual({ found: true, problem: '' });
     // A byte-order mark, and a byte that is not UTF-8 in the title (the script itself is whole): it opens.
     expect(await choose(Buffer.concat([Buffer.from([0xEF, 0xBB, 0xBF]), Buffer.from(html)]))).toEqual({ found: true, problem: '' });
-    const at = html.indexOf('<title>') + 7;
+    const at = indexOfOrThrow(html, '<title>') + 7;
     expect(await choose(Buffer.concat([Buffer.from(html.slice(0, at)), Buffer.from([0xFF]), Buffer.from(html.slice(at))]))).toEqual({ found: true, problem: '' });
   });
   it('a download cut short, or one byte of the script changed: damaged, and nothing to start', async () => {
@@ -224,8 +225,8 @@ describe('the open page and a damaged file', () => {
   });
   it('a script its rule names (re-hashed) runs as before; a rule with no hash is not judged', async () => {
     const html = (await wsFile(['counting'])).replace('function takeHomeShell(', 'function takeHomeShelX(');
-    const at = html.indexOf('<script>') + 8;
-    const sealed = html.replace(/'sha256-[A-Za-z0-9+/=]+'/g, "'sha256-" + createHash('sha256').update(html.slice(at, html.indexOf('</script>', at)), 'utf8').digest('base64') + "'");
+    const at = indexOfOrThrow(html, '<script>') + 8;
+    const sealed = html.replace(/'sha256-[A-Za-z0-9+/=]+'/g, "'sha256-" + createHash('sha256').update(html.slice(at, indexOfOrThrow(html, '</script>', { from: at })), 'utf8').digest('base64') + "'");
     expect(await choose(sealed)).toEqual({ found: true, problem: '' });
     expect(await choose(html.replace(/'sha256-[A-Za-z0-9+/=]+'/g, "'unsafe-inline'"))).toEqual({ found: true, problem: '' });
   });

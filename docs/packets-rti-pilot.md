@@ -10,6 +10,32 @@ Start with the [Portland High School proposal](portland-high-school-rti-pilot.ht
 - **Decide about checks separately.** Defer by default. Pages 4–5 give two optional five-minute paper activities for weeks 2 and 4 on different days from practice. Ask what the teacher planned before seeing each response and what the check added. Neither retries nor differences between these passages establish growth.
 - **Review before expanding.** Look for a manageable routine, independence compared with usual work, use of the skill on a new text and benefits described by students and staff. Resolve access issues. Stop, revise here or ask to repeat with two or three classes in total. Any larger study requires a separate decision.
 
+## First use with fictional data
+
+Check the [local release evidence](classroom-release-evidence.md) for the tested version, delivery options and open accessibility checks. Before inviting a class, ask five educators who are new to this routine to try it. Include an educator who uses assistive technology. Use their usual device, language, access tools and a fresh test profile. Record the exact build and delivery option. Use the facilitator key only after the unaided attempt.
+
+**Task for the educator**
+
+Open the Photosynthesis example. Read the original passage, then preview the first question as a student. Listen to the question. Try a wrong answer, use the clue and retry. Find the new example. Return to teaching, prepare an offline activity and check what a learner will receive. Use the supplied fictional returns to account for the class. Choose a next teaching step and explain what led to it. Save the work you need and show how you would recover it.
+
+**Facilitator key**
+
+1. Start the clock at the example link. Count the first request for task help. Leave ordinary access supports in place. Record elapsed time when the educator can name the next step. Time the recovery exercise separately.
+2. In Lesson Map, open **Choose delivery and check returns**. For an individual device with a weak connection, compare a downloaded student file with an online link. Check that the student copy omits teacher material. For word practice, open the maker from Lesson Map, review the words and download the file. Keep the map open. Record its version. A prepared file gives no evidence of receipt.
+3. Supply five fictional codes, four matching returns and one exact duplicate. Include a retry, an unresolved item and an activity with no score. In **Add up results**, check for four received, one repeat ignored and one waiting. A missing score needs direct review. Try an older version separately. Confirm its work stays separate. Check that the teacher can edit the proposed practice group before using it.
+4. In a same-site browser session, send totals to the open map. Check that no learner names or answers appear there. If the tabs cannot communicate, use the count in **Add up results** and record it on the tally sheet. On a shared device, try a new code before resuming. Check that the file blocks mixing two learners’ answers. Have the first learner save their work before starting over. Confirm a fresh session begins with no earlier answers. Codes label work. They do not restrict access to the browser or its saved files. Use separate profiles for privacy.
+5. Save a private backup with the return list explicitly included. Use only the fictional files. Reopen the results page from the installed offline copy or an already available local copy, restore the backup and check the totals offline and after reconnecting. Record separately whether the page could open, the work could be restored and the totals matched. Delete test copies after the check.
+
+**Proposed threshold for a classroom trial**
+
+At least four of five educators complete the routine unaided within ten minutes. All five can recover their work and distinguish a downloaded file from a returned result. Investigate every access barrier before proceeding. Rerun affected steps after a fix. Record failures and missing observations alongside successes.
+
+## One sheet per teacher
+
+Stay within the classroom plan above. Use local aggregate counts on the [routine tally sheet](classroom-routine-tally.md). Count every intended lesson, including lessons that never started. Look for a completed student activity followed by a specific teaching decision. Review workload and participation alongside that fraction.
+
+A correct answer after a clue shows what the student did with help. Check the same idea on an unfamiliar passage with the student's usual access supports. Record the new explanation separately. Ask what helped, what got in the way and which format the student would choose next time. Use these observations to improve the routine. A small pilot cannot establish a learning effect or validate a placement decision.
+
 ## Separate staff simulation and later study options
 
 The rest of this guide describes a possible later study. Grade-wide examples, sample targets and timed tests below are outside the four-week proposal. Find [RTI studies and local norms](../packets-rti.html) under Results in the Packets hub. The [digital rehearsal guide](portland-high-school-rti-digital-rehearsal.html) covers a separate staff training exercise.

@@ -405,9 +405,10 @@ describe('Wave 4A — Maker page (packets-life-skills.html), Reopen, Batch .zip 
     // 2026-12-14: 311a3ff572 moved packets_read_aloud_life_skills.js out of the page (packets-life-skills.js loads it
     // only when Read aloud is on), so the page is back to nine scripts and says fourteen. The count is checked, not
     // only the word (same as tests/packets_wave12_manipulatives_2026_11_24.test.js for its page).
-    expect(html).toContain('<span id="file-count">fourteen</span>');
-    expect(html.match(/<script\b[^>]*\bsrc="/g)).toHaveLength(9);
-    expect(1 + html.match(/<link\b[^>]*\bhref="/g).length + html.match(/<script\b[^>]*\bsrc="/g).length).toBe(14);
+    // 2026-12-21: +packets_studio_helpers.js -> ten scripts, fifteen files.
+    expect(html).toContain('<span id="file-count">fifteen</span>');
+    expect(html.match(/<script\b[^>]*\bsrc="/g)).toHaveLength(10);
+    expect(1 + html.match(/<link\b[^>]*\bhref="/g).length + html.match(/<script\b[^>]*\bsrc="/g).length).toBe(15);
     expect(html).not.toContain('src="packets_read_aloud_life_skills.js"');
     expect(js).toContain("loadLocalScript('packets_read_aloud_life_skills.js'");
     expect(html).toContain('href="packets-verify.html">Look inside a file</a>');

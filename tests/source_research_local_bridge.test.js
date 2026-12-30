@@ -1,12 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { indexOfOrThrow, sliceTopLevelBlock } from './helpers/host_source.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // The bridge asks the host whether a Gemini key is in effect (_alloEffectiveGeminiApiKey). The real
 // helper and the host functions and constants it reads are cut from the same file, so the bridge
 // runs against them. A missing anchor throws.
 function geminiKeyHelpers(source, file) {
-  const line = (anchor) => { const at = indexOfOrThrow(source, anchor, { file }); return source.slice(at, source.indexOf('\n', at) + 1); };
+  const line = (anchor) => { const at = indexOfOrThrow(source, anchor, { file }); return source.slice(at, indexOfOrThrow(source, '\n', { from: at }) + 1); };
   const block = (anchor) => sliceTopLevelBlock(source, anchor, { file });
   return [
     line('const ALLO_QR_PACK_PARAM = '), line('const ALLO_QR_STUDENT_AI_CONFIG_KEY = '), line('const apiKey = "";'),
@@ -23,8 +24,8 @@ function geminiKeyHelpers(source, file) {
 
 function installBridge(file, generateText) {
   const source = readFileSync(file, 'utf8');
-  const start = source.indexOf('function _installLocalTextBridge(');
-  const end = source.indexOf('function _installLocalTextBridgeFromStorage(', start);
+  const start = indexOfOrThrow(source, 'function _installLocalTextBridge(');
+  const end = indexOfOrThrow(source, 'function _installLocalTextBridgeFromStorage(', { from: start });
   if (start < 0 || end < 0) throw new Error('Local bridge boundary not found in ' + file);
   const host = {};
   const install = new Function('window', '_usesLocalTextBackend', '_alloWrapCallGeminiForProvenance',

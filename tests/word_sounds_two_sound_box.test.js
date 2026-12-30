@@ -3,6 +3,7 @@
 // (/k/ /w/), x (/k/ /s/, /g/ /z/), the u of cute (/y/ /oo/), le (schwa /l/).
 // Board field: chipSpans (boxes each chip covers). Old boards: one box per chip.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -185,7 +186,7 @@ describe('Present, the printable worksheet and the take-home file', () => {
     phonemes: ['k', 'w', 'ee', 'n'], phonemeCount: 4, graphemes: ['qu', 'ee', 'n'], chipSpans: [2, 1, 1],
     activityItems: { mapping: { graphemes: ['qu', 'ee', 'n'], chipSpans: [2, 1, 1], chipOrder: [{ id: 2, text: 'n' }, { id: 0, text: 'qu' }, { id: 1, text: 'ee' }] } } });
   const { wsPresentItems } = new Function('WS_CORE', 'React', 'window', 'document',
-    MODULE.slice(MODULE.indexOf('    const WS_PRESENT_ACTIVITIES ='), MODULE.indexOf('    const wsPresentKeyAction =')) +
+    sliceBetween(MODULE, '    const WS_PRESENT_ACTIVITIES =', '    const wsPresentKeyAction =') +
     '\nreturn { wsPresentItems };')(core, {}, globalThis.window, globalThis.document);
 
   it('Present keeps one sound per box and says which chip spans', () => {

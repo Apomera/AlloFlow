@@ -13,6 +13,7 @@ import { JSDOM } from 'jsdom';
 import { fakeIndexedDB } from './helpers/packets_fake_indexeddb.js';
 import { openMaker } from './helpers/packets_maker_page.js';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(process.cwd());
@@ -818,7 +819,7 @@ describe('Wave 155 Workstream C — Word Editor, Vocab Lookup, L1 Phonology & DO
     expect(docXml).toContain('Card Backs, page 1 of 1');
     expect(docXml).toContain('Curved path around a star.');
     expect(docXml).toContain('A glacier carved the valley.');
-    const backIdx = docXml.indexOf('Card Backs, page 1 of 1');
+    const backIdx = indexOfOrThrow(docXml, 'Card Backs, page 1 of 1');
     const backSlice = docXml.slice(backIdx);
     // Column-mirrored for 2-column duplex flip on long edge: col 1 (glacier) comes before col 0 (orbit) on back
     expect(backSlice.indexOf('glacier')).toBeLessThan(backSlice.indexOf('orbit'));

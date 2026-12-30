@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — USM Graduate Assistant Handbook (2026-2027)</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">USM Graduate Assistant Handbook (2026-2027)</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">64 Headings</span>
+    <span class="stat-pill">2 Tables</span>
+    <span class="stat-pill">0 Described Graphics</span>
+    <span class="stat-pill">52 Links</span>
+    <span class="stat-pill">1 MathML Formula</span>
+    <span class="stat-pill">4 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> readable (13 lines)</span>
+    <span><strong>Remediated cues:</strong> 321 structured announcements (64 headings, 2 tables, 4 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Reported findings] Baseline veraPDF 1.30.2 PDF/UA-2 failed 204 check(s) across multiple ISO 14289-2 rule(s).</li>
+        <li>[Source text] University of Southern Maine</li>
+        <li>[Source text] Graduate Assistant (GA)</li>
+        <li>[Source text] Handbook</li>
+        <li>[Source text] 2026-2027</li>
+        <li>[Source text] Page | 1</li>
+        <li>[Source text] Table of Contents 1</li>
+        <li>[Source text] What Are Graduate Assistantships? 2</li>
+        <li>[Source text] What Are the Different Types of Graduate Assistantships? 2</li>
+        <li>[Source text] How Do I Apply for an Assistantship? 3</li>
+        <li>[Source text] What are the Requirements to Hold an Assistantship? 3</li>
+        <li>[Source text] How Are Graduate Assistantships Funded? 3</li>
+        <li>[Preview truncated] 59 additional line(s) omitted (showing first 11 of 70).</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge unverified">PDF/UA-2: 0 failed checks (72,747 passed; baseline 204 failed)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (321)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (64)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (2)</button>
+        <button type="button" class="chip-btn" data-kind="math" aria-pressed="false">Math (1)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (52)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (4)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 321 of 321</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="text">[Paragraph] University of Southern Maine · Office of Graduate Studies</li>
+        <li data-kind="heading">[Heading Level 1] University of Southern Maine Graduate Assistant (GA) Handbook (2026–2027)</li>
+        <li data-kind="text">[Paragraph] Full Verbatim Accessible Edition (16 source pages · Document ID: usm_ops_30 · 1 embedded MathML expression). Remediated from Original Source PDF ( 00_</li>
+        <li data-kind="link">[Link] Original Source PDF ( 00_ORIGINAL_SOURCE.pdf )</li>
+        <li data-kind="link">[Link] Public Source Document</li>
+        <li data-kind="landmark">[Landmark: Navigation — Table of contents]</li>
+        <li data-kind="heading">[Heading Level 2] Table of Contents</li>
+        <li data-kind="list">[List item] 2026-2027</li>
+        <li data-kind="link">[Link] 2026-2027</li>
+        <li data-kind="list">[List item] What Are Graduate Assistantships?</li>
+        <li data-kind="link">[Link] What Are Graduate Assistantships?</li>
+        <li data-kind="list">[List item] What Are the Different Types of Graduate Assistantships?</li>
+        <li data-kind="link">[Link] What Are the Different Types of Graduate Assistantships?</li>
+        <li data-kind="list">[List item] How Do I Apply for an Assistantship?</li>
+        <li data-kind="link">[Link] How Do I Apply for an Assistantship?</li>
+        <li data-kind="list">[List item] What are the Requirements to Hold an Assistantship?</li>
+        <li data-kind="link">[Link] What are the Requirements to Hold an Assistantship?</li>
+        <li data-kind="list">[List item] How Are Graduate Assistantships Funded?</li>
+        <li data-kind="link">[Link] How Are Graduate Assistantships Funded?</li>
+        <li data-kind="list">[List item] How Much Are Graduate Assistants Paid?</li>
+        <li data-kind="link">[Link] How Much Are Graduate Assistants Paid?</li>
+        <li data-kind="list">[List item] When Are Graduate Assistants Paid?</li>
+        <li data-kind="link">[Link] When Are Graduate Assistants Paid?</li>
+        <li data-kind="list">[List item] Does Compensation Include a Scholarship?</li>
+        <li data-kind="link">[Link] Does Compensation Include a Scholarship?</li>
+        <li data-kind="list">[List item] When Do Graduate Assistants Work?</li>
+        <li data-kind="link">[Link] When Do Graduate Assistants Work?</li>
+        <li data-kind="list">[List item] Is an Assistantship Guaranteed for the Second Year of Graduate School?</li>
+        <li data-kind="link">[Link] Is an Assistantship Guaranteed for the Second Year of Graduate School?</li>
+        <li data-kind="list">[List item] What Are the Next Steps When an Assistantship is Awarded?</li>
+        <li data-kind="link">[Link] What Are the Next Steps When an Assistantship is Awarded?</li>
+        <li data-kind="list">[List item] Are There Additional Hiring Steps for International Students With F-1 Visas?</li>
+        <li data-kind="link">[Link] Are There Additional Hiring Steps for International Students With F-1 Visas?</li>
+        <li data-kind="list">[List item] What Are the Expectations of Graduate Assistants?</li>
+        <li data-kind="link">[Link] What Are the Expectations of Graduate Assistants?</li>
+        <li data-kind="list">[List item] What Are the Work Policies for Graduate Assistants?</li>
+        <li data-kind="link">[Link] What Are the Work Policies for Graduate Assistants?</li>
+        <li data-kind="list">[List item] Guidelines for Resolving Concerns</li>
+        <li data-kind="link">[Link] Guidelines for Resolving Concerns</li>
+        <li data-kind="list">[List item] Performance Issues</li>
+        <li data-kind="link">[Link] Performance Issues</li>
+        <li data-kind="list">[List item] Performance Evaluations</li>
+        <li data-kind="link">[Link] Performance Evaluations</li>
+        <li data-kind="list">[List item] Dismissals</li>
+        <li data-kind="link">[Link] Dismissals</li>
+        <li data-kind="list">[List item] Helpful Tips for Graduate Assistants</li>
+        <li data-kind="link">[Link] Helpful Tips for Graduate Assistants</li>
+        <li data-kind="list">[List item] Confidentiality Statement</li>
+        <li data-kind="link">[Link] Confidentiality Statement</li>
+        <li data-kind="list">[List item] Non-Discrimination Statement</li>
+        <li data-kind="link">[Link] Non-Discrimination Statement</li>
+        <li data-kind="list">[List item] What Do GAs Need To Know About Payroll?</li>
+        <li data-kind="link">[Link] What Do GAs Need To Know About Payroll?</li>
+        <li data-kind="list">[List item] 4. For assistance, please contact Payroll:</li>
+        <li data-kind="link">[Link] 4. For assistance, please contact Payroll:</li>
+        <li data-kind="list">[List item] USM Campus Safety Procedures and Policies</li>
+        <li data-kind="link">[Link] USM Campus Safety Procedures and Policies</li>
+        <li data-kind="list">[List item] What If a Student is Injured While Performing GA Duties?</li>
+        <li data-kind="link">[Link] What If a Student is Injured While Performing GA Duties?</li>
+        <li data-kind="list">[List item] What Other USM Employment Policies Are Applicable To My Position?</li>
+        <li data-kind="link">[Link] What Other USM Employment Policies Are Applicable To My Position?</li>
+        <li data-kind="list">[List item] Office of Graduate Studies</li>
+        <li data-kind="link">[Link] Office of Graduate Studies</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="text">[Paragraph] Handbook</li>
+        <li data-kind="heading">[Heading Level 2] 2026-2027</li>
+        <li data-kind="heading">[Heading Level 3] Table of Contents 1</li>
+        <li data-kind="text">[Paragraph] What Are Graduate Assistantships? 2 What Are the Different Types of Graduate Assistantships? 2 How Do I Apply for an Assistantship? 3 What are the Req</li>
+        <li data-kind="text">[Paragraph] 6 Guidelines for Resolving Concerns 7 Performance Issues 7 Performance Evaluations 8 Dismissals 8 Helpful Tips for Graduate Assistants 8 Confidentiali</li>
+        <li data-kind="heading">[Heading Level 2] What Are Graduate Assistantships?</li>
+        <li data-kind="text">[Paragraph] A Graduate Assistantship at USM is a great opportunity to gain valuable work experience and develop professional skills that enhance a student’s acade</li>
+        <li data-kind="text">[Paragraph] In addition to being highly valued employees of the University, Graduate Assistants (GAs) are students – so each Assistantship is designed to serve th</li>
+        <li data-kind="text">[Paragraph] GA appointments are for either 10 or 20 hours per week . Our Graduate Assistants work in a variety of University settings , from academic departments </li>
+        <li data-kind="text">[Paragraph] This handbook is intended to provide Graduate Assistants and supervisors with answers to frequently asked questions, including information about guide</li>
+        <li data-kind="link">[Link] umslaborrelations@maine.edu</li>
+        <li data-kind="heading">[Heading Level 2] What Are the Different Types of Graduate Assistantships?</li>
+        <li data-kind="text">[Paragraph] Under the umbrella of Graduate Assistantships there are three categories that differ according to the type of work the student does, but are at the sa</li>
+        <li data-kind="heading">[Heading Level 3] Graduate Assistant-Administrative</li>
+        <li data-kind="text">[Paragraph] Graduate Assistants-Administrative are appointed to perform various types of duties other than those related directly to teaching or research. Most co</li>
+        <li data-kind="heading">[Heading Level 3] Graduate Research Assistant</li>
+        <li data-kind="text">[Paragraph] Graduate Research Assistants perform duties in support of college, departmental, or faculty research, which may or may not relate directly to the stud</li>
+        <li data-kind="heading">[Heading Level 3] Graduate Teaching Assistant</li>
+        <li data-kind="text">[Paragraph] Graduate Teaching Assistants work under the direct supervision of faculty members and are assigned duties related to instruction. These include activi</li>
+        <li data-kind="heading">[Heading Level 2] How Do I Apply for an Assistantship?</li>
+        <li data-kind="text">[Paragraph] There are a couple of ways to inquire about and apply for Graduate Assistantships: 1. Graduate Assistantship openings are posted on the Office of Grad</li>
+        <li data-kind="text">[Paragraph] For specific step-by-step instructions for how to apply for one of these positions, please review the Applying for a Graduate Assistantship Guide (PDF</li>
+        <li data-kind="heading">[Heading Level 2] What are the Requirements to Hold an Assistantship?</li>
+        <li data-kind="text">[Paragraph] In order to maintain their GA position, students must:</li>
+        <li data-kind="list">[List item] Maintain a minimum GPA of 3.0</li>
+        <li data-kind="list">[List item] Enroll in six (6) graduate credits or more in each semester that they are employed as a GA</li>
+        <li data-kind="list">[List item] Be matriculated in a graduate degree program at USM (students in certificate-only programs are not eligible)</li>
+        <li data-kind="list">[List item] Remain in good academic standing and be making acceptable progress towards their degree</li>
+        <li data-kind="list">[List item] Not be a UMS employee.</li>
+        <li data-kind="text">[Paragraph] Note: University of Maine System employees, Maine Law students, and Maine MBA students are not eligible for USM Graduate Assistantships. Students who </li>
+        <li data-kind="text">[Paragraph] Should a student withdraw or resign from their Graduate Assistantship position for any reason, the Office of Graduate Studies must be notified in writ</li>
+        <li data-kind="heading">[Heading Level 2] How Are Graduate Assistantships Funded?</li>
+        <li data-kind="text">[Paragraph] Graduate Assistantships are funded in one of several ways:</li>
+        <li data-kind="list">[List item] Through the Office of Graduate Studies (OGS)</li>
+        <li data-kind="list">[List item] Through department funds</li>
+        <li data-kind="list">[List item] Grants or contracts</li>
+        <li data-kind="heading">[Heading Level 2] How Much Are Graduate Assistants Paid?</li>
+        <li data-kind="text">[Paragraph] Stipend amounts for GA positions depends upon the student’s level of study, as well as the number of hours per week that they work. For the 2026-2027 </li>
+        <li data-kind="list">[List item] Full-time (20 hrs/week) ○ for doctoral-level students: $14,000 stipend for the academic year (September-May) ○ for master’s -level</li>
+        <li data-kind="list">[List item] Part-time (10 hrs/week) ○ for doctoral-level students: $7,000 stipend for the academic year (September-May) ○ for master’s -level </li>
+        <li data-kind="text">[Paragraph] These stipends are based on full semester appointments (starting the first day of the fall semester, ending the last day of the spring semester); posi</li>
+        <li data-kind="text">[Paragraph] Graduate workers employed in an hourly position shall be paid at a minimum hourly rate of $20.00.</li>
+        <li data-kind="heading">[Heading Level 2] When Are Graduate Assistants Paid?</li>
+        <li data-kind="text">[Paragraph] Stipend payments are disbursed on a biweekly payroll timeline.</li>
+        <li data-kind="heading">[Heading Level 2] Does Compensation Include a Scholarship?</li>
+        <li data-kind="table">[Table &quot;USM Graduate Assistant Handbook 2026–2027 — Table 1&quot;: 5 rows, headers: Stipended GA positions include tuition waivers, which are dependent upon the weekly workload. A student’s level of | In-Network Coverage | study does not impact the number of credits covered by their tuition waiver. At USM, tuition waivers for 9-month | positions include: | — | —]</li>
+        <li data-kind="table">[Table header] Stipended GA positions include tuition waivers, which are dependent upon the weekly workload. A student’s level of</li>
+        <li data-kind="table">[Table header] In-Network Coverage</li>
+        <li data-kind="table">[Table header] study does not impact the number of credits covered by their tuition waiver. At USM, tuition waivers for 9-month</li>
+        <li data-kind="table">[Table cell] —</li>
+        <li data-kind="table">[Table header] positions include:</li>
+        <li data-kind="table">[Table cell] —</li>
+        <li data-kind="table">[Table header] —</li>
+        <li data-kind="table">[Table cell] • for 20-hour per week positions: 6 credits each for the fall and spring semesters</li>
+        <li data-kind="table">[Table header] —</li>
+        <li data-kind="table">[Table cell] • for 10-hour per week positions: 3 credits each for the fall and spring semesters.</li>
+        <li data-kind="heading">[Heading Level 2] When Do Graduate Assistants Work?</li>
+        <li data-kind="text">[Paragraph] The term of a Graduate Assistantship is usually the full academic year, starting the first day of the fall semester (late August/early September), and</li>
+        <li data-kind="heading">[Heading Level 3] Paid Time Off</li>
+        <li data-kind="text">[Paragraph] GAs on an academic year appointment for 20 hours per week receive 30 hours of paid vacation and 20 hours of paid sick leave frontloaded at the start o</li>
+        <li data-kind="text">[Paragraph] GAs may take paid vacation leave at any time during an appointment , provided they obtain prior approval of their</li>
+        <li data-kind="table">[Table &quot;USM Graduate Assistant Handbook 2026–2027 — positions include: (Table 2)&quot;: 5 rows, headers: Stipended GA positions include tuition waivers, which are dependent upon the weekly workload. A student’s level of | In-Network Coverage | study does not impact the number of credits covered by their tuition waiver. At USM, tuition waivers for 9-month | positions include: | — | —]</li>
+        <li data-kind="table">[Table header] Stipended GA positions include tuition waivers, which are dependent upon the weekly workload. A student’s level of</li>
+        <li data-kind="table">[Table header] In-Network Coverage</li>
+        <li data-kind="table">[Table header] study does not impact the number of credits covered by their tuition waiver. At USM, tuition waivers for 9-month</li>
+        <li data-kind="table">[Table cell] —</li>
+        <li data-kind="table">[Table header] positions include:</li>
+        <li data-kind="table">[Table cell] —</li>
+        <li data-kind="table">[Table header] —</li>
+        <li data-kind="table">[Table cell] ● for 20-hour per week positions: 6 credits each for the fall and spring semesters</li>
+        <li data-kind="table">[Table header] —</li>
+        <li data-kind="table">[Table cell] ● for 10-hour per week positions: 3 credits each for the fall and spring semesters.</li>
+        <li data-kind="heading">[Heading Level 2] Is an Assistantship Guaranteed for the Second Year of Graduate School?</li>
+        <li data-kind="text">[Paragraph] The University does not guarantee that a Graduate Assistant appointment will be renewed at the end of its designated term. However, continuing graduat</li>
+        <li data-kind="heading">[Heading Level 2] What Are the Next Steps When an Assistantship is Awarded?</li>
+        <li data-kind="text">[Paragraph] When a student is hired as a Graduate Assistant, they are sent an official letter from the Office of Graduate Studies, which includes the name of the </li>
+        <li data-kind="text">[Paragraph] In order to secure a position, candidates must:</li>
+        <li data-kind="list">[List item] Return their signed Confidentiality Statement</li>
+        <li data-kind="list">[List item] Complete the online GA Acceptance Form</li>
+        <li data-kind="list">[List item] Complete an I-9 Employment Eligibility form with their supervisor or Campus Student Employment office</li>
+        <li data-kind="list">[List item] Review the Graduate Assistant Handbook.</li>
+        <li data-kind="text">[Paragraph] The official GA Appointment letter includes detailed instructions regarding these next steps. Original copies of the required documents for the I-9 mu</li>
+        <li data-kind="heading">[Heading Level 2] Are There Additional Hiring Steps for International Students With F-1 Visas?</li>
+        <li data-kind="text">[Paragraph] International students need to follow these additional instructions to become qualified to work as a GA:</li>
+        <li data-kind="list">[List item] Meet with USM’s Office of International Programs to obtain a Certification of On -Campus Employment Eligibility letter. Bring thei</li>
+        <li data-kind="list">[List item] Apply for a social security card with the U.S. Social Security Office. Instructions will be available at the Office of Internation</li>
+        <li data-kind="list">[List item] Meet with the Payroll office to complete tax treaty form 8233 and related paperwork. A social security card or proof of applying f</li>
+        <li data-kind="list">[List item] Complete I-9 employment verification with a staff member from the Office of International Programs within three days of starting w</li>
+        <li data-kind="text">[Paragraph] International students are limited to 20 hours of work per week when school is in session. More details about these work policies can be found on USM’</li>
+        <li data-kind="heading">[Heading Level 2] What Are the Expectations of Graduate Assistants?</li>
+        <li data-kind="text">[Paragraph] As employees, Graduate Assistants are important members of the USM community and are expected to satisfy the duties of their job with professionalism </li>
+        <li data-kind="text">[Paragraph] Students should familiarize themselves with the work policies for Graduate Assistants and other employees within their respective departments. It is e</li>
+        <li data-kind="heading">[Heading Level 2] What Are the Work Policies for Graduate Assistants?</li>
+        <li data-kind="heading">[Heading Level 3] University of Maine Graduate Workers Union</li>
+        <li data-kind="text">[Paragraph] GAs are covered by the Collective Bargaining Agreement between the University of Maine System and University of Maine Graduate Workers Union UAW Local</li>
+        <li data-kind="heading">[Heading Level 3] Tasks Not Appropriate for a Graduate Assistant</li>
+        <li data-kind="text">[Paragraph] Reception work, routine office tasks, and similar duties that do not add value to the graduate student’s educational experience should not be the sole</li>
+        <li data-kind="heading">[Heading Level 3] Health Insurance</li>
+        <li data-kind="list">[List item] The University will continue offering the GA/TA/RA health benefit plan to USM graduate workers through Gallagher Health. Additiona</li>
+        <li data-kind="list">[List item] GAs represented by the University of Maine Graduate Workers Union will have access to the UMS Employee Assistance Program (EAP).</li>
+        <li data-kind="heading">[Heading Level 3] Work Schedule</li>
+        <li data-kind="text">[Paragraph] Weekly work schedules are to be negotiated between the supervisor and the GA at the start of each semester. During the onboarding process, the GA and </li>
+        <li data-kind="heading">[Heading Level 3] Record Keeping</li>
+        <li data-kind="text">[Paragraph] Graduate Assistants are considered professional employees of the University and are not required to submit normal work hours, however, they must input</li>
+        <li data-kind="heading">[Heading Level 3] Exit Questionnaire</li>
+        <li data-kind="text">[Paragraph] At the end of their appointment, Graduate Assistants may be asked to complete an exit questionnaire. This information will be used to evaluate and imp</li>
+        <li data-kind="heading">[Heading Level 3] Breaks</li>
+        <li data-kind="text">[Paragraph] All University employees are entitled to work breaks under certain conditions. After working four (4) concurrent hours an employee is entitled to one </li>
+        <li data-kind="heading">[Heading Level 3] Work Commitments</li>
+        <li data-kind="text">[Paragraph] Academic work should be the focus of graduate students. Graduate Assistants may work no more than 20 hours per week and may not hold more than one pos</li>
+        <li data-kind="heading">[Heading Level 3] Onboarding and Training</li>
+        <li data-kind="text">[Paragraph] Each department should hold its own separate training. Specific expectations of a GA’s job performance should be explained in detail before they begin</li>
+        <li data-kind="heading">[Heading Level 3] Harassment &amp; Other Compliance Training</li>
+        <li data-kind="text">[Paragraph] All USM employees are required to complete the online compliance training program provided by USM’s Human Resources department. These mandatory traini</li>
+        <li data-kind="heading">[Heading Level 3] Resignations</li>
+        <li data-kind="text">[Paragraph] Students who withdraw from the University, are dismissed from their degree program, resign for personal reasons, or are released from their Graduate A</li>
+        <li data-kind="heading">[Heading Level 2] Guidelines for Resolving Concerns</li>
+        <li data-kind="text">[Paragraph] If a concern arises at any point during their assistantship, students should contact their supervisor right away so that they are aware of the problem</li>
+        <li data-kind="link">[Link] 207-780-4877</li>
+        <li data-kind="link">[Link] sydney.pontau@maine.edu</li>
+        <li data-kind="text">[Paragraph] Additionally, the University provides a variety of resources to support all students. Resources include but are not limited to: USM Public Safety (Cam</li>
+        <li data-kind="link">[Link] 207-780-5211</li>
+        <li data-kind="link">[Link] (207-780-5411</li>
+        <li data-kind="link">[Link] (207-780-4050</li>
+        <li data-kind="link">[Link] (207-780-4706</li>
+        <li data-kind="link">[Link] (207-228-8011</li>
+        <li data-kind="heading">[Heading Level 2] Performance Issues</li>
+        <li data-kind="text">[Paragraph] All graduate students hired into an assistantship are provided with an appointment letter specifying the date(s) of appointment, performance expectati</li>
+        <li data-kind="text">[Paragraph] If the supervisor concludes that the GA did not meet the objectives for improving performance, the supervisor may start the process of dismissal. Plea</li>
+        <li data-kind="heading">[Heading Level 2] Performance Evaluations</li>
+        <li data-kind="text">[Paragraph] At the end of each appointment, supervisors may be invited to complete a performance evaluation for each Graduate Assistant. It is also recommended th</li>
+        <li data-kind="heading">[Heading Level 2] Dismissals</li>
+        <li data-kind="text">[Paragraph] Students who do not meet their professional responsibilities may have their assistantship terminated upon departmental recommendation and review by th</li>
+        <li data-kind="text">[Paragraph] Graduate Assistants cannot be terminated without due process. If a student is not performing up to expectations, the supervisor must first notify the </li>
+        <li data-kind="list">[List item] Failure to perform tasks as assigned</li>
+        <li data-kind="list">[List item] Failure to abide by appointment conditions</li>
+        <li data-kind="list">[List item] Failure to make satisfactory research progress</li>
+        <li data-kind="list">[List item] Failure to maintain minimum enrollment and GPA requirements</li>
+        <li data-kind="list">[List item] Personal conduct that is seriously prejudicial to the University, including violation of the Code of Student Conduct, state or fed</li>
+        <li data-kind="heading">[Heading Level 2] Helpful Tips for Graduate Assistants</li>
+        <li data-kind="list">[List item] When working on multiple projects, GAs should ask their supervisor to prioritize the projects if they are unsure of the order of i</li>
+        <li data-kind="list">[List item] Project deadlines and expected interim progress stages on projects should be clear and mutually understood. If a deadline seems un</li>
+        <li data-kind="list">[List item] GAs and supervisors should have weekly or bi-weekly meetings. These meetings are an opportunity to ask questions, share feedback o</li>
+        <li data-kind="list">[List item] Anyone having problems with projects or any other aspect of being a GA should contact their supervisor or the Assistant Director o</li>
+        <li data-kind="heading">[Heading Level 2] Confidentiality Statement</li>
+        <li data-kind="text">[Paragraph] Graduate Assistants sometimes have access to confidential data in their job. All GAs are required to sign a confidentiality statement before beginning</li>
+        <li data-kind="heading">[Heading Level 2] Non-Discrimination Statement</li>
+        <li data-kind="text">[Paragraph] The University of Southern Maine is committed to providing a positive educational and work environment that recognizes and respects the dignity of all</li>
+        <li data-kind="text">[Paragraph] Please visit the University of Maine System’s non -discrimination policies for more information.</li>
+        <li data-kind="heading">[Heading Level 2] What Do GAs Need To Know About Payroll?</li>
+        <li data-kind="text">[Paragraph] Direct deposit is required for all employees of the University. Graduate Assistants receive a stipend based on the terms of their appointment letter. </li>
+        <li data-kind="link">[Link] payroll@maine.edu</li>
+        <li data-kind="heading">[Heading Level 3] Viewing/Updating Payroll Information</li>
+        <li data-kind="text">[Paragraph] Graduate Assistant payroll information may be accessed through the MaineStreet portal, accessible via MyCampus: mycampus.maine.edu. Log in to MyCampus</li>
+        <li data-kind="text">[Paragraph] After signing in, navigate to Employee Self-Service by clicking on the HR tile in the LaunchPad, or by clicking Employee Self Service under the MaineS</li>
+        <li data-kind="heading">[Heading Level 3] Non-U.S. Citizen Payroll Requirements</li>
+        <li data-kind="text">[Paragraph] GAs who are employed by the University of Southern Maine and who are not U.S. citizens must complete certain requirements. Students with an F-1 Visa s</li>
+        <li data-kind="text">[Paragraph] 1. Upon verification of the Form I-9, you will receive an email notice from Payroll or directly from Sprintax Calculus asking you to activate your Spr</li>
+        <li data-kind="text">[Paragraph] 2. The email notice will contain instructions on how to login and activate your profile. 3. To complete your profile, you will need to answer the ques</li>
+        <li data-kind="heading">[Heading Level 2] 4. For assistance, please contact Payroll:</li>
+        <li data-kind="text">[Paragraph] a. Email: payroll@maine.edu b. Call: 207-581-9104 c. Schedule a meeting: arrange a You Can Book Me Zoom meeting to meet with a payroll representative </li>
+        <li data-kind="link">[Link] payroll@maine.edu</li>
+        <li data-kind="link">[Link] 207-581-9104</li>
+        <li data-kind="heading">[Heading Level 2] USM Campus Safety Procedures and Policies</li>
+        <li data-kind="text">[Paragraph] The Department of Public Safety is the department responsible for law enforcement, security, and emergency response at the University of Southern Main</li>
+        <li data-kind="text">[Paragraph] The Department investigates all reports of criminal action and is ready to respond immediately to initiate whatever action is necessary to resolve eme</li>
+        <li data-kind="heading">[Heading Level 3] Reporting Emergencies or Crimes</li>
+        <li data-kind="text">[Paragraph] Gorham and Portland Campuses: To report a crime or emergency, members of these campus communities should call the USM Police Department: From Universi</li>
+        <li data-kind="link">[Link] 207-780-5211</li>
+        <li data-kind="text">[Paragraph] Lewiston/Auburn College: To report an emergency call the Lewiston Police Department at 911 To report a crime USM Police should be called at 207-780-52</li>
+        <li data-kind="link">[Link] 207-780-5211</li>
+        <li data-kind="heading">[Heading Level 3] Exterior Campus Emergency Telephones</li>
+        <li data-kind="text">[Paragraph] Blue light emergency phones will dial immediately into the USM Public Safety Department when the receiver is lifted. These emergency phones are locate</li>
+        <li data-kind="text">[Paragraph] Free on-campus public telephones are located in the lobbies or public areas of most Gorham and Portland campus buildings. Using these telephones, USM </li>
+        <li data-kind="heading">[Heading Level 3] Sexual Harassment, Sexual Assault, Relationship Violence, and Stalking Policy</li>
+        <li data-kind="text">[Paragraph] This policy can be accessed through the Title IX Policies and Procedures page. For further information, contact Sarah Holmes, Associate Vice President</li>
+        <li data-kind="link">[Link] USM.TitleIX@maine.edu</li>
+        <li data-kind="heading">[Heading Level 3] Emergency/Storm Hotline</li>
+        <li data-kind="text">[Paragraph] For all USM campuses: 207-780-4800 This phone number provides updated cancellation information due to an emergency or inclement weather. The Universit</li>
+        <li data-kind="link">[Link] 207-780-4800</li>
+        <li data-kind="text">[Paragraph] all students and employees are automatically entered into the system and may opt out of the service or message subscriptions if they choose. Manage US</li>
+        <li data-kind="heading">[Heading Level 2] What If a Student is Injured While Performing GA Duties?</li>
+        <li data-kind="text">[Paragraph] If a student is injured while engaged in assigned GA duties they are covered by USM’s Workers’ Compensation plan. For their protection, and to comply </li>
+        <li data-kind="link">[Link] 207-621-3098</li>
+        <li data-kind="text">[Paragraph] GAs are required to report all injuries, even minor ones, and “near misses” (an unplanned event that did not result in injury, illness, or property da</li>
+        <li data-kind="heading">[Heading Level 3] South Portland Location:</li>
+        <li data-kind="text">[Paragraph] 85 Western Ave Unit 6, 7, 8 South Portland, ME 04106 Hours: Monday through Friday, 7:30am to 5pm Phone: (207) 774-7751</li>
+        <li data-kind="link">[Link] (207) 774-7751</li>
+        <li data-kind="heading">[Heading Level 3] South Portland (Southborough) Location:</li>
+        <li data-kind="text">[Paragraph] 400 Southborough Dr # 1 South Portland, ME 04106 Hours: Monday through Friday, 8am to 5pm Phone: (207) 761-1100</li>
+        <li data-kind="link">[Link] (207) 761-1100</li>
+        <li data-kind="heading">[Heading Level 3] Lewiston Location:</li>
+        <li data-kind="text">[Paragraph] 59 East Ave Lewiston, ME 04240 Hours: Monday through Friday, 7am to 4pm Phone: (207) 784-1680</li>
+        <li data-kind="link">[Link] (207) 784-1680</li>
+        <li data-kind="heading">[Heading Level 3] All Campuses</li>
+        <li data-kind="text">[Paragraph] UMS Risk Management asks that, for any incident that occurs, whether or not the issue seems to be trivial, an incident report be completed. The Risk M</li>
+        <li data-kind="heading">[Heading Level 2] What Other USM Employment Policies Are Applicable To My Position?</li>
+        <li data-kind="heading">[Heading Level 3] Business Related Travel</li>
+        <li data-kind="text">[Paragraph] As a student employee, GAs may be required to travel for University business. Permission to travel and reimbursement for expenses associated with trav</li>
+        <li data-kind="text">[Paragraph] arrangements, documenting expenses, and submitting expenses for reimbursement are detailed by USM policy. Funding for all travel must be paid by the e</li>
+        <li data-kind="heading">[Heading Level 3] Use of Own Vehicle</li>
+        <li data-kind="text">[Paragraph] With prior approval, employees may use their own car for University business and receive mileage reimbursement. However, liability rests with the Grad</li>
+        <li data-kind="heading">[Heading Level 3] Use of University Vehicles</li>
+        <li data-kind="text">[Paragraph] The University has some vehicles available through Facilities Management, which may be reserved by the employing department.</li>
+        <li data-kind="heading">[Heading Level 3] Use of Rental Vehicles</li>
+        <li data-kind="text">[Paragraph] With permission from a supervisor, a GA may be able to be reimbursed for a rental vehicle.</li>
+        <li data-kind="heading">[Heading Level 3] Traffic Violations</li>
+        <li data-kind="text">[Paragraph] The GA will be responsible for all traffic violations and fines incurred while on University business.</li>
+        <li data-kind="heading">[Heading Level 3] Intellectual Property</li>
+        <li data-kind="text">[Paragraph] The University of Maine System Statement of Policy Governing Patents and Copyrights details the principles of the ownership of intellectual property a</li>
+        <li data-kind="text">[Paragraph] Typically, USM maintains ownership of some works including those created:</li>
+        <li data-kind="list">[List item] As an assigned University duty</li>
+        <li data-kind="list">[List item] For the University’s use</li>
+        <li data-kind="list">[List item] With the significant use of University resources</li>
+        <li data-kind="text">[Paragraph] The University does not claim ownership of</li>
+        <li data-kind="list">[List item] Instructional materials</li>
+        <li data-kind="list">[List item] Traditional works of scholarship including publications, journal articles, and books</li>
+        <li data-kind="text">[Paragraph] For specific questions about the work that may be involved through an assistantship, refer to USM’s Office of Research Integrity and Outreach.</li>
+        <li data-kind="heading">[Heading Level 3] Acceptable Use of Computers and Technology at USM</li>
+        <li data-kind="text">[Paragraph] Those authorized to use USM computing equipment as part of their assigned responsibilities should familiarize themselves with the following policies: </li>
+        <li data-kind="text">[Paragraph] In fulfillment of this purpose, and in response to advances in technology and the changing needs of the community, USM supports open access to informa</li>
+        <li data-kind="text">[Paragraph] with the several general principles which together constitute appropriate, responsible, and ethical behavior in an academic environment, particularly </li>
+        <li data-kind="text">[Paragraph] The University affirms that it will be a partner with users in promoting education and understanding of the appropriate, efficient, and successful use</li>
+        <li data-kind="list">[List item] honor all state and federal laws, copyright provisions, Board of Trustees policies, and software licensing agreements to which the</li>
+        <li data-kind="list">[List item] be aware of and comply with University and the University&#39;s agencies&#39; procedures and regulations for accessing and operating compu</li>
+        <li data-kind="list">[List item] cooperate with legitimate requests by University staff;</li>
+        <li data-kind="list">[List item] take precautions to protect accounts and passwords by selecting obscure passwords, changing them frequently, and not sharing such </li>
+        <li data-kind="list">[List item] download information from computers to disk whenever possible, photocopy multiple copies, and otherwise limit printing to what is </li>
+        <li data-kind="list">[List item] properly logout whenever leaving a computer in an area which is accessible to others; treat others with dignity and respect; respe</li>
+        <li data-kind="text">[Paragraph] Consistent with the above, unacceptable uses and behaviors include, but are not limited to:</li>
+        <li data-kind="list">[List item] violating, or attempting to alter computer equipment;</li>
+        <li data-kind="list">[List item] violating, or attempting to violate, computer system security;</li>
+        <li data-kind="list">[List item] violating, or attempting to violate, software license agreements;</li>
+        <li data-kind="list">[List item] incurring unauthorized or unreasonable costs for the University;</li>
+        <li data-kind="list">[List item] accessing files, data, or passwords of others without authorization;</li>
+        <li data-kind="list">[List item] disrupting or monitoring electronic communications without authorization;</li>
+        <li data-kind="list">[List item] harassing other computer users or University staff;</li>
+        <li data-kind="list">[List item] violating the privacy of others;</li>
+        <li data-kind="list">[List item] libeling or slandering others;</li>
+        <li data-kind="list">[List item] using any University workstation for any illegal purpose;</li>
+        <li data-kind="list">[List item] copying or distributing copyright-protected material without legal right or authorization; and</li>
+        <li data-kind="list">[List item] intentionally and unnecessarily exposing others to material they may find personally unsuitable.</li>
+        <li data-kind="text">[Paragraph] Results of Inappropriate Behavior It is important to recognize that inappropriate behavior has an adverse effect on the work of others, on the ability</li>
+        <li data-kind="text">[Paragraph] University staff will attempt to resolve differences and problems among information users by asking for the cooperation of those involved, and for com</li>
+        <li data-kind="text">[Paragraph] Serious infractions or misconduct may result in temporary or permanent loss of access privileges.</li>
+        <li data-kind="heading">[Heading Level 3] Community Standards</li>
+        <li data-kind="text">[Paragraph] All members of the University community share a responsibility for maintaining an environment where actions are guided by mutual respect, integrity, a</li>
+        <li data-kind="heading">[Heading Level 2] Office of Graduate Studies</li>
+        <li data-kind="text">[Paragraph] For more information about Graduate Assistantships, or to ask any questions, please contact the Office of Graduate Studies. Campus Address: 111 Abroms</li>
+        <li data-kind="link">[Link] 207-780-4872</li>
+        <li data-kind="link">[Link] usm.maine.edu — graduate studies</li>
+        <li data-kind="link">[Link] usmgradstudies@maine.edu</li>
+        <li data-kind="text">[Paragraph] Minimum Enrollment Requirement: Graduate Assistants must maintain enrollment of ≥ 6 graduate credit hours per semester (as specified in the GA eligibi</li>
+        <li data-kind="math">[Math Formula /AF] is greater than or equal to 6</li>
+        <li data-kind="landmark">[Landmark: Footer]</li>
+        <li data-kind="text">[Paragraph] Remediated locally by AlloFlow for University of Southern Maine accessibility review. Complete verbatim content preserved from 00_ORIGINAL_SOURCE.pdf </li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

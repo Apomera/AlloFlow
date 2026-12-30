@@ -821,8 +821,8 @@ describe('Scale Explorer: a real photograph one click away', () => {
 describe('Scale Explorer guided tours', () => {
   const TOURS = readArray(src, 'TOURS');
   const size = (id) => byId[id].size;
-  it('has three tours whose every stop is a real item, with a line to read', () => {
-    expect(TOURS.map((t) => t.id)).toEqual(['out', 'in', 'solar']);
+  it('has six tours whose every stop is a real item, with a line to read', () => {
+    expect(TOURS.map((t) => t.id)).toEqual(['out', 'in', 'solar', 'life', 'small', 'sky']);
     for (const t of TOURS) {
       expect(t.stops.length).toBeGreaterThanOrEqual(8);
       for (const st of t.stops) { expect(byId[st.id], t.id + ' stop ' + st.id).toBeTruthy(); expect(st.line.length).toBeGreaterThan(30); }

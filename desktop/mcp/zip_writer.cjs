@@ -120,7 +120,7 @@ function makeZip(entries, opts) {
     const raw = toEntryBuffer(e.data);
     if (raw.length > MAX_ZIP32_UINT32) throw new Error('makeZip: entry exceeds 4 GiB ZIP32 limit');
     const crc = crc32(raw);
-    const stored = e.store === true;
+    const stored = e.store === true || e.compress === false;
     const body = stored ? raw : zlib.deflateRawSync(raw, { level: 9 });
     if (body.length > MAX_ZIP32_UINT32) throw new Error('makeZip: compressed entry exceeds 4 GiB ZIP32 limit');
     if (offset > MAX_ZIP32_UINT32) throw new Error('makeZip: archive offset exceeds 4 GiB ZIP32 limit');

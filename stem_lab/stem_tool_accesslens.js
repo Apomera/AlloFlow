@@ -677,7 +677,7 @@
         return;
       }
       if (Number(f.size) > 20 * 1024 * 1024) {
-        setErr(_t('stem.accessLens.err_photo', 'That photo exceeds the 20 MB limit. Please choose a smaller photo.'));
+        setErr(_t('stem.accessLens.err_photo_too_large', 'That photo exceeds the 20 MB limit. Please choose a smaller photo.'));
         return;
       }
       var heic = isHeicFile(f);
@@ -1238,16 +1238,7 @@
       };
       var progressX = step3Done ? 590 : (step2Done ? 533 : (step1Done ? 477 : 364));
 
-      return h('div', {
-        style: {
-          borderRadius: '12px',
-          overflow: 'hidden',
-          border: (contrast ? '2px solid ' : '1px solid ') + (contrast ? '#ffff00' : (dark ? '#1e3a5f' : '#1e293b')),
-          background: bgStage,
-          boxShadow: contrast ? 'none' : 'inset 0 1px 0 rgba(186,230,253,0.14), 0 6px 18px rgba(2,6,23,0.28)'
-        }
-      },
-        h('svg', {
+      var al2d = h('svg', {
           viewBox: '0 0 640 176',
           width: '100%',
           style: { display: 'block', maxHeight: '196px' },
@@ -1347,8 +1338,40 @@
           h('text', { x: 590, y: 98, fill: txtMain, fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, step3Done ? 'OK' : '3'),
           h('text', { x: 590, y: 128, fill: txtMain, fontSize: 11, fontWeight: 700, textAnchor: 'middle' }, _t('stem.accessLens.step_access', 'Access')),
           h('text', { x: 590, y: 143, fill: txtSub, fontSize: 10, textAnchor: 'middle' }, speaking ? _t('stem.accessLens.step_speaking', 'Speaking') : _t('stem.accessLens.step_audio', 'Audio / Print'))
-        )
-      );
+        );
+      var alBody = al2d;
+      if (window.StemLab && window.StemLab.StudyStage) {
+        var alModel = {
+          sig: [mode, hasPhoto ? 1 : 0, step1Done ? 1 : 0, step2Done ? 1 : 0, step3Done ? 1 : 0, contrast ? 1 : 0].join('|'),
+          hc: contrast, mode: mode, hasPhoto: hasPhoto, step1: step1Done, step2: step2Done, step3: step3Done
+        };
+        var alCap = '3D optical bench for ' + modeTitle + ' — camera lens feeds Capture, Analyze, and Access stations (drag to orbit).';
+        var alLeg = [
+          { color: contrast ? '#ffff00' : '#38bdf8', label: _t('stem.accessLens.study_leg_optic', 'Camera & optics') },
+          { color: contrast ? '#00ffff' : '#fbbf24', label: _t('stem.accessLens.study_leg_active', 'Active step') },
+          { color: contrast ? '#00ff00' : '#10b981', label: _t('stem.accessLens.study_leg_done', 'Step complete') }
+        ];
+        alBody = h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
+          h(window.StemLab.StudyStage, {
+            React: React, t: _t, name: 'accesslens', compareColumns: 420,
+            cfg: AL_STAGE_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: contrast,
+            editorLabel: _t('stem.accessLens.study_2d', '2D viewfinder'),
+            title: _t('stem.accessLens.study_views', 'Optical workflow views'),
+            views: [
+              { label: _t('stem.accessLens.study_3d', '3D optical bench'), description: alCap, caption: alCap, legend: alLeg, model: alModel },
+              { label: _t('stem.accessLens.study_compare', 'Compare'), paired: true, description: alCap, caption: alCap, legend: alLeg, model: alModel }
+            ]
+          }, al2d));
+      }
+      return h('div', {
+        style: {
+          borderRadius: '12px',
+          overflow: 'hidden',
+          border: (contrast ? '2px solid ' : '1px solid ') + (contrast ? '#ffff00' : (dark ? '#1e3a5f' : '#1e293b')),
+          background: bgStage,
+          boxShadow: contrast ? 'none' : 'inset 0 1px 0 rgba(186,230,253,0.14), 0 6px 18px rgba(2,6,23,0.28)'
+        }
+      }, alBody);
     }
 
     // The old wording was 11px in the faintest palette colour and told the
@@ -1388,11 +1411,16 @@
           a.href = url;
           a.download = filename || 'access-lens-result.txt';
           a.rel = 'noopener noreferrer';
-          if (document.body) document.body.appendChild(a);
-          a.click();
-          if (a.parentNode) a.parentNode.removeChild(a);
-          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-          ok = true;
+          var okD = false;
+          try {
+            if (document.body) document.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+          }
+          ok = okD;
         }
       } catch (_) {}
       var msg = ok ? _t('stem.accessLens.downloaded', 'Result downloaded.') : _t('stem.accessLens.download_failed', 'Download unavailable in this browser.');
@@ -1510,10 +1538,10 @@
           }),
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px', flex: '1 1 200px', minWidth: 0 } },
             h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
-              h('span', { style: { fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: C.okBg, border: '1px solid ' + C.okBorder, color: C.text } },
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: C.okBg, border: '1px solid ' + C.okBorder, color: C.text } },
                 _t('stem.accessLens.badge_in_memory', 'In-Memory Only')),
-              (photo.width && photo.height) ? h('span', { style: { fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: C.panel, border: '1px solid ' + C.border, color: C.sub } }, photo.width + ' × ' + photo.height + ' px') : null,
-              describeOut ? h('span', { style: { fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: describeOut.usable ? C.okBg : C.warnBg, border: '1px solid ' + (describeOut.usable ? C.okBorder : C.warnBorder), color: C.text } },
+              (photo.width && photo.height) ? h('span', { style: { fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: C.panel, border: '1px solid ' + C.border, color: C.sub } }, photo.width + ' × ' + photo.height + ' px') : null,
+              describeOut ? h('span', { style: { fontSize: '0.75rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: describeOut.usable ? C.okBg : C.warnBg, border: '1px solid ' + (describeOut.usable ? C.okBorder : C.warnBorder), color: C.text } },
                 describeOut.usable ? _t('stem.accessLens.shot_clear', 'Shot Clear') : _t('stem.accessLens.shot_retake', 'Retake Suggested')) : null
             ),
             h('div', { style: { fontSize: '12.5px', color: C.text, lineHeight: 1.45 } }, _t('stem.accessLens.photo_ready', 'Photo ready. Pick a mode below, then press Analyze.')),
@@ -1679,21 +1707,27 @@
         h('p', { style: { margin: 0, fontSize: '12.5px', color: C.sub, lineHeight: 1.5 } },
           _t('stem.accessLens.translate_intro', 'Photograph text in one language and read it in yours. Great for signs, notes home, and classroom handouts.')),
         h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
-          h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: C.sub } }, _t('stem.accessLens.quick_langs', 'Quick pick:')),
-          quickLangs.map(function (ql) {
-            var activeL = !customLang && targetLang === ql;
-            return h('button', {
-              key: ql, type: 'button', className: 'accesslens-chip',
-              'aria-pressed': activeL ? 'true' : 'false',
-              onClick: function () { setCustomLang(false); setTargetLang(ql); },
-              style: {
-                padding: '4px 10px', borderRadius: '999px', cursor: 'pointer', fontSize: '11.5px', fontWeight: 700,
-                border: '1px solid ' + (activeL ? C.btnBorder : C.border),
-                background: activeL ? C.btnBg : C.panel,
-                color: activeL ? C.btnText : C.text
-              }
-            }, _t('stem.accessLens.lang_' + langSlug(ql), ql));
-          })),
+          h('details', { 'data-accesslens-quick-langs': 'true', style: { width: '100%' } },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: C.sub } },
+              h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: C.sub } }, _t('stem.accessLens.quick_langs', 'Quick pick:'))),
+            h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginTop: '6px' } },
+              quickLangs.map(function (ql) {
+                var activeL = !customLang && targetLang === ql;
+                return h('button', {
+                  key: ql, type: 'button', className: 'accesslens-chip',
+                  'aria-pressed': activeL ? 'true' : 'false',
+                  onClick: function () { setCustomLang(false); setTargetLang(ql); },
+                  style: {
+                    padding: '4px 10px', borderRadius: '999px', cursor: 'pointer', fontSize: '11.5px', fontWeight: 700,
+                    border: '1px solid ' + (activeL ? C.btnBorder : C.border),
+                    background: activeL ? C.btnBg : C.panel,
+                    color: activeL ? C.btnText : C.text
+                  }
+                }, _t('stem.accessLens.lang_' + langSlug(ql), ql));
+              })
+            )
+          )
+        ),
         h('label', { style: { fontSize: '12.5px', color: C.text, fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
           _t('stem.accessLens.translate_into', 'Translate into'),
           h('select', {
@@ -1762,16 +1796,16 @@
         body = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
           card([
             resultHeading(_t('stem.accessLens.result_inquire', 'Your investigation')),
-            h('div', { key: 'hd', style: { fontSize: '11px', fontWeight: 800, color: C.accent, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } },
+            h('div', { key: 'hd', style: { fontSize: '0.75rem', fontWeight: 800, color: C.accent, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } },
               h('span', { 'aria-hidden': 'true' }, '👀 '), _t('stem.accessLens.observations', 'What the AI can see')),
             h('ul', { key: 'ls', style: { margin: 0, paddingLeft: '18px', fontSize: '13.5px', lineHeight: 1.7, color: C.text } },
               out.observations.map(function (o, i) { return h('li', { key: i }, o); }))
           ]),
           card([
             h('div', { key: 'hd', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: C.accent, textTransform: 'uppercase', letterSpacing: '0.05em' } },
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: C.accent, textTransform: 'uppercase', letterSpacing: '0.05em' } },
                 h('span', { 'aria-hidden': 'true' }, '🤔 '), _t('stem.accessLens.questions', 'Your investigation questions')),
-              h('span', { style: { fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: C.accentBg, border: '1px solid ' + C.accent, color: C.accent } },
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: C.accentBg, border: '1px solid ' + C.accent, color: C.accent } },
                 answeredCnt + ' / ' + out.questions.length + ' ' + _t('stem.accessLens.answered_count', 'answered'))),
             h('div', { key: 'qs', style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
               out.questions.map(function (q, i) {
@@ -1792,7 +1826,7 @@
           // The guess sat beside the questions, so it was read before the
           // student had thought about any of them. It now waits behind a button.
           card([
-            h('div', { key: 'hd', style: { fontSize: '11px', fontWeight: 800, color: C.sub, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } },
+            h('div', { key: 'hd', style: { fontSize: '0.75rem', fontWeight: 800, color: C.sub, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } },
               h('span', { 'aria-hidden': 'true' }, '🧪 '), _t('stem.accessLens.guess_title', 'The AI\'s guess (not a fact)')),
             h('div', { key: 'tog', style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
               btn(guessShown ? _t('stem.accessLens.hide_guess', 'Hide the AI\'s guess') : _t('stem.accessLens.show_guess', 'Show the AI\'s guess'),
@@ -1807,7 +1841,7 @@
               guessShown ? [
                 h('div', { key: 'what', dir: 'auto', style: { marginTop: '10px', fontSize: '15px', fontWeight: 800, color: C.text } }, out.guess.what),
                 h('div', { key: 'confrow', style: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginTop: '6px' } },
-                  h('div', { key: 'conf', style: { display: 'inline-block', fontSize: '11px', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', background: C.warnBg, border: '1px solid ' + C.warnBorder, color: C.text } },
+                  h('div', { key: 'conf', style: { display: 'inline-block', fontSize: '0.75rem', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', background: C.warnBg, border: '1px solid ' + C.warnBorder, color: C.text } },
                     confidenceLabel(out.guess.confidence, _t)),
                   h('div', { key: 'meter', 'aria-hidden': 'true', style: { display: 'flex', gap: '4px', alignItems: 'center' } },
                     [1, 2, 3].map(function (seg) {
@@ -1869,8 +1903,8 @@
       ? { padding: '14px 16px', borderRadius: '14px', background: '#000000', border: '2px solid #ffff00', color: '#ffff00' }
       : { padding: '14px 16px', borderRadius: '14px', background: dark ? 'linear-gradient(135deg, #082f49 0%, #0c4a6e 55%, #0b1220 100%)' : 'linear-gradient(135deg, #0c4a6e 0%, #0369a1 55%, #0f172a 100%)', border: '1px solid rgba(125,211,252,0.32)', color: '#ffffff', boxShadow: '0 8px 24px rgba(3,105,161,0.22)' };
     var pillStyle = contrast
-      ? { fontSize: '11px', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', background: '#000000', border: '1px solid #ffff00', color: '#ffff00' }
-      : { fontSize: '11px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', background: 'rgba(15,23,42,0.48)', border: '1px solid rgba(186,230,253,0.35)', color: '#f0f9ff' };
+      ? { fontSize: '0.75rem', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', background: '#000000', border: '1px solid #ffff00', color: '#ffff00' }
+      : { fontSize: '0.75rem', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', background: 'rgba(15,23,42,0.48)', border: '1px solid rgba(186,230,253,0.35)', color: '#f0f9ff' };
 
     return h('div', { 'data-accesslens-tool': 'true', 'data-accesslens-theme': contrast ? 'contrast' : (dark ? 'dark' : 'light'), style: { display: 'flex', flexDirection: 'column', gap: '14px', color: C.text, fontFamily: 'inherit', background: C.bg, borderRadius: '16px', padding: '14px', border: (contrast ? '2px solid ' : '1px solid ') + C.border, minWidth: 0 } },
       // Bespoke Optical / Sensory Lens Hero Workbench Header
@@ -1896,7 +1930,7 @@
               )
             ),
             h('div', { style: { minWidth: 0 } },
-              h('div', { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: contrast ? '#00ff00' : '#bae6fd', marginBottom: '2px' } },
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: contrast ? '#00ff00' : '#bae6fd', marginBottom: '2px' } },
                 _t('stem.accessLens.badge_subject', 'Technology • Assistive Sensory Lens')),
               h('h2', { style: { margin: 0, fontSize: '18px', fontWeight: 800, color: contrast ? '#ffff00' : '#ffffff', lineHeight: 1.2 } }, _t('stem.accessLens.title', 'Access Lens')),
               h('div', { style: { fontSize: '12px', color: contrast ? '#ffffff' : '#e0f2fe', marginTop: '2px', lineHeight: 1.4 } }, _t('stem.accessLens.subtitle', 'Point, snap, and understand: describe, read, translate, investigate')))),
@@ -1937,7 +1971,7 @@
               color: active ? (contrast ? '#00ff00' : '#ffffff') : C.text
             }
           }, h('span', { 'aria-hidden': 'true' }, m.icon + ' '), m.label,
-             hasDone ? h('span', { 'aria-hidden': 'true', style: { marginLeft: '5px', fontSize: '11px', opacity: 0.9 } }, '•') : null);
+             hasDone ? h('span', { 'aria-hidden': 'true', style: { marginLeft: '5px', fontSize: '0.75rem', opacity: 0.9 } }, '•') : null);
         })),
       h('div', { id: 'accesslens-panel', role: 'tabpanel', tabIndex: 0, 'aria-labelledby': 'accesslens-tab-' + mode, 'aria-busy': busy ? 'true' : 'false', className: busy ? 'accesslens-busy' : undefined }, panel),
       err ? h('div', { role: 'alert', style: { fontSize: '12.5px', color: C.text, background: C.warnBg, border: '1px solid ' + C.warnBorder, borderRadius: '10px', padding: '9px 12px', lineHeight: 1.5 } }, err) : null,
@@ -1957,6 +1991,81 @@
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
+  var AL_STAGE_STUDY_CFG = {
+    attr: 'data-accesslens-3d', rot: { x: 22, y: -16 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var mode = String(m.mode || 'describe');
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x060f1f, hc ? 0 : 0x0f2744);
+      shade(0, -0.5, 0, 6.4, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var priCol = hc ? 0xffff00 : 0x38bdf8;
+      var okCol = hc ? 0x00ff00 : 0x10b981;
+      var ambCol = hc ? 0x00ffff : 0xf59e0b;
+      var hasPhoto = !!m.hasPhoto;
+      var step1 = !!m.step1, step2 = !!m.step2, step3 = !!m.step3;
+      // Optical bench base plate
+      var deck = new T.Mesh(new T.BoxGeometry(5.1, 0.12, 2.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0b1a2e, roughness: 0.85 }));
+      deck.position.set(0, -0.06, 0); S.model.add(deck);
+      // Left: anodized camera lens barrel + convex glass element + active reticle ring
+      var barrel = new T.Mesh(new T.CylinderGeometry(0.46, 0.50, 0.72, 24), new T.MeshStandardMaterial({ color: hc ? 0x111111 : 0x1e293b, metalness: 0.45, roughness: 0.42 }));
+      barrel.rotation.z = Math.PI / 2; barrel.position.set(-1.62, 0.56, 0); S.model.add(barrel);
+      var mount = new T.Mesh(new T.BoxGeometry(0.32, 0.42, 0.42), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x0f172a, roughness: 0.6 }));
+      mount.position.set(-1.62, 0.21, 0); S.model.add(mount);
+      var ringCol = hasPhoto ? okCol : priCol;
+      var frontRing = new T.Mesh(new T.TorusGeometry(0.46, 0.04, 10, 28), new T.MeshStandardMaterial({ color: ringCol, emissive: ringCol, emissiveIntensity: hc ? 0.5 : 0.34 }));
+      frontRing.rotation.y = Math.PI / 2; frontRing.position.set(-1.26, 0.56, 0); S.model.add(frontRing);
+      var glass = new T.Mesh(new T.SphereGeometry(0.38, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.45), new T.MeshStandardMaterial({ color: priCol, emissive: priCol, emissiveIntensity: 0.16, transparent: !hc, opacity: hc ? 0.9 : 0.55, roughness: 0.2 }));
+      glass.rotation.z = -Math.PI / 2; glass.position.set(-1.42, 0.56, 0); S.model.add(glass);
+      // Mode-specific optical element beside lens
+      if (mode === 'inquire') {
+        var prism = new T.Mesh(new T.CylinderGeometry(0.34, 0.34, 0.52, 3), new T.MeshStandardMaterial({ color: priCol, emissive: priCol, emissiveIntensity: 0.18, transparent: !hc, opacity: hc ? 1 : 0.72, roughness: 0.3 }));
+        prism.position.set(-0.75, 0.56, 0); S.model.add(prism);
+      } else if (mode === 'read') {
+        var page = new T.Mesh(new T.BoxGeometry(0.08, 0.68, 0.88), new T.MeshStandardMaterial({ color: hc ? 0x111111 : 0xe2e8f0, roughness: 0.6 }));
+        page.position.set(-0.75, 0.56, 0); S.model.add(page);
+      } else if (mode === 'translate') {
+        var sA = new T.Mesh(new T.BoxGeometry(0.08, 0.54, 0.42), new T.MeshStandardMaterial({ color: priCol, emissive: priCol, emissiveIntensity: 0.2 }));
+        sA.position.set(-0.82, 0.56, -0.30); S.model.add(sA);
+        var sB = new T.Mesh(new T.BoxGeometry(0.08, 0.54, 0.42), new T.MeshStandardMaterial({ color: okCol, emissive: okCol, emissiveIntensity: 0.2 }));
+        sB.position.set(-0.68, 0.56, 0.30); S.model.add(sB);
+      }
+      if (mkLbl) {
+        S.model.add(mkLbl(T, hasPhoto ? 'Image ready' : 'Lens standby', { pos: [-1.62, 1.24, 0], color: '#f8fafc', border: hc ? (hasPhoto ? '#00ff00' : '#ffff00') : (hasPhoto ? '#34d399' : '#38bdf8'), height: 0.15, hc: hc }));
+      }
+      // Optical beam rail linking lens through 3 accessibility workflow stations
+      var rail = new T.Mesh(new T.CylinderGeometry(0.032, 0.032, 3.05, 10), new T.MeshStandardMaterial({ color: step2 ? okCol : priCol, emissive: step2 ? okCol : priCol, emissiveIntensity: hc ? 0.45 : 0.26 }));
+      rail.rotation.z = Math.PI / 2; rail.position.set(0.32, 0.56, 0); S.model.add(rail);
+      var steps = [
+        { x: 0.15, lbl: '1 Capture', done: step1, act: !step1 },
+        { x: 1.05, lbl: '2 Analyze', done: step2, act: step1 && !step2 },
+        { x: 1.95, lbl: '3 Access', done: step3, act: step2 }
+      ];
+      steps.forEach(function (st) {
+        var col = st.done ? okCol : (st.act ? priCol : (hc ? 0x555555 : 0x475569));
+        var ped = new T.Mesh(new T.CylinderGeometry(0.24, 0.28, 0.46, 16), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x1e293b, roughness: 0.55 }));
+        ped.position.set(st.x, 0.23, 0); S.model.add(ped);
+        var orb = new T.Mesh(new T.SphereGeometry(0.20, 16, 12), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: st.done || st.act ? (hc ? 0.48 : 0.32) : 0.06, roughness: 0.4 }));
+        orb.position.set(st.x, 0.56, 0); S.model.add(orb);
+        if (mkLbl) {
+          var lb = mkLbl(T, st.lbl, { pos: [st.x, 1.02, 0], color: '#f8fafc', border: hc ? (st.done ? '#00ff00' : '#ffff00') : (st.done ? '#34d399' : '#38bdf8'), height: 0.15, hc: hc });
+          if (lb) S.model.add(lb);
+        }
+      });
+      if (mkLbl) {
+        S.model.add(mkLbl(T, mode.toUpperCase() + ' MODE', { pos: [-0.75, 0.22, 0.85], color: '#e2e8f0', border: hc ? '#00ffff' : '#fbbf24', height: 0.13, hc: hc }));
+      }
+      S.target.set(0.12, 0.54, 0);
+      S.fitPts = [
+        new T.Vector3(-2.45, -0.15, -1.05),
+        new T.Vector3(2.45, -0.15, 1.05),
+        new T.Vector3(-2.45, 1.48, 1.05),
+        new T.Vector3(2.45, 1.48, -1.05)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('accessLens', {
     icon: '📷',
     label: 'Access Lens',

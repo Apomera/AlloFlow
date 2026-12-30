@@ -6,7 +6,7 @@ import { mailboxLiveSource } from './helpers/mailbox_live.js';
 import { describe, it, expect } from 'vitest';
 // Host files (ANTI, its mirror, App.jsx) come back with the code moved out of them (host_handlers_source.jsx,
 // allo_command_context_source.js, CDN view sources) put back; every other file reads unchanged.
-import { readFileSync } from './helpers/host_source.js';
+import { readFileSync, hostHandlerBody } from './helpers/host_source.js';
 import { resolve } from 'node:path';
 
 const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
@@ -108,15 +108,17 @@ describe('evaluator: game completions count only AFTER the assignment started', 
 });
 
 describe('wiring pins', () => {
-  it('composer keeps legacy strings but stores structured data for goals or an activity choice board', () => {
-    expect(anti).toContain("const _normalizedDir = _alloNormalizeDirectionsData({ body: md, objectives: d.objectives, softGate: d.softGate, choiceBoard: d.choiceBoard });");
-    expect(anti).toContain('const _dirData = (_objectives.length || _normalizedDir.choiceBoard)');
+  it('composer keeps legacy strings and stores structured goals, choice boards or a selected lesson order', () => {
+    expect(anti).toContain("const _normalizedDir = _alloNormalizeDirectionsData({ body: md, objectives: d.objectives, softGate: d.softGate, choiceBoard: d.choiceBoard, resourceOrder });");
+    expect(anti).toContain('const _dirData = (_objectives.length || _normalizedDir.choiceBoard || _normalizedDir.resourceOrder)');
+    expect(anti).toContain("...(_normalizedDir.resourceOrder ? { resourceOrder: _normalizedDir.resourceOrder } : {})");
     expect(anti).toContain("...(_normalizedDir.choiceBoard ? { choiceBoard: _normalizedDir.choiceBoard } : {})");
     expect(anti).toContain("data: _dirData,");
   });
   it("the 'directions' view branch exists (the type previously rendered a BLANK content area)", () => {
     expect(anti).toContain("activeView === 'directions' && generatedContent?.type === 'directions'");
-    expect(anti).toContain('_alloEvaluateObjectives(normalized.objectives, input.signals || {}, directionProgress)');
+    expect(anti).toContain('choiceResourceIds: studentResources.map(r => String(r.id))');
+    expect(anti).toContain('_alloEvaluateObjectives(normalized.objectives, _alloObjectiveSignals, directionProgress)');
     expect(anti).toContain('input.parseMarkdownToHTML(markdown)');
     expect(anti).toContain('<DirectionsResultView');
     expect(directionsViewSource).toContain('directions-choice-board-title');
@@ -148,7 +150,9 @@ describe('wiring pins', () => {
     // preventDefault only to travel; that one activation handler is the allowed use.
     const travelKey = "if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); travelTo(station); }";
     expect(directionsViewSource).toContain(travelKey);
-    expect(directionsViewSource.split(travelKey).join('')).not.toMatch(/locked|disabled=\{!.*done|preventDefault/i);
+    const travel = directionsViewSource.slice(directionsViewSource.indexOf('function DirectionsResultView('));
+    expect(travel).toContain(travelKey);
+    expect(travel.split(travelKey).join('')).not.toMatch(/locked|disabled=\{|preventDefault/i);
     expect(directionsComposerSource).toContain('nothing is ever locked');
   });
   it('derivation excerpts: student-safe only, bounded, teacher-only contributes NOTHING', () => {
@@ -157,7 +161,11 @@ describe('wiring pins', () => {
     // manifest still built exclusively from the student-safe-filtered packItems
     // (2026-07-20: TEACHER_ONLY filtering lives in _alloStudentSafeResources)
     // 2026-11-17: the filtered list is then narrowed to the chosen lesson or ids (_scopePackCandidates only filters).
-    expect(anti).toMatch(/packItems = _scopePackCandidates\(_alloStudentSafeResources\(history\)\.filter\(h => h\.type !== 'directions'\), ids\);[\s\S]{0,1200}?packItems\.map\(it =>/);
+    // Ordering may only rearrange student-safe candidates in the selected lesson.
+    const derive = hostHandlerBody('deriveDirectionsDraft');
+    expect(derive).toContain("const candidates = _scopePackCandidates(_alloStudentSafeResources(history).filter(h => h.type !== 'directions'), ids);");
+    expect(derive).toMatch(/const packItems = customOrder \? order\.map\(entry => \{\s*const matches = candidates\.filter\(row => String\(row\.id\) === entry\?\.resourceRef\);\s*return matches\.length === 1 \? matches\[0\] : null;\s*\}\)\.filter\(Boolean\) : candidates;/);
+    expect(derive).toContain('const manifest = packItems.map(it =>');
     expect(anti).toMatch(/const _scopePackCandidates = \(items, explicitIds = null\) => \{\n\s*const list = Array\.isArray\(items\) \? items : \[\];\n\s*if \(Array\.isArray\(explicitIds\) && explicitIds\.length\) \{\n\s*const wanted = new Set\(explicitIds\.map\(id => String\(id\)\)\);\n\s*return list\.filter\(/);
     // privacy line untouched
     expect(anti).toContain('PRIVACY: Never mention accommodations, IEPs, disabilities, reading levels, groupings, or why any student might get different work.');
@@ -165,9 +173,9 @@ describe('wiring pins', () => {
   it('P2: evidence rides BOTH transports and the teacher normalizes it defensively', () => {
     // student side: channel-first, mailbox fallback, once per snapshot (re-send only on change)
     expect(anti).toContain("kind: 'hw-evidence',");
-    expect(anti).toContain("if (sent.code === mbStudent.code && sent.doneCount === doneCount && (sent.choice || '') === (chosen ? chosen.resourceRef : '')) continue;");
+    expect(anti).toContain("if (sent.code === mbStudent.code && sent.doneCount === doneCount && (sent.choice || '') === (chosen ? chosen.resourceRef : '') && (sent.boardKey || '') === boardKey) continue;");
     expect(anti).toContain("if (!prog || !prog.startedAt) continue; // never started here — nothing honest to report");
-    expect(anti).toContain("evidenceSent: { code: mbStudent.code, doneCount, choice: chosen ? chosen.resourceRef : '' }");
+    expect(anti).toContain("evidenceSent: { code: mbStudent.code, doneCount, choice: chosen ? chosen.resourceRef : '', boardKey }");
     // teacher side: dispatched from the RTC datachannel AND the mailbox up-pump
     expect(mailboxLiveSource).toContain("if (parsed && parsed.kind === 'hw-evidence') { applyHwEvidence(parsed); return; }");
     expect(mailboxLiveSource).toContain("else if (v.kind === 'hw-evidence') applyHwEvidence(v);");
@@ -233,7 +241,7 @@ describe('wiring pins', () => {
       expect(shell).toContain("activeView === 'directions' && generatedContent?.type === 'directions'");
       expect(shell).toContain('<DirectionsResultView');
       expect(shell).toContain("storageDB.get('allo_directions_progress_v1')");
-      expect(shell).toContain('_alloEvaluateObjectives(normalized.objectives, input.signals || {}, directionProgress)');
+      expect(shell).toContain('_alloEvaluateObjectives(normalized.objectives, _alloObjectiveSignals, directionProgress)');
     }
   });
 });

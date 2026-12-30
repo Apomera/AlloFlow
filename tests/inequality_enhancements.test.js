@@ -2,6 +2,7 @@
 // Flip Lab, the wider interactive solver, build / read a graph, descriptions and
 // announcements, parser breadth, and systems with a feasible region.
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -13,9 +14,7 @@ beforeEach(() => { resetStemLab(); loadTool(FILE, 'inequality'); document.body.i
 afterEach(async () => { vi.useRealTimers(); delete window.matchMedia; if (root) await React.act(() => root.unmount()); root = null; });
 
 const slice = (start, end, name) => {
-  const a = src.indexOf(start), b = src.indexOf(end, a);
-  // eslint-disable-next-line no-new-func
-  return new Function(src.slice(a, b) + '\nreturn ' + name + ';')();
+  return new Function(sliceBetween(src, start, end, { label: name }) + '\nreturn ' + name + ';')();
 };
 const parseIneq = slice('var parseIneq = function', 'var ineq = parseIneq(d.expr)', 'parseIneq');
 const solve = slice('var solveInequality = function(raw) {', 'var zoomRange', 'solveInequality');

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Punnett Square Lab pictures (2026-11-29): the cross stage, the chance garden, dihybrid
 // pictures, the sorted population sample, the translation stepper and three pedigree fixes.
@@ -285,8 +286,8 @@ describe('translation stepper', () => {
 });
 
 describe('pedigree fixes', () => {
-  const start = src.indexOf('var PEDIGREE_PRESETS =');
-  const presets = new Function('return (' + src.slice(src.indexOf('=', start) + 1, src.lastIndexOf(';', src.indexOf('// ── Trait catalog', start))) + ')')();
+  const start = indexOfOrThrow(src, 'var PEDIGREE_PRESETS =');
+  const presets = new Function('return (' + src.slice(indexOfOrThrow(src, '=', { from: start }) + 1, src.lastIndexOf(';', indexOfOrThrow(src, '// ── Trait catalog', { from: start }))) + ')')();
 
   it('never draws a brother and sister as a couple', () => {
     for (const ped of presets) for (const couple of ped.couples) {

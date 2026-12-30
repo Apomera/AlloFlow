@@ -10,6 +10,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
@@ -153,7 +154,7 @@ describe('Wave 121: 19/19 Clipboard Summary Parity, Vocab Bundle Frayer Exports,
   it('forwards mode, homeLanguages, bilingualGlossary, and Practice worked examples into Vocabulary classroom bundle Frayer HTML and .docx exports', () => {
     const vocSrc = read('packets-vocab.js');
     // Verify 09-Frayer-Model.html call in download-bundle forwards mode, homeLanguages, bilingualGlossary
-    const htmlIdx = vocSrc.indexOf("zip.add('09-Frayer-Model' + ext");
+    const htmlIdx = indexOfOrThrow(vocSrc, "zip.add('09-Frayer-Model' + ext");
     expect(htmlIdx).toBeGreaterThan(0);
     const htmlBlock = vocSrc.slice(htmlIdx - 420, htmlIdx + 40);
     expect(htmlBlock).toContain('mode: wsState.mode');
@@ -161,7 +162,7 @@ describe('Wave 121: 19/19 Clipboard Summary Parity, Vocab Bundle Frayer Exports,
     expect(htmlBlock).toContain('bilingualGlossary: wsState.bilingualGlossary');
 
     // Verify 10-Frayer-Model.docx bundleFrayerModel forwards mode, homeLanguages, bilingualGlossary, workedExamples
-    const docxIdx = vocSrc.indexOf('var bundleFrayerModel =');
+    const docxIdx = indexOfOrThrow(vocSrc, 'var bundleFrayerModel =');
     expect(docxIdx).toBeGreaterThan(0);
     const docxBlock = vocSrc.slice(docxIdx, docxIdx + 950);
     expect(docxBlock).toContain('mode: wsState.mode');

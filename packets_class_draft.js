@@ -8,7 +8,7 @@
   const kind = 'alloflow-packets-lesson-draft';
   const maxBytes = 8 * 1024 * 1024;
   const languages = {...kit.language, en:'English', de:'German', he:'Hebrew', ur:'Urdu', ja:'Japanese'};
-  const limits = {words:1800, facts:1000, passage:6000};
+  const limits = {words:1800, facts:1000, passage:6000, manip:3000};
   const own = (obj,key) => Object.prototype.hasOwnProperty.call(obj,key);
   const record = obj => !!obj && typeof obj === 'object' && !Array.isArray(obj);
   const invalid = () => { throw Error('This lesson draft is incomplete. Open the original draft saved in Make for my class.'); };
@@ -56,6 +56,20 @@
     },true);
     if (people.length === 1 && !people[0].included) invalid();
     const lesson = {mode:data.mode, today:data.today, people};
+    if (data.extraActivities !== undefined) {
+      const soundFocuses = new Set(['isolation', 'blending', 'segmentation', 'rhyming', 'syllable_counting', 'missing_letter', 'mapping', 'spelling_bee']);
+      const manipFocuses = new Set(['manip_base_ten', 'manip_fraction_bars', 'manip_number_line', 'manip_balance_scale', 'manip_clock', 'manip_area_model']);
+      const activePool = soundFocuses.has(data.today) ? soundFocuses : (manipFocuses.has(data.today) ? manipFocuses : null);
+      if (!activePool || !Array.isArray(data.extraActivities) || data.extraActivities.length > 7) invalid();
+      const seenExtra = new Set();
+      const cleanExtra = [];
+      for (const act of data.extraActivities) {
+        if (typeof act !== 'string' || !activePool.has(act) || act === data.today || seenExtra.has(act)) invalid();
+        seenExtra.add(act);
+        cleanExtra.push(act);
+      }
+      if (cleanExtra.length) lesson.extraActivities = cleanExtra;
+    }
     if (data.lists !== undefined) {
       if ((!mixed && lesson.mode !== 'items') || lesson.today) invalid();
       lesson.lists = rows(data.lists,group, s => {
@@ -74,8 +88,15 @@
     const input = raw.input;
     if (!record(input) || typeof input.lang !== 'string' || !own(languages,input.lang)) invalid();
     const materials = {lang:input.lang};
-    for (const [key, max] of Object.entries(limits)) materials[key] = text(input[key], max);
+    for (const [key, max] of Object.entries(limits)) {
+      if (key === 'manip' && input[key] === undefined) continue;
+      materials[key] = text(input[key], max);
+    }
     if (input.choices !== undefined) materials.choices = text(input.choices,limits.words);
+    if (input.manipLabelMode !== undefined) {
+      if (!['auto', 'after', 'always', 'never'].includes(input.manipLabelMode)) invalid();
+      materials.manipLabelMode = input.manipLabelMode;
+    }
     if (lesson.lists && !mixed && (materials.words || materials.facts || materials.choices)) invalid();
     const draft = {kind, version:1, saved:raw.saved, title, sample:raw.sample, group, lesson, input:materials};
     if (raw.recording !== undefined) {
@@ -109,6 +130,7 @@
     const plan = review.draftPlan(group,trial);
     const types = new Set(plan.students.map(s=>kit.material(s.profile.focus)));
     if (types.has('passage')) types.add('lang');
+    if (types.has('manip')) types.add('manipLabelMode');
     if (inputs.words && plan.students.some(s=>s.profile.focus === 'vocab_meaning')) types.add('choices');
     if (Object.keys(inputs).some(key=>!types.has(key))) invalid();
     const lesson = {mode:plan.trial ? 'trial' : mixed ? 'mixed' : targeted || personal ? 'items' : 'regular',
@@ -141,7 +163,7 @@
   }
   function decode(raw) {
     let data;
-    try { data = JSON.parse(raw.trimStart()); } catch (_) { invalid(); }
+    try { data = JSON.parse(raw.trimStart(), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); } catch (_) { invalid(); }
     return clean(data);
   }
   // Reuse is deliberately one-way. No code name, list, support or activity
@@ -151,10 +173,11 @@
       throw Error('For a trial or individual practice, open the draft itself from Choose your class. Only regular class materials can be reused here.');
     const items = [];
     for (const key of Object.keys(limits)) {
-      if (!visible.includes(key) || !draft.input[key].trim()) continue;
+      if (!visible.includes(key) || !String(draft.input[key] || '').trim()) continue;
       const item = {key, value:draft.input[key]};
       if (key === 'passage') { item.lang = draft.input.lang; item.recording = recording(draft); }
       if (key === 'words' && draft.input.choices) item.choices = draft.input.choices;
+      if (key === 'manip' && draft.input.manipLabelMode) item.manipLabelMode = draft.input.manipLabelMode;
       items.push(item);
     }
     if (!items.length) throw Error('This draft has no materials for today’s activities. Check the activity above or choose a different draft.');
@@ -163,11 +186,13 @@
   function mount({$, add, button, say, show, save, task, problem, reading, materials, edits,
       getClass, setClass, isSample}) {
     const tools = $('draft-tools'), host = $('reuse-preview'), file = $('draft-file');
-    const labels = {words:'English words', facts:'Math facts', passage:'Passage'};
-    const boxes = {words:'word-box', facts:'fact-box', passage:'passage-box'};
+    const labels = {words:'English words', facts:'Math facts', passage:'Passage', manip:'Visual math problems'};
+    const boxes = {words:'word-box', facts:'fact-box', passage:'passage-box', manip:'manip-box'};
     const inputs = () => ({words:$('words').value, facts:$('facts').value, passage:$('passage').value, lang:$('lang').value,
+      ...($('manip') && $('manip').value ? {manip:$('manip').value} : {}),
+      ...($('manip-label-mode') && $('manip-label-mode').value && $('manip-label-mode').value !== 'auto' ? {manipLabelMode:$('manip-label-mode').value} : {}),
       ...($('class-choices').value ? {choices:$('class-choices').value} : {})});
-    const visible = () => Object.keys(boxes).filter(k => !$(boxes[k]).hidden);
+    const visible = () => Object.keys(boxes).filter(k => $(boxes[k]) && !$(boxes[k]).hidden);
     const status = message => say('draft-status',message);
     let baseline, canReuse = false;
     const recordings = new WeakMap();
@@ -263,6 +288,8 @@
       setClass(draft.group,draft.sample);
       $('draft-name').value = draft.title;
       for (const id of ['words','facts']) $(id).value = draft.input[id];
+      if ($('manip')) $('manip').value = draft.input.manip || '';
+      if ($('manip-label-mode')) $('manip-label-mode').value = draft.input.manipLabelMode || 'auto';
       $('class-choices').value = draft.input.choices || '';
       reading.restore(draft.input.passage,draft.input.lang,source);
       materials.restore(draft.lesson,!!launch);
@@ -288,8 +315,9 @@
     function write(items) {
       for (const item of items) {
         if (item.key === 'passage') reading.restore(item.value,item.lang,item.recording);
-        else $(item.key).value = item.value;
+        else if ($(item.key)) $(item.key).value = item.value;
         if (item.key === 'words') $('class-choices').value = item.choices || '';
+        if (item.key === 'manip' && $('manip-label-mode')) $('manip-label-mode').value = item.manipLabelMode || 'auto';
       }
       materials.refresh();
       update();
@@ -332,7 +360,8 @@
         }
         const selected = items.filter((item,i) => checks[i].checked);
         const old = selected.map(({key}) => ({key,value:$(key).value,lang:$('lang').value,
-          recording:reading.recording,choices:$('class-choices').value}));
+          recording:reading.recording,choices:$('class-choices').value,
+          manipLabelMode:$('manip-label-mode') ? $('manip-label-mode').value : 'auto'}));
         for (const item of selected) if (item.recording) {
           try { await reading.checkAudio(item.recording); }
           catch (err) {

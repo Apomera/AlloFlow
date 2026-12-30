@@ -31,13 +31,14 @@ beforeAll(() => {
   for (const file of ['view_dbq_module.js', 'view_image_module.js', 'view_brainstorm_module.js']) new Function(read(file))();
   ({ DbqView, ImageView, BrainstormView } = window.AlloModules);
   const host = read('AlloFlowANTI.txt');
-  const start = indexOfOrThrow(host, '{(!isCanvas || isCloudSyncEnabled) && !((saveChipHidden || pdfAuditResult || pdfAuditLoading) && !_saveChipIsWarning) && (', { file: 'AlloFlowANTI.txt' });
-  const end = indexOfOrThrow(host, '{/* ── Export Preview & Customization Modal', { from: start, file: 'AlloFlowANTI.txt' });
+  const start = indexOfOrThrow(host, '{(!isCanvas || isCloudSyncEnabled) && !((saveChipHidden ||', { file: 'AlloFlowANTI.txt' });
+  const close = '\n        )}';
+  const end = indexOfOrThrow(host, close, { from: start, file: 'AlloFlowANTI.txt' }) + close.length;
   expect(start).toBeGreaterThan(0);
   expect(end).toBeGreaterThan(start);
   const declarations = sliceBetween(host, '  const _saveChipIsWarning =', '  const [saveChipHidden,', { file: 'AlloFlowANTI.txt' });
   const jsx = host.slice(start, end).trim().slice(1, -1);
-  const code = `function SaveChip(p) { const {isTeacherMode,isCanvas,isCloudSyncEnabled,pdfAuditResult,pdfAuditLoading,saveChipHidden,isDraftSaving,pendingSync,studentWorkStatus,cloudSyncStatus,isStorageDisabled,t,retryStudentWorkSave}=p; ${declarations} return (${jsx}); }`;
+  const code = `function SaveChip(p) { const {isTeacherMode,isCanvas,isCloudSyncEnabled,pdfAuditResult,pdfAuditLoading,showExportPreview,saveChipHidden,isDraftSaving,draftSaveStatus,retryDraftSave,inputText,pendingSync,studentWorkStatus,cloudSyncStatus,isStorageDisabled,t,retryStudentWorkSave}=p; ${declarations} return (${jsx}); }`;
   SaveChip = new Function('React', transformSync(code, { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code + '; return SaveChip;')(React);
 });
 
@@ -58,7 +59,23 @@ describe('truthful save feedback', () => {
     expect(container.querySelector('[role="status"]')).toBeNull();
     rerender({ ...visible, pdfAuditResult: {}, studentWorkStatus: 'error' });
     expect(container.textContent).toContain('Save failed');
+    expect(container.querySelector('[data-save-chip="attention"]')).not.toBeNull();
     rerender(visible);
+    expect(container.textContent).toContain('Saved on device');
+    expect(container.querySelector('[data-save-chip="confirmed"]')).not.toBeNull();
+  });
+  it('leaves the builder save status clear while surfacing pending saves and errors', () => {
+    const opened = { ...common, saveChipHidden: false, showExportPreview: true };
+    const { container, rerender } = mount(SaveChip, opened);
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    rerender({ ...opened, pendingSync: true });
+    expect(container.textContent).toContain('Unsaved');
+    rerender({ ...opened, studentWorkStatus: 'error' });
+    expect(container.textContent).toContain('Save failed');
+    expect(container.querySelector('[data-save-chip="attention"] button')).not.toBeNull();
+    rerender({ ...opened, isCloudSyncEnabled: true, cloudSyncStatus: 'saved' });
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    rerender({ ...opened, showExportPreview: false });
     expect(container.textContent).toContain('Saved on device');
   });
   it('keeps failures visible after the success timeout and lets the learner retry', () => {
@@ -71,6 +88,21 @@ describe('truthful save feedback', () => {
     rerender({ ...common, studentWorkStatus: 'saving' });
     expect(container.textContent).toContain('Unsaved');
     rerender({ ...common, saveChipHidden: false });
+    expect(container.textContent).toContain('Saved on device');
+  });
+  it('only confirms a saved draft, keeps failures visible, and retries the correct kind of save', () => {
+    const props = { ...common, inputText: 'A sample.', saveChipHidden: false, retryDraftSave: vi.fn(), retryStudentWorkSave: vi.fn() };
+    const { container, rerender } = mount(SaveChip, { ...props, draftSaveStatus: 'idle' });
+    expect(container.querySelector('[data-save-chip]')).toBeNull();
+    rerender({ ...props, draftSaveStatus: 'error', saveChipHidden: true, cloudSyncStatus: 'saved', isCloudSyncEnabled: true });
+    expect(container.textContent).toContain('Save failed');
+    expect(container.textContent).not.toContain('Saved to cloud');
+    act(() => container.querySelector('[data-save-chip="attention"] button').click());
+    expect(props.retryDraftSave).toHaveBeenCalledOnce();
+    expect(props.retryStudentWorkSave).not.toHaveBeenCalled();
+    rerender({ ...props, draftSaveStatus: 'error', studentWorkStatus: 'conflict' });
+    expect(container.querySelector('button')).toBeNull();
+    rerender({ ...props, draftSaveStatus: 'saved' });
     expect(container.textContent).toContain('Saved on device');
   });
   it('preserves conflict warnings without offering a blind overwrite', () => {

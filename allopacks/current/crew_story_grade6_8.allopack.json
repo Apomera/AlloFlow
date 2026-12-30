@@ -97,6 +97,45 @@
             "label": "I rehearsed an evidence-based reflection through an accessible mode and considered feedback with reasons, using a chosen or fictional record",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cy-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "cy-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "cy-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "cy-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "cy-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "cy-frames",
+            "instruction": 7,
+            "revisitBefore": "cy-directions"
+          },
+          {
+            "resourceRef": "cy-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "cy-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "cy-faq",
+            "instruction": 10
+          }
         ]
       },
       "meta": "6th-8th Grade • Crew slot • 3 goals"
@@ -142,6 +181,68 @@
                   "position": "top-right",
                   "anchorX": 78,
                   "anchorY": 18
+                }
+              ],
+              "explore": {
+                "imageHash": "img-126n-178c9132",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "a-rating-needs-support",
+                  "label": "A rating needs support",
+                  "description": "The three stars stand for Zoe's initial rating. A listener still needs to know what she did that shows responsibility.",
+                  "x": 32,
+                  "y": 17,
+                  "check": {
+                    "resourceRef": "cy-quiz",
+                    "itemKey": "question-b568da93bf"
+                  },
+                  "explain": {
+                    "resourceRef": "cy-frames",
+                    "itemKey": "frame-19dadf15d4"
+                  },
+                  "reading": {
+                    "resourceRef": "cy-reading",
+                    "cue": "Adjectives are not evidence",
+                    "glossaryRef": "cy-glossary",
+                    "term": "Claim"
+                  },
+                  "practice": {
+                    "question": "Which detail would strengthen Zoe's claim?",
+                    "first": "A time she brought supplies for the group",
+                    "second": "A second word that means “responsible”",
+                    "correctIndex": 0,
+                    "hint": "A listener can picture an event more easily than a second description of the same quality."
+                  }
+                },
+                {
+                  "id": "a-change-over-time",
+                  "label": "A change over time",
+                  "description": "Malik connects his rating to a tally and a change in routine. A listener can check what happened before and after.",
+                  "x": 73,
+                  "y": 18,
+                  "check": {
+                    "resourceRef": "cy-quiz",
+                    "itemKey": "question-b568da93bf"
+                  },
+                  "explain": {
+                    "resourceRef": "cy-frames",
+                    "itemKey": "frame-19dadf15d4"
+                  },
+                  "reading": {
+                    "resourceRef": "cy-reading",
+                    "cue": "five out of five the next week",
+                    "glossaryRef": "cy-glossary",
+                    "term": "Evidence"
+                  },
+                  "practice": {
+                    "question": "Which pair helps explain why his new plan worked for him?",
+                    "first": "The new check time and the next week's count",
+                    "second": "The star color and the number of chairs",
+                    "correctIndex": 0,
+                    "hint": "Look for something Malik changed and something he observed afterward."
+                  }
                 }
               ]
             }
@@ -387,6 +488,96 @@
                   "anchorX": 72,
                   "anchorY": 49
                 }
+              ],
+              "explore": {
+                "imageHash": "img-1553-b8209078",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "choose-a-criterion",
+                  "label": "Choose a criterion",
+                  "description": "The steps can represent levels of a rubric. Start with the habit the level describes.",
+                  "x": 21,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "cy-quiz",
+                    "itemKey": "question-c59ae95894"
+                  },
+                  "explain": {
+                    "resourceRef": "cy-frames",
+                    "itemKey": "frame-78f6cbe41e"
+                  },
+                  "reading": {
+                    "resourceRef": "cy-reading",
+                    "cue": "The target is the habit statement",
+                    "glossaryRef": "cy-glossary",
+                    "term": "Level"
+                  },
+                  "practice": {
+                    "question": "Which detail would support a story about perseverance?",
+                    "first": "Arriving with a new pencil case",
+                    "second": "Changing a draft after getting feedback",
+                    "correctIndex": 1,
+                    "hint": "Match the example to improving work through another attempt."
+                  }
+                },
+                {
+                  "id": "locate-an-example",
+                  "label": "Locate an example",
+                  "description": "A calendar can remind a speaker of a specific event. A meaningful example can work even when the exact date is unknown.",
+                  "x": 47,
+                  "y": 44,
+                  "check": {
+                    "resourceRef": "cy-quiz",
+                    "itemKey": "question-78e5c963da"
+                  },
+                  "explain": {
+                    "resourceRef": "cy-frames",
+                    "itemKey": "frame-6aaa1b179d"
+                  },
+                  "reading": {
+                    "resourceRef": "cy-reading",
+                    "cue": "A count, exact date or failure",
+                    "glossaryRef": "cy-glossary",
+                    "term": "Self-assess"
+                  },
+                  "practice": {
+                    "question": "What could support a story about respect without an exact date?",
+                    "first": "A guess about which weekday the team met",
+                    "second": "A time the team honored a request to pass",
+                    "correctIndex": 1,
+                    "hint": "Choose an action that demonstrates a habit. A date alone tells little about respect."
+                  }
+                },
+                {
+                  "id": "an-honest-next-check",
+                  "label": "An honest next check",
+                  "description": "The fork in the road suggests a choice. A learner can describe a gap or choose a habit to keep watching.",
+                  "x": 71,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "cy-quiz",
+                    "itemKey": "question-d22c1e8812"
+                  },
+                  "explain": {
+                    "resourceRef": "cy-frames",
+                    "itemKey": "frame-faa4ca838f"
+                  },
+                  "reading": {
+                    "resourceRef": "cy-reading",
+                    "cue": "you do not need to invent a failure",
+                    "glossaryRef": "cy-glossary",
+                    "term": "Gap"
+                  },
+                  "practice": {
+                    "question": "What if the available work shows no clear gap?",
+                    "first": "Identify the next thing to check.",
+                    "second": "Assume there must be a mistake.",
+                    "correctIndex": 0,
+                    "hint": "A useful account can include something the learner still wants to find out."
+                  }
+                }
               ]
             }
           ]
@@ -538,7 +729,8 @@
               "A meeting where you present your finished expedition product to the whole class"
             ],
             "correctAnswer": "A learner-led exchange about learning using accessible communication and invited support",
-            "conceptLabel": "student-led conference"
+            "conceptLabel": "student-led conference",
+            "studyKey": "question-cf8937ba6f"
           },
           {
             "type": "mcq",
@@ -550,7 +742,8 @@
               "The target is the expedition product; the rubric is the audience's reaction"
             ],
             "correctAnswer": "The target is the HOWL statement; the rubric is the 1 to 4 scale",
-            "conceptLabel": "target and rubric"
+            "conceptLabel": "target and rubric",
+            "studyKey": "question-c59ae95894"
           },
           {
             "type": "mcq",
@@ -562,7 +755,8 @@
               "Because he uses stronger adjectives, like responsible and hard-working"
             ],
             "correctAnswer": "Because he connects his claim to specific recorded examples",
-            "conceptLabel": "evidence not adjectives"
+            "conceptLabel": "evidence not adjectives",
+            "studyKey": "question-b568da93bf"
           },
           {
             "type": "mcq",
@@ -574,7 +768,8 @@
               "Say so honestly and choose an uncertainty, next check or support"
             ],
             "correctAnswer": "Say so honestly and choose an uncertainty, next check or support",
-            "conceptLabel": "when no gap is found"
+            "conceptLabel": "when no gap is found",
+            "studyKey": "question-d22c1e8812"
           },
           {
             "type": "mcq",
@@ -586,7 +781,8 @@
               "Your single best week of the term, told in full detail"
             ],
             "correctAnswer": "Connect criteria and relevant evidence with a gap, uncertainty or next check",
-            "conceptLabel": "the shape of the story"
+            "conceptLabel": "the shape of the story",
+            "studyKey": "question-78e5c963da"
           },
           {
             "type": "shortAnswer",
@@ -612,19 +808,24 @@
         "mode": "list",
         "items": [
           {
-            "text": "Respect: I would say a ____. My evidence is ____ (week ____, ____)."
+            "text": "Respect: I would say a ____. My evidence is ____ (week ____, ____).",
+            "studyKey": "frame-6aaa1b179d"
           },
           {
-            "text": "Responsibility: I would say a ____. My evidence is ____ (week ____, ____)."
+            "text": "Responsibility: I would say a ____. My evidence is ____ (week ____, ____).",
+            "studyKey": "frame-19dadf15d4"
           },
           {
-            "text": "Perseverance: I would say a ____. My evidence is ____ (week ____, ____)."
+            "text": "Perseverance: I would say a ____. My evidence is ____ (week ____, ____).",
+            "studyKey": "frame-78f6cbe41e"
           },
           {
-            "text": "An identified gap, uncertainty or next check is ____. If no gap is identified, I can honestly say ____."
+            "text": "An identified gap, uncertainty or next check is ____. If no gap is identified, I can honestly say ____.",
+            "studyKey": "frame-faa4ca838f"
           },
           {
-            "text": "Next term starts with ____."
+            "text": "Next term starts with ____.",
+            "studyKey": "frame-515eafd5d4"
           },
           {
             "text": "One piece of feedback I considered was ____, so I decided to ____."
@@ -704,6 +905,40 @@
                   "position": "bottom-center",
                   "anchorX": 49,
                   "anchorY": 65
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1x27-7ee718fd",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "lead-the-exchange",
+                  "label": "Lead the exchange",
+                  "description": "The learner can guide a conference by choosing work to show and a way to share it. Listeners can support that choice.",
+                  "x": 30,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "cy-quiz",
+                    "itemKey": "question-cf8937ba6f"
+                  },
+                  "explain": {
+                    "resourceRef": "cy-frames",
+                    "itemKey": "frame-515eafd5d4"
+                  },
+                  "reading": {
+                    "resourceRef": "cy-reading",
+                    "cue": "accessible ways to lead the exchange",
+                    "glossaryRef": "cy-glossary",
+                    "term": "Student-led conference"
+                  },
+                  "practice": {
+                    "question": "Which exchange leaves the learner in charge of the story?",
+                    "first": "An adult chooses every example and speaks for the learner.",
+                    "second": "The learner points to a chosen example and uses AAC.",
+                    "correctIndex": 1,
+                    "hint": "Notice who picked the evidence and decided how to explain it."
+                  }
                 }
               ]
             }

@@ -126,10 +126,14 @@ describe('JSON mode', () => {
     await draftFamilyUpdate();
     expect(draftBox().value).toBe(PROSE);
     await setValue(control('Also in'), 'Spanish');
+    expect(button('Draft in Spanish').disabled).toBe(true);
+    await click(q('[data-comms-reviewed]'));
     await click(button('Draft in Spanish'));
     await click(tab('Recommendation letter'));
+    await setValue(control('Specific examples'), 'Shows clear reasoning.');
     await click(button('Draft from my notes'));
     await click(tab('Reply to a family message'));
+    await setValue(control('What I want to say'), 'Thank you for your message.');
     await click(button('Draft from my notes'));
     await click(tab('Report-card comments (batch)'));
     await setValue(control('One student per line'), 'S1 | reads | rushing | Perseverance 3');
@@ -297,6 +301,7 @@ describe('translations', () => {
     mount();
     await draftFamilyUpdate();
     await setValue(control('Also in'), 'Spanish');
+    await click(q('[data-comms-reviewed]'));
     await click(button('Draft in Spanish'));
     expect(q('[data-comms-translation]').value).toBe(SPANISH);
     await setValue(control('Also in'), 'Somali');
@@ -310,6 +315,7 @@ describe('translations', () => {
     mount();
     await draftFamilyUpdate();
     await setValue(control('Also in'), 'Spanish');
+    await click(q('[data-comms-reviewed]'));
     await click(button('Draft in Spanish'));
     await setValue(q('[data-comms-translation]'), `${SPANISH} (revisado)`);
     await setValue(control('Also in'), 'Somali');
@@ -323,6 +329,7 @@ describe('translations', () => {
     mount();
     await draftFamilyUpdate();
     await setValue(control('Also in'), 'Spanish');
+    await click(q('[data-comms-reviewed]'));
     await click(button('Draft in Spanish'));
     await click(button('Copy all'));
     expect(copied[0]).toContain(`--- Spanish (machine draft; have a bilingual colleague check) ---\n${SPANISH}`);
@@ -371,6 +378,7 @@ describe('work is not lost', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
 
     await click(tab('Recommendation letter'));
+    await setValue(control('Specific examples'), 'Explains each step.');
     await click(button('Draft from my notes'));
     await click(tab('Family update'));
     await click(button('Close'));
@@ -514,6 +522,7 @@ describe('back-translation check', () => {
     mount();
     await draftFamilyUpdate();
     await setValue(control('Also in'), 'Spanish');
+    await click(q('[data-comms-reviewed]'));
     await click(button('Draft in Spanish'));
     await click(q('[data-comms-back-translate]'));
     const last = calls[calls.length - 1];
@@ -658,6 +667,76 @@ describe('evidence check, notes and the attention filter', () => {
     expect(notes.textContent).toContain('Habits: Perseverance 3');
   });
 
+  it('checks pasted labels without a roster and leaves a corrected row mounted until focus moves away', async () => {
+    mockModel(prompt => JSON.stringify(codenamesIn(prompt).map(codename => ({
+      codename, comment:codename === 'S1' ? 'Ask S2 for a tip.' : 'I saw a good try.'
+    }))));
+    mount();
+    await click(tab('Report-card comments (batch)'));
+    await setValue(control('One student per line'), grid(3));
+    await click(button('Draft from my notes'));
+    expect(q('[data-comms-row="S1"] [data-comms-check-recipient]')).toBeTruthy();
+    expect(q('[data-comms-row="S2"] [data-comms-check-recipient]')).toBeNull();
+    await click(q('[data-comms-attention-toggle]'));
+    expect(rowCodenames()).toEqual(['S1']);
+    const field=rowBoxes()[0];
+    await act(async()=>field.focus());
+    await setValue(field, 'Ask');
+    expect(document.activeElement).toBe(field);
+    expect(q('[data-comms-row="S1"] [data-comms-check-recipient]')).toBeNull();
+    await setValue(field, 'Ask for a tip.');
+    expect(rowBoxes()[0]).toBe(field);
+    await act(async()=>field.blur());
+    expect(rowCodenames()).toEqual([]);
+    await click(q('[data-comms-attention-toggle]'));
+    expect(rowComments()[0]).toBe('Ask for a tip.');
+  });
+
+  it('includes cross-family labels and translation differences in review, also when searching by translated wording', async () => {
+    mockModel(prompt => JSON.stringify(codenamesIn(prompt).map(codename => ({
+      codename, comment:prompt.startsWith('Translate') ? (codename==='S2' ? 'S1 tuvo un 8%.' : 'Un buen día.') : 'A good day.'
+    }))));
+    mount();
+    await click(tab('Report-card comments (batch)'));
+    await setValue(control('One student per line'), grid(7));
+    await click(button('Draft from my notes'));
+    await setValue(control('Also in'), 'Spanish');
+    await click(q('[data-comms-translate-rows]'));
+    await click(q('[data-comms-attention-toggle]'));
+    expect(rowCodenames()).toEqual(['S2']);
+    expect(q('[data-comms-check-recipient]')).toBeTruthy();
+    expect(q('[data-comms-check-numbers]')).toBeTruthy();
+    expect(q('[data-comms-number-details]')).toBeNull();
+    await setValue(q('#comms-batch-search'),'tuvo');
+    expect(rowCodenames()).toEqual(['S2']);
+    await click(q('[data-comms-include-row]'));
+    expect(rowCodenames()).toEqual([]);
+    await click(q('[data-comms-copy-all]'));
+    expect(copied.at(-1)).not.toContain('tuvo');
+  });
+
+  it('routes only a changed measurement to batch review and clears the warning when the translation is omitted', async () => {
+    mockModel(prompt => JSON.stringify(codenamesIn(prompt).map(codename => ({
+      codename, comment: prompt.startsWith('Translate') ?
+        (codename === 'S2' ? '82 dígitos correctos por minuto.' : '82 palabras correctas por minuto.') : '82 wcpm.'
+    }))));
+    mount();
+    await click(tab('Report-card comments (batch)'));
+    await setValue(control('One student per line'), grid(3).replaceAll('reads carefully', '82 wcpm'));
+    await click(button('Draft from my notes'));
+    await setValue(control('Also in'), 'Spanish');
+    await click(q('[data-comms-translate-rows]'));
+    await click(q('[data-comms-attention-toggle]'));
+    expect(rowCodenames()).toEqual(['S2']);
+    expect(q('[data-comms-check-units]')).not.toBeNull();
+    expect(q('[data-comms-number-details]').textContent).toContain('82 dígitos correctos por minuto');
+    await click(q('[data-comms-include-row]'));
+    expect(rowCodenames()).toEqual([]);
+    await click(q('[data-comms-copy-all]'));
+    expect(copied.at(-1)).toContain('82 palabras correctas por minuto');
+    expect(copied.at(-1)).not.toMatch(/dígitos|different units/);
+  });
+
   it('can show only the comments that need a look', async () => {
     mockModel(invented);
     mount();
@@ -690,12 +769,520 @@ describe('evidence check, notes and the attention filter', () => {
   });
 });
 
+describe('one family at a time', () => {
+  const roster = { classId: 'group-one', className: 'Art', students: { Robin07: '', Pine09: '' } };
+  const dashboardData = [['Robin07', 82], ['Pine09', 54]].map(([studentNickname, wcpm], i) => ({
+    studentNickname, id: 'temp' + i, studentFileId: 'student-fixture-' + i,
+    probeHistory: { [studentNickname]: [{ activity: 'orf', date: '2026-02-12', wcpm }] },
+  }));
+  const select = name => setValue(control('Codename'), name);
+  const openReply = async () => { await click(tab('Reply to a family message')); await select('Robin07'); };
+  const insert = () => click(q('[data-comms-insert-evidence]'));
+  const refresh = (uploads, selectedRoster = roster) => act(() => root.render(React.createElement(Panel, { isOpen: true, t: k => k, roster: selectedRoster, dashboardData: uploads })));
+  afterEach(() => { document.querySelectorAll('iframe[data-comms-print-frame]').forEach(f => f.remove()); });
+
+  it('makes an editable reply from chosen teacher wording without sending the incoming message or family perspective', async () => {
+    mount({ roster, dashboardData }); await openReply();
+    await setValue(control('Their message'), 'Please call me privately.');
+    await setValue(control('Family perspective'), 'Private home context');
+    await setValue(control('A strength I noticed'), 'You explained both steps.');
+    await setValue(control('What helped'), 'We used fraction strips.');
+    await setValue(control('Question for the family'), 'What works at home?');
+    await setValue(control('What I want to say'), 'My personal reminder');
+    await setValue(draftBox(), 'Previous wording');
+    expect(q('[data-comms-own-field="message"], [data-comms-own-field="familyInput"]')).toBeNull();
+    const use = () => q('[data-comms-use-words]');
+    expect(use().disabled).toBe(true);
+    const choose = id => click(q('[data-comms-own-field="' + id + '"]'));
+    await choose('familyQuestion'); await choose('strength'); await choose('support');
+    await setValue(control('What helped'), 'We drew our own examples.');
+    expect(q('[data-comms-own-field="support"]').checked).toBe(false);
+    await click(use());
+    const text = 'You explained both steps.\n\nWhat works at home?';
+    expect(draftBox().value).toBe(text);
+    expect(document.activeElement).toBe(draftBox());
+    expect(q('[data-comms-copy-preview]').textContent).toBe(text);
+    await click(q('[data-comms-copy-all]'));
+    expect(copied.at(-1)).toBe(text);
+    await click(q('[data-comms-print]'));
+    expect(document.querySelector('iframe[data-comms-print-frame]').getAttribute('srcdoc')).not.toMatch(/AI helped|private|personal reminder|Private home/);
+    expect(calls).toHaveLength(0);
+    await click(q('[data-comms-use-version="0"]'));
+    expect(draftBox().value).toBe('Previous wording');
+    await select('Pine09');
+    expect(q('[data-comms-own-field], [data-comms-copy-preview]')).toBeNull();
+    await select('Robin07');
+    expect(q('[data-comms-own-field="strength"]').checked).toBe(false);
+    expect(JSON.stringify(localStorage)).not.toContain('Private home');
+  });
+
+  it('keeps an edited translation with the older draft, withholding it until the restored wording is checked', async () => {
+    mount(); await draftFamilyUpdate();
+    await setValue(control('Also in'), 'Spanish'); await click(q('[data-comms-reviewed]'));
+    await click(button('Draft in Spanish'));
+    await setValue(q('[data-comms-translation]'), 'Una nota revisada.');
+    await click(q('[data-comms-own-field="learned"]')); await click(q('[data-comms-use-words]'));
+    expect(q('[data-comms-copy-preview]').textContent).toBe('Fractions on a number line.');
+    expect(q('[data-comms-translation]')).toBeNull();
+    await click(q('[data-comms-use-version="0"]'));
+    expect(q('[data-comms-translation]').value).toBe('Una nota revisada.');
+    expect(q('[data-comms-reviewed]').checked).toBe(false);
+    expect(q('[data-comms-copy-preview]').textContent).not.toContain('Una nota');
+    await click(q('[data-comms-reviewed]'));
+    expect(q('[data-comms-copy-preview]').textContent).toContain('Una nota revisada.');
+  });
+
+  it('spots an updated record in place, protects edits and offers one exact line replacement', async () => {
+    mount({ roster, dashboardData }); await openReply();
+    await setValue(control('What I want to say'), 'First line');
+    await insert();
+    expect(q('[data-comms-insert-evidence]').disabled).toBe(true);
+    const before = control('What I want to say').value;
+    await setValue(control('What I want to say'), before + '\nKeep this 82 wcpm line.');
+    await setValue(draftBox(), 'Robin07 read 82 wcpm.');
+    await setValue(control('Also in'), 'Spanish'); await click(q('[data-comms-reviewed]'));
+    await click(button('Draft in Spanish'));
+    const change = wcpm => refresh([{ ...dashboardData[0], probeHistory: { Robin07: [{ activity: 'orf', date: '2026-02-12', wcpm }] } }, dashboardData[1]]);
+    await change(86);
+    expect(q('[data-comms-reviewed]').checked).toBe(false);
+    expect(q('[data-comms-fact-changed]').textContent).toContain('82 wcpm');
+    expect(q('[data-comms-fact-preview]').textContent).toContain('86 wcpm');
+    expect(q('[data-comms-copy-preview]').textContent).not.toContain(SPANISH);
+    await click(q('[data-comms-replace-fact]'));
+    expect(control('What I want to say').value).toBe(before.replace('82 wcpm', '86 wcpm') + '\nKeep this 82 wcpm line.');
+    expect(draftBox().value).toBe('Robin07 read 82 wcpm.');
+    expect(q('[data-comms-fact-changed]')).toBeNull();
+    await change(87);
+    await click(q('[data-comms-remove-fact]'));
+    expect(control('What I want to say').value).toBe('First line\nKeep this 82 wcpm line.');
+    expect(q('[data-comms-fact-changed]')).toBeNull();
+  });
+
+  it('preserves the teacher’s edits to a fact when the source later disappears', async () => {
+    mount({ roster, dashboardData }); await openReply(); await insert();
+    await setValue(control('What I want to say'), 'My wording about the reading');
+    await refresh([{ ...dashboardData[0], probeHistory: {} }, dashboardData[1]]);
+    expect(control('What I want to say').value).toBe('My wording about the reading');
+    expect(q('[data-comms-replace-fact], [data-comms-remove-fact]')).toBeNull();
+  });
+
+  it('discards a draft based on superseded notes in the same learner file', async () => {
+    let finish;
+    mockModel(() => new Promise(resolve => { finish = resolve; }));
+    mount({ roster, dashboardData }); await openReply(); await insert();
+    await setValue(draftBox(), 'Original draft.');
+    await click(q('[data-comms-draft]'));
+    await setValue(control('What I want to say'), 'Corrected evidence');
+    await act(async () => { finish('Old evidence only'); });
+    expect(draftBox().value).toBe('Original draft.');
+    expect(q('[data-comms-draft]').disabled).toBe(false);
+    expect(toasts()).toContain('inputs changed');
+  });
+
+  it('excludes the active roster label from the number comparison but still checks matching digits in a score', async () => {
+    mount({ roster, dashboardData }); await openReply();
+    await setValue(draftBox(), 'Robin07 read 07 words and scored 82%.');
+    await setValue(control('Also in'), 'Arabic'); await click(q('[data-comms-reviewed]'));
+    mockModel(() => 'قرأ ٠٧ كلمات و ٨٢٪');
+    await click(button('Draft in Arabic'));
+    expect(q('[data-comms-check-message]')).toBeNull();
+    await setValue(q('[data-comms-translation]'), 'قرأ ٨٢٪');
+    expect(q('[data-comms-number-details] dd').textContent).toBe('07');
+    await setValue(q('[data-comms-translation]'), 'Pine09 read ٨٢٪');
+    expect(q('[data-comms-check-recipient]')).not.toBeNull();
+    expect(q('[data-comms-number-details]')).toBeNull();
+  });
+
+  it('compares whole fractions, times, dates, negative signs and repeated values without exporting the review', async () => {
+    mount({ roster, dashboardData }); await openReply();
+    await setValue(draftBox(), '3/4 of the page. 09:30 on 02/04. Changes −5 and 12%, 12%.');
+    await setValue(control('Also in'), 'Spanish'); await click(q('[data-comms-reviewed]'));
+    mockModel(() => '4/3 de la página. 30:09 el 04/02. Cambios +5 y 12%.');
+    await click(button('Draft in Spanish'));
+    const diff = () => Array.from(document.querySelectorAll('[data-comms-number-details] dd')).map(n => n.textContent);
+    expect(diff()).toEqual(['3/4 · 09:30 · 02/04 · -5 · 12%', '4/3 · 30:09 · 04/02 · +5']);
+    expect(q('[data-comms-copy-preview]').textContent).not.toContain('3/4 · 09:30');
+    await setValue(q('[data-comms-translation]'), '¾ de la página. 09:30 el 02 / 04. Cambios -5 y 12 %, 12%.');
+    expect(diff()).toEqual([]);
+    await setValue(q('[data-comms-translation]'), '¾ de la página. 09:30 el 02 / 04. Cambios -5 y 12 %.');
+    expect(diff()).toEqual(['12%', 'None']);
+    await setValue(q('[data-comms-translation]'), Array.from({length:20},(_,i)=>100+i).join(' '));
+    expect(diff()[1]).toBe('100 · 101 · 102 · 103 · 104 · 105 · 106 · 107 · …');
+  });
+
+  it('matches measures by quantity, including repeated scores, without requiring a back-translation', async () => {
+    mount({ roster, dashboardData }); await openReply();
+    await setValue(draftBox(), 'Robin07 read 82 wcpm, 19 dcpm, 19 words correct per minute and 50%.');
+    await setValue(control('Also in'), 'Spanish'); await click(q('[data-comms-reviewed]'));
+    mockModel(() => '50 por ciento. 19 palabras correctas por minuto, 82 palabras por minuto y 19 dígitos por minuto.');
+    await click(button('Draft in Spanish'));
+    expect(q('[data-comms-check-message]')).toBeNull();
+    const input = q('[data-comms-translation]');
+    await setValue(input, '50%. 19 WCPM, 19 palabras por minuto, 82 dígitos correctos por minuto.');
+    expect(q('[data-comms-check-units]')).not.toBeNull();
+    expect(q('[data-comms-check-numbers]')).toBeNull();
+    const details = () => Array.from(document.querySelectorAll('[data-comms-number-details] dd')).map(n => n.textContent);
+    expect(details()).toEqual(['82 wcpm · 19 dcpm', '82 dígitos correctos por minuto · 19 palabras por minuto']);
+    await setValue(input, '19 dcpm, 19 wcpm, 82 minutos y 50%.');
+    expect(details()).toEqual(['82 wcpm', '82 minutos']);
+    await click(q('[data-comms-copy-all]'));
+    expect(copied.at(-1)).not.toMatch(/different units|82 wcpm ·/);
+    await setValue(input, 'Pine09 19 dcpm, 19 wcpm, 82 minutos y 50%.');
+    expect(q('[data-comms-check-recipient]')).not.toBeNull();
+    expect(details()).toEqual([]);
+    await setValue(input, '19 dcpm, 19 wcpm, 82 palabras por minuto y 50%.');
+    expect(q('[data-comms-check-message]')).toBeNull();
+  });
+
+  it('tracks Arabic numerals, missing placeholders and a changed unit when checking meaning', async () => {
+    mount({ roster, dashboardData }); await openReply();
+    await setValue(draftBox(), '[Student] read 82 wcpm and 50% of the list.');
+    await setValue(control('Also in'), 'Arabic'); await click(q('[data-comms-reviewed]'));
+    mockModel(prompt => prompt.includes('back into English') ? '[Student] read 82% and 50%.' : '[Student] قرأ ٨٢ و ٥٠٪');
+    await click(button('Draft in Arabic'));
+    expect(q('[data-comms-check-message]')).toBeNull();
+    expect(q('[data-comms-copy-preview] [lang="ar"]').dir).toBe('rtl');
+    await click(q('[data-comms-back-translate]'));
+    expect(q('[data-comms-check-back]').textContent).toContain('82%');
+    await setValue(q('[data-comms-translation]'), 'قرأ ٢٨ و ٥٠٪');
+    expect(q('[data-comms-check-back]')).toBeNull();
+    expect(q('[data-comms-check-numbers]')).not.toBeNull();
+    expect(q('[data-comms-check-placeholders]')).not.toBeNull();
+    expect(q('[data-comms-number-details]').textContent).toContain('82');
+    expect(q('[data-comms-number-details]').textContent).toContain('28');
+    expect(q('[data-comms-number-details]').textContent).not.toContain('50');
+    await setValue(q('[data-comms-translation]'), '[Student] قرأ ۸۲ و ۵۰٪');
+    expect(q('[data-comms-check-message]')).toBeNull();
+    await click(q('[data-comms-copy-all]'));
+    expect(copied.at(-1)).toBe(q('[data-comms-copy-preview]').textContent);
+  });
+
+  it('flags a codename outside the intended audience with full word boundaries and without quoting it in the warning', async () => {
+    const classList = { ...roster, students: { ...roster.students, Blue: '', 'Blue Jay': '', 'نجم': '' } };
+    mount({ roster: classList, dashboardData });
+    await setValue(draftBox(), 'This week Pine09 finished a project.');
+    expect(q('[data-comms-check-recipient]').textContent).not.toContain('Pine09');
+    await click(tab('Reply to a family message')); await select('Blue Jay');
+    await setValue(draftBox(), 'Blue Jay explained it to Pine091.');
+    expect(q('[data-comms-check-recipient]')).toBeNull();
+    await setValue(draftBox(), 'Blue Jay explained it to BLUE.');
+    expect(q('[data-comms-check-recipient]')).not.toBeNull();
+    await setValue(draftBox(), 'نجم');
+    expect(q('[data-comms-check-recipient]')).not.toBeNull();
+    await setValue(draftBox(), 'Blue Jay again.');
+    await setValue(control('Also in'), 'Arabic'); await click(q('[data-comms-reviewed]'));
+    mockModel(() => 'بداية نجم.');
+    await click(button('Draft in Arabic'));
+    expect(q('[data-comms-check-recipient]')).not.toBeNull();
+  });
+
+  it('lets a teacher leave a translation out across all exports and hides an old Drive link on edits', async () => {
+    mount(); await draftFamilyUpdate();
+    await setValue(control('Also in'), 'Spanish'); await click(q('[data-comms-reviewed]'));
+    await click(button('Draft in Spanish')); await click(q('[data-comms-include-translation]'));
+    expect(q('[data-comms-translation]').value).toBe(SPANISH);
+    const prior = window.AlloModules.DriveDelivery;
+    window.AlloModules.DriveDelivery = { readMailboxConfig: () => ({}), deliverCall: vi.fn(async () => ({ url: 'https://docs.google.com/document/d/synthetic' })) };
+    try {
+      await click(q('[data-comms-copy-all]')); await click(q('[data-comms-print]')); await click(q('[data-comms-drive]'));
+      expect(q('a[href*="synthetic"]')).not.toBeNull();
+      for (const text of [copied.at(-1), q('[data-comms-copy-preview]').textContent, document.querySelector('iframe[data-comms-print-frame]').getAttribute('srcdoc'), window.AlloModules.DriveDelivery.deliverCall.mock.calls[0][1].text]) {
+        expect(text).toContain(PROSE);
+        expect(text).not.toContain(SPANISH);
+      }
+      await click(q('[data-comms-include-translation]'));
+      expect(q('a[href*="synthetic"]')).toBeNull();
+      expect(q('[data-comms-copy-preview]').textContent).toContain(SPANISH);
+      await setValue(draftBox(), 'New wording');
+      expect(q('[data-comms-old-source]').textContent).toContain(PROSE);
+      expect(q('[data-comms-copy-preview]').textContent).not.toContain(SPANISH);
+    } finally { window.AlloModules.DriveDelivery = prior; }
+  });
+
+  it('keeps drafts, notes, earlier versions, reviews, RTL and printable/copyable output with the right file', async () => {
+    mockModel(prompt => prompt.startsWith('Translate') ? 'عمل رائع' : prompt.includes('Pine09') ? 'Pine09 read 54 wcpm.' : 'Robin07 read 82 wcpm.');
+    mount({ roster, dashboardData });
+    expect(q('[data-comms-codename-picker]')).toBeNull();
+    await openReply();
+    await setValue(control('Their message'), 'How was reading today?');
+    await insert();
+    expect(control('What I want to say').value).toMatch(/Assessment Center.*2026-02-12.*82 wcpm/);
+    await click(q('[data-comms-draft]'));
+    await setValue(draftBox(), 'First version for Robin07.');
+    await click(q('[data-comms-draft]'));
+    await setValue(control('Also in'), 'Arabic');
+    expect(button('Draft in Arabic').disabled).toBe(true);
+    await click(q('[data-comms-reviewed]'));
+    await click(button('Draft in Arabic'));
+    expect(q('[data-comms-translation]').dir).toBe('rtl');
+    await select('Pine09');
+    expect(q('[data-comms-audience]').textContent).toContain('Pine09');
+    expect(document.getElementById('allo-live-commstudio').textContent).toContain('Pine09');
+    expect(control('Their message').value).toBe('');
+    expect(control('What I want to say').value).toBe('');
+    expect(draftBox().value).toBe('');
+    expect(control('Also in').value).toBe('');
+    expect(q('[data-comms-versions], [data-comms-copy-all], [data-comms-translation]')).toBeNull();
+    const n = calls.length;
+    await click(q('[data-comms-draft]'));
+    expect(calls).toHaveLength(n);
+    await insert(); await click(q('[data-comms-draft]'));
+    expect(calls.at(-1).prompt).toContain('54 wcpm');
+    expect(calls.at(-1).prompt).not.toMatch(/82 wcpm|Robin07|reading today/);
+    await click(q('[data-comms-copy-all]'));
+    expect(copied.at(-1)).toContain('Pine09');
+    expect(copied.at(-1)).not.toMatch(/Robin07|عمل/);
+    await click(q('[data-comms-print]'));
+    const print = () => Array.from(document.querySelectorAll('iframe[data-comms-print-frame]')).at(-1).getAttribute('srcdoc');
+    expect(print()).toContain('54 wcpm');
+    expect(print()).not.toMatch(/Robin07|عمل/);
+    await select('Robin07');
+    expect(control('Their message').value).toContain('reading today');
+    expect(q('[data-comms-versions]').textContent).toContain('First version');
+    expect(q('[data-comms-translation]').value).toContain('عمل');
+    expect(q('[data-comms-reviewed]').checked).toBe(true);
+    await click(q('[data-comms-print]'));
+    expect(print()).toContain('dir="rtl"');
+    expect(print()).toContain('عمل');
+    expect(print()).not.toContain('54 wcpm');
+    await click(q('[data-comms-copy-all]'));
+    expect(copied.at(-1)).toContain('82 wcpm');
+    expect(copied.at(-1)).toContain('عمل');
+    await setValue(draftBox(), 'Robin07 scored 82%.');
+    expect(q('[data-comms-draft-gaps]').textContent).toContain('82%');
+    expect(q('[data-comms-reviewed]').checked).toBe(false);
+    await click(tab('Family update'));
+    await setValue(control('What we learned'), 'We practiced reading in pairs.');
+    await click(q('[data-comms-draft]'));
+    expect(calls.at(-1).prompt).toContain('reading in pairs');
+    expect(calls.at(-1).prompt).not.toMatch(/Robin07|Pine09|wcpm|UNTRUSTED_CODENAME/);
+    await click(tab('Reply to a family message'));
+    expect(control('Codename').value).toBe('Robin07');
+    expect(draftBox().value).toContain('82%');
+  });
+
+  it('ignores a model that returns a late result after its signal is aborted', async () => {
+    let resolveLate;
+    mockModel(() => new Promise(resolve => { resolveLate = resolve; }));
+    mount({ roster, dashboardData }); await openReply(); await insert();
+    await click(q('[data-comms-draft]'));
+    await select('Pine09');
+    expect(calls[0].signal.aborted).toBe(true);
+    await setValue(draftBox(), 'Pine09 manual reply.');
+    await act(async () => { resolveLate('An old reply for Robin07.'); });
+    expect(draftBox().value).toBe('Pine09 manual reply.');
+    await select('Robin07');
+    expect(draftBox().value).toBe('');
+  });
+
+  it('ignores a late translation, Drive result and clipboard fallback after an audience change', async () => {
+    mount({ roster, dashboardData }); await openReply();
+    await setValue(draftBox(), 'Robin07 read 82 wcpm.');
+    await setValue(control('Also in'), 'Arabic');
+    await click(q('[data-comms-reviewed]'));
+    let finish;
+    const deferred = () => new Promise(resolve => { finish = resolve; });
+    mockModel(deferred);
+    await click(button('Draft in Arabic'));
+    await select('Pine09');
+    expect(calls[0].signal.aborted).toBe(true);
+    await act(async () => { finish('Delayed Robin07 translation'); });
+    expect(q('[data-comms-translation]')).toBeNull();
+    await select('Robin07');
+    expect(q('[data-comms-translation]')).toBeNull();
+    const priorDelivery = window.AlloModules.DriveDelivery;
+    window.AlloModules.DriveDelivery = { readMailboxConfig: () => ({}), deliverCall: vi.fn(deferred) };
+    try {
+      await click(q('[data-comms-drive]'));
+      expect(window.AlloModules.DriveDelivery.deliverCall.mock.calls[0][1].text).toContain('82 wcpm');
+      await select('Pine09');
+      await setValue(draftBox(), 'Pine09 read 54 wcpm.');
+      await act(async () => { finish({ url: 'https://docs.google.com/document/d/synthetic' }); });
+      expect(q('a[href*="synthetic"]')).toBeNull();
+      expect(toasts()).not.toContain('Sent to your Drive');
+    } finally { window.AlloModules.DriveDelivery = priorDelivery; }
+    const oldClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const fallback = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: fallback } });
+    try {
+      window.alloCopyText = vi.fn(deferred);
+      await click(q('[data-comms-copy-all]'));
+      expect(window.alloCopyText.mock.calls[0][0]).toContain('54 wcpm');
+      await select('Robin07');
+      await act(async () => { finish(false); });
+      expect(fallback).not.toHaveBeenCalled();
+      expect(draftBox().value).toBe('Robin07 read 82 wcpm.');
+    } finally {
+      if (oldClipboard) Object.defineProperty(navigator, 'clipboard', oldClipboard);
+      else delete navigator.clipboard;
+    }
+  });
+
+  it('follows a stable file id through reordering, blocks ambiguous matches and never carries facts to a replacement file or class', async () => {
+    mount({ roster, dashboardData }); await openReply(); await insert();
+    refresh(dashboardData.slice().reverse().map(d => ({ ...d, id: d.id + '-new' })));
+    expect(control('What I want to say').value).toContain('82 wcpm');
+    refresh([...dashboardData, { ...dashboardData[0], studentFileId: 'replacement-001' }]);
+    expect(q('[data-comms-ambiguous]')).not.toBeNull();
+    expect(q('[data-comms-insert-evidence]')).toBeNull();
+    expect(control('What I want to say').value).toBe('');
+    await setValue(control('What I want to say'), 'Manual only.');
+    refresh([{ ...dashboardData[0], studentFileId: 'replacement-001' }]);
+    expect(control('What I want to say').value).toBe('');
+    refresh(dashboardData, { ...roster, classId: 'group-two' });
+    expect(control('What I want to say').value).toBe('');
+    refresh(dashboardData);
+    expect(control('What I want to say').value).toContain('82 wcpm');
+  });
+
+  it('does not transfer a reused codename to a different roster learner, with or without an upload', async () => {
+    const first = { ...roster, learnerIds: { Robin07: 'LRN-first' } };
+    const next = { ...roster, learnerIds: { Robin07: 'LRN-next' } };
+    mount({ roster: first, dashboardData: [] }); await openReply();
+    await setValue(control('Their message'), 'Private first question');
+    refresh([], next);
+    expect(control('Their message').value).toBe('');
+    refresh([], first);
+    expect(control('Their message').value).toBe('Private first question');
+    refresh(dashboardData, first); await insert();
+    expect(control('What I want to say').value).toContain('82 wcpm');
+    refresh(dashboardData, next);
+    expect(control('What I want to say').value).toBe('');
+    expect(q('[data-comms-ambiguous]')).not.toBeNull();
+    expect(q('[data-comms-insert-evidence]')).toBeNull();
+    refresh(dashboardData, first);
+    expect(control('What I want to say').value).toContain('82 wcpm');
+  });
+
+  it('keeps the audience visible while editing and omits other upload labels from the family workspace', async () => {
+    mount({ roster, dashboardData: [...dashboardData, { studentNickname: 'Unmatched Example', id: 'unmatched-1' }] });
+    await click(tab('Reply to a family message'));
+    expect(q('[data-comms-unmatched]').textContent).toContain('missing or duplicate codenames');
+    expect(dialog().textContent).not.toContain('Unmatched Example');
+    await select('Robin07');
+    expect(q('[data-comms-audience]').closest('.sticky').textContent).toContain('Robin07');
+    const editor = q('[data-comms-editor]');
+    expect(editor.classList.contains('overflow-y-auto')).toBe(true);
+    expect(editor.contains(q('[data-comms-audience]'))).toBe(false);
+    expect(editor.contains(tab('Reply to a family message'))).toBe(true);
+    expect(q('[data-comms-unmatched]')).toBeNull();
+    expect(dialog().textContent).not.toContain('Unmatched Example');
+  });
+
+  it('supports a conference without AI and isolates the optional notes from other learners', async () => {
+    mount({ roster, dashboardData }); await openReply();
+    await setValue(control('A strength I noticed'), 'Compared two fractions.');
+    await setValue(control('What helped'), 'Equal-size paper strips.');
+    await setValue(control('Family perspective'), 'Enjoys cooking.');
+    await setValue(control('Question for the family'), 'What works at home?');
+    await click(q('[data-comms-copy-plan]'));
+    expect(calls).toHaveLength(0);
+    expect(copied[0]).toContain('Equal-size paper strips.');
+    await click(q('[data-comms-draft]'));
+    expect(calls[0].prompt).toContain('<UNTRUSTED_CONFERENCE_NOTES>');
+    expect(calls[0].prompt).toContain('Enjoys cooking.');
+    await select('Pine09');
+    expect(control('What helped').value).toBe('');
+    expect(q('[data-comms-copy-plan]').disabled).toBe(true);
+  });
+
+  it('keeps older quizzes out of automatic evidence until the teacher reviews a specific result', async () => {
+    const older = { ...dashboardData[0], probeHistory: {}, history: [{ type: 'quiz', id: 'old', data: { questions: [{ options: ['A','B'], correctAnswer: 'A' }] } }], responses: { old: { 0: 'A' } } };
+    mount({ roster, dashboardData: [older] }); await openReply();
+    const facts = q('[data-comms-fact]');
+    expect(q('[data-comms-insert-evidence]').disabled).toBe(true);
+    await setValue(facts, facts.options[1].value); await insert();
+    expect(control('What I want to say').value).toBe('');
+    await click(button('I reviewed this fact'));
+    expect(control('What I want to say').value).toContain('100%');
+  });
+
+  it('flags omitted scores only for the teacher, without copying them or their reason to a draft', async () => {
+    const uploads = [
+      { ...dashboardData[0], screeningHistory: [
+        { activity: 'orf', wcpm: 9991, invalidReason: 'private-reason' },
+        { activity: 'orf', wcpm: 9992, unit: '%' },
+        { activity: 'math', correct: 9993, noScore: true, untimed: true }
+      ] },
+      { ...dashboardData[1], screeningHistory: [
+        { activity: 'orf', wcpm: 9994, home: true },
+        { activity: 'orf', studentNickname: 'Other', wcpm: 9995, invalid: true }
+      ] }
+    ];
+    const warning = () => q('[data-comms-evidence-review]');
+    const excluded = /999[1-5]|private-reason|results were left out/;
+    mockModel(() => 'Reading is going well.');
+    mount({ roster, dashboardData: uploads });
+    expect(warning()).toBeNull();
+    await openReply();
+    expect(warning().textContent).toContain('Check the original records');
+    expect(q('[data-comms-fact]').textContent).not.toMatch(excluded);
+    await insert();
+    expect(control('What I want to say').value).toContain('82 wcpm');
+    await click(q('[data-comms-draft]'));
+    expect(calls.at(-1).prompt).not.toMatch(excluded);
+    await select('Pine09');
+    expect(warning()).toBeNull();
+    await click(tab('Family update'));
+    expect(warning()).toBeNull();
+    await click(tab('Report-card comments (batch)'));
+    expect(warning().textContent).toContain('Check the original records');
+    await click(button('Fill from roster'));
+    expect(control('One student per line').value).not.toMatch(excluded);
+  });
+
+  it('flags a unit swap on the correct batch row and leaves private notes out of roster fill', async () => {
+    localStorage.setItem('allo_teacher_comments', JSON.stringify([['sf:student-fixture-0:resource', [{ text: 'Private test comment' }]]]));
+    mockModel(() => JSON.stringify([{ codename: 'Robin07', comment: 'Reading 82%.' }, { codename: 'Pine09', comment: 'Reading 54 wcpm.' }]));
+    mount({ roster, dashboardData });
+    await click(tab('Report-card comments (batch)')); await click(button('Fill from roster'));
+    expect(control('One student per line').value).not.toContain('Private test comment');
+    await click(q('[data-comms-draft]'));
+    expect(q('[data-comms-row-gaps="Robin07"]').textContent).toContain('82%');
+    expect(q('[data-comms-row-gaps="Pine09"]')).toBeNull();
+  });
+});
+
 describe('print', () => {
   const printedHtml = () => {
     const frames = Array.from(document.querySelectorAll('iframe[data-comms-print-frame]'));
     return frames[frames.length - 1].getAttribute('srcdoc');
   };
   afterEach(() => { document.querySelectorAll('iframe[data-comms-print-frame]').forEach((f) => f.remove()); });
+
+  it('previews and prints only the selected family, even in a filtered list, and guards a stale individual translation', async () => {
+    const onClose = vi.fn();
+    mount({ onClose });
+    await click(tab('Report-card comments (batch)'));
+    await setValue(control('One student per line'), grid(7));
+    await click(q('[data-comms-draft]'));
+    await setValue(control('Also in'), 'Spanish'); await click(q('[data-comms-translate-rows]'));
+    await setValue(q('#comms-batch-search'), 'S2');
+    expect(rowCodenames()).toEqual(['S2']);
+    const row = suffix => q('[data-comms-row="S2"] [data-comms-' + suffix + ']');
+    await click(row('copy-family')); await click(row('print-family'));
+    expect(copied.at(-1)).toBe(row('copy-preview').textContent);
+    expect(printedHtml().match(/<section class="page">/g)).toHaveLength(1);
+    for (const out of [copied.at(-1), printedHtml()]) {
+      expect(out).toContain('S2 comment');
+      expect(out).toContain('S2 en español');
+      expect(out).not.toMatch(/S1|S3|S4|S7/);
+    }
+    await click(button('Close')); expect(onClose).not.toHaveBeenCalled();
+    await click(button('Keep editing'));
+    await click(row('include-row')); await click(row('copy-family'));
+    expect(copied.at(-1)).not.toContain('S2 en español');
+    expect(q('[data-comms-translate-rows]')).toBeNull();
+    expect(row('row-copy-translation').disabled).toBe(true);
+    await click(row('include-row')); await setValue(rowBoxes()[0], 'Edited 2.');
+    expect(row('row-copy-translation').disabled).toBe(true);
+    await click(row('print-family'));
+    expect(printedHtml()).not.toContain('S2 en español');
+    expect(printedHtml()).toContain('Edited 2.');
+    await click(q('[data-comms-copy-all]'));
+    expect(copied.at(-1)).toContain('S1 comment');
+    expect(copied.at(-1)).not.toContain('S2 en español');
+  });
 
   it('prints a report-card batch one page per student with a blank name line and each current translation', async () => {
     const onClose = vi.fn();

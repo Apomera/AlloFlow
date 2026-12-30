@@ -13,7 +13,7 @@ describe('Zones of Regulation navigation accessibility', () => {
 
   it('provides roving, named tabs linked to the active panel', () => {
     const text = source();
-    expect(text).toContain("role: 'tablist', 'aria-label': 'Zones of Regulation tabs'");
+    expect(text).toContain(`role: 'tablist', 'aria-label': __alloT('sel.zones.a11y_zones_of_regulation_tabs', "Zones of Regulation tabs")`);
     expect(text).toContain("'data-zones-tab': tab.id");
     expect(text).toContain("id: 'zones-tab-' + tab.id");
     expect(text).toContain("tabIndex: isActive ? 0 : -1");
@@ -28,7 +28,7 @@ describe('Zones of Regulation navigation accessibility', () => {
     // Hub-wide toolbar contract (tests/sel_toolbar_toggle_names.test.js): a stable
     // name plus aria-pressed for the sound switch; the badge toggle opens a panel,
     // so it reports aria-expanded rather than pressed.
-    expect(text).toContain("'aria-label': 'Sound effects'");
+    expect(text).toContain(`'aria-label': __alloT('sel.zones.a11y_sound_effects', "Sound effects")`);
     expect(text).toContain("'aria-pressed': !!soundEnabled");
     expect(text).toContain("'aria-label': 'View badges (' + Object.keys(earnedBadges).length + ' of ' + shownBadges.length + ')'");
     expect(text).toContain("'aria-expanded': !!showBadgesPanel");

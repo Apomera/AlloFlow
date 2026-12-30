@@ -5,6 +5,7 @@
 // counted as discoveries but not in the total, which pushed clarity past 100% (and made 80% easier still).
 // ECHOLOCATION_FILE=<path> points the suite at another copy (the round's reference copy turns it red).
 import { beforeEach, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -23,9 +24,7 @@ const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").rep
 
 // The cave as the game builds it: SCENE_CAVE plus the objects getActiveScene() adds (webs, colony, passage, luna moth).
 function caveObjects() {
-  const a = SRC.indexOf('  var SCENE_CAVE = {');
-  const b = SRC.indexOf('  var SCENE_FOREST', a);
-  const cave = new Function('return ' + SRC.slice(a + '  var SCENE_CAVE = '.length, b).trim().replace(/;$/, ''))();
+  const cave = new Function('return ' + sliceBetween(SRC, '  var SCENE_CAVE = {', '  var SCENE_FOREST').slice('  var SCENE_CAVE = '.length).trim().replace(/;$/, ''))();
   const extra = [...SRC.matchAll(/base\.objects\.push\((\{[^\n]*\})\);/g)].map((m) => new Function('return ' + m[1])());
   return cave.objects.concat(extra);
 }

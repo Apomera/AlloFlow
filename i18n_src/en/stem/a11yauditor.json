@@ -446,6 +446,15 @@
     "toast_copied_clipboard": "Copied to clipboard!",
     "read_letter_aloud_aria": "Read barrier notice letter aloud",
     "badges_repair_mastery": "🛠️ Repair Studio Mastery: {done}/{total} WCAG missions repaired",
-    "badges_open_repair_studio": "Open Repair Studio"
+    "badges_open_repair_studio": "Open Repair Studio",
+    "wcag22_expand": "Expand guide ▾",
+    "study_2d": "2D principles",
+    "study_3d": "3D POUR colonnade",
+    "study_compare": "Compare",
+    "study_views": "POUR principle views",
+    "study_leg_p": "Perceivable",
+    "study_leg_o": "Operable",
+    "study_leg_u": "Understandable",
+    "study_leg_r": "Robust"
   }
 }

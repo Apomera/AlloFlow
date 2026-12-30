@@ -76,6 +76,100 @@ describe('TeachingWorkspaceCore — Collaborative Teaching Workspace Slice 1', (
     });
   }
 
+  it('rehearses a long guide without dropping choices or passing private data into prompts or device saves', () => {
+    const seed = {
+      id: 'seq-forest', title: 'Bosque', resourceId: 'guide-one', resourceFingerprint: 'abc', lessonLanguage: 'es-419',
+      privateCue: { say: 'Private teacher note' }, directions: {
+        body: 'Recorre la ruta.\n' + 'Mira el árbol. '.repeat(120) + 'Busca hojas.',
+        notes: 'Private notes', objectives: [{ label: 'Nombra una hoja.', score: 'Private score' }, { label: 'Nombra una hoja.' }],
+        choiceBoard: { enabled: true, prompt: 'Elige una opción.', choices: [
+          { label: 'Dibuja', description: 'Usa colores.', resourceRef: 'Private reference' }, { label: 'Escribe' },
+        ] },
+      },
+    };
+    const lesson = Core.createDirectionsSequence(seed);
+    expect(lesson.id).toBe('seq-forest');
+    expect(lesson.lessonLanguage).toBe('es-419');
+    expect(lesson.steps).toHaveLength(2);
+    for (const step of lesson.steps) {
+      expect(step.resourceId).toBe('guide-one');
+      expect(step.resourceFingerprint).toBe('abc');
+      expect(step.resourceType).toBe('directions');
+      expect(step.paper.prompt).toBe(step.publicPrompt);
+      expect(step.publicPrompt.length).toBeLessThanOrEqual(1200);
+    }
+    const prompt = lesson.steps.map(step => step.publicPrompt).join(' ');
+    expect(prompt).toContain(seed.directions.body);
+    expect(prompt).toContain('Elige una opción.\n• Dibuja — Usa colores.\n• Escribe');
+    expect(prompt.match(/Nombra una hoja/g)).toHaveLength(1);
+    expect(JSON.stringify(Core.sanitizeSequenceForStorage(lesson))).not.toContain('Private');
+    expect(Core.createDirectionsSequence({ directions: { body: ' ' } })).toBeNull();
+    expect(Core.createDirectionsSequence({ directions: { body: 'A'.repeat(72001) } })).toBeNull();
+  });
+
+  it('requires an explicit review before student screens, speech or print can use a translation', () => {
+    const sequence = Core.createTeachingSequence({ steps: [{
+      publicPrompt: 'Original', supports: { bilingualDirections: [
+        { lang: 'es', text: 'Private unreviewed' }, { lang: 'ar', text: 'Private draft', reviewed: 'false' },
+        { lang: 'fr', text: 'Bonjour', reviewed: true },
+      ] },
+    }] });
+    const page = { sequence, step: sequence.steps[0], learnerSupportLang: 'es', supportLang: 'ar' };
+    const stage = Core.buildPublicStagePayload(page);
+    expect(stage.availableSupports.map(item => item.lang)).toEqual(['fr']);
+    expect(JSON.stringify(stage) + Core.renderFullSequenceWorksheetHtml(page)).not.toContain('Private');
+  });
+
+  it('preserves legacy lessons and checks the opened version before writing inside the device lock', async () => {
+    const old = { ...makeRiverSequence(), id: 'seq-lesson' };
+    let contents = JSON.stringify({ [old.id]: old });
+    let locked = false;
+    const library = Core.createSequenceLibrary({
+      localStorage: {
+        getItem: () => contents,
+        setItem: (key, value) => {
+          expect(locked).toBe(true);
+          expect(key).toBe('alloflow_teaching_sequences_v1');
+          contents = value;
+        },
+      },
+      navigator: { locks: { request(key, write) {
+        expect(key).toBe('alloflow_teaching_sequences_v1');
+        locked = true;
+        try { return write(); } finally { locked = false; }
+      } } },
+    });
+    const base = library.snapshot().lessons[0];
+    const a = { ...base, revision: 2, title: 'Morning class', responses: ['private'] };
+    const b = { ...base, revision: 2, title: 'Afternoon class' };
+    expect((await library.save(a, base)).status).toBe('saved');
+    expect((await library.save(b, base)).status).toBe('conflict');
+    expect((await library.save(b, b)).status).toBe('conflict');
+    expect((await library.save(b, null)).status).toBe('conflict');
+    expect((await library.save({ ...b, id: 'seq-new' }, null)).status).toBe('saved');
+    expect(JSON.parse(contents)['seq-lesson'].title).toBe('Morning class');
+    expect(JSON.parse(contents)['seq-lesson'].responses).toBeUndefined();
+    expect(library.snapshot().lessons).toHaveLength(2);
+    contents = '{}';
+    expect((await library.save(a, base)).status).toBe('conflict');
+    expect(contents).toBe('{}');
+  });
+
+  it('never replaces unreadable storage or reports success for a denied or ignored save', async () => {
+    const initial = makeRiverSequence();
+    for (const raw of ['[', 'null', '[]', 'false']) {
+      let value = raw;
+      const library = Core.createSequenceLibrary({ localStorage: { getItem: () => value, setItem: (_, next) => { value = next; } } });
+      expect(library.snapshot().available).toBe(false);
+      expect((await library.save(initial, null)).status).toBe('error');
+      expect(value).toBe(raw);
+    }
+    for (const setItem of [() => {}, () => { throw Error('Quota'); }]) {
+      const library = Core.createSequenceLibrary({ localStorage: { getItem: () => null, setItem } });
+      expect((await library.save(initial, null)).status).toBe('error');
+    }
+  });
+
   it('strips raw student responses, roster, answer keys, and unpublished drafts when saving a sequence', () => {
     const seq = makeRiverSequence();
     const dirty = {
@@ -129,6 +223,95 @@ describe('TeachingWorkspaceCore — Collaborative Teaching Workspace Slice 1', (
     expect(Core.getAdjacentStepId(seq, 'step-observe', 1)).toBe('step-predict');
     expect(Core.getAdjacentStepId(seq, 'step-predict', -1)).toBe('step-observe');
     expect(Core.getAdjacentStepId(seq, 'step-compare', 1)).toBeNull();
+  });
+
+  it.each([
+    ['es-419', 'ltr', 'Usa papel', 'Nombre o seudónimo'],
+    ['ar', 'rtl', 'استخدم الورقة', 'الاسم أو الاسم المستعار'],
+  ])('uses the lesson language %s for the projector and both student print formats', (lang, dir, hint, name) => {
+    const sequence = { ...makeRiverSequence(), lessonLanguage: lang };
+    const page = { sequence, step: sequence.steps[1] };
+    const stage = Core.buildPublicStagePayload(page);
+    expect(stage.lessonLanguage).toBe(lang);
+    expect(stage.participationHint).toContain(hint);
+    expect(Core.renderPublicStageHtml(stage)).toContain('lang="' + lang + '" dir="' + dir + '"');
+    for (const html of [Core.renderContributionWorksheetHtml(page), Core.renderFullSequenceWorksheetHtml(page)]) {
+      expect(html).toContain('<html lang="' + lang + '" dir="' + dir + '">');
+      expect(html).toContain(name);
+      expect(html).not.toContain('Name / Codename');
+      expect(html).not.toContain(sequence.steps[1].privateCue.say);
+    }
+  });
+
+  it('keeps multiline prompts and reviewed Arabic directions readable on screen and paper', () => {
+    const prompt = 'أين يبطؤ الماء؟\nارسم مثالا.';
+    const sequence = Core.createTeachingSequence({
+      title: 'Exit ticket · دلتا النهر', steps: [{
+        stepId: 'example', title: 'Show', publicPrompt: prompt,
+        privateCue: { say: 'Teacher only' },
+        supports: { bilingualDirections: [{ lang: 'ar', label: 'العربية', text: 'اشرح الفكرة.', reviewed: true }] },
+      }, { stepId: 'second', title: 'Explain' }, { stepId: 'third', title: 'Apply' }],
+    });
+    const step = sequence.steps[0];
+    const page = { sequence, step, supportLang: 'ar' };
+    const screen = Core.buildPublicStagePayload({ sequence, step, learnerSupportLang: 'ar' });
+    expect(Core.renderPublicStageHtml(screen)).toMatch(/<bdi dir="ltr"[^>]*>1 \/ 3<\/bdi>/);
+    for (const html of [Core.renderPublicStageHtml(screen), Core.renderContributionWorksheetHtml(page), Core.renderFullSequenceWorksheetHtml(page)]) {
+      expect(html).toContain(prompt);
+      expect(html).toMatch(/<p dir="auto" style="white-space:pre-line;[^"]+">أين/);
+      expect(html).toContain('lang="ar"');
+      expect(html).toContain('<bdi>اشرح الفكرة.</bdi>');
+      expect(html).not.toContain('Teacher only');
+    }
+  });
+
+  it('keeps erased wording private and strips the original poll ID from approved examples', () => {
+    const id = 'private-poll-row';
+    let tray = Core.addDigitalSuggestion(Core.createCurationSession(), 'Private first answer', id);
+    tray = Core.curateSuggestion(tray, id, 'reveal', '   ');
+    expect(tray.suggestions[0]).toMatchObject({ status: 'private', redactedText: '' });
+    expect(Core.toPublishedStageState(tray).revealedExamples).toEqual([]);
+    tray = Core.curateSuggestion(tray, id, 'use-as-starting-point', '');
+    expect(tray.workingDraft).toBe('');
+    tray = Core.curateSuggestion(tray, id, 'reveal', 'Reviewed class wording');
+    tray = Core.curateSuggestion(tray, id, 'use-as-starting-point', 'Private next draft');
+    expect(tray.workingDraft).toBe('Private next draft');
+    const state = Core.toPublishedStageState(tray);
+    expect(state.revealedExamples[0]).toMatchObject({ id: 'ex-1', text: 'Reviewed class wording' });
+    expect(JSON.stringify(state)).not.toMatch(/private-poll-row|Private first answer|Private next draft/);
+    tray = Core.curateSuggestion(tray, id, 'redact', 'Edited later');
+    expect(Core.toPublishedStageState(tray).revealedExamples).toEqual([]);
+    tray = Core.curateSuggestion(tray, id, 'keep-private', '');
+    tray = Core.curateSuggestion(tray, id, 'reveal');
+    expect(Core.toPublishedStageState(tray).revealedExamples).toEqual([]);
+  });
+
+  it.each([
+    ['es-419', 'Sugerencia de la clase', 'Miremos al frente', 'Esperando a que el docente'],
+    ['ar', 'اقتراح الصف', 'لننظر إلى الأمام', 'في انتظار أن يعرض المعلم'],
+  ])('keeps class examples, pause, clear and close in the published language %s', (language, label, pause, wait) => {
+    const tray = Core.addDigitalSuggestion(Core.createCurationSession(), 'Draft', 'private-row');
+    const approved = Core.curateSuggestion(tray, 'private-row', 'reveal', 'Reviewed');
+    const state = Core.toPublishedStageState(approved, language);
+    expect(state.revealedExamples[0]).toMatchObject({ label, text: 'Reviewed' });
+    expect(JSON.stringify(state)).not.toMatch(/private-row|"Draft"/);
+    const channel = Core.createProjectorChannel('synthetic-language');
+    try {
+      channel.publish(Core.buildWaitingStagePayload('', Core.lessonWords(language).pause, language));
+      expect(channel.getLastPayload()).toMatchObject({ lessonLanguage: language, prompt: expect.stringContaining(pause) });
+      channel.resetToWaiting();
+      expect(channel.getLastPayload()).toMatchObject({ lessonLanguage: language, prompt: expect.stringContaining(wait) });
+    } finally { channel.close(); }
+    expect(channel.getLastPayload()).toMatchObject({ lessonLanguage: language, prompt: expect.stringContaining(wait) });
+  });
+
+  it('keeps the pause message on the projector channel and strips fields outside the waiting screen', () => {
+    const channel = Core.createProjectorChannel('synthetic-pause');
+    try {
+      channel.publish({ ...Core.buildWaitingStagePayload('Rivers', 'Eyes up front'), privateCue: 'Never sent' });
+      expect(channel.getLastPayload()).toMatchObject({ kind: 'waiting', prompt: 'Eyes up front' });
+      expect(JSON.stringify(channel.getLastPayload())).not.toContain('Never sent');
+    } finally { channel.close(); }
   });
 
   it('enforces a strict allowlisted public stage payload that never leaks private cues, raw responses, or unpublished drafts', () => {

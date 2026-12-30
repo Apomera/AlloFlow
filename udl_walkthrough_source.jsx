@@ -38,21 +38,32 @@ function _ensureUdlWalkthroughA11yCss() {
   if (document.getElementById('allo-udlwalk-a11y-css')) return;
   const st = document.createElement('style');
   st.id = 'allo-udlwalk-a11y-css';
+  const _rtSel = ':is([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-udl-walkthrough="true"],[data-udl-walkthrough="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]))';
+  const _dkSel = ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-udl-walkthrough="true"],[data-udl-walkthrough="true"][data-reading-theme="dark"]';
+  const _hcSel = ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-udl-walkthrough="true"],[data-udl-walkthrough="true"][data-reading-theme="highContrast"]';
   st.textContent =
     '[data-udl-walkthrough="true"] button,[data-udl-walkthrough="true"] a,[data-udl-walkthrough="true"] input,[data-udl-walkthrough="true"] select,[data-udl-walkthrough="true"] textarea,[data-udl-walkthrough="true"] summary{touch-action:manipulation;}' +
     '[data-udl-walkthrough="true"] button:focus-visible,[data-udl-walkthrough="true"] a:focus-visible,[data-udl-walkthrough="true"] input:focus-visible,[data-udl-walkthrough="true"] select:focus-visible,[data-udl-walkthrough="true"] textarea:focus-visible,[data-udl-walkthrough="true"] summary:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}' +
-    '.theme-dark [data-udl-walkthrough="true"] svg text{fill:#e2e8f0!important;}' +
-    '.theme-contrast [data-udl-walkthrough="true"] svg text{fill:#ffff00!important;}' +
-    '.theme-contrast [data-udl-walkthrough="true"] :focus-visible,[data-udl-walkthrough="true"][data-reading-theme="highContrast"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important;}' +
-    '[data-udl-walkthrough="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]){background:var(--allo-rt-bg,#f8fafc)!important;color:var(--allo-rt-fg,#0f172a)!important;border:1px solid var(--allo-rt-border,#cbd5e1)!important;}' +
-    '[data-udl-walkthrough="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(.sticky,.bg-white,.bg-slate-50,.bg-indigo-50,.bg-amber-50,.bg-sky-50,.bg-violet-50,.bg-emerald-50,details){background:var(--allo-rt-surface,var(--allo-rt-bg,#fff))!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;}' +
-    '[data-udl-walkthrough="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2,h3,h4,p,span,label,summary,strong,th,td):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-indigo-700):not(.bg-indigo-700 *):not(.bg-green-700):not(.bg-green-700 *):not(.bg-sky-700):not(.bg-sky-700 *):not(.bg-rose-600):not(.bg-rose-600 *){color:var(--allo-rt-fg,#0f172a)!important;}' +
-    '[data-udl-walkthrough="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) svg text{fill:var(--allo-rt-fg,#0f172a)!important;}' +
-    '[data-udl-walkthrough="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input,select,textarea){background:var(--allo-rt-bg,#fff)!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#94a3b8)!important;}' +
-    '@media (forced-colors: active){[data-udl-walkthrough="true"]{border:2px solid CanvasText!important;}[data-udl-walkthrough="true"] button:focus-visible,[data-udl-walkthrough="true"] a:focus-visible,[data-udl-walkthrough="true"] input:focus-visible,[data-udl-walkthrough="true"] select:focus-visible,[data-udl-walkthrough="true"] textarea:focus-visible,[data-udl-walkthrough="true"] summary:focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important;}}' +
+    '@media screen{' +
+    _rtSel + '{background:var(--allo-rt-bg,#f8fafc)!important;color:var(--allo-rt-fg,#0f172a)!important;border:1px solid var(--allo-rt-border,#cbd5e1)!important;}' +
+    _rtSel + ' :is(.sticky,.bg-white,.bg-slate-50,.bg-indigo-50,.bg-amber-50,.bg-sky-50,.bg-violet-50,.bg-emerald-50,details){background:var(--allo-rt-surface,var(--allo-rt-bg,#fff))!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;}' +
+    _rtSel + ' :is(h2,h3,h4,p,span,label,summary,strong,th,td):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-indigo-700):not(.bg-indigo-700 *):not(.bg-green-700):not(.bg-green-700 *):not(.bg-sky-700):not(.bg-sky-700 *):not(.bg-rose-600):not(.bg-rose-600 *){color:var(--allo-rt-fg,#0f172a)!important;}' +
+    _rtSel + ' svg text{fill:var(--allo-rt-fg,#0f172a)!important;}' +
+    _rtSel + ' :is(input,select,textarea){background:var(--allo-rt-bg,#fff)!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#94a3b8)!important;}' +
+    _dkSel + '{background:#0f172a!important;color:#f1f5f9!important;border:1px solid #334155!important;}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-udl-walkthrough="true"] :is(.sticky,.bg-white,.bg-slate-50,.bg-indigo-50,.bg-amber-50,.bg-sky-50,.bg-violet-50,.bg-emerald-50,details),[data-udl-walkthrough="true"][data-reading-theme="dark"] :is(.sticky,.bg-white,.bg-slate-50,.bg-indigo-50,.bg-amber-50,.bg-sky-50,.bg-violet-50,.bg-emerald-50,details){background:#1e293b!important;color:#f1f5f9!important;border-color:#475569!important;}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-udl-walkthrough="true"] svg text,[data-udl-walkthrough="true"][data-reading-theme="dark"] svg text{fill:#e2e8f0!important;}' +
+    _hcSel + '{background:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-udl-walkthrough="true"] :is(.sticky,.bg-white,.bg-slate-50,.bg-indigo-50,.bg-amber-50,.bg-sky-50,.bg-violet-50,.bg-emerald-50,details,input,select,textarea),[data-udl-walkthrough="true"][data-reading-theme="highContrast"] :is(.sticky,.bg-white,.bg-slate-50,.bg-indigo-50,.bg-amber-50,.bg-sky-50,.bg-violet-50,.bg-emerald-50,details,input,select,textarea){background:#000000!important;color:#ffffff!important;border-color:#ffff00!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-udl-walkthrough="true"] svg text,[data-udl-walkthrough="true"][data-reading-theme="highContrast"] svg text{fill:#ffff00!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-udl-walkthrough="true"] :focus-visible,[data-udl-walkthrough="true"][data-reading-theme="highContrast"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important;}' +
+    '}' +
+    '@media (forced-colors: active){[data-udl-walkthrough="true"]{border:2px solid CanvasText!important;}[data-udl-walkthrough="true"] button:is([aria-pressed="true"],[aria-selected="true"]){forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;}[data-udl-walkthrough="true"] button:focus-visible,[data-udl-walkthrough="true"] a:focus-visible,[data-udl-walkthrough="true"] input:focus-visible,[data-udl-walkthrough="true"] select:focus-visible,[data-udl-walkthrough="true"] textarea:focus-visible,[data-udl-walkthrough="true"] summary:focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important;}}' +
+    '@media print{[data-udl-walkthrough="true"],div.fixed:has(>[data-udl-walkthrough="true"]){display:none!important;}}' +
     '@media (prefers-reduced-motion: reduce){[data-udl-walkthrough="true"],[data-udl-walkthrough="true"] *,[data-udl-walkthrough="true"] *::before,[data-udl-walkthrough="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }
+try { _ensureUdlWalkthroughA11yCss(); } catch (_) {}
 
 const UDLWALK_PRINCIPLES = [
   { id: 'engagement', get label() { return _alloW2T("udlwalk.ui.engagement", "Engagement"); }, get hint() { return _alloW2T("udlwalk.ui.the_why_of_learning", "the \"why\" of learning"); }, color: 'amber' },
@@ -650,7 +661,7 @@ function UdlWalkLookForCard({ lookFor, entry, onCycle, onNoOpp, onNote, tt }) {
             >{(entry && entry.note) ? tt('udlwalk.edit_note', 'Edit note') : tt('udlwalk.add_note', 'Add note')}</button>
           </div>
           {showExamples && (
-            <ul className="mt-1.5 text-xs text-slate-600 list-disc pl-4 space-y-0.5">
+            <ul className="mt-1.5 text-xs text-slate-600 list-disc ps-4 space-y-0.5">
               {lookFor.examples.map((ex, i) => <li key={i}>{ex}</li>)}
             </ul>
           )}
@@ -764,14 +775,14 @@ function UdlWalkTrendChart({ trend, tt }) {
         <table className="mt-1 text-xs border-collapse">
           <thead>
             <tr>
-              <th scope="col" className="text-left p-1 text-slate-600">{tt('udlwalk.trend_month', 'Month')}</th>
-              {UDLWALK_PRINCIPLES.map((p) => <th key={p.id} scope="col" className="text-left p-1 text-slate-600">{tt('udlwalk.principle_' + p.id, p.label)}</th>)}
+              <th scope="col" className="text-start p-1 text-slate-600">{tt('udlwalk.trend_month', 'Month')}</th>
+              {UDLWALK_PRINCIPLES.map((p) => <th key={p.id} scope="col" className="text-start p-1 text-slate-600">{tt('udlwalk.principle_' + p.id, p.label)}</th>)}
             </tr>
           </thead>
           <tbody>
             {trend.buckets.map((b, i) => (
               <tr key={b} className="border-t border-slate-200">
-                <th scope="row" className="text-left p-1 font-normal text-slate-700">{udlwalkMonthLabel(b)}</th>
+                <th scope="row" className="text-start p-1 font-normal text-slate-700">{udlwalkMonthLabel(b)}</th>
                 {UDLWALK_PRINCIPLES.map((p) => {
                   const cell = trend.series[p.id][i];
                   return <td key={p.id} className="p-1 text-slate-700">{cell ? (Math.round(cell.rate * 100) + '% (n=' + cell.n + ')') : '—'}</td>;
@@ -987,8 +998,20 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault();
         event.stopPropagation();
+        if (dialog.querySelector('[data-udl-walkthrough-listen="true"][aria-pressed="true"]')) {
+          if (typeof stopUdlSpeechRef.current === 'function') stopUdlSpeechRef.current();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
         if (typeof stopUdlSpeechRef.current === 'function') stopUdlSpeechRef.current();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
@@ -1453,9 +1476,24 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
               <h2 id="udlwalk-title" className="text-lg font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">🚪</span> {tt('udlwalk.title', 'UDL Walkthrough')}</h2>
               <p id="udlwalk-subtitle" className="text-xs text-slate-600">{bt(tt('udlwalk.subtitle', 'Growth-framed classroom visits through a UDL lens — data stays on this device.'))}</p>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div data-udl-walkthrough-header-actions="true" onKeyDown={(e) => {
+              if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+              if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+              const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
+              const cur = btns.indexOf(e.target);
+              if (cur < 0 || btns.length < 2) return;
+              let rtl = false;
+              try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+              let next = cur;
+              if (e.key === 'Home') next = 0;
+              else if (e.key === 'End') next = btns.length - 1;
+              else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+              else next = (cur - 1 + btns.length) % btns.length;
+              e.preventDefault();
+              btns[next]?.focus();
+            }} className="flex items-center gap-1.5 shrink-0">
               {canOpenUdlReadingSettings && (
-                <button type="button" data-udl-walkthrough-reading-settings="true" data-help-key="udlwalk_reading_settings" aria-haspopup="dialog" onClick={openUdlReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100">Aa</button>
+                <button type="button" data-udl-walkthrough-reading-settings="true" data-help-key="udlwalk_reading_settings" aria-haspopup="dialog" onClick={openUdlReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100"><span aria-hidden="true">Aa</span></button>
               )}
               <button type="button" data-udl-walkthrough-listen="true" data-help-key="udlwalk_listen" aria-pressed={isSpeaking} onClick={toggleUdlSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isSpeaking ? tt('common.stop', 'Stop') : tt('common.listen', 'Listen')}</button>
               <button type="button" onClick={handleUdlClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl" aria-label={tt('udlwalk.close_aria', 'Close UDL Walkthrough')}>✕</button>
@@ -1470,9 +1508,11 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                   // Full ARIA tabs contract: role="tab" without arrow keys is
                   // announced-but-dead for screen-reader users.
                   if ((e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                  let rtl = false;
+                  try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
                   let next = null;
-                  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (tbIdx + 1) % tabs.length;
-                  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (tbIdx - 1 + tabs.length) % tabs.length;
+                  if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl) || e.key === 'ArrowDown') next = (tbIdx + 1) % tabs.length;
+                  else if ((e.key === 'ArrowLeft' && !rtl) || (e.key === 'ArrowRight' && rtl) || e.key === 'ArrowUp') next = (tbIdx - 1 + tabs.length) % tabs.length;
                   else if (e.key === 'Home') next = 0;
                   else if (e.key === 'End') next = tabs.length - 1;
                   if (next == null) return;
@@ -1526,7 +1566,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                   const vCount = visitCountByTeacher[r.id] || 0;
                   return (
                     <button key={r.id} type="button" data-help-key="udlwalk_pick_classroom" onClick={() => startDraft(r.id)}
-                      className="min-h-11 p-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-left focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none"
+                      className="min-h-11 p-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-start focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none"
                     >
                       <span className="block font-bold text-sm text-indigo-800">{udlwalkTeacherDisplay(r, config.anonymizeTeachers)}</span>
                       <span className="mt-0.5 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-600">
@@ -1631,7 +1671,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                   <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     {UDLWALK_STUDENT_INDICATORS.map((ind) => (
                       <button key={ind.id} type="button" onClick={() => logMoment(ind.id)}
-                        className="min-h-11 p-2 rounded-lg border border-sky-300 bg-white hover:bg-sky-50 text-left"
+                        className="min-h-11 p-2 rounded-lg border border-sky-300 bg-white hover:bg-sky-50 text-start"
                       >
                         <span className="block text-xs font-bold text-sky-800">{tt('udlwalk.' + ind.id, ind.label)}</span>
                         <span className="block text-xs text-slate-600">{ind.detail}</span>
@@ -1727,13 +1767,13 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                   return (
                     <li key={s.id}>
                       <button type="button" onClick={() => setViewSessionId(s.id)}
-                        className="w-full min-h-11 flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50 text-left"
+                        className="w-full min-h-11 flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50 text-start"
                       >
                         <span className="min-w-0">
                           <span className="block font-bold text-sm text-slate-800">{udlwalkTeacherDisplay(teacher, config.anonymizeTeachers)}</span>
                           <span className="block text-xs text-slate-600">{s.date} · {s.durationMin} {tt('udlwalk.minutes', 'min')}{(s.observer && s.observer.initials) ? (' · ' + tt('udlwalk.observer_short', 'obs.') + ' ' + s.observer.initials) : ''} · {(s.studentIndicators || []).length} {tt('udlwalk.moments_short', 'moments')}</span>
                         </span>
-                        <span className="shrink-0 text-right">
+                        <span className="shrink-0 text-end">
                           <span className="block text-xs font-bold text-green-700">{obs}/{rated.length} <span className="font-normal text-slate-600">{tt('udlwalk.observed_short', 'observed')}</span></span>
                           {s.sharedWithTeacher && <span className="block text-xs font-bold text-green-700">{tt('udlwalk.shared_badge', '✓ shared')}</span>}
                         </span>
@@ -1764,10 +1804,10 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                   <div>
                     <div className="overflow-x-auto bg-white border border-slate-300 rounded-xl p-2">
                       <table className="w-full text-xs border-collapse">
-                        <caption className="text-left text-sm font-bold text-slate-700 p-1">{tt('udlwalk.heatmap_caption', 'Share of ratings marked "observed", by guideline')}</caption>
+                        <caption className="text-start text-sm font-bold text-slate-700 p-1">{tt('udlwalk.heatmap_caption', 'Share of ratings marked "observed", by guideline')}</caption>
                         <thead>
                           <tr>
-                            <th scope="col" className="text-left p-1.5 text-slate-600">{tt('udlwalk.heatmap_guideline', 'Guideline')}</th>
+                            <th scope="col" className="text-start p-1.5 text-slate-600">{tt('udlwalk.heatmap_guideline', 'Guideline')}</th>
                             {agg.grades.map((g) => <th key={g} scope="col" className="p-1.5 text-slate-600">{g === UDLWALK_UNGRADED ? tt('udlwalk.ungraded', 'No grade') : g}</th>)}
                             <th scope="col" className="p-1.5 text-slate-700 font-bold">{tt('udlwalk.heatmap_all', 'All')}</th>
                           </tr>
@@ -1777,7 +1817,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                             const total = cellView(agg.totals[g.id]);
                             return (
                               <tr key={g.id} className="border-t border-slate-200">
-                                <th scope="row" className="text-left p-1.5 font-normal text-slate-700">
+                                <th scope="row" className="text-start p-1.5 font-normal text-slate-700">
                                   <span className="font-bold">{g.label}</span>{' '}
                                   <span className="text-xs text-slate-600">({(UDLWALK_PRINCIPLES.find((p) => p.id === g.principle) || {}).label})</span>
                                 </th>
@@ -1884,7 +1924,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                           </select>
                         </div>
                       </div>
-                      {irA && irB && irA === irB && <p className="mt-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">{tt('udlwalk.ir_same', 'Choose two different visits.')}</p>}
+                      {irA && irB && irA === irB && <p className="mt-1.5 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2">{tt('udlwalk.ir_same', 'Choose two different visits.')}</p>}
                       {agreement && (
                         <div className="mt-2 text-xs text-slate-700">
                           {agreement.bothRated === 0 ? (

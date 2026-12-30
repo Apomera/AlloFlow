@@ -50,6 +50,61 @@ describe('Assess student preview isolation',()=>{
 });
 
 async function voice(action,extra={}){let result;await act(async()=>window.dispatchEvent(new CustomEvent('alloflow:quiz-voice-control',{detail:{action,requestId:'experience-'+action,...extra,respond:r=>result=r}})));return result;}
+describe('Save messages in Student view', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('names the tab for drafts, completion and retakes without claiming a teacher received work', async () => {
+    vi.stubGlobal('__alloStudentView', true);
+    const p = props({ user: { uid: 'tab-student' }, onRecordQuizResponses: vi.fn() });
+    await render(p);
+    const saved = () => node('[data-assessment-draft-status]').textContent;
+    expect(saved()).toContain('this tab');
+    expect(saved()).toContain('Closing this tab can erase your draft');
+    await fill(node('textarea'), 'The root grows toward the water.');
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 420)); });
+    expect(saved()).toContain('Saved in this tab');
+    await submit();
+    const complete = node('[data-assessment-submitted]');
+    expect(node('[data-assessment-delivery-status]').textContent).toBe('Saved in this tab');
+    expect(complete.textContent).toContain('Submit Work includes these answers');
+    expect(complete.textContent).not.toContain('Received by teacher');
+    expect(p.addToast).toHaveBeenCalledWith('Saved in this tab', 'success');
+    expect(Object.keys(sessionStorage).some(k => k.startsWith('alloflow_assess_attempt_v1:'))).toBe(true);
+    expect(Object.keys(localStorage).some(k => k.startsWith('alloflow_assess_attempt_v1:'))).toBe(false);
+    await click(node('[data-assessment-start-another]'));
+    expect(node('[data-assessment-restart-confirm]').textContent).toContain('practice examples from this tab');
+  });
+
+  it('keeps tab recovery separate from live delivery and speech confirmation', async () => {
+    vi.stubGlobal('__alloQrStudentMode', { active: true });
+    const send = vi.fn().mockResolvedValueOnce({ status: 'unavailable' }).mockResolvedValue({ status: 'received' });
+    const p = props({ activeSessionCode: 'CLASS', sessionData: { quizState: { activityId: 'quiz-1', isActive: true } }, onSubmitLiveAnswer: send });
+    await render(p);
+    const result = await voice('submit', { confirmed: true });
+    expect(result.message).toContain('Saved in this tab');
+    expect(result.message).toContain('0 of 9 questions answered');
+    const delivery = () => node('[data-assessment-delivery-status]').textContent;
+    expect(delivery()).toBe('Saved in this tab');
+    expect((await voice('status')).message).toContain('Teacher receipt is not yet confirmed');
+    expect(node('[data-assessment-submitted]').textContent).toContain('Keep this tab open');
+    await click(button('Retry delivery'));
+    expect(delivery()).toBe('Received by teacher');
+    expect(node('[data-assessment-submitted]').textContent).not.toContain('Keep this tab open');
+    expect((await voice('status')).message).toContain('confirmed receipt');
+  });
+
+  it('does not promise persistent storage when the tab cannot save', async () => {
+    vi.stubGlobal('__alloLearnerRoleActive', true);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('Full', 'QuotaExceededError'); });
+    await render(props());
+    await fill(node('textarea'), 'Keep this response.');
+    await submit();
+    expect(node('[data-assessment-submitted]')).toBeNull();
+    expect(host.textContent).toContain('could not save');
+    expect(host.textContent).not.toContain('Saved in this tab');
+  });
+});
+
 describe('Assess session and voice boundaries',()=>{
  it('waits for the submitted result before narrating a scoped voice command',async()=>{
   const prior=window.AlloModules.AlloCommands;let scope;

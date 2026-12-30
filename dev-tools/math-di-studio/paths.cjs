@@ -354,6 +354,7 @@ function worked(id,[q,n,expr],hint){
  }
 }
 function compile(l,lessons){
+ if(!bank[l.id])return require('./skill_adapter.cjs').adaptedPaths(l,lessons);
  return bank[l.id].map(([title,match,ask,model,...examples],i)=>{
   const prior=lessons.find(x=>x.id===l.prior);
   const older=prior&&(i?prior.model:prior.guide);

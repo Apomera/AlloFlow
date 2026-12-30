@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — IRS Form 1040 (1913 Historical Scan)</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">IRS Form 1040 (1913 Historical Scan)</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">8 Headings</span>
+    <span class="stat-pill">5 Tables</span>
+    <span class="stat-pill">0 Described Graphics</span>
+    <span class="stat-pill">1 Link</span>
+    <span class="stat-pill">3 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> readable (5 lines)</span>
+    <span><strong>Remediated cues:</strong> 197 structured announcements (8 headings, 5 tables, 3 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Reported findings] Original public PDF before accessible HTML/PDF/UA-1 remediation (compare side-by-side against 00_ORIGINAL_SOURCE.pdf).</li>
+        <li>[Source text] Page 1: TO BE FILLED IN BY COLLECTOR. TO BE FILLED IN BY INTERNAL REVENUE BUREAU. List. No. District of Date received Form 1040. INCOME TAX.</li>
+        <li>[Source text] Page 2: 1. 2. 3. 4. 5. 6. 7. Total amount derived from salaries, wages, or compensation for personal service of whatever kind and in whateve</li>
+        <li>[Source text] Page 3: 1. 2. 3. 4. 5. 6. 7. $ 3 GENERAL DEDUCTIONS. The amount of necessary expenses actually paid in carrying on business, but not includi</li>
+        <li>[Source text] Page 4: 4 INSTRUCTIONS. 1. This return shall be made by every citizen of the United States, whether residing at home or abroad, and by every</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge unverified">Accessible Semantic HTML (Unverified — Human Review Required)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (197)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (8)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (5)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (1)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (3)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 197 of 197</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="text">[Paragraph] United States Internal Revenue — Historical Archive (Act of October 3, 1913)</li>
+        <li data-kind="heading">[Heading Level 1] IRS Form 1040 (1913 Historical Return)</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="text">[Paragraph] Unsigned Automated Draft (Human Review Required): Rebuilt faithfully from the born-digital archival proof PDF 00_ORIGINAL_SOURCE.pdf (4 pages; filenam</li>
+        <li data-kind="heading">[Heading Level 2] Return of Annual Net Income of Individuals — Summary &amp; Tax Calculation (Page 1)</li>
+        <li data-kind="text">[Paragraph] Form 1040 — Income Tax. United States Internal Revenue. Return of Annual Net Income of Individuals (as provided by Act of Congress, approved October 3</li>
+        <li data-kind="text">[Paragraph] Penalty Notice: The penalty for failure to have this return in the hands of the Collector of Internal Revenue on or before March 1 is $20 to $1,000. (</li>
+        <li data-kind="table">[Table &quot;Administrative Filing Boxes &amp; Taxpayer Identification (Page 1)&quot;: 5 rows, headers: Section | Form Fields | To Be Filled In by Collector | To Be Filled In by Internal Revenue Bureau | Tax Period | Taxpayer Identity]</li>
+        <li data-kind="table">[Table header] Section</li>
+        <li data-kind="table">[Table header] Form Fields</li>
+        <li data-kind="table">[Table header] To Be Filled In by Collector</li>
+        <li data-kind="table">[Table cell] List No.; District of; Date received</li>
+        <li data-kind="table">[Table header] To Be Filled In by Internal Revenue Bureau</li>
+        <li data-kind="table">[Table cell] File No.; Assessment List; Page; Line</li>
+        <li data-kind="table">[Table header] Tax Period</li>
+        <li data-kind="table">[Table cell] Return of net income received or accrued during the year ended December 31, 191__. (For the year 1913, from March 1, to </li>
+        <li data-kind="table">[Table header] Taxpayer Identity</li>
+        <li data-kind="table">[Table cell] Filed by (or for) [Full name of individual], of [Street and No.], in the City, Town, or Post Office of [City/Town], Stat</li>
+        <li data-kind="text">[Paragraph] Fill in pages 2 and 3 before making entries below.</li>
+        <li data-kind="table">[Table &quot;Income, Deductions &amp; Normal Tax Computation — Lines 1 through 7 (Page 1)&quot;: 8 rows, headers: Line | Description | Amount ($) | 1 | 2 | 3]</li>
+        <li data-kind="table">[Table header] Line</li>
+        <li data-kind="table">[Table header] Description</li>
+        <li data-kind="table">[Table header] Amount ($)</li>
+        <li data-kind="table">[Table header] 1</li>
+        <li data-kind="table">[Table cell] Gross Income (see page 2, line 12)</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 2</li>
+        <li data-kind="table">[Table cell] General Deductions (see page 3, line 7)</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 3</li>
+        <li data-kind="table">[Table cell] Net Income</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 4</li>
+        <li data-kind="table">[Table cell] Deductions and exemptions allowed in computing income subject to the normal tax of 1 per cent: Dividends and net earning</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 5</li>
+        <li data-kind="table">[Table cell] Amount of income on which the normal tax has been deducted and withheld at the source (see page 2, line 9, column A)</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 6</li>
+        <li data-kind="table">[Table cell] Specific exemption of $3,000 or $4,000, as the case may be (see Instructions 3 and 19)</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 7</li>
+        <li data-kind="table">[Table cell] Total deductions and exemptions (Items 4, 5, and 6) — followed by Taxable Income on which the normal tax of 1 per cent i</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="heading">[Heading Level 3] Line 8 — Additional or Super Tax Schedule</li>
+        <li data-kind="text">[Paragraph] When the net income shown above on line 3 exceeds $20,000, the additional tax thereon must be calculated as per schedule below:</li>
+        <li data-kind="table">[Table &quot;Line 8 Graduated Additional (Super) Tax Schedule and Total Tax Liability (Page 1&quot;: 10 rows, headers: Rate | Net Income Bracket | Income ($) | Tax ($) | 1 per cent | 2 per cent]</li>
+        <li data-kind="table">[Table header] Rate</li>
+        <li data-kind="table">[Table header] Net Income Bracket</li>
+        <li data-kind="table">[Table header] Income ($)</li>
+        <li data-kind="table">[Table header] Tax ($)</li>
+        <li data-kind="table">[Table header] 1 per cent</li>
+        <li data-kind="table">[Table cell] On amount over $20,000 and not exceeding $50,000</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 2 per cent</li>
+        <li data-kind="table">[Table cell] On amount over $50,000 and not exceeding $75,000</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 3 per cent</li>
+        <li data-kind="table">[Table cell] On amount over $75,000 and not exceeding $100,000</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 4 per cent</li>
+        <li data-kind="table">[Table cell] On amount over $100,000 and not exceeding $250,000</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 5 per cent</li>
+        <li data-kind="table">[Table cell] On amount over $250,000 and not exceeding $500,000</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 6 per cent</li>
+        <li data-kind="table">[Table cell] On amount over $500,000</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] Subtotal</li>
+        <li data-kind="table">[Table cell] Total additional or super tax</li>
+        <li data-kind="table">[Table cell] —</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] Normal Tax</li>
+        <li data-kind="table">[Table cell] Total normal tax (1 per cent of amount entered on line 7)</li>
+        <li data-kind="table">[Table cell] —</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] Total</li>
+        <li data-kind="table">[Table cell] Total tax liability</li>
+        <li data-kind="table">[Table cell] —</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="heading">[Heading Level 2] Gross Income — Lines 1 through 12 (Page 2)</li>
+        <li data-kind="text">[Paragraph] This statement must show in the proper spaces the entire amount of gains, profits, and income received by or accrued to the individual from all source</li>
+        <li data-kind="table">[Table &quot;Gross Income Statement — Lines 1 through 12 (Page 2)&quot;: 13 rows, headers: Line | Description of Income | Column A: Amount on which tax has been deducted and withheld at the source ($) | Column B: Amount on which tax has NOT been deducted and withheld at the source ($) | 1 | 2]</li>
+        <li data-kind="table">[Table header] Line</li>
+        <li data-kind="table">[Table header] Description of Income</li>
+        <li data-kind="table">[Table header] Column A: Amount on which tax has been deducted and withheld at the source ($)</li>
+        <li data-kind="table">[Table header] Column B: Amount on which tax has NOT been deducted and withheld at the source ($)</li>
+        <li data-kind="table">[Table header] 1</li>
+        <li data-kind="table">[Table cell] Total amount derived from salaries, wages, or compensation for personal service of whatever kind and in whatever form pa</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 2</li>
+        <li data-kind="table">[Table cell] Total amount derived from professions, vocations, businesses, trade, commerce, or sales or dealings in property, whether</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 3</li>
+        <li data-kind="table">[Table cell] Total amount derived from rents and from interest on notes, mortgages, and securities (other than reported on lines 5 an</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 4</li>
+        <li data-kind="table">[Table cell] Total amount of gains and profits derived from partnership business, whether the same be divided and distributed or not</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 5</li>
+        <li data-kind="table">[Table cell] Total amount of fixed and determinable annual gains, profits, and income derived from interest upon bonds and mortgages </li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 6</li>
+        <li data-kind="table">[Table cell] Total amount of income derived from coupons, checks, or bills of exchange for or in payment of interest upon bonds issue</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 7</li>
+        <li data-kind="table">[Table cell] Total amount of income received from fiduciaries</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 8</li>
+        <li data-kind="table">[Table cell] Total amount of income derived from any source whatever, not specified or entered elsewhere on this page</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 9</li>
+        <li data-kind="table">[Table cell] Totals. Note: Enter total of Column A on line 5 of first page.</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 10</li>
+        <li data-kind="table">[Table cell] Aggregate totals of Columns A and B</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 11</li>
+        <li data-kind="table">[Table cell] Total amount of income derived from dividends on the stock or from the net earnings of corporations, joint-stock compani</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 12</li>
+        <li data-kind="table">[Table cell] Total “Gross Income” (to be entered on line 1 of first page)</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="heading">[Heading Level 2] General Deductions &amp; Affidavits (Page 3)</li>
+        <li data-kind="table">[Table &quot;General Deductions — Lines 1 through 7 (Page 3)&quot;: 8 rows, headers: Line | Description of Deduction | Amount ($) | 1 | 2 | 3]</li>
+        <li data-kind="table">[Table header] Line</li>
+        <li data-kind="table">[Table header] Description of Deduction</li>
+        <li data-kind="table">[Table header] Amount ($)</li>
+        <li data-kind="table">[Table header] 1</li>
+        <li data-kind="table">[Table cell] The amount of necessary expenses actually paid in carrying on business, but not including business expenses of partnersh</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 2</li>
+        <li data-kind="table">[Table cell] All interest paid within the year on personal indebtedness of taxpayer</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 3</li>
+        <li data-kind="table">[Table cell] All national, State, county, school, and municipal taxes paid within the year (not including those assessed against loca</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 4</li>
+        <li data-kind="table">[Table cell] Losses actually sustained during the year incurred in trade or arising from fires, storms, or shipwreck, and not compens</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 5</li>
+        <li data-kind="table">[Table cell] Debts due which have been actually ascertained to be worthless and which have been charged off within the year</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 6</li>
+        <li data-kind="table">[Table cell] Amount representing a reasonable allowance for the exhaustion, wear, and tear of property arising out of its use or empl</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="table">[Table header] 7</li>
+        <li data-kind="table">[Table cell] Total “General Deductions” (to be entered on line 2 of first page)</li>
+        <li data-kind="table">[Table cell] $</li>
+        <li data-kind="heading">[Heading Level 3] Affidavit to Be Executed by Individual Making His Own Return</li>
+        <li data-kind="text">[Paragraph] I solemnly swear (or affirm) that the foregoing return, to the best of my knowledge and belief, contains a true and complete statement of all gains, p</li>
+        <li data-kind="text">[Paragraph] Sworn to and subscribed before me this [day] day of [month], 191__. Signature of individual: [Signature]. Seal of officer taking affidavit · Official </li>
+        <li data-kind="heading">[Heading Level 3] Affidavit to Be Executed by Duly Authorized Agent Making Return for Individual</li>
+        <li data-kind="text">[Paragraph] I solemnly swear (or affirm) that I have sufficient knowledge of the affairs and property of [Name of individual] to enable me to make a full and comp</li>
+        <li data-kind="text">[Paragraph] Sworn to and subscribed before me this [day] day of [month], 191__. Signature of agent: [Signature]. Seal of officer taking affidavit · Official capac</li>
+        <li data-kind="text">[Paragraph] [See instructions on back of this page.]</li>
+        <li data-kind="heading">[Heading Level 2] Instructions — Items 1 through 20 (Page 4)</li>
+        <li data-kind="list">[List item] This return shall be made by every citizen of the United States, whether residing at home or abroad, and by every person residing </li>
+        <li data-kind="list">[List item] When an individual by reason of minority, sickness or other disability, or absence from the United States, is unable to make his o</li>
+        <li data-kind="list">[List item] The normal tax of 1 per cent shall be assessed on the total net income less the specific exemption of $3,000 or $4,000 as the case</li>
+        <li data-kind="list">[List item] The additional or super tax shall be calculated as stated on page 1.</li>
+        <li data-kind="list">[List item] This return shall be filed with the Collector of Internal Revenue for the district in which the individual resides if he has no ot</li>
+        <li data-kind="list">[List item] This return must be filed on or before the first day of March succeeding the close of the calendar year for which return is made.</li>
+        <li data-kind="list">[List item] The penalty for failure to file the return within the time specified by law is $20 to $1,000. In case of refusal or neglect to ren</li>
+        <li data-kind="list">[List item] When the return is not filed within the required time by reason of sickness or absence of the individual, an extension of time, no</li>
+        <li data-kind="list">[List item] This return properly filled out must be made under oath or affirmation. Affidavits may be made before any officer authorized by la</li>
+        <li data-kind="list">[List item] Expense for medical attendance, store accounts, family supplies, wages of domestic servants, cost of board, room, or house rent fo</li>
+        <li data-kind="list">[List item] The farmer, in computing the net income from his farm for his annual return, shall include all moneys received for produce and ani</li>
+        <li data-kind="list">[List item] In calculating losses, only such losses as shall have been actually sustained and the amount of which has been definitely ascertai</li>
+        <li data-kind="list">[List item] Persons receiving fees or emoluments for professional or other services, as in the case of physicians or lawyers, should include a</li>
+        <li data-kind="list">[List item] Debts which were contracted during the year for which return is made, but found in said year to be worthless, may be deducted from</li>
+        <li data-kind="list">[List item] Amounts due or accrued to the individual members of a partnership from the net earnings of the partnership, whether apportioned an</li>
+        <li data-kind="list">[List item] United States pensions shall be included as income.</li>
+        <li data-kind="list">[List item] Estimated advance in value of real estate is not required to be reported as income, unless the increased value is taken up on the </li>
+        <li data-kind="list">[List item] Costs of suits and other legal proceedings arising from ordinary business may be treated as an expense of such business, and may b</li>
+        <li data-kind="list">[List item] An unmarried individual or a married individual not living with wife or husband shall be allowed an exemption of $3,000. When husb</li>
+        <li data-kind="list">[List item] In computing net income there shall be excluded the compensation of all officers and employees of a State or any political subdivi</li>
+        <li data-kind="landmark">[Landmark: Footer]</li>
+        <li data-kind="text">[Paragraph] Source file: 00_ORIGINAL_SOURCE.pdf (1913 Form 1040 archival proof, 4 pages). Automated checks never certify legal WCAG 2.2 AA or PDF/UA conformance; </li>
+        <li data-kind="link">[Link] 00_ORIGINAL_SOURCE.pdf</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

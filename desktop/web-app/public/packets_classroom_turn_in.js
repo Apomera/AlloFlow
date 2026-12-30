@@ -25,6 +25,8 @@
   var DEFAULT_PLAYER_CACHE_PREFIX = 'alloflow-packets-player-';
   var DEFAULT_ALLOWED_FRAGMENT_PARAMS = ['result', 'sealed', 'r'];
   var RECOVERY_OPTIONS = Object.freeze(['download-file', 'show-qr']);
+  var MAILBOX_DOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+  var APPS_SCRIPT_MAILBOX_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/([A-Za-z0-9.-]+)\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
 
   var FORBIDDEN_PLAINTEXT_RESULT_KEYS = Object.create(null);
   [
@@ -562,6 +564,68 @@
 
   // ---- Origin & Path Normalization (fail-closed) ----
 
+  function getAllowedMailboxDomain(overrideDomain) {
+    if (overrideDomain != null) {
+      var ov = String(overrideDomain).trim().toLowerCase();
+      return MAILBOX_DOMAIN_RE.test(ov) ? ov : '';
+    }
+    var doc = root && root.document;
+    if (!doc || typeof doc.querySelector !== 'function') return '';
+    var meta = doc.querySelector('meta[name="alloflow-mailbox-domain"]');
+    var val = meta ? String(meta.getAttribute('content') || '').trim().toLowerCase() : '';
+    return MAILBOX_DOMAIN_RE.test(val) ? val : '';
+  }
+
+  function validateMailboxEndpoint(url, opts) {
+    var u = String(url || '').trim();
+    if (!u || u.length > 1024 || /[\x00-\x1f\x7f\s\\]/.test(u)) {
+      return { ok: false, code: 'INVALID_MAILBOX_ENDPOINT', message: 'Enter a valid https://script.google.com/.../exec Class Mailbox address.' };
+    }
+    var m = APPS_SCRIPT_MAILBOX_RE.exec(u);
+    if (!m) {
+      return { ok: false, code: 'INVALID_MAILBOX_ENDPOINT', message: 'Only https://script.google.com/.../exec Class Mailbox addresses are allowed.' };
+    }
+    try {
+      if (new URL(u).href !== u) {
+        return { ok: false, code: 'INVALID_MAILBOX_ENDPOINT', message: 'Use a clean https://script.google.com/.../exec address without query parameters or fragments.' };
+      }
+    } catch (_) {
+      return { ok: false, code: 'INVALID_MAILBOX_ENDPOINT', message: 'Use a valid https://script.google.com/.../exec address.' };
+    }
+    var lock = getAllowedMailboxDomain(opts && opts.allowedMailboxDomain);
+    var domain = m[1] ? String(m[1]).toLowerCase() : '';
+    if (lock && domain !== lock) {
+      return {
+        ok: false,
+        code: 'MAILBOX_DOMAIN_MISMATCH',
+        expectedDomain: lock,
+        actualDomain: domain,
+        message: 'This site only allows Class Mailbox addresses under ' + lock + ' (/a/macros/' + lock + '/s/.../exec).',
+      };
+    }
+    return { ok: true, url: u, domain: domain };
+  }
+
+  function checkScriptGoogleDomainLock(parsedUrl, overrideDomain) {
+    if (!parsedUrl || String(parsedUrl.hostname || '').toLowerCase() !== 'script.google.com') {
+      return { ok: true };
+    }
+    var lock = getAllowedMailboxDomain(overrideDomain);
+    if (!lock) return { ok: true };
+    var pathMatch = /^\/a\/macros\/([A-Za-z0-9.-]+)\/s\/[A-Za-z0-9_-]+\/exec$/i.exec(String(parsedUrl.pathname || ''));
+    var actual = pathMatch && pathMatch[1] ? String(pathMatch[1]).toLowerCase() : '';
+    if (actual !== lock) {
+      return {
+        ok: false,
+        code: 'MAILBOX_DOMAIN_MISMATCH',
+        expectedDomain: lock,
+        actualDomain: actual,
+        message: 'Google Apps Script links on this site must use the school domain ' + lock + ' (/a/macros/' + lock + '/s/.../exec).',
+      };
+    }
+    return { ok: true, domain: actual };
+  }
+
   function normalizeDistrictOrigin(rawOrigin, opts) {
     if (typeof rawOrigin !== 'string' || !rawOrigin.trim() || rawOrigin !== rawOrigin.trim()) {
       return { ok: false, code: 'INVALID_DISTRICT_ORIGIN', message: 'District origin must be a canonical HTTPS origin.' };
@@ -880,6 +944,9 @@
         message: 'Result link path does not match the configured district result path.',
       };
     }
+
+    var mailboxLockCheck = checkScriptGoogleDomainLock(parsed, cfg.allowedMailboxDomain);
+    if (!mailboxLockCheck.ok) return mailboxLockCheck;
 
     if (hasForbiddenUrlParams(parsed.search) || hasForbiddenUrlParams(parsed.hash)) {
       return { ok: false, code: 'FORBIDDEN_TOKEN_FIELD', message: 'Result link parameters must not include token fields.' };
@@ -1395,6 +1462,7 @@
     var exactMatches = [];
     var foreignOriginMatches = [];
     var wrongPathMatches = [];
+    var domainMismatchMatches = [];
     var conflictingPacketMatches = [];
 
     for (var m = 0; m < materials.length; m++) {
@@ -1413,7 +1481,10 @@
       if (pidInfo.packetId !== p.packetId) continue;
 
       var rawPath = extractRawPathname(rawUrl, parsed);
-      if (parsed.origin !== originCheck.origin) {
+      var matDomainCheck = checkScriptGoogleDomainLock(parsed, p.allowedMailboxDomain);
+      if (!matDomainCheck.ok) {
+        domainMismatchMatches.push({ url: rawUrl, expectedDomain: matDomainCheck.expectedDomain, actualDomain: matDomainCheck.actualDomain });
+      } else if (parsed.origin !== originCheck.origin) {
         foreignOriginMatches.push({ url: rawUrl, origin: parsed.origin, pathname: rawPath || parsed.pathname });
       } else if (rawPath !== pathCheck.pathname || parsed.pathname !== pathCheck.pathname) {
         wrongPathMatches.push({ url: rawUrl, origin: parsed.origin, pathname: rawPath || parsed.pathname });
@@ -1427,6 +1498,19 @@
           practiceExpiresAt: pidInfo.practiceExpiresAt || null,
         });
       }
+    }
+
+    if (domainMismatchMatches.length > 0 && exactMatches.length === 0) {
+      return {
+        ok: false,
+        code: 'MAILBOX_DOMAIN_MISMATCH',
+        expectedDomain: domainMismatchMatches[0].expectedDomain,
+        actualDomain: domainMismatchMatches[0].actualDomain,
+        courseId: p.courseId,
+        courseWorkId: p.courseWorkId,
+        packetId: p.packetId,
+        message: 'Matching Google Apps Script material does not belong to the configured school mailbox domain.',
+      };
     }
 
     if (conflictingPacketMatches.length > 0) {
@@ -1744,7 +1828,7 @@
 
   // Enforces strict zero-plaintext persistence at the storage boundary itself so even direct store.put()
   // calls can never write unsealed student answers, query-leaked URLs, or invalid state records.
-  function assertSealedStorageRecord(accountKey, record) {
+  function assertSealedStorageRecord(accountKey, record, opts) {
     if (!record || typeof record !== 'object' || record.accountKey !== accountKey) {
       throw Object.assign(new Error('Account mismatch on storage write.'), { code: 'ACCOUNT_MISMATCH' });
     }
@@ -1785,7 +1869,9 @@
       || (parsedUrl.search && parsedUrl.search.length > 0)) {
       throw Object.assign(new Error('Storage record resultUrl must be a fragment-only HTTP(S) URL without query strings or credentials.'), { code: 'PLAINTEXT_PERSISTENCE_BLOCKED' });
     }
-    var frag = extractSealedCodeFromFragment(parsedUrl.hash);
+    var allowedParams = (opts && Array.isArray(opts.allowedFragmentParams) && opts.allowedFragmentParams.length)
+      ? opts.allowedFragmentParams : undefined;
+    var frag = extractSealedCodeFromFragment(parsedUrl.hash, allowedParams);
     if (!frag || frag.error || String(frag.value || '').trim().toUpperCase() !== env.sealedCode) {
       throw Object.assign(new Error('Storage record resultUrl fragment does not match sealedCode.'), { code: 'PLAINTEXT_PERSISTENCE_BLOCKED' });
     }
@@ -1796,6 +1882,8 @@
     var options = opts || {};
     var maxBytes = (Number.isInteger(options.maxBytes) && options.maxBytes > 0) ? options.maxBytes : null;
     var maxTotalEntries = (Number.isInteger(options.maxTotalEntries) && options.maxTotalEntries > 0) ? options.maxTotalEntries : null;
+    var allowedFragmentParams = Array.isArray(options.allowedFragmentParams) && options.allowedFragmentParams.length
+      ? options.allowedFragmentParams.slice() : undefined;
     var records = new Map();
     function measureTotalBytes(exceptKey) {
       var total = 0;
@@ -1813,7 +1901,7 @@
         return cloneRecord(rec);
       },
       put: async function (accountKey, record) {
-        var env = assertSealedStorageRecord(accountKey, record);
+        var env = assertSealedStorageRecord(accountKey, record, allowedFragmentParams ? { allowedFragmentParams: allowedFragmentParams } : undefined);
         var clean = cloneRecord(record);
         if (!clean.nonceHex) clean.nonceHex = env.nonceHex;
         if (!clean.ephemeralKeyHex) clean.ephemeralKeyHex = env.ephemeralKeyHex;
@@ -1874,6 +1962,8 @@
       ? options.dbName.trim() : 'alloflow-packets-classroom-turn-in-v1';
     var storeName = typeof options.storeName === 'string' && options.storeName.trim()
       ? options.storeName.trim() : 'account_submissions';
+    var allowedFragmentParams = Array.isArray(options.allowedFragmentParams) && options.allowedFragmentParams.length
+      ? options.allowedFragmentParams.slice() : undefined;
 
     function openDb() {
       return new Promise(function (resolve, reject) {
@@ -1944,7 +2034,7 @@
       put: function (accountKey, record) {
         var env;
         try {
-          env = assertSealedStorageRecord(accountKey, record);
+          env = assertSealedStorageRecord(accountKey, record, allowedFragmentParams ? { allowedFragmentParams: allowedFragmentParams } : undefined);
         } catch (err) {
           return Promise.reject(err);
         }
@@ -2109,14 +2199,16 @@
       maxClockSkewMs = cfg.maxClockSkewMs;
     }
 
-    var store = cfg.store || createMemoryStore();
+    var allowedFragmentParams = Array.isArray(cfg.allowedFragmentParams) && cfg.allowedFragmentParams.length
+      ? cfg.allowedFragmentParams.slice() : undefined;
+    var store = cfg.store || createMemoryStore(allowedFragmentParams ? { allowedFragmentParams: allowedFragmentParams } : undefined);
     var nowFn = typeof cfg.now === 'function' ? cfg.now : function () { return new Date().toISOString(); };
     var urlConfig = Object.freeze({
       districtOrigin: originCheck.origin,
       resultPath: pathCheck.pathname,
       allowLoopbackHttp: cfg.allowLoopbackHttp === true,
       maxUrlLength: cfg.maxUrlLength,
-      allowedFragmentParams: Array.isArray(cfg.allowedFragmentParams) ? cfg.allowedFragmentParams.slice() : undefined,
+      allowedFragmentParams: allowedFragmentParams,
       expectedRecipientFingerprint: queuePin.fingerprint || undefined,
       teacherPublicKey: queuePin.teacherPublicKey || undefined,
       recipients: Array.isArray(cfg.recipients) ? cfg.recipients.slice() : undefined,
@@ -2501,6 +2593,8 @@
       config: Object.freeze({
         districtOrigin: originCheck.origin,
         resultPath: pathCheck.pathname,
+        allowLoopbackHttp: urlConfig.allowLoopbackHttp,
+        allowedFragmentParams: urlConfig.allowedFragmentParams ? Object.freeze(urlConfig.allowedFragmentParams.slice()) : undefined,
         maxUnsentPerAccount: maxUnsent,
         maxEntryAgeMs: maxEntryAgeMs,
         maxClockSkewMs: maxClockSkewMs,
@@ -2795,7 +2889,7 @@
         packetId: entry.packetId,
         districtOrigin: opts.queue.config.districtOrigin,
         lessonPath: opts.lessonPath || opts.queue.config.resultPath,
-        allowLoopbackHttp: opts.allowLoopbackHttp === true,
+        allowLoopbackHttp: opts.allowLoopbackHttp === true || !!(opts.queue.config && opts.queue.config.allowLoopbackHttp === true),
         courseWorkItems: opts.courseWorkItems,
         courseWork: opts.courseWork,
         rejectCrossCourseworkCollisions: opts.rejectCrossCourseworkCollisions === true,
@@ -2834,6 +2928,14 @@
       || typeof adapter.attachResult !== 'function'
       || typeof adapter.turnIn !== 'function') {
       return { ok: false, code: 'INVALID_ADAPTER', message: 'Classroom adapter requires readSubmission, attachResult, and turnIn methods.' };
+    }
+
+    if (entry.state === TURN_IN_STATES.SUBMITTING && opts.userInitiated === true && opts.recoverInterruptedSubmitting !== false) {
+      var recovered = await opts.queue.updateState(opts.activeAccountKey, entry.submissionId, TURN_IN_STATES.SAVED_OFFLINE, {
+        errorCode: 'INTERRUPTED_SUBMIT_RECOVERED',
+      });
+      if (!recovered.ok) return recovered;
+      entry = recovered.entry;
     }
 
     var freshTokenOk = entry.state === TURN_IN_STATES.NEEDS_USER_SIGNIN
@@ -3081,6 +3183,8 @@
     forbidPlaintextResultFields: forbidPlaintextResultFields,
     stripTokenFields: stripTokenFields,
     parseTeacherPublicKey: parseTeacherPublicKey,
+    getAllowedMailboxDomain: getAllowedMailboxDomain,
+    validateMailboxEndpoint: validateMailboxEndpoint,
     normalizeDistrictOrigin: normalizeDistrictOrigin,
     validateSealedEnvelope: validateSealedEnvelope,
     validateSealedResultUrl: validateSealedResultUrl,

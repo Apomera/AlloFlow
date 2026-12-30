@@ -74,7 +74,7 @@ describe('Echo Navigator — spoken feedback is translatable', () => {
     }
     // The English wording stays as the t() fallback — what must be gone is the bare
     // concatenation that had no key attached to it.
-    expect(source).toMatch(/tFmt\('stem\.echotrainer\.dist_prompt', 'You just sent a sonar pulse\./);
+    expect(source).toMatch(/__alloFmtT\('stem\.echotrainer\.dist_prompt', 'You just sent a sonar pulse\./);
     expect(source).not.toMatch(/'You just sent a sonar pulse\. How far is the ' \+/);
     expect(source).not.toMatch(/\? 'Excellent!' :/);
   });
@@ -83,7 +83,7 @@ describe('Echo Navigator — spoken feedback is translatable', () => {
     const source = read();
     // 2026-11-23: the quiz asks hard or soft; each explanation is a keyed template filled with the table's numbers
     for (const key of ['mat_right_soft', 'mat_right_hard_num', 'mat_right_hard', 'mat_wrong_was_soft', 'mat_wrong_was_hard_num', 'mat_wrong_was_hard']) {
-      expect(source, key).toContain("tFmt('stem.echotrainer." + key + "'");
+      expect(source, key).toContain("__alloFmtT('stem.echotrainer." + key + "'");
     }
     expect(source).not.toMatch(/'Correct! ' \+ opt \+ ' has a '/);
   });

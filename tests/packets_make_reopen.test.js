@@ -197,6 +197,31 @@ describe('(d) the maker page opens a file it made', () => {
   const stepWords = (page) => page.$('f-own').value.split(/\s+/).filter(Boolean);
   const checked = (page) => [...page.d.querySelectorAll('#strands input:checked')].map((box) => box.value);
 
+  it('keeps Lesson Map words and later resets out of a separate saved maker draft', async () => {
+    const key = 'alloflow-packets-maker/1';
+    const draft = JSON.stringify({ v: 1, mode: 'own', own: 'desk clock paper' });
+    const invite = 'alloflow-lesson-tab/1/maker';
+    const page = await openMaker({ before(w) {
+      w.localStorage.setItem(key, draft);
+      w.sessionStorage.setItem(invite, JSON.stringify({
+        at: Date.now(), channel: 'd'.repeat(32), words: 'sun\nleaf\nstem', languages: []
+      }));
+    } });
+    try {
+      expect(page.w.sessionStorage.getItem(invite)).toBeNull();
+      expect(page.$('reopen-note').textContent).toContain('From Lesson Map');
+      page.$('next-1').click();
+      expect(stepWords(page)).toEqual(['sun', 'leaf', 'stem']);
+      expect(page.w.localStorage.getItem(key)).toBe(draft);
+      page.$('forget').click();
+      page.$('next-1').click();
+      page.$('f-own').value = 'sand rock clay';
+      page.$('f-own').dispatchEvent(new page.w.Event('input', { bubbles: true }));
+      page.$('forget').click();
+      expect(page.w.localStorage.getItem(key)).toBe(draft);
+    } finally { page.w.close(); }
+  });
+
   it('is one quiet link at the top; the file is read on this device only', async () => {
     const page = await openMaker();
     expect(page.seen('reopen')).toBe(true);

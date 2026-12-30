@@ -265,8 +265,9 @@ const _ensureImmersiveReaderA11yCss = () => {
         'html body :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-immersive-reader="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
         'html body :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-immersive-reader="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]) *{color:#000000!important}' +
         '}' +
-        '@media (forced-colors: active){[data-immersive-reader="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
-        '@media (prefers-reduced-motion: reduce){[data-immersive-reader="true"],[data-immersive-reader="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+        '@media (forced-colors: active){[data-immersive-reader="true"],[data-immersive-reader="true"] [data-immersive-menu]{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important}[data-immersive-reader="true"] :where(button,input,select,textarea){background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important}[data-immersive-reader="true"] button[aria-pressed="true"]{forced-color-adjust:none;background:Highlight !important;color:HighlightText !important;border:2px solid Highlight !important}[data-immersive-reader="true"] :focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important}}' +
+        '@media (prefers-reduced-motion: reduce){[data-immersive-reader="true"],[data-immersive-reader="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
+        '@media print{[data-immersive-reader="true"]{display:none !important}}';
     document.head.appendChild(style);
 };
 try { _ensureImmersiveReaderA11yCss(); } catch (_) {}
@@ -617,6 +618,7 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, r
     useEffect(() => {
         const handler = (e) => {
             if (!isOpen || !isTopOverlayTrap(dialogRef.current)) return;
+            if (e.target?.closest?.('[data-allo-reading-settings]')) return;
             if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
             if (e.key !== 'Escape' && isInteractiveShortcutTarget(e.target)) return;
             if (e.code === 'Space') { e.preventDefault(); handlePlayToggle(); }
@@ -626,7 +628,17 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, r
             else if (e.code === 'PageUp') { e.preventDefault(); moveChunk(-5); }
             else if (e.code === 'Home') { e.preventDefault(); jumpToChunk(0, readerCue('immersive.returned_start', "Returned to start")); }
             else if (e.code === 'End') { e.preventDefault(); jumpToChunk(chunks.length - 1, readerCue('immersive.jumped_end', "Jumped to end")); }
-            else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); }
+            else if (e.key === 'Escape') {
+                try { if (e.target?.matches?.('select:open')) return; } catch (_) {}
+                const openDetails = e.target?.closest?.('details[open]');
+                if (openDetails && dialogRef.current?.contains(openDetails)) {
+                    e.preventDefault(); e.stopPropagation();
+                    openDetails.open = false;
+                    openDetails.querySelector(':scope > summary')?.focus({ preventScroll: true });
+                    return;
+                }
+                e.preventDefault(); e.stopPropagation(); onClose();
+            }
             else {
                 if (!focusSingleKeys) return;
                 // +/- tweak WPM in 25-wpm steps (matching the slider step).
@@ -680,11 +692,12 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, r
 
     return (
         <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="focus-reader-dialog-title" tabIndex={-1} data-immersive-reader="true" data-immersive-theme-tone={theme === 'highContrast' ? 'high-contrast' : theme === 'dark' ? 'dark' : 'light'} className="fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none" style={{ backgroundColor: c.bg }}>
-            <a href="#focus-reader-stage" onClick={(e) => { e.preventDefault(); const el = document.getElementById('focus-reader-stage'); if (el) el.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[350] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:text-xs">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
+            <a href="#focus-reader-stage" onClick={(e) => { e.preventDefault(); const el = document.getElementById('focus-reader-stage'); if (el) el.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-1/2 focus:-translate-x-1/2 focus:z-[350] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:text-xs">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
             <div className="p-4 flex justify-between items-center gap-3 flex-wrap">
                 <div className="flex items-center gap-3">
-                    <button type="button" onClick={onClose} aria-label={safeT(t, 'common.close', 'Close')} className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ color: c.strong }}>
-                        <ArrowLeft size={22} aria-hidden="true" />
+                    <button type="button" onClick={onClose} aria-label={safeT(t, 'common.back', 'Back')} className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ color: c.strong }}>
+                        <ArrowLeft size={20} aria-hidden="true" />
+                        <span className="hidden sm:inline text-xs font-bold">{safeT(t, 'common.back', 'Back')}</span>
                     </button>
                     <div className="flex flex-col">
                         <h2 id="focus-reader-dialog-title" className="font-bold text-base" style={{ color: c.strong }}>{safeT(t, 'immersive.word_pacer', 'Word Pacer')}</h2>
@@ -1064,7 +1077,7 @@ const ImmersiveToolbar = React.memo(({ settings, setSettings, onClose, playbackR
     : safeT(t, 'reading_settings.title', 'Reading settings');
 
   return (
-    <div ref={toolbarRef} data-immersive-toolbar data-toolbar-theme={toolbarTone} className={`sticky top-0 z-[220] px-3 py-2 shadow-sm shrink-0 transition-colors motion-reduce:transition-none ${barSurfaceClass}`}>
+    <div ref={toolbarRef} data-immersive-toolbar data-toolbar-theme={toolbarTone} className={`sticky top-0 z-[220] px-3 py-2 shadow-sm shrink-0 transition-colors motion-reduce:transition-none no-print print:hidden ${barSurfaceClass}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <button
@@ -2018,10 +2031,21 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
         if (!isOpen) return;
         const handler = (e) => {
             if (!isTopOverlayTrap(dialogRef.current)) return;
+            if (e.target?.closest?.('[data-allo-reading-settings]')) return;
             if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
             if (e.key !== 'Escape' && isInteractiveShortcutTarget(e.target)) return;
             if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
-            else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); }
+            else if (e.key === 'Escape') {
+                try { if (e.target?.matches?.('select:open')) return; } catch (_) {}
+                const openDetails = e.target?.closest?.('details[open]');
+                if (openDetails && dialogRef.current?.contains(openDetails)) {
+                    e.preventDefault(); e.stopPropagation();
+                    openDetails.open = false;
+                    openDetails.querySelector(':scope > summary')?.focus({ preventScroll: true });
+                    return;
+                }
+                e.preventDefault(); e.stopPropagation(); onClose();
+            }
             else if (['r', 'R', 'm', 'M', 'f', 'F', '[', ']', '0'].includes(e.key) && !crawlSingleKeys) return;
             else if (e.key === 'r' || e.key === 'R') { resetCrawl(); setIsPlaying(true); announceCrawl(readerCue('immersive.crawl_restarted', "Teleprompter restarted")); }
             else if (e.key === 'm' || e.key === 'M') setAmbientOn(a => { const next = !a; announceCrawl(next ? readerCue('immersive.pad_on', "Ambient pad on") : readerCue('immersive.pad_muted', "Ambient pad muted")); return next; });
@@ -2072,11 +2096,12 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
 
     return (
         <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="perspective-crawl-dialog-title" tabIndex={-1} data-immersive-reader="true" data-immersive-theme-tone="dark" data-help-key="perspective_crawl_overlay_panel" className="fixed inset-0 z-[300] flex flex-col" style={{ backgroundColor: p.bg, color: p.text }}>
-            <a href="#perspective-crawl-stage" onClick={(e) => { e.preventDefault(); const el = document.getElementById('perspective-crawl-stage'); if (el) el.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[350] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:text-xs">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
+            <a href="#perspective-crawl-stage" onClick={(e) => { e.preventDefault(); const el = document.getElementById('perspective-crawl-stage'); if (el) el.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-1/2 focus:-translate-x-1/2 focus:z-[350] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:text-xs">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
             <div className="p-4 flex justify-between items-center gap-3 flex-wrap backdrop-blur-sm" style={{ background: 'rgba(0,0,0,0.55)' }}>
                 <div className="flex items-center gap-3">
-                    <button type="button" data-help-key="perspective_crawl_exit_btn" onClick={onClose} aria-label={safeT(t, 'common.close', 'Close')} className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ color: p.text }}>
-                        <ArrowLeft size={22} aria-hidden="true" />
+                    <button type="button" data-help-key="perspective_crawl_exit_btn" onClick={onClose} aria-label={safeT(t, 'common.back', 'Back')} className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ color: p.text }}>
+                        <ArrowLeft size={20} aria-hidden="true" />
+                        <span className="hidden sm:inline text-xs font-bold">{safeT(t, 'common.back', 'Back')}</span>
                     </button>
                     <h2 id="perspective-crawl-dialog-title" className="font-bold text-base">{safeT(t, 'immersive.teleprompter', 'Teleprompter')}</h2>
                     {crawlTimeLeft && <span data-crawl-time-left="" className="text-xs font-mono" style={{ opacity: 0.82 }}>{crawlTimeLeft}</span>}
@@ -3781,6 +3806,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
         if (!isOpen) return;
         const handler = (e) => {
             if (!isTopOverlayTrap(dialogRef.current)) return;
+            if (e.target?.closest?.('[data-allo-reading-settings]')) return;
             if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
             if (e.key !== 'Escape' && isInteractiveShortcutTarget(e.target)) return;
             if (e.code === 'Space') { e.preventDefault(); togglePlayback(); }
@@ -3794,6 +3820,15 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
             else if (e.key === '-' || e.key === '_') { e.preventDefault(); updateKaraokeSize(s => s - 10); }
             else if (karaokeSingleKeys && e.key === '0') { e.preventDefault(); updateKaraokeSize(100); }
             else if (e.key === 'Escape') {
+                try { if (e.target?.matches?.('select:open')) return; } catch (_) {}
+                const openDetails = e.target?.closest?.('details[open]');
+                if (openDetails && dialogRef.current?.contains(openDetails)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openDetails.open = false;
+                    openDetails.querySelector(':scope > summary')?.focus({ preventScroll: true });
+                    return;
+                }
                 e.preventDefault();
                 e.stopPropagation();
                 requestRecordingClose();
@@ -3976,11 +4011,12 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
     return (
         <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="karaoke-reader-dialog-title" tabIndex={-1} data-immersive-reader="true" data-immersive-theme-tone={theme === 'highContrast' ? 'high-contrast' : theme === 'dark' ? 'dark' : 'light'} className="fixed inset-0 z-[300] overflow-y-auto flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none" style={{ backgroundColor: c.bg, color: c.ink, overflowWrap: 'anywhere' }}>
             <style>{`@media (forced-colors: active) { .allo-karaoke-active-word { background: Highlight !important; background-image: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: HighlightText !important; color: HighlightText !important; forced-color-adjust: none; text-decoration: underline; } }`}</style>
-            <a href="#karaoke-reading-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[310] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:outline-2 focus:outline-offset-2 focus:outline-white">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
+            <a href="#karaoke-reading-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-1/2 focus:-translate-x-1/2 focus:z-[310] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-700 focus:text-white focus:font-bold focus:outline-2 focus:outline-offset-2 focus:outline-white">{safeT(t, 'immersive.skip_to_reading', 'Skip to reading')}</a>
             <div className="shrink-0 p-4 flex justify-between items-center gap-3 flex-wrap">
                 <div className="flex min-w-0 items-center gap-3">
-                    <button type="button" ref={recordingCloseButtonRef} onClick={requestRecordingClose} aria-label={safeT(t, 'common.close', 'Close')} className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none" style={{ color: c.ink }}>
-                        <ArrowLeft size={22} aria-hidden="true" />
+                    <button type="button" ref={recordingCloseButtonRef} onClick={requestRecordingClose} aria-label={safeT(t, 'common.back', 'Back')} className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-full hover:bg-black/5 transition-colors motion-reduce:transition-none" style={{ color: c.ink }}>
+                        <ArrowLeft size={20} aria-hidden="true" />
+                        <span className="hidden sm:inline text-xs font-bold">{safeT(t, 'common.back', 'Back')}</span>
                     </button>
                     <div className="flex min-w-0 flex-col">
                         <h2 id="karaoke-reader-dialog-title" className="font-bold text-base">{safeT(t, 'immersive.audio_read_along', 'Audio Read-Along')}</h2>
@@ -4013,6 +4049,11 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
                             {captureSaveState.pending > 0 && (
                                 <span role="status" aria-live="polite" style={{ color: c.sweep }}>
                                     {safeT(t, 'immersive.saving_readaloud', 'Saving')} {captureSaveState.pending}
+                                </span>
+                            )}
+                            {captureOn && captureSaveState.pending === 0 && captureSaveState.failed === 0 && sentences.length > 0 && sentences.every((s, idx) => !!inspectSentenceAudio(s, 'reference', occurrenceForIndex(idx))?.url) && (
+                                <span role="status" aria-live="polite" data-karaoke-all-saved="true" className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold" style={{ background: c.accent, color: c.ink, border: `1px solid ${c.sweep}55` }}>
+                                    {'✓'} {safeT(t, 'immersive.all_sentences_saved', 'All sentences saved')}
                                 </span>
                             )}
                             {captureSaveState.failed > 0 && captureSaveState.limit && (
@@ -4284,7 +4325,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
                 </div>
                 ); })()}
             </div>
-            <div tabIndex={0} className="h-3 w-full cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400" title={safeT(t, 'immersive.click_to_seek', 'Click or use arrow keys to jump to any spot')} onClick={(e) => {
+            <div tabIndex={0} className="shrink-0 min-h-11 w-full flex items-center cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400" title={safeT(t, 'immersive.click_to_seek', 'Click or use arrow keys to jump to any spot')} onClick={(e) => {
                 if (!sentences.length || !e || !e.currentTarget) return;
                 const rect = e.currentTarget.getBoundingClientRect();
                 if (!rect || rect.width <= 0) return;
@@ -4309,8 +4350,10 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
                 e.stopPropagation();
                 if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
                 goToSentence(next);
-            }} role="progressbar" aria-valuenow={Math.round(overallPct)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={safeT(t, "immersive_reader.ui.sentence_of", "Sentence {v1} of {v2} ({v3}%)", { v1: sentences.length > 0 ? sentenceIdx + 1 : 0, v2: sentences.length, v3: Math.round(overallPct) })} aria-label={safeT(t, 'a11y.reading_progress', 'Reading progress')} style={{ background: c.dim + '33' }}>
-                <div className="h-full" style={{ width: overallPct + '%', backgroundColor: c.sweep, transition: reducedMotion ? 'none' : 'width 0.2s linear' }} />
+            }} role="progressbar" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown Home End" aria-valuenow={Math.round(overallPct)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={safeT(t, "immersive_reader.ui.sentence_of", "Sentence {v1} of {v2} ({v3}%)", { v1: sentences.length > 0 ? sentenceIdx + 1 : 0, v2: sentences.length, v3: Math.round(overallPct) })} aria-label={safeT(t, 'a11y.reading_progress', 'Reading progress')}>
+                <div className="h-3 w-full" style={{ background: c.dim + '33' }}>
+                    <div className="h-full" style={{ width: overallPct + '%', backgroundColor: c.sweep, transition: reducedMotion ? 'none' : 'width 0.2s linear' }} />
+                </div>
             </div>
             <div className="px-4 py-2 text-center text-sm" style={{ color: c.dim }}>{karaokeSingleKeys ? safeT(t, 'immersive.karaoke_keys', "Space play/pause · ← → sentences · [ ] speed · +/− size · R restart · Home/End jump · click a sentence to jump · Esc closes") : safeT(t, 'immersive.karaoke_keys_basic', "Space play/pause · ← → sentences · +/− size · Home/End jump · Esc closes")}</div>
         </div>
@@ -4349,12 +4392,27 @@ function ReadAlongWithPlace({ listeningPlace, ...props }) {
             ? 'min-h-11 rounded-lg border border-slate-500 px-4 text-slate-100'
             : 'min-h-11 rounded-lg border border-slate-400 px-4';
     return <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="listening-place-title" tabIndex={-1} data-immersive-reader="true" data-listening-place-theme={placeTone}
-        onKeyDown={event => { if (!isTopOverlayTrap(dialog.current) || event.ctrlKey || event.metaKey || event.altKey || isImeComposing(event)) return; if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); props.onClose(); } }}
+        onKeyDown={event => { if (event.target?.closest?.('[data-allo-reading-settings]')) return; if (!isTopOverlayTrap(dialog.current) || event.ctrlKey || event.metaKey || event.altKey || isImeComposing(event)) return; if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); props.onClose(); } }}
         className="fixed inset-0 z-[300] grid place-items-center overflow-y-auto bg-slate-950/75 p-4">
         <section className={cardClass}>
             <h2 id="listening-place-title" className="text-xl font-bold">{safeT(t, 'immersive.listening_place', 'Your listening place')}</h2>
             <p className="my-3 line-clamp-3" dir="auto">{props.sentenceList[saved]}</p>
-            <div className="flex flex-wrap gap-2">
+            <div data-listening-place-actions="true" onKeyDown={e => {
+                if (e.defaultPrevented || isImeComposing(e) || e.altKey || e.ctrlKey || e.metaKey) return;
+                if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+                const cur = btns.indexOf(e.target);
+                if (cur < 0 || btns.length < 2) return;
+                let rtl = false;
+                try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                let next = cur;
+                if (e.key === 'Home') next = 0;
+                else if (e.key === 'End') next = btns.length - 1;
+                else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+                else next = (cur - 1 + btns.length) % btns.length;
+                e.preventDefault();
+                btns[next]?.focus();
+            }} className="flex flex-wrap gap-2">
                 <button type="button" className={primaryBtnClass} onClick={() => setStart(saved)}>{safeT(t, 'immersive.continue_sentence', 'Continue at sentence {number}', { number: saved + 1 })}</button>
                 <button type="button" className={secondaryBtnClass} onClick={() => { remember(0); setStart(0); }}>{safeT(t, 'immersive.start_over', 'Start over')}</button>
                 <button type="button" className={secondaryBtnClass} onClick={props.onClose}>{safeT(t, 'common.close', 'Close')}</button>

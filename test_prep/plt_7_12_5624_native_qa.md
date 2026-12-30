@@ -3,10 +3,8 @@
 - Status: **PASS**
 - Items: 500/500
 - Pack credential gate: PASS; reviewed 500 activities with foreign-code/K-6/out-of-band/malformed-band counts 0/0/0/0.
-- Library source gate: 223/223 reference sets cite the official 5624 Study Companion; foreign-code, K-6, and out-of-band counts are 0/0/0.
+- Library source gate: 259/259 reference sets cite the official 5624 Study Companion; foreign-code, K-6, and out-of-band counts are 0/0/0.
 
 > Not ETS or CCSSO approval; independent grades 7–12 educator, accessibility, legal, and psychometric validation remain pending.
 
-
-
-- Independent-batch audit: 200 original source questions plus 0 assistant-authored independent practice questions produce 174 distinct independent content kernels. 300 additional activities remain guided review only. 326 new independent questions remain to reach 500.
+- Assistant audit: 200 source questions contain 174 distinct source content kernels and 26 parallel variants under the normalized answer-set/rationale/reference test. 300 activities are source-derived guided review, not independent exam-item banks. The 500-distinct-question target is not met.

@@ -301,6 +301,63 @@ test.describe('Volume Explorer — real WebGL', () => {
     const on = await page.evaluate(() => (window as any).__gl());
     expect(on.instanceCount).toBe(64);                // geometry NOT deleted
     expect(on.clipConstant).toBeCloseTo(1.5, 5);      // mid-layer, not between
+    await expect(page.locator('[data-volume-rulers]')).toHaveCount(0);
+  });
+
+  test('keyboard access to units, fractions, save, load, export and shortcuts survives folding', async ({ page }) => {
+    await mount(page);
+    const tools = page.locator('[data-volume-tools-panel]');
+    const toggle = tools.locator('summary');
+    const units = tools.locator('select[aria-label="Real-world unit selector"]');
+    const length = page.locator('#volume-dimension-l');
+    await expect(units).toBeHidden();
+    await toggle.press('Enter');
+    await units.selectOption('ft');
+    await tools.getByRole('checkbox', { name: 'Allow fractional dimensions' }).press('Space');
+    await expect(length).toHaveAttribute('step', '0.5');
+    await length.press('ArrowRight');
+    await expect(length).toHaveValue('3.5');
+    await toggle.press('Space');
+    await expect(units).toBeHidden();
+    await expect(length).toHaveValue('3.5');
+    await toggle.press('Enter');
+    await expect(units).toHaveValue('ft');
+    await expect(tools.getByRole('checkbox', { name: 'Allow fractional dimensions' })).toBeChecked();
+    await expect(tools.getByRole('button', { name: 'Save current construction' })).toBeEnabled();
+    await expect(tools.getByRole('button', { name: 'Export current construction as PNG image' })).toBeVisible();
+    await tools.getByRole('button', { name: 'Show saved constructions' }).press('Enter');
+    await expect(tools.getByText(/Nothing saved yet/)).toBeVisible();
+    const shortcuts = page.locator('[data-volume-shortcuts]');
+    await shortcuts.locator('summary').press('Space');
+    await expect(shortcuts.getByText('U Undo')).toBeVisible();
+    expect(await page.evaluate(() => (window as any).__events.errors)).toEqual([]);
+  });
+
+  test('the three edge measurements follow the camera and can be switched off', async ({ page }) => {
+    await mount(page, { dims: { l: 4, w: 2, h: 3 } });
+    const labels = page.locator('[data-volume-rulers] text:visible');
+    await expect(labels).toHaveText(['L 4', 'W 2', 'H 3']);
+    const path = page.locator('[data-volume-rulers] path').first();
+    const initial = await path.getAttribute('d');
+    expect(initial).toMatch(/^M/);
+    await page.locator('[data-volume-camera="top"]').click();
+    await expect(path).not.toHaveAttribute('d', initial!);
+    await expect(labels).toContainText(['L 4', 'W 2']);
+    const toggle = page.locator('[data-volume-ruler-toggle]');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('[data-volume-rulers]')).toHaveCount(0);
+    await toggle.click();
+    await expect(labels).toContainText(['L 4', 'W 2']);
+    expect((await page.evaluate(() => (window as any).__gl())).instanceCount).toBe(24);
+  });
+
+  test('incomplete layers and unanswered predictions never show full-prism rulers', async ({ page }) => {
+    const dims = { l: 4, w: 3, h: 4 };
+    for (const state of [{ showLayers: 2 }, { _volPred: { phase: 'armed' } }]) {
+      await mount(page, { dims, ...state });
+      await expect(page.locator('[data-volume-rulers], [data-volume-ruler-toggle]')).toHaveCount(0);
+    }
   });
 
   test('camera presets drive the shared rotation state', async ({ page }) => {

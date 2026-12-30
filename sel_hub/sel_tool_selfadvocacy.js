@@ -3656,9 +3656,13 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
         border: '1px solid ' + pal.border
       }
     },
-      h('h3', { id: 'sa-offline-coach-title', style: { margin: '0 0 6px', fontSize: 16, fontWeight: 900, color: pal.fg } },
-        'Offline Self-Advocacy Script & Boundary Coach'
-      ),
+      h('details', { 'data-sa-offline-coach-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: pal.fg } },
+          h('h3', { id: 'sa-offline-coach-title', style: { display: 'inline', margin: 0, fontSize: 16, fontWeight: 900, color: pal.fg } },
+            'Offline Self-Advocacy Script & Boundary Coach'
+          )
+        ),
+        h('div', { style: { marginTop: 8 } },
       h('p', { style: { margin: '0 0 12px', fontSize: 12, lineHeight: 1.5, color: pal.muted } },
         'Works 100% offline with zero AI calls. Choose your goal, draft what you plan to say or email, and get an instant clarity, tone, and privacy check.'
       ),
@@ -3752,6 +3756,8 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                 h('strong', null, 'Ready-to-adapt starter: '), st.result.stem
               )
             )
+      )
+      )
       )
     );
   }
@@ -6264,7 +6270,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             h('ul', { className: 'text-xs', style: { listStyle: 'disc', paddingLeft: '16px', margin: 0, lineHeight: '1.2' } },
               (accomList.length ? accomList : ['(Add accommodations)']).slice(0, 6).map(function(a, i) { return h('li', { key: i }, a); })
             ),
-            h('div', { className: 'text-xs', style: { marginTop: '4px', fontStyle: 'italic', fontSize: '9px' } }, 'Contact: ' + (c.contact || 'Case manager') + (c.caseManagerEmail ? ' · ' + c.caseManagerEmail : ''))
+            h('div', { className: 'text-xs', style: { marginTop: '4px', fontStyle: 'italic', fontSize: '0.75rem' } }, 'Contact: ' + (c.contact || 'Case manager') + (c.caseManagerEmail ? ' · ' + c.caseManagerEmail : ''))
           )
         );
 
@@ -6370,13 +6376,13 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           // On-screen preview (not the print one)
           h('section', { className: 'p-4 rounded-xl bg-slate-800/60 border border-amber-500/30 no-print' },
             h('h3', { className: 'text-sm font-black text-amber-300 mb-2' }, 'Preview (this is what will print)'),
-            h('div', { className: 'mx-auto bg-white text-black border-2 border-black p-3', style: { width: '3.5in', maxWidth: '100%', height: '2in', boxSizing: 'border-box', fontSize: '11px', lineHeight: '1.2' } },
+            h('div', { className: 'mx-auto bg-white text-black border-2 border-black p-3', style: { width: '3.5in', maxWidth: '100%', height: '2in', boxSizing: 'border-box', fontSize: '0.75rem', lineHeight: '1.2' } },
               h('div', { className: 'font-bold', style: { borderBottom: '1px solid #888', paddingBottom: '2px', marginBottom: '4px' } }, (c.name || '[Name]') + ' — ' + (c.grade || '[Grade]') + ' · ' + (c.school || '[School]')),
               h('div', { className: 'font-bold' }, 'My Accommodations (' + (c.planType || '[Plan]') + '):'),
               h('ul', { style: { listStyle: 'disc', paddingLeft: '16px', margin: '2px 0' } },
                 (accomList.length ? accomList : ['(Add accommodations above)']).slice(0, 6).map(function(a, i) { return h('li', { key: i }, a); })
               ),
-              h('div', { style: { marginTop: '4px', fontStyle: 'italic', fontSize: '9px' } }, 'Contact: ' + (c.contact || '[Contact]') + (c.caseManagerEmail ? ' · ' + c.caseManagerEmail : ''))
+              h('div', { style: { marginTop: '4px', fontStyle: 'italic', fontSize: '0.75rem' } }, 'Contact: ' + (c.contact || '[Contact]') + (c.caseManagerEmail ? ' · ' + c.caseManagerEmail : ''))
             )
           ),
 
@@ -7025,12 +7031,17 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             var a = document.createElement('a');
             a.href = url;
             a.download = 'CONFIDENTIAL-self-advocacy-studio-' + (new Date().toISOString().slice(0, 10)) + '.json';
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(function() {
-              try { if (a.parentNode) document.body.removeChild(a); } catch (_) {}
-              try { URL.revokeObjectURL(url); } catch (_) {}
-            }, 1500);
+            var okD = false;
+            try {
+              document.body.appendChild(a);
+              a.click();
+              okD = true;
+            } finally {
+              setTimeout(function() {
+                try { if (a.parentNode) document.body.removeChild(a); } catch (_) {}
+                try { URL.revokeObjectURL(url); } catch (_) {}
+              }, okD ? 1500 : 0);
+            }
             addToast('Exported. Save the file somewhere safe.', 'success');
             announceSR('Your data has been exported as a JSON file.');
           } catch (e) {
@@ -7214,7 +7225,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
         var okFn = function() { addToast(__alloT('sel.selfadvocacy.copy_ok', 'Self-advocacy summary copied to clipboard'), 'success'); _saAnn('Self-advocacy summary copied to clipboard.'); };
         var errFn = function() { addToast(__alloT('sel.selfadvocacy.copy_err', 'Copy failed — try Download .txt'), 'warning'); };
         if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
-            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var execCopy = function() { var prevFocus = document.activeElement, ta = null; try { ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); return !!document.execCommand('copy'); } catch (_) { return false; } finally { if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} } if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} } } };
             var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
             if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
             try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}

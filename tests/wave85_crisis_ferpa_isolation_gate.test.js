@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
 
@@ -22,8 +23,8 @@ describe('Wave 85A — Unified 3-Category Student Crisis Screening', () => {
     expect(src).toContain('wrap.appendChild(urCrisis.el);');
 
     // Runtime check across all 3 categories + zero-width obfuscation
-    const start = src.indexOf('var SEL_CRISIS_SELF_HARM_RE');
-    const end = src.indexOf('function makeCrisisBanner(', start);
+    const start = indexOfOrThrow(src, 'var SEL_CRISIS_SELF_HARM_RE');
+    const end = indexOfOrThrow(src, 'function makeCrisisBanner(', { from: start });
     const scan = new Function(src.slice(start, end) + '\nreturn scanSelPacketCrisis;')();
     expect(scan('i want to k\u200bill myself')?.category).toBe('self_harm');
     expect(scan('my dad hits me every day and I am afraid to go home')?.category).toBe('abuse_disclosure');

@@ -120,7 +120,7 @@ describe('Sprint 11: packets-math-teach.html UI, Teach-First -> Quick Check (#ow
     w.HTMLAnchorElement.prototype.click = function () {};
 
     const ctx = dom.getInternalVMContext();
-    for (const s of ['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packets_handoff.js', 'packets_math_teach_studio.js']) {
+    for (const s of ['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_math_teach_studio.js']) {
       vm.runInContext(read(s), ctx, { filename: s });
     }
 

@@ -96,7 +96,8 @@ describe('Wave 94 Task 1 & 2: 22 Curated Starter Glossaries & Shared 1-Click Loa
 
     const groups = [
       ['choice', ctx.AlloPacketChoice.templates(), 7],
-      ['stem', ctx.AlloPacketStemLab.starters(), 8],
+      // 2026-12-28 (Wave 25): 14 STEM starters (8 original + 6 Bio/Earth/AI starters, all with 6-term ES+AR glossaries).
+      ['stem', ctx.AlloPacketStemLab.starters(), 14],
       ['life_skills', ctx.AlloPacketLifeSkills.STARTER_SETS, 7],
     ];
 
@@ -132,7 +133,7 @@ describe('Wave 94 Task 1 & 2: 22 Curated Starter Glossaries & Shared 1-Click Loa
 
     // 2. STEM Quick Checks
     const st = mountPage('packets-stem-lab.html');
-    expect(st.d.querySelectorAll('[data-st-glossary-cue]')).toHaveLength(8);
+    expect(st.d.querySelectorAll('[data-st-glossary-cue]')).toHaveLength(14);
     st.d.querySelector('[data-starter-id="geom_angles_triangles"]').click();
     st.d.getElementById('next-1').click();
     const stBtn = st.d.getElementById('st-load-starter-glossary');

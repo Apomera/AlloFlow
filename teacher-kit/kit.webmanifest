@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "AlloFlow Teaching Kit",
+  "short_name": "Teaching Kit",
+  "description": "Prepare reading and math lessons and review returned work offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf4",
+  "theme_color": "#12544f",
+  "icons": [{ "src": "program/packets-mark.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -18,7 +18,7 @@ const ALLO_MB_SLOW_TIMEOUT_MS = 25000;
 const _ALLO_MB_SLOW_ACTIONS = new Set([
     'open', 'join', 'dget', 'dset', 'dpatch', 'ddel',
     'putpack', 'getpack', 'delpack', 'clonepack', 'extendpack',
-    'claim', 'auth', 'mysessions', 'putsubmission',
+    'claim', 'auth', 'checkdrive', 'mysessions', 'putsubmission',
     'end', 'closeall', 'rotateadmin',
     'joinactivity', 'activityupsert', 'getactivitysummary', 'getactivityadmin', 'moderateactivity',
     'deliver', 'deliverform', 'fetchpage',
@@ -81,7 +81,7 @@ async function _alloMailboxFetch(execUrl, payload, timeoutMs, lastContact) {
     }
     const text = await res.text();
     let parsed = null;
-    try { parsed = JSON.parse(text); } catch (_) {}
+    try { parsed = JSON.parse(text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); } catch (_) {}
     if (!parsed || parsed.ok !== true) {
         const reason = parsed && parsed.e ? String(parsed.e) : ('http-' + res.status);
         const err = new Error('Mailbox error: ' + reason);

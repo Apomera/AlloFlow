@@ -208,11 +208,12 @@ const HARNESS = `<!doctype html>
     var w = c.width, h = c.height;
     if (!w || !h) return { found: true, ctx: true, w: w, h: h, nonBlank: 0, distinctColors: 0 };
     var data = g.getImageData(0, 0, w, h).data;
-    var nonBlank = 0, distinct = {};
+    var nonBlank = 0, distinct = {}, hash = 2166136261;
     for (var i = 0; i < data.length; i += 4 * 97) {
       if (data[i + 3] > 8) { nonBlank++; distinct[data[i] + ',' + data[i+1] + ',' + data[i+2]] = 1; }
+      hash = Math.imul(hash ^ data[i] ^ (data[i+1] << 8) ^ (data[i+2] << 16), 16777619) >>> 0;
     }
-    return { found: true, ctx: true, w: w, h: h, nonBlank: nonBlank, distinctColors: Object.keys(distinct).length };
+    return { found: true, ctx: true, w: w, h: h, nonBlank: nonBlank, distinctColors: Object.keys(distinct).length, hash: hash };
   };
 </script></body></html>`;
 
@@ -272,6 +273,11 @@ test.afterEach(async ({ page }) => {
 test.describe('Climate Explorer in a real browser', () => {
   test('the carbon donut actually rasterises, in several colours', async ({ page }) => {
     await mount(page, { tab: 'carbon', ccTransport: 2, ccFood: 0, ccEnergy: 0, ccWaste: 0 });
+    const predictBtn = page.locator('#ce-carbon-predict-transport');
+    if (await predictBtn.isVisible().catch(() => false)) {
+      await predictBtn.click();
+      await page.waitForSelector('#ce-carbon-results', { timeout: 5000 });
+    }
     const shot = await page.evaluate(() => {
       const donut = Array.from(document.querySelectorAll('canvas'))
         .find((c) => (c.getAttribute('aria-label') || '').includes('footprint breakdown'));
@@ -290,26 +296,25 @@ test.describe('Climate Explorer in a real browser', () => {
     await mount(page, { tab: 'renewables', rsSolar: 10, rsWind: 5, rsHydro: 15, rsNuclear: 10, rsStorage: 0 });
     const sample = async () => page.evaluate(() => {
       const c = Array.from(document.querySelectorAll('canvas'))
-        .find((x) => (x.getAttribute('aria-label') || '').includes('Projected global energy'));
+        .find((x) => (x.getAttribute('aria-label') || '').includes('Modeled annual emissions'));
       if (!c) return null;
       (c as HTMLCanvasElement).id = '__tl';
-      return (window as any).__painted('#__tl').nonBlank as number;
+      return (window as any).__painted('#__tl') as { nonBlank: number; hash: number };
     });
     const before = await sample();
-    expect(before, 'timeline painted before').toBeGreaterThan(10);
+    expect(before?.nonBlank, 'timeline painted before').toBeGreaterThan(10);
 
     await page.evaluate(() => {
-      const solar = Array.from(document.querySelectorAll('input[type=range]'))
-        .find((i) => (i.getAttribute('aria-label') || '').startsWith('Solar')) as HTMLInputElement;
+      const solar = document.querySelector('#ce-renewables-solar') as HTMLInputElement;
       const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!;
       setter.call(solar, '80');
       solar.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await page.waitForTimeout(200);
     const after = await sample();
-    expect(after, 'timeline still painted after the drag').toBeGreaterThan(10);
-    // A far cleaner mix cannot paint an identical bitmap.
-    expect(after).not.toBe(before);
+    expect(after?.nonBlank, 'timeline still painted after the drag').toBeGreaterThan(10);
+    // An opaque plotting surface keeps nonBlank constant; compare the painted pixel hash.
+    expect(after?.hash).not.toBe(before?.hash);
   });
 
   test('no uncaught errors on any tab', async ({ page }) => {

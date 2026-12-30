@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Teach Math Facts Step by Step</title>
@@ -17,7 +17,13 @@
 <script src="packet_math_practice_builder.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packets_handoff.js" defer></script>
+<script src="packets_studio_helpers.js" defer></script>
+<script src="packets_teacher_drafts.js" defer></script>
+<script src="packets_teach_studio_core.js" defer></script>
+<script src="packets_di_example_builder.js" defer></script>
+<script src="packets_math_instruction.js" defer></script>
 <script src="packets_math_teach_studio.js" defer></script>
+<script src="packets_di_audio_refresher.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the main part</a>
@@ -28,6 +34,111 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
       <span id="product-name">AlloFlow Packets</span>
     </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+                                                                    <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+                                                                    <a href="packets-pathway.html">Guided Reading Pathway</a>
+                                                                    <a href="packets-make.html">Phonics &amp; Sounds</a>
+                                                                    <a href="packets-sound-check.html">Sound Skills Check</a>
+                                                                    <a href="packets-cat.html">Word Reading Check</a>
+                                                                    <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+                                                                    <a href="packets-symbol-runner.html">Quick Naming</a>
+                                                                    <a href="packets-maze.html">Maze Reading</a>
+                                                                    <a href="packets-comprehension.html">Guided Comprehension</a>
+                                                                    <a href="packets-read-along.html">Read-Along</a>
+                                                                    <a href="packets-chain-teach.html">Teach Word Chaining</a>
+                                                                    <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+                                                                    <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+                                                                    <a href="packets-reading-plan.html">Reading plans</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+                                                                    <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+                                                                    <a href="packets-vocab.html">Vocabulary</a>
+                                                                    <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+                                                                    <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+                                                                    <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+                                                                    <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+                                                                    <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+                                                                    <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+                                                                    <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+                                                                    <a href="packets-typing.html">Accessible Typing Practice</a>
+                                                                    <a href="packets-present-export.html">Present &amp; print</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+                                                                    <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+                                                                    <a href="packets-math-pathway.html">Guided Math Pathway</a>
+                                                                    <a href="packets-math-practice.html">Math Fact Practice</a>
+                                                                    <a href="packets-math-teach.html" aria-current="page">Teach Math Facts (On Screen)</a>
+                                                                    <a href="packets-math-routines.html">Visual Math Lessons</a>
+                                                                    <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+                                                                    <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+                                                                    <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+                                                                    <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+                                                                    <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+                                                                    <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+                                                                    <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+                                                                    <a href="packets-coord-teach.html">Coordinate Plane &amp; Linear Studio</a>
+                                                                    <a href="packets-ratio-teach.html">Ratios &amp; Double Number Line Studio</a>
+                                                                    <a href="packets-geom-teach.html">Geometry, Angles &amp; Volume Studio</a>
+                                                                    <a href="packets-data-teach.html">Data, Statistics &amp; Probability Studio</a>
+                                                                    <a href="packets-check.html">Math Check</a>
+                                                                    <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+                                                                    <a href="packets-math-studio.html">Math Intervention Studio</a>
+                                                                    <a href="packets-math-placement.html">6–12 Math Placement</a>
+                                                                    <a href="packets-math-secondary.html">Secondary Math Studio (6–12)</a>
+                                                                    <a href="packets-stem-suite.html">10-Lab NGSS STEM Suite Hub</a>
+                                                                    <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
+                                                                    <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
+                                                                    <a href="packets-stats.html">Statistics &amp; Data Lab</a>
+                                                                    <a href="packets-calculus.html">Calculus &amp; Riemann Sums Lab</a>
+                                                                    <a href="packets-optics.html">Optics &amp; Wave Physics Lab</a>
+                                                                    <a href="packets-magnetism.html">Magnetism &amp; Electromagnetism Lab</a>
+                                                                    <a href="packets-physics.html">Physics Mechanics &amp; Projectile Lab</a>
+                                                                    <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
+                                                                    <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
+                                                                    <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
+                                                                    <a href="packets-stem-lab.html">STEM Quick Checks</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+                                                                    <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+                                                                    <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+                                                                    <a href="packets-aac.html">AAC Boards</a>
+                                                                    <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+                                                                    <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+                                                                    <a href="packets-class.html">Make for my class</a>
+                                                                    <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+                                                                    <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+                                                                    <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+                                                                    <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+                                                                    <a href="packets-packs.html">Starter Pack Library</a>
+                                                                    <a href="packets-playlist.html">Unit Playlists</a>
+                                                                    <a href="packets-open.html">Open a practice file</a>
+                                                                    <a href="packets-compile.html">Bring In from AlloFlow</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+                                                                    <span class="top-menu-label" id="top-menu-g6">Results</span>
+                                                                    <a href="packets-results.html">Add up results</a>
+                                                                    <a href="packets-my-progress.html">My Reading &amp; Math Progress (Students)</a>
+                                                                    <a href="packets-district-console.html">District Progress Console</a>
+                                                                    <a href="packets-district-setup.html">District Setup</a>
+                                                                    <a href="packets-rti.html">RTI studies and local norms</a>
+                                                                    <a href="packets-qr.html">Collect results by QR code</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+                                                                    <span class="top-menu-label" id="top-menu-g7">Zero-AI District &amp; Pilot Suite</span>
+                                                                    <a href="packets-typing.html">Accessible Typing Practice (K–12)</a>
+                                                                    <a href="packets-stem-suite.html">10-Lab NGSS STEM Hub (Grades 6–12)</a>
+                                                                    <a href="packets-projector.html">Classroom Projector Launch Wall</a>
+                                                                    <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+                                                                    <a href="packets-pilot-kit.html">6-Week District Pilot-in-a-Box</a>
+                                                                    <a href="packets-vpat.html">WCAG 2.1 AA VPAT &amp; IT Brief</a>
+                                                                  </div>
+                                                                                                                                </nav>
+    </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
 <details class="proof">
@@ -52,7 +163,8 @@
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
     <h1 class="mt-hide-board">Teach Math Facts Step by Step</h1>
-    <p class="lead mt-hide-board">Explicit on-screen teaching before independent practice: <strong>Show (I do)</strong>, <strong>Say together (We do)</strong>, <strong>Cover &amp; ask (You do, 3-second wait)</strong>, and automatic delayed return after 2 facts.</p>
+    <p class="lead mt-hide-board"><strong>Show the strategy (I do)</strong>, <strong>solve together (We do)</strong> and <strong>cover the model (You do)</strong>. After a miss or a hint, check again with up to two other facts in between.</p>
+    <p class="hint mt-hide-board"><a href="packets-math-routines.html#routine=make-ten">Show how to make ten or choose another visual lesson</a></p>
 
     <section class="strand" id="mt-setup" aria-labelledby="mt-setup-title">
       <h2 id="mt-setup-title">1. Choose facts to teach</h2>
@@ -98,6 +210,33 @@
         <textarea id="mt-facts" rows="3" spellcheck="false" autocomplete="off" placeholder="6 + 7, 7 + 8, 5 + 6, 8 + 9"></textarea>
         <p id="mt-facts-hint" class="hint" role="status" aria-live="polite"></p>
       </div>
+      <details id="mft-custom-builder" class="field">
+        <summary>Build custom examples &amp; contrasts</summary>
+        <div class="field">
+          <label for="mft-gen-family">Fact pattern or contrast</label>
+          <select id="mft-gen-family">
+            <option value="contrast-operations" selected>Contrast operations (+ vs. &minus;, + vs. &times;, &minus; vs. &divide;)</option>
+            <option value="make-10">Make-10 &amp; bridge through 10</option>
+            <option value="doubles-near-doubles">Doubles &amp; near-doubles</option>
+            <option value="add-sub-fact-families">Add / subtract inverse families</option>
+            <option value="mul-squares-skip">Squares &amp; skip-counting (&times;)</option>
+            <option value="mul-div-families">Multiply / divide inverse families</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mft-gen-target">Focus number (optional, 2&ndash;12)</label>
+          <input type="number" id="mft-gen-target" min="2" max="12" placeholder="Optional (2&ndash;12)">
+        </div>
+        <div class="field">
+          <label for="mft-gen-count">Number of facts (4&ndash;12)</label>
+          <input type="number" id="mft-gen-count" min="4" max="12" value="8">
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="mft-gen-build">Build custom facts</button>
+          <button type="button" class="btn" id="mft-gen-next">Next variation</button>
+        </div>
+        <p id="mft-gen-status" class="hint" role="status" aria-live="polite"></p>
+      </details>
       <div class="field">
         <label for="mt-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
         <input type="text" id="mt-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
@@ -139,13 +278,16 @@
         <label class="ack"><input type="checkbox" id="mt-shuffle-facts"> <span>Shuffle fact order for mixed retrieval (prevents serial-order guessing)</span></label>
       </div>
       <div class="field">
-        <label class="ack"><input type="checkbox" id="mt-ask-only"> <span>Quick retrieval mode (start directly at Cover &amp; ask; show visual &amp; strategy only after a miss)</span></label>
+        <label class="ack"><input type="checkbox" id="mt-ask-only"> <span>Quick retrieval mode (start directly at Cover &amp; ask). Review facts always start covered.</span></label>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="mt-include-transfer"> <span>After teaching, try one fresh fact using the same strategy when available. Skip this in quick retrieval mode.</span></label>
       </div>
       <div class="field">
         <label class="ack"><input type="checkbox" id="mt-auto-speak"> <span>Auto-read prompts aloud on each new turn (local device voice only; never leaks answers on Cover &amp; ask)</span></label>
       </div>
       <div class="field">
-        <label class="ack"><input type="checkbox" id="mt-remember-firmup"> <span>Remember <strong>Not yet</strong> facts on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
+        <label class="ack"><input type="checkbox" id="mt-remember-firmup"> <span>Remember <strong>Not yet</strong> and prompted facts on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
       </div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="mt-start">Start live teaching</button>
@@ -201,24 +343,27 @@
           <progress id="mt-wait-bar" class="mt-wait-bar" value="0" max="3000"></progress>
         </div>
 
-        <div id="mt-group-marks" class="mt-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+        <p id="mt-help-note" class="small" hidden></p>
+        <div id="mt-group-marks" class="mt-group-grid" role="group" aria-label="Per-student marks for Got it, Not yet or With help" hidden></div>
 
         <div class="mt-controls">
           <button type="button" class="btn btn-primary" id="mt-next-phase">Next step (Space)</button>
           <button type="button" class="btn" id="mt-reveal" hidden>Reveal answer (R)</button>
           <button type="button" class="btn btn-primary" id="mt-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="mt-prompted" hidden>Correct with help</button>
           <button type="button" class="btn" id="mt-not-yet" hidden>Not yet (N)</button>
           <button type="button" class="btn btn-primary" id="mt-save-group-turn" hidden>Record group marks</button>
-          <button type="button" class="btn" id="mt-speak" hidden>Read aloud (S)</button>
+          <button type="button" class="btn" id="mt-speak" data-speak-prompt="1" data-speak-targets="mt-prompt" hidden>Read aloud (S)</button>
         </div>
 
         <div id="mt-correction" class="mt-correction" hidden>
+          <div id="mt-coach" class="math-coach"></div>
           <p><strong>Fix a miss right away (4 steps):</strong></p>
           <ol>
             <li><strong>My turn:</strong> <span id="mt-fix-model"></span></li>
             <li><strong>Together:</strong> Say the full fact and answer together cleanly.</li>
             <li><strong>Your turn:</strong> Ask the student to say it alone right away.</li>
-            <li><strong>Come back later:</strong> Scheduled automatically after 2 facts.</li>
+            <li id="mt-return-plan">Revisit the problem without help.</li>
           </ol>
           <div class="mt-controls">
             <button type="button" class="btn btn-primary" id="mt-fix-continue">Continue (Space)</button>
@@ -239,13 +384,14 @@
       <h2 id="mt-done-title">Teaching session complete</h2>
       <p id="mt-done-lead" class="sheet-intro"></p>
       <div class="mt-summary-grid" id="mt-stats"></div>
+      <p class="hint" id="mt-evidence" role="status"></p>
       <div id="mt-group-summary" class="mt-group-summary" hidden></div>
       <div id="mt-graduated-box" class="mt-firmup-box" hidden>
         <p><strong>Graduated from firm-up today:</strong></p>
         <p id="mt-graduated-list"></p>
       </div>
       <div id="mt-still-box" class="mt-firmup-box" hidden>
-        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p><strong>Revisit without help in the next firm-up:</strong></p>
         <p id="mt-still-list"></p>
         <p id="mt-strategy-insight" class="small" data-mt-strategy-insight="1" hidden></p>
         <p class="actions">
@@ -309,6 +455,7 @@
       <a class="btn" href="packets-check.html">Math Check</a>
     </p>
   </div>
+<noscript><p class="note">Turn on JavaScript to open this math lesson.</p></noscript>
 </main>
 
 <footer class="foot">

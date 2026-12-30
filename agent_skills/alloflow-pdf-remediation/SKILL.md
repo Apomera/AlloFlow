@@ -47,7 +47,7 @@ installed connector's local tools.
    yours; if the verdict level is `review`, tell the teacher to review first.
 2. **The two scores are different artifacts.** The remediation score judges the
    accessible-HTML *content* (semantics, alt text, structure). `pdf_validate_ua`
-   judges the exported PDF *bytes* against ISO 14289-1. Never mix them up and
+   judges the exported PDF *bytes* against ISO 14289-1 (PDF/UA-1, `profile: "ua1"`, default), ISO 14289-2:2024 (PDF/UA-2, `profile: "ua2"`), or Well-Tagged PDF 1.0 (`wt1a` Accessibility / `wt1r` Reuse — never conflate WTPDF 1.0 with ISO 14289 PDF/UA certification). Never mix them up and
    never average or blend them.
 3. **Use the selected engine.** For keyless work, use the agent-bridge flow.
    For Gemini, use jobs rather than synchronous calls. Remediation takes 5–30 minutes. Always prefer
@@ -127,7 +127,7 @@ installed connector's local tools.
    found with `text_contains`) and `edit_accessible_html` (set a heading level, alt text or
    decorative, table headers, language, reading order, or delete a leftover page number; it
    cannot reword). Make only the changes they ask for, show them the changes the tool lists, and
-   let them open the `-edited.html` file; if they ask for more, edit that newest file again. When
+   let them open the `-edited.html` file; if they ask for more, edit that newest file again. For checking numbers, dates, or privacy-sensitive passages before sign-off, use `check_document_facts`; to record a single human-confirmed wording correction with a hash-bound log, use `apply_text_correction` (never substitute your own wording). When
    THEY say it is right, you call
    `pdf_finalize_edited_html` with the original PDF, the edited file and the
    name of the person who edited and approved it (`report_path` is optional and
@@ -163,6 +163,11 @@ a verified Content Audit Score.
    - Pass `file_path` for one document or `dir_path` for a folder for full remediation, OR
    - Pass `file_path` **and** `edited_html_path` (plus optional `export_mode`, `pdfua_part`, `confirmed_by`, `mark_reviewed`) when you or a person already prepared edited accessible HTML and want **your** AI semantic accessibility review + axe-core + IBM Equal Access + veraPDF-validated tagged PDF + a verified Content Audit Score. (Only use `pdf_finalize_edited_html` when a fast no-AI deterministic re-export without an AI semantic score is explicitly wanted.) **NEVER pass `mark_reviewed: true` when preparing drafts for a communications team or human reviewer** — leave `mark_reviewed` omitted/`false` so every file stays cleanly marked `Pending — awaiting human review` until a real named person finishes reviewing and records their own name.
    - On `edited_html_path` runs, the pipeline also emits up to two advisory review requests after verification/export: (a) **IBM Equal Access pre-triage** (classify each automated review prompt as `likely-false-positive`, `likely-ok-confirm`, or `needs-fix` with a one-sentence reason) and (b) **Multimodal Rendered-PDF Vision QA** (visually inspect rendered pages of the exported tagged PDF via `include_images: true` / `image_index` to check page breaks, orphaned headings, cropped tables, reading flow, and whether each `<img alt>` matches the actual photo/chart pixels). If Vision QA finds a real defect (such as a swapped photo, wrong alt text, or orphaned heading), fix the HTML and re-run before handing the document to a human reviewer. Always present AI pre-triage and Vision QA findings as advisory pre-screens, never legal compliance sign-off.
+   - **Automatic 3-Stage Post-Remediation Comprehensive QA Pass (on by default):** Every `remediate` and `finalizeEdited` job automatically runs `remediation_comprehensive_qa.cjs` (`runFullThreeStageQa`) and attaches `comprehensiveQa` to the output across all 3 stages:
+     - **Stage 1 (Enhanced 4-Pillar Pre-Screen):** Visual/alt-text quality, reading-order cues (skipped/empty headings, leftover page numbers, hyphenation splits, ALL-CAPS blocks, source number retention), screen-reader/table naturalness (captions, `<th>` headers, uneven row column parity, wide 7+ col tables, bare URLs, duplicate ambiguous links, unlinked phones, unexplained acronyms), and multilingual/RTL fidelity.
+     - **Stage 2 (Live Chromium AXTree & Screen-Reader Speech Dry-Run):** Runs `accessibility_tree_speech_dryrun.cjs` against the rendered DOM/PDF to verify actual NVDA/JAWS/VoiceOver roles and announcements.
+     - **Stage 3 (Multimodal Rendered-PDF Vision QA — ON by default):** Visually inspects rendered pages of the exported tagged PDF against `<img alt>` text, table margins, page breaks, and reading flow (opt-out via `skipVisionQa: true` only for massive unattended batch sweeps; `visionQaRan` is always reported honestly).
+     Fix any `needs_fix` defects before delivering the Unsigned Human Review Copy, and summarize all remaining advisory items honestly for the human reviewer.
    Use `effort: "thorough"` when the user wants the strongest
    result; it enables bounded improvement plus independent PDF/UA validation.
    Loop `remediation_agent_requests` → `remediation_agent_respond_batch` until
@@ -226,6 +231,22 @@ your answering time. These habits keep it short without changing the result:
 
 ## Narration and deliverables
 
+### Proactive deliverables menu (after remediation completes)
+
+Single-document remediation writes accessible HTML, a JSON report, and (when eligible) a tagged PDF. After reporting the verdict, scores, cautions, and fidelity notes, **explicitly offer the connector's local multi-format exports** so the user knows they are available without re-running AI remediation:
+
+- **Accessible Office (`export_accessible_office`):** `.docx` or `.odt` built offline from the accessible HTML (for slide decks, export accessible HTML + 16:9 `layout_preset: "slides_16x9"` tagged PDF/UA).
+- **Alternate formats & multi-format bundles (`export_alt_format`):** `.epub` (with independent local EPUBCheck + DAISY Ace validation), DAISY, `.brf` braille (noting `-REVIEW.brf` if any characters were omitted), `format: "before_after"` (deterministic NVDA/VoiceOver screen-reader transcript comparison), or `format: "bundle"` (one-shot HTML + optional `low_vision_toolbar: true` / `udl_reader_bar: true` + PDF/UA-2 + `.brf` + `.epub` + before/after + SHA-256 manifest).
+- **Audio & Read-Along (`document_narrate_start`):** local Kokoro/Piper MP3 + HTML read-along player + synchronized Read-Along EPUB (accessible or natural style), plus opt-in `narration_provider: "gemini"` when a `GEMINI_API_KEY` is configured (`auto` remains strictly local-first).
+- **Clean-rebuild tagged PDF (`export_mode: "clean_rebuild"`):** when an original PDF has broken embedded fonts / ToUnicode CMaps, RTL/CJK scripts, or dense STEM MathML where in-place tagging is held or fails font checks.
+- **Benign active-content PDF sanitization (`sanitize_active_content: true`):** optional pre-pass on remediation tools that inspects the PDF object graph, strips benign InDesign/Acrobat `/OpenAction`/`/AA`/`/JS`/`/Screen` triggers into a separate `-sanitized.pdf` working copy (never modifying the original), and still refuses high-risk `/Launch`/`/SubmitForm`/`/EmbeddedFiles`/`/RichMedia`.
+- **Direct public Google Docs/Sheets/Slides/Drive intake (`google_url` on `pdf_remediate_agent_start`):** downloads a publicly shared (`Anyone with the link can view`) Google Doc/Sheet/Slide/Drive file with strict Google-host SSRF & magic-byte checks straight into `output_dir` and starts keyless remediation.
+- **Review hub & organization showcase portal (`pdf_remediate_build_batch_index`):** automatic for 2+ documents, and pass `include_showcase_extras: true` to also generate `BEFORE_AFTER_DEMO.html`, `REQUEST_ACCESSIBLE_COPY.html`, and `showcase_summary.json`.
+- **Structured standards reports (`generate_conformance_report`):** pass `format: "html"` (default), `"earl"` (W3C EARL 1.0 JSON-LD), `"sarif"` (OASIS SARIF 2.1.0), or `"openacr"` (conservative draft OpenACR JSON — never auto-claims `supports`).
+- **Source masthead extraction (`ALLOFLOW_DISABLE_SOURCE_MASTHEAD=1`):** PDF finalization extracts page-1 mastheads in-session by default when appropriate; set `ALLOFLOW_DISABLE_SOURCE_MASTHEAD=1` to opt out cleanly.
+
+Note that the MCPB connector is strictly local-only and never publishes files to web hosting (such as Cloudflare Pages) on its own.
+
 Keep both listening styles. `narration: "accessible"` is the recommended default
 when audio is requested: it announces headings, lists, tables and image descriptions.
 `narration: "natural"` provides continuous reading. Do not describe either as a
@@ -238,7 +259,7 @@ to accessible mode. Use `document_narration_voices` to inspect configured langua
 other languages. `narration_language` defaults to the document's HTML language;
 set an explicit BCP-47 override when that metadata is missing or wrong. This does
 not translate the document. `narration_voice` defaults to `auto`.
-Accessible announcements are localized for 15 languages (`en`, `es`, `fr`, `de`, `pt`, `it`, `ar`, `ru`, `uk`, `vi`, `zh`, `nl`, `pl`, `tr`, `sv`). Other configured
+Accessible announcements are localized for 16 languages (`en`, `es`, `fr`, `de`, `pt`, `it`, `ar`, `fa`, `ru`, `uk`, `vi`, `zh`, `nl`, `pl`, `tr`, `sv`). Other configured
 Piper languages support natural narration. Pass `repeat_table_headers: true` when listeners benefit from row and column headers repeated on each table data cell. When the user asks for audio without
 a specific style, choose accessible where localized, otherwise natural and state
 the choice. Respect an explicit style request; do not silently substitute another.
@@ -301,6 +322,22 @@ Whenever a workflow remediates **2 or more documents** into a shared output fold
 - **Reads the connector's own output:** Flat batch folders are read as written (`<stem>-accessible.html`, `<stem>-tagged.pdf`, `<stem>-remediation-report.json`, and `<stem>-reviewed-*` after a person-edited rebuild). A `-tagged-held-for-review.pdf` or `-tagged-review-required.pdf` is listed as a held PDF and flags the document. An existing `index.html` or `README.txt` the tool did not write is left untouched; use `output_dir` to write the hub elsewhere.
 - **Honest review triage:** Never hide incomplete AI semantic audits, held tagged PDFs, premature sign-off stamps, duplicate originals, or leftover `.json` files. Relay `summary.needsReviewCount`, each entry of `needsReviewDocuments` with its `reviewReasons`, `jsonFilesFound`, `brokenLinksCount` and any `skippedExisting` file verbatim, and point reviewers to `00_START_HERE.html` so they can filter by `Needs Review`, `Clickable Fillable Forms`, `16:9 Slide Decks`, or `Multilingual & RTL` and open each document's unsigned review copy directly in Chrome or Edge.
 
+## After an edit or a request to put documents on a website
+
+Use `pdf_remediate_build_batch_index` with `dir_path` set to the batch root, including any language folders. For a previously distributed showcase, choose a **separate private output_dir** and reuse it for future checks. Set `check_freshness: true` after edits. Set `include_website_kit: true` for a website handoff. The website editor is also included by default with `include_showcase_extras: true`. Never publish, upload or send these private files.
+
+- Open `REVIEW_CHANGES.html` for the version list and filtered CSV. Preserve `REVIEW_CHANGES.json`. Report open items, missing files and any truncated results. An unknown version needs comparison. Confirm a missing file has actually been retired before acknowledging its removal. A repeated scan does not approve it. A changed source can make copies stale even when a spoken-text hash is unchanged.
+- When `imageReview` reports an unfinished caption or description, inspect the original page, the image and the surrounding text. Use `outline_accessible_html` and `edit_accessible_html` with `set_alt_text` and the current `expect_sha256`. Ask for human confirmation of visible wording changes through `apply_text_correction`. Review decorative fragments and charts in context. Never erase a warning by blanking every alt or marking every image decorative. Repeat the audit and finalize the corrected HTML before refreshing other formats.
+- Work from the source through each affected language, audio track and timed caption. Use `reviewed_versions` only with current tokens from specific, explicit human comparisons. It records an exact version comparison only. Never acknowledge a list automatically or treat it as a release decision.
+- To request one replacement, use `rebuild_version` with its current token. Keep the prior files. Report any separate draft or skipped format. For a returned `nextToolCall`, get the normal approval for translation or narration and keep the hash guard. Check language and voice support, preserve both modes and ask a fluent reviewer to check the translation before creating new audio. Review timing separately. Rerun the same hub after adopting reviewed replacements.
+- Keep `ADD_TO_WEBSITE.html` private. Only a person authorized by the organization can confirm the selection. They can download the website ZIP, copy a link or paste plain HTML using the intended HTTPS address. Provide `website_base_url` only for a known public folder. An offline scan cannot update or verify a live site or a copy already downloaded.
+
+## Check a damaged table, joined text or missing pictures
+
+For a matching PDF and HTML pair, use `audit_html` with the reading copy as `file_path` and the original as `source_pdf_path`. Report `sourceComparison` limits and compare the flagged pages. Counts can include repeated artwork. Use `extract_document_text` with a new private `visual_review_path` ending in .html for downloadable, rendered PDF crops. Use `visualReview.next` as `visual_start` with a fresh filename until complete. Check `failedPages`, `limited` and measured pages. Never offer that work file as a reader edition.
+
+Check `sourceImages.cells` and the tab-separated rows on `sourceTables.rowOrderedPages`. Restore actual logo names beside their cells and read diagrams as a whole. Verify row labels, headings, units, order and language against the original. For Word inputs, check `wordControls` before describing any copy as fillable. Correct `layoutReview` and unresolved image text before rebuilding dependent formats. A caution about fewer images still needs a comparison with the original.
+
 ## When things look stuck
 
 - Job status telemetry showing `[GeminiGate]`/throttle lines = the service is
@@ -338,4 +375,5 @@ Whenever a workflow remediates **2 or more documents** into a shared output fold
 
 - **Choosing `pdfua_part: 1 | 2`:** Default is `1` (ISO 14289-1). Pass `pdfua_part: 2` on `pdf_remediate*`, `pdf_remediate_agent_start`, or `pdf_finalize_edited_html*` when the user wants ISO 14289-2:2024 (PDF 2.0 `/Version /2.0`, `http://iso.org/pdf2/ssn` namespace, `/SD` structure destinations on outlines and internal links, MathML `/AF` Associated Files, and automatic `veraPDF --flavour ua2` validation). For standalone re-checks, pass `profile: "ua2"` to `pdf_validate_ua`.
 - **Choosing `export_mode: "original_layout" | "clean_rebuild"`:** Default is `"original_layout"` (in-place tagging for PDFs; HTML-only for Office/text inputs). Pass `export_mode: "clean_rebuild"` when remediating `.docx`/`.pptx`/`.xlsx`/Markdown to a tagged PDF, or when a broken-font, RTL/CJK, or STEM MathML PDF benefits from clean offline Chromium HarfBuzz/BiDi re-typesetting.
-- **Native MCP protocol primitives:** Hosts supporting `sampling/createMessage` run `pdf_remediate_agent_start` automatically without manual polling (falling back cleanly to `remediation_agent_requests` / `remediation_agent_respond_batch` if declined). Hosts supporting `elicitation/create` can omit `confirmed_by` on `pdf_release_held_tagged_pdf`, `pdf_finalize_edited_html`, and `pdf_finalize_edited_html_start`. Background jobs also expose live `alloflow://jobs/{job_id}/status`, `/events`, and `/result` resources with `resources/subscribe` push updates, `completion/complete` autocomplete, and `logging/setLevel` structured logs.
+- **Native MCP protocol primitives:** Hosts supporting `sampling/createMessage` run `pdf_remediate_agent_start` automatically without manual polling (falling back cleanly to `remediation_agent_requests` / `remediation_agent_respond_batch` if declined). Hosts supporting `elicitation/create` can omit `confirmed_by` on `pdf_release_held_tagged_pdf`, `pdf_finalize_edited_html`, and `pdf_finalize_edited_html_start`. Background jobs expose live `alloflow://jobs/{job_id}/status`, `/events`, and `/result` resources, and keyless runs expose `alloflow://agent-runs/{run_id}/status` with `resources/subscribe` push updates (`notifications/resources/updated`), `completion/complete` autocomplete, and `logging/setLevel` structured logs.
+- **Token-budget toolset presets & opt-in compliance tools (`ALLOFLOW_MCP_TOOLSETS`):** Default is `all` (50 tools). For tight context windows, configure `ALLOFLOW_MCP_TOOLSETS=quick` (11 keyless/validation tools, ~3.1K tokens) or `auditor` (10 read-only audit tools, ~2.5K tokens). Enable `all,day2,compliance` (67 tools) to add offline Day-2 queue operations, `day2_build_title_ii_evidence_binder` (DOJ Title II evidence binder HTML + manifest), and `day2_list_ocr_language_packs` (offline Tesseract tessdata inventory).

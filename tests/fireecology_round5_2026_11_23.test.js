@@ -8,6 +8,7 @@
 // 7. Te Mana o te Taiao quote replaces "increasingly integrated"; slash-and-char is a modern test (Lehmann 2002).
 // Fail-first: FE_FILE=C:/tmp/sports_labs_1123/fireecology/start_r5.js runs every block against the round-5 copy.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -24,7 +25,7 @@ const nation = (id) => render({ tab: 'indigenous', selectedNation: id });
 const svgBlock = (html, attr) => {
   const at = html.indexOf(attr);
   expect(at, attr).toBeGreaterThan(-1);
-  return html.slice(at, html.indexOf('</svg>', at));
+  return html.slice(at, indexOfOrThrow(html, '</svg>', { from: at }));
 };
 
 describe('Kalapuya card follows Boyd 1999', () => {
@@ -82,7 +83,7 @@ describe('riparian sweetgrass claim checked against sources', () => {
 describe('carbon card wording at zero', () => {
   it('shows a 0-ton net as about even, with no down arrow and no "carbon sink"', () => {
     const html = render({ tab: 'carbon', carbonCalculated: true, carbonPrediction: 'wildfire' });
-    const even = html.slice(html.indexOf('data-fe-net-carbon="even"'));
+    const even = html.slice(indexOfOrThrow(html, 'data-fe-net-carbon="even"'));
     expect(html).toContain('data-fe-net-carbon="even"');
     expect(even.slice(0, 600)).toContain('0 tons');
     expect(even.slice(0, 600)).toContain('(about even: stores as much as it releases)');

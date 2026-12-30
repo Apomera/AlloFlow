@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const sourcePath = process.env.RR_RIDER_SIGNAL_SOURCE || 'stem_lab/stem_tool_roadready.js';
 let RR, makeUpdater, makeBeforeUpdater;
 function extract(source) {
-  const first = source.indexOf('        var updateCyclists = function(dt) {');
-  const last = source.indexOf('        // ── Bus stop-arm compliance', first);
+  const first = indexOfOrThrow(source, '        var updateCyclists = function(dt) {');
+  const last = indexOfOrThrow(source, '        // ── Bus stop-arm compliance', { from: first });
   if (first < 0 || last < first) throw Error('Actual rider updater missing');
   return new Function('scope', 'with(scope){' + source.slice(first, last) + '\nreturn updateCyclists;}');
 }

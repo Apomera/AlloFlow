@@ -74,12 +74,26 @@ function _ensureStudentInteractionA11yCss() {
   const style = document.createElement('style');
   style.id = STUDENT_INTERACTION_A11Y_CSS_ID;
   const R = '[data-student-interaction="true"]';
+    const S = '[data-help-key="student_submit_modal"][aria-modal="true"]';
   const D = ':is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"])';
   const HC = ':is(.theme-contrast,[data-theme="high-contrast"],[data-reading-theme="highContrast"])';
   const RT = ':is(html, body *)[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])';
   const prim = ':is(.bg-indigo-600,.bg-indigo-700,.bg-emerald-600,.bg-amber-600)';
   const surf = ':is(.bg-white,.bg-slate-50,.bg-blue-50,.bg-orange-50,.bg-yellow-50,.bg-green-50,.bg-amber-50,.bg-rose-50,.bg-indigo-100,.bg-slate-200)';
   style.textContent = [
+        `body:has(${S}) [data-allobot-control-surface="true"][data-allobot-control-live="false"] { display:none !important; }`,
+        `body:has(${S}) [data-save-chip="confirmed"] { clip-path:inset(50%); }`,
+        `${S} { overflow-wrap:anywhere; overscroll-behavior:contain; }`,
+        `${S} [data-submit-selects] { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr)); }`,
+        `${S} [data-submit-selects] select { min-width:0; width:100%; }`,
+        `${S} [data-submit-categories] { display:grid; column-gap:1.25rem; grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr)); }`,
+        `${S} [data-help-key="submit_confirm_btn"] { padding-inline:10px; white-space:normal; }`,
+        `${S} [data-help-key="submit_confirm_btn"] svg { flex:none; }`,
+        `@media (max-width:480px), (max-height:720px) {
+            ${S} [data-submit-icon] { display:none; }
+            ${S} > .mb-6 { margin-bottom:12px; }
+            ${S} .p-4, ${S} .p-3 { padding:10px; }
+        }`,
     `${R} :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }`,
     `${R} :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }`,
     `.theme-contrast ${R} :focus-visible, ${HC} ${R} :focus-visible, ${R}[data-reading-theme="highContrast"] :focus-visible, ${R} [role="dialog"][data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`,
@@ -125,6 +139,10 @@ function _ensureStudentInteractionA11yCss() {
     `  :root:not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) ${R} :is([role="dialog"],button,input,select,textarea) { border-width: 2px !important; border-color: #0f172a !important; }`,
     `  :root:not(.dark):not(.theme-dark):not([data-theme="dark"]):not([data-reading-theme="dark"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not(.theme-contrast):not([data-theme="high-contrast"]):not([data-reading-theme="highContrast"]) ${R} :is(p,span,label,small,li) { color: #0f172a !important; }`,
     '}',
+    '[data-si-end="4"]{inset-inline-end:1rem;}',
+    '@media (min-width:640px){[data-si-sm-end-neg="12"]{inset-inline-end:-3rem;}}',
+    `${D} ${R} button:is(:disabled,[aria-disabled="true"]), html[data-reading-theme="dark"] ${R} button:is(:disabled,[aria-disabled="true"]) { background-color: #1e293b !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }`,
+    `${HC} ${R} button:is(:disabled,[aria-disabled="true"]), ${HC} ${R} button:is(:disabled,[aria-disabled="true"]):hover, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} button:is(:disabled,[aria-disabled="true"]), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} button:is(:disabled,[aria-disabled="true"]):hover { background-color: #000000 !important; background-image: none !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }`,
     '@media (forced-colors: active) {',
     `  ${R} [role="dialog"] { border: 2px solid CanvasText !important; }`,
     `  ${R} [role="progressbar"] { border: 1px solid CanvasText !important; }`,
@@ -133,9 +151,11 @@ function _ensureStudentInteractionA11yCss() {
     '@media (prefers-reduced-motion: reduce) {',
     `  ${R}, ${R} * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }`,
     '}',
+    `@media print { ${R} { display: none !important; } }`,
   ].join('\n');
   document.head.appendChild(style);
 }
+try { _ensureStudentInteractionA11yCss(); } catch (_) {}
 
 function getStudentInteractionThemeStyles(themeContext = {}) {
   const theme = themeContext.theme || 'light';
@@ -205,7 +225,7 @@ function getStudentInteractionThemeStyles(themeContext = {}) {
     title: 'text-slate-900',
     text: 'text-slate-700',
     muted: 'text-slate-600',
-    input: 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-500 focus:ring-indigo-500/20 focus:border-indigo-500',
+    input: 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-600 focus:ring-indigo-500/20 focus:border-indigo-500',
     primary: 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg',
     secondary: 'bg-white border-2 border-slate-300 text-slate-700 hover:border-indigo-400 hover:text-indigo-700',
     focusOffset: 'focus:ring-offset-white',
@@ -589,7 +609,7 @@ function StudentReadingActions({
   );
 }
 
-const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = [], currentNickname = "", submissionMethod = "download", submissionContext = "file" }) => {
+const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = [], currentNickname = "", submissionMethod = "download", submissionContext = "file", writingSummary }) => {
   const langCtx = useContext((typeof window !== 'undefined' && window.AlloLanguageContext) || LanguageContext || StudentInteractionLangFallbackContext) || {};
   const t = typeof langCtx.t === 'function' ? langCtx.t : (k) => k;
   const themeContext = useContext((typeof window !== 'undefined' && window.AlloThemeContext) || StudentInteractionThemeFallbackContext);
@@ -796,11 +816,12 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
       else if (item.type === 'adventure') stats.adventures++;
       else if (item.type === 'simplified') stats.readings++;
       else if (item.type === 'sentence-frames') stats.scaffolds++;
+      else if (item.type) stats.other = (stats.other || 0) + 1;
     });
     return stats;
   };
   const stats = getSummaryStats();
-  const totalSummaryItems = stats.quizzes + stats.readings + stats.adventures + stats.scaffolds;
+  const totalSummaryItems = stats.quizzes + stats.readings + stats.adventures + stats.scaffolds + (stats.other || 0);
   const sayCount = (key, count, fallback) => {
     try {
       const v = key ? t(key, { count }) : '';
@@ -810,26 +831,21 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
     }
   };
   const framesLabel = say('modals.submit_frames', "Writing supports");
-  const getSummaryString = () => {
-    const parts = [];
-    if (stats.quizzes > 0) {
-        const key = stats.quizzes === 1 ? 'modals.summary_details.quiz' : 'modals.summary_details.quizzes';
-        parts.push(sayCount(key, stats.quizzes, `${stats.quizzes} ${stats.quizzes === 1 ? 'quiz' : 'quizzes'}`));
-    }
-    if (stats.adventures > 0) {
-        const key = stats.adventures === 1 ? 'modals.summary_details.adventure' : 'modals.summary_details.adventures';
-        parts.push(sayCount(key, stats.adventures, `${stats.adventures} ${stats.adventures === 1 ? 'adventure' : 'adventures'}`));
-    }
-    if (stats.readings > 0) {
-        const key = stats.readings === 1 ? 'modals.summary_details.reading' : 'modals.summary_details.readings';
-        parts.push(sayCount(key, stats.readings, `${stats.readings} ${stats.readings === 1 ? 'reading' : 'readings'}`));
-    }
-    if (stats.scaffolds > 0) {
-        parts.push(`${framesLabel} (${stats.scaffolds})`);
-    }
-    if (parts.length === 0) return say('modals.summary_details.empty', 'No completed activities yet');
-    return parts.join(', ');
-  };
+  const otherLabel = say('scaffolds.review_materials', 'Other materials');
+  // Keep the translated count phrase intact. Classifiers and number placement
+  // can differ by language, and speech should match the visible summary.
+  const summaryRows = [
+    ['quizzes', CheckSquare, () => sayCount(stats.quizzes === 1 ? 'modals.summary_details.quiz' : 'modals.summary_details.quizzes',
+        stats.quizzes, `${stats.quizzes} ${stats.quizzes === 1 ? 'quiz' : 'quizzes'}`)],
+    ['readings', BookOpen, () => sayCount(stats.readings === 1 ? 'modals.summary_details.reading' : 'modals.summary_details.readings',
+        stats.readings, `${stats.readings} ${stats.readings === 1 ? 'reading' : 'readings'}`)],
+    ['adventures', MapIcon, () => sayCount(stats.adventures === 1 ? 'modals.summary_details.adventure' : 'modals.summary_details.adventures',
+        stats.adventures, `${stats.adventures} ${stats.adventures === 1 ? 'adventure' : 'adventures'}`)],
+    ['scaffolds', Quote, () => `${framesLabel} (${stats.scaffolds})`],
+    ['other', null, () => `${otherLabel} (${stats.other})`],
+  ].filter(([key]) => stats[key]).map(([key, Icon, format]) => ({ key, Icon, label:format() }));
+  const getSummaryString = () => summaryRows.map(row => row.label).join(', ')
+    || say('scaffolds.review_empty_summary', 'Other activities may also be included.');
   const mailboxDelivery = submissionMethod === 'mailbox';
   const submitLabel = mailboxDelivery ? say('modals.submit_drive', "Submit to teacher's Drive") : say('modals.download_submission', 'Download submission file');
   const submitHint = mailboxDelivery
@@ -1038,8 +1054,8 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
           </button>
         </div>
         <div className="text-center mb-6 relative">
-            <div className={cx('w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4', styles.iconBubble)} aria-hidden="true">
-                <Send size={32} className="ml-1" />
+            <div data-submit-icon="" className={cx('w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4', styles.iconBubble)} aria-hidden="true">
+                <Send size={32} className="ms-1" />
             </div>
             <h2 id={titleId} className={cx('text-2xl font-black mb-1', styles.title)}>{receipt ? receiptTitle : say('modals.submit_title', 'Submit Work')}</h2>
             <p id={descId} className={cx('text-sm font-medium', styles.text)}>{bt(receipt ? receiptBody : say('modals.submit_review', "Check your codename and work summary before turning it in."))}</p>
@@ -1065,7 +1081,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
             <p className={cx('block text-xs font-bold uppercase tracking-wider mb-2 text-center', styles.muted)}>{nameLabel}</p>
             <div className={cx('p-4 rounded-xl', styles.panelSoft)}>
                 {pickingName && (
-                <div className="flex gap-2 mb-3">
+                <div data-submit-selects="" className="gap-2 mb-3">
                     <select
                         value={selectedAdj}
                         onChange={(e) => setSelectedAdj(e.target.value)}
@@ -1090,7 +1106,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
                     </select>
                 </div>
                 )}
-                <div className={cx('flex items-center justify-between p-3 rounded-xl shadow-sm', styles.panel)}>
+                <div className={cx('flex flex-wrap items-center justify-between gap-1 p-3 rounded-xl shadow-sm', styles.panel)}>
                     <div role="status" aria-live="polite" aria-atomic="true" dir="auto" className={cx('min-w-0 text-xl font-black tracking-tight break-words me-2', styles.title)}>
                         {selectedAdj} {selectedAnimal}
                     </div>
@@ -1112,33 +1128,38 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
             </div>
         </div>
         <div role="group" className={cx('rounded-xl p-4 mb-6', styles.panelSoft)} aria-labelledby={summaryId}>
-            <div className="flex items-center justify-between gap-2 mb-3 border-b pb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3 border-b pb-2">
                 <h3 id={summaryId} className={cx('text-xs font-bold uppercase tracking-widest', styles.muted)}>{say('modals.work_summary', 'Work Summary')}</h3>
                 <span data-submit-total-count={String(totalSummaryItems)} className={cx('px-2.5 py-0.5 rounded-full text-xs font-bold border', styles.stat)}>
                     {totalSummaryItems} {totalSummaryItems === 1 ? say('modals.summary_item_singular', 'item') : say('modals.summary_item_plural', 'items')}
                 </span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-                <div className={cx('flex items-center gap-2 text-sm', styles.text)}>
-                    <CheckSquare size={16} className="text-teal-600" aria-hidden="true"/>
-                    <span className="font-bold">{stats.quizzes}</span> {say('modals.summary_quizzes', 'Quizzes')}
-                </div>
-                <div className={cx('flex items-center gap-2 text-sm', styles.text)}>
-                    <BookOpen size={16} className="text-green-600" aria-hidden="true"/>
-                    <span className="font-bold">{stats.readings}</span> {say('modals.summary_readings', 'Readings')}
-                </div>
-                <div className={cx('flex items-center gap-2 text-sm', styles.text)}>
-                    <MapIcon size={16} className="text-purple-600" aria-hidden="true"/>
-                    <span className="font-bold">{stats.adventures}</span> {say('modals.summary_adventures', 'Adventures')}
-                </div>
-                <div className={cx('flex items-center gap-2 text-sm', styles.text)}>
-                    <Quote size={16} className="text-rose-600" aria-hidden="true"/>
-                    <span className="font-bold">{stats.scaffolds}</span> {framesLabel}
-                </div>
+            <div data-submit-categories="" className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                {summaryRows.map(({key, label, Icon}) => (
+                    <div key={key} className={cx('min-w-0 flex items-center gap-1.5 text-sm', styles.text)}>
+                        {Icon ? <Icon size={16} className="shrink-0" aria-hidden="true"/> :
+                            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0">
+                                <path d="M3 7V5h7l2 2h9v13H3Z M3 11h18" strokeLinejoin="round"/>
+                            </svg>}
+                        <bdi dir="auto" className="min-w-0 font-semibold">{label}</bdi>
+                    </div>
+                ))}
             </div>
-            <div className={cx('text-xs italic text-center mt-2 pt-2 border-t', styles.muted)}>
-                "{getSummaryString()}"
-            </div>
+            {Array.isArray(writingSummary) && writingSummary.length ? (
+              <details data-writing-summary="" className={cx('mt-3 border-t pt-2 text-sm', styles.text)} style={{overflowWrap:'anywhere'}}>
+                <summary className="min-h-11 cursor-pointer content-center font-bold">{say('scaffolds.review_included','Writing in this submission')}</summary>
+                <p className="mb-2">{say('scaffolds.review_all','This includes unfinished drafts, even if you haven’t marked them for review.')}</p>
+                <ul className="space-y-2">
+                  {writingSummary.map(row => <li key={row.id} className="border-s-2 border-indigo-400 ps-2">
+                    <bdi className="block font-semibold">{row.title || framesLabel}</bdi>
+                    <bdi>{say(row.paragraph ? 'scaffolds.blanks_progress' : 'scaffolds.prompts_progress',
+                      row.paragraph ? '{filled} / {total} blanks filled' : '{filled} / {total} prompts started')
+                        .replace('{filled}', String(row.answered)).replace('{total}', String(row.total))}</bdi>
+                    {row.ready && <strong className="block">{say('scaffolds.review_ready','Ready for review')}</strong>}
+                  </li>)}
+                </ul>
+              </details>
+            ) : !totalSummaryItems ? <p className={cx('text-sm', styles.muted)}>{getSummaryString()}</p> : null}
         </div>
         <div className="flex flex-col gap-3">
             {submitError && (
@@ -1274,8 +1295,8 @@ const DraftFeedbackInterface = React.memo(({
                   <div className={cx('h-full rounded-full', isMet ? styles.progressFillMet : styles.progressFillRevise)} style={{ width: `${pct}%` }} />
                 </div>
                 {grade.reason && (
-                    <div className={cx('mt-2 text-sm p-3 rounded-lg border-l-4', isMet ? styles.positive : styles.needsWork)}>
-                        <span className="font-bold mr-1">{say('mastery.feedback', 'Feedback')}:</span> {bt(grade.reason)}
+                    <div className={cx('mt-2 text-sm p-3 rounded-lg border-s-4', isMet ? styles.positive : styles.needsWork)}>
+                        <span className="font-bold me-1">{say('mastery.feedback', 'Feedback')}:</span> {bt(grade.reason)}
                     </div>
                 )}
               </div>
@@ -1334,7 +1355,7 @@ const DraftFeedbackInterface = React.memo(({
                     <summary className={cx('min-h-11 flex items-center cursor-pointer text-xs font-bold uppercase tracking-wider rounded-lg px-2', styles.title, focusRing)}>
                       {say('mastery.rubric_checklist', `Rubric checklist (${normalizedCriteria.length})`, { count: normalizedCriteria.length })}
                     </summary>
-                    <ul className={cx('mt-2 pl-5 list-disc space-y-1 text-sm', styles.text)}>
+                    <ul className={cx('mt-2 ps-5 list-disc space-y-1 text-sm', styles.text)}>
                       {normalizedCriteria.map((criterion, idx) => (
                         <li key={idx}>{bt(criterion)}</li>
                       ))}
@@ -1419,7 +1440,7 @@ const DraftFeedbackInterface = React.memo(({
              </div>
              <div className="flex items-center gap-2">
                  {typeof gradingDetails?.rawScore === 'number' && Number.isFinite(gradingDetails.rawScore) && (
-                   <div className={cx('hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg shadow-sm mr-2', styles.panel)}>
+                   <div className={cx('hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg shadow-sm me-2', styles.panel)}>
                        <Star size={16} className="text-yellow-500 fill-current" aria-hidden="true" />
                        <span className={cx('text-xs font-bold', styles.text)}>{say('mastery.current_progress', 'Current score')}: {gradingDetails.rawScore}/100</span>
                    </div>
@@ -1461,7 +1482,7 @@ const DraftFeedbackInterface = React.memo(({
                     <History size={14} aria-hidden="true" /> {say('mastery.locked_draft', `Previous Draft ${safeDraftCount}`, { count: safeDraftCount })}
                 </div>
                 <div role="region" tabIndex={0} aria-labelledby="mastery-locked-draft-heading" className={cx('p-6 rounded-xl h-96 overflow-y-auto font-serif relative whitespace-pre-wrap', styles.panelSoft, focusRing)}>
-                    <div className={cx('absolute top-4 right-4', styles.muted)} aria-hidden="true">
+                    <div data-si-end="4" className={cx('absolute top-4 end-4', styles.muted)} aria-hidden="true">
                         <Lock size={20} aria-hidden="true" />
                     </div>
                     {bt(previousDraft)}
@@ -1545,7 +1566,7 @@ const DraftFeedbackInterface = React.memo(({
         <div className="mb-8 relative inline-block">
             <div className="absolute inset-0 bg-yellow-400 blur-3xl opacity-20 rounded-full animate-pulse motion-reduce:animate-none" aria-hidden="true"></div>
             <Trophy size={120} className="text-yellow-500 fill-yellow-200 relative z-10 drop-shadow-lg mx-auto" aria-hidden="true" />
-            <div className={cx('absolute -top-4 right-0 sm:-right-12 border-2 px-4 py-1 rounded-full font-black text-sm rotate-12 shadow-md', styles.stat)}>
+            <div data-si-sm-end-neg="12" className={cx('absolute -top-4 end-0 sm:-end-12 border-2 px-4 py-1 rounded-full font-black text-sm rotate-12 shadow-md', styles.stat)}>
                 {say('mastery.mastery_achieved', 'Draft Criteria Met')}
             </div>
         </div>
@@ -1569,7 +1590,7 @@ const DraftFeedbackInterface = React.memo(({
             </div>}
         </div>
         {gradingDetails?.feedback?.strength && (
-             <div className={cx('p-6 rounded-2xl shadow-sm text-left mb-8 max-w-3xl mx-auto', styles.panel)}>
+             <div className={cx('p-6 rounded-2xl shadow-sm text-start mb-8 max-w-3xl mx-auto', styles.panel)}>
                  <h3 className={cx('font-bold flex items-center gap-2 mb-2', styles.title)}>
                      <Star size={16} className="text-yellow-500 fill-current" aria-hidden="true"/> {say('mastery.teacher_feedback', 'Strengths')}
                  </h3>

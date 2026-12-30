@@ -154,7 +154,8 @@ describe('Wave 93 Task 1: 100% Worked Examples Across All 8 STEM Lab Starters & 
     const verify = ctx.AlloPacketVerify;
 
     const allStarters = ST.starters();
-    expect(allStarters).toHaveLength(8);
+    // 2026-12-28 (Wave 25): 14 starters (8 original + 6 Bio/Earth/AI starters, each with 3 main + 1 stretch item).
+    expect(allStarters).toHaveLength(14);
     let mainCount = 0;
     let stretchCount = 0;
     for (const st of allStarters) {
@@ -167,8 +168,8 @@ describe('Wave 93 Task 1: 100% Worked Examples Across All 8 STEM Lab Starters & 
         expect(typeof si.workedExample === 'string' && si.workedExample.trim().length > 0, `${st.id}:stretch:${si.id}`).toBe(true);
       }
     }
-    expect(mainCount).toBe(26);
-    expect(stretchCount).toBe(8);
+    expect(mainCount).toBe(44);
+    expect(stretchCount).toBe(14);
 
     // Practice vs Check adapter rendering across all 4 STEM Lab activities
     const dom = new JSDOM('<!doctype html><html><body></body></html>');
@@ -319,10 +320,11 @@ describe('Wave 93 Task 3: 7/7 Starter Unit Arc Glossaries & 1-Click Loader in Un
     }
 
     const page = mountPage('packets-playlist.html');
-    // Step 1 shows glossary cues on all Starter Unit Arc cards (2026-12-14: 12 cards, each cue with its arc's term count)
+    // Step 1 shows glossary cues on all rendered Starter Unit Arc cards (STARTER_ARCS + MATH_STARTER_ARCS)
+    const renderedArcs = typeof PL.allStarterArcs === 'function' ? PL.allStarterArcs() : PL.STARTER_ARCS;
     const cues = page.d.querySelectorAll('[data-arc-glossary-cue]');
     expect([...cues].map((cue) => cue.getAttribute('data-arc-glossary-cue'))).toEqual(
-      PL.STARTER_ARCS.map((arc) => String(Object.keys(arc.suggestedGlossary).length)),
+      renderedArcs.map((arc) => String(Object.keys(arc.suggestedGlossary).length)),
     );
 
     // Select Circuits, Levers & Angles arc -> Step 2

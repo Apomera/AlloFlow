@@ -291,7 +291,8 @@ describe('image-description quality caution', () => {
 
 describe('the source link count in the log', () => {
   it('names distinct destinations and the annotation total (civics: 6 annotations, 1 URL)', () => {
-    expect(PIPE.includes("              _srcLinkUrls.add(_u);\n              _srcLinkAnnotTotal++;")).toBe(true);
+    expect(PIPE.includes('              _srcLinkUrls.add(_u);')).toBe(true);
+    expect(PIPE.includes('              _srcLinkAnnotTotal++;')).toBe(true);
     expect(PIPE.includes("' distinct link destination(s) in the source (' + _srcLinkAnnotTotal + ' link annotation(s))")).toBe(true);
   });
 });

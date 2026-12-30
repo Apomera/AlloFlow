@@ -1,0 +1,5 @@
+OCR / VISION REVIEW PENDING — Hebrew (he, RTL)
+Source PDF: 00_ORIGINAL_SOURCE.pdf (4 pages, 29,785 bytes, 0 raster images).
+Reason: Broken ToUnicode CMap — extracted characters are garbled CID codes (0x00, 0x02, 0x01...) with 0 valid Unicode Hebrew codepoints (U+0590-U+05FF).
+Required next step: Render pages to images, run Hebrew OCR or verified native-language transcription, confirm RTL directionality and punctuation, and rebuild semantic HTML + tagged PDF.
+No text has been fabricated.

@@ -101,6 +101,7 @@
       '#allo-ic-overlay :is(button,select,textarea,input):focus-visible{outline:2px solid #0f766e !important;outline-offset:2px !important;}' +
       '@media (prefers-reduced-motion: reduce){#allo-ic-overlay,#allo-ic-overlay *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;}}' +
       '@media (forced-colors: active){#allo-ic-overlay > div{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important;}#allo-ic-overlay :is(button,select,textarea,input){background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important;}#allo-ic-overlay :focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important;}}' +
+      '@media print{#allo-ic-overlay{display:none !important;}}' +
       '@media screen{' +
       RT + ' #allo-ic-overlay > div{background:var(--allo-rt-surface,#faf5eb) !important;color:var(--allo-rt-fg,#1f2937) !important;border:1px solid var(--allo-rt-border,#cbd5e1) !important;}' +
       RT + ' #allo-ic-overlay > div div[style*="background"]{background:var(--allo-rt-surface-raised,#fffdf8) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}' +
@@ -122,6 +123,28 @@
     target.appendChild(st);
   }
   ensureA11yStyle();
+
+  function _announceItemCorrectionStatus(message) {
+    var text = typeof message === 'string' ? message.trim() : '';
+    if (!text) return;
+    try {
+      if (typeof document !== 'undefined' && document.body) {
+        var region = document.getElementById('allo-ic-status');
+        if (!region) {
+          region = document.createElement('div');
+          region.id = 'allo-ic-status';
+          region.setAttribute('role', 'status');
+          region.setAttribute('aria-live', 'polite');
+          region.setAttribute('aria-atomic', 'true');
+          region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+          document.body.appendChild(region);
+        }
+        region.textContent = '';
+        region.textContent = text;
+      }
+      if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') window.announceToSR(text);
+    } catch (_) {}
+  }
 
   function safeStr(s, maxLen) {
     if (s == null) return '';
@@ -236,6 +259,7 @@
       '<label for="allo-ic-note" style="display:block;font:600 12px system-ui;color:#475569;margin-bottom:2px">Source or reasoning (optional)</label>' +
       '<textarea id="allo-ic-note" rows="2" maxlength="2000" placeholder="e.g. per the current ETS blueprint / IDEA 2004 / a citation link" style="width:100%;box-sizing:border-box;font:13px system-ui;border:1px solid #cbd5e1;border-radius:6px;padding:8px;margin-bottom:14px"></textarea>' +
       '<div id="allo-ic-err" role="alert" style="display:' + (blocked ? 'block' : 'none') + ';color:#dc2626;font:13px system-ui;margin-bottom:10px">' + (blocked ? esc(COMMUNITY_BLOCK_MESSAGE) : '') + '</div>' +
+      '<div id="allo-ic-live" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0"></div>' +
       '<div style="display:flex;gap:10px;justify-content:flex-end">' +
         '<button id="allo-ic-cancel" type="button" style="min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font:600 13px system-ui;cursor:pointer">Cancel</button>' +
         '<button id="allo-ic-send" type="button"' + (blocked ? ' disabled' : '') + ' style="min-height:44px;padding:9px 16px;border-radius:8px;border:none;background:#0f766e;color:#fff;font:700 13px system-ui;cursor:pointer">Send correction →</button>' +
@@ -316,6 +340,19 @@
     };
 
     var $ = function (id) { return panel.querySelector('#' + id); };
+    var setLiveStatus = function (msg) {
+      var liveEl = $('allo-ic-live');
+      if (liveEl) { liveEl.textContent = ''; liveEl.textContent = String(msg || ''); }
+      _announceItemCorrectionStatus(msg);
+    };
+    setLiveStatus('Suggest a correction dialog opened.');
+    var kindSelect = $('allo-ic-kind');
+    if (kindSelect) {
+      kindSelect.addEventListener('change', function () {
+        var matched = KINDS.filter(function (k) { return k.id === kindSelect.value; })[0];
+        if (matched) setLiveStatus('Issue type selected: ' + matched.label);
+      });
+    }
     $('allo-ic-x').onclick = closeModal;
     $('allo-ic-cancel').onclick = closeModal;
 
@@ -336,11 +373,12 @@
         '<div style="text-align:center;padding:12px">' +
           '<div style="font-size:34px" aria-hidden="true">🙏</div>' +
           '<h2 style="margin:8px 0;font:700 17px system-ui;color:#0f172a">Thank you!</h2>' +
-          '<p style="margin:0 0 16px;font:13px/1.5 system-ui;color:#475569">' +
+          '<p role="status" aria-live="polite" aria-atomic="true" style="margin:0 0 16px;font:13px/1.5 system-ui;color:#475569">' +
             'Your correction was sent for review. Accepted fixes are applied to the pack; expert validation stays a separate, documented step.' +
           '</p>' +
           '<button id="allo-ic-done" type="button" style="min-height:44px;padding:9px 16px;border-radius:8px;border:none;background:#0f766e;color:#fff;font:700 13px system-ui;cursor:pointer">Done</button>' +
         '</div>';
+      _announceItemCorrectionStatus('Thank you! Your correction was sent for review.');
       var done = panel.querySelector('#allo-ic-done');
       if (done) { done.onclick = closeModal; done.focus(); }
     }
@@ -368,6 +406,7 @@
       var sendBtn = $('allo-ic-send');
       inFlight = true;
       sendBtn.disabled = true; sendBtn.textContent = 'Sending…'; errEl.style.display = 'none';
+      setLiveStatus('Sending item correction…');
       var showSendFailure = function () {
         if (myToken !== modalToken) return;
         inFlight = false;

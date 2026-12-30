@@ -380,7 +380,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
 }
 </style></head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 <div id="allo-review-bar" data-allo-review-chrome="1" role="region" aria-label="Document review tools" lang="en"><div class="allo-rv-top"><div><p class="allo-rv-title">REVIEW COPY — DO NOT SHARE WITH STUDENTS</p><p class="allo-rv-sub">Read the document, fix any wording if needed, confirm below, and click Save reviewed copy to export a clean student copy without this bar.</p></div></div><div class="allo-rv-controls"><button type="button" id="allo-rv-edit-btn" aria-pressed="false">Edit text</button><label class="allo-rv-check"><input type="checkbox" id="allo-rv-confirm"> I have read this document and checked it against the original.</label><label for="allo-rv-name" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0">Your name (optional)</label><input type="text" id="allo-rv-name" maxlength="80" value="" placeholder="Your name (optional)" aria-label="Your name (optional, shown in reviewed footer)"><button type="button" id="allo-rv-save-btn" class="allo-rv-save" disabled>Save reviewed copy</button></div><div id="allo-review-status" role="status" aria-live="polite"></div><div id="allo-review-flags-panel" hidden></div></div>
 
   <div class="page-shell">
@@ -496,7 +496,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
         <h2 id="sec-policies">Course Policies</h2>
 
         <h3>Grading Scale</h3>
-        <div class="table-wrap grade-table-wrap" tabindex="0" role="region" aria-labelledby="grade-scale-caption">
+        <div class="table-wrap grade-table-wrap" data-scroll-labelledby="grade-scale-caption">
           <table class="grade-table">
             <caption id="grade-scale-caption">BIO 109 Percentage to Letter Grade Scale</caption>
             <thead>
@@ -556,7 +556,7 @@ body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:r
       <section class="syllabus-section page-break-before" aria-labelledby="sec-schedule">
         <h2 id="sec-schedule">Course Schedule</h2>
         <p class="tentative-note">Note: This schedule is tentative and subject to change!</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="schedule-caption">
+        <div class="table-wrap" data-scroll-labelledby="schedule-caption">
           <table class="schedule-table">
             <caption id="schedule-caption">BIO 109 Fall 2022 Weekly Course Schedule (Weeks 1–16; Exam dates appear in bold)</caption>
             <thead>

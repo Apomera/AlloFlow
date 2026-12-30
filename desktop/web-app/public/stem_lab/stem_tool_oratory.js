@@ -52,6 +52,37 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
     document.head.appendChild(st);
   })();
 
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-oratory-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-oratory-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="oratory"]', '.oratory-hero', '.oratory-tab-band', '.oratory-prosody-stage'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.oratory-pattern-card)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   // ── Oratory Studio CSS + SVG Helpers ──
   (function() {
     if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function') return;
@@ -68,7 +99,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
       '.theme-contrast .oratory-tab-band{background:#000000 !important;border:2px solid #ffff00 !important;color:#ffffff !important;}',
       '.theme-contrast .oratory-tab-band h3{color:#ffff00 !important;}',
       '.theme-contrast .oratory-tab-band p{color:#ffffff !important;}',
-      '.theme-contrast .oratory-prosody-stage{background:#000000 !important;border:2px solid #ffff00 !important;color:#ffffff !important;}'
+      '.theme-contrast .oratory-prosody-stage{background:#000000 !important;border:2px solid #ffff00 !important;color:#ffffff !important;}',
+      '[data-stem-tool-shell="oratory"], [data-stem-tool-shell="oratory"] :is(main, section, article, div, label, form, fieldset) { box-sizing: border-box; min-width: 0; max-width: 100%; }',
+      '[data-stem-tool-shell="oratory"] :is(select, input, textarea) { box-sizing: border-box; max-width: 100%; min-width: 0; }',
+      '@media screen and (max-width: 480px) { [data-stem-tool-shell="oratory"] .flex { flex-wrap: wrap; } [data-stem-tool-shell="oratory"] .grid { grid-template-columns: minmax(0, 1fr); } [data-stem-tool-shell="oratory"] :is(h1, h2, h3, h4, p, span, button, a, [role="tab"], .oratory-pill) { max-width: 100%; overflow-wrap: anywhere; } [data-stem-tool-shell="oratory"] :is(button, a, [role="tab"], .oratory-pill) { white-space: normal; } }',
+      '@media (forced-colors: active) { [data-stem-tool-shell="oratory"] [role="tab"], [id^="oratory-tab-"] { border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; } [data-stem-tool-shell="oratory"] :is([role="tab"][aria-selected="true"], button[aria-pressed="true"]), [id^="oratory-tab-"][aria-selected="true"] { background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } }',
+      '@media print { [data-stem-tool-shell="oratory"] :is(button, [role="tablist"], input[type="range"], audio) { display: none !important; } [data-stem-tool-shell="oratory"], [data-stem-tool-shell="oratory"] * { background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: none !important; } [data-stem-tool-shell="oratory"] :is(canvas, svg, table) { break-inside: avoid; max-width: 100%; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -4767,6 +4803,71 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
       };
     }
 
+    function _orCsvCell(v) {
+      var s = String(v == null ? '' : v);
+      if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    function rhetoricAnalysisToCsv(rawText, wpmTarget, title) {
+      var wpm = Math.max(60, Math.min(260, Number(wpmTarget) || 140));
+      var analysis = analyzeSpeechRhetoric(rawText, wpm);
+      var coach = coachSpeechDraft(rawText, analysis);
+      var label = String(title || 'Speech Draft');
+      var lines = [['Draft', 'Metric', 'Value'].map(_orCsvCell).join(',')];
+      var rows = [
+        ['Word Count', analysis.wordCount],
+        ['Target WPM', wpm],
+        ['Estimated Duration (s)', analysis.estimatedSeconds != null ? analysis.estimatedSeconds : Math.round((analysis.wordCount / wpm) * 60)],
+        ['Ethos Score (/100)', analysis.appeals && analysis.appeals.ethos ? analysis.appeals.ethos.score : 0],
+        ['Pathos Score (/100)', analysis.appeals && analysis.appeals.pathos ? analysis.appeals.pathos.score : 0],
+        ['Logos Score (/100)', analysis.appeals && analysis.appeals.logos ? analysis.appeals.logos.score : 0],
+        ['Filler Word Count', analysis.fillers ? analysis.fillers.totalCount : 0],
+        ['Hook Score (/100)', coach.hookScore],
+        ['Overall Readiness (/100)', coach.overallReadiness],
+        ['Call to Action Present', coach.ctaPresent ? 'Yes' : 'No']
+      ];
+      rows.forEach(function(r) {
+        lines.push([label, r[0], r[1]].map(_orCsvCell).join(','));
+      });
+      (analysis.devices || []).forEach(function(dev) {
+        if (dev && dev.count > 0) {
+          lines.push([label, 'Device: ' + (dev.name || dev.id || 'Rhetorical'), dev.count].map(_orCsvCell).join(','));
+        }
+      });
+      return lines.join('\r\n') + '\r\n';
+    }
+
+    function rhetoricReportToMarkdown(rawText, wpmTarget, title) {
+      var wpm = Math.max(60, Math.min(260, Number(wpmTarget) || 140));
+      var analysis = analyzeSpeechRhetoric(rawText, wpm);
+      var coach = coachSpeechDraft(rawText, analysis);
+      var heading = String(title || 'Oratory & Rhetoric Speech Report');
+      var estSec = analysis.estimatedSeconds != null ? analysis.estimatedSeconds : Math.round((analysis.wordCount / wpm) * 60);
+      var md = [
+        '# ' + heading,
+        '',
+        '- **Words:** ' + analysis.wordCount + ' (~' + estSec + 's at ' + wpm + ' WPM)',
+        '- **Persuasion Triad:** Ethos ' + analysis.appeals.ethos.score + '/100 | Pathos ' + analysis.appeals.pathos.score + '/100 | Logos ' + analysis.appeals.logos.score + '/100',
+        '- **Hook Score:** ' + coach.hookScore + '/100 | **Readiness:** ' + coach.overallReadiness + '/100 | **Fillers:** ' + analysis.fillers.totalCount,
+        ''
+      ];
+      if (coach.strengths && coach.strengths.length) {
+        md.push('## Strengths');
+        coach.strengths.forEach(function(s) { md.push('- ' + s); });
+        md.push('');
+      }
+      if (coach.revisionMoves && coach.revisionMoves.length) {
+        md.push('## Revision Moves');
+        coach.revisionMoves.forEach(function(m) {
+          md.push('- **' + m.dimension + ':** ' + m.diagnosis);
+          if (m.socraticPrompt) md.push('  - *Prompt:* ' + m.socraticPrompt);
+        });
+        md.push('');
+      }
+      return md.join('\n');
+    }
+
     return _orDeepFreeze({
       LANGUAGES: LANGUAGES,
       LANGUAGE_PHRASE_BANK: LANGUAGE_PHRASE_BANK,
@@ -4795,6 +4896,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
       evaluateChallengeAnswer: evaluateChallengeAnswer,
       analyzeSpeechRhetoric: analyzeSpeechRhetoric,
       coachSpeechDraft: coachSpeechDraft,
+      rhetoricAnalysisToCsv: rhetoricAnalysisToCsv,
+      rhetoricReportToMarkdown: rhetoricReportToMarkdown,
       getRebuttalScenarioById: getRebuttalScenarioById,
       evaluateRebuttalChoice: evaluateRebuttalChoice,
       evaluateSteelmanDraft: evaluateSteelmanDraft,
@@ -4812,6 +4915,98 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
   // ═══════════════════════════════════════════
   // Tool Registration
   // ═══════════════════════════════════════════
+
+  var ORATORY_STUDY_CFG = {
+    attr: 'data-oratory-3d', rot: { x: 20, y: -18 }, fov: 32, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1021, hc ? 0 : 0x2e1065);
+      shade(0, -0.55, 0, 5.4, 3.2, 0.5);
+      var base = new T.Mesh(new T.BoxGeometry(4.5, 0.14, 1.4), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      base.position.set(0, -0.07, 0); S.model.add(base);
+      var pace = Math.max(0.5, Math.min(2.0, Number(m.pace) || 1.0));
+      var pitchOff = Math.max(0, Math.min(200, Number(m.pitchHz) || 100));
+      var volDb = Math.max(-12, Math.min(12, Number(m.volume) || 0));
+      var normPitch = pitchOff / 200;
+      var amp = 0.24 + ((volDb + 12) / 24) * 0.52;
+      var baseY = 0.65 + normPitch * 1.15;
+      var cWave = hc ? 0x00ffff : (parseInt(String(m.wave || '#34d399').replace('#', ''), 16) || 0x34d399);
+      var cPeak = hc ? 0xffff00 : 0xfde047;
+      var cBase = hc ? 0xff4dff : 0x94a3b8;
+      // Baseline pitch glass rail
+      var bRail = new T.Mesh(new T.BoxGeometry(4.2, 0.032, 0.9), new T.MeshStandardMaterial({ color: cBase, emissive: cBase, emissiveIntensity: hc ? 0.35 : 0.12, transparent: true, opacity: hc ? 0.5 : 0.24 }));
+      bRail.position.set(0, baseY, 0); S.model.add(bRail);
+      // 3D prosody harmonic wave ribbon (3 depth slices for lush volumetric resonance)
+      var pts = [], prevY = null, prevPP = null, prevX = null, steps = 64;
+      for (var i = 0; i <= steps; i++) {
+        var u = i / steps;
+        var x = (u - 0.5) * 4.0;
+        var env = 0.35 + 0.65 * Math.sin(u * Math.PI);
+        var ph = u * Math.PI * 2 * (1.6 * pace);
+        var y = Math.max(0.12, Math.min(2.35, baseY + env * amp * (Math.sin(ph) * 0.72 + Math.sin(ph * 2.1 + 0.7) * 0.28)));
+        pts.push(new T.Vector3(x, y, 0));
+        if (i >= 2 && prevY > prevPP && prevY > y && prevY > baseY + 0.12) {
+          var bead = new T.Mesh(new T.SphereGeometry(0.068, 12, 10), new T.MeshStandardMaterial({ color: cPeak, emissive: cPeak, emissiveIntensity: 0.65 }));
+          bead.position.set(prevX, prevY, 0.16); S.model.add(bead);
+        }
+        prevPP = prevY; prevY = y; prevX = x;
+      }
+      var sh = new T.Shape();
+      sh.moveTo(pts[0].x, 0.04);
+      pts.forEach(function (p) { sh.lineTo(p.x, p.y); });
+      sh.lineTo(pts[pts.length - 1].x, 0.04);
+      sh.closePath();
+      var rib = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.32, bevelEnabled: false }), new T.MeshStandardMaterial({ color: cWave, emissive: cWave, emissiveIntensity: hc ? 0.25 : 0.12, transparent: true, opacity: hc ? 0.62 : 0.34, roughness: 0.38 }));
+      rib.position.z = -0.16; S.model.add(rib);
+      S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 64, 0.052, 10, false), new T.MeshStandardMaterial({ color: cWave, emissive: cWave, emissiveIntensity: hc ? 0.55 : 0.32, roughness: 0.22 })));
+      // Back ghost echo wave
+      var backPts = pts.map(function (p) { return new T.Vector3(p.x, 0.08 + (p.y - 0.08) * 0.82, -0.38); });
+      S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(backPts), 48, 0.025, 8, false), new T.MeshStandardMaterial({ color: cBase, emissive: cBase, emissiveIntensity: 0.15, transparent: true, opacity: 0.5 })));
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var hdr = mkLbl(T, m.hdrTxt || 'Prosody Wave', { pos: [0, 2.48, -0.2], color: '#f8fafc', border: hc ? '#ffff00' : '#a855f7', height: 0.22, hc: hc });
+        if (hdr) S.model.add(hdr);
+        var bLbl = mkLbl(T, '+' + Math.round(pitchOff) + ' Hz', { pos: [-2.42, baseY, 0.12], color: '#e2e8f0', border: hc ? '#ff4dff' : '#94a3b8', height: 0.17, hc: hc });
+        if (bLbl) S.model.add(bLbl);
+      }
+      S.target.set(-0.08, 1.0, 0);
+      S.fitPts = [
+        new T.Vector3(-2.78, -0.35, -0.78),
+        new T.Vector3(2.42, -0.35, 0.85),
+        new T.Vector3(-2.78, 2.75, 0.82),
+        new T.Vector3(2.42, 2.75, -0.78)
+      ];
+    }
+  };
+
+  function OratorySheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#2e1065', color: '#ede9fe', border: '1px solid #a78bfa', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#f5f3ff', color: '#5b21b6', border: '1px solid #7c3aed', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-oratory-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 4px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-oratory-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
 
   window.StemLab.registerTool('oratory', {
     icon: '\uD83D\uDDE3\uFE0F',
@@ -5072,6 +5267,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
         var pacingCanvasRef = React.useRef(null);
         var volumeCanvasRef = React.useRef(null);
         var pauseCanvasRef = React.useRef(null);
+        var canvasResizeTickState = React.useState(0);
+        var canvasResizeTick = canvasResizeTickState[0];
+        var setCanvasResizeTick = canvasResizeTickState[1];
 
         // Emphasis word selection
         var emphasisWordState = React.useState(0);
@@ -5960,7 +6158,46 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
           return function() {
             if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
           };
-        }, [isRecording, pitchHistory, currentWpm, currentDb, volumeHistory, isPaused, pauseDuration, pauseRatio, isDark, modelCurve, currentPitch, vowelLabOpen, vowelLang, currentF1, currentF2, vowelTrail]);
+        }, [isRecording, pitchHistory, currentWpm, currentDb, volumeHistory, isPaused, pauseDuration, pauseRatio, isDark, modelCurve, currentPitch, vowelLabOpen, vowelLang, currentF1, currentF2, vowelTrail, canvasResizeTick]);
+
+        // Observe live Canvas2D stage containers for split-pane / mobile resizes (clean disconnect on unmount)
+        React.useEffect(function() {
+          if (typeof ResizeObserver !== 'function') return undefined;
+          var refs = [
+            pitchCanvasRef, pacingCanvasRef, volumeCanvasRef, pauseCanvasRef,
+            vowelCanvasRef, fluencyChartCanvasRef, playbackCanvasRef, compareCanvasRef, patternCanvasRef
+          ];
+          var targets = [];
+          var lastWidths = new Map();
+          for (var i = 0; i < refs.length; i++) {
+            var cv = refs[i] && refs[i].current;
+            var host = cv && (cv.parentElement || cv);
+            if (host && targets.indexOf(host) === -1) {
+              targets.push(host);
+              lastWidths.set(host, host.clientWidth || 0);
+            }
+          }
+          if (!targets.length) return undefined;
+          var ro = new ResizeObserver(function(entries) {
+            var changed = false;
+            for (var ei = 0; ei < entries.length; ei++) {
+              var ent = entries[ei];
+              var el = ent && ent.target;
+              if (!el) continue;
+              var w = (ent.contentRect && ent.contentRect.width) || el.clientWidth || 0;
+              var prevW = lastWidths.get(el) || 0;
+              if (w > 0 && Math.abs(w - prevW) >= 2) {
+                lastWidths.set(el, w);
+                changed = true;
+              }
+            }
+            if (changed) setCanvasResizeTick(function(n) { return n + 1; });
+          });
+          for (var ti = 0; ti < targets.length; ti++) {
+            try { ro.observe(targets[ti]); } catch (_) {}
+          }
+          return function() { try { ro.disconnect(); } catch (_) {} };
+        }, [activeTab, vowelLabOpen, fluencyOpen, compareMode, selectedPattern, playbackIdx]);
 
         // ════════════════════════════════════
         // Helper: Reset all ephemeral data
@@ -5999,6 +6236,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
             return;
           }
           if (!callTTS) {
+            if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+              try { window.StemListen.speak(String(text || '')); return; } catch (_) {}
+            }
             if (addToast) addToast(t('stem.oratory.toast_tts_unavailable', 'TTS not available.'), 'error');
             return;
           }
@@ -6390,6 +6630,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
               isDark
             );
             if (audio && !audio.paused && !audio.ended) {
+              if (typeof document !== 'undefined' && document.hidden) {
+                document.addEventListener('visibilitychange', function() {
+                  if (!document.hidden && playbackAudioRef.current === audio && !audio.paused && !audio.ended) {
+                    playbackRafRef.current = requestAnimationFrame(updateProgress);
+                  }
+                }, { once: true });
+                return;
+              }
               playbackRafRef.current = requestAnimationFrame(updateProgress);
             }
           }
@@ -6430,6 +6678,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
                 );
               }
               if (audio && !audio.paused && !audio.ended) {
+                if (typeof document !== 'undefined' && document.hidden) {
+                  document.addEventListener('visibilitychange', function() {
+                    if (!document.hidden && playbackAudioRef.current === audio && !audio.paused && !audio.ended) {
+                      playbackRafRef.current = requestAnimationFrame(updateProgress);
+                    }
+                  }, { once: true });
+                  return;
+                }
                 playbackRafRef.current = requestAnimationFrame(updateProgress);
               }
             }
@@ -6494,7 +6750,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
           if (fluencyOpen && fluencyChartCanvasRef.current) {
             drawFluencyBarChart(fluencyChartCanvasRef.current, fluencySessions, isDark);
           }
-        }, [fluencyOpen, fluencySessions, isDark, fluencyScore]);
+        }, [fluencyOpen, fluencySessions, isDark, fluencyScore, canvasResizeTick]);
 
         // Draw compare canvas when in compare mode
         React.useEffect(function() {
@@ -6503,14 +6759,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
             var d2 = savedRecordings[compareIdx2] ? savedRecordings[compareIdx2].pitchData : null;
             drawProsodyComparison(compareCanvasRef.current, d1, d2, isDark);
           }
-        }, [compareMode, compareIdx1, compareIdx2, savedRecordings, isDark]);
+        }, [compareMode, compareIdx1, compareIdx2, savedRecordings, isDark, canvasResizeTick]);
 
         // Draw intonation pattern canvas
         React.useEffect(function() {
           if (selectedPattern && patternCanvasRef.current) {
             drawIntonationPattern(patternCanvasRef.current, selectedPattern.points, patternStudentCurve, isDark);
           }
-        }, [selectedPattern, patternStudentCurve, isDark]);
+        }, [selectedPattern, patternStudentCurve, isDark, canvasResizeTick]);
 
         // ════════════════════════════════════
         // Generate Session Report
@@ -6855,24 +7111,27 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
                 }))
             ),
 
-            // Pause Detection
-            h('div', { className: cardClass },
-              h('div', { className: 'flex items-center justify-between gap-2 flex-wrap mb-1.5' },
-                h('h3', { className: headingClass + ' text-sm flex items-center gap-2 m-0' },
+            // Pause Detection (progressive disclosure)
+            h('details', { className: cardClass, 'data-oratory-pause-panel': 'true' },
+              h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 flex-wrap list-none' },
+                h('span', { className: headingClass + ' text-sm flex items-center gap-2 m-0' },
                   h('span', null, '\u23F8\uFE0F'), t('stem.oratory.pause_detection', 'Pause Detection')),
                 h('span', { className: 'text-[0.6875rem] font-mono font-bold px-2 py-0.5 rounded-full ' + (isDark ? 'bg-slate-900 text-amber-300 border border-slate-700' : 'bg-amber-50 text-amber-800 border border-amber-200') },
-                  Math.round(pauseRatio * 100) + '% pause')
+                  Math.round(pauseRatio * 100) + '% pause \u25BE')
               ),
-              h('p', { className: subTextClass + ' mb-2' }, t('stem.oratory.good_speakers_use_pauses_aim_for_20_30', 'Good speakers use pauses! Aim for 20-30% pauses in your speech.')),
-              h('canvas', { tabIndex: 0, ref: pauseCanvasRef,
-                width: 600,
-                height: 55,
-                className: 'w-full rounded-lg',
-                role: 'img',
-                'aria-label': isPaused
-                  ? oratoryFmt(t('stem.oratory.aria_pause_pausing', 'Pause indicator. Currently pausing for {1} seconds. Pause ratio: {2} percent.'), [pauseDuration.toFixed(1), Math.round(pauseRatio * 100)])
-                  : oratoryFmt(t('stem.oratory.aria_pause_speaking', 'Pause indicator. Speaking. Pause ratio: {1} percent.'), [Math.round(pauseRatio * 100)])
-              })),
+              h('div', { className: 'mt-2 pt-2 border-t ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
+                h('p', { className: subTextClass + ' mb-2' }, t('stem.oratory.good_speakers_use_pauses_aim_for_20_30', 'Good speakers use pauses! Aim for 20-30% pauses in your speech.')),
+                h('canvas', { tabIndex: 0, ref: pauseCanvasRef,
+                  width: 600,
+                  height: 55,
+                  className: 'w-full rounded-lg',
+                  role: 'img',
+                  'aria-label': isPaused
+                    ? oratoryFmt(t('stem.oratory.aria_pause_pausing', 'Pause indicator. Currently pausing for {1} seconds. Pause ratio: {2} percent.'), [pauseDuration.toFixed(1), Math.round(pauseRatio * 100)])
+                    : oratoryFmt(t('stem.oratory.aria_pause_speaking', 'Pause indicator. Speaking. Pause ratio: {1} percent.'), [Math.round(pauseRatio * 100)])
+                })
+              )
+            ),
 
             // ═══════════════════════════════════════
             // Enhancement 4: Fluency / Disfluency Tracker (accordion)
@@ -8993,7 +9252,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
           // Acoustic & Rhetoric Studio Hero Header
           h('div', { className: 'oratory-hero rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap' },
             h('div', { className: 'flex items-center gap-3 min-w-0 flex-1' },
-              !isEmbedded && h('button', {
+              !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 type: 'button',
                 className: 'px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-violet-300',
                 style: { background: 'rgba(15,23,42,0.55)', borderColor: 'rgba(196,181,253,0.45)', color: '#f8fafc' },
@@ -9004,7 +9263,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
                 'aria-label': t('stem.oratory.go_back_to_stem_lab_tool_list', 'Go back to STEAM Lab tool list')
               },
                 ArrowLeft && h(ArrowLeft, { size: 14 }),
-                t('stem.oratory.back_3', 'Back')),
+                t('stem.oratory.back_3', 'Back'))) : null),
               renderOratoryEmblem(h),
               h('div', { className: 'min-w-0' },
                 h('div', { className: 'flex items-center gap-2 flex-wrap' },
@@ -9172,7 +9431,31 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
                 ),
                 h('p', { className: 'text-[0.75rem] leading-relaxed m-0' }, t('stem.oratory.adjust_pitch_offset_pacing_volume_disc', 'Adjust pitch offset, pacing, volume. Discrete 4-tempo classification. No score, no reveal.')),
                 // Live reactive SVG prosody waveform simulator
-                renderProsodySimSvg(h, iq, tm.wave, isDark, isContrast, t('stem.oratory.live_acoustic_preview', 'Live Acoustic Delivery Preview'), simAriaLabel),
+                (function () {
+                  var orSvg = renderProsodySimSvg(h, iq, tm.wave, isDark, isContrast, t('stem.oratory.live_acoustic_preview', 'Live Acoustic Delivery Preview'), simAriaLabel);
+                  if (!window.StemLab || !window.StemLab.StudyStage) return orSvg;
+                  var orHdr = '~' + estSimWpm + ' WPM · +' + iq.pitch + ' Hz · ' + (iq.volume >= 0 ? '+' : '') + iq.volume + ' dB';
+                  var orSig = [iq.pitch, iq.pace, iq.volume, tempo, isContrast ? 1 : 0].join('|');
+                  var orModel = { sig: orSig, hc: isContrast, pitchHz: iq.pitch, pace: iq.pace, volume: iq.volume, wave: tm.wave, hdrTxt: orHdr };
+                  var orCap = '3D acoustic prosody wave · ' + orHdr + ' (drag to orbit).';
+                  var orLeg = [
+                    { color: isContrast ? '#00ffff' : tm.wave, label: t('stem.oratory.study_leg_wave', 'Voice prosody'), line: true },
+                    { color: isContrast ? '#ffff00' : '#fde047', label: t('stem.oratory.study_leg_peaks', 'Stress peaks') },
+                    { color: isContrast ? '#ff4dff' : '#94a3b8', label: t('stem.oratory.study_leg_base', 'Baseline pitch'), line: true }
+                  ];
+                  return h('div', { style: { width: '100%', minWidth: 0 } },
+                    h(window.StemLab.StudyStage, {
+                      React: React, t: t, name: 'oratory', compareColumns: 400,
+                      cfg: ORATORY_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+                      editorLabel: t('stem.oratory.study_2d', '2D waveform'),
+                      title: t('stem.oratory.study_views', 'Prosody waveform views'),
+                      views: [
+                        { label: t('stem.oratory.study_3d', '3D prosody wave'), description: orCap, caption: orCap, legend: orLeg, model: orModel },
+                        { label: t('stem.oratory.study_compare', 'Compare'), paired: true, description: orCap, caption: orCap, legend: orLeg, model: orModel }
+                      ]
+                    }, orSvg)
+                  );
+                })(),
                 h('div', { className: 'p-3 rounded-lg text-center', style: isContrast ? { background: '#000000', border: '2px solid #ffff00' } : { background: tm.bg, border: '2px solid ' + tm.border } },
                   h('div', { className: 'text-base font-black', style: { color: isContrast ? '#ffff00' : tm.color } }, tm.label),
                   h('div', { className: 'text-[0.6875rem] mt-1 font-medium', style: { color: isContrast ? '#ffffff' : '#1e293b' } }, tm.desc)
@@ -9218,12 +9501,69 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
             })()
           ),
 
-          // Bottom info for SLPs
-          h('div', { className: cardClass + ' text-center' },
-            h('p', { className: subTextClass + ' italic' },
-              t('stem.oratory.this_tool_is_designed_as_a_tier_1_clas', 'This tool is designed as a Tier 1 classroom intervention. For individualized speech therapy, please consult a certified Speech-Language Pathologist.')),
-            h('p', { className: subTextClass + ' mt-1' },
-              t('stem.oratory.visualizations_use_web_audio_api_pitch', 'Visualizations use Web Audio API pitch detection (autocorrelation) and amplitude analysis. All processing happens locally in the browser \u2014 no audio is recorded or transmitted.')))
+          // Bottom info for SLPs (progressive disclosure)
+          h('details', { className: cardClass, 'data-oratory-slp-footer': 'true' },
+            h('summary', { className: 'cursor-pointer select-none text-xs font-bold text-center list-none ' + subTextClass },
+              '\u2139\uFE0F ' + t('stem.oratory.slp_privacy_summary', 'Tier 1 Classroom & Local Audio Privacy Note \u25BE')),
+            h('div', { className: 'text-center mt-2 pt-2 border-t ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
+              h('p', { className: subTextClass + ' italic' },
+                t('stem.oratory.this_tool_is_designed_as_a_tier_1_clas', 'This tool is designed as a Tier 1 classroom intervention. For individualized speech therapy, please consult a certified Speech-Language Pathologist.')),
+              h('p', { className: subTextClass + ' mt-1' },
+                t('stem.oratory.visualizations_use_web_audio_api_pitch', 'Visualizations use Web Audio API pitch detection (autocorrelation) and amplitude analysis. All processing happens locally in the browser \u2014 no audio is recorded or transmitted.')))
+          ),
+          h(OratorySheetExportBar, {
+            React: React,
+            isDark: isDark,
+            isContrast: isContrast,
+            onExport: function() {
+              var esc = function(s) {
+                return String(s == null ? '' : s)
+                  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+              };
+              var metaRows = [
+                ['Active Oratory Mode', String(activeTab || 'visualizer')],
+                ['Vocal Warm-Ups Completed', String(warmUpsCompleted || 0)],
+                ['Phrases Analyzed', String(phrasesAnalyzed || 0)],
+                ['Best Pacing & Steadiness', 'Pacing: ' + String(bestPacingScore || 0) + ' \u00B7 Steadiness: ' + String(bestSteadiness || 0)],
+                ['Smooth Pacing Milestone', achievedSmoothPacing ? 'Achieved' : 'In Progress']
+              ].map(function(r) {
+                return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+              }).join('');
+              var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                '<meta name="referrer" content="no-referrer"><title>Oratory &amp; Prosody Lab Sheet</title>' +
+                '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#5b21b6;margin:0 0 6px;}h2{color:#6d28d9;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f5f3ff;}.box{border:1.5px solid #7c3aed;border-radius:8px;padding:12px;background:#f5f3ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+                '<h1>AlloFlow Oratory &amp; Prosody Lab Sheet</h1>' +
+                '<p>Zero-PII printable offline communication lab sheet \u00B7 Pacing (WPM), vocal pitch contour, strategic pauses, and persuasive clarity.</p>' +
+                '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+                '<table><tbody>' + metaRows + '</tbody></table>' +
+                '<h2>Prosody &amp; Delivery Reference</h2><table><thead><tr><th>Dimension</th><th>Effective Classroom Benchmark</th></tr></thead><tbody>' +
+                '<tr><td><strong>Pacing (WPM)</strong></td><td>130\u2013160 words per minute keeps ideas clear while allowing listener processing time.</td></tr>' +
+                '<tr><td><strong>Intonation &amp; Pauses</strong></td><td>Pitch inflection signals questions vs. conclusions; a 0.5\u20131.0 s pause highlights key evidence.</td></tr>' +
+                '</tbody></table>' +
+                '<div class="box"><strong>Student Speech &amp; Prosody Reflection</strong>' +
+                '<p>1. Where in your practice speech did a deliberate pause strengthen your main claim?<br>________________________________________________________________________</p>' +
+                '<p>2. Which delivery cue (pacing, volume steadiness, or pitch variety) will you practice next?<br>________________________________________________________________________</p></div>' +
+                '</main></body></html>';
+              try {
+                var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'alloflow-oratory-lab-sheet.html';
+                a.rel = 'noopener noreferrer';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                var srMsg = t('stem.oratory.sr_sheet_exported', 'Exported printable zero-PII Oratory Lab Sheet (.html).');
+                if (typeof announceToSR === 'function') announceToSR(srMsg);
+                if (typeof addToast === 'function') addToast(t('stem.oratory.toast_sheet_exported', 'Oratory Lab Sheet (.html) downloaded'), 'success');
+              } catch (_) {}
+            },
+            ariaLabel: t('stem.oratory.export_lab_sheet_aria', 'Export printable zero-PII Oratory Lab Sheet HTML'),
+            label: '\uD83D\uDDA8\uFE0F ' + t('stem.oratory.export_lab_sheet', 'Lab Sheet (.html)')
+          })
         );
       })();
     }

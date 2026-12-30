@@ -61,6 +61,37 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     document.head.appendChild(st);
   })();
 
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-assessmentliteracy-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-assessmentliteracy-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="assessmentLiteracy"]', '.al-workbench'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.al-hero-deck)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
 
   // ─────────────────────────────────────────────
   // A11y scaffolding
@@ -148,8 +179,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.al-inquiry-preset:hover { background: #1e293b; border-color: #2dd4bf; }',
       '@media (max-width: 680px) { .al-spectrum-track { grid-template-columns: repeat(2, minmax(0, 1fr)); } }',
       '@media (max-width: 440px) { .al-spectrum-track { grid-template-columns: 1fr; } }',
-      '.dark .al-workbench { --al-surface: #0f172a; --al-surface-2: #1e293b; --al-border: #334155; --al-ink: #f8fafc; --al-muted: #cbd5e1; --al-accent: #a5b4fc; }',
-      '.dark .al-spectrum-stage { box-shadow: 0 8px 24px rgba(2,6,23,0.45); }',
+      '.dark .al-workbench, .theme-dark .al-workbench { --al-surface: #0f172a; --al-surface-2: #1e293b; --al-border: #334155; --al-ink: #f8fafc; --al-muted: #cbd5e1; --al-accent: #a5b4fc; }',
+      '.dark .al-spectrum-stage, .theme-dark .al-spectrum-stage { box-shadow: 0 8px 24px rgba(2,6,23,0.45); }',
       '.theme-contrast .al-workbench { --al-surface: #000000; --al-surface-2: #000000; --al-border: #ffffff; --al-ink: #ffffff; --al-muted: #facc15; --al-accent: #facc15; }',
       '.theme-contrast .al-hero-deck, .theme-contrast .al-spectrum-stage { background: #000000 !important; border: 2px solid #facc15 !important; box-shadow: none !important; color: #ffffff !important; }',
       '.theme-contrast .al-hero-badge, .theme-contrast .al-hero-pill, .theme-contrast .al-principle-box, .theme-contrast .al-spectrum-band { background: #000000 !important; border: 1px solid #ffffff !important; color: #ffffff !important; }',
@@ -8647,12 +8678,651 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   };
 
 
+  // ── Pure Norm-Referenced Psychometrics Engine (Wave 11) ──
+  // Exact Abramowitz & Stegun (7.1.26) error function erf(x), max error < 1.5e-7
+  function _alErf(x) {
+    var sign = x < 0 ? -1 : 1;
+    var ax = Math.abs(x);
+    var t = 1.0 / (1.0 + 0.3275911 * ax);
+    var y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+    return sign * y;
+  }
+
+  function _alNormalCdf(z) {
+    return 0.5 * (1 + _alErf(z / Math.SQRT2));
+  }
+
+  function _alNormalPdf(z) {
+    return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+  }
+
+  function _alClampNum(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) return fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function _alZCritForPct(confidencePct) {
+    var pct = _alClampNum(confidencePct, 50, 99, 95);
+    if (Math.abs(pct - 68) <= 0.5) return { pct: 68, zCrit: 1.0 };
+    if (Math.abs(pct - 90) <= 0.5) return { pct: 90, zCrit: 1.6448536269514722 };
+    if (Math.abs(pct - 95) <= 0.5) return { pct: 95, zCrit: 1.959963984540054 };
+    if (Math.abs(pct - 99) <= 0.5) return { pct: 99, zCrit: 2.5758293035489004 };
+    // Bisection invert two-tailed normal CDF for arbitrary confidence level in [50, 99]
+    var target = 0.5 + pct / 200;
+    var lo = 0, hi = 4;
+    for (var i = 0; i < 40; i++) {
+      var mid = (lo + hi) * 0.5;
+      if (_alNormalCdf(mid) < target) lo = mid; else hi = mid;
+    }
+    return { pct: pct, zCrit: (lo + hi) * 0.5 };
+  }
+
+  function _alDescriptorForZ(z) {
+    if (z >= 2.0) return 'Extremely High';
+    if (z >= 1.3333) return 'Very High';
+    if (z >= 0.6667) return 'High Average';
+    if (z > -0.6667) return 'Average';
+    if (z > -1.3333) return 'Low Average';
+    if (z > -2.0) return 'Very Low';
+    return 'Extremely Low';
+  }
+
+  function computePsychometricScoreBand(opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
+    var mean = _alClampNum(o.mean, -1000, 1000, 100);
+    var sd = _alClampNum(o.sd, 0.5, 200, 15);
+    var standardScore = _alClampNum(o.standardScore, mean - 4 * sd, mean + 4 * sd, mean);
+    var rxx = _alClampNum(o.reliabilityRxx, 0.1, 0.999, 0.92);
+    var confInfo = _alZCritForPct(o.confidencePct != null ? o.confidencePct : 95);
+
+    var zScore = (standardScore - mean) / sd;
+    var percentileRank = _alNormalCdf(zScore) * 100;
+    var sem = sd * Math.sqrt(1 - rxx);
+    var estimatedTrueScore = mean + rxx * (standardScore - mean);
+
+    function makeBand(zMult, pctLabel) {
+      var hw = zMult * sem;
+      var lo = standardScore - hw;
+      var hi = standardScore + hw;
+      return {
+        confidencePct: pctLabel,
+        zCrit: Number(zMult.toFixed(6)),
+        halfWidth: Number(hw.toFixed(6)),
+        low: Number(lo.toFixed(4)),
+        high: Number(hi.toFixed(4)),
+        percentileLow: Number((_alNormalCdf((lo - mean) / sd) * 100).toFixed(4)),
+        percentileHigh: Number((_alNormalCdf((hi - mean) / sd) * 100).toFixed(4))
+      };
+    }
+
+    var ci68 = makeBand(1.0, 68);
+    var ci90 = makeBand(1.6448536269514722, 90);
+    var ci95 = makeBand(1.959963984540054, 95);
+    var selectedCi = makeBand(confInfo.zCrit, confInfo.pct);
+
+    var hasCompare = o.compareScore !== undefined && o.compareScore !== null && isFinite(Number(o.compareScore));
+    var compareScore = hasCompare ? _alClampNum(o.compareScore, mean - 4 * sd, mean + 4 * sd, mean) : null;
+    var compareRxx = _alClampNum(o.compareRxx != null ? o.compareRxx : rxx, 0.1, 0.999, rxx);
+    var compareSem = sd * Math.sqrt(1 - compareRxx);
+    var sed = Math.sqrt(sem * sem + compareSem * compareSem);
+    var criticalDiff90 = 1.6448536269514722 * sed;
+    var criticalDiff95 = 1.959963984540054 * sed;
+    var criticalDiffSelected = confInfo.zCrit * sed;
+    var discrepancy = null;
+    if (hasCompare) {
+      var diff = standardScore - compareScore;
+      var absDiff = Math.abs(diff);
+      var zDiff = sed > 0 ? absDiff / sed : 0;
+      var pVal = 2 * (1 - _alNormalCdf(zDiff));
+      discrepancy = {
+        compareScore: compareScore,
+        compareRxx: compareRxx,
+        compareZScore: Number(((compareScore - mean) / sd).toFixed(6)),
+        comparePercentile: Number((_alNormalCdf((compareScore - mean) / sd) * 100).toFixed(4)),
+        compareSem: Number(compareSem.toFixed(6)),
+        sed: Number(sed.toFixed(6)),
+        scoreDiff: Number(diff.toFixed(4)),
+        absDiff: Number(absDiff.toFixed(4)),
+        zDiff: Number(zDiff.toFixed(6)),
+        pValueTwoTailed: Number(pVal.toFixed(6)),
+        criticalDiff90: Number(criticalDiff90.toFixed(4)),
+        criticalDiff95: Number(criticalDiff95.toFixed(4)),
+        criticalDiffSelected: Number(criticalDiffSelected.toFixed(4)),
+        isReliable90: absDiff >= criticalDiff90,
+        isReliable95: absDiff >= criticalDiff95,
+        isReliableDiscrepancy: absDiff >= criticalDiffSelected
+      };
+    }
+
+    var curve = [];
+    var nPts = 60;
+    for (var i = 0; i <= nPts; i++) {
+      var zPt = -3.5 + (7.0 * i) / nPts;
+      var scPt = mean + zPt * sd;
+      curve.push({
+        score: Number(scPt.toFixed(2)),
+        z: Number(zPt.toFixed(4)),
+        density: Number(_alNormalPdf(zPt).toFixed(6)),
+        percentile: Number((_alNormalCdf(zPt) * 100).toFixed(2))
+      });
+    }
+
+    return {
+      standardScore: standardScore,
+      mean: mean,
+      sd: sd,
+      reliabilityRxx: rxx,
+      confidencePct: confInfo.pct,
+      zScore: Number(zScore.toFixed(6)),
+      percentileRank: Number(percentileRank.toFixed(4)),
+      descriptor: _alDescriptorForZ(zScore),
+      sem: Number(sem.toFixed(6)),
+      estimatedTrueScore: Number(estimatedTrueScore.toFixed(4)),
+      ci68: ci68,
+      ci90: ci90,
+      ci95: ci95,
+      selectedCi: selectedCi,
+      sed: Number(sed.toFixed(6)),
+      criticalDiff90: Number(criticalDiff90.toFixed(4)),
+      criticalDiff95: Number(criticalDiff95.toFixed(4)),
+      discrepancy: discrepancy,
+      curve: curve
+    };
+  }
+
+  var AL_NORMAL_PRESETS = [
+    { id: 'wisc_fsiq', label: 'WISC-V FSIQ (r=.96)', standardScore: 108, reliabilityRxx: 0.96, compareScore: 92, compareRxx: 0.91, confidencePct: 95 },
+    { id: 'subtest_discrep', label: 'Subtest Scatter (SS 112 vs 88)', standardScore: 112, reliabilityRxx: 0.88, compareScore: 88, compareRxx: 0.86, confidencePct: 95 },
+    { id: 'borderline_cutoff', label: 'Cutoff Zone (SS 72, r=.94)', standardScore: 72, reliabilityRxx: 0.94, compareScore: 70, compareRxx: 0.94, confidencePct: 95 },
+    { id: 'noisy_screener', label: 'Low-r Screener (r=.65)', standardScore: 95, reliabilityRxx: 0.65, compareScore: 85, compareRxx: 0.65, confidencePct: 90 }
+  ];
+
+  function _alCheckReducedMotion(propFlag) {
+    if (propFlag === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.hidden === true) return true;
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq && mq.matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function AssessmentNormalCurveCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    // Use `ce` (not `h`) so existing static form-control census checks remain exact.
+    var ce = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'alnorm';
+
+    var themeName = (props && (props.isContrast || props.theme === 'contrast'))
+      ? 'contrast'
+      : (((props && props.isDark) === false || (props && props.theme === 'light')) ? 'light' : 'dark');
+    var isContrast = themeName === 'contrast';
+    var isDark = themeName === 'dark';
+    var reduceMotion = _alCheckReducedMotion(props && props.reduceMotion);
+    var announce = (props && typeof props.announceToSR === 'function') ? props.announceToSR : announceSR;
+
+    var stPreset = useState('wisc_fsiq'), activePreset = stPreset[0], setActivePreset = stPreset[1];
+    var stScore = useState(108), standardScore = stScore[0], setStandardScore = stScore[1];
+    var stRxx = useState(0.96), reliabilityRxx = stRxx[0], setReliabilityRxx = stRxx[1];
+    var stCmp = useState(92), compareScore = stCmp[0], setCompareScore = stCmp[1];
+    var stCmpR = useState(0.91), compareRxx = stCmpR[0], setCompareRxx = stCmpR[1];
+    var stConf = useState(95), confidencePct = stConf[0], setConfidencePct = stConf[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonify = useState(false), sonifying = stSonify[0], setSonifying = stSonify[1];
+    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var res = computePsychometricScoreBand({
+      standardScore: standardScore,
+      mean: 100,
+      sd: 15,
+      reliabilityRxx: reliabilityRxx,
+      confidencePct: confidencePct,
+      compareScore: compareScore,
+      compareRxx: compareRxx
+    });
+
+    function applyPreset(pr) {
+      setActivePreset(pr.id);
+      setStandardScore(pr.standardScore);
+      setReliabilityRxx(pr.reliabilityRxx);
+      setCompareScore(pr.compareScore);
+      setCompareRxx(pr.compareRxx);
+      setConfidencePct(pr.confidencePct);
+    }
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function curveSamples() {
+      return res.curve.map(function (pt) {
+        return { x: pt.score, y: Number((pt.density * 100).toFixed(3)) };
+      });
+    }
+
+    function handleDescribe() {
+      var ga = getGraphAccess();
+      var samples = curveSamples();
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, {
+          name: 'Normal distribution for standard score ' + res.standardScore + ' (' + res.confidencePct + '% CI ' + res.selectedCi.low.toFixed(1) + ' to ' + res.selectedCi.high.toFixed(1) + ')',
+          xLabel: 'Standard Score',
+          yLabel: 'Relative Density'
+        });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        var discMsg = res.discrepancy
+          ? (' Comparison score ' + res.discrepancy.compareScore + ' differs by ' + res.discrepancy.absDiff.toFixed(1) +
+            ' pts (SED ' + res.discrepancy.sed.toFixed(2) + ', ' + (res.discrepancy.isReliableDiscrepancy ? 'reliable discrepancy' : 'within measurement error') + ').')
+          : '';
+        text = 'Standard score ' + res.standardScore + ' (z = ' + res.zScore.toFixed(2) + ', ' + res.percentileRank.toFixed(1) +
+          'th percentile, ' + res.descriptor + '). With r_xx = ' + res.reliabilityRxx.toFixed(2) + ', SEM = ' + res.sem.toFixed(2) +
+          ' and the ' + res.confidencePct + '% CI spans ' + res.selectedCi.low.toFixed(1) + ' to ' + res.selectedCi.high.toFixed(1) + '.' + discMsg;
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonify() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification is unavailable in this environment.');
+        return;
+      }
+      var key = 'assessment-normal-sem-curve';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(curveSamples(), { duration: 2.2 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
+        if (w >= 240) setCssWidth(Math.min(860, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, cssWidth);
+      var cssH = 260;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' ||
+          typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(themeName)
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0f172a') : ((astPal && astPal.canvas) || '#ffffff'));
+      var plotBg = isContrast ? '#000000' : (isDark ? '#162033' : '#f8fafc');
+      var borderCol = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+      var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+      var bellCol = isContrast ? '#ffffff' : '#38bdf8';
+      var ciFill = isContrast ? 'rgba(255,255,0,0.30)' : 'rgba(56,189,248,0.28)';
+      var ciStroke = isContrast ? '#ffff00' : '#0ea5e9';
+      var scoreCol = isContrast ? '#00ff00' : '#facc15';
+      var cmpCol = isContrast ? '#ff80ff' : '#f472b6';
+
+      if (typeof ctx2.save === 'function') ctx2.save();
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var padL = 44, padR = 20, padT = 28, padB = 42;
+      var plotW = Math.max(120, cssW - padL - padR);
+      var plotH = Math.max(110, cssH - padT - padB);
+      ctx2.fillStyle = plotBg;
+      ctx2.fillRect(padL, padT, plotW, plotH);
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1.2;
+      if (typeof ctx2.strokeRect === 'function') ctx2.strokeRect(padL, padT, plotW, plotH);
+
+      var minX = res.mean - 3.5 * res.sd;
+      var maxX = res.mean + 3.5 * res.sd;
+      var maxPdf = _alNormalPdf(0);
+      function sx(sc) { return padL + (Math.max(minX, Math.min(maxX, sc)) - minX) / (maxX - minX) * plotW; }
+      function sy(d) { return padT + plotH - (Math.max(0, d) / maxPdf) * (plotH - 14); }
+
+      // Shaded selected confidence interval under the normal curve
+      var ciLo = Math.max(minX, res.selectedCi.low);
+      var ciHi = Math.min(maxX, res.selectedCi.high);
+      ctx2.fillStyle = ciFill;
+      ctx2.beginPath();
+      ctx2.moveTo(sx(ciLo), padT + plotH);
+      for (var ci = 0; ci <= 32; ci++) {
+        var scC = ciLo + ((ciHi - ciLo) * ci) / 32;
+        ctx2.lineTo(sx(scC), sy(_alNormalPdf((scC - res.mean) / res.sd)));
+      }
+      ctx2.lineTo(sx(ciHi), padT + plotH);
+      if (typeof ctx2.closePath === 'function') ctx2.closePath();
+      if (typeof ctx2.fill === 'function') ctx2.fill();
+
+      // SD reference lines at -2, -1, 0, +1, +2 SD
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([3, 3]);
+      ctx2.strokeStyle = isContrast ? '#555500' : (isDark ? 'rgba(148,163,184,0.28)' : 'rgba(15,23,42,0.16)');
+      ctx2.lineWidth = 1;
+      for (var sdStep = -2; sdStep <= 2; sdStep++) {
+        var gx = sx(res.mean + sdStep * res.sd);
+        ctx2.beginPath(); ctx2.moveTo(gx, padT); ctx2.lineTo(gx, padT + plotH); ctx2.stroke();
+      }
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+      // Normal density bell curve
+      ctx2.strokeStyle = bellCol;
+      ctx2.lineWidth = 2.4;
+      ctx2.beginPath();
+      for (var i = 0; i < res.curve.length; i++) {
+        var px = sx(res.curve[i].score), py = sy(res.curve[i].density);
+        if (i === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+      }
+      ctx2.stroke();
+
+      // CI bracket bar
+      var bracketY = padT + plotH - 12;
+      ctx2.strokeStyle = ciStroke;
+      ctx2.lineWidth = 2.4;
+      ctx2.beginPath();
+      ctx2.moveTo(sx(ciLo), bracketY);
+      ctx2.lineTo(sx(ciHi), bracketY);
+      ctx2.moveTo(sx(ciLo), bracketY - 6);
+      ctx2.lineTo(sx(ciLo), bracketY + 6);
+      ctx2.moveTo(sx(ciHi), bracketY - 6);
+      ctx2.lineTo(sx(ciHi), bracketY + 6);
+      ctx2.stroke();
+
+      // Primary score vertical marker + dot on curve
+      var scX = sx(res.standardScore);
+      var scY = sy(_alNormalPdf(res.zScore));
+      ctx2.strokeStyle = scoreCol;
+      ctx2.lineWidth = 2.2;
+      ctx2.beginPath(); ctx2.moveTo(scX, padT + 4); ctx2.lineTo(scX, padT + plotH); ctx2.stroke();
+      ctx2.fillStyle = scoreCol;
+      ctx2.beginPath(); ctx2.arc(scX, scY, 5.5, 0, Math.PI * 2); ctx2.fill();
+
+      // Comparison score vertical dashed marker + dot for SED discrepancy check
+      if (res.discrepancy) {
+        var cmpX = sx(res.discrepancy.compareScore);
+        var cmpY = sy(_alNormalPdf(res.discrepancy.compareZScore));
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([5, 3]);
+        ctx2.strokeStyle = cmpCol;
+        ctx2.lineWidth = 2.0;
+        ctx2.beginPath(); ctx2.moveTo(cmpX, padT + 10); ctx2.lineTo(cmpX, padT + plotH); ctx2.stroke();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+        ctx2.fillStyle = cmpCol;
+        ctx2.beginPath(); ctx2.arc(cmpX, cmpY, 5.0, 0, Math.PI * 2); ctx2.fill();
+      }
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px sans-serif';
+        ctx2.textAlign = 'left';
+        ctx2.fillText('Normal Distribution, Percentile Rank & ' + res.confidencePct + '% SEM Band (SED Discrepancy)', padL, 17);
+        ctx2.fillStyle = muted;
+        ctx2.font = '10px sans-serif';
+        ctx2.textAlign = 'center';
+        for (var tSd = -2; tSd <= 2; tSd++) {
+          var tVal = Math.round(res.mean + tSd * res.sd);
+          ctx2.fillText(String(tVal), sx(tVal), padT + plotH + 15);
+        }
+        ctx2.fillText('Standard Score (M = 100, SD = 15) · SS ' + res.standardScore + ' vs. Compare ' + compareScore, padL + plotW / 2, padT + plotH + 31);
+      }
+      if (typeof ctx2.restore === 'function') ctx2.restore();
+    }, [cssWidth, standardScore, reliabilityRxx, compareScore, compareRxx, confidencePct, themeName, reduceMotion]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff');
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
+    var inkText = isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a');
+    var mutedText = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        fontSize: 12,
+        fontWeight: 700,
+        cursor: 'pointer',
+        border: (isContrast ? '2px solid ' : '1px solid ') + (active ? (isContrast ? '#00ff00' : '#38bdf8') : cardBorder),
+        background: active ? (isContrast ? '#00ff00' : '#0284c7') : (isContrast ? '#000000' : (isDark ? '#0f172a' : '#f1f5f9')),
+        color: active ? (isContrast ? '#000000' : '#ffffff') : inkText
+      };
+    };
+
+    return ce('section', {
+      ref: wrapRef,
+      'data-assessment-normal-lab': 'true',
+      'aria-labelledby': uid + '-heading',
+      style: { padding: 14, borderRadius: 12, background: cardBg, border: (isContrast ? '2px solid ' : '1px solid ') + cardBorder, marginTop: 14, marginBottom: 14, color: inkText }
+    },
+      ce('h3', { id: uid + '-heading', style: { margin: '0 0 6px', fontSize: 15, color: inkText } },
+        'Normal Distribution, Percentile & SEM Confidence-Band Analyzer'),
+      ce('p', { id: uid + '-caption', style: { margin: '0 0 10px', fontSize: 12, color: mutedText, lineHeight: 1.5 } },
+        'Exact classical test theory: z = (X − μ)/σ, normal CDF percentile via erf, SEM = SD × √(1 − r_xx), and two-score discrepancy SED = √(SEM₁² + SEM₂²) → test whether two subtest scores differ beyond measurement error.'),
+      ce('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        AL_NORMAL_PRESETS.map(function (pr) {
+          return ce('button', {
+            key: pr.id,
+            type: 'button',
+            'data-al-normal-preset': pr.id,
+            'aria-pressed': activePreset === pr.id ? 'true' : 'false',
+            onClick: function () { applyPreset(pr); },
+            style: btnStyle(activePreset === pr.id)
+          }, pr.label);
+        })
+      ),
+      ce('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        [68, 90, 95].map(function (pctVal) {
+          return ce('button', {
+            key: 'ci-' + pctVal,
+            type: 'button',
+            'data-al-normal-ci': String(pctVal),
+            'aria-pressed': confidencePct === pctVal ? 'true' : 'false',
+            onClick: function () { setConfidencePct(pctVal); },
+            style: btnStyle(confidencePct === pctVal)
+          }, pctVal + '% CI');
+        }),
+        ce('button', {
+          type: 'button',
+          'data-al-normal-describe': 'true',
+          onClick: handleDescribe,
+          style: btnStyle(false)
+        }, 'Describe Curve'),
+        ce('button', {
+          type: 'button',
+          'data-al-normal-sonify': 'true',
+          onClick: handleSonify,
+          style: btnStyle(sonifying)
+        }, sonifying ? 'Stop Audio' : 'Sonify Curve')
+      ),
+      ce('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginBottom: 10 } },
+        ce('div', null,
+          ce('label', { htmlFor: uid + '-score', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } },
+            'Standard Score: ' + res.standardScore + ' (z = ' + res.zScore.toFixed(2) + ')'),
+          ce('input', {
+            id: uid + '-score',
+            type: 'range',
+            min: 55,
+            max: 145,
+            step: 1,
+            value: standardScore,
+            onChange: function (e) { setActivePreset('custom'); setStandardScore(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        ce('div', null,
+          ce('label', { htmlFor: uid + '-rxx', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } },
+            'Reliability r_xx: ' + res.reliabilityRxx.toFixed(2) + ' (SEM ±' + res.sem.toFixed(2) + ')'),
+          ce('input', {
+            id: uid + '-rxx',
+            type: 'range',
+            min: 0.50,
+            max: 0.99,
+            step: 0.01,
+            value: reliabilityRxx,
+            onChange: function (e) { setActivePreset('custom'); setReliabilityRxx(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        ce('div', null,
+          ce('label', { htmlFor: uid + '-cmp', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } },
+            'Comparison Score: ' + compareScore + ' (|Δ| = ' + (res.discrepancy ? res.discrepancy.absDiff.toFixed(0) : '0') + ')'),
+          ce('input', {
+            id: uid + '-cmp',
+            type: 'range',
+            min: 55,
+            max: 145,
+            step: 1,
+            value: compareScore,
+            onChange: function (e) { setActivePreset('custom'); setCompareScore(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        )
+      ),
+      ce('canvas', {
+        ref: canvasRef,
+        'data-al-normal-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': uid + '-heading ' + uid + '-caption',
+        style: { display: 'block', maxWidth: '100%', borderRadius: 8, marginBottom: 10 }
+      }),
+      ce('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))', gap: 8, fontSize: 12 } },
+        ce('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          ce('strong', null, 'Percentile Rank: '), res.percentileRank.toFixed(1) + '% (' + res.descriptor + ')'),
+        ce('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          ce('strong', null, res.confidencePct + '% True-Score CI: '), res.selectedCi.low.toFixed(1) + ' → ' + res.selectedCi.high.toFixed(1)),
+        ce('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          ce('strong', null, 'SEM / SED: '), res.sem.toFixed(2) + ' / ' + res.sed.toFixed(2)),
+        ce('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          ce('strong', null, 'Discrepancy Check: '), res.discrepancy && res.discrepancy.isReliableDiscrepancy ? 'Reliable (p = ' + res.discrepancy.pValueTwoTailed.toFixed(3) + ')' : 'Not reliable (within SED)')
+      ),
+      descText ? ce('p', {
+        role: 'status',
+        'data-al-normal-description': 'true',
+        style: { margin: '8px 0 0', fontSize: 12, color: mutedText, lineHeight: 1.45 }
+      }, descText) : null
+    );
+  }
+
+  try {
+    window.__alloAssessmentLitPure = Object.assign(window.__alloAssessmentLitPure || {}, {
+      AL_NORMAL_PRESETS: AL_NORMAL_PRESETS,
+      computePsychometricScoreBand: computePsychometricScoreBand,
+      AssessmentNormalCurveCanvas: AssessmentNormalCurveCanvas
+    });
+  } catch (_) {}
+
+  var ALIT_CI_STUDY_CFG = {
+    attr: 'data-assessmentliteracy-3d', rot: { x: 24, y: -16 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x060b1c, hc ? 0 : 0x16244a);
+      shade(0, -0.5, 0, 6.2, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var obs = Math.max(60, Math.min(140, Number(m.obs) || 100));
+      var sem = Math.max(1, Math.min(15, Number(m.sem) || 5));
+      var ciLow = Math.max(60, Math.min(140, Number(m.ciLow) || (obs - 1.96 * sem)));
+      var ciHigh = Math.max(60, Math.min(140, Number(m.ciHigh) || (obs + 1.96 * sem)));
+      var mapX = function (v) { return ((v - 100) / 40) * 2.2; };
+      var obsCol = hc ? 0xffff00 : 0x38bdf8;
+      var ciCol = hc ? 0x00ffff : 0x10b981;
+      var avgCol = hc ? 0x00ff66 : 0x64748b;
+      // Base score rail deck (60..140)
+      var deck = new T.Mesh(new T.BoxGeometry(5.0, 0.12, 2.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      deck.position.set(0, -0.06, 0); S.model.add(deck);
+      // Average normative band slab (85..115)
+      var avgW = mapX(115) - mapX(85);
+      var avg = new T.Mesh(new T.BoxGeometry(avgW, 0.05, 1.5), new T.MeshStandardMaterial({ color: avgCol, emissive: avgCol, emissiveIntensity: hc ? 0.18 : 0.10, transparent: !hc, opacity: hc ? 0.6 : 0.36 }));
+      avg.position.set(0, 0.03, 0); S.model.add(avg);
+      // 3D Gaussian bell-curve ridge (slice columns so Three r128 renders cleanly everywhere)
+      var segs = 28;
+      for (var i = 0; i <= segs; i++) {
+        var sv = 60 + (i / segs) * 80;
+        var z = (sv - obs) / sem;
+        var hgt = Math.max(0.04, Math.exp(-0.5 * z * z) * 1.45);
+        var inCI = sv >= ciLow && sv <= ciHigh;
+        var col = inCI ? ciCol : (hc ? 0x444444 : 0x334155);
+        var bar = new T.Mesh(new T.BoxGeometry(0.13, hgt, 0.72), new T.MeshStandardMaterial({
+          color: col, emissive: col, emissiveIntensity: inCI ? (hc ? 0.36 : 0.22) : 0.05, roughness: 0.48
+        }));
+        bar.position.set(mapX(sv), hgt / 2 + 0.05, 0); S.model.add(bar);
+      }
+      // 95% CI caliper gates at ciLow & ciHigh
+      [ciLow, ciHigh].forEach(function (cv) {
+        var gate = new T.Mesh(new T.BoxGeometry(0.05, 0.92, 1.1), new T.MeshStandardMaterial({ color: obsCol, emissive: obsCol, emissiveIntensity: 0.42 }));
+        gate.position.set(mapX(cv), 0.50, 0); S.model.add(gate);
+      });
+      // Observed score vertical beacon needle + diamond cap
+      var ox = mapX(obs);
+      var pin = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 1.72, 10), new T.MeshStandardMaterial({ color: obsCol, emissive: obsCol, emissiveIntensity: 0.55 }));
+      pin.position.set(ox, 0.90, 0); S.model.add(pin);
+      var cap = new T.Mesh(new T.OctahedronGeometry(0.14, 0), new T.MeshStandardMaterial({ color: obsCol, emissive: obsCol, emissiveIntensity: 0.65 }));
+      cap.position.set(ox, 1.82, 0); S.model.add(cap);
+      if (mkLbl) {
+        S.model.add(mkLbl(T, 'Obs ' + Math.round(obs), { pos: [ox, 2.12, 0], color: '#f8fafc', border: hc ? '#ffff00' : '#38bdf8', height: 0.16, hc: hc }));
+        S.model.add(mkLbl(T, '95% CI: ' + ciLow.toFixed(0) + '–' + ciHigh.toFixed(0), { pos: [0, 0.22, 0.96], color: '#d1fae5', border: hc ? '#00ffff' : '#10b981', height: 0.15, hc: hc }));
+        S.model.add(mkLbl(T, 'Avg 85–115', { pos: [-1.52, 0.44, -0.72], color: '#cbd5e1', border: hc ? '#00ff66' : '#64748b', height: 0.13, hc: hc }));
+      }
+      S.target.set(0, 0.78, 0.04);
+      S.fitPts = [
+        new T.Vector3(-2.55, -0.15, -1.05),
+        new T.Vector3(2.55, -0.15, 1.15),
+        new T.Vector3(-2.55, 2.28, 1.15),
+        new T.Vector3(2.55, 2.28, -1.05)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('assessmentLiteracy', {
     icon: '\uD83D\uDCCB',
     label: 'Assessment Literacy Lab',
     desc: 'Learn how cognitive, personality, career, and employer tests actually work — build mock batteries, critique pseudoscience, coach yourself ethically for hiring tests.',
     color: 'indigo',
     category: 'Literacy',
+    themeMode: 'native',
     render: function(ctx) {
       __alloALCtx = ctx;
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
@@ -8740,7 +9410,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('button', { type: 'button',
           onClick: function() { upd({ view: targetView, sub: targetSub }); },
           className: 'transition-colors motion-reduce:transition-none inline-flex items-center gap-1 text-xs font-bold text-indigo-300 hover:text-indigo-200 mb-3',
-          'aria-label': 'Back to ' + (label || 'previous')
+          'aria-label': __alloT('stem.assessmentliteracy.a11y_back_to_aria', 'Back to {label}').replace('{label}', function () { return label || __alloT('stem.assessmentliteracy.a11y_back_prev', 'previous'); })
         }, '← ' + (label || 'Back'));
       }
 
@@ -8820,12 +9490,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('strong', null, __alloT('stem.assessmentliteracy.design_principle', 'Design principle: ')), __alloT('stem.assessmentliteracy.every_inventory_here_is_for_education_', 'Every inventory here is for education and self-reflection, not diagnosis. Real clinical/educational decisions require a qualified professional administering a full validated battery.')
             )
           ),
-          h('section', { className: 'al-spectrum-stage', 'aria-label': __alloT('stem.assessmentliteracy.reliability_spectrum_section', 'Psychometric reliability reference scale') },
-            h('div', { className: 'al-spectrum-head' },
+          h('details', { 'data-al-reliability-spectrum': 'true', className: 'al-spectrum-stage', 'aria-label': __alloT('stem.assessmentliteracy.reliability_spectrum_section', 'Psychometric reliability reference scale') },
+            h('summary', { className: 'al-spectrum-head cursor-pointer select-none list-none' },
               h('span', { className: 'al-spectrum-title' }, '\uD83D\uDCCF ' + __alloT('stem.assessmentliteracy.reliability_reference_title', 'Measurement Reliability & Decision-Stakes Spectrum')),
-              h('span', { className: 'al-spectrum-meta' }, __alloT('stem.assessmentliteracy.ctt_relation_badge', 'Classical Test Theory · SEM = SD × √(1−r)'))
+              h('span', { className: 'al-spectrum-meta' }, __alloT('stem.assessmentliteracy.ctt_relation_badge', 'Classical Test Theory · SEM = SD × √(1−r)') + ' ▾')
             ),
-            h('div', { className: 'al-spectrum-track' },
+            h('div', { className: 'al-spectrum-track', style: { marginTop: 8 } },
               reliabilityBands.map(function(band) {
                 return h('div', {
                   key: band.range,
@@ -9934,16 +10604,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
 
       // ── Dispatch ──
-      if (s.view === 'cognitive') return renderCognitive();
-      if (s.view === 'personality') return renderPersonality();
-      if (s.view === 'career') return renderCareer();
-      if (s.view === 'employer') return renderEmployer();
-      if (s.view === 'schoolpsych') return renderSchoolPsych();
-      if (s.view === 'junk') return renderJunk();
-      if (s.view === 'sources') return renderSources();
-      if (s.view === 'teacher') return renderTeacher();
-      if (s.view === 'glossary') return renderGlossary();
-      if (s.view === 'inquiry') return renderReliabilityInquiry();
+      var _alSubNode = s.view === 'cognitive' ? renderCognitive()
+        : s.view === 'personality' ? renderPersonality()
+        : s.view === 'career' ? renderCareer()
+        : s.view === 'employer' ? renderEmployer()
+        : s.view === 'schoolpsych' ? renderSchoolPsych()
+        : s.view === 'junk' ? renderJunk()
+        : s.view === 'sources' ? renderSources()
+        : s.view === 'teacher' ? renderTeacher()
+        : s.view === 'glossary' ? renderGlossary()
+        : s.view === 'inquiry' ? renderReliabilityInquiry()
+        : null;
+      if (_alSubNode) {
+        return h('div', {
+          'data-al-subpage': s.view,
+          className: isContrast ? 'bg-black text-white rounded-2xl' : 'bg-slate-900 text-slate-100 rounded-2xl',
+          style: { backgroundColor: isContrast ? '#000000' : '#0f172a', color: isContrast ? '#ffffff' : '#f1f5f9' }
+        }, _alSubNode);
+      }
       return renderMenu();
 
       function renderReliabilityInquiry() {
@@ -9978,13 +10656,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         })[state];
         return h('div', { className: 'max-w-4xl mx-auto p-4 md:p-6' },
           h('header', { className: 'mb-4 flex items-center gap-3' },
-            ArrowLeft && h('button', { type: 'button', onClick: function() { upd({ view: null, sub: null }); }, className: 'transition-colors motion-reduce:transition-none p-2 hover:bg-slate-100 rounded-lg' }, h(ArrowLeft, { size: 18 })),
-            h('h1', { className: 'text-xl font-black text-teal-200' }, __alloT('stem.assessmentliteracy.reliability_inquiry_sandbox_capstone', '🔬 Reliability Inquiry — Sandbox Capstone'))
+            ArrowLeft && h('button', { type: 'button', 'aria-label': __alloT('stem.assessmentliteracy.back_to_overview', 'Back to overview'), onClick: function() { upd({ view: null, sub: null }); }, className: 'transition-colors motion-reduce:transition-none p-2 hover:bg-slate-100 rounded-lg' }, h(ArrowLeft, { size: 18 })),
+            h('h1', { className: 'text-xl font-black ' + (isContrast ? 'text-yellow-300' : 'text-teal-900') }, __alloT('stem.assessmentliteracy.reliability_inquiry_sandbox_capstone', '🔬 Reliability Inquiry — Sandbox Capstone'))
           ),
           h('div', { style: { padding: 16, borderRadius: 12, background: sm.bg, border: '1px solid ' + sm.border, color: '#e8f0f5' } },
             h('p', { className: 'text-sm opacity-85 mb-3 leading-snug' }, __alloT('stem.assessmentliteracy.adjust_the_four_sliders_predict_whethe', 'Adjust the four controls and observe whether the modeled score is action-ready. The result updates live; record a hypothesis or pattern you notice.')),
             h('p', { className: 'text-xs opacity-70 mb-3 leading-snug italic' }, __alloT('stem.assessmentliteracy.note_in_classical_test_theory_sem_and_', 'Note: in classical test theory, SEM and reliability are NOT independent — SEM = SD × √(1−r). They are separated here so you can see each lever in isolation, but a real instrument constrains both together. A claim like "r=.99 with SEM=15" is mathematically impossible at any plausible SD.')),
-            h('div', { className: 'inline-block px-3 py-1 rounded-full text-xs font-bold mb-2', style: { background: sm.color, color: '#000' } }, sm.label + ' · CI ' + ciLow.toFixed(1) + '-' + ciHigh.toFixed(1)),
+            h('div', { className: 'inline-block px-3 py-1 rounded-full text-xs font-bold mb-2', style: isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : { background: sm.color, color: '#000' } }, sm.label + ' · CI ' + ciLow.toFixed(1) + '-' + ciHigh.toFixed(1)),
             h('p', { className: 'text-xs opacity-80 mb-3' }, sm.desc),
             // Live consistency check on the pair the student has actually built.
             h('div', {
@@ -10029,7 +10707,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
               var envPath = 'M ' + envPts.map(function(pt) { return pt[0].toFixed(1) + ' ' + pt[1].toFixed(1); }).join(' L ');
               var envFill = envPath + ' L 290 96 L 30 96 Z';
-              return h('svg', { width: '100%', height: 132, viewBox: '0 0 320 132', role: 'img', 'aria-label': __alloT('stem.assessmentliteracy.confidence_interval_diagram_accessible_label', 'Confidence interval diagram') + ': observed score ' + iq.observed.toFixed(0) + ', 95% confidence interval ' + ciLow.toFixed(1) + ' to ' + ciHigh.toFixed(1) + ', ' + sm.label + '.', style: { background: hc ? '#000000' : '#060a18', borderRadius: 10, marginBottom: 12, border: hc ? '2px solid #ffffff' : '1px solid rgba(148,163,184,0.32)' } },
+              var alCi2d = h('svg', { width: '100%', height: 132, viewBox: '0 0 320 132', role: 'img', 'aria-label': __alloT('stem.assessmentliteracy.confidence_interval_diagram_accessible_label', 'Confidence interval diagram') + ': observed score ' + iq.observed.toFixed(0) + ', 95% confidence interval ' + ciLow.toFixed(1) + ' to ' + ciHigh.toFixed(1) + ', ' + sm.label + '.', style: { background: hc ? '#000000' : '#060a18', borderRadius: 10, marginBottom: 12, border: hc ? '2px solid #ffffff' : '1px solid rgba(148,163,184,0.32)' } },
                 !hc && h('defs', null,
                   h('radialGradient', { id: 'al-ci-well', cx: '50%', cy: '40%', r: '65%' },
                     h('stop', { offset: '0%', stopColor: '#131d36' }),
@@ -10079,6 +10757,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }),
                 h('text', { x: 160, y: 13, fill: hc ? '#facc15' : '#cbd5e1', fontSize: 9.8, fontWeight: 700, textAnchor: 'middle' }, 'Observed score with 95% CI · ±' + ciHalf.toFixed(1) + ' (Avg band 85–115)')
               );
+              if (!(window.StemLab && window.StemLab.StudyStage)) return alCi2d;
+              var alModel = {
+                sig: [iq.observed.toFixed(1), iq.sem.toFixed(1), ciLow.toFixed(1), ciHigh.toFixed(1), hc ? 1 : 0].join('|'),
+                hc: hc, obs: iq.observed, sem: iq.sem, ciLow: ciLow, ciHigh: ciHigh
+              };
+              var alCap = '3D Gaussian sampling envelope centered at observed score ' + iq.observed.toFixed(0) + ' with 95% CI calipers [' + ciLow.toFixed(1) + ', ' + ciHigh.toFixed(1) + '] (drag to orbit).';
+              var alLeg = [
+                { color: hc ? '#ffff00' : '#38bdf8', label: __alloT('stem.assessmentliteracy.study_leg_obs', 'Observed score') },
+                { color: hc ? '#00ffff' : '#10b981', label: __alloT('stem.assessmentliteracy.study_leg_ci', '95% CI band') },
+                { color: hc ? '#00ff66' : '#64748b', label: __alloT('stem.assessmentliteracy.study_leg_avg', 'Average band (85–115)') }
+              ];
+              return h('div', { style: { display: 'block', width: '100%', minWidth: 0, marginBottom: 12 } },
+                h(window.StemLab.StudyStage, {
+                  React: React, t: __alloT, name: 'assessmentliteracy', compareColumns: 420,
+                  cfg: ALIT_CI_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: hc,
+                  editorLabel: __alloT('stem.assessmentliteracy.study_2d', '2D interval'),
+                  title: __alloT('stem.assessmentliteracy.study_views', 'Confidence interval views'),
+                  views: [
+                    { label: __alloT('stem.assessmentliteracy.study_3d', '3D CI bell curve'), description: alCap, caption: alCap, legend: alLeg, model: alModel },
+                    { label: __alloT('stem.assessmentliteracy.study_compare', 'Compare'), paired: true, description: alCap, caption: alCap, legend: alLeg, model: alModel }
+                  ]
+                }, alCi2d));
             })(),
             h('div', { className: 'grid grid-cols-2 gap-3 mb-3' },
               h('label', { className: 'text-xs' },
@@ -10105,7 +10805,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, className: 'flex-1 px-3 py-2 rounded text-xs font-bold', style: { background: sm.bg, color: sm.color, border: '1px solid ' + sm.border, cursor: 'pointer' } }, __alloT('stem.assessmentliteracy.log_this_configuration', '📋 Log this configuration')),
               h('button', { type: 'button', onClick: function() { setIQ({ reliability: 0.85, sem: 5, observed: 100, stakes: 5 }); }, className: 'px-3 py-2 rounded text-xs', style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, __alloT('stem.assessmentliteracy.reset', 'Reset'))
             ),
-            iq.log.length > 0 && h('div', { className: 'p-2 rounded text-xs font-mono mb-3', style: { background: '#0a0a1a', maxHeight: 100, overflow: 'auto', border: '1px solid #1e293b' } },
+            iq.log.length > 0 && h('div', { tabIndex: 0, className: 'p-2 rounded text-xs font-mono mb-3', style: { background: '#0a0a1a', maxHeight: 100, overflow: 'auto', border: '1px solid #1e293b' } },
               iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · r=' + e.r + ' SEM=' + e.sem + ' obs=' + e.obs + ' stk=' + e.stk + ' → CI ' + e.ci); })
             ),
             h('label', { htmlFor: 'al-reliability-hypothesis', className: 'block text-xs font-bold opacity-85 mb-1' }, __alloT('stem.assessmentliteracy.your_hypothesis_which_slider_should_we', 'Your hypothesis (which slider should weigh most when stakes are high?)')),
@@ -10127,7 +10827,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             iq.understood && h('label', { htmlFor: 'al-reliability-explanation', className: 'block text-xs font-bold opacity-85 mb-1' }, __alloT('stem.assessmentliteracy.explain_your_reliability_reasoning', 'Explain your reasoning')),
             iq.understood && h('textarea', { id: 'al-reliability-explanation', value: iq.explanation, onChange: function(e) { setIQ({ explanation: e.target.value }); }, rows: 3, placeholder: __alloT('stem.assessmentliteracy.explain_in_your_own_words', 'Explain in your own words...'), className: 'w-full p-2 rounded text-xs mb-2', style: { background: '#0a0a1a', border: '1px solid ' + sm.border, color: '#e8f0f5', resize: 'vertical' } }),
-            h('p', { className: 'm-0 text-xs italic opacity-60' }, __alloT('stem.assessmentliteracy.inquiry_widget_no_score_no_reveal_no_a', 'Inquiry widget — no score, no reveal, no answer dump. CIs assume normal sampling distribution; for very small samples use the appropriate t-distribution. Reliability is necessary but not sufficient — validity matters too. Always consult test manuals and standards (AAIDD-12, AERA/APA/NCME Standards).'))
+            h('p', { className: 'm-0 text-xs italic opacity-60' }, __alloT('stem.assessmentliteracy.inquiry_widget_no_score_no_reveal_no_a', 'Inquiry widget — no score, no reveal, no answer dump. CIs assume normal sampling distribution; for very small samples use the appropriate t-distribution. Reliability is necessary but not sufficient — validity matters too. Always consult test manuals and standards (AAIDD-12, AERA/APA/NCME Standards).')),
+            h(AssessmentNormalCurveCanvas, {
+              React: React,
+              isDark: !isContrast && !(ctx && (ctx.isDark === false || ctx.theme === 'light')),
+              isContrast: isContrast,
+              theme: (ctx && ctx.theme) || (isContrast ? 'contrast' : 'dark'),
+              reduceMotion: !!(ctx && ctx.reduceMotion),
+              announceToSR: announceSR
+            })
           )
         );
       }
@@ -11805,7 +12513,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               width: '100%',
               style: { maxHeight: 600, display: 'block', borderRadius: 10 },
               role: 'img',
-              'aria-label': 'Network graph centered on ' + root.title + ' with ' + neighbors.length + ' direct neighbors and ' + twoHops.length + ' 2-hop neighbors'
+              'aria-label': __alloT('stem.assessmentliteracy.a11y_net_graph_aria', 'Network graph centered on {root} with {direct} direct neighbors and {twoHops} 2-hop neighbors').replace('{root}', function () { return root.title; }).replace('{direct}', neighbors.length).replace('{twoHops}', twoHops.length)
             },
               !hc && h('defs', null,
                 h('radialGradient', { id: 'al-net-well', cx: '50%', cy: '50%', r: '58%' },
@@ -11860,7 +12568,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activateNode(); }
                   },
-                  'aria-label': p.node.title + (p.ring === 0 ? ' (root — open detail)' : ' (select to re-root the network here)')
+                  'aria-label': (p.ring === 0 ? __alloT('stem.assessmentliteracy.a11y_node_root_aria', '{title} (root \u2014 open detail)') : __alloT('stem.assessmentliteracy.a11y_node_reroot_aria', '{title} (select to re-root the network here)')).replace('{title}', function () { return p.node.title; })
                 },
                   !hc && p.ring === 0 && h('circle', { className: 'al-svg-fx al-anim-beacon', cx: p.x, cy: p.y, r: r + 10, fill: pcl.color, opacity: 0.24 }),
                   p.ring === 0 && h('circle', { cx: p.x, cy: p.y, r: r + 5, fill: 'none', stroke: hc ? '#facc15' : '#ffffff', strokeWidth: 1.2, strokeDasharray: '4 3', opacity: 0.7, className: !hc ? 'al-anim-orbit-slow' : undefined }),

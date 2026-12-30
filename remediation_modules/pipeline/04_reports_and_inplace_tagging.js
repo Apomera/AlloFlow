@@ -115,8 +115,9 @@
     }
     if (typeof structural === 'number' && typeof semantic === 'number') {
       const div = Math.abs(structural - semantic);
+      const _honestPdfUaLabel = (opts && opts.pdfUaPart === 2) ? 'PDF/UA-2' : 'PDF/UA-1';
       const pdfuaTile = (hasPdfUa && pdfuaPct !== null)
-        ? `<div style="flex:1;min-width:150px;text-align:center;background:${_pdfuaHasWarn ? '#fffbeb' : '#f8fafc'};border:1px solid ${_pdfuaHasWarn ? '#fcd34d' : '#e2e8f0'};border-radius:8px;padding:12px"><div style="font-size:1.25rem;font-weight:800;color:${_pdfuaHasWarn ? '#b45309' : '#1e3a5f'}">${pdfuaPct}<span style="font-size:0.75rem;color:#64748b">%</span></div><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;font-weight:600">PDF/UA-1 (self-check)</div><div style="font-size:10px;color:#94a3b8;margin-top:2px">${pdfua.pass}/${_pdfuaDenom} rules${_pdfuaHasWarn ? ` &middot; &#9888; ${pdfua.warn} warn` : ''}</div></div>`
+        ? `<div style="flex:1;min-width:150px;text-align:center;background:${_pdfuaHasWarn ? '#fffbeb' : '#f8fafc'};border:1px solid ${_pdfuaHasWarn ? '#fcd34d' : '#e2e8f0'};border-radius:8px;padding:12px"><div style="font-size:1.25rem;font-weight:800;color:${_pdfuaHasWarn ? '#b45309' : '#1e3a5f'}">${pdfuaPct}<span style="font-size:0.75rem;color:#64748b">%</span></div><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;font-weight:600">${_honestPdfUaLabel} (self-check)</div><div style="font-size:10px;color:#94a3b8;margin-top:2px">${pdfua.pass}/${_pdfuaDenom} rules${_pdfuaHasWarn ? ` &middot; &#9888; ${pdfua.warn} warn` : ''}</div></div>`
         : '';
       // 2nd-engine (IBM Equal Access) tile — the deterministic half of the headline is
       // min(axe, Equal Access), so when EA is the lower one it GOVERNS the headline. Showing
@@ -147,7 +148,7 @@
         ? `<p style="font-size:12px;color:#b45309;margin:0 0 12px"><strong>&#9888; The headline is governed by the IBM Equal Access engine (${secondEngine}).</strong> This second independent WCAG engine flagged issues axe-core weighted lightly (most often multiple &lt;h1&gt; elements or landmark/region rules). The headline is the <em>weakest</em> of the engines, never an average &mdash; so it reflects Equal Access here, not the higher structural/semantic numbers. See the on-screen &ldquo;What Equal Access flagged&rdquo; detail for the specific rules.</p>`
         : `<p style="font-size:12px;color:#475569;margin:0 0 12px"><strong>About the automated layer (${secondEngine}):</strong> axe-core scored ${structural}, but the second independent WCAG engine, IBM Equal Access, scored ${secondEngine} &mdash; the automated layer always reports the stricter of the two engines. The headline is governed by the lower <em>content</em> layer (${semantic}), not by this number. See the on-screen &ldquo;What Equal Access flagged&rdquo; detail for the specific rules.</p>`;
       if (hasPdfUa && pdfuaPct !== null && pdfuaPct < 80 && (structural >= 80 || semantic >= 80)) {
-        h += `<p style="font-size:12px;color:#b45309;margin:0 0 12px"><strong>&#9888; PDF/UA-1 self-check (${pdfuaPct}%) is meaningfully lower than the WCAG / semantic scores.</strong> The HTML representation passes WCAG but the exported PDF bytes have structural gaps — a PDF/UA-1 validator (PAC 2024, veraPDF, Acrobat Pro Accessibility Checker) would flag what's missing. See the "Independent Self-Check" section below for the specific rules that failed.</p>`;
+        h += `<p style="font-size:12px;color:#b45309;margin:0 0 12px"><strong>&#9888; ${_honestPdfUaLabel} self-check (${pdfuaPct}%) is meaningfully lower than the WCAG / semantic scores.</strong> The HTML representation passes WCAG but the exported PDF bytes have structural gaps — a ${_honestPdfUaLabel} validator (PAC 2024, veraPDF, Acrobat Pro Accessibility Checker) would flag what's missing. See the "Independent Self-Check" section below for the specific rules that failed.</p>`;
       }
     }
     if (typeof coverage === 'number') {
@@ -215,6 +216,8 @@ table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
 thead { display: table-header-group; }
 th { background: #f1f5f9; padding: 8px; border: 1px solid #e2e8f0; text-align: start; font-size: 12px; font-weight: 700; }
 .pass-item { padding: 4px 0; font-size: 13px; color: #166534; page-break-inside: avoid; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.sr-only:focus { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
 .footer { margin-top: 3rem; padding-top: 1rem; border-top: 2px solid #e2e8f0; font-size: 11px; color: #475569; }
 h2, h3 { page-break-after: avoid; }
 table { page-break-inside: auto; }
@@ -223,7 +226,7 @@ tr { page-break-inside: avoid; }
 @media (forced-colors: active) { .score-box { border: 2px solid CanvasText; } th, td { border: 1px solid CanvasText; } a { text-decoration: underline; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style></head><body>
-<a href="#audit-content" class="sr-only" style="position:absolute;left:-9999px">Skip to audit results</a>
+<nav class="skip-nav" aria-label="Skip link"><a href="#audit-content" class="sr-only">Skip to audit results</a></nav>
 <main id="audit-content" role="main">
 <h1>Accessibility Audit Report</h1>
 <p style="color:#475569;font-size:13px">Document: <strong>${esc(fileName)}</strong><br>Date: ${date}<br>Checked against: WCAG 2.2 Level AA criteria (the accessibility standard referenced by ADA Title II, Section 508, and EN 301 549)<br>Methodology: multi-pass AI self-consistency review + axe-core (Deque) + IBM Equal Access automated verification when available; per-engine coverage and unresolved review findings are disclosed below. Scope note: the automated engines evaluate WCAG 2.2 rules; the AI content review scores against a WCAG 2.1 AA-era item set (the WCAG 2.2 additions are largely interaction-focused and are covered by the engines where they apply to documents).<br>Tool: AlloFlow Document Accessibility Pipeline<br>What this report is: a list of what was checked, what was changed, and what still needs a person's review. It is not a certification of WCAG conformance.</p>`;
@@ -320,7 +323,8 @@ tr { page-break-inside: avoid; }
         + ((_keptCnt || _dismissedCnt) ? ' · ' + (_keptCnt + _dismissedCnt) + ' flag' + ((_keptCnt + _dismissedCnt) === 1 ? '' : 's') + ' kept as written or dismissed' : '') + '.'
         + ' <em>Recorded as a human edit in AlloFlow, not an automated factual verification.</em>'
         + (_factChangesRpt.length ? '<div style="margin-top:4px">' + _factChangesRpt.slice(0, 25).map(function (ch) {
-            return '• <strong>Before:</strong> "' + esc(String(ch && ch.before || '').slice(0, 240)) + '" → <strong>After:</strong> "' + esc(String(ch && ch.after || '').slice(0, 240)) + '"';
+            return '• <strong>Before:</strong> "' + esc(String(ch && ch.before || '').slice(0, 240)) + '" → <strong>After:</strong> "' + esc(String(ch && ch.after || '').slice(0, 240)) + '"'
+              + (ch && ch.confirmedBy ? ' (confirmed by ' + esc(String(ch.confirmedBy).slice(0, 80)) + ')' : '');
           }).join('<br>') + (_factChangesRpt.length > 25 ? '<br>+ ' + (_factChangesRpt.length - 25) + ' more' : '') + '</div>' : '')
         + '</div>';
     }
@@ -417,7 +421,7 @@ tr { page-break-inside: avoid; }
       html += '<h2>HTML Foundations: all 18 checks</h2>'
         + '<p style="font-size:11px;color:#64748b">Presence-level HTML inventory, not a WCAG score or exported-PDF verdict. Evidence stays separate for the deterministic HTML detector, AI, axe-core, and IBM Equal Access; “Not tested” means that engine’s configured ruleset does not cover the foundation.</p>'
         + '<p style="font-size:11px;font-weight:700;color:#334155">' + esc(_sum.passed || 0) + ' passed · ' + esc(_sum.missing || 0) + ' missing · ' + esc(_sum.notApplicable || 0) + ' not applicable</p>'
-        + '<table style="table-layout:fixed;width:100%;font-size:9px"><thead><tr><th scope="col" style="width:15%">Foundation</th><th scope="col" style="width:9%">Presence</th><th scope="col" style="width:16%">HTML detector</th><th scope="col" style="width:15%">AI</th><th scope="col" style="width:15%">axe-core</th><th scope="col" style="width:15%">Equal Access</th><th scope="col" style="width:15%">Detail</th></tr></thead><tbody>';
+        + '<table style="table-layout:fixed;width:100%;font-size:9px"><caption class="sr-only">HTML accessibility foundations presence and multi-engine evidence</caption><thead><tr><th scope="col" style="width:15%">Foundation</th><th scope="col" style="width:9%">Presence</th><th scope="col" style="width:16%">HTML detector</th><th scope="col" style="width:15%">AI</th><th scope="col" style="width:15%">axe-core</th><th scope="col" style="width:15%">Equal Access</th><th scope="col" style="width:15%">Detail</th></tr></thead><tbody>';
       _foundationItems.forEach((item) => {
         const evidence = item.evidence || {};
         const presence = item.status === 'passed' ? 'Passed / detected' : item.status === 'missing' ? 'Missing' : 'Not applicable';
@@ -462,20 +466,20 @@ tr { page-break-inside: avoid; }
     const sectionLabel = isBeforeAfter ? ' (Before Remediation)' : '';
     if (issueSource.critical?.length) {
       html += `<h2>${severityBadge('critical', issueSource.critical.length)} Critical Issues${sectionLabel}</h2>
-      <table style="table-layout:fixed;width:100%"><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(issueSource.critical, 'critical')}</tbody></table>`;
+      <table style="table-layout:fixed;width:100%"><caption class="sr-only">Critical accessibility issues${sectionLabel}</caption><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(issueSource.critical, 'critical')}</tbody></table>`;
     }
     const seriousIssues = issueSource.serious || issueSource.major || [];
     if (seriousIssues.length) {
       html += `<h2>${severityBadge('serious', seriousIssues.length)} Serious Issues${sectionLabel}</h2>
-      <table style="table-layout:fixed;width:100%"><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(seriousIssues, 'serious')}</tbody></table>`;
+      <table style="table-layout:fixed;width:100%"><caption class="sr-only">Serious accessibility issues${sectionLabel}</caption><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(seriousIssues, 'serious')}</tbody></table>`;
     }
     if (issueSource.moderate?.length) {
       html += `<h2>${severityBadge('moderate', issueSource.moderate.length)} Moderate Issues${sectionLabel}</h2>
-      <table style="table-layout:fixed;width:100%"><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(issueSource.moderate, 'moderate')}</tbody></table>`;
+      <table style="table-layout:fixed;width:100%"><caption class="sr-only">Moderate accessibility issues${sectionLabel}</caption><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(issueSource.moderate, 'moderate')}</tbody></table>`;
     }
     if (issueSource.minor?.length) {
       html += `<h2>${severityBadge('minor', issueSource.minor.length)} Minor Issues${sectionLabel}</h2>
-      <table style="table-layout:fixed;width:100%"><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(issueSource.minor, 'minor')}</tbody></table>`;
+      <table style="table-layout:fixed;width:100%"><caption class="sr-only">Minor accessibility issues${sectionLabel}</caption><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Count</th></tr></thead><tbody>${issueRows(issueSource.minor, 'minor')}</tbody></table>`;
     }
     if (issueSource.passes?.length) {
       html += `<h2 style="color:#16a34a">&#10003; AI Audit — Passing Checks (${issueSource.passes.length})</h2>`;
@@ -499,7 +503,7 @@ tr { page-break-inside: avoid; }
         html += `<h3 style="color:#4f46e5;font-size:16px;margin-top:1.5rem">🤖 AI Verification — Remaining Issues (${remainingIssues.length})</h3>`;
         html += `<p style="font-size:11px;color:#6b7280;margin:4px 0 12px">AI re-audit of the remediated HTML for WCAG 2.2 AA compliance</p>`;
         if (remainingIssues.length > 0) {
-          html += `<table style="table-layout:fixed;width:100%"><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Severity</th></tr></thead><tbody>`;
+          html += `<table style="table-layout:fixed;width:100%"><caption class="sr-only">Remaining AI verification accessibility issues</caption><thead><tr><th scope="col" style="width:65%">Issue</th><th scope="col" style="width:20%;text-align:center">WCAG</th><th scope="col" style="width:15%;text-align:center">Severity</th></tr></thead><tbody>`;
           var escHtml = function(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
           remainingIssues.forEach(i => {
             let wcag = i.wcag || '';
@@ -540,7 +544,7 @@ tr { page-break-inside: avoid; }
         }
         if (axe.critical?.length || axe.serious?.length || axe.moderate?.length || axe.minor?.length) {
           html += `<h3 style="color:#dc2626;margin-top:1rem">Remaining Violations</h3>`;
-          html += `<table><thead><tr><th scope="col">Rule</th><th scope="col">Impact</th><th scope="col">Description</th><th scope="col">Elements</th></tr></thead><tbody>`;
+          html += `<table><caption class="sr-only">Remaining axe-core WCAG violations</caption><thead><tr><th scope="col">Rule</th><th scope="col">Impact</th><th scope="col">Description</th><th scope="col">Elements</th></tr></thead><tbody>`;
           [...(axe.critical || []), ...(axe.serious || []), ...(axe.moderate || []), ...(axe.minor || [])].forEach(v => {
             const impactColor = v.impact === 'critical' ? '#dc2626' : v.impact === 'serious' ? '#ea580c' : v.impact === 'moderate' ? '#d97706' : '#475569';
             html += `<tr><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px;font-family:monospace">${esc(v.id)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px;font-weight:bold;color:${impactColor}">${esc(v.impact)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(v.description)}</td><td style="padding:6px;border:1px solid #e2e8f0;text-align:center">${esc(v.nodes)}</td></tr>`;
@@ -554,7 +558,7 @@ tr { page-break-inside: avoid; }
         } else {
           html += `<h3 style="color:${_layoutRpt.status === 'failed' ? '#b91c1c' : '#166534'};font-size:14px;margin-top:1rem">Layout checks: ${_layoutRpt.status === 'failed' ? _layoutRpt.failed.length + ' of 3 failed' : 'all 3 passed'}</h3>`;
           html += `<p style="font-size:11px;color:#6b7280;margin:4px 0 8px">Measured by AlloFlow in the same rendered page, separately from axe-core and not counted in its score</p>`;
-          html += `<table><thead><tr><th scope="col">Check</th><th scope="col">WCAG</th><th scope="col">Result</th><th scope="col">What was measured</th></tr></thead><tbody>`;
+          html += `<table><caption class="sr-only">Rendered page layout accessibility checks</caption><thead><tr><th scope="col">Check</th><th scope="col">WCAG</th><th scope="col">Result</th><th scope="col">What was measured</th></tr></thead><tbody>`;
           _layoutRpt.rows.forEach(row => {
             html += `<tr><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(row.name)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:11px;color:#64748b">${esc(row.criterion)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px;font-weight:bold;color:${row.passed ? '#166534' : '#b91c1c'}">${row.passed ? 'Passed' : 'Failed'}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(row.detail)}</td></tr>`;
           });
@@ -564,7 +568,7 @@ tr { page-break-inside: avoid; }
         if (axe.passes?.length > 0) {
           html += `<details open style="margin-top:1rem"><summary style="cursor:pointer;font-weight:bold;color:#16a34a;font-size:14px">✅ axe-core: ${axe.passes.length} Accessibility Checks Passed</summary>`;
           html += `<p style="font-size:11px;color:#6b7280;margin:4px 0 8px">Complete list of WCAG rules verified as passing by the axe-core automated scanner</p>`;
-          html += `<table style="margin-top:8px"><thead><tr><th scope="col">Rule</th><th scope="col">Description</th><th scope="col">WCAG</th><th scope="col">Elements Checked</th></tr></thead><tbody>`;
+          html += `<table style="margin-top:8px"><caption class="sr-only">Passing axe-core accessibility checks</caption><thead><tr><th scope="col">Rule</th><th scope="col">Description</th><th scope="col">WCAG</th><th scope="col">Elements Checked</th></tr></thead><tbody>`;
           axe.passes.forEach(p => {
             html += `<tr><td style="padding:6px;border:1px solid #e2e8f0;font-size:11px;font-family:monospace;color:#16a34a">${esc(p.id)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(p.description)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:11px;color:#64748b">${esc(p.wcag || '—')}</td><td style="padding:6px;border:1px solid #e2e8f0;text-align:center;font-size:12px">${esc(p.nodes)}</td></tr>`;
           });
@@ -614,6 +618,7 @@ tr { page-break-inside: avoid; }
 
     html += `<h2 style="margin-top:2rem">Scoring Methodology</h2>
     <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:1rem">
+      <caption class="sr-only">Accessibility audit scoring deductions by severity</caption>
       <thead><tr style="background:#f8fafc"><th scope="col" style="padding:8px;border:1px solid #e2e8f0;text-align:left">Severity</th><th scope="col" style="padding:8px;border:1px solid #e2e8f0;text-align:center">Deduction</th><th scope="col" style="padding:8px;border:1px solid #e2e8f0;text-align:left">Examples</th></tr></thead>
       <tbody>
         <tr><td style="padding:8px;border:1px solid #e2e8f0;font-weight:bold;color:#dc2626">Critical</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:center;font-weight:bold">-${SEVERITY_WEIGHTS.critical}</td><td style="padding:8px;border:1px solid #e2e8f0">Missing lang attribute, no page title, images without alt text, no main landmark, contrast below 3:1</td></tr>
@@ -870,6 +875,326 @@ tr { page-break-inside: avoid; }
     };
   };
 
+  // Normalize optional Document Safety Hold metadata so reports never mislabel a deliberately
+  // blocked PDF as "Awaiting Tagged PDF · 0% passed · Click Tagged PDF in the action bar".
+  const _alloNormalizePdfSafetyHold = (raw) => {
+    if (!raw) return null;
+    if (typeof raw === 'string') {
+      const msg = raw.trim();
+      return msg ? { held: true, reason: msg, findings: [] } : null;
+    }
+    if (typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const held = raw.held === true || raw.blocked === true || raw.safetyHold === true
+      || (typeof raw.reason === 'string' && raw.reason.trim().length > 0)
+      || (Array.isArray(raw.findings) && raw.findings.length > 0);
+    if (!held) return null;
+    const reason = String(raw.reason || raw.message || raw.summary || 'Tagged PDF export was held by AlloFlow\'s fail-closed Document Safety gate pending human review.').trim();
+    const findings = Array.isArray(raw.findings)
+      ? raw.findings.map((f) => {
+          if (typeof f === 'string') return f.trim();
+          if (f && typeof f === 'object') {
+            const loc = f.page ? ('Page ' + f.page + ': ') : '';
+            const kind = f.kind || f.type || f.code || '';
+            const detail = f.detail || f.message || f.uri || f.url || f.value || '';
+            return (loc + (kind ? (kind + ' — ') : '') + detail).trim();
+          }
+          return '';
+        }).filter(Boolean).slice(0, 20)
+      : [];
+    return { held: true, reason, findings };
+  };
+
+  // Separate "Tagged PDF Check" summary built directly from PDF-level evidence:
+  //   1. PDF/UA machine results (veraPDF)
+  //   2. PDF structure & metadata audit (re-parsed bytes via postExportValidator)
+  //   3. PDF-vs-web text parity & ToUnicode garble check (taggedPdfInspection.textParity)
+  //   4. Rendered-page visual/layout checks: margins, smallest font, clipping, contrast (taggedPdfInspection.layout)
+  //   5. Short checklist of what only a person can judge on the exported PDF
+  // Pure and deterministic — never blends failures into a single vanity score.
+  const _alloComputeTaggedPdfCheck = (inputs) => {
+    const inp = (inputs && typeof inputs === 'object') ? inputs : {};
+    const vera = (inp.veraPdf && typeof inp.veraPdf === 'object') ? inp.veraPdf : null;
+    const pev = (inp.postExportValidator && typeof inp.postExportValidator === 'object' && !inp.postExportValidator.error) ? inp.postExportValidator : null;
+    const insp = (inp.taggedPdfInspection && typeof inp.taggedPdfInspection === 'object' && !inp.taggedPdfInspection.error) ? inp.taggedPdfInspection : null;
+    const safetyHold = _alloNormalizePdfSafetyHold(inp.pdfSafetyHold);
+    const isUa2 = Boolean(
+      inp.pdfUaPart === 2
+      || (vera && (String(vera.profile || '').toLowerCase() === 'ua2' || /PDF\/UA-2/i.test(String(vera.profileName || vera.standard || ''))))
+      || (pev && pev.uaClaim && pev.uaClaim.pdfuaPart === 2)
+    );
+    const uaLabel = isUa2 ? 'PDF/UA-2' : 'PDF/UA-1';
+    const isoLabel = isUa2 ? 'ISO 14289-2' : 'ISO 14289-1';
+
+    const humanChecklist = [
+      'Open the exported PDF with a screen reader (NVDA, JAWS, or VoiceOver) and verify reading order across columns, callouts, headers/footers, and tables.',
+      'Compare Figure and Formula alternative text against the rendered PDF pages to confirm every visual detail is described accurately.',
+      'Skim rendered pages visually for awkward page breaks, split tables, overlapping graphics, or cramped spacing.',
+      'For interactive forms or non-English/RTL scripts, test keyboard Tab order, spoken field tooltips, and glyph shaping directly in a PDF viewer.',
+    ];
+
+    const hasAnyPdfEvidence = !!(vera || pev || insp);
+    if (safetyHold && !hasAnyPdfEvidence) {
+      return {
+        state: 'held',
+        overall: 'held',
+        headline: 'Tagged PDF held by Document Safety gate',
+        uaLabel,
+        isoLabel,
+        safetyHold,
+        checks: [{
+          id: 'safety-hold',
+          group: 'Document Safety',
+          label: 'PDF release gate',
+          status: 'held',
+          measured: 'Held before export',
+          detail: safetyHold.reason,
+        }],
+        summary: { pass: 0, warn: 1, fail: 0, notRun: 0, held: 1 },
+        humanChecklist,
+      };
+    }
+
+    if (!hasAnyPdfEvidence) {
+      return {
+        state: 'missing',
+        overall: 'not-run',
+        headline: 'Tagged PDF checks not run',
+        uaLabel,
+        isoLabel,
+        safetyHold: null,
+        checks: [],
+        summary: { pass: 0, warn: 0, fail: 0, notRun: 1, held: 0 },
+        humanChecklist,
+      };
+    }
+
+    const checks = [];
+    const add = (id, group, label, status, measured, detail) => {
+      checks.push({ id, group, label, status, measured: String(measured || ''), detail: String(detail || '') });
+    };
+    const _ptIn = (pt) => Number.isFinite(pt) ? (pt.toFixed(1) + ' pt (' + (pt / 72).toFixed(2) + ' in)') : 'n/a';
+
+    // 1. PDF/UA machine results (veraPDF)
+    if (vera) {
+      if (vera.error) {
+        add('verapdf', 'PDF/UA Machine Validation', 'veraPDF (' + uaLabel + ' / ' + isoLabel + ')', 'warn', 'Error', 'Validation did not complete: ' + String(vera.error));
+      } else if (vera.compliant === true) {
+        const pc = Number.isSafeInteger(vera.passedChecks) ? vera.passedChecks.toLocaleString() + ' checks passed, 0 failed' : '0 failed rules';
+        add('verapdf', 'PDF/UA Machine Validation', 'veraPDF (' + uaLabel + ' / ' + isoLabel + ')', 'pass', pc, 'Independent ISO validator reported zero automated rule failures.');
+      } else if (vera.compliant === false) {
+        const frCnt = (Array.isArray(vera.failedRules) && vera.failedRules.length) || (Number.isSafeInteger(vera.failedRuleCount) ? vera.failedRuleCount : 0);
+        const fcCnt = Number.isSafeInteger(vera.failedChecks) ? vera.failedChecks : frCnt;
+        add('verapdf', 'PDF/UA Machine Validation', 'veraPDF (' + uaLabel + ' / ' + isoLabel + ')', 'fail',
+          fcCnt.toLocaleString() + ' failed check(s)' + (frCnt ? (' across ' + frCnt + ' rule(s)') : ''),
+          'Resolve failing ISO rules in the PDF/UA Validation section below.');
+      } else {
+        add('verapdf', 'PDF/UA Machine Validation', 'veraPDF (' + uaLabel + ' / ' + isoLabel + ')', 'not-run', 'Not run', 'Run veraPDF against the exported PDF bytes.');
+      }
+    } else {
+      add('verapdf', 'PDF/UA Machine Validation', 'veraPDF (' + uaLabel + ' / ' + isoLabel + ')', 'not-run', 'Not run', 'Run independent veraPDF validation on the exported PDF bytes.');
+    }
+
+    // 2. PDF structure & metadata audit (re-parsed bytes)
+    if (pev) {
+      const cc = pev.catalogChecks || {};
+      const st = pev.structureTally || {};
+      const cells = pev.cellChecks || {};
+      const pevChecks = Array.isArray(pev.checks) ? pev.checks : [];
+      const findRule = (pat) => pevChecks.find((c) => c && pat.test(String(c.rule || '')));
+      const byRole = (st && st.byRole && typeof st.byRole === 'object') ? st.byRole : {};
+      const headingCount = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H'].reduce((s, k) => s + (Number(byRole[k]) || 0), 0);
+      const headingRule = findRule(/At least one heading present/i);
+      const outlineRule = findRule(/Document outline \(bookmarks\) present/i);
+
+      add('pdf-lang', 'PDF Structure Audit', 'Document language (/Lang)', cc.lang ? 'pass' : 'fail',
+        cc.lang ? String(cc.lang) : 'Missing',
+        cc.lang ? 'Primary PDF catalog /Lang is declared for screen-reader voice selection.' : 'PDF catalog is missing /Lang.');
+
+      const _decodeXmlEntities = (raw) => String(raw == null ? '' : raw).replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/gi, (m, hex, dec, named) => {
+        if (hex) { const cp = parseInt(hex, 16); return (cp > 0 && cp <= 0x10FFFF) ? String.fromCodePoint(cp) : m; }
+        if (dec) { const cp = parseInt(dec, 10); return (cp > 0 && cp <= 0x10FFFF) ? String.fromCodePoint(cp) : m; }
+        switch (String(named || '').toLowerCase()) {
+          case 'amp': return '&';
+          case 'lt': return '<';
+          case 'gt': return '>';
+          case 'quot': return '"';
+          case 'apos': return "'";
+          default: return m;
+        }
+      });
+      const _rawPdfTitle = cc.docTitle ? String(cc.docTitle) : (cc.xmpDcTitle ? _decodeXmlEntities(cc.xmpDcTitle) : '');
+      const hasTitle = Boolean(_rawPdfTitle);
+      const hasDisp = String(cc.displayDocTitle || '') === 'true';
+      add('pdf-title', 'PDF Structure Audit', 'Document title & DisplayDocTitle',
+        (hasTitle && hasDisp) ? 'pass' : (hasTitle ? 'warn' : 'fail'),
+        hasTitle ? (_rawPdfTitle.slice(0, 70) + (hasDisp ? ' (DisplayDocTitle=true)' : ' (DisplayDocTitle missing)')) : 'Missing',
+        hasTitle && hasDisp ? 'Title metadata and ViewerPreferences /DisplayDocTitle are set.' : 'Set both document title metadata and /DisplayDocTitle=true.');
+
+      const headingsOk = headingCount > 0 || (headingRule && headingRule.status === 'pass');
+      add('pdf-headings', 'PDF Structure Audit', 'Headings in PDF tag tree',
+        headingsOk ? 'pass' : 'fail',
+        headingCount > 0 ? (headingCount + ' heading tag(s)') : (headingsOk ? 'None on printed page (N/A)' : '0 heading tags'),
+        headingCount > 0
+          ? (['H1', 'H2', 'H3', 'H4', 'H5', 'H6'].filter((k) => Number(byRole[k]) > 0).map((k) => k + ':' + byRole[k]).join(', ') || 'Heading tags present in StructTreeRoot.')
+          : (headingsOk ? String((headingRule && headingRule.detail) || 'Printed source has no headings; document title stands in.') : 'No H1-H6 heading tags found in PDF StructTreeRoot.'));
+
+      const figCnt = Number(cells.figureCount) || 0;
+      const figAlt = Number(cells.figuresWithAlt) || 0;
+      const formCnt = Number(cells.formulaCount) || 0;
+      const formAlt = Number(cells.formulasWithAlt) || 0;
+      const altMissing = (figCnt - figAlt) + (formCnt - formAlt);
+      add('pdf-alt', 'PDF Structure Audit', 'Alternative text (/Alt on Figures & Formulas)',
+        altMissing === 0 ? 'pass' : 'fail',
+        (figCnt + formCnt === 0) ? '0 Figures/Formulas' : (figAlt + '/' + figCnt + ' Figures' + (formCnt ? (', ' + formAlt + '/' + formCnt + ' Formulas') : '')),
+        altMissing === 0 ? 'Every tagged Figure/Formula carries alternative text in the PDF structure tree.' : (altMissing + ' Figure/Formula tag(s) lack /Alt or /ActualText.'));
+
+      const thCnt = Number(cells.thCount) || 0;
+      const thScoped = Number(cells.thWithScope) || 0;
+      add('pdf-tables', 'PDF Structure Audit', 'Table headers (TH /Scope)',
+        thCnt === 0 || thScoped === thCnt ? 'pass' : 'fail',
+        thCnt === 0 ? '0 TH cells' : (thScoped + '/' + thCnt + ' TH with /Scope'),
+        thCnt === 0 ? 'No table header cells present in this PDF.' : (thScoped === thCnt ? 'All PDF table header cells declare /Scope.' : ((thCnt - thScoped) + ' TH cell(s) are missing /Scope.')));
+
+      const outlineOk = Boolean(cc.hasOutline) || (outlineRule && outlineRule.status === 'pass');
+      add('pdf-bookmarks', 'PDF Structure Audit', 'Bookmarks (/Outlines)',
+        outlineOk ? 'pass' : 'warn',
+        cc.hasOutline ? 'Present' : (outlineOk ? 'Not applicable (no headings)' : 'Missing'),
+        cc.hasOutline ? 'PDF document outline (bookmarks) is embedded for navigation.' : (outlineOk ? String((outlineRule && outlineRule.detail) || 'No printed headings to list.') : 'Add PDF bookmarks so keyboard and screen-reader users can jump across sections.'));
+
+      const fontsTot = Number(cc.fontsTotal) || 0;
+      const fontsEmb = Number(cc.fontsEmbedded) || 0;
+      const orphans = Number(st.orphanedLeafCount) || 0;
+      const pevFails = Number(pev.summary && pev.summary.fail) || 0;
+      add('pdf-bytes-integrity', 'PDF Structure Audit', 'Embedded fonts & tag-tree linkage',
+        (fontsTot === fontsEmb && orphans === 0 && pevFails === 0) ? 'pass' : 'fail',
+        fontsEmb + '/' + fontsTot + ' fonts embedded · ' + orphans + ' orphaned leaves',
+        pevFails === 0 ? 'All re-parsed byte-level PDF structure rules passed (' + (pev.pageCount || 0) + ' page(s)).' : (pevFails + ' re-parsed PDF structure check(s) failed — see Independent Self-Check below.'));
+    } else {
+      add('pdf-structure', 'PDF Structure Audit', 'PDF structure tree, alt text, tables, bookmarks', 'not-run', 'Not run', 'Supply exported tagged PDF bytes to inspect StructTreeRoot, metadata, and bookmarks.');
+    }
+
+    // 3. Text comparison against the web version
+    const tp = insp && insp.textParity && typeof insp.textParity === 'object' ? insp.textParity : null;
+    if (tp && Number.isFinite(tp.matchPct)) {
+      const garbled = Number(tp.garbledCharCount) || 0;
+      // When text extraction was capped to a page subset on a very long PDF (tp.sampled === true)
+      // and zero garbled/PUA glyphs appeared, comparing subset PDF words against full HTML words
+      // cannot reach 100% — report as a warning instead of a false red failure.
+      const status = garbled > 3
+        ? 'fail'
+        : (tp.sampled === true
+          ? ((tp.matchPct < 98 || garbled > 0) ? 'warn' : 'pass')
+          : (tp.matchPct < 94 ? 'fail' : ((tp.matchPct < 98 || garbled > 0) ? 'warn' : 'pass')));
+      const sampleMiss = Array.isArray(tp.missingSample) && tp.missingSample.length
+        ? (' Sample missing: ' + tp.missingSample.slice(0, 8).join(', ') + '.')
+        : '';
+      const garbleNote = garbled > 0
+        ? (' Detected ' + garbled + ' replacement/PUA glyph(s) — check font ToUnicode mapping.')
+        : ' Zero replacement/PUA garbled glyphs detected.';
+      const detailText = status === 'pass'
+        ? 'PDF text layer matches the accessible web version.'
+        : (tp.sampled === true && garbled === 0
+          ? 'Text parity compared a sampled page subset of this long PDF against the full accessible HTML word count; verify full-document coverage via the paired web HTML or human spot-check.'
+          : ('Exported PDF text diverges from the accessible web version.' + sampleMiss));
+      add('pdf-text-parity', 'PDF vs. Web Text Parity', 'Extracted PDF text matches accessible HTML',
+        status,
+        tp.matchPct.toFixed(1) + '% (' + (tp.matchedWebWords || 0).toLocaleString() + '/' + (tp.webWordCount || 0).toLocaleString() + ' web words)' + (tp.sampled ? ' [sampled]' : ''),
+        detailText + garbleNote);
+    } else {
+      add('pdf-text-parity', 'PDF vs. Web Text Parity', 'Extracted PDF text matches accessible HTML', 'not-run', 'Not run', 'Requires both the exported PDF bytes and the accessible web HTML.');
+    }
+
+    // 4. Rendered-page checks: margins, smallest font, clipping, contrast
+    const lay = insp && insp.layout && typeof insp.layout === 'object' ? insp.layout : null;
+    if (lay && Number(lay.pagesChecked) > 0) {
+      const m = lay.margins || {};
+      if (Number.isFinite(m.minMarginPt)) {
+        const mStatus = m.minMarginPt < 18 ? 'fail' : (m.minMarginPt < 27 ? 'warn' : 'pass');
+        const sides = [
+          Number.isFinite(m.leftPt) ? ('L ' + m.leftPt.toFixed(1) + 'pt') : null,
+          Number.isFinite(m.rightPt) ? ('R ' + m.rightPt.toFixed(1) + 'pt') : null,
+          Number.isFinite(m.topPt) ? ('T ' + m.topPt.toFixed(1) + 'pt') : null,
+          Number.isFinite(m.bottomPt) ? ('B ' + m.bottomPt.toFixed(1) + 'pt') : null,
+        ].filter(Boolean).join(', ');
+        add('pdf-margins', 'Rendered-Page Layout', 'Page margins (edge clearance)',
+          mStatus,
+          'Min ' + _ptIn(m.minMarginPt) + (m.worstPage ? (' on p. ' + m.worstPage) : ''),
+          (mStatus === 'fail'
+            ? 'Text prints within 0.25 in (< 18 pt) of the paper edge (' + sides + '). Re-export with >= 0.5 in @page margins.'
+            : (mStatus === 'warn'
+              ? 'Margins are tight (0.25-0.37 in; ' + sides + '). Recommended minimum is 0.5 in (36 pt).'
+              : 'Comfortable margin clearance across ' + lay.pagesChecked + ' checked page(s) (' + sides + ').')));
+      } else {
+        add('pdf-margins', 'Rendered-Page Layout', 'Page margins (edge clearance)', 'warn', 'No visible text runs measured', 'Checked ' + lay.pagesChecked + ' page(s) but found no measurable text bounding boxes.');
+      }
+
+      const fnt = lay.fontSize || {};
+      if (Number.isFinite(fnt.minReadablePt)) {
+        const fStatus = fnt.minReadablePt < 6.5 ? 'fail' : (fnt.minReadablePt < 8.5 ? 'warn' : 'pass');
+        add('pdf-min-font', 'Rendered-Page Layout', 'Smallest readable font size',
+          fStatus,
+          fnt.minReadablePt.toFixed(1) + ' pt' + (fnt.worstPage ? (' on p. ' + fnt.worstPage) : '') + (Number.isFinite(fnt.medianPt) ? (' · median ' + fnt.medianPt.toFixed(1) + ' pt') : ''),
+          fStatus === 'fail'
+            ? 'Text smaller than 6.5 pt is difficult for low-vision and mobile readers. On dense multi-column tables or full-year calendars, fixed Letter paper cannot enlarge font size without splitting or clipping columns — offer the paired responsive HTML version for 200–400% zoom.'
+            : (fStatus === 'warn'
+              ? 'Some text falls between 6.5 pt and 8.5 pt (e.g., footnotes or dense tables); verify legibility.'
+              : 'All measured text runs are >= 8.5 pt across ' + lay.pagesChecked + ' page(s).'));
+      } else {
+        add('pdf-min-font', 'Rendered-Page Layout', 'Smallest readable font size', 'not-run', 'Not measured', 'No font size measurements available.');
+      }
+
+      const cl = lay.clipping || {};
+      const clipCnt = Number(cl.clippedItemCount) || 0;
+      const clipPages = Array.isArray(cl.clippedPages) ? cl.clippedPages : [];
+      add('pdf-clipping', 'Rendered-Page Layout', 'Page-edge clipping / text overflow',
+        clipCnt === 0 ? 'pass' : 'fail',
+        clipCnt === 0 ? ('0 clipped text runs (' + lay.pagesChecked + ' page(s))') : (clipCnt + ' clipped run(s)' + (clipPages.length ? (' on p. ' + clipPages.slice(0, 8).join(', ')) : '')),
+        clipCnt === 0 ? 'All measured text bounding boxes fit inside page CropBox/MediaBox bounds.' : 'Text extends past the page boundary and may be cut off visually or in print.');
+
+      const ct = lay.contrast || null;
+      if (ct && Number(ct.boxesChecked) > 0 && Number.isFinite(ct.minContrastRatio)) {
+        const lowCnt = Number(ct.lowContrastBoxCount) || 0;
+        const cStatus = lowCnt === 0 ? 'pass' : (ct.minContrastRatio < 3.0 ? 'fail' : 'warn');
+        const worstNote = ct.worstSample && ct.worstSample.page
+          ? (' Worst sample on p. ' + ct.worstSample.page + ' (' + ct.minContrastRatio.toFixed(1) + ':1' + (ct.worstSample.snippet ? (': "' + String(ct.worstSample.snippet).slice(0, 40) + '"') : '') + ').')
+          : '';
+        add('pdf-contrast', 'Rendered-Page Layout', 'Rendered page contrast (pixel sample)',
+          cStatus,
+          'Min ' + ct.minContrastRatio.toFixed(1) + ':1 · ' + lowCnt + ' low-contrast box(es) (' + ct.boxesChecked + ' sampled across ' + (ct.pagesSampled || 0) + ' pp.)',
+          cStatus === 'pass'
+            ? 'Sampled rendered text boxes met WCAG AA contrast thresholds against their rendered page background.'
+            : 'Low-contrast rendered text detected on the exported PDF.' + worstNote);
+      } else {
+        add('pdf-contrast', 'Rendered-Page Layout', 'Rendered page contrast (pixel sample)', 'not-run', 'Not run', 'Render pages to canvas to measure exported PDF ink-to-background contrast.');
+      }
+    } else {
+      add('pdf-rendered-layout', 'Rendered-Page Layout', 'Margins, smallest font, clipping & rendered contrast', 'not-run', 'Not run', 'Requires pdf.js page inspection of the exported PDF bytes.');
+    }
+
+    const pass = checks.filter((c) => c.status === 'pass').length;
+    const warn = checks.filter((c) => c.status === 'warn').length;
+    const fail = checks.filter((c) => c.status === 'fail').length;
+    const notRun = checks.filter((c) => c.status === 'not-run').length;
+    const overall = fail > 0 ? 'fail' : (warn > 0 ? 'warn' : (pass > 0 ? 'pass' : 'not-run'));
+    const headline = overall === 'fail'
+      ? 'Tagged PDF checks found failures'
+      : (overall === 'warn'
+        ? 'Tagged PDF checks found warnings'
+        : (overall === 'pass' ? 'No automated tagged-PDF failures found' : 'Tagged PDF checks not run'));
+
+    return {
+      state: 'checked',
+      overall,
+      headline,
+      uaLabel,
+      isoLabel,
+      safetyHold: null,
+      checks,
+      summary: { pass, warn, fail, notRun, held: 0 },
+      humanChecklist,
+    };
+  };
+
   // Returns: complete HTML string ready for download as .html.
   const generateAccessibilityReportHtml = (fixResult, auditResult, pdfUa1Checks, opts) => {
     opts = opts || {};
@@ -878,6 +1203,9 @@ tr { page-break-inside: avoid; }
     const date = opts.generatedDate || new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     const ar = auditResult || {};
     const fr = fixResult || {};
+    const _pdfSafetyHold = _alloNormalizePdfSafetyHold(
+      (opts && opts.pdfSafetyHold) || fr.pdfSafetyHold || (fr.heldTaggedPdf && fr.heldTaggedPdf.safetyHold ? fr.heldTaggedPdf : null)
+    );
     const _derivedAccessibilityVerification = _alloDeriveVerificationState({
       ai: fr.verificationAudit || fr.aiAudit,
       aiVerificationIncomplete: !!fr._aiVerificationIncomplete,
@@ -917,13 +1245,14 @@ tr { page-break-inside: avoid; }
     // says "Conformant": automated checks cannot establish WCAG or PDF/UA conformance.
     const _HEADLINE_LABELS = {
       none: 'Awaiting Tagged PDF',
+      held: 'Tagged PDF held by Document Safety gate',
       pass: 'No automated failures found',
       partial: 'Some automated checks failed',
       fail: 'Automated checks failed',
     };
-    let _headlineTier = !hasChecks ? 'none' : (checkSum.fail === 0 ? 'pass' : (checkSum.fail <= 2 ? 'partial' : 'fail'));
+    let _headlineTier = !hasChecks ? (_pdfSafetyHold ? 'held' : 'none') : (checkSum.fail === 0 ? 'pass' : (checkSum.fail <= 2 ? 'partial' : 'fail'));
     let conformanceColor = !hasChecks
-      ? '#64748b'
+      ? (_pdfSafetyHold ? '#b45309' : '#64748b')
       : (checkSum.fail === 0 ? '#16a34a' : (checkSum.fail <= 2 ? '#d97706' : '#dc2626'));
     let conformanceLabel = _HEADLINE_LABELS[_headlineTier];
     // BYTE-VALIDATOR FLOOR (audit #18, 2026-06-15): the headline above is the IN-MEMORY HTML self-
@@ -974,6 +1303,7 @@ tr { page-break-inside: avoid; }
       <h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Score Stability (cross-pass)</h2>
       <p style="font-size:13px;color:#475569;margin:0 0 12px">Source document scored across <strong>${ar.auditorCount} passes of a single AI model</strong> — self-consistency, not independent reviewers. Higher agreement means more <em>stable</em> (repeatable) scoring, not more <em>valid</em> scoring.</p>
       <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px">
+        <caption class="sr-only">Cross-pass AI score stability metrics</caption>
         <thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Metric</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Value</th></tr></thead>
         <tbody>
           <tr><td style="padding:6px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600">Standard Deviation (across passes)</td><td style="padding:6px 10px;border:1px solid #e2e8f0">${ar.scoreSD ?? 'n/a'}</td></tr>
@@ -1040,8 +1370,11 @@ tr { page-break-inside: avoid; }
     // content audit above. Absent = the user didn't run it (which does NOT imply conformance). (_vera
     // is set in the conformance-floor block above.)
     const _veraBlock = (() => {
-      const _h = '<h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">PDF/UA Validation <span style="font-size:12px;font-weight:600;color:#64748b">(independent · veraPDF / ' + _isoStd + ')</span></h2>';
+      const _h = '<h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">PDF/UA Validation <span style="font-size:12px;font-weight:600;color:#64748b">' + (_pdfSafetyHold && !_vera ? '(held by Document Safety gate)' : '(independent · veraPDF / ' + _isoStd + ')') + '</span></h2>';
       if (!_vera) {
+        if (_pdfSafetyHold) {
+          return _h + '<p style="font-size:13px;color:#475569;margin:0 0 8px">No tagged PDF was released because AlloFlow\'s fail-closed Document Safety gate held PDF export (' + _esc(_pdfSafetyHold.reason) + '). The content audit above covers the accessible web HTML only and does not constitute an ' + _isoStd + ' conformance verdict.</p>';
+        }
         return _h + '<p style="font-size:13px;color:#475569;margin:0 0 8px">No independent veraPDF validation was run on this export. The content audit and self-checks above do NOT constitute an ' + _isoStd + ' conformance verdict. Run "Independently validate with veraPDF" in AlloFlow, or validate in <a href="https://verapdf.org/">veraPDF</a> / PAC 2024, before claiming conformance.</p>';
       }
       if (_vera.error) {
@@ -1061,7 +1394,7 @@ tr { page-break-inside: avoid; }
       return _h +
         '<p style="font-size:12px;color:#475569;margin:0 0 10px;font-style:italic">Result on the exported bytes from the open-source reference validator (veraPDF). It covers the machine-checkable ' + _pdfUaLabel + ' rules only; some PDF/UA requirements (alt-text quality, reading order, meaningful tags) can only be checked by a person. Independent of the content audit above — a high content score does not imply PDF/UA conformance. Not a certification of conformance.</p>' +
         '<div style="margin:0 0 12px;padding:10px 16px;background:' + _bg + ';border:1px solid ' + _color + ';border-radius:6px;display:inline-block"><strong style="color:' + _color + ';font-size:14px">' + _label + '</strong></div>' +
-        (_rows ? '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px"><thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Clause</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Rule / Message</th></tr></thead><tbody>' + _rows + '</tbody></table>' : '');
+        (_rows ? '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px"><caption class="sr-only">Failed veraPDF ' + _esc(_pdfUaLabel) + ' validation rules</caption><thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Clause</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Rule / Message</th></tr></thead><tbody>' + _rows + '</tbody></table>' : '');
     })();
 
     // Issue resolution block
@@ -1099,6 +1432,7 @@ tr { page-break-inside: avoid; }
       return `
         <h3 style="font-size:14px;margin:20px 0 8px;color:#1e293b">${_esc(cat)}</h3>
         <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <caption class="sr-only">${_esc(cat)} accessibility self-check rules</caption>
           <thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:8px;border:1px solid #cbd5e1;width:35%">Rule</th><th scope="col" style="text-align:left;padding:8px;border:1px solid #cbd5e1;width:15%">Status</th><th scope="col" style="text-align:left;padding:8px;border:1px solid #cbd5e1">Details</th></tr></thead>
           <tbody>
             ${items.map(c => `<tr><td style="padding:8px;border:1px solid #e2e8f0;font-weight:600">${_esc(c.rule)}</td><td style="padding:8px;border:1px solid #e2e8f0">${_statusBadge(c.status)}</td><td style="padding:8px;border:1px solid #e2e8f0;color:#475569">${_esc(c.message || c.detail || '')}</td></tr>`).join('')}
@@ -1123,6 +1457,7 @@ tr { page-break-inside: avoid; }
   table { max-width: 100%; overflow-wrap: anywhere; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #1e3a5f; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-weight: 700; text-decoration: none; z-index: 100; }
   .skip-link:focus { left: 12px; top: 12px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   h1 { font-size: 26px; margin: 0 0 4px; color: #0f172a; }
   h2 { font-size: 18px; margin-top: 28px; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
   .header { border-bottom: 3px solid #2563eb; padding-bottom: 16px; margin-bottom: 24px; }
@@ -1153,7 +1488,7 @@ tr { page-break-inside: avoid; }
 </style>
 </head>
 <body>
-<a href="#a11y-report-main" class="skip-link">Skip to report content</a>
+<nav class="skip-nav" aria-label="Skip link"><a href="#a11y-report-main" class="skip-link">Skip to report content</a></nav>
 <main id="a11y-report-main" role="main">
   <header class="header">
     <h1>♿ Accessibility Check Report</h1>
@@ -1163,11 +1498,14 @@ tr { page-break-inside: avoid; }
     <div class="meta"><strong>Specification:</strong> ${_esc((pdfUa1Checks && (pdfUa1Checks.spec || pdfUa1Checks.standard)) || (_pdfUaLabel + ' (' + _isoStd + ') — self-check'))} · WCAG 2.2 AA</div>
   </header>
 
-  <div class="summary-card">
+  <div class="summary-card"${_headlineTier === 'held' ? ' style="background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border-color:#f59e0b"' : ''}>
     <div class="summary-row">
       <div>
         <div class="headline" style="color:${conformanceColor}">${conformanceLabel}</div>
         <div class="headline-sub">${(() => {
+          if (_headlineTier === 'held' && _pdfSafetyHold) {
+            return 'Accessible web HTML verified · tagged PDF withheld pending safety review · automated checks cannot confirm conformance';
+          }
           const hasVeraTotals = !!(_vera && Number.isSafeInteger(_vera.passedChecks) && Number.isSafeInteger(_vera.failedChecks) && (_vera.passedChecks + _vera.failedChecks) > 0);
           if (hasVeraTotals) {
             const failRulesCnt = Number.isSafeInteger(_vera.failedRuleCount) ? _vera.failedRuleCount : checkSum.fail;
@@ -1177,7 +1515,9 @@ tr { page-break-inside: avoid; }
         })()}</div>
       </div>
       <div style="flex:1;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-        <span class="stat-pill" style="background:#dcfce7;color:#166534">✓ ${(_vera && Number.isSafeInteger(_vera.passedChecks) && _vera.passedChecks > 0) ? (_vera.passedChecks.toLocaleString() + ' Checks Passed') : (checkSum.pass + ' Passed')}</span>
+        ${_headlineTier === 'held' && _pdfSafetyHold
+          ? '<span class="stat-pill" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b">⚠ PDF Held (Document Safety)</span>'
+          : `<span class="stat-pill" style="background:#dcfce7;color:#166534">✓ ${(_vera && Number.isSafeInteger(_vera.passedChecks) && _vera.passedChecks > 0) ? (_vera.passedChecks.toLocaleString() + ' Checks Passed') : (checkSum.pass + ' Passed')}</span>`}
         ${checkSum.fail > 0 ? `<span class="stat-pill" style="background:#fee2e2;color:#991b1b">✕ ${checkSum.fail} Failed</span>` : ''}
         ${checkSum.warn > 0 ? `<span class="stat-pill" style="background:#fef3c7;color:#92400e">⚠ ${checkSum.warn} Warnings</span>` : ''}
         ${checkSum.manual > 0 ? `<span class="stat-pill" style="background:#ede9fe;color:#5b21b6">👁 ${checkSum.manual} Manual Check</span>` : ''}
@@ -1381,6 +1721,7 @@ tr { page-break-inside: avoid; }
 
     const fixTableHtml = fixRows.length
       ? '<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px">'
+        + '<caption class="sr-only">Summary of accessibility barriers fixed and reader impact</caption>'
         + '<thead><tr style="background:#f1f5f9">'
         + '<th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;width:22%">Accessibility Area</th>'
         + '<th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;width:43%">What Was Fixed in This Document</th>'
@@ -1415,7 +1756,7 @@ tr { page-break-inside: avoid; }
     fr.integrityCoverage,
     opts.postExportValidator && opts.postExportValidator.summary,
     (fr.secondEngineAudit && typeof fr.secondEngineAudit.score === 'number' ? fr.secondEngineAudit.score : undefined),
-    { rtlSourceText: [fr.sourceText, fr.finalText, fr.accessibleHtml].filter((v) => typeof v === 'string' && v).join('\n'), rtlHtml: (typeof fr.accessibleHtml === 'string' ? fr.accessibleHtml : ''), aiVisualQa: (fr.aiVisualQa && typeof fr.aiVisualQa === 'object' ? fr.aiVisualQa : (opts && opts.aiVisualQa && typeof opts.aiVisualQa === 'object' ? opts.aiVisualQa : null)), integrityWarning: fr.integrityWarning, fidelityNotes: fr.fidelityNotes, axeIncomplete: ((fr.axeAudit || {}).totalIncomplete || 0), verificationCoverage: _accessibilityVerificationCoverage, verificationState: _accessibilityVerificationState, verificationReasons: _accessibilityVerification.reasons, requiresManualReview: _accessibilityRequiresReview, secondEngineAudit: fr.secondEngineAudit }
+    { rtlSourceText: [fr.sourceText, fr.finalText, fr.accessibleHtml].filter((v) => typeof v === 'string' && v).join('\n'), rtlHtml: (typeof fr.accessibleHtml === 'string' ? fr.accessibleHtml : ''), aiVisualQa: (fr.aiVisualQa && typeof fr.aiVisualQa === 'object' ? fr.aiVisualQa : (opts && opts.aiVisualQa && typeof opts.aiVisualQa === 'object' ? opts.aiVisualQa : null)), integrityWarning: fr.integrityWarning, fidelityNotes: fr.fidelityNotes, axeIncomplete: ((fr.axeAudit || {}).totalIncomplete || 0), verificationCoverage: _accessibilityVerificationCoverage, verificationState: _accessibilityVerificationState, verificationReasons: _accessibilityVerification.reasons, requiresManualReview: _accessibilityRequiresReview, secondEngineAudit: fr.secondEngineAudit, pdfUaPart: _isUa2 ? 2 : 1 }
   )}
 
   ${(() => {
@@ -1432,9 +1773,21 @@ tr { page-break-inside: avoid; }
         + (_other ? ' · ' + _other + ' flag' + (_other === 1 ? '' : 's') + ' kept as written or dismissed' : '') + '.'
         + ' <em>Recorded as a human edit in AlloFlow, not an automated factual verification.</em>'
         + (_fcList.length ? '<ul style="margin:8px 0 0 18px;padding:0;font-size:12px">' + _fcList.slice(0, 25).map((ch) =>
-          '<li><strong>Before:</strong> "' + _esc(String(ch && ch.before || '').slice(0, 240)) + '" &rarr; <strong>After:</strong> "' + _esc(String(ch && ch.after || '').slice(0, 240)) + '"</li>'
+          '<li><strong>Before:</strong> "' + _esc(String(ch && ch.before || '').slice(0, 240)) + '" &rarr; <strong>After:</strong> "' + _esc(String(ch && ch.after || '').slice(0, 240)) + '"'
+          + (ch && ch.confirmedBy ? ' (confirmed by ' + _esc(String(ch.confirmedBy).slice(0, 80)) + ')' : '') + '</li>'
         ).join('') + (_fcList.length > 25 ? '<li>+ ' + (_fcList.length - 25) + ' more</li>' : '') + '</ul>' : '')
         + '</div>';
+    }
+    const _lkList = (fr.contentCoverage && Array.isArray(fr.contentCoverage.lookalikeCorrections)) ? fr.contentCoverage.lookalikeCorrections : [];
+    if (_lkList.length) {
+      out += '<h2 style="font-size:18px;margin-top:28px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Look-alike characters corrected automatically</h2>'
+        + '<div style="margin:10px 0;padding:12px 16px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:13px;color:#78350f">'
+        + '<strong>' + _lkList.length + ' word' + (_lkList.length === 1 ? '' : 's') + ' corrected automatically, not confirmed by a person.</strong>'
+        + ' The original\'s text layer has a look-alike character (for example a lowercase l for a capital I or the digit 1) where the print shows the right one, so a screen reader reading the original says the wrong word. Check each against the printed page.'
+        + '<ul style="margin:8px 0 0 18px;padding:0;font-size:12px">' + _lkList.slice(0, 10).map((c) =>
+          '<li><strong>Original text layer:</strong> "' + _esc(String(c && c.before || '').slice(0, 80)) + '" &rarr; <strong>Accessible version:</strong> "' + _esc(String(c && c.after || '').slice(0, 80)) + '"'
+          + (c && c.rule ? ' (' + _esc(String(c.rule).slice(0, 80)) + ')' : '') + '</li>'
+        ).join('') + '</ul></div>';
     }
     if (_so && _so.reviewedAt) {
       const _who = _so.reviewerName ? ' (' + _esc(String(_so.reviewerName).slice(0, 80)) + ')' : '';
@@ -1449,6 +1802,70 @@ tr { page-break-inside: avoid; }
         + '</div>';
     }
     return out;
+  })()}
+
+  ${(() => {
+    // Separate "Tagged PDF Check" panel built directly from the exported PDF itself (distinct from the
+    // HTML Content Audit Score above): veraPDF results, PDF structure audit, PDF-vs-web text parity,
+    // rendered-page layout checks (margins, smallest font, clipping, contrast), and human checklist.
+    const tpc = _alloComputeTaggedPdfCheck({
+      veraPdf: _vera,
+      postExportValidator: opts && opts.postExportValidator,
+      taggedPdfInspection: (opts && opts.taggedPdfInspection) || fr.taggedPdfInspection || null,
+      pdfSafetyHold: _pdfSafetyHold,
+      accessibleHtml: fr.accessibleHtml,
+      pdfUaPart: _isUa2 ? 2 : 1,
+    });
+    if (tpc.state === 'missing') return '';
+    const stMap = {
+      pass: { color: '#166534', bg: '#dcfce7', border: '#86efac', label: 'Passed' },
+      warn: { color: '#92400e', bg: '#fef3c7', border: '#fcd34d', label: 'Warning' },
+      fail: { color: '#991b1b', bg: '#fee2e2', border: '#fca5a5', label: 'Failed' },
+      held: { color: '#92400e', bg: '#fef3c7', border: '#f59e0b', label: 'Held' },
+      'not-run': { color: '#475569', bg: '#f1f5f9', border: '#cbd5e1', label: 'Not Run' },
+    };
+    const ov = stMap[tpc.overall] || stMap['not-run'];
+    const badgeHtml = (st) => {
+      const m = stMap[st] || stMap['not-run'];
+      return '<span style="display:inline-block;padding:2px 9px;background:' + m.bg + ';color:' + m.color + ';border:1px solid ' + m.border + ';border-radius:9999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap">' + m.label + '</span>';
+    };
+    const rowsHtml = tpc.checks.map((ch) =>
+      '<tr>'
+      + '<th scope="row" style="text-align:left;padding:7px 10px;border:1px solid #e2e8f0;background:#f8fafc;vertical-align:top;width:28%"><div style="font-size:10px;text-transform:uppercase;letter-spacing:0.04em;color:#64748b;font-weight:700">' + _esc(ch.group) + '</div><div style="font-weight:700;color:#0f172a">' + _esc(ch.label) + '</div></th>'
+      + '<td style="padding:7px 10px;border:1px solid #e2e8f0;vertical-align:top;width:12%">' + badgeHtml(ch.status) + '</td>'
+      + '<td style="padding:7px 10px;border:1px solid #e2e8f0;vertical-align:top;width:25%;font-weight:600;color:#1e293b">' + _esc(ch.measured) + '</td>'
+      + '<td style="padding:7px 10px;border:1px solid #e2e8f0;vertical-align:top;color:#475569">' + _esc(ch.detail) + '</td>'
+      + '</tr>'
+    ).join('');
+    const pills = [
+      tpc.summary.pass > 0 ? '<span style="display:inline-block;padding:4px 10px;background:#dcfce7;color:#166534;border-radius:9999px;font-size:12px;font-weight:700">✓ ' + tpc.summary.pass + ' Passed</span>' : '',
+      tpc.summary.fail > 0 ? '<span style="display:inline-block;padding:4px 10px;background:#fee2e2;color:#991b1b;border-radius:9999px;font-size:12px;font-weight:700">✕ ' + tpc.summary.fail + ' Failed</span>' : '',
+      tpc.summary.warn > 0 ? '<span style="display:inline-block;padding:4px 10px;background:#fef3c7;color:#92400e;border-radius:9999px;font-size:12px;font-weight:700">⚠ ' + tpc.summary.warn + ' Warnings</span>' : '',
+      tpc.summary.notRun > 0 ? '<span style="display:inline-block;padding:4px 10px;background:#f1f5f9;color:#475569;border-radius:9999px;font-size:12px;font-weight:700">— ' + tpc.summary.notRun + ' Not run</span>' : '',
+    ].filter(Boolean).join(' ');
+    const inherentPdfLimitsHtml = '<div style="margin-top:12px;padding:10px 14px;background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #b45309;border-radius:6px;font-size:12px;color:#451a03;line-height:1.55">'
+      + '<strong style="color:#78350f">Inherent fixed-page PDF limits (why both HTML and PDF are provided):</strong> '
+      + 'Some PDF layout constraints come from fixed paper geometry or source file structure rather than missing tags — for example, dense multi-column financial tables or 12-month calendars that must scale down to fit fixed Letter paper without clipping, tight edge-to-edge charts/forms, or image-only scanned sources requiring OCR review. Readers who need responsive reflow, larger print, or 200–400% zoom should use the paired accessible HTML version audited above.'
+      + '</div>';
+    const checklistHtml = '<div style="margin-top:12px;padding:10px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;color:#334155">'
+      + '<strong style="color:#0f172a">What only a person can judge on the tagged PDF:</strong>'
+      + '<ul style="margin:6px 0 0 18px;padding:0;line-height:1.55">'
+      + tpc.humanChecklist.map((item) => '<li>' + _esc(item) + '</li>').join('')
+      + '</ul></div>';
+    return '\n  <section id="tagged-pdf-check" aria-labelledby="tagged-pdf-check-heading" style="margin-top:32px">'
+      + '<h2 id="tagged-pdf-check-heading" style="font-size:18px;color:#0f172a;border-bottom:2px solid #2563eb;padding-bottom:6px">Tagged PDF Check <span style="font-size:12px;font-weight:600;color:#475569">(measured from the PDF bytes &amp; rendered pages)</span></h2>'
+      + '<p style="font-size:12px;color:#475569;margin:8px 0 12px;line-height:1.5">Separate from the HTML Content Audit Score above. A clean tag tree or high web score does not guarantee readable margins, legible font sizes, matching text, or visual layout inside the exported PDF. Automated checks cannot confirm PDF/UA or WCAG conformance.</p>'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:0 0 12px;padding:12px 16px;background:' + ov.bg + ';border:1px solid ' + ov.border + ';border-left:4px solid ' + ov.color + ';border-radius:8px">'
+      + '<div style="font-size:14px;font-weight:800;color:' + ov.color + '">' + _esc(tpc.headline) + '</div>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap">' + pills + '</div>'
+      + '</div>'
+      + '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px">'
+      + '<caption class="sr-only">Tagged PDF byte-level and rendered-page accessibility checks</caption>'
+      + '<thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:7px 10px;border:1px solid #cbd5e1">PDF Check</th><th scope="col" style="text-align:left;padding:7px 10px;border:1px solid #cbd5e1">Status</th><th scope="col" style="text-align:left;padding:7px 10px;border:1px solid #cbd5e1">Measured</th><th scope="col" style="text-align:left;padding:7px 10px;border:1px solid #cbd5e1">Notes</th></tr></thead>'
+      + '<tbody>' + rowsHtml + '</tbody></table>'
+      + inherentPdfLimitsHtml
+      + checklistHtml
+      + '</section>';
   })()}
 
   ${_veraBlock}
@@ -1485,6 +1902,7 @@ tr { page-break-inside: avoid; }
     <span style="color:#475569;font-size:12px;margin-left:8px">${passN} pass · ${failN} fail · ${pev.byteLength || 0} bytes · ${pev.pageCount || 0} page(s)</span>
   </div>
   <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px">
+    <caption class="sr-only">Independent post-export PDF structure self-check results</caption>
     <thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:center;padding:6px 10px;border:1px solid #cbd5e1;width:54px">Status</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Check</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Detail</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>`;
@@ -1551,10 +1969,12 @@ tr { page-break-inside: avoid; }
   </div>`;
   })()}
 
-  <h2>${_pdfUaLabel} ${_vera ? 'Rule Verification' : 'Self-Check'}</h2>
+  <h2>${_pdfSafetyHold && !hasChecks ? 'Document Safety Hold (Why No Tagged PDF Is Shipped Here)' : (_pdfUaLabel + ' ' + (_vera ? 'Rule Verification' : 'Self-Check'))}</h2>
   ${hasChecks
     ? `<p style="font-size:13px;color:#475569;margin:0 0 12px">Automated rule-by-rule verification of the tagged PDF against ${_pdfUaLabel} (${_isoStd}). Categories follow the Adobe Accessibility Checker / veraPDF format for familiarity. Items marked "Manual Check" cannot be verified automatically and require human review with assistive technology.</p>${_checksBlock}`
-    : `<div style="padding:16px;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;font-size:13px;color:#92400e"><strong>No tagged PDF available to check.</strong> Click <em>Tagged PDF</em> in the action bar to generate a tagged PDF — the next report download will include automated ${_pdfUaLabel} rule verification.</div>`
+    : (_pdfSafetyHold
+      ? `<div style="padding:16px;background:#fef3c7;border:1px solid #f59e0b;border-left:4px solid #b45309;border-radius:8px;font-size:13px;color:#78350f"><strong>Fail-Closed Document Safety Hold:</strong> ${_esc(_pdfSafetyHold.reason)}${_pdfSafetyHold.findings.length ? '<ul style="margin:8px 0 0 18px;padding:0;line-height:1.55">' + _pdfSafetyHold.findings.map((f) => '<li>' + _esc(f) + '</li>').join('') + '</ul>' : ''}</div>`
+      : `<div style="padding:16px;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;font-size:13px;color:#92400e"><strong>No tagged PDF available to check.</strong> Click <em>Tagged PDF</em> in the action bar to generate a tagged PDF — the next report download will include automated ${_pdfUaLabel} rule verification.</div>`)
   }
 
   ${_resolutionBlock}
@@ -1720,6 +2140,12 @@ tr { page-break-inside: avoid; }
           ? ('Passed — ' + (_v.passedChecks != null ? _v.passedChecks.toLocaleString() + ' checks passed, ' : '') + '0 failed (' + pName + ')')
           : ('Failed — ' + (_v.failedChecks != null ? _v.failedChecks + ' failed check(s)' : 'see veraPDF section') + ' (' + pName + ')'),
         'Cannot judge visual reading order intent, meaningful alt-text quality, or whether source figures/dates are factually right.',
+      ]);
+    } else if (_pdfSafetyHold) {
+      autoRows.push([
+        'PDF/UA Validator (veraPDF)',
+        'Held by Document Safety gate — no tagged PDF released (' + _pdfSafetyHold.reason + ')',
+        'Resolve the safety findings in the source document, then re-export and validate the final tagged PDF with veraPDF.',
       ]);
     } else {
       autoRows.push([
@@ -1948,6 +2374,18 @@ tr { page-break-inside: avoid; }
     }
 
     const cautionItems = [];
+    for (const note of _fidNotes) {
+      if (!['linkDestination', 'tableAssociation', 'sourceCheckIncomplete'].includes(note?.kind)) continue;
+      const heading = note.kind === 'linkDestination' ? 'Check link destinations' :
+        note.kind === 'tableAssociation' ? 'Check table entries' : 'Recheck the original document';
+      cautionItems.push('<strong>' + heading + '.</strong> ' + _esc(String(note.msg || '').slice(0, 400)));
+    }
+    const _lkR = (_covR && Array.isArray(_covR.lookalikeCorrections)) ? _covR.lookalikeCorrections : [];
+    if (_lkR.length) {
+      cautionItems.push('<strong>Corrected automatically, not confirmed by a person (' + _lkR.length + '):</strong> '
+        + _lkR.slice(0, 10).map((c) => '<code>' + _esc(String(c && c.before || '')) + '</code> &rarr; <code>' + _esc(String(c && c.after || '')) + '</code>').join(', ')
+        + '. The original\'s text layer has a look-alike character here; confirm each word against the printed page.');
+    }
     if (_isScanDoc) cautionItems.push('<strong>Scanned PDF recovery:</strong> This source was a scan recovered via OCR. Compare proper nouns, addresses, dates, and dollar/numeric values directly against the original scanned page images.');
     if (_covR && _covR.missingTokens > 0) {
       const mw = Array.isArray(_covR.missingWords) ? _covR.missingWords.slice(0, 12).map((x) => (x && x.word) || String(x)).join(', ') : '';
@@ -2049,6 +2487,7 @@ tr { page-break-inside: avoid; }
     </p>
     <h3 style="font-size:14.5px;color:#0f172a;margin:12px 0 8px">1. What Was Automated-Verified vs. What Requires Human Judgment</h3>
     <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:18px">
+      <caption class="sr-only">Automated verification results versus human review scope boundaries</caption>
       <thead>
         <tr style="background:#eff6ff">
           <th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1">Verification Layer</th>
@@ -2390,6 +2829,7 @@ tr { page-break-inside: avoid; }
     }
     const { PDFDocument, PDFName, PDFString, PDFHexString, PDFNumber, StandardFonts } = window.PDFLib;
     const doc = await PDFDocument.load(originalPdfBytes, { updateMetadata: false });
+    const _sourceLinkActions = _alloPdfLinkActions.capture(doc, PDFName);
     const context = doc.context;
     const catalog = doc.catalog;
     try { _alloInlineContentsArrays(doc, PDFName); } catch (_) { _recordPipelineNonFatal('createTaggedPdf', 'inline_contents_arrays'); }
@@ -6745,7 +7185,9 @@ tr { page-break-inside: avoid; }
         // The old "respect source tagging" skip left every Word-tagged link untagged with no
         // /Contents (veraPDF 7.18.1-2, 7.18.5-1, 7.18.5-2). Always re-tag.
         const _lnkClean = (s) => String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-        const _lnkKey = (u) => { let s = String(u || '').trim(); try { s = decodeURI(s); } catch (_) {} return s.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '').toLowerCase(); };
+        // Case, protocol, query, subdomain and path are significant. A PDF
+        // can store the annotations in a different order from its printed words.
+        const _lnkKey = u => _alloSourceRelationships.target(u) || String(u || '').trim();
         // normalized href -> the remediated HTML's anchor texts, in document order; the n-th PDF
         // link to an href takes the n-th anchor (the last one repeats).
         const _lnkHtml = new Map();
@@ -8598,13 +9040,14 @@ ${_pdfuaXmlLines}
       const _prunedStructElems = _alloPruneUnreachableStructElems(context, PDFName);
       if (_prunedStructElems > 0) warnLog('[createTaggedPdf] left out ' + _prunedStructElems + ' structure element(s) no tag tree reaches (superseded Stage-4 drafts)');
     } catch (_) {}
+    const _intendedLinkNames = _alloPdfLinkActions.captureNames(_sourceLinkActions, doc, PDFName, _pdfHasSignature);
     const _bytes = await doc.save({ useObjectStreams: false, addDefaultPage: false, updateFieldAppearances: !_fieldAppearancesDrawn });
     // ── Round-trip self-check (Tier A) ──
     // _pdfUa1Checks above walk the IN-MEMORY structures (before save). This RE-PARSES
     // the SAVED bytes and walks the result, to confirm the structure actually survived
     // serialization — catching the content-loss-at-save class (StructElems that
     // registered fine but vanished at save, the Approach-1 failure mode that a
-    // before-save check can't see). Advisory: it reports, never blocks the download.
+    // before-save check can't see). A failed check withholds verified delivery.
     let _roundTrip = { ok: null, checks: [], warnings: [] };
     let _tagTreeOrderReport = null;
     try {
@@ -8612,6 +9055,8 @@ ${_pdfuaXmlLines}
       const _rtCat = _rt.catalog;
       const _rtChecks = [];
       const _rtWarn = [];
+      const _savedLinks = _alloPdfLinkActions.compare(_sourceLinkActions, _intendedLinkNames, _rt, PDFName, _pdfHasSignature);
+      if (_savedLinks) _rtChecks.push(_savedLinks);
       let _rtHasStruct = false, _rtKLen = 0, _rtStructCount = 0;
       try {
         const _str = _rtCat.lookup(PDFName.of('StructTreeRoot')); // lookup() resolves the indirect ref (get() returns the raw PDFRef)
@@ -9189,6 +9634,254 @@ ${_pdfuaXmlLines}
     else if (base.includes('</head>')) themed = base.replace('</head>', '<style>' + built.css + '</style>\n</head>');
     else themed = '<style>' + built.css + '</style>\n' + base;
     try { const san = sanitizeStyleForWCAG(themed, { level: 'AA' }); if (san && san.html) themed = san.html; } catch (_) {}
+    return themed;
+  };
+
+  // Source-derived document theme CSS builder & applier (2026-12-16):
+  // Carries over the original PDF's visual identity (brand primary/accent palette, header banner
+  // treatment, serif vs. sans-serif typography, and structural archetype) without losing WCAG AA
+  // contrast, mobile 320px reflow, RTL logical properties, or print margins.
+  const _ALLO_SOURCE_ARCHETYPES = Object.freeze([
+    'report_brochure',
+    'financial',
+    'letter_mou',
+    'flyer_guidelines',
+    'form',
+    'slides',
+  ]);
+  const _alloBuildSourceThemeCss = (sourceTheme, opts) => {
+    const t = (sourceTheme && typeof sourceTheme === 'object') ? sourceTheme : {};
+    const o = (opts && typeof opts === 'object') ? opts : {};
+    const _hex6 = (v, fb) => {
+      if (typeof v !== 'string') return fb;
+      const s = v.trim().toLowerCase();
+      if (/^#[0-9a-f]{6}$/.test(s)) return s;
+      if (/^#[0-9a-f]{3}$/.test(s)) return '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+      return fb;
+    };
+    const _parseRgb = (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+    const _toHex = (r, g, b) => '#' + [r, g, b].map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+    const _blendHex = (fgHex, bgHex, bgWeight) => {
+      const a = _parseRgb(fgHex), b = _parseRgb(bgHex);
+      const w = Math.max(0, Math.min(1, Number(bgWeight)));
+      return _toHex(a[0] * (1 - w) + b[0] * w, a[1] * (1 - w) + b[1] * w, a[2] * (1 - w) + b[2] * w);
+    };
+    const _lum = (hex) => {
+      const [r, g, b] = _parseRgb(hex).map((c) => {
+        const s = c / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const _contrast = (a, b) => {
+      const la = _lum(a), lb = _lum(b);
+      return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    };
+    const _pickOnColor = (bgHex) => (_contrast('#ffffff', bgHex) >= _contrast('#0f172a', bgHex) ? '#ffffff' : '#0f172a');
+
+    const isGray = t.isGrayscale === true;
+    const rawArch = String(t.archetype || o.archetype || '').trim().toLowerCase();
+    const archetype = _ALLO_SOURCE_ARCHETYPES.indexOf(rawArch) >= 0
+      ? rawArch
+      : (isGray ? 'letter_mou' : 'report_brochure');
+
+    const bgHex = _hex6(t.bgColor, '#ffffff');
+    const primaryRaw = isGray ? '#111827' : _hex6(t.primaryColor || t.headingColor, '#1e3a5f');
+    const accentRaw = isGray ? '#334155' : _hex6(t.accentColor, primaryRaw);
+    const headerBgRaw = _hex6(t.headerBg, primaryRaw);
+    const headerTextRaw = _hex6(t.headerText, _pickOnColor(headerBgRaw));
+    const surfaceRaw = isGray ? '#f8fafc' : (t.surfaceTint ? _blendHex(_hex6(t.surfaceTint, primaryRaw), bgHex, 0.72) : _blendHex(primaryRaw, bgHex, 0.93));
+    const calloutBgRaw = isGray ? '#f8fafc' : _blendHex(accentRaw, bgHex, 0.92);
+    const borderRaw = isGray ? '#94a3b8' : _blendHex(primaryRaw, '#64748b', 0.45);
+    const inkRaw = _hex6(t.textColor, '#1e293b');
+    const linkRaw = isGray ? '#1d4ed8' : accentRaw;
+
+    const paletteIn = {
+      bg: bgHex,
+      surface: surfaceRaw,
+      text: inkRaw,
+      heading: primaryRaw,
+      link: linkRaw,
+      accent: accentRaw,
+      border: borderRaw,
+      headerBg: headerBgRaw,
+      headerText: headerTextRaw,
+      calloutBg: calloutBgRaw,
+      calloutText: inkRaw,
+    };
+    const pairs = [
+      { fg: 'text', bg: 'bg', target: 4.5 },
+      { fg: 'text', bg: 'surface', target: 4.5 },
+      { fg: 'heading', bg: 'bg', target: 4.5 },
+      { fg: 'heading', bg: 'surface', target: 4.5 },
+      { fg: 'link', bg: 'bg', target: 4.5 },
+      { fg: 'link', bg: 'surface', target: 4.5 },
+      { fg: 'accent', bg: 'bg', target: 3.0 },
+      { fg: 'border', bg: 'bg', target: 3.0 },
+      { fg: 'headerText', bg: 'headerBg', target: 4.5 },
+      { fg: 'calloutText', bg: 'calloutBg', target: 4.5 },
+    ];
+    let clamped = { palette: paletteIn, report: [], allPass: true };
+    try {
+      const r = clampPaletteContrast(paletteIn, { pairs });
+      if (r && r.palette) clamped = r;
+    } catch (_) {}
+    const p = clamped.palette;
+
+    const SERIF_STACK = 'Georgia, "Cambria", "Times New Roman", Times, serif';
+    const SANS_STACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    const bodyCat = String(t.bodyFontCategory || '').toLowerCase();
+    const headCat = String(t.headingFontCategory || bodyCat || '').toLowerCase();
+    const bodyFont = bodyCat === 'serif' ? SERIF_STACK : SANS_STACK;
+    const headingFont = headCat === 'serif' ? SERIF_STACK : SANS_STACK;
+    const hasBanner = t.hasHeaderBanner === true && !isGray;
+
+    const baseRules = [
+      ':root{--allo-primary:' + p.heading + ';--allo-accent:' + p.accent + ';--allo-bg:' + p.bg + ';--allo-ink:' + p.text + ';--allo-surface:' + p.surface + ';--allo-border:' + p.border + ';--allo-header-bg:' + p.headerBg + ';--allo-header-fg:' + p.headerText + ';--allo-callout-bg:' + p.calloutBg + ';--allo-callout-fg:' + p.calloutText + ';}',
+      'body{font-family:' + bodyFont + ';background:' + p.bg + ';color:' + p.text + ';line-height:1.58;overflow-wrap:break-word;}',
+      'h1,h2,h3,h4,h5,h6{font-family:' + headingFont + ';color:' + p.heading + ';line-height:1.25;}',
+      'a:not(.skip-link){color:' + p.link + ';text-decoration:underline;text-underline-offset:2px;}',
+      'a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid ' + p.heading + ';outline-offset:2px;}',
+      ':where(table){border-collapse:collapse;max-width:100%;}',
+      ':where(th){background:' + p.surface + ';color:' + p.text + ';border-color:' + p.border + ';}',
+      ':where(td){border-color:' + p.border + ';}',
+      ':where(blockquote,aside,.callout,.allo-callout){background:' + p.calloutBg + ';color:' + p.calloutText + ';border-inline-start:4px solid ' + p.accent + ';padding:0.85rem 1.1rem;border-radius:6px;}',
+      ':where(figure){margin:1.25rem 0;}',
+      ':where(figcaption){font-size:0.9rem;color:' + p.text + ';margin-top:0.4rem;}',
+    ];
+
+    const archRules = [];
+    if (archetype === 'report_brochure') {
+      if (hasBanner) {
+        archRules.push('header.doc-header,header[role="banner"],.doc-banner{background:' + p.headerBg + ';color:' + p.headerText + ';padding:1.5rem 1.75rem;border-radius:10px;border-bottom:4px solid ' + p.accent + ';margin-bottom:1.5rem;}');
+        archRules.push('header.doc-header h1,header[role="banner"] h1,.doc-banner h1,header.doc-header p,header[role="banner"] p,.doc-banner p{color:' + p.headerText + ';}');
+        archRules.push('header.doc-header a,header[role="banner"] a,.doc-banner a{color:' + p.headerText + ';text-decoration:underline;}');
+      } else {
+        archRules.push('header.doc-header,header[role="banner"],main>h1:first-of-type{border-bottom:3px solid ' + p.heading + ';padding-bottom:0.65rem;margin-bottom:1.25rem;}');
+      }
+      archRules.push('h2{border-inline-start:4px solid ' + p.accent + ';padding-inline-start:0.65rem;margin-top:1.8rem;}');
+      archRules.push('tbody tr:nth-child(even){background:' + p.surface + ';}');
+    } else if (archetype === 'financial') {
+      archRules.push('main{max-width:960px;}');
+      archRules.push('h1{border-bottom:2px solid ' + p.heading + ';padding-bottom:0.45rem;letter-spacing:-0.01em;}');
+      archRules.push('h2{border-bottom:1px solid ' + p.border + ';padding-bottom:0.3rem;margin-top:1.75rem;}');
+      archRules.push('table{font-variant-numeric:tabular-nums;width:100%;}');
+      archRules.push('thead th{background:' + p.surface + ';color:' + p.text + ';border-top:2px solid ' + p.heading + ';border-bottom:2px solid ' + p.heading + ';}');
+      archRules.push('tfoot td,tfoot th{border-top:1.5px solid ' + p.heading + ';border-bottom:3px double ' + p.heading + ';font-weight:700;}');
+      archRules.push('tbody tr:nth-child(even){background:' + p.surface + ';}');
+    } else if (archetype === 'letter_mou') {
+      archRules.push('main{max-width:780px;}');
+      archRules.push('header.doc-header,header[role="banner"],main>h1:first-of-type{border-bottom:2px solid ' + p.heading + ';padding-bottom:0.5rem;margin-bottom:1.2rem;}');
+      archRules.push('h2{margin-top:1.5rem;border-bottom:1px solid ' + p.border + ';padding-bottom:0.25rem;}');
+    } else if (archetype === 'flyer_guidelines') {
+      if (hasBanner) {
+        archRules.push('header.doc-header,header[role="banner"],.doc-banner{background:' + p.headerBg + ';color:' + p.headerText + ';padding:1.25rem 1.5rem;border-radius:8px;border-inline-start:6px solid ' + p.accent + ';margin-bottom:1.25rem;}');
+        archRules.push('header.doc-header h1,header[role="banner"] h1,.doc-banner h1,header.doc-header p,header[role="banner"] p,.doc-banner p{color:' + p.headerText + ';}');
+      } else {
+        archRules.push('header.doc-header,header[role="banner"],main>h1:first-of-type{border-top:5px solid ' + p.heading + ';border-bottom:2px solid ' + p.accent + ';padding:0.75rem 0;margin-bottom:1.15rem;}');
+      }
+      archRules.push('h2{border-inline-start:4px solid ' + p.accent + ';padding-inline-start:0.6rem;margin-top:1.45rem;}');
+    } else if (archetype === 'form') {
+      archRules.push('fieldset{border:1.5px solid ' + p.border + ';border-radius:8px;padding:1rem 1.2rem;margin:1.1rem 0;background:' + p.bg + ';}');
+      archRules.push('legend{font-weight:700;color:' + p.heading + ';padding:0 0.45rem;}');
+      archRules.push('input[type="text"],input[type="email"],input[type="tel"],input[type="date"],input[type="number"],select,textarea{border:1.5px solid ' + p.border + ';border-radius:5px;min-height:36px;padding:6px 10px;}');
+      archRules.push('input[type="checkbox"],input[type="radio"]{min-width:20px;min-height:20px;accent-color:' + p.heading + ';}');
+    } else if (archetype === 'slides') {
+      archRules.push('.slide,section.slide,article.slide{border-top:5px solid ' + p.heading + ';border-radius:8px;}');
+      archRules.push('h1,h2{color:' + p.heading + ';}');
+    }
+
+    const mediaRules = [
+      '@media print{@page{margin:0.55in;}body{background:#ffffff;print-color-adjust:exact;-webkit-print-color-adjust:exact;}}',
+      '@media (forced-colors:active){header.doc-header,header[role="banner"],blockquote,aside,fieldset{border:2px solid CanvasText;}a{text-decoration:underline;}}',
+    ];
+
+    const rawCss = baseRules.concat(archRules, mediaRules).join('\n');
+    const safeCss = typeof sanitizeCustomExportCSS === 'function' ? sanitizeCustomExportCSS(rawCss) : rawCss;
+    const css = '/*__ALLO_SOURCE_THEME__*/\n' + safeCss + '\n/*__ALLO_SOURCE_THEME_END__*/';
+    return {
+      css,
+      archetype,
+      isGrayscale: isGray,
+      hasHeaderBanner: hasBanner,
+      bodyFontCategory: bodyCat === 'serif' ? 'serif' : 'sans',
+      headingFontCategory: headCat === 'serif' ? 'serif' : 'sans',
+      palette: p,
+      contrastReport: clamped.report || [],
+      allContrastPass: clamped.allPass !== false,
+    };
+  };
+
+  const applySourceThemeToHtml = (html, sourceTheme, opts) => {
+    if (!html || !sourceTheme || typeof sourceTheme !== 'object') return html;
+    const built = _alloBuildSourceThemeCss(sourceTheme, opts);
+    if (!built || !built.css) return html;
+    const OPEN = '/*__ALLO_SOURCE_THEME__*/';
+    const CLOSE = '/*__ALLO_SOURCE_THEME_END__*/';
+    let base = String(html);
+    try {
+      base = base.split(OPEN).map((seg, i) => i === 0 ? seg : seg.slice(seg.indexOf(CLOSE) === -1 ? 0 : seg.indexOf(CLOSE) + CLOSE.length)).join('');
+    } catch (_) { base = String(html); }
+    const styleTag = '<style data-allo-source-theme="' + built.archetype + '">\n' + built.css + '\n</style>';
+    let themed;
+    // Preserve light text inside any pre-existing dark-background containers (e.g. footer.doc-footer,
+    // .closing-banner) whose descendants inherit white text and would otherwise inherit our darker h1-h6/a theme ink.
+    // Do NOT run whole-document sanitizeStyleForWCAG afterward: our generated palette is already contrast-clamped
+    // via clampPaletteContrast, while whole-doc regex sanitization lacks cascade parent-background awareness and
+    // can erroneously darken light links on dark author footers (e.g., #fef08a on #14532d).
+    const darkPreserveRules = [];
+    try {
+      const styleMatches = base.match(/<style\b[^>]*>([\s\S]*?)<\/style>/gi) || [];
+      const hexLum = (hex) => {
+        const h = hex.replace('#', '');
+        const full = h.length === 3 ? (h[0] + h[0] + h[1] + h[1] + h[2] + h[2]) : h;
+        const [r, g, b] = [0, 2, 4].map((i) => {
+          const s = parseInt(full.slice(i, i + 2), 16) / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const seenSel = new Set();
+      for (const sm of styleMatches) {
+        const inner = sm.replace(/^<style\b[^>]*>|<\/style>$/gi, '');
+        const ruleRe = /([^{}@;]+)\{([^{}]+)\}/g;
+        let rm;
+        while ((rm = ruleRe.exec(inner)) !== null) {
+          const sel = rm[1].trim();
+          const body = rm[2];
+          if (!sel || /^@|keyframes/i.test(sel) || /@media|print/i.test(sel)) continue;
+          const bgHexM = /background(?:-color)?\s*:\s*(#[0-9a-f]{3,6})\b/i.exec(body);
+          const bgVarM = !bgHexM ? /background(?:-color)?\s*:\s*(?:var\([^)]+\)|linear-gradient\([^;]+\))/i.exec(body) : null;
+          const fgM = /(?:^|;|\s)color\s*:\s*(#[0-9a-f]{3,6}|white)\b/i.exec(body);
+          if ((!bgHexM && !bgVarM) || !fgM) continue;
+          const fgL = fgM[1].toLowerCase() === 'white' ? 1 : hexLum(fgM[1]);
+          if (fgL <= 0.65) continue;
+          const isDarkBg = bgHexM ? (hexLum(bgHexM[1]) < 0.28) : true; // var(--...) / gradient paired with explicit white text
+          if (isDarkBg) {
+            const safeSels = sel.split(',').map((s) => s.trim()).filter((s) => s && !/[<>]/.test(s) && s.length < 120 && !/\b(?:thead|th)\b/i.test(s));
+            for (const s of safeSels) {
+              if (seenSel.has(s)) continue;
+              seenSel.add(s);
+              if (/^(?:h[1-6]|a)$/i.test(s)) {
+                darkPreserveRules.push(s + '{color:#ffffff;}');
+              } else {
+                darkPreserveRules.push(s + ' :where(h1,h2,h3,h4,h5,h6,a){color:#ffffff;}');
+              }
+            }
+          }
+        }
+      }
+    } catch (_) {}
+    const fullStyleTag = darkPreserveRules.length
+      ? '<style data-allo-source-theme="' + built.archetype + '">\n' + built.css.replace(CLOSE, '\n' + darkPreserveRules.join('\n') + '\n' + CLOSE) + '\n</style>'
+      : styleTag;
+    if (/<style\s+data-allo-source-theme="[^"]*">\s*<\/style>/i.test(base)) {
+      themed = base.replace(/<style\s+data-allo-source-theme="[^"]*">\s*<\/style>/i, fullStyleTag);
+    } else if (/<\/head>/i.test(base)) {
+      themed = base.replace(/<\/head>/i, fullStyleTag + '\n</head>');
+    } else {
+      themed = fullStyleTag + '\n' + base;
+    }
     return themed;
   };
 

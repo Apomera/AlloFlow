@@ -193,7 +193,15 @@ describe('Wave 75A — Submission Inbox, Teacher Dashboard & Host Handlers Harde
     expect(teacherBuilt).toContain('741741');
 
     // Numeric coercion + escaping in Research PDF export
-    expect(teacherBuilt).toContain('Number(st && st.sessionCounter) || 0');
+    expect(teacherBuilt).toContain('_tdSessionStats(dashboardData)');
+    const sessionCode = teacherBuilt.match(/const _tdHasMeasure = [\s\S]*?const _tdSessionStats = [\s\S]*?\n\};/);
+    expect(sessionCode).toBeTruthy();
+    const sessionStats = vm.runInNewContext(sessionCode[0] + '\n_tdSessionStats');
+    const measured = sessionStats(['2', 0, undefined, null, ' ', -1, '3 sessions', '<b>4</b>']
+      .map(sessionCounter => ({ sessionCounter })));
+    expect(measured.total).toBe(2);
+    expect(measured.average).toBe('1.0');
+    expect(sessionStats([{}, {sessionCounter: 'unknown'}]).total).toBeNull();
     expect(teacherBuilt).toContain('Number(e && e.data && e.data.feedbackCount) || 0');
 
     // Prototype pollution guard in alloCicoAddToStoreWorksheet

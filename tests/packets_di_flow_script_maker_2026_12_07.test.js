@@ -7,6 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { TextDecoder, TextEncoder } from 'node:util';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -378,7 +379,7 @@ describe('Teacher script: length, print and the three views', () => {
     expect(text).not.toMatch(/OBJECTIVE|WARM-UP|undefined/);
     const html = cards.buildDirectInstructionScriptHtml(empty);
     expect(html).toContain('class="di-empty"');
-    const body = html.slice(html.indexOf('<body>'));
+    const body = html.slice(indexOfOrThrow(html, '<body>'));
     expect(body).not.toMatch(/undefined|di-sec|di-box/);
     expect(body).toContain(empty.emptyMessage);
   });
@@ -739,7 +740,7 @@ describe('classroom bundle: the README gives the lesson order', () => {
   it('says teach, then the file, then a Check, when the bundle has a Teacher script', () => {
     const text = handoff.buildBundleReadme({ title: 'sh words', maker: 'Word Sounds Maker', mode: 'practice', files });
     const lines = text.split('\r\n');
-    const at = lines.indexOf('LESSON ORDER');
+    const at = lines.indexOf('LESSON ORDER'); // allow-raw-slice: array index lookup
     expect(at).toBeGreaterThan(lines.indexOf('FILES IN THIS BUNDLE'));
     expect(at).toBeLessThan(lines.indexOf('DISTRIBUTION TIPS'));
     expect(lines.slice(at + 2, at + 5)).toEqual([

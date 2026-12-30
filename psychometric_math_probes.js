@@ -1704,60 +1704,25 @@
         ],
         "problems": [
           {
-            "a": 42,
-            "b": 3,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 126
-          },
-          {
-            "a": 177,
-            "b": 694,
-            "op": "add",
-            "symbol": "+",
-            "answer": 871
-          },
-          {
-            "a": 95,
+            "a": 90,
             "b": 5,
             "op": "div",
             "symbol": "÷",
-            "answer": 19
+            "answer": 18
           },
           {
-            "a": 72,
-            "b": 6,
+            "a": 125,
+            "b": 2,
             "op": "mul",
             "symbol": "×",
-            "answer": 432
+            "answer": 250
           },
           {
-            "a": 364,
-            "b": 189,
+            "a": 818,
+            "b": 381,
             "op": "sub",
             "symbol": "−",
-            "answer": 175
-          },
-          {
-            "a": 76,
-            "b": 4,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 19
-          },
-          {
-            "a": 595,
-            "b": 196,
-            "op": "add",
-            "symbol": "+",
-            "answer": 791
-          },
-          {
-            "a": 142,
-            "b": 3,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 426
+            "answer": 437
           },
           {
             "a": 75,
@@ -1767,116 +1732,151 @@
             "answer": 15
           },
           {
-            "a": 468,
-            "b": 507,
-            "op": "add",
-            "symbol": "+",
-            "answer": 975
-          },
-          {
-            "a": 264,
-            "b": 3,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 792
-          },
-          {
-            "a": 208,
-            "b": 8,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 26
-          },
-          {
-            "a": 924,
-            "b": 788,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 136
-          },
-          {
-            "a": 81,
-            "b": 6,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 486
-          },
-          {
-            "a": 678,
-            "b": 297,
-            "op": "add",
-            "symbol": "+",
-            "answer": 975
-          },
-          {
-            "a": 361,
-            "b": 125,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 236
-          },
-          {
-            "a": 430,
-            "b": 5,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 86
-          },
-          {
-            "a": 628,
-            "b": 245,
-            "op": "add",
-            "symbol": "+",
-            "answer": 873
-          },
-          {
-            "a": 773,
-            "b": 527,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 246
-          },
-          {
-            "a": 266,
+            "a": 327,
             "b": 2,
             "op": "mul",
             "symbol": "×",
-            "answer": 532
+            "answer": 654
           },
           {
-            "a": 104,
-            "b": 139,
+            "a": 528,
+            "b": 418,
             "op": "add",
             "symbol": "+",
-            "answer": 243
+            "answer": 946
           },
           {
-            "a": 908,
-            "b": 663,
+            "a": 963,
+            "b": 117,
             "op": "sub",
             "symbol": "−",
-            "answer": 245
+            "answer": 846
           },
           {
-            "a": 648,
+            "a": 279,
+            "b": 3,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 837
+          },
+          {
+            "a": 153,
             "b": 9,
             "op": "div",
             "symbol": "÷",
-            "answer": 72
+            "answer": 17
           },
           {
-            "a": 143,
-            "b": 666,
+            "a": 338,
+            "b": 227,
             "op": "add",
             "symbol": "+",
-            "answer": 809
+            "answer": 565
           },
           {
-            "a": 674,
-            "b": 276,
+            "a": 91,
+            "b": 5,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 455
+          },
+          {
+            "a": 912,
+            "b": 105,
             "op": "sub",
             "symbol": "−",
-            "answer": 398
+            "answer": 807
+          },
+          {
+            "a": 104,
+            "b": 677,
+            "op": "add",
+            "symbol": "+",
+            "answer": 781
+          },
+          {
+            "a": 336,
+            "b": 6,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 56
+          },
+          {
+            "a": 754,
+            "b": 489,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 265
+          },
+          {
+            "a": 266,
+            "b": 518,
+            "op": "add",
+            "symbol": "+",
+            "answer": 784
+          },
+          {
+            "a": 368,
+            "b": 8,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 46
+          },
+          {
+            "a": 817,
+            "b": 638,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 179
+          },
+          {
+            "a": 699,
+            "b": 232,
+            "op": "add",
+            "symbol": "+",
+            "answer": 931
+          },
+          {
+            "a": 95,
+            "b": 5,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 19
+          },
+          {
+            "a": 77,
+            "b": 9,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 693
+          },
+          {
+            "a": 644,
+            "b": 278,
+            "op": "add",
+            "symbol": "+",
+            "answer": 922
+          },
+          {
+            "a": 901,
+            "b": 234,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 667
+          },
+          {
+            "a": 19,
+            "b": 9,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 171
+          },
+          {
+            "a": 409,
+            "b": 392,
+            "op": "add",
+            "symbol": "+",
+            "answer": 801
           }
         ]
       },
@@ -1892,179 +1892,179 @@
         ],
         "problems": [
           {
-            "a": 35,
-            "b": 7,
+            "a": 80,
+            "b": 5,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 16
+          },
+          {
+            "a": 159,
+            "b": 5,
             "op": "mul",
             "symbol": "×",
-            "answer": 245
+            "answer": 795
           },
           {
-            "a": 178,
-            "b": 699,
+            "a": 789,
+            "b": 595,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 194
+          },
+          {
+            "a": 63,
+            "b": 3,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 21
+          },
+          {
+            "a": 189,
+            "b": 3,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 567
+          },
+          {
+            "a": 576,
+            "b": 381,
             "op": "add",
             "symbol": "+",
-            "answer": 877
+            "answer": 957
           },
           {
-            "a": 72,
+            "a": 946,
+            "b": 393,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 553
+          },
+          {
+            "a": 151,
             "b": 4,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 18
-          },
-          {
-            "a": 82,
-            "b": 3,
             "op": "mul",
             "symbol": "×",
-            "answer": 246
+            "answer": 604
           },
           {
-            "a": 610,
-            "b": 254,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 356
-          },
-          {
-            "a": 96,
-            "b": 3,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 32
-          },
-          {
-            "a": 273,
-            "b": 227,
-            "op": "add",
-            "symbol": "+",
-            "answer": 500
-          },
-          {
-            "a": 241,
-            "b": 2,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 482
-          },
-          {
-            "a": 45,
-            "b": 3,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 15
-          },
-          {
-            "a": 826,
-            "b": 104,
-            "op": "add",
-            "symbol": "+",
-            "answer": 930
-          },
-          {
-            "a": 225,
-            "b": 2,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 450
-          },
-          {
-            "a": 248,
-            "b": 8,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 31
-          },
-          {
-            "a": 910,
-            "b": 568,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 342
-          },
-          {
-            "a": 84,
-            "b": 8,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 672
-          },
-          {
-            "a": 166,
-            "b": 678,
-            "op": "add",
-            "symbol": "+",
-            "answer": 844
-          },
-          {
-            "a": 819,
-            "b": 122,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 697
-          },
-          {
-            "a": 396,
+            "a": 603,
             "b": 9,
             "op": "div",
             "symbol": "÷",
-            "answer": 44
+            "answer": 67
           },
           {
-            "a": 109,
-            "b": 703,
+            "a": 209,
+            "b": 256,
+            "op": "add",
+            "symbol": "+",
+            "answer": 465
+          },
+          {
+            "a": 99,
+            "b": 6,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 594
+          },
+          {
+            "a": 613,
+            "b": 341,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 272
+          },
+          {
+            "a": 161,
+            "b": 819,
+            "op": "add",
+            "symbol": "+",
+            "answer": 980
+          },
+          {
+            "a": 225,
+            "b": 3,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 75
+          },
+          {
+            "a": 720,
+            "b": 444,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 276
+          },
+          {
+            "a": 581,
+            "b": 351,
+            "op": "add",
+            "symbol": "+",
+            "answer": 932
+          },
+          {
+            "a": 261,
+            "b": 9,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 29
+          },
+          {
+            "a": 660,
+            "b": 289,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 371
+          },
+          {
+            "a": 436,
+            "b": 376,
             "op": "add",
             "symbol": "+",
             "answer": 812
           },
           {
-            "a": 690,
-            "b": 205,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 485
-          },
-          {
-            "a": 112,
-            "b": 2,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 224
-          },
-          {
-            "a": 277,
-            "b": 604,
-            "op": "add",
-            "symbol": "+",
-            "answer": 881
-          },
-          {
-            "a": 779,
-            "b": 193,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 586
-          },
-          {
-            "a": 576,
-            "b": 6,
+            "a": 99,
+            "b": 3,
             "op": "div",
             "symbol": "÷",
-            "answer": 96
+            "answer": 33
           },
           {
-            "a": 281,
-            "b": 495,
+            "a": 98,
+            "b": 9,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 882
+          },
+          {
+            "a": 466,
+            "b": 239,
             "op": "add",
             "symbol": "+",
-            "answer": 776
+            "answer": 705
           },
           {
-            "a": 858,
-            "b": 599,
+            "a": 301,
+            "b": 165,
             "op": "sub",
             "symbol": "−",
-            "answer": 259
+            "answer": 136
+          },
+          {
+            "a": 43,
+            "b": 6,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 258
+          },
+          {
+            "a": 677,
+            "b": 238,
+            "op": "add",
+            "symbol": "+",
+            "answer": 915
           }
         ]
       },
@@ -2080,179 +2080,179 @@
         ],
         "problems": [
           {
-            "a": 96,
-            "b": 4,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 384
-          },
-          {
-            "a": 198,
-            "b": 284,
-            "op": "add",
-            "symbol": "+",
-            "answer": 482
-          },
-          {
-            "a": 90,
-            "b": 6,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 15
-          },
-          {
-            "a": 31,
-            "b": 6,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 186
-          },
-          {
-            "a": 800,
-            "b": 101,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 699
-          },
-          {
-            "a": 90,
-            "b": 5,
+            "a": 54,
+            "b": 3,
             "op": "div",
             "symbol": "÷",
             "answer": 18
           },
           {
-            "a": 399,
-            "b": 104,
-            "op": "add",
-            "symbol": "+",
-            "answer": 503
-          },
-          {
-            "a": 175,
-            "b": 4,
+            "a": 111,
+            "b": 6,
             "op": "mul",
             "symbol": "×",
-            "answer": 700
+            "answer": 666
           },
           {
-            "a": 85,
-            "b": 5,
+            "a": 997,
+            "b": 689,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 308
+          },
+          {
+            "a": 69,
+            "b": 3,
             "op": "div",
             "symbol": "÷",
-            "answer": 17
+            "answer": 23
           },
           {
-            "a": 242,
-            "b": 448,
+            "a": 122,
+            "b": 5,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 610
+          },
+          {
+            "a": 572,
+            "b": 219,
             "op": "add",
             "symbol": "+",
-            "answer": 690
+            "answer": 791
           },
           {
-            "a": 264,
+            "a": 672,
+            "b": 434,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 238
+          },
+          {
+            "a": 124,
             "b": 2,
             "op": "mul",
             "symbol": "×",
-            "answer": 528
-          },
-          {
-            "a": 320,
-            "b": 8,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 40
-          },
-          {
-            "a": 605,
-            "b": 357,
-            "op": "sub",
-            "symbol": "−",
             "answer": 248
           },
           {
-            "a": 28,
+            "a": 112,
+            "b": 7,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 16
+          },
+          {
+            "a": 155,
+            "b": 583,
+            "op": "add",
+            "symbol": "+",
+            "answer": 738
+          },
+          {
+            "a": 52,
             "b": 4,
             "op": "mul",
             "symbol": "×",
-            "answer": 112
+            "answer": 208
           },
           {
-            "a": 389,
-            "b": 239,
-            "op": "add",
-            "symbol": "+",
-            "answer": 628
-          },
-          {
-            "a": 528,
-            "b": 196,
+            "a": 332,
+            "b": 152,
             "op": "sub",
             "symbol": "−",
-            "answer": 332
+            "answer": 180
           },
           {
-            "a": 240,
+            "a": 304,
+            "b": 318,
+            "op": "add",
+            "symbol": "+",
+            "answer": 622
+          },
+          {
+            "a": 490,
+            "b": 5,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 98
+          },
+          {
+            "a": 450,
+            "b": 251,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 199
+          },
+          {
+            "a": 297,
+            "b": 691,
+            "op": "add",
+            "symbol": "+",
+            "answer": 988
+          },
+          {
+            "a": 480,
             "b": 6,
             "op": "div",
             "symbol": "÷",
-            "answer": 40
+            "answer": 80
           },
           {
-            "a": 336,
-            "b": 315,
-            "op": "add",
-            "symbol": "+",
-            "answer": 651
-          },
-          {
-            "a": 887,
-            "b": 238,
+            "a": 641,
+            "b": 159,
             "op": "sub",
             "symbol": "−",
-            "answer": 649
+            "answer": 482
           },
           {
-            "a": 107,
-            "b": 5,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 535
-          },
-          {
-            "a": 225,
-            "b": 317,
+            "a": 695,
+            "b": 175,
             "op": "add",
             "symbol": "+",
-            "answer": 542
+            "answer": 870
           },
           {
-            "a": 683,
-            "b": 464,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 219
-          },
-          {
-            "a": 416,
-            "b": 8,
+            "a": 84,
+            "b": 3,
             "op": "div",
             "symbol": "÷",
-            "answer": 52
+            "answer": 28
           },
           {
-            "a": 252,
-            "b": 364,
+            "a": 47,
+            "b": 4,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 188
+          },
+          {
+            "a": 462,
+            "b": 239,
             "op": "add",
             "symbol": "+",
-            "answer": 616
+            "answer": 701
           },
           {
-            "a": 622,
-            "b": 184,
+            "a": 802,
+            "b": 215,
             "op": "sub",
             "symbol": "−",
-            "answer": 438
+            "answer": 587
+          },
+          {
+            "a": 75,
+            "b": 8,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 600
+          },
+          {
+            "a": 297,
+            "b": 265,
+            "op": "add",
+            "symbol": "+",
+            "answer": 562
           }
         ]
       }
@@ -2270,179 +2270,179 @@
         ],
         "problems": [
           {
-            "a": 2595,
-            "b": 709,
+            "a": 4825,
+            "b": 669,
             "op": "add",
             "symbol": "+",
-            "answer": 3304
+            "answer": 5494
           },
           {
-            "a": 2194,
-            "b": 579,
+            "a": 9207,
+            "b": 793,
             "op": "sub",
             "symbol": "−",
-            "answer": 1615
+            "answer": 8414
           },
           {
-            "a": 328,
-            "b": 41,
+            "a": 36,
+            "b": 48,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 1728
+          },
+          {
+            "a": 336,
+            "b": 42,
             "op": "div",
             "symbol": "÷",
             "answer": 8
           },
           {
-            "a": 25,
-            "b": 79,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 1975
+            "a": 5490,
+            "b": 499,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 4991
           },
           {
-            "a": 2278,
-            "b": 627,
+            "a": 1377,
+            "b": 642,
             "op": "add",
             "symbol": "+",
-            "answer": 2905
+            "answer": 2019
           },
           {
-            "a": 2832,
-            "b": 48,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 59
-          },
-          {
-            "a": 48,
-            "b": 52,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 2496
-          },
-          {
-            "a": 1799,
-            "b": 218,
-            "op": "add",
-            "symbol": "+",
-            "answer": 2017
-          },
-          {
-            "a": 5766,
+            "a": 3286,
             "b": 62,
             "op": "div",
             "symbol": "÷",
-            "answer": 93
+            "answer": 53
           },
           {
-            "a": 7852,
-            "b": 364,
+            "a": 4604,
+            "b": 989,
             "op": "sub",
             "symbol": "−",
-            "answer": 7488
+            "answer": 3615
           },
           {
-            "a": 52,
-            "b": 93,
+            "a": 78,
+            "b": 49,
             "op": "mul",
             "symbol": "×",
-            "answer": 4836
+            "answer": 3822
           },
           {
-            "a": 198,
-            "b": 22,
+            "a": 7469,
+            "b": 77,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 97
+          },
+          {
+            "a": 2442,
+            "b": 529,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 1913
+          },
+          {
+            "a": 81,
+            "b": 56,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 4536
+          },
+          {
+            "a": 5577,
+            "b": 194,
+            "op": "add",
+            "symbol": "+",
+            "answer": 5771
+          },
+          {
+            "a": 328,
+            "b": 82,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 4
+          },
+          {
+            "a": 7202,
+            "b": 761,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 6441
+          },
+          {
+            "a": 2603,
+            "b": 787,
+            "op": "add",
+            "symbol": "+",
+            "answer": 3390
+          },
+          {
+            "a": 558,
+            "b": 62,
             "op": "div",
             "symbol": "÷",
             "answer": 9
           },
           {
-            "a": 4229,
-            "b": 876,
+            "a": 28,
+            "b": 35,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 980
+          },
+          {
+            "a": 3739,
+            "b": 578,
             "op": "add",
             "symbol": "+",
-            "answer": 5105
+            "answer": 4317
           },
           {
-            "a": 8233,
-            "b": 277,
+            "a": 6295,
+            "b": 399,
             "op": "sub",
             "symbol": "−",
-            "answer": 7956
+            "answer": 5896
           },
           {
-            "a": 675,
-            "b": 75,
+            "a": 29,
+            "b": 33,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 957
+          },
+          {
+            "a": 3957,
+            "b": 258,
+            "op": "add",
+            "symbol": "+",
+            "answer": 4215
+          },
+          {
+            "a": 2340,
+            "b": 36,
             "op": "div",
             "symbol": "÷",
-            "answer": 9
+            "answer": 65
           },
           {
-            "a": 3123,
-            "b": 799,
-            "op": "add",
-            "symbol": "+",
-            "answer": 3922
-          },
-          {
-            "a": 45,
-            "b": 13,
+            "a": 24,
+            "b": 31,
             "op": "mul",
             "symbol": "×",
-            "answer": 585
+            "answer": 744
           },
           {
-            "a": 6042,
-            "b": 404,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 5638
-          },
-          {
-            "a": 4899,
-            "b": 71,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 69
-          },
-          {
-            "a": 5067,
-            "b": 136,
+            "a": 5248,
+            "b": 893,
             "op": "add",
             "symbol": "+",
-            "answer": 5203
-          },
-          {
-            "a": 39,
-            "b": 24,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 936
-          },
-          {
-            "a": 2035,
-            "b": 947,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 1088
-          },
-          {
-            "a": 2192,
-            "b": 329,
-            "op": "add",
-            "symbol": "+",
-            "answer": 2521
-          },
-          {
-            "a": 43,
-            "b": 15,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 645
-          },
-          {
-            "a": 8444,
-            "b": 987,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 7457
+            "answer": 6141
           }
         ]
       },
@@ -2458,158 +2458,109 @@
         ],
         "problems": [
           {
-            "a": 8758,
-            "b": 848,
+            "a": 6717,
+            "b": 717,
             "op": "add",
             "symbol": "+",
-            "answer": 9606
+            "answer": 7434
           },
           {
-            "a": 7202,
-            "b": 761,
+            "a": 8117,
+            "b": 927,
             "op": "sub",
             "symbol": "−",
-            "answer": 6441
+            "answer": 7190
           },
           {
-            "a": 792,
-            "b": 88,
+            "a": 46,
+            "b": 23,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 1058
+          },
+          {
+            "a": 369,
+            "b": 41,
             "op": "div",
             "symbol": "÷",
             "answer": 9
           },
           {
-            "a": 39,
-            "b": 81,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 3159
-          },
-          {
-            "a": 1697,
-            "b": 286,
-            "op": "add",
-            "symbol": "+",
-            "answer": 1983
-          },
-          {
-            "a": 4410,
-            "b": 45,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 98
-          },
-          {
-            "a": 86,
-            "b": 19,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 1634
-          },
-          {
-            "a": 4698,
-            "b": 803,
-            "op": "add",
-            "symbol": "+",
-            "answer": 5501
-          },
-          {
-            "a": 1936,
-            "b": 88,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 22
-          },
-          {
-            "a": 4961,
-            "b": 476,
+            "a": 2612,
+            "b": 886,
             "op": "sub",
             "symbol": "−",
-            "answer": 4485
+            "answer": 1726
           },
           {
-            "a": 85,
-            "b": 19,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 1615
-          },
-          {
-            "a": 470,
-            "b": 94,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 5
-          },
-          {
-            "a": 4272,
-            "b": 888,
+            "a": 1197,
+            "b": 374,
             "op": "add",
             "symbol": "+",
-            "answer": 5160
+            "answer": 1571
           },
           {
-            "a": 4771,
-            "b": 786,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 3985
-          },
-          {
-            "a": 216,
-            "b": 36,
+            "a": 4368,
+            "b": 48,
             "op": "div",
             "symbol": "÷",
-            "answer": 6
+            "answer": 91
           },
           {
-            "a": 7592,
-            "b": 485,
-            "op": "add",
-            "symbol": "+",
-            "answer": 8077
-          },
-          {
-            "a": 15,
-            "b": 32,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 480
-          },
-          {
-            "a": 8545,
-            "b": 446,
+            "a": 3105,
+            "b": 417,
             "op": "sub",
             "symbol": "−",
-            "answer": 8099
+            "answer": 2688
           },
           {
-            "a": 3933,
-            "b": 69,
+            "a": 47,
+            "b": 87,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 4089
+          },
+          {
+            "a": 2808,
+            "b": 54,
             "op": "div",
             "symbol": "÷",
-            "answer": 57
+            "answer": 52
           },
           {
-            "a": 5564,
-            "b": 528,
-            "op": "add",
-            "symbol": "+",
-            "answer": 6092
-          },
-          {
-            "a": 18,
-            "b": 28,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 504
-          },
-          {
-            "a": 5005,
-            "b": 699,
+            "a": 4913,
+            "b": 534,
             "op": "sub",
             "symbol": "−",
-            "answer": 4306
+            "answer": 4379
+          },
+          {
+            "a": 75,
+            "b": 58,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 4350
+          },
+          {
+            "a": 6293,
+            "b": 398,
+            "op": "add",
+            "symbol": "+",
+            "answer": 6691
+          },
+          {
+            "a": 243,
+            "b": 27,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 9
+          },
+          {
+            "a": 5050,
+            "b": 515,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 4535
           },
           {
             "a": 2875,
@@ -2619,18 +2570,67 @@
             "answer": 3157
           },
           {
-            "a": 17,
-            "b": 31,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 527
+            "a": 513,
+            "b": 57,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 9
           },
           {
-            "a": 5432,
-            "b": 654,
+            "a": 31,
+            "b": 27,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 837
+          },
+          {
+            "a": 1188,
+            "b": 864,
+            "op": "add",
+            "symbol": "+",
+            "answer": 2052
+          },
+          {
+            "a": 8113,
+            "b": 988,
             "op": "sub",
             "symbol": "−",
-            "answer": 4778
+            "answer": 7125
+          },
+          {
+            "a": 47,
+            "b": 21,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 987
+          },
+          {
+            "a": 6867,
+            "b": 678,
+            "op": "add",
+            "symbol": "+",
+            "answer": 7545
+          },
+          {
+            "a": 4828,
+            "b": 71,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 68
+          },
+          {
+            "a": 49,
+            "b": 16,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 784
+          },
+          {
+            "a": 3646,
+            "b": 494,
+            "op": "add",
+            "symbol": "+",
+            "answer": 4140
           }
         ]
       },
@@ -2646,179 +2646,179 @@
         ],
         "problems": [
           {
-            "a": 1188,
-            "b": 864,
+            "a": 6712,
+            "b": 509,
             "op": "add",
             "symbol": "+",
-            "answer": 2052
+            "answer": 7221
           },
           {
-            "a": 3069,
-            "b": 972,
+            "a": 2851,
+            "b": 794,
             "op": "sub",
             "symbol": "−",
-            "answer": 2097
+            "answer": 2057
           },
           {
-            "a": 440,
-            "b": 88,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 5
-          },
-          {
-            "a": 77,
-            "b": 42,
+            "a": 69,
+            "b": 21,
             "op": "mul",
             "symbol": "×",
-            "answer": 3234
+            "answer": 1449
           },
           {
-            "a": 1027,
-            "b": 483,
-            "op": "add",
-            "symbol": "+",
-            "answer": 1510
-          },
-          {
-            "a": 4757,
-            "b": 67,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 71
-          },
-          {
-            "a": 94,
-            "b": 98,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 9212
-          },
-          {
-            "a": 7395,
-            "b": 667,
-            "op": "add",
-            "symbol": "+",
-            "answer": 8062
-          },
-          {
-            "a": 2952,
-            "b": 36,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 82
-          },
-          {
-            "a": 2402,
-            "b": 238,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 2164
-          },
-          {
-            "a": 32,
-            "b": 47,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 1504
-          },
-          {
-            "a": 222,
-            "b": 37,
+            "a": 474,
+            "b": 79,
             "op": "div",
             "symbol": "÷",
             "answer": 6
           },
           {
-            "a": 4787,
-            "b": 827,
-            "op": "add",
-            "symbol": "+",
-            "answer": 5614
-          },
-          {
-            "a": 5030,
-            "b": 573,
+            "a": 2132,
+            "b": 973,
             "op": "sub",
             "symbol": "−",
-            "answer": 4457
+            "answer": 1159
           },
           {
-            "a": 213,
-            "b": 71,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 3
-          },
-          {
-            "a": 7842,
-            "b": 171,
+            "a": 6043,
+            "b": 579,
             "op": "add",
             "symbol": "+",
-            "answer": 8013
+            "answer": 6622
           },
           {
-            "a": 46,
+            "a": 4234,
+            "b": 73,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 58
+          },
+          {
+            "a": 7205,
+            "b": 548,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 6657
+          },
+          {
+            "a": 44,
+            "b": 52,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 2288
+          },
+          {
+            "a": 5976,
+            "b": 83,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 72
+          },
+          {
+            "a": 5663,
+            "b": 188,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 5475
+          },
+          {
+            "a": 77,
+            "b": 46,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 3542
+          },
+          {
+            "a": 8359,
+            "b": 923,
+            "op": "add",
+            "symbol": "+",
+            "answer": 9282
+          },
+          {
+            "a": 136,
+            "b": 17,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 8
+          },
+          {
+            "a": 7325,
+            "b": 363,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 6962
+          },
+          {
+            "a": 6548,
+            "b": 734,
+            "op": "add",
+            "symbol": "+",
+            "answer": 7282
+          },
+          {
+            "a": 252,
+            "b": 42,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 6
+          },
+          {
+            "a": 31,
+            "b": 21,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 651
+          },
+          {
+            "a": 6984,
+            "b": 119,
+            "op": "add",
+            "symbol": "+",
+            "answer": 7103
+          },
+          {
+            "a": 2540,
+            "b": 762,
+            "op": "sub",
+            "symbol": "−",
+            "answer": 1778
+          },
+          {
+            "a": 27,
+            "b": 15,
+            "op": "mul",
+            "symbol": "×",
+            "answer": 405
+          },
+          {
+            "a": 6809,
+            "b": 694,
+            "op": "add",
+            "symbol": "+",
+            "answer": 7503
+          },
+          {
+            "a": 4410,
+            "b": 45,
+            "op": "div",
+            "symbol": "÷",
+            "answer": 98
+          },
+          {
+            "a": 25,
             "b": 13,
             "op": "mul",
             "symbol": "×",
-            "answer": 598
+            "answer": 325
           },
           {
-            "a": 4925,
-            "b": 559,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 4366
-          },
-          {
-            "a": 2684,
-            "b": 61,
-            "op": "div",
-            "symbol": "÷",
-            "answer": 44
-          },
-          {
-            "a": 6717,
-            "b": 717,
+            "a": 7896,
+            "b": 528,
             "op": "add",
             "symbol": "+",
-            "answer": 7434
-          },
-          {
-            "a": 22,
-            "b": 18,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 396
-          },
-          {
-            "a": 5206,
-            "b": 557,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 4649
-          },
-          {
-            "a": 5096,
-            "b": 597,
-            "op": "add",
-            "symbol": "+",
-            "answer": 5693
-          },
-          {
-            "a": 21,
-            "b": 28,
-            "op": "mul",
-            "symbol": "×",
-            "answer": 588
-          },
-          {
-            "a": 8302,
-            "b": 844,
-            "op": "sub",
-            "symbol": "−",
-            "answer": 7458
+            "answer": 8424
           }
         ]
       }
@@ -4616,18 +4616,18 @@
             "answer": 95
           },
           {
-            "left": 97,
-            "right": 46,
+            "left": 46,
+            "right": 97,
             "answer": 97
           },
           {
-            "left": 49,
-            "right": 94,
+            "left": 94,
+            "right": 49,
             "answer": 94
           },
           {
-            "left": 66,
-            "right": 22,
+            "left": 22,
+            "right": 66,
             "answer": 66
           },
           {
@@ -4636,8 +4636,8 @@
             "answer": 19
           },
           {
-            "left": 40,
-            "right": 74,
+            "left": 74,
+            "right": 40,
             "answer": 74
           },
           {
@@ -4661,8 +4661,8 @@
             "answer": 51
           },
           {
-            "left": 24,
-            "right": 68,
+            "left": 68,
+            "right": 24,
             "answer": 68
           },
           {
@@ -4681,8 +4681,8 @@
             "answer": 42
           },
           {
-            "left": 67,
-            "right": 76,
+            "left": 76,
+            "right": 67,
             "answer": 76
           },
           {
@@ -4701,8 +4701,8 @@
             "answer": 38
           },
           {
-            "left": 80,
-            "right": 44,
+            "left": 44,
+            "right": 80,
             "answer": 80
           },
           {
@@ -4716,13 +4716,13 @@
             "answer": 68
           },
           {
-            "left": 43,
-            "right": 40,
+            "left": 40,
+            "right": 43,
             "answer": 43
           },
           {
-            "left": 91,
-            "right": 64,
+            "left": 64,
+            "right": 91,
             "answer": 91
           },
           {
@@ -4731,8 +4731,8 @@
             "answer": 82
           },
           {
-            "left": 14,
-            "right": 58,
+            "left": 58,
+            "right": 14,
             "answer": 58
           }
         ]
@@ -4745,13 +4745,13 @@
         ],
         "problems": [
           {
-            "left": 19,
-            "right": 91,
+            "left": 91,
+            "right": 19,
             "answer": 91
           },
           {
-            "left": 75,
-            "right": 42,
+            "left": 42,
+            "right": 75,
             "answer": 75
           },
           {
@@ -4775,8 +4775,8 @@
             "answer": 96
           },
           {
-            "left": 97,
-            "right": 90,
+            "left": 90,
+            "right": 97,
             "answer": 97
           },
           {
@@ -4790,8 +4790,8 @@
             "answer": 98
           },
           {
-            "left": 86,
-            "right": 68,
+            "left": 68,
+            "right": 86,
             "answer": 86
           },
           {
@@ -4800,28 +4800,28 @@
             "answer": 54
           },
           {
-            "left": 14,
-            "right": 10,
+            "left": 10,
+            "right": 14,
             "answer": 14
           },
           {
-            "left": 56,
-            "right": 65,
+            "left": 65,
+            "right": 56,
             "answer": 65
           },
           {
-            "left": 19,
-            "right": 88,
+            "left": 88,
+            "right": 19,
             "answer": 88
           },
           {
-            "left": 21,
-            "right": 12,
+            "left": 12,
+            "right": 21,
             "answer": 21
           },
           {
-            "left": 47,
-            "right": 23,
+            "left": 23,
+            "right": 47,
             "answer": 47
           },
           {
@@ -4835,13 +4835,13 @@
             "answer": 29
           },
           {
-            "left": 66,
-            "right": 97,
+            "left": 97,
+            "right": 66,
             "answer": 97
           },
           {
-            "left": 85,
-            "right": 89,
+            "left": 89,
+            "right": 85,
             "answer": 89
           },
           {
@@ -4855,8 +4855,8 @@
             "answer": 87
           },
           {
-            "left": 57,
-            "right": 95,
+            "left": 95,
+            "right": 57,
             "answer": 95
           },
           {
@@ -4889,8 +4889,8 @@
             "answer": 90
           },
           {
-            "left": 92,
-            "right": 29,
+            "left": 29,
+            "right": 92,
             "answer": 92
           },
           {
@@ -4899,8 +4899,8 @@
             "answer": 99
           },
           {
-            "left": 91,
-            "right": 95,
+            "left": 95,
+            "right": 91,
             "answer": 95
           },
           {
@@ -4919,8 +4919,8 @@
             "answer": 81
           },
           {
-            "left": 52,
-            "right": 51,
+            "left": 51,
+            "right": 52,
             "answer": 52
           },
           {
@@ -4934,8 +4934,8 @@
             "answer": 99
           },
           {
-            "left": 66,
-            "right": 63,
+            "left": 63,
+            "right": 66,
             "answer": 66
           },
           {
@@ -4944,8 +4944,8 @@
             "answer": 32
           },
           {
-            "left": 13,
-            "right": 52,
+            "left": 52,
+            "right": 13,
             "answer": 52
           },
           {
@@ -4954,18 +4954,18 @@
             "answer": 93
           },
           {
-            "left": 96,
-            "right": 47,
+            "left": 47,
+            "right": 96,
             "answer": 96
           },
           {
-            "left": 84,
-            "right": 48,
+            "left": 48,
+            "right": 84,
             "answer": 84
           },
           {
-            "left": 30,
-            "right": 34,
+            "left": 34,
+            "right": 30,
             "answer": 34
           },
           {
@@ -4979,23 +4979,23 @@
             "answer": 89
           },
           {
-            "left": 54,
-            "right": 28,
+            "left": 28,
+            "right": 54,
             "answer": 54
           },
           {
-            "left": 30,
-            "right": 35,
+            "left": 35,
+            "right": 30,
             "answer": 35
           },
           {
-            "left": 12,
-            "right": 50,
+            "left": 50,
+            "right": 12,
             "answer": 50
           },
           {
-            "left": 33,
-            "right": 38,
+            "left": 38,
+            "right": 33,
             "answer": 38
           },
           {
@@ -5015,13 +5015,13 @@
         ],
         "problems": [
           {
-            "left": 5,
-            "right": 2,
+            "left": 2,
+            "right": 5,
             "answer": 5
           },
           {
-            "left": 8,
-            "right": 2,
+            "left": 2,
+            "right": 8,
             "answer": 8
           },
           {
@@ -5030,8 +5030,8 @@
             "answer": 5
           },
           {
-            "left": 2,
-            "right": 9,
+            "left": 9,
+            "right": 2,
             "answer": 9
           },
           {
@@ -5050,23 +5050,23 @@
             "answer": 9
           },
           {
-            "left": 3,
-            "right": 2,
+            "left": 2,
+            "right": 3,
             "answer": 3
           },
           {
-            "left": 8,
-            "right": 1,
+            "left": 1,
+            "right": 8,
             "answer": 8
           },
           {
-            "left": 4,
-            "right": 9,
+            "left": 9,
+            "right": 4,
             "answer": 9
           },
           {
-            "left": 10,
-            "right": 1,
+            "left": 1,
+            "right": 10,
             "answer": 10
           },
           {
@@ -5075,8 +5075,8 @@
             "answer": 8
           },
           {
-            "left": 4,
-            "right": 6,
+            "left": 6,
+            "right": 4,
             "answer": 6
           },
           {
@@ -5090,18 +5090,18 @@
             "answer": 8
           },
           {
-            "left": 4,
-            "right": 5,
+            "left": 5,
+            "right": 4,
             "answer": 5
           },
           {
-            "left": 10,
-            "right": 5,
+            "left": 5,
+            "right": 10,
             "answer": 10
           },
           {
-            "left": 8,
-            "right": 10,
+            "left": 10,
+            "right": 8,
             "answer": 10
           },
           {
@@ -5115,18 +5115,18 @@
             "answer": 4
           },
           {
+            "left": 4,
+            "right": 7,
+            "answer": 7
+          },
+          {
             "left": 7,
-            "right": 4,
+            "right": 6,
             "answer": 7
           },
           {
-            "left": 6,
-            "right": 7,
-            "answer": 7
-          },
-          {
-            "left": 3,
-            "right": 7,
+            "left": 7,
+            "right": 3,
             "answer": 7
           },
           {
@@ -5149,13 +5149,13 @@
         ],
         "problems": [
           {
-            "left": 1,
-            "right": 6,
+            "left": 6,
+            "right": 1,
             "answer": 6
           },
           {
-            "left": 1,
-            "right": 10,
+            "left": 10,
+            "right": 1,
             "answer": 10
           },
           {
@@ -5164,8 +5164,8 @@
             "answer": 6
           },
           {
-            "left": 10,
-            "right": 4,
+            "left": 4,
+            "right": 10,
             "answer": 10
           },
           {
@@ -5179,8 +5179,8 @@
             "answer": 10
           },
           {
-            "left": 6,
-            "right": 9,
+            "left": 9,
+            "right": 6,
             "answer": 9
           },
           {
@@ -5189,13 +5189,13 @@
             "answer": 2
           },
           {
-            "left": 8,
-            "right": 2,
+            "left": 2,
+            "right": 8,
             "answer": 8
           },
           {
-            "left": 3,
-            "right": 8,
+            "left": 8,
+            "right": 3,
             "answer": 8
           },
           {
@@ -5214,8 +5214,8 @@
             "answer": 9
           },
           {
-            "left": 9,
-            "right": 2,
+            "left": 2,
+            "right": 9,
             "answer": 9
           },
           {
@@ -5229,13 +5229,13 @@
             "answer": 8
           },
           {
-            "left": 2,
-            "right": 7,
+            "left": 7,
+            "right": 2,
             "answer": 7
           },
           {
-            "left": 5,
-            "right": 4,
+            "left": 4,
+            "right": 5,
             "answer": 5
           },
           {
@@ -5254,13 +5254,13 @@
             "answer": 5
           },
           {
-            "left": 3,
-            "right": 1,
+            "left": 1,
+            "right": 3,
             "answer": 3
           },
           {
-            "left": 8,
-            "right": 5,
+            "left": 5,
+            "right": 8,
             "answer": 8
           },
           {
@@ -5269,8 +5269,8 @@
             "answer": 3
           },
           {
-            "left": 1,
-            "right": 4,
+            "left": 4,
+            "right": 1,
             "answer": 4
           }
         ]
@@ -5283,8 +5283,8 @@
         ],
         "problems": [
           {
-            "left": 1,
-            "right": 4,
+            "left": 4,
+            "right": 1,
             "answer": 4
           },
           {
@@ -5293,23 +5293,23 @@
             "answer": 7
           },
           {
-            "left": 8,
-            "right": 6,
+            "left": 6,
+            "right": 8,
             "answer": 8
           },
           {
-            "left": 10,
-            "right": 2,
+            "left": 2,
+            "right": 10,
             "answer": 10
           },
           {
-            "left": 1,
-            "right": 3,
+            "left": 3,
+            "right": 1,
             "answer": 3
           },
           {
-            "left": 9,
-            "right": 3,
+            "left": 3,
+            "right": 9,
             "answer": 9
           },
           {
@@ -5318,8 +5318,8 @@
             "answer": 10
           },
           {
-            "left": 6,
-            "right": 7,
+            "left": 7,
+            "right": 6,
             "answer": 7
           },
           {
@@ -5333,8 +5333,8 @@
             "answer": 6
           },
           {
-            "left": 3,
-            "right": 10,
+            "left": 10,
+            "right": 3,
             "answer": 10
           },
           {
@@ -5348,8 +5348,8 @@
             "answer": 4
           },
           {
-            "left": 8,
-            "right": 1,
+            "left": 1,
+            "right": 8,
             "answer": 8
           },
           {
@@ -5358,13 +5358,13 @@
             "answer": 5
           },
           {
-            "left": 5,
-            "right": 7,
+            "left": 7,
+            "right": 5,
             "answer": 7
           },
           {
-            "left": 2,
-            "right": 6,
+            "left": 6,
+            "right": 2,
             "answer": 6
           },
           {
@@ -5383,13 +5383,13 @@
             "answer": 6
           },
           {
-            "left": 5,
-            "right": 2,
+            "left": 2,
+            "right": 5,
             "answer": 5
           },
           {
-            "left": 2,
-            "right": 1,
+            "left": 1,
+            "right": 2,
             "answer": 2
           },
           {

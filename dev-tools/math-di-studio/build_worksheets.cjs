@@ -4,11 +4,31 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {createHash}=require('node:crypto');
 const read=file=>fs.readFileSync(path.resolve(__dirname,file),'utf8');
 const inline=value=>JSON.stringify(value).replace(/</g,'\\u003c');
+function buildBilingualPack(){
+ const sb=require('../../packets_station_bilingual.js');
+ const langs={};
+ for(const code of Object.keys(sb.LANGUAGES||{})){
+  const info=sb.LANGUAGES[code],st=info.strings||{};
+  const terms=(typeof sb.getMathTerms==='function'?sb.getMathTerms('studio',code):[])
+   .map(t=>[t.term,t.translation]);
+  langs[code]={
+   name:info.name||code,
+   nativeName:info.nativeName||info.name||code,
+   dir:info.dir||'ltr',
+   heading:st.directions_heading||'Directions',
+   intro:st.intro||'',
+   glossaryHeading:st.glossary_heading||'Math glossary',
+   readAloud:st.read_aloud||'Listen',
+   terms
+  };
+ }
+ return {langs};
+}
 function stepResponseControls(j){
  const {presets,max}=require('./decision_steps.js');
  const choices=Object.entries(presets).map(([id,labels])=>'<option value="'+id+'">'+labels.join(' / ')+'</option>').join('');
  return '<label for="prompt-format-'+j+'">Step '+j+' · Response</label>'+
-  '<select id="prompt-format-'+j+'" onchange="changeStepFormat('+j+')"><option value="text">Write in</option>'+choices+
+  '<select id="prompt-format-'+j+'" data-chg="step-format" data-arg="'+j+'"><option value="text">Write in</option>'+choices+
   '<option value="custom">My own choices</option></select>'+
   '<div id="prompt-list-box-'+j+'" hidden><label for="prompt-list-'+j+'">Step '+j+' · Choices</label>'+
   '<textarea rows="3" maxlength="100" id="prompt-list-'+j+'" aria-describedby="prompt-rule-'+j+'"></textarea>'+
@@ -16,12 +36,12 @@ function stepResponseControls(j){
   '<div id="prompt-typed-'+j+'"><label for="prompt-key-'+j+'">Step '+j+' · Teacher key <span>Optional</span></label>'+
   '<input id="prompt-key-'+j+'" maxlength="32"></div>'+
   '<div id="prompt-choice-'+j+'" hidden><label for="prompt-expected-'+j+'">Step '+j+' · Teacher key <span>Optional</span></label>'+
-  '<select id="prompt-expected-'+j+'" onchange="showDraft()"></select></div>';
+  '<select id="prompt-expected-'+j+'" data-chg="draft"></select></div>';
 }
 function writingControls(prefix){
  const {names,sizes}=require('./writing_space.js');
  const page=prefix==='page',id=page?'':prefix+'-';
- const change=page?' onchange="update()"':prefix==='row'?' onchange="showDraft()"':'';
+ const change=page?' data-chg="update"':prefix==='row'?' data-chg="draft"':'';
  const options=page?{blank:'Standard',open:names.open,ruled:names.ruled,grid:names.grid}:{default:'Use page settings',...names};
  return '<label for="'+id+'space">'+(page?'Default writing space':'Writing space')+'</label>'+
   '<select id="'+id+'space"'+change+'>'+Object.entries(options).map(([key,name])=>
@@ -34,14 +54,18 @@ function buildWorksheets(files,lessons){
  // Both formats use the same plan. Only the digital file gets the dedicated
  // student controller. Pin its exact text independently of worksheet content.
  const math=require('./worksheet_math.js');
- const skills=math.allSkills(lessons.map(({id,title})=>({id,title})));
+ const coreSkills=math.allSkills(lessons.map(({id,title})=>({id,title})));
+ const skills=math.catalogSkills(lessons.map(({id,title})=>({id,title})));
  const notation=read('fraction_notation.css')+'\n'+read('digit_sheet.css')+'\n'+read('group_sheet.css')+'\n',sheetCSS=notation+read('worksheet.css');
- const player=['paired_rows.js','paired_player.js','strip_model.js','place_value.js','jump_line.js','jump_player.js','strip_player.js','digit_readback.js','trade_tray.js','group_player.js','digit_player.js','math_pad.js','work_record.js','student_files.js','digital_player.js'].map(read).join('\n').replace(/\r\n?/g,'\n');
+ const biPreamble='const STUDIO_BILINGUAL='+inline(buildBilingualPack())+';\n';
+ const player=(biPreamble+['paired_rows.js','paired_player.js','strip_model.js','place_value.js','jump_line.js','jump_player.js','strip_player.js','digit_readback.js','trade_tray.js','group_player.js','digit_player.js','math_pad.js','work_record.js','student_files.js','digital_player.js'].map(read).join('\n')).replace(/\r\n?/g,'\n');
+ const qrSource=require('../../packets_qr_crypto.js').studentEmbedSource().replace(/\r\n?/g,'\n');
+ const qrPlayer='const STUDIO_QR='+qrSource+';\n'+player;
  const previewKeys=read('preview_keys.js').replace(/\r\n?/g,'\n');
  const previewHash=createHash('sha256').update(player+'\n'+previewKeys).digest('base64');
- const digitalAssets={previewKeys,previewHash,player,hash:createHash('sha256').update(player).digest('base64'),css:notation+read('digital.css')+'\n'+read('math_pad.css')};
+ const digitalAssets={previewKeys,previewHash,player,hash:createHash('sha256').update(player).digest('base64'),qrPlayer,qrHash:createHash('sha256').update(qrPlayer).digest('base64'),css:notation+read('digital.css')+'\n'+read('math_pad.css')};
  const sheetScripts=['strip_model.js','fraction_tasks.js','strip_markup.js','jump_line.js','place_value.js','column_tasks.js','wide_numbers.js','wide_tasks.js','trade_tray.js','group_tasks.js','group_art.js','wide_entry.js','wide_comparison.js','missing_amounts.js','doubles_tasks.js','paired_rows.js','worksheet_math.js','worksheet_lesson.js','worksheet_sections.js','worksheet_examples.js','decision_steps.js','writing_space.js','number_choices.js','digit_rows.js','worksheet_engine.js','worksheet_batch.js','contrast_notes.js','worksheet_view.js','digital_sheet.js','work_record.js','worksheet_return.js','problem_desk.js','answer_editor.js','worksheet_editor.js','worksheet_files.js','worksheet_index.js','sheet_navigation.js','student_preview.js','worksheet_ui.js','sample_catalog.js','sample_picker.js','comparison_lesson.js','lesson_revision.js','lesson_planner.js','skill_guide.js','skill_finder.js','teaching_visual.js','worksheet_teaching.js','teach_work.js','step_observations.js','step_report.js','step_review.js','place_review.js','review_work.js','batch_editor.js','example_editor.js','question_bank.js','bank_editor.js','contrast_lesson.js','contrast_editor.js','worksheet_delivery.js'];
- const sheets=require('./worksheet_engine.js')(skills,math);
+ const sheets=require('./worksheet_engine.js')(coreSkills,math);
  const example=sheets.plan(sheets.generate(sheets.base('bridge')));
  const sheetView=require('./worksheet_view.js'),digital=require('./digital_sheet.js');
  const tryFirst=sheets.plan(sheets.tryFirst('bridge'));
@@ -162,11 +186,13 @@ function buildWorksheets(files,lessons){
  assert.equal(createHash('sha256').update(zip).digest('hex'),'acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e');
  const preamble='const teacherShell='+inline(shell)+',teacherProgram=document.currentScript.textContent;\n'+
   'const skills='+inline(skills)+',sampleSets='+inline(sampleSets)+',digitalAssets='+inline(digitalAssets)+';\n';
- const program=preamble+'/*!\n'+read('worksheet_zip_notices.txt')+'\n*/\n'+zip+'\n;\n'+sheetScripts.map(read).join('\n')+'\n';
+ const program=(preamble+'/*!\n'+read('worksheet_zip_notices.txt')+'\n*/\n'+zip+'\n;\n'+sheetScripts.map(read).join('\n')+'\n').replace(/\r\n?/g,'\n');
  assert.ok(!/<\/script/i.test(program));
- files.set('Worksheets.html',shell[0]+'<script>'+program+'</script>'+shell[1]);
+ const teacherHash=createHash('sha256').update(program).digest('base64');
+ files.set('Worksheets.html',shell[0].replace('__CSP__',teacherHash)+'<script>'+program+'</script>'+shell[1]);
  return sampleSets;
 }
+buildWorksheets.bilingualPack=buildBilingualPack;
 module.exports=buildWorksheets;
 if(require.main===module){
  const out=process.argv[2];

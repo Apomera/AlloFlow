@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const source = fs.readFileSync(process.env.ALLO_SECURITY_BASELINE === '1' ? 'tmp/security-remediation-20261101/desktop/runtime.before.cjs' : 'desktop/runtime/alloflow-desktop-runtime.cjs', 'utf8');
 function declaration(name) {
-  const start = source.indexOf('function ' + name + '(');
-  const next = source.indexOf('\n}', start) + 2;
+  const start = indexOfOrThrow(source, 'function ' + name + '(');
+  const next = indexOfOrThrow(source, '\n}', { from: start }) + 2;
   if (start < 0 || next < start) throw Error('Missing runtime function ' + name);
   return source.slice(start, next);
 }

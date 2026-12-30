@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 41, lane ra41: two Ride-Along faults the round 40 sweep found (lane_shoulder NOTES, F1 and F3).
 // F1 (rain s1, -10 emergencyNoPullRight): the car was pulling over for an ambulance when a junction came within
@@ -19,8 +20,8 @@ const src = readFileSync(TOOL, 'utf8');
 let RR, drive;
 
 function makeStepper() {
-  const a = src.indexOf('          // ─── Ride-Along autopilot override ───');
-  const b = src.indexOf('          // In Park: no movement at all');
+  const a = indexOfOrThrow(src, '          // ─── Ride-Along autopilot override ───');
+  const b = indexOfOrThrow(src, '          // In Park: no movement at all');
   if (a < 0 || b < a) throw new Error('Ride-Along block not found');
   const run = new Function('scope', 'with (scope) { var throttleInput = 0, brakeInput = 0, steerLeft = 0, steerRight = 0, gpSteer = 0;\n' + src.slice(a, b) +
     '\nreturn { throttle: throttleInput, brake: brakeInput, steerLeft: steerLeft, steerRight: steerRight }; }');
@@ -191,7 +192,7 @@ describe('Road Ready ra41 F1: an emergency pull-over under way when a junction c
     expect(RR.rideAlongKeepPullOverAtJunction(world, carAt(sigStation + 18, lane + 0.3, 4), size, light, st, false, profile, 0.1, 'clear', em)).toBeNull();
     expect(st._emKeep).toBeNull();
     // the ra33 rule itself is unchanged; the kept pull-over plans its stop like a red light (margin 1 m)
-    const block = src.slice(src.indexOf('          // ─── Ride-Along autopilot override ───'), src.indexOf('          // In Park: no movement at all'));
+    const block = src.slice(indexOfOrThrow(src, '          // ─── Ride-Along autopilot override ───'), indexOfOrThrow(src, '          // In Park: no movement at all'));
     expect(block).toContain('if (raEmJunction && !ras.pulledOver) { raEmergencyHold = false; raEmergencyYield = false; }');
     expect(block).toContain('if (raEmKeep) raEmJunction = false;');
     expect(block).toContain('var raEmKeepPlan = rideAlongStopPlan(raEmKeep.ahead, raSpeedMps, dt, scn.weather, 1.0);');

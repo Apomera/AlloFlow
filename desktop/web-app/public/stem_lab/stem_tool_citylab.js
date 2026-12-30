@@ -44,11 +44,21 @@
     if (!document.getElementById('allo-citylab-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-citylab-a11y-css';
-      a11ySt.textContent = "[data-stem-tool-shell=\"cityLab\"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"cityLab\"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}";
+      a11ySt.textContent = "[data-stem-tool-shell=\"cityLab\"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"cityLab\"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-stem-tool-shell=\"cityLab\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"cityLab\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]) *{color:HighlightText!important;forced-color-adjust:none!important}}";
       document.head.appendChild(a11ySt);
     }
   })();
   // end tool-owned contrast rules
+
+  // ── Wave 22: Reduced motion parity (WCAG 2.3.3, 0 SSR bytes) ──
+  function __alloEnsureCityLabW22A11yCss() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-citylab-w22-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-citylab-w22-a11y-css';
+    st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
+    document.head.appendChild(st);
+  }
+  __alloEnsureCityLabW22A11yCss();
   // Fallback-aware translator reachable from every call site in this tool.
   var __alloCtx_citylab = null;
   // Module-scope strings (town briefs, requirement labels, discussion, history,
@@ -4010,6 +4020,506 @@
     return '﻿' + lines.join('\r\n') + '\r\n';
   }
 
+  function _cityClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _cityClampNum(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) n = fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function computeUrbanHeatAndRunoff(opts) {
+    var cfg = opts && typeof opts === 'object' ? opts : {};
+    var imperviousPct = _cityClampNum(cfg.imperviousPct, 0, 100, 65);
+    var canopyPct = _cityClampNum(cfg.canopyPct, 0, 100, 20);
+    var albedo = _cityClampNum(cfg.albedo, 0.05, 0.85, 0.20);
+    var rainfallMmHr = _cityClampNum(cfg.rainfallMmHr, 0, 300, 50);
+    var areaHa = _cityClampNum(cfg.areaHa, 0.1, 10000, 25);
+
+    var fImp = imperviousPct / 100;
+    var fCan = canopyPct / 100;
+
+    // SCS TR-55 Curve Number & Rational Method peak stormwater runoff (Q = C * i * A / 360 in m3/s)
+    var cnPervious = Math.max(50, 68 - 0.12 * canopyPct);
+    var curveNumber = Math.max(35, Math.min(98, fImp * 98 + (1 - fImp) * cnPervious));
+    var storageMm = (25400 / curveNumber) - 254;
+    var initialAbstractionMm = 0.2 * storageMm;
+    var scsRunoffMm = rainfallMmHr > initialAbstractionMm
+      ? Math.pow(rainfallMmHr - initialAbstractionMm, 2) / (rainfallMmHr - initialAbstractionMm + storageMm)
+      : 0;
+
+    var runoffCoeff = Math.max(0.08, Math.min(0.95, 0.12 + 0.78 * fImp - 0.14 * fCan));
+    var peakRunoffM3s = (runoffCoeff * rainfallMmHr * areaHa) / 360;
+    var runoffVolumeM3 = scsRunoffMm * 10 * areaHa;
+
+    // Green bioswale / sponge-city comparison (detains 35% of effective imperviousness + +15% canopy)
+    var bioImp = Math.max(0, imperviousPct * 0.65);
+    var bioCan = Math.min(100, canopyPct + 15);
+    var bioFImp = bioImp / 100;
+    var bioFCan = bioCan / 100;
+    var bioCnPerv = Math.max(50, 68 - 0.12 * bioCan);
+    var bioCurveNumber = Math.max(35, Math.min(98, bioFImp * 98 + (1 - bioFImp) * bioCnPerv));
+    var bioStorageMm = (25400 / bioCurveNumber) - 254;
+    var bioIaMm = 0.2 * bioStorageMm;
+    var bioScsRunoffMm = rainfallMmHr > bioIaMm
+      ? Math.pow(rainfallMmHr - bioIaMm, 2) / (rainfallMmHr - bioIaMm + bioStorageMm)
+      : 0;
+    var bioRunoffCoeff = Math.max(0.08, Math.min(0.95, 0.12 + 0.78 * bioFImp - 0.14 * bioFCan));
+    var bioswalePeakRunoffM3s = (bioRunoffCoeff * rainfallMmHr * areaHa) / 360;
+    var bioswaleRunoffReductionPct = peakRunoffM3s > 1e-9
+      ? ((peakRunoffM3s - bioswalePeakRunoffM3s) / peakRunoffM3s) * 100
+      : 0;
+
+    // 24-point gamma-shaped stormwater hydrograph (0..120 min)
+    var hydrograph = [];
+    var tpUrban = 18 + (1 - fImp) * 18;
+    var tpBio = tpUrban + 14;
+    for (var i = 0; i <= 24; i++) {
+      var min = i * 5;
+      var uRatio = min / Math.max(5, tpUrban);
+      var bRatio = min / Math.max(5, tpBio);
+      var uShape = min === 0 ? 0 : Math.pow(uRatio, 2.2) * Math.exp(2.2 * (1 - uRatio));
+      var bShape = min === 0 ? 0 : Math.pow(bRatio, 2.0) * Math.exp(2.0 * (1 - bRatio));
+      hydrograph.push({
+        minute: min,
+        urbanM3s: peakRunoffM3s * uShape,
+        bioswaleM3s: bioswalePeakRunoffM3s * bShape
+      });
+    }
+
+    // Oke Urban Heat Island anomaly mitigated by tree canopy & cool-roof albedo
+    var baseImperviousHeatC = 0.8 + 5.8 * fImp;
+    var canopyCoolingC = 3.2 * fCan;
+    var albedoCoolingC = 3.6 * (albedo - 0.15);
+    var deltaTUhiC = Math.max(0, baseImperviousHeatC - canopyCoolingC - albedoCoolingC);
+    var surfaceTempC = 30 + deltaTUhiC * 2.4;
+    var heatRiskBand = deltaTUhiC < 1.5 ? 'low' : (deltaTUhiC < 3.0 ? 'moderate' : (deltaTUhiC < 4.5 ? 'high' : 'extreme'));
+
+    return {
+      imperviousPct: imperviousPct,
+      canopyPct: canopyPct,
+      albedo: albedo,
+      rainfallMmHr: rainfallMmHr,
+      areaHa: areaHa,
+      curveNumber: curveNumber,
+      storageMm: storageMm,
+      initialAbstractionMm: initialAbstractionMm,
+      scsRunoffMm: scsRunoffMm,
+      runoffCoeff: runoffCoeff,
+      peakRunoffM3s: peakRunoffM3s,
+      peakRunoffLs: peakRunoffM3s * 1000,
+      runoffVolumeM3: runoffVolumeM3,
+      bioswaleCurveNumber: bioCurveNumber,
+      bioswaleScsRunoffMm: bioScsRunoffMm,
+      bioswalePeakRunoffM3s: bioswalePeakRunoffM3s,
+      bioswaleRunoffReductionPct: bioswaleRunoffReductionPct,
+      baseImperviousHeatC: baseImperviousHeatC,
+      canopyCoolingC: canopyCoolingC,
+      albedoCoolingC: albedoCoolingC,
+      deltaTUhiC: deltaTUhiC,
+      surfaceTempC: surfaceTempC,
+      heatRiskBand: heatRiskBand,
+      hydrograph: hydrograph
+    };
+  }
+
+  function computeTransitModeShare(opts) {
+    var cfg = opts && typeof opts === 'object' ? opts : {};
+    var population = _cityClampNum(cfg.population, 1000, 10000000, 80000);
+    var densityPerKm2 = _cityClampNum(cfg.densityPerKm2, 100, 40000, 4200);
+    var transitFreqMin = _cityClampNum(cfg.transitFreqMin, 1, 60, 10);
+    var bikeLaneKm = _cityClampNum(cfg.bikeLaneKm, 0, 2000, 45);
+
+    var logDens = Math.log(densityPerKm2 / 500);
+    var bikePer10k = bikeLaneKm / Math.max(0.1, population / 10000);
+
+    var uAuto = 1.6 - 0.35 * logDens;
+    var uTransit = -0.5 + 0.55 * logDens - 0.11 * (transitFreqMin - 6);
+    var uBike = -1.6 + 0.42 * Math.log(1 + bikePer10k) + 0.18 * logDens;
+    var uWalk = -1.4 + 0.62 * logDens;
+
+    var maxU = Math.max(uAuto, uTransit, uBike, uWalk);
+    var eAuto = Math.exp(uAuto - maxU);
+    var eTransit = Math.exp(uTransit - maxU);
+    var eBike = Math.exp(uBike - maxU);
+    var eWalk = Math.exp(uWalk - maxU);
+    var sumE = eAuto + eTransit + eBike + eWalk;
+
+    var pAuto = eAuto / sumE;
+    var pTransit = eTransit / sumE;
+    var pBike = eBike / sumE;
+    var pWalk = eWalk / sumE;
+
+    var avgCommuteKm = _cityClampNum(14 * Math.pow(1500 / densityPerKm2, 0.22), 4, 24, 10);
+    // 250 workdays x 2 trips/day = 500 commute legs/yr; 192 g/km auto, 48 g/km transit, 0 g/km bike/walk
+    var perCapitaCo2KgYr = 500 * avgCommuteKm * (pAuto * 0.192 + pTransit * 0.048);
+    var totalAnnualCo2Tonnes = (perCapitaCo2KgYr * population * 0.55) / 1000;
+
+    var transitLaneCap = Math.min(26000, Math.max(3000, (60 / transitFreqMin) * 900));
+    var commuterThroughputPerHr = pAuto * 1600 + pTransit * transitLaneCap + pBike * 7500 + pWalk * 9000;
+    var peakCommutersPerHr = Math.round(population * 0.22);
+
+    return {
+      population: population,
+      densityPerKm2: densityPerKm2,
+      transitFreqMin: transitFreqMin,
+      bikeLaneKm: bikeLaneKm,
+      modeShare: { auto: pAuto, transit: pTransit, bike: pBike, walk: pWalk },
+      modeSharePct: {
+        auto: pAuto * 100,
+        transit: pTransit * 100,
+        bike: pBike * 100,
+        walk: pWalk * 100
+      },
+      activeAndTransitPct: (pTransit + pBike + pWalk) * 100,
+      avgCommuteKm: avgCommuteKm,
+      perCapitaCo2KgYr: perCapitaCo2KgYr,
+      totalAnnualCo2Tonnes: totalAnnualCo2Tonnes,
+      commuterThroughputPerHr: commuterThroughputPerHr,
+      peakCommutersPerHr: peakCommutersPerHr
+    };
+  }
+
+  function CityClimateHydroCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!R) return null;
+    var el = R.createElement;
+    var tr = (props && typeof props.t === 'function') ? props.t : function (_k, fb) { return fb; };
+    var isContrast = !!(props && (props.isContrast || props.theme === 'contrast'));
+    var isDark = !isContrast && !!(props && (props.isDark || props.theme === 'dark'));
+
+    var impSt = R.useState(props && props.initialImperviousPct != null ? props.initialImperviousPct : 65);
+    var imperviousPct = impSt[0], setImperviousPct = impSt[1];
+    var canSt = R.useState(props && props.initialCanopyPct != null ? props.initialCanopyPct : 22);
+    var canopyPct = canSt[0], setCanopyPct = canSt[1];
+    var albSt = R.useState(props && props.initialAlbedo != null ? props.initialAlbedo : 0.22);
+    var albedo = albSt[0], setAlbedo = albSt[1];
+    var rainSt = R.useState(props && props.initialRainfallMmHr != null ? props.initialRainfallMmHr : 55);
+    var rainfallMmHr = rainSt[0], setRainfallMmHr = rainSt[1];
+    var freqSt = R.useState(props && props.initialTransitFreqMin != null ? props.initialTransitFreqMin : 10);
+    var transitFreqMin = freqSt[0], setTransitFreqMin = freqSt[1];
+    var densSt = R.useState(props && props.initialDensityPerKm2 != null ? props.initialDensityPerKm2 : 4500);
+    var densityPerKm2 = densSt[0], setDensityPerKm2 = densSt[1];
+    var bikeSt = R.useState(props && props.initialBikeLaneKm != null ? props.initialBikeLaneKm : 45);
+    var bikeLaneKm = bikeSt[0], setBikeLaneKm = bikeSt[1];
+    var descSt = R.useState(false);
+    var descOpen = descSt[0], setDescOpen = descSt[1];
+    var sonSt = R.useState(false);
+    var sonifying = sonSt[0], setSonifying = sonSt[1];
+
+    var canvasRef = R.useRef(null);
+    var wrapRef = R.useRef(null);
+
+    var hydro = R.useMemo(function () {
+      return computeUrbanHeatAndRunoff({
+        imperviousPct: imperviousPct,
+        canopyPct: canopyPct,
+        albedo: albedo,
+        rainfallMmHr: rainfallMmHr,
+        areaHa: 25
+      });
+    }, [imperviousPct, canopyPct, albedo, rainfallMmHr]);
+
+    var transit = R.useMemo(function () {
+      return computeTransitModeShare({
+        population: 80000,
+        densityPerKm2: densityPerKm2,
+        transitFreqMin: transitFreqMin,
+        bikeLaneKm: bikeLaneKm
+      });
+    }, [densityPerKm2, transitFreqMin, bikeLaneKm]);
+
+    var graphSeries = R.useMemo(function () {
+      return hydro.hydrograph.map(function (pt) { return { x: pt.minute, y: pt.urbanM3s }; });
+    }, [hydro]);
+
+    var graphAccess = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    var graphDesc = R.useMemo(function () {
+      if (graphAccess && typeof graphAccess.describeGraph === 'function' && graphSeries.length >= 2) {
+        try {
+          var d = graphAccess.describeGraph(graphSeries, { name: tr('stem.citylab.group_storm', 'Stormwater'), t: tr });
+          if (d && d.text) return d.text;
+        } catch (_) {}
+      }
+      return tr('stem.citylab.group_storm', 'Stormwater') + ': Q=' + hydro.peakRunoffM3s.toFixed(2) + ' m³/s (CN ' + hydro.curveNumber.toFixed(0) + ') · ' + tr('stem.citylab.group_heat', 'Surface heat') + ': +' + hydro.deltaTUhiC.toFixed(2) + ' °C.';
+    }, [graphAccess, graphSeries, hydro, tr]);
+
+    R.useEffect(function () {
+      return function () {
+        try {
+          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          if (g && g.isPlaying && g.isPlaying('city-hydro-q') && g.stop) g.stop();
+        } catch (_) {}
+      };
+    }, []);
+
+    var headingId = 'city-climate-hydro-heading';
+    var summaryId = 'city-climate-hydro-summary';
+    var impId = 'city-climate-imp';
+    var canId = 'city-climate-canopy';
+    var albId = 'city-climate-albedo';
+    var freqId = 'city-climate-freq';
+
+    R.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+
+      function draw() {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 720);
+        var W = Math.max(320, Math.min(960, Math.round(rectW)));
+        var H = Math.round(Math.max(225, Math.min(290, W * 0.35)));
+        var dpr = _cityClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+
+        var safeStrokeRect = function (rx, ry, rw, rh) { if (typeof ctx2.strokeRect === 'function') ctx2.strokeRect(rx, ry, rw, rh); };
+        var safeFillText = function (txt, tx, ty) { if (typeof ctx2.fillText === 'function') ctx2.fillText(txt, tx, ty); };
+        var safeDash = function (arr) { if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash(arr); };
+
+        var themeKey = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(themeKey) : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#0b1220') : ((ast && ast.canvas) || '#f8fafc'));
+        var panelBg = isContrast ? '#000000' : (isDark ? '#111b2e' : '#ffffff');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+        var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+        var border = isContrast ? '#ffff00' : (isDark ? '#334155' : '#94a3b8');
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var gap = 10;
+        var colW = Math.floor((W - gap * 4) / 3);
+        var pT = 26, pH = H - 46;
+
+        // Panel 1: Stormwater Hydrograph (Urban vs Bioswale)
+        var x1 = gap;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(x1, pT, colW, pH);
+        ctx2.strokeStyle = border;
+        safeStrokeRect(x1, pT, colW, pH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        safeFillText('Stormwater Hydrograph (m³/s)', x1 + 4, 17);
+
+        var maxQ = Math.max(0.5, hydro.peakRunoffM3s * 1.15);
+        var pts = hydro.hydrograph;
+        ctx2.strokeStyle = isContrast ? '#ff66ff' : '#ef4444';
+        ctx2.lineWidth = 2.2;
+        ctx2.beginPath();
+        pts.forEach(function (pt, idx) {
+          var px = x1 + 8 + (pt.minute / 120) * (colW - 16);
+          var py = pT + pH - 14 - (pt.urbanM3s / maxQ) * (pH - 26);
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+
+        ctx2.strokeStyle = isContrast ? '#00ff66' : '#10b981';
+        ctx2.lineWidth = 2.2;
+        safeDash([6, 4]);
+        ctx2.beginPath();
+        pts.forEach(function (pt, idx) {
+          var px = x1 + 8 + (pt.minute / 120) * (colW - 16);
+          var py = pT + pH - 14 - (pt.bioswaleM3s / maxQ) * (pH - 26);
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+        safeDash([]);
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '600 9.5px system-ui, sans-serif';
+        safeFillText('CN ' + hydro.curveNumber.toFixed(0) + ' | Q=' + hydro.peakRunoffM3s.toFixed(2) + ' vs Bio ' + hydro.bioswalePeakRunoffM3s.toFixed(2), x1 + 6, pT + pH - 4);
+
+        // Panel 2: Urban Heat Island Energy Balance (deg C)
+        var x2 = gap * 2 + colW;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(x2, pT, colW, pH);
+        ctx2.strokeStyle = border;
+        safeStrokeRect(x2, pT, colW, pH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        safeFillText('Urban Heat Island ΔT (°C)', x2 + 4, 17);
+
+        var heatBars = [
+          { lbl: 'Base', val: hydro.baseImperviousHeatC, col: isContrast ? '#ff66ff' : '#f97316' },
+          { lbl: '-Tree', val: hydro.canopyCoolingC, col: isContrast ? '#00ff66' : '#16a34a' },
+          { lbl: '-Roof', val: Math.max(0, hydro.albedoCoolingC), col: isContrast ? '#00ffff' : '#38bdf8' },
+          { lbl: 'Net', val: hydro.deltaTUhiC, col: isContrast ? '#ffff00' : '#ef4444' }
+        ];
+        var bw = Math.max(12, Math.floor((colW - 24) / 4) - 6);
+        heatBars.forEach(function (b, idx) {
+          var bx = x2 + 10 + idx * (bw + 6);
+          var bh = Math.max(2, Math.round((Math.min(7.5, Math.max(0, b.val)) / 7.5) * (pH - 34)));
+          ctx2.fillStyle = b.col;
+          ctx2.fillRect(bx, pT + pH - 20 - bh, bw, bh);
+          ctx2.fillStyle = muted;
+          ctx2.font = '700 9px system-ui, sans-serif';
+          safeFillText(b.lbl, bx, pT + pH - 6);
+        });
+
+        // Panel 3: Transit Mode Share & CO2
+        var x3 = gap * 3 + colW * 2;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(x3, pT, colW, pH);
+        ctx2.strokeStyle = border;
+        safeStrokeRect(x3, pT, colW, pH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        safeFillText('Mode Share & CO₂/cap', x3 + 4, 17);
+
+        var modes = [
+          { lbl: 'Auto', pct: transit.modeSharePct.auto, col: isContrast ? '#ff66ff' : '#f43f5e' },
+          { lbl: 'Transit', pct: transit.modeSharePct.transit, col: isContrast ? '#00ffff' : '#3b82f6' },
+          { lbl: 'Bike', pct: transit.modeSharePct.bike, col: isContrast ? '#00ff66' : '#10b981' },
+          { lbl: 'Walk', pct: transit.modeSharePct.walk, col: isContrast ? '#ffff00' : '#f59e0b' }
+        ];
+        var rowH = Math.max(14, Math.floor((pH - 40) / 4));
+        modes.forEach(function (md, idx) {
+          var ry = pT + 10 + idx * (rowH + 4);
+          var barMax = Math.max(30, colW - 64);
+          var barW = Math.max(2, Math.round((md.pct / 100) * barMax));
+          ctx2.fillStyle = muted;
+          ctx2.font = '700 9.5px system-ui, sans-serif';
+          safeFillText(md.lbl, x3 + 6, ry + 11);
+          ctx2.fillStyle = md.col;
+          ctx2.fillRect(x3 + 48, ry + 2, barW, Math.max(8, rowH - 4));
+          ctx2.fillStyle = ink;
+          safeFillText(md.pct.toFixed(0) + '%', x3 + 52 + barW, ry + 11);
+        });
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '600 10px system-ui, sans-serif';
+        safeFillText(
+          'UHI +' + hydro.deltaTUhiC.toFixed(2) + '°C (' + hydro.heatRiskBand + ') | Bioswales -' + hydro.bioswaleRunoffReductionPct.toFixed(0) + '% Q | ' + Math.round(transit.perCapitaCo2KgYr) + ' kg CO₂/yr | ' + Math.round(transit.commuterThroughputPerHr).toLocaleString() + ' pph',
+          gap, H - 5
+        );
+      }
+
+      draw();
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function () { draw(); });
+        ro.observe(wrap || cv);
+      } else if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        var onR = function () { draw(); };
+        window.addEventListener('resize', onR);
+      }
+      return function () {
+        if (ro) ro.disconnect();
+      };
+    }, [hydro, transit, isContrast, isDark]);
+
+    var toggleSonify = function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setDescOpen(true);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying('city-hydro-q')) {
+        if (ga.stop) ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(graphSeries, {});
+      if (plan) {
+        setSonifying(true);
+        var hd = ga.playPlan(plan, { key: 'city-hydro-q', onEnd: function () { setSonifying(false); } });
+        if (!hd) setSonifying(false);
+      }
+    };
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#111b2e' : '#ffffff');
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#475569' : '#94a3b8');
+    var textCol = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var subCol = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? '#ffff00' : (active ? '#0284c7' : '#64748b')),
+        background: isContrast ? (active ? '#ffff00' : '#000000') : (active ? '#0369a1' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? (active ? '#000000' : '#ffffff') : (active ? '#ffffff' : textCol)
+      };
+    };
+
+    var presets = [
+      { id: 'sprawl', label: tr('stem.citylab.mis_hard_name', 'Hard surfaces shed water'), imp: 82, can: 8, alb: 0.14, freq: 30, dens: 1200, bike: 5 },
+      { id: 'sponge', label: tr('stem.citylab.col_gi_full', 'Green infrastructure'), imp: 32, can: 48, alb: 0.55, freq: 8, dens: 5500, bike: 70 },
+      { id: 'transit', label: tr('stem.citylab.cost_transit', 'Bus stops'), imp: 58, can: 30, alb: 0.45, freq: 4, dens: 11000, bike: 110 },
+      { id: 'cool', label: tr('stem.citylab.tool_cool', 'Cool roofs'), imp: 45, can: 55, alb: 0.68, freq: 10, dens: 4800, bike: 60 }
+    ];
+
+    return el('section', {
+      'data-city-climate-hydro-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 14, border: '1px solid ' + cardBorder, background: cardBg, color: textCol, padding: 14, marginTop: 12 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h3', { id: headingId, style: { margin: 0, fontSize: 15, fontWeight: 800, color: textCol } },
+          tr('stem.citylab.group_storm', 'Stormwater') + ' · ' + tr('stem.citylab.group_heat', 'Surface heat') + ' · ' + tr('stem.citylab.lens_bus', 'Bus')),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          'ΔT +' + hydro.deltaTUhiC.toFixed(2) + '°C · Q ' + hydro.peakRunoffM3s.toFixed(2) + ' m³/s · ' + Math.round(transit.perCapitaCo2KgYr) + ' kg CO₂/yr')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        presets.map(function (pr) {
+          return el('button', {
+            key: pr.id, type: 'button', 'data-city-climate-preset': pr.id, style: btnStyle(false),
+            onClick: function () {
+              setImperviousPct(pr.imp); setCanopyPct(pr.can); setAlbedo(pr.alb);
+              setTransitFreqMin(pr.freq); setDensityPerKm2(pr.dens); setBikeLaneKm(pr.bike);
+            }
+          }, pr.label);
+        }),
+        el('button', { type: 'button', 'data-city-hydro-describe': 'true', 'aria-pressed': descOpen ? 'true' : 'false', style: btnStyle(descOpen), onClick: function () { setDescOpen(function (o) { return !o; }); } }, descOpen ? tr('stem.graph_access.kf_hide', 'Hide') : tr('stem.graph_access.describe', 'Describe this graph')),
+        el('button', { type: 'button', 'data-city-hydro-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', style: btnStyle(sonifying), onClick: toggleSonify }, sonifying ? tr('stem.graph_access.stop', 'Stop') : tr('stem.graph_access.hear', 'Hear this graph'))
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-city-climate-hydro-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+        })
+      ),
+      el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 10 } },
+        el('div', null,
+          el('label', { htmlFor: impId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, tr('stem.citylab.ind_runoff_c', 'Area-weighted runoff coefficient C') + ': ' + imperviousPct.toFixed(0) + '%'),
+          el('input', { id: impId, type: 'range', min: 5, max: 95, step: 1, value: imperviousPct, onChange: function (e) { setImperviousPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: canId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, tr('stem.citylab.cost_gi_note', 'rain gardens, permeable paving, canopy') + ': ' + canopyPct.toFixed(0) + '%'),
+          el('input', { id: canId, type: 'range', min: 0, max: 75, step: 1, value: canopyPct, onChange: function (e) { setCanopyPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: albId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, tr('stem.citylab.col_cool', 'Cool roof') + ': ' + albedo.toFixed(2)),
+          el('input', { id: albId, type: 'range', min: 0.10, max: 0.75, step: 0.01, value: albedo, onChange: function (e) { setAlbedo(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: freqId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, tr('stem.citylab.col_stop', 'Bus stop') + ': ' + transitFreqMin.toFixed(0) + ' min'),
+          el('input', { id: freqId, type: 'range', min: 2, max: 40, step: 1, value: transitFreqMin, onChange: function (e) { setTransitFreqMin(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      el('p', { id: summaryId, 'data-city-hydro-description': 'true', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
+        tr('stem.citylab.group_storm', 'Stormwater') + ': CN ' + hydro.curveNumber.toFixed(1) + ' (' + hydro.scsRunoffMm.toFixed(1) + ' mm · ' + Math.round(hydro.runoffVolumeM3).toLocaleString() + ' m³) · ' +
+        tr('stem.citylab.lens_bus', 'Bus') + ': ' + transit.activeAndTransitPct.toFixed(1) + '%' +
+        (descOpen ? (' · ' + graphDesc) : '')
+      )
+    );
+  }
+
   // ===================================================================
   // SECTION 3 - TEST SEAM
   // Exposed before the StemLab guard so the suite can load this file
@@ -4106,7 +4616,12 @@
     CODE_ATLAS_IDS: CODE_ATLAS_IDS, briefRows: briefRows, briefLens: briefLens, briefCelebrates: briefCelebrates,
     fwScale: fwScale,
     // W8 (2026-11-04).
-    followPoint: followPoint, cityAim: cityAim, FOLLOW_MARGIN: FOLLOW_MARGIN, FOLLOW_MS: FOLLOW_MS
+    followPoint: followPoint, cityAim: cityAim, FOLLOW_MARGIN: FOLLOW_MARGIN, FOLLOW_MS: FOLLOW_MS,
+    // Wave 9 — Urban microclimate, SCS/Rational stormwater runoff & transit mode-share physics.
+    computeUrbanHeatAndRunoff: computeUrbanHeatAndRunoff,
+    computeTransitModeShare: computeTransitModeShare,
+    CityClimateHydroCanvas: CityClimateHydroCanvas,
+    clampedDpr: _cityClampedDpr
   };
   }
 
@@ -4446,6 +4961,31 @@
       }
     }
     if (S.renderer && S.renderer.setClearColor) S.renderer.setClearColor(pal.clear, 1);
+    if (S.renderer && typeof S.renderer.setPixelRatio === 'function') {
+      S.renderer.setPixelRatio(_cityClampedDpr());
+    }
+    if (S.renderer && S.renderer.domElement && typeof ResizeObserver === 'function' && !S._cityResizeObserver) {
+      var _cityObsTarget = S.renderer.domElement.parentElement || S.renderer.domElement;
+      var _cityRo = new ResizeObserver(function () {
+        if (!S.renderer || !S.renderer.domElement || !S.renderer.domElement.isConnected) {
+          try { _cityRo.disconnect(); } catch (_) {}
+          if (S._cityResizeObserver === _cityRo) S._cityResizeObserver = null;
+          return;
+        }
+        var rw = _cityObsTarget.clientWidth || S.renderer.domElement.clientWidth || 0;
+        var rh = _cityObsTarget.clientHeight || S.renderer.domElement.clientHeight || 0;
+        if (rw > 0 && rh > 0) {
+          if (typeof S.renderer.setPixelRatio === 'function') S.renderer.setPixelRatio(_cityClampedDpr());
+          if (typeof S.renderer.setSize === 'function') S.renderer.setSize(rw, rh, false);
+          if (S.camera && typeof S.camera.updateProjectionMatrix === 'function') {
+            S.camera.aspect = rw / Math.max(1, rh);
+            S.camera.updateProjectionMatrix();
+          }
+        }
+      });
+      _cityRo.observe(_cityObsTarget);
+      S._cityResizeObserver = _cityRo;
+    }
 
     function addBox(x, y, z, sx, sy, sz, colour, opts) {
       var mesh = new THREE.Mesh(box, cityMaterial(THREE, colour, opts));
@@ -5851,6 +6391,7 @@
     ],
 
     render: function (ctx) {
+      try { __alloEnsureCityLabW22A11yCss(); } catch (e) {}
       try { __alloCtx_citylab = ctx; } catch (e) {}
       var React = ctx.React;
       var h = React.createElement;
@@ -9313,9 +9854,9 @@
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
           a.href = url; a.download = filename;
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-          return true;
+          var okD = false;
+          try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
+          return okD;
         } catch (_) {
           announceToSR(__alloT('stem.citylab.sr_download_failed_in_this_browser', 'Download failed in this browser.'));
           return false;
@@ -10626,60 +11167,68 @@
 
       function aboutPanel() {
         return h('div', null,
-          panel('about-1', t('stem.citylab.about_title', 'What this tool does and does not do'),
-            h('div', { className: 'text-[0.6875rem] space-y-2', style: { color: dim } },
-              h('p', null, fmt(t('stem.citylab.about_frozen', '{town} does not grow, tick, or keep score. It is frozen. Every number you see is computed from the plan exactly as it stands, which means you can undo any change and get exactly the number you had before.'), { town: scen.town })),
-              h('p', null, h('strong', { style: { color: ink } }, t('stem.citylab.measured_numbers', 'Measured numbers ')),
-                t('stem.citylab.about_measured', 'are counts, areas and distances over the plan you drew. There is nothing to disagree with in them and no assumption can move them.')),
-              h('p', null, h('strong', { style: { color: ink } }, t('stem.citylab.modelled_numbers', 'Modelled numbers ')),
-                t('stem.citylab.about_modelled', 'come from a published formula with parameters that reasonable people put at different values. Every one of them opens to show the formula, the parameters, where the range comes from, and the honest caveat about what the formula cannot tell you.')),
-              h('p', null, h('strong', { style: { color: ink } }, t('stem.citylab.some_things_are_missing_on_purpose', 'Some things are missing on purpose. ')),
-                t('stem.citylab.about_missing', 'What a plan does to rents, to who ends up living where, to jobs, to property values, to crime, or to schools is genuinely contested among people who study it for a living. A simulation that printed a rent number would be handing you a disputed claim in the most convincing form there is: a number you produced yourself. So this tool does not print one. Those questions are real and they belong in the discussion, in the documented history of how places were actually planned, and in the arguments people have at real planning board meetings.')),
-              h('p', null, t('stem.citylab.about_walk', 'The walk distances are measured along streets and paths, not in a straight line. A parcel on the far bank of the river with no bridge is not two hundred metres away. It is unreachable, and the tool says so.')),
-              h('p', null, t('stem.citylab.about_access', 'A road serves the parcels it runs into. A road on the next parcel does not count, for homes or for walking, because both are measured along the same links.')),
-              h('p', null, t('stem.citylab.about_heat', 'The Heat view and the surface heat numbers are modelled: how much hotter roofs and pavement get than shaded, planted ground on a summer afternoon, from published ranges. Cool roofs and green infrastructure lower them. They are not air temperature and say nothing about anyone\'s health.')),
-              h('p', null, t('stem.citylab.about_access_view', 'The Access gaps view is measured: for every home a road reaches, which of a park, a bus stop and a school or clinic is out of walking range. It counts homes. It is not a score for the plan, and it does not know who lives in them.')),
-              h('p', null, t('stem.citylab.about_predict', 'Every few changes, and before every change if you choose, a change waits for your prediction before it is applied: pick a number, say which way it will move and roughly how far, then see what happened. Predictions are never scored.')),
-              h('p', null, t('stem.citylab.about_xp_v2', 'XP is awarded once each for things the model can check: pressing Check my plan when a plan built here meets every required part of a town\'s brief, testing a plan in the Assumption Lab, submitting a memo with evidence, and completing a mission without the "one way" reveal. Nothing in the contested tier earns XP, because it has no numbers to check.')),
-              h('p', null, t('stem.citylab.about_xp_hearing', 'The hearing earns XP once per town, when the objection you answer comes from one of the two stakeholders and your answer cites a number that stakeholder watches.')))),
-          panel('about-sources', t('stem.citylab.about_sources_title', 'Where the numbers come from'),
-            h('div', { className: 'text-[0.6875rem] space-y-1', style: { color: dim } },
-              sourceNote('runoff'), sourceNote('area'), sourceNote('gi'), sourceNote('storm'), sourceNote('cost'),
-              sourceNote('population'), sourceNote('water'), sourceNote('sea'),
-              sourceNote('heat'), sourceNote('imperv'), sourceNote('transit'))),
-          panel('about-2', t('stem.citylab.about_keyboard_title', 'Keyboard and screen reader'),
-            h('ul', { className: 'text-[0.6875rem] list-disc pl-4 space-y-1', style: { color: dim } },
-              h('li', null, t('stem.citylab.about_kb_grid', 'Every parcel is a real button. The map is one stop on the Tab key: Tab into it, use the arrow keys to move, and press Enter or Space to select a parcel, then use the inspector below the map.')),
-              h('li', null, t('stem.citylab.about_kb_table', 'The parcel table is not a summary. It is the same plan, fully editable, and any plan you can build on the map you can build in the table.')),
-              h('li', null, t('stem.citylab.every_change_is_announced_with_what_mo', 'Every change is announced with what moved, not just what you did.')),
-              h('li', null, t('stem.citylab.about_kb_predict', 'When a change is waiting for your prediction, its new numbers are not announced until you answer.')),
-              h('li', null, t('stem.citylab.land_use_is_shown_by_a_two_letter_code', 'Land use is shown by a two-letter code and a fill pattern as well as colour.')),
-              h('li', null, t('stem.citylab.about_kb_describe_v2', 'Describe the map row by row, under the map, reads out every row of whichever lens is showing, on the map and on the 3D board.')),
-              h('li', null, t('stem.citylab.about_kb_sound', 'Listen to the requirements plays one tone per requirement: higher means more room left, and a buzzy tone means not met. Listen to a row plays the selected row from west to east as pitch. Sound only starts when you press a button, and everything it says is also written on screen.')),
-              h('li', null, t('stem.citylab.there_are_no_timers_anywhere_in_this_t', 'There are no timers anywhere in this tool.')))),
-          panel('about-3', t('stem.citylab.about_links_title', 'Take this somewhere'),
-            h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
-              [{ id: 'gisStudio', icon: '🌐', tool: t('stem.citylab.link_gis', 'GIS Studio'),
-                 why: t('stem.citylab.link_gis_why', 'Analyse a place that actually exists, with real imported data, and compare it to what you designed.') },
-               { id: 'bridgeLab', icon: '🌉', tool: t('stem.citylab.link_bridge', 'Bridge Engineering Lab'),
-                 why: t('stem.citylab.link_bridge_why', 'That river crossing costs 2.8 million dollars for a reason. Find out what is holding it up.') },
-               { id: 'stewardshipHub', icon: '♻️', tool: t('stem.citylab.link_stewardship', 'Environmental Stewardship'),
-                 why: t('stem.citylab.link_stewardship_why', 'The watershed campaigns pick up exactly where the runoff model here stops.') },
-               { id: 'archStudio', icon: '🏗️', tool: t('stem.citylab.link_arch', 'Architecture Studio'),
-                 why: t('stem.citylab.link_arch_why', 'You zoned the parcel. Now design what actually stands on it.') }
-              ].map(function (b) {
-                return h('button', {
-                  key: b.id, type: 'button',
-                  'aria-label': fmt(t('stem.citylab.link_aria', 'Open {tool}. {why}'), { tool: b.tool, why: b.why }),
-                  onClick: function () { if (typeof setStemLabTool === 'function') setStemLabTool(b.id); },
-                  className: 'text-left rounded-lg p-2.5 border',
-                  style: { background: panelBg, borderColor: panelBorder }
-                },
-                  h('span', { className: 'flex items-center gap-2' },
-                    h('span', { className: 'text-sm', 'aria-hidden': 'true' }, b.icon),
-                    h('span', { className: 'text-[0.6875rem] font-black', style: { color: ink } }, b.tool)),
-                  h('span', { className: 'block text-[0.6875rem] mt-1', style: { color: dim } }, b.why));
-              }))));
+          panel('about-1', null,
+            h('details', { 'data-citylab-about-details': 'true' },
+              h('summary', { className: 'cursor-pointer text-[0.75rem] font-black', style: { color: ink, listStylePosition: 'inside' } }, t('stem.citylab.about_title', 'What this tool does and does not do')),
+              h('div', { className: 'text-[0.6875rem] space-y-2 mt-2', style: { color: dim } },
+                h('p', null, fmt(t('stem.citylab.about_frozen', '{town} does not grow, tick, or keep score. It is frozen. Every number you see is computed from the plan exactly as it stands, which means you can undo any change and get exactly the number you had before.'), { town: scen.town })),
+                h('p', null, h('strong', { style: { color: ink } }, t('stem.citylab.measured_numbers', 'Measured numbers ')),
+                  t('stem.citylab.about_measured', 'are counts, areas and distances over the plan you drew. There is nothing to disagree with in them and no assumption can move them.')),
+                h('p', null, h('strong', { style: { color: ink } }, t('stem.citylab.modelled_numbers', 'Modelled numbers ')),
+                  t('stem.citylab.about_modelled', 'come from a published formula with parameters that reasonable people put at different values. Every one of them opens to show the formula, the parameters, where the range comes from, and the honest caveat about what the formula cannot tell you.')),
+                h('p', null, h('strong', { style: { color: ink } }, t('stem.citylab.some_things_are_missing_on_purpose', 'Some things are missing on purpose. ')),
+                  t('stem.citylab.about_missing', 'What a plan does to rents, to who ends up living where, to jobs, to property values, to crime, or to schools is genuinely contested among people who study it for a living. A simulation that printed a rent number would be handing you a disputed claim in the most convincing form there is: a number you produced yourself. So this tool does not print one. Those questions are real and they belong in the discussion, in the documented history of how places were actually planned, and in the arguments people have at real planning board meetings.')),
+                h('p', null, t('stem.citylab.about_walk', 'The walk distances are measured along streets and paths, not in a straight line. A parcel on the far bank of the river with no bridge is not two hundred metres away. It is unreachable, and the tool says so.')),
+                h('p', null, t('stem.citylab.about_access', 'A road serves the parcels it runs into. A road on the next parcel does not count, for homes or for walking, because both are measured along the same links.')),
+                h('p', null, t('stem.citylab.about_heat', 'The Heat view and the surface heat numbers are modelled: how much hotter roofs and pavement get than shaded, planted ground on a summer afternoon, from published ranges. Cool roofs and green infrastructure lower them. They are not air temperature and say nothing about anyone\'s health.')),
+                h('p', null, t('stem.citylab.about_access_view', 'The Access gaps view is measured: for every home a road reaches, which of a park, a bus stop and a school or clinic is out of walking range. It counts homes. It is not a score for the plan, and it does not know who lives in them.')),
+                h('p', null, t('stem.citylab.about_predict', 'Every few changes, and before every change if you choose, a change waits for your prediction before it is applied: pick a number, say which way it will move and roughly how far, then see what happened. Predictions are never scored.')),
+                h('p', null, t('stem.citylab.about_xp_v2', 'XP is awarded once each for things the model can check: pressing Check my plan when a plan built here meets every required part of a town\'s brief, testing a plan in the Assumption Lab, submitting a memo with evidence, and completing a mission without the "one way" reveal. Nothing in the contested tier earns XP, because it has no numbers to check.')),
+                h('p', null, t('stem.citylab.about_xp_hearing', 'The hearing earns XP once per town, when the objection you answer comes from one of the two stakeholders and your answer cites a number that stakeholder watches.'))))),
+          panel('about-sources', null,
+            h('details', { 'data-citylab-sources-details': 'true' },
+              h('summary', { className: 'cursor-pointer text-[0.75rem] font-black', style: { color: ink, listStylePosition: 'inside' } }, t('stem.citylab.about_sources_title', 'Where the numbers come from')),
+              h('div', { className: 'text-[0.6875rem] space-y-1 mt-2', style: { color: dim } },
+                sourceNote('runoff'), sourceNote('area'), sourceNote('gi'), sourceNote('storm'), sourceNote('cost'),
+                sourceNote('population'), sourceNote('water'), sourceNote('sea'),
+                sourceNote('heat'), sourceNote('imperv'), sourceNote('transit')))),
+          panel('about-2', null,
+            h('details', { 'data-citylab-keyboard-details': 'true' },
+              h('summary', { className: 'cursor-pointer text-[0.75rem] font-black', style: { color: ink, listStylePosition: 'inside' } }, t('stem.citylab.about_keyboard_title', 'Keyboard and screen reader')),
+              h('ul', { className: 'text-[0.6875rem] list-disc pl-4 space-y-1 mt-2', style: { color: dim } },
+                h('li', null, t('stem.citylab.about_kb_grid', 'Every parcel is a real button. The map is one stop on the Tab key: Tab into it, use the arrow keys to move, and press Enter or Space to select a parcel, then use the inspector below the map.')),
+                h('li', null, t('stem.citylab.about_kb_table', 'The parcel table is not a summary. It is the same plan, fully editable, and any plan you can build on the map you can build in the table.')),
+                h('li', null, t('stem.citylab.every_change_is_announced_with_what_mo', 'Every change is announced with what moved, not just what you did.')),
+                h('li', null, t('stem.citylab.about_kb_predict', 'When a change is waiting for your prediction, its new numbers are not announced until you answer.')),
+                h('li', null, t('stem.citylab.land_use_is_shown_by_a_two_letter_code', 'Land use is shown by a two-letter code and a fill pattern as well as colour.')),
+                h('li', null, t('stem.citylab.about_kb_describe_v2', 'Describe the map row by row, under the map, reads out every row of whichever lens is showing, on the map and on the 3D board.')),
+                h('li', null, t('stem.citylab.about_kb_sound', 'Listen to the requirements plays one tone per requirement: higher means more room left, and a buzzy tone means not met. Listen to a row plays the selected row from west to east as pitch. Sound only starts when you press a button, and everything it says is also written on screen.')),
+                h('li', null, t('stem.citylab.there_are_no_timers_anywhere_in_this_t', 'There are no timers anywhere in this tool.'))))),
+          panel('about-3', null,
+            h('details', { 'data-citylab-links-details': 'true' },
+              h('summary', { className: 'cursor-pointer text-[0.75rem] font-black', style: { color: ink, listStylePosition: 'inside' } }, t('stem.citylab.about_links_title', 'Take this somewhere')),
+              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2' },
+                [{ id: 'gisStudio', icon: '🌐', tool: t('stem.citylab.link_gis', 'GIS Studio'),
+                   why: t('stem.citylab.link_gis_why', 'Analyse a place that actually exists, with real imported data, and compare it to what you designed.') },
+                 { id: 'bridgeLab', icon: '🌉', tool: t('stem.citylab.link_bridge', 'Bridge Engineering Lab'),
+                   why: t('stem.citylab.link_bridge_why', 'That river crossing costs 2.8 million dollars for a reason. Find out what is holding it up.') },
+                 { id: 'stewardshipHub', icon: '♻️', tool: t('stem.citylab.link_stewardship', 'Environmental Stewardship'),
+                   why: t('stem.citylab.link_stewardship_why', 'The watershed campaigns pick up exactly where the runoff model here stops.') },
+                 { id: 'archStudio', icon: '🏗️', tool: t('stem.citylab.link_arch', 'Architecture Studio'),
+                   why: t('stem.citylab.link_arch_why', 'You zoned the parcel. Now design what actually stands on it.') }
+                ].map(function (b) {
+                  return h('button', {
+                    key: b.id, type: 'button',
+                    'aria-label': fmt(t('stem.citylab.link_aria', 'Open {tool}. {why}'), { tool: b.tool, why: b.why }),
+                    onClick: function () { if (typeof setStemLabTool === 'function') setStemLabTool(b.id); },
+                    className: 'text-left rounded-lg p-2.5 border',
+                    style: { background: panelBg, borderColor: panelBorder }
+                  },
+                    h('span', { className: 'flex items-center gap-2' },
+                      h('span', { className: 'text-sm', 'aria-hidden': 'true' }, b.icon),
+                      h('span', { className: 'text-[0.6875rem] font-black', style: { color: ink } }, b.tool)),
+                    h('span', { className: 'block text-[0.6875rem] mt-1', style: { color: dim } }, b.why));
+                })))));
       }
 
       // ---- W3: the first-two-minutes coach ---------------------------------
@@ -11364,7 +11913,7 @@
       // the decorative icon steps aside on a phone so the row stays one line).
       var narrowHead = typeof window !== 'undefined' && window.innerWidth < 480;
       var t1Head = sc && sc.tier1 ? sc.tier1 : {};
-      return h('div', { className: 'w-full', onPointerDownCapture: cueGesture, onKeyDownCapture: cueGesture },
+      return h('div', { className: 'w-full', style: { backgroundColor: onDark ? '#000000' : '#f8fafc', color: ink, borderRadius: '16px', padding: '8px' }, onPointerDownCapture: cueGesture, onKeyDownCapture: cueGesture },
         h('section', {
           'data-citylab-hero': 'true',
           className: 'rounded-2xl border mb-2 px-3 py-2.5 shadow-sm',
@@ -11474,6 +12023,14 @@
         // "tab panel" really contains what the tab opened.
         h('div', { role: 'tabpanel', id: 'citylab-panel-' + activeTab, 'aria-labelledby': 'citylab-tab-' + activeTab },
           body),
+
+        !(boardView === 'model' && !stageLive) ? h(CityClimateHydroCanvas, {
+          React: React,
+          isDark: false,
+          isContrast: onDark,
+          t: t,
+          reduceMotion: !!(ctx && ctx.reduceMotion)
+        }) : null,
 
         h('p', { className: 'text-[0.625rem] mt-3 text-center', style: { color: dim } },
           fmt(t('stem.citylab.footer', 'Runoff uses the rational method with published coefficients; costs are unit costs times quantities. Both are screening estimates for teaching, not engineering design. {town} is a fictional town, so nothing here misrepresents a real place.'), { town: scen.town }))

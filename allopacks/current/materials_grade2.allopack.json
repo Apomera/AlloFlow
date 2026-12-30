@@ -103,6 +103,40 @@
             "label": "I picked one thing at home and said why it is made of that",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "mt-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "mt-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "mt-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "mt-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "mt-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "mt-memory",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "mt-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "mt-challenge",
+            "instruction": 8
+          }
         ]
       },
       "meta": "2nd Grade • 4 goals • look around your home"
@@ -149,6 +183,60 @@
                   "anchorX": 72,
                   "anchorY": 60
                 }
+              ],
+              "explore": {
+                "imageHash": "img-10cj-e68b3b01",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "look-through-the-glass",
+                  "label": "Look through the glass",
+                  "description": "You can see the tree through this window. A smooth spoon can still block your view.",
+                  "x": 26,
+                  "y": 43,
+                  "check": {
+                    "resourceRef": "mt-quiz",
+                    "itemKey": "question-eb383ff855"
+                  },
+                  "reading": {
+                    "resourceRef": "mt-reading",
+                    "cue": "Clear glass lets us",
+                    "glossaryRef": "mt-glossary",
+                    "term": "Property"
+                  },
+                  "practice": {
+                    "question": "Which test helps you pick a clear window?",
+                    "first": "Feel for a smooth surface",
+                    "second": "Look for a tree through it",
+                    "correctIndex": 1,
+                    "hint": "Think about what you want to see from inside."
+                  }
+                },
+                {
+                  "id": "a-sweater-that-bends",
+                  "label": "A sweater that bends",
+                  "description": "See how the cloth folds. A sleeve needs to move with your arm.",
+                  "x": 68,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "mt-quiz",
+                    "itemKey": "question-ced1a1c9a0"
+                  },
+                  "reading": {
+                    "resourceRef": "mt-reading",
+                    "cue": "knitted sweater bends",
+                    "glossaryRef": "mt-glossary",
+                    "term": "Bendy"
+                  },
+                  "practice": {
+                    "question": "Which property helps you bend your elbow in a sleeve?",
+                    "first": "The cloth can curve",
+                    "second": "The cloth is purple",
+                    "correctIndex": 0,
+                    "hint": "Imagine making the sleeve out of a stiff board."
+                  }
+                }
               ]
             },
             {
@@ -174,6 +262,60 @@
                   "position": "top-right",
                   "anchorX": 72,
                   "anchorY": 52
+                }
+              ],
+              "explore": {
+                "imageHash": "img-13lr-a502190f",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "a-round-drop",
+                  "label": "A round drop",
+                  "description": "Water sits in a bead on the left sample. It may roll off.",
+                  "x": 26,
+                  "y": 46,
+                  "check": {
+                    "resourceRef": "mt-quiz",
+                    "itemKey": "question-6d14cce31b"
+                  },
+                  "reading": {
+                    "resourceRef": "mt-reading",
+                    "cue": "helps keep rain out",
+                    "glossaryRef": "mt-glossary",
+                    "term": "Waterproof"
+                  },
+                  "practice": {
+                    "question": "What would you check next for a rain cover?",
+                    "first": "Does it smell like rain?",
+                    "second": "Does water get through?",
+                    "correctIndex": 1,
+                    "hint": "Picture a dry shirt under the cover. What should stay dry?"
+                  }
+                },
+                {
+                  "id": "a-damp-patch",
+                  "label": "A damp patch",
+                  "description": "The right sample has a dark patch where water spread.",
+                  "x": 74,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "mt-quiz",
+                    "itemKey": "question-6d14cce31b"
+                  },
+                  "reading": {
+                    "resourceRef": "mt-reading",
+                    "cue": "take it in",
+                    "glossaryRef": "mt-glossary",
+                    "term": "Absorb"
+                  },
+                  "practice": {
+                    "question": "Which job needs a cloth that takes in water?",
+                    "first": "Drying a wet table",
+                    "second": "Covering a picnic in rain",
+                    "correctIndex": 0,
+                    "hint": "Think about where you want the water to go."
+                  }
                 }
               ]
             },
@@ -337,6 +479,60 @@
                   "anchorX": 76,
                   "anchorY": 44
                 }
+              ],
+              "explore": {
+                "imageHash": "img-f3j-0fd5ead3",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "a-bend",
+                  "label": "A bend",
+                  "description": "The blue strip curves into an arch. Its ends come closer together.",
+                  "x": 27,
+                  "y": 20,
+                  "check": {
+                    "resourceRef": "mt-quiz",
+                    "itemKey": "question-ced1a1c9a0"
+                  },
+                  "reading": {
+                    "resourceRef": "mt-reading",
+                    "cue": "curves without breaking",
+                    "glossaryRef": "mt-glossary",
+                    "term": "Bendy"
+                  },
+                  "practice": {
+                    "question": "Which change can you see in the strip?",
+                    "first": "It got longer",
+                    "second": "It curved",
+                    "correctIndex": 1,
+                    "hint": "Follow the strip from one hand to the other."
+                  }
+                },
+                {
+                  "id": "a-stretch",
+                  "label": "A stretch",
+                  "description": "A rubber band can get longer as the hands move apart.",
+                  "x": 76,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "mt-quiz",
+                    "itemKey": "question-ced1a1c9a0"
+                  },
+                  "reading": {
+                    "resourceRef": "mt-reading",
+                    "cue": "rubber band gets longer",
+                    "glossaryRef": "mt-glossary",
+                    "term": "Property"
+                  },
+                  "practice": {
+                    "question": "How could you tell how much the band stretched?",
+                    "first": "Compare its length before and after",
+                    "second": "Compare its color before and after",
+                    "correctIndex": 0,
+                    "hint": "Choose a change you could measure with a ruler."
+                  }
+                }
               ]
             },
             {
@@ -487,6 +683,60 @@
                   "position": "center-right",
                   "anchorX": 72,
                   "anchorY": 77
+                }
+              ],
+              "explore": {
+                "imageHash": "img-gov-dc51f277",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "one-water-measure",
+                  "label": "One water measure",
+                  "description": "The same spoon can help you add equal amounts to each piece.",
+                  "x": 32,
+                  "y": 78,
+                  "check": {
+                    "resourceRef": "mt-quiz",
+                    "itemKey": "question-ad8316c7fb"
+                  },
+                  "reading": {
+                    "resourceRef": "mt-reading",
+                    "cue": "same water amount",
+                    "glossaryRef": "mt-glossary",
+                    "term": "Test"
+                  },
+                  "practice": {
+                    "question": "How should you fill the spoon for each sample?",
+                    "first": "To a different level",
+                    "second": "To the same level",
+                    "correctIndex": 1,
+                    "hint": "Check that only the kind of sample changes."
+                  }
+                },
+                {
+                  "id": "equal-waiting-time",
+                  "label": "Equal waiting time",
+                  "description": "A timer helps you give each sample the same time to take in water.",
+                  "x": 72,
+                  "y": 76,
+                  "check": {
+                    "resourceRef": "mt-quiz",
+                    "itemKey": "question-ad8316c7fb"
+                  },
+                  "reading": {
+                    "resourceRef": "mt-reading",
+                    "cue": "fresh dry pieces",
+                    "glossaryRef": "mt-glossary",
+                    "term": "Test"
+                  },
+                  "practice": {
+                    "question": "One piece got an extra minute. How can you try again fairly?",
+                    "first": "Use dry pieces and equal times",
+                    "second": "Add extra water to the other pieces",
+                    "correctIndex": 0,
+                    "hint": "Reset both the clock and the samples before you start."
+                  }
                 }
               ]
             },
@@ -811,7 +1061,8 @@
               "Glass is the only material anyone knows how to shape"
             ],
             "correctAnswer": "It lets us see outside and resists dents",
-            "conceptLabel": "the material fits the job"
+            "conceptLabel": "the material fits the job",
+            "studyKey": "question-eb383ff855"
           },
           {
             "type": "mcq",
@@ -823,7 +1074,8 @@
               "They both keep water out, so either one works"
             ],
             "correctAnswer": "A towel soaks water up; a raincoat keeps it out",
-            "conceptLabel": "two opposite water jobs"
+            "conceptLabel": "two opposite water jobs",
+            "studyKey": "question-6d14cce31b"
           },
           {
             "type": "mcq",
@@ -835,7 +1087,8 @@
               "The name of the person who made it first"
             ],
             "correctAnswer": "Something you can notice about it, like hard or soft",
-            "conceptLabel": "properties are what you notice"
+            "conceptLabel": "properties are what you notice",
+            "studyKey": "question-ced1a1c9a0"
           },
           {
             "type": "mcq",
@@ -859,7 +1112,8 @@
               "Use a wet sample for one material and a dry one for another"
             ],
             "correctAnswer": "Use equal-size dry samples, equal water amounts, and the same waiting time",
-            "conceptLabel": "a fair test changes one thing"
+            "conceptLabel": "a fair test changes one thing",
+            "studyKey": "question-ad8316c7fb"
           },
           {
             "type": "shortAnswer",

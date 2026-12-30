@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 37, traffic lane (tf37): Ride-Along leaving the shoulder after an emergency vehicle has passed.
 // Base sweep night s5 t 97 to 100: the car signalled for 2 s before moving back into its lane, but only the lateral
@@ -18,8 +19,8 @@ beforeAll(() => {
   window.__RR_TEST_EXPORTS__ = {};
   loadTool(TOOL, 'roadReady');
   RR = window.__RR_TEST_EXPORTS__.roadReady;
-  const a = src.indexOf('            if (!raMerging) {\n              var raShift');
-  const b = src.indexOf('            } else {\n              // On the ramp', a);
+  const a = indexOfOrThrow(src, '            if (!raMerging) {\n              var raShift');
+  const b = indexOfOrThrow(src, '            } else {\n              // On the ramp', { from: a });
   if (a < 0 || b < 0) throw new Error('Ride-Along lane-offset block not found');
   block = new Function('scope', 'with (scope) {' + src.slice(a, b) + '}\n}');
 });

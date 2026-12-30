@@ -131,7 +131,7 @@ describe('#6 — content fidelity is re-measured after html mutations', () => {
     expect(dp).toContain('const _normIntegrity = _alloNormForCoverage;');
     // #6-full (2026-07-16): the per-round recompute + merge moved into the canonical reducer;
     // the host merges every accepted round through it.
-    expect(dp).toContain('_roundFid = _recomputeContentFidelity(round.sourceText, html);');
+    expect(dp).toContain("_roundFid = _recomputeContentFidelity(cur.sourceText || round.sourceText || '', html, cur);");
     expect(dp).toContain('integrityCoverage: _nextIntegrityCoverage,');
     expect(anti).toContain('_mergedRound = await _finalizeRound(cur, {');
     // The accepted round is still one exact-HTML-bound snapshot: the reducer binds fidelity +

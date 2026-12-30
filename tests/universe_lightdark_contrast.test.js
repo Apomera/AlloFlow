@@ -5,6 +5,7 @@
 // text-slate-500 at #64748b. Pixel readings are in the lightdark report; these pin the source of each reading.
 // UNIVERSE_LD_DIR=<dir> runs against another copy, to show the failure on the old file.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -48,7 +49,7 @@ describe('Universe light and dark: small text that sat just under 4.5:1', () => 
       expect(l, needle).toBeTruthy();
       expect(l.includes('text-slate-400'), l.trim().slice(0, 120)).toBe(false);
     }
-    const i = src.indexOf("'For nearby galaxies this linear model works well.");
+    const i = indexOfOrThrow(src, "'For nearby galaxies this linear model works well.");
     expect(i).toBeGreaterThan(0);
     const before = src.slice(src.lastIndexOf('className:', i), i);
     expect(before.includes('text-slate-400')).toBe(false);

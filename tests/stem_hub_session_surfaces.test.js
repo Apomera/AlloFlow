@@ -177,6 +177,77 @@ describe('Escape closes the innermost layer', () => {
     return sliceBetween(src, "if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {", "if (e.key === 'Tab')", { file: HUB, label: 'Escape handler' });
   };
 
+  function escapeHarness() {
+    const doc = document.implementation.createHTMLDocument('STEAM');
+    const dialog = doc.body.appendChild(doc.createElement('section'));
+    const stage = dialog.appendChild(doc.createElement('div'));
+    const win = { dispatchEvent() {}, scrollTo() {} };
+    const helper = sliceBetween(source(), "if (typeof window !== 'undefined' && !window.__alloStemFS) {", '// Fullscreen button binder');
+    new Function('window', 'document', helper)(win, doc);
+    const handler = sliceBetween(source(), 'function handleKeyDown(e) {', "document.addEventListener('keydown', handleKeyDown)");
+    const closed = [];
+    const onKey = new Function('setStemLabTool', '_stemDialogRef', 'window', 'document', `
+      const stemLabTool = 'ecosystem', announceToSR = () => {};
+      const _stemMoreOpenRef = {}, _showControlsRef = {}, _showKeyHelpRef = {},
+        _showXpPanelRef = {}, _showStationBuilderRef = {};
+      ${handler}
+      return handleKeyDown;
+    `)(tool => closed.push(tool), { current: dialog }, win, doc);
+    function escape(handled = false) {
+      const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true, bubbles: true });
+      if (handled) event.preventDefault();
+      stage.dispatchEvent(event);
+      return event.defaultPrevented;
+    }
+    return { attach: () => doc.addEventListener('keydown', onKey), closed, doc, stage, win, escape };
+  }
+
+  it('leaves the tool open when its tutorial already handled Escape', () => {
+    const { attach, closed, escape } = escapeHarness();
+    attach();
+    escape(true);
+    expect(closed).toEqual([]);
+    escape();
+    expect(closed).toEqual([null]);
+  });
+
+  it.each([true, false])('leaves fill-frame mode before the tool in either listener order (host first %s)', hostFirst => {
+    const { attach, closed, stage, win, escape } = escapeHarness();
+    if (hostFirst) attach();
+    win.__alloStemFS(stage);
+    if (!hostFirst) attach();
+    expect(stage.__alloFsOn).toBe(true);
+    expect(escape()).toBe(true);
+    expect(stage.__alloFsOn).toBe(false);
+    expect(closed).toEqual([]);
+    expect(escape()).toBe(true);
+    expect(closed).toEqual([null]);
+  });
+
+  it('keeps the fullscreen scene open when a tutorial handled Escape first', () => {
+    const { attach, closed, stage, win, escape } = escapeHarness();
+    attach();
+    win.__alloStemFS(stage);
+    escape(true);
+    expect(stage.__alloFsOn).toBe(true);
+    expect(closed).toEqual([]);
+    win.__alloStemFS(stage);
+  });
+
+  it('exits native fullscreen only for a stage inside the active lab', () => {
+    const { attach, closed, doc, stage, escape } = escapeHarness();
+    attach();
+    doc.fullscreenElement = stage;
+    doc.exitFullscreen = () => { doc.fullscreenElement = null; };
+    expect(escape()).toBe(true);
+    expect(doc.fullscreenElement).toBe(null);
+    expect(closed).toEqual([]);
+    doc.fullscreenElement = doc.body;
+    escape();
+    expect(doc.fullscreenElement).toBe(doc.body);
+    expect(closed).toEqual([null]);
+  });
+
   it('checks every overlay before closing the lab', () => {
     const block = escapeBlock();
     for (const ref of ['_showControlsRef', '_showKeyHelpRef', '_showXpPanelRef', '_showStationBuilderRef']) {

@@ -51,12 +51,59 @@
   function fact(a, b, op) { return { a: a, b: b, op: op }; }
   function keyOf(f) {
     if (!f || typeof f !== 'object') return '';
+    if (f.allowExtended && f.word != null) return 'ext:' + text(f.word) + '=' + text(f.answer);
     return text(f.op) + ':' + text(f.a) + ':' + text(f.b);
   }
   // The same fact with its two numbers swapped (3 + 7 for 7 + 3). Only + and × have one.
   function turnaround(f) {
-    if (!f || typeof f !== 'object') return null;
+    if (!f || typeof f !== 'object' || (f.allowExtended && f.word != null)) return null;
     return f.op === 'add' || f.op === 'mul' ? fact(f.b, f.a, f.op) : null;
+  }
+  // Expand a list of arithmetic facts into interleaved Fact-Family / Inverse Rehearsal items
+  // (e.g. 7 x 8 -> 7 x 8, 8 x 7, 56 / 7, 56 / 8; 7 + 5 -> 7 + 5, 5 + 7, 12 - 7, 12 - 5).
+  function expandFactFamily(facts, opts) {
+    var o = opts || {};
+    var limit = Number(o.max) > 0 ? Math.min(MAX_FACTS, Math.floor(Number(o.max))) : MAX_FACTS;
+    var groups = (Array.isArray(facts) ? facts : []).map(function (f) {
+      if (!f || typeof f !== 'object' || f.allowExtended) return f ? [f] : [];
+      var a = f.a, b = f.b, op = f.op, ans = answerOf(f), fam = [fact(a, b, op)];
+      if (op === 'add') {
+        if (a !== b) fam.push(fact(b, a, 'add'));
+        if (ans <= MAX_NUMBER) {
+          fam.push(fact(ans, a, 'sub'));
+          if (a !== b) fam.push(fact(ans, b, 'sub'));
+        }
+      } else if (op === 'sub' && ans >= 0) {
+        if (ans !== b) fam.push(fact(a, ans, 'sub'));
+        fam.push(fact(b, ans, 'add'));
+        if (ans !== b) fam.push(fact(ans, b, 'add'));
+      } else if (op === 'mul') {
+        if (a !== b) fam.push(fact(b, a, 'mul'));
+        if (ans <= MAX_NUMBER && a > 0 && b > 0) {
+          fam.push(fact(ans, a, 'div'));
+          if (a !== b) fam.push(fact(ans, b, 'div'));
+        }
+      } else if (op === 'div' && b > 0 && Number.isSafeInteger(ans)) {
+        if (ans > 0 && ans !== b) fam.push(fact(a, ans, 'div'));
+        if (b * ans <= MAX_ANSWER) {
+          fam.push(fact(b, ans, 'mul'));
+          if (ans !== b) fam.push(fact(ans, b, 'mul'));
+        }
+      }
+      return fam;
+    });
+    var out = [], seen = Object.create(null);
+    for (var round = 0; round < 4 && out.length < limit; round++) {
+      for (var gi = 0; gi < groups.length && out.length < limit; gi++) {
+        var cand = groups[gi][round];
+        if (!cand) continue;
+        var k = keyOf(cand);
+        if (seen[k]) continue;
+        seen[k] = true;
+        out.push(cand);
+      }
+    }
+    return out;
   }
   // The other take-away of the same fact family (7 − 3 for 7 − 4; 56 ÷ 7 for 56 ÷ 8). Only − and ÷ have one; a fact
   // that is its own (8 − 4, 0 ÷ 5) has none. Used only for which facts the teaching order counts as known (knownByOrder):
@@ -150,57 +197,217 @@
   function earlier(fam) { var list = ORDER[fam.op]; return list.slice(0, list.indexOf(fam.id)).reverse().map(family); }
   function copyFamily(f) { return { id: f.id, op: f.op, opName: OP_NAMES[f.op], name: f.name, title: f.title, line: f.line, facts: f.facts.map(function (g) { return fact(g.a, g.b, g.op); }) }; }
 
-  // One fact of a teacher's list -> { a, b, op }, or an Error with a plain reason.
-  function checkFact(raw, n) {
+  function gcdInt(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function cleanExtendedAnswer(raw) {
+    var s = text(raw).replace(/\u2212/g, '-').replace(/\s+/g, '').trim();
+    if (!s) return '';
+    var fm = /^(-?\d+)\/([1-9]\d*)$/.exec(s);
+    if (fm && Math.abs(Number(fm[1])) <= 99999999 && Number(fm[2]) <= 999999) {
+      return String(Number(fm[1])) + '/' + String(Number(fm[2]));
+    }
+    if (/^-?(?:\d+(?:\.\d{1,6})?|\.\d{1,6})$/.test(s) && isFinite(Number(s)) && Math.abs(Number(s)) <= 99999999) {
+      return String(Number(s));
+    }
+    return '';
+  }
+  function formatExtendedExpr(raw) {
+    return text(raw).replace(/\s+/g, ' ').trim()
+      .replace(/(^|[\s(])[-\u2013\u2014](?=\s|\d|\()/g, '$1\u2212')
+      .replace(/([\d)_a-zA-Z])\s*[-\u2013\u2014]\s*(?=[\d(_a-zA-Z])/g, '$1 \u2212 ')
+      .replace(/([\d)_])\s*[xX*\u00B7\u22C5]\s*(?=[\d(_])/g, '$1 \u00D7 ')
+      .replace(/([\d)_])\s*:\s*(?=[\d(_])/g, '$1 \u00F7 ');
+  }
+  function isTerminatingFrac(num, den) {
+    if (!Number.isSafeInteger(num) || !Number.isSafeInteger(den) || den === 0) return false;
+    var g = gcdInt(num, den);
+    var d = Math.abs(den / g);
+    while (d % 2 === 0) d /= 2;
+    while (d % 5 === 0) d /= 5;
+    return d === 1;
+  }
+  function evalExtendedFact(clean) {
+    clean = text(clean).replace(/^([-\u2212\u2013\u2014])\s+(?=\d|\.)/, '-');
+    // 1. Piped expression | answer (supports any 1-step equation, fraction, decimal, or signed problem)
+    if (clean.indexOf('|') >= 0) {
+      var pp = clean.split('|');
+      if (pp.length !== 2) return null;
+      var lhs = formatExtendedExpr(pp[0]);
+      var ans = cleanExtendedAnswer(pp[1]);
+      if (!lhs || lhs.length > 40 || !ans) return null;
+      return { word: lhs, answer: ans, allowExtended: true };
+    }
+    // 2. Simple 1-step equations without pipe: "x + 7 = 15", "7 + x = 15", "x - 4 = 9", "15 - x = 8", "3x = 24", "x / 4 = 6", "7 * __ = 56"
+    var eqM = /^([a-z]|_{2,})\s*([+\-\u2212])\s*(\d+(?:\.\d+)?)\s*=\s*([-\u2212]?\d+(?:\.\d+)?)$/i.exec(clean);
+    if (eqM) {
+      var eop = eqM[2] === '+' ? '+' : '-', eb = Number(eqM[3]), er = Number(eqM[4].replace('\u2212', '-'));
+      var eAns = eop === '+' ? er - eb : er + eb;
+      if (isFinite(eAns)) return { word: formatExtendedExpr(clean), answer: String(Math.round(eAns * 1e6) / 1e6), allowExtended: true };
+    }
+    var revEqM = /^([-\u2212]?\d+(?:\.\d+)?)\s*([+\-\u2212])\s*([a-z]|_{2,})\s*=\s*([-\u2212]?\d+(?:\.\d+)?)$/i.exec(clean);
+    if (revEqM) {
+      var rop = revEqM[2] === '+' ? '+' : '-', ra = Number(revEqM[1].replace('\u2212', '-')), rr = Number(revEqM[4].replace('\u2212', '-'));
+      var rAns = rop === '+' ? rr - ra : ra - rr;
+      if (isFinite(rAns)) return { word: formatExtendedExpr(clean), answer: String(Math.round(rAns * 1e6) / 1e6), allowExtended: true };
+    }
+    var divEqM = /^([a-z]|_{2,})\s*[/\u00F7:]\s*([-\u2212]?\d+(?:\.\d+)?)\s*=\s*([-\u2212]?\d+(?:\.\d+)?)$/i.exec(clean);
+    if (divEqM) {
+      var da = Number(divEqM[2].replace('\u2212', '-')), dr = Number(divEqM[3].replace('\u2212', '-'));
+      if (da !== 0 && isFinite(dr * da)) return { word: formatExtendedExpr(clean), answer: String(Math.round(dr * da * 1e6) / 1e6), allowExtended: true };
+    }
+    var coefM = /^([-\u2212]?\d+)\s*\*?\s*([a-z])\s*=\s*([-\u2212]?\d+)$/i.exec(clean);
+    if (coefM) {
+      var ca = Number(coefM[1].replace('\u2212', '-')), cr = Number(coefM[3].replace('\u2212', '-'));
+      if (ca !== 0 && cr % ca === 0) return { word: formatExtendedExpr(clean), answer: String(cr / ca), allowExtended: true };
+    }
+    var blankMulM = /^(\d+)\s*[xX*\u00D7]\s*_{2,}\s*=\s*(\d+)$/.exec(clean);
+    if (blankMulM) {
+      var bmA = Number(blankMulM[1]), bmR = Number(blankMulM[2]);
+      if (bmA > 0 && bmR % bmA === 0) return { word: bmA + ' \u00D7 __ = ' + bmR, answer: String(bmR / bmA), allowExtended: true };
+    }
+    var blankMulRevM = /^_{2,}\s*[xX*\u00D7]\s*(\d+)\s*=\s*(\d+)$/.exec(clean);
+    if (blankMulRevM) {
+      var bmrB = Number(blankMulRevM[1]), bmrR = Number(blankMulRevM[2]);
+      if (bmrB > 0 && bmrR % bmrB === 0) return { word: '__ \u00D7 ' + bmrB + ' = ' + bmrR, answer: String(bmrR / bmrB), allowExtended: true };
+    }
+    var powM = /^(\d+)\s*\^\s*([0-6])$/.exec(clean);
+    if (powM) {
+      var pb = Number(powM[1]), pe = Number(powM[2]);
+      if (pb <= 20) {
+        var pv = Math.pow(pb, pe);
+        if (Number.isSafeInteger(pv) && pv <= 99999999) return { word: pb + '^' + pe, answer: String(pv), allowExtended: true };
+      }
+    }
+    // 3. Fraction binary arithmetic: "1/2 + 1/4", "3/4 - 1/4", "2/3 * 3/4", "3/4 / 1/2"
+    var frM = /^([-\u2212]?\d+)\/([1-9]\d*)\s*([+\-\u2212\u00D7xX*\u00F7/])\s*([-\u2212]?\d+)\/([1-9]\d*)$/.exec(clean);
+    if (frM) {
+      var n1 = Number(frM[1].replace('\u2212', '-')), d1 = Number(frM[2]);
+      var n2 = Number(frM[4].replace('\u2212', '-')), d2 = Number(frM[5]);
+      var fop = OPS[frM[3]], rn = 0, rd = 1;
+      if (fop === 'add') { rn = n1 * d2 + n2 * d1; rd = d1 * d2; }
+      else if (fop === 'sub') { rn = n1 * d2 - n2 * d1; rd = d1 * d2; }
+      else if (fop === 'mul') { rn = n1 * n2; rd = d1 * d2; }
+      else if (fop === 'div' && n2 !== 0) { rn = n1 * d2; rd = d1 * n2; }
+      else return null;
+      if (rd < 0) { rn = -rn; rd = -rd; }
+      var g = gcdInt(rn, rd); rn /= g; rd /= g;
+      var fSym = fop === 'add' ? '+' : fop === 'sub' ? '\u2212' : fop === 'mul' ? '\u00D7' : '\u00F7';
+      return { word: String(n1).replace('-', '\u2212') + '/' + d1 + ' ' + fSym + ' ' + String(n2).replace('-', '\u2212') + '/' + d2, answer: rd === 1 ? String(rn) : (rn + '/' + rd), allowExtended: true };
+    }
+    // 4. Signed or decimal or 4-digit binary arithmetic: "-6 + 9", "3 - 10", "1.5 + 2.25", "1250 + 450"
+    var sdM = /^([-\u2212]?\d+(?:\.\d{1,4})?)\s*([+\-\u2212\u00D7xX*\u00F7/:])\s*\(?([-\u2212]?\d+(?:\.\d{1,4})?)\)?$/.exec(clean);
+    if (sdM) {
+      var sa = Number(sdM[1].replace('\u2212', '-')), sb = Number(sdM[3].replace('\u2212', '-')), sop = OPS[sdM[2]];
+      if (!sop || Math.abs(sa) > 9999 || Math.abs(sb) > 9999) return null;
+      if (sop === 'div' && sb === 0) return null;
+      var sAnsStr = '';
+      if (sop === 'div' && Number.isSafeInteger(sa) && Number.isSafeInteger(sb) && !isTerminatingFrac(sa, sb)) {
+        var dn = sb < 0 ? -sa : sa, dd = Math.abs(sb);
+        var dg = gcdInt(dn, dd);
+        dn /= dg; dd /= dg;
+        sAnsStr = dd === 1 ? String(dn) : (dn + '/' + dd);
+      } else {
+        var sAns = sop === 'add' ? sa + sb : sop === 'sub' ? sa - sb : sop === 'mul' ? sa * sb : sa / sb;
+        sAns = Math.round(sAns * 1e6) / 1e6;
+        if (!isFinite(sAns) || Math.abs(sAns) > 99999999) return null;
+        sAnsStr = String(sAns);
+      }
+      var sSym = sop === 'add' ? '+' : sop === 'sub' ? '\u2212' : sop === 'mul' ? '\u00D7' : '\u00F7';
+      var bDisp = sb < 0 ? ('(' + String(sb).replace('-', '\u2212') + ')') : String(sb);
+      return { word: String(sa).replace('-', '\u2212') + ' ' + sSym + ' ' + bDisp, answer: sAnsStr, allowExtended: true };
+    }
+    return null;
+  }
+
+  // One fact of a teacher's list -> { a, b, op } (or extended { word, answer, allowExtended: true }), or an Error with a plain reason.
+  function checkFact(raw, n, opts) {
     var p = raw && typeof raw === 'object' ? raw : {};
+    var ext = !!(opts && opts.allowExtended === true);
     var fail = function (reason) { throw new Error('Fact ' + n + ': ' + reason); };
+    if (ext && p.allowExtended && p.word != null) {
+      var w = text(p.word).replace(/\s+/g, ' ').trim();
+      var aClean = cleanExtendedAnswer(p.answer);
+      if (!w || w.length > 40) fail('the expression must be 1 to 40 characters.');
+      if (!aClean) fail('the answer must be a whole number, signed integer, decimal, or fraction.');
+      return { word: w, answer: aClean, allowExtended: true };
+    }
+    var maxN = ext ? 9999 : MAX_NUMBER;
+    var maxA = ext ? 99999999 : MAX_ANSWER;
     var whole = function (v) {
       if (v == null || typeof v === 'boolean' || typeof v === 'symbol' || typeof v === 'object') return false;
       if (typeof v === 'string' && !v.trim()) return false;
       var num = Number(v);
-      return Number.isSafeInteger(num) && num >= 0 && num <= MAX_NUMBER;
+      return Number.isSafeInteger(num) && (ext ? Math.abs(num) <= maxN : (num >= 0 && num <= maxN));
     };
-    if (!whole(p.a) || !whole(p.b)) fail('both numbers must be whole numbers from 0 to ' + MAX_NUMBER + '.');
+    if (!whole(p.a) || !whole(p.b)) fail('both numbers must be whole numbers from 0 to ' + maxN + '.');
     var op = own(OPS, text(p.op)) ? OPS[text(p.op)] : '';
     if (!op) fail('the operation must be +, -, x or /.');
     var a = Number(p.a), b = Number(p.b);
     var answer = op === 'add' ? a + b : op === 'sub' ? a - b : op === 'mul' ? a * b : b === 0 ? NaN : a / b;
     if (op === 'div' && b === 0) fail('it divides by 0.');
     if (op === 'div' && a % b !== 0) fail('it does not come out even. Use a division with no remainder.');
-    if (answer < 0) fail('the answer is below 0.');
-    if (answer > MAX_ANSWER) fail('the answer is more than ' + MAX_ANSWER + '.');
+    if (!ext && answer < 0) fail('the answer is below 0.');
+    if (Math.abs(answer) > maxA) fail('the answer is more than ' + maxA + '.');
+    if (ext && (a < 0 || b < 0 || answer < 0 || a > MAX_NUMBER || b > MAX_NUMBER || answer > MAX_ANSWER)) {
+      var sym = op === 'add' ? '+' : op === 'sub' ? '\u2212' : op === 'mul' ? '\u00D7' : '\u00F7';
+      var bStr = b < 0 ? ('(' + String(b).replace('-', '\u2212') + ')') : String(b);
+      return { word: String(a).replace('-', '\u2212') + ' ' + sym + ' ' + bStr, answer: String(answer), allowExtended: true };
+    }
     return fact(a, b, op);
   }
   // "7 x 8, 6+7; 12 - 5" -> [{ a, b, op }]. For a plain text box and the command line.
   // Also tolerates real-world pasted worksheets: BOM, leading numbering/bullets, trailing blank = / = ? / = ___, and Word/Docs dashes or middle dots.
-  function cleanFactLine(raw) {
-    return text(raw).replace(/^\uFEFF/, '').trim()
-      .replace(/^(?:\(\d{1,3}\)|\d{1,3}[.)]|[\u2022\u25CF\u25CB\u25AA\u2023\u2043*\u2013\u2014-])\s+/, '')
-      .replace(/\s*=\s*(?:\?|_+|[\u25A1\u2B1C])?$/, '').trim();
+  function cleanFactLine(raw, ext) {
+    var s = text(raw).replace(/^\uFEFF/, '').trim();
+    if (ext) {
+      s = s.replace(/^(?:\(\d{1,3}\)|\d{1,3}[.)]|[\u2022\u25CF\u25CB\u25AA\u2023\u2043*])\s+/, '')
+        .replace(/^[\u2013\u2014-]\s+(?![\d.(a-zA-Z])/, '');
+    } else {
+      s = s.replace(/^(?:\(\d{1,3}\)|\d{1,3}[.)]|[\u2022\u25CF\u25CB\u25AA\u2023\u2043*\u2013\u2014-])\s+/, '');
+    }
+    return s.replace(/\s*=\s*(?:\?|_+|[\u25A1\u2B1C])?$/, '').trim();
   }
   var MAX_PARSE_CHARS = 65536;
-  function parseFacts(value) {
+  function parseFacts(value, opts) {
+    var ext = !!(opts && opts.allowExtended === true);
     var raw = text(value).replace(/^\uFEFF/, '');
     if (raw.length > MAX_PARSE_CHARS) throw new Error('That list is too long to read at once. Paste ' + MAX_FACTS + ' facts or fewer.');
     var shape = new RegExp('^(\\d+)\\s*([-+xX*/:' + String.fromCharCode(0x2212, 0x2013, 0x2014, 0xD7, 0xB7, 0x22C5, 0xF7) + '])\\s*(\\d+)(?:\\s*=\\s*(\\d+))?$');
     return raw.split(/[,;\n]+/).map(function (part) { return part.trim(); }).filter(Boolean).map(function (part, i) {
-      var clean = cleanFactLine(part);
+      var clean = cleanFactLine(part, ext);
       var m = shape.exec(clean);
-      if (!m) throw new Error('Fact ' + (i + 1) + ': "' + (clean || part) + '" is not a fact. Write it like 7 x 8 or 6 + 7.');
-      var f = checkFact({ a: Number(m[1]), b: Number(m[3]), op: OPS[m[2]] }, i + 1);
-      if (m[4] != null && Number(m[4]) !== answerOf(f)) throw new Error('Fact ' + (i + 1) + ': ' + clean + ' is not right. The answer is ' + answerOf(f) + '.');
-      return f;
+      if (m && (!ext || (Number(m[1]) <= MAX_NUMBER && Number(m[3]) <= MAX_NUMBER))) {
+        try {
+          var f = checkFact({ a: Number(m[1]), b: Number(m[3]), op: OPS[m[2]] }, i + 1, opts);
+          if (m[4] != null && Number(m[4]) !== answerOf(f)) throw new Error('Fact ' + (i + 1) + ': ' + clean + ' is not right. The answer is ' + answerOf(f) + '.');
+          return f;
+        } catch (err) {
+          if (!ext) throw err;
+        }
+      }
+      if (ext) {
+        var parsedExt = evalExtendedFact(clean);
+        if (parsedExt) return parsedExt;
+        throw new Error('Fact ' + (i + 1) + ': "' + (clean || part) + '" could not be read. Write a fact like 7 x 8, -6 + 9, 1/2 + 1/4, 3x = 24, or expr | answer.');
+      }
+      throw new Error('Fact ' + (i + 1) + ': "' + (clean || part) + '" is not a fact. Write it like 7 x 8 or 6 + 7.');
     });
   }
   function answerOf(f) {
     if (!f || typeof f !== 'object') return NaN;
+    if (f.allowExtended && f.answer != null) return f.answer;
     return f.op === 'add' ? f.a + f.b : f.op === 'sub' ? f.a - f.b : f.op === 'mul' ? f.a * f.b : (f.op === 'div' && f.b !== 0) ? f.a / f.b : NaN;
   }
   // A fact in a reason ("3 + 4"), with the signs the file shows (math_computation.js).
-  function sayFact(f) { return f.a + ' ' + (f.op === 'add' ? '+' : String.fromCharCode(f.op === 'sub' ? 0x2212 : f.op === 'mul' ? 0xD7 : 0xF7)) + ' ' + f.b; }
+  function sayFact(f) {
+    if (f && f.allowExtended && f.word != null) return String(f.word);
+    return f.a + ' ' + (f.op === 'add' ? '+' : String.fromCharCode(f.op === 'sub' ? 0x2212 : f.op === 'mul' ? 0xD7 : 0xF7)) + ' ' + f.b;
+  }
 
   // A fact as the take-home loader writes it ("7 × 8"), by the loader's own math check adapter.
   function factWord(f, loader) {
+    if (f && typeof f === 'object' && f.allowExtended && f.word != null && f.answer != null) {
+      return { word: String(f.word), answer: String(f.answer), allowExtended: true };
+    }
     if (!f || typeof f !== 'object' || !loader || !loader.CHECK_ADAPTERS || !loader.CHECK_ADAPTERS.math_computation || typeof loader.CHECK_ADAPTERS.math_computation.prepare !== 'function') {
       throw new Error('A fact cannot be written: ' + keyOf(f));
     }
@@ -252,15 +459,17 @@
     var o = input || {};
     var mode = text(o.mode || 'ccc');
     if (!own(METHODS, mode)) throw new Error('Unknown way to practice "' + mode + '". Use ccc or rehearsal.');
+    var allowExt = o.allowExtended === true;
+    var factFamilyOn = o.factFamily === true;
     var fam = null, facts;
     if (o.factSet != null && o.factSet !== '') {
       fam = family(text(o.factSet));
       if (!fam) throw new Error('Unknown fact family "' + text(o.factSet) + '". Use one of: ' + FAMILIES.map(function (f) { return f.id; }).join(', ') + '.');
       facts = fam.facts.slice();
     } else {
-      var list = Array.isArray(o.facts) ? o.facts : typeof o.facts === 'string' ? parseFacts(o.facts) : [];
+      var list = Array.isArray(o.facts) ? o.facts : typeof o.facts === 'string' ? parseFacts(o.facts, { allowExtended: allowExt }) : [];
       if (list.length < 1 || list.length > MAX_FACTS) throw new Error('A list needs 1 to ' + MAX_FACTS + ' facts. This list has ' + list.length + '.');
-      facts = list.map(function (f, i) { return checkFact(f, i + 1); });
+      facts = list.map(function (f, i) { return checkFact(f, i + 1, { allowExtended: allowExt }); });
       var seen = Object.create(null);
       facts.forEach(function (f, i) {
         if (seen[keyOf(f)]) throw new Error('Fact ' + (i + 1) + ' is in the list twice.');
@@ -268,13 +477,14 @@
       });
     }
     var recallFirst = !!(o.recallFirst || o.hideAnswersFirst || o.studyFirst === false);
-    var out = { mode: mode, recallFirst: recallFirst, activity: METHODS[mode].activity, method: METHODS[mode].name, factSet: fam ? fam.id : '', familyName: fam ? fam.name : '', familyTitle: fam ? fam.title : '',
+    var out = { mode: mode, recallFirst: recallFirst, factFamily: factFamilyOn, allowExtended: allowExt, activity: METHODS[mode].activity, method: METHODS[mode].name, factSet: fam ? fam.id : '', familyName: fam ? fam.name : '', familyTitle: fam ? fam.title : '',
       opName: fam ? OP_NAMES[fam.op] : '', facts: facts, newFacts: [], knownFacts: [], addedKnown: [], addedFrom: [], waiting: [], cards: [] };
     if (mode === 'ccc') {
-      var order = fam ? mixed(facts, 'ccc|' + fam.id) : facts;
+      var order = factFamilyOn ? expandFactFamily(fam ? mixed(facts, 'ccc|' + fam.id) : facts) : (fam ? mixed(facts, 'ccc|' + fam.id) : facts);
       out.cards = order.map(function (f) { return { fact: f, role: '', study: !recallFirst }; });
-      // A typed list keeps the teacher's order, except that a fact and its turnaround are moved apart (2026-11-13).
-      apart(out.cards);
+      // A typed list keeps the teacher's order, except that a fact and its turnaround are moved apart (2026-11-13),
+      // unless Fact-Family / Inverse Rehearsal is explicitly enabled.
+      if (!factFamilyOn) apart(out.cards);
       return out;
     }
     var known = Object.create(null);
@@ -298,8 +508,8 @@
     var slots = [], slotOf = Object.create(null);
     mixed(knownFacts, 'known|' + facts.map(keyOf).join(',') + '|' + knownFacts.map(keyOf).join(',')).forEach(function (f) {
       var t = turnaround(f), tk = t ? keyOf(t) : '';
-      if (tk && isNew[tk]) { out.held.push({ fact: f, gives: t }); return; }
-      if (tk && tk !== keyOf(f) && slotOf[tk]) { slotOf[tk].facts.push(f); slotOf[keyOf(f)] = slotOf[tk]; out.pairs.push([slotOf[tk].facts[0], f]); return; }
+      if (!factFamilyOn && tk && isNew[tk]) { out.held.push({ fact: f, gives: t }); return; }
+      if (!factFamilyOn && tk && tk !== keyOf(f) && slotOf[tk]) { slotOf[tk].facts.push(f); slotOf[keyOf(f)] = slotOf[tk]; out.pairs.push([slotOf[tk].facts[0], f]); return; }
       var slot = { facts: [f], turn: 0 };
       slots.push(slot);
       slotOf[keyOf(f)] = slot;
@@ -346,10 +556,17 @@
     };
     out.newFacts.forEach(function (f, i) {
       run(f);
+      if (factFamilyOn && !f.allowExtended) {
+        var famLinks = expandFactFamily([f], { max: 4 }).slice(1);
+        famLinks.forEach(function (inv) {
+          cards.push({ fact: inv, role: 'new', study: false });
+          take(1).forEach(function (k) { cards.push({ fact: k, role: 'known', study: false }); });
+        });
+      }
       if (i > 0) review(out.newFacts[i - 1]);
     });
     review(out.newFacts[out.newFacts.length - 1]);
-    apart(cards);
+    if (!factFamilyOn) apart(cards);
     return out;
   }
   // Never the same fact or its turnaround twice in a row (as the app's Math Fluency practice): the answer is still in
@@ -380,6 +597,240 @@
     return cards;
   }
 
+  // Wave 18A: K-5 Contextual Word-Problem Transfer & 2-Step Strategy Hint Ladder
+  // Pure deterministic helpers; strictly opt-in (default OFF) and never active in Check mode.
+  function coerceBinaryFact(raw) {
+    if (!raw) return null;
+    if (typeof raw === 'string') {
+      try {
+        var parsed = parseFacts(raw);
+        if (parsed && parsed.length) return parsed[0];
+      } catch (_) {}
+      return null;
+    }
+    var src = (raw.fact && typeof raw.fact === 'object') ? raw.fact : raw;
+    if (src && !src.allowExtended && Number.isSafeInteger(src.a) && Number.isSafeInteger(src.b) && (src.op === 'add' || src.op === 'sub' || src.op === 'mul' || src.op === 'div')) {
+      return { a: src.a, b: src.b, op: src.op };
+    }
+    var expr = text(raw.word || src.word || raw.expr || src.expr || '');
+    if (expr) {
+      try {
+        var p2 = parseFacts(expr);
+        if (p2 && p2.length) return p2[0];
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function pluralize(n, singular, plural) {
+    return n === 1 ? singular : (plural || (singular + 's'));
+  }
+
+  function buildContextualWordProblem(factInput, seed) {
+    var f = coerceBinaryFact(factInput);
+    if (!f) return '';
+    var a = f.a, b = f.b, op = f.op;
+    var h = parseInt(fnv(keyOf(f) + ':' + text(seed)), 16) || 0;
+    if (op === 'add') {
+      var addTemplates = [
+        'Maya read ' + a + ' ' + pluralize(a, 'page') + ' before lunch and ' + b + ' more ' + pluralize(b, 'page') + ' after lunch. How many pages did Maya read in all?',
+        'A classroom bin holds ' + a + ' red ' + pluralize(a, 'marker') + ' and ' + b + ' blue ' + pluralize(b, 'marker') + '. How many markers are in the bin altogether?',
+        'Devon collected ' + a + ' ' + pluralize(a, 'shell') + ' on Saturday and found ' + b + ' more ' + pluralize(b, 'shell') + ' on Sunday. How many shells does Devon have now?',
+        'The school garden has ' + a + ' tomato ' + pluralize(a, 'plant') + ' and ' + b + ' pepper ' + pluralize(b, 'plant') + '. How many plants are in the garden in all?',
+      ];
+      return addTemplates[h % addTemplates.length];
+    }
+    if (op === 'sub') {
+      var subTemplates = [
+        'Lina baked ' + a + ' ' + pluralize(a, 'muffin') + ' and shared ' + b + ' ' + pluralize(b, 'muffin') + ' with neighbors. How many muffins are left?',
+        'There were ' + a + ' ' + pluralize(a, 'book') + ' on a library cart. Students checked out ' + b + ' ' + pluralize(b, 'book') + '. How many books remain on the cart?',
+        'Noah scored ' + a + ' ' + pluralize(a, 'point') + ' and Kai scored ' + b + ' ' + pluralize(b, 'point') + ' in a beanbag game. How many more points did Noah score than Kai?',
+        'A bus started with ' + a + ' ' + pluralize(a, 'rider') + ', and ' + b + ' ' + pluralize(b, 'rider') + ' got off at the park stop. How many riders stayed on the bus?',
+      ];
+      return subTemplates[h % subTemplates.length];
+    }
+    if (op === 'mul') {
+      var mulTemplates = [
+        'A teacher sets up ' + a + ' ' + pluralize(a, 'row') + ' of chairs with ' + b + ' ' + pluralize(b, 'chair') + ' in each row. How many chairs are there in all?',
+        'Sam packs ' + a + ' snack ' + pluralize(a, 'bag') + ' with ' + b + ' ' + pluralize(b, 'pretzel') + ' in each bag. How many pretzels does Sam pack altogether?',
+        'A garden has ' + a + ' raised ' + pluralize(a, 'bed') + ' with ' + b + ' ' + pluralize(b, 'sunflower') + ' planted in each bed. How many sunflowers are planted in all?',
+        'Elena stacks ' + a + ' ' + pluralize(a, 'box', 'boxes') + ' of crayons with ' + b + ' ' + pluralize(b, 'crayon') + ' in each box. How many crayons are there in total?',
+      ];
+      return mulTemplates[h % mulTemplates.length];
+    }
+    if (op === 'div' && b > 0) {
+      var divTemplates = [
+        'A coach shares ' + a + ' soccer ' + pluralize(a, 'ball') + ' equally among ' + b + ' ' + pluralize(b, 'team') + '. How many soccer balls does each team get?',
+        'Priya has ' + a + ' ' + pluralize(a, 'sticker') + ' and puts ' + b + ' ' + pluralize(b, 'sticker') + ' on each bookmark. How many bookmarks can Priya decorate?',
+        'A baker packs ' + a + ' granola ' + pluralize(a, 'bar') + ' into boxes of ' + b + ' ' + pluralize(b, 'bar') + ' each. How many full boxes does the baker fill?',
+        'Mr. Ortiz divides ' + a + ' ' + pluralize(a, 'pencil') + ' equally among ' + b + ' table ' + pluralize(b, 'group') + '. How many pencils does each table group receive?',
+      ];
+      return divTemplates[h % divTemplates.length];
+    }
+    return '';
+  }
+
+  function buildStrategyHintSteps(factInput) {
+    var f = coerceBinaryFact(factInput);
+    if (!f) return [];
+    var a = f.a, b = f.b, op = f.op;
+    if (op === 'add') {
+      if (a === 0 || b === 0) {
+        return [
+          'Zero rule: adding 0 keeps the starting number the same.',
+          'Look at the nonzero number in ' + a + ' + ' + b + '.',
+        ];
+      }
+      if (a === b) {
+        return [
+          'Doubles strategy: picture two equal groups of ' + a + '.',
+          'Combine the two equal groups: ' + a + ' + ' + a + '.',
+        ];
+      }
+      if (Math.abs(a - b) === 1) {
+        var loNd = Math.min(a, b);
+        return [
+          'Near double: start with ' + loNd + ' + ' + loNd + ' = ' + (loNd * 2) + '.',
+          'Add 1 more: ' + (loNd * 2) + ' + 1.',
+        ];
+      }
+      if (a < 10 && b < 10 && a + b > 10) {
+        var hiM10 = Math.max(a, b), loM10 = Math.min(a, b), need10 = 10 - hiM10, rem10 = loM10 - need10;
+        return [
+          'Make 10: take ' + need10 + ' from ' + loM10 + ' to turn ' + hiM10 + ' into 10 (' + hiM10 + ' + ' + need10 + ' = 10).',
+          'Add the leftover ' + rem10 + ': 10 + ' + rem10 + '.',
+        ];
+      }
+      if (a + b === 10) {
+        return [
+          'Make-10 pair: place ' + a + ' counters on a ten-frame and fill the rest with ' + b + '.',
+          'Count the full ten-frame for ' + a + ' + ' + b + '.',
+        ];
+      }
+      if (a >= 10 || b >= 10) {
+        var tA = Math.floor(a / 10) * 10, oA = a % 10;
+        var tB = Math.floor(b / 10) * 10, oB = b % 10;
+        return [
+          'Break apart by place value: (' + tA + ' + ' + tB + ') and (' + oA + ' + ' + oB + ').',
+          'Combine the tens and ones: ' + (tA + tB) + ' + ' + (oA + oB) + '.',
+        ];
+      }
+      var hiS = Math.max(a, b), loS = Math.min(a, b);
+      return [
+        'Count on from the larger number: start at ' + hiS + '.',
+        'Hop up ' + loS + ' on a number line from ' + hiS + '.',
+      ];
+    }
+    if (op === 'sub') {
+      if (b === 0) {
+        return [
+          'Zero rule: taking away 0 leaves the starting number unchanged.',
+          'Keep the starting value ' + a + '.',
+        ];
+      }
+      if (a > 10 && a < 20 && (a - b) < 10 && b > (a - 10)) {
+        var to10 = a - 10, remSub = b - to10;
+        return [
+          'Friendly ten: subtract ' + to10 + ' first to land on 10 (' + a + ' \u2212 ' + to10 + ' = 10).',
+          'Subtract the remaining ' + remSub + ' from 10: 10 \u2212 ' + remSub + '.',
+        ];
+      }
+      if (a >= 20 && b > 0 && b < a) {
+        var nextTen = Math.ceil(b / 10) * 10;
+        if (b % 10 !== 0 && nextTen < a) {
+          return [
+            'Count up to a friendly ten: from ' + b + ' to ' + nextTen + ' is +' + (nextTen - b) + '.',
+            'Jump from ' + nextTen + ' to ' + a + ' (+' + (a - nextTen) + '), then add ' + (nextTen - b) + ' + ' + (a - nextTen) + '.',
+          ];
+        }
+      }
+      return [
+        'Count up (think addition): start at ' + b + ' and ask ' + b + ' + ? = ' + a + '.',
+        'Count the hops from ' + b + ' up to ' + a + ' on a number line.',
+      ];
+    }
+    if (op === 'mul') {
+      if (a === 0 || b === 0) {
+        return [
+          'Zero property: ' + a + ' groups of ' + b + ' has nothing inside.',
+          'Any number multiplied by 0 equals 0.',
+        ];
+      }
+      if (a === 1 || b === 1) {
+        return [
+          'Identity rule: 1 group keeps the other factor the same.',
+          'Look at the factor paired with 1 in ' + a + ' \u00d7 ' + b + '.',
+        ];
+      }
+      if ((a === 9 || b === 9) && a >= 2 && b >= 2) {
+        var o9 = a === 9 ? b : a;
+        return [
+          'Friendly 10 minus 1 group: 9 \u00d7 ' + o9 + ' = (10 \u00d7 ' + o9 + ') \u2212 (1 \u00d7 ' + o9 + ').',
+          'Subtract one group: ' + (10 * o9) + ' \u2212 ' + o9 + '.',
+        ];
+      }
+      if (a > 10) {
+        var tM = Math.floor(a / 10) * 10, oM = a - tM;
+        return [
+          'Break apart: ' + a + ' \u00d7 ' + b + ' = (' + tM + ' \u00d7 ' + b + ') + (' + oM + ' \u00d7 ' + b + ').',
+          'Add the partial products: ' + (tM * b) + ' + ' + (oM * b) + '.',
+        ];
+      }
+      if (a >= 6) {
+        var rA = a - 5;
+        return [
+          'Break apart: ' + a + ' \u00d7 ' + b + ' = (5 \u00d7 ' + b + ') + (' + rA + ' \u00d7 ' + b + ').',
+          'Add the partial products: ' + (5 * b) + ' + ' + (rA * b) + '.',
+        ];
+      }
+      if (b >= 6) {
+        var rB = b - 5;
+        return [
+          'Break apart: ' + a + ' \u00d7 ' + b + ' = (' + a + ' \u00d7 5) + (' + a + ' \u00d7 ' + rB + ').',
+          'Add the partial products: ' + (a * 5) + ' + ' + (a * rB) + '.',
+        ];
+      }
+      if (a === 4 || b === 4) {
+        var o4 = a === 4 ? b : a;
+        return [
+          'Double-double: double ' + o4 + ' once to get ' + (o4 * 2) + '.',
+          'Double again: ' + (o4 * 2) + ' + ' + (o4 * 2) + '.',
+        ];
+      }
+      if (a === 3 || b === 3) {
+        var o3 = a === 3 ? b : a;
+        return [
+          'Double plus 1 group: 3 \u00d7 ' + o3 + ' = (2 \u00d7 ' + o3 + ') + (1 \u00d7 ' + o3 + ').',
+          'Add the parts: ' + (2 * o3) + ' + ' + o3 + '.',
+        ];
+      }
+      return [
+        'Equal groups: build ' + a + ' groups with ' + b + ' in each group.',
+        'Skip-count by ' + b + 's ' + a + ' times.',
+      ];
+    }
+    if (op === 'div' && b > 0) {
+      if (a === 0) {
+        return [
+          'Zero rule: sharing 0 equally among ' + b + ' groups leaves 0 in each group.',
+          '0 divided by any nonzero number is 0.',
+        ];
+      }
+      if (a >= b * 6 && a % b === 0) {
+        var chunk5 = 5 * b, leftDiv = a - chunk5;
+        return [
+          'Inverse multiplication & chunk by 5s: ' + b + ' \u00d7 5 = ' + chunk5 + ', leaving ' + a + ' \u2212 ' + chunk5 + ' = ' + leftDiv + '.',
+          'Find how many more groups of ' + b + ' make ' + leftDiv + ', then add 5 + that number.',
+        ];
+      }
+      return [
+        'Think multiplication (inverse fact): ' + b + ' \u00d7 ? = ' + a + '.',
+        'Skip-count by ' + b + 's until you reach ' + a + ' and count the jumps.',
+      ];
+    }
+    return [];
+  }
+
   // The lesson for a practice file. loader = AlloWordSoundsTakeHome (word_sounds_take_home_loader.js).
   //   lessonFromMathPractice({ loader, mode: 'ccc', factSet: 'mul-7' })
   //   lessonFromMathPractice({ loader, mode: 'rehearsal', facts: '7 x 8, 6 x 7, ...', known: ['mul:6:7', ...], title })
@@ -397,17 +848,27 @@
     var items = plan.cards.map(function (card, i) {
       var written = factWord(card.fact, loader);
       var raw = { word: written.word, answer: written.answer, study: card.study };
+      if (written.allowExtended) raw.allowExtended = true;
       if (card.role) raw.role = card.role;
       var made = adapter.prepare(raw);
       if (!made || !made.item) throw new Error('Card ' + (i + 1) + ' cannot be used: ' + (made && made.missing ? made.missing.join(', ') : 'no reason given'));
       var n = (i < 9 ? '0' : '') + (i + 1);
       var builtItem = Object.assign({ id: plan.activity + '-' + n + (card.role ? '-' + card.role : '') }, made.item);
       if (plan.recallFirst) builtItem.study = false;
+      if (o.includeWordProblems === true && o.mode !== 'probe') {
+        var wsText = buildContextualWordProblem(card.fact, (o.seed || 'mp') + ':' + i);
+        if (wsText) builtItem.wordStory = wsText;
+      }
+      if (o.includeStrategyHints === true && o.mode !== 'probe') {
+        var stSteps = buildStrategyHintSteps(card.fact);
+        if (stSteps.length) builtItem.strategyHints = stSteps;
+      }
       return builtItem;
     });
     // "× 7 facts: cover, copy, compare", "Doubles facts: new and known facts", "My math facts: cover, copy, compare".
     // The results file is named after the title, so a set's two kinds of file save results under different names.
     var titleSuffix = plan.recallFirst ? (plan.mode === 'rehearsal' ? 'recall with known facts' : 'recall from memory') : METHODS[plan.mode].short;
+    if (plan.factFamily) titleSuffix += ' (fact families)';
     var title = text(o.title).replace(/\s+/g, ' ').trim().slice(0, 120) || (plan.factSet ? plan.familyTitle : 'My math facts') + ': ' + titleSuffix;
     var source = plan.factSet || 'own-' + fnv(plan.facts.map(keyOf).join(','));
     var lesson = { schema: LESSON_SCHEMA, player: PLAYER, lessonId: 'math-facts-' + source + '-' + plan.mode, revision: '', language: 'en', title: title, showLetters: false,
@@ -416,7 +877,11 @@
     lesson.revision = 'r' + fnv(JSON.stringify([lesson.title, lesson.blocks]));
     // 2026-12-07: teach a missed fact. Written beside the cards, so the cards, the lesson id and the revision
     // are the same with the switch on or off. teachMissed: false leaves it out.
-    if (o.teachMissed !== false) lesson.teachFacts = teachFactsFor(plan.cards, items, loader);
+    if (o.teachMissed !== false) lesson.teachFacts = teachFactsFor(plan.cards, items, loader, plan.factFamily);
+    if (o.readAloud === true) lesson.readAloud = true;
+    if (o.deviceVoice === true || o.readAloud === true) lesson.deviceVoice = true;
+    if (o.includeWordProblems === true && o.mode !== 'probe') lesson.includeWordProblems = true;
+    if (o.includeStrategyHints === true && o.mode !== 'probe') lesson.includeStrategyHints = true;
     return lesson;
   }
 
@@ -424,26 +889,44 @@
   // the + or × fact a take-away or a division comes from (4 + 5 for 9 − 4, 4 × 6 for 24 ÷ 4). None when that
   // fact, its turnaround, or the other fact of the same family (9 − 5) is a card of this file: the card must
   // not show the answer to a question the file still asks.
-  function goesWith(f, inFile) {
+  function goesWith(f, inFile, allowFamily) {
+    if (!f || f.allowExtended) return null;
     var answer = answerOf(f), other = null;
     if (f.op === 'add' || f.op === 'mul') other = turnaround(f);
     else if (f.op === 'sub' && answer >= 0) other = fact(f.b, answer, 'add');
     else if (f.op === 'div' && Number.isSafeInteger(answer)) other = fact(f.b, answer, 'mul');
-    if (!other || keyOf(other) === keyOf(f) || inFile[keyOf(other)]) return null;
-    var turned = f.op === 'sub' || f.op === 'div' ? turnaround(other) : null, rel = related(f);
-    if ((turned && inFile[keyOf(turned)]) || (rel && inFile[keyOf(rel)])) return null;
+    if (!other || keyOf(other) === keyOf(f)) return null;
+    if (!allowFamily) {
+      if (inFile[keyOf(other)]) return null;
+      var turned = f.op === 'sub' || f.op === 'div' ? turnaround(other) : null, rel = related(f);
+      if ((turned && inFile[keyOf(turned)]) || (rel && inFile[keyOf(rel)])) return null;
+    }
     return other;
   }
-  // lesson.teachFacts: { rows: [{ a, b, op, also? }], by: { cardId: rowIndex } }, one row per fact of the file.
-  function teachFactsFor(cards, items, loader) {
+  function extendedKindOf(f) {
+    if (!f || !f.allowExtended) return '';
+    var w = text(f.word), a = text(f.answer);
+    if (/=|__|[a-z]/i.test(w)) return 'equation';
+    if (/\d\s*\/\s*\d/.test(w) || /\d\s*\/\s*\d/.test(a)) return 'fraction';
+    if (/\d\.\d|\.\d/.test(w) || /\d\.\d|\.\d/.test(a)) return 'decimal';
+    if (/^\s*[-\u2212]|\(\s*[-\u2212]/.test(w) || /^\s*[-\u2212]/.test(a)) return 'signed';
+    return 'multi';
+  }
+  // lesson.teachFacts: { rows: [{ a, b, op, also? } | { ext: true, kind, word, answer }], by: { cardId: rowIndex } }, one row per fact of the file.
+  function teachFactsFor(cards, items, loader, allowFamily) {
     var inFile = Object.create(null), at = Object.create(null), rows = [], by = {};
     cards.forEach(function (card) { inFile[keyOf(card.fact)] = true; });
     cards.forEach(function (card, i) {
       var f = card.fact, k = keyOf(f);
       if (at[k] === undefined) {
-        var row = { a: f.a, b: f.b, op: f.op };
-        var other = goesWith(f, inFile);
-        if (other) { try { var w = factWord(other, loader); row.also = { word: w.word, answer: w.answer }; } catch (_) {} }
+        var row;
+        if (f.allowExtended) {
+          row = { ext: true, kind: extendedKindOf(f), word: text(f.word), answer: text(f.answer) };
+        } else {
+          row = { a: f.a, b: f.b, op: f.op };
+          var other = goesWith(f, inFile, allowFamily);
+          if (other) { try { var w = factWord(other, loader); row.also = { word: w.word, answer: w.answer }; } catch (_) {} }
+        }
         at[k] = rows.length;
         rows.push(row);
       }
@@ -458,6 +941,95 @@
   var WHOLE_NUMBER_ANSWERS = Object.freeze({
     soundAnswerMatches: function (given, answer) { var t = String(given == null ? '' : given).trim(); return /^[0-9]+$/.test(t) && Number(t) === Number(answer); },
   });
+  var EXTENDED_ANSWERS = Object.freeze({
+    soundAnswerMatches: function (given, answer) {
+      var parseV = function (s) {
+        var raw = String(s == null ? '' : s).replace(/[\u2212\u2013\u2014]/g, '-').replace(/\u2044/g, '/').trim();
+        if (!raw) return null;
+        // Parse mixed numbers (e.g. "1 1/2", "-2 3/4", "1,000 1/2") BEFORE stripping whitespace
+        var mx = /^([+-]?)\s*(\d{1,3}(?:,\d{3})+|\d+)\s+(\d+)\s*\/\s*([1-9]\d*)$/.exec(raw);
+        if (mx) {
+          var w = Number(mx[2].replace(/,/g, '')), mn = Number(mx[3]), md = Number(mx[4]);
+          if (mn >= md) return null;
+          var sg = mx[1] === '-' ? -1 : 1;
+          return { v: sg * (w + mn / md), isFrac: true, decDigits: 0 };
+        }
+        var c = raw.replace(/\s+/g, '');
+        var fm = /^([+-]?\d+(?:,\d{3})*)\/([1-9]\d*)$/.exec(c);
+        if (fm) {
+          return { v: Number(fm[1].replace(/,/g, '')) / Number(fm[2]), isFrac: true, decDigits: 0 };
+        }
+        if (/^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$|^[+-]?\.\d+$/.test(c)) {
+          var noComma = c.replace(/,/g, '');
+          var dot = noComma.indexOf('.');
+          return { v: Number(noComma), isFrac: false, decDigits: dot >= 0 ? (noComma.length - dot - 1) : 0 };
+        }
+        return null;
+      };
+      var tp = parseV(given), wp = parseV(answer);
+      if (!tp || !wp || !isFinite(tp.v) || !isFinite(wp.v)) return false;
+      var tol = ((tp.isFrac && wp.decDigits >= 6) || (wp.isFrac && tp.decDigits >= 6)) ? 1e-6 : 1e-9;
+      return Math.abs(tp.v - wp.v) < tol;
+    },
+  });
+
+  // Opt-in local device-voice read-aloud wrapper for math_ccc / math_rehearsal.
+  // Serialized via Function.prototype.toString into standalone packets ONLY when deviceVoice / readAloud is opted in.
+  function mathPracticeReadAloudWrapper(origRender) {
+    return function (item, ctx) {
+      var handle = origRender(item, ctx) || {};
+      if (!ctx || typeof ctx.readAloud !== 'function') return handle;
+      var root = ctx.root;
+      var speakMath = function (raw) {
+        return String(raw == null ? '' : raw)
+          .replace(/->/g, ' becomes ')
+          .replace(/\u00D7/g, ' times ')
+          .replace(/\u00F7/g, ' divided by ')
+          .replace(/\u2212/g, ' minus ')
+          .replace(/(\d)\s*-\s*(\d)/g, '$1 minus $2')
+          .replace(/\+/g, ' plus ')
+          .replace(/=/g, ' equals ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      };
+      return ctx.readAloud({
+        handle: handle,
+        rowClass: 'mp-read-row',
+        anchorSelectors: ['[data-say]', '[data-fact]'],
+        getParts: function () {
+          var parts = [];
+          var add = function (s) {
+            var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+            if (t && parts.indexOf(t) < 0) parts.push(t);
+          };
+          var slotEl = root && root.querySelector('[data-slot]');
+          var factRaw = String((item && item.word) || '').trim();
+          var slotVal = slotEl ? String(slotEl.textContent || '').trim() : '';
+          var answerShown = !!(slotEl && slotEl.style && slotEl.style.borderStyle === 'solid' && slotVal && slotVal !== '?');
+          if (factRaw) {
+            add(speakMath(factRaw) + (answerShown ? (' equals ' + slotVal) : ' equals what?'));
+          }
+          var sayEl = root && root.querySelector('[data-say]');
+          if (sayEl && !sayEl.hidden && sayEl.textContent) add(speakMath(sayEl.textContent));
+          var fixEl = root && root.querySelector('[data-math-correction]');
+          if (fixEl && !fixEl.hidden && fixEl.textContent) add(speakMath(fixEl.textContent));
+          return parts;
+        },
+        getText: function () {
+          return this.getParts().map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+        },
+      });
+    };
+  }
+
+  function wrapMathPracticeRender(origRender) {
+    var wrapped = function (item, ctx) {
+      return mathPracticeReadAloudWrapper(origRender)(item, ctx);
+    };
+    var src = '(' + mathPracticeReadAloudWrapper.toString() + ')(' + origRender.toString() + ')';
+    wrapped.toString = function () { return src; };
+    return wrapped;
+  }
 
   // The file. buildMathPracticePacket({ lesson, loader, title, labels, learner }) -> { html, manifest, sha256 }
   // labels: the file's words in another language (the loader's keys); the start screen's line is the
@@ -496,7 +1068,94 @@
         ? 'Type the answer to each math fact from memory. If an answer is wrong, look at the fact, type it, and try again from memory.'
         : (labels[activity + '_intro'] || adapterLabels[activity + '_intro']);
     }
-    var buildOpts = { core: WHOLE_NUMBER_ANSWERS, labels: labels };
+    var PRINT_CSS = '@media print{button,[data-tools-open],.tools-bar,.actions{display:none!important}body{background:#fff!important;color:#000!important}}';
+    var isProbeLesson = lesson.mode === 'probe';
+    if (isProbeLesson) {
+      delete lesson.includeWordProblems;
+      delete lesson.includeStrategyHints;
+      if (Array.isArray(firstBlock.items)) {
+        firstBlock.items.forEach(function (it) {
+          if (it && typeof it === 'object') { delete it.wordStory; delete it.strategyHints; }
+        });
+      }
+    }
+    var wantStories = !isProbeLesson && (o.includeWordProblems === true || lesson.includeWordProblems === true
+      || (Array.isArray(firstBlock.items) && firstBlock.items.some(function (it) { return !!(it && it.wordStory); })));
+    var wantHints = !isProbeLesson && (o.includeStrategyHints === true || lesson.includeStrategyHints === true
+      || (Array.isArray(firstBlock.items) && firstBlock.items.some(function (it) { return !!(it && Array.isArray(it.strategyHints) && it.strategyHints.length); })));
+    if ((wantStories || wantHints) && Array.isArray(firstBlock.items)) {
+      firstBlock.items.forEach(function (it, idx) {
+        if (!it || typeof it !== 'object') return;
+        if (wantStories && !it.wordStory) {
+          var genStory = buildContextualWordProblem(it.word, (o.seed || 'mp') + ':' + idx);
+          if (genStory) it.wordStory = genStory;
+        }
+        if (wantHints && (!Array.isArray(it.strategyHints) || !it.strategyHints.length)) {
+          var genHints = buildStrategyHintSteps(it.word);
+          if (genHints.length) it.strategyHints = genHints;
+        }
+      });
+    }
+    var hasExtended = Array.isArray(firstBlock.items) && firstBlock.items.some(function (it) { return !!(it && it.allowExtended); });
+    var wantVoice = o.deviceVoice === true || o.readAloud === true || lesson.deviceVoice === true || lesson.readAloud === true;
+    var extraCss = wantVoice
+      ? ('.mp-read-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 10px}\n' + PRINT_CSS)
+      : PRINT_CSS;
+    var extraAdapters = null;
+    var baseAdapter = loader.CHECK_ADAPTERS[activity];
+    var currentRender = baseAdapter && typeof baseAdapter.render === 'function' ? baseAdapter.render : null;
+    if (wantVoice && currentRender) {
+      lesson.deviceVoice = true;
+      currentRender = wrapMathPracticeRender(currentRender);
+    }
+    if (wantStories || wantHints) {
+      extraCss += '\n' + [
+        '.mp-word-story{margin:0 0 12px;padding:10px 14px;border:1.5px solid var(--accent);border-radius:12px;background:var(--soft);color:var(--ink);text-align:start;line-height:1.45}',
+        '.mp-word-story-kicker{display:block;font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;color:var(--ink)}',
+        '.mp-word-story-text{margin:0;font-size:1rem;font-weight:600}',
+        '.mp-strategy-hint{margin:12px 0 0;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:start}',
+        '.mp-strategy-hint summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}',
+        '.mp-strategy-steps{margin:6px 0 4px;padding-left:22px;display:grid;gap:6px;font-size:.96rem;line-height:1.45}',
+        '@media (forced-colors:active){.mp-word-story,.mp-strategy-hint{forced-color-adjust:none;border:2px solid Highlight}}',
+      ].join('\n');
+      if (currentRender) {
+        var origRender = currentRender;
+        var wrappedRender = function (item, ctx) { return origRender(item, ctx); };
+        var wrappedSrc = 'function(item,ctx){'
+          + 'var ret=(' + origRender.toString() + ')(item,ctx);'
+          + 'if(ctx&&ctx.root&&ctx.el&&!(ctx.lesson&&ctx.lesson.mode==="probe")){'
+          + 'if(item&&item.wordStory){'
+          + 'var sc=ctx.el("div",{class:"mp-word-story","data-mp-word-story":"1",role:"note"},['
+          + 'ctx.el("span",{class:"mp-word-story-kicker",text:"Word problem"}), '
+          + 'ctx.el("p",{class:"mp-word-story-text",text:String(item.wordStory)})]);'
+          + 'if(ctx.root.firstChild){ctx.root.insertBefore(sc,ctx.root.firstChild);}else{ctx.root.appendChild(sc);}'
+          + '}'
+          + 'if(item&&Array.isArray(item.strategyHints)&&item.strategyHints.length){'
+          + 'var det=ctx.el("details",{class:"mp-strategy-hint","data-mp-strategy-hint":"1"});'
+          + 'det.appendChild(ctx.el("summary",{text:"Strategy hint (2 steps)"}));'
+          + 'var ol=ctx.el("ol",{class:"mp-strategy-steps"});'
+          + 'for(var si=0;si<item.strategyHints.length;si++){ol.appendChild(ctx.el("li",{text:String(item.strategyHints[si])}));}'
+          + 'det.appendChild(ol);'
+          + 'var logged=false;'
+          + 'det.addEventListener("toggle",function(){if(det.open&&!logged){logged=true;if(typeof ctx.support==="function")ctx.support("strategy_hint");}});'
+          + 'ctx.root.appendChild(det);'
+          + '}'
+          + '}'
+          + 'return ret;}';
+        wrappedRender.toString = function () { return wrappedSrc; };
+        currentRender = wrappedRender;
+      }
+    }
+    if ((wantVoice || wantStories || wantHints) && baseAdapter && currentRender) {
+      extraAdapters = {};
+      extraAdapters[activity] = Object.assign({}, baseAdapter, {
+        id: baseAdapter.id || activity,
+        render: currentRender,
+      });
+    }
+    var buildOpts = { core: hasExtended ? EXTENDED_ANSWERS : WHOLE_NUMBER_ANSWERS, labels: labels, extraCss: extraCss };
+    if (extraAdapters) buildOpts.extraAdapters = extraAdapters;
+    if (wantVoice) buildOpts.readAloud = true;
     if (o.stationMode === true) buildOpts.stationMode = true;
     if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
     if (lesson.mode !== 'probe' && o.bilingualGlossary && typeof o.bilingualGlossary === 'object') buildOpts.bilingualGlossary = o.bilingualGlossary;
@@ -536,7 +1195,8 @@
   }
 
   var api = Object.freeze({ VERSION: VERSION, METHODS: METHODS, FAMILIES: FAMILIES.map(copyFamily), MAX_FACTS: MAX_FACTS, MAX_NEW: MAX_NEW, MIN_KNOWN: MIN_KNOWN, STEPS: STEPS,
-    factKey: keyOf, turnaround: turnaround, related: related, answerOf: answerOf, factWord: factWord, checkFact: checkFact, parseFacts: parseFacts, knownByOrder: knownByOrder,
+    factKey: keyOf, turnaround: turnaround, related: related, expandFactFamily: expandFactFamily, answerOf: answerOf, factWord: factWord, checkFact: checkFact, parseFacts: parseFacts, knownByOrder: knownByOrder,
+    buildContextualWordProblem: buildContextualWordProblem, buildStrategyHintSteps: buildStrategyHintSteps,
     planMathPractice: planMathPractice, lessonFromMathPractice: lessonFromMathPractice, buildMathPracticePacket: buildMathPracticePacket, codeName: codeName, withCodeName: withCodeName });
   if (root && typeof root === 'object') root.AlloPacketMathPractice = api;
   if (typeof module === 'object' && module && module.exports) module.exports = api;

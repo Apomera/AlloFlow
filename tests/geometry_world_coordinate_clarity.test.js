@@ -176,8 +176,10 @@ describe('Geometry World coordinate inspection clarity', () => {
 
   it('names the facing readout while retaining direction and degree information', () => {
     const view = mountTool(); const facing = hud(view).querySelector('.gw-coordinate-facing');
-    expect(facing.textContent).toContain('Facing'); expect(facing.textContent).toMatch(/S|South/);
-    expect(facing.textContent).toContain('180'); expect(facing.textContent).toContain('\u00b0');
+    // This camera looks along -z, which is north here (+z is south, as on the minimap and in
+    // the lessons). The readout used to call it S 180.
+    expect(facing.textContent).toContain('Facing'); expect(facing.textContent).toMatch(/\bN\b|North|N\s*0/);
+    expect(facing.textContent).toMatch(/(^|[^0-9])0\u00b0/);
   });
 
   it('uses a native named speech toggle with visible Off state', () => {

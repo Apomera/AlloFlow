@@ -61,11 +61,18 @@ describe('Sprint 37: Air-gapped Mode A offline-only build, link pruning, subset 
       log: () => {},
     });
 
-    for (const page of ['index.html', 'packets.html', 'packets-district-setup.html', 'packets-morphology-teach.html', 'packets-quiz-export.html', 'packets-it.html']) {
+    for (const page of ['index.html', 'packets.html', 'packets-district-setup.html', 'packets-morphology-teach.html', 'packets-quiz-export.html', 'packets-it.html', 'allopedia-k3.html', 'pae-study.html']) {
       const builtHtml = fs.readFileSync(path.join(out, page), 'utf8');
       expect(builtHtml).toContain('<meta name="alloflow-offline-only" content="1">');
     }
     expect(verifier.verifyBuild({ site: out, offlineOnly: true }).ok).toBe(true);
+
+    const adultPage = path.join(out, 'pae-study.html');
+    const studyHtml = fs.readFileSync(adultPage, 'utf8');
+    fs.writeFileSync(adultPage, studyHtml.replace("connect-src 'none'", "connect-src https://example.org"));
+    expect(verifier.verifyBuild({ site: out, offlineOnly: true }).errors.some(e =>
+      e.includes('external origin') && e.includes('pae-study.html'))).toBe(true);
+    fs.writeFileSync(adultPage, studyHtml);
 
     // Tamper: strip meta tag from packets-it.html -> verifier must catch it
     const itPath = path.join(out, 'packets-it.html');

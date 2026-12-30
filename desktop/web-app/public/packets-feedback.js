@@ -131,9 +131,84 @@
   var doc = root && root.document;
   if (!doc || !doc.getElementById('fb-message')) return;
 
+  var booted = false;
   function boot() {
+    if (booted) return;
+    booted = true;
     var $ = function (id) { return doc.getElementById(id); };
     var pageSel = $('fb-page'), msg = $('fb-message'), read = $('fb-read'), send = $('fb-send'), said = $('fb-said');
+    var cvdOn = false;
+    function ensureSrStatus() {
+      var node = $('fb-sr-status') || $('packets-sr-status');
+      if (!node && doc && doc.body) {
+        node = doc.createElement('div');
+        node.id = 'fb-sr-status';
+        node.className = 'sr-only';
+        doc.body.appendChild(node);
+      }
+      if (node) {
+        if (!node.classList.contains('sr-only')) node.classList.add('sr-only');
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+      }
+      return node;
+    }
+    function announce(text) {
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = text == null ? '' : String(text);
+    }
+    function prefersReducedMotion() {
+      try {
+        return !!(root && typeof root.matchMedia === 'function'
+          && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (_) { return false; }
+    }
+    function scrollIntoViewRespectingMotion(node, opts) {
+      if (!node || typeof node.scrollIntoView !== 'function') return;
+      var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+      var block = (opts && opts.block) || 'nearest';
+      try { node.scrollIntoView({ behavior: behavior, block: block }); }
+      catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+    }
+    function isEditableTarget(target) {
+      if (!target) return false;
+      var tag = target.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+    }
+    function applyCvdPalette(on) {
+      cvdOn = !!on;
+      if (doc && doc.documentElement) {
+        if (cvdOn) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('fb-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+        btn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+        btn.setAttribute('data-cvd-cue', cvdOn ? 'cvd-on' : 'cvd-off');
+      }
+    }
+    function toggleCvdPalette() {
+      applyCvdPalette(!cvdOn);
+      announce(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    }
+    function mountCvdToggle() {
+      if ($('fb-cvd-toggle')) return $('fb-cvd-toggle');
+      var host = doc.querySelector('.actions') || doc.querySelector('main .wrap');
+      if (!host) return null;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.id = 'fb-cvd-toggle';
+      btn.className = 'btn btn-small';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('data-cvd-cue', 'cvd-off');
+      btn.textContent = 'Colorblind palette';
+      btn.addEventListener('click', toggleCvdPalette);
+      host.appendChild(btn);
+      return btn;
+    }
     var dev = deviceOf(root.navigator);
     var BROWSER_WORDS = { chrome: 'Chrome', edge: 'Edge', safari: 'Safari', firefox: 'Firefox', other: 'another browser' };
     var KIND_LABELS = { broken: 'Something is broken', confusing: 'Something is confusing', idea: 'An idea', worked: 'Something worked well' };
@@ -150,17 +225,22 @@
       current = clean(msg.value);
       var n = current.text.length;
       $('fb-count').textContent = n > MAX ? 'Too long: ' + n + ' of ' + MAX + ' characters after cleaning.' : n + ' of ' + MAX + ' characters.';
+      $('fb-count').setAttribute('data-cvd-cue', n > MAX ? 'over-limit' : 'within-limit');
       var opt = pageSel.options[pageSel.selectedIndex];
       $('fb-sent-page').textContent = opt ? opt.textContent : '';
-      $('fb-sent-kind').textContent = kind() ? KIND_LABELS[kind()] : '(choose one above)';
+      var chosenKind = kind();
+      $('fb-sent-kind').textContent = chosenKind ? KIND_LABELS[chosenKind] : '(choose one above)';
+      $('fb-sent-kind').setAttribute('data-cvd-cue', chosenKind || 'unset');
       $('fb-sent-device').textContent = BROWSER_WORDS[dev.browser] + ', ' + (dev.device === 'unknown' ? 'device not known' : dev.device);
       $('fb-sent-message').textContent = current.text || '(write your message above)';
       var line = cleanedLine(current.counts);
       $('fb-cleaned').hidden = !line;
       $('fb-cleaned').textContent = line;
+      $('fb-cleaned').setAttribute('data-cvd-cue', line ? 'cleaned' : 'clean');
       // Any change after the box was checked asks for a new look.
       read.checked = false;
       said.textContent = '';
+      said.setAttribute('data-cvd-cue', 'idle');
     };
     var KIND_REFUSED = {
       email: 'an email address',
@@ -178,14 +258,49 @@
     };
     send.addEventListener('click', function () {
       if (sending) return;
-      if (!kind()) { said.textContent = 'Choose what kind of feedback it is.'; var firstKind = doc.querySelector('input[name="fb-kind"]'); if (firstKind) firstKind.focus(); return; }
-      if (!current.text) { said.textContent = 'Write your message first.'; msg.focus(); return; }
-      if (current.text.length > MAX) { said.textContent = 'The message is too long. Shorten it to ' + MAX + ' characters.'; msg.focus(); return; }
-      if (!read.checked) { said.textContent = 'Read what will be sent, then check the box above Send.'; read.focus(); return; }
-      if (typeof root.fetch !== 'function') { said.textContent = 'This browser cannot send. Nothing was sent.'; return; }
+      if (!kind()) {
+        said.textContent = 'Choose what kind of feedback it is.';
+        said.setAttribute('data-cvd-cue', 'error');
+        announce(said.textContent);
+        var firstKind = doc.querySelector('input[name="fb-kind"]');
+        if (firstKind) { scrollIntoViewRespectingMotion(firstKind, { block: 'nearest' }); firstKind.focus(); }
+        return;
+      }
+      if (!current.text) {
+        said.textContent = 'Write your message first.';
+        said.setAttribute('data-cvd-cue', 'error');
+        announce(said.textContent);
+        scrollIntoViewRespectingMotion(msg, { block: 'nearest' });
+        msg.focus();
+        return;
+      }
+      if (current.text.length > MAX) {
+        said.textContent = 'The message is too long. Shorten it to ' + MAX + ' characters.';
+        said.setAttribute('data-cvd-cue', 'error');
+        announce(said.textContent);
+        scrollIntoViewRespectingMotion(msg, { block: 'nearest' });
+        msg.focus();
+        return;
+      }
+      if (!read.checked) {
+        said.textContent = 'Read what will be sent, then check the box above Send.';
+        said.setAttribute('data-cvd-cue', 'error');
+        announce(said.textContent);
+        scrollIntoViewRespectingMotion(read, { block: 'nearest' });
+        read.focus();
+        return;
+      }
+      if (typeof root.fetch !== 'function') {
+        said.textContent = 'This browser cannot send. Nothing was sent.';
+        said.setAttribute('data-cvd-cue', 'error');
+        announce(said.textContent);
+        return;
+      }
       sending = true;
       send.disabled = true;
       said.textContent = 'Sending.';
+      said.setAttribute('data-cvd-cue', 'sending');
+      announce('Sending feedback.');
       abortSend();
       var run = ++sendRun;
       var control = typeof root.AbortController === 'function' ? new root.AbortController() : null;
@@ -195,7 +310,7 @@
       var body = JSON.stringify(payload(pageSel.value, kind(), current.text, dev));
       var opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', mode: 'cors' };
       if (control) opts.signal = control.signal;
-      var done = function (text) {
+      var done = function (text, cue) {
         root.clearTimeout(timer);
         if (activeTimer === timer) activeTimer = null;
         if (activeControl === control) activeControl = null;
@@ -203,6 +318,8 @@
         sending = false;
         send.disabled = false;
         said.textContent = text;
+        said.setAttribute('data-cvd-cue', cue || 'idle');
+        announce(text);
       };
       root.fetch(ENDPOINT, opts).then(function (reply) {
         return reply.json().then(function (data) { return { status: reply.status, data: data }; }, function () { return { status: reply.status, data: null }; });
@@ -211,7 +328,7 @@
         if (r.status === 201 && r.data && r.data.ok) {
           msg.value = '';
           draw();
-          done('Sent. Thank you. The message will be deleted from the inbox after 14 days.');
+          done('Sent. Thank you. The message will be deleted from the inbox after 14 days.', 'sent');
           return;
         }
         if (r.status === 422 && r.data && r.data.error === 'personal_info') {
@@ -220,23 +337,49 @@
             var key = String(k || '');
             return Object.prototype.hasOwnProperty.call(KIND_REFUSED, key) ? KIND_REFUSED[key] : key;
           }).filter(Boolean);
-          done('Not sent: the inbox found what looks like ' + (what.length ? what.join(' and ') : 'personal information') + '. Change that part of your message, then send again.');
+          done('Not sent: the inbox found what looks like ' + (what.length ? what.join(' and ') : 'personal information') + '. Change that part of your message, then send again.', 'error');
           return;
         }
-        done('Could not send (the inbox answered ' + r.status + '). Nothing was kept. Please try again later.');
+        done('Could not send (the inbox answered ' + r.status + '). Nothing was kept. Please try again later.', 'error');
       }, function () {
-        done('Could not reach the inbox. Nothing was sent. Check the connection, or try again later.');
+        done('Could not reach the inbox. Nothing was sent. Check the connection, or try again later.', 'error');
       });
     });
     doc.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (!sending) return;
-      e.preventDefault();
-      sendRun++;
-      abortSend();
-      sending = false;
-      send.disabled = false;
-      said.textContent = 'Cancelled. Nothing was sent.';
+      if (!e || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape') {
+        if (sending) {
+          e.preventDefault();
+          sendRun++;
+          abortSend();
+          sending = false;
+          send.disabled = false;
+          said.textContent = 'Cancelled. Nothing was sent.';
+          said.setAttribute('data-cvd-cue', 'cancelled');
+          announce('Cancelled. Nothing was sent.');
+          return;
+        }
+        var openProof = doc.querySelector('details.proof[open]');
+        if (openProof) {
+          e.preventDefault();
+          openProof.open = false;
+          var pSum = openProof.querySelector('summary');
+          if (pSum && typeof pSum.focus === 'function') pSum.focus();
+          announce('Closed details.');
+          return;
+        }
+        if (said && said.textContent) {
+          e.preventDefault();
+          said.textContent = '';
+          said.setAttribute('data-cvd-cue', 'idle');
+          announce('Dismissed status notice.');
+        }
+        return;
+      }
+      if ((e.key === 'c' || e.key === 'C') && !isEditableTarget(e.target)) {
+        e.preventDefault();
+        toggleCvdPalette();
+      }
     });
     if (typeof root.addEventListener === 'function') root.addEventListener('pagehide', function () {
       if (!sending) return;
@@ -246,8 +389,45 @@
       send.disabled = false;
     });
     [pageSel, msg].forEach(function (n) { n.addEventListener('input', draw); n.addEventListener('change', draw); });
-    Array.prototype.forEach.call(doc.querySelectorAll('input[name="fb-kind"]'), function (r) { r.addEventListener('change', draw); });
-    read.addEventListener('change', function () { said.textContent = ''; });
+    var kindInputs = doc.querySelectorAll('input[name="fb-kind"]');
+    Array.prototype.forEach.call(kindInputs, function (r, idx) {
+      if (r.parentNode) r.parentNode.setAttribute('data-cvd-cue', r.value || 'kind');
+      r.addEventListener('change', function () {
+        draw();
+        announce('Feedback kind: ' + (KIND_LABELS[r.value] || r.value) + '.');
+      });
+      r.addEventListener('keydown', function (ev) {
+        if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (ev.key !== 'Home' && ev.key !== 'End' && ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+        ev.preventDefault();
+        var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? kindInputs.length - 1
+          : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + kindInputs.length) % kindInputs.length;
+        var next = kindInputs[nextIdx];
+        if (next) {
+          next.checked = true;
+          if (typeof next.focus === 'function') next.focus();
+          next.dispatchEvent(new root.Event('change', { bubbles: true }));
+        }
+      });
+    });
+    read.addEventListener('change', function () { said.textContent = ''; said.setAttribute('data-cvd-cue', 'idle'); });
+    ensureSrStatus();
+    mountCvdToggle();
+    var actionsBar = doc.querySelector('.actions');
+    if (actionsBar) {
+      actionsBar.addEventListener('keydown', function (ev) {
+        if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+        var btns = Array.prototype.filter.call(actionsBar.querySelectorAll('button'), function (b) { return !b.hidden && !b.disabled; });
+        if (btns.length < 2) return;
+        var i = btns.indexOf(doc.activeElement);
+        if (i < 0) return;
+        ev.preventDefault();
+        var ni = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1
+          : (i + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+        if (btns[ni] && typeof btns[ni].focus === 'function') btns[ni].focus();
+      });
+    }
     draw();
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot);

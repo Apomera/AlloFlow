@@ -72,7 +72,8 @@ describe('StatsLab paired-data integrity', () => {
     const html = renderTool('statsLab', { statsLab: state() });
     expect(html).toContain('Difference scores: Small sample');
     expect(html).toContain('Histogram of Before minus After difference scores');
-    expect(html).toContain('(loading distribution lib');
+    expect(html).toContain('Expected z-score if normal');
+    expect(html).toContain('data-sl-qq-line');
     expect(html).toContain('the Wilcoxon signed-rank test');
     expect(html).toContain('Sensitivity: exclude 1 row(s)');
   });

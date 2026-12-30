@@ -723,7 +723,7 @@
   function _stemListenTtsOff() {
     try {
       if (typeof window !== 'undefined' && typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return true;
-      if (typeof localStorage !== 'undefined' && JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off') return true;
+      if (typeof localStorage !== 'undefined' && JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off') return true;
     } catch (_) {}
     return false;
   }
@@ -1055,7 +1055,43 @@
   ['[data-allo-fullscreen-active]', ':fullscreen', ':-webkit-full-screen'].forEach(function (sel) {
     st.textContent += sel + _fsFill + sel + _fsChild.replace('%S', sel);
   });
+  // Platform-wide embedded direct-link notice clearance for all 150+ STEAM tools.
+  st.textContent += '[data-stem-tool-shell][data-allo-notice-active="true"]{padding-bottom:var(--allo-notice-pad,86px)!important}';
   if (document.head) document.head.appendChild(st);
+  if (typeof window !== 'undefined' && !window.__alloStemNoticeObserverInit) {
+    window.__alloStemNoticeObserverInit = true;
+    var _syncAlloNoticeInset = function () {
+      if (typeof document === 'undefined' || !document.body) return;
+      var shells = document.querySelectorAll('[data-stem-tool-shell]');
+      if (!shells || !shells.length) return;
+      var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+      var note = link && link.parentElement;
+      for (var i = 0; i < shells.length; i++) {
+        var sh = shells[i];
+        if (!note) {
+          sh.removeAttribute('data-allo-notice-active');
+          sh.style.removeProperty('--allo-notice-pad');
+        } else {
+          var hPx = Math.max(64, Math.ceil(note.getBoundingClientRect().height) + 24);
+          sh.style.setProperty('--allo-notice-pad', hPx + 'px');
+          sh.setAttribute('data-allo-notice-active', 'true');
+        }
+      }
+    };
+    window.__alloSyncNoticeInset = _syncAlloNoticeInset;
+    if (typeof MutationObserver === 'function') {
+      var _noticeMo = new MutationObserver(_syncAlloNoticeInset);
+      var _startNoticeMo = function () {
+        if (document.body) {
+          _noticeMo.observe(document.body, { childList: true, subtree: true });
+          _syncAlloNoticeInset();
+        }
+      };
+      if (document.body) _startNoticeMo();
+      else document.addEventListener('DOMContentLoaded', _startNoticeMo, { once: true });
+    }
+    window.addEventListener('resize', _syncAlloNoticeInset);
+  }
 })();
 
 // Shared theme enforcement for legacy neutral utility classes and Windows forced colors.
@@ -1302,7 +1338,11 @@
             try { _stemFsReleaseBody(el); } catch (e2) {}
             return;
           }
-          if (ev && !ev.isComposing && ev.keyCode !== 229 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key === 'Escape') _stemFsExit(el);
+          if (ev && !ev.defaultPrevented && !ev.isComposing && ev.keyCode !== 229 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key === 'Escape') {
+            // A tool can also call its own cleanup with a plain Escape descriptor.
+            if (typeof ev.preventDefault === 'function') ev.preventDefault();
+            _stemFsExit(el);
+          }
         };
         try { document.addEventListener('keydown', el.__alloFsEsc); } catch (e) {}
         try { window.dispatchEvent(new Event('resize')); } catch (e) {}
@@ -3446,7 +3486,9 @@
             var collect = function(c) {
               if (!c || c === group) return;
               if (typeof c.dispose === 'function' && objects.indexOf(c) === -1) objects.push(c);
-              if (c.geometry && geometries.indexOf(c.geometry) === -1) geometries.push(c.geometry);
+              // Three r128 shares one module-level BufferGeometry across every Sprite;
+              // disposing it breaks all subsequent sprites in the WebGL context.
+              if (c.geometry && !c.isSprite && geometries.indexOf(c.geometry) === -1) geometries.push(c.geometry);
               if (c.material) {
                 var list = Array.isArray(c.material) ? c.material : [c.material];
                 for (var mi = 0; mi < list.length; mi++) {
@@ -3460,7 +3502,12 @@
             // geometry/material disposal alone does not do that in pinned Three r128.
             for (var oi = 0; oi < objects.length; oi++) { try { objects[oi].dispose(); } catch (e) {} }
             for (var gi = 0; gi < geometries.length; gi++) { try { geometries[gi].dispose(); } catch (e) {} }
-            for (var mati = 0; mati < materials.length; mati++) { try { materials[mati].dispose(); } catch (e) {} }
+            for (var mati = 0; mati < materials.length; mati++) {
+              try {
+                if (materials[mati].map && typeof materials[mati].map.dispose === 'function') materials[mati].map.dispose();
+                materials[mati].dispose();
+              } catch (e) {}
+            }
             while (group.children.length) group.remove(group.children[group.children.length - 1]);
           }
 
@@ -3513,7 +3560,7 @@
             if (pending) {
               var next = pending; pending = null;
               hadPending = true;
-              if (next.sig !== sig) {
+              if (!S.data || next.sig !== sig) {
                 sig = next.sig;
                 disposeGroup(S.model);
                 S.fitPts = null;
@@ -3530,7 +3577,10 @@
               S.data = next;
               S.dirty = true;
             }
-            var isStatic = !!(S.data && S.data.static);
+            // A newly attached canvas can get a frame before its first model.
+            // push() schedules the next frame once the camera has geometry to fit.
+            if (!S.data) return;
+            var isStatic = !!S.data.static;
             if (S.visible === false || (typeof document !== 'undefined' && document.hidden)) return;
             if (S.tick && (!isStatic || hadPending)) {
               try { S.tick(now || 0); }
@@ -3785,7 +3835,16 @@
                 }
               }
             }
-            S = null; node = null; pending = null; sig = ''; restoreAttempts = 0;
+            S = null; node = null; sig = ''; restoreAttempts = 0;
+            // React pushes the next model during render, then detaches the old
+            // ref before attaching the replacement in the same commit.
+            if (!preserveNotify) pending = null;
+            else if (pending) {
+              var queued = pending;
+              Promise.resolve().then(function() {
+                if (!node && pending === queued) pending = null;
+              });
+            }
             status = 'idle';
           }
           // Every viewer registers itself so diagnostics and tests can reach
@@ -3842,6 +3901,28 @@
               catchingUp = true;
               try { notify(status); } catch (e) {} finally { catchingUp = false; }
             },
+            // Optional picking for manipulatives. Return only an authored
+            // value on the first visible surface. Never expose a scene object.
+            pick: function (clientX, clientY) {
+              if (!S || !S.renderer || S.failed || S.contextLost || !S.THREE.Raycaster) return null;
+              var bounds = S.renderer.domElement.getBoundingClientRect();
+              if (!bounds.width || !bounds.height) return null;
+              var x = 2 * (clientX - bounds.left) / bounds.width - 1;
+              var y = 1 - 2 * (clientY - bounds.top) / bounds.height;
+              if (Math.abs(x) > 1 || Math.abs(y) > 1) return null;
+              var ray = new S.THREE.Raycaster();
+              ray.setFromCamera({ x: x, y: y }, S.camera);
+              var hits = ray.intersectObject(S.model, true);
+              for (var i = 0; i < hits.length; i++) {
+                var obj = hits[i].object, value = null, hidden = false;
+                for (; obj && obj !== S.model; obj = obj.parent) {
+                  if (!obj.visible || (obj.material && obj.material.depthWrite === false)) { hidden = true; break; }
+                  if (obj.userData && obj.userData.studyPick != null) value = obj.userData.studyPick;
+                }
+                if (!hidden) return typeof value === 'number' || typeof value === 'string' ? value : null;
+              }
+              return null;
+            },
             status: function () { return status; },
             debug: debug,
             dispose: function () {
@@ -3851,6 +3932,446 @@
           };
           _registerOrbitViewer(api);
           return api;
+        },
+
+        // Batch small, solid-color architectural and instrument parts into a
+        // single disposable mesh. Coordinates are Y-up. box and column take
+        // the base height. rod can span any two points in the same space.
+        makeStudySolids: function (T) {
+          var positions = [], colors = [], paints = Object.create(null);
+          function triangle(a, b, c, color) {
+            var p = paints[color] || (paints[color] = new T.Color(color));
+            positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+            colors.push(p.r, p.g, p.b, p.r, p.g, p.b, p.r, p.g, p.b);
+          }
+          function quad(a, b, c, d, color) {
+            triangle(a, b, c, color); triangle(c, d, a, color);
+          }
+          function box(x, y, z, w, height, depth, color, yaw) {
+            var cs = Math.cos(yaw || 0), sn = Math.sin(yaw || 0);
+            function pt(i, j, k) {
+              return [x + (i * w * cs - k * depth * sn) / 2, y + j * height, z + (k * depth * cs + i * w * sn) / 2];
+            }
+            var a = pt(-1, 0, -1), b = pt(1, 0, -1), c = pt(1, 0, 1), d = pt(-1, 0, 1);
+            var e = pt(-1, 1, -1), f = pt(1, 1, -1), g = pt(1, 1, 1), k = pt(-1, 1, 1);
+            quad(a,b,c,d,color); quad(k,g,f,e,color);
+            quad(a,e,f,b,color); quad(b,f,g,c,color); quad(c,g,k,d,color); quad(d,k,e,a,color);
+          }
+          function rod(a, b, r, endRadius, color, sides, offset) {
+            sides = sides || 8;
+            var axis = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+            if (axis.lengthSq() < 1e-12) return;
+            axis.normalize();
+            var u = new T.Vector3(Math.abs(axis.y) < 0.95 ? 0 : 1, Math.abs(axis.y) < 0.95 ? 1 : 0, 0);
+            var v = new T.Vector3().crossVectors(axis, u).normalize();
+            u.crossVectors(v, axis);
+            var prevA, prevB;
+            for (var i = 0; i <= sides; i++) {
+              var t = (offset || 0) + i * Math.PI * 2 / sides, cs = Math.cos(t), sn = Math.sin(t);
+              var dx = cs*u.x + sn*v.x, dy = cs*u.y + sn*v.y, dz = cs*u.z + sn*v.z;
+              var pa = [a[0]+r*dx, a[1]+r*dy, a[2]+r*dz];
+              var pb = [b[0]+endRadius*dx, b[1]+endRadius*dy, b[2]+endRadius*dz];
+              if (i > 0) {
+                if (r) { triangle(prevA, pa, prevB, color); triangle(a, pa, prevA, color); }
+                if (endRadius) { triangle(pa, pb, prevB, color); triangle(b, prevB, pb, color); }
+              }
+              prevA = pa; prevB = pb;
+            }
+          }
+          function column(x, y, z, r, r2, h, color, sides, offset) {
+            rod([x,y,z], [x,y+h,z], r, r2, color, sides, offset);
+          }
+          function mesh(parent, name, material) {
+            var g = new T.BufferGeometry();
+            g.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+            g.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+            g.computeVertexNormals();
+            var m = new T.Mesh(g, material || new T.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 8, specular: 0x16191e, side: T.DoubleSide }));
+            m.name = name;
+            parent.add(m);
+            return m;
+          }
+          return { triangle: triangle, quad: quad, box: box, column: column, rod: rod, mesh: mesh };
+        },
+
+        // A lightweight studio for the optional, data-driven models. Both
+        // planes belong to the disposable model, so changing activities frees
+        // their GPU resources along with the shapes. No external textures.
+        studyLights: function (T, scene, strength) {
+          var gain = strength == null ? .59 : strength;
+          scene.add(new T.HemisphereLight(0xe4f4ff, 0x927268, 0.62 * gain));
+          function lamp(x,y,z,colour,strength) {
+            var light = new T.DirectionalLight(colour, strength * gain);
+            light.position.set(x,y,z);
+            scene.add(light);
+          }
+          lamp(-4, 8, 5, 0xfff0d8, 0.84);
+          lamp(6, 3, 2, 0xb0ddff, 0.32);
+          lamp(0, 5, -7, 0xb7e6ff, 0.76);
+        },
+        studyBackdrop: function (T, S, top, floor) {
+          var geometry = new T.PlaneGeometry(2, 2);
+          var background = new T.Mesh(geometry, new T.ShaderMaterial({
+            depthTest: false, depthWrite: false,
+            uniforms: {
+              topInk: { value: new T.Color(top == null ? 0x12283e : top) },
+              floorInk: { value: new T.Color(floor == null ? 0x31516a : floor) }
+            },
+            vertexShader: 'varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.9999,1.0);}',
+            fragmentShader: 'varying vec2 v; uniform vec3 topInk; uniform vec3 floorInk; void main(){vec2 r=v-vec2(.48,.45); vec3 ink=mix(floorInk,topInk,smoothstep(.2,1.,v.y));gl_FragColor=vec4(ink*(1.04-.94*dot(r,r)),1.);}'
+          }));
+          background.renderOrder = -1000;
+          background.frustumCulled = false;
+          S.model.add(background);
+          // Soft contact at the base of a grounded object. The extents are radii.
+          return function shadow(x, y, z, rx, rz, opacity) {
+            var pad = new T.Mesh(geometry, new T.ShaderMaterial({
+              transparent: true, depthWrite: false, side: T.DoubleSide,
+              uniforms: { alpha: { value: opacity == null ? .56 : opacity } },
+              vertexShader: 'varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+              fragmentShader: 'varying vec2 v;uniform float alpha;void main(){float r=length(v-.5)*2.;gl_FragColor=vec4(.007,.016,.028,alpha*(1.-smoothstep(.18,1.,r)));}'
+            }));
+            pad.rotation.x = -Math.PI / 2;
+            pad.position.set(x,y,z);
+            pad.scale.set(rx,rz,1);
+            pad.renderOrder = -1;
+            S.model.add(pad);
+            return pad;
+          };
+        },
+
+        // Crisp in-scene pill badge sprite for 3D callouts and axis ticks.
+        // Safely returns null when 2D canvas is unavailable (e.g. jsdom).
+        // Texture is stored on material.map and freed automatically by disposeGroup.
+        makeStudyLabel: function (T, text, opts) {
+          try {
+            if (!T || !T.CanvasTexture || !T.Sprite || !T.SpriteMaterial) return null;
+            if (typeof document === 'undefined' || !text) return null;
+            opts = opts || {};
+            var str = String(text);
+            var hc = !!opts.hc;
+            var cv = document.createElement('canvas');
+            var ctx2 = cv.getContext && cv.getContext('2d');
+            if (!ctx2) return null;
+            var fontPx = opts.fontPx || 44;
+            var font = '700 ' + fontPx + 'px system-ui,-apple-system,Segoe UI,sans-serif';
+            ctx2.font = font;
+            var padX = Math.round(fontPx * 0.48), padY = Math.round(fontPx * 0.28);
+            var tw = Math.ceil(ctx2.measureText(str).width);
+            cv.width = Math.max(32, tw + padX * 2);
+            cv.height = Math.max(24, fontPx + padY * 2);
+            ctx2.font = font;
+            var r = Math.min(cv.height / 2, opts.radius == null ? 16 : opts.radius);
+            var w = cv.width, ht = cv.height;
+            ctx2.beginPath();
+            ctx2.moveTo(r + 2, 2); ctx2.lineTo(w - r - 2, 2);
+            ctx2.quadraticCurveTo(w - 2, 2, w - 2, r + 2);
+            ctx2.lineTo(w - 2, ht - r - 2);
+            ctx2.quadraticCurveTo(w - 2, ht - 2, w - r - 2, ht - 2);
+            ctx2.lineTo(r + 2, ht - 2);
+            ctx2.quadraticCurveTo(2, ht - 2, 2, ht - r - 2);
+            ctx2.lineTo(2, r + 2);
+            ctx2.quadraticCurveTo(2, 2, r + 2, 2);
+            ctx2.closePath();
+            ctx2.fillStyle = hc ? '#000000' : (opts.bg || 'rgba(7,18,34,0.88)');
+            ctx2.fill();
+            ctx2.lineWidth = hc ? 4 : 3;
+            ctx2.strokeStyle = hc ? '#ffff00' : (opts.border || 'rgba(148,163,184,0.65)');
+            ctx2.stroke();
+            ctx2.fillStyle = hc ? '#ffff00' : (opts.color || '#f8fafc');
+            ctx2.textAlign = 'center';
+            ctx2.textBaseline = 'middle';
+            ctx2.fillText(str, w / 2, ht / 2 + 1);
+            var tex = new T.CanvasTexture(cv);
+            if (T.LinearFilter) { tex.minFilter = T.LinearFilter; tex.magFilter = T.LinearFilter; }
+            tex.needsUpdate = true;
+            var mat = new T.SpriteMaterial({ map: tex, transparent: true, depthTest: opts.depthTest === true, depthWrite: false });
+            var sp = new T.Sprite(mat);
+            var worldH = opts.height || 0.34;
+            sp.scale.set(worldH * (w / ht), worldH, 1);
+            if (Array.isArray(opts.pos)) sp.position.set(opts.pos[0], opts.pos[1], opts.pos[2]);
+            sp.renderOrder = opts.renderOrder == null ? 20 : opts.renderOrder;
+            sp.frustumCulled = false;
+            sp.name = 'Label: ' + str;
+            return sp;
+          } catch (e) { return null; }
+        },
+
+        // Keep the editor mounted across view changes. Only a working 3D
+        // surface can take its place. If graphics fail the original editor
+        // comes straight back, with the learner's work and event handlers.
+        StudyStage: function StudyStage(p) {
+          if (typeof document !== 'undefined' && document.head && !document.getElementById('allo-study-stage-css')) {
+            var ss = document.createElement('style');
+            ss.id = 'allo-study-stage-css';
+            ss.textContent = [
+              '[data-study-stage]{container-type:inline-size}',
+              '@container(max-width:520px){[data-study-stage]>[role="group"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}[data-study-stage]>[role="group"] button{min-height:40px!important;padding:4px 6px!important;font-size:12px!important;overflow-wrap:normal!important;word-break:keep-all!important}}'
+            ].join('');
+            document.head.appendChild(ss);
+          }
+          var React = p.React, h = React.createElement;
+          var local = React.useState(p.initial || 0), ready = React.useState(false);
+          var index = p.selected == null ? local[0] : p.selected;
+          if (index < 0 || index > p.views.length) index = 0;
+          var view = p.views[index - 1], show = !!view && ready[0];
+          React.useEffect(function () { if (!view) ready[1](false); }, [!!view]);
+          var labels = [p.editorLabel].concat(p.views.map(function (v) { return v.label; }));
+          function select(i) {
+            if (i === index) return;
+            if (!i || !view) ready[1](false);
+            local[1](i);
+            if (p.onSelect) p.onSelect(i);
+          }
+          var bar = h('div', { role: 'group', 'aria-label': p.title, style: {
+            display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: 4,
+            background: p.contrast ? '#000' : '#102538', padding: 4, borderRadius: 12, gridColumn: '1/-1'
+          } }, labels.map(function (label,i) {
+            var checked = i === (view ? index : 0);
+            var ink = p.contrast ? '#ffff00' : '#b7eff2';
+            return h('button', {
+              type: 'button', key: i, onClick: function () { select(i); },
+              'aria-pressed': checked, 'data-study-view': i,
+              style: { flex: '1 1 76px', minHeight: 44, minWidth: 0, display: 'inline-flex', alignItems: 'center',
+                gap: 6, justifyContent: 'center', textAlign: 'center', padding: '5px 7px', fontSize: 13,
+                fontWeight: 750, lineHeight: 1.25, cursor: 'pointer', outlineOffset: 1, outlineColor: '#fbbf24',
+                color: checked ? '#071b2b' : '#f1f7fc', background: checked ? ink : '#162f44',
+                border: '1px solid ' + (checked ? ink : '#607e93'), borderRadius: 8, overflowWrap: 'anywhere' }
+            }, h('svg', { 'aria-hidden': true, width: 16, height: 16, style: { flexShrink: 0 },
+              viewBox: '0 0 20 20', fill: 'none', stroke: 'currentColor', strokeWidth: checked ? 2.35 : 1.5,
+              strokeLinecap: 'round', strokeLinejoin: 'round' },
+              h('path', { d: checked ? 'M3 10l5 5L17 5' : i ? 'M10 1l8 4.5v9L10 19l-8-4.5v-9L10 1zm0 9v9m-8-13.5L10 10l8-4.5' : 'M2 3h16v14H2zM5 7h10M5 11h6' })
+            ), h('span', { style: { minWidth: 0 } }, label));
+          }));
+          var replace = show && !(p.paired || view.paired), reserve = replace && p.keepWidth;
+          var dual = show && !replace && p.compareColumns;
+          return h('div', { 'data-study-stage': p.name, style: dual ? {
+            minWidth: 0, display: 'grid', columnGap: 8,
+            gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,' + p.compareColumns + 'px),1fr))'
+          } : { minWidth: 0 } },
+            bar,
+            view && h('div', { style: { marginTop: 6 } },
+              h(window.StemLab.OrbitStudy, {
+                React: React, t: p.t, cfg: view.cfg || p.cfg, model: view.model, onReady: ready[1], onPick: view.onPick,
+                label: view.description || view.label, height: p.height, loadingHeight: 0, contrast: p.contrast,
+                presets: view.presets == null ? p.presets : view.presets
+              }),
+              show && Array.isArray(view.legend) && view.legend.length > 0 && h('ul', {
+                role: 'list', 'aria-label': (typeof p.t === 'function' ? p.t('stem.common.study_legend', 'Model legend') : 'Model legend'),
+                'data-study-legend': true,
+                style: { listStyle: 'none', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center',
+                  gap: '6px 10px', margin: '5px 0 0', padding: '5px 9px', borderRadius: 9,
+                  background: p.contrast ? '#000' : '#0f2438', border: '1px solid ' + (p.contrast ? '#ffff00' : '#2f4f6b') }
+              }, view.legend.map(function (item, li) {
+                return h('li', { key: li, style: { display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12,
+                  fontWeight: 700, color: p.contrast ? '#ffff00' : '#e6f4fb', lineHeight: 1.25 } },
+                  h('span', { 'aria-hidden': true, style: { width: 11, height: item.line ? 3 : 11, borderRadius: item.line ? 2 : 3,
+                    background: item.color, border: '1px solid rgba(255,255,255,0.45)', flexShrink: 0, display: 'inline-block' } }),
+                  item.label);
+              })),
+              show && view.caption && h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center',
+                justifyContent: 'center', gap: 8, fontSize: 13, lineHeight: 1.45,
+                color: p.contrast ? '#ffff00' : '#e3f7ff',
+                background: p.contrast ? '#000' : '#152e45',
+                border: p.contrast ? '1px solid #ffff00' : 'none',
+                borderRadius: 9, marginTop: 5, padding: '7px 10px', overflowWrap: 'anywhere' }
+              }, view.caption)
+            ),
+            h('div', { 'data-study-editor': true, hidden: replace && !reserve,
+              style: reserve ? { visibility: 'hidden', height: 0, overflow: 'hidden', pointerEvents: 'none' } : {
+                display: replace ? 'none' : 'block', minWidth: 0, marginTop: 6
+              } }, p.children)
+          );
+        },
+
+        // An optional React surface for small, data-driven models. The activity
+        // owns its numbers and text. Only the camera and view choice live here.
+        // Keep cfg at module scope. model.sig describes geometry, model.frame
+        // can advance a live reading without reallocating any geometry.
+        OrbitStudy: function OrbitStudy(props) {
+          var React = props.React, h = React.createElement, cfg = props.cfg, model = props.model;
+          var base = cfg.rot || { x: 26, y: 28 };
+          var home = { x: model.pitch == null ? base.x : model.pitch, y: base.y, zoom: 1 };
+          var poseState = React.useState(home), pose = poseState[0], setPose = poseState[1];
+          var statusState = React.useState('loading'), status = statusState[0], setStatus = statusState[1];
+          var altState = React.useState(!!props.startFlat), alt = altState[0], setAlt = altState[1];
+          var attempt = React.useState(0);
+          var cameraStop = React.useState(0);
+          var host = React.useRef(null), viewer = React.useRef(null), drag = React.useRef(null);
+          var last = React.useRef(null), sample = React.useRef(null);
+          var shown = !alt && status === 'ready', failed = status === 'failed';
+          // An instrument may already have its own tilt control. Follow
+          // changes to that value, leaving orbit gestures free in between.
+          React.useEffect(function () {
+            if (model.pitch == null) return;
+            setPose(function (p) { return p.x === model.pitch ? p : { x: model.pitch, y: p.y, zoom: p.zoom }; });
+          }, [model.pitch]);
+          React.useEffect(function () {
+            if (props.onReady) props.onReady(shown);
+          }, [shown, props.onReady]);
+          var translate = function (key, fallback) {
+            var v = typeof props.t === 'function' && props.t('stem.common.' + key, fallback);
+            return typeof v === 'string' && v && v !== 'stem.common.' + key ? v : fallback;
+          };
+          React.useEffect(function () {
+            if (alt || !host.current) return;
+            var engine = window.StemLab, active = true;
+            var instance = engine.makeOrbitViewer(cfg);
+            viewer.current = instance;
+            instance.onStatusChange(function (v) { if (active) setStatus(v); });
+            instance.attach(host.current);
+            // A running experiment can notify the viewer from its own draw
+            // cycle. A paused experiment needs no timer or React updates.
+            var unsubscribe = cfg.subscribe && cfg.subscribe(host.current, function (reading) {
+              if (!active) return;
+              sample.current = reading;
+              if (last.current) instance.push(Object.assign({}, last.current, { sample: reading }));
+            });
+            return function () {
+              active = false;
+              if (unsubscribe) unsubscribe();
+              sample.current = last.current = null;
+              drag.current = null;
+              viewer.current = null;
+              instance.dispose();
+              // The orbit registry is for live diagnostic handles. This
+              // surface is per mount, unlike the singleton lab viewers.
+              var all = engine._orbitViewers, i = all ? all.indexOf(instance) : -1;
+              if (i !== -1) all.splice(i, 1);
+            };
+          }, [cfg, alt, attempt[0]]);
+          React.useEffect(function () {
+            if (!viewer.current) return;
+            last.current = Object.assign({ static: true }, model, {
+              rotX: pose.x, rotY: pose.y, zoom: pose.zoom
+            });
+            viewer.current.push(Object.assign({}, last.current, { sample: sample.current }));
+          }, [cfg, alt, attempt[0], status, pose, model.sig, model.frame, model.static]);
+          function move(y, x, zoom) {
+            setPose(function (p) {
+              return {
+                x: Math.max(cfg.minPitch == null ? 5 : cfg.minPitch, Math.min(89, p.x + x)),
+                y: (p.y + y + 360) % 360,
+                zoom: Math.max(0.65, Math.min(2.4, p.zoom * (zoom || 1)))
+              };
+            });
+          }
+          function key(e) {
+            if (e.altKey || e.metaKey || e.ctrlKey) return;
+            switch (e.key) {
+              case 'ArrowLeft': move(-15, 0); break;
+              case 'ArrowRight': move(15, 0); break;
+              case 'ArrowUp': move(0, 10); break;
+              case 'ArrowDown': move(0, -10); break;
+              case '+': case '=': move(0, 0, 1.15); break;
+              case '-': move(0, 0, 1 / 1.15); break;
+              case 'Home': setPose(home); break;
+              default: return;
+            }
+            e.stopPropagation();
+            e.preventDefault();
+          }
+          function start(e) {
+            if (e.button !== 0 || e.isPrimary === false) return;
+            drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, tap: !!props.onPick };
+            if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId);
+          }
+          function turn(e) {
+            var d = drag.current;
+            if (!d || e.pointerId !== d.id) return;
+            if (d.tap && Math.hypot(d.x-e.clientX,d.y-e.clientY) < 6) return;
+            d.tap = false;
+            move((d.x - e.clientX) * 0.45, (e.clientY - d.y) * 0.35);
+            d.x = e.clientX; d.y = e.clientY;
+          }
+          function stop(e) {
+            var d = drag.current;
+            drag.current = null;
+            if (!d || !d.tap || !props.onPick || !viewer.current || e.type !== 'pointerup' ||
+                d.id !== e.pointerId || Math.hypot(d.x-e.clientX,d.y-e.clientY) >= 6) return;
+            var value = viewer.current.pick(e.clientX,e.clientY);
+            if (value != null) props.onPick(value);
+          }
+          function retry() {
+            setStatus('loading');
+            setAlt(false);
+            attempt[1](function (v) { return v + 1; });
+          }
+          // Keep the six camera adjustments together, even on phones. One
+          // tab stop for the toolbar, then direct access to reset and 2D.
+          function navigateCamera(e) {
+            if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            var row = e.currentTarget, buttons = row.querySelectorAll('button');
+            var i = Array.prototype.indexOf.call(buttons, e.target);
+            if (i === -1) return;
+            if (e.key === 'Home') i = 0;
+            else if (e.key === 'End') i = buttons.length - 1;
+            else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+              var rtl = window.getComputedStyle(row).direction === 'rtl';
+              i += (e.key === 'ArrowRight') !== rtl ? 1 : -1;
+            } else return;
+            e.preventDefault();
+            e.stopPropagation();
+            buttons[(i + buttons.length) % buttons.length].focus();
+          }
+          function button(text, label, fn, primary, stopIndex) {
+            var icon = typeof stopIndex === 'number';
+            return h('button', {
+              type: 'button', onClick: fn, title: label, 'aria-label': label,
+              tabIndex: icon && cameraStop[0] !== stopIndex ? -1 : 0,
+              onFocus: icon ? function () { cameraStop[1](stopIndex); } : undefined,
+              style: { border: '1px solid #567087', borderRadius: 8, fontSize: 12, flex: '1 1 auto',
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', outlineOffset: 1, outlineColor: '#fde68a',
+                fontWeight: 700, padding: icon ? '4px 2px' : '5px 10px', minWidth: 0, minHeight: 44,
+                lineHeight: 1.25, overflowWrap: 'anywhere', touchAction: 'manipulation',
+                color: primary ? '#04293c' : '#f0f9ff', background: primary ? '#98ebf6' : '#152e45', cursor: 'pointer' }
+            }, text);
+          }
+          function cameraButton(index, path, label, action) {
+            return button(h('svg', {
+              'aria-hidden': true, focusable: 'false', width: 20, height: 20, viewBox: '0 0 24 24',
+              stroke: 'currentColor', fill: 'none', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round'
+            }, h('path', { d: path })), label, action, false, index);
+          }
+          var reset = translate('study_reset', 'Reset view');
+          var retryLabel = translate('study_retry', 'Retry 3D');
+          var instructions = translate('study_keys', 'Drag or use arrow keys to rotate. Plus and minus zoom. Home resets the view.');
+          var startLabel = props.viewName || translate('study_3d', '3D view');
+          return h('div', { className: 'allo-orbit-study', 'data-orbit-status': alt ? 'flat' : status,
+              style: { minWidth: 0, display: 'flex', flexDirection: 'column', border: '1px solid #35536c', background: '#0b1b30', borderRadius: 13, overflow: 'hidden' } },
+            h('div', { style: { position: 'relative', display: 'grid', placeItems: 'center', flex: '1 1 auto',
+                minHeight: !shown && props.loadingHeight != null ? props.loadingHeight : (props.height || 'clamp(244px,31vw,360px)'), minWidth: 0 } },
+              !alt && h('div', { ref: host, role: 'group', 'aria-label': props.label + '. ' + instructions,
+                'aria-hidden': !shown || undefined, tabIndex: shown ? 0 : -1,
+                style: { position: 'absolute', inset: 0, visibility: shown ? 'visible' : 'hidden', cursor: 'grab',
+                  touchAction: 'pan-y', outlineOffset: -4, outlineColor: '#fef08a' },
+                onPointerDown: start, onPointerMove: turn, onLostPointerCapture: stop, onPointerUp: stop, onPointerCancel: stop, onKeyDown: key }),
+              !shown && props.fallback,
+              shown && props.badge && h('div', { style: { position: 'absolute', top: 9, left: 9, maxWidth: 'calc(100% - 18px)', color: '#dff9ff',
+                background: 'rgba(4,18,34,.88)', padding: '4px 9px', borderRadius: 7, fontSize: 12, fontWeight: 700, pointerEvents: 'none' } }, props.badge)
+            ),
+            h('div', {
+              style: { display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', padding: 6, gap: 5, borderTop: '1px solid #35536c' } },
+              shown && h('div', { role: 'toolbar', 'aria-label': translate('study_controls', 'View controls'), onKeyDown: navigateCamera,
+                style: { display: 'grid', gridTemplateColumns: 'repeat(6,minmax(0,1fr))', gap: 5, flex: '1 1 258px', minWidth: 0, maxWidth: 289 } },
+                cameraButton(0, 'M7 8H2V3 M2 8C6 2 22 5 22 12C22 18 9 20 4 15', translate('study_left', 'Turn left'), function () { move(-20, 0); }),
+                cameraButton(1, 'M17 8H22V3 M22 8C18 2 2 5 2 12C2 18 15 20 20 15', translate('study_right', 'Turn right'), function () { move(20, 0); }),
+                cameraButton(2, 'M5 13L12 6L19 13 M5 18H19', translate('study_up', 'Tilt up'), function () { move(0, 15); }),
+                cameraButton(3, 'M5 11L12 18L19 11 M5 6H19', translate('study_down', 'Tilt down'), function () { move(0, -15); }),
+                cameraButton(4, 'M5 12H19', translate('study_minus', 'Zoom out'), function () { move(0, 0, 1 / 1.2); }),
+                cameraButton(5, 'M5 12H19 M12 5V19', translate('study_plus', 'Zoom in'), function () { move(0, 0, 1.2); })
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 5, minWidth: 0, maxWidth: '100%' } },
+                shown && props.presets !== false && button(translate('study_front', 'Front'), translate('study_front_aria', 'Front angle'), function () { setPose({ x: Math.max(cfg.minPitch == null ? 5 : cfg.minPitch, 6), y: 0, zoom: 1 }); }),
+                shown && props.presets !== false && button(translate('study_top', 'Top'), translate('study_top_aria', 'Top angle'), function () { setPose({ x: 84, y: 0, zoom: 1 }); }),
+                shown && button(reset, reset, function () { setPose(home); }),
+                !alt && failed && button(retryLabel, retryLabel, retry, true),
+                !alt && !shown && !failed && h('span', { role: 'status', style: { color: '#e1f4fd', fontSize: 12 } }, translate('study_loading', 'Loading 3D…')),
+                props.altName && (alt || !failed) && button(alt ? startLabel : props.altName, alt ? startLabel : props.altName,
+                  alt ? retry : function () { setAlt(true); }, true)
+              )
+            )
+          );
         },
 
         // Usage:
@@ -4701,17 +5222,17 @@
     var _MATH_PROGRESS_SAVED = {
       _fractions: { badges: 'flags', score: _MP_SCORE, bestStreak: 'count', challengeTypesUsed: 'flags', tabsVisited: 'flags', tabScores: 'counts', equivSolved: 'count', simplifySolved: 'count', convertCount: 'count', convertSeen: 'flags', wallPairsFound: 'count', wallPairsSeen: 'flags', opsSolved: 'count', aiAsked: 'count', stripEquivFound: 'count', stripPairsSeen: 'flags', signChecks: 'flags', signCorrectCount: 'count', signAttemptCount: 'count', signBestStreak: 'count', plateGame: { totalServed: 'count', bestCombo: 'count' } },
       _numberline: { badges: 'flags', score: _MP_SCORE, bestStreak: 'count', challengeTypesUsed: 'flags', roundingSolved: 'count', fractionSolved: 'count', negativeSolved: 'count', placeSolved: 'count', aiAsked: 'count', independentCorrect: 'count', supportedCorrect: 'count', fdLandmarksFound: 'flags', ppSolvedByType: 'counts', nlbSolved: 'counts', cerDone: 'flag', skipPredDone: 'flags' },
-      _manipulatives: { earnedBadges: 'flags', score: _MP_SCORE, modesVisited: 'flags', regroupCount: 'count', blocksSolved: 'count', abacusSolved: 'count', slideSolved: 'count', quizSolved: 'count', counterSolved: 'count', nbSolved: 'count', hubSolved: 'count', speedBest: 'count' },
+      _manipulatives: { earnedBadges: 'flags', score: _MP_SCORE, modesVisited: 'flags', regroupCount: 'count', blocksSolved: 'count', abacusSolved: 'count', slideSolved: 'count', quizSolved: 'count', counterSolved: 'count', nbSolved: 'count', hubSolved: 'count', speedBest: 'count', sameSolved: ['flags', /^L[1-4]$/] },
       _moneyMath: { moneyAwardSeen: 'flags', moneyAnswerShown: 'flags', moneyRoundIds: 'counts', crBest: 'count' },
-      _areamodel: { badges: 'flags', score: _MP_SCORE, bestStreak: 'count', challengeTypesUsed: 'flags', basicSolved: 'count', distSolved: 'count', multiSolved: 'count', wordSolved: 'count', aiAsked: 'count', usedCommutative: 'flag', fractionSidesSolved: 'count', algebraSolved: 'count', algorithmSolved: 'count', hintsUsed: 'count', revealsUsed: 'count', divisionSolved: 'count', longDivSolved: 'count', factorSolved: 'count', grid100Solved: 'count', remainderSolved: 'count', decimalSolved: 'count', factorSignedSolved: 'count', creditKeys: 'ids', percentSolved: 'count', decFracStorySolved: 'count' },
-      _multExt: { badges: 'flags', totalCorrect: 'count', hiddenCorrect: 'count', trickySolved: 'count', squaresAnswered: 'flags', rowsAnswered: 'flags', patternsExplored: 'flags', visualExplored: 'flags', factScores: 'tallies', primeCorrect: 'count', wordSolved: 'count', familyCorrect: 'count', sieveDone: 'count', fluencyRounds: 'count', fluencyBest: 'count', modeCorrect: 'counts' },
+      _areamodel: { badges: 'flags', score: _MP_SCORE, bestStreak: 'count', challengeTypesUsed: 'flags', basicSolved: 'count', distSolved: 'count', multiSolved: 'count', wordSolved: 'count', aiAsked: 'count', usedCommutative: 'flag', fractionSidesSolved: 'count', algebraSolved: 'count', algorithmSolved: 'count', hintsUsed: 'count', revealsUsed: 'count', divisionSolved: 'count', longDivSolved: 'count', factorSolved: 'count', grid100Solved: 'count', remainderSolved: 'count', decimalSolved: 'count', factorSignedSolved: 'count', creditKeys: 'ids', percentSolved: 'count', decFracStorySolved: 'count', mazeSolved: 'count', penSolved: 'count' },
+      _multExt: { badges: 'flags', totalCorrect: 'count', hiddenCorrect: 'count', trickySolved: 'count', squaresAnswered: 'flags', rowsAnswered: 'flags', patternsExplored: 'flags', visualExplored: 'flags', factScores: 'tallies', primeCorrect: 'count', wordSolved: 'count', familyCorrect: 'count', sieveDone: 'count', fluencyRounds: 'count', fluencyBest: 'count', modeCorrect: 'counts', tornSolved: 'count', gameWins: 'count' },
       algebraCAS: { _badgesEarned: 'ids', _solveCount: 'count', _factorCount: 'count', _scaleSolves: 'count', _maxStreak: 'count', _aiQuestions: 'count', practiceScore: 'count', _modesUsed: 'flags', _builderUsed: 'flag', _triedAdvanced: 'flag' },
       funcGrapher: { familiesTried: 'flags', fgScore: 'count', fgMythsDone: 'count', overlaysUsed: 'flags' },
       graphCalc: { badges: 'ids', _graphsDrawn: 'count', _multiGraphCount: 'count', _challengesCompleted: 'count', _challengesDone: 'ids', aiQuestions: 'count', _analyzed: 'flag', _foundZero: 'flag', _foundIntersection: 'flag', _usedTrig: 'flag', _usedTable: 'flag', _usedSliders: 'flag', _usedDeriv: 'flag' },
       _coordGrid: { badges: 'flags', bestStreak: 'count', plotsSolved: 'count', slopesSolved: 'count', distanceSolved: 'count', linesMade: 'count', chessSolved: 'count', worldSolved: 'count', bsBest: 'count', aiAsked: 'count', revealedItems: 'flags', namesSolved: 'count', reflectsSolved: 'count', translatesSolved: 'count', polygonsSolved: 'count', creditedItems: 'flags', sequencesSolved: 'count', judgesSolved: 'count', rotationsSolved: 'count', dilationsSolved: 'count', scalesSolved: 'count', patternsSolved: 'count', tablesSolved: 'count', treasuresFound: 'count' },
-      inequality: { badges: 'flags', modesUsed: 'flags', tiersUsed: 'flags', tiersSolved: 'flags', quizCorrectTotal: 'count', solverCount: 'count', testCount: 'count' },
+      inequality: { badges: 'flags', modesUsed: 'flags', tiersUsed: 'flags', tiersSolved: 'flags', quizCorrectTotal: 'count', solverCount: 'count', testCount: 'count', secretSolved: ['flags', /^L[1-4](?:par)?$/] },
       logicLab: { score: 'count', bestStreak: 'count', solvedProofs: ['flags', /^L\d+$/], xpCredited: ['flags', /^(?:(?:fallacy|quickfire|detective):\d+|learn|preset:.{1,80})$/] },
-      _ratioLab: { modesVisited: 'flags', solvedChallenges: 'flags', challengeAttempts: 'count', solvedPractice: ['flags', /^gen-[A-Za-z]+-g(45|6|7|8)-\d+$/], kindStats: 'tallies', xpCredited: ['flags', /^mastery:[A-Za-z]+$/], revealedItems: 'flags', missionsDone: ['flags', /^(scale|mixture|recipe|detective):\d+$/], missionXp: ['flags', /^(scale|mixture|recipe|detective)$/], triesById: 'counts' },
+      _ratioLab: { modesVisited: 'flags', solvedChallenges: 'flags', challengeAttempts: 'count', solvedPractice: ['flags', /^gen-[A-Za-z]+-g(45|6|7|8)-\d+$/], kindStats: 'tallies', xpCredited: ['flags', /^mastery:[A-Za-z]+$/], revealedItems: 'flags', missionsDone: ['flags', /^(scale|mixture|recipe|detective|race|gears):\d+$/], missionXp: ['flags', /^(scale|mixture|recipe|detective|race|gears)$/], triesById: 'counts' },
       _volume: { badges: 'flags', score: _MP_SCORE, totalPlaced: 'count', wpSolved: 'count', wpExplored: 'flags', wpSolvedKeys: 'flags', dispSolved: 'count', layerUsed: 'flag', revealedItems: 'flags' },
       protractor: { earnedBadges: 'flags', bestStreak: 'count', estimateCount: 'count', polygonsExplored: 'flags', typesSeen: 'counts', credited: 'flags', pzSolved: 'counts', mSolved: 'count', pgSolved: 'counts', ciSolved: 'counts', ucSolved: 'counts', cxSolved: 'counts', conSolved: 'counts', pgInv: 'flags' },
       statsLab: { testsRun: 'count', compareMeansRun: 'flag', correlationRun: 'flag', regressionRun: 'flag', significantResult: 'flag', largeEffectFound: 'flag', powerRun: 'flag', apaCopied: 'count', aiGradeOpens: 'count', quizCompletedCount: 'count', quizCorrect: 'count', quizMastery: 'flags' },
@@ -4734,7 +5255,7 @@
     // ids, numbers and flags. Never what a student typed, which the next student
     // on a shared device could read. A string with a space is dropped at any depth,
     // so a text box added later cannot reach storage through these fields.
-    var _CORAL_REEF_SAVED = ['section', 'w2MethodsPart', 'practice', 'autoAdvance', 'surveySiteId', 'surveySeed', 'surveyTransect', 'surveyStage', 'surveyView', 'pointIndex', 'records', 'surveySaved', 'fishCounts', 'srvFishDone', 'fishView', 'invCounts', 'srvInvDone', 'invView', 'surveyLog', 'modelSite', 'modelSurveyYear', 'srvClaim', 'srvSpreadMetric', 'srvEffortMetric', 'speciesLog', 'lastDive', 'diveMoments', 'momentLog', 'diveSiteId', 'diveModelSite', 'diveYears', 'diveQuality', 'diveLight', 'diveLightTipSeen', 'diveView', 'reefSound', 'reefSoundVolume', 'photoLog', 'photoListMode', 'photoListRound', 'speciesPractice', 'speciesBookmarks', 'guideCompact', 'sciTopic', 'sciBleach', 'sciBudget', 'sciSeaweed', 'sciWeb', 'model', 'modelSeed', 'modelPredictions', 'modelRevealed', 'modelRevealedFor', 'mdlView', 'mdlCompare', 'mdlSpread', 'mdlStartKey', 'mdlRescue', 'simpleWords'];
+    var _CORAL_REEF_SAVED = ['section', 'w2MethodsPart', 'practice', 'autoAdvance', 'surveySiteId', 'surveySeed', 'surveyTransect', 'surveyStage', 'surveyView', 'pointIndex', 'records', 'surveySaved', 'fishCounts', 'srvFishDone', 'fishView', 'invCounts', 'srvInvDone', 'invView', 'surveyLog', 'modelSite', 'modelSurveyYear', 'srvClaim', 'srvSpreadMetric', 'srvEffortMetric', 'speciesLog', 'lastDive', 'diveMoments', 'momentLog', 'diveSiteId', 'diveModelSite', 'diveYears', 'diveQuality', 'diveTime', 'diveChains', 'followNotes', 'diveWhatIf', 'diveApproach', 'diveAtoms', 'diveRace', 'diveSand', 'diveLight', 'diveLightTipSeen', 'diveView', 'reefSound', 'reefSoundVolume', 'photoLog', 'photoListMode', 'photoListRound', 'speciesPractice', 'speciesBookmarks', 'guideCompact', 'sciTopic', 'sciBleach', 'sciBudget', 'sciSeaweed', 'sciWeb', 'model', 'modelSeed', 'modelPredictions', 'modelRevealed', 'modelRevealedFor', 'mdlView', 'mdlCompare', 'mdlSpread', 'mdlStartKey', 'mdlRescue', 'simpleWords'];
     var _CORAL_REEF_TYPED = ['own', 'reasoning', 'reason', 'questions', 'notes', 'note', 'text', 'name', 'date'];
     function _crValue(v, depth) {
       if (v === null || typeof v === 'boolean') return v;
@@ -5197,7 +5718,7 @@
         stemLabTab,
         stemLabTool,
         submitExploreScore,
-        toolSnapshots,
+        toolSnapshots: incomingSnapshots,
         nlAnswer,
         nlChallenge,
         nlFeedback,
@@ -5240,6 +5761,7 @@
         studentNickname,
         isTeacherMode
       } = props;
+      var toolSnapshots = Array.isArray(incomingSnapshots) ? incomingSnapshots : [];
       // Mutable binding so the AI-off gate below (`if (!_stemAiText) callGemini = null;`)
       // does not throw `TypeError: Assignment to constant variable.` when AI is off.
       var callGemini = _propCallGemini;
@@ -5266,6 +5788,7 @@
       var isContrast = _stemTheme === 'contrast';
       var [_journeyEntry, _setJourneyEntry] = React.useState(null);
       var [_showActiveDirectLink, _setShowActiveDirectLink] = React.useState(false);
+      var [_showSnapshotsDrawer, _setShowSnapshotsDrawer] = React.useState(false);
       var [_showCatalogDirectLinks, _setShowCatalogDirectLinks] = React.useState(false);
       var [_copiedDirectLinkId, _setCopiedDirectLinkId] = React.useState('');
       var [_directLinkStatus, _setDirectLinkStatus] = React.useState('');
@@ -5312,22 +5835,28 @@
           }
         };
         var fallbackCopy = function () {
+          var prevFocus = document && document.activeElement;
+          var ta = null;
           try {
             if (!document || !document.body) return false;
-            var ta = document.createElement('textarea');
+            ta = document.createElement('textarea');
             ta.value = url;
             ta.setAttribute('readonly', '');
             ta.setAttribute('aria-label', 'Temporary clipboard text');
             ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            ta.style.top = '0';
             ta.style.opacity = '0';
             ta.style.pointerEvents = 'none';
             document.body.appendChild(ta);
             ta.select();
             var ok = typeof document.execCommand === 'function' ? document.execCommand('copy') : false;
-            document.body.removeChild(ta);
             return !!ok;
           } catch (e) {
             return false;
+          } finally {
+            if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} }
+            if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
           }
         };
         if (window.StemLab && typeof window.StemLab.writeClipboard === 'function') {
@@ -5461,10 +5990,21 @@
           // the shell overflows while its own overflow:hidden clips the excess with
           // no scrollbar, so no STEM tool can be scrolled. 16px = the m-2 margins.
           '.stem-lab-modal-shell { max-height: calc(100% - 16px); }',
+          // The lab owns its scroller. Generic dialog and menu styles can arrive later
+          // with the font library and must not create a second scroller around it.
+          '[data-stem-lab].stem-lab-modal[role=dialog] { overflow: hidden !important; overflow: clip !important; box-sizing: border-box; }',
+          '[data-stem-lab].stem-lab-modal > .stem-lab-modal-shell { overflow: hidden !important; }',
+          '@media (max-width: 768px) { [data-stem-lab].stem-lab-modal[role=dialog] { padding: env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px); } }',
+          '@media (max-width: 640px) { [data-stem-lab].stem-lab-modal > .stem-lab-modal-shell { max-width: 100% !important; } [data-stem-lab] .stem-lab-scroll-region { padding: 12px; } }',
           '.stem-lab-scroll-region { overscroll-behavior: contain; scrollbar-gutter: stable; }',
           '.stem-lab-topbar { gap: 16px; }',
           '.stem-lab-brand-block, .stem-lab-actionbar { min-width: 0; }',
           '.stem-lab-title-lockup { min-width: 0; }',
+          '.stem-lab-brand-block [data-stem-voice-slot] { flex: 0 0 64px; display: grid; place-items: center; width: 64px; height: 48px; }',
+          '.stem-lab-topbar .stem-lab-actionbar > button { min-height: 44px; min-width: 44px; }',
+          'body:has([data-allobot-stem-rest]) [data-stem-voice-slot] > svg { visibility: hidden; }',
+          '@media (max-width: 640px) { .stem-lab-brand-block [data-stem-voice-slot] { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); } .stem-lab-topbar .stem-lab-actionbar > button { flex-basis: 44px !important; width: 44px; max-width: 44px; height: 44px; } }',
+          '@media (max-width: 380px) { .stem-lab-modal .stem-lab-topbar { padding-left: 76px !important; padding-right: 6px !important; gap: 4px; } .stem-lab-brand-block [data-stem-voice-slot] { left: 6px; } .stem-lab-topbar .stem-lab-title-lockup h2 { font-size: 16px !important; white-space: normal; overflow-wrap: anywhere; } .stem-lab-title-lockup p { display: none; } }',
           '.stem-lab-title-lockup p { max-width: 520px; }',
           '.stem-lab-actionbar button { min-height: 34px; }',
           '.stem-tool-catalog { width: min(100%, 1120px); }',
@@ -5493,9 +6033,23 @@
           '.stem-tool-card { min-height: 148px; border-radius: 14px !important; background-color: var(--stem-card-surface) !important; border-color: var(--stem-card-border) !important; border-top: 4px solid var(--stem-card-accent) !important; box-shadow: 0 8px 20px rgba(15,23,42,0.06); display: flex; flex-direction: column; }',
           '.stem-tool-card:hover { background-color: var(--stem-card-hover) !important; border-color: var(--stem-card-accent) !important; transform: translateY(-2px) !important; box-shadow: 0 16px 28px rgba(15,23,42,0.12) !important; }',
           '.stem-tool-card:focus-visible { outline: 3px solid var(--stem-card-focus) !important; outline-offset: 3px !important; }',
+          '.stem-tool-grid .stem-tool-card[data-stem-exact] { display: grid; grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 1rem; align-content: center; text-align: start; min-height: 7rem; padding: .875rem; overflow-wrap: anywhere; border-color: var(--stem-card-accent) !important; }',
+          '.stem-tool-card[data-stem-exact] .stem-tool-card-icon { grid-row: 1 / 3; align-self: center; margin: 0; }',
+          '.stem-tool-card[data-stem-exact][data-stem-tool-id=waterCycle] .stem-tool-card-icon { width: clamp(4rem, 21vw, 7rem); height: auto; aspect-ratio: 112/92; border-radius: .75rem; overflow: hidden; }',
+          '.stem-tool-card[data-stem-exact] .stem-tool-card-title { font-size: 1.1875rem; }',
+          '.stem-tool-card[data-stem-exact] .stem-tool-card-desc { font-size: .9375rem; line-height: 1.45; max-width: 65ch; }',
+          '@media (max-width: 24rem) { .stem-tool-grid .stem-tool-card[data-stem-exact] { column-gap: .625rem; } .stem-tool-card[data-stem-exact] .stem-tool-card-icon { grid-row: 1; } .stem-tool-card[data-stem-exact] .stem-tool-card-title { align-self: center; margin-bottom: 0; } .stem-tool-card[data-stem-exact] .stem-tool-card-desc { grid-column: 1 / -1; margin-top: .5rem; } }',
           '.stem-tool-card-icon { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background-color: var(--stem-card-icon-bg); }', '.theme-contrast .stem-tool-card-icon { color: #000000 !important; }',
           '.stem-tool-card h4, .stem-tool-card .stem-tool-card-title { color: var(--stem-card-title) !important; line-height: 1.25; }',
           '.stem-tool-card p, .stem-tool-card .stem-tool-card-desc { color: var(--stem-card-desc) !important; line-height: 1.55; }',
+          '.stem-tool-card-wrap { position: relative; display: flex; }',
+          '.stem-tool-grid .stem-tool-card-wrap-exact { grid-column: 1 / -1; }',
+          '.stem-tool-card-wrap .stem-tool-card { width: 100%; }',
+          '.stem-tool-pin-btn { position: absolute; top: 10px; right: 10px; z-index: 2; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid rgba(148,163,184,0.38); font-size: 15px; line-height: 1; cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease; }',
+          '.stem-tool-pin-btn:hover { transform: scale(1.08); border-color: rgba(245,158,11,0.7); }',
+          '.stem-active-tool-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }',
+          '.stem-active-snapshots-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 11px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.38); font-size: 12px; font-weight: 800; cursor: pointer; }',
+          '.stem-snapshots-drawer { padding: 12px 24px; border-bottom: 1px solid rgba(148,163,184,0.28); flex-shrink: 0; max-height: 280px; overflow-y: auto; }',
           '.stem-active-toolbar { position: sticky; top: 0; z-index: 100; flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 24px; border-bottom: 1px solid rgba(148,163,184,0.24); backdrop-filter: blur(12px); }',
           '.stem-active-tool-main { display: flex; align-items: center; gap: 10px; min-width: 0; }',
           '.stem-active-tool-icon { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 18px; background: rgba(99,102,241,0.10); }',
@@ -5921,6 +6475,322 @@
           return next;
         });
       }
+      // ── Pinned Favorites (persisted in student storage with safe try/catch) ──
+      var _STEM_PINNED_KEY = 'alloflow_stem_pinned_tools_v1';
+      var [_pinnedStemToolIds, _setPinnedStemToolIds] = React.useState(function () {
+        try {
+          var _pinSt = _stemStudentStorage();
+          var saved = _stemSafeJsonParse((_pinSt ? _pinSt.getItem(_STEM_PINNED_KEY) : null) || '[]', []);
+          return Array.isArray(saved) ? saved.filter(function (tid) { return typeof tid === 'string' && tid.length > 0; }).slice(0, 24) : [];
+        } catch (e) { return []; }
+      });
+      var [_showPinnedOnly, _setShowPinnedOnly] = React.useState(false);
+      function _togglePinStemTool(id, label) {
+        if (!id) return;
+        _setPinnedStemToolIds(function (prev) {
+          var list = Array.isArray(prev) ? prev : [];
+          var isPinned = list.indexOf(id) !== -1;
+          var next = isPinned
+            ? list.filter(function (tid) { return tid !== id; })
+            : [id].concat(list).slice(0, 24);
+          try {
+            var _pinSt = _stemStudentStorage();
+            if (_pinSt) _pinSt.setItem(_STEM_PINNED_KEY, JSON.stringify(next));
+          } catch (e) {}
+          if (typeof announceToSR === 'function') {
+            announceToSR((isPinned ? 'Unpinned ' : 'Pinned ') + (label || _formatStemToolId(id)));
+          }
+          if (isPinned && next.length === 0) _setShowPinnedOnly(false);
+          return next;
+        });
+      }
+      function _restoreHubSnapshot(rawSnap) {
+        var snap = _stemTraySnapshot(rawSnap);
+        if (!snap) return;
+        setStemLabTab('explore');
+        _openStemTool(snap.tool, snap.label);
+        if (snap.tool === 'volume' && snap.data) {
+          if (snap.data.dims) {
+            setCubeBuilderMode('slider');
+            setCubeDims(snap.data.dims);
+          } else if (Array.isArray(snap.data.positions)) {
+            setCubeBuilderMode('freeform');
+            setCubePositions(new Set(snap.data.positions));
+          }
+          if (snap.rotation) setCubeRotation(snap.rotation);
+        }
+        if (snap.tool === 'base10' && snap.data) setBase10Value(snap.data);
+        if (snap.tool === 'coordinate' && snap.data) setGridPoints(snap.data.points || []);
+        if (snap.tool === 'protractor' && snap.data) setAngleValue(Number.isFinite(snap.data.angle) ? snap.data.angle : 45);
+        if (snap.tool === 'codingPlayground' && snap.data) setLabToolData(function (prev) { return Object.assign({}, prev, { _codingPlayground: snap.data }); });
+        else if (snap.tool === 'circuit' && snap.data && typeof snap.data === 'object' && !Array.isArray(snap.data)) setLabToolData(function (prev) {
+          var restored = JSON.parse(JSON.stringify(snap.data));
+          return Object.assign({}, prev, {
+            _circuit: Object.assign({}, restored, {
+              tick: 0, confirmAction: null, _aiLoading: false, _aiResponse: '',
+              mixedWorkbench: false, activeWorkbench: false, networkWorkbench: false
+            }),
+            circuit: Object.assign({}, prev.circuit, { workspaceTab: 'build' })
+          });
+        });
+        else if (snap.tool === 'machineLab' && snap.data) setLabToolData(function (prev) { return Object.assign({}, prev, { machineLab: Object.assign({}, prev.machineLab, snap.data) }); });
+        else if (snap.tool === 'artStudio' && snap.data) setLabToolData(function (prev) {
+          return Object.assign({}, prev, {
+            artStudio: Object.assign({}, prev.artStudio, snap.data, {
+              stereoAnimPlaying: false, stereoAnimRendering: false, stereoAnimHasFrames: false,
+              stereoAnimProgress: 0, stereoAnimIndex: 0, stereoAnimAiGenerating: false, stereoAnimAiMotionStatus: ''
+            })
+          });
+        });
+        else if (snap.data) setLabToolData(function (prev) { return _restoreStemSnapshotData(prev, snap); });
+        _setShowSnapshotsDrawer(false);
+      }
+      function _stemTraySnapshot(entry) {
+        if (!entry || typeof entry !== 'object') return null;
+        var tool = entry.tool || entry.toolId;
+        if (tool === 'synth') tool = 'musicSynth';
+        if (typeof tool !== 'string' || !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(tool)) return null;
+        var label = entry.label || entry.title;
+        return Object.assign({}, entry, {
+          tool: tool,
+          label: typeof label === 'string' && label.trim() ? label : _formatStemToolId(tool),
+          timestamp: entry.timestamp != null ? entry.timestamp : entry.ts,
+          data: entry.data || (entry.id === 'birdlab-summary' ? { view: 'lifeList' } : null)
+        });
+      }
+
+      // Map portable activities to the state actually read by each tool on first mount.
+      function _restoreStemSnapshotData(prev, snap) {
+        var source = snap.tool === 'trajectoryComputing' ? snap.workspace : snap.data;
+        if (!source) return prev;
+        var data;
+        try { data = _stemSafeJsonParse(JSON.stringify(source), null); } catch (_) { return prev; }
+        if (!data || typeof data !== 'object' || Array.isArray(data)) return prev;
+        var tool = snap.tool, key = tool, patch = data, fullModel = false;
+        switch (tool) {
+          case 'coordinate':
+            if (!Array.isArray(data.points)) return prev;
+            key = '_coordGrid';
+            patch = { cgTab: 'explore', q1View: data.q1View === true, gridPoints: data.points,
+              gridLines: Array.isArray(data.lines) ? data.lines : [],
+              gridChallenge: null, gridFeedback: null, connectMode: false, connectFirst: null, lastCleared: null };
+            break;
+          case 'base10':
+            key = '_manipulatives';
+            patch = { mode: 'blocks', b10: data, b10AddMode: false, b10Trade: null, b10Feedback: null };
+            break;
+          case 'volume':
+            key = '_volume';
+            if (data.dims) patch = { mode: 'slider', dims: data.dims, showLayers: null };
+            else if (Array.isArray(data.positions)) patch = { mode: 'freeform', positions: data.positions };
+            else return prev;
+            if (snap.rotation) patch.rotation = { x: snap.rotation.x, y: snap.rotation.y };
+            break;
+          case 'numberline':
+            key = '_numberline';
+            patch = { tab: 'explore', markers: Array.isArray(data.markers) ? data.markers : [], range: data.range };
+            break;
+          case 'fractions':
+            key = '_fractions';
+            patch = { tab: 'practice', numerator: data.numerator, denominator: data.denominator };
+            break;
+          case 'protractor':
+            patch = { activeTab: 'explore' };
+            break;
+          case 'heatLab':
+            if (!Array.isArray(data.rows)) return prev;
+            key = '_heatLab';
+            var kind = data.kind || 'all';
+            var log = prev && prev[key] && prev[key].log;
+            // A snapshot made with the notebook filtered covers only that experiment.
+            var keep = kind !== 'all' && Array.isArray(log)
+              ? log.filter(function(row) { return row && row.kind !== kind; }) : [];
+            patch = { log: keep.concat(data.rows).slice(-200), nbKind: kind, htTopic: 'notebook' };
+            break;
+          case 'plateTectonics':
+            var cer = data.cer, fields = ['claim', 'evidence', 'reasoning'];
+            if (!cer || !Number.isFinite(cer.savedAt) || !fields.every(function(k) {
+              return typeof cer[k] === 'string' && cer[k].trim();
+            })) return prev;
+            // The explanation owns the observations captured when it was saved.
+            // Keep live trials and any unfinished revision in the editor. A draft
+            // identical to the last submission would hide the selected version.
+            var plate = prev && prev[key] || {}, draft = plate.ptCERDraft;
+            var editing = draft && fields.some(function(k) { return typeof draft[k] === 'string' && draft[k].trim(); }) &&
+              fields.some(function(k) { return draft[k] !== (plate.ptCER || {})[k]; });
+            patch = { simTab: 'explain', _ptCategory: 'sim_quiz', _ptPicked: true, _ptSearch: '',
+              ptCER: cer, ptCERDraft: editing ? draft : null };
+            break;
+          case 'musicSynth':
+            fullModel = true;
+            patch.seqPlaying = false;
+            patch.songPlaying = false;
+            if (!patch.synthTab) patch.synthTab = /^bp-/.test(snap.id) ? 'beatpad' : 'play';
+            if (!patch.waveType) patch.waveType = 'sine';
+            break;
+          case 'birdLab':
+            patch = { view: 'lifeList' };
+            break;
+          case 'geometryProver':
+            if (!Array.isArray(data.points) || !Array.isArray(data.segments)) return prev;
+            patch = { points: data.points, segments: data.segments, tab: 'build', mode: 'freeform',
+              dragging: null, connecting: null, challenge: null, feedback: null };
+            break;
+          case 'titrationLab':
+            patch = { labTab: 'titrate', presetId: data.presetId, indicator: data.indicatorId, volumeAdded: data.volumeAdded };
+            break;
+          case 'semiconductor':
+            // Use the same per-lesson restore as the tool's notebook. This also
+            // keeps drafts and measurements from the other lessons intact.
+            var core = typeof window !== 'undefined' && window.__SemiconductorCore;
+            if (core && core.notebookEntries && core.restoreNotebook) {
+              var entry = core.notebookEntries([Object.assign({}, snap, { data: data })])[0];
+              var restored = core.restoreNotebook(prev && prev[key], entry);
+              if (restored) { patch = restored; fullModel = true; }
+            }
+            break;
+          case 'companionPlanting':
+            if (data.controlledExperiment) {
+              var trial = data.controlledExperiment;
+              var garden = prev && prev[key] && prev[key].communityGarden;
+              patch = { gardenMode: 'community', communityGarden: Object.assign({}, garden, {
+                showExperimentBench: true, experimentBench: {
+                  version: 1, baseline: trial.baseline, variant: trial.variant, focusCrop: trial.cropId,
+                  duration: trial.requestedDuration || trial.duration, water: trial.water, source: trial.source,
+                  prediction: trial.prediction, conclusion: trial.conclusion, selected: null, result: trial
+                }
+              }) };
+            } else if (data.tool === 'companionPlanting' && data.communityGarden) {
+              patch = { gardenMode: 'community', communityGarden: data.communityGarden };
+            } else fullModel = true;
+            break;
+          case 'trajectoryComputing':
+            key = '_trajectoryComputing';
+            fullModel = true;
+            break;
+          case 'aquarium':
+            key = '_aquarium';
+            fullModel = true;
+            break;
+          case 'probability':
+            patch.running = false;
+            fullModel = true;
+            break;
+          case 'weatherSystems':
+            patch.playing = false;
+            fullModel = true;
+            break;
+          case 'galaxy':
+          case 'universe':
+            patch.isPlaying = false;
+            fullModel = true;
+            break;
+          case 'decomposer':
+          case 'dnaLab':
+          case 'graphCalc':
+          case 'rocks':
+          case 'solarSystem':
+          case 'waterCycle':
+            fullModel = true;
+            break;
+          case 'unitConvert':
+            if (/^ucwp-/.test(snap.id)) {
+              patch = { tab: 'wordproblem', wordProblem: data.wordProblem, loadingWP: false,
+                wordProblemSolved: !!data.solved, wordProblemRevealed: !!data.revealed,
+                wordProblemHintLevel: data.hintLevel || 0, wordProblemTries: 0,
+                wordProblemAttempt: '', wordProblemFeedback: '', wordProblemInputError: '' };
+            } else patch.tab = 'convert';
+            break;
+          case 'wave':
+            if (snap.mode === 'auto') {
+              patch.workspaceTab = 'explore';
+              patch.waveMode = 'free';
+              patch.showSecond = false;
+              if (Number.isFinite(data.frequency) && data.frequency > 0 &&
+                  Number.isFinite(data.wavelength) && data.wavelength > 0) {
+                patch.waveSpeed = data.frequency * data.wavelength;
+              }
+            }
+            break;
+          case 'funcGrapher':
+            if (snap.mode === 'auto') patch.fgStage = 'explore';
+            break;
+          case 'punnett':
+            if (snap.mode === 'auto') {
+              patch.subtool = 'cross';
+              patch.inheritMode = 'complete';
+              patch._activePreset = null;
+            }
+            break;
+          case 'molecule':
+            if (snap.mode === 'auto') {
+              patch.moleculeMode = 'viewer';
+              if (!Array.isArray(data.bonds)) patch.bonds = [];
+            }
+            break;
+          case 'chemBalance':
+            if (snap.mode === 'auto') {
+              patch.subtool = 'balance';
+              patch._activeCategory = 'core';
+              patch._everPicked = true;
+              patch._chemSearch = '';
+              patch.tierFilter = 'all';
+            }
+            break;
+          case 'cell':
+            if (snap.mode === 'auto') {
+              // Cell Lab validates the organelle against the requested type after hydrating study progress.
+              patch.mode = 'interior';
+              patch._interiorPreset = { type: data.type, selected: data.selectedOrganelle };
+            }
+            break;
+          case 'physics':
+            if (snap.mode === 'auto') {
+              // Active missions can override the worksheet's angle, speed and gravity on render.
+              patch = Object.assign({ airResist: false, launchHeight: 0, windSpeed: 0 }, data, {
+                tab: 'missions', workspaceTab: 'missions', running: false, trajectory: [],
+                targetMode: false, targetConstraint: null, targetList: null, targetPrev: null,
+                obstacleMode: false, obstacleId: null, obstaclePrev: null,
+                challengeActive: false, challengePrev: null, battleMode: false, battlePrev: null
+              });
+            }
+            break;
+          case 'dataPlot':
+            if (snap.mode === 'auto') {
+              patch.activeTab = 'chart';
+              if (!data.chartType) patch.chartType = 'scatter';
+              patch.tableMode = false;
+            }
+            break;
+          case 'inequality':
+            if (snap.mode === 'auto') {
+              patch.graphMode = data.graphMode === '2d' ? '2d' : '1d';
+              patch.oneDMode = 'explore';
+            }
+            break;
+          case 'calculus':
+            if (snap.mode === 'auto') {
+              patch.tab = data.showDerivative ? 'derivative' : 'integral';
+              patch.fnMode = 'quad';
+              if (![data.a, data.b, data.c].some(Number.isFinite) && typeof data.func === 'string') {
+                patch.fnMode = 'typed';
+                patch.fnText = data.func;
+              }
+            }
+            break;
+          case 'anatomy':
+          case 'ecosystem':
+            break;
+          default:
+            return prev;
+        }
+        var next = Object.assign({}, prev);
+        // Complete saves must also restore absent fields to their defaults.
+        // A worksheet or partial notebook entry only changes its own fields.
+        next[key] = fullModel ? patch : Object.assign({}, prev && prev[key], patch);
+        return next;
+      }
+
       function _openStemTool(id, label) {
         if (!id) return;
         try {
@@ -5936,6 +6806,25 @@
           if (contentArea) contentArea.scrollTo({ top: 0, behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
         }, 50);
         if (typeof announceToSR === 'function') announceToSR('Opening ' + (label || _formatStemToolId(id)));
+      }
+      // Use the same words for filtering and offline suggestions. Preserve the
+      // vowel marks used by scripts such as Devanagari, and ignore optional
+      // Arabic vocalization and Latin accents in catalog searches.
+      function _normalizeToolSearchText(value) {
+        return String(value || '')
+          .replace(/([a-z])([A-Z])/g, '$1 $2')
+          .toLowerCase().normalize('NFKD')
+          .replace(/(\p{Script=Latin})[\u0300-\u036f]+/gu, '$1')
+          .replace(/[\u0640\u064b-\u0652\u0670\ufe0e\ufe0f]/g, '')
+          .normalize('NFC').replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
+      }
+      // Only short catalog aliases are alternate names. Descriptions and the
+      // longer search keyword lists remain useful for discovery.
+      function _stemToolNameHit(tool, label, query) {
+        if (!query || tool.ready === false) return false;
+        return label.indexOf(query) !== -1 || (Array.isArray(tool.aliases) && tool.aliases.some(function (alias) {
+          return _normalizeToolSearchText(alias) === query;
+        }));
       }
       function _stemToolCatalogText(tool) {
         if (!tool) return '';
@@ -5992,21 +6881,25 @@
         return out;
       }
       function _localStemToolMatches(interest, tools) {
-        var raw = String(interest || '').toLowerCase();
-        var words = raw.split(/[^a-z0-9]+/).filter(function (w) {
-          return w.length > 2 && ['the', 'and', 'for', 'with', 'about', 'learn', 'want', 'how', 'why'].indexOf(w) === -1;
+        var raw = _normalizeToolSearchText(interest);
+        var words = raw.split(' ').filter(function (w) {
+          // A short word can be a complete title, for example 概率 or 확률.
+          return (w.length > 2 || /[^a-z0-9]/.test(w)) && ['the', 'and', 'for', 'with', 'about', 'learn', 'want', 'how', 'why'].indexOf(w) === -1;
         });
         if (!words.length) return [];
         return tools.map(function (tool) {
-          var hay = _stemToolCatalogText(tool);
+          var hay = _normalizeToolSearchText(_stemToolCatalogText(tool));
+          var label = _normalizeToolSearchText(tool.label);
           var score = 0;
           words.forEach(function (w) {
             if (hay.indexOf(w) !== -1) score += 1;
-            if (String(tool.label || '').toLowerCase().indexOf(w) !== -1) score += 2;
+            if (label.indexOf(w) !== -1) score += 2;
           });
           if (raw && hay.indexOf(raw) !== -1) score += 4;
-          return { tool: tool, score: score };
-        }).filter(function (row) { return row.score > 0; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 4).map(function (row) {
+          return { tool: tool, score: score, exact: label === raw, named: _stemToolNameHit(tool, label, raw) };
+        }).filter(function (row) { return row.score > 0; }).sort(function (a, b) {
+          return Number(b.exact) - Number(a.exact) || Number(b.named) - Number(a.named) || b.score - a.score;
+        }).slice(0, 4).map(function (row) {
           return {
             id: row.tool.id,
             label: row.tool.label,
@@ -6040,6 +6933,8 @@
       // ── Listen (read text aloud on request; STEM_LISTEN_RUNTIME). Separate from narration. ──
       var [_listenOn, _setListenOn] = React.useState(function () { return !!(window.StemListen && window.StemListen.isOn()); });
       var _listenDepsRef = React.useRef(null);
+      var _listenToggleRef = React.useRef(null);
+      var [_listenNotice, _setListenNotice] = React.useState('');
       function _stemTxt(v, k, fb) { return (v && v !== k) ? v : fb; }
       var _listenLabel = _stemTxt(t('stem.listen.button'), 'stem.listen.button', 'Listen');
       var _listenHint = _stemTxt(t('stem.listen.hint'), 'stem.listen.hint', 'Listen: click or tap text in a tool to hear it. Alt+R reads the selection or the focused item. Press Alt+R again or Esc to stop.')
@@ -6048,7 +6943,7 @@
         callTTS: typeof callTTS === 'function' ? callTTS : null,
         noVoice: function () {
           var m = _stemTxt(t('stem.listen.no_voice'), 'stem.listen.no_voice', 'No voice for this language on this device');
-          if (typeof addToast === 'function') addToast(m, 'info');
+          _setListenNotice(m);
           announceToSR(m);
         }
       };
@@ -6680,7 +7575,8 @@
       // ── Keyboard Accessibility ──
       React.useEffect(function () {
         function handleKeyDown(e) {
-          if (!e || e.isComposing || e.keyCode === 229) return;
+          // A tool dialog may already have consumed Escape or wrapped focus on Tab.
+          if (!e || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
           // Escape closes the INNERMOST thing that is open.
           //
           // This used to test only `stemLabTool`, so with no tool open Escape
@@ -6753,8 +7649,17 @@
               _closeStationBuilder();
               return;
             }
-            // If a tool is open, close the tool first
+            // The lab's listener can run before the fill-frame listener. Exit just
+            // the active scene, leaving the tool and its current work in place.
             if (stemLabTool) {
+              var labDialog = _stemDialogRef.current;
+              var nativeStage = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
+              var stage = nativeStage || (labDialog && labDialog.querySelector('[data-allo-fullscreen-active="true"]'));
+              if (stage && labDialog && stage !== labDialog && labDialog.contains(stage) && (nativeStage || stage.__alloFsOn)) {
+                e.preventDefault();
+                window.__alloStemFS(stage);
+                return;
+              }
               e.preventDefault();
               setStemLabTool(null);
               announceToSR('Tool closed');
@@ -7038,7 +7943,7 @@
       function _stemTtsOff() {
         try {
           if (typeof window !== 'undefined' && typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return true;
-          if (typeof localStorage !== 'undefined' && JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off') return true;
+          if (typeof localStorage !== 'undefined' && JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off') return true;
         } catch (_) {}
         return false;
       }
@@ -7084,13 +7989,57 @@
         return false;
       }
       // Student AI off: callTTS returns no cloud voice; read with the device voice instead of silence.
-      function _stemStudentDeviceVoice(text, rate) {
+      function _stemStudentDeviceVoice(text, rate, lang) {
         if (window.__alloStudentAiDisabled !== true || _stemGlobalMuted() || _stemTtsOff()) return false;
         var synth = window.speechSynthesis;
         if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || !String(text || '').trim()) return false;
         try {
           var u = new SpeechSynthesisUtterance(String(text));
-          u.lang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim() || 'en';
+          var rawLang = String(lang == null ? '' : lang).trim().replace(/_/g, '-');
+          var resolvedLang = '';
+          if (rawLang) {
+            if (typeof window.getSpeechLangCode === 'function') {
+              try { resolvedLang = String(window.getSpeechLangCode(rawLang) || '').trim(); } catch (_) {}
+            }
+            if (!resolvedLang) {
+              var lowerLang = rawLang.toLowerCase();
+              var langNameMap = {
+                english: 'en', spanish: 'es', french: 'fr', german: 'de', portuguese: 'pt',
+                arabic: 'ar', vietnamese: 'vi', chinese: 'zh', mandarin: 'zh', ukrainian: 'uk',
+                russian: 'ru', italian: 'it', japanese: 'ja', korean: 'ko', hindi: 'hi',
+                somali: 'so', swahili: 'sw', haitian: 'ht', 'haitian creole': 'ht',
+                persian: 'fa', farsi: 'fa', dari: 'prs', pashto: 'ps', polish: 'pl',
+                dutch: 'nl', turkish: 'tr', greek: 'el', czech: 'cs', swedish: 'sv',
+                danish: 'da', norwegian: 'no', finnish: 'fi', hungarian: 'hu', romanian: 'ro',
+                nepali: 'ne', serbian: 'sr', catalan: 'ca', icelandic: 'is', georgian: 'ka', kazakh: 'kk'
+              };
+              if (Object.prototype.hasOwnProperty.call(langNameMap, lowerLang)) {
+                resolvedLang = langNameMap[lowerLang];
+              } else if (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang)) {
+                resolvedLang = rawLang.split('-').map(function(part, idx) {
+                  if (idx === 0) return part.toLowerCase();
+                  if (/^[a-z]{4}$/i.test(part)) return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+                  if (/^(?:[a-z]{2}|\d{3})$/i.test(part)) return part.toUpperCase();
+                  return part.toLowerCase();
+                }).join('-');
+              }
+            }
+          }
+          u.lang = resolvedLang || String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim() || 'en';
+          try {
+            var voices = typeof synth.getVoices === 'function' ? (synth.getVoices() || []) : [];
+            if (voices.length) {
+              var want = u.lang.toLowerCase(), base = want.split('-')[0], bestVoice = null, bestScore = -1;
+              for (var vi = 0; vi < voices.length; vi++) {
+                var v = voices[vi];
+                var vl = String((v && v.lang) || '').replace(/_/g, '-').toLowerCase();
+                if (vl.split('-')[0] !== base) continue;
+                var sc = (vl === want ? 4 : 0) + (v.localService ? 2 : 0) + (v['default'] ? 1 : 0);
+                if (sc > bestScore) { bestScore = sc; bestVoice = v; }
+              }
+              if (bestVoice) { u.voice = bestVoice; u.lang = bestVoice.lang || u.lang; }
+            }
+          } catch (_) {}
           var effRate = (typeof rate === 'number' && rate > 0) ? rate : (typeof window.__alloPlaybackRate === 'number' && isFinite(window.__alloPlaybackRate) ? window.__alloPlaybackRate : 1);
           u.rate = Math.max(0.5, Math.min(2, effRate));
           if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) {
@@ -8260,7 +9209,11 @@
         style: { position: 'relative', background: isContrast ? '#000' : 'linear-gradient(to right, #2563eb, #4f46e5, #7c3aed)', borderBottom: isContrast ? '3px solid #fbbf24' : 'none' }
       }, /*#__PURE__*/React.createElement("div", {
         className: "stem-lab-brand-block flex items-center gap-3"
-      }, React.createElement("button", {
+      }, React.createElement('span', { 'data-stem-voice-slot': '', 'aria-hidden': 'true' },
+        React.createElement('svg', { viewBox: '0 0 32 32', width: 30, height: 30, strokeWidth: 2, fill: 'none', stroke: 'currentColor', strokeLinejoin: 'round', strokeLinecap: 'round' },
+          React.createElement('path', { d: 'M12 3h8M14 3v9L5 25q-2 4 3 4h16q5 0 3-4L18 12V3M10 19h12' }),
+          React.createElement('circle', { cx: 14, cy: 23, r: 1 }), React.createElement('circle', { cx: 20, cy: 25, r: 1 }))),
+      React.createElement("button", {
         type: 'button',
         className: "stem-lab-xp-badge flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black relative cursor-pointer border-none outline-none focus:ring-2 focus:ring-white/50",
         style: {
@@ -8298,14 +9251,10 @@
           title: "Keyboard shortcuts: Esc = close, Alt+1/2 = switch tabs, Alt+B = back to tools, Alt+R = read aloud (Listen on), Tab = navigate, Arrow keys = orbit 3D views"
         }, React.createElement("span", null, "\u2328\uFE0F"), React.createElement("span", null, "Keyboard accessible")),
       /*#__PURE__*/React.createElement("div", {
-          className: "stem-lab-brand-icon bg-white/20 p-2 rounded-lg"
-        }, /*#__PURE__*/React.createElement(Calculator, {
-          size: 20
-        })), /*#__PURE__*/React.createElement("div", {
           className: "stem-lab-title-lockup"
         }, /*#__PURE__*/React.createElement("h2", {
           className: "text-lg font-bold tracking-tight"
-        }, "\uD83E\uDDEA STEAM Lab"), /*#__PURE__*/React.createElement("p", {
+        }, "STEAM Lab"), /*#__PURE__*/React.createElement("p", {
           className: "text-xs text-white"
         }, t('stem.solver.manipulatives') || "Interactive tools & labs"))), /*#__PURE__*/React.createElement("div", {
           className: "stem-lab-actionbar flex items-center gap-3"
@@ -8317,17 +9266,21 @@
             var next = !_listenOn;
             if (window.StemListen) window.StemListen.setOn(next);
             _setListenOn(next);
-            if (next) { if (typeof addToast === 'function') addToast(_listenHint, 'info'); announceToSR(_listenHint); }
+            _setListenNotice(next ? _listenHint : '');
+            if (next) announceToSR(_listenHint);
           },
           className: "stem-listen-toggle p-1.5 rounded-lg transition-colors flex items-center justify-center gap-1" + (_listenOn ? "" : " hover:bg-white/20"),
           "aria-pressed": _listenOn,
           "aria-label": _listenLabel,
           title: _listenHint,
-          "data-stem-listen-toggle": "true",
+          "data-stem-listen-toggle": "true", ref: _listenToggleRef,
           style: Object.assign({ minWidth: 44, minHeight: 44, boxSizing: 'border-box', border: '2px solid ' + (isContrast ? '#fbbf24' : 'rgba(255,255,255,0.85)') },
             _listenOn ? { background: isContrast ? '#fbbf24' : '#ffffff', color: isContrast ? '#000000' : '#3730a3', boxShadow: 'inset 0 0 0 2px currentColor' } : { color: '#ffffff' })
           // The check mark carries "on" where a theme forces button colours (and on phones, where labels hide).
-        }, _listenOn ? '\uD83D\uDDE3\uFE0F\u2713' : '\uD83D\uDDE3\uFE0F', React.createElement("span", { className: "text-xs font-bold" }, _listenLabel)),
+        }, _listenOn ? '\u2713' : null,
+        React.createElement('svg', { viewBox: '0 0 24 24', width: _listenOn ? 17 : 21, height: 21, 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
+          React.createElement('path', { d: 'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14' })),
+        React.createElement('span', { className: 'text-xs font-bold' }, _listenLabel)),
         // One "More" menu button; on phones the 640px rule hides its word and keeps the icon.
         React.createElement("button", {
           type: "button",
@@ -8494,6 +9447,27 @@
           title: t('math_create.pointer') || 'Create moved: Math Studio'
         }, React.createElement("i", { className: "stem-lab-more-icon", "aria-hidden": "true" }, "\uD83E\uDDEE"), /*#__PURE__*/React.createElement("span", { className: "stem-lab-more-label" }, t('math_create.title') || 'Math Studio'))
         )),
+        // Keep Listen guidance inside its dialog. A global toast appears behind
+        // the lab and can linger on the next screen after the learner leaves.
+        _listenOn && _listenNotice && !_showKeyHelp && React.createElement('div', {
+          'data-stem-listen-notice': 'true',
+          style: { display: 'flex', flex: '0 0 auto', alignItems: 'center', gap: 8, padding: '6px 12px',
+            borderBottom: '1px solid ' + _pal.border, background: _pal.bgAlt, color: _pal.text }
+        },
+          React.createElement('div', { role: 'note', 'aria-label': _listenLabel, dir: 'auto', tabIndex: 0,
+            style: { flex: 1, minWidth: 0, fontSize: '0.9375rem', lineHeight: 1.45, overflowWrap: 'anywhere',
+              maxHeight: 'min(24vh, 12rem)', overflowY: 'auto', overscrollBehavior: 'contain' }
+          }, _listenNotice),
+          React.createElement('button', {
+            type: 'button', 'aria-label': _stemTxt(t('common.dismiss'), 'common.dismiss', 'Dismiss') + ' · ' + _listenLabel,
+            onClick: function () {
+              _setListenNotice('');
+              if (_listenToggleRef.current) _listenToggleRef.current.focus({ preventScroll: true });
+            },
+            style: { display: 'grid', placeItems: 'center', flex: '0 0 44px', minHeight: 44, borderRadius: 10,
+              color: _pal.text, background: _pal.bg, border: '1px solid ' + _pal.border, cursor: 'pointer' }
+          }, React.createElement(X, { size: 18, 'aria-hidden': 'true' }))
+        ),
         // The tab row is gone. With Create moved home to the math tool
         // (docs/math_create_migration_plan.md), the tablist carried exactly one
         // tab plus the pointer \u2014 72px of pure overhead on a phone, and a
@@ -8726,7 +9700,120 @@
             style: { color: _pal.text }
           }, _activeStemToolMeta.label), /*#__PURE__*/React.createElement("p", {
             style: { color: _pal.textMuted }
-          }, _activeStemToolMeta.category || "Explore tool")))),
+          }, _activeStemToolMeta.category || "Explore tool"))),
+          /*#__PURE__*/React.createElement("div", {
+            className: "stem-active-tool-actions"
+          },
+            (function () {
+              var _isPinnedActive = _pinnedStemToolIds.indexOf(stemLabTool) !== -1;
+              return /*#__PURE__*/React.createElement("button", {
+                type: "button",
+                className: "stem-active-snapshots-btn",
+                "data-stem-pin-active": "true",
+                "aria-pressed": _isPinnedActive ? "true" : "false",
+                "aria-label": (_isPinnedActive ? "Unpin " : "Pin ") + _activeStemToolMeta.label + " favorite",
+                onClick: function () { _togglePinStemTool(stemLabTool, _activeStemToolMeta.label); },
+                style: {
+                  backgroundColor: _isPinnedActive
+                    ? (isContrast ? '#fbbf24' : (isDark ? 'rgba(245,158,11,0.22)' : '#fef3c7'))
+                    : (isContrast ? '#111' : (isDark ? 'rgba(30,41,59,0.86)' : '#f8fafc')),
+                  color: _isPinnedActive
+                    ? (isContrast ? '#000' : (isDark ? '#fcd34d' : '#92400e'))
+                    : _pal.text,
+                  borderColor: _isPinnedActive
+                    ? (isContrast ? '#fbbf24' : 'rgba(245,158,11,0.55)')
+                    : _pal.border
+                }
+              }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true" }, _isPinnedActive ? "★" : "☆"), /*#__PURE__*/React.createElement("span", null, _isPinnedActive ? "Pinned" : "Pin"));
+            })(),
+            /*#__PURE__*/React.createElement("button", {
+              type: "button",
+              className: "stem-active-snapshots-btn",
+              "data-stem-snapshots-toggle": "true",
+              "aria-expanded": _showSnapshotsDrawer ? "true" : "false",
+              "aria-controls": "stem-active-snapshots-drawer",
+              "aria-label": "Snapshots (" + toolSnapshots.length + ")",
+              onClick: function () { _setShowSnapshotsDrawer(function (v) { return !v; }); },
+              style: {
+                backgroundColor: _showSnapshotsDrawer
+                  ? (isContrast ? '#fbbf24' : (isDark ? 'rgba(99,102,241,0.28)' : '#eef2ff'))
+                  : (isContrast ? '#111' : (isDark ? 'rgba(30,41,59,0.86)' : '#f8fafc')),
+                color: _showSnapshotsDrawer
+                  ? (isContrast ? '#000' : (isDark ? '#e0e7ff' : '#3730a3'))
+                  : _pal.text,
+                borderColor: _showSnapshotsDrawer
+                  ? (isContrast ? '#fbbf24' : 'rgba(99,102,241,0.55)')
+                  : _pal.border
+              }
+            }, /*#__PURE__*/React.createElement("span", { "aria-hidden": "true" }, "📸"), /*#__PURE__*/React.createElement("span", null, "Snapshots" + (toolSnapshots.length > 0 ? " (" + toolSnapshots.length + ")" : "")))
+          )),
+        stemLabTab === 'explore' && stemLabTool && _activeStemToolMeta && _showSnapshotsDrawer && /*#__PURE__*/React.createElement("div", {
+          id: "stem-active-snapshots-drawer",
+          className: "stem-snapshots-drawer",
+          role: "region",
+          "aria-label": "Saved tool snapshots",
+          style: {
+            backgroundColor: isContrast ? '#000' : (isDark ? '#0f172a' : '#f8fafc'),
+            color: _pal.text,
+            borderColor: _pal.border
+          }
+        },
+          /*#__PURE__*/React.createElement("div", { className: "flex items-center justify-between gap-2 mb-2 flex-wrap" },
+            /*#__PURE__*/React.createElement("div", { className: "flex items-center gap-2" },
+              /*#__PURE__*/React.createElement("strong", { className: "text-xs font-extrabold" }, "📸 Saved Snapshots (" + toolSnapshots.length + ")"),
+              toolSnapshots.length > 0 && /*#__PURE__*/React.createElement("button", {
+                type: "button",
+                "aria-label": "Clear all snapshots",
+                onClick: function () { if (typeof setToolSnapshots === 'function') setToolSnapshots([]); },
+                className: "text-xs font-bold underline",
+                style: { color: isContrast ? '#fbbf24' : (isDark ? '#fca5a5' : '#b91c1c'), background: 'none', border: 'none', cursor: 'pointer' }
+              }, "↺ Clear all")
+            ),
+            /*#__PURE__*/React.createElement("button", {
+              type: "button",
+              "aria-label": "Close snapshots drawer",
+              onClick: function () { _setShowSnapshotsDrawer(false); },
+              className: "text-xs font-bold px-2 py-1 rounded",
+              style: { color: _pal.textMuted, background: 'none', border: '1px solid ' + _pal.border, cursor: 'pointer' }
+            }, "✕ Close")
+          ),
+          toolSnapshots.length === 0
+            ? /*#__PURE__*/React.createElement("p", { className: "text-xs m-0", style: { color: _pal.textMuted } }, "No snapshots saved yet. Use a tool's Snapshot button to save your work and restore it anytime.")
+            : /*#__PURE__*/React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2" },
+                toolSnapshots.map(_stemTraySnapshot).map(function (snap, si) {
+                  if (!snap) return null;
+                  var _isCurrent = snap.tool === stemLabTool;
+                  var _timeTxt = snap.timestamp != null ? new Date(snap.timestamp).toLocaleTimeString() : '';
+                  return /*#__PURE__*/React.createElement("div", {
+                    key: snap.id || ('snap-d-' + si),
+                    className: "rounded-lg p-2.5 border transition-all",
+                    style: {
+                      backgroundColor: isContrast ? '#111' : (isDark ? '#1e293b' : '#ffffff'),
+                      borderColor: _isCurrent ? (isContrast ? '#fbbf24' : '#6366f1') : _pal.border
+                    }
+                  },
+                    /*#__PURE__*/React.createElement("div", { className: "flex items-center gap-2" },
+                      /*#__PURE__*/React.createElement("span", { className: "text-sm", "aria-hidden": "true" }, snap.tool === 'volume' ? '📦' : snap.tool === 'base10' ? '🧮' : snap.tool === 'coordinate' ? '📍' : snap.tool === 'codingPlayground' ? '🔬' : '📐'),
+                      /*#__PURE__*/React.createElement("span", { className: "text-xs font-bold flex-1 truncate", style: { color: _pal.text } }, snap.label || snap.tool),
+                      /*#__PURE__*/React.createElement("button", {
+                        type: "button",
+                        "aria-label": "Load " + (snap.label || snap.tool) + " snapshot",
+                        onClick: function () { _restoreHubSnapshot(snap); },
+                        className: "text-xs font-bold",
+                        style: { color: isContrast ? '#fbbf24' : (isDark ? '#a5b4fc' : '#4f46e5'), background: 'none', border: 'none', cursor: 'pointer' }
+                      }, "↩ Load"),
+                      /*#__PURE__*/React.createElement("button", {
+                        type: "button",
+                        "aria-label": "Remove snapshot " + (snap.label || snap.tool),
+                        onClick: function () { if (typeof setToolSnapshots === 'function') setToolSnapshots(function (prev) { return prev.filter(function (_, idx) { return idx !== si; }); }); },
+                        style: { color: _pal.textMuted, background: 'none', border: 'none', cursor: 'pointer' }
+                      }, /*#__PURE__*/React.createElement(X, { size: 12 }))
+                    ),
+                    _timeTxt ? /*#__PURE__*/React.createElement("div", { className: "text-xs mt-1", style: { color: _pal.textMuted } }, _timeTxt) : null
+                  );
+                })
+              )
+        ),
         stemLabTab === 'explore' && stemLabTool && _activeStemToolMeta && _showActiveDirectLink && _getStemCloudflareUrl(stemLabTool) && (function () {
           var _directUrl = _getStemCloudflareUrl(stemLabTool);
           var _isCopied = _copiedDirectLinkId === stemLabTool;
@@ -8830,16 +9917,6 @@
             }, _directLinkStatus)
           );
         })(),
-        stemLabTab === 'explore' && stemLabTool === 'waterCycle' && React.createElement('div', {
-          role: 'region', 'aria-label': 'Optional Watershed journey',
-          style: { padding: '10px 20px', background: _pal.bgAlt, color: _pal.text, borderBottom: '1px solid ' + _pal.border, flexShrink: 0 }
-        }, React.createElement('button', {
-          type: 'button', 'data-watershed-journey-launch': 'true',
-          onClick: function () { _setJourneyEntry('watershed'); _openStemTool('fieldJourneys'); },
-          style: { minHeight: 44, padding: '8px 14px', border: '1px solid ' + _pal.border, borderRadius: 8, color: _pal.text, background: _pal.bg }
-        }, 'Play Watershed as a Field Journey'), React.createElement('span', {
-          style: { display: 'inline-block', fontSize: 12, marginLeft: 12 }
-        }, 'Optional pilot · separate journey saves')),
         _showControls && React.createElement(window.StemInput.Panel, {React:React,toolId:stemLabTool,onClose:function(){_setShowControls(false);}}),
         // ── Keyboard Help Panel ──
         _showKeyHelp && React.createElement("div", {
@@ -8917,7 +9994,7 @@
                 dataStudio: ['Charts & Graphs', '\uD83D\uDCCA'], funcGrapher: ['Graphing', '\uD83D\uDCC9'],
                 geometryProver: ['Geometry', '\uD83D\uDCD0'], logicLab: ['Logic Lab', '\uD83E\uDDE0'],
                 probability: ['Probability', '\uD83C\uDFB2'], unitConvert: ['Unit Convert', '\uD83D\uDD04'],
-                ecosystem: ['Ecosystem', '\uD83C\uDF3F'], waterCycle: ['Water Cycle', '\uD83D\uDCA7'],
+                ecosystem: ['Ecosystem', '\uD83C\uDF3F'], waterCycle: [t('stem.tools_menu.water_cycle', 'Water Cycle') || 'Water Cycle', '\uD83D\uDCA7'],
                 plateTectonics: ['Plate Tectonics', '\uD83C\uDF0B'], dnaLab: ['DNA Lab', '\uD83E\uDDEC'],
                 cell: ['Cell Explorer', '\uD83D\uDD2C'], epidemicSim: ['Epidemic Sim', '\uD83E\uDDA0'],
                 titrationLab: ['Titration', '\uD83E\uDDEA'], climateExplorer: ['Climate', '\uD83C\uDF21\uFE0F'],
@@ -9067,7 +10144,7 @@
             className: "text-xs text-slate-500 hover:text-red-500 transition-colors"
           }, "\u21BA Clear all")), /*#__PURE__*/React.createElement("div", {
             className: "grid grid-cols-2 gap-2"
-          }, toolSnapshots.map((snap, si) => /*#__PURE__*/React.createElement("div", {
+          }, toolSnapshots.map(_stemTraySnapshot).map((snap, si) => snap && /*#__PURE__*/React.createElement("div", {
             key: snap.id,
             className: "bg-white rounded-lg p-2.5 border border-slate-400 hover:border-indigo-300 transition-all group"
           }, /*#__PURE__*/React.createElement("div", {
@@ -9081,10 +10158,10 @@
               setStemLabTab('explore');
               _openStemTool(snap.tool, snap.label);
               if (snap.tool === 'volume' && snap.data) {
-                if (snap.mode === 'slider' && snap.data.dims) {
+                if (snap.data.dims) {
                   setCubeBuilderMode('slider');
                   setCubeDims(snap.data.dims);
-                } else if (snap.data.positions) {
+                } else if (Array.isArray(snap.data.positions)) {
                   setCubeBuilderMode('freeform');
                   setCubePositions(new Set(snap.data.positions));
                 }
@@ -9092,9 +10169,9 @@
               }
               if (snap.tool === 'base10' && snap.data) setBase10Value(snap.data);
               if (snap.tool === 'coordinate' && snap.data) setGridPoints(snap.data.points || []);
-              if (snap.tool === 'protractor' && snap.data) setAngleValue(snap.data.angle || 45);
+              if (snap.tool === 'protractor' && snap.data) setAngleValue(Number.isFinite(snap.data.angle) ? snap.data.angle : 45);
               if (snap.tool === 'codingPlayground' && snap.data) setLabToolData(function (prev) { return Object.assign({}, prev, { _codingPlayground: snap.data }); });
-              if (snap.tool === 'circuit' && snap.data && typeof snap.data === 'object' && !Array.isArray(snap.data)) setLabToolData(function (prev) {
+              else if (snap.tool === 'circuit' && snap.data && typeof snap.data === 'object' && !Array.isArray(snap.data)) setLabToolData(function (prev) {
                 // A circuit snapshot belongs to the Simple bench. Restore an
                 // independent copy so later edits cannot change the saved study.
                 var restored = JSON.parse(JSON.stringify(snap.data));
@@ -9115,12 +10192,12 @@
               // conditions, not transient shot or wall state). It fills any key
               // it is missing from its own defaults on render, so a partial
               // payload restores cleanly rather than blanking the tool.
-              if (snap.tool === 'machineLab' && snap.data) setLabToolData(function (prev) { return Object.assign({}, prev, { machineLab: Object.assign({}, prev.machineLab, snap.data) }); });
+              else if (snap.tool === 'machineLab' && snap.data) setLabToolData(function (prev) { return Object.assign({}, prev, { machineLab: Object.assign({}, prev.machineLab, snap.data) }); });
               // Art Studio snapshots preserve editable inputs and settings, but
               // rendered animation frames live only in the mounted component.
               // Merge the payload and defensively reset transient playback flags
               // so Load never presents controls for frames that do not exist.
-              if (snap.tool === 'artStudio' && snap.data) setLabToolData(function (prev) {
+              else if (snap.tool === 'artStudio' && snap.data) setLabToolData(function (prev) {
                 return Object.assign({}, prev, {
                   artStudio: Object.assign({}, prev.artStudio, snap.data, {
                     stereoAnimPlaying: false,
@@ -9133,6 +10210,7 @@
                   })
                 });
               });
+              else if (snap.data) setLabToolData(function(prev) { return _restoreStemSnapshotData(prev, snap); });
             },
             className: "text-xs font-bold text-indigo-500 hover:text-indigo-700 transition-colors"
           }, "\u21A9 Load"), /*#__PURE__*/React.createElement("button", { type: 'button', "aria-label": "Set Tool Snapshots",
@@ -9142,7 +10220,7 @@
             size: 12
           }))), /*#__PURE__*/React.createElement("div", {
             className: "text-xs text-slate-500 mt-1"
-          }, new Date(snap.timestamp).toLocaleTimeString()))))), stemLabTab === 'explore' && !stemLabTool && (() => {
+          }, snap.timestamp != null ? new Date(snap.timestamp).toLocaleTimeString() : ''))))), stemLabTab === 'explore' && !stemLabTool && (() => {
             var _allStemTools = [
               { id: '_cat_MathFundamentals', icon: '', label: t('stem.tools_menu.math_fundamentals') || 'Math Fundamentals', desc: '', color: 'slate', chip: 'math', palette: ['blue', 'cyan', 'indigo'], category: true },
               {
@@ -9452,8 +10530,8 @@
                 desc: t('stem.tools_menu.manage_aquarium_tanks_simulate_sustainable_fishing') || 'Manage aquarium tanks, simulate sustainable fishing, and explore marine ecosystems. Water chemistry, population dynamics and species studies.',
                 color: 'cyan', ready: true
               },
-              { id: 'birdLab', icon: '\uD83D\uDC26', label: t('stem.tools_menu.birdlab_i_spy_ornithology') || 'BirdLab: I-Spy Ornithology', desc: t('stem.tools_menu.layered_habitat_i_spy_with_animated') || 'Layered habitat I-Spy with animated birds whose movement signatures double as field marks. Field Marks Trainer, Beak & Feet Lab, Bird Calls, Maine Birds Spotlight, Migration, Citizen Science, Photo ID, and a Life List that persists across habitats. Pairs with Cornell Lab\u2019s Merlin Bird ID.', color: 'emerald', ready: true },
-              { id: 'raptorHunt', icon: '\uD83E\uDD85', label: t('stem.raptorhunt.raptor_hunt_predator_physics_biology') || 'Raptor Hunt: Predator Physics + Biology', desc: t('stem.tools_menu.three_js_stoop_simulator_deep_science') || 'Three.js stoop simulator + deep science of raptor hunt mechanics. Fly as a peregrine at 240 mph, a harpy with 530 psi talons, or a silent great horned owl. 23 species + many sections covering talon force, vision (4-8\u00D7 human, UV in kestrels), flight physics, owl silent flight, terminal-velocity calculator, DDT recovery + ongoing conservation crises, field ID by silhouette + gestalt.', color: 'amber', ready: true },
+              { id: 'birdLab', icon: '\uD83D\uDC26', label: t('stem.tools_menu.birdlab_i_spy_ornithology') || 'BirdLab: I-Spy Ornithology', desc: t('stem.tools_menu.layered_habitat_i_spy_with_animated') || 'Play Bird Detective. Use two clues to tell similar birds apart, then search five habitats in I-Spy. Build a Life List and test a prediction about wingbeats in the 3D Observatory.', color: 'emerald', aliases: ['Bird Lab', 'Field Marks Trainer, Beak & Feet Lab, Bird Calls, Maine Birds Spotlight, Migration, Citizen Science, Photo ID, Cornell Merlin Bird ID', 'Bird Detective', '3D Observatory', 'I-Spy', t('stem.birdlab.field_title', 'Bird Lab'), t('stem.birdlab.det_title', 'Bird Detective'), t('stem.birdlab.det_observatory', '3D Observatory')], ready: true },
+              { id: 'raptorHunt', icon: '\uD83E\uDD85', label: t('stem.raptorhunt.raptor_hunt_predator_physics_biology') || 'Raptor Hunt: Predator Physics + Biology', desc: t('stem.tools_menu.three_js_stoop_simulator_deep_science') || 'What keeps a raptor aloft? Change the wind in Ridge Run and compare two glides. Choose from 23 species and practice steering in Flight School before a 3D hunt.', color: 'amber', aliases: ['Raptor Lab', 'stoop simulator, peregrine, harpy, great horned owl, talon force, vision, flight physics, silent flight, terminal-velocity calculator, DDT recovery, conservation, silhouette', 'Raptor Hunt', 'Ridge Run', 'Flight School', 'Ride the Thermal', t('stem.raptorhunt.station_title', 'Raptor Lab'), t('stem.raptorhunt.ridge_title', 'Ridge Run')], ready: true },
               { id: 'migration', icon: '\uD83E\uDDED', label: t('stem.tools_menu.animal_migration_lab') || 'Animal Migration Lab', desc: t('stem.tools_menu.explore_3d_migration_routes_navigation_climate') || 'Explore 3D migration routes, navigation, climate triggers, conservation challenges, and an explicit monarch butterfly simulation.', color: 'teal', ready: true },
               {
                 id: 'cephalopodLab', icon: '🐙', label: t('stem.cephalopodlab.cephalopod_lab') || 'Cephalopod Lab',
@@ -9479,7 +10557,7 @@
               { id: 'rocks', icon: '🪨', label: t('stem.tools_menu.rocks_minerals') || 'Rocks & Minerals', desc: t('stem.tools_menu.interactive_rock_cycle_mineral_properties') || 'Interactive rock cycle, mineral properties & geology', color: 'amber', ready: true },
               // rockCycle: no tile; it redirects to rocks (Rock's journey).
               {
-                id: 'waterCycle', icon: '💧', label: t('stem.tools_menu.water_cycle') || 'Water Cycle',
+                id: 'waterCycle', icon: '💧', label: t('stem.tools_menu.water_cycle', 'Water Cycle') || 'Water Cycle',
                 desc: t('stem.tools_menu.follow_water_through_evaporation_condensation_precipitation') || 'Follow water through evaporation, condensation, precipitation, and collection.',
                 color: 'cyan', ready: true
               },
@@ -9962,13 +11040,6 @@
               scaleExplorer: 'scale explorer powers of ten orders of magnitude size sizes big small biggest smallest zoom logarithmic log axis ratio ratios compare comparison universe galaxy solar system earth moon human cell bacterium virus dna atom nucleus proton nanometre micrometre light year eames cosmic',
               zoomGallery: 'zoom gallery deep zoom openseadragon iiif image images photo photos picture pictures magnify magnifier close up detail details observe observation notice wonder smithsonian open access nasa museum artifact artifacts space astronomy hubble webb pillars creation saturn moon apollo bootprint coral fossil low vision cc0 public domain'
             };
-            function _normalizeToolSearchText(value) {
-              return String(value || '')
-                .replace(/([a-z])([A-Z])/g, '$1 $2')
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, ' ')
-                .trim();
-            }
             // The tile blurb is a marketing line, not an inventory. Searching
             // it alone meant features INSIDE a tool were unfindable — "periodic
             // table" returned nothing while a 118-element table shipped inside
@@ -10024,7 +11095,7 @@
             //
             // Requiring every word keeps precision (adding a word can only
             // narrow) while fixing order- and adjacency-sensitivity. An exact
-            // phrase hit still sorts first via _stemToolSearchRank below.
+            // phrase in a title ranks ahead of one in a description.
             var _searchWords = _searchLower ? _searchLower.split(' ').filter(Boolean) : [];
             function _stemToolSearchMatches(tool) {
               var hay = _stemToolSearchHaystack(tool);
@@ -10053,25 +11124,21 @@
               });
             }
             // Float exact-phrase hits to the top of their OWN section.
-            //
-            // Now that scattered words match, "water cycle" also surfaces tools
-            // that merely mention both words far apart. A tool whose text holds
-            // the typed phrase intact is the likelier intent, so it leads.
-            // Sorting happens strictly WITHIN a category run: the grid renders
-            // headers and tiles from one flat array, so a global sort would
-            // tear tiles out from under their heading.
-            if (_searchWords.length > 1) {
+            // A search for "fraction" should reach Fraction Lab before a tool
+            // that mentions fractions in its description. Preserve authored
+            // order on ties and keep every tile with its heading.
+            if (_searchLower) {
               var _ranked = [];
               var _run = [];
               var _flushRun = function () {
-                // Stable partition, not a comparator sort — equal-rank tiles
-                // keep their authored order.
-                var phrase = [], rest = [];
+                var named = [], phrase = [], rest = [];
                 for (var ri = 0; ri < _run.length; ri++) {
-                  if (_stemToolSearchHaystack(_run[ri]).indexOf(_searchLower) !== -1) phrase.push(_run[ri]);
-                  else rest.push(_run[ri]);
+                  var item = _run[ri];
+                  if (_stemToolNameHit(item, _normalizeToolSearchText(item.label), _searchLower)) named.push(item);
+                  else if (_searchWords.length === 1 || _stemToolSearchHaystack(item).indexOf(_searchLower) !== -1) phrase.push(item);
+                  else rest.push(item);
                 }
-                _ranked = _ranked.concat(phrase, rest);
+                _ranked = _ranked.concat(named, phrase, rest);
                 _run = [];
               };
               for (var fi = 0; fi < _filteredTools.length; fi++) {
@@ -10154,6 +11221,33 @@
                 return false;
               });
             }
+            // An exact title gets one full row. Work from the final list so a station,
+            // teacher-only tool or category filter cannot be bypassed by a search.
+            var _exactCatalogTool = _searchLower && _filteredTools.find(function (tool) {
+              return !tool.category && tool.ready !== false && _normalizeToolSearchText(tool.label) === _searchLower;
+            });
+            if (_exactCatalogTool) {
+              var _groupedMatches = _filteredTools.filter(function (tool) { return tool !== _exactCatalogTool; });
+              _filteredTools = [_exactCatalogTool].concat(_groupedMatches.filter(function (tool, i, group) {
+                return !tool.category || (group[i + 1] && !group[i + 1].category);
+              }));
+            }
+            if (_showPinnedOnly && !_activeStation) {
+              var _pinSet = {};
+              (_pinnedStemToolIds || []).forEach(function (pid) { _pinSet[pid] = true; });
+              _filteredTools = _filteredTools.filter(function (tool) {
+                if (tool.category) return true;
+                return !!_pinSet[tool.id];
+              });
+              _filteredTools = _filteredTools.filter(function (tool, i, arr) {
+                if (!tool.category) return true;
+                for (var j = i + 1; j < arr.length; j++) {
+                  if (arr[j].category) return false;
+                  return true;
+                }
+                return false;
+              });
+            }
             var _cardIndex = 0;
             // Tool count summary
             var _toolCount = _filteredTools.filter(function(t2) { return !t2.category; }).length;
@@ -10164,6 +11258,7 @@
             }
             var _availableStemTools = _allStemTools.filter(function (tool) { return tool && !tool.category && tool.id; });
             var _recentStemTools = (_recentStemToolIds || []).map(_findStemToolById).filter(Boolean);
+            var _pinnedStemTools = (_pinnedStemToolIds || []).map(_findStemToolById).filter(Boolean);
             function _requestStemToolSuggestions() {
               // The words in the search field (2026-11-23: the picker's own box is gone).
               var interest = String(_stemToolSearch || '').trim();
@@ -10251,7 +11346,7 @@
                 fallback('AI suggestions hit a snag; showing closest catalog matches.');
               });
             }
-            var _hasCatalogFilter = !!(_searchLower || (!_activeStation && _catFilter));
+            var _hasCatalogFilter = !!(_searchLower || (!_activeStation && (_catFilter || _showPinnedOnly)));
             // ── Mastery Atlas: cross-tool engagement dashboard ──
             // Reads each tool's persistent window slot (with localStorage
             // fallback) and renders a single dashboard tile per tool that
@@ -10416,6 +11511,79 @@
               if (isFinite(n) && n >= 1) e.total = Math.floor(n);
             });
             var _atlasActive = _atlasEntries.map(function (e) { return Object.assign({}, e, { current: e.count() }); }).filter(function (e) { return e.current > 0; });
+            // Dynamically expand Mastery Atlas beyond the 15 curated entries to cover
+            // ALL catalog tools with saved XP, completed station quests, saved snapshots,
+            // or registered plugin atlas hooks.
+            (function _appendDynamicAtlasEntries() {
+              var seenIds = {};
+              _atlasEntries.forEach(function (e) { seenIds[e.id] = true; });
+              var questDoneByTool = {};
+              var questTotalByTool = {};
+              try {
+                (_savedStations || []).forEach(function (st) {
+                  if (!st || !Array.isArray(st.quests)) return;
+                  var stProg = (_questProgress && _questProgress[st.id]) || {};
+                  st.quests.forEach(function (q) {
+                    if (!q || !q.toolId) return;
+                    questTotalByTool[q.toolId] = (questTotalByTool[q.toolId] || 0) + 1;
+                    if (stProg[q.qid] && stProg[q.qid].complete) {
+                      questDoneByTool[q.toolId] = (questDoneByTool[q.toolId] || 0) + 1;
+                    }
+                  });
+                });
+              } catch (_) {}
+              var snapCountByTool = {};
+              (toolSnapshots || []).forEach(function (sn) {
+                var normSn = _stemTraySnapshot(sn);
+                if (normSn && normSn.tool) snapCountByTool[normSn.tool] = (snapCountByTool[normSn.tool] || 0) + 1;
+              });
+              _availableStemTools.forEach(function (tool) {
+                if (!tool || !tool.id || seenIds[tool.id]) return;
+                var reg = null;
+                try { reg = window.StemLab && window.StemLab._registry && window.StemLab._registry[tool.id]; } catch (_) {}
+                var current = 0;
+                var total = 0;
+                var unit = '';
+                if (reg && reg.atlas && typeof reg.atlas.count === 'function' && Number(reg.atlas.total) > 0) {
+                  total = Math.floor(Number(reg.atlas.total));
+                  current = _atlasClamp(reg.atlas.count(), total);
+                } else {
+                  var xpVal = getStemXP(tool.id);
+                  var qDone = questDoneByTool[tool.id] || 0;
+                  var qTot = questTotalByTool[tool.id] || 0;
+                  var sCnt = snapCountByTool[tool.id] || 0;
+                  if (xpVal > 0) {
+                    current = _atlasClamp(xpVal, 100);
+                    total = 100;
+                    unit = ' XP';
+                  } else if (qDone > 0) {
+                    current = _atlasClamp(qDone, Math.max(qTot, qDone));
+                    total = Math.max(qTot, qDone);
+                    unit = ' quests';
+                  } else if (sCnt > 0) {
+                    current = _atlasClamp(sCnt, Math.max(5, sCnt));
+                    total = Math.max(5, sCnt);
+                    unit = ' saved';
+                  }
+                }
+                if (current > 0 && total > 0) {
+                  seenIds[tool.id] = true;
+                  var tone = (_toolColorMap[_catalogColorById[tool.id] || tool.color] || _toolColorMap.blue);
+                  var col = tone.dark || '#6366f1';
+                  _atlasActive.push({
+                    id: tool.id,
+                    icon: tool.icon || '🧪',
+                    label: tool.label || tool.id,
+                    color: col,
+                    accent: 'rgba(99,102,241,0.16)',
+                    current: current,
+                    total: total,
+                    unit: unit,
+                    dynamic: true
+                  });
+                }
+              });
+            })();
             var _atlasTotal = _atlasActive.reduce(function (s, e) { return s + e.current; }, 0);
             return /*#__PURE__*/React.createElement("div", {
               className: "stem-tool-catalog max-w-6xl mx-auto animate-in fade-in duration-200"
@@ -10460,7 +11628,7 @@
                     /*#__PURE__*/React.createElement("div", { className: "flex-1 min-w-0" },
                       /*#__PURE__*/React.createElement("div", { className: "text-[12px] font-black truncate", style: { color: '#f1f5f9' } }, entry.label),
                       /*#__PURE__*/React.createElement("div", { className: "text-xs font-mono", style: { color: entry.color } },
-                        entry.current + ' / ' + entry.total + (isFull ? ' 🏆' : '')
+                        entry.current + ' / ' + entry.total + (entry.unit || '') + (isFull ? ' 🏆' : '')
                       )
                     )
                   ),
@@ -10490,18 +11658,26 @@
                   type: "text",
                   value: _stemToolSearch,
                   onChange: function (e) {
+                    // The search bar stays at the top while the results scroll.
+                    // Show the first result even when returning from a long lab.
+                    var list = e.currentTarget.closest("[data-stem-scroll-region]");
+                    if (list && list.scrollTop) list.scrollTop = 0;
                     _setStemToolSearch(e.target.value);
                     if (d._categoryFilter) upd('_categoryFilter', '');
                   },
                   placeholder: "Search " + _totalToolCount + " tools...",
                   className: "w-full px-4 py-2.5 pl-10 text-sm border border-slate-500 rounded-xl bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all",
+                  style: { paddingInline: "2.75rem", minHeight: 48 },
                   'aria-label': 'Search STEAM Lab tools'
                 }),
-                /*#__PURE__*/React.createElement("span", { className: "absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none" }, "\uD83D\uDD0D"),
+                /*#__PURE__*/React.createElement("span", { className: "absolute top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none", style: { insetInlineStart: 14 }, "aria-hidden": "true" },
+                  React.createElement("svg", { viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" },
+                    React.createElement("circle", { cx: 10.5, cy: 10.5, r: 7 }), React.createElement("path", { d: "M16 16l5 5" }))),
                 _stemToolSearch && /*#__PURE__*/React.createElement("button", {
                   type: 'button',
                   onClick: function () { _setStemToolSearch(''); upd('_categoryFilter', ''); },
-                  className: "absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 text-xs font-bold transition-colors",
+                  className: "absolute top-1/2 -translate-y-1/2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors",
+                  style: { insetInlineEnd: 1, width: 44, height: 44, display: "grid", placeItems: "center" },
                   'aria-label': 'Clear search'
                 }, "\u2715")
               ),
@@ -10517,8 +11693,8 @@
                   cursor: _stemToolSuggesting ? 'wait' : 'pointer',
                   opacity: _stemToolSuggesting ? 0.78 : 1
                 },
-                "aria-label": _stemToolSuggesting ? "Thinking..." : "Suggest tools \u2014 with AI"
-              }, React.createElement("span", { "aria-hidden": "true" }, "AI"), React.createElement("span", null, _stemToolSuggesting ? "Thinking..." : "Suggest tools"))
+                "aria-label": _stemToolSuggesting ? "Thinking..." : _stemAiText ? "Suggest tools — with AI" : "Suggest tools"
+              }, _stemAiText && React.createElement("span", { "aria-hidden": "true" }, "AI"), React.createElement("span", null, _stemToolSuggesting ? "Thinking..." : "Suggest tools"))
             )
           ),
 
@@ -10528,7 +11704,7 @@
             id: "stem-tool-suggest-panel",
             className: "stem-tool-matchmaker",
             role: "region",
-            "aria-label": "AI STEM tool picker",
+            "aria-label": _stemAiText ? "AI STEM tool picker" : "Catalog suggestions",
             style: {
               backgroundColor: isContrast ? '#000' : (isDark ? 'rgba(15,23,42,0.76)' : '#ffffff'),
               color: _pal.text,
@@ -10591,6 +11767,7 @@
               onClick: function () {
                 _setStemToolSearch('');
                 upd('_categoryFilter', '');
+                _setShowPinnedOnly(false);
                 if (typeof announceToSR === 'function') announceToSR('Showing all STEAM Lab tools');
               },
               style: {
@@ -10600,6 +11777,43 @@
               },
               "aria-label": "Clear STEAM Lab catalog filters"
             }, "\u2715", React.createElement("span", null, "Clear filters"))
+          ),
+
+          !_activeStation && _pinnedStemTools.length > 0 && React.createElement("div", {
+            className: "stem-catalog-quickbar",
+            role: "group",
+            "aria-label": "Pinned STEM tools"
+          },
+            React.createElement("span", {
+              className: "stem-catalog-row-label",
+              style: { color: _pal.textMuted }
+            }, "★ Pinned"),
+            React.createElement("button", {
+              type: "button",
+              className: "stem-catalog-chip",
+              "data-stem-pinned-filter": "true",
+              "aria-pressed": _showPinnedOnly ? "true" : "false",
+              onClick: function () { _setShowPinnedOnly(function (v) { return !v; }); },
+              style: {
+                backgroundColor: _showPinnedOnly ? (isContrast ? '#fbbf24' : '#f59e0b') : (isContrast ? '#000' : (isDark ? 'rgba(245,158,11,0.16)' : '#fffbeb')),
+                color: _showPinnedOnly ? '#0f172a' : (isContrast ? '#fbbf24' : (isDark ? '#fcd34d' : '#92400e')),
+                borderColor: isContrast ? '#fbbf24' : 'rgba(245,158,11,0.5)'
+              }
+            }, _showPinnedOnly ? "Showing pinned" : ("Filter pinned (" + _pinnedStemTools.length + ")")),
+            _pinnedStemTools.map(function (tool) {
+              return React.createElement("button", {
+                key: "pinned-" + tool.id,
+                type: "button",
+                className: "stem-catalog-chip",
+                onClick: function () { _openStemTool(tool.id, tool.label); },
+                style: {
+                  backgroundColor: isContrast ? '#000' : (isDark ? 'rgba(15,23,42,0.82)' : '#ffffff'),
+                  color: _pal.text,
+                  borderColor: isContrast ? '#fbbf24' : 'rgba(245,158,11,0.42)'
+                },
+                "aria-label": "Open pinned STEM tool " + tool.label
+              }, React.createElement("span", { className: "stem-catalog-chip-icon", "aria-hidden": "true" }, tool.icon), React.createElement("span", null, tool.label));
+            })
           ),
 
           !_activeStation && _recentStemTools.length > 0 && React.createElement("div", {
@@ -11369,6 +12583,7 @@
                 }, tool.label));
               }
               var _ci = _cardIndex++;
+              var _exact = tool === _exactCatalogTool;
               var _cardColor = _catalogColorById[tool.id] || tool.color;
               var _cm = _toolColorMap[_cardColor] || _toolColorMap.blue;
               var _cardTone = isContrast ? {
@@ -11400,11 +12615,15 @@
                 // The first 12 tiles stagger; the rest follow together, so the grid settles in about 0.8 s.
                 _cardStyle.animationDelay = (Math.min(_ci, 12) * 40) + 'ms';
               }
-              return /*#__PURE__*/React.createElement("button", {
+              var _isCardPinned = _pinnedStemToolIds.indexOf(tool.id) !== -1;
+              return /*#__PURE__*/React.createElement("div", {
                 key: tool.id,
+                className: "stem-tool-card-wrap" + (_exact ? " stem-tool-card-wrap-exact" : "")
+              }, /*#__PURE__*/React.createElement("button", {
                 type: "button",
                 'data-stem-tool-id': tool.id,
                 'data-stem-card-color': _cardColor,
+                'data-stem-exact': _exact || undefined,
                 onClick: function () {
                   if (tool.ready === false) { if (addToast) addToast(tool.label + ' is coming soon!', 'info'); return; }
                   _openStemTool(tool.id, tool.label);
@@ -11417,18 +12636,51 @@
               }, /*#__PURE__*/React.createElement("span", {
                 className: "stem-tool-card-icon text-3xl mb-2",
                 'aria-hidden': "true"
-              }, tool.icon), /*#__PURE__*/React.createElement("span", {
-                className: 'stem-tool-card-title block font-bold text-sm mb-1'
+              }, _exact && tool.id === 'waterCycle' ? React.createElement('svg', {
+                viewBox: '0 0 112 92', width: '100%', height: '100%', 'aria-hidden': 'true', focusable: 'false'
+              },
+                React.createElement('rect', { width: 112, height: 92, fill: '#cfedfa' }),
+                React.createElement('circle', { cx: 22, cy: 21, r: 12, fill: '#ffbd39' }),
+                React.createElement('path', { d: 'M25 69 62 26 91 56 106 42 112 53V92H25Z', fill: '#5088a0' }),
+                React.createElement('path', { d: 'M49 41 62 26 77 42 66 38 62 43 57 38Z', fill: '#fff' }),
+                React.createElement('path', { d: 'M32 74Q58 46 80 60L112 54V92H32Z', fill: '#277a62' }),
+                React.createElement('path', { d: 'M0 64Q26 58 54 70Q78 79 112 65V92H0Z', fill: '#1383bc' }),
+                React.createElement('path', { d: 'M0 74Q20 67 48 79T112 76', fill: 'none', stroke: '#8ddbfa', strokeWidth: 3 }),
+                React.createElement('path', { d: 'M55 23q0-10 11-10a13 13 0 0 1 25 0q11-1 11 10Z', fill: '#fff' }),
+                React.createElement('path', { d: 'M16 56V39m-5 6 5-6 5 6M32 56V39m-5 6 5-6 5 6M87 30v16m-5-6 5 6 5-6', fill: 'none', stroke: '#144c75', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' })
+              ) : tool.icon), /*#__PURE__*/React.createElement("span", {
+                className: 'stem-tool-card-title block font-bold text-sm mb-1 pr-7'
               }, tool.label), /*#__PURE__*/React.createElement("span", {
-                className: 'stem-tool-card-desc block text-xs'
-              }, tool.desc));
+                className: 'stem-tool-card-desc block text-xs',
+                title: tool.desc || undefined
+              }, tool.desc)),
+              !_activeStation && /*#__PURE__*/React.createElement("button", {
+                type: "button",
+                className: "stem-tool-pin-btn",
+                'data-stem-pin-tool': tool.id,
+                'aria-pressed': _isCardPinned ? 'true' : 'false',
+                'aria-label': (_isCardPinned ? 'Unpin ' : 'Pin ') + tool.label + ' favorite',
+                title: _isCardPinned ? 'Unpin favorite' : 'Pin to favorites',
+                onClick: function (e) { e.stopPropagation(); _togglePinStemTool(tool.id, tool.label); },
+                style: {
+                  backgroundColor: _isCardPinned
+                    ? (isContrast ? '#fbbf24' : (isDark ? 'rgba(245,158,11,0.25)' : '#fef3c7'))
+                    : (isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.92)')),
+                  color: _isCardPinned
+                    ? (isContrast ? '#000000' : (isDark ? '#fcd34d' : '#b45309'))
+                    : (isContrast ? '#fbbf24' : (isDark ? '#94a3b8' : '#64748b')),
+                  borderColor: _isCardPinned
+                    ? (isContrast ? '#fbbf24' : 'rgba(245,158,11,0.65)')
+                    : (isContrast ? '#fbbf24' : 'rgba(148,163,184,0.38)')
+                }
+              }, _isCardPinned ? '★' : '☆'));
             })),
               // No results message
               _hasCatalogFilter && _toolCount === 0 && /*#__PURE__*/React.createElement("div", { className: "text-center py-12 text-slate-600" },
             /*#__PURE__*/React.createElement("div", { className: "text-4xl mb-2", 'aria-hidden': "true" }, "\uD83D\uDD0D"),
             /*#__PURE__*/React.createElement("p", { className: "text-sm font-bold" }, _stemToolSearch ? ('No tools match "' + _stemToolSearch + '"') : 'No tools match this filter'),
             /*#__PURE__*/React.createElement("button", { type: "button",
-                onClick: function () { _setStemToolSearch(''); upd('_categoryFilter', ''); },
+                onClick: function () { _setStemToolSearch(''); upd('_categoryFilter', ''); _setShowPinnedOnly(false); },
                 className: "mt-2 min-h-11 px-3 py-2 rounded-lg text-xs text-indigo-700 hover:text-indigo-900 font-bold transition-colors"
               }, "Clear filters"),
             // No tile matched the words: offer the picker for the same words. Its answer
@@ -11445,7 +12697,7 @@
                   color: isContrast ? '#fbbf24' : (isDark ? '#c7d2fe' : '#3730a3'),
                   borderColor: isContrast ? '#fbbf24' : 'rgba(99,102,241,0.35)'
                 },
-                "aria-label": _stemToolSuggesting ? "Thinking..." : "Suggest tools — with AI"
+                "aria-label": _stemToolSuggesting ? "Thinking..." : _stemAiText ? "Suggest tools — with AI" : "Suggest tools"
               }, _stemToolSuggesting ? "Thinking..." : "Suggest tools")
               ));
           })(),
@@ -11937,7 +13189,13 @@
             setStemLabTool.apply(null, arguments);
           }) : function() {};
           var _safeSetStemLabTab = typeof setStemLabTab === 'function' ? _deferSafe(setStemLabTab) : function() {};
-          var _safeSetToolSnapshots = typeof setToolSnapshots === 'function' ? _deferSafe(setToolSnapshots) : function() {};
+          var _safeSetToolSnapshots = typeof setToolSnapshots === 'function' ? _deferSafe(function(update) {
+            setToolSnapshots(function(previous) {
+              var list = Array.isArray(previous) ? previous : [];
+              var next = typeof update === 'function' ? update(list) : update;
+              return Array.isArray(next) ? next : list;
+            });
+          }) : undefined;
           // The app keeps <html lang dir> current (AlloFlowANTI: bcp47 code + rtl flag).
           // Tools asked for these (Unit Converter, GIS Studio) and got undefined, so
           // each guessed its own way. Read at ctx build, so a language change that
@@ -11982,6 +13240,11 @@
             stemLabTab: stemLabTab,
             stemLabTool: stemLabTool,
             hostOwnsBack: true,
+            // Water Cycle presents this optional route alongside its other modes.
+            openWaterCycleJourney: stemLabTab === 'explore' && stemLabTool === 'waterCycle' ? function () {
+              _setJourneyEntry('watershed');
+              _openStemTool('fieldJourneys');
+            } : undefined,
             toolSnapshots: toolSnapshots,
             setToolSnapshots: _safeSetToolSnapshots,
             activeProfileId: typeof activeProfileId === 'string' ? activeProfileId : '',
@@ -12136,8 +13399,9 @@
             _codingCanvasRef: typeof _codingCanvasRef !== 'undefined' ? _codingCanvasRef : null,
             saveSnapshot: function(toolId, label, data) {
               if (typeof setToolSnapshots === 'function') {
+                var now = Date.now();
                 _safeSetToolSnapshots(function(prev) {
-                  return (prev || []).concat([{ id: toolId + '-' + Date.now(), tool: toolId, label: label, data: data, ts: Date.now() }]);
+                  return prev.concat([{ id: toolId + '-' + now, tool: toolId, label: label, data: data, timestamp: now, ts: now }]);
                 });
               }
             },
@@ -12174,7 +13438,7 @@
                 if (untrack) untrack();
                 if (!live() || _stemGlobalMuted()) return null;
                 if (url) _stemPlayTTSUrl(url);
-                else _stemStudentDeviceVoice(text, speed);
+                else _stemStudentDeviceVoice(text, speed, opts && typeof opts === 'object' ? opts.language : undefined);
                 return url;
               }).catch(function(e) { if (untrack) untrack(); if (live()) console.warn('[STEM TTS]', e && e.message); return null; });
             } : null,

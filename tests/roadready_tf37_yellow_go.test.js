@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 37, traffic lane (tf37): Ride-Along's one decision per yellow (ra33) kept a "go" it could no longer make.
 // Lane sweep (lane3, downtown s2 t 83 to 86): on a yellow the car chose to go (8 m/s, 14 m from the line), braked for
@@ -18,8 +19,8 @@ beforeAll(() => {
   window.__RR_TEST_EXPORTS__ = {};
   loadTool(TOOL, 'roadReady');
   RR = window.__RR_TEST_EXPORTS__.roadReady;
-  const a = src.indexOf('                var raIsRed = raControl.state === \'red\';');
-  const b = src.indexOf('                if (raIsRed || (raIsYellow && raYellowWillStop)) {', a);
+  const a = indexOfOrThrow(src, '                var raIsRed = raControl.state === \'red\';');
+  const b = indexOfOrThrow(src, '                if (raIsRed || (raIsYellow && raYellowWillStop)) {', { from: a });
   if (a < 0 || b < 0) throw new Error('Ride-Along light block not found');
   block = new Function('scope', 'with (scope) {' + src.slice(a, b) + '\n return raYellowWillStop; }');
 });

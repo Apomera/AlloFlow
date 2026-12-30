@@ -548,7 +548,9 @@ describe('WCAG 2.2 AA Nov 15, 2026 audit remediations (Wave 3: Sweep 1 hub & mod
     expect(readFileSync('video_studio_module.js', 'utf8')).not.toMatch(/video-studio-description['"],\s*className:\s*['"]text-xs text-slate-500['"]/);
     expect(readFileSync('studio_module.js', 'utf8')).toContain("color: '#cbd5e1'");
     expect(readFileSync('student_analytics_module.js', 'utf8')).toContain('text-indigo-700');
-    expect(readFileSync('story_stage_module.js', 'utf8')).toContain('.theme-contrast .litlab-dialog');
+    const ss = readFileSync('story_stage_module.js', 'utf8');
+    expect(ss).toContain('html.theme-contrast body');
+    expect(ss).toContain("on(HC, '.litlab-dialog')");
   });
 
   it('fixes Batch 2 reflow/truncation, scrollability, target sizes, focus traps, stacking order, and 2.5.3 accessible names', () => {
@@ -558,7 +560,7 @@ describe('WCAG 2.2 AA Nov 15, 2026 audit remediations (Wave 3: Sweep 1 hub & mod
 
     // The transcript log is still keyboard-scrollable; aria-live attributes now sit between role and tabIndex.
     expect(readFileSync('view_misc_modals_module.js', 'utf8')).toMatch(/role:\s*["']log["'],(?:\s*["'][a-z-]+["']:\s*["'][a-z]+["'],){0,4}\s*tabIndex:\s*0/);
-    expect(readFileSync('view_export_preview_module.js', 'utf8')).toContain('min-w-6 min-h-6 h-7');
+    expect(readFileSync('view_export_preview_module.js', 'utf8')).toContain('min-w-6 min-h-6 rounded px-1.5 py-0.5');
     expect(readFileSync('timeline_studio_module.js', 'utf8')).toContain('min-w-11 min-h-11 p-2 shrink-0 rounded-lg text-slate-600');
     expect(readFileSync('accessibility_lab_module.js', 'utf8')).toContain('fixed inset-0 z-[300]');
     expect(readFileSync('accessibility_lab_module.js', 'utf8')).toContain('min-w-11 min-h-11 shrink-0 px-3 py-1.5');
@@ -598,6 +600,7 @@ describe('WCAG 2.2 AA Nov 15, 2026 audit remediations (Wave 3: Sweep 1 hub & mod
 
     const pt = readFileSync('poet_tree_module.js', 'utf8');
     expect(pt).toContain('Save as Assignment — PoetTree setup in My Resources');
-    expect(pt).toContain('.theme-contrast .pt-tool');
+    expect(pt).toContain("var HC = ':is(.theme-contrast, [data-reading-theme=\"highContrast\"])'");
+    expect(pt).toContain("HC + ' .pt-tool");
   });
 });

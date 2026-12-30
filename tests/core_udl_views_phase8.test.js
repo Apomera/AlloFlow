@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -184,14 +185,7 @@ function dispatchKey(target, key, extra = {}) {
   return event;
 }
 
-function extractBetween(text, startAnchor, endAnchor) {
-  const start = text.indexOf(startAnchor);
-  const end = text.indexOf(endAnchor, start + startAnchor.length);
-  if (start < 0 || end <= start) {
-    throw new Error(`Missing anchors: ${startAnchor} -> ${endAnchor}`);
-  }
-  return text.slice(start, end);
-}
+const extractBetween = (text, startAnchor, endAnchor) => sliceBetween(text, startAnchor, endAnchor);
 
 beforeAll(() => {
   globalThis.React = window.React = React;
@@ -856,7 +850,7 @@ describe('Phase 8 core UDL views, hubs, and safety verification', () => {
   describe('5. WCAG 2.2 AA 44x44 targets, preserved exceptions, contrast tokens & reduced motion', () => {
     it('StoryForge preserves .sf-modal-root 24px exception while enforcing reduced motion and review/toolbar target sizes', () => {
       const sfSrc = read('story_forge_source.jsx');
-      expect(sfSrc).toContain('.sf-modal-root button{min-width:24px;min-height:24px}');
+      expect(sfSrc).toContain(':where(.sf-modal-root button){min-width:24px;min-height:24px}');
       const pulses = sfSrc.match(/(?<!\.)animate-(?:pulse|spin|bounce)/g) || [];
       const reduced = sfSrc.match(/(?<!\.)animate-(?:pulse|spin|bounce) motion-reduce:animate-none/g) || [];
       expect(pulses).toHaveLength(10);

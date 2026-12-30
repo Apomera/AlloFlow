@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; object-src 'none';">
+<title>UHCS Authorization to Use and/or Disclose Medical Records (Release of Information)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 1.75rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; border-radius: 3px; }
+  nav.skip-nav { position: relative; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  header.doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.64rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.22rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.75rem; }
+  h3 { font-size: 1.04rem; color: #1e3a8a; margin-top: 1.15rem; margin-bottom: 0.4rem; }
+  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
+  nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 0.9rem 1.2rem; margin-bottom: 1.4rem; font-size: 0.9rem; }
+  nav.toc h2 { margin: 0 0 0.45rem; border: 0; padding: 0; font-size: 1rem; }
+  nav.toc ol { margin: 0; padding-left: 1.25rem; }
+  nav.toc li { margin-bottom: 0.3rem; }
+  .callout, .contact-box { background: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid #1e3a8a; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.91rem; }
+  .callout.info { background: #f8fafc; border-color: #cbd5e1; border-left-color: #0f766e; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0.65rem; background: #f8fafc; border: 1px solid #cbd5e1; padding: 0.85rem 1rem; border-radius: 6px; margin: 0.9rem 0; }
+  .meta-grid p { margin: 0; font-size: 0.9rem; }
+  fieldset { border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem 1.15rem; margin: 1.1rem 0; background: #f8fafc; }
+  legend { font-weight: 700; color: #0b2545; padding: 0 0.4rem; font-size: 0.98rem; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0.85rem 1.1rem; }
+  .field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.65rem; }
+  .field-grid .field { margin-bottom: 0; }
+  .field label { font-weight: 600; color: #1e293b; font-size: 0.9rem; }
+  .field .hint { font-size: 0.81rem; color: #475569; margin: 0; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], textarea, select {
+    width: 100%; max-width: 100%; padding: 0.48rem 0.6rem; border: 1px solid #64748b; border-radius: 5px;
+    font-family: inherit; font-size: 0.93rem; color: #111827; background: #ffffff;
+  }
+  textarea { min-height: 4.5rem; resize: vertical; }
+  .check-list { list-style: none; padding: 0; margin: 0.4rem 0; }
+  .check-list li { display: flex; align-items: flex-start; gap: 0.55rem; margin-bottom: 0.55rem; }
+  .check-list input[type="checkbox"], .check-list input[type="radio"] { width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; flex-shrink: 0; accent-color: #0b2545; }
+  .check-list label { font-weight: 500; cursor: pointer; }
+  .inline-group { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin: 0.4rem 0; }
+  .inline-opt { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .inline-opt input { width: 1.1rem; height: 1.1rem; accent-color: #0b2545; }
+  .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #ffffff; }
+  caption { text-align: left; font-size: 0.9rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  footer { margin-top: 2rem; padding-top: 0.85rem; border-top: 1px solid #cbd5e1; font-size: 0.84rem; color: #475569; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 9.5pt; }
+    nav.skip-nav, .skip-link { display: none !important; }
+    fieldset, tr, .contact-box { page-break-inside: avoid; }
+    input, textarea { border: 1px solid #334155; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) {
+    a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid Highlight; }
+    th, td, fieldset { border: 1px solid CanvasText; }
+  }
+
+  fieldset { min-width: 0; max-width: 100%; }
+  .table-wrap { max-width: 100%; min-width: 0; }
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; University Health and Counseling Services (UHCS) &middot; Updated 11/2022 &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>UHCS Authorization to Use and/or Disclose Medical Records (Release of Information)</h1>
+  <p class="meta">1-Page Official Medical Records Release Authorization with Statutory Protected Health Information Opt-Outs and Patient Rights</p>
+  
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-header">1. Patient and Record Exchange Information</a></li>
+    <li><a href="#sec-special">2. Protected Categories Requiring Additional Authorization</a></li>
+    <li><a href="#sec-rights">3. Patient Rights, Revocation, and Expiration</a></li>
+    <li><a href="#sec-sig">4. Authorization Signature</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+  <div class="callout info" role="note" aria-label="Interactive offline form guidance">
+    <p><strong>Accessible Interactive HTML5 Form (Offline / Print-to-Submit):</strong> Every field from the original fillable PDF is available below using native WCAG 2.2 AA form controls (<code>&lt;fieldset&gt;</code>, <code>&lt;legend&gt;</code>, and explicit <code>&lt;label for&gt;</code> bindings). This static HTML page does not transmit data over the network (<code>form-action 'none'</code>). Complete the fields in your browser, print or save as PDF, and return to the designated USM office, or open the original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>).</p>
+  </div>
+  <form aria-label="UHCS Authorization to Use and/or Disclose Medical Records (Release of Information)">
+  <section id="sec-header" aria-labelledby="h-header">
+    <h2 id="h-header">1. Patient and Record Exchange Information</h2>
+    <p><strong>University Health and Counseling Services (UHCS)</strong> &middot; 37 College Avenue, 156 Upton Hall, Gorham, Maine 04038 &middot; Phone: <a href="tel:+12077805411">(207) 780-5411</a> &middot; Fax: <a href="tel:+12077804911">(207) 780-4911</a> &middot; Policy Reference: UHCS Policy and Procedure Manual, Administrative Policies (Updated 11/2022).</p>
+    <fieldset>
+      <legend>Patient Identification and External Provider Details</legend>
+      <div class="field-grid">
+        <div class="field"><label for="f142-reqby">Requested By</label><input id="f142-reqby" name="requested_by" type="text"></div>
+        <div class="field"><label for="f142-pname">Patient Name</label><input id="f142-pname" name="patient_name" type="text" autocomplete="name"></div>
+        <div class="field"><label for="f142-dob">Date of Birth</label><input id="f142-dob" name="dob" type="date"></div>
+        <div class="field"><label for="f142-tel">Telephone</label><input id="f142-tel" name="phone" type="tel" autocomplete="tel"></div>
+        <div class="field"><label for="f142-sid">Student ID (7 digits)</label><input id="f142-sid" name="student_id" type="text" inputmode="numeric" maxlength="7"></div>
+      </div>
+      <fieldset style="background:#ffffff;margin:0.85rem 0;">
+        <legend>Action Direction</legend>
+        <div class="inline-group">
+          <span class="inline-opt"><input id="f142-dir-rel" name="direction" type="radio" value="releasing"><label for="f142-dir-rel">UHCS Releasing Records</label></span>
+          <span class="inline-opt"><input id="f142-dir-obt" name="direction" type="radio" value="obtaining"><label for="f142-dir-obt">UHCS Obtaining Records</label></span>
+        </div>
+      </fieldset>
+      <div class="field-grid">
+        <div class="field"><label for="f142-fac">Facility / Provider Name</label><input id="f142-fac" name="facility_name" type="text"></div>
+        <div class="field"><label for="f142-faddr">Facility Street Address, City, State, ZIP</label><input id="f142-faddr" name="facility_address" type="text"></div>
+        <div class="field"><label for="f142-fphone">Facility Phone</label><input id="f142-fphone" name="facility_phone" type="tel"></div>
+        <div class="field"><label for="f142-ffax">Facility Fax</label><input id="f142-ffax" name="facility_fax" type="tel"></div>
+        <div class="field"><label for="f142-purp">Purpose of Release</label><input id="f142-purp" name="purpose" type="text" value="COORDINATION OF CARE"></div>
+      </div>
+      <div class="field" style="margin-top:0.75rem">
+        <label for="f142-scope">Type, Amount of Information, and Dates of Service</label>
+        <textarea id="f142-scope" name="records_scope" rows="3"></textarea>
+      </div>
+    </fieldset>
+  </section>
+
+  <section id="sec-special" aria-labelledby="h-special">
+    <h2 id="h-special">2. Protected Categories Requiring Additional Authorization</h2>
+    <p>The following five categories require additional authorization to release. <strong>I DO authorize</strong> is assumed unless the <strong>I DO NOT</strong> space is initialed. You may choose to initial as many, or as few, <strong>I DO NOT</strong> lines as you deem appropriate:</p>
+    <div class="table-wrap" tabindex="0">
+      <table>
+        <caption><strong>Table 1.</strong> Statutory sensitive health information categories and opt-out initials.</caption>
+        <thead>
+          <tr><th scope="col">Category</th><th scope="col">Authorization Text and Statutory Citation</th><th scope="col">Opt-Out Initials (I DO NOT)</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">HIV Status Information</th><td>I DO authorize the use and/or disclosure of health information related to testing, diagnosis, or treatment of Human Immunodeficiency Virus (HIV), AIDS-Related Complex (ARC), or Acquired Immunodeficiency Syndrome (AIDS), pursuant to 5 Maine Revised Statutes Annotated (M.R.S.A.) Chapter 501.</td><td><label class="sr-only" for="f142-opt-hiv">I DO NOT authorize HIV status disclosure (enter initials)</label><input id="f142-opt-hiv" name="optout_hiv" type="text" maxlength="6" placeholder="Initials"></td></tr>
+          <tr><th scope="row">Substance Abuse Treatment Information</th><td>I DO authorize use and/or disclosure of health information related to treatment, testing, or diagnosis of alcohol or substance abuse pursuant to 42 United States Code (U.S.C.) 290dd-2 and 42 Code of Federal Regulations (CFR) Part 2. Treatment information disclosed pursuant to 42 CFR Part 2 may not be re-disclosed without the individual&rsquo;s express written authorization or as otherwise permitted by law.</td><td><label class="sr-only" for="f142-opt-sub">I DO NOT authorize substance abuse treatment disclosure (enter initials)</label><input id="f142-opt-sub" name="optout_substance" type="text" maxlength="6" placeholder="Initials"></td></tr>
+          <tr><th scope="row">Mental Health Treatment Information</th><td>I DO authorize use and/or disclosure of health information related to mental health treatment. Mental Health Treatment Information does not include &ldquo;Psychotherapy Notes&rdquo; under 45 CFR 164.501, which cannot be disclosed pursuant to this Authorization.</td><td><label class="sr-only" for="f142-opt-mh">I DO NOT authorize mental health treatment disclosure (enter initials)</label><input id="f142-opt-mh" name="optout_mental_health" type="text" maxlength="6" placeholder="Initials"></td></tr>
+          <tr><th scope="row">Sexually Transmitted Disease Information</th><td>I DO authorize use and/or disclosure of health information related to testing, diagnosis, or treatment of Sexually Transmitted Diseases.</td><td><label class="sr-only" for="f142-opt-std">I DO NOT authorize STD information disclosure (enter initials)</label><input id="f142-opt-std" name="optout_std" type="text" maxlength="6" placeholder="Initials"></td></tr>
+          <tr><th scope="row">Subsequent Disclosures</th><td>I DO authorize subsequent disclosures to be made of the health information above. This does not apply to re-disclosure of alcohol or substance abuse treatment information disclosed under 42 CFR Part 2 above.</td><td><label class="sr-only" for="f142-opt-subseq">I DO NOT authorize subsequent disclosures (enter initials)</label><input id="f142-opt-subseq" name="optout_subsequent" type="text" maxlength="6" placeholder="Initials"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-rights" aria-labelledby="h-rights">
+    <h2 id="h-rights">3. Patient Rights, Revocation, and Expiration</h2>
+    <p><strong>I understand that:</strong></p>
+    <ul>
+      <li>I have the right to review this information at any reasonable time, including prior to its release. Review must be supervised.</li>
+      <li>I have the right to revoke this authorization at any time.</li>
+      <li>If I revoke this authorization, I must do so in writing and present my written revocation to the Director of Health Services for USM Health Services.</li>
+      <li>The revocation will not apply to information that has already been released in response to this authorization.</li>
+      <li>Revocation may be the basis for the denial of health benefits or other insurance coverage or benefits.</li>
+      <li>This authorization will expire in 30 months.</li>
+      <li>Authorizing the disclosure of this health information is voluntary.</li>
+      <li>I can refuse to sign this authorization. I need not sign this form in order to assure treatment, payment, enrollment in a health plan, or eligibility for benefits (if applicable), except (a) if my treatment is related to research, then an authorization may be required; or (b) if the purpose of the health care is solely to create protected health information to be provided to a third party, then an authorization may be required.</li>
+      <li>I may refuse to disclose all or some health information, but that refusal may result in improper diagnosis or treatment, denial of coverage or claim for health benefits or other insurance, or other adverse consequences.</li>
+      <li>Partial or incomplete disclosures, as compared to the information requested to be disclosed, will be labeled as such.</li>
+      <li>I have a right to a copy of this authorization.</li>
+      <li>Any disclosure of information carries with it the potential for an unauthorized re-disclosure and the information may not be protected by federal or state confidentiality rules.</li>
+    </ul>
+    <p>If I have questions about disclosure of my health information, I may contact the Director of Health Services for USM Health Services at <a href="tel:+12077805411">(207) 780-5411</a>.</p>
+  </section>
+
+  <section id="sec-sig" aria-labelledby="h-sig">
+    <h2 id="h-sig">4. Authorization Signature</h2>
+    <fieldset>
+      <legend>Patient or Guardian (if under 18 years) Signature and Date</legend>
+      <div class="field-grid">
+        <div class="field"><label for="f142-psig">Patient Signature</label><input id="f142-psig" name="patient_signature" type="text"></div>
+        <div class="field"><label for="f142-gsig">Guardian Signature (if patient is under 18 years)</label><input id="f142-gsig" name="guardian_signature" type="text"></div>
+        <div class="field"><label for="f142-date">Date Signed</label><input id="f142-date" name="date_signed" type="date"></div>
+      </div>
+    </fieldset>
+  </section>
+  </form>
+</main>
+<footer>
+  <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from University of Southern Maine public operational documents. Unsigned working draft held for human review.</p>
+</footer>
+</body>
+</html>

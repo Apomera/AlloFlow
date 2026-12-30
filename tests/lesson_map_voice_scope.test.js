@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -250,8 +251,8 @@ describe('Lesson Map semantic command scope (priority 50, zero DOM .click)', () 
 
   it('uses zero DOM .click() simulation inside Lesson Map voice adapter source', () => {
     const src = readFileSync(resolve('view_lesson_map_source.jsx'), 'utf8');
-    const start = src.indexOf('function createLessonMapVoiceAdapter');
-    const end = src.indexOf('function _lmTx(', start);
+    const start = indexOfOrThrow(src, 'function createLessonMapVoiceAdapter', { file: 'view_lesson_map_source.jsx' });
+    const end = indexOfOrThrow(src, 'function _lmTx(', { from: start, file: 'view_lesson_map_source.jsx' });
     expect(start).toBeGreaterThan(0);
     expect(end).toBeGreaterThan(start);
     expect(src.slice(start, end)).not.toMatch(/\.click\s*\(/);

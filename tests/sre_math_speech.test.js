@@ -261,4 +261,23 @@ describe('shared spoken-math TTS preprocessing', () => {
     expect(payload.contents[0].parts[0].text).toContain('y cubed');
     expect(payload.contents[0].parts[0].text).not.toContain('$y^3$');
   });
+
+  it('converts short delimited binary expressions and high-confidence undelimited math while guarding prose', async () => {
+    const toSpeech = vi.fn(async (expr) => `[spoken:${expr}]`);
+    window.AlloMathSpeech = { toSpeech };
+    const textToSpeech = vi.fn(async (text) => `provider:${text}`);
+    const { callTTS } = makeTTS({ config: { ttsProvider: 'local' }, ai: { textToSpeech } });
+
+    await callTTS('Simplify $x + y$ and $2a - 3b$.', 'Kore', 1, 0, 'English');
+    expect(textToSpeech.mock.calls[0][0]).toContain('[spoken:x + y]');
+    expect(textToSpeech.mock.calls[0][0]).toContain('[spoken:2a - 3b]');
+
+    await callTTS('Solve 3x - 5 = 10 and add 1/2 + 3/4.', 'Kore', 1, 0, 'English');
+    expect(textToSpeech.mock.calls[1][0]).toContain('[spoken:3x - 5 = 10]');
+    expect(textToSpeech.mock.calls[1][0]).toContain('[spoken:1/2 + 3/4]');
+
+    toSpeech.mockClear();
+    await callTTS('On 12/17/2026, K-12 students pay $12.50 - $4.00 for a 3-step pass/fail quiz.', 'Kore', 1, 0, 'English');
+    expect(toSpeech).not.toHaveBeenCalled();
+  });
 });

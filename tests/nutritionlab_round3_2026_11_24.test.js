@@ -2,6 +2,7 @@
 // triggers, verified NEDA line, cut-first pass on kit body claims.
 // Fail-first: NUTRITIONLAB_FILE=C:/tmp/sports_labs_1123/nutritionlab/start_r3.js npx vitest run <this file>
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -166,7 +167,8 @@ describe('Macro Inquiry is predict-first', () => {
 });
 
 describe('migraine triggers are sourced and age-appropriate', () => {
-  const fn = src.slice(src.indexOf('function PersonalMigraineFoodLog'), src.indexOf('function PersonalMigraineFoodLog') + 6000);
+  const fnAt = indexOfOrThrow(src, 'function PersonalMigraineFoodLog', { file: FILE });
+  const fn = src.slice(fnAt, fnAt + 6000);
   it('drops alcohol and unsourced items, keeps the NINDS/MedlinePlus ones', () => {
     expect(fn).not.toMatch(/Red wine|Aspartame/);
     for (const t of ['Skipped meals', 'Too much or too little sleep', 'Not drinking enough water', 'Caffeine withdrawal', 'Stress']) expect(fn).toContain("'" + t + "'");

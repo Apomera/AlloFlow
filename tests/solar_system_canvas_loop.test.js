@@ -479,7 +479,7 @@ describe('solar system main 3D canvas loop', () => {
     SOLAR_SYSTEM_PATHS.forEach((filePath) => {
       const source = readFileSync(filePath, 'utf8');
       const scaleIndex = source.indexOf('var scaleFactor = isOcean ? 100 : isGas ? 100 : 50;');
-      const labelIndex = source.indexOf("var distLabel = Math.round(Math.sqrt(poi.x * poi.x + poi.z * poi.z) * scaleFactor) + 'm from origin';");
+      const labelIndex = source.indexOf('labelMesh._labelDetail = poiDistanceText(poi);');
 
       expect(scaleIndex, `${filePath} should define scaleFactor`).toBeGreaterThan(-1);
       expect(labelIndex, `${filePath} should draw POI distance labels`).toBeGreaterThan(-1);

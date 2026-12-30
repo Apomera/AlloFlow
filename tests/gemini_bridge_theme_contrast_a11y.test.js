@@ -47,6 +47,9 @@ describe('Family Bridge theme contrast accessibility', () => {
     expect(source).toContain("color: _bt.offlineAction");
     expect(source).toContain("color:_bt.inputText,lineHeight:1.6");
     expect((source.match(/color:_bt\.inputText,fontSize:'14px'/g) || [])).toHaveLength(2);
+    // The setup notice wraps its label in a span. The shared amber-panel
+    // style otherwise leaves yellow text on the green hover background.
+    expect(source).toMatch(/\.theme-contrast \[data-gemini-bridge="true"\] button\[data-ai-setup-doorway\]:hover > span\{color:inherit!important/);
   });
 
   it('exposes generation mode as a persistent pressed-button selection', () => {

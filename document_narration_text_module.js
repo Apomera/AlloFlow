@@ -22,6 +22,7 @@ var AlloNarrationText = (() => {
   __export(tmp_narration_text_exports, {
     accessibleText: () => _srStyleTextFromHtml,
     naturalText: () => _audioReadyText,
+    prepareFields: () => _alloPrepareStaticFields,
     projectSpeech: () => _alloProjectSpeech,
     sanitize: () => _viewSanitizeMarkupForExport
   });
@@ -56,11 +57,75 @@ var AlloNarrationText = (() => {
     });
   }
   var _ALLO_INTERACTIVE_CHROME_SEL = ".alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-glossary-progress,.alloflow-glossary-progress-bar,.alloflow-glossary-mastered,.alloflow-glossary-empty-filter,.alloflow-glossary-screen-instructions,.alloflow-glossary-selftest-progress,details.alloflow-glossary-cell > summary,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-ws-toolbar,.alloflow-ws-reset,.alloflow-ws-progress,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-save-status";
+  function _alloPrepareStaticFields(root, addLabels, options) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll("template").forEach((t) => t.remove());
+    const controls = root.querySelectorAll("input,textarea,select");
+    if (!controls.length) return;
+    const concealed = /* @__PURE__ */ new Set();
+    const hides = (style) => style && (/^none$/i.test(style.display) || /^(hidden|collapse)$/i.test(style.visibility) || /^hidden$/i.test(style.getPropertyValue("content-visibility")));
+    const owner = root.ownerDocument || root;
+    const selectors = /* @__PURE__ */ new Set();
+    let cssBudget = 512 * 1024;
+    for (const style of owner.querySelectorAll("style")) {
+      const css = style.textContent || "";
+      if (!/^(?:all|screen)?$/i.test((style.getAttribute("media") || "").trim()) || !/(?:none|hidden|collapse)\b/i.test(css)) continue;
+      cssBudget -= css.length;
+      if (cssBudget < 0) throw new Error("Too much embedded CSS to check form visibility safely.");
+      const sheet = new window.CSSStyleSheet();
+      sheet.replaceSync(css);
+      for (const rule of sheet.cssRules) {
+        if (!rule.selectorText || !hides(rule.style)) continue;
+        for (const selector of rule.selectorText.split(",")) {
+          const s = selector.trim();
+          if (!s || s.length > 160 || !/^[\w.#*>\[\]"'= -]+$/.test(s) || s.split(/[ >]+/).length > 4) continue;
+          selectors.add(s);
+          if (selectors.size > 256) throw new Error("Too many embedded selectors to check form visibility safely.");
+        }
+      }
+    }
+    if (selectors.size) owner.querySelectorAll(Array.from(selectors).join(",")).forEach((el) => concealed.add(el));
+    const labelled = addLabels ? new Set(Array.from(root.querySelectorAll("label[for]"), (l) => l.getAttribute("for"))) : null;
+    const hidden = (field) => {
+      const placement = field.matches("select.alloflow-cs-response") && field.closest(".alloflow-cs-strip,.alloflow-cs-card") || field.matches("select.alloflow-venn-response") && field.closest(".alloflow-venn-card");
+      for (let el = field; el; el = el.parentElement) {
+        if (el.hasAttribute("hidden") && !(el === field && placement)) return true;
+        if (/^true$/i.test(String(el.getAttribute("aria-hidden") || "").trim())) return true;
+        if (hides(el.style) || concealed.has(el)) return true;
+      }
+      return false;
+    };
+    for (const field of controls) {
+      if (options?.blankPasswordWidgets && field.localName === "input" && field.type === "password") {
+        if (hidden(field)) {
+          field.remove();
+          continue;
+        }
+        field.removeAttribute("value");
+        field.value = "";
+        continue;
+      }
+      if (field.localName === "input" && /^(hidden|file|password|image|button|submit|reset)$/i.test((field.getAttribute("type") || "").trim()) || /(?:^|\s)(?:one-time-code|current-password|new-password|cc-\S+)(?:\s|$)/i.test(field.getAttribute("autocomplete") || "") || hidden(field)) {
+        field.remove();
+        continue;
+      }
+      if (addLabels && !field.closest("label") && !labelled.has(field.id) && !field.hasAttribute("aria-labelledby") && !field.hasAttribute("hidden")) {
+        const prompt = (field.getAttribute("placeholder") || "").trim();
+        const promptInSpan = options?.readAlong && !String(field.value || "").trim() && field.matches("input,textarea");
+        const label = (field.getAttribute("aria-label") || field.getAttribute("data-label") || (promptInSpan ? "" : prompt)).trim();
+        if (promptInSpan && label === prompt) continue;
+        if (label) field.before(field.ownerDocument.createTextNode(label + " "));
+      }
+    }
+  }
   function _alloChosenSelectText(sel) {
     if (!sel) return "";
     const opts = sel.options ? Array.from(sel.options) : Array.from(sel.querySelectorAll("option"));
     const selOpt = sel.selectedOptions && sel.selectedOptions[0];
     const hasVal = (o) => o && !o.disabled && String(o.getAttribute && o.getAttribute("value") != null ? o.getAttribute("value") : o.value != null ? o.value : o.textContent || "").trim() !== "";
+    if (sel.multiple) {
+      return opts.filter((o) => o.selected && hasVal(o) && !o.closest('[hidden], [aria-hidden="true"], optgroup[disabled]')).map((o) => String(o.textContent || o.value || "").replace(/\s+/g, " ").trim()).join(", ");
+    }
     const chosen = (hasVal(selOpt) ? selOpt : null) || opts.find((o) => (o.selected || o.hasAttribute("selected")) && hasVal(o)) || null;
     return chosen ? String(chosen.textContent || chosen.value || "").replace(/\s+/g, " ").trim() : "";
   }
@@ -93,22 +158,32 @@ var AlloNarrationText = (() => {
     element.replaceWith(container);
     return container;
   }
-  function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, emitEmptyBlank) {
+  function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, emitEmptyBlank, onStaticField, readAlong = false) {
     if (!doc || !root || !root.querySelectorAll) return;
     const alloSel = "input[data-allo-field],textarea[data-allo-field],select[data-allo-field],input[data-allo-response-key],textarea[data-allo-response-key],select[data-allo-response-key],.alloflow-response-input,.alloflow-response-select,.interactive-blank,.interactive-textarea,.alloflow-cs-response,.alloflow-venn-response";
     const replaceText = (el, text) => {
-      if (alloFieldsOnly || !el.id) {
+      if (typeof onStaticField === "function") onStaticField();
+      const prev = el.previousSibling;
+      if (prev && /^\S/.test(text) && (prev.nodeType === 1 || /\S$/.test(prev.nodeValue || ""))) el.before(" ");
+      if (/\S$/.test(text) && /^[\p{L}\p{N}]/u.test(el.nextSibling?.nodeValue || "")) el.after(" ");
+      const block = el.localName === "textarea" && el.parentElement?.matches("body,main,div,section,article,fieldset");
+      if (alloFieldsOnly || !readAlong && !block && !el.id && !el.lang && !el.dir) {
         el.replaceWith(doc.createTextNode(text));
         return;
       }
-      const replacement = doc.createElement("span");
-      replacement.id = el.id;
+      const replacement = doc.createElement(block && !readAlong ? "p" : "span");
+      if (readAlong) replacement.className = "allo-static-control";
+      if (el.id) replacement.id = el.id;
       if (el.lang) replacement.lang = el.lang;
       if (el.dir) replacement.dir = el.dir;
       replacement.textContent = text;
       el.replaceWith(replacement);
     };
-    if (!alloFieldsOnly) root.querySelectorAll("label").forEach((label) => _alloStaticContainer(doc, label, "span"));
+    if (!alloFieldsOnly) root.querySelectorAll("label").forEach((label) => {
+      const span = _alloStaticContainer(doc, label, "span");
+      if (readAlong) span.classList.add("allo-static-label");
+    });
+    const emptyText = (el) => readAlong && (el.getAttribute("placeholder") || "").trim() || blankToken;
     root.querySelectorAll("input,textarea,select").forEach((el) => {
       const tag = (el.tagName || "").toLowerCase();
       const isHidden = el.hasAttribute("hidden") || el.getAttribute("aria-hidden") === "true" || el.style && (el.style.display === "none" || el.style.visibility === "hidden");
@@ -129,7 +204,7 @@ var AlloNarrationText = (() => {
             return;
           }
           const checked = el.checked || el.hasAttribute("checked");
-          if (!alloFieldsOnly) replaceText(el, checked ? "[x] " : "[ ] ");
+          if (!alloFieldsOnly) replaceText(el, type === "radio" ? checked ? "(x) " : "( ) " : checked ? "[x] " : "[ ] ");
           else el.remove();
           return;
         }
@@ -139,7 +214,7 @@ var AlloNarrationText = (() => {
         }
         const val = String(el.value || el.getAttribute("value") || "").trim();
         if (val) replaceText(el, val);
-        else if (emitEmptyBlank !== false && isAlloField) replaceText(el, blankToken);
+        else if (emitEmptyBlank !== false && isAlloField) replaceText(el, emptyText(el));
         else el.remove();
         return;
       }
@@ -149,19 +224,12 @@ var AlloNarrationText = (() => {
           return;
         }
         const val = String(el.value || el.textContent || "").trim();
-        const outTxt = val || (emitEmptyBlank !== false && isAlloField ? blankToken : "");
+        const outTxt = val || (emitEmptyBlank !== false && isAlloField ? emptyText(el) : "");
         if (!outTxt) {
           el.remove();
           return;
         }
-        if (el.closest && el.closest("p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,caption,dt,dd,th,td")) {
-          replaceText(el, outTxt);
-        } else {
-          const p = doc.createElement("p");
-          if (el.id) p.id = el.id;
-          p.textContent = outTxt;
-          el.replaceWith(p);
-        }
+        replaceText(el, outTxt);
         return;
       }
       if (tag === "select") {
@@ -671,6 +739,7 @@ var AlloNarrationText = (() => {
     return unsupported;
   }
   function _narrationPrepareDocument(doc, options) {
+    if (typeof _alloPrepareStaticFields === "function") _alloPrepareStaticFields(doc, false);
     _alloDedupeVennActivityDom(doc);
     _alloProjectSpeech(doc.body || doc, options?.language);
     _alloReplaceFormControlsForText(doc, doc.body || doc, " blank ", true, !(options && options.languageRuns));

@@ -1,0 +1,130 @@
+{
+  "document": {
+    "title": "Natural Language Processing: Session 7 - Logistic Regression",
+    "instructor": "Behrooz Mansouri",
+    "department": "Department of Computer Science, University of Southern Maine",
+    "sourceUrl": "https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_NLP_23/Natural%20Language%20Processing%20--%20Session%207%20-%20Logistic%20Regression.pdf",
+    "slides": 46
+  },
+  "generatedAt": "2026-12-18T07:27:04.627Z",
+  "status": "UNSIGNED_DRAFT_HELD_FOR_HUMAN_REVIEW",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 1988,
+      "failedChecks": 1197,
+      "passedRules": 1720,
+      "failedRules": 7,
+      "failedSummaries": [
+        {
+          "clause": "8.11.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147"
+        },
+        {
+          "clause": "6.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        },
+        {
+          "clause": "8.4.4",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The default natural language for content and text strings shall be specified using the Lang entry, with a non-empty value, in the catalog dictionary"
+        },
+        {
+          "clause": "8.9.3.3",
+          "testNumber": 1,
+          "failedChecks": 2,
+          "description": "Every page that includes an annotation shall contain a Tabs entry in its page dictionary in accordance with ISO 32000-2:2020, Table 31, and its value shall be A, W or S"
+        },
+        {
+          "clause": "8.2.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 1190,
+          "description": "Content that is not considered real shall be an artifact"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 44826,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCore": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 1,
+    "details": []
+  },
+  "comprehensiveQa": {
+    "stage1FailCount": 0,
+    "stage1WarnCount": 0,
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "stage2Status": "passed",
+    "stage2Findings": []
+  },
+  "mathAccessibility": {
+    "engine": "Local Temml 0.14.1 + SRE 4.1.5 (ClearSpeak en)",
+    "htmlFormulasRendered": 89,
+    "uniqueLatexExpressions": 61,
+    "pdfFormulaAfAttached": 89,
+    "pdfUaFinalization": {
+      "wrappedContentStreams": 6,
+      "cmapEntriesFixed": 0,
+      "metadataAdded": true,
+      "linkContentsAdded": 5,
+      "listItemsNormalized": 0,
+      "listNumberingAdded": 0,
+      "figureWrappersNormalized": 0,
+      "captionContainersNormalized": 0,
+      "middleCaptionsReordered": 1,
+      "tableBorderMcidsArtifacted": 1,
+      "transparentDocLeavesPromoted": 17,
+      "mathMlAfAttached": 89,
+      "pdf2NamespaceAdded": true,
+      "structDestinationsConverted": 22,
+      "pdfuaIdentifierClaimed": true,
+      "pdfuaPart": 2,
+      "acroFormOverlay": {
+        "enabled": false,
+        "widgetCount": 0,
+        "radioGroupCount": 0,
+        "skippedCount": 0,
+        "truncated": false,
+        "duplicateSentinelsRemoved": 0
+      }
+    }
+  },
+  "structure": {
+    "sections": 5,
+    "tables": 1,
+    "figures": 1
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

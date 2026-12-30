@@ -14,16 +14,16 @@ describe('Molecule Lab canvas alternatives', () => {
   });
 
   it('names the 3D molecular model and describes its complete camera alternatives', () => {
-    expect(source).toContain('"aria-label": "3D molecular model of "');
+    expect(source).toContain('a11y_3d_model_aria');
     expect(source).toContain('role: "img"');
     expect(source).toContain('Camera controls follow with front, side, top, zoom, and reset options.');
     expect(source).not.toContain("outline: 'none'");
   });
 
   it('describes the Bohr model with element, nucleus, and electron data', () => {
-    expect(source).toContain('"aria-label": "Bohr model of "');
-    expect(source).toContain('" protons and approximately "');
-    expect(source).toContain('getElectronConfig(d.selectedElement.n)');
+    expect(source).toContain('a11y_bohr_model_aria');
+    expect(source).toContain(' protons and approximately ');
+    expect(source).toContain('getElectronConfig(selectedElementRecord.n)');
   });
 
   it('keeps the source and deploy copies identical', () => {

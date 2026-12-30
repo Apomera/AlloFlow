@@ -39,7 +39,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-spacecolony-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-spacecolony-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"spaceColony\"] [style]:is([style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(255, 204, 135)\"],[style*=\"background-color: rgb(255, 204, 135)\"],[style*=\"background: rgb(255, 242, 189)\"],[style*=\"background-color: rgb(255, 242, 189)\"],[style*=\"background: rgb(254, 243, 199)\"],[style*=\"background-color: rgb(254, 243, 199)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(255, 247, 237)\"],[style*=\"background-color: rgb(255, 247, 237)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(245, 158, 11)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] [style]:is([style^=\"color: rgb(139, 92, 246)\"],[style*=\"; color: rgb(139, 92, 246)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(2, 6, 23)\"],[style*=\"; color: rgb(2, 6, 23)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"],[style^=\"color: rgb(113, 113, 122)\"],[style*=\"; color: rgb(113, 113, 122)\"],[style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(83, 112, 131)\"],[style*=\"; color: rgb(83, 112, 131)\"],[style^=\"color: rgb(100, 116, 139)\"],[style*=\"; color: rgb(100, 116, 139)\"],[style^=\"color: rgb(6, 95, 70)\"],[style*=\"; color: rgb(6, 95, 70)\"],[style^=\"color: rgb(99, 102, 241)\"],[style*=\"; color: rgb(99, 102, 241)\"],[style^=\"color: rgb(79, 70, 232)\"],[style*=\"; color: rgb(79, 70, 232)\"],[style^=\"color: rgb(30, 41, 59)\"],[style*=\"; color: rgb(30, 41, 59)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(139, 92, 246)\"],[style*=\"; color: rgb(139, 92, 246)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(2, 6, 23)\"],[style*=\"; color: rgb(2, 6, 23)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"],[style^=\"color: rgb(113, 113, 122)\"],[style*=\"; color: rgb(113, 113, 122)\"],[style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(83, 112, 131)\"],[style*=\"; color: rgb(83, 112, 131)\"],[style^=\"color: rgb(100, 116, 139)\"],[style*=\"; color: rgb(100, 116, 139)\"],[style^=\"color: rgb(6, 95, 70)\"],[style*=\"; color: rgb(6, 95, 70)\"],[style^=\"color: rgb(99, 102, 241)\"],[style*=\"; color: rgb(99, 102, 241)\"],[style^=\"color: rgb(79, 70, 232)\"],[style*=\"; color: rgb(79, 70, 232)\"],[style^=\"color: rgb(30, 41, 59)\"],[style*=\"; color: rgb(30, 41, 59)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(255, 204, 135)\"],[style*=\"background-color: rgb(255, 204, 135)\"],[style*=\"background: rgb(255, 242, 189)\"],[style*=\"background-color: rgb(255, 242, 189)\"],[style*=\"background: rgb(254, 243, 199)\"],[style*=\"background-color: rgb(254, 243, 199)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(255, 247, 237)\"],[style*=\"background-color: rgb(255, 247, 237)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(6, 182, 212)\"],[style*=\"background-color: rgb(6, 182, 212)\"],[style*=\"background: rgb(239, 68, 68)\"],[style*=\"background-color: rgb(239, 68, 68)\"],[style*=\"background: rgb(148, 163, 184)\"],[style*=\"background-color: rgb(148, 163, 184)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] button[data-spacecolony-launch]:not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] .sc-workbench-hero{background:#000!important;border-color:#fff!important;box-shadow:none!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] .sc-subject-pill,.theme-contrast [data-stem-tool-shell=\"spaceColony\"] .sc-telemetry-pill{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] .sc-loop-strip{background:#000!important;border-color:#00ffff!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"spaceColony\"] [style]:is([style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(255, 204, 135)\"],[style*=\"background-color: rgb(255, 204, 135)\"],[style*=\"background: rgb(255, 242, 189)\"],[style*=\"background-color: rgb(255, 242, 189)\"],[style*=\"background: rgb(254, 243, 199)\"],[style*=\"background-color: rgb(254, 243, 199)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(255, 247, 237)\"],[style*=\"background-color: rgb(255, 247, 237)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(245, 158, 11)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] [style]:is([style^=\"color: rgb(139, 92, 246)\"],[style*=\"; color: rgb(139, 92, 246)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(2, 6, 23)\"],[style*=\"; color: rgb(2, 6, 23)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"],[style^=\"color: rgb(113, 113, 122)\"],[style*=\"; color: rgb(113, 113, 122)\"],[style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(83, 112, 131)\"],[style*=\"; color: rgb(83, 112, 131)\"],[style^=\"color: rgb(100, 116, 139)\"],[style*=\"; color: rgb(100, 116, 139)\"],[style^=\"color: rgb(6, 95, 70)\"],[style*=\"; color: rgb(6, 95, 70)\"],[style^=\"color: rgb(99, 102, 241)\"],[style*=\"; color: rgb(99, 102, 241)\"],[style^=\"color: rgb(79, 70, 232)\"],[style*=\"; color: rgb(79, 70, 232)\"],[style^=\"color: rgb(30, 41, 59)\"],[style*=\"; color: rgb(30, 41, 59)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(139, 92, 246)\"],[style*=\"; color: rgb(139, 92, 246)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(2, 6, 23)\"],[style*=\"; color: rgb(2, 6, 23)\"],[style^=\"color: rgb(51, 65, 85)\"],[style*=\"; color: rgb(51, 65, 85)\"],[style^=\"color: rgb(113, 113, 122)\"],[style*=\"; color: rgb(113, 113, 122)\"],[style^=\"color: rgb(220, 38, 38)\"],[style*=\"; color: rgb(220, 38, 38)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(83, 112, 131)\"],[style*=\"; color: rgb(83, 112, 131)\"],[style^=\"color: rgb(100, 116, 139)\"],[style*=\"; color: rgb(100, 116, 139)\"],[style^=\"color: rgb(6, 95, 70)\"],[style*=\"; color: rgb(6, 95, 70)\"],[style^=\"color: rgb(99, 102, 241)\"],[style*=\"; color: rgb(99, 102, 241)\"],[style^=\"color: rgb(79, 70, 232)\"],[style*=\"; color: rgb(79, 70, 232)\"],[style^=\"color: rgb(30, 41, 59)\"],[style*=\"; color: rgb(30, 41, 59)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(255, 204, 135)\"],[style*=\"background-color: rgb(255, 204, 135)\"],[style*=\"background: rgb(255, 242, 189)\"],[style*=\"background-color: rgb(255, 242, 189)\"],[style*=\"background: rgb(254, 243, 199)\"],[style*=\"background-color: rgb(254, 243, 199)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"],[style*=\"background: rgb(255, 247, 237)\"],[style*=\"background-color: rgb(255, 247, 237)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(6, 182, 212)\"],[style*=\"background-color: rgb(6, 182, 212)\"],[style*=\"background: rgb(239, 68, 68)\"],[style*=\"background-color: rgb(239, 68, 68)\"],[style*=\"background: rgb(148, 163, 184)\"],[style*=\"background-color: rgb(148, 163, 184)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] button[data-spacecolony-launch]:not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] .sc-workbench-hero{background:#000!important;border-color:#fff!important;box-shadow:none!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] .sc-subject-pill,.theme-contrast [data-stem-tool-shell=\"spaceColony\"] .sc-telemetry-pill{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"spaceColony\"] .sc-loop-strip{background:#000!important;border-color:#00ffff!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -48,6 +48,38 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var st = document.createElement('style');
     st.id = 'allo-stem-motion-reduce-css';
     st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
+    document.head.appendChild(st);
+  })();
+  // WCAG 2.2 AA Windows High Contrast / forced-colors parity
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-spacecolony-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-spacecolony-forced-colors-css';
+    st.textContent = [
+      '[data-spacecolony-root] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }',
+      '@media (forced-colors: active) {',
+      '  [data-spacecolony-root], [data-spacecolony-root] :is(section, article, details, .sc-workbench-hero, .sc-subject-pill, .sc-telemetry-pill, .sc-loop-strip) { background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; box-shadow: none !important; forced-color-adjust: auto !important; }',
+      '  [data-spacecolony-root] :is(button, a, input, select, textarea, summary) { border: 1px solid ButtonText !important; color: ButtonText !important; }',
+      '  [data-spacecolony-root] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }',
+      '  [data-spacecolony-root] :is(button[aria-pressed="true"], [role="tab"][aria-selected="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; forced-color-adjust: none !important; }',
+      '  [data-spacecolony-root] * { animation: none !important; transition: none !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
+  // ── Native Light / Dark / High-Contrast Theme Integration (AlloStemTheme + --allo-stem-*) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-spacecolony-theme-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-spacecolony-theme-css';
+    st.textContent = [
+      '[data-spacecolony-root]{--sc-surface:var(--allo-stem-surface,#0f172a);--sc-card:var(--allo-stem-card,#1e293b);--sc-border:var(--allo-stem-border,#334155);--sc-ink:var(--allo-stem-ink,#e2e8f0);--sc-muted:var(--allo-stem-muted,#94a3b8);}',
+      '[data-spacecolony-root][data-spacecolony-theme="dark"],[data-stem-theme="dark"] [data-spacecolony-root]{background:linear-gradient(180deg,var(--allo-stem-surface,#0f172a) 0%,#161c3d 100%)!important;border-color:var(--allo-stem-border,#334155)!important;color:var(--allo-stem-ink,#e2e8f0);color-scheme:dark;}',
+      '[data-spacecolony-root][data-spacecolony-theme="light"],[data-stem-theme="light"] [data-spacecolony-root]{border-color:var(--allo-stem-border,#475569);box-shadow:0 12px 32px rgba(15,23,42,0.16);}',
+      '[data-spacecolony-root][data-spacecolony-theme="contrast"],[data-stem-theme="contrast"] [data-spacecolony-root],.theme-contrast [data-spacecolony-root]{background:#000000!important;background-image:none!important;border:2px solid #fbbf24!important;color:#ffffff!important;color-scheme:dark;}',
+      '[data-spacecolony-root][data-spacecolony-theme="contrast"] :is(section,aside,article,details,fieldset),.theme-contrast [data-spacecolony-root] :is(section,aside,article,details,fieldset){background-color:#000000!important;background-image:none!important;border-color:#fbbf24!important;color:#ffffff!important;}'
+    ].join('');
     document.head.appendChild(st);
   })();
 
@@ -1492,7 +1524,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var button={minHeight:44,padding:'8px 12px',border:'1px solid #537083',borderRadius:8,background:'#13283c',color:'#e2e8f0',fontSize:12,fontWeight:700,cursor:'pointer'};
     return h('section',{'data-colony-3d':'true','aria-label':t('stem.spacecolony.terraforming_engineering_observatory','Terraforming engineering observatory'),style:{background:'#0c1c2b',borderTop:'1px solid #355067',borderBottom:'1px solid #355067'}},
       h('div',{style:{position:'relative'}},
-        h('canvas',{ref:canvasRef,'data-colony-3d-canvas':'true',role:'img','data-a11y-static':'true','aria-describedby':'colony3d-desc','aria-label':'3D colony. Installed systems: '+(snapshot.installed.join(', ')||'central habitat only')+'. Scenario restoration '+snapshot.progress+' percent.'+(alarmKey?' Alarm: '+alarmKey.split(',').join(' and ')+' reserve empty.':'')+(offlineNames.length?' Switched off last sol for lack of power: '+offlineNames.join(', ')+'.':''),style:{display:status==='unavailable'?'none':'block',width:'100%',height:'clamp(300px,45vw,470px)'}}),h('p',{id:'colony3d-desc',className:'sr-only'},'This view is a picture of the colony. Use the Overview, Habitat close-up and Engineering close-up buttons below it to change the camera, and the rotate buttons to turn it. The 2D system diagram below carries the same information as text.'),
+        h('canvas',{ref:canvasRef,'data-colony-3d-canvas':'true',role:'img','data-a11y-static':'true','aria-describedby':'colony3d-desc','aria-label':t('stem.spacecolony.colony_3d_aria','3D colony. Installed systems: {systems}. Scenario restoration {progress} percent.').replace('{systems}',snapshot.installed.join(', ')||t('stem.spacecolony.central_habitat_only','central habitat only')).replace('{progress}',String(snapshot.progress))+(alarmKey?' '+t('stem.spacecolony.colony_alarm_reserve_empty','Alarm: {alarms} reserve empty.').replace('{alarms}',alarmKey.split(',').join(' '+t('stem.spacecolony.and_conjunction','and')+' ')):'')+(offlineNames.length?' '+t('stem.spacecolony.colony_offline_power','Switched off last sol for lack of power: {names}.').replace('{names}',offlineNames.join(', ')):''),style:{display:status==='unavailable'?'none':'block',width:'100%',height:'clamp(300px,45vw,470px)'}}),h('p',{id:'colony3d-desc',className:'sr-only'},'This view is a picture of the colony. Use the Overview, Habitat close-up and Engineering close-up buttons below it to change the camera, and the rotate buttons to turn it. The 2D system diagram below carries the same information as text.'),
         status!=='ready'&&h('p',{role:'status',style:{padding:20,color:'#e2e8f0'}},status==='loading'?'Preparing 3D habitat…':'3D is unavailable. Open the 2D system diagram below; planning and turn controls still work.'),
         status==='ready'&&h('div',{style:{position:'absolute',left:12,top:12,right:12,maxWidth:'max-content',padding:'7px 10px',border:'1px solid '+(alarmKey?'#f87171':'#547184'),borderRadius:8,background:'rgba(7,20,34,0.9)',color:'#d7f4ff',fontSize:12,pointerEvents:'none'}},'SOL '+snapshot.turn+' · '+(props.phase||'MISSION PREVIEW').toUpperCase()+' · Restoration '+snapshot.progress+'%',alarmKey&&h('span',{style:{display:'block',color:'#fecaca',fontWeight:800}},'⚠ '+alarmKey.split(',').map(function(k){return k==='energy'?'POWER':k.toUpperCase();}).join(' + ')+' EMPTY'),offlineNames.length>0&&h('span',{'data-colony-3d-offline':offlineNames.length,style:{display:'block',color:'#fde68a',fontWeight:800}},'⚡ OFF LAST SOL (NO POWER): '+offlineNames.join(', ').toUpperCase())),
         status==='ready'&&!props.playing&&h('div',{style:{position:'absolute',left:12,bottom:12,right:12,maxWidth:'max-content',padding:'6px 10px',border:'1px solid #547184',borderRadius:8,background:'rgba(7,20,34,0.9)',color:'#d7f4ff',fontSize:12,pointerEvents:'none'}},'Each empty pad is a system you can build. It appears here once it is built.')),
@@ -1529,12 +1561,35 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // empty afterwards does not start the browser voice; utter = this tool's own browser utterance.
   var colonySpeech = { gen: 0, utter: null };
 
+  function _scEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _SpaceColonyPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-spacecolony-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      className: 'px-3 py-1.5 rounded-full font-bold text-xs text-cyan-100 bg-slate-900 border border-cyan-400/60 hover:bg-cyan-950 transition-colors',
+      style: { minHeight: 44 }
+    }, p.label);
+  }
+
   window.StemLab.registerTool('spaceColony', {
     icon: '\uD83C\uDFD5\uFE0F',
     label: 'Kepler Colony',
     desc: 'Lead the Centauri habitat mission: scout, model resource loops, and build an evidence-based colony.',
     color: 'indigo',
     category: 'strategy',
+    themeMode: 'native',
     questHooks: [
       { id: 'establish_colony', label: 'Establish a habitat colony', icon: '\uD83D\uDE80', check: function(d) { return !!d.colony; }, progress: function(d) { return d.colony ? 'Established!' : 'Not yet'; } },
       { id: 'survive_10_turns', label: 'Survive 10 turns', icon: '\uD83C\uDF1F', check: function(d) { return (d.colonyTurn || 0) >= 10; }, progress: function(d) { return (d.colonyTurn || 0) + '/10 turns'; } },
@@ -1572,6 +1627,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var ArrowLeft = ctx.icons.ArrowLeft;
       // honor the 2nd-arg English fallback (ctx.t is single-arg & ignores it; see dev-tools/check_i18n_fallback.cjs)
       var t = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
+      var _scThemeApi = (typeof window !== 'undefined' && window.AlloStemTheme) ? window.AlloStemTheme : null;
+      var _scIsContrast = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+      var _scIsDark = !_scIsContrast && !!(ctx && (ctx.isDark || ctx.theme === 'dark') || (!(ctx && ctx.theme) && _scThemeApi && typeof _scThemeApi.currentTheme === 'function' && _scThemeApi.currentTheme() === 'dark'));
+      var _scThemeMode = _scIsContrast ? 'contrast' : (_scIsDark ? 'dark' : 'light');
+      var _scPalette = (_scThemeApi && typeof _scThemeApi.palette === 'function') ? _scThemeApi.palette(_scThemeMode) : null;
 
           var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToolData)) ? labToolData : {};
           var upd = function (k, v) { setLabToolData(function (n) { var o = Object.assign({}, (n && typeof n === 'object' && !Array.isArray(n)) ? n : {}); o[k] = v; return o; }); };
@@ -2187,23 +2247,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Canvas Map Rendering (non-hook: using global ref to avoid conditional hook)
           if (!window._spaceColonyCanvasRef) window._spaceColonyCanvasRef = { current: null };
           var canvasRef = window._spaceColonyCanvasRef;
-          setTimeout(function () {
+          var _drawSpaceColonyMap = function () {
             if (!canvasRef.current || !mapData) return;
             var canvas = canvasRef.current;
-            // PL7 batch 3: HiDPI — multiply the dynamic offsetWidth by dpr
-            // for the internal pixel buffer; keep CSS dims at logical so
-            // layout doesn't shift. Then setTransform so existing draw
-            // code operates in CSS px without math changes.
-            var _scDpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
-            var w = canvas.offsetWidth || 600;
+            // HiDPI: clamped [1, 2.5] pixel ratio + setTransform + ResizeObserver
+            var _scDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+            var w = Math.max(1, canvas.offsetWidth || 600);
             var h = Math.min(560, w * 0.85);
             canvas.width = Math.round(w * _scDpr);
             canvas.height = Math.round(h * _scDpr);
+            if (canvas.setAttribute) canvas.setAttribute('data-hidpi-dpr', String(_scDpr));
             canvas.style.width = w + 'px';
             canvas.style.height = h + 'px';
             var ctx = canvas.getContext('2d');
             if (!ctx) return;
             if (typeof ctx.setTransform === 'function') ctx.setTransform(_scDpr, 0, 0, _scDpr, 0, 0);
+            else if (typeof ctx.scale === 'function') ctx.scale(_scDpr, _scDpr);
             var scReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
             var animPhase = scReduced ? 0 : (Date.now() / 1000) % (Math.PI * 2);
 
@@ -2621,6 +2680,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ctx.fillText('\uD83C\uDF0D ' + terraform + '%', 4, rbY + 28);
             ctx.fillText('\u2696\uFE0F ' + equity + '%', 54, rbY + 28);
             ctx.fillText('\uD83D\uDE42 ' + colonyHappiness + '%', 104, rbY + 28);
+          };
+          setTimeout(function () {
+            _drawSpaceColonyMap();
+            var cv = canvasRef.current;
+            if (cv) {
+              cv._scDrawLatest = _drawSpaceColonyMap;
+              if (!cv._scMapRO && typeof ResizeObserver === 'function') {
+                var mapRo = new ResizeObserver(function () {
+                  if (!cv.isConnected) { try { mapRo.disconnect(); } catch (_) {} cv._scMapRO = null; return; }
+                  if (typeof cv._scDrawLatest === 'function') cv._scDrawLatest();
+                });
+                cv._scMapRO = mapRo;
+                try { mapRo.observe(cv.parentElement || cv); } catch (_) {}
+              }
+            }
           }, 0);
 
           function handleMapClick(e) {
@@ -3085,7 +3159,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h(ColonyTerraformScene,{React:React,alarm:liveAlarms,offline:lastOffline.map(buildingName),turn:turn,progress:terraform,buildings:buildings,efficiency:sceneEff,phase:turnPhase,playing:!!colony,onTurn:function(){var target=document.querySelector('[data-colony-turn-controls]');if(target){target.focus();target.scrollIntoView({block:'start',behavior:'instant'});}},onBuild:function(){upd('showBuild',true);setTimeout(function(){var target=document.getElementById('spacecolony-construction');if(target){target.focus();target.scrollIntoView({block:'start',behavior:'instant'});}},0);}, t: t}),
               h('details',{style:{padding:12}},h('summary',{style:{minHeight:44,cursor:'pointer',color:'#a5f3fc',fontSize:13,fontWeight:700}},t('stem.spacecolony.two_d_system_diagram','2D system diagram')),
               h('div',{className:'sc-diag-wrap'},
-              h('svg',{viewBox:'0 0 780 310',role:'img','aria-label':'Habitat systems: '+loops.map(function(loop){return loop.name+' '+(buildings.indexOf(loop.building)>=0?'online':'planned');}).join(', ')+'. '+diagSummary+'.',style:{display:'block',width:'100%',borderRadius:12,border:'1px solid #2b546b',background:'#071224'}},
+              h('svg',{viewBox:'0 0 780 310',role:'img','aria-label':t('stem.spacecolony.habitat_systems_aria','Habitat systems: {systems}. {summary}.').replace('{systems}',loops.map(function(loop){return loop.name+' '+(buildings.indexOf(loop.building)>=0?t('stem.spacecolony.status_online','online'):t('stem.spacecolony.status_planned','planned'));}).join(', ')).replace('{summary}',diagSummary),style:{display:'block',width:'100%',borderRadius:12,border:'1px solid #2b546b',background:'#071224'}},
                 h('defs',null,
                   h('linearGradient',{id:'sc-twilight',x1:'0%',y1:'0%',x2:'0%',y2:'100%'},
                     h('stop',{offset:'0%',stopColor:'#061024'}),
@@ -3203,7 +3277,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     picked && h('div', { 'data-colony-water-model': 'true', style: { marginTop: 8 } },
                       h('p', { style: { fontSize: 13, lineHeight: 1.5, margin: '0 0 6px', color: '#e2e8f0' } }, 'Model check for ' + crewN + ' people over one year: at 93% you ship ' + fmt(at93.waterShipL) + ' L. At 98% you ship ' + fmt(at98.waterShipL) + ' L, which is ' + Math.round(colonyWaterShipRatio(93, 98) * 100) + '% as much.'),
                       h('label', { htmlFor: 'colony-water-recovery', style: { display: 'block', fontSize: 13, fontWeight: 700, color: '#a5f3fc' } }, 'Try it: water recovery ' + rec + '%'),
-                      h('input', { id: 'colony-water-recovery', type: 'range', min: 0, max: 100, step: 1, value: rec, 'aria-valuetext': rec + ' percent recovered, ' + fmt(yr.waterShipL) + ' liters shipped per year', onChange: function (e) { upd('colonyWaterRecovery', parseInt(e.target.value, 10)); }, style: { width: '100%', minHeight: 44 } }),
+                      h('input', { id: 'colony-water-recovery', type: 'range', min: 0, max: 100, step: 1, value: rec, 'aria-valuetext': t('stem.spacecolony.water_recovery_valuetext', '{pct} percent recovered, {shipped} liters shipped per year').replace('{pct}', String(rec)).replace('{shipped}', fmt(yr.waterShipL)), onChange: function (e) { upd('colonyWaterRecovery', parseInt(e.target.value, 10)); }, style: { width: '100%', minHeight: 44 } }),
                       h('div', { 'aria-hidden': 'true', style: { height: 14, borderRadius: 7, background: '#123047', overflow: 'hidden' } }, h('div', { style: { height: '100%', width: (yr.waterUseL > 0 ? Math.max(0.5, yr.waterShipL / yr.waterUseL * 100) : 0) + '%', background: '#f59e0b' } })),
                       h('p', { style: { fontSize: 13, margin: '6px 0 0', color: '#e2e8f0' } }, 'Shipped each year: ' + fmt(yr.waterShipL) + ' L out of ' + fmt(yr.waterUseL) + ' L used. Recovered: ' + fmt(yr.waterRecoveredL) + ' L.')),
                     h('p', { style: { fontSize: 12, margin: '8px 0 0', color: '#cbd5e1' } }, 'Sources: ', COLONY_CREW_SOURCES.map(function (src, i) { return h('span', { key: src.url }, i ? ' · ' : '', h('a', { href: src.url, target: '_blank', rel: 'noopener noreferrer', style: { color: '#7dd3fc', textDecoration: 'underline' } }, src.name)); }))
@@ -3242,7 +3316,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             React.createElement('circle', { cx: 31, cy: 11, r: 2.8, fill: '#fde68a' }),
             React.createElement('circle', { cx: 11, cy: 12, r: 1.3, fill: '#e0f2fe' })
           );
-          return React.createElement('div', { className: 'bg-gradient-to-b from-slate-900 to-indigo-950 rounded-2xl p-4 md:p-6 border border-slate-700 overflow-hidden', 'data-spacecolony-root': 'true', tabIndex: -1, style: {width:'100%',minWidth:0,boxSizing:'border-box',alignSelf:'flex-start',flex:'0 0 auto'} },
+          return React.createElement('div', { className: 'bg-gradient-to-b from-slate-900 to-indigo-950 rounded-2xl p-4 md:p-6 border border-slate-700 overflow-hidden', 'data-spacecolony-root': 'true', 'data-spacecolony-theme': _scThemeMode, tabIndex: -1, style: { width: '100%', minWidth: 0, boxSizing: 'border-box', alignSelf: 'flex-start', flex: '0 0 auto', borderColor: _scIsContrast ? '#fbbf24' : ('var(--allo-stem-border, ' + ((_scPalette && _scPalette.border) || '#334155') + ')'), color: _scIsContrast ? '#ffffff' : 'var(--allo-stem-ink, #e2e8f0)' } },
             React.createElement('div', { className: 'sc-workbench-hero flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5 p-3.5 rounded-2xl border border-cyan-500/30', style: { background: 'linear-gradient(135deg, rgba(15,23,42,0.92), rgba(14,42,68,0.88))', boxShadow: '0 8px 24px rgba(2,6,23,0.35)' } },
               React.createElement('div', { className: 'flex items-center gap-3 min-w-0 flex-wrap' },
                 React.createElement('button', { type: 'button', onClick: function () { upd('selectedTool', null); }, 'aria-label': t('stem.spacecolony.back_to_colony_overview', 'Back to colony overview'), title: t('stem.spacecolony.back', 'Back'), className: 'transition-colors motion-reduce:transition-none grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-slate-600 bg-slate-800 text-slate-200 hover:border-indigo-400 hover:text-white text-lg' }, '\u2190'),
@@ -3282,7 +3356,63 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 React.createElement('span', { className: 'text-xs text-cyan-300' }, (seasonDefs[seasonCycle.index] || {}).icon + ' ' + (seasonDefs[seasonCycle.index] || {}).name + ' (' + seasonCycle.turnsLeft + 't)'),
                 turnPhase === 'day' && React.createElement('span', { className: 'flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold', style: { background: 'linear-gradient(135deg, #4f46e5, #7c3aed)', color: '#e0e7ff', animation: 'kp-glow 2s infinite' } }, '\u26A1 ' + actionPoints + '/' + maxAP + ' AP'),
                 turnPhase && React.createElement('span', { className: 'px-1.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider', style: { background: turnPhase === 'dawn' ? '#f59e0b30' : turnPhase === 'dusk' ? '#6366f130' : '#22c55e30', color: turnPhase === 'dawn' ? '#fbbf24' : turnPhase === 'dusk' ? '#818cf8' : '#4ade80' } }, turnPhase === 'dawn' ? '\u2600\uFE0F Dawn' : turnPhase === 'day' ? '\u2600 Day' : '\uD83C\uDF19 Dusk')
-              )
+              ),
+              React.createElement(_SpaceColonyPrintSheetBtn, {
+                React: React,
+                label: t('stem.spacecolony.print_sheet_btn', '\uD83D\uDDA8\uFE0F Lab Sheet'),
+                ariaLabel: t('stem.spacecolony.print_sheet_aria', 'Download printable Kepler Colony habitat lab sheet (.html)'),
+                onExport: function () {
+                  var rows = [
+                    ['Habitat World', String(colonyWorldName || 'Centauri Haven (fictional)')],
+                    ['Mission Phase & Sol', String(colonyPhase || 'setup') + ' \u00B7 Turn ' + String(turn) + ' (' + String(currentEra && currentEra.name || 'Survival') + ')'],
+                    ['Resource Reserves', 'Food ' + resources.food + ' \u00B7 Energy ' + resources.energy + ' \u00B7 Water ' + resources.water + ' \u00B7 Materials ' + resources.materials + ' \u00B7 Science ' + resources.science],
+                    ['Structures & Settlers', buildings.length + ' structure(s) \u00B7 ' + settlers.length + ' settler(s)'],
+                    ['Terraform Progress', Math.round(terraform) + '%'],
+                    ['Science Challenge Record', String(stats.correct || 0) + ' correct / ' + String(stats.questionsAnswered || 0) + ' answered']
+                  ];
+                  var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+                    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                    + '<meta name="referrer" content="no-referrer">\n'
+                    + '<title>Kepler Colony \u2014 Printable Lab Sheet</title>\n<style>'
+                    + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'
+                    + '.sheet{max-width:820px;margin:0 auto}.hdr{border-bottom:3px solid #4f46e5;padding-bottom:12px;margin-bottom:16px}'
+                    + '.badge{display:inline-block;font-size:12px;font-weight:700;background:#eef2ff;color:#3730a3;border:1px solid #a5b4fc;padding:2px 8px;border-radius:999px}'
+                    + '.pii{margin-top:10px;font-size:13px;color:#334155}table{width:100%;border-collapse:collapse;margin:14px 0}'
+                    + 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f8fafc;width:36%}'
+                    + '.prompt{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}.line{border-bottom:1px solid #94a3b8;height:24px}'
+                    + ':focus-visible{outline:3px solid #4f46e5;outline-offset:2px}'
+                    + '@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}'
+                    + '@media (forced-colors: active){body,.badge,th,td,.prompt{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+                    + '@media print{body{padding:0}.sheet{max-width:none}}'
+                    + '</style>\n</head>\n<body><main class="sheet">\n'
+                    + '<header class="hdr"><span class="badge">Zero-PII Offline Printable Lab Sheet</span>'
+                    + '<h1>Kepler Colony \u2014 Printable Lab Sheet</h1>'
+                    + '<p class="pii">Student: ________________________ &nbsp; Name: ________________________ &nbsp; Date: ____________ &nbsp; Class: ________</p></header>\n'
+                    + '<section><h2>Habitat Systems Telemetry</h2><table><tbody>'
+                    + rows.map(function (r) { return '<tr><th scope="row">' + _scEscHtml(r[0]) + '</th><td>' + _scEscHtml(r[1]) + '</td></tr>'; }).join('')
+                    + '</tbody></table></section>\n'
+                    + '<section><h2>Closed-Loop Systems Reflection</h2>'
+                    + '<div class="prompt"><strong>1. Resource Bottleneck Analysis:</strong> Which life-support loop (food, energy, water, or materials) is tightest on Turn ' + _scEscHtml(String(turn)) + ', and what structure addresses it?<div class="line"></div><div class="line"></div></div>'
+                    + '<div class="prompt"><strong>2. Tradeoff &amp; Evidence:</strong> Explain one engineering tradeoff you weighed between expansion and habitat stability.<div class="line"></div><div class="line"></div></div>'
+                    + '<div class="prompt"><strong>3. Forecast Check:</strong> Predict how your reserves will change over the next 3 turns if a dust storm or seasonal shift occurs.<div class="line"></div><div class="line"></div></div>'
+                    + '</section>\n</main></body>\n</html>\n';
+                  try {
+                    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                      var url = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'alloflow-spacecolony-lab-sheet.html';
+                      a.rel = 'noopener noreferrer';
+                      if (document.body) document.body.appendChild(a);
+                      a.click();
+                      if (a.parentNode) a.parentNode.removeChild(a);
+                      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                      if (typeof ctx.announceToSR === 'function') ctx.announceToSR(t('stem.spacecolony.print_sheet_sr', 'Downloaded printable Kepler Colony lab sheet.'));
+                    }
+                  } catch (_) {}
+                }
+              })
             ),
             renderHabitatCommand(),
             // SETUP
@@ -3543,40 +3673,43 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   React.createElement('div', { className: 'text-sm font-black text-indigo-200' }, firstSolComplete + '/' + firstSolMilestones.length + ' complete')
                 ),
-                React.createElement('div', { className: 'mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4' }, firstSolMilestones.map(function (milestone, milestoneIndex) {
-                  var isCurrent = !milestone.complete && firstSolMilestones.slice(0, milestoneIndex).every(function (earlier) { return earlier.complete; });
-                  return React.createElement('div', {
-                    key: milestone.label,
-                    className: 'rounded-xl border p-3',
-                    style: { borderColor: milestone.complete ? '#10b98166' : isCurrent ? missionProfile.accent : '#334155', background: milestone.complete ? '#064e3b55' : isCurrent ? missionProfile.accent + '12' : '#0f172a' }
-                  },
-                    React.createElement('div', { className: 'flex items-center justify-between gap-2' },
-                      React.createElement('span', { className: 'text-xs font-black ' + (milestone.complete ? 'text-emerald-300' : 'text-white') }, milestone.label),
-                      React.createElement('span', { className: 'text-sm', 'aria-hidden': 'true' }, milestone.complete ? '\u2713' : isCurrent ? '\u25CF' : '\u25CB')
-                    ),
-                    React.createElement('div', { className: 'mt-1 text-xs text-slate-300' }, milestone.detail)
-                  );
-                })),
-                React.createElement('div', { className: 'mt-3 grid gap-3 lg:grid-cols-[1fr_auto]' },
-                  React.createElement('div', { className: 'rounded-xl border border-slate-700 bg-black/20 p-3' },
-                    React.createElement('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-                      React.createElement('div', null,
-                        React.createElement('div', { className: 'text-xs font-black uppercase tracking-wider text-cyan-300' }, 'Prediction before weather + fate'),
-                        React.createElement('div', { className: 'text-xs text-slate-300 mt-0.5' }, 'Structures + doctrine - crew consumption')
+                React.createElement('details', { 'data-spacecolony-milestones': 'true', className: 'mt-3' },
+                  React.createElement('summary', { className: 'cursor-pointer select-none text-xs font-black uppercase tracking-wider text-indigo-200 py-1' }, 'Flight plan milestones (' + firstSolComplete + '/' + firstSolMilestones.length + ')'),
+                  React.createElement('div', { className: 'mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4' }, firstSolMilestones.map(function (milestone, milestoneIndex) {
+                    var isCurrent = !milestone.complete && firstSolMilestones.slice(0, milestoneIndex).every(function (earlier) { return earlier.complete; });
+                    return React.createElement('div', {
+                      key: milestone.label,
+                      className: 'rounded-xl border p-3',
+                      style: { borderColor: milestone.complete ? '#10b98166' : isCurrent ? missionProfile.accent : '#334155', background: milestone.complete ? '#064e3b55' : isCurrent ? missionProfile.accent + '12' : '#0f172a' }
+                    },
+                      React.createElement('div', { className: 'flex items-center justify-between gap-2' },
+                        React.createElement('span', { className: 'text-xs font-black ' + (milestone.complete ? 'text-emerald-300' : 'text-white') }, milestone.label),
+                        React.createElement('span', { className: 'text-sm', 'aria-hidden': 'true' }, milestone.complete ? '\u2713' : isCurrent ? '\u25CF' : '\u25CB')
                       ),
-                      forecastRisk.length > 0 && React.createElement('span', { className: 'rounded-full border border-rose-500/40 bg-rose-950/60 px-2 py-1 text-xs font-black text-rose-200' }, '\u26A0 ' + forecastRisk.join(' + ') + ' at risk')
+                      React.createElement('div', { className: 'mt-1 text-xs text-slate-300' }, milestone.detail)
+                    );
+                  }))
+                ),
+                React.createElement('div', { className: 'mt-3 grid gap-3 lg:grid-cols-[1fr_auto]' },
+                  React.createElement('details', { 'data-spacecolony-forecast': 'true', className: 'rounded-xl border border-slate-700 bg-black/20 p-3' },
+                    React.createElement('summary', { className: 'cursor-pointer select-none text-xs font-black uppercase tracking-wider text-cyan-300' },
+                      'Prediction before weather + fate',
+                      forecastRisk.length > 0 && React.createElement('span', { className: 'ml-2 rounded-full border border-rose-500/40 bg-rose-950/60 px-2 py-0.5 text-xs font-black text-rose-200 normal-case' }, '\u26A0 ' + forecastRisk.join(' + ') + ' at risk')
                     ),
-                    React.createElement('div', { className: 'mt-2 grid grid-cols-5 gap-1' }, [
-                      ['\uD83C\uDF3E', 'Food', '#4ade80'], ['\u26A1', 'Energy', '#facc15'], ['\uD83D\uDCA7', 'Water', '#38bdf8'], ['\uD83E\uDEA8', 'Mats', '#cbd5e1'], ['\uD83D\uDD2C', 'Sci', '#c084fc']
-                    ].map(function (forecastMetric) {
-                      var forecastKey = forecastMetric[1] === 'Mats' ? 'materials' : forecastMetric[1] === 'Sci' ? 'science' : forecastMetric[1].toLowerCase();
-                      var forecastValue = baselineForecast[forecastKey];
-                      return React.createElement('div', { key: forecastKey, className: 'rounded-lg bg-slate-900 p-2 text-center' },
-                        React.createElement('div', { className: 'text-sm', 'aria-hidden': 'true' }, forecastMetric[0]),
-                        React.createElement('div', { className: 'text-xs font-black', style: { color: forecastValue < 0 ? '#fb7185' : forecastMetric[2] } }, (forecastValue >= 0 ? '+' : '') + forecastValue),
-                        React.createElement('div', { className: 'text-[0.5625rem] text-slate-300' }, forecastMetric[1])
-                      );
-                    }))
+                    React.createElement('div', { className: 'mt-2' },
+                      React.createElement('div', { className: 'text-xs text-slate-300' }, 'Structures + doctrine - crew consumption'),
+                      React.createElement('div', { className: 'mt-2 grid grid-cols-5 gap-1' }, [
+                        ['\uD83C\uDF3E', 'Food', '#4ade80'], ['\u26A1', 'Energy', '#facc15'], ['\uD83D\uDCA7', 'Water', '#38bdf8'], ['\uD83E\uDEA8', 'Mats', '#cbd5e1'], ['\uD83D\uDD2C', 'Sci', '#c084fc']
+                      ].map(function (forecastMetric) {
+                        var forecastKey = forecastMetric[1] === 'Mats' ? 'materials' : forecastMetric[1] === 'Sci' ? 'science' : forecastMetric[1].toLowerCase();
+                        var forecastValue = baselineForecast[forecastKey];
+                        return React.createElement('div', { key: forecastKey, className: 'rounded-lg bg-slate-900 p-2 text-center' },
+                          React.createElement('div', { className: 'text-sm', 'aria-hidden': 'true' }, forecastMetric[0]),
+                          React.createElement('div', { className: 'text-xs font-black', style: { color: forecastValue < 0 ? '#fb7185' : forecastMetric[2] } }, (forecastValue >= 0 ? '+' : '') + forecastValue),
+                          React.createElement('div', { className: 'text-[0.5625rem] text-slate-300' }, forecastMetric[1])
+                        );
+                      }))
+                    )
                   ),
                   React.createElement('div', { className: 'flex min-w-[15rem] items-center gap-3 rounded-xl border p-3', style: { borderColor: missionProfile.accent + '66', background: missionProfile.accent + '12' } },
                     React.createElement('span', { className: 'text-2xl', 'aria-hidden': 'true' }, guidedCommand.icon),
@@ -4001,13 +4134,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   (era!=='survival')&&React.createElement('button', { type: 'button', onClick: function() { upd('showWonders',!d.showWonders); }, className: 'flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all motion-reduce:transition-none hover:bg-amber-900/30 hover:scale-105 active:scale-[0.97]', style:{background:'#1e293b',border:'1px solid #b4540040'} }, React.createElement('span',{className:'text-lg'},'\uD83C\uDFDB\uFE0F'), React.createElement('span',{className:'text-xs font-bold text-amber-200'},t('stem.spacecolony.wonders', 'Wonders')), React.createElement('span',{className:'text-xs text-amber-500'},t('stem.spacecolony.free_3', 'Free')))
                 ),
                 React.createElement('div', { className: 'px-3 pb-2 flex gap-1.5 flex-wrap' },
-                  React.createElement('button', { type: 'button', onClick: function() { upd('showAchievements',!d.showAchievements); }, 'aria-label': 'Toggle achievements panel. ' + Object.keys(achievements).length + ' of ' + achievementDefs.length + ' achievements earned.', 'aria-pressed': d.showAchievements ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showAchievements ? { background: 'linear-gradient(135deg, #9f1239, #881337)', color: '#fecdd3', border: '1px solid #f43f5e', boxShadow: '0 0 8px rgba(244,63,94,0.3)' } : { background: '#1e293b', color: '#fb7185', border: '1px solid #f43f5e30' } }, '\uD83C\uDFC5 ' + Object.keys(achievements).length + '/' + achievementDefs.length),
-                  React.createElement('button', { type: 'button', onClick: function() { upd('showJournal',!d.showJournal); }, 'aria-label': 'Toggle science journal. ' + scienceJournal.length + ' entries.', 'aria-pressed': d.showJournal ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showJournal ? { background: 'linear-gradient(135deg, #166534, #14532d)', color: '#86efac', border: '1px solid #22c55e', boxShadow: '0 0 8px rgba(34,197,94,0.3)' } : { background: '#1e293b', color: '#4ade80', border: '1px solid #22c55e30' } }, '\uD83D\uDCD6 ' + scienceJournal.length),
-                  React.createElement('button', { type: 'button', onClick: function() { upd('showEvidenceBoard',!d.showEvidenceBoard); }, 'aria-label': 'Toggle evidence board. ' + fieldEvidence.length + ' observations.', 'aria-pressed': d.showEvidenceBoard ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showEvidenceBoard ? { background: 'linear-gradient(135deg, #7c2d12, #431407)', color: '#fed7aa', border: '1px solid #fb923c' } : { background: '#1e293b', color: '#fdba74', border: '1px solid #fb923c30' } }, '\uD83D\uDCCB Evidence ' + fieldEvidence.length),
-                  React.createElement('button', { type: 'button', onClick: function() { upd('showFounderForge',!d.showFounderForge); }, 'aria-label': 'Toggle Founder Forge. ' + activeArtifacts.length + ' active generated artifacts.', 'aria-pressed': d.showFounderForge ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showFounderForge ? { background: 'linear-gradient(135deg, #86198f, #4a044e)', color: '#f5d0fe', border: '1px solid #e879f9' } : { background: '#1e293b', color: '#f0abfc', border: '1px solid #e879f930' } }, '\uD83D\uDDFF Forge ' + activeArtifacts.length + '/3'),
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showAchievements',!d.showAchievements); }, 'aria-label': t('stem.spacecolony.a11y_toggle_achievements_aria', 'Toggle achievements panel. {earned} of {total} achievements earned.').replace('{earned}', Object.keys(achievements).length).replace('{total}', achievementDefs.length), 'aria-pressed': d.showAchievements ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showAchievements ? { background: 'linear-gradient(135deg, #9f1239, #881337)', color: '#fecdd3', border: '1px solid #f43f5e', boxShadow: '0 0 8px rgba(244,63,94,0.3)' } : { background: '#1e293b', color: '#fb7185', border: '1px solid #f43f5e30' } }, '\uD83C\uDFC5 ' + Object.keys(achievements).length + '/' + achievementDefs.length),
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showJournal',!d.showJournal); }, 'aria-label': t('stem.spacecolony.a11y_toggle_journal_aria', 'Toggle science journal. {count} entries.').replace('{count}', scienceJournal.length), 'aria-pressed': d.showJournal ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showJournal ? { background: 'linear-gradient(135deg, #166534, #14532d)', color: '#86efac', border: '1px solid #22c55e', boxShadow: '0 0 8px rgba(34,197,94,0.3)' } : { background: '#1e293b', color: '#4ade80', border: '1px solid #22c55e30' } }, '\uD83D\uDCD6 ' + scienceJournal.length),
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showEvidenceBoard',!d.showEvidenceBoard); }, 'aria-label': t('stem.spacecolony.a11y_toggle_evidence_aria', 'Toggle evidence board. {count} observations.').replace('{count}', fieldEvidence.length), 'aria-pressed': d.showEvidenceBoard ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showEvidenceBoard ? { background: 'linear-gradient(135deg, #7c2d12, #431407)', color: '#fed7aa', border: '1px solid #fb923c' } : { background: '#1e293b', color: '#fdba74', border: '1px solid #fb923c30' } }, '\uD83D\uDCCB Evidence ' + fieldEvidence.length),
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showFounderForge',!d.showFounderForge); }, 'aria-label': t('stem.spacecolony.a11y_toggle_forge_aria', 'Toggle Founder Forge. {count} active generated artifacts.').replace('{count}', activeArtifacts.length), 'aria-pressed': d.showFounderForge ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showFounderForge ? { background: 'linear-gradient(135deg, #86198f, #4a044e)', color: '#f5d0fe', border: '1px solid #e879f9' } : { background: '#1e293b', color: '#f0abfc', border: '1px solid #e879f930' } }, '\uD83D\uDDFF Forge ' + activeArtifacts.length + '/3'),
                   React.createElement('button', { type: 'button', onClick: function() { upd('showCouncil',!d.showCouncil); }, 'aria-label': t('stem.spacecolony.toggle_science_council','Toggle science council'), 'aria-pressed': d.showCouncil ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showCouncil ? { background: 'linear-gradient(135deg, #155e75, #312e81)', color: '#a5f3fc', border: '1px solid #22d3ee' } : { background: '#1e293b', color: '#67e8f9', border: '1px solid #22d3ee30' } }, '\uD83C\uDFDB\uFE0F Council'),
-                  React.createElement('button', { type: 'button', onClick: function() { upd('showDossier',!d.showDossier); }, 'aria-label': 'Toggle planetary dossier. ' + campaignClaimedCount + ' of ' + campaignMissionCount + ' findings claimed.', 'aria-pressed': d.showDossier ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showDossier ? { background: 'linear-gradient(135deg, #5b21b6, #312e81)', color: '#ddd6fe', border: '1px solid #a78bfa' } : { background: '#1e293b', color: '#c4b5fd', border: '1px solid #a78bfa30' } }, '\uD83D\uDCC2 Dossier ' + campaignClaimedCount + '/' + campaignMissionCount),
-                  React.createElement('button', { type: 'button', onClick: function() { upd('showRoverPanel',!d.showRoverPanel); }, 'aria-label': 'Toggle rover panel. ' + rovers.length + ' rovers available.', 'aria-pressed': d.showRoverPanel ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showRoverPanel ? { background: 'linear-gradient(135deg, #164e63, #155e75)', color: '#67e8f9', border: '1px solid #06b6d4', boxShadow: '0 0 8px rgba(6,182,212,0.3)' } : { background: '#1e293b', color: '#22d3ee', border: '1px solid #06b6d430' } }, '\uD83D\uDE99 ' + rovers.length + ' rovers')
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showDossier',!d.showDossier); }, 'aria-label': t('stem.spacecolony.a11y_toggle_dossier_aria', 'Toggle planetary dossier. {claimed} of {total} findings claimed.').replace('{claimed}', campaignClaimedCount).replace('{total}', campaignMissionCount), 'aria-pressed': d.showDossier ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showDossier ? { background: 'linear-gradient(135deg, #5b21b6, #312e81)', color: '#ddd6fe', border: '1px solid #a78bfa' } : { background: '#1e293b', color: '#c4b5fd', border: '1px solid #a78bfa30' } }, '\uD83D\uDCC2 Dossier ' + campaignClaimedCount + '/' + campaignMissionCount),
+                  React.createElement('button', { type: 'button', onClick: function() { upd('showRoverPanel',!d.showRoverPanel); }, 'aria-label': t('stem.spacecolony.a11y_toggle_rovers_aria', 'Toggle rover panel. {count} rovers available.').replace('{count}', rovers.length), 'aria-pressed': d.showRoverPanel ? 'true' : 'false', className: 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none hover:scale-105', style: d.showRoverPanel ? { background: 'linear-gradient(135deg, #164e63, #155e75)', color: '#67e8f9', border: '1px solid #06b6d4', boxShadow: '0 0 8px rgba(6,182,212,0.3)' } : { background: '#1e293b', color: '#22d3ee', border: '1px solid #06b6d430' } }, '\uD83D\uDE99 ' + rovers.length + ' rovers')
                 )
               ),
               // ══ DUSK PHASE OVERLAY ══
@@ -6151,7 +6284,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   rovers.map(function (rv3, ri) {
                     var rvDef3 = getRoverDef(rv3.type);
                     var isSelected = selectedRover === rv3.id;
-                    return React.createElement('div', { key: rv3.id, role: 'button', tabIndex: 0, 'aria-label': (isSelected ? 'Deselect ' : 'Select ') + rvDef3.name + ' rover at ' + rv3.x + ',' + rv3.y, 'aria-pressed': isSelected, onKeyDown: function(e) { if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); upd('selectedRover', isSelected ? null : rv3.id); } }, className: 'rounded-lg p-2 flex items-center gap-2 cursor-pointer transition-all motion-reduce:transition-none hover:scale-[1.01]', onClick: function() { upd('selectedRover', isSelected ? null : rv3.id); },
+                    return React.createElement('div', { key: rv3.id, role: 'button', tabIndex: 0, 'aria-label': (isSelected ? t('stem.spacecolony.a11y_deselect_rover_aria', 'Deselect {name} rover at {x},{y}') : t('stem.spacecolony.a11y_select_rover_aria', 'Select {name} rover at {x},{y}')).replace('{name}', function () { return rvDef3.name; }).replace('{x}', rv3.x).replace('{y}', rv3.y), 'aria-pressed': isSelected, onKeyDown: function(e) { if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); upd('selectedRover', isSelected ? null : rv3.id); } }, className: 'rounded-lg p-2 flex items-center gap-2 cursor-pointer transition-all motion-reduce:transition-none hover:scale-[1.01]', onClick: function() { upd('selectedRover', isSelected ? null : rv3.id); },
                       style: isSelected ? { background: 'linear-gradient(135deg, #164e63, #155e75)', border: '1px solid #06b6d4', boxShadow: '0 0 10px rgba(6,182,212,0.2)' } : { background: '#0f172a', border: '1px solid #1e293b' }
                     },
                       React.createElement('span', { className: 'text-xl' }, rvDef3.icon),

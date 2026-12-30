@@ -4,10 +4,11 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const src = readFileSync('word_sounds_module.js', 'utf8');
-const start = src.indexOf('      const wsNameAsWritten = (text, word) => {');
-const end = src.indexOf('\n      };', start) + '\n      };'.length;
+const start = indexOfOrThrow(src, '      const wsNameAsWritten = (text, word) => {');
+const end = indexOfOrThrow(src, '\n      };', { from: start }) + '\n      };'.length;
 const nameAsWritten = new Function(src.slice(start, end) + '\nreturn wsNameAsWritten;')();
 
 describe('a name keeps its capital in a filled blank', () => {

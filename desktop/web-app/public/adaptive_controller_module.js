@@ -60,6 +60,17 @@ if (!window._alloGamepadGlobal) {
   };
 
   // ── Visible cursor reticle for spatial pointing ──
+  if (typeof document !== 'undefined' && document.head && typeof document.getElementById === 'function' && !document.getElementById('allo-adaptive-controller-a11y-css')) {
+    try {
+      const _gpadStyle = document.createElement('style');
+      _gpadStyle.id = 'allo-adaptive-controller-a11y-css';
+      _gpadStyle.textContent =
+        '@media (prefers-reduced-motion: reduce) { #alloflow-gpad-cursor { transition: none !important; } }\n' +
+        '@media (forced-colors: active) { #alloflow-gpad-cursor { border-color: Highlight !important; background: transparent !important; box-shadow: none !important; } #alloflow-gpad-cursor > div { background: Highlight !important; } }\n' +
+        '@media print { #alloflow-gpad-cursor { display: none !important; } }';
+      document.head.appendChild(_gpadStyle);
+    } catch (_) {}
+  }
   const _gpadCur = document.createElement('div');
   _gpadCur.id = 'alloflow-gpad-cursor';
   _gpadCur.setAttribute('aria-hidden', 'true');

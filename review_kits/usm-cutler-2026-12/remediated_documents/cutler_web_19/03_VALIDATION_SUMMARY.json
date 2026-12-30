@@ -1,0 +1,94 @@
+{
+  "document": {
+    "title": "MDS-RCA Assessment Tracking File Specifications (Maine RCF)",
+    "organization": "Catherine Cutler Institute / Edmund S. Muskie School of Public Service, University of Southern Maine",
+    "sourceUrl": "https://usm.maine.edu/directories/wp-content/uploads/sites/49/2022/12/RCF_AssessFileSpecs.pdf",
+    "originalPages": 70,
+    "fieldsExtracted": 714,
+    "tablesBuilt": 23,
+    "signed": false
+  },
+  "verapdfUa2": {
+    "before": {
+      "compliant": false,
+      "passedChecks": 6563,
+      "failedChecks": 5298,
+      "passedRules": 1720,
+      "failedRules": 7,
+      "failedSummaries": [
+        {
+          "clause": "8.4.4",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The default natural language for content and text strings shall be specified using the Lang entry, with a non-empty value, in the catalog dictionary"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.4.5.5.1",
+          "testNumber": 1,
+          "failedChecks": 4,
+          "description": "The font programs for all fonts used for rendering within a conforming file shall be embedded within that file, as defined in ISO 32000-2:2020, 9.9"
+        },
+        {
+          "clause": "8.2.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 5289,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.11.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147"
+        },
+        {
+          "clause": "6.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+        }
+      ]
+    },
+    "after": {
+      "compliant": true,
+      "passedChecks": 878299,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 34,
+    "incomplete": 0,
+    "details": []
+  },
+  "stage1ComprehensiveQa": {
+    "fails": 0,
+    "warns": 0
+  },
+  "stage2SpeechDryRun": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

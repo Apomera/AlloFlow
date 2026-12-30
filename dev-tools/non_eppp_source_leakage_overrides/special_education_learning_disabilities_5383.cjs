@@ -227,7 +227,8 @@ const CONTENT_FIXES_2026_12_09 = {
     prompt: "During daily instruction for students with learning disabilities, a teacher wants immediate evidence about which step in a strategy students misunderstand. What should be used?",
   },
   'ld5383-b2-077': {
-    prompt: "When planning a classroom test for a student with a learning disability, a student understands science content but cannot manipulate the standard answer sheet. How should the assessment be administered?",
+    // 2026-12-15: drop the doubled "for a student ..., a student" lead-in the editorial gate rejects.
+    prompt: "A student with a learning disability understands science content but cannot manipulate the standard answer sheet on a classroom test. How should the assessment be administered?",
   },
   'ld5383-b2-085': {
     answer: "Child Find requires locating, identifying, and evaluating children who may need special education, even when advancing in grade.",

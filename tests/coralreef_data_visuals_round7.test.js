@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadTool, resetStemLab, renderTool, React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -291,7 +292,7 @@ describe('my reef report has real pictures', () => {
     const before = base();
     const host = await mountTool(before);
     expect(Object.keys(before).sort()).toEqual(Object.keys(base()).sort());
-    const src = SOURCE.slice(SOURCE.indexOf('function repPattern('), SOURCE.indexOf('function ReportSection('));
+    const src = sliceBetween(SOURCE, 'function repPattern(', 'function ReportSection(');
     for (const bad of [/localStorage/, /env\.set/, /https?:/, /\.close\(\)/, /fetch\(/]) expect(bad.test(src), String(bad)).toBe(false);
     expect((SOURCE.match(/\.close\(\)/g) || []).length, 'only the two print-window closes').toBeGreaterThanOrEqual(2);
     expect(host.querySelectorAll('[data-rep-stat]').length).toBe(3);
@@ -379,7 +380,7 @@ describe('contrast over the real backgrounds', () => {
 describe('source rules for this lane', () => {
   it('new code is ES5 and uses no special dashes', () => {
     for (const [a, b] of [['function chartTextW(', 'function RescueKey('], ['function fwLanes(', 'function FwExplore('], ['function tapeRuns(', 'function PointsStage('], ['function repPattern(', 'function ReportSection(']]) {
-      const src = SOURCE.slice(SOURCE.indexOf(a), SOURCE.indexOf(b));
+      const src = sliceBetween(SOURCE, a, b);
       expect(src.length, a).toBeGreaterThan(100);
       expect(src).not.toMatch(/=>|`|\b(let|const)\s+[A-Za-z_$]/);
       expect(src).not.toMatch(/[–—‑]/);

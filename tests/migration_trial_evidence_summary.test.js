@@ -51,7 +51,7 @@ describe('Saved trial evidence measurements next to writing', () => {
     const ui = fixture(); ui.select();
     expect(ui.metric('ground-speed', 'baseline')).toBe('31 mph'); expect(ui.metric('ground-speed', 'trial')).toBe('62 mph'); expect(ui.metric('ground-speed', 'change')).toBe('+31 mph');
     expect(ui.metric('drafting-credit', 'baseline')).toBe('22%'); expect(ui.metric('drafting-credit', 'trial')).toBe('22%'); expect(ui.metric('drafting-credit', 'change')).toBe('0 percentage points');
-    expect([...ui.summary().querySelectorAll('dt')].map(node => node.textContent)).toEqual(['Ground speed', 'Modeled drafting credit']);
+    expect([...ui.summary().querySelectorAll('dt')].map(node => node.textContent)).toEqual(['Ground speed', 'Help from the bird ahead']);
     expect([...ui.summary().querySelectorAll('[data-evidence-metric="ground-speed"] small')].map(node => node.textContent)).toEqual(['Saved baseline', 'Saved trial', 'Change']);
     expect(ui.summary().getAttribute('data-comparison')).toBe('controlled');
     expect(ui.summary().querySelector('[data-evidence-summary-scope]').textContent).toBe('Change is saved trial minus saved baseline. Model values come from this recorded pair. The current scene may differ.');
@@ -100,7 +100,7 @@ describe('Saved trial evidence measurements next to writing', () => {
   it('identifies confounded pairs without claiming the chosen variable caused the numeric change', () => {
     const ui = fixture({ flightInvestigation: notebook([trial({ snapshot: snapshot({ speciesId: 'snow_goose', wind: 10, season: 'spring' }) })]) }); ui.select();
     expect(ui.summary().getAttribute('data-comparison')).toBe('confounded');
-    expect(ui.summary().querySelector('[data-evidence-summary-status]').textContent).toBe('Other conditions changed · This pair cannot isolate the tested condition.');
+    expect(ui.summary().querySelector('[data-evidence-summary-status]').textContent).toBe('Other conditions changed · Something you were not testing changed between these two flights, so this is not a fair test.');
     expect(ui.summary().querySelector('[data-evidence-summary-scope]').textContent).toContain('Model values come from this recorded pair');
   });
   it('reports unchanged and zero-credit pairs faithfully, including wind-limited Monarch speed', () => {

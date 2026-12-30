@@ -63,7 +63,7 @@ function view(seed = {}) {
     draw() { ctx.toolData = { migration: state }; function View() { tree = tool.render(ctx); return tree; } return ReactDOMServer.renderToStaticMarkup(React.createElement(View)); },
     nodes(predicate) { return walk(tree, predicate); },
     set(values) { state = { ...state, ...values }; return ui.draw(); },
-    toggle() { const label = ui.nodes(node => node.type === 'label' && walk(node, child => child.type === 'span' && child.props.children === 'Show speed vectors').length)[0]; const input = walk(label, node => node.type === 'input')[0]; input.props.onChange({ target: { checked: !input.props.checked } }); return ui.draw(); },
+    toggle() { const label = ui.nodes(node => node.type === 'label' && walk(node, child => child.type === 'span' && child.props.children === 'Show speed arrows in the scene').length)[0]; const input = walk(label, node => node.type === 'input')[0]; input.props.onChange({ target: { checked: !input.props.checked } }); return ui.draw(); },
     label() { return ui.nodes(node => node.props?.className === 'migration-flight-layer-key')[0]; },
     values() { return ui.nodes(node => node.props?.['data-speed-role']).map(node => node.props.children[1]); }
   };
@@ -72,6 +72,21 @@ function view(seed = {}) {
 beforeEach(() => { resetStemLab(); tool = loadTool(sourcePath, 'migration'); });
 
 describe('Migration signed speed vectors', () => {
+  // The key stands at the lower edge of the picture. How high it reaches depends on the language and the text size.
+  it.each([['chase', 270 / 390, 0], ['side', 340 / 390, -15], ['aerial', 270 / 390, -15], ['aerial', 673 / 430, -15], ['aerial', 865 / 678, -15]])('lifts the arrows above the key, and only as far as needed: %s view, shape %f, wind %i', (mode, aspect, wind) => {
+    const { root, camera, update } = fixture(mode, aspect), values = update('canada_goose', wind), home = root.position.clone(), point = new THREE.Vector3();
+    const lowest = () => { let low = Infinity; root.updateMatrixWorld(true); root.children.filter(arrow => arrow.visible).forEach(arrow => arrow.traverse(part => { const spots = part.geometry?.attributes.position; if (spots) for (let i = 0; i < spots.count; i++) low = Math.min(low, point.fromBufferAttribute(spots, i).applyMatrix4(part.matrixWorld).project(camera).y); })); return (low + 1) / 2; };
+    const free = lowest(); expect(free).toBeGreaterThan(0);
+    for (const covered of [undefined, 0, free - 0.03]) { root.updateValues(true, mode, values, camera, covered); expect(root.position.distanceTo(home)).toBe(0); }
+    const covered = free + 0.08; root.updateValues(true, mode, values, camera, covered);
+    expect(lowest()).toBeGreaterThanOrEqual(covered - 1e-6); expect(lowest()).toBeLessThan(covered + 0.03);
+    // Straight up in the picture: neither sideways nor nearer to the viewer.
+    const moved = root.position.clone().sub(home), side = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), back = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 2);
+    expect(moved.dot(side)).toBeCloseTo(0, 6); expect(moved.dot(back)).toBeCloseTo(0, 6);
+    // Even a key that fills the picture does not push the arrows out of it, and they return once it is gone.
+    root.updateValues(true, mode, values, camera, 0.95); expect(lowest()).toBeLessThan(free + 0.2);
+    root.updateValues(true, mode, values, camera, 0); expect(root.position.distanceTo(home)).toBe(0);
+  });
   it.each([
     ['canada_goose', 10, 40, 22.37, 62],
     ['canada_goose', -10, 40, -22.37, 18],
@@ -87,7 +102,7 @@ describe('Migration signed speed vectors', () => {
   });
 
   it('normalizes unknown species, malformed wind and bounded imported values', () => {
-    expect(speeds('__proto__', {})).toEqual(speeds('canada_goose', 8));
+    expect(speeds('__proto__', {})).toEqual(speeds('canada_goose', 0));
     expect(speeds('snow_goose', '10')).toEqual(speeds('snow_goose', 10));
     expect(speeds('monarch', -999)).toEqual(speeds('monarch', -15));
     expect(speeds('peregrine', 999)).toEqual(speeds('peregrine', 25));
@@ -199,29 +214,29 @@ describe('Migration signed speed vectors', () => {
     const ui = view({ flightShowSpeedVectors: true, flightShowAirflow: true, flightWind: 10 });
     expect(ui.nodes(node => node.props?.className === 'migration-flight-layer-key')).toHaveLength(1);
     expect(ui.label().props['aria-label']).toBe('Scene layer key');
-    expect(ui.values()).toEqual(['Airspeed: 40 mph', 'Along-route wind: +22.4 mph', 'Ground speed: 62 mph']);
+    expect(ui.values()).toEqual(['Airspeed: 40 mph', 'Wind: 22 mph from behind', 'Ground speed: 62 mph']);
     expect(ui.draw()).toContain('Wingtip wake');
     const stage = ui.nodes(node => node.props?.["data-migration-id"] === 'migration-flight-stage')[0];
-    expect(stage.props['aria-label']).toContain('Along-route wind: +22.4 mph');
+    expect(stage.props['aria-label']).toContain('Wind: 22 mph from behind');
     expect(walk(ui.label(), node => node.props?.['aria-hidden'] === 'true').every(node => node.type === 'i')).toBe(true);
   });
 
   it('keeps zero values readable and explains the no-backward-travel model limit', () => {
     const ui = view({ flightShowSpeedVectors: true, flightSpecies: 'monarch', flightWind: 0 });
-    expect(ui.values()).toEqual(['Airspeed: 12 mph', 'Along-route wind: 0 mph', 'Ground speed: 12 mph']);
+    expect(ui.values()).toEqual(['Airspeed: 12 mph', 'No wind', 'Ground speed: 12 mph']);
     const html = ui.set({ flightWind: -15 });
-    expect(ui.values()).toEqual(['Airspeed: 12 mph', 'Along-route wind: -33.6 mph', 'Ground speed: 0 mph']);
-    expect(html).toContain('holds ground speed at zero');
-    expect(html).toContain('along-route speeds, not crosswind or compass directions');
+    expect(ui.values()).toEqual(['Airspeed: 12 mph', 'Wind: 34 mph in its face', 'Ground speed: 0 mph']);
+    expect(html).toContain('The model stops at zero and never flies it backward.');
+    expect(html).toContain('Longer arrow = faster.');
   });
 
   it('keeps the preference while Study hides speed values and returning to Chase restores them', () => {
     const ui = view({ flightShowSpeedVectors: true, flightWind: -10 });
     expect(ui.values()).toHaveLength(3);
-    expect(ui.set({ flightCamera: 'study' })).toContain('Speed vectors are hidden in Study');
+    expect(ui.set({ flightCamera: 'study' })).toContain('Speed arrows are hidden in Study');
     expect(ui.values()).toEqual([]);
     expect(ui.state.flightShowSpeedVectors).toBe(true);
     ui.set({ flightCamera: 'chase', flightWind: 0 });
-    expect(ui.values()).toEqual(['Airspeed: 40 mph', 'Along-route wind: 0 mph', 'Ground speed: 40 mph']);
+    expect(ui.values()).toEqual(['Airspeed: 40 mph', 'No wind', 'Ground speed: 40 mph']);
   });
 });

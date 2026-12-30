@@ -14,7 +14,9 @@ describe('Wave 13: Live AAC, SEL Safety & 19 SEL Tools Export Parity', () => {
     const built = read('live_aac_module.js');
     for (const code of [src, built]) {
       expect(code).toContain('bgMap[c.category] || bgMap[c.pos] || bgMap.other');
-      expect(code).toContain('Math.min(12,');
+      expect(code).toContain('_alloAacInteger(pg.cols, 1, 12, 4)');
+      expect(code).toContain('_alloAacInteger(pages[0].cols, 1, 12, 4)');
+      expect(code).toContain('const layout = layoutForPage(pg, pgIdx);');
       expect(code).toContain('class="cell empty"');
       expect(code).toContain("aria-hidden=\"true\"");
       expect(code).toContain("(label ? '' : esc(boardTitle))");

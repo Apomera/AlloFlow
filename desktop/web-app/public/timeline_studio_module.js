@@ -42,6 +42,7 @@
       SC + ' :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 3px solid #e11d48 !important; outline-offset: 2px !important; }',
       '@media (forced-colors: active) { ' + SC + ' > div { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ' + SC + ' button, ' + SC + ' input, ' + SC + ' select, ' + SC + ' textarea { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + SC + ' :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
       '@media (prefers-reduced-motion: reduce) { ' + SC + ' * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }',
+      '@media print { ' + SC + ' { display: none !important; } }',
       '@media screen {',
       RT + ' ' + SC + ' > div, ' + RT + ' ' + SC + ' :where(div, section, aside, header, footer, article):is([class*="bg-"], [style*="background"]) { background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
       RT + ' ' + SC + ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white) { color: var(--allo-rt-fg, #1f2937) !important; }',

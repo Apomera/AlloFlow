@@ -1,0 +1,47 @@
+{
+  "documentTitle": "Transfer Map: CMCC A.A.S. in Forensic Science to USM B.A. in Criminology (November 2024)",
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/11/MAP-CMCC-Forensic-Sci-to-USM-Criminology.pdf",
+  "generatedAt": "2026-12-26T16:03:23.095Z",
+  "unsignedReviewDraft": true,
+  "originalPages": 3,
+  "originalPdfBytes": 92882,
+  "remediatedPdfBytes": 189074,
+  "accessibleHtmlBytes": 14944,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 39504,
+      "failedChecks": 7,
+      "passedRules": 1722,
+      "failedRules": 5
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 43431,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 19,
+    "incomplete": 0,
+    "mobile320Violations": 0,
+    "mobile320OverflowPx": 0
+  },
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "humanReviewed": false
+}

@@ -52,7 +52,7 @@ function run(spec) {
   const generatedAt = new Date().toISOString();
   const itemFindingIds = new Set(findings.filter(finding => finding.id).map(finding => finding.id));
   const distinctSourceContentKernels = pack.distinctSourceContentKernels || 100;
-  const parallelSourceVariants = pack.parallelSourceVariants || 100;
+  const parallelSourceVariants = pack.parallelSourceVariants ?? 100; // 2026-12-15: keep a declared 0
   const guidedReasoningItems = Number.isInteger(pack.guidedReviewItems)
     ? pack.guidedReviewItems
     : Math.max(0, totalItems - 200 - (Number(pack.assistantAuthoredIndependentItems) || 0));

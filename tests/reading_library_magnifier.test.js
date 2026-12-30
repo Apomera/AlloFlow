@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 let React, act, createRoot, Picture, host, root;
@@ -13,8 +14,8 @@ beforeAll(() => {
   createRoot = require(resolve('desktop/web-app/node_modules/react-dom/client')).createRoot;
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const src = readFileSync(process.env.READLIB_SRC || 'reading_library_module.js', 'utf8');
-  const a = src.indexOf('  // Inline enlargement keeps the story and its controls in the same focus order.');
-  const b = src.indexOf('  // --------------------------------------------------------------- browse', a);
+  const a = indexOfOrThrow(src, '  // Inline enlargement keeps the story and its controls in the same focus order.');
+  const b = indexOfOrThrow(src, '  // --------------------------------------------------------------- browse', { from: a });
   const tr = (key, fallback) => fallback || key;
   Picture = new Function('React', 'e', 'tr', 'useState', 'useRef', 'useEffect', src.slice(a, b) + '\nreturn ReadingIllustration;')(
     React, React.createElement, tr, React.useState, React.useRef, React.useEffect);

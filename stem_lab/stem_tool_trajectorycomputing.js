@@ -3,6 +3,7 @@
 // adapted from any book or film. Historical notes link to primary NASA sources.
 (function () {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-trajectorycomputing-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-trajectorycomputing-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"trajectoryComputing\"],[data-stem-tool-shell=\"trajectoryComputing\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,ol,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"trajectoryComputing\"] .flex,[data-stem-tool-shell=\"trajectoryComputing\"] [style*=\"display: flex\"],[data-stem-tool-shell=\"trajectoryComputing\"] [style*=\"display:flex\"]{flex-wrap:wrap}[data-stem-tool-shell=\"trajectoryComputing\"] .grid,[data-stem-tool-shell=\"trajectoryComputing\"] ul.grid,[data-stem-tool-shell=\"trajectoryComputing\"] [style*=\"grid-template-columns\"]{grid-template-columns:minmax(0,1fr)!important}[data-stem-tool-shell=\"trajectoryComputing\"] [style*=\"min-width\"]{min-width:0!important}[data-stem-tool-shell=\"trajectoryComputing\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"trajectoryComputing\"] .whitespace-nowrap,[data-stem-tool-shell=\"trajectoryComputing\"] [style*=\"white-space: nowrap\"],[data-stem-tool-shell=\"trajectoryComputing\"] [style*=\"white-space:nowrap\"]{white-space:normal!important}[data-stem-tool-shell=\"trajectoryComputing\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"trajectoryComputing\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"trajectoryComputing\"] :is(button,a){white-space:normal}.tc-shell,.tc-top,.tc-back{box-sizing:border-box!important;max-width:100%!important;min-width:0!important;flex-wrap:wrap!important;white-space:normal!important;overflow-wrap:anywhere!important}}";document.head.appendChild(_m);})();
 
   if (typeof window === 'undefined' || !window.StemLab || typeof window.StemLab.registerTool !== 'function') {
     if (typeof console !== 'undefined') console.warn('[StemLab] Trajectory Computing Lab loaded before the registry.');
@@ -1489,6 +1490,236 @@
     createCompletionReport: createCompletionReport
   });
 
+  // ── Pure RK4 2D Polar Orbital Re-Entry Corridor Solver (Wave 7) ──
+  var REENTRY_EARTH_R_M = 6371000;
+  var REENTRY_MU = 3.986004418e14;
+  var REENTRY_G0 = 9.80665;
+  var REENTRY_RHO0 = 1.225;
+  var REENTRY_SCALE_H_M = 8500;
+  var REENTRY_AREA_PER_MASS = 0.0020; // m^2/kg -> beta ~ 417 kg/m^2 at Cd=1.2
+  var REENTRY_LIFT_TO_DRAG = 0.16;    // Blunt capsule trim L/D (Apollo-class corridor)
+  var REENTRY_PRESETS = Object.freeze([
+    Object.freeze({ id: 'skip', label: 'Skip-Out (2.0 deg)', entryAngleDeg: 2.0, speedKmS: 10.6, altKm: 120, dragCoeff: 1.2 }),
+    Object.freeze({ id: 'corridor', label: 'Safe Corridor (6.2 deg)', entryAngleDeg: 6.2, speedKmS: 10.6, altKm: 120, dragCoeff: 1.2 }),
+    Object.freeze({ id: 'steep', label: 'Steep Burn-Up (13.0 deg)', entryAngleDeg: 13.0, speedKmS: 10.6, altKm: 120, dragCoeff: 1.2 })
+  ]);
+
+  function simulateReentryTrajectory(input) {
+    var cfg = input && typeof input === 'object' ? input : {};
+    var angleIn = Number(cfg.entryAngleDeg);
+    var entryAngleDeg = Number.isFinite(angleIn) ? Math.max(0.2, Math.min(45, Math.abs(angleIn))) : 6.2;
+    var speedIn = Number(cfg.speedKmS);
+    var speedKmS = Number.isFinite(speedIn) ? Math.max(4.0, Math.min(14.5, speedIn)) : 10.6;
+    var altIn = Number(cfg.altKm);
+    var altKm = Number.isFinite(altIn) ? Math.max(60, Math.min(240, altIn)) : 120;
+    var cdIn = Number(cfg.dragCoeff);
+    var dragCoeff = Number.isFinite(cdIn) ? Math.max(0.2, Math.min(3.5, cdIn)) : 1.2;
+    var ldIn = Number(cfg.liftToDrag);
+    var liftToDrag = Number.isFinite(ldIn) ? Math.max(0, Math.min(0.6, ldIn)) : REENTRY_LIFT_TO_DRAG;
+
+    var gamma = -entryAngleDeg * Math.PI / 180;
+    var r = REENTRY_EARTH_R_M + altKm * 1000;
+    var theta = 0;
+    var v0 = speedKmS * 1000;
+    var vr = v0 * Math.sin(gamma);
+    var vt = v0 * Math.cos(gamma);
+
+    function deriv(rr, vrr, vtt) {
+      var h = Math.max(0, rr - REENTRY_EARTH_R_M);
+      var rho = REENTRY_RHO0 * Math.exp(-h / REENTRY_SCALE_H_M);
+      var v = Math.sqrt(vrr * vrr + vtt * vtt) || 1e-6;
+      var aD = 0.5 * rho * v * v * dragCoeff * REENTRY_AREA_PER_MASS;
+      var aL = liftToDrag * aD;
+      var ar = (vtt * vtt) / rr - REENTRY_MU / (rr * rr) - aD * (vrr / v) + aL * (vtt / v);
+      var at = -(vrr * vtt) / rr - aD * (vtt / v) - aL * (vrr / v);
+      return [vrr, vtt / rr, ar, at, aD, rho, v];
+    }
+
+    var dt = 0.5;
+    var t = 0;
+    var peakG = 0;
+    var maxHeatingWcm2 = 0;
+    var minAltKm = altKm;
+    var outcome = 'safe-corridor';
+    var samples = [];
+    var maxSteps = 3200;
+
+    for (var i = 0; i <= maxSteps; i++) {
+      var k1 = deriv(r, vr, vt);
+      var hKm = (r - REENTRY_EARTH_R_M) / 1000;
+      var gLoad = (k1[4] * Math.sqrt(1 + liftToDrag * liftToDrag)) / REENTRY_G0;
+      var heatingWcm2 = 1.7415e-8 * Math.sqrt(k1[5] / 2.0) * Math.pow(k1[6], 3);
+      if (gLoad > peakG) peakG = gLoad;
+      if (heatingWcm2 > maxHeatingWcm2) maxHeatingWcm2 = heatingWcm2;
+      if (hKm < minAltKm) minAltKm = hKm;
+
+      if (i % 4 === 0 || hKm <= 0.2) {
+        samples.push({
+          t: Math.round(t * 10) / 10,
+          altKm: Math.round(Math.max(0, hKm) * 100) / 100,
+          downrangeKm: Math.round((theta * REENTRY_EARTH_R_M / 1000) * 10) / 10,
+          speedKmS: Math.round((k1[6] / 1000) * 1000) / 1000,
+          gLoad: Math.round(gLoad * 100) / 100,
+          heatingWcm2: Math.round(heatingWcm2 * 10) / 10,
+          thetaRad: theta
+        });
+      }
+
+      if (hKm <= 0.1) break;
+      if (t > 20 && hKm > altKm + 4 && vr > 0) {
+        outcome = 'skip-out';
+        break;
+      }
+
+      var k2 = deriv(r + 0.5 * dt * k1[0], vr + 0.5 * dt * k1[2], vt + 0.5 * dt * k1[3]);
+      var k3 = deriv(r + 0.5 * dt * k2[0], vr + 0.5 * dt * k2[2], vt + 0.5 * dt * k2[3]);
+      var k4 = deriv(r + dt * k3[0], vr + dt * k3[2], vt + dt * k3[3]);
+      r += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+      theta += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      vr += (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+      vt += (dt / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
+      t += dt;
+    }
+
+    if (outcome !== 'skip-out') {
+      if (peakG > 12 || maxHeatingWcm2 > 420) outcome = 'steep-burnup';
+      else outcome = 'safe-corridor';
+    }
+
+    var outcomeLabel = outcome === 'skip-out'
+      ? 'Skip-Out'
+      : (outcome === 'steep-burnup' ? 'Steep High-G Burn-Up' : 'Safe Splashdown Corridor');
+
+    return {
+      params: { entryAngleDeg: entryAngleDeg, speedKmS: speedKmS, altKm: altKm, dragCoeff: dragCoeff, liftToDrag: liftToDrag },
+      outcome: outcome,
+      outcomeLabel: outcomeLabel,
+      peakG: Math.round(peakG * 100) / 100,
+      maxHeatingProxy: Math.round(maxHeatingWcm2 * 10) / 10,
+      minAltKm: Math.round(Math.max(0, minAltKm) * 100) / 100,
+      downrangeKm: Math.round((theta * REENTRY_EARTH_R_M / 1000) * 10) / 10,
+      durationS: Math.round(t * 10) / 10,
+      samples: samples
+    };
+  }
+
+  function _tcCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function computeAngleSweepTable(mission, angles) {
+    var base = Object.assign({}, MISSION, mission || {});
+    var baseline = computeTrajectory(base);
+    var list = Array.isArray(angles) && angles.length
+      ? angles.map(function (a) { return Number(a); }).filter(function (a) { return Number.isFinite(a) && a >= 5 && a <= 85; })
+      : [20, 25, 30, 35, 38, 42, 44, 45, 50, 55, 60];
+    if (!list.length) list = [20, 30, 38, 44, 45, 50, 60];
+    var bestRow = null;
+    var inZoneCount = 0;
+    var rows = list.map(function (ang) {
+      var res = computeTrajectory(Object.assign({}, base, { angle: ang }));
+      var row = {
+        angle: ang,
+        flightTime: Math.round(res.flightTime * 100) / 100,
+        peakHeight: Math.round(res.peakHeight * 10) / 10,
+        range: Math.round(res.range * 10) / 10,
+        inZone: !!res.inZone,
+        deltaFromBaseline: Math.round((res.range - baseline.range) * 10) / 10
+      };
+      if (row.inZone) inZoneCount += 1;
+      if (!bestRow || row.range > bestRow.range) bestRow = row;
+      return row;
+    });
+    return {
+      missionId: base.id || MISSION.id,
+      missionName: base.name || MISSION.name,
+      speed: base.speed,
+      height: base.height,
+      gravity: base.gravity,
+      baselineAngle: base.angle,
+      baselineRange: Math.round(baseline.range * 10) / 10,
+      zoneMin: base.zoneMin,
+      zoneMax: base.zoneMax,
+      optimalAngle: bestRow ? bestRow.angle : base.angle,
+      maxRange: bestRow ? bestRow.range : Math.round(baseline.range * 10) / 10,
+      inZoneCount: inZoneCount,
+      rows: rows
+    };
+  }
+
+  function angleSweepToCsv(sweep) {
+    var data = sweep && Array.isArray(sweep.rows) ? sweep : computeAngleSweepTable(MISSION);
+    var header = ['Mission', 'Angle (deg)', 'Speed (m/s)', 'Release Height (m)', 'Flight Time (s)', 'Peak Height (m)', 'Landing Range (m)', 'Delta vs Baseline (m)', 'Target Zone'];
+    var lines = [header.map(_tcCsvCell).join(',')];
+    data.rows.forEach(function (row) {
+      lines.push([
+        data.missionName,
+        row.angle,
+        data.speed,
+        data.height,
+        row.flightTime.toFixed(2),
+        row.peakHeight.toFixed(1),
+        row.range.toFixed(1),
+        (row.deltaFromBaseline >= 0 ? '+' : '') + row.deltaFromBaseline.toFixed(1),
+        row.inZone ? 'Inside' : 'Outside'
+      ].map(_tcCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  function analyzeReentryCorridorSweep(params) {
+    params = params || {};
+    var angles = Array.isArray(params.angles) && params.angles.length
+      ? params.angles
+      : [2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
+    var rows = [];
+    var safeAngles = [];
+    for (var i = 0; i < angles.length; i++) {
+      var ang = Number(angles[i]);
+      if (!Number.isFinite(ang)) continue;
+      var sim = simulateReentryTrajectory({
+        entryAngleDeg: ang,
+        speedKmS: params.speedKmS,
+        altKm: params.altKm,
+        dragCoeff: params.dragCoeff,
+        liftToDrag: params.liftToDrag
+      });
+      rows.push({
+        entryAngleDeg: ang,
+        outcome: sim.outcome,
+        outcomeLabel: sim.outcomeLabel,
+        peakG: sim.peakG,
+        maxHeatingProxy: sim.maxHeatingProxy,
+        downrangeKm: sim.downrangeKm,
+        durationS: sim.durationS
+      });
+      if (sim.outcome === 'safe-corridor') safeAngles.push(ang);
+    }
+    return {
+      speedKmS: Number.isFinite(Number(params.speedKmS)) ? Number(params.speedKmS) : 7.8,
+      altKm: Number.isFinite(Number(params.altKm)) ? Number(params.altKm) : 120,
+      dragCoeff: Number.isFinite(Number(params.dragCoeff)) ? Number(params.dragCoeff) : 1.25,
+      safeMinDeg: safeAngles.length ? Math.min.apply(null, safeAngles) : null,
+      safeMaxDeg: safeAngles.length ? Math.max.apply(null, safeAngles) : null,
+      safeCount: safeAngles.length,
+      rows: rows
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloTrajectoryPure = Object.freeze({
+      EARTH_RADIUS_KM: REENTRY_EARTH_R_M / 1000,
+      SCALE_HEIGHT_KM: REENTRY_SCALE_H_M / 1000,
+      REENTRY_PRESETS: REENTRY_PRESETS,
+      simulateReentryTrajectory: simulateReentryTrajectory,
+      computeAngleSweepTable: computeAngleSweepTable,
+      angleSweepToCsv: angleSweepToCsv,
+      analyzeReentryCorridorSweep: analyzeReentryCorridorSweep
+    });
+  }
+
   if (typeof document !== 'undefined' && !document.getElementById('trajectory-computing-styles')) {
     var style = document.createElement('style');
     style.id = 'trajectory-computing-styles';
@@ -1741,6 +1972,19 @@
       '[data-trajectory-lab] .tc-card-hole{animation:tcCardHole 3.2s ease-in-out infinite}',
       '[data-trajectory-lab] .tc-zone-pulse{animation:tcZonePulse 3.6s ease-in-out infinite}',
       '.theme-contrast [data-trajectory-lab] svg *,.theme-contrast [data-trajectory-lab] .tc-light.on,[data-trajectory-lab][data-low-distraction=true] svg *,[data-trajectory-lab][data-low-distraction=true] .tc-light.on{animation:none!important;transform:none!important}',
+      '.theme-contrast [data-trajectory-lab] .tc-briefing-more{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}.theme-contrast [data-trajectory-lab] .tc-briefing-more>summary{color:#ffff00!important}',
+      '[data-trajectory-lab][data-tc-theme=dark]{--tc-ink:var(--allo-stem-text,#e2e8f0);--tc-paper:var(--allo-stem-panel,#0f172a);--tc-paper2:#1e293b;--tc-line:var(--allo-stem-border,#334155);color:var(--tc-ink);background:var(--allo-stem-canvas,#020617)}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-shell{background:linear-gradient(135deg,#0b2520 0,#0b2520 29%,#09131d 29%,#020617 100%)}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-paper,[data-trajectory-lab][data-tc-theme=dark] .tc-side{background:var(--allo-stem-panel,#0f172a);background-image:none;border-color:var(--allo-stem-border,#334155);color:var(--allo-stem-text,#e2e8f0)}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-heading,[data-trajectory-lab][data-tc-theme=dark] .tc-side h3,[data-trajectory-lab][data-tc-theme=dark] .tc-orientation h3,[data-trajectory-lab][data-tc-theme=dark] .tc-format-box h3,[data-trajectory-lab][data-tc-theme=dark] .tc-readback-box h3,[data-trajectory-lab][data-tc-theme=dark] .tc-extension h3{color:#9ad7c0}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-note,[data-trajectory-lab][data-tc-theme=dark] .tc-next-cue,[data-trajectory-lab][data-tc-theme=dark] .tc-orientation,[data-trajectory-lab][data-tc-theme=dark] .tc-orientation-steps li,[data-trajectory-lab][data-tc-theme=dark] .tc-card,[data-trajectory-lab][data-tc-theme=dark] .tc-diagnostic-desk,[data-trajectory-lab][data-tc-theme=dark] .tc-diagnostic-card,[data-trajectory-lab][data-tc-theme=dark] .tc-format-box,[data-trajectory-lab][data-tc-theme=dark] .tc-readback-box,[data-trajectory-lab][data-tc-theme=dark] .tc-extension,[data-trajectory-lab][data-tc-theme=dark] .tc-role-box,[data-trajectory-lab][data-tc-theme=dark] .tc-repro-box,[data-trajectory-lab][data-tc-theme=dark] .tc-history-checkpoint,[data-trajectory-lab][data-tc-theme=dark] .tc-evidence-file,[data-trajectory-lab][data-tc-theme=dark] .tc-distraction-toggle,[data-trajectory-lab][data-tc-theme=dark] .tc-briefing-more,[data-trajectory-lab][data-tc-theme=dark] .tc-control-box,[data-trajectory-lab][data-tc-theme=dark] .tc-reference-table,[data-trajectory-lab][data-tc-theme=dark] .tc-ledger-wrap,[data-trajectory-lab][data-tc-theme=dark] .tc-replay-table-wrap,[data-trajectory-lab][data-tc-theme=dark] .tc-report,[data-trajectory-lab][data-tc-theme=dark] .tc-certificate{background:#111c2d;border-color:#334155;color:#e2e8f0}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-field input,[data-trajectory-lab][data-tc-theme=dark] select,[data-trajectory-lab][data-tc-theme=dark] textarea{background:#0b1220;border-color:#475569;color:#f1f5f9}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-tab{background:#1e293b;border-color:#475569;color:#e2e8f0}[data-trajectory-lab][data-tc-theme=dark] .tc-tab[aria-selected=true]{background:#c2410c;color:#ffffff}[data-trajectory-lab][data-tc-theme=dark] .tc-tab.is-complete{background:#12372c;color:#a7f3d0;border-color:#34d399}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-side dt{color:#94a3b8}[data-trajectory-lab][data-tc-theme=dark] .tc-sources a{color:#7dd3fc}[data-trajectory-lab][data-tc-theme=dark] .tc-briefing-more>summary{color:#9ad7c0}',
+      '[data-trajectory-lab] .tc-orbit-card{margin-top:20px;padding:16px;border-radius:12px;border:2px solid var(--tc-line);background:var(--tc-paper)}',
+      '[data-trajectory-lab] .tc-orbit-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}',
+      '[data-trajectory-lab] .tc-orbit-btn{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--tc-line);background:var(--tc-green);color:#fff;font-weight:800;cursor:pointer}',
+      '[data-trajectory-lab] .tc-orbit-btn.is-active{background:#a64220;border-color:#ffbf47}',
       '@media(prefers-reduced-motion:reduce){[data-trajectory-lab] *{scroll-behavior:auto!important;animation:none!important;transition:none!important;transform:none!important}}',
       '@media(forced-colors:active){[data-trajectory-lab] .tc-paper,[data-trajectory-lab] .tc-side,[data-trajectory-lab] .tc-machine{border:2px solid CanvasText}[data-trajectory-lab] .tc-action,[data-trajectory-lab] .tc-tab{forced-color-adjust:auto}[data-trajectory-lab] .tc-replay-evidence-key li.is-current{outline:3px solid Highlight;outline-offset:2px}}',
       '@media print{[data-trajectory-lab] .tc-top,[data-trajectory-lab] .tc-tabs-region,[data-trajectory-lab] .tc-desk-brief-block,[data-trajectory-lab] .tc-revision-alert,[data-trajectory-lab] .tc-side,[data-trajectory-lab] .tc-paper>section>*:not(.tc-completion-surfaces),[data-trajectory-lab] .tc-completion-surfaces>*:not(.tc-report){display:none!important}[data-trajectory-lab] .tc-shell{background:#fff;padding:0}[data-trajectory-lab] .tc-grid{display:block}[data-trajectory-lab] .tc-paper{border:0;box-shadow:none;background:#fff;padding:0;min-height:0}[data-trajectory-lab] .tc-completion-surfaces,[data-trajectory-lab] .tc-report{display:block!important}[data-trajectory-lab] .tc-report{border:1px solid #000;margin:0}[data-trajectory-lab] .tc-report .tc-action{display:none!important}}'
@@ -1795,6 +2039,390 @@
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
+  var TC_ARC_STUDY_CFG = {
+    attr: 'data-trajectory-3d', rot: { x: 18, y: -18 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x051814, hc ? 0 : 0x102d27);
+      shade(0, -0.55, 0, 6.2, 3.6, 0.5);
+      var rangeMax = Math.max(100, Number(m.maxRange) || 4900);
+      var peakMax = Math.max(10, Number(m.maxPeak) || 1200);
+      var sx = function (x) { return (x / rangeMax - 0.5) * 4.4; };
+      var sy = function (y) { return (Math.max(0, y) / peakMax) * 1.95; };
+      // Mission range deck
+      var deck = new T.Mesh(new T.BoxGeometry(4.9, 0.14, 1.55), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f2520, roughness: 0.88 }));
+      deck.position.set(0, -0.07, 0); S.model.add(deck);
+      // Launch tower pad (x = 0)
+      var pad = new T.Mesh(new T.BoxGeometry(0.26, Math.max(0.08, sy(m.launchH || 30)), 0.34), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x9ad7c0, emissive: hc ? 0x00ffff : 0x2d6653, emissiveIntensity: 0.25 }));
+      pad.position.set(sx(0), Math.max(0.04, sy(m.launchH || 30) / 2), 0); S.model.add(pad);
+      // Target zone pad downrange
+      var zx0 = sx(m.zoneMin || 4550), zx1 = sx(m.zoneMax || 4700);
+      var zCol = hc ? 0xff4dff : 0xff8a5b;
+      var zone = new T.Mesh(new T.BoxGeometry(Math.max(0.14, zx1 - zx0), 0.06, 1.15), new T.MeshStandardMaterial({ color: zCol, emissive: zCol, emissiveIntensity: hc ? 0.45 : 0.3, roughness: 0.35 }));
+      zone.position.set((zx0 + zx1) / 2, 0.03, 0); S.model.add(zone);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      // Draw one parabolic flight arc
+      var drawArc = function (arc, zOff, colHex, dashed, labelTag) {
+        if (!arc || !Array.isArray(arc.pts) || arc.pts.length < 2) return;
+        var col = parseInt(String(colHex).replace('#', ''), 16) || 0xffbf47;
+        var mat = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: hc ? 0.4 : 0.28, roughness: 0.25 });
+        var vecs = arc.pts.map(function (pt) { return new T.Vector3(sx(pt[0]), sy(pt[1]), zOff); });
+        if (dashed) {
+          for (var i = 0; i < vecs.length - 1; i++) {
+            if (i % 2 === 1) continue;
+            S.model.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(vecs[i], vecs[i + 1]), 2, 0.042, 8, false), mat));
+          }
+        } else {
+          S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(vecs), 44, 0.048, 10, false), mat));
+        }
+        // Subtle curtain wall under baseline
+        if (!dashed && arc.pts.length >= 4) {
+          var peakV = new T.Vector3(sx(arc.peakX), sy(arc.peakY), zOff);
+          var apex = new T.Mesh(new T.SphereGeometry(0.09, 14, 12), mat);
+          apex.position.copy(peakV); S.model.add(apex);
+          var drop = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, Math.max(0.05, peakV.y), 6), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.2, transparent: true, opacity: 0.48 }));
+          drop.position.set(peakV.x, peakV.y / 2, zOff); S.model.add(drop);
+        }
+        var land = new T.Mesh(new T.OctahedronGeometry(0.095, 0), mat);
+        land.position.set(sx(arc.range), 0.11, zOff); S.model.add(land);
+        if (mkLbl) {
+          var pLb = mkLbl(T, labelTag + ' peak ' + Math.round(arc.peakY) + ' m', { pos: [sx(arc.peakX), sy(arc.peakY) + 0.30, zOff], color: '#fef3c7', border: hc ? '#ffff00' : colHex, height: 0.155, hc: hc });
+          if (pLb) S.model.add(pLb);
+        }
+      };
+      var hasComp = !!m.comp;
+      drawArc(m.base, hasComp ? -0.26 : 0, hc ? '#ffff00' : '#ffcf70', false, m.baseLabel || '38°');
+      if (hasComp) {
+        drawArc(m.comp, 0.28, hc ? '#00ffff' : '#6ee7b7', true, m.compLabel || 'Alt');
+      }
+      if (mkLbl) {
+        var zl = mkLbl(T, 'Target zone', { pos: [(zx0 + zx1) / 2, -0.24, 0.65], color: '#ffedd5', border: hc ? '#ff4dff' : '#ff8a5b', height: 0.155, hc: hc });
+        if (zl) S.model.add(zl);
+      }
+      S.target.set(0, 0.85, 0);
+      S.fitPts = [
+        new T.Vector3(-2.65, -0.35, -0.95),
+        new T.Vector3(2.65, -0.35, 0.95),
+        new T.Vector3(-2.65, 2.38, 0.95),
+        new T.Vector3(2.65, 2.38, -0.95)
+      ];
+    }
+  };
+
+  function TrajectoryOrbitCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var isDark = !!props.isDark;
+    var isContrast = !!props.isContrast;
+    var reduceMotion = !!props.reduceMotion;
+
+    var angleState = React.useState(6.2);
+    var entryAngleDeg = angleState[0], setEntryAngleDeg = angleState[1];
+    var speedState = React.useState(10.6);
+    var speedKmS = speedState[0], setSpeedKmS = speedState[1];
+    var altState = React.useState(120);
+    var altKm = altState[0], setAltKm = altState[1];
+    var dragState = React.useState(1.2);
+    var dragCoeff = dragState[0], setDragCoeff = dragState[1];
+    var playState = React.useState(!reduceMotion);
+    var playing = playState[0], setPlaying = playState[1];
+    var phaseState = React.useState(1);
+    var phase = phaseState[0], setPhase = phaseState[1];
+    var sizeState = React.useState({ w: 620, h: 300 });
+    var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+
+    var hostRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+    var sim = React.useMemo(function () {
+      return simulateReentryTrajectory({ entryAngleDeg: entryAngleDeg, speedKmS: speedKmS, altKm: altKm, dragCoeff: dragCoeff });
+    }, [entryAngleDeg, speedKmS, altKm, dragCoeff]);
+
+    React.useEffect(function () {
+      var host = hostRef.current;
+      if (!host) return undefined;
+      var measure = function () {
+        var cw = Math.max(280, Math.min(820, Math.round(host.clientWidth || 620)));
+        var ch = Math.max(250, Math.min(340, Math.round(cw * 0.48)));
+        setCanvasSize(function (prev) { return (prev.w === cw && prev.h === ch) ? prev : { w: cw, h: ch }; });
+      };
+      measure();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(measure);
+        ro.observe(host);
+        return function () { ro.disconnect(); };
+      }
+      window.addEventListener('resize', measure);
+      return function () { window.removeEventListener('resize', measure); };
+    }, []);
+
+    React.useEffect(function () {
+      if (!playing || reduceMotion) return undefined;
+      var raf = 0, last = 0, disposed = false;
+      var resume = function () {
+        if (disposed || (typeof document !== 'undefined' && document.hidden)) return;
+        last = 0;
+        raf = requestAnimationFrame(tick);
+      };
+      var tick = function (ts) {
+        if (disposed) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          last = 0;
+          raf = 0;
+          document.addEventListener('visibilitychange', resume, { once: true });
+          return;
+        }
+        if (!last) last = ts;
+        var dt = Math.min(0.05, (ts - last) / 1000);
+        last = ts;
+        setPhase(function (p) { var np = p + dt * 0.24; return np > 1.08 ? 0 : np; });
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      return function () {
+        disposed = true;
+        cancelAnimationFrame(raf);
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resume);
+      };
+    }, [playing, reduceMotion]);
+
+    React.useEffect(function () {
+      var cvs = canvasRef.current;
+      if (!cvs) return;
+      var ctx2d = cvs.getContext ? cvs.getContext('2d') : null;
+      if (!ctx2d) return;
+      var dpr = Math.max(1, Math.min(2.5, Number(window.devicePixelRatio) || 1));
+      var W = canvasSize.w, H = canvasSize.h;
+      cvs.width = Math.round(W * dpr);
+      cvs.height = Math.round(H * dpr);
+      cvs.setAttribute('data-tc-orbit-dpr', String(dpr));
+      if (ctx2d.setTransform) ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var topH = Math.round(H * 0.68);
+      var profTop = topH + 10;
+      var profH = H - profTop - 16;
+
+      // Space backdrop
+      ctx2d.fillStyle = isContrast ? '#000000' : '#06131c';
+      ctx2d.fillRect(0, 0, W, H);
+
+      // Curved Earth limb + atmospheric shell
+      var earthCx = W * 0.5;
+      var earthR = W * 1.45;
+      var surfY = topH - 18;
+      var earthCy = surfY + earthR;
+      var maxAltPlot = Math.max(145, altKm + 25);
+      var pxPerKm = (surfY - 22) / maxAltPlot;
+
+      // Atmospheric shell glow (0..120 km)
+      var atmoR = earthR + 120 * pxPerKm;
+      ctx2d.save();
+      ctx2d.beginPath();
+      ctx2d.rect(0, 0, W, topH);
+      ctx2d.clip();
+      if (!isContrast) {
+        var atmoGrad = ctx2d.createRadialGradient(earthCx, earthCy, earthR, earthCx, earthCy, atmoR);
+        atmoGrad.addColorStop(0, 'rgba(56,189,248,0.42)');
+        atmoGrad.addColorStop(0.55, 'rgba(14,165,233,0.16)');
+        atmoGrad.addColorStop(1, 'rgba(14,165,233,0)');
+        ctx2d.fillStyle = atmoGrad;
+        ctx2d.beginPath(); ctx2d.arc(earthCx, earthCy, atmoR, Math.PI * 1.1, Math.PI * 1.9); ctx2d.fill();
+      }
+      // 120 km entry interface arc
+      ctx2d.strokeStyle = isContrast ? '#ffff00' : 'rgba(125,211,252,0.55)';
+      ctx2d.lineWidth = 1.2;
+      ctx2d.setLineDash([5, 4]);
+      ctx2d.beginPath(); ctx2d.arc(earthCx, earthCy, atmoR, Math.PI * 1.15, Math.PI * 1.85); ctx2d.stroke();
+      ctx2d.setLineDash([]);
+
+      // Earth limb disc
+      ctx2d.fillStyle = isContrast ? '#000000' : '#123d34';
+      ctx2d.strokeStyle = isContrast ? '#00ff00' : '#34d399';
+      ctx2d.lineWidth = 2.2;
+      ctx2d.beginPath(); ctx2d.arc(earthCx, earthCy, earthR, Math.PI * 1.15, Math.PI * 1.85); ctx2d.lineTo(W, topH); ctx2d.lineTo(0, topH); ctx2d.closePath();
+      ctx2d.fill(); ctx2d.stroke();
+
+      // Safe corridor wedge guide at entry point (left side)
+      var maxRange = Math.max(1200, sim.downrangeKm * 1.12);
+      var padL = 36, padR = 24;
+      var plotW = W - padL - padR;
+      function ptXY(downrangeKm, aKm) {
+        var frac = Math.min(1, Math.max(0, downrangeKm / maxRange));
+        var x = padL + frac * plotW;
+        var dx = x - earthCx;
+        var limbY = earthCy - Math.sqrt(Math.max(1, earthR * earthR - dx * dx));
+        var y = limbY - Math.min(maxAltPlot + 15, aKm) * pxPerKm;
+        return { x: x, y: y };
+      }
+
+      // Draw trajectory curve
+      var pts = sim.samples || [];
+      var activeCount = Math.max(2, Math.min(pts.length, Math.round(pts.length * Math.min(1, phase))));
+      var strokeCol = sim.outcome === 'safe-corridor'
+        ? (isContrast ? '#00ff00' : '#34d399')
+        : (sim.outcome === 'skip-out' ? (isContrast ? '#ffff00' : '#38bdf8') : (isContrast ? '#ff00ff' : '#fb7185'));
+
+      if (pts.length > 1) {
+        ctx2d.strokeStyle = strokeCol;
+        ctx2d.lineWidth = 2.8;
+        ctx2d.beginPath();
+        for (var i = 0; i < activeCount; i++) {
+          var p = ptXY(pts[i].downrangeKm, pts[i].altKm);
+          if (i === 0) ctx2d.moveTo(p.x, p.y); else ctx2d.lineTo(p.x, p.y);
+        }
+        ctx2d.stroke();
+
+        // Capsule marker + plasma heating glow at head
+        var head = pts[activeCount - 1];
+        var hp = ptXY(head.downrangeKm, head.altKm);
+        if (!isContrast && head.heatingWcm2 > 20) {
+          var glowR = Math.min(20, 6 + head.heatingWcm2 * 0.035);
+          var gGrad = ctx2d.createRadialGradient(hp.x, hp.y, 1, hp.x, hp.y, glowR);
+          gGrad.addColorStop(0, 'rgba(255,240,180,0.95)');
+          gGrad.addColorStop(0.5, 'rgba(251,146,60,0.55)');
+          gGrad.addColorStop(1, 'rgba(251,113,133,0)');
+          ctx2d.fillStyle = gGrad;
+          ctx2d.beginPath(); ctx2d.arc(hp.x, hp.y, glowR, 0, Math.PI * 2); ctx2d.fill();
+        }
+        ctx2d.fillStyle = isContrast ? '#ffff00' : '#ffffff';
+        ctx2d.beginPath(); ctx2d.arc(hp.x, hp.y, 4.2, 0, Math.PI * 2); ctx2d.fill();
+      }
+      ctx2d.restore();
+
+      // Top HUD text
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#9ad7c0';
+      ctx2d.font = '700 10px ui-monospace, monospace';
+      ctx2d.textAlign = 'left';
+      ctx2d.fillText('ORBITAL RE-ENTRY CORRIDOR (RK4 POLAR EARTH GRAVITY + DRAG)', 12, 16);
+      ctx2d.textAlign = 'right';
+      ctx2d.fillStyle = strokeCol;
+      ctx2d.fillText(sim.outcomeLabel.toUpperCase() + ' · PEAK ' + sim.peakG.toFixed(1) + ' G', W - 12, 16);
+
+      // Bottom G-Load profile panel
+      ctx2d.fillStyle = isContrast ? '#000000' : '#0b1e29';
+      ctx2d.fillRect(padL, profTop, plotW, profH);
+      ctx2d.strokeStyle = isContrast ? '#ffff00' : '#264f61';
+      ctx2d.lineWidth = 1;
+      ctx2d.strokeRect(padL, profTop, plotW, profH);
+
+      var maxGScale = Math.max(15, Math.ceil(sim.peakG * 1.15));
+      var g12Y = profTop + profH - (12 / maxGScale) * profH;
+      ctx2d.strokeStyle = isContrast ? '#ff00ff' : 'rgba(251,113,133,0.72)';
+      ctx2d.setLineDash([4, 3]);
+      ctx2d.beginPath(); ctx2d.moveTo(padL, g12Y); ctx2d.lineTo(padL + plotW, g12Y); ctx2d.stroke();
+      ctx2d.setLineDash([]);
+      ctx2d.fillStyle = isContrast ? '#ff00ff' : '#fda4af';
+      ctx2d.font = '700 9px ui-monospace, monospace';
+      ctx2d.textAlign = 'right';
+      ctx2d.fillText('12 G LIMIT', padL + plotW - 4, Math.max(profTop + 10, g12Y - 3));
+
+      if (pts.length > 1) {
+        var tMax = Math.max(1, sim.durationS);
+        ctx2d.strokeStyle = isContrast ? '#00ff00' : '#fbbf24';
+        ctx2d.lineWidth = 2;
+        ctx2d.beginPath();
+        for (var j = 0; j < activeCount; j++) {
+          var gx = padL + (pts[j].t / tMax) * plotW;
+          var gy = profTop + profH - Math.min(1, pts[j].gLoad / maxGScale) * profH;
+          if (j === 0) ctx2d.moveTo(gx, gy); else ctx2d.lineTo(gx, gy);
+        }
+        ctx2d.stroke();
+      }
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#cbd5e1';
+      ctx2d.textAlign = 'left';
+      ctx2d.fillText('G-LOAD PROFILE (0..' + maxGScale + ' G) · MAX HEAT ' + sim.maxHeatingProxy.toFixed(0) + ' W/cm²', padL + 6, profTop + 12);
+    }, [sim, phase, canvasSize, isDark, isContrast, altKm]);
+
+    return h('section', { className: 'tc-orbit-card', 'data-tc-orbit-plotter': 'true', 'aria-labelledby': 'tc-orbit-heading' },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
+        h('div', null,
+          h('h3', { id: 'tc-orbit-heading', style: { margin: 0, fontSize: 18 } }, 'Orbital Re-Entry Corridor Plotter'),
+          h('p', { id: 'tc-orbit-caption', style: { margin: '4px 0 0', fontSize: 12.5, lineHeight: 1.45 } }, '2D polar RK4 integration of Earth gravity and exponential atmospheric drag. Compare Skip-Out, Safe Splashdown Corridor, and Steep High-G Burn-Up.')
+        ),
+        h('strong', { 'data-tc-orbit-outcome': sim.outcome, style: { padding: '5px 10px', borderRadius: 999, border: '1px solid currentColor', fontSize: 12 } }, sim.outcomeLabel)
+      ),
+      h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 } },
+        REENTRY_PRESETS.map(function (pr) {
+          var active = Math.abs(entryAngleDeg - pr.entryAngleDeg) < 0.15 && Math.abs(speedKmS - pr.speedKmS) < 0.2;
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            className: 'tc-orbit-btn' + (active ? ' is-active' : ''),
+            style: { minHeight: 44 },
+            onClick: function () { setEntryAngleDeg(pr.entryAngleDeg); setSpeedKmS(pr.speedKmS); setAltKm(pr.altKm); setDragCoeff(pr.dragCoeff); setPhase(0.05); }
+          }, pr.label);
+        }),
+        h('button', {
+          type: 'button',
+          className: 'tc-orbit-btn',
+          style: { minHeight: 44 },
+          onClick: function () { setPlaying(function (v) { return !v; }); }
+        }, playing ? 'Pause Capsule' : 'Animate Capsule')
+      ),
+      h('div', { ref: hostRef, style: { width: '100%', marginTop: 10 } },
+        h('canvas', {
+          ref: canvasRef,
+          'data-tc-orbit-canvas': 'true',
+          role: 'img',
+          'aria-labelledby': 'tc-orbit-heading tc-orbit-caption',
+          style: { display: 'block', width: '100%', height: canvasSize.h + 'px', borderRadius: 10 }
+        })
+      ),
+      h('div', { className: 'tc-orbit-controls' },
+        h('label', { className: 'tc-field' }, 'Entry Angle (' + entryAngleDeg.toFixed(1) + ' deg)',
+          h('input', { type: 'range', min: 1.0, max: 18.0, step: 0.2, value: entryAngleDeg, onChange: function (e) { setEntryAngleDeg(parseFloat(e.target.value)); setPhase(1); }, style: { minHeight: 44 } })
+        ),
+        h('label', { className: 'tc-field' }, 'Entry Speed (' + speedKmS.toFixed(1) + ' km/s)',
+          h('input', { type: 'range', min: 7.4, max: 11.4, step: 0.1, value: speedKmS, onChange: function (e) { setSpeedKmS(parseFloat(e.target.value)); setPhase(1); }, style: { minHeight: 44 } })
+        ),
+        h('label', { className: 'tc-field' }, 'Entry Altitude (' + altKm + ' km)',
+          h('input', { type: 'range', min: 95, max: 160, step: 5, value: altKm, onChange: function (e) { setAltKm(parseInt(e.target.value, 10)); setPhase(1); }, style: { minHeight: 44 } })
+        ),
+        h('label', { className: 'tc-field' }, 'Drag Coeff Cd (' + dragCoeff.toFixed(2) + ')',
+          h('input', { type: 'range', min: 0.6, max: 2.2, step: 0.05, value: dragCoeff, onChange: function (e) { setDragCoeff(parseFloat(e.target.value)); setPhase(1); }, style: { minHeight: 44 } })
+        )
+      ),
+      h('div', { className: 'tc-result-grid', role: 'status' },
+        h('div', null, h('b', null, sim.peakG.toFixed(2) + ' G'), 'Peak deceleration'),
+        h('div', null, h('b', null, sim.maxHeatingProxy.toFixed(0) + ' W/cm²'), 'Max heating proxy'),
+        h('div', null, h('b', null, sim.downrangeKm.toFixed(0) + ' km'), 'Downrange (' + sim.durationS.toFixed(0) + ' s)')
+      ),
+      (function () {
+        var sweep = analyzeReentryCorridorSweep({ speedKmS: speedKmS, altKm: altKm, dragCoeff: dragCoeff });
+        var windowText = sweep.safeCount
+          ? ('Safe splashdown corridor found between ' + sweep.safeMinDeg.toFixed(0) + '° and ' + sweep.safeMaxDeg.toFixed(0) + '° (' + sweep.safeCount + ' of ' + sweep.rows.length + ' tested entry angles stay below 12 G and 420 W/cm²).')
+          : 'No tested angle between 2° and 12° stayed within the safe corridor at this speed and drag — try lowering entry speed or increasing drag.';
+        return h('details', { className: 'tc-angle-data', style: { marginTop: 12 }, 'data-tc-corridor-sweep': 'true' },
+          h('summary', { style: { cursor: 'pointer', fontWeight: 800, minHeight: 40, display: 'flex', alignItems: 'center' } }, 'Re-Entry Corridor Window Sweep (2°–12°)'),
+          h('p', { style: { margin: '8px 0', fontSize: 12.5, lineHeight: 1.5 } }, windowText),
+          h('div', { className: 'tc-replay-table-wrap' },
+            h('table', { className: 'tc-replay-table' },
+              h('caption', null, 'RK4 re-entry outcomes across entry angles at ' + speedKmS.toFixed(1) + ' km/s and Cd ' + dragCoeff.toFixed(2)),
+              h('thead', null, h('tr', null,
+                ['Entry Angle', 'Outcome', 'Peak G', 'Max Heat', 'Downrange', 'Inspect'].map(function (col) { return h('th', { scope: 'col', key: col }, col); })
+              )),
+              h('tbody', null, sweep.rows.map(function (r) {
+                return h('tr', { key: r.entryAngleDeg },
+                  h('th', { scope: 'row' }, r.entryAngleDeg.toFixed(0) + '°'),
+                  h('td', null, r.outcomeLabel),
+                  h('td', null, r.peakG.toFixed(1) + ' G'),
+                  h('td', null, r.maxHeatingProxy.toFixed(0) + ' W/cm²'),
+                  h('td', null, r.downrangeKm.toFixed(0) + ' km'),
+                  h('td', null, h('button', {
+                    type: 'button',
+                    className: 'tc-orbit-btn',
+                    style: { minHeight: 34, padding: '4px 10px', fontSize: 12 },
+                    onClick: function () { setEntryAngleDeg(r.entryAngleDeg); setPhase(0.05); }
+                  }, 'Load ' + r.entryAngleDeg.toFixed(0) + '°'))
+                );
+              }))
+            )
+          )
+        );
+      })()
+    );
+  }
+
   window.StemLab.registerTool('trajectoryComputing', {
     icon: '\uD83D\uDDA5\uFE0F',
     label: 'Trajectory Computing Lab',
@@ -1802,6 +2430,7 @@
     color: 'emerald',
     category: 'coding',
     gradeRange: '7-12',
+    themeMode: 'native',
     aliases: ['human computers', 'fortran', 'punch cards', 'trajectory', 'coding history', 'women in STEM'],
     questHooks: [
       {
@@ -1889,6 +2518,11 @@
       var React = ctx.React;
       var h = React.createElement;
       var isContrast = !!ctx.isContrast;
+      var isDark = !isContrast && !!ctx.isDark;
+      var tcThemeMode = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+      var tcThemePal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(tcThemeMode)
+        : null;
       var _tcPlainObj = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); };
       var d = (ctx.toolData && _tcPlainObj(ctx.toolData[STATE_KEY])) ? ctx.toolData[STATE_KEY] : {};
       var stage = safeStage(d.stage);
@@ -2059,12 +2693,15 @@
         });
       }
       function speak(text) {
+        if ((typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute))) return;
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(text); return; } catch (_) {}
+        }
         if (typeof ctx.callTTS === 'function') {
           // Read-aloud buttons only: force past the header narration switch (it gates automatic narration).
           try { ctx.callTTS(text, undefined, undefined, { force: true }); } catch (_) {}
         } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
           try {
-            if ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute) return;
             window.speechSynthesis.cancel();
             window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
           } catch (_) {}
@@ -2077,6 +2714,12 @@
         }
         var snapshot = createEvidenceRecord(d, Date.now());
         snapshot.fingerprint = currentEvidenceFingerprint;
+        // Keep the editable worksheet, program and deck separate from the
+        // evidence summary and its fingerprint.
+        snapshot.workspace = Object.assign({}, d, {
+          lastSnapshotAt: snapshot.timestamp, lastSnapshotFingerprint: currentEvidenceFingerprint,
+          restartConfirmOpen: false
+        });
         ctx.setToolSnapshots(function (prev) { return (Array.isArray(prev) ? prev : []).concat([snapshot]); });
         update({ lastSnapshotAt: snapshot.timestamp, lastSnapshotFingerprint: currentEvidenceFingerprint });
         if (typeof ctx.addToast === 'function') ctx.addToast(t('stem.trajectorycomputing.snapshot_saved', 'Trajectory evidence snapshot saved.'), 'success');
@@ -2920,11 +3563,16 @@
                   a.href = url;
                   a.download = 'trajectory-listing.for';
                   a.rel = 'noopener noreferrer';
-                  if (document.body) document.body.appendChild(a);
-                  a.click();
-                  if (a.parentNode) a.parentNode.removeChild(a);
-                  setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-                  ok = true;
+                  var okD = false;
+                  try {
+                    if (document.body) document.body.appendChild(a);
+                    a.click();
+                    okD = true;
+                  } finally {
+                    if (a.parentNode) a.parentNode.removeChild(a);
+                    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+                  }
+                  ok = okD;
                 }
               } catch (_) {}
               var msg = ok ? t('stem.trajectorycomputing.listing_downloaded', 'Program listing downloaded.') : t('stem.trajectorycomputing.download_unavailable', 'Download unavailable in this browser.');
@@ -2973,9 +3621,12 @@
         var apexX = 34 + (EXPECTED.vx * EXPECTED.peakTime / 4900) * 624;
         var apexY = 212 - (EXPECTED.peakHeight / (EXPECTED.peakHeight * 1.14)) * 190;
         var areaD = 'M 34,212 L ' + pts.replace(/ /g, ' L ') + ' L ' + round(landX, 1) + ',212 Z';
-        return h('figure', null,
-          h('p', { className: 'tc-chart-mobile-hint' }, t('stem.trajectorycomputing.scroll_chart_hint', '\u2194 Scroll the chart horizontally to keep every label readable.')),
-          h('div', { className: 'tc-chart-frame', role: 'region', tabIndex: 0, 'aria-label': t('stem.trajectorycomputing.scrollable_trajectory_chart', 'Scrollable trajectory chart') },
+        var tcBasePts = [];
+        for (var tci = 0; tci <= 32; tci++) {
+          var tct = EXPECTED.flightTime * tci / 32;
+          tcBasePts.push([EXPECTED.vx * tct, Math.max(0, MISSION.height + EXPECTED.vy * tct - 0.5 * MISSION.gravity * tct * tct)]);
+        }
+        var tcFrame = h('div', { className: 'tc-chart-frame', role: 'region', tabIndex: 0, 'aria-label': t('stem.trajectorycomputing.scrollable_trajectory_chart', 'Scrollable trajectory chart') },
           h('svg', { className: 'tc-chart', viewBox: '0 0 680 245', role: 'img', 'aria-labelledby': 'tc-chart-title tc-chart-desc' },
             h('title', { id: 'tc-chart-title' }, t('stem.trajectorycomputing.aurora_test_3_predicted_trajectory', 'Aurora Test 3 predicted trajectory')),
             h('desc', { id: 'tc-chart-desc' }, 'A parabolic flight path begins 30 meters above ground, reaches about ' + round(EXPECTED.peakHeight, 0) + ' meters, and lands about ' + round(EXPECTED.range, 0) + ' meters downrange inside the target zone.'),
@@ -3016,7 +3667,50 @@
             !isContrast && h('circle', { cx: landX - 2, cy: 210, r: 1.8, fill: '#ffffff', opacity: 0.7 }),
             h('text', { x: 38, y: 234, fill: '#d8eee5', fontSize: 14 }, t('stem.trajectorycomputing.0_m', '0 m')),
             h('text', { x: 555, y: 234, fill: '#d8eee5', fontSize: 14 }, t('stem.trajectorycomputing.target_zone', 'target zone'))
-          )),
+          ));
+        var tcView = (window.StemLab && window.StemLab.StudyStage) ? h(window.StemLab.StudyStage, {
+          React: React, t: t, name: 'trajectorycomputing', compareColumns: 420,
+          cfg: TC_ARC_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+          editorLabel: t('stem.trajectorycomputing.study_2d', '2D chart'),
+          title: t('stem.trajectorycomputing.study_views', 'Trajectory views'),
+          views: [
+            {
+              label: t('stem.trajectorycomputing.study_3d', '3D flight arc'),
+              description: '3D Aurora Test 3 flight arc reaching ' + round(EXPECTED.peakHeight, 0) + ' m downrange to ' + round(EXPECTED.range, 0) + ' m (drag to orbit).',
+              caption: '3D Aurora Test 3 flight arc reaching ' + round(EXPECTED.peakHeight, 0) + ' m downrange to ' + round(EXPECTED.range, 0) + ' m (drag to orbit).',
+              legend: [
+                { color: isContrast ? '#ffff00' : '#ffcf70', label: t('stem.trajectorycomputing.study_leg_base', 'Baseline arc'), line: true },
+                { color: isContrast ? '#ff4dff' : '#ff8a5b', label: t('stem.trajectorycomputing.study_leg_zone', 'Target zone') }
+              ],
+              model: {
+                sig: ['base', MISSION.angle, isContrast ? 1 : 0].join('|'),
+                hc: isContrast, maxRange: 4900, maxPeak: EXPECTED.peakHeight * 1.14, launchH: MISSION.height,
+                zoneMin: MISSION.zoneMin, zoneMax: MISSION.zoneMax,
+                baseLabel: MISSION.angle + '°',
+                base: { pts: tcBasePts, peakX: EXPECTED.vx * EXPECTED.peakTime, peakY: EXPECTED.peakHeight, range: EXPECTED.range }
+              }
+            },
+            {
+              label: t('stem.trajectorycomputing.study_compare', 'Compare'), paired: true,
+              description: '2D chart paired with 3D trajectory arc (drag to orbit).',
+              caption: '2D chart paired with 3D trajectory arc (drag to orbit).',
+              legend: [
+                { color: isContrast ? '#ffff00' : '#ffcf70', label: t('stem.trajectorycomputing.study_leg_base', 'Baseline arc'), line: true },
+                { color: isContrast ? '#ff4dff' : '#ff8a5b', label: t('stem.trajectorycomputing.study_leg_zone', 'Target zone') }
+              ],
+              model: {
+                sig: ['base', MISSION.angle, isContrast ? 1 : 0].join('|'),
+                hc: isContrast, maxRange: 4900, maxPeak: EXPECTED.peakHeight * 1.14, launchH: MISSION.height,
+                zoneMin: MISSION.zoneMin, zoneMax: MISSION.zoneMax,
+                baseLabel: MISSION.angle + '°',
+                base: { pts: tcBasePts, peakX: EXPECTED.vx * EXPECTED.peakTime, peakY: EXPECTED.peakHeight, range: EXPECTED.range }
+              }
+            }
+          ]
+        }, tcFrame) : tcFrame;
+        return h('figure', null,
+          h('p', { className: 'tc-chart-mobile-hint' }, t('stem.trajectorycomputing.scroll_chart_hint', '\u2194 Scroll the chart horizontally to keep every label readable.')),
+          tcView,
           h('figcaption', { className: 'tc-lede' }, 'Text alternative: peak height ' + round(EXPECTED.peakHeight, 1) + ' m; flight time ' + round(EXPECTED.flightTime, 2) + ' s; landing distance ' + round(EXPECTED.range, 1) + ' m; predicted landing is inside the 4,550-4,700 m target zone.')
         );
       }
@@ -3042,9 +3736,14 @@
         var compPts = trajectoryPathFor(comparisonMission, comparison.result, { maxRange: maxRange, maxPeak: maxPeak });
         var baseAreaD = 'M 34,212 L ' + basePts.replace(/ /g, ' L ') + ' L ' + round(baselineLandingX, 1) + ',212 Z';
         var compAreaD = 'M 34,212 L ' + compPts.replace(/ /g, ' L ') + ' L ' + round(comparisonLandingX, 1) + ',212 Z';
-        return h('figure', { className: 'tc-comparison-figure' },
-          h('p', { className: 'tc-chart-mobile-hint' }, t('stem.trajectorycomputing.scroll_comparison_chart_hint', '\u2194 Scroll the comparison chart horizontally to keep axes and annotations readable.')),
-          h('div', { className: 'tc-chart-frame', role: 'region', tabIndex: 0, 'aria-label': t('stem.trajectorycomputing.scrollable_comparison_chart', 'Scrollable baseline and comparison trajectory chart') },
+        var tcCmpBasePts = [], tcCmpAltPts = [];
+        for (var ci = 0; ci <= 32; ci++) {
+          var bt = EXPECTED.flightTime * ci / 32;
+          tcCmpBasePts.push([EXPECTED.vx * bt, Math.max(0, MISSION.height + EXPECTED.vy * bt - 0.5 * MISSION.gravity * bt * bt)]);
+          var ct = comparison.result.flightTime * ci / 32;
+          tcCmpAltPts.push([comparison.result.vx * ct, Math.max(0, comparisonMission.height + comparison.result.vy * ct - 0.5 * comparisonMission.gravity * ct * ct)]);
+        }
+        var tcCmpFrame = h('div', { className: 'tc-chart-frame', role: 'region', tabIndex: 0, 'aria-label': t('stem.trajectorycomputing.scrollable_comparison_chart', 'Scrollable baseline and comparison trajectory chart') },
           h('svg', { className: 'tc-chart', viewBox: '-24 0 704 270', role: 'img', 'aria-labelledby': 'tc-comparison-title tc-comparison-desc' },
             h('title', { id: 'tc-comparison-title' }, t('stem.trajectorycomputing.dual_trajectory_comparison', 'Baseline and comparison trajectory')),
             h('desc', { id: 'tc-comparison-desc' }, 'Annotated distance-by-height chart. The solid 38-degree baseline peaks at ' + round(EXPECTED.peakHeight, 1) + ' meters and lands at ' + round(EXPECTED.range, 1) + ' meters. The dashed ' + comparison.angle + '-degree path peaks at ' + round(comparison.result.peakHeight, 1) + ' meters and lands at ' + round(comparison.result.range, 1) + ' meters, ' + relationPhrase(comparison.relation) + ' the baseline. The target zone is shown with a diagonal pattern.'),
@@ -3106,10 +3805,41 @@
             h('text', { x: 346, y: 260, textAnchor: 'middle', fill: '#fff', fontSize: 14, fontWeight: 800 }, t('stem.trajectorycomputing.distance_m', 'Distance (m)')),
             h('text', { x: -10, y: 160, fill: '#fff', fontSize: 14, transform: 'rotate(-90 -10 160)' }, t('stem.trajectorycomputing.height_m', 'Height (m)')),
             h('text', { x: zoneX + zoneWidth / 2, y: 36, textAnchor: 'middle', fill: '#fff', fontSize: 14, fontWeight: 900, stroke: '#102d27', strokeWidth: 4, paintOrder: 'stroke' }, t('stem.trajectorycomputing.target_zone', 'TARGET ZONE'))
-          )),
-          h('ul', { className: 'tc-chart-legend', 'aria-label': t('stem.trajectorycomputing.trajectory_legend', 'Trajectory legend') },
-            h('li', null, h('span', { className: 'tc-legend-line', 'aria-hidden': 'true' }), t('stem.trajectorycomputing.solid_baseline', 'Solid: 38-degree baseline')),
-            h('li', null, h('span', { className: 'tc-legend-line compare', 'aria-hidden': 'true' }), t('stem.trajectorycomputing.dashed_comparison', 'Dashed: ') + comparison.angle + t('stem.trajectorycomputing.degree_comparison', '-degree comparison'))
+          ));
+        var tcCmpModel = {
+          sig: ['cmp', MISSION.angle, comparison.angle, isContrast ? 1 : 0].join('|'),
+          hc: isContrast, maxRange: maxRange, maxPeak: maxPeak, launchH: MISSION.height,
+          zoneMin: MISSION.zoneMin, zoneMax: MISSION.zoneMax,
+          baseLabel: MISSION.angle + '°', compLabel: comparison.angle + '°',
+          base: { pts: tcCmpBasePts, peakX: EXPECTED.vx * EXPECTED.peakTime, peakY: EXPECTED.peakHeight, range: EXPECTED.range },
+          comp: { pts: tcCmpAltPts, peakX: comparison.result.vx * comparison.result.peakTime, peakY: comparison.result.peakHeight, range: comparison.result.range }
+        };
+        var tcCmpLeg = [
+          { color: isContrast ? '#ffff00' : '#ffcf70', label: t('stem.trajectorycomputing.study_leg_base', 'Baseline arc'), line: true },
+          { color: isContrast ? '#00ffff' : '#6ee7b7', label: t('stem.trajectorycomputing.study_leg_alt', 'Comparison arc'), line: true },
+          { color: isContrast ? '#ff4dff' : '#ff8a5b', label: t('stem.trajectorycomputing.study_leg_zone', 'Target zone') }
+        ];
+        var tcCmpCap = '3D comparison: ' + MISSION.angle + '° baseline vs ' + comparison.angle + '° launch arc separated in depth (drag to orbit).';
+        var tcCmpView = (window.StemLab && window.StemLab.StudyStage) ? h(window.StemLab.StudyStage, {
+          React: React, t: t, name: 'trajectorycomputing', compareColumns: 420,
+          cfg: TC_ARC_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+          editorLabel: t('stem.trajectorycomputing.study_2d', '2D chart'),
+          title: t('stem.trajectorycomputing.study_views', 'Trajectory views'),
+          views: [
+            { label: t('stem.trajectorycomputing.study_3d', '3D flight arc'), description: tcCmpCap, caption: tcCmpCap, legend: tcCmpLeg, model: tcCmpModel },
+            { label: t('stem.trajectorycomputing.study_compare', 'Compare'), paired: true, description: tcCmpCap, caption: tcCmpCap, legend: tcCmpLeg, model: tcCmpModel }
+          ]
+        }, tcCmpFrame) : tcCmpFrame;
+        return h('figure', { className: 'tc-comparison-figure' },
+          h('p', { className: 'tc-chart-mobile-hint' }, t('stem.trajectorycomputing.scroll_comparison_chart_hint', '\u2194 Scroll the comparison chart horizontally to keep axes and annotations readable.')),
+          tcCmpView,
+          h('details', { 'data-tc-chart-legend-details': 'true', style: { margin: '9px 0' } },
+            h('summary', { style: { cursor: 'pointer', fontSize: 12, fontWeight: 700, listStylePosition: 'outside' } },
+              t('stem.trajectorycomputing.trajectory_legend', 'Trajectory legend')),
+            h('ul', { className: 'tc-chart-legend', 'aria-label': t('stem.trajectorycomputing.trajectory_legend', 'Trajectory legend') },
+              h('li', null, h('span', { className: 'tc-legend-line', 'aria-hidden': 'true' }), t('stem.trajectorycomputing.solid_baseline', 'Solid: 38-degree baseline')),
+              h('li', null, h('span', { className: 'tc-legend-line compare', 'aria-hidden': 'true' }), t('stem.trajectorycomputing.dashed_comparison', 'Dashed: ') + comparison.angle + t('stem.trajectorycomputing.degree_comparison', '-degree comparison'))
+            )
           ),
           h('figcaption', { className: 'tc-lede' }, t('stem.trajectorycomputing.comparison_text_alternative', 'Text alternative: ') + 'baseline ' + round(EXPECTED.range, 1) + ' m; comparison ' + round(comparison.result.range, 1) + ' m; change ' + (comparison.difference >= 0 ? '+' : '') + round(comparison.difference, 1) + ' m.')
         );
@@ -3120,17 +3850,60 @@
           [t('stem.trajectorycomputing.baseline_case', '38-degree baseline'), MISSION.angle + ' deg', MISSION.speed + ' m/s', round(EXPECTED.flightTime, 2) + ' s', round(EXPECTED.peakHeight, 1) + ' m', round(EXPECTED.range, 1) + ' m', EXPECTED.inZone ? t('stem.trajectorycomputing.inside', 'Inside') : t('stem.trajectorycomputing.outside', 'Outside')],
           [comparison.angle + t('stem.trajectorycomputing.degree_comparison_case', '-degree comparison'), comparison.angle + ' deg', MISSION.speed + ' m/s', round(comparison.result.flightTime, 2) + ' s', round(comparison.result.peakHeight, 1) + ' m', round(comparison.result.range, 1) + ' m', comparison.result.inZone ? t('stem.trajectorycomputing.inside', 'Inside') : t('stem.trajectorycomputing.outside', 'Outside')]
         ];
-        return h('details', { className: 'tc-angle-data' },
-          h('summary', null, t('stem.trajectorycomputing.open_numeric_chart_data', 'Open numeric chart data')),
-          h('div', { className: 'tc-replay-table-wrap' },
-            h('table', { className: 'tc-replay-table' },
-              h('caption', null, t('stem.trajectorycomputing.angle_comparison_data_caption', 'Numeric data for the baseline and comparison trajectories')),
-              h('thead', null, h('tr', null,
-                [t('stem.trajectorycomputing.case', 'Case'), t('stem.trajectorycomputing.angle_2', 'Angle'), t('stem.trajectorycomputing.speed', 'Speed'), t('stem.trajectorycomputing.flight_time', 'Flight time'), t('stem.trajectorycomputing.peak_height', 'Peak height'), t('stem.trajectorycomputing.landing_range', 'Landing range'), t('stem.trajectorycomputing.target_zone', 'Target zone')].map(function (label) { return h('th', { scope: 'col', key: label }, label); })
-              )),
-              h('tbody', null, rows.map(function (row) {
-                return h('tr', { key: row[0] }, row.map(function (value, index) { return index === 0 ? h('th', { scope: 'row', key: value }, value) : h('td', { key: index }, value); }));
-              }))
+        var fullSweep = computeAngleSweepTable(MISSION);
+        function downloadSweepCsv() {
+          try {
+            var csv = angleSweepToCsv(fullSweep);
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'trajectory-angle-sweep-' + fullSweep.missionId + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            if (typeof ctx.announceToSR === 'function') ctx.announceToSR('Angle sweep CSV exported.');
+          } catch (_) {}
+        }
+        return h('div', null,
+          h('details', { className: 'tc-angle-data' },
+            h('summary', null, t('stem.trajectorycomputing.open_numeric_chart_data', 'Open numeric chart data')),
+            h('div', { className: 'tc-replay-table-wrap' },
+              h('table', { className: 'tc-replay-table' },
+                h('caption', null, t('stem.trajectorycomputing.angle_comparison_data_caption', 'Numeric data for the baseline and comparison trajectories')),
+                h('thead', null, h('tr', null,
+                  [t('stem.trajectorycomputing.case', 'Case'), t('stem.trajectorycomputing.angle_2', 'Angle'), t('stem.trajectorycomputing.speed', 'Speed'), t('stem.trajectorycomputing.flight_time', 'Flight time'), t('stem.trajectorycomputing.peak_height', 'Peak height'), t('stem.trajectorycomputing.landing_range', 'Landing range'), t('stem.trajectorycomputing.target_zone', 'Target zone')].map(function (label) { return h('th', { scope: 'col', key: label }, label); })
+                )),
+                h('tbody', null, rows.map(function (row) {
+                  return h('tr', { key: row[0] }, row.map(function (value, index) { return index === 0 ? h('th', { scope: 'row', key: value }, value) : h('td', { key: index }, value); }));
+                }))
+              )
+            )
+          ),
+          h('details', { className: 'tc-angle-data', style: { marginTop: 8 }, 'data-tc-angle-sweep': 'true' },
+            h('summary', null, 'Full launch-angle sweep (20°–60°) & CSV export'),
+            h('p', { className: 'tc-lede', style: { marginTop: 8 } }, 'Because release height is ' + fullSweep.height + ' m above the landing plane, maximum range peaks near ' + fullSweep.optimalAngle + '° (' + fullSweep.maxRange.toFixed(1) + ' m) — slightly below 45° — and ' + fullSweep.inZoneCount + ' tested angles land inside the ' + fullSweep.zoneMin + '–' + fullSweep.zoneMax + ' m zone.'),
+            h('div', { className: 'tc-row', style: { marginBottom: 8 } },
+              h('button', { type: 'button', className: 'tc-small', onClick: downloadSweepCsv }, 'Export sweep CSV')
+            ),
+            h('div', { className: 'tc-replay-table-wrap' },
+              h('table', { className: 'tc-replay-table' },
+                h('caption', null, 'Launch-angle parameter sweep for ' + fullSweep.missionName),
+                h('thead', null, h('tr', null,
+                  ['Angle', 'Flight time', 'Peak height', 'Landing range', 'Delta vs 38°', 'Zone'].map(function (col) { return h('th', { scope: 'col', key: col }, col); })
+                )),
+                h('tbody', null, fullSweep.rows.map(function (r) {
+                  return h('tr', { key: r.angle },
+                    h('th', { scope: 'row' }, r.angle + ' deg'),
+                    h('td', null, r.flightTime.toFixed(2) + ' s'),
+                    h('td', null, r.peakHeight.toFixed(1) + ' m'),
+                    h('td', null, r.range.toFixed(1) + ' m'),
+                    h('td', null, (r.deltaFromBaseline >= 0 ? '+' : '') + r.deltaFromBaseline.toFixed(1) + ' m'),
+                    h('td', null, r.inZone ? 'Inside' : 'Outside')
+                  );
+                }))
+              )
             )
           )
         );
@@ -3355,11 +4128,16 @@
                     a.href = url;
                     a.download = 'trajectory-printout.txt';
                     a.rel = 'noopener noreferrer';
-                    if (document.body) document.body.appendChild(a);
-                    a.click();
-                    if (a.parentNode) a.parentNode.removeChild(a);
-                    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-                    ok = true;
+                    var okD = false;
+                    try {
+                      if (document.body) document.body.appendChild(a);
+                      a.click();
+                      okD = true;
+                    } finally {
+                      if (a.parentNode) a.parentNode.removeChild(a);
+                      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+                    }
+                    ok = okD;
                   }
                 } catch (_) {}
                 var msg = ok ? t('stem.trajectorycomputing.printout_downloaded', 'Line-printer output downloaded.') : t('stem.trajectorycomputing.download_unavailable', 'Download unavailable in this browser.');
@@ -3792,7 +4570,7 @@
         return renderBriefing();
       }
 
-      return h('div', { 'data-trajectory-lab': 'true', 'data-stem-tool-shell': 'true', 'data-low-distraction': lowDistraction ? 'true' : 'false' },
+      return h('div', { 'data-trajectory-lab': 'true', 'data-stem-tool-shell': 'true', 'data-tc-theme': tcThemeMode, 'data-low-distraction': lowDistraction ? 'true' : 'false' },
         h('div', { className: 'tc-shell' },
           h('a', { className: 'tc-skip-link', href: '#tc-main-content' }, t('stem.trajectorycomputing.skip_to_station_content', 'Skip to station content')),
           h('header', { className: 'tc-top' },
@@ -3905,7 +4683,10 @@
             h('span', null, t('stem.trajectorycomputing.affected_stations', 'Affected stations: ') + ((Array.isArray(d.revisionNotice.affectedStations) ? d.revisionNotice.affectedStations : []).map(stageLabel).join(', ') || currentStation[1]) + '.')
           ),
           h('div', { className: 'tc-grid' },
-            h('main', { id: 'tc-main-content', className: 'tc-paper', tabIndex: -1 }, renderStage()),
+            h('main', { id: 'tc-main-content', className: 'tc-paper', tabIndex: -1 },
+              renderStage(),
+              h(TrajectoryOrbitCanvas, { React: React, isDark: isDark, isContrast: isContrast, themePal: tcThemePal, reduceMotion: !!ctx.reduceMotion })
+            ),
             h('aside', { className: 'tc-side', 'aria-label': t('stem.trajectorycomputing.desk_references_and_historical_context', 'Desk references and historical context') },
               h('h3', null, t('stem.trajectorycomputing.desk_card', 'Desk card')),
               h('dl', null,
@@ -3947,9 +4728,9 @@
                     h('li', null, t('stem.trajectorycomputing.the_simulation_emphasizes_the_work_pro', 'The simulation emphasizes the work process; it does not turn discrimination or segregation into a game mechanic.'))
                   ),
                   h('p', null, t('stem.trajectorycomputing.this_simulation_uses_those_documented_', 'This simulation uses those documented kinds of work as educational context; it does not recreate a copyrighted story or portray a real person as a fictional character.')),
-                  h('p', null, h('a', { href: 'https://www.nasa.gov/centers-and-facilities/langley/katherine-johnson-biography/', target: '_blank', rel: 'noopener noreferrer' }, t('stem.trajectorycomputing.nasa_katherine_johnson_biography', 'NASA: Katherine Johnson biography'))),
-                  h('p', null, h('a', { href: 'https://www.nasa.gov/people/dorothy-vaughan/', target: '_blank', rel: 'noopener noreferrer' }, t('stem.trajectorycomputing.nasa_dorothy_vaughan_biography', 'NASA: Dorothy Vaughan biography'))),
-                  h('p', null, h('a', { href: 'https://www.nasa.gov/history/langleys-computers-1935-1970/', target: '_blank', rel: 'noopener noreferrer' }, t('stem.trajectorycomputing.nasa_history_langley_computers', 'NASA History: Langley\'s human computers')))
+                  h('p', null, h('a', { href: 'https://www.nasa.gov/centers-and-facilities/langley/katherine-johnson-biography/', target: '_blank', rel: 'noopener noreferrer', style: { display: 'inline-flex', alignItems: 'center', minHeight: '24px', padding: '3px 0' } }, t('stem.trajectorycomputing.nasa_katherine_johnson_biography', 'NASA: Katherine Johnson biography'))),
+                  h('p', null, h('a', { href: 'https://www.nasa.gov/people/dorothy-vaughan/', target: '_blank', rel: 'noopener noreferrer', style: { display: 'inline-flex', alignItems: 'center', minHeight: '24px', padding: '3px 0' } }, t('stem.trajectorycomputing.nasa_dorothy_vaughan_biography', 'NASA: Dorothy Vaughan biography'))),
+                  h('p', null, h('a', { href: 'https://www.nasa.gov/history/langleys-computers-1935-1970/', target: '_blank', rel: 'noopener noreferrer', style: { display: 'inline-flex', alignItems: 'center', minHeight: '24px', padding: '3px 0' } }, t('stem.trajectorycomputing.nasa_history_langley_computers', 'NASA History: Langley\'s human computers')))
                 )
               ),
               h('details', null,

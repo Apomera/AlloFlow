@@ -53,7 +53,13 @@ describe('researchSuiteOnly presentation (module)', () => {
   });
 
   it('research-only mode drops the tab bar and renames the dialog', () => {
-    expect(ac).toContain('!isIndependentMode && !researchSuiteOnly && /*#__PURE__*/React.createElement("div", {\n      className: "flex border-b border-slate-200 bg-slate-50/50 px-4 shrink-0"');
+    // Follow the actual tab list and its guard, independent of responsive padding.
+    const tabs = ac.slice(ac.indexOf('!isIndependentMode && !researchSuiteOnly &&'), ac.indexOf('}, tab.desc))))'));
+    expect(tabs).toMatch(/^!isIndependentMode && !researchSuiteOnly && [^\n]*React\.createElement\("div", \{/);
+    expect(tabs).toContain("inert: selectedStudent ? '' : undefined");
+    expect(tabs.match(/id: '[^']+'/g)).toEqual(["id: 'assessments'", "id: 'students'", "id: 'research'"]);
+    expect(tabs).toContain("filter(tab => !isParentMode || tab.id === 'assessments')");
+    expect(tabs).toContain('"aria-pressed": effectiveTab === tab.id');
     expect(ac).toContain("researchSuiteOnly ? '\\u{1F9EA} Research Suite' : ");
   });
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -29,7 +30,7 @@ describe('Wave 25: Shipped companion HTML CSP, safe JSON parsing & WCAG 2.1 AA p
 
     const fnIdx = html.indexOf('function _sbSafeParse(');
     expect(fnIdx).toBeGreaterThan(-1);
-    const fnSlice = html.slice(fnIdx, html.indexOf('function getBridgeVerifier('));
+    const fnSlice = html.slice(fnIdx, indexOfOrThrow(html, 'function getBridgeVerifier('));
     const parseFn = vm.runInNewContext(`${fnSlice}\n_sbSafeParse;`, {});
     const poisoned = '{"__proto__":{"w25SbPolluted":true},"constructor":{"prototype":{"w25SbPolluted2":true}},"kind":"pwhash"}';
     const parsed = parseFn(poisoned);

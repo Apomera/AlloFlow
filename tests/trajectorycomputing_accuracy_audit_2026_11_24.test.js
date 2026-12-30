@@ -1,6 +1,7 @@
 // Accuracy + pedagogy audit of the Trajectory Computing Lab (2026-11-24).
 // Fail-first: TC_TOOL_FILE=C:/tmp/sports_labs_1123/trajectorycomputing/start.js npx vitest run tests/trajectorycomputing_accuracy_audit_2026_11_24.test.js
 import { beforeEach, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -104,7 +105,7 @@ describe('Trajectory Computing Lab accuracy audit', () => {
 
   it('small buttons meet 44 px and the style block has no text under 12 px', () => {
     expect(SRC).toContain('.tc-small{background:#173c32;color:#fff;min-width:44px;min-height:44px');
-    const styleBlock = SRC.slice(SRC.indexOf("style.id = 'trajectory-computing-styles'"), SRC.indexOf("].join('');", SRC.indexOf("style.id = 'trajectory-computing-styles'")));
+    const styleBlock = sliceBetween(SRC, "style.id = 'trajectory-computing-styles'", "].join('');");
     const tiny = styleBlock.match(/(?:font-size:|font:\d{3} )(?:[0-9]|1[01])(?:\.\d+)?px/g) || [];
     expect(tiny).toEqual([]);
   });

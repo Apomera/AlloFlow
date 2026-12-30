@@ -376,6 +376,13 @@
     "aria_review_option_plain": "Option {num}",
     "title_boss_defeated": "{name} (defeated)",
     "title_boss_undefeated": "{name} (not yet defeated)",
-    "aria_practice_in_study_hall": "Practice {name} in Study Hall"
+    "aria_practice_in_study_hall": "Practice {name} in Study Hall",
+    "study_2d": "2D quadrant",
+    "study_3d": "3D balance deck",
+    "study_compare": "Compare",
+    "study_views": "Workload balance views",
+    "study_leg_good": "High learning / safe",
+    "study_leg_risk": "Low learning / risky",
+    "study_leg_cur": "Current setting"
   }
 }

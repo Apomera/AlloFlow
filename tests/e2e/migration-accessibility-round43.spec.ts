@@ -2,7 +2,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { makeHarness, mount, data, writes, frames, settled } from './helpers/migration_round31';
+import { makeHarness, mount, data, writes, frames, settled, openFolds } from './helpers/migration_round31';
 
 test.describe.configure({ timeout: 150_000, retries: 0 });
 const report = process.env.MIGRATION_REPORT_DIR || join(process.cwd(), 'reports/migration-deep-review-round43-2026-10-24');
@@ -34,7 +34,7 @@ async function openScene(page: Page, dark = false, reduced = true, extra = {}, s
     flightStudyObservations: { drafts: { 'canada_goose:tail': 'Retain the learner evidence.' } }, ...extra
   } });
   await expect(guide(page)).toBeVisible(); await expect(stage(page)).toHaveAttribute('data-flight-ready', 'true');
-  await frames(page);
+  await openFolds(page); await frames(page);
 }
 function savedWork(state: any) {
   return Object.fromEntries(['inquiry', 'flightStudyObservations', 'flightInvestigation', 'flightChallenges'].map(key => [key, state[key]]));
@@ -205,7 +205,7 @@ test('scene playback and camera shortcuts explain effective motion without repea
   const species = page.getByRole('combobox', { name: '3D migration focus species', exact: true });
   await species.selectOption('monarch');
   const season = page.getByRole('combobox', { name: 'Migration season and direction', exact: true });
-  await season.selectOption('spring');
+  await openFolds(page); await season.selectOption('spring');
   await expect(page.locator('[data-scene-route]')).toContainText(/Mexico/i);
   await expect(stage(page)).toHaveAttribute('aria-label', /Monarch/); await expect(summary(page)).not.toContainText(/feathers/i);
   const route = await page.locator('[data-scene-route]').textContent();
@@ -250,13 +250,13 @@ test('learning fields expose their visible prompts and investigation progress is
   await page.getByRole('textbox', { name: labels[3][1], exact: true }).fill('A tailwind will increase ground speed.');
   await expect(progress.locator('[data-experiment-progress-status]')).toHaveText(['Prediction saved', 'Not yet complete', 'Not yet complete']);
   await activate(page, page.locator('[data-experiment-action="baseline"]'));
-  await expect(progress.locator('[data-experiment-progress-status]')).toHaveText(['Prediction saved', 'Baseline captured', 'Not yet complete']);
-  await page.getByRole('slider', { name: /Along-route wind in meters per second/ }).fill('10');
+  await expect(progress.locator('[data-experiment-progress-status]')).toHaveText(['Prediction saved', 'Baseline saved', 'Not yet complete']);
+  await page.getByRole('slider', { name: /Wind along the route/ }).fill('10');
   await activate(page, page.locator('[data-experiment-action="record"]'));
   await page.getByRole('textbox', { name: labels[4][1], exact: true }).fill('Only wind changed, and ground speed increased.');
-  await expect(progress.locator('[data-experiment-progress-status]')).toHaveText(['Prediction saved', 'Baseline captured', 'Not yet complete']);
+  await expect(progress.locator('[data-experiment-progress-status]')).toHaveText(['Prediction saved', 'Baseline saved', 'Not yet complete']);
   await page.getByRole('textbox', { name: labels[5][1], exact: true }).fill('The comparison supports my prediction within this model.');
-  await expect(progress.locator('[data-experiment-progress-status]')).toHaveText(['Prediction saved', 'Baseline captured', 'Evidence saved']);
+  await expect(progress.locator('[data-experiment-progress-status]')).toHaveText(['Prediction saved', 'Baseline saved', 'Evidence saved']);
   const final = await data(page);
   expect(final.inquiry).toEqual({ hypothesis: 'Retain the learner prediction.' });
   expect(final.flightStudyObservations.drafts['canada_goose:tail']).toBe('Retain the learner evidence.');

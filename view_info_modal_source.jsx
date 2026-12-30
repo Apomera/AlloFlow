@@ -42,6 +42,7 @@ function _ensureInfoModalA11yCss() {
     + R + ' :where(button,a,summary,[role="tab"],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #4f46e5;outline-offset:2px}'
     + '@media (forced-colors:active){' + R + ' :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}' + R + '{border:1px solid CanvasText!important}}'
     + '@media (prefers-reduced-motion:reduce){' + R + ',' + R + ' *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}'
+    + '@media print{' + R + ',div.fixed:has(>' + R + '){display:none!important}}'
     + '@media screen{'
     /* Reading themes (warm, cream, sage, sky, dim) */
     + RT + ' ' + R + '{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border:1px solid var(--allo-rt-border,#d6cbb3)!important}'
@@ -58,7 +59,6 @@ function _ensureInfoModalA11yCss() {
     + RT + ' ' + R + ' [role="tab"][aria-selected="true"]{background-color:var(--allo-rt-surface,#faf3e0)!important;border-bottom-color:var(--allo-rt-accent,#4338ca)!important;color:var(--allo-rt-fg,#1f2937)!important}'
     + RT + ' ' + R + ' :where(button:not([role="tab"]),a):where(' + SOLID_EX + '){color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}'
     + RT + ' ' + R + ' :where(button:not([role="tab"])[class*="bg-"]' + SOLID_EX + '){background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important}'
-    + RT + ' ' + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) button{background-color:rgba(15,23,42,0.38)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,0.4)!important}'
     + RT + ' ' + R + ' :where(input,select,textarea){background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#94a3b8)!important}'
     + RT + ' ' + R + ' :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#475569)!important;opacity:1!important}'
     + RT + ' ' + R + ' kbd{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border:1px solid var(--allo-rt-border,#94a3b8)!important}'
@@ -72,7 +72,9 @@ function _ensureInfoModalA11yCss() {
     + DK + ' ' + R + ' [role="tablist"]{background-color:#1e293b!important;border-color:#334155!important}'
     + DK + ' ' + R + ' [role="tab"]{color:#cbd5e1!important;background-color:transparent!important}'
     + DK + ' ' + R + ' [role="tab"][aria-selected="true"]{background-color:#0f172a!important;color:#f8fafc!important;border-bottom-color:#818cf8!important}'
-    + DK + ' ' + R + ' button:not([role="tab"])' + SOLID_EX + '{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}'
+    + DK + ' ' + R + ' button:not([role="tab"]):not(:disabled):not([aria-disabled="true"])' + SOLID_EX + '{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}'
+    + DK + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]){background-color:#0f172a!important;background-image:none!important;color:#94a3b8!important;border:1px dashed #64748b!important;opacity:1!important}'
+    + DK + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]) *{color:#94a3b8!important}'
     + DK + ' ' + R + ' :where(input,select,textarea){background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}'
     + DK + ' ' + R + ' :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}'
     + DK + ' ' + R + ' kbd{background-color:#0f172a!important;color:#f8fafc!important;border:1px solid #64748b!important}'
@@ -87,10 +89,16 @@ function _ensureInfoModalA11yCss() {
     + HC + ' ' + R + ' [role="tab"]{background-color:#000000!important;color:#ffffff!important;border:1px solid #ffff00!important}'
     + HC + ' ' + R + ' [role="tab"][aria-selected="true"]{background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}'
     + HC + ' ' + R + ' [role="tab"][aria-selected="true"] *{color:#000000!important}'
-    + HC + ' ' + R + ' button:not([role="tab"]){background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}'
-    + HC + ' ' + R + ' button:not([role="tab"]) *{color:#ffff00!important}'
-    + HC + ' ' + R + ' button:not([role="tab"]):is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}'
-    + HC + ' ' + R + ' button:not([role="tab"]):is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"]) *{color:#000000!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):not(:disabled):not([aria-disabled="true"]){background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):not(:disabled):not([aria-disabled="true"]) *{color:#ffff00!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"]):not(:disabled):not([aria-disabled="true"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"]):not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):hover:not(:disabled):not([aria-disabled="true"]),' + HC + ' ' + R + ' [role="tab"]:hover:not(:disabled):not([aria-disabled="true"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):hover:not(:disabled):not([aria-disabled="true"]) *,' + HC + ' ' + R + ' [role="tab"]:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"]):hover:not(:disabled):not([aria-disabled="true"]){background-color:#000000!important;color:#ffff00!important;border-color:#ffff00!important;outline:2px solid #ffffff!important;outline-offset:1px!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"]):hover:not(:disabled):not([aria-disabled="true"]) *{color:#ffff00!important}'
+    + HC + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]){background-color:#000000!important;background-image:none!important;color:#cbd5e1!important;border:2px dashed #94a3b8!important;opacity:1!important}'
+    + HC + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important}'
     + HC + ' ' + R + ' :where(input,select,textarea){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}'
     + HC + ' ' + R + ' :where(input,textarea)::placeholder{color:#e2e8f0!important;opacity:1!important}'
     + HC + ' ' + R + ' :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}'
@@ -244,6 +252,11 @@ const OSS_CREDITS = [
         featured: 11,
         blurb: 'The primary on-device neural text-to-speech voice: natural narration that runs right in the browser with no cloud round-trip, and the offline fallback in the School Box.',
         repo: 'https://github.com/hexgrad/kokoro' },
+      { name: 'mesm-tts', use: '10 fast distilled on-device English ONNX voices (2.3 to 6.5 MB each) and pure-JS PLX2/misaki-lite English G2P', license: 'Apache-2.0', url: 'https://huggingface.co/mesmertech/mesm-tts' },
+      { name: 'Paradee-8M', use: 'distilled Kokoro-82M af_heart architecture and training lineage for Heart Fast', license: 'Apache-2.0', url: 'https://github.com/sahilmahendrakar/paradee' },
+      { name: 'Gradium Phonon', use: 'phonon-31m-en teacher voices for the 9 fast US/UK on-device English voices', license: 'Apache-2.0', url: 'https://huggingface.co/gradium/phonon-31m-en' },
+      { name: 'Kyutai Pocket TTS', use: 'upstream architecture for the Gradium Phonon teacher voices', license: 'Apache-2.0', url: 'https://github.com/kyutai-labs/pocket-tts' },
+      { name: 'misaki', use: 'English grapheme-to-phoneme lexicon and rules for fast on-device English voices', license: 'Apache-2.0', url: 'https://github.com/hexgrad/misaki' },
       { name: 'Piper', use: 'neural text-to-speech (40+ languages) via piper-tts-web (Mintplex Labs) and the piper-wasm phonemizer', license: 'MIT (bundled eSpeak NG phonemizer GPL-3.0+; voices per model card)', url: 'https://github.com/rhasspy/piper',
         featured: 12,
         blurb: 'Fast neural text-to-speech across 40+ languages, used for on-device narration in the School Box.',
@@ -548,7 +561,7 @@ function OpenSourceTab({ t, onReportProblem }) {
                 className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
               {libQuery && (
-                <button type="button" onClick={() => setLibQuery('')} className="min-h-11 shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-oss-library-clear="true" onClick={() => { setLibQuery(''); try { document.getElementById('oss-library-filter')?.focus(); } catch (_) {} }} className="min-h-11 shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                   {t('about.fg_clear') || 'Clear'}
                 </button>
               )}
@@ -582,7 +595,7 @@ function OpenSourceTab({ t, onReportProblem }) {
           {libShown === 0 && (
             <div className="rounded-lg border border-dashed border-slate-300 bg-white p-4 text-center">
               <p className="text-sm font-bold text-slate-700">{fmtInfo(t('about.oss_filter_empty') || 'No libraries match “{query}”.', { query: libQuery.trim() })}</p>
-              <button type="button" onClick={() => setLibQuery('')} className="min-h-11 mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
+              <button type="button" data-oss-library-empty-clear="true" onClick={() => { setLibQuery(''); try { document.getElementById('oss-library-filter')?.focus(); } catch (_) {} }} className="min-h-11 mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
                 {t('about.clear_search') || 'Clear search'}
               </button>
             </div>
@@ -1976,7 +1989,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
             <span className="font-bold text-xs leading-tight text-slate-800 block"><AtlasHighlight text={area.name} query={query} /></span>
             <span className="text-xs leading-relaxed text-slate-600 block mt-0.5"><AtlasHighlight text={area.description} query={query} /></span>
             <span className="block mt-2">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-600 block mb-1">{t('about.atlas_area_focus') || 'Area focus'}</span>
+              <span className="text-xs font-black uppercase tracking-wider text-slate-600 block mb-1">{t('about.atlas_area_focus') || 'Area focus'}</span>
               <span role="list" aria-label={fmtInfo(t('about.atlas_area_focus_aria') || '{area} focus', { area: area.name })} className="flex flex-wrap gap-1">
                 {area.lens.map((focus, i) => (
                   <span role="listitem" key={focus + i} className={'inline-flex items-center gap-1 rounded-full border ' + visual.border + ' bg-white px-1.5 py-0.5 text-xs font-bold text-slate-600'}>
@@ -1999,7 +2012,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
       </summary>
       <div className="px-3 pb-3 pt-1 border-t border-slate-200/80">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <p className="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-2">{t('about.atlas_area_entries') || 'Catalog entries in this area'}</p>
+          <p className="text-xs font-black uppercase tracking-wider text-slate-600 mb-2">{t('about.atlas_area_entries') || 'Catalog entries in this area'}</p>
           {linkedTools.length > 0 && (
             <button
               type="button"
@@ -2070,7 +2083,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
                   className={'min-h-11 inline-flex items-center gap-1.5 text-xs font-medium rounded-full px-3 py-1.5 border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + (isSelected ? 'bg-sky-700 text-white border-sky-700 shadow-sm' : 'bg-white text-slate-700 border-sky-200 hover:border-sky-500 hover:bg-sky-50')}
                 >
                   <AtlasHighlight text={label} query={query} />
-                  <span aria-hidden="true" className={'text-[10px] font-bold ' + (isSelected ? 'text-sky-100' : 'text-sky-700')}>&#8599;</span>
+                  <span aria-hidden="true" className={'text-xs font-bold ' + (isSelected ? 'text-sky-100' : 'text-sky-700')}>&#8599;</span>
                 </button>
               </span>
             );
@@ -2153,7 +2166,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
                         aria-label={fmtInfo(t('about.atlas_link_open_aria') || 'Open {tool} on its own', { tool: label })}
                         className="min-h-11 inline-flex items-center justify-center rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
                       >
-                        {t('about.atlas_open') || 'Open'} <span aria-hidden="true" className="ml-1">&#8599;</span>
+                        {t('about.atlas_open') || 'Open'} <span aria-hidden="true" className="ms-1">&#8599;</span>
                       </a>
                     </div>
                   </li>
@@ -2292,7 +2305,7 @@ function AtlasLandscape({ hubs, onChooseHub, t }) {
                 ? (t('about.atlas_region_aria_one') || '{hub}: {count} catalog entries in 1 area. Open directory.')
                 : (t('about.atlas_region_aria_many') || '{hub}: {count} catalog entries across {areas} areas. Open directory.'), { hub: visual.name, count: hub.total, areas: catCount })}
               onClick={() => onChooseHub(hub.hub)}
-              className={'min-h-11 text-left rounded-xl border ' + visual.border + ' bg-gradient-to-br ' + visual.surface + ' p-3 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ' + (isLastOdd ? 'sm:col-span-2 sm:w-[calc(50%-0.3125rem)] sm:justify-self-center' : '')}
+              className={'min-h-11 text-start rounded-xl border ' + visual.border + ' bg-gradient-to-br ' + visual.surface + ' p-3 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ' + (isLastOdd ? 'sm:col-span-2 sm:w-[calc(50%-0.3125rem)] sm:justify-self-center' : '')}
             >
               <span className="flex items-start gap-2.5">
                 <span className="text-xl leading-none" aria-hidden="true">{hub.icon}</span>
@@ -2504,7 +2517,19 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, init
         </p>
       </div>
 
-      <div role="group" aria-label={t('about.atlas_view_aria') || 'Atlas view'} className="grid grid-cols-2 rounded-xl border border-slate-200 bg-slate-100 p-1">
+      <div data-info-atlas-view-toggle="true" role="group" aria-label={t('about.atlas_view_aria') || 'Atlas view'} onKeyDown={(event) => {
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        const key = event.key;
+        if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+        const btns = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+        const idx = btns.indexOf(document.activeElement);
+        if (btns.length < 2 || idx === -1) return;
+        const isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl') || (typeof document !== 'undefined' && document.documentElement?.dir === 'rtl');
+        const nextIdx = key === 'Home' ? 0 : key === 'End' ? btns.length - 1 : key === 'ArrowRight' ? (isRtl ? (idx - 1 + btns.length) % btns.length : (idx + 1) % btns.length) : (isRtl ? (idx + 1) % btns.length : (idx - 1 + btns.length) % btns.length);
+        event.preventDefault();
+        event.stopPropagation();
+        try { btns[nextIdx].focus(); } catch (_) {}
+      }} className="grid grid-cols-2 rounded-xl border border-slate-200 bg-slate-100 p-1">
         <button
           type="button"
           aria-pressed={atlasView === 'overview'}
@@ -2551,7 +2576,7 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, init
               </span>
             </div>
             <div className="relative">
-              <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600">&#x1F50E;</span>
+              <span aria-hidden="true" className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-600">&#x1F50E;</span>
               <input
                 id="atlas-search-input"
                 type="search"
@@ -2568,14 +2593,14 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, init
                 }}
                 aria-describedby="atlas-search-status"
                 placeholder={t('about.atlas_search_placeholder') || 'Try “fractions”, “self-regulation”, or “research”…'}
-                className="w-full min-h-11 appearance-none rounded-lg border border-slate-300 bg-slate-50 pl-9 pr-12 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:border-indigo-600"
+                className="w-full min-h-11 appearance-none rounded-lg border border-slate-300 bg-slate-50 ps-9 pe-12 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:border-indigo-600"
               />
               {atlasQuery && (
                 <button
                   type="button"
                   onClick={clearSearch}
                   aria-label={t('about.atlas_search_clear_aria') || 'Clear Atlas search'}
-                  className="absolute right-0 top-0 min-h-11 min-w-11 flex items-center justify-center rounded-r-lg text-slate-600 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600"
+                  className="absolute end-0 top-0 min-h-11 min-w-11 flex items-center justify-center rounded-e-lg text-slate-600 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600"
                 >
                   <span aria-hidden="true">&times;</span>
                 </button>
@@ -2587,8 +2612,20 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, init
           </section>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-            <h5 id="atlas-directory-title" className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-600">{t('about.atlas_directory_title') || 'Catalog directory'}</h5>
-            <div role="group" aria-label={t('about.atlas_visibility_aria') || 'Atlas hub visibility'} className="flex flex-wrap gap-1.5">
+            <h5 id="atlas-directory-title" className="text-xs font-black uppercase tracking-[0.18em] text-slate-600">{t('about.atlas_directory_title') || 'Catalog directory'}</h5>
+            <div data-info-atlas-visibility="true" role="group" aria-label={t('about.atlas_visibility_aria') || 'Atlas hub visibility'} onKeyDown={(event) => {
+              if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+              const key = event.key;
+              if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+              const btns = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+              const idx = btns.indexOf(document.activeElement);
+              if (btns.length < 2 || idx === -1) return;
+              const isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl') || (typeof document !== 'undefined' && document.documentElement?.dir === 'rtl');
+              const nextIdx = key === 'Home' ? 0 : key === 'End' ? btns.length - 1 : key === 'ArrowRight' ? (isRtl ? (idx - 1 + btns.length) % btns.length : (idx + 1) % btns.length) : (isRtl ? (idx + 1) % btns.length : (idx - 1 + btns.length) % btns.length);
+              event.preventDefault();
+              event.stopPropagation();
+              try { btns[nextIdx].focus(); } catch (_) {}
+            }} className="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 onClick={expandVisibleHubs}
@@ -3025,6 +3062,7 @@ function InfoModal({
 
   const closeHandlerRef = React.useRef(handleSetShowInfoModalToFalse);
   closeHandlerRef.current = handleSetShowInfoModalToFalse;
+  const infoDragFromInsideRef = React.useRef(false);
 
   React.useEffect(() => {
     const dialog = dialogRef.current;
@@ -3041,7 +3079,7 @@ function InfoModal({
     while (cursor && body && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         const hadInert = sibling.hasAttribute('inert');
         const prevInert = sibling.inert;
@@ -3081,13 +3119,27 @@ function InfoModal({
     (getFocusable()[0] || dialog).focus();
 
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (!dialog.isConnected || event.defaultPrevented) return;
       const topTrap = trapStack && trapStack[trapStack.length - 1];
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === 'function' && topTrap.root.contains(dialog))) return;
       if (event.key === 'Escape') {
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        const activeEl = document.activeElement;
+        try { if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
         const escapeClearTarget = event.target?.closest?.('[data-info-modal-escape-clears="true"]');
         if (escapeClearTarget?.value) return;
+        const openDetails = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]'))
+          || (event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]'));
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+          openDetails.open = false;
+          try { openDetails.dispatchEvent(new Event('toggle')); } catch (_) {}
+          try { openDetails.querySelector(':scope > summary')?.focus(); } catch (_) {}
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         closeHandlerRef.current?.();
@@ -3163,10 +3215,14 @@ function InfoModal({
     if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const tabs = Array.from(event.currentTarget.parentElement.querySelectorAll('[role="tab"]'));
+    const tablist = event.currentTarget.parentElement;
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
     const current = tabs.indexOf(event.currentTarget);
     if (!tabs.length || current < 0) return;
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    const isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(tablist).direction === 'rtl')
+      || (typeof document !== 'undefined' && document.documentElement?.dir === 'rtl');
+    const step = event.key === 'ArrowRight' ? (isRtl ? -1 : 1) : (isRtl ? 1 : -1);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (current + step + tabs.length) % tabs.length;
     tabs[next].focus();
     tabs[next].click();
   };
@@ -3178,13 +3234,13 @@ function InfoModal({
     orange: 'bg-orange-50 border-orange-200 text-orange-700',
     pink: 'bg-pink-50 border-pink-200 text-pink-700',
     blue: 'bg-blue-50 border-blue-200 text-blue-700',
-    green: 'bg-green-50 border-green-200 text-green-700',
+    green: 'bg-green-50 border-green-200 text-green-900',
     rose: 'bg-rose-50 border-rose-200 text-rose-700',
     cyan: 'bg-cyan-50 border-cyan-200 text-cyan-700',
     emerald: 'bg-emerald-50 border-emerald-200 text-emerald-700',
     fuchsia: 'bg-fuchsia-50 border-fuchsia-200 text-fuchsia-700',
     yellow: 'bg-yellow-50 border-yellow-200 text-yellow-800',
-    amber: 'bg-amber-50 border-amber-200 text-amber-700',
+    amber: 'bg-amber-50 border-amber-200 text-amber-900',
     violet: 'bg-violet-50 border-violet-200 text-violet-700',
     slate: 'bg-slate-50 border-slate-200 text-slate-700',
   };
@@ -3275,7 +3331,9 @@ function InfoModal({
   ].filter((item) => item.value > 0);
 
   return (
-    <div role="presentation" className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[300] flex items-stretch sm:items-center justify-center p-0 sm:p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:duration-200" onClick={handleSetShowInfoModalToFalse}>
+    <div role="presentation" className="no-print print:hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[300] flex items-stretch sm:items-center justify-center p-0 sm:p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:duration-200"
+      onMouseDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) { infoDragFromInsideRef.current = true; return; } infoDragFromInsideRef.current = (e.target !== e.currentTarget); }}
+      onClick={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; const dragged = infoDragFromInsideRef.current; infoDragFromInsideRef.current = false; if (!dragged && e.target === e.currentTarget) handleSetShowInfoModalToFalse(); }}>
       <div ref={dialogRef} data-info-modal="true" tabIndex={-1} className="allo-docsuite bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-4xl w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden flex flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" role="dialog" aria-modal="true" aria-labelledby="info-modal-title" aria-describedby="info-modal-description" onClick={e => e.stopPropagation()}>
         <p id="info-modal-description" className="sr-only">{t('about.modal_description') || 'About AlloFlow, a map of its tools, guides to major features, privacy information, and open-source credits.'}</p>
         <div className="bg-indigo-700 px-4 py-3 sm:p-4 text-white flex justify-between items-center gap-3 shrink-0">
@@ -3329,7 +3387,7 @@ function InfoModal({
             <div className="space-y-6 text-slate-700" data-about-home="true">
               {/* What AlloFlow is, at a glance, its version and licence, and where to get help. */}
               <section className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-teal-50 p-4 sm:p-5 shadow-sm" aria-labelledby="about-alloflow-heading">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">{t('about.hero_eyebrow') || 'Free, open source, built on Universal Design for Learning'}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-indigo-700">{t('about.hero_eyebrow') || 'Free, open source, built on Universal Design for Learning'}</p>
                 <h4 id="about-alloflow-heading" className="mt-1 text-xl font-extrabold leading-tight text-indigo-950">{t('about.intro_heading') || 'What AlloFlow is'}</h4>
                 <p className="mt-2 text-sm leading-relaxed">
                   {t('about.intro_body') || 'AlloFlow is a free, open-source toolkit for differentiated teaching. Teachers turn one source into adapted texts, glossaries, activities, and assessments, and students use the same tools with built-in reading and language supports. Many tools work without AI, and some work offline.'}
@@ -3346,7 +3404,7 @@ function InfoModal({
                           className="group w-full h-full min-h-11 rounded-xl border border-indigo-100 bg-white/80 px-2 py-2 text-center hover:border-indigo-300 hover:bg-white transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                         >
                           <span className="block text-xl font-extrabold tabular-nums text-indigo-800">{value}</span>
-                          <span className="block text-[11px] font-semibold leading-tight text-slate-600 group-hover:text-indigo-800">{label}</span>
+                          <span className="block text-xs font-semibold leading-tight text-slate-600 group-hover:text-indigo-800">{label}</span>
                           <span className="sr-only"> ({sr})</span>
                         </button>
                       </li>
@@ -3398,7 +3456,7 @@ function InfoModal({
                       type="button"
                       data-about-start={id}
                       onClick={onClick}
-                      className={(wide ? 'sm:col-span-2 ' : '') + 'group min-h-11 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600'}
+                      className={(wide ? 'sm:col-span-2 ' : '') + 'group min-h-11 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-start shadow-sm hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600'}
                     >
                       <span className="shrink-0 rounded-lg bg-indigo-100 p-2 text-indigo-700"><Icon size={18} aria-hidden="true" /></span>
                       <span className="min-w-0 flex-1">
@@ -3414,7 +3472,7 @@ function InfoModal({
               {/* UDL: CAST's definition, the goal, then the three principles in CAST's order (why, what, how). */}
               <section aria-labelledby="about-udl-heading" className="space-y-3">
                 <h4 id="about-udl-heading" className="text-base font-bold text-slate-900">{t('about.what_is_udl') || 'What is UDL?'}</h4>
-                <div className="rounded-r-xl border-l-4 border-indigo-400 bg-indigo-50 px-4 py-3">
+                <div className="rounded-e-xl border-s-4 border-indigo-400 bg-indigo-50 px-4 py-3">
                   <blockquote><p className="text-sm leading-relaxed text-slate-800">{t('about.udl_definition') || 'Universal Design for Learning (UDL) is a framework to improve and optimize teaching and learning for all people based on scientific insights into how humans learn.'}</p></blockquote>
                   <p className="mt-1 text-xs font-semibold text-slate-600">{t('about.udl_definition_source') || 'CAST, the nonprofit that publishes the UDL Guidelines'}</p>
                 </div>
@@ -3470,7 +3528,7 @@ function InfoModal({
                         </div>
                         <h5 className="font-bold text-slate-800 text-sm">{title}</h5>
                       </div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">{tagline}</p>
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">{tagline}</p>
                       <p className="text-xs text-slate-600 mb-2 leading-relaxed">{desc}</p>
                       <ul className="space-y-0.5 text-xs text-slate-700 list-none -mx-2">
                         {points.map(([label, text, guide], index) => (
@@ -3480,7 +3538,7 @@ function InfoModal({
                                 type="button"
                                 data-about-guide-link={guide}
                                 onClick={() => openFeatureFromAbout(guide)}
-                                className="group w-full min-h-11 flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-left hover:bg-white/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                className="group w-full min-h-11 flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-start hover:bg-white/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                               >
                                 <span aria-hidden="true" className={'font-bold shrink-0 ' + tone[2]}>✓</span>
                                 <span className="min-w-0 flex-1"><strong className="underline decoration-dotted underline-offset-2 group-hover:decoration-solid">{label}</strong> {text}<span className="sr-only"> ({t('about.udl_point_guide_sr') || 'opens its guide'})</span></span>
@@ -3647,7 +3705,7 @@ function InfoModal({
                             <span aria-hidden="true">{emoji}</span> {label}
                           </h6>
                           {React.createElement(field === 'steps' ? 'ol' : 'ul', {
-                            className: 'space-y-1.5 text-xs pl-4 ' + (field === 'steps' ? 'list-decimal ' : 'list-disc ') + body,
+                            className: 'space-y-1.5 text-xs ps-4 ' + (field === 'steps' ? 'list-decimal ' : 'list-disc ') + body,
                           }, (selectedFeature[field] || []).map((item, idx) => (
                             <li key={idx} className="leading-snug">{item}</li>
                           )))}
@@ -3661,7 +3719,7 @@ function InfoModal({
                       <h5 className="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
                         <span aria-hidden="true">🔧</span> {t('about.fg_options') || 'Choices you can make'}
                       </h5>
-                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 list-none pl-1">
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 list-none ps-1">
                         {selectedFeature.options.map((item, idx) => (
                           <li key={idx} className="flex items-start gap-2 leading-tight">
                             <span aria-hidden="true" className="w-1.5 h-1.5 bg-indigo-500 rounded-full shrink-0 mt-1.5"/>
@@ -3691,7 +3749,7 @@ function InfoModal({
                       type="button"
                       data-feature-step="prev"
                       onClick={() => stepToFeature(prevFeature)}
-                      className="min-h-11 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                      className="min-h-11 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-start hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                     >
                       <ArrowLeft size={16} className="shrink-0 text-indigo-600" aria-hidden="true" />
                       <span className="min-w-0">
@@ -3705,7 +3763,7 @@ function InfoModal({
                       type="button"
                       data-feature-step="next"
                       onClick={() => stepToFeature(nextFeature)}
-                      className="min-h-11 flex items-center justify-end gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                      className="min-h-11 flex items-center justify-end gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-end hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                     >
                       <span className="min-w-0">
                         <span className="block text-xs text-slate-600">{t('about.fg_next') || 'Next guide'}<span className="sr-only">:</span></span>
@@ -3735,7 +3793,7 @@ function InfoModal({
                 <label htmlFor="feature-guide-search" className="block text-xs font-bold text-slate-700 mb-1.5">{t('about.fg_search_label') || 'Search the guides'}</label>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none" aria-hidden="true" />
+                    <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none" aria-hidden="true" />
                     <input
                       id="feature-guide-search"
                       type="search"
@@ -3743,25 +3801,44 @@ function InfoModal({
                       value={featureQuery}
                       onChange={(event) => setFeatureQuery(event.target.value)}
                       onKeyDown={(event) => {
+                        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                         if (event.key === 'Escape' && featureQuery) {
-                          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                           event.preventDefault();
                           event.stopPropagation();
                           setFeatureQuery('');
+                        } else if (event.key === 'ArrowDown') {
+                          const firstGuide = panelRef.current?.querySelector('button[data-feature-guide-key]:not([disabled])');
+                          if (firstGuide && typeof firstGuide.focus === 'function') {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            try { firstGuide.focus(); } catch (_) {}
+                          }
                         }
                       }}
                       placeholder={t('about.fg_search_placeholder') || 'Search by tool, category, or purpose…'}
-                      className="w-full min-h-11 rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full min-h-11 rounded-lg border border-slate-300 bg-white ps-9 pe-3 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                   {featureQuery && (
-                    <button type="button" onClick={() => setFeatureQuery('')} className="min-h-11 rounded-lg px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                    <button type="button" data-feature-guide-clear="true" onClick={() => { setFeatureQuery(''); try { document.getElementById('feature-guide-search')?.focus(); } catch (_) {} }} className="min-h-11 rounded-lg px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                       {t('about.fg_clear') || 'Clear'}
                     </button>
                   )}
                 </div>
                 {availableFeatureCategories.length >= 2 && (
-                  <div role="group" aria-label={t('about.fg_filter_aria') || 'Filter the guides by category'} className="mt-2.5 flex flex-wrap gap-1.5">
+                  <div data-info-feature-categories="true" role="group" aria-label={t('about.fg_filter_aria') || 'Filter the guides by category'} onKeyDown={(event) => {
+                    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+                    const key = event.key;
+                    if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+                    const btns = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+                    const idx = btns.indexOf(document.activeElement);
+                    if (btns.length < 2 || idx === -1) return;
+                    const isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl') || (typeof document !== 'undefined' && document.documentElement?.dir === 'rtl');
+                    const nextIdx = key === 'Home' ? 0 : key === 'End' ? btns.length - 1 : key === 'ArrowRight' ? (isRtl ? (idx - 1 + btns.length) % btns.length : (idx + 1) % btns.length) : (isRtl ? (idx + 1) % btns.length : (idx - 1 + btns.length) % btns.length);
+                    event.preventDefault();
+                    event.stopPropagation();
+                    try { btns[nextIdx].focus(); } catch (_) {}
+                  }} className="mt-2.5 flex flex-wrap gap-1.5">
                     <button
                       type="button"
                       data-feature-category="all"
@@ -3814,7 +3891,7 @@ function InfoModal({
                             key={feature.id}
                             data-feature-guide-key={feature.id}
                             onClick={(event) => openFeatureDetails(feature, categoryTitle, event.currentTarget)}
-                            className={`w-full min-h-11 p-3 rounded-lg border hover:shadow-md transition-all motion-reduce:transition-none cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${colorClass}`}
+                            className={`w-full min-h-11 p-3 rounded-lg border hover:shadow-md transition-all motion-reduce:transition-none cursor-pointer text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${colorClass}`}
                           >
                             <span className="font-bold flex items-center gap-2 mb-1 text-sm">
                               <IconComponent size={16} aria-hidden="true"/> {feature.title}
@@ -5945,10 +6022,11 @@ const FEATURE_GUIDE = [
     ],
     "options": [
       "Speak faster or slower",
-      "Kokoro: a free English voice, about 88 MB",
+      "Fast On-Device English: 10 compact voices (Heart Fast ~2.3 MB + 9 US/UK voices ~5.3 to 6.5 MB each, instant, saves cloud quota)",
+      "Kokoro Full Pack: 27 on-device English voices (~88 MB one-time download)",
       "On-device speech recognition"
     ],
-    "tip": "Download the Kokoro voice once on a shared classroom computer. It then makes English speech on that device. Downloads are off in Student Mode."
+    "tip": "Start with Heart Fast (~2.3 MB) or any of the 9 fast US/UK voices (~5.3 to 6.5 MB each) for instant offline English speech without using cloud quota, or download the full 27-voice Kokoro pack (~88 MB). Downloads are off in Student Mode."
   },
   {
     "id": "display-settings",

@@ -72,6 +72,7 @@ window.StemLab = window.StemLab || {
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-coordinate-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-coordinate-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"coordinate\"],[data-stem-tool-shell=\"coordinate\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"coordinate\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"coordinate\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"coordinate\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"coordinate\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"coordinate\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"coordinate\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"coordinate\"] :is(button,a){white-space:normal}}@media screen and (max-width:360px){[data-stem-tool-shell=\"coordinate\"] [role=\"tablist\"]{flex-wrap:wrap!important;max-width:100%!important;padding:0!important;margin:0!important;gap:4px!important}[data-stem-tool-shell=\"coordinate\"] [id^=\"coordinate-section-tab-\"]{width:100%!important;padding:6px 4px!important;font-size:max(14px,0.75em)!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere}}";document.head.appendChild(_m);})();
   // Shared accessible-graph core, pasted byte-for-byte from stem_tool_graphcalc.js
   // (describe, hear and step through the function plotter). Do not edit here.
   // stem_graph_access.js is loaded first by the STEM dependency loader.
@@ -87,7 +88,7 @@ window.StemLab = window.StemLab || {
     if (!document.getElementById('allo-coordgrid-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-coordgrid-a11y-css';
-      a11ySt.textContent = "[data-stem-tool-shell=\"coordinate\"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"coordinate\"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}";
+      a11ySt.textContent = "[data-stem-tool-shell=\"coordinate\"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"coordinate\"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-stem-tool-shell=\"coordinate\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"coordinate\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]) *{color:HighlightText!important;forced-color-adjust:none!important}}";
       document.head.appendChild(a11ySt);
     }
   })();
@@ -164,7 +165,8 @@ window.StemLab = window.StemLab || {
       '.theme-contrast .allo-cg-drop-ripple, .theme-contrast .allo-cg-flow-dash, .theme-contrast .allo-cg-beacon-pulse, .theme-contrast .allo-cg-mirror-shimmer, .theme-contrast .allo-cg-origin-breath { animation: none !important; }',
       '.theme-contrast .allo-cg-drop-ripple, .theme-contrast .allo-cg-beacon-pulse, .theme-contrast .allo-cg-quad-bloom { display: none !important; }',
       '@media (prefers-reduced-motion: reduce) { .allo-cg-walk-a, .allo-cg-walk-b, .allo-cg-walk-ha, .allo-cg-walk-hb { animation: none !important; stroke-dashoffset: 0; opacity: 1; } }',
-      '@media (prefers-reduced-motion: reduce) { .allo-cg-walker, .allo-cg-fill, .allo-cg-quad-bloom { transition: none !important; } .allo-cg-pop, .allo-cg-point-pulse, .allo-cg-drop-ripple, .allo-cg-flow-dash, .allo-cg-beacon-pulse, .allo-cg-mirror-shimmer, .allo-cg-origin-breath { animation: none !important; } .allo-cg-drop-ripple { opacity: 0 !important; } .allo-cg-beacon-pulse { opacity: 0.24; } }'
+      '@media (prefers-reduced-motion: reduce) { .allo-cg-walker, .allo-cg-fill, .allo-cg-quad-bloom { transition: none !important; } .allo-cg-pop, .allo-cg-point-pulse, .allo-cg-drop-ripple, .allo-cg-flow-dash, .allo-cg-beacon-pulse, .allo-cg-mirror-shimmer, .allo-cg-origin-breath { animation: none !important; } .allo-cg-drop-ripple { opacity: 0 !important; } .allo-cg-beacon-pulse { opacity: 0.24; } }',
+      '@media print { [data-stem-tool-shell="coordinate"] button, [data-stem-tool-shell="coordinate"] [role="tablist"], [data-stem-tool-shell="coordinate"] [data-coordgrid-teacher] { display: none !important; } [data-stem-tool-shell="coordinate"], [data-stem-tool-shell="coordinate"] * { background: #fff !important; color: #000 !important; box-shadow: none !important; } [data-stem-tool-shell="coordinate"] svg { break-inside: avoid; max-width: 100%; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -1107,6 +1109,321 @@ window.StemLab = window.StemLab || {
   function cgFillN(s, n) { return String(s).replace('{n}', function () { return String(n); }); }
   function cgCount(d, k) { var v = d && d[k]; return typeof v === 'number' && isFinite(v) && v > 0 ? v : 0; }
 
+  var cgStudy = {
+      attr: 'data-coordgrid-3d', rot: { x: 30, y: -22 }, fov: 32, fitSlack: 1.28,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x1e2040);
+        shade(0, -0.5, 0, 4.4, 3.6, 0.5);
+        var span = 4.6, half = span / 2;
+        var maxAbs = Math.max(1, Math.max(Math.abs(m.min), Math.abs(m.max)));
+        var mapX = function(x) { return (x / maxAbs) * (half * 0.88); };
+        var mapZ = function(y) { return -(y / maxAbs) * (half * 0.88); };
+        // Four color-coded quadrant tiles
+        var qCols = hc ? [0x003300, 0x003333, 0x333300, 0x330033] : [0x064e3b, 0x0c4a6e, 0x78350f, 0x881337];
+        [[half / 2, -half / 2, qCols[0], 'I'], [-half / 2, -half / 2, qCols[1], 'II'], [-half / 2, half / 2, qCols[2], 'III'], [half / 2, half / 2, qCols[3], 'IV']].forEach(function(q) {
+          var tile = new T.Mesh(new T.BoxGeometry(half, 0.06, half), new T.MeshStandardMaterial({ color: q[2], transparent: true, opacity: hc ? 0.55 : 0.42, roughness: 0.78 }));
+          tile.position.set(q[0], -0.05, q[1]); S.model.add(tile);
+        });
+        if (T.GridHelper) {
+          var gh = new T.GridHelper(span, Math.min(16, maxAbs * 2), hc ? 0x666600 : 0x334155, hc ? 0x333300 : 0x1e293b);
+          gh.position.set(0, -0.015, 0); S.model.add(gh);
+        }
+        var axMat = new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0xcbd5e1, roughness: 0.35 });
+        var xAx = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, span, 8), axMat); xAx.rotation.z = Math.PI / 2; xAx.position.set(0, 0.02, 0); S.model.add(xAx);
+        var yAx = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, span, 8), axMat); yAx.rotation.x = Math.PI / 2; yAx.position.set(0, 0.02, 0); S.model.add(yAx);
+        var mkLbl = window.StemLab.makeStudyLabel;
+        var mkPin = function(x, y, hex, lbl, hgt, lblOff) {
+          var px = mapX(x), pz = mapZ(y);
+          var stem = new T.Mesh(new T.CylinderGeometry(0.032, 0.032, hgt, 10), new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.35 }));
+          stem.position.set(px, hgt / 2, pz); S.model.add(stem);
+          var orb = new T.Mesh(new T.SphereGeometry(hgt > 0.6 ? 0.16 : 0.12, 18, 14), new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.55, roughness: 0.2 }));
+          orb.position.set(px, hgt, pz); S.model.add(orb);
+          if (mkLbl) {
+            var ox = (lblOff && lblOff[0]) || 0, oy = (lblOff && lblOff[1]) || 0, oz = (lblOff && lblOff[2]) || 0;
+            var sp = mkLbl(T, lbl, { pos: [px + ox, hgt + 0.34 + oy, pz + oz], color: '#f8fafc', border: '#' + hex.toString(16).padStart(6, '0'), height: 0.22, hc: hc });
+            if (sp) S.model.add(sp);
+          }
+        };
+        var sx = m.x >= 0 ? 0.15 : -0.15, sz = m.y >= 0 ? -0.12 : 0.22;
+        mkPin(m.x, m.y, hc ? 0xffff00 : 0xa855f7, '(' + m.x + ', ' + m.y + ')', 0.92, [sx, 0.04, sz]);
+        // L-shaped Manhattan walk trail from (0,0) -> (x,0) -> (x,y)
+        if (m.x !== 0) {
+          var dx = new T.Mesh(new T.BoxGeometry(Math.abs(mapX(m.x)), 0.05, 0.05), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x006666 : 0x0284c7, emissiveIntensity: 0.4 }));
+          dx.position.set(mapX(m.x) / 2, 0.05, 0); S.model.add(dx);
+        }
+        if (m.y !== 0) {
+          var dy = new T.Mesh(new T.BoxGeometry(0.05, 0.05, Math.abs(mapZ(m.y))), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x22c55e, emissive: hc ? 0x006600 : 0x16a34a, emissiveIntensity: 0.4 }));
+          dy.position.set(mapX(m.x), 0.05, mapZ(m.y) / 2); S.model.add(dy);
+        }
+        if (m.refs) {
+          mkPin(m.x, -m.y, hc ? 0x00ffff : 0xef4444, '× x: (' + m.x + ', ' + (-m.y) + ')', 0.52, [sx * 2.1, -0.02, -sz * 1.4]);
+          mkPin(-m.x, m.y, hc ? 0x00ff00 : 0x3b82f6, '× y: (' + (-m.x) + ', ' + m.y + ')', 0.52, [-sx * 2.2, 0.08, sz * 1.2]);
+          mkPin(-m.x, -m.y, hc ? 0xff4dff : 0xf59e0b, '× O: (' + (-m.x) + ', ' + (-m.y) + ')', 0.42, [-sx * 2.2, -0.08, -sz * 2.8]);
+        }
+        if (mkLbl) {
+          [['I', 1.75, -1.75], ['II', -1.75, -1.75], ['III', -1.75, 1.75], ['IV', 1.75, 1.75]].forEach(function(q) {
+            var lq = mkLbl(T, q[0], { pos: [q[1], 0.16, q[2]], color: '#cbd5e1', border: '#64748b', height: 0.19, hc: hc });
+            if (lq) S.model.add(lq);
+          });
+        }
+        S.target.set(0, 0.2, 0);
+        S.fitPts = [
+          new T.Vector3(-2.45, -0.15, -2.45), new T.Vector3(2.45, -0.15, -2.45),
+          new T.Vector3(-2.45, -0.15, 2.45), new T.Vector3(2.45, -0.15, 2.45),
+          new T.Vector3(-2.45, 1.42, 2.45), new T.Vector3(2.45, 1.42, -2.45)
+        ];
+      }
+    };
+  function _cgCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function analyzePlottedGeometry(points) {
+    var pts = Array.isArray(points) ? points.filter(function (p) { return p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)); }).map(function (p) { return { x: Number(p.x), y: Number(p.y) }; }) : [];
+    var n = pts.length;
+    if (!n) return { count: 0, centroid: null, bounds: null, totalPathLength: 0, polygon: null, regression: null };
+    var sumX = 0, sumY = 0, minX = pts[0].x, maxX = pts[0].x, minY = pts[0].y, maxY = pts[0].y;
+    var pathLen = 0;
+    for (var i = 0; i < n; i++) {
+      var p = pts[i];
+      sumX += p.x; sumY += p.y;
+      if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+      if (i > 0) pathLen += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+    }
+    var meanX = sumX / n, meanY = sumY / n;
+    var polygon = null;
+    if (n >= 3) {
+      var shoelace2 = 0, perim = pathLen + Math.hypot(pts[0].x - pts[n - 1].x, pts[0].y - pts[n - 1].y);
+      for (var j = 0; j < n; j++) {
+        var a = pts[j], b = pts[(j + 1) % n];
+        shoelace2 += (a.x * b.y - b.x * a.y);
+      }
+      var area = Math.abs(shoelace2) / 2;
+      polygon = {
+        vertices: n,
+        perimeter: Math.round(perim * 100) / 100,
+        area: Math.round(area * 100) / 100,
+        isCollinear: area < 1e-9
+      };
+    }
+    var regression = null;
+    if (n >= 2) {
+      var sxx = 0, syy = 0, sxy = 0;
+      for (var k = 0; k < n; k++) {
+        var dx = pts[k].x - meanX, dy = pts[k].y - meanY;
+        sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+      }
+      if (sxx > 1e-12) {
+        var slope = sxy / sxx;
+        var intercept = meanY - slope * meanX;
+        var r = syy > 1e-12 ? (sxy / Math.sqrt(sxx * syy)) : 1;
+        var rClamped = Math.max(-1, Math.min(1, r));
+        var mR = Math.round(slope * 1000) / 1000;
+        var bR = Math.round(intercept * 1000) / 1000;
+        var sign = bR >= 0 ? ' + ' : ' - ';
+        regression = {
+          slope: mR,
+          intercept: bR,
+          r: Math.round(rClamped * 1000) / 1000,
+          r2: Math.round(rClamped * rClamped * 1000) / 1000,
+          equation: 'y = ' + mR + 'x' + sign + Math.abs(bR)
+        };
+      }
+    }
+    return {
+      count: n,
+      centroid: { x: Math.round(meanX * 100) / 100, y: Math.round(meanY * 100) / 100 },
+      bounds: { minX: minX, maxX: maxX, minY: minY, maxY: maxY },
+      totalPathLength: Math.round(pathLen * 100) / 100,
+      polygon: polygon,
+      regression: regression
+    };
+  }
+
+  function coordPointsToCsv(points, analysis) {
+    var pts = Array.isArray(points) ? points : [];
+    var info = analysis || analyzePlottedGeometry(pts);
+    var rows = [['Point #', 'x', 'y', 'Location']];
+    pts.forEach(function (p, i) {
+      var loc = p.x === 0 && p.y === 0 ? 'Origin'
+        : p.x === 0 ? 'Y-axis'
+        : p.y === 0 ? 'X-axis'
+        : (p.x > 0 && p.y > 0 ? 'Quadrant I' : p.x < 0 && p.y > 0 ? 'Quadrant II' : p.x < 0 && p.y < 0 ? 'Quadrant III' : 'Quadrant IV');
+      rows.push([i + 1, p.x, p.y, loc]);
+    });
+    if (info.centroid) rows.push(['Summary', 'Centroid', '(' + info.centroid.x + ', ' + info.centroid.y + ')', 'Path length: ' + info.totalPathLength]);
+    if (info.polygon) rows.push(['Summary', 'Polygon', 'Area: ' + info.polygon.area, 'Perimeter: ' + info.polygon.perimeter]);
+    if (info.regression) rows.push(['Summary', 'Line of Best Fit', info.regression.equation, 'R^2: ' + info.regression.r2]);
+    var GA = graphAccess || (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess));
+    if (GA && typeof GA.csvText === 'function') return GA.csvText(rows);
+    var lines = [];
+    for (var ri = 0; ri < rows.length; ri++) lines.push(rows[ri].map(_cgCsvCell).join(','));
+    return lines.join('\r\n');
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloCoordGridPure = Object.freeze({
+      analyzePlottedGeometry: analyzePlottedGeometry,
+      coordPointsToCsv: coordPointsToCsv
+    });
+  }
+
+  // ── Okabe-Ito CVD Control Bar & Strict-CSP Zero-PII Printable Lab Sheet (Coordinate Grid) ──
+  function _cgEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _cgQuadrantTag(p) {
+    var x = Number(p && p.x);
+    var y = Number(p && p.y);
+    if (!isFinite(x) || !isFinite(y)) return 'Axis';
+    if (x === 0 && y === 0) return '\u2605 Origin (0, 0)';
+    if (x === 0) return '\u2605 Y-Axis';
+    if (y === 0) return '\u2605 X-Axis';
+    if (x > 0 && y > 0) return '\u25CF Quadrant I (+, +)';
+    if (x < 0 && y > 0) return '\u25B2 Quadrant II (\u2212, +)';
+    if (x < 0 && y < 0) return '\u25A0 Quadrant III (\u2212, \u2212)';
+    return '\u25C6 Quadrant IV (+, \u2212)';
+  }
+  function _exportCoordGridLabSheetHtml(opts) {
+    var pts = Array.isArray(opts.points) ? opts.points : [];
+    var lines = Array.isArray(opts.lines) ? opts.lines : [];
+    var rangeLabel = opts.rangeLabel || '-10..10';
+    var levelLabel = opts.levelLabel || 'Explore';
+    var cvdLabel = opts.cvdSafe ? 'Okabe-Ito Colorblind-Safe + Marker Shapes' : 'Standard';
+    var metaRows = [
+      ['Plane Range', rangeLabel],
+      ['Skill Band', levelLabel],
+      ['Plotted Points', String(pts.length)],
+      ['Line Segments', String(lines.length)],
+      ['Palette Mode', cvdLabel]
+    ].map(function(r) {
+      return '<tr><th>' + _cgEscHtml(r[0]) + '</th><td>' + _cgEscHtml(r[1]) + '</td></tr>';
+    }).join('');
+    var pointRows = pts.length ? pts.slice(0, 40).map(function(p, idx) {
+      var lbl = (p && p.label) ? String(p.label) : ('P' + (idx + 1));
+      var coords = '(' + (p && isFinite(p.x) ? p.x : 0) + ', ' + (p && isFinite(p.y) ? p.y : 0) + ')';
+      return '<tr><td><strong>' + _cgEscHtml(lbl) + '</strong></td><td>' + _cgEscHtml(coords) + '</td><td>' + _cgEscHtml(_cgQuadrantTag(p)) + '</td></tr>';
+    }).join('') : '<tr><td colspan="3">No points plotted yet \u2014 record ordered pairs (x, y) during your investigation.</td></tr>';
+    var quadRows = [
+      ['\u25CF Quadrant I (+, +)', 'x > 0, y > 0', 'Circle marker (#0072B2)'],
+      ['\u25B2 Quadrant II (\u2212, +)', 'x < 0, y > 0', 'Triangle marker (#E69F00)'],
+      ['\u25A0 Quadrant III (\u2212, \u2212)', 'x < 0, y < 0', 'Square marker (#D55E00)'],
+      ['\u25C6 Quadrant IV (+, \u2212)', 'x > 0, y < 0', 'Diamond marker (#009E73)'],
+      ['\u2605 Origin & Axes', 'x = 0 or y = 0', 'Star marker (#CC79A7)']
+    ].map(function(r) {
+      return '<tr><td><strong>' + _cgEscHtml(r[0]) + '</strong></td><td>' + _cgEscHtml(r[1]) + '</td><td>' + _cgEscHtml(r[2]) + '</td></tr>';
+    }).join('');
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta name="referrer" content="no-referrer"><title>Coordinate Grid Lab Sheet</title>' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0e7490;margin:0 0 6px;}h2{color:#155e75;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ecfeff;}.box{border:1.5px solid #0891b2;border-radius:8px;padding:12px;background:#f0f9ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+      '<h1>AlloFlow Coordinate Grid Lab Sheet</h1><p>Zero-PII printable offline math lab sheet \u00B7 Okabe-Ito quadrant &amp; point marker shape cues included.</p>' +
+      '<table><tbody>' + metaRows + '</tbody></table>' +
+      '<h2>Plotted Ordered Pairs</h2><table><thead><tr><th>Point</th><th>Ordered Pair (x, y)</th><th>Quadrant / Marker Cue</th></tr></thead><tbody>' + pointRows + '</tbody></table>' +
+      '<h2>Okabe-Ito Quadrant &amp; Point Shape Key</h2><table><thead><tr><th>Region</th><th>Sign Rule</th><th>Non-Color Cue</th></tr></thead><tbody>' + quadRows + '</tbody></table>' +
+      '<div class="box"><strong>Reflection Prompt:</strong> Choose two plotted points and explain how the sign of x and y determines their quadrant, slope, and distance without relying on color alone.</div>' +
+      '</body></html>';
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'coordinate-grid-lab-sheet.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    } catch (_) {}
+  }
+  function CoordGridCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var mt = R.useState(false);
+    var mounted = mt[0];
+    var setMounted = mt[1];
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var barRef = R.useRef(null);
+    R.useEffect(function() { setMounted(true); }, []);
+    R.useEffect(function() {
+      if (!mounted) return;
+      try {
+        var rootEl = barRef.current && typeof barRef.current.closest === 'function'
+          ? barRef.current.closest('[data-coordinate-theme]')
+          : null;
+        if (rootEl) {
+          rootEl.setAttribute('data-coordgrid-tool', 'true');
+          rootEl.setAttribute('data-cvd-palette', active ? 'okabe-ito' : 'standard');
+        }
+      } catch (_) {}
+    }, [mounted, active]);
+    if (!mounted) return null;
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('[data-coordinate-theme]')
+          : null;
+        if (rootEl) {
+          rootEl.setAttribute('data-coordgrid-tool', 'true');
+          rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+        }
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'q1', txt: '\u25CF Quadrant I (+, +)', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'q2', txt: '\u25B2 Quadrant II (\u2212, +)', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'q3', txt: '\u25A0 Quadrant III (\u2212, \u2212)', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'q4', txt: '\u25C6 Quadrant IV (+, \u2212)', bg: '#009E73', fg: '#ffffff' },
+      { k: 'orig', txt: '\u2605 Origin / Axes (0, 0)', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'seg', txt: '\u2501 Line Segment (Dashed/Solid)', bg: '#56B4E9', fg: '#0f172a' }
+    ];
+    return el('div', {
+      ref: barRef,
+      className: 'cvd-bar coordgrid-cvd-bar',
+      'data-coordgrid-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 12, background: props.cardBg || '#f8fafc', border: '1px solid ' + (props.borderColor || '#94a3b8') }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid ' + (props.borderColor || '#64748b'), background: props.btnBg || '#ffffff', color: props.btnInk || '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      el('button', {
+        type: 'button',
+        'data-coordgrid-export': 'sheet',
+        'aria-label': 'Export Coordinate Grid Lab Sheet as printable HTML',
+        onClick: function() { if (typeof props.onExportSheet === 'function') props.onExportSheet(active); },
+        style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid ' + (props.borderColor || '#64748b'), background: props.btnBg || '#ffffff', color: props.btnInk || '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, '\u2B07 Export Lab Sheet (.html)'),
+      active && el('div', {
+        'data-coordgrid-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito quadrant and point marker shape cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   window.StemLab.registerTool('coordinate', {
     icon: '\uD83D\uDCCD', label: 'Coordinate Grid',
     _core: Object.assign({}, CG_CORE, CG_MORE),
@@ -1306,6 +1623,28 @@ window.StemLab = window.StemLab || {
       // The X/Y entry boxes are also the grid's keyboard cursor.
       var coordinateInputX = Number.isFinite(Number(_cg.coordinateInputX)) ? clampV(_cg.coordinateInputX) : clampV(0);
       var coordinateInputY = Number.isFinite(Number(_cg.coordinateInputY)) ? clampV(_cg.coordinateInputY) : clampV(0);
+      // Number inputs report an empty value while the user is typing a minus sign.
+      // Keep that draft local so the numeric keyboard cursor never becomes NaN.
+      var emptyAxis = React.useState(null);
+      function coordinateField(key, current) {
+        return h('input', {
+          type: 'number', min: viewRange.min, max: viewRange.max, step: 1,
+          value: emptyAxis[0] === key ? '' : current,
+          'aria-describedby': 'coordgrid-coordinate-entry-help',
+          onChange: function(e) {
+            var raw = e.target.value;
+            emptyAxis[1](raw === '' ? key : null);
+            if (raw !== '' && Number.isFinite(Number(raw))) {
+              var patch = {};
+              patch[key] = clampV(raw);
+              updCG(patch);
+            }
+          },
+          onBlur: function() { emptyAxis[1](null); },
+          style: Object.assign({}, inputStyle, { width: '100%' }),
+          className: 'min-h-11 rounded-lg px-3 py-2 text-base'
+        });
+      }
       // Once a checker has shown an item's answer, the item is locked: no more credit.
       // Keyed by the item in tool state, not in the feedback (a grid click clears that).
       var revealedItems = _cg.revealedItems;
@@ -2427,7 +2766,7 @@ window.StemLab = window.StemLab || {
           ln.slope.run !== 0 && h('text', { x: midX, y: runY - 6, textAnchor: 'middle', fontSize: 11, fontWeight: 'bold', fill: GP.run }, 'Δx=' + fmt(ln.slope.run)),
           !isContrast && h('circle', { className: 'allo-cg-beacon-pulse', cx: midX, cy: midY, r: 9, fill: 'none', stroke: GP.line, strokeWidth: 1.4 }),
           h('rect', { x: midX - bw / 2, y: midY - 10, width: bw, height: 18, rx: 5, fill: GP.line }),
-          h('text', { x: midX, y: midY + 3, textAnchor: 'middle', fill: GP.bg, style: { fontSize: '11px', fontWeight: 'bold' } }, mLabel),
+          h('text', { x: midX, y: midY + 3, textAnchor: 'middle', fill: GP.bg, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, mLabel),
           h('text', { x: midX, y: midY + 20, textAnchor: 'middle', fontSize: 11, fontFamily: 'monospace', fill: GP.line }, eq)
         );
       });
@@ -2968,25 +3307,47 @@ window.StemLab = window.StemLab || {
             h('p', { className: 'text-[0.6875rem] font-bold text-purple-700 mb-2' },
               t('stem.coordgrid.colored_regions_are_the_four_quadrants', '🗺 Colored regions are the four quadrants. Change the focus point below to see how it moves.')
             ),
-            h('div', { className: 'flex justify-center' },
-              h('svg', {
-                viewBox: '0 0 ' + gridW + ' ' + gridH, width: '100%', preserveAspectRatio: 'xMidYMid meet',
-                style: { background: GP.surface, touchAction: 'manipulation', maxWidth: 440, height: 'auto', display: 'block' },
-                className: 'allo-cg-grid',
-                role: 'img',
-                'aria-label': fill(t('stem.coordgrid.tour_grid_label', 'Coordinate grid with the focus point at {pair}, {where}.'), { pair: pairText({ x: qtPointX, y: qtPointY }), where: quadWhere(qtPointX, qtPointY) })
-              },
-                quadOverlay,
-                gridElements,
-                reflectionEls,
-                trailEls,
-                h('g', { className: 'allo-cg-point-pulse' },
-                  h('circle', { cx: mainPx, cy: mainPy, r: 9, fill: GP.point, stroke: GP.pointStroke, strokeWidth: 2.5, className: 'allo-cg-fill' }),
-                  h('text', { x: Math.min(gridW - 70, mainPx + 12), y: Math.max(14, mainPy - 10), fontSize: 13, fontWeight: 'bold', fill: GP.point, style: { paintOrder: 'stroke', stroke: GP.surface, strokeWidth: 3 } }, pairText({ x: qtPointX, y: qtPointY }))
-                ),
-                walkerEl
-              )
-            )
+            (function() {
+              var cgSvg2d = h('div', { className: 'flex justify-center' },
+                h('svg', {
+                  viewBox: '0 0 ' + gridW + ' ' + gridH, width: '100%', preserveAspectRatio: 'xMidYMid meet',
+                  style: { background: GP.surface, touchAction: 'manipulation', maxWidth: 440, height: 'auto', display: 'block' },
+                  className: 'allo-cg-grid',
+                  role: 'img',
+                  'aria-label': fill(t('stem.coordgrid.tour_grid_label', 'Coordinate grid with the focus point at {pair}, {where}.'), { pair: pairText({ x: qtPointX, y: qtPointY }), where: quadWhere(qtPointX, qtPointY) })
+                },
+                  quadOverlay,
+                  gridElements,
+                  reflectionEls,
+                  trailEls,
+                  h('g', { className: 'allo-cg-point-pulse' },
+                    h('circle', { cx: mainPx, cy: mainPy, r: 9, fill: GP.point, stroke: GP.pointStroke, strokeWidth: 2.5, className: 'allo-cg-fill' }),
+                    h('text', { x: Math.min(gridW - 70, mainPx + 12), y: Math.max(14, mainPy - 10), fontSize: 13, fontWeight: 'bold', fill: GP.point, style: { paintOrder: 'stroke', stroke: GP.surface, strokeWidth: 3 } }, pairText({ x: qtPointX, y: qtPointY }))
+                  ),
+                  walkerEl
+                )
+              );
+              if (!window.StemLab || !window.StemLab.StudyStage) return cgSvg2d;
+              var cgSig = [qtPointX, qtPointY, qtShowReflections ? 1 : 0, gridRange.min, gridRange.max, isContrast ? 1 : 0].join('|');
+              var cgCap = 'Focus point (' + qtPointX + ', ' + qtPointY + ')' + (qtShowReflections ? ' with reflections across x, y, and origin' : '') + ' (drag to orbit).';
+              var cgLeg = [
+                { color: isContrast ? '#ffff00' : '#a855f7', label: t('stem.coordgrid.study_leg_focus', 'Focus point') },
+                { color: isContrast ? '#00ffff' : '#ef4444', label: t('stem.coordgrid.study_leg_refx', 'Reflect x-axis') },
+                { color: isContrast ? '#00ff00' : '#3b82f6', label: t('stem.coordgrid.study_leg_refy', 'Reflect y-axis') },
+                { color: isContrast ? '#ff4dff' : '#f59e0b', label: t('stem.coordgrid.study_leg_refo', 'Reflect origin') }
+              ];
+              var cgModel = { sig: cgSig, hc: isContrast, x: qtPointX, y: qtPointY, refs: !!qtShowReflections, min: gridRange.min, max: gridRange.max };
+              return h(window.StemLab.StudyStage, {
+                React: React, t: t, name: 'coordgrid', keepWidth: true, compareColumns: 400,
+                cfg: cgStudy, height: 'clamp(230px,30vw,320px)', contrast: isContrast,
+                editorLabel: t('stem.coordgrid.study_2d', '2D grid'),
+                title: t('stem.coordgrid.study_views', 'Quadrant coordinate views'),
+                views: [
+                  { label: t('stem.coordgrid.study_3d', '3D quadrants'), description: cgCap, caption: cgCap, legend: cgLeg, model: cgModel },
+                  { label: t('stem.coordgrid.study_compare', 'Compare'), paired: true, description: cgCap, caption: cgCap, legend: cgLeg, model: cgModel }
+                ]
+              }, cgSvg2d);
+            })()
           ),
 
           // Point input controls
@@ -5451,9 +5812,52 @@ window.StemLab = window.StemLab || {
 
       var renderDescribe = function () {
         if (!descOpen) return null;
+        var geom = analyzePlottedGeometry(gridPoints);
         var rows = gridPoints.map(function (p, i) { return h('tr', { key: i }, h('td', { style: { padding: '2px 8px' } }, i + 1), h('td', { style: { padding: '2px 8px', fontFamily: 'monospace' } }, fmt(p.x)), h('td', { style: { padding: '2px 8px', fontFamily: 'monospace' } }, fmt(p.y)), h('td', { style: { padding: '2px 8px' } }, quadWhere(p.x, p.y))); });
+        var speakSummary = function () {
+          var mutedNow = muted || (typeof window !== 'undefined' && ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute));
+          if (mutedNow) return;
+          var summaryText = describePoints();
+          if (geom.regression) summaryText += ' Line of best fit: ' + geom.regression.equation + ', R squared ' + geom.regression.r2 + '.';
+          if (geom.polygon && !geom.polygon.isCollinear) summaryText += ' Polygon area ' + geom.polygon.area + ' square units, perimeter ' + geom.polygon.perimeter + ' units.';
+          if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+            try { window.StemListen.speak(summaryText); return; } catch (_) {}
+          }
+          if (typeof ctx.callTTS === 'function') {
+            try { ctx.callTTS(summaryText, undefined, undefined, { force: true }); return; } catch (_) {}
+          }
+          if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+            try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(summaryText)); } catch (_) {}
+          }
+        };
+        var exportCsv = function () {
+          try {
+            var csv = coordPointsToCsv(gridPoints, geom);
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'coordinate-grid-points.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            say('Coordinate points CSV exported.');
+          } catch (_) {}
+        };
         return h('div', { id: 'coordgrid-describe', 'data-coordgrid-describe': 'true', style: Object.assign({}, cardStyle, { marginTop: 8 }) },
           h('p', { style: { margin: 0, lineHeight: 1.5 } }, describePoints()),
+          geom.count >= 2 && h('div', { 'data-coordgrid-geometry-summary': 'true', style: { marginTop: 8, padding: '8px 10px', borderRadius: 8, border: '1px solid ' + GP.border, fontSize: 12.5, lineHeight: 1.5 } },
+            h('strong', null, t('stem.coordgrid.geom_summary_title', 'Geometry & Trend Summary: ')),
+            fill(t('stem.coordgrid.geom_centroid_path', 'Centroid ({cx}, {cy}) · Path length {len} units'), { cx: geom.centroid.x, cy: geom.centroid.y, len: geom.totalPathLength }),
+            geom.polygon && !geom.polygon.isCollinear ? fill(t('stem.coordgrid.geom_polygon_stats', ' · Polygon area {area} sq u (perimeter {perim} u)'), { area: geom.polygon.area, perim: geom.polygon.perimeter }) : '',
+            geom.regression ? fill(t('stem.coordgrid.geom_best_fit', ' · Best-fit line {eq} (R² = {r2})'), { eq: geom.regression.equation, r2: geom.regression.r2 }) : ''
+          ),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 } },
+            h('button', { type: 'button', 'data-coordgrid-listen': 'true', onClick: speakSummary, style: btnStyle }, t('stem.coordgrid.read_summary_aloud', '🔊 Read summary aloud')),
+            gridPoints.length > 0 && h('button', { type: 'button', 'data-coordgrid-export-csv': 'true', onClick: exportCsv, style: btnStyle }, t('stem.coordgrid.export_points_csv', '📊 Export points CSV')),
+            h('button', { type: 'button', 'data-coordgrid-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, style: btnStyle }, t('stem.coordgrid.print_worksheet', '🖨️ Print worksheet'))
+          ),
           gridPoints.length > 0 && h('table', { style: { marginTop: 8, borderCollapse: 'collapse', fontSize: 13 } },
             h('caption', { style: { textAlign: 'left', fontWeight: 700 } }, t('stem.coordgrid.points_table', 'Plotted points')),
             h('thead', null, h('tr', null,
@@ -5582,17 +5986,21 @@ window.StemLab = window.StemLab || {
                     { id: 'IV', label: t('stem.coordgrid.legend_q4', 'QIV (+, −)') }
                   ];
               return h('div', { 'data-coordgrid-legend': 'true', style: { marginTop: 10, padding: '8px 10px', borderRadius: 10, border: '1px solid ' + GP.cardBorder, background: GP.card, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6 } },
-                h('svg', { width: 22, height: 22, viewBox: '0 0 24 24', 'aria-hidden': 'true', style: { flexShrink: 0 } },
-                  h('line', { x1: 12, y1: 2, x2: 12, y2: 22, stroke: GP.axis, strokeWidth: 1.8 }),
-                  h('line', { x1: 2, y1: 12, x2: 22, y2: 12, stroke: GP.axis, strokeWidth: 1.8 }),
-                  h('circle', { cx: 17, cy: 7, r: 2.8, fill: GP.point }),
-                  h('circle', { cx: 7, cy: 17, r: 2.2, fill: GP.line })
-                ),
-                h('span', { style: { fontSize: 11, fontWeight: 800, color: GP.muted, textTransform: 'uppercase', letterSpacing: '0.06em' } }, t('stem.coordgrid.quad_sign_key', 'Sign key')),
-                qChips.map(function (qc) {
-                  var activeQ = curQ === qc.id;
-                  return h('span', { key: qc.id, style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, border: '1px solid ' + (activeQ ? GP.accent : GP.cardBorder), background: activeQ ? (isContrast ? '#ffff00' : (isDark ? '#164e63' : '#e0f2fe')) : GP.surface, color: activeQ ? (isContrast ? '#000000' : (isDark ? '#e0f2fe' : '#0c4a6e')) : GP.ink } }, qc.label);
-                })
+                h('details', { 'data-coordgrid-legend-details': 'true', style: { width: '100%' } },
+                  h('summary', { style: { cursor: 'pointer', fontSize: 11, fontWeight: 800, color: GP.muted, textTransform: 'uppercase', letterSpacing: '0.06em', listStylePosition: 'inside' } }, t('stem.coordgrid.quad_sign_key', 'Sign key')),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 8 } },
+                    h('svg', { width: 22, height: 22, viewBox: '0 0 24 24', 'aria-hidden': 'true', style: { flexShrink: 0 } },
+                      h('line', { x1: 12, y1: 2, x2: 12, y2: 22, stroke: GP.axis, strokeWidth: 1.8 }),
+                      h('line', { x1: 2, y1: 12, x2: 22, y2: 12, stroke: GP.axis, strokeWidth: 1.8 }),
+                      h('circle', { cx: 17, cy: 7, r: 2.8, fill: GP.point }),
+                      h('circle', { cx: 7, cy: 17, r: 2.2, fill: GP.line })
+                    ),
+                    qChips.map(function (qc) {
+                      var activeQ = curQ === qc.id;
+                      return h('span', { key: qc.id, style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, border: '1px solid ' + (activeQ ? GP.accent : GP.cardBorder), background: activeQ ? (isContrast ? '#ffff00' : (isDark ? '#164e63' : '#e0f2fe')) : GP.surface, color: activeQ ? (isContrast ? '#000000' : (isDark ? '#e0f2fe' : '#0c4a6e')) : GP.ink } }, qc.label);
+                    })
+                  )
+                )
               );
             })(),
             renderDescribe()
@@ -5603,13 +6011,13 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'flex flex-wrap items-end gap-2' },
               h('label', { className: 'flex min-w-24 flex-1 flex-col gap-1 text-xs font-bold', style: { color: GP.ink } },
                 t('stem.coordgrid.x_coordinate', 'X coordinate'),
-                h('input', { type: 'number', min: viewRange.min, max: viewRange.max, step: 1, value: coordinateInputX, 'aria-describedby': 'coordgrid-coordinate-entry-help', onChange: function(e) { var value = parseInt(e.target.value, 10); if (Number.isFinite(value)) updCG({ coordinateInputX: clampV(value) }); }, style: Object.assign({}, inputStyle, { width: '100%' }), className: 'min-h-11 rounded-lg px-3 py-2 text-base' })
+                coordinateField('coordinateInputX', coordinateInputX)
               ),
               h('label', { className: 'flex min-w-24 flex-1 flex-col gap-1 text-xs font-bold', style: { color: GP.ink } },
                 t('stem.coordgrid.y_coordinate', 'Y coordinate'),
-                h('input', { type: 'number', min: viewRange.min, max: viewRange.max, step: 1, value: coordinateInputY, 'aria-describedby': 'coordgrid-coordinate-entry-help', onChange: function(e) { var value = parseInt(e.target.value, 10); if (Number.isFinite(value)) updCG({ coordinateInputY: clampV(value) }); }, style: Object.assign({}, inputStyle, { width: '100%' }), className: 'min-h-11 rounded-lg px-3 py-2 text-base' })
+                coordinateField('coordinateInputY', coordinateInputY)
               ),
-              h('button', { type: 'button', onClick: function() { processGridCoordinate(coordinateInputX, coordinateInputY); }, className: 'min-h-11 rounded-lg bg-cyan-700 px-4 py-2 text-sm font-bold text-white hover:bg-cyan-800' },
+              h('button', { type: 'button', disabled: emptyAxis[0] !== null, onClick: function() { processGridCoordinate(coordinateInputX, coordinateInputY); }, className: 'min-h-11 rounded-lg bg-cyan-700 px-4 py-2 text-sm font-bold text-white hover:bg-cyan-800' },
                 (taskType === 'reflect' || taskType === 'translate') ? t('stem.coordgrid.use_as_prediction', 'Use as my prediction') : connectMode ? t('stem.coordgrid.select_coordinate', 'Select coordinate') : t('stem.coordgrid.toggle_coordinate', 'Plot or remove point'))
             )
           ),
@@ -5629,10 +6037,14 @@ window.StemLab = window.StemLab || {
               say(fill(t('stem.coordgrid.preset_loaded', 'Loaded {name} with {n} points.'), { name: sp.label, n: pts.length }));
             };
             return h('div', { 'data-coordgrid-starters': 'true', role: 'group', 'aria-label': t('stem.coordgrid.starter_figures', 'Starter figures'), style: Object.assign({}, cardStyle, { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }) },
-              h('span', { style: { fontSize: 12, fontWeight: 800, color: GP.muted, textTransform: 'uppercase', letterSpacing: '0.05em' } }, t('stem.coordgrid.starter_figures_lbl', 'Starter figures:')),
-              starterShapes.map(function (sp) {
-                return h('button', { key: sp.id, type: 'button', onClick: function () { applyStarter(sp); }, style: Object.assign({}, btnStyle, { borderRadius: 999, padding: '6px 14px', fontSize: 12 }) }, sp.label);
-              })
+              h('details', { 'data-coordgrid-starters-details': 'true', style: { width: '100%' } },
+                h('summary', { style: { cursor: 'pointer', fontSize: 12, fontWeight: 800, color: GP.muted, textTransform: 'uppercase', letterSpacing: '0.05em', listStylePosition: 'inside' } }, t('stem.coordgrid.starter_figures_lbl', 'Starter figures:') + ' (4)'),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                  starterShapes.map(function (sp) {
+                    return h('button', { key: sp.id, type: 'button', onClick: function () { applyStarter(sp); }, style: Object.assign({}, btnStyle, { borderRadius: 999, padding: '6px 14px', fontSize: 12 }) }, sp.label);
+                  })
+                )
+              )
             );
           })(),
           renderLevelBar(),
@@ -5746,7 +6158,7 @@ window.StemLab = window.StemLab || {
           ),
 
           // Stats
-          h('div', { className: 'grid grid-cols-3 gap-3' },
+          h('div', { className: 'grid gap-3', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 8rem), 1fr))', overflowWrap: 'anywhere' } },
             h('div', { className: 'rounded-xl p-3 text-center', style: { background: GP.card, border: '1px solid ' + GP.cardBorder, color: GP.ink } },
               h('div', { className: 'text-xs font-bold uppercase mb-1', style: { color: GP.muted } }, t('stem.coordgrid.points', 'Points')),
               h('div', { className: 'text-2xl font-bold', style: { color: GP.accent } }, gridPoints.length)
@@ -5814,6 +6226,36 @@ window.StemLab = window.StemLab || {
             )
           )
         ),
+        h(CoordGridCvdBar, {
+          React: React,
+          initial: !!(ctx.toolData && ctx.toolData._coordGrid && ctx.toolData._coordGrid._cvdPalette),
+          cardBg: GP.card,
+          borderColor: GP.cardBorder,
+          btnBg: GP.btnBg,
+          btnInk: GP.btnInk,
+          onToggle: function(next) {
+            if (typeof ctx.setToolData === 'function') {
+              ctx.setToolData(function(prev) {
+                var safe = (prev && typeof prev === 'object') ? prev : {};
+                var cur = (safe._coordGrid && typeof safe._coordGrid === 'object') ? safe._coordGrid : {};
+                return Object.assign({}, safe, { _coordGrid: Object.assign({}, cur, { _cvdPalette: next }) });
+              });
+            }
+            say(next
+              ? 'Okabe-Ito colorblind-safe quadrant and point marker shapes enabled.'
+              : 'Standard Coordinate Grid palette restored.');
+          },
+          onExportSheet: function(isCvd) {
+            _exportCoordGridLabSheetHtml({
+              points: gridPoints,
+              lines: gridLines,
+              rangeLabel: viewRange.min >= 0 ? 'QI (0..10)' : (fmt(viewRange.min) + '..' + fmt(viewRange.max)),
+              levelLabel: LEVEL_NAMES[cgLevel] || String(cgLevel),
+              cvdSafe: isCvd
+            });
+            say('Coordinate Grid printable lab sheet downloaded as HTML.');
+          }
+        }),
         // "Start here" path for the band
         renderPath(),
         h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
@@ -5823,7 +6265,7 @@ window.StemLab = window.StemLab || {
             bestStreak > 0 && h('span', { className: 'text-[0.6875rem]', style: { color: GP.muted } }, fill(t('stem.coordgrid.best_streak', 'Best: {n}'), { n: bestStreak })),
             h('span', { className: 'text-xs font-bold', style: { color: isContrast || isDark ? '#86efac' : '#047857' } }, fill(t('stem.coordgrid.score_of', '{c} of {n} correct'), { c: exploreScore.correct, n: exploreScore.total })),
             h('button', { type: 'button', onClick: function() {
-                var snap = { id: 'snap-' + Date.now(), tool: 'coordinate', label: fill(t('stem.coordgrid.snap_label', 'Grid: {n} points'), { n: gridPoints.length }), data: { points: gridPoints.slice(), lines: gridLines.slice() }, timestamp: Date.now() };
+                var snap = { id: 'snap-' + Date.now(), tool: 'coordinate', label: fill(t('stem.coordgrid.snap_label', 'Grid: {n} points'), { n: gridPoints.length }), data: { points: gridPoints.slice(), lines: gridLines.slice(), q1View: q1View }, timestamp: Date.now() };
                 if (typeof setToolSnapshots === 'function') setToolSnapshots(function(prev) { return (prev || []).concat([snap]); });
                 sfxClick();
                 addToast('\uD83D\uDCF8 ' + t('stem.coordgrid.snap_saved', 'Snapshot saved.'), 'success');

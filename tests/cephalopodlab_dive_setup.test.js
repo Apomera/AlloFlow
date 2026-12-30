@@ -19,6 +19,7 @@ function fixture(initial={}){
     function loadAudioSettings(){return {volume:.5,muted:true};}function loadA11ySettings(){return {colorPalette:'default'};}
     var COLOR_PALETTES={default:{health:{high:'#fff'},stamina:'#fff',hunger:{mid:'#fff'},camo:{high:'#fff'},ink:'#fff'}};
     function clReadableInk(c){return c;}function awardXP(){}function clAnnounce(){}
+    var React={},CephalopodBench={get:function(){return null;}};function CephalopodNotebook(){return null;}function CephalopodFieldGuide(){return null;}
   `+data+deep+leaderboard+helper+guide+renderSource+';return renderHuntSim();');
   function render(){return nodes(draw(state,patch=>{state={...state,...(typeof patch==='function'?patch(state):patch)};},h,translate));}
   return {render,get state(){return state;},find(label){const node=render().find(n=>n.props['aria-label']===label);assert.ok(node,label);return node;},button(label){const node=render().find(n=>n.tag==='button'&&n.children.some(c=>typeof c==='string'&&c.startsWith(label)));assert.ok(node,label);return node;}};

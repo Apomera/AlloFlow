@@ -22,6 +22,9 @@ ${SCOPES.map(sc => `${sc} button:focus-visible, ${sc} textarea:focus-visible, ${
   ${SCOPES.map(sc => `${sc} button, ${sc} textarea, ${sc} input`).join(', ')} { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }
   ${SCOPES.map(sc => `${sc} :focus-visible`).join(', ')} { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
 }
+@media print {
+  [data-resource-images], [data-resource-image-input] { display: none !important; }
+}
 @media screen {
   ${RT_LIGHT} [data-resource-images] { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }
   ${RT_LIGHT} [data-resource-image-input] { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }

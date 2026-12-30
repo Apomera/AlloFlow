@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -12,10 +13,7 @@ import { resolve } from 'node:path';
 const anti = readFileSync('AlloFlowANTI.txt', 'utf8').replace(/\r\n/g, '\n');
 const createHostHandlers = new Function(readFileSync(process.env.ANALYSIS_UNDO_HOST || 'host_handlers_source.jsx', 'utf8') + '\nreturn createHostHandlers;')();
 function actual(name, end, scope) {
-  const start = anti.indexOf('  const ' + name + ' =');
-  const finish = anti.indexOf(end, start);
-  if (start < 0 || finish < 0) throw new Error('Missing host callback boundary: ' + name);
-  return new Function(...Object.keys(scope), anti.slice(start, finish) + '\nreturn ' + name + ';')(...Object.values(scope));
+  return new Function(...Object.keys(scope), sliceBetween(anti, '  const ' + name + ' =', end, { file: 'AlloFlowANTI.txt', label: name }) + '\nreturn ' + name + ';')(...Object.values(scope));
 }
 afterEach(() => { if (window.AlloModules) delete window.AlloModules.InstructionalContext; });
 
@@ -35,16 +33,44 @@ function host(inputText = ORIGINAL) {
   const ref = { current: state };
   const set = key => value => { state[key] = typeof value === 'function' ? value(state[key]) : value; };
   const scope = { useCallback: fn => fn, _resourceMutationStateRef: ref, setHistory: set('history'), setGeneratedContent: set('generatedContent'), setInputText: set('inputText') };
+  scope._alloArtifactMatchesInstanceId = (item, instanceId) => item._artifactInstanceId === instanceId;
   const onUpdateResource = actual('onUpdateResource', '  const handleNoteUpdate =', scope);
   const textSteps = [];
   const d = { ...scope, onUpdateResource, _recordTextChange: (...args) => textSteps.push(args), gradeLevel: '5', leveledTextLanguage: 'English',
     splitReferencesFromBody: text => ({ body: text }), extractSourceTextForProcessing: text => ({ text, isBilingual: false }),
     get inputText() { return state.inputText; } };
   const h = createHostHandlers(d);
-  return { state, h, textSteps, current: () => state.history[0] };
+  return { state, h, textSteps, current: () => state.history[0],
+    rerender: () => createHostHandlers({ ...d, generatedContent: state.generatedContent }) };
 }
 
 describe('undoing a correction that rewrote the source', () => {
+  it('keeps Undo available across renders and scoped to the corrected copy, even with identical wording', () => {
+    const { state, rerender } = host();
+    const corrected = 'The dog runs fast.';
+    const first = { ...report(), _artifactInstanceId: 'artifact-first-row' };
+    first.data.originalText = corrected;
+    const second = { ...report(), _artifactInstanceId: 'artifact-second-row' };
+    state.history = [first, second];
+    state.generatedContent = second;
+    expect(rerender().onCorrectAnalysisText(second.id, ORIGINAL, corrected, [])).toBe(true);
+    expect(state.history[0]).toBe(first);
+    state.generatedContent = first;
+    expect(rerender().getAnalysisSourceUndo(first.id, corrected)).toBeNull();
+    expect(rerender().onUndoAnalysisSourceEdit(first.id)).toEqual({ ok: false });
+    state.generatedContent = state.history[1];
+    expect(rerender().getAnalysisSourceUndo(second.id, corrected)).toEqual({ previousText: ORIGINAL });
+    expect(rerender().onUndoAnalysisSourceEdit(second.id).ok).toBe(true);
+    expect(state.history.map(item => item.data.originalText)).toEqual([corrected, ORIGINAL]);
+    expect(rerender().getAnalysisSourceUndo(second.id, ORIGINAL)).toBeNull();
+  });
+
+  it('retains a correction for a single report when the app recreates its event handlers', () => {
+    const { h, rerender } = host();
+    expect(h.onCorrectAnalysisText('analysis-a', ORIGINAL, 'The dog runs fast.', [])).toBe(true);
+    expect(rerender().getAnalysisSourceUndo('analysis-a', 'The dog runs fast.')).toEqual({ previousText: ORIGINAL });
+  });
+
   it('offers Undo after a fix, and Undo restores the report exactly and the source box', () => {
     const { state, h, textSteps, current } = host();
     const before = JSON.stringify(current());
@@ -59,7 +85,7 @@ describe('undoing a correction that rewrote the source', () => {
     expect(typeof updatedAt).toBe('string');
     expect(restored, 'report, findings and level check come back as they were').toStrictEqual(JSON.parse(before));
     expect(state.inputText).toBe(ORIGINAL);
-    expect(textSteps.at(-1), 'Ctrl+Z history records the undo too').toEqual(['analysis', 'analysis-a', 'The dog runs fast.', ORIGINAL]);
+    expect(textSteps.at(-1), 'Ctrl+Z history records the undo too').toEqual(['analysis', 'analysis-a', 'The dog runs fast.', ORIGINAL, '']);
     expect(h.getAnalysisSourceUndo('analysis-a', ORIGINAL)).toBeNull();
   });
 

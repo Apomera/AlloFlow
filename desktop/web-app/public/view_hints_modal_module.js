@@ -23,6 +23,7 @@ function _ensureHintsModalA11yCss() {
     '[data-hints-modal="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #a16207; outline-offset: 2px; }',
     '@media (forced-colors: active) { [data-hints-modal="true"] [role="dialog"] { border: 1px solid CanvasText !important; } [data-hints-modal="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-hints-modal="true"], [data-hints-modal="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    '@media print { [data-hints-modal="true"], div.fixed:has(> [data-hints-modal="true"]) { display: none !important; } }',
     "@media screen {",
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-hints-modal="true"] .allo-docsuite, [data-hints-modal="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; color: var(--allo-rt-fg, #432714) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-hints-modal="true"] :where(div,section,article,header,footer,li,span)[class*="bg-"]:not([role="button"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-600"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-700"]):not([class*="bg-emerald-700"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -94,6 +95,7 @@ function HintsModal({
   const hintsAiOff = !!(hintsAiDoor && (hintsAiDoor.disabled || hintsAiDoor.available === false));
   const hintsAiTitle = hintsAiOff ? hintsAiDoor.title || typeof t === "function" && t("ai.setup_required") || "Set up AI to use this feature" : void 0;
   const dialogRef = React.useRef(null);
+  const pointerStartedInsideRef = React.useRef(false);
   const hintHistory = Array.isArray(rawHintHistory) ? rawHintHistory : [];
   const history = Array.isArray(rawHistory) ? rawHistory : [];
   const messages = Array.isArray(toastHistory) ? toastHistory : [];
@@ -266,7 +268,21 @@ function HintsModal({
       if (speakingHintsRef.current || spokeHintsSynthRef.current) stopHintsSpeech();
     };
   }, []);
-  const hintStatus = isGeneratingExtension ? t("hints.synthesizing") : `${t("hints.title")}: ${hintHistory.length}`;
+  const handleRovingHorizontalKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const isRtl = typeof document !== "undefined" && (document.documentElement && document.documentElement.dir === "rtl" || event.currentTarget && typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(event.currentTarget).direction === "rtl");
+    const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== "Home" && event.key !== "End") return;
+    const items = Array.from(event.currentTarget.querySelectorAll("button:not([disabled])"));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === "Home") items[0].focus();
+    else if (event.key === "End") items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
+  const hintStatus = isGeneratingExtension ? t("hints.synthesizing") || "Synthesizing..." : `${t("hints.title") || "Hints"}: ${hintHistory.length}`;
   const ideasLabel = (t("hints.tab_ideas") || "Ideas") + (hintHistory.length ? ` (${hintHistory.length})` : "");
   const messagesLabel = (t("hints.tab_messages") || "Messages") + (messages.length ? ` (${messages.length})` : "");
   const extensionCount = hintHistory.filter((h) => h && h.isExtension).length;
@@ -285,7 +301,7 @@ function HintsModal({
     const seenNodes = /* @__PURE__ */ new Set();
     for (let branch = dialog; branch && branch !== document.body && branch.parentElement; branch = branch.parentElement) {
       Array.from(branch.parentElement.children).forEach((sibling) => {
-        if (sibling === branch || seenNodes.has(sibling) || /^(?:SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]')) return;
+        if (sibling === branch || seenNodes.has(sibling) || /^(?:SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]') || typeof sibling.querySelector === "function" && sibling.querySelector("[data-allo-reading-settings]")) return;
         seenNodes.add(sibling);
         backgroundState.push({
           node: sibling,
@@ -324,10 +340,19 @@ function HintsModal({
     const onKeyDown = (event) => {
       if (!dialog.isConnected || event.defaultPrevented || event.isComposing || event.keyCode === 229 || !isTopTrap()) return;
       if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
+      if (event.key === "Escape" && document.querySelector("[data-allo-reading-settings]")) return;
+      try {
+        if (event.key === "Escape" && event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+      } catch (_) {
+      }
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
+        if (speakingHintsRef.current) {
+          stopHintsSpeech();
+          return;
+        }
         handleSetShowHintsModalToFalse();
         return;
       }
@@ -377,89 +402,109 @@ function HintsModal({
       if (wasTopTrap && previousFocus && previousFocus !== document.body && previousFocus.isConnected && typeof previousFocus.focus === "function") previousFocus.focus();
     };
   }, [handleSetShowHintsModalToFalse]);
-  return /* @__PURE__ */ React.createElement("div", { "data-hints-modal": "true", className: "fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[260] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none", onClick: handleSetShowHintsModalToFalse, role: "presentation" }, /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, "data-help-key": "hints_modal", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "allo-docsuite bg-white rounded-2xl shadow-2xl max-w-2xl w-full flex flex-col max-h-[80vh] overflow-hidden relative", onClick: (e) => e.stopPropagation(), role: "dialog", "aria-modal": "true", "aria-labelledby": "hints-modal-title" }, /* @__PURE__ */ React.createElement("div", { className: "bg-yellow-50 p-4 border-b border-yellow-100 flex flex-wrap justify-between items-center gap-2 shrink-0" }, /* @__PURE__ */ React.createElement("h3", { id: "hints-modal-title", className: "font-bold text-lg text-yellow-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Lightbulb, { size: 20, className: "fill-yellow-500 text-yellow-600", "aria-hidden": "true" }), " ", t("hints.title")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5" }, rsReady && /* @__PURE__ */ React.createElement(
-    "button",
+  return /* @__PURE__ */ React.createElement(
+    "div",
     {
-      type: "button",
-      "data-hints-reading-settings": "true",
-      "aria-haspopup": "dialog",
-      "aria-label": htx("reading_settings.title", "Reading & Display Settings"),
-      title: htx("reading_settings.title", "Reading & Display Settings"),
-      onClick: (e) => {
-        const opts = { opener: e.currentTarget, container: dialogRef.current, t };
-        if (typeof window.__alloOpenReadingSettings === "function") window.__alloOpenReadingSettings(opts);
-        else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+      "data-hints-modal": "true",
+      className: "no-print print:hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[260] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none",
+      onMouseDown: (e) => {
+        pointerStartedInsideRef.current = e.target !== e.currentTarget;
       },
-      className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-full border border-yellow-300 bg-white text-xs font-black text-yellow-900 hover:bg-yellow-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600"
+      onClick: (e) => {
+        if (pointerStartedInsideRef.current) {
+          pointerStartedInsideRef.current = false;
+          return;
+        }
+        if (e.target === e.currentTarget) handleSetShowHintsModalToFalse();
+      },
+      role: "presentation"
     },
-    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")
-  ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowHintsModalToFalse, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-full hover:bg-yellow-100 text-yellow-700 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600", "aria-label": t?.("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between shrink-0 gap-2 border-b border-yellow-100 bg-yellow-50/60 px-4 py-2" }, /* @__PURE__ */ React.createElement("div", { role: "group", "data-help-key": "hints_tab_switcher", "aria-label": t("hints.sections_aria") || "What AlloFlow has told you", className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": tab === "hints", onClick: () => setTab("hints"), className: tabButtonStyle("hints") }, ideasLabel), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": tab === "messages", onClick: () => setTab("messages"), className: tabButtonStyle("messages") }, messagesLabel)), canSpeakHints && /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "data-hints-listen": "true",
-      "aria-pressed": isSpeakingHints,
-      "aria-label": isSpeakingHints ? htx("common.stop", "Stop") : htx("common.listen", "Listen"),
-      title: isSpeakingHints ? htx("common.stop", "Stop") : htx("common.listen", "Listen"),
-      onClick: toggleHintsSpeech,
-      className: `min-w-11 min-h-11 px-3 inline-flex items-center justify-center gap-1 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600 ${isSpeakingHints ? "border-yellow-800 bg-yellow-800 text-white hover:bg-yellow-900" : "border-yellow-300 bg-white text-yellow-900 hover:bg-yellow-100"}`
-    },
-    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, isSpeakingHints ? "\u23F9" : "\u{1F50A}"),
-    /* @__PURE__ */ React.createElement("span", null, isSpeakingHints ? htx("common.stop", "Stop") : htx("common.listen", "Listen"))
-  )), tab === "messages" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "data-help-key": "hints_messages_list", className: "flex-1 overflow-y-auto p-6 custom-scrollbar", role: "region", "aria-label": t("hints.tab_messages") || "Messages", tabIndex: messages.length > 0 ? 0 : void 0 }, /* @__PURE__ */ React.createElement("p", { className: "mb-3 text-xs leading-relaxed text-slate-600" }, bt(t("hints.messages_intro") || "Every notice AlloFlow showed you this session, newest first. Notices disappear on their own so they do not sit on top of your work; they are kept here so you can read them again.")), messageKindCounts.length > 0 && /* @__PURE__ */ React.createElement("div", { "data-testid": "hints-messages-summary", className: "mb-4 flex flex-wrap gap-1.5" }, messageKindCounts.map(({ kind, count }) => /* @__PURE__ */ React.createElement("span", { key: kind, className: `rounded-full border px-2.5 py-0.5 text-xs font-bold ${kind === "error" ? "border-red-300 bg-red-50 text-red-800" : kind === "warning" ? "border-amber-300 bg-amber-50 text-amber-900" : kind === "success" ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-indigo-300 bg-indigo-50 text-indigo-800"}` }, count, " ", t("hints.message_kind_" + kind) || kind))), messages.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "py-10 text-center text-slate-600" }, bt(t("hints.messages_empty") || "No notices yet.")) : /* @__PURE__ */ React.createElement("ul", { className: "space-y-3" }, messages.slice().reverse().map((entry) => /* @__PURE__ */ React.createElement("li", { key: entry.id, className: `rounded-xl border-l-4 p-3 shadow-sm ${entry.type === "error" ? "border-red-400 bg-red-50" : entry.type === "warning" ? "border-amber-400 bg-amber-50" : entry.type === "success" ? "border-emerald-400 bg-emerald-50" : "border-indigo-400 bg-indigo-50"}` }, /* @__PURE__ */ React.createElement("div", { className: "mb-1 flex items-baseline justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-wider text-slate-700" }, t("hints.message_kind_" + (entry.type || "info")) || (entry.type || "info")), (() => {
-    const entryTime = formatHintTime(entry.timestamp);
-    return entryTime ? /* @__PURE__ */ React.createElement("span", { className: "shrink-0 text-xs text-slate-600" }, entryTime) : null;
-  })()), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-medium leading-relaxed text-slate-800" }, bt(entry.message)))))), /* @__PURE__ */ React.createElement("div", { className: "shrink-0 border-t border-slate-100 bg-slate-50 p-4" }, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: onClearToastHistory,
-      disabled: !messages.length || typeof onClearToastHistory !== "function",
-      className: "min-h-11 w-full rounded-xl border-2 border-slate-300 py-3 font-bold text-slate-700 transition-colors motion-reduce:transition-none hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-500 disabled:cursor-not-allowed disabled:opacity-50"
-    },
-    t("hints.messages_clear") || "Clear this list"
-  ))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "data-help-key": "hints_ideas_list", className: "flex-1 overflow-y-auto p-6 custom-scrollbar", role: "region", "aria-label": t?.("hints.title") || "Hints", tabIndex: hintHistory.length > 0 ? 0 : void 0 }, hintHistory.length > 0 && /* @__PURE__ */ React.createElement("div", { "data-testid": "hints-ideas-summary", className: "mb-4 flex flex-wrap gap-1.5" }, brainstormCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "rounded-full border border-yellow-300 bg-yellow-50 px-2.5 py-0.5 text-xs font-bold text-yellow-900" }, brainstormCount, " ", brainstormCount === 1 ? t?.("hints.brainstorm_hint_singular") || "brainstorm hint" : t?.("hints.brainstorm_hint_plural") || "brainstorm hints"), extensionCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "rounded-full border border-purple-300 bg-purple-50 px-2.5 py-0.5 text-xs font-bold text-purple-900" }, extensionCount, " ", extensionCount === 1 ? t?.("hints.extension_idea_singular") || "extension idea" : t?.("hints.extension_idea_plural") || "extension ideas")), hintHistory.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-10 text-slate-600" }, bt(t("hints.empty_state"))) : /* @__PURE__ */ React.createElement("ul", { className: "space-y-4" }, hintHistory.map((hint) => /* @__PURE__ */ React.createElement("li", { key: hint.id, className: `p-4 rounded-xl border-l-4 shadow-sm ${hint.isExtension ? "bg-purple-50 border-purple-400" : "bg-white border-yellow-400"}` }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-start mb-2" }, /* @__PURE__ */ React.createElement("span", { className: `text-xs font-bold uppercase tracking-wider ${hint.isExtension ? "text-purple-700" : "text-yellow-800"}` }, hint.tool), (() => {
-    const hintTime = formatHintTime(hint.timestamp);
-    return hintTime ? /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, hintTime) : null;
-  })()), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-700 font-medium leading-relaxed whitespace-pre-line mb-3" }, (() => {
-    const formatted = renderFormattedText(hint.text, false);
-    return typeof formatted === "string" ? bt(formatted) : formatted;
-  })()), /* @__PURE__ */ React.createElement("div", { className: "flex justify-end gap-2" }, hint.isExtension ? /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: () => handleSaveExtensionToHistory(hint),
-      className: "min-h-11 text-xs bg-purple-600 text-white px-3 py-1.5 rounded-lg font-bold hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-purple-600 transition-colors motion-reduce:transition-none flex items-center gap-1 shadow-sm"
-    },
-    /* @__PURE__ */ React.createElement(Save, { size: 12, "aria-hidden": "true" }),
-    " ",
-    t("hints.save_to_history")
-  ) : /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: () => handleApplyHint(hint),
-      className: "min-h-11 text-xs bg-yellow-100 text-yellow-800 px-3 py-1.5 rounded-lg font-bold hover:bg-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600 transition-colors motion-reduce:transition-none flex items-center gap-1",
-      title: t("hints.apply_brainstorm_tooltip")
-    },
-    /* @__PURE__ */ React.createElement(Lightbulb, { size: 12, "aria-hidden": "true" }),
-    " ",
-    t("hints.apply_brainstorm")
-  )))))), /* @__PURE__ */ React.createElement("div", { className: "p-4 border-t border-slate-100 bg-slate-50 shrink-0" }, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: handleGenerateLessonIdeas,
-      disabled: isGeneratingExtension || history.length === 0 || hintsAiOff,
-      "aria-busy": isGeneratingExtension,
-      "aria-describedby": hintsAiOff || history.length === 0 ? "hints-generate-disabled-reason" : void 0,
-      title: hintsAiTitle,
-      className: "w-full min-h-11 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all motion-reduce:transition-none shadow-md flex items-center justify-center gap-2",
-      "data-help-key": "hints_generate_extension"
-    },
-    isGeneratingExtension ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 16, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Sparkles, { size: 16, className: "text-yellow-400 fill-current", "aria-hidden": "true" }),
-    isGeneratingExtension ? t("hints.synthesizing") : t("hints.generate_extensions")
-  ), (hintsAiOff || history.length === 0) && /* @__PURE__ */ React.createElement("p", { id: "hints-generate-disabled-reason", className: "mt-2 text-center text-xs font-medium text-slate-600" }, bt(hintsAiOff ? hintsAiTitle || t?.("hints.ai_unavailable") || "AI lesson ideas are unavailable right now. Connect an AI provider to generate new ideas." : t?.("hints.need_history_reason") || "Create or open a lesson resource first to generate extension ideas.")))), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, hintStatus)));
+    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, "data-help-key": "hints_modal", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "allo-docsuite bg-white rounded-2xl shadow-2xl max-w-2xl w-full flex flex-col max-h-[80vh] overflow-hidden relative text-start", onMouseDown: () => {
+      pointerStartedInsideRef.current = true;
+    }, onClick: (e) => e.stopPropagation(), role: "dialog", "aria-modal": "true", "aria-labelledby": "hints-modal-title" }, /* @__PURE__ */ React.createElement("div", { className: "bg-yellow-50 p-4 border-b border-yellow-100 flex flex-wrap justify-between items-center gap-2 shrink-0" }, /* @__PURE__ */ React.createElement("h3", { id: "hints-modal-title", className: "font-bold text-lg text-yellow-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Lightbulb, { size: 20, className: "fill-yellow-500 text-yellow-600", "aria-hidden": "true" }), " ", t("hints.title") || "Hints"), /* @__PURE__ */ React.createElement("div", { "data-hints-header-actions": "true", onKeyDown: handleRovingHorizontalKeyDown, className: "flex items-center gap-1.5" }, rsReady && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-hints-reading-settings": "true",
+        "aria-haspopup": "dialog",
+        "aria-label": htx("reading_settings.title", "Reading & Display Settings"),
+        title: htx("reading_settings.title", "Reading & Display Settings"),
+        onClick: (e) => {
+          const opts = { opener: e.currentTarget, container: dialogRef.current, t };
+          if (typeof window.__alloOpenReadingSettings === "function") window.__alloOpenReadingSettings(opts);
+          else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
+        },
+        className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-full border border-yellow-300 bg-white text-xs font-black text-yellow-900 hover:bg-yellow-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600"
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowHintsModalToFalse, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-full hover:bg-yellow-100 text-yellow-700 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600", "aria-label": t?.("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between shrink-0 gap-2 border-b border-yellow-100 bg-yellow-50/60 px-4 py-2" }, /* @__PURE__ */ React.createElement("div", { role: "group", "data-help-key": "hints_tab_switcher", onKeyDown: handleRovingHorizontalKeyDown, "aria-label": t("hints.sections_aria") || "What AlloFlow has told you", className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": tab === "hints", onClick: () => setTab("hints"), className: tabButtonStyle("hints") }, ideasLabel), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": tab === "messages", onClick: () => setTab("messages"), className: tabButtonStyle("messages") }, messagesLabel)), canSpeakHints && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-hints-listen": "true",
+        "aria-pressed": isSpeakingHints,
+        "aria-label": isSpeakingHints ? htx("common.stop", "Stop") : htx("common.listen", "Listen"),
+        title: isSpeakingHints ? htx("common.stop", "Stop") : htx("common.listen", "Listen"),
+        onClick: toggleHintsSpeech,
+        className: `min-w-11 min-h-11 px-3 inline-flex items-center justify-center gap-1 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600 ${isSpeakingHints ? "border-yellow-800 bg-yellow-800 text-white hover:bg-yellow-900" : "border-yellow-300 bg-white text-yellow-900 hover:bg-yellow-100"}`
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, isSpeakingHints ? "\u23F9" : "\u{1F50A}"),
+      /* @__PURE__ */ React.createElement("span", null, isSpeakingHints ? htx("common.stop", "Stop") : htx("common.listen", "Listen"))
+    )), tab === "messages" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "data-help-key": "hints_messages_list", className: "flex-1 overflow-y-auto p-6 custom-scrollbar", role: "region", "aria-label": t("hints.tab_messages") || "Messages", tabIndex: messages.length > 0 ? 0 : void 0 }, /* @__PURE__ */ React.createElement("p", { className: "mb-3 text-xs leading-relaxed text-slate-600" }, bt(t("hints.messages_intro") || "Every notice AlloFlow showed you this session, newest first. Notices disappear on their own so they do not sit on top of your work; they are kept here so you can read them again.")), messageKindCounts.length > 0 && /* @__PURE__ */ React.createElement("div", { "data-testid": "hints-messages-summary", className: "mb-4 flex flex-wrap gap-1.5" }, messageKindCounts.map(({ kind, count }) => /* @__PURE__ */ React.createElement("span", { key: kind, className: `rounded-full border px-2.5 py-0.5 text-xs font-bold ${kind === "error" ? "border-red-300 bg-red-50 text-red-800" : kind === "warning" ? "border-amber-300 bg-amber-50 text-amber-900" : kind === "success" ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-indigo-300 bg-indigo-50 text-indigo-800"}` }, count, " ", t("hints.message_kind_" + kind) || kind))), messages.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "py-10 text-center text-slate-600" }, bt(t("hints.messages_empty") || "No notices yet.")) : /* @__PURE__ */ React.createElement("ul", { className: "space-y-3" }, messages.slice().reverse().map((entry) => /* @__PURE__ */ React.createElement("li", { key: entry.id, className: `rounded-xl border-s-4 p-3 shadow-sm ${entry.type === "error" ? "border-red-400 bg-red-50" : entry.type === "warning" ? "border-amber-400 bg-amber-50" : entry.type === "success" ? "border-emerald-400 bg-emerald-50" : "border-indigo-400 bg-indigo-50"}` }, /* @__PURE__ */ React.createElement("div", { className: "mb-1 flex items-baseline justify-between gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-wider text-slate-700" }, t("hints.message_kind_" + (entry.type || "info")) || (entry.type || "info")), (() => {
+      const entryTime = formatHintTime(entry.timestamp);
+      return entryTime ? /* @__PURE__ */ React.createElement("span", { className: "shrink-0 text-xs text-slate-600" }, entryTime) : null;
+    })()), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-medium leading-relaxed text-slate-800" }, bt(entry.message)))))), /* @__PURE__ */ React.createElement("div", { className: "shrink-0 border-t border-slate-100 bg-slate-50 p-4" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: onClearToastHistory,
+        disabled: !messages.length || typeof onClearToastHistory !== "function",
+        className: "min-h-11 w-full rounded-xl border-2 border-slate-300 py-3 font-bold text-slate-700 transition-colors motion-reduce:transition-none hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-500 disabled:cursor-not-allowed disabled:opacity-50"
+      },
+      t("hints.messages_clear") || "Clear this list"
+    ))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "data-help-key": "hints_ideas_list", className: "flex-1 overflow-y-auto p-6 custom-scrollbar", role: "region", "aria-label": t?.("hints.title") || "Hints", tabIndex: hintHistory.length > 0 ? 0 : void 0 }, hintHistory.length > 0 && /* @__PURE__ */ React.createElement("div", { "data-testid": "hints-ideas-summary", className: "mb-4 flex flex-wrap gap-1.5" }, brainstormCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "rounded-full border border-yellow-300 bg-yellow-50 px-2.5 py-0.5 text-xs font-bold text-yellow-900" }, brainstormCount, " ", brainstormCount === 1 ? t?.("hints.brainstorm_hint_singular") || "brainstorm hint" : t?.("hints.brainstorm_hint_plural") || "brainstorm hints"), extensionCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "rounded-full border border-purple-300 bg-purple-50 px-2.5 py-0.5 text-xs font-bold text-purple-900" }, extensionCount, " ", extensionCount === 1 ? t?.("hints.extension_idea_singular") || "extension idea" : t?.("hints.extension_idea_plural") || "extension ideas")), hintHistory.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-10 text-slate-600" }, bt(t("hints.empty_state") || "No hints yet.")) : /* @__PURE__ */ React.createElement("ul", { className: "space-y-4" }, hintHistory.map((hint) => /* @__PURE__ */ React.createElement("li", { key: hint.id, className: `p-4 rounded-xl border-s-4 shadow-sm ${hint.isExtension ? "bg-purple-50 border-purple-400" : "bg-white border-yellow-400"}` }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-start mb-2" }, /* @__PURE__ */ React.createElement("span", { className: `text-xs font-bold uppercase tracking-wider ${hint.isExtension ? "text-purple-700" : "text-yellow-800"}` }, hint.tool), (() => {
+      const hintTime = formatHintTime(hint.timestamp);
+      return hintTime ? /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, hintTime) : null;
+    })()), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-700 font-medium leading-relaxed whitespace-pre-line mb-3" }, (() => {
+      const formatted = renderFormattedText(hint.text, false);
+      return typeof formatted === "string" ? bt(formatted) : formatted;
+    })()), /* @__PURE__ */ React.createElement("div", { className: "flex justify-end gap-2" }, hint.isExtension ? /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => handleSaveExtensionToHistory(hint),
+        className: "min-h-11 text-xs bg-purple-600 text-white px-3 py-1.5 rounded-lg font-bold hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-purple-600 transition-colors motion-reduce:transition-none flex items-center gap-1 shadow-sm"
+      },
+      /* @__PURE__ */ React.createElement(Save, { size: 12, "aria-hidden": "true" }),
+      " ",
+      t("hints.save_to_history") || "Save to history"
+    ) : /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => handleApplyHint(hint),
+        className: "min-h-11 text-xs bg-yellow-100 text-yellow-800 px-3 py-1.5 rounded-lg font-bold hover:bg-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600 transition-colors motion-reduce:transition-none flex items-center gap-1",
+        title: t("hints.apply_brainstorm_tooltip") || "Apply hint"
+      },
+      /* @__PURE__ */ React.createElement(Lightbulb, { size: 12, "aria-hidden": "true" }),
+      " ",
+      t("hints.apply_brainstorm") || "Apply"
+    )))))), /* @__PURE__ */ React.createElement("div", { className: "p-4 border-t border-slate-100 bg-slate-50 shrink-0" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: handleGenerateLessonIdeas,
+        disabled: isGeneratingExtension || history.length === 0 || hintsAiOff,
+        "aria-busy": isGeneratingExtension,
+        "aria-describedby": hintsAiOff || history.length === 0 ? "hints-generate-disabled-reason" : void 0,
+        title: hintsAiTitle,
+        className: "w-full min-h-11 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all motion-reduce:transition-none shadow-md flex items-center justify-center gap-2",
+        "data-help-key": "hints_generate_extension"
+      },
+      isGeneratingExtension ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 16, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Sparkles, { size: 16, className: "text-yellow-400 fill-current", "aria-hidden": "true" }),
+      isGeneratingExtension ? t("hints.synthesizing") || "Synthesizing..." : t("hints.generate_extensions") || "Generate lesson ideas"
+    ), (hintsAiOff || history.length === 0) && /* @__PURE__ */ React.createElement("p", { id: "hints-generate-disabled-reason", className: "mt-2 text-center text-xs font-medium text-slate-600" }, bt(hintsAiOff ? hintsAiTitle || t?.("hints.ai_unavailable") || "AI lesson ideas are unavailable right now. Connect an AI provider to generate new ideas." : t?.("hints.need_history_reason") || "Create or open a lesson resource first to generate extension ideas.")))), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, hintStatus))
+  );
 }
 
   window.AlloModules = window.AlloModules || {};

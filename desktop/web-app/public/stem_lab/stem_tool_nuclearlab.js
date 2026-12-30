@@ -1622,12 +1622,39 @@
     { id: 'containment', label: 'Containment', color: '#a78bfa', desc: 'A metre of reinforced concrete over a steel liner. Three Mile Island melted half its core and this held. Chernobyl had nothing equivalent, which is most of the difference in outcome.' }
   ];
 
+  function nkConfigureReactorRenderer(THREE, renderer, container, onResize) {
+    if (!renderer || !THREE) return null;
+    try {
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1));
+      if (typeof renderer.setPixelRatio === 'function') renderer.setPixelRatio(dpr);
+      if (renderer.shadowMap) {
+        renderer.shadowMap.enabled = true;
+        if (THREE.PCFSoftShadowMap != null) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      }
+      if (THREE.ACESFilmicToneMapping != null) {
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.06;
+      }
+    } catch (_) {}
+    var ro = null;
+    if (container && typeof ResizeObserver === 'function') {
+      try {
+        ro = new ResizeObserver(function () {
+          if (typeof onResize === 'function') onResize();
+        });
+        ro.observe(container);
+      } catch (_) {}
+    }
+    return ro;
+  }
+
   function rxBuildCore(THREE, api) {
     // Every variable declared before use — a declaration below its first use is
     // what silently broke another 3D tool in this lab for most of its shapes.
     var meshes = {}, picks = [];
     var anchor = new THREE.Group();
     api.scene.add(anchor);
+    if (api && api.renderer) nkConfigureReactorRenderer(THREE, api.renderer, api.container);
     var contrast = !!api.contrast;
     var sp = api.sceneProps || {};
     var rodFrac = typeof sp.rods === 'number' ? sp.rods / 100 : 0.5;
@@ -1722,19 +1749,46 @@
     var fluxDiscs = [];
     var voidAnim = [];
 
-    // containment shell
-    var shell = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.55, R + 0.55, H + 1.1, 28, 1, true),
+    // Slice only the display geometry. The original translucent enclosure
+    // remains available for inspecting the whole model from any direction.
+    var sectioned = sp.sectioned !== false;
+    var start = sectioned ? .42 : 0;
+    var sweep = sectioned ? 2*Math.PI-2.04 : 2*Math.PI;
+    function jacket(radius,height,sides,open) {
+      return new THREE.CylinderGeometry(radius,radius,height,sides,1,open,start,sweep);
+    }
+    var shell = new THREE.Mesh(jacket(R+.55,H+1.1,36,true),
       mat('containment', { opacity: contrast ? 1 : 0.12, roughness: 0.72, metalness: 0.12, depthWrite: false, side: THREE.DoubleSide }));
     anchor.add(shell);
     meshes.containment = shell;
     picks.push(shell);
 
     // pressure vessel (machined steel alloy cylinder)
-    var vessel = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.16, R + 0.16, H + 0.4, 26, 1, true),
+    var vessel = new THREE.Mesh(jacket(R+.16,H+.4,36,true),
       mat('vessel', { opacity: contrast ? 1 : 0.28, roughness: 0.32, metalness: 0.78, clearcoat: 0.35, depthWrite: false, side: THREE.DoubleSide }));
+    if (api.wantShadow && !contrast) vessel.receiveShadow = true;
     anchor.add(vessel);
     meshes.vessel = vessel;
     picks.push(vessel);
+
+    // Subtle blue Cherenkov underwater emissive halo around the submerged fuel lattice
+    if (!contrast && typeof THREE.MeshStandardMaterial === 'function' && typeof THREE.CylinderGeometry === 'function') {
+      var haloMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color('#0284c7'),
+        emissive: new THREE.Color('#00d4ff'),
+        emissiveIntensity: 0.55 + cherenkov * 0.75,
+        roughness: 0.18,
+        metalness: 0.08,
+        transparent: true,
+        opacity: 0.14 * cherenkov,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      var cherenkovHalo = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.96, R * 0.96, H * 0.96, 28, 1, true), haloMat);
+      cherenkovHalo.name = 'Cherenkov halo';
+      anchor.add(cherenkovHalo);
+      meshes.cherenkovHalo = cherenkovHalo;
+    }
 
     // coolant volume, tinted by temperature + electric-cyan Cherenkov sheen
     var coolCol = nkRamp([[0, '#60a5fa'], [0.45, '#38bdf8'], [0.7, '#fb923c'], [1, '#f87171']], hot);
@@ -1781,7 +1835,7 @@
           );
       };
     }
-    var cool = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.05, R + 0.05, H + 0.2, 24), coolMat);
+    var cool = new THREE.Mesh(jacket(R+.05,H+.2,32,false), coolMat);
     anchor.add(cool);
     meshes.coolant = cool;
     picks.push(cool);
@@ -2178,6 +2232,7 @@
           m = new THREE.Mesh(rodGeo, rodMat);
           // insertion: fully in sits centred, fully out is lifted clear of the core
           m.position.set(px, (1 - rodFrac) * H, pz);
+          if (api.wantShadow && !contrast) { m.castShadow = true; m.receiveShadow = true; }
           rodGroup.add(m);
           var drive = new THREE.Mesh(rodDriveGeo, capMat);
           drive.position.set(px, (1 - rodFrac) * H + H / 2 + 0.19, pz);
@@ -2185,7 +2240,7 @@
         } else {
           m = new THREE.Mesh(fuelGeo, fuelMat);
           m.position.set(px, 0, pz);
-          if (api.wantShadow) m.castShadow = true;
+          if (api.wantShadow && !contrast) { m.castShadow = true; m.receiveShadow = true; }
           fuelGroup.add(m);
           var fCap = new THREE.Mesh(fuelCapGeo, capMat);
           fCap.position.set(px, H / 2 + 0.02, pz);
@@ -2214,7 +2269,7 @@
     // upper and lower heads + bolted steel pressure-vessel flanges
     var headGeo = new THREE.CylinderGeometry(R + 0.16, R + 0.16, 0.1, 26);
     var headMat = mat('vessel', { metalness: 0.82, roughness: 0.3 });
-    var top = new THREE.Mesh(headGeo, headMat);
+    var top = new THREE.Mesh(sectioned ? jacket(R+.16,.1,36,false) : headGeo, headMat);
     top.position.y = (H + 0.4) / 2;
     anchor.add(top);
     var bot = new THREE.Mesh(headGeo, headMat);
@@ -2234,6 +2289,24 @@
       baseRing.rotation.x = Math.PI / 2;
       baseRing.position.y = -(H + 1.1) / 2;
       anchor.add(baseRing);
+    }
+
+    // Outline the cut faces, keeping the area in front of the moving
+    // parts free. The batched trim is not part of hit testing.
+    if (!contrast && sectioned && window.StemLab && window.StemLab.makeStudySolids && THREE.Float32BufferAttribute) {
+      var trim = window.StemLab.makeStudySolids(THREE);
+      var height = H+.4;
+      for (var i=0; i<=16; i++) {
+        var az=start+i*sweep/16, sx=Math.sin(az), sz=Math.cos(az);
+        trim.column((R+.076)*sx,height/2+.051,(R+.076)*sz,.05,.05,.053,0xbcd2dc,6);
+        trim.column((R+.55)*sx,-(H+1.1)/2,(R+.55)*sz,.034,.034,.09,0x6f859f,7);
+      }
+      [start,start+sweep].forEach(function(angle){
+        var x=(R+.16)*Math.sin(angle), z=(R+.16)*Math.cos(angle);
+        trim.column(x,-height/2,z,.023,.023,height,0x79b5ca,10);
+        trim.rod([0,height/2,0],[x,height/2,z],.045,.045,0xb7c6d1,8);
+      });
+      trim.mesh(anchor,'Section edges');
     }
 
     var rxFrame = function (nowMs, liveSp, isReduced) {
@@ -2277,11 +2350,25 @@
     return mk({
       parts: RX_PARTS.map(function (p) { return { id: p.id, label: p.label, color: p.color }; }),
       buildScene: rxBuildCore,
-      home: { yaw: -0.6, pitch: 0.34, dist: 7.2 },
+      toneMapping: 'ACESFilmic',
+      shadowMapType: 'PCFSoftShadowMap',
+      home: { yaw: -0.6, pitch: 0.31, dist: 7.45, target: {y:.35} },
       failMessage: '3D reactor core unavailable'
     });
   })();
-  function rxAttach(node) { RX_VIEWER.attach(node || null); }
+  var _rxContainerRO = null;
+  function rxAttach(node) {
+    if (_rxContainerRO) { try { _rxContainerRO.disconnect(); } catch (_) {} _rxContainerRO = null; }
+    RX_VIEWER.attach(node || null);
+    if (node && typeof ResizeObserver === 'function') {
+      try {
+        _rxContainerRO = new ResizeObserver(function () {
+          try { if (typeof RX_VIEWER.resize === 'function') RX_VIEWER.resize(); } catch (_) {}
+        });
+        _rxContainerRO.observe(node);
+      } catch (_) {}
+    }
+  }
 
   // BEGIN NUCLEAR EXPERIMENT STUDIO
   function NuclearNucleusBuilder(props) {
@@ -2742,6 +2829,148 @@
         h('div', { className: 'ns-case-help' }, h('button', { type: 'button', className: 'ns-secondary', onClick: function () { props.onIntro('distance'); } }, nt('case_review_distance', 'Review distance')), h('button', { type: 'button', className: 'ns-secondary', onClick: function () { props.onIntro('shield'); } }, nt('case_review_shield', 'Review shielding')))));
   }
 
+  // The two distance activities share this schematic. The apparatus only
+  // knows where the detector is and where a reading was saved. It never
+  // computes or displays a measurement ahead of the lesson.
+  var NK_DISTANCE_VIEW = {
+    attr:'data-ns-distance-model', rot:{x:21,y:-19}, fov:31, fitPad:.16, fitSlack:1.035,
+    clearColor:0x0c2035, minPitch:6,
+    lights:function (T,scene) {
+      var key = new T.DirectionalLight(0xfff5dd,.76);
+      key.position.set(-4,7,5);
+      var rim = new T.DirectionalLight(0x9fcfff,.49);
+      rim.position.set(2,6,-7);
+      scene.add(key,rim,new T.HemisphereLight(0xf0f8ff,0x577698,.55));
+    },
+    build:function (T,S,m) {
+      var solids = window.StemLab.makeStudySolids;
+      var stage = solids(T), box=stage.box, column=stage.column, rod=stage.rod;
+      var steel=0x859eb1, slate=0x314c62, dark=0x172a3d;
+      var aqua=m.contrast?0x00ffff:0x46e1c8, amber=m.contrast?0xffff00:0xffbf53;
+      var origin=-3.54, step=7.08/m.farthest, axisY=1.48;
+      S.target=new T.Vector3(0,.95,0);
+      S.fitPts=[];
+      box(0,-.35,0,9.52,.28,2.5,dark);
+      box(0,-.3,0,9.55,.043,2.52,0x37798c);
+      box(0,-.07,0,9.58,.16,2.48,slate);
+      box(0,.09,0,9.46,.064,2.32,dark);
+      [-1,1].forEach(function(side){
+        rod([-4.44,.25,.41*side],[4.44,.25,.41*side],.061,.061,steel,12);
+        box(4.42*side,.14,0,.16,.27,1.37,steel);
+        for(var i=0;i<2;i++){
+          column(4.34*side,-.44,(i-.5)*1.81,.17,.17,.13,dark,10);
+          column(4.48*side,.14,(i-.5)*1.91,.07,.065,.06,steel,6);
+          S.fitPts.push(new T.Vector3(side*4.8,-.43,(i-.5)*2.53));
+        }
+        S.fitPts.push(new T.Vector3(side*4.48,2.57,.65));
+      });
+      for(var n=0;n<=40;n++){
+        var major=n%10===0;
+        box(origin+7.08*n/40,.157,.86,major ? .035 : .016,.012,major ? .44 : .16,major?0xf3faff:0x81acbe);
+      }
+      // The amber source is fixed at zero. Short arcs show the same
+      // spreading wavefronts as the original side elevation.
+      column(origin,.22,0,.69,.63,.21,slate,24);
+      column(origin,.43,0,.59,.59,.06,amber,24);
+      column(origin,.49,0,.56,.42,.15,dark,24);
+      column(origin,.62,0,.16,.14,.87,steel,18);
+      function mesh(name,geometry,material,holder) {
+        var o=new T.Mesh(geometry,material);
+        o.name=name;
+        (holder||S.model).add(o);
+        return o;
+      }
+      var orbMat = typeof T.MeshStandardMaterial === 'function'
+        ? new T.MeshStandardMaterial({ color: 0xffd471, emissive: 0xcc6a0c, emissiveIntensity: 0.85, roughness: 0.28, metalness: 0.35 })
+        : new T.MeshPhongMaterial({ color: 0xffd471, emissive: 0xcc6a0c, specular: 0xfffeca, shininess: 28 });
+      var orb=mesh('Fixed point',new T.SphereGeometry(.285,36,22), orbMat);
+      orb.position.set(origin,axisY,0);
+      var hoopMat = typeof T.MeshStandardMaterial === 'function'
+        ? new T.MeshStandardMaterial({ color: 0xc78939, roughness: 0.32, metalness: 0.72 })
+        : new T.MeshPhongMaterial({ color: 0xc78939, shininess: 54 });
+      var hoop=mesh('Emitter rim',new T.TorusGeometry(.57,.065,10,48), hoopMat);
+      hoop.position.copy(orb.position);
+      hoop.rotation.y=Math.PI/2;
+      var innerMat = typeof T.MeshStandardMaterial === 'function'
+        ? new T.MeshStandardMaterial({ color: amber, emissive: amber, emissiveIntensity: 0.72, roughness: 0.25, metalness: 0.45 })
+        : new T.MeshBasicMaterial({ color: amber });
+      var inner=mesh('Emitter ring',new T.TorusGeometry(.483,.025,8,48), innerMat);
+      inner.position.copy(orb.position);
+      inner.rotation.y=Math.PI/2;
+      var arcs=solids(T);
+      for (var ring=1;ring<=3;ring++) {
+        var radius=m.farthest===4 ? .58+ring*.23 : .84+ring*.51;
+        for (var meridian=0;meridian<4;meridian++) {
+          var phi=meridian*Math.PI/4;
+          for (var k=-6;k<6;k++) {
+            var a=k*.095,b=a+.068;
+            arcs.rod([origin+radius*Math.cos(a),axisY+radius*Math.sin(a)*Math.cos(phi),radius*Math.sin(a)*Math.sin(phi)],
+              [origin+radius*Math.cos(b),axisY+radius*Math.sin(b)*Math.cos(phi),radius*Math.sin(b)*Math.sin(phi)],
+              .012,.012,amber,5);
+          }
+        }
+      }
+      arcs.mesh(S.model,'Wavefronts',new T.MeshBasicMaterial({color:amber,transparent:true,opacity:m.contrast?1:.63,depthWrite:false}));
+      // Sliding carriage and detector. The aperture faces the source.
+      var slider=new T.Group(), cart=solids(T);
+      slider.name='Detector carriage';
+      S.model.add(slider);
+      cart.box(0,.25,0,1,.18,1.28,slate);
+      cart.box(0,.43,0,1.02,.052,1.31,aqua);
+      cart.box(0,.485,0,.82,.09,1.09,dark);
+      cart.column(0,.57,0,.21,.16,.83,steel,16);
+      cart.column(0,.66,0,.224,.224,.19,dark,16);
+      cart.rod([-.12,axisY,0],[.65,axisY,0],.51,.47,dark,24);
+      cart.rod([-.04,axisY,0],[.45,axisY,0],.531,.507,aqua,24);
+      cart.rod([-.19,axisY,0],[0,axisY,0],.54,.54,steel,24);
+      cart.rod([-.21,axisY,0],[-.19,axisY,0],.43,.43,0x0e2034,24);
+      cart.rod([-.23,axisY,0],[-.21,axisY,0],.29,.31,aqua,24);
+      for (var d=0;d<6;d++) cart.box(.2,axisY-.225+d*.088,.507,.22,.033,.042,dark);
+      cart.mesh(slider,'Sensor');
+      var saved=solids(T);
+      saved.box(0,.18,0,.059,.04,2.15,amber);
+      for(var stripe=0;stripe<7;stripe++) saved.box(0,.27+stripe*.215,.62,.055,.122,.055,amber);
+      var flag=saved.mesh(S.model,'Saved position');
+      stage.mesh(S.model,'Distance rail');
+      var scale=document.createElement('canvas');
+      scale.width=1024;
+      scale.height=64;
+      var pen=scale.getContext('2d');
+      pen.fillStyle='#122a41';
+      pen.fillRect(0,0,scale.width,64);
+      pen.textAlign='center';
+      pen.font='bold 42px sans-serif';
+      for (var tick=0;tick<=m.farthest;tick++) {
+        pen.fillStyle=tick===0?'#ffcf78':'#defbff';
+        pen.fillText(tick+' m',512+(origin+tick*step)*1024/9.54,48);
+      }
+      var tex=new T.CanvasTexture(scale);
+      var ruler=mesh('Metre scale',new T.PlaneGeometry(9.54,.56),new T.MeshBasicMaterial({map:tex}));
+      ruler.position.set(0,-.094,1.28);
+      ruler.dispose=function(){tex.dispose();};
+      S.tick=function(){
+        var p=S.data;
+        slider.position.x=origin+step*p.position;
+        flag.visible=p.last!==null && p.last!==p.position;
+        if (flag.visible) flag.position.x=origin+step*p.last;
+      };
+    }
+  };
+
+  function nkDistanceDisplay(ctx,position,last,far,diagram) {
+    var engine=window.StemLab;
+    if (!engine.OrbitStudy || !engine.makeStudySolids) return diagram;
+    var nt=nkStudioTranslate(ctx);
+    var contrast=ctx.isContrast || ctx.theme==='contrast';
+    return ctx.React.createElement(engine.OrbitStudy,{
+      React:ctx.React, t:ctx.t, cfg:NK_DISTANCE_VIEW, height:'clamp(184px,22vw,258px)',
+      model:{sig:'rail/'+far+'/'+!!contrast,contrast:!!contrast,farthest:far,
+        frame:[position,last].join('/'),position:position,last:last},
+      label:diagram.props['aria-label'] || nt('detector_at','Detector at {position} m',{position:position}),
+      fallback:diagram, altName:nt('elevation_view','Side diagram'), viewName:nt('detector_view','3D detector')
+    });
+  }
+
   function nkStudioDistanceIntensity(metres) { return 100 / (metres * metres); }
 
   function NuclearFirstDiscovery(props) {
@@ -2774,8 +3003,16 @@
       var target = pendingMoveFocus.current && prepared ? readingRef.current : pendingFocus.current ? headingRef.current : null;
       if (target) {
         target.focus();
-        var section = headingRef.current && headingRef.current.parentElement;
-        if (section && typeof section.scrollIntoView === 'function') section.scrollIntoView({ block: 'start', behavior: 'auto' });
+        var actionsPanel = headingRef.current && headingRef.current.parentElement;
+        // Keep the reading or evidence on screen with its related action.
+        // A short viewport should still reach the next action in one step.
+        if (actionsPanel && typeof actionsPanel.scrollIntoView === 'function') {
+          var section = actionsPanel.parentElement;
+          var anchor = done || !section ? actionsPanel : section;
+          anchor.scrollIntoView({ block: 'start', behavior: 'auto' });
+          var next = actionsPanel.querySelector('.ns-choices, .ns-primary, .ns-explain .ns-choice');
+          if (next && typeof next.scrollIntoView === 'function') next.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+        }
       }
       pendingFocus.current = false;
       pendingMoveFocus.current = false;
@@ -2840,25 +3077,26 @@
         : nt('first_prediction_different', 'Your prediction: {predicted}%. Saved reading: {measured}%.', { predicted: predictedPercent, measured: nkStudioDistanceIntensity(2) })) : null)
       : h('div', { className: 'ns-scene', 'data-ns-scene': 'distance' },
         h('div', { className: 'ns-scene-top' }, h('span', null, nt('point_source', 'Point source • fixed output')), h('span', { 'data-ns-first-position': position }, nt('first_detector_position', 'Detector: {distance} m', { distance: position }))),
-        h('svg', { className: 'ns-beam', viewBox: position === 4 || last === 4 ? '0 0 440 185' : '0 0 300 185', role: 'img', 'data-ns-first-position-image': 'true',
-          'aria-label': last === null ? nt('first_position_empty', 'Source output fixed. Detector at {position} m. No reading recorded yet.', { position: position }) : nt('first_position_saved', 'Source output fixed. Detector at {position} m. Saved reading at {saved} m: {percent}%.', { position: position, saved: last, percent: nkStudioDistanceIntensity(last) }) },
-          [75, 150, 300].map(function (radius) { return h('circle', { key: radius, cx: 55, cy: 80, r: radius, fill: 'none', stroke: '#719cbd', strokeWidth: 1.5, strokeDasharray: '5 5' }); }),
-          h('g', { className: 'ns-first-source-unit', 'data-ns-first-apparatus': 'source', 'aria-hidden': 'true' },
-            h('rect', { x: 27, y: 47, width: 56, height: 66, rx: 12, fill: '#263451', stroke: '#a995dc', strokeWidth: 1.5 }),
-            h('path', { d: 'M34 54 h3 M73 54 h3 M38 120 h34', stroke: '#c5b6f1', strokeWidth: 3, strokeLinecap: 'round' })),
-          h('circle', { cx: 55, cy: 80, r: 23, fill: '#a78bfa', stroke: '#e9ddff', strokeWidth: 2 }),
-          h('text', { x: 55, y: 88, fill: '#171131', fontSize: 24, textAnchor: 'middle' }, 'γ'),
-          h('path', { d: position === 4 || last === 4 ? 'M55 138 H400' : 'M55 138 H260', stroke: '#bed4eb', strokeWidth: 2 }),
-          (position === 4 || last === 4 ? [1, 2, 4] : [1, 2]).map(function (value) { return h('g', { key: value }, h('path', { d: 'M' + (55 + value * 75) + ' 132 V145', stroke: '#bed4eb', strokeWidth: 2 }), h('text', { x: 55 + value * 75, y: 172, textAnchor: 'middle', fill: '#edf5ff', fontSize: 17 }, value + ' m')); }),
-          differentPosition ? h('g', null,
-            h('rect', { 'data-ns-first-detector': 'saved', 'data-distance': last, x: 45 + last * 75, y: 51, width: 20, height: 58, rx: 5, fill: 'none', stroke: '#bed4eb', strokeWidth: 2, strokeDasharray: '5 5' }),
-            h('text', { x: 55 + last * 75, y: 45, textAnchor: 'middle', fill: '#edf5ff', fontSize: 17 }, nt('first_marker_saved', 'Saved'))) : null,
-          prepared && differentPosition ? h('path', { 'data-ns-first-movement': 'true', d: 'M' + (55 + last * 75) + ' 24 H' + (55 + position * 75) + ' m' + (position > last ? -6 : 6) + ' -5 l' + (position > last ? 6 : -6) + ' 5 l' + (position > last ? -6 : 6) + ' 5', fill: 'none', stroke: '#fbbf24', strokeWidth: 3 }) : null,
-          h('g', { className: 'ns-first-detector-unit', 'data-ns-first-apparatus': 'detector', 'aria-hidden': 'true' },
-            h('rect', { x: 39 + position * 75, y: 49, width: 32, height: 62, rx: 8, fill: '#173447', stroke: '#87bdc5', strokeWidth: 1.5 }),
-            h('path', { d: 'M' + (55 + position * 75) + ' 112 v8 m-12 0 h24', stroke: '#87bdc5', strokeWidth: 3, strokeLinecap: 'round' })),
-          h('rect', { 'data-ns-first-detector': 'current', 'data-distance': position, x: 45 + position * 75, y: 51, width: 20, height: 58, rx: 5, fill: '#65e2ce', stroke: '#b8fff2', strokeWidth: 2 }),
-          differentPosition ? h('text', { x: 55 + position * 75, y: 45, textAnchor: 'middle', fill: '#edf5ff', fontSize: 17 }, nt('first_marker_now', 'Now')) : null),
+        nkDistanceDisplay(ctx, position, last, position === 4 || last === 4 ? 4 : 2,
+          h('svg', { className: 'ns-beam', viewBox: position === 4 || last === 4 ? '0 0 440 185' : '0 0 300 185', role: 'img', 'data-ns-first-position-image': 'true',
+            'aria-label': last === null ? nt('first_position_empty', 'Source output fixed. Detector at {position} m. No reading recorded yet.', { position: position }) : nt('first_position_saved', 'Source output fixed. Detector at {position} m. Saved reading at {saved} m: {percent}%.', { position: position, saved: last, percent: nkStudioDistanceIntensity(last) }) },
+            [75, 150, 300].map(function (radius) { return h('circle', { key: radius, cx: 55, cy: 80, r: radius, fill: 'none', stroke: '#719cbd', strokeWidth: 1.5, strokeDasharray: '5 5' }); }),
+            h('g', { className: 'ns-first-source-unit', 'data-ns-first-apparatus': 'source', 'aria-hidden': 'true' },
+              h('rect', { x: 27, y: 47, width: 56, height: 66, rx: 12, fill: '#263451', stroke: '#a995dc', strokeWidth: 1.5 }),
+              h('path', { d: 'M34 54 h3 M73 54 h3 M38 120 h34', stroke: '#c5b6f1', strokeWidth: 3, strokeLinecap: 'round' })),
+            h('circle', { cx: 55, cy: 80, r: 23, fill: '#a78bfa', stroke: '#e9ddff', strokeWidth: 2 }),
+            h('text', { x: 55, y: 88, fill: '#171131', fontSize: 24, textAnchor: 'middle' }, 'γ'),
+            h('path', { d: position === 4 || last === 4 ? 'M55 138 H400' : 'M55 138 H260', stroke: '#bed4eb', strokeWidth: 2 }),
+            (position === 4 || last === 4 ? [1, 2, 4] : [1, 2]).map(function (value) { return h('g', { key: value }, h('path', { d: 'M' + (55 + value * 75) + ' 132 V145', stroke: '#bed4eb', strokeWidth: 2 }), h('text', { x: 55 + value * 75, y: 172, textAnchor: 'middle', fill: '#edf5ff', fontSize: 17 }, value + ' m')); }),
+            differentPosition ? h('g', null,
+              h('rect', { 'data-ns-first-detector': 'saved', 'data-distance': last, x: 45 + last * 75, y: 51, width: 20, height: 58, rx: 5, fill: 'none', stroke: '#bed4eb', strokeWidth: 2, strokeDasharray: '5 5' }),
+              h('text', { x: 55 + last * 75, y: 45, textAnchor: 'middle', fill: '#edf5ff', fontSize: 17 }, nt('first_marker_saved', 'Saved'))) : null,
+            prepared && differentPosition ? h('path', { 'data-ns-first-movement': 'true', d: 'M' + (55 + last * 75) + ' 24 H' + (55 + position * 75) + ' m' + (position > last ? -6 : 6) + ' -5 l' + (position > last ? 6 : -6) + ' 5 l' + (position > last ? -6 : 6) + ' 5', fill: 'none', stroke: '#fbbf24', strokeWidth: 3 }) : null,
+            h('g', { className: 'ns-first-detector-unit', 'data-ns-first-apparatus': 'detector', 'aria-hidden': 'true' },
+              h('rect', { x: 39 + position * 75, y: 49, width: 32, height: 62, rx: 8, fill: '#173447', stroke: '#87bdc5', strokeWidth: 1.5 }),
+              h('path', { d: 'M' + (55 + position * 75) + ' 112 v8 m-12 0 h24', stroke: '#87bdc5', strokeWidth: 3, strokeLinecap: 'round' })),
+            h('rect', { 'data-ns-first-detector': 'current', 'data-distance': position, x: 45 + position * 75, y: 51, width: 20, height: 58, rx: 5, fill: '#65e2ce', stroke: '#b8fff2', strokeWidth: 2 }),
+            differentPosition ? h('text', { x: 55 + position * 75, y: 45, textAnchor: 'middle', fill: '#edf5ff', fontSize: 17 }, nt('first_marker_now', 'Now')) : null)),
         h('div', { className: 'ns-readout' }, h('strong', { 'data-ns-reading': 'true' }, last ? nkStudioDistanceIntensity(last) + '%' : '—'), h('span', null, nt('distance_relative', 'of the intensity at 1 m'))),
         h('p', { className: 'ns-scene-note' }, last ? nt('first_saved_reading', 'Saved reading at {distance} m', { distance: last }) : nt('first_position_no_reading', 'No reading saved yet.')));
     var steps = [
@@ -2867,6 +3105,40 @@
       { id: 'far', label: nt('first_step_far', 'Read at 2 m'), checked: far },
       { id: 'explain', label: nt('first_step_explain', 'Explain'), checked: done }
     ];
+    // Keep the prompt and all three choices together in the large-text layout.
+    var askFirst = !!props.largeText && stage === 'predict';
+    var actions = h('div', { className: 'ns-first-actions' },
+      h('p', { className: 'ns-step' }, done ? nt('first_complete', 'Comparison complete') : nt('first_position', 'Step {number} of 4', { number: number })),
+      h('h4', { id: 'ns-first-heading', ref: headingRef, tabIndex: -1, 'data-ns-first-heading': 'true' }, titles[stage]),
+      prediction ? h('p', { className: 'ns-note ns-first-prediction' }, nt('prediction_summary', 'Your prediction: {choice}', { choice: prediction.label })) : null,
+      stage === 'predict' ? h(React.Fragment, null,
+        h('p', null, nt('distance_prediction', 'Move from 1 m to 2 m. How much intensity will the detector read?')),
+        h('div', { className: 'ns-choices', role: 'group', 'aria-label': nt('intro_prediction_group', 'Make your prediction') }, predictions.map(function (item) { return h('button', { key: item.id, type: 'button', className: 'ns-choice', onClick: function () { predict(item.id); } }, h('span', null, item.label), h('svg', { className: 'ns-first-guess', viewBox: '0 0 100 12', 'aria-hidden': 'true', focusable: 'false', 'data-ns-first-guess': item.id }, h('rect', { x: 0, y: 1, width: 100, height: 10, rx: 3, fill: 'none', stroke: 'currentColor', strokeWidth: 1 }), h('rect', { x: 0, y: 1, width: { half: 50, quarter: 25, same: 100 }[item.id], height: 10, rx: 3, fill: 'currentColor' }))); })),
+        h('p', { className: 'ns-note' }, nt('first_predict_hint', 'Choose what seems likely. The readings will help you check it.')))
+        : stage === 'near' || stage === 'far' ? h(React.Fragment, null,
+          h('p', null, stage === 'near' ? nt('first_near_prompt', 'Record the starting reading before moving the detector.') : prepared ? nt('first_position_ready', 'The detector is at 2 m. Take a new reading to compare with your saved 1 m result.') : nt('first_far_prompt', 'Keep the source fixed. Move the detector to twice the distance and record a new reading.')),
+          stage === 'far' && !prepared ? h('button', { type: 'button', className: 'ns-primary', onClick: move, 'data-ns-first-move': '2' }, nt('first_move_far', 'Move detector to 2 m →'))
+            : h('button', { key: stage, ref: readingRef, type: 'button', className: 'ns-primary', onClick: read, 'data-ns-first-run': stage }, stage === 'near' ? position === 1 ? nt('first_read_near', 'Take a reading at 1 m →') : nt('first_near_move', 'Move to 1 m and take a reading →') : nt('first_read_prepared', 'Take a reading at 2 m →')))
+          : stage === 'explain' ? h('div', { className: 'ns-explain', 'data-ns-explain': 'distance' },
+            h('button', { type: 'button', className: 'ns-choice', 'aria-pressed': data.explanation === 'retry', onClick: function () { explain(false); } }, nt('distance_explain_no', 'Moving the detector makes the source emit less.')),
+            h('button', { type: 'button', className: 'ns-choice', onClick: function () { explain(true); } }, nt('distance_explain_yes', 'The same output spreads over a larger area.')),
+            data.explanation === 'retry' ? (function () {
+              var diag = nkDiagnoseMisconception('distance', 'source-weaker', 'quarter');
+              return h('div', null,
+                h('p', { className: 'ns-feedback', 'data-kind': 'retry' }, nt('first_retry', 'The source stayed fixed. Compare 100% at 1 m with 25% at 2 m, then try again.')),
+                h('p', { className: 'ns-coach-whynot', 'data-ns-coach-whynot': 'distance' }, diag.whyNot),
+                canSpeak ? h('button', { type: 'button', className: 'ns-secondary ns-read-aloud', 'aria-label': t('stem.nuclearlab.aria_read_distance_coaching', 'Read inverse-square coaching aloud'), onClick: function () { speakNuclear(ctx, diag.headline + '. ' + diag.whyNot + ' ' + diag.physicalRule); } }, t('stem.nuclearlab.read_aloud', '🔊 Read aloud')) : null);
+            })() : null)
+            : (function () {
+              var diag = nkDiagnoseMisconception('distance', prediction ? prediction.id : 'quarter', 'quarter');
+              return h('div', null,
+                h('p', { className: 'ns-complete' }, nt('recorded', '✓ Discovery recorded')),
+                h('p', null, nt('distance_discovery', 'Doubling the distance gave 25% of the original intensity.')),
+                h('p', { className: 'ns-coach-whynot', 'data-ns-coach-whynot': 'distance-done' }, diag.whyNot),
+                canSpeak ? h('button', { type: 'button', className: 'ns-secondary ns-read-aloud', 'aria-label': t('stem.nuclearlab.aria_read_distance_debrief', 'Read distance discovery debrief aloud'), onClick: function () { speakNuclear(ctx, diag.headline + '. ' + diag.whyNot + ' ' + diag.physicalRule); } }, t('stem.nuclearlab.read_aloud', '🔊 Read aloud')) : null,
+                h('button', { type: 'button', className: 'ns-primary', onClick: props.onNext }, props.nextLabel));
+            })(),
+      h('p', { className: 'ns-first-status ns-note', role: 'status' }, status));
     return h('div', { className: 'ns-first', 'data-ns-first-discovery': stage },
       h('ol', { className: 'ns-first-progress', 'aria-label': nt('first_progress', 'Your first discovery: completed, current, and next steps') }, steps.map(function (item, index) {
         var current = !done && item.id === stage;
@@ -2874,38 +3146,9 @@
           h('strong', null, (index + 1) + '. ' + item.label), h('span', null, item.checked ? nt('first_step_done', '✓ Done') : current ? nt('first_step_now', 'Now') : nt('first_step_next', 'Next')));
       })),
       h('section', { className: 'ns-controls ns-first-stage', 'data-ns-first-stage': stage, 'aria-labelledby': 'ns-first-heading' },
-        h('p', { className: 'ns-step' }, done ? nt('first_complete', 'Comparison complete') : nt('first_position', 'Step {number} of 4', { number: number })),
-        h('h4', { id: 'ns-first-heading', ref: headingRef, tabIndex: -1, 'data-ns-first-heading': 'true' }, titles[stage]),
-        prediction ? h('p', { className: 'ns-note ns-first-prediction' }, nt('prediction_summary', 'Your prediction: {choice}', { choice: prediction.label })) : null,
-        stage !== 'predict' ? scene : null,
-        stage === 'predict' ? h(React.Fragment, null,
-          h('p', null, nt('distance_prediction', 'Move from 1 m to 2 m. How much intensity will the detector read?')),
-          h('div', { className: 'ns-choices', role: 'group', 'aria-label': nt('intro_prediction_group', 'Make your prediction') }, predictions.map(function (item) { return h('button', { key: item.id, type: 'button', className: 'ns-choice', onClick: function () { predict(item.id); } }, h('span', null, item.label), h('svg', { className: 'ns-first-guess', viewBox: '0 0 100 12', 'aria-hidden': 'true', focusable: 'false', 'data-ns-first-guess': item.id }, h('rect', { x: 0, y: 1, width: 100, height: 10, rx: 3, fill: 'none', stroke: 'currentColor', strokeWidth: 1 }), h('rect', { x: 0, y: 1, width: { half: 50, quarter: 25, same: 100 }[item.id], height: 10, rx: 3, fill: 'currentColor' }))); })),
-          h('p', { className: 'ns-note' }, nt('first_predict_hint', 'Choose what seems likely. The readings will help you check it.')), scene)
-          : stage === 'near' || stage === 'far' ? h(React.Fragment, null,
-            h('p', null, stage === 'near' ? nt('first_near_prompt', 'Record the starting reading before moving the detector.') : prepared ? nt('first_position_ready', 'The detector is at 2 m. Take a new reading to compare with your saved 1 m result.') : nt('first_far_prompt', 'Keep the source fixed. Move the detector to twice the distance and record a new reading.')),
-            stage === 'far' && !prepared ? h('button', { type: 'button', className: 'ns-primary', onClick: move, 'data-ns-first-move': '2' }, nt('first_move_far', 'Move detector to 2 m →'))
-              : h('button', { key: stage, ref: readingRef, type: 'button', className: 'ns-primary', onClick: read, 'data-ns-first-run': stage }, stage === 'near' ? position === 1 ? nt('first_read_near', 'Take a reading at 1 m →') : nt('first_near_move', 'Move to 1 m and take a reading →') : nt('first_read_prepared', 'Take a reading at 2 m →')))
-            : stage === 'explain' ? h('div', { className: 'ns-explain', 'data-ns-explain': 'distance' },
-              h('button', { type: 'button', className: 'ns-choice', 'aria-pressed': data.explanation === 'retry', onClick: function () { explain(false); } }, nt('distance_explain_no', 'Moving the detector makes the source emit less.')),
-              h('button', { type: 'button', className: 'ns-choice', onClick: function () { explain(true); } }, nt('distance_explain_yes', 'The same output spreads over a larger area.')),
-              data.explanation === 'retry' ? (function () {
-                var diag = nkDiagnoseMisconception('distance', 'source-weaker', 'quarter');
-                return h('div', null,
-                  h('p', { className: 'ns-feedback', 'data-kind': 'retry' }, nt('first_retry', 'The source stayed fixed. Compare 100% at 1 m with 25% at 2 m, then try again.')),
-                  h('p', { className: 'ns-coach-whynot', 'data-ns-coach-whynot': 'distance' }, diag.whyNot),
-                  canSpeak ? h('button', { type: 'button', className: 'ns-secondary ns-read-aloud', 'aria-label': t('stem.nuclearlab.aria_read_distance_coaching', 'Read inverse-square coaching aloud'), onClick: function () { speakNuclear(ctx, diag.headline + '. ' + diag.whyNot + ' ' + diag.physicalRule); } }, t('stem.nuclearlab.read_aloud', '🔊 Read aloud')) : null);
-              })() : null)
-              : (function () {
-                var diag = nkDiagnoseMisconception('distance', prediction ? prediction.id : 'quarter', 'quarter');
-                return h('div', null,
-                  h('p', { className: 'ns-complete' }, nt('recorded', '✓ Discovery recorded')),
-                  h('p', null, nt('distance_discovery', 'Doubling the distance gave 25% of the original intensity.')),
-                  h('p', { className: 'ns-coach-whynot', 'data-ns-coach-whynot': 'distance-done' }, diag.whyNot),
-                  canSpeak ? h('button', { type: 'button', className: 'ns-secondary ns-read-aloud', 'aria-label': t('stem.nuclearlab.aria_read_distance_debrief', 'Read distance discovery debrief aloud'), onClick: function () { speakNuclear(ctx, diag.headline + '. ' + diag.whyNot + ' ' + diag.physicalRule); } }, t('stem.nuclearlab.read_aloud', '🔊 Read aloud')) : null,
-                  h('button', { type: 'button', className: 'ns-primary', onClick: props.onNext }, props.nextLabel));
-              })(),
-        h('p', { className: 'ns-first-status ns-note', role: 'status' }, status)),
+        askFirst ? actions : null,
+        scene,
+        askFirst ? null : actions),
       h('div', { className: 'ns-first-exits' },
         h('button', { type: 'button', className: 'ns-secondary', onClick: props.onExplore }, nt('first_explore', 'Explore distance freely')),
         stage !== 'predict' ? h('button', { type: 'button', className: 'ns-secondary', onClick: restart }, nt('intro_restart', 'Start again')) : null),
@@ -2987,7 +3230,7 @@
     .ns-hero{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.ns-eyebrow{color:var(--ns-accent);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}.ns-hero h3{font-size:clamp(23px,3vw,34px);line-height:1.2;letter-spacing:-.025em;margin:0 0 8px}.ns-hero p{color:var(--ns-muted);max-width:50ch;margin-bottom:0}
     .ns-progress{flex-shrink:0;border:1px solid var(--ns-line);border-radius:14px;padding:12px 16px;max-width:190px}.ns-progress strong{display:block;font-size:23px;color:var(--ns-accent)}.ns-progress span{display:block;color:var(--ns-muted);font-size:12px}
     .ns-missions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}.ns-mission{display:flex;gap:12px;text-align:left;align-items:center;padding:16px;border-radius:14px;background:var(--ns-panel);border:1px solid var(--ns-line);color:var(--ns-ink)}.ns-mission[aria-pressed=true]{border:2px solid var(--ns-accent);padding:15px;box-shadow:inset 4px 0 var(--ns-accent)}.ns-mission strong,.ns-mission small{display:block}.ns-mission small{color:var(--ns-muted);font-size:13px}.ns-mission-icon{font-size:28px;line-height:1.2}.ns-selected-mark{margin-left:auto;color:var(--ns-accent);font-size:20px}
-    .ns-heading h3,.ns-heading h4{font-size:23px;line-height:1.3;margin:0 0 6px}.ns-heading p{color:var(--ns-muted);margin-bottom:16px}.ns-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:18px;align-items:start}.ns-grid>*{min-width:0}
+    .ns-heading h3,.ns-heading h4{font-size:23px;line-height:1.3;margin:0 0 6px}.ns-heading p{color:var(--ns-muted);margin-bottom:16px}.ns-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(min(100%,280px),.9fr);gap:18px;align-items:start}.ns-grid>*{min-width:0}
     .ns-scene{background:radial-gradient(ellipse at 50% 25%,#1d4660,#10243b 65%);border:1px solid #44617d;border-radius:16px;padding:22px;color:#ecf8ff;overflow:hidden}.ns-scene-top{display:flex;justify-content:space-between;gap:12px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#bed4eb}.ns-atom-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(7px,1.5vw,14px);max-width:340px;margin:28px auto}.ns-atom{aspect-ratio:1;border:1px solid #83f5e2;border-radius:50%;background:#65e2ce;box-shadow:0 0 14px #65e2ce33;transition:background .2s,box-shadow .2s}.ns-atom[data-decayed=true]{background:#18304b;border-color:#66839e;box-shadow:none}
     .ns-readout{text-align:center}.ns-readout strong{font-size:clamp(30px,5vw,44px);font-weight:800;line-height:1.2;color:#83f5e2}.ns-readout span{display:block;font-size:13px;color:#d0e3f5}.ns-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:18px;font-size:12px;color:#c5d9ee}.ns-legend i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:50%;background:#65e2ce}.ns-legend i[data-decayed=true]{background:#18304b;border:1px solid #a2bad1}
     .ns-controls{background:var(--ns-panel);border:1px solid var(--ns-line);border-radius:16px;padding:20px}.ns-controls h5,.ns-notebook h5{font-size:16px;margin:0 0 10px}.ns-step{font-size:12px;color:var(--ns-accent);font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}.ns-controls p{margin-bottom:12px}.ns-choices{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}.ns-choices .ns-choice{flex:1;min-width:70px}.ns-primary{width:100%;border:1px solid var(--ns-accent);background:var(--ns-accent);color:var(--ns-on);padding:12px 16px;border-radius:10px;font-weight:800}.ns-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ns-actions>*{flex:1}.ns-note{font-size:13px;color:var(--ns-muted)}.ns-feedback{padding:12px;border-left:3px solid var(--ns-accent);background:var(--ns-bg);border-radius:0 8px 8px 0;margin:14px 0}.ns-feedback[data-kind=retry]{border-color:#f59e0b}.ns-result{font-size:16px;font-weight:700}.ns-label{display:flex;justify-content:space-between;gap:12px;font-weight:700;margin:14px 0 6px}.ns-range{width:100%;min-height:44px;accent-color:var(--ns-accent)}
@@ -3057,13 +3300,98 @@
     .ns-coach-reply ul{margin:8px 0 0;padding-left:18px;font-size:13px}
     .ns-coach-whynot{margin:8px 0;padding:10px 12px;border-radius:8px;border:1px solid var(--ns-line);background:var(--ns-bg);font-size:13px;color:var(--ns-ink)}
     .ns-read-aloud{margin-top:8px;display:inline-flex;align-items:center;gap:6px}
+    @media screen{
     .nk-workspace[data-theme=contrast],.theme-contrast .nk-workspace{background:#000000!important;color:#ffffff!important;border:2px solid #ffffff!important}
     .nk-workspace[data-theme=contrast] .nk-studio-banner,.theme-contrast .nk-studio-banner{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffffff!important}
     .nk-workspace[data-theme=contrast] .nk-studio-badge,.nk-workspace[data-theme=contrast] .nk-telemetry-pill,.theme-contrast .nk-studio-badge,.theme-contrast .nk-telemetry-pill{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}
-    .nk-workspace[data-theme=contrast] .nk-telemetry-pill strong,.nk-workspace[data-theme=contrast] .nk-quick-label,.theme-contrast .nk-telemetry-pill strong,.theme-contrast .nk-quick-label{color:#ffff00!important}
+    .nk-workspace[data-theme=contrast] .nk-telemetry-pill strong,.nk-workspace[data-theme=contrast] .nk-quick-label,.nk-workspace[data-theme=contrast] .nk-quick-bar summary,.theme-contrast .nk-telemetry-pill strong,.theme-contrast .nk-quick-label,.theme-contrast .nk-quick-bar summary{color:#ffff00!important}
     .nk-workspace[data-theme=contrast] .nk-quick-chip,.theme-contrast .nk-quick-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}
     .nk-workspace[data-theme=contrast] :is(.ns-nav,.ns-controls,.ns-notebook,.ns-chooser,.ns-scene,.ns-progress,.ns-mission,.ns-feedback,.ns-coach-reply,.ns-coach-whynot),.theme-contrast .nk-workspace :is(.ns-nav,.ns-controls,.ns-notebook,.ns-chooser,.ns-scene,.ns-progress,.ns-mission,.ns-feedback,.ns-coach-reply,.ns-coach-whynot){background:#000000!important;color:#ffffff!important;border-color:#ffffff!important;box-shadow:none!important}
     .nk-workspace[data-theme=contrast] :is(button,input,textarea,a,summary):focus-visible,.theme-contrast .nk-workspace :is(button,input,textarea,a,summary):focus-visible{outline:3px solid #ffff00!important;outline-offset:3px!important}
+    }
+    .nk-workspace .ns-first,.nk-workspace .ns-first-header{max-width:1080px}
+    .nk-workspace .ns-first-header{padding:0 0 10px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 16px}
+    .nk-workspace .ns-first-header :is(p,h3){margin:0;grid-column:1}
+    .nk-workspace .ns-first-header h3{font-size:clamp(21px,2.3vw,28px);font-weight:700}
+    .nk-workspace .ns-first-header .ns-secondary{grid-column:2;grid-row:1/4;margin:0}
+    .nk-workspace .ns-nav{margin-bottom:14px}
+    .nk-workspace .nk-studio-banner{padding:12px 16px;gap:8px;margin-bottom:10px}
+    .nk-workspace .nk-quick-menu{max-width:100%;color:#d6fff8;border:1px solid #71aeae;border-radius:10px}
+    .nk-workspace .nk-quick-menu summary{cursor:pointer;min-height:44px;line-height:1.4;padding:13px 12px;font-size:12px;font-weight:750;letter-spacing:.035em}
+    .nk-workspace .nk-quick-menu[open]{flex-basis:100%}
+    @media(forced-colors:active){
+      .nk-workspace .nk-quick-menu,.nk-workspace .nk-quick-menu summary,.nk-workspace .nk-quick-menu summary span{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;forced-color-adjust:auto}
+    }
+    @media print{
+      .nk-workspace :is(button,[role="tablist"],.nk-quick-menu,input[type="range"]){display:none!important}
+      .nk-workspace,.nk-workspace *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}
+      .nk-workspace :is(canvas,svg,table){break-inside:avoid;max-width:100%}
+    }
+    .nk-workspace .nk-quick-bar{padding:8px}
+    .nk-workspace .nk-quick-bar button{min-height:44px!important}
+    .nk-workspace .nk-quick-chip{font-size:13px;font-weight:650;padding:6px 11px}
+    .nk-workspace .ns-first-progress li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+    .nk-workspace .ns-first-stage{display:grid;grid-template-columns:minmax(0,59fr) minmax(0,41fr);gap:18px;align-items:center}
+    .nk-workspace .ns-first-stage>*{min-width:0}
+    .nk-workspace .ns-first-stage .ns-scene{margin:0;padding:12px}
+    .nk-workspace .ns-first-stage .ns-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+    .nk-workspace .ns-first[data-ns-first-discovery=predict] .ns-choices .ns-choice{flex-direction:row;justify-content:space-between;min-height:46px;padding:9px 14px;text-align:left}
+    .nk-workspace .ns-scene .allo-orbit-study{margin:8px 0;background:#0c2035}
+    .nk-workspace .ns-scene .allo-orbit-study .ns-beam{max-height:230px;align-self:center}
+    .nk-workspace .ns-first-stage .ns-scene-note{font-size:13px;line-height:1.45}
+    .nk-workspace .ns-first-stage .ns-readout{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:6px 12px;margin:9px auto 0}
+    .nk-workspace .ns-first-stage .ns-readout strong{font-size:25px;line-height:1.2}
+    .nk-workspace .ns-first-stage .ns-scene-top{text-transform:none}
+    .nk-workspace .ns-first-stage .ns-scene :focus-visible{outline-offset:-3px}
+    @container(max-width:768px){
+      .nk-workspace .ns-first-stage{grid-template-columns:minmax(0,1fr);gap:12px}
+      .nk-workspace .ns-first-header{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+      .nk-workspace .ns-first-header h3{font-size:22px}
+      .nk-workspace .ns-first-progress{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+      .nk-workspace .ns-first-progress li{padding:6px 8px}
+      .nk-workspace .ns-first-stage .ns-scene{padding:8px}
+      .nk-workspace .nk-studio-banner{padding:10px}
+      .nk-workspace .nk-telemetry-row{gap:4px}
+    }
+    .nk-workspace .nk-quick-label .nk-compact-name{display:none}
+    @media screen{.nk-workspace[data-theme=contrast] .ns-first-progress li[data-state=current] span{background:#000!important;color:#ff0!important;outline:1px solid currentColor}}
+    @container(max-width:600px){
+      .nk-workspace .nk-studio-banner:has(.nk-quick-menu:not([open])) :is(.nk-studio-badge,.nk-studio-sub,.nk-telemetry-row){display:none}
+      .nk-workspace .nk-quick-label .nk-compact-name{display:inline}
+      .nk-workspace .nk-quick-label .nk-wide-name{display:none}
+      .nk-workspace .nk-quick-menu,.nk-workspace .nk-quick-menu summary{width:100%}
+      .nk-workspace .nk-quick-menu summary{font-size:12px;padding:11px 12px;text-transform:none}
+      .nk-workspace .nk-studio-title{line-height:1.2;font-size:17px}
+      .nk-workspace .ns-first-stage{padding:11px}
+      .nk-workspace .ns-first-stage h4{font-size:19px}
+      .nk-workspace .ns-first-stage .ns-first-actions>p{margin-bottom:8px}
+      .nk-workspace .ns-first-progress{margin-bottom:8px;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+      .nk-workspace .ns-first-progress li{flex-flow:column nowrap;justify-content:space-between;align-items:center;gap:3px;padding:6px 2px;text-align:center;overflow-wrap:anywhere}
+      .nk-workspace .ns-first-progress li :is(strong,span){font-size:12px;line-height:1.25;white-space:normal;text-wrap:balance}
+      .nk-workspace[data-ns-large=true] .ns-first-progress{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .nk-workspace[data-ns-large=true] .ns-first-progress li{flex-flow:row wrap;padding:5px;justify-content:center;gap:0 6px}
+      .nk-workspace[data-ns-large=true] .ns-first-progress li :is(strong,span){font-size:16px}
+      .nk-workspace[data-ns-large=true] .ns-first[data-ns-first-discovery=predict] .ns-choices .ns-choice{font-size:17px}
+      .nk-workspace[data-ns-large=true] .ns-first-header{gap:2px;margin-bottom:6px;padding-bottom:6px}
+      .nk-workspace .ns-first-stage .ns-readout{margin:4px auto;gap:6px}
+      .nk-workspace .ns-first-stage .ns-readout strong{font-size:21px}
+      .nk-workspace .ns-first-stage .ns-scene-note{margin-block:4px}
+      .nk-workspace .ns-first[data-ns-first-discovery=predict] .ns-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+      .nk-workspace .ns-first[data-ns-first-discovery=predict] .ns-choices .ns-choice{min-width:0;flex-direction:column;text-align:center;line-height:1.25;padding:7px 4px;overflow-wrap:anywhere}
+      .nk-workspace .ns-first-header .ns-secondary{padding:7px 10px;font-size:14px}
+      .nk-workspace .ns-first-actions:has(.ns-first-status:empty) .ns-first-status{min-height:0;margin:0}
+      .nk-workspace .ns-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:11px}
+      .nk-workspace .ns-nav button{line-height:1.2;font-size:13px;padding:7px 4px;overflow-wrap:anywhere}
+    }
+    @container(max-width:480px){
+      .nk-workspace .ns-first-stage{padding:11px}
+      .nk-workspace .ns-nav button,.nk-workspace .nk-quick-chip{font-size:13px;flex:1 1 115px;justify-content:center;padding:6px 8px}
+    }
+    @container(max-width:320px){
+      .nk-workspace .ns-nav button{padding:6px 2px;font-size:12px}
+      .nk-workspace .ns-first-progress li{font-size:13px;line-height:1.25}
+      .nk-workspace .ns-first[data-ns-first-discovery=predict] .ns-choices .ns-choice{font-size:14px}
+    }
   `;
 
   function NuclearStarterExperiment(props) {
@@ -3124,13 +3452,15 @@
     }
     var scene = distance ? h('div', { className: 'ns-scene', 'data-ns-scene': 'distance' },
       h('div', { className: 'ns-scene-top' }, h('span', null, nt('point_source', 'Point source • fixed output')), h('span', null, nt('detector', 'Detector'))),
-      h('svg', { className: 'ns-beam', viewBox: '0 0 440 230', 'aria-hidden': 'true' },
-        [75, 150, 300].map(function (r) { return h('circle', { key: r, cx: 55, cy: 98, r: r, fill: 'none', stroke: '#719cbd', strokeWidth: 1.5, strokeDasharray: '5 5' }); }),
-        h('circle', { cx: 55, cy: 98, r: 23, fill: '#a78bfa', stroke: '#e9ddff', strokeWidth: 2 }),
-        h('text', { x: 55, y: 106, fill: '#171131', fontSize: 24, textAnchor: 'middle' }, 'γ'),
-        h('path', { d: 'M55 172 H385', stroke: '#bed4eb', strokeWidth: 2 }),
-        settings.map(function (value) { return h('g', { key: value }, h('path', { d: 'M' + (55 + value * 75) + ' 165 V179', stroke: '#bed4eb', strokeWidth: 2 }), h('text', { x: 55 + value * 75, y: 204, textAnchor: 'middle', fill: '#edf5ff', fontSize: 17 }, metres(value))); }),
-        h('rect', { x: 45 + (last || setting) * 75, y: 69, width: 20, height: 58, rx: 5, fill: '#65e2ce', stroke: '#b8fff2', strokeWidth: 2 })),
+      nkDistanceDisplay(ctx, setting, last || null, 4,
+        h('svg', { className: 'ns-beam', viewBox: '0 0 440 230', 'aria-hidden': 'true' },
+          [75, 150, 300].map(function (r) { return h('circle', { key: r, cx: 55, cy: 98, r: r, fill: 'none', stroke: '#719cbd', strokeWidth: 1.5, strokeDasharray: '5 5' }); }),
+          h('circle', { cx: 55, cy: 98, r: 23, fill: '#a78bfa', stroke: '#e9ddff', strokeWidth: 2 }),
+          h('text', { x: 55, y: 106, fill: '#171131', fontSize: 24, textAnchor: 'middle' }, 'γ'),
+          h('path', { d: 'M55 172 H385', stroke: '#bed4eb', strokeWidth: 2 }),
+          settings.map(function (value) { return h('g', { key: value }, h('path', { d: 'M' + (55 + value * 75) + ' 165 V179', stroke: '#bed4eb', strokeWidth: 2 }), h('text', { x: 55 + value * 75, y: 204, textAnchor: 'middle', fill: '#edf5ff', fontSize: 17 }, metres(value))); }),
+          last && last !== setting ? h('rect', { x: 45 + last*75, y: 69, width:20, height:58, rx:5, fill:'none', stroke:'#ffc75e', strokeWidth:2, strokeDasharray:'4 4' }) : null,
+          h('rect', { x: 45 + setting * 75, y: 69, width: 20, height: 58, rx: 5, fill: '#65e2ce', stroke: '#b8fff2', strokeWidth: 2 }))),
       h('div', { className: 'ns-readout' }, h('strong', { 'data-ns-reading': 'true' }, last ? intensity(last) + '%' : '—'), h('span', null, nt('distance_relative', 'of the intensity at 1 m'))),
       h('p', { className: 'ns-scene-note' }, last ? nt('distance_last', 'Last test: detector at {distance}', { distance: metres(last) }) : nt('distance_ready', 'Choose a distance, then take a reading.')))
       : h('div', { className: 'ns-scene', 'data-ns-scene': 'chain' },
@@ -3652,7 +3982,7 @@
         h('h3', { ref: titleRef, tabIndex: -1 }, nt('first_title', 'Move a detector. Make a discovery.')),
         h('p', null, nt('first_goal', 'Keep the source fixed. Compare two readings.')),
         h('button', { type: 'button', className: 'ns-secondary', onClick: browseGuide }, nt('first_browse', 'Choose another experiment'))),
-      h(NuclearFirstDiscovery, { ctx: props.ctx, data: raw.distance, nextLabel: nextLabel,
+      h(NuclearFirstDiscovery, { ctx: props.ctx, data: raw.distance, nextLabel: nextLabel, largeText: props.largeText,
         onNext: goNext, onExplore: function () { selectMission('distance'); },
         onChange: function (patch) { update('distance', patch, { mission: 'distance', firstDiscovery: 'guided' }); },
         onExplain: function (correct) {
@@ -3754,7 +4084,8 @@
     var activeIsoId = typeof d.isoId === 'string' ? d.isoId : 'c14';
     var activeIsoObj = ISOTOPES.filter(function (x) { return x.id === activeIsoId; })[0] || ISOTOPES[6];
     var wsContrast = !!(ctx && (ctx.isContrast === true || ctx.theme === 'contrast'));
-    var wsLight = !wsContrast && (ctx.theme === 'light' || (ctx.theme == null && ctx.isDark === false));
+    // Match the reference charts and captions when a host supplies "default".
+    var wsLight = !wsContrast && (ctx.theme === 'light' || (ctx.theme !== 'dark' && ctx.isDark === false));
     var wsReduced = !!(d.nkReduceMotion === true || (ctx && ctx.reduceMotion === true));
     var nkEmblemSvg = h('svg', { width: 48, height: 48, viewBox: '0 0 64 64', style: { flexShrink: 0 }, 'aria-hidden': 'true', focusable: 'false' },
       h('rect', { x: 2, y: 2, width: 60, height: 60, rx: 16, fill: 'rgba(15,23,42,0.72)', stroke: 'rgba(101,226,206,0.55)', strokeWidth: 1.5 }),
@@ -3769,7 +4100,7 @@
       pendingFocus.current = true;
       saveStudio(function (current) { return Object.assign({}, current, { mission: missionId, firstDiscovery: 'explore' }); }, 'studio');
     }
-    return h('div', { className: 'nk-workspace', 'data-nuclear-lab': mode === 'studio' ? 'true' : undefined, 'data-ns-large': !!d.nkLargeText, 'data-ns-reduced': wsReduced, 'data-nk-reduce-motion': wsReduced ? 'true' : 'false', 'data-theme': wsContrast ? 'contrast' : (wsLight ? 'light' : 'dark'), style: { containerType: 'inline-size' } },
+    return h('div', { className: 'nk-workspace', 'data-nuclear-lab': mode === 'studio' ? 'true' : undefined, 'data-cvd-palette': (d && d._cvdPalette) ? 'okabe-ito' : 'standard', 'data-ns-large': !!d.nkLargeText, 'data-ns-reduced': wsReduced, 'data-nk-reduce-motion': wsReduced ? 'true' : 'false', 'data-theme': wsContrast ? 'contrast' : (wsLight ? 'light' : 'dark'), style: { containerType: 'inline-size' } },
       h('style', null, NK_STUDIO_CSS),
       h('div', { className: 'nk-studio-banner' },
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: '1 1 260px' } },
@@ -3785,20 +4116,53 @@
           h('span', { className: 'nk-telemetry-pill' }, __alloT('stem.nuclearlab.pill_evidence', 'Evidence'), ' ', h('strong', null, evMasteredCount + '/' + EVIDENCE_CLAIMS.length)),
           h('span', { className: 'nk-telemetry-pill' }, __alloT('stem.nuclearlab.pill_isotope', 'Isotope'), ' ', h('strong', null, activeIsoObj.name))
         ),
-        h('div', { className: 'nk-quick-bar', role: 'group', 'aria-label': __alloT('stem.nuclearlab.banner_presets', 'Quick lab benches') },
-          h('span', { className: 'nk-quick-label' }, __alloT('stem.nuclearlab.quick_label', 'Quick launch:')),
-          h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { openStudioMission('decay'); } }, '⏳ ' + __alloT('stem.nuclearlab.quick_decay', 'Decay bench')),
-          h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { openStudioMission('shield'); } }, '🛡️ ' + __alloT('stem.nuclearlab.quick_shield', 'Shielding bench')),
-          h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { changeView('reactor'); } }, '🎛️ ' + __alloT('stem.nuclearlab.quick_reactor', 'Reactor room')),
-          h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { changeView('reference'); } }, '📚 ' + __alloT('stem.nuclearlab.quick_reference', 'Reference guide'))
-        )
+      h('details', { 'data-nk-quick-launch': 'true', className:'nk-quick-menu' },
+        h('summary', { className:'nk-quick-label' },
+          h('span',{className:'nk-wide-name'}, __alloT('stem.nuclearlab.quick_label', 'Quick launch:')),
+          h('span',{className:'nk-compact-name'}, __alloT('stem.nuclearlab.quick_status', 'Quick launch and lab status'))),
+          h('div', { className: 'nk-quick-bar', role: 'group', 'aria-label': __alloT('stem.nuclearlab.banner_presets', 'Quick lab benches') },
+            h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { openStudioMission('decay'); } }, '⏳ ' + __alloT('stem.nuclearlab.quick_decay', 'Decay bench')),
+            h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { openStudioMission('shield'); } }, '🛡️ ' + __alloT('stem.nuclearlab.quick_shield', 'Shielding bench')),
+            h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { changeView('reactor'); } }, '🎛️ ' + __alloT('stem.nuclearlab.quick_reactor', 'Reactor room')),
+            h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { changeView('reference'); } }, '📚 ' + __alloT('stem.nuclearlab.quick_reference', 'Reference guide'))
+          ))
       ),
+      h(NuclearLabCvdBar, {
+        React: React,
+        initial: !!(d && d._cvdPalette),
+        isDark: !wsLight,
+        onToggle: function (next) {
+          if (typeof ctx.setToolData === 'function') {
+            ctx.setToolData(function (prev) {
+              var cur = prev && prev._nuclearLab;
+              cur = (cur && typeof cur === 'object' && !Array.isArray(cur)) ? cur : {};
+              return Object.assign({}, prev, { _nuclearLab: Object.assign({}, cur, { _cvdPalette: next }) });
+            });
+          }
+          if (typeof ctx.announceToSR === 'function') {
+            ctx.announceToSR(next
+              ? 'Okabe-Ito colorblind-safe alpha, beta, gamma, and neutron particle badges enabled.'
+              : 'Standard Nuclear Lab palette restored.');
+          }
+        },
+        onExportSheet: function (isCvd) {
+          _exportNuclearLabSheetHtml({
+            viewLabel: mode === 'reactor' ? 'Reactor Control Room' : mode === 'reference' ? 'All Topics & Routes' : 'Experiment Studio',
+            routesDone: completedCount + '/6 discoveries',
+            evidenceDone: evMasteredCount + '/' + EVIDENCE_CLAIMS.length,
+            cvdSafe: isCvd
+          });
+          if (typeof ctx.announceToSR === 'function') {
+            ctx.announceToSR('Nuclear & Radiation Lab printable sheet downloaded as HTML.');
+          }
+        }
+      }),
       h('nav', { className: 'ns-nav', 'aria-label': nt('workspace_views', 'Nuclear Lab views') },
         [{ id: 'studio', label: nt('studio_view', 'Experiment studio') }, { id: 'reference', label: nt('reference_view', 'All topics & routes') }, { id: 'reactor', label: nt('reactor_view', 'Reactor control room') }].map(function (view) {
           return h('button', { key: view.id, type: 'button', 'aria-pressed': mode === view.id || (mode === 'investigate' || mode === 'nucleus') && view.id === 'studio', onClick: function () { changeView(view.id); } }, view.label);
         })),
       h('div', { ref: contentRef, tabIndex: -1, role: 'region', 'aria-label': mode === 'nucleus' ? nt('nucleus_title', 'Nucleus builder') : mode === 'investigate' ? nt('case_title', 'Signal detective') : mode === 'studio' ? nt('studio_view', 'Experiment studio') : mode === 'reactor' ? nt('reactor_view', 'Reactor control room') : nt('reference_view', 'All topics & routes') },
-        mode === 'studio' ? h(NuclearExperimentStudio, { ctx: ctx, state: d.nkStudio, onView: changeView, onMissionComplete: awardStudioMissionXP, onChange: function (update) {
+        mode === 'studio' ? h(NuclearExperimentStudio, { ctx: ctx, state: d.nkStudio, largeText: !!d.nkLargeText, onView: changeView, onMissionComplete: awardStudioMissionXP, onChange: function (update) {
           saveStudio(update);
         } }) : mode === 'nucleus' ? h(NuclearNucleusBuilder, { ctx: ctx, data: d.nkStudio && d.nkStudio.nucleus, onView: changeView, onChange: function (patch) {
           saveStudio(function (current) {
@@ -3838,6 +4202,9 @@
     if (isNuclearGlobalMuted()) return false;
     var msg = typeof text === 'string' ? text.trim() : '';
     if (!msg) return false;
+    if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+      try { window.StemListen.speak(msg); return true; } catch (e) {}
+    }
     if (!ctx || typeof ctx.callTTS !== 'function') return false;
     try {
       ctx.callTTS(msg, undefined, undefined, { force: true });
@@ -4272,8 +4639,475 @@
     });
   }
 
+  // ═══════════════════════════════════════════════════════════════════════
+  // Wave 7 Deep Physics: Coupled Iodine-135 -> Xenon-135 Reactor Poisoning
+  // Exact RK4 Bateman ODE + HiDPI Xenon-Pit Visualizer
+  // ═══════════════════════════════════════════════════════════════════════
+  function _nkClampNum(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!Number.isFinite(n)) return fb;
+    return n < lo ? lo : (n > hi ? hi : n);
+  }
+
+  function _nkClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  // Exact RK4 integration of the coupled I-135 -> Xe-135 Bateman ODEs:
+  //   dI/dt = gamma_I * Sigma_f * phi - lambda_I * I
+  //   dX/dt = gamma_X * Sigma_f * phi + lambda_I * I - lambda_X * X - sigma_X * phi * X
+  // Standard U-235 thermal reactor parameters (Lamarsh & Baratta):
+  //   T_1/2(I-135) = 6.57 h, T_1/2(Xe-135) = 9.14 h,
+  //   gamma_I = 0.0639, gamma_X = 0.00237, sigma_X = 2.65e-18 cm^2,
+  //   phi_full = 8.0e13 n/(cm^2*s), Sigma_f = 0.1 cm^-1.
+  // Full shutdown (100% -> 0%) produces the classic Xenon-135 poisoning peak at ~9.9 hours.
+  function simulateXenonTransient(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var powerBeforePct = _nkClampNum(cfg.powerBeforePct, 0, 120, 100);
+    var powerAfterPct = _nkClampNum(cfg.powerAfterPct, 0, 120, 0);
+    var hours = _nkClampNum(cfg.hours, 1, 120, 48);
+
+    var lambdaI = RX_LAM_I;         // ln(2) / (6.57 * 3600) s^-1
+    var lambdaX = RX_LAM_X;         // ln(2) / (9.14 * 3600) s^-1
+    var gammaI = 0.0639;
+    var gammaX = 0.00237;
+    var sigmaX = 2.65e-18;          // cm^2 (2.65 million barns)
+    var sigmaF = 0.1;               // cm^-1 macroscopic fission cross section
+    var phiFull = 8.0e13;           // n / (cm^2 * s) at 100% thermal power
+
+    // Reference equilibrium concentrations at 100% power (worth ~ -2800 pcm in PWR)
+    var iEq100 = (gammaI * sigmaF * phiFull) / lambdaI;
+    var xEq100 = ((gammaI + gammaX) * sigmaF * phiFull) / (lambdaX + sigmaX * phiFull);
+    var eqWorthPcm = -2800;         // steady-state Xe-135 worth at 100% power (pcm)
+    var restartMarginPcm = -5500;   // representative control-rod excess reactivity override ceiling
+
+    // Initial equilibrium at powerBeforePct
+    var phi0 = phiFull * (powerBeforePct / 100);
+    var phi1 = phiFull * (powerAfterPct / 100);
+    var I = (gammaI * sigmaF * phi0) / lambdaI;
+    var X = phi0 > 0 ? (((gammaI + gammaX) * sigmaF * phi0) / (lambdaX + sigmaX * phi0)) : 0;
+
+    function deriv(iVal, xVal) {
+      var dI = gammaI * sigmaF * phi1 - lambdaI * iVal;
+      var dX = gammaX * sigmaF * phi1 + lambdaI * iVal - lambdaX * xVal - sigmaX * phi1 * xVal;
+      return [dI, dX];
+    }
+
+    var dtSec = 300; // 5-minute RK4 step -> high accuracy & smooth curve
+    var totalSteps = Math.max(1, Math.round((hours * 3600) / dtSec));
+    var series = [];
+
+    var peakXenon = X;
+    var peakTimeHours = 0;
+    var deadSteps = 0;
+
+    function recordPoint(stepIdx, iVal, xVal) {
+      var hr = Math.round(((stepIdx * dtSec) / 3600) * 1000) / 1000;
+      var iNorm = iEq100 > 0 ? iVal / iEq100 : 0;
+      var xNorm = xEq100 > 0 ? xVal / xEq100 : 0;
+      var rhoPcm = eqWorthPcm * xNorm;
+      if (xVal > peakXenon) {
+        peakXenon = xVal;
+        peakTimeHours = hr;
+      }
+      if (rhoPcm < restartMarginPcm) deadSteps++;
+      series.push({
+        hour: hr,
+        iodine: iVal,
+        xenon: xVal,
+        iodineNorm: Math.round(iNorm * 10000) / 10000,
+        xenonNorm: Math.round(xNorm * 10000) / 10000,
+        reactivityPcm: Math.round(rhoPcm * 10) / 10
+      });
+    }
+
+    recordPoint(0, I, X);
+
+    for (var s = 1; s <= totalSteps; s++) {
+      var k1 = deriv(I, X);
+      var k2 = deriv(I + 0.5 * dtSec * k1[0], X + 0.5 * dtSec * k1[1]);
+      var k3 = deriv(I + 0.5 * dtSec * k2[0], X + 0.5 * dtSec * k2[1]);
+      var k4 = deriv(I + dtSec * k3[0], X + dtSec * k3[1]);
+      I = Math.max(0, I + (dtSec / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]));
+      X = Math.max(0, X + (dtSec / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]));
+      recordPoint(s, I, X);
+    }
+
+    var peakXNorm = xEq100 > 0 ? peakXenon / xEq100 : 0;
+    var initXNorm = series[0].xenonNorm;
+    var peakRhoPcm = Math.round(eqWorthPcm * peakXNorm * 10) / 10;
+
+    return {
+      powerBeforePct: powerBeforePct,
+      powerAfterPct: powerAfterPct,
+      hours: hours,
+      initialIodineNorm: series[0].iodineNorm,
+      initialXenonNorm: initXNorm,
+      initialReactivityPcm: series[0].reactivityPcm,
+      peakXenonNorm: Math.round(peakXNorm * 10000) / 10000,
+      peakReactivityPcm: peakRhoPcm,
+      peakTimeHours: Math.round(peakTimeHours * 100) / 100,
+      restartMarginPcm: restartMarginPcm,
+      deadTimeHours: Math.round(((deadSteps * dtSec) / 3600) * 100) / 100,
+      inXenonPit: peakRhoPcm < restartMarginPcm,
+      series: series
+    };
+  }
+
+  // HiDPI Canvas2D + ResizeObserver Xenon-135 Poisoning Pit Plot
+  function NuclearXenonPitCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var isDark = props && props.isDark !== false;
+    var isContrast = !!(props && props.isContrast);
+
+    var pBeforeState = React.useState((props && props.initialPowerBeforePct != null) ? props.initialPowerBeforePct : 100);
+    var powerBeforePct = pBeforeState[0], setPowerBeforePct = pBeforeState[1];
+    var pAfterState = React.useState((props && props.initialPowerAfterPct != null) ? props.initialPowerAfterPct : 0);
+    var powerAfterPct = pAfterState[0], setPowerAfterPct = pAfterState[1];
+    var hrsState = React.useState((props && props.initialHours != null) ? props.initialHours : 48);
+    var hours = hrsState[0], setHours = hrsState[1];
+
+    var canvasRef = React.useRef(null);
+    var wrapRef = React.useRef(null);
+    var headingId = 'nk-xenon-pit-canvas-heading';
+
+    var sim = React.useMemo(function () {
+      return simulateXenonTransient({
+        powerBeforePct: powerBeforePct,
+        powerAfterPct: powerAfterPct,
+        hours: hours
+      });
+    }, [powerBeforePct, powerAfterPct, hours]);
+
+    React.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return;
+
+      function drawPlot() {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 560);
+        var W = Math.max(280, Math.min(820, Math.round(rectW)));
+        var H = Math.round(Math.max(220, Math.min(300, W * 0.44)));
+        var dpr = _nkClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var bg = isContrast ? '#000000' : (isDark ? '#0b1120' : '#f8fafc');
+        var gridCol = isContrast ? 'rgba(255,255,0,0.28)' : (isDark ? 'rgba(148,163,184,0.2)' : 'rgba(100,116,139,0.22)');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a');
+        var xeCol = isContrast ? '#ff66ff' : (isDark ? '#c084fc' : '#6b21a8');
+        var iCol = isContrast ? '#00ffff' : (isDark ? '#38bdf8' : '#0369a1');
+        var pitCol = isContrast ? 'rgba(255,255,0,0.2)' : 'rgba(244,63,94,0.16)';
+        var marginCol = isContrast ? '#ffff00' : (isDark ? '#fb7185' : '#b91c1c');
+
+        var padL = 54, padR = 20, padT = 24, padB = 34;
+        var pW = W - padL - padR;
+        var pH = H - padT - padB;
+        var maxNorm = Math.max(2.6, sim.peakXenonNorm * 1.15);
+        var marginNorm = Math.abs(sim.restartMarginPcm) / 2800;
+
+        var xOf = function (hr) { return padL + (hr / Math.max(1, hours)) * pW; };
+        var yOf = function (val) { return padT + (1 - Math.min(maxNorm, Math.max(0, val)) / maxNorm) * pH; };
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        // Shade Xenon poisoning pit above restart override ceiling
+        if (marginNorm < maxNorm) {
+          var marginY = yOf(marginNorm);
+          ctx2.fillStyle = pitCol;
+          ctx2.fillRect(padL, padT, pW, marginY - padT);
+          ctx2.strokeStyle = marginCol;
+          ctx2.lineWidth = 1.3;
+          ctx2.setLineDash([5, 4]);
+          ctx2.beginPath();
+          ctx2.moveTo(padL, marginY);
+          ctx2.lineTo(padL + pW, marginY);
+          ctx2.stroke();
+          ctx2.setLineDash([]);
+          ctx2.font = 'bold 10px system-ui, sans-serif';
+          ctx2.fillStyle = marginCol;
+          ctx2.fillText('Rod override limit (' + Math.abs(sim.restartMarginPcm) + ' pcm)', padL + 6, marginY - 5);
+        }
+
+        // Grid & axes
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        ctx2.font = 'bold 10px system-ui, sans-serif';
+        var tStep = hours <= 24 ? 4 : (hours <= 60 ? 8 : 16);
+        for (var hr = 0; hr <= hours; hr += tStep) {
+          var gx = xOf(hr);
+          ctx2.beginPath(); ctx2.moveTo(gx, padT); ctx2.lineTo(gx, padT + pH); ctx2.stroke();
+          ctx2.fillStyle = ink;
+          ctx2.fillText(hr + 'h', gx - 7, H - 10);
+        }
+        var yTicks = 4;
+        for (var yi = 0; yi <= yTicks; yi++) {
+          var yVal = (maxNorm * yi) / yTicks;
+          var gy = yOf(yVal);
+          ctx2.beginPath(); ctx2.moveTo(padL, gy); ctx2.lineTo(padL + pW, gy); ctx2.stroke();
+          ctx2.fillStyle = ink;
+          ctx2.fillText(yVal.toFixed(1) + '×', 8, gy + 4);
+        }
+
+        // Plot Iodine-135 precursor curve (dashed cyan)
+        var s = sim.series || [];
+        if (s.length > 1) {
+          ctx2.save();
+          ctx2.strokeStyle = iCol;
+          ctx2.lineWidth = 2;
+          ctx2.setLineDash([6, 4]);
+          ctx2.beginPath();
+          for (var i = 0; i < s.length; i++) {
+            var ix = xOf(s[i].hour), iy = yOf(s[i].iodineNorm);
+            if (i === 0) ctx2.moveTo(ix, iy); else ctx2.lineTo(ix, iy);
+          }
+          ctx2.stroke();
+          ctx2.restore();
+
+          // Plot Xenon-135 poisoning curve (solid purple/magenta)
+          ctx2.save();
+          ctx2.strokeStyle = xeCol;
+          ctx2.lineWidth = 3;
+          ctx2.beginPath();
+          for (var j = 0; j < s.length; j++) {
+            var jx = xOf(s[j].hour), jy = yOf(s[j].xenonNorm);
+            if (j === 0) ctx2.moveTo(jx, jy); else ctx2.lineTo(jx, jy);
+          }
+          ctx2.stroke();
+          ctx2.restore();
+        }
+
+        // Peak marker dot & label
+        var pkX = xOf(sim.peakTimeHours);
+        var pkY = yOf(sim.peakXenonNorm);
+        ctx2.beginPath();
+        ctx2.arc(pkX, pkY, 5.5, 0, Math.PI * 2);
+        ctx2.fillStyle = isContrast ? '#ffff00' : (isDark ? '#f43f5e' : '#b91c1c');
+        ctx2.fill();
+        ctx2.strokeStyle = '#ffffff';
+        ctx2.lineWidth = 1.5;
+        ctx2.stroke();
+
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillStyle = ink;
+        var labelX = pkX + 135 > W ? Math.max(padL + 6, pkX - 140) : pkX + 8;
+        ctx2.fillText('Peak: ' + sim.peakXenonNorm.toFixed(2) + '× at ' + sim.peakTimeHours.toFixed(1) + ' h', labelX, Math.max(padT + 14, pkY - 6));
+
+        // Legend top-right
+        ctx2.fillStyle = xeCol;
+        ctx2.fillText('— Xe-135 (poison)', W - 215, 15);
+        ctx2.fillStyle = iCol;
+        ctx2.fillText('--- I-135 (precursor)', W - 105, 15);
+      }
+
+      drawPlot();
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && (wrap || cv)) {
+        ro = new ResizeObserver(drawPlot);
+        ro.observe(wrap || cv);
+      }
+      return function () {
+        if (ro) { try { ro.disconnect(); } catch (_) {} }
+      };
+    }, [sim, hours, isDark, isContrast]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.82)' : '#faf5ff');
+    var borderCol = isContrast ? '#fbbf24' : 'rgba(168,85,247,0.48)';
+    var inkCol = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var mutedCol = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer', fontSize: 12, fontWeight: 700,
+        border: active ? ('2px solid ' + (isContrast ? '#ffff00' : '#a855f7')) : ('1px solid ' + borderCol),
+        background: active ? (isContrast ? '#000000' : (isDark ? 'rgba(168,85,247,0.24)' : '#f3e8ff')) : (isContrast ? '#000000' : (isDark ? 'rgba(30,41,59,0.86)' : '#ffffff')),
+        color: active ? (isContrast ? '#ffff00' : inkCol) : inkCol
+      };
+    };
+
+    return h('section', {
+      'data-nk-xenon-pit-widget': 'true',
+      'aria-labelledby': headingId,
+      style: {
+        marginTop: 14, padding: 12, borderRadius: 12, background: cardBg,
+        border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: inkCol
+      }
+    },
+      h('h4', { id: headingId, style: { margin: '0 0 4px', fontSize: 14, fontWeight: 800, color: isContrast ? '#ffff00' : (isDark ? '#d8b4fe' : '#6b21a8') } },
+        'Iodine-135 → Xenon-135 Post-Shutdown Poisoning Pit (RK4 ODE)'),
+      h('p', { style: { margin: '0 0 10px', fontSize: 12, color: mutedCol, lineHeight: 1.5 } },
+        'When reactor power drops, neutron burnup of Xe-135 stops immediately while stored I-135 (6.57 h half-life) keeps decaying into Xe-135 (9.14 h half-life), driving a deep negative-reactivity pit peaking near 10 hours.'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        [
+          { label: 'Full SCRAM (100% → 0%)', before: 100, after: 0 },
+          { label: 'Power Drop (100% → 20%)', before: 100, after: 20 },
+          { label: 'Cold Startup (0% → 100%)', before: 0, after: 100 }
+        ].map(function (pr) {
+          var on = powerBeforePct === pr.before && powerAfterPct === pr.after;
+          return h('button', {
+            key: pr.label, type: 'button', 'aria-pressed': on ? 'true' : 'false',
+            onClick: function () { setPowerBeforePct(pr.before); setPowerAfterPct(pr.after); },
+            style: btnStyle(on)
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginBottom: 10 } },
+        h('label', { htmlFor: 'nk-xenon-power-before', style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 700, color: inkCol } },
+          'Initial power: ' + powerBeforePct + '%',
+          h('input', {
+            id: 'nk-xenon-power-before',
+            type: 'range', min: 0, max: 100, step: 5, value: powerBeforePct,
+            onChange: function (e) { setPowerBeforePct(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('label', { htmlFor: 'nk-xenon-power-after', style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 700, color: inkCol } },
+          'Power after step: ' + powerAfterPct + '%',
+          h('input', {
+            id: 'nk-xenon-power-after',
+            type: 'range', min: 0, max: 100, step: 5, value: powerAfterPct,
+            onChange: function (e) { setPowerAfterPct(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('label', { htmlFor: 'nk-xenon-hours', style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 700, color: inkCol } },
+          'Time window: ' + hours + ' h',
+          h('input', {
+            id: 'nk-xenon-hours',
+            type: 'range', min: 12, max: 72, step: 6, value: hours,
+            onChange: function (e) { setHours(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        )
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', borderRadius: 10, overflow: 'hidden', border: '1px solid ' + borderCol } },
+        h('canvas', {
+          ref: canvasRef, role: 'img',
+          'aria-label': __alloT('stem.nuclearlab.reactor_control_panel_showing_a_power_trace', 'Reactor control panel showing a power trace, fuel temperature, net reactivity in pcm and xenon level. Use the controls below; every reading is also given as text under the panel.'),
+          'aria-describedby': 'nk-xenon-pit-summary',
+          'data-nk-xenon-pit-canvas': 'true',
+          style: { width: '100%', display: 'block' }
+        })
+      ),
+      h('div', { id: 'nk-xenon-pit-summary', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8, marginTop: 8, fontSize: 12 } },
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Peak Xe-135: '), sim.peakXenonNorm.toFixed(2) + '× at ' + sim.peakTimeHours.toFixed(1) + ' h'
+        ),
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Peak reactivity: '), Math.round(sim.peakReactivityPcm) + ' pcm'
+        ),
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Restart dead-time: '), sim.deadTimeHours > 0 ? (sim.deadTimeHours.toFixed(1) + ' h') : 'None'
+        )
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', {
+          type: 'button', 'data-nk-export-xenon-csv': 'true', style: btnStyle(false),
+          onClick: function () {
+            try {
+              var csv = nkXenonTransientToCsv(sim);
+              var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'nuclear-xenon-transient-' + powerBeforePct + '-to-' + powerAfterPct + '.csv';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            } catch (_) {}
+          }
+        }, '📊 Export Xenon CSV'),
+        h('button', {
+          type: 'button', 'data-nk-print-sheet': 'true', style: btnStyle(false),
+          onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }
+        }, '🖨️ Print reactor sheet')
+      ),
+      (function () {
+        var shTable = nkComputeShieldingComparison(5);
+        return h('details', { 'data-nk-shielding-table': 'true', style: { marginTop: 10, padding: '8px 10px', borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('summary', { style: { cursor: 'pointer', fontWeight: 700, fontSize: 12.5, color: inkCol } }, '🛡️ Gamma Shielding Comparison (HVL / TVL at 5 cm)'),
+          h('div', { style: { overflowX: 'auto', marginTop: 8 } },
+            h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: 12 } },
+              h('thead', null, h('tr', null,
+                ['Material', 'Transmission @ 5 cm', 'HVL (50%)', 'TVL (10%)', '99% Shielding'].map(function (col) { return h('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '5px 8px', borderBottom: '1px solid ' + borderCol } }, col); })
+              )),
+              h('tbody', null, shTable.rows.map(function (r) {
+                return h('tr', { key: r.id },
+                  h('th', { scope: 'row', style: { textAlign: 'left', padding: '5px 8px' } }, r.name),
+                  h('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.transmissionPct.toFixed(2) + '%'),
+                  h('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.hvlCm != null ? (r.hvlCm.toFixed(2) + ' cm') : '—'),
+                  h('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.tvlCm != null ? (r.tvlCm.toFixed(2) + ' cm') : '—'),
+                  h('td', { style: { padding: '5px 8px', fontFamily: 'monospace' } }, r.cmFor99Pct != null ? (r.cmFor99Pct.toFixed(1) + ' cm') : '—')
+                );
+              }))
+            )
+          )
+        );
+      })()
+    );
+  }
+
+  function _nkCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function nkComputeShieldingComparison(thicknessCm) {
+    var th = Math.max(0.1, Math.min(200, Number(thicknessCm) || 5));
+    var rows = (Array.isArray(SHIELDS) ? SHIELDS : []).map(function (sh) {
+      var tx = nkGammaTransmissionPct(sh.id, th);
+      var pct = tx == null ? 100 : Math.round(tx * 1000) / 1000;
+      var mu = Number(sh.mu) || 0;
+      var hvl = mu > 0 ? Math.round((Math.LN2 / mu) * 100) / 100 : null;
+      var tvl = mu > 0 ? Math.round((Math.LN10 / mu) * 100) / 100 : null;
+      var cm99 = mu > 0 ? Math.round(((Math.log(100)) / mu) * 10) / 10 : null;
+      return {
+        id: sh.id,
+        name: sh.name || sh.id,
+        thicknessCm: th,
+        transmissionPct: pct,
+        hvlCm: hvl,
+        tvlCm: tvl,
+        cmFor99Pct: cm99
+      };
+    });
+    return { thicknessCm: th, rows: rows };
+  }
+
+  function nkShieldingTableToCsv(table) {
+    var data = table && Array.isArray(table.rows) ? table : nkComputeShieldingComparison(5);
+    var lines = [['Material', 'Thickness (cm)', 'Gamma Transmission (%)', 'HVL (cm)', 'TVL (cm)', '99% Attenuation Thickness (cm)'].map(_nkCsvCell).join(',')];
+    data.rows.forEach(function (r) {
+      lines.push([r.name, r.thicknessCm, r.transmissionPct, r.hvlCm == null ? '' : r.hvlCm, r.tvlCm == null ? '' : r.tvlCm, r.cmFor99Pct == null ? '' : r.cmFor99Pct].map(_nkCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  function nkXenonTransientToCsv(sim) {
+    var s = sim && (Array.isArray(sim.series) || Array.isArray(sim.points)) ? sim : simulateXenonTransient({ powerBeforePct: 100, powerAfterPct: 0, hours: 36 });
+    var pts = Array.isArray(s.series) ? s.series : (Array.isArray(s.points) ? s.points : []);
+    var lines = [['Hour', 'Iodine-135 (norm)', 'Xenon-135 (norm)', 'Xenon Reactivity (pcm)'].map(_nkCsvCell).join(',')];
+    pts.forEach(function (pt) {
+      var hr = pt.tHours != null ? pt.tHours : (pt.hours != null ? pt.hours : (pt.t != null ? pt.t : 0));
+      var iod = pt.iodineNorm != null ? pt.iodineNorm : (pt.iodine != null ? pt.iodine : 0);
+      var xen = pt.xenonNorm != null ? pt.xenonNorm : (pt.xenon != null ? pt.xenon : 0);
+      lines.push([Number(hr).toFixed(2), Number(iod).toFixed(4), Number(xen).toFixed(4), Math.round(Number(pt.reactivityPcm || 0))].map(_nkCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
   var NuclearLabPure = Object.freeze({
-    version: '13.0',
+    version: '13.2',
     offlineOnly: true,
     xi: nkXi,
     collisionsToThermal: nkCollisionsToThermal,
@@ -4288,13 +5122,22 @@
     timeToDose: nkTimeToDose,
     decayHeat: rxDecayHeat,
     scenarioProgress: rxScenarioProgress,
+    simulateXenonTransient: simulateXenonTransient,
+    computeShieldingComparison: nkComputeShieldingComparison,
+    shieldingTableToCsv: nkShieldingTableToCsv,
+    xenonTransientToCsv: nkXenonTransientToCsv,
+    configureReactorRenderer: nkConfigureReactorRenderer,
+    NuclearXenonPitCanvas: NuclearXenonPitCanvas,
     safeXpLedger: nkSafeXpLedger,
     isGlobalMuted: isNuclearGlobalMuted,
     diagnoseMisconception: nkDiagnoseMisconception,
     buildOfflinePhysicsCoach: nkBuildOfflinePhysicsCoach
   });
   try {
-    if (typeof window !== 'undefined') window.NuclearLabPure = NuclearLabPure;
+    if (typeof window !== 'undefined') {
+      window.NuclearLabPure = NuclearLabPure;
+      window.__alloNuclearLabPure = NuclearLabPure;
+    }
   } catch (e) {}
 
   function NuclearOfflinePhysicsCoach(props) {
@@ -4353,56 +5196,59 @@
       className: 'nk-section-card rounded-xl border p-3 mt-4',
       style: { borderColor: borderCol, borderLeft: '4px solid ' + (isContrast ? '#fbbf24' : '#22d3ee'), backgroundColor: cardBg }
     },
-      h('h4', { className: 'nk-section-heading font-black mb-2 pb-2', style: { color: headingCol, fontSize: '0.875rem', lineHeight: '1.35rem', borderBottom: '1px solid ' + borderCol } },
-        t('stem.nuclearlab.coach_ref_heading', '🧭 Offline Nuclear Physics Coach')),
-      h('p', { className: 'text-[0.6875rem] mb-2 leading-relaxed', style: { color: mutedCol } },
-        t('stem.nuclearlab.coach_intro', 'Ask a nuclear physics question or choose a topic. Answers are computed 100% offline from NNDC, NIST, ICRP, NRC, and UNSCEAR tables.')),
-      h('div', { role: 'group', 'aria-label': t('stem.nuclearlab.aria_coach_topics', 'Quick nuclear physics questions'), className: 'flex flex-wrap gap-1.5 mb-2' },
-        prompts.map(function (p) {
-          var active = asked === p.q;
-          return h('button', {
-            key: p.id, type: 'button', 'aria-pressed': active ? 'true' : 'false',
-            onClick: function () { setDraft(p.q); setAsked(p.q); },
-            className: 'min-h-11 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold',
-            style: active
-              ? (isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : (isDark ? { background: '#22d3ee', color: '#0b1020', border: '1px solid #22d3ee' } : { background: '#0e7490', color: '#ffffff', border: '1px solid #0e7490' }))
-              : (isContrast ? { background: '#000000', color: '#ffffff', border: '1px solid #fbbf24' } : { background: isDark ? 'rgba(30,41,59,0.92)' : '#ffffff', color: bodyCol, border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.35)' : 'rgba(100,116,139,0.35)') })
-          }, p.label);
-        })),
-      h('div', { className: 'flex flex-wrap items-center gap-2 mb-2' },
-        h('label', { htmlFor: inputId, className: 'sr-only' }, t('stem.nuclearlab.coach_input_label', 'Ask an offline nuclear physics question')),
-        h('input', {
-          id: inputId, type: 'text', value: draft,
-          placeholder: t('stem.nuclearlab.coach_placeholder', 'e.g. Why does water moderate neutrons better than lead?'),
-          'aria-label': t('stem.nuclearlab.coach_input_label', 'Ask an offline nuclear physics question'),
-          onChange: function (e) { setDraft(e.target.value); },
-          onKeyDown: function (e) { if (e.key === 'Enter') setAsked(draft); },
-          className: 'min-h-11 flex-1 min-w-[12rem] rounded-lg px-3 py-2 text-[0.6875rem]',
-          style: { background: isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.88)' : '#ffffff'), color: bodyCol, border: '1px solid ' + (isContrast ? '#fbbf24' : (isDark ? 'rgba(148,163,184,0.45)' : 'rgba(100,116,139,0.5)')) }
-        }),
-        h('button', {
-          type: 'button',
-          onClick: function () { setAsked(draft); },
-          className: 'min-h-11 px-4 py-2 rounded-lg text-[0.6875rem] font-black',
-          style: isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : { background: '#0e7490', color: '#ffffff', border: '1px solid #0e7490' }
-        }, t('stem.nuclearlab.coach_ask_btn', 'Explain physics'))),
-      h('div', { 'data-nk-coach-topic': reply.topic, className: 'rounded-lg border p-2.5', style: { borderColor: borderCol, background: panelBg } },
-        h('p', { className: 'text-xs font-black mb-1', style: { color: headingCol } }, reply.title),
-        h('p', { className: 'text-[0.6875rem] leading-relaxed', style: { color: bodyCol } }, reply.answer),
-        h('p', { className: 'text-[0.6875rem] font-mono mt-1.5', style: { color: mutedCol } }, reply.formula),
-        h('ul', { className: 'mt-1.5 space-y-1 list-disc pl-4 text-[0.6875rem]', style: { color: bodyCol } },
-          reply.keyFacts.map(function (fact, idx) { return h('li', { key: idx }, fact); })),
-        h('p', { className: 'text-[0.6875rem] mt-2 leading-relaxed', style: { color: bodyCol } },
-          h('strong', null, t('stem.nuclearlab.coach_misconception_label', 'Common trap: ')), reply.misconceptionHint),
-        h('p', { className: 'text-[0.625rem] mt-1.5', style: { color: mutedCol } },
-          t('stem.nuclearlab.coach_sources_label', 'Sources: ') + reply.citation),
-        canSpeak ? h('button', {
-          type: 'button',
-          'aria-label': t('stem.nuclearlab.aria_read_coach_reply', 'Read offline physics coach explanation aloud'),
-          onClick: function () { speakNuclear(ctx, reply.spokenSummary); },
-          className: 'min-h-11 mt-2 px-3 py-2 rounded-lg text-[0.6875rem] font-bold',
-          style: isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : { background: isDark ? 'rgba(30,41,59,0.92)' : '#ffffff', color: bodyCol, border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.45)' : 'rgba(100,116,139,0.45)') }
-        }, t('stem.nuclearlab.read_aloud', '🔊 Read aloud')) : null));
+      h('details', { 'data-nk-offline-coach-ref-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: headingCol } },
+          h('h4', { className: 'nk-section-heading font-black', style: { display: 'inline', margin: 0, color: headingCol, fontSize: '0.875rem', lineHeight: '1.35rem' } },
+            t('stem.nuclearlab.coach_ref_heading', '🧭 Offline Nuclear Physics Coach'))),
+        h('div', { style: { marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid ' + borderCol } },
+          h('p', { className: 'text-[0.6875rem] mb-2 leading-relaxed', style: { color: mutedCol } },
+            t('stem.nuclearlab.coach_intro', 'Ask a nuclear physics question or choose a topic. Answers are computed 100% offline from NNDC, NIST, ICRP, NRC, and UNSCEAR tables.')),
+          h('div', { role: 'group', 'aria-label': t('stem.nuclearlab.aria_coach_topics', 'Quick nuclear physics questions'), className: 'flex flex-wrap gap-1.5 mb-2' },
+            prompts.map(function (p) {
+              var active = asked === p.q;
+              return h('button', {
+                key: p.id, type: 'button', 'aria-pressed': active ? 'true' : 'false',
+                onClick: function () { setDraft(p.q); setAsked(p.q); },
+                className: 'min-h-11 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold',
+                style: active
+                  ? (isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : (isDark ? { background: '#22d3ee', color: '#0b1020', border: '1px solid #22d3ee' } : { background: '#0e7490', color: '#ffffff', border: '1px solid #0e7490' }))
+                  : (isContrast ? { background: '#000000', color: '#ffffff', border: '1px solid #fbbf24' } : { background: isDark ? 'rgba(30,41,59,0.92)' : '#ffffff', color: bodyCol, border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.35)' : 'rgba(100,116,139,0.35)') })
+              }, p.label);
+            })),
+          h('div', { className: 'flex flex-wrap items-center gap-2 mb-2' },
+            h('label', { htmlFor: inputId, className: 'sr-only' }, t('stem.nuclearlab.coach_input_label', 'Ask an offline nuclear physics question')),
+            h('input', {
+              id: inputId, type: 'text', value: draft,
+              placeholder: t('stem.nuclearlab.coach_placeholder', 'e.g. Why does water moderate neutrons better than lead?'),
+              'aria-label': t('stem.nuclearlab.coach_input_label', 'Ask an offline nuclear physics question'),
+              onChange: function (e) { setDraft(e.target.value); },
+              onKeyDown: function (e) { if (e.key === 'Enter') setAsked(draft); },
+              className: 'min-h-11 flex-1 min-w-[12rem] rounded-lg px-3 py-2 text-[0.6875rem]',
+              style: { background: isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.88)' : '#ffffff'), color: bodyCol, border: '1px solid ' + (isContrast ? '#fbbf24' : (isDark ? 'rgba(148,163,184,0.45)' : 'rgba(100,116,139,0.5)')) }
+            }),
+            h('button', {
+              type: 'button',
+              onClick: function () { setAsked(draft); },
+              className: 'min-h-11 px-4 py-2 rounded-lg text-[0.6875rem] font-black',
+              style: isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : { background: '#0e7490', color: '#ffffff', border: '1px solid #0e7490' }
+            }, t('stem.nuclearlab.coach_ask_btn', 'Explain physics'))),
+          h('div', { 'data-nk-coach-topic': reply.topic, className: 'rounded-lg border p-2.5', style: { borderColor: borderCol, background: panelBg } },
+            h('p', { className: 'text-xs font-black mb-1', style: { color: headingCol } }, reply.title),
+            h('p', { className: 'text-[0.6875rem] leading-relaxed', style: { color: bodyCol } }, reply.answer),
+            h('p', { className: 'text-[0.6875rem] font-mono mt-1.5', style: { color: mutedCol } }, reply.formula),
+            h('ul', { className: 'mt-1.5 space-y-1 list-disc pl-4 text-[0.6875rem]', style: { color: bodyCol } },
+              reply.keyFacts.map(function (fact, idx) { return h('li', { key: idx }, fact); })),
+            h('p', { className: 'text-[0.6875rem] mt-2 leading-relaxed', style: { color: bodyCol } },
+              h('strong', null, t('stem.nuclearlab.coach_misconception_label', 'Common trap: ')), reply.misconceptionHint),
+            h('p', { className: 'text-[0.625rem] mt-1.5', style: { color: mutedCol } },
+              t('stem.nuclearlab.coach_sources_label', 'Sources: ') + reply.citation),
+            canSpeak ? h('button', {
+              type: 'button',
+              'aria-label': t('stem.nuclearlab.aria_read_coach_reply', 'Read offline physics coach explanation aloud'),
+              onClick: function () { speakNuclear(ctx, reply.spokenSummary); },
+              className: 'min-h-11 mt-2 px-3 py-2 rounded-lg text-[0.6875rem] font-bold',
+              style: isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : { background: isDark ? 'rgba(30,41,59,0.92)' : '#ffffff', color: bodyCol, border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.45)' : 'rgba(100,116,139,0.45)') }
+            }, t('stem.nuclearlab.read_aloud', '🔊 Read aloud')) : null))));
   }
 
   // WCAG 1.4.3 high contrast (generated by gen_hc.cjs)
@@ -4410,10 +5256,120 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-nuclearlab-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-nuclearlab-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"nuclearLab\"] :is(.ns-first [data-ns-prediction-bar=predicted] .ns-case-fill,.ns-nav button[aria-pressed=true],.ns-choice[aria-pressed=true],.ns-atom,.ns-legend i,.ns-primary,.ns-chain-bar,.ns-count-bar,.ns-nucleon,.ns-nucleon[data-particle=neutron],.ns-pair-dot[data-filled=true],.ns-case-fill,.ns-case-chart-row[data-ns-case-bar=mystery] .ns-case-fill,.ns-first-progress li[data-state=current]>span,.ns-first-compare .ns-choice[aria-pressed=true]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"nuclearLab\"] :is(.ns-nav button[aria-pressed=true],.ns-choice[aria-pressed=true],.ns-primary,.ns-nucleon,.ns-nucleon[data-particle=neutron],.ns-first-progress li[data-state=current]>span,.ns-first-compare .ns-choice[aria-pressed=true]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"nuclearLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"nuclearLab\"] :is(.ns-first [data-ns-prediction-bar=predicted] .ns-case-fill,.ns-nav button[aria-pressed=true],.ns-choice[aria-pressed=true],.ns-atom,.ns-legend i,.ns-primary,.ns-chain-bar,.ns-count-bar,.ns-nucleon,.ns-nucleon[data-particle=neutron],.ns-pair-dot[data-filled=true],.ns-case-fill,.ns-case-chart-row[data-ns-case-bar=mystery] .ns-case-fill,.ns-first-progress li[data-state=current]>span,.ns-first-compare .ns-choice[aria-pressed=true]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"nuclearLab\"] :is(.ns-nav button[aria-pressed=true],.ns-choice[aria-pressed=true],.ns-primary,.ns-nucleon,.ns-nucleon[data-particle=neutron],.ns-first-progress li[data-state=current]>span,.ns-first-compare .ns-choice[aria-pressed=true]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"nuclearLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
+  // ── Okabe-Ito CVD Control Bar & Strict-CSP Zero-PII Printable Lab Sheet (Nuclear & Radiation Lab) ──
+  function _nkEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _exportNuclearLabSheetHtml(opts) {
+    var viewLabel = opts.viewLabel || 'Lab Overview';
+    var routesDone = opts.routesDone || '0';
+    var evidenceDone = opts.evidenceDone || '0';
+    var cvdLabel = opts.cvdSafe ? 'Okabe-Ito Colorblind-Safe + Particle Badges' : 'Standard';
+    var metaRows = [
+      ['Active View', viewLabel],
+      ['Guided Question Routes Completed', routesDone],
+      ['Evidence Verdicts Mastered', evidenceDone],
+      ['Palette Mode', cvdLabel]
+    ].map(function(r) {
+      return '<tr><th>' + _nkEscHtml(r[0]) + '</th><td>' + _nkEscHtml(r[1]) + '</td></tr>';
+    }).join('');
+    var particleRows = [
+      ['\u03B1 Alpha Particle [He\u00B2\u207A]', 'Stopped by paper or outer skin', 'Badge \u03B1 + Vermillion (#D55E00)'],
+      ['\u03B2 Beta Particle [e\u207B/e\u207A]', 'Stopped by thin aluminum sheet', 'Badge \u03B2 + Okabe-Ito Blue (#0072B2)'],
+      ['\u03B3 Gamma Ray [Photon]', 'Attenuated by dense lead/concrete', 'Badge \u03B3 + Reddish Purple (#CC79A7)'],
+      ['n\u2070 Neutron [Uncharged]', 'Moderated by hydrogen-rich poly + boron', 'Badge n\u2070 + Orange (#E69F00)'],
+      ['\u25CF Half-Life Decay Curve', 'Solid curve with half-life markers', 'Bluish Green (#009E73)'],
+      ['\u25B2 Shielding Attenuation', 'Dashed HVL curve with thickness ticks', 'Sky Blue (#56B4E9)']
+    ].map(function(r) {
+      return '<tr><td><strong>' + _nkEscHtml(r[0]) + '</strong></td><td>' + _nkEscHtml(r[1]) + '</td><td>' + _nkEscHtml(r[2]) + '</td></tr>';
+    }).join('');
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta name="referrer" content="no-referrer"><title>Nuclear &amp; Radiation Lab Sheet</title>' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#4c1d95;margin:0 0 6px;}h2{color:#5b21b6;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f5f3ff;}.box{border:1.5px solid #7c3aed;border-radius:8px;padding:12px;background:#f5f3ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+      '<h1>AlloFlow Nuclear &amp; Radiation Lab Sheet</h1><p>Zero-PII printable offline physics lab sheet \u00B7 Okabe-Ito alpha, beta, gamma &amp; neutron particle badges included.</p>' +
+      '<table><tbody>' + metaRows + '</tbody></table>' +
+      '<h2>Radiation Particle &amp; Shielding Cue Key</h2><table><thead><tr><th>Radiation / Curve</th><th>Physical Shielding Rule</th><th>Non-Color Cue</th></tr></thead><tbody>' + particleRows + '</tbody></table>' +
+      '<div class="box"><strong>Nuclear Physics Evidence Prompt:</strong> Explain why shielding materials differ for alpha (\u03B1), beta (\u03B2), gamma (\u03B3), and neutron (n\u2070) radiation, and relate half-life to remaining parent nuclei after 3 half-lives.</div>' +
+      '</body></html>';
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'nuclear-lab-sheet.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    } catch (_) {}
+  }
+  function NuclearLabCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? (ev.currentTarget.closest('.nk-workspace') || ev.currentTarget.closest('[data-nuclear-lab]'))
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'alpha', txt: '\u03B1 Alpha [He\u00B2\u207A \u00B7 Paper]', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'beta', txt: '\u03B2 Beta [e\u207B \u00B7 Aluminum]', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'gamma', txt: '\u03B3 Gamma [Photon \u00B7 Lead]', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'neut', txt: 'n\u2070 Neutron [Poly/Boron]', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'decay', txt: '\u25CF Half-Life Curve (Solid)', bg: '#009E73', fg: '#ffffff' },
+      { k: 'shield', txt: '\u25B2 Attenuation (Dashed)', bg: '#56B4E9', fg: '#0f172a' }
+    ];
+    return el('div', {
+      className: 'cvd-bar nuclearlab-cvd-bar',
+      'data-nuclearlab-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '6px 0 10px', padding: '8px 12px', borderRadius: 12, background: props.isDark ? '#1e293b' : '#f8fafc', border: '1px solid ' + (props.isDark ? '#475569' : '#cbd5e1') }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: props.isDark ? '#0f172a' : '#ffffff', color: props.isDark ? '#f8fafc' : '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      el('button', {
+        type: 'button',
+        'data-nuclearlab-export': 'sheet',
+        'aria-label': 'Export Nuclear & Radiation Lab Sheet as printable HTML',
+        onClick: function() { if (typeof props.onExportSheet === 'function') props.onExportSheet(active); },
+        style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: props.isDark ? '#0f172a' : '#ffffff', color: props.isDark ? '#f8fafc' : '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, '\u2B07 Export Lab Sheet (.html)'),
+      active && el('div', {
+        'data-nuclearlab-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito alpha, beta, gamma, and neutron particle badge cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   window.StemLab.registerTool('nuclearLab', {
     _engine: NuclearLabPure,
     icon: '☢️',
@@ -4501,6 +5457,237 @@
     render: function (ctx) { return ctx.React.createElement(NuclearLabWorkspace, { ctx: ctx, Reference: Reference }); }
   });
 
+  // Only this readout changes during a thickness drag. Render the diagram,
+  // text, range and live region together, without reconciling every topic.
+  function NuclearShieldReadout(props) {
+    var React = props.React, h = React.createElement;
+    var radId = props.radId, rad = props.rad, shieldId = props.shieldId, shield = props.shield;
+    var isDark = props.isDark, slider = props.slider, stat = props.stat, ink = props.ink;
+    var input = React.useRef(null), pending = React.useRef(null);
+    var draftState = React.useState(null);
+    var draft = draftState[0], setDraft = draftState[1];
+    var thick = draft && draft.base === props.value ? draft.value : props.value;
+    var nkShieldSpeechReadyRef = React.useRef(false);
+    var stNkShieldSpeech = React.useState('');
+    var nkShieldSpeech = stNkShieldSpeech[0], setNkShieldSpeech = stNkShieldSpeech[1];
+
+    function cancel() {
+      if (pending.current) clearTimeout(pending.current.timer);
+      pending.current = null;
+    }
+    function finish() {
+      var edit = pending.current;
+      if (!edit) return;
+      cancel();
+      if (edit.value !== edit.base) props.upd({ thick: edit.value });
+      setDraft(null);
+    }
+    function preview(event) {
+      cancel();
+      var value = parseFloat(event.target.value);
+      setDraft({ value: value, base: props.value });
+      // Native change fires on release or a keyboard step. Input-only
+      // assistive controls still save after the last change.
+      pending.current = { value: value, base: props.value, timer: setTimeout(finish, 240) };
+    }
+    React.useEffect(function () {
+      setDraft(null);
+      var el = input.current;
+      if (!el) return;
+      el.addEventListener('change', finish);
+      el.addEventListener('blur', finish);
+      return function () {
+        el.removeEventListener('change', finish);
+        el.removeEventListener('blur', finish);
+        cancel();
+      };
+    }, [props.value]);
+
+    // Beer-Lambert for gamma. Alpha and beta are range-limited, not exponential,
+    // so modelling them with the same equation would be quietly wrong.
+    var gammaThrough = Math.exp(-shield.mu * thick) * 100;
+    // Alpha is range-limited, but its range depends enormously on the medium:
+    // a few centimetres in air versus only micrometres in liquids and solids.
+    // Treating 0.1 cm of air like 0.1 cm of lead contradicted the range card
+    // immediately below and taught the wrong lesson about surface contamination.
+    var alphaRangeCm = shieldId === 'air' ? 4 : 0.01;
+    var alphaStopped = thick >= alphaRangeCm;
+    var betaStopped = (shieldId === 'air' ? thick > 300 : thick > 0.3);
+    // Fast-neutron removal, from the published cross-section rather than a
+    // coefficient chosen to make hydrogen look good. This number now says
+    // lead beats water per centimetre, which is true and is the start of the
+    // argument rather than the end of it — the collision count below is the
+    // other half.
+    var neutronThrough = Math.exp(-shield.sigR * thick) * 100;
+    var neutronCollisions = nkCollisionsToThermal(shield.modA);
+    var neutronHydrogenous = shield.modA <= 1;
+    var nkShieldThrough = radId === 'alpha' ? (alphaStopped ? 0 : 100)
+      : (radId === 'beta' ? (betaStopped ? 0 : 100)
+        : (radId === 'neutron' ? neutronThrough : gammaThrough));
+    var nkShieldSpeechText = nkFmt(nkShieldThrough, nkShieldThrough < 1 ? 3 : 1)
+      + '% of the ' + rad.name.toLowerCase() + ' gets through '
+      + nkFmt(thick, 1) + ' cm of ' + shield.name.toLowerCase();
+    React.useEffect(function () {
+      if (!nkShieldSpeechReadyRef.current) {
+        nkShieldSpeechReadyRef.current = true;
+        return;
+      }
+      var timer = setTimeout(function () { setNkShieldSpeech(nkShieldSpeechText); }, 450);
+      return function () { clearTimeout(timer); };
+    }, [radId, shieldId, thick]);
+    return h(React.Fragment, null,
+      slider('nk-thick', 'Thickness', 0.1, 30, 0.1, thick,
+        preview, nkFmt(thick, 1) + ' cm', input),
+      (function () {
+        var through, verdict;
+        if (radId === 'alpha') {
+          through = alphaStopped ? 0 : 100;
+          verdict = shieldId === 'air'
+            ? (alphaStopped
+              ? 'Stopped after travelling through several centimetres of air. The exact range depends on alpha energy and air density.'
+              : 'Still travelling through the air. Typical alpha particles need a few centimetres of air, not a fraction of a centimetre, before they stop.')
+            : 'Stopped by the solid material. Intact skin also blocks most alpha radiation, but the eye and an open wound do not have the same dead protective layer; inhaled or swallowed contamination is the main hazard.';
+        } else if (radId === 'beta') {
+          through = betaStopped ? 0 : 100;
+          verdict = betaStopped
+            ? 'Stopped. A few millimetres of solid material absorbs beta entirely. Note that lead is the WRONG choice here: stopping fast electrons in a heavy element makes penetrating X-rays. Use plastic.'
+            : 'Still getting through. Beta needs a few millimetres of solid; air barely slows it.';
+        } else if (radId === 'neutron') {
+          through = neutronThrough;
+          if (shieldId === 'air') {
+            verdict = 'Nothing to hit. Neutrons are uncharged, so they ignore electrons entirely and only interact when they meet a nucleus head on — and air has almost no nuclei in the way. Distance alone is a poor defence here, because that goes on being true for hundreds of metres.';
+          } else if (neutronHydrogenous) {
+            verdict = 'This is what a neutron shield is for. It takes only about ' + nkFmt(neutronCollisions, 0) +
+              ' collisions with hydrogen to bring a 2 MeV neutron down to thermal energy, because a neutron and a proton have almost the same mass — a head-on hit can take the whole of the neutron\'s energy, which no heavier nucleus can do. Once thermal, it is captured.' +
+              (shieldId === 'concrete'
+                ? ' Concrete is only about 1% hydrogen by weight, so it is doing this with far fewer targets than water — which is exactly why a biological shield is metres thick rather than centimetres.'
+                : ' Note what the removal figure above does NOT say: per centimetre, steel and lead strip fast neutrons out of the beam faster than water does. Water wins on the step after that one.');
+          } else {
+            verdict = 'Read this one carefully, because the number above is not the whole story and on its own it flatters ' + shield.name.toLowerCase() + '. ' +
+              'Heavy nuclei ARE good at knocking a fast neutron out of the fast group — that is the removal cross-section, and ' + shield.name.toLowerCase() +
+              '\'s is higher per centimetre than water\'s. What they cannot do is SLOW one down: it takes roughly ' + nkFmt(neutronCollisions, 0) +
+              ' collisions with ' + shield.modName + ' to reach thermal energy against about 18 with hydrogen, because a neutron bouncing off a nucleus ' +
+              shield.modA + ' times its mass barely loses any. So you are left with a flux of intermediate-energy neutrons that nothing has captured. Worse, below about 1 MeV the inelastic scattering this material relies on switches off altogether, and removal cross-sections are defined assuming hydrogen sits behind the shield anyway. A slab of ' + shield.name.toLowerCase() + ' on its own is not a neutron shield.';
+          }
+        } else {
+          through = gammaThrough;
+          verdict = gammaThrough < 1
+            ? 'Down to under 1%, but never to zero. Gamma attenuates exponentially — every extra centimetre cuts it by the same FACTOR, so you can always halve it again and never quite eliminate it.'
+            : (gammaThrough < 25
+              ? 'Substantially attenuated. The "half-value layer" for this material is ' + nkFmt(Math.LN2 / shield.mu, 2) + ' cm — every one of those halves the intensity again.'
+              : 'Most of it is still coming through. Gamma needs real thickness of a dense material.');
+        }
+        var pctClamped = nkClamp(through, 0, 100);
+        var thruFrac = pctClamped / 100;
+        var slabW5 = shieldId === 'air' ? 140 : Math.max(14, Math.min(150, 14 + (thick / 30) * 136));
+        var slabX5 = 186;
+        var slabEnd5 = slabX5 + slabW5;
+        var shFill5 = shieldId === 'lead' ? ['#475569', '#1e293b']
+          : shieldId === 'steel' ? ['#94a3b8', '#475569']
+          : shieldId === 'concrete' ? ['#a8a29e', '#57534e']
+          : shieldId === 'water' ? ['#38bdf8', '#0284c7']
+          : shieldId === 'paper' ? ['#e2e8f0', '#cbd5e1']
+          : ['#334155', '#1e293b'];
+        var trackYs = [32, 55, 78];
+        var trackCol = rad.colour;
+        return h('div', { className: 'mt-2' },
+          h('svg', {
+            viewBox: '0 0 460 110',
+            'aria-hidden': 'true',
+            focusable: 'false',
+            style: {
+              display: 'block',
+              width: '100%',
+              height: 'auto',
+              maxHeight: '112px',
+              marginBottom: '8px',
+              borderRadius: '10px',
+              background: isDark ? 'linear-gradient(90deg,#081122 0%,#0b172c 60%,#091325 100%)' : 'linear-gradient(90deg,#0f172a 0%,#16243d 60%,#0f172a 100%)',
+              border: '1px solid ' + (isDark ? 'rgba(56,189,248,0.28)' : 'rgba(15,23,42,0.22)')
+            }
+          },
+            h('defs', null,
+              h('radialGradient', { id: 'nk-s5-src', cx: '50%', cy: '50%', r: '50%' },
+                h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: 0.92 }),
+                h('stop', { offset: '45%', stopColor: trackCol, stopOpacity: 0.85 }),
+                h('stop', { offset: '100%', stopColor: trackCol, stopOpacity: 0 })),
+              h('linearGradient', { id: 'nk-s5-slab', x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
+                h('stop', { offset: '0%', stopColor: shFill5[0], stopOpacity: shieldId === 'air' ? 0.16 : (shieldId === 'water' ? 0.52 : 0.92) }),
+                h('stop', { offset: '100%', stopColor: shFill5[1], stopOpacity: shieldId === 'air' ? 0.1 : (shieldId === 'water' ? 0.68 : 0.96) })),
+              h('linearGradient', { id: 'nk-s5-atten', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
+                h('stop', { offset: '0%', stopColor: trackCol, stopOpacity: 0.54 }),
+                h('stop', { offset: '48%', stopColor: trackCol, stopOpacity: Math.max(0.02, 0.34 * Math.sqrt(thruFrac)) }),
+                h('stop', { offset: '100%', stopColor: trackCol, stopOpacity: Math.max(0.01, 0.44 * thruFrac) })),
+              h('radialGradient', { id: 'nk-s5-stop', cx: '50%', cy: '50%', r: '50%' },
+                h('stop', { offset: '0%', stopColor: '#fef9c3', stopOpacity: 0.95 }),
+                h('stop', { offset: '55%', stopColor: trackCol, stopOpacity: 0.45 }),
+                h('stop', { offset: '100%', stopColor: trackCol, stopOpacity: 0 }))),
+            // Source housing + glowing radioisotope core
+            h('circle', { cx: 42, cy: 55, r: 34, fill: 'url(#nk-s5-src)', opacity: 0.58 }),
+            h('circle', { cx: 42, cy: 55, r: 19, fill: trackCol, stroke: '#f8fafc', strokeWidth: 1.6 }),
+            h('text', { x: 42, y: 61, textAnchor: 'middle', fill: '#0b1120', fontSize: 17, fontWeight: 800, fontFamily: 'system-ui,sans-serif' }, rad.symbol),
+            // Incoming ionizing tracks (alpha dense, beta zigzag, gamma wave, neutron ballistic)
+            trackYs.map(function (ty, ti) {
+              var stopX = (radId === 'alpha' && through === 0) ? (shieldId === 'air' ? slabX5 + Math.min(slabW5 * 0.72, 46) : slabX5 + 3)
+                : (radId === 'beta' && through === 0) ? Math.min(slabEnd5 - 2, slabX5 + 12 + ti * 3)
+                : slabX5;
+              var inPath = radId === 'gamma'
+                ? 'M64 ' + ty + ' Q74 ' + (ty - 6) + ' 84 ' + ty + ' T104 ' + ty + ' T124 ' + ty + ' T144 ' + ty + ' T164 ' + ty + ' T184 ' + ty
+                : radId === 'beta'
+                  ? 'M64 ' + ty + ' L96 ' + (ty + (ti - 1) * 4) + ' L128 ' + (ty - (ti - 1) * 3) + ' L160 ' + (ty + 2) + ' L' + stopX + ' ' + ty
+                  : 'M64 ' + ty + ' H' + stopX;
+              return h('g', { key: 's5-in-' + ti },
+                h('path', { d: inPath, fill: 'none', stroke: trackCol, strokeWidth: radId === 'alpha' ? 8 : 5.5, opacity: 0.22, strokeLinecap: 'round' }),
+                h('path', { d: inPath, fill: 'none', stroke: trackCol, strokeWidth: radId === 'alpha' ? 3.4 : 2.2, strokeDasharray: radId === 'neutron' ? '8 5' : undefined, strokeLinecap: 'round' }),
+                (radId === 'alpha' || radId === 'beta') && through === 0
+                  ? h('circle', { cx: stopX, cy: ty, r: radId === 'alpha' ? 9 : 6, fill: 'url(#nk-s5-stop)' })
+                  : null);
+            }),
+            // Shielding slab with smooth exponential attenuation glow inside
+            h('rect', { x: slabX5, y: 12, width: slabW5, height: 86, rx: 6, fill: 'url(#nk-s5-slab)', stroke: shieldId === 'air' ? 'rgba(148,163,184,0.45)' : 'rgba(186,230,253,0.6)', strokeWidth: 1.5, strokeDasharray: shieldId === 'air' ? '4 4' : undefined }),
+            through > 0 ? h('rect', { x: slabX5 + 1.5, y: 20, width: Math.max(2, slabW5 - 3), height: 70, rx: 4, fill: 'url(#nk-s5-atten)' }) : null,
+            // Neutron elastic hydrogen scatter nodes inside hydrogenous shield
+            radId === 'neutron' && neutronHydrogenous && shieldId !== 'air' ? [0.22, 0.48, 0.74].map(function (f, ni) {
+              var nx = slabX5 + slabW5 * f, ny = trackYs[ni];
+              return h('g', { key: 'n-hit-' + ni },
+                h('circle', { cx: nx, cy: ny, r: 5, fill: '#38bdf8', opacity: 0.3 }),
+                h('circle', { cx: nx, cy: ny, r: 2.3, fill: '#e0f2fe' }));
+            }) : null,
+            // Exiting attenuated tracks toward scintillation detector
+            thruFrac > 0.005 ? trackYs.map(function (ty, ti) {
+              var exPath = radId === 'gamma'
+                ? 'M' + slabEnd5 + ' ' + ty + ' Q' + (slabEnd5 + 10) + ' ' + (ty - 5) + ' ' + (slabEnd5 + 20) + ' ' + ty + ' T' + (slabEnd5 + 40) + ' ' + ty + ' L408 ' + ty
+                : 'M' + slabEnd5 + ' ' + ty + ' H408';
+              return h('g', { key: 's5-out-' + ti },
+                h('path', { d: exPath, fill: 'none', stroke: trackCol, strokeWidth: 3.5 + 4 * thruFrac, opacity: 0.08 + 0.24 * thruFrac, strokeLinecap: 'round' }),
+                h('path', { d: exPath, fill: 'none', stroke: trackCol, strokeWidth: 1.3 + 2.2 * thruFrac, opacity: 0.22 + 0.78 * thruFrac, strokeDasharray: radId === 'neutron' ? '7 5' : undefined, strokeLinecap: 'round' }));
+            }) : null,
+            // Scintillation detector with glow proportional to transmission
+            h('rect', { x: 407, y: 15, width: 32, height: 80, rx: 8, fill: trackCol, opacity: 0.06 + 0.34 * thruFrac }),
+            h('rect', { x: 413, y: 20, width: 20, height: 70, rx: 5, fill: thruFrac > 0.02 ? trackCol : '#1e293b', opacity: thruFrac > 0.02 ? (0.35 + 0.65 * thruFrac) : 0.9, stroke: '#bae6fd', strokeWidth: 1.5 }),
+            h('text', { x: slabX5 + slabW5 / 2, y: 105, textAnchor: 'middle', fill: '#cbd5e1', fontSize: 10, fontWeight: 700, fontFamily: 'system-ui,sans-serif' }, shield.name + ' · ' + nkFmt(thick, 1) + ' cm')
+          ),
+          h('div', { className: 'h-4 rounded-full overflow-hidden', 'aria-hidden': 'true', style: { background: isDark ? 'rgba(148,163,184,0.15)' : 'rgba(100,116,139,0.12)' } },
+            h('div', { style: { height: '100%', width: pctClamped.toFixed(1) + '%', background: rad.colour, borderRadius: '999px', transition: 'width 160ms linear' } })),
+          h('p', { className: 'text-[0.6875rem] font-black mt-1', style: { color: ink(rad.colour) } },
+            nkFmt(through, through < 1 ? 3 : 1) + '% of the ' + rad.name.toLowerCase() + ' gets through ' + nkFmt(thick, 1) + ' cm of ' + shield.name.toLowerCase()),
+          h('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'sr-only' }, nkShieldSpeech),
+          // Neutrons are the one case where a single "% through" bar is not
+          // enough to be honest, because two different mechanisms have to
+          // both succeed. Show them side by side so the comparison between
+          // materials is visible rather than asserted in prose.
+          radId === 'neutron' ? h('div', { className: 'grid grid-cols-2 gap-2 mt-2' },
+            stat('Step 1 · fast neutrons removed per cm',
+              nkFmt(shield.sigR, 3) + ' cm⁻¹', neutronHydrogenous ? '#34d399' : '#fbbf24'),
+            stat('Step 2 · collisions to slow one to thermal',
+              shield.sigR < 0.001 ? '—' : nkFmt(neutronCollisions, 0) + ' on ' + shield.modName,
+              neutronHydrogenous ? '#34d399' : '#f87171')
+          ) : null,
+          h('p', { className: 'text-[0.6875rem] mt-1 leading-relaxed', style: { color: isDark ? '#e2e8f0' : '#334155' } }, verdict));
+      })()
+    );
+  }
+
   function Reference(props) { return renderReference(props.ctx); }
   function renderReference(ctx) {
       try { __alloCtx_nuclearlab = ctx; } catch (e) {}
@@ -4542,7 +5729,6 @@
       // that transition so focus can move into the newly rendered claim rather
       // than falling back to the document body.
       var nkEvidencePendingFocusRef = React.useRef(false);
-      var nkShieldSpeechReadyRef = React.useRef(false);
       var nkDoseSpeechReadyRef = React.useRef(false);
       var stNkSystemReducedMotion = React.useState(function () {
         return !!(typeof window !== 'undefined' && window.matchMedia
@@ -4566,8 +5752,6 @@
       // box, which turns a result into a hint.
       var stShownGuess = React.useState(null);
       var shownGuess = stShownGuess[0], setShownGuess = stShownGuess[1];
-      var stNkShieldSpeech = React.useState('');
-      var nkShieldSpeech = stNkShieldSpeech[0], setNkShieldSpeech = stNkShieldSpeech[1];
       var stNkDoseSpeech = React.useState('');
       var nkDoseSpeech = stNkDoseSpeech[0], setNkDoseSpeech = stNkDoseSpeech[1];
 
@@ -4655,7 +5839,12 @@
       // ── 1. decay ──
       var isoId = d.isoId || 'c14';
       var iso = ISOTOPES.filter(function (x) { return x.id === isoId; })[0] || ISOTOPES[6];
-      var halves = typeof d.halves === 'number' ? d.halves : 0;
+      // Keep the diagram, range input and its spoken value on the same scale
+      // if a saved lesson contains an invalid number. Leave the save intact.
+      function savedRange(value, lo, hi, initial) {
+        return typeof value === 'number' && isFinite(value) ? nkClamp(value, lo, hi) : initial;
+      }
+      var halves = savedRange(d.halves, 0, 10, 0);
       var remaining = nkHalfLifeCurve(1, halves);
       var elapsedYears = halves * iso.hl;
       function nkYears(y) {
@@ -4682,7 +5871,7 @@
       for (var dh = 0; dh <= 10; dh += 0.05) decayPts.push([dh, Math.pow(0.5, dh) * 100]);
 
       // ── 2. carbon dating ──
-      var c14Frac = typeof d.c14Frac === 'number' ? d.c14Frac : 50;   // percent remaining
+      var c14Frac = savedRange(d.c14Frac, 1, 100, 50);   // percent remaining
       var c14Age = 5730 * Math.log(100 / c14Frac) / Math.LN2;
 
       // ── 3. shielding ──
@@ -4690,39 +5879,7 @@
       var rad = RAD_TYPES.filter(function (x) { return x.id === radId; })[0] || RAD_TYPES[2];
       var shieldId = d.shieldId || 'lead';
       var shield = SHIELDS.filter(function (x) { return x.id === shieldId; })[0] || SHIELDS[4];
-      var thick = typeof d.thick === 'number' ? d.thick : 2;          // cm
-      // Beer-Lambert for gamma. Alpha and beta are range-limited, not exponential,
-      // so modelling them with the same equation would be quietly wrong.
-      var gammaThrough = Math.exp(-shield.mu * thick) * 100;
-      // Alpha is range-limited, but its range depends enormously on the medium:
-      // a few centimetres in air versus only micrometres in liquids and solids.
-      // Treating 0.1 cm of air like 0.1 cm of lead contradicted the range card
-      // immediately below and taught the wrong lesson about surface contamination.
-      var alphaRangeCm = shieldId === 'air' ? 4 : 0.01;
-      var alphaStopped = thick >= alphaRangeCm;
-      var betaStopped = (shieldId === 'air' ? thick > 300 : thick > 0.3);
-      // Fast-neutron removal, from the published cross-section rather than a
-      // coefficient chosen to make hydrogen look good. This number now says
-      // lead beats water per centimetre, which is true and is the start of the
-      // argument rather than the end of it — the collision count below is the
-      // other half.
-      var neutronThrough = Math.exp(-shield.sigR * thick) * 100;
-      var neutronCollisions = nkCollisionsToThermal(shield.modA);
-      var neutronHydrogenous = shield.modA <= 1;
-      var nkShieldThrough = radId === 'alpha' ? (alphaStopped ? 0 : 100)
-        : (radId === 'beta' ? (betaStopped ? 0 : 100)
-          : (radId === 'neutron' ? neutronThrough : gammaThrough));
-      var nkShieldSpeechText = nkFmt(nkShieldThrough, nkShieldThrough < 1 ? 3 : 1)
-        + '% of the ' + rad.name.toLowerCase() + ' gets through '
-        + nkFmt(thick, 1) + ' cm of ' + shield.name.toLowerCase();
-      React.useEffect(function () {
-        if (!nkShieldSpeechReadyRef.current) {
-          nkShieldSpeechReadyRef.current = true;
-          return;
-        }
-        var timer = setTimeout(function () { setNkShieldSpeech(nkShieldSpeechText); }, 450);
-        return function () { clearTimeout(timer); };
-      }, [radId, shieldId, thick]);
+      var thick = savedRange(d.thick, 0.1, 30, 2);          // cm
 
       // ── 4. chain reaction ──
       // Start SHUT DOWN, not critical. This defaulted to 50% inserted, which is
@@ -4732,7 +5889,7 @@
       // wrong: the one thing this section is about is that holding k at exactly
       // 1 is something you DO, and it was being given away before the reader
       // touched the slider. 65% in is a real shutdown state to start up from.
-      var rods = typeof d.rods === 'number' ? d.rods : 65;             // percent inserted
+      var rods = savedRange(d.rods, 0, 100, 65);             // percent inserted
       // k rises as rods withdraw. Tuned so critical (k=1) sits at 50%.
       var kEff = 1.30 - 0.006 * rods;
       var kState = kEff < 0.995 ? 'subcritical' : (kEff > 1.005 ? 'supercritical' : 'critical');
@@ -4751,7 +5908,7 @@
       // ── 5. counting ──
       var cdSrcId = d.cdSrc || 'cs137';
       var cdSrc = COUNT_SOURCES.filter(function (x) { return x.id === cdSrcId; })[0] || COUNT_SOURCES[3];
-      var cdDist = typeof d.cdDist === 'number' ? d.cdDist : 10;      // cm
+      var cdDist = savedRange(d.cdDist, 3, 60, 10);      // cm
       var cdTime = typeof d.cdTime === 'number' ? d.cdTime : 10;      // s
       // Solid angle only. A GM tube is small compared with 10 cm but not with
       // 3 cm, so the model is flagged rather than quietly extrapolated.
@@ -4903,7 +6060,7 @@
       var wtId = d.wtId || 'whole';
       var wt = TISSUE_WEIGHTS.filter(function (x) { return x.id === wtId; })[0];
       var wtFactor = wt ? wt.wt : 1;                       // 'whole' body = every tissue = 1.00
-      var absorbedMGy = typeof d.absorbedMGy === 'number' ? d.absorbedMGy : 1;
+      var absorbedMGy = savedRange(d.absorbedMGy, 0.1, 20, 1);
       var equivalentMSv = absorbedMGy * wr.wr;             // H = D × w_R
       var effectiveMSv = equivalentMSv * wtFactor;         // E = Σ w_T × H
       var wtSum = TISSUE_WEIGHTS.reduce(function (a, x) { return a + x.wt; }, 0);
@@ -5548,6 +6705,7 @@
       // changes: the scenario verdict and the quantised rod position for the 3D.
       var rxRef = React.useRef(null);
       var rxCanvasRef = React.useRef(null);
+      var rxTraceRef = React.useRef(null);
       var rxTelemetryRef = React.useRef(null);
       var rxObjectiveRef = React.useRef(null);
       var rxStartButtonRef = React.useRef(null);
@@ -5833,7 +6991,28 @@
           lastSig = '';
           if (rxWakeRef.current) rxWakeRef.current();
         }
-        var c = el.getContext('2d');
+        var c = null;
+        var trace = rxTraceRef.current;
+        var traceLine = trace && trace.querySelector('polyline');
+        var tracePoint = trace && trace.querySelector('circle');
+        var traceValue = trace && trace.querySelector('[data-rx-trace-value]');
+        var traceStatus = trace && trace.querySelector('[data-rx-trace-status]');
+        var lastTrace = 0;
+        function setSurface(ctx) {
+          c = ctx;
+          el.style.display = c ? 'block' : 'none';
+          if (trace) trace.style.display = c ? 'none' : 'block';
+        }
+        function acquireSurface() {
+          var ctx = null;
+          try { ctx = el.getContext('2d'); } catch (_) { /* The SVG still works. */ }
+          setSurface(ctx);
+        }
+        function loseSurface() { setSurface(null); wake(); }
+        function restoreSurface() { acquireSurface(); size(); }
+        acquireSurface();
+        el.addEventListener('contextlost', loseSurface);
+        el.addEventListener('contextrestored', restoreSurface);
         var last = 0;
         var hist = [];
         var frameQueued = false;
@@ -5927,11 +7106,57 @@
               lastSig = '';
             }
             var r = advancing ? rxStep(s, dt, mode, scen) : rxReactivity(s, mode);
-            var hc = nkIsContrast();
-
             hist.push(Math.min(200, s.power));
             if (hist.length > 240) hist.shift();
+            paintPanel(ts, s, r, dt, advancing);
 
+            // sync only what the React controls actually need
+            var rodStep = Math.round(s.rods / 5) * 5;
+            // 0..1 across the band that matters: reference coolant temperature up to
+            // cladding failure. Twelve steps, so the climb is visible while it
+            // happens rather than in two jumps (see rxBuildCore's colour ramp).
+            var hotFrac = (s.t - RX_T_REF) / (RX_T_CLAD - RX_T_REF);
+            hotFrac = hotFrac < 0 ? 0 : (hotFrac > 1 ? 1 : hotFrac);
+            var hotStep = Math.round(hotFrac * 12);
+            if (!advancing || !s.lastSync || ts - s.lastSync > 400) {
+              s.lastSync = ts;
+              var runningNow = el.dataset.running === 'on' && !s.verdict;
+              rxWriteTelemetry(s, r, runningNow, scen);
+              rxWriteObjective(s, scen, runningNow);
+              var ui = rxUiRef.current;
+              if (rodStep !== ui.rodStep || hotStep !== ui.hotStep || (!!s.verdict) !== (!!ui.verdict) ||
+                  s.pumps !== ui.pumps || s.scrammed !== ui.scrammed || runningNow !== ui.running) {
+                var nextUi = Object.assign({}, ui, {
+                  running: runningNow, verdict: s.verdict, rodStep: rodStep, hotStep: hotStep,
+                  pumps: s.pumps, scrammed: s.scrammed
+                });
+                rxUiRef.current = nextUi;
+                setRxUi(nextUi);
+              }
+            }
+          } catch (err) { console.error('Reactor sim error:', err); }
+          if (el.dataset.running === 'on' && !rxRef.current.verdict) queue();
+        }
+        // A missing 2D context must not interrupt the 3D model, the readings
+        // or the controls. Both plots follow the same bounded sample history.
+        function paintPanel(ts, s, r, dt, advancing) {
+          var hc = nkIsContrast();
+          if (!c) {
+            if (!traceLine || (advancing && ts - lastTrace < 60)) return;
+            lastTrace = ts;
+            var pts = [], tx = 58, ty = 130;
+            for (var ti = 0; ti < hist.length; ti++) {
+              tx = 58 + ti;
+              ty = 208 - hist[ti] * 0.78;
+              pts.push(tx + ',' + ty.toFixed(2));
+            }
+            traceLine.setAttribute('points', pts.join(' '));
+            tracePoint.setAttribute('cx', tx);
+            tracePoint.setAttribute('cy', ty);
+            traceValue.textContent = (s.power > 200 ? 'off scale — ' : '') + nkFmt(s.power, s.power < 10 ? 1 : 0) + '%';
+            traceStatus.textContent = s.scrammed ? 'SCRAMMED · ' + nkFmt(s.sinceScram, 0) + ' s'
+              : r.total * 1e5 >= 650 ? 'PROMPT CRITICAL' : '';
+          } else {
             c.clearRect(0, 0, W, H);
             c.fillStyle = hc ? '#000000' : '#0b1120';
             c.fillRect(0, 0, W, H);
@@ -5943,6 +7168,15 @@
             // excursion drew itself along the top edge, half-clipped, at the
             // one moment the trace is worth looking at.
             var plotTop = 26 * dpr, plotBot = H - 46 * dpr;
+            var compact = W / dpr < 448;
+            var columns = compact ? 2 : 4;
+            var rowHeight = 48 * dpr;
+            var bayTop = H - (compact ? 2 : 1) * rowHeight;
+            plotBot = Math.min(plotBot, bayTop - 12 * dpr);
+            if (s.scrammed || r.total * 1e5 >= 650) plotTop = (s.power > 200 ? 52 : 35) * dpr;
+            var left = Math.min(47 * dpr, W * 0.3);
+            var span = Math.max(1, W - left - 11 * dpr);
+            function sampleX(index) { return left + span * (index / 239); }
             var plotH = Math.max(1, plotBot - plotTop);
             function pwrY(pw) { return plotBot - (pw / 200) * (plotBot - plotTop); }
             var traceCol = hc ? '#ffff00' : (s.t > RX_T_CLAD ? '#f87171' : (s.power > 110 ? '#fbbf24' : '#34d399'));
@@ -6052,21 +7286,21 @@
             c.strokeStyle = hc ? 'rgba(255,255,0,0.22)' : 'rgba(56,189,248,0.08)';
             c.lineWidth = Math.max(1, dpr);
             for (var vti = 1; vti < 8; vti++) {
-              var vtx = (vti / 8) * W;
+              var vtx = left + (vti / 8) * span;
               c.beginPath(); c.moveTo(vtx, plotTop); c.lineTo(vtx, plotBot); c.stroke();
             }
-            c.font = '600 ' + (9 * dpr) + 'px system-ui, sans-serif';
-            c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+            c.font = '700 ' + (11 * dpr) + 'px system-ui, sans-serif';
+            c.textAlign = 'right'; c.textBaseline = 'alphabetic';
             var lvs = [0, 100, 200];
             for (var li = 0; li < lvs.length; li++) {
               var lv = lvs[li];
               c.strokeStyle = hc ? '#00ff00' : (lv === 100 ? 'rgba(56,189,248,0.34)' : 'rgba(148,163,184,0.16)');
               c.lineWidth = Math.max(1, dpr);
               if (lv === 200) c.setLineDash([4 * dpr, 4 * dpr]);
-              c.beginPath(); c.moveTo(0, pwrY(lv)); c.lineTo(W, pwrY(lv)); c.stroke();
+              c.beginPath(); c.moveTo(left, pwrY(lv)); c.lineTo(left + span, pwrY(lv)); c.stroke();
               c.setLineDash([]);
               if (hc) { c.fillStyle = '#ffffff'; } else { c.fillStyle = 'rgba(148,163,184,0.85)'; }
-              c.fillText(lv + '%', 4 * dpr, pwrY(lv) - 3 * dpr);
+              c.fillText(lv + '%', left - 9 * dpr, pwrY(lv) + 4 * dpr, Math.max(1, left - 12 * dpr));
             }
             // Luminous area gradient beneath the power trace
             var hLen = hist.length;
@@ -6076,9 +7310,9 @@
               trGrad.addColorStop(1, nkRgba(traceCol, 0.02));
               c.fillStyle = trGrad;
               c.beginPath();
-              c.moveTo(0, plotBot);
-              for (var hi = 0; hi < hLen; hi++) c.lineTo((hi / 240) * W, pwrY(hist[hi]));
-              c.lineTo(((hLen - 1) / 240) * W, plotBot);
+              c.moveTo(left, plotBot);
+              for (var hi = 0; hi < hLen; hi++) c.lineTo(sampleX(hi), pwrY(hist[hi]));
+              c.lineTo(sampleX(hLen - 1), plotBot);
               c.closePath();
               c.fill();
             }
@@ -6087,17 +7321,17 @@
             function traceHist() {
               c.beginPath();
               if (!hLen) return;
-              c.moveTo(0, pwrY(hist[0]));
+              c.moveTo(left, pwrY(hist[0]));
               if (canQuadRx && hLen >= 3) {
                 for (var hj = 1; hj < hLen - 1; hj++) {
-                  var hx1 = (hj / 240) * W, hy1 = pwrY(hist[hj]);
-                  var hmx = (hx1 + ((hj + 1) / 240) * W) * 0.5;
+                  var hx1 = sampleX(hj), hy1 = pwrY(hist[hj]);
+                  var hmx = (hx1 + sampleX(hj + 1)) * 0.5;
                   var hmy = (hy1 + pwrY(hist[hj + 1])) * 0.5;
                   c.quadraticCurveTo(hx1, hy1, hmx, hmy);
                 }
-                c.lineTo(((hLen - 1) / 240) * W, pwrY(hist[hLen - 1]));
+                c.lineTo(sampleX(hLen - 1), pwrY(hist[hLen - 1]));
               } else {
-                for (var hk = 1; hk < hLen; hk++) c.lineTo((hk / 240) * W, pwrY(hist[hk]));
+                for (var hk = 1; hk < hLen; hk++) c.lineTo(sampleX(hk), pwrY(hist[hk]));
               }
             }
             c.lineJoin = 'round'; c.lineCap = 'round';
@@ -6113,7 +7347,7 @@
             c.stroke();
             // Live trace tip beacon with Cherenkov pulse ring
             if (hLen) {
-              var tipX = ((hLen - 1) / 240) * W;
+              var tipX = sampleX(hLen - 1);
               var tipY = pwrY(hist[hLen - 1]);
               if (!hc) {
                 var tipPulse = nkReduceMotion ? 0.5 : (0.5 + 0.5 * Math.sin((ts || 0) * 0.008));
@@ -6126,15 +7360,16 @@
               c.beginPath(); c.arc(tipX, tipY, 2.8 * dpr, 0, 6.2832);
               c.fillStyle = traceCol; c.fill();
             }
-            // Readout bay top rule + dividers
-            c.strokeStyle = hc ? '#ffff00' : 'rgba(56,189,248,0.22)';
+            // Two columns on phones keep a long reading out of the next cell.
+            c.strokeStyle = hc ? '#ffff00' : 'rgba(56,189,248,0.28)';
             c.lineWidth = Math.max(1, dpr);
-            c.beginPath(); c.moveTo(0, H - 44 * dpr); c.lineTo(W, H - 44 * dpr); c.stroke();
-            var divs = [0.245, 0.505, 0.765];
-            for (var di = 0; di < divs.length; di++) {
-              c.strokeStyle = hc ? 'rgba(255,255,0,0.45)' : 'rgba(148,163,184,0.16)';
-              c.beginPath(); c.moveTo(W * divs[di], H - 40 * dpr); c.lineTo(W * divs[di], H - 6 * dpr); c.stroke();
+            c.beginPath();
+            c.moveTo(0, bayTop); c.lineTo(W, bayTop);
+            if (compact) { c.moveTo(0, bayTop + rowHeight); c.lineTo(W, bayTop + rowHeight); }
+            for (var di = 1; di < columns; di++) {
+              c.moveTo(W * di / columns, bayTop); c.lineTo(W * di / columns, H);
             }
+            c.stroke();
             // hist is clamped to 200, so past that the line goes flat along the
             // ceiling and reads as "power stopped rising" — the opposite of what
             // is happening. Say the real number instead.
@@ -6147,63 +7382,37 @@
             }
 
             // readouts
-            function box(x, label, value, colour) {
-              // 0.65 put these at 3.75:1 on the panel's own #0b1120 — below AA,
-              // and they are the words that say what each number IS. 0.85 is
-              // 5.58:1 and still reads as a quieter label than its value.
-              c.fillStyle = 'rgba(148,163,184,0.85)';
-              c.font = '700 ' + (9 * dpr) + 'px system-ui, sans-serif';
+            function box(index, label, value, colour) {
+              var cellWidth = W / columns, maxText = Math.max(1, cellWidth - 16 * dpr);
+              var x = (index % columns) * cellWidth + 8 * dpr;
+              var top = bayTop + rowHeight * Math.floor(index / columns);
+              c.fillStyle = hc ? '#ffffff' : 'rgba(203,213,225,0.92)';
+              c.font = '700 ' + (10.5 * dpr) + 'px system-ui, sans-serif';
               c.textAlign = 'left';
-              c.fillText(label, x, H - 34 * dpr);
-              c.fillStyle = colour;
+              c.fillText(label, x, top + 16 * dpr, maxText);
+              c.fillStyle = hc ? '#ffff00' : colour;
               c.font = '800 ' + (15 * dpr) + 'px system-ui, sans-serif';
-              c.fillText(value, x, H - 15 * dpr);
+              c.fillText(value, x, top + 37 * dpr, maxText);
             }
             var colT = s.t >= RX_T_CLAD ? '#f87171' : (s.t > 400 ? '#fbbf24' : '#34d399');
             var rhoPcm = r.total * 1e5;
-            box(10 * dpr, 'POWER', nkFmt(s.power, s.power < 10 ? 1 : 0) + '%', s.power > 110 ? '#fbbf24' : '#e2e8f0');
-            box(W * 0.26, 'FUEL TEMP', nkFmt(s.t, 0) + ' °C', colT);
-            box(W * 0.52, 'REACTIVITY', (rhoPcm >= 0 ? '+' : '') + nkFmt(rhoPcm, 0) + ' pcm', Math.abs(rhoPcm) < 20 ? '#34d399' : (rhoPcm > 650 ? '#f87171' : '#fbbf24'));
-            box(W * 0.78, 'XENON', nkFmt(s.xe, 2) + '×', s.xe > 1.6 ? '#c084fc' : '#94a3b8');
+            box(0, 'POWER', nkFmt(s.power, s.power < 10 ? 1 : 0) + '%', s.power > 110 ? '#fbbf24' : '#e2e8f0');
+            box(1, 'FUEL TEMP', nkFmt(s.t, 0) + ' °C', colT);
+            box(2, 'REACTIVITY', (rhoPcm >= 0 ? '+' : '') + nkFmt(rhoPcm, 0) + ' pcm', Math.abs(rhoPcm) < 20 ? '#34d399' : (rhoPcm > 650 ? '#f87171' : '#fbbf24'));
+            box(3, 'XENON', nkFmt(s.xe, 2) + '×', s.xe > 1.6 ? '#c084fc' : '#94a3b8');
 
             if (rhoPcm >= 650 && !s.scrammed) {
               c.fillStyle = '#f87171';
               c.font = '800 ' + (12 * dpr) + 'px system-ui, sans-serif';
               c.textAlign = 'center';
-              c.fillText('PROMPT CRITICAL — beyond operator control', W / 2, 18 * dpr);
+              c.fillText('PROMPT CRITICAL — beyond operator control', W / 2, 18 * dpr, Math.max(1, W - 14 * dpr));
             } else if (s.scrammed) {
               c.fillStyle = '#60a5fa';
               c.font = '700 ' + (11 * dpr) + 'px system-ui, sans-serif';
               c.textAlign = 'center';
-              c.fillText('SCRAMMED — decay heat only, ' + nkFmt(s.sinceScram, 0) + ' s', W / 2, 18 * dpr);
+              c.fillText('SCRAMMED — decay heat only, ' + nkFmt(s.sinceScram, 0) + ' s', W / 2, 18 * dpr, Math.max(1, W - 14 * dpr));
             }
-
-            // sync only what the React controls actually need
-            var rodStep = Math.round(s.rods / 5) * 5;
-            // 0..1 across the band that matters: reference coolant temperature up to
-            // cladding failure. Twelve steps, so the climb is visible while it
-            // happens rather than in two jumps (see rxBuildCore's colour ramp).
-            var hotFrac = (s.t - RX_T_REF) / (RX_T_CLAD - RX_T_REF);
-            hotFrac = hotFrac < 0 ? 0 : (hotFrac > 1 ? 1 : hotFrac);
-            var hotStep = Math.round(hotFrac * 12);
-            if (!advancing || !s.lastSync || ts - s.lastSync > 400) {
-              s.lastSync = ts;
-              var runningNow = el.dataset.running === 'on' && !s.verdict;
-              rxWriteTelemetry(s, r, runningNow, scen);
-              rxWriteObjective(s, scen, runningNow);
-              var ui = rxUiRef.current;
-              if (rodStep !== ui.rodStep || hotStep !== ui.hotStep || (!!s.verdict) !== (!!ui.verdict) ||
-                  s.pumps !== ui.pumps || s.scrammed !== ui.scrammed || runningNow !== ui.running) {
-                var nextUi = Object.assign({}, ui, {
-                  running: runningNow, verdict: s.verdict, rodStep: rodStep, hotStep: hotStep,
-                  pumps: s.pumps, scrammed: s.scrammed
-                });
-                rxUiRef.current = nextUi;
-                setRxUi(nextUi);
-              }
-            }
-          } catch (err) { console.error('Reactor sim error:', err); }
-          if (el.dataset.running === 'on' && !rxRef.current.verdict) queue();
+          }
         }
         var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(size) : null;
         if (ro) ro.observe(el);
@@ -6227,6 +7436,8 @@
         return function () {
           park();
           rxWakeRef.current = function () {};
+          el.removeEventListener('contextlost', loseSurface);
+          el.removeEventListener('contextrestored', restoreSurface);
           if (ro) ro.disconnect();
           if (io) io.disconnect();
           document.removeEventListener('visibilitychange', onVisibility);
@@ -6248,8 +7459,8 @@
           dark: isDark,
           contrast: nkIsContrast(),
           reduced: nkReduceMotion,
-          sceneProps: { rods: rxUi.rodStep, hot: rxUi.hotStep / 12 },
-          sceneKey: rxUi.rodStep + ':' + rxUi.hotStep,
+          sceneProps: { rods: rxUi.rodStep, hot: rxUi.hotStep / 12, sectioned:d.rxSectioned !== false },
+          sceneKey: rxUi.rodStep + ':' + rxUi.hotStep + ':' + (d.rxSectioned !== false),
           onPick: function (id) {
             upd({ rxPart: id });
             var p = RX_PARTS.filter(function (x) { return x.id === id; })[0];
@@ -6264,7 +7475,7 @@
         if (/^(loading|ready|failed)$/.test(viewerStatus || '') && viewerStatus !== d.rxStatus) {
           upd({ rxStatus: viewerStatus });
         }
-      }, [d.rxPart, d.rxStatus, isDark, isContrast, ctx.theme, nkReduceMotion, rxUi.rodStep, rxUi.hotStep]);
+      }, [d.rxPart, d.rxStatus, d.rxSectioned, isDark, isContrast, ctx.theme, nkReduceMotion, rxUi.rodStep, rxUi.hotStep]);
 
       React.useEffect(function () {
         if (rxUi.verdict && rxUi.verdict.ok && !nkSafeXpLedger(d._xpCredited).nuclear_operate && !xpAwardedRef.current.nuclear_operate && !d.reactorRun) {
@@ -6295,6 +7506,7 @@
             : 'Reactor reset to 50% rods, full power, pumps running.');
         }
       }
+      var rxPowerLabel = 'Power';
       var rxRead = rxRef.current;
       var rxReadR = rxReactivity(rxRead, rxModeObj);
       var rxReadRhoPcm = rxReadR.total * 1e5;
@@ -6639,12 +7851,12 @@
           }, value + ' of ' + needed + ' ' + label + ' deliberately compared')
         );
       }
-      var slider = function (id, label, min, max, stepv, value, onChange, suffix) {
+      var slider = function (id, label, min, max, stepv, value, onChange, suffix, inputRef) {
         var valueText = suffix == null ? String(value) : String(suffix);
         return h('div', { className: 'nk-slider flex items-center gap-2 mt-1.5' },
           h('label', { htmlFor: id, className: 'text-[0.6875rem] font-bold w-28 flex-shrink-0', style: { color: isDark ? '#cbd5e1' : '#475569' } }, label),
           h('input', {
-            id: id, type: 'range', min: min, max: max, step: stepv, value: value,
+            ref: inputRef, id: id, type: 'range', min: min, max: max, step: stepv, value: value,
             onChange: onChange, 'aria-valuetext': valueText,
             className: 'nk-slider-input flex-1 min-w-0 min-h-11 accent-violet-500'
           }),
@@ -6740,7 +7952,8 @@
           'Sources · reviewed ' + NK_REVIEWED + ': ',
           items.map(function (src, i) {
             return h(React.Fragment, { key: src.url }, i ? ' · ' : '',
-              h('a', { href: src.url, target: '_blank', rel: 'noopener noreferrer', className: 'underline font-bold' }, src.label));
+              h('a', { href: src.url, target: '_blank', rel: 'noopener noreferrer', className: 'underline font-bold',
+                style:{display:'inline-block',minHeight:28,padding:'4px 2px',fontSize:12,overflowWrap:'anywhere'} }, src.label));
           }));
       };
       var safetyNotice = function (kind) {
@@ -7814,6 +9027,7 @@
       // is unchanged (undefined = the host's white card, as before).
       return h('div', {
         'data-nuclear-lab': 'true',
+        'data-cvd-palette': (d && d._cvdPalette) ? 'okabe-ito' : 'standard',
         'data-nk-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'),
         'data-nk-large-text': nkLargeText ? 'true' : 'false',
         'data-nk-reduce-motion': nkReduceMotion ? 'true' : 'false',
@@ -7870,9 +9084,11 @@
           '.nk-readable *:focus-visible,.nk-readable [data-nk-sec]:focus{outline:3px solid Highlight!important;outline-offset:3px!important}' +
           '.nk-readable progress{forced-color-adjust:auto;accent-color:Highlight!important}' +
           '}' +
+          '@media screen{' +
           '.nk-readable[data-nk-theme="contrast"]{background:#000000!important;color:#ffffff!important}' +
           '.nk-readable[data-nk-theme="contrast"] *,.nk-readable[data-nk-theme="contrast"] *::before,.nk-readable[data-nk-theme="contrast"] *::after{animation:none!important;transition:none!important}' +
           '.nk-readable[data-nk-theme="contrast"] .nk-section-card,.nk-readable[data-nk-theme="contrast"] .nk-topic-nav{background:#000000!important;color:#ffffff!important;border-color:#fbbf24!important;box-shadow:none!important}' +
+          '}' +
           '.nk-readable[data-nk-reduce-motion="true"]{animation:none!important}' +
           '.nk-readable[data-nk-reduce-motion="true"] *,.nk-readable[data-nk-reduce-motion="true"] *::before,.nk-readable[data-nk-reduce-motion="true"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}' +
           '@media (prefers-reduced-motion:reduce){.nk-readable{animation:none!important}.nk-readable *,.nk-readable *::before,.nk-readable *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}' +
@@ -7927,23 +9143,23 @@
           onClick: function () { nkGoTo(nkVisible[0]); }
         }, 'Skip topic controls and start reading') : null,
 
-        h('div', { className: 'relative overflow-hidden rounded-xl border mb-1 px-3 py-3 shadow-lg', style: { background: 'linear-gradient(115deg, #1a0f2e 0%, #2e1065 46%, #0b1a2e 100%)', borderColor: 'rgba(167,139,250,0.48)' } },
+        h('div', { className: 'relative overflow-hidden rounded-xl border mb-1 px-3 py-1', style: { background: 'linear-gradient(115deg, #1a0f2e 0%, #2e1065 46%, #0b1a2e 100%)', borderColor: 'rgba(167,139,250,0.48)' } },
           h('div', { className: 'flex flex-wrap items-center gap-3' },
-            !ctx.embedded && ArrowLeft ? h('button', {
+            !ctx.embedded && ArrowLeft ? (!(ctx && ctx.hostOwnsBack) ? (h('button', {
               type: 'button',
               onClick: function () { if (typeof setStemLabTool === 'function') setStemLabTool(null); },
               className: 'min-h-11 min-w-11 p-2 rounded-lg transition-colors',
               style: { background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(226,232,240,0.18)' },
               'aria-label': t('stem.common.back_to_tools', 'Back to tools')
-            }, h(ArrowLeft, { size: 18, className: 'text-slate-100' })) : null,
-            h('svg', { width: 42, height: 42, viewBox: '0 0 64 64', className: 'shrink-0', 'aria-hidden': 'true', focusable: 'false' },
+            }, h(ArrowLeft, { size: 18, className: 'text-slate-100' }))) : null) : null,
+            h('svg', { width: 32, height: 32, viewBox: '0 0 64 64', className: 'shrink-0', 'aria-hidden': 'true', focusable: 'false' },
               h('rect', { x: 2, y: 2, width: 60, height: 60, rx: 14, fill: 'rgba(15,23,42,0.68)', stroke: 'rgba(167,139,250,0.55)', strokeWidth: 1.5 }),
               h('ellipse', { cx: 32, cy: 32, rx: 21, ry: 8.5, fill: 'none', stroke: '#c4b5fd', strokeWidth: 1.8, transform: 'rotate(-30 32 32)' }),
               h('ellipse', { cx: 32, cy: 32, rx: 21, ry: 8.5, fill: 'none', stroke: '#65e2ce', strokeWidth: 1.8, transform: 'rotate(30 32 32)' }),
               h('circle', { cx: 32, cy: 32, r: 5, fill: '#fbbf24', stroke: '#fef3c7', strokeWidth: 1.2 })
             ),
             h('div', null,
-              h('h3', { className: 'text-lg font-black tracking-tight text-white' }, '☢️ Nuclear & Radiation Lab'),
+              h('h3', { className: 'text-sm font-bold text-white' }, '☢️ Nuclear & Radiation Lab'),
               h('span', { className: 'text-xs', style: { color: 'rgba(196,181,253,0.9)' } }, 'What the numbers actually say — including where they are disputed')
             ),
             h('ul', {
@@ -7951,16 +9167,16 @@
               className: 'nk-hero-progress ml-auto flex flex-wrap justify-end gap-1.5'
             },
               h('li', {
-                className: 'rounded-full border px-2 py-1 text-[0.625rem] font-bold',
-                style: { color: ink('#22d3ee'), borderColor: 'rgba(34,211,238,0.5)', background: 'rgba(8,145,178,0.18)' }
+                className: 'rounded-full border px-2 py-1 text-xs font-bold',
+                style: { color: '#ffffff', borderColor: 'rgba(34,211,238,0.5)', background: 'rgba(8,145,178,0.18)' }
               }, NK_PATHS.length + ' guided questions'),
               h('li', {
-                className: 'rounded-full border px-2 py-1 text-[0.625rem] font-bold',
-                style: { color: ink('#34d399'), borderColor: 'rgba(52,211,153,0.5)', background: 'rgba(6,78,59,0.24)' }
+                className: 'rounded-full border px-2 py-1 text-xs font-bold',
+                style: { color: '#ffffff', borderColor: 'rgba(52,211,153,0.5)', background: 'rgba(6,78,59,0.24)' }
               }, nkPathsCompleted.length + '/' + NK_PATHS.length + ' routes complete'),
               h('li', {
-                className: 'rounded-full border px-2 py-1 text-[0.625rem] font-bold',
-                style: { color: ink('#c084fc'), borderColor: 'rgba(192,132,252,0.5)', background: 'rgba(88,28,135,0.22)' }
+                className: 'rounded-full border px-2 py-1 text-xs font-bold',
+                style: { color: '#ffffff', borderColor: 'rgba(192,132,252,0.5)', background: 'rgba(88,28,135,0.22)' }
               }, evidenceMastered.length + '/' + EVIDENCE_CLAIMS.length + ' evidence mastered')
             )
           )
@@ -8271,155 +9487,10 @@
               }, 'Shield with ' + s.name);
             })
           ),
-          slider('nk-thick', 'Thickness', 0.1, 30, 0.1, thick,
-            function (e) { upd({ thick: parseFloat(e.target.value) }); }, nkFmt(thick, 1) + ' cm'),
-          (function () {
-            var through, verdict;
-            if (radId === 'alpha') {
-              through = alphaStopped ? 0 : 100;
-              verdict = shieldId === 'air'
-                ? (alphaStopped
-                  ? 'Stopped after travelling through several centimetres of air. The exact range depends on alpha energy and air density.'
-                  : 'Still travelling through the air. Typical alpha particles need a few centimetres of air, not a fraction of a centimetre, before they stop.')
-                : 'Stopped by the solid material. Intact skin also blocks most alpha radiation, but the eye and an open wound do not have the same dead protective layer; inhaled or swallowed contamination is the main hazard.';
-            } else if (radId === 'beta') {
-              through = betaStopped ? 0 : 100;
-              verdict = betaStopped
-                ? 'Stopped. A few millimetres of solid material absorbs beta entirely. Note that lead is the WRONG choice here: stopping fast electrons in a heavy element makes penetrating X-rays. Use plastic.'
-                : 'Still getting through. Beta needs a few millimetres of solid; air barely slows it.';
-            } else if (radId === 'neutron') {
-              through = neutronThrough;
-              if (shieldId === 'air') {
-                verdict = 'Nothing to hit. Neutrons are uncharged, so they ignore electrons entirely and only interact when they meet a nucleus head on — and air has almost no nuclei in the way. Distance alone is a poor defence here, because that goes on being true for hundreds of metres.';
-              } else if (neutronHydrogenous) {
-                verdict = 'This is what a neutron shield is for. It takes only about ' + nkFmt(neutronCollisions, 0) +
-                  ' collisions with hydrogen to bring a 2 MeV neutron down to thermal energy, because a neutron and a proton have almost the same mass — a head-on hit can take the whole of the neutron\'s energy, which no heavier nucleus can do. Once thermal, it is captured.' +
-                  (shieldId === 'concrete'
-                    ? ' Concrete is only about 1% hydrogen by weight, so it is doing this with far fewer targets than water — which is exactly why a biological shield is metres thick rather than centimetres.'
-                    : ' Note what the removal figure above does NOT say: per centimetre, steel and lead strip fast neutrons out of the beam faster than water does. Water wins on the step after that one.');
-              } else {
-                verdict = 'Read this one carefully, because the number above is not the whole story and on its own it flatters ' + shield.name.toLowerCase() + '. ' +
-                  'Heavy nuclei ARE good at knocking a fast neutron out of the fast group — that is the removal cross-section, and ' + shield.name.toLowerCase() +
-                  '\'s is higher per centimetre than water\'s. What they cannot do is SLOW one down: it takes roughly ' + nkFmt(neutronCollisions, 0) +
-                  ' collisions with ' + shield.modName + ' to reach thermal energy against about 18 with hydrogen, because a neutron bouncing off a nucleus ' +
-                  shield.modA + ' times its mass barely loses any. So you are left with a flux of intermediate-energy neutrons that nothing has captured. Worse, below about 1 MeV the inelastic scattering this material relies on switches off altogether, and removal cross-sections are defined assuming hydrogen sits behind the shield anyway. A slab of ' + shield.name.toLowerCase() + ' on its own is not a neutron shield.';
-              }
-            } else {
-              through = gammaThrough;
-              verdict = gammaThrough < 1
-                ? 'Down to under 1%, but never to zero. Gamma attenuates exponentially — every extra centimetre cuts it by the same FACTOR, so you can always halve it again and never quite eliminate it.'
-                : (gammaThrough < 25
-                  ? 'Substantially attenuated. The "half-value layer" for this material is ' + nkFmt(Math.LN2 / shield.mu, 2) + ' cm — every one of those halves the intensity again.'
-                  : 'Most of it is still coming through. Gamma needs real thickness of a dense material.');
-            }
-            var pctClamped = nkClamp(through, 0, 100);
-            var thruFrac = pctClamped / 100;
-            var slabW5 = shieldId === 'air' ? 140 : Math.max(14, Math.min(150, 14 + (thick / 30) * 136));
-            var slabX5 = 186;
-            var slabEnd5 = slabX5 + slabW5;
-            var shFill5 = shieldId === 'lead' ? ['#475569', '#1e293b']
-              : shieldId === 'steel' ? ['#94a3b8', '#475569']
-              : shieldId === 'concrete' ? ['#a8a29e', '#57534e']
-              : shieldId === 'water' ? ['#38bdf8', '#0284c7']
-              : shieldId === 'paper' ? ['#e2e8f0', '#cbd5e1']
-              : ['#334155', '#1e293b'];
-            var trackYs = [32, 55, 78];
-            var trackCol = rad.colour;
-            return h('div', { className: 'mt-2' },
-              h('svg', {
-                viewBox: '0 0 460 110',
-                'aria-hidden': 'true',
-                focusable: 'false',
-                style: {
-                  display: 'block',
-                  width: '100%',
-                  height: 'auto',
-                  maxHeight: '112px',
-                  marginBottom: '8px',
-                  borderRadius: '10px',
-                  background: isDark ? 'linear-gradient(90deg,#081122 0%,#0b172c 60%,#091325 100%)' : 'linear-gradient(90deg,#0f172a 0%,#16243d 60%,#0f172a 100%)',
-                  border: '1px solid ' + (isDark ? 'rgba(56,189,248,0.28)' : 'rgba(15,23,42,0.22)')
-                }
-              },
-                h('defs', null,
-                  h('radialGradient', { id: 'nk-s5-src', cx: '50%', cy: '50%', r: '50%' },
-                    h('stop', { offset: '0%', stopColor: '#ffffff', stopOpacity: 0.92 }),
-                    h('stop', { offset: '45%', stopColor: trackCol, stopOpacity: 0.85 }),
-                    h('stop', { offset: '100%', stopColor: trackCol, stopOpacity: 0 })),
-                  h('linearGradient', { id: 'nk-s5-slab', x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
-                    h('stop', { offset: '0%', stopColor: shFill5[0], stopOpacity: shieldId === 'air' ? 0.16 : (shieldId === 'water' ? 0.52 : 0.92) }),
-                    h('stop', { offset: '100%', stopColor: shFill5[1], stopOpacity: shieldId === 'air' ? 0.1 : (shieldId === 'water' ? 0.68 : 0.96) })),
-                  h('linearGradient', { id: 'nk-s5-atten', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
-                    h('stop', { offset: '0%', stopColor: trackCol, stopOpacity: 0.54 }),
-                    h('stop', { offset: '48%', stopColor: trackCol, stopOpacity: Math.max(0.02, 0.34 * Math.sqrt(thruFrac)) }),
-                    h('stop', { offset: '100%', stopColor: trackCol, stopOpacity: Math.max(0.01, 0.44 * thruFrac) })),
-                  h('radialGradient', { id: 'nk-s5-stop', cx: '50%', cy: '50%', r: '50%' },
-                    h('stop', { offset: '0%', stopColor: '#fef9c3', stopOpacity: 0.95 }),
-                    h('stop', { offset: '55%', stopColor: trackCol, stopOpacity: 0.45 }),
-                    h('stop', { offset: '100%', stopColor: trackCol, stopOpacity: 0 }))),
-                // Source housing + glowing radioisotope core
-                h('circle', { cx: 42, cy: 55, r: 34, fill: 'url(#nk-s5-src)', opacity: 0.58 }),
-                h('circle', { cx: 42, cy: 55, r: 19, fill: trackCol, stroke: '#f8fafc', strokeWidth: 1.6 }),
-                h('text', { x: 42, y: 61, textAnchor: 'middle', fill: '#0b1120', fontSize: 17, fontWeight: 800, fontFamily: 'system-ui,sans-serif' }, rad.symbol),
-                // Incoming ionizing tracks (alpha dense, beta zigzag, gamma wave, neutron ballistic)
-                trackYs.map(function (ty, ti) {
-                  var stopX = (radId === 'alpha' && through === 0) ? (shieldId === 'air' ? slabX5 + Math.min(slabW5 * 0.72, 46) : slabX5 + 3)
-                    : (radId === 'beta' && through === 0) ? Math.min(slabEnd5 - 2, slabX5 + 12 + ti * 3)
-                    : slabX5;
-                  var inPath = radId === 'gamma'
-                    ? 'M64 ' + ty + ' Q74 ' + (ty - 6) + ' 84 ' + ty + ' T104 ' + ty + ' T124 ' + ty + ' T144 ' + ty + ' T164 ' + ty + ' T184 ' + ty
-                    : radId === 'beta'
-                      ? 'M64 ' + ty + ' L96 ' + (ty + (ti - 1) * 4) + ' L128 ' + (ty - (ti - 1) * 3) + ' L160 ' + (ty + 2) + ' L' + stopX + ' ' + ty
-                      : 'M64 ' + ty + ' H' + stopX;
-                  return h('g', { key: 's5-in-' + ti },
-                    h('path', { d: inPath, fill: 'none', stroke: trackCol, strokeWidth: radId === 'alpha' ? 8 : 5.5, opacity: 0.22, strokeLinecap: 'round' }),
-                    h('path', { d: inPath, fill: 'none', stroke: trackCol, strokeWidth: radId === 'alpha' ? 3.4 : 2.2, strokeDasharray: radId === 'neutron' ? '8 5' : undefined, strokeLinecap: 'round' }),
-                    (radId === 'alpha' || radId === 'beta') && through === 0
-                      ? h('circle', { cx: stopX, cy: ty, r: radId === 'alpha' ? 9 : 6, fill: 'url(#nk-s5-stop)' })
-                      : null);
-                }),
-                // Shielding slab with smooth exponential attenuation glow inside
-                h('rect', { x: slabX5, y: 12, width: slabW5, height: 86, rx: 6, fill: 'url(#nk-s5-slab)', stroke: shieldId === 'air' ? 'rgba(148,163,184,0.45)' : 'rgba(186,230,253,0.6)', strokeWidth: 1.5, strokeDasharray: shieldId === 'air' ? '4 4' : undefined }),
-                through > 0 ? h('rect', { x: slabX5 + 1.5, y: 20, width: Math.max(2, slabW5 - 3), height: 70, rx: 4, fill: 'url(#nk-s5-atten)' }) : null,
-                // Neutron elastic hydrogen scatter nodes inside hydrogenous shield
-                radId === 'neutron' && neutronHydrogenous && shieldId !== 'air' ? [0.22, 0.48, 0.74].map(function (f, ni) {
-                  var nx = slabX5 + slabW5 * f, ny = trackYs[ni];
-                  return h('g', { key: 'n-hit-' + ni },
-                    h('circle', { cx: nx, cy: ny, r: 5, fill: '#38bdf8', opacity: 0.3 }),
-                    h('circle', { cx: nx, cy: ny, r: 2.3, fill: '#e0f2fe' }));
-                }) : null,
-                // Exiting attenuated tracks toward scintillation detector
-                thruFrac > 0.005 ? trackYs.map(function (ty, ti) {
-                  var exPath = radId === 'gamma'
-                    ? 'M' + slabEnd5 + ' ' + ty + ' Q' + (slabEnd5 + 10) + ' ' + (ty - 5) + ' ' + (slabEnd5 + 20) + ' ' + ty + ' T' + (slabEnd5 + 40) + ' ' + ty + ' L408 ' + ty
-                    : 'M' + slabEnd5 + ' ' + ty + ' H408';
-                  return h('g', { key: 's5-out-' + ti },
-                    h('path', { d: exPath, fill: 'none', stroke: trackCol, strokeWidth: 3.5 + 4 * thruFrac, opacity: 0.08 + 0.24 * thruFrac, strokeLinecap: 'round' }),
-                    h('path', { d: exPath, fill: 'none', stroke: trackCol, strokeWidth: 1.3 + 2.2 * thruFrac, opacity: 0.22 + 0.78 * thruFrac, strokeDasharray: radId === 'neutron' ? '7 5' : undefined, strokeLinecap: 'round' }));
-                }) : null,
-                // Scintillation detector with glow proportional to transmission
-                h('rect', { x: 407, y: 15, width: 32, height: 80, rx: 8, fill: trackCol, opacity: 0.06 + 0.34 * thruFrac }),
-                h('rect', { x: 413, y: 20, width: 20, height: 70, rx: 5, fill: thruFrac > 0.02 ? trackCol : '#1e293b', opacity: thruFrac > 0.02 ? (0.35 + 0.65 * thruFrac) : 0.9, stroke: '#bae6fd', strokeWidth: 1.5 }),
-                h('text', { x: slabX5 + slabW5 / 2, y: 105, textAnchor: 'middle', fill: '#cbd5e1', fontSize: 10, fontWeight: 700, fontFamily: 'system-ui,sans-serif' }, shield.name + ' · ' + nkFmt(thick, 1) + ' cm')
-              ),
-              h('div', { className: 'h-4 rounded-full overflow-hidden', 'aria-hidden': 'true', style: { background: isDark ? 'rgba(148,163,184,0.15)' : 'rgba(100,116,139,0.12)' } },
-                h('div', { style: { height: '100%', width: pctClamped.toFixed(1) + '%', background: rad.colour, borderRadius: '999px', transition: 'width 160ms linear' } })),
-              h('p', { className: 'text-[0.6875rem] font-black mt-1', style: { color: ink(rad.colour) } },
-                nkFmt(through, through < 1 ? 3 : 1) + '% of the ' + rad.name.toLowerCase() + ' gets through ' + nkFmt(thick, 1) + ' cm of ' + shield.name.toLowerCase()),
-              h('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'sr-only' }, nkShieldSpeech),
-              // Neutrons are the one case where a single "% through" bar is not
-              // enough to be honest, because two different mechanisms have to
-              // both succeed. Show them side by side so the comparison between
-              // materials is visible rather than asserted in prose.
-              radId === 'neutron' ? h('div', { className: 'grid grid-cols-2 gap-2 mt-2' },
-                stat('Step 1 · fast neutrons removed per cm',
-                  nkFmt(shield.sigR, 3) + ' cm⁻¹', neutronHydrogenous ? '#34d399' : '#fbbf24'),
-                stat('Step 2 · collisions to slow one to thermal',
-                  shield.sigR < 0.001 ? '—' : nkFmt(neutronCollisions, 0) + ' on ' + shield.modName,
-                  neutronHydrogenous ? '#34d399' : '#f87171')
-              ) : null,
-              h('p', { className: 'text-[0.6875rem] mt-1 leading-relaxed', style: { color: isDark ? '#e2e8f0' : '#334155' } }, verdict));
-          })(),
+          h(NuclearShieldReadout, {
+            React: React, value: thick, upd: upd, radId: radId, rad: rad, shieldId: shieldId, shield: shield,
+            isDark: isDark, ink: ink, slider: slider, stat: stat
+          }),
           h('div', { className: 'mt-2 rounded-lg border p-2.5', style: { borderColor: rad.colour + '60', background: isDark ? 'rgba(15,23,42,0.6)' : 'rgba(255,255,255,0.9)' } },
             h('p', { className: 'text-[0.6875rem] font-black mb-1', style: { color: ink(rad.colour) } }, rad.symbol + '  ' + rad.name),
             h('p', { className: 'text-[0.6875rem] leading-relaxed', style: { color: isDark ? '#e2e8f0' : '#334155' } }, rad.what),
@@ -8729,18 +9800,18 @@
           h('div', { className: 'space-y-1' },
             SCAN_TYPES.map(function (sc) {
               var n = dsScans[sc.id] || 0;
-              return h('div', { key: sc.id, className: 'flex items-center gap-2' },
-                h('span', { className: 'text-[0.6875rem] flex-1', style: { color: isDark ? '#e2e8f0' : '#334155' } }, sc.name),
+              return h('div', { key: sc.id, className: 'flex flex-wrap items-center gap-2 min-w-0' },
+                h('span', { className: 'text-[0.6875rem] flex-1 min-w-0', style: { color: isDark ? '#e2e8f0' : '#334155' } }, sc.name),
                 h('span', { className: 'text-[0.6875rem] font-mono w-16 text-right', style: { color: isDark ? '#94a3b8' : '#475569' } }, sc.v + ' mSv'),
                 h('button', { type: 'button', 'aria-label': t('stem.nuclearlab.aria_one_fewer_scan', 'One fewer {scan}').replace('{scan}', sc.name),
                   onClick: function () { var nx = Object.assign({}, dsScans); nx[sc.id] = Math.max(0, n - 1); upd({ dsScans: nx, doseEstimated: true }); },
                   className: 'min-h-11 w-11 rounded-lg text-[0.6875rem] font-black',
-                  style: { background: isDark ? 'rgba(148,163,184,0.12)' : 'rgba(255,255,255,0.9)', color: isDark ? '#e2e8f0' : '#334155', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.28)') } }, '−'),
+                  style: { width: 44, height: 44, minWidth: 44, minHeight: 44, background: isDark ? 'rgba(148,163,184,0.12)' : 'rgba(255,255,255,0.9)', color: isDark ? '#e2e8f0' : '#334155', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.28)') } }, '−'),
                 h('span', { className: 'text-[0.6875rem] font-black w-6 text-center', style: { color: ink('#22d3ee') } }, n),
                 h('button', { type: 'button', 'aria-label': t('stem.nuclearlab.aria_one_more_scan', 'One more {scan}').replace('{scan}', sc.name),
                   onClick: function () { var nx = Object.assign({}, dsScans); nx[sc.id] = n + 1; upd({ dsScans: nx, doseEstimated: true }); },
                   className: 'min-h-11 w-11 rounded-lg text-[0.6875rem] font-black',
-                  style: { background: isDark ? 'rgba(148,163,184,0.12)' : 'rgba(255,255,255,0.9)', color: isDark ? '#e2e8f0' : '#334155', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.28)') } }, '+'));
+                  style: { width: 44, height: 44, minWidth: 44, minHeight: 44, background: isDark ? 'rgba(148,163,184,0.12)' : 'rgba(255,255,255,0.9)', color: isDark ? '#e2e8f0' : '#334155', border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.28)') } }, '+'));
             })
           ),
           h('div', { className: 'mt-2 rounded-lg border p-2.5', style: { borderColor: 'rgba(34,211,238,0.5)', background: isDark ? 'rgba(15,23,42,0.6)' : 'rgba(236,254,255,0.9)' } },
@@ -9559,7 +10630,7 @@
             'A modern reactor, run properly. The two accident conditions are here as engineering case studies — the point is to watch the physics do it, not to score a disaster.'),
 
           h('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-2' },
-            h('div', { className: 'nk-rx-core-view relative rounded-xl overflow-hidden border' + ((rxViewerStatus === 'failed' || (!rxViewerStatus && RX_MISSING === 'host')) ? ' nk-rx-core-unavailable' : ''), style: { borderColor: 'rgba(52,211,153,0.4)', height: '260px', background: isDark ? '#0b1220' : '#dfe6ef' } },
+            h('div', { className: 'nk-rx-core-view relative rounded-xl overflow-hidden border' + ((rxViewerStatus === 'failed' || (!rxViewerStatus && RX_MISSING === 'host')) ? ' nk-rx-core-unavailable' : ''), style: { borderColor: 'rgba(52,211,153,0.4)', height: 'clamp(290px,28vw,352px)', background: isDark ? '#0b1220' : '#dfe6ef' } },
               h('div', {
                 ref: rxAttach,
                 role: 'img',
@@ -9576,20 +10647,60 @@
                         ? 'The 3D core could not start here, usually because WebGL is blocked. The control panel beside it still works in full.'
                         : 'Preparing the 3D core…')))
               ) : null),
-            h('div', { className: 'rounded-xl overflow-hidden border', style: { borderColor: 'rgba(52,211,153,0.4)', height: '260px' } },
+            h('div', { className: 'rounded-xl overflow-hidden border', style: { borderColor: 'rgba(52,211,153,0.4)', height: 'clamp(290px,28vw,352px)' } },
               h('canvas', { ref: rxCanvasRef, role: 'img',
                 'data-a11y-static': 'true',
                 'aria-describedby': 'rx-live-readings rx-objective-progress',
                 'aria-label': t('stem.nuclearlab.reactor_control_panel_showing_a_power_trace','Reactor control panel showing a power trace, fuel temperature, net reactivity in pcm and xenon level. Use the controls below; every reading is also given as text under the panel.'),
-                style: { width: '100%', height: '100%', display: 'block' } }))
+                style: { width: '100%', height: '100%', display: 'block' } }),
+              h('svg', {
+                ref: rxTraceRef, 'data-nk-rx-trace': 'true', role: 'img', viewBox: '0 0 320 230',
+                'aria-label': t('stem.nuclearlab.live_reactor_readings','Live reactor readings'),
+                'aria-describedby': 'rx-live-readings rx-objective-progress',
+                style: { width: '100%', height: '100%', display: 'none', background: isContrast ? '#000000' : '#0b1120' }
+              },
+                h('text', { x: 9, y: 22, fill: '#ffffff', fontWeight: 700, fontSize: 16 }, rxPowerLabel),
+                h('text', { x: 310, y: 22, textAnchor: 'end', fill: '#ffffff', fontWeight: 800, fontSize: 17, 'data-rx-trace-value': 'true' }),
+                h('text', { x: 160, y: 40, textAnchor: 'middle', fill: isContrast ? '#ffff00' : '#fbbf24', fontWeight: 700, fontSize: 14, 'data-rx-trace-status': 'true' }),
+                [0, 50, 100, 150, 200].map(function (v) {
+                  var y = 208 - v * 0.78;
+                  return h('g', { key: v },
+                    h('text', { x: 46, y: y + 5, textAnchor: 'end', fill: '#e2e8f0', fontSize: 14, fontWeight: 600 }, v + '%'),
+                    h('line', { x1: 54, x2: 309, y1: y, y2: y, stroke: v === 100 ? '#94a3b8' : '#475569', strokeDasharray: v === 100 ? '6 3' : undefined }));
+                }),
+                h('polyline', { fill: 'none', stroke: isContrast ? '#ffff00' : '#34d399', strokeWidth: 3, strokeLinejoin: 'round' }),
+                h('circle', { r: 5, fill: isContrast ? '#ffff00' : '#34d399', stroke: '#0b1120', strokeWidth: 1.5 })))
           ),
+
+          rxViewerStatus === 'ready' ? h('div', {
+            role:'group','data-nk-rx-camera':true,
+            'aria-label':t('stem.nuclearlab.core_view_controls','Core view controls'),
+            style:{display:'flex',gap:6,alignItems:'center',flexWrap:'wrap',margin:'9px 0'}
+          }, [
+            ['↶',t('stem.common.study_left','Turn left'),function(){ RX_VIEWER.nudge(-.3,0); }],
+            ['↷',t('stem.common.study_right','Turn right'),function(){ RX_VIEWER.nudge(.3,0); }],
+            ['▲',t('stem.common.study_up','Tilt up'),function(){ RX_VIEWER.nudge(0,.2); }],
+            ['▼',t('stem.common.study_down','Tilt down'),function(){ RX_VIEWER.nudge(0,-.2); }],
+            ['−',t('stem.common.study_minus','Zoom out'),function(){ RX_VIEWER.zoom(.65); }],
+            ['+',t('stem.common.study_plus','Zoom in'),function(){ RX_VIEWER.zoom(-.65); }],
+            [null,t('stem.common.study_reset','Reset view'),function(){ RX_VIEWER.reset(); }],
+            [null,t('stem.nuclearlab.core_cutaway','Cutaway'),function(){ upd({rxSectioned:d.rxSectioned===false}); },d.rxSectioned!==false]
+          ].map(function (item) {
+            return h('button',{key:item[1],type:'button','aria-label':item[1],title:item[1],
+              'aria-pressed':item[3],onClick:item[2],style:{
+                color:item[3]?'var(--ns-on)':'var(--ns-ink)',background:item[3]?'var(--ns-accent)':'var(--ns-panel)',
+                minWidth:44,minHeight:44,padding:'6px 10px',border:'1px solid var(--ns-line)',borderRadius:9,
+                fontSize:item[0]?17:13,fontWeight:750
+              }
+            },item[0] || item[1]);
+          })) : null,
 
           h('dl', {
             id: 'rx-live-readings', ref: rxTelemetryRef,
             'aria-label': t('stem.nuclearlab.live_reactor_readings','Live reactor readings'), 'aria-live': 'off',
             className: 'nk-rx-telemetry mt-2 grid grid-cols-2 sm:grid-cols-5 gap-2'
           }, [
-            ['rx-live-power', 'Power', nkFmt(rxRead.power, rxRead.power < 10 ? 1 : 0) + '%', 'power'],
+            ['rx-live-power', rxPowerLabel, nkFmt(rxRead.power, rxRead.power < 10 ? 1 : 0) + '%', 'power'],
             ['rx-live-temperature', 'Fuel temperature', nkFmt(rxRead.t, 0) + ' °C', 'temperature'],
             ['rx-live-reactivity', 'Net reactivity', (rxReadRhoPcm >= 0 ? '+' : '') + nkFmt(rxReadRhoPcm, 0) + ' pcm', 'reactivity'],
             ['rx-live-xenon', 'Xenon level', nkFmt(rxRead.xe, 2) + '×', 'xenon'],
@@ -9812,6 +10923,8 @@
               h('p', { className: 'text-[0.6875rem] font-black mb-1', style: { color: ink(p.color) } }, p.label),
               h('p', { className: 'text-[0.6875rem] leading-relaxed', style: { color: isDark ? '#e2e8f0' : '#334155' } }, p.desc)) : null;
           })(),
+
+          h(NuclearXenonPitCanvas, { React: React, isDark: isDark, isContrast: isContrast }),
 
           h('p', { className: 'text-[0.625rem] mt-2 leading-relaxed', style: { color: isDark ? '#94a3b8' : '#475569' } },
             'One-group point kinetics with the prompt-jump approximation: β = 0.0065, Λ = 10⁻⁴ s, λ = 0.0767 /s. Decay heat uses the Wigner-Way approximation. Temperature, void and xenon feedbacks are order-of-magnitude realistic for teaching, not a licensing model.')

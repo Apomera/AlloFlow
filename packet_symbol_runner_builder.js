@@ -137,37 +137,37 @@
     },
     {
       id: 'math_mult_2_5_10',
-      title: 'Times 2, 5 and 10 (5 x 4, 10 x 6)',
+      title: 'Times 2, 5 and 10 (5 \u00d7 4, 10 \u00d7 6)',
       category: 'number',
       items: [
-        { word: '2 x 3', answer: '6', category: 'number' },
-        { word: '2 x 4', answer: '8', category: 'number' },
-        { word: '2 x 6', answer: '12', category: 'number' },
-        { word: '2 x 7', answer: '14', category: 'number' },
-        { word: '2 x 8', answer: '16', category: 'number' },
-        { word: '2 x 9', answer: '18', category: 'number' },
-        { word: '5 x 3', answer: '15', category: 'number' },
-        { word: '5 x 4', answer: '20', category: 'number' },
-        { word: '5 x 6', answer: '30', category: 'number' },
-        { word: '5 x 7', answer: '35', category: 'number' },
-        { word: '10 x 4', answer: '40', category: 'number' },
-        { word: '10 x 8', answer: '80', category: 'number' },
+        { word: '2 \u00d7 3', answer: '6', category: 'number' },
+        { word: '2 \u00d7 4', answer: '8', category: 'number' },
+        { word: '2 \u00d7 6', answer: '12', category: 'number' },
+        { word: '2 \u00d7 7', answer: '14', category: 'number' },
+        { word: '2 \u00d7 8', answer: '16', category: 'number' },
+        { word: '2 \u00d7 9', answer: '18', category: 'number' },
+        { word: '5 \u00d7 3', answer: '15', category: 'number' },
+        { word: '5 \u00d7 4', answer: '20', category: 'number' },
+        { word: '5 \u00d7 6', answer: '30', category: 'number' },
+        { word: '5 \u00d7 7', answer: '35', category: 'number' },
+        { word: '10 \u00d7 4', answer: '40', category: 'number' },
+        { word: '10 \u00d7 8', answer: '80', category: 'number' },
       ],
     },
     {
       id: 'math_squares',
-      title: 'Square facts (2 x 2 to 10 x 10)',
+      title: 'Square facts (2 \u00d7 2 to 10 \u00d7 10)',
       category: 'number',
       items: [
-        { word: '2 x 2', answer: '4', category: 'number' },
-        { word: '3 x 3', answer: '9', category: 'number' },
-        { word: '4 x 4', answer: '16', category: 'number' },
-        { word: '5 x 5', answer: '25', category: 'number' },
-        { word: '6 x 6', answer: '36', category: 'number' },
-        { word: '7 x 7', answer: '49', category: 'number' },
-        { word: '8 x 8', answer: '64', category: 'number' },
-        { word: '9 x 9', answer: '81', category: 'number' },
-        { word: '10 x 10', answer: '100', category: 'number' },
+        { word: '2 \u00d7 2', answer: '4', category: 'number' },
+        { word: '3 \u00d7 3', answer: '9', category: 'number' },
+        { word: '4 \u00d7 4', answer: '16', category: 'number' },
+        { word: '5 \u00d7 5', answer: '25', category: 'number' },
+        { word: '6 \u00d7 6', answer: '36', category: 'number' },
+        { word: '7 \u00d7 7', answer: '49', category: 'number' },
+        { word: '8 \u00d7 8', answer: '64', category: 'number' },
+        { word: '9 \u00d7 9', answer: '81', category: 'number' },
+        { word: '10 \u00d7 10', answer: '100', category: 'number' },
       ],
     },
     {
@@ -353,7 +353,8 @@
     var answer = text(obj.answer != null ? obj.answer : display).replace(/\s+/g, ' ').trim().toLowerCase();
     if (!display || !answer || display.length > 24 || answer.length > 24) return null;
     var dots = Number(obj.dots);
-    var cat = text(obj.category).trim() || (obj.stroopInk ? 'color_stroop' : (/^[0-9]+$/.test(answer) ? 'number' : 'letter'));
+    var isNumericAns = isNumericToken(answer);
+    var cat = text(obj.category).trim() || (obj.stroopInk ? 'color_stroop' : (isNumericAns ? 'number' : 'letter'));
     var out = {
       word: display,
       answer: answer,
@@ -378,21 +379,44 @@
 
   var CUSTOM_OK = (function () { try { return new RegExp("^[\\p{L}\\p{N}](?:[\\p{L}\\p{M}\\p{N}'\u2019-]*[\\p{L}\\p{M}\\p{N}])?$", 'u'); } catch (_) { return /^[A-Za-z0-9](?:[A-Za-z0-9'-]*[A-Za-z0-9])?$/; } })();
   var CUSTOM_PROMPT_OK = (function () {
-    try { return new RegExp("^[\\p{L}\\p{M}\\p{N}\\s+\\-\u2212\u2013\u00d7*/\u00f7?=()'\u2019_.,]{1,24}$", 'u'); }
-    catch (_) { return /^[A-Za-z0-9\s+\-\u2212\u2013\u00d7*/\u00f7?=()'_\.,]{1,24}$/; }
+    try { return new RegExp("^[\\p{L}\\p{M}\\p{N}\\s+\\-\u2212\u2013\u00d7*/\u00f7?=()'\u2019_.,^\u00b2\u00b3\u221a%<>\u2264\u2265:]{1,24}$", 'u'); }
+    catch (_) { return /^[A-Za-z0-9\s+\-\u2212\u2013\u00d7*/\u00f7?=()'_\.,^\u00b2\u00b3\u221a%<>\u2264\u2265:]{1,24}$/; }
   })();
   var HAS_ALNUM = (function () {
     try { return new RegExp('[\\p{L}\\p{N}]', 'u'); } catch (_) { return /[A-Za-z0-9]/; }
   })();
 
+  function hasHtmlTagPattern(s) {
+    return /<[a-z\/!?]/i.test(text(s));
+  }
+
+  function isNumericToken(tok) {
+    var s = text(tok).trim();
+    if (!s || hasHtmlTagPattern(s)) return false;
+    return /^[-−]?\d+(?:\.\d+)?%?$/.test(s)
+      || /^[-−]?\d+\/[1-9]\d*$/.test(s)
+      || /^[a-z]\s*(?:=|<=|>=|<|>|\u2264|\u2265)\s*[-−]?\d+(?:\.\d+)?(?:\/[1-9]\d*)?%?$/i.test(s);
+  }
+
   function cleanCustomAnswer(raw) {
     var s = text(raw).replace(/^\uFEFF/, '').replace(/\s+/g, ' ').trim();
     try { s = s.normalize('NFC'); } catch (_) {}
-    if (!s || s.length > 24) return '';
-    if (CUSTOM_OK.test(s) || /^-?\d+(?:\.\d+)?$/.test(s) || /^\d+\/\d+$/.test(s)) return s;
+    if (!s || s.length > 24 || hasHtmlTagPattern(s)) return '';
+    if (CUSTOM_OK.test(s) || isNumericToken(s)) return s;
     var stripped = s.replace(/^["'\u201c\u201d\u2018\u2019(\[{]+|["'\u201c\u201d\u2018\u2019)\]}.,!?:;]+$/g, '');
-    if (stripped && (CUSTOM_OK.test(stripped) || /^-?\d+(?:\.\d+)?$/.test(stripped) || /^\d+\/\d+$/.test(stripped))) return stripped;
+    if (stripped && !hasHtmlTagPattern(stripped) && (CUSTOM_OK.test(stripped) || isNumericToken(stripped))) return stripped;
     return '';
+  }
+
+  function splitPreservingFractions(str) {
+    var out = [];
+    String(str || '').split(/\s+/).forEach(function (part) {
+      if (!part) return;
+      // Preserve numeric fractions like 1/2, 3/4, -2/5 instead of splitting on '/'.
+      if (/^[-−]?\d+\/[1-9]\d*$/.test(part)) { out.push(part); return; }
+      part.split('/').forEach(function (sub) { if (sub) out.push(sub); });
+    });
+    return out;
   }
 
   function parseItems(input) {
@@ -428,32 +452,33 @@
       try { s = s.normalize('NFC'); } catch (_) {}
       if (!s) continue;
       if (s.indexOf('|') >= 0) {
+        if (hasHtmlTagPattern(s)) continue;
         var pipeParts = s.split('|');
         if (pipeParts.length === 2) {
           var promptPart = pipeParts[0].replace(/\s+/g, ' ').trim();
           var ansPart = cleanCustomAnswer(pipeParts[1]);
-          if (promptPart && ansPart && promptPart.length <= 24 && CUSTOM_PROMPT_OK.test(promptPart) && HAS_ALNUM.test(promptPart)) {
-            var pCat = /^-?\d+(?:\.\d+)?$/.test(ansPart) ? 'number' : (Array.from(ansPart).length > 1 ? 'word' : 'letter');
+          if (promptPart && ansPart && promptPart.length <= 24 && !hasHtmlTagPattern(promptPart) && CUSTOM_PROMPT_OK.test(promptPart) && HAS_ALNUM.test(promptPart)) {
+            var pCat = isNumericToken(ansPart) ? 'number' : (Array.from(ansPart).length > 1 ? 'word' : 'letter');
             pushNorm(normalizeItem({ word: promptPart, answer: ansPart, category: pCat }));
             continue;
           }
         }
-        // Multiple pipes or malformed pair: fall back to token-by-token split.
+        // Multiple pipes or malformed pair: fall back to token-by-token split while keeping numeric fractions intact.
         pipeParts.forEach(function (part) {
-          part.split(/[\s/]+/).forEach(function (tok) {
+          splitPreservingFractions(part).forEach(function (tok) {
             var cleanTok = cleanCustomAnswer(tok);
             if (!cleanTok) return;
-            var tCat = /^-?\d+(?:\.\d+)?$/.test(cleanTok) ? 'number' : (Array.from(cleanTok).length > 1 ? 'word' : 'letter');
+            var tCat = isNumericToken(cleanTok) ? 'number' : (Array.from(cleanTok).length > 1 ? 'word' : 'letter');
             pushNorm(normalizeItem({ word: cleanTok, answer: cleanTok, category: tCat }));
           });
         });
         continue;
       }
-      var tokens = s.split(/[\s/]+/);
+      var tokens = splitPreservingFractions(s);
       for (var ti = 0; ti < tokens.length && out.length < 40; ti++) {
         var tokClean = cleanCustomAnswer(tokens[ti]);
         if (!tokClean) continue;
-        var cat = /^-?\d+(?:\.\d+)?$/.test(tokClean) ? 'number' : (Array.from(tokClean).length > 1 ? 'word' : 'letter');
+        var cat = isNumericToken(tokClean) ? 'number' : (Array.from(tokClean).length > 1 ? 'word' : 'letter');
         pushNorm(normalizeItem({ word: tokClean, answer: tokClean, category: cat }));
       }
     }
@@ -994,9 +1019,14 @@
 
   var SYMBOL_ANSWERS = {
     soundAnswerMatches: function (given, answer) {
-      var a = String(answer == null ? '' : answer).replace(/\s+/g, ' ').trim().toLowerCase();
-      var g = String(given == null ? '' : given).replace(/\s+/g, ' ').trim().toLowerCase();
-      return g !== '' && g === a;
+      var a = String(answer == null ? '' : answer).replace(/\u2212/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+      var g = String(given == null ? '' : given).replace(/\u2212/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!g) return false;
+      if (g === a) return true;
+      if (/[=<>≤≥]/.test(a)) {
+        return g.replace(/\s+/g, '') === a.replace(/\s+/g, '');
+      }
+      return false;
     },
   };
 
@@ -1058,7 +1088,7 @@
       teacherCode: isCheck ? (code || null) : undefined,
       labels: labels,
       attributions: attributions.length ? attributions : undefined,
-      extraCss: [viewModeCss(resolvedViewMode), typeof o.extraCss === 'string' ? o.extraCss : ''].filter(Boolean).join('\n'),
+      extraCss: [viewModeCss(resolvedViewMode), '@media print{button,[data-tools-open],.tools-bar,.actions{display:none!important}body{background:#fff!important;color:#000!important}}', typeof o.extraCss === 'string' ? o.extraCss : ''].filter(Boolean).join('\n'),
     };
     var cleanGlossary = null;
     if (!isCheck && o.bilingualGlossary && typeof o.bilingualGlossary === 'object' && !Array.isArray(o.bilingualGlossary)) {

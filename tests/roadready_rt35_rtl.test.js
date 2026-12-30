@@ -64,7 +64,7 @@ const render = (view, extra, dir, t) => renderTool('roadReady', { roadReady: Obj
 const dom = (html) => { const host = document.createElement('div'); host.innerHTML = html; return host; };
 // A view whose root is a module component (the drills) gets one dir="rtl" wrapper with display: contents.
 const page = (host) => { const r = host.firstElementChild; return (r && r.getAttribute('dir') === 'rtl' && /display:\s*contents/.test(r.getAttribute('style') || '')) ? r : host; };
-const styleOf = (el) => { const o = {}; (el.getAttribute('style') || '').split(';').forEach((d) => { const i = d.indexOf(':'); if (i > 0) o[d.slice(0, i).trim()] = d.slice(i + 1).trim(); }); return o; };
+const styleOf = (el) => { const o = {}; (el.getAttribute('style') || '').split(';').forEach((d) => { const i = d.indexOf(':'); if (i > 0) o[d.slice(0, i).trim()] = d.slice(i + 1).trim(); }); return o; }; // allow-raw-slice: CSS declaration guarded by i > 0
 const physical = (el) => !!(el.closest('[dir="ltr"]') || el.closest('svg'));
 const SIDES = ['margin-left', 'padding-left', 'border-left', 'border-left-color', 'border-left-width', 'border-left-style'];
 

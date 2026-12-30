@@ -1877,6 +1877,29 @@
     '  v_cloudProfile = vec3(mod(max(0.0, floor(a_cloud) - 1.0), 4.0), cos(rotation), sin(rotation));',
     '}'
   ].join('\n');
+  function ensureUniverseFlightA11yCss(doc) {
+    var d = doc || (global && global.document) || (typeof document !== 'undefined' ? document : null);
+    if (!d || !d.head || typeof d.getElementById !== 'function' || d.getElementById('allo-universe-flight-w24-a11y-css')) return;
+    var st = d.createElement('style');
+    st.id = 'allo-universe-flight-w24-a11y-css';
+    st.textContent = [
+      '[data-universe-tool] .uf-stage > canvas:focus-visible, canvas[data-universe-flight-canvas]:focus-visible, [data-universe-tool] :is(.uf-scene-top,.uf-scene-bottom,.uf-landmark-browser,.uf-lens-controls,.uf-target-finder,.uf-flight-controls-toggle,.uf-fullscreen,.uf-overlay-toggle,.uf-fs-play,.uf-return-view,[data-universe-flight-hud]) :is(button,input,select,textarea,summary,a[href],[tabindex]:not([tabindex="-1"])):focus-visible, [data-universe-tool] :is(.uf-landmark-pick,.uf-flight-controls-toggle,.uf-fullscreen,.uf-overlay-toggle,.uf-fs-play,.uf-return-view):focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) {',
+      '  [data-universe-tool] .uf-stage, [data-universe-tool] .uf-stage *, [data-universe-flight-hud], [data-universe-flight-hud] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
+      '}',
+      '@media (forced-colors: active) {',
+      '  [data-universe-tool] .uf-stage > canvas, canvas[data-universe-flight-canvas] { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  [data-universe-tool] :is(.uf-scene-top,.uf-scene-bottom,.uf-landmark-browser,.uf-lens-controls,.uf-target-marker,.uf-target-finder,.uf-target-bearing,[data-universe-flight-hud]) { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText !important; box-shadow: none !important; }',
+      '  [data-universe-tool] .uf-stage :is(button,summary,a[href]), [data-universe-flight-hud] :is(button,summary,a[href]) { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  [data-universe-tool] .uf-stage :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea), [data-universe-flight-hud] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  [data-universe-tool] .uf-stage :is(button:disabled,input:disabled,select:disabled,[aria-disabled="true"]) { border-color: GrayText !important; color: GrayText !important; }',
+      '  [data-universe-tool] .uf-stage :is(button[aria-pressed="true"],[aria-selected="true"],[aria-current="true"]) { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; }',
+      '  [data-universe-tool] .uf-stage > canvas:focus-visible, [data-universe-tool] .uf-stage :focus-visible, canvas[data-universe-flight-canvas]:focus-visible, [data-universe-flight-hud] :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '}'
+    ].join('\n');
+    d.head.appendChild(st);
+  }
+  ensureUniverseFlightA11yCss();
   var FRAGMENT = [
     'precision mediump float;',
     'uniform sampler2D u_cloudTexture; uniform mediump float u_stellarQuad,u_cloudQuad;',

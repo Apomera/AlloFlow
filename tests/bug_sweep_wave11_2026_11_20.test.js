@@ -240,13 +240,14 @@ describe('Wave 11 bug sweep (2026-11-20) — Pass 3: STEM Lab Live Runtime & Inv
     expect(sandbox.voxelizeShape('cone', 1, 1, 3).length).toBe(3);
     expect(sandbox.voxelizeShape('cylinder', 1, 3, 2).length).toBeGreaterThan(0);
 
-    expect(code).toContain("var camSig = mdl.rotX + ',' + mdl.rotY + ',' + mdl.scale + ',' + mdl.gl + ',' + mdl.gw + ',' + mdl.gh;");
+    expect(code).toContain("var camSig = [mdl.rotX, mdl.rotY, mdl.scale, mdl.gl, mdl.gw, mdl.gh, mdl.rulers, mdl.showAnalytic, mdl.shape, mdl.dh].join(',');");
     expect(code).toContain('var voxels = voxelizeShape(solid, dims.l, dims.w, dims.h);');
     expect(code).toContain("shape: isSlider ? solid : 'prism'");
     expect(code).toContain("if (mode === 'slider') newSliderChallenge();");
     expect(code).toContain('dispSolvedKeys');
-    expect(code).toContain('return (a.x + a.y) - (b.x + b.y) || (a.z - b.z);');
-    expect(code).toContain('[px, py + cubeSize * 2 * sinA]');
+    // ad0d7b53b8 (steam) replaced isometric corner sort/cubeSize projection with depth-sorted 3D faces.
+    expect(code).toContain('.sort(function(a, b) { return a.d - b.d; })');
+    expect(code).toContain('cells.sort(function(a,b) { return (a.x+a.y+a.z) - (b.x+b.y+b.z); });');
     expect(code).toContain('window._volumeNetRaf');
   });
 

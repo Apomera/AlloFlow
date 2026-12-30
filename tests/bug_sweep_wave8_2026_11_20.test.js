@@ -281,6 +281,7 @@ describe('Bug Sweep Wave 8 (2026-11-20) — 57 Fixes Regression Suite', () => {
       const buildPromptSrc = extractBlock(src, 'function csBuildPrompt(');
       const harness = new Function(
         'CS_TONES', 'CS_FAMILY_TARGET_GRADE', 'csParseGrid', '_csFenceUntrusted',
+        src.slice(src.indexOf('const CS_CONFERENCE_FIELDS ='), src.indexOf('function csEvidenceDay(')) +
         scrubSrc + '\n' + sanSrc + '\n' + transPromptSrc + '\n' + buildPromptSrc +
         '\nreturn { csBuildTranslateBatchPrompt, csBuildPrompt };'
       )(['warm'], 7, () => [{ codename: '555-123-4567', strengths: 'Reads well', growth: 'Details', habits: 'Kind' }], (t, v) => `<${t}>${v}</${t}>`);
@@ -294,14 +295,14 @@ describe('Bug Sweep Wave 8 (2026-11-20) — 57 Fixes Regression Suite', () => {
       expect(trPrompt).not.toContain('555-123-4567');
       expect(trPrompt).not.toContain('test@school.edu');
 
-      // #22 codename injected ONLY in family-reply and family-update (which render codenamePicker), never in report-card / recommendation
+      // #22 Only an individual family reply can inject a learner codename.
       const rcPrompt = harness.csBuildPrompt('report-card', { codename: 'BlueJay', grid: '' }, { tone: 'warm' });
       expect(rcPrompt).not.toContain('BlueJay');
       expect(rcPrompt).not.toContain('555-123-4567');
       const recPrompt = harness.csBuildPrompt('recommendation', { codename: 'BlueJay', context: 'Teacher' }, { tone: 'warm' });
       expect(recPrompt).not.toContain('BlueJay');
       const famUpPrompt = harness.csBuildPrompt('family-update', { codename: 'BlueJay', learned: 'Fractions' }, { tone: 'warm' });
-      expect(famUpPrompt).toContain('BlueJay');
+      expect(famUpPrompt).not.toContain('BlueJay');
       const replyPrompt = harness.csBuildPrompt('family-reply', { codename: 'BlueJay', message: 'Hi', notes: 'Thanks' }, { tone: 'warm' });
       expect(replyPrompt).toContain('BlueJay');
 

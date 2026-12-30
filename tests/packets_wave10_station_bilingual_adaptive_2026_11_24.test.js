@@ -464,7 +464,7 @@ describe('Wave 1B — Shared-Device Station Kiosk Mode & Multi-Student Encrypted
     if (doc.readyState === 'loading') {
       await new Promise((resolve) => doc.addEventListener('DOMContentLoaded', resolve, { once: true }));
     }
-    expect(doc.querySelector('details.proof').textContent).toContain('eleven files');
+    expect(doc.querySelector('details.proof').textContent).toContain('twelve files');
     expect(doc.querySelectorAll('script:not([src])')).toHaveLength(0);
     expect(doc.querySelectorAll('[style]')).toHaveLength(0);
     const chk = doc.getElementById('seal-station-mode');

@@ -284,7 +284,7 @@ describe('inspection feedback matches the actual keyboard outcome', () => {
     f.announce.mockClear();
     await act(async () => { hidden.focus(); hidden.click(); });
     expect(f.state.procedureFeedback.tone).toBe('caution');
-    expect(f.state.procedureFeedback.message).toMatch(/occluded|not yet exposed/);
+    expect(f.state.procedureFeedback.message).toMatch(/hidden in this view|not yet exposed/);
     expect(f.announce.mock.calls.some(([message]) => message.startsWith('Inspected '))).toBe(false);
     expect(learnerWork(f.state)).toEqual(before);
     expect(f.awardXP).not.toHaveBeenCalled();

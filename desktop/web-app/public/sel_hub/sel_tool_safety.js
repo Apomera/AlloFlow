@@ -2390,8 +2390,15 @@ window.SelHub = window.SelHub || {
                     var url = URL.createObjectURL(blob);
                     var a = document.createElement('a');
                     a.href = url; a.download = 'CONFIDENTIAL_My_Safety_Plan.txt';
-                    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                    setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                    var okD = false;
+                    try {
+                      document.body.appendChild(a);
+                      a.click();
+                      okD = true;
+                    } finally {
+                      if (a.parentNode) a.parentNode.removeChild(a);
+                      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+                    }
                     addToast('\uD83D\uDCBE Safety Plan downloaded!', 'success');
                   } catch(e) {
                     // Fallback: copy to clipboard
@@ -2599,7 +2606,7 @@ window.SelHub = window.SelHub || {
               var okFn = function() { toast('Safety plan summary copied to clipboard', 'success'); ann('Safety plan summary copied to clipboard.'); };
               var errFn = function() { toast('Copy failed — try Download .txt', 'warning'); };
               if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
-            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var execCopy = function() { var prevFocus = document.activeElement, ta = null; try { ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); return !!document.execCommand('copy'); } catch (_) { return false; } finally { if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} } if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} } } };
             var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
             if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
             try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}

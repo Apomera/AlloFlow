@@ -67,7 +67,7 @@ describe('Aquaculture learning workspace behavior', () => {
       await Promise.resolve();
     });
 
-    expect(host.textContent).toContain('Interpret temperature, salinity, pH, oxygen, and water-quality readings.');
+    expect(host.textContent).toContain('Temperature, salt, oxygen and acid: what do the readings tell a farmer?');
     const waterResult = findButton(host, 'Water Quality');
     expect(waterResult).toBeTruthy();
 
@@ -199,7 +199,7 @@ describe('Aquaculture learning workspace behavior', () => {
   });
 
   it('separates lesson completion from visits and persists the learner decision', async () => {
-    const waterButton = findButton(host, 'Water quality');
+    const waterButton = Array.from(host.querySelectorAll('button')).find((button) => /^\W*Water Quality$/.test(button.textContent.trim()));
     expect(waterButton).toBeTruthy();
 
     await act(async () => {
@@ -232,7 +232,7 @@ describe('Aquaculture learning workspace behavior', () => {
     const choices = host.querySelectorAll('.aq-scenario-choice');
     expect(choices).toHaveLength(3);
     await act(async () => {
-      choices[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      [...choices].find((item) => item.textContent.includes('Probe three depths')).dispatchEvent(new MouseEvent('click', { bubbles: true }));
       await Promise.resolve();
     });
 

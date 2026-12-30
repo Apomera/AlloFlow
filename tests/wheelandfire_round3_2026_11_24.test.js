@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const FILE = process.env.WHEELANDFIRE_FILE || 'stem_lab/stem_tool_wheelandfire.js';
@@ -193,10 +194,10 @@ describe('layout fixes', () => {
     expect(src).toContain('.wf-kiln-columns>.wf-col-glaze{grid-column:1;grid-row:2;align-self:start}');
     expect(src).toContain('.wf-kiln-columns>.wf-col-heat{grid-column:2;grid-row:1 / span 2}');
     const html = renderTool('wheelAndFire', { wheelAndFire: { view: 'kiln', vessel: pure().makeVessel('stoneware', 'bowl') } });
-    const grid = html.slice(html.indexOf('wf-kiln-columns'));
+    const grid = html.slice(indexOfOrThrow(html, 'wf-kiln-columns'));
     const dry = grid.indexOf('1. Controlled drying');
     const heat = grid.indexOf('2. Heatwork');
-    const glaze = grid.indexOf('3. Glaze application');
+    const glaze = indexOfOrThrow(grid, '3. Glaze application');
     expect(dry).toBeGreaterThan(0);
     expect(heat).toBeGreaterThan(dry);
     expect(glaze).toBeGreaterThan(heat);

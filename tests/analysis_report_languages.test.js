@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -407,8 +408,8 @@ describe('analysis report languages preserve the selected source', () => {
 
   it("names languages by their own name and the app language's name, and keeps the saved English keys", async () => {
     const extras = readFileSync(resolve(process.cwd(), 'module_scope_extras_source.jsx'), 'utf8');
-    const from = extras.indexOf('const getSpeechLangCode = ');
-    const getSpeechLangCode = new Function(extras.slice(from, extras.indexOf('const languageToTTSCode', from)) + '\nreturn getSpeechLangCode;')();
+    const from = indexOfOrThrow(extras, 'const getSpeechLangCode = ');
+    const getSpeechLangCode = new Function(extras.slice(from, indexOfOrThrow(extras, 'const languageToTTSCode', { from })) + '\nreturn getSpeechLangCode;')();
     const before = { extras: window.AlloModules.ModuleScopeExtras, pipeline: window.AlloModules.TextPipelineHelpers, flag: window.AlloModules.TextPipelineHelpersModule };
     try {
       window.AlloModules.ModuleScopeExtras = { getSpeechLangCode };

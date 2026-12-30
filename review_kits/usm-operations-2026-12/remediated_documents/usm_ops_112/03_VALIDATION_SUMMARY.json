@@ -1,0 +1,56 @@
+{
+  "id": "usm_ops_112",
+  "title": "Prior Approval Form (Transfer Credit Approval)",
+  "shortTitle": "Prior Approval Form",
+  "office": "USM Office of Registration & Scheduling Services",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/registration-scheduling-services/wp-content/uploads/sites/358/2022/07/Prior-Approval-Form-1.pdf",
+  "generatedAt": "2026-12-26T16:36:05.200Z",
+  "baseline": {
+    "bytes": 222993,
+    "compliant": false,
+    "failedRules": 10,
+    "failedChecks": 121,
+    "passedRules": 1717,
+    "passedChecks": 8576
+  },
+  "remediated": {
+    "htmlBytes": 23032,
+    "pdfBytes": 381011,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 33314,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 27,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 28,
+      "violationIds": [],
+      "overflowPx": 0
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  },
+  "humanReviewed": false,
+  "unsignedReviewDraft": true,
+  "interactivePdfAcroFormFields": 47,
+  "interactivePdfAcroFormWidgets": 47
+}

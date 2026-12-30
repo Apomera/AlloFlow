@@ -265,6 +265,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('disabilityVoices
     color: 'pink',
     category: 'care-of-self',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _disT = (ctx && ctx.theme) || {};
       var _disHC = !!_disT.isContrast, _disL = !_disHC && !_disT.isDark;
@@ -392,7 +393,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('disabilityVoices
           { id: 'orgs', label: 'Organizations', icon: '🏛️' },
           { id: 'about', label: 'About this tool', icon: 'ℹ️' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Disability Voices sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.disabilityvoices.a11y_disability_voices_sections', "Disability Voices sections"),
           style: {
             display: 'flex', gap: 4, marginBottom: 16,
             borderBottom: '1px solid ' + (_disHC ? '#ffff00' : (_disL ? '#fbcfe8' : 'rgba(244,114,182,0.15)')),
@@ -724,7 +725,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('disabilityVoices
       else if (view === 'about') content = renderAbout();
       else content = renderHome();
 
-      return h('div', { className: 'selh-disvoices', role: 'region', 'aria-label': 'Disability Voices', style: { padding: '20px', maxWidth: '820px', margin: '0 auto', color: _disFg('#e2e8f0'), fontFamily: 'inherit' } },
+      return h('div', { className: 'selh-disvoices', role: 'region', 'aria-label': __alloT('sel.disabilityvoices.a11y_disability_voices', "Disability Voices"), style: { padding: '20px', maxWidth: '820px', margin: '0 auto', color: _disFg('#e2e8f0'), fontFamily: 'inherit' } },
         header(),
         navTabs(),
         // role="tablist" without a matching panel left screen readers on an

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Keyboard layouts in Typing Practice (SECTION 2b physical model, SECTION 2d
 // layout lessons, one-hand track, keyboard fade, layout detection, posture):
@@ -12,7 +13,7 @@ import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke
 const source = fs.readFileSync(path.join(process.cwd(), 'stem_lab/stem_tool_typingpractice.js'), 'utf8');
 
 function extractFunction(name) {
-  const start = source.indexOf('function ' + name + '(');
+  const start = indexOfOrThrow(source, 'function ' + name + '(');
   if (start < 0) throw new Error('Function not found: ' + name);
   const brace = source.indexOf('{', start);
   let depth = 0;
@@ -37,8 +38,8 @@ function extractFunction(name) {
 }
 
 function loadKeyboardCore() {
-  const start = source.indexOf('  // SECTION 2b: KEYBOARD LAYOUT');
-  const end = source.indexOf('  // SECTION 2c: AUDIO CUES');
+  const start = indexOfOrThrow(source, '  // SECTION 2b: KEYBOARD LAYOUT');
+  const end = indexOfOrThrow(source, '  // SECTION 2c: AUDIO CUES');
   if (start < 0 || end < start) throw new Error('Keyboard sections not found');
   const body = source.slice(start, end);
   const extra = ['fingerLabel', 'typingPracticeKeyName', 'typingPracticeNormalizeText', 'typingPracticeGraphemes',

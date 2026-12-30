@@ -49,6 +49,56 @@ test.describe('Coaster Lab — WebGL context loss', () => {
     await page.addInitScript(() => { try { localStorage.setItem('coaster_lab_onboarding_v1', 'complete'); } catch (e) { /* ignore */ } });
   });
 
+  test('a blocked 3D startup leaves a read-only track sketch and can be retried on a phone', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', err => errors.push(err.message));
+    await page.setViewportSize({ width: 320, height: 680 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const design = JSON.stringify({ coasterlab: 1, points: Array.from({ length: 16 }, (_, i) => {
+      const angle = 2 * Math.PI * i / 16;
+      return { x: 60 * Math.cos(angle), y: 12 - 7 * Math.cos(angle), z: 30 * Math.sin(angle), bank: 0 };
+    }) });
+    await page.addInitScript(saved => {
+      localStorage.setItem('coaster_lab_design_v2', saved);
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: any[]) {
+        if (!(window as any).__allow3d && /webgl/.test(args[0])) return null;
+        return Reflect.apply(original, this, args);
+      } as typeof original;
+    }, design);
+    await harness.mount(page, {}, undefined, { expectCanvas: false });
+    const sketch = page.locator('.clab-track-sketch');
+    await expect(sketch.getByRole('img')).toBeVisible();
+    const stored = () => page.evaluate(() => localStorage.getItem('coaster_lab_design_v2'));
+    const before = await stored();
+    expect(before).toBe(design);
+    const paths = new Set<string>();
+    for (const title of ['Angled view', 'Top view', 'Side view']) {
+      const button = sketch.getByRole('button', { name: title, exact: true });
+      await button.press('Enter');
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(sketch.getByRole('img')).toHaveAccessibleName(new RegExp(title));
+      const d = await sketch.locator('path').last().getAttribute('d');
+      expect(d).toMatch(/^M[\d.,L]+Z$/);
+      paths.add(d!);
+      if (title === 'Top view') {
+        const point = sketch.locator('circle');
+        // The station on the saved oval sits at its right edge, halfway down.
+        expect(Number(await point.getAttribute('cx'))).toBeGreaterThan(400);
+        expect(Number(await point.getAttribute('cy'))).toBeCloseTo(109);
+      }
+    }
+    expect(paths.size).toBe(3);
+    expect(await stored()).toBe(before);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.evaluate(() => { (window as any).__allow3d = true; });
+    await page.locator('.clab-track-sketch + button').click();
+    await waitLive(page);
+    await expect(sketch).toHaveCount(0);
+    await expect(page.locator(CANVAS)).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test('a lost midway context offers Restart, and Restart rebuilds a live scene', async ({ page }) => {
     test.setTimeout(150000);
     const errors: string[] = [];
@@ -75,6 +125,8 @@ test.describe('Coaster Lab — WebGL context loss', () => {
     const restart = page.getByRole('button', { name: /Restart 3D view/i });
     await expect(restart, 'the midway went black with no way back').toBeVisible();
     await expect(restart, 'focus did not move to the way back').toBeFocused();
+    await expect(page.locator('[data-clab-gl-lost] .clab-track-sketch svg')).toBeVisible();
+    await expect(page.locator('.clab-track-sketch button[aria-pressed=true]')).toHaveText('Angled view');
 
     // Keys pressed on the panel must not reach the dead engine's shortcuts.
     await page.keyboard.press('Control+z');

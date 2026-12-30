@@ -104,9 +104,10 @@ window.StemLab = window.StemLab || {
       // they were mixed against fixes all 17 at once, and it belongs HERE rather than
       // on a return: two branches render with this same id.
       '#allo-free-forms { color: #f8fafc; background: radial-gradient(1100px 460px at 8% -10%, rgba(124,58,237,0.22), transparent 60%), radial-gradient(900px 420px at 94% 0%, rgba(14,165,233,0.14), transparent 55%), #0b1120; border: 1px solid #334155; border-radius: 16px; box-shadow: 0 18px 40px -22px rgba(2,6,23,0.75); }',
-      '.theme-contrast #allo-free-forms { background: #000000 !important; color: #ffffff !important; border: 2px solid #fbbf24 !important; box-shadow: none !important; }',
-      '.theme-contrast #allo-free-forms .ff-surface, .theme-contrast #allo-free-forms .ff-card, .theme-contrast #allo-free-forms .ff-hero, .theme-contrast #allo-free-forms .ff-sidebar, .theme-contrast #allo-free-forms .ff-stage { background: #000000 !important; border-color: #fbbf24 !important; color: #ffffff !important; }',
-      '.theme-contrast #allo-free-forms .ff-pill { background: #000000 !important; border-color: #fbbf24 !important; color: #ffff00 !important; }',
+      '@media screen{.theme-contrast #allo-free-forms { background: #000000 !important; color: #ffffff !important; border: 2px solid #fbbf24 !important; box-shadow: none !important; }}',
+      '@media screen{.theme-contrast #allo-free-forms .ff-surface, .theme-contrast #allo-free-forms .ff-card, .theme-contrast #allo-free-forms .ff-hero, .theme-contrast #allo-free-forms .ff-sidebar, .theme-contrast #allo-free-forms .ff-stage { background: #000000 !important; border-color: #fbbf24 !important; color: #ffffff !important; }}',
+      '@media screen{.theme-contrast #allo-free-forms .ff-pill { background: #000000 !important; border-color: #fbbf24 !important; color: #ffff00 !important; }}',
+      '@media print { #allo-free-forms { background: #ffffff !important; color: #000000 !important; border: none !important; box-shadow: none !important; } #allo-free-forms button, #allo-free-forms form, #allo-free-forms .ff-stage { display: none !important; } #allo-free-forms .ff-sidebar { width: 100% !important; max-height: none !important; background: #ffffff !important; color: #000000 !important; border-color: #000000 !important; } #allo-free-forms * { color: #000000 !important; } }',
       '#allo-free-forms button:focus-visible, #allo-free-forms input:focus-visible, #allo-free-forms select:focus-visible, #allo-free-forms textarea:focus-visible { outline: 3px solid #facc15 !important; outline-offset: 2px !important; box-shadow: 0 0 0 5px rgba(250,204,21,0.28) !important; }',
       '#allo-free-forms input::placeholder, #allo-free-forms textarea::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }',
       '#allo-free-forms .ff-sidebar .text-slate-500, #allo-free-forms .text-slate-500 { color: #cbd5e1 !important; }',
@@ -116,7 +117,7 @@ window.StemLab = window.StemLab || {
       '#allo-free-forms .ff-surface { background: rgba(15,23,42,0.82); border: 1px solid #334155; }',
       '#allo-free-forms .ff-card { width: 100%; height: 100%; display: flex; flex-direction: column; transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease; }',
       '#allo-free-forms .ff-card:hover { transform: translateY(-2px); border-color: #a78bfa !important; box-shadow: 0 12px 24px -14px rgba(139,92,246,0.55); background: rgba(30,41,59,0.95); }',
-      '.theme-contrast #allo-free-forms .ff-card-svg { background: #000000 !important; border-color: #fbbf24 !important; }',
+      '@media screen{.theme-contrast #allo-free-forms .ff-card-svg { background: #000000 !important; border-color: #fbbf24 !important; }}',
       '#allo-free-forms .ff-card-svg { background: linear-gradient(180deg, rgba(11,17,32,0.96), rgba(30,27,75,0.52)); border: 1px solid rgba(139,92,246,0.34); border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -6px 14px rgba(2,6,23,0.48); }',
       '#allo-free-forms .ff-stage-bg { background-color: #090e1d; background-image: radial-gradient(rgba(148,163,184,0.16) 1px, transparent 1px); background-size: 22px 22px; }',
       // ── Live-motion SVG studio craft (GPU-composited transform/opacity/stroke-dashoffset) ──
@@ -133,8 +134,8 @@ window.StemLab = window.StemLab || {
       '#allo-free-forms .ff-aura-breathe { animation: ffAuraBreathe 3.4s ease-in-out infinite; }',
       '#allo-free-forms .ff-sheen-sweep { animation: ffSheenSweep 6.8s ease-in-out infinite; pointer-events: none; }',
       '@media (prefers-reduced-motion: reduce) { #allo-free-forms .ff-card { transition: none !important; transform: none !important; } #allo-free-forms .ff-orbit-drift, #allo-free-forms .ff-guide-flow, #allo-free-forms .ff-compass-drift, #allo-free-forms .ff-beacon-pulse, #allo-free-forms .ff-aura-breathe, #allo-free-forms .ff-sheen-sweep { animation: none !important; transform: none !important; } #allo-free-forms .ff-sheen-sweep { opacity: 0 !important; } #allo-free-forms .ff-beacon-pulse { opacity: 0.85 !important; } }',
-      '.theme-contrast #allo-free-forms .ff-deco-glow, .theme-contrast #allo-free-forms .ff-sheen-sweep { display: none !important; }',
-      '.theme-contrast #allo-free-forms .ff-orbit-drift, .theme-contrast #allo-free-forms .ff-guide-flow, .theme-contrast #allo-free-forms .ff-compass-drift, .theme-contrast #allo-free-forms .ff-beacon-pulse, .theme-contrast #allo-free-forms .ff-aura-breathe { animation: none !important; transform: none !important; }',
+      '@media screen{.theme-contrast #allo-free-forms .ff-deco-glow, .theme-contrast #allo-free-forms .ff-sheen-sweep { display: none !important; }}',
+      '@media screen{.theme-contrast #allo-free-forms .ff-orbit-drift, .theme-contrast #allo-free-forms .ff-guide-flow, .theme-contrast #allo-free-forms .ff-compass-drift, .theme-contrast #allo-free-forms .ff-beacon-pulse, .theme-contrast #allo-free-forms .ff-aura-breathe { animation: none !important; transform: none !important; }}',
       '@media (max-width: 900px) { #allo-free-forms .ff-split { flex-direction: column !important; } #allo-free-forms .ff-sidebar { width: 100% !important; max-height: 46vh; } #allo-free-forms .ff-stage { min-height: 380px; } }',
       '@media (forced-colors: active) { #allo-free-forms button, #allo-free-forms input, #allo-free-forms textarea { forced-color-adjust: auto; border: 1px solid CanvasText !important; } #allo-free-forms .ff-deco-glow, #allo-free-forms .ff-sheen-sweep { display: none !important; } #allo-free-forms .ff-orbit-drift, #allo-free-forms .ff-guide-flow, #allo-free-forms .ff-compass-drift, #allo-free-forms .ff-beacon-pulse, #allo-free-forms .ff-aura-breathe { animation: none !important; transform: none !important; } }'
     ].join('\n');
@@ -473,6 +474,801 @@ window.StemLab = window.StemLab || {
     ].join('\n');
   }
 
+  // ── Pure Concept-Map Topology, Entropy & Spring-Repulsion Energy Engine ──
+  var FF_TOPOLOGY_PRESETS = [
+    {
+      id: 'balanced_orbit', label: 'Balanced Orbit', archetype: 'Key Concept Map',
+      nodes: [
+        { id: 'root', label: 'Core Theme', type: 'main', x: 0, y: 0 },
+        { id: 'g1', label: 'Branch A', type: 'branch', x: 0, y: -1.1 },
+        { id: 'g2', label: 'Branch B', type: 'branch', x: 1.0, y: 0.7 },
+        { id: 'g3', label: 'Branch C', type: 'branch', x: -1.0, y: 0.7 },
+        { id: 'n1', label: 'Idea A1', type: 'item', category: 'Branch A', x: -0.5, y: -1.9 },
+        { id: 'n2', label: 'Idea A2', type: 'item', category: 'Branch A', x: 0.5, y: -1.9 },
+        { id: 'n3', label: 'Idea B1', type: 'item', category: 'Branch B', x: 1.9, y: 0.4 },
+        { id: 'n4', label: 'Idea B2', type: 'item', category: 'Branch B', x: 1.5, y: 1.5 },
+        { id: 'n5', label: 'Idea C1', type: 'item', category: 'Branch C', x: -1.9, y: 0.4 },
+        { id: 'n6', label: 'Idea C2', type: 'item', category: 'Branch C', x: -1.5, y: 1.5 }
+      ],
+      edges: [
+        { fromId: 'root', toId: 'g1' }, { fromId: 'root', toId: 'g2' }, { fromId: 'root', toId: 'g3' },
+        { fromId: 'g1', toId: 'n1' }, { fromId: 'g1', toId: 'n2' },
+        { fromId: 'g2', toId: 'n3' }, { fromId: 'g2', toId: 'n4' },
+        { fromId: 'g3', toId: 'n5' }, { fromId: 'g3', toId: 'n6' }
+      ]
+    },
+    {
+      id: 'skewed_fishbone', label: 'Skewed Fishbone', archetype: 'Fishbone',
+      nodes: [
+        { id: 'root', label: 'Effect', type: 'main', x: 1.4, y: 0 },
+        { id: 'g1', label: 'Cause 1', type: 'branch', x: 0.2, y: -0.9 },
+        { id: 'g2', label: 'Cause 2', type: 'branch', x: -0.8, y: 0.9 },
+        { id: 'n1', label: 'Factor 1A', type: 'item', category: 'Cause 1', x: -0.2, y: -1.7 },
+        { id: 'n2', label: 'Factor 1B', type: 'item', category: 'Cause 1', x: 0.4, y: -1.8 },
+        { id: 'n3', label: 'Factor 1C', type: 'item', category: 'Cause 1', x: 1.0, y: -1.7 },
+        { id: 'n4', label: 'Factor 1D', type: 'item', category: 'Cause 1', x: -0.9, y: -1.4 },
+        { id: 'n5', label: 'Factor 2A', type: 'item', category: 'Cause 2', x: -1.5, y: 1.5 }
+      ],
+      edges: [
+        { fromId: 'root', toId: 'g1' }, { fromId: 'root', toId: 'g2' },
+        { fromId: 'g1', toId: 'n1' }, { fromId: 'g1', toId: 'n2' }, { fromId: 'g1', toId: 'n3' }, { fromId: 'g1', toId: 'n4' },
+        { fromId: 'g2', toId: 'n5' }
+      ]
+    },
+    {
+      id: 'venn_shared', label: 'Venn Shared Lens', archetype: 'Venn Diagram',
+      nodes: [
+        { id: 'root', label: 'Comparison', type: 'main', x: 0, y: 0 },
+        { id: 'g1', label: 'Set A', type: 'branch', x: -1.3, y: -0.2 },
+        { id: 'g2', label: 'Set B', type: 'branch', x: 1.3, y: -0.2 },
+        { id: 'g3', label: 'Shared', type: 'branch', x: 0, y: 1.1 },
+        { id: 'n1', label: 'Trait A1', type: 'item', category: 'Set A', x: -2.0, y: -0.9 },
+        { id: 'n2', label: 'Trait B1', type: 'item', category: 'Set B', x: 2.0, y: -0.9 },
+        { id: 'n3', label: 'Overlap 1', type: 'item', category: 'Shared', x: -0.4, y: 1.9 },
+        { id: 'n4', label: 'Overlap 2', type: 'item', category: 'Shared', x: 0.4, y: 1.9 }
+      ],
+      edges: [
+        { fromId: 'root', toId: 'g1' }, { fromId: 'root', toId: 'g2' }, { fromId: 'root', toId: 'g3' },
+        { fromId: 'g1', toId: 'n1' }, { fromId: 'g2', toId: 'n2' }, { fromId: 'g3', toId: 'n3' }, { fromId: 'g3', toId: 'n4' }
+      ]
+    },
+    {
+      id: 'disconnected_islands', label: 'Disconnected Islands', archetype: 'free',
+      nodes: [
+        { id: 'a1', label: 'Cluster A', type: 'branch', x: -1.3, y: 0 },
+        { id: 'a2', label: 'Idea A1', type: 'item', category: 'Cluster A', x: -1.9, y: -0.9 },
+        { id: 'a3', label: 'Idea A2', type: 'item', category: 'Cluster A', x: -1.9, y: 0.9 },
+        { id: 'b1', label: 'Cluster B', type: 'branch', x: 1.3, y: 0 },
+        { id: 'b2', label: 'Idea B1', type: 'item', category: 'Cluster B', x: 1.9, y: -0.8 },
+        { id: 'iso', label: 'Unlinked Note', type: 'item', category: 'Orphan', x: 0.1, y: 1.5 }
+      ],
+      edges: [
+        { fromId: 'a1', toId: 'a2' }, { fromId: 'a1', toId: 'a3' }, { fromId: 'b1', toId: 'b2' }
+      ]
+    }
+  ];
+
+  function analyzeFormGraphTopology(opts) {
+    opts = (opts && typeof opts === 'object') ? opts : {};
+    var archetype = String(opts.archetype || (opts.doc && opts.doc.scaffold) || 'free');
+    var restLength = (typeof opts.restLength === 'number' && isFinite(opts.restLength) && opts.restLength > 0.05) ? opts.restLength : 1.0;
+    var repulsionK = (typeof opts.repulsionK === 'number' && isFinite(opts.repulsionK) && opts.repulsionK >= 0) ? opts.repulsionK : 1.0;
+    var springK = (typeof opts.springK === 'number' && isFinite(opts.springK) && opts.springK >= 0) ? opts.springK : 1.0;
+
+    var rawNodes = Array.isArray(opts.nodes) ? opts.nodes : [];
+    var rawEdges = Array.isArray(opts.edges) ? opts.edges : [];
+    if (!rawNodes.length && opts.doc) {
+      var gDoc = ffGraphFromDoc(opts.doc);
+      rawNodes = gDoc.nodes;
+      rawEdges = gDoc.edges;
+    }
+
+    var nodeMap = Object.create(null);
+    var nodes = [];
+    for (var ni = 0; ni < rawNodes.length; ni++) {
+      var rn = rawNodes[ni];
+      if (!rn || rn.id == null) continue;
+      var nid = String(rn.id);
+      if (nodeMap[nid]) continue;
+      var ang = (ni / Math.max(1, rawNodes.length)) * Math.PI * 2;
+      var rad = rn.type === 'main' ? 0 : (rn.type === 'branch' ? 1.1 : 2.0);
+      var px = (typeof rn.x === 'number' && isFinite(rn.x)) ? rn.x : Math.cos(ang) * rad;
+      var py = (typeof rn.y === 'number' && isFinite(rn.y)) ? rn.y : Math.sin(ang) * rad;
+      var nodeObj = {
+        id: nid,
+        label: String(rn.label || rn.text || nid),
+        type: rn.type || 'node',
+        category: rn.category != null ? String(rn.category) : null,
+        x: px,
+        y: py
+      };
+      nodeMap[nid] = nodeObj;
+      nodes.push(nodeObj);
+    }
+
+    var N = nodes.length;
+    var adj = Object.create(null);
+    for (var ai = 0; ai < N; ai++) adj[nodes[ai].id] = [];
+
+    var edgeSeen = Object.create(null);
+    var edges = [];
+    for (var ei = 0; ei < rawEdges.length; ei++) {
+      var re = rawEdges[ei];
+      if (!re) continue;
+      var u = re.fromId != null ? String(re.fromId) : (re.from != null ? String(re.from) : (re.source != null ? String(re.source) : ''));
+      var v = re.toId != null ? String(re.toId) : (re.to != null ? String(re.to) : (re.target != null ? String(re.target) : ''));
+      if (!u || !v || u === v || !nodeMap[u] || !nodeMap[v]) continue;
+      var eKey = u < v ? (u + '\u0000' + v) : (v + '\u0000' + u);
+      if (edgeSeen[eKey]) continue;
+      edgeSeen[eKey] = true;
+      edges.push({ fromId: u, toId: v });
+      adj[u].push(v);
+      adj[v].push(u);
+    }
+
+    // 1. Degrees & Hub Degree Centrality
+    var degrees = {};
+    var maxDegree = 0;
+    var sumDegree = 0;
+    var hubNodeId = N > 0 ? nodes[0].id : null;
+    var isolatedNodeIds = [];
+    for (var di = 0; di < N; di++) {
+      var id = nodes[di].id;
+      var deg = adj[id].length;
+      degrees[id] = deg;
+      sumDegree += deg;
+      if (deg === 0) isolatedNodeIds.push(id);
+      if (deg > maxDegree) {
+        maxDegree = deg;
+        hubNodeId = id;
+      }
+    }
+    var hubDegreeCentrality = N > 1 ? (maxDegree / (N - 1)) : 0;
+    var freemanCentralization = 0;
+    if (N >= 3) {
+      var diffSum = 0;
+      for (var fi = 0; fi < N; fi++) diffSum += (maxDegree - degrees[nodes[fi].id]);
+      freemanCentralization = diffSum / ((N - 1) * (N - 2));
+    }
+
+    // 2. Connected Components (BFS)
+    var visited = Object.create(null);
+    var components = [];
+    var giantComponentSize = 0;
+    for (var ci = 0; ci < N; ci++) {
+      var startId = nodes[ci].id;
+      if (visited[startId]) continue;
+      var comp = [];
+      var q = [startId];
+      visited[startId] = true;
+      while (q.length) {
+        var cur = q.shift();
+        comp.push(cur);
+        var nbrs = adj[cur];
+        for (var ni2 = 0; ni2 < nbrs.length; ni2++) {
+          if (!visited[nbrs[ni2]]) {
+            visited[nbrs[ni2]] = true;
+            q.push(nbrs[ni2]);
+          }
+        }
+      }
+      components.push(comp);
+      if (comp.length > giantComponentSize) giantComponentSize = comp.length;
+    }
+    var componentCount = components.length;
+    var isConnected = N > 0 && componentCount === 1;
+
+    // 3. Branching Balance Entropy (normalized Shannon entropy in [0, 1])
+    var branchNodes = nodes.filter(function (nd) { return nd.type === 'branch'; });
+    var branchCounts = [];
+    if (branchNodes.length >= 2) {
+      for (var bi = 0; bi < branchNodes.length; bi++) {
+        var bNode = branchNodes[bi];
+        var itemCount = 0;
+        for (var ii = 0; ii < N; ii++) {
+          if (nodes[ii].type === 'item' && (nodes[ii].category === bNode.label || adj[bNode.id].indexOf(nodes[ii].id) !== -1)) {
+            itemCount++;
+          }
+        }
+        branchCounts.push(itemCount);
+      }
+    }
+    var dist = [];
+    var totalMass = 0;
+    var branchSum = branchCounts.reduce(function (acc, c) { return acc + c; }, 0);
+    if (branchCounts.length >= 2 && branchSum > 0) {
+      dist = branchCounts.slice();
+      totalMass = branchSum;
+    } else if (N >= 2 && sumDegree > 0) {
+      for (var k = 0; k < N; k++) dist.push(degrees[nodes[k].id]);
+      totalMass = sumDegree;
+    }
+    var shannonEntropyBits = 0;
+    var branchingBalanceEntropy = 0;
+    if (dist.length >= 2 && totalMass > 0) {
+      for (var s = 0; s < dist.length; s++) {
+        if (dist[s] > 0) {
+          var p = dist[s] / totalMass;
+          shannonEntropyBits -= p * (Math.log(p) / Math.LN2);
+        }
+      }
+      var maxEntropy = Math.log(dist.length) / Math.LN2;
+      branchingBalanceEntropy = maxEntropy > 0 ? Math.max(0, Math.min(1, shannonEntropyBits / maxEntropy)) : 0;
+    } else if (N === 1) {
+      branchingBalanceEntropy = 1;
+    }
+
+    // 4. Spring-Repulsion Force-Layout Energy (Hooke springs + Coulomb pairwise repulsion)
+    var repulsionEnergy = 0;
+    var eps = 0.05;
+    for (var i1 = 0; i1 < N; i1++) {
+      for (var i2 = i1 + 1; i2 < N; i2++) {
+        var dx = nodes[i1].x - nodes[i2].x;
+        var dy = nodes[i1].y - nodes[i2].y;
+        var distPair = Math.max(eps, Math.sqrt(dx * dx + dy * dy));
+        repulsionEnergy += repulsionK / distPair;
+      }
+    }
+    var springEnergy = 0;
+    for (var se = 0; se < edges.length; se++) {
+      var nA = nodeMap[edges[se].fromId];
+      var nB = nodeMap[edges[se].toId];
+      var sdx = nA.x - nB.x;
+      var sdy = nA.y - nB.y;
+      var r = Math.sqrt(sdx * sdx + sdy * sdy);
+      var stretch = r - restLength;
+      springEnergy += 0.5 * springK * stretch * stretch;
+    }
+    var springRepulsionEnergy = repulsionEnergy + springEnergy;
+
+    return {
+      archetype: archetype,
+      nodeCount: N,
+      edgeCount: edges.length,
+      degrees: degrees,
+      maxDegree: maxDegree,
+      meanDegree: N > 0 ? (sumDegree / N) : 0,
+      hubNodeId: hubNodeId,
+      hubDegreeCentrality: hubDegreeCentrality,
+      freemanCentralization: freemanCentralization,
+      branchCounts: branchCounts,
+      shannonEntropyBits: shannonEntropyBits,
+      branchingBalanceEntropy: branchingBalanceEntropy,
+      componentCount: componentCount,
+      components: components,
+      isConnected: isConnected,
+      isolatedNodeIds: isolatedNodeIds,
+      giantComponentSize: giantComponentSize,
+      repulsionEnergy: repulsionEnergy,
+      springEnergy: springEnergy,
+      springRepulsionEnergy: springRepulsionEnergy,
+      nodes: nodes,
+      edges: edges
+    };
+  }
+
+  function relaxFormLayoutStep(opts) {
+    opts = (opts && typeof opts === 'object') ? opts : {};
+    var topo = analyzeFormGraphTopology(opts);
+    var nodes = topo.nodes.map(function (n) { return Object.assign({}, n); });
+    var edges = topo.edges;
+    var N = nodes.length;
+    if (N < 2) return nodes;
+    var restLength = (typeof opts.restLength === 'number' && isFinite(opts.restLength) && opts.restLength > 0.05) ? opts.restLength : 1.0;
+    var repulsionK = (typeof opts.repulsionK === 'number' && isFinite(opts.repulsionK) && opts.repulsionK >= 0) ? opts.repulsionK : 1.0;
+    var stepSize = (typeof opts.stepSize === 'number' && isFinite(opts.stepSize) && opts.stepSize > 0) ? Math.min(0.25, opts.stepSize) : 0.06;
+    var idxById = Object.create(null);
+    var fx = new Array(N), fy = new Array(N);
+    for (var i = 0; i < N; i++) { idxById[nodes[i].id] = i; fx[i] = 0; fy[i] = 0; }
+    for (var a = 0; a < N; a++) {
+      for (var b = a + 1; b < N; b++) {
+        var dx = nodes[a].x - nodes[b].x;
+        var dy = nodes[a].y - nodes[b].y;
+        var r = Math.max(0.12, Math.sqrt(dx * dx + dy * dy));
+        var f = repulsionK / (r * r);
+        var ux = dx / r, uy = dy / r;
+        fx[a] += ux * f; fy[a] += uy * f;
+        fx[b] -= ux * f; fy[b] -= uy * f;
+      }
+    }
+    for (var e = 0; e < edges.length; e++) {
+      var ia = idxById[edges[e].fromId], ib = idxById[edges[e].toId];
+      if (ia == null || ib == null) continue;
+      var edx = nodes[ib].x - nodes[ia].x;
+      var edy = nodes[ib].y - nodes[ia].y;
+      var er = Math.max(0.05, Math.sqrt(edx * edx + edy * edy));
+      var fs = (er - restLength);
+      var eux = edx / er, euy = edy / er;
+      fx[ia] += eux * fs; fy[ia] += euy * fs;
+      fx[ib] -= eux * fs; fy[ib] -= euy * fs;
+    }
+    for (var k = 0; k < N; k++) {
+      if (nodes[k].type === 'main') continue;
+      var mag = Math.sqrt(fx[k] * fx[k] + fy[k] * fy[k]);
+      var cap = Math.min(0.35, mag * stepSize);
+      if (mag > 1e-6) {
+        nodes[k].x = Math.max(-3.2, Math.min(3.2, nodes[k].x + (fx[k] / mag) * cap));
+        nodes[k].y = Math.max(-2.4, Math.min(2.4, nodes[k].y + (fy[k] / mag) * cap));
+      }
+    }
+    return nodes;
+  }
+
+  function _ffClampedDpr() {
+    var raw = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio))
+      ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _ffIsReducedMotion(propRM) {
+    if (propRM === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+        if (typeof document.querySelector === 'function' && document.querySelector('.reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq && mq.matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _ffStemPalette(isDark, isContrast) {
+    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName) : null;
+    if (isContrast) {
+      return {
+        panel: (p && p.panel) || '#000000', canvas: (p && p.canvas) || '#000000',
+        ink: (p && p.ink) || '#ffffff', muted: (p && p.muted) || '#fde047',
+        border: (p && p.border) || '#ffff00', buttonBg: (p && p.buttonBg) || '#000000',
+        buttonText: (p && p.buttonText) || '#00ff00',
+        hub: '#ffff00', branch: '#00ffff', leaf: '#00ff00', edge: '#ffffff', grid: '#333333'
+      };
+    }
+    if (isDark) {
+      return {
+        panel: (p && p.panel) || '#0f172a', canvas: (p && p.canvas) || '#020617',
+        ink: (p && p.ink) || '#f8fafc', muted: (p && p.muted) || '#94a3b8',
+        border: (p && p.border) || '#334155', buttonBg: (p && p.buttonBg) || '#1e293b',
+        buttonText: (p && p.buttonText) || '#f8fafc',
+        hub: '#fbbf24', branch: '#a78bfa', leaf: '#38bdf8', edge: 'rgba(148,163,184,0.55)', grid: '#1e293b'
+      };
+    }
+    return {
+      panel: (p && p.panel) || '#f8fafc', canvas: (p && p.canvas) || '#ffffff',
+      ink: (p && p.ink) || '#0f172a', muted: (p && p.muted) || '#475569',
+      border: (p && p.border) || '#cbd5e1', buttonBg: (p && p.buttonBg) || '#f1f5f9',
+      buttonText: (p && p.buttonText) || '#0f172a',
+      hub: '#b45309', branch: '#6d28d9', leaf: '#0284c7', edge: '#64748b', grid: '#e2e8f0'
+    };
+  }
+
+  function FreeFormsTopologyCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var propRM = !!(props && props.reduceMotion);
+    var pal = _ffStemPalette(isDark, isContrast);
+
+    var stPreset = React.useState('balanced_orbit'); var presetId = stPreset[0], setPresetId = stPreset[1];
+    var stNodes = React.useState(function () { return FF_TOPOLOGY_PRESETS[0].nodes.map(function (n) { return Object.assign({}, n); }); });
+    var simNodes = stNodes[0], setSimNodes = stNodes[1];
+    var stEdges = React.useState(function () { return FF_TOPOLOGY_PRESETS[0].edges.slice(); });
+    var simEdges = stEdges[0], setSimEdges = stEdges[1];
+    var stArch = React.useState(FF_TOPOLOGY_PRESETS[0].archetype); var arch = stArch[0], setArch = stArch[1];
+    var stRest = React.useState(1.1); var restLength = stRest[0], setRestLength = stRest[1];
+    var stRep = React.useState(1.0); var repulsionK = stRep[0], setRepulsionK = stRep[1];
+    var stBoxW = React.useState(520); var boxW = stBoxW[0], setBoxW = stBoxW[1];
+    var stDesc = React.useState(''); var gaDesc = stDesc[0], setGaDesc = stDesc[1];
+    var stStep = React.useState(0); var stepIdx = stStep[0], setStepIdx = stStep[1];
+    var stPlay = React.useState(false); var isSonifying = stPlay[0], setIsSonifying = stPlay[1];
+    var stAnim = React.useState(false); var animating = stAnim[0], setAnimating = stAnim[1];
+
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var liveFromDoc = !!(props && props.doc && Array.isArray(props.doc.groups) && props.doc.groups.some(function (g) { return g && g.items && g.items.length > 0; }));
+    var activeInput = (presetId === 'live' && liveFromDoc)
+      ? { doc: props.doc, archetype: props.doc.scaffold || 'free', restLength: restLength, repulsionK: repulsionK }
+      : { nodes: simNodes, edges: simEdges, archetype: arch, restLength: restLength, repulsionK: repulsionK };
+    var topo = analyzeFormGraphTopology(activeInput);
+
+    var gaSamples = topo.nodes.map(function (n) {
+      return { x: Number(n.x.toFixed(2)), y: Number(n.y.toFixed(2)), label: n.label + ' (deg ' + (topo.degrees[n.id] || 0) + ')' };
+    });
+
+    React.useEffect(function () {
+      var el = wrapRef.current;
+      if (!el) return undefined;
+      var measure = function () {
+        var w = el.clientWidth || 520;
+        setBoxW(Math.max(260, Math.min(820, Math.round(w))));
+      };
+      measure();
+      var RO = (typeof ResizeObserver === 'function')
+        ? ResizeObserver
+        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? window.ResizeObserver : null);
+      if (RO) {
+        var ro = new RO(measure);
+        ro.observe(el);
+        return function () { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', measure);
+        return function () { window.removeEventListener('resize', measure); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function () {
+      if (!animating) return undefined;
+      if (_ffIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+        setSimNodes(function (prev) { return relaxFormLayoutStep({ nodes: prev, edges: simEdges, restLength: restLength, repulsionK: repulsionK, stepSize: 0.14 }); });
+        setAnimating(false);
+        return undefined;
+      }
+      var rafId = null;
+      var frames = 0;
+      var tick = function () {
+        if (_ffIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+          setAnimating(false);
+          return;
+        }
+        frames += 1;
+        setSimNodes(function (prev) { return relaxFormLayoutStep({ nodes: prev, edges: simEdges, restLength: restLength, repulsionK: repulsionK, stepSize: 0.06 }); });
+        if (frames < 18) rafId = window.requestAnimationFrame(tick);
+        else setAnimating(false);
+      };
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setAnimating(false);
+      }
+      return function () {
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+      };
+    }, [animating, propRM, simEdges, restLength, repulsionK]);
+
+    React.useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, boxW);
+      var cssH = 240;
+      var dpr = _ffClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' || typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2.fillStyle = pal.canvas;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var cx = cssW * 0.5;
+      var cy = cssH * 0.52;
+      var scale = Math.min(cssW * 0.16, cssH * 0.21);
+      var toX = function (x) { return cx + x * scale; };
+      var toY = function (y) { return cy + y * scale; };
+
+      // Concentric topology rings
+      ctx2.strokeStyle = pal.grid;
+      ctx2.lineWidth = 1;
+      [1.0, 2.0].forEach(function (rr) {
+        ctx2.beginPath();
+        ctx2.arc(cx, cy, rr * scale, 0, Math.PI * 2);
+        ctx2.stroke();
+      });
+
+      var byId = Object.create(null);
+      topo.nodes.forEach(function (nd) { byId[nd.id] = nd; });
+
+      // Edges
+      ctx2.strokeStyle = pal.edge;
+      ctx2.lineWidth = 1.8;
+      topo.edges.forEach(function (e) {
+        var a = byId[e.fromId], b = byId[e.toId];
+        if (!a || !b) return;
+        ctx2.beginPath();
+        if (typeof ctx2.moveTo === 'function') ctx2.moveTo(toX(a.x), toY(a.y));
+        if (typeof ctx2.lineTo === 'function') ctx2.lineTo(toX(b.x), toY(b.y));
+        ctx2.stroke();
+      });
+
+      // Nodes
+      topo.nodes.forEach(function (nd, idx) {
+        var isHub = nd.id === topo.hubNodeId;
+        var col = isHub ? pal.hub : (nd.type === 'branch' ? pal.branch : pal.leaf);
+        var rad = isHub ? 8.5 : (nd.type === 'branch' ? 6.8 : 5.2);
+        var px = toX(nd.x), py = toY(nd.y);
+        ctx2.fillStyle = col;
+        ctx2.beginPath();
+        ctx2.arc(px, py, rad, 0, Math.PI * 2);
+        if (typeof ctx2.fill === 'function') ctx2.fill();
+        if (idx === (stepIdx % Math.max(1, topo.nodes.length))) {
+          ctx2.strokeStyle = pal.ink;
+          ctx2.lineWidth = 2;
+          ctx2.beginPath();
+          ctx2.arc(px, py, rad + 4, 0, Math.PI * 2);
+          ctx2.stroke();
+        }
+      });
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Entropy ' + (topo.branchingBalanceEntropy * 100).toFixed(0) + '% \u00B7 Hub C_D ' + topo.hubDegreeCentrality.toFixed(2) + ' \u00B7 Components: ' + topo.componentCount + ' \u00B7 Energy ' + topo.springRepulsionEnergy.toFixed(2), 16, 18);
+      }
+    }, [boxW, topo, stepIdx, isDark, isContrast]);
+
+    var getGA = function () {
+      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    };
+    var handleDescribe = function () {
+      var ga = getGA();
+      var summary = 'Concept graph (' + topo.archetype + '): ' + topo.nodeCount + ' nodes, ' + topo.edgeCount + ' edges, balance entropy ' + (topo.branchingBalanceEntropy * 100).toFixed(1) + '%, hub centrality ' + topo.hubDegreeCentrality.toFixed(2) + ', ' + topo.componentCount + ' component(s), force energy ' + topo.springRepulsionEnergy.toFixed(2) + '.';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var r = ga.describeGraph(gaSamples, { name: 'Free Forms topology graph', xLabel: 'x', yLabel: 'y' });
+        if (r && r.text) summary = r.text + ' ' + summary;
+      }
+      setGaDesc(summary);
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(summary, props && props.announceToSR);
+      else if (props && typeof props.announceToSR === 'function') props.announceToSR(summary);
+    };
+    var handleSonify = function () {
+      var ga = getGA();
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setGaDesc('Audio sonification helper unavailable in this environment.');
+        return;
+      }
+      if (isSonifying && typeof ga.stop === 'function') {
+        ga.stop();
+        setIsSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(gaSamples, { name: 'Free Forms topology' });
+      ga.playPlan(plan, { key: 'freeforms-topology' });
+      setIsSonifying(true);
+    };
+    var handleStepKeyDown = function (e) {
+      var ga = getGA();
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, {
+          points: gaSamples,
+          index: stepIdx,
+          onMove: function (nextIdx) {
+            setStepIdx(nextIdx);
+            var pt = gaSamples[nextIdx];
+            var msg = pt && typeof ga.pointText === 'function' ? ga.pointText(pt) : ('Node ' + (nextIdx + 1));
+            setGaDesc(msg);
+            if (typeof ga.announceNow === 'function') ga.announceNow(msg, props && props.announceToSR);
+          }
+        });
+      }
+    };
+
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        border: '1px solid ' + (active ? pal.branch : pal.border),
+        background: active ? (isContrast ? '#000000' : 'rgba(139,92,246,0.22)') : pal.buttonBg,
+        color: pal.buttonText,
+        fontWeight: 700,
+        fontSize: 12,
+        cursor: 'pointer'
+      };
+    };
+
+    var applyPreset = function (p) {
+      setPresetId(p.id);
+      setArch(p.archetype);
+      setSimNodes(p.nodes.map(function (n) { return Object.assign({}, n); }));
+      setSimEdges(p.edges.slice());
+      setAnimating(false);
+    };
+
+    return h('section', {
+      'data-freeforms-topology-lab': 'true',
+      'aria-labelledby': 'ff-topology-heading',
+      style: {
+        background: pal.panel,
+        color: pal.ink,
+        border: '1px solid ' + pal.border,
+        borderRadius: 14,
+        padding: 14,
+        marginTop: 12
+      }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+        h('div', null,
+          h('h3', { id: 'ff-topology-heading', style: { margin: 0, fontSize: 15, fontWeight: 800, color: pal.ink } },
+            'Concept-Map Graph Topology & Balance Preview'),
+          h('p', { id: 'ff-topology-caption', style: { margin: '2px 0 0', fontSize: 12, color: pal.muted } },
+            'Balance Entropy ' + (topo.branchingBalanceEntropy * 100).toFixed(0) + '% \u00B7 Hub Centrality ' + topo.hubDegreeCentrality.toFixed(2) + ' \u00B7 ' + (topo.isConnected ? 'Connected (1 component)' : (topo.componentCount + ' components')) + ' \u00B7 Force Energy ' + topo.springRepulsionEnergy.toFixed(2))
+        ),
+        h('button', {
+          type: 'button',
+          'data-ff-relax-btn': 'true',
+          style: btnStyle(animating),
+          onClick: function () { setAnimating(true); }
+        }, 'Relax Force Layout \u2192')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10, border: '1px solid ' + pal.border, background: pal.canvas } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': 'ff-topology-heading',
+          'aria-describedby': 'ff-topology-caption',
+          'data-freeforms-topology-canvas': 'true',
+          style: { display: 'block', width: '100%', height: 240 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        liveFromDoc ? h('button', {
+          type: 'button',
+          'aria-pressed': presetId === 'live' ? 'true' : 'false',
+          style: btnStyle(presetId === 'live'),
+          onClick: function () { setPresetId('live'); setAnimating(false); }
+        }, 'My Live Composition') : null,
+        FF_TOPOLOGY_PRESETS.map(function (p) {
+          return h('button', {
+            key: p.id,
+            type: 'button',
+            'data-ff-topo-preset': p.id,
+            'aria-pressed': presetId === p.id ? 'true' : 'false',
+            style: btnStyle(presetId === p.id),
+            onClick: function () { applyPreset(p); }
+          }, p.label);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 10 } },
+        h('div', null,
+          h('label', { htmlFor: 'ff-rest-length', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Spring Rest Length L\u2080 = ' + restLength.toFixed(2)),
+          h('input', {
+            id: 'ff-rest-length', type: 'range', min: 0.5, max: 2.0, step: 0.1, value: restLength,
+            style: { width: '100%' },
+            onChange: function (e) { setRestLength(Number(e.target.value)); }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'ff-repulsion-k', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Repulsion Strength k_r = ' + repulsionK.toFixed(2)),
+          h('input', {
+            id: 'ff-repulsion-k', type: 'range', min: 0.2, max: 2.5, step: 0.1, value: repulsionK,
+            style: { width: '100%' },
+            onChange: function (e) { setRepulsionK(Number(e.target.value)); }
+          })
+        )
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', 'data-ff-ga-describe': 'true', style: btnStyle(false), onClick: handleDescribe }, 'Describe Graph'),
+        h('button', { type: 'button', 'data-ff-ga-sonify': 'true', 'aria-pressed': isSonifying ? 'true' : 'false', style: btnStyle(isSonifying), onClick: handleSonify }, isSonifying ? 'Stop Audio' : 'Sonify Topology'),
+        h('button', {
+          type: 'button',
+          'data-ff-ga-step': 'true',
+          style: btnStyle(false),
+          onKeyDown: handleStepKeyDown,
+          onClick: function () {
+            var next = (stepIdx + 1) % Math.max(1, gaSamples.length);
+            setStepIdx(next);
+            var pt = gaSamples[next];
+            if (pt) setGaDesc('Stepped to ' + pt.label + ' at (' + pt.x + ', ' + pt.y + ')');
+          }
+        }, 'Step Nodes (Arrows)')
+      ),
+      gaDesc ? h('p', { 'data-ff-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
+    );
+  }
+
+  var _FREEFORMS_PURE_EXPORT = Object.freeze({
+    analyzeFormGraphTopology: analyzeFormGraphTopology,
+    relaxFormLayoutStep: relaxFormLayoutStep,
+    FreeFormsTopologyCanvas: FreeFormsTopologyCanvas,
+    TOPOLOGY_PRESETS: FF_TOPOLOGY_PRESETS
+  });
+  try { window.__alloFreeFormsPure = _FREEFORMS_PURE_EXPORT; } catch (_) {}
+
+  function ffAddLink(doc, fromId, toId, label) {
+    if (!doc || !fromId || !toId || fromId === toId) return doc;
+    var cleanLabel = String(label || 'connects to').trim().slice(0, 60) || 'connects to';
+    var existing = Array.isArray(doc.links) ? doc.links : [];
+    if (existing.some(function (lk) { return lk.from === fromId && lk.to === toId && lk.label === cleanLabel; })) return doc;
+    var nextId = 'lk-' + Date.now().toString(36) + '-' + (existing.length + 1);
+    return Object.assign({}, doc, { links: existing.concat([{ id: nextId, from: fromId, to: toId, label: cleanLabel }]).slice(-30) });
+  }
+
+  function ffRemoveLink(doc, linkId) {
+    if (!doc || !Array.isArray(doc.links)) return doc;
+    return Object.assign({}, doc, { links: doc.links.filter(function (lk) { return lk.id !== linkId; }) });
+  }
+
+  function ffOfflineAssess(doc) {
+    if (!doc) return null;
+    var groups = Array.isArray(doc.groups) ? doc.groups : [];
+    var st = ffStats(doc);
+    var links = Array.isArray(doc.links) ? doc.links : [];
+    var nonEmpty = groups.filter(function (g) { return (g.items || []).length > 0; });
+    var emptyGroups = groups.filter(function (g) { return !(g.items || []).length; });
+    var sizes = nonEmpty.map(function (g) { return (g.items || []).length; });
+    var maxSize = sizes.length ? Math.max.apply(null, sizes) : 0;
+    var minSize = sizes.length ? Math.min.apply(null, sizes) : 0;
+    var seenTexts = Object.create(null);
+    var duplicates = [];
+    groups.forEach(function (g) {
+      (g.items || []).forEach(function (it) {
+        var norm = String((it && it.text) || '').trim().toLowerCase();
+        if (!norm) return;
+        if (seenTexts[norm]) duplicates.push(it.text);
+        seenTexts[norm] = true;
+      });
+    });
+
+    var strengths = [];
+    var questions = [];
+    var suggestions = [];
+
+    if (doc.title && String(doc.title).trim()) {
+      strengths.push('Your world has a clear organizing focus ("' + String(doc.title).trim().slice(0, 60) + '").');
+    } else {
+      suggestions.push('Give your composition a specific title so a reader immediately knows the central concept.');
+    }
+    if (nonEmpty.length >= 2) {
+      strengths.push('You organized ' + st.items + ' ideas across ' + nonEmpty.length + ' distinct groups in the ' + (doc.scaffold || 'free') + ' structure.');
+    } else {
+      suggestions.push('Spread ideas across at least two groups so the spatial structure can reveal contrasts or relationships.');
+    }
+    if (st.notes > 0) {
+      strengths.push(st.notes + ' of ' + st.items + ' ideas carry explanatory notes explaining why they belong.');
+    } else {
+      suggestions.push('Select an idea and add a short "Note to self" explaining WHY it belongs in that group.');
+    }
+    if (links.length > 0) {
+      strengths.push('You mapped ' + links.length + ' cross-group connection(s) linking ideas across categories.');
+    } else {
+      suggestions.push('Add at least one Cross-Group Connection to show how an idea in one group affects or relates to another.');
+    }
+    if (st.sculpted > 0) {
+      strengths.push('You sculpted ' + st.sculpted + ' visual 3D anchor(s) to make key concepts memorable.');
+    }
+
+    if (emptyGroups.length > 0) {
+      questions.push('Why is "' + emptyGroups[0].title + '" still empty — does your topic have evidence there, or should that group be renamed?');
+    }
+    if (maxSize - minSize >= 3 && nonEmpty.length >= 2) {
+      questions.push('One group holds ' + maxSize + ' ideas while another holds ' + minSize + ' — is that asymmetry real in the topic, or is one side under-explored?');
+    }
+    if (duplicates.length > 0) {
+      questions.push('"' + duplicates[0] + '" appears more than once — could it be a shared bridge concept instead of two separate entries?');
+    }
+    if (!questions.length) {
+      questions.push('If you swapped two ideas between neighboring groups, what evidence would prove they are in the wrong place?');
+      questions.push('Which single idea in your world connects to the most other ideas, and why?');
+    }
+    if (!suggestions.length) {
+      suggestions.push('Try Recall Mode ("Test yourself") to see whether your spatial layout helps you rebuild the structure from memory.');
+    }
+
+    return {
+      source: 'offline',
+      strengths: strengths.slice(0, 4),
+      questions: questions.slice(0, 3),
+      suggestions: suggestions.slice(0, 3)
+    };
+  }
+
   window.StemLab.ffPure = {
     FF_SCAFFOLDS: FF_SCAFFOLDS,
     ffScaffold: ffScaffold,
@@ -482,16 +1278,22 @@ window.StemLab = window.StemLab || {
     ffReconcileMembership: ffReconcileMembership,
     ffRenameCategory: ffRenameCategory,
     ffStats: ffStats,
+    ffAddLink: ffAddLink,
+    ffRemoveLink: ffRemoveLink,
+    ffOfflineAssess: ffOfflineAssess,
     ffBuildAssessPrompt: ffBuildAssessPrompt,
     ffParseAssessment: ffParseAssessment,
     ffDocFromGenerated: ffDocFromGenerated,
     ffBuildChallenge: ffBuildChallenge,
-    ffBuildPrintableHtml: ffBuildPrintableHtml
+    ffBuildPrintableHtml: ffBuildPrintableHtml,
+    analyzeFormGraphTopology: analyzeFormGraphTopology
   };
 
   // ═══ TOOL REGISTRATION ═══════════════════════════════════════════════
 
   window.StemLab.registerTool('freeForms', {
+    themeMode: 'native',
+    _engine: _FREEFORMS_PURE_EXPORT,
     icon: '\uD83E\uDDFE', label: 'Free Forms',
     desc: 'Build your own World of Forms: fill an archetypal 3D structure (Venn, story mountain, fishbone…) with your OWN ideas, sculpt them, and get AI coaching on the whole composition.',
     color: 'violet', category: 'creative',
@@ -535,6 +1337,8 @@ window.StemLab = window.StemLab || {
       var addToast = ctx.addToast;
       var awardXP = ctx.awardXP;
       var announceToSR = ctx.announceToSR || announce;
+      var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
+      var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark');
 
       return (function() {
 
@@ -914,10 +1718,17 @@ window.StemLab = window.StemLab || {
         applyRecipe(sel.item.id, next, null);
       };
 
-      // ── Whole-composition AI assessment ──
+      // ── Whole-composition assessment (AI when enabled, deterministic offline coach otherwise) ──
       var stats = ffStats(doc);
       var doAssess = function() {
-        if (!doc || assessBusy || !hasAI || stats.items < 3) return;
+        if (!doc || assessBusy || stats.items < 3) return;
+        if (!hasAI) {
+          var offlineResult = ffOfflineAssess(doc);
+          if (!offlineResult) return;
+          setDoc(function(d) { return d ? Object.assign({}, d, { assessment: offlineResult }) : d; });
+          announceToSR(t('stem.freeforms.sr_assessed', 'Coaching feedback is ready below the builder panel'));
+          return;
+        }
         if (window.StemLab && typeof window.StemLab.screenCrisisText === 'function') {
           var docSample = (doc.items || []).map(function(it) { return (it && it.text) || ''; }).join('\n') + '\n' + String(doc.title || '');
           var _ffAssessCr = window.StemLab.screenCrisisText(docSample, { toolId: 'freeForms', toolName: 'FreeForms', onSafetyFlag: ctx.onSafetyFlag, addToast: addToast });
@@ -1024,7 +1835,7 @@ window.StemLab = window.StemLab || {
           var a = document.createElement('a');
           var slug = String((doc && doc.title) || 'free-forms').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'free-forms';
           a.href = url; a.download = slug + '.png';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); }
           if (addToast) addToast('📷 ' + t('stem.freeforms.snapshot_saved', 'Snapshot saved'), 'success');
         } catch (e) { if (addToast) addToast('⚠️ ' + t('stem.freeforms.snapshot_failed', 'Could not capture the 3D view here.'), 'error'); }
       };
@@ -1042,9 +1853,9 @@ window.StemLab = window.StemLab || {
           var a = document.createElement('a');
           var slug = String(doc.title || 'free-forms').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'free-forms';
           a.href = url; a.download = slug + '-one-pager.html';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
-          if (addToast) addToast('🖨 ' + t('stem.freeforms.print_saved', 'One-pager downloaded — open it and print'), 'success');
+          var okD = false;
+          try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (e) {} }, okD ? 4000 : 0); }
+          if (okD && addToast) addToast('🖨 ' + t('stem.freeforms.print_saved', 'One-pager downloaded — open it and print'), 'success');
         } catch (e) { if (addToast) addToast('⚠️ ' + t('stem.freeforms.print_failed', 'Could not build the one-pager.'), 'error'); }
       };
 
@@ -1086,6 +1897,19 @@ window.StemLab = window.StemLab || {
             });
             lines.push('');
           }
+        }
+        if (doc && Array.isArray(doc.links) && doc.links.length) {
+          var itemIndex = {};
+          (doc.groups || []).forEach(function (g) {
+            (g.items || []).forEach(function (it) { itemIndex[it.id] = it.text; });
+          });
+          lines.push('## Cross-Group Connections');
+          doc.links.forEach(function (lk) {
+            if (itemIndex[lk.from] && itemIndex[lk.to]) {
+              lines.push('- ' + itemIndex[lk.from] + ' —[' + lk.label + ']→ ' + itemIndex[lk.to]);
+            }
+          });
+          lines.push('');
         }
         return lines.join('\n').trim() + '\n';
       };
@@ -1138,6 +1962,9 @@ window.StemLab = window.StemLab || {
             if (res && typeof res.finally === 'function') { res.finally(done); return; }
             if (res && typeof res.then === 'function') { res.then(done, done); return; }
             return;
+          }
+          if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+            if (window.StemListen.speak(text)) { done(); return; }
           }
           if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
             var sp = window.AlloSpeechPlayer.speak(text, { onEnd: done, onError: done });
@@ -1572,7 +2399,8 @@ window.StemLab = window.StemLab || {
                   )
                 ));
               })
-            )
+            ),
+            h(FreeFormsTopologyCanvas, { React: React, doc: doc, isDark: isDark, isContrast: isContrast, reduceMotion: !!(ctx && ctx.reduceMotion), announceToSR: announceToSR })
           )
         );
       }
@@ -1614,9 +2442,9 @@ window.StemLab = window.StemLab || {
             !inChallenge ? h('button', { type: 'button', className: BTN_GHOST, onClick: startChallenge, disabled: !recallEligible,
               title: recallEligible ? t('stem.freeforms.recall_tip', 'Your ideas fall into a tray — put them back from memory') : t('stem.freeforms.recall_needs_more', 'Add at least 4 ideas across 2 groups first') },
               '🎯 ' + t('stem.freeforms.recall', 'Test yourself')) : null,
-            (!inChallenge && hasAI) ? h('button', { type: 'button', className: BTN_HOT + ' ml-auto', onClick: doAssess, disabled: assessBusy || stats.items < 3, 'aria-busy': assessBusy ? 'true' : 'false',
+            !inChallenge ? h('button', { type: 'button', className: BTN_HOT + ' ml-auto', 'data-ff-assess': 'true', onClick: doAssess, disabled: assessBusy || stats.items < 3, 'aria-busy': assessBusy ? 'true' : 'false',
               title: stats.items < 3 ? t('stem.freeforms.assess_needs_items', 'Add at least 3 ideas first') : t('stem.freeforms.assess_tip', 'Ask the AI coach to look at your whole composition') },
-              (assessBusy ? '… ' : '\u{1F9E0} ') + t('stem.freeforms.assess', 'Assess my composition')) : null
+              (assessBusy ? '… ' : '\u{1F9E0} ') + t('stem.freeforms.assess', 'Assess my composition') + (hasAI ? '' : ' (Offline)')) : null
           )
         ),
         // split: sidebar + 3D stage
@@ -1715,6 +2543,54 @@ window.StemLab = window.StemLab || {
               );
             }),
             h('button', { type: 'button', className: BTN_GHOST + ' w-full', onClick: addGroup }, '+ ' + t('stem.freeforms.add_group', 'Add a group')),
+            (function () {
+              var allItems = [];
+              (Array.isArray(doc.groups) ? doc.groups : []).forEach(function (g) {
+                (g.items || []).forEach(function (it) { allItems.push({ id: it.id, text: it.text, group: g.title }); });
+              });
+              if (allItems.length < 2) return null;
+              var itemMap = {};
+              allItems.forEach(function (x) { itemMap[x.id] = x; });
+              var curLinks = Array.isArray(doc.links) ? doc.links : [];
+              return h('details', { 'data-freeforms-links': 'true', className: 'bg-slate-800/75 border border-slate-700 rounded-xl p-2.5' },
+                h('summary', { className: 'cursor-pointer text-xs font-black text-amber-200 list-none flex items-center justify-between py-1' },
+                  h('span', null, '🔗 Cross-Group Links (' + curLinks.length + ')'),
+                  h('span', { className: 'text-slate-300' }, '▾')),
+                h('div', { className: 'mt-2 space-y-2' },
+                  h('form', {
+                    className: 'space-y-1.5',
+                    onSubmit: function (e) {
+                      e.preventDefault();
+                      var f = e.target.elements['ff-link-from'] && e.target.elements['ff-link-from'].value;
+                      var t2 = e.target.elements['ff-link-to'] && e.target.elements['ff-link-to'].value;
+                      var lbl = e.target.elements['ff-link-label'] && e.target.elements['ff-link-label'].value;
+                      if (!f || !t2 || f === t2) return;
+                      setDoc(function (d) { return ffAddLink(d, f, t2, lbl); });
+                      if (e.target.elements['ff-link-label']) e.target.elements['ff-link-label'].value = '';
+                      announceToSR('Cross-group link added.');
+                    }
+                  },
+                    h('label', { htmlFor: 'ff-link-from', className: 'block text-[0.6875rem] font-bold text-slate-300' }, 'From idea'),
+                    h('select', { id: 'ff-link-from', name: 'ff-link-from', defaultValue: allItems[0].id, className: 'w-full bg-slate-900 border border-slate-600 rounded-lg px-2 py-1.5 text-xs text-slate-100' },
+                      allItems.map(function (it) { return h('option', { key: 'lf-' + it.id, value: it.id }, it.text + ' (' + it.group + ')'); })),
+                    h('label', { htmlFor: 'ff-link-to', className: 'block text-[0.6875rem] font-bold text-slate-300' }, 'To idea'),
+                    h('select', { id: 'ff-link-to', name: 'ff-link-to', defaultValue: allItems[1].id, className: 'w-full bg-slate-900 border border-slate-600 rounded-lg px-2 py-1.5 text-xs text-slate-100' },
+                      allItems.map(function (it) { return h('option', { key: 'lt-' + it.id, value: it.id }, it.text + ' (' + it.group + ')'); })),
+                    h('label', { htmlFor: 'ff-link-label', className: 'block text-[0.6875rem] font-bold text-slate-300' }, 'Relationship'),
+                    h('input', { id: 'ff-link-label', name: 'ff-link-label', type: 'text', maxLength: 60, placeholder: 'depends on / causes / contrasts with', className: 'w-full bg-slate-900 border border-slate-600 rounded-lg px-2 py-1.5 text-xs text-slate-100' }),
+                    h('button', { type: 'submit', className: BTN_GHOST + ' w-full' }, '+ Add connection')
+                  ),
+                  curLinks.length > 0 && h('ul', { className: 'space-y-1 text-xs text-slate-200' },
+                    curLinks.map(function (lk) {
+                      var a = itemMap[lk.from], b = itemMap[lk.to];
+                      if (!a || !b) return null;
+                      return h('li', { key: lk.id, className: 'flex items-center justify-between gap-1 bg-slate-900/70 border border-slate-700 rounded-lg px-2 py-1' },
+                        h('span', { className: 'truncate' }, a.text + ' —[' + lk.label + ']→ ' + b.text),
+                        h('button', { type: 'button', className: 'text-rose-300 font-bold px-1.5', onClick: function () { setDoc(function (d) { return ffRemoveLink(d, lk.id); }); } }, '✕'));
+                    }))
+                )
+              );
+            })(),
             // selected-idea detail: note + sculpt
             selected ? h('div', { className: 'bg-violet-950/65 border border-violet-500 rounded-xl p-3 space-y-2' },
               h('div', { className: 'flex items-center justify-between gap-2' },
@@ -1745,56 +2621,61 @@ window.StemLab = window.StemLab || {
                   return h('button', { type: 'button', key: field + axis + delta, className: mini, 'aria-label': label, title: label,
                     onClick: function() { doPartOp(function(P, r) { return P.nudgePart(r, pi, field, axis, delta); }); } }, label.split(' ')[0]);
                 };
-                return h('div', { className: 'pt-2 border-t border-violet-700/60 space-y-1.5' },
-                  h('div', { className: 'flex items-center justify-between text-xs font-bold text-slate-200' },
+                return h('details', { 'data-freeforms-shape-studio': 'true', className: 'pt-2 border-t border-violet-700/60' },
+                  h('summary', { className: 'cursor-pointer select-none flex items-center justify-between text-xs font-bold text-slate-200 list-none py-1' },
                     h('span', null, '🗿 ' + t('stem.freeforms.studio_label', 'Shape studio')),
-                    parts.length ? h('span', { className: 'text-[0.6875rem] text-amber-200 font-bold' }, parts.length + ' ' + t('stem.freeforms.parts_count', 'parts')) : null
-                  ),
-                  // preset shelf — zero-AI quick starts (same recipes the AI emits)
-                  !parts.length ? h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_presets', 'Preset shapes') },
-                    (P3D.PRESETS || []).slice(0, 8).map(function(ps) {
-                      return h('button', { type: 'button', key: ps.id, className: mini, title: ps.label, 'aria-label': t('stem.freeforms.studio_place_preset', 'Place preset') + ' ' + ps.label,
-                        onClick: function() { var r = P3D.getPreset(ps.id); if (r) { setSelPart(0); applyRecipe(selected.item.id, r, t('stem.freeforms.sr_sculpted', 'Sculpture placed')); } } }, ps.emoji);
-                    })) : null,
-                  // add-a-part row — the hand-building entry point
-                  h('div', { className: 'flex flex-wrap gap-1 items-center', role: 'group', 'aria-label': t('stem.freeforms.studio_add_part', 'Add a part') },
-                    h('span', { className: 'text-xs text-slate-300 font-bold px-1' }, '+'),
-                    (P3D.SHAPES || []).map(function(shp) {
-                      return h('button', { type: 'button', key: shp, className: mini, title: t('stem.freeforms.studio_add', 'Add') + ' ' + shp, 'aria-label': t('stem.freeforms.studio_add', 'Add') + ' ' + shp,
-                        onClick: function() { doPartOp(function(P, r) { var n2 = P.addPart(r, shp); return n2; }); setSelPart(parts.length); } }, SHAPE_ICONS[shp] || shp);
-                    })),
-                  // part list + per-part controls (only when something exists)
-                  parts.length ? h('div', { className: 'space-y-1.5' },
-                    h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_parts', 'Parts') },
-                      parts.map(function(p, i) {
-                        return h('button', { type: 'button', key: i, className: mini + (i === pi ? ' ring-2 ring-violet-400' : ''), 'aria-pressed': i === pi ? 'true' : 'false',
-                          'aria-label': t('stem.freeforms.studio_part', 'Part') + ' ' + (i + 1) + ': ' + p.shape,
-                          style: { borderBottom: '3px solid ' + p.color },
-                          onClick: function() { setSelPart(i); } }, SHAPE_ICONS[p.shape] || p.shape);
-                      })),
-                    h('div', { className: 'grid grid-cols-6 gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_move', 'Move the selected part') },
-                      nudge('position', 0, -0.08, '◀ ' + t('stem.freeforms.studio_left', 'Left')),
-                      nudge('position', 0, 0.08, '▶ ' + t('stem.freeforms.studio_right', 'Right')),
-                      nudge('position', 1, 0.08, '⬆ ' + t('stem.freeforms.studio_up', 'Up')),
-                      nudge('position', 1, -0.08, '⬇ ' + t('stem.freeforms.studio_down', 'Down')),
-                      nudge('position', 2, 0.08, '↗ ' + t('stem.freeforms.studio_closer', 'Closer')),
-                      nudge('position', 2, -0.08, '↙ ' + t('stem.freeforms.studio_farther', 'Farther'))
-                    ),
-                    h('div', { className: 'grid grid-cols-6 gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_shape_tools', 'Shape tools') },
-                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_bigger', 'Bigger'), 'aria-label': t('stem.freeforms.studio_bigger', 'Bigger'), onClick: function() { doPartOp(function(P, r) { return P.scalePart(r, pi, 1.25); }); } }, '➕'),
-                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_smaller', 'Smaller'), 'aria-label': t('stem.freeforms.studio_smaller', 'Smaller'), onClick: function() { doPartOp(function(P, r) { return P.scalePart(r, pi, 0.8); }); } }, '➖'),
-                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_spin', 'Spin'), 'aria-label': t('stem.freeforms.studio_spin', 'Spin'), onClick: function() { doPartOp(function(P, r) { return P.nudgePart(r, pi, 'rotation', 1, 30); }); } }, '🔄'),
-                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_recolor', 'Change color'), 'aria-label': t('stem.freeforms.studio_recolor', 'Change color'), onClick: function() { doPartOp(function(P, r) { return P.recolorPart(r, pi); }); } }, '🎨'),
-                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_duplicate', 'Duplicate'), 'aria-label': t('stem.freeforms.studio_duplicate', 'Duplicate'), onClick: function() { doPartOp(function(P, r) { return P.duplicatePart(r, pi); }); } }, '⧉'),
-                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_remove_part', 'Remove part'), 'aria-label': t('stem.freeforms.studio_remove_part', 'Remove part'), onClick: function() { doPartOp(function(P, r) { return P.removePart(r, pi); }); setSelPart(Math.max(0, pi - 1)); } }, '✕')
+                    h('span', { className: 'flex items-center gap-2' },
+                      parts.length ? h('span', { className: 'text-[0.6875rem] text-amber-200 font-bold' }, parts.length + ' ' + t('stem.freeforms.parts_count', 'parts')) : null,
+                      h('span', { className: 'text-slate-300' }, '▾')
                     )
-                  ) : null,
-                  // AI describe row — optional, same recipe format
-                  hasAI ? h('div', { className: 'flex gap-1.5 pt-1' },
-                    h('input', { id: 'ff-sculpt', value: sculptText, onChange: function(e) { setSculptText(e.target.value); }, placeholder: t('stem.freeforms.sculpt_label', 'Or describe it…') + ' ' + selected.item.text, 'aria-label': t('stem.freeforms.sculpt_label', 'Or describe it…'), className: 'flex-1 min-w-0 bg-slate-900 border border-slate-500 rounded-lg px-2 py-1.5 text-xs text-slate-100' }),
-                    h('button', { type: 'button', className: BTN_HOT, onClick: doSculpt, disabled: sculptBusy, 'aria-busy': sculptBusy ? 'true' : 'false' }, sculptBusy ? '…' : '✨ ' + t('stem.freeforms.sculpt', 'Sculpt'))
-                  ) : null,
-                  parts.length ? h('button', { type: 'button', className: BTN_GHOST + ' w-full', onClick: doClearArt }, t('stem.freeforms.clear_art', 'Remove sculpture')) : null
+                  ),
+                  h('div', { className: 'mt-2 space-y-1.5' },
+                    // preset shelf — zero-AI quick starts (same recipes the AI emits)
+                    !parts.length ? h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_presets', 'Preset shapes') },
+                      (P3D.PRESETS || []).slice(0, 8).map(function(ps) {
+                        return h('button', { type: 'button', key: ps.id, className: mini, title: ps.label, 'aria-label': t('stem.freeforms.studio_place_preset', 'Place preset') + ' ' + ps.label,
+                          onClick: function() { var r = P3D.getPreset(ps.id); if (r) { setSelPart(0); applyRecipe(selected.item.id, r, t('stem.freeforms.sr_sculpted', 'Sculpture placed')); } } }, ps.emoji);
+                      })) : null,
+                    // add-a-part row — the hand-building entry point
+                    h('div', { className: 'flex flex-wrap gap-1 items-center', role: 'group', 'aria-label': t('stem.freeforms.studio_add_part', 'Add a part') },
+                      h('span', { className: 'text-xs text-slate-300 font-bold px-1' }, '+'),
+                      (P3D.SHAPES || []).map(function(shp) {
+                        return h('button', { type: 'button', key: shp, className: mini, title: t('stem.freeforms.studio_add', 'Add') + ' ' + shp, 'aria-label': t('stem.freeforms.studio_add', 'Add') + ' ' + shp,
+                          onClick: function() { doPartOp(function(P, r) { var n2 = P.addPart(r, shp); return n2; }); setSelPart(parts.length); } }, SHAPE_ICONS[shp] || shp);
+                      })),
+                    // part list + per-part controls (only when something exists)
+                    parts.length ? h('div', { className: 'space-y-1.5' },
+                      h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_parts', 'Parts') },
+                        parts.map(function(p, i) {
+                          return h('button', { type: 'button', key: i, className: mini + (i === pi ? ' ring-2 ring-violet-400' : ''), 'aria-pressed': i === pi ? 'true' : 'false',
+                            'aria-label': t('stem.freeforms.studio_part', 'Part') + ' ' + (i + 1) + ': ' + p.shape,
+                            style: { borderBottom: '3px solid ' + p.color },
+                            onClick: function() { setSelPart(i); } }, SHAPE_ICONS[p.shape] || p.shape);
+                        })),
+                      h('div', { className: 'grid grid-cols-6 gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_move', 'Move the selected part') },
+                        nudge('position', 0, -0.08, '◀ ' + t('stem.freeforms.studio_left', 'Left')),
+                        nudge('position', 0, 0.08, '▶ ' + t('stem.freeforms.studio_right', 'Right')),
+                        nudge('position', 1, 0.08, '⬆ ' + t('stem.freeforms.studio_up', 'Up')),
+                        nudge('position', 1, -0.08, '⬇ ' + t('stem.freeforms.studio_down', 'Down')),
+                        nudge('position', 2, 0.08, '↗ ' + t('stem.freeforms.studio_closer', 'Closer')),
+                        nudge('position', 2, -0.08, '↙ ' + t('stem.freeforms.studio_farther', 'Farther'))
+                      ),
+                      h('div', { className: 'grid grid-cols-6 gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_shape_tools', 'Shape tools') },
+                        h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_bigger', 'Bigger'), 'aria-label': t('stem.freeforms.studio_bigger', 'Bigger'), onClick: function() { doPartOp(function(P, r) { return P.scalePart(r, pi, 1.25); }); } }, '➕'),
+                        h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_smaller', 'Smaller'), 'aria-label': t('stem.freeforms.studio_smaller', 'Smaller'), onClick: function() { doPartOp(function(P, r) { return P.scalePart(r, pi, 0.8); }); } }, '➖'),
+                        h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_spin', 'Spin'), 'aria-label': t('stem.freeforms.studio_spin', 'Spin'), onClick: function() { doPartOp(function(P, r) { return P.nudgePart(r, pi, 'rotation', 1, 30); }); } }, '🔄'),
+                        h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_recolor', 'Change color'), 'aria-label': t('stem.freeforms.studio_recolor', 'Change color'), onClick: function() { doPartOp(function(P, r) { return P.recolorPart(r, pi); }); } }, '🎨'),
+                        h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_duplicate', 'Duplicate'), 'aria-label': t('stem.freeforms.studio_duplicate', 'Duplicate'), onClick: function() { doPartOp(function(P, r) { return P.duplicatePart(r, pi); }); } }, '⧉'),
+                        h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_remove_part', 'Remove part'), 'aria-label': t('stem.freeforms.studio_remove_part', 'Remove part'), onClick: function() { doPartOp(function(P, r) { return P.removePart(r, pi); }); setSelPart(Math.max(0, pi - 1)); } }, '✕')
+                      )
+                    ) : null,
+                    // AI describe row — optional, same recipe format
+                    hasAI ? h('div', { className: 'flex gap-1.5 pt-1' },
+                      h('input', { id: 'ff-sculpt', value: sculptText, onChange: function(e) { setSculptText(e.target.value); }, placeholder: t('stem.freeforms.sculpt_label', 'Or describe it…') + ' ' + selected.item.text, 'aria-label': t('stem.freeforms.sculpt_label', 'Or describe it…'), className: 'flex-1 min-w-0 bg-slate-900 border border-slate-500 rounded-lg px-2 py-1.5 text-xs text-slate-100' }),
+                      h('button', { type: 'button', className: BTN_HOT, onClick: doSculpt, disabled: sculptBusy, 'aria-busy': sculptBusy ? 'true' : 'false' }, sculptBusy ? '…' : '✨ ' + t('stem.freeforms.sculpt', 'Sculpt'))
+                    ) : null,
+                    parts.length ? h('button', { type: 'button', className: BTN_GHOST + ' w-full', onClick: doClearArt }, t('stem.freeforms.clear_art', 'Remove sculpture')) : null
+                  )
                 );
               })()
             ) : null
@@ -1816,6 +2697,7 @@ window.StemLab = window.StemLab || {
         h('div', { className: 'mt-2.5 px-3 py-2 rounded-xl bg-slate-900/75 border border-slate-700/80 text-xs text-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1' },
           h('span', null, '🖱️ ' + t('stem.freeforms.stage_hint', 'In the space: drag an idea to place it · drag the background to orbit · scroll to zoom · [ and ] move a selected idea between groups.'))
         ),
+        h(FreeFormsTopologyCanvas, { React: React, doc: doc, isDark: isDark, isContrast: isContrast, reduceMotion: !!(ctx && ctx.reduceMotion), announceToSR: announceToSR }),
         // assessment cards (hidden during recall so the coach can't spoil answers)
         (!inChallenge && doc.assessment) ? h('div', { className: 'mt-3 space-y-2', 'aria-label': t('stem.freeforms.coach_heading', 'Coaching feedback') },
           h('div', { className: 'flex flex-wrap items-center justify-between gap-2 px-1' },

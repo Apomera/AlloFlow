@@ -680,6 +680,15 @@
     "debrief_downloaded": "Shift debrief downloaded.",
     "debrief_download_failed": "Download unavailable in this browser.",
     "copy_debrief": "Copy debrief",
-    "download_debrief": "Download .txt"
+    "download_debrief": "Download .txt",
+    "study_2d": "2D radar",
+    "study_3d": "3D airspace",
+    "study_compare": "Compare",
+    "study_views": "Airspace radar views",
+    "study_leg_traffic": "Aircraft & altitude",
+    "study_leg_selected": "Selected aircraft",
+    "study_leg_priority": "Priority / emergency",
+    "study_leg_conflict": "Separation conflict",
+    "study_leg_runway": "Runway & approach"
   }
 }

@@ -26,7 +26,7 @@ function _ensureEndSessionPreviewA11yCss() {
   if (document.getElementById(END_SESSION_PREVIEW_A11Y_CSS_ID)) return;
   const style = document.createElement('style');
   style.id = END_SESSION_PREVIEW_A11Y_CSS_ID;
-  style.textContent = ['[data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '@media (forced-colors: active) {', '  [data-end-session-preview="true"] [role="dialog"] { border: 2px solid CanvasText !important; }', '  [data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-end-session-preview="true"], [data-end-session-preview="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}', '@media screen {', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] [role="dialog"], [data-end-session-preview="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] :where(div,section,article,aside,header,footer,details,p,code,a,label,span,li)[class*="bg-"]:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) { color: var(--allo-rt-fg, #432714) !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-700"],[class~="bg-amber-700"]), :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-700"],[class~="bg-amber-700"]) * { color: #ffffff !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] [role="dialog"], [data-end-session-preview="true"] [role="dialog"][data-reading-theme="dark"] { background-color: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; color-scheme: dark; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :where(div,section,article,aside,header,footer,details,p,code,a,label,span,li)[class*="bg-"]:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) { background-color: #0f172a !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) { color: #f1f5f9 !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"]) { background-color: #4338ca !important; border-color: #818cf8 !important; color: #ffffff !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] [class~="bg-violet-700"] { background-color: #6d28d9 !important; border-color: #a78bfa !important; color: #ffffff !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] [class~="bg-amber-700"] { background-color: #b45309 !important; border-color: #fbbf24 !important; color: #ffffff !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-700"],[class~="bg-amber-700"]) * { color: #ffffff !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) * { color: #f8fafc !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :is(input,textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 2px !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] [role="dialog"], [data-end-session-preview="true"] [role="dialog"][data-reading-theme="highContrast"] { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; color-scheme: dark; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :where(div,section,article,aside,header,footer,details,p,code,a,label,span,li)[class*="bg-"]:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) { background-color: #000000 !important; background-image: none !important; border: 2px solid #ffffff !important; color: #ffffff !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) { color: #ffffff !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :where(h1,h2,h3,h4,legend,summary) { color: #ffff00 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-700"],[class~="bg-amber-700"]) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-700"],[class~="bg-amber-700"]) * { color: #000000 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) * { color: #ffff00 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #000000 !important; border: 2px solid #ffffff !important; color: #ffffff !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :is(input,textarea)::placeholder { color: #ffff00 !important; opacity: 1 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }', '}'].join('\n');
+  style.textContent = ['[data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }', '@media (forced-colors: active) {', '  [data-end-session-preview="true"] [role="dialog"] { border: 2px solid CanvasText !important; }', '  [data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-end-session-preview="true"], [data-end-session-preview="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}', '@media print {', '  [data-end-session-preview="true"], div.fixed:has(> [data-end-session-preview="true"]) { display: none !important; }', '}', '@media screen {', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] [role="dialog"], [data-end-session-preview="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] :where(div,section,article,aside,header,footer,details,p,code,a,label,span,li)[class*="bg-"]:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) { color: var(--allo-rt-fg, #432714) !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-700"],[class~="bg-amber-700"]), :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-700"],[class~="bg-amber-700"]) * { color: #ffffff !important; }', '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: var(--allo-rt-control, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] [role="dialog"], [data-end-session-preview="true"] [role="dialog"][data-reading-theme="dark"] { background-color: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; color-scheme: dark; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :where(div,section,article,aside,header,footer,details,p,code,a,label,span,li)[class*="bg-"]:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) { background-color: #0f172a !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) { color: #f1f5f9 !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"]) { background-color: #4338ca !important; border-color: #818cf8 !important; color: #ffffff !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] [class~="bg-violet-700"] { background-color: #6d28d9 !important; border-color: #a78bfa !important; color: #ffffff !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] [class~="bg-amber-700"] { background-color: #b45309 !important; border-color: #fbbf24 !important; color: #ffffff !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-700"],[class~="bg-amber-700"]) * { color: #ffffff !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) * { color: #f8fafc !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :is(input,textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-end-session-preview="true"] :focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 2px !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] [role="dialog"], [data-end-session-preview="true"] [role="dialog"][data-reading-theme="highContrast"] { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; color-scheme: dark; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :where(div,section,article,aside,header,footer,details,p,code,a,label,span,li)[class*="bg-"]:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) { background-color: #000000 !important; background-image: none !important; border: 2px solid #ffffff !important; color: #ffffff !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) { color: #ffffff !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :where(h1,h2,h3,h4,legend,summary) { color: #ffff00 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-700"],[class~="bg-amber-700"]) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :is([class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-violet-700"],[class~="bg-amber-700"]) * { color: #000000 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] button:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) * { color: #ffff00 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #000000 !important; border: 2px solid #ffffff !important; color: #ffffff !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :is(input,textarea)::placeholder { color: #ffff00 !important; opacity: 1 !important; }', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-end-session-preview="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }', '}'].join('\n');
   document.head.appendChild(style);
 }
 _ensureEndSessionPreviewA11yCss();
@@ -166,6 +166,26 @@ function EndSessionPreview({
       if (!dialog.isConnected || !isTopTrap()) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
+        const activeEl = document.activeElement;
+        try {
+          if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return;
+        } catch (_) {}
+        const openDetails = activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]') || event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]');
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+          openDetails.open = false;
+          const summary = openDetails.querySelector(':scope > summary');
+          if (summary && typeof summary.focus === 'function') {
+            try {
+              summary.focus({
+                preventScroll: true
+              });
+            } catch (_) {}
+          }
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         const latest = endPreviewStateRef.current;
@@ -333,14 +353,68 @@ function EndSessionPreview({
     label: tx('end_session.note_chip_vocab', '+ Revisit key terms'),
     snippet: tx('end_session.note_snippet_vocab', 'Revisit key vocabulary with: ')
   }];
+  const noteSelectionRef = React.useRef({
+    start: null,
+    end: null
+  });
+  const captureNoteSelection = el => {
+    if (!el || typeof el.selectionStart !== 'number' || typeof el.selectionEnd !== 'number') return;
+    noteSelectionRef.current = {
+      start: el.selectionStart,
+      end: el.selectionEnd
+    };
+  };
   const appendNoteStarter = snippet => {
     if (typeof setEndSessionNote !== 'function') return;
     const base = String(endSessionNote || '');
-    const joined = base.trim() ? base.trimEnd() + '\n' + snippet : snippet;
-    setEndSessionNote(joined.slice(0, 500));
+    const saved = noteSelectionRef.current || {};
+    let nextValue;
+    let nextCaret;
+    const hasMidSelection = typeof saved.start === 'number' && typeof saved.end === 'number' && saved.start >= 0 && saved.end <= base.length && (saved.start !== saved.end || saved.start > 0 && saved.start < base.length);
+    if (hasMidSelection) {
+      const before = base.slice(0, saved.start);
+      const after = base.slice(saved.end);
+      const needsLeadSpace = before.length > 0 && !/\s$/.test(before) && !/^\s/.test(snippet);
+      const insertText = (needsLeadSpace ? ' ' : '') + snippet;
+      nextValue = (before + insertText + after).slice(0, 500);
+      nextCaret = Math.min(nextValue.length, before.length + insertText.length);
+    } else {
+      const prefix = base.trim() ? base.trimEnd() + '\n' : '';
+      nextValue = (prefix + snippet).slice(0, 500);
+      nextCaret = Math.min(nextValue.length, prefix.length + snippet.length);
+    }
+    setEndSessionNote(nextValue);
+    noteSelectionRef.current = {
+      start: nextCaret,
+      end: nextCaret
+    };
+    Promise.resolve().then(() => {
+      try {
+        const box = effectiveDialogRef.current?.querySelector('#end-session-note');
+        if (box && typeof box.focus === 'function') {
+          box.focus();
+          if (typeof box.setSelectionRange === 'function') box.setSelectionRange(nextCaret, nextCaret);
+        }
+      } catch (_) {}
+    });
+  };
+  const handleNoteChipsKeyDown = event => {
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key;
+    if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+    const group = event.currentTarget;
+    if (!group) return;
+    const buttons = Array.from(group.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+    if (buttons.length < 2) return;
+    const idx = buttons.indexOf(document.activeElement);
+    if (idx === -1) return;
+    const isRtl = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(group).direction === 'rtl' || typeof document !== 'undefined' && document.documentElement?.dir === 'rtl';
+    let nextIdx = idx;
+    if (key === 'Home') nextIdx = 0;else if (key === 'End') nextIdx = buttons.length - 1;else if (key === 'ArrowRight') nextIdx = isRtl ? (idx - 1 + buttons.length) % buttons.length : (idx + 1) % buttons.length;else if (key === 'ArrowLeft') nextIdx = isRtl ? (idx + 1) % buttons.length : (idx - 1 + buttons.length) % buttons.length;
+    event.preventDefault();
+    event.stopPropagation();
     try {
-      const box = effectiveDialogRef.current?.querySelector('#end-session-note');
-      if (box && typeof box.focus === 'function') box.focus();
+      buttons[nextIdx].focus();
     } catch (_) {}
   };
   const bionicOn = typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic() : false;
@@ -529,7 +603,7 @@ function EndSessionPreview({
   };
   return /*#__PURE__*/React.createElement("div", {
     "data-end-session-preview": "true",
-    className: "fixed inset-0 z-[10020] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4",
+    className: "no-print print:hidden fixed inset-0 z-[10020] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4",
     role: "presentation"
   }, /*#__PURE__*/React.createElement("div", {
     ref: endSessionPreviewRef,
@@ -552,21 +626,21 @@ function EndSessionPreview({
   }, /*#__PURE__*/React.createElement("div", {
     className: "rounded-xl bg-emerald-50 p-3 text-center"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-2xl font-black text-emerald-700"
+    className: "text-2xl font-black text-emerald-900"
   }, formatCount(Object.keys(summary.participants || {}).length)), /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-emerald-800"
+    className: "text-xs font-bold text-emerald-900"
   }, tx('end_session.roster_matched', 'Roster matched'))), /*#__PURE__*/React.createElement("div", {
     className: "rounded-xl bg-amber-50 p-3 text-center"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-2xl font-black text-amber-700"
+    className: "text-2xl font-black text-amber-900"
   }, formatCount((summary.absentCodenames || []).length)), /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-amber-800"
+    className: "text-xs font-bold text-amber-900"
   }, tx('end_session.not_present', 'Not present'))), /*#__PURE__*/React.createElement("div", {
     className: "rounded-xl bg-rose-50 p-3 text-center"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-2xl font-black text-rose-700"
+    className: "text-2xl font-black text-rose-900"
   }, formatCount((summary.unmatchedCodenames || []).length)), /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-rose-800"
+    className: "text-xs font-bold text-rose-900"
   }, tx('end_session.unmatched', 'Unmatched')))), summary.organizerActivity && (() => {
     const organizer = summary.organizerActivity;
     const counts = organizer.statusCounts || {};
@@ -786,7 +860,9 @@ function EndSessionPreview({
     "aria-label": tx('reading_settings.title', 'Reading settings'),
     title: tx('reading_settings.title', 'Reading settings'),
     className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
-  }, "Aa"), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "Aa")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-end-session-listen": "true",
     "data-help-key": "end_session_listen",
@@ -798,6 +874,7 @@ function EndSessionPreview({
     htmlFor: "end-session-note"
   }, tx('end_session.optional_codename_note', 'Optional codename-only teacher note')), typeof setEndSessionNote === 'function' && /*#__PURE__*/React.createElement("div", {
     "data-end-session-note-chips": "true",
+    onKeyDown: handleNoteChipsKeyDown,
     className: "mb-2 flex flex-wrap gap-1.5",
     role: "group",
     "aria-label": tx('end_session.note_starters_aria', 'Quick codename-only note starters')
@@ -806,15 +883,20 @@ function EndSessionPreview({
     type: "button",
     "data-end-session-note-chip": starter.id,
     onClick: () => appendNoteStarter(starter.snippet),
-    className: "min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: "min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none"
   }, starter.label))), /*#__PURE__*/React.createElement("textarea", {
     id: "end-session-note",
     "aria-describedby": "end-session-note-privacy",
     value: endSessionNote,
     maxLength: 500,
     onChange: event => {
+      captureNoteSelection(event.target);
       if (typeof setEndSessionNote === 'function') setEndSessionNote(event.target.value.slice(0, 500));
     },
+    onSelect: event => captureNoteSelection(event.target),
+    onKeyUp: event => captureNoteSelection(event.target),
+    onClick: event => captureNoteSelection(event.target),
+    onBlur: event => captureNoteSelection(event.target),
     rows: 3,
     placeholder: tx('end_session.teacher_note_placeholder', 'Example: Azure Fox may benefit from a fractions review'),
     className: "w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none"
@@ -825,7 +907,7 @@ function EndSessionPreview({
   }, tx('end_session.note_privacy_guidance', 'Use codenames only. This note is stored with the roster summary and included in roster backups.')), /*#__PURE__*/React.createElement("span", {
     className: "shrink-0"
   }, endSessionNote.length, "/500")), !rosterKey && /*#__PURE__*/React.createElement("p", {
-    className: "mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2"
+    className: "mt-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2"
   }, tx('end_session.roster_required_notice', 'Create or import a class roster to save longitudinal summaries. You can still end this session normally.')), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-col sm:flex-row gap-2 mt-5 justify-end"
   }, /*#__PURE__*/React.createElement("button", {

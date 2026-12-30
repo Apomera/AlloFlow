@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -171,7 +172,7 @@ describe('Wave 77 — Non-Latin Submission Unblocking, Shared-Device FERPA Isola
     // _lmExtractKeyTerms now strips reference sections first (_lmStripRefsForMetrics); the real helper comes with it.
     const refsAt = lmSrc.indexOf('function _lmStripRefsForMetrics(text) {');
     expect(refsAt, '_lmStripRefsForMetrics').toBeGreaterThan(-1);
-    const stripRefs = lmSrc.slice(refsAt, lmSrc.indexOf('\n}', refsAt) + 2);
+    const stripRefs = lmSrc.slice(refsAt, indexOfOrThrow(lmSrc, '\n}', { from: refsAt }) + 2);
     const extractTerms = new Function(stripRefs + '\n' + lmSrc.slice(s, e) + '\nreturn _lmExtractKeyTerms;')();
     const arTerms = extractTerms('التمثيل الضوئي عملية مهمة في النباتات الخضراء والنباتات تنتج الأكسجين');
     expect(arTerms.length).toBeGreaterThanOrEqual(3);

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
@@ -242,9 +243,11 @@ describe('Wave 33 Pass 3 - printable_model_module.js runtime security & math har
 });
 
 describe('Wave 33 Pass 3 - FullPackRunView, FabStack, CanvasRecoveryDialog, InfoModal & LiveSessionDock', () => {
-  it('view_full_pack_run_source.jsx remains hook-free, gates student AI fail-closed, and blocks prohibited adapted text', () => {
+  it('view_full_pack_run_source.jsx mounts as a React component with unconditional focus hooks, gates student AI fail-closed, and blocks prohibited adapted text', () => {
     const src = read('view_full_pack_run_source.jsx');
-    expect(src).not.toMatch(/React\.use(State|Effect|Ref|Memo|Callback|Context)\b/);
+    const host = read('AlloFlowANTI.txt');
+    expect(host).toContain("const FullPackRunView = _alloCreateFirstWaveCdnView('FullPackRunView', '__alloLazyFullPackRunView', '📦');");
+    expect(host).toContain('{(View) => React.createElement(View, surfaceProps)}');
     expect(src).toContain('const studentAiBlocked = typeof window !== \'undefined\'');
     expect(src).toContain('disabled={!hasSourceOrAnalysis || isProcessing || isRunActive || !aiCapability.text || studentAiBlocked}');
     expect(src).toContain("disabled={!fullPackAddType || (fullPackAddType === 'alignment-report' && !sectionHasStandards) || (fullPackAddType === 'simplified' && sectionAdaptedTextPolicy === 'prohibited')}");
@@ -282,9 +285,7 @@ describe('Wave 33 Pass 3 - FullPackRunView, FabStack, CanvasRecoveryDialog, Info
     // Template-string contract for main_resources_wave20_2026_11_20.test.js
     expect(src).toContain('className={`shrink-0 min-h-11 rounded-md border border-indigo-300');
     // Exact 3 needsStorageApproval occurrences in error branch
-    const errStart = src.indexOf("canvasRecoveryDialogMode === 'error'");
-    const choiceStart = src.indexOf("canvasRecoveryDialogMode === 'choice'");
-    const errSlice = src.slice(errStart, choiceStart);
+    const errSlice = sliceBetween(src, "canvasRecoveryDialogMode === 'error'", "canvasRecoveryDialogMode === 'choice'");
     expect((errSlice.match(/needsStorageApproval/g) || []).length).toBe(3);
     expect(errSlice).not.toContain("canvasRecoveryErrorCode === 'allo/approval-required'");
     // Hardening checks

@@ -1,4 +1,5 @@
 import { beforeAll, afterEach, describe, it, expect, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
@@ -52,17 +53,15 @@ describe('Assess authoring choices', () => {
 
   it('passes explicit empty choices through Lesson Map and excludes unchecked topics in the generation prompt', () => {
     const map = readFileSync('view_lesson_map_source.jsx', 'utf8');
-    const start = map.indexOf('const mode = sub.quizMode || cardOptState.quizMode;');
     const collect = new Function('sub', 'panelExtraConfigRef', 'const cardOptState = {quizMcqCount:3, quizReflectionCount:1}, out = {}, touched = true;' +
-      map.slice(start, map.indexOf('if (cardOptState.imageStyle)', start)) + 'return out;');
+      sliceBetween(map, 'const mode = sub.quizMode || cardOptState.quizMode;', 'if (cardOptState.imageStyle)', { file: 'view_lesson_map_source.jsx' }) + 'return out;');
     const config = mode => collect({ quizMode: mode }, { current: { quiz: { reviewSourceIds: ['old-a'], reviewConcepts: [], criterionIds: [] } } });
     expect(config('exit-ticket').criterionIds).toEqual([]);
     const request = config('review');
     expect(request.reviewConcepts).toEqual([]);
     const dispatcher = readFileSync('generate_dispatcher_source.jsx', 'utf8');
-    const from = dispatcher.indexOf('const excludedConcepts = Array.isArray(configOverride.reviewConcepts)');
     const prompt = new Function('configOverride', '_reviewSelection', 'let analysisContext;' +
-      dispatcher.slice(from, dispatcher.indexOf('let dokInstruction', from)).trim().slice(0, -1) + 'return analysisContext;');
+      sliceBetween(dispatcher, 'const excludedConcepts = Array.isArray(configOverride.reviewConcepts)', 'let dokInstruction', { file: 'generate_dispatcher_source.jsx' }).trim().slice(0, -1) + 'return analysisContext;');
     const result = prompt(request, api.resolveReviewContext(sources, request.reviewSourceIds, request.reviewConcepts));
     expect(result).toContain('Do not assess these unselected concepts: ["plant needs","light"]');
     expect(result).not.toContain('Sample central concepts');

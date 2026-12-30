@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab,
@@ -12,8 +13,8 @@ const FILE = process.env.HEATLAB_SRC || 'stem_lab/stem_tool_heatlab.js';
 const SRC = fs.readFileSync(FILE, 'utf8');
 
 function table(startMark) {
-  const a = SRC.indexOf(startMark);
-  const b = SRC.indexOf('\n  ];', a);
+  const a = indexOfOrThrow(SRC, startMark);
+  const b = indexOfOrThrow(SRC, '\n  ];', { from: a });
   return new Function('return ' + SRC.slice(a + startMark.length - 1, b) + '\n  ]')();
 }
 const MATERIALS = table('var MATERIALS = [');

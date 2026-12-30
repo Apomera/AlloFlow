@@ -1,0 +1,357 @@
+# Database Systems: Session 2 - Physical Storage Systems
+
+**Deck Overview:** Lecture covering the storage hierarchy, magnetic disk mechanics (tracks, sectors, seek time, rotational latency, data-transfer rate, MTTF), flash/SSD storage, and RAID levels 0 through 6. All 40 slides are linearized below with semantic headings and lists for screen-reader navigation.
+
+## Key Quantitative Storage Formulas (MathML)
+
+**Average Rotational Latency:** t sub rot equals one half times 60 over RPM
+
+**Disk Access Time:** t sub access equals t sub seek plus t sub rot plus t sub transfer
+
+**RAID Mirroring Mean Time to Data Loss:** MTTDL equals the fraction with numerator MTTF squared and denominator 2 MTTR
+
+## Slide 1: Database Systems
+
+Session 2: Physical Storage Systems Instructor: Behrooz Mansouri Fall 2023, University of Southern Maine
+
+## Slide 2: In this Session
+
+- Storage Hierarchy
+- RAID
+- Disk-Block Access
+
+## Slide 3: Classification of Physical Storage Media
+
+Can differentiate storage into:
+
+- volatile storage: loses contents when power is switched off
+- non-volatile storage: contents persist even when power is switched off
+- Includes secondary and tertiary storage, as well as batter-backed up main-memory Factors affecting choice of storage media include
+- Speed with which data can be accessed
+- Cost per unit of data
+- Reliability
+
+## Slide 4: Storage Hierarchy
+
+Cache: the fastest and most costly form of storage. Cache memory is relatively small We shall not be concerned about managing cache storage in the database system Main memory: the storage medium used for data that are available to be operated on is main memory Flash memory: differs from main memory in that stored data are retained even if power is turned off (or fails) Has a lower cost per byte than main memory, but a higher cost per byte than magnetic disks
+
+## Slide 5: Storage Hierarchy
+
+Magnetic disk: the primary medium for the long-term online storage of data is the magnetic disk drive, which is also referred to as the hard disk drive (HDD) Optical disk: The digital video disk (DVD) is an optical storage medium, with data written and read back using a laser light source Magnetic tapes: tape storage is used primarily for backup and archival data Archival data refers to data that must be stored safely for a long period of time, often for legal reasons
+
+## Slide 6: Storage Hierarchy
+
+Primary storage: Fastest media but volatile (cache, main memory) Secondary storage: next level in hierarchy, non-volatile, moderately fast access time
+
+- also called on-line storage
+- e.g., flash memory, magnetic disks Tertiary storage: lowest level in hierarchy, non-volatile, slow access time
+- also called off-line storage and used for archival storage
+- e.g., magnetic tape, optical storage
+- Magnetic tape
+- Sequential access, 1 to 12 TB capacity
+- A few drives with many tapes
+- Juke boxes with petabytes (1000’s of TB) of storage
+
+## Slide 7: Storage Interfaces
+
+Disk interface standards families
+
+- SATA (Serial Advanced Technology Attachment)
+- SATA 3 supports data transfer speeds of up to 6 gigabits/sec
+- SAS (Serial Attached SCSI(Small Computer System Interface))
+- SAS Version 3 supports 12 gigabits/sec
+- NVMe (Non-Volatile Memory Express) interface
+- Works with PCIe connectors to support lower latency and higher transfer rates
+- Supports data transfer rates of up to 24 gigabits/sec SATA: $6 SAS: $10 NVMe: $30
+
+## Slide 8: NAS vs. SAN
+
+- In Network Attached Storage (NAS) networked storage provides a file system interface using networked file system protocol, instead of providing a disk system interface
+- In Storage Area Networks (SAN), many disks are connected by a high-speed network to a number of servers
+- More information on YouTube
+
+## Slide 9: Magnetic Hard Disk Mechanism
+
+Each disk platter has a flat, circular shape The disk surface is logically divided into tracks, which are subdivided into sectors A sector is the smallest unit of data that can be read from or written to the disk The read-write head stores data on a sector magnetically as reversals of the direction of magnetization of the magnetic material A disk typically contains many platters, and the read-write heads of all the tracks are mounted on a single assembly called a disk arm and move together Tracks of all the platters together are called the i th cylinder Schematic diagram of a magnetic disk On YouTube
+
+## Slide 10: Performance Measures of Disks
+
+Access time: the time it takes from when a read or write request is issued to when data transfer begins. Consists of:
+
+- Seek time: time it takes to reposition the arm over the correct track
+- Rotational latency: time it takes for the sector to be accessed to appear under the head Data-transfer rate: the rate at which data can be retrieved from or stored to the disk
+- Average access times range from 5 to 20 milliseconds depending on the disk model Requests for disk I/O are typically generated by the file system, but can be generated directly by the database system
+- Each request specifies the address on the disk to be referenced; that address is in the form of a block number
+- Disk block is a logical unit for storage allocation and retrieval
+- (typically range from 4 to 16 kilobytes)
+- Page is often used to refer to blocks
+
+## Slide 11: Disk Access
+
+A sequence of requests for blocks from disk:
+
+- Sequential access
+- Successive requests are for successive disk blocks (same or adjacent tracks)
+- Disk seek required only for first block
+- Random access
+- Successive requests are for blocks that can be anywhere on disk
+- Each access requires a seek
+- Transfer rates are low since a lot of time is wasted in seeks
+- I/O operations per second (IOPS): number of random block reads that a disk can support per second
+
+Mean time to failure (MTTF): the average time the disk is expected to run continuously without any failure
+
+- Typically 3 to 5 years
+- MTTF decreases as disk ages
+
+## Slide 12: Flash Memory
+
+Flash storage drives consume up to 50% less power than similar capacity HDDs, and are capable of much faster read/write speeds There are two types of flash memory:
+
+- NAND flash
+- Used widely for storage, cheaper than NOR flash
+- Requires page-at-a-time read (page: 512 bytes to 4 KB)
+- Page can only be written once; must be erased to allow rewrite
+- Solid-state disks (SSDs) are built using NAND flash and provide the same block-oriented interface as disk storage
+- NOR flash
+- Faster to read than NAND flash, but it is also more expensive and it takes longer to erase and write new data
+
+## Slide 13: RAID
+
+(Redundant Arrays of Independent Disks) (Redundant Arrays of Inexpensive Disks)
+
+## Slide 14: Redundant Arrays of Independent Disks (RAID)
+
+Having a large number of disks in a system presents opportunities for improving the rate at which data can be read or written, if the disks are operated in parallel RAID: disk organization techniques that manage a large number of disks, providing a view of a single disk of
+
+- High capacity and speed by using multiple disks in parallel
+- High reliability by storing data redundantly, so that data can be recovered even if a disk fails The chance that some disk out of a set of N disks will fail is much higher than the chance that a specific single disk will fail
+- e.g., a system with 100 disks, each with MTTF of 100,000 hours (approx. 11 years), will have a system MTTF of 1000 hours (approx. 41 days)
+- Techniques for using redundancy to avoid data loss are critical with large numbers of disks
+
+## Slide 15: Improvement of Reliability via Redundancy
+
+Redundancy: store extra information that can be used to rebuild information lost in a disk failure Simplest approach: Mirroring (AKA shadowing)
+
+- Duplicate every disk. Logical disk consists of two physical disks
+- Every write is carried out on both disks → Reads can take place from either disk
+- If one disk in a pair fails, data still available in the other
+- Data loss would occur only if a disk fails, and its mirror disk also fails before the system is repaired
+- Mean time to data loss depends on mean time to failure, and mean time to repair
+
+## Slide 16: Improvement in Performance via Parallelism
+
+Two main goals of parallelism in a disk system:
+
+- Load-balance multiple small accesses to increase throughput
+- Parallelize large accesses to reduce response time Improve transfer rate by striping data across multiple disks
+- Simplest form: splitting the bits of each byte across multiple disks; such striping is called bit-level striping
+- Each access can read data at eight times the rate of a single disk
+- Block-level striping: stripes blocks across multiple disks
+- With n disks, block i (logical block ID starting from 0) of a file goes to disk (i mod n) + 1
+- A request for a long sequence of blocks can utilize all disks in parallel
+
+## Slide 17: RAID Levels
+
+Schemes to provide redundancy at lower cost by using disk striping combined with parity bits
+
+- Different RAID organizations, or RAID levels, have differing cost, performance, and reliability characteristics RAID Level 0: Block striping; non-redundant
+- Used in high-performance applications where data loss is not critical RAID Level 1: Mirrored disks with block striping
+- Offers best write performance
+- Popular for applications such as storing log files in a database system
+- Sometime referred to as RAID level 10; Level 1 showing just mirroring with no striping
+
+## Slide 18: Parity Blocks
+
+For a given set of blocks, a parity block can be computed and stored on disk
+
+- The i th bit of the parity block is computed as the “exclusive or” (XOR) of the i th bits of the all blocks in the set To recover data for a block, compute XOR of bits from all other blocks in the set including the parity block Whenever a block is written, the parity block for its set must be recomputed and written to disk
+- Reading all the other blocks in the set from disk and computing the new parity block
+- By computing the XOR of the old value of the parity block with the old and new value of the updated block
+
+## Slide 19: RAID Levels
+
+RAID Level 5: Block-Interleaved Distributed Parity; partitions data and parity among all N + 1 disks, rather than storing data in N disks and parity in 1 disk
+
+- e.g., with 5 disks, the parity block for nth set of blocks is stored on disk (n mod 5) + 1, with the data blocks stored on the other 4 disks
+
+## Slide 20: RAID Levels
+
+RAID Level 6: P+Q Redundancy scheme; similar to Level 5, but stores two error correction blocks (P, Q) instead of single parity block to guard against multiple disk failures
+
+- Better reliability than Level 5 at a higher cost
+- Becoming more important as storage sizes increase Other levels:
+- RAID Level 2: stripes data at the bit (rather than block) level
+- RAID Level 3: consists of byte-level striping with a dedicated parity disk
+- RAID Level 4: Block-Interleaved Parity; uses block-level striping, and keeps a parity block on a separate parity disk for corresponding blocks from N other disks Recent paper on RAID: Elastic RAID: Implementing RAID over SSDs with Built-in Transparent Compression
+
+## Slide 21: RAID Levels
+
+Visual slide content (Slide 21: RAID Levels).
+
+## Slide 22: Choice of RAID Level
+
+Factors in choosing RAID level
+
+- Monetary cost of extra disk-storage requirements
+- Number of I/O operations per second, and bandwidth during normal operation
+- Performance during failure
+- Performance during rebuild of failed disk
+
+## Slide 23: Choice of RAID Level
+
+Factors in choosing RAID level
+
+- Monetary cost of extra disk-storage requirements
+- Number of I/O operations per second, and bandwidth during normal operation
+- Performance during failure
+- Performance during rebuild of failed disk The following can be considered:
+- RAID 0 is used only when data safety is not important
+- Level 1 provides much better write performance than level 5
+- Level 1 had higher storage cost than level 5
+- Level 5 is preferred for applications where writes are sequential and large (many blocks), and need large amounts of data storage
+- Level 6 gives better data protection than RAID 5 since it can tolerate two disk (or disk block) failures
+
+## Slide 24: Disk-Block Access
+
+Requests for disk I/O are generated by the database system, with the query processing subsystem responsible for most of the disk I/O Data are transferred between disk and main memory in units of blocks A number of techniques have been developed for improving the speed of access to blocks, by minimizing the number of accesses, and in particular minimizing the number of random accesses SSDs support much faster random access than do magnetic disks, so the impact of random access is less with SSDs
+
+## Slide 25: Disk-Block Access
+
+Buffering: Blocks that are read from disk are stored temporarily in an in-memory buffer, to satisfy future requests
+
+- Buffering is done by both the operating system and the database system Read-ahead: When a disk block is accessed, consecutive blocks from the same track are read into an in-memory buffer even if there is no pending request for the blocks Disk-arm-scheduling: algorithms re-order block requests so that disk arm movement is minimized
+- A commonly used algorithm is the elevator algorithm
+
+## Slide 26: File Storage
+
+Storage Management
+
+- Disk-Centric Database System: The DBMS assumes that the primary storage location of the database is HDD
+- Memory-Centric Database System (MMDB): The DBMS assumes that the primary storage location of the database is DRAM (called main-memory database) Buffer Management The DBMS’s components manage the movement of data between non-volatile and volatile storage
+
+## Slide 27: File Storage
+
+The database is stored as a collection of files
+
+- Each file is a sequence of records
+- A record is a sequence of fields Simple approach
+- Assume record size is fixed
+- Each file has records of one particular type only
+- Different files are used for different relations
+
+## Slide 28: File Storage: Fixed-Length Records
+
+Store record i starting from byte n (i - 1), where n is the size of each record ✕ Record access is simple, but records may cross blocks
+
+- Modification: do not allow records to cross block boundaries File containing instructor records → Deleting record i:
+- move records i + 1, . . ., n to i, . . . , n - 1
+- move record n to i
+- do not move records, but link all free records on a free list
+
+## Slide 29: File Storage: Variable-Length Records
+
+A file may have variable-length records for several reasons:
+
+- The file records are of the same record type, but one or more of the fields are of varying size (variable-length fields)
+- For example, the Name field of EMPLOYEE can be a variable-length field
+- The file records are of the same record type, but one or more of the fields may have multiple values for individual records
+- Such a field is called a repeating field and a group of values for the field is often called a repeating group
+- The file records are of the same record type, but one or more of the fields are optional
+- The file contains records of different record types and hence of varying size (mixed file)
+
+## Slide 30: File Storage: Variable-Length Records
+
+- Variable length attributes represented by fixed size (offset, length), with actual data stored after all fixed length attributes
+- Null values represented by null-value bitmap
+- e.g., an instructor record whose first three attributes ID, name, and dept name are variable-length strings, and whose fourth attribute salary is a fixed-sized number (offset, length)
+
+## Slide 31: File Storage: Variable-Length Records
+
+The slotted-page structure is commonly used for organizing records within a block There is a header at the beginning of each block, containing the following information:
+
+- The number of record entries in the header
+- The end of free space in the block
+- An array whose entries contain the location and size of each record
+
+## Slide 32: File Storage: Large Objects
+
+e.g., blob(Binary Large Object)/clob(Character Large Object) types Records must be smaller than pages Alternatives:
+
+- Store as files in file systems
+- Store as files managed by database
+- Break into pieces and store in multiple tuples in separate relation
+- PostgreSQL TOAST
+
+## Slide 33: File Storage: Organization of Records in Files
+
+- Heap: record can be placed anywhere in the file where there is space
+- Sequential: store records in sequential order, based on the value of the search key of each record
+- In a multi-table clustering file organization, records of several relations can be stored in the same file Motivation: store related records on the same block to minimize I/O •
+- B+ tree file organization Ordered storage even with inserts/deletes •
+- Hashing - a hash function computed on search key; the result specifies in which block of the file the record should be placed
+
+## Slide 34: Heap Files
+
+The simplest type of organization:
+
+- Records are placed in the file in the order in which they are inserted
+- Such an organization is called a heap or pile file Inserting a new record is very efficient
+- The last disk block of the file is copied into a buffer
+- The new record is added
+- The block is then rewritten back to disk Searching for a record using any search condition involves a linear search through the file block by block; an expensive procedure Deleting a record is done by first finding its block, then copying the block into a buffer, deleting the record from the buffer, and finally rewriting the block back to the disk
+- This leaves unused space in the disk block
+- Deleting a large number of records in this way results in wasted storage space
+
+## Slide 35: Sequential Files
+
+Suitable for applications that require sequential processing of the entire file
+
+- The records in the file are ordered by a search-key Deletion: use pointer chains Insertion: locate the position where the record is to be inserted
+- if there is free space, insert there
+- if no free space, insert the record in an overflow block
+- In either case, pointer chain must be updated Need to reorganize the file from time to time to restore sequential order
+
+## Slide 36: B+ Tree
+
+The B+ tree file organization is an advanced method of indexed sequential access mechanism
+
+- In File, records are stored in a tree-like structure
+- It employs a similar key-index idea, in which the primary key is utilized to sort the records
+- The index value is generated for each primary key and mapped to the record
+
+## Slide 37: Next Session
+
+Visual slide content (Slide 37: Next Session).
+
+## Slide 38: Conceptual Modeling
+
+In the next session, we will learn about:
+
+- Database Design
+- ER → Entity sets
+- ER → Relationship sets To do:
+- Reading Chapters 12, 13.2 and 13.3 of Database System Concepts book
+- Assignment 1
+
+## Slide 39: Hardware Issues
+
+Software RAID: RAID implementations done entirely in software, with no special hardware support Hardware RAID: RAID implementations with special hardware
+
+- Use non-volatile RAM to record writes that are being executed
+- Beware: power failure during write can result in corrupted disk
+- e.g., failure after writing one block but before writing the second in a mirrored system
+- Such corrupted data must be detected when power is restored
+- Recovery from corruption is similar to recovery from failed disk
+- NV-RAM helps to efficiently detected potentially corrupted blocks
+- Otherwise all blocks of disk must be read and compared with mirror/parity block
+
+## Slide 40: Hardware Issues
+
+Latent failures: data successfully written earlier gets damaged
+
+- can result in data loss even if only one disk fails Data scrubbing:
+- continually scan for latent failures, and recover from copy/parity Hot swapping: replacement of disk while system is running, without power down
+- Supported by some hardware RAID systems
+- Reduces time to recovery, and improves availability greatly Many systems maintain spare disks which are kept online, and used as replacements for failed disks immediately on detection of failure
+- Reduces time to recovery greatly Many hardware RAID systems ensure that a single point of failure will not stop the functioning of the system by using

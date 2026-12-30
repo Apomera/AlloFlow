@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { createHmac, randomUUID, webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -45,11 +46,7 @@ it('keeps Drive, identity, outbound services and public enrollment out of Lite',
 });
 
 const source = readFileSync('AlloFlowANTI.txt', 'utf8');
-function section(start, end) {
-  const i = source.indexOf(start), j = source.indexOf(end, i);
-  if (i < 0 || j <= i) throw Error(start);
-  return source.slice(i, j);
-}
+const section = (start, end) => sliceBetween(source, start, end);
 const url = 'https://script.google.com/macros/s/LitePilot/exec', c = 'LITE42';
 const k = 'L1.' + 'a3'.repeat(32), admin = 'lite1_' + 'b'.repeat(64);
 const codecWindow = {};
@@ -125,7 +122,7 @@ it('keeps the Lite room key in the fragment and preserves full mailbox links', (
 
 it('uses the production teacher start, preflight and QR with a fresh key and refuses old deployments', async () => {
   const handlers = readFileSync('host_handlers_source.jsx', 'utf8');
-  const start = handlers.slice(handlers.indexOf('const startMailboxLiveSession ='), handlers.indexOf('const resumeMailboxLiveSession ='));
+  const start = sliceBetween(handlers, 'const startMailboxLiveSession =', 'const resumeMailboxLiveSession =', { file: 'host_handlers_source.jsx' });
   const empty = new Function('user', 'studentAiPolicyForShare', 'studentProjectSettings', 'stripUndefined',
     section('const _mbEmptySessionShape =', '\n  };') + '\n}; return _mbEmptySessionShape;')({uid:'test-host'}, 'off', {}, x=>x);
   const server = deploy(admin), sent = [];
@@ -167,7 +164,7 @@ it('uses the production teacher start, preflight and QR with a fresh key and ref
 it('keeps device-side validation of encrypted roster fields and quiz receipts aligned with the full script', () => {
   const full = readFileSync('apps_script/session_mailbox/Code.gs','utf8').replace(/\r\n/g,'\n');
   for (const [start,end] of [['validWsMetricNumber','validLiveHostPresenceValue'],['validParticipantReadingTheme','validQuizTeam']]) {
-    const validators = full.slice(full.indexOf('function ' + start + '('),full.indexOf('function ' + end + '(')).trim();
+    const validators = sliceBetween(full, 'function ' + start + '(', 'function ' + end + '(').trim();
     expect(readFileSync('mailbox_lite_codec_source.js', 'utf8').replace(/\r\n/g,'\n').replace(/^    /gm,'')).toContain(validators);
   }
 });

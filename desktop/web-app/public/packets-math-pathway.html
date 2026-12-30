@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data: blob:; connect-src 'self' http://localhost:* http://127.0.0.1:* https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="alloflow-mailbox-domain" content="">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Guided Math Pathway</title>
+<meta name="description" content="Self-paced adaptive visual math pathway across 17 milestones with automatic placement, interactive CRA manipulatives, progressive scaffold fading, anti-frustration teacher check-ins, and optional Google Mailbox Lite turn-in. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-pathway.css">
+<link rel="stylesheet" href="packets-math-pathway.css">
+<script src="packets-page.js" defer></script>
+<script src="word_sounds_take_home_loader.js" defer></script>
+<script src="packets_results_reader.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packet_manipulative_builder.js" defer></script>
+<script src="packets_math_render.js" defer></script>
+<script src="packets_math_pathway_bank.js" defer></script>
+<script src="packets_pathway_returns.js" defer></script>
+<script src="packets_math_pathway_engine.js" defer></script>
+<script src="packets_district_sync.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packets_mailbox_lite_turnin.js" defer></script>
+<script src="packets_pathway_speech.js" defer></script>
+<script src="packets-math-pathway.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+                                                                                                                                                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+                                                                                                                                                                                                    <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+                                                                                                                                                                                                    <a href="packets-pathway.html">Guided Reading Pathway</a>
+                                                                                                                                                                                                    <a href="packets-make.html">Phonics &amp; Sounds</a>
+                                                                                                                                                                                                    <a href="packets-sound-check.html">Sound Skills Check</a>
+                                                                                                                                                                                                    <a href="packets-cat.html">Word Reading Check</a>
+                                                                                                                                                                                                    <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+                                                                                                                                                                                                    <a href="packets-symbol-runner.html">Quick Naming</a>
+                                                                                                                                                                                                    <a href="packets-maze.html">Maze Reading</a>
+                                                                                                                                                                                                    <a href="packets-comprehension.html">Guided Comprehension</a>
+                                                                                                                                                                                                    <a href="packets-read-along.html">Read-Along</a>
+                                                                                                                                                                                                    <a href="packets-chain-teach.html">Teach Word Chaining</a>
+                                                                                                                                                                                                    <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+                                                                                                                                                                                                    <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+                                                                                                                                                                                                    <a href="packets-reading-plan.html">Reading plans</a>
+                                                                                                                                                                                                  </div>
+                                                                                                                                                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+                                                                                                                                                                                                    <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+                                                                                                                                                                                                    <a href="packets-vocab.html">Vocabulary</a>
+                                                                                                                                                                                                    <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+                                                                                                                                                                                                    <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+                                                                                                                                                                                                    <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+                                                                                                                                                                                                    <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+                                                                                                                                                                                                    <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+                                                                                                                                                                                                    <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+                                                                                                                                                                                                    <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+                                                                                                                                                                                                    <a href="packets-typing.html">Accessible Typing Practice</a>
+                                                                                                                                                                                                    <a href="packets-present-export.html">Present &amp; print</a>
+                                                                                                                                                                                                  </div>
+                                                                                                                                                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+                                                                                                                                                                                                    <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+                                                                                                                                                                                                    <a href="packets-math-pathway.html" aria-current="page">Guided Math Pathway</a>
+                                                                                                                                                                                                    <a href="packets-math-practice.html">Math Fact Practice</a>
+                                                                                                                                                                                                    <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+                                                                                                                                                                                                    <a href="packets-math-routines.html">Visual Math Lessons</a>
+                                                                                                                                                                                                    <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+                                                                                                                                                                                                    <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+                                                                                                                                                                                                    <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+                                                                                                                                                                                                    <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+                                                                                                                                                                                                    <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+                                                                                                                                                                                                    <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+                                                                                                                                                                                                    <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+                                                                                                                                                                                                    <a href="packets-coord-teach.html">Coordinate Plane &amp; Linear Studio</a>
+                                                                                                                                                                                                    <a href="packets-ratio-teach.html">Ratios &amp; Double Number Line Studio</a>
+                                                                                                                                                                                                    <a href="packets-geom-teach.html">Geometry, Angles &amp; Volume Studio</a>
+                                                                                                                                                                                                    <a href="packets-data-teach.html">Data, Statistics &amp; Probability Studio</a>
+                                                                                                                                                                                                    <a href="packets-check.html">Math Check</a>
+                                                                                                                                                                                                    <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+                                                                                                                                                                                                    <a href="packets-math-studio.html">Math Intervention Studio</a>
+                                                                                                                                                                                                    <a href="packets-math-placement.html">6–12 Math Placement</a>
+                                                                                                                                                                                                    <a href="packets-math-secondary.html">Secondary Math Studio (6–12)</a>
+                                                                                                                                                                                                    <a href="packets-stem-suite.html">10-Lab NGSS STEM Suite Hub</a>
+                                                                                                                                                                                                    <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
+                                                                                                                                                                                                    <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
+                                                                                                                                                                                                    <a href="packets-stats.html">Statistics &amp; Data Lab</a>
+                                                                                                                                                                                                    <a href="packets-calculus.html">Calculus &amp; Riemann Sums Lab</a>
+                                                                                                                                                                                                    <a href="packets-optics.html">Optics &amp; Wave Physics Lab</a>
+                                                                                                                                                                                                    <a href="packets-magnetism.html">Magnetism &amp; Electromagnetism Lab</a>
+                                                                                                                                                                                                    <a href="packets-physics.html">Physics Mechanics &amp; Projectile Lab</a>
+                                                                                                                                                                                                    <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
+                                                                                                                                                                                                    <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
+                                                                                                                                                                                                    <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
+                                                                                                                                                                                                    <a href="packets-stem-lab.html">STEM Quick Checks</a>
+                                                                                                                                                                                                  </div>
+                                                                                                                                                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+                                                                                                                                                                                                    <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+                                                                                                                                                                                                    <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+                                                                                                                                                                                                    <a href="packets-aac.html">AAC Boards</a>
+                                                                                                                                                                                                    <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+                                                                                                                                                                                                  </div>
+                                                                                                                                                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+                                                                                                                                                                                                    <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+                                                                                                                                                                                                    <a href="packets-class.html">Make for my class</a>
+                                                                                                                                                                                                    <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+                                                                                                                                                                                                    <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+                                                                                                                                                                                                    <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+                                                                                                                                                                                                    <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+                                                                                                                                                                                                    <a href="packets-packs.html">Starter Pack Library</a>
+                                                                                                                                                                                                    <a href="packets-playlist.html">Unit Playlists</a>
+                                                                                                                                                                                                    <a href="packets-open.html">Open a practice file</a>
+                                                                                                                                                                                                    <a href="packets-compile.html">Bring In from AlloFlow</a>
+                                                                                                                                                                                                  </div>
+                                                                                                                                                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+                                                                                                                                                                                                    <span class="top-menu-label" id="top-menu-g6">Results</span>
+                                                                                                                                                                                                    <a href="packets-results.html">Add up results</a>
+                                                                                                                                                                                                    <a href="packets-my-progress.html">My Reading &amp; Math Progress (Students)</a>
+                                                                                                                                                                                                    <a href="packets-district-console.html">District Progress Console</a>
+                                                                                                                                                                                                    <a href="packets-district-setup.html">District Setup</a>
+                                                                                                                                                                                                    <a href="packets-rti.html">RTI studies and local norms</a>
+                                                                                                                                                                                                    <a href="packets-qr.html">Collect results by QR code</a>
+                                                                                                                                                                                                  </div>
+                                                                                                                                                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+                                                                                                                                                                                                    <span class="top-menu-label" id="top-menu-g7">Zero-AI District &amp; Pilot Suite</span>
+                                                                                                                                                                                                    <a href="packets-typing.html">Accessible Typing Practice (K–12)</a>
+                                                                                                                                                                                                    <a href="packets-stem-suite.html">10-Lab NGSS STEM Hub (Grades 6–12)</a>
+                                                                                                                                                                                                    <a href="packets-projector.html">Classroom Projector Launch Wall</a>
+                                                                                                                                                                                                    <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+                                                                                                                                                                                                    <a href="packets-pilot-kit.html">6-Week District Pilot-in-a-Box</a>
+                                                                                                                                                                                                    <a href="packets-vpat.html">WCAG 2.1 AA VPAT &amp; IT Brief</a>
+                                                                                                                                                                                                  </div>
+                                                                                                                                                                                                                                                                                                                                                                                                </nav>
+    </details>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap">
+    <span class="proof-line">Math practice runs in your browser. No account or AI is required.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap proof-body">
+    <ul>
+      <li>This page runs without AI. Placement, progressive CRA scaffold fading, visual worked models, and teacher alerts use deterministic local rules in this tab.</li>
+      <li>By default, nothing leaves this browser tab. Connections stay dormant unless you explicitly supply your own school District Hub, Google Class Mailbox, or Google Mailbox Lite turn-in link (<code>script.google.com</code>).</li>
+      <li><strong>Remember my progress on this device</strong> saves a learner profile in this browser. Leave it off on shared computers. A shared station keeps work in this tab across reloads. Clear the station when your group finishes.</li>
+      <li>This page loads <span id="file-count">twenty</span> files from this site: the page itself, three stylesheets (<code>packets.css</code>, <code>packets-pathway.css</code>, <code>packets-math-pathway.css</code>), fifteen scripts (<code>packets-page.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packets_results_reader.js</code>, <code>packets_handoff.js</code>, <code>packets_station_bilingual.js</code>, <code>packet_manipulative_builder.js</code>, <code>packets_math_render.js</code>, <code>packets_math_pathway_bank.js</code>, <code>packets_pathway_returns.js</code>, <code>packets_math_pathway_engine.js</code>, <code>packets_district_sync.js</code>, <code>packets_zip.js</code>, <code>packets_mailbox_lite_turnin.js</code>, <code>packets_pathway_speech.js</code>, <code>packets-math-pathway.js</code>), and the tab icon. Optional recorded English audio (<code>packets_read_aloud_manipulatives.js</code>) loads lazily only if you press Read aloud.</li>
+      <li>There are no cookies and nothing to sign in to.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="wrap">
+    <nav class="sec-ribbon pw-no-print" aria-label="Math workspace">
+      <span class="sec-ribbon-label">Math pathway</span>
+      <a href="packets-math-pathway.html" aria-current="page">Guided Math Pathway</a>
+      <a href="packets-manipulatives.html">Visual Manipulatives</a>
+      <a href="packets-math-studio.html">Math Intervention Studio</a>
+      <a href="packets-math-placement.html">6–12 Math Placement</a>
+      <a href="packets-my-progress.html">My Reading &amp; Math Progress</a>
+      <a href="packets-results.html">Add up results</a>
+    </nav>
+
+    <noscript><p class="note note-problem">This page needs JavaScript to run the Guided Math Pathway. Nothing is sent anywhere.</p></noscript>
+
+    <section class="pw-hero pw-no-print" aria-labelledby="mpw-title">
+      <div class="pw-hero-grid">
+        <div class="pw-hero-copy">
+          <h1 id="mpw-title">Guided Math Pathway</h1>
+          <p>Self-paced visual math across 17 milestones (Steps 1–10 Core &amp; Steps 11–17 Bridge &amp; Secondary) with live CRA manipulatives, progressive scaffold fading, and 5-minute teacher check-ins.</p>
+          <p class="pw-disclaimer" id="mpw-disclaimer">Informal math practice. Use these results to guide teaching. They do not establish a grade or diagnosis.</p>
+        </div>
+      </div>
+
+      <div class="pw-controls-bar mpw-quick-bar">
+        <div class="pw-learner-box">
+          <label for="mpw-learner-code">Code name</label>
+          <input type="text" id="mpw-learner-code" maxlength="40" autocomplete="off" value="MathExplorer1">
+        </div>
+        <button type="button" class="pw-btn pw-btn-primary" id="mpw-enter-zen" aria-pressed="false">Student Focus View</button>
+        <button type="button" class="pw-btn" id="mpw-quick-placement">Quick Math Placement</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-read-prompt">Read aloud (R)</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-scratchpad" aria-expanded="false">Math Scratchpad</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-open-strategy-wall" aria-expanded="false">Strategy Wall</button>
+      </div>
+
+      <details class="pw-more-controls mpw-options-fold" id="mpw-options-fold">
+        <summary>Display, audio, language &amp; practice options</summary>
+        <div class="pw-controls-bar">
+          <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-large" aria-pressed="false">Larger text</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-hc" aria-pressed="false">High contrast</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-spacing" aria-pressed="false">Wider spacing</button>
+          <div class="pw-speech-controls" id="mpw-speech-controls" role="group" aria-label="Listening options">
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-autoread" aria-pressed="false">Auto-read prompts</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-slow" aria-pressed="false">Calm pace (0.85×)</button>
+            <label class="pw-speech-choice" hidden>Voice <select class="pw-inline-select" id="mpw-speech-voice"></select></label>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-natural-voice" aria-pressed="false" hidden>Heart Fast voice</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-speech-stop">Stop audio</button>
+          </div>
+          <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-untimed" aria-pressed="false">Untimed mode</button>
+          <div class="pw-learner-box">
+            <label for="mpw-home-lang">Directions</label>
+            <select id="mpw-home-lang" class="pw-inline-select">
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="pw-learner-box">
+            <label for="mpw-weekly-goal">Weekly goal</label>
+            <select id="mpw-weekly-goal" class="pw-inline-select">
+              <option value="20">20 min</option>
+              <option value="30">30 min</option>
+              <option value="45" selected>45 min</option>
+              <option value="60">60 min</option>
+            </select>
+          </div>
+        </div>
+        <div class="pw-usage-strip" id="mpw-usage-strip" aria-live="polite">
+          <span id="mpw-usage-text">Weekly active math time: 0 of 45 min (pauses automatically when idle)</span>
+          <span class="pw-usage-actions">
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-fresh-pool">Load fresh problems</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-open-capstone">Word-Problem Check</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-open-warmup">Math Fluency Warm-Up</button>
+          </span>
+        </div>
+      </details>
+    </section>
+
+    <p id="mpw-storage-warning" class="pw-feedback is-pivot pw-no-print" role="alert" hidden>Station work could not be saved in this tab. Keep it open and save the group’s results before leaving.</p>
+    <section id="mpw-roster-kiosk" class="pw-card pw-kiosk-card pw-no-print" aria-label="Classroom Quick Picker" hidden></section>
+
+    <div id="mpw-zen-bar" class="pw-zen-bar pw-no-print" hidden>
+      <div class="pw-zen-lead">
+        <span class="pw-zen-meta" id="mpw-zen-meta">MathExplorer1 · Step 1</span>
+        <button type="button" id="mpw-zen-goal-pill" class="pw-zen-goal-pill" aria-expanded="false" aria-label="Today 0 of 11 minutes. Open My Math Trail and Badges.">
+          <span class="pw-zen-goal-ring" id="mpw-zen-goal-ring" aria-hidden="true"></span>
+          <span class="pw-zen-goal-label" id="mpw-zen-goal-label">Today 0/11m</span>
+          <span class="pw-zen-momentum" id="mpw-zen-momentum" hidden></span>
+        </button>
+      </div>
+      <div class="pw-zen-actions">
+        <button type="button" class="pw-btn pw-btn-quiet pw-zen-stop-btn" id="mpw-zen-stop-audio" hidden>Stop audio</button>
+        <button type="button" class="pw-btn pw-btn-primary pw-zen-turnin-pill" id="mpw-zen-turnin" hidden>Turn in session</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-backup" hidden>Save backup copy</button>
+        <button type="button" class="pw-btn pw-btn-primary pw-zen-turnin-pill" id="mpw-zen-save" aria-expanded="false" hidden>Save work / Finish</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-switch" hidden aria-label="Switch student">Switch</button>
+        <details class="pw-zen-tools" id="mpw-zen-tools">
+          <summary>Tools</summary>
+          <div class="pw-zen-options">
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-progress" aria-expanded="false">My Trail &amp; Badges</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-capstone">Word-Problem Check</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-warmup">Fluency Warm-Up</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-read">Read aloud</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-large" aria-pressed="false">Larger text</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-hc" aria-pressed="false">High contrast</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-spacing" aria-pressed="false">Wider spacing</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-scratchpad" aria-expanded="false">Scratchpad</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-strategy" aria-expanded="false">Strategy Wall</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-chimes" aria-pressed="true">Soft chimes</button>
+          </div>
+          <details class="mpw-teacher-exit-fold" id="mpw-teacher-exit-fold">
+            <summary>Teacher Tools</summary>
+            <div class="pw-confirm-bar mpw-teacher-confirm" id="mpw-zen-teacher-confirm" role="group" aria-label="Confirm opening Teacher Tools">
+              <span>Are you a teacher? Exit Student Focus View to open Teacher Check-Ins, maps, and exports.</span>
+              <button type="button" class="pw-btn pw-btn-primary" id="mpw-toggle-zen" aria-expanded="false">Open Teacher Tools</button>
+              <button type="button" class="pw-btn pw-btn-quiet" id="mpw-confirm-teacher-cancel">Keep practicing</button>
+            </div>
+          </details>
+        </details>
+      </div>
+    </div>
+    <div id="mpw-zen-finish-panel" class="pw-finish-panel pw-zen-finish-panel pw-no-print" aria-label="Save or finish session" hidden></div>
+
+    <section id="mpw-stage-section" class="pw-card pw-stage-card pw-no-print" aria-labelledby="mpw-stage-heading">
+      <div class="pw-stage-head">
+        <h2 id="mpw-stage-heading" tabindex="-1">Guided Math</h2>
+        <span class="pw-pill" id="mpw-phase-pill">Step 1 · Practice</span>
+      </div>
+      <div id="mpw-stage-meter" class="pw-stage-meter" hidden><span id="mpw-stage-meter-label" class="pw-stage-meter-label"></span><div class="pw-bar-track pw-stage-meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="mpw-stage-meter-label"><div id="mpw-stage-meter-fill" class="pw-bar-fill pw-pct-0"></div></div></div>
+      <div id="mpw-celebration-host" class="pw-celebration-host" role="status" aria-live="polite" hidden></div>
+      <div id="mpw-stage-notice" class="pw-stage-notice" role="status" hidden></div>
+      <div id="mpw-world-scene" class="pw-world-scene" aria-label="Milestone visual progress"></div>
+      <details class="pw-unit-progress" id="mpw-unit-progress" open>
+        <summary>Problems in this step</summary>
+        <div id="mpw-step-units" class="pw-step-units" aria-label="Problems in this math milestone"></div>
+      </details>
+      <div id="mpw-bilingual-note" class="pw-bilingual-note" hidden></div>
+      <p id="mpw-speech-status" class="hint" role="status" hidden></p>
+      <div id="mpw-phase-banner" class="mpw-phase-banner" hidden></div>
+      <div id="mpw-feedback" class="pw-feedback" role="status" aria-live="polite" hidden></div>
+      <p id="mpw-sr-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="mpw-stage-host" class="mpw-stage-wrap"></div>
+      <div id="mpw-scratchpad-box" class="mpw-scratchpad-box" hidden>
+        <div class="mpw-scratchpad-head">
+          <label for="mpw-scratchpad-input"><strong>Show Your Work Scratchpad</strong> (stays in this tab only)</label>
+          <div class="mpw-symbol-row" role="group" aria-label="Insert math symbols">
+            <button type="button" class="pw-btn pw-btn-quiet" data-mpw-sym="+">+</button>
+            <button type="button" class="pw-btn pw-btn-quiet" data-mpw-sym="−">−</button>
+            <button type="button" class="pw-btn pw-btn-quiet" data-mpw-sym="×">×</button>
+            <button type="button" class="pw-btn pw-btn-quiet" data-mpw-sym="÷">÷</button>
+            <button type="button" class="pw-btn pw-btn-quiet" data-mpw-sym="=">=</button>
+            <button type="button" class="pw-btn pw-btn-quiet" data-mpw-sym="/">/</button>
+            <button type="button" class="pw-btn pw-btn-quiet" data-mpw-sym="<">&lt;</button>
+            <button type="button" class="pw-btn pw-btn-quiet" data-mpw-sym=">">&gt;</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-scratchpad-clear">Clear</button>
+          </div>
+        </div>
+        <textarea id="mpw-scratchpad-input" class="mpw-scratchpad-input" rows="3" placeholder="Jot steps, partial products, common denominators, or inverse operations here…"></textarea>
+      </div>
+      <p class="hint pw-no-print" id="mpw-kbd-hint">Shortcuts: <strong>R</strong> read aloud · <strong>H</strong> clue · <strong>1–4</strong> choose · <strong>&lt; = &gt;</strong> compare · <strong>Enter</strong> check · <strong>N</strong> next · <strong>S</strong> scratchpad · <strong>W</strong> strategy wall · <strong>Esc</strong> close</p>
+    </section>
+
+    <section id="mpw-strategy-wall-drawer" class="pw-card pw-soundwall-card pw-no-print" aria-label="Visual Math Strategy Anchor Wall" hidden></section>
+    <section id="mpw-progress-drawer" class="pw-card pw-progress-drawer pw-no-print" aria-label="My Math Trail and Badges" hidden></section>
+
+    <details class="pw-start-fold mpw-start-fold pw-no-print" id="mpw-start-fold">
+      <summary>Placement, import a Math Backpack, or jump to any step</summary>
+      <section id="mpw-start-section" class="pw-start-grid pw-no-print" aria-label="Ways to begin or resume">
+        <div class="pw-card">
+          <h2>1. Find your starting math step</h2>
+          <p class="hint">Take an untimed adaptive visual check (2 to 12 items) across place value, arrays, partial products, fractions, equations, signed numbers, ratios, graphing, geometry, and statistics.</p>
+          <button type="button" class="pw-btn pw-btn-primary" id="mpw-start-placement">Start Quick Math Placement</button>
+        </div>
+
+        <div class="pw-card">
+          <h2>2. Import a Math Check or Backpack</h2>
+          <p class="hint">Resume a saved Math Backpack (.json) or auto-place from a 6–12 Math Placement Check, Manipulatives, or Math Fact results file (.json/.csv).</p>
+          <label class="pw-drop-label" for="mpw-import-file">Choose a saved Backpack or Results (.json/.csv)</label>
+          <input class="pw-sr-input" type="file" id="mpw-import-file" accept=".json,.csv,application/json,text/csv">
+          <p class="hint" id="mpw-import-status" role="status"></p>
+        </div>
+
+        <div class="pw-card">
+          <h2>3. Pick any milestone directly</h2>
+          <p class="hint">Teachers or learners can jump straight into any of the 17 CRA milestones and switch steps anytime.</p>
+          <div class="pw-step-select-row">
+            <label class="pw-sr-input" for="mpw-step-select">Choose starting milestone</label>
+            <select id="mpw-step-select"></select>
+            <button type="button" class="pw-btn" id="mpw-jump-step">Practice step</button>
+          </div>
+        </div>
+      </section>
+    </details>
+
+    <section id="mpw-map-section" class="pw-card pw-no-print" aria-labelledby="mpw-map-heading">
+      <div class="pw-cottage-banner">
+        <div>
+          <h2 id="mpw-map-heading">Math Pathway Trail (Steps 1–10 Core &amp; Steps 11–17 Bridge &amp; Secondary)</h2>
+          <p class="hint">Complete each step&#39;s interactive manipulative tasks to master the milestone and unlock the next step.</p>
+        </div>
+        <a class="pw-btn pw-btn-quiet" href="packets-math-placement.html">Open 6–12 Math Track Check</a>
+      </div>
+      <div id="mpw-map-grid" class="pw-map-grid" role="list" aria-label="Seventeen math pathway milestones"></div>
+    </section>
+
+    <section id="mpw-strands-section" class="pw-card pw-no-print" aria-labelledby="mpw-strands-heading">
+      <h2 id="mpw-strands-heading">Progress across 5 math strands</h2>
+      <p class="hint">Tracks first-try independent mastery, guided-scaffold wins, and worked-model completions across all five math strands.</p>
+      <div id="mpw-strands-grid" class="pw-strands-grid"></div>
+      <details class="pw-heatmap-fold">
+        <summary>17-Step Skill Mastery Heatmap</summary>
+        <div id="mpw-heatmap-grid" class="pw-heatmap-grid" aria-label="Seventeen-step math mastery heatmap"></div>
+      </details>
+    </section>
+
+    <section id="mpw-teacher-tools" class="pw-card pw-no-print" aria-labelledby="mpw-teacher-heading">
+      <h2 id="mpw-teacher-heading" tabindex="-1">Teacher Check-Ins, Exports &amp; Mailbox Turn-In</h2>
+      <p class="hint">When a learner misses a concept twice after its 30-second visual worked model, the pathway flags a 5-minute Teacher Check-In linking straight to the matched on-screen Math Teach Studio.</p>
+
+      <div id="mpw-teacher-alerts" aria-live="polite"></div>
+      <div id="mpw-diagnostics-host" class="pw-diagnostics-host"></div>
+
+      <h3>Save, Print, Share, or Open Results</h3>
+      <div class="pw-alert-actions">
+        <button type="button" class="pw-btn pw-btn-primary" id="mpw-download-window" aria-describedby="mpw-download-hint">Download 1-Step Offline Manipulative Packet (.html)</button>
+        <button type="button" class="pw-btn pw-btn-primary" id="mpw-copy-student-link">Copy 1-Click Student Link (Zen Mode)</button>
+        <button type="button" class="pw-btn" id="mpw-export-csv">Save Standard Results (.csv)</button>
+        <button type="button" class="pw-btn" id="mpw-export-json">Save Standard Results (.json)</button>
+        <button type="button" class="pw-btn" id="mpw-send-results">Open in Add up results</button>
+        <button type="button" class="pw-btn" id="mpw-export-backpack">Save Math Backpack (.json)</button>
+        <button type="button" class="pw-btn" id="mpw-print-builder">Print 1-Page Math Skill Builder</button>
+        <button type="button" class="pw-btn" id="mpw-print-cert">Preview &amp; Print Certificate</button>
+        <button type="button" class="pw-btn" id="mpw-print-family">Preview &amp; Print Bilingual Family Note</button>
+        <a class="pw-btn" id="mpw-current-studio-link" href="packets-math-teach.html" target="_blank" rel="noopener">Open Live Teach Studio for Current Step</a>
+        <a class="pw-btn" id="mpw-current-manip-link" href="packets-manipulatives.html" target="_blank" rel="noopener">Build Custom Manipulatives for Current Step</a>
+        <a class="pw-btn" id="mpw-story-trail-link" href="packets-story-trail.html#subject=math" target="_blank" rel="noopener noreferrer" hidden>Practice these facts in Story Trail</a>
+        <button type="button" class="pw-btn" id="mpw-story-problems" hidden>Try this step’s story problems</button>
+        <a class="pw-btn" href="packets-district-console.html">District Progress Console</a>
+      </div>
+      <p class="hint" id="mpw-download-hint">The offline manipulative download covers the current step in one self-contained .html file (switch steps to download another step). The 1-Click Student Link carries active accommodations (untimed mode, language, auto-read, calm pace, weekly goal) and includes your connected Mailbox if set below.</p>
+      <p class="hint" id="mpw-export-status" role="status"></p>
+
+      <div id="mpw-mailbox-turnin" class="pw-mailbox-box" data-mpw-mailbox-turnin="true">
+        <h3>Turn in to Class Mailbox / Mailbox Lite (Optional)</h3>
+        <p class="hint">Send this math session to a teacher&#39;s Google Mailbox Lite (same-day encrypted room, zero Google Drive permissions) or Full Class Mailbox (Drive-backed, 1–14 days). Nothing connects anywhere until you load a teacher turn-in link and press Turn in.</p>
+        <p class="pw-mailbox-connected" id="mpw-mailbox-summary" hidden></p>
+        <div class="pw-mailbox-row">
+          <label for="mpw-mailbox-link-input">Teacher turn-in link</label>
+          <input type="text" id="mpw-mailbox-link-input" class="pw-mailbox-input" autocomplete="off" spellcheck="false" placeholder="Paste #lite-turnin=…, #mb=…, or #mailbox=… link">
+          <button type="button" class="pw-btn" id="mpw-mailbox-load-link">Use link</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="mpw-mailbox-clear" hidden>Clear link</button>
+        </div>
+        <details class="pw-mailbox-manual" id="mpw-mailbox-manual">
+          <summary>Or enter Class Mailbox / Mailbox Lite details manually</summary>
+          <div class="pw-mailbox-fields">
+            <div class="pw-mailbox-field">
+              <label for="mpw-mailbox-mode">Mailbox type</label>
+              <select id="mpw-mailbox-mode" class="pw-inline-select">
+                <option value="lite">Google Mailbox Lite (encrypted same-day room)</option>
+                <option value="full">Full Google Class Mailbox (Drive pack, 1–14 days)</option>
+              </select>
+            </div>
+            <div class="pw-mailbox-field">
+              <label for="mpw-mailbox-url">Google Apps Script web app address (ends in /exec)</label>
+              <input type="url" id="mpw-mailbox-url" class="pw-mailbox-input" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+            </div>
+            <div id="mpw-mailbox-lite-fields" class="pw-mailbox-subfields">
+              <div class="pw-mailbox-field">
+                <label for="mpw-mailbox-code">Room code</label>
+                <input type="text" id="mpw-mailbox-code" class="pw-mailbox-input" maxlength="8" autocomplete="off" spellcheck="false" placeholder="e.g. K7M4P2">
+              </div>
+              <div class="pw-mailbox-field">
+                <label for="mpw-mailbox-key">Room encryption key (L1.…)</label>
+                <input type="password" id="mpw-mailbox-key" class="pw-mailbox-input" autocomplete="off" spellcheck="false" placeholder="L1.…">
+              </div>
+            </div>
+            <div id="mpw-mailbox-full-fields" class="pw-mailbox-subfields" hidden>
+              <div class="pw-mailbox-field">
+                <label for="mpw-mailbox-pack-id">Pack ID (PK-…)</label>
+                <input type="text" id="mpw-mailbox-pack-id" class="pw-mailbox-input" maxlength="64" autocomplete="off" spellcheck="false" placeholder="PK-xxxxxxxx-xxxx-4xxx-xxxx-xxxxxxxxxxxx">
+              </div>
+              <div class="pw-mailbox-field">
+                <label for="mpw-mailbox-secret">Mailbox pack secret</label>
+                <input type="password" id="mpw-mailbox-secret" class="pw-mailbox-input" autocomplete="off" spellcheck="false" placeholder="48-character hex secret">
+              </div>
+            </div>
+            <div class="pw-alert-actions">
+              <button type="button" class="pw-btn" id="mpw-mailbox-apply-manual">Connect for this tab</button>
+            </div>
+          </div>
+        </details>
+        <div class="pw-alert-actions">
+          <button type="button" class="pw-btn pw-btn-primary" id="mpw-mailbox-submit" data-mpw-mailbox-submit="true" disabled>Turn in to Class Mailbox</button>
+          <button type="button" class="pw-btn" id="mpw-mailbox-retry" hidden>Retry turn-in</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="mpw-mailbox-copy-link">Copy 1-Click Student Link with Mailbox</button>
+        </div>
+        <p class="hint" id="mpw-mailbox-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <h3>Your privacy on this device</h3>
+      <label class="keep-switch" for="mpw-remember-device">
+        <input type="checkbox" id="mpw-remember-device" aria-describedby="mpw-remember-hint">
+        <span>Remember my progress on this device</span>
+      </label>
+      <p class="hint" id="mpw-remember-hint">Off by default. Leave off on a shared Chromebook and save a portable Math Backpack (.json) instead.</p>
+      <div class="pw-alert-actions">
+        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-erase-device">Erase saved progress from this device</button>
+      </div>
+      <div id="mpw-erase-confirm" class="pw-confirm-bar" role="group" aria-label="Confirm erasing saved progress" hidden>
+        <span id="mpw-erase-confirm-text">Erase saved progress from this device?</span>
+        <button type="button" class="pw-btn pw-btn-primary" id="mpw-erase-confirm-yes">Yes, erase saved progress</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-erase-confirm-no">Cancel</button>
+      </div>
+    </section>
+
+    <section id="mpw-builder-sheet" class="pw-builder-sheet" tabindex="-1" aria-label="Printable 1-page Math Skill Builder" hidden></section>
+  </div>
+
+  <!-- Merged Staging Mode Switch, Reteach Banner & HS Math RTI Panel -->
+  <div id="mpw-reteach-banner" class="pw-reteach-banner pw-no-print" role="region" aria-label="Reteach mode" aria-live="polite" hidden>
+      <div class="pw-reteach-copy">
+        <strong id="mpw-reteach-title">Reteach Mode</strong>
+        <span class="hint" id="mpw-reteach-detail"></span>
+      </div>
+      <div class="pw-reteach-actions">
+        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-reteach-dismiss">Dismiss</button>
+      </div>
+    </div>
+  <section id="mpw-hs-rti-panel" class="pw-card mpw-hs-panel mpw-teacher-only pw-no-print" aria-labelledby="mpw-hs-heading" hidden>
+      <div class="pw-stage-head">
+        <div>
+          <h2 id="mpw-hs-heading">High School Math RTI Track (Steps 11–20 · Grades 6–12 &amp; SAT Readiness)</h2>
+          <p class="hint">33 seeded infinite-practice Algebra 1, Geometry, Statistics/Probability &amp; SAT/PSAT generators with interactive SVG coordinate/number-line plotting, 3-stage progressive hint drawers, misconception-specific coaching, and prerequisite skill-tree auto-routing.</p>
+        </div>
+        <div class="pw-alert-actions">
+          <button type="button" class="pw-btn pw-btn-primary" id="mpw-hs-export-results-csv">Export Results CSV</button>
+          <button type="button" class="pw-btn" id="mpw-hs-export-queue-csv">Export Intervention Queue CSV</button>
+        </div>
+      </div>
+      <p class="hint" id="mpw-hs-export-status" role="status" aria-live="polite"></p>
+
+      <div class="mpw-hs-progress-grid">
+        <div class="mpw-hs-meter">
+          <div class="mpw-hs-meter-head">
+            <strong>HS Skill-Tree Mastery</strong>
+            <span id="mpw-hs-mastery-text">0% (0 of 10 domains mastered)</span>
+          </div>
+          <div class="mpw-hs-bar-track" id="mpw-hs-mastery-bar" role="progressbar" aria-label="High School Math RTI skill-tree mastery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="mpw-hs-bar-fill" id="mpw-hs-mastery-fill"></div>
+          </div>
+        </div>
+        <div class="mpw-hs-meter">
+          <div class="mpw-hs-meter-head">
+            <strong>Weekly Goal Progress</strong>
+            <span id="mpw-hs-weekly-text">0 of 45 min (0%)</span>
+          </div>
+          <div class="mpw-hs-bar-track" id="mpw-hs-weekly-bar" role="progressbar" aria-label="Weekly active math practice goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="mpw-hs-bar-fill is-weekly" id="mpw-hs-weekly-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="mpw-hs-routing-banner" class="mpw-hs-routing-banner" role="status" aria-live="polite" hidden></div>
+
+      <h3 class="mpw-hs-subhead">Prerequisite Skill Tree (&ldquo;What&rsquo;s blocking Algebra 1?&rdquo;)</h3>
+      <div id="mpw-hs-skill-tree" class="mpw-hs-tree-grid" role="group" aria-label="High School Math RTI ten-domain prerequisite skill tree"></div>
+
+      <details class="pw-heatmap-fold" id="mpw-hs-queue-fold">
+        <summary>Teacher Intervention Queue (Pseudonym Only · Zero PII)</summary>
+        <div id="mpw-hs-queue-host" class="mpw-hs-queue-host"></div>
+      </details>
+    </section>
+  <div class="pw-mode-switch" id="mpw-mode-switch" role="group" aria-label="Workspace view mode">
+          <button type="button" class="pw-mode-btn" id="mpw-mode-student" data-mpw-set-mode="student" aria-pressed="true">Student Practice</button>
+          <button type="button" class="pw-mode-btn" id="mpw-mode-teacher" data-mpw-set-mode="teacher" aria-pressed="false">Teacher RTI &amp; Exports</button>
+        </div>
+  <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-hs-rti" aria-pressed="false">HS Math (Steps 11–20)</button>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-verify.html">Look inside a file</a> <a href="packets-feedback.html#from-packets-math-pathway">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 let React, ReactDOM, createRoot, act, View, TextUtilityHelpers, pure, phase, api, parse, root, host;
@@ -236,8 +237,8 @@ describe('Glossary View phonics popup clamping and fluid text sizing', () => {
     const immSource = readFileSync('immersive_reader_source.jsx', 'utf8');
     expect(immSource).not.toMatch(/text-\[\d+px\]/);
     const simpSource = readFileSync('view_simplified_source.jsx', 'utf8');
-    const explainStart = simpSource.indexOf('function renderReadingLevelExplanation(');
-    const explainEnd = simpSource.indexOf('function renderPhonicsDictRow(', explainStart);
+    const explainStart = indexOfOrThrow(simpSource, 'function renderReadingLevelExplanation(');
+    const explainEnd = indexOfOrThrow(simpSource, 'function renderPhonicsDictRow(', { from: explainStart });
     expect(simpSource.slice(explainStart, explainEnd)).not.toMatch(/text-\[\d+px\]/);
   });
 });

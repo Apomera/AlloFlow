@@ -28,6 +28,9 @@ const REPO = path.resolve(__dirname, '..');
 const Driver = require(path.join(REPO, 'desktop/mcp/remediation_headless_driver.cjs'));
 const { makeZip } = require(path.join(REPO, 'desktop/mcp/zip_writer.cjs'));
 const SERVER_SRC = fs.readFileSync(path.join(REPO, 'desktop/mcp/alloflow-remediation-mcp-stdio.cjs'), 'utf8');
+const CATALOG_PATH = path.join(REPO, 'desktop/mcp/mcp_tool_catalog.cjs');
+const CATALOG_SRC = fs.existsSync(CATALOG_PATH) ? fs.readFileSync(CATALOG_PATH, 'utf8') : '';
+const TOOL_DECL_SRC = SERVER_SRC + '\n' + CATALOG_SRC;
 const DRIVER_SRC = fs.readFileSync(path.join(REPO, 'desktop/mcp/remediation_headless_driver.cjs'), 'utf8');
 
 // Capabilities worth naming in a report, grouped the way a user would ask for them. Anything the
@@ -225,7 +228,7 @@ function connectorReaches(fnNames) {
   // remediation adapters instead of calling the app's UI-coupled FileList/download helpers. That
   // is capability parity, not a second remediation implementation; count it explicitly so the
   // inventory does not recommend a redundant batch tool.
-  if (/name:\s*'pdf_batch_(?:audit|remediate)_start'/.test(SERVER_SRC)) {
+  if (/name:\s*'pdf_batch_(?:audit|remediate)_start'/.test(TOOL_DECL_SRC)) {
     reached.add('runPdfBatchRemediation');
     reached.add('downloadBatchResults');
   }
@@ -233,7 +236,7 @@ function connectorReaches(fnNames) {
 }
 
 function serverToolNames() {
-  return [...SERVER_SRC.matchAll(/^\s*name:\s*'([a-z0-9_]+)',/gm)].map((m) => m[1]);
+  return [...TOOL_DECL_SRC.matchAll(/^\s*name:\s*'([a-z0-9_]+)',/gm)].map((m) => m[1]);
 }
 
 // What the MCPB BUNDLE ships is not the same list as what the driver boots. MODULE_FILES is the

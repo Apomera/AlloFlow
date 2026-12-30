@@ -3,6 +3,7 @@
 //     10-14 as changed values (the connector's word check already allowed one offset).
 //  2. A printed "a. b. c." list has no block type of its own, so it came out "1. 2. 3." and "b" read as a lost word.
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
@@ -13,7 +14,7 @@ const PIPE = readFileSync(resolve(ROOT, 'doc_pipeline_source.jsx'), 'utf8');
 const fn = (name) => {
   const a = PIPE.indexOf('var ' + name + ' = function');
   expect(a, name).toBeGreaterThan(-1);
-  return PIPE.slice(a, PIPE.indexOf('\n};\n', a) + 4);
+  return PIPE.slice(a, indexOfOrThrow(PIPE, '\n};\n', { from: a }) + 4);
 };
 const DOMParserImpl = new JSDOM('').window.DOMParser;
 const load = (name) => new Function('DOMParser', fn(name) + '\nreturn ' + name + ';')(DOMParserImpl);
@@ -96,7 +97,7 @@ describe('the tagged PDF announces the letter too', () => {
   it('a lettered label is a marker to the pipeline, its line matcher and the byte validator, like "1."', () => {
     const validator = readFileSync(resolve(ROOT, 'view_pdf_validator_module.js'), 'utf8');
     const a = validator.indexOf('function isMarkerLbl(e) {');
-    const isMarker = new Function(validator.slice(a, validator.indexOf('\n  }', a) + 4) + '\nreturn isMarkerLbl;')();
+    const isMarker = new Function(validator.slice(a, indexOfOrThrow(validator, '\n  }', { from: a }) + 4) + '\nreturn isMarkerLbl;')();
     for (const t of ['a.', 'B.', '3.', '\u2022']) expect(isMarker({ role: 'Lbl', actualText: t }), t).toBe(true);
     for (const t of ['Term', 'ab.', 'a', 'Appendix A.']) expect(isMarker({ role: 'Lbl', actualText: t }), t).toBe(false);
     expect(PIPE.split('\\d{1,3}[.)]|[A-Za-z][.)])').length - 1).toBe(2);

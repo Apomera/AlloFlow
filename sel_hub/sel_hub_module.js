@@ -17,6 +17,44 @@
     return (typeof v === 'string' && v && v !== key) ? v : fallback;
   };
   var _selHasOwn = Object.prototype.hasOwnProperty;
+  function AdvisoryPanel(props) {
+    var React = window.React || require('react');
+    var h = React.createElement;
+    var expanded = React.useState(false), host = React.useRef(null);
+    var currentTool = React.useRef(props.openTool);
+    currentTool.current = props.openTool;
+    React.useEffect(function () {
+      if (!expanded[0] || !host.current) return;
+      var slot = host.current, cleanup, styles;
+      function show() {
+        var scope = window.AlloSelScopeSequence30Wk;
+        if (cleanup || !scope || !scope.mount) return;
+        styles = document.createElement('style');
+        styles.textContent = scope.styles;
+        document.head.appendChild(styles);
+        cleanup = scope.mount(slot, function (id, label) { currentTool.current(id, label); });
+      }
+      window.addEventListener('alloflow:advisory-ready', show);
+      show();
+      if (!cleanup && window.__alloLazyAdvisory) window.__alloLazyAdvisory();
+      var timeout = window.setTimeout(function () {
+        if (!cleanup) slot.textContent = 'Advisory materials did not load. Close and reopen to try again, or use the Focus & Calm-Down Tools page in Packets.';
+      }, 12000);
+      return function () {
+        window.clearTimeout(timeout);
+        window.removeEventListener('alloflow:advisory-ready', show);
+        if (cleanup) cleanup();
+        if (styles) styles.remove();
+      };
+    }, [expanded[0]]);
+    return h('div', { 'data-sel-scope-30wk': 'true', style: { marginBottom: 14 } },
+      h('button', { type: 'button', 'data-sel-scope-toggle': 'true', 'aria-expanded': expanded[0],
+        'aria-controls': 'sel-scope-30wk-body', onClick: function () { expanded[1](!expanded[0]); },
+        style: { width: '100%', minHeight: 48, textAlign: 'start', color: props.theme.text, background: props.theme.bgSoft,
+          border: '1px solid ' + props.theme.border, fontWeight: 700, padding: 12, borderRadius: 8, cursor: 'pointer' }
+      }, (expanded[0] ? '− ' : '+ ') + 'Advisory slides and guides · 30 weeks / 12 weeks of regulation practice'),
+      h('div', { id: 'sel-scope-30wk-body', ref: host, hidden: !expanded[0] }, expanded[0] ? 'Getting advisory materials…' : null));
+  }
   var _selIsSafeKey = function (k) { return typeof k === 'string' && k.length > 0 && k !== '__proto__' && k !== 'constructor' && k !== 'prototype'; };
   var _selJsonReviver = function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; };
   var _selFallbackAudioCtx = null;
@@ -2518,15 +2556,19 @@
       window.SelHub.copyText = function (text) {
         var str = text == null ? '' : String(text);
         function viaExec() {
+          var prevFocus = document && document.activeElement;
+          var ta = null;
           try {
-            var ta = document.createElement('textarea');
+            ta = document.createElement('textarea');
             ta.value = str; ta.setAttribute('readonly', ''); ta.setAttribute('aria-hidden', 'true');
             ta.style.cssText = 'position:fixed;left:-9999px;top:0';
             document.body.appendChild(ta); ta.select();
             var ok = document.execCommand && document.execCommand('copy');
-            document.body.removeChild(ta);
             return !!ok;
-          } catch (e) { return false; }
+          } catch (e) { return false; } finally {
+            if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} }
+            if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+          }
         }
         try {
           if (typeof window.alloCopyText === 'function') {
@@ -2773,7 +2815,7 @@
       // sessionStorage so shared classroom devices never leak prior learners' data.
       var _selUseSessionStorage = !selTeacherView;
       function _selTargetStorage(key) {
-        if (_selUseSessionStorage && (key === 'alloflow_sel_snapshots' || key === 'alloflow_student_artifacts' || key === 'alloflow_sel_station_progress' || key === 'alloflow_sel_tool_usage' || key === 'alloflow_sel_streak' || key === 'alloflow_sel_active_station')) {
+        if (_selUseSessionStorage && (key === 'alloflow_sel_snapshots' || key === 'alloflow_student_artifacts' || key === 'alloflow_sel_station_progress' || key === 'alloflow_sel_tool_usage' || key === 'alloflow_sel_streak' || key === 'alloflow_sel_active_station' || key === 'alloflow_sel_stations')) {
           try { if (typeof sessionStorage !== 'undefined' && sessionStorage) return sessionStorage; } catch (e) {}
           return null;
         }
@@ -3113,7 +3155,7 @@
 
       // ── SEL Stations (custom teacher-authored bundles, parallel to STEM Lab Stations) ──
       // Pulls from props.activeStation when parent passes one (e.g. clicked from sidebar).
-      // Otherwise reads/writes localStorage 'alloflow_sel_stations'.
+      // Otherwise use the station library for the current teacher or learner session.
       var SEL_QUEST_TYPES = [
         { id: 'xpThreshold',    label: 'Earn SEL XP',     icon: '⭐', paramLabel: 'XP Target', defaultVal: 30, unit: 'XP' },
         { id: 'timeSpent',      label: 'Spend Time',      icon: '⏱', paramLabel: 'Minutes',   defaultVal: 5,  unit: 'min' },
@@ -3122,15 +3164,17 @@
       ];
 
       var _savedStations = React.useState(function () {
-        // localStorage first (it survives a reload); the host's window slot when
-        // storage is blocked or empty. misc_handlers writes both on project load,
-        // and a hub that mounts afterwards must not start from [] and then mirror
-        // that [] back over the stations the project just loaded (the persist
-        // effect below writes savedStations to the slot on mount).
-        var fromStorage = null;
-        try { fromStorage = JSON.parse(localStorage.getItem('alloflow_sel_stations') || 'null', _selJsonReviver); } catch (e) { fromStorage = null; }
-        if (Array.isArray(fromStorage) && fromStorage.length) return fromStorage;
+        // Read the same storage the project importer writes. A learner's session
+        // must not read or replace the teacher's device library. The window slot
+        // also covers a newly opened file when storage is blocked or full.
         var slot = window.__alloflowSelStations;
+        if (_selUseSessionStorage && Array.isArray(slot)) return slot;
+        var fromStorage = null;
+        try {
+          var stationStore = _selTargetStorage('alloflow_sel_stations');
+          fromStorage = JSON.parse((stationStore && stationStore.getItem('alloflow_sel_stations')) || 'null', _selJsonReviver);
+        } catch (e) { fromStorage = null; }
+        if (Array.isArray(fromStorage) && fromStorage.length) return fromStorage;
         if (Array.isArray(slot) && slot.length) return slot;
         return Array.isArray(fromStorage) ? fromStorage : [];
       });
@@ -3220,8 +3264,8 @@
         function onRestore() {
           try {
             var w = window.__alloflowSelEngagement || {};
-            if (w.streak) setSelStreak(w.streak);
-            if (w.toolUsage) setSelToolUsage(w.toolUsage);
+            setSelStreak(w.streak || { count: 0, longest: 0, lastDate: null });
+            setSelToolUsage(w.toolUsage || {});
           } catch (e) {}
         }
         window.addEventListener('alloflow-sel-engagement-restored', onRestore);
@@ -3233,7 +3277,7 @@
         function onSnapshotRestore() {
           try {
             var w = window.__alloflowSelSnapshots;
-            if (Array.isArray(w)) setSelSnapshots(w);
+            setSelSnapshots(Array.isArray(w) ? w : []);
           } catch (e) {}
         }
         window.addEventListener('alloflow-sel-snapshots-restored', onSnapshotRestore);
@@ -3344,6 +3388,55 @@
       var selBrowseAreaOpen = _selBrowseAreaOpen[0], setSelBrowseAreaOpen = _selBrowseAreaOpen[1];
       var _selTeacherToolsOpen = React.useState(false);
       var selTeacherToolsOpen = _selTeacherToolsOpen[0], setSelTeacherToolsOpen = _selTeacherToolsOpen[1];
+      var _selScopeOpen = React.useState(false);
+      var selScopeOpen = _selScopeOpen[0], setSelScopeOpen = _selScopeOpen[1];
+      var _selScopeBand = React.useState(function () {
+        var gb = gradeBand(toolGradeLevel);
+        return gb === 'elementary' ? 'K-5' : gb === 'high' ? '9-12' : '6-8';
+      });
+      var selScopeBand = _selScopeBand[0], setSelScopeBand = _selScopeBand[1];
+      var _selScopeWeek = React.useState(1);
+      var selScopeWeek = _selScopeWeek[0], setSelScopeWeek = _selScopeWeek[1];
+      var _selScopeLang = React.useState('en');
+      var selScopeLang = _selScopeLang[0], setSelScopeLang = _selScopeLang[1];
+      var _selScopeRev = React.useState(0);
+      var selScopeRev = _selScopeRev[0], setSelScopeRev = _selScopeRev[1];
+      function _ensureSelScopeScript() {
+        if (window.AlloSelScopeSequence30Wk && typeof window.AlloSelScopeSequence30Wk.getLesson === 'function') {
+          return Promise.resolve(window.AlloSelScopeSequence30Wk);
+        }
+        return new Promise(function (resolve) {
+          try {
+            var existing = document.querySelector('script[data-allo-sel-scope="1"]');
+            if (existing) {
+              existing.addEventListener('load', function () { setSelScopeRev(function (n) { return n + 1; }); resolve(window.AlloSelScopeSequence30Wk || null); });
+              existing.addEventListener('error', function () { resolve(null); });
+              return;
+            }
+            var sc = document.createElement('script');
+            sc.src = 'packets_sel_scope_sequence.js';
+            sc.async = true;
+            sc.setAttribute('data-allo-sel-scope', '1');
+            sc.onload = function () { setSelScopeRev(function (n) { return n + 1; }); resolve(window.AlloSelScopeSequence30Wk || null); };
+            sc.onerror = function () { resolve(null); };
+            (document.head || document.body).appendChild(sc);
+          } catch (_) { resolve(null); }
+        });
+      }
+      function _downloadSelScopeHtml(htmlStr, fileName) {
+        try {
+          var blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+          if (typeof addToast === 'function') addToast('Saved ' + fileName, 'success');
+        } catch (_) {}
+      }
       var _builderUndo = React.useState([]);
       var builderUndo = _builderUndo[0], setBuilderUndo = _builderUndo[1];
       var _removedStations = React.useState([]);
@@ -3461,7 +3554,7 @@
         announceToSR('Activity moved ' + (direction < 0 ? 'earlier.' : 'later.'));
       }
 
-      // Persist saved stations to localStorage AND to the window slot the
+      // Persist saved stations to the scoped store and to the window slot the
       // host save pipeline reads. Without the window mirror, executeSaveFile
       // can't include stations in the project JSON, so they vanish whenever
       // Canvas wipes localStorage between sessions.
@@ -3483,7 +3576,7 @@
         function onStationsRestore() {
           try {
             var w = window.__alloflowSelStations;
-            if (Array.isArray(w)) setSavedStations(w);
+            setSavedStations(Array.isArray(w) ? w : []);
           } catch (e) {}
         }
         window.addEventListener('alloflow-sel-stations-restored', onStationsRestore);
@@ -3495,7 +3588,7 @@
         function onProgressRestore() {
           try {
             var w = window.__alloflowSelProgress;
-            if (w && typeof w === 'object' && !Array.isArray(w)) setQuestProgress(w);
+            setQuestProgress(w && typeof w === 'object' && !Array.isArray(w) ? w : {});
           } catch (e) {}
         }
         window.addEventListener('alloflow-sel-progress-restored', onProgressRestore);
@@ -3511,7 +3604,7 @@
         function onToolDataRestore() {
           try {
             var w = window.__alloflowSelToolData;
-            if (w && typeof w === 'object' && !Array.isArray(w)) setSelToolData(w);
+            setSelToolData(w && typeof w === 'object' && !Array.isArray(w) ? w : {});
           } catch (e) {}
         }
         window.addEventListener('alloflow-sel-tooldata-restored', onToolDataRestore);
@@ -6620,7 +6713,7 @@
           // "Teacher launch" and "Custom SEL Stations" share ONE teacher-only fold that opens
           // itself while a station draft is open or recoverable. A student with saved stations
           // still gets the stations panel on its own (it is their station picker).
-          (function (launch, stations) {
+          (function (launch, scope30, stations) {
             if (!(selTeacherView && !activePathway && !activeStation)) return stations || null;
             return h('details', {
               'data-sel-teacher-tools': 'true',
@@ -6631,7 +6724,8 @@
               h('summary', {
                 'data-sel-fold-summary': 'top', style: _selFoldSummaryStyle(true, false)
               }, h('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, '🎓'), __alloT('simplified.teacher_actions', 'Teacher tools')),
-              h('div', { style: { padding: '10px 12px 0', borderTop: '1px solid ' + _t.border } }, launch, stations)
+              h('div', { style: { padding: '10px 12px 0', borderTop: '1px solid ' + _t.border } },
+                launch, h(AdvisoryPanel, { theme: _t, openTool: openSelToolById }), stations)
             );
           })(
           selTeacherView && !activePathway && !activeStation && h('details', {
@@ -6719,6 +6813,128 @@
               )
             )
           ),
+          // 30-Week Scripted Advisory Scope & Sequence + 12-Language Family Letters (teacher-only disclosure)
+          selTeacherView && !activePathway && !activeStation && (function () {
+            var scopeMod = (typeof window !== 'undefined' && window.AlloSelScopeSequence30Wk && typeof window.AlloSelScopeSequence30Wk.getLesson === 'function')
+              ? window.AlloSelScopeSequence30Wk : null;
+            var weeks = scopeMod ? scopeMod.listWeeks(selScopeBand) : [];
+            var langs = scopeMod ? scopeMod.listLanguages() : [];
+            var activeLesson = scopeMod ? scopeMod.getLesson(selScopeWeek, selScopeBand) : null;
+            return h('section', {
+              'data-sel-scope-30wk': 'true',
+              'aria-label': '30-Week Advisory Scope and Sequence',
+              style: { marginBottom: 14, borderRadius: 8, border: '1px solid ' + _t.border, overflow: 'hidden', background: _t.bgCard }
+            },
+              h('button', {
+                type: 'button',
+                'data-sel-scope-toggle': 'true',
+                'aria-expanded': selScopeOpen ? 'true' : 'false',
+                'aria-controls': 'sel-scope-30wk-body',
+                onClick: function () {
+                  var nextOpen = !selScopeOpen;
+                  setSelScopeOpen(nextOpen);
+                  if (nextOpen && !scopeMod) _ensureSelScopeScript();
+                },
+                style: {
+                  width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
+                  padding: '12px', minHeight: 44, background: 'transparent', border: 'none', cursor: 'pointer',
+                  color: _t.text, fontSize: 14, fontWeight: 700, lineHeight: 1.4, textAlign: 'start'
+                }
+              },
+                h('span', null, '30-Week Advisory Scope & Sequence + 12-Language Family Letters'),
+                h('span', { 'aria-hidden': 'true', style: { fontSize: 12, color: _t.textMuted } }, selScopeOpen ? '▲ Hide' : '▼ Open')
+              ),
+              selScopeOpen && h('div', { id: 'sel-scope-30wk-body', style: { padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid ' + _t.border } },
+                h('div', {
+                  role: 'note',
+                  style: { padding: '8px 10px', borderRadius: 8, border: '1px solid ' + _t.border, background: _t.bgSoft, color: _t.textMuted, fontSize: 13, lineHeight: 1.45 }
+                }, 'Non-scored, non-clinical Tier 1 weekly advisory scripts (K-5, 6-8, 9-12) across all five CASEL areas, paired with printable bilingual family connection letters in 12 languages.'),
+                !scopeMod ? h('p', { style: { margin: 0, fontSize: 13, color: _t.textMuted } }, 'Loading 30-week curriculum library...') : h(React.Fragment, null,
+                  h('div', { style: { display: 'grid', gridTemplateColumns: isCompact ? '1fr' : 'repeat(3, minmax(0, 1fr))', gap: 8 } },
+                    h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+                      h('label', { htmlFor: 'sel-hub-scope-band', style: { fontSize: 12, fontWeight: 700, color: _t.text } }, 'Grade band'),
+                      h('select', {
+                        id: 'sel-hub-scope-band',
+                        value: selScopeBand,
+                        onChange: function (e) { setSelScopeBand(e.target.value); },
+                        style: { minHeight: 40, padding: '6px 8px', borderRadius: 6, border: '1px solid ' + _t.border, background: _t.bgInput, color: _t.text, fontSize: 13 }
+                      },
+                        h('option', { value: 'K-5' }, 'Grades K-5 (15 min)'),
+                        h('option', { value: '6-8' }, 'Grades 6-8 (20 min)'),
+                        h('option', { value: '9-12' }, 'Grades 9-12 (20 min)')
+                      )
+                    ),
+                    h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+                      h('label', { htmlFor: 'sel-hub-scope-week', style: { fontSize: 12, fontWeight: 700, color: _t.text } }, 'Advisory week'),
+                      h('select', {
+                        id: 'sel-hub-scope-week',
+                        value: String(selScopeWeek),
+                        onChange: function (e) { setSelScopeWeek(Number(e.target.value) || 1); },
+                        style: { minHeight: 40, padding: '6px 8px', borderRadius: 6, border: '1px solid ' + _t.border, background: _t.bgInput, color: _t.text, fontSize: 13 }
+                      },
+                        weeks.map(function (w) {
+                          return h('option', { key: w.week, value: String(w.week) }, 'W' + w.week + ' · ' + w.title + ' (' + w.competencyName + ')');
+                        })
+                      )
+                    ),
+                    h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+                      h('label', { htmlFor: 'sel-hub-scope-lang', style: { fontSize: 12, fontWeight: 700, color: _t.text } }, 'Family letter language'),
+                      h('select', {
+                        id: 'sel-hub-scope-lang',
+                        value: selScopeLang,
+                        onChange: function (e) { setSelScopeLang(e.target.value); },
+                        style: { minHeight: 40, padding: '6px 8px', borderRadius: 6, border: '1px solid ' + _t.border, background: _t.bgInput, color: _t.text, fontSize: 13 }
+                      },
+                        langs.map(function (l) {
+                          return h('option', { key: l.code, value: l.code }, l.name + ' (' + l.nativeName + ')');
+                        })
+                      )
+                    )
+                  ),
+                  activeLesson && h('div', {
+                    'data-sel-scope-card': String(activeLesson.week),
+                    style: { padding: '10px 12px', borderRadius: 8, border: '1px solid ' + _t.border, background: _t.bgSoft, display: 'flex', flexDirection: 'column', gap: 6 }
+                  },
+                    h('div', { style: { fontSize: 14, fontWeight: 800, color: _t.text } }, 'Week ' + activeLesson.week + ' (' + activeLesson.competencyName + '): ' + activeLesson.title),
+                    h('div', { style: { fontSize: 13, color: _t.textMuted, lineHeight: 1.45 } }, 'Warm-Up: ' + activeLesson.warmUp),
+                    h('div', { style: { fontSize: 13, color: _t.text, lineHeight: 1.45 } }, activeLesson.scriptedPrompt),
+                    h('div', { style: { fontSize: 13, color: _t.textMuted, lineHeight: 1.45 } }, 'Practice: ' + activeLesson.practiceActivity),
+                    h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 } },
+                      h('button', {
+                        type: 'button',
+                        onClick: function () { openSelToolById(activeLesson.linkedToolId, activeLesson.linkedToolName); },
+                        style: { minHeight: 40, padding: '6px 12px', borderRadius: 8, border: '1px solid ' + _t.accent, background: _t.accent, color: _t.accentText, fontSize: 13, fontWeight: 800, cursor: 'pointer' }
+                      }, 'Open linked tool: ' + activeLesson.linkedToolName),
+                      h('button', {
+                        type: 'button',
+                        onClick: function () {
+                          var htmlStr = scopeMod.buildScriptedLessonGuideHtml(activeLesson.week, selScopeBand);
+                          _downloadSelScopeHtml(htmlStr, 'sel-advisory-week-' + String(activeLesson.week).padStart(2, '0') + '-' + selScopeBand.toLowerCase() + '.html');
+                        },
+                        style: { minHeight: 40, padding: '6px 12px', borderRadius: 8, border: '1px solid ' + _t.border, background: _t.btnBg, color: _t.btnText, fontSize: 13, fontWeight: 700, cursor: 'pointer' }
+                      }, 'Download Teacher Script (.html)'),
+                      h('button', {
+                        type: 'button',
+                        onClick: function () {
+                          var htmlStr = scopeMod.buildFamilyLetterHtml(activeLesson.week, selScopeBand, selScopeLang);
+                          _downloadSelScopeHtml(htmlStr, 'sel-family-letter-w' + String(activeLesson.week).padStart(2, '0') + '-' + selScopeLang + '.html');
+                        },
+                        style: { minHeight: 40, padding: '6px 12px', borderRadius: 8, border: '1px solid ' + _t.border, background: _t.btnBg, color: _t.btnText, fontSize: 13, fontWeight: 700, cursor: 'pointer' }
+                      }, 'Download Family Letter (' + selScopeLang.toUpperCase() + ')'),
+                      h('button', {
+                        type: 'button',
+                        onClick: function () {
+                          var htmlStr = scopeMod.buildFullYearScopeTableHtml(selScopeBand);
+                          _downloadSelScopeHtml(htmlStr, 'sel-30-week-pacing-' + selScopeBand.toLowerCase() + '.html');
+                        },
+                        style: { minHeight: 40, padding: '6px 12px', borderRadius: 8, border: '1px solid ' + _t.border, background: _t.btnBg, color: _t.btnText, fontSize: 13, fontWeight: 700, cursor: 'pointer' }
+                      }, 'Download 30-Week Pacing Guide')
+                    )
+                  )
+                )
+              )
+            );
+          })(),
           // Custom SEL Stations — teacher-authored bundles (parallel to STEM Lab Stations)
           (selTeacherView || savedStations.length > 0) && !activeStation && !activePathway && h('details', {
             open: builderOpen || !!recoverableDraft || savedStations.length > 0 || stationsPanelOpen,

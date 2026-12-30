@@ -105,12 +105,12 @@ async function readable(page: Page, available: number, large = false) {
   return m;
 }
 async function focused(control: Locator) {
-  await expect(control).toBeFocused();
+  await expect(control).toBeFocused(); await control.page().waitForTimeout(500); // the ring fades in
   const result = await control.evaluate(node => { const s = getComputedStyle(node); return { width: parseFloat(s.outlineWidth), style: s.outlineStyle, offset: parseFloat(s.outlineOffset) }; });
   expect(result.width).toBeGreaterThanOrEqual(3); expect(result.style).toBe('solid'); expect(result.offset).toBe(-5);
 }
 async function pressed(control: Locator) {
-  await expect(control).toHaveAttribute('aria-pressed', 'true');
+  await expect(control).toHaveAttribute('aria-pressed', 'true'); await control.page().waitForTimeout(500); // so does the thicker border
   const result = await control.evaluate(node => { const s = getComputedStyle(node); return { border: parseFloat(s.borderTopWidth), decoration: s.textDecorationLine }; });
   expect(result.border).toBeGreaterThanOrEqual(3); expect(result.decoration).toContain('underline');
 }
@@ -143,7 +143,7 @@ for (const c of layouts) test(`view chooser layout ${c.name}`, async ({ page }) 
   await expect(visuals(page)).toHaveAccessibleDescription('Guided uses balanced materials and visible technique targets.');
   await expect(button(page, 'Rendering quality: cycle auto, high, and balanced')).toHaveAccessibleDescription('Quality balances animation smoothness with device load.');
   await expect(split(page)).toHaveAccessibleDescription('Compare the live specimen with Frame 2 from Internal Organs.');
-  const m = await readable(page, c.available, !!c.large); expect(m.subgroupColumns).toBe(m.containerWidth <= 980 ? 1 : 2);
+  const m = await readable(page, c.available, !!c.large); expect(m.subgroupColumns).toBe(1); // on a wide page the panel stands in the task column, beside the specimen
   for (const g of m.subgroups) expect(g.columns).toBe(m.containerWidth <= 520 ? 1 : 2);
   // Establish keyboard modality before checking the inset :focus-visible ring.
   await page.keyboard.press('Tab'); const sound = button(page, 'Toggle dissection sound effects'); await sound.focus(); await focused(sound);
@@ -247,7 +247,7 @@ test('native practical hides inspection and reference actions and guards labels 
   await expect(button(page, 'Organ name labels hidden during assessment')).toBeDisabled(); await expect(chooser(page).locator('#diss-view-cycle')).toHaveCount(0); await expect(chooser(page).locator('#diss-light-intensity-range')).toHaveCount(0);
   await expect(chooser(page).locator('[data-diss-view-subgroup]')).toHaveCount(1); await expect(chooser(page).locator('[data-diss-view-subgroup="reference"]')).toHaveCount(0);
   expect(await inventory(page)).toEqual(JSON.parse(await readFile(`${referenceOut}/before-mode-practical-inventory.json`, 'utf8')));
-  await expect(page.locator('.diss-next-action')).toHaveAttribute('data-next-action', 'quiz'); expect(await proof(page)).toEqual({ ...before, scores: [0, 0] });
+  await expect(page.locator('.diss-next-action')).toHaveCount(0); await expect(page.locator('#diss-quiz-panel')).toBeVisible(); expect(await proof(page)).toEqual({ ...before, scores: [0, 0] });
   await chooser(page).screenshot({ path: `${out}/native-practical-view.png`, style: screenshotStyle });
   // Accessibility closes Study; its existing route keeps the practical active and exposes End.
   await page.locator('#diss-route-study').click(); await expect(chooser(page)).toHaveCount(0);
@@ -281,7 +281,7 @@ test('comparison next actions explain empty mapped and unmapped availability and
 
 test('pressed and focus cues survive forced-colors embedded resizing and print hides View controls', async ({ page }) => {
   test.skip(baseline); await page.emulateMedia({ forcedColors: 'active' }); await mount(page, { largeText: true, highContrast: true }, 1440, 1180); const before = await proof(page);
-  const sound = button(page, 'Toggle dissection sound effects'); await sound.focus(); await page.keyboard.press('Space'); await pressed(sound); await focused(sound); const wide = await readable(page, 1180, true); expect(wide.subgroupColumns).toBe(2);
+  const sound = button(page, 'Toggle dissection sound effects'); await sound.focus(); await page.keyboard.press('Space'); await pressed(sound); await focused(sound); const wide = await readable(page, 1180, true); expect(wide.subgroupColumns).toBe(1);
   await page.addStyleTag({ content: '#wrap {max-width:320px!important;} #diss-view-tools :is(p,h4,h5,button) {letter-spacing:.12em!important;word-spacing:.16em!important;line-height:1.5!important;}' });
   const narrow = await readable(page, 320, true); expect(narrow.subgroupColumns).toBe(1); for (const g of narrow.subgroups) expect(g.columns).toBe(1); await pressed(sound); await focused(sound); expect(await proof(page)).toEqual(before);
   await chooser(page).screenshot({ path: `${out}/forced-resize-pressed-focus-view.png`, style: screenshotStyle }); await audit(page, 'forced-resize');

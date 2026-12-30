@@ -1,5 +1,6 @@
 {
   "printlab": {
+    "pipeline_svg_aria": "Print Lab workflow pipeline currently on step {step} of 4 ({tab}), printer bed {bed} millimeters, preflight status {status}.",
     "a11y_apply_suggested_geometry_world_scale_of_millimeters_per_block": "Apply suggested Geometry World scale of {recommendedUnitMm} millimeters per block",
     "a11y_print_revision": "Print revision",
     "a11y_saved_revision_comparison": "Saved revision comparison",
@@ -78,7 +79,6 @@
     "nextPrintStep": "Next print step",
     "studio_eyebrow": "Additive manufacturing studio",
     "telemetry_aria": "Active print workspace telemetry",
-    "pipeline_svg_aria": "Print Lab workflow pipeline currently on step {step} of 4 ({tab}), printer bed {bed} millimeters, preflight status {status}.",
     "vis_fit_none": "Run preflight to see your model on the bed.",
     "vis_fit_over": "{axis} is {size} mm, {over} mm over the {bed} mm bed.",
     "vis_fit_tight": "Fits the bed, but it goes past the planning limit ({c} mm in from each edge) in: {axes}.",

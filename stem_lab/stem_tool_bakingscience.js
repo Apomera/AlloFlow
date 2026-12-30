@@ -6,6 +6,7 @@
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-bakingscience-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-bakingscience-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"bakingScience\"],[data-stem-tool-shell=\"bakingScience\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"bakingScience\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"bakingScience\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"bakingScience\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"bakingScience\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"bakingScience\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"bakingScience\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"bakingScience\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   (function() {
     if (typeof document === 'undefined' || !document.head) return;
@@ -70,7 +71,33 @@
       '[data-baking-reduced-motion="true"] .bk-co2-float, [data-baking-reduced-motion="true"] .bk-micro-bubble, [data-baking-reduced-motion="true"] .bk-convection, [data-baking-reduced-motion="true"] .bk-steam-drift, [data-baking-reduced-motion="true"] .bk-oven-glow, [data-baking-reduced-motion="true"] .bk-crust-sheen, [data-baking-reduced-motion="true"] .bk-gluten-tensile, [data-baking-reduced-motion="true"] .bk-crosslink-pulse, [data-baking-reduced-motion="true"] .bk-beacon, [data-baking-reduced-motion="true"] .bk-droplet-float, [data-baking-reduced-motion="true"] .bk-lecithin-dash, [data-baking-reduced-motion="true"] .bk-kinetic-trace, [data-baking-reduced-motion="true"] .bk-bar-sheen, [data-baking-reduced-motion="true"] .bk-gel-wave, [data-baking-reduced-motion="true"] .bk-skillet-sheen::after { animation: none !important; transition: none !important; }',
       '[data-baking-reduced-motion="true"] .bk-crust-sheen, [data-baking-reduced-motion="true"] .bk-skillet-sheen::after { opacity: 0 !important; }',
       '.theme-contrast [data-baking-theme] .bk-co2-float, .theme-contrast [data-baking-theme] .bk-micro-bubble, .theme-contrast [data-baking-theme] .bk-convection, .theme-contrast [data-baking-theme] .bk-steam-drift, .theme-contrast [data-baking-theme] .bk-oven-glow, .theme-contrast [data-baking-theme] .bk-crust-sheen, .theme-contrast [data-baking-theme] .bk-gluten-tensile, .theme-contrast [data-baking-theme] .bk-crosslink-pulse, .theme-contrast [data-baking-theme] .bk-beacon, .theme-contrast [data-baking-theme] .bk-droplet-float, .theme-contrast [data-baking-theme] .bk-lecithin-dash, .theme-contrast [data-baking-theme] .bk-kinetic-trace, .theme-contrast [data-baking-theme] .bk-bar-sheen, .theme-contrast [data-baking-theme] .bk-gel-wave, .theme-contrast [data-baking-theme] .bk-skillet-sheen::after, [data-baking-theme="contrast"] .bk-co2-float, [data-baking-theme="contrast"] .bk-micro-bubble, [data-baking-theme="contrast"] .bk-convection, [data-baking-theme="contrast"] .bk-steam-drift, [data-baking-theme="contrast"] .bk-oven-glow, [data-baking-theme="contrast"] .bk-crust-sheen, [data-baking-theme="contrast"] .bk-gluten-tensile, [data-baking-theme="contrast"] .bk-crosslink-pulse, [data-baking-theme="contrast"] .bk-beacon, [data-baking-theme="contrast"] .bk-droplet-float, [data-baking-theme="contrast"] .bk-lecithin-dash, [data-baking-theme="contrast"] .bk-kinetic-trace, [data-baking-theme="contrast"] .bk-bar-sheen, [data-baking-theme="contrast"] .bk-gel-wave, [data-baking-theme="contrast"] .bk-skillet-sheen::after { animation: none !important; }',
-      '.theme-contrast [data-baking-theme] .bk-motion-deco, [data-baking-theme="contrast"] .bk-motion-deco, .theme-contrast [data-baking-theme] .bk-skillet-sheen::after, [data-baking-theme="contrast"] .bk-skillet-sheen::after { opacity: 0 !important; display: none !important; }'
+      '.theme-contrast [data-baking-theme] .bk-motion-deco, [data-baking-theme="contrast"] .bk-motion-deco, .theme-contrast [data-baking-theme] .bk-skillet-sheen::after, [data-baking-theme="contrast"] .bk-skillet-sheen::after { opacity: 0 !important; display: none !important; }',
+      '@media print { [data-baking-theme] :is(button,[role="tablist"],input[type="range"]) { display: none !important; } [data-baking-theme], [data-baking-theme] * { background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: none !important; } [data-baking-theme] :is(canvas,svg,table) { break-inside: avoid; max-width: 100%; } }'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
+  // ── Scoped :focus-visible & forced-colors accessibility CSS (WCAG 2.4.7 / 2.4.11) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById('allo-baking-focus-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-baking-focus-a11y-css';
+    var scopes = ['[data-baking-theme]', '[data-stem-tool-shell="bakingScience"]'];
+    var focusSel = scopes.map(function(s) {
+      return s + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + s + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(s) {
+      return s + ' :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"])';
+    }).join(', ');
+    st.textContent = [
+      focusSel + ' { outline: 3px solid #d97706 !important; outline-offset: 2px !important; box-shadow: 0 0 0 5px rgba(217,119,6,0.22) !important; }',
+      '.theme-contrast [data-baking-theme] :focus-visible, [data-baking-theme="contrast"] :focus-visible, .theme-contrast [data-stem-tool-shell="bakingScience"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '@media (forced-colors: active) {',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; forced-color-adjust: none !important; }',
+      '  ' + activeSel + ' * { color: HighlightText !important; forced-color-adjust: none !important; }',
+      '}'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -121,20 +148,20 @@
   ];
 
   // ── Browning Lab data ──
-  // protein is approx amino-acid reducing-sugar partners; sugars is free/formed sugar content.
-  // Both 0-1 relative scale tuned for gameplay.
+  // protein: relative amino-acid availability; reducingSugar: reducing sugars (glucose/fructose/maltose/ribose)
+  // that react with amino groups in Maillard; sugars: free sucrose/total sugars driving caramelization.
   var BROWN_FOODS = [
-    { id: 'chicken',   label: 'Chicken skin',   emoji: '\uD83C\uDF57', protein: 0.8, sugars: 0.1, rawColor: '#fde4c2', doneColor: '#a0522d', charColor: '#3a1a0a',
+    { id: 'chicken',   label: 'Chicken skin',   emoji: '\uD83C\uDF57', protein: 0.8, reducingSugar: 0.65, sugars: 0.1, rawColor: '#fde4c2', doneColor: '#a0522d', charColor: '#3a1a0a',
       note: 'Protein-rich, low sugar \u2014 Maillard dominates.' },
-    { id: 'bread',     label: 'Bread crust',    emoji: '\uD83E\uDD56', protein: 0.5, sugars: 0.3, rawColor: '#f4d8a4', doneColor: '#c68e42', charColor: '#4a240e',
+    { id: 'bread',     label: 'Bread crust',    emoji: '\uD83E\uDD56', protein: 0.5, reducingSugar: 0.72, sugars: 0.3, rawColor: '#f4d8a4', doneColor: '#c68e42', charColor: '#4a240e',
       note: 'Some protein + some sugars \u2014 classic Maillard with a hint of caramel.' },
-    { id: 'onion',     label: 'Caramelized onion', emoji: '\uD83E\uDDC5', protein: 0.3, sugars: 0.7, rawColor: '#f9ebc3', doneColor: '#a8551d', charColor: '#4a1a08',
+    { id: 'onion',     label: 'Caramelized onion', emoji: '\uD83E\uDDC5', protein: 0.3, reducingSugar: 0.85, sugars: 0.7, rawColor: '#f9ebc3', doneColor: '#a8551d', charColor: '#4a1a08',
       note: 'Onions release LOTS of natural sugar as they cook \u2014 both reactions team up.' },
-    { id: 'sugar',     label: 'Sugar syrup',    emoji: '\uD83C\uDF6F', protein: 0.0, sugars: 1.0, rawColor: '#fef9e7', doneColor: '#b9720d', charColor: '#4a1e04',
+    { id: 'sugar',     label: 'Sugar syrup',    emoji: '\uD83C\uDF6F', protein: 0.0, reducingSugar: 0.05, sugars: 1.0, rawColor: '#fef9e7', doneColor: '#b9720d', charColor: '#4a1e04',
       note: 'Pure sugars \u2014 caramelization only, no Maillard at all.' },
-    { id: 'tomato',    label: 'Roasted tomato', emoji: '\uD83C\uDF45', protein: 0.2, sugars: 0.5, rawColor: '#f16b5c', doneColor: '#8a2a1a', charColor: '#3a120a',
+    { id: 'tomato',    label: 'Roasted tomato', emoji: '\uD83C\uDF45', protein: 0.2, reducingSugar: 0.70, sugars: 0.5, rawColor: '#f16b5c', doneColor: '#8a2a1a', charColor: '#3a120a',
       note: 'Mostly sugars with a touch of protein \u2014 caramelization-forward.' },
-    { id: 'marshmallow', label: 'Marshmallow', emoji: '\uD83C\uDF62', protein: 0.1, sugars: 0.95, rawColor: '#fdfdfd', doneColor: '#c08a48', charColor: '#3e1a08',
+    { id: 'marshmallow', label: 'Marshmallow', emoji: '\uD83C\uDF62', protein: 0.1, reducingSugar: 0.45, sugars: 0.95, rawColor: '#fdfdfd', doneColor: '#c08a48', charColor: '#3e1a08',
       note: 'Sugar + gelatin. The surface dries quickly and caramelizes fast over a flame.' }
   ];
   // Flavor descriptors keyed by dominant reaction
@@ -984,7 +1011,54 @@
       return Math.round((f - 32) * 5 / 9);
     }
 
-    // 1. Leavening stoichiometry model
+    // Per-ingredient US cup density table (grams per 1 US cup = 236.59 mL)
+    var INGREDIENT_DENSITY_G_PER_CUP = {
+      'all-purpose flour': 120,
+      'flour': 120,
+      'bread flour': 127,
+      'cake flour': 114,
+      'whole wheat flour': 128,
+      'water': 237,
+      'milk': 237,
+      'buttermilk': 237,
+      'vanilla': 237,
+      'butter': 227,
+      'white sugar': 200,
+      'sugar': 200,
+      'brown sugar': 220,
+      'salt': 288,
+      'cocoa': 85,
+      'honey': 340,
+      'egg': 243,
+      'baking soda': 220,
+      'baking powder': 220,
+      'sourdough starter': 227,
+      'chocolate chips': 170
+    };
+
+    function densityGramsPerCup(name, role) {
+      var key = String(name || '').toLowerCase().trim();
+      if (_hasOwn.call(INGREDIENT_DENSITY_G_PER_CUP, key)) return INGREDIENT_DENSITY_G_PER_CUP[key];
+      if (key.indexOf('bread flour') !== -1) return 127;
+      if (key.indexOf('flour') !== -1) return 120;
+      if (key.indexOf('brown sugar') !== -1) return 220;
+      if (key.indexOf('sugar') !== -1) return 200;
+      if (key.indexOf('butter') !== -1) return 227;
+      if (key.indexOf('water') !== -1 || key.indexOf('milk') !== -1) return 237;
+      if (key.indexOf('salt') !== -1) return 288;
+      if (key.indexOf('cocoa') !== -1) return 85;
+      if (key.indexOf('honey') !== -1) return 340;
+      if (role === 'flour') return 120;
+      if (role === 'liquid') return 237;
+      if (role === 'fat') return 227;
+      if (role === 'sugar') return 200;
+      if (role === 'salt') return 288;
+      return 180;
+    }
+
+    // 1. Leavening molar acid-base stoichiometry & two-stage kinetics model
+    var MOLAR_MASS_NAHCO3 = 84.01; // g/mol
+    var IDEAL_GAS_R_L_ATM = 0.082057;
     function computeLeavening(acidId, baseId, amount) {
       var normAcidId = acidId === 'none' ? 'none_acid' : (typeof acidId === 'string' ? acidId : 'buttermilk');
       var normBaseId = typeof baseId === 'string' ? baseId : 'baking_soda';
@@ -992,29 +1066,80 @@
       var acid = ACIDS.filter(function(a) { return a.id === normAcidId; })[0] || ACIDS[0];
       var base = BASES.filter(function(b) { return b.id === normBaseId; })[0] || BASES[0];
 
-      var yieldScore;
-      if (base.complete) {
-        yieldScore = base.strength + (acid.strength > 0 ? 1 : 0);
+      // Physical batch stoichiometry (for a 500 g dough/batter batch):
+      // slider 0..100 maps to 0..12.0 g leavener (50 -> 6.0 g ~ 1.25 tsp)
+      var leavenerGrams = Math.round(safeAmount * 0.12 * 100) / 100;
+      // Baking soda is 100% NaHCO3; double-acting baking powder is ~30% NaHCO3 + ~70% acid salts/starch
+      var sodaMassG = base.id === 'baking_soda' ? leavenerGrams : (base.id === 'baking_powder' ? leavenerGrams * 0.30 : 0);
+      var molesNaHCO3 = base.id === 'yeast' ? 0 : (sodaMassG / MOLAR_MASS_NAHCO3);
+      // Acid H+ molar equivalents provided by standard recipe dose of selected acid (scaled 0..0.115 mol H+)
+      var externalAcidMoles = acid.strength > 0 ? (acid.strength / 10) * 0.115 : 0;
+      var builtinAcidMoles = base.id === 'baking_powder' ? molesNaHCO3 : 0; // balanced internal MCP + SAPP acid equivalents
+      var totalAcidMoles = externalAcidMoles + builtinAcidMoles;
+
+      var molesCO2 = 0;
+      var limitingReagent = 'none';
+      var residualSodaMoles = 0;
+      var stage1Fraction = 1.0;
+      var stage2Fraction = 0.0;
+
+      if (base.id === 'baking_soda') {
+        molesCO2 = Math.min(molesNaHCO3, externalAcidMoles);
+        residualSodaMoles = Math.max(0, molesNaHCO3 - externalAcidMoles);
+        if (molesNaHCO3 <= 0) limitingReagent = 'base';
+        else if (externalAcidMoles <= 0) limitingReagent = 'acid (none)';
+        else limitingReagent = molesNaHCO3 <= externalAcidMoles ? 'baking soda (NaHCO\u2083)' : (acid.name.toLowerCase() + ' (H\u207A)');
+        stage1Fraction = 0.85;
+        stage2Fraction = 0.15;
+      } else if (base.id === 'baking_powder') {
+        // Double-acting baking powder: 1 mol NaHCO3 -> 1 mol CO2 split across two kinetic stages:
+        // ~35% room-temp hydration (monocalcium phosphate, MCP) + ~65% oven heat >140F (SAPP/SAS)
+        var extraAcidBoost = Math.min(molesNaHCO3 * 0.08, externalAcidMoles * 0.08);
+        molesCO2 = Math.min(molesNaHCO3, builtinAcidMoles) + extraAcidBoost;
+        residualSodaMoles = 0;
+        limitingReagent = 'balanced (1:1 internal acid-base)';
+        stage1Fraction = 0.35;
+        stage2Fraction = 0.65;
       } else {
-        yieldScore = (base.strength * acid.strength) / 10;
+        // Yeast fermentation: C6H12O6 -> 2 CO2 + 2 C2H5OH (time/cell-mass proportional biological yield)
+        molesCO2 = (leavenerGrams / 6.0) * 0.050;
+        limitingReagent = 'fermentation time & sugar';
+        stage1Fraction = 0.70;
+        stage2Fraction = 0.30;
       }
-      yieldScore = Math.max(0, Math.min(12, yieldScore * (safeAmount / 50)));
+
+      // Ideal gas CO2 volume at room (298 K) and baking oven spring (373 K) in mL
+      var co2VolumeRoomMl = Math.round(molesCO2 * IDEAL_GAS_R_L_ATM * 298.15 * 1000);
+      var co2VolumeOvenMl = Math.round(molesCO2 * IDEAL_GAS_R_L_ATM * 373.15 * 1000);
+      var stage1RoomCo2Ml = Math.round(co2VolumeRoomMl * stage1Fraction);
+      var stage2OvenCo2Ml = Math.round(co2VolumeOvenMl * stage2Fraction);
+      var residualSodaFlavor = base.id === 'baking_soda' && residualSodaMoles > 0.015;
+
+      // Normalized yieldScore (0..12) calibrated to stoichiometric CO2 generation (0.068 mol CO2 -> 100% ideal lift)
+      var yieldScore;
+      if (base.id === 'baking_soda') {
+        yieldScore = acid.strength === 0 ? 0 : Math.min(12, (molesCO2 / 0.068) * 10);
+      } else if (base.id === 'baking_powder') {
+        yieldScore = Math.min(12, ((molesCO2 / 0.036) * 10));
+      } else {
+        yieldScore = Math.min(12, ((molesCO2 / 0.072) * 10));
+      }
       var yieldPct = Math.round((Math.min(10, yieldScore) / 10) * 100);
       var overLeavened = yieldScore > 10.5;
 
       var explainKey, explainText;
       if (base.id === 'baking_soda' && acid.strength === 0) {
         explainKey = 'baking.leavening.explain_soda_no_acid';
-        explainText = 'Baking soda needs an acid. With no acid, it just tastes metallic and the dough won\u2019t rise much.';
+        explainText = 'Baking soda (NaHCO\u2083, 84.01 g/mol) needs H\u207A acid equivalents to produce CO\u2082. With no acid, unreacted alkaline soda leaves a soapy, metallic taste and 0% rise.';
       } else if (base.id === 'baking_soda') {
         explainKey = 'baking.leavening.explain_soda';
-        explainText = 'Baking soda (NaHCO\u2083) + ' + acid.name.toLowerCase() + ' \u2192 carbon dioxide gas (CO\u2082). The bubbles get trapped in the dough and make it rise.';
+        explainText = '1:1 molar stoichiometry: NaHCO\u2083 + ' + acid.name.toLowerCase() + ' \u2192 CO\u2082\u2191 + H\u2082O (' + (molesCO2 * 1000).toFixed(1) + ' mmol CO\u2082, limiting reagent: ' + limitingReagent + ').' + (residualSodaFlavor ? ' Excess unreacted soda may taste metallic/soapy!' : '');
       } else if (base.id === 'baking_powder') {
         explainKey = 'baking.leavening.explain_powder';
-        explainText = 'Baking powder already contains an acid (cream of tartar). Just add water and heat to activate it \u2014 no extra acid needed.';
+        explainText = 'Double-acting baking powder pairs NaHCO\u2083 with two acid salts in 1:1 molar stoichiometry: ~35% CO\u2082 releases on mixing (MCP at room temp) and ~65% releases in the oven (SAPP above 140\u00B0F).';
       } else {
         explainKey = 'baking.leavening.explain_yeast';
-        explainText = 'Yeast is alive. It eats sugars and breathes out CO\u2082. Slow but powerful \u2014 this is how real bread rises.';
+        explainText = 'Yeast ferments glucose (C\u2086H\u2081\u2082O\u2086 \u2192 2 CO\u2082\u2191 + 2 C\u2082H\u2085OH), generating ' + (molesCO2 * 1000).toFixed(1) + ' mmol CO\u2082 slowly for complex flavor and open bread crumb.';
       }
 
       var verdictKey, verdictText;
@@ -1026,14 +1151,27 @@
       else                    { verdictKey = 'baking.leavening.verdict_peak';   verdictText = 'Maximum lift! Think souffl\u00e9 or tall layer cake.'; }
 
       var reactionFormula = base.id === 'baking_soda'
-        ? (acid.strength > 0 ? 'NaHCO\u2083 + H\u207A \u2192 CO\u2082\u2191 + H\u2082O' : 'NaHCO\u2083 + (no acid) \u2192 minimal CO\u2082')
-        : (base.id === 'baking_powder' ? 'NaHCO\u2083 + H\u2082O + \u0394 \u2192 2\u00D7 CO\u2082\u2191' : 'C\u2086H\u2081\u2082O\u2086 \u2192 2 CO\u2082\u2191 + 2 C\u2082H\u2085OH');
+        ? (acid.strength > 0 ? 'NaHCO\u2083 + H\u207A \u2192 Na\u207A + H\u2082O + CO\u2082\u2191' : 'NaHCO\u2083 + (no acid) \u2192 0 CO\u2082 (excess alkaline soda)')
+        : (base.id === 'baking_powder' ? 'NaHCO\u2083 + H\u207A (MCP @ 20\u00B0C + SAPP @ 60\u00B0C) \u2192 CO\u2082\u2191 + H\u2082O' : 'C\u2086H\u2081\u2082O\u2086 \u2192 2 CO\u2082\u2191 + 2 C\u2082H\u2085OH');
 
       return {
         acid: acid,
         base: base,
         amount: safeAmount,
-        yieldScore: yieldScore,
+        leavenerGrams: leavenerGrams,
+        molesNaHCO3: Math.round(molesNaHCO3 * 10000) / 10000,
+        molesAcid: Math.round(totalAcidMoles * 10000) / 10000,
+        molesCO2: Math.round(molesCO2 * 10000) / 10000,
+        limitingReagent: limitingReagent,
+        residualSodaMoles: Math.round(residualSodaMoles * 10000) / 10000,
+        residualSodaFlavor: residualSodaFlavor,
+        co2VolumeRoomMl: co2VolumeRoomMl,
+        co2VolumeOvenMl: co2VolumeOvenMl,
+        stage1RoomCo2Ml: stage1RoomCo2Ml,
+        stage2OvenCo2Ml: stage2OvenCo2Ml,
+        stage1Fraction: stage1Fraction,
+        stage2Fraction: stage2Fraction,
+        yieldScore: Math.round(yieldScore * 100) / 100,
         yieldPct: yieldPct,
         overLeavened: overLeavened,
         explainKey: explainKey,
@@ -1112,25 +1250,31 @@
       var hydrationPct = baselineFlourGrams > 0 ? Math.round((totalLiquid / baselineFlourGrams) * 100) : 0;
       var totalGrams = recipe.ingredients.reduce(function(sum, ing) { return sum + ing.grams; }, 0) || 1;
 
-      var formatAmt = function(grams) {
+      var formatAmt = function(grams, ingName, ingRole) {
         var scaled = grams * effectiveFactor;
         if (unit === 'grams') return scaled.toFixed(scaled < 10 ? 1 : 0) + ' g';
         if (unit === 'oz') return (scaled / 28.35).toFixed(2) + ' oz';
-        if (unit === 'cups') return (scaled / 150).toFixed(2) + ' cup (approx)';
+        if (unit === 'cups') {
+          var gPerCup = densityGramsPerCup(ingName, ingRole);
+          return (scaled / gPerCup).toFixed(2) + ' cup';
+        }
         return scaled.toFixed(0);
       };
 
       var ingredients = recipe.ingredients.map(function(ing) {
         var scaledGrams = Math.round(ing.grams * effectiveFactor * 10) / 10;
         var pctVal = baselineFlourGrams > 0 ? Math.round((ing.grams / baselineFlourGrams) * 100) : 0;
+        var gPerCup = densityGramsPerCup(ing.name, ing.role);
         return {
           name: ing.name,
           role: ing.role,
           baseGrams: ing.grams,
           scaledGrams: scaledGrams,
+          gramsPerCup: gPerCup,
+          scaledCups: Math.round((scaledGrams / gPerCup) * 100) / 100,
           bakersPct: pctVal,
           bakersPctLabel: baselineFlourGrams > 0 ? (pctVal + '%') : '\u2014',
-          displayAmount: formatAmt(ing.grams)
+          displayAmount: formatAmt(ing.grams, ing.name, ing.role)
         };
       });
 
@@ -1158,7 +1302,128 @@
       };
     }
 
-    // 4. Oven thermal phase-change model
+    // 4. Time-stepped 1D radial crust-vs-crumb thermal diffusion & latent evaporation solver
+    // Models concentric spherical shells (node 0 = core crumb .. node N-1 = outer crust).
+    // Wet crumb nodes stay thermally pinned near 208-212 F (98-100 C) by latent heat of
+    // vaporization, while the desiccated crust dries out and climbs into 310-360 F browning!
+    function simulateRadialBake(ovenTempF, bakeMinutes, options) {
+      var opts = (options && typeof options === 'object') ? options : {};
+      var ovenF = clampNumber(ovenTempF, 32, 475, 375);
+      var totalMin = clampNumber(bakeMinutes, 5, 60, 35);
+      var N = 8;
+      var startC = 22.2; // 72 F room-temp dough
+      var ovenC = (ovenF - 32) * 5 / 9;
+      var T = [];
+      var moisture = []; // kg water per kg dry mass (initial ~0.62 hydration)
+      for (var i = 0; i < N; i++) {
+        T.push(startC);
+        moisture.push(i === N - 1 ? 0.24 : 0.62);
+      }
+      var dr = 0.050 / N; // 5.0 cm loaf half-thickness divided across N radial shells
+      var dtSec = 5;      // 5 s stable explicit step (Fourier number alpha*dt/dr^2 ~ 0.07 < 0.5)
+      var totalSteps = Math.round((totalMin * 60) / dtSec);
+      var sampleEvery = Math.max(1, Math.round(60 / dtSec)); // record every 1 minute
+      // Porous wet crumb transports heat rapidly via steam evaporation-condensation,
+      // while desiccated dry crust acts as an insulating cellular foam so crust reaches 315-355 F.
+      var alphaDry = 0.75e-7;
+      var alphaWet = 5.8e-7;
+      var cpDough = 2850; // J/(kg*K)
+      var lvWater = 2.26e6; // J/kg latent heat of vaporization
+      var hConv = 46;     // W/(m^2*K) combined oven convection + wall thermal radiation
+      var rhoCpDr = 540 * cpDough * dr;
+      var crustBrown = 0;
+      var points = [];
+
+      var cToF = function(c) { return Math.round((c * 9 / 5 + 32) * 10) / 10; };
+      points.push({
+        minute: 0,
+        crumbF: cToF(T[0]),
+        midF: cToF(T[Math.floor(N / 2)]),
+        crustF: cToF(T[N - 1]),
+        crustMoisture: Math.round(moisture[N - 1] * 100) / 100,
+        crumbMoisture: Math.round(moisture[0] * 100) / 100,
+        browningPct: 0
+      });
+
+      for (var step = 1; step <= totalSteps; step++) {
+        var nextT = T.slice();
+        for (var j = 0; j < N; j++) {
+          var alpha = alphaDry + (alphaWet - alphaDry) * Math.min(1, moisture[j] / 0.62);
+          var r = (j + 0.5) * dr;
+          var lap = 0;
+          if (j === 0) {
+            lap = 6 * (T[1] - T[0]) / (dr * dr); // spherical symmetry at r=0
+          } else if (j < N - 1) {
+            var rp = (j + 1) * dr;
+            var rm = j * dr;
+            lap = (rp * rp * (T[j + 1] - T[j]) - rm * rm * (T[j] - T[j - 1])) / (r * r * dr * dr);
+          } else {
+            // Outer crust shell: conduction from inner shell + oven convective/radiative flux
+            var rmOut = j * dr;
+            var condIn = alpha * (rmOut * rmOut * (T[j - 1] - T[j])) / (r * r * dr * dr);
+            var convFlux = (hConv * (ovenC - T[j])) / rhoCpDr;
+            // Moisture-rich evaporation cooling on surface
+            var evapLoss = moisture[j] > 0.01 && T[j] > 65 ? (0.00055 * (T[j] - 65) * moisture[j]) : 0;
+            moisture[j] = Math.max(0, moisture[j] - evapLoss * dtSec);
+            nextT[j] = T[j] + (condIn + convFlux) * dtSec - (evapLoss * dtSec * lvWater) / cpDough;
+            continue;
+          }
+          nextT[j] = T[j] + alpha * lap * dtSec;
+        }
+        // Phase-change latent-heat boiling plateau near 99.5 C (211.1 F) for any node with free liquid water
+        for (var k = 0; k < N; k++) {
+          var boilC = k === N - 1 ? 100.0 : 99.4;
+          if (nextT[k] > boilC && moisture[k] > 0.005) {
+            var excessJPerKg = (nextT[k] - boilC) * cpDough;
+            var evapKgPerKg = excessJPerKg / lvWater;
+            if (evapKgPerKg <= moisture[k]) {
+              moisture[k] -= evapKgPerKg;
+              nextT[k] = boilC;
+            } else {
+              var usedJ = moisture[k] * lvWater;
+              moisture[k] = 0;
+              nextT[k] = boilC + (excessJPerKg - usedJ) / cpDough;
+            }
+          }
+          // Gentle drying vapor transport near boiling
+          if (k < N - 1 && nextT[k] > 85) {
+            moisture[k] = Math.max(0.28, moisture[k] - 0.000018 * dtSec);
+          }
+          T[k] = Math.max(startC, Math.min(ovenC, nextT[k]));
+        }
+        // Crust Arrhenius Maillard + caramelization browning integration above 140 C (284 F)
+        if (T[N - 1] > 140) {
+          var crustK = T[N - 1] + 273.15;
+          var rate = 0.00085 * Math.exp(-(95000 / 8.314) * (1 / crustK - 1 / 450));
+          crustBrown = Math.min(1, crustBrown + rate * dtSec);
+        }
+        if (step % sampleEvery === 0 || step === totalSteps) {
+          points.push({
+            minute: Math.round((step * dtSec) / 60 * 10) / 10,
+            crumbF: cToF(T[0]),
+            midF: cToF(T[Math.floor(N / 2)]),
+            crustF: cToF(T[N - 1]),
+            crustMoisture: Math.round(moisture[N - 1] * 100) / 100,
+            crumbMoisture: Math.round(moisture[0] * 100) / 100,
+            browningPct: Math.round(crustBrown * 100)
+          });
+        }
+      }
+      var last = points[points.length - 1];
+      return {
+        ovenTempF: ovenF,
+        bakeMinutes: totalMin,
+        points: points,
+        finalCrumbF: last.crumbF,
+        finalMidF: last.midF,
+        finalCrustF: last.crustF,
+        finalBrowningPct: last.browningPct,
+        crumbPinnedAtBoiling: ovenF >= 250 && last.crumbF <= 213 && last.crumbF >= 185,
+        crustReachedMaillard: last.crustF >= 285
+      };
+    }
+
+    // 4b. Oven thermal phase-change model (augmented with 1D radial crust-vs-crumb profile)
     function ovenEventsAtTemp(tempF, unit) {
       var temp = clampNumber(tempF, 32, 450, 72);
       var normUnit = unit === 'C' ? 'C' : 'F';
@@ -1172,6 +1437,7 @@
       var latest = reached.length ? reached[reached.length - 1] : null;
       var nextEvent = upcoming.length ? upcoming[0] : null;
       var activeZones = OVEN_BAKE_ZONES.filter(function(z) { return temp >= z.from && temp <= Math.max(z.to, z.from + 5); });
+      var radialBake = simulateRadialBake(temp, 35);
 
       var foodColor;
       if (temp < 100)       foodColor = '#fef3c7';
@@ -1203,6 +1469,9 @@
         latest: latest,
         nextEvent: nextEvent,
         activeZones: activeZones,
+        radialBake: radialBake,
+        finalCrustF: radialBake.finalCrustF,
+        finalCrumbF: radialBake.finalCrumbF,
         foodColor: foodColor,
         coilGlow: coilGlow,
         domeRise: domeRise,
@@ -1283,7 +1552,7 @@
       };
     }
 
-    // 6. Maillard vs. caramelization thermal browning model
+    // 6. Maillard vs. caramelization Arrhenius + surface water-activity browning model
     function computeBrowningBalance(foodId, tempF, minutes, dry) {
       var normFoodId = typeof foodId === 'string' ? foodId : 'chicken';
       var food = BROWN_FOODS.filter(function(f) { return f.id === normFoodId; })[0] || BROWN_FOODS[0];
@@ -1291,23 +1560,63 @@
       var mins = clampNumber(minutes, 0, 20, 5);
       var isDry = !!dry;
 
-      var maillardRate = 0, caramelRate = 0, burnRate = 0;
-      if (temp < 212 && !isDry) {
-        maillardRate = 0; caramelRate = 0;
-      } else {
-        if (temp >= 285) maillardRate = Math.min(1, (temp - 285) / 95) * food.protein;
-        if (temp >= 320) caramelRate  = Math.min(1, (temp - 320) / 70) * food.sugars;
-        if (!isDry && temp < 250) { maillardRate *= 0.3; caramelRate *= 0.3; }
-        if (temp >= 400) burnRate = Math.min(1, (temp - 400) / 50);
+      // Reducing sugar substrate factor (Maillard strictly requires BOTH amino acids AND reducing sugars!)
+      var reducingSugar = (typeof food.reducingSugar === 'number') ? food.reducingSugar : (food.sugars || 0);
+      // Surface water-activity & evaporative pinning:
+      // Wet surfaces remain pinned near 212 F (100 C) until liquid moisture boils off.
+      var evapMinutes = 0;
+      var surfaceWaterActivity = 0.25;
+      var effectiveSurfaceTempF = temp;
+      var effectiveBrowningMins = mins;
+      if (!isDry) {
+        if (temp <= 212) {
+          evapMinutes = Infinity;
+          surfaceWaterActivity = 0.98;
+          effectiveSurfaceTempF = temp;
+          effectiveBrowningMins = 0;
+        } else {
+          // Time required to boil off surface water decreases as pan/oven exceeds 212 F
+          evapMinutes = Math.round(clampNumber(14 - (temp - 212) * 0.045, 3.0, 14) * 10) / 10;
+          var dryFrac = clampNumber(mins / evapMinutes, 0, 1);
+          var postEvapMins = Math.max(0, mins - evapMinutes);
+          var postFrac = 1 - Math.exp(-postEvapMins / 5.5);
+          surfaceWaterActivity = Math.round((0.96 - dryFrac * 0.48 - postFrac * 0.16) * 100) / 100;
+          // While liquid moisture remains, evaporative cooling pins surface near 212 F;
+          // after boil-off, time-averaged surface temperature climbs asymptotically toward pan/oven temp.
+          var pinnedMax = Math.min(temp, 212 + Math.min(26, (temp - 212) * 0.22));
+          effectiveSurfaceTempF = postEvapMins <= 0
+            ? Math.round((212 + (pinnedMax - 212) * dryFrac) * 10) / 10
+            : Math.round((pinnedMax + (temp - pinnedMax) * (0.25 + 0.65 * postFrac)) * 10) / 10;
+          effectiveBrowningMins = Math.max(0, mins - evapMinutes * 0.85);
+        }
       }
 
-      var mProgress = Math.min(1, maillardRate * (mins / 12));
-      var cProgress = Math.min(1, caramelRate * (mins / 12));
-      var burnProgress = Math.min(1, burnRate * (mins / 6));
+      var effK = (effectiveSurfaceTempF - 32) * 5 / 9 + 273.15;
+      var moistureDamping = isDry ? 1.0 : clampNumber(1 - 0.82 * Math.max(0, surfaceWaterActivity - 0.30), 0.12, 1.0);
+      var maillardRate = 0, caramelRate = 0, burnRate = 0;
+      if (effectiveSurfaceTempF > 212) {
+        if (effectiveSurfaceTempF >= 285 && food.protein > 0 && reducingSugar > 0) {
+          // Arrhenius Maillard kinetics: r_M proportional to [amino] * [reducing sugar] * exp(-Ea / RT)
+          var arrM = Math.exp(-(95000 / 8.314) * (1 / effK - 1 / 450));
+          maillardRate = Math.min(1, 1.55 * arrM * food.protein * reducingSugar * moistureDamping);
+        }
+        if (effectiveSurfaceTempF >= 320 && food.sugars > 0) {
+          // Arrhenius Caramelization kinetics: pure thermal sugar decomposition (Ea ~ 125 kJ/mol)
+          var arrC = Math.exp(-(125000 / 8.314) * (1 / effK - 1 / 462));
+          caramelRate = Math.min(1, 1.15 * arrC * food.sugars * moistureDamping);
+        }
+        if (effectiveSurfaceTempF >= 400) {
+          burnRate = Math.min(1, ((effectiveSurfaceTempF - 400) / 50) * moistureDamping);
+        }
+      }
+
+      var mProgress = Math.min(1, maillardRate * (effectiveBrowningMins / 12));
+      var cProgress = Math.min(1, caramelRate * (effectiveBrowningMins / 12));
+      var burnProgress = Math.min(1, burnRate * (effectiveBrowningMins / 6));
       var totalBrown = Math.max(mProgress, cProgress);
       var colorProgress = Math.min(1, totalBrown + burnProgress * 0.5);
       var isBurnt = burnProgress > 0.4;
-      var isPerfect = totalBrown >= 0.5 && totalBrown <= 0.85 && !isBurnt && temp > 212;
+      var isPerfect = totalBrown >= 0.5 && totalBrown <= 0.85 && !isBurnt && effectiveSurfaceTempF > 212;
 
       var totalRate = maillardRate + caramelRate;
       var maillardShare = totalRate > 0 ? maillardRate / totalRate : 0;
@@ -1322,7 +1631,7 @@
         : mixHexColors(food.rawColor, food.doneColor, colorProgress);
 
       var verdictKey, verdictText, verdictTone;
-      if (temp < 212 && !isDry) { verdictKey = 'baking.browning.verdict_wet'; verdictText = 'Surface too wet \u2014 water has to evaporate before browning starts.'; verdictTone = 'slate'; }
+      if (!isDry && (temp <= 212 || effectiveSurfaceTempF < 260)) { verdictKey = 'baking.browning.verdict_wet'; verdictText = 'Surface too wet \u2014 evaporating water pins the surface near 212\u00B0F before browning starts.'; verdictTone = 'slate'; }
       else if (totalBrown < 0.1) { verdictKey = 'baking.browning.verdict_raw'; verdictText = 'No browning yet. Crank up the temperature or give it more time.'; verdictTone = 'slate'; }
       else if (totalBrown < 0.35) { verdictKey = 'baking.browning.verdict_light'; verdictText = 'Lightly colored. Pale golden \u2014 needs a bit more time or heat.'; verdictTone = 'amber'; }
       else if (totalBrown >= 0.5 && totalBrown <= 0.85 && !isBurnt) { verdictKey = 'baking.browning.verdict_perfect'; verdictText = 'Golden perfection! Rich color, complex flavor.'; verdictTone = 'emerald'; }
@@ -1347,6 +1656,10 @@
         temp: temp,
         minutes: mins,
         dry: isDry,
+        reducingSugar: reducingSugar,
+        surfaceWaterActivity: surfaceWaterActivity,
+        effectiveSurfaceTempF: effectiveSurfaceTempF,
+        evapMinutes: evapMinutes,
         maillardRate: maillardRate,
         caramelRate: caramelRate,
         burnRate: burnRate,
@@ -2264,9 +2577,12 @@
       hashString: hashString,
       mixHexColors: mixHexColors,
       fToC: fToC,
+      INGREDIENT_DENSITY_G_PER_CUP: INGREDIENT_DENSITY_G_PER_CUP,
+      densityGramsPerCup: densityGramsPerCup,
       computeLeavening: computeLeavening,
       computeEmulsion: computeEmulsion,
       scaleBakersFormula: scaleBakersFormula,
+      simulateRadialBake: simulateRadialBake,
       ovenEventsAtTemp: ovenEventsAtTemp,
       computeGlutenNetwork: computeGlutenNetwork,
       computeBrowningBalance: computeBrowningBalance,
@@ -2677,7 +2993,13 @@
     return d;
   }
   function bkPrefersReducedMotion() {
-    try { return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+    try {
+      if (typeof document !== 'undefined') {
+        var de = document.documentElement, bd = document.body;
+        if ((de && de.classList && de.classList.contains('reduce-motion')) || (bd && bd.classList && bd.classList.contains('reduce-motion'))) return true;
+      }
+      return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch (e) { return false; }
   }
   // Live reduced-motion flag: the host flag OR the OS setting, re-read when the setting changes.
   function useBkReducedMotion(React, hostFlag) {
@@ -2719,19 +3041,41 @@
       };
       if (reducedRef.current || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') { finish(); return undefined; }
       setP(0);
+      var pausedAt = 0;
       var frame = function(now) {
         if (stopped) return;
         if (reducedRef.current || ctrl.skip) { finish(); return; }
+        if (typeof document !== 'undefined' && document.hidden) {
+          pausedAt = now;
+          raf = 0;
+          return;
+        }
+        if (pausedAt) {
+          if (startAt) startAt += Math.max(0, now - pausedAt);
+          pausedAt = 0;
+        }
         if (!startAt) startAt = now;
         var q = (now - startAt) / Math.max(1, durationMs);
         if (q >= 1) { finish(); return; }
         if (now - lastPaint >= 30) { lastPaint = now; setP(q); }
         raf = window.requestAnimationFrame(frame);
       };
+      var onVis = function() {
+        if (stopped) return;
+        if (typeof document !== 'undefined' && !document.hidden && !raf) {
+          raf = window.requestAnimationFrame(frame);
+        }
+      };
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('visibilitychange', onVis);
+      }
       raf = window.requestAnimationFrame(frame);
       return function() {
         stopped = true;
         if (raf && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(raf);
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+          document.removeEventListener('visibilitychange', onVis);
+        }
       };
     }, [token]);
     return st[0];
@@ -3659,7 +4003,492 @@
   // ═══════════════════════════════════════════
   // REGISTER TOOL
   // ═══════════════════════════════════════════
+  var bkStudy = {
+      attr: 'data-bakingscience-3d', rot: { x: 17, y: -18 }, fov: 32, fitSlack: 1.18,
+      lights: function(T, sc) { window.StemLab.studyLights(T, sc, 0.68); },
+      build: function(T, S, m) {
+        var parseHex = function(s, fb) { var mm = /^#([0-9a-f]{6})$/i.exec(String(s || '')); return mm ? parseInt(mm[1], 16) : fb; };
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b0f1c, hc ? 0 : 0x2b1622);
+        shade(0, -0.7, 0, 4.4, 3.0, 0.5);
+        // Oven cavity floor, back enamel panel, side frame rails (open front & top cutaway)
+        var enamel = new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x111827, roughness: 0.72, metalness: 0.35 });
+        var trim = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x475569, roughness: 0.45, metalness: 0.55 });
+        var floor = new T.Mesh(new T.BoxGeometry(4.2, 0.14, 2.8), enamel); floor.position.set(0, -0.68, 0); S.model.add(floor);
+        var back = new T.Mesh(new T.BoxGeometry(4.2, 2.5, 0.12), enamel); back.position.set(0, 0.52, -1.34); S.model.add(back);
+        [-2.04, 2.04].forEach(function(sx) {
+          var post = new T.Mesh(new T.BoxGeometry(0.1, 2.5, 0.1), trim); post.position.set(sx, 0.52, 1.32); S.model.add(post);
+          var rail = new T.Mesh(new T.BoxGeometry(0.1, 0.08, 2.66), trim); rail.position.set(sx, 1.72, 0); S.model.add(rail);
+        });
+        // Steel baking rack slats
+        var rackMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x64748b, roughness: 0.45, metalness: 0.55 });
+        var pan = new T.Mesh(new T.BoxGeometry(2.75, 0.08, 1.6), new T.MeshStandardMaterial({ color: hc ? 0x222222 : 0x334155, roughness: 0.62, metalness: 0.35 }));
+        pan.position.set(0, -0.22, -0.02); S.model.add(pan);
+        for (var ri = -2; ri <= 2; ri++) {
+          var bar = new T.Mesh(new T.BoxGeometry(4.0, 0.04, 0.04), rackMat);
+          bar.position.set(0, -0.28, ri * 0.48); S.model.add(bar);
+        }
+        // Sinuous glowing overhead heating coil
+        var glow = Math.max(0, Math.min(1, m.glow));
+        var coilHex = hc ? (m.temp >= 280 ? 0x00ff00 : 0xffff00) : (m.temp >= 280 ? 0xf97316 : (m.temp >= 180 ? 0xfbbf24 : 0x64748b));
+        if (T.TubeGeometry && T.CatmullRomCurve3) {
+          var pts = [];
+          for (var ci = 0; ci <= 8; ci++) pts.push(new T.Vector3(-1.65 + ci * 0.4125, 1.56 + (ci % 2 === 0 ? 0 : -0.1), (ci % 2 === 0 ? -0.48 : 0.36)));
+          var coil = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 36, 0.058, 10, false), new T.MeshStandardMaterial({ color: coilHex, emissive: coilHex, emissiveIntensity: hc ? 0.6 : (0.15 + glow * 0.9), roughness: 0.35 }));
+          S.model.add(coil);
+        }
+        // Cutaway artisan loaf dome (solid DoubleSide half-dome extending back to -Z + thick front crust arch rim)
+        var lift = 0.7 + (m.rise / 18) * 0.56;
+        var crustHex = hc ? 0x00ff00 : parseHex(m.crustColor, 0xfef3c7);
+        var crustMat = new T.MeshStandardMaterial({ color: crustHex, emissive: hc ? 0x004400 : (m.temp >= 400 ? 0x450a0a : (m.temp >= 310 ? 0x78350f : 0x000000)), emissiveIntensity: hc ? 0.3 : (m.temp >= 310 ? 0.16 : 0), roughness: 0.68, side: T.DoubleSide });
+        var crustGeo = new T.SphereGeometry(1.12, 28, 18, Math.PI, Math.PI, 0, Math.PI / 2);
+        var crust = new T.Mesh(crustGeo, crustMat);
+        crust.scale.set(1.18, lift, 0.85);
+        crust.position.set(0, -0.18, 0.12); S.model.add(crust);
+        // Thick front crust band hugging the cutaway crumb arch
+        var rimGeo = new T.TorusGeometry(1.09, 0.088, 12, 32, Math.PI);
+        var crustRim = new T.Mesh(rimGeo, crustMat);
+        crustRim.scale.set(1.17, lift * 0.99, 0.85);
+        crustRim.position.set(0, -0.18, 0.12); S.model.add(crustRim);
+        // Front cutaway crumb semicircle face
+        var crumbHex = hc ? 0x111111 : (m.crumbSet ? 0xfbf1d9 : 0xf1dcae);
+        var crumbFace = new T.Mesh(new T.CircleGeometry(1.05, 28, 0, Math.PI), new T.MeshStandardMaterial({ color: crumbHex, roughness: 0.92, side: T.DoubleSide }));
+        crumbFace.scale.set(1.15, lift * 0.94, 1);
+        crumbFace.position.set(0, -0.18, 0.135); S.model.add(crumbFace);
+        // Air pocket bubbles inside crumb face
+        var pockets = [[-0.66, 0.16], [-0.34, 0.36], [0.02, 0.2], [0.38, 0.38], [0.68, 0.18], [-0.46, 0.52], [0.18, 0.54], [-0.14, 0.66], [0.46, 0.6]];
+        var pR = m.crumbSet ? (m.steam ? 0.088 : 0.068) : 0.036;
+        var pMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : (m.crumbSet ? 0xc29552 : 0xd6b87c), roughness: 0.95 });
+        pockets.forEach(function(pk) {
+          var py = -0.18 + pk[1] * lift * 1.05;
+          var hole = new T.Mesh(new T.SphereGeometry(pR, 10, 8), pMat);
+          hole.scale.set(1.25, 0.92, 0.35);
+          hole.position.set(pk[0], py, 0.15); S.model.add(hole);
+        });
+        // Butter flecks (sharp cubes -> melted flat pools)
+        var flecks = [[-0.78, 0.12], [-0.2, 0.14], [0.28, 0.1], [0.7, 0.32], [-0.42, 0.28]];
+        var bMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : (m.butterMelted ? 0xfde047 : 0xfacc15), roughness: m.butterMelted ? 0.2 : 0.6 });
+        flecks.forEach(function(fl) {
+          var fg = m.butterMelted ? new T.BoxGeometry(0.16, 0.035, 0.05) : new T.BoxGeometry(0.08, 0.08, 0.05);
+          var bm = new T.Mesh(fg, bMat);
+          bm.position.set(fl[0], -0.18 + fl[1] * lift, 0.16); S.model.add(bm);
+        });
+        // Yeast microbes (bright emerald spheres when alive, dim grey flattened dots once killed >= 140F)
+        var yPts = [[-0.58, 0.3], [-0.08, 0.42], [0.44, 0.22], [0.12, 0.08], [-0.84, 0.06], [0.82, 0.08]];
+        var yMat = new T.MeshStandardMaterial({ color: hc ? (m.yeastAlive ? 0x00ff00 : 0x666666) : (m.yeastAlive ? 0x22c55e : 0x64748b), emissive: m.yeastAlive ? 0x15803d : 0x000000, emissiveIntensity: m.yeastAlive ? 0.55 : 0 });
+        yPts.forEach(function(yp) {
+          var ym = new T.Mesh(new T.SphereGeometry(m.yeastAlive ? 0.048 : 0.032, 10, 8), yMat);
+          ym.position.set(yp[0], -0.18 + yp[1] * lift, 0.165); S.model.add(ym);
+        });
+        // Rising steam wisps or smoke plumes
+        if ((m.steam || m.smoke) && T.TubeGeometry && T.CatmullRomCurve3) {
+          var plumeHex = m.smoke ? (hc ? 0xffff00 : 0x991b1b) : (hc ? 0x00ffff : 0xe0f2fe);
+          var plumeOp = m.smoke ? 0.72 : 0.62;
+          [-0.55, 0, 0.55].forEach(function(dx, wi) {
+            var yTop = -0.18 + lift * 1.1;
+            var wCurve = new T.CatmullRomCurve3([new T.Vector3(dx, yTop, 0.16), new T.Vector3(dx + (wi % 2 === 0 ? -0.14 : 0.14), yTop + 0.28, 0.28), new T.Vector3(dx + (wi % 2 === 0 ? 0.08 : -0.08), yTop + 0.56, 0.2)]);
+            S.model.add(new T.Mesh(new T.TubeGeometry(wCurve, 12, m.smoke ? 0.045 : 0.032, 6, false), new T.MeshStandardMaterial({ color: plumeHex, emissive: m.smoke ? 0x450a0a : 0x38bdf8, emissiveIntensity: m.smoke ? 0.4 : 0.35, transparent: true, opacity: plumeOp })));
+          });
+        }
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lt = mkLbl(T, m.tempTxt, { pos: [1.58, 1.05, 0.68], color: '#ffe4e6', border: '#fb7185', height: 0.25, hc: hc });
+          var lc = mkLbl(T, 'Crust: ' + m.crust, { pos: [-1.52, 0.86, 0.42], color: '#fef3c7', border: '#f59e0b', height: 0.2, hc: hc });
+          var lr = mkLbl(T, m.crumbSet ? 'Crumb set' : 'Soft dough', { pos: [0.0, -0.48, 0.92], color: '#f8fafc', border: '#cbd5e1', height: 0.2, hc: hc });
+          if (lt) S.model.add(lt); if (lc) S.model.add(lc); if (lr) S.model.add(lr);
+        }
+        S.target.set(0, 0.38, 0);
+        S.fitPts = [
+          new T.Vector3(-2.15, -0.75, -1.35), new T.Vector3(2.15, -0.75, 1.35),
+          new T.Vector3(-2.15, 1.88, 1.35), new T.Vector3(2.15, 1.88, -1.35)
+        ];
+      }
+    };
+  function getBakingGraphAccess() {
+    if (typeof window === 'undefined') return null;
+    return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+  }
+
+  function describeWave12Graph(input, opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var series = cfg.series === 'crumb' ? 'crumb' : (cfg.series === 'browning' ? 'browning' : 'crust');
+    var profile = null;
+    var samples = [];
+    if (Array.isArray(input) && input.length >= 2) {
+      samples = input.filter(function(p) { return p && typeof p.x === 'number' && isFinite(p.x) && typeof p.y === 'number' && isFinite(p.y); });
+    } else {
+      if (input && typeof input === 'object' && Array.isArray(input.points) && input.points.length) {
+        profile = input;
+      } else {
+        var ovenF = (input && typeof input === 'object' && typeof input.ovenTempF === 'number') ? input.ovenTempF : 375;
+        var mins = (input && typeof input === 'object' && typeof input.bakeMinutes === 'number') ? input.bakeMinutes : 35;
+        profile = BAKING_SCIENCE_ENGINE.simulateRadialBake(ovenF, mins);
+      }
+      samples = (profile.points || []).map(function(p) {
+        var yVal = series === 'crumb' ? p.crumbF : (series === 'browning' ? p.browningPct : p.crustF);
+        return { x: Number(p.minute), y: Number(yVal) };
+      });
+    }
+    var name = cfg.name || (series === 'crumb' ? 'Baking core crumb temperature curve' : (series === 'browning' ? 'Baking crust browning curve' : 'Baking crust temperature curve'));
+    var ga = getBakingGraphAccess();
+    var summary = '';
+    var plan = null;
+    var usedGraphAccess = false;
+    if (ga && typeof ga.describeGraph === 'function') {
+      try {
+        var out = ga.describeGraph(samples, { name: name, xLabel: 'minute', yLabel: series === 'browning' ? 'browning %' : 'temperature F' });
+        if (out && out.text) { summary = String(out.text); usedGraphAccess = true; }
+      } catch (_) {}
+    }
+    if (ga && typeof ga.sonifyPlan === 'function' && samples.length >= 2) {
+      try { plan = ga.sonifyPlan(samples, { seconds: 2.2 }); usedGraphAccess = true; } catch (_) {}
+    }
+    if (!summary) {
+      var first = samples[0] || { x: 0, y: 0 };
+      var last = samples[samples.length - 1] || first;
+      summary = name + ': starts at ' + Math.round(first.y) + ' and ends at ' + Math.round(last.y) + ' across ' + samples.length + ' samples.';
+    }
+    return { name: name, series: series, samples: samples, summary: summary, plan: plan, usedGraphAccess: usedGraphAccess };
+  }
+
+  // Crisp HiDPI DPR-aware Canvas2D chart for 1D radial crust-vs-crumb thermal diffusion & browning
+  function OvenRadialThermalCurveCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var canvasRef = React.useRef(null);
+    var wrapRef = React.useRef(null);
+    var widthState = React.useState(520);
+    var boxWidth = widthState[0];
+    var setBoxWidth = widthState[1];
+    var descState = React.useState('');
+    var descText = descState[0];
+    var setDescText = descState[1];
+    var sonifyState = React.useState(false);
+    var sonifying = sonifyState[0];
+    var setSonifying = sonifyState[1];
+    var profile = props.radialBake;
+    var unit = props.unit === 'C' ? 'C' : 'F';
+    var isDark = !!props.isDark;
+    var isContrast = !!props.isContrast;
+
+    function handleDescribeCurve() {
+      var res = describeWave12Graph(profile, { series: 'crust' });
+      var ga = getBakingGraphAccess();
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(res.summary, props.announce);
+      else if (typeof props.announce === 'function') props.announce(res.summary);
+      setDescText(res.summary);
+    }
+
+    function handleSonifyCurve() {
+      var ga = getBakingGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'baking-radial-thermal';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var res = describeWave12Graph(profile, { series: 'crust' });
+      if (res.plan && typeof ga.playPlan === 'function') {
+        ga.playPlan(res.plan, { key: key, onEnd: function() { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    React.useEffect(function() {
+      var el = wrapRef.current;
+      if (!el || typeof window === 'undefined') return undefined;
+      function measure() {
+        var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+        var w = Math.max(260, Math.round((r && r.width) || 520));
+        setBoxWidth(function(prev) { return Math.abs(prev - w) >= 2 ? w : prev; });
+      }
+      measure();
+      var ro = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(measure) : null;
+      if (ro) ro.observe(el);
+      else window.addEventListener('resize', measure);
+      return function() {
+        if (ro) ro.disconnect();
+        else window.removeEventListener('resize', measure);
+      };
+    }, []);
+
+    React.useEffect(function() {
+      var cnv = canvasRef.current;
+      if (!cnv || !profile || !profile.points || !profile.points.length) return;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      var W = Math.max(260, boxWidth);
+      var H = 220;
+      cnv.width = Math.round(W * dpr);
+      cnv.height = Math.round(H * dpr);
+      cnv.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2d = null;
+      try { ctx2d = cnv.getContext('2d'); } catch (_) {}
+      if (!ctx2d) return;
+      if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (typeof ctx2d.fillRect !== 'function' || typeof ctx2d.beginPath !== 'function' || typeof ctx2d.stroke !== 'function' || typeof ctx2d.save !== 'function' || typeof ctx2d.restore !== 'function') return;
+
+      var padL = 48, padR = 44, padT = 20, padB = 34;
+      var plotW = W - padL - padR;
+      var plotH = H - padT - padB;
+      var pts = profile.points;
+      var maxMin = Math.max(5, profile.bakeMinutes || 35);
+      var tMinF = 60, tMaxF = Math.max(380, Math.ceil((profile.ovenTempF + 20) / 50) * 50);
+
+      var xAt = function(m) { return padL + (m / maxMin) * plotW; };
+      var yTemp = function(f) { return padT + plotH - ((Math.max(tMinF, Math.min(tMaxF, f)) - tMinF) / (tMaxF - tMinF)) * plotH; };
+      var yBrown = function(pct) { return padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH; };
+      var fmtT = function(f) { return unit === 'C' ? (Math.round((f - 32) * 5 / 9) + '\u00B0C') : (Math.round(f) + '\u00B0F'); };
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+        : null;
+      var safeDash = function(dArr) { if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash(dArr); };
+      var safeText = function(txt, tx0, ty0) { if (typeof ctx2d.fillText === 'function') ctx2d.fillText(txt, tx0, ty0); };
+
+      // Background
+      ctx2d.fillStyle = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0f172a') : '#fff7ed');
+      ctx2d.fillRect(0, 0, W, H);
+
+      // Grid & reference thresholds (212 F boiling plateau, 310 F Maillard zone)
+      ctx2d.font = '11px system-ui, -apple-system, sans-serif';
+      var gridLines = [100, 212, 310, 400].filter(function(g) { return g >= tMinF && g <= tMaxF; });
+      gridLines.forEach(function(gf) {
+        var gy = yTemp(gf);
+        ctx2d.save();
+        ctx2d.strokeStyle = gf === 212
+          ? (isContrast ? '#00ffff' : 'rgba(56,189,248,0.65)')
+          : gf === 310
+            ? (isContrast ? '#ffff00' : 'rgba(245,158,11,0.65)')
+            : (isContrast ? 'rgba(255,255,255,0.28)' : (isDark ? 'rgba(148,163,184,0.2)' : 'rgba(15,23,42,0.12)'));
+        ctx2d.lineWidth = (gf === 212 || gf === 310) ? 1.4 : 1;
+        if (gf === 212 || gf === 310) safeDash([4, 4]);
+        ctx2d.beginPath(); ctx2d.moveTo(padL, gy); ctx2d.lineTo(W - padR, gy); ctx2d.stroke();
+        ctx2d.restore();
+        ctx2d.fillStyle = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+        ctx2d.textAlign = 'right';
+        safeText(fmtT(gf), padL - 6, gy + 4);
+      });
+
+      // Right axis ticks for browning %
+      [0, 50, 100].forEach(function(bp) {
+        ctx2d.fillStyle = isContrast ? '#00ff00' : (isDark ? '#fbbf24' : '#92400e');
+        ctx2d.textAlign = 'left';
+        safeText(bp + '%', W - padR + 5, yBrown(bp) + 4);
+      });
+
+      // X axis time ticks
+      for (var tm = 0; tm <= maxMin; tm += 5) {
+        var tx = xAt(tm);
+        ctx2d.fillStyle = isContrast ? '#ffffff' : (isDark ? '#94a3b8' : '#64748b');
+        ctx2d.textAlign = 'center';
+        safeText(tm + 'm', tx, H - 10);
+      }
+
+      // Shaded browning area (right axis)
+      ctx2d.beginPath();
+      ctx2d.moveTo(xAt(pts[0].minute), padT + plotH);
+      pts.forEach(function(p) { ctx2d.lineTo(xAt(p.minute), yBrown(p.browningPct)); });
+      ctx2d.lineTo(xAt(pts[pts.length - 1].minute), padT + plotH);
+      ctx2d.closePath();
+      ctx2d.fillStyle = isContrast ? 'rgba(0,255,0,0.18)' : (isDark ? 'rgba(245,158,11,0.16)' : 'rgba(217,119,6,0.14)');
+      if (typeof ctx2d.fill === 'function') ctx2d.fill();
+
+      // Plot browning curve
+      ctx2d.beginPath();
+      pts.forEach(function(p, idx) {
+        var px = xAt(p.minute), py = yBrown(p.browningPct);
+        if (idx === 0) ctx2d.moveTo(px, py); else ctx2d.lineTo(px, py);
+      });
+      ctx2d.strokeStyle = isContrast ? '#00ff00' : '#d97706';
+      ctx2d.lineWidth = 1.6;
+      safeDash([3, 3]);
+      ctx2d.stroke();
+      safeDash([]);
+
+      // Plot Crust Temperature curve (amber-red)
+      ctx2d.beginPath();
+      pts.forEach(function(p, idx) {
+        var px = xAt(p.minute), py = yTemp(p.crustF);
+        if (idx === 0) ctx2d.moveTo(px, py); else ctx2d.lineTo(px, py);
+      });
+      ctx2d.strokeStyle = isContrast ? '#ffff00' : '#ea580c';
+      ctx2d.lineWidth = 2.6;
+      ctx2d.stroke();
+
+      // Plot Core Crumb Temperature curve (sky-blue, shows 208-212 F boiling plateau!)
+      ctx2d.beginPath();
+      pts.forEach(function(p, idx) {
+        var px = xAt(p.minute), py = yTemp(p.crumbF);
+        if (idx === 0) ctx2d.moveTo(px, py); else ctx2d.lineTo(px, py);
+      });
+      ctx2d.strokeStyle = isContrast ? '#00ffff' : '#0284c7';
+      ctx2d.lineWidth = 2.6;
+      ctx2d.stroke();
+
+      // Threshold annotations
+      ctx2d.font = 'bold 10px system-ui, sans-serif';
+      ctx2d.textAlign = 'left';
+      if (212 <= tMaxF) {
+        ctx2d.fillStyle = isContrast ? '#00ffff' : (isDark ? '#7dd3fc' : '#0369a1');
+        safeText('212\u00B0F boiling plateau', padL + 6, yTemp(212) - 4);
+      }
+      if (310 <= tMaxF) {
+        ctx2d.fillStyle = isContrast ? '#ffff00' : (isDark ? '#fcd34d' : '#b45309');
+        safeText('310\u00B0F Maillard crust', padL + 6, yTemp(310) - 4);
+      }
+    }, [profile, unit, isDark, isContrast, boxWidth]);
+
+    var fmt = function(f) { return unit === 'C' ? (Math.round((f - 32) * 5 / 9) + '\u00B0C') : (Math.round(f) + '\u00B0F'); };
+    var gaBtnStyle = {
+      minHeight: 44,
+      padding: '8px 12px',
+      borderRadius: 10,
+      fontSize: 12,
+      fontWeight: 700,
+      cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? '#1e293b' : '#fffbeb'),
+      color: isContrast ? '#ffff00' : (isDark ? '#fde68a' : '#78350f'),
+      border: '2px solid ' + (isContrast ? '#ffff00' : (isDark ? '#f59e0b' : '#d97706'))
+    };
+    return h('div', {
+      ref: wrapRef,
+      'data-bk-radial-thermal': 'true',
+      className: 'mt-4 rounded-2xl border-2 p-4',
+      style: props.cardSurfaceStyle
+    },
+      h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
+        h('div', null,
+          h('div', { id: 'bk-radial-thermal-title', className: 'text-sm font-black', style: { color: props.themeInk } }, '1D Radial Crust vs. Crumb Time\u2013Temperature & Browning Curve'),
+          h('div', { id: 'bk-radial-thermal-caption', className: 'text-xs', style: { color: props.themeMuted } }, '35-minute bake at ' + fmt(profile.ovenTempF) + ': wet crumb plateaus near 208\u2013212\u00B0F while desiccated crust climbs into browning.')
+        ),
+        h('div', { id: 'bk-radial-thermal-metrics', className: 'flex flex-wrap gap-2 text-xs font-bold' },
+          h('span', { style: { color: isContrast ? '#ffff00' : '#ea580c' } }, '\u25AC Crust: ' + fmt(profile.finalCrustF)),
+          h('span', { style: { color: isContrast ? '#00ffff' : '#0284c7' } }, '\u25AC Crumb: ' + fmt(profile.finalCrumbF)),
+          h('span', { style: { color: isContrast ? '#00ff00' : '#b45309' } }, '\u2504 Browning: ' + profile.finalBrowningPct + '%')
+        )
+      ),
+      h('canvas', {
+        ref: canvasRef,
+        role: 'img',
+        'aria-labelledby': 'bk-radial-thermal-title',
+        'aria-describedby': 'bk-radial-thermal-caption bk-radial-thermal-metrics',
+        style: { width: '100%', height: '220px', display: 'block', borderRadius: '10px' }
+      }),
+      h('div', { 'data-bk-graph-access': 'true', className: 'mt-3 flex flex-wrap items-center gap-2' },
+        h('button', { type: 'button', 'data-bk-graph-describe': 'true', onClick: handleDescribeCurve, style: gaBtnStyle }, 'Describe thermal curve'),
+        h('button', { type: 'button', 'data-bk-graph-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', onClick: handleSonifyCurve, style: gaBtnStyle }, sonifying ? 'Stop curve audio' : 'Hear thermal curve'),
+        h('button', { type: 'button', 'data-bk-export-csv': 'true', onClick: function () {
+          try {
+            var csv = bkRadialBakeToCsv(profile);
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'baking-thermal-curve-' + Math.round(profile.ovenTempF || 375) + 'F.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          } catch (_) {}
+        }, style: gaBtnStyle }, '📊 Export thermal CSV'),
+        h('button', { type: 'button', 'data-bk-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, style: gaBtnStyle }, '🖨️ Print lab sheet')
+      ),
+      descText ? h('p', { 'data-bk-graph-description': 'true', role: 'status', 'aria-live': 'polite', className: 'mt-2 text-xs leading-relaxed', style: { color: props.themeInk } }, descText) : null,
+      (function () {
+        var formula = bkComputeBakersFormula({ flourGrams: 500, hydrationPct: 68, saltPct: 2, leaveningPct: 1.5, fatPct: 4, sugarPct: 3 });
+        return h('details', { 'data-bk-bakers-scaler': 'true', className: 'mt-3 rounded-xl border p-2.5 text-xs', style: { borderColor: isContrast ? '#ffff00' : '#cbd5e1', color: props.themeInk } },
+          h('summary', { className: 'cursor-pointer font-bold' }, '⚖️ Reference Baker\'s Percentage Table (500 g Flour = 100% · ' + formula.hydrationClass + ')'),
+          h('table', { className: 'w-full mt-2', style: { borderCollapse: 'collapse' } },
+            h('thead', null, h('tr', null,
+              ['Ingredient', 'Baker\'s %', 'Weight (g)'].map(function (col) { return h('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '4px 6px', borderBottom: '1px solid currentColor' } }, col); })
+            )),
+            h('tbody', null, formula.ingredients.map(function (ing) {
+              return h('tr', { key: ing.id },
+                h('th', { scope: 'row', style: { textAlign: 'left', padding: '4px 6px' } }, ing.label),
+                h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, ing.pct + '%'),
+                h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, ing.grams.toFixed(1) + ' g')
+              );
+            }))
+          ),
+          h('p', { className: 'mt-1.5 mb-0 font-bold' }, 'Total dough mass: ' + formula.totalGrams.toFixed(1) + ' g (' + formula.totalPct.toFixed(1) + '% total baker\'s ratio)')
+        );
+      })()
+    );
+  }
+
+  function _bkCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function bkComputeBakersFormula(opts) {
+    opts = opts || {};
+    var scale = Math.max(0.1, Math.min(20, Number(opts.scaleFactor) || 1));
+    var flour = Math.max(10, Math.min(50000, Number(opts.flourGrams) || 500)) * scale;
+    var hyd = Math.max(0, Math.min(200, opts.hydrationPct != null ? Number(opts.hydrationPct) : 68));
+    var salt = Math.max(0, Math.min(10, opts.saltPct != null ? Number(opts.saltPct) : 2));
+    var leav = Math.max(0, Math.min(15, opts.leaveningPct != null ? Number(opts.leaveningPct) : 1.5));
+    var fat = Math.max(0, Math.min(100, opts.fatPct != null ? Number(opts.fatPct) : 0));
+    var sugar = Math.max(0, Math.min(120, opts.sugarPct != null ? Number(opts.sugarPct) : 0));
+    var mk = function (id, label, pct) {
+      return { id: id, label: label, pct: Math.round(pct * 10) / 10, grams: Math.round((flour * pct / 100) * 10) / 10 };
+    };
+    var ingredients = [
+      mk('flour', 'Flour (base)', 100),
+      mk('water', 'Water / Liquid', hyd),
+      mk('salt', 'Salt', salt),
+      mk('leavening', 'Yeast / Leavening', leav)
+    ];
+    if (fat > 0) ingredients.push(mk('fat', 'Butter / Oil', fat));
+    if (sugar > 0) ingredients.push(mk('sugar', 'Sugar / Honey', sugar));
+    var totalGrams = ingredients.reduce(function (acc, it) { return acc + it.grams; }, 0);
+    var totalPct = ingredients.reduce(function (acc, it) { return acc + it.pct; }, 0);
+    var hydrationClass = hyd < 55 ? 'Stiff Dough (pasta / bagels)'
+      : hyd <= 72 ? 'Standard Artisan Bread Dough'
+      : hyd <= 88 ? 'High-Hydration Open-Crumb (ciabatta / focaccia)'
+      : 'Pourable Batter (pancakes / cake)';
+    return {
+      scaleFactor: scale,
+      flourGrams: Math.round(flour * 10) / 10,
+      hydrationPct: hyd,
+      hydrationClass: hydrationClass,
+      totalGrams: Math.round(totalGrams * 10) / 10,
+      totalPct: Math.round(totalPct * 10) / 10,
+      ingredients: ingredients
+    };
+  }
+
+  function bkRadialBakeToCsv(profile) {
+    var p = profile && Array.isArray(profile.points) ? profile : BAKING_SCIENCE_ENGINE.simulateRadialBake({ ovenTempF: 375, bakeMinutes: 35 });
+    var pts = Array.isArray(p.points) ? p.points : (Array.isArray(p.series) ? p.series : []);
+    var lines = [['Minute', 'Crust Temp (F)', 'Crumb Temp (F)', 'Browning (%)', 'Oven Temp (F)'].map(_bkCsvCell).join(',')];
+    pts.forEach(function (pt) {
+      var minVal = pt.minute != null ? pt.minute : (pt.t != null ? pt.t : 0);
+      var crustVal = pt.crustF != null ? pt.crustF : (pt.crust != null ? pt.crust : 0);
+      var crumbVal = pt.crumbF != null ? pt.crumbF : (pt.crumb != null ? pt.crumb : 0);
+      var brownVal = pt.browningPct != null ? pt.browningPct : (pt.browning != null ? pt.browning : 0);
+      lines.push([Number(minVal).toFixed(1), Number(crustVal).toFixed(1), Number(crumbVal).toFixed(1), Number(brownVal).toFixed(1), Math.round(Number(p.ovenTempF || 375))].map(_bkCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  try {
+    window.__alloBakingSciencePure = Object.assign(window.__alloBakingSciencePure || {}, {
+      describeWave12Graph: describeWave12Graph,
+      simulateRadialBake: BAKING_SCIENCE_ENGINE.simulateRadialBake,
+      computeBakersFormula: bkComputeBakersFormula,
+      radialBakeToCsv: bkRadialBakeToCsv,
+      OvenRadialThermalCurveCanvas: OvenRadialThermalCurveCanvas,
+      engine: BAKING_SCIENCE_ENGINE
+    });
+  } catch (_) {}
+
   window.StemLab.registerTool('bakingScience', {
+    themeMode: 'native',
     icon: '\uD83E\uDD50', label: 'Baking Lab',
     desc: 'Explore the chemistry, ratios, and heat science that make baking work',
     color: 'amber', category: 'science',
@@ -4346,7 +5175,49 @@
                       style: isContrast
                         ? { background: '#000000', color: '#00ff00', borderColor: '#00ff00' }
                         : { background: 'rgba(16,185,129,0.2)', color: '#a7f3d0', borderColor: 'rgba(52,211,153,0.4)' }
-                    }, tr('baking.mastery_pill', 'Lab Mastery {p}%', { p: masteryPct }))
+                    }, tr('baking.mastery_pill', 'Lab Mastery {p}%', { p: masteryPct })),
+                    h('button', {
+                      type: 'button',
+                      'data-baking-export': 'notebook',
+                      onClick: function() {
+                        var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+                        var rows = [
+                          ['CO2 Leavening Trials', ext.leaveningRuns || 0],
+                          ['Emulsion Challenges Solved', ext.emulsionsSolved || 0],
+                          ['Baker\'s Percentage Recipes Scaled', ext.recipesScaled || 0],
+                          ['Oven Curve Events Observed', (ext.ovenEventsFound || []).length],
+                          ['Bake Failure Diagnoses Solved', ext.diagnosesCorrect || 0],
+                          ['Gluten Network Matches', ext.glutenMatches || 0],
+                          ['Thermal Browning Perfections', ext.browningPerfections || 0]
+                        ].map(function(r) { return '<tr><td>' + esc(r[0]) + '</td><td><strong>' + esc(r[1]) + '</strong></td></tr>'; }).join('');
+                        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                          '<meta name="referrer" content="no-referrer"><title>Baking Lab Evidence Notebook</title>' +
+                          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#1c1917;}h1{color:#9a3412;margin:0 0 6px;}table{width:100%;border-collapse:collapse;margin:14px 0;}th,td{border:1px solid #d6d3d1;padding:8px 10px;text-align:left;}th{background:#fef3c7;}.box{border:1.5px solid #d97706;border-radius:8px;padding:12px;background:#fffbeb;margin-top:14px;}</style></head><body>' +
+                          '<h1>AlloFlow Baking Science Lab Notebook</h1><p>Overall Lab Mastery: <strong>' + masteryPct + '%</strong> (' + totalBenchActions + ' bench experiments completed) · Zero-PII offline copy.</p>' +
+                          '<table><thead><tr><th>Culinary Chemistry Station</th><th>Completed</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+                          '<div class="box"><strong>Student Evidence Reflection:</strong><p>1. Which chemical or physical reaction changed the crumb or crust most strongly?<br>________________________________________________________________________</p>' +
+                          '<p>2. What variable would you test next while holding all other ingredients constant?<br>________________________________________________________________________</p></div></body></html>';
+                        try {
+                          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                            var u = URL.createObjectURL(blob);
+                            var a = document.createElement('a');
+                            a.href = u;
+                            a.download = 'baking-lab-notebook.html';
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                            announceToSR && announceToSR(tr('baking.export_sr', 'Downloaded printable Baking Lab notebook (.html).'));
+                          }
+                        } catch (_) {}
+                      },
+                      className: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border cursor-pointer',
+                      style: isContrast
+                        ? { background: '#000000', color: '#ffff00', borderColor: '#ffff00' }
+                        : { background: 'rgba(255,255,255,0.14)', color: '#fef3c7', borderColor: 'rgba(253,230,138,0.4)' }
+                    }, '\u2B07 ' + tr('baking.export_notebook_btn', 'Export Lab Notebook (.html)'))
                   ),
                   h('h2', { className: 'text-2xl sm:text-3xl font-black leading-tight', style: { color: isContrast ? '#ffff00' : '#ffffff' } },
                     tr('baking.title', 'Baking Lab') + ' \u2014 ' + tr('baking.kitchen_bench_title', 'Start with a visible reaction')
@@ -5121,7 +5992,7 @@
               h('summary', { className: 'cursor-pointer text-xs font-bold', style: { color: isContrast ? '#ffff00' : (isDark ? '#fda4af' : '#9f1239') } },
                 '\uD83D\uDCCA ' + t('stem.bakingscience.kinetics_table_toggle', 'Thermal kinetics data table (accessible values)')
               ),
-              h('div', { className: 'mt-2 overflow-x-auto' },
+              h('div', { className: 'mt-2 overflow-x-auto', tabIndex: 0 },
                 h('table', { className: 'w-full text-xs border-collapse' },
                   h('caption', { className: 'sr-only' }, t('stem.bakingscience.kinetics_table_caption', 'Reaction rates in percent across key oven temperatures at current surface pH and moisture')),
                   h('thead', null,
@@ -5873,8 +6744,33 @@
               // Cutaway loaf: what the model says has happened inside by this temperature.
               (function() {
                 var scene = bkOvenScene(h, ovenModel, bkTheme, tr, formatTemp);
-                return h('div', { className: 'bk-cq mb-4 max-w-md mx-auto' },
-                  scene.svg,
+                var svg2d = h('div', { className: 'max-w-md mx-auto w-full' }, scene.svg);
+                var ovenView = svg2d;
+                if (window.StemLab && window.StemLab.StudyStage) {
+                  var bkSpec = scene.spec || {};
+                  var parseHex = function(s, fb) { var mm = /^#([0-9a-f]{6})$/i.exec(String(s || '')); return mm ? parseInt(mm[1], 16) : fb; };
+                  var bkSig = [temp, bkSpec.crust, bkSpec.rise, bkSpec.butterMelted ? 1 : 0, bkSpec.yeastAlive ? 1 : 0, bkSpec.crumbSet ? 1 : 0, bkSpec.steam ? 1 : 0, bkSpec.smoke ? 1 : 0, unit, isContrast ? 1 : 0].join('|');
+                  var bkCap = 'Oven cutaway at ' + formatTemp(temp) + ' · crust ' + bkSpec.crust + (bkSpec.steam ? ', steam rising' : '') + (bkSpec.smoke ? ', smoke' : '') + ' (drag to orbit).';
+                  var bkLeg = [
+                    { color: isContrast ? '#00ff00' : (bkSpec.crustColor || '#fbbf24'), label: tr('stem.bakingscience.study_leg_crust', 'Loaf crust') },
+                    { color: isContrast ? '#ffff00' : '#f1dcae', label: tr('stem.bakingscience.study_leg_crumb', 'Crumb & air pockets') },
+                    { color: isContrast ? '#00ff00' : '#f97316', label: tr('stem.bakingscience.study_leg_coil', 'Heating coil'), line: true },
+                    { color: isContrast ? '#00ff00' : (bkSpec.yeastAlive ? '#22c55e' : '#64748b'), label: tr('stem.bakingscience.study_leg_yeast', 'Yeast cells') }
+                  ];
+                  var bkModel = { sig: bkSig, hc: isContrast, temp: temp, tempTxt: formatTemp(temp), glow: ovenModel.coilGlow, rise: bkSpec.rise, crust: bkSpec.crust, crustColor: bkSpec.crustColor, butterMelted: bkSpec.butterMelted, yeastAlive: bkSpec.yeastAlive, crumbSet: bkSpec.crumbSet, steam: bkSpec.steam, smoke: bkSpec.smoke };
+                  ovenView = h(window.StemLab.StudyStage, {
+                    React: React, t: tr, name: 'bakingscience', keepWidth: true, compareColumns: 380,
+                    cfg: bkStudy, height: 'clamp(230px,30vw,310px)', contrast: isContrast,
+                    editorLabel: tr('stem.bakingscience.study_2d', '2D cutaway'),
+                    title: tr('stem.bakingscience.study_views', 'Oven cutaway views'),
+                    views: [
+                      { label: tr('stem.bakingscience.study_3d', '3D oven & loaf'), description: bkCap, caption: bkCap, legend: bkLeg, model: bkModel },
+                      { label: tr('stem.bakingscience.study_compare', 'Compare'), paired: true, description: bkCap, caption: bkCap, legend: bkLeg, model: bkModel }
+                    ]
+                  }, svg2d);
+                }
+                return h('div', { className: 'bk-cq mb-4 w-full' },
+                  ovenView,
                   h('div', { className: 'mt-1.5 flex flex-wrap gap-1.5 justify-center', 'data-bk-oven-states': scene.states.join('|') },
                     scene.states.map(function(sv, si) {
                       return h('span', {
@@ -6041,6 +6937,16 @@
                 })
               )
             ),
+            h(OvenRadialThermalCurveCanvas, {
+              React: React,
+              radialBake: ovenModel.radialBake,
+              unit: unit,
+              isDark: isDark,
+              isContrast: isContrast,
+              cardSurfaceStyle: cardSurfaceStyle,
+              themeInk: themeInk,
+              themeMuted: themeMuted
+            }),
             renderThermalKineticsOverlay('oven', temp, function(nextTempF) { upd('ovenTemp', nextTempF); recordNewEvents(nextTempF); }, unit),
             h('details', { className: 'mt-6 rounded-xl border p-4', style: { background: themeSubtle, borderColor: themeBorder } },
               h('summary', { className: 'cursor-pointer font-bold text-sm', style: { color: isContrast ? '#ffff00' : (isDark ? '#fda4af' : '#881337') } }, '\uD83D\uDCD6 ' + tr('baking.oven.science_title', 'The science')),
@@ -7105,9 +8011,11 @@
               className: 'pt-2 border-t space-y-2',
               style: { borderColor: isContrast ? '#ffff00' : (isDark ? '#4c1d95' : '#ddd6fe') }
             },
-              h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: isContrast ? '#00ff00' : (isDark ? '#c4b5fd' : '#6d28d9') } },
-                '\u2753 ' + t('stem.bakingscience.qa_heading', 'Ask the Science Q&A Coach (Offline & AI)')
-              ),
+              h('details', { 'data-baking-qa-coach-details': 'true' },
+                h('summary', { className: 'cursor-pointer text-[0.6875rem] font-black uppercase tracking-wider', style: { color: isContrast ? '#00ff00' : (isDark ? '#c4b5fd' : '#6d28d9'), listStylePosition: 'inside' } },
+                  '\u2753 ' + t('stem.bakingscience.qa_heading', 'Ask the Science Q&A Coach (Offline & AI)')
+                ),
+                h('div', { className: 'space-y-2 mt-2' },
               // Curated science-question chips
               h('div', {
                 className: 'flex flex-wrap gap-1.5',
@@ -7182,6 +8090,8 @@
                 ),
                 qaResult.nextExperiment && h('div', { className: 'text-[0.6875rem] italic', style: { color: themeMuted } },
                   '\uD83E\uDDEA ' + qaResult.nextExperiment
+                )
+              )
                 )
               )
             )

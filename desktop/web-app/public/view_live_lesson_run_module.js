@@ -31,6 +31,11 @@ function _alloW2T(key, fallback, params) {
   }
   return out;
 }
+function _alloW2Plural(count, key, enBase, sgSuffix, plSuffix) {
+  var out = _alloW2T(key, enBase);
+  if (out === enBase) return enBase + (count === 1 ? sgSuffix : plSuffix);
+  return out;
+}
 function buildLiveLessonSteps(history, getStudentSafeResources) {
   if (typeof getStudentSafeResources !== "function") return [];
   const safe = getStudentSafeResources(Array.isArray(history) ? history : []);
@@ -1219,8 +1224,12 @@ function _ensureLiveLessonRunA11yCss() {
   if (document.getElementById("allo-live-lesson-run-a11y-css")) return;
   const style = document.createElement("style");
   style.id = "allo-live-lesson-run-a11y-css";
-  style.textContent = '[data-live-lesson-run] button,[data-live-lesson-run] a,[data-live-lesson-run] summary,[data-live-lesson-run] [role="button"],[data-live-lesson-run] input,[data-live-lesson-run] select,[data-live-lesson-run] textarea,[data-live-lesson-run] label,[data-lesson-walkthrough-bar="true"] button,[data-lesson-walkthrough-bar="true"] input,[data-lesson-walkthrough-bar="true"] select,[data-lesson-walkthrough-bar="true"] textarea{touch-action:manipulation}[data-live-lesson-run] :focus-visible,[data-lesson-walkthrough-bar="true"] :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}@media (forced-colors: active){[data-live-lesson-run],[data-lesson-walkthrough-bar="true"]{border:2px solid CanvasText !important}[data-live-lesson-run] :focus-visible,[data-lesson-walkthrough-bar="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-live-lesson-run] button[aria-pressed="true"],[data-lesson-walkthrough-bar="true"] button[aria-pressed="true"]{border:2px solid Highlight !important}}@media (prefers-reduced-motion: reduce){[data-live-lesson-run],[data-live-lesson-run] *,[data-lesson-walkthrough-bar="true"],[data-lesson-walkthrough-bar="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run]{background:var(--allo-rt-bg,#fdf6ec) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(section,aside,article,details,header,footer,li,[style*="border"],[style*="background"]):not([role="progressbar"]):not([role="progressbar"] *):not([data-group-color-dot="true"]){background-color:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(div,strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"]):not([role="progressbar"] *):not(button[aria-pressed="true"] *){color:var(--allo-rt-fg,#432714) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(input,select,textarea,button:not([aria-pressed="true"])){background:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#9a7449) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] button[aria-pressed="true"]{background:var(--allo-rt-accent,#7c2d12) !important;color:#ffffff !important;border-color:var(--allo-rt-accent,#7c2d12) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] button[aria-pressed="true"] *{color:#ffffff !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] [role="progressbar"]{background:var(--allo-rt-border,#d4b895) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] [role="progressbar"] > span{background:var(--allo-rt-accent,#7c2d12) !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"]{background-color:#1e1b4b !important;color:#ffffff !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] :is(span,p):not(.bg-amber-300):not(.bg-amber-400):not(.bg-white){color:#ffffff !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] button:not(.bg-amber-300):not(.bg-amber-400):not(.bg-white){background-color:#312e81 !important;color:#ffffff !important;border-color:#818cf8 !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] button.bg-emerald-700{background-color:#047857 !important;color:#ffffff !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] :is(.bg-amber-300,.bg-amber-400){background-color:#fcd34d !important;color:#1e1b4b !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] button.bg-white,html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-walkthrough-bar="true"] button.bg-white{background-color:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] :is(input,select,textarea){background:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#9a7449) !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run]{background-color:#0f172a !important;color:#f1f5f9 !important;border-color:#334155 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(section,aside,article,details,header,footer,li,[style*="border"],[style*="background"]):not([role="progressbar"]):not([role="progressbar"] *):not([data-group-color-dot="true"]){background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(div,strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"]):not([role="progressbar"] *){color:#f1f5f9 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(input,select,textarea){background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] button{background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#64748b !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] button[aria-pressed="true"]{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] [role="progressbar"]{background-color:#334155 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] [role="progressbar"] > span{background-color:#60a5fa !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"]{background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"] :is(input,select,textarea){background-color:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :focus-visible{outline:3px solid #93c5fd !important;outline-offset:2px !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(section,article,details,div[style*="border"],div[style*="background"],input,select,textarea,button):not([role="progressbar"]):not([data-group-color-dot="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"] *):not(button[aria-pressed="true"] *):not([data-walkthrough-next="true"] *){color:#ffffff !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(button[aria-pressed="true"],[data-walkthrough-next="true"]){background:#ffff00 !important;color:#000000 !important;border:2px solid #ffffff !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(button[aria-pressed="true"],[data-walkthrough-next="true"]) *{color:#000000 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) [data-live-lesson-run] [role="progressbar"]{background:#000000 !important;border:1px solid #fbbf24 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) [data-live-lesson-run] [role="progressbar"] > span{background:#ffff00 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}@media (prefers-contrast: more){:root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}}';
+  style.textContent = '[data-live-lesson-run] button,[data-live-lesson-run] a,[data-live-lesson-run] summary,[data-live-lesson-run] [role="button"],[data-live-lesson-run] input,[data-live-lesson-run] select,[data-live-lesson-run] textarea,[data-live-lesson-run] label,[data-lesson-walkthrough-bar="true"] button,[data-lesson-walkthrough-bar="true"] input,[data-lesson-walkthrough-bar="true"] select,[data-lesson-walkthrough-bar="true"] textarea{touch-action:manipulation}[data-live-lesson-run] :focus-visible,[data-lesson-walkthrough-bar="true"] :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}@media (forced-colors: active){[data-live-lesson-run],[data-lesson-walkthrough-bar="true"]{border:2px solid CanvasText !important}[data-live-lesson-run] :focus-visible,[data-lesson-walkthrough-bar="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-live-lesson-run] button[aria-pressed="true"],[data-lesson-walkthrough-bar="true"] button[aria-pressed="true"]{border:2px solid Highlight !important}}@media (prefers-reduced-motion: reduce){[data-live-lesson-run],[data-live-lesson-run] *,[data-lesson-walkthrough-bar="true"],[data-lesson-walkthrough-bar="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run]{background:var(--allo-rt-bg,#fdf6ec) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(section,aside,article,details,header,footer,li,[style*="border"],[style*="background"]):not([role="progressbar"]):not([role="progressbar"] *):not([data-group-color-dot="true"]){background-color:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(div,strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"]):not([role="progressbar"] *):not(button[aria-pressed="true"] *){color:var(--allo-rt-fg,#432714) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(input,select,textarea,button:not([aria-pressed="true"])){background:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#9a7449) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] button[aria-pressed="true"]{background:var(--allo-rt-accent,#7c2d12) !important;color:#ffffff !important;border-color:var(--allo-rt-accent,#7c2d12) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] button[aria-pressed="true"] *{color:#ffffff !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] [role="progressbar"]{background:var(--allo-rt-border,#d4b895) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] [role="progressbar"] > span{background:var(--allo-rt-accent,#7c2d12) !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"]{background-color:#1e1b4b !important;color:#ffffff !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] :is(span,p):not(.bg-amber-300):not(.bg-amber-400):not(.bg-white){color:#ffffff !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] button:not(.bg-amber-300):not(.bg-amber-400):not(.bg-white){background-color:#312e81 !important;color:#ffffff !important;border-color:#818cf8 !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] button.bg-emerald-700{background-color:#047857 !important;color:#ffffff !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] :is(.bg-amber-300,.bg-amber-400){background-color:#fcd34d !important;color:#1e1b4b !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] button.bg-white,html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-walkthrough-bar="true"] button.bg-white{background-color:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] :is(input,select,textarea){background:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#9a7449) !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run]{background-color:#0f172a !important;color:#f1f5f9 !important;border-color:#334155 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(section,aside,article,details,header,footer,li,[style*="border"],[style*="background"]):not([role="progressbar"]):not([role="progressbar"] *):not([data-group-color-dot="true"]){background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(div,strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"]):not([role="progressbar"] *){color:#f1f5f9 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(input,select,textarea){background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] button{background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#64748b !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) button:is(:disabled,[aria-disabled="true"]){opacity:.55 !important;cursor:not-allowed !important;border-color:#475569 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] button[aria-pressed="true"]{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] [role="progressbar"]{background-color:#334155 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] [role="progressbar"] > span{background-color:#60a5fa !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"]{background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"] :is(.bg-amber-300,.bg-amber-400){background-color:#fcd34d !important;color:#1e1b4b !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"] .bg-emerald-400{background-color:#34d399 !important;color:#052e16 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"] :is(input,select,textarea){background-color:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :focus-visible{outline:3px solid #93c5fd !important;outline-offset:2px !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(section,article,details,div[style*="border"],div[style*="background"],input,select,textarea,button:where(:not(:disabled):not([aria-disabled="true"]))):not([role="progressbar"]):not([data-group-color-dot="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"] *):not(button[aria-pressed="true"] *):not([data-walkthrough-next="true"] *){color:#ffffff !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(button[aria-pressed="true"],[data-walkthrough-next="true"]){background:#ffff00 !important;color:#000000 !important;border:2px solid #ffffff !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(button[aria-pressed="true"],[data-walkthrough-next="true"]) *{color:#000000 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) [data-live-lesson-run] [role="progressbar"]{background:#000000 !important;border:1px solid #fbbf24 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) [data-live-lesson-run] [role="progressbar"] > span{background:#ffff00 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) button:hover:not(:disabled):not([aria-disabled="true"]){background:#ffff00 !important;color:#000000 !important;border-color:#ffffff !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) button:is(:disabled,[aria-disabled="true"]),:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) button:is(:disabled,[aria-disabled="true"]):hover{background:#000000 !important;color:#cbd5e1 !important;border:2px dashed #9ca3af !important;opacity:.75 !important;cursor:not-allowed !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}@media (prefers-contrast: more){:root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}}';
   document.head.appendChild(style);
+}
+try {
+  _ensureLiveLessonRunA11yCss();
+} catch (_) {
 }
 function LiveLessonRunPanel(props) {
   if (props && typeof props.t === "function") _alloW2PropT = props.t;
@@ -1254,6 +1263,9 @@ function LiveLessonRunPanel(props) {
     onChangePresenterCue,
     onLaunchPreparedInteraction,
     onStartWalkthrough,
+    wordSoundsLivePace = null,
+    onOpenWordSounds,
+    onReleaseWordSoundsLivePace,
     preparationOnly = false,
     now = Date.now(),
     signalFreshMs = LIVE_ATTENTION_SIGNAL_FRESH_MS,
@@ -1567,6 +1579,8 @@ function LiveLessonRunPanel(props) {
           const ta = document.createElement("textarea");
           ta.value = text;
           ta.setAttribute("readonly", "");
+          ta.setAttribute("aria-hidden", "true");
+          ta.tabIndex = -1;
           ta.style.cssText = "position:fixed;left:-9999px;top:0";
           document.body.appendChild(ta);
           ta.select();
@@ -1713,6 +1727,25 @@ function LiveLessonRunPanel(props) {
     {
       "data-live-lesson-run": "",
       "data-help-key": "live_lesson_run_panel",
+      onKeyDown: (event) => {
+        if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        const activeEl = document.activeElement;
+        try {
+          if (activeEl && activeEl.tagName === "SELECT" && typeof activeEl.matches === "function" && activeEl.matches(":open")) return;
+        } catch (_) {
+        }
+        const openDetails = activeEl && typeof activeEl.closest === "function" && activeEl.closest("details[open]") || event.target && typeof event.target.closest === "function" && event.target.closest("details[open]");
+        if (openDetails && event.currentTarget.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === "function") event.nativeEvent.stopPropagation();
+          openDetails.open = false;
+          try {
+            openDetails.querySelector(":scope > summary")?.focus();
+          } catch (_) {
+          }
+        }
+      },
       "aria-label": preparationOnly ? _alloW2T("live_lesson.ui.prepare_live_run", "Prepare live run") : companionActive ? t("live_lesson.companion_title") || "Live moderation companion" : t("live_lesson.title") || "Lesson path",
       "data-live-companion-mode": companionActive ? "focused" : "off",
       style: {
@@ -1735,7 +1768,7 @@ function LiveLessonRunPanel(props) {
           setCompanionMode((current) => !current);
         },
         style: {
-          marginLeft: "auto",
+          marginInlineStart: "auto",
           minHeight: 44,
           minWidth: 44,
           border: "1px solid #818cf8",
@@ -1744,7 +1777,7 @@ function LiveLessonRunPanel(props) {
           color: companionActive ? "white" : "#3730a3",
           padding: "0.25rem 0.45rem",
           fontFamily: "inherit",
-          fontSize: "0.6rem",
+          fontSize: "0.75rem",
           fontWeight: 900,
           cursor: "pointer"
         }
@@ -1754,9 +1787,9 @@ function LiveLessonRunPanel(props) {
       "span",
       {
         style: {
-          marginLeft: preparationOnly ? "auto" : 0,
+          marginInlineStart: preparationOnly ? "auto" : 0,
           color: "#1d4ed8",
-          fontSize: "0.66rem",
+          fontSize: "0.75rem",
           fontWeight: 800
         }
       },
@@ -1769,7 +1802,7 @@ function LiveLessonRunPanel(props) {
         style: {
           marginTop: 3,
           color: "#475569",
-          fontSize: "0.65rem",
+          fontSize: "0.75rem",
           whiteSpace: "nowrap",
           overflow: "hidden",
           textOverflow: "ellipsis"
@@ -1779,7 +1812,7 @@ function LiveLessonRunPanel(props) {
       ": ",
       activeUnitLabel
     ),
-    !companionActive && steps.length > 0 && /* @__PURE__ */ React.createElement("div", { "data-live-lesson-progress": "", style: { marginTop: 6 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 4, fontSize: "0.6rem", color: "#1e3a8a", fontWeight: 800 } }, /* @__PURE__ */ React.createElement("span", null, t("live_lesson.step_progress") || "Step", " ", focusIndex + 1, " ", t("common.of") || "of", " ", steps.length, " \xB7 ", stepProgressPercent, "%"), (liveRunReadiness.presenterCueCount > 0 || liveRunReadiness.preparedCount > 0) && /* @__PURE__ */ React.createElement("span", { style: { color: "#475569", fontWeight: 700 } }, liveRunReadiness.presenterCueCount > 0 ? `${liveRunReadiness.presenterCueCount} cue${liveRunReadiness.presenterCueCount === 1 ? "" : "s"}` : "", liveRunReadiness.presenterCueCount > 0 && liveRunReadiness.preparedCount > 0 ? " \xB7 " : "", liveRunReadiness.preparedCount > 0 ? `${liveRunReadiness.preparedCount} checkpoint${liveRunReadiness.preparedCount === 1 ? "" : "s"}` : "")), /* @__PURE__ */ React.createElement(
+    !companionActive && steps.length > 0 && /* @__PURE__ */ React.createElement("div", { "data-live-lesson-progress": "", style: { marginTop: 6 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 4, fontSize: "0.75rem", color: "#1e3a8a", fontWeight: 800 } }, /* @__PURE__ */ React.createElement("span", null, t("live_lesson.step_progress") || "Step", " ", focusIndex + 1, " ", t("common.of") || "of", " ", steps.length, " \xB7 ", stepProgressPercent, "%"), (liveRunReadiness.presenterCueCount > 0 || liveRunReadiness.preparedCount > 0) && /* @__PURE__ */ React.createElement("span", { style: { color: "#475569", fontWeight: 700 } }, liveRunReadiness.presenterCueCount > 0 ? `${liveRunReadiness.presenterCueCount} cue${liveRunReadiness.presenterCueCount === 1 ? "" : "s"}` : "", liveRunReadiness.presenterCueCount > 0 && liveRunReadiness.preparedCount > 0 ? " \xB7 " : "", liveRunReadiness.preparedCount > 0 ? `${liveRunReadiness.preparedCount} checkpoint${liveRunReadiness.preparedCount === 1 ? "" : "s"}` : "")), /* @__PURE__ */ React.createElement(
       "div",
       {
         role: "progressbar",
@@ -1820,9 +1853,9 @@ function LiveLessonRunPanel(props) {
           background: "#eef2ff"
         }
       },
-      /* @__PURE__ */ React.createElement("strong", { style: { display: "block", color: "#312e81", fontSize: "0.68rem" } }, t("live_lesson.companion_focus") || "Focused moderation"),
-      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.2rem 0 0", color: "#4338ca", fontSize: "0.58rem", lineHeight: 1.35 } }, t("live_lesson.companion_focus_hint") || "Status cohorts and moderation counts stay here; reviewing responses opens the existing activity owner."),
-      steps.length > 0 && focusItem && /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: 5, color: "#312e81", fontSize: "0.6rem", fontWeight: 900 } }, t("live_lesson.follow_up_resource") || "Follow-up resource", /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("strong", { style: { display: "block", color: "#312e81", fontSize: "0.75rem" } }, t("live_lesson.companion_focus") || "Focused moderation"),
+      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.2rem 0 0", color: "#4338ca", fontSize: "0.75rem", lineHeight: 1.35 } }, t("live_lesson.companion_focus_hint") || "Status cohorts and moderation counts stay here; reviewing responses opens the existing activity owner."),
+      steps.length > 0 && focusItem && /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: 5, color: "#312e81", fontSize: "0.75rem", fontWeight: 900 } }, t("live_lesson.follow_up_resource") || "Follow-up resource", /* @__PURE__ */ React.createElement(
         "select",
         {
           value: focusItem.id,
@@ -1839,12 +1872,55 @@ function LiveLessonRunPanel(props) {
             color: "#0f172a",
             padding: "0.3rem",
             fontFamily: "inherit",
-            fontSize: "0.64rem"
+            fontSize: "0.75rem"
           }
         },
         steps.map((item, index) => /* @__PURE__ */ React.createElement("option", { key: item.id, value: item.id }, index + 1, ". ", getTitle(item)))
       )),
-      !companionModel.activity && /* @__PURE__ */ React.createElement("p", { role: "status", style: { margin: "0.4rem 0 0", color: "#475569", fontSize: "0.61rem" } }, t("live_lesson.companion_waiting") || "No live activity yet. Start an interaction from the existing Live Session tools.")
+      !companionModel.activity && /* @__PURE__ */ React.createElement("p", { role: "status", style: { margin: "0.4rem 0 0", color: "#475569", fontSize: "0.75rem" } }, t("live_lesson.companion_waiting") || "No live activity yet. Start an interaction from the existing Live Session tools.")
+    ),
+    !preparationOnly && wordSoundsLivePace && wordSoundsLivePace.active && /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        "data-live-lesson-ws-pace": "true",
+        role: "status",
+        "aria-live": "polite",
+        style: {
+          marginTop: 7,
+          padding: "0.45rem 0.55rem",
+          borderRadius: 8,
+          border: "1px solid #6ee7b7",
+          background: "#ecfdf5",
+          color: "#065f46",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 6,
+          fontSize: "0.75rem",
+          fontWeight: 800
+        }
+      },
+      /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4E1} "), _alloW2T("live_dock.ws_paced_active", "Word Sounds Teacher-Paced") + " \xB7 " + _alloW2T("live_dock.item_label", "Item") + " " + ((Number(wordSoundsLivePace.itemIndex) || 0) + 1) + (Number(wordSoundsLivePace.totalItems) > 0 ? " / " + Number(wordSoundsLivePace.totalItems) : "") + (wordSoundsLivePace.revealed ? " \xB7 " + _alloW2T("word_sounds.live_pace_revealed_short", "Revealed") : "")),
+      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 5 } }, typeof onOpenWordSounds === "function" && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-live-lesson-ws-pace-open": "true",
+          onClick: onOpenWordSounds,
+          style: { ...buttonBase, borderColor: "#047857", background: "#047857", color: "#ffffff", fontSize: "0.75rem" }
+        },
+        _alloW2T("live_dock.open_word_sounds", "Open Word Sounds")
+      ), typeof onReleaseWordSoundsLivePace === "function" && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-live-lesson-ws-pace-release": "true",
+          onClick: onReleaseWordSoundsLivePace,
+          style: { ...buttonBase, borderColor: "#047857", background: "#ffffff", color: "#065f46", fontSize: "0.75rem" }
+        },
+        _alloW2T("word_sounds.live_pace_release", "Release to self-paced")
+      ))
     ),
     preparationOnly && steps.length > 0 && typeof onStartWalkthrough === "function" && /* @__PURE__ */ React.createElement(
       "button",
@@ -1885,7 +1961,7 @@ function LiveLessonRunPanel(props) {
         {
           "data-help-key": "live_lesson_run_readiness",
           "aria-label": _alloW2T("live_lesson.ui.run_readiness_steps_and_prepared_interaction", "Run readiness: {v1}. {v2} steps and {v3} prepared interactions.", { v1: liveRunReadiness.label, v2: liveRunReadiness.stepCount, v3: liveRunReadiness.preparedCount }),
-          style: { minHeight: 44, display: "flex", alignItems: "center", color: liveRunReadinessTone.text, cursor: "pointer", fontSize: "0.68rem", fontWeight: 900 }
+          style: { minHeight: 44, display: "flex", alignItems: "center", color: liveRunReadinessTone.text, cursor: "pointer", fontSize: "0.75rem", fontWeight: 900 }
         },
         _alloW2T("live_lesson.ui.run_readiness", "Run readiness:"),
         " ",
@@ -1893,20 +1969,18 @@ function LiveLessonRunPanel(props) {
         " - ",
         liveRunReadiness.stepCount,
         " ",
-        _alloW2T("live_lesson.ui.step", "step"),
-        liveRunReadiness.stepCount === 1 ? "" : "s",
+        _alloW2Plural(liveRunReadiness.stepCount, "live_lesson.ui.step", "step", "", "s"),
         " - ",
         liveRunReadiness.preparedCount,
         " ",
-        _alloW2T("live_lesson.ui.interaction", "interaction"),
-        liveRunReadiness.preparedCount === 1 ? "" : "s"
+        _alloW2Plural(liveRunReadiness.preparedCount, "live_lesson.ui.interaction", "interaction", "", "s")
       ),
       /* @__PURE__ */ React.createElement(
         "div",
         {
           role: "status",
           "aria-live": "polite",
-          style: { marginTop: 4, color: liveRunReadinessTone.text, fontSize: "0.59rem", lineHeight: 1.35 }
+          style: { marginTop: 4, color: liveRunReadinessTone.text, fontSize: "0.75rem", lineHeight: 1.35 }
         },
         _alloW2T("live_lesson.ui.this_local_check_uses_resource_metadata", "This local check uses resource metadata and private preparation cues only. It does not read or write student responses.")
       ),
@@ -1921,18 +1995,18 @@ function LiveLessonRunPanel(props) {
           {
             key: check.id,
             "data-live-run-readiness-check": check.status,
-            style: { padding: "0.32rem 0.38rem", border: "1px solid rgba(100, 116, 139, 0.24)", borderRadius: 6, background: "rgba(255, 255, 255, 0.72)", color: "#334155", fontSize: "0.59rem", lineHeight: 1.35 }
+            style: { padding: "0.32rem 0.38rem", border: "1px solid rgba(100, 116, 139, 0.24)", borderRadius: 6, background: "rgba(255, 255, 255, 0.72)", color: "#334155", fontSize: "0.75rem", lineHeight: 1.35 }
           },
           /* @__PURE__ */ React.createElement("strong", { style: { color: "#0f172a" } }, liveLessonReadinessStatusLabel(check.status), ": ", check.label, "."),
           " ",
           check.detail
         ))
       ),
-      liveRunReadiness.issues.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 5 } }, /* @__PURE__ */ React.createElement("strong", { style: { color: liveRunReadinessTone.text, fontSize: "0.61rem" } }, _alloW2T("live_lesson.ui.before_class", "Before class")), /* @__PURE__ */ React.createElement(
+      liveRunReadiness.issues.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 5 } }, /* @__PURE__ */ React.createElement("strong", { style: { color: liveRunReadinessTone.text, fontSize: "0.75rem" } }, _alloW2T("live_lesson.ui.before_class", "Before class")), /* @__PURE__ */ React.createElement(
         "ul",
         {
           "aria-label": _alloW2T("live_lesson.ui.readiness_items_to_review", "Readiness items to review"),
-          style: { display: "grid", gap: 3, margin: "0.28rem 0 0", paddingLeft: "1.05rem", color: liveRunReadinessTone.text, fontSize: "0.59rem", lineHeight: 1.35 }
+          style: { display: "grid", gap: 3, margin: "0.28rem 0 0", paddingInlineStart: "1.05rem", color: liveRunReadinessTone.text, fontSize: "0.75rem", lineHeight: 1.35 }
         },
         liveRunReadiness.issues.map((issue, issueIndex) => /* @__PURE__ */ React.createElement("li", { key: issue.code + ":" + issue.stepIndex + ":" + issueIndex }, /* @__PURE__ */ React.createElement("strong", null, liveLessonReadinessStatusLabel(issue.status), ":"), " ", issue.stepIndex >= 0 ? /* @__PURE__ */ React.createElement(
           "button",
@@ -1963,12 +2037,12 @@ function LiveLessonRunPanel(props) {
         "span",
         {
           style: {
-            marginLeft: "auto",
+            marginInlineStart: "auto",
             borderRadius: 999,
             padding: "0.12rem 0.42rem",
             background: activityPulse.phase === "collecting" ? "#dcfce7" : "#e0e7ff",
             color: activityPulse.phase === "collecting" ? "#166534" : "#3730a3",
-            fontSize: "0.6rem",
+            fontSize: "0.75rem",
             fontWeight: 900
           }
         },
@@ -1979,7 +2053,7 @@ function LiveLessonRunPanel(props) {
         {
           role: "status",
           "aria-live": "polite",
-          style: { marginTop: 5, color: "#4338ca", fontSize: "0.67rem", fontWeight: 800 }
+          style: { marginTop: 5, color: "#4338ca", fontSize: "0.75rem", fontWeight: 800 }
         },
         activityPulse.counts.submitted,
         " ",
@@ -2025,7 +2099,7 @@ function LiveLessonRunPanel(props) {
         },
         t("live_lesson.open_activity_dashboard") || "Open activity dashboard"
       ),
-      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.45rem 0 0", color: "#4338ca", fontSize: "0.59rem", lineHeight: 1.35 } }, t("live_lesson.activity_pulse_privacy") || "Status and counts only; student responses remain in the activity owner.")
+      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.45rem 0 0", color: "#4338ca", fontSize: "0.75rem", lineHeight: 1.35 } }, t("live_lesson.activity_pulse_privacy") || "Status and counts only; student responses remain in the activity owner.")
     ),
     companionActive && companionModel.activity && companionModel.statusCohorts.length > 0 && /* @__PURE__ */ React.createElement(
       "section",
@@ -2041,7 +2115,7 @@ function LiveLessonRunPanel(props) {
           background: "#faf5ff"
         }
       },
-      /* @__PURE__ */ React.createElement("div", { style: { color: "#5b21b6", fontSize: "0.65rem", fontWeight: 900 } }, t("live_lesson.activity_status_cohorts") || "Activity cohorts"),
+      /* @__PURE__ */ React.createElement("div", { style: { color: "#5b21b6", fontSize: "0.75rem", fontWeight: 900 } }, t("live_lesson.activity_status_cohorts") || "Activity cohorts"),
       /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("live_lesson.select_activity_cohort") || "Select an activity cohort for follow-up", style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 5, marginTop: 5 } }, companionModel.statusCohorts.map((cohort) => {
         const selectedForStatus = companionSelection.activityId === currentCompanionActivityId && Array.isArray(companionSelection.byStatus?.[cohort.status]) ? companionSelection.byStatus[cohort.status] : [];
         const selected = cohort.uids.length > 0 && cohort.uids.every((uid) => selectedForStatus.includes(uid));
@@ -2064,7 +2138,7 @@ function LiveLessonRunPanel(props) {
               color: "#4c1d95",
               padding: "0.3rem 0.4rem",
               fontFamily: "inherit",
-              fontSize: "0.6rem",
+              fontSize: "0.75rem",
               fontWeight: 900,
               cursor: "pointer"
             }
@@ -2073,15 +2147,15 @@ function LiveLessonRunPanel(props) {
           /* @__PURE__ */ React.createElement("span", null, cohort.count)
         );
       })),
-      Object.entries(companionModel.moderation).some(([, count]) => count > 0) && /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("live_lesson.moderation_counts") || "Moderation counts", style: { display: "flex", flexWrap: "wrap", gap: 4, marginTop: 5 } }, Object.entries(companionModel.moderation).filter(([, count]) => count > 0).map(([key, count]) => /* @__PURE__ */ React.createElement("span", { key, style: { borderRadius: 999, background: "#ede9fe", color: "#5b21b6", padding: "0.15rem 0.36rem", fontSize: "0.55rem", fontWeight: 900 } }, key.replace(/([A-Z])/g, " $1").toLowerCase(), " ", count))),
-      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.4rem 0 0", color: "#6d28d9", fontSize: "0.56rem", lineHeight: 1.3 } }, t("live_lesson.companion_selection_hint") || "Select a cohort, then use the existing resource sender below. Larger cohorts are delivered automatically in privacy-safe batches of 25."),
+      Object.entries(companionModel.moderation).some(([, count]) => count > 0) && /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("live_lesson.moderation_counts") || "Moderation counts", style: { display: "flex", flexWrap: "wrap", gap: 4, marginTop: 5 } }, Object.entries(companionModel.moderation).filter(([, count]) => count > 0).map(([key, count]) => /* @__PURE__ */ React.createElement("span", { key, style: { borderRadius: 999, background: "#ede9fe", color: "#5b21b6", padding: "0.15rem 0.36rem", fontSize: "0.75rem", fontWeight: 900 } }, key.replace(/([A-Z])/g, " $1").toLowerCase(), " ", count))),
+      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.4rem 0 0", color: "#6d28d9", fontSize: "0.75rem", lineHeight: 1.3 } }, t("live_lesson.companion_selection_hint") || "Select a cohort, then use the existing resource sender below. Larger cohorts are delivered automatically in privacy-safe batches of 25."),
       attentionQueue.length === 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           disabled: !focusItem || validSelectedUids.length === 0 || attentionSending || attentionReleasing || !!attentionSendingUid,
           onClick: sendAttentionSelection,
-          "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + (attentionResourceTitle || _alloW2T("live_lesson.ui.selected_lesson_step", "selected lesson step")) + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + validSelectedUids.length + (" " + _alloW2T("live_lesson.ui.selected_student", "selected student")) + (validSelectedUids.length === 1 ? "" : "s"),
+          "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + (attentionResourceTitle || _alloW2T("live_lesson.ui.selected_lesson_step", "selected lesson step")) + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + validSelectedUids.length + (" " + _alloW2Plural(validSelectedUids.length, "live_lesson.ui.selected_student", "selected student", "", "s")),
           style: {
             ...focusItem && validSelectedUids.length > 0 && !attentionSending && !attentionReleasing && !attentionSendingUid ? buttonBase : disabledButton,
             width: "100%",
@@ -2092,7 +2166,7 @@ function LiveLessonRunPanel(props) {
           }
         },
         attentionSending ? t("common.sending") || "Sending..." : (t("live_lesson.send_selected_resource") || "Send selected resource") + " (" + validSelectedUids.length + ")"
-      ), attentionSendStatus && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", style: { margin: "0.35rem 0 0", color: "#5b21b6", fontSize: "0.61rem" } }, attentionSendStatus))
+      ), attentionSendStatus && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", style: { margin: "0.35rem 0 0", color: "#5b21b6", fontSize: "0.75rem" } }, attentionSendStatus))
     ),
     !preparationOnly && Object.keys(roster).length > 0 && /* @__PURE__ */ React.createElement(
       "section",
@@ -2107,8 +2181,8 @@ function LiveLessonRunPanel(props) {
           background: attentionQueue.length ? "#fffbeb" : "#f0fdf4"
         }
       },
-      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, attentionQueue.length ? "!" : "OK"), /* @__PURE__ */ React.createElement("strong", { style: { color: attentionQueue.length ? "#92400e" : "#166534", fontSize: "0.72rem" } }, t("live_lesson.needs_attention") || "Needs attention"), /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "auto", fontSize: "0.62rem", fontWeight: 900, color: attentionQueue.length ? "#92400e" : "#166534" } }, attentionOverflowCount > 0 ? _alloW2T("live_lesson.ui.more", "{v1} (+{v2} more)", { v1: attentionQueue.length, v2: attentionOverflowCount }) : attentionQueue.length)),
-      attentionQueue.length === 0 ? /* @__PURE__ */ React.createElement("p", { role: "status", style: { margin: "0.35rem 0 0", color: "#166534", fontSize: "0.64rem" } }, t("live_lesson.no_attention_signals") || "No immediate attention signals.") : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 5 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#78350f", fontSize: "0.6rem" } }, t("live_lesson.attention_ranked_hint") || "Ranked from signals, presence, activity status, and delivery."), /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, attentionQueue.length ? "!" : "OK"), /* @__PURE__ */ React.createElement("strong", { style: { color: attentionQueue.length ? "#92400e" : "#166534", fontSize: "0.72rem" } }, t("live_lesson.needs_attention") || "Needs attention"), /* @__PURE__ */ React.createElement("span", { style: { marginInlineStart: "auto", fontSize: "0.75rem", fontWeight: 900, color: attentionQueue.length ? "#92400e" : "#166534" } }, attentionOverflowCount > 0 ? _alloW2T("live_lesson.ui.more", "{v1} (+{v2} more)", { v1: attentionQueue.length, v2: attentionOverflowCount }) : attentionQueue.length)),
+      attentionQueue.length === 0 ? /* @__PURE__ */ React.createElement("p", { role: "status", style: { margin: "0.35rem 0 0", color: "#166534", fontSize: "0.75rem" } }, t("live_lesson.no_attention_signals") || "No immediate attention signals.") : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 5 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#78350f", fontSize: "0.75rem" } }, t("live_lesson.attention_ranked_hint") || "Ranked from signals, presence, activity status, and delivery."), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -2117,7 +2191,7 @@ function LiveLessonRunPanel(props) {
             const allQueueSelected = queueUids.every((uid) => validAttentionSelectedUids.includes(uid));
             setAttentionSelectedUids((current) => allQueueSelected ? current.filter((uid) => !queueUids.includes(uid)) : Array.from(new Set(current.concat(queueUids))).slice(0, companionActive ? 25 : 12));
           },
-          style: { minHeight: 44, minWidth: 44, border: "none", background: "transparent", color: "#92400e", padding: "0.25rem 0.5rem", fontSize: "0.6rem", fontWeight: 900, cursor: "pointer" }
+          style: { minHeight: 44, minWidth: 44, border: "none", background: "transparent", color: "#92400e", padding: "0.25rem 0.5rem", fontSize: "0.75rem", fontWeight: 900, cursor: "pointer" }
         },
         attentionQueue.every((item) => validAttentionSelectedUids.includes(item.uid)) ? t("common.clear") || "Clear" : t("common.select_all") || "Select all"
       )), focusItem && /* @__PURE__ */ React.createElement(
@@ -2133,7 +2207,7 @@ function LiveLessonRunPanel(props) {
             borderRadius: 7,
             background: "#fff7ed",
             color: "#78350f",
-            fontSize: "0.61rem",
+            fontSize: "0.75rem",
             lineHeight: 1.35
           }
         },
@@ -2145,8 +2219,8 @@ function LiveLessonRunPanel(props) {
           "data-live-attention-cohorts": "teacher-memory-only",
           style: { marginTop: 5, padding: "0.32rem 0.38rem", border: "1px solid #fcd34d", borderRadius: 7, background: "#fefce8" }
         },
-        /* @__PURE__ */ React.createElement("summary", { style: { minHeight: 44, display: "flex", alignItems: "center", color: "#854d0e", cursor: "pointer", fontSize: "0.62rem", fontWeight: 900 } }, t("live_lesson.group_patterns") || "Group patterns", " (", attentionCohorts.length, ")"),
-        /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 0.35rem", color: "#854d0e", fontSize: "0.57rem", lineHeight: 1.35 } }, t("live_lesson.group_patterns_hint") || "Shared instructional signals only. Selects flagged students; use Audience below for the whole group."),
+        /* @__PURE__ */ React.createElement("summary", { style: { minHeight: 44, display: "flex", alignItems: "center", color: "#854d0e", cursor: "pointer", fontSize: "0.75rem", fontWeight: 900 } }, t("live_lesson.group_patterns") || "Group patterns", " (", attentionCohorts.length, ")"),
+        /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 0.35rem", color: "#854d0e", fontSize: "0.75rem", lineHeight: 1.35 } }, t("live_lesson.group_patterns_hint") || "Shared instructional signals only. Selects flagged students; use Audience below for the whole group."),
         /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("live_lesson.group_patterns") || "Group patterns", style: { display: "flex", flexDirection: "column", gap: 4 } }, attentionCohorts.map((cohort) => {
           const group = groups[cohort.groupId] || {};
           const groupName = String(group.name || (t("common.group") || "Group"));
@@ -2178,7 +2252,7 @@ function LiveLessonRunPanel(props) {
                 cursor: "pointer"
               }
             },
-            /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("span", { style: { display: "flex", alignItems: "center", gap: 5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.62rem", fontWeight: 900 } }, groupColor && /* @__PURE__ */ React.createElement(
+            /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("span", { style: { display: "flex", alignItems: "center", gap: 5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.75rem", fontWeight: 900 } }, groupColor && /* @__PURE__ */ React.createElement(
               "span",
               {
                 "data-group-color-dot": "true",
@@ -2194,8 +2268,8 @@ function LiveLessonRunPanel(props) {
                   border: "1.5px solid rgba(15, 23, 42, 0.35)"
                 }
               }
-            ), /* @__PURE__ */ React.createElement("span", { style: { overflow: "hidden", textOverflow: "ellipsis" } }, /* @__PURE__ */ React.createElement("bdi", null, groupName))), /* @__PURE__ */ React.createElement("span", { style: { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.56rem" } }, reason)),
-            /* @__PURE__ */ React.createElement("span", { style: { fontSize: "0.58rem", fontWeight: 900, whiteSpace: "nowrap" } }, cohortSelected ? t("common.selected") || "Selected" : _alloW2T("live_lesson.ui.select", "Select") + " " + cohort.count, " \xB7 ", cohort.count, "/", cohort.memberCount)
+            ), /* @__PURE__ */ React.createElement("span", { style: { overflow: "hidden", textOverflow: "ellipsis" } }, /* @__PURE__ */ React.createElement("bdi", null, groupName))), /* @__PURE__ */ React.createElement("span", { style: { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.75rem" } }, reason)),
+            /* @__PURE__ */ React.createElement("span", { style: { fontSize: "0.75rem", fontWeight: 900, whiteSpace: "nowrap" } }, cohortSelected ? t("common.selected") || "Selected" : _alloW2T("live_lesson.ui.select", "Select") + " " + cohort.count, " \xB7 ", cohort.count, "/", cohort.memberCount)
           );
         }))
       ), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("live_lesson.students_needing_attention") || "Students needing attention", style: { display: "flex", flexDirection: "column", gap: 4, marginTop: 4, maxHeight: 190, overflowY: "auto" } }, attentionQueue.map((item) => {
@@ -2217,7 +2291,7 @@ function LiveLessonRunPanel(props) {
               borderRadius: 7,
               background: "white",
               border: "1px solid #fde68a",
-              fontSize: "0.63rem"
+              fontSize: "0.75rem"
             }
           },
           /* @__PURE__ */ React.createElement(
@@ -2238,7 +2312,7 @@ function LiveLessonRunPanel(props) {
               "aria-label": _alloW2T("live_lesson.ui.evidence_sources", "Evidence sources:") + " " + evidenceSources.map(liveAttentionSourceLabel).join(", "),
               style: { display: "flex", flexWrap: "wrap", gap: 3, marginTop: 3 }
             },
-            evidenceSources.map((source) => /* @__PURE__ */ React.createElement("span", { key: source, style: { border: "1px solid #d6d3d1", borderRadius: 999, background: "#fafaf9", color: "#57534e", padding: "0.05rem 0.3rem", fontSize: "0.5rem", fontWeight: 800 } }, liveAttentionSourceLabel(source)))
+            evidenceSources.map((source) => /* @__PURE__ */ React.createElement("span", { key: source, style: { border: "1px solid #d6d3d1", borderRadius: 999, background: "#fafaf9", color: "#57534e", padding: "0.05rem 0.3rem", fontSize: "0.75rem", fontWeight: 800 } }, liveAttentionSourceLabel(source)))
           )),
           focusItem && typeof onSendToStudent === "function" && /* @__PURE__ */ React.createElement(
             "button",
@@ -2247,7 +2321,7 @@ function LiveLessonRunPanel(props) {
               disabled: attentionSending || attentionReleasing || !!attentionSendingUid,
               onClick: () => sendAttentionStudent(item.uid),
               "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + (attentionResourceTitle || (t("live_lesson.selected_step") || "selected step")) + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + name,
-              style: { minHeight: 44, minWidth: 44, border: "1px solid #f59e0b", borderRadius: 6, background: "#fff7ed", color: "#92400e", padding: "0.2rem 0.35rem", fontFamily: "inherit", fontSize: "0.58rem", fontWeight: 900, cursor: attentionSending || attentionReleasing || attentionSendingUid ? "not-allowed" : "pointer", opacity: attentionSending || attentionReleasing || attentionSendingUid ? 0.65 : 1 }
+              style: { minHeight: 44, minWidth: 44, border: "1px solid #f59e0b", borderRadius: 6, background: "#fff7ed", color: "#92400e", padding: "0.2rem 0.35rem", fontFamily: "inherit", fontSize: "0.75rem", fontWeight: 900, cursor: attentionSending || attentionReleasing || attentionSendingUid ? "not-allowed" : "pointer", opacity: attentionSending || attentionReleasing || attentionSendingUid ? 0.65 : 1 }
             },
             sendingThisStudent ? t("common.sending") || "Sending..." : t("live_lesson.send_selected_step") || "Send step"
           )
@@ -2258,7 +2332,7 @@ function LiveLessonRunPanel(props) {
           type: "button",
           disabled: !focusItem || validSelectedUids.length === 0 || attentionSending || attentionReleasing || !!attentionSendingUid,
           onClick: sendAttentionSelection,
-          "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + (attentionResourceTitle || _alloW2T("live_lesson.ui.selected_lesson_step", "selected lesson step")) + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + validSelectedUids.length + (" " + _alloW2T("live_lesson.ui.selected_student", "selected student")) + (validSelectedUids.length === 1 ? "" : "s"),
+          "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + (attentionResourceTitle || _alloW2T("live_lesson.ui.selected_lesson_step", "selected lesson step")) + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + validSelectedUids.length + (" " + _alloW2Plural(validSelectedUids.length, "live_lesson.ui.selected_student", "selected student", "", "s")),
           style: {
             ...focusItem && validSelectedUids.length > 0 && !attentionSending && !attentionReleasing && !attentionSendingUid ? buttonBase : disabledButton,
             width: "100%",
@@ -2269,14 +2343,17 @@ function LiveLessonRunPanel(props) {
           }
         },
         attentionSending ? t("common.sending") || "Sending..." : (t("live_lesson.send_selected_resource") || "Send selected resource") + " (" + validSelectedUids.length + ")"
-      ), attentionSendStatus && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", style: { margin: "0.35rem 0 0", color: "#78350f", fontSize: "0.61rem" } }, attentionSendStatus)),
+      ), attentionSendStatus && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", style: { margin: "0.35rem 0 0", color: "#78350f", fontSize: "0.75rem" } }, attentionSendStatus)),
       acknowledgedResourceOverrideUids.length > 0 && typeof onReleaseStudentResources === "function" && /* @__PURE__ */ React.createElement(
         "div",
         {
           "data-live-resource-release": "acknowledged-only",
           style: { marginTop: 6, paddingTop: 6, borderTop: "1px solid #d6d3d1" }
         },
-        /* @__PURE__ */ React.createElement("p", { style: { margin: 0, color: "#57534e", fontSize: "0.59rem", lineHeight: 1.35 } }, acknowledgedResourceOverrideUids.length, " ", t("live_lesson.opened_supports_waiting") || "opened individual support", acknowledgedResourceOverrideUids.length === 1 ? "" : "s", " ", t("live_lesson.opened_supports_waiting_suffix") || "can return to group or class pacing."),
+        /* @__PURE__ */ React.createElement("p", { style: { margin: 0, color: "#57534e", fontSize: "0.75rem", lineHeight: 1.35 } }, acknowledgedResourceOverrideUids.length, " ", (() => {
+          const _s = t("live_lesson.opened_supports_waiting") || "opened individual support";
+          return _s === "opened individual support" ? _s + (acknowledgedResourceOverrideUids.length === 1 ? "" : "s") : _s;
+        })(), " ", t("live_lesson.opened_supports_waiting_suffix") || "can return to group or class pacing."),
         /* @__PURE__ */ React.createElement(
           "button",
           {
@@ -2284,14 +2361,14 @@ function LiveLessonRunPanel(props) {
             "data-help-key": "live_lesson_release_overrides",
             disabled: attentionReleasing || attentionSending || !!attentionSendingUid,
             onClick: releaseAcknowledgedResources,
-            "aria-label": _alloW2T("live_lesson.ui.release", "Release") + " " + acknowledgedResourceOverrideUids.length + (" " + _alloW2T("live_lesson.ui.opened_individual_support_override", "opened individual support override")) + (acknowledgedResourceOverrideUids.length === 1 ? "" : "s"),
+            "aria-label": _alloW2T("live_lesson.ui.release", "Release") + " " + acknowledgedResourceOverrideUids.length + (" " + _alloW2Plural(acknowledgedResourceOverrideUids.length, "live_lesson.ui.opened_individual_support_override", "opened individual support override", "", "s")),
             style: { ...buttonBase, width: "100%", minHeight: 44, marginTop: 4, borderColor: "#78716c", color: "#44403c", opacity: attentionReleasing || attentionSending || attentionSendingUid ? 0.65 : 1 }
           },
           attentionReleasing ? t("common.releasing") || "Releasing..." : (t("live_lesson.release_opened_supports") || "Release opened supports") + " (" + acknowledgedResourceOverrideUids.length + ")"
         ),
-        attentionReleaseStatus && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", style: { margin: "0.3rem 0 0", color: "#57534e", fontSize: "0.59rem" } }, attentionReleaseStatus)
+        attentionReleaseStatus && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", style: { margin: "0.3rem 0 0", color: "#57534e", fontSize: "0.75rem" } }, attentionReleaseStatus)
       ),
-      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.4rem 0 0", color: "#78716c", fontSize: "0.57rem", lineHeight: 1.3 } }, t("live_lesson.attention_privacy") || "Uses status metadata only; no response content is copied into this queue.")
+      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.4rem 0 0", color: "#78716c", fontSize: "0.75rem", lineHeight: 1.3 } }, t("live_lesson.attention_privacy") || "Uses status metadata only; no response content is copied into this queue.")
     ),
     !preparationOnly && classDebrief.length > 0 && /* @__PURE__ */ React.createElement(
       "details",
@@ -2301,7 +2378,7 @@ function LiveLessonRunPanel(props) {
         style: { marginTop: 7, padding: "0.5rem", border: "1px solid #a5b4fc", borderRadius: 9, background: "#f5f3ff" }
       },
       /* @__PURE__ */ React.createElement("summary", { "data-help-key": "live_lesson_class_debrief", style: { minHeight: 44, display: "flex", alignItems: "center", color: "#4338ca", cursor: "pointer", fontSize: "0.7rem", fontWeight: 900 } }, t("live_lesson.class_debrief") || "Class debrief", " (", classDebrief.length, ")"),
-      /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 0.4rem", color: "#5b21b6", fontSize: "0.58rem", lineHeight: 1.35 } }, t("live_lesson.class_debrief_hint") || "Derived from participation, moderation, and revision statuses. It does not infer correctness or misconceptions."),
+      /* @__PURE__ */ React.createElement("p", { style: { margin: "0 0 0.4rem", color: "#5b21b6", fontSize: "0.75rem", lineHeight: 1.35 } }, t("live_lesson.class_debrief_hint") || "Derived from participation, moderation, and revision statuses. It does not infer correctness or misconceptions."),
       (canDownloadDebriefHtml || canCopyDebriefText) && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 6 } }, canDownloadDebriefHtml && /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -2309,7 +2386,7 @@ function LiveLessonRunPanel(props) {
           "data-live-debrief-download-html": "true",
           onClick: downloadClassDebriefHtml,
           "aria-label": t("live_lesson.save_debrief_html_aria") || "Save privacy-safe class debrief HTML",
-          style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: "#a5b4fc", background: "white", color: "#3730a3", fontSize: "0.58rem" }
+          style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: "#a5b4fc", background: "white", color: "#3730a3", fontSize: "0.75rem" }
         },
         t("live_lesson.save_debrief_html") || "\u{1F4C4} Save Debrief HTML"
       ), canCopyDebriefText && /* @__PURE__ */ React.createElement(
@@ -2319,7 +2396,7 @@ function LiveLessonRunPanel(props) {
           "data-live-debrief-copy": "true",
           onClick: copyClassDebriefText,
           "aria-label": t("live_lesson.copy_debrief_aria") || "Copy privacy-safe class debrief summary",
-          style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: "#a5b4fc", background: "white", color: "#3730a3", fontSize: "0.58rem" }
+          style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: "#a5b4fc", background: "white", color: "#3730a3", fontSize: "0.75rem" }
         },
         t("live_lesson.copy_debrief") || "\u{1F4CB} Copy Debrief"
       )),
@@ -2332,20 +2409,20 @@ function LiveLessonRunPanel(props) {
         const currentTargetCount = finding.uids.filter((uid) => Object.prototype.hasOwnProperty.call(roster, uid)).length;
         const activityItem = activityTimeline.find((item) => item.activityId === finding.activityId) || { ...finding, kind: finding.activityKind };
         const canSend = currentTargetCount > 0 && !!focusItem && (typeof onSendToStudents === "function" || typeof onSendToStudent === "function");
-        return /* @__PURE__ */ React.createElement("article", { key: finding.id, "data-live-debrief-kind": finding.kind, style: { border: "1px solid " + tone.border, borderRadius: 8, background: tone.background, padding: "0.42rem" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } }, /* @__PURE__ */ React.createElement("strong", { style: { color: tone.text, fontSize: "0.64rem" } }, finding.label), /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "auto", color: tone.text, fontSize: "0.56rem", fontWeight: 900 } }, liveActivityKindLabel(finding.activityKind))), /* @__PURE__ */ React.createElement("p", { style: { margin: "0.2rem 0 0", color: tone.text, fontSize: "0.58rem", lineHeight: 1.35 } }, finding.detail), (canSend || finding.canOpenActivity && typeof onOpenActivity === "function") && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4, marginTop: 5 } }, finding.canOpenActivity && typeof onOpenActivity === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => onOpenActivity(activityItem), "aria-label": _alloW2T("live_lesson.ui.open", "Open") + " " + liveActivityKindLabel(finding.activityKind) + (" " + _alloW2T("live_lesson.ui.review_from_class_debrief", "review from class debrief")), style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, color: tone.text, fontSize: "0.57rem" } }, t("live_lesson.open_review") || "Open review"), canSend && /* @__PURE__ */ React.createElement(
+        return /* @__PURE__ */ React.createElement("article", { key: finding.id, "data-live-debrief-kind": finding.kind, style: { border: "1px solid " + tone.border, borderRadius: 8, background: tone.background, padding: "0.42rem" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } }, /* @__PURE__ */ React.createElement("strong", { style: { color: tone.text, fontSize: "0.75rem" } }, finding.label), /* @__PURE__ */ React.createElement("span", { style: { marginInlineStart: "auto", color: tone.text, fontSize: "0.75rem", fontWeight: 900 } }, liveActivityKindLabel(finding.activityKind))), /* @__PURE__ */ React.createElement("p", { style: { margin: "0.2rem 0 0", color: tone.text, fontSize: "0.75rem", lineHeight: 1.35 } }, finding.detail), (canSend || finding.canOpenActivity && typeof onOpenActivity === "function") && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4, marginTop: 5 } }, finding.canOpenActivity && typeof onOpenActivity === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => onOpenActivity(activityItem), "aria-label": _alloW2T("live_lesson.ui.open", "Open") + " " + liveActivityKindLabel(finding.activityKind) + (" " + _alloW2T("live_lesson.ui.review_from_class_debrief", "review from class debrief")), style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, color: tone.text, fontSize: "0.75rem" } }, t("live_lesson.open_review") || "Open review"), canSend && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
             disabled: anySendBusy,
             onClick: () => sendDebriefFinding(finding),
-            "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + attentionResourceTitle + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + currentTargetCount + (" " + _alloW2T("live_lesson.ui.debrief_student", "debrief student")) + (currentTargetCount === 1 ? "" : "s"),
-            style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, background: "white", color: tone.text, fontSize: "0.57rem", opacity: anySendBusy ? 0.65 : 1 }
+            "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + attentionResourceTitle + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + currentTargetCount + (" " + _alloW2Plural(currentTargetCount, "live_lesson.ui.debrief_student", "debrief student", "", "s")),
+            style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, background: "white", color: tone.text, fontSize: "0.75rem", opacity: anySendBusy ? 0.65 : 1 }
           },
           debriefSendingId === finding.id ? t("common.sending") || "Sending..." : (t("live_lesson.send_follow_up") || "Send selected follow-up") + " (" + currentTargetCount + ")"
         )));
       })),
-      debriefSendStatus && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", style: { margin: "0.4rem 0 0", color: "#5b21b6", fontSize: "0.6rem" } }, debriefSendStatus),
-      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.4rem 0 0", color: "#6d28d9", fontSize: "0.55rem", lineHeight: 1.3 } }, t("live_lesson.class_debrief_privacy") || "Teacher-memory status only; no prompts, answers, feedback text, drawings, scores, or student labels are copied into this debrief.")
+      debriefSendStatus && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", style: { margin: "0.4rem 0 0", color: "#5b21b6", fontSize: "0.75rem" } }, debriefSendStatus),
+      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.4rem 0 0", color: "#6d28d9", fontSize: "0.75rem", lineHeight: 1.3 } }, t("live_lesson.class_debrief_privacy") || "Teacher-memory status only; no prompts, answers, feedback text, drawings, scores, or student labels are copied into this debrief.")
     ),
     !preparationOnly && activityTimeline.length > 0 && /* @__PURE__ */ React.createElement(
       "details",
@@ -2353,18 +2430,18 @@ function LiveLessonRunPanel(props) {
         "aria-label": t("live_lesson.activity_timeline") || "Activity timeline",
         style: { marginTop: 7, padding: "0.45rem 0.5rem", border: "1px solid #cbd5e1", borderRadius: 9, background: "#f8fafc" }
       },
-      /* @__PURE__ */ React.createElement("summary", { style: { minHeight: 44, display: "flex", alignItems: "center", color: "#334155", cursor: "pointer", fontSize: "0.68rem", fontWeight: 900 } }, t("live_lesson.recent_activity") || "Recent activity", " (", activityTimeline.length, ")"),
+      /* @__PURE__ */ React.createElement("summary", { style: { minHeight: 44, display: "flex", alignItems: "center", color: "#334155", cursor: "pointer", fontSize: "0.75rem", fontWeight: 900 } }, t("live_lesson.recent_activity") || "Recent activity", " (", activityTimeline.length, ")"),
       /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 4, marginTop: 5 } }, activityTimeline.map((item) => {
         const duration = formatLiveActivityDuration(
           item.durationMs || (item.startedAt && item.updatedAt ? item.updatedAt - item.startedAt : 0)
         );
-        return /* @__PURE__ */ React.createElement("div", { key: item.activityId, style: { display: "flex", alignItems: "center", gap: 5, padding: "0.3rem 0.38rem", background: "white", border: "1px solid #e2e8f0", borderRadius: 7, fontSize: "0.61rem" } }, /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0, flex: 1, color: "#0f172a", fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, liveActivityKindLabel(item.kind)), /* @__PURE__ */ React.createElement("span", { style: { color: "#475569", whiteSpace: "nowrap" } }, item.counts.submitted, "/", item.counts.invited, item.counts.votesCast > 0 ? ` / ${item.counts.votesCast} ${t("live_lesson.votes") || "votes"}` : "", duration ? ` \xB7 ${duration}` : ""), /* @__PURE__ */ React.createElement("span", { style: { color: "#475569", fontWeight: 800, whiteSpace: "nowrap" } }, liveActivityPhaseLabel(item.phase)), typeof onOpenActivity === "function" && item.phase !== "closed" && item.phase !== "revealed" && /* @__PURE__ */ React.createElement(
+        return /* @__PURE__ */ React.createElement("div", { key: item.activityId, style: { display: "flex", alignItems: "center", gap: 5, padding: "0.3rem 0.38rem", background: "white", border: "1px solid #e2e8f0", borderRadius: 7, fontSize: "0.75rem" } }, /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0, flex: 1, color: "#0f172a", fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, liveActivityKindLabel(item.kind)), /* @__PURE__ */ React.createElement("span", { style: { color: "#475569", whiteSpace: "nowrap" } }, item.counts.submitted, "/", item.counts.invited, item.counts.votesCast > 0 ? ` / ${item.counts.votesCast} ${t("live_lesson.votes") || "votes"}` : "", duration ? ` \xB7 ${duration}` : ""), /* @__PURE__ */ React.createElement("span", { style: { color: "#475569", fontWeight: 800, whiteSpace: "nowrap" } }, liveActivityPhaseLabel(item.phase)), typeof onOpenActivity === "function" && item.phase !== "closed" && item.phase !== "revealed" && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
             onClick: () => onOpenActivity(item),
             "aria-label": _alloW2T("live_lesson.ui.open_dashboard", "Open {v1} dashboard", { v1: liveActivityKindLabel(item.kind) }),
-            style: { minHeight: 44, minWidth: 44, border: "1px solid #94a3b8", borderRadius: 5, background: "#f8fafc", color: "#334155", padding: "0.25rem 0.5rem", fontSize: "0.56rem", fontWeight: 900, cursor: "pointer" }
+            style: { minHeight: 44, minWidth: 44, border: "1px solid #94a3b8", borderRadius: 5, background: "#f8fafc", color: "#334155", padding: "0.25rem 0.5rem", fontSize: "0.75rem", fontWeight: 900, cursor: "pointer" }
           },
           t("common.open") || "Open"
         ));
@@ -2407,7 +2484,7 @@ function LiveLessonRunPanel(props) {
           }
         },
         getTitle(focusItem)
-      ), /* @__PURE__ */ React.createElement("div", { style: { color: "#475569", fontSize: "0.62rem" } }, focusIsCurrent ? `${t("live_lesson.current_step") || "Current step"} ${currentIndex + 1}` : `${t("live_lesson.selected_step") || "Selected step"} ${focusIndex + 1}`), (hasPresenterCue || hasPreparedCheckpoint) && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4, marginTop: 3 } }, hasPresenterCue && /* @__PURE__ */ React.createElement("span", { style: { borderRadius: 999, padding: "0.08rem 0.36rem", background: "#f5f3ff", border: "1px solid #c4b5fd", color: "#5b21b6", fontSize: "0.56rem", fontWeight: 800 } }, t("live_lesson.cue_ready_badge") || "Cue ready"), hasPreparedCheckpoint && /* @__PURE__ */ React.createElement("span", { style: { borderRadius: 999, padding: "0.08rem 0.36rem", background: preparedCheckpointLaunchBlocked ? "#fef2f2" : "#ecfeff", border: "1px solid " + (preparedCheckpointLaunchBlocked ? "#fca5a5" : "#67e8f9"), color: preparedCheckpointLaunchBlocked ? "#991b1b" : "#155e75", fontSize: "0.56rem", fontWeight: 800 } }, preparedCheckpointLaunchBlocked ? t("common.needs_attention") || "Needs attention" : `${currentCheckpointLabel || "Checkpoint"} ${t("common.ready") || "ready"}`)))
+      ), /* @__PURE__ */ React.createElement("div", { style: { color: "#475569", fontSize: "0.75rem" } }, focusIsCurrent ? `${t("live_lesson.current_step") || "Current step"} ${currentIndex + 1}` : `${t("live_lesson.selected_step") || "Selected step"} ${focusIndex + 1}`), (hasPresenterCue || hasPreparedCheckpoint) && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4, marginTop: 3 } }, hasPresenterCue && /* @__PURE__ */ React.createElement("span", { style: { borderRadius: 999, padding: "0.08rem 0.36rem", background: "#f5f3ff", border: "1px solid #c4b5fd", color: "#5b21b6", fontSize: "0.75rem", fontWeight: 800 } }, t("live_lesson.cue_ready_badge") || "Cue ready"), hasPreparedCheckpoint && /* @__PURE__ */ React.createElement("span", { style: { borderRadius: 999, padding: "0.08rem 0.36rem", background: preparedCheckpointLaunchBlocked ? "#fef2f2" : "#ecfeff", border: "1px solid " + (preparedCheckpointLaunchBlocked ? "#fca5a5" : "#67e8f9"), color: preparedCheckpointLaunchBlocked ? "#991b1b" : "#155e75", fontSize: "0.75rem", fontWeight: 800 } }, preparedCheckpointLaunchBlocked ? t("common.needs_attention") || "Needs attention" : `${currentCheckpointLabel || "Checkpoint"} ${t("common.ready") || "ready"}`)))
     ), nextItem && /* @__PURE__ */ React.createElement(
       "aside",
       {
@@ -2426,11 +2503,11 @@ function LiveLessonRunPanel(props) {
           background: "#f0f9ff"
         }
       },
-      /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { color: "#075985", fontSize: "0.57rem", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.04em" } }, t("live_lesson.up_next") || "Up next"), /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { color: "#075985", fontSize: "0.75rem", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.04em" } }, t("live_lesson.up_next") || "Up next"), /* @__PURE__ */ React.createElement(
         "div",
         {
           title: nextItemTitle,
-          style: { color: "#0f172a", fontSize: "0.66rem", fontWeight: 850, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }
+          style: { color: "#0f172a", fontSize: "0.75rem", fontWeight: 850, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }
         },
         nextIndex + 1,
         ". ",
@@ -2440,7 +2517,7 @@ function LiveLessonRunPanel(props) {
         {
           role: "group",
           "aria-label": t("live_lesson.next_step_preparation") || "Next step preparation",
-          style: { display: "flex", flexWrap: "wrap", gap: 4, marginTop: 3, color: "#0369a1", fontSize: "0.55rem", fontWeight: 800 }
+          style: { display: "flex", flexWrap: "wrap", gap: 4, marginTop: 3, color: "#0369a1", fontSize: "0.75rem", fontWeight: 800 }
         },
         nextHasPresenterCue && /* @__PURE__ */ React.createElement("span", null, t("live_lesson.presenter_cue_ready") || "Presenter cue ready"),
         nextCheckpointLabel && /* @__PURE__ */ React.createElement("span", null, nextCheckpointLabel, " ", t("common.ready") || "ready"),
@@ -2452,7 +2529,7 @@ function LiveLessonRunPanel(props) {
           type: "button",
           onClick: () => selectAt(nextIndex),
           "aria-label": (t("live_lesson.review_next_step") || "Review next step") + ": " + nextItemTitle,
-          style: { ...buttonBase, minHeight: 44, minWidth: 44, padding: "0.25rem 0.42rem", borderColor: "#7dd3fc", color: "#075985", fontSize: "0.59rem" }
+          style: { ...buttonBase, minHeight: 44, minWidth: 44, padding: "0.25rem 0.42rem", borderColor: "#7dd3fc", color: "#075985", fontSize: "0.75rem" }
         },
         t("common.review") || "Review"
       )
@@ -2468,13 +2545,13 @@ function LiveLessonRunPanel(props) {
           background: "#f5f3ff"
         }
       },
-      /* @__PURE__ */ React.createElement("summary", { "data-help-key": "live_lesson_presenter_cues", style: { minHeight: 44, display: "flex", alignItems: "center", color: "#5b21b6", cursor: "pointer", fontSize: "0.68rem", fontWeight: 900 } }, t("live_lesson.presenter_cues") || "Private presenter cues", hasPresenterCue ? " \xB7 " + (t("common.ready") || "ready") : ""),
-      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.35rem 0", color: "#6d28d9", fontSize: "0.59rem", lineHeight: 1.35 } }, t("live_lesson.presenter_cues_privacy") || "Teacher-only on this browser. These cues are not added to the resource or sent to students."),
+      /* @__PURE__ */ React.createElement("summary", { "data-help-key": "live_lesson_presenter_cues", style: { minHeight: 44, display: "flex", alignItems: "center", color: "#5b21b6", cursor: "pointer", fontSize: "0.75rem", fontWeight: 900 } }, t("live_lesson.presenter_cues") || "Private presenter cues", hasPresenterCue ? " \xB7 " + (t("common.ready") || "ready") : ""),
+      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.35rem 0", color: "#6d28d9", fontSize: "0.75rem", lineHeight: 1.35 } }, t("live_lesson.presenter_cues_privacy") || "Teacher-only on this browser. These cues are not added to the resource or sent to students."),
       [
         ["sayAsk", t("live_lesson.presenter_say_ask") || "Say / ask", t("live_lesson.presenter_say_ask_placeholder") || "Opening question, explanation, or discussion prompt\u2026"],
         ["lookFor", t("live_lesson.presenter_look_for") || "Look / listen for", t("live_lesson.presenter_look_for_placeholder") || "Evidence of understanding, likely misconception, or access need\u2026"],
         ["nextMove", t("live_lesson.presenter_next_move") || "Next move", t("live_lesson.presenter_next_move_placeholder") || "Transition, checkpoint, or differentiated follow-up\u2026"]
-      ].map(([field, label, placeholder]) => /* @__PURE__ */ React.createElement("label", { key: field, style: { display: "block", marginTop: 5, color: "#4c1d95", fontSize: "0.61rem", fontWeight: 800 } }, label, /* @__PURE__ */ React.createElement(
+      ].map(([field, label, placeholder]) => /* @__PURE__ */ React.createElement("label", { key: field, style: { display: "block", marginTop: 5, color: "#4c1d95", fontSize: "0.75rem", fontWeight: 800 } }, label, /* @__PURE__ */ React.createElement(
         "textarea",
         {
           value: presenterCue[field],
@@ -2495,12 +2572,12 @@ function LiveLessonRunPanel(props) {
             color: "#0f172a",
             padding: "0.35rem",
             fontFamily: "inherit",
-            fontSize: "0.64rem",
+            fontSize: "0.75rem",
             lineHeight: 1.35
           }
         }
       ))),
-      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginTop: 5 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#7c3aed", fontSize: "0.56rem" } }, t("live_lesson.presenter_cues_session_only") || "Saved locally on this browser."), /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginTop: 5 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#7c3aed", fontSize: "0.75rem" } }, t("live_lesson.presenter_cues_session_only") || "Saved locally on this browser."), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -2513,7 +2590,7 @@ function LiveLessonRunPanel(props) {
             background: "transparent",
             color: hasPresenterCue ? "#6d28d9" : "#64748b",
             padding: "0.25rem 0.5rem",
-            fontSize: "0.58rem",
+            fontSize: "0.75rem",
             fontWeight: 900,
             cursor: hasPresenterCue ? "pointer" : "not-allowed"
           }
@@ -2532,9 +2609,9 @@ function LiveLessonRunPanel(props) {
           background: "#ecfeff"
         }
       },
-      /* @__PURE__ */ React.createElement("summary", { "data-help-key": "live_lesson_prepared_checkpoint", style: { minHeight: 44, display: "flex", alignItems: "center", color: "#155e75", cursor: "pointer", fontSize: "0.68rem", fontWeight: 900 } }, t("live_lesson.prepared_checkpoint") || "Prepared checkpoint", preparedCheckpointLaunchBlocked ? " - " + (t("common.needs_attention") || "needs attention") : hasPreparedCheckpoint ? " - " + (t("common.ready") || "ready") : ""),
-      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.35rem 0", color: "#0e7490", fontSize: "0.59rem", lineHeight: 1.35 } }, t("live_lesson.prepared_checkpoint_hint") || "Attach an optional interaction to this step. It reuses the existing Live Polling, Sketch Response, or quiz owner and stays private until you launch it."),
-      /* @__PURE__ */ React.createElement("label", { style: { display: "block", color: "#155e75", fontSize: "0.61rem", fontWeight: 800 } }, t("live_lesson.checkpoint_type") || "Checkpoint type", /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("summary", { "data-help-key": "live_lesson_prepared_checkpoint", style: { minHeight: 44, display: "flex", alignItems: "center", color: "#155e75", cursor: "pointer", fontSize: "0.75rem", fontWeight: 900 } }, t("live_lesson.prepared_checkpoint") || "Prepared checkpoint", preparedCheckpointLaunchBlocked ? " - " + (t("common.needs_attention") || "needs attention") : hasPreparedCheckpoint ? " - " + (t("common.ready") || "ready") : ""),
+      /* @__PURE__ */ React.createElement("p", { style: { margin: "0.35rem 0", color: "#0e7490", fontSize: "0.75rem", lineHeight: 1.35 } }, t("live_lesson.prepared_checkpoint_hint") || "Attach an optional interaction to this step. It reuses the existing Live Polling, Sketch Response, or quiz owner and stays private until you launch it."),
+      /* @__PURE__ */ React.createElement("label", { style: { display: "block", color: "#155e75", fontSize: "0.75rem", fontWeight: 800 } }, t("live_lesson.checkpoint_type") || "Checkpoint type", /* @__PURE__ */ React.createElement(
         "select",
         {
           value: preparedCheckpoint.kind,
@@ -2544,7 +2621,7 @@ function LiveLessonRunPanel(props) {
             updatePreparedCheckpoint(kind ? { kind } : { kind: "", prompt: "", criteria: "" });
           },
           "aria-label": (t("live_lesson.checkpoint_type") || "Checkpoint type") + (" " + _alloW2T("live_lesson.ui.for", "for") + " ") + getTitle(focusItem),
-          style: { display: "block", width: "100%", minHeight: 44, marginTop: 2, border: "1px solid #67e8f9", borderRadius: 6, background: "white", color: "#0f172a", padding: "0.3rem", fontFamily: "inherit", fontSize: "0.64rem" }
+          style: { display: "block", width: "100%", minHeight: 44, marginTop: 2, border: "1px solid #67e8f9", borderRadius: 6, background: "white", color: "#0f172a", padding: "0.3rem", fontFamily: "inherit", fontSize: "0.75rem" }
         },
         /* @__PURE__ */ React.createElement("option", { value: "" }, t("live_lesson.no_checkpoint") || "No checkpoint"),
         /* @__PURE__ */ React.createElement("option", { value: "quick_check" }, t("live_dock.quick_check") || "Quick check"),
@@ -2554,7 +2631,7 @@ function LiveLessonRunPanel(props) {
         /* @__PURE__ */ React.createElement("option", { value: "sketch_response" }, t("live_dock.sketch_response") || "Sketch Response"),
         preparedCheckpointLaunchBlocked ? /* @__PURE__ */ React.createElement("option", { value: "live_quiz", disabled: true }, t("live_lesson.live_quiz_requires_quiz") || "Live quiz - requires a quiz resource") : focusItem && focusItem.type === "quiz" ? /* @__PURE__ */ React.createElement("option", { value: "live_quiz" }, t("quiz.launch_live_btn") || "Live quiz") : null
       )),
-      hasPreparedCheckpoint && /* @__PURE__ */ React.createElement(React.Fragment, null, preparedCheckpoint.kind !== "live_quiz" && /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: 5, color: "#155e75", fontSize: "0.61rem", fontWeight: 800 } }, t("common.prompt") || "Prompt", /* @__PURE__ */ React.createElement(
+      hasPreparedCheckpoint && /* @__PURE__ */ React.createElement(React.Fragment, null, preparedCheckpoint.kind !== "live_quiz" && /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: 5, color: "#155e75", fontSize: "0.75rem", fontWeight: 800 } }, t("common.prompt") || "Prompt", /* @__PURE__ */ React.createElement(
         "textarea",
         {
           value: preparedCheckpoint.prompt,
@@ -2564,9 +2641,9 @@ function LiveLessonRunPanel(props) {
           onChange: (event) => updatePreparedCheckpoint({ prompt: event.target.value }),
           placeholder: preparedCheckpointPromptPlaceholder,
           "aria-label": (t("common.prompt") || "Prompt") + (" " + _alloW2T("live_lesson.ui.for_prepared_checkpoint_on", "for prepared checkpoint on") + " ") + getTitle(focusItem),
-          style: { display: "block", width: "100%", marginTop: 2, resize: "vertical", border: "1px solid #67e8f9", borderRadius: 6, background: "white", color: "#0f172a", padding: "0.35rem", fontFamily: "inherit", fontSize: "0.64rem", lineHeight: 1.35 }
+          style: { display: "block", width: "100%", marginTop: 2, resize: "vertical", border: "1px solid #67e8f9", borderRadius: 6, background: "white", color: "#0f172a", padding: "0.35rem", fontFamily: "inherit", fontSize: "0.75rem", lineHeight: 1.35 }
         }
-      )), (preparedCheckpoint.kind === "feedback_response" || preparedCheckpoint.kind === "sketch_response") && /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: 5, color: "#155e75", fontSize: "0.61rem", fontWeight: 800 } }, preparedCheckpoint.kind === "sketch_response" ? t("live_lesson.success_criterion") || "Success criterion" : t("live_lesson.feedback_criteria") || "Feedback criteria", /* @__PURE__ */ React.createElement(
+      )), (preparedCheckpoint.kind === "feedback_response" || preparedCheckpoint.kind === "sketch_response") && /* @__PURE__ */ React.createElement("label", { style: { display: "block", marginTop: 5, color: "#155e75", fontSize: "0.75rem", fontWeight: 800 } }, preparedCheckpoint.kind === "sketch_response" ? t("live_lesson.success_criterion") || "Success criterion" : t("live_lesson.feedback_criteria") || "Feedback criteria", /* @__PURE__ */ React.createElement(
         "textarea",
         {
           value: preparedCheckpoint.criteria,
@@ -2576,24 +2653,24 @@ function LiveLessonRunPanel(props) {
           onChange: (event) => updatePreparedCheckpoint({ criteria: event.target.value }),
           placeholder: preparedCheckpoint.kind === "sketch_response" ? _alloW2T("live_lesson.ui.what_should_the_sketch_show_clearly", "What should the sketch show clearly?") : _alloW2T("live_lesson.ui.what_should_the_response_demonstrate", "What should the response demonstrate?"),
           "aria-label": (preparedCheckpoint.kind === "sketch_response" ? t("live_lesson.success_criterion") || "Success criterion" : t("live_lesson.feedback_criteria") || "Feedback criteria") + (" " + _alloW2T("live_lesson.ui.for", "for") + " ") + getTitle(focusItem),
-          style: { display: "block", width: "100%", marginTop: 2, resize: "vertical", border: "1px solid #67e8f9", borderRadius: 6, background: "white", color: "#0f172a", padding: "0.35rem", fontFamily: "inherit", fontSize: "0.64rem", lineHeight: 1.35 }
+          style: { display: "block", width: "100%", marginTop: 2, resize: "vertical", border: "1px solid #67e8f9", borderRadius: 6, background: "white", color: "#0f172a", padding: "0.35rem", fontFamily: "inherit", fontSize: "0.75rem", lineHeight: 1.35 }
         }
-      )), /* @__PURE__ */ React.createElement("p", { style: { margin: "0.35rem 0 0", color: "#0e7490", fontSize: "0.56rem", lineHeight: 1.35 } }, preparedCheckpoint.kind === "feedback_response" ? t("live_lesson.prepared_feedback_audience_hint") || "In a live session, this can use the selected class, group, or student audience. Follow-up resources still use the existing targeted send controls." : preparedCheckpoint.kind === "sketch_response" ? t("live_lesson.prepared_sketch_hint") || "Opens the existing private Sketch Response composer with this prompt and criterion. The selected class, group, or student is preselected." : preparedCheckpoint.kind === "live_quiz" ? t("live_lesson.prepared_quiz_hint") || "Restores this quiz and launches its existing live runner. Questions are not copied into the prepared checkpoint." : t("live_lesson.prepared_class_hint") || "Quick checks, word clouds, and open responses use the selected class, group, or student when launched. Activity Pulse can identify who needs a targeted follow-up resource."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginTop: 5 } }, /* @__PURE__ */ React.createElement(
+      )), /* @__PURE__ */ React.createElement("p", { style: { margin: "0.35rem 0 0", color: "#0e7490", fontSize: "0.75rem", lineHeight: 1.35 } }, preparedCheckpoint.kind === "feedback_response" ? t("live_lesson.prepared_feedback_audience_hint") || "In a live session, this can use the selected class, group, or student audience. Follow-up resources still use the existing targeted send controls." : preparedCheckpoint.kind === "sketch_response" ? t("live_lesson.prepared_sketch_hint") || "Opens the existing private Sketch Response composer with this prompt and criterion. The selected class, group, or student is preselected." : preparedCheckpoint.kind === "live_quiz" ? t("live_lesson.prepared_quiz_hint") || "Restores this quiz and launches its existing live runner. Questions are not copied into the prepared checkpoint." : t("live_lesson.prepared_class_hint") || "Quick checks, word clouds, and open responses use the selected class, group, or student when launched. Activity Pulse can identify who needs a targeted follow-up resource."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginTop: 5 } }, /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           onClick: clearPreparedCheckpoint,
           disabled: typeof onChangePresenterCue !== "function",
-          style: { minHeight: 44, minWidth: 44, border: "none", background: "transparent", color: "#0e7490", padding: "0.25rem 0.5rem", fontSize: "0.58rem", fontWeight: 900, cursor: "pointer" }
+          style: { minHeight: 44, minWidth: 44, border: "none", background: "transparent", color: "#0e7490", padding: "0.25rem 0.5rem", fontSize: "0.75rem", fontWeight: 900, cursor: "pointer" }
         },
         t("live_lesson.remove_checkpoint") || "Remove"
-      ), preparationOnly ? /* @__PURE__ */ React.createElement("span", { role: "status", style: { color: "#155e75", fontSize: "0.58rem", fontWeight: 800 } }, t("live_lesson.saved_for_session") || "Saved for live session") : /* @__PURE__ */ React.createElement(
+      ), preparationOnly ? /* @__PURE__ */ React.createElement("span", { role: "status", style: { color: "#155e75", fontSize: "0.75rem", fontWeight: 800 } }, t("live_lesson.saved_for_session") || "Saved for live session") : /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           onClick: launchPreparedCheckpoint,
           disabled: preparedCheckpointLaunchBlocked || typeof onLaunchPreparedInteraction !== "function",
-          style: { ...preparedCheckpointLaunchBlocked ? disabledButton : buttonBase, minHeight: 44, borderColor: preparedCheckpointLaunchBlocked ? "#cbd5e1" : "#0e7490", background: preparedCheckpointLaunchBlocked ? "#f8fafc" : "#0e7490", color: preparedCheckpointLaunchBlocked ? "#64748b" : "white", padding: "0.28rem 0.5rem", fontSize: "0.62rem" }
+          style: { ...preparedCheckpointLaunchBlocked ? disabledButton : buttonBase, minHeight: 44, borderColor: preparedCheckpointLaunchBlocked ? "#cbd5e1" : "#0e7490", background: preparedCheckpointLaunchBlocked ? "#f8fafc" : "#0e7490", color: preparedCheckpointLaunchBlocked ? "#64748b" : "white", padding: "0.28rem 0.5rem", fontSize: "0.75rem" }
         },
         preparedCheckpointLaunchBlocked ? t("live_lesson.choose_quiz_resource") || "Choose a quiz resource to launch" : t("live_lesson.review_launch_checkpoint") || "Review and launch"
       )))
@@ -2623,6 +2700,7 @@ function LiveLessonRunPanel(props) {
       "input",
       {
         type: "search",
+        "data-live-lesson-step-filter": "true",
         value: stepFilter,
         "aria-label": t("live_lesson.filter_steps_aria") || "Filter lesson steps",
         placeholder: t("live_lesson.filter_steps_ph") || "Filter steps\u2026",
@@ -2632,7 +2710,19 @@ function LiveLessonRunPanel(props) {
           if (event.key === "Escape" && stepFilter) {
             event.preventDefault();
             event.stopPropagation();
+            if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === "function") event.nativeEvent.stopPropagation();
             setStepFilter("");
+          } else if (event.key === "ArrowDown") {
+            const panel = event.currentTarget.closest("[data-live-lesson-run]");
+            const selectEl = panel && panel.querySelector('select[data-help-key="live_lesson_step_controls"]:not([disabled])');
+            if (selectEl && typeof selectEl.focus === "function") {
+              event.preventDefault();
+              event.stopPropagation();
+              try {
+                selectEl.focus();
+              } catch (_) {
+              }
+            }
           }
         },
         style: {
@@ -2645,15 +2735,23 @@ function LiveLessonRunPanel(props) {
           color: "#0f172a",
           padding: "0.3rem 0.45rem",
           fontFamily: "inherit",
-          fontSize: "0.66rem"
+          fontSize: "0.75rem"
         }
       }
     ), normalizedStepFilter && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
-        onClick: () => setStepFilter(""),
-        style: { ...buttonBase, padding: "0.25rem 0.45rem", fontSize: "0.62rem" }
+        "data-live-lesson-step-filter-clear": "true",
+        onClick: (event) => {
+          const input = event.currentTarget.previousElementSibling;
+          setStepFilter("");
+          try {
+            input && typeof input.focus === "function" && input.focus();
+          } catch (_) {
+          }
+        },
+        style: { ...buttonBase, padding: "0.25rem 0.45rem", fontSize: "0.75rem" }
       },
       t("common.clear") || "Clear"
     )), /* @__PURE__ */ React.createElement(
@@ -2665,7 +2763,7 @@ function LiveLessonRunPanel(props) {
           gap: 6,
           marginTop: 6,
           color: "#334155",
-          fontSize: "0.66rem",
+          fontSize: "0.75rem",
           fontWeight: 700
         }
       },
@@ -2687,7 +2785,7 @@ function LiveLessonRunPanel(props) {
             color: "#0f172a",
             padding: "0.3rem",
             fontFamily: "inherit",
-            fontSize: "0.68rem"
+            fontSize: "0.75rem"
           }
         },
         filteredStepOptions.map(({ item, index }) => /* @__PURE__ */ React.createElement("option", { key: item.id, value: item.id }, index + 1, ". ", getTitle(item)))
@@ -2703,7 +2801,7 @@ function LiveLessonRunPanel(props) {
           background: "#dbeafe"
         }
       },
-      /* @__PURE__ */ React.createElement("label", { style: { color: "#1e3a8a", fontSize: "0.66rem", fontWeight: 800 } }, t("live_lesson.audience") || "Audience", /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("label", { style: { color: "#1e3a8a", fontSize: "0.75rem", fontWeight: 800 } }, t("live_lesson.audience") || "Audience", /* @__PURE__ */ React.createElement(
         "select",
         {
           "data-help-key": "live_lesson_audience_deliver",
@@ -2720,7 +2818,7 @@ function LiveLessonRunPanel(props) {
             color: "#0f172a",
             padding: "0.3rem",
             fontFamily: "inherit",
-            fontSize: "0.68rem"
+            fontSize: "0.75rem"
           }
         },
         audiences.filter((audience) => audience.kind === "class").map((audience) => /* @__PURE__ */ React.createElement("option", { key: audience.key, value: audience.key }, audience.label, " (", audience.memberCount, ")")),
@@ -2742,7 +2840,7 @@ function LiveLessonRunPanel(props) {
             border: "1px solid #93c5fd",
             background: "white",
             color: "#1e3a8a",
-            fontSize: "0.6rem",
+            fontSize: "0.75rem",
             fontWeight: 800
           }
         },
@@ -2775,7 +2873,7 @@ function LiveLessonRunPanel(props) {
             gap: 6,
             marginTop: 5,
             color: "#1e3a8a",
-            fontSize: "0.58rem",
+            fontSize: "0.75rem",
             fontWeight: 700
           }
         },
@@ -2819,7 +2917,7 @@ function LiveLessonRunPanel(props) {
         {
           role: "status",
           "aria-live": "polite",
-          style: { marginTop: 4, color: "#334155", fontSize: "0.62rem", lineHeight: 1.35 }
+          style: { marginTop: 4, color: "#334155", fontSize: "0.75rem", lineHeight: 1.35 }
         },
         delivery.total > 0 ? `${delivery.viewing} ${t("common.of") || "of"} ${delivery.total} ${t("live_lesson.viewing_step") || "last reported on this step"} (${deliveryPercent}%)` : t("live_lesson.no_connected_audience") || "No connected students in this audience yet."
       ),
@@ -2848,7 +2946,7 @@ function LiveLessonRunPanel(props) {
           }
         )
       )
-    ), /* @__PURE__ */ React.createElement("p", { style: { margin: "0.45rem 0 0", color: "#475569", fontSize: "0.62rem", lineHeight: 1.35 } }, selectedAudience && selectedAudience.kind !== "class" ? t("live_lesson.targeting_hint") || "Specific sends reuse the existing priority: individual overrides group, and group overrides class." : teacherPaced ? t("live_lesson.teacher_paced_hint") || "Teacher-led: presenting follows this step on student screens." : t("live_lesson.student_paced_hint") || "Student-paced: opening changes your view while students keep navigation control."))))
+    ), /* @__PURE__ */ React.createElement("p", { style: { margin: "0.45rem 0 0", color: "#475569", fontSize: "0.75rem", lineHeight: 1.35 } }, selectedAudience && selectedAudience.kind !== "class" ? t("live_lesson.targeting_hint") || "Specific sends reuse the existing priority: individual overrides group, and group overrides class." : teacherPaced ? t("live_lesson.teacher_paced_hint") || "Teacher-led: presenting follows this step on student screens." : t("live_lesson.student_paced_hint") || "Student-paced: opening changes your view while students keep navigation control."))))
   );
 }
 function LessonWalkthroughStageBar(props) {
@@ -2897,30 +2995,83 @@ function LessonWalkthroughStageBar(props) {
     t = (key) => key
   } = props || {};
   const [cueOpen, setCueOpen] = React.useState(false);
+  const barRef = React.useRef(null);
+  const cueOpenRef = React.useRef(cueOpen);
+  cueOpenRef.current = cueOpen;
+  const restoreCueToggleFocusRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!cueOpen && restoreCueToggleFocusRef.current) {
+      restoreCueToggleFocusRef.current = false;
+      try {
+        barRef.current?.querySelector('[data-walkthrough-cue-toggle="true"]')?.focus();
+      } catch (_) {
+      }
+    }
+  }, [cueOpen]);
   const step = steps[currentIndex] || null;
   const hasPrev = currentIndex > 0;
   const hasNext = currentIndex + 1 < steps.length;
   React.useEffect(() => {
     if (!step || typeof window === "undefined") return void 0;
     const onKeyDown = (event) => {
-      if (!event || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target;
       const tag = String(target && target.tagName || "").toLowerCase();
-      if (target && (target.isContentEditable || tag === "input" || tag === "textarea" || tag === "select")) return;
-      if (event.key === "ArrowRight" && hasNext) {
-        event.preventDefault();
-        onNext();
-      } else if (event.key === "ArrowLeft" && hasPrev) {
-        event.preventDefault();
-        onPrev();
-      } else if (event.key === "Escape") {
+      if (event.key === "Escape") {
+        try {
+          if (target && tag === "select" && typeof target.matches === "function" && target.matches(":open")) return;
+        } catch (_) {
+        }
+        if (cueOpenRef.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          restoreCueToggleFocusRef.current = true;
+          setCueOpen(false);
+          return;
+        }
+        if (target && (target.isContentEditable || tag === "input" || tag === "textarea" || tag === "select")) return;
         event.preventDefault();
         onExit();
+        return;
+      }
+      if (target && (target.isContentEditable || tag === "input" || tag === "textarea" || tag === "select")) return;
+      const isRtl = typeof document !== "undefined" && document.documentElement?.dir === "rtl" || barRef.current && typeof window.getComputedStyle === "function" && window.getComputedStyle(barRef.current).direction === "rtl";
+      const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+      const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+      if (event.key === nextKey && hasNext) {
+        event.preventDefault();
+        onNext();
+      } else if (event.key === prevKey && hasPrev) {
+        event.preventDefault();
+        onPrev();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [step, hasPrev, hasNext, onPrev, onNext, onExit]);
+  const handleQuickChipsKeyDown = (event) => {
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key;
+    if (key !== "ArrowRight" && key !== "ArrowLeft" && key !== "Home" && key !== "End") return;
+    const group = event.currentTarget;
+    if (!group) return;
+    const buttons = Array.from(group.querySelectorAll("button:not([disabled])")).filter((el) => !el.hidden && el.getAttribute("aria-hidden") !== "true");
+    if (buttons.length < 2) return;
+    const idx = buttons.indexOf(document.activeElement);
+    if (idx === -1) return;
+    const isRtl = typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(group).direction === "rtl" || typeof document !== "undefined" && document.documentElement?.dir === "rtl";
+    let nextIdx = idx;
+    if (key === "Home") nextIdx = 0;
+    else if (key === "End") nextIdx = buttons.length - 1;
+    else if (key === "ArrowRight") nextIdx = isRtl ? (idx - 1 + buttons.length) % buttons.length : (idx + 1) % buttons.length;
+    else if (key === "ArrowLeft") nextIdx = isRtl ? (idx + 1) % buttons.length : (idx - 1 + buttons.length) % buttons.length;
+    event.preventDefault();
+    event.stopPropagation();
+    try {
+      buttons[nextIdx].focus();
+    } catch (_) {
+    }
+  };
   if (!step) return null;
   const cue = normalizeLivePresenterCue(
     presenterCuesByResourceId && Object.prototype.hasOwnProperty.call(presenterCuesByResourceId, step.id) ? presenterCuesByResourceId[step.id] : null
@@ -2938,16 +3089,17 @@ function LessonWalkthroughStageBar(props) {
   return /* @__PURE__ */ React.createElement(
     "div",
     {
+      ref: barRef,
       "data-lesson-walkthrough-bar": "true",
       role: "region",
       "aria-label": _alloW2T("walkthrough.stage_aria", "Lesson Preview Walkthrough"),
       className: "no-print sticky top-0 z-30 mb-3 rounded-2xl border-2 border-indigo-400 bg-indigo-950 px-3.5 py-2.5 text-white shadow-lg"
     },
-    /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-indigo-700 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-indigo-100" }, _alloW2T("walkthrough.private_preview", "Private Preview"), " \xB7 ", currentIndex + 1, "/", steps.length), /* @__PURE__ */ React.createElement("span", { className: "truncate text-sm font-black text-white" }, title), step.studentSafe === false && /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-amber-950" }, _alloW2T("walkthrough.teacher_only", "Teacher only")), bgRunning && /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-indigo-700 px-2.5 py-0.5 text-xs font-black uppercase tracking-wider text-indigo-100" }, _alloW2T("walkthrough.private_preview", "Private Preview"), " \xB7 ", currentIndex + 1, "/", steps.length), /* @__PURE__ */ React.createElement("span", { className: "truncate text-sm font-black text-white" }, title), step.studentSafe === false && /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-amber-300 px-2 py-0.5 text-xs font-black text-amber-950" }, _alloW2T("walkthrough.teacher_only", "Teacher only")), bgRunning && /* @__PURE__ */ React.createElement(
       "span",
       {
         "data-walkthrough-bg-build": "true",
-        className: "inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 border border-sky-300/60 px-2.5 py-0.5 text-[11px] font-bold text-sky-100"
+        className: "inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 border border-sky-300/60 px-2.5 py-0.5 text-xs font-bold text-sky-100"
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u23F3"),
       _alloW2T("walkthrough.building_bg", "Building"),
@@ -2961,7 +3113,7 @@ function LessonWalkthroughStageBar(props) {
           type: "button",
           "data-walkthrough-stop-bg": "true",
           onClick: onStopBackgroundBuild,
-          className: "ml-1 rounded bg-sky-900 px-1.5 py-0.5 text-[10px] font-black text-white hover:bg-sky-800"
+          className: "ms-1 min-h-11 min-w-11 inline-flex items-center justify-center rounded bg-sky-900 px-2.5 py-1 text-xs font-black text-white hover:bg-sky-800"
         },
         _alloW2T("common.stop", "Stop")
       )
@@ -3097,17 +3249,17 @@ function LessonWalkthroughStageBar(props) {
       "div",
       {
         "data-walkthrough-voice-strip": "true",
-        className: "mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/50 bg-indigo-900/70 px-2.5 py-1.5 text-[11px]"
+        className: "mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/50 bg-indigo-900/70 px-2.5 py-1.5 text-xs"
       },
       /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 flex-1 flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 px-2 py-0.5 font-black text-emerald-200" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F399}\uFE0F"), vBadge), /* @__PURE__ */ React.createElement("span", { "aria-live": "polite", "data-voice-interim": String(voiceInterimText || "").trim() ? "true" : void 0, className: `min-w-0 truncate ${String(voiceInterimText || "").trim() ? "italic text-amber-200 font-semibold" : "text-indigo-100"}` }, String(voiceInterimText || "").trim() ? _alloW2T("walkthrough.voice_hearing", "Hearing: \u201C{text}\u201D", { text: String(voiceInterimText).trim() }) : lastVoiceNarration || _alloW2T("walkthrough.voice_hint", "Say read this, next step, play walkthrough, or exit preview."))),
-      /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1" }, voiceWhisperAvailable && typeof onToggleVoiceStandby === "function" && /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { "data-walkthrough-quick-chips": "true", role: "group", "aria-label": _alloW2T("walkthrough.voice_shortcuts_aria", "Voice quick commands"), onKeyDown: handleQuickChipsKeyDown, className: "flex flex-wrap items-center gap-1" }, voiceWhisperAvailable && typeof onToggleVoiceStandby === "function" && /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           "data-walkthrough-standby-toggle": "true",
           "aria-pressed": !!voiceStandbyActive,
           onClick: onToggleVoiceStandby,
-          className: `min-h-11 rounded-full border px-3 py-1.5 text-[11px] font-bold ${voiceStandbyActive ? "border-amber-300 bg-amber-400 text-amber-950" : "border-indigo-400 bg-indigo-950 text-indigo-100 hover:bg-indigo-800"}`
+          className: `min-h-11 rounded-full border px-3 py-1.5 text-xs font-bold ${voiceStandbyActive ? "border-amber-300 bg-amber-400 text-amber-950" : "border-indigo-400 bg-indigo-950 text-indigo-100 hover:bg-indigo-800"}`
         },
         voiceStandbyActive ? "Hey Allo On" : "Hey Allo"
       ), wtQuickHints.map((phrase) => /* @__PURE__ */ React.createElement(
@@ -3119,14 +3271,14 @@ function LessonWalkthroughStageBar(props) {
           onClick: () => {
             if (typeof onVoiceQuickCommand === "function") onVoiceQuickCommand(phrase);
           },
-          className: "min-h-11 rounded-full border border-indigo-400/60 bg-indigo-950/80 px-3 py-1.5 text-[11px] font-semibold text-indigo-100 hover:bg-indigo-800"
+          className: "min-h-11 rounded-full border border-indigo-400/60 bg-indigo-950/80 px-3 py-1.5 text-xs font-semibold text-indigo-100 hover:bg-indigo-800"
         },
         "\u201C",
         phrase,
         "\u201D"
       )))
     ),
-    cueOpen && isTeacher && typeof onChangePresenterCue === "function" && /* @__PURE__ */ React.createElement("div", { "data-walkthrough-cue-editor": "true", className: "mt-2.5 grid grid-cols-1 gap-2 rounded-xl bg-indigo-900/80 p-2.5 sm:grid-cols-2" }, /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-bold text-indigo-100" }, _alloW2T("live_lesson.cue_say_ask", "Private cue \u2014 Say / ask"), /* @__PURE__ */ React.createElement(
+    cueOpen && isTeacher && typeof onChangePresenterCue === "function" && /* @__PURE__ */ React.createElement("div", { "data-walkthrough-cue-editor": "true", className: "mt-2.5 grid grid-cols-1 gap-2 rounded-xl bg-indigo-900/80 p-2.5 sm:grid-cols-2" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-indigo-100" }, _alloW2T("live_lesson.cue_say_ask", "Private cue \u2014 Say / ask"), /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "text",
@@ -3135,7 +3287,7 @@ function LessonWalkthroughStageBar(props) {
         placeholder: _alloW2T("live_lesson.cue_say_ask_placeholder", "Opening question or transition prompt\u2026"),
         className: "mt-1 min-h-11 w-full rounded-lg border border-indigo-400 bg-white px-2.5 py-1.5 text-xs text-slate-900"
       }
-    )), /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-bold text-indigo-100" }, _alloW2T("live_lesson.cue_next_move", "Private cue \u2014 Next move"), /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-indigo-100" }, _alloW2T("live_lesson.cue_next_move", "Private cue \u2014 Next move"), /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "text",

@@ -13,7 +13,7 @@ describe('Multiplication Table tabs accessibility', () => {
   it('gives Practice, Visual, and Patterns tabs roving focus and keyboard navigation', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
     expect(source).toContain("role: 'tablist', 'aria-label': t('stem.multtable.multiplication_table_sections'");
-    expect(source).toContain('].map(function(tb, tabIndex)');
+    expect(source).toContain('.map(function(tb, tabIndex)');
     expect(source).toContain("id: 'multtable-tab-' + tb.id");
     expect(source).toContain("'aria-controls': 'multtable-panel-' + tb.id");
     expect(source).toContain('tabIndex: active ? 0 : -1');

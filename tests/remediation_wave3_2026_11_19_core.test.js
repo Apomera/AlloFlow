@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -121,7 +122,7 @@ describe('W3-C2: createTaggedPdf _buildOutlineStructElems PDF/UA-1 list, leaf & 
     const fn = new Function(
       'htmlDoc', '_outlineItems', 'TAG_TO_PDF_ROLE', 'PDFName', 'PDFString', 'PDFHexString', 'PDFNumber',
       'context', 'structRootRef', '_unifiableLeafRefs', 'idTreeEntries', 'warnLog', 'HEADING_LEVEL', '_alloFigureCrop', 'meta',
-      DP_SRC.slice(DP_SRC.indexOf('var _alloOrderedLabel = function'), DP_SRC.indexOf('\n};\n', DP_SRC.indexOf('var _alloOrderedLabel = function')) + 4) // list-label helper (2026-12-09)
+      sliceBetween(DP_SRC, 'var _alloOrderedLabel = function', '\n};\n', { file: 'doc_pipeline_source.jsx' }) + '\n};\n' // list-label helper (2026-12-09)
       + outlineCode + '\n    };\n; return _buildOutlineStructElems;'
     )(htmlDoc, [], TAG_TO_PDF_ROLE, mkName, mkStr, mkHex, mkNum, context, structRootRef, unifiable, [], () => {},
       { h1: 1, h2: 2, h3: 3, h4: 4, h5: 5, h6: 6 }, () => null, {} /* meta: default PDF/UA-1 export */);
@@ -518,8 +519,10 @@ describe('W3-C10: remediationAudio resume/disconnect hygiene & remediation.html 
   });
 
   it('remediation.html matches mcpb-v0.11.3 href in CTA text and marks all decorative Lucide icons aria-hidden', () => {
-    // CTA bumped to mcpb-v0.12.0 in ca64a9b596; text and href must still agree.
-    expect(REM_HTML).toContain('releases/download/mcpb-v0.12.0/alloflow-remediation.mcpb">Download\n                            MCPB v0.12.0</a>');
+    // The CTA version moves with each MCPB release; what must hold is that its text and href agree.
+    const cta = REM_HTML.match(/releases\/download\/mcpb-v(\d+\.\d+\.\d+)\/alloflow-remediation\.mcpb">Download\s+MCPB v(\d+\.\d+\.\d+)<\/a>/);
+    expect(cta, 'download button for the MCPB release').not.toBeNull();
+    expect(cta[2]).toBe(cta[1]);
     expect(REM_HTML).not.toContain('Download\n                            MCPB v0.11.3');
     expect(REM_HTML).not.toContain('Download\n                            MCPB v0.3.5');
     const lucideTags = REM_HTML.match(/<i\b[^>]*data-lucide="[^"]+"[^>]*>/gi) || [];

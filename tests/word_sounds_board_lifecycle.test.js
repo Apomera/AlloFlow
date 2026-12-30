@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 const require=createRequire(import.meta.url),modules=resolve('desktop/web-app/node_modules');
 const source=readFileSync('word_sounds_module.js','utf8');
 let React,client,act;const mounts=[];
@@ -9,10 +10,10 @@ beforeAll(()=>{React=require(resolve(modules,'react'));client=require(resolve(mo
 beforeEach(()=>{vi.useFakeTimers({toFake:['setTimeout','clearTimeout']});globalThis.IS_REACT_ACT_ENVIRONMENT=true;});
 afterEach(()=>{for(const m of mounts.splice(0)){act(()=>m.root.unmount());m.host.remove();}vi.clearAllTimers();vi.useRealTimers();delete globalThis.IS_REACT_ACT_ENVIRONMENT;});
 function mount(extra={}){
- const start=source.indexOf('const WordFamiliesView = React.useMemo('),end=source.indexOf('const ts = React.useCallback(',start);
+ const start=indexOfOrThrow(source, 'const WordFamiliesView = React.useMemo('),end=indexOfOrThrow(source, 'const ts = React.useCallback(', { from: start });
  const audioRunIdRef={current:0};
  // The card styles a wrong word takes once it is out (2026-11-13), from the module's own table.
- const cards=new Function(source.slice(source.indexOf('const WS_CARD_CLASS = {'),source.indexOf('const wsCardKeyDown ='))+';return [WS_CARD_CLASS,WS_CARD_MARK];')();
+ const cards=new Function(source.slice(indexOfOrThrow(source, 'const WS_CARD_CLASS = {'),indexOfOrThrow(source, 'const wsCardKeyDown ='))+';return [WS_CARD_CLASS,WS_CARD_MARK];')();
  const View=new Function('React','t','ts','isMountedRef','audioRunIdRef','isPlayingAudioRef','currentActiveAudio','fisherYatesShuffle','Volume2','Check','X','WS_CARD_CLASS','WS_CARD_MARK',source.slice(start,end)+';return WordFamiliesView;')(
   {...React,useMemo:fn=>fn()},key=>key,()=>'',{current:true},audioRunIdRef,{current:false},{current:null},a=>a,()=>null,()=>null,()=>null,...cards);
  const props={data:{family:'at',targetWord:'cat',options:['hat','bat'],distractors:['dog','sun']},onPlayAudio:vi.fn(async()=>{}),onCheckAnswer:vi.fn(),soundOnlyMode:false,...extra};

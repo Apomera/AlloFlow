@@ -2,18 +2,12 @@
 // for the stage-C Area & Perimeter Lab surfaces: the "Start here" path, the
 // grade-range teacher panel, the ruler marker for the circle roll, the new
 // unit pictures (hectare blocks, acre strip) and the new hint ladders.
-import fs from 'node:fs';
-import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium } from 'playwright';
-import { loadTool, prepareStemBrowserRender, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { axeSource, measureStemReflow, mountStemTool } from './helpers/stem_browser_shell.js';
 import { auditTextSpacingReflow } from './helpers/stem_wcag_browser_checks.js';
 
-const root = process.cwd();
-const axeSource = fs.readFileSync(path.join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
-const cssDirectory = path.join(root, 'app/static/css');
-const cssFile = fs.readdirSync(cssDirectory).find((file) => /^main\.[a-z0-9]+\.css$/i.test(file));
-const cssSource = fs.readFileSync(path.join(cssDirectory, cssFile), 'utf8');
 const FILE = 'stem_lab/stem_tool_areaperimeter.js';
 const ID = 'areaPerimeter';
 
@@ -60,18 +54,14 @@ describe('Area & Perimeter Lab stage C in a real browser', () => {
       const raw = testCase.state(P);
       // The mission case needs its real signature to show the hints.
       if (raw.missions && raw.missions.garden && raw.missions.garden.sig === 'x') raw.missions.garden.sig = P.generateGardenMission(2, 63).sig;
-      const rendered = prepareStemBrowserRender(renderTool(ID, { _areaPerimeter: raw }, testCase.overrides));
-      expect(rendered.html).not.toMatch(/undefined|NaN|\[object Object\]/);
       const page = await browser.newPage({ viewport: { width: 320, height: 760 } });
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.setContent('<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + cssSource +
-        '</style></head><body><main id="tool-root">' + rendered.html + '</main></body></html>', { waitUntil: 'domcontentloaded' });
-      for (const css of rendered.cssSheets) await page.addStyleTag({ content: css });
-      if (testCase.openDetails) await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+      const html = await mountStemTool(page, { file: FILE, id: ID, state: { _areaPerimeter: raw }, overrides: testCase.overrides });
+      expect(html).not.toMatch(/undefined|NaN|\[object Object\]/);
+      if (testCase.openDetails) await page.locator('#tool-root details').evaluateAll(nodes => nodes.forEach(d => { d.open = true; }));
       await page.addScriptTag({ content: axeSource });
       const audit = await page.evaluate(async () => axe.run('#tool-root', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }));
       expect(audit.violations.map((v) => ({ id: v.id, targets: v.nodes.map((n) => ({ target: n.target, data: n.any && n.any[0] && n.any[0].data })) }))).toEqual([]);
-      const reflow = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
+      const reflow = await measureStemReflow(page);
       expect(reflow.scrollWidth).toBeLessThanOrEqual(reflow.clientWidth);
       const spacing = await auditTextSpacingReflow(page);
       expect(spacing.scrollWidth, JSON.stringify(spacing.offenders)).toBeLessThanOrEqual(spacing.clientWidth);
@@ -80,6 +70,19 @@ describe('Area & Perimeter Lab stage C in a real browser', () => {
         .map((el) => { const b = el.getBoundingClientRect(); return { el: el.outerHTML.slice(0, 80), w: b.width, h: b.height }; })
         .filter((b) => b.w < 24 || b.h < 24));
       expect(small).toEqual([]);
+      if (testCase.state === measuring) {
+        const marker = page.locator('#tool-root [data-ap-marker]');
+        const track = page.locator('#tool-root [data-ap-ruler-hit]');
+        expect((await track.boundingBox()).height).toBeGreaterThanOrEqual(24);
+        for (const [key, edge] of [['Home', 'min'], ['End', 'max']]) {
+          await marker.press(key);
+          expect(await marker.getAttribute('aria-valuenow')).toBe(await marker.getAttribute('aria-value' + edge));
+          const pad = await marker.boundingBox();
+          const hit = await track.boundingBox();
+          expect(pad.x).toBeGreaterThanOrEqual(hit.x - 0.5);
+          expect(pad.x + pad.width).toBeLessThanOrEqual(hit.x + hit.width + 0.5);
+        }
+      }
       await page.close();
     }, 30000);
   }

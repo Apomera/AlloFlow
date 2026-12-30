@@ -155,7 +155,7 @@ describe('Cornell authored guidance in the rendered learner view', () => {
       expect(responseCell.className).toContain('pr-9');
       expect(responseCell.className).toContain('min-w-0');
       expect(row.querySelector('textarea[aria-describedby]').className).toContain('bg-slate-50 border border-slate-300 resize-y p-2 min-h-[96px]');
-      expect(row.firstElementChild.className).toContain('border-b sm:border-b-0 sm:border-r');
+      expect(row.firstElementChild.className).toContain('border-b sm:border-b-0 sm:border-e');
     }
     const legacy = fixture();
     legacy.cues.forEach((cue) => delete cue.guidance);

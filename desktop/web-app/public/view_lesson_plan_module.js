@@ -47,7 +47,7 @@
   if (document.getElementById('allo-lesson-plan-a11y-css')) return;
   var style = document.createElement('style');
   style.id = 'allo-lesson-plan-a11y-css';
-  style.textContent = ['[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; box-sizing: border-box; }', '[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"] :focus-visible { outline: 3px solid #fbbf24 !important; outline-offset: 2px !important; }', '.theme-contrast [data-lesson-plan="true"] :focus-visible, [data-reading-theme="highContrast"] [data-lesson-plan="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }', '@media screen {', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(div, section, article, p, details, li)[class*="bg-"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(span[class*="bg-"], [data-unit-path-node], [data-plan-added-resources], [data-plan-added-phase]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(h1, h2, h3, h4, h5, p, span, strong, li, label, legend, summary, kbd, div, svg) { color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] a { background-color: var(--allo-rt-control, #fffaf5) !important; color: var(--allo-rt-link, #1e4ed2) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(button, input:not([type="checkbox"]), select, textarea, summary) { background-color: var(--allo-rt-control, #fffaf5) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(input, textarea)::placeholder { color: var(--allo-rt-muted, #5c3318) !important; opacity: 1 !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) { background-color: var(--allo-rt-link, #1e4ed2) !important; border-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] { color-scheme: dark; color: #f1f5f9; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(div, section, article, p, details, li)[class*="bg-"] { background-color: #1e293b !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(span[class*="bg-"], [data-unit-path-node], [data-plan-added-resources], [data-plan-added-phase]) { background-color: #0f172a !important; border-color: #64748b !important; color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(h1, h2, h3, h4, h5, p, span, strong, li, label, legend, summary, kbd, div) { color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-indigo-600, .text-indigo-700, .text-indigo-800, .text-indigo-900, .text-blue-700, .text-blue-800) { color: #c7d2fe !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-amber-800, .text-amber-900, .text-amber-950, .text-orange-700, .text-orange-800) { color: #fde68a !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-emerald-700, .text-emerald-800, .text-green-700, .text-green-800) { color: #a7f3d0 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-purple-700, .text-purple-800, .text-violet-700) { color: #e9d5ff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-rose-800, .text-rose-900, .text-red-700) { color: #fecdd3 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] a { color: #93c5fd !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(button, input:not([type="checkbox"]), select, textarea, summary) { background-color: #0f172a !important; border: 1px solid #64748b !important; color: #f8fafc !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(input, textarea)::placeholder { color: #94a3b8 !important; opacity: 1 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) { background-color: #4338ca !important; border-color: #a5b4fc !important; color: #ffffff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #0f172a !important; border: 1px dashed #475569 !important; color: #94a3b8 !important; opacity: 1 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled :where(span, div, svg) { color: #94a3b8 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] { color-scheme: dark; color: #ffff00; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(div, section, article, p, details, li, span)[class*="bg-"] { background-color: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(h1, h2, h3, h4, h5, p, span, strong, li, label, legend, summary, kbd, div, a, svg) { color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(button, input:not([type="checkbox"]), select, textarea, summary) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(input, textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) :where(span, div, strong, svg) { color: #000000 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) svg { color: #000000 !important; stroke: #000000 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled :where(span, div, svg) { color: #cbd5e1 !important; }', '}', '@media (forced-colors: active) { [data-lesson-plan="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }', '@media (prefers-reduced-motion: reduce) { [data-lesson-plan="true"], [data-lesson-plan="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'].join('\n');
+  style.textContent = ['[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; box-sizing: border-box; }', '[data-lesson-plan="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }', ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"] :focus-visible { outline: 3px solid #fbbf24 !important; outline-offset: 2px !important; }', '.theme-contrast [data-lesson-plan="true"] :focus-visible, [data-reading-theme="highContrast"] [data-lesson-plan="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }', '@media screen {', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(div, section, article, p, details, li)[class*="bg-"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(span[class*="bg-"], [data-unit-path-node], [data-plan-added-resources], [data-plan-added-phase]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(h1, h2, h3, h4, h5, p, span, strong, li, label, legend, summary, kbd, div, svg) { color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] a { background-color: var(--allo-rt-control, #fffaf5) !important; color: var(--allo-rt-link, #1e4ed2) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(button, input:not([type="checkbox"]), select, textarea, summary) { background-color: var(--allo-rt-control, #fffaf5) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] :where(input, textarea)::placeholder { color: var(--allo-rt-muted, #5c3318) !important; opacity: 1 !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) { background-color: var(--allo-rt-link, #1e4ed2) !important; border-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; }', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] { color-scheme: dark; color: #f1f5f9; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(div, section, article, p, details, li)[class*="bg-"] { background-color: #1e293b !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(span[class*="bg-"], [data-unit-path-node], [data-plan-added-resources], [data-plan-added-phase]) { background-color: #0f172a !important; border-color: #64748b !important; color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(h1, h2, h3, h4, h5, p, span, strong, li, label, legend, summary, kbd, div) { color: #f1f5f9 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-indigo-600, .text-indigo-700, .text-indigo-800, .text-indigo-900, .text-blue-700, .text-blue-800) { color: #c7d2fe !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-amber-800, .text-amber-900, .text-amber-950, .text-orange-700, .text-orange-800) { color: #fde68a !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-emerald-700, .text-emerald-800, .text-green-700, .text-green-800) { color: #a7f3d0 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-purple-700, .text-purple-800, .text-violet-700) { color: #e9d5ff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(.text-rose-800, .text-rose-900, .text-red-700) { color: #fecdd3 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] a { color: #93c5fd !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(button, input:not([type="checkbox"]), select, textarea, summary) { background-color: #0f172a !important; border: 1px solid #64748b !important; color: #f8fafc !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(input, textarea)::placeholder { color: #94a3b8 !important; opacity: 1 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) { background-color: #4338ca !important; border-color: #a5b4fc !important; color: #ffffff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #0f172a !important; border: 1px dashed #64748b !important; color: #94a3b8 !important; opacity: 1 !important; }', '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled :where(span, div, svg) { color: #94a3b8 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] { color-scheme: dark; color: #ffff00; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(div, section, article, p, details, li, span)[class*="bg-"] { background-color: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(h1, h2, h3, h4, h5, p, span, strong, li, label, legend, summary, kbd, div, a, svg) { color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(button, input:not([type="checkbox"]), select, textarea, summary) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(input, textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) :where(span, div, strong, svg) { color: #000000 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) svg { color: #000000 !important; stroke: #000000 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:hover:not(:disabled) { background-color: #ffff00 !important; border-color: #ffff00 !important; color: #000000 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:hover:not(:disabled) :where(span, div, strong, svg) { color: #000000 !important; stroke: #000000 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):hover:not(:disabled) { background-color: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; outline: 2px solid #ffffff !important; outline-offset: 1px !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):hover:not(:disabled) :where(span, div, strong, svg) { color: #ffff00 !important; stroke: #ffff00 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }', '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled :where(span, div, svg) { color: #cbd5e1 !important; }', '}', '@media (forced-colors: active) { [data-lesson-plan="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }', '@media (prefers-reduced-motion: reduce) { [data-lesson-plan="true"], [data-lesson-plan="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'].join('\n');
   document.head.appendChild(style);
 }
 _ensureLessonPlanA11yCss();
@@ -306,7 +306,7 @@ function PlanningInputsSummary(props) {
     }, /*#__PURE__*/React.createElement("span", {
       className: "font-semibold text-slate-900"
     }, row.title), /*#__PURE__*/React.createElement("span", {
-      className: 'inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ' + inclusionCls
+      className: 'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ' + inclusionCls
     }, inclusionBadge)), (row.kinds.length > 0 || row.partial) && /*#__PURE__*/React.createElement("span", {
       className: "block text-xs text-slate-600 mt-0.5"
     }, row.kinds.join(' · '), row.partial ? (row.kinds.length ? ' · ' : '') + label('partial', 'partial excerpt') : ''), row.status && /*#__PURE__*/React.createElement("span", {
@@ -322,21 +322,36 @@ function PlanningInputsSummary(props) {
       className: "min-h-11 rounded-lg border border-indigo-600 px-3 py-2 text-sm font-semibold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
     }, label('open', 'Open current resource'))), row.previews.length > 0 && /*#__PURE__*/React.createElement("details", {
       "data-planning-summary-preview": true,
+      onKeyDown: e => {
+        if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.currentTarget.open = false;
+        e.currentTarget.querySelector('summary')?.focus();
+      },
       className: "mt-2 rounded-md border border-slate-200 bg-slate-50/80 text-xs text-slate-700"
     }, /*#__PURE__*/React.createElement("summary", {
-      className: "cursor-pointer select-none px-2.5 py-1.5 font-semibold text-indigo-800 hover:text-indigo-950 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      className: "min-h-11 flex items-center cursor-pointer select-none px-2.5 py-1.5 font-semibold text-indigo-800 hover:text-indigo-950 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, label('view_summary', 'View supplied summary'), row.totalChars > 0 ? ` (${row.totalChars.toLocaleString()} chars)` : ''), /*#__PURE__*/React.createElement("div", {
       className: "space-y-2 border-t border-slate-200 px-2.5 py-2"
     }, row.previews.map((pv, pIdx) => /*#__PURE__*/React.createElement("div", {
       key: pIdx
     }, row.previews.length > 1 && pv.heading && /*#__PURE__*/React.createElement("p", {
-      className: "mb-1 text-[11px] font-bold text-slate-600"
+      className: "mb-1 text-xs font-bold text-slate-600"
     }, pv.heading), /*#__PURE__*/React.createElement("pre", {
       className: "m-0 max-h-48 overflow-y-auto whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-slate-800"
     }, pv.text))))));
   };
   return /*#__PURE__*/React.createElement("details", {
     key: String(props.resource?.id),
+    "data-planning-recorded-inputs": true,
+    onKeyDown: e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.open = false;
+      e.currentTarget.querySelector('summary')?.focus();
+    },
     onToggle: event => setExpanded(event.currentTarget.open ? resourceKey : null),
     className: "mb-4 rounded-xl border border-indigo-200 bg-white/80 text-slate-900"
   }, /*#__PURE__*/React.createElement("summary", {
@@ -505,7 +520,7 @@ function _lessonPlanKeptIds(planId) {
 function _lessonPlanKeep(planId, ids) {
   _lessonPlanKeptMemory = _lessonPlanKeptAll().filter(entry => entry[0] !== planId).concat([[planId, ids]]).slice(-60);
   try {
-    localStorage.setItem(_LESSON_PLAN_KEPT_STORE, JSON.stringify(_lessonPlanKeptMemory));
+    if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(_LESSON_PLAN_KEPT_STORE, JSON.stringify(_lessonPlanKeptMemory));else localStorage.setItem(_LESSON_PLAN_KEPT_STORE, JSON.stringify(_lessonPlanKeptMemory));
   } catch (_) {}
 }
 function LessonPlanKeptLine({
@@ -574,7 +589,7 @@ function LessonPlanAddedNotice(props) {
     className: "min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
   }, tl('lesson_plan.update_plan', 'Make an updated plan')), /*#__PURE__*/React.createElement("span", null, tl('lesson_plan.update_plan_note', 'Writes a new plan that includes these resources. This plan stays in your history.')), aiOff && typeof window !== 'undefined' && typeof window.AlloAiSetupNotice === 'function' ? React.createElement(window.AlloAiSetupNotice, {
     t: props.t,
-    className: 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-left text-xs font-semibold text-amber-900'
+    className: 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-start text-xs font-semibold text-amber-900'
   }) : null) : props.otherUnit ? /*#__PURE__*/React.createElement("p", {
     className: "mt-2"
   }, tl('lesson_plan.update_plan_other_unit', 'To make an updated plan, open this plan’s unit first.')) : null);
@@ -1039,6 +1054,65 @@ function _lessonPlanStudyHtml(plan, {
   } = _lessonPlanResolveLangDir(plan, [safeTitle, question, objectives.join(' '), body].join(' '));
   return `<!doctype html><html lang="${esc(lang)}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${esc(safeTitle + ' · ' + modeLabel)}</title><style>` + `:root{color-scheme:${pal.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:12mm}body{font:11pt/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:${pal.fg};background:${pageBg};max-width:800px;margin:0 auto;padding:22px 16px}` + `header{border-bottom:3px solid ${pal.accent};padding-bottom:10px;margin-bottom:16px}h1{font-size:18pt;margin:0 0 4px;color:${pal.title}}.meta{color:${pal.muted};font-size:10pt;margin:0}` + `.eq{border:${bw} solid ${pal.border};border-inline-start:4px solid ${pal.accent};background:${pal.eqBg};color:${pal.fg};padding:8px 12px;border-start-end-radius:8px;border-end-end-radius:8px;margin:0 0 14px}` + `.card{background:${pal.cardBg};border:${bw} solid ${pal.border};border-radius:10px;padding:14px 16px;margin-bottom:12px;break-inside:avoid}` + `h2{font-size:11.5pt;margin:0 0 6px;color:${pal.heading};text-transform:uppercase;letter-spacing:.04em}ul,ol{margin:0;padding-inline-start:18px}li{margin:0 0 4px}` + `footer{margin-top:16px;font-size:9pt;color:${pal.muted};text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:0}header{border-bottom-color:#4f46e5}h1{color:#1e1b4b}h2{color:#312e81}.eq{background:#eef2ff;border-color:#c7d2fe;border-inline-start-color:#4338ca;color:#0f172a}.card{background:#fff;border:1px solid #cbd5e1}.meta,footer{color:#475569}}` + `</style></head><body><header><h1 dir="auto">${esc(safeTitle)}</h1><p class="meta">${esc(modeLabel)}${gradeLevel ? ' · ' + esc(gradeLevel) : ''}</p></header><main>` + (question ? `<p class="eq" dir="auto"><strong>${esc(tr('summary_essential_question', 'Essential question:'))}</strong> ${esc(question)}</p>` : '') + (body || '<section class="card"><p>No study guide items recorded.</p></section>') + `</main><footer>${esc(modeLabel)} &bull; Generated by AlloFlow &bull; Offline-safe CSP HTML Export</footer></body></html>`;
 }
+function _lessonPlanBuildPlainText(plan, {
+  t,
+  normalizeMaterialItem,
+  title,
+  gradeLevel,
+  audienceView,
+  headerMode
+} = {}) {
+  const safeT = typeof t === 'function' ? t : () => '';
+  const tr = (key, fallback) => {
+    const v = safeT(key);
+    return typeof v === 'string' && v && v !== key ? v : fallback;
+  };
+  const data = plan && plan.data && typeof plan.data === 'object' ? plan.data : {};
+  const mode = headerMode || 'teacher';
+  const list = value => Array.isArray(value) ? value : value == null ? [] : [value];
+  const cleanList = (values, mapFn) => values.map(mapFn || _lessonPlanPlain).map(v => String(v || '').trim()).filter(Boolean);
+  const headingTitle = String(title || _lessonPlanPlain(plan && plan.title) || tr('lesson_plan.title', 'Lesson Plan')).trim();
+  const lines = [headingTitle];
+  if (gradeLevel) lines.push(tr('lesson_plan.grade_label', 'Grade') + ': ' + gradeLevel);
+  lines.push('');
+  const addSection = (heading, body) => {
+    const clean = String(body || '').trim();
+    if (!clean) return;
+    lines.push(heading.toUpperCase());
+    lines.push(clean);
+    lines.push('');
+  };
+  addSection(tr(`lesson_headers.${mode}.essentialQuestion`, 'Essential Question'), _lessonPlanPlain(data.essentialQuestion));
+  const objectives = cleanList(list(data.objectives));
+  if (objectives.length) addSection(tr(`lesson_headers.${mode}.objectives`, 'Objectives'), objectives.map((o, i) => `${i + 1}. ${o}`).join('\n'));
+  const criteria = cleanList(list(data.successCriteria), v => _lessonPlanPlain(_lessonPlanCriterionText(v)));
+  if (criteria.length) addSection(tr('lesson_headers.success_criteria', 'Success Criteria'), criteria.map(c => `- ${c}`).join('\n'));
+  const materials = cleanList(list(data.materialsNeeded), v => _lessonPlanPlain(normalizeMaterialItem ? normalizeMaterialItem(v) : v));
+  if (materials.length) addSection(tr('lesson_plan.materials_header', 'Materials'), materials.map(m => `- ${m}`).join('\n'));
+  addSection(tr(`lesson_headers.${mode}.hook`, 'Warm-Up / Hook'), _lessonPlanPlain(data.hook));
+  addSection(tr(`lesson_headers.${mode}.directInstruction`, 'Direct Instruction'), _lessonPlanPlain(data.directInstruction));
+  addSection(tr(`lesson_headers.${mode}.guidedPractice`, 'Guided Practice'), _lessonPlanPlain(data.guidedPractice));
+  addSection(tr(`lesson_headers.${mode}.independentPractice`, 'Independent Practice'), _lessonPlanPlain(data.independentPractice));
+  const diffParts = [data.differentiation, data.accommodations, data.udlSupports].map(v => Array.isArray(v) ? cleanList(v).map(x => `- ${x}`).join('\n') : _lessonPlanPlain(v)).filter(Boolean);
+  if (diffParts.length) addSection(tr('lesson_plan.differentiation_header', 'Differentiation'), diffParts.join('\n'));
+  const closureText = _lessonPlanPlain(data.closure);
+  const assessments = !audienceView ? cleanList(list(data.assessmentIdeas)).map(a => `- ${a}`).join('\n') : '';
+  const assessmentCombined = [closureText, assessments].filter(Boolean).join('\n\n');
+  if (assessmentCombined) addSection(tr(`lesson_headers.${mode}.closure`, 'Assessment & Closure'), assessmentCombined);
+  const activities = cleanList(list(data.activities));
+  if (activities.length) addSection(tr('lesson_plan.activities_heading', 'Activities'), activities.map((a, i) => `${i + 1}. ${a}`).join('\n'));
+  const extensions = cleanList(list(data.extensions), ext => {
+    if (ext && typeof ext === 'object' && !Array.isArray(ext)) {
+      const parts = [_lessonPlanPlain(ext.title), _lessonPlanPlain(ext.description)];
+      if (!audienceView && ext.guide) parts.push(_lessonPlanPlain(ext.guide));
+      return parts.filter(Boolean).join(': ');
+    }
+    return _lessonPlanPlain(ext);
+  });
+  if (extensions.length) addSection(tr('lesson_headers.extensions_header', 'Extensions'), extensions.map((e, i) => `${i + 1}. ${e}`).join('\n'));
+  return lines.join('\n').trim();
+}
+
 // Woven teaching view (read-only): lines from the latest saved teaching script, shown under the plan phase
 // each step teaches. Editing, versions and regeneration stay in the Teaching script section.
 const _LESSON_SCRIPT_PHASES = ['hook', 'directInstruction', 'guidedPractice', 'independentPractice', 'closure'];
@@ -1129,6 +1203,14 @@ function LessonPlanScriptLines({
     }, lt('ask_aloud', 'Ask aloud'), ":"), " ", /*#__PURE__*/React.createElement("span", {
       className: "whitespace-pre-wrap"
     }, text(step.checkQuestion))), support.length > 0 && /*#__PURE__*/React.createElement("details", {
+      "data-lesson-script-support": true,
+      onKeyDown: e => {
+        if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.currentTarget.open = false;
+        e.currentTarget.querySelector('summary')?.focus();
+      },
       className: "mt-1"
     }, /*#__PURE__*/React.createElement("summary", {
       className: "min-h-11 cursor-pointer rounded py-3 text-xs leading-5 font-bold text-indigo-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
@@ -1173,7 +1255,14 @@ function LessonPlanOverview({
   const sections = [[tr('overview_objectives', 'Objectives'), list(data.objectives)], [tr('overview_materials', 'Materials'), list(data.materialsNeeded).map(safeNormMat)], [tr('overview_assessment', 'Assessment and success criteria'), assessment]];
   return /*#__PURE__*/React.createElement("details", {
     className: "mb-4 rounded-xl border border-indigo-200 bg-white text-slate-900",
-    "data-lesson-overview": true
+    "data-lesson-overview": true,
+    onKeyDown: e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.open = false;
+      e.currentTarget.querySelector('summary')?.focus();
+    }
   }, /*#__PURE__*/React.createElement("summary", {
     className: "min-h-11 cursor-pointer rounded-xl px-4 py-3 font-bold focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, tr('overview', 'Lesson at a glance')), /*#__PURE__*/React.createElement("div", {
@@ -1184,7 +1273,7 @@ function LessonPlanOverview({
   }, /*#__PURE__*/React.createElement("h3", {
     className: "mb-2 font-bold"
   }, title), items.length ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc space-y-1 pl-5 text-sm"
+    className: "list-disc space-y-1 ps-5 text-sm"
   }, items.map((item, index) => /*#__PURE__*/React.createElement("li", {
     key: index
   }, /*#__PURE__*/React.createElement(BilingualFieldRenderer, {
@@ -1571,7 +1660,7 @@ function LessonPlanView(props) {
         e.stopPropagation();
         lpAudio.playFrom(idx);
       },
-      className: "no-print ml-auto shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold normal-case tracking-normal text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      className: "no-print ms-auto shrink-0 min-h-11 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold normal-case tracking-normal text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
     }, "🔊"), /*#__PURE__*/React.createElement("span", null, t('common.listen') || 'Listen'));
@@ -1602,15 +1691,32 @@ function LessonPlanView(props) {
       if (next[idx]) delete next[idx];else next[idx] = true;
       try {
         if (typeof window !== 'undefined' && window.localStorage) {
-          if (Object.keys(next).length) window.localStorage.setItem(materialsStorageKey, JSON.stringify(next));else window.localStorage.removeItem(materialsStorageKey);
+          if (Object.keys(next).length) typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem(materialsStorageKey, JSON.stringify(next)) : window.localStorage.setItem(materialsStorageKey, JSON.stringify(next));else window.localStorage.removeItem(materialsStorageKey);
         }
       } catch (_) {}
       return next;
     });
   };
+  var _lessonCopiedState = React.useState(false);
+  var lessonPlanCopied = _lessonCopiedState[0],
+    setLessonPlanCopied = _lessonCopiedState[1];
+  var lessonPlanCopyTimerRef = React.useRef(null);
+  var _activeJumpState = React.useState('');
+  var activeJumpSection = _activeJumpState[0],
+    setActiveJumpSection = _activeJumpState[1];
   var jumpToLessonSection = function (sectionId) {
+    setActiveJumpSection(sectionId);
     var target = typeof document !== 'undefined' ? document.getElementById(sectionId) : null;
-    if (!target || typeof target.scrollIntoView !== 'function') return;
+    if (!target) return;
+    try {
+      var tag = target.tagName ? target.tagName.toUpperCase() : '';
+      var nativelyFocusable = tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (!nativelyFocusable && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      if (typeof target.focus === 'function') target.focus({
+        preventScroll: true
+      });
+    } catch (_) {}
+    if (typeof target.scrollIntoView !== 'function') return;
     var reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     target.scrollIntoView({
       behavior: reduce ? 'auto' : 'smooth',
@@ -1633,9 +1739,15 @@ function LessonPlanView(props) {
   }, []);
   React.useEffect(() => {
     lessonPlanMountedRef.current = true;
+    setLessonPlanCopied(false);
+    setActiveJumpSection('');
     return () => {
       lessonPlanMountedRef.current = false;
       stopLessonPlanSpeech();
+      if (lessonPlanCopyTimerRef.current) {
+        clearTimeout(lessonPlanCopyTimerRef.current);
+        lessonPlanCopyTimerRef.current = null;
+      }
       printFramesRef.current.forEach(entry => {
         if (entry.timer) clearTimeout(entry.timer);
         try {
@@ -1645,6 +1757,70 @@ function LessonPlanView(props) {
       printFramesRef.current = [];
     };
   }, [generatedContent?.id, stopLessonPlanSpeech]);
+  var handleLessonPlanCopy = () => {
+    var markCopied = emitToast => {
+      if (!lessonPlanMountedRef.current) return;
+      setLessonPlanCopied(true);
+      if (emitToast && typeof addToast === 'function') {
+        try {
+          addToast(tl('toasts.copied_to_clipboard', 'Copied lesson plan to clipboard.'), 'success');
+        } catch (_) {}
+      }
+      if (lessonPlanCopyTimerRef.current) clearTimeout(lessonPlanCopyTimerRef.current);
+      lessonPlanCopyTimerRef.current = setTimeout(() => {
+        lessonPlanCopyTimerRef.current = null;
+        if (lessonPlanMountedRef.current) setLessonPlanCopied(false);
+      }, 2000);
+    };
+    if (typeof handleCopyToClipboard === 'function') {
+      Promise.resolve(handleCopyToClipboard()).then(res => {
+        if (res !== false) markCopied(false);
+      }).catch(() => {});
+      return;
+    }
+    var payload = _lessonPlanBuildPlainText(generatedContent, {
+      t: props.t,
+      normalizeMaterialItem,
+      title: headerTitle + (sourceTopic ? ': ' + sourceTopic : ''),
+      gradeLevel,
+      audienceView,
+      headerMode
+    });
+    if (!payload) return;
+    var fallbackCopy = () => {
+      var ta = null;
+      try {
+        if (typeof document !== 'undefined' && document.body) {
+          ta = document.createElement('textarea');
+          ta.value = payload;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          if (typeof document.execCommand === 'function' && document.execCommand('copy')) markCopied(true);
+        }
+      } catch (_) {} finally {
+        try {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        } catch (_) {}
+      }
+    };
+    var navCopy = () => {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        Promise.resolve(navigator.clipboard.writeText(payload)).then(() => markCopied(true)).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    };
+    if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      Promise.resolve(window.alloCopyText(payload)).then(ok => {
+        if (ok) markCopied(true);else navCopy();
+      }).catch(navCopy);
+    } else {
+      navCopy();
+    }
+  };
   var handleListenLessonPlan = () => {
     if (useLpKaraoke) {
       lpAudio.togglePlayAll();
@@ -1729,10 +1905,27 @@ function LessonPlanView(props) {
       }
     }
   };
+  const handleLessonPlanActionsKeyDown = e => {
+    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+    const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && b.getAttribute('aria-hidden') !== 'true' && !b.closest('[hidden], [inert]'));
+    const cur = btns.indexOf(e.target);
+    if (cur < 0 || btns.length < 2) return;
+    let rtl = false;
+    try {
+      rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    } catch (_) {
+      rtl = false;
+    }
+    let nextIdx = cur;
+    if (e.key === 'Home') nextIdx = 0;else if (e.key === 'End') nextIdx = btns.length - 1;else if (e.key === 'ArrowRight' && !rtl || e.key === 'ArrowLeft' && rtl) nextIdx = (cur + 1) % btns.length;else nextIdx = (cur - 1 + btns.length) % btns.length;
+    e.preventDefault();
+    btns[nextIdx]?.focus();
+  };
   return /*#__PURE__*/React.createElement("div", {
     "data-lesson-plan": "true",
     "data-help-key": "lesson_plan_workspace",
-    className: "min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pr-0 sm:pr-2 pb-10"
+    className: "min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pe-0 sm:pe-2 pb-10 text-start"
   }, audienceView && !['study', 'family'].includes(generatedContent.config?.generationInputs?.mode) && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "rounded-lg border border-slate-300 p-3 text-sm"
@@ -1741,7 +1934,7 @@ function LessonPlanView(props) {
   }, /*#__PURE__*/React.createElement("h3", {
     className: "font-bold"
   }, tl('lesson_plan.activities_heading', 'Activities')), /*#__PURE__*/React.createElement("ul", {
-    className: "list-disc pl-5"
+    className: "list-disc ps-5"
   }, lessonList(generatedContent.data.activities).map((activity, index) => /*#__PURE__*/React.createElement("li", {
     key: index
   }, _lessonPlanText(activity))))), /*#__PURE__*/React.createElement("div", {
@@ -1760,20 +1953,26 @@ function LessonPlanView(props) {
   }, [generatedContent.data.unitPath.title, generatedContent.data.unitPath.index && generatedContent.data.unitPath.count ? `node ${generatedContent.data.unitPath.index} of ${generatedContent.data.unitPath.count}` : '', generatedContent.data.unitPath.label].filter(Boolean).join(' · '))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-x-3 gap-y-1 break-words text-sm font-bold text-indigo-700"
   }, /*#__PURE__*/React.createElement("span", null, t('lesson_plan.topic_label'), ": ", sourceTopic || tl('lesson_plan.topic_general', 'General')), /*#__PURE__*/React.createElement("span", null, t('lesson_plan.grade_label'), ": ", gradeLevel))), /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap gap-2 no-print"
+    "data-lesson-plan-actions": "true",
+    role: "toolbar",
+    "aria-label": headerTitle,
+    onKeyDown: handleLessonPlanActionsKeyDown,
+    className: "flex flex-wrap items-center gap-2 no-print"
   }, !audienceView && /*#__PURE__*/React.createElement("button", {
     id: "lp-edit-plan-btn",
     "data-help-key": "lesson_plan_edit_toggle",
     type: "button",
     "aria-pressed": !!isEditingLessonPlan,
     onClick: toggleLessonPlanEditing,
-    className: `flex min-h-11 items-center gap-1 text-sm font-bold px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm ${isEditingLessonPlan ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200'}`,
-    title: t('lesson_plan.edit_plan')
+    className: `flex min-h-11 items-center gap-1 text-sm font-bold px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isEditingLessonPlan ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200'}`,
+    title: t('lesson_plan.edit_plan') || 'Edit plan'
   }, isEditingLessonPlan ? /*#__PURE__*/React.createElement(CheckCircle2, {
-    size: 14
+    size: 14,
+    "aria-hidden": "true"
   }) : /*#__PURE__*/React.createElement(Pencil, {
-    size: 14
-  }), isEditingLessonPlan ? t('common.done') : t('common.edit')), /*#__PURE__*/React.createElement("button", {
+    size: 14,
+    "aria-hidden": "true"
+  }), isEditingLessonPlan ? t('common.done') || 'Done' : t('common.edit') || 'Edit'), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-lesson-plan-listen": "true",
     "data-help-key": "lesson_plan_listen",
@@ -1791,18 +1990,22 @@ function LessonPlanView(props) {
     hidePlayButton: true
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    onClick: handleCopyToClipboard,
+    onClick: handleLessonPlanCopy,
+    "data-lesson-plan-copy": "true",
     "data-help-key": "export_copy_button",
-    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm",
-    title: t('lesson_plan.tooltip_copy'),
-    "aria-label": t('lesson_plan.tooltip_copy')
-  }, /*#__PURE__*/React.createElement(Copy, {
-    size: 14
-  }), " ", t('common.copy')), /*#__PURE__*/React.createElement("button", {
+    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
+    title: t('lesson_plan.tooltip_copy') || 'Copy lesson plan for Google Docs or LMS',
+    "aria-label": t('lesson_plan.tooltip_copy') || 'Copy lesson plan'
+  }, lessonPlanCopied ? /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "✓") : /*#__PURE__*/React.createElement(Copy, {
+    size: 14,
+    "aria-hidden": "true"
+  }), " ", lessonPlanCopied ? tl('common.copied_short', 'Copied') : t('common.copy') || 'Copy'), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleExportPDF,
     "data-help-key": "export_pdf_button",
-    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 border border-indigo-600 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm",
+    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 border border-indigo-600 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
     "data-lesson-plan-print-pdf": true,
     title: t('lesson_plan.print_pdf_tooltip') || 'Opens the print window. Choose Save as PDF there to keep a file.'
   }, /*#__PURE__*/React.createElement(Printer, {
@@ -1813,7 +2016,7 @@ function LessonPlanView(props) {
     onClick: printLessonSummary,
     "data-lesson-plan-print-summary": true,
     "data-help-key": "lesson_plan_print_summary",
-    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm",
+    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
     title: t('lesson_plan.print_summary_tooltip') || 'Prints the objectives, success criteria, materials and timing on one page.'
   }, /*#__PURE__*/React.createElement(Printer, {
     size: 14,
@@ -1824,28 +2027,40 @@ function LessonPlanView(props) {
     disabled: !canDownloadLessonHtml,
     "data-lesson-plan-download-summary": "true",
     "data-help-key": "lesson_plan_download_html",
-    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed",
+    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
     title: tr('lesson_plan.download_summary_html_title', 'Download the 1-page lesson summary as an offline-safe HTML file.')
-  }, "📄 Download HTML") : /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "📄"), " Download HTML") : /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: downloadLessonSummaryHtml,
     disabled: !canDownloadLessonHtml,
     "data-lesson-plan-download-study": "true",
     "data-help-key": "lesson_plan_download_html",
-    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed",
+    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
     title: tr('lesson_plan.download_study_guide_html_title', 'Download a clean offline-safe HTML study guide.')
-  }, "📄 Study Guide HTML"))), !audienceView && /*#__PURE__*/React.createElement(LessonPlanOverview, {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "📄"), " Study Guide HTML"))), !audienceView && /*#__PURE__*/React.createElement(LessonPlanOverview, {
     plan: generatedContent,
     t: t,
     BilingualFieldRenderer: BilingualFieldRenderer,
     normalizeMaterialItem: normalizeMaterialItem
   }), !isEditingLessonPlan && (() => {
+    const hasCriteriaSection = successCriteria.some(item => item != null && _lessonPlanCriterionText(item).trim());
+    const hasExtensionsSection = Array.isArray(generatedContent?.data?.extensions) ? generatedContent.data.extensions.length > 0 : !!generatedContent?.data?.extensions;
     const jumpSections = [materialsNeeded.length > 0 ? {
       id: 'lp-section-materials',
       label: tl('lesson_plan.jump_materials', 'Materials')
     } : null, objectives.length > 0 ? {
       id: 'lp-section-objectives',
       label: tl('lesson_plan.jump_objectives', 'Objectives')
+    } : null, _lessonPlanText(generatedContent?.data?.hook).trim() ? {
+      id: 'lp-section-hook',
+      label: tl('lesson_plan.jump_hook', 'Warm-Up')
+    } : null, hasCriteriaSection ? {
+      id: 'lp-section-criteria',
+      label: tl('lesson_plan.jump_criteria', 'Success criteria')
     } : null, _lessonPlanText(generatedContent?.data?.directInstruction).trim() ? {
       id: 'lp-section-instruction',
       label: tl('lesson_plan.jump_instruction', 'Instruction')
@@ -1855,23 +2070,45 @@ function LessonPlanView(props) {
     } : null, _lessonPlanText(generatedContent?.data?.closure).trim() ? {
       id: 'lp-section-closure',
       label: tl('lesson_plan.jump_closure', 'Closure')
+    } : null, hasExtensionsSection ? {
+      id: 'lp-section-extensions',
+      label: tl('lesson_plan.jump_extensions', 'Extensions')
     } : null, !audienceView && typeof props.onGenerateTeachingScript === 'function' ? {
       id: 'lp-section-script',
       label: tl('lesson_plan.jump_script', 'Teaching script')
     } : null].filter(Boolean);
-    if (jumpSections.length < 2) return null;
+    if (jumpSections.length < 3) return null;
     return /*#__PURE__*/React.createElement("nav", {
       "data-lesson-plan-jump-nav": true,
+      "data-lesson-plan-jump": "true",
       "aria-label": tl('lesson_plan.jump_nav_aria', 'Jump to lesson section'),
-      className: "mb-4 flex flex-wrap items-center gap-1.5 no-print"
+      onKeyDown: e => {
+        if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+        const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && !b.closest('[hidden], [inert]'));
+        const cur = btns.indexOf(e.target);
+        if (cur < 0 || btns.length < 2) return;
+        let rtl = false;
+        try {
+          rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+        } catch (_) {
+          rtl = false;
+        }
+        let nextIdx = cur;
+        if (e.key === 'Home') nextIdx = 0;else if (e.key === 'End') nextIdx = btns.length - 1;else if (e.key === 'ArrowRight' && !rtl || e.key === 'ArrowLeft' && rtl) nextIdx = (cur + 1) % btns.length;else nextIdx = (cur - 1 + btns.length) % btns.length;
+        e.preventDefault();
+        btns[nextIdx]?.focus();
+      },
+      className: "sticky top-0 z-20 mb-4 flex flex-wrap items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/95 backdrop-blur-sm px-3 py-2 shadow-sm no-print"
     }, /*#__PURE__*/React.createElement("span", {
-      className: "text-xs font-bold text-indigo-800 mr-1"
+      className: "text-xs font-bold text-indigo-800 me-1"
     }, tl('lesson_plan.jump_to', 'Jump to:')), jumpSections.map(sec => /*#__PURE__*/React.createElement("button", {
       key: sec.id,
       type: "button",
       "data-lp-jump": sec.id,
+      "aria-current": activeJumpSection === sec.id ? 'location' : undefined,
       onClick: () => jumpToLessonSection(sec.id),
-      className: "min-h-11 rounded-full border border-indigo-200 bg-white px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      className: `min-h-11 rounded-full border px-3 py-1 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${activeJumpSection === sec.id ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : 'border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-100'}`
     }, sec.label)));
   })(), !audienceView && hiddenAdded > 0 && /*#__PURE__*/React.createElement(LessonPlanKeptLine, {
     count: hiddenAdded,
@@ -1921,7 +2158,7 @@ function LessonPlanView(props) {
   }, (materialsNeeded.length > 0 || isEditingLessonPlan) && /*#__PURE__*/React.createElement("div", {
     id: "lp-section-materials",
     "data-help-key": "lesson_plan_materials_checklist",
-    className: "bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4"
+    className: "bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-20"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-between gap-2 mb-2"
   }, /*#__PURE__*/React.createElement("h3", {
@@ -1982,7 +2219,7 @@ function LessonPlanView(props) {
     className: "text-lg text-slate-800 italic leading-relaxed"
   })), /*#__PURE__*/React.createElement("div", {
     id: "lp-section-objectives",
-    className: "grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-4"
+    className: "grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-20"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-white p-4 rounded-lg border border-indigo-100"
   }, /*#__PURE__*/React.createElement("h3", {
@@ -2008,10 +2245,11 @@ function LessonPlanView(props) {
     parts: objectives.map(obj => obj == null ? null : _lessonPlanSplitTranslation(obj)),
     BilingualFieldRenderer: BilingualFieldRenderer
   }))), /*#__PURE__*/React.createElement("div", {
+    id: "lp-section-hook",
     "data-karaoke-group": "hook",
     "data-karaoke-active": lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'hook' ? 'true' : undefined,
     onClick: e => lpClickPlayGroup('hook', e),
-    className: `bg-white p-4 rounded-lg border border-indigo-100${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.hook !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('hook')}`
+    className: `bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-20${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.hook !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('hook')}`
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Sparkles, {
@@ -2050,7 +2288,8 @@ function LessonPlanView(props) {
     const promptSource = rollup.quizTitle ? '"' + rollup.quizTitle + '"' : rollup.quizMode === 'exit-ticket' ? 'the exit ticket' : 'the live quiz';
     const footer = !criteria.some(item => typeof item?.id === 'string' && item.id || typeof item?.id === 'number') ? tl('lesson_plan.criteria_no_links', 'These saved criteria have no quiz links. Review them alongside student work.') : rollup.status === 'match' ? tl('lesson_plan.criteria_results_from', 'Class results from {quiz}, {session}.').replace('{quiz}', sourceName).replace('{session}', rollup.sessionCode ? tl('lesson_plan.criteria_session_code', 'live session {code}').replace('{code}', rollup.sessionCode) : rollup.sessionLabel || tl('lesson_plan.criteria_live_session', 'the live session')) : rollup.status === 'pre-check' ? tl('lesson_plan.criteria_precheck_ignored', 'The latest live results come from a pre-check, which runs before teaching, so they are not shown as criteria met.') : rollup.status === 'other-quiz' ? tl('lesson_plan.criteria_other_quiz', 'The latest live results come from {quiz}, not the quiz these criteria were built from, so they are not shown here.').replace('{quiz}', sourceName) : tl('lesson_plan.criteria_hint', 'Run the exit ticket in a live session and the share of students meeting each criterion appears here.');
     return /*#__PURE__*/React.createElement("div", {
-      className: "bg-white p-4 rounded-lg border border-indigo-100",
+      id: "lp-section-criteria",
+      className: "bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-20",
       "data-success-criteria": "plan",
       "data-help-key": "lesson_plan_success_criteria"
     }, /*#__PURE__*/React.createElement("h3", {
@@ -2113,7 +2352,7 @@ function LessonPlanView(props) {
     "data-karaoke-group": "directInstruction",
     "data-karaoke-active": lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'directInstruction' ? 'true' : undefined,
     onClick: e => lpClickPlayGroup('directInstruction', e),
-    className: `bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.directInstruction !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('directInstruction')}`
+    className: `bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-20${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.directInstruction !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('directInstruction')}`
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(BookOpen, {
@@ -2136,7 +2375,7 @@ function LessonPlanView(props) {
     t: t
   }), addedFor('directInstruction')), /*#__PURE__*/React.createElement("div", {
     id: "lp-section-practice",
-    className: "grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-4"
+    className: "grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-20"
   }, /*#__PURE__*/React.createElement("div", {
     "data-karaoke-group": "guidedPractice",
     "data-karaoke-active": lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'guidedPractice' ? 'true' : undefined,
@@ -2190,7 +2429,7 @@ function LessonPlanView(props) {
     "data-karaoke-group": "closure",
     "data-karaoke-active": lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'closure' ? 'true' : undefined,
     onClick: e => lpClickPlayGroup('closure', e),
-    className: `bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.closure !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('closure')}`
+    className: `bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-20${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.closure !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('closure')}`
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(CheckCircle2, {
@@ -2220,7 +2459,8 @@ function LessonPlanView(props) {
     phase: null,
     t: t
   })), (Array.isArray(generatedContent?.data.extensions) ? generatedContent.data.extensions.length > 0 : !!generatedContent?.data.extensions) && /*#__PURE__*/React.createElement("div", {
-    className: "bg-white p-4 rounded-lg border border-indigo-100 mt-4"
+    id: "lp-section-extensions",
+    className: "bg-white p-4 rounded-lg border border-indigo-100 mt-4 scroll-mt-20"
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-4 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Sparkles, {
@@ -2313,7 +2553,7 @@ function LessonPlanView(props) {
   }))))), !audienceView && typeof props.onGenerateTeachingScript === 'function' && /*#__PURE__*/React.createElement("div", {
     id: "lp-section-script",
     tabIndex: -1,
-    className: "mt-8 border-t border-indigo-200 pt-6 scroll-mt-4"
+    className: "mt-8 border-t border-indigo-200 pt-6 scroll-mt-20"
   }, window.AlloModules?.LessonTeachingScriptView && (!props.teachingScriptLoadState || props.teachingScriptLoadState === 'ready') ? React.createElement(window.AlloModules.LessonTeachingScriptView, {
     key: String(generatedContent.id),
     generatedContent,
@@ -2391,7 +2631,7 @@ function LessonPlanView(props) {
           return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
         });
         if (!Array.isArray(existing)) throw new Error('Station storage is not a list');
-        localStorage.setItem('alloflow_stem_stations', JSON.stringify(existing.concat(station)));
+        if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_stem_stations', JSON.stringify(existing.concat(station)));else localStorage.setItem('alloflow_stem_stations', JSON.stringify(existing.concat(station)));
       } catch (_) {
         addToast && addToast(tr('lesson_plan.stem_station_save_failed', 'The STEAM station could not be saved on this device. Your saved stations have been kept. Try again after checking device storage.'), 'error');
         return;
@@ -2442,7 +2682,7 @@ function LessonPlanView(props) {
       "aria-hidden": "true"
     }, "→")));
   }))), /*#__PURE__*/React.createElement("div", {
-    className: "no-print flex justify-center pb-8"
+    className: "no-print flex flex-wrap items-center justify-center gap-3 pb-8"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleExportPDF,
@@ -2451,18 +2691,41 @@ function LessonPlanView(props) {
     className: "flex items-center gap-2 bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none shadow-lg"
   }, /*#__PURE__*/React.createElement(Printer, {
     size: 18
-  }), " ", t('lesson_plan.print_pdf_button') || 'Print / PDF')), !audienceView && /*#__PURE__*/React.createElement("div", {
+  }), " ", t('lesson_plan.print_pdf_button') || 'Print / PDF'), !audienceView && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-lesson-plan-open-block": "true",
+    title: "Open a zero-AI timed small-group intervention block in AlloFlow Packets pre-filled from this lesson plan.",
+    onClick: () => {
+      const rawTitle = String(generatedContent.data.title || sourceTopic || 'Small-Group Lesson Block').trim().slice(0, 100);
+      const blobText = [rawTitle, sourceTopic, ...(objectives || []).map(o => _lessonPlanText(o))].join(' ').toLowerCase();
+      let preset = 'literacy_upper_20';
+      if (/\b(fraction|denominator|numerator|mixed number|equivalent)\b/.test(blobText)) preset = 'fractions_mastery_20';else if (/\b(equation|algebra|variable|balance|solve for x|expression)\b/.test(blobText)) preset = 'algebra_balance_20';else if (/\b(multiplic|area model|partial product|array|factor)\b/.test(blobText)) preset = 'area_model_20';else if (/\b(place value|regroup|base.?10|tens and ones|hundreds)\b/.test(blobText)) preset = 'place_value_regroup_20';else if (/\b(clock|elapsed time|telling time|minute|hour)\b/.test(blobText)) preset = 'time_elapsed_20';else if (/\b(number line|integer|negative|decimal|coordinate)\b/.test(blobText)) preset = 'number_line_20';else if (/\b(math|word problem|add|subtract|divid|ratio|percent|geometry)\b/.test(blobText)) preset = 'math_schema_20';else if (/\b(morpholog|prefix|suffix|root|syllab|multisyllab)\b/.test(blobText)) preset = 'morphology_upper_20';else if (/\b(phonics|phoneme|digraph|blend|cvc|sound|decod)\b/.test(blobText)) preset = 'literacy_k3_20';
+      const rawVocab = lessonList(generatedContent.data.vocabulary || generatedContent.data.keyVocabulary || generatedContent.data.keyTerms);
+      const words = rawVocab.map(v => {
+        if (typeof v === 'string') return v.split(/[:\-—(]/)[0].trim();
+        if (v && typeof v === 'object') return String(v.term || v.word || v.label || '').trim();
+        return '';
+      }).filter(Boolean).slice(0, 10);
+      const base = typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || '') ? './packets-lesson-block.html' : 'https://alloflow-cdn.pages.dev/packets-lesson-block.html';
+      let url = base + '#preset=' + encodeURIComponent(preset) + '&title=' + encodeURIComponent(rawTitle);
+      if (words.length) url += '&words=' + encodeURIComponent(words.join(', '));
+      if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+    },
+    className: "flex items-center gap-2 bg-white text-indigo-800 border-2 border-indigo-300 px-6 py-3 rounded-full font-bold hover:bg-indigo-50 transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, "Run Offline Small-Group Block ", /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "→"))), !audienceView && /*#__PURE__*/React.createElement("div", {
     className: "mt-8 pt-8 border-t-2 border-dashed border-slate-200"
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-sm font-black text-slate-600 uppercase tracking-widest mb-4 text-center"
-  }, t('progression.title')), !progressionData ? /*#__PURE__*/React.createElement("button", {
+  }, t('progression.title') || 'Learning Progression'), !progressionData ? /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-help-key": "lesson_plan_progression",
     "aria-busy": !!isGeneratingProgression,
     onClick: handleGenerateProgression,
     disabled: isGeneratingProgression || lessonPlanAiOff,
     title: lessonPlanAiTitle,
-    className: "w-full py-6 rounded-2xl border-2 border-dashed border-indigo-600 hover:border-indigo-400 hover:bg-indigo-50 transition-all motion-reduce:transition-none group flex flex-col items-center justify-center gap-2 text-indigo-600 hover:text-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+    className: "w-full py-6 rounded-2xl border-2 border-dashed border-indigo-600 hover:border-indigo-400 hover:bg-indigo-50 transition-all motion-reduce:transition-none group flex flex-col items-center justify-center gap-2 text-indigo-700 hover:text-indigo-900 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
   }, isGeneratingProgression ? /*#__PURE__*/React.createElement(RefreshCw, {
     size: 24,
     className: "animate-spin motion-reduce:animate-none"
@@ -2471,7 +2734,7 @@ function LessonPlanView(props) {
     className: "rotate-90"
   }), /*#__PURE__*/React.createElement("span", {
     className: "font-bold text-sm"
-  }, isGeneratingProgression ? t('progression.analyzing_btn') : t('progression.analyze_btn')), /*#__PURE__*/React.createElement("span", {
+  }, isGeneratingProgression ? t('progression.analyzing_btn') || 'Analyzing learning progression…' : t('progression.analyze_btn') || 'Analyze Learning Progression'), /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-normal text-slate-700"
   }, t('progression.helper_text'))) : /*#__PURE__*/React.createElement("div", {
     className: "animate-in motion-reduce:animate-none slide-in-from-bottom-4 space-y-4"
@@ -2479,12 +2742,12 @@ function LessonPlanView(props) {
     className: "flex justify-between items-center mb-2 px-2"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-xs font-bold text-indigo-900 uppercase tracking-wider"
-  }, t('progression.recommended_header')), /*#__PURE__*/React.createElement("button", {
+  }, t('progression.recommended_header') || 'Recommended Progression'), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    "aria-label": t('common.close'),
+    "aria-label": t('common.close') || 'Close',
     onClick: handleSetProgressionDataToNull,
     className: "min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-indigo-600 p-1 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
-    title: t('common.close')
+    title: t('common.close') || 'Close'
   }, /*#__PURE__*/React.createElement(X, {
     size: 20
   }))), /*#__PURE__*/React.createElement("div", {
@@ -2516,7 +2779,8 @@ function LessonPlanView(props) {
 }
 LessonPlanView.helpers = Object.freeze({
   buildSummaryHtml: _lessonPlanSummaryHtml,
-  buildStudyHtml: _lessonPlanStudyHtml
+  buildStudyHtml: _lessonPlanStudyHtml,
+  buildPlainText: _lessonPlanBuildPlainText
 });
 
 // Bundled with Analysis and Lesson Plan so direction and labels work before TextPipelineHelpers loads.

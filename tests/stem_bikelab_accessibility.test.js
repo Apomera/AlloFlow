@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -29,7 +30,7 @@ describe('Bike Lab accessibility', () => {
     expect(text).toContain("var signalLabels = { left_straight:");
     // The pictures are named by what the arm is doing. A name like "for a right turn" would answer the question.
     expect(text).toContain("h('div', { role: 'img', 'aria-label': signalLabels[kind] || __alloT('stem.bikelab.a11y_rider_seen_from_behind', 'Rider seen from behind') }, armPoseSvg(kind))");
-    expect(text.slice(text.indexOf('var signalLabels = {'), text.indexOf('armPoseSvg(kind))'))).not.toMatch(/for a (left|right) turn|slowing or stopping/);
+    expect(sliceBetween(text, 'var signalLabels = {', 'armPoseSvg(kind))')).not.toMatch(/for a (left|right) turn|slowing or stopping/);
     expect(text).toContain("role: 'img', 'aria-label': __alloAriaFill(__alloT('stem.bikelab.a11y_bicycle_parts_diagram_selected_part_use_the_parts_by', 'Bicycle parts diagram. Selected part: {name}.");
     expect(text).toContain('Use the Parts by category buttons to select a part.');
   });

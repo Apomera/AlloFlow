@@ -13,7 +13,7 @@ describe('Voice Detective confusion matrix accessibility', () => {
 
   it('names the table and exposes column and row header relationships', () => {
     const text = source();
-    expect(text).toContain("'aria-label': 'Emotion confusion matrix: target emotion by picked emotion'");
+    expect(text).toContain(`'aria-label': __alloT('sel.voicedetective.a11y_emotion_confusion_matrix_target_emotion_by_picked_emotio', "Emotion confusion matrix: target emotion by picked emotion")`);
     expect(text).toContain("h('th', { scope: 'col'");
     expect(text).toContain("scope: 'col', 'aria-label': 'Picked ' + em.label");
     expect(text).toContain("h('th', { scope: 'row'");

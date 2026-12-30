@@ -1925,10 +1925,14 @@
         var blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), records: safe }, null, 2)],
                             { type: 'application/json' });
         var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'alloflow_device_storage_export.json';
-        a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+        var url = URL.createObjectURL(blob);
+        try {
+          a.href = url;
+          a.download = 'alloflow_device_storage_export.json';
+          a.click();
+        } finally {
+          setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+        }
       }).catch(function (e) {
         alert('Could not export device storage: ' + String((e && e.message) || e));
       });

@@ -37,6 +37,7 @@
   "overrides": {
     "zod@4.5.4": "4.6.7",
     "ws": "8.23.1",
+    "semver@7.5.3": "7.8.6",
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.10"
     }

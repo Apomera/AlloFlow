@@ -305,7 +305,7 @@ describe('Applied Challenge Studio host wiring', () => {
     const sidebarProps = host.slice(host.indexOf('moduleKey="SidebarPanels.GeneratorActionsView"'), host.indexOf('moduleKey="SidebarPanels.GeneratorActionsView"') + 14000);
     expect(sidebarProps).toMatch(/\bappliedChallengeFamily\b/);
     expect(sidebarProps).toMatch(/\bsetAppliedChallengeFamily\b/);
-    expect(host).toContain('View: window.AlloModules.AppliedChallengeView, studentResponses, studentWorkStatus,');
+    expect(host).toContain('View: window.AlloModules.AppliedChallengeView, voiceEditorRef, studentResponses: activeStudentResponses, studentWorkStatus,');
     expect(host).toContain('handleNoteUpdate, callGemini: studentAiFeaturesHidden ? null : callGemini, addToast, gradeLevel, t,');
     expect(dispatcher).toContain("_acAmbient(appliedChallengeFamily, 'decide')");
     expect(dispatcher).toContain("_acAmbient(appliedChallengeScope, 'standard')");

@@ -87,6 +87,7 @@ async function readable(page: Page, available: number, large = false) {
   return { ...m, text };
 }
 async function focusStyle(p: Locator) {
+  await p.page().waitForTimeout(500); // the ring fades in; read it when it is complete
   const s = await p.evaluate(el => {
     const style = getComputedStyle(el);
     const luminance = (color: string) => {
@@ -110,6 +111,8 @@ async function phaseGuide(page: Page) {
   return phases;
 }
 async function audit(page: Page, name: string) {
+  // The host page's body is one screen tall; a line that crosses its end cannot be judged.
+  await page.addStyleTag({ content: 'body {height:auto!important;}' });
   await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
   const result = await page.evaluate(async () => (window as any).axe.run({ include: [['.diss-zoom-bar'], ['.diss-stage__header'], ['.diss-stage__handoff'], ['.diss-workflow']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } }));
   await writeFile(`${out}/${name}-axe.json`, JSON.stringify(result, null, 2));
@@ -227,6 +230,7 @@ test('fresh Study does not imply completed learning phases', async ({ page }) =>
   await page.locator('#diss-route-study').focus(); await page.keyboard.press('Enter');
   const phases = await phaseGuide(page); expect(phases[5].current).toBe('step');
   const after = await proof(page); expect({ ...after, guided: before.guided }).toEqual(before);
+  await page.locator('.diss-mission__overview > summary').click();
   await page.locator('.diss-workflow').screenshot({ path: `${out}/fresh-study-phases.png`, style: captureStyle });
   await page.locator('#diss-route-explore').focus(); await page.keyboard.press('Enter');
   expect(await phaseGuide(page)).toEqual(initialPhases);
@@ -246,6 +250,7 @@ test('returning to an earlier phase preserves recorded evidence', async ({ page 
   await page.locator('#diss-route-explore').focus(); await page.keyboard.press('Space');
   expect(await phaseGuide(page)).toEqual(initialPhases);
   expect({ ...await proof(page), guided: before.guided }).toEqual(before);
+  await page.locator('.diss-mission__overview > summary').click();
   await page.locator('.diss-workflow').screenshot({ path: `${out}/return-phases.png`, style: captureStyle });
 });
 for (const guided of [true, false]) test(`${guided ? 'Guided' : 'Identify'} view setup promises a chooser and preserves the current view`, async ({ page }) => {

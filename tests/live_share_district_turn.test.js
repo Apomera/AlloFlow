@@ -131,7 +131,7 @@ describe('Live Share client relay fallback', () => {
   const src = readFileSync('live_share_source.jsx', 'utf8').split(/\r?\n/);
   const from = (prefix) => src.findIndex(l => l.startsWith(prefix));
   const sanStart = from('function sanitizeLiveShareMatchmakerUrl');
-  const sanEnd = sanStart + src.slice(sanStart).indexOf('}');
+  const sanEnd = sanStart + src.slice(sanStart).indexOf('}'); // allow-raw-slice: array of lines
   const code = [
     src[from('const LIVE_SHARE_DEFAULT_MATCHMAKER_URL')],
     src[from('const LIVE_SHARE_LEGACY_DEFAULT_MATCHMAKER_URL')],

@@ -134,6 +134,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('substancePsychoe
     color: 'slate',
     category: 'self-regulation',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _subT = (ctx && ctx.theme) || {};
       var _subHC = !!_subT.isContrast, _subL = !_subHC && !_subT.isDark;
@@ -221,7 +222,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('substancePsychoe
           { id: 'print', label: 'Handout', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Substance Use sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.substancepsychoed.a11y_substance_use_sections', "Substance Use sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -522,7 +523,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('substancePsychoe
             h('label', { htmlFor: 'su-rel', style: { display: 'block', fontSize: 12, color: _subFg('#7dd3fc'), fontWeight: 800, marginBottom: 6 } }, 'My relationship with [substance] right now'),
             h('div', { style: { fontSize: 11, color: _subFg('#94a3b8'), marginBottom: 6, fontStyle: 'italic', lineHeight: 1.5 } }, 'Just describe what is actually going on. No judgment, no future tense. What is your current relationship with whatever you\'re thinking about?'),
             h('textarea', { id: 'su-rel', value: d.myRelationship || '',
-              placeholder: 'Right now I...',
+              placeholder: __alloT('sel.substancepsychoed.a11y_right_now_i', "Right now I..."),
               onChange: function(e) { setSU({ myRelationship: e.target.value }); },
               onBlur: function(e) { scanSubstanceText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 100, padding: 10, borderRadius: 6, border: '1px solid ' + _subBd('#334155'), background: _subBg('#1e293b'), color: _subFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.75, resize: 'vertical' } })
@@ -549,7 +550,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('substancePsychoe
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
                   h('input', { type: 'range', min: 0, max: 10, value: imp,
                     onChange: function(e) { setSU({ importance: parseInt(e.target.value, 10) }); },
-                    style: { flex: 1, minHeight: 44 }, 'aria-label': 'Importance', 'aria-valuetext': imp + ' out of 10' }),
+                    style: { flex: 1, minHeight: 44 }, 'aria-label': __alloT('sel.substancepsychoed.a11y_importance', "Importance"), 'aria-valuetext': imp + ' out of 10' }),
                   h('span', { style: { fontSize: 16, fontWeight: 800, color: _subFg('#fde68a'), minWidth: 50, textAlign: 'right' } }, imp + ' / 10')
                 )
               ),
@@ -558,7 +559,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('substancePsychoe
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
                   h('input', { type: 'range', min: 0, max: 10, value: conf,
                     onChange: function(e) { setSU({ confidence: parseInt(e.target.value, 10) }); },
-                    style: { flex: 1, minHeight: 44 }, 'aria-label': 'Confidence', 'aria-valuetext': conf + ' out of 10' }),
+                    style: { flex: 1, minHeight: 44 }, 'aria-label': __alloT('sel.substancepsychoed.a11y_confidence', "Confidence"), 'aria-valuetext': conf + ' out of 10' }),
                   h('span', { style: { fontSize: 16, fontWeight: 800, color: _subFg('#bbf7d0'), minWidth: 50, textAlign: 'right' } }, conf + ' / 10')
                 )
               ),
@@ -567,7 +568,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('substancePsychoe
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
                   h('input', { type: 'range', min: 0, max: 10, value: rdy,
                     onChange: function(e) { setSU({ readiness: parseInt(e.target.value, 10) }); },
-                    style: { flex: 1, minHeight: 44 }, 'aria-label': 'Readiness', 'aria-valuetext': rdy + ' out of 10' }),
+                    style: { flex: 1, minHeight: 44 }, 'aria-label': __alloT('sel.substancepsychoed.a11y_readiness', "Readiness"), 'aria-valuetext': rdy + ' out of 10' }),
                   h('span', { style: { fontSize: 16, fontWeight: 800, color: _subFg('#e9d5ff'), minWidth: 50, textAlign: 'right' } }, rdy + ' / 10')
                 )
               ),
@@ -818,7 +819,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('substancePsychoe
       else if (view === 'print') body = renderPrintView();
       else body = renderHome();
 
-      return h('div', { className: 'selh-substance', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Substance Use Psychoeducation' },
+      return h('div', { className: 'selh-substance', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.substancepsychoed.a11y_substance_use_psychoeducation', "Substance Use Psychoeducation") },
         header(),
         navTabs(),
         (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

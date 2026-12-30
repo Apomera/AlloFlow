@@ -321,7 +321,7 @@ describe('tour card navigation', () => {
       expect(host.querySelector('svg path[fill="url(#beamGradient)"]')).not.toBeNull();
     } finally { delete window.__alloBotMuzzle; }
     const botSrc = readFileSync('allobot_source.jsx', 'utf8');
-    expect(botSrc).toContain('zIndex: (holdingPointer && !isSleeping) ? 11055 :');
+    expect(botSrc).toContain('(holdingPointer && !isSleeping) ? 11055 :');
     expect(botSrc).toContain('if (isSleeping) return null;');
     expect(botSrc).toContain('window.__alloBotMuzzle = null');
   });

@@ -20,6 +20,15 @@ const rule = (source, selector) => {
 const THEMED = '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"])';
 
 describe('word supports in reading themes', () => {
+  it('resets inherited emphasis only on explanations and lets the learner choose typography', () => {
+    for (const source of [CSS, BUILT]) {
+      const chip = rule(source, 'span[data-reading-gloss]');
+      expect(chip).toMatch(/font-weight:\s*400/);
+      expect(chip).toMatch(/font-style:\s*normal/);
+      expect(chip).toContain('box-decoration-break: clone');
+      expect(chip).not.toMatch(/font-family|font-size|letter-spacing|line-height/);
+    }
+  });
   it('a gloss is a chip in the theme surface with the theme text colour and border', () => {
     const gloss = rule(CSS, THEMED + ' span[data-reading-gloss]');
     expect(gloss).toBeTruthy();
@@ -32,7 +41,7 @@ describe('word supports in reading themes', () => {
     // text rule: [data-reading-theme="dark"] span. The gloss rule adds an
     // element to the same four parts, so it wins both.
     expect(CSS).toContain(THEMED + ' .bg-indigo-50');
-    expect(CSS).toContain('[data-reading-theme="dark"] h1, [data-reading-theme="dark"] h2, [data-reading-theme="dark"] h3, [data-reading-theme="dark"] p, [data-reading-theme="dark"] span');
+    expect(CSS).toContain('[data-reading-theme="dark"] :is(h1,h2,h3,p,span,li,div,summary):where(');
     expect(CSS.indexOf(THEMED + ' span[data-reading-gloss]')).toBeGreaterThan(CSS.indexOf(THEMED + ' .bg-indigo-50'));
   });
   it('the reading card accent follows the theme, and high contrast uses its text colour', () => {

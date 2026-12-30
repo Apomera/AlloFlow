@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — University of Maine System Student Conduct Code (2025)</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">University of Maine System Student Conduct Code (2025)</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">3 Headings</span>
+    <span class="stat-pill">0 Tables</span>
+    <span class="stat-pill">0 Described Graphics</span>
+    <span class="stat-pill">11 Links</span>
+    <span class="stat-pill">5 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> readable (13 lines)</span>
+    <span><strong>Remediated cues:</strong> 624 structured announcements (3 headings, 0 tables, 5 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Reported findings] Baseline veraPDF 1.30.2 PDF/UA-2 failed 147 check(s) across multiple ISO 14289-2 rule(s).</li>
+        <li>[Source text] University of Maine System</li>
+        <li>[Source text] Student Conduct Code</li>
+        <li>[Source text] Effective Date: August 1, 2025</li>
+        <li>[Source text] In complying with the letter and spirit of applicable laws and pursuing</li>
+        <li>[Source text] its own goals of diversity, the University of Maine System does not</li>
+        <li>[Source text] discriminate on the grounds of race, color, religion, sex, sexual</li>
+        <li>[Source text] orientation, transgender status, gender, gender identity or expression,</li>
+        <li>[Source text] ethnicity, national origin, citizenship status, familial status, ancestry, age,</li>
+        <li>[Source text] disability physical or mental, genetic information, or veterans or military</li>
+        <li>[Source text] status in employment, education, and all other programs and activities.</li>
+        <li>[Source text] The University provides reasonable accommodations to qualified</li>
+        <li>[Preview truncated] 74 additional line(s) omitted (showing first 11 of 85).</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge unverified">PDF/UA-2: 0 failed checks (368,369 passed; baseline 147 failed)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (624)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (3)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (11)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (5)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 624 of 624</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="text">[Paragraph] University of Maine System · Board of Trustees Policy Section 501 · AlloFlow Accessible Rebuild (Unsigned Draft)</li>
+        <li data-kind="heading">[Heading Level 1] University of Maine System Student Conduct Code (2025)</li>
+        <li data-kind="text">[Paragraph] Effective Date: August 1, 2025 (Complete 60-Page Systemwide Conduct Code)</li>
+        <li data-kind="text">[Paragraph] Original Source: UMS Board of Trustees Student Conduct Code (2025UMS-Student-Code-of-Conduct_2.pdf)</li>
+        <li data-kind="link">[Link] UMS Board of Trustees Student Conduct Code (2025UMS-Student-Code-of-Conduct_2.pdf)</li>
+        <li data-kind="landmark">[Landmark: Navigation — Table of contents]</li>
+        <li data-kind="heading">[Heading Level 2] Contents</li>
+        <li data-kind="list">[List item] 1. Policy Statement, Reporting Concerns, Bias, Accommodations &amp; Amnesty</li>
+        <li data-kind="link">[Link] 1. Policy Statement, Reporting Concerns, Bias, Accommodations &amp; Amnesty</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="landmark">[Landmark: Complementary — Non-discrimination and reasonable accommodations notice]</li>
+        <li data-kind="text">[Paragraph] Non-Discrimination &amp; Reasonable Accommodations: The University of Maine System does not discriminate on the grounds of race, color, religion, sex, sex</li>
+        <li data-kind="link">[Link] (207) 581-1226</li>
+        <li data-kind="link">[Link] 711</li>
+        <li data-kind="heading">[Heading Level 2] 1. Policy Statement, Reporting Concerns, Bias, Accommodations &amp; Amnesty</li>
+        <li data-kind="text">[Paragraph] The Student Conduct Code (“Code”) is a requirement under the University of Maine System (“University”) Board of Trustees Policy Section 501 and exists</li>
+        <li data-kind="text">[Paragraph] The Code process is intended to be a learning experience that can yield growth, behavioral changes, and personal understanding of one’s responsibiliti</li>
+        <li data-kind="text">[Paragraph] What constitutes a violation of the Code and what sanctions may be imposed will be determined using the definitions set forth in the Code in effect at</li>
+        <li data-kind="text">[Paragraph] Reporting Concerns Regarding the Application of this Code Student rights and responsibilities are outlined throughout this Code. If students have ques</li>
+        <li data-kind="text">[Paragraph] If those questions or concerns remain unresolved, the student may contact the Conduct Officer’s supervisor or the Coordinator of UMS Student Conduct. </li>
+        <li data-kind="text">[Paragraph] Bias and Conflict of Interest Faculty, staff, and students participating or serving in any role or process under the Code have the obligation to be un</li>
+        <li data-kind="text">[Paragraph] Additionally, each is required to affirm no Conflict of Interest with their role or responsibility, or bias, prior to participating in each matter und</li>
+        <li data-kind="list">[List item] A. Any Party has the right, for demonstrated bias or Conflict of</li>
+        <li data-kind="text">[Paragraph] Interest, to request the removal of an Investigator, Conduct Officer, Student Conduct Hearing Board (SCHB) member, or Appeal Panel member. Requests fo</li>
+        <li data-kind="list">[List item] B. Removal of an Investigator, Conduct Officer, SCHB member, or</li>
+        <li data-kind="text">[Paragraph] Appeal Panel member, for demonstrated bias or conflict of interest, will be within the authority and at the discretion of the Coordinator of UMS Stude</li>
+        <li data-kind="text">[Paragraph] Student Conduct Amnesty The University strives to maintain a balance between student support and accountability. The University believes in addressing</li>
+        <li data-kind="text">[Paragraph] Students who report information about an alleged Violence Against Women Act (VAWA) (sexual assault (rape, non-consenual fondling, incest, or statutory</li>
+        <li data-kind="list">[List item] I. JURISDICTION</li>
+        <li data-kind="text">[Paragraph] This Code applies when the University has jurisdiction over both the Responding Party and the alleged conduct.</li>
+        <li data-kind="list">[List item] A. The University has jurisdiction over the Responding Party when the Responding Party is, at the time of the alleged conduct, any</li>
+        <li data-kind="list">[List item] 1. A student at the University.</li>
+        <li data-kind="list">[List item] a. A “student” means any person who has accepted, registered, or enrolled in any course or program offered by the University, incl</li>
+        <li data-kind="list">[List item] b. A student is considered to be “enrolled” at the</li>
+        <li data-kind="text">[Paragraph] University until such time as the student has:</li>
+        <li data-kind="list">[List item] i. Officially graduated from the University; or ii. Been officially dismissed from the University; or iii. Been absent from the Un</li>
+        <li data-kind="list">[List item] 2. A University-recognized Student Organization, or any</li>
+        <li data-kind="text">[Paragraph] Student Organization not recognized at the time of the report, but under University probation or suspension.</li>
+        <li data-kind="list">[List item] a. Individual and Organizational Responsibility: The</li>
+        <li data-kind="text">[Paragraph] University will, on a case-by-case basis, determine whether any violations of this Code are individual, organizational; or both, in nature. In determi</li>
+        <li data-kind="text">[Paragraph] Were members acting in concert, or did the individual’s membership in the organization serve as an impetus for the alleged violation? (e) Did the viol</li>
+        <li data-kind="list">[List item] b. The University reserves the right to resolve Student</li>
+        <li data-kind="text">[Paragraph] Organizational allegations with the individual students, the Student Organization, or both. Joint action may happen simultaneously or with action agai</li>
+        <li data-kind="list">[List item] B. The University has jurisdiction over the alleged conduct when the alleged conduct occurs:</li>
+        <li data-kind="list">[List item] 1. On any campus/Institution of the University, on any</li>
+        <li data-kind="text">[Paragraph] University Property or when the alleged conduct involves University Property; or</li>
+        <li data-kind="list">[List item] 2. At an activity or program sponsored by the University; or</li>
+        <li data-kind="list">[List item] 3. In any context where the University can demonstrate a substantial interest regardless of the location of the conduct, including</li>
+        <li data-kind="list">[List item] a. Any University educational process; or</li>
+        <li data-kind="list">[List item] b. Legitimate function of the University; or</li>
+        <li data-kind="list">[List item] c. The health or safety of any individual.</li>
+        <li data-kind="list">[List item] C. It is at the University’s discretion to determine whether jurisdiction applies. In general, jurisdiction is determined as of th</li>
+        <li data-kind="list">[List item] D. If a student officially withdraws from the University or does not participate in the disciplinary process, the process will con</li>
+        <li data-kind="text">[Paragraph] II. DEFINITIONS</li>
+        <li data-kind="list">[List item] A. Adaptable Conflict Resolution (ACR): is a type of informal resolution for cases that are based in conflict amongst individuals </li>
+        <li data-kind="list">[List item] B. Advisor: An individual assisting or supporting any Party involved in any matter governed by this Code. An Advisor may not serve</li>
+        <li data-kind="text">[Paragraph] University employees, and attorneys. Advisors are not permitted to speak on behalf of their student and all communications (written and verbal) includ</li>
+        <li data-kind="list">[List item] C. Affirmative Consent: A person’s voluntary agreement to engage in specific sexual contact.</li>
+        <li data-kind="list">[List item] 1. Affirmative Consent must be:</li>
+        <li data-kind="list">[List item] a. informed, freely, and actively given, and consist of a mutually agreeable and understandable exchange of words or actions; and </li>
+        <li data-kind="list">[List item] b. clear, knowing, and voluntary; and</li>
+        <li data-kind="list">[List item] c. active, not passive.</li>
+        <li data-kind="list">[List item] 2. Consent may be revoked at any time and when outwardly communicated that Consent is withdrawn, sexual activity must cease.</li>
+        <li data-kind="list">[List item] 3. Silence, passivity, or absence of resistance, in and of itself, cannot be interpreted as Consent.</li>
+        <li data-kind="list">[List item] 4. Consent can be given by words or actions, as long as those words or actions create mutually understandable and clear permission</li>
+        <li data-kind="list">[List item] 5. Past Consent does not imply future Consent. Even in the context of an ongoing relationship, Consent must be sought and freely g</li>
+        <li data-kind="list">[List item] 6. Consent to engage in one form of sexual activity does not imply Consent to engage in any other sexual activity.</li>
+        <li data-kind="list">[List item] 7. Consent to engage in sexual activity with one person does not imply Consent to engage in sexual activity with any other person.</li>
+        <li data-kind="list">[List item] 8. It is not Affirmative Consent when the exchange involves unwanted physical force, coercion, intimidation and/or threats.</li>
+        <li data-kind="list">[List item] 9. If an individual is mentally or physically incapacitated or otherwise impaired such that one cannot understand the fact, nature</li>
+        <li data-kind="text">[Paragraph] Incapacitation is known or should be known to a Reasonable Person, there is no Consent. This includes conditions resulting from voluntary alcohol or d</li>
+        <li data-kind="list">[List item] 10. Affirmative Consent is not valid if the person is too young to Consent to sexual activity under applicable Maine</li>
+        <li data-kind="text">[Paragraph] Law ( legislature.maine.gov (title17) - Asec254.html) , even if the minor wanted to engage in the activity.</li>
+        <li data-kind="link">[Link] legislature.maine.gov (title17)</li>
+        <li data-kind="list">[List item] 11. In evaluating whether Consent was given, consideration will be given to the totality of the facts and circumstances, including</li>
+        <li data-kind="list">[List item] a. the extent to which a Reporting Party affirmatively used words or actions indicating a willingness to engage in sexual contact </li>
+        <li data-kind="list">[List item] b. whether a Reasonable Person in the Responding</li>
+        <li data-kind="text">[Paragraph] Party’s position would have understood such person’s words and acts as an expression of Consent; and</li>
+        <li data-kind="list">[List item] c. whether there are any circumstances, known or reasonably apparent to the Responding Party, demonstrating Incapacitation or lack</li>
+        <li data-kind="list">[List item] D. Agreement-Based Resolution (ABR): is a type of informal resolution used to resolve minor violations of the Code that do not war</li>
+        <li data-kind="text">[Paragraph] Responding Party accepts responsibility, as more fully described in this Code.</li>
+        <li data-kind="list">[List item] E. Appeal Panel: A group of individuals that reviews and makes decisions on appeals challenging a Determination from a</li>
+        <li data-kind="text">[Paragraph] Conduct Resolution Meeting (CRM), or Student Conduct Hearing Board (SCHB).</li>
+        <li data-kind="list">[List item] F. Conduct Officer: A person who has received specialized training and is designated by the University to address alleged violatio</li>
+        <li data-kind="list">[List item] G. Conduct Resolution Meeting (CRM): A meeting with a Conduct</li>
+        <li data-kind="text">[Paragraph] Officer to determine if a Responding Party has violated any section(s) of the Code, as more fully described in this Code.</li>
+        <li data-kind="list">[List item] H. Conflict of Interest: When a person or related organization has an existing or future interest or association which conflicts w</li>
+        <li data-kind="list">[List item] I. Coordinator of UMS Student Conduct: The individual designated by the University of Maine System, and anyone they designate in t</li>
+        <li data-kind="list">[List item] J. Crimes of Violence: The federal Family Educational Rights and</li>
+        <li data-kind="text">[Paragraph] Privacy Act provides an exception that allows for Institutions to disclose the results of the conduct process for alleged crimes of violence. The offe</li>
+        <li data-kind="list">[List item] K. Disciplinary File: A file of all incident reports and associated documents where a student or Student Organization may have bee</li>
+        <li data-kind="text">[Paragraph] Disciplinary Files are retained in accordance with the University of Maine Record Management Practices (APL IV-D).</li>
+        <li data-kind="list">[List item] L. Disciplinary Record: A student or Student Organization is considered to have a Disciplinary Record when the student or Student </li>
+        <li data-kind="text">[Paragraph] Based Resolutions (more fully described in this Code). Disciplinary Records are retained in accordance with the University of Maine Record Management </li>
+        <li data-kind="list">[List item] M. Hearing Officer: A University Official, including, and not limited to, a Conduct Officer or Student Conduct Hearing Board Chair</li>
+        <li data-kind="text">[Paragraph] Code and to impose sanctions when it has been determined that a violation has occurred.</li>
+        <li data-kind="list">[List item] N. Incapacitation; Incapacitated: An individual who is Incapacitated lacks the ability to make rational, reasonable decisions beca</li>
+        <li data-kind="list">[List item] 1. Where alcohol or other drugs are involved, incapacitation is a state beyond impairment or intoxication, and involves an assessm</li>
+        <li data-kind="list">[List item] O. Interim Actions: Actions, as more fully described in this Code, taken to promote the safety and well-being of the Parties and/o</li>
+        <li data-kind="list">[List item] P. Institution: Any one of the schools, campuses, or centers within the University of Maine System (the &quot;University&quot;), including:</li>
+        <li data-kind="list">[List item] ● University of Maine at Augusta</li>
+        <li data-kind="list">[List item] ● University of Maine at Farmington</li>
+        <li data-kind="list">[List item] ● University of Maine at Fort Kent</li>
+        <li data-kind="list">[List item] ● University of Maine at Machias</li>
+        <li data-kind="list">[List item] ● University of Maine</li>
+        <li data-kind="list">[List item] ● University of Maine at Presque Isle</li>
+        <li data-kind="list">[List item] ● University of Southern Maine</li>
+        <li data-kind="list">[List item] ● University of Maine School of Law</li>
+        <li data-kind="text">[Paragraph] This definition encompasses all constituent entities of the University of Maine System and all University Property associated therewith.</li>
+        <li data-kind="list">[List item] Q. No Contact Order: An administrative directive issued by a</li>
+        <li data-kind="text">[Paragraph] University Official prohibiting contact, indirectly and directly, between two or more individuals. Once issued, it can be reinforced/continued by a He</li>
+        <li data-kind="list">[List item] R. Notice: Official written communication from the University, which is considered effective if hand delivered, mailed with signat</li>
+        <li data-kind="text">[Paragraph] University email account with confirmation of delivery. The University’s primary method of communication throughout the conduct process is via email s</li>
+        <li data-kind="list">[List item] S. Party; Parties: May refer to the Reporting Party, Responding</li>
+        <li data-kind="text">[Paragraph] Party, or the both Parties collectively.</li>
+        <li data-kind="list">[List item] T. Preponderance of the Evidence: A standard that requires a fact or event to have more likely than not occurred, e.g., a greater </li>
+        <li data-kind="list">[List item] U. Reasonable Person: A representative individual under similar circumstances to the person in question, who exercises care, skill</li>
+        <li data-kind="list">[List item] V. Reporting Party: Any person who alleges they, themselves, have been harmed by a student or Student Organization and directly ag</li>
+        <li data-kind="text">[Paragraph] University’s discretion, the University may be the Reporting Party in a Case if the Reporting Party declines to participate and/or the University dete</li>
+        <li data-kind="list">[List item] W. Responding Party: Any student or Student Organization that has been alleged to have violated this Code or has been charged with</li>
+        <li data-kind="text">[Paragraph] Responding Party is a Student Organization, the President of the Student Organization will serve as the Responding Party and single point of contact f</li>
+        <li data-kind="list">[List item] X. Student Conduct Hearing Board; SCHB, or Hearing Board: A body of trained University persons providing due process to</li>
+        <li data-kind="text">[Paragraph] Responding Parties accused of violating this Code, the membership and procedures of which is more fully described below.</li>
+        <li data-kind="list">[List item] Y. Student Organizations are voluntary associations of two or more actively enrolled University students that are studentinitiated</li>
+        <li data-kind="text">[Paragraph] Varying opportunities and requirements exist to be a recognized Student Organization. University-recognized Student Organizations, including those ope</li>
+        <li data-kind="list">[List item] Z. Support Person: A person who provides emotional or personal support or other assistance to a Party during the investigative and</li>
+        <li data-kind="text">[Paragraph] Person include, but are not limited to, family members, friends, or University employees. Support Persons are not permitted to speak on behalf of thei</li>
+        <li data-kind="text">[Paragraph] AA. University of Maine System (the “University”): Means either collectively or singularly, any of the of following campuses/Institutions and/or cente</li>
+        <li data-kind="text">[Paragraph] BB. University Official: Any person employed or engaged by the University to perform assigned administrative or professional responsibilities, includi</li>
+        <li data-kind="list">[List item] 1. Real Property: Land, buildings, fixtures, improvements, and any interests therein.</li>
+        <li data-kind="list">[List item] 2. Personal Property: All property, other than real property, and any interests therein.</li>
+        <li data-kind="text">[Paragraph] DD. VAWA (Violence Against Women Act) Offenses: Offenses of sexual assault (rape, fondling, incest or statutory rape), domestic violence, dating viole</li>
+        <li data-kind="text">[Paragraph] III. VIOLATIONS The following violations contravene this Code. The violations listed below are considered in the context of the student&#39;s responsibili</li>
+        <li data-kind="list">[List item] A. Academic Offenses</li>
+        <li data-kind="list">[List item] 1. Academic Integrity Violations as more fully defined in the</li>
+        <li data-kind="text">[Paragraph] University’s Board of Trustee Policy Section 314 Academic Integrity: including, but not limited to:</li>
+        <li data-kind="list">[List item] a. Cheating: The act or attempted act of deception by which a Responding Party seeks to misrepresent that they have mastered infor</li>
+        <li data-kind="list">[List item] b. Contributing to Academic Misconduct: Assisting another person’s, student’s, or Student Organization’s academic misconduct.</li>
+        <li data-kind="list">[List item] c. Fabrication: The use of invented information or the falsification of research or other findings in an academic exercise.</li>
+        <li data-kind="list">[List item] d. Plagiarism: The submission of another’s work as one’s own, without adequate attribution. This includes work generated by or ori</li>
+        <li data-kind="list">[List item] e. Other forms of Academic Misconduct: Any actions by which one seeks an unfair academic advantage over others, or violations of t</li>
+        <li data-kind="list">[List item] 2. Changing, Altering, or Being an accessory to changing and/or</li>
+        <li data-kind="text">[Paragraph] Altering without permission a grade in a grade book, on a test, a “change of grade” form, an electronic record, or other official academic record of t</li>
+        <li data-kind="list">[List item] 3. Multiple Submissions of Work: Submitting the same academic work, or substantially the same work, for more than one class course</li>
+        <li data-kind="list">[List item] 4. Tampering with, Circumventing, or Destroying any educational material or resource in a manner that deprives any other student o</li>
+        <li data-kind="list">[List item] 5. Tampering with, Destruction, or Falsification of Official</li>
+        <li data-kind="text">[Paragraph] Records: Intentionally or knowingly altering or destroying official documents or presenting false official documents or information from such document</li>
+        <li data-kind="list">[List item] 6. Violation of Course Rules: Any action that violates course rules as contained in a course syllabus which is rationally related </li>
+        <li data-kind="list">[List item] 7. Violation of Professional Standards and/or Ethics: A violation of professional standards or ethical code related to one’s inten</li>
+        <li data-kind="list">[List item] B. Offenses Involving University Operations</li>
+        <li data-kind="list">[List item] 1. Causing a Disturbance: Conduct which causes interference with or results in substantial disruption of University activities.</li>
+        <li data-kind="list">[List item] 2. Failure to Comply with Sanction or Agreement: Failure to comply with a sanction imposed under this Code; or failure to comply w</li>
+        <li data-kind="list">[List item] 3. Failure to Identify: Failure to identify oneself accurately to a</li>
+        <li data-kind="text">[Paragraph] University employee performing their official duties.</li>
+        <li data-kind="list">[List item] 4. Interference with Code Enforcement: Interference with a</li>
+        <li data-kind="text">[Paragraph] Reporting Party, Responding Party, witness, investigation or the carrying out of procedures defined in this Code.</li>
+        <li data-kind="list">[List item] 5. Interference with or Failure to Comply with a University</li>
+        <li data-kind="text">[Paragraph] Official: Direct interference with or failure to comply with a University Official in the performance of their official duties.</li>
+        <li data-kind="list">[List item] 6. Reckless Conduct: Conduct that is inherently or potentially unsafe to other persons and a reasonable person would be aware of t</li>
+        <li data-kind="list">[List item] 7. Supplying False Information: Knowingly providing incorrect or untrue information to a University Official in pursuit of their o</li>
+        <li data-kind="list">[List item] 8. Unauthorized Representation: An individual or entity claiming to represent the University or University employees without the a</li>
+        <li data-kind="list">[List item] 9. Violation of Housing Contract: Violation of housing contract(s), except when the housing contract specifically provides for an </li>
+        <li data-kind="text">[Paragraph] University rule, policy, procedure, standard of conduct, or code of ethics governing a Student Organization as defined above. 11.Violation of other Pu</li>
+        <li data-kind="list">[List item] C. Offenses Impacting Health &amp; Safety</li>
+        <li data-kind="list">[List item] 1. Creating a Dangerous Condition: Creation of a fire hazard or other dangerous condition, which may cause harm or actually does c</li>
+        <li data-kind="list">[List item] 2. False Reporting of Dangerous Conditions: Giving or causing to be given false reports of an emergency, fire or other dangerous c</li>
+        <li data-kind="list">[List item] 3. Endangering Health or Safety: Conduct which threatens or endangers the health or safety of any individual including that of the</li>
+        <li data-kind="list">[List item] 5. Illegal Possession, Use, or Sale of Alcohol, other Drugs, or</li>
+        <li data-kind="text">[Paragraph] Tobacco: Illegal possession, use, distribution, or sale of alcohol, other drugs, drug paraphernalia, or tobacco as defined by State or Federal law.</li>
+        <li data-kind="list">[List item] 6. Violation of Alcohol, other Drugs, or Tobacco and Smoke</li>
+        <li data-kind="text">[Paragraph] Free Policies: Violations of alcohol,other drugs, or tobacco and smoke free policies. 7.Interference with Safety Equipment or Alarms: Tampering with, </li>
+        <li data-kind="list">[List item] 8. Restricting Traffic Flow: Restriction, obstructing, or impeding normal pedestrian or vehicle traffic flow anywhere on Universit</li>
+        <li data-kind="text">[Paragraph] Unauthorized use or possession of explosive components, chemicals, etc., such as fireworks, explosives, gas, or compressed air. 10.Violation of Weapon</li>
+        <li data-kind="list">[List item] D. Offenses Involving Other People</li>
+        <li data-kind="list">[List item] 1. Assault: Intentionally, knowingly, or recklessly causing bodily injury or offensive physical contact to another person.</li>
+        <li data-kind="list">[List item] 2. Behavior That Restricts Freedom: The use of physical force or violence or imminent threat of physical force or violence to rest</li>
+        <li data-kind="list">[List item] 3. Causing Fear of Physical Harm: Intentionally or knowingly placing another person in fear of imminent bodily injury.</li>
+        <li data-kind="list">[List item] 4. Dating Violence: Violence committed against a person by an individual who is or has been in a social relationship of a romantic</li>
+        <li data-kind="list">[List item] 5. Discrimination: Disparate treatment based on actual or perceived race, color, religion, sex, sexual orientation, transgender st</li>
+        <li data-kind="list">[List item] 6. Domestic Violence: A felony or misdemeanor crime of violence committed by:</li>
+        <li data-kind="list">[List item] a. A current or former spouse or intimate partner of the victim; or</li>
+        <li data-kind="list">[List item] b. A person with whom the victim shares a child in common; or</li>
+        <li data-kind="list">[List item] c. A person who is cohabitating with, or has cohabitated with, the victim as a spouse or intimate partner; or</li>
+        <li data-kind="list">[List item] d. A person similarly situated to a spouse of the victim under the domestic or family violence laws of the jurisdiction in which t</li>
+        <li data-kind="list">[List item] e. By any other person against an adult or youth victim who is protected from that person&#39;s acts under the domestic or family viol</li>
+        <li data-kind="list">[List item] f. All forms of domestic violence prohibited by Maine law are also included.</li>
+        <li data-kind="list">[List item] 7. Gender Discrimination: Discriminating against an individual on the basis of that individual’s actual or perceived sex, sexual o</li>
+        <li data-kind="list">[List item] 8. Harassment: Severe or pervasive unwelcome conduct, including but not limited to: comments; jokes; acts; other verbal or physica</li>
+        <li data-kind="list">[List item] a. The degree to which the conduct affected one or more students’ education or individual’s employment;</li>
+        <li data-kind="list">[List item] b. The nature, scope, frequency, duration, and location of the incident(s);</li>
+        <li data-kind="list">[List item] c. The identity, number, and relationships of persons involved;</li>
+        <li data-kind="list">[List item] d. Whether the conduct arose in the context of other discriminatory conduct;</li>
+        <li data-kind="list">[List item] e. Whether the conduct altered the conditions of the</li>
+        <li data-kind="text">[Paragraph] Reporting Party’s educational or work performance and/or UMS programs or activities;</li>
+        <li data-kind="list">[List item] f. Whether the conduct implicates academic freedom or protected speech; and</li>
+        <li data-kind="list">[List item] g. Other relevant factors that may arise from consideration of the reported facts and circumstances.</li>
+        <li data-kind="list">[List item] 9. Hazing: Any intentional, knowing, or reckless action or situation, including harassing behavior, or any activity expected of an</li>
+        <li data-kind="list">[List item] ● Whipping, beating, striking, electronic shocking, placing of a harmful substance on someone’s body, or similar activity;</li>
+        <li data-kind="list">[List item] ● Causing, coercing, or otherwise inducing sleep deprivation, exposure to the elements, confinement in a small space, extreme cali</li>
+        <li data-kind="list">[List item] ● Causing, coercing, or otherwise inducing another person to consume food, liquid, alcohol, drugs, or other substances;</li>
+        <li data-kind="list">[List item] ● Causing, coercing, or otherwise inducing another person to perform sexual acts;</li>
+        <li data-kind="list">[List item] ● Any activity that places another person in reasonable fear of bodily harm through the use of threatening words or conduct;</li>
+        <li data-kind="list">[List item] ● Any activity against another person that includes a criminal violation of local, State,</li>
+        <li data-kind="text">[Paragraph] Tribal, or Federal law; and</li>
+        <li data-kind="list">[List item] ● Any activity that induces, causes, or requires another person to perform a duty or task that involves a criminal violation of lo</li>
+        <li data-kind="list">[List item] 10. Interference with Residential Life: Significant interference with University residential life.</li>
+        <li data-kind="list">[List item] 11. Intimate Partner Violence: means any of the acts that constitute abuse under 19-A M.R.S.A. §4010202(1)(A to H) ( legislature.m</li>
+        <li data-kind="link">[Link] legislature.maine.gov (title19)</li>
+        <li data-kind="text">[Paragraph] Asec4102.html ) that are committed by an individual who is or has been in a social relationship with another individual of an intimate nature regardle</li>
+        <li data-kind="list">[List item] 12. Intimidation: The improper use of authority, coercion, or threat for the purpose of compelling or deterring action against tha</li>
+        <li data-kind="list">[List item] 13. Invasion of Privacy: The violation of another individual’s reasonable expectation of privacy where the circumstances justify t</li>
+        <li data-kind="list">[List item] 14. Indecent Conduct: Exhibition, including by electronic means, of the genitals, anus, or pubic area of a person other than for l</li>
+        <li data-kind="list">[List item] 15. Retaliation: Adverse action taken by an individual(s) or group or organization against any person or group for participating i</li>
+        <li data-kind="list">[List item] 16. Sexual Assault: Sexual assault means an offense that meets the definition of rape, fondling, incest, or statutory rape.</li>
+        <li data-kind="list">[List item] a. Rape is the penetration, no matter how slight, of the vagina or anus with any body part or object, or oral penetration by a sex</li>
+        <li data-kind="list">[List item] b. Fondling is the touching of the private body parts of another person for the purpose of sexual gratification, without the conse</li>
+        <li data-kind="list">[List item] c. Incest is sexual intercourse between persons who are related to each other within the degrees wherein marriage is prohibited by</li>
+        <li data-kind="list">[List item] d. Statutory rape is sexual intercourse with a person who is under the statutory age of consent.</li>
+        <li data-kind="list">[List item] e. All forms of sexual assault and sexual contact prohibited by Maine law are also included.</li>
+        <li data-kind="list">[List item] 17. “Sexual violence” means conduct that constitutes:</li>
+        <li data-kind="list">[List item] a. Any crimes in Maine listed at Maine Revised Statutes Title 17-A, Chapter 11</li>
+        <li data-kind="link">[Link] Maine Revised Statutes Title 17-A, Chapter 11</li>
+        <li data-kind="list">[List item] b. Unauthorized dissemination of certain private images pursuant to 17‑A M.R.S.A. §511‑A ;</li>
+        <li data-kind="link">[Link] 17‑A M.R.S.A. §511‑A</li>
+        <li data-kind="list">[List item] c. Aggravated sex trafficking or sex trafficking pursuant to 17‑A M.R.S.A. §852 or 853, respectively; or</li>
+        <li data-kind="link">[Link] 17‑A M.R.S.A. §852</li>
+        <li data-kind="list">[List item] d. Sexual harassment as defined in 14 M.R.S.A. §6000 .</li>
+        <li data-kind="link">[Link] 14 M.R.S.A. §6000</li>
+        <li data-kind="list">[List item] 18. Sexual Harassment: Includes unwelcome sexual advances, requests for sexual favors, and other verbal or physical conduct of a s</li>
+        <li data-kind="list">[List item] a. Tangible Employment or Educational Action (quid pro quo): This type of sexual harassment occurs when the terms or conditions of</li>
+        <li data-kind="text">[Paragraph] University program or activity. Generally, a person who engages in this type of sexual harassment is an agent or employee with some authority conferre</li>
+        <li data-kind="list">[List item] b. Hostile Environment: Sexual harassment that creates a hostile environment is based on sex and exists when the harassment: i.Is </li>
+        <li data-kind="list">[List item] c. A hostile environment can be created by anyone involved in a University program or activity, such as an administrator, faculty </li>
+        <li data-kind="text">[Paragraph] University guest. Offensiveness alone is not enough to create a hostile environment. Although repeated incidents increase the likelihood that a hostil</li>
+        <li data-kind="list">[List item] i. The degree to which the conduct affected one or more students’ education or individual’s employment; and ii. The nature, scope,</li>
+        <li data-kind="list">[List item] v. Whether the conduct arose in the context of other discriminatory conduct; and vi. Whether the conduct altered the conditions of</li>
+        <li data-kind="list">[List item] 19. Sexual Misconduct: Includes, but is not limited to, prostituting another person, watching or taking pictures, videos, or audio</li>
+        <li data-kind="text">[Paragraph] Consent of your sexual partner, removing one’s condom during sex without the knowledge and Consent of one’s partner(s) (also known as “stealthing”), p</li>
+        <li data-kind="list">[List item] 20. Stalking: Engaging in a course of conduct directed at a specific person that would cause a Reasonable Person to:</li>
+        <li data-kind="list">[List item] a. Fear for the person&#39;s safety or the safety of others; or</li>
+        <li data-kind="list">[List item] b. Suffer substantial emotional distress.</li>
+        <li data-kind="list">[List item] c. For the purposes of this definition: course of conduct means two or more acts, including, but not limited to, acts in which the</li>
+        <li data-kind="list">[List item] d. A reasonable person is as defined in the Definitions above.</li>
+        <li data-kind="list">[List item] e. Substantial emotional distress means significant mental suffering or anguish that may, but does not necessarily, require medica</li>
+        <li data-kind="list">[List item] f. All forms of stalking prohibited by applicable law are also included.</li>
+        <li data-kind="list">[List item] 21. Unauthorized Recording: Making or attempting to make audio, video, or photographic recordings of a person who has a reasonable</li>
+        <li data-kind="list">[List item] a. People have an expectation of privacy in private areas such as locker rooms, residence hall rooms, and restrooms.</li>
+        <li data-kind="list">[List item] b. In general, the unauthorized recording of course content, classroom sessions, meetings held under this Code, and confidential U</li>
+        <li data-kind="list">[List item] c. The unauthorized distribution of approved academic recordings (such as a classroom recording provided as an accommodation) is a</li>
+        <li data-kind="list">[List item] E. Offenses Involving Property</li>
+        <li data-kind="list">[List item] 1. Defacement, Destruction, or Misuse of Property:</li>
+        <li data-kind="text">[Paragraph] Intentionally, knowingly, or recklessly misusing, tampering with, damaging, destroying, or defacing University Property or the property of others with</li>
+        <li data-kind="list">[List item] 2. Misuse of University Computer Network or Computers:</li>
+        <li data-kind="text">[Paragraph] Misuse of the University computer network or computers including, but not limited to, theft of computer files or data, e-mail, or other electronically</li>
+        <li data-kind="list">[List item] 3. Theft or Unauthorized Use: Theft, attempted theft, or unauthorized acquisition, removal, distribution, or use of the property o</li>
+        <li data-kind="list">[List item] 4. Trespassing: Trespassing or unauthorized presence on the property of another, including University Property.</li>
+        <li data-kind="list">[List item] 5. Motor Vehicle Violations: Violation of applicable University motor vehicle policies and/or state, local, or federal laws and or</li>
+        <li data-kind="list">[List item] F. General Infractions</li>
+        <li data-kind="list">[List item] 1. Aiding Infraction: Knowing assisting in a Code Violation.</li>
+        <li data-kind="list">[List item] 2. Attempted Violations: Attempts to violate this Code, including unsuccessful attempts, are prohibited and shall be treated the s</li>
+        <li data-kind="list">[List item] 3. Continued Infraction: Continued infractions of this Code.</li>
+        <li data-kind="list">[List item] 4. Conviction of a Crime: Conviction of any crime that threatens: (a) any educational process or legitimate function of the Univer</li>
+        <li data-kind="list">[List item] 5. Interference with or Failure to Comply with Public Safety</li>
+        <li data-kind="text">[Paragraph] Personnel: Direct interference with or failure to comply with any public safety personnel in the performance of their official duties.</li>
+        <li data-kind="list">[List item] 6. Other Illegal Activity: Violating any applicable law, regulation, or rule (e.g., local, state, or federal).</li>
+        <li data-kind="text">[Paragraph] IV. SANCTIONS If a Responding Party admits to a violation of this Code to the Investigator, Conduct Officer, Student Conduct Hearing Board, or Appeal </li>
+        <li data-kind="text">[Paragraph] Sanctions do not become final until any opportunity to appeal (see Appeals section) has passed. Thus, a Party who chooses to appeal a suspension or di</li>
+        <li data-kind="text">[Paragraph] NOTE: When a sanction is imposed for any alleged VAWA (see Definition Section above), Sexual Harassment, Sexual Violence, or Sexual Misconduct violati</li>
+        <li data-kind="list">[List item] A. Assigned Educational Actions: This may include educational programming, research projects, reflective essays, presentations, he</li>
+        <li data-kind="list">[List item] B. Ban/No Trespass Order: A ban or Criminal No Trespass Order prohibits a student from being in a particular location at the</li>
+        <li data-kind="text">[Paragraph] University. The ban or No Trespass Order may prohibit the student from being on all University property. Failure to comply with a ban/No Trespass Orde</li>
+        <li data-kind="list">[List item] C. Community Contribution: Service that benefits the public good, people, a community, an organization, or the University.</li>
+        <li data-kind="list">[List item] D. Deferred Sanction: A specified period of time during which a sanction has been imposed but stayed and certain conditions or exp</li>
+        <li data-kind="text">[Paragraph] Disciplinary Suspension effective for 1 year and student must provide proof of completion of 40 hours of community contribution means that the violati</li>
+        <li data-kind="list">[List item] E. Disciplinary Dismissal: Permanent separation (subject to a right of review after five years) from the University.</li>
+        <li data-kind="list">[List item] 1. Responding Parties who are dismissed will not be permitted to attend any of the Institutions within the University of</li>
+        <li data-kind="text">[Paragraph] Maine System or to attend any University functions. Students who are dismissed are not permitted to be on University property without written permissi</li>
+        <li data-kind="list">[List item] 2. The Registrar will place a service indicator on the Student’s</li>
+        <li data-kind="text">[Paragraph] Academic Record to indicate the Disciplinary Dismissal after any appeal has been decided or the appeal window has expired. Any courses in progress and</li>
+        <li data-kind="list">[List item] 3. Responding Parties sanctioned to Disciplinary Dismissal who have been found responsible for a Crime of Violence, including VAWA</li>
+        <li data-kind="text">[Paragraph] After five (5) years from the date of the Disciplinary Dismissal, the Responding Party may submit a written request to the Coordinator of UMS Student </li>
+        <li data-kind="list">[List item] 4. Readmission: After five (5) years from the date of the</li>
+        <li data-kind="text">[Paragraph] Disciplinary Dismissal, the Responding Party may submit a written request to the Coordinator of UMS Student Conduct to be considered for readmission t</li>
+        <li data-kind="text">[Paragraph] This committee may draw on the membership of existing committees (such as current members of the SCHB or Appeal Panel); and shall include representati</li>
+        <li data-kind="list">[List item] F. Disciplinary Probation: A specified period of time when any further violation(s), will be viewed as a new violation and as a vi</li>
+        <li data-kind="list">[List item] G. Disciplinary Suspension: Separation from the University of</li>
+        <li data-kind="text">[Paragraph] Maine System for a specific period of time; up to five (5) years, and until any stated condition(s) is/are met.</li>
+        <li data-kind="list">[List item] 1. Responding Parties subject to Disciplinary Suspension will not be permitted to attend any of the Institutions within the</li>
+        <li data-kind="text">[Paragraph] University of Maine System or to attend any University functions until all conditions of the Disciplinary Suspension are met and the Disciplinary Susp</li>
+        <li data-kind="list">[List item] 2. The Registrar will place a service indicator on the Student’s</li>
+        <li data-kind="text">[Paragraph] Academic Record to indicate the Disciplinary Suspension after any appeal has been decided or the appeal window has expired. Any courses in progress an</li>
+        <li data-kind="list">[List item] 3. Responding Parties sanctioned to Disciplinary Suspension who have been found responsible for a Crime of Violence, including VAW</li>
+        <li data-kind="text">[Paragraph] Suspension period has ended, the letter describing the Disciplinary Suspension will no longer be attached to the official transcript. If the end date </li>
+        <li data-kind="list">[List item] H. Housing Contract Probation: Housing Contract</li>
+        <li data-kind="text">[Paragraph] Probation may be imposed for a length of time that continues through the execution of a future Housing Contract and means that, during the specified p</li>
+        <li data-kind="list">[List item] I. Loss of Recognition (Student Organizations):</li>
+        <li data-kind="text">[Paragraph] Suspension or permanent dismissal of a recognized Student Organization from a particular Institution at the University. A Loss of Recognition for a sp</li>
+        <li data-kind="text">[Paragraph] When the term of the suspension has ended, the Student Organization may apply to regain recognition and may be required to complete a reactivation pro</li>
+        <li data-kind="list">[List item] J. Loss of or Restriction of Privileges or Activities: Loss and/or withdrawal of services or the loss of the privilege to particip</li>
+        <li data-kind="text">[Paragraph] Student Organizations or from being hired or selected by programs/departments to serve in leadership roles; restriction from participation in or atten</li>
+        <li data-kind="list">[List item] K. Official Warning: Formal acknowledgment of a violation and the expectation that it will not be repeated. An Official Warning re</li>
+        <li data-kind="list">[List item] L. Reassignment, Removal, or Suspension from University</li>
+        <li data-kind="text">[Paragraph] Housing. Removal from a particular hall or all campus housing (Housing Contract Termination and/or Housing Suspension) from one or more Institutions.</li>
+        <li data-kind="list">[List item] M. Restitution: Reimbursement to the owner (including the</li>
+        <li data-kind="text">[Paragraph] University) of the property damaged, stolen, removed, or used without authority up to the replacement value of said property as determined by the Cond</li>
+        <li data-kind="list">[List item] N. Other action(s) as the Conduct Officer, SCHB, or Appeal Panel, may reasonably deem appropriate, examples include but are not li</li>
+        <li data-kind="list">[List item] 1. Academic degree revocation.</li>
+        <li data-kind="list">[List item] 2. Termination from student employment.</li>
+        <li data-kind="list">[List item] 3. Monetary fine for recognized Student Organizations only Individual Responsible Parties are not subject to monetary assessments.</li>
+        <li data-kind="text">[Paragraph] Aggravating Factor(s) : The University may impose a more severe sanction on a Responding Party when the Conduct Officer, SCHB, or Appeal Panel determi</li>
+        <li data-kind="list">[List item] V. RESOLUTION PROCEDURES</li>
+        <li data-kind="text">[Paragraph] NOTE: Regarding Title IX: For any alleged violation of this Code that is within the jurisdiction of, and involves matters covered by, University of Ma</li>
+        <li data-kind="text">[Paragraph] Similarly, for an alleged violation of this Code that is within the jurisdiction of, and involves matters as defined and covered by, the University of</li>
+        <li data-kind="text">[Paragraph] NOTE: For any allegation of this Code that is a VAWA (see Definitions Section), Sexual Harassment, Sexual Violence, and/or Sexual Misconduct violation</li>
+        <li data-kind="text">[Paragraph] NOTE: For any allegations of this Code that is a Crime of Violence, VAWA, Sexual Harassment, Sexual Violence, and/or Sexual Misconduct violation, any </li>
+        <li data-kind="list">[List item] A. Reporting Violations</li>
+        <li data-kind="list">[List item] 1. Alleged violations of this Code may be brought by</li>
+        <li data-kind="text">[Paragraph] University employees, students, or members of the general public and will result in the initiation of a Preliminary Inquiry.</li>
+        <li data-kind="list">[List item] 2. Reports may be made anonymously; however anonymous reporting may limit the University’s ability to investigate and respond.</li>
+        <li data-kind="list">[List item] B. Preliminary Inquiry</li>
+        <li data-kind="list">[List item] 1. When a report is received, a Conduct Officer will conduct a</li>
+        <li data-kind="text">[Paragraph] Preliminary Inquiry to determine whether the alleged conduct constitutes a potential violation under the Code and if so, whether a reasonable basis ex</li>
+        <li data-kind="list">[List item] 2. Following the Preliminary Inquiry and a determination that the circumstances alleged warrant further review, and before intervi</li>
+        <li data-kind="text">[Paragraph] Party. Notice will include:</li>
+        <li data-kind="list">[List item] a. Reporting Party(ies); and</li>
+        <li data-kind="list">[List item] b. Date(s) of alleged occurrence(s); and</li>
+        <li data-kind="list">[List item] c. Description of the alleged conduct constituting each alleged violation; and</li>
+        <li data-kind="list">[List item] d. Maximum possible sanctions which may be imposed; and</li>
+        <li data-kind="list">[List item] e. Right to have an Advisor and a Support Person of their choice; and</li>
+        <li data-kind="list">[List item] f. Right to review the information to be used in the determination; and</li>
+        <li data-kind="list">[List item] g. Any Interim Action(s), if applicable; and</li>
+        <li data-kind="list">[List item] h. A copy of, or link to, this Code.</li>
+        <li data-kind="list">[List item] 3. The University retains the right to determine when and in what resolution format any alleged Code violations are heard, as well</li>
+        <li data-kind="list">[List item] 4. If there is no reasonable cause to conclude that the Code has been violated, the disciplinary process will end and the</li>
+        <li data-kind="text">[Paragraph] Responding Party will be notified by the Conduct Officer.</li>
+        <li data-kind="list">[List item] C. Interim Actions</li>
+        <li data-kind="list">[List item] 1. A Responding Party may have privileges revoked or restricted pending the outcome of the regular conduct resolution process if, </li>
+        <li data-kind="text">[Paragraph] Officer, the Responding Party’s continued presence or use of privileges at the University is likely to pose:</li>
+        <li data-kind="list">[List item] a. A substantial threat to themselves, the Reporting</li>
+        <li data-kind="text">[Paragraph] Party, or other people; or</li>
+        <li data-kind="list">[List item] b. Significant risk of property damage; or</li>
+        <li data-kind="list">[List item] c. Significant risk of disruption to or interference with the normal operations of the University.</li>
+        <li data-kind="list">[List item] d. In addition, prior to graduating and pending the regular conduct resolution process, the</li>
+        <li data-kind="text">[Paragraph] University may withhold an enrolled student&#39;s degree for serious alleged misconduct that would typically result in a formal investigation and/or refer</li>
+        <li data-kind="list">[List item] 2. Interim Actions, including but not limited to: University</li>
+        <li data-kind="text">[Paragraph] Property usage restrictions (bans and/or No Trespass Orders); University account holds; academic degree holds, removal from or reassignment within Uni</li>
+        <li data-kind="list">[List item] 3. Interim Actions are effective immediately and are in effect through any request for a review of the interim action; unless othe</li>
+        <li data-kind="text">[Paragraph] Action.</li>
+        <li data-kind="list">[List item] 4. Students who are banned or who receive a No Trespass</li>
+        <li data-kind="text">[Paragraph] Order that includes their classroom locations, may work with the associated faculty to explore any options to continue to participate in their class(e</li>
+        <li data-kind="list">[List item] 5. An interim suspension, defined as a temporary suspension from the University, University property, and all University events an</li>
+        <li data-kind="text">[Paragraph] Student Organization when the organization engages or threatens to engage in behavior that poses a danger of harm to others; exhibits behavior that re</li>
+        <li data-kind="text">[Paragraph] A Student Organization on interim suspension must immediately cease all operations and activities unless otherwise authorized in writing by the Chief </li>
+        <li data-kind="list">[List item] 6. When a student is under an interim suspension, they are not permitted to be on University property, to continue in their course</li>
+        <li data-kind="text">[Paragraph] Conduct Officer may require that the student be escorted to and from any such meetings by the Institution’s security or police personnel. The student’</li>
+        <li data-kind="text">[Paragraph] A decision to permit the student to attempt to finish courses that were in progress at the time of the interim suspension, does not guarantee the abil</li>
+        <li data-kind="list">[List item] 7. A Responding Party who has been issued an Interim</li>
+        <li data-kind="text">[Paragraph] Action may request a review of that decision within five (5) full business days after notification of the Interim Action by contacting the CSAO, or th</li>
+        <li data-kind="list">[List item] 8. The request for review must be in writing and include the rationale for the review and a statement as to why the</li>
+        <li data-kind="text">[Paragraph] Interim Action should be overturned or modified.</li>
+        <li data-kind="list">[List item] 9. The review of the Interim Action(s) will be conducted by the CSAO, or their designee, at the Responding</li>
+        <li data-kind="text">[Paragraph] Party’s Institution and a meeting will be scheduled to occur at for a date and time agreeable to the Responding Party within three (3) business days o</li>
+        <li data-kind="list">[List item] 10. The review will include an opportunity for the</li>
+        <li data-kind="text">[Paragraph] Responding Party to provide information and for the CSAO or their designee to ask questions and seek clarification of the information used in the init</li>
+        <li data-kind="list">[List item] 11. The Responding Party may be accompanied by an</li>
+        <li data-kind="text">[Paragraph] Advisor and/or a Support Person.</li>
+        <li data-kind="list">[List item] 12. The Responding Party will not have the right to question witnesses and/or to call their own witnesses for purposes of the Inte</li>
+        <li data-kind="list">[List item] 13. A written determination will be promptly provided to the</li>
+        <li data-kind="text">[Paragraph] Responding Party within two (2) business days of the Interim Action review meeting. The decision of the reviewer is final and may not be appealed.</li>
+        <li data-kind="list">[List item] 14. Interim Actions are to remain in place until all</li>
+        <li data-kind="text">[Paragraph] University hearings and appeals are final or all University appeal periods have ended unless indicated otherwise in writing. The University has the di</li>
+        <li data-kind="list">[List item] 15. The imposition of an Interim Action does not replace the regular conduct resolution process, which shall proceed separately an</li>
+        <li data-kind="text">[Paragraph] Resolution Formats. Every attempt will be made to act expeditiously with the regular conduct resolution procedures.</li>
+        <li data-kind="list">[List item] 16. If a student officially withdraws from the University or does not participate in the disciplinary process, the process will co</li>
+        <li data-kind="text">[Paragraph] University or graduate until the student is found not responsible for a violation of this Code or until any imposed sanctions have been satisfied.</li>
+        <li data-kind="list">[List item] D. Formal Investigation</li>
+        <li data-kind="list">[List item] 1. For more serious or complex cases, the Conduct Officer, at their discretion, may initiate a Formal Investigation and serve as t</li>
+        <li data-kind="list">[List item] 2. The University may, where appropriate, temporarily delay the Formal Investigation when criminal charges on the basis of the sam</li>
+        <li data-kind="list">[List item] 3. Prior to commencement of a Formal Investigation, the</li>
+        <li data-kind="text">[Paragraph] Conduct Officer will provide written Notice to the Responding Party. Notice will include the following:</li>
+        <li data-kind="list">[List item] a. Alleged Code violation(s) and a description of the alleged conduct constituting each alleged violation; and</li>
+        <li data-kind="list">[List item] b. Reporting Party(ies); and</li>
+        <li data-kind="list">[List item] c. Date(s) of alleged conduct; and</li>
+        <li data-kind="list">[List item] d. Right to have an Advisor and a Support Person of their choice; and</li>
+        <li data-kind="list">[List item] e. Right to review the information to be used in the</li>
+        <li data-kind="text">[Paragraph] Determination; and</li>
+        <li data-kind="list">[List item] f. Any Interim Action, if applicable; and</li>
+        <li data-kind="list">[List item] g. Maximum possible sanction(s) which may be imposed; and</li>
+        <li data-kind="list">[List item] h. The name of the investigator, if identified, and if not, a follow up notification will be provided once identified; and</li>
+        <li data-kind="list">[List item] i. A copy of, or link to, this Code.</li>
+        <li data-kind="list">[List item] 4. Investigation Process</li>
+        <li data-kind="list">[List item] a. Will follow applicable standards for reliability, thoroughness, impartiality, timeliness, and fairness.</li>
+        <li data-kind="list">[List item] b. Will entail recorded interviews with relevant Parties and witnesses, obtaining and reviewing available evidence, and identifyin</li>
+        <li data-kind="list">[List item] c. Witnesses should have material knowledge of the alleged incident and Character Witnesses will not be utilized. The investigator</li>
+        <li data-kind="list">[List item] d. Will, when referring the matter to a SCHB, be summarized in a written report by the investigator that identifies the relevant e</li>
+        <li data-kind="list">[List item] e. Will not make determinations as to whether the</li>
+        <li data-kind="text">[Paragraph] Responding Party is responsible for any Code violation(s).</li>
+        <li data-kind="list">[List item] 5. While Formal Investigation times may vary, in general, the</li>
+        <li data-kind="text">[Paragraph] University strives to complete investigations within sixtyfive (65) business days. If a Formal Investigation is going to take longer than sixty-five (</li>
+        <li data-kind="list">[List item] 6. Upon the conclusion of the Formal Investigation, if the</li>
+        <li data-kind="text">[Paragraph] Conduct Officer determines that there is no reasonable cause to conclude that the Code has been violated, the disciplinary process will end and the Pa</li>
+        <li data-kind="list">[List item] E. Resolution Formats</li>
+        <li data-kind="text">[Paragraph] The resolution format is determined by the Conduct Officer and based on the seriousness of the matter, the impact on the Parties and the community, th</li>
+        <li data-kind="list">[List item] 1. Agreement-Based Resolution (ABR) is a type of informal resolution used to resolve some minor violations of the Code; such as th</li>
+        <li data-kind="text">[Paragraph] Administrative Policy/Guide (such as Housing/Residence Life Policies, Tobacco Free Policy, etc.), that do not warrant additional investigation and whe</li>
+        <li data-kind="list">[List item] a. Agreement-Based Resolution is not used when the alleged behavior poses a serious, active, and/or imminent risk to the Universit</li>
+        <li data-kind="text">[Paragraph] Responding Party has a significant prior conduct history.</li>
+        <li data-kind="list">[List item] b. When the alleged violation(s) are determined to be suitable for an ABR, a Compliance Letter or request for a meeting will be em</li>
+        <li data-kind="text">[Paragraph] University email account by the Conduct Officer, or their designee, and include the concern(s) observed.</li>
+        <li data-kind="list">[List item] c. An ABR meeting may be required in situations that warrant a discussion with a University official before resolving. Following t</li>
+        <li data-kind="list">[List item] d. Compliance Letters will include actions that must be taken by the Responding Party to resolve the concern(s) and a date they ne</li>
+        <li data-kind="list">[List item] e. If the concern(s) are addressed by the Responding</li>
+        <li data-kind="text">[Paragraph] Party according to the terms in the Compliance Letter, no further action is taken and formal disciplinary proceedings are not initiated.</li>
+        <li data-kind="list">[List item] f. Disciplinary proceedings may be initiated if the concern(s) are not addressed by the Responding Party in their entirety by the </li>
+        <li data-kind="list">[List item] g. ABRs/Compliance Letters are not appealable. The</li>
+        <li data-kind="text">[Paragraph] Responding Party has two business days after the day the Compliance Letter is emailed to request a Conduct Resolution Meeting if they disagree with th</li>
+        <li data-kind="list">[List item] h. ABRs/ Compliance Letters are part of a Responding</li>
+        <li data-kind="text">[Paragraph] Party’s Disciplinary File and do not result in an official Disciplinary Record; however they are considered in resolving future violations by the Resp</li>
+        <li data-kind="list">[List item] i. Repeat violations generally are not eligible for resolution by ABR and will result in more significant conduct action.</li>
+        <li data-kind="list">[List item] 2. Adaptable Conflict Resolution (ACR) is an informal resolution for Cases that are based in conflict amongst individuals or group</li>
+        <li data-kind="text">[Paragraph] Party and the Responding Party). ACR may be considered as follows:</li>
+        <li data-kind="list">[List item] a. At the discretion of the Conduct Officer, the facts in the case are determined to be suitable for the ACR processes, such as co</li>
+        <li data-kind="text">[Paragraph] Parties voluntarily agree to pursue participation and engagement willingly, and freely. The nature of some conduct matters, for instance, those involv</li>
+        <li data-kind="list">[List item] b. The Conduct Officer will make arrangements for the specific ACR process that best fits the circumstances of the matter and may </li>
+        <li data-kind="list">[List item] c. If and when a mutually satisfactory resolution is reached by the Parties and the Conduct Officer, or their designee, and an ACR</li>
+        <li data-kind="list">[List item] d. ACR Resolutions may not be appealed.</li>
+        <li data-kind="list">[List item] e. Violations of the ACR Resolution Agreement are a violation of this Code.</li>
+        <li data-kind="list">[List item] f. If an ACR Resolution process is attempted but a resolution is not achieved, the Conduct Officer, or their designee, and the Par</li>
+        <li data-kind="list">[List item] g. The ACR Agreement will detail if the Agreement will be included in the Disciplinary Record and released accordingly, and/or be </li>
+        <li data-kind="list">[List item] 3. Conduct Resolution Meeting (CRM) is a scheduled, structured meeting between a Responding Party and a Conduct</li>
+        <li data-kind="text">[Paragraph] Officer to resolve less complex or serious matters (see more information under CRM Procedures).</li>
+        <li data-kind="list">[List item] a. A CRM may be considered when:</li>
+        <li data-kind="list">[List item] i. The alleged violation is less complex or serious, ii. There is sufficient evidence to charge a Code violation that has not been</li>
+        <li data-kind="text">[Paragraph] Agreement-Based Resolution (ABR) or Adaptable Conflict Resolution (ACR) process; and iii. At least one of the following is true:</li>
+        <li data-kind="list">[List item] a. The facts are not in dispute; or</li>
+        <li data-kind="list">[List item] b. The facts are less complex or serious; or</li>
+        <li data-kind="list">[List item] c. A University employee directly observed the conduct violation.</li>
+        <li data-kind="list">[List item] 4. Student Conduct Hearing Board (SCHB) is a fact-finding and decision-making body designated to adjudicate cases involving more s</li>
+        <li data-kind="text">[Paragraph] Student Conduct (or designee) is responsible for appointing each SCHB.</li>
+        <li data-kind="list">[List item] a. A SCHB may be appointed to hear a case when:</li>
+        <li data-kind="list">[List item] i. Facts are serious or more complex; or ii. Alleged violation(s) are anticipated to have a higher impact on the Parties and the c</li>
+        <li data-kind="text">[Paragraph] For example, cases which could reasonably result in dismissal or suspension from the University, or loss of recognition of a Student Organization. iii</li>
+        <li data-kind="list">[List item] F. Conduct Resolution Meeting (CRM) Procedures</li>
+        <li data-kind="list">[List item] 1. The Responding Party must receive Notice of the meeting at least two (2) business days before the scheduled CRM.</li>
+        <li data-kind="list">[List item] 2. The meeting is typically held within twenty (20) business days of the completion of the preliminary inquiry or formal investiga</li>
+        <li data-kind="list">[List item] 3. Notice will include the following: a Alleged Code violation(s); and a description of the alleged conduct constituting each alle</li>
+        <li data-kind="list">[List item] b. Reporting Party(ies); and</li>
+        <li data-kind="list">[List item] c. Date(s) of alleged conduct; and</li>
+        <li data-kind="list">[List item] d. Maximum possible sanction(s) which may be imposed; and</li>
+        <li data-kind="list">[List item] e. Right to have an Advisor and a Support Person of their choice; and</li>
+        <li data-kind="list">[List item] f. Date and time of the scheduled meeting; and</li>
+        <li data-kind="list">[List item] g. Name(s) of the Conduct Officer(s); and</li>
+        <li data-kind="list">[List item] h. Right to review the information to be used in the determination; and</li>
+        <li data-kind="list">[List item] i. A copy of, or link to, this Code.</li>
+        <li data-kind="list">[List item] 4. If any Party is not present as scheduled, the Conduct Officer, taking into account the reason for the absence, concerns with he</li>
+        <li data-kind="list">[List item] a. Proceed in a normal manner without a Responding</li>
+        <li data-kind="text">[Paragraph] Party’s attendance; or</li>
+        <li data-kind="list">[List item] b. Hear only a portion of the testimony and adjourn to a later date; or</li>
+        <li data-kind="list">[List item] c. Postpone the resolution meeting to a later date.</li>
+        <li data-kind="list">[List item] 5. The Reporting Party and the Responding Party may be accompanied by an Advisor and a Support Person of their choice. Questioning</li>
+        <li data-kind="text">[Paragraph] Support Person will not be permitted, and they may only speak with their advisee, unless otherwise permitted by the presiding Conduct Officer.</li>
+        <li data-kind="list">[List item] 6. Evidence and Recording</li>
+        <li data-kind="list">[List item] a. Any relevant information may be considered as evidence;</li>
+        <li data-kind="list">[List item] b. A Responding Party has the right to remain silent.</li>
+        <li data-kind="text">[Paragraph] Conduct Officers will not draw any negative inference from the Responding Party’s silence, including the refusal to give information or consent to a s</li>
+        <li data-kind="list">[List item] c. Only the University is permitted to video or audio record any proceeding under the Code and the Conduct</li>
+        <li data-kind="text">[Paragraph] Officer may record the meeting at their discretion;</li>
+        <li data-kind="list">[List item] d. A Party shall have the opportunity to present information or evidence to be considered in the resolution of the matter. The Con</li>
+        <li data-kind="list">[List item] e. The name(s) of any witnesses requested, written statements, or other information from a Party should be submitted to the Conduc</li>
+        <li data-kind="text">[Paragraph] Officer.</li>
+        <li data-kind="list">[List item] 7. CRM Determinations</li>
+        <li data-kind="list">[List item] a. Using the Preponderance of the Evidence standard, the</li>
+        <li data-kind="text">[Paragraph] Conduct Officer will determine if the Responding Party is responsible or not responsible for each alleged violation;</li>
+        <li data-kind="list">[List item] b. If the Responding Party is found not to have violated this Code, the case will be dismissed. Such dismissal will not affect any</li>
+        <li data-kind="list">[List item] c. If the Responding Party is found to have violated this</li>
+        <li data-kind="text">[Paragraph] Code, the Conduct Officer will impose appropriate sanctions;</li>
+        <li data-kind="list">[List item] d. Upon completion of the meeting, the Responding</li>
+        <li data-kind="text">[Paragraph] Party will receive Notice of the Determination after the meeting within ten (10) business days. Notice will include:</li>
+        <li data-kind="list">[List item] i. The finding and if applicable, sanctions, for each alleged violation; and ii. The reasoning that supports the finding and any s</li>
+        <li data-kind="list">[List item] G. Student Conduct Hearing Board (SCHB) Procedures</li>
+        <li data-kind="list">[List item] 1. Student Conduct Board Attendance</li>
+        <li data-kind="list">[List item] A. Composition of the Hearing Board: The Hearing</li>
+        <li data-kind="text">[Paragraph] Board is composed of three (3) individuals consisting of:</li>
+        <li data-kind="list">[List item] a. A chair, who is either a faculty or staff member; and</li>
+        <li data-kind="list">[List item] b. One (1) enrolled student, who is not also a full-time employee of the University; and</li>
+        <li data-kind="list">[List item] c. One (1) additional faculty or staff member.</li>
+        <li data-kind="list">[List item] d. Alternate Hearing Board member(s) will be appointed as applicable and available.</li>
+        <li data-kind="list">[List item] B. The Responding Party and the Reporting</li>
+        <li data-kind="text">[Paragraph] Party may be accompanied by an Advisor and a Support Person of their choice. Questioning by any Advisor or Support Person will not be permitted, and t</li>
+        <li data-kind="list">[List item] C. The Coordinator of UMS Student Conduct may also be in attendance as an advisor and to assist in the smooth operation of the SCH</li>
+        <li data-kind="text">[Paragraph] SCHB and the Coordinator of UMS Student Conduct. Neither of these attendees shall otherwise participate in the process including in making the Determi</li>
+        <li data-kind="list">[List item] 2. Student Conduct Hearing Board Timing and Notice:</li>
+        <li data-kind="list">[List item] A. The Responding Party must receive Notice of the</li>
+        <li data-kind="text">[Paragraph] SCHB, within five (5) business days of the scheduled SCHB. The SCHB is typically held within twenty (20) business days of the completion of the prelim</li>
+        <li data-kind="list">[List item] a. Alleged Code violation(s); and</li>
+        <li data-kind="list">[List item] b. Reporting Party(ies); and</li>
+        <li data-kind="list">[List item] c. Date(s) of alleged conduct; and</li>
+        <li data-kind="list">[List item] d. Maximum possible sanction(s) which may be imposed; and</li>
+        <li data-kind="list">[List item] e. Names of witnesses requested to appear, if applicable; and</li>
+        <li data-kind="list">[List item] f. Right to have an Advisor and a Support</li>
+        <li data-kind="text">[Paragraph] Person of their choice; and</li>
+        <li data-kind="list">[List item] g. Right to review the evidence; and</li>
+        <li data-kind="list">[List item] h. Date and time of the scheduled</li>
+        <li data-kind="text">[Paragraph] SCHB; and</li>
+        <li data-kind="list">[List item] i. Name(s) of the appointed SCHB Chair and other members of the SCHB; and</li>
+        <li data-kind="list">[List item] j. The opportunity to request for review concerns of bias or conflict of interest of any member of the SCHB and the process for do</li>
+        <li data-kind="list">[List item] k. A copy of, or link to, this Code.</li>
+        <li data-kind="list">[List item] B. After proper Notice is provided, if a</li>
+        <li data-kind="text">[Paragraph] Responding Party is not present as scheduled, the SCHB Chair, taking into account the reason for the absence, concerns with health and safety, timelin</li>
+        <li data-kind="list">[List item] a. Proceed in a normal manner without a</li>
+        <li data-kind="text">[Paragraph] Responding Party’s attendance; or</li>
+        <li data-kind="list">[List item] b. Hear only a portion of the testimony and adjourn to a later date; or</li>
+        <li data-kind="list">[List item] c. Postpone the SCHB to a later date.</li>
+        <li data-kind="list">[List item] C. The SCHB Chair may not rely solely on the absence of the Responding Party in determining the outcome of the matter.</li>
+        <li data-kind="list">[List item] 3. SCHB Evidence and Recording:</li>
+        <li data-kind="list">[List item] A. Any relevant information may be considered as evidence. A determination of the relevance of evidence may be made at the discret</li>
+        <li data-kind="text">[Paragraph] SCHB Chair.</li>
+        <li data-kind="list">[List item] B. Parties and witnesses have the right to participate in the SCHB to the degree that they wish; retaining their right to remain s</li>
+        <li data-kind="text">[Paragraph] Hearing based on the information available. When Parties and/or witnesses do not submit to questioning, it can limit the information available and the</li>
+        <li data-kind="list">[List item] C. Only the University is permitted to video or audio record any proceeding under the Code and the SCHB Chair and/or Coordinator o</li>
+        <li data-kind="text">[Paragraph] Student ConductUMS Coordinator of Student Conduct will make arrangements for the recording, as needed. All matters under the Code are considered confi</li>
+        <li data-kind="list">[List item] D. A Party, generally, shall have the opportunity to present information or evidence to be considered in the resolution of the mat</li>
+        <li data-kind="list">[List item] E. The name(s) of any witnesses requested, written statements, or other information from a Party should be submitted to the Coordi</li>
+        <li data-kind="text">[Paragraph] Student Conduct at least two (2) business days prior to the SCHB for inclusion in the materials presented to the SCHB. Witness(es) should have materia</li>
+        <li data-kind="list">[List item] 4. SCHB Live Hearing Rights, Responsibilities and</li>
+        <li data-kind="text">[Paragraph] Expectations:</li>
+        <li data-kind="list">[List item] A. Responsibility for recognizing and permitting persons to speak is the exclusive purview of the</li>
+        <li data-kind="text">[Paragraph] SCHB Chair.</li>
+        <li data-kind="list">[List item] B. At the discretion of the SCHB Chair, persons disruptive at any stage of the SCHBmay be asked to leave.</li>
+        <li data-kind="list">[List item] C. The Investigator, the Conduct Officer, and the</li>
+        <li data-kind="text">[Paragraph] Parties will be permitted to make an opening statement.</li>
+        <li data-kind="list">[List item] D. The available evidence to be considered will be presented, including the results of any Formal</li>
+        <li data-kind="text">[Paragraph] Investigative report, and shall be provided by the investigator, if feasible.</li>
+        <li data-kind="list">[List item] E. The SCHB may ask questions of the</li>
+        <li data-kind="text">[Paragraph] Investigator, the Conduct Officer, any Witnesses, and the Parties.</li>
+        <li data-kind="list">[List item] F. The Parties may pose questions to each other and to any witnesses through the SCHB Chair.</li>
+        <li data-kind="text">[Paragraph] The Chair will instruct the witness or Party that the question posed has been determined to be relevant and appropriate to answer.</li>
+        <li data-kind="list">[List item] G. Questioning by any Advisor or Support Person is not permitted.</li>
+        <li data-kind="list">[List item] H. The Investigator, the Conduct Officer, and the</li>
+        <li data-kind="text">[Paragraph] Parties will have the opportunity to make a closing statement, which may include recommendations regarding appropriate sanctions.</li>
+        <li data-kind="list">[List item] I. Parties may submit a written impact statement prior to the start of the SCHB to the Coordinator of UMS Student Conduct describi</li>
+        <li data-kind="text">[Paragraph] SCHB. If the Responding Party denies responsibility for any of the charges, any impact statements will be reviewed by the SCHB during their closed ses</li>
+        <li data-kind="list">[List item] J. After the closing statements, the live hearing will end, any recording will be stopped, and the</li>
+        <li data-kind="text">[Paragraph] Parties will be dismissed. The SCHB will go into a closed session to make a Determination as set forth below. This closed session is not recorded.</li>
+        <li data-kind="list">[List item] 5. SCHB Determinations:</li>
+        <li data-kind="list">[List item] A. Using the Preponderance of the Evidence standard, the SCHB will determine if the</li>
+        <li data-kind="text">[Paragraph] Responding Party is responsible or not responsible for each alleged violation. Determinations are based on a majority vote of the SCHB.</li>
+        <li data-kind="list">[List item] B. If the Responding Party is found not to have violated this Code, the Case will be dismissed.</li>
+        <li data-kind="text">[Paragraph] Such dismissal will not affect any appeal rights of any Party as set forth below.</li>
+        <li data-kind="list">[List item] C. If the Responding Party is found to have violated this Code, the SCHB will consider any submitted impact statements from the Pa</li>
+        <li data-kind="list">[List item] D. Upon completion of the deliberative process, the</li>
+        <li data-kind="text">[Paragraph] Responding Party will receive Notice of the Determination. Notice will include:</li>
+        <li data-kind="list">[List item] a. The finding for each alleged violation; and</li>
+        <li data-kind="list">[List item] b. The rationale and information that support the finding; and</li>
+        <li data-kind="list">[List item] c. Any sanctions imposed; and</li>
+        <li data-kind="list">[List item] d. The rationale and information that support the sanctions; and</li>
+        <li data-kind="list">[List item] e. Any specific right of appeal.</li>
+        <li data-kind="list">[List item] H. Appeals</li>
+        <li data-kind="text">[Paragraph] NOTE: Absent an Interim Action or substantial threat to health, safety, or well-being of the University or any individual within the University commun</li>
+        <li data-kind="list">[List item] 1. Right of Appeal: The Reporting Party and Responding Party may appeal any finding(s) or sanction(s) to an Appeal Panel when the </li>
+        <li data-kind="text">[Paragraph] Harassment, Sexual Violence, and/or a Sexual Misconduct Violation. Additionally, in all other cases, the Responding Party may appeal findings and sanc</li>
+        <li data-kind="list">[List item] 2. Grounds for Appeal: The Appeal Panel is not intended to be a full rehearing of the allegations and will be limited to the follo</li>
+        <li data-kind="list">[List item] a. An alleged substantive error, including a procedural error or omission that substantially impacted the investigation and/or the</li>
+        <li data-kind="text">[Paragraph] Student Conduct Hearing Board (SCHB), (for example, bias or failure to follow applicable procedures); or</li>
+        <li data-kind="list">[List item] b. To consider new evidence, not reasonably available during the investigation, CRM, or</li>
+        <li data-kind="text">[Paragraph] SCHB that could impact the findings or sanctions (Determination). A summary of this new evidence and its potential impact must be included in the requ</li>
+        <li data-kind="list">[List item] c. The sanction imposed is disproportionate to the severity of the violation, considering the totality of circumstances.</li>
+        <li data-kind="list">[List item] 3. Submitting an Appeal: Appeals must be submitted in writing to the Coordinator of UMS Student Conduct within five (5) full busin</li>
+        <li data-kind="text">[Paragraph] Any submitted appeal must be created by the student. The student is permitted to have the assistance of their Advisor in writing their appeal; however</li>
+        <li data-kind="text">[Paragraph] Absent extenuating circumstances, the findings and sanctions (Determination) will stand if the request for appeal is not submitted within five (5) bus</li>
+        <li data-kind="list">[List item] 4. Appeals by Multiple Parties: Appeal requests will be shared with all Parties. Such other Parties may file a response with the A</li>
+        <li data-kind="list">[List item] 5. Determination of Grounds for Appeal: The determination of whether the grounds for appeal are met is the responsibility of the C</li>
+        <li data-kind="text">[Paragraph] Panel determines that none of the grounds for appeal are met, the Chair will notify the Parties within ten (10) full business days of receiving the ap</li>
+        <li data-kind="list">[List item] 6. Composition of the Appeal Panel:</li>
+        <li data-kind="list">[List item] a. The Coordinator of UMS Student Conduct is responsible for appointing the Appeal Panel.</li>
+        <li data-kind="list">[List item] b. The Appeal Panel is composed of three (3) officials, not previously directly involved in any way with the matter:</li>
+        <li data-kind="list">[List item] i. A chair who is either a faculty or staff member; and ii. One (1) enrolled student, who is not also a full-time employee of the </li>
+        <li data-kind="list">[List item] 7. Function of the Appeal Panel:</li>
+        <li data-kind="list">[List item] a. Review the Case File including but not limited to: the investigative report; any Hearing files and recordings; and</li>
+        <li data-kind="list">[List item] b. Review any new information provided; and</li>
+        <li data-kind="list">[List item] c. Ask written clarifying questions as applicable, including but not limited to, as appropriate, asking questions of: the investig</li>
+        <li data-kind="list">[List item] d. Make a Determination based on the information reviewed. Determinations are based on majority vote of the Appeal Panel.</li>
+        <li data-kind="list">[List item] 8. Appeal Panel Notice and Further Information Gathering:</li>
+        <li data-kind="list">[List item] a. If a request for an appeal is submitted consistent with the parameters identified above, the Coordinator of UMS</li>
+        <li data-kind="text">[Paragraph] Student Conduct will provide written Notice to the appealing Parties within ten (10) full business days from the submitted request. Notice will includ</li>
+        <li data-kind="list">[List item] i. The issues to be reviewed and the grounds for appeal; and ii. Right to review the information that will be used by the Appeal P</li>
+        <li data-kind="list">[List item] b. The Appeal Panel will have an initial meeting not later than ten (10) business days after issuance of the Notice to the appeali</li>
+        <li data-kind="list">[List item] c. The Parties will not attend Appeal Panel meetings. All</li>
+        <li data-kind="text">[Paragraph] Appeal Panel meetings will be closed sessions and will not be recorded.</li>
+        <li data-kind="list">[List item] d. Any questions by the Appeal Panel will be asked of anyone involved or with information in writing.</li>
+        <li data-kind="list">[List item] 9. Appeal Panel Determinations:</li>
+        <li data-kind="list">[List item] a. The Appeal Panel may make the following determinations:</li>
+        <li data-kind="list">[List item] i. Uphold or change the findings of the Conduct</li>
+        <li data-kind="text">[Paragraph] Officer or Hearing Board; or ii. Uphold or change the sanctions of the Conduct Officer or Hearing Board; or iii. Remand for a new or additional Formal</li>
+        <li data-kind="list">[List item] b. The Appeal Panel decision, including a decision to remand to the same or a different Conduct Officer or</li>
+        <li data-kind="text">[Paragraph] SCHB is final (as to the remand decision only and not to the substance of the underlying claim) and is not subject to appeal. The decision in a remand</li>
+        <li data-kind="list">[List item] c. The Appeal Panel will provide Notice to the Appealing</li>
+        <li data-kind="text">[Paragraph] Parties of the Determination(s) within a timely manner. Notice will include:</li>
+        <li data-kind="list">[List item] i. The decision; and ii. The rationale and information that support the decision; and iii. Any modifications to the sanctions, inc</li>
+        <li data-kind="text">[Paragraph] VI. RELEASE OF RECORDS</li>
+        <li data-kind="list">[List item] A. Disciplinary Records (see Definitions Section) are Educational</li>
+        <li data-kind="text">[Paragraph] Records as defined by the Family Educational Rights and Privacy Act (FERPA) studentprivacy.ed.gov (what) - education-record.</li>
+        <li data-kind="link">[Link] studentprivacy.ed.gov (what)</li>
+        <li data-kind="list">[List item] B. The existence of a Disciplinary Record and the contents of such</li>
+        <li data-kind="text">[Paragraph] Record are kept and maintained by the Lead Conduct Officer at each UMS institution; or their designee, in accordance with the federal Family Education</li>
+        <li data-kind="list">[List item] C. The Disciplinary Record is confidential and is only shared internally with University officials in instances where the student </li>
+        <li data-kind="text">[Paragraph] Disciplinary Record will only be released external to the University if the student has granted permission, if the disclosure is permissible under FER</li>
+        <li data-kind="list">[List item] D. The Lead Conduct Officer at each Institution, or their designee, shall retain all Disciplinary Records for seven full calendar </li>
+        <li data-kind="list">[List item] E. Disciplinary Records for individual students are subject to release based on the severity of the sanction. For students whose m</li>
+        <li data-kind="text">[Paragraph] Removal/Termination and/or Housing Suspension the Record will be retained for 7 years, but only disclosed (in compliance with FERPA) for three years f</li>
+        <li data-kind="list">[List item] F. Records of Student Organization misconduct are not subject to</li>
+        <li data-kind="text">[Paragraph] FERPA and those that result in Probation or above will be retained indefinitely and released as the University deems appropriate. VII. TRAINING</li>
+        <li data-kind="list">[List item] A. All persons responsible for the oversight or administration of the</li>
+        <li data-kind="text">[Paragraph] Student Conduct Code shall receive at minimum annual training relevant to their role and responsibility.</li>
+        <li data-kind="list">[List item] B. The Conduct Officers and the Coordinator of UMS Student</li>
+        <li data-kind="text">[Paragraph] Conduct will identify and invite all persons representing the University community on the SCBH,to receive the required annual training.</li>
+        <li data-kind="list">[List item] C. Annual training will include understanding the processes and procedures that protect the safety of individuals involved, and pr</li>
+        <li data-kind="text">[Paragraph] Misconduct, Discrimination, and Harassment allegations. VIII. WAIVER OF RIGHTS A Party may voluntarily waive any rights related to the investigation o</li>
+        <li data-kind="text">[Paragraph] IX. STUDENT CONDUCT CODE INTERPRETATION AND REVISIONS Under the authority of the Chancellor, any question of interpretation or application of the Stud</li>
+        <li data-kind="text">[Paragraph] Student Conduct Code Review The Student Conduct Code shall be reviewed a minimum of every two years under the direction of the Coordinator of UMS Stud</li>
+        <li data-kind="text">[Paragraph] Effective Date: August 1, 2025</li>
+        <li data-kind="landmark">[Landmark: Footer]</li>
+        <li data-kind="text">[Paragraph] Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from University of Maine System and University of Southern Maine public operational documen</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

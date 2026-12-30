@@ -8873,8 +8873,12 @@ var EXTENDED_REFLECTION_PROMPTS = [
           if (typeof announceToSR === 'function') announceToSR(res.crisis ? 'Support resources are shown on this screen.' : (res.empty ? 'Write something first, then check your words.' : 'Your words check is ready.'));
         };
         return h('section', { 'aria-label': __alloT('sel.upstander.coach_aria', 'Offline words and boundary coach'), 'data-up-bench': 'words-coach', style: _upBenchCard },
-          h('h3', { style: { fontSize: 20, margin: '0 0 8px' } }, 'Words and boundary coach (works offline)'),
-          h('p', { style: { margin: '0 0 8px' } }, 'Type what you might say. The coach checks the wording on this device. It does not send your words anywhere and it never replaces a trusted adult.'),
+          h('details', { 'data-up-words-coach-details': 'true' },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside' } },
+              h('h3', { style: { display: 'inline', fontSize: 20, margin: 0 } }, 'Words and boundary coach (works offline)')
+            ),
+            h('div', { style: { marginTop: 8 } },
+              h('p', { style: { margin: '0 0 8px' } }, 'Type what you might say. The coach checks the wording on this device. It does not send your words anywhere and it never replaces a trusted adult.'),
           h('label', { htmlFor: 'up-coach-draft', style: _upBenchLabel }, 'What you might say'),
           h('textarea', { id: 'up-coach-draft', rows: 3, maxLength: 600, value: draft, style: Object.assign({}, _upBenchCtl, { resize: 'vertical' }),
             onChange: function(e) { var nv = e.target.value; _upPatchLoc(function(b) { return _upSafeMerge(b, { coachDraft: nv, coachResult: null }); }); _upLive('coachDraft', nv); },
@@ -8894,7 +8898,10 @@ var EXTENDED_REFLECTION_PROMPTS = [
               result.flags.length ? h('div', null, h('p', { style: { fontWeight: 700, margin: '8px 0 2px' } }, 'Worth a second look'), h('ul', { style: { margin: '0 0 8px', paddingLeft: 20 } }, result.flags.map(function(f) { return h('li', { key: f.id }, f.text); }))) : null,
               h('p', { style: { margin: '0 0 4px' } }, h('strong', null, 'Next step: '), result.nextStep),
               result.boundaryLine ? h('p', { style: { margin: '0 0 4px' } }, h('strong', null, 'A short boundary line: '), '\u201C' + result.boundaryLine + '\u201D') : null,
-              result.adultLine ? h('p', { style: { margin: '0 0 4px' } }, result.adultLine) : null) : null) : null);
+              result.adultLine ? h('p', { style: { margin: '0 0 4px' } }, result.adultLine) : null) : null) : null
+            )
+          )
+        );
       };
 
       var _upBannerEl = _upBannerOn ? h('div', { role: 'alert', 'data-up-crisis-banner': 'true', style: { margin: '8px 12px 0', padding: '12px 14px', borderRadius: 10, border: '2px solid ' + (_upCHC ? '#ffff00' : (_upCDark ? '#fca5a5' : '#991b1b')), background: _upC('#fef2f2'), color: _upC('#991b1b'), fontSize: 14, lineHeight: 1.55 } },
@@ -8932,7 +8939,7 @@ var EXTENDED_REFLECTION_PROMPTS = [
             );
             })
           ),
-          h('span', { className: 'sel-badge', style: { marginLeft: '8px', fontSize: '10px', color: BD, fontWeight: 700, whiteSpace: 'nowrap', background: _upC('#dbeafe'), padding: '2px 8px', borderRadius: '10px', flexShrink: 0 } }, exploredCount + '/' + TABS.length),
+          h('span', { className: 'sel-badge', style: { marginLeft: '8px', fontSize: '0.75rem', color: BD, fontWeight: 700, whiteSpace: 'nowrap', background: _upC('#dbeafe'), padding: '2px 8px', borderRadius: '10px', flexShrink: 0 } }, exploredCount + '/' + TABS.length),
           h('button', { onClick: function() { upd('soundOn', !soundOn); }, className: 'sel-btn', 'aria-label': soundOn ? 'Mute' : 'Unmute', style: { marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', fontSize: '14px', opacity: 0.8, flexShrink: 0 } }, soundOn ? '\uD83D\uDD0A' : '\uD83D\uDD07')
         )
       );
@@ -10608,17 +10615,21 @@ var EXTENDED_REFLECTION_PROMPTS = [
                     }
                     var w = window.open('', '_blank', 'width=800,height=900');
                     if (!w) {
+                      var bUrl = '';
                       try {
-                        var bUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+                        bUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
                         var a = document.createElement('a'); a.href = bUrl; a.download = 'CONFIDENTIAL-upstander-counselor-packet.html';
                         document.body.appendChild(a); try { a.click(); } finally { a.remove(); }
-                        setTimeout(function() { try { URL.revokeObjectURL(bUrl); } catch (_) {} }, 1500);
+                        var revokeUrl = bUrl; bUrl = '';
+                        setTimeout(function() { try { URL.revokeObjectURL(revokeUrl); } catch (_) {} }, 1500);
                         if (soundOn) sfxBrave();
                         tryAwardBadge('packet_made', 15);
                         if (addToast) addToast('Pop-up blocked — downloaded printable HTML packet instead.', 'info');
                         if (announceToSR) announceToSR('Printable packet downloaded');
                         return;
-                      } catch (_) {}
+                      } catch (_) {
+                        if (bUrl) { try { URL.revokeObjectURL(bUrl); } catch (__) {} }
+                      }
                       if (addToast) addToast('Pop-up was blocked. Allow pop-ups for this site and try again.', 'warning');
                       return;
                     }
@@ -10736,7 +10747,7 @@ var EXTENDED_REFLECTION_PROMPTS = [
               h('h3', { style: { fontSize: '18px', fontWeight: 800, color: BD, margin: '0 0 4px' } }, 'Talk it through'),
               h('p', { style: { fontSize: '13px', color: _upC('#94a3b8'), margin: 0 } }, 'Talk about a bullying experience from any role.'),
               window.SelHub && window.SelHub.renderSafetyDisclosure && window.SelHub.renderSafetyDisclosure(h, band, ctx.activeSessionCode),
-              h('p', { style: { fontSize: '11px', color: _upC('#dc2626'), margin: '6px 0 0', fontWeight: 600 } }, '\u26A0\uFE0F If you are in danger, please talk to a trusted adult or call 988.')
+              h('p', { style: { fontSize: '0.75rem', color: _upC('#dc2626'), margin: '6px 0 0', fontWeight: 600 } }, '\u26A0\uFE0F If you are in danger, please talk to a trusted adult or call 988.')
             ),
             // Show crisis resources if last message was flagged Tier 3
             (_upTierActive && window.SelHub.renderCrisisResources) && window.SelHub.renderCrisisResources(h, band),
@@ -10815,11 +10826,11 @@ var EXTENDED_REFLECTION_PROMPTS = [
               }, coachLoad ? '\u23F3' : '\uD83E\uDDF1')
             ),
             coachHist.length === 0 && h('div', { style: { marginTop: '16px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 600, color: _upC('#94a3b8'), marginBottom: '6px' } }, 'You might share:'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: _upC('#94a3b8'), marginBottom: '6px' } }, 'You might share:'),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
                 ['Someone is being mean to me at school', 'I watched it happen and didn\u2019t do anything', 'I think I might have been the bully', 'I don\u2019t know what role I played but it still hurts'].map(function(p) {
                   return h('button', { type: 'button', key: p, 'aria-label': 'Use prompt: ' + p, onClick: function() { upd('coachInput', p); },
-                    style: { padding: '5px 10px', background: BL, border: '1px solid #bfdbfe', borderRadius: '20px', fontSize: '11px', cursor: 'pointer', color: BD, fontWeight: 500 }
+                    style: { padding: '5px 10px', background: BL, border: '1px solid #bfdbfe', borderRadius: '20px', fontSize: '0.75rem', cursor: 'pointer', color: BD, fontWeight: 500 }
                   }, p);
                 })
               )
@@ -11941,7 +11952,7 @@ var EXTENDED_REFLECTION_PROMPTS = [
         var okFn = function() { _upToast('Upstander summary copied to clipboard', 'success'); _upAnn('Upstander summary copied to clipboard.'); };
         var errFn = function() { _upToast('Copy failed — try Download .txt', 'warning'); };
         if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
-            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var execCopy = function() { var prevFocus = document.activeElement, ta = null; try { ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); return !!document.execCommand('copy'); } catch (_) { return false; } finally { if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} } if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} } } };
             var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
             if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
             try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}

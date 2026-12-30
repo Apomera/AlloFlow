@@ -15,18 +15,20 @@ const SCRIPT = 'packets-vocab.js';
 const NAME = 'AlloFlow Packets';
 const STORE_KEY = 'alloflow-packets-vocab/1';
 const EDITS_KEY = 'alloflow-packets-vocab-edits/1';
+const DRAFT_KEY = 'alloflow-packets-teacher-draft/1/vocab';
 const BANK_FILE = 'packets_vocab_bank_en.js';
 const FIXTURE = 'tests/fixtures/packets_vocab_bank_fixture.js';
 // 2026-11-12, deliberately: img-src also allows data:, for the pictures of the picture questions shown in step 3
 // (drawn from data: addresses; tests/packets_vocab_pictures.test.js).
 // 2026-11-25 (Wave 40): media-src data: allows the live Worksheet audio player to play local data: recordings offline.
-const RULE = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'";
+// 2026-12-28 (Wave 3): local-only Heart Fast ONNX narration (zero external hosts; blob: worker + wasm-unsafe-eval).
+const RULE = "default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src blob:; style-src 'self'; img-src 'self' data:; media-src data: blob:; connect-src 'self' blob:; form-action 'none'; base-uri 'none'";
 // packets_handoff.js (2026-11-12): a file handed over by Change this file on Open a practice file (tests/packets_open_page.test.js).
 // 2026-11-12, deliberately: the picture list, the Word Sounds builder (for its picture credits and its drawing check) and
 // the loader of recordings and pictures (packets_vocab_media.js). Without fetch (jsdom) the page makes files without them.
-// 2026-11-30: packets_check_directions.js before the builder (a vocabulary check gets "Hear the directions").
-const SCRIPTS = ['packets-page.js', 'word_sounds_take_home_loader.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_zip.js', 'packets_handoff.js', 'packets_my_words.js', BANK_FILE,
-  'word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js', 'word_sounds_packet_builder.js', 'packets_vocab_media.js', 'packets_check_directions.js', 'packet_vocab_builder.js', 'packets-print-cards.js', 'packets_word_starters.js', 'packets_station_bilingual.js', SCRIPT];
+// 2026-12-28 (Wave 7): packets_check_directions.js & packets-print-cards.js are lazy-loaded on demand by packets-vocab.js.
+const SCRIPTS = ['packets-page.js', 'packets_studio_helpers.js', 'packets_teacher_drafts.js', 'word_sounds_take_home_loader.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_zip.js', 'packets_handoff.js', 'packets_my_words.js', BANK_FILE,
+  'word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js', 'word_sounds_packet_builder.js', 'packets_vocab_media.js', 'packet_vocab_builder.js', 'packets_word_starters.js', 'packets_station_bilingual.js', 'packets_voice_engine.js', SCRIPT];
 const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
 const ALLOWED_AI_SENTENCES = ['Runs without AI.', 'This page runs without AI.', 'This page runs without AI. No account. Nothing you choose leaves your device.', 'Run AI.',
   // 2026-11-13 (teacher-journey pass): where AI was used ahead of time, said plainly, as the Word Sounds pages name their AI voices.
@@ -81,12 +83,19 @@ describe('the page as a file', () => {
 
   it('speaks plainly: American spelling, "student" and "check" in its own words, and AI only to say there is none', () => {
     for (const file of [PAGE, SCRIPT, 'packets-vocab.css', 'packet_vocab_builder.js']) expect(BRITISH.exec(read(file)), file).toBeNull();
-    const visible = doc.body.textContent + ' ' + doc.title + ' ' + doc.querySelector('meta[name="description"]').getAttribute('content');
+    // 2026-12-18: the synced site-wide <details class="top-menu"> dropdown names "Offline Quiz & Paper Exit Ticket";
+    // strip only that shared menu chrome when checking this page's own words.
+    const bodyClone = doc.body.cloneNode(true);
+    bodyClone.querySelectorAll('details.top-menu').forEach((n) => n.remove());
+    const visible = bodyClone.textContent + ' ' + doc.title + ' ' + doc.querySelector('meta[name="description"]').getAttribute('content');
     // 2026-11-14 (T1/makers2): #learner-tip quotes the URL hash literal "#learner=CodeName" / "#learner=BlueHeron7"
     // (as packets_verify_page.test.js strips /#learner=\w*/g); visible prose itself still uses "student".
     expect(visible.replace(/#learner=\w*/g, '')).not.toMatch(/\blearners?\b|\btests?\b|\bquiz|\bassessment|\bexam\b|reviewed by|\bsecure\b/i);
     // 2026-11-14 (T1/makers2): strip // comment lines before matching single-quoted string literals so apostrophes in comments do not invert quote parity.
-    const scriptWords = [...read(SCRIPT).replace(/^\s*\/\/.*$/gm, '').matchAll(/'([^'\\]*(?:\\.[^'\\]*)*)'/g)].map((m) => m[1]).join(' ');
+    // 2026-12-15: the file name of the Offline Quiz page and its link's data attribute (pinned by
+    // packets_di_flow_breadth_all) are names, not words the page says; the link's own label says "check".
+    const scriptWords = [...read(SCRIPT).replace(/^\s*\/\/.*$/gm, '').matchAll(/'([^'\\]*(?:\\.[^'\\]*)*)'/g)].map((m) => m[1])
+      .filter((s) => s !== 'packets-quiz-export.html#form-title=' && s !== 'data-vocab-preteach-offline-quiz').join(' ');
     expect(scriptWords).not.toMatch(/\blearners?\b|\btests?\b|\bquiz|\bassessment|reviewed by/i);
     const sentences = (text) => text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter((s) => /\bAI\b/.test(s));
     const BLOCK = 'title, h1, h2, h3, p, li, summary, legend, label, button, dt, dd, option, span';
@@ -163,7 +172,9 @@ describe('the maker, run with the stand-in word list', () => {
     p.$('next-1').click();
     expect(p.$('step-1').hidden).toBe(false);
     expect(p.$('step-1-problem').textContent).toBe('A question has 4 answers to choose from, so the list needs at least 4 words. Add 1 more.');
-    expect(JSON.parse(p.w.localStorage.getItem(STORE_KEY)).words).toBe('habitat, cell, photosynthesis');
+    const savedDraft = p.w.localStorage.getItem(DRAFT_KEY);
+    const savedOpts = savedDraft ? JSON.parse(savedDraft).lesson.options : JSON.parse(p.w.localStorage.getItem(STORE_KEY));
+    expect(savedOpts.words).toBe('habitat, cell, photosynthesis');
   });
 
   it('step 2 shows one short row per word: the meaning used, 3 wrong answers with Swap and Edit, and whether the meaning was checked', async () => {
@@ -240,7 +251,9 @@ describe('the maker, run with the stand-in word list', () => {
     expect(p.row('prey').querySelector('.v-right .v-text').textContent).toBe('Right answer An animal that is hunted and eaten by another animal');
 
     // Kept for next time: a new visit starts from the changes.
-    const again = await open({ storage: { [STORE_KEY]: p.w.localStorage.getItem(STORE_KEY), [EDITS_KEY]: p.w.localStorage.getItem(EDITS_KEY) } });
+    const savedStorage = { [STORE_KEY]: p.w.localStorage.getItem(STORE_KEY), [EDITS_KEY]: p.w.localStorage.getItem(EDITS_KEY) };
+    if (p.w.localStorage.getItem(DRAFT_KEY)) savedStorage[DRAFT_KEY] = p.w.localStorage.getItem(DRAFT_KEY);
+    const again = await open({ storage: savedStorage });
     again.$('next-1').click();
     expect(again.row('bat').querySelector('.v-review').hidden).toBe(false);
     expect(again.row('cell').querySelector('.v-right .v-text').textContent).toBe('Right answer A small room in a jail');
@@ -319,7 +332,11 @@ describe('the maker, run with the stand-in word list', () => {
     expect(p.$('question-choices-now').textContent).toBe('Word to meaning and Meaning to word');
     p.$('question-choices').open = true;
     const boxes = [...p.$('types').querySelectorAll('input')];
-    expect(boxes.map((b) => [b.value, b.checked])).toEqual([['meaning', true], ['word', true], ['blank', false]]);
+    // 2026-12-27 reconciliation: Wave 2 added 4 deep academic vocabulary types (all off by default).
+    expect(boxes.map((b) => [b.value, b.checked])).toEqual([
+      ['meaning', true], ['word', true], ['blank', false],
+      ['example_sort', false], ['context_clue', false], ['word_parts', false], ['own_it', false],
+    ]);
     expect(p.$('blank-panel').hidden).toBe(true);
     expect(p.$('more').open).toBe(false);
     expect(p.$('f-read').checked).toBe(true);

@@ -213,7 +213,7 @@ describe('Phase 15 Wave 2 — Specialized studios & subdirectory modules', () =>
     expect(read('mind_map_module.js')).toContain('Promise.resolve(navigator.clipboard.writeText(txt)).then(');
     expect(read('story_forge_source.jsx')).not.toContain('document.body.removeChild(link);\n    URL.revokeObjectURL(url);');
     expect(read('stem_lab/stem_tool_artstudio.js')).toContain('URL.revokeObjectURL(gifUrl)');
-    expect(read('stem_lab/stem_tool_archstudio.js')).toContain('setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);');
+    expect(read('stem_lab/stem_tool_archstudio.js')).toMatch(/setTimeout\(function \(\) \{ try \{ URL\.revokeObjectURL\(url\); \} catch \(_\) \{\} \}, (?:okD \? )?1000(?: : 0)?\);/);
     expect(read('stem_lab/stem_tool_coasterlab.js')).not.toContain('Math.min(...track.y)');
   });
 });

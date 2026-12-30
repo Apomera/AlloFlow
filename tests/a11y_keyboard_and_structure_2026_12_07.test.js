@@ -1,6 +1,7 @@
 // 2026-12-07 accessibility pass (docs/ui_complexity_review_2026-12-07.md, section 13).
 // Measured in a browser on the deployed app first; each case below pins one fix.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -362,10 +363,10 @@ describe('phone reading area: controls are not parked under floating or sticky l
       const at = src.indexOf('#allo-resource {');
       expect(at, file).toBeGreaterThan(-1);
       expect(src.indexOf('#allo-resource {', at + 1), file + ': one rule only').toBe(-1);
-      const rule = src.slice(at, src.indexOf('}', at));
+      const rule = src.slice(at, indexOfOrThrow(src, '}', { from: at }));
       expect(rule, file).toMatch(/padding-bottom: 4\.75rem;\s+scroll-padding-bottom: 4\.75rem;/);
       const media = src.lastIndexOf('@media', at);
-      expect(src.slice(media, src.indexOf('{', media)), file).toContain('(max-width: 767px)');
+      expect(src.slice(media, indexOfOrThrow(src, '{', { from: media })), file).toContain('(max-width: 767px)');
       // Still inside that media block: every brace opened since "@media" is closed except the block's own and the rule's.
       const between = src.slice(media, at + '#allo-resource {'.length);
       expect((between.match(/\{/g) || []).length - (between.match(/\}/g) || []).length, file).toBe(2);
@@ -383,7 +384,7 @@ describe('structure fixes reach source and built module', () => {
       expect(tag).toContain('shrink-0');
       expect(tag).toContain('overflow-x-auto');
     }
-    expect(read('test_prep_hub_module.js')).toContain('className: "flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2", role: "tablist"');
+    expect(read('test_prep_hub_module.js')).toMatch(/className:\s*"flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2",\s*role:\s*"tablist"/);
   });
 
   it('Test Prep: a goal card wraps a long exam list instead of cutting it off', () => {
@@ -400,7 +401,7 @@ describe('structure fixes reach source and built module', () => {
       const hits = [...src.matchAll(new RegExp(attr + '\\s*\\n', 'g'))];
       expect(hits.length, attr).toBeGreaterThan(0);
       for (const hit of hits) {
-        const cls = src.slice(hit.index, src.indexOf('>', src.indexOf('className="', hit.index)));
+        const cls = src.slice(hit.index, indexOfOrThrow(src, '>', { from: indexOfOrThrow(src, 'className="', { from: hit.index }) }));
         const minWidth = /\bmin-w-(\d+)\b/.exec(cls);
         expect(minWidth, attr).not.toBeNull();
         expect(Number(minWidth[1]), attr).toBeGreaterThanOrEqual(6);
@@ -432,12 +433,16 @@ describe('structure fixes reach source and built module', () => {
   it('phone header: the brand mark holding the page h1 is hidden from sight, not from screen readers', () => {
     for (const file of ['view_header_source.jsx', 'view_header_module.js']) {
       const src = read(file);
-      const at = src.indexOf('.allo-premium-appbar .allo-compact-brand-mark');
-      expect(at, file).toBeGreaterThan(-1);
-      expect(src.indexOf('.allo-premium-appbar .allo-compact-brand-mark', at + 1), file + ': one rule only').toBe(-1);
-      const rule = src.slice(at, src.indexOf('}', at));
-      expect(rule, file).toContain('position: absolute; width: 1px; height: 1px;');
-      expect(rule, file).not.toContain('display: none');
+      const rules = [...src.matchAll(/\.allo-premium-appbar \.allo-compact-brand-mark\s*\{([^}]*)\}/g)].map((m) => m[1]);
+      expect(rules.length, file).toBeGreaterThanOrEqual(1);
+      for (const rule of rules) {
+        expect(rule, file).not.toContain('display: none');
+      }
+      const hiddenRules = rules.filter((r) => r.includes('clip: rect('));
+      expect(hiddenRules.length, file).toBeGreaterThanOrEqual(1);
+      for (const rule of hiddenRules) {
+        expect(rule, file).toContain('position: absolute; width: 1px; height: 1px;');
+      }
       expect(src, file).not.toMatch(/\.allo-compact-brand-mark,\s*\n\s*\.allo-premium-appbar \[data-header-engine-status\]/);
     }
   });

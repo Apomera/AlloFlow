@@ -16,15 +16,14 @@
 import { describe, it, expect } from 'vitest';
 import * as LumenMod from '../stem_lab/stem_tool_lumen.js';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 
 const L = LumenMod.default || LumenMod;
 
 const lumenSource = readFileSync('stem_lab/stem_tool_lumen.js', 'utf8');
-const loaderStart = lumenSource.indexOf('  var _xlsxLoadPromise = null;');
-const loaderEnd = lumenSource.indexOf('  // JSON -> table.', loaderStart);
-const loaderSource = lumenSource.slice(loaderStart, loaderEnd);
+const loaderSource = sliceBetween(lumenSource, '  var _xlsxLoadPromise = null;', '  // JSON -> table.', { file: 'stem_lab/stem_tool_lumen.js' });
 const approvedXlsx = version => ({ version, read() {}, utils: { sheet_to_csv() {} } });
 function loaderHarness(preloaded) {
   const scripts = [], attachments = [], timers = new Map();

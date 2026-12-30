@@ -34,7 +34,7 @@ function fixture({ vendorsReady = true } = {}) {
 describe('storage bootstrap waits for the actual saved-work adapter', () => {
   it('keeps local hydration and saving blocked until the adapter replaces its placeholder', async () => {
     const f = fixture(); await flush();
-    expect(f.env._alloAwaitModules).toHaveBeenCalledExactlyOnceWith([['UtilsPure', 'UtilsPure']], 'saved work storage');
+    expect(f.env._alloAwaitModules).toHaveBeenCalledExactlyOnceWith([['UtilsPure', 'UtilsPure']], 'saved work storage', undefined, { background: true });
     expect(f.env.setLzLoaded).not.toHaveBeenCalled(); expect(f.env.setIsStorageDisabled).not.toHaveBeenCalled();
     f.adapter.resolve(); await flush();
     expect(f.updates).toEqual([['loaded', true], ['disabled', false]]); f.unmount();

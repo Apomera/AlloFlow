@@ -5,6 +5,7 @@
 //   SEMI_VIS_CANDIDATE=C:/tmp/steam_visuals_1129/semiconductor/start.js
 // to see the fail-first state.
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -12,12 +13,7 @@ import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke
 const FILE = process.env.SEMI_VIS_CANDIDATE || 'stem_lab/stem_tool_semiconductor.js';
 const SRC = readFileSync(resolve(process.cwd(), FILE), 'utf8');
 
-function block(startMark, endMark) {
-  const a = SRC.indexOf(startMark);
-  const b = a >= 0 ? SRC.indexOf(endMark, a) : -1;
-  if (a < 0 || b < 0) throw new Error('block not found: ' + startMark);
-  return SRC.slice(a, b); // end mark excluded
-}
+const block = (startMark, endMark) => sliceBetween(SRC, startMark, endMark); // end mark excluded
 function loadPure() {
   const model = block('  function semiNumber(value, fallback, min, max) {', '\n  function semiMemory(');
   const early = block('  function semiBandGap(mat, temperature, key) {', '\n  function semiNumber(');

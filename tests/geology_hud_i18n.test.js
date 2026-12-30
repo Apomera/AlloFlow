@@ -246,7 +246,7 @@ describe('material, find and world names follow the language', () => {
     P.localizeGeologyNames(pseudo);
     P.localizeGeologyNames(pseudo);                     // twice: translates from nameEn, not from the last result
     for (const x of named()) expect(leak(x.name), x.nameEn).toEqual([]);
-    const english = ['⛰️ Layered crust', '💎 Crystal cavern', '🌍 Deep Earth', '🌊 Subduction zone', '🌋 Mid-ocean ridge', '🏝️ Hotspot chain', '🏔️ Mountain belt'];
+    const english = ['⛰️ Layered crust', '💎 Crystal cavern', '🌍 Deep Earth', '🌊 Subduction zone', '🌋 Mid-ocean ridge', '🏝️ Hotspot chain', '🏔️ Mountain belt', '🏜️ Rock formations'];
     P.sceneLabels().forEach((label) => {
       const emoji = english.map((e) => e.split(' ')[0]).find((e) => label.startsWith(e + ' '));
       expect(emoji, label).toBeTruthy();                 // the world's emoji is kept
@@ -297,7 +297,7 @@ describe('material, find and world names follow the language', () => {
 describe('scene text follows the language', () => {
   const reg = JSON.parse(fs.readFileSync(path.join(root, 'ui_strings.js'), 'utf8'));
   const get = (o, k) => k.split('.').reduce((x, p) => (x && typeof x === 'object' ? x[p] : undefined), o);
-  const textLeak = (s) => String(s).replace(/km|°C|\bm\b/g, '').match(/[A-Za-z]+/g) || [];
+  const textLeak = (s) => String(s).replace(/\{(old|young)\}|km|°C|\bm\b/g, '').match(/[A-Za-z]+/g) || [];
   const fields = () => new Set(P.geoTextFields());
   const collect = () => {   // every [holder, field-or-index, value] the localizer owns
     const out = [], F = fields();

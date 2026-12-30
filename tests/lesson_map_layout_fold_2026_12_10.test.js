@@ -27,7 +27,7 @@ beforeAll(() => {
   act = React.act;
   global.React = window.React = React;
   global.IS_REACT_ACT_ENVIRONMENT = true;
-  loadAlloModule('view_lesson_map_module.js');
+  loadAlloModule(process.env.ALLO_LESSON_MAP_CANDIDATE || 'view_lesson_map_module.js');
   LM = window.AlloModules.LessonMapView;
   if (!LM) throw new Error('Lesson Map module failed to load');
 });
@@ -53,6 +53,718 @@ const INTRO = 'Follow neat boxes step-by-step';
 const CARD_LINE = 'Bring a reading, PDF, URL, or topic';
 const BOT_LABEL = 'Or just tell AlloBot what you need';
 
+describe('moving through a lesson and its resources', () => {
+  const filter = '[data-lesson-map-activity-search]';
+  const find = '[data-lesson-map-more-activities-toggle]';
+  const historyField = '[data-lesson-map-history-search]';
+  const browse = '[data-lesson-map-manage-built]';
+  const key = (key, options = {}) => act(() => {
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options }));
+  });
+  const type = (selector, value) => act(() => {
+    const field = $(selector);
+    field.focus();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, value);
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  it.each([false, true])('opens a requested example once and respects focus moved while loading (%s)', async moved => {
+    let complete;
+    const pending = new Promise(resolve => { complete = resolve; });
+    const onLoadFinishedExample = vi.fn(() => pending);
+    const props = { aiTextAvailable: false, callGemini: vi.fn(), addToast: vi.fn(), onLoadFinishedExample };
+    open(props);
+    const example = '[data-lesson-map-finished-example]';
+    press(example);
+    expect(document.activeElement).toBe($(example));
+    expect($(example).disabled).toBe(false);
+    expect($(example).getAttribute('aria-disabled')).toBe('true');
+    expect($(example).getAttribute('aria-busy')).toBe('true');
+    press(example);
+    expect(onLoadFinishedExample).toHaveBeenCalledOnce();
+    if (moved) {
+      host.tabIndex = -1;
+      host.focus();
+    }
+    await act(async () => {
+      root.render(React.createElement(LM, { ...props, inputText: SOURCE, history: HISTORY }));
+      complete({ ok: true });
+      await pending;
+    });
+    const firstResource = $('[data-lesson-map-shelf-open]');
+    expect(firstResource).toBeTruthy();
+    expect(firstResource.getAttribute('data-lesson-map-shelf-open')).toBe('simplified');
+    expect(document.activeElement).toBe(moved ? host : firstResource);
+  });
+
+  it('keeps a teacher’s most recent resource first, and navigates to sharing without creating a link or exporting', () => {
+    const createGuidedHomeworkShare = vi.fn(), openExportPreview = vi.fn();
+    open({ history: HISTORY, createGuidedHomeworkShare, openExportPreview });
+    expect($('[data-lesson-map-shelf-open]').getAttribute('data-lesson-map-shelf-open')).toBe('glossary');
+    press('[data-lesson-map-branch="grab"]');
+    press('[data-lesson-map-shelf-share]');
+    expect(document.activeElement).toBe($('[data-lesson-map-step4-student-link]'));
+    expect($('[data-lesson-map-step="4"] button')).toBe(document.activeElement);
+    expect($('[data-lesson-map-step4-summary]').textContent).toBe('2 resources in this lesson.');
+    expect($('.lm-steps [aria-current]')).toBe($('.lm-steps button:nth-of-type(4)'));
+    expect(createGuidedHomeworkShare).not.toHaveBeenCalled();
+    expect(openExportPreview).not.toHaveBeenCalled();
+    press('[data-lesson-map-shelf-deliver]');
+    expect(openExportPreview).toHaveBeenCalledWith('print');
+    expect(createGuidedHomeworkShare).not.toHaveBeenCalled();
+  });
+
+  it('keeps the reading tools launcher in the Map header across branch changes', () => {
+    const setLessonMapToolsSlot = vi.fn();
+    open({ setLessonMapToolsSlot });
+    const slot = $('.lm-map-header .lm-actions [data-lesson-map-tools-slot]');
+    expect(slot).toBeTruthy();
+    expect(setLessonMapToolsSlot).toHaveBeenCalledWith(slot);
+    press('[data-lesson-map-branch="grab"]');
+    expect($('[data-lesson-map-tools-slot]')).toBe(slot);
+    expect(setLessonMapToolsSlot).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes teachers straight to the live option when no student link is available', () => {
+    const start = vi.fn();
+    open({ history: HISTORY, setShowSessionStartOptions: start });
+    press('[data-lesson-map-shelf-share]');
+    expect(document.activeElement).toBe($('[data-lesson-map-step4-live]'));
+    expect($('[data-lesson-map-step="4"] button')).toBe(document.activeElement);
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('keeps teacher delivery out of an independent workspace', () => {
+    open({ isIndependentMode: true, history: HISTORY, createGuidedHomeworkShare: vi.fn(), setShowSessionStartOptions: vi.fn() });
+    expect($('[data-lesson-map-step4-summary]').textContent).toMatch(/^2 resources to .*for studying\.$/);
+    expect($('[data-lesson-map-shelf-share]')).toBeNull();
+    expect($('[data-lesson-map-step4-student-link]')).toBeNull();
+    expect($('[data-lesson-map-step4-live]')).toBeNull();
+  });
+
+  it('keeps family language and a correct count without claiming an empty draft is ready', () => {
+    open({ isParentMode: true, history: [...HISTORY, { id: 'q', type: 'quiz', data: { questions: [] } }] });
+    expect($('[data-lesson-map-step4-summary]').textContent).toBe('3 resources to read together, print, or translate at home.');
+    expect($('[data-lesson-map-step4-live]')).toBeNull();
+  });
+
+  it('offers a single manual action first when a tool supports blank work without AI', () => {
+    const handleGenerate = vi.fn();
+    open({ aiTextAvailable: false, handleGenerate });
+    press('[data-lesson-map-branch="grab"]');
+    press('[data-lesson-map-grab-tool="quiz"]');
+    expect($$('[data-lesson-map-grab-blank]')).toHaveLength(1);
+    expect(document.activeElement).toBe($('[data-lesson-map-grab-blank="quiz"]'));
+    expect($('[data-lesson-map-grab-run]').disabled).toBe(true);
+    press('[data-lesson-map-change-tool]');
+    press('[data-lesson-map-grab-tool="glossary"]');
+    expect(document.activeElement).toBe($('#lesson-map-grab-input'));
+    expect(handleGenerate).not.toHaveBeenCalled();
+  });
+
+  it('reveals the whole picker only when the lesson scrolls with the page', () => {
+    host = document.createElement('div');
+    host.id = 'allo-resource';
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root.render(React.createElement(window.AlloModules.LessonMapRail, {
+      history: HISTORY, activeResourceId: 'r1', aiTextAvailable: false
+    })));
+    const trigger = $('[data-lesson-map-rail-picker]');
+    const prior = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
+    const revealed = [];
+    try {
+      Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value(options) {
+        if (this.matches('[role="menu"]')) revealed.push([this, options.block]);
+      } });
+      host.style.overflowY = 'auto';
+      trigger.focus();
+      key('ArrowDown');
+      expect(revealed).toHaveLength(0);
+      key('Escape');
+      host.style.overflowY = 'visible';
+      key('ArrowDown');
+      expect(revealed).toEqual([[host.querySelector('[role="menu"]'), 'nearest']]);
+      key('Escape');
+      expect(document.activeElement).toBe(trigger);
+    } finally {
+      if (prior) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', prior);
+      else delete HTMLElement.prototype.scrollIntoView;
+    }
+  });
+
+  it('opens the resource picker by keyboard, navigates enabled items, and returns focus on Escape', () => {
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    const onOpenResource = vi.fn();
+    act(() => root.render(React.createElement(window.AlloModules.LessonMapRail, {
+      history: HISTORY, activeResourceId: 'r1', aiTextAvailable: false, onOpenResource
+    })));
+    const trigger = $('[data-lesson-map-rail-picker]');
+    trigger.focus();
+    key('ArrowDown');
+    const items = $$('[data-lesson-map-rail-switcher-menu] [role="menuitem"]');
+    expect(items.length).toBe(2);
+    expect(document.activeElement).toBe(items[0]);
+    key('ArrowUp');
+    expect(document.activeElement).toBe(items[1]);
+    key('Home');
+    expect(document.activeElement).toBe(items[0]);
+    key('Escape');
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    const more = $('[data-lesson-map-rail-more]');
+    more.focus();
+    key('ArrowDown');
+    const choices = $$('[data-lesson-map-rail-more-menu] [role="menuitem"]:not(:disabled)');
+    expect(choices.length).toBeGreaterThan(0);
+    key('End');
+    expect(document.activeElement).toBe(choices.at(-1));
+    const refocus = vi.spyOn(more, 'focus');
+    key('Escape');
+    expect(document.activeElement).toBe(more);
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    expect(refocus.mock.calls.at(-1)?.[0]?.preventScroll).not.toBe(true);
+    refocus.mockRestore();
+    expect(onOpenResource).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['source', 'original', false],
+    ['r1', 'adapted', false],
+    ['source', 'drawer', true],
+  ])('returns from %s to the visible %s button', (id, expected, drawerOpen) => {
+    host = document.createElement('div');
+    host.id = 'allo-resource';
+    document.body.append(host);
+    const map = document.createElement('div');
+    map.setAttribute('data-lesson-map', 'true');
+    const visible = () => [{}]; // jsdom has no layout.
+    map.getClientRects = visible;
+    const controls = {};
+    for (const [name, attr, value] of [
+      ['original', 'read-original', 'true'],
+      ['adapted', 'shelf-open', 'simplified'],
+      ['drawer', 'drawer-open', 'source'],
+    ]) {
+      const button = document.createElement('button');
+      button.setAttribute('data-lesson-map-' + attr, value);
+      if (name !== 'drawer' || drawerOpen) button.getClientRects = visible;
+      controls[name] = button;
+      map.append(button);
+    }
+    const mount = document.createElement('div');
+    host.append(map, mount);
+    root = createRoot(mount);
+    const source = { id: 'source', type: 'simplified', title: 'Plants', instructionalText: { form: 'same-text-supported' } };
+    act(() => root.render(React.createElement(window.AlloModules.LessonMapRail, {
+      history: [source, ...HISTORY], activeResourceId: id, onBackToMap: () => root.render(null)
+    })));
+    const frames = [];
+    vi.stubGlobal('requestAnimationFrame', cb => frames.push(cb));
+    try {
+      $('[data-lesson-map-back]').focus();
+      press('[data-lesson-map-back]');
+      act(() => frames.forEach(cb => cb()));
+      expect(document.activeElement).toBe(controls[expected]);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('reserves space for the sticky bar and only resets scroll when the resource changes', () => {
+    host = document.createElement('div');
+    host.id = 'allo-resource';
+    host.style.scrollPaddingBlockStart = '5px';
+    host.scrollTop = 92;
+    document.body.append(host);
+    root = createRoot(host);
+    const renderRail = activeResourceId => act(() => root.render(React.createElement(window.AlloModules.LessonMapRail, {
+      history: HISTORY, activeResourceId, aiTextAvailable: false
+    })));
+    renderRail('r1');
+    expect(host.scrollTop).toBe(0);
+    const bar = $('[data-lesson-map-rail]');
+    bar.style.position = 'sticky';
+    bar.getBoundingClientRect = () => ({ bottom: 128 });
+    host.getBoundingClientRect = () => ({ top: 40 });
+    window.dispatchEvent(new Event('resize'));
+    expect(parseFloat(host.style.scrollPaddingBlockStart)).toBeGreaterThanOrEqual(88);
+    host.scrollTop = 312;
+    renderRail('r1');
+    expect(host.scrollTop).toBe(312);
+    bar.style.position = 'relative';
+    window.dispatchEvent(new Event('resize'));
+    expect(host.style.scrollPaddingBlockStart).toBe('5px');
+    renderRail('r2');
+    expect(host.scrollTop).toBe(0);
+    bar.style.position = 'sticky';
+    window.dispatchEvent(new Event('resize'));
+    act(() => root.render(null));
+    expect(host.style.scrollPaddingBlockStart).toBe('5px');
+  });
+
+  it('moves focus into each requested step and marks the current destination', () => {
+    open({ inputText: SOURCE, history: HISTORY });
+    for (const n of [2, 3, 4, 1]) {
+      const stepper = '.lm-steps button:nth-of-type(' + n + ')';
+      press(n === 3 ? '[data-lesson-map-to-activities]' : stepper);
+      expect(document.activeElement).toBe($('[data-lesson-map-step="' + n + '"] h3'));
+      expect($(stepper).getAttribute('aria-current')).toBe('step');
+      expect($$('.lm-steps [aria-current]')).toHaveLength(1);
+    }
+  });
+
+  it('lets quick tools with saved work reach delivery without a source passage', () => {
+    open({ inputText: '', history: HISTORY });
+    expect($('[data-lesson-map-step="2"]')).toBeNull();
+    expect($('[data-lesson-map-step="3"]')).toBeNull();
+    press('.lm-steps button:nth-of-type(4)');
+    expect(document.activeElement).toBe($('[data-lesson-map-step="4"] h3'));
+    expect($('.lm-steps [aria-current]')).toBe($('.lm-steps button:nth-of-type(4)'));
+  });
+
+  it('places search ahead of the cards, respects composition and never builds on Enter', () => {
+    const handleGenerate = vi.fn();
+    open({ inputText: SOURCE, handleGenerate });
+    expect($(find).compareDocumentPosition($('[data-lesson-map-box]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    press(find);
+    expect(document.activeElement).toBe($(filter));
+    type(filter, 'cornell');
+    key('Enter', { isComposing: true });
+    key('Enter', { ctrlKey: true });
+    expect(document.activeElement).toBe($(filter));
+    key('Enter');
+    expect(document.activeElement).toBe($('[data-lesson-map-box="note-taking"] h4'));
+    expect(handleGenerate).not.toHaveBeenCalled();
+    type(filter, 'no results zzz');
+    key('Enter');
+    expect(document.activeElement).toBe($(filter));
+    key('Escape');
+    expect($(filter).value).toBe('');
+    key('Escape');
+    expect(document.activeElement).toBe($(find));
+    expect($(filter)).toBeNull();
+    press('[data-lesson-map-reset-activity-filter]');
+    expect(document.activeElement).toBe($(find));
+    expect($$('[data-lesson-map-box]')).toHaveLength(6);
+  });
+
+  it('shows the same recommended count as the cards when an extra tool is pinned', () => {
+    open({ inputText: SOURCE, history: [...HISTORY, { id: 'extra', type: 'timeline', title: 'Plant cycle' }] });
+    const count = $$('[data-lesson-map-box]').length;
+    expect(count).toBe(7);
+    press(find);
+    expect(text($('[data-lesson-map-purpose-filter="essentials"]'))).toContain('(' + count + ')');
+    press('[data-lesson-map-purpose-filter="essentials"]');
+    expect($$('[data-lesson-map-box]')).toHaveLength(count);
+    press('[data-lesson-map-more-activities-close]');
+    expect(document.activeElement).toBe($(find));
+  });
+
+  it('filters individual versions by name, grade or language without losing their original identities', () => {
+    const onClearBuiltResources = vi.fn(), onDeleteBuiltResource = vi.fn(), handleRestoreView = vi.fn();
+    const history = [...HISTORY, { ...HISTORY[0], id: 'r3', title: 'Étude des feuilles', config: { grade: '6th Grade', language: 'French' } }];
+    open({ history, inputText: SOURCE, onClearBuiltResources, onDeleteBuiltResource, handleRestoreView });
+    press(browse);
+    expect(document.activeElement).toBe($('#lesson-map-history-title'));
+    expect($$('[data-lesson-map-drawer-item]')).toHaveLength(3);
+    type(historyField, 'french etude 6th');
+    expect($$('[data-lesson-map-drawer-item]')).toHaveLength(1);
+    expect($('[data-lesson-map-clear-built]')).toBeNull();
+    expect($('[data-lesson-map-drawer-open="r3"]').getAttribute('aria-label')).toContain('Étude des feuilles');
+    key('Enter');
+    expect(document.activeElement).toBe($('[data-lesson-map-drawer-open="r3"]'));
+    expect(handleRestoreView).not.toHaveBeenCalled();
+    key('Escape');
+    expect($(historyField).value).toBe('');
+    type(historyField, 'glossary');
+    expect($$('[data-lesson-map-drawer-item]')).toHaveLength(1);
+    press('[data-lesson-map-drawer-open="r2"]');
+    expect(handleRestoreView).toHaveBeenCalledWith(history[1]);
+    expect(onDeleteBuiltResource).not.toHaveBeenCalled();
+    expect(onClearBuiltResources).not.toHaveBeenCalled();
+  });
+
+  it('closes narrow-screen lesson actions from either the toggle or one of its controls', () => {
+    open({ history: HISTORY, inputText: SOURCE, onStartWalkthrough: vi.fn() });
+    const toggle = '[data-lesson-map-shelf-options]';
+    const button = $(toggle);
+    // jsdom does not apply viewport media queries.
+    button.style.display = 'block';
+    for (const focusTarget of [button, $('#lesson-map-shelf-options button')]) {
+      press(toggle);
+      focusTarget.focus();
+      key('Escape', { isComposing: true });
+      expect(button.getAttribute('aria-expanded')).toBe('true');
+      key('Escape');
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(button);
+    }
+  });
+
+  it('clears a missed search, cancels bulk removal safely and returns focus to the opener', () => {
+    const onClearBuiltResources = vi.fn();
+    open({ history: HISTORY, inputText: SOURCE, onClearBuiltResources });
+    press(browse);
+    type(historyField, 'not present');
+    expect($$('[data-lesson-map-drawer-item]')).toHaveLength(0);
+    expect(text($('#lesson-map-built-drawer [role="status"]'))).toContain('No matches');
+    key('Escape', { isComposing: true });
+    expect($(historyField).value).toBe('not present');
+    press('[data-lesson-map-history-clear]');
+    expect(document.activeElement).toBe($(historyField));
+    expect($$('[data-lesson-map-drawer-item]')).toHaveLength(HISTORY.length);
+    press('[data-lesson-map-clear-built]');
+    expect(document.activeElement).toBe($('[data-lesson-map-clear-built-cancel]'));
+    key('Escape');
+    expect(document.activeElement).toBe($('[data-lesson-map-clear-built]'));
+    expect(onClearBuiltResources).not.toHaveBeenCalled();
+    key('Escape');
+    expect($(historyField)).toBeNull();
+    expect(document.activeElement).toBe($(browse));
+  });
+});
+
+describe('starting and changing a task', () => {
+  it.each([
+    ['lesson', '[data-lesson-map-step="1"] h3'],
+    ['grab', '[data-lesson-map-grab] h3'],
+    ['packets', '[data-lesson-map-packets] h3'],
+  ])('moves focus into %s and back to the selected choice', (branch, heading) => {
+    open();
+    const choice = '[data-lesson-map-branch="' + branch + '"]';
+    press(choice);
+    expect(document.activeElement).toBe($(heading));
+    press('[data-lesson-map-return]');
+    expect(document.activeElement).toBe($(choice));
+  });
+
+  it('opens the Library from either end, returns focus on Escape and runs the selected action', () => {
+    const onOpenReadingLibrary = vi.fn();
+    const onOpenCommunityCatalog = vi.fn();
+    open({ onOpenReadingLibrary, onOpenCommunityCatalog });
+    press('[data-lesson-map-branch="lesson"]');
+    const trigger = '[data-lesson-map-step1-library]';
+    const key = value => act(() => {
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true }));
+    });
+    press(trigger);
+    expect(document.activeElement).toBe($('[data-lesson-map-step1-catalog]'));
+    key('ArrowDown');
+    expect(document.activeElement).toBe($('[data-lesson-map-step1-reading-library]'));
+    key('ArrowDown');
+    expect(document.activeElement).toBe($('[data-lesson-map-step1-catalog]'));
+    key('Escape');
+    expect(document.activeElement).toBe($(trigger));
+    expect($('[data-lesson-map-step1-library-menu]')).toBeNull();
+    key('ArrowUp');
+    expect(document.activeElement).toBe($('[data-lesson-map-step1-reading-library]'));
+    press('[data-lesson-map-step1-reading-library]');
+    expect(onOpenReadingLibrary).toHaveBeenCalledOnce();
+    expect(onOpenCommunityCatalog).not.toHaveBeenCalled();
+    expect($(trigger).getAttribute('aria-expanded')).toBe('false');
+    key('ArrowDown');
+    act(() => $('[data-lesson-map-source="paste"]').focus());
+    expect($('[data-lesson-map-step1-library-menu]')).toBeNull();
+    expect(document.activeElement).toBe($('[data-lesson-map-source="paste"]'));
+  });
+
+  it('opens a single available Library directly', () => {
+    const onOpenReadingLibrary = vi.fn();
+    open({ onOpenReadingLibrary });
+    press('[data-lesson-map-branch="lesson"]');
+    press('[data-lesson-map-step1-library]');
+    expect(onOpenReadingLibrary).toHaveBeenCalledOnce();
+    expect($('[data-lesson-map-step1-library]').hasAttribute('aria-haspopup')).toBe(false);
+    expect($('[data-lesson-map-step1-library-menu]')).toBeNull();
+  });
+
+  it('restores a lesson without taking focus, then focuses the requested input', () => {
+    const previousFocus = document.activeElement;
+    open({ inputText: SOURCE });
+    expect(document.activeElement).toBe(previousFocus);
+    press('[data-lesson-map-branch="grab"]');
+    press('[data-lesson-map-grab-tool="glossary"]');
+    expect(document.activeElement).toBe($('#lesson-map-grab-input'));
+    press('[data-lesson-map-change-tool]');
+    expect(document.activeElement).toBe($('[data-lesson-map-grab] h3'));
+  });
+
+  it('keeps the editor visible when pasted text is long enough to start a lesson', () => {
+    let setSource;
+    function WithSource() {
+      const [inputText, setInputText] = React.useState('');
+      setSource = setInputText;
+      return React.createElement(LM, { inputText, setInputText, aiTextAvailable: true });
+    }
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => { root.render(React.createElement(WithSource)); });
+    press('[data-lesson-map-branch="lesson"]');
+    press('[data-lesson-map-source="url"]');
+    expect(document.activeElement).toBe($('[data-lesson-map-url-input]'));
+    press('[data-lesson-map-source="paste"]');
+    const field = $('[data-lesson-map-paste-textarea]');
+    expect(document.activeElement).toBe(field);
+    act(() => { setSource(SOURCE); });
+    expect($('[data-lesson-map-start]').getAttribute('data-lesson-map-start')).toBe('full');
+    expect(document.activeElement).toBe(field);
+    expect(field.value).toBe(SOURCE);
+    press('[data-lesson-map-use-material]');
+    expect(document.activeElement).toBe($('[data-lesson-map-step="2"] h3'));
+    expect($('[data-lesson-map-start]').getAttribute('data-lesson-map-start')).toBe('compact');
+  });
+
+  it('keeps composing text in search, then opens the selected tool on Enter', () => {
+    open();
+    const search = $('[data-lesson-map-tool-finder-input]');
+    const key = (value, isComposing = false) => act(() => {
+      search.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, isComposing }));
+    });
+    act(() => {
+      search.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(search, 'quiz');
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    key('Enter', true);
+    expect(search.value).toBe('quiz');
+    expect(document.activeElement).toBe(search);
+    key('ArrowDown');
+    expect(search.getAttribute('aria-activedescendant')).toBe('lm-finder-opt-1');
+    key('ArrowUp');
+    key('Enter');
+    expect(document.activeElement).toBe($('#lesson-map-grab-input'));
+    expect(search.value).toBe('');
+  });
+
+  it('reveals the selected activity even after filtering the lesson to zero matches', () => {
+    open({ inputText: SOURCE });
+    const type = (field, value) => act(() => {
+      field.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, value);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    press('[data-lesson-map-more-activities-toggle]');
+    type($('[data-lesson-map-activity-search]'), 'no matches xyz');
+    expect($('[data-lesson-map-box="glossary"]')).toBeNull();
+    type($('[data-lesson-map-tool-finder-input]'), 'glossary');
+    press('[data-lesson-map-finder-pick="box:glossary"]');
+    expect(document.activeElement).toBe($('[data-lesson-map-box="glossary"] h4'));
+    expect($('[data-lesson-map-activity-search]').value).toBe('');
+  });
+
+  it.each([
+    [{ isParentMode: true }, 'Read together', 'Print an activity'],
+    [{ isIndependentMode: true }, 'Study a topic', 'Work offline'],
+  ])('uses task names for %o in both layouts', (props, lesson, offline) => {
+    open({ ...props, inputText: SOURCE });
+    for (const state of ['compact', 'full']) {
+      if (state === 'full') press('[data-lesson-map-start-toggle]');
+      expect(text($('[data-lesson-map-branch="lesson"]'))).toContain(lesson);
+      expect(text($('[data-lesson-map-branch="grab"]'))).toContain('Practice a skill');
+      expect(text($('[data-lesson-map-branch="packets"]'))).toContain(offline);
+    }
+  });
+
+  it('counts an earlier version in lesson history without adding a third activity', () => {
+    open({ inputText: SOURCE, history: [...HISTORY, { ...HISTORY[0], id: 'earlier' }] });
+    expect(text($('[data-lesson-map-branch="lesson"]'))).toContain('2 activities ready');
+    expect(text($('[data-lesson-map-built-shelf]'))).toContain('Lesson history (3)');
+  });
+});
+
+describe('teacher shortcuts and the resource title', () => {
+  const guide = () => ({
+    firstVisit: true, quickStart: vi.fn(), dashboard: vi.fn(), inbox: vi.fn(), educator: vi.fn(), share: vi.fn(),
+  });
+  const toggle = '[data-lesson-guide-toggle]';
+  const task = key => '[data-lesson-guide-task="' + key + '"]';
+  const action = key => '[data-lesson-guide-action="' + key + '"]';
+  const move = '[data-lesson-map-move]';
+  const close = () => { act(() => root.unmount()); root = null; host.remove(); };
+  const title = (id = 'r1', onOpenResource = vi.fn()) => {
+    host = document.createElement('div');
+    host.id = 'workspace-preview-pane';
+    host.innerHTML = '<div data-lesson-map-bar="title"></div><div id="allo-resource"><input value="draft"></div>';
+    document.body.append(host);
+    const resourceRef = { current: $('#allo-resource') };
+    root = createRoot($('[data-lesson-map-bar]'));
+    const render = activeResourceId => act(() => root.render(React.createElement(window.AlloModules.LessonMapRail, {
+      history: HISTORY, resourceRef, activeResourceId, onOpenResource, aiTextAvailable: false,
+    })));
+    render(id);
+    return render;
+  };
+
+  it('offers five real routes before any materials, and returns focus on Back and Hide', () => {
+    const teacherGuide = guide();
+    const popup = vi.spyOn(window, 'open').mockReturnValue({ opener: null });
+    try {
+      open({ teacherGuide, resolvePacketsPageUrl: path => '/static/' + path });
+      expect($$('[data-lesson-guide-task]').map(text)).toEqual([
+        'Create a lesson', 'Adapt materials', 'Assign practice', 'Review work', 'Plan next steps',
+      ]);
+      press(task('create'));
+      expect(document.activeElement).toBe($(action('lesson')));
+      press(action('wizard'));
+      expect(teacherGuide.quickStart).toHaveBeenCalledOnce();
+      press(action('lesson'));
+      expect(document.activeElement).toBe($('[data-lesson-map-step="1"] h3'));
+      press(task('adapt'));
+      press(action('find'));
+      expect(document.activeElement).toBe($('[data-lesson-map-tool-finder] input'));
+      press(task('assign'));
+      press(action('share'));
+      expect(teacherGuide.share).toHaveBeenCalledOnce();
+      press(task('review'));
+      press(action('results'));
+      expect(popup).toHaveBeenCalledWith('/static/packets-results.html', '_blank');
+      press(action('inbox'));
+      press(action('dashboard'));
+      expect(teacherGuide.inbox).toHaveBeenCalledOnce();
+      expect(teacherGuide.dashboard).toHaveBeenCalledOnce();
+      press(task('plan'));
+      press(action('educator'));
+      expect(teacherGuide.educator).toHaveBeenCalledOnce();
+      press('[data-lesson-guide-back]');
+      expect(document.activeElement).toBe($(task('plan')));
+      press(toggle);
+      expect($(toggle).getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe($(toggle));
+    } finally { popup.mockRestore(); }
+  });
+
+  it('honors explicit show and hide across visits, keeps saved work and opens the actual delivery selector', () => {
+    const teacherGuide = guide(), edit = vi.fn(), restore = vi.fn();
+    const saved = { teacherGuide, inputText: SOURCE, history: HISTORY, setInputText: edit, handleRestoreView: restore };
+    open(saved);
+    expect($(toggle).getAttribute('aria-expanded')).toBe('false');
+    press(toggle);
+    close();
+    open(saved);
+    press(task('adapt'));
+    press(action('tune'));
+    expect(document.activeElement).toBe($('[data-lesson-map-step="2"] h3'));
+    press(task('assign'));
+    press(action('delivery'));
+    expect($('[data-lesson-delivery] details').open).toBe(true);
+    expect(document.activeElement).toBe($('[data-lesson-delivery] select'));
+    expect(restore).not.toHaveBeenCalled();
+    expect(edit).not.toHaveBeenCalled();
+    expect($$('[data-lesson-map-shelf-open]').length).toBe(2);
+    press(toggle);
+    close();
+    open({ teacherGuide });
+    expect($('[data-lesson-guide-task]')).toBeNull();
+    expect($(toggle).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it.each(['isParentMode', 'isIndependentMode', 'isSpecialistMode', 'student'])('excludes the %s role even with a saved guide', role => {
+    localStorage.setItem('alloflow_lesson_map_teacher_guide', 'show');
+    open({ teacherGuide: guide(), [role]: true, isTeacherMode: role !== 'student' });
+    expect($(toggle)).toBeNull();
+  });
+
+  it('does not enroll existing teachers or change a Full Workspace choice', () => {
+    localStorage.setItem('alloflow_teacher_workspace', 'full');
+    open({ teacherGuide: { ...guide(), firstVisit: false } });
+    expect($(toggle).getAttribute('aria-expanded')).toBe('false');
+    expect(localStorage.getItem('alloflow_lesson_map_teacher_guide')).toBeNull();
+    press(toggle);
+    expect(localStorage.getItem('alloflow_teacher_workspace')).toBe('full');
+  });
+
+  it('keeps scroll, focus and unsaved input while moving, and restores both position and expansion separately', () => {
+    const onOpen = vi.fn();
+    localStorage.setItem('alloflow_lesson_map_teacher_guide', 'show');
+    const render = title('r1', onOpen);
+    const pane = $('#allo-resource'), input = $('input');
+    input.value = 'unsaved image prompt';
+    pane.scrollTop = 370;
+    expect($('[data-lesson-map-rail-expand]')).toBeTruthy();
+    press('[data-lesson-map-rail-expand]');
+    press(move);
+    expect(document.activeElement).toBe($(move));
+    expect($('[data-lesson-map-side]')).toBeTruthy();
+    expect(pane.scrollTop).toBe(370);
+    expect(input.value).toBe('unsaved image prompt');
+    render('r2');
+    expect(pane.scrollTop).toBe(0);
+    close();
+    title('r2', onOpen);
+    expect($('[data-lesson-map-side]')).toBeTruthy();
+    press(move);
+    expect(document.activeElement).toBe($(move));
+    expect($('[data-lesson-map-rail-collapse]')).toBeTruthy();
+    press('[data-lesson-map-rail-prev]');
+    expect(onOpen).toHaveBeenCalledWith(HISTORY[0]);
+    expect(localStorage.getItem('alloflow_lesson_map_teacher_guide')).toBe('show');
+    close();
+    title();
+    expect($('[data-lesson-map-side]')).toBeNull();
+  });
+
+  it.each(['ltr', 'rtl'])('accepts a pointer drag only at the correct %s edge or title, and supports cancellation', direction => {
+    title();
+    host.style.direction = direction;
+    const edge = direction === 'rtl' ? 780 : 20;
+    host.getBoundingClientRect = () => ({ left: 0, right: 800, top: 0, bottom: 600, width: 800 });
+    $('[data-lesson-map-bar]').getBoundingClientRect = () => ({ left: 0, right: 800, top: 0, bottom: 70, width: 800 });
+    const pointer = (type, clientX, clientY) => {
+      const target = $(move);
+      target.setPointerCapture = vi.fn();
+      const event = new MouseEvent(type, { bubbles: true, clientX, clientY, detail: 1 });
+      Object.defineProperty(event, 'pointerId', { value: 4 });
+      act(() => target.dispatchEvent(event));
+    };
+    for (const cancel of ['pointercancel', 'lostpointercapture', 'Escape', 'miss']) {
+      pointer('pointerdown', 400, 20);
+      pointer('pointermove', edge, 160);
+      expect(host.hasAttribute('data-map-drop-ready')).toBe(true);
+      if (cancel === 'Escape') act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+      else if (cancel !== 'miss') pointer(cancel, edge, 160);
+      pointer('pointerup', 800 - edge, 150);
+      pointer('click', 800 - edge, 150);
+      expect(host.hasAttribute('data-map-drop')).toBe(false);
+      expect($('[data-lesson-map-side]')).toBeNull();
+    }
+    pointer('pointerdown', 400, 20);
+    pointer('pointermove', edge, 160);
+    pointer('pointerup', edge, 160);
+    expect($('[data-lesson-map-side]')).toBeTruthy();
+    pointer('pointerdown', edge, 160);
+    pointer('pointermove', 350, 30);
+    pointer('pointerup', 350, 30);
+    expect($('[data-lesson-map-side]')).toBeNull();
+    expect(document.activeElement).toBe($(move));
+  });
+
+  it('keeps the position and guide for the tab when storage rejects writing', () => {
+    const blocked = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
+    try {
+      open({ teacherGuide: guide() });
+      press(toggle);
+      close();
+      open({ teacherGuide: guide() });
+      expect($(toggle).getAttribute('aria-expanded')).toBe('false');
+      close();
+      title();
+      press(move);
+      close();
+      title();
+      expect($('[data-lesson-map-side]')).toBeTruthy();
+    } finally {
+      blocked.mockRestore();
+      if ($(move)) press(move);
+      close();
+      open({ teacherGuide: guide() });
+      press(toggle);
+    }
+  });
+});
+
 describe('the start area folds once a connected lesson has its material', () => {
   it('with nothing loaded the full cards, the intro and the AlloBot label are on show, and there is nothing to fold', () => {
     open();
@@ -74,9 +786,10 @@ describe('the start area folds once a connected lesson has its material', () => 
     expect(paths.map((button) => [button.getAttribute('data-lesson-map-branch'), button.getAttribute('aria-pressed'), button.getAttribute('title')])).toEqual([
       ['lesson', 'true', 'Build a Connected Lesson'], ['grab', 'false', 'Quick Single Tool'], ['packets', 'false', 'Take-Home & Offline Packets'],
     ]);
-    expect(text(paths[0])).toBe('🧩 Connected Lesson Material loaded');
-    expect(text(paths[1])).toBe('⚡ Single Tool');
-    expect(text(paths[2])).toBe('📦 Offline Packets');
+    for (const path of paths) expect(path.querySelector('svg[aria-hidden="true"] path')).not.toBeNull();
+    expect(text(paths[0])).toBe('Connected Lesson Material loaded');
+    expect(text(paths[1])).toBe('Single Tool');
+    expect(text(paths[2])).toBe('Offline Packets');
     expect(text(host)).not.toContain(INTRO);
     expect(text(host)).not.toContain(CARD_LINE);
     // AlloBot keeps its field and its button. The long label is kept for a screen reader; the prompts take one row.
@@ -93,7 +806,7 @@ describe('the start area folds once a connected lesson has its material', () => 
 
   it('the count of built resources shows on the folded path button', () => {
     open({ inputText: SOURCE, history: HISTORY });
-    expect(text($('[data-lesson-map-start] > [data-lesson-map-branch="lesson"]'))).toBe('🧩 Connected Lesson 2 ready');
+    expect(text($('[data-lesson-map-start] > [data-lesson-map-branch="lesson"]'))).toBe('Connected Lesson 2 activities ready');
   });
 
   it('"Show start options" opens the full cards, and "Hide start options" folds them again', () => {
@@ -129,7 +842,7 @@ describe('sizes', () => {
   it('nothing in the map is set under 12px, and a folded prompt row scrolls sideways', () => {
     open({ inputText: SOURCE });
     const css = document.getElementById('allo-lesson-map-css').textContent;
-    expect(css).toContain('[data-lesson-map="true"] .text-\\[9px\\],[data-lesson-map="true"] .text-\\[10px\\],[data-lesson-map="true"] .text-\\[11px\\]{font-size:0.75rem;line-height:1rem}');
+    expect(css).toContain('[data-lesson-map="true"] .text-\\[9px\\],[data-lesson-map="true"] .text-\\[10px\\],[data-lesson-map="true"] .text-\\[11px\\],[data-lesson-map-rail="true"] .text-\\[9px\\],[data-lesson-map-rail="true"] .text-\\[10px\\],[data-lesson-map-rail="true"] .text-\\[11px\\]{font-size:0.75rem;line-height:1rem}');
     expect(css).toContain('[data-lesson-map="true"] [data-lesson-map-one-row="true"]{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}');
     // The rule is scoped to the map, which is the root of what is drawn.
     expect($('[data-lesson-map="true"]')).not.toBeNull();
@@ -169,6 +882,6 @@ describe('on a phone, buttons wrap under their text instead of sitting on it', (
     expect(text(summary)).toContain('words ready');
     expect(floor(summary)).toBe(true);
     // The level pill in that summary stays on one line.
-    expect(readFileSync('view_lesson_map_source.jsx', 'utf8')).toMatch(/data-lesson-map-reading-level[\s\S]{0,260}className="lm-pill ml-2 whitespace-nowrap /);
+    expect(readFileSync('view_lesson_map_source.jsx', 'utf8')).toMatch(/data-lesson-map-reading-level[\s\S]{0,260}className="lm-pill ms-2 whitespace-nowrap /);
   });
 });

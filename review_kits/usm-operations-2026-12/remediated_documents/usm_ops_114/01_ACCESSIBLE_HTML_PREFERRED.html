@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none';">
+<title>GPACU Cross-Registration Application Form and Guidelines</title>
+<style>
+  :root {
+    --navy: #003366;
+    --gold: #c69214;
+    --accent: #0f766e;
+    --surface: #f4f7fb;
+    --ink: #111827;
+    --muted: #374151;
+    --border: #475569;
+    --border-light: #cbd5e1;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 16px; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--ink); background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.58; overflow-wrap: break-word; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  nav.skip-nav { position: relative; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: var(--navy); color: #ffffff; padding: 10px 16px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  a { color: #004488; text-underline-offset: 2px; }
+  a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; border-radius: 2px; }
+  header.doc-header { border-bottom: 4px solid var(--navy); padding-bottom: 1rem; margin-bottom: 1.4rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.65rem; line-height: 1.25; color: var(--navy); margin: 0 0 0.5rem; }
+  h2 { font-size: 1.24rem; color: var(--navy); border-bottom: 2px solid var(--gold); padding-bottom: 0.25rem; margin: 1.75rem 0 0.75rem; }
+  h3 { font-size: 1.05rem; color: #1e3a5f; margin: 1.2rem 0 0.45rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 6px 16px; background: var(--surface); border: 1px solid var(--border-light); border-radius: 6px; padding: 0.8rem 1rem; font-size: 0.9rem; margin: 0.6rem 0; }
+  .meta-grid p, .meta { margin: 0.2rem 0; font-size: 0.91rem; color: var(--muted); }
+  nav.toc { background: #f8fafc; border: 1px solid var(--border-light); border-left: 4px solid var(--navy); border-radius: 6px; padding: 0.9rem 1.2rem; margin-bottom: 1.4rem; font-size: 0.91rem; }
+  nav.toc h2 { margin: 0 0 0.45rem; border: 0; padding: 0; font-size: 1rem; }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; }
+  nav.toc li { margin-bottom: 0.3rem; }
+  .callout, .form-note { background: var(--surface); border: 1px solid var(--border-light); border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.92rem; }
+  fieldset { border: 1.5px solid var(--border-light); border-radius: 6px; padding: 1rem 1.15rem; margin: 1rem 0 1.35rem; background: #ffffff; }
+  legend { font-weight: 700; color: var(--navy); padding: 0 0.4rem; font-size: 1rem; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0.85rem 1.1rem; }
+  .field-row { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.75rem; break-inside: avoid; }
+  .field-grid .field-row { margin-bottom: 0; }
+  .field-row.full { grid-column: 1 / -1; }
+  label.field-label { font-weight: 600; color: var(--ink); font-size: 0.94rem; }
+  .hint { font-size: 0.83rem; color: var(--muted); }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], textarea, select {
+    width: 100%; max-width: 100%; padding: 0.5rem 0.65rem; min-height: 2.5rem;
+    border: 1.5px solid var(--border); border-radius: 4px; background: #ffffff; color: var(--ink); font: inherit; line-height: 1.4;
+  }
+  textarea { resize: vertical; min-height: 4.5rem; }
+  .choice-list { list-style: none; padding: 0; margin: 0.4rem 0; display: flex; flex-direction: column; gap: 0.45rem; }
+  .choice-inline { flex-direction: row; flex-wrap: wrap; gap: 0.65rem 1.35rem; }
+  .choice-item { display: flex; align-items: flex-start; gap: 0.55rem; }
+  .choice-item input[type="checkbox"], .choice-item input[type="radio"] { width: 1.2rem; height: 1.2rem; margin-top: 0.2rem; flex-shrink: 0; accent-color: var(--navy); }
+  .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.35rem; border: 1px solid var(--border-light); border-radius: 6px; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  caption { text-align: left; font-weight: 700; color: var(--navy); background: var(--surface); padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border-light); }
+  th, td { border-bottom: 1px solid var(--border-light); border-right: 1px solid #e2e8f0; padding: 0.5rem 0.65rem; text-align: left; vertical-align: middle; }
+  th:last-child, td:last-child { border-right: 0; }
+  thead th { background: #e9eff6; color: var(--navy); font-weight: 700; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  td.center { text-align: center; }
+  td.center input[type="radio"], td.center input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: var(--navy); cursor: pointer; }
+  td input[type="text"], td input[type="number"] { min-height: 2.15rem; padding: 0.3rem 0.45rem; font-size: 0.88rem; }
+  ul, ol { padding-left: 1.4rem; }
+  li { margin-bottom: 0.38rem; }
+  footer { margin-top: 2.25rem; padding-top: 0.9rem; border-top: 1px solid var(--border-light); font-size: 0.86rem; color: var(--muted); }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 9.5pt; }
+    nav.skip-nav, .skip-link { display: none !important; }
+    .table-wrap { overflow: visible; border: none; }
+    tr, fieldset, .callout { break-inside: avoid; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) {
+    a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid Highlight; }
+    input, textarea, fieldset, th, td { border: 1px solid CanvasText; }
+  }
+
+  fieldset { min-width: 0; max-width: 100%; }
+  .table-wrap { max-width: 100%; min-width: 0; }
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+</nav>
+<header class="doc-header">
+  <p class="kicker">Greater Portland Alliance of Colleges and Universities (GPACU) &middot; Hosted by USM Registration and Scheduling Services</p>
+  <h1>GPACU Cross-Registration Application Form and Guidelines</h1>
+  <p class="meta">2-Page Inter-Institutional Cross-Registration Application Form and Official Policy Guidelines &middot; <a href="00_ORIGINAL_SOURCE.pdf">Open local source PDF</a></p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-student">1. Student Information and Home Institution</a></li>
+    <li><a href="#sec-course">2. Course Selection and Prerequisites</a></li>
+    <li><a href="#sec-office">3. Registrar Processing (For Office Use Only) and Signatures</a></li>
+    <li><a href="#sec-guidelines">4. GPACU Cross-Registration Application Guidelines</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+  <div class="form-note" role="note" aria-label="Interactive accessible form draft notice">
+    <p><strong>Interactive Accessible HTML Form (Unsigned Draft):</strong> All fields, checkboxes, and radio groups below are native keyboard- and screen-reader-accessible controls matching the original PDF form (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Complete locally and print or save as PDF to submit per office instructions.</p>
+  </div>
+  <form aria-label="GPACU Cross-Registration Application Form">
+  <section id="sec-student" aria-labelledby="h-student">
+    <h2 id="h-student">1. Student Information and Home Institution</h2>
+    <p>This application is used by students enrolled at member institutions of the Greater Portland Alliance of Colleges and Universities (GPACU) to request cross-registration at another Alliance school. Complete the student, home institution, course, and prerequisite sections before obtaining required approvals.</p>
+    <fieldset>
+      <legend>Student Identification and Contact Information</legend>
+      <div class="field-grid">
+        <div class="field-row"><label class="field-label" for="gp_lname">Last Name</label><input type="text" id="gp_lname" name="last_name" autocomplete="family-name"></div>
+        <div class="field-row"><label class="field-label" for="gp_fname">First Name</label><input type="text" id="gp_fname" name="first_name" autocomplete="given-name"></div>
+        <div class="field-row"><label class="field-label" for="gp_dob">Date of Birth (MM/DD/YYYY)</label><input type="date" id="gp_dob" name="dob" autocomplete="bday"></div>
+        <div class="field-row"><label class="field-label" for="gp_major">Declared Major</label><input type="text" id="gp_major" name="major"></div>
+        <div class="field-row"><label class="field-label" for="gp_addr">Home Address</label><input type="text" id="gp_addr" name="home_address" autocomplete="street-address"></div>
+        <div class="field-row"><label class="field-label" for="gp_grad">Anticipated Date of Graduation (Month / Year)</label><input type="text" id="gp_grad" name="grad_date"></div>
+        <div class="field-row"><label class="field-label" for="gp_csz">City / State / ZIP</label><input type="text" id="gp_csz" name="city_state_zip"></div>
+        <div class="field-row"><label class="field-label" for="gp_phone">Phone Number</label><input type="tel" id="gp_phone" name="phone" autocomplete="tel"></div>
+        <div class="field-row"><label class="field-label" for="gp_email">Email Address</label><input type="email" id="gp_email" name="email" autocomplete="email"></div>
+        <div class="field-row"><label class="field-label" for="gp_id">Student ID / SSN (if requested)</label><input type="text" id="gp_id" name="student_id"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Home Institution (Select One)</legend>
+      <ul class="choice-list">
+        <li class="choice-item"><input type="radio" id="gp_home_sjc" name="home_inst" value="sjc"><label for="gp_home_sjc">St. Joseph's College</label></li>
+        <li class="choice-item"><input type="radio" id="gp_home_meca" name="home_inst" value="meca"><label for="gp_home_meca">Maine College of Art</label></li>
+        <li class="choice-item"><input type="radio" id="gp_home_une" name="home_inst" value="une"><label for="gp_home_une">University of New England</label></li>
+        <li class="choice-item"><input type="radio" id="gp_home_smcc" name="home_inst" value="smcc"><label for="gp_home_smcc">Southern Maine Community College</label></li>
+        <li class="choice-item"><input type="radio" id="gp_home_usm" name="home_inst" value="usm"><label for="gp_home_usm">University of Southern Maine</label></li>
+      </ul>
+    </fieldset>
+  </section>
+
+  <section id="sec-course" aria-labelledby="h-course">
+    <h2 id="h-course">2. Course Selection and Prerequisites</h2>
+    <fieldset>
+      <legend>Host Institution Course Details</legend>
+      <div class="field-grid">
+        <div class="field-row full"><label class="field-label" for="gp_ctitle">Course Title</label><input type="text" id="gp_ctitle" name="course_title"></div>
+        <div class="field-row"><label class="field-label" for="gp_instr">Instructor</label><input type="text" id="gp_instr" name="instructor"></div>
+        <div class="field-row"><label class="field-label" for="gp_code">Department Symbol / Course Number / Section / Credits</label><input type="text" id="gp_code" name="course_code"></div>
+        <div class="field-row"><label class="field-label" for="gp_lec">Lecture Days and Time</label><input type="text" id="gp_lec" name="lecture_time"></div>
+        <div class="field-row"><label class="field-label" for="gp_lab">Lab Days and Time (if applicable)</label><input type="text" id="gp_lab" name="lab_time"></div>
+      </div>
+      <div style="margin-top:0.8rem;">
+        <fieldset>
+          <legend>Semester</legend>
+          <ul class="choice-list choice-inline">
+            <li class="choice-item"><input type="radio" id="gp_sem_fall" name="semester" value="fall"><label for="gp_sem_fall">Fall</label></li>
+            <li class="choice-item"><input type="radio" id="gp_sem_spring" name="semester" value="spring"><label for="gp_sem_spring">Spring</label></li>
+          </ul>
+          <div class="field-row" style="max-width:10rem;margin-top:0.5rem;"><label class="field-label" for="gp_year">Year (20__)</label><input type="text" id="gp_year" name="year"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Host Institution (Select One)</legend>
+          <ul class="choice-list">
+            <li class="choice-item"><input type="radio" id="gp_host_sjc" name="host_inst" value="sjc"><label for="gp_host_sjc">St. Joseph's College</label></li>
+            <li class="choice-item"><input type="radio" id="gp_host_meca" name="host_inst" value="meca"><label for="gp_host_meca">Maine College of Art</label></li>
+            <li class="choice-item"><input type="radio" id="gp_host_une" name="host_inst" value="une"><label for="gp_host_une">University of New England</label></li>
+            <li class="choice-item"><input type="radio" id="gp_host_smcc" name="host_inst" value="smcc"><label for="gp_host_smcc">Southern Maine Community College</label></li>
+            <li class="choice-item"><input type="radio" id="gp_host_usm" name="host_inst" value="usm"><label for="gp_host_usm">University of Southern Maine</label></li>
+          </ul>
+        </fieldset>
+        <div class="choice-item" style="margin-bottom:0.5rem;">
+          <input type="checkbox" id="gp_prereq_ok" name="prereq_met"><label for="gp_prereq_ok">I have met all prerequisites for this course</label>
+        </div>
+        <div class="field-row"><label class="field-label" for="gp_prereq_list">List completed prerequisite courses</label><textarea id="gp_prereq_list" name="prereq_list" rows="2"></textarea></div>
+      </div>
+    </fieldset>
+  </section>
+
+  <section id="sec-office" aria-labelledby="h-office">
+    <h2 id="h-office">3. Registrar Processing (For Office Use Only) and Signatures</h2>
+    <fieldset>
+      <legend>Home Institution Certification (Office Use Only)</legend>
+      <ul class="choice-list choice-inline">
+        <li class="choice-item"><input type="checkbox" id="gp_h_mat" name="home_matriculated"><label for="gp_h_mat">Matriculated</label></li>
+        <li class="choice-item"><input type="checkbox" id="gp_h_emp" name="home_employee"><label for="gp_h_emp">Non-matriculated employee</label></li>
+        <li class="choice-item"><input type="checkbox" id="gp_h_aud" name="home_audit"><label for="gp_h_aud">Course will be audited</label></li>
+      </ul>
+      <p class="hint">Certifies student meets prerequisites enumerated in the host institution's catalogue.</p>
+      <div class="field-grid">
+        <div class="field-row"><label class="field-label" for="gp_h_reg_sig">Home Registrar Approval Signature</label><input type="text" id="gp_h_reg_sig" name="home_reg_sig"></div>
+        <div class="field-row"><label class="field-label" for="gp_h_reg_date">Date</label><input type="date" id="gp_h_reg_date" name="home_reg_date"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Host Institution Status (Office Use Only)</legend>
+      <ul class="choice-list">
+        <li class="choice-item"><input type="checkbox" id="gp_st_reg" name="st_registered"><label for="gp_st_reg">Student registered</label></li>
+        <li class="choice-item"><input type="checkbox" id="gp_st_nofac" name="st_no_faculty"><label for="gp_st_nofac">Does not have faculty permission</label></li>
+        <li class="choice-item"><input type="checkbox" id="gp_st_nosched" name="st_not_scheduled"><label for="gp_st_nosched">Course not scheduled</label></li>
+        <li class="choice-item"><input type="checkbox" id="gp_st_cancel" name="st_cancelled"><label for="gp_st_cancel">Course cancelled</label></li>
+        <li class="choice-item"><input type="checkbox" id="gp_st_over" name="st_oversubscribed"><label for="gp_st_over">Course oversubscribed</label></li>
+        <li class="choice-item"><input type="checkbox" id="gp_st_cont" name="st_contingent"><label for="gp_st_cont">Student registered on contingent basis (subject to listed requirements)</label></li>
+        <li class="choice-item"><input type="checkbox" id="gp_st_other" name="st_other"><label for="gp_st_other">Other (please specify below)</label></li>
+      </ul>
+      <div class="field-row"><label class="field-label" for="gp_st_other_txt">Contingent / Other Details</label><input type="text" id="gp_st_other_txt" name="st_other_details"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Home Institution Final Record (Office Use Only)</legend>
+      <ul class="choice-list choice-inline">
+        <li class="choice-item"><input type="checkbox" id="gp_f_comp" name="final_complete"><label for="gp_f_comp">Registration is Complete</label></li>
+        <li class="choice-item"><input type="checkbox" id="gp_f_drop" name="final_dropped"><label for="gp_f_drop">Course dropped</label></li>
+        <li class="choice-item"><input type="checkbox" id="gp_f_wd" name="final_withdrawn"><label for="gp_f_wd">Withdrawn from course</label></li>
+      </ul>
+      <div class="field-grid" style="margin-top:0.5rem;">
+        <div class="field-row"><label class="field-label" for="gp_f_init">Registrar's Initials</label><input type="text" id="gp_f_init" name="final_initials"></div>
+        <div class="field-row"><label class="field-label" for="gp_f_date">Date</label><input type="date" id="gp_f_date" name="final_date"></div>
+      </div>
+    </fieldset>
+
+    <p><strong>Applicant Agreement:</strong> I have read and agree to the guidelines governing the Greater Portland Alliance of Colleges and Universities (available in the Registrar's office at your home institution or on the <a href="https://www.gpacu.org">Greater Portland Alliance of Colleges and Universities website</a>).</p>
+
+    <fieldset>
+      <legend>Student, Advisor, and Host Instructor Signatures</legend>
+      <div class="field-grid">
+        <div class="field-row"><label class="field-label" for="gp_sig_stu">Student Signature (Required)</label><input type="text" id="gp_sig_stu" name="sig_student"></div>
+        <div class="field-row"><label class="field-label" for="gp_date_stu">Student Date</label><input type="date" id="gp_date_stu" name="date_student"></div>
+        <div class="field-row"><label class="field-label" for="gp_sig_adv">Academic Advisor Signature (If Required)</label><input type="text" id="gp_sig_adv" name="sig_advisor"></div>
+        <div class="field-row"><label class="field-label" for="gp_date_adv">Advisor Date</label><input type="date" id="gp_date_adv" name="date_advisor"></div>
+        <div class="field-row"><label class="field-label" for="gp_sig_ins">Host Instructor Signature (If Required)</label><input type="text" id="gp_sig_ins" name="sig_instructor"></div>
+        <div class="field-row"><label class="field-label" for="gp_date_ins">Host Instructor Date</label><input type="date" id="gp_date_ins" name="date_instructor"></div>
+      </div>
+    </fieldset>
+  </section>
+
+  <section id="sec-guidelines" aria-labelledby="h-guidelines">
+    <h2 id="h-guidelines">4. GPACU Cross-Registration Application Guidelines</h2>
+    <h3>Purpose of Cross-Registration</h3>
+    <p>Cross-registration benefits students at Alliance member schools by expanding the number and kinds of courses available to them. Cross-registration supplements the course offerings at each member school so that students may take courses that would not otherwise be available to them.</p>
+    <h3>Eligibility: Home Institution</h3>
+    <ul>
+      <li>The student must meet the definition of "matriculated student" at the Home institution (including the cross-registered course).</li>
+      <li>Students on formal exchange programs are considered matriculated if they meet the matriculation requirements of their Home institution.</li>
+      <li>Be in good academic standing.</li>
+      <li>Have approval of appropriate academic authorities at the Home institution.</li>
+      <li>Not be a first-semester freshman.</li>
+      <li>Meet all other requirements established by the Home institution.</li>
+    </ul>
+    <h3>Eligibility: Host Institution</h3>
+    <ul>
+      <li>The student must follow Alliance procedures for cross-registration.</li>
+      <li>Enrollment is on a space-available basis.</li>
+      <li>The student must meet course prerequisites (or equivalents) set by the Host school.</li>
+      <li>The student must gain approval from the appropriate academic authorities, if required by the Host institution.</li>
+    </ul>
+    <h3>Courses Covered</h3>
+    <p>All courses are eligible with the following exceptions:</p>
+    <ul>
+      <li>Non-credit courses and non-degree program courses.</li>
+      <li>Graduate courses.</li>
+      <li>Any course offered outside the normal academic year (for example, summer or inter-session).</li>
+    </ul>
+    <h3>Response, Tuition, and Fees</h3>
+    <ul>
+      <li>After receiving your cross-registration form(s), your home institution's registrar will process your application and forward it to the host institution for approval.</li>
+      <li>In most cases, your home institution's registrar will notify you once the host institution processes your application. Check with your home institution registrar to confirm the response method.</li>
+      <li>Tuition is paid to your home institution.</li>
+      <li>Course fees (for laboratory and/or materials) are paid to the host institution.</li>
+      <li>Host institution service fees may be applicable. Consult with your host institution for further details.</li>
+    </ul>
+    <h3>Dropping or Withdrawing, Limits, and Calendar Reminders</h3>
+    <ul>
+      <li><strong>Dropping or Withdrawing:</strong> You may drop or withdraw from a course based on the policy and procedures of your home institution. Consult with your home institution's registrar.</li>
+      <li><strong>Course Limits:</strong> Each student is limited to three courses per year and a total of five courses over the period of the student's undergraduate studies.</li>
+      <li><strong>Academic Calendar Differences:</strong> There are academic calendar differences among the GPACU schools. Students are expected to meet host institution calendar expectations (holidays and vacation periods may differ, and students are expected to be in class at the host institution even if the home institution is not in session).</li>
+      <li><strong>Grade Processing and Graduation:</strong> Calendar differences may result in a wait for processing grades from the host institution, which may delay verifying completion of graduation requirements. Consult with your home institution's registrar about this.</li>
+    </ul>
+  </section>
+  </form>
+</main>
+<footer>
+  <p><strong>Unsigned Accessibility Working Draft:</strong> Rebuilt from the official GPACU Cross-Registration Application Form and Guidelines (<code>00_ORIGINAL_SOURCE.pdf</code>, 2 pages) for human assistive-technology review.</p>
+</footer>
+</body>
+</html>

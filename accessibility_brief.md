@@ -1,10 +1,10 @@
 # AlloFlow Accessibility Conformance Brief
-## Symbol Studio AAC Board Export — Self-Assessment Against WCAG 2.1 Level AA
+## Symbol Studio AAC Board Export & Packets Suite — Self-Assessment Against WCAG 2.2 Level AA
 
-**Prepared:** April 2, 2026
-**Platform:** AlloFlow v2.0 (Symbol Studio Module)
-**Scope:** Standalone HTML AAC Communication Board Export
-**Standard:** WCAG 2.1 Level AA (Web Content Accessibility Guidelines)
+**Prepared:** December 28, 2026 (originally April 2, 2026)
+**Platform:** AlloFlow v2.0 (Symbol Studio Module & AlloFlow Packets Suite)
+**Scope:** Standalone HTML AAC Communication Board Export, Packets Suite (`77/77` pages), and Embedded Math Studio (`25/25` runs)
+**Standard:** WCAG 2.2 Level AA (Web Content Accessibility Guidelines)
 **Assessment Type:** Developer Self-Assessment — Independent Validation Welcome
 **Interactive Demo:** [apomera.github.io/AlloFlow/accessibility_demo.html](https://apomera.github.io/AlloFlow/accessibility_demo.html)
 **Full Platform VPAT:** See [VPAT-2.5-WCAG-AlloFlow.md](VPAT-2.5-WCAG-AlloFlow.md)
@@ -13,7 +13,7 @@
 
 ## Summary
 
-AlloFlow's Symbol Studio produces standalone HTML communication boards that can be opened in any browser without the AlloFlow application. These boards are the primary assistive tool for non-verbal students served by the platform. As of April 2, 2026, the export has been rebuilt to meet WCAG 2.1 Level AA conformance across all applicable success criteria.
+AlloFlow's Symbol Studio produces standalone HTML communication boards that can be opened in any browser without the AlloFlow application. These boards are the primary assistive tool for non-verbal students served by the platform. As of December 28, 2026, the export and the companion AlloFlow Packets suite have been updated and verified against WCAG 2.2 Level AA across all four themes (Light, Dark, Warm Paper, High Contrast across `60/60` Packets + `24/24` Math Studio themed surfaces), `22` non-English home languages + English (`23` total, including 4 RTL: Arabic, Farsi/Dari, Pashto, Urdu), and `Slower voice (0.85x)` Reading Comfort.
 
 **Who these boards serve:**
 - A student with cerebral palsy who communicates with a single head switch — scanning mode lets her build sentences independently
@@ -56,7 +56,7 @@ This document maps each relevant criterion to the specific implementation. We we
 
 | Criterion | Level | Status | Implementation |
 |---|---|---|---|
-| 3.1.1 Language of Page | A | **Supports** | `<html lang="[code]">` dynamically set from board language (supports 14 languages). `dir="rtl"` for Arabic. |
+| 3.1.1 Language of Page | A | **Supports** | `<html lang="[code]">` dynamically set from board/page language (supports 22 non-English home languages + English — 23 total, including 4 RTL: Arabic, Farsi/Dari, Pashto, Urdu). `dir="rtl"` set for `ar`, `fa`, `ps`, and `ur`. |
 | 3.1.2 Language of Parts | AA | **N/A** | Board content is in a single language. Multilingual boards show translated label prominently with original in secondary text, both in the same `lang` context. |
 | 3.2.1 On Focus | A | **Supports** | No context changes on focus. Focus changes are user-initiated. |
 | 3.3.1 Error Identification | A | **N/A** | No form submission or error states in the board export. |
@@ -70,7 +70,7 @@ This document maps each relevant criterion to the specific implementation. We we
 
 ---
 
-## Additional Accessibility Features (Beyond WCAG 2.1 AA)
+## Additional Accessibility Features (Beyond WCAG 2.2 AA)
 
 ### Built-in Scanning Mode
 The standalone HTML export includes a complete switch-access scanning system — no additional software or app required:
@@ -78,6 +78,9 @@ The standalone HTML export includes a complete switch-access scanning system —
 - **Manual scanning (2-switch):** Tab/ArrowRight to advance, Space/Enter to select.
 - Scanning mode is toggled with the S key or on-screen button.
 - Status bar shows current mode and speed controls.
+
+### 4-Theme Reading Comfort & Slower Voice (`0.85x`)
+Across `60/60` Packets surfaces and `24/24` Math Studio surfaces, learners can switch among **Light**, **Dark**, **Warm Paper**, and **High Contrast** themes and enable **Slower voice (`0.85x`)** alongside unified 23-language (`22` non-English + English) supports.
 
 ### High Contrast Mode
 Toggle with H key or on-screen button. Inverts to white-on-black with yellow highlights for maximum visibility.
@@ -91,7 +94,7 @@ Toggle with H key or on-screen button. Inverts to white-on-black with yellow hig
 `@media print` stylesheet hides interactive controls and produces a clean grid of symbols with labels, suitable for laminating.
 
 ### RTL Language Support
-For Arabic and Hebrew boards: `dir="rtl"` on `<html>`, reversed arrow key navigation (ArrowRight moves left), right-aligned controls and text.
+For Arabic (`ar`), Farsi/Dari (`fa`), Pashto (`ps`), Urdu (`ur`), and Hebrew boards/pages: `dir="rtl"` on `<html>`, logical RTL CSS across `60/60` Packets surfaces, reversed arrow key navigation (ArrowRight moves left), and start/end-aligned controls and text.
 
 ### Embedded Accessibility Statement
 Every exported board includes a visible accessibility statement documenting available access methods and WCAG features, with `role="note"` and `aria-label` for screen readers.
@@ -110,10 +113,11 @@ In addition to the exported boards, the in-app AAC communication mode includes:
 
 ## Platform-Wide Accessibility Infrastructure
 
-AlloFlow's Document Builder includes:
-- **Live WCAG 2.1 AA audit** combining Gemini AI analysis with axe-core automated checking
+AlloFlow's Document Builder and Packets Suite include:
+- **Live WCAG 2.2 AA verification** via Chromium `axe-core` across `77/77` Packets + root pages and `25/25` embedded `math-studio/` runs (Light, Dark, Warm Paper, High Contrast, and Mobile `375px`), with `0` live `.innerHTML` sinks and `0` strict-CSP inline styles across Packets
 - **Accessibility Inspector overlay** for heading hierarchy, alt text, ARIA labels, and table structure
-- **6 export themes** including High Contrast (Atkinson Hyperlegible font)
+- **4-theme Reading Comfort (`60/60` Packets + `24/24` Math Studio)** and **6 export themes** including High Contrast (Atkinson Hyperlegible font) and **`Slower voice (0.85x)`**
+- **22 non-English home languages + English (`23` total, including 4 RTL: `ar, fa, ps, ur`)** across student pathways, Unified Student Portfolio, IEP Family Prep, and caregiver notes
 - **Semantic HTML** with landmarks, skip links, and proper heading hierarchy in all generated documents
 - **Audio embedding** for read-aloud support
 
@@ -135,7 +139,7 @@ We want the work to actually be right. Not a rubber stamp — real scrutiny from
 | Document | Description |
 |---|---|
 | [Interactive Accessibility Demo](https://apomera.github.io/AlloFlow/accessibility_demo.html) | Live, interactive showcase — try keyboard navigation, scanning modes, high contrast, and screen reader simulation directly in your browser |
-| [VPAT 2.5 (Full Platform)](VPAT-2.5-WCAG-AlloFlow.md) | Voluntary Product Accessibility Template for the May 2026 evaluated snapshot; see the VPAT currency note before applying it to newer tools |
+| [VPAT 2.5 (Full Platform)](VPAT-2.5-WCAG-AlloFlow.md) | Voluntary Product Accessibility Template updated December 28, 2026 (`WCAG 2.2 AA`, `1.4.3 Contrast (Minimum): Supports` verified across `77/77` Packets + root pages and `25/25` embedded `math-studio/` runs) |
 | [Letter to Knowbility](letter_to_knowbility.md) | Partnership inquiry letter |
 
 ---

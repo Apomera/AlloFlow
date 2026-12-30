@@ -35,17 +35,18 @@ describe('Symbol Studio decision dialog accessibility', () => {
   it('routes every decision and template-name flow through the accessible service', () => {
     expect((source.match(/askSymbolStudioConfirmation\(/g) || []).length).toBeGreaterThanOrEqual(9);
     expect(source.match(/askSymbolStudioText\(/g)).toHaveLength(3);
-    for (const title of [
-      'Replace familiar symbol',
-      'Clear Symbol Bank',
-      'Download confidential full backup',
-      'Enable AI word prediction',
-      'Replace current board',
-      'Delete Visual Pack',
-      'Export shareable Visual Pack',
-      'Save story template',
-    ]) expect(source).toContain(`title: '${title}'`);
-    expect(source).toContain("title: 'Recompute \"' + g.text + '\" from clinician trials only?'");
+    expect(source).toContain("title: t('symbol_studio.ai_prediction_title', 'Enable AI word prediction')");
+    expect(source).toContain("confirmText: t('symbol_studio.ai_prediction_accept', 'Enable AI prediction')");
+    expect(source).toContain("title: __alloT('symbol_studio.transfer_title', 'Download confidential full backup')");
+    for (const [key, title] of [
+      ['dlg_replace_familiar_title', 'Replace familiar symbol'],
+      ['dlg_clear_bank_title', 'Clear Symbol Bank'],
+      ['dlg_replace_board_title', 'Replace current board'],
+      ['dlg_delete_pack_title', 'Delete Visual Pack'],
+      ['dlg_export_pack_title', 'Export shareable Visual Pack'],
+      ['dlg_save_story_tpl_title', 'Save story template'],
+    ]) expect(source).toContain(`title: __alloT('symbol_studio.${key}', '${title}')`);
+    expect(source).toContain("title: __alloT('symbol_studio.dlg_recompute_goal_title', 'Recompute \"{goal}\" from clinician trials only?', { goal: g.text })");
   });
 
   it('contains no native alert, confirm, or prompt calls', () => {

@@ -1,4 +1,5 @@
 import {describe,it,expect} from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 const THREE=createRequire(import.meta.url)('../vendor/three-r128/three.min.js');
@@ -17,7 +18,7 @@ function pipeline(biome='rainforest'){
     const foliageTransmission={value:.3};
     const landscapeAtmosphere={strength:{value:1},zenith:{value:new THREE.Color(.2,.4,.6)}};
     const cloudFootprints=[new THREE.Vector4()],cloudWeights=new Float32Array([.4]),cloudSlope=new THREE.Vector2();
-    ${source.slice(source.indexOf('function shadeUnderClouds('),source.indexOf('var landscapeAtmosphere ='))}
+    ${sliceBetween(source,'function shadeUnderClouds(','var landscapeAtmosphere =')}
     ${body('applyLandscapeAtmosphere')}
     ${body('softenCameraFoliage')}
     ${body('applyVegetationWind')}

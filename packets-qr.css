@@ -20,7 +20,7 @@
   padding: 0.9rem 1.1rem;
   background: var(--note);
   border: 1px solid var(--line-strong);
-  border-left: 4px solid var(--accent);
+  border-inline-start: 4px solid var(--accent);
   border-radius: var(--radius);
   font-size: 0.95rem;
 }
@@ -129,7 +129,7 @@
 
 .qr-tag {
   display: inline-block;
-  margin-left: 0.45rem;
+  margin-inline-start: 0.45rem;
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
   font-size: 0.8rem;
@@ -146,8 +146,8 @@
   color: #7c2d12;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-tag-warn {
+@media screen and (prefers-color-scheme: dark) {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-tag-warn {
     border-color: #fb923c;
     background: #2f1a0c;
     color: #ffedd5;
@@ -180,8 +180,8 @@
   font-size: 0.95rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-cam-toast {
+@media screen and (prefers-color-scheme: dark) {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-cam-toast {
     border-color: #4ade80;
     background: #0d2b1c;
     color: #dcfce7;
@@ -201,7 +201,7 @@
 
 .qr-row-detail-list {
   margin-top: 0.35rem;
-  padding-left: 1rem;
+  padding-inline-start: 1rem;
   list-style: disc;
   font-size: 0.85rem;
   color: var(--text);
@@ -290,7 +290,7 @@
 
 .qr-key-label {
   color: var(--muted);
-  margin-left: 0.4rem;
+  margin-inline-start: 0.4rem;
 }
 
 .qr-field {
@@ -406,13 +406,13 @@
   color: #7c2d12;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-status-ok {
+@media screen and (prefers-color-scheme: dark) {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-status-ok {
     border-color: #4ade80;
     background: #0d2b1c;
     color: #dcfce7;
   }
-  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-status-warn {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-status-warn {
     border-color: #fb923c;
     background: #2f1a0c;
     color: #ffedd5;
@@ -446,8 +446,8 @@
   font-weight: 600;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-seal-err {
+@media screen and (prefers-color-scheme: dark) {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-seal-err {
     color: #fdba74;
   }
 }
@@ -597,7 +597,7 @@
 }
 .qr-dup-tag {
   display: inline-block;
-  margin-left: 0.4rem;
+  margin-inline-start: 0.4rem;
   padding: 0 0.4rem;
   border-radius: 6px;
   font-size: 0.85em;
@@ -608,13 +608,13 @@
   outline: 4px solid #e0a800;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-dup-tag {
+@media screen and (prefers-color-scheme: dark) {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-dup-tag {
     background: #422006;
     color: #fef08a;
     border: 1px solid #facc15;
   }
-  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-cam-box.is-dup .qr-video {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .qr-cam-box.is-dup .qr-video {
     outline-color: #facc15;
   }
 }
@@ -657,18 +657,23 @@ html.theme-dark .qr-cam-box.is-dup .qr-video {
   outline-color: #facc15;
 }
 
+html[data-udl-hc="1"] .qr-status-ok,
 html[data-theme="contrast"] .qr-status-ok,
 html[data-reading-theme="highContrast"] .qr-status-ok,
 html.theme-contrast .qr-status-ok,
+html[data-udl-hc="1"] .qr-status-warn,
 html[data-theme="contrast"] .qr-status-warn,
 html[data-reading-theme="highContrast"] .qr-status-warn,
 html.theme-contrast .qr-status-warn,
+html[data-udl-hc="1"] .qr-tag-warn,
 html[data-theme="contrast"] .qr-tag-warn,
 html[data-reading-theme="highContrast"] .qr-tag-warn,
 html.theme-contrast .qr-tag-warn,
+html[data-udl-hc="1"] .qr-cam-toast,
 html[data-theme="contrast"] .qr-cam-toast,
 html[data-reading-theme="highContrast"] .qr-cam-toast,
 html.theme-contrast .qr-cam-toast,
+html[data-udl-hc="1"] .qr-dup-tag,
 html[data-theme="contrast"] .qr-dup-tag,
 html[data-reading-theme="highContrast"] .qr-dup-tag,
 html.theme-contrast .qr-dup-tag {
@@ -676,18 +681,26 @@ html.theme-contrast .qr-dup-tag {
   color: #ffffff;
   border: 2px solid #ffff00;
 }
+html[data-udl-hc="1"] .qr-seal-err,
 html[data-theme="contrast"] .qr-seal-err,
 html[data-reading-theme="highContrast"] .qr-seal-err,
 html.theme-contrast .qr-seal-err {
   color: #ffff00;
 }
+html[data-udl-hc="1"] .qr-cam-box.is-dup .qr-video,
 html[data-theme="contrast"] .qr-cam-box.is-dup .qr-video,
 html[data-reading-theme="highContrast"] .qr-cam-box.is-dup .qr-video,
 html.theme-contrast .qr-cam-box.is-dup .qr-video,
+html[data-udl-hc="1"] .qr-cam-box.is-hit .qr-video,
 html[data-theme="contrast"] .qr-cam-box.is-hit .qr-video,
 html[data-reading-theme="highContrast"] .qr-cam-box.is-hit .qr-video,
 html.theme-contrast .qr-cam-box.is-hit .qr-video {
   outline-color: #ffff00;
+}
+:root[data-udl-warm="1"] :is(.qr-step, .qr-demo-card, .qr-table) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
 }
 
 @media (prefers-contrast: more) {
@@ -716,6 +729,13 @@ html.theme-contrast .qr-cam-box.is-hit .qr-video {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.qr-page :is(a, button, input, select, textarea, summary):focus-visible,
+.qr-fold summary:focus-visible,
+.qr-row-details summary:focus-visible {
+  outline: 3px solid var(--accent, #3730a3);
+  outline-offset: 2px;
 }
 
 /* 2026-12-13 (Wave 29): Responsive wrapping & print hiding for QR Scan Desk literacy DI buttons. */

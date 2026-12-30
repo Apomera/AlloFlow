@@ -15,23 +15,23 @@
 /* A button that cannot be pressed yet looks it. */
 .maker .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 /* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
-:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) .voice-row {
+:is(html[data-udl-warm="1"], html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) .voice-row {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .voice-row {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .voice-row {
   background: var(--surface);
   color: var(--ink);
   border: 2px solid var(--line-strong);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .voice-row.is-made {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .voice-row.is-made {
   border-color: var(--accent);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .maker .btn:disabled {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .maker .btn:disabled {
   opacity: 0.78;
   border-style: dashed;
 }
@@ -48,10 +48,23 @@
   .maker .btn:disabled { color: GrayText; border-color: GrayText; opacity: 1; }
 }
 
+.voice-row .btn:focus-visible,
+.ra-voice-row select:focus-visible,
+.ra-voice-row .btn:focus-visible,
+.voice-get .btn:focus-visible,
+.voice-next a:focus-visible {
+  outline: 3px solid var(--accent, #3730a3);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .voice-row, .voice-row *, .voice-get, .voice-get *, .ra-voice-row, .ra-voice-row * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+@media print {
+  header.top, footer, .no-print, .voice-row, .voice-get, .ra-voice-row, details.proof { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
 }

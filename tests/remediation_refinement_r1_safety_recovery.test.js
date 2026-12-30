@@ -1,5 +1,6 @@
 // Phase R1 regression suite — P0 safety, policy integrity, crash recovery, privacy & Read-Along EPUB.
 import { describe, it, expect, beforeAll } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -255,9 +256,11 @@ describe('Phase R1 · P0-9 Shared-device privacy & cache deletion', () => {
 
   it('never early-returns clearChunkProgress or clearMultiSession under sessionOnly privacy mode', () => {
     const src = readFileSync(resolve('remediation_modules/pipeline/01b_core_orchestration_head.js'), 'utf8');
-    const clearChunkBlock = src.slice(src.indexOf('var clearChunkProgress = function'), src.indexOf('var clearChunkProgress = function') + 300);
+    const ccStart = indexOfOrThrow(src, 'var clearChunkProgress = function', { file: '01b_core_orchestration_head.js' });
+    const clearChunkBlock = src.slice(ccStart, ccStart + 300);
     expect(clearChunkBlock).not.toContain('if (_remediationSessionOnly()) return');
-    const clearMultiBlock = src.slice(src.indexOf('var clearMultiSession = function'), src.indexOf('var clearMultiSession = function') + 350);
+    const cmStart = indexOfOrThrow(src, 'var clearMultiSession = function', { file: '01b_core_orchestration_head.js' });
+    const clearMultiBlock = src.slice(cmStart, cmStart + 350);
     expect(clearMultiBlock).not.toContain('if (_remediationSessionOnly()) {');
   });
 });

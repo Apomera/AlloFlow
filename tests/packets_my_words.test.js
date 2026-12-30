@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // "My words" for AlloFlow Packets: what a teacher adds for a word (a split into sounds, a recording, a picture).
 // Part 1: the device store (packets_my_words.js) against a small in-memory stand-in for IndexedDB.
@@ -472,7 +473,7 @@ describe('the store: what a teacher adds for a word', () => {
     expect(addresses(text)).toEqual([]);
     expect(text).not.toContain('https://');
     // The header is what the next page builder reads: every method and helper is named in it.
-    const header = text.slice(0, text.indexOf('(function (root) {'));
+    const header = text.slice(0, indexOfOrThrow(text, '(function (root) {'));
     for (const name of ['available()', 'get(word)', 'getMany(words)', 'put(word, patch)', 'remove(word)', 'list()', 'clear()', 'usage()', 'onChange(', 'resizeToDataUri(source, maxSide)', 'creditLine(credit)',
       'normalizeWord', 'svgRefusal', 'dataUriBytes', 'LIMITS', 'NOT_KEEPING', '400 KB', '200 KB', '256 pixels', '500 words', '2 to 24 letters', 'no_storage', 'BroadcastChannel', 'storage event',
       'This browser is not keeping your words.', "'alloflow-packets-my-words'"]) expect(header, name).toContain(name);
@@ -700,7 +701,7 @@ describe('the page as files: the one page that may reach other websites', () => 
     expect(rule).toBe(CSP);
     const head = [...doc.head.children];
     const meta = doc.querySelector('meta[http-equiv="Content-Security-Policy"]');
-    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true);
+    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true); // allow-raw-slice: array index lookup
     expect(doc.querySelector('meta[name="referrer"]').getAttribute('content')).toBe('no-referrer');
     expect(directive(rule, 'default-src')).toEqual(["'none'"]);
     expect(directive(rule, 'script-src')).toEqual(["'self'"]);
@@ -723,7 +724,7 @@ describe('the page as files: the one page that may reach other websites', () => 
   it('has no inline script, no inline style and no inline handler, and nothing to sign in to', () => {
     const doc = page();
     expect(doc.querySelectorAll('style').length).toBe(0);
-    expect([...doc.querySelectorAll('script')].map((script) => script.getAttribute('src'))).toEqual(['packets-page.js', STORE, SCRIPT]);
+    expect([...doc.querySelectorAll('script')].map((script) => script.getAttribute('src'))).toEqual(['packets-page.js', 'packets_studio_helpers.js', STORE, SCRIPT]);
     for (const script of doc.querySelectorAll('script')) {
       expect(script.textContent.trim()).toBe('');
       expect(script.hasAttribute('defer')).toBe(true);
@@ -818,7 +819,8 @@ describe('the page as files: the one page that may reach other websites', () => 
     // Unlike most pages, it can reach other websites. 2026-11-13 (teacher-journey pass): Look up a word online and Open a practice file
     // can reach one other site each (packets-it.html says which), so "the other pages cannot connect" was no longer true.
     // The two optional class-link pages also contact the teacher's mailbox.
-    expect(said('proof-reach')).toBe('This page can connect only to the five addresses listed here. The browser enforces the rule shown below. The guide for school IT names the seven other Packets pages that can contact other websites and explains what they send.');
+    // The teacher journey test checks every named page, including optional reading turn-in.
+    expect(said('proof-reach')).toBe('This page can connect only to the five addresses listed here. The browser enforces the rule shown below. The guide for school IT names the other Packets pages that can contact other websites and explains what they send.');
     // Every host in the rule is listed by name, and no other.
     expect([...doc.querySelectorAll('#proof-hosts code')].map((code) => code.textContent)).toEqual(ALL_HOSTS);
     expect(said('proof-hosts')).toBe('Global Symbols: globalsymbols.com. Openverse: api.openverse.org. Wikimedia Commons: commons.wikimedia.org, with its picture files at thumb.wikimedia.org and upload.wikimedia.org.');
@@ -836,8 +838,9 @@ describe('the page as files: the one page that may reach other websites', () => 
     // The files it says it loads are the files it loads.
     const loaded = [...doc.querySelectorAll('link[rel="stylesheet"], script[src]')].map((node) => node.getAttribute('href') || node.getAttribute('src'));
     expect([...doc.querySelectorAll('#proof-files code')].map((code) => code.textContent)).toEqual(loaded);
-    expect(said('proof-files')).toContain('This page loads seven files, all from this site: the page itself, two stylesheets');
-    expect(1 + loaded.length + 1).toBe(7);
+    // 2026-12-21: eight files (+packets_studio_helpers.js).
+    expect(said('proof-files')).toContain('This page loads eight files, all from this site: the page itself, two stylesheets');
+    expect(1 + loaded.length + 1).toBe(8);
     // The rule is shown word for word by packets-page.js.
     const { window } = new JSDOM(read(PAGE), { runScripts: 'outside-only' });
     window.eval(read('packets-page.js'));

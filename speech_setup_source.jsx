@@ -189,11 +189,12 @@ var SPEECH_SETUP_CSS = [
   '.allo-ss button:focus-visible,.allo-ss input:focus-visible{outline:3px solid var(--ss-accent);outline-offset:2px}',
   '.allo-ss-track{height:10px;margin-top:6px;border:1px solid var(--ss-line);border-radius:999px;background:var(--ss-tint);overflow:hidden}',
   '.allo-ss-fill{height:100%;background:var(--ss-accent)}',
-  '.allo-ss-quote{margin:8px 0;padding:8px 10px;border-left:3px solid var(--ss-line);font-style:italic}',
+  '.allo-ss-quote{margin:8px 0;padding:8px 10px;border-inline-start:3px solid var(--ss-line);font-style:italic}',
   '.allo-ss-heard{margin-top:8px;padding:8px 10px;border:1px solid var(--ss-line);border-radius:8px;background:var(--ss-tint)}',
   '.allo-ss-foot{display:flex;justify-content:flex-end;margin-top:16px}',
   '@media (prefers-reduced-motion: reduce){.allo-ss,.allo-ss *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}',
-  '@media (forced-colors: active){.allo-ss{border:2px solid CanvasText!important}.allo-ss :focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}.allo-ss-fill{background:Highlight}.allo-ss-button{border:1px solid ButtonText}}'
+  '@media (forced-colors: active){.allo-ss{border:2px solid CanvasText!important}.allo-ss :focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}.allo-ss-fill{background:Highlight}.allo-ss-button{border:1px solid ButtonText}}',
+  '@media print{.allo-ss{display:none!important}}'
 ].join('');
 
 var SPEECH_INLINE_THEME_CSS = (function () {
@@ -214,6 +215,7 @@ var SPEECH_INLINE_THEME_CSS = (function () {
     '[data-speech-readiness-card="true"][data-reading-theme="highContrast"] :focus-visible,[data-testid="dictation-source-studio"][data-reading-theme="highContrast"] :focus-visible,.theme-contrast [data-testid="dictation-source-studio"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
     '@media (forced-colors: active){[data-speech-readiness-card="true"],[data-testid="dictation-source-studio"]{background:Canvas!important;color:CanvasText!important;border:2px solid CanvasText!important}[data-speech-readiness-card="true"] button,[data-testid="dictation-source-studio"] button{background:ButtonFace!important;color:ButtonText!important;border:2px solid ButtonText!important}[data-speech-readiness-card="true"] :focus-visible,[data-testid="dictation-source-studio"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}}',
     '@media (prefers-reduced-motion: reduce){[data-speech-readiness-card="true"] *,[data-testid="dictation-source-studio"] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}',
+    '@media print{[data-speech-readiness-card="true"],[data-testid="dictation-source-studio"]{display:none!important}}',
     '@media screen{',
     rtOn('') + ',' + rtOn(' :where(div,section,article,aside,details,summary):is([class*="bg-"],[style*="background"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-red-7"])') + '{background:var(--allo-rt-surface,#faf5eb)!important;background-color:var(--allo-rt-surface,#faf5eb)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#cbd5e1)!important}',
     rtOn(' :where(h1,h2,h3,h4,p,span,div,label,li,strong,small,summary):not(.text-white):not(button[class*="bg-indigo-"] *):not(button[class*="bg-emerald-7"] *):not(button[class*="bg-red-7"] *)') + '{color:var(--allo-rt-fg,#1f2937)!important}',
@@ -440,6 +442,16 @@ function SpeechSetupPanel(props) {
       if (!d) return;
       if (event.key === 'Escape') {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
+        var openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && d.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          var sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
@@ -817,7 +829,7 @@ function SpeechSetupPanel(props) {
         <h2 id="allo-ss-title">{say(t('speech_setup.title'), 'Speech setup')}</h2>
         <div className="allo-ss-head-actions">
           {canOpenReadingSettings && (
-            <button type="button" className="allo-ss-button" data-quiet="true" data-speech-setup-reading-settings="true" data-help-key="speech_setup_reading_settings" aria-haspopup="dialog" onClick={openSpeechReadingSettings} aria-label={dsay("reading_settings.title", "Reading settings")} title={dsay("reading_settings.title", "Reading settings")}>Aa</button>
+            <button type="button" className="allo-ss-button" data-quiet="true" data-speech-setup-reading-settings="true" data-help-key="speech_setup_reading_settings" aria-haspopup="dialog" onClick={openSpeechReadingSettings} aria-label={dsay("reading_settings.title", "Reading settings")} title={dsay("reading_settings.title", "Reading settings")}><span aria-hidden="true">Aa</span></button>
           )}
           <button type="button" className="allo-ss-button" data-quiet="true" data-speech-setup-listen="true" data-help-key="speech_setup_listen" aria-pressed={isSpeaking} disabled={testBusy} onClick={toggleSetupSpeech}>
             {isSpeaking ? dsay("common.stop", "Stop") : dsay("common.listen", "Listen")}

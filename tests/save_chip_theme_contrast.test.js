@@ -19,7 +19,7 @@ const styles = readFileSync(resolve(process.cwd(), 'app_styles_source.jsx'), 'ut
 
 function chipClasses(file) {
   const src = readFileSync(resolve(process.cwd(), file), 'utf8');
-  const m = src.match(/<div role="status" aria-live="polite" aria-atomic="true" className="(fixed bottom-4 left-4 z-\[1000\][^"]*)"/);
+  const m = src.match(/<div role="status" aria-live="polite" aria-atomic="true" className="([^"]*fixed bottom-4 (?:left|start)-4 z-\[1000\][^"]*)"/);
   if (!m) throw new Error('save chip not found in ' + file);
   return m[1].split(/\s+/);
 }

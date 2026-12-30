@@ -43,11 +43,26 @@
       '.theme-contrast [data-stem-tool-shell="geologyExplorer"] .geo-emblem-box, .theme-contrast [data-stem-tool-shell="geologyExplorer"] .geo-telemetry-pill, .theme-contrast [data-stem-tool-shell="geologyExplorer"] .geo-cycle-strip { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="geologyExplorer"] .geo-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="geologyExplorer"] .geo-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
+      '.theme-contrast [data-stem-tool-shell="geologyExplorer"] .geo-starter-chip[data-active="true"] * { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }',
       '[data-stem-tool-shell="geologyExplorer"] :is(button,input,select,summary) { touch-action: manipulation; }',
-      '@media (forced-colors: active) { [data-stem-tool-shell="geologyExplorer"] :is(button,input,select,summary,[tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } }'
+      '[data-geology-view-buttons] { flex-wrap: wrap; max-width: max(76px, calc(50% - 134px)); }',
+      '@media (max-width: 640px) { .geo-emblem-box { width: 40px; height: 40px; border-radius: 10px; } .geo-emblem-box svg { width: 28px; height: 28px; } .geo-mobile-scroll { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 3px; scrollbar-width: thin; } .geo-mobile-scroll > button { flex: 0 0 auto; white-space: nowrap; } }',
+      '@media (forced-colors: active) { [data-stem-tool-shell="geologyExplorer"] :is(button,input,select,summary,[tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } }',
+      '@media print { [data-stem-tool-shell="geologyExplorer"] :is(button, [role="tablist"], input[type="range"]) { display: none !important; } [data-stem-tool-shell="geologyExplorer"], [data-stem-tool-shell="geologyExplorer"] * { background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: none !important; } [data-stem-tool-shell="geologyExplorer"] :is(canvas, svg, table) { break-inside: avoid; max-width: 100%; } }'
     ].join('\n');
     document.head.appendChild(st);
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-geologyexplorer-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-geologyexplorer-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"geologyExplorer\"],[data-stem-tool-shell=\"geologyExplorer\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"geologyExplorer\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"geologyExplorer\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"geologyExplorer\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"geologyExplorer\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"geologyExplorer\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"geologyExplorer\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"geologyExplorer\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   })();
+
+  // ── Wave 22: Reduced motion parity (WCAG 2.3.3, 0 SSR bytes) ──
+  function __alloEnsureGeologyExplorerW22A11yCss() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-geologyexplorer-w22-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-geologyexplorer-w22-a11y-css';
+    st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
+    document.head.appendChild(st);
+  }
+  __alloEnsureGeologyExplorerW22A11yCss();
 
   // ── Geology model (colours are illustrative, not photographic) ──────────────
   var ROCKS = {
@@ -222,7 +237,7 @@
     var R = (SCENE && SCENE.palette[key]) || ROCKS[key];
     var depthRaw = (R && R.depthKm != null) ? R.depthKm : y * KM_PER_VOXEL;   // radial scenes carry their own depth
     var g = (SCENE ? SCENE.geotherm : crustGeotherm)(depthRaw, key);
-    var digits = SCENE && SCENE.id === 'geode' ? 4 : 1;
+    var digits = SCENE && SCENE.id === 'geode' ? 4 : (SCENE && SCENE.id === 'formations' ? 2 : 1);
     var facts = { key: key, R: R, depthKm: depthRaw.toFixed(digits), tempC: g.tempC, presMPa: g.presMPa, state: g.state };
     facts.measurements = sceneMeasurementRows(SCENE && SCENE.id, facts);
     facts.measurementSummary = measurementSpeech(facts.measurements);
@@ -669,7 +684,13 @@
     islandOlivine: { scene: 'hotspot', host: ['activeVolcano', 'oldIsland'], chance: 0.3, salt: 12, shape: 'gem', color: 0x84cc16, icon: '🟢', name: 'Olivine crystals', hint: 'In the volcanic islands',
       tells: 'Hawaiian-style basalt often holds green olivine crystals that grew in the magma before it erupted — the same mineral as the mantle’s peridotite. Waves can wash them into rare green-sand beaches.' },
     reefCoral:    { scene: 'hotspot', host: 'seamount', chance: 0.5, salt: 13, shape: 'fossil', color: 0xfafaf9, icon: '🐚', name: 'Fossil reef coral', hint: 'On top of the drowned seamount',
-      tells: 'Reef-building corals grow only in warm, shallow, sunlit water. A fossil reef on a seamount far below the surface shows the island sank: as the plate carried it away from the hotspot, the plate cooled, shrank and sank lower.' }
+      tells: 'Reef-building corals grow only in warm, shallow, sunlit water. A fossil reef on a seamount far below the surface shows the island sank: as the plate carried it away from the hotspot, the plate cooled, shrank and sank lower.' },
+    reefAmmonite: { scene: 'formations', host: 'reefLimestone', chance: 0.35, salt: 14, shape: 'fossil', color: 0xeadbc0, icon: '🐚', name: 'Ammonite', hint: 'In the reef limestone',
+      tells: 'Ammonites were shelled relatives of squid. Each kind lived for only a short time, so finding the same kind in two places shows that the two layers are the same age, even across a fault.' },
+    swampFern: { scene: 'formations', host: 'coalSeam', chance: 0.5, salt: 15, shape: 'fossil', color: 0x9aa58a, icon: '🌿', name: 'Swamp fern', hint: 'In the coal seam',
+      tells: 'Ferns and tall trees grew in warm, wet swamps. Dead plants piled up under still water, where there was too little oxygen for them to rot, and slowly became coal.' },
+    pyriteNodule: { scene: 'formations', host: 'darkShale', chance: 0.3, salt: 16, shape: 'nugget', color: 0xc9a63f, icon: '✨', name: 'Pyrite nodule', hint: 'In the dark shale',
+      tells: 'Pyrite, or fool’s gold, grew inside black sea mud that held almost no oxygen. It is a clue that the sea floor was still and airless.' }
   };
   var FOSSIL_LOOK = { sandstone: 0x3b3326, shale: 0x3f3f46, limestone: 0xf1e9d8 };   // carbonised plant · dark trilobite · pale shell
   var SPECIMEN_NEIGHBOURS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
@@ -709,7 +730,10 @@
     basaltRecord: { mohs: null, note: 'A rock is a mix of minerals; Mohs hardness is for single minerals.' },
     oozeMicrofossils: { mohs: [3, 3], label: 'Calcite shells', note: 'Some ooze is silica (opal) shells, 5.5–6. The ooze itself is soft mud; only the shells are hard.' },
     islandOlivine: { mohs: [6.5, 7], label: 'Olivine' },
-    reefCoral: { mohs: [3, 3], label: 'Calcite', note: 'Living reef coral builds aragonite (3.5–4); in fossils this old it has usually turned to calcite.' }
+    reefCoral: { mohs: [3, 3], label: 'Calcite', note: 'Living reef coral builds aragonite (3.5–4); in fossils this old it has usually turned to calcite.' },
+    reefAmmonite: { mohs: [3, 3], label: 'Calcite shells' },
+    swampFern: { mohs: null, note: 'A plant fossil is a carbon film on the rock: no single hardness.' },
+    pyriteNodule: { mohs: [6, 6.5], label: 'Pyrite' }
   };
   // One saved dig as words: its layers top to bottom with depths; in the crust, once it passes two
   // sedimentary layers, the superposition reading. PURE.
@@ -971,7 +995,8 @@
   // Gameplay properties are deliberately keyed by the material's physical state,
   // not by its colour. Water can be entered and swum through; molten cells are a
   // checkpoint hazard; everything else supports the grounded capsule.
-  var FP_FLUID_MATERIALS = { oceanWater: 1, outerCore: 1 };
+  var FP_FLUID_MATERIALS = { oceanWater: 1, outerCore: 1,
+    freshWater: 1 };
   var FP_HAZARD_MATERIALS = { magma: 1, arcMagma: 1, axialMagma: 1, conduit: 1 };
   function fpMaterialPhysics(key) {
     if (FP_FLUID_MATERIALS[key]) return { kind: 'fluid', speed: 0.52, gravity: 0.18, buoyancy: 0.72 };
@@ -1683,7 +1708,7 @@
       : (reason === 'spent' ? t('stem.geology.rig.stop_existing', 'existing bore')
       : (reason === 'cancelled' ? t('stem.geology.rig.stop_operator', 'operator-requested stop') : t('stem.geology.rig.stop_target', 'target depth')))));
   }
-  function excavationWorldKey(sceneId, detail) { return String(sceneId || 'crust') + '@' + String(detail || 'standard'); }
+  function excavationWorldKey(sceneId, detail, formationKey) { return String(sceneId || 'crust') + '@' + String(detail || 'standard') + (sceneId === 'formations' && formationKey ? '@' + formationKey : ''); }   // each formation setting keeps its own holes
   function fpSeedPose(sceneId) {                              // grounded eye-point for surfaces; radial midpoint for Deep Earth flight
     if (sceneId === 'deepEarth') return { pos: { x: 0, y: 0, z: WORLD.d * 0.46 }, yaw: 0, pitch: 0 };
     if (sceneId === 'geode') return { pos: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: -0.18 };   // begin in the hollow; gravity settles you on its crystal floor
@@ -1836,7 +1861,31 @@
     lithMantle: 'You’re in rigid mantle under both plates — the collision is still pushing today.',
     asthenosphere: 'You’re in the asthenosphere — its buoyant push-back is what holds the range up.'
   };
-  var FP_BLURBS = { crust: FP_BLURB_CRUST, geode: FP_BLURB_GEODE, deepEarth: FP_BLURB_DEEP, subduction: FP_BLURB_SUB, ridge: FP_BLURB_RIDGE, hotspot: FP_BLURB_HOTSPOT, collision: FP_BLURB_COLLISION };
+  var FP_BLURB_FORMATIONS = {
+    mudstone: 'You’re in red mudstone — river mud whose iron rusted in the open air.',
+    duneSandstone: 'You’re in dune sandstone — an ancient desert. Look for sloping lines left by moving dunes.',
+    darkShale: 'You’re in dark shale — the still floor of a quiet sea. Water hardly passes through it.',
+    reefLimestone: 'You’re in reef limestone — a warm, shallow sea full of shells. Good rock for caves.',
+    coalSeam: 'You’re in a coal seam — a swamp, squashed flat. It makes a perfect marker layer.',
+    riverSandstone: 'You’re in river sandstone — sand from the bed of an ancient river.',
+    crystalline: 'You’re in the crystalline basement — old granite, here long before any of the layers.',
+    conglomerate: 'You’re in gravel conglomerate — every pebble here was once part of an older rock.',
+    faultRock: 'You’re inside a fault — two blocks of rock ground past each other right here.',
+    dolerite: 'You’re in dolerite — magma that squeezed into the layers and froze underground.',
+    bakedRock: 'You’re in baked rock — it touched hot magma, changed, and never melted.',
+    rockSalt: 'You’re in rock salt — solid, yet over thousands of years it flows like very stiff putty.',
+    basaltLava: 'You’re in basalt lava — it flowed over the ground and cooled fast, so its crystals are tiny.',
+    graniteBody: 'You’re in young granite — magma that cooled so slowly that its crystals grew big.',
+    volcanicAsh: 'You’re in volcanic ash. These crumbs of lava flew through the air before they landed here.',
+    impactBreccia: 'You’re in impact breccia. Everything around you broke within seconds.',
+    lakeMud: 'You’re in lake mud, once the calm floor of a lake. Every thin stripe is a new layer.',
+    deltaSand: 'You’re in delta sand. It slid down a slope under water and stayed there.',
+    glacialTill: 'You’re in glacial till. Ice carried these stones and dropped them all at once.',
+    glacierIce: 'You’re inside a glacier. The ice around you began as snow and is still moving.',
+    freshWater: 'You’re in water — below the water table every crack and cave is full.'
+  };
+  var FP_BLURBS = { crust: FP_BLURB_CRUST, geode: FP_BLURB_GEODE, deepEarth: FP_BLURB_DEEP, subduction: FP_BLURB_SUB, ridge: FP_BLURB_RIDGE, hotspot: FP_BLURB_HOTSPOT, collision: FP_BLURB_COLLISION,
+    formations: FP_BLURB_FORMATIONS };
   function fpBlurb(sceneId, key) { var m = FP_BLURBS[sceneId] || FP_BLURB_CRUST; return (m && m[key]) || ''; }
   var FP_BUST = {
     upperMantle: 'Myth-bust: the mantle is SOLID rock that flows slowly — not a sea of molten lava.',
@@ -1989,6 +2038,19 @@
       { q: 'The gneiss in the range’s core formed…', opts: ['Right at the surface, from cooling lava flows', 'About 25 km down, then erosion exposed it', 'In a shallow surface fault zone'], correct: 1, why: 'Regional metamorphism: deep burial under the thickened crust recrystallised the rock; erosion later stripped away everything above it.' },
       { q: 'Why does this mountain belt have NO volcanoes?', opts: ['The mantle under this belt is too cold to melt', 'The crust here is far too thick', 'No slab water or plume melts the mantle here'], correct: 2, why: 'Volcanoes need mantle melt. With no subducting slab and no plume, the mantle stays solid — only a little crustal melt (leucogranite) forms, and it freezes at depth.' },
       { q: 'What holds the range up?', opts: ['A deep, buoyant crustal root (isostasy)', 'The two plates keep pressing in', 'Rising magma pushing the whole range upward'], correct: 0, why: 'Like an iceberg, the range floats on a crustal root ~70 km deep. The mantle’s buoyant push-back supports the mass above.' }
+    ] },
+    formations: { title: 'Test yourself — rock formations', items: [
+      { q: 'A map shows matching stripes on both sides of a middle stripe. The oldest rock is in the middle. What is underground?', opts: ['A trough (syncline)', 'An arch (anticline)', 'A buried river channel'], correct: 1, why: 'Erosion cuts through the top of an arch first, so its oldest layers show in the middle.' },
+      { q: 'A borehole meets reef limestone, then crushed rock, then the same reef limestone again. What happened?', opts: ['The sea returned and left an identical layer', 'Stretching dropped one block down a steep fault', 'Pushing stacked the layer on top of itself'], correct: 2, why: 'A thrust fault shoves rock up and over its neighbor, so one borehole can cross the same layer twice.' },
+      { q: 'Flat layers rest on tilted layers, with gravel in between. What does the boundary stand for?', opts: ['A long gap in time', 'One sudden giant landslide', 'A fault that slid sideways'], correct: 0, why: 'The old layers had to form, tilt and wear down before the flat layers could cover them.' },
+      { q: 'A dark sheet of igneous rock has baked rock above it and below it. What is it?', opts: ['A lava flow that was buried later', 'A sill that squeezed in between layers', 'A layer of dark mud from a deep sea'], correct: 1, why: 'Magma between two layers bakes both of them. A lava flow can bake only the ground beneath it.' },
+      { q: 'On a geologic map you see a long stroke, a short stroke pointing east, and the number 30. What does this sign tell you?', opts: ['The layers slope down toward the east', 'A borehole at this place is 30 meters deep', 'The rock at this place is 30 million years old'], correct: 0, why: 'The long stroke runs along the layer. The short one points down its slope, and the number is the tilt in degrees.' },
+      { q: 'A village needs clean groundwater. Which rock should the well reach?', opts: ['Dense shale only a few meters below the surface', 'The crushed rock along an old fault', 'Porous sandstone below a shale layer'], correct: 2, why: 'Sandstone holds water in the gaps between its grains. The dense shale above it keeps dirty water out.' },
+      { q: 'A dike cuts through three layers but stops at the flat surface below the fourth. When did the magma arrive?', opts: ['Before the fourth layer settled', 'After all four layers had settled', 'Together with the lowest layer'], correct: 0, why: 'The dike cuts the three lower layers, so it is younger than they are. It was worn flat before the fourth layer covered it.' },
+      { q: 'The layers in the ground tilt steeply, but a cross-section shows them perfectly flat. How can that be?', opts: ['Layers always look flat in a deep cross-section', 'The section runs across the slope, not down it', 'The layers turned flat again after the drilling'], correct: 1, why: 'Cut straight across the slope, every layer stays at one depth. Turn the section until it runs down the slope, and the true tilt appears.' },
+      { q: 'A valley has steep walls and a wide floor, like the letter U. A ridge of unsorted stones crosses it. What carved this valley?', opts: ['A fast mountain river', 'A strong desert wind', 'A thick glacier'], correct: 2, why: 'Ice fills the whole valley and scrapes its floor and walls at the same time. A river cuts only along its bed and leaves a V.' },
+      { q: 'Sand layers slope at 25°, but the layers above and below them are flat. What happened?', opts: ['The sand settled on a slope, as in a delta', 'The ground was tilted after the sand settled', 'A fault broke the sand and turned it'], correct: 0, why: 'If the ground had tilted, the layers below would slope too. Sand slides down the front of a delta and stays there at an angle.' },
+      { q: 'A round bowl is full of broken rock. At its edge, old sandstone lies on top of younger mudstone. What made the bowl?', opts: ['A volcano that fell silent', 'A rock from space', 'A cave whose roof fell in'], correct: 1, why: 'The blast folded the edge over, so the layers lie upside down there. Nothing else does that all the way around a bowl.' }
     ] }
   };
 
@@ -2036,6 +2098,19 @@
       { id: 'collision-gneiss', misconception: 'Gneiss in the core formed at the surface from lava.', remedy: 'Gneiss is metamorphic: deep burial baked and squeezed older rock. Uplift plus erosion exposed it later.' },
       { id: 'collision-volcano', misconception: 'Rock in a mountain belt is too cold to ever melt.', remedy: 'The thickened crust does melt a little, making leucogranite. What is missing is mantle melt: no slab water and no plume, so no volcanoes.' },
       { id: 'collision-root', misconception: 'Magma pushing up from below holds the range up.', remedy: 'A low-density crustal root floats the range on the mantle, the way an iceberg floats. That balance is isostasy.' }
+    ],
+    formations: [
+      { id: 'formations-fold', misconception: 'The oldest rock must always be the deepest rock you can find.', remedy: 'An arch lifts old layers up. When erosion planes its top away, the oldest layers show in the middle of the map pattern.' },
+      { id: 'formations-thrust', misconception: 'Rock always gets older as you go down.', remedy: 'That is true for layers nobody disturbed. A thrust fault can put old rock on top of young rock, so look for crushed rock where the order jumps.' },
+      { id: 'formations-gap', misconception: 'Every rock boundary formed quickly.', remedy: 'Some boundaries are old land surfaces. If the layers below are tilted and cut off, a huge amount of time passed before the next layer arrived.' },
+      { id: 'formations-sill', misconception: 'Dark igneous rock between layers is always old lava.', remedy: 'Check both edges. Baked rock on both sides means hot magma squeezed in after the layers formed, so it is a sill.' },
+      { id: 'formations-dip', misconception: 'A geologic map shows only what lies at the surface.', remedy: 'Tilt signs tell you which way the layers go down. With the sign and the map you can work out what lies below.' },
+      { id: 'formations-aquifer', misconception: 'Groundwater forms underground lakes that a well has to hit.', remedy: 'Most groundwater fills tiny gaps between grains or thin cracks. Look for porous rock with a dense layer above it.' },
+      { id: 'formations-crosscut', misconception: 'Magma sheets are always the youngest rock in a cross-section.', remedy: 'A dike is younger than everything it cuts. But if a layer lies on top of its worn-off end, that layer is younger still.' },
+      { id: 'formations-apparent', misconception: 'Every cross-section shows the true tilt of the layers.', remedy: 'Only a section that runs straight down the slope shows the true tilt. In every other direction the layers look flatter.' },
+      { id: 'formations-glacier', misconception: 'Every valley was cut by a river.', remedy: 'Look at the shape and at the rubble. A valley shaped like a U, with a heap of unsorted stones across it, was carved by ice.' },
+      { id: 'formations-slope', misconception: 'Sloping layers always show that the ground was tilted.', remedy: 'Check the layers above and below. If they are flat, the sloping layers settled that way, as in a delta, a dune or a volcano.' },
+      { id: 'formations-crater', misconception: 'Every round crater belongs to a volcano.', remedy: 'Look for ash, lava and a pipe of magma. If you find broken rock instead, with undisturbed layers deep below, something hit the ground from above.' }
     ]
   };
   // ── per-option remediation: what is wrong with THIS choice, keyed by option text ──
@@ -2171,6 +2246,52 @@
         'The two plates keep pressing in': 'That squeezing built the range, but a sideways push does not hold the weight up.',
         'Rising magma pushing the whole range upward': 'There is no magma chamber under this belt. The support is a buoyant root, like an iceberg.'
       },
+    ],
+    formations: [
+      {
+        'A trough (syncline)': 'A trough bends down in the middle, so erosion leaves the youngest rock there, not the oldest.',
+        'A buried river channel': 'A river channel is one winding strip of sand or gravel. It does not repeat layers in mirror order.'
+      },
+      {
+        'The sea returned and left an identical layer': 'A second limestone could form, but not with crushed fault rock between the two copies.',
+        'Stretching dropped one block down a steep fault': 'Stretching pulls layers apart, so a borehole through such a fault skips a layer instead of repeating it.'
+      },
+      {
+        'One sudden giant landslide': 'A landslide leaves a jumbled heap. It cannot plane tilted layers flat and then spread neat new layers on top.',
+        'A fault that slid sideways': 'A sideways fault is usually a steep crack with crushed rock, not a nearly flat old surface covered in gravel.'
+      },
+      {
+        'A lava flow that was buried later': 'Lava bakes the ground under it. The layer above arrived later, when the lava was already cold.',
+        'A layer of dark mud from a deep sea': 'Mud settles cold. It cannot bake the rock above it or the rock below it.'
+      },
+      {
+        'A borehole at this place is 30 meters deep': 'Boreholes have their own sign, usually a small circle. This one describes how the layers lie.',
+        'The rock at this place is 30 million years old': 'Maps show the age of rock with colors and letters. The number next to the strokes is an angle.'
+      },
+      {
+        'Dense shale only a few meters below the surface': 'Shale lets almost no water through, and water so close to the surface gets dirty easily.',
+        'The crushed rock along an old fault': 'Dirty water from the surface can run down along the crack, so the well would not be safe.'
+      },
+      {
+        'After all four layers had settled': 'Then the magma would have cut the fourth layer too. But the dike stops below it.',
+        'Together with the lowest layer': 'The dike cuts through the lowest layer, so that layer was already there.'
+      },
+      {
+        'Layers always look flat in a deep cross-section': 'Depth does not change how layers look. A section down the slope shows the tilt at any depth.',
+        'The layers turned flat again after the drilling': 'Layers do not move because someone drills a hole. Only the direction of the cut changed the picture.'
+      },
+      {
+        'A fast mountain river': 'A river cuts a narrow notch shaped like a V. It also sorts its stones by size.',
+        'A strong desert wind': 'Wind can carry sand, but it cannot push boulders into a ridge across a valley.'
+      },
+      {
+        'The ground was tilted after the sand settled': 'Then the layers below the sand would be tilted as well. But they are flat.',
+        'A fault broke the sand and turned it': 'A fault leaves a break and crushed rock. Nothing is broken here.'
+      },
+      {
+        'A volcano that fell silent': 'A volcano leaves ash, lava and a pipe of cooled magma. It does not turn the layers at its edge upside down.',
+        'A cave whose roof fell in': 'A sinkhole is made of rock that fell straight down. The layers at its edge stay in their normal order.'
+      }
     ],
   };
   function quizOptionNote(sceneId, index, optionText) {
@@ -2479,6 +2600,842 @@
     return { tempC: (T[key] != null ? T[key] : Math.round(15 + depthKm * 25)), presMPa: Math.round(depthKm * 28), state: (S[key] || 'solid') };
   }
 
+  // ── Rock formations: one stack of layers, many different histories ──────────
+  // Every formation starts from the SAME flat stack and is found by undoing its events
+  // (erosion, faulting, folding), so the model is continuous: the voxels sample it at their
+  // centres and the cross-section studio draws it smoothly. Units: X west→east and Z north→south
+  // 0..14, D depth 0..12, all 1 unit = 100 m, so nothing is stretched vertically. PURE.
+  var FORMATION_ROCKS = {
+    mudstone:       { name: 'Red mudstone',        type: 'Sedimentary',         color: 0xa4543a, formation: 'Mud settled on river flood plains and dried in the sun. Iron in the mud rusted, which made it red.', minerals: 'Clay, silt, iron oxide', age: 'Youngest layer of the original stack.' },
+    duneSandstone:  { name: 'Dune sandstone',      type: 'Sedimentary',         color: 0xe3bf7d, formation: 'Desert wind piled sand into dunes. Later layers buried them, and minerals from water glued the grains together.', minerals: 'Rounded quartz grains', age: 'Older than the red mudstone above it.' },
+    darkShale:      { name: 'Dark shale',          type: 'Sedimentary',         color: 0x4f5b66, formation: 'Fine mud sank to the floor of a quiet sea and was squeezed into thin sheets. Water can hardly pass through it.', minerals: 'Clay, dark carbon', age: 'Older than the dune sandstone.' },
+    reefLimestone:  { name: 'Reef limestone',      type: 'Sedimentary',         color: 0xb9d3cf, formation: 'Shells and corals built up in a warm, shallow sea. It is made of calcite, which slightly acidic rainwater slowly dissolves.', minerals: 'Calcite', age: 'Older than the dark shale.' },
+    coalSeam:       { name: 'Coal seam',           type: 'Sedimentary',         color: 0x24262b, formation: 'Swamp plants piled up faster than they could rot. Burial squeezed the peat into a thin, dark layer of coal.', minerals: 'Carbon from ancient plants', age: 'Older than the reef limestone.' },
+    riverSandstone: { name: 'River sandstone',     type: 'Sedimentary',         color: 0xc98f4e, formation: 'Rivers dropped sand in their channels and on their banks. Grains of different sizes were cemented together.', minerals: 'Quartz, feldspar', age: 'Oldest layer of the original stack.' },
+    crystalline:    { name: 'Crystalline basement', type: 'Igneous (intrusive)', color: 0xb98aa5, formation: 'Ancient granite that cooled slowly far underground. It was already old, worn flat and cold when the first river sand covered it.', minerals: 'Quartz, feldspar, mica', age: 'Oldest rock here, far older than the layers on top of it.' },
+    conglomerate:   { name: 'Gravel conglomerate', type: 'Sedimentary',         color: 0xcdb79a, formation: 'Rounded pebbles washed off higher ground and dropped where the water slowed down. Later they were cemented together.', minerals: 'Pebbles of older rocks', age: 'Younger than every rock its pebbles came from.' },
+    faultRock:      { name: 'Crushed fault rock',  type: 'Fault zone',          color: 0x7a3b52, formation: 'Two blocks of rock ground past each other and crushed the rock between them into broken pieces and clay.', minerals: 'Broken rock, clay, calcite veins', age: 'Younger than the layers the fault cuts.' },
+    dolerite:       { name: 'Dolerite',            type: 'Igneous (intrusive)', color: 0x3f6b57, formation: 'Magma squeezed into cracks and between layers, then cooled underground. Its crystals are small but visible.', minerals: 'Plagioclase, pyroxene', age: 'Younger than the layers it cuts or pushes apart.' },
+    bakedRock:      { name: 'Baked rock',          type: 'Metamorphic',         color: 0xd98a6a, formation: 'Hot magma baked the rock it touched. The rock did not melt, but it became harder and changed color.', minerals: 'New minerals grown by heat', age: 'Baked at the moment the magma arrived.' },
+    rockSalt:       { name: 'Rock salt',           type: 'Sedimentary',         color: 0xf1e4ee, formation: 'A shallow sea dried up again and again and left thick salt. Salt is lighter than most deeply buried rock, and over time it flows without melting.', minerals: 'Halite', age: 'Laid down before the river sand, then pushed up much later.' },
+    basaltLava:     { name: 'Basalt lava',         type: 'Igneous (extrusive)', color: 0x5d4f8f, formation: 'Lava poured out of the ground, spread over the land and cooled quickly. Its crystals are too small to see.', minerals: 'Plagioclase, pyroxene', age: 'Younger than the ground it flowed over.' },
+    graniteBody:    { name: 'Young granite',       type: 'Igneous (intrusive)', color: 0xc9485b, formation: 'A huge blob of magma stopped deep underground and cooled for a very long time, so its crystals grew big.', minerals: 'Quartz, feldspar, mica', age: 'Younger than the rock it pushed into and baked.' },
+    volcanicAsh:    { name: 'Volcanic ash',        type: 'Igneous (extrusive)', color: 0x978b83, formation: 'An eruption threw out glowing drops of lava, from the size of dust to the size of a fist. They cooled in the air, fell around the opening and piled up.', minerals: 'Volcanic glass, plagioclase, pyroxene', age: 'Younger than the ground it fell on.' },
+    impactBreccia:  { name: 'Impact breccia',      type: 'Sedimentary',         color: 0x9fa64e, formation: 'A rock from space smashed the ground. Broken pieces of every layer, and some melted rock, fell back into the hole and stuck together.', minerals: 'Pieces of older rocks, glass', age: 'Made within minutes, on the day of the impact.' },
+    lakeMud:        { name: 'Lake mud',            type: 'Sedimentary',         color: 0x5f8078, formation: 'The finest mud floated far out into calm water and slowly sank to the bottom. Every flood added one more thin layer.', minerals: 'Clay, silt', age: 'Younger than the ground below the lake.' },
+    deltaSand:      { name: 'Delta sand',          type: 'Sedimentary',         color: 0xf2de9e, formation: 'A river pushed sand into a lake. The sand slid down the steep front of the delta and settled there at an angle.', minerals: 'Quartz, feldspar', age: 'Younger than the lake floor it covers.' },
+    glacialTill:    { name: 'Glacial till',        type: 'Sedimentary',         color: 0x9c7f4b, formation: 'Moving ice scraped up boulders, sand and clay. When it melted, it dropped them all in one place, big and small mixed together.', minerals: 'Pieces of all the rocks the ice crossed', age: 'Left behind when the ice melted.' },
+    glacierIce:     { name: 'Glacier ice',         type: 'Ice',                 color: 0xc8eaf8, formation: 'Snow fell year after year and did not melt. Its own weight squeezed it into solid ice, which slowly flows downhill.', minerals: 'Ice', age: 'The oldest ice lies at the bottom.' },
+    freshWater:     { name: 'Fresh water',         type: 'Water',               color: 0x3b82c4, formation: 'Rain that soaked in or ran off. It fills every opening below the water table and slowly carves the rock.', minerals: 'Water with dissolved minerals', age: 'Still flowing today.' }
+  };
+  var FORMATION_ROCK_ORDER = ['glacierIce', 'glacialTill', 'lakeMud', 'deltaSand', 'volcanicAsh', 'impactBreccia', 'mudstone', 'duneSandstone', 'conglomerate', 'darkShale', 'reefLimestone', 'coalSeam', 'riverSandstone', 'rockSalt', 'basaltLava', 'crystalline', 'faultRock', 'dolerite', 'graniteBody', 'bakedRock', 'freshWater'];
+  // s = depth below the top of the undisturbed stack (100 m units): [rock, base of that rock]
+  var FORMATION_BEDS = [['mudstone', 1.6], ['duneSandstone', 3.3], ['darkShale', 4.8], ['reefLimestone', 6.4], ['coalSeam', 7.4], ['riverSandstone', 9.4]];
+  var BED_AT = NaN;                                            // undisturbed height of the last spot rock() looked at (see sectionMarks)
+  function formationBedAt(s) {
+    BED_AT = s;
+    for (var i = 0; i < FORMATION_BEDS.length; i++) if (s < FORMATION_BEDS[i][1]) return FORMATION_BEDS[i][0];
+    return 'crystalline';
+  }
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function smooth01(v) { v = clamp01(v); return v * v * (3 - 2 * v); }
+  function degTan(deg) { return Math.tan(deg * Math.PI / 180); }
+  // Soft beds wear down into valleys, hard ones stand up as ridges: 0 = hard ridge … 1 = soft valley.
+  var FORMATION_SOFT = { mudstone: 0.4, duneSandstone: 0.05, darkShale: 1, reefLimestone: 0.25, coalSeam: 0.8, riverSandstone: 0.1, crystalline: 0.1, conglomerate: 0.4 };
+  function softSurface(sAt, X, Z) {                          // land depth from the bed that crops out, smoothed along the slope
+    var sum = 0;
+    for (var i = -5; i <= 5; i++) sum += FORMATION_SOFT[formationBedAt(sAt(X + i * 0.14, Z))];
+    return 0.1 + 0.85 * sum / 11;
+  }
+  // How far a canyon wall steps back per unit of depth: cliffs in hard beds, gentle slopes in soft ones.
+  var CANYON_RETREAT = { mudstone: 0.95, duneSandstone: 0.2, darkShale: 1.25, reefLimestone: 0.28, coalSeam: 0.9, riverSandstone: 0.35, crystalline: 0.3 };
+  function canyonLand(dist, depth, width) {
+    if (dist < 0.45) return depth;
+    var w = 0.45;
+    for (var D = depth; D > 0.1; D -= 0.1) {
+      w += 0.1 * width * CANYON_RETREAT[formationBedAt(D - 0.05)];
+      if (w >= dist) return D - 0.1;
+    }
+    return 0.1;
+  }
+  // Each formation: rock(p, X, Z, D, tol, q) → rock key ('air' above the original land, 'cave' in an
+  // underground opening); land(p, X, Z, q) → depth of the ground surface. p = [a, b] slider values,
+  // tol = voxel size (thin sheets never fall between voxels), q = 0..1 time (1 = today).
+  var FORMATIONS = {
+    folds: {
+      id: 'folds', icon: '〰️', label: 'Folds: arches and troughs', ghost: 1,
+      summary: 'Slow squeezing from both sides bent the flat layers into an arch (anticline) and a trough (syncline).',
+      read: 'On the map the same rocks repeat in mirrored stripes. Oldest rock in the middle means an arch. Youngest rock in the middle means a trough.',
+      note: 'Real example: the Valley and Ridge of the Appalachian Mountains, USA.',
+      apart: 'Every layer is one bent sheet. The arches lie above each other, because all the layers were squeezed at the same time. The top sheets have gaps where erosion cut off the arches.',
+      evidence: 'Every layer goes down on both sides of one line, or up on both sides, and no layer is cut.',
+      params: [{ id: 'a', label: 'Squeeze', min: 0.6, max: 3, step: 0.2, def: 1.8, unit: 'x100m' }, { id: 'b', label: 'Tilt of the fold line', min: 0, max: 24, step: 2, def: 0, unit: 'deg' }],
+      stages: [{ label: 'Layers settle', body: 'Sand, mud, shells and swamp plants pile up in flat layers.' }, { label: 'Squeeze', body: 'Pushing from both sides bends the buried layers without breaking them.' }, { label: 'Erosion', body: 'Rain and rivers strip the top away. Old rock shows in the arch, young rock stays in the trough.' }],
+      s: function (p, X, Z, f) { return 2.1 + f * (p[0] * Math.cos((X - 4.4) * Math.PI / 5) + degTan(p[1]) * (Z - 7)); },
+      rock: function (p, X, Z, D, tol, q) { var s = D + this.s(p, X, Z, clamp01(q * 2)); return s < 0 ? 'air' : formationBedAt(s); },
+      land: function (p, X, Z, q) { var me = this, f = clamp01(q * 2), top = -me.s(p, X, Z, f); return top + clamp01(q * 2 - 1) * (softSurface(function (x, z) { return me.s(p, x, z, f) + 0.3; }, X, Z) - top); }
+    },
+    rift: {
+      id: 'rift', icon: '🪜', label: 'Stretched crust: normal faults', ghost: 1,
+      summary: 'The crust was pulled apart. It cracked along steep faults, and blocks slid down on both sides of a high block (horst).',
+      read: 'The same layer sits at different heights on each side of a fault. Gravel fills the low basins (grabens).',
+      note: 'Real example: the Basin and Range, USA, and the East African Rift.',
+      apart: 'The faults cut every layer into strips. Follow one color: its strip in the high block sits higher than its strips on both sides.',
+      evidence: 'A layer suddenly drops across a slanted line of crushed rock, and the block above the fault went down.',
+      params: [{ id: 'a', label: 'How far the blocks dropped', min: 0.6, max: 5, step: 0.2, def: 3, unit: 'x100m' }, { id: 'b', label: 'Steepness of the faults', min: 45, max: 80, step: 5, def: 60, unit: 'deg' }],
+      stages: [{ label: 'Layers settle', body: 'The same flat layers pile up as everywhere else.' }, { label: 'Pull apart', body: 'Stretching cracks the crust. Blocks slide down the slanted faults.' }, { label: 'Basins fill', body: 'The high block wears down, and its gravel washes into the low basins.' }],
+      at: function (p, X, D) {                                // [drop share of this block, horizontal distance to the nearest fault]
+        var run = D / degTan(p[1]), w = 5 - run, e1 = 8.4 + run, e2 = 11.4 + run;
+        return [X < w ? 1 : (X > e2 ? 1.1 : (X > e1 ? 0.55 : 0)), Math.min(Math.abs(X - w), Math.abs(X - e1), Math.abs(X - e2))];
+      },
+      rock: function (p, X, Z, D, tol, q) {
+        var f = clamp01(q * 2), a = this.at(p, X, D), s = D + 0.5 - f * p[0] * a[0];
+        if (f > 0.05 && a[1] < Math.max(0.15, tol * 0.5) && s > 0) return 'faultRock';
+        return s < 0 ? (f > 0 && a[0] > 0 && D >= this.land(p, X, Z, q) ? (BED_AT = D, 'conglomerate') : 'air') : formationBedAt(s);
+      },
+      land: function (p, X, Z, q) { var f = clamp01(q * 2), e = clamp01(q * 2 - 1), drop = p[0] * this.at(p, X, 0.6)[0], old = f * drop - 0.5; return old + e * ((drop ? 0.2 + Math.min(1, drop * 0.45) : 0.12) - old); }
+    },
+    thrust: {
+      id: 'thrust', icon: '⏫', label: 'Pushed-up slab: thrust fault', ghost: 1,
+      summary: 'Strong pushing broke the crust along a gentle fault and shoved a whole slab of rock up and over its neighbor.',
+      read: 'Going straight down you meet older rock first, then crushed rock, then younger rock. The same layers can appear twice.',
+      note: 'Real example: Chief Mountain in Glacier National Park, USA, and the Glarus Thrust in Switzerland.',
+      apart: 'Many layers are here twice. One slab was pushed up and over the other, along the thin sheet of crushed rock between them.',
+      evidence: 'One borehole passes through the same layer twice, with crushed fault rock in between.',
+      params: [{ id: 'a', label: 'How far the slab was pushed', min: 1, max: 7, step: 0.5, def: 5, unit: 'x100m' }, { id: 'b', label: 'Steepness of the fault', min: 20, max: 45, step: 5, def: 30, unit: 'deg' }],
+      stages: [{ label: 'Layers settle', body: 'Flat layers again: oldest at the bottom, youngest on top.' }, { label: 'Push', body: 'The crust breaks along a gentle slope, and one slab rides up over the other.' }, { label: 'Erosion', body: 'The raised slab wears down, and older rock is left sitting on younger rock.' }],
+      df: function (p, X) { return 1.4 + (X - 3.4) * degTan(p[1]); },
+      s: function (p, X, D, f) {
+        var gap = this.df(p, X) - D, base = D - 1.2;
+        return gap > 0 && X > 3.4 ? base + f * p[0] * Math.sin(p[1] * Math.PI / 180) * (1 - 0.3 * Math.exp(-gap * 1.2)) : base;
+      },
+      rock: function (p, X, Z, D, tol, q) {
+        var f = clamp01(q * 2), s = this.s(p, X, D, f);
+        if (s < 0) return 'air';
+        if (f > 0.05 && X > 3 && Math.abs(D - this.df(p, X)) < Math.max(0.17, tol * 0.5)) return 'faultRock';
+        return formationBedAt(s);
+      },
+      land: function (p, X, Z, q) {
+        var f = clamp01(q * 2), up = X > 3.4 ? f * p[0] * Math.sin(p[1] * Math.PI / 180) : 0, old = 1.2 - up, me = this;
+        var today = X <= 3.4 ? 1.45 : Math.max(softSurface(function (x, z) { return me.s(p, Math.max(3.5, x), 0.3, 1); }, X, Z), 1.4 - (X - 3.4) * 0.8);
+        return old + clamp01(q * 2 - 1) * (today - old);
+      }
+    },
+    slip: {
+      id: 'slip', icon: '↔️', label: 'Sideways fault: strike-slip',
+      summary: 'Two blocks slid past each other sideways. Nothing moved up or down, but the tilted layers and a stream were cut and shifted.',
+      read: 'Look at the map: stripes and the stream jump sideways at the fault. A section across the fault looks as if the layers moved up or down, but they did not.',
+      note: 'Real example: the San Andreas Fault in California, where streams bend where they cross it.',
+      apart: 'One crack runs straight down through every layer. The halves match, but they have slid past each other.',
+      evidence: 'The map shows every stripe shifted the same way along one straight, steep fault.',
+      params: [{ id: 'a', label: 'How far the blocks slid', min: 0, max: 6, step: 0.5, def: 3.5, unit: 'x100m' }, { id: 'b', label: 'Tilt of the layers', min: 10, max: 45, step: 5, def: 25, unit: 'deg' }],
+      stages: [{ label: 'Layers settle', body: 'Flat layers pile up as before.' }, { label: 'Tilt and wear down', body: 'The whole stack is tilted, and erosion planes it flat. A stream crosses it.' }, { label: 'Slide sideways', body: 'A steep fault cuts through. One side slides past the other and bends the stream.' }],
+      shift: function (p, Z, q) { return (Z < 5.5 ? 0.5 : -0.5) * p[0] * clamp01(q * 2 - 1); },
+      rock: function (p, X, Z, D, tol, q) {
+        var f = clamp01(q * 2), g = clamp01(q * 2 - 1), dx = this.shift(p, Z, q), s = D + 4 - f * (X - dx - 7) * degTan(p[1]), half = Math.max(0.16, tol * 0.5);
+        if (f >= 1 && D < Math.max(0.5, tol)) {                                // the stream: straight at first, then bent along the fault
+          if (Math.abs(X - 7 - dx) < Math.max(0.35, tol * 0.5)) return 'freshWater';
+          if (g > 0 && Math.abs(Z - 5.5) < half && Math.abs(X - 7) < 0.5 * p[0] * g) return 'freshWater';
+        }
+        if (g > 0.05 && Math.abs(Z - 5.5) < half) return 'faultRock';
+        return s < 0 && f < 1 && D < -3 ? 'air' : formationBedAt(s);
+      },
+      land: function (p, X, Z, q) { return -4 + clamp01(q * 2) * 4.12; }
+    },
+    unconformity: {
+      id: 'unconformity', icon: '⏳', label: 'Missing time: unconformity',
+      summary: 'Old layers were tilted and worn flat. Much later, new flat layers covered them. The boundary hides a huge gap in time.',
+      read: 'The map shows only the young layers. Underground, flat layers rest on tilted ones, with gravel in between that holds pebbles of the older rock.',
+      note: 'Real example: Siccar Point in Scotland, where James Hutton saw proof that Earth is very old.',
+      apart: 'The lower sheets are tilted and all end at one flat surface. The sheets above it are flat and whole. A long time is missing between them.',
+      evidence: 'The upper layers are flat, but the layers below them tilt and are cut off at one old land surface.',
+      params: [{ id: 'a', label: 'Tilt of the old layers', min: 10, max: 60, step: 5, def: 35, unit: 'deg' }, { id: 'b', label: 'Thickness of the young layers', min: 2, max: 6, step: 0.5, def: 4, unit: 'x100m' }],
+      stages: [{ label: 'Old layers settle', body: 'The first layers pile up flat and turn to rock.' }, { label: 'Tilt and wear down', body: 'The crust tilts them. Erosion planes the top flat and removes a lot of rock.' }, { label: 'New layers settle', body: 'Gravel, sand and mud bury the old surface. The missing rock is missing time.' }],
+      floor: function (p, X, Z) { return p[1] + 0.22 * Math.sin(X * 0.9) + 0.16 * Math.sin(Z * 0.7); },
+      rock: function (p, X, Z, D, tol, q) {
+        var f = clamp01(q * 2.5), old = this.floor(p, X, Z), th = f * p[0] * Math.PI / 180;
+        if (q > 0.7 && D < old) { var u = p[1] - D; BED_AT = D; return u < Math.max(0.6, tol * 0.8) ? 'conglomerate' : (u < 0.5 + p[1] * 0.55 ? 'duneSandstone' : 'mudstone'); }   // gravel fills the old hollows, so its top is flat
+        var s = 3.4 + X * Math.sin(th) + (D - p[1]) * Math.cos(th);
+        return s < 3.3 && D < old && q <= 0.7 ? 'air' : formationBedAt(Math.max(3.4, s));
+      },
+      land: function (p, X, Z, q) {
+        var th = clamp01(q * 2.5) * p[0] * Math.PI / 180, top = p[1] - X * Math.tan(th), old = this.floor(p, X, Z);
+        return q <= 0.7 ? top + clamp01((q - 0.3) * 2.5) * (old - top) : old + clamp01((q - 0.7) / 0.3) * (0.12 - old);
+      }
+    },
+    intrusions: {
+      id: 'intrusions', icon: '🔥', label: 'Magma sheets: dikes and sills', ghost: 1, inside: 1,
+      summary: 'Magma forced its way up a crack (a dike) and spread sideways between two layers (a sill). Both cooled underground.',
+      read: 'A dike cuts across the layers. A sill lies parallel to them. Baked rock on BOTH sides shows that the magma squeezed in after the layers formed.',
+      note: 'Real example: Salisbury Crags in Edinburgh and the Palisades Sill beside the Hudson River.',
+      apart: 'The magma is one body: a steep wall that cuts through the layers (the dike) and a flat sheet that pushed in between them (the sill). A skin of baked rock covers it.',
+      evidence: 'Dark igneous rock has baked edges on both sides, above and below.',
+      params: [{ id: 'a', label: 'Depth of the sill', min: 2.4, max: 7.6, step: 0.4, def: 4, unit: 'x100m' }, { id: 'b', label: 'Width of the dike', min: 0.6, max: 2.2, step: 0.2, def: 1, unit: 'x100m' }],
+      stages: [{ label: 'Layers settle', body: 'The flat stack forms first and turns to rock.' }, { label: 'Magma squeezes in', body: 'Magma rises up a crack, spreads between layers and bakes the rock it touches.' }, { label: 'Erosion', body: 'The surface wears down until the hard dike shows at the top.' }],
+      gap: function (p, X, Z, D, tol, f) {                    // distance outside the nearest magma sheet (≤ 0 = inside)
+        var dike = D < 12.5 - f * 14.2 ? 9 : Math.abs(X - (9 + (D - 6) * 0.12)) - Math.max(p[1] / 2, tol * 0.5);
+        var r2 = Math.pow((X - 7) / 5.6, 2) + Math.pow((Z - 7.6) / 5.4, 2), g = clamp01(f * 2 - 1);
+        var sill = g <= 0 || r2 >= g * g ? 9 : Math.abs(D - p[0]) - Math.max(0.5 * Math.sqrt(1 - r2 / (g * g)), tol * 0.5);
+        return Math.min(dike, sill);
+      },
+      rock: function (p, X, Z, D, tol, q) {
+        var s = D + 0.4; if (s < -1.8) return 'air';
+        var bed = formationBedAt(s), gap = this.gap(p, X, Z, D, tol, clamp01(q * 2));
+        return gap <= 0 ? 'dolerite' : (gap < Math.max(0.32, tol * 0.8) && bed !== 'crystalline' ? 'bakedRock' : bed);
+      },
+      land: function (p, X, Z, q) { var today = this.gap(p, X, Z, 0.4, 0, 1) <= 0 ? 0.05 : 0.25; return -2.2 + clamp01(q * 2 - 1) * (today + 2.2); }
+    },
+    saltDome: {
+      id: 'saltDome', icon: '🧂', label: 'Rising salt: salt dome', ghost: 1, inside: 1,   // inside: nothing shows on the outer walls, so open the block
+      summary: 'Buried rock salt is light and can flow. A blob of it slowly pushed up through the layers and bent them into a dome.',
+      read: 'On the map the rocks make rings, with the oldest in the middle. Any section through the center shows the same dome.',
+      note: 'Real example: hundreds of salt domes along the Gulf Coast, USA. Oil and gas can collect beside them.',
+      apart: 'The salt is one tall finger. It broke through the lowest layers and bent the layers above it into domes.',
+      evidence: 'Layers bend up on every side of a pale, steep-sided body of salt.',
+      params: [{ id: 'a', label: 'How far the salt rose', min: 2, max: 8, step: 0.5, def: 6.5, unit: 'x100m' }, { id: 'b', label: 'Width of the salt', min: 1.5, max: 3.5, step: 0.25, def: 2.25, unit: 'x100m' }],
+      stages: [{ label: 'Salt, then layers', body: 'A sea dries up and leaves salt. Thick layers bury it.' }, { label: 'Salt rises', body: 'The squeezed salt flows upward, breaks through deep layers and lifts the higher ones.' }, { label: 'Erosion', body: 'The top of the dome wears away and leaves rings of rock.' }],
+      up: function (p, r, f) { return f * p[0] * 0.62 * Math.exp(-Math.pow(r / (p[1] * 1.25), 2)); },
+      rock: function (p, X, Z, D, tol, q) {
+        var f = clamp01(q * 2), r = Math.sqrt((X - 7) * (X - 7) + (Z - 7) * (Z - 7)), roof = 9.2 - f * p[0];
+        if (D > roof && D < 10.4) {
+          var d = D - roof, R = p[1] * Math.sqrt(Math.min(1, d / 1.3)) * (1 - 0.3 * clamp01((d - 1.6) / 3)) + p[1] * 0.8 * Math.exp((D - 9.2) / 0.7);
+          if (r < Math.max(R, d > tol * 0.5 ? tol * 0.6 : 0) * (f > 0.02 ? 1 : 0)) return 'rockSalt';
+        }
+        var s = D + 0.2 + this.up(p, r, f);
+        if (s < 0) return 'air';
+        return D > 9.2 && D < 10.4 ? 'rockSalt' : (D >= 10.4 ? 'crystalline' : (s >= 9.4 ? (BED_AT = s, 'riverSandstone') : formationBedAt(s)));
+      },
+      land: function (p, X, Z, q) { var f = clamp01(q * 2), r = Math.sqrt((X - 7) * (X - 7) + (Z - 7) * (Z - 7)), top = -0.2 - this.up(p, r, f); return top + clamp01(q * 2 - 1) * (0.95 - 0.8 * Math.exp(-r * r / 9) - top); }
+    },
+    karst: {
+      id: 'karst', icon: '🕳️', label: 'Dissolved rock: caves',
+      summary: 'Rainwater takes up a little acid from the air and soil. It slowly dissolved thick limestone into caves and sinkholes.',
+      read: 'Caves appear only in the limestone. Below the water table they are full of water. Higher, older caves have drained and are dry.',
+      note: 'Real example: Mammoth Cave in Kentucky, USA, the longest known cave system.',
+      apart: 'Water ate holes and tunnels into the limestone sheet. The layers below it are whole, because they do not dissolve so easily.',
+      evidence: 'Round openings sit inside one limestone layer, dry above one level and flooded below it.',
+      params: [{ id: 'a', label: 'Depth of the water table', min: 2, max: 6, step: 0.25, def: 4.25, unit: 'x100m' }, { id: 'b', label: 'Size of the caves', min: 0.4, max: 1.5, step: 0.1, def: 0.9, unit: 'x100m' }],
+      stages: [{ label: 'Limestone builds up', body: 'A reef grows for a very long time, and mud buries it.' }, { label: 'Rain soaks in', body: 'Erosion strips the shale cover. Slightly acidic water seeps into cracks in the limestone.' }, { label: 'Caves open', body: 'The cracks widen into passages at the water table. Roofs fall in and make sinkholes.' }],
+      inCave: function (p, X, Z, D, tol, g) {
+        if (g <= 0) return false;
+        var min = tol * 0.55, R = Math.max(p[1] * g, min), dx = X - (7.6 + 1.9 * Math.sin(Z * 0.55 + 0.6)), dy = D - p[0];
+        if (dx * dx + dy * dy < R * R) return true;                                    // passage at today's water table
+        var up = p[0] - 2.2, r2 = Math.max(p[1] * 0.7 * g, min), ux = X - (5 + 1.2 * Math.sin(Z * 0.5 + 2)), uy = D - up;
+        if (up > 1.5 && ux * ux + uy * uy < r2 * r2) return true;                      // older, higher passage
+        var shaft = Math.sqrt(Math.pow(X - 9.5, 2) + Math.pow(Z - 9.2, 2)), wide = Math.max(p[1] * 0.45 * g, min) + Math.max(0, 1.9 - D) * 0.7 * g;
+        return D < p[0] && shaft < wide;                                               // sinkhole leading down
+      },
+      rock: function (p, X, Z, D, tol, q) {
+        var g = clamp01(q * 2 - 1);
+        BED_AT = D;
+        if (D < -0.6) return 'air';
+        if (D < 0.95) return this.inCave(p, X, Z, D, tol, g) ? 'cave' : 'darkShale';
+        if (D < 6.35) return this.inCave(p, X, Z, D, tol, g) ? (D > p[0] ? 'freshWater' : 'cave') : 'reefLimestone';
+        return D < 7.45 ? 'coalSeam' : (D < 9.5 ? 'riverSandstone' : 'crystalline');
+      },
+      land: function (p, X, Z, q) { var today = X < 5.4 + 0.5 * Math.sin(Z * 0.8) ? 0.15 : 1; return -0.6 + clamp01(q * 2) * (today + 0.6); }
+    },
+    canyon: {
+      id: 'canyon', icon: '🏜️', label: 'River cutting: canyon', ghost: 1,
+      summary: 'The land rose slowly while a river kept cutting down. The canyon walls show the flat layers like the pages of a book.',
+      read: 'The same layers match on both walls, so they were once joined. Hard layers make cliffs. Soft layers make gentle slopes.',
+      note: 'Real example: the Grand Canyon in Arizona, USA. Its flat rims, buttes and mesas are the parts not yet worn away.',
+      apart: 'The river cut the upper layers right through, so their pieces fit together like a puzzle. It has not reached the lowest layers yet, so they are still whole.',
+      evidence: 'Layers stay flat and match across an open valley, with no fault between the walls.',
+      params: [{ id: 'a', label: 'Depth of the canyon', min: 2, max: 9, step: 0.5, def: 6.5, unit: 'x100m' }, { id: 'b', label: 'Width of the canyon', min: 0.4, max: 1.8, step: 0.1, def: 1, unit: 'times' }],
+      stages: [{ label: 'Layers settle', body: 'The flat stack forms, and a river flows across it.' }, { label: 'Land rises, river cuts', body: 'The land rises slowly. The river cuts straight down like a saw.' }, { label: 'Walls step back', body: 'Rain and falling rock widen the canyon: cliffs in hard rock, slopes in soft rock.' }],
+      river: function (X, Z) { return Math.abs(X - (7 + 1.5 * Math.sin(Z * 0.45))); },
+      rock: function (p, X, Z, D, tol, q) {
+        var bottom = 0.1 + clamp01(q * 2) * (p[0] - 0.1);
+        if (D < 0) return 'air';
+        return this.river(X, Z) < Math.max(0.45, tol * 0.5) && D >= bottom - 0.01 && D < bottom + Math.max(0.35, tol) ? 'freshWater' : formationBedAt(D);
+      },
+      land: function (p, X, Z, q) {
+        var cut = 0.1 + clamp01(q * 2) * (p[0] - 0.1), wide = p[1] * (0.15 + 0.85 * clamp01(q * 2 - 1)), main = canyonLand(this.river(X, Z), cut, wide);
+        var side = X > 7 ? canyonLand(Math.abs(Z - (3.8 + 0.5 * Math.sin(X * 0.7))), cut * 0.62, wide * 0.8) : 0;
+        return Math.max(main, side);
+      }
+    },
+    volcano: {
+      id: 'volcano', icon: '🌋', label: 'Fire mountain: volcano',
+      summary: 'Magma broke through to the surface. Ash and lava piled up around the opening, layer on layer, and built a cone.',
+      read: 'On the map the rocks make rings around a crater. In a section the layers slope away from the middle, because they settled on a slope. Runny lava builds flat volcanoes. Ash and cinders build steep ones.',
+      note: 'Real example: Parícutin in Mexico. It started as a crack in a cornfield in 1943 and grew 424 m high in nine years.',
+      apart: 'Sheets of ash and lava lie on each other like stacked hats. Cut the 3D block open to see the narrow pipe that fed them.',
+      evidence: 'Layers of ash and lava slope away from a central pipe, while the older layers below them are still flat.',
+      params: [{ id: 'a', label: 'Height of the cone', min: 1.5, max: 4.25, step: 0.25, def: 3.75, unit: 'x100m' }, { id: 'b', label: 'Steepness of the slopes', min: 10, max: 35, step: 5, def: 30, unit: 'deg' }],
+      stages: [{ label: 'Layers settle', body: 'The flat stack was here long before the volcano.' }, { label: 'The cone grows', body: 'Magma rises through a pipe. Ash and cinders fall around the opening, and now and then lava flows out.' }, { label: 'Quiet again', body: 'The magma in the pipe turns to stone. Rain cuts gullies into the loose ash.' }],
+      ground: 4.7, rim: 0.85,
+      bowl: function (r, H) { return r < this.rim ? Math.min(0.75, H * 0.5) * (1 - r * r / (this.rim * this.rim)) : 0; },
+      cone: function (p, r, H) { return H - Math.max(0, r - this.rim) * degTan(p[1]) - this.bowl(r, H); },   // height of the fresh cone above the old ground
+      flow: function (X, Z, f) {                               // a lava flow that broke out at the foot of the cone
+        var end = 7 + 6.4 * clamp01(f * 2.5 - 1.5), d = (X - 7.5 - 0.8 * Math.sin(Z * 0.62)) / 1.25;
+        return Z < 7 || Z > end || d * d > 1 ? 0 : 0.42 * Math.sqrt(1 - d * d) * Math.min(1, 0.35 + (end - Z) * 1.3);
+      },
+      rock: function (p, X, Z, D, tol, q) {
+        var f = clamp01(q * 2), H = f * p[0], y = this.ground - D, r = Math.sqrt((X - 7) * (X - 7) + (Z - 7) * (Z - 7)), pipe = Math.max(0.34, tol * 0.5);
+        var level = y + Math.max(0, r - this.rim) * degTan(p[1]) + this.bowl(r, H);   // how high the cone was when this spot lay on its surface
+        if (f > 0.02 && r < pipe && y <= H - this.bowl(r, H)) return 'dolerite';
+        if (y <= 0) { var bed = formationBedAt(2.7 - y); return f > 0.02 && r < pipe + Math.max(0.3, tol * 0.8) && bed !== 'crystalline' ? 'bakedRock' : bed; }
+        BED_AT = level;
+        if (level <= H) {
+          if (level > H - 0.32 && Z > 7 && Math.abs(X - 7.2 - 0.3 * Math.sin(Z)) < 0.5) return 'basaltLava';   // the last flow, still on the surface
+          level = Math.min(level, Math.max(0, H - 0.3)) / 0.95;   // the newest layer is never thinner than 30 m
+          return level - Math.floor(level) < 0.7 - (p[1] - 10) * 0.016 ? 'basaltLava' : 'volcanicAsh';
+        }
+        return y < this.flow(X, Z, f) ? 'basaltLava' : 'air';
+      },
+      land: function (p, X, Z, q) {
+        var f = clamp01(q * 2), r = Math.sqrt((X - 7) * (X - 7) + (Z - 7) * (Z - 7)), high = this.cone(p, r, f * p[0]), flow = this.flow(X, Z, f), e = clamp01(q * 2 - 1);
+        if (high <= flow) return this.ground - flow + 0.04 * e;
+        return this.ground - high + e * (0.04 + 0.27 * clamp01((r - this.rim) / 1.6) * Math.min(1, high) * Math.pow(0.5 + 0.5 * Math.cos(Math.atan2(Z - 7, X - 7) * 13 + 0.5 * Math.sin(r * 1.9)), 2) * (Z > 7 && Math.abs(X - 7.2 - 0.3 * Math.sin(Z)) < 0.55 ? 0 : 1));
+      }
+    },
+    crater: {
+      id: 'crater', icon: '☄️', label: 'Rock from space: impact crater', ghost: 1,
+      summary: 'A rock from space hit the ground. Within seconds it blew a round hole into the flat layers and threw the broken rock out over the edge.',
+      read: 'On the map the rocks make rings, just as at a salt dome. But here the middle is full of broken rock, and the layers deep below it are undisturbed.',
+      note: 'Real example: Meteor Crater in Arizona, USA. It is 1.2 km wide and about 50,000 years old.',
+      apart: 'Only the upper layers are broken. Farther down the sheets are flat and whole, because the blow came from above.',
+      evidence: 'Sharp, broken rock fills a round bowl. At the edge the layers bend up, and the thrown-out rock lies upside down: old on top of young.',
+      params: [{ id: 'a', label: 'Width of the crater', min: 5, max: 12, step: 0.5, def: 10, unit: 'x100m' }, { id: 'b', label: 'Rock worn away since then', min: 0, max: 3, step: 0.25, def: 0, unit: 'x100m' }],
+      stages: [{ label: 'Layers settle', body: 'The same flat layers pile up as everywhere else.' }, { label: 'Impact', body: 'A lump of iron about 50 m wide hits the ground, faster than any rifle bullet. A crater opens within seconds.' }, { label: 'A lake, then wind and rain', body: 'Broken rock slides back into the hole. Later a lake leaves flat layers of mud on it, and the edge slowly wears down.' }],
+      ground: 0.95,
+      far: function (X, Z) { var x = (X - 7) * (X - 7), z = (Z - 7) * (Z - 7), r2 = x + z; if (r2 < 1e-6) return 0; var c = (x - z) / r2; return Math.sqrt(r2) * (1.03 - 0.06 * c * c); },   // a slightly square ring, like the real one
+      lift: function (r, W) { return 0.027 * W * Math.exp(-Math.abs(r - W / 2) / (0.09 * W)); },
+      floor: function (r, W) { var u = 2 * r / W; return u < 1 ? this.ground - 0.067 * W + 0.235 * W * (1 - Math.pow(u, 2.3)) : this.ground - this.lift(r, W) - 0.04 * W / (u * u * u); },   // fresh surface: bowl, raised edge, thrown-out rock
+      rock: function (p, X, Z, D, tol, q) {
+        var W = p[0] * Math.sqrt(clamp01(q * 2)), s = D - this.ground + 0.9;   // 0.9 units of the stack had already worn away
+        if (W < 0.3) return s < 0.9 ? 'air' : formationBedAt(s);
+        var r = this.far(X, Z), u = 2 * r / W, top = this.floor(r, W), up = this.lift(r, W);
+        if (u < 1) {
+          var g = clamp01(q * 2 - 1), full = this.floor(0, W) - 0.05 * W * g;
+          if (g > 0 && D >= full && D < top) { BED_AT = D; return 'lakeMud'; }
+          if (D >= top && D < top + 0.165 * W * (1 - u * u)) return 'impactBreccia';
+          return D < top && D < this.ground - up ? 'air' : formationBedAt(s + up * clamp01(1 - (D - this.ground) / (0.3 * W)));
+        }
+        if (D < this.ground - up) { if (D < top) return 'air'; return formationBedAt(0.9 + 0.17 * W * (this.ground - up - D) / Math.max(0.01, this.ground - up - top)); }   // thrown out last = dug from deepest = lies on top
+        return formationBedAt(s + up * clamp01(1 - (D - this.ground) / (0.3 * W)));   // the deep layers never moved
+      },
+      land: function (p, X, Z, q) {
+        var W = p[0] * Math.sqrt(clamp01(q * 2)), g = clamp01(q * 2 - 1); if (W < 0.3) return this.ground;
+        var r = this.far(X, Z), top = this.floor(r, W); if (2 * r > W * 1.2 && this.ground - this.lift(r, W) - top < 0.13 + 0.06 * Math.sin(X * 2.1) * Math.sin(Z * 2.3)) top = this.ground - this.lift(r, W); if (2 * r < W && g > 0) top = Math.min(top, this.floor(0, W) - 0.05 * W * g);
+        return g > 0 && p[1] > 0 ? Math.max(top, this.ground - 0.067 * W + g * (p[1] + Math.min(0.1, p[1]) * Math.sin(X * 0.8) * Math.sin(Z * 0.7 + 1))) : top;
+      }
+    },
+    glacier: {
+      id: 'glacier', icon: '🏔️', label: 'Ice at work: glacier valley', ghost: 1,
+      summary: 'In an ice age, a river of ice crept down a narrow valley. It scraped the valley wide and deep. Then it melted back and left its load behind.',
+      read: 'Rivers cut a valley shaped like a V. Ice carves a U. Rivers sort their load by size. Ice drops boulders, sand and clay all in one heap.',
+      note: 'Real example: Yosemite Valley in California, USA. The fjords of Norway are glacier valleys that the sea has filled.',
+      apart: 'The ice carved one wide, deep valley into the layers. The mixed rubble it left lies in the valley like a lining.',
+      evidence: 'The valley has steep walls and a wide floor. A ridge of unsorted stones and clay crosses it, with a lake behind it.',
+      params: [{ id: 'a', label: 'Depth of the valley', min: 3, max: 7, step: 0.5, def: 5, unit: 'x100m' }, { id: 'b', label: 'How far the ice has melted back', min: 3, max: 14, step: 1, def: 8, unit: 'x100m' }],
+      stages: [{ label: 'Layers and a river', body: 'The flat stack forms, and a river cuts a narrow valley into it. Its sides make a V.' }, { label: 'Ice fills the valley', body: 'Snow piles up and turns to ice. The ice creeps downhill, only about a meter a day, and grinds the rock with the stones frozen into it.' }, { label: 'The ice melts back', body: 'The valley is now shaped like a U. A ridge of stones, a moraine, marks where the ice stopped. A lake fills the valley behind it.' }],
+      at: function (p, X, Z, q) {                              // [rock floor, top of the till, top of the lake mud, top of water or ice, 1 = ice]
+        var m = this.memo; if (m && m[0] === p && m[1] === X && m[2] === Z && m[3] === q) return m[4];
+        var f = clamp01(q * 2), g = clamp01(q * 2 - 1), d = Math.abs(X - 6.6 - 0.8 * Math.sin(Z * 0.28 + 0.4)), carve = smooth01(f * 1.25 - 0.2), a = p[0];
+        var deep = function (z) { return a * (1 - 0.26 * smooth01((z - 10) / 4)); }, C = deep(Z), hill = 0.22 + 0.12 * Math.sin(X * 0.9 + Z * 0.5);
+        var main = 0.6 * a * Math.max(0, 1 - d / 2.9) * (1 - carve) + C * Math.max(0, 1 - Math.pow(d / 4.3, 3)) * carve, side = 0;
+        if (X > 6.6) { var e = Math.abs(Z - 4.4 - 0.3 * Math.sin(X)); side = 0.26 * a * Math.max(0, 1 - e / 1.1) * (1 - carve) + 0.42 * a * Math.max(0, 1 - Math.pow(e / 1.7, 3)) * carve; }   // a side valley, left hanging high above the main one
+        var floor = Math.max(hill, main, side), till = floor, mud = floor, top = floor, ice = 0, front = g > 0 ? 14.6 - g * (p[1] + 0.6) : 17 * f - 2;
+        var valley = main > 0.3 * a && main >= side, ridge = valley ? 0.95 * Math.exp(-Math.pow((Z - 12.6) / 0.5, 2)) * (d < 0.35 ? 0.62 : 1) : 0;
+        if (g > 0 && main > 0.55 * a) till = floor - Math.min(1, g * 3) * (0.2 + (Z > front ? ridge : 0));
+        mud = top = till;
+        if (Z < front && p[1] < 14 + (1 - g)) {                // under the ice
+          var thick = Math.min(C - 0.4 - 0.03 * Z, (0.5 + 0.62 * Math.sqrt(front - Z)) * (1 + 6 * (1 - g))), high = g > 0 || f > 0.2 ? C - thick * Math.min(1, f * 1.6) : 99;
+          if (high < till) { top = high; ice = 1; }
+        }
+        if (!ice && g > 0 && Z < 12.7) {                       // the lake behind the moraine
+          var level = deep(12.6) - 0.2 - 0.59 + 0.03; if (Z > front - 0.01 && level < till) { mud = Math.max(level, till - 0.22 * g); top = level + (1 - g) * (till - level); if (mud < top) mud = top; }
+        } else if (!ice && g > 0.4 && valley && d < 0.3) top = till - 0.07;   // the river that leaves the lake
+        this.memo = [p, X, Z, q, [floor, till, mud, top, ice]]; return this.memo[4];
+      },
+      rock: function (p, X, Z, D, tol, q) {
+        if (D < 0) return 'air';
+        var c = this.at(p, X, Z, q);
+        if (D >= c[0]) return formationBedAt(D);
+        if (D >= c[1] || (tol && c[1] < c[0] && D >= c[0] - tol * 0.55)) return 'glacialTill';
+        if (D >= c[2]) { BED_AT = D; return 'lakeMud'; }
+        if (D >= c[3]) { BED_AT = D - c[3]; return c[4] ? 'glacierIce' : 'freshWater'; }
+        return formationBedAt(D);
+      },
+      land: function (p, X, Z, q) { return this.at(p, X, Z, q)[3]; }
+    },
+    delta: {
+      id: 'delta', icon: '🏞️', label: 'Growing land: river delta',
+      summary: 'A river carried sand and mud into a lake. There the water slowed down and dropped its load, so new land grew out into the lake.',
+      read: 'Look for three parts: flat gravel on top, sloping sand in the middle and flat mud at the bottom. The sloping layers were never tilted. They settled that way on the steep front of the delta.',
+      note: 'Real example: the old lake deltas of Lake Bonneville in Utah, USA. The deltas of the Nile and the Mississippi grow in the same way, but their slopes are much gentler.',
+      apart: 'The sand and mud of the delta stay together, because their beds reach into each other like fingers. The old layers under them were there first.',
+      evidence: 'Sloping layers lie between flat layers above and below them, and nothing is bent or broken.',
+      params: [{ id: 'a', label: 'How far the delta has grown', min: 2, max: 10, step: 0.5, def: 6.5, unit: 'x100m' }, { id: 'b', label: 'Steepness of the delta front', min: 15, max: 35, step: 5, def: 25, unit: 'deg' }],
+      stages: [{ label: 'Layers settle', body: 'The flat stack forms and turns to rock.' }, { label: 'A deep lake', body: 'A basin sinks in and fills with water. A river flows in from the west.' }, { label: 'The delta grows', body: 'Flood after flood, sand slides down the front of the delta. The finest mud drifts far out and sinks slowly to the bottom.' }],
+      level: 0.6,
+      floor: function (X, f) { return 0.36 + f * (0.1 + 5 * smooth01((X - 0.4) / 4.4)); },
+      front: function (p, Z, g) { var u = (Z - 7) / 7.3; return 1 + g * p[0] * Math.sqrt(Math.max(0, 1 - u * u)) * (1 + 0.07 * Math.sin(Z * 2.4 + 0.5)); },   // where the land ends
+      arm: function (p, X, Z, g) {                             // distance to the nearest arm of the river, which splits on the delta
+        if (X < 1.6) return Math.abs(Z - 7 - 0.25 * Math.sin(X * 2)); var o = X - 1.6, best = 9;
+        for (var i = -1; i <= 1; i++) best = Math.min(best, Math.abs(Z - 7.02 - i * (0.62 * o - 0.02 * o * o) - 0.22 * Math.sin(o * 1.5 + i)));
+        return best;
+      },
+      at: function (p, X, Z, q) {                              // [lake floor, top of the lake mud, top of the delta, front of the land, water in a river arm]
+        var m = this.memo; if (m && m[0] === p && m[1] === X && m[2] === Z && m[3] === q) return m[4];
+        var f = clamp01(q * 2), g = clamp01(q * 2 - 1), floor = this.floor(X, f), end = this.front(p, Z, g), tan = degTan(p[1]), toe = end + (floor - this.level) / tan;
+        var mud = g > 0 ? Math.min(floor, Math.max(floor - g * (0.16 + 0.6 * Math.exp(-Math.max(0, X - toe) / 2)), Math.min(floor, this.level + 0.1))) : floor;
+        var top = g > 0 ? Math.min(mud, X < end ? this.level - 0.24 : this.level - 0.24 * Math.max(0, 1 - (X - end) * 3) + (X - end) * tan) : mud;
+        this.memo = [p, X, Z, q, [floor, mud, top, end, g > 0.05 && X < end && this.arm(p, X, Z, g) < 0.2 ? 1 : 0]]; return this.memo[4];
+      },
+      rock: function (p, X, Z, D, tol, q) {
+        if (D < 0) return 'air';
+        var c = this.at(p, X, Z, q), wet = clamp01(q * 2) > 0.15;
+        if (D >= c[0]) return formationBedAt(D + 1.7);
+        if (D >= c[1]) { BED_AT = c[0] - D; return 'lakeMud'; }
+        if (D >= c[2]) {
+          if (c[4] && D < c[2] + Math.max(0.16, tol * 0.6)) return 'freshWater';
+          var tan = degTan(p[1]), was = Math.min(X - (D - this.level) / tan, c[3] - 0.3 / tan); BED_AT = D;
+          if (D < this.level + 0.14 && X < c[3] + 0.3) return 'conglomerate';
+          BED_AT = (X - (D - this.level) / tan) * Math.sin(p[1] * Math.PI / 180);
+          var step = was * tan / 0.95; return step - Math.floor(step) < 0.3 ? 'lakeMud' : 'deltaSand';   // mud settles on the slope between two big floods
+        }
+        return wet && D >= this.level ? 'freshWater' : 'air';
+      },
+      land: function (p, X, Z, q) { var c = this.at(p, X, Z, q); return clamp01(q * 2) > 0.15 ? Math.min(c[2], Math.max(this.level, 0)) + (c[4] ? 0.05 : 0) : c[2]; }
+    }
+  };
+  var FORMATION_IDS = Object.keys(FORMATIONS);
+  var FORMATION_GROUPS = [                                     // sorted by what made them
+    { id: 'forces', label: 'Pushed, pulled and broken', ids: ['folds', 'rift', 'thrust', 'slip'] },
+    { id: 'below', label: 'Risen from below', ids: ['intrusions', 'volcano', 'saltDome'] },
+    { id: 'above', label: 'Shaped from above: water, ice, time and space', ids: ['canyon', 'karst', 'glacier', 'delta', 'unconformity', 'crater'] },
+    { id: 'own', label: 'Your own idea', ids: ['custom'] }
+  ];
+  function formationDefaults(id) { return (FORMATIONS[id] || FORMATIONS.folds).params.map(function (q) { return q.def; }); }
+  // Saved or typed settings → a usable choice: known id, values inside their slider range, on a step.
+  function normalizeFormation(raw) {
+    if (raw && raw.id === 'custom') return { id: 'custom', p: normalizeEvents(raw.p) };
+    var id = raw && FORMATION_IDS.indexOf(raw.id) >= 0 ? raw.id : 'folds', p = raw && Array.isArray(raw.p) ? raw.p : [];
+    return { id: id, p: FORMATIONS[id].params.map(function (q, i) {
+      var v = typeof p[i] === 'number' && isFinite(p[i]) ? p[i] : q.def;
+      return Math.round((q.min + Math.round((Math.max(q.min, Math.min(q.max, v)) - q.min) / q.step) * q.step) * 100) / 100;
+    }) };
+  }
+  var FORMATION = normalizeFormation(null);                    // the formation the block shows now (set like SCENE)
+  function setFormation(raw) { FORMATION = normalizeFormation(raw); return FORMATION; }
+  function formationKeyFor(f) { return f.id + ':' + (f.id === 'custom' ? eventsKey(f.p) : f.p.join(':')); }
+  function formationBedOrder(f) {                             // layers from young to old; a rock that settled twice cannot tell the order
+    if (f.id !== 'custom') return FORMATION_BEDS.map(function (b) { return b[0]; }).concat('crystalline');
+    var keys = f.p.filter(function (v) { return v.e === 'layer'; }).map(function (v) { return v.r; });
+    return keys.filter(function (k, i) { return keys.indexOf(k) === i && keys.lastIndexOf(k) === i; }).reverse().concat('crystalline');
+  }
+  // Rock at a point of a formation. eroded = 1 also returns rock that erosion has already removed.
+  function formationKeyAtUnits(f, X, Z, D, tol, q, eroded) {
+    var F = FORMATIONS[f.id], time = q == null ? 1 : q;
+    if (!eroded && !F.own && D < F.land(f.p, X, Z, time)) return 'void';
+    var k = F.rock(f.p, X, Z, D, tol || 0, time);
+    return k === 'air' || k === 'cave' ? 'void' : k;
+  }
+  function formationKeyAt(x, y, z) { return formationKeyAtUnits(FORMATION, (x + 0.5) * WORLD.w / NX, (z + 0.5) * WORLD.d / NZ, (y + 0.5) * WORLD.h / NY, VOXEL); }
+  var formationPresent = { key: '', list: [] };
+  function formationPresentKeys() {                            // the rocks in this block, young to old, for this grid
+    var key = formationKeyFor(FORMATION) + '@' + NX + 'x' + NY;
+    if (formationPresent.key !== key) {
+      var seen = {};
+      for (var x = 0; x < NX; x++) for (var y = 0; y < NY; y++) for (var z = 0; z < NZ; z++) seen[formationKeyAt(x, y, z)] = 1;
+      formationPresent = { key: key, list: FORMATION_ROCK_ORDER.filter(function (k) { return seen[k]; }) };
+    }
+    return formationPresent.list;
+  }
+  function formationGeotherm(depthKm, key) {
+    var S = { rockSalt: 'solid (flows very slowly under pressure)', glacierIce: 'solid (flows very slowly under pressure)', freshWater: 'liquid', faultRock: 'solid (crushed)', dolerite: 'solid (magma that froze)' };
+    return { tempC: Math.round(15 + depthKm * 25), presMPa: Math.round(depthKm * (key === 'freshWater' ? 10 : 25)), state: S[key] || 'solid' };
+  }
+  // ── Make your own geology: a block of rock as the result of a list of events ─
+  // The land starts as flat basement (h = 0, up is positive, 1 unit = 100 m). Every event acts on all
+  // the rock that is already there. The rock at a point is found by undoing the events, newest first,
+  // so any order of events gives a block that hangs together. PURE.
+  var EVENT_PLACES = {                                         // where a new layer forms → the rock it becomes
+    mudstone:       { icon: '🏞️', label: 'River flood plain' },
+    duneSandstone:  { icon: '🏜️', label: 'Desert dunes' },
+    darkShale:      { icon: '🌊', label: 'Quiet, deep sea' },
+    reefLimestone:  { icon: '🐚', label: 'Warm, shallow sea' },
+    coalSeam:       { icon: '🌿', label: 'Swamp forest' },
+    riverSandstone: { icon: '🛶', label: 'Sandy river bed' },
+    conglomerate:   { icon: '⛰️', label: 'Foot of steep hills' },
+    rockSalt:       { icon: '🧂', label: 'Sea that dries up' },
+    basaltLava:     { icon: '🌋', label: 'Lava flow', duration: 'Fast: lava spreads out within days or years.' }
+  };
+  var EVENT_TYPES = {
+    layer:   { group: 'settle', icon: '➕', label: 'New layer', duration: 'Slow: 100 m of mud can take about a million years.', body: 'Sediment or lava spreads out in a flat sheet. It fills low ground first.', hint: 'A layer is younger than the layer below it (superposition).',
+      params: [{ id: 'a', label: 'Thickness', min: 0.5, max: 3, step: 0.5, def: 1.5, unit: 'x100m' }] },
+    tilt:    { group: 'move', icon: '📐', label: 'Tilt', duration: 'Very slow: a few millimeters a year, for millions of years.', body: 'The crust tips to one side. Mountains wear down while they rise.', hint: 'Layers start out flat. If they are tilted, the tilt came after them.', dirs: [90, 270, 0, 180], turn: { label: 'Down toward' },
+      params: [{ id: 'a', label: 'Steepness', min: 5, max: 60, step: 5, def: 25, unit: 'deg' }] },
+    fold:    { group: 'move', icon: '〰️', label: 'Fold', duration: 'Very slow: a few millimeters a year, for millions of years.', body: 'Slow squeezing bends the layers into arches and troughs.', hint: 'Layers start out flat. If they are bent, the squeeze came after them.', dirs: [90, 0], turn: { label: 'Squeezed along' },
+      params: [{ id: 'a', label: 'Height of the folds', min: 0.5, max: 3, step: 0.5, def: 1.5, unit: 'x100m' }, { id: 'b', label: 'Width of one fold', min: 6, max: 14, step: 1, def: 10, unit: 'x100m' }] },
+    normal:  { group: 'move', icon: '⬇️', label: 'Normal fault', duration: 'In jerks: a big earthquake moves the blocks a few meters.', body: 'Stretching cracks the crust. The block above the slanted fault slides down.', hint: 'A fault is younger than everything it breaks (cross-cutting).',
+      params: [{ id: 'a', label: 'How far the block moved', min: 0.5, max: 4, step: 0.5, def: 2, unit: 'x100m' }, { id: 'b', label: 'Place, from west to east', min: 3, max: 11, step: 1, def: 7, unit: 'x100m' }] },
+    reverse: { group: 'move', icon: '⬆️', label: 'Reverse fault', duration: 'In jerks: a big earthquake moves the blocks a few meters.', body: 'Pushing breaks the crust. The block above the slanted fault rides up.', hint: 'A fault is younger than everything it breaks (cross-cutting).',
+      params: [{ id: 'a', label: 'How far the block moved', min: 0.5, max: 4, step: 0.5, def: 2, unit: 'x100m' }, { id: 'b', label: 'Place, from west to east', min: 3, max: 11, step: 1, def: 6, unit: 'x100m' }] },
+    slip:    { group: 'move', icon: '↔️', label: 'Sideways fault', duration: 'In jerks: a big earthquake moves the blocks a few meters.', body: 'Two blocks slide past each other. Flat layers look the same afterwards, but tilted ones no longer line up on the map.', hint: 'A fault is younger than everything it breaks (cross-cutting).',
+      params: [{ id: 'a', label: 'How far the block moved', min: 1, max: 6, step: 0.5, def: 3, unit: 'x100m' }, { id: 'b', label: 'Place, from north to south', min: 3, max: 11, step: 1, def: 6, unit: 'x100m' }] },
+    dike:    { group: 'magma', icon: '🔥', label: 'Dike', duration: 'Fast: the crack fills within days. Cooling takes years.', body: 'Magma fills an upright crack and cools. It bakes the rock on both sides.', hint: 'A dike is younger than everything it cuts through (cross-cutting).',
+      params: [{ id: 'a', label: 'Width', min: 0.4, max: 2, step: 0.2, def: 0.8, unit: 'x100m' }, { id: 'b', label: 'Place, from west to east', min: 2, max: 12, step: 1, def: 9, unit: 'x100m' }] },
+    sill:    { group: 'magma', icon: '➖', label: 'Sill', duration: 'Fast at first, but a thick sheet cools for centuries.', body: 'Magma squeezes in between layers and cools. It bakes the rock above and below.', hint: 'Baked rock above AND below shows that the sill is younger than both.',
+      params: [{ id: 'a', label: 'Thickness', min: 0.4, max: 1.6, step: 0.2, def: 0.8, unit: 'x100m' }, { id: 'b', label: 'Depth', min: 1, max: 8, step: 0.5, def: 3, unit: 'x100m' }] },
+    pluton:  { group: 'magma', icon: '🎈', label: 'Magma chamber', duration: 'Slow: it cools for thousands of years, often much longer.', body: 'A huge blob of magma rises, stops underground and cools slowly into granite.', hint: 'The granite is younger than the rock it pushed into and baked.',
+      params: [{ id: 'a', label: 'Width', min: 1.5, max: 4, step: 0.5, def: 2.5, unit: 'x100m' }, { id: 'b', label: 'Depth of its roof', min: 1, max: 7, step: 0.5, def: 3, unit: 'x100m' }] },
+    erode:   { group: 'wear', icon: '🌧️', label: 'Wear flat', duration: 'Very slow: wearing away a few hundred meters can take millions of years.', body: 'Rain, wind and ice wear the land down to a plain. The removed rock is gone for good.', hint: 'A worn surface is younger than everything it cuts off, and older than what lies on it.',
+      params: [{ id: 'a', label: 'Rock removed below the lowest point', min: 0, max: 4, step: 0.5, def: 0.5, unit: 'x100m' }] },
+    valley:  { group: 'wear', icon: '🏞️', label: 'River valley', duration: 'Slow: the Grand Canyon took about 5 to 6 million years.', body: 'A river cuts down into the land and carries the rock away.', hint: 'A valley is younger than every layer in its walls.',
+      params: [{ id: 'a', label: 'Depth', min: 1, max: 6, step: 0.5, def: 3, unit: 'x100m' }, { id: 'b', label: 'Place, from west to east', min: 2, max: 12, step: 1, def: 7, unit: 'x100m' }] }
+  };
+  var EVENT_GROUPS = [{ id: 'settle', label: 'A layer settles' }, { id: 'move', label: 'The crust moves' }, { id: 'magma', label: 'Magma arrives' }, { id: 'wear', label: 'The land wears down' }];
+  var EVENT_MAX = 12;
+  function normalizeEvent(raw) {
+    var T = raw && Object.prototype.hasOwnProperty.call(EVENT_TYPES, raw.e) ? EVENT_TYPES[raw.e] : null; if (!T) return null;
+    var out = { e: raw.e };
+    if (raw.e === 'layer') out.r = Object.prototype.hasOwnProperty.call(EVENT_PLACES, raw.r) ? raw.r : 'mudstone';
+    T.params.forEach(function (q) {
+      var v = typeof raw[q.id] === 'number' && isFinite(raw[q.id]) ? raw[q.id] : q.def;
+      out[q.id] = Math.round((q.min + Math.round((Math.max(q.min, Math.min(q.max, v)) - q.min) / q.step) * q.step) * 100) / 100;
+    });
+    if (T.dirs) out.d = T.dirs.indexOf(raw.d) >= 0 ? raw.d : T.dirs[0];
+    return out;
+  }
+  function normalizeEvents(list) { return (Array.isArray(list) ? list : EVENT_STARTER).slice(0, EVENT_MAX).map(normalizeEvent).filter(Boolean); }
+  var EVENT_STARTER = [{ e: 'layer', r: 'riverSandstone', a: 2.5 }, { e: 'layer', r: 'reefLimestone', a: 2.5 }, { e: 'layer', r: 'darkShale', a: 2.5 }, { e: 'tilt', a: 25, d: 90 }, { e: 'erode', a: 0.5 }, { e: 'layer', r: 'duneSandstone', a: 1.5 }];
+  function eventsKey(list) { return list.map(function (v) { return [v.e, v.r, v.a, v.b, v.d].filter(function (x) { return x != null; }).join('_'); }).join('.'); }
+
+  function eventDip(kind) { return kind === 'normal' ? 60 : 30; }
+  function eventRiver(ev, X, Z) { return Math.abs(X - (ev.b + 1.2 * Math.sin(Z * 0.45))); }
+  // Rock at height h after the events 0..last (the last one only partly done when f < 1).
+  function eventRock(ev, lv, last, f, X, Z, h, tol) {
+    var over = null, near = false, pending = null, half = (tol || 0) * 0.5;
+    function seal(rock) { return over || (near && rock !== 'crystalline' ? 'bakedRock' : rock); }
+    for (var i = last; i >= 0; i--) {
+      var v = ev[i], L = lv[i], g = i === last ? f : 1, s, d, c;
+      if (v.e === 'layer') {
+        if (h > L.min + v.a * g) continue;                      // hills higher than the new layer poke through it
+        if (v.r === 'basaltLava' && !near && !over && h > L.min - 0.35 && h < L.max && eventRock(ev, lv, i - 1, 1, X, Z, h, tol) !== 'air' && eventRock(ev, lv, i - 1, 1, X, Z, h + Math.max(0.3, half), tol) === 'air') near = true;   // lava bakes only the ground beneath it
+        pending = seal(v.r); BED_AT = h - L.min;
+      } else if (v.e === 'tilt' || v.e === 'fold') {
+        if (h > L.cap + (1 - g) * 10) return pending || 'air';
+        d = v.d * Math.PI / 180; var sx = Math.sin(d), sz = -Math.cos(d); s = (X - 7) * sx + (Z - 7) * sz;
+        if (v.e === 'tilt') { c = v.a * g * Math.PI / 180; d = s * Math.cos(c) - h * Math.sin(c); h = s * Math.sin(c) + h * Math.cos(c); X += (d - s) * sx; Z += (d - s) * sz; }   // turned as one stiff block, so older dikes lean over too
+        else h -= g * v.a * Math.cos((s + 2.5) * 2 * Math.PI / v.b);
+      } else if (v.e === 'normal' || v.e === 'reverse') {
+        if (h > L.cap + (1 - g) * 10) return pending || 'air';
+        if (v.e === 'reverse' && h > L.max + 0.02 && h - L.max > (X - v.b) * 1.2) return pending || 'air';   // the overhanging edge breaks off into a steep front
+        c = degTan(eventDip(v.e)); s = X - (v.b + (L.max - h) / c);                    // > 0: on the block above the fault
+        if (g > 0.05 && !over && Math.abs(s) * c / Math.sqrt(1 + c * c) < Math.max(0.13, half)) over = 'faultRock';
+        if (s > 0) { d = (v.e === 'normal' ? 1 : -1) * v.a * g; X -= d / c; h += d; }
+      } else if (v.e === 'slip') {
+        if (g > 0.05 && !over && Math.abs(Z - v.b) < Math.max(0.13, half)) over = 'faultRock';
+        X += (Z < v.b ? -0.5 : 0.5) * v.a * g;
+      } else if (v.e === 'dike') {
+        s = h > L.max - 16 + g * 17 ? 9 : Math.abs(X - (v.b + (L.max - h) * 0.1)) - Math.max(v.a / 2, half);
+        if (s <= 0) over = over || 'dolerite'; else if (s < Math.max(0.3, half * 1.6)) near = true;
+      } else if (v.e === 'sill') {
+        s = Math.pow((X - 7) / 6, 2) + Math.pow((Z - 7) / 6, 2);
+        s = s >= g * g ? 9 : Math.abs(h - (L.min - v.b)) - Math.max(v.a / 2 * Math.sqrt(1 - s / (g * g)), half);
+        if (s <= 0) over = over || 'dolerite'; else if (s < Math.max(0.3, half * 1.6)) near = true;
+      } else if (v.e === 'pluton') {
+        var u = L.min - v.b - (1 - g) * 9 - h, r = Math.sqrt((X - 7) * (X - 7) + (Z - 7) * (Z - 7)), wide = function (deep) { return deep <= 0 ? -1 : v.a * Math.sqrt(Math.min(1, deep / 1.6)) * (1 + 0.05 * deep); };
+        if (r < Math.max(wide(u), u > half ? half : -1)) over = over || 'graniteBody'; else if (r < wide(u + 0.4) + 0.3) near = true;
+      } else if (v.e === 'erode') {
+        if (h > L.max + g * (L.min - v.a - L.max)) return pending || 'air';
+      } else if (v.e === 'valley') {
+        c = L.max + g * (L.min - v.a - L.max); s = eventRiver(v, X, Z);
+        if (h > c + Math.max(0, s - 0.45) * 1.15) return pending || 'air';
+        if (i === last && s < Math.max(0.45, half) && h > c - Math.max(0.35, half * 1.4)) over = over || 'freshWater';
+      }
+    }
+    return h < 0 ? seal('crystalline') : (pending || 'air');
+  }
+  // Height of the ground after those events. Most events change it in a simple way; only a turned or
+  // broken block has to be searched from the top down.
+  function eventSurface(ev, lv, last, f, X, Z) {
+    if (last < 0) return 0;
+    var v = ev[last], L = lv[last], c, d, s, lid = L.cap + (1 - f) * 10;
+    function before(x, z) { return eventSurface(ev, lv, last - 1, 1, x, z); }
+    if (v.e === 'layer') { c = L.min + v.a * f; return c >= L.max ? c : Math.max(c, before(X, Z)); }
+    if (v.e === 'erode') { c = L.max + f * (L.min - v.a - L.max); return c <= L.min ? c : Math.min(c, before(X, Z)); }
+    if (v.e === 'valley') return Math.min(before(X, Z), L.max + f * (L.min - v.a - L.max) + Math.max(0, eventRiver(v, X, Z) - 0.45) * 1.15);
+    if (v.e === 'slip') return before(X + (Z < v.b ? -0.5 : 0.5) * v.a * f, Z);
+    if (v.e === 'dike' || v.e === 'sill' || v.e === 'pluton') return before(X, Z);
+    if (v.e === 'fold' || v.e === 'tilt') { d = v.d * Math.PI / 180; var sx = Math.sin(d), sz = -Math.cos(d); s = (X - 7) * sx + (Z - 7) * sz; }
+    if (v.e === 'fold') return Math.min(lid, before(X, Z) + f * v.a * Math.cos((s + 2.5) * 2 * Math.PI / v.b));
+    var up;                                                    // tilts and faults: ask the rock itself, so the cost grows only with the number of events
+    if (v.e === 'tilt') { c = v.a * f * Math.PI / 180; up = (L.max - s * Math.sin(c)) / Math.cos(c); if (L.max - L.min < 0.02) return Math.min(lid, up); }   // a flat top stays a plane
+    else up = L.max + (v.e === 'reverse' ? v.a * f : 0);
+    function inside(h) { return eventRock(ev, lv, last, f, X, Z, h) !== 'air'; }
+    up = Math.min(lid, up + 0.01); if (inside(up)) return up;
+    var lo = up; for (var n = 0; n < 90 && !inside(lo); n++) lo -= 0.3;
+    for (var hi = lo + 0.3, b = 0; b < 9; b++) { var mid = (lo + hi) / 2; if (inside(mid)) lo = mid; else hi = mid; }
+    return lo;
+  }
+  function eventRange(ev, lv, last) {                          // lowest and highest ground inside the block
+    var lo = 1e9, hi = -1e9;
+    for (var x = 0; x <= 10; x++) for (var z = 0; z <= 10; z++) { var y = eventSurface(ev, lv, last, 1, x * 1.4, z * 1.4); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    return { min: Math.round(lo * 100) / 100, max: Math.round(hi * 100) / 100 };
+  }
+  var EVENT_RELIEF = 5;                                        // mountains wear down while they rise: never more than this above the lowest ground
+  function eventLevels(ev) {                                   // the ground before each event, and after the last one
+    var lv = [{ min: 0, max: 0, cap: 1e9 }];
+    for (var i = 0; i < ev.length; i++) {
+      var v = ev[i], L = lv[i], next = eventRange(ev, lv, i);
+      if (v.e === 'tilt' || v.e === 'fold' || v.e === 'normal' || v.e === 'reverse') { L.cap = next.min + EVENT_RELIEF; next.max = Math.min(next.max, L.cap); }
+      next.cap = 1e9; lv.push(next);
+    }
+    return lv;
+  }
+  var eventLevelCache = { keys: [], map: {} };
+  function eventLevelsFor(ev) {
+    var key = eventsKey(ev), hit = eventLevelCache.map[key]; if (hit) return hit;
+    if (eventLevelCache.keys.length > 60) delete eventLevelCache.map[eventLevelCache.keys.shift()];
+    eventLevelCache.keys.push(key); return (eventLevelCache.map[key] = eventLevels(ev));
+  }
+  var eventStackNow = { p: null, q: -1 };
+  function eventStack(p, q) {                                  // the list at time q (0 = bare basement, 1 = today)
+    if (eventStackNow.p === p && eventStackNow.q === q) return eventStackNow;
+    var lv = eventStackNow.p === p ? eventStackNow.lv : eventLevelsFor(p), n = p.length, at = clamp01(q) * n, last = Math.floor(at + 1e-6), f = at - last;
+    if (f < 0.001) { last--; f = 1; }
+    var L = lv[Math.max(0, last)], M = lv[last + 1];
+    var high = L.max + (M.max - L.max) * f, top = Math.max(high - 5.5, Math.min(lv[n].max + 0.1, high + 8));   // a tall pile scrolls past, so the ground stays in the picture
+    return (eventStackNow = { p: p, q: q, lv: lv, last: last, f: f, top: top });
+  }
+  FORMATIONS.custom = {
+    apart: 'This is the block you built. Match each piece with an event in your list: what bent it, cut it or filled the gap?',
+    id: 'custom', icon: '🛠️', label: 'Make your own', own: 1,   // own: rock() itself knows where the ground ends
+    summary: 'You are the planet now. Add one event after another and watch what it does to the rock.',
+    read: 'Undo the events in your head, newest first. What cuts, bends or covers other rock came later.',
+    note: 'Geologists do the same in reverse: they see the rock today and work out the events.',
+    evidence: 'Every block tells its own story, in the order you chose.', params: [], stages: [],
+    rock: function (p, X, Z, D, tol, q) { var S = eventStack(p, q); return eventRock(S.p, S.lv, S.last, S.f, X, Z, S.top - D, tol); },
+    land: function (p, X, Z, q) { var S = eventStack(p, q); return S.top - eventSurface(S.p, S.lv, S.last, S.f, X, Z); }
+  };
+  function eventTitle(v) { return v.e === 'layer' ? FORMATION_ROCKS[v.r].name : EVENT_TYPES[v.e].label; }
+  function eventIcon(v) { return v.e === 'layer' ? EVENT_PLACES[v.r].icon : EVENT_TYPES[v.e].icon; }
+  // The time line of a formation: its own three stages, or one stage per event.
+  var EVENT_START = [{ label: 'Bare ground', body: 'Old granite, worn flat. Nothing has happened to it yet.' }];
+  function formationStages(f) {
+    if (f.id !== 'custom') return FORMATIONS[f.id].stages;
+    if (!f.p.length) return EVENT_START;
+    return f.p.map(function (v) { return { label: eventTitle(v), body: v.e === 'layer' ? EVENT_PLACES[v.r].label + ': ' + FORMATION_ROCKS[v.r].formation : EVENT_TYPES[v.e].body }; });
+  }
+  function formationStageAt(f, q) {
+    if (f.id === 'custom') return Math.max(0, Math.min(f.p.length - 1, Math.ceil(q * f.p.length - 1e-6) - 1));
+    return q < 0.02 ? 0 : (q <= (f.id === 'unconformity' ? 0.7 : 0.5) ? 1 : 2);
+  }
+  function formationStageTime(f, stage) { return f.id === 'custom' ? Math.round((stage + 1) / f.p.length * 1000) / 1000 : (stage === 0 ? 0 : (stage === 2 ? 1 : (f.id === 'unconformity' ? 0.7 : 0.5))); }
+
+  // ── Recipe puzzles: rebuild a target block ──
+  function layerE(r, a) { return { e: 'layer', r: r, a: a }; }
+  var RECIPES = [
+    { id: 'cake', title: 'Layer cake', hint: 'Three layers and nothing else. Start with the lowest one.', p: [layerE('riverSandstone', 2), layerE('coalSeam', 1), layerE('reefLimestone', 2)] },
+    { id: 'books', title: 'Leaning books', hint: 'First the layers, then the tilt. At the end the land is worn flat.', p: [layerE('riverSandstone', 2.5), layerE('darkShale', 2.5), layerE('reefLimestone', 3), { e: 'tilt', a: 25, d: 90 }, { e: 'erode', a: 0.5 }] },
+    { id: 'hutton', title: 'Hutton’s proof', hint: 'Tilted rock, a worn surface, then a new flat layer: an unconformity.', p: [layerE('darkShale', 3), layerE('riverSandstone', 3), { e: 'tilt', a: 30, d: 270 }, { e: 'erode', a: 0 }, layerE('mudstone', 2)] },
+    { id: 'step', title: 'The broken step', hint: 'Stretching drops one side. Wear it flat, and the same layer sits at two heights.', p: [layerE('riverSandstone', 2), layerE('coalSeam', 1), layerE('duneSandstone', 2), { e: 'normal', a: 2, b: 6 }, { e: 'erode', a: 0 }] },
+    { id: 'wave', title: 'Frozen wave', hint: 'Squeeze the layers, then cut off the tops of the arches.', p: [layerE('riverSandstone', 2), layerE('coalSeam', 1), layerE('reefLimestone', 1.5), { e: 'fold', a: 1.5, b: 10, d: 90 }, { e: 'erode', a: 0 }] },
+    { id: 'cutoff', title: 'The fire that was cut off', hint: 'Does the dike reach the top layer? If not, it is older than that layer.', p: [layerE('riverSandstone', 2), layerE('darkShale', 2), { e: 'dike', a: 1.2, b: 8 }, { e: 'erode', a: 0.5 }, layerE('reefLimestone', 2)] },
+    { id: 'which', title: 'Fault or dike first?', hint: 'If the fault breaks the dike in two, the dike was there first.', p: [layerE('riverSandstone', 3), layerE('reefLimestone', 3), { e: 'dike', a: 1, b: 7 }, { e: 'normal', a: 2, b: 5 }, { e: 'erode', a: 0 }] },
+    { id: 'grand', title: 'A billion-year story', hint: 'Work from the bottom up: old layers, a fold, a worn surface, new layers, and magma at the end.', p: [layerE('riverSandstone', 1.5), layerE('darkShale', 1.5), layerE('coalSeam', 1), { e: 'fold', a: 1.5, b: 8, d: 90 }, { e: 'erode', a: 0 }, layerE('conglomerate', 0.5), layerE('reefLimestone', 2), { e: 'dike', a: 0.8, b: 10 }] }
+  ];
+  function eventSolved(mine, goal) {                           // close enough, and no rock of the goal is missing or half finished
+    var a = {}, b = {}; eventSample(mine).forEach(function (k) { a[k] = (a[k] || 0) + 1; }); eventSample(goal).forEach(function (k) { b[k] = (b[k] || 0) + 1; });
+    return eventMatch(mine, goal) >= 92 && Object.keys(b).every(function (k) { return b[k] < 8 || (a[k] || 0) >= b[k] * 0.55; });
+  }
+  // ── Real places, simplified to one block. at = about how many million years ago each event happened ──
+  var REAL_PLACES = [
+    { id: 'canyon', icon: '🏜️', title: 'Grand Canyon', position: 'Arizona, USA', body: 'The river cut down through half a billion years of flat layers. Below them it found older, tilted layers and rock almost two billion years old.', cue: 'Look for the worn surface between the tilted and the flat layers. More than 200 million years are missing there. Geologists call it the Great Unconformity.', at: [1200, 740, 600, 510, 340, 280, 6],
+      p: [layerE('riverSandstone', 3), { e: 'tilt', a: 15, d: 90 }, { e: 'erode', a: 0 }, layerE('darkShale', 1.5), layerE('reefLimestone', 1.5), layerE('duneSandstone', 1), { e: 'valley', a: 4.5, b: 7 }] },
+    { id: 'siccar', icon: '🌊', title: 'Siccar Point', position: 'Scotland', body: 'In 1788 James Hutton came here by boat. Steep old layers stand under gently lying red sandstone. He understood that Earth must be far older than people thought.', cue: 'The steep layers had to form, harden, tilt and wear down before the first red sand arrived.', at: [440, 435, 420, 390, 370],
+      p: [layerE('darkShale', 3), layerE('riverSandstone', 3), { e: 'tilt', a: 60, d: 270 }, { e: 'erode', a: 0 }, layerE('mudstone', 2)] },
+    { id: 'table', icon: '⛰️', title: 'Table Mountain', position: 'Cape Town, South Africa', body: 'Granite rose into folded shale. Both were worn flat, and rivers and shallow seas spread sand across them. That sandstone is the flat top of the mountain today.', cue: 'The granite never cuts the sandstone. So the sandstone is younger than the granite.', at: [560, 545, 540, 510, 480, 100],
+      p: [layerE('darkShale', 3), { e: 'fold', a: 1.5, b: 8, d: 90 }, { e: 'pluton', a: 3, b: 2 }, { e: 'erode', a: 1.5 }, layerE('riverSandstone', 3), { e: 'erode', a: 0.5 }] },
+    { id: 'jura', icon: '🦕', title: 'Jura Mountains', position: 'France and Switzerland', body: 'These mountains gave the Jurassic its name. Their limestone formed in a warm, shallow sea. Later the push that built the Alps slid the layers over soft salt and folded them.', cue: 'The arches became ridges and the troughs became valleys. Follow the pale limestone.', at: [230, 175, 155, 8, 3],
+      p: [layerE('rockSalt', 1), layerE('darkShale', 1.5), layerE('reefLimestone', 2.5), { e: 'fold', a: 1.5, b: 9, d: 90 }, { e: 'erode', a: 0 }] },
+    { id: 'palisades', icon: '🧱', title: 'The Palisades', position: 'New Jersey and New York, USA', body: 'Magma squeezed between layers of sandstone and shale and hardened into a thick sheet, a sill. Today its edge is a long cliff above the Hudson River.', cue: 'The rock is baked above AND below the sheet. A lava flow bakes only the rock below it.', at: [225, 218, 201, 195, 100],
+      p: [layerE('riverSandstone', 3), layerE('darkShale', 3), { e: 'sill', a: 1.2, b: 3 }, { e: 'tilt', a: 15, d: 270 }, { e: 'erode', a: 0.5 }] },
+    { id: 'rift', icon: '🌍', title: 'East African Rift', position: 'Kenya', body: 'Africa is slowly being pulled apart here. Lava flooded the land, the crust broke, and long blocks sank. Rivers wash gravel into the low ground. It moves a few millimeters every year.', cue: 'The same lava lies at different heights on each side of a fault.', at: [14, 7, 3, 1],
+      p: [layerE('basaltLava', 3), { e: 'normal', a: 2.5, b: 4 }, { e: 'normal', a: 2, b: 8 }, layerE('conglomerate', 1)] },
+    { id: 'chief', icon: '🏔️', title: 'Chief Mountain', position: 'Montana, USA', body: 'A huge slab of rock was pushed about 80 km sideways, up and over much younger shale. The mountain is a leftover piece of that slab.', cue: 'Rock almost 1.5 billion years old lies on top of shale that is only about 80 million years old. The usual order is upside down, and a flat fault explains why.', at: [1450, 80, 65, 30],
+      p: [layerE('riverSandstone', 3), layerE('darkShale', 2), { e: 'reverse', a: 3, b: 5 }, { e: 'erode', a: 0 }] },
+    { id: 'yosemite', icon: '🧗', title: 'Yosemite Valley', position: 'California, USA', body: 'Deep under old mountains, magma cooled slowly into granite. Kilometers of rock above it wore away. Then rivers and glaciers carved a deep valley into the granite.', cue: 'Granite at the surface tells you that a lot of rock is gone. It can only form deep below.', at: [200, 180, 90, 50, 2],
+      p: [layerE('darkShale', 3), layerE('riverSandstone', 2), { e: 'pluton', a: 4, b: 1 }, { e: 'erode', a: 2 }, { e: 'valley', a: 4, b: 7 }] }
+  ];
+  function earthClock(at) {                                    // 4,540 million years as one day: when does the bell ring?
+    var left = Math.min(86400, Math.round(at / 4540 * 86400)), s = 86400 - left, two = function (n) { return (n < 10 ? '0' : '') + n; };
+    return two(Math.floor(s / 3600)) + ':' + two(Math.floor(s / 60) % 60) + (left < 300 ? ':' + two(s % 60) : '');
+  }
+  function eventSample(p) {                                    // the west–east and south–north sections as one list of rocks
+    var S = eventStack(p, 1), out = [];
+    for (var side = 0; side < 2; side++) for (var i = 0; i < 42; i++) for (var j = 0; j < 36; j++) { var a = (i + 0.5) / 3; out.push(eventRock(S.p, S.lv, S.last, S.f, side ? 6.99 : a, side ? a : 6.99, S.top - (j + 0.5) / 3, 0)); }
+    return out;
+  }
+  function eventMatch(a, b) {                                  // how much of two blocks is the same, 0..100
+    var A = eventSample(a), B = eventSample(b), same = 0, all = 0;
+    A.forEach(function (k, i) { if (k === 'air' && B[i] === 'air') return; all++; if (k === B[i]) same++; });
+    return all ? Math.round(100 * same / all) : 100;
+  }
+
+  // ── Unravel the history: a block nobody has seen before, its events to be put in order ──
+  var UNRAVEL_PLANS = [                                        // L = new layer; easy plans first
+    ['L', 'L', 'L', 'L', 'valley'], ['L', 'L', 'L', 'tilt', 'erode', 'L'], ['L', 'L', 'normal', 'erode', 'L'], ['L', 'L', 'dike', 'erode', 'L'],
+    ['L', 'L', 'fold', 'erode', 'L', 'dike'], ['L', 'L', 'L', 'tilt', 'erode', 'L', 'normal'], ['L', 'L', 'L', 'dike', 'normal', 'erode', 'L'], ['L', 'L', 'L', 'normal', 'dike', 'erode', 'L'],
+    ['L', 'L', 'L', 'tilt', 'dike', 'erode', 'L'], ['L', 'L', 'L', 'fold', 'erode', 'L', 'valley'], ['L', 'L', 'L', 'pluton', 'erode', 'L', 'normal'], ['L', 'L', 'reverse', 'erode', 'L', 'L', 'dike']
+  ];
+  function unravelCase(seed) {
+    var n = Math.max(1, Math.floor(Number(seed) || 1)), roll = function (k) { return digNoise(n * 5 + 11, k * 17 + 3, n * 3 + k); };
+    var plan = UNRAVEL_PLANS[(n - 1) % UNRAVEL_PLANS.length], rocks = ['riverSandstone', 'darkShale', 'reefLimestone', 'coalSeam', 'duneSandstone', 'mudstone', 'conglomerate'];
+    for (var i = rocks.length - 1; i > 0; i--) { var j = Math.floor(roll(i) * (i + 1)), hold = rocks[i]; rocks[i] = rocks[j]; rocks[j] = hold; }
+    var early = plan.indexOf('erode'), steep = plan.indexOf('tilt') >= 0;
+    var p = plan.map(function (e, k) {
+      if (e === 'L') return { e: 'layer', r: rocks.shift(), a: k < early ? (steep ? 2.5 : 1.5) + 0.5 * Math.floor(roll(k + 20) * 2) + (plan[k + 1] === 'pluton' ? 1 : 0) : 1.5 };
+      if (e === 'tilt') return { e: e, a: 20 + 5 * Math.floor(roll(31) * 2), d: roll(32) > 0.5 ? 90 : 270 };
+      if (e === 'fold') return { e: e, a: 1.5, b: 8 + Math.floor(roll(33) * 4), d: 90 };
+      if (e === 'normal' || e === 'reverse') return { e: e, a: e === 'normal' ? 1.5 : 2, b: plan.indexOf('dike') >= 0 ? 5 : 5 + Math.floor(roll(34) * 3) };
+      if (e === 'dike') return { e: e, a: 1, b: 8 + Math.floor(roll(35) * 2) };
+      if (e === 'pluton') return { e: e, a: 2.5, b: 1.5 };
+      return e === 'erode' ? { e: e, a: plan.indexOf('pluton') >= 0 ? 2 : 0.5 } : { e: e, a: 2.5, b: 4 + Math.floor(roll(36) * 7) };
+    });
+    var order = p.map(function (_, k) { return k; });
+    for (var m = order.length - 1; m > 0; m--) { var w = Math.floor(roll(50 + m) * (m + 1)), h2 = order[m]; order[m] = order[w]; order[w] = h2; }
+    return { seed: n, p: normalizeEvents(p), shown: order };
+  }
+  // ── Guided tours: four stops through every formation at its starting settings ──
+  // az, off, at = section line and marker; D = depth of the ring; rock = what the ring sits on (a test checks it);
+  // q = moment in time (1 = today); spot = rock to highlight. The last stop asks before it tells.
+  var FORMATION_TOURS = {
+    folds: [
+      { az: 90, at: 0.31, D: 1.7, rock: 'reefLimestone', title: 'The arch', body: 'Here the layers bulge upward. Geologists call this an anticline. Its top has worn away, so old reef limestone shows at the surface.' },
+      { az: 90, at: 0.65, D: 0.9, rock: 'mudstone', title: 'The trough', body: 'Here the same layers sag. This is a syncline. The youngest rock, red mudstone, has survived in its middle.' },
+      { az: 90, at: 0.31, D: -3.2, q: 0.5, rock: 'mudstone', title: 'Before the rain came', body: 'Turn back time. The layers once ran over the arch without a gap. They were squeezed so slowly, deep underground, that they bent instead of breaking.' },
+      { az: 0, at: 0.5, D: 3.5, rock: 'reefLimestone', title: 'Your turn', prompt: 'Now the line runs from south to north. Where have the folds gone?', outcome: 'They are still there. This section runs along the arches instead of across them, so every layer stays at the same depth.' }
+    ],
+    rift: [
+      { az: 90, at: 0.47, D: 2, rock: 'duneSandstone', title: 'The high block', body: 'This block stayed up while its neighbors slid down. It stands between them like a wall. Geologists call it a horst.' },
+      { az: 90, at: 0.2, D: 3.85, rock: 'faultRock', title: 'The break', body: 'This slanted stripe is a fault. Two blocks scraped past each other here and crushed the rock between them.' },
+      { az: 90, at: 0.1, D: 1.8, rock: 'conglomerate', title: 'The filled valley', body: 'The block west of the fault sank and left a valley, a graben. Gravel from the high block washed in and filled it.' },
+      { az: 90, at: 0.01, D: 7.8, spot: 'reefLimestone', rock: 'reefLimestone', title: 'Your turn', prompt: 'Compare the top of the reef limestone in the high block and at the left edge. How far did the left block drop?', outcome: 'About 300 m, from 430 m down to 730 m. No single earthquake did that. Hundreds of small jerks added up.' }
+    ],
+    thrust: [
+      { az: 90, at: 0.1, D: 3.6, rock: 'duneSandstone', title: 'The normal order', body: 'Nothing is disturbed here. The youngest layer lies on top, and every deeper layer is older.' },
+      { az: 90, at: 0.7, D: 5.1, rock: 'faultRock', title: 'The gentle break', body: 'Strong pushing broke the crust along this slope. Bit by bit, the slab above it was shoved up and to the left.' },
+      { az: 90, at: 0.7, D: 4.3, spot: 'reefLimestone', rock: 'reefLimestone', title: 'The same rock twice', body: 'Drill here and you meet reef limestone, then crushed rock, then shale, and then the same reef limestone again.' },
+      { az: 90, at: 0.5, D: 2.8, rock: 'darkShale', title: 'Your turn', prompt: 'Above the break lies dark shale. Right below it lies dune sandstone. Which of the two is older, and why is that strange?', outcome: 'The shale is older, yet it lies on top. In layers that nobody disturbed, the younger rock is always above. Only the push explains this.' }
+    ],
+    slip: [
+      { az: 90, at: 0.5, D: 2.4, rock: 'reefLimestone', title: 'Tilted layers', body: 'The layers slope down toward the east. The land above was worn flat, so each layer meets the surface as a stripe.' },
+      { az: 0, at: 0.3, D: 1.6, q: 0.5, rock: 'reefLimestone', title: 'Before the break', body: 'Turn back time and look at the map. Every stripe ran straight from north to south, and a stream crossed the land.' },
+      { az: 0, at: 0.607, D: 3, rock: 'faultRock', title: 'The fault', body: 'A steep crack cuts through everything. The land north of it slid east, and the land south of it slid west. On the map, the stripes no longer match.' },
+      { az: 0, at: 0.8, D: 2.1, spot: 'coalSeam', rock: 'coalSeam', title: 'Your turn', prompt: 'In this section, the coal lies higher in the north than in the south. Did the northern block move up?', outcome: 'No, it only slid sideways. Because the layers are tilted, the slide brought a higher part of the coal next to a lower one. Always check the map as well.' }
+    ],
+    unconformity: [
+      { az: 90, at: 0.3, D: 5.3, rock: 'coalSeam', title: 'Old, tilted layers', body: 'These layers settled flat and turned to rock. Then the crust tipped, and now they all slope down toward the west.' },
+      { az: 90, at: 0.5, D: 3.6, rock: 'conglomerate', title: 'The old land surface', body: 'Rain and rivers wore the tilted layers down to a plain. This gravel lay on it. It holds pebbles of the older rock.' },
+      { az: 90, at: 0.5, D: 2.2, rock: 'duneSandstone', title: 'Young, flat layers', body: 'Much later, sand and mud covered the gravel. These layers are still flat, so nothing has tilted the ground since then.' },
+      { az: 90, at: 0.8, D: 3.55, rock: 'conglomerate', title: 'Your turn', prompt: 'Here the gravel lies right on the ancient basement. Where are the coal and the limestone that lie between them farther west?', outcome: 'They once reached this far, but rivers carried them away grain by grain. A surface that hides lost time like this is called an unconformity.' }
+    ],
+    intrusions: [
+      { az: 90, at: 0.6, D: 2, rock: 'dolerite', title: 'The dike', body: 'Magma pushed up through a crack and cooled there. A sheet that cuts across the layers is called a dike.' },
+      { az: 90, at: 0.35, D: 4, rock: 'dolerite', title: 'The sill', body: 'Here the magma found a weak place between two layers and spread sideways. A sheet that runs along the layers is called a sill.' },
+      { az: 90, at: 0.35, D: 4.65, rock: 'bakedRock', title: 'Baked edges', body: 'The magma was hotter than 1,000 °C. It baked the rock that it touched, both above and below.' },
+      { az: 90, at: 0.25, D: 4, rock: 'dolerite', title: 'Your turn', prompt: 'Could this dark sheet be an old lava flow that was buried later?', outcome: 'No. The rock above it is baked too, so it was already there when the magma came. Lava can bake only the ground it flows over.' }
+    ],
+    saltDome: [
+      { az: 90, at: 0.1, D: 9.8, rock: 'rockSalt', title: 'Where the salt began', body: 'A sea dried up and left a thick layer of salt. Later, sand and mud buried it under hundreds of meters of rock.' },
+      { az: 90, at: 0.5, D: 4.2, rock: 'rockSalt', title: 'Salt on the move', body: 'Deep down, salt is lighter than the rock around it. Under pressure it flows like very stiff honey, so a blob of it slowly rose.' },
+      { az: 90, at: 0.3, D: 3.9, rock: 'reefLimestone', title: 'Lifted layers', body: 'The rising salt bent the layers up on every side. On the map they form rings, with the oldest rock in the middle.' },
+      { az: 90, at: 0.34, D: 5.6, spot: 'riverSandstone', rock: 'riverSandstone', title: 'Your turn', prompt: 'Oil and gas are light and move up through the gaps in sandstone. Where would they get stuck here?', outcome: 'At the highest point of the river sandstone, right against the salt. Salt has no gaps, so nothing gets through. That is why people drill beside salt domes.' }
+    ],
+    karst: [
+      { az: 90, at: 0.8, D: 3, rock: 'reefLimestone', title: 'One thick limestone', body: 'Shells and corals built this rock. Rain takes up a little acid from the air and the soil, and that slowly dissolves limestone.' },
+      { az: 90, at: 0.42, D: 3.9, rock: 'void', title: 'The big passage', body: 'Below this level, water fills every crack. Right at the top of the water the most rock dissolved, so a long cave opened up.' },
+      { az: 90, at: 0.3, D: 2, rock: 'void', title: 'The older cave', body: 'This cave formed when the water stood higher. Then the water level sank, and the cave fell dry.' },
+      { az: 90, off: 2, at: 0.68, D: 1.6, rock: 'void', title: 'Your turn', prompt: 'A funnel leads from the surface down to the cave. How did it get there?', outcome: 'Water ran down a crack and slowly widened it. In the end the roof fell in. Such a hole is called a sinkhole, and it can open quite suddenly.' }
+    ],
+    canyon: [
+      { az: 90, at: 0.5, D: 6.65, rock: 'freshWater', title: 'The river', body: 'The land rose slowly, and the river kept cutting down like a saw. It carried the loose rock away as sand and mud.' },
+      { az: 90, at: 0.36, D: 4.4, rock: 'darkShale', title: 'A gentle slope', body: 'Shale is soft. Rain wears it down quickly, so it leaves a gentle slope.' },
+      { az: 90, at: 0.27, D: 2.6, rock: 'duneSandstone', title: 'A steep cliff', body: 'Sandstone is hard. When the soft shale below it crumbles away, big blocks break off and leave a cliff.' },
+      { az: 90, at: 0.8, D: 2.6, spot: 'duneSandstone', rock: 'duneSandstone', title: 'Your turn', prompt: 'The sandstone lies at the same height in both walls. What does that tell you?', outcome: 'It was once a single layer. The river cut through it and carried the middle away.' }
+    ],
+    volcano: [
+      { az: 90, at: 0.5, D: 6, rock: 'dolerite', title: 'The pipe', body: 'Magma rose here from deep below. When the volcano fell silent, the magma in the pipe turned to stone.' },
+      { az: 90, at: 0.35, D: 3.6, rock: 'volcanicAsh', title: 'Ash and lava', body: 'Every eruption added a layer. Ash fell all around the opening. Lava flowed down the side in streams.' },
+      { az: 90, at: 0.2, D: 6.6, rock: 'darkShale', title: 'The old ground', body: 'These flat layers are much older. The volcano simply piled up on top of them and baked only the rock right beside the pipe.' },
+      { az: 90, at: 0.7, D: 4.25, spot: 'volcanicAsh', rock: 'volcanicAsh', title: 'Your turn', prompt: 'The ash layers slope at about 30°. Were they once flat, like the layers below them?', outcome: 'No, they settled on this slope. Falling ash rolls downhill until the slope is about 30° steep, and there it stays. Pour out a heap of dry sand, and you get nearly the same angle.' }
+    ],
+    crater: [
+      { az: 90, at: 0.5, D: 3.4, rock: 'impactBreccia', title: 'Broken rock', body: 'Pieces of every layer lie here in a jumble, from dust to blocks as big as a house. Nothing but an impact fills a round bowl like this.' },
+      { az: 90, at: 0.11, D: 0.5, rock: 'duneSandstone', title: 'Upside down', body: 'The blast folded the edge over like the page of a book. The pale sandstone now lies on top of the red mudstone, although it is older.' },
+      { az: 90, at: 0.5, D: 7, rock: 'coalSeam', title: 'Calm below', body: 'Deep down, the layers are flat and whole. No pipe of magma comes up from below, so this was not a volcano.' },
+      { az: 90, at: 0.5, D: 2.2, spot: 'lakeMud', rock: 'lakeMud', title: 'Your turn', prompt: 'Flat mud lies on top of the broken rock. Did it form before the impact or after it?', outcome: 'After it. The impact would have torn the mud to pieces. The crater was already there, water collected in it, and fine mud sank to the bottom.' }
+    ],
+    glacier: [
+      { az: 90, at: 0.48, D: 4, rock: 'freshWater', title: 'A valley shaped like a U', body: 'Steep walls and a wide floor: this is the mark of ice. A river alone would have left a narrow V.' },
+      { az: 0, at: 0.85, D: 3.6, rock: 'glacierIce', title: 'The ice that is left', body: 'Now the line runs along the valley. The glacier once filled it almost to the top. It creeps downhill even while its front melts back.' },
+      { az: 0, at: 0.1, D: 3.3, rock: 'glacialTill', title: 'The moraine', body: 'Here the front of the ice stood still for a long time. Like a conveyor belt it kept bringing stones, sand and clay, and they piled up into a ridge.' },
+      { az: 90, off: -2.6, at: 0.8, D: 2.3, spot: 'glacierIce', rock: 'duneSandstone', title: 'Your turn', prompt: 'Look at the map. A side valley from the east ends high above the main valley. How did that happen?', outcome: 'The small glacier in the side valley was thinner, so it could not cut as deep. When the ice was gone, its valley was left hanging. Streams now drop from such valleys as waterfalls.' }
+    ],
+    delta: [
+      { az: 90, at: 0.35, D: 2.3, rock: 'deltaSand', title: 'Sloping sand', body: 'Each stripe is an old front of the delta. In a flood, sand slid down it and stopped at the bottom of the slope.' },
+      { az: 90, at: 0.3, D: 0.55, rock: 'conglomerate', title: 'Flat gravel on top', body: 'The river ran across the new land and dropped its heaviest load, the gravel, along the way.' },
+      { az: 90, at: 0.9, D: 5.3, rock: 'lakeMud', title: 'Mud at the bottom', body: 'The finest grains sank last and farthest out. The delta later grew over this mud, so the mud below it is older than the sand.' },
+      { az: 0, at: 0.5, D: 3, spot: 'deltaSand', rock: 'deltaSand', title: 'Your turn', prompt: 'Now the line runs from south to north, and the sand layers look flat. Why?', outcome: 'This section runs along the front of the delta, across its slope. Turn the line to west–east, and the slope appears again. One section alone can fool you.' }
+    ]
+  };
+
+  // The other worlds. Science notes: mantle and plume are solid rock; water from the slab makes the arc magma.
+  var WORLD_TOURS = {
+    crust: [
+      { az: 90, at: 0.1, D: 4, rock: 'shale', title: 'Stacked layers', body: 'Far from the magma, the layers lie in order: the oldest at the bottom, the youngest on top. The limestone was here long before the sandstone.' },
+      { az: 90, at: 0.5, D: 4.5, rock: 'intrusion', title: 'The granite', body: 'A huge blob of magma pushed up into the layers. It cooled slowly, so its crystals grew big enough to see.' },
+      { az: 90, at: 0.35, D: 4, rock: 'hornfels', title: 'Baked by the heat', body: 'Close to the granite, the heat turned shale into hornfels and limestone into marble. This rock never melted.' },
+      { az: 90, at: 0.41, D: 3.6, rock: 'intrusion', title: 'Your turn', prompt: 'Which came first, the shale or the granite? How can you tell from the picture?', outcome: 'The shale. The granite cuts through it and baked it. Only rock that is already there can be cut or baked.' }
+    ],
+    deepEarth: [
+      { az: 90, at: 0.5, D: 0.5, rock: 'crust', title: 'The thin shell', body: 'We live on the crust. If Earth were an apple, the crust would be as thin as its skin. Here it is drawn much thicker so that you can see it.' },
+      { az: 90, at: 0.5, D: 2.1, rock: 'lowerMantle', title: 'Rock that creeps', body: 'The mantle is solid rock, not lava. It is so hot that it creeps a few centimeters every year.' },
+      { az: 90, at: 0.4, D: 3.8, rock: 'outerCore', title: 'Liquid metal', body: 'The outer core is liquid iron and nickel. Its swirling makes the magnetic field that shields us from the solar wind.' },
+      { az: 90, at: 0.5, D: 6, rock: 'innerCore', title: 'Your turn', prompt: 'The inner core is even hotter than the liquid metal around it. Why is it solid?', outcome: 'Because of the enormous pressure. The weight of the whole planet squeezes the iron so hard that it cannot melt.' }
+    ],
+    subduction: [
+      { az: 90, at: 0.2, D: 2.2, rock: 'oceanCrust', title: 'The plate that sinks', body: 'This ocean plate is old, cold and heavy. It moves toward the continent about as fast as your fingernails grow.' },
+      { az: 90, at: 0.7, D: 7.5, rock: 'slab', title: 'On its way down', body: 'The plate bends at the trench and sinks into the mantle. It carries water with it, locked inside its minerals.' },
+      { az: 90, at: 0.66, D: 5.2, rock: 'wedge', title: 'Where magma forms', body: 'Deep down, the water escapes into the hot rock above the plate. Wet rock melts more easily, so magma forms here.' },
+      { az: 90, at: 0.6, D: 0.5, rock: 'arcVolcano', title: 'Your turn', prompt: 'The volcano stands far away from the trench. Why not right beside it?', outcome: 'The plate has to sink about 100 km before its water escapes. Magma rises from there, so the volcanoes stand inland, in a line.' }
+    ],
+    hotspot: [
+      { az: 90, at: 0.7, D: 5.9, rock: 'plume', title: 'The hot spot', body: 'A column of extra-hot, solid rock rises from deep below. Near the top a small part of it melts, and the magma breaks through the plate.' },
+      { az: 90, at: 0.7, D: 1.2, rock: 'activeVolcano', title: 'The active island', body: 'Runny lava flows far before it hardens. Flow by flow, it built this broad, gentle volcano.' },
+      { az: 90, at: 0.45, D: 1.5, rock: 'oldIsland', title: 'The old island', body: 'This volcano once stood above the hot spot. Then the moving plate carried it away from its magma. Now rain and waves wear it down.' },
+      { az: 90, at: 0.25, D: 1.9, rock: 'seamount', title: 'Your turn', prompt: 'Which volcano is the oldest: the active island, the old island or this one under water? How do you know?', outcome: 'This one. It is the farthest from the hot spot, so it has been traveling the longest. It has worn down and sunk below the waves.' }
+    ],
+    ridge: [
+      { az: 90, at: 0.5, D: 4, rock: 'axialMagma', title: 'Where seafloor is born', body: 'Two plates pull apart here. The mantle below rises, a small part of it melts, and the magma fills the gap.' },
+      { az: 90, at: 0.55, D: 2.2, rock: 'basaltN', title: 'Pillows of lava', body: 'When lava meets ice-cold water, it gets a hard skin at once. It piles up in round lumps called pillow basalt.' },
+      { az: 90, at: 0.35, D: 2.6, rock: 'basaltR', title: 'Magnetic stripes', body: 'Cooling lava stores the direction of Earth’s magnetic field. The field has flipped many times, so the seafloor has stripes that match on both sides.' },
+      { az: 90, at: 0.97, D: 3, rock: 'sediment', title: 'Your turn', prompt: 'At the ridge, bare lava covers the seafloor. Out here, thick mud lies on top. Why?', outcome: 'The seafloor out here is older. The mud has had far more time to settle, grain by grain.' }
+    ],
+    collision: [
+      { az: 90, at: 0.55, D: 1.5, rock: 'summitLimestone', title: 'A seabed on the summit', body: 'This limestone formed in a warm sea. Then two continents crashed together and lifted the old seabed to the top of the mountains.' },
+      { az: 90, at: 0.4, D: 3, rock: 'foldedStrata', title: 'Folded and stacked', body: 'Neither continent could sink, so the crust between them was squeezed. Layers folded, broke and slid over one another.' },
+      { az: 90, at: 0.62, D: 8, rock: 'crustRoot', title: 'The deep root', body: 'Mountains have roots. As with an iceberg, most of the crust lies out of sight, far deeper under the range than beside it.' },
+      { az: 90, at: 0.6, D: 4, rock: 'leucogranite', title: 'Your turn', prompt: 'This pale granite was once magma, yet there is no volcano above it. Why not?', outcome: 'Only a little of the crust melted, and that magma was too stiff to reach the surface. No ocean plate sinks here any more, so no fresh magma comes from below.' }
+    ],
+    geode: [
+      { az: 90, at: 0.1, D: 2, rock: 'hostBasalt', title: 'An old gas bubble', body: 'This dark rock was once lava. Gas got trapped in it and left a round hole.' },
+      { az: 90, at: 0.5, D: 0.6, rock: 'chalcedony', title: 'The first lining', body: 'Water with dissolved silica seeped into the hole. It left thin coats of chalcedony and banded agate on the wall.' },
+      { az: 90, at: 0.5, D: 2.7, rock: 'amethyst', title: 'Growing inward', body: 'Later, crystals had the space and the time to grow toward the open middle. A little iron and natural radiation turned them purple.' },
+      { az: 90, at: 0.5, D: 6, rock: 'void', title: 'Your turn', prompt: 'Which formed last: the rind on the outside or the tips of the crystals?', outcome: 'The tips of the crystals. The hole filled from the wall toward the middle, so the youngest part is always next to the open space.' }
+    ]
+  };
+  function tourFor(sceneId, f) { return f ? FORMATION_TOURS[f.id] || null : WORLD_TOURS[sceneId] || null; }
+
+  function tourAtStart(f) { return !f || (!!FORMATION_TOURS[f.id] && formationKeyFor(f) === formationKeyFor(normalizeFormation({ id: f.id }))); }
+
   var SCENES = {
     crust: {
       id: 'crust', label: '⛰️ Layered crust', gen: rockKeyAt, palette: ROCKS, order: ROCK_ORDER, voxelKeys: ROCK_ORDER,
@@ -2531,6 +3488,13 @@
       geotherm: collisionGeotherm, kmPerWorldH: 100,
       features: {},
       blurb: 'A continent–continent collision (schematic — not to scale), Himalaya-style. Neither plate can sink — both are buoyant granite — so the crust between them SHORTENS, folds, and stacks along thrust faults until it is ~70 km thick. Sea-floor limestone ends up on the summit; shale buried 15–25 km down bakes into schist and gneiss; the over-thick crust melts a little and sweats out pale leucogranite. No wedge, no plume: NO volcanoes. Like an iceberg, the range floats on a deep crustal root (isostasy) while erosion strips it almost as fast as it rises.'
+    },
+    formations: {
+      id: 'formations', label: '🏜️ Rock formations', gen: formationKeyAt, palette: FORMATION_ROCKS,
+      get order() { return formationPresentKeys(); }, get voxelKeys() { return formationPresentKeys(); }, allKeys: FORMATION_ROCK_ORDER,   // only the rocks the chosen formation holds; the journal counts them all
+      geotherm: formationGeotherm, kmPerWorldH: 1.2,
+      features: {},
+      blurb: 'Thirteen formations made from one stack of layers. Each starts flat. Then something happens to it: squeezing, stretching, magma, rising salt, rivers, ice, slow dissolving, a rock from space, or a long gap in time. The block is 1.4 km wide and 1.2 km deep, and it is not stretched, so the slopes you see are real slopes. Real formations often combine several of these events.'
     }
   };
 
@@ -2564,6 +3528,10 @@
     collision: [
       { id: 'summit', label: 'Climb the stack', targets: ['molasse', 'foldedStrata', 'summitLimestone'], reward: 150, brief: 'Collect the foreland fill, the folded slices, and the sea-floor limestone on the summit.' },
       { id: 'core', label: 'Exhume the core', targets: ['schist', 'gneiss', 'leucogranite'], reward: 160, brief: 'Work from mica schist into the banded gneiss and the granite that sweated out of it.' }
+    ],
+    formations: [
+      { id: 'marker', label: 'Follow the marker layers', targets: ['darkShale', 'reefLimestone', 'coalSeam'], reward: 150, brief: 'Collect three layers in order from young to old, even if they are bent or broken.' },
+      { id: 'basement', label: 'Down to the basement', targets: ['coalSeam', 'riverSandstone', 'crystalline'], reward: 160, brief: 'Dig from the swamp layer through river sand to the ancient rock underneath.' }
     ]
   };
   function fieldExpeditionFor(sceneId, index) {
@@ -2622,7 +3590,7 @@
   function fieldCollectibleKeys(sceneId) {
     var sceneDef = SCENES[sceneId];
     if (!sceneDef) return [];
-    return sceneDef.voxelKeys.filter(function (key) {
+    return (sceneDef.allKeys || sceneDef.voxelKeys).filter(function (key) {
       var item = sceneDef.palette[key] || {};
       return fpMiningProfile(key, item.type).mineable;
     });
@@ -2700,6 +3668,12 @@
     plume: { position: 'Relatively fixed mantle source', age: 'Reference point for the age trail' },
     asthenosphere: { position: 'Ductile mantle around the plume', age: 'Background mantle domain' }
   };
+  var FORMATION_MEASUREMENTS = {
+    mudstone: { position: 'Layer 1 of 6, counted from the top' }, duneSandstone: { position: 'Layer 2 of 6, counted from the top' }, darkShale: { position: 'Layer 3 of 6, counted from the top' },
+    reefLimestone: { position: 'Layer 4 of 6, counted from the top' }, coalSeam: { position: 'Layer 5 of 6, counted from the top' }, riverSandstone: { position: 'Layer 6 of 6, counted from the top' },
+    crystalline: { position: 'Basement, below all the layers' }, conglomerate: { position: 'Added after the first layers were worn down' }, faultRock: { position: 'Along a break between two blocks' },
+    dolerite: { position: 'Squeezed in from below' }, bakedRock: { position: 'Touching rock that was once magma' }, basaltLava: { position: 'On top of an old land surface' }, graniteBody: { position: 'Deep inside the block' }, rockSalt: { position: 'Below the layers, then pushed up through them' }, volcanicAsh: { position: 'Around the opening of a volcano' }, impactBreccia: { position: 'Inside a crater' }, lakeMud: { position: 'On the floor of a lake' }, deltaSand: { position: 'On the front of a river delta' }, glacialTill: { position: 'Where a glacier melted' }, glacierIce: { position: 'In a high, cold valley' }, freshWater: { position: 'Filling the lowest openings' }
+  };
   var COLLISION_MEASUREMENTS = {
     molasse: { position: 'Foreland basin at the range front', burial: 'Shallow burial — the youngest fill' },
     foldedStrata: { position: 'Thrust-stacked slices of the hanging wall', burial: 'Shallow burial — folded, not recrystallised' },
@@ -2718,7 +3692,7 @@
     return isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: digits == null ? 1 : digits }) : String(value);
   }
   function depthMeasurement(facts, label) {
-    var n = Number(facts.depthKm), shown = formatMeasurementNumber(n, n < 10 ? 1 : 0), name = label || 'Depth';
+    var n = Number(facts.depthKm), shown = formatMeasurementNumber(n, SCENE && SCENE.id === 'formations' ? 2 : (n < 10 ? 1 : 0)), name = label || 'Depth';
     var row = factRow('depth', name, '≈ ' + shown + ' km', name + ' about ' + shown + ' kilometres'); row.num = shown;   // num: for spoken text in other languages
     return row;
   }
@@ -2797,6 +3771,10 @@
         temperatureMeasurement(facts)
       ];
     }
+    if (id === 'formations') {
+      var bed = FORMATION_MEASUREMENTS[key] || { position: 'Part of this formation' };
+      return [depthMeasurement(facts, 'Depth'), factRow('stack-position', 'Place in the layer order', bed.position, null, true), temperatureMeasurement(facts)];
+    }
     return [depthMeasurement(facts, 'Depth'), temperatureMeasurement(facts), pressureMeasurement(facts)];
   }
   var SCENE = SCENES.crust;
@@ -2809,7 +3787,8 @@
     subduction: { concept: 'Convergent plate motion', process: 'Cold slab descent and water fluxing the mantle wedge', evidence: 'Trench, slab, wedge, and volcanic arc', direction: 'Ocean plate → trench → arc', outcome: 'A causal path from plate motion to magma' },
     ridge: { concept: 'Seafloor spreading', process: 'Upwelling, decompression melting, and cooling', evidence: 'Symmetric magnetic stripes and older flanks', direction: 'Ridge axis → older seafloor', outcome: 'New ocean crust moving away from the axis' },
     hotspot: { concept: 'Intraplate volcanism', process: 'A relatively fixed plume beneath a moving plate', evidence: 'Age and elevation progression along a chain', direction: 'Plume → plate-motion trail', outcome: 'A volcanic chain that records plate motion' },
-    collision: { concept: 'Continental collision', process: 'Two buoyant plates converge; the crust shortens, thickens, and rises', evidence: 'Sea-floor limestone on the summit, thrust-stacked slices, and a deep crustal root', direction: 'Foreland → summit → plateau; surface → root', outcome: 'A mountain belt with no volcanoes, floating on a buoyant root' }
+    collision: { concept: 'Continental collision', process: 'Two buoyant plates converge; the crust shortens, thickens, and rises', evidence: 'Sea-floor limestone on the summit, thrust-stacked slices, and a deep crustal root', direction: 'Foreland → summit → plateau; surface → root', outcome: 'A mountain belt with no volcanoes, floating on a buoyant root' },
+    formations: { concept: 'Reading rock structures', process: 'Squeezing, stretching, sliding, magma, rising salt, dissolving, ice, impacts and erosion', evidence: 'Bent, broken, repeated or missing layers on a map and in a section', direction: 'Map → section → order of events', outcome: 'The hidden history of one stack of layers' }
   };
   var SCENE_COMPARISON_INSIGHTS = {
     'crust+geode': 'Both scenes use position to read time, but the direction changes: layers read downward while crystals grow inward from a cavity wall.',
@@ -2827,7 +3806,14 @@
     'collision+geode': 'Both record slow change, but a geode grows minerals into open space over thousands of years while a collision recrystallises buried rock into schist and gneiss over millions.',
     'collision+hotspot': 'Both raise land far from any ridge, but a hotspot builds volcanoes from plume melt while a collision lifts sea-floor rock by thickening the crust — with no volcanoes at all.',
     'collision+ridge': 'Opposite ends of an ocean’s life: a ridge creates sea floor, and a collision is what happens after that ocean has closed, with its last sliver trapped in a suture.',
-    'collision+subduction': 'Both are convergent boundaries, but subduction sinks a dense ocean plate and melts a wedge to feed volcanoes, while two buoyant continents cannot sink — so the crust stacks up instead.'
+    'collision+subduction': 'Both are convergent boundaries, but subduction sinks a dense ocean plate and melts a wedge to feed volcanoes, while two buoyant continents cannot sink — so the crust stacks up instead.',
+    'crust+formations': 'Both use superposition and cross-cutting. The layered crust shows one history, while the formations scene shows how the same layers look after thirteen different ones.',
+    'deepEarth+formations': 'In both, nobody can see the inside directly. Deep Earth is read with earthquake waves; a rock formation is read with maps, boreholes and cross-sections.',
+    'formations+geode': 'Water works in both scenes, but in opposite ways: in a geode it leaves minerals behind in a hole, while in limestone it dissolves rock and makes the hole.',
+    'formations+hotspot': 'A hotspot builds new rock on top of the crust, while most formations in this scene bend, break or carve layers that were already there.',
+    'formations+ridge': 'Both show stretched crust. At a ridge the gap fills with new magma; in the stretched block of the formations scene, whole blocks slide down along normal faults instead.',
+    'formations+subduction': 'Subduction is a cause and rock formations are often its result: plates pushing together can fold layers and move slabs along thrust faults far from the trench.',
+    'collision+formations': 'The mountain belt shows folds and thrust faults across 100 km of crust. The formations scene zooms in to one block about 1 km deep, where you can dig through a single one.'
   };
   function defaultComparisonScene(id) { return id === 'crust' ? 'geode' : 'crust'; }
   function sceneComparisonFor(id) { return SCENE_COMPARISONS[id] || SCENE_COMPARISONS.crust; }
@@ -2954,6 +3940,23 @@
         { key: 'gneiss', label: '2 · Deep burial bakes the core', body: 'Rock buried 15–25 km recrystallises into schist and gneiss; the over-thick crust sweats out leucogranite.' },
         { key: 'summitLimestone', label: '3 · The sea floor rises', body: 'A buoyant root floats the range; erosion strips the top and exposes the core while the old sea floor rides on the summit.' }
       ] }
+    },
+    formations: {
+      eyebrow: 'Rock-formation fieldwork',
+      subtitle: 'Choose a formation, cut a cross-section through it, dig into it, and work out what happened.',
+      question: 'How can one stack of flat layers end up bent, broken or missing?',
+      notice: ['Layers start out flat and continuous.', 'A bend, a break or a gap records a later event.', 'A map and a cross-section together show what one view hides.'],
+      evidencePrompt: 'Choose one formation. Use the map, a cross-section and one dig to explain what happened to its layers, and in what order.',
+      checklist: [
+        { id: 'beds', label: 'Compare dark shale, reef limestone and basement', check: function (c) { return c.hasKeys(['darkShale', 'reefLimestone', 'crystalline']); } },
+        { id: 'trace', label: 'Trace one layer across the block', check: function (c) { return c.signalComplete; } },
+        { id: 'quiz', label: 'Answer one formation question', check: function (c) { return !!c.quizAnswered; } }
+      ],
+      signal: { title: 'Read a formation', prompt: 'Use the same three steps for every formation.', steps: [
+        { key: 'reefLimestone', label: '1 · Pick a marker layer', body: 'Choose a layer that is easy to recognize, such as the pale reef limestone, and find it on every side of the block.' },
+        { key: 'darkShale', label: '2 · Follow it', body: 'Does the layer stay flat, bend, break, repeat or stop? The place where it changes is your best clue.' },
+        { key: 'crystalline', label: '3 · Put the events in order', body: 'The basement came first. Then the layers settled. Whatever bends, cuts or removes them happened later.' }
+      ] }
     }
   };
   function setScene(id) { SCENE = SCENES[id] || SCENES.crust; }
@@ -2962,7 +3965,7 @@
   // {name} template display. Keys come from the English NAME, so rewording a name retires its
   // old translation instead of showing a stale one. Nothing compares names: logic uses table keys.
   function geoNameKey(en) { return 'stem.geology.name.' + String(en).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); }
-  function geoNameTables() { return [ROCKS, FOSSILS, SPECIMENS, GEODE_ROCKS, DEEPEARTH_ROCKS, SUBDUCTION_ROCKS, RIDGE_ROCKS, HOTSPOT_ROCKS, COLLISION_ROCKS]; }
+  function geoNameTables() { return [ROCKS, FOSSILS, SPECIMENS, GEODE_ROCKS, DEEPEARTH_ROCKS, SUBDUCTION_ROCKS, RIDGE_ROCKS, HOTSPOT_ROCKS, COLLISION_ROCKS, FORMATION_ROCKS]; }
   function localizeGeologyNames(t) {   // t: the host translator; null restores the English
     geoNameTables().forEach(function (table) {
       Object.keys(table).forEach(function (k) {
@@ -2987,7 +3990,7 @@
   var GEO_TEXT_FIELDS = { title: 1, prompt: 1, label: 1, body: 1, detail: 1, summary: 1, depth: 1, value: 1, ariaLabel: 1, scale: 1, direction: 1, read: 1,
     formation: 1, minerals: 1, age: 1, tells: 1, hint: 1, position: 1, thermal: 1, evidence: 1, burial: 1, zone: 1, order: 1, blurb: 1,   // rock, find, core and measurement text
     q: 1, why: 1, misconception: 1, remedy: 1, term: 1, definition: 1, cue: 1, brief: 1, concept: 1, process: 1, outcome: 1, description: 1,
-    help: 1, message: 1, action: 1, minutes: 1, duration: 1, proc: 1, note: 1, fb: 1, perm: 1, role: 1, parent: 1, daughter: 1 };   // quiz, lesson, comparison, cycle, dating text
+    help: 1, message: 1, action: 1, minutes: 1, duration: 1, proc: 1, note: 1, fb: 1, perm: 1, role: 1, parent: 1, daughter: 1, apart: 1 };   // quiz, lesson, comparison, cycle, dating text
   var GEO_TEXT_LISTS = { labels: 1, opts: 1, objectives: 1, prompts: 1 };   // arrays of display strings (quiz options keep their order)
   var geoTextEnglish = typeof WeakMap === 'function' ? new WeakMap() : null;
   function geoTextKey(en) {   // FNV-1a of the English: stable, short, changes when the sentence does
@@ -2997,8 +4000,8 @@
   }
   function geoTextRoots() {
     var roots = [CRUST_JOURNEY, SCENE_BEACONS, SCENE_PROCESS_CUES, SCENE_ORIENTATION,
-      ROCKS, GEODE_ROCKS, DEEPEARTH_ROCKS, SUBDUCTION_ROCKS, RIDGE_ROCKS, HOTSPOT_ROCKS, COLLISION_ROCKS, FOSSILS, SPECIMENS,
-      GEODE_MEASUREMENTS, SUBDUCTION_MEASUREMENTS, RIDGE_MEASUREMENTS, HOTSPOT_MEASUREMENTS, COLLISION_MEASUREMENTS, CORE_SITES,
+      ROCKS, GEODE_ROCKS, DEEPEARTH_ROCKS, SUBDUCTION_ROCKS, RIDGE_ROCKS, HOTSPOT_ROCKS, COLLISION_ROCKS, FORMATION_ROCKS, FOSSILS, SPECIMENS,
+      GEODE_MEASUREMENTS, SUBDUCTION_MEASUREMENTS, RIDGE_MEASUREMENTS, HOTSPOT_MEASUREMENTS, COLLISION_MEASUREMENTS, FORMATION_MEASUREMENTS, FORMATIONS, EXCAVATION_PLANS, TUNNEL_SUPPORTS, TUNNEL_NEEDS, WATER_WHY, EVENT_PLACES, EVENT_TYPES, EVENT_GROUPS, EVENT_START, RECIPES, REAL_PLACES, EVENT_WHY, GEOLOGY_JOBS, DEPTH_YARDSTICKS, FORMATION_LESSONS, ROCK_CARDS, FORMATION_TOURS, WORLD_TOURS, INDEX_FOSSILS, DIG_ANIMALS, ROCK_WORDS, CORE_SITES, FORMATION_GROUPS, DRAW_KINDS,
       QUIZ_BANKS, QUIZ_REMEDIATION, SCENE_VOCABULARY, SCENE_SEQUENCE_CHALLENGES, SCENE_COMPARISONS, SCENE_SCHEMATICS, FIELD_EXPEDITIONS, FIELD_RANKS,
       MISSION_ACTIONS, EVIDENCE_MAP_ROLES, LESSON_GUIDE, CYCLE, ERUPT, DATING, GROUNDWATER, SPECIMEN_MOHS];
     Object.keys(SCENE_MISSIONS).forEach(function (id) { if (SCENE_MISSIONS[id].signal) roots.push(SCENE_MISSIONS[id].signal); });
@@ -3143,6 +4146,11 @@
       { id: 'thrust-stack', stage: 0, label: 'Thrust stack', key: 'thrustZone', view: 'front', detail: 'A gently dipping thrust fault carries one slice of crust up and over another, shortening and thickening the crust.' },
       { id: 'exhumed-core', stage: 1, label: 'Exhumed core', key: 'gneiss', view: 'front', detail: 'Gneiss that formed ~25 km down now sits on the steep face because erosion removed the rock above it.' },
       { id: 'summit-sea-floor', stage: 2, label: 'Summit sea floor', key: 'summitLimestone', view: 'iso', detail: 'Marine limestone on the summit shows the range was lifted from a sea floor by crustal thickening, not by a volcano.' }
+    ],
+    formations: [
+      { id: 'marker-layer', stage: 0, label: 'Marker layer', key: 'reefLimestone', view: 'front', detail: 'The pale reef limestone is easy to spot. Use it to see how far each part of the block has moved.' },
+      { id: 'follow-layer', stage: 1, label: 'Layer to follow', key: 'darkShale', view: 'iso', detail: 'Follow the dark shale around the block. A bend, a jump or a gap shows where something happened.' },
+      { id: 'old-basement', stage: 2, label: 'Oldest rock', key: 'crystalline', view: 'front', detail: 'The crystalline basement was here before every layer. Where it is higher, something pushed it up.' }
     ]
   };
   function sceneBeaconsFor(sceneId) { return (SCENE_BEACONS[sceneId] || SCENE_BEACONS.crust).map(function (item) { return Object.assign({}, item); }); }
@@ -3183,6 +4191,11 @@
       { label: 'Crust stacks', detail: 'Thrust faults shove slices of crust over one another.' },
       { label: 'Deep bake', detail: 'Buried rock recrystallises into schist and gneiss; the crust sweats out granite.' },
       { label: 'Sea floor rises', detail: 'A buoyant root lifts the range; erosion exposes the core.' }
+    ] },
+    formations: { title: 'Reading a formation', summary: 'Find a marker layer, follow it, then put the events in order.', depth: 'Start from the undisturbed order: youngest layer on top, basement at the bottom. Then look for places that break this order.', axis: { label: 'Order axis', value: 'Original layer order', gradient: 'from-red-700 via-teal-300 to-fuchsia-400', labels: ['Red mudstone / youngest', 'Reef limestone', 'Basement / oldest'], ariaLabel: 'Order axis: in the undisturbed stack the red mudstone is youngest, the reef limestone lies in the middle, and the crystalline basement is oldest.' }, steps: [
+      { label: 'Pick a marker', detail: 'Choose a layer you can recognize everywhere.' },
+      { label: 'Follow it', detail: 'See where it bends, breaks, repeats or stops.' },
+      { label: 'Order the events', detail: 'Layers first, then whatever changed them.' }
     ] }
   };
   function sceneProcessCueFor(sceneId) {
@@ -3457,7 +4470,8 @@
     subduction: { slab: 'Select the cold slab and hot mantle wedge; the slab carries water but the wedge supplies the melt.', arc: 'Follow the sequence from descending slab to water release to rising arc magma.', quiz: 'Use the quiz to check why the slab itself mostly does not melt.' },
     ridge: { polarity: 'Select normal and reversed basalt; matching magnetic records on both flanks are the key comparison.', spread: 'Follow the sequence from axial melt to normal basalt to the reversed mirror stripe.', quiz: 'Use the quiz to connect magnetic reversals with new seafloor.' },
     hotspot: { chain: 'Select the active volcano, old island, and seamount; age and elevation change along the chain.', motion: 'Follow the sequence from the plume to the carried island to the drowned seamount.', quiz: 'Use the quiz to test whether the plate or plume is moving.' },
-    collision: { uplift: 'Select the summit limestone, the gneiss on the steep face, and the foreland gravel; note which is highest, which was deepest, and which is youngest.', thicken: 'Follow the sequence from the thrust fault to the deep-baked core to the sea floor lifted onto the summit.', quiz: 'Use the quiz to check why marine fossils sit on the summit and why there are no volcanoes.' }
+    collision: { uplift: 'Select the summit limestone, the gneiss on the steep face, and the foreland gravel; note which is highest, which was deepest, and which is youngest.', thicken: 'Follow the sequence from the thrust fault to the deep-baked core to the sea floor lifted onto the summit.', quiz: 'Use the quiz to check why marine fossils sit on the summit and why there are no volcanoes.' },
+    formations: { beds: 'Select the dark shale, the reef limestone and the crystalline basement in the rock list, and compare where each one sits.', trace: 'Go through the three story stages: pick a marker layer, follow it, and put the events in order.', quiz: 'Switch to Assess, open the quiz, and answer one question about folds, faults, gaps or sills.' }
   };
   function nextMissionHint(mission, context, sceneId, t) {
     t = t || geoEnglishT;
@@ -3483,7 +4497,9 @@
     motion: { target: 'signal', mode: 'investigate', label: 'Open process timeline', message: 'Hotspot timeline focused. Follow the plate-motion trail.' },
     uplift: { target: 'materials', mode: 'investigate', label: 'Open material list', message: 'Material list focused. Select the summit limestone, gneiss, and foreland gravel.' },
     thicken: { target: 'signal', mode: 'investigate', label: 'Open process timeline', message: 'Collision timeline focused. Follow the crust from the thrust stack to the summit.' },
-    quiz: { target: 'quiz', mode: 'assess', label: 'Open quiz', message: 'Assessment quiz focused. Answer one question to complete this check.' }
+    quiz: { target: 'quiz', mode: 'assess', label: 'Open quiz', message: 'Assessment quiz focused. Answer one question to complete this check.' },
+    beds: { target: 'materials', mode: 'investigate', label: 'Open material list', message: 'Material list focused. Select the dark shale, reef limestone and crystalline basement.' },
+    trace: { target: 'signal', mode: 'investigate', label: 'Open process timeline', message: 'Story stages focused. Follow one marker layer across the block.' }
   };
   function missionActionFor(checkId) { return MISSION_ACTIONS[checkId] || null; }
 
@@ -3494,7 +4510,8 @@
     subduction: { scale: '~200 km depth range (schematic)', direction: 'Left plate → trench → right arc', read: 'Follow the cold slab downward. Water leaves the slab, fluxes the wedge, and the melt rises toward the arc.' },
     ridge: { scale: '~30 km depth range (schematic)', direction: 'Ridge axis → older flanks', read: 'The axis is youngest. Read outward for older crust, thicker sediment, and mirrored magnetic history.' },
     hotspot: { scale: '~150 km depth range (schematic)', direction: 'Plume → plate-motion trail', read: 'The plume is the reference point. The plate carries volcanoes away, so age increases toward the drowned seamount.' },
-    collision: { scale: '~100 km depth range (schematic)', direction: 'Foreland → summit → plateau', read: 'Read the surface for the stack: foreland fill, folded slices, summit limestone. Then read downward — the range rides on a crustal root about 70 km deep.' }
+    collision: { scale: '~100 km depth range (schematic)', direction: 'Foreland → summit → plateau', read: 'Read the surface for the stack: foreland fill, folded slices, summit limestone. Then read downward — the range rides on a crustal root about 70 km deep.' },
+    formations: { scale: '1.4 km wide, 1.2 km deep, not stretched', direction: 'Map → cross-section → order of events', read: 'Look at the top as a map and at the cut sides as cross-sections. Turn the section line to see how one structure can look different from another direction.' }
   };
   var SCENE_SCHEMATICS = {
     geode: {
@@ -3520,6 +4537,10 @@
     collision: {
       title: 'Mountain belt 2D evidence map',
       description: 'Two continents converge: thrust faults stack folded sea-floor layers into a range that rides on a deep crustal root, with no volcanoes.'
+    },
+    formations: {
+      title: 'Rock formation evidence map',
+      description: 'One marker layer is followed across a block: it can stay flat, bend, or break where something happened to it.'
     }
   };
   function sceneSchematicInfo(sceneId, selectedKey, stageIndex, t) {
@@ -3593,6 +4614,11 @@
       { term: 'Thrust fault', definition: 'A gently dipping fault along which one slice of crust is pushed up and over another, shortening and thickening the crust.', cue: 'Use it when you explain how sea-floor layers were stacked and lifted.' },
       { term: 'Regional metamorphism', definition: 'Heat and pressure from deep burial across a whole mountain belt recrystallise rock into schist and gneiss.', cue: 'Use it when you compare the gneiss core with the folded strata above it.' },
       { term: 'Isostasy', definition: 'Crust floats on the mantle; a high range needs a deep, low-density root, like the hidden part of an iceberg.', cue: 'Use it when you explain what holds the range up without any magma.' }
+    ],
+    formations: [
+      { term: 'Fold', definition: 'A bend in rock layers made by slow squeezing. An arch is an anticline and a trough is a syncline.', cue: 'Use it when layers bend but do not break.' },
+      { term: 'Fault', definition: 'A break in rock along which the two sides have moved.', cue: 'Use it when a layer suddenly jumps to a different height or place.' },
+      { term: 'Unconformity', definition: 'An old land surface buried under younger layers. The rock that is missing there stands for missing time.', cue: 'Use it when flat layers rest on tilted or worn-down rock.' }
     ]
   };
 
@@ -3642,6 +4668,13 @@
       { key: 'thrustZone', label: 'Thrust faults stack the crust', detail: 'Slices of crust ride over one another; the crust shortens and thickens toward ~70 km.' },
       { key: 'gneiss', label: 'Deep burial bakes the core', detail: 'Buried rock becomes schist and gneiss, and the hot crust sweats out leucogranite.' },
       { key: 'molasse', label: 'The range rises and erodes', detail: 'A buoyant root lifts the summit; erosion exposes the core and fills the foreland basin.' }
+    ] },
+    formations: { title: 'Build an unconformity', prompt: 'Arrange the events that leave flat layers resting on tilted ones.', items: [
+      { key: 'crystalline', label: 'Basement rock forms', detail: 'Granite cools deep underground and is later worn flat at the surface.' },
+      { key: 'reefLimestone', label: 'The first layers settle', detail: 'Sand, peat, shells and mud pile up in flat layers and turn to rock.' },
+      { key: 'tilt', label: 'The crust tilts', detail: 'Slow pushing tilts the whole stack.' },
+      { key: 'erosion', label: 'Erosion planes it flat', detail: 'Rain and rivers cut off the raised ends of the layers.' },
+      { key: 'conglomerate', label: 'New layers bury the surface', detail: 'Gravel, sand and mud settle flat on top. The old surface is now an unconformity.' }
     ] }
   };
   function sequenceChallengeFor(sceneId) { return SCENE_SEQUENCE_CHALLENGES[sceneId] || SCENE_SEQUENCE_CHALLENGES.crust; }
@@ -3672,6 +4705,7 @@
   // ── three.js engine (imperative; lives on window[ENGINE_KEY]) ───────────────
   function initEngine(container, opts) {
     var THREE = window.THREE;
+    if (!THREE || typeof THREE.Scene !== 'function' || typeof THREE.WebGLRenderer !== 'function') return null;
     var eng = { disposed: false };
     // The host's translator for the HUD text this engine writes itself (fpStatusLine and friends).
     var geoT = opts && typeof opts.t === 'function' ? function (k, fb, vars) {
@@ -3705,7 +4739,7 @@
       else if (motionMedia3d && motionMedia3d.addListener) motionMedia3d.addListener(syncGeologyMotion3d);
     } catch (e) {}
     var renderer = new THREE.WebGLRenderer({ canvas: cnv, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(_geoClampedDpr());
     if (THREE.ACESFilmicToneMapping) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = SCENE.id === 'geode' ? 1.06 : 1;
@@ -3890,7 +4924,8 @@
       ridge:      { top: '#082534', horizon: '#124152', mid: '#071722', bottom: '#03080e', fog: 0x09202e },
       hotspot:    { top: '#1d1c3a', horizon: '#4a2c38', mid: '#171324', bottom: '#07060d', fog: 0x1b1628 },
       geode:      { top: '#1a1433', horizon: '#2e2252', mid: '#110d22', bottom: '#06040e', fog: 0x15102a },
-      deepEarth:  { top: '#090e20', horizon: '#1d1834', mid: '#0a0b18', bottom: '#04040a', fog: 0x0c0e1c }
+      deepEarth:  { top: '#090e20', horizon: '#1d1834', mid: '#0a0b18', bottom: '#04040a', fog: 0x0c0e1c },
+      formations: { top: '#17345a', horizon: '#4a5f7c', mid: '#16263c', bottom: '#080d16', fog: 0x1b2f4a }
     };
     var geologySkyPalette3d = geologySkyPalettes3d[SCENE.id] || geologySkyPalettes3d.crust;
     var bgCanvas = document.createElement('canvas'); if (bgCanvas.setAttribute) bgCanvas.setAttribute('aria-hidden', 'true');
@@ -3912,8 +4947,8 @@
     scene.fog = new THREE.Fog(geologySkyPalette3d.fog, 32, 74);
     var camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
     var isoSideX3d = SCENE.id === 'collision' ? -1 : 1;   // face the steep side of the mountain belt
-    var camScale3d = SCENE.id === 'deepEarth' ? 0.72 : 1;   // the round Earth is smaller than a block: frame it closer
-    var camAimY3d = SCENE.id === 'deepEarth' ? 0 : -WORLD.h * 0.05;   // ...and aim at its centre
+    var camScale3d = SCENE.id === 'deepEarth' ? 0.72 : (SCENE.id === 'formations' ? 0.95 : 1);   // the round Earth is smaller than a block: frame it closer
+    var camAimY3d = SCENE.id === 'deepEarth' ? 0 : (SCENE.id === 'formations' ? WORLD.h * 0.015 : -WORLD.h * 0.05);   // ...and aim at its centre
     camera.position.set(WORLD.w * 1.15 * isoSideX3d * camScale3d, WORLD.h * 1.05 * camScale3d, WORLD.d * 1.4 * camScale3d);
     var TARGET = new THREE.Vector3(0, camAimY3d, 0);
     camera.lookAt(TARGET); // aim at the block immediately — keeps it CENTRED even if OrbitControls never loads
@@ -4037,7 +5072,8 @@
       subduction: { color: 0xff6633, intensity: 1.18, flicker: 0.22 },
       ridge: { color: 0xff7a33, intensity: 1.28, flicker: 0.2 },
       hotspot: { color: 0xff5a1f, intensity: 1.42, flicker: 0.28 },
-      collision: { color: 0xffb36b, intensity: 0.62, flicker: 0.06 }
+      collision: { color: 0xffb36b, intensity: 0.62, flicker: 0.06 },
+      formations: { color: 0xffd9a8, intensity: 0.5, flicker: 0 }
     }[SCENE.id] || { color: 0xff5522, intensity: 1.2, flicker: 0.2 };
     var magmaGlowBaseColor3d = new THREE.Color(geologyHeatLightConfig3d.color);
     var magmaGlow = new THREE.PointLight(geologyHeatLightConfig3d.color, geologyHeatLightConfig3d.intensity, 44); magmaGlow.position.set(0, -WORLD.h * 0.5, 0); scene.add(magmaGlow);
@@ -4078,7 +5114,8 @@
       else if (state === 'F' || !state) { delete removed[id]; delete damaged[id]; }
       else { delete removed[id]; damaged[id] = digMaskFromHex(state); }
     }
-    var initialExcavation = opts.initialExcavation || {};
+    var worldKey3d = opts.worldKey || null;                    // which saved world these digs belong to
+    function replayExcavation3d(initialExcavation) {
     var initialHistory = Array.isArray(initialExcavation) ? initialExcavation : (Array.isArray(initialExcavation.history) ? initialExcavation.history : []);
     var initialRedo = Array.isArray(initialExcavation.redo) ? initialExcavation.redo : [];
     initialHistory.forEach(function (entry) {
@@ -4097,9 +5134,13 @@
       var voxel = voxelByKey[entry];
       if (voxel && voxel.key !== 'void' && !removed[entry] && excavationRedo.indexOf(entry) < 0) excavationRedo.push(entry);
     });
+    }
+    replayExcavation3d(opts.initialExcavation || {});
     // Specimens hidden in this world (see specimenForCell): one small voxel each, looked up by
     // its sub-grid coordinates when a strike takes it.
     var specimens3d = [], specimenByG3d = {}, specimenByCell3d = {};
+    function findSpecimens3d() {
+    specimens3d = []; specimenByG3d = {}; specimenByCell3d = {};
     for (var spi = 0; spi < voxels.length; spi++) {
       var spCell = voxels[spi], spInfo = specimenForCell(SCENE.id, spCell.key, spCell.x, spCell.y, spCell.z, function (nx, ny, nz) { var nb = cellAt(nx, ny, nz); return nb ? nb.key : null; });
       if (!spInfo) continue;
@@ -4107,15 +5148,21 @@
       var spRecord = { cell: spCell, g: [spCell.x * DIG_SUB + spLocal[0], spCell.y * DIG_SUB + spLocal[1], spCell.z * DIG_SUB + spLocal[2]], info: spInfo, taken: false };
       specimens3d.push(spRecord); specimenByG3d[spRecord.g.join(',')] = spRecord; specimenByCell3d[spCell.id] = spRecord;
     }
+    }
+    findSpecimens3d();
     // Ground level of every column of the untouched block (first cell that is neither sky nor
     // water). How far the explorer's eye is below it sets how dark it is underground.
-    var columnTop3d = new Float32Array(NX * NZ).fill(NaN);
+    var columnTop3d = new Float32Array(NX * NZ);
+    function measureColumns3d() {
+    columnTop3d.fill(NaN);
     for (var colX3d = 0; colX3d < NX; colX3d++) for (var colZ3d = 0; colZ3d < NZ; colZ3d++) {
       for (var colY3d = 0; colY3d < NY; colY3d++) {
         var colCell3d = cellAt(colX3d, colY3d, colZ3d);
         if (colCell3d && colCell3d.key !== 'void' && !FP_FLUID_MATERIALS[colCell3d.key]) { columnTop3d[colX3d + NX * colZ3d] = ((NY - 1) / 2 - colY3d) * VOXEL + VOXEL * 0.5; break; }
       }
     }
+    }
+    measureColumns3d();
     function worldPos(v) { return [(v.x - (NX - 1) / 2) * VOXEL, ((NY - 1) / 2 - v.y) * VOXEL, (v.z - (NZ - 1) / 2) * VOXEL]; }
 
     var isGeologyHighContrast3d = function () {
@@ -4132,6 +5179,13 @@
       uCutZ: { value: WORLD.d * 0.5 }
     };
     var hasGeoShader3d = typeof THREE.ShaderMaterial === 'function';
+    // Formations only: a 3D picture of the rock, so a cube face shows every layer that crosses it (see volumeStep3d).
+    function volumeTexture3d(n, m, soft) {
+      var texture = new THREE.DataTexture3D(new Uint8Array(n * m * n * 4), n, m, n);
+      texture.format = THREE.RGBAFormat; texture.type = THREE.UnsignedByteType; texture.minFilter = texture.magFilter = soft ? THREE.LinearFilter : THREE.NearestFilter; texture.unpackAlignment = 1; texture.needsUpdate = true; return texture;
+    }
+    var geoVolume3d = SCENE.id === 'formations' && THREE.DataTexture3D && renderer.capabilities && renderer.capabilities.isWebGL2
+      ? { uGeoVol: { value: volumeTexture3d(1, 1, true) }, uGeoCells: { value: volumeTexture3d(1, 1) }, uGeoVolOn: { value: 0 }, uGeoVolSize: { value: new THREE.Vector4(WORLD.w, WORLD.h, WORLD.d, VOXEL) } } : null;
     var geo = new THREE.BoxGeometry(VOXEL, VOXEL, VOXEL);
     var mat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
@@ -4150,6 +5204,7 @@
       shader3d.uniforms.geoUvScale = { value: 1 / VOXEL };
       shader3d.uniforms.uGeoMagmaTime = geoShaderUniforms3d.uTime;
       shader3d.uniforms.uGeoHC = geoShaderUniforms3d.uHighContrast;
+      if (geoVolume3d) Object.assign(shader3d.uniforms, geoVolume3d);
       shader3d.vertexShader = 'uniform float geoUvScale;\nvarying vec3 vGeoWorldPos;\nvarying vec3 vGeoWorldNorm;\n' + shader3d.vertexShader.replace('#include <uv_vertex>', [
         '#include <uv_vertex>',
         'vec4 geoWpBase = modelMatrix * vec4( position, 1.0 );',
@@ -4207,7 +5262,28 @@
         '#include <dithering_fragment>'
       ].join('\n'));
     };
-    mat.customProgramCacheKey = function () { return 'geo-rock-magma-v2'; };
+    var compileRock3d = mat.onBeforeCompile;
+    if (geoVolume3d) mat.onBeforeCompile = function (shader3d) {
+      compileRock3d(shader3d);
+      var head3d = 'uniform highp sampler3D uGeoVol;\nvarying vec3 vGeoVolPos;\nvarying float vGeoTone;\n';
+      shader3d.vertexShader = 'uniform highp sampler3D uGeoCells;\nuniform vec4 uGeoVolSize;\n' + head3d + shader3d.vertexShader.replace('vGeoWorldNorm = abs( normal );', [
+        'vGeoWorldNorm = abs( normal );',
+        'vec3 geoAt = geoWpBase.xyz - normal * 0.02;',
+        'vGeoVolPos = vec3( geoAt.x / uGeoVolSize.x + 0.5, 0.5 - geoAt.y / uGeoVolSize.y, geoAt.z / uGeoVolSize.z + 0.5 );',
+        'vGeoTone = 1.0;',
+        '#ifdef USE_INSTANCING_COLOR',
+        '\tvec3 geoLum = vec3( 0.3, 0.55, 0.15 );',
+        '\tvec3 geoMid = ( modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xyz / uGeoVolSize.xyz;',
+        '\tvGeoTone = clamp( dot( instanceColor, geoLum ) / max( 0.04, dot( textureLod( uGeoCells, vec3( geoMid.x + 0.5, 0.5 - geoMid.y, geoMid.z + 0.5 ), 0.0 ).rgb, geoLum ) ), 0.3, 1.25 );',
+        '#endif'
+      ].join('\n'));
+      shader3d.fragmentShader = 'uniform float uGeoVolOn;\n' + head3d + shader3d.fragmentShader.replace('#include <color_fragment>', [
+        '#ifdef USE_COLOR',
+        '\tdiffuseColor.rgb *= uGeoVolOn > 0.5 ? texture( uGeoVol, vGeoVolPos ).rgb * vGeoTone : vColor.rgb;',
+        '#endif'
+      ].join('\n'));
+    };
+    mat.customProgramCacheKey = function () { return geoVolume3d ? 'geo-rock-layers-v1' : 'geo-rock-magma-v2'; };
     var mesh = new THREE.InstancedMesh(geo, mat, voxels.length);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.frustumCulled = false;   // instances span the block; the base cube's bounds at the origin would cull the lot from inside it
@@ -4233,7 +5309,7 @@
     };
     var specimenMeshes3d = {}, specimenDummy3d = new THREE.Object3D(), specimenColor3d = new THREE.Color();
     Object.keys(specimenGeos3d).forEach(function (shape3d) {
-      var capacity3d = Math.max(1, specimens3d.filter(function (sp) { return sp.info.shape === shape3d; }).length);
+      var capacity3d = Math.max(SCENE.id === 'formations' ? 160 : 1, specimens3d.filter(function (sp) { return sp.info.shape === shape3d; }).length);
       var specimenMesh3d = withInstanceColors3d(new THREE.InstancedMesh(specimenGeos3d[shape3d], specimenMats3d[shape3d], capacity3d), capacity3d);
       specimenMesh3d.instanceMatrix.setUsage(THREE.DynamicDrawUsage); specimenMesh3d.count = 0; specimenMesh3d.frustumCulled = false;
       specimenMeshes3d[shape3d] = specimenMesh3d; scene.add(specimenMesh3d);
@@ -4285,7 +5361,8 @@
       subduction: 0x7dd3fc,
       ridge: 0x5eead4,
       hotspot: 0xfb923c,
-      collision: 0xdbeafe
+      collision: 0xdbeafe,
+      formations: 0xf1dcb8
     };
     var geologyAtmosphereColor3d = geologyAtmosphereColors3d[SCENE.id] || 0xcbd5e1;
     var atmosphereRandom3d = geologyRandomFactory3d(geologyTextureSeed3d(SCENE.id + '-atmosphere'));
@@ -6675,7 +7752,383 @@
       cnv.dataset.geologyCrystalRendering = 'not-applicable';
     }
 
-    function visible(v) { if (v.key === 'void') return false; var fa = FORMED_AT[v.key]; if (fa == null) fa = 0; return !removed[vkey(v)] && v.z < NZ - sliceZ && fa <= showStage && focusLensIncludes(v.key, highlightKey, focusLens); }
+    // The cross-section studio can cut the block along any line. Cells wholly on the viewer's side
+    // are hidden; everything the line crosses is clipped by the same plane, and the smooth section
+    // is painted on the cut face, so 3D shows exactly what the studio draws.
+    var sectionCut3d = null, sectionPlane3d = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0), sectionFace3d = null, sectionCanvas3d = null, sectionPatterns3d = {};
+    function sectionHides3d(x, z) {
+      if (!sectionCut3d) return false;
+      var ahead = ((x + 0.5) * WORLD.w / NX - sectionCut3d.x0) * sectionCut3d.nx + ((z + 0.5) * WORLD.d / NZ - sectionCut3d.z0) * sectionCut3d.nz;
+      return ahead > VOXEL * 0.5 * (Math.abs(sectionCut3d.nx) + Math.abs(sectionCut3d.nz)) - 1e-6;
+    }
+    var sectionOutline3d = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xfbbf24 }));
+    sectionOutline3d.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
+    sectionOutline3d.frustumCulled = false; sectionOutline3d.visible = false; scene.add(sectionOutline3d);
+    var planMesh3d = null, planEdges3d = null, planWant3d = null;
+    function paintSectionFace3d() {
+      var show = !!sectionCut3d && !focusLens && showStage >= 99 && !fp.active;
+      if (sectionFace3d) sectionFace3d.visible = show && !apartOn3d();
+      if (!show) return;
+      if (!sectionFace3d) {
+        sectionCanvas3d = paintCanvas3d(1024, 768); sectionFace3d = paintMesh3d(sectionCanvas3d, new THREE.PlaneGeometry(1, 1)); sectionFace3d.material.clippingPlanes = null; sectionFace3d.material.transparent = true;
+        scene.add(sectionFace3d);
+      }
+      var line = sectionCut3d, moving = blockTime3d < 1, top = moving ? -BLOCK_SKY3D : 0;
+      slicePlane3d.constant = WORLD.d * (NZ - sliceZ) / NZ - WORLD.d / 2 + 0.002;
+      sectionFace3d.material.clippingPlanes = sectionOutline3d.material.clippingPlanes = sliceZ > 0 ? [slicePlane3d] : null;   // both cuts at once
+      if (sectionCanvas3d.width !== (moving ? 512 : 1024)) { sectionCanvas3d.width = moving ? 512 : 1024; sectionCanvas3d.height = moving ? 576 : 768; sectionFace3d.material.map.dispose(); sectionPatterns3d = {}; }
+      paintRock3d(sectionCanvas3d, line, { cols: moving ? 128 : 256, top: top, q: blockTime3d, plan: !moving });
+      sectionFace3d.material.map.needsUpdate = true;
+      sectionFace3d.scale.set(line.len, WORLD.h - top, 1); sectionFace3d.rotation.y = Math.atan2(-line.uz, line.ux);
+      sectionFace3d.position.set((line.x0 + line.x1 - WORLD.w) / 2 + line.nx * 0.02, -top / 2, (line.z0 + line.z1 - WORLD.d) / 2 + line.nz * 0.02);
+    }
+    // ── The formations block as smooth, painted rock ──
+    // Seen from outside, the block is not a pile of cubes: a terrain surface carries the geologic map,
+    // four painted walls carry the same drawing as the cross-section studio, and dug holes get painted
+    // walls of their own. The cubes stay (hidden) for picking, and take over on foot, in the focus lens
+    // and when a browser cannot paint. eng.setBlockTime(q) runs the block through its own history.
+    var blockTime3d = 1, blockGroup3d = null, blockSides3d = [], blockTop3d = null, blockHole3d = null, blockTrees3d = null, blockSeen3d = {}, blockShown3d = false, blockCanPaint3d = null, slicePlane3d = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+    var BLOCK_SKY3D = 6;                                       // rock up to this far above today's top still fits on the walls while the land is higher
+    var BLOCK_SIDES3D = [{ az: 90, shade: 0.02 }, { az: 0, shade: 0.2 }, { az: 270, shade: 0.24 }, { az: 180, shade: 0.12 }];   // seen from south, east, north, west
+    function blockWanted3d() {
+      if (SCENE.id !== 'formations') return false;
+      if (blockCanPaint3d === null) { var probe = document.createElement('canvas'), pen = probe.getContext && typeof Path2D === 'function' ? probe.getContext('2d') : null; blockCanPaint3d = !!(pen && pen.createImageData && THREE.CanvasTexture && THREE.BufferGeometry); }
+      return blockCanPaint3d && !fp.active && !focusLens && showStage >= 99;
+    }
+    function paintCanvas3d(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; if (c.setAttribute) c.setAttribute('aria-hidden', 'true'); return c; }   // texture only: the studio describes the section
+    function paintMesh3d(canvas, geometry) {
+      var texture = new THREE.CanvasTexture(canvas); texture.generateMipmaps = false; texture.minFilter = THREE.LinearFilter; if (THREE.sRGBEncoding) texture.encoding = THREE.sRGBEncoding;
+      if (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ map: texture, alphaTest: 0.5, side: THREE.DoubleSide, fog: false, toneMapped: false, clippingPlanes: sectionCut3d ? [sectionPlane3d] : null }));
+    }
+    // One wall of rock on a canvas, from the studio's own section model: fills, symbols that follow the
+    // layers, contacts, then shade. o = { cols, top, q, shade, plan }.
+    function paintRock3d(canvas, line, o) {
+      var c = canvas.getContext && canvas.getContext('2d'); if (!c) return;
+      var W = canvas.width, H = canvas.height, n = o.cols || 256, sx = W / line.len, sy = H / (WORLD.h - o.top), fills = {};
+      var model = sectionModel(line, { cols: n, top: o.top, q: o.q, digState: o.q < 1 || apartOn3d() ? null : digReplay(excavationHistory) }), smooth = SCENE.id === 'formations' && typeof Path2D === 'function';
+      c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
+      model.cols.forEach(function (column, i) { column.runs.forEach(function (r) { (fills[r[0]] = fills[r[0]] || []).push([i * W / n, (r[1] - o.top) * sy, W / n + 0.6, (r[2] - r[1]) * sy + 0.6]); }); });
+      var marks = smooth ? sectionModelMarks(model, sx, sy) : {};
+      Object.keys(fills).forEach(function (k) {
+        var R = SCENE.palette[k] || ROCKS[k]; if (!R) return;
+        var pattern = sectionPatternFor(k, R.type), ink = sectionInkIsDark(R.color) ? '#0f172a' : '#ffffff', id = pattern + ink, tile = smooth && BED_MARKS[k] ? null : SECTION_PATTERNS[pattern];
+        if (tile && !sectionPatterns3d[id] && typeof Path2D === 'function') {
+          var t2 = paintCanvas3d(tile[0] * 2, tile[1] * 2), tc = t2.getContext('2d');
+          if (tc) { tc.scale(2, 2); tc.globalAlpha = 0.42; tc.strokeStyle = ink; tc.lineWidth = tile[3]; tc.lineCap = 'round'; tc.stroke(new Path2D(tile[2])); sectionPatterns3d[id] = c.createPattern(t2, 'repeat'); }
+        }
+        [hex(R.color), tile && sectionPatterns3d[id]].forEach(function (fill) { if (!fill) return; c.fillStyle = fill; fills[k].forEach(function (q) { c.fillRect(q[0], q[1], q[2], q[3]); }); });
+        if (marks[k]) { c.globalAlpha = 0.5; c.strokeStyle = ink; c.lineCap = 'round'; c.lineWidth = (BED_MARKS[k].kind === 'dots' ? 2.4 : 1.2) * W / 1024; c.stroke(new Path2D(marks[k])); c.globalAlpha = 1; }
+        if (highlightKey && highlightKey !== k) { c.fillStyle = 'rgba(2,6,23,0.5)'; fills[k].forEach(function (q) { c.fillRect(q[0], q[1], q[2], q[3]); }); }
+      });
+      c.strokeStyle = 'rgba(15,23,42,0.75)'; c.lineWidth = 2.2 * W / 1024; c.lineJoin = 'round'; c.beginPath();
+      model.contacts.forEach(function (chain) { chain.pts.forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](p[0] * sx, (p[1] - o.top) * sy); }); }); c.stroke();
+      c.globalCompositeOperation = 'source-atop';              // from here on only rock is touched, never the open air
+      if (o.plan && planWant3d && !apartOn3d()) {
+        c.fillStyle = 'rgba(251,191,36,0.6)';
+        for (var i = 0; i < n; i++) { var pt = sectionPoint(line, (i + 0.5) * line.len / n), vx = Math.floor(pt[0] * NX / WORLD.w), vz = Math.floor(pt[1] * NZ / WORLD.d); for (var y = 0; y < NY; y++) if (planWant3d[vx + ',' + y + ',' + vz]) c.fillRect(i * W / n, (y * WORLD.h / NY - o.top) * sy, W / n + 0.6, WORLD.h / NY * sy + 0.6); }
+      }
+      if (o.shade != null) {
+        var fade = c.createLinearGradient(0, -o.top * sy, 0, H); fade.addColorStop(0, 'rgba(2,6,23,' + o.shade + ')'); fade.addColorStop(1, 'rgba(2,6,23,' + (o.shade + 0.16) + ')');
+        c.fillStyle = fade; c.fillRect(0, 0, W, H);
+      }
+      c.globalCompositeOperation = 'source-over';
+    }
+    function blockLand3d(X, Z, q) { return fpClampN(FORMATIONS[FORMATION.id].land(FORMATION.p, X, Z, q), -BLOCK_SKY3D, WORLD.h); }
+    function blockTopSolid3d(x, z) { for (var y = 0; y < NY; y++) { var v = voxelByKey[x + ',' + y + ',' + z]; if (v && v.key !== 'void') return y; } return NY; }
+    function cellOpen3d(x, y, z) { var id = x + ',' + y + ',' + z; return !!(removed[id] || damaged[id]); }
+    // The land: heights from the rock model, colored like a geologic map and lit from the northwest.
+    function paintBlockTop3d(q) {
+      var n = q < 1 ? 48 : 96, c, i, j, o;
+      if (!blockTop3d) blockTop3d = paintMesh3d(paintCanvas3d(512, 512), new THREE.BufferGeometry());
+      if (blockTop3d.userData.n !== n) {
+        blockTop3d.geometry.dispose(); var g = blockTop3d.geometry = new THREE.BufferGeometry(), uv = new Float32Array((n + 1) * (n + 1) * 2), index = [];
+        for (j = 0; j <= n; j++) for (i = 0; i <= n; i++) { o = j * (n + 1) + i; uv[o * 2] = i / n; uv[o * 2 + 1] = 1 - j / n; if (i < n && j < n) index.push(o, o + n + 1, o + 1, o + 1, o + n + 1, o + n + 2); }
+        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((n + 1) * (n + 1) * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(index);
+        blockTop3d.userData.n = n; blockTop3d.frustumCulled = false;
+      }
+      var pos = blockTop3d.geometry.attributes.position, high = new Float32Array((n + 1) * (n + 1));
+      for (j = 0; j <= n; j++) for (i = 0; i <= n; i++) { var D = blockLand3d(fpClampN(i / n, 0.0005, 0.9995) * WORLD.w, fpClampN(j / n, 0.0005, 0.9995) * WORLD.d, q); high[j * (n + 1) + i] = -D; pos.setXYZ(j * (n + 1) + i, (i / n - 0.5) * WORLD.w, WORLD.h / 2 - D, (j / n - 0.5) * WORLD.d); }
+      pos.needsUpdate = true;
+      var light = new Float32Array((n + 1) * (n + 1)), step = WORLD.w / n;   // light from the upper left of the map
+      function high3d(a, b) { return high[Math.max(0, Math.min(n, b)) * (n + 1) + Math.max(0, Math.min(n, a))]; }
+      for (j = 0; j <= n; j++) for (i = 0; i <= n; i++) { var slopeX = (high3d(i + 1, j) - high3d(i - 1, j)) / step / 2, slopeZ = (high3d(i, j + 1) - high3d(i, j - 1)) / step / 2; light[j * (n + 1) + i] = fpClampN(0.62 + 0.42 * (0.5 * slopeX + 0.5 * slopeZ + 0.9) / Math.sqrt(1 + slopeX * slopeX + slopeZ * slopeZ) / 1.03, 0.5, 1.12); }
+      var canvas = blockTop3d.material.map.image, m = q < 1 ? 112 : 256; c = canvas.getContext('2d'); if (!c) return;
+      if (!blockTop3d.userData.small || blockTop3d.userData.small.width !== m) blockTop3d.userData.small = paintCanvas3d(m, m);
+      var small = blockTop3d.userData.small, sc = small.getContext('2d'), image = sc.createImageData(m, m), keys = [], F = FORMATIONS[FORMATION.id];
+      for (j = 0; j < m; j++) for (i = 0; i < m; i++) {
+        var X = (i + 0.5) / m * WORLD.w, Z = (j + 0.5) / m * WORLD.d, ground = blockLand3d(X, Z, q), k = ground >= WORLD.h ? 'air' : F.rock(FORMATION.p, X, Z, ground + 0.03, 0, q), at = (j * m + i) * 4;
+        if (k === 'air' || k === 'cave') k = F.rock(FORMATION.p, X, Z, ground + 0.12, 0, q);
+        keys.push(k); var R = FORMATION_ROCKS[k]; if (!R) continue;   // nothing there: left open
+        var ga = (i + 0.5) / m * n, gb = (j + 0.5) / m * n, gi = Math.min(n - 1, Math.floor(ga)), gj = Math.min(n - 1, Math.floor(gb)); o = gj * (n + 1) + gi; ga -= gi; gb -= gj;
+        var lit = (light[o] * (1 - ga) + light[o + 1] * ga) * (1 - gb) + (light[o + n + 1] * (1 - ga) + light[o + n + 2] * ga) * gb;
+        var tone = lit * (k === 'freshWater' ? 1.05 : 0.95 + 0.1 * digNoise(i, j, 3));
+        if ((i && keys[at / 4 - 1] !== k) || (j && keys[at / 4 - m] !== k)) tone *= 0.72;   // a thin dark line where two rocks meet
+        if (highlightKey && highlightKey !== k) tone *= 0.5;
+        image.data[at] = Math.min(255, (R.color >> 16) * tone); image.data[at + 1] = Math.min(255, (R.color >> 8 & 255) * tone); image.data[at + 2] = Math.min(255, (R.color & 255) * tone); image.data[at + 3] = 255;
+      }
+      sc.putImageData(image, 0, 0); c.clearRect(0, 0, 512, 512); c.imageSmoothingEnabled = m >= 200; c.drawImage(small, 0, 0, 512, 512);
+      if (q >= 1) for (var x = 0; x < NX; x++) for (var z = 0; z < NZ; z++) { var y = blockTopSolid3d(x, z); if (y < NY && cellOpen3d(x, y, z)) c.clearRect(x * 512 / NX, z * 512 / NZ, 512 / NX, 512 / NZ); }
+      blockTop3d.material.map.needsUpdate = true;
+    }
+    // Walls, floors and roofs of everything dug out, each painted with the rock behind it.
+    var HOLE_TILE3D = 16, holeSlots3d = {}, holeUsed3d = 0;
+    function paintHoles3d(fresh) {
+      if (!blockHole3d) { blockHole3d = paintMesh3d(paintCanvas3d(1024, 1024), new THREE.BufferGeometry()); blockHole3d.frustumCulled = false; }
+      var pen = blockHole3d.material.map.image.getContext('2d'), per = 1024 / HOLE_TILE3D, T = HOLE_TILE3D, V = WORLD.h / NY, xs = WORLD.w / NX, zs = WORLD.d / NZ, pos = [], uv = [], drew = false;
+      if (fresh || holeUsed3d > per * per - 400) { holeSlots3d = {}; holeUsed3d = 0; pen.clearRect(0, 0, 1024, 1024); }
+      var open = {}; Object.keys(removed).concat(Object.keys(damaged)).forEach(function (id) {
+        var v = voxelByKey[id]; if (!v || v.key === 'void' || !cellOpen3d(v.x, v.y, v.z)) return; open[id] = v;
+        for (var y = v.y - 1; y >= 0; y--) { var above = voxelByKey[v.x + ',' + y + ',' + v.z]; if (!above || above.key !== 'void') break; open[above.id] = above; }   // the sliver of ground above the top cell went with it
+      });
+      function tile(key, face, light) {                        // paints one face once; false when it is all air
+        if (holeSlots3d[key] !== undefined) return holeSlots3d[key];
+        if (holeUsed3d >= per * per) return -1;
+        var slot = holeUsed3d, ox = (slot % per) * T, oy = Math.floor(slot / per) * T, any = false, n = face.flat ? 8 : 10;
+        for (var a = 0; a < n; a++) {
+          var u = (a + 0.5) / n, runs;
+          if (face.flat) { runs = []; for (var b = 0; b < n; b++) runs.push([sceneColumnAt(face.x + u * xs, face.z + (b + 0.5) / n * zs)(face.D), b / n, (b + 1) / n]); }
+          else runs = faceRuns(sceneColumnAt(face.x + (face.along === 'x' ? u * xs : 0), face.z + (face.along === 'z' ? u * zs : 0)), face.D, V);
+          runs.forEach(function (r) {
+            var R = SCENE.palette[r[0]] || ROCKS[r[0]]; if (!R || r[0] === 'void') return; any = true;
+            var tone = light * (highlightKey && highlightKey !== r[0] ? 0.5 : 1);
+            pen.fillStyle = 'rgb(' + [R.color >> 16, R.color >> 8 & 255, R.color & 255].map(function (ch) { return Math.round(ch * tone); }).join(',') + ')';
+            pen.fillRect(ox + a * T / n, oy + r[1] * T, T / n + 0.4, (r[2] - r[1]) * T + 0.2);
+          });
+        }
+        if (!any) return (holeSlots3d[key] = -1);
+        drew = true; holeUsed3d++; return (holeSlots3d[key] = slot);
+      }
+      function faceRuns(rockAt, D0, height) {
+        var out = [], was = rockAt(D0 + 0.001), from = 0;
+        for (var s = 1; s <= 6; s++) { var k = rockAt(D0 + height * Math.min(0.999, s / 6)); if (k !== was) { var lo = (s - 1) / 6, hi = s / 6; for (var b = 0; b < 4; b++) { var mid = (lo + hi) / 2; if (rockAt(D0 + height * mid) === was) lo = mid; else hi = mid; } out.push([was, from, hi]); from = hi; was = k; } }
+        out.push([was, from, 1]); return out;
+      }
+      function quad(slot, a, b, c, d) {                        // corners: upper left, upper right, lower left, lower right
+        if (slot < 0) return;
+        var u0 = ((slot % per) * T + 0.5) / 1024, u1 = u0 + (T - 1) / 1024, v0 = 1 - (Math.floor(slot / per) * T + 0.5) / 1024, v1 = v0 - (T - 1) / 1024;
+        [[a, u0, v0], [c, u0, v1], [b, u1, v0], [b, u1, v0], [c, u0, v1], [d, u1, v1]].forEach(function (p) { pos.push(p[0][0], p[0][1], p[0][2]); uv.push(p[1], p[2]); });
+      }
+      Object.keys(open).forEach(function (id) {
+        var v = open[id], x0 = v.x * xs, z0 = v.z * zs, D0 = v.y * V, deep = Math.max(0.55, 1 - 0.045 * Math.max(0, v.y - blockTopSolid3d(v.x, v.z)));
+        function shut(x, y, z) { return x >= 0 && z >= 0 && x < NX && z < NZ && y < NY && !open[x + ',' + y + ',' + z] && z < NZ - sliceZ && !sectionHides3d(x, z); }
+        function P(x, D, z) { return [x - WORLD.w / 2, WORLD.h / 2 - D, z - WORLD.d / 2]; }
+        if (shut(v.x, v.y, v.z - 1)) quad(tile(id + 'n', { along: 'x', x: x0, z: z0 - 0.002, D: D0 }, 0.94 * deep), P(x0, D0, z0), P(x0 + xs, D0, z0), P(x0, D0 + V, z0), P(x0 + xs, D0 + V, z0));
+        if (shut(v.x, v.y, v.z + 1)) quad(tile(id + 's', { along: 'x', x: x0, z: z0 + zs + 0.002, D: D0 }, 0.7 * deep), P(x0, D0, z0 + zs), P(x0 + xs, D0, z0 + zs), P(x0, D0 + V, z0 + zs), P(x0 + xs, D0 + V, z0 + zs));
+        if (shut(v.x - 1, v.y, v.z)) quad(tile(id + 'w', { along: 'z', x: x0 - 0.002, z: z0, D: D0 }, 0.72 * deep), P(x0, D0, z0), P(x0, D0, z0 + zs), P(x0, D0 + V, z0), P(x0, D0 + V, z0 + zs));
+        if (shut(v.x + 1, v.y, v.z)) quad(tile(id + 'e', { along: 'z', x: x0 + xs + 0.002, z: z0, D: D0 }, 0.84 * deep), P(x0 + xs, D0, z0), P(x0 + xs, D0, z0 + zs), P(x0 + xs, D0 + V, z0), P(x0 + xs, D0 + V, z0 + zs));
+        if (shut(v.x, v.y + 1, v.z)) quad(tile(id + 'd', { flat: 1, x: x0, z: z0, D: D0 + V + 0.002 }, 0.9 * deep), P(x0, D0 + V, z0), P(x0 + xs, D0 + V, z0), P(x0, D0 + V, z0 + zs), P(x0 + xs, D0 + V, z0 + zs));
+        if (v.y > 0 && shut(v.x, v.y - 1, v.z) && (voxelByKey[v.x + ',' + (v.y - 1) + ',' + v.z] || {}).key !== 'void') quad(tile(id + 'u', { flat: 1, x: x0, z: z0, D: D0 - 0.002 }, 0.5 * deep), P(x0, D0, z0), P(x0 + xs, D0, z0), P(x0, D0, z0 + zs), P(x0 + xs, D0, z0 + zs));
+      });
+      var g = blockHole3d.geometry; blockHole3d.visible = pos.length > 0;
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2)); g.setDrawRange(0, pos.length / 3);
+      if (drew) blockHole3d.material.map.needsUpdate = true;
+    }
+    // Trees about 25 m tall, at the block's own scale: they show how big 100 m really is.
+    function plantBlock3d() {
+      if (!blockTrees3d) {
+        blockTrees3d = new THREE.InstancedMesh(new THREE.ConeGeometry(0.075, 0.25, 5), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, toneMapped: false, clippingPlanes: sectionCut3d ? [sectionPlane3d] : null }), 170);
+        blockTrees3d.frustumCulled = false; blockTrees3d.setColorAt(0, col.setHex(0xffffff)); blockGroup3d.add(blockTrees3d);
+      }
+      var n = 0;
+      for (var i = 0; i < 420 && n < 170; i++) {
+        var X = 0.25 + 13.5 * digNoise(i, 5, 1), Z = 0.25 + 13.5 * digNoise(i, 9, 2), D = blockLand3d(X, Z, 1), clump = digNoise(Math.floor(X / 2.4), Math.floor(Z / 2.4), 4);
+        if (clump < 0.42 || Math.abs(blockLand3d(Math.min(13.9, X + 0.2), Z, 1) - D) + Math.abs(blockLand3d(X, Math.min(13.9, Z + 0.2), 1) - D) > 0.16) continue;   // in groves, never on cliffs
+        var k = FORMATIONS[FORMATION.id].rock(FORMATION.p, X, Z, D + 0.05, 0, 1); if (!FORMATION_ROCKS[k] || k === 'freshWater' || k === 'rockSalt') continue;
+        var x = Math.floor(X * NX / WORLD.w), z = Math.floor(Z * NZ / WORLD.d), y = blockTopSolid3d(x, z); if (y < NY && cellOpen3d(x, y, z)) continue;
+        var size = 0.75 + 0.6 * digNoise(i, 3, 8); dummy.position.set(X - WORLD.w / 2, WORLD.h / 2 - D + 0.12 * size, Z - WORLD.d / 2); dummy.scale.set(size, size, size); dummy.updateMatrix();
+        blockTrees3d.setMatrixAt(n, dummy.matrix); blockTrees3d.setColorAt(n, col.setHex(0x2f6b3a).multiplyScalar(0.8 + 0.5 * digNoise(i, 1, 6))); n++;
+      }
+      dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+      blockTrees3d.count = n; blockTrees3d.instanceMatrix.needsUpdate = true; if (blockTrees3d.instanceColor) blockTrees3d.instanceColor.needsUpdate = true;
+    }
+    function sideFaces3d(line) { return camera.position.x * line.nx + camera.position.z * line.nz > line.off - 0.5; }   // can the camera see this wall?
+    function cutPlanes3d(sliced) { var planes = (sectionCut3d ? [sectionPlane3d] : []).concat(sliced && sliceZ > 0 ? [slicePlane3d] : []); return planes.length ? planes : null; }
+    function blockTurned3d() { return blockTime3d < 1 && blockShown3d && blockSides3d.some(function (s) { return s.visible !== sideFaces3d(s.userData.line); }); }
+    function syncBlock3d() {                                   // shows the right block and repaints only what changed
+      var want = blockWanted3d(); blockShown3d = want; mesh.visible = !want;
+      if (blockGroup3d) blockGroup3d.visible = want;
+      if (!want) { syncApart3d(); return; }
+      if (!blockGroup3d) {
+        blockGroup3d = new THREE.Group(); scene.add(blockGroup3d);
+        BLOCK_SIDES3D.forEach(function (s) {
+          var line = sectionLine(s.az, 7), side = paintMesh3d(paintCanvas3d(1024, 768), new THREE.PlaneGeometry(1, 1));
+          side.userData = { line: line, shade: s.shade, sig: '' }; side.rotation.y = Math.atan2(-line.uz, line.ux); side.position.set(line.nx * WORLD.w / 2, 0, line.nz * WORLD.d / 2); blockGroup3d.add(side); blockSides3d.push(side);
+        });
+        var base = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.w, WORLD.d), new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide, fog: false, toneMapped: false, clippingPlanes: sectionCut3d ? [sectionPlane3d] : null }));
+        base.rotation.x = Math.PI / 2; base.position.y = -WORLD.h / 2; blockGroup3d.add(base);
+      }
+      var front = WORLD.d * (NZ - sliceZ) / NZ - WORLD.d / 2, south = blockSides3d[0];   // the cutaway from the front moves the south wall back to the cut
+      if (south.position.z !== front) { south.userData.line = sectionLine(90, front - (sliceZ ? 0.002 : 0)); south.position.z = front; }
+      slicePlane3d.constant = front + 0.002; renderer.localClippingEnabled = !!sectionCut3d || sliceZ > 0;
+      var moving = blockTime3d < 1, look = formationKeyFor(FORMATION) + '|' + NX + '|' + (highlightKey || ''), ids = moving ? [] : Object.keys(removed).concat(Object.keys(damaged).map(function (id) { return id + digMaskHex(damaged[id]); })), dugSig = ids.length + ids.join('').length + ids.slice(-3).join('');
+      blockSides3d.forEach(function (side) {
+        var line = side.userData.line, edge = ids.filter(function (id) { var p = id.split(','); return line.nx > 0.5 ? +p[0] === NX - 1 : (line.nx < -0.5 ? +p[0] === 0 : (line.nz > 0 ? parseInt(p[2], 10) === NZ - 1 - sliceZ : parseInt(p[2], 10) === 0)); }).join(';'), sig = look + '|' + blockTime3d + '|' + (apartOn3d() ? '' : edge) + '|' + line.off;
+        side.visible = !moving || sideFaces3d(line);           // a wall turned away keeps an old picture, so it is hidden while time runs
+        if (side.userData.sig === sig || !side.visible) return;
+        side.userData.sig = sig;
+        var canvas = side.material.map.image, w = moving ? 512 : 1024, top = moving ? -BLOCK_SKY3D : 0, h = Math.round(w * (WORLD.h - top) / WORLD.w * 0.875);
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; side.material.map.dispose(); sectionPatterns3d = {}; }
+        paintRock3d(canvas, line, { cols: moving ? 112 : 256, top: top, q: blockTime3d, shade: side.userData.shade });
+        side.scale.set(line.len, WORLD.h - top, 1); side.position.y = -top / 2; side.material.map.needsUpdate = true;
+      });
+      var topSig = look + '|' + blockTime3d + '|' + dugSig;
+      if (blockSeen3d.top !== topSig) { blockSeen3d.top = topSig; paintBlockTop3d(blockTime3d); if (!blockTop3d.parent) blockGroup3d.add(blockTop3d); if (!moving) plantBlock3d(); }
+      if (blockTrees3d) blockTrees3d.visible = !moving;
+      var holeSig = topSig + (sectionCut3d ? '|' + sectionCut3d.az + '|' + sectionCut3d.off : '') + '|' + sliceZ;
+      if (!moving && blockSeen3d.hole !== holeSig) { paintHoles3d(blockSeen3d.look !== look); blockSeen3d.hole = holeSig; blockSeen3d.look = look; if (!blockHole3d.parent) blockGroup3d.add(blockHole3d); }
+      if (blockHole3d) blockHole3d.visible = !moving && ids.length > 0;
+      subMesh3d.visible = !moving;
+      blockGroup3d.children.forEach(function (part) { part.material.clippingPlanes = cutPlanes3d(part !== south); });
+      syncApart3d();
+    }
+    // ── True layers inside the cubes ──
+    // On foot the block is made of cubes again. A small 3D picture of the rock
+    // lets each cube face show the layers that really cross it, instead of one color per cube. It is
+    // filled a few columns per frame; until it is ready, and without WebGL 2, the cubes keep their color.
+    var VOLUME_N3D = 80, VOLUME_H3D = 128, volumeKey3d = '', volumeCells3d = '', volumeAt3d = 0, volumeSeen3d = 0;
+    function volumeStep3d() {
+      if (!geoVolume3d || !mesh.visible) return;
+      if (focusLens) { geoVolume3d.uGeoVolOn.value = 0; return; }   // the lens shows one rock, so its cubes keep one color
+      var key = formationKeyFor(FORMATION), n = VOLUME_N3D, m = VOLUME_H3D, texture = geoVolume3d.uGeoVol.value;
+      if (volumeKey3d !== key) {
+        volumeKey3d = key; volumeAt3d = 0; texture.image.data.fill(0); geoVolume3d.uGeoVolOn.value = 0;
+        if (texture.image.width !== n) { texture.dispose(); texture = geoVolume3d.uGeoVol.value = volumeTexture3d(n, m, true); }
+      }
+      if (volumeCells3d !== key + NX) {                        // the color each cube had to start with: how light or dark it is now belongs to it
+        volumeCells3d = key + NX; var cells = volumeTexture3d(NX, NY);
+        voxels.forEach(function (v) { var R = FORMATION_ROCKS[v.key], o = (v.z * NX * NY + v.y * NX + v.x) * 4; if (R) { cells.image.data[o] = R.color >> 16; cells.image.data[o + 1] = R.color >> 8 & 255; cells.image.data[o + 2] = R.color & 255; } });
+        geoVolume3d.uGeoCells.value.dispose(); geoVolume3d.uGeoCells.value = cells;
+      }
+      if (volumeAt3d >= n * n) { geoVolume3d.uGeoVolOn.value = 1; return; }
+      var data = texture.image.data, now = Date.now(), until = now + fpClampN((now - volumeSeen3d) * 0.3, 6, 60); volumeSeen3d = now;   // a slow frame rate gets a bigger share per frame
+      do {
+        var i = volumeAt3d % n, j = Math.floor(volumeAt3d / n), runs = sectionColumn(sceneColumnAt((i + 0.5) * WORLD.w / n, (j + 0.5) * WORLD.d / n), 0, WORLD.h), last = null, r;
+        for (r = 0; r < runs.length && !last; r++) last = FORMATION_ROCKS[runs[r][0]] || null;   // air above the land and in caves borrows the nearest rock
+        for (r = 0; r < runs.length; r++) {
+          last = FORMATION_ROCKS[runs[r][0]] || last; if (!last) break;
+          var from = runs[r][1] * m / WORLD.h, to = runs[r][2] * m / WORLD.h;
+          for (var y = Math.floor(from); y < Math.min(m, Math.ceil(to)); y++) {
+            var part = Math.min(to, y + 1) - Math.max(from, y), at = (j * m * n + y * n + i) * 4;
+            data[at] += (last.color >> 16) * part; data[at + 1] += (last.color >> 8 & 255) * part; data[at + 2] += (last.color & 255) * part;
+          }
+        }
+        volumeAt3d++;
+      } while (volumeAt3d < n * n && Date.now() < until);
+      if (volumeAt3d >= n * n) { texture.needsUpdate = true; geoVolume3d.uGeoVolOn.value = 1; }
+    }
+    // ── The block with its layers lifted apart ──
+    // Every piece of rock from apartModel() becomes a mesh of its own: a shaded body, plus its share of the
+    // painted walls and of the cut face. Only the height of the pieces changes while the layers move.
+    var apartGoal3d = 0, apartNow3d = 0, apartSeen3d = 0, apartGroup3d = null, apartModel3d = null, apartKey3d = '', apartSkinKey3d = '', apartLight3d = null, apartTags3d = [], apartTagGroup3d = null, apartWas3d = false;
+    function apartOn3d() { return apartNow3d > 0 && blockShown3d && blockTime3d === 1; }
+    function apartClear3d() {
+      if (!apartGroup3d) return;
+      apartGroup3d.children.forEach(function (piece) { piece.children.forEach(function (part) { part.geometry.dispose(); if (part.userData.body) part.material.dispose(); }); });
+      while (apartGroup3d.children.length) apartGroup3d.remove(apartGroup3d.children[0]);
+      apartTags3d.forEach(function (tag) { tag.material.map.dispose(); tag.material.dispose(); apartTagGroup3d.remove(tag); }); apartTags3d = [];
+    }
+    function apartGeometry3d(data, uv) {
+      var g = new THREE.BufferGeometry(), index = [];
+      for (var q = 0; q < data.pos.length / 12; q++) index.push(q * 4, q * 4 + 1, q * 4 + 2, q * 4 + 2, q * 4 + 1, q * 4 + 3);
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(data.pos), 3)); g.setIndex(index);
+      if (uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(data.uv), 2));
+      return g;
+    }
+    function apartTag3d(piece) {                               // the name of a rock on a dark plate, always the same size on screen
+      var R = FORMATION_ROCKS[piece.k], canvas = paintCanvas3d(512, 64), c = canvas.getContext('2d'), wide = 0; if (!c) return null;
+      c.font = 'bold 34px system-ui, sans-serif'; wide = Math.min(508, Math.ceil(c.measureText(R.name).width) + 74); canvas.width = wide;
+      c.fillStyle = '#0f172a'; c.fillRect(0, 0, wide, 64); c.fillStyle = hex(R.color); c.fillRect(8, 12, 40, 40); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.strokeRect(8, 12, 40, 40);
+      c.font = 'bold 34px system-ui, sans-serif'; c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(R.name, 60, 34, wide - 70);
+      var map = new THREE.CanvasTexture(canvas); map.generateMipmaps = false; map.minFilter = THREE.LinearFilter; if (THREE.sRGBEncoding) map.encoding = THREE.sRGBEncoding;
+      var tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: map, fog: false, toneMapped: false, depthTest: false, transparent: true }));
+      tag.userData = { wide: wide / 64, piece: piece.id, k: piece.k }; tag.center.set(0, 0.5); tag.renderOrder = 6; return tag;
+    }
+    function apartBuild3d() {
+      var key = formationKeyFor(FORMATION); if (!apartGroup3d) { apartGroup3d = new THREE.Group(); apartTagGroup3d = new THREE.Group(); scene.add(apartGroup3d); scene.add(apartTagGroup3d); }
+      if (apartKey3d !== key) {
+        apartKey3d = key; apartSkinKey3d = ''; apartClear3d(); apartModel3d = apartModel();
+        var named = {}; apartModel3d.pieces.forEach(function (p) { if (!named[p.k] || p.n > named[p.k].n) named[p.k] = p; });
+        apartModel3d.pieces.forEach(function (p) {
+          var piece = new THREE.Group(), data = apartBody(apartModel3d, p.id), g = apartGeometry3d(data), rgb = new Float32Array(data.pos.length); col.setHex(FORMATION_ROCKS[p.k].color); if (THREE.sRGBEncoding) col.convertSRGBToLinear();
+          data.tint.forEach(function (tint, i) { tint = THREE.sRGBEncoding ? Math.pow(tint, 2.2) : tint; rgb[i * 3] = col.r * tint; rgb[i * 3 + 1] = col.g * tint; rgb[i * 3 + 2] = col.b * tint; });
+          g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+          var body = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false, toneMapped: false })); body.userData = { body: true }; piece.add(body);
+          piece.userData = { step: p.step, k: p.k, id: p.id }; apartGroup3d.add(piece);
+          if (named[p.k] === p && p.n > 40) { var tag = apartTag3d(p); if (tag) { apartTagGroup3d.add(tag); apartTags3d.push(tag); } }
+        });
+      }
+      var south = blockSides3d[0].userData.line, cut = sectionCut3d, skinKey = south.off + (cut ? '|' + cut.az + '|' + cut.off : '');
+      if (apartSkinKey3d === skinKey) return;
+      apartSkinKey3d = skinKey;
+      apartGroup3d.children.forEach(function (piece) { piece.children.slice().forEach(function (part) { if (part.userData.skin) { part.geometry.dispose(); piece.remove(part); } }); });
+      blockSides3d.map(function (side) { return [side.userData.line, side.material]; }).concat(cut && sectionFace3d ? [[cut, sectionFace3d.material]] : []).forEach(function (e, i) {
+        var skins = apartSkin(apartModel3d, e[0]);
+        apartGroup3d.children.forEach(function (piece) { var data = skins[piece.userData.id]; if (!data) return; var part = new THREE.Mesh(apartGeometry3d(data, true), e[1]); part.userData = { skin: true }; if (i === 4) part.position.set(cut.nx * 0.02, 0, cut.nz * 0.02); piece.add(part); });
+      });
+    }
+    function apartHeight3d(step) { return apartModel3d ? step * apartModel3d.lift * apartNow3d : 0; }
+    function apartCamera3d() {                                 // steps back and looks higher while the block grows, on top of whatever view is set
+      var to = apartOn3d() ? apartNow3d : 0; if (to === apartSeen3d || fp.active) return;
+      var tall = apartModel3d ? apartModel3d.steps * apartModel3d.lift : 0, rise = tall * (to - apartSeen3d) / 2, ratio = (1 + 0.042 * tall * to) / (1 + 0.042 * tall * apartSeen3d), aim = controls ? controls.target : TARGET;
+      camera.position.sub(aim).multiplyScalar(ratio).add(aim); aim.y += rise; camera.position.y += rise; if (controls) TARGET.copy(aim); apartSeen3d = to;
+      if (controls) controls.update(); else camera.lookAt(TARGET);
+    }
+    function apartPlace3d() {
+      if (!apartGroup3d) return;
+      var on = apartOn3d(); apartGroup3d.visible = apartTagGroup3d.visible = on; if (!on) return;
+      apartGroup3d.children.forEach(function (piece) { piece.position.y = apartHeight3d(piece.userData.step); });
+    }
+    var apartEye3d = new THREE.Vector3(), apartSpots3d = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+    function apartNameTags3d() {                               // beside the block, at the corner that is farthest right; a tag that would cover another waits
+      if (!apartOn3d() || !apartTags3d.length) return;
+      var tall = container.clientHeight || 400, px = 2 * Math.tan(camera.fov * Math.PI / 360), taken = [], hit = null, best = -9;
+      var cut = sectionCut3d, hw = WORLD.w / 2, hd = WORLD.d / 2, front = hd - WORLD.d * sliceZ / NZ, spots = apartSpots3d.map(function (s) { return [s[0] * hw, s[1] > 0 ? front : -hd]; }).filter(function (s) { return !cut || (s[0] + hw - cut.x0) * cut.nx + (s[1] + hd - cut.z0) * cut.nz < 0.05; });
+      if (cut) spots.push([cut.x0 - hw, cut.z0 - hd], [cut.x1 - hw, cut.z1 - hd]);
+      spots.forEach(function (s) { apartEye3d.set(s[0], 0, s[1]).project(camera); if (apartEye3d.x > best) { best = apartEye3d.x; hit = s; } });
+      var n = apartModel3d.n, corner = apartModel3d.cols[Math.round(fpClampN((hit[1] / WORLD.d + 0.5) * n + 0.5, 0, n + 1)) * apartModel3d.m + Math.round(fpClampN((hit[0] / WORLD.w + 0.5) * n + 0.5, 0, n + 1))];
+      apartTags3d.slice().sort(function (a, b) { return apartModel3d.pieces[b.userData.piece].n - apartModel3d.pieces[a.userData.piece].n; }).forEach(function (tag) {
+        var id = tag.userData.piece, run = corner.filter(function (r) { return r.k === tag.userData.k; }).sort(function (a, b) { return b.b - b.a - a.b + a.a; })[0], spot = tag.userData.spot = tag.userData.spot || apartMiddle3d(id);
+        if (run) tag.position.set(hit[0], WORLD.h / 2 - (run.a + run.b) / 2, hit[1]); else tag.position.set(spot[0], spot[1], spot[2]);
+        tag.position.y += apartHeight3d(apartModel3d.pieces[run ? run.id : id].step); apartEye3d.copy(tag.position); var far = apartEye3d.distanceTo(camera.position), h = 20 * far * px / tall; apartEye3d.project(camera);
+        var y = (1 - apartEye3d.y) / 2 * tall, x = (apartEye3d.x + 1) / 2 * (container.clientWidth || 600), w = 20 * tag.userData.wide, room = x + 8 + w < (container.clientWidth || 600); tag.center.x = room ? -8 / w : 1 + 8 / w; x = room ? x + 8 : x - 8 - w;
+        tag.visible = apartNow3d > 0.25 && apartEye3d.z < 1 && !taken.some(function (t2) { return Math.abs(t2[1] - y) < 22 && x < t2[0] + t2[2] && x + w > t2[0]; });
+        if (tag.visible) taken.push([x, y, w]);
+        tag.scale.set(h * tag.userData.wide, h, 1);
+      });
+    }
+    function apartMiddle3d(id) {                               // the top of a piece near its own middle, for pieces that do not reach the corner
+      var sx = 0, sz = 0, all = []; apartModel3d.cols.forEach(function (list) { list.forEach(function (r) { if (r.id === id) { all.push(r); sx += r.i; sz += r.j; } }); }); sx /= all.length; sz /= all.length;
+      var near = all.sort(function (a, b) { return Math.pow(a.i - sx, 2) + Math.pow(a.j - sz, 2) - Math.pow(b.i - sx, 2) - Math.pow(b.j - sz, 2); })[0], n = apartModel3d.n;
+      return [(fpClampN((near.i - 0.5) / n, 0, 1) - 0.5) * WORLD.w, WORLD.h / 2 - near.a, (fpClampN((near.j - 0.5) / n, 0, 1) - 0.5) * WORLD.d];
+    }
+    function syncApart3d() {                                   // after syncBlock3d: swaps the solid block for its pieces, or back
+      var on = apartOn3d(); if (on) apartBuild3d(); if (on !== apartWas3d) { apartWas3d = on; updateLandingMarker3d(); }
+      apartPlace3d(); apartCamera3d();
+      sectionOutline3d.visible = !!sectionCut3d && !on; [planMesh3d, planEdges3d].forEach(function (plan) { if (plan) plan.visible = !on; });
+      if (!on) return;
+      if (sectionFace3d) sectionFace3d.visible = false;
+      blockGroup3d.visible = false; subMesh3d.visible = false; hoverBox.visible = false; surveyBox.visible = false;
+      var planes = cutPlanes3d(true);
+      apartGroup3d.children.forEach(function (piece) { piece.children.forEach(function (part) { if (part.userData.body) { part.material.clippingPlanes = planes; part.material.color.setScalar(highlightKey && highlightKey !== piece.userData.k ? 0.3 : 1); } }); });
+      blockSides3d.forEach(function (side) { side.material.clippingPlanes = cutPlanes3d(side !== blockSides3d[0]); });
+    }
+    function apartFrame3d() {
+      if (apartNow3d !== apartGoal3d) {
+        var was = apartOn3d(), gap = apartGoal3d - apartNow3d; apartNow3d = reducedMotion3d || Math.abs(gap) < 0.012 ? apartGoal3d : apartNow3d + gap * 0.09 + (gap > 0 ? 0.004 : -0.004);
+        if (was !== apartOn3d()) rebuild(); else { apartPlace3d(); apartCamera3d(); }
+      } else if (apartSeen3d !== (apartOn3d() ? apartNow3d : 0)) apartCamera3d();
+      apartNameTags3d();
+    }
+    function apartHit3d() {                                    // which cell of the block lies under the pointer while it is apart
+      var bodies = []; apartGroup3d.children.forEach(function (piece) { piece.children.forEach(function (part) { if (part.userData.body || part.userData.skin) bodies.push(part); }); });
+      var hits = raycaster.intersectObjects(bodies, false).filter(function (hit) { return !(hit.object.material.clippingPlanes || []).some(function (plane) { return plane.distanceToPoint(hit.point) < 0; }); });
+      if (!hits.length) return null;
+      var at = hits[0].point.clone().addScaledVector(raycaster.ray.direction, 0.02), piece = hits[0].object.parent, X = at.x + WORLD.w / 2, Z = at.z + WORLD.d / 2, D = WORLD.h / 2 - (at.y - piece.position.y);
+      var x = fpClampN(Math.floor(X / WORLD.w * NX), 0, NX - 1), y = fpClampN(Math.floor(D / WORLD.h * NY), 0, NY - 1), z = fpClampN(Math.floor(Z / WORLD.d * NZ), 0, NZ - 1);
+      return { key: piece.userData.k, y: y, cell: voxelByKey[x + ',' + y + ',' + z] };
+    }
+    function visible(v) { if (v.key === 'void') return false; var fa = FORMED_AT[v.key]; if (fa == null) fa = 0; return !removed[vkey(v)] && v.z < NZ - sliceZ && !sectionHides3d(v.x, v.z) && fa <= showStage && focusLensIncludes(v.key, highlightKey, focusLens); }
     var presentGrid3d = new Uint8Array(NX * NY * NZ), visibleNow3d = new Uint8Array(voxels.length), glowColorScratch3d = new THREE.Color();
     var glowHsl3d = { h: 0, s: 0, l: 0 };
     function cellColor3d(v, out) {
@@ -6792,14 +8245,16 @@
       glowVoxelGeometry3d.attributes.position.needsUpdate = true;
       glowVoxelGeometry3d.attributes.color.needsUpdate = true;
       glowVoxelPoints3d.visible = glowVoxelCount3d > 0;
-      var geologyProcessVisible3d = !focusLens && (SCENE.id !== 'deepEarth' || geologyScienceStage3d === 0);
+      var geologyProcessVisible3d = !focusLens && SCENE.id !== 'formations' && (SCENE.id !== 'deepEarth' || geologyScienceStage3d === 0);
       geologyProcessPoints3d.visible = geologyProcessVisible3d;
       geologyProcessGuideGroup3d.visible = geologyProcessVisible3d;
       updateGeologyProcessGuideDepth3d();
       crystalShards3d.forEach(function (crystalShard3d) {
         crystalShard3d.visible = visible(crystalShard3d.userData.voxel);
       });
-      for (var ti = 0; ti < treeMeshes.length; ti++) { var tu = treeMeshes[ti].userData; treeMeshes[ti].visible = !focusLens && (tu.z < NZ - sliceZ) && surfacePropStanding3d(tu.x, tu.z) && (FORMED_AT.soil <= showStage); }
+      for (var ti = 0; ti < treeMeshes.length; ti++) { var tu = treeMeshes[ti].userData; treeMeshes[ti].visible = !focusLens && (tu.z < NZ - sliceZ) && !sectionHides3d(tu.x, tu.z) && surfacePropStanding3d(tu.x, tu.z) && (FORMED_AT.soil <= showStage); }
+      if (!lightRebuild3d) paintSectionFace3d();
+      syncBlock3d();
       if (lightRebuild3d) { updateUndoPreview(); return; }    // a strike changes only rock; skip the scene-wide effect passes
       volcano.visible = !!SCENE.features.volcano && !focusLens && (FORMED_AT.soil <= showStage) && (sliceZ <= 7);
       underGlow.visible = SCENE.id === 'crust' && !focusLens && sliceZ === 0;
@@ -7248,7 +8703,7 @@
     }
     function updateLandingMarker3d() {
       if (!fpPhysicsReady) return;
-      var show = !fp.active && fpExplorerMode(SCENE.id) === 'mine';
+      var show = !fp.active && blockTime3d === 1 && !apartOn3d() && fpExplorerMode(SCENE.id) === 'mine';
       var landing = show ? fpLandingPose(SCENE.id) : null;
       landingState3d = landing;
       var visible3d = !!(landing && landing.ok);
@@ -7286,6 +8741,15 @@
       var at = projectToOverlay3d(landingMarker3d.position.x, landingMarker3d.position.y + VOXEL * 1.9, landingMarker3d.position.z);
       var cta = hudNode3d('[data-geology-drop-in-cta]');
       placeOverlayNode3d(node, at, -(node.offsetWidth || 120) / 2, -(node.offsetHeight || 28), cta ? cta.offsetTop + cta.offsetHeight + 6 : 4);   // never stacked under the call to action
+      var vb = hudNode3d('[data-geology-view-buttons]');
+      if (vb && node.style.display !== 'none' && vb.offsetWidth && vb.offsetHeight) {
+        var nx = parseFloat(node.style.left) || 0, ny = parseFloat(node.style.top) || 0, nw = node.offsetWidth || 120, nh = node.offsetHeight || 28;
+        var vx = vb.offsetLeft || 0, vy = vb.offsetTop || 0, vw = vb.offsetWidth, vh = vb.offsetHeight;
+        if (nx < vx + vw + 4 && nx + nw > vx - 4 && ny < vy + vh + 4 && ny + nh > vy - 4) {
+          var maxH = (lastH || container.clientHeight || 1) - nh - 4;
+          node.style.top = Math.max(4, Math.min(maxH, vy + vh + 6)) + 'px';
+        }
+      }
     }
     function updateHighlightAnchor3d() {                       // topmost front-face voxel of the highlighted layer (distinct per shell in radial scenes)
       highlightAnchor3d = null;
@@ -7689,6 +9153,7 @@
       for (var si = 0; si < voxels.length; si++) {
         var candidate = voxels[si], formedAt = FORMED_AT[candidate.key]; if (formedAt == null) formedAt = 0;
         if (candidate.key !== key || removed[vkey(candidate)] || candidate.z >= NZ - sliceZ || formedAt > showStage) continue;
+        if (sectionHides3d(candidate.x, candidate.z)) continue;
         var wp = worldPos(candidate), dx = wp[0] - fp.pos.x, dy = wp[1] - fp.pos.y, dz = wp[2] - fp.pos.z;
         var distanceSq = dx * dx + dy * dy + dz * dz;
         if (distanceSq < nearestDistanceSq) { nearest = candidate; nearestWorld = wp; nearestDistanceSq = distanceSq; }
@@ -7743,7 +9208,7 @@
       var nearest = null, nearestWorld = null, nearestDistanceSq = Infinity, hidden = 0;
       for (var fi = 0; fi < specimens3d.length; fi++) {
         var sp = specimens3d[fi], formedAt = FORMED_AT[sp.cell.key]; if (formedAt == null) formedAt = 0;
-        if (sp.taken || sp.cell.z >= NZ - sliceZ || formedAt > showStage) continue;   // dug, or outside this cutaway / moment in time
+        if (sp.taken || sp.cell.z >= NZ - sliceZ || formedAt > showStage) continue; if (removed[sp.cell.id] || sectionHides3d(sp.cell.x, sp.cell.z)) continue;   // dug, or outside this cutaway / moment in time
         hidden++;
         var wp = worldPos(sp.cell), dx = wp[0] - fp.pos.x, dy = wp[1] - fp.pos.y, dz = wp[2] - fp.pos.z, distanceSq = dx * dx + dy * dy + dz * dz;
         if (distanceSq < nearestDistanceSq) { nearest = sp; nearestWorld = wp; nearestDistanceSq = distanceSq; }
@@ -8754,7 +10219,7 @@ function updateCoreRig3d(dt3d) {
     function notifyExcavationChange() {
       if (notifyTimer3d) { clearTimeout(notifyTimer3d); notifyTimer3d = null; }
       notifyAt3d = (window.performance && performance.now) ? performance.now() : Date.now();
-      if (opts.onExcavateChange) opts.onExcavateChange(undoableCount(), { history: excavationHistory.slice(), redo: excavationRedo.slice() });
+      if (opts.onExcavateChange) opts.onExcavateChange(undoableCount(), { history: excavationHistory.slice(), redo: excavationRedo.slice() }, worldKey3d);
     }
     // Strikes land several times a second; tell the host (a full React render + save) at most
     // every 400 ms, always ending on the latest state.
@@ -8928,7 +10393,8 @@ function updateCoreRig3d(dt3d) {
       pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      var v = orbitHitCell3d(); if (!v) return;
+      var v = orbitHitCell3d(); if (!v || blockTime3d < 1) return;   // only today's rock can be picked
+      if (excavate && apartOn3d()) { if (opts.onFlash) opts.onFlash(geoT('stem.geology.eng.close_layers_before_digging', 'Put the layers back together before you dig.')); return; }
       if (excavate) {
         var top = shallowest(v.x, v.z);
         if (v.y !== top) { if (opts.onFlash) opts.onFlash(geoT('stem.geology.eng.dig_the_layers_above_first_deeper_older', 'Dig the layers above first — deeper = older (superposition).')); if (opts.onSelect) opts.onSelect(rockFacts(v.key, v.y)); return; }
@@ -8951,17 +10417,18 @@ function updateCoreRig3d(dt3d) {
       if (fp.active) return;   // FP owns the pointer (drag-look); skip the hover raycast
       if (down) { if (hoverBox.visible) hoverBox.visible = false; updateHoverCard3d(null); return; }
       var now = (window.performance && performance.now) ? performance.now() : 0;
-      if (now - lastHover < 40) return; lastHover = now;
+      if (now - lastHover < (apartOn3d() ? 110 : 40)) return; lastHover = now;
       var rect = cnv.getBoundingClientRect();
       if (!rect || !(rect.width > 0) || !(rect.height > 0)) return;
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1; pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       var v = orbitHitCell3d();
-      if (v) { var p = worldPos(v); hoverBox.position.set(p[0], p[1], p[2]); hoverBox.scale.setScalar(1); hoverBox.visible = true; if (e.pointerType !== 'touch') updateHoverCard3d(v, e); return; }
+      if (v) { var p = worldPos(v); hoverBox.position.set(p[0], p[1], p[2]); hoverBox.scale.setScalar(1); hoverBox.visible = !apartOn3d(); if (e.pointerType !== 'touch') updateHoverCard3d(v, e); return; }
       hoverBox.visible = false; updateHoverCard3d(null);
     }
     // The cell under the pointer, whether it is drawn whole or as its remaining small voxels.
     function orbitHitCell3d() {
+      if (apartOn3d()) { var lifted = apartHit3d(); return lifted && lifted.cell ? Object.assign({}, lifted.cell, { key: lifted.key }) : null; }
       var hits = raycaster.intersectObjects(subMesh3d.count ? [mesh, subMesh3d] : [mesh], false); if (!hits.length) return null;
       var hit = hits[0];
       if (hit.object === subMesh3d) { var sub = instanceToSub3d[hit.instanceId]; return sub ? sub.cell : null; }
@@ -9140,6 +10607,9 @@ function updateCoreRig3d(dt3d) {
     }
     function loop() {
       if (eng.disposed) return; raf = requestAnimationFrame(loop);
+      if (blockDue3d) { blockDue3d = false; syncBlock3d(); if (sectionCut3d) paintSectionFace3d(); if (fpPhysicsReady) updateLandingMarker3d(); }
+      else if (blockShown3d !== blockWanted3d() || blockTurned3d()) syncBlock3d();   // in and out of walking mode
+      volumeStep3d(); apartFrame3d();
       if (typeof document !== 'undefined' && document.hidden) { fpLastFrameAt = 0; return; }
       t += 0.016;
       var fpFrameAt = (window.performance && performance.now) ? performance.now() : 0;
@@ -9256,11 +10726,11 @@ function updateCoreRig3d(dt3d) {
       if (fp.active) return;   // camera is owned by first-person mode
       // WORLD units (the model's size), not voxel counts: at High detail NX is 22, not 14, and the old
       // counts put the camera ~1.6x farther away, so pressing a view button shrank the model.
-      var k = camScale3d, aimY = SCENE.id === 'deepEarth' ? 0 : -WORLD.h * 0.18;
-      var V = { iso: [[WORLD.w * 1.15 * isoSideX3d * k, WORLD.h * 1.05 * k, WORLD.d * 1.4 * k], [0, aimY, 0]], front: [[0, -WORLD.h * 0.1 * k, WORLD.d * 1.75 * k], [0, aimY, 0]], top: [[0.01, WORLD.h * 2.4 * k, 0.02], [0, 0, 0]] }[name];
+      var k = camScale3d, aimY = SCENE.id === 'deepEarth' ? 0 : (SCENE.id === 'formations' ? camAimY3d : -WORLD.h * 0.18);
+      var V = { iso: [[WORLD.w * 1.15 * isoSideX3d * k, WORLD.h * 1.05 * k, WORLD.d * 1.4 * k], [0, aimY, 0]], front: [[0, -WORLD.h * 0.1 * k, WORLD.d * 1.75 * k], [0, aimY, 0]], top: [[SCENE.id === 'formations' ? 0 : 0.01, WORLD.h * 2.4 * k, 0.02], [0, 0, 0]] }[name];
       if (!V) return;
       camera.position.set(V[0][0], V[0][1], V[0][2]);
-      TARGET.set(V[1][0], V[1][1], V[1][2]);
+      TARGET.set(V[1][0], V[1][1], V[1][2]); apartSeen3d = 0;
       if (controls) { controls.target.copy(TARGET); controls.update(); }
       else camera.lookAt(TARGET);
     };
@@ -9281,9 +10751,103 @@ function updateCoreRig3d(dt3d) {
     eng.excavateAt = function (x, z) {
       x = Math.round(Number(x)); z = Math.round(Number(z));
       if (!excavate || focusLens || !isFinite(x) || !isFinite(z) || x < 0 || x >= NX || z < 0 || z >= NZ - sliceZ) return null;
+      if (sectionHides3d(x, z) || apartOn3d()) return null;
       var y = shallowest(x, z), voxel = y == null ? null : voxelByKey[x + ',' + y + ',' + z];
       var formedAt = voxel ? FORMED_AT[voxel.key] : null; if (formedAt == null) formedAt = 0;
       return !voxel || formedAt > showStage ? null : excavateVoxel(voxel);
+    };
+    // line: a sectionLine() or null. face: also swing the camera round to look at the cut.
+    eng.setSectionCut = function (line, face) {
+      sectionCut3d = line || null; sectionOutline3d.visible = !!line;
+      if (line) {
+        var hx = WORLD.w / 2, hz = WORLD.d / 2, hy = WORLD.h / 2, px = line.nx * 0.04 - hx, pz = line.nz * 0.04 - hz, pos = sectionOutline3d.geometry.attributes.position;
+        pos.setXYZ(0, line.x0 + px, hy, line.z0 + pz); pos.setXYZ(1, line.x1 + px, hy, line.z1 + pz); pos.setXYZ(2, line.x1 + px, -hy, line.z1 + pz); pos.setXYZ(3, line.x0 + px, -hy, line.z0 + pz);
+        pos.needsUpdate = true;
+        sectionPlane3d.normal.set(-line.nx, 0, -line.nz); sectionPlane3d.constant = line.nx * (line.x0 - hx) + line.nz * (line.z0 - hz) + 0.01;   // just past the line, so a wall lying on it does not flicker
+        if (face && !fp.active) {
+          var turn = 0.32, fx = line.nx * Math.cos(turn) + line.ux * Math.sin(turn), fz = line.nz * Math.cos(turn) + line.uz * Math.sin(turn);
+          camera.position.set(fx * WORLD.d * 1.45, WORLD.h * 0.5, fz * WORLD.d * 1.45); TARGET.set(0, -WORLD.h * 0.1, 0);
+          if (controls) { controls.target.copy(TARGET); controls.update(); } else camera.lookAt(TARGET); apartSeen3d = 0;
+        }
+      }
+      var planes = line ? [sectionPlane3d] : null, whole = [sectionOutline3d, sectionFace3d, planEdges3d, sky3d, contactShadow3d, toolView3d, coreRigGroup3d, apartGroup3d, apartTagGroup3d];
+      renderer.localClippingEnabled = !!line;
+      scene.children.forEach(function (child) {
+        if (whole.indexOf(child) >= 0) return;
+        child.traverse(function (o) { [].concat(o.material || []).forEach(function (m) { if (!m.clippingPlanes !== !planes) m.needsUpdate = true; m.clippingPlanes = planes; }); });
+      });
+      rebuild(); fpReseatIfUnsupported('cutaway');
+      return !!line;
+    };
+    // The block at another moment of its history (0 = the start, 1 = today). Repaints on the next frame.
+    var blockDue3d = false;
+    eng.setBlockTime = function (q) {
+      var next = fpClampN(Number(q), 0, 1); if (!isFinite(next)) next = 1;
+      if (SCENE.id !== 'formations' || next === blockTime3d) return blockTime3d;
+      blockTime3d = next; blockDue3d = true; if (next < 1) { hoverBox.visible = false; surveyBox.visible = false; updateHoverCard3d(null); }
+      return next;
+    };
+    // How far the layers are lifted apart (0 to 1). Returns how many pieces the block falls into.
+    eng.setApart = function (v) {
+      apartGoal3d = SCENE.id === 'formations' ? fpClampN(Number(v) || 0, 0, 1) : 0; if (!apartGoal3d) return 0;
+      hoverBox.visible = false; updateHoverCard3d(null); if (blockShown3d) apartBuild3d(); return apartModel3d ? apartModel3d.pieces.filter(function (p) { return p.n > 40; }).length : 0;
+    };
+    eng.blockState = function () { return { apart: apartNow3d, pieces: apartGroup3d && apartGroup3d.visible ? apartGroup3d.children.length : 0, tags: apartTags3d.filter(function (tag) { return tag.visible; }).length, painted: blockShown3d, time: blockTime3d, holes: blockHole3d ? blockHole3d.geometry.drawRange.count / 6 : 0, trees: blockTrees3d ? blockTrees3d.count : 0 }; };
+    // The cells a planned dig would remove (ids, or null to clear): tinted where they show, painted
+    // on the cut face, and outlined right through the rock.
+    eng.setPlanPreview = function (ids) {
+      var cells = (ids || []).map(function (id) { return voxelByKey[id]; }).filter(function (v) { return v && !removed[v.id]; });
+      [planMesh3d, planEdges3d].forEach(function (old) { if (!old) return; scene.remove(old); old.geometry.dispose(); old.material.dispose(); if (old.dispose) old.dispose(); });
+      planMesh3d = planEdges3d = null; var had = !!planWant3d; planWant3d = null;
+      if (cells.length) {
+        planWant3d = {}; cells.forEach(function (v) { planWant3d[v.id] = 1; });
+        planMesh3d = new THREE.InstancedMesh(new THREE.BoxGeometry(VOXEL * 1.012, VOXEL * 1.012, VOXEL * 1.012), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.5, clippingPlanes: sectionCut3d ? [sectionPlane3d] : null }), cells.length);
+        var corners = {};                                      // an edge is on the outside when 1 or 3 planned cells meet there
+        cells.forEach(function (v, i) {
+          var p = worldPos(v); dummy.position.set(p[0], p[1], p[2]); dummy.updateMatrix(); planMesh3d.setMatrixAt(i, dummy.matrix);
+          for (var axis = 0; axis < 3; axis++) for (var a = 0; a < 2; a++) for (var b = 0; b < 2; b++) {
+            var at = axis === 0 ? [v.x, v.y + a, v.z + b] : (axis === 1 ? [v.x + a, v.y, v.z + b] : [v.x + a, v.y + b, v.z]), key = axis + '|' + at.join('|');
+            (corners[key] = corners[key] || { n: 0, axis: axis, at: at }).n++;
+          }
+        });
+        var pts = []; Object.keys(corners).forEach(function (key) { var e = corners[key]; if (e.n % 2 === 0) return; [0, 1].forEach(function (s) { pts.push((e.at[0] + (e.axis === 0 ? s : 0) - NX / 2) * VOXEL, (NY / 2 - e.at[1] - (e.axis === 1 ? s : 0)) * VOXEL, (e.at[2] + (e.axis === 2 ? s : 0) - NZ / 2) * VOXEL); }); });
+        var edgeGeo = new THREE.BufferGeometry(); edgeGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3));
+        planEdges3d = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: 0xfde047, depthTest: false, transparent: true, opacity: 0.95 }));
+        planMesh3d.instanceMatrix.needsUpdate = true; planMesh3d.frustumCulled = planEdges3d.frustumCulled = false; planEdges3d.renderOrder = 4; planMesh3d.visible = planEdges3d.visible = !apartOn3d(); scene.add(planMesh3d); scene.add(planEdges3d);
+      }
+      if (sectionCut3d && (had || planWant3d)) paintSectionFace3d();
+      return cells.length;
+    };
+    // A planned dig: every block at once, as ONE step of undo. Fossils and crystals are not collected
+    // (big machines crush them), but they come back with undo.
+    eng.excavatePlan = function (ids) {
+      if (coreRigState3d.deployed) { if (opts.onFlash) opts.onFlash(geoT('stem.geology.eng.pack_rig_before_plan', 'Pack the core rig before you start a planned dig.')); return null; }
+      var entry = { c: {} }, byKey = {}, count = 0, sites = [], first = null;
+      (ids || []).forEach(function (id) {
+        var v = voxelByKey[id]; if (!v || v.key === 'void' || removed[id]) return;
+        var R = SCENE.palette[v.key] || ROCKS[v.key] || {}; if (!fpMiningProfile(v.key, R.type).mineable) return;
+        entry.c[id] = [damaged[id] ? digMaskHex(damaged[id]) : 'F', '0']; applyCellState(id, '0');
+        byKey[v.key] = (byKey[v.key] || 0) + 1; count++; if (!first) first = v; if (sites.length < 12) sites.push(worldPos(v));
+      });
+      if (!count) return null;
+      pushHistory3d(entry); eng.setPlanPreview(null);
+      spawnExcavationBurst3d(first); spawnDebris3d(sites, (SCENE.palette[first.key] || ROCKS[first.key] || { color: 0xb7a58f }).color, 3, VOXEL * 0.5);
+      rebuild(); notifyExcavationChange(); fpReseatIfUnsupported('cutaway');
+      var sound = fpMiningProfile(first.key, (SCENE.palette[first.key] || ROCKS[first.key] || {}).type).label; geoSfxStrike(sound); geoSfxCrumble(sound, 0.9);
+      return { count: count, byKey: byKey };
+    };
+    // The same block with different rock in it (another formation, or a moved slider): new rock keys,
+    // that world's own saved digs, same meshes, same camera, no new WebGL context.
+    eng.regenWorld = function (worldKey, saved) {
+      if (notifyTimer3d) notifyExcavationChange();             // bank the last strikes under the old world first
+      fpCancelMining(); if (coreRigState3d.running) cancelCoreRig3d(); packCoreRig3d();
+      worldKey3d = worldKey; undoPreviewRequested = false; eng.setPlanPreview(null);
+      voxels.forEach(function (v) { v.key = SCENE.gen(v.x, v.y, v.z); });
+      removed = {}; damaged = {}; excavationHistory = []; excavationRedo = []; debris3d.length = 0;
+      replayExcavation3d(saved || {}); findSpecimens3d(); measureColumns3d();
+      if (highlightKey && SCENE.voxelKeys.indexOf(highlightKey) < 0) highlightKey = null;
+      surveyBox.visible = false; surveyVoxelKey = null; tiltPlane3d.visible = false; hoverBox.visible = false; updateHoverCard3d(null);
+      rebuild(); fpReseatIfUnsupported('history'); notifyExcavationChange();
     };
     eng.undoExcavate = function () { return undoExcavation(); };
     eng.redoExcavate = function () { return redoExcavation(); };
@@ -9375,6 +10939,7 @@ function updateCoreRig3d(dt3d) {
         landingRingGeo3d.dispose(); landingRingMat3d.dispose(); landingBeamGeo3d.dispose(); landingBeamMat3d.dispose();
         miningCrackGeometry.dispose(); miningCrackMaterial.dispose();
         undoPreviewSourceGeo.dispose(); undoPreviewBox.geometry.dispose(); undoPreviewBox.material.dispose();
+        sectionOutline3d.geometry.dispose(); sectionOutline3d.material.dispose(); eng.setPlanPreview(null); if (geoVolume3d) { geoVolume3d.uGeoVol.value.dispose(); geoVolume3d.uGeoCells.value.dispose(); } apartClear3d(); if (blockGroup3d) blockGroup3d.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); if (sectionFace3d) { sectionFace3d.geometry.dispose(); sectionFace3d.material.map.dispose(); sectionFace3d.material.dispose(); }
         waterMesh.geometry.dispose(); waterMesh.material.dispose();
         if (oceanSurfaceMesh3d) { oceanSurfaceMesh3d.geometry.dispose(); oceanSurfaceMesh3d.material.dispose(); }
         if (oceanCausticMesh3d) { oceanCausticMesh3d.geometry.dispose(); oceanCausticMesh3d.material.dispose(); }
@@ -9418,11 +10983,3870 @@ function updateCoreRig3d(dt3d) {
     return eng;
   }
 
+  // ── Wave 8 Pure Stratigraphy, Radiometric Decay, Metamorphic P–T Facies & HiDPI Canvas2D ──
+  function _geoClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  var GEO_RADIOMETRIC_ISOTOPES = {
+    c14: { id: 'c14', label: '14C → 14N', parent: '14C', daughter: '14N', halfLifeYears: 5730, halfLifeMa: 0.00573, minAgeMa: 0.0001, maxAgeMa: 0.055 },
+    k40Ar40: { id: 'k40Ar40', label: '40K → 40Ar', parent: '40K', daughter: '40Ar', halfLifeYears: 1.25e9, halfLifeMa: 1250, minAgeMa: 0.05, maxAgeMa: 4550 },
+    u238Pb206: { id: 'u238Pb206', label: '238U → 206Pb', parent: '238U', daughter: '206Pb', halfLifeYears: 4.468e9, halfLifeMa: 4468, minAgeMa: 1.0, maxAgeMa: 4550 }
+  };
+
+  function _geoEvaluateRadiometric(ageMa) {
+    var tMa = Math.max(0, Number.isFinite(Number(ageMa)) ? Number(ageMa) : 0);
+    var out = {};
+    Object.keys(GEO_RADIOMETRIC_ISOTOPES).forEach(function (key) {
+      var iso = GEO_RADIOMETRIC_ISOTOPES[key];
+      var halfLives = tMa / iso.halfLifeMa;
+      var lambdaPerMa = Math.LN2 / iso.halfLifeMa;
+      var parentFraction = halfLives > 100 ? 0 : Math.pow(2, -halfLives);
+      var daughterFraction = 1 - parentFraction;
+      var daughterParentRatio = parentFraction > 1e-12 ? (daughterFraction / parentFraction) : Infinity;
+      var inRange = tMa >= iso.minAgeMa && tMa <= iso.maxAgeMa;
+      var computedAgeMa = Number.isFinite(daughterParentRatio)
+        ? iso.halfLifeMa * (Math.log(1 + daughterParentRatio) / Math.LN2)
+        : tMa;
+      out[key] = {
+        id: iso.id,
+        label: iso.label,
+        parent: iso.parent,
+        daughter: iso.daughter,
+        halfLifeMa: iso.halfLifeMa,
+        halfLifeYears: iso.halfLifeYears,
+        decayConstantPerMa: lambdaPerMa,
+        ageMa: tMa,
+        halfLivesElapsed: halfLives,
+        parentFraction: parentFraction,
+        daughterFraction: daughterFraction,
+        daughterParentRatio: daughterParentRatio,
+        computedAgeMa: computedAgeMa,
+        inRange: inRange
+      };
+    });
+    return out;
+  }
+
+  function computeStratigraphicColumn(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var defaultLayers = [
+      { id: 'basement', name: 'Granitic Basement', rockType: 'igneous', thicknessM: 320, ageMa: 340, cutByIntrusion: true, aboveUnconformity: false },
+      { id: 'limestone', name: 'Marine Limestone', rockType: 'sedimentary', thicknessM: 210, ageMa: 250, cutByIntrusion: true, aboveUnconformity: false },
+      { id: 'shale', name: 'Fossiliferous Shale', rockType: 'sedimentary', thicknessM: 180, ageMa: 185, cutByIntrusion: true, aboveUnconformity: false },
+      { id: 'sandstone', name: 'Cross-Bedded Sandstone', rockType: 'sedimentary', thicknessM: 150, ageMa: 95, cutByIntrusion: false, aboveUnconformity: true },
+      { id: 'alluvium', name: 'Holocene Alluvium', rockType: 'sedimentary', thicknessM: 35, ageMa: 0.00573, cutByIntrusion: false, aboveUnconformity: true }
+    ];
+    var rawLayers = Array.isArray(cfg.layers) && cfg.layers.length > 0 ? cfg.layers : defaultLayers;
+    var faultThrowM = Number.isFinite(Number(cfg.faultThrowM)) ? Math.max(-500, Math.min(500, Number(cfg.faultThrowM))) : 0;
+    var hasUnconformity = !!cfg.erosionUnconformity;
+    var unconformityGapMa = typeof cfg.erosionUnconformity === 'number' && Number.isFinite(cfg.erosionUnconformity)
+      ? Math.max(0, cfg.erosionUnconformity)
+      : (hasUnconformity ? 45 : 0);
+
+    // Normalize layers and sort bottom-to-top by age (older deepest per Superposition)
+    var normalized = rawLayers.map(function (ly, idx) {
+      var obj = (ly && typeof ly === 'object') ? ly : {};
+      var thick = Number.isFinite(Number(obj.thicknessM)) ? Math.max(1, Number(obj.thicknessM)) : 100;
+      var age = Number.isFinite(Number(obj.ageMa)) ? Math.max(0, Number(obj.ageMa)) : Math.max(1, (rawLayers.length - idx) * 60);
+      return {
+        id: String(obj.id || ('layer_' + (idx + 1))),
+        name: String(obj.name || ('Stratum ' + (idx + 1))),
+        rockType: String(obj.rockType || 'sedimentary'),
+        thicknessM: thick,
+        ageMa: age,
+        cutByIntrusion: obj.cutByIntrusion !== undefined ? !!obj.cutByIntrusion : (idx < Math.max(1, rawLayers.length - 1)),
+        aboveUnconformity: obj.aboveUnconformity !== undefined ? !!obj.aboveUnconformity : (hasUnconformity && idx >= Math.ceil(rawLayers.length * 0.6))
+      };
+    });
+
+    // Bottom (oldest) to top (youngest)
+    var orderedFromOldest = normalized.slice().sort(function (a, b) { return b.ageMa - a.ageMa; });
+    var totalThicknessM = orderedFromOldest.reduce(function (acc, ly) { return acc + ly.thicknessM; }, 0);
+    var runningTop = totalThicknessM;
+    var column = orderedFromOldest.map(function (ly, idx) {
+      var baseDepthM = runningTop;
+      var topDepthM = Math.max(0, runningTop - ly.thicknessM);
+      runningTop = topDepthM;
+      return Object.assign({}, ly, {
+        superpositionRankFromOldest: idx + 1,
+        topDepthM: topDepthM,
+        baseDepthM: baseDepthM,
+        midpointDepthM: (topDepthM + baseDepthM) / 2,
+        radiometric: _geoEvaluateRadiometric(ly.ageMa)
+      });
+    });
+
+    var cutLayers = column.filter(function (ly) { return ly.cutByIntrusion; });
+    var uncutLayers = column.filter(function (ly) { return !ly.cutByIntrusion; });
+    var youngestCutAgeMa = cutLayers.length ? Math.min.apply(null, cutLayers.map(function (l) { return l.ageMa; })) : (column.length ? column[column.length - 1].ageMa : 150);
+    var oldestUncutAgeMa = uncutLayers.length ? Math.max.apply(null, uncutLayers.map(function (l) { return l.ageMa; })) : 0;
+
+    var rawIntrusionAge = cfg.intrusionAgeMa !== undefined && cfg.intrusionAgeMa !== null && Number.isFinite(Number(cfg.intrusionAgeMa))
+      ? Math.max(0, Number(cfg.intrusionAgeMa))
+      : Math.max(1, youngestCutAgeMa * 0.72);
+    var intrusionAgeMa = rawIntrusionAge;
+    var crossCuttingConsistent = cutLayers.every(function (ly) { return intrusionAgeMa <= ly.ageMa; });
+    var intrusionRadiometric = _geoEvaluateRadiometric(intrusionAgeMa);
+
+    // Fault cuts all units below the unconformity (or all units if no unconformity)
+    var faultedLayers = hasUnconformity ? column.filter(function (ly) { return !ly.aboveUnconformity; }) : column;
+    var faultAgeMa = faultedLayers.length
+      ? Math.max(0.5, Math.min.apply(null, faultedLayers.map(function (l) { return l.ageMa; })) * 0.85)
+      : Math.max(0.5, intrusionAgeMa * 0.8);
+    if (faultThrowM !== 0 && hasUnconformity) {
+      var belowMaxMin = faultedLayers.length ? Math.min.apply(null, faultedLayers.map(function (l) { return l.ageMa; })) : 120;
+      var aboveLayers = column.filter(function (ly) { return ly.aboveUnconformity; });
+      var aboveMax = aboveLayers.length ? Math.max.apply(null, aboveLayers.map(function (l) { return l.ageMa; })) : 0;
+      faultAgeMa = (belowMaxMin + aboveMax) / 2;
+    }
+
+    // Build chronological history from oldest to youngest
+    var events = column.map(function (ly) {
+      return {
+        id: 'dep_' + ly.id,
+        label: ly.name,
+        ageMa: ly.ageMa,
+        principle: 'superposition',
+        type: 'deposition'
+      };
+    });
+    if (intrusionAgeMa > 0) {
+      events.push({
+        id: 'igneous_intrusion',
+        label: 'Cross-Cutting Igneous Intrusion',
+        ageMa: intrusionAgeMa,
+        principle: 'cross-cutting',
+        type: 'intrusion',
+        cutsLayerIds: cutLayers.map(function (l) { return l.id; })
+      });
+    }
+    if (faultThrowM !== 0) {
+      events.push({
+        id: 'tectonic_fault',
+        label: (faultThrowM > 0 ? 'Reverse/Thrust' : 'Normal') + ' Fault (' + Math.abs(faultThrowM) + ' m throw)',
+        ageMa: faultAgeMa,
+        principle: 'cross-cutting',
+        type: 'fault',
+        faultThrowM: faultThrowM
+      });
+    }
+    if (hasUnconformity) {
+      var below = column.filter(function (l) { return !l.aboveUnconformity; });
+      var above = column.filter(function (l) { return l.aboveUnconformity; });
+      var uAge = below.length && above.length
+        ? (Math.min.apply(null, below.map(function (l) { return l.ageMa; })) + Math.max.apply(null, above.map(function (l) { return l.ageMa; }))) / 2
+        : Math.max(1, intrusionAgeMa * 0.9);
+      events.push({
+        id: 'erosion_unconformity',
+        label: 'Erosional Unconformity (hiatus ~' + Math.round(unconformityGapMa) + ' Ma)',
+        ageMa: uAge,
+        principle: 'unconformity',
+        type: 'unconformity',
+        hiatusMa: unconformityGapMa
+      });
+    }
+    events.sort(function (a, b) { return b.ageMa - a.ageMa; });
+
+    return {
+      layersFromOldest: column,
+      layersFromYoungest: column.slice().reverse(),
+      oldestLayer: column[0] || null,
+      youngestLayer: column[column.length - 1] || null,
+      totalThicknessM: totalThicknessM,
+      faultThrowM: faultThrowM,
+      faultKind: faultThrowM === 0 ? 'none' : (faultThrowM > 0 ? 'reverse' : 'normal'),
+      intrusionAgeMa: intrusionAgeMa,
+      intrusionCutsIds: cutLayers.map(function (l) { return l.id; }),
+      crossCuttingConsistent: crossCuttingConsistent,
+      erosionUnconformity: hasUnconformity,
+      unconformityHiatusMa: unconformityGapMa,
+      chronologyOldestToYoungest: events,
+      radiometric: {
+        intrusion: intrusionRadiometric,
+        isotopes: GEO_RADIOMETRIC_ISOTOPES,
+        evaluateAtMa: _geoEvaluateRadiometric
+      },
+      oldestUncutAgeMa: oldestUncutAgeMa,
+      youngestCutAgeMa: youngestCutAgeMa
+    };
+  }
+
+  function classifyMetamorphicFacies(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var tempC = Number.isFinite(Number(cfg.tempC)) ? Math.max(0, Math.min(1400, Number(cfg.tempC))) : 450;
+    var pressureGPa = Number.isFinite(Number(cfg.pressureGPa)) ? Math.max(0, Math.min(4.0, Number(cfg.pressureGPa))) : 0.5;
+    var depthKm = pressureGPa * 35;
+    var geothermalGradientCPerKm = depthKm > 0.05 ? (tempC / depthKm) : (tempC / 0.05);
+    var gradientRegime = geothermalGradientCPerKm <= 16 ? 'subduction'
+      : (geothermalGradientCPerKm <= 45 ? 'continental' : 'contact');
+
+    var facies, id, indexMinerals, protolithExample, tectonicSetting, color;
+    var bsBoundaryP = 0.45 + 0.0015 * Math.max(0, tempC - 260);
+    if ((pressureGPa >= 0.28 && tempC >= 900) || (pressureGPa < 0.28 && tempC >= 850)) {
+      facies = 'Anatexis';
+      id = 'anatexis';
+      indexMinerals = ['Quartz-feldspar melt', 'Sillimanite', 'Cordierite', 'Garnet restite'];
+      protolithExample = 'Migmatite / partial crustal melt';
+      tectonicSetting = 'Deep thickened orogenic root or mafic underplating';
+      color = '#ef4444';
+    } else if (pressureGPa >= 1.2 && tempC >= 450) {
+      facies = 'Eclogite';
+      id = 'eclogite';
+      indexMinerals = ['Omphacite', 'Pyrope Garnet', 'Rutile', 'Kyanite'];
+      protolithExample = 'Subducted oceanic basalt → dense eclogite';
+      tectonicSetting = 'Deep subduction slab (>42 km depth)';
+      color = '#a855f7';
+    } else if (pressureGPa >= 1.45 && tempC >= 380) {
+      facies = 'Eclogite';
+      id = 'eclogite';
+      indexMinerals = ['Omphacite', 'Pyrope Garnet', 'Rutile', 'Kyanite'];
+      protolithExample = 'Subducted oceanic basalt → dense eclogite';
+      tectonicSetting = 'Deep subduction slab (>50 km depth)';
+      color = '#a855f7';
+    } else if (tempC < 260 && pressureGPa < 0.45) {
+      facies = 'Zeolite';
+      id = 'zeolite';
+      indexMinerals = ['Laumontite', 'Heulandite', 'Analcime', 'Smectite'];
+      protolithExample = 'Buried volcaniclastics & shallow sediments';
+      tectonicSetting = 'Shallow sedimentary basin burial (1–15 km)';
+      color = '#38bdf8';
+    } else if (pressureGPa < 0.28 && tempC >= 260) {
+      facies = 'Hornfels';
+      id = 'hornfels';
+      indexMinerals = ['Andalusite', 'Cordierite', 'Wollastonite', 'Spinel'];
+      protolithExample = 'Contact-baked shale → hornfels; limestone → marble';
+      tectonicSetting = 'Shallow thermal aureole around an igneous pluton';
+      color = '#f97316';
+    } else if (tempC < 500 && pressureGPa >= bsBoundaryP) {
+      facies = 'Blueschist';
+      id = 'blueschist';
+      indexMinerals = ['Glaucophane', 'Lawsonite', 'Jadeite', 'Aragonite'];
+      protolithExample = 'Cold subducted basalt → glaucophane blueschist';
+      tectonicSetting = 'Cold, high-pressure subduction zone (<=15 C/km)';
+      color = '#2563eb';
+    } else if (tempC < 500) {
+      facies = 'Greenschist';
+      id = 'greenschist';
+      indexMinerals = ['Chlorite', 'Actinolite', 'Epidote', 'Albite'];
+      protolithExample = 'Shale → slate/phyllite; basalt → greenschist';
+      tectonicSetting = 'Low-to-medium grade regional Barrovian metamorphism';
+      color = '#10b981';
+    } else if (tempC < 700) {
+      facies = 'Amphibolite';
+      id = 'amphibolite';
+      indexMinerals = ['Hornblende', 'Garnet', 'Staurolite', 'Kyanite'];
+      protolithExample = 'Mafic rock → amphibolite; pelite → garnet schist';
+      tectonicSetting = 'Mid-to-lower crust in continental collision belts';
+      color = '#eab308';
+    } else {
+      facies = 'Granulite';
+      id = 'granulite';
+      indexMinerals = ['Orthopyroxene', 'Sillimanite', 'Garnet', 'Plagioclase'];
+      protolithExample = 'High-grade gneiss → anhydrous granulite';
+      tectonicSetting = 'Hot lower continental crust (25–45 km depth)';
+      color = '#f59e0b';
+    }
+
+    return {
+      id: id,
+      facies: facies,
+      tempC: tempC,
+      pressureGPa: pressureGPa,
+      pressureMPa: pressureGPa * 1000,
+      depthKm: depthKm,
+      geothermalGradientCPerKm: geothermalGradientCPerKm,
+      gradientRegime: gradientRegime,
+      partialMeltingRisk: tempC >= 680 && pressureGPa >= 0.2,
+      indexMinerals: indexMinerals,
+      protolithExample: protolithExample,
+      tectonicSetting: tectonicSetting,
+      color: color
+    };
+  }
+
+  // ── Cross-section studio: pure geometry ─────────────────────────────────────
+  // A section line A→A′ across the block: az = compass bearing walked from A to A′ (90 = west→east),
+  // off = shift of the line toward the viewer. n points at the viewer, who sees A on the left.
+  function sectionLine(az, off) {
+    var a = (Number(az) || 0) * Math.PI / 180, ux = Math.sin(a), uz = -Math.cos(a), nx = Math.cos(a), nz = Math.sin(a), o = Number(off) || 0;
+    var cx = WORLD.w / 2 + o * nx, cz = WORLD.d / 2 + o * nz, t0 = -1e9, t1 = 1e9;
+    [[cx, ux, WORLD.w], [cz, uz, WORLD.d]].forEach(function (e) {
+      if (Math.abs(e[1]) < 1e-6) return;
+      var p = -e[0] / e[1], q = (e[2] - e[0]) / e[1];
+      t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q));
+    });
+    return { az: Number(az) || 0, off: o, ux: ux, uz: uz, nx: nx, nz: nz, x0: cx + ux * t0, z0: cz + uz * t0, x1: cx + ux * t1, z1: cz + uz * t1, len: Math.max(0.01, t1 - t0) };
+  }
+  // A line often runs exactly between two rows of cells: it reads (and digs) the row behind it, which the 3D cut keeps.
+  function sectionPoint(line, d) { return [line.x0 + line.ux * d - line.nx * 1e-6, line.z0 + line.uz * d - line.nz * 1e-6]; }
+  // Rock under one map point as a function of depth. digState (id → 'F' | '0' | mask) shows holes as 'dug'.
+  // opts.q = history time and opts.eroded = also draw rock erosion removed (formations only).
+  function sceneColumnAt(X, Z, opts) {
+    opts = opts || {};
+    var eps = 1e-4, cx = fpClampN(X, eps, WORLD.w - eps), cz = fpClampN(Z, eps, WORLD.d - eps), rock;
+    if (SCENE.id === 'formations') {
+      var F = FORMATIONS[FORMATION.id], p = FORMATION.p, q = opts.q == null ? 1 : opts.q, ground = F.own ? -99 : F.land(p, cx, cz, q);
+      rock = function (D) { if (!opts.eroded && D < ground) return 'void'; var k = F.rock(p, cx, cz, D, 0, q); return k === 'air' || k === 'cave' ? 'void' : k; };
+    } else {
+      var globe = SCENE.id === 'deepEarth', gx = cx * NX / WORLD.w - 0.5, gz = cz * NZ / WORLD.d - 0.5, half = SCENE.id === 'crust' ? 0 : 0.5;   // crust rows are bands, the other worlds sample cell centres
+      if (!globe) { gx = fpClampN(gx, 0, NX - 1); gz = fpClampN(gz, 0, NZ - 1); }                                       // a globe keeps its round outline
+      rock = function (D) { var gy = D * NY / WORLD.h - half; return D < 0 ? 'void' : SCENE.gen(gx, globe ? gy : fpClampN(gy, 0, NY - 1e-6 - half), gz); };
+    }
+    var dug = opts.digState; if (!dug) return rock;
+    var vx = Math.floor(cx * NX / WORLD.w), vz = Math.floor(cz * NZ / WORLD.d), lx = Math.floor((cx * NX / WORLD.w - vx) * DIG_SUB), lz = Math.floor((cz * NZ / WORLD.d - vz) * DIG_SUB);
+    return function (D) {
+      var k = rock(D), fy = D * NY / WORLD.h, vy = Math.floor(fy); if (k === 'void' || vy < 0) return k;
+      var state = dug[vx + ',' + vy + ',' + vz];
+      if (!state && dug[vx + ',' + (vy + 1) + ',' + vz] && dug[vx + ',' + (vy + 1) + ',' + vz] !== 'F' && SCENE.id === 'formations' && SCENE.gen(vx, vy, vz) === 'void') return 'dug';   // the sliver of ground above the top cell
+      if (!state || state === 'F') return k;
+      return state === '0' || !digMaskFromHex(state)[digSubIndex(lx, Math.floor((fy - vy) * DIG_SUB), lz)] ? 'dug' : k;
+    };
+  }
+  // One column as runs [key, top, base], boundaries found to about 1 m. PURE.
+  function sectionColumn(rockAt, top, bottom) {
+    var runs = [], n = Math.max(8, Math.round((bottom - top) / 0.2)), eps = 1e-4, prev = rockAt(top + eps), start = top, last = top + eps;
+    for (var i = 1; i <= n; i++) {
+      var D = i === n ? bottom - eps : top + (bottom - top) * i / n, k = rockAt(D);
+      if (k !== prev) {
+        var lo = last, hi = D;
+        for (var b = 0; b < 5; b++) { var mid = (lo + hi) / 2; if (rockAt(mid) === prev) lo = mid; else hi = mid; }
+        runs.push([prev, start, (lo + hi) / 2]); start = (lo + hi) / 2; prev = k;
+      }
+      last = D;
+    }
+    runs.push([prev, start, bottom]);
+    return runs;
+  }
+  // The whole section: columns, area and best label spot of each rock, contacts, and the rocks met at the surface.
+  function sectionModel(line, opts) {
+    opts = opts || {};
+    var n = opts.cols || 240, top = opts.top || 0, bottom = WORLD.h, cols = [], areas = {}, surface = [];
+    for (var i = 0; i < n; i++) {
+      var at = line.len * (i + 0.5) / n, pt = sectionPoint(line, at), runs = sectionColumn(sceneColumnAt(pt[0], pt[1], opts), top, bottom);
+      for (var o = 1; o < runs.length - 1; o++) if (runs[o][0] === 'void') runs[o][0] = 'cave';   // open space with rock above and below it
+      cols.push({ at: at, runs: runs });
+      var ground = null;
+      runs.forEach(function (r) {
+        if (r[0] === 'void' || r[0] === 'dug' || r[0] === 'cave') return;
+        if (!ground) ground = r[0];
+        areas[r[0]] = (areas[r[0]] || 0) + (r[2] - r[1]) * line.len / n;
+      });
+      if (ground && surface[surface.length - 1] !== ground) surface.push(ground);
+    }
+    return { line: line, opts: opts, top: top, bottom: bottom, cols: cols, areas: areas, surface: surface, contacts: sectionContacts(cols), labels: sectionLabelSpots(cols, line.len) };
+  }
+  function sectionContacts(cols) {                             // smooth boundary lines joined from column to column
+    var done = [], open = [];
+    cols.forEach(function (col) {
+      var next = [];
+      for (var j = 1; j < col.runs.length; j++) {
+        var d = col.runs[j][1], pair = col.runs[j - 1][0] + '|' + col.runs[j][0], best = -1;
+        for (var c = 0; c < open.length; c++) if (open[c].pair === pair && Math.abs(open[c].d - d) < 0.4 && (best < 0 || Math.abs(open[c].d - d) < Math.abs(open[best].d - d))) best = c;
+        var chain = best >= 0 ? open.splice(best, 1)[0] : { pair: pair, pts: [] };
+        chain.d = d; chain.pts.push([col.at, d]); next.push(chain);
+      }
+      done = done.concat(open); open = next;
+    });
+    return done.concat(open).filter(function (c) { return c.pts.length > 1; });
+  }
+  function sectionLabelSpots(cols, len) {                      // where each rock is thickest over a useful width
+    var best = {}, reach = Math.max(1, Math.round(cols.length * 0.05));
+    cols.forEach(function (col, i) {
+      if (i < reach || i >= cols.length - reach) return;
+      col.runs.forEach(function (r) {
+        if (r[0] === 'void' || r[0] === 'dug' || r[0] === 'cave') return;
+        var mid = (r[1] + r[2]) / 2, room = r[2] - r[1];
+        for (var s = -1; s <= 1; s += 2) {                     // still inside the same rock to the left and right?
+          var side = cols[i + s * reach].runs.filter(function (o) { return o[0] === r[0] && o[1] < mid && o[2] > mid; })[0];
+          room = side ? Math.min(room, 2 * Math.min(mid - side[1], side[2] - mid)) : 0;
+        }
+        if (room > 0 && (!best[r[0]] || room > best[r[0]].room + 0.02)) best[r[0]] = { at: col.at, d: mid, room: room };
+      });
+    });
+    return best;
+  }
+  // SVG path data: one path per rock, equal neighbouring runs merged into one rectangle.
+  function sectionPaths(model, sx, sy) {
+    var out = {}, open = {}, n = model.cols.length, w = model.line.len / n;
+    function put(r) { out[r.key] = (out[r.key] || '') + 'M' + (r.x0 * sx).toFixed(1) + ' ' + ((r.d0 - model.top) * sy).toFixed(1) + 'H' + (r.x1 * sx + 0.35).toFixed(1) + 'V' + ((r.d1 - model.top) * sy + 0.2).toFixed(1) + 'H' + (r.x0 * sx).toFixed(1) + 'Z'; }
+    model.cols.forEach(function (col, i) {
+      var next = {};
+      col.runs.forEach(function (r) {
+        var id = r[0] + '|' + r[1].toFixed(2) + '|' + r[2].toFixed(2), was = open[id];
+        if (was) { was.x1 = (i + 1) * w; next[id] = was; delete open[id]; } else next[id] = { key: r[0], x0: i * w, x1: (i + 1) * w, d0: r[1], d1: r[2] };
+      });
+      Object.keys(open).forEach(function (id) { put(open[id]); });
+      open = next;
+    });
+    Object.keys(open).forEach(function (id) { put(open[id]); });
+    return out;
+  }
+  // The same section as smooth shapes: one outline per unbroken body of rock (small pictures and the evidence map).
+  function sectionBands(model, sx, sy) {
+    var out = {}, open = [], w = model.line.len / model.cols.length;
+    function at(x, d) { return (x * sx).toFixed(1) + ' ' + ((d - model.top) * sy).toFixed(1); }
+    function put(b) {
+      var first = b.pts[0], last = b.pts[b.pts.length - 1], path = 'M' + at(first[0] - w / 2, first[1]);
+      b.pts.forEach(function (p) { path += 'L' + at(p[0], p[1]); });
+      path += 'L' + at(last[0] + w / 2, last[1]) + 'L' + at(last[0] + w / 2, last[2]);
+      for (var i = b.pts.length - 1; i >= 0; i--) path += 'L' + at(b.pts[i][0], b.pts[i][2]);
+      out[b.key] = (out[b.key] || '') + path + 'L' + at(first[0] - w / 2, first[2]) + 'Z';
+    }
+    model.cols.forEach(function (col, i) {
+      var next = [];
+      col.runs.forEach(function (r) {
+        if (r[0] === 'void' || r[0] === 'dug' || r[0] === 'cave') return;
+        var best = -1, most = 0;
+        open.forEach(function (b, j) { var p = b.pts[b.pts.length - 1], both = Math.min(p[2], r[2]) - Math.max(p[1], r[1]); if (b.key === r[0] && both > most) { most = both; best = j; } });
+        var band = best >= 0 ? open.splice(best, 1)[0] : { key: r[0], pts: [] };
+        band.pts.push([(i + 0.5) * w, r[1], r[2]]); next.push(band);
+      });
+      open.forEach(put); open = next;
+    });
+    open.forEach(put);
+    return out;
+  }
+  // Rock at the surface everywhere: the geologic map. Rows of merged runs [key, x0, x1].
+  function sectionMap(cells, q) {                              // q < 1: the map of an earlier time (formations only)
+    var rows = [], n = cells || 64;
+    for (var j = 0; j < n; j++) {
+      var row = [], Z = (j + 0.5) * WORLD.d / n;
+      for (var i = 0; i < n; i++) {
+        var X = (i + 0.5) * WORLD.w / n, rockAt = sceneColumnAt(X, Z, q < 1 ? { q: q } : null), key = 'void', D = 0;
+        if (SCENE.id === 'formations') { D = FORMATIONS[FORMATION.id].land(FORMATION.p, X, Z, q < 1 ? q : 1); D = (q < 1 ? D : Math.max(0, D)) + 0.03; key = rockAt(D); while (key === 'void' && D < WORLD.h) key = rockAt(D += 0.1); }   // where the youngest layer ends the ground is lower
+        else for (D = 0.02; D < WORLD.h && key === 'void'; D += 0.25) key = rockAt(D);
+        var last = row[row.length - 1];
+        if (last && last[0] === key) last[2] = i + 1; else row.push([key, i, i + 1]);
+      }
+      rows.push(row);
+    }
+    return { n: n, rows: rows };
+  }
+  function sectionMapPaths(map, size) {
+    var out = {}, s = size / map.n;
+    map.rows.forEach(function (row, j) { row.forEach(function (r) { out[r[0]] = (out[r[0]] || '') + 'M' + (r[1] * s).toFixed(1) + ' ' + (j * s).toFixed(1) + 'H' + (r[2] * s + 0.3).toFixed(1) + 'V' + ((j + 1) * s + 0.3).toFixed(1) + 'H' + (r[1] * s).toFixed(1) + 'Z'; }); });
+    return out;
+  }
+  // True tilt of the first layer boundary under a point of the line, and the tilt the section shows.
+  // Along the line the section cuts the slope at an angle, so it can only look flatter. PURE.
+  function sectionDip(line, at, below) {                       // below: 1 = the next boundary further down
+    var step = 0.3, pt = sectionPoint(line, at);
+    var runs = sectionColumn(sceneColumnAt(pt[0], pt[1]), 0, WORLD.h), skip = { 'void': 1, dug: 1, freshWater: 1, faultRock: 1, dolerite: 1, graniteBody: 1, bakedRock: 1, rockSalt: 1, impactBreccia: 1, glacialTill: 1, glacierIce: 1 }, j = -1;
+    for (var i = 1, more = below || 0; i < runs.length && j < 0; i++) if (!skip[runs[i - 1][0]] && (i > 2 || runs[i - 1][2] - runs[i - 1][1] > 0.35) && !skip[runs[i][0]] && more-- <= 0) j = i;
+    if (j < 0) return null;
+    var upper = runs[j - 1][0], lower = runs[j][0], d0 = runs[j][1];
+    function depthAt(dx, dz) {
+      var X = pt[0] + dx, Z = pt[1] + dz; if (X < 0 || Z < 0 || X > WORLD.w || Z > WORLD.d) return null;
+      var found = null;
+      sectionColumn(sceneColumnAt(X, Z), 0, WORLD.h).forEach(function (r, k, all) { if (k && all[k - 1][0] === upper && r[0] === lower && Math.abs(r[1] - d0) < step * 2.5 && (found == null || Math.abs(r[1] - d0) < Math.abs(found - d0))) found = r[1]; });
+      return found;
+    }
+    function slope(x, z) {
+      var a = depthAt(-x * step, -z * step), b = depthAt(x * step, z * step);
+      return a != null && b != null ? (b - a) / (2 * step) : (b != null ? (b - d0) / step : (a != null ? (d0 - a) / step : null));
+    }
+    var along = slope(line.ux, line.uz), across = slope(line.nx, line.nz);
+    if (along == null || across == null) return null;
+    var toDeg = 180 / Math.PI, dip = Math.atan(Math.sqrt(along * along + across * across)) * toDeg;
+    return { upper: upper, lower: lower, depth: d0, trueDip: Math.round(dip), apparentDip: Math.round(Math.atan(Math.abs(along)) * toDeg), bearing: fpBearingTo(along * line.ux + across * line.nx, along * line.uz + across * line.nz) };
+  }
+  // Tilt signs for the map: a long stroke along the layer, a short one down its slope, and the angle.
+  function sectionMapDips() {
+    var out = [];
+    [[2.2, 3], [7, 3], [11.8, 3], [4.4, 10.8], [9.2, 10.8], [12.4, 10.8]].forEach(function (p) { var d = sectionDip(sectionLine(90, p[1] - WORLD.d / 2), p[0]); if (d && d.trueDip <= 75) out.push({ x: p[0], z: p[1], dip: d.trueDip, bearing: d.bearing }); });
+    return out;
+  }
+  // What one borehole through a formation tells you: layers met twice, older rock above younger, layers missing.
+  function boreholeReading(runs, f) {
+    var order = formationBedOrder(f || { id: 'folds', p: [] }), seen = {}, out = { repeated: [], upside: null, missing: [] }, last = null;
+    (runs || []).forEach(function (r) {
+      var at = order.indexOf(r[0]); if (at < 0) return;
+      if (last !== null && at !== last) {
+        if (seen[at] && out.repeated.indexOf(r[0]) < 0) out.repeated.push(r[0]);
+        if (at < last && !out.upside) out.upside = [order[last], r[0]];
+        if (at > last + 1) out.missing = out.missing.concat(order.slice(last + 1, at).filter(function (k) { return out.missing.indexOf(k) < 0; }));
+      }
+      seen[at] = 1; last = at;
+    });
+    return out;
+  }
+  // Depth or distance as text in the scene's own scale (metres for small blocks, kilometres for big ones).
+  function sectionTallKm() { return SCENE.kmPerWorldH * (SCENE.id === 'deepEarth' ? 2 : 1); }   // the globe is cut right through, pole to pole
+  function sectionDistance(units, t) {
+    t = t || geoEnglishT;
+    var m = units / WORLD.h * sectionTallKm() * 1000;
+    if (SCENE.kmPerWorldH < 0.1) return t('stem.geology.ui.metres', '{n} m', { n: formatMeasurementNumber(m, 1) });
+    if (SCENE.kmPerWorldH < 5) return t('stem.geology.ui.metres', '{n} m', { n: formatMeasurementNumber(Math.round(m / 10) * 10, 0) });
+    return t('stem.geology.ui.kilometres', '{n} km', { n: formatMeasurementNumber(m / 1000, m < 20000 ? 1 : 0) });
+  }
+
+  // ── Excavation plans: design the hole before you dig it ─────────────────────
+  var EXCAVATION_PLANS = {
+    shaft:  { id: 'shaft', icon: '🕳️', label: 'Shaft', body: 'One narrow hole straight down. It moves little rock, but shows only one place.' },
+    pit:    { id: 'pit', icon: '⬜', label: 'Test pit', body: 'A small square hole. Its four walls show how layers continue in every direction.' },
+    trench: { id: 'trench', icon: '📏', label: 'Long trench', body: 'A long, narrow cut along your section line. Its walls show the layers side by side.' },
+    bench:  { id: 'bench', icon: '🏟️', label: 'Stepped open pit', body: 'A wide pit with walls that step back. It moves a lot of rock, but its walls stand more safely than straight ones.' },
+    tunnel: { id: 'tunnel', icon: '🚇', label: 'Tunnel', body: 'A level passage from A to the marker. It crosses tilted layers without removing the rock above.' }
+  };
+  var EXCAVATION_WEAK = { soil: 1, shale: 1, mudstone: 1, darkShale: 1, coalSeam: 1, conglomerate: 1, faultRock: 1, sediment: 1, molasse: 1, thrustZone: 1, volcanicAsh: 1, impactBreccia: 1, lakeMud: 1, deltaSand: 1, glacialTill: 1, glacierIce: 1 };
+  var EXCAVATION_WET = { sandstone: 1, duneSandstone: 1, riverSandstone: 1, reefLimestone: 1, molasse: 1, deltaSand: 1 };
+  function groundRow(x, z) { for (var y = 0; y < NY; y++) { var k = SCENE.gen(x, y, z); if (k !== 'void') return y; } return NY; }
+  // Cells a plan would remove. at = distance along the line, depth in 100 m-style units below the ground
+  // (below the top of the block for a tunnel). Sorted top down, no duplicates. PURE.
+  // walls: [degrees toward A, degrees toward A′] for a stepped pit; without them every wall steps back at 45°.
+  function excavationPlanCells(kind, line, at, depth, walls) {
+    var seen = {}, cells = [], v = WORLD.w / NX, vy = WORLD.h / NY, rows = Math.max(1, Math.round(depth / vy)), c = sectionPoint(line, at);
+    function add(x, y, z) { var id = x + ',' + y + ',' + z; if (x < 0 || z < 0 || y < 0 || x >= NX || z >= NZ || y >= NY || seen[id]) return; seen[id] = 1; cells.push({ x: x, y: y, z: z, id: id }); }
+    function column(x, z, count) { if (x < 0 || z < 0 || x >= NX || z >= NZ) return; var g = groundRow(x, z); for (var k = 0; k < count; k++) add(x, g + k, z); }
+    var ix = fpClampN(Math.floor(c[0] / v), 0, NX - 1), iz = fpClampN(Math.floor(c[1] / v), 0, NZ - 1), s, pt;
+    if (kind === 'shaft') column(ix, iz, rows);
+    else if (kind === 'pit') { for (var px = -1; px <= 1; px++) for (var pz = -1; pz <= 1; pz++) column(ix + px, iz + pz, rows); }
+    else if (kind === 'bench' && walls) {
+      var ground = groundRow(ix, iz), tanA = degTan(walls[0]) * v, tanB = degTan(walls[1]) * v;
+      for (var wx = 0; wx < NX; wx++) for (var wz = 0; wz < NZ; wz++) {
+        var du = (wx - ix) * line.ux + (wz - iz) * line.uz, dn = Math.abs((wx - ix) * line.nx + (wz - iz) * line.nz), deep = rows * vy - Math.max(du < 0 ? -du * tanA : du * tanB, dn * v);
+        if (deep > 0) for (var wy = groundRow(wx, wz); wy < NY && (wy - ground + 1) * vy <= deep + 1e-6; wy++) add(wx, wy, wz);
+      }
+    } else if (kind === 'bench') {
+      var g0 = groundRow(ix, iz), reach = Math.min(rows, Math.floor(6.6 / v));
+      for (var bx = -reach; bx <= reach; bx++) for (var bz = -reach; bz <= reach; bz++) {
+        var ring = Math.max(Math.abs(bx), Math.abs(bz)), x = ix + bx, z = iz + bz;
+        if (x < 0 || z < 0 || x >= NX || z >= NZ) continue;
+        for (var y = groundRow(x, z); y <= g0 + rows - 1 - ring && y < NY; y++) add(x, y, z);
+      }
+    } else if (kind === 'trench') {
+      for (s = Math.max(0, at - 5); s <= Math.min(line.len, at + 5); s += v / 3) { pt = sectionPoint(line, s); column(Math.floor(pt[0] / v), Math.floor(pt[1] / v), rows); }
+    } else if (kind === 'tunnel') {
+      var ty = Math.min(NY - 1, rows - 1);
+      for (s = 0; s <= at; s += v / 3) { pt = sectionPoint(line, s); add(Math.floor(fpClampN(pt[0], 0, WORLD.w - 1e-6) / v), ty, Math.floor(fpClampN(pt[1], 0, WORLD.d - 1e-6) / v)); }
+    }
+    return cells.sort(function (a, b) { return a.y - b.y || a.x - b.x || a.z - b.z; });
+  }
+  // What a plan does: blocks per rock, what must stay, and what a geologist would warn about. PURE.
+  function excavationPlanReport(kind, cells, digState) {
+    var out = { ids: [], byKey: {}, layers: 0, water: 0, molten: 0, already: 0, deepKm: 0, notes: [] }, dug = digState || {}, weak = false, wet = false, minY = NY, maxY = -1;
+    (cells || []).forEach(function (cell) {
+      var key = SCENE.gen(cell.x, cell.y, cell.z); if (key === 'void') return;
+      if (dug[cell.id] === '0') { out.already++; return; }
+      if (FP_FLUID_MATERIALS[key]) { out.water++; return; }
+      var R = SCENE.palette[key] || ROCKS[key] || {};
+      if (!fpMiningProfile(key, R.type).mineable) { out.molten++; return; }
+      out.ids.push(cell.id); out.byKey[key] = (out.byKey[key] || 0) + 1;
+      if (EXCAVATION_WEAK[key]) weak = true;
+      if (EXCAVATION_WET[key] && cell.y * WORLD.h / NY >= 2.5) wet = true;
+      minY = Math.min(minY, cell.y); maxY = Math.max(maxY, cell.y);
+    });
+    out.layers = Object.keys(out.byKey).length; out.deepKm = maxY < 0 ? 0 : (maxY + 1) * KM_PER_VOXEL;
+    var surface = SCENE.id === 'crust' || SCENE.id === 'formations' || SCENE.id === 'collision';
+    if (out.molten) out.notes.push('molten');
+    if (out.water) out.notes.push('water'); else if (wet && surface) out.notes.push('seep');
+    if (kind === 'bench') out.notes.push('stepped'); else if (kind !== 'tunnel' && weak && maxY - minY >= 2) out.notes.push('walls');
+    if (kind === 'tunnel' && weak) out.notes.push('roof');
+    if (out.deepKm > 12.3) out.notes.push('kola'); else if (out.deepKm > 4) out.notes.push('mine');
+    return out;
+  }
+  // The walls a shaft, pit or trench will show, each as seen from inside, in the order you meet them turning right. PURE.
+  function excavationWalls(kind, line, at, depth) {
+    if (SCENE.id !== 'formations' || (kind !== 'shaft' && kind !== 'pit' && kind !== 'trench')) return null;
+    var v = WORLD.w / NX, vy = WORLD.h / NY, c = sectionPoint(line, at), out = [], top = WORLD.h, low = 0, down = Math.max(1, Math.round(depth / vy)) * vy;
+    function wall(x0, z0, x1, z1) {
+      var len = Math.sqrt((x1 - x0) * (x1 - x0) + (z1 - z0) * (z1 - z0)); if (len < 0.05) return; var ux = (x1 - x0) / len, uz = (z1 - z0) / len;
+      for (var i = 0; i <= 8; i++) { var g = groundRow(fpClampN(Math.floor((x0 + ux * len * i / 8) / v), 0, NX - 1), fpClampN(Math.floor((z0 + uz * len * i / 8) / v), 0, NZ - 1)) * vy; top = Math.min(top, g); low = Math.max(low, g); }
+      out.push({ side: fpBearingTo(uz, -ux), line: { ux: ux, uz: uz, nx: -uz, nz: ux, x0: x0, z0: z0, x1: x1, z1: z1, len: len } });
+    }
+    if (kind === 'trench') {
+      var a = sectionPoint(line, Math.max(0, at - 5)), b = sectionPoint(line, Math.min(line.len, at + 5)), w = v / 2, cl = function (n) { return fpClampN(n, 0.001, WORLD.w - 0.001); };
+      wall(cl(a[0] - line.nx * w), cl(a[1] - line.nz * w), cl(b[0] - line.nx * w), cl(b[1] - line.nz * w)); wall(cl(b[0] + line.nx * w), cl(b[1] + line.nz * w), cl(a[0] + line.nx * w), cl(a[1] + line.nz * w));
+    } else {
+      var r = kind === 'pit' ? 1 : 0, ix = fpClampN(Math.floor(c[0] / v), 0, NX - 1), iz = fpClampN(Math.floor(c[1] / v), 0, NZ - 1), xa = Math.max(0, ix - r) * v, xb = Math.min(NX, ix + r + 1) * v, za = Math.max(0, iz - r) * v, zb = Math.min(NZ, iz + r + 1) * v;
+      wall(xa, za, xb, za); wall(xb, za, xb, zb); wall(xb, zb, xa, zb); wall(xa, zb, xa, za);
+    }
+    return { top: top, bottom: Math.min(WORLD.h, low + down), walls: out };
+  }
+  // Tilt that a wall or section running toward this bearing shows. PURE.
+  function apparentDip(trueDip, dipBearing, bearing) { return Math.round(Math.atan(Math.tan(trueDip * Math.PI / 180) * Math.abs(Math.cos((dipBearing - bearing) * Math.PI / 180))) * 180 / Math.PI); }
+  function mineTruckLoads(blocks) {                            // formations world only: rock weighs 2.6 tons per cubic meter, a giant truck takes 360 tons
+    var n = blocks * (WORLD.w / NX) * (WORLD.d / NZ) * (WORLD.h / NY) * 1e6 * 2.6 / 360, step = Math.pow(10, Math.max(0, Math.floor(Math.log(Math.max(1, n)) / Math.LN10) - 1));
+    return Math.round(n / step) * step;
+  }
+  // Add one planned dig to saved history as ONE undo step (used when there is no 3D engine). PURE.
+  function excavationWithPlan(saved, ids) {
+    var history = saved && Array.isArray(saved.history) ? saved.history : [], state = digReplay(history), entry = { c: {} };
+    ids.forEach(function (id) { var before = state[id] || 'F'; if (before !== '0') entry.c[id] = [before, '0']; });
+    if (!Object.keys(entry.c).length) return { history: history.slice(), redo: (saved && saved.redo || []).slice() };
+    return { history: digFoldHistory(history.concat([entry]), DIG_HISTORY_MAX, DIG_HISTORY_KEEP), redo: [] };
+  }
+  function excavationUndoSaved(saved) {
+    var history = (saved && saved.history || []).slice(), last = history[history.length - 1];
+    if (!last || last.b) return { history: history, redo: (saved && saved.redo || []).slice() };
+    history.pop();
+    return { history: history, redo: (saved.redo || []).concat([last]) };
+  }
+
+  // ── Underground detective: name a hidden formation from a few boreholes ─────
+  var DETECTIVE_IDS = ['folds', 'rift', 'thrust', 'unconformity', 'intrusions', 'saltDome'], DETECTIVE_BUDGET = 6, DETECTIVE_SITES = 13;
+  function detectiveCase(seed) {
+    var n = Math.max(1, Math.floor(Number(seed) || 1)), roll = function (k) { return digNoise(n * 7 + 3, k * 13 + 1, n + k); };
+    // No repeats inside a round of six: each round is its own shuffle of the six structures.
+    var round = Math.floor((n - 1) / DETECTIVE_IDS.length), bag = DETECTIVE_IDS.slice();
+    for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(digNoise(round * 11 + 5, i, 77) * (i + 1)), hold = bag[i]; bag[i] = bag[j]; bag[j] = hold; }
+    var id = bag[(n - 1) % bag.length], F = FORMATIONS[id];
+    var p = F.params.map(function (q, k) { return q.min + (q.max - q.min) * (0.45 + 0.45 * roll(k + 1)); });
+    if (id === 'folds') p[1] = 0;                              // the line crosses the fold square on
+    return { seed: n, id: id, p: normalizeFormation({ id: id, p: p }).p, flip: roll(9) > 0.5 };
+  }
+  function detectiveSiteX(site) { return WORLD.w * (site + 0.5) / DETECTIVE_SITES; }
+  function detectiveRock(kase, X) {                            // rock under one spot of the hidden section
+    var F = FORMATIONS[kase.id], x = kase.flip ? WORLD.w - X : X, Z = kase.id === 'slip' ? 9 : 7.2, ground = F.land(kase.p, x, Z, 1);
+    return function (D) { if (D < ground) return 'void'; var k = F.rock(kase.p, x, Z, D, 0, 1); return k === 'air' || k === 'cave' ? 'void' : k; };
+  }
+  function detectiveColumn(kase, X) { return sectionColumn(detectiveRock(kase, X), 0, WORLD.h); }
+  function detectiveStars(boreholes, wrongTries) { return Math.max(1, 3 - (boreholes > 4 ? 1 : 0) - (wrongTries > 0 ? 1 : 0)); }
+  // Rock symbols that follow the layers: bricks, dots and dashes sit on bedding lines, so they tilt, bend
+  // and break with the rock as on a geologist's drawing. Every rock() leaves the undisturbed height of the
+  // spot inside its layer in BED_AT; equal heights are joined from column to column. PURE.
+  var BED_MARKS = {
+    mudstone: { kind: 'dash', gap: 0.34, on: 4, off: 3 }, darkShale: { kind: 'dash', gap: 0.21, on: 9, off: 2 }, reefLimestone: { kind: 'brick', gap: 0.46, on: 7 },
+    riverSandstone: { kind: 'dots', gap: 0.27, on: 3 }, duneSandstone: { kind: 'dunes', gap: 0.6, on: 3 }, conglomerate: { kind: 'pebbles', gap: 0.4, on: 5 },
+    coalSeam: { kind: 'dash', gap: 0.24, on: 30, off: 1 }, basaltLava: { kind: 'columns', gap: 0.5, on: 4 },
+    volcanicAsh: { kind: 'dots', gap: 0.2, on: 2 }, deltaSand: { kind: 'dots', gap: 0.24, on: 3 }, lakeMud: { kind: 'dash', gap: 0.16, on: 14, off: 2 }, glacierIce: { kind: 'dash', gap: 0.34, on: 10, off: 4 }
+  };
+  function sectionMarks(columnAt, len, top, bottom, sx, sy) {
+    var n = Math.max(8, Math.round(len / 0.125)), dx = len / n, out = {}, open = [], past = [];
+    function X(i) { return ((i + 0.5) * dx * sx).toFixed(1); } function Y(d) { return ((d - top) * sy).toFixed(1); }
+    function put(k, path) { out[k] = (out[k] || '') + path; }
+    function match(list, c, reach) { var best = null; (list || []).forEach(function (o) { if (o.r === c.r && o.k === c.k && Math.abs(o.d - c.d) < reach && (!best || Math.abs(o.d - c.d) < Math.abs(best.d - c.d))) best = o; }); return best; }
+    function whole(i, c) {                                     // a pebble is drawn only where all of it fits inside its rock
+      var at = (i + 0.5) * dx; if (at < 0.2 || at > len - 0.2) return false;
+      var here = columnAt(at); return here(c.d - 0.14) === c.r && here(c.d + 0.14) === c.r && columnAt(at - 0.18)(c.d) === c.r && columnAt(at + 0.18)(c.d) === c.r;
+    }
+    for (var i = 0; i < n; i++) {
+      var rockAt = columnAt((i + 0.5) * dx), hits = [], key = null, bed = 0, run = 0;
+      for (var D = top + 0.02; D < bottom; D += 0.1) {
+        BED_AT = NaN;
+        var k = rockAt(D), M = BED_MARKS[k], at = BED_AT;
+        if (k !== key) run++;
+        else if (M && Math.abs(at - bed) < 0.5) {
+          var a = Math.floor(bed / M.gap), b = Math.floor(at / M.gap);
+          if (a !== b) { var level = Math.max(a, b); hits.push({ r: k, k: level, run: run, d: D - 0.1 + 0.1 * (level * M.gap - bed) / (at - bed) }); }
+        }
+        key = k; bed = at;
+      }
+      hits.forEach(function (c, j) {
+        var style = BED_MARKS[c.r], phase = i + (c.k & 1) * Math.ceil(style.on / 2), was = match(open, c, 0.4), next = hits[j + 1];
+        if (style.kind === 'dash') {
+          var spot = (i + c.k * 5 + 5000) % (style.on + style.off);
+          if (was && spot > 0 && spot <= style.on) { c.from = was.from || was; if (spot % 3 === 0 || spot === style.on || i === n - 1) { put(c.r, 'M' + X(c.from.i) + ' ' + Y(c.from.d) + 'L' + X(i) + ' ' + Y(c.d)); c.from = null; } }
+        }
+        else if (style.kind === 'dots') { if (phase % style.on === 0) put(c.r, 'M' + X(i) + ' ' + Y(c.d) + 'h.01'); }
+        else if (style.kind === 'pebbles') { if (phase % style.on === 0 && whole(i, c)) { var r = (0.09 + 0.05 * ((i * 7 + c.k * 3) & 3) / 3) * sy; put(c.r, 'M' + (Number(X(i)) - r * 1.3).toFixed(1) + ' ' + Y(c.d) + 'a' + (r * 1.3).toFixed(1) + ' ' + r.toFixed(1) + ' 0 1 0 ' + (r * 2.6).toFixed(1) + ' 0a' + (r * 1.3).toFixed(1) + ' ' + r.toFixed(1) + ' 0 1 0-' + (r * 2.6).toFixed(1) + ' 0'); } }
+        else {
+          if (was && style.kind !== 'columns' && (i % 3 === 0 || i === n - 1 || !was.from)) { put(c.r, 'M' + X((was.from || was).i) + ' ' + Y((was.from || was).d) + 'L' + X(i) + ' ' + Y(c.d)); c.from = c; } else if (was) c.from = was.from || was;
+          if (next && next.run === c.run && Math.abs(next.k - c.k) === 1) {
+            if (style.kind === 'brick' && phase % style.on === 0) put(c.r, 'M' + X(i) + ' ' + Y(c.d) + 'V' + Y(next.d));
+            if (style.kind === 'columns' && i % style.on === 0) put(c.r, 'M' + X(i) + ' ' + Y(c.d) + 'V' + Y(next.d));
+          }
+          if (style.kind === 'dunes' && i % style.on === 0) {               // sloping lines left by moving dunes
+            var upper = match(past[i - 7], { r: c.r, k: c.k - 1, d: c.d - style.gap }, 0.7);
+            if (upper) put(c.r, 'M' + X(i - 7) + ' ' + Y(upper.d) + 'Q' + X(i - 5) + ' ' + Y(c.d - (c.d - upper.d) * 0.2) + ' ' + X(i) + ' ' + Y(c.d));
+          }
+        }
+        c.i = i;
+      });
+      open = hits; past[i] = hits;
+    }
+    return out;
+  }
+  function sectionModelMarks(model, sx, sy) {                  // none outside the formations world: only its rocks know their layer
+    if (SCENE.id !== 'formations') return {};
+    return sectionMarks(function (at) { var pt = sectionPoint(model.line, at); return sceneColumnAt(pt[0], pt[1], model.opts); }, model.line.len, model.top, model.bottom, sx, sy);
+  }
+  // ── Challenges: unravel the history, geologist at work, map and section ──────
+  function withFormation(f, fn) {                              // look at another block for a moment, whatever world is open
+    var scene = SCENE, was = FORMATION; SCENE = SCENES.formations; FORMATION = f && f.id === 'custom' && f.p && f.p.ready ? f : normalizeFormation(f);
+    try { return fn(FORMATION); } finally { SCENE = scene; FORMATION = was; }
+  }
+  // Why is one event older than the other? Every rule is one of the classic principles of relative dating.
+  var EVENT_WHY = {
+    stacked:  { title: 'Superposition', body: '{young} lies on top of {old}. The lower layer came first.' },
+    moved:    { title: 'Original horizontality', body: '{old} is tilted or bent together with the rest, so it was already there.' },
+    cut:      { title: 'Cross-cutting', body: '{young} cuts through {old}. You cannot cut a layer that is not there yet.' },
+    worn:     { title: 'Cross-cutting', body: 'Part of {old} was worn away, so it was there before the land wore down.' },
+    leveled:  { title: 'Cross-cutting', body: 'The worn surface is flat, but the layers below it are not. They moved first. Then the land was worn flat.' },
+    flat:     { title: 'Original horizontality', body: '{young} is flat, so it settled after the older layers had moved.' },
+    through:  { title: 'Cross-cutting', body: '{young} runs straight through the tilted or bent layers, so it came later.' },
+    whole:    { title: 'Cross-cutting', body: '{young} runs unbroken across {old}, so {old} is older.' },
+    broken:   { title: 'Cross-cutting', body: '{young} breaks {old} in two, so {old} is older.' },
+    ends:     { title: 'Cross-cutting', body: '{old} ends at the worn surface. Its upper part was worn away later.' },
+    uncut:    { title: 'Cross-cutting', body: '{old} does not cut {young}, so {young} settled later.' },
+    covered:  { title: 'Superposition', body: '{young} lies on the worn surface, so the land was worn down first.' },
+    later:    { title: 'Cross-cutting', body: '{young} cuts across the old worn surface, so it came later.' }
+  };
+  function unravelWhy(older, younger) {                        // the rule that tells these two apart
+    var bend = { tilt: 1, fold: 1 }, wear = { erode: 1, valley: 1 }, a = older.e, b = younger.e, magma = { dike: 1, sill: 1, pluton: 1 };
+    if (a === 'layer') return b === 'layer' ? 'stacked' : (bend[b] ? 'moved' : (wear[b] ? 'worn' : 'cut'));
+    if (bend[a]) return b === 'erode' ? 'leveled' : (b === 'layer' ? 'flat' : 'through');
+    if (wear[a]) return b === 'layer' ? 'covered' : 'later';
+    return wear[b] ? 'ends' : (b === 'layer' ? 'uncut' : (magma[b] ? 'whole' : 'broken'));
+  }
+  function unravelStars(misses) { return misses === 0 ? 3 : (misses <= 2 ? 2 : 1); }
+
+  // Geologist at work: one decision in each block, judged by the rock itself.
+  var JOB_HARD = { reefLimestone: 1, riverSandstone: 1, duneSandstone: 1, conglomerate: 1, crystalline: 1, basaltLava: 1, dolerite: 1, graniteBody: 1 };
+  var GEOLOGY_JOBS = [
+    { id: 'well', icon: '💧', pick: 'x', title: 'Water for a village', brief: 'The village needs a well. Clean water fills the sandstone under the shale. Water less than 200 m deep is dirty here, and every extra meter costs money.', cue: 'Where is the sandstone deep enough, but not too deep?',
+      f: { id: 'custom', p: [layerE('riverSandstone', 2.5), layerE('darkShale', 3), layerE('reefLimestone', 3), { e: 'tilt', a: 20, d: 90 }, { e: 'erode', a: 0.5 }] },
+      outcome: 'Clean water, and a short well. The shale above keeps dirty water out.', help: 'You reach clean water, but the well is longer than it has to be. Follow the sandstone up toward the surface.', remedy: 'The water here is too close to the surface and dirty, or the sandstone is missing or very deep. Look for the sandstone about 200 m down.',
+      why: 'Rock with connected gaps that holds water is called an aquifer. A dense layer such as shale seals it.', note: 'Under the dry Great Plains of the USA, the Ogallala Aquifer waters huge areas of farmland.' },
+    { id: 'gas', icon: '🔥', pick: 'x', title: 'Trapped gas', brief: 'Natural gas has seeped into the limestone, where salt water fills the rest of the gaps. Shale above it lets nothing through. You can pay for one borehole.', cue: 'Gas is lighter than water. Where does it end up?',
+      f: { id: 'custom', p: [layerE('reefLimestone', 2.5), layerE('darkShale', 1.5), layerE('riverSandstone', 2.5), layerE('mudstone', 1.5), { e: 'fold', a: 1.5, b: 10, d: 90 }, { e: 'erode', a: 0 }] },
+      outcome: 'Gas! It floated up through the wet limestone and got stuck at the top of the arch.', help: 'You find a little gas, but mostly salt water. The best place is a bit higher up in the limestone.', remedy: 'Only salt water. Gas rises, so look where the top of the limestone is highest.',
+      why: 'An arch of porous rock under a dense layer is called a trap. Geologists look for arches before anyone drills.', note: 'The same kind of trap can store carbon dioxide safely for a very long time.' },
+    { id: 'seam', icon: '⛏️', pick: 'level', at: 12, hide: 8.6, from: 2, title: 'The lost seam', brief: 'Miners followed a coal seam from the west until it stopped at a slanted crack. The rock on the other side is unknown. At which depth should they dig on?', cue: 'It is a normal fault: the block above the slanted crack slid down.',
+      f: { id: 'custom', p: [layerE('riverSandstone', 2), layerE('darkShale', 2), layerE('coalSeam', 1), layerE('reefLimestone', 2), layerE('mudstone', 1.5), { e: 'normal', a: 2.5, b: 6 }, { e: 'erode', a: 0 }] },
+      outcome: 'There it is! The eastern block slid down along the fault and took the seam with it.', help: 'Close. You can see the edge of the seam in the wall of the shaft.', remedy: 'No coal here. The eastern block lies above the slanted fault, so it slid down. Compare how far.',
+      why: 'A normal fault moves the block above the crack down. A reverse fault moves it up.', note: 'The names foot wall and hanging wall come from miners: one was under their feet, the other hung above their heads.' },
+    { id: 'tunnel', icon: '🚇', pick: 'level', max: 6, title: 'A tunnel through the hill', brief: 'A straight railroad tunnel has to run from west to east, no deeper than 600 m. Shale, mudstone and crushed fault rock are weak and need costly supports.', cue: 'Which level stays in hard rock on BOTH sides of the fault?',
+      f: { id: 'custom', p: [layerE('riverSandstone', 1.5), layerE('darkShale', 1.5), layerE('reefLimestone', 3), layerE('mudstone', 2), { e: 'normal', a: 1, b: 6 }, { e: 'erode', a: 0.5 }] },
+      outcome: 'Good choice. Nearly the whole tunnel runs through hard limestone, on both sides of the fault.', help: 'It works, but a good part of the tunnel runs through weak rock. Try a slightly different level.', remedy: 'Most of this tunnel runs through weak rock. It would need steel and concrete almost everywhere.',
+      why: 'Engineers choose the route after geologists have drawn the cross-section. Moving a tunnel by a few meters can save years of work.', note: 'The Gotthard Base Tunnel in Switzerland is 57 km long. Geologists drilled deep test holes before its route was fixed.' },
+    { id: 'store', icon: '☢️', pick: 'xy', title: 'A safe place for waste', brief: 'Dangerous waste must stay out of the groundwater for a very long time. Choose a spot for the storage room.', cue: 'Which rock lets no water through? And what should you stay away from?',
+      f: { id: 'custom', p: [layerE('riverSandstone', 2), layerE('darkShale', 4), layerE('reefLimestone', 2), layerE('duneSandstone', 2), { e: 'normal', a: 1.5, b: 3 }, { e: 'erode', a: 0.5 }] },
+      outcome: 'Well chosen: thick shale on all sides, and far from the fault.', help: 'It is shale, but too close to the edge of the layer or to the fault. Water could find a way in.', remedy: 'Water can move through this rock or along this crack. Look for thick shale, far from the fault.',
+      why: 'Shale and clay are so dense that water needs thousands of years to creep through a few meters.', note: 'Finland, France and Switzerland plan or build such stores between about 400 and 900 m deep, in granite or clay rock.' },
+    { id: 'build', icon: '🏥', pick: 'x', title: 'Safe ground for a hospital', brief: 'The town stands on limestone with caves. The hospital must not sink into the ground.', cue: 'What lies under each place, and how far away are the caves?',
+      f: { id: 'karst', p: [4.25, 1.2] },
+      outcome: 'Solid rock below, and a good distance from the caves.', help: 'No cave right below, but one is close. Move farther away to be safe.', remedy: 'There is a cave right under this place. Its roof could fall in and open a sinkhole.',
+      why: 'Slightly acidic rainwater dissolves limestone. The holes stay hidden until a roof falls in.', note: 'Engineers search for hidden caves with boreholes and with instruments that sense gaps from the surface.' },
+    { id: 'quarry', icon: '🧱', pick: 'x', title: 'Limestone for cement', brief: 'A cement factory needs limestone. Rock that covers it must be cleared away first, and that costs money.', cue: 'Where does the limestone reach the surface, and where is it thick?',
+      f: { id: 'custom', p: [layerE('darkShale', 2), layerE('reefLimestone', 3), layerE('mudstone', 2.5), layerE('riverSandstone', 2), { e: 'tilt', a: 25, d: 270 }, { e: 'erode', a: 0.5 }] },
+      outcome: 'The limestone lies right at the surface here, and it goes down a long way.', help: 'There is limestone, but you must first clear away other rock, or the layer is thin here.', remedy: 'Too much other rock lies on top, or there is no limestone here at all.',
+      why: 'Tilted layers reach the surface somewhere. Geologists call that place an outcrop.', note: 'Cement is made by heating limestone with clay to about 1,450 °C.' }
+  ];
+  function jobColumn(job, X) { return withFormation(job.f, function () { return sectionColumn(sceneColumnAt(X, 7), 0, WORLD.h); }); }
+  function jobResult(job, X, D) {                              // → { stars: 1..3, share or depth for the read-out }
+    var runs = jobColumn(job, X), ground = runs[0][0] === 'void' ? runs[0][2] : 0, find = function (key, list) { return list.filter(function (r) { return r[0] === key; })[0]; };
+    if (job.id === 'well') { var w = find('riverSandstone', runs), deep = w ? w[1] - ground : 99; return { stars: deep >= 1.95 && deep <= 2.7 ? 3 : (deep > 2.7 && deep <= 4.2 ? 2 : 1), depth: w ? deep : null }; }
+    if (job.id === 'gas') {
+      var top = function (x) { var r = find('reefLimestone', jobColumn(job, x)); return r ? r[1] : 99; }, best = 99; for (var x = 0.25; x < WORLD.w; x += 0.25) best = Math.min(best, top(x));
+      var below = top(X) - best; return { stars: below < 0.2 ? 3 : (below < 0.8 ? 2 : 1), depth: top(X) - ground };
+    }
+    if (job.id === 'seam') { var seam = find('coalSeam', runs), off = seam ? Math.max(seam[1] - D, D - seam[2], 0) : 99; return { stars: off <= 0 ? 3 : (off < 0.5 ? 2 : 1), depth: D }; }
+    if (job.id === 'tunnel') {
+      var share = jobHardShare(job, D), most = 0; for (var d = 1.5; d <= job.max; d += 0.25) most = Math.max(most, jobHardShare(job, d));
+      return { stars: share >= most - 0.06 ? 3 : (share >= most - 0.3 ? 2 : 1), share: share };
+    }
+    if (job.id === 'store') {
+      return withFormation(job.f, function () {
+        var rock = function (x, d) { return x < 0 || x > WORLD.w ? 'darkShale' : sceneColumnAt(x, 7)(d); }; if (rock(X, D) !== 'darkShale') return { stars: 1, depth: D };
+        for (var a = 0; a < 16; a++) for (var r = 0.25; r <= 0.75; r += 0.25) if (rock(X + r * Math.cos(a * Math.PI / 8), D + r * Math.sin(a * Math.PI / 8)) !== 'darkShale') return { stars: 2, depth: D };
+        for (var s = -1.5; s <= 1.5; s += 0.1) if (rock(X + s, D) === 'faultRock') return { stars: 2, depth: D };
+        return { stars: 3, depth: D };
+      });
+    }
+    if (job.id === 'build') {
+      var gap = 99; for (var c = 0.1; c < WORLD.w; c += 0.2) { if (Math.abs(c - X) < gap && jobColumn(job, c).some(function (r, i) { return i && (r[0] === 'void' || r[0] === 'freshWater'); })) gap = Math.abs(c - X); }
+      return { stars: gap > 1.5 ? 3 : (gap > 0.15 ? 2 : 1), gap: gap };
+    }
+    var q = find('reefLimestone', runs), cover = q ? q[1] - ground : 99, thick = q ? q[2] - q[1] : 0;
+    return { stars: cover < 0.1 && thick >= 1.5 ? 3 : (cover < 1.2 && thick > 0.4 ? 2 : 1), depth: q ? cover : null, thick: thick };
+  }
+  function jobHardShare(job, D) { return withFormation(job.f, function () { var hard = 0; for (var i = 0; i < 70; i++) if (JOB_HARD[sceneColumnAt((i + 0.5) / 5, 7)(D)]) hard++; return hard / 70; }); }
+
+  // Which cross-section belongs to this map? The rocks along the line on the map must match the top edge of the section.
+  function surfaceWalk(f) { return withFormation(f, function () { var out = []; for (var i = 0; i < 56; i++) { var rock = sceneColumnAt((i + 0.5) / 4, 7), D = 0.02; while (D < WORLD.h && rock(D) === 'void') D += 0.1; out.push(rock(D)); } return out; }); }
+  function walkDifference(a, b) { var n = 0; a.forEach(function (k, i) { if (k !== b[i]) n++; }); return n / a.length; }
+  function mapMatchCase(seed) {
+    var n = Math.max(1, Math.floor(Number(seed) || 1)), roll = function (k) { return digNoise(n * 9 + 2, k * 5 + 7, n + k * 3); }, pick = function (list, k) { return list[Math.floor(roll(k) * list.length) % list.length]; };
+    var rocks = ['riverSandstone', 'coalSeam', 'reefLimestone', 'darkShale', 'duneSandstone', 'mudstone'], turn = Math.floor(roll(1) * 6), base = [0, 1, 2, 3].map(function (i) { return layerE(rocks[(i + turn) % 6], 2); });
+    var moves = [{ e: 'tilt', a: 20, d: 90 }, { e: 'tilt', a: 20, d: 270 }, { e: 'tilt', a: 35, d: 90 }, { e: 'tilt', a: 35, d: 270 }, { e: 'fold', a: 2, b: 12, d: 90 }, { e: 'fold', a: 2, b: 7, d: 90 }, { e: 'normal', a: 3, b: 4 }, { e: 'normal', a: 3, b: 9 }, { e: 'reverse', a: 3, b: 7 }];
+    var make = function (m) { return { id: 'custom', p: normalizeEvents(base.concat([m, { e: 'erode', a: m.e === 'tilt' ? 0 : 0.5 }])) }; };
+    for (var i = moves.length - 1; i > 0; i--) { var j = Math.floor(roll(20 + i) * (i + 1)), hold = moves[i]; moves[i] = moves[j]; moves[j] = hold; }
+    var answer = make(moves[0]), chosen = [answer], walks = [surfaceWalk(answer)];
+    for (var k = 1; k < moves.length && chosen.length < 4; k++) { var f = make(moves[k]), walk = surfaceWalk(f); if (walks.every(function (w) { return walkDifference(w, walk) >= 0.25; })) { chosen.push(f); walks.push(walk); } }
+    var at = Math.floor(roll(40) * chosen.length); chosen.splice(0, 1); chosen.splice(at, 0, answer);
+    return { seed: n, answer: at, options: chosen };
+  }
+  // Depths (m) where one rock meets another, in the west, middle and east: the echo puzzle in words. PURE.
+  function edgeDepths(f) {
+    return withFormation(f, function () { return [1.5, 7, 12.5].map(function (x) { return sectionColumn(sceneColumnAt(x, 7), 0, WORLD.h).slice(1).map(function (r) { return Math.round(r[1] * 2) * 50; }).filter(function (d, i, all) { return d > 0 && all.indexOf(d) === i; }); }); });
+  }
+  // How deep is that? Things people know, at the size of the block.
+  var DEPTH_YARDSTICKS = [                                     // outline: width and height in units of the full height, 0 = the tip
+    { m: 93, label: 'Statue of Liberty with its base', path: [[-0.16, 1], [-0.14, 0.5], [-0.08, 0.5], [-0.06, 0.2], [-0.03, 0.17], [-0.03, 0.12], [0.02, 0.12], [0.02, 0.17], [0.05, 0.2], [0.075, 0], [0.11, 0], [0.08, 0.24], [0.09, 0.5], [0.14, 0.5], [0.16, 1]] },
+    { m: 330, label: 'Eiffel Tower', path: [[-0.19, 1], [-0.125, 0.82], [-0.075, 0.62], [-0.045, 0.42], [-0.025, 0.22], [-0.012, 0.09], [0, 0], [0.012, 0.09], [0.025, 0.22], [0.045, 0.42], [0.075, 0.62], [0.125, 0.82], [0.19, 1], [0.12, 1], [0.07, 0.9], [0, 0.87], [-0.07, 0.9], [-0.12, 1]] },
+    { m: 828, label: 'Burj Khalifa, the tallest building', path: [[-0.1, 1], [-0.1, 0.82], [-0.075, 0.82], [-0.075, 0.62], [-0.055, 0.62], [-0.055, 0.42], [-0.035, 0.42], [-0.035, 0.25], [-0.014, 0.25], [-0.014, 0.12], [0, 0], [0.014, 0.12], [0.014, 0.3], [0.035, 0.3], [0.035, 0.52], [0.055, 0.52], [0.055, 0.72], [0.075, 0.72], [0.075, 0.9], [0.1, 0.9], [0.1, 1]] }
+  ];
+
+  // ── Rocks close up: a hand lens, and a postcard from the time each rock formed ──
+  // hint = what the lens shows, title/body = the landscape, position = where such a place exists today,
+  // cm = width of the rock seen through the lens. PURE data and shapes; GeologyRockCard draws them.
+  var ROCK_CARDS = {
+    mudstone: { lens: 'mud', cm: 1, hint: 'Smooth and rusty red. The grains are far too fine to see, and it leaves red dust on your fingers.', title: 'A river plain after the flood', body: 'Muddy water has spread over the flat land. When it drains away, the sun bakes the mud until it cracks.', position: 'Channel Country, Australia' },
+    duneSandstone: { lens: 'dune', cm: 1, hint: 'Round sand grains, all about the same size. The wind sorted them and rubbed them smooth.', title: 'A sea of sand', body: 'Wind pushes the dunes forward. Sand slides down their steep side, and every slide leaves a sloping line in the rock.', position: 'Namib Desert, Namibia' },
+    conglomerate: { lens: 'pebbles', cm: 10, hint: 'Rounded pebbles of many colors with sand between them. Tumbling in water wore off their corners.', title: 'Where a mountain river slows down', body: 'A flood races out of the mountains. On the flat ground it loses its strength and drops its heaviest load first.', position: 'Canterbury Plains, New Zealand' },
+    darkShale: { lens: 'sheets', cm: 1, hint: 'Paper-thin dark sheets that split apart. No grain is big enough to see.', title: 'The quiet bottom of a deep sea', body: 'No waves and no light down here. Fine mud sinks like slow snow and buries the remains of tiny sea creatures.', position: 'The floor of the Black Sea' },
+    reefLimestone: { lens: 'shells', cm: 3, hint: 'Pieces of shells, corals and sea lilies, stuck together. A drop of weak acid makes it fizz.', title: 'A warm, shallow sea', body: 'Sunlight reaches the bottom. Corals and shells grow there, and their hard parts pile up into a reef.', position: 'Great Barrier Reef, Australia' },
+    coalSeam: { lens: 'coal', cm: 3, hint: 'Black, light and brittle, with shiny bands. Sometimes a leaf has left its print.', title: 'A swamp forest', body: 'Dead trees and ferns sink into dark water. Without air they hardly rot, and a thick layer of peat builds up.', position: 'Peat swamps of Borneo' },
+    riverSandstone: { lens: 'river', cm: 1, hint: 'Sand grains of different sizes and colors, some with sharp corners. They did not travel far.', title: 'The bed of a wide river', body: 'The current rolls sand along the bottom and builds ripples and sandbanks. After every flood they lie somewhere else.', position: 'Brahmaputra River, India and Bangladesh' },
+    rockSalt: { lens: 'cubes', cm: 3, hint: 'Clear and pink cubes with smooth, shiny sides. It is the same salt that we eat.', title: 'A sea that dries up', body: 'The sun takes water away faster than the sea can bring more. Salt crystals cover the ground as far as you can see.', position: 'Danakil Depression, Ethiopia' },
+    basaltLava: { lens: 'lava', cm: 3, hint: 'Dark and very fine, often with holes left by gas bubbles. It cooled too fast for big crystals.', title: 'Rivers of lava', body: 'Glowing lava pours out of a crack in the ground. Its skin hardens first, while the inside is still flowing.', position: 'Iceland and Hawaii' },
+    crystalline: { lens: 'gneiss', cm: 3, hint: 'Pink, white and black crystals that lock together like puzzle pieces. No loose grains, no gaps.', title: 'The roots of an old mountain range', body: 'This rock cooled deep below high mountains. It took hundreds of millions of years until everything above it had worn away.', position: 'Canadian Shield, Canada' },
+    faultRock: { lens: 'broken', cm: 10, hint: 'Sharp, broken pieces in fine clay. No water ever carried them, so nothing is rounded.', title: 'The ground jerks', body: 'For centuries the two blocks were stuck. Within seconds they jump a few meters, and the rock between them is crushed.', position: 'San Andreas Fault, California, USA' },
+    dolerite: { lens: 'small', cm: 1, hint: 'Small dark and light crystals, just big enough to see. It cooled more slowly than lava, but faster than granite.', title: 'Magma in a crack', body: 'Glowing magma pushes into a crack and forces the rock apart. It hardens there and never reaches the surface.', position: 'Sea cliffs of Tasmania, Australia' },
+    graniteBody: { lens: 'big', cm: 3, hint: 'Big pink, white and black crystals. The more slowly magma cools, the bigger its crystals can grow.', title: 'A chamber of magma, deep down', body: 'Kilometers of rock lie on top of this magma like a thick blanket. It needs a very long time to cool.', position: 'Yosemite, California, USA' },
+    volcanicAsh: { lens: 'ash', cm: 3, hint: 'Rough gray crumbs full of tiny holes, loosely stuck together. Gas bubbled out of the lava while it flew through the air.', title: 'Glowing rain', body: 'The volcano throws drops of lava high into the air. They harden as they fall and cover the land with a thick gray blanket.', position: 'Parícutin, Mexico' },
+    impactBreccia: { lens: 'smash', cm: 10, hint: 'Sharp pieces of many different rocks, with streaks of dark glass between them. That glass is rock that melted in the impact.', title: 'A few seconds after the impact', body: 'A wall of broken rock flies outward in every direction. What falls back into the hole becomes one big jumble.', position: 'Ries crater, Germany' },
+    lakeMud: { lens: 'varves', cm: 3, hint: 'Thin light and dark stripes. In many cold lakes one light and one dark stripe together make one year.', title: 'The bottom of a calm lake', body: 'In summer, streams bring fine sand. In winter the lake freezes over, and only the finest mud sinks down through the still water.', position: 'Skilak Lake, Alaska, USA' },
+    deltaSand: { lens: 'slope', cm: 3, hint: 'Clean sand in sloping stripes. Every stripe is a small landslide down the front of the delta.', title: 'Where a river meets a lake', body: 'The river suddenly slows down. It drops its sand at the edge, and the sand slides down into the deep water.', position: 'Lake Geneva, Switzerland' },
+    glacialTill: { lens: 'till', cm: 10, hint: 'Stones of every size stuck in clay, with nothing sorted. Some stones have scratches from being dragged along.', title: 'The end of a glacier', body: 'The ice melts here as fast as new ice arrives. Everything it carried falls out and piles up in a ridge.', position: 'Athabasca Glacier, Canada' },
+    glacierIce: { lens: 'ice', cm: 3, hint: 'Clear blue crystals with rows of small air bubbles. The bubbles hold air from the time when the snow fell.', title: 'Snow that never melts', body: 'High in the mountains, more snow falls than the summer can melt. Year after year it packs down into ice.', position: 'Aletsch Glacier, Switzerland' },
+    bakedRock: { lens: 'baked', cm: 1, hint: 'Hard and dense, with tiny new crystals in it. The closer it was to the magma, the more it changed.', title: 'An oven under the ground', body: 'Magma hotter than 700 °C lies right next to the rock. The rock does not melt, but new minerals grow in it.', position: 'Isle of Skye, Scotland' }
+  };
+  var ROCK_CARD_IDS = Object.keys(ROCK_CARDS);
+
+  function closedPath(pts, soft) {                             // corner points → path; soft = rounded corners
+    var n = pts.length, s = '', f = function (v) { return v.toFixed(1); };
+    if (!soft) return 'M' + pts.map(function (p) { return f(p[0]) + ' ' + f(p[1]); }).join('L') + 'Z';
+    for (var i = 0; i < n; i++) { var a = pts[i], b = pts[(i + 1) % n], c = pts[(i + n - 1) % n]; if (!i) s = 'M' + f((c[0] + a[0]) / 2) + ' ' + f((c[1] + a[1]) / 2); s += 'Q' + f(a[0]) + ' ' + f(a[1]) + ' ' + f((a[0] + b[0]) / 2) + ' ' + f((a[1] + b[1]) / 2); }
+    return s + 'Z';
+  }
+  function blobPath(cx, cy, r, seed, rough, flat) {            // a pebble or grain with a slightly uneven outline
+    var pts = []; for (var i = 0; i < 9; i++) { var a = i / 9 * Math.PI * 2, q = r * (1 - rough * digNoise(seed, i, 5)); pts.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q * (flat || 1)]); }
+    return closedPath(pts, true);
+  }
+  // Crystals or mud plates that fill a square without gaps: each cell keeps the points nearest to its seed.
+  function mosaicCells(n, size, seed, jitter) {
+    var pts = [], cells = [], g = size / n;
+    for (var j = -1; j <= n; j++) for (var i = -1; i <= n; i++) pts.push([(i + 0.5 + (digNoise(i, j, seed) - 0.5) * jitter) * g, (j + 0.5 + (digNoise(i, j, seed + 7) - 0.5) * jitter) * g]);
+    pts.forEach(function (p, at) {
+      var poly = [[p[0] - 2 * g, p[1] - 2 * g], [p[0] + 2 * g, p[1] - 2 * g], [p[0] + 2 * g, p[1] + 2 * g], [p[0] - 2 * g, p[1] + 2 * g]];
+      pts.forEach(function (o, k) {
+        var dx = o[0] - p[0], dy = o[1] - p[1]; if (k === at || dx * dx + dy * dy > 12 * g * g) return;
+        var half = (o[0] * o[0] + o[1] * o[1] - p[0] * p[0] - p[1] * p[1]) / 2, out = [];
+        poly.forEach(function (a, i) {
+          var b = poly[(i + 1) % poly.length], sa = half - a[0] * dx - a[1] * dy, sb = half - b[0] * dx - b[1] * dy;
+          if (sa >= 0) out.push(a);
+          if ((sa >= 0) !== (sb >= 0)) { var u = sa / (sa - sb); out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); }
+        });
+        poly = out;
+      });
+      if (poly.length > 2) cells.push({ at: p, pts: poly });
+    });
+    return cells;
+  }
+  function shrunk(cell, k) { return cell.pts.map(function (p) { return [cell.at[0] + (p[0] - cell.at[0]) * k, cell.at[1] + (p[1] - cell.at[1]) * k]; }); }
+  // What a rock looks like through a hand lens, as shapes in a 100 × 100 square: { d, fill, stroke, w, o }.
+  function rockLens(kind) {
+    var out = [], roll = function (i, k) { return digNoise(i * 3 + 1, k * 7 + 2, 31); }, any = function (list, v) { return list[Math.floor(v * list.length) % list.length]; };
+    var put = function (d, fill, more) { out.push(Object.assign({ d: d, fill: fill }, more)); }, specks = function (n, r, fill, k) { var d = ''; for (var i = 0; i < n; i++) d += 'M' + (roll(i, k) * 100).toFixed(1) + ' ' + (roll(i, k + 1) * 100).toFixed(1) + 'h' + r + 'v' + r + 'h-' + r + 'z'; put(d, fill); };
+    var back = { mud: '#a4543a', dune: '#b98b4a', pebbles: '#bda27e', sheets: '#46515b', shells: '#a9c4bf', coal: '#17191d', river: '#8f6231', cubes: '#e9d6e3', lava: '#3b3450', gneiss: '#8b6078', broken: '#6a3147', small: '#2c4c3e', big: '#7c2c39', baked: '#c67a5b', ash: '#6f655f', smash: '#7f8640', varves: '#6f8f86', slope: '#ecd48c', till: '#8f7444', ice: '#b5e2f5' }[kind];
+    var line2 = function (d, ink) { put(d, 'none', { stroke: ink, w: 0.9, o: 0.75 }); };
+    put('M0 0H100V100H0Z', back);
+    if (kind === 'mud') { specks(130, 0.9, '#c2694c', 1); specks(90, 0.8, '#7f3b27', 5); specks(24, 1.5, '#e0a184', 9); put('M-2 31C18 35 28 25 47 31S80 40 102 32M47 31C50 50 40 62 46 102', 'none', { stroke: '#6b2f1e', w: 1.3 }); }
+    if (kind === 'dune' || kind === 'river') mosaicCells(kind === 'dune' ? 9 : 8, 100, kind === 'dune' ? 3 : 8, kind === 'dune' ? 0.45 : 0.95).forEach(function (c, i) {
+      var v = roll(i, 2);
+      if (kind === 'dune') { put(blobPath(c.at[0], c.at[1], 5.7, i, 0.1), any(['#f0d08f', '#e8c079', '#f6dda6', '#e2b56c', '#efc988'], v)); put(blobPath(c.at[0] - 1.6, c.at[1] - 1.7, 1.6, i, 0.2), '#fdf1d2', { o: 0.75 }); }
+      else put(closedPath(shrunk(c, 0.72 + 0.2 * roll(i, 3)), v > 0.45), any(['#d9a261', '#c98f4e', '#e7c08a', '#f3e2c4', '#a8703a', '#c9826b', '#8a8f96'], v));
+    });
+    if (kind === 'pebbles') { specks(240, 1.1, '#e3cda8', 1); specks(160, 1, '#947b58', 5); [[22, 24, 17, '#8f5a45'], [60, 18, 14, '#d8dde0'], [88, 34, 14, '#6d7f77'], [44, 50, 15, '#c9a06a'], [14, 66, 14, '#59636d'], [74, 64, 18, '#b98aa5'], [40, 84, 15, '#a3bdb8'], [94, 92, 14, '#c98f4e'], [10, 96, 9, '#e9e2d3'], [66, 40, 6, '#e9e2d3'], [28, 42, 5, '#59636d']].forEach(function (p, i) { put(blobPath(p[0], p[1], p[2], i + 3, 0.16, 0.78), p[3], { stroke: '#5b4a35', w: 0.8 }); put(blobPath(p[0] - p[2] * 0.28, p[1] - p[2] * 0.3, p[2] * 0.4, i, 0.2, 0.5), '#ffffff', { o: 0.22 }); }); }
+    if (kind === 'sheets') { for (var y = 0; y < 26; y++) { var h0 = y * 4 + roll(y, 1) * 2, d = 'M-2 ' + h0.toFixed(1); for (var x = 0; x <= 5; x++) d += 'Q' + (x * 20 + 8) + ' ' + (h0 + (roll(y * 7 + x, 2) - 0.5) * 3).toFixed(1) + ' ' + (x * 20 + 18) + ' ' + (h0 + (roll(y * 7 + x, 3) - 0.5) * 1.6).toFixed(1); put(d, 'none', { stroke: any(['#2f3841', '#66737f', '#20272e', '#7b8894'], roll(y, 4)), w: 0.6 + 1.5 * roll(y, 5) }); } put('M58 58c9-7 20-5 27 1 3-3 6-4 9-4-2 3-2 7 0 10-3 0-6-1-9-4-7 5-18 5-27-3z', '#8d9aa5', { stroke: '#20272e', w: 0.7 }); put('M66 59v-3M70 60v-6M74 60v-6M78 60v-5M66 59v4M70 59v6M74 60v5M78 60v4', 'none', { stroke: '#39444e', w: 0.7 }); }
+    if (kind === 'shells') {
+      specks(150, 1.2, '#d6e6e2', 1); specks(90, 1, '#7fa19b', 5);
+      [[20, 26, 13, 10], [70, 18, 11, 200], [52, 66, 14, 330], [88, 78, 11, 100], [14, 82, 10, 60]].forEach(function (p) { for (var r = 0; r < 4; r++) { var q = p[2] * (1 - r * 0.22), a = p[3] * Math.PI / 180, b = a + 2.7; put('M' + (p[0] + Math.cos(a) * q).toFixed(1) + ' ' + (p[1] + Math.sin(a) * q).toFixed(1) + 'A' + q.toFixed(1) + ' ' + q.toFixed(1) + ' 0 0 1 ' + (p[0] + Math.cos(b) * q).toFixed(1) + ' ' + (p[1] + Math.sin(b) * q).toFixed(1) + (r ? '' : 'Z'), r ? 'none' : '#eef6f3', { stroke: '#5e837c', w: 0.9 }); } });
+      [[42, 34, 5], [84, 48, 6], [32, 60, 4.5], [70, 90, 5], [92, 10, 4]].forEach(function (p, i) { put(blobPath(p[0], p[1], p[2], i, 0.05), '#f7fbf9', { stroke: '#5e837c', w: 0.9 }); put(blobPath(p[0], p[1], p[2] * 0.3, i, 0.05), '#5e837c'); });
+      put('M74 58c-5-3-6-11 0-14 7-3 14 2 13 9-1 6-8 8-12 4-3-3-1-8 3-8 3 0 4 3 3 5', 'none', { stroke: '#4d726b', w: 1.6 });
+    }
+    if (kind === 'coal') { [[8, 7, '#2c3038'], [22, 3, '#4a505c'], [34, 9, '#0c0d10'], [52, 4, '#3b404a'], [70, 10, '#0c0d10'], [86, 4, '#565d6b']].forEach(function (b) { put('M0 ' + b[0] + 'Q30 ' + (b[0] - 3) + ' 55 ' + b[0] + 'T100 ' + (b[0] + 1) + 'v' + b[1] + 'Q70 ' + (b[0] + b[1] - 2) + ' 45 ' + (b[0] + b[1]) + 'T0 ' + (b[0] + b[1]) + 'z', b[2]); }); put('M12 24l16-2 5 5-19 3zM60 53l22-2-6 5-13 1zM30 87l20-1-4 4-14 1z', '#aab3c2', { o: 0.55 }); var stem = 'M34 84C44 66 56 50 76 34', leaf = ''; for (var l = 0; l < 9; l++) { var lx = 38 + l * 4.4, ly = 78 - l * 5; leaf += 'M' + lx + ' ' + ly + 'q' + (9 - l * 0.6) + ' 1 ' + (13 - l) + ' 7M' + lx + ' ' + ly + 'q-2-8 ' + (2 - l * 0.3) + '-' + (13 - l); } put(stem + leaf, 'none', { stroke: '#8c96a6', w: 1.5 }); }
+    if (kind === 'cubes') { [[18, 20, 17], [56, 14, 14], [88, 30, 15], [38, 50, 18], [74, 60, 17], [14, 78, 15], [50, 88, 15], [94, 90, 13]].forEach(function (p, i) { var s = p[2], x = p[0], y = p[1], pink = i % 3 === 1; put('M' + x + ' ' + (y - s) + 'l' + s + ' ' + s * 0.5 + 'l-' + s + ' ' + s * 0.5 + 'l-' + s + '-' + s * 0.5 + 'z', pink ? '#fbdfe9' : '#ffffff', { stroke: '#b48ba4', w: 0.8 }); put('M' + (x - s) + ' ' + (y - s * 0.5) + 'l' + s + ' ' + s * 0.5 + 'v' + s + 'l-' + s + '-' + s * 0.5 + 'z', pink ? '#efb8cd' : '#f3e6ef', { stroke: '#b48ba4', w: 0.8 }); put('M' + (x + s) + ' ' + (y - s * 0.5) + 'l-' + s + ' ' + s * 0.5 + 'v' + s + 'l' + s + '-' + s * 0.5 + 'z', pink ? '#e39db8' : '#dcc3d3', { stroke: '#b48ba4', w: 0.8 }); put('M' + (x - s * 0.7) + ' ' + (y - s * 0.1) + 'v' + s * 0.5, 'none', { stroke: '#ffffff', w: 1.6, o: 0.8 }); }); }
+    if (kind === 'lava') { specks(260, 0.9, '#5b5276', 1); specks(160, 0.9, '#231d33', 5); specks(26, 1.8, '#8d9a5f', 9); [[24, 22, 9], [62, 16, 6], [84, 40, 10], [44, 46, 7], [18, 64, 6], [66, 72, 11], [36, 86, 7], [92, 88, 6], [8, 40, 4], [50, 66, 4], [78, 14, 4]].forEach(function (p, i) { put(blobPath(p[0], p[1], p[2], i + 2, 0.18, 0.86), '#17122a', { stroke: '#7a7096', w: 1 }); put(blobPath(p[0] + p[2] * 0.25, p[1] + p[2] * 0.3, p[2] * 0.4, i, 0.2, 0.6), '#6c6288', { o: 0.5 }); }); }
+    if (kind === 'big' || kind === 'gneiss' || kind === 'small' || kind === 'baked') {
+      var grid = { big: 5, gneiss: 8, small: 14, baked: 17 }[kind], tones = { big: ['#e58d92', '#d9737c', '#f6ece6', '#f6ece6', '#e9b9b4', '#cfc7c9', '#2b2226'], gneiss: ['#d9a9bd', '#c98fa9', '#f1e6ea', '#efe3e8', '#a77b92', '#b8a9b2', '#352a33'], small: ['#3f6b57', '#2b4a3c', '#9db8a9', '#c5d6cc', '#1b302a', '#567f6d'], baked: ['#d98a6a', '#c97a5a', '#e5a184', '#b96a4c', '#dd9476'] }[kind];
+      mosaicCells(grid, 100, 11 + grid, 0.9).forEach(function (c, i) { var v = roll(i, 6), k = kind === 'gneiss' && Math.sin(c.at[1] * 0.19 + c.at[0] * 0.03) > 0.72 ? '#352a33' : any(tones, v); put(closedPath(shrunk(c, 0.99)), k, { stroke: back, w: kind === 'big' ? 0.9 : 0.4 }); if (kind === 'big' && v > 0.28 && v < 0.75) put(closedPath(shrunk(c, 0.5)), '#ffffff', { o: 0.14 }); });
+      if (kind === 'small') for (var s = 0; s < 34; s++) { var a = roll(s, 7) * Math.PI, sx = roll(s, 8) * 100, sy = roll(s, 9) * 100; put('M' + sx.toFixed(1) + ' ' + sy.toFixed(1) + 'l' + (Math.cos(a) * 9).toFixed(1) + ' ' + (Math.sin(a) * 9).toFixed(1), 'none', { stroke: '#dfeae4', w: 1.7 }); }
+      if (kind === 'baked') { for (var e = 0; e < 22; e++) put(blobPath(roll(e, 12) * 100, roll(e, 13) * 100, 1.5 + 2.2 * roll(e, 14), e, 0.35), e % 3 ? '#6d3324' : '#f7d9c6'); }
+    }
+    if (kind === 'ash') { mosaicCells(6, 100, 13, 0.95).forEach(function (c, i) { put(closedPath(shrunk(c, 0.72 + 0.2 * roll(i, 3)), true), any(['#978b83', '#a89c93', '#857971', '#b9ada3', '#7a5a52'], roll(i, 2)), { stroke: '#453c38', w: 0.7 }); for (var b = 0; b < 2 + i % 2; b++) put(blobPath(c.at[0] + (roll(i * 5 + b, 6) - 0.5) * 10, c.at[1] + (roll(i * 5 + b, 7) - 0.5) * 9, 0.7 + 1.3 * roll(i * 5 + b, 8), b, 0.2), '#4d4440'); }); specks(90, 0.9, '#c9beb4', 1); }
+    if (kind === 'smash') { specks(160, 1, '#b5bd6e', 1); mosaicCells(5, 100, 34, 1).forEach(function (c, i) { put(closedPath(shrunk(c, 0.42 + 0.42 * roll(i, 3))), any(['#a4543a', '#e3bf7d', '#4f5b66', '#b9d3cf', '#e3bf7d', '#d8d2bd'], roll(i, 4)), { stroke: '#474c1f', w: 0.8 }); }); [['M4 44C20 36 34 48 48 42S62 34 70 38 58 50 44 50 16 54 4 44Z'], ['M58 82C68 74 82 80 96 72 92 84 76 88 66 88Z'], ['M30 12C38 6 48 14 58 9 54 18 40 20 30 12Z']].forEach(function (g) { put(g[0], '#23281a', { stroke: '#0f120a', w: 0.6 }); }); line2('M10 44C22 41 34 47 52 43M66 83c8-4 16-3 24-7', '#6d7550'); }
+    if (kind === 'varves') { for (var v = 0, vy = -2; vy < 102; v++) { var thin = 2.4 + 2.2 * roll(v, 1), wave = (roll(v, 2) - 0.5) * 2; put('M0 ' + vy.toFixed(1) + 'Q50 ' + (vy + wave).toFixed(1) + ' 100 ' + vy.toFixed(1) + 'V' + (vy + thin).toFixed(1) + 'Q50 ' + (vy + thin + wave).toFixed(1) + ' 0 ' + (vy + thin).toFixed(1) + 'Z', any(['#c3d3c4', '#d5dfcf', '#b3c7ba'], roll(v, 3))); vy += thin; var dark = 1.4 + 1.5 * roll(v, 4); put('M0 ' + vy.toFixed(1) + 'Q50 ' + (vy + wave).toFixed(1) + ' 100 ' + vy.toFixed(1) + 'V' + (vy + dark).toFixed(1) + 'Q50 ' + (vy + dark + wave).toFixed(1) + ' 0 ' + (vy + dark).toFixed(1) + 'Z', any(['#33504a', '#405f57', '#2a443f'], roll(v, 5))); vy += dark; } }
+    if (kind === 'slope') { for (var l0 = -5; l0 < 12; l0++) { var ly0 = l0 * 13; put('M-2 ' + ly0 + 'L102 ' + (ly0 + 54) + 'v' + (4 + 3 * roll(l0 + 9, 1)).toFixed(1) + 'L-2 ' + (ly0 + 5) + 'z', any(['#c9a65a', '#b8934a', '#d9bd72'], roll(l0 + 9, 2)), { o: 0.85 }); } specks(420, 1.3, '#fff4cf', 1); specks(300, 1.1, '#a98544', 5); specks(90, 1.4, '#8a8f96', 9); }
+    if (kind === 'till') { specks(260, 0.9, '#b89a62', 1); specks(200, 0.9, '#6c5630', 5); [[26, 30, 21, '#8a8f96'], [72, 22, 9, '#b9d3cf'], [66, 66, 24, '#a78a98'], [18, 76, 10, '#e3bf7d'], [40, 62, 5, '#a4543a'], [92, 44, 8, '#4f5b66'], [50, 10, 6, '#d8d2bd'], [36, 90, 8, '#6d7f77'], [92, 90, 6, '#e3bf7d'], [8, 54, 4, '#d8d2bd'], [54, 40, 4, '#c98f4e'], [88, 10, 4, '#a4543a'], [8, 8, 5, '#6d7f77']].forEach(function (p, i) { put(blobPath(p[0], p[1], p[2], i + 11, 0.3, 0.82), p[3], { stroke: '#4a3a1d', w: 0.9 }); }); line2('M14 26l22-7M17 34l24-8M22 41l16-5M52 62l28-9M56 72l30-10M64 80l18-6', '#f4efe4'); }
+    if (kind === 'ice') { mosaicCells(4, 100, 17, 0.9).forEach(function (c, i) { put(closedPath(shrunk(c, 0.98)), any(['#c8eaf8', '#aedff4', '#d9f2fc', '#9dd3ec'], roll(i, 2)), { stroke: '#eefaff', w: 1.1 }); }); for (var ib = 0; ib < 70; ib++) { var ix = roll(ib, 8) * 100, row = Math.floor(roll(ib, 9) * 6) * 18 + 8 + (roll(ib, 10) - 0.5) * 6 - ix * 0.08; put(blobPath(ix, row, 0.7 + 1.5 * roll(ib, 11), ib, 0.1), '#ffffff', { stroke: '#5fa9c9', w: 0.5 }); } }
+    if (kind === 'broken') { specks(200, 1, '#8d4a62', 1); mosaicCells(5, 100, 21, 1).forEach(function (c, i) { put(closedPath(shrunk(c, 0.5 + 0.38 * roll(i, 3))), any(['#c98f4e', '#4f5b66', '#b9d3cf', '#e3bf7d', '#a4543a', '#9a6a7c'], roll(i, 4)), { stroke: '#3f1b2a', w: 0.8 }); }); put('M-2 70C24 60 40 66 60 54S90 40 102 30', 'none', { stroke: '#f1e4ee', w: 1.6, o: 0.8 }); }
+    return out;
+  }
+  // The landscape in which a rock formed, 240 × 130. sky = two colors from top to bottom.
+  function rockPostcard(key) {
+    var out = [], roll = function (i, k) { return digNoise(i * 5 + 3, k * 3 + 1, 77); }, R = FORMATION_ROCKS[key], own = hex(R.color);
+    var put = function (d, fill, more) { out.push(Object.assign({ d: d, fill: fill }, more)); }, line = function (d, stroke, w, o) { put(d, 'none', { stroke: stroke, w: w, o: o }); }, disc = function (x, y, r, fill, o) { put('M' + (x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0z', fill, { o: o }); };
+    var plates = function (top, seed, fill, edge) { mosaicCells(12, 240, seed, 0.9).forEach(function (c) { var pts = c.pts.map(function (p) { var u = clamp01(p[1] / 240), y = top + (130 - top) * Math.pow(u, 1.7); return [120 + (p[0] - 120) * (0.5 + 0.75 * u), y]; }); if (c.at[1] > 0) put(closedPath(pts), fill, { stroke: edge, w: 1 }); }); };
+    var under = function () { put('M0 0H240V34H0Z', '#bfe0f5'); put('M0 34C20 27 38 30 58 24S96 12 118 20 158 30 184 24 220 30 240 26V130H0Z', '#7d9a63'); put('M0 40C40 33 70 34 120 28S200 35 240 32V130H0Z', '#a4543a'); put('M0 54C40 47 70 49 120 43S200 49 240 46V130H0Z', '#e3bf7d'); put('M0 72C40 65 70 67 120 62S200 67 240 64V130H0Z', '#4f5b66'); put('M0 88C40 82 70 84 120 79S200 83 240 80V130H0Z', '#c98f4e'); };
+    var sky = ['#bfe3f7', '#eef8fb'];
+    if (key === 'mudstone') {
+      sky = ['#9ccbe8', '#f7ead2']; disc(196, 26, 11, '#fff3c4'); put('M0 58Q60 50 120 55T240 52V130H0Z', '#8fa05f'); put('M0 66C50 60 92 74 140 66S210 62 240 66V84C200 78 170 90 120 82S40 78 0 86Z', '#b0704a'); line('M20 72q14 3 26 0M88 76q14 3 28 0M168 72q16 3 30 0', '#d8a07c', 1.4); put('M0 80Q60 74 120 80T240 78V130H0Z', own); plates(80, 5, own, '#6b2f1e');
+      line('M18 82q-2-10-6-15M18 82q0-11 2-17M18 82q3-9 8-13M214 80q-2-10-6-14M214 80q0-10 3-16M214 80q3-8 8-11', '#5f7a3a', 1.8); line('M70 24q5-5 9 0 4-5 9 0M96 34q4-4 7 0 3-4 7 0', '#475569', 1.4);
+    } else if (key === 'duneSandstone') {
+      sky = ['#5fb0e6', '#fbe9c6']; disc(44, 28, 12, '#fff6cf'); put('M0 66C30 56 52 60 84 50 112 58 150 52 178 44 200 54 220 56 240 52V130H0Z', '#d9ac62'); put('M84 50C92 60 88 66 104 74L84 74C78 66 80 58 84 50ZM178 44C188 56 186 64 206 72L176 70C172 62 174 52 178 44Z', '#a9783a');
+      put('M0 92C46 88 84 78 122 60 140 80 170 92 240 94V130H0Z', '#edc988'); put('M122 60C134 78 130 92 168 108L108 110C104 92 112 74 122 60Z', '#b98645'); line('M116 70q-14 10-34 17M112 82q-20 12-52 17M108 94q-26 12-74 15M126 66l8 10M124 76l16 16M122 88l22 14', '#caa05a', 1.2, 0.8); line('M122 60q18-9 34-6M124 62q16-4 26 0', '#fff3d6', 1.6, 0.9); put('M0 112Q70 104 130 112T240 108V130H0Z', own); line('M6 126l26-12M30 128l28-14M58 128l26-13M86 129l26-13M116 129l24-13M146 129l24-14M176 129l24-14M206 128l22-13', '#9b6f33', 1.1);
+    } else if (key === 'conglomerate') {
+      sky = ['#a9c8dc', '#e6eef1']; put('M0 62L26 30 44 46 76 12 104 42 126 24 160 58 186 38 240 66V130H0Z', '#7f8f9b'); put('M76 12L62 28 72 27 78 33 90 28ZM126 24L117 33 126 32 133 36ZM26 30L18 41 27 39 36 41Z', '#ffffff'); put('M0 66Q60 56 104 60T240 66V130H0Z', '#a99a7c');
+      put('M100 58C108 70 70 80 40 96S6 120 0 130H34C40 112 70 100 96 88S122 72 112 58ZM108 60C122 76 150 82 178 96S214 116 220 130H248C240 110 206 92 178 82S124 72 114 58Z', '#6fb1d6'); line('M88 80q-26 12-44 24M150 82q26 12 44 26', '#e6f5fc', 1.6);
+      for (var p = 0; p < 34; p++) { var py = 92 + 38 * roll(p, 2), pr = 2.5 + 7 * roll(p, 3) * (py - 80) / 50; put(blobPath(roll(p, 1) * 240, py, pr, p, 0.15, 0.7), ['#8f5a45', '#d8dde0', '#6d7f77', '#c9a06a', '#59636d', '#b98aa5'][p % 6], { stroke: '#5b4a35', w: 0.6 }); }
+    } else if (key === 'darkShale') {
+      sky = ['#0f3a5c', '#06121f']; put('M0 0H240V26Q180 34 120 26T0 28Z', '#1b587f', { o: 0.7 }); for (var m = 0; m < 70; m++) disc(roll(m, 4) * 240, roll(m, 5) * 104, 0.5 + 0.9 * roll(m, 6), '#cfe3ef', 0.55);
+      put('M60 44c0-12 26-12 26 0 0 3-26 3-26 0z', '#9fd0e6', { o: 0.75 }); line('M64 47q-3 9 1 16M70 48q3 9-1 19M76 48q-3 9 1 18M82 47q3 8 0 15', '#9fd0e6', 1.2, 0.7); put('M150 62c-9-1-15-8-13-16 3-9 15-12 22-6 7 7 5 17-3 20l22 6c5 2 6 6 1 6z', '#c9a27a'); line('M148 58c-6-2-8-8-5-12 4-5 11-4 13 1 1 4-3 7-6 5M160 41l-3 4M165 48l-5 1M161 57l-3-3', '#7a5636', 1.3); line('M180 68q8 0 12-4M180 71q9 1 14 0M179 73q8 3 12 6', '#c9a27a', 1.5);
+      put('M0 106Q40 100 90 105T180 103 240 106V130H0Z', own); line('M0 113Q60 108 120 113T240 112M0 120Q60 116 120 120T240 119', '#33404b', 1.6); line('M22 106q4 5 10 2t10 2M196 106q5 4 10 1t9 2', '#8d9aa5', 1.6);
+    } else if (key === 'reefLimestone') {
+      sky = ['#7fdcec', '#1c8fb4']; put('M30 0L62 0 26 104H-20ZM100 0L126 0 116 104H70ZM186 0L206 0 226 104H176Z', '#ffffff', { o: 0.16 }); put('M0 104Q50 94 110 100T240 96V130H0Z', own);
+      [[38, 102, '#f08a8a'], [150, 100, '#f2b05e'], [214, 98, '#d977b0']].forEach(function (c, i) { var x = c[0], y = c[1]; line('M' + x + ' ' + y + 'v-22M' + x + ' ' + (y - 10) + 'q-10-4-12-18M' + x + ' ' + (y - 12) + 'q10-4 12-20M' + (x - 9) + ' ' + (y - 18) + 'q-7-1-9-10M' + (x + 9) + ' ' + (y - 20) + 'q7-1 9-11', c[2], 4.5); });
+      put('M76 101a17 14 0 0 1 34 0z', '#c9d36a'); line('M81 98q4-6 8-3t8-3 9 3M84 92q6-5 11-1t9 0', '#8d9a3c', 1.4); put('M176 98a11 9 0 0 1 22 0z', '#8fd0a8'); line('M60 101q-3-14 1-24M60 86q-6-3-7-8M60 82q6-3 6-9M126 100q3-16-1-28', '#6b4fa0', 2.2);
+      [[96, 44, '#ffd23f', 1], [118, 56, '#ffd23f', 1], [178, 36, '#ff8f5a', -1], [52, 30, '#4a6fd6', 1]].forEach(function (f) { put('M' + f[0] + ' ' + f[1] + 'q' + 8 * f[3] + '-7 ' + 16 * f[3] + ' 0q-' + 0 + ' 0 ' + 6 * f[3] + '-5v10q-' + 0 + ' 0 ' + -6 * f[3] + '-5q' + -8 * f[3] + ' 7 ' + -16 * f[3] + ' 0z', f[2]); disc(f[0] + 4 * f[3], f[1] - 1, 1, '#0f172a'); });
+      line('M10 116q6-5 11 0M64 114q5-5 10 0M132 116q6-5 11 0M198 112q5-5 10 0', '#6e938c', 1.8);
+    } else if (key === 'coalSeam') {
+      sky = ['#b9d2b4', '#e4ecd0']; [[14, 0.7], [52, 0.6], [104, 0.75], [146, 0.6], [196, 0.7], [226, 0.6]].forEach(function (q) { put('M' + (q[0] - 3) + ' 88L' + (q[0] - 2) + ' 8h4l1 80z', '#8fa88a'); });
+      [[32, 7], [84, 6], [172, 8], [216, 6]].forEach(function (q, i) { var x = q[0], w = q[1]; put('M' + (x - w) + ' 100L' + (x - w * 0.6) + ' 18h' + w * 1.2 + 'L' + (x + w) + ' 100z', '#5b4a35'); line('M' + (x - 4) + ' 30l8 5M' + (x - 4) + ' 42l9 5M' + (x - 5) + ' 54l10 5M' + (x - 5) + ' 66l10 5M' + (x - 6) + ' 78l12 5', '#3f3222', 1.3); line('M' + x + ' 20q-16-10-28 2M' + x + ' 20q-10-16-22-14M' + x + ' 20q0-14 4-20M' + x + ' 20q10-16 22-14M' + x + ' 20q16-10 28 2', '#3f7a45', 3); });
+      put('M0 90Q60 84 120 90T240 88V130H0Z', '#33483d'); line('M12 96h30M66 100h34M128 96h30M190 101h36', '#7fa08a', 1.6, 0.8); [[58, 92], [126, 92], [196, 93], [8, 92]].forEach(function (q) { line('M' + q[0] + ' ' + q[1] + 'q-10-12-18-10M' + q[0] + ' ' + q[1] + 'q-4-16-10-20M' + q[0] + ' ' + q[1] + 'q2-16 8-20M' + q[0] + ' ' + q[1] + 'q8-12 17-10', '#4f9450', 2.6); });
+      put('M96 104l58-8 2 7-58 9z', '#5b4a35'); put('M0 112Q60 106 120 112T240 110V130H0Z', own); line('M10 118l26 3M50 122l22-4M92 118l28 4M140 121l24-3M184 118l30 4', '#4a505c', 2); put('M126 40q-4-14 1-17 6 3 3 17zM131 41q4-15 10-15 4 5-6 17zM127 45q-9 8-13 6 0-6 10-9zM132 46q0 11-5 14-5-3 1-14z', '#e8f4f7', { stroke: '#2f5d7c', w: 1, o: 0.95 }); line('M114 38l24 7', '#2f5d7c', 3.2); disc(139, 45.5, 2.8, '#2f5d7c');
+    } else if (key === 'riverSandstone') {
+      sky = ['#8fc7ec', '#eaf5ee']; put('M0 54Q40 40 84 50T170 46 240 52V130H0Z', '#8aa86a'); put('M0 64Q80 54 240 62V130H0Z', '#b9bf7a'); put('M150 60C100 66 70 74 96 84S196 92 176 104 60 118 40 130H200C214 118 246 108 240 90S150 76 170 60Z', '#5fa3cc'); line('M120 72q14 4 28 0M130 90q20 5 40 0M96 114q20 5 40 0M150 106q14 4 28 0', '#d9eefa', 1.7);
+      put('M104 78q24-6 44 2-22 6-44-2zM150 97q26-7 48 1-24 8-48-1zM72 112q28-9 56-1-26 10-56 1z', '#ecd0a0'); put('M0 78C20 82 34 92 28 104S20 122 26 130H0Z', own); line('M0 90q9 5 18 2M0 100q10 5 22 1M0 110q9 5 20 2M0 120q8 5 18 2', '#8f6231', 1.6); [[14, 74], [22, 80], [206, 66], [214, 68], [224, 65]].forEach(function (q) { disc(q[0], q[1] - 5, 6, '#4f8a4c'); line('M' + q[0] + ' ' + q[1] + 'v5', '#5b4a35', 2); });
+    } else if (key === 'rockSalt') {
+      sky = ['#6fb7e4', '#fdf0e2']; disc(120, 30, 14, '#fff7d6'); disc(120, 30, 22, '#fff7d6', 0.35); put('M0 62L30 54 56 60 90 52 130 61 176 53 208 60 240 55V80H0Z', '#c9a9b4'); put('M0 64H240V76H0Z', '#8fd0dc'); line('M96 67h48M104 71h32', '#fff7d6', 2); plates(74, 9, '#fbf4f8', '#d5b3c6'); line('M0 77H240', '#ffffff', 2.5);
+      [[30, 118, 9], [58, 124, 7], [196, 116, 10], [220, 124, 7]].forEach(function (c) { var s = c[2]; put('M' + c[0] + ' ' + (c[1] - s) + 'l' + s + ' ' + s / 2 + 'v' + s + 'l-' + s + ' ' + s / 2 + 'l-' + s + '-' + s / 2 + 'v-' + s + 'z', '#ffffff', { stroke: '#b48ba4', w: 1 }); line('M' + (c[0] - s) + ' ' + (c[1] - s / 2) + 'l' + s + ' ' + s / 2 + 'l' + s + '-' + s / 2 + 'M' + c[0] + ' ' + c[1] + 'v' + s, '#b48ba4', 1); });
+    } else if (key === 'basaltLava') {
+      sky = ['#2b2340', '#c4553a']; put('M0 80L44 66 82 40 100 36 118 40 158 66 240 78V130H0Z', '#2a2233'); put('M92 40Q100 18 97 6 106 16 105 26 113 14 116 10 113 28 109 40Z', '#ffb13b'); put('M97 40Q101 28 101 18 106 28 105 40Z', '#fff0a8'); [[84, 22], [122, 24], [90, 12], [116, 4], [76, 32], [128, 34]].forEach(function (s) { disc(s[0], s[1], 1.7, '#ffcf5a'); });
+      put('M94 38C98 58 70 66 78 82S132 98 120 130H196C190 104 128 92 122 78S114 56 110 38Z', '#ff7a1f'); put('M100 40C104 60 88 68 96 82S150 102 142 130H168C166 106 118 94 110 80S108 58 105 40Z', '#ffd05a'); put('M88 74l12 3-4 6-13-2zM122 92l16 5-6 6-14-4zM134 110l20 2-3 8-18-2z', '#4b2b2b'); put('M0 112Q50 104 96 114L120 130H0ZM240 108Q210 106 186 116L190 130H240Z', own); line('M8 120q10-6 20 0M42 122q10-6 20 0M204 120q10-6 20 0', '#8d82b4', 1.8); put('M100 8Q80-8 116-14T170-4Q150 10 124 6 112 12 100 8Z', '#6b5a6a', { o: 0.6 });
+    } else if (key === 'crystalline') {
+      sky = ['#a9d3ee', '#eef6fa']; put('M0 40L22 22 38 32 66 6 90 28 116 10 146 32 172 14 202 34 222 24 240 36V130H0Z', '#7d8a94'); put('M66 6L56 17 66 16 74 19ZM116 10L107 20 116 18 125 20ZM172 14L163 23 173 21 181 24Z', '#ffffff'); put('M0 58C40 50 80 62 120 54S200 60 240 54V130H0Z', '#8f7a6d'); put('M0 78C40 68 80 82 120 72S200 80 240 72V130H0Z', '#7a6660'); put('M0 104C30 84 70 98 112 82S196 98 240 86V130H0Z', own);
+      mosaicCells(10, 240, 4, 0.9).forEach(function (c, i) { if (c.at[1] > 108 && c.at[1] < 135) put(closedPath(shrunk(c, 0.42)), ['#f1e6ea', '#8f6a80', '#352a33', '#d9a9bd'][i % 4], { o: 0.85 }); });
+    } else if (key === 'faultRock') {
+      put('M0 0H240V60H0Z', '#bfe0f5'); [['#7d9a63', 34], ['#a4543a', 42], ['#e3bf7d', 58], ['#4f5b66', 74], ['#b9d3cf', 92], ['#c98f4e', 112]].forEach(function (b) { put('M0 ' + b[1] + 'H' + (108 + (b[1] - 34) * 0.42).toFixed(1) + 'L150 130H0Z', b[0]); put('M' + (112 + (b[1] - 14) * 0.42).toFixed(1) + ' ' + (b[1] + 20) + 'H240V130H150Z', b[0]); });
+      put('M104 34L112 34 158 130H142Z', own); for (var b = 0; b < 11; b++) put(blobPath(109 + b * 4.1, 40 + b * 8.6, 2.6 + 1.6 * roll(b, 3), b, 0.5), ['#e3bf7d', '#b9d3cf', '#c98f4e'][b % 3]); line('M97 72l-9-22M88 50l0 8M88 50l6 5M172 78l9 22M181 100l0-8M181 100l-6-5', '#ffffff', 5); line('M97 72l-9-22M88 50l0 8M88 50l6 5M172 78l9 22M181 100l0-8M181 100l-6-5', '#0f172a', 2.4);
+      line('M40 34v-8M66 34v-8', '#5b4a35', 2.4); disc(40, 21, 8, '#4f8a4c'); disc(66, 21, 8, '#4f8a4c'); line('M190 54l5-8', '#5b4a35', 2.4); disc(198, 40, 8, '#4f8a4c'); line('M130 30q6 3 6 9M136 24q11 5 11 16M122 24q-3-8-11-8', '#b45309', 2);
+    } else if (key === 'dolerite' || key === 'graniteBody') {
+      under(); [[36, 28], [48, 27], [196, 26], [208, 27]].forEach(function (q) { line('M' + q[0] + ' ' + q[1] + 'v-6', '#5b4a35', 2); disc(q[0], q[1] - 10, 6, '#4f8a4c'); });
+      if (key === 'dolerite') { put('M106 130C110 104 112 84 116 60L121 46 126 60C130 84 134 104 140 130Z', '#ff7a1f'); put('M114 130C116 106 118 86 120 62L122 62C125 86 129 106 132 130Z', '#ffe08a'); line('M106 130C110 104 112 84 116 60L121 46 126 60C130 84 134 104 140 130', own, 3); line('M100 96l-12-2M148 98l12-2M104 76l-10-2M140 78l10-2', '#0f172a', 2); put('M88 94l5-3v6zM160 96l-5-3v6zM94 74l5-3v6zM150 76l-5-3v6z', '#0f172a'); }
+      else { put('M40 130C44 96 78 78 118 76S196 94 204 130Z', '#ff8a3c'); put('M58 130C62 104 88 90 118 88S180 102 188 130Z', '#ffc25c'); line('M40 130C44 96 78 78 118 76S196 94 204 130', own, 4); mosaicCells(15, 240, 6, 1).forEach(function (c, i) { var dx = (c.at[0] - 121) / 74, dy = (c.at[1] - 134) / 50; if (dx * dx + dy * dy < 1 && c.at[1] < 134) put(closedPath(shrunk(c, 0.42)), ['#f6ece6', '#e58d92', '#2b2226'][i % 3], { stroke: '#a8502f', w: 0.6 }); }); }
+    } else if (key === 'volcanicAsh') {
+      sky = ['#4a4550', '#c9a48e']; put('M96 34C80 20 72 4 84-6H160C170 6 158 22 146 34Z', '#5d5560'); disc(92, 14, 15, '#6f6672'); disc(120, 6, 20, '#77707b'); disc(148, 16, 14, '#665d69'); disc(110, 24, 11, '#837b86'); put('M0 104L44 84 100 36 142 36 196 84 240 100V130H0Z', '#5f5650'); put('M100 36Q121 46 142 36L136 32H106Z', '#2d2523'); put('M112 38Q116 18 112 6 121 16 122 24 127 12 132 4 130 22 131 38Z', '#ffb13b'); put('M118 38Q121 24 122 24 126 26 125 38Z', '#fff0a8'); line('M84 52L56 78M96 50L76 84M150 50L176 82M138 48L150 84M120 48v34', '#453d39', 2, 0.7);
+      for (var c0 = 0; c0 < 46; c0++) { var cx = 40 + 160 * roll(c0, 1), cy = 4 + 70 * roll(c0, 2); disc(cx, cy, 0.8 + 1.6 * roll(c0, 3), c0 % 3 ? '#ff9a3c' : '#ffd27a'); }
+      put('M0 100Q60 92 120 98T240 96V130H0Z', own); line('M8 110h20M50 106h26M110 110h30M170 106h24M208 114h22M26 120h30M90 120h26M150 121h30', '#6b605a', 1.6); line('M22 98V82M22 88l-6-5M22 86l6-5M214 96V80M214 87l-6-5M214 85l6-6', '#2f2826', 2.2);
+    } else if (key === 'impactBreccia') {
+      sky = ['#f5c36a', '#fdf0cf']; disc(120, 74, 58, '#fff6d8', 0.6); disc(120, 74, 34, '#ffffff', 0.7); put('M0 84Q30 80 58 84L74 92H166L182 84Q210 80 240 84V130H0Z', '#a4543a');
+      for (var j0 = 0; j0 < 26; j0++) { var a0 = Math.PI * (0.06 + 0.88 * roll(j0, 1)), far = 34 + 62 * roll(j0, 2), jx = 120 + Math.cos(a0) * far * 1.15, jy = 88 - Math.sin(a0) * far * 0.9; line('M' + (120 + Math.cos(a0) * 26).toFixed(1) + ' ' + (88 - Math.sin(a0) * 20).toFixed(1) + 'L' + jx.toFixed(1) + ' ' + jy.toFixed(1), '#b98a55', 2.2, 0.55); put(blobPath(jx, jy, 2.4 + 4.4 * roll(j0, 3), j0, 0.5), ['#a4543a', '#e3bf7d', '#4f5b66', '#b9d3cf'][j0 % 4], { stroke: '#4b3a25', w: 0.7 }); }
+      put('M52 84Q66 62 80 88M188 84Q174 62 160 88', '#8d4a32'); put('M60 88Q120 128 180 88L166 86Q120 104 74 86Z', '#5c4a2c'); put('M70 92Q120 126 170 92 160 130 120 130T70 92Z', own); mosaicCells(16, 240, 12, 1).forEach(function (c, i) { var dx = (c.at[0] - 120) / 44, dy = (c.at[1] - 112) / 13; if (dx * dx + dy * dy < 1) put(closedPath(shrunk(c, 0.5)), ['#e3bf7d', '#a4543a', '#4f5b66', '#b9d3cf'][i % 4], { stroke: '#474c1f', w: 0.6 }); });
+    } else if (key === 'lakeMud') {
+      sky = ['#bfe0ee', '#dff0f2']; put('M0 26L30 12 56 24 92 6 130 24 170 10 206 24 240 14V40H0Z', '#8fa6b0'); put('M92 6l-10 9 9-1 7 3 7-4zM170 10l-9 8 10-2 9 3z', '#ffffff'); put('M0 34Q60 30 120 33T240 32V130H0Z', '#5b9dbd'); put('M0 34Q60 30 120 33T240 32V44Q120 48 0 44Z', '#a9d6e6', { o: 0.7 }); put('M0 62H240V130H0Z', '#3c7f9f', { o: 0.55 }); put('M0 84H240V130H0Z', '#2b6483', { o: 0.5 });
+      for (var s0 = 0; s0 < 90; s0++) disc(roll(s0, 1) * 240, 46 + roll(s0, 2) * 54, 0.6 + 0.8 * roll(s0, 3), '#e6efe0', 0.7); put('M150 66q10-9 26-3l8-5v14l-8-5q-16 7-26-1z', '#c9d6da'); disc(156, 65, 1, '#0f172a'); put('M0 102H240V130H0Z', own); line('M0 106.5H240M0 113H240M0 119.5H240M0 126H240', '#d5dfcf', 2.6, 0.9); line('M20 102q-4-12 2-20M26 102q3-10-1-17M206 102q-4-12 2-20M212 102q3-9 0-15', '#4f8a4c', 2);
+    } else if (key === 'deltaSand') {
+      sky = ['#9fd0ec', '#eaf5ee']; put('M0 22L26 12 60 20 90 10 120 22V40H0Z', '#8aa07a'); put('M96 30H240V130H96Z', '#4f9cc4'); put('M96 30H240V38Q170 42 96 38Z', '#a5d5ea', { o: 0.8 }); put('M0 30H112L186 112H0Z', own); put('M0 26Q50 22 112 30L118 36H0Z', '#cdb79a'); line('M22 38L92 112M46 38L114 112M70 38L138 112M94 38L160 112', '#b8934a', 2.2); line('M34 38L103 112M58 38L126 112M82 38L149 112', '#5f8078', 1.8); put('M0 112H240V130H0Z', '#5f8078'); line('M0 118H240M0 124H240', '#33504a', 1.4);
+      line('M0 27Q40 23 104 30', '#4f9cc4', 3.4); for (var d0 = 0; d0 < 44; d0++) { var dv = roll(d0, 2); disc(112 + dv * 76 + 7 * roll(d0, 1), 32 + dv * 78 - 6 * roll(d0, 3), 0.9 + 0.8 * roll(d0, 4), '#fff0be'); } line('M132 40l26 27M158 67l-8-2M158 67l-1-8', '#ffffff', 2.6); line('M196 60q12-3 24 1M190 74q14-4 30 1M204 88q10-3 22 1', '#d9eefa', 1.4, 0.7); put('M18 24q-1-9 4-12 5 4 3 12zM34 23q-1-8 3-11 5 4 3 11z', '#4f8a4c');
+    } else if (key === 'glacialTill') {
+      sky = ['#a9d0e8', '#eef6fa']; put('M0 44L30 14 54 34 92 4 128 36 166 12 200 38 240 20V112H0Z', '#7d8a94'); put('M92 4L78 18 90 16 98 21 108 17ZM30 14L20 25 30 23 40 27ZM166 12L156 21 166 20 177 24Z', '#ffffff'); put('M66 30Q110 20 150 34C160 52 176 66 196 84H34C50 66 58 48 66 30Z', '#d9f0fa'); put('M34 84H196L188 96H42Z', '#9fd0e6'); line('M80 40q-10 22-26 42M104 34q-4 24-12 50M130 36q6 22 14 48M148 44q12 20 26 38', '#9cc9de', 1.8); line('M116 30q2 26 0 54', '#7a6a4e', 3); line('M52 86l4 9M78 86l3 10M104 86v10M130 86l-2 10M156 86l-3 10M180 86l-4 9', '#5fa9c9', 1.6);
+      put('M0 112Q30 98 64 96T170 95 240 108V130H0Z', own); for (var t0 = 0; t0 < 40; t0++) put(blobPath(roll(t0, 1) * 240, 100 + 28 * roll(t0, 2), 1.5 + 8 * Math.pow(roll(t0, 3), 2.4), t0, 0.35, 0.85), ['#8a8f96', '#b9d3cf', '#a78a98', '#e3bf7d', '#a4543a', '#6d7f77'][t0 % 6], { stroke: '#4a3a1d', w: 0.7 }); line('M112 96C108 108 122 114 118 130', '#6fb1d6', 4);
+    } else if (key === 'glacierIce') {
+      sky = ['#6d8fb0', '#dfeaf2']; put('M0 60L34 18 58 44 104 4 150 48 184 20 240 58V130H0Z', '#75838f'); put('M104 4L70 38Q84 32 94 40T120 38 138 38ZM34 18L14 44Q26 38 34 42T50 38ZM184 20L164 38Q176 34 186 40T210 38Z', '#ffffff'); put('M0 74C50 52 90 46 122 50S200 58 240 72V130H0Z', '#eef8fd'); put('M0 92C60 78 100 74 140 78S210 86 240 94V130H0Z', own); line('M0 101C60 88 100 84 140 88S210 95 240 102M0 111C60 99 100 95 140 99S210 105 240 111M0 121C60 110 100 107 140 110S210 115 240 120', '#8cc9e4', 1.8); line('M52 84l5 16M96 78l3 17M150 79l-3 17M196 85l-5 15', '#5fa9c9', 2.4);
+      for (var f0 = 0; f0 < 60; f0++) disc(roll(f0, 1) * 240, roll(f0, 2) * 92, 0.8 + 1.1 * roll(f0, 3), '#ffffff', 0.9); for (var i0 = 0; i0 < 40; i0++) disc(roll(i0, 5) * 240, 104 + roll(i0, 6) * 24, 0.6 + 0.8 * roll(i0, 7), '#ffffff', 0.9);
+    } else {                                                   // baked rock: a close look at the edge of a magma body
+      sky = ['#5a4a44', '#5a4a44']; put('M0 0H240V130H0Z', '#4f5b66'); line('M0 22Q120 14 240 22M0 48Q120 40 240 48M0 76Q120 68 240 76M0 104Q120 96 240 104', '#39444e', 2); put('M0 0H150Q136 34 152 66T144 130H0Z', '#8d6257'); put('M0 0H118Q104 34 120 66T112 130H0Z', own); put('M0 0H72Q58 34 74 66T66 130H0Z', '#ff7a1f'); put('M0 0H44Q32 34 46 66T38 130H0Z', '#ffd05a'); line('M12 20q8 8 0 18M28 60q8 8 0 18M10 90q8 8 0 18', '#fff3c4', 2.4);
+      for (var g = 0; g < 40; g++) { var gx = 78 + 66 * Math.pow(roll(g, 1), 1.5), gy = roll(g, 2) * 130; put(blobPath(gx, gy, 2.6 - (gx - 78) * 0.022, g, 0.35), g % 3 ? '#6d3324' : '#f7d9c6'); } line('M84 34h50M134 34l-7-4M134 34l-7 4M84 96h50M134 96l-7-4M134 96l-7 4', '#fff3c4', 2.2);
+    }
+    return { sky: sky, items: out };
+  }
+
+  // ── Echo picture: what the ground sounds like ──
+  // Speed of sound (km/s) times density: the bigger the jump between two rocks, the louder the echo.
+  var ROCK_SOUND = { mudstone: 7.1, duneSandstone: 7.5, conglomerate: 9.8, darkShale: 6.5, reefLimestone: 13.8, coalSeam: 3.1, riverSandstone: 9.3, crystalline: 15.3, faultRock: 6.9, dolerite: 18.3, bakedRock: 14.3, rockSalt: 9.8, basaltLava: 16, graniteBody: 15.4, volcanicAsh: 4.2, impactBreccia: 8.4, lakeMud: 3.4, deltaSand: 4.4, glacialTill: 5.4, glacierIce: 3.5, freshWater: 1.5 };
+  function echoOf(a, b) { var x = ROCK_SOUND[a], y = ROCK_SOUND[b]; return x && y ? (y - x) / (y + x) : 0; }   // −1…1; soft over hard is positive
+  // Traces of a cross-section, one per listening point: { line, fill } paths. sx, sy = px per unit. PURE.
+  function echoPicture(model, sx, sy, traces) {
+    var cols = model.cols, every = Math.max(1, Math.round(cols.length / traces)), gap = model.line.len / cols.length, lines = '', fills = '', step = 0.06, n = Math.round((model.bottom - model.top) / step), F = 1.25;
+    var edges = cols.map(function (c) { var out = []; c.runs.forEach(function (r, i) { var e = i ? echoOf(c.runs[i - 1][0], r[0]) : 0; if (e) out.push({ d: r[1], e: e, k: c.runs[i - 1][0] + r[0] }); }); return out; });
+    function slopeAt(i, edge) {                                // steep edges send their echo sideways: little of it comes back up
+      var best = 9, j = i + 3 < cols.length ? i + 3 : i - 3; edges[j].forEach(function (o) { if (o.k === edge.k) best = Math.min(best, Math.abs(o.d - edge.d)); });
+      return best / (3 * gap);
+    }
+    for (var i = Math.floor(every / 2); i < cols.length; i += every) {
+      var x0 = (i + 0.5) * gap * sx, wide = every * gap * sx * 1.5, amp = new Float32Array(n + 1), first = cols[i].runs[0], ground = first[0] === 'void' ? first[2] : model.top;
+      edges[i].forEach(function (o) {
+        var s = slopeAt(i, o), loud = Math.sign(o.e) * Math.pow(Math.abs(o.e), 0.6) * 1.35 / (1 + s * s * 0.55), from = Math.max(0, Math.round((o.d - model.top - 0.75) / step)), to = Math.min(n, Math.round((o.d - model.top + 0.75) / step));
+        for (var j = from; j <= to; j++) { var u = Math.PI * F * (j * step - (o.d - model.top)); u *= u; amp[j] += loud * (1 - 2 * u) * Math.exp(-u); }
+      });
+      var px = function (a) { return (x0 + fpClampN(a, -0.75, 1) * wide).toFixed(1); }, py = function (j) { return (j * step * sy).toFixed(1); }, start = Math.max(0, Math.ceil((ground - model.top) / step)), calm = true, area = '';
+      lines += 'M' + x0.toFixed(1) + ' ' + py(start);
+      for (var j = start; j <= n; j++) {
+        var a = amp[j], quiet = Math.abs(a) < 0.03;
+        if (!quiet || !calm || j === n) lines += (calm && !quiet && j > start ? 'L' + x0.toFixed(1) + ' ' + py(j - 1) : '') + 'L' + px(quiet ? 0 : a) + ' ' + py(j);
+        calm = quiet;
+        if (a > 0.03) area += (area ? 'L' : 'M' + x0.toFixed(1) + ' ' + py(Math.max(0, j - 1)) + 'L') + px(a) + ' ' + py(j);
+        if (area && (a <= 0.03 || j === n)) { fills += area + 'L' + x0.toFixed(1) + ' ' + py(j) + 'Z'; area = ''; }
+      }
+    }
+    return { line: lines, fill: fills };
+  }
+  // ── Rock clock: atoms that change at a steady pace tell how long ago magma cooled ──
+  // A practice clock: half of what is left changes every 50 million years, so the ages fit layers with coal and corals.
+  var CLOCK_HALF = 50, CLOCK_ATOMS = 64;
+  function clockLeft(age) { return Math.round(CLOCK_ATOMS * Math.pow(0.5, age / CLOCK_HALF)); }
+  function clockOrder(seed) {                                 // which atom changes first, second, …: chance decides, but always the same way
+    var out = []; for (var i = 0; i < CLOCK_ATOMS; i++) out.push(i);
+    for (var j = CLOCK_ATOMS - 1; j > 0; j--) { var k = Math.floor(digNoise(seed * 7 + 1, j * 13 + 5, seed + j) * (j + 1)), hold = out[j]; out[j] = out[k]; out[k] = hold; }
+    return out;
+  }
+  // Two layers, dike A, worn flat, two layers, dike B, worn flat, one layer. Which age fits a layer between them?
+  function clockCase(seed) {
+    var n = Math.max(1, Math.floor(Number(seed) || 1)), roll = function (k) { return digNoise(n * 11 + 3, k * 19 + 7, n * 5 + k); };
+    var rocks = ['riverSandstone', 'darkShale', 'reefLimestone', 'coalSeam', 'duneSandstone', 'mudstone', 'conglomerate'];
+    for (var i = rocks.length - 1; i > 0; i--) { var j = Math.floor(roll(i) * (i + 1)), hold = rocks[i]; rocks[i] = rocks[j]; rocks[j] = hold; }
+    var west = roll(21) > 0.5, step = n > 4 ? 10 : 50;          // the first cases use whole halvings, later ones lie in between
+    var young = step === 50 ? 50 * (1 + Math.floor(roll(22) * 2)) : 20 + 10 * Math.floor(roll(22) * 7), old = step === 50 ? young + 50 * (1 + Math.floor(roll(23) * 2)) : young + 40 + 10 * Math.floor(roll(23) * 4);
+    var p = normalizeEvents([{ e: 'layer', r: rocks[0], a: 2 }, { e: 'layer', r: rocks[1], a: 2 }, { e: 'dike', a: 1, b: west ? 4 : 10 }, { e: 'erode', a: 0.5 }, { e: 'layer', r: rocks[2], a: 1.5 }, { e: 'layer', r: rocks[3], a: 2 }, { e: 'dike', a: 1, b: west ? 10 : 4 }, { e: 'erode', a: 0.5 }, { e: 'layer', r: rocks[4], a: 1.5 }]);
+    var kind = ['between', 'older', 'younger'][(n - 1 + Math.floor((n - 1) / 3)) % 3], rock = kind === 'older' ? rocks[roll(24) > 0.5 ? 0 : 1] : (kind === 'younger' ? rocks[4] : rocks[roll(24) > 0.5 ? 2 : 3]);
+    return { seed: n, p: p, rock: rock, kind: kind, dikes: [{ id: 'A', x: west ? 4 : 10, age: old }, { id: 'B', x: west ? 10 : 4, age: young }] };
+  }
+  function clockTag(kase, dike) {                              // where to write the name of a dike: near its worn-off upper end
+    return withFormation({ id: 'custom', p: kase.p }, function () {
+      var run = sectionColumn(sceneColumnAt(dike.x, 7), 0, WORLD.h).filter(function (r) { return r[0] === 'dolerite'; })[0];
+      return run ? run[1] + 1.1 : 6;
+    });
+  }
+  // ── Fossil match: which layers have the same age? ──
+  // Six real index fossils, oldest first. `rocks` lists sea floors they are really found in. Ages in million years, rounded.
+  var INDEX_FOSSILS = [
+    { id: 'trilobite', ma: 505, rocks: ['shale', 'sandstone', 'limestone'], latin: 'Paradoxides', title: 'Trilobite', label: 'Cambrian', body: 'Trilobites crawled over the sea floor for 270 million years, but this kind lived only for a short time.' },
+    { id: 'graptolite', ma: 465, rocks: ['shale', 'limestone'], latin: 'Didymograptus', title: 'Tuning-fork graptolite', label: 'Ordovician', body: 'A tiny colony of animals that drifted through the open sea.' },
+    { id: 'lampshell', ma: 390, rocks: ['shale', 'limestone', 'sandstone'], latin: 'Mucrospirifer', title: 'Winged lamp shell', label: 'Devonian', body: 'Its wide shell looks like a bird with open wings.' },
+    { id: 'ammonite', ma: 182, rocks: ['shale', 'limestone', 'sandstone'], latin: 'Dactylioceras', title: 'Ammonite', label: 'Jurassic', body: 'A relative of the squid with a coiled shell. Ammonites changed quickly, so each kind marks a short time.' },
+    { id: 'heartUrchin', ma: 85, rocks: ['limestone', 'sandstone'], latin: 'Micraster', title: 'Heart urchin', label: 'Cretaceous', body: 'It dug itself into the soft sea floor.' },
+    { id: 'coinFossil', ma: 45, rocks: ['limestone', 'sandstone'], latin: 'Nummulites', title: 'Coin fossil', label: 'Paleogene', body: 'One single cell, but its shell can be as big as a coin.' }
+  ];
+  // Three cliffs. One marked layer has a partner of the same age in other rock, one cliff holds the oldest layer of all,
+  // and one cliff lacks a layer that both others have. PURE: the same number always gives the same cliffs.
+  function fossilCase(seed) {
+    var n = Math.max(1, Math.floor(Number(seed) || 1)), k = 0;
+    var roll = function (m) { k++; return Math.floor(digNoise(n * 17 + 5, k * 23 + 11, n * 3 + k) * m); };
+    for (var tries = 0; tries < 400; tries++) {
+      var first = roll(2), oldest = roll(3), gapIn = roll(3), gap = first + 2 + roll(2), from = roll(3), to = (from + 1 + roll(2)) % 3, cliffs = [];
+      for (var c = 0; c < 3; c++) {
+        var start = c === oldest ? first : first + 1, end = first ? 5 : Math.max(gap + 1, 4 + roll(2)), layers = [];
+        if (end - start > 4) end = start + 4;
+        for (var a = start; a <= end; a++) {
+          if (c === gapIn && a === gap) continue;
+          var below = layers.length ? layers[layers.length - 1].rock : '', can = INDEX_FOSSILS[a].rocks.filter(function (r) { return r !== below; });
+          layers.push({ age: a, rock: can[roll(can.length)], th: 42 + roll(4) * 3 });
+        }
+        cliffs.push({ layers: layers, base: c === oldest ? 306 : 340 });   // the oldest layer never lies lowest in the picture
+      }
+      var pick = function (i, age) { return cliffs[i].layers.filter(function (l) { return l.age === age; })[0]; };
+      var marks = cliffs[from].layers.filter(function (l) {
+        var twin = pick(to, l.age); return l.age !== gap && twin && twin.rock !== l.rock && cliffs[to].layers.some(function (o) { return o.age !== l.age && o.rock === l.rock; });
+      });
+      var gapOk = [0, 1, 2].every(function (i) { return i === gapIn || (pick(i, gap - 1) && pick(i, gap) && pick(i, gap + 1)); }) && pick(gapIn, gap - 1) && pick(gapIn, gap + 1);
+      if (!marks.length || !gapOk || cliffs.some(function (x) { return x.layers.length < 3; })) continue;
+      cliffs.forEach(function (x) { var y = x.base; x.layers.forEach(function (l) { l.y1 = y; y -= l.th; l.y0 = y; }); x.top = y; });
+      return { seed: n, cliffs: cliffs, from: from, to: to, age: marks[roll(marks.length)].age, oldest: oldest, first: first, gapIn: gapIn, gap: gap };
+    }
+    return fossilCase(n + 1000);
+  }
+  // ── Bone dig: a skeleton under a grid of squares ──
+  // Every bone is a chain of points on a board of 400 × 240, so the model knows which squares hold bone.
+  var BONE_COLS = 10, BONE_ROWS = 6, BONE_CELL = 40, BRUSH_HOURS = 3, SHOVEL_HOURS = 1;
+  function boneCurve(pts) {                                    // a smooth line through the points
+    var out = [], P = function (i) { return pts[Math.max(0, Math.min(pts.length - 1, i))]; };
+    for (var i = 0; i < pts.length - 1; i++) for (var s = 0; s < 6; s++) {
+      var t = s / 6, a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2);
+      out.push([0, 1].map(function (k) { return 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); }));
+    }
+    out.push(pts[pts.length - 1].slice()); return out;
+  }
+  function boneRibs(spine, from, to, count, long, lean) {      // pairs of ribs hanging from a part of the backbone, longest in the middle
+    var out = [];
+    for (var i = 0; i < count; i++) {
+      var f = count > 1 ? i / (count - 1) : 0, at = spine[Math.round(from + (to - from) * f)], len = long * (0.55 + 0.45 * Math.sin(Math.PI * (0.2 + 0.65 * f)));
+      out.push({ w: 2.4, p: boneCurve([at, [at[0] + lean + len * 0.16, at[1] + len * 0.5], [at[0] + lean * 0.4 - len * 0.04, at[1] + len]]) });
+    }
+    return out;
+  }
+  // kind: 'spine' is drawn as separate vertebrae, 'skull' as a closed shape, 'eye' as a hole, 'teeth' as fine points
+  var SKELETONS = {
+    ichthyosaur: function () {
+      var back = boneCurve([[114, 118], [160, 104], [210, 104], [262, 118], [310, 138], [345, 160], [364, 182]]), out = [{ kind: 'spine', w: 8, p: back }].concat(boneRibs(back, 2, 17, 11, 46, 6));
+      out.push({ kind: 'skull', p: [[26, 124], [70, 113], [90, 103], [112, 106], [118, 121], [108, 135], [84, 135], [26, 129]] }, { kind: 'eye', p: [[99, 117]], r: 8 }, { kind: 'teeth', w: 1, p: [[32, 126], [82, 125]] });
+      out.push({ w: 8, p: [[142, 136], [136, 152]] }); [[103, 180], [107, 189], [115, 195], [124, 197], [132, 194]].forEach(function (e, i) { out.push({ kind: 'spine', w: 5.6, p: boneCurve([[130 + i * 2, 156], [(130 + e[0]) / 2 + i * 1.5, (156 + e[1]) / 2 + 2], e]) }); });   // a paddle: many small bones side by side
+      out.push({ w: 5, p: [[258, 126], [254, 142]] }); [[239, 164], [245, 170], [253, 172]].forEach(function (e, i) { out.push({ kind: 'spine', w: 4.6, p: [[251 + i * 2, 145], e] }); });
+      return out;
+    },
+    sauropod: function () {
+      var back = boneCurve([[136, 106], [170, 97], [205, 97], [235, 107]]), out = [{ kind: 'spine', w: 6, p: boneCurve([[50, 60], [80, 71], [108, 88], [134, 104]]) }, { kind: 'spine', w: 5, p: boneCurve([[238, 109], [280, 118], [330, 136], [386, 162]]) }, { kind: 'spine', w: 9, p: back }].concat(boneRibs(back, 2, 15, 9, 50, 5));
+      out.push({ kind: 'skull', p: [[20, 61], [30, 50], [44, 50], [52, 58], [44, 67], [22, 68]] }, { kind: 'eye', p: [[40, 57]], r: 3 }, { kind: 'teeth', w: 1, p: [[21, 67], [30, 68]] });
+      out.push({ w: 8, p: [[140, 104], [156, 130]] }, { w: 9, p: [[154, 132], [147, 164], [151, 196]] }, { w: 5, p: [[151, 200], [139, 202]] }, { w: 7, p: [[166, 134], [173, 166], [168, 196]] }, { w: 4.5, p: [[168, 200], [157, 202]] });
+      out.push({ w: 12, p: [[226, 106], [244, 120]] }, { w: 10, p: [[236, 122], [227, 160], [235, 197]] }, { w: 5, p: [[235, 201], [222, 203]] }, { w: 8, p: [[250, 122], [260, 160], [254, 197]] }, { w: 5, p: [[254, 201], [242, 203]] });
+      return out;
+    },
+    theropod: function () {
+      var back = boneCurve([[140, 92], [180, 96], [214, 100]]), out = [{ kind: 'spine', w: 7, p: boneCurve([[96, 66], [114, 82], [138, 91]]) }, { kind: 'spine', w: 5, p: boneCurve([[216, 100], [270, 98], [330, 106], [388, 124]]) }, { kind: 'spine', w: 8, p: back }].concat(boneRibs(back, 0, 9, 8, 46, 7));
+      out.push({ kind: 'skull', p: [[26, 72], [42, 53], [78, 47], [97, 58], [96, 77], [70, 81], [30, 83]] }, { kind: 'skull', p: [[34, 91], [90, 83], [97, 91], [64, 101], [36, 99]] }, { kind: 'eye', p: [[80, 61]], r: 5 }, { kind: 'eye', p: [[60, 64]], r: 6 }, { kind: 'teeth', w: 1.6, p: [[34, 83], [74, 81]] });
+      out.push({ w: 5, p: [[142, 112], [128, 130], [114, 126]] }); [[103, 122], [102, 130], [107, 137]].forEach(function (e) { out.push({ w: 2.2, p: [[114, 126], e] }); });
+      out.push({ w: 12, p: [[204, 100], [226, 114]] }, { w: 10, p: [[212, 116], [194, 146]] }, { w: 8, p: [[194, 148], [213, 178]] }, { w: 6, p: [[213, 180], [202, 204]] }, { w: 9, p: [[222, 116], [236, 148]] }, { w: 7, p: [[236, 150], [224, 180]] }, { w: 5.5, p: [[224, 182], [242, 206]] });
+      [[180, 213], [184, 206], [192, 216]].forEach(function (e) { out.push({ w: 3.4, p: [[202, 206], e] }); }); [[220, 214], [226, 219], [250, 218]].forEach(function (e) { out.push({ w: 3, p: [[242, 208], e] }); });
+      return out;
+    },
+    pterosaur: function () {
+      var back = boneCurve([[200, 92], [201, 120], [200, 150]]), out = [{ kind: 'spine', w: 8, p: back }, { kind: 'spine', w: 5, p: boneCurve([[198, 90], [190, 80], [186, 68]]) }, { kind: 'spine', w: 3, p: boneCurve([[200, 152], [205, 182], [217, 220]]) }];
+      out.push({ kind: 'skull', p: [[192, 70], [188, 55], [168, 44], [116, 27], [113, 31], [150, 56], [178, 70]] }, { kind: 'eye', p: [[179, 58]], r: 5 }, { kind: 'teeth', w: 1.2, p: [[122, 36], [158, 60]] });
+      [-1, 1].forEach(function (m) {
+        var X = function (x) { return 200 + m * x; };
+        [100, 108, 116, 124, 132].forEach(function (y, i) { out.push({ w: 2, p: boneCurve([[X(3), y], [X(17 - i), y + 5], [X(15 - i), y + 15]]) }); });
+        out.push({ w: 6.5, p: [[X(8), 98], [X(40), 91]] }, { w: 5, p: [[X(42), 92], [X(72), 112]] }, { w: 5, p: [[X(74), 111], [X(90), 102]] }, { w: 4.4, p: [[X(92), 102], [X(126), 124]] }, { w: 3.8, p: [[X(128), 126], [X(157), 157]] }, { w: 3.2, p: [[X(158), 159], [X(180), 202]] });
+        [[97, 91], [102, 95], [88, 90]].forEach(function (e) { out.push({ w: 1.8, p: [[X(91), 101], [X(e[0]), e[1]]] }); });
+        out.push({ w: 4, p: [[X(5), 150], [X(25), 170]] }, { w: 3, p: [[X(25), 172], [X(15), 196]] }, { w: 2, p: [[X(15), 197], [X(21), 208]] });
+      });
+      return out;
+    }
+  };
+  var DIG_ANIMALS = [
+    { id: 'theropod', rock: 'mudstone', label: 'It ran on two legs and hunted large animals.', cue: 'Two strong legs, short arms with claws, and a big head with teeth like knives.', outcome: 'It is Allosaurus, a dinosaur about 8 meters long. Its teeth had saw edges like a steak knife. When a tooth broke off, a new one grew.' },
+    { id: 'ichthyosaur', rock: 'darkShale', label: 'It swam in the sea and hunted fish.', cue: 'The arms and legs are flat paddles, and the long mouth is full of pointed teeth.', outcome: 'It is an ichthyosaur. It looked like a dolphin, but it was a reptile and not a dinosaur. It breathed air, and its babies were born in the sea.' },
+    { id: 'sauropod', rock: 'riverSandstone', label: 'It walked on four legs and ate plants.', cue: 'Four legs as thick as pillars carry a huge body. The neck is long, and the head is tiny.', outcome: 'It is Diplodocus, a dinosaur that grew about 25 meters long. It raked leaves off plants with teeth like a comb and swallowed them without chewing.' },
+    { id: 'pterosaur', rock: 'reefLimestone', label: 'It flew and caught fish.', cue: 'The bones are thin and light. In each arm, one finger is huge: it is longer than the animal’s back.', outcome: 'It is a pterosaur. Skin between the long finger and the body formed its wing. Pterosaurs lived at the same time as dinosaurs, but they were neither dinosaurs nor birds.' }
+  ];
+  // One dig: animal, direction, the squares with bone, the first square and the hours. PURE.
+  function boneCase(seed) {
+    var n = Math.max(1, Math.floor(Number(seed) || 1)), animal = DIG_ANIMALS[(n - 1) % DIG_ANIMALS.length], flip = digNoise(n * 13 + 1, 5, n) > 0.5;
+    var bones = SKELETONS[animal.id]().map(function (b) { return Object.assign({}, b, { p: b.p.map(function (q) { return [flip ? 400 - q[0] : q[0], q[1]]; }) }); }), hits = {};
+    bones.forEach(function (b) {
+      if (b.kind === 'eye' || b.kind === 'teeth') return;
+      var p = b.kind === 'skull' ? b.p.concat([b.p[0]]) : b.p;
+      for (var i = 0; i < p.length - 1; i++) for (var s = 0; s <= 8; s++) {
+        var c = Math.floor((p[i][0] + (p[i + 1][0] - p[i][0]) * s / 8) / BONE_CELL), r = Math.floor((p[i][1] + (p[i + 1][1] - p[i][1]) * s / 8) / BONE_CELL);
+        if (c >= 0 && r >= 0 && c < BONE_COLS && r < BONE_ROWS) hits[c + '-' + r] = (hits[c + '-' + r] || 0) + 1;
+      }
+    });
+    var cells = Object.keys(hits).filter(function (k) { return hits[k] >= 3; }).sort(), start = cells.slice().sort(function (a, b) { return hits[b] - hits[a] || (a < b ? -1 : 1); })[Math.floor(digNoise(n * 7, 3, n + 2) * 4)];
+    return { seed: n, animal: animal, bones: bones, cells: cells, start: start, hours: (cells.length - 1) * BRUSH_HOURS + 15 };
+  }
+  function boneAround(kase, c, r) {                            // how many of the eight squares around hold bone
+    var k = 0; for (var i = -1; i < 2; i++) for (var j = -1; j < 2; j++) if ((i || j) && kase.cells.indexOf((c + i) + '-' + (r + j)) >= 0) k++;
+    return k;
+  }
+  // ── Picture dictionary: one word, one real section, one ring on the spot ──
+  // f = formation at its starting settings, at and D = middle of the ring on the west–east line (az: 0 = south–north), rock = what lies there (a test checks it).
+  var ROCK_WORDS = [
+    { id: 'anticline', f: 'folds', at: 0.31, D: 1.7, rock: 'reefLimestone', title: 'Anticline', body: 'Layers bent upward into an arch. Where the top has worn away, the oldest rock shows in the middle.' },
+    { id: 'syncline', f: 'folds', at: 0.65, D: 1.1, rock: 'mudstone', title: 'Syncline', body: 'Layers bent downward into a trough. The youngest rock lies in the middle.' },
+    { id: 'fault', f: 'rift', at: 0.2, D: 3.85, rock: 'faultRock', title: 'Fault', body: 'A break along which two blocks of rock have slid past each other.' },
+    { id: 'graben', f: 'rift', at: 0.1, D: 1.8, rock: 'conglomerate', title: 'Graben', body: 'A block that sank between its neighbors. At the surface it often makes a wide valley.' },
+    { id: 'horst', f: 'rift', at: 0.47, D: 2, rock: 'duneSandstone', title: 'Horst', body: 'A block that stayed high while the blocks beside it sank.' },
+    { id: 'thrust', f: 'thrust', at: 0.7, D: 5.1, rock: 'faultRock', title: 'Thrust fault', body: 'A gently sloping fault. Squeezing pushed older rock up and over younger rock.' },
+    { id: 'dip', f: 'unconformity', at: 0.3, D: 5.3, rock: 'coalSeam', title: 'Dip', body: 'The angle at which a layer slopes down. A flat layer has a dip of 0 degrees, a wall has 90.' },
+    { id: 'unconformity', f: 'unconformity', at: 0.5, D: 3.6, rock: 'conglomerate', title: 'Unconformity', body: 'An old land surface buried under younger layers. The rock from the time in between is missing.' },
+    { id: 'dike', f: 'intrusions', at: 0.6, D: 2, rock: 'dolerite', title: 'Dike', body: 'A sheet of cooled magma that cuts across the layers.' },
+    { id: 'sill', f: 'intrusions', at: 0.35, D: 4, rock: 'dolerite', title: 'Sill', body: 'A sheet of cooled magma that lies between two layers.' },
+    { id: 'contact', f: 'intrusions', at: 0.35, D: 4.65, rock: 'bakedRock', title: 'Contact metamorphism', body: 'Magma heats the rock beside it so much that this rock changes, but it does not melt.' },
+    { id: 'saltDome', f: 'saltDome', at: 0.5, D: 4.2, rock: 'rockSalt', title: 'Salt dome', body: 'A column of salt that slowly rose and bent the layers around it.' },
+    { id: 'karst', f: 'karst', at: 0.42, D: 3.9, rock: 'void', title: 'Karst', body: 'Land where water slowly dissolves the rock. This makes caves, sinkholes and streams that vanish into the ground.' },
+    { id: 'aquifer', f: 'folds', at: 0.86, D: 6.3, rock: 'riverSandstone', title: 'Aquifer', body: 'Rock with connected gaps that can hold water, like this sandstone. A well can pump the water out.' },
+    { id: 'basement', f: 'rift', at: 0.5, D: 10.5, rock: 'crystalline', title: 'Basement', body: 'The very old, hard rock below all the layers. It is often granite or gneiss.' },
+    { id: 'cone', f: 'volcano', at: 0.35, D: 3, rock: 'volcanicAsh', title: 'Volcanic cone', body: 'A hill of ash and lava that piled up around an opening in the ground.' },
+    { id: 'breccia', f: 'crater', at: 0.5, D: 3.4, rock: 'impactBreccia', title: 'Breccia', body: 'Rock made of sharp, broken pieces. If water had carried them, they would be round.' },
+    { id: 'glacier', f: 'glacier', az: 0, at: 0.85, D: 4, rock: 'glacierIce', title: 'Glacier', body: 'A thick body of ice on land that slowly flows downhill under its own weight.' },
+    { id: 'moraine', f: 'glacier', az: 0, at: 0.1, D: 3.3, rock: 'glacialTill', title: 'Moraine', body: 'A ridge of stones, sand and clay that a glacier left behind.' },
+    { id: 'delta', f: 'delta', at: 0.35, D: 2.3, rock: 'deltaSand', title: 'Delta', body: 'New land that grows where a river drops its sand and mud in a lake or the sea.' }
+  ];
+  function rockWord(id) { return ROCK_WORDS.filter(function (w) { return w.id === id; })[0] || null; }
+  // ── Progress of the formations world stays on this device: numbers and choices only, never anything a student wrote ──
+  // The lab decides where: on shared devices and in student mode it hands out a store that ends with the window.
+  var GEOLOGY_KEEP_KEY = 'alloflow_geology_progress_v1';
+  var GEOLOGY_KEPT = { formationTour: 'number', wordsPracticed: 'number', plannedDigs: 'number', challengeTab: 'string', formationsSeen: 'object', detective: 'object', unravel: 'object', mapMatch: 'object', geologyJobs: 'object', rockLab: 'object', rockClock: 'object', fossilMatch: 'object', boneDig: 'object', layerDraw: 'object', cutFinder: 'object', recipes: 'object', customEvents: 'list' };
+  function geologyStore() { try { var s = window.StemLab && window.StemLab.studentStorage; return typeof s === 'function' ? s() : null; } catch (e) { return null; } }
+  function geologyProgress(raw) {
+    var out = {}; if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(GEOLOGY_KEPT).forEach(function (k) {
+      var v = raw[k], kind = GEOLOGY_KEPT[k]; if (v == null) return;
+      if (kind === 'list' ? Array.isArray(v) : (typeof v === kind && !Array.isArray(v) && (kind !== 'number' || isFinite(v)))) out[k] = v;
+    });
+    return out;
+  }
+  function geologyKept() { try { var s = geologyStore(); return geologyProgress(JSON.parse((s && s.getItem(GEOLOGY_KEEP_KEY)) || '{}')); } catch (e) { return {}; } }
+  function geologyKeep(text) { try { var s = geologyStore(); if (s && text !== '{}' && text.length < 20000 && s.getItem(GEOLOGY_KEEP_KEY) !== text) s.setItem(GEOLOGY_KEEP_KEY, text); } catch (e) {} }
+  // ── Draw the layers: predict a buried boundary between a few boreholes ──
+  // Nine points along a west–east line. Three of them are boreholes; the student sets the depth of the others.
+  var DRAW_KINDS = {
+    tilt: { title: 'A layer that only tilts', body: 'The layer slopes the same way in every hole, and by the same amount. So you can lay a ruler through all the holes.' },
+    fold: { title: 'A fold', body: 'The slope changes from hole to hole, so the layer must bend in between. A ruler from hole to hole would miss the arch and the trough.' },
+    fault: { title: 'A fault', body: 'The layer is flat in every hole, yet it lies much deeper in some of them. It did not bend, it broke. Where the fault reaches the surface, the rock changes suddenly.' },
+    both: { title: 'A fault through tilted layers', body: 'The slope is the same in every hole, but the depths do not fit on one straight line. The layers tilted first, and then they broke.' }
+  };
+  var DRAW_AT = [1, 2.5, 4, 5.5, 7, 8.5, 10, 11.5, 13], DRAW_HOLES = [0, 4, 8], DRAW_NEAR = 0.6, DRAW_EXTRA = 2, DRAW_NAMES = '123456789';
+  function drawRuns(X) { return sectionColumn(sceneColumnAt(X, 7), 0, WORLD.h); }
+  function drawTop(runs, rock, upper) {                        // depth of the top of a layer, only where nothing but the next layer lies on it
+    for (var i = 1; i < runs.length; i++) if (runs[i][0] === rock) return runs[i - 1][0] === upper || runs[i - 1][0] === 'faultRock' ? runs[i][1] : null;
+    return null;
+  }
+  function drawCase(seed) {                                    // PURE: the same number always makes the same case
+    var n = Math.max(1, Math.floor(Number(seed) || 1)), kind = ['tilt', 'fold', 'fault', 'both'][(n - 1) % 4], out = null;
+    var rocks = ['riverSandstone', 'coalSeam', 'reefLimestone', 'darkShale', 'duneSandstone', 'mudstone'];
+    for (var k = 0; k < 24 && !out; k++) {
+      var roll = function (j) { return digNoise(n * 7 + 3, j * 5 + 1 + k * 31, n + j); }, pick = function (list, j) { return list[Math.floor(roll(j) * list.length) % list.length]; };
+      var turn = Math.floor(roll(1) * 6), deep = pick(kind === 'tilt' || kind === 'fold' ? [4.6] : [2.4, 3, 4.6], 8), order = rocks.map(function (r, i) { return rocks[(i + turn) % 6]; }), east = pick([90, 270], 2), moves = [];
+      if (kind === 'tilt' || kind === 'both') moves.push({ e: 'tilt', a: kind === 'tilt' ? pick([15, 20, 25], 3) : pick([10, 15], 3), d: east });
+      if (kind === 'fold') moves.push({ e: 'fold', a: pick([1.5, 2, 2.5], 4), b: pick([11, 12, 13], 5), d: east });
+      if (kind === 'fault' || kind === 'both') moves.push({ e: 'normal', a: pick([2, 2.5, 3], 6), b: pick([3, 3, 4, 5, 6], 7) });
+      var f = { id: 'custom', p: normalizeEvents(order.map(function (r) { return layerE(r, 2); }).concat(moves, [{ e: 'erode', a: 0.5 }])) };
+      out = withFormation(f, function () {
+        var best = null, broken = kind === 'fault' || kind === 'both', cols = [-0.5, 0, 0.5].map(function (o) { return DRAW_AT.map(function (X) { return drawRuns(X + o); }); });
+        for (var j = 0; j < 5; j++) {
+          var rock = order[j], upper = order[j + 1], at = cols.map(function (c) { return c.map(function (runs) { return drawTop(runs, rock, upper); }); }), tops = at[1];
+          if (tops.some(function (d) { return d == null || d < 1 || d > 10.4; })) continue;
+          var slopes = tops.map(function (d, i) { return at[0][i] == null || at[2][i] == null ? null : (at[2][i] - at[0][i]); });
+          if (DRAW_HOLES.some(function (i) { return slopes[i] == null || Math.abs(slopes[i]) > 1.5; })) continue;
+          var gap = -1;
+          if (broken) {                                        // one jump, with free points on both sides of it; a point may lie inside the fault itself
+            var jumps = []; for (var i = 0; i < 8; i++) if (Math.abs(tops[i + 1] - tops[i] - slopes[0] * 1.5) > 0.25) jumps.push(i);
+            if (jumps.length === 2 && jumps[1] === jumps[0] + 1) gap = jumps.pop();
+            if (jumps.length !== 1 || jumps[0] < 1 || jumps[0] > (gap < 0 ? 6 : 5) || gap === 4) continue;
+          }
+          var middle = Math.abs(tops.reduce(function (s, d) { return s + d; }, 0) / 9 - deep); if (best && best.middle <= middle) continue;
+          best = { seed: n, kind: kind, formation: f, rock: rock, upper: upper, truth: tops, slopes: slopes, gap: gap, middle: middle };
+        }
+        if (!best) return null;
+        best.walk = []; for (var c = 0; c < 56; c++) { var col = drawRuns((c + 0.5) / 4), g = col[0][0] === 'void' ? col[1] : col[0]; best.walk.push([g[0], g[1]]); }
+        best.line = []; for (var m = 0; m <= 112; m++) best.line.push(drawTop(drawRuns(Math.min(13.99, m / 8)), best.rock, best.upper));
+        return best;
+      });
+    }
+    return out;
+  }
+  function drawStart(kase) {                                   // before the first move: a flat line at the average depth of the holes
+    var flat = Math.round(DRAW_HOLES.reduce(function (s, i) { return s + kase.truth[i]; }, 0) / DRAW_HOLES.length / 0.2) * 0.2;
+    return kase.truth.map(function (d, i) { return DRAW_HOLES.indexOf(i) >= 0 ? d : flat; });
+  }
+  // Which free points lie close to the real layer? Inside a fault any depth between its two sides is right. Every extra borehole costs one star. PURE.
+  function drawScore(kase, line, extra) {
+    var free = DRAW_AT.map(function (X, i) { return i; }).filter(function (i) { return DRAW_HOLES.indexOf(i) < 0 && (extra || []).indexOf(i) < 0; });
+    var hits = free.filter(function (i) { var lo = kase.truth[i], hi = lo; if (i === kase.gap) { lo = Math.min(kase.truth[i - 1], kase.truth[i + 1]); hi = Math.max(kase.truth[i - 1], kase.truth[i + 1]); } return line[i] >= lo - DRAW_NEAR && line[i] <= hi + DRAW_NEAR; }), missed = free.length - hits.length;
+    var stars = missed === 0 ? 3 : (missed <= 2 ? 2 : (missed * 2 <= free.length ? 1 : 0));
+    return { free: free, hits: hits, stars: stars ? Math.max(1, stars - (extra || []).length) : 0 };
+  }
+  // ── Pit walls: how steep can each side of an open pit stand? ──
+  // A simple model with the two rules that engineers check first. A rock can be too weak for the angle, and a
+  // boundary that slopes into the pit can let the rock above it slide once the wall cuts off its lower end.
+  var PIT_ANGLES = { min: 20, max: 70, step: 5, def: 60 }, PIT_GRIP = 24;   // below about 25° friction holds the rock in place
+  var PIT_STAND = { volcanicAsh: 30, lakeMud: 30, deltaSand: 30, glacialTill: 30, glacierIce: 40, mudstone: 45, darkShale: 45, coalSeam: 45, faultRock: 45, impactBreccia: 45, rockSalt: 45, conglomerate: 55, riverSandstone: 60, duneSandstone: 60, reefLimestone: 60, bakedRock: 60, basaltLava: 65, dolerite: 70, graniteBody: 70, crystalline: 70 };
+  function pitModel(line) { return sectionModel(line, { cols: Math.max(40, Math.round(line.len * 10)), top: 0 }); }   // the ground as it was, without holes
+  function pitCol(model, s) { return model.cols[fpClampN(Math.floor(s / model.line.len * model.cols.length), 0, model.cols.length - 1)]; }
+  function pitGround(col) { for (var i = 0; i < col.runs.length; i++) if (PIT_STAND[col.runs[i][0]]) return col.runs[i][1]; return WORLD.h; }
+  function pitPlace(line, at, depth) {                         // middle and floor of the pit, on the same blocks that excavationPlanCells digs
+    var v = WORLD.w / NX, vy = WORLD.h / NY, c = sectionPoint(line, at), ix = fpClampN(Math.floor(c[0] / v), 0, NX - 1), iz = fpClampN(Math.floor(c[1] / v), 0, NZ - 1);
+    return { at: fpClampN(at + ((ix + 0.5) * v - c[0]) * line.ux + ((iz + 0.5) * v - c[1]) * line.uz, 0, line.len), floor: Math.min(WORLD.h, (groundRow(ix, iz) + Math.max(1, Math.round(depth / vy))) * vy) };
+  }
+  // One wall of a pit whose floor lies depth units below the ground at `at`. side: -1 toward A, 1 toward A′. PURE.
+  function pitWall(model, at, depth, side, angle) {
+    var place = pitPlace(model.line, at, depth), half = WORLD.w / NX / 2, floor = place.floor, tan = degTan(angle), thick = {}, end = null, out = { angle: angle, state: 'holds', dip: null }; at = place.at;
+    function wallAt(s) { return floor - (side * (s - at) - half) * tan; }
+    var foot = at + side * half; if (foot < 0 || foot > model.line.len) return Object.assign(out, { edge: true, face: null });
+    for (var u = 0; u < 40; u += 0.02) {                       // walk up the wall
+      var s = foot + side * u, D = floor - u * tan;
+      if (s < 0 || s > model.line.len) { out.edge = true; break; }
+      var col = pitCol(model, s); if (D <= pitGround(col)) { end = [s, pitGround(col)]; break; }
+      for (var r = 0; r < col.runs.length; r++) if (D >= col.runs[r][1] && D < col.runs[r][2]) { var k = col.runs[r][0]; if (PIT_STAND[k]) thick[k] = (thick[k] || 0) + 0.02 * tan; break; }
+    }
+    if (!end) end = [fpClampN(foot + side * u, 0, model.line.len), Math.max(0, floor - u * tan)];
+    out.face = [[foot, floor], end]; out.high = floor - end[1];
+    var worst = null; Object.keys(thick).forEach(function (k) { if (thick[k] >= 0.25 && PIT_STAND[k] < angle && (!worst || PIT_STAND[k] < PIT_STAND[worst])) worst = k; });
+    model.contacts.forEach(function (c) {                      // boundaries that the wall cuts
+      var pair = c.pair.split('|'), welded = { graniteBody: 1, dolerite: 1, bakedRock: 1 };
+      if (!PIT_STAND[pair[0]] || !PIT_STAND[pair[1]] || welded[pair[0]] || welded[pair[1]]) return;
+      var pts = side > 0 ? c.pts : c.pts.slice().reverse();
+      for (var i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i], ha = wallAt(a[0]) - a[1], hb = wallAt(b[0]) - b[1];
+        if (side * (a[0] - foot) < 0 || side * (b[0] - end[0]) > 0 || ha < 0 === hb < 0) continue;
+        var far = i; while (far < pts.length - 1 && side * (pts[far][0] - a[0]) < 1) far++;
+        var run = side * (pts[far][0] - a[0]); if (run < 0.35) continue;
+        var dip = Math.atan((a[1] - pts[far][1]) / run) * 180 / Math.PI;    // above zero: the boundary slopes down into the pit
+        if (out.dip == null || Math.abs(dip) > Math.abs(out.dip)) out.dip = dip;
+        if (dip < PIT_GRIP || dip > angle - 2) continue;
+        var slab = [], body = 0; for (var n = i - 1; n < pts.length && !(slab.length && pts[n][1] > slab[slab.length - 1][1] + 0.05); n++) slab.push(pts[n].slice());   // up to the crest, where the boundary turns down again
+        var last = slab[slab.length - 1];
+        slab.forEach(function (p, j) { if (j) body += Math.max(0, p[1] - Math.max(wallAt(p[0]), pitGround(pitCol(model, p[0])))) * Math.abs(p[0] - slab[j - 1][0]); });
+        if (body < 0.12 || (out.slide && out.slide.body >= body)) continue;   // a crumb, or a smaller part of a slide already found
+        for (var g = last[0]; side * (g - end[0]) > 0; g -= side * 0.1) slab.push([g, pitGround(pitCol(model, g))]);
+        slab.push(end); out.slide = { dip: dip, body: body, upper: pair[0], lower: pair[1], slab: slab };
+      }
+    });
+    if (out.slide) { out.state = 'slides'; out.dip = out.slide.dip; }
+    else if (worst) { out.state = 'crumbles'; out.rock = worst; out.limit = PIT_STAND[worst]; }
+    return out;
+  }
+  // The steepest angle that holds, at most `from`. A wall that fails comes to rest there.
+  function pitRest(model, at, depth, side, from) { for (var a = from == null ? PIT_ANGLES.max : from; a > PIT_ANGLES.min; a -= PIT_ANGLES.step) if (pitWall(model, at, depth, side, a).state === 'holds') return a; return PIT_ANGLES.min; }
+  function pitDesign(model, at, depth, angles) {               // both walls together. PURE.
+    var walls = [-1, 1].map(function (side, i) { var w = pitWall(model, at, depth, side, angles[i]); w.rest = w.state === 'holds' ? angles[i] : pitRest(model, at, depth, side, angles[i]); w.best = pitRest(model, at, depth, side); return w; });
+    var safe = walls.every(function (w) { return w.state === 'holds'; });
+    return { walls: walls, safe: safe, best: safe && walls.every(function (w) { return w.best <= w.angle; }), rest: [walls[0].rest, walls[1].rest] };
+  }
+  // ── Layers lifted apart ──
+  // The formation block as separate pieces of rock. A grid of columns is read from the rock model, and runs of
+  // one rock that touch in neighboring columns belong together. So one fold stays one sheet, while a fault cuts
+  // a layer into two pieces. Each piece gets a step: how far it has to rise to clear the pieces below it. PURE.
+  var APART_GRID = 56, APART_GAP = 1.5;                        // a jump in height that is a cliff, not a slope
+  function apartOverlap(a, b) { return Math.min(a.b, b.b) - Math.max(a.a, b.a); }
+  function apartModel(n) {
+    n = n || APART_GRID;
+    var m = n + 2, cols = [], runs = [], i, j;                 // one more column all round, right on the walls of the block
+    for (j = 0; j < m; j++) for (i = 0; i < m; i++) {
+      var col = sectionColumn(sceneColumnAt(fpClampN((i - 0.5) / n, 0, 1) * WORLD.w, fpClampN((j - 0.5) / n, 0, 1) * WORLD.d), 0, WORLD.h).filter(function (r) { return FORMATION_ROCKS[r[0]] && r[2] - r[1] > 0.02; });
+      cols.push(col.map(function (r) { var run = { k: r[0], a: r[1], b: r[2], up: runs.length, i: i, j: j }; runs.push(run); return run; }));
+    }
+    function root(x) { while (runs[x].up !== x) x = runs[x].up = runs[runs[x].up].up; return x; }
+    function join(gap) {
+      return function (r, other) { if (other.k === r.k && apartOverlap(r, other) > gap) runs[root(other.up)].up = root(r.up); };
+    }
+    function link(test, some) {
+      for (var y = 0; y < m; y++) for (var x = 0; x < m; x++) cols[y * m + x].forEach(function (r) {
+        [[1, 0], [0, 1]].concat(some ? [[1, 1], [-1, 1]] : []).forEach(function (s) {
+          var to = x + s[0], down = y + s[1]; if (to < 0 || to >= m || down >= m) return;
+          cols[down * m + to].forEach(function (other) { if (!some || some[root(r.up)] < 9 || some[root(other.up)] < 9) test(r, other); });
+        });
+      });
+    }
+    link(join(0.02));
+    var size = {}; runs.forEach(function (r) { var o = root(r.up); size[o] = (size[o] || 0) + 1; });
+    link(join(-0.6), size);                                    // crumbs of a thin, steep layer go back to it
+    link(function (r, other) { if (r.k === 'faultRock' && other.k === r.k && apartOverlap(r, other) > -1.6) runs[root(other.up)].up = root(r.up); }, runs.map(function () { return 0; }));   // a fault is one steep sheet
+    var ids = {}, pieces = [];
+    runs.forEach(function (r) {
+      var o = root(r.up); if (ids[o] == null) { ids[o] = pieces.length; pieces.push({ id: ids[o], k: r.k, n: 0, volume: 0, top: 99, low: 0, on: {}, step: 0 }); }
+      r.id = ids[o]; var p = pieces[r.id]; p.n++; p.volume += r.b - r.a; p.top = Math.min(p.top, r.a); p.low = Math.max(p.low, r.b);
+    });
+    cols.forEach(function (col) { for (var c = 1; c < col.length; c++) if (col[c].id !== col[c - 1].id) { var on = pieces[col[c - 1].id].on; on[col[c].id] = (on[col[c].id] || 0) + 1; } });   // what each piece rests on, and in how many columns
+    var unit = pieces.map(function (p) { return { parts: [p], low: p.low, n: p.n, step: 0 }; }), again = true;   // pieces that hold each other move as one, like the beds of a delta or magma and the rock it baked
+    while (again) {
+      again = false;
+      for (i = 0; i < unit.length && !again; i++) for (j = i + 1; j < unit.length && !again; j++) {
+        var x = apartRests(unit[i], unit[j]), y = apartRests(unit[j], unit[i]); if (!x || !y || (Math.min(x, y) < 0.3 * Math.max(x, y) && Math.min(unit[i].n, unit[j].n) > 0.06 * Math.max(unit[i].n, unit[j].n))) continue;
+        unit[i].parts = unit[i].parts.concat(unit[j].parts); unit[i].low = Math.max(unit[i].low, unit[j].low); unit[i].n += unit[j].n; unit.splice(j, 1); again = true;
+      }
+    }
+    var left = unit.slice(), done = [];                        // from the bottom up; where units still hold each other, the smaller contact gives way
+    while (left.length) {
+      var best = null, cost = 1e9;
+      left.forEach(function (p) { var rest = 0; left.forEach(function (o) { if (o !== p) rest += Math.max(0, apartRests(p, o) - apartRests(o, p)); }); rest = rest * 1000 - p.low; if (rest < cost) { cost = rest; best = p; } });
+      done.forEach(function (o) { if (apartRests(best, o) > apartRests(o, best)) best.step = Math.max(best.step, o.step + 1); });
+      best.parts.forEach(function (p) { p.step = best.step; });
+      done.push(best); left.splice(left.indexOf(best), 1);
+    }
+    var steps = pieces.reduce(function (s, p) { return Math.max(s, p.step); }, 0);
+    return { n: n, m: m, cols: cols, pieces: pieces, steps: steps, lift: steps ? Math.min(1.15, 8.5 / steps) : 0 };   // lift = height of one step when all is apart
+  }
+  var APART_MELT = { dolerite: 1, bakedRock: 1 };              // a wall of magma leans a little: that is no floor to lie on
+  function apartRests(a, b) {                                  // columns in which a lies right on b
+    var n = 0, melt = false; a.parts.forEach(function (p) { b.parts.forEach(function (o) { n += p.on[o.id] || 0; if (APART_MELT[p.k] || APART_MELT[o.k]) melt = true; }); });
+    return melt && n < 0.25 * Math.min(a.n, b.n) ? 0 : n;
+  }
+  function apartMatch(r, col) { var hit = null, most = -0.6; for (var c = 0; c < col.length; c++) if (col[c].id === r.id) { var o = apartOverlap(r, col[c]); if (o > most) { most = o; hit = col[c]; } } return hit; }
+  // One piece as quads: { pos, tint } with 4 corners each, top, underside and inner cliffs. The block's own walls are skins.
+  function apartBody(model, id) {
+    var n = model.n, m = model.m, pos = [], tint = [], step = WORLD.w / n, wide = WORLD.d / n;
+    function corner(r, ci, cj, side) {                         // height of this surface where four columns meet, and how it slopes there
+      var is = ci === 0 ? [0] : (ci === n ? [n + 1] : [ci, ci + 1]), js = cj === 0 ? [0] : (cj === n ? [n + 1] : [cj, cj + 1]), sum = 0, got = 0, v = [];
+      js.forEach(function (y) { is.forEach(function (x) { var hit = x === r.i && y === r.j ? r : apartMatch(r, model.cols[y * m + x]), value = hit ? hit[side] : null; if (value == null || Math.abs(value - r[side]) > APART_GAP) { v.push(null); return; } v.push(value); sum += value; got++; }); });
+      var h = got ? sum / got : r[side], whole = v.length === 4 && got === 4;
+      return { h: h, sx: whole ? (v[1] + v[3] - v[0] - v[2]) / 2 / step : null, sz: whole ? (v[2] + v[3] - v[0] - v[1]) / 2 / wide : null };
+    }
+    function quad(a, b, c, d, ta, tb, tc, td) { [[a, ta], [b, tb], [c, tc], [d, td]].forEach(function (e) { pos.push(e[0][0] - WORLD.w / 2, WORLD.h / 2 - e[0][1], e[0][2] - WORLD.d / 2); tint.push(e[1]); }); }
+    function light(c, sx, sz) { sx = -(c.sx == null ? sx : c.sx); sz = -(c.sz == null ? sz : c.sz); return fpClampN(0.62 + 0.42 * (0.5 * sx + 0.5 * sz + 0.9) / Math.sqrt(1 + sx * sx + sz * sz) / 1.03, 0.5, 1.12); }   // like the land: from the upper left of the map
+    for (var j = 1; j <= n; j++) for (var i = 1; i <= n; i++) model.cols[j * m + i].forEach(function (r) {
+      if (r.id !== id) return;
+      var x0 = (i - 1) * step, x1 = i * step, z0 = (j - 1) * wide, z1 = j * wide, at = [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]];
+      var A = at.map(function (p) { return corner(r, p[0], p[1], 'a'); }), B = at.map(function (p) { return corner(r, p[0], p[1], 'b'); });
+      for (var q = 0; q < 4; q++) if (B[q].h < A[q].h) B[q].h = A[q].h;   // a layer that runs out ends in an edge
+      var sx = (A[1].h + A[3].h - A[0].h - A[2].h) / 2 / step, sz = (A[2].h + A[3].h - A[0].h - A[1].h) / 2 / wide, grain = 0.97 + 0.06 * digNoise(i, j, 3);
+      quad([x0, A[0].h, z0], [x0, A[2].h, z1], [x1, A[1].h, z0], [x1, A[3].h, z1], light(A[0], sx, sz) * grain, light(A[2], sx, sz) * grain, light(A[1], sx, sz) * grain, light(A[3], sx, sz) * grain);
+      quad([x0, B[0].h, z0], [x1, B[1].h, z0], [x0, B[2].h, z1], [x1, B[3].h, z1], 0.55, 0.55, 0.55, 0.55);
+      [[0, -1, 0, 1, 0.76], [0, 1, 2, 3, 0.9], [-1, 0, 0, 2, 0.86], [1, 0, 1, 3, 0.78]].forEach(function (s) {
+        var ni = i + s[0], nj = j + s[1]; if (ni < 1 || nj < 1 || ni > n || nj > n) return;   // that is a wall of the block
+        var P = at[s[2]], Q = at[s[3]], next = model.cols[nj * m + ni].filter(function (o) { return o.id === id && apartOverlap(r, o) > -0.6; });
+        function face(a0, a1, b0, b1) { quad([P[0] * step, a0, P[1] * wide], [P[0] * step, b0, P[1] * wide], [Q[0] * step, a1, Q[1] * wide], [Q[0] * step, b1, Q[1] * wide], s[4], s[4], s[4], s[4]); }
+        if (!next.length) { if (Math.max(B[s[2]].h - A[s[2]].h, B[s[3]].h - A[s[3]].h) > 0.01) face(A[s[2]].h, A[s[3]].h, B[s[2]].h, B[s[3]].h); return; }
+        var bare = [[r.a, r.b]]; next.forEach(function (o) { var out = []; bare.forEach(function (e) { if (o.a > e[0]) out.push([e[0], Math.min(e[1], o.a)]); if (o.b < e[1]) out.push([Math.max(e[0], o.b), e[1]]); }); bare = out.filter(function (e) { return e[1] > e[0]; }); });
+        bare.forEach(function (e) { if (e[1] - e[0] > APART_GAP || (next.length > 1 && e[0] > r.a && e[1] < r.b)) face(e[0], e[0], e[1], e[1]); });
+      });
+    });
+    return { pos: pos, tint: tint };
+  }
+  // The picture on one wall (a section line), cut into the same pieces: id → { pos, uv }, 4 corners per quad.
+  function apartSkin(model, line, count) {
+    var n = model.n, m = model.m, c = count || 112, cols = [], out = {};
+    function owner(run, X, Z) {
+      var ci = fpClampN(Math.floor(X / WORLD.w * n), 0, n - 1) + 1, cj = fpClampN(Math.floor(Z / WORLD.d * n), 0, n - 1) + 1, hit = null, most = -1;
+      for (var y = cj - 1; y <= cj + 1; y++) for (var x = ci - 1; x <= ci + 1; x++) model.cols[y * m + x].forEach(function (o) { if (o.k !== run.k) return; var v = apartOverlap(run, o) - 0.05 * (Math.abs(x - ci) + Math.abs(y - cj)); if (v > most) { most = v; hit = o; } });
+      return hit ? hit.id : -1;
+    }
+    for (var i = 0; i < c; i++) {
+      var pt = sectionPoint(line, line.len * (i + 0.5) / c);
+      cols.push(sectionColumn(sceneColumnAt(pt[0], pt[1]), 0, WORLD.h).filter(function (r) { return FORMATION_ROCKS[r[0]]; }).map(function (r) { var run = { k: r[0], a: r[1], b: r[2] }; run.id = owner(run, pt[0], pt[1]); return run; }));
+    }
+    function edge(r, side, from, to) {                         // halfway to the next column, or straight on at the end of the wall
+      var hit = cols[to] && apartMatch(r, cols[to]), back = cols[2 * from - to] && apartMatch(r, cols[2 * from - to]);
+      if (hit && Math.abs(hit[side] - r[side]) < APART_GAP) return (hit[side] + r[side]) / 2;
+      return !cols[to] && back && Math.abs(back[side] - r[side]) < APART_GAP ? fpClampN(r[side] + (r[side] - back[side]) / 2, 0, WORLD.h) : r[side];
+    }
+    cols.forEach(function (col, i) {
+      var s0 = line.len * i / c, s1 = line.len * (i + 1) / c;
+      col.forEach(function (r) {
+        if (r.id < 0) return;
+        var to = out[r.id] = out[r.id] || { pos: [], uv: [] };
+        [[s0, edge(r, 'a', i, i - 1)], [s0, edge(r, 'b', i, i - 1)], [s1, edge(r, 'a', i, i + 1)], [s1, edge(r, 'b', i, i + 1)]].forEach(function (p) {
+          to.pos.push(line.x0 + line.ux * p[0] - WORLD.w / 2, WORLD.h / 2 - p[1], line.z0 + line.uz * p[0] - WORLD.d / 2); to.uv.push(p[0] / line.len, 1 - p[1] / WORLD.h);
+        });
+      });
+    });
+    return out;
+  }
+  // ── Tunnel supports: what holds the roof up in each kind of rock? ──
+  // need = the lightest support that is enough (0 bare rock, 1 bolts, 2 ring). A simple model of what
+  // tunnel engineers decide again and again behind the drill. Costs are points per 100 m of tunnel, plus TUNNEL_DEEP
+  // for every 100 m down, so the hard rock at the bottom is not always the answer.
+  var TUNNEL_DEEP = 2;
+  var TUNNEL_SUPPORTS = [
+    { id: 'bare', icon: '🪨', cost: 1, label: 'Bare rock', body: 'The rock holds itself up.' },
+    { id: 'bolts', icon: '🔩', cost: 2, label: 'Rock bolts', body: 'Long steel rods pin loose blocks to the firm rock behind them.' },
+    { id: 'ring', icon: '⭕', cost: 5, label: 'Closed ring', body: 'A ring of steel and concrete carries the whole load and keeps water out.' }
+  ];
+  var TUNNEL_NEEDS = {
+    crystalline: { need: 0, why: 'This granite is hard and has few cracks. It carries the load by itself.' },
+    graniteBody: { need: 0, why: 'Young granite is one hard mass. It carries the load by itself.' },
+    dolerite: { need: 0, why: 'The cooled magma is one hard mass. It carries the load by itself.' },
+    bakedRock: { need: 0, why: 'The heat made this rock hard. It carries the load by itself.' },
+    rockSalt: { need: 0, why: 'Salt has hardly any cracks and lets no water in. In salt mines, whole halls stand open.' },
+    reefLimestone: { need: 1, why: 'Limestone is strong, but it has cracks and gaps. Bolts hold the loose blocks.' },
+    duneSandstone: { need: 1, why: 'Sandstone is firm, but slabs can come loose along its layers. Bolts pin the layers together.' },
+    riverSandstone: { need: 1, why: 'Sandstone is firm, but slabs can come loose along its layers. Bolts pin the layers together.' },
+    conglomerate: { need: 1, why: 'The gravel is stuck together like concrete, but single blocks can drop. Bolts hold them.' },
+    basaltLava: { need: 1, why: 'Lava cracks into columns as it cools. Bolts keep the columns in place.' },
+    darkShale: { need: 2, why: 'Shale splits into thin sheets and swells when it gets wet. Bolts pull right out of it.' },
+    mudstone: { need: 2, why: 'Mudstone turns soft when it gets wet. Bolts pull right out of it.' },
+    coalSeam: { need: 2, why: 'Coal crumbles, and gas that burns can leak out of it. Only a closed ring keeps both out.' },
+    faultRock: { need: 2, why: 'This rock is crushed to crumbs, and water runs through it. Bolts find nothing firm to hold on to.' },
+    volcanicAsh: { need: 2, why: 'Ash trickles down like sand. Bolts find nothing firm to hold on to.' },
+    impactBreccia: { need: 2, why: 'These broken pieces are barely stuck together. Bolts find nothing firm to hold on to.' },
+    lakeMud: { need: 2, why: 'Soft mud flows into every opening. Only a closed ring keeps it out.' },
+    deltaSand: { need: 2, why: 'Loose, wet sand runs like water. Only a closed ring keeps it out.' },
+    glacialTill: { need: 2, why: 'Clay, sand and boulders lie here without any cement. Bolts find nothing firm to hold on to.' },
+    glacierIce: { need: 2, why: 'Ice flows slowly and closes every opening. Even a ring holds only for a while.' }
+  };
+  function tunnelLevel(depth) { var vy = WORLD.h / NY; return Math.min(NY - 1, Math.max(1, Math.round(depth / vy)) - 1); }   // the row of blocks that excavationPlanCells digs
+  function tunnelStretches(line, at, row) {                    // the rock along the middle of the tunnel: [{ k, from, to }]. PURE.
+    var out = [], step = 0.05, D = (row + 0.5) * WORLD.h / NY, n = Math.max(1, Math.round(at / step));
+    for (var i = 0; i < n; i++) {
+      var s = at * (i + 0.5) / n, pt = sectionPoint(line, s), k = sceneColumnAt(pt[0], pt[1])(D), last = out[out.length - 1];
+      if (!TUNNEL_NEEDS[k]) k = k === 'freshWater' ? 'freshWater' : 'void';
+      if (last && last.k === k) last.to = at * (i + 1) / n; else out.push({ k: k, from: at * i / n, to: at * (i + 1) / n });
+    }
+    return out;
+  }
+  // chosen: rock → 0 to 2 (bare when not named). One line per kind of rock, in the order the tunnel meets them. PURE.
+  function tunnelDesign(stretches, chosen, row) {
+    var rocks = [], by = {}, down = row == null ? 0 : (row + 1) * WORLD.h / NY * TUNNEL_DEEP, out = { rocks: rocks, open: 0, water: 0, down: down, cost: down, least: down, safe: true, best: false };
+    stretches.forEach(function (s) {
+      var N = TUNNEL_NEEDS[s.k], len = s.to - s.from; if (!N) { out[s.k === 'freshWater' ? 'water' : 'open'] += len; return; }
+      if (!by[s.k]) { by[s.k] = { k: s.k, length: 0, has: (chosen || {})[s.k] || 0, need: N.need }; rocks.push(by[s.k]); }
+      by[s.k].length += len;
+    });
+    rocks.forEach(function (r) {
+      r.state = r.has < r.need ? 'falls' : (r.has > r.need ? 'extra' : 'holds'); if (r.state === 'falls') out.safe = false;
+      out.cost += r.length * TUNNEL_SUPPORTS[r.has].cost; out.least += r.length * TUNNEL_SUPPORTS[r.need].cost;
+    });
+    out.best = out.safe && rocks.length > 0 && rocks.every(function (r) { return r.state === 'holds'; });
+    return out;
+  }
+  function tunnelCheapest(line, at, rows) {                    // the level where a safe tunnel to the same place costs least; levels that leave the rock do not count. PURE.
+    var best = null;
+    for (var row = 0; row < rows; row++) { var d = tunnelDesign(tunnelStretches(line, at, row), null, row); if (!d.rocks.length || d.open > 0.05 || d.water > 0.05) continue; if (!best || d.least < best.cost - 1e-6) best = { row: row, cost: d.least }; }
+    return best;
+  }
+  function tunnelFall(line, at, depth, stretches, chosen) {    // the blocks of the tunnel plus the ones that drop out of a roof that is too weak. PURE.
+    var row = tunnelLevel(depth), weak = stretches.filter(function (s) { return TUNNEL_NEEDS[s.k] && ((chosen || {})[s.k] || 0) < TUNNEL_NEEDS[s.k].need; }), v = WORLD.w / NX, cells = excavationPlanCells('tunnel', line, at, depth), seen = {};
+    weak.forEach(function (s) {
+      var high = TUNNEL_NEEDS[s.k].need - ((chosen || {})[s.k] || 0);
+      for (var u = s.from + 0.1; u < Math.max(s.from + 0.2, s.to - 0.1); u += v / 3) {
+        var pt = sectionPoint(line, u), x = Math.floor(fpClampN(pt[0], 0, WORLD.w - 1e-6) / v), z = Math.floor(fpClampN(pt[1], 0, WORLD.d - 1e-6) / v);
+        for (var up = 1; up <= high; up++) { var id = x + ',' + (row - up) + ',' + z; if (row - up < 0 || seen[id] || SCENE.gen(x, row - up, z) === 'void') continue; seen[id] = 1; cells.push({ x: x, y: row - up, z: z, id: id }); }
+      }
+    });
+    return cells;
+  }
+  // ── Where was it cut? One section, one map, four lines of the same length ──
+  // The rocks you cross on the map, counted from the dot, must be the top edge of the section. So direction,
+  // order and widths all matter, and every line can be judged from the map alone.
+  var CUT_LENGTH = 8, CUT_BLOCKS = [['folds', 2, 14], ['slip', 3.5, 25], ['canyon', 6.5, 1], ['rift', 3, 60], ['crater', 9, 1], ['delta', 6.5, 25], ['folds', 2.6, 22], ['glacier', 5, 8], ['saltDome', 7.5, 2.75], ['slip', 5, 40], ['canyon', 4.5, 1.5], ['crater', 7, 1.5]];
+  function cutLine(cx, cz, az) {
+    var a = az * Math.PI / 180, ux = Math.sin(a), uz = -Math.cos(a), half = CUT_LENGTH / 2;
+    return { az: az, x0: cx - ux * half, z0: cz - uz * half, x1: cx + ux * half, z1: cz + uz * half, ux: ux, uz: uz, nx: Math.cos(a), nz: Math.sin(a), len: CUT_LENGTH, cx: cx, cz: cz };
+  }
+  function cutWalk(line) {                                     // the rock under your feet, every 20 m from the dot (call it inside withFormation)
+    var out = []; for (var i = 0; i < 40; i++) { var pt = sectionPoint(line, (i + 0.5) * line.len / 40), rock = sceneColumnAt(pt[0], pt[1]), D = 0.02; while (D < WORLD.h && rock(D) === 'void') D += 0.05; out.push(rock(D)); } return out;
+  }
+  function cutSteps(walk) {                                    // [{ k, n }] without slivers shorter than 40 m
+    var out = []; walk.forEach(function (k) { var last = out[out.length - 1]; if (last && last.k === k) last.n++; else out.push({ k: k, n: 1 }); });
+    out = out.filter(function (s) { return s.n > 1; }); return out.filter(function (s, i) { if (i && out[i - 1].k === s.k) { out[i - 1].n += s.n; return false; } return true; });
+  }
+  function cutCase(seed) {                                     // → { seed, f, lines, walks, answer }. PURE.
+    var n = Math.max(1, Math.floor(Number(seed) || 1)), roll = function (k) { return digNoise(n * 7 + 3, k * 3 + 5, n * 2 + k); }, B = CUT_BLOCKS[(n - 1) % CUT_BLOCKS.length], lap = Math.floor((n - 1) / CUT_BLOCKS.length);
+    var P = FORMATIONS[B[0]].params, f = normalizeFormation({ id: B[0], p: [0, 1].map(function (i) { return fpClampN(B[i + 1] + (lap ? Math.round(roll(i + 1) * 4 - 2) * P[i].step : 0), P[i].min, P[i].max); }) });
+    return withFormation(f, function () {
+      var all = []; for (var i = 0; i < 120; i++) all.push(cutLine(4.5 + Math.round(roll(i * 3 + 9) * 10) / 2, 4.5 + Math.round(roll(i * 3 + 10) * 10) / 2, 45 * Math.floor(roll(i * 3 + 11) * 8)));
+      var lines = [], walks = [];
+      [0.45, 0.35, 0.25].forEach(function (apart) {            // as different as this block allows
+        all.forEach(function (line) {
+          if (lines.length >= 4 || lines.some(function (o) { return Math.abs(o.cx - line.cx) + Math.abs(o.cz - line.cz) < 1.5 || Math.abs(o.x0 - line.x0) + Math.abs(o.z0 - line.z0) < 2.2; })) return;
+          var walk = cutWalk(line); if (cutSteps(walk).length < 2 || walks.some(function (w) { return walkDifference(w, walk) < apart; })) return;
+          lines.push(line); walks.push(walk);
+        });
+      });
+      return { seed: n, f: f, lines: lines, walks: walks, answer: Math.floor(digNoise(n * 13 + 1, 4, n * 5 + 2) * lines.length) % lines.length };
+    });
+  }
+  function cutWrong(kase, i) {                                 // what gives a wrong line away: start, order or width. PURE.
+    var a = cutSteps(kase.walks[i]), b = cutSteps(kase.walks[kase.answer]), order = function (s) { return s.map(function (e) { return e.k; }).join(); };
+    return a[0].k !== b[0].k ? 'start' : (order(a) !== order(b) ? 'order' : 'width');
+  }
+  // ── Where does the rain go? Groundwater in one section ──
+  // Rocks either let water through or hold it back. Connected rock that lets water through is one store. Rain fills a
+  // store until it runs over at the lowest place where the store meets the open air. From there the water stands a
+  // little higher with every step away (WATER_RISE), because it has to push its way through. A model for one slice:
+  // the walls of the block are closed, and slow leaks through tight rock are left out.
+  var WATER_RISE = 0.08, WATER_ROWS = 120, WATER_COLS = 200;
+  var WATER_WHY = {
+    grains: { open: 1, body: 'Between its grains are tiny gaps that are connected. Water seeps through them.' },
+    cracks: { open: 1, body: 'Rain has widened the cracks in this limestone. Water runs through them quickly.' },
+    lava: { open: 1, body: 'The lava cracked as it cooled. Water runs through the cracks.' },
+    loose: { open: 1, body: 'It is made of loose or broken pieces with many gaps between them. Water runs through.' },
+    clay: { open: 0, body: 'It is made of the finest mud. The gaps are so tiny that hardly any water gets through.' },
+    under: { open: 0, body: 'Under most coal lies a thin bed of clay, and that holds the water back.' },
+    tight: { open: 0, body: 'Its crystals grew tightly together. Only a few cracks can hold any water.' },
+    salt: { open: 0, body: 'Rock salt has hardly any gaps. It holds water back like a wall.' },
+    till: { open: 0, body: 'Clay fills the gaps between the stones, so hardly any water gets through.' },
+    ice: { open: 0, body: 'Solid ice lets no water through. Meltwater runs off it.' }
+  };
+  var WATER_ROCKS = { riverSandstone: 'grains', duneSandstone: 'grains', conglomerate: 'grains', deltaSand: 'grains', reefLimestone: 'cracks', basaltLava: 'lava', volcanicAsh: 'loose', faultRock: 'loose', impactBreccia: 'loose', darkShale: 'clay', mudstone: 'clay', lakeMud: 'clay', coalSeam: 'under', crystalline: 'tight', graniteBody: 'tight', dolerite: 'tight', bakedRock: 'tight', rockSalt: 'salt', glacialTill: 'till', glacierIce: 'ice' };
+  function waterOpen(k) { return k === 'freshWater' || k === 'void' || k === 'cave' || (WATER_ROCKS[k] ? !!WATER_WHY[WATER_ROCKS[k]].open : false); }
+
+  function waterModel(line) {                                  // PURE. Depths in units, columns from A to A′
+    var n = WATER_COLS, m = WATER_ROWS, dD = WORLD.h / m, dx = line.len / n, cols = [], land = [], comp = new Int16Array(n * m).fill(-1), i, r, c;
+    for (i = 0; i < n; i++) {
+      var pt = sectionPoint(line, (i + 0.5) * dx), runs = sectionColumn(sceneColumnAt(pt[0], pt[1]), 0, WORLD.h);
+      land.push(runs.length && runs[0][0] === 'void' ? runs[0][2] : 0); cols.push(runs[0] && runs[0][0] === 'void' ? runs.slice(1) : runs);
+    }
+    function rockAt(ci, D) { var list = cols[ci]; if (D < land[ci]) return 'air'; for (var j = 0; j < list.length; j++) if (D < list[j][2]) return list[j][0]; return list.length ? list[list.length - 1][0] : 'air'; }
+    var kinds = []; for (i = 0; i < n; i++) for (r = 0; r < m; r++) { var k = rockAt(i, (r + 0.5) * dD); kinds.push(k === 'air' ? 0 : (waterOpen(k) ? 1 : 2)); }
+    var stores = [], stack = [];
+    for (i = 0; i < n * m; i++) {                              // connected open rock = one store
+      if (kinds[i] !== 1 || comp[i] >= 0) continue;
+      var id = stores.length, size = 0; stores.push({ id: id, size: 0, outs: [], level: null, exits: [], fed: false, rocks: {} }); comp[i] = id; stack.push(i);
+      while (stack.length) {
+        var at = stack.pop(), cx = Math.floor(at / m), cr = at % m; size++;
+        [[cx - 1, cr], [cx + 1, cr], [cx, cr - 1], [cx, cr + 1]].forEach(function (p) { if (p[0] < 0 || p[1] < 0 || p[0] >= n || p[1] >= m) return; var to = p[0] * m + p[1]; if (kinds[to] === 1 && comp[to] < 0) { comp[to] = id; stack.push(to); } });
+      }
+      stores[id].size = size;
+    }
+    function storeAt(ci, D) { var rr = Math.min(m - 1, Math.max(0, Math.floor(D / dD))); var s = comp[ci * m + rr]; return s >= 0 ? stores[s] : null; }
+    for (i = 0; i < n; i++) {
+      var list = cols[i]; if (!list.length) continue;
+      list.forEach(function (run) { if (!WATER_ROCKS[run[0]] || !waterOpen(run[0])) return; var s = storeAt(i, (run[1] + run[2]) / 2); if (s) s.rocks[run[0]] = (s.rocks[run[0]] || 0) + run[2] - run[1]; });
+      var first = list[0], top = waterOpen(first[0]) ? storeAt(i, Math.min(land[i] + dD * 0.6, (first[1] + first[2]) / 2 + dD * 0.5)) : null;
+      if (top) { top.outs.push({ i: i, D: land[i], lake: first[0] === 'freshWater' }); top.fed = true; }
+      list.forEach(function (run, j) { if (j && run[0] === 'freshWater' && /void|cave/.test(list[j - 1][0])) { var s = storeAt(i, run[1] + dD * 0.6); if (s) s.outs.push({ i: i, D: run[1], lake: true, cave: true }); } });
+    }
+    stores.forEach(function (s) {
+      if (!s.outs.length) return;
+      var low = Math.max.apply(null, s.outs.map(function (o) { return o.D; })), high = Math.min.apply(null, s.outs.map(function (o) { return o.D; })), water = s.outs.some(function (o) { return o.lake; });
+      var down = water || low - high >= 0.25 ? 0 : 0.35;       // on flat ground nothing runs over: the water stands a little below the grass
+      s.level = land.map(function (g, x) { var best = -1; s.outs.forEach(function (o) { best = Math.max(best, o.D - WATER_RISE * Math.abs(x - o.i) * dx); }); return best + down; });
+      if (down) return;
+      var run = null; s.outs.slice().sort(function (a, b) { return a.i - b.i; }).forEach(function (o) {   // places where the water reaches the open air; neighbors count once
+        if (s.level[o.i] > o.D + 0.03) { if (!o.cave) run = null; return; }
+        if (run && o.i - run.last <= 2 && !!o.lake === !!run.lake) { run.last = o.i; if (o.D > run.D) { run.D = o.D; run.i = o.i; } return; }
+        run = { i: o.i, D: o.D, lake: !!o.lake, cave: !!o.cave, last: o.i, store: s.id }; s.exits.push(run);
+      });
+      s.exits = s.exits.filter(function (e) { e.edge = !e.lake && (e.i <= 1 || e.i >= n - 2); return e.lake || e.D - high >= 0.15; });   // at the edge of the block the water simply flows on
+    });
+    var M = { line: line, n: n, m: m, dD: dD, dx: dx, cols: cols, land: land, comp: comp, kinds: kinds, stores: stores, rockAt: rockAt, storeAt: storeAt };
+    M.springs = []; stores.forEach(function (s) { s.exits.forEach(function (e) { if (!e.lake && !e.edge) M.springs.push({ i: e.i, x: (e.i + 0.5) * dx, D: e.D, store: s.id }); }); }); M.springs.sort(function (a, b) { return a.i - b.i; });
+    return M;
+  }
+  function waterWet(M) {                                       // the part of every open run that is full of water: [column, from, to, store]
+    var out = []; M.cols.forEach(function (list, i) { list.forEach(function (run) { if (!waterOpen(run[0]) || run[0] === 'freshWater') return; var s = M.storeAt(i, (run[1] + run[2]) / 2); if (!s || !s.level) return; var from = Math.max(run[1], s.level[i]); if (run[2] - from > 0.02) out.push([i, from, run[2], s.id]); }); }); return out;
+  }
+  function waterWay(M, s) {                                    // steps from every full cell of a store to its nearest exit
+    if (s.way) return s.way; var way = new Int32Array(M.n * M.m).fill(-1), queue = [];
+    s.exits.forEach(function (e) { var r = Math.min(M.m - 1, Math.floor((e.D + M.dD * 0.6) / M.dD)); for (var k = 0; k < 4; k++) { var id = e.i * M.m + Math.min(M.m - 1, r + k); if (M.comp[id] === s.id) { way[id] = 0; queue.push(id); break; } } });
+    for (var q = 0; q < queue.length; q++) {
+      var at = queue[q], x = Math.floor(at / M.m), r2 = at % M.m;
+      [[x - 1, r2], [x + 1, r2], [x, r2 + 1], [x, r2 - 1]].forEach(function (p) { if (p[0] < 0 || p[1] < 0 || p[0] >= M.n || p[1] >= M.m) return; var to = p[0] * M.m + p[1]; if (M.comp[to] !== s.id || way[to] >= 0 || (p[1] + 1.6) * M.dD < s.level[p[0]]) return; way[to] = way[at] + 1; queue.push(to); });
+    }
+    return (s.way = way);
+  }
+  // The way of one drop from the ground at column i: { pts: [[x, D]…], steps: [{ id, rock, x }], store }. PURE.
+  function waterDrop(M, i) {
+    var pts = [], steps = [], seen = {}, stores = [], hops = 0; i = fpClampN(Math.round(i), 0, M.n - 1);
+    function put(ci, D) { pts.push([(ci + 0.5) * M.dx, D]); }
+    function say(id, rock) { steps.push({ id: id, rock: rock || null, x: (i + 0.5) * M.dx }); }
+    function look(dir) {                                       // how far over ground that never rises, and what waits there
+      var j = i, slope = 0; while (true) { var to = j + dir; if (to < 0 || to >= M.n) return { at: j, end: 'edge', slope: slope }; if (M.land[to] < M.land[j] - 0.012) return { at: j, end: 'pit', slope: slope }; j = to; if (Math.abs(j - i) <= 3) slope = M.land[j] - M.land[i]; var k = M.cols[j][0] && M.cols[j][0][0]; if (k === 'freshWater') return { at: j, end: 'lake', slope: slope }; if (waterOpen(k) && M.land[j] >= M.land[i] - 0.012) return { at: j, end: 'open', slope: slope }; }
+    }
+    put(i, M.land[i]);
+    while (hops++ < 6) {
+      var first = M.cols[i][0]; if (!first) break;
+      if (first[0] === 'freshWater') { say('lake'); break; }
+      var s = waterOpen(first[0]) ? M.storeAt(i, M.land[i] + M.dD * 0.6) : null;
+      if (!s || seen[s.id]) {                                  // tight ground, or a spring: the drop runs downhill
+        var a = look(-1), b = look(1), go = Math.abs(a.slope - b.slope) > 0.02 ? (a.slope > b.slope ? a : b) : ((a.end === 'pit' ? 999 : Math.abs(a.at - i)) <= (b.end === 'pit' ? 999 : Math.abs(b.at - i)) ? a : b);
+        if (go.at === i) { say(go.end === 'edge' ? 'edge' : 'puddle', first[0]); break; }
+        if (!s) say('runs', first[0]); var dir = go.at > i ? 1 : -1; while (i !== go.at) { i += dir; put(i, M.land[i]); }
+        if (go.end === 'edge') { say('edge'); break; } if (go.end === 'pit') { say('puddle', M.cols[i][0][0]); break; } if (go.end === 'lake') { say('lake'); break; }
+        var next = M.storeAt(i, M.land[i] + M.dD * 0.6); if (!next || seen[next.id]) { say('edge'); break; } continue;
+      }
+      seen[s.id] = 1; stores.push(s.id); say('soaks', first[0]);
+      var r = Math.min(M.m - 1, Math.floor((M.land[i] + M.dD * 0.6) / M.dD)), guard = 0, stuck = null, full = function () { return s.level && (r + 0.5) * M.dD >= s.level[i]; }, own = function (x, y) { return x >= 0 && x < M.n && y < M.m && M.comp[x * M.m + y] === s.id; };
+      while (!full() && guard++ < 700) {                       // down through the gaps, and along on top of tight rock
+        if (own(i, r + 1)) { r++; put(i, (r + 0.5) * M.dD); continue; }
+        var floor = r + 1 < M.m ? M.rockAt(i, (r + 1.5) * M.dD) : null; if (floor && !stuck) { stuck = floor; say('stops', floor); }
+        var way = 0; for (var d = 1; d < M.n && !way; d++) { if (own(i + d, r) && own(i + d, r + 1)) way = 1; else if (own(i - d, r) && own(i - d, r + 1)) way = -1; else if (!own(i + d, r) && !own(i - d, r)) break; }
+        if (!way || !own(i + way, r)) break; i += way; put(i, (r + 0.5) * M.dD);
+      }
+      if (!s.exits.length) { say('stays', first[0]); break; }
+      say('joins', M.rockAt(i, (r + 0.5) * M.dD)); var W = waterWay(M, s), here = i * M.m + r;
+      if (W[here] < 0) { say('stays', first[0]); steps.splice(steps.length - 2, 1); break; }
+      while (W[here] > 0) { var x = Math.floor(here / M.m), y = here % M.m, best = here; [[x, y + 1], [x - 1, y], [x + 1, y], [x, y - 1]].forEach(function (p) { if (p[0] < 0 || p[1] < 0 || p[0] >= M.n || p[1] >= M.m) return; var to = p[0] * M.m + p[1]; if (W[to] >= 0 && W[to] < W[best]) best = to; }); if (best === here) break; here = best; put(Math.floor(here / M.m), (here % M.m + 0.5) * M.dD); }
+      i = Math.floor(here / M.m); var exit = s.exits.slice().sort(function (e, f) { return Math.abs(e.i - i) - Math.abs(f.i - i); })[0];
+      i = exit.i; put(i, exit.D); if (exit.lake) { say(exit.cave ? 'cave' : 'lake'); break; } if (exit.edge) { say('beyond'); break; } say('spring');
+    }
+    return { pts: pts, steps: steps, stores: stores };
+  }
+  function waterShortest(M, max) {                             // the shortest well along the line that brings up water, in steps of 50 m
+    for (var deep = 0.5; deep <= max; deep += 0.5) for (var i = 0; i < M.n; i += 2) if (/^(water|rises|flows)$/.test(waterWell(M, i, deep).state)) return deep; return 0;
+  }
+  // A well at column i with its open end at depth `deep` below the ground. PURE.
+  function waterWell(M, i, deep) {
+    i = fpClampN(Math.round(i), 0, M.n - 1); var ground = M.land[i], D = Math.min(WORLD.h - 0.05, ground + deep), rock = M.rockAt(i, D), out = { i: i, D: D, ground: ground, rock: rock, state: 'tight', level: null, rise: 0, store: -1, lid: null };
+    if (!waterOpen(rock)) return out;
+    var s = M.storeAt(i, D); if (!s) return out; out.store = s.id;
+    if (rock === 'freshWater' || rock === 'void' || rock === 'cave') { out.state = 'cave'; return out; }
+    if (!s.level) { out.state = 'old'; return out; }
+    if (D < s.level[i]) { out.state = 'dry'; out.level = s.level[i]; return out; }
+    var list = M.cols[i], j = 0; while (j < list.length - 1 && D >= list[j][2]) j++;
+    while (j > 0 && waterOpen(list[j - 1][0])) j--;            // up to the lid of the store at this place
+    out.level = s.level[i]; out.lid = j > 0 ? list[j - 1][0] : null; out.rise = out.lid ? Math.max(0, list[j][1] - s.level[i]) : 0;
+    out.state = s.level[i] < ground - 0.05 ? 'flows' : (out.rise > 0.15 ? 'rises' : 'water'); return out;
+  }
+  // ── How deep does a layer lie? A map with depth lines ──
+  // The top of one rock under the whole block: its depth at the corners of a grid, and lines that join places of equal
+  // depth. Where the top jumps (a fault, a cliff) or the rock is missing, a line ends. PURE.
+  var DEPTH_GRID = 40, DEPTH_JUMP = 1;
+  function depthMap(rock, n) {
+    n = n || DEPTH_GRID; var m = n + 1, top = [], bare = [], out = { rock: rock, n: n, top: top, bare: bare, min: Infinity, max: -Infinity, twice: false, missing: 0, open: 0, hidden: Infinity };
+    for (var j = 0; j < m; j++) for (var i = 0; i < m; i++) {
+      var runs = sectionColumn(sceneColumnAt(fpClampN(i / n * WORLD.w, 0.02, WORLD.w - 0.02), fpClampN(j / n * WORLD.d, 0.02, WORLD.d - 0.02)), 0, WORLD.h), found = null, count = 0, free = false;
+      runs.forEach(function (r, x) { if (r[0] !== rock || r[2] - r[1] < 0.04) return; if (found == null) { found = r[1]; free = runs.slice(0, x).every(function (u) { return u[0] === 'void' || u[0] === 'freshWater'; }); } count++; });
+      top.push(found); bare.push(free); if (found == null) { out.missing++; continue; }
+      if (count > 1) out.twice = true; if (free) out.open++; else out.hidden = Math.min(out.hidden, found);
+      out.min = Math.min(out.min, found); out.max = Math.max(out.max, found);
+    }
+    out.missing /= m * m; out.open /= m * m; return out;
+  }
+  function depthBest(rocks) {                                  // the layer with the most to see: a wide range of depths, hidden everywhere, hardly any holes
+    var best = null, most = -Infinity; rocks.forEach(function (k) { var M = depthMap(k, 8), v = isFinite(M.min) ? M.max - M.min + (M.open ? 0 : 0.6) - 4 * M.missing : -99; if (v > most + 0.05) { most = v; best = k; } }); return best;
+  }
+  function depthCell(M, i, j) {                                // the four corners of one cell, or null where the layer breaks off
+    var m = M.n + 1, c = [M.top[j * m + i], M.top[j * m + i + 1], M.top[(j + 1) * m + i + 1], M.top[(j + 1) * m + i]]; if (c.some(function (v) { return v == null; })) return null;
+    return Math.max.apply(null, c) - Math.min.apply(null, c) > DEPTH_JUMP ? null : c;
+  }
+  function depthLines(M, step) {                               // [{ D, pts: [[x, z]…] }…] in units, every `step` units of depth
+    var n = M.n, m = n + 1, all = []; if (!isFinite(M.min)) return all;
+    for (var D = Math.ceil(M.min / step + 0.001) * step; D < M.max; D += step) {
+      var segs = {}, L = D + 1e-5, link = function (a, b) { (segs[a] = segs[a] || []).push(b); (segs[b] = segs[b] || []).push(a); }, where = {};
+      for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) {
+        var c = depthCell(M, i, j); if (!c) continue; var hits = [];
+        [[0, 1, i, j, i + 1, j], [1, 2, i + 1, j, i + 1, j + 1], [3, 2, i, j + 1, i + 1, j + 1], [0, 3, i, j, i, j + 1]].forEach(function (e) {
+          var a = c[e[0]], b = c[e[1]]; if ((a < L) === (b < L)) return; var s = (L - a) / (b - a), key = (e[3] * m + e[2]) + (e[3] === e[5] ? 'h' : 'v'); where[key] = [(e[2] + (e[4] - e[2]) * s) * WORLD.w / n, (e[3] + (e[5] - e[3]) * s) * WORLD.d / n]; hits.push(key);
+        });
+        if (hits.length === 2) link(hits[0], hits[1]); else if (hits.length === 4) { link(hits[0], hits[1]); link(hits[2], hits[3]); }
+      }
+      var seen = {}, keys = Object.keys(segs), walk = function (k) { var pts = []; while (k && !seen[k]) { seen[k] = 1; pts.push(where[k]); var from = k; k = segs[from].filter(function (o) { return !seen[o]; })[0]; if (!k && pts.length > 2 && segs[from].indexOf(first) >= 0) pts.push(where[first]); } return pts; }, first;
+      keys.filter(function (k) { return segs[k].length === 1; }).concat(keys).forEach(function (k) { if (seen[k]) return; first = k; var pts = walk(k); if (pts.length > 1) all.push({ D: D, pts: pts }); });
+    }
+    return all;
+  }
+  // At one place: depth of the top, how steeply it falls, and toward where. PURE.
+  function depthAt(rock, X, Z) {
+    function top(x, z, near) {
+      if (x < 0 || z < 0 || x > WORLD.w || z > WORLD.d) return null; var best = null;
+      sectionColumn(sceneColumnAt(x, z), 0, WORLD.h).forEach(function (r) { if (r[0] !== rock || r[2] - r[1] < 0.04) return; if (near == null ? best == null : (Math.abs(r[1] - near) < 0.8 && (best == null || Math.abs(r[1] - near) < Math.abs(best - near)))) best = r[1]; }); return best;
+    }
+    var D = top(X, Z); if (D == null) return null; var s = 0.3;
+    function slope(dx, dz) { var a = top(X - dx * s, Z - dz * s, D), b = top(X + dx * s, Z + dz * s, D); return a != null && b != null ? (b - a) / (2 * s) : (b != null ? (b - D) / s : (a != null ? (D - a) / s : null)); }
+    var gx = slope(1, 0), gz = slope(0, 1); if (gx == null || gz == null) return { D: D, drop: null, bearing: 0 };
+    return { D: D, drop: Math.sqrt(gx * gx + gz * gz), bearing: fpBearingTo(gx, gz) };
+  }
+  function depthLineThrough(X, Z, az) {                        // the section line of this direction that runs through a place: { az, off, at }
+    az = ((Math.round(az / 5) * 5) % 180 + 180) % 180; var L = sectionLine(az, 0), px = X - WORLD.w / 2, pz = Z - WORLD.d / 2, off = fpClampN(Math.round((px * L.nx + pz * L.nz) * 2) / 2, -6, 6), M = sectionLine(az, off);
+    return { az: az, off: off, at: fpClampN(((X - M.x0) * M.ux + (Z - M.z0) * M.uz) / M.len, 0, 1) };
+  }
+
+  // ── Formation picker, cross-section studio, underground detective: the panels ──
+  function trimFormationDigs(all, keep) {                      // every slider setting has its own holes: keep the newest eight
+    var keys = Object.keys(all || {}).filter(function (k) { return k.indexOf('formations@') === 0 && k !== keep; });
+    if (keys.length < 8) return all;
+    var next = Object.assign({}, all); keys.slice(0, keys.length - 7).forEach(function (k) { delete next[k]; });
+    return next;
+  }
+  // Rock symbols as on real geologic drawings, so no rock is told apart by colour alone.
+  function sectionPatternFor(key, type) {
+    if (/conglomerate|molasse/.test(key)) return 'pebbles';
+    if (/salt/i.test(key)) return 'cubes';
+    if (/limestone|marble/i.test(key)) return 'bricks';
+    if (/sandstone|sediment|soil/i.test(key)) return 'dots';
+    if (/shale|mudstone/i.test(key)) return 'dashes';
+    if (/coal|ice$/i.test(key)) return 'none';
+    if (/ash$/i.test(key)) return 'carets';
+    if (/till$/i.test(key)) return 'mixed';
+    if (/mud$/i.test(key)) return 'dashes';
+    if (/sand$/i.test(key)) return 'dots';
+    if (key === 'faultRock' || key === 'thrustZone' || key === 'suture' || key === 'impactBreccia') return 'chips';
+    if (/^Igneous/.test(type || '')) return 'plus';
+    if (/^Metamorphic/.test(type || '')) return 'waves';
+    return 'none';
+  }
+  var SECTION_PATTERNS = {
+    dots: [12, 12, 'M2 3h.01M8 2h.01M5 7h.01M11 6h.01M2 11h.01M8 10h.01', 1.7], dashes: [16, 10, 'M1 3h7M10 8h6', 1.1], bricks: [20, 14, 'M0 .5H20M0 7.5H20M5 .5V7.5M15 7.5V14', 1],
+    pebbles: [18, 16, 'M2 5a3 2.4 0 1 0 6 0a3 2.4 0 1 0-6 0M10 12a3 2.4 0 1 0 6 0a3 2.4 0 1 0-6 0M12 4a1.6 1.4 0 1 0 3.2 0a1.6 1.4 0 1 0-3.2 0', 1], plus: [18, 18, 'M2 5h6M5 2v6M11 14h6M14 11v6', 1.1],
+    waves: [20, 9, 'M0 4q5-4 10 0t10 0', 1.1], cubes: [14, 14, 'M3 3h7v7h-7z', 1], chips: [16, 14, 'M2 10l3-6l3 6zM10 6l2-4l3 4z', 1], carets: [14, 12, 'M2 5l2-3l2 3M9 11l2-3l2 3', 1.1],
+    mixed: [22, 20, 'M2 5a3.4 2.6 0 1 0 6.8 0a3.4 2.6 0 1 0-6.8 0M12 15l3.4-5l4 5zM14 4h.01M18 6h.01M5 12h.01M8 16h.01M3 17h.01M11 9h.01', 1.3]
+  };
+  function sectionPatternDefs(h, uid, inks) {
+    var out = [];
+    Object.keys(SECTION_PATTERNS).forEach(function (id) {
+      var P = SECTION_PATTERNS[id];
+      ['#0f172a', '#ffffff'].forEach(function (ink, i) { out.push(h('pattern', { key: id + i, id: uid + id + i, width: P[0], height: P[1], patternUnits: 'userSpaceOnUse' }, h('path', { d: P[2], fill: 'none', stroke: ink, strokeOpacity: inks || 0.42, strokeWidth: P[3], strokeLinecap: 'round' }))); });
+    });
+    return h('defs', { key: 'defs' }, out);
+  }
+  function sectionInkIsDark(color) { return contrastRatio(relativeLuminance(color), relativeLuminance(0x0f172a)) >= contrastRatio(relativeLuminance(color), 1); }
+  function sectionRockLayers(h, paths, uid, spot, marks) {     // rock fills with their symbols on top
+    var out = [];
+    Object.keys(paths).forEach(function (k) {
+      var R = SCENE.palette[k] || ROCKS[k]; if (!R) return;
+      var pattern = sectionPatternFor(k, R.type), dim = spot && spot !== k ? 0.22 : 1;
+      out.push(h('path', { key: k, d: paths[k], fill: hex(R.color), opacity: dim, 'data-section-rock': k }));
+      if (marks && BED_MARKS[k]) { if (marks[k]) out.push(h('path', { key: k + '-m', d: marks[k], fill: 'none', stroke: sectionInkIsDark(R.color) ? '#0f172a' : '#ffffff', strokeOpacity: 0.5, strokeWidth: BED_MARKS[k].kind === 'dots' ? 1.7 : 0.9, strokeLinecap: 'round', opacity: dim })); }
+      else if (pattern !== 'none') out.push(h('path', { key: k + '-p', d: paths[k], fill: 'url(#' + uid + pattern + (sectionInkIsDark(R.color) ? 0 : 1) + ')', opacity: dim }));
+    });
+    return out;
+  }
+  function geologyPanelLook(isDark) {
+    return {
+      card: isDark ? 'bg-slate-800/70 border-slate-700 shadow-md shadow-black/20' : 'bg-white border-slate-200 shadow-sm',
+      box: isDark ? 'bg-slate-900 border-slate-700' : 'bg-slate-50 border-slate-200',
+      muted: isDark ? 'text-slate-300' : 'text-slate-600', ink: isDark ? 'text-slate-100' : 'text-slate-800', accent: isDark ? 'text-amber-200' : 'text-amber-800',
+      btn: 'min-h-11 rounded-lg border px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 disabled:opacity-50 ',
+      on: 'bg-amber-400 border-amber-500 text-slate-950', idle: isDark ? 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700' : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-50'
+    };
+  }
+  function geologySlider(h, look, o) {                         // label + live value + full-width slider; ltr: the thumb stays under its picture in Arabic too
+    return h('label', { key: o.id, className: 'block min-w-0 text-xs font-bold ' + look.ink },
+      h('span', { className: 'flex items-baseline justify-between gap-2' }, h('span', null, o.label), h('span', { className: 'font-semibold tabular-nums ' + look.accent, 'aria-hidden': 'true' }, o.text)),
+      h('input', { type: 'range', min: o.min, max: o.max, step: o.step, value: o.value, disabled: !!o.disabled, 'aria-label': o.label, 'aria-valuetext': o.text, 'data-geology-slider': o.id, style: o.ltr ? { direction: 'ltr' } : null, onChange: function (e) { o.onChange(Number(e.target.value)); }, className: 'mt-1 h-8 w-full cursor-pointer accent-amber-500 focus-visible:ring-2' }));
+  }
+  var formationThumbs = {};
+  function formationThumb(id) {                                // a small west–east section of each formation at its starting settings
+    if (!formationThumbs[id]) {
+      var scene = SCENE, was = FORMATION; SCENE = SCENES.formations; FORMATION = normalizeFormation({ id: id });
+      try { formationThumbs[id] = sectionBands(sectionModel(sectionLine(90, 0), { cols: 70 }), 6, 6); } finally { SCENE = scene; FORMATION = was; }
+    }
+    return formationThumbs[id];
+  }
+  function formationParamText(q, v, t) {
+    return q.unit === 'deg' ? t('stem.geology.ui.degrees', '{n}°', { n: v }) : (q.unit === 'times' ? t('stem.geology.ui.times', '{n}×', { n: v }) : t('stem.geology.ui.metres', '{n} m', { n: formatMeasurementNumber(v * 100, 0) }));
+  }
+  function GeologyFormationPicker(props) {
+    var h = props.React.createElement, t = props.t, look = geologyPanelLook(props.isDark), f = props.formation, F = FORMATIONS[f.id];
+    var sky = props.isContrast ? '#000000' : (props.isDark ? '#0b1726' : '#dbeafe');
+    return h('section', { className: 'rounded-xl border p-3 ' + look.card, 'aria-labelledby': 'geology-formation-title', 'data-geology-formation-picker': 'true' },
+      h('div', { className: 'flex flex-wrap items-baseline justify-between gap-2' },
+        h('h3', { id: 'geology-formation-title', className: 'text-sm font-black ' + look.ink }, t('stem.geology.ui.formation_title', 'Choose a rock formation')),
+        h('span', { className: 'text-xs font-semibold ' + look.muted }, t('stem.geology.ui.formation_seen', '{n} of {total} explored', { n: Object.keys(props.seen).filter(function (k) { return FORMATION_IDS.indexOf(k) >= 0; }).length, total: FORMATION_IDS.length }))),
+      h('div', { className: 'mt-2 flex flex-wrap gap-3', role: 'group', 'aria-labelledby': 'geology-formation-title' }, FORMATION_GROUPS.map(function (group) { return h('div', { key: group.id, role: 'group', 'aria-labelledby': 'geology-formation-' + group.id, className: 'min-w-0', style: { flex: group.ids.length + ' 1 ' + group.ids.length * 104 + 'px', maxWidth: group.ids.length < 2 ? 190 : null }, 'data-geology-formation-group': group.id },
+        h('h4', { id: 'geology-formation-' + group.id, className: 'text-xs font-bold ' + look.muted }, group.label),
+        h('div', { className: 'mt-1 grid gap-2', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))' } }, group.ids.map(function (id) {
+        var on = f.id === id, paths = formationThumb(id);
+        return h('button', { key: id, type: 'button', 'aria-pressed': on ? 'true' : 'false', 'data-geology-formation': id, onClick: function () { if (!on) props.onChange({ id: id }); }, className: 'flex min-w-0 flex-col gap-1.5 rounded-lg border p-1.5 text-left text-xs font-bold leading-tight transition-colors motion-reduce:transition-none focus-visible:ring-2 ' + (on ? look.on : look.idle) },
+          h('svg', { viewBox: '0 0 84 60', 'aria-hidden': 'true', className: 'block w-full rounded', style: { background: sky, direction: 'ltr' } }, Object.keys(paths).map(function (k) { return FORMATION_ROCKS[k] ? h('path', { key: k, d: paths[k], fill: hex(FORMATION_ROCKS[k].color) }) : null; })),
+          h('span', null, (id === 'custom' ? FORMATIONS.custom.icon + ' ' : '') + FORMATIONS[id].label));
+        }))); })),
+      h('div', { className: 'mt-3 grid gap-3 md:grid-cols-2' },
+        h('div', { className: 'space-y-1.5 text-xs leading-relaxed ' + look.ink },
+          h('p', { className: 'font-semibold' }, F.summary),
+          h('p', null, h('strong', { className: look.accent }, t('stem.geology.ui.formation_read', 'How to spot it') + ': '), F.read),
+          h('p', { className: look.muted }, F.note)),
+        h('div', { className: 'space-y-2' },
+          F.params.map(function (q, i) {
+            return geologySlider(h, look, { id: 'formation-' + q.id, label: q.label, min: q.min, max: q.max, step: q.step, value: f.p[i], text: formationParamText(q, f.p[i], t), onChange: function (v) { var p = f.p.slice(); p[i] = v; props.onChange({ id: f.id, p: p }); } });
+          }),
+          h('p', { className: 'text-xs ' + look.muted }, F.own ? t('stem.geology.ui.formation_own', 'Add and change events in the panel “Make your own geology”. The 3D block and the cross-section follow at once.') : t('stem.geology.ui.formation_fresh_block', 'Moving a slider makes a new block without holes. Move it back and your old holes return.')))));
+  }
+
+  var SECTION_PRESETS = [90, 0, 45, 135];
+  function compassArrow(from, to) {                      // west is drawn on the left, so the arrow reads left to right in Arabic too
+    return /[\u0590-\u08ff]/.test(from + to) ? '\u2066' + from + '\u200e → \u200e' + to + '\u2069' : from + ' → ' + to;
+  }
+  function compassLetter(letters, bearing) { return letters[Math.round((((bearing % 360) + 360) % 360) / 45) % 8]; }
+  function prefersStill() { try { return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
+  function GeologySectionStudio(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), init = props.initial || {};
+    var num = function (v, lo, hi, fb) { return typeof v === 'number' && isFinite(v) ? fpClampN(v, lo, hi) : fb; };
+    var az = props.view.az, off = props.view.off;
+    var s3 = R.useState(num(init.at, 0, 1, 0.5)), at = s3[0], setAt = s3[1];
+    var s4 = R.useState('read'), panel = s4[0], setPanel = s4[1];
+    var s5 = R.useState(1), q = s5[0], setQ = s5[1];
+    var s6 = R.useState(false), ghost = s6[0], setGhost = s6[1];
+    var s7 = R.useState(null), spot = s7[0], setSpot = s7[1];
+    var s8 = R.useState('trench'), kind = s8[0], setKind = s8[1];
+    var s9 = R.useState(4), depth = s9[0], setDepth = s9[1];
+    var s10 = R.useState(640), width = s10[0], setWidth = s10[1];
+    var s11 = R.useState(false), playing = s11[0], setPlaying = s11[1];
+    var s12 = R.useState(false), yard = s12[0], setYard = s12[1];
+    var s14 = R.useState(false), echoOn = s14[0], setEcho = s14[1];
+    var s16 = R.useState([PIT_ANGLES.def, PIT_ANGLES.def]), slopes = s16[0], setSlopes = s16[1];
+    var s17 = R.useState({}), supports = s17[0], setSupports = s17[1], s18 = R.useState(''), checkedAt = s18[0], setCheckedAt = s18[1];   // tunnel: rock → support, and the plan that was checked last
+    var s20 = R.useState(0), rain = s20[0], setRain = s20[1], s21 = R.useState(2), wellDeep = s21[0], setWellDeep = s21[1];   // rain: 0 = dry, 1 = the ground is full
+    var s15 = R.useState(null), tour = s15[0], setTour = s15[1];                  // guided tour: { id, i, told }
+    var tourRef = R.useRef(null), tourBtn = R.useRef(null), tourId = props.formation ? props.formation.id : props.sceneId, stops = tourFor(props.sceneId, props.formation), stop = tour && (tour.word || stops) && tour.id === tourId && tourAtStart(props.formation) && !props.walking ? tour.word || stops[tour.i] : null;
+    var uidRef = R.useRef(null); if (!uidRef.current) uidRef.current = 'geosec' + (GeologySectionStudio.count = (GeologySectionStudio.count || 0) + 1) + '-';
+    var wrapRef = R.useRef(null), dragRef = R.useRef(null), uid = uidRef.current;
+    var isFormation = !!props.formation, F = isFormation ? FORMATIONS[props.formation.id] : null, now = q >= 1;
+    var line = sectionLine(az, off), here = line.len * at, history = props.saved && props.saved.history;
+    var dig = R.useMemo(function () { return history && history.length ? digReplay(history) : null; }, [props.saved]);
+    var top = isFormation && (!now || ghost) ? (F.own ? -6 : -5) : 0, cols = width < 460 || !now ? 150 : 240;
+    var model = R.useMemo(function () { return sectionModel(line, { cols: cols, top: top, q: q, digState: now ? dig : null }); }, [props.worldKey, az, off, top, q, dig, cols]);
+    var ghostModel = R.useMemo(function () { return ghost && now && F && F.ghost ? sectionModel(line, { cols: 120, top: top, q: 1, eroded: 1 }) : null; }, [props.worldKey, az, off, ghost, now]);
+    var mapTime = isFormation && !now ? Math.round(q * 50) / 50 : 1;
+    var map = R.useMemo(function () { return sectionMapPaths(mapTime < 1 ? sectionMap(28, mapTime) : sectionMap(56), 168); }, [props.worldKey, mapTime]);
+    var hole = R.useMemo(function () { var pt = sectionPoint(line, here); return sectionColumn(sceneColumnAt(pt[0], pt[1], { q: q, digState: now ? dig : null }), top, WORLD.h); }, [props.worldKey, az, off, at, top, q, dig]);
+    var dip = R.useMemo(function () { return isFormation && now ? sectionDip(line, here) : null; }, [props.worldKey, az, off, at, now]);
+    var hiddenDip = R.useMemo(function () { var d = dip && dip.trueDip < 3 && /^(unconformity|custom)$/.test(props.formation.id) ? sectionDip(line, here, 1) : null; for (var i = 2; d && d.trueDip < 8 && i < 9; i++) d = sectionDip(line, here, i); return d && d.trueDip >= 8 && d.trueDip <= 75 ? d.trueDip : 0; }, [dip]);   // flat on top, tilted below
+    var maxDepth = SCENE.id === 'deepEarth' || SCENE.id === 'geode' ? WORLD.h : WORLD.h - 1;
+    var pitOn = panel === 'plan' && kind === 'bench' && isFormation && now;
+    var pitGrid = R.useMemo(function () { return pitOn ? pitModel(line) : null; }, [props.worldKey, pitOn, az, off]);
+    var pit = R.useMemo(function () { return pitGrid ? pitDesign(pitGrid, here, depth, slopes) : null; }, [pitGrid, at, depth, slopes]);
+    var tunnelOn = panel === 'plan' && kind === 'tunnel' && isFormation && now;
+    var bores = R.useMemo(function () { return tunnelOn ? tunnelStretches(line, here, tunnelLevel(depth)) : null; }, [props.worldKey, tunnelOn, az, off, at, depth]);
+    var tunnel = bores ? tunnelDesign(bores, supports, tunnelLevel(depth)) : null, planKey = [props.worldKey, az, off, at, depth, JSON.stringify(supports)].join('|'), checked = !!tunnel && checkedAt === planKey;
+    var cheapest = R.useMemo(function () { return checked && tunnel.best ? tunnelCheapest(line, here, Math.round(maxDepth * NY / WORLD.h)) : null; }, [checked, planKey]);
+    var plans = R.useMemo(function () {
+      if (panel !== 'plan') return null;
+      var out = {};
+      Object.keys(EXCAVATION_PLANS).forEach(function (id) { var cells = excavationPlanCells(id, line, here, depth, isFormation ? slopes : null); out[id] = { cells: cells, report: excavationPlanReport(id, cells, dig) }; });
+      return out;
+    }, [props.worldKey, panel, az, off, at, depth, dig, slopes]);
+    var slid = R.useMemo(function () { if (tunnel && !tunnel.safe) return excavationPlanReport('tunnel', tunnelFall(line, here, depth, bores, supports), dig); return pit && !pit.safe ? excavationPlanReport('bench', excavationPlanCells('bench', line, here, depth, pit.rest), dig) : null; }, [pit, bores, supports, dig]);   // the hole after weak walls or a weak roof came down
+    var rainOn = panel === 'rain' && isFormation && now, water = R.useMemo(function () { if (!rainOn) return null; var M = waterModel(line); return { M: M, wet: waterWet(M), routes: rainRoutes(M), best: waterShortest(M, 8) }; }, [props.worldKey, rainOn, az, off]);
+    var myDrop = R.useMemo(function () { return water ? waterDrop(water.M, at * water.M.n - 0.5) : null; }, [water, at]), well = water ? waterWell(water.M, at * water.M.n - 0.5, wellDeep) : null, raining = rainOn && rain > 0 && rain < 1;
+    R.useEffect(function () { if (!raining) return undefined; var timer = setInterval(function () { setRain(function (v) { return v > 0 ? Math.min(1, Math.round((v + 0.0125) * 10000) / 10000) : 0; }); }, 70); return function () { clearInterval(timer); }; }, [raining]);
+    var depthOn = panel === 'depth' && isFormation && now, depthRocks = isFormation ? Object.keys(model.areas).filter(function (k) { return FORMATION_ROCKS[k] && !/^(freshWater|glacierIce|faultRock|bakedRock)$/.test(k); }).sort(function (a, b) { return SCENE.voxelKeys.indexOf(a) - SCENE.voxelKeys.indexOf(b); }) : [], s22 = R.useState(null), depthPick = s22[0], setDepthPick = s22[1];
+    var depthFirst = R.useMemo(function () { return depthOn ? depthBest(depthRocks) : null; }, [props.worldKey, depthOn, depthRocks.join()]), depthRock = depthRocks.indexOf(depthPick) >= 0 ? depthPick : depthFirst;
+    var lit = depthOn && !stop ? depthRock : spot;              // the depth map lights up its own layer in the section
+    var deepMap = R.useMemo(function () { if (!depthOn || !depthRock) return null; var M = depthMap(depthRock); return { M: M, pic: depthPicture(M, 300) }; }, [props.worldKey, depthOn, depthRock]);
+    function cutThrough(X, Z, az2) { var L = depthLineThrough(X, Z, az2); moveLine(L.az, L.off); setAt(L.at); }
+    var report = plans ? plans[kind].report : null, planIds = report ? report.ids.join('|') : '';
+
+    R.useEffect(function () {                                  // draw at real pixel size, so labels stay readable on a phone
+      var node = wrapRef.current; if (!node) return undefined;
+      function fit() { var w = Math.round(node.clientWidth || 0); if (w > 200) setWidth(function (old) { return Math.abs(old - w) > 3 ? w : old; }); }
+      fit();
+      if (typeof ResizeObserver !== 'function') return undefined;
+      var ro = new ResizeObserver(fit); ro.observe(node); return function () { ro.disconnect(); };
+    }, []);
+    R.useEffect(function () { if (props.onPreview) props.onPreview(report && report.ids.length ? report.ids : null); }, [planIds]);
+    R.useEffect(function () {
+      var timer = setTimeout(function () { if (props.onSave) props.onSave({ az: az, off: off, at: at }); }, 400);   // one save after a drag, not one per step
+      return function () { clearTimeout(timer); };
+    }, [az, off, at]);
+    R.useEffect(function () {                                  // "Play" runs the formation's history once; reduced motion steps instead of gliding
+      if (!playing) return undefined;
+      var still = prefersStill();
+      var parts = F && F.own ? Math.max(1, props.formation.p.length) : 0, stride = still ? (parts ? 1 / parts : 0.5) : (parts ? 1 / (13 * parts) : 0.02);
+      var timer = setInterval(function () { setQ(function (v) { return Math.min(1, Math.round((v + stride) * 1000) / 1000); }); }, still ? 2200 : 110);
+      return function () { clearInterval(timer); };
+    }, [playing, props.worldKey]);
+    R.useEffect(function () { if (playing && q >= 1) setPlaying(false); }, [playing, q]);
+    var film = props.playFrom || null, s13 = R.useState({ world: props.worldKey, film: film && film.n }), last = s13[0];
+    var fresh = film && film.n !== last.film && film.key === props.worldKey;
+    if (fresh || last.world !== props.worldKey) {              // another block starts at today, or plays its newest event
+      s13[1]({ world: props.worldKey, film: fresh ? film.n : last.film }); setQ(fresh ? film.from : 1); setPlaying(!!fresh); setRain(0);
+    }
+    R.useEffect(function () { if (props.walking) { setQ(1); setPlaying(false); } }, [props.walking]);   // on foot it is always today
+    var stages = F ? formationStages(props.formation) : [];
+    var stage = F ? formationStageAt(props.formation, q) : 0, saidStage = R.useRef(stage);
+    R.useEffect(function () { if (F && saidStage.current !== stage) { saidStage.current = stage; props.announce(stages[stage].label + '. ' + stages[stage].body); } }, [stage]);
+    R.useEffect(function () { if (props.onTime) props.onTime(q, F && q < 1 ? stages[stage].label : ''); }, [q, stage, props.worldKey]);
+
+    function moveLine(nextAz, nextOff) { props.onMove({ az: nextAz, off: nextOff }); }
+    R.useEffect(function () {                                  // every stop sets the line, the marker, the time and the highlight
+      if (!stop) { if (tourRef.current) { tourRef.current = null; setTour(null); setSpot(null); setQ(1); } return; }   // another block or a moved slider ends the tour
+      tourRef.current = tour.id; setPlaying(false); setEcho(false); setYard(false); setGhost(false); moveLine(stop.az, stop.off || 0); setAt(stop.at); setQ(stop.q || 1); setSpot(stop.spot || null);
+      props.announce(stop.title + '. ' + (stop.body || stop.prompt));
+    }, [stop]);
+    var word = props.word || null, wordSeen = R.useRef(word && word.n), boxRef = R.useRef(null);
+    R.useEffect(function () {                                  // a word from the picture dictionary borrows the ring of the tour
+      if (!word || word.n === wordSeen.current || word.f !== tourId) return;
+      wordSeen.current = word.n; setTour({ id: tourId, i: 0, word: Object.assign({ az: 90 }, rockWord(word.id)) });
+      setTimeout(function () { if (boxRef.current) boxRef.current.focus(); }, 0);
+    }, [word && word.n, tourId]);
+    function startTour() { if (!tourAtStart(props.formation)) props.onDefaults(); setTour({ id: tourId, i: 0, told: false }); }
+    function endTour() { setTour(null); setTimeout(function () { if (tourBtn.current) tourBtn.current.focus(); }, 0); }
+    function tourBox() {
+      if (!stop) return null;
+      if (tour.word) return h('div', { ref: boxRef, tabIndex: -1, className: 'mt-3 rounded-lg border-2 border-amber-500 p-3 ' + (props.isDark ? 'bg-slate-900' : 'bg-amber-50'), role: 'group', 'aria-label': t('stem.geology.ui.words_title', 'Words with pictures'), 'data-geology-word-stop': tour.word.id },
+        h('p', { className: 'text-xs font-bold ' + look.accent }, '📖 ' + t('stem.geology.ui.words_title', 'Words with pictures')), h('h4', { className: 'text-sm font-black ' + look.ink }, stop.title), h('p', { className: 'mt-1 text-sm leading-relaxed ' + look.ink }, stop.body),
+        h('div', { className: 'mt-2 flex flex-wrap gap-1.5' }, h('button', { type: 'button', 'data-geology-word-back': 'true', onClick: function () { var id = tour.word.id; setTour(null); setTimeout(function () { var el = document.getElementById('geology-word-' + id); if (el) el.focus(); }, 0); }, className: look.btn + look.on }, t('stem.geology.ui.words_back', 'Back to the words')), h('button', { type: 'button', 'data-geology-word-stay': 'true', onClick: endTour, className: look.btn + look.idle }, t('stem.geology.ui.words_stay', 'Stay here'))));
+      var last = tour.i === stops.length - 1, go = function (i) { setTour({ id: tour.id, i: i, told: false }); };
+      return h('div', { className: 'mt-3 rounded-lg border-2 border-amber-500 p-3 ' + (props.isDark ? 'bg-slate-900' : 'bg-amber-50'), role: 'group', 'aria-label': t('stem.geology.ui.tour_title', 'Guided tour'), 'data-geology-tour': tour.i },
+        h('p', { className: 'text-xs font-bold ' + look.accent }, '🧭 ' + t('stem.geology.ui.tour_step', 'Stop {n} of {total}', { n: tour.i + 1, total: stops.length })),
+        h('h4', { className: 'text-sm font-black ' + look.ink }, stop.title),
+        h('p', { className: 'mt-1 text-sm leading-relaxed ' + look.ink }, stop.body || stop.prompt),
+        stop.prompt && tour.told ? h('p', { className: 'mt-1 text-sm font-semibold leading-relaxed ' + look.ink, 'data-geology-tour-answer': 'true' }, stop.outcome) : null,
+        h('div', { className: 'mt-2 flex flex-wrap gap-1.5' },
+          h('button', { type: 'button', disabled: tour.i === 0, 'data-geology-tour-back': 'true', onClick: function () { go(tour.i - 1); }, className: look.btn + look.idle }, t('stem.geology.ui.tour_back', 'Back')),
+          last ? (tour.told ? null : h('button', { type: 'button', 'data-geology-tour-tell': 'true', onClick: function () { setTour({ id: tour.id, i: tour.i, told: true }); props.announce(stop.outcome); if (props.onToured) props.onToured(); }, className: look.btn + look.on }, t('stem.geology.ui.tour_tell', 'I have an idea. Show the answer.')))
+            : h('button', { type: 'button', 'data-geology-tour-next': 'true', onClick: function () { go(tour.i + 1); }, className: look.btn + look.on }, t('stem.geology.ui.tour_next', 'Next stop')),
+          h('button', { type: 'button', 'data-geology-tour-end': 'true', onClick: endTour, className: look.btn + (last && tour.told ? look.on : look.idle) }, t('stem.geology.ui.tour_end', 'End the tour'))));
+    }
+    var name = function (k) { var rock = SCENE.palette[k] || ROCKS[k]; return k === 'dug' ? t('stem.geology.ui.section_dug', 'Dug out') : (k === 'void' ? t('stem.geology.ui.section_open', 'Open space') : (rock ? rock.name : k)); };
+    var letterA = compassLetter(props.compass, az + 180), letterB = compassLetter(props.compass, az);
+    var presetLabel = function (b) { return compassArrow(compassLetter(props.compass, b + 180), compassLetter(props.compass, b)); };
+
+    // ── the drawing ──
+    var padL = 50, padR = 8, padT = 24, padB = 8, full = WORLD.h - top, boxH = Math.round(WORLD.h * Math.min(34, (width - padL - padR) / WORLD.w));
+    var scale = Math.min(boxH / full, (width - padL - padR) / line.len), plotW = line.len * scale, plotH = full * scale, x0 = padL + Math.max(0, (width - padL - padR - plotW) / 2), H = padT + boxH + padB;
+    var Y = function (D) { return padT + (D - top) * scale; }, X = function (d) { return x0 + d * scale; };
+    var col = props.isContrast ? { sky: '#000000', cave: '#000000', ink: '#ffffff', mark: '#ffff00', halo: '#000000', edge: '#ffffff' }
+      : (props.isDark ? { sky: '#0b1726', cave: '#020617', ink: '#e2e8f0', mark: '#fbbf24', halo: '#0f172a', edge: '#0f172a' } : { sky: '#dbeafe', cave: '#334155', ink: '#334155', mark: '#b45309', halo: '#ffffff', edge: '#1e293b' });
+    var paths = R.useMemo(function () { return sectionPaths(model, scale, scale); }, [model, scale]);
+    var marks = R.useMemo(function () { return sectionModelMarks(model, scale, scale); }, [model, scale]);
+    var echo = R.useMemo(function () { return echoOn && isFormation && now ? echoPicture(model, scale, scale, width < 460 ? 40 : 76) : null; }, [model, scale, echoOn, now]);
+    var contacts = model.contacts.map(function (c) { return 'M' + c.pts.map(function (p) { return (p[0] * scale).toFixed(1) + ' ' + ((p[1] - top) * scale).toFixed(1); }).join('L'); }).join('');
+    var labels = [], ringX = stop ? X(stop.at * line.len) : 0, ringY = stop ? Y(stop.D) : 0;
+    if (stop) labels.push({ x: ringX, y: ringY, w: 44 }, { x: ringX, y: ringY - 14, w: 44 }, { x: ringX, y: ringY + 14, w: 44 });   // the ring of the tour never covers a name
+    Object.keys(model.labels).map(function (k) { return { k: k, s: model.labels[k] }; }).sort(function (a, b) { return (stop && b.k === stop.rock ? 1 : 0) - (stop && a.k === stop.rock ? 1 : 0) || b.s.room - a.s.room; }).forEach(function (o) {
+      var rock = SCENE.palette[o.k] || ROCKS[o.k]; if (!rock || yard || o.s.room * scale < 13) return;
+      var text = rock.name, w = text.length * 6.6 + 6; if (w > plotW) return;
+      var x = fpClampN(X(o.s.at), x0 + w / 2 + 2, x0 + plotW - w / 2 - 2), y = Y(o.s.d);
+      var clash = function () { return labels.some(function (l) { return Math.abs(l.x - x) < (l.w + w) / 2 && Math.abs(l.y - y) < 15; }); };
+      if (clash() && stop && o.k === stop.rock) { y = ringY; x = ringX + 26 + w < x0 + plotW ? ringX + 24 + w / 2 : ringX - 24 - w / 2; }
+      if (clash()) return;
+      var dark = sectionInkIsDark(rock.color);
+      labels.push({ k: o.k, x: x, y: y, w: w, text: text, fill: dark ? '#0f172a' : '#ffffff', halo: hex(rock.color) });
+    });
+    var ticks = [], tall = sectionTallKm(), mag = Math.pow(10, Math.floor(Math.log(tall / 5) / Math.LN10)), stepKm = [1, 2, 5, 10].map(function (m) { return m * mag; }).filter(function (m) { return tall / m <= 7; })[0];   // round depths, about six of them
+    for (var tk = 0; tk * stepKm <= tall * 1.0001; tk++) ticks.push(tk * stepKm / tall * WORLD.h);
+    var planShape = '';
+    if (plans && now) {                                        // outline of the planned dig where the section crosses it
+      var want = {}; report.ids.forEach(function (id) { want[id] = 1; });
+      var cw = line.len / 120, vy = WORLD.h / NY;
+      for (var ci = 0; ci < 120; ci++) {
+        var pt = sectionPoint(line, (ci + 0.5) * cw), vx = Math.floor(pt[0] * NX / WORLD.w), vz = Math.floor(pt[1] * NZ / WORLD.d), from = -1;
+        for (var ry = 0; ry <= NY; ry++) {
+          var hit = ry < NY && want[vx + ',' + ry + ',' + vz];
+          if (hit && from < 0) from = ry;
+          if (!hit && from >= 0) { planShape += 'M' + X(ci * cw).toFixed(1) + ' ' + Y(from * vy).toFixed(1) + 'H' + (X((ci + 1) * cw) + 0.3).toFixed(1) + 'V' + Y(ry * vy).toFixed(1) + 'H' + X(ci * cw).toFixed(1) + 'Z'; from = -1; }
+        }
+      }
+    }
+    var solidRuns = hole.filter(function (r, i) { return !(r[0] === 'void' && (i === 0 || i === hole.length - 1)); });
+    var runText = function (r) { return now ? sectionDistance(Math.max(0, r[1]), t) + ' – ' + sectionDistance(r[2], t) : t('stem.geology.ui.bore_thick', '{size} thick', { size: sectionDistance(r[2] - r[1], t) }); };   // long ago the ground was higher: give thickness, not depth
+    var summary = t('stem.geology.ui.section_summary', 'Cross-section from A ({a}) to A′ ({b}). Straight down at the marker: {layers}.', { a: letterA, b: letterB, layers: solidRuns.map(function (r) { return name(r[0]) + ' ' + runText(r); }).join(geologyComma()) });
+    function drawnAt(e) {
+      var box = e.currentTarget.getBoundingClientRect(); if (!box.width) return null;
+      return { d: ((e.clientX - box.left) * width / box.width - x0) / scale, D: ((e.clientY - box.top) * H / box.height - padT) / scale + top };
+    }
+    function rockAtPoint(p) { var spotAt = sectionPoint(line, fpClampN(p.d, 0.01, line.len - 0.01)); return sceneColumnAt(spotAt[0], spotAt[1], { q: q, digState: now ? dig : null })(p.D); }
+    function pickRock(k, D) { if (!k || k === 'void' || k === 'dug') return; setSpot(k); if (depthRocks.indexOf(k) >= 0) setDepthPick(k); if (now) props.onSelect(k, D == null ? null : fpClampN(Math.floor(D * NY / WORLD.h), 0, NY - 1)); }
+    var svg = h('svg', {
+      width: width, height: H, viewBox: '0 0 ' + width + ' ' + H, role: 'img', 'aria-label': summary, 'data-geology-section': 'true', style: { display: 'block', maxWidth: '100%', direction: 'ltr', touchAction: 'pan-y', cursor: 'crosshair', userSelect: 'none' },
+      onPointerDown: function (e) { var p = drawnAt(e); if (!p) return; dragRef.current = { x: e.clientX, y: e.clientY, moved: false }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} },
+      onPointerMove: function (e) { var g = dragRef.current; if (!g) return; if (Math.abs(e.clientX - g.x) > 4) g.moved = true; if (g.moved) { var p = drawnAt(e); if (p) setAt(fpClampN(Math.round(p.d / line.len * 100) / 100, 0, 1)); } },
+      onPointerUp: function (e) { var g = dragRef.current; dragRef.current = null; if (!g || g.moved) return; var p = drawnAt(e); if (!p) return; setAt(fpClampN(Math.round(p.d / line.len * 100) / 100, 0, 1)); pickRock(rockAtPoint(p), p.D); },
+      onPointerCancel: function () { dragRef.current = null; }
+    },
+      sectionPatternDefs(h, uid), h('clipPath', { key: 'clip', id: uid + 'clip' }, h('rect', { x: echo ? here * scale : 0, y: 0, width: echo ? plotW - here * scale : plotW, height: plotH })),
+      h('clipPath', { key: 'clipe', id: uid + 'clipe' }, h('rect', { x: 0, y: 0, width: here * scale, height: plotH })),
+      h('rect', { key: 'sky', x: x0, y: padT, width: plotW, height: plotH, fill: col.sky }),
+      h('g', { key: 'rock', transform: 'translate(' + x0.toFixed(1) + ' ' + padT + ')', clipPath: 'url(#' + uid + 'clip)' },
+        ghostModel ? h('g', { key: 'ghost', opacity: 0.32, 'data-geology-section-ghost': 'true' }, sectionRockLayers(h, sectionPaths(ghostModel, scale, scale), uid, null)) : null,
+        sectionRockLayers(h, paths, uid, lit, isFormation ? marks : null),
+        paths.cave ? h('path', { key: 'cave', d: paths.cave, fill: col.cave }) : null,
+        paths.dug ? h('path', { key: 'dug', d: paths.dug, fill: col.cave, 'data-geology-section-dug': 'true' }) : null,
+        h('path', { key: 'lines', d: contacts, fill: 'none', stroke: col.edge, strokeWidth: 1, strokeOpacity: 0.75, strokeLinejoin: 'round' })),
+      echo ? h('g', { key: 'echo', transform: 'translate(' + x0.toFixed(1) + ' ' + padT + ')', clipPath: 'url(#' + uid + 'clipe)', 'data-geology-echo': 'true' }, h('rect', { width: plotW, height: plotH, fill: '#f8fafc' }), h('path', { d: echo.line, fill: 'none', stroke: '#475569', strokeWidth: 0.7 }), h('path', { d: echo.fill, fill: '#0f172a' })) : null,
+      yard && isFormation ? h('g', { key: 'yard', 'data-geology-yardsticks': 'true' }, DEPTH_YARDSTICKS.map(function (y, i) {   // famous buildings let down into the rock until their tips touch the top
+        var tall = y.m / 100 * scale, cx = x0 + plotW * [0.1, 0.24, 0.42][i], line = 'M' + y.path.map(function (p) { return (cx + p[0] * tall).toFixed(1) + ' ' + (Y(0) + p[1] * tall).toFixed(1); }).join('L') + 'Z';
+        return h('g', { key: i }, h('path', { d: line, fill: '#ffffff', fillOpacity: 0.88, stroke: '#0f172a', strokeWidth: 1.5, strokeLinejoin: 'round' }), h('text', { x: cx, y: Y(0) + tall + 13, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: '#0f172a', stroke: '#ffffff', strokeWidth: 4, paintOrder: 'stroke' }, y.m + ' m'));
+      })) : null,
+      ticks.map(function (tick) { return h('g', { key: 't' + tick }, h('path', { d: 'M' + (x0 - 5) + ' ' + Y(tick).toFixed(1) + 'h5', stroke: col.ink }), h('text', { x: x0 - 8, y: Y(tick) + 4, textAnchor: 'end', fontSize: 11, fill: col.ink }, sectionDistance(tick, t))); }),
+      planShape ? h('path', { key: 'plan', d: planShape, fill: col.mark, fillOpacity: 0.45, 'data-geology-section-plan': 'true' }) : null,
+      pit && report.ids.length ? h('g', { key: 'pit', 'data-geology-pit-walls': pit.walls.map(function (w) { return w.state; }).join(' '), 'aria-hidden': 'true' }, pit.walls.map(function (w, i) {
+        if (!w.face) return null; var ok = w.state === 'holds', path = function (pts) { return 'M' + pts.map(function (p) { return X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join('L'); }, d = path(w.face), mx = X((w.face[0][0] + w.face[1][0]) / 2), my = Y((w.face[0][1] + w.face[1][1]) / 2);
+        return h('g', { key: i }, w.slide ? h('path', { d: path(w.slide.slab) + 'Z', fill: '#be123c', fillOpacity: 0.55, stroke: '#ffffff', strokeWidth: 1.5, strokeDasharray: '5 3', 'data-geology-pit-slab': i }) : null,
+          h('path', { d: d, stroke: '#ffffff', strokeWidth: 7, strokeLinecap: 'round' }), h('path', { d: d, stroke: ok ? '#047857' : '#be123c', strokeWidth: 4, strokeLinecap: 'round' }),
+          h('g', { transform: 'translate(' + mx.toFixed(1) + ' ' + my.toFixed(1) + ')' }, h('circle', { r: 9, fill: ok ? '#047857' : '#be123c', stroke: '#ffffff', strokeWidth: 2 }), h('path', { d: ok ? 'M-4 0l3 3.4l5-6.4' : 'M-3.4-3.4l6.8 6.8M3.4-3.4l-6.8 6.8', fill: 'none', stroke: '#ffffff', strokeWidth: 2.2, strokeLinecap: 'round' })));
+      })) : null,
+      tunnel && report.ids.length ? tunnelView() : null,
+      h('path', { key: 'boreh', d: 'M' + X(here).toFixed(1) + ' ' + padT + 'v' + plotH.toFixed(1), stroke: col.halo, strokeWidth: 5, strokeOpacity: 0.8 }),
+      h('path', { key: 'bore', d: 'M' + X(here).toFixed(1) + ' ' + padT + 'v' + plotH.toFixed(1), stroke: col.mark, strokeWidth: 2.5, strokeDasharray: '7 4' }),
+      water ? rainPicture(h, { M: water.M, wet: water.wet, routes: water.routes, mine: myDrop, well: well, p: rain, X: X, Y: Y, col: col, contrast: props.isContrast }) : null,
+      labels.filter(function (l) { return l.k && (!echo || l.x - l.w / 2 > X(here)) && !(tunnel && report.ids.length && l.x - l.w / 2 < X(here) && Math.abs(l.y - Y((tunnelLevel(depth) + 0.5) * WORLD.h / NY)) < 14); }).map(function (l) { return h('text', { key: 'l' + l.k, x: l.x, y: l.y + 4, textAnchor: 'middle', fontSize: 12, fontWeight: 700, fill: l.fill, stroke: l.halo, strokeWidth: 3, paintOrder: 'stroke', opacity: lit && lit !== l.k ? 0.3 : 1, 'aria-hidden': 'true' }, l.text); }),
+      stop ? h('g', { key: 'tour', 'data-geology-tour-ring': stop.rock, 'aria-hidden': 'true', transform: 'translate(' + ringX.toFixed(1) + ' ' + ringY.toFixed(1) + ')' }, h('circle', { r: 17, fill: 'none', stroke: '#0f172a', strokeWidth: 6 }), h('circle', { r: 17, fill: 'none', stroke: '#facc15', strokeWidth: 3.5 }), prefersStill() ? null : h('circle', { r: 17, fill: 'none', stroke: '#facc15', strokeWidth: 3 }, h('animate', { attributeName: 'r', values: '17;34', dur: '1.8s', repeatCount: 'indefinite' }), h('animate', { attributeName: 'opacity', values: '1;0', dur: '1.8s', repeatCount: 'indefinite' }))) : null,
+      h('path', { key: 'boret', d: 'M' + (X(here) - 7).toFixed(1) + ' ' + (padT - 10) + 'h14l-7 10z', fill: col.mark, stroke: col.halo }),
+      h('text', { key: 'a', x: x0, y: 14, fontSize: 13, fontWeight: 800, fill: col.ink }, 'A · ' + letterA), h('text', { key: 'b', x: x0 + plotW, y: 14, textAnchor: 'end', fontSize: 13, fontWeight: 800, fill: col.ink }, letterB + ' · A′'));
+
+    var tilts = R.useMemo(function () { return isFormation && now ? sectionMapDips() : []; }, [props.worldKey, now]);
+    var m = 12, mark = sectionPoint(line, here), MX = function (v) { return v * m; };
+    var mapSvg = h('svg', {
+      width: 168, height: 168, viewBox: '0 0 168 168', role: 'img', 'aria-label': t('stem.geology.ui.section_map_label', 'Map of the block from above, north at the top. The section line runs from {a} to {b}.', { a: letterA, b: letterB }), 'data-geology-section-map': 'true', className: 'block rounded', style: { background: col.sky, direction: 'ltr', cursor: 'crosshair' },
+      onClick: function (e) {                                  // slide the line so it runs through the clicked place
+        var box = e.currentTarget.getBoundingClientRect(); if (!box.width) return;
+        var px = (e.clientX - box.left) / box.width * WORLD.w - WORLD.w / 2, pz = (e.clientY - box.top) / box.height * WORLD.d - WORLD.d / 2, next = fpClampN(Math.round((px * line.nx + pz * line.nz) * 2) / 2, -6, 6), moved = sectionLine(az, next);
+        moveLine(az, next); setAt(fpClampN(((px + WORLD.w / 2 - moved.x0) * moved.ux + (pz + WORLD.d / 2 - moved.z0) * moved.uz) / moved.len, 0, 1));
+      }
+    },
+      Object.keys(map).map(function (k) { var rock = SCENE.palette[k] || ROCKS[k]; return rock ? h('path', { key: k, d: map[k], fill: hex(rock.color) }) : null; }),
+      tilts.map(function (o, i) {                              // strike and dip signs, as on a real geologic map
+        var flat = o.dip < 3, a = o.bearing * Math.PI / 180, dx = Math.sin(a), dz = -Math.cos(a), cx = MX(o.x), cz = MX(o.z), d = flat ? 'M' + (cx - 5) + ' ' + cz + 'h10M' + cx + ' ' + (cz - 5) + 'v10' : 'M' + (cx - dz * 8).toFixed(1) + ' ' + (cz + dx * 8).toFixed(1) + 'L' + (cx + dz * 8).toFixed(1) + ' ' + (cz - dx * 8).toFixed(1) + 'M' + cx + ' ' + cz + 'L' + (cx + dx * 5).toFixed(1) + ' ' + (cz + dz * 5).toFixed(1);
+        return h('g', { key: 'd' + i, 'data-geology-dip-sign': o.dip, 'aria-hidden': 'true' }, h('path', { d: d, stroke: '#ffffff', strokeWidth: 4, strokeLinecap: 'round' }), h('path', { d: d, stroke: '#0f172a', strokeWidth: 1.8, strokeLinecap: 'round' }), flat ? null : h('text', { x: (cx + dx * 13).toFixed(1), y: (cz + dz * 13 + 3.5).toFixed(1), textAnchor: 'middle', fontSize: 10, fontWeight: 800, fill: '#0f172a', stroke: '#ffffff', strokeWidth: 2.5, paintOrder: 'stroke' }, o.dip));
+      }),
+      h('path', { key: 'lh', d: 'M' + MX(line.x0) + ' ' + MX(line.z0) + 'L' + MX(line.x1) + ' ' + MX(line.z1), stroke: col.halo, strokeWidth: 6 }), h('path', { key: 'l', d: 'M' + MX(line.x0) + ' ' + MX(line.z0) + 'L' + MX(line.x1) + ' ' + MX(line.z1), stroke: col.mark, strokeWidth: 3 }),
+      h('circle', { key: 'c', cx: MX(mark[0]), cy: MX(mark[1]), r: 5, fill: col.mark, stroke: col.halo, strokeWidth: 2 }),
+      [['A', line.x0, line.z0, 1], ['A′', line.x1, line.z1, -1]].map(function (e) { return h('text', { key: e[0], x: fpClampN(MX(e[1]) + e[3] * line.ux * 12 + line.nx * 11, 9, 159), y: fpClampN(MX(e[2]) + e[3] * line.uz * 12 + line.nz * 11 + 4, 13, 164), textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: props.isDark ? '#ffffff' : '#0f172a', stroke: props.isDark ? '#0f172a' : '#ffffff', strokeWidth: 3, paintOrder: 'stroke' }, e[0]); }));
+    var button = function (key, on, label, onClick, extra) { return h('button', Object.assign({ key: key, type: 'button', 'aria-pressed': on ? 'true' : 'false', onClick: onClick, className: look.btn + (on ? look.on : look.idle) }, extra || {}), label); };
+
+    // ── reading the section ──
+    function drillCore() {                                       // the borehole as a core of rock, to scale; the list beside it says the same in words
+      if (!solidRuns.length) return null;
+      var y0 = solidRuns[0][1], k = 172 / Math.max(0.5, solidRuns[solidRuns.length - 1][2] - y0);
+      return h('svg', { viewBox: '0 0 48 188', 'aria-hidden': 'true', className: 'flex-none', style: { width: 48, height: 188 }, 'data-geology-core': solidRuns.length },
+        h('defs', null, h('linearGradient', { id: uid + 'core' }, h('stop', { offset: 0, stopColor: '#000000', stopOpacity: 0.42 }), h('stop', { offset: 0.35, stopColor: '#ffffff', stopOpacity: 0.22 }), h('stop', { offset: 1, stopColor: '#000000', stopOpacity: 0.5 })), h('clipPath', { id: uid + 'corec' }, h('path', { d: 'M5 9a19 5 0 0 1 38 0V179a19 5 0 0 1-38 0Z' }))),
+        h('g', { clipPath: 'url(#' + uid + 'corec)' }, solidRuns.map(function (r, i) {
+          var rock = SCENE.palette[r[0]] || ROCKS[r[0]], a = 8 + (r[1] - y0) * k - (i ? 0 : 6), b = 8 + (r[2] - y0) * k + (i === solidRuns.length - 1 ? 6 : 0), p = rock ? sectionPatternFor(r[0], rock.type) : 'none';
+          return h('g', { key: i }, h('rect', { x: 4, y: a, width: 40, height: b - a, fill: rock ? hex(rock.color) : col.cave }), p !== 'none' ? h('rect', { x: 4, y: a, width: 40, height: b - a, fill: 'url(#' + uid + p + (sectionInkIsDark(rock.color) ? 0 : 1) + ')' }) : null, i ? h('path', { d: 'M4 ' + a.toFixed(1) + 'q20 6 40 0', fill: 'none', stroke: '#0f172a', strokeWidth: 1.2 }) : null);
+        }), h('rect', { x: 4, y: 0, width: 40, height: 188, fill: 'url(#' + uid + 'core)' })),
+        h('path', { d: 'M5 9a19 5 0 0 1 38 0a19 5 0 0 1-38 0V179a19 5 0 0 0 38 0V9', fill: 'none', stroke: props.isDark || props.isContrast ? '#e2e8f0' : '#1e293b', strokeWidth: 1.3 }));
+    }
+    function readingPanel() {
+      var notes = [], read = isFormation && now ? boreholeReading(hole, props.formation) : null;
+      if (read) {
+        read.repeated.forEach(function (k) { notes.push(t('stem.geology.ui.bore_repeated', 'You pass through {rock} more than once. Something stacked or bent this layer.', { rock: name(k) })); });
+        if (read.upside) notes.push(t('stem.geology.ui.bore_upside', '{old} lies on top of {young}, but {old} is older. Undisturbed layers never do that.', { old: name(read.upside[0]), young: name(read.upside[1]) }));
+        if (read.missing.length) notes.push(t('stem.geology.ui.bore_missing', 'Missing here: {rocks}. It was worn away, cut out by a fault, or replaced by other rock.', { rocks: read.missing.map(name).join(geologyComma()) }));
+        var kinds = solidRuns.map(function (r) { return r[0]; });
+        ['dolerite', 'graniteBody'].forEach(function (k) { if (kinds.indexOf(k) >= 0) notes.push(t('stem.geology.ui.bore_magma', '{rock} is the newcomer here. It was magma that pushed into rock that already existed.', { rock: name(k) })); });
+        if (props.formation.id === 'saltDome' && kinds.some(function (k, i) { return k === 'rockSalt' && (kinds[i + 1] !== 'crystalline' || (i > 0 && kinds[i - 1] !== 'riverSandstone')); })) notes.push(t('stem.geology.ui.bore_salt', 'The rock salt has left its old place at the bottom. It pushed its way up through younger layers.'));
+        if (kinds.indexOf('volcanicAsh') >= 0) notes.push(t('stem.geology.ui.bore_ash', 'Ash and lava take turns here. Each new layer tells of another eruption.'));
+        if (kinds.indexOf('deltaSand') >= 0) notes.push(t('stem.geology.ui.bore_delta', 'Sand and mud take turns here, but nothing was bent or broken. Floods brought the sand. In the calm times between them, the mud settled.'));
+        if (kinds.indexOf('impactBreccia') >= 0) notes.push(t('stem.geology.ui.bore_breccia', 'The breccia holds pieces of all the layers that once lay here. They were smashed in the same moment.'));
+        if (kinds.indexOf('glacialTill') >= 0) notes.push(t('stem.geology.ui.bore_till', 'Till lies here, so a glacier once covered this spot, even if there is no ice today.'));
+        if (!notes.length) notes.push(t('stem.geology.ui.bore_normal', 'Every layer is in its normal order here. Move the marker and compare.'));
+      }
+      if (hiddenDip) notes.push(t('stem.geology.ui.dip_hidden', 'The upper rock lies flat at the marker, but the layers below tilt {deep}°. The lower layers were tilted first, and the upper rock settled later.', { deep: hiddenDip }));
+      else if (dip) notes.push(dip.trueDip < 2 ? t('stem.geology.ui.dip_flat', 'The layers are flat at the marker.')
+        : t('stem.geology.ui.dip_tilted', 'At the marker the layers tilt {true_dip}° down toward the {dir}.', { true_dip: dip.trueDip, dir: compassLetter(props.compass, dip.bearing) }) + ' ' + (dip.trueDip - dip.apparentDip <= 3 ? t('stem.geology.ui.dip_true', 'This section runs along the slope, so it shows the true tilt.') : t('stem.geology.ui.dip_apparent', 'This section shows only {apparent}°, because it crosses the slope at an angle. Turn the line to see the true tilt.', { apparent: dip.apparentDip })));
+      return h('div', { className: 'grid gap-3', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))' }, 'data-geology-borehole': 'true' },
+        h('div', null, h('h4', { className: 'text-xs font-black ' + look.ink }, t('stem.geology.ui.bore_title', 'Straight down at the marker')),
+          h('div', { className: 'mt-1.5 flex items-start gap-3' }, drillCore(), h('ol', { className: 'min-w-0 flex-1 space-y-1' }, solidRuns.map(function (r, i) {
+            var rock = SCENE.palette[r[0]] || ROCKS[r[0]];
+            return h('li', { key: i, className: 'flex items-center gap-2 text-xs ' + look.ink }, h('span', { 'aria-hidden': 'true', className: 'h-4 w-4 flex-none rounded border border-slate-500', style: { background: rock ? hex(rock.color) : col.cave } }), h('span', { className: 'font-semibold' }, name(r[0])), h('span', { className: 'ml-auto tabular-nums ' + look.muted }, runText(r)));
+          })))),
+        notes.length ? h('div', null, h('h4', { className: 'text-xs font-black ' + look.ink }, t('stem.geology.ui.bore_clues', 'What this tells you')),
+          h('ul', { style: { paddingInlineStart: '1.1rem' }, className: 'mt-1.5 list-disc space-y-1.5 text-xs leading-relaxed ' + look.ink }, notes.map(function (n, i) { return h('li', { key: i }, n); }))) : null);
+    }
+    // ── planning a dig ──
+    var NOTES = {
+      molten: t('stem.geology.ui.plan_molten', 'The plan meets molten rock. Nobody can dig there, so those blocks stay.'),
+      water: t('stem.geology.ui.plan_water', 'Water stays where it is. A real crew would pump it out or freeze the ground first.'),
+      seep: t('stem.geology.ui.plan_seep', 'Water seeps into deep holes through rock with connected gaps. Real crews pump day and night.'),
+      stepped: t('stem.geology.ui.plan_stepped', 'Stepped walls are stable. That is why open mines look like giant stairs.'),
+      walls: t('stem.geology.ui.plan_walls', 'Soft layers in steep walls can cave in. Real crews add supports or step the walls back.'),
+      roof: t('stem.geology.ui.plan_roof', 'Soft rock in the roof can fall. Real tunnels get steel arches, bolts and sprayed concrete.'),
+      mine: t('stem.geology.ui.plan_mine', 'This is deeper than the deepest mine on Earth, about 4 km. The rock there is hotter than 60 °C.'),
+      kola: t('stem.geology.ui.plan_kola', 'This is deeper than the deepest hole ever drilled, the Kola borehole in Russia, about 12.3 km.')
+    };
+    var walls = R.useMemo(function () {
+      var W = panel === 'plan' && isFormation ? excavationWalls(kind, line, here, depth) : null; if (!W) return null;
+      W.walls.forEach(function (w) { var m = sectionModel(w.line, { cols: Math.max(10, Math.round(w.line.len * 9)), top: 0 }); w.bands = sectionBands(m, 24, 24); w.marks = sectionModelMarks(m, 24, 24); w.lines = m.contacts.map(function (c) { return 'M' + c.pts.map(function (p) { return (p[0] * 24).toFixed(1) + ' ' + (p[1] * 24).toFixed(1); }).join('L'); }).join(''); });
+      return W;
+    }, [props.worldKey, panel, kind, az, off, at, depth]);
+    function wallsView() {                                     // the walls side by side, as if the hole were unrolled
+      if (!walls || !report.ids.length) return null;
+      var x = 0, tall = (walls.bottom - walls.top) * 24, wide = walls.walls.reduce(function (s, w) { return s + w.line.len * 24 + 6; }, -6), tilt = dip && dip.trueDip >= 3 ? dip : null, type = 13 * wide / Math.min(width, 260 * wide / (tall + 19));   // labels keep about 13 px on every screen
+      var label = function (w) { return t('stem.geology.ui.plan_wall', '{side} wall', { side: compassLetter(props.compass, w.side) }) + (tilt ? ' · ' + t('stem.geology.ui.degrees', '{n}°', { n: apparentDip(tilt.trueDip, tilt.bearing, w.side + 90) }) : ''); };
+      return h('div', { className: 'space-y-1', 'data-geology-plan-walls': walls.walls.length },
+        h('p', { className: 'text-xs font-bold ' + look.ink }, t('stem.geology.ui.plan_walls_title', 'What the walls will show, unrolled')),
+        h('svg', { viewBox: '0 ' + (-type * 1.5).toFixed(1) + ' ' + wide.toFixed(1) + ' ' + (tall + type * 1.5 + 1).toFixed(1), role: 'img', 'aria-label': t('stem.geology.ui.plan_walls_label', 'The walls of the dig side by side: {walls}.', { walls: walls.walls.map(label).join(geologyComma()) }), className: 'block w-full', style: { direction: 'ltr', maxHeight: 260 } },
+          sectionPatternDefs(h, uid + 'w', 0.32),
+          walls.walls.map(function (w, i) {
+            var from = x, width = w.line.len * 24; x += width + 6;
+            return h('g', { key: i, transform: 'translate(' + from.toFixed(1) + ' 0)' }, h('text', { x: width / 2, y: -5, textAnchor: 'middle', fontSize: type.toFixed(1), fontWeight: 800, fill: col.ink }, label(w)),
+              h('svg', { x: 0, y: 0, width: width, height: tall, viewBox: '0 ' + walls.top * 24 + ' ' + width + ' ' + tall, overflow: 'hidden' }, h('path', { d: 'M0 0H' + width + 'V288H0Z', fill: col.sky }), sectionRockLayers(h, w.bands, uid + 'w', null, w.marks), h('path', { d: w.lines, fill: 'none', stroke: col.line || '#0f172a', strokeOpacity: 0.7, strokeWidth: 1.1 })),
+              h('path', { d: 'M0 0H' + width + 'V' + tall + 'H0Z', fill: 'none', stroke: col.ink, strokeWidth: 1.2 }));
+          })),
+        h('p', { className: 'text-xs leading-relaxed ' + look.muted }, tilt ? t('stem.geology.ui.plan_walls_tilt', 'The layers really tilt {n}° toward the {dir}. Each wall shows its own tilt, and no wall shows more than the real one.', { n: tilt.trueDip, dir: compassLetter(props.compass, tilt.bearing) }) : t('stem.geology.ui.plan_walls_flat', 'Follow one layer from wall to wall around the corners.')));
+    }
+    function pitText(w, i) {
+      var side = t('stem.geology.ui.pit_wall', 'Wall on side {side}', { side: i ? 'A′' : 'A' }), dip = Math.round(Math.abs(w.dip || 0)), v = { wall: side, angle: w.angle, dip: dip };
+      if (w.state === 'slides') return t('stem.geology.ui.pit_slides', '{wall}: slides! Under the {rock} lies a surface that slopes {dip}° into the pit. This wall is steeper, so it cuts away what holds the rock up.', Object.assign(v, { rock: name(w.slide.upper) }));
+      if (w.state === 'crumbles') return t('stem.geology.ui.pit_crumbles', '{wall}: crumbles! {rock} is too weak for {angle}°. A high wall in it stands at about {limit}° at most.', Object.assign(v, { rock: name(w.rock), limit: w.limit }));
+      if (w.dip != null && w.dip >= PIT_GRIP) return t('stem.geology.ui.pit_along', '{wall}: holds at {angle}°. The layers slope {dip}° into the pit, but the wall is no steeper than they are, so it does not undercut them.', v);
+      if (w.dip != null && w.dip >= 5) return t('stem.geology.ui.pit_grip', '{wall}: holds at {angle}°. The layers slope {dip}° into the pit. That is so gentle that friction holds them.', v);
+      if (w.dip != null && w.dip <= -5) return t('stem.geology.ui.pit_away', '{wall}: holds at {angle}°. The layers slope away from the pit, so they cannot slide into it.', v);
+      return t('stem.geology.ui.pit_holds', '{wall}: holds at {angle}°.', v);
+    }
+    function pitPanel() {                                      // two decisions, one for each wall, and what they lead to
+      if (!pit) return null; var spare = pit.walls.map(function (w, i) { return w.best > w.angle ? i : -1; }).filter(function (i) { return i >= 0; }), more = slid ? slid.ids.length - report.ids.length : 0;
+      return h('div', { className: 'space-y-2', 'data-geology-pit': pit.best ? 'best' : (pit.safe ? 'safe' : 'unsafe') },
+        h('p', { className: 'text-xs font-bold ' + look.ink }, t('stem.geology.ui.pit_title', 'How steep should the walls be? Steep walls save work. Walls that are too steep come down.')),
+        h('div', { className: 'grid gap-3 sm:grid-cols-2' }, [0, 1].map(function (i) { return h('div', { key: i, className: 'min-w-0' }, geologySlider(h, look, { id: 'pit-' + i, label: t('stem.geology.ui.pit_wall', 'Wall on side {side}', { side: i ? 'A′' : 'A' }), min: PIT_ANGLES.min, max: PIT_ANGLES.max, step: PIT_ANGLES.step, value: slopes[i], text: t('stem.geology.ui.degrees', '{n}°', { n: slopes[i] }), onChange: function (n) { setSlopes(i ? [slopes[0], n] : [n, slopes[1]]); } })); })),
+        !report.ids.length ? null : h('ul', { className: 'space-y-1 text-xs leading-relaxed ' + look.ink, 'aria-live': 'polite' }, pit.walls.map(function (w, i) { return h('li', { key: i, 'data-geology-pit-wall': w.state }, h('span', { 'aria-hidden': 'true' }, w.state === 'holds' ? '✅ ' : '⚠️ '), pitText(w, i)); }),
+          pit.safe ? h('li', { className: 'font-bold ' + look.accent, 'data-geology-pit-verdict': 'true' }, pit.best ? '⭐ ' + t('stem.geology.ui.pit_best', 'Well designed! Both walls hold, and they are as steep as they can safely be here.') : t('stem.geology.ui.pit_spare', 'Both walls hold, but you can save work. Could be steeper: {walls}.', { walls: spare.map(function (i) { return t('stem.geology.ui.pit_wall', 'Wall on side {side}', { side: i ? 'A′' : 'A' }); }).join(geologyComma()) }))
+            : (more > 0 ? h('li', { className: 'font-bold ' + look.accent, 'data-geology-pit-more': more }, t('stem.geology.ui.pit_more', 'If you dig it like this, about {n} more blocks come down. The crew must clear them away too.', { n: more })) : null)),
+        h('p', { className: 'text-xs ' + look.muted }, (pit.walls.some(function (w) { return w.edge; }) ? t('stem.geology.ui.pit_edge', 'The pit reaches the edge of the block. Nothing beyond it is counted.') + ' ' : '') + t('stem.geology.ui.pit_model', 'This is a simple model. Real engineers test every layer, drain the water and watch the walls day and night.')));
+    }
+    function tunnelPanel() {                                   // one decision for every rock the tunnel meets, then a check that says why
+      if (!tunnel || !tunnel.rocks.length || !report.ids.length) return null;
+      var points = function (n) { return formatMeasurementNumber(Math.max(1, Math.round(n)), 0); }, mark = { holds: '✅ ', falls: '⚠️ ', extra: '💰 ' };
+      function verdict(r) { var N = TUNNEL_NEEDS[r.k]; return (r.state === 'falls' ? t('stem.geology.ui.tunnel_falls', 'Too weak, the roof falls in!') : (r.state === 'extra' ? t('stem.geology.ui.tunnel_extra', 'Holds, but it costs more than needed.') : t('stem.geology.ui.tunnel_holds', 'Holds.'))) + ' ' + N.why; }
+      return h('div', { className: 'space-y-2', 'data-geology-tunnel': !checked ? 'open' : (tunnel.best ? 'best' : (tunnel.safe ? 'safe' : 'unsafe')) },
+        h('p', { className: 'text-xs font-bold ' + look.ink }, t('stem.geology.ui.tunnel_task', 'What should hold up the roof? Choose for every rock that the tunnel meets.')),
+        h('ul', { className: 'grid gap-1 text-xs leading-relaxed sm:grid-cols-3 ' + look.ink, style: { listStyle: 'none', padding: 0 } }, TUNNEL_SUPPORTS.map(function (s) { return h('li', { key: s.id }, h('span', { 'aria-hidden': 'true' }, s.icon + ' '), h('b', null, s.label), ' · ' + s.body + ' ', h('span', { className: look.muted }, t('stem.geology.ui.tunnel_price', 'Points per 100 m: {n}.', { n: s.cost }))); })),
+        h('p', { className: 'text-xs ' + look.muted }, t('stem.geology.ui.tunnel_down', 'Depth costs too: {n} points for every 100 m down, because ramps get longer, more water has to be pumped, and the rock is hotter.', { n: TUNNEL_DEEP })),
+        h('ul', { className: 'space-y-2', style: { listStyle: 'none', padding: 0 } }, tunnel.rocks.map(function (r) {
+          return h('li', { key: r.k, className: 'rounded-lg border p-2 ' + look.card, 'data-geology-tunnel-rock': r.k, 'data-state': checked ? r.state : '' },
+            h('div', { className: 'mb-1.5 flex items-center gap-2 text-xs ' + look.ink }, h('span', { 'aria-hidden': 'true', className: 'h-4 w-4 flex-none rounded border border-slate-500', style: { background: hex(FORMATION_ROCKS[r.k].color) } }), h('b', null, name(r.k)), h('span', { className: look.muted }, sectionDistance(Math.max(0.1, r.length), t))),
+            h('div', { className: 'grid grid-cols-3 gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.tunnel_choose', 'Support in: {rock}', { rock: name(r.k) }) }, TUNNEL_SUPPORTS.map(function (s, i) {
+              return h('button', { key: s.id, type: 'button', 'aria-pressed': r.has === i ? 'true' : 'false', 'data-geology-tunnel-support': r.k + ':' + s.id, onClick: function () { var next = Object.assign({}, supports); next[r.k] = i; setSupports(next); }, className: 'min-h-11 rounded-lg border px-1 py-1 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 ' + (r.has === i ? look.on : look.idle) }, h('span', { 'aria-hidden': 'true' }, s.icon + ' '), s.label);
+            })),
+            checked ? h('p', { className: 'mt-1.5 text-xs leading-relaxed ' + look.ink, 'data-geology-tunnel-why': r.state }, h('span', { 'aria-hidden': 'true' }, mark[r.state]), verdict(r)) : null);
+        })),
+        tunnel.open > 0.05 ? h('p', { className: 'text-xs ' + look.muted }, t('stem.geology.ui.tunnel_open', 'A part of this line runs through open space. No rock has to be held up there.')) : null,
+        h('div', { className: 'flex flex-wrap items-center gap-2' }, h('button', { type: 'button', 'data-geology-tunnel-check': 'true', onClick: function () { setCheckedAt(planKey); }, className: look.btn + (checked ? look.idle : look.on) }, '🔦 ' + t('stem.geology.ui.tunnel_check', 'Check the supports')),
+          h('span', { className: 'text-xs font-bold ' + look.accent, 'data-geology-tunnel-cost': Math.round(tunnel.cost) }, t('stem.geology.ui.tunnel_cost', 'Cost in points: {n}', { n: points(tunnel.cost) }))),
+        h('div', { 'aria-live': 'polite' }, checked && tunnel.rocks.length ? h('p', { className: 'text-xs font-bold leading-relaxed ' + look.accent, 'data-geology-tunnel-verdict': 'true' }, !tunnel.safe ? t('stem.geology.ui.tunnel_unsafe', 'The roof does not hold everywhere. If you dig it like this, rock falls in.') : (!tunnel.best ? t('stem.geology.ui.tunnel_spare', 'The tunnel is safe, but a lighter support would be enough in some places.') : '⭐ ' + t('stem.geology.ui.tunnel_best', 'Well planned! Every rock has just the support it needs.') + ' ' + (cheapest && cheapest.cost < tunnel.cost - 0.5 ? t('stem.geology.ui.tunnel_other', 'At another level, a tunnel to the same place would cost only {n} points. Can you find it?', { n: points(cheapest.cost) }) : (cheapest ? t('stem.geology.ui.tunnel_lowest', 'No other level on this line is cheaper.') : '')))) : null),
+        h('p', { className: 'text-xs ' + look.muted }, t('stem.geology.ui.tunnel_model', 'This is a simple model. Real crews look at the fresh rock after every few meters and then decide again.')));
+    }
+    function tunnelView() {                                    // the tube in the section: thin walls, bolts or a thick ring, and after the check a mark on each stretch
+      var y = Y((tunnelLevel(depth) + 0.5) * WORLD.h / NY), r = 6;
+      return h('g', { key: 'tunnel', 'data-geology-tunnel-tube': bores.length, 'aria-hidden': 'true' }, bores.map(function (s, i) {
+        var N = TUNNEL_NEEDS[s.k], a = X(s.from), b = X(s.to), has = supports[s.k] || 0, d = 'M' + a.toFixed(1) + ' ' + (y - r).toFixed(1) + 'H' + b.toFixed(1) + 'M' + a.toFixed(1) + ' ' + (y + r).toFixed(1) + 'H' + b.toFixed(1), rib = '', x; if (!N) return null;
+        if (has) for (x = a + (has === 1 ? 7 : 4); x < b - 1; x += has === 1 ? 13 : 8) rib += has === 1 ? 'M' + x.toFixed(1) + ' ' + (y - r).toFixed(1) + 'v-8M' + x.toFixed(1) + ' ' + (y + r).toFixed(1) + 'v8' : 'M' + x.toFixed(1) + ' ' + (y - r).toFixed(1) + 'v' + 2 * r;
+        var ok = has >= N.need;
+        return h('g', { key: i }, h('rect', { x: a, y: y - r, width: Math.max(0, b - a), height: 2 * r, fill: '#0f172a', fillOpacity: 0.8 }), rib ? h('path', { d: rib, stroke: '#0f172a', strokeWidth: 4.5 }) : null, h('path', { d: d, stroke: '#0f172a', strokeWidth: has === 2 ? 6.5 : 4 }), rib ? h('path', { d: rib, stroke: '#ffffff', strokeWidth: 2 }) : null, h('path', { d: d, stroke: '#ffffff', strokeWidth: has === 2 ? 4 : 1.6 }),
+          checked && b - a > 12 ? h('g', { transform: 'translate(' + ((a + b) / 2).toFixed(1) + ' ' + y.toFixed(1) + ')' }, h('circle', { r: 9, fill: ok ? '#047857' : '#be123c', stroke: '#ffffff', strokeWidth: 2 }), h('path', { d: ok ? 'M-4 0l3 3.4l5-6.4' : 'M-3.4-3.4l6.8 6.8M3.4-3.4l-6.8 6.8', fill: 'none', stroke: '#ffffff', strokeWidth: 2.2, strokeLinecap: 'round' })) : null);
+      }));
+    }
+    function planPanel() {
+      var planNotes = report.notes.filter(function (n) { return !(n === 'stepped' && pit && !pit.safe) && !(n === 'roof' && tunnel); });   // the panels for walls and roof say more
+      var P = EXCAVATION_PLANS[kind], total = report.ids.length, keys = Object.keys(report.byKey).sort(function (a, b) { return report.byKey[b] - report.byKey[a]; });
+      return h('div', { className: 'space-y-3', 'data-geology-excavation-plan': 'true' },
+        h('div', { className: 'grid grid-cols-2 gap-2 sm:grid-cols-5', role: 'group', 'aria-label': t('stem.geology.ui.plan_kind', 'Kind of excavation') }, Object.keys(EXCAVATION_PLANS).map(function (id) {
+          var r = plans[id].report;
+          return h('button', { key: id, type: 'button', 'aria-pressed': kind === id ? 'true' : 'false', 'data-geology-plan-kind': id, onClick: function () { setKind(id); }, className: 'min-h-11 rounded-lg border p-2 text-left text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 ' + (kind === id ? look.on : look.idle) },
+            h('span', { className: 'block' }, h('span', { 'aria-hidden': 'true' }, EXCAVATION_PLANS[id].icon + ' '), EXCAVATION_PLANS[id].label),
+            h('span', { className: 'mt-0.5 block font-semibold' }, t('stem.geology.ui.plan_cost', '{blocks} blocks · {rocks} rocks', { blocks: r.ids.length, rocks: r.layers })));
+        })),
+        h('p', { className: 'text-xs leading-relaxed ' + look.ink }, P.body),
+        geologySlider(h, look, { id: 'plan-depth', label: kind === 'tunnel' ? t('stem.geology.ui.plan_tunnel_depth', 'Level of the tunnel') : t('stem.geology.ui.plan_depth', 'Depth of the dig'), min: 1, max: maxDepth, step: 1, value: Math.min(depth, maxDepth), text: sectionDistance(Math.min(depth, maxDepth), t), onChange: setDepth }),
+        pitPanel(), tunnelPanel(),
+        total ? h('div', { className: 'space-y-1.5' },
+          h('div', { className: 'flex h-5 w-full overflow-hidden rounded border border-slate-500', 'aria-hidden': 'true', style: { direction: 'ltr' } }, keys.map(function (k) { return h('span', { key: k, style: { width: (100 * report.byKey[k] / total) + '%', background: hex((SCENE.palette[k] || ROCKS[k]).color) } }); })),
+          h('p', { className: 'text-xs ' + look.ink }, keys.map(function (k) { return name(k) + ' ' + report.byKey[k]; }).join(' · ')),
+          total < 2 * report.layers ? null : h('p', { className: 'text-xs font-semibold ' + look.accent }, t('stem.geology.ui.plan_value', 'About {n} blocks moved for each kind of rock you get to see.', { n: Math.round(total / Math.max(1, report.layers)) })),
+          isFormation ? h('p', { className: 'text-xs ' + look.muted, 'data-geology-plan-trucks': 'true' }, '🚚 ' + t('stem.geology.ui.plan_trucks', 'At true size this is about {n} loads of a giant mine truck that carries 360 metric tons.', { n: formatMeasurementNumber(mineTruckLoads(total), 0) })) : null,
+          wallsView())
+          : h('p', { className: 'text-xs font-semibold ' + look.ink }, report.already ? t('stem.geology.ui.plan_already', 'This hole is already dug. Move the marker, or choose another shape.') : t('stem.geology.ui.plan_nothing', 'There is nothing to dig here. Move the marker, or choose another shape.')),
+        planNotes.length ? h('ul', { style: { paddingInlineStart: '1.1rem' }, className: 'list-disc space-y-1 text-xs leading-relaxed ' + look.ink, 'data-geology-plan-notes': planNotes.join(' ') }, planNotes.map(function (n) { return h('li', { key: n }, NOTES[n]); })) : null,
+        h('div', { className: 'flex flex-wrap items-center gap-2' },
+          h('button', { type: 'button', disabled: !total || props.locked || !now, 'data-geology-dig-plan': 'true', onClick: function () { if (props.onDig(slid || report, slid ? slid.ids.length - report.ids.length : 0, kind)) setSpot(null); }, className: 'min-h-11 rounded-lg border px-4 py-2 text-sm font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 disabled:opacity-50 ' + look.on }, '⛏️ ' + t('stem.geology.ui.plan_dig', 'Dig it')),
+          h('button', { type: 'button', disabled: !(props.undoCount > 0) || props.locked, 'data-geology-undo-plan': 'true', onClick: props.onUndo, className: look.btn + look.idle }, '↩ ' + t('stem.geology.ui.plan_undo', 'Undo last dig')),
+          h('span', { className: 'text-xs ' + look.muted }, props.locked || !now ? t('stem.geology.ui.plan_locked', 'Turn off the focus lens and finish any playback before you dig.') : t('stem.geology.ui.plan_fossils', 'Big machines crush fossils. Dig by hand when you want to collect them.'))));
+    }
+
+    return h('section', { className: 'rounded-xl border p-3 ' + look.card, 'aria-labelledby': uid + 'title', 'data-geology-section-studio': 'true', tabIndex: -1, id: 'geology-section-studio' },
+      h('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, h('h3', { id: uid + 'title', className: 'text-sm font-black ' + look.ink }, '✂️ ' + t('stem.geology.ui.section_title', 'Cross-section studio')),
+        stops ? h('button', { ref: tourBtn, type: 'button', 'aria-pressed': stop && !tour.word ? 'true' : 'false', disabled: !!props.walking, 'data-geology-tour-start': 'true', onClick: function () { if (stop && !tour.word) endTour(); else startTour(); }, className: look.btn + (stop && !tour.word ? look.on : look.idle) }, '🧭 ' + t('stem.geology.ui.tour_start', 'Show me around')) : null),
+      h('p', { className: 'mt-0.5 text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.section_intro', 'Draw a line on the map and look at the rock beneath it, as if you had cut the ground open. Click the section to move the marker.')),
+      h('div', { className: 'mt-3 flex flex-wrap items-start gap-3' }, h('div', { style: { width: 168 } }, mapSvg, tilts.length ? h('p', { className: 'mt-1 text-xs leading-snug ' + look.muted, 'data-geology-dip-key': 'true' }, t('stem.geology.ui.section_dip_key', 'Signs: the short stroke points down the slope of the layers, the number is their tilt in degrees. A cross means flat.')) : null),
+        h('div', { className: 'min-w-0 flex-1 space-y-2', style: { minWidth: 200 } },
+          h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.section_direction', 'Direction of the section') }, SECTION_PRESETS.map(function (b) { return button(b, az === b, presetLabel(b), function () { moveLine(b, off); }, { 'data-geology-section-preset': b }); })),
+          geologySlider(h, look, { id: 'section-turn', label: t('stem.geology.ui.section_turn', 'Turn the line'), min: 0, max: 175, step: 5, value: az, text: presetLabel(az) + ' · ' + t('stem.geology.ui.degrees', '{n}°', { n: az }), onChange: function (v) { moveLine(v, off); } }),
+          geologySlider(h, look, { id: 'section-shift', label: t('stem.geology.ui.section_shift', 'Slide the line'), min: -6, max: 6, step: 0.5, value: off, text: off ? sectionDistance(Math.abs(off), t) + ' ' + compassLetter(props.compass, az + (off > 0 ? 90 : 270)) : t('stem.geology.ui.section_centre', 'through the center'), onChange: function (v) { moveLine(az, v); } }),
+          h('div', { className: 'flex flex-wrap gap-1.5' },
+            button('cut', !!props.cut, t('stem.geology.ui.section_cut_3d', 'Cut the 3D block here'), function () { props.onCut(!props.cut); }, { disabled: !props.has3d, 'data-geology-section-cut': 'true' }),
+            F && F.ghost ? button('ghost', ghost, t('stem.geology.ui.section_ghost', 'Show worn-away rock'), function () { setGhost(!ghost); }, { disabled: !now, 'data-geology-section-ghost-toggle': 'true' }) : null,
+            isFormation ? button('yard', yard, '📏 ' + t('stem.geology.ui.section_yard', 'How big is that?'), function () { setYard(!yard); }, { 'data-geology-yard-toggle': 'true' }) : null,
+            isFormation ? button('echo', echoOn, '👂 ' + t('stem.geology.ui.section_echo', 'Echo picture'), function () { if (!echoOn && at < 0.4) setAt(0.6); setEcho(!echoOn); }, { disabled: !now, 'data-geology-echo-toggle': 'true' }) : null))),
+      tourBox(),
+      h('div', { ref: wrapRef, className: 'mt-3 w-full overflow-hidden' }, svg),
+      yard && isFormation ? h('p', { className: 'mt-1 text-xs leading-relaxed ' + look.ink, 'data-geology-yard-text': 'true' }, t('stem.geology.ui.section_yard_text', 'Let down into the ground until only the tip shows: {list}. The trees on the 3D block are about 25 m tall.', { list: DEPTH_YARDSTICKS.map(function (y) { return y.label + ', ' + y.m + ' m'; }).join(' · ') })) : null,
+      echo ? h('div', { className: 'mt-1 space-y-1 text-xs leading-relaxed ' + look.ink, 'data-geology-echo-text': 'true' },
+        h('p', { className: 'font-bold ' + look.accent }, t('stem.geology.ui.echo_compare', 'Left of the marker you see echoes, right of it the rock. Move the marker and compare.')),
+        h('p', null, t('stem.geology.ui.echo_how', 'This is how people look underground without digging: a heavy truck shakes the ground, and the sound runs down. Wherever one rock meets another, a part of it bounces back. Microphones at the surface record every echo.')),
+        h('p', null, t('stem.geology.ui.echo_tip', 'A strong dark band means a big change, for example from soft shale to hard limestone. Steep edges such as faults and dikes send hardly any sound back up. Look for places where bands suddenly break off.'))) : null,
+      geologySlider(h, look, { id: 'section-marker', ltr: true, label: t('stem.geology.ui.section_marker', 'Move the marker along the line'), min: 0, max: 1, step: 0.01, value: at, text: sectionDistance(here, t), onChange: setAt }),
+      h('div', { className: 'mt-2 flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.section_spotlight', 'Highlight one rock in the section') }, Object.keys(model.areas).sort(function (a, b) { return SCENE.voxelKeys.indexOf(a) - SCENE.voxelKeys.indexOf(b); }).map(function (k) {
+        var rock = SCENE.palette[k] || ROCKS[k]; if (!rock) return null;
+        var on = spot === k, pattern = sectionPatternFor(k, rock.type);
+        return h('button', { key: k, type: 'button', 'aria-pressed': on ? 'true' : 'false', 'aria-label': t('stem.geology.ui.section_highlight', 'Highlight in the section: {rock}', { rock: rock.name }), 'data-geology-section-legend': k, onClick: function () { if (on) setSpot(null); else pickRock(k, null); }, className: 'flex min-h-9 items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:ring-2 ' + (on ? look.on : look.idle) },
+          h('svg', { width: 22, height: 16, 'aria-hidden': 'true', className: 'flex-none rounded border border-slate-500' }, h('rect', { width: 22, height: 16, fill: hex(rock.color) }), pattern !== 'none' ? h('rect', { width: 22, height: 16, fill: 'url(#' + uid + pattern + (sectionInkIsDark(rock.color) ? 0 : 1) + ')' }) : null),
+          rock.name);
+      })),
+      isFormation && spot && ROCK_CARDS[spot] ? h(GeologyRockCard, { React: R, t: t, look: look, rock: spot }) : null,
+      F ? h('div', { className: 'mt-3 rounded-lg border p-2.5 ' + look.box, 'data-geology-formation-history': 'true' },
+        h('div', { className: 'flex flex-wrap items-center gap-1.5' }, h('h4', { className: 'mr-1 text-xs font-black ' + look.ink }, t('stem.geology.ui.history_title', 'How it formed')),
+          button('play', playing, playing ? '⏸ ' + t('stem.geology.ui.history_pause', 'Pause') : '▶ ' + t('stem.geology.ui.history_play', 'Play'), function () { if (!playing && q >= 1) setQ(0); setPlaying(!playing); }, { 'data-geology-history-play': 'true' }),
+          stages.map(function (st, i) { return button('st' + i, !playing && stage === i, (i + 1) + ' · ' + st.label, function () { setPlaying(false); setQ(formationStageTime(props.formation, i)); }); })),
+        geologySlider(h, look, { id: 'history-time', label: t('stem.geology.ui.history_time', 'Time'), min: 0, max: 1, step: 0.02, value: q, text: now ? t('stem.geology.ui.history_today', 'Today') : stages[stage].label, onChange: function (v) { setPlaying(false); setQ(v); } }),
+        h('p', { className: 'mt-1 text-xs leading-relaxed ' + look.ink }, stages[stage].body)) : null,
+      h('div', { className: 'mt-3 flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.section_task', 'What do you want to do?') },
+        button('read', panel === 'read', '🔎 ' + t('stem.geology.ui.section_read', 'Read the layers'), function () { setPanel('read'); }), button('plan', panel === 'plan', '⛏️ ' + t('stem.geology.ui.section_plan', 'Plan a dig'), function () { setPlaying(false); setQ(1); setPanel('plan'); }, { 'data-geology-open-plan': 'true' }), isFormation ? button('rain', panel === 'rain', '🌧️ ' + t('stem.geology.ui.rain_start', 'Let it rain'), function () { setPlaying(false); setQ(1); setPanel('rain'); }, { 'data-geology-open-rain': 'true' }) : null, isFormation ? button('depth', panel === 'depth', '🗺️ ' + t('stem.geology.ui.depth_title', 'Depth map'), function () { setPlaying(false); setQ(1); setPanel('depth'); }, { 'data-geology-open-depth': 'true' }) : null),
+      h('div', { className: 'mt-2 rounded-lg border p-2.5 ' + look.box }, panel === 'plan' ? planPanel() : (panel === 'rain' && isFormation ? rainPanel(h, t, look, { M: water && water.M, p: rain, mine: myDrop, well: well, deep: wellDeep, maxDeep: 10, best: water && water.best, name: name, now: now, onRain: function () { var el = wrapRef.current, box = el && el.getBoundingClientRect(); if (el && el.scrollIntoView && (box.top < 90 || box.bottom > window.innerHeight)) el.scrollIntoView({ block: 'center', behavior: 'auto' }); setRain(prefersStill() ? 1 : 0.0001); }, onDeep: setWellDeep }) : (panel === 'depth' && isFormation ? depthPanel(h, t, look, { M: deepMap && deepMap.M, pic: deepMap && deepMap.pic, rock: depthRock, rocks: depthRocks, line: line, X: mark[0], Z: mark[1], name: name, compass: props.compass, now: now, uid: uid, isContrast: props.isContrast, onRock: setDepthPick, onPlace: function (X, Z) { cutThrough(X, Z, az); }, onCut: function (b) { cutThrough(mark[0], mark[1], b); } }) : readingPanel()))),
+      h('p', { className: 'mt-2 text-xs ' + look.muted }, isFormation ? t('stem.geology.ui.section_true_scale', 'Drawn to true scale: the height is not stretched.') : t('stem.geology.ui.section_schematic', 'This world is a simplified model, so heights and widths are not to the same scale.')));
+  }
+
+  function GeologyDetective(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), saved = props.saved || {};
+    var s1 = R.useState(Math.max(1, Math.floor(Number(saved.n) || 1))), n = s1[0], setN = s1[1];
+    var s2 = R.useState([]), drilled = s2[0], setDrilled = s2[1];
+    var s3 = R.useState([]), wrong = s3[0], setWrong = s3[1];
+    var s4 = R.useState(false), solved = s4[0], setSolved = s4[1];
+    var uidRef = R.useRef(null); if (!uidRef.current) uidRef.current = 'geodet' + (GeologyDetective.count = (GeologyDetective.count || 0) + 1) + '-';
+    var uid = uidRef.current, kase = R.useMemo(function () { return detectiveCase(n); }, [n]);
+    var columns = R.useMemo(function () { var out = []; for (var i = 0; i < 224; i++) out.push(detectiveColumn(kase, (i + 0.5) * WORLD.w / 224)); return out; }, [n]);
+    var S = 34, W = 14 * S, top = 22, sy = 34, H = top + 12 * sy, marks = R.useMemo(function () { return solved ? sectionMarks(function (X) { return detectiveRock(kase, X); }, WORLD.w, 0, WORLD.h, S, sy) : null; }, [n, solved]);
+    var sky = props.isContrast ? '#000000' : (props.isDark ? '#0b1726' : '#dbeafe'), hidden = props.isContrast ? '#1a1a1a' : (props.isDark ? '#1e293b' : '#cbd5e1'), ink = props.isContrast ? '#ffff00' : (props.isDark ? '#f1f5f9' : '#0f172a');
+    var ground = function (runs) { return runs[0][0] === 'void' ? runs[0][2] : 0; };
+    var siteRuns = function (site) { return detectiveColumn(kase, detectiveSiteX(site)); };
+    var left = DETECTIVE_BUDGET - drilled.length, last = wrong[wrong.length - 1], stars = detectiveStars(drilled.length, wrong.length);
+    var rockName = function (k) { return FORMATION_ROCKS[k] ? FORMATION_ROCKS[k].name : t('stem.geology.ui.section_open', 'Open space'); };
+    var log = function (site) { return siteRuns(site).filter(function (r) { return r[0] !== 'void'; }).map(function (r) { return rockName(r[0]); }).join(geologyComma()); };
+    function drill(site) {
+      if (solved || left <= 0 || drilled.indexOf(site) >= 0) return;
+      setDrilled(drilled.concat([site])); props.announce(t('stem.geology.ui.case_drilled', 'Borehole {n}, from the top down: {layers}.', { n: site + 1, layers: log(site) }));
+    }
+    function guess(id) {
+      if (solved || wrong.indexOf(id) >= 0) return;
+      if (id === kase.id) { setSolved(true); props.onSave({ n: n + 1, solved: (Number(saved.solved) || 0) + 1 }); props.announce(t('stem.geology.ui.case_right', 'Correct! It is: {label}.', { label: FORMATIONS[id].label }) + ' ' + FORMATIONS[id].evidence); }
+      else { setWrong(wrong.concat([id])); props.announce(t('stem.geology.ui.case_wrong', 'Not this one. For “{label}” you would expect: {evidence}', { label: FORMATIONS[id].label, evidence: FORMATIONS[id].evidence })); }
+    }
+    var fills = {}; columns.forEach(function (runs, i) {
+      runs.forEach(function (r) {
+        if (!FORMATION_ROCKS[r[0]]) return;
+        var from = r[1], to = solved ? r[2] : Math.min(r[2], ground(runs) + 0.5); if (to <= from) return;   // until the case is solved only a thin strip at the surface shows
+        fills[r[0]] = (fills[r[0]] || '') + 'M' + (i * W / 224).toFixed(1) + ' ' + (from * sy).toFixed(1) + 'h' + (W / 224 + 0.4).toFixed(1) + 'V' + (to * sy + 0.2).toFixed(1) + 'h-' + (W / 224 + 0.4).toFixed(1) + 'Z';
+      });
+    });
+    var bw = 18, land = 'M0 ' + H + columns.map(function (runs, i) { return 'L' + (i * W / 224).toFixed(1) + ' ' + (top + ground(runs) * sy).toFixed(1) + 'h' + (W / 224).toFixed(2); }).join('') + 'V' + H + 'Z';
+    return h(props.bare ? 'div' : 'section', { className: props.bare ? '' : 'rounded-xl border p-3 ' + look.card, 'aria-labelledby': props.bare ? undefined : uid + 'title', 'data-geology-detective': 'true' },
+      h('div', { className: 'flex flex-wrap items-baseline justify-between gap-2' }, h('h3', { id: uid + 'title', className: 'text-sm font-black ' + look.ink }, '🕵️ ' + t('stem.geology.ui.case_title', 'Underground detective · case {n}', { n: n })),
+        h('span', { className: 'text-xs font-semibold ' + look.muted }, t('stem.geology.ui.case_solved_count', 'Solved: {n}', { n: Number(saved.solved) || 0 }))),
+      h('p', { className: 'mt-0.5 text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.case_intro', 'You can see only the surface. Drill up to {n} boreholes, then name the hidden structure. Use fewer boreholes for more stars.', { n: DETECTIVE_BUDGET })),
+      h('div', { className: 'mt-2 grid gap-3 md:grid-cols-2' }, h('div', { className: 'min-w-0' },
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', className: 'mt-2 block w-full rounded', style: { background: sky, direction: 'ltr', maxWidth: 600 }, 'data-geology-detective-picture': solved ? 'solved' : 'hidden', 'aria-label': solved ? t('stem.geology.ui.case_picture_solved', 'The whole cross-section: {label}.', { label: FORMATIONS[kase.id].label }) : t('stem.geology.ui.case_picture', 'A hidden cross-section with {n} boreholes drilled.', { n: drilled.length }) },
+        sectionPatternDefs(h, uid), h('path', { key: 'land', d: land, fill: hidden }), h('g', { key: 'rock', transform: 'translate(0 ' + top + ')' }, sectionRockLayers2(h, fills, uid, marks)),
+        solved ? null : h('text', { key: 'q', x: W / 2, y: top + 12 * sy * 0.62, textAnchor: 'middle', fontSize: 64, fontWeight: 900, fill: ink, opacity: 0.12, 'aria-hidden': 'true' }, '?'),
+        drilled.map(function (site) {
+          var cx = detectiveSiteX(site) * S, runs = siteRuns(site);
+          return h('g', { key: site, 'data-geology-detective-bore': site }, runs.map(function (r, i) { var rock = FORMATION_ROCKS[r[0]]; return rock ? h('rect', { key: i, x: cx - bw / 2, y: top + r[1] * sy, width: bw, height: (r[2] - r[1]) * sy, fill: hex(rock.color) }) : null; }),
+            h('rect', { x: cx - bw / 2, y: top + ground(runs) * sy, width: bw, height: (12 - ground(runs)) * sy, fill: 'none', stroke: ink, strokeWidth: 1.5 }), h('text', { x: cx, y: 14, textAnchor: 'middle', fontSize: 13, fontWeight: 800, fill: ink }, site + 1));
+        })),
+      h('div', { className: 'mt-2 flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.case_sites', 'Drill sites, from west to east') }, Array.apply(null, Array(DETECTIVE_SITES)).map(function (_, site) {
+        var done = drilled.indexOf(site) >= 0;
+        return h('button', { key: site, type: 'button', 'aria-pressed': done ? 'true' : 'false', disabled: !done && (left <= 0 || solved), 'aria-label': done ? t('stem.geology.ui.case_site_done', 'Site {n}, drilled', { n: site + 1 }) : t('stem.geology.ui.case_site', 'Drill at site {n}', { n: site + 1 }), 'data-geology-detective-site': site, onClick: function () { drill(site); }, className: 'min-h-11 min-w-11 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 disabled:opacity-50 ' + (done ? look.on : look.idle) }, site + 1);
+      }), h('span', { className: 'text-xs font-semibold ' + look.accent }, t('stem.geology.ui.case_left', 'Boreholes left: {n}', { n: left })))),
+      h('div', { className: 'min-w-0' },
+      h('p', { className: 'mt-3 text-xs font-black ' + look.ink }, t('stem.geology.ui.case_question', 'What is hidden underground?')),
+      h('div', { className: 'mt-1.5 grid gap-1.5 sm:grid-cols-2', role: 'group', 'aria-label': t('stem.geology.ui.case_question', 'What is hidden underground?') }, DETECTIVE_IDS.map(function (id) {
+        var isWrong = wrong.indexOf(id) >= 0, isRight = solved && id === kase.id;
+        return h('button', { key: id, type: 'button', disabled: isWrong || (solved && !isRight) || !drilled.length, 'data-geology-detective-answer': id, 'aria-label': t('stem.geology.ui.case_answer', 'My answer: {label}', { label: FORMATIONS[id].label }) + (isRight ? ' ✓' : (isWrong ? ' ✗' : '')), onClick: function () { guess(id); }, className: look.btn + 'text-left ' + (isRight ? look.on : look.idle) }, (isRight ? '✓ ' : (isWrong ? '✗ ' : '')) + FORMATIONS[id].label);
+      })),
+      h('div', { className: 'mt-2 min-h-5 text-xs leading-relaxed ' + look.ink },
+        solved ? h('div', { 'data-geology-detective-result': 'right' }, h('p', { className: 'font-black ' + look.accent }, h('span', { 'aria-hidden': 'true' }, '⭐'.repeat(stars) + ' '), t('stem.geology.ui.case_stars', 'Case solved: {n} of 3 stars.', { n: stars })), h('p', { className: 'mt-1' }, FORMATIONS[kase.id].evidence + ' ' + FORMATIONS[kase.id].note),
+            h('button', { type: 'button', 'data-geology-detective-next': 'true', onClick: function () { setN(n + 1); setDrilled([]); setWrong([]); setSolved(false); }, className: 'mt-2 ' + look.btn + look.on }, t('stem.geology.ui.case_next', 'Next case')))
+          : (last ? h('p', { 'data-geology-detective-result': 'wrong' }, t('stem.geology.ui.case_wrong', 'Not this one. For “{label}” you would expect: {evidence}', { label: FORMATIONS[last].label, evidence: FORMATIONS[last].evidence }))
+            : (!drilled.length ? h('p', null, t('stem.geology.ui.case_start', 'Drill at least one borehole before you decide.')) : null))),
+      drilled.length ? h('details', { className: 'mt-2 rounded-lg border p-2 ' + look.box }, h('summary', { className: 'cursor-pointer text-xs font-bold ' + look.ink }, t('stem.geology.ui.case_logs', 'Read the borehole logs')),
+        h('ol', { className: 'mt-1.5 space-y-1 text-xs ' + look.ink }, drilled.slice().sort(function (a, b) { return a - b; }).map(function (site) { return h('li', { key: site }, h('strong', null, (site + 1) + ': '), log(site)); }))) : null)));
+  }
+  function sectionRockLayers2(h, paths, uid, marks) {                 // the detective always draws formation rocks, whatever world is open
+    var was = SCENE; SCENE = SCENES.formations; try { return sectionRockLayers(h, paths, uid, null, marks); } finally { SCENE = was; }
+  }
+
+  // ── Rock card: hand lens, clue and postcard of the rock you picked ──
+  function rockShapes(h, list) {
+    return list.map(function (s, i) { return h('path', { key: i, d: s.d, fill: s.fill, opacity: s.o == null ? undefined : s.o, stroke: s.stroke, strokeWidth: s.w, strokeLinecap: s.stroke ? 'round' : undefined, strokeLinejoin: s.stroke ? 'round' : undefined }); });
+  }
+  var rockArt = {};                                            // drawn once per rock
+  function rockLensView(h, key, label, size) {
+    var card = ROCK_CARDS[key], art = rockArt['l' + key] || (rockArt['l' + key] = rockLens(card.lens)), id = 'georock-lens-' + key + '-' + (size || 148);
+    return h('svg', Object.assign({ viewBox: '0 0 128 128', className: 'block h-auto w-full', style: { maxWidth: size || 148, direction: 'ltr' }, 'data-geology-lens': key }, label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' }),
+      h('defs', null, h('clipPath', { id: id }, h('circle', { cx: 50, cy: 50, r: 48 }))),
+      h('path', { d: 'M86 86L118 118', stroke: '#78350f', strokeWidth: 13, strokeLinecap: 'round' }), h('path', { d: 'M88 86L118 116', stroke: '#d97706', strokeWidth: 5, strokeLinecap: 'round' }),
+      h('g', { clipPath: 'url(#' + id + ')' }, rockShapes(h, art)), h('path', { d: 'M14 40Q20 16 44 11', fill: 'none', stroke: '#ffffff', strokeOpacity: 0.55, strokeWidth: 5, strokeLinecap: 'round' }),
+      h('circle', { cx: 50, cy: 50, r: 48, fill: 'none', stroke: '#334155', strokeWidth: 4.5 }));
+  }
+  function rockPostcardView(h, key, place) {
+    var art = rockArt['p' + key] || (rockArt['p' + key] = rockPostcard(key)), id = 'georock-sky-' + key + (place || '');
+    return h('svg', { viewBox: '0 0 240 130', 'aria-hidden': 'true', className: 'block h-auto w-full rounded-lg border-4 border-white shadow', style: { direction: 'ltr' }, 'data-geology-postcard': key },
+      h('defs', null, h('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, stopColor: art.sky[0] }), h('stop', { offset: 1, stopColor: art.sky[1] }))),
+      h('rect', { width: 240, height: 130, fill: 'url(#' + id + ')' }), rockShapes(h, art.items));
+  }
+  function GeologyRockCard(props) {                            // { rock, look, t, React, onClose }
+    var h = props.React.createElement, t = props.t, look = props.look, key = props.rock, card = ROCK_CARDS[key], rock = FORMATION_ROCKS[key];
+    if (!card || !rock) return null;
+    return h('div', { className: 'mt-2 rounded-lg border p-3 ' + look.box, 'data-geology-rock-card': key },
+      h('div', { className: 'grid items-start gap-3', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))' } },
+        h('div', { className: 'flex gap-3' }, h('div', { className: 'w-28 flex-none' }, rockLensView(h, key, null, 128)),
+          h('div', { className: 'min-w-0 text-xs leading-relaxed ' + look.ink }, h('h4', { className: 'text-sm font-black' }, rock.name), h('p', { className: 'font-semibold ' + look.accent }, '🔍 ' + t('stem.geology.ui.lens_size', 'Hand lens: {n} cm of rock', { n: card.cm })), h('p', { className: 'mt-1' }, card.hint))),
+        h('div', { className: 'flex gap-3' }, h('div', { className: 'w-40 max-w-[45%] flex-none' }, rockPostcardView(h, key)),
+          h('div', { className: 'min-w-0 text-xs leading-relaxed ' + look.ink }, h('h5', { className: 'font-black' }, '💌 ' + card.title), h('p', { className: 'mt-1' }, card.body), h('p', { className: 'mt-1 ' + look.muted }, t('stem.geology.ui.card_today', 'A place like this today: {place}', { place: card.position }))))));
+  }
+
+  // ── Name that rock ──
+  function rockRound(n) {                                      // four rocks to choose from: every rock comes up once in twenty rounds. PURE.
+    var ids = ROCK_CARD_IDS, count = ids.length, at = (n * 7 + 3) % count, options = [ids[at]], k = 0;
+    while (options.length < 4) { var o = ids[Math.floor(digNoise(n, k++, 91) * count) % count]; if (options.indexOf(o) < 0) options.push(o); }
+    var spot = Math.floor(digNoise(n, 77, 5) * 4) % 4, answer = options[0]; options[0] = options[spot]; options[spot] = answer;
+    return { rock: answer, options: options };
+  }
+  function GeologyRockLab(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), saved = props.saved || {}, known = saved.known || {};
+    var s1 = R.useState(Math.max(0, Math.floor(Number(saved.n) || 0))), n = s1[0], setN = s1[1];
+    var s2 = R.useState([]), wrong = s2[0], setWrong = s2[1], s3 = R.useState(false), solved = s3[0], setSolved = s3[1];
+    var round = R.useMemo(function () { return rockRound(n); }, [n]), key = round.rock, card = ROCK_CARDS[key], total = ROCK_CARD_IDS.length, found = ROCK_CARD_IDS.filter(function (k) { return known[k]; }).length;
+    function answer(k) {
+      if (solved || wrong.indexOf(k) >= 0) return;
+      if (k !== key) { setWrong(wrong.concat([k])); props.announce(t('stem.geology.ui.rocklab_wrong', 'Not this time. {rock} looks different: {hint}', { rock: FORMATION_ROCKS[k].name, hint: ROCK_CARDS[k].hint })); return; }
+      var next = Object.assign({}, known); next[key] = Math.max(Number(next[key]) || 0, Math.max(1, 3 - wrong.length)); setSolved(true); props.onSave({ n: n + 1, known: next });
+      props.announce(t('stem.geology.ui.rocklab_right', 'Yes, that is right: {rock}.', { rock: FORMATION_ROCKS[key].name }));
+    }
+    var last = wrong[wrong.length - 1];
+    return h('div', { 'data-geology-rock-lab': n },
+      h('p', { className: 'text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.rocklab_intro', 'Look through the hand lens. Size, shape and order of the grains tell you how the rock formed. Which rock is it? Rocks you know: {n} of {total}.', { n: found, total: total })),
+      h('div', { className: 'mt-3 grid items-start gap-4 sm:grid-cols-2' },
+        h('div', { className: 'flex flex-col items-center gap-2' }, rockLensView(h, key, t('stem.geology.ui.lens_size', 'Hand lens: {n} cm of rock', { n: card.cm }) + '. ' + card.hint, 260),
+          h('p', { className: 'text-xs font-semibold ' + look.muted, 'aria-hidden': 'true' }, t('stem.geology.ui.lens_size', 'Hand lens: {n} cm of rock', { n: card.cm }))),
+        h('div', null,
+          h('div', { className: 'grid grid-cols-2 gap-2', role: 'group', 'aria-label': t('stem.geology.ui.rocklab_question', 'Which rock is it?') }, round.options.map(function (k) {
+            var no = wrong.indexOf(k) >= 0, yes = solved && k === key;
+            return h('button', { key: k, type: 'button', disabled: no || (solved && !yes), 'data-geology-rock-option': k, onClick: function () { answer(k); }, style: yes || no ? { borderColor: yes ? '#10b981' : '#f43f5e' } : null, className: 'min-h-11 rounded-lg border-2 px-3 py-2 text-left text-xs font-bold focus-visible:ring-2 disabled:opacity-50 ' + look.idle }, (yes ? '✓ ' : (no ? '✗ ' : '')) + FORMATION_ROCKS[k].name);
+          })),
+          h('div', { className: 'mt-3 min-h-5 text-xs leading-relaxed ' + look.ink }, solved
+            ? h('div', { className: 'space-y-2', 'data-geology-rock-result': 'right' }, h('p', { className: 'font-black ' + look.accent }, starRow(h, t, Math.max(1, 3 - wrong.length))), h('p', null, h('strong', null, t('stem.geology.ui.rocklab_right', 'Yes, that is right: {rock}.', { rock: FORMATION_ROCKS[key].name })), ' ', card.hint),
+              h('div', { style: { maxWidth: 300 } }, rockPostcardView(h, key, '-lab')), h('p', null, h('strong', null, card.title + '. '), card.body + ' ' + t('stem.geology.ui.card_today', 'A place like this today: {place}', { place: card.position })),
+              h('button', { type: 'button', 'data-geology-rock-next': 'true', onClick: function () { setN(n + 1); setWrong([]); setSolved(false); }, className: look.btn + look.on }, t('stem.geology.ui.rocklab_next', 'Next rock')))
+            : (last ? h('p', { 'data-geology-rock-result': 'wrong' }, t('stem.geology.ui.rocklab_wrong', 'Not this time. {rock} looks different: {hint}', { rock: FORMATION_ROCKS[last].name, hint: ROCK_CARDS[last].hint })) : null)))));
+  }
+  // ── Small sections of any block: thumbnails, puzzles, jobs ──
+  var miniCache = { keys: [], map: {} };
+  function miniDrawing(f, q, az) {                             // west to east through the middle (az 0: south to north), 24 px per 100 m
+    var key = formationKeyFor(f) + '|' + q + (az === 0 ? 's' : '') + '|' + (geoI18nProbe || ''), hit = miniCache.map[key]; if (hit) return hit;
+    var made = withFormation(f, function () {
+      var model = sectionModel(sectionLine(az === 0 ? 0 : 90, 0), { cols: 112, top: 0, q: q });
+      return { bands: sectionBands(model, 24, 24), marks: sectionModelMarks(model, 24, 24), lines: model.contacts.map(function (c) { return 'M' + c.pts.map(function (p) { return (p[0] * 24).toFixed(1) + ' ' + (p[1] * 24).toFixed(1); }).join('L'); }).join(''), keys: FORMATION_ROCK_ORDER.filter(function (k) { return model.areas[k] > 0.05; }), uid: 'geomini' + (miniCache.made = (miniCache.made || 0) + 1) + '-' };
+    });
+    if (miniCache.keys.length > 40) delete miniCache.map[miniCache.keys.shift()];
+    miniCache.keys.push(key); return (miniCache.map[key] = made);
+  }
+  function miniSection(h, props, f, o) {                       // o: { label, q, az, over, id }
+    var d = miniDrawing(f, o.q == null ? 1 : o.q, o.az), sky = props.isContrast ? '#000000' : (props.isDark ? '#0b1726' : '#dbeafe'), edge = props.isContrast ? '#ffffff' : '#1e293b';
+    function miniTile(k) {                                     // granite, magma, salt and crushed rock have no layers: a plain repeated symbol
+      var R = FORMATION_ROCKS[k], P = R && !BED_MARKS[k] ? SECTION_PATTERNS[sectionPatternFor(k, R.type)] : null;
+      return P ? h('pattern', { key: k, id: d.uid + k, width: P[0], height: P[1], patternUnits: 'userSpaceOnUse' }, h('path', { d: P[2], fill: 'none', stroke: sectionInkIsDark(R.color) ? '#0f172a' : '#ffffff', strokeOpacity: 0.32, strokeWidth: P[3], strokeLinecap: 'round' })) : null;
+    }
+    return h('svg', Object.assign({ viewBox: '0 0 336 288', className: 'block w-full rounded', style: { background: sky, direction: 'ltr' } }, o.label ? { role: 'img', 'aria-label': o.label } : { 'aria-hidden': 'true' }, o.attrs || {}),
+      Object.keys(d.bands).map(function (k) { var c = FORMATION_ROCKS[k] && hex(FORMATION_ROCKS[k].color); return c ? h('path', { key: k, d: d.bands[k], fill: c, stroke: c, strokeWidth: 0.8 }) : null; }),
+      h('defs', { key: 'defs' }, Object.keys(d.bands).map(miniTile)), Object.keys(d.bands).map(function (k) { return miniTile(k) ? h('path', { key: k + 't', d: d.bands[k], fill: 'url(#' + d.uid + k + ')' }) : null; }),
+      Object.keys(d.marks).map(function (k) { return h('path', { key: k + 'm', d: d.marks[k], fill: 'none', stroke: sectionInkIsDark(FORMATION_ROCKS[k].color) ? '#0f172a' : '#ffffff', strokeOpacity: 0.5, strokeWidth: BED_MARKS[k].kind === 'dots' ? 1.7 : 0.9, strokeLinecap: 'round' }); }),
+      h('path', { key: 'lines', d: d.lines, fill: 'none', stroke: edge, strokeOpacity: 0.7, strokeWidth: 1.2 }), o.over || null);
+  }
+  function rockList(f) { return miniDrawing(f, 1).keys.map(function (k) { return FORMATION_ROCKS[k].name; }).join(geologyComma()); }
+  function rockKey(h, look, f) {                               // colour key under a small section
+    return h('ul', { className: 'mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs ' + look.ink }, miniDrawing(f, 1).keys.map(function (k) { return h('li', { key: k, className: 'flex items-center gap-1.5' }, h('span', { 'aria-hidden': 'true', className: 'inline-block h-3 w-4 rounded-sm border border-slate-500', style: { background: hex(FORMATION_ROCKS[k].color) } }), FORMATION_ROCKS[k].name); }));
+  }
+  function starRow(h, t, n) { return h('span', null, h('span', { 'aria-hidden': 'true' }, '⭐'.repeat(n) + '☆'.repeat(3 - n) + ' '), t('stem.geology.ui.stars_of_three', '{n} of 3 stars', { n: n })); }
+  function fillNames(text, names) { return String(text).replace(/\{(\w+)\}/g, function (all, k) { return names[k] == null ? all : names[k]; }); }
+
+  // ── Make your own geology ──
+  function GeologyEventLab(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), events = props.events, n = events.length;
+    var s1 = R.useState(n - 1), pick = Math.min(s1[0], n - 1), setPick = s1[1];
+    var s2 = R.useState(null), puzzle = s2[0], setPuzzle = s2[1];
+    var s3 = R.useState({ hint: false, helped: false }), aid = s3[0], setAid = s3[1];
+    var s4 = R.useState(null), spot = s4[0], setSpot = s4[1], place = spot ? REAL_PLACES.filter(function (r) { return r.id === spot; })[0] : null, untouched = place && eventsKey(events) === eventsKey(normalizeEvents(place.p));
+    var pastRef = R.useRef([]), wonRef = R.useRef(''), rollRef = R.useRef(Math.floor(Number(props.roll) || 0));
+    var small = look.btn + look.idle, cur = pick >= 0 ? events[pick] : null, T = cur ? EVENT_TYPES[cur.e] : null, goal = puzzle ? RECIPES.filter(function (r) { return r.id === puzzle; })[0] : null, solved = props.solved || {};
+    var match = R.useMemo(function () { return goal ? (n ? eventMatch(normalizeEvents(events), normalizeEvents(goal.p)) : 0) : 0; }, [eventsKey(events), puzzle]), won = !!goal && match >= 92 && eventSolved(normalizeEvents(events), normalizeEvents(goal.p));
+    R.useEffect(function () {
+      if (!won || wonRef.current === puzzle) return; wonRef.current = puzzle;
+      if (!solved[puzzle] || !aid.helped) props.onSolved(puzzle, aid.helped ? 1 : 2);
+      props.announce(t('stem.geology.ui.recipe_solved', 'You rebuilt it! {title} is solved.', { title: goal.title }));
+    }, [won, puzzle]);
+    function change(next, select, play) {                      // play: watch the new event happen
+      pastRef.current = pastRef.current.concat([events]).slice(-30); next = normalizeEvents(next);
+      setPick(select == null ? next.length - 1 : select); props.onChange(next, play ? (next.length - 1) / next.length : null);
+    }
+    function add(raw) {
+      if (n >= EVENT_MAX) return;
+      var v = normalizeEvent(raw); change(events.concat([v]), n, true);
+      props.announce(t('stem.geology.ui.event_added', 'Event {n}: {event}. {body}', { n: n + 1, event: eventTitle(v), body: v.e === 'layer' ? EVENT_PLACES[v.r].label : EVENT_TYPES[v.e].body }));
+    }
+    function setValue(id, value) { var next = events.slice(); next[pick] = Object.assign({}, cur); next[pick][id] = value; next = normalizeEvents(next); props.onChange(next, null); }
+    function move(by) { var next = events.slice(), to = pick + by; next.splice(to, 0, next.splice(pick, 1)[0]); change(next, to); }
+    function openPuzzle(id) { setPuzzle(id); setAid({ hint: false, helped: false }); wonRef.current = ''; if (id) change([], -1); }
+    function openPlace(id) { setSpot(id); var r = REAL_PLACES.filter(function (x) { return x.id === id; })[0]; if (r) { change(r.p); props.onChange(normalizeEvents(r.p), 0); props.announce(r.title + ', ' + r.position + '. ' + r.body); } }
+    function age(at) { return t('stem.geology.ui.place_age', 'about {n} million years ago', { n: formatMeasurementNumber(at, 0) }); }
+    function nextStep() {                                      // puts the first wrong or missing event right
+      var want = normalizeEvents(goal.p), i = 0; while (i < want.length && i < n && eventsKey([events[i]]) === eventsKey([want[i]])) i++;
+      setAid({ hint: aid.hint, helped: true }); change(want.slice(0, Math.min(want.length, i + 1)), Math.min(want.length, i + 1) - 1, true);
+    }
+    var letters = props.compass, dirName = function (d) { return cur.e === 'fold' ? compassLetter(letters, d + 180) + '–' + compassLetter(letters, d) : compassLetter(letters, d); };
+    return h('section', { className: 'rounded-xl border p-3 ' + look.card, 'aria-labelledby': 'geology-lab-title', 'data-geology-event-lab': 'true' },
+      h('h3', { id: 'geology-lab-title', className: 'text-sm font-black ' + look.ink }, '🛠️ ' + t('stem.geology.ui.lab_title', 'Make your own geology')),
+      h('p', { className: 'mt-0.5 text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.lab_intro', 'Add events in the order they happen. Each one changes all the rock that is already there. The order decides everything!')),
+      h('div', { className: 'mt-2 flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.lab_mode', 'Build freely, solve a puzzle or visit a real place') },
+        h('button', { type: 'button', 'aria-pressed': goal || place ? 'false' : 'true', 'data-geology-lab-free': 'true', onClick: function () { openPuzzle(null); setSpot(null); }, className: look.btn + (goal || place ? look.idle : look.on) }, t('stem.geology.ui.lab_free', 'Build freely')),
+        h('button', { type: 'button', 'aria-pressed': goal ? 'true' : 'false', 'data-geology-lab-puzzles': 'true', onClick: function () { setSpot(null); if (!goal) openPuzzle((RECIPES.filter(function (r) { return !solved[r.id]; })[0] || RECIPES[0]).id); }, className: look.btn + (goal ? look.on : look.idle) }, '🎯 ' + t('stem.geology.ui.lab_puzzles', 'Rebuild a block')),
+        h('button', { type: 'button', 'aria-pressed': place ? 'true' : 'false', 'data-geology-lab-places': 'true', onClick: function () { if (!place) { openPuzzle(null); openPlace(REAL_PLACES[0].id); } }, className: look.btn + (place ? look.on : look.idle) }, '🌍 ' + t('stem.geology.ui.lab_places', 'Real places'))),
+      place ? h('div', { className: 'mt-2 rounded-lg border p-2.5 ' + look.box, 'data-geology-place': place.id },
+        h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.place_choose', 'Choose a place') }, REAL_PLACES.map(function (r) { return h('button', { key: r.id, type: 'button', 'aria-pressed': r.id === spot ? 'true' : 'false', 'data-geology-place-pick': r.id, onClick: function () { openPlace(r.id); }, className: 'min-h-11 rounded-lg border px-2 py-1 text-left text-xs font-bold focus-visible:ring-2 ' + (r.id === spot ? look.on : look.idle) }, h('span', { 'aria-hidden': 'true' }, r.icon + ' '), r.title); })),
+        h('h4', { className: 'mt-2 text-xs font-black ' + look.ink }, place.icon + ' ' + place.title + ' · ' + place.position),
+        h('p', { className: 'mt-1 text-xs leading-relaxed ' + look.ink }, place.body), h('p', { className: 'mt-1 text-xs font-semibold leading-relaxed ' + look.accent }, '🔎 ' + place.cue),
+        h('ol', { className: 'mt-2 space-y-1 text-xs ' + look.ink, 'data-geology-place-ages': place.at.length }, place.p.map(function (v, i) { return h('li', { key: i, className: 'flex flex-wrap items-baseline gap-x-2' }, h('span', { 'aria-hidden': 'true' }, eventIcon(v)), h('strong', null, eventTitle(v)), h('span', null, age(place.at[i])), h('span', { className: 'ms-auto tabular-nums ' + look.muted }, h('span', { 'aria-hidden': 'true' }, '🕛 '), earthClock(place.at[i]))); })),
+        h('p', { className: 'mt-1.5 text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.place_clock', 'The clock squeezes all of Earth’s history, 4,540 million years, into one day. Midnight at the end is today. People like us appear only in the last six seconds.')),
+        h('p', { className: 'mt-1 text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.place_model', 'A simple model of the order of events. Thicknesses and distances are not the real ones.')),
+        untouched ? null : h('button', { type: 'button', 'data-geology-place-reset': 'true', onClick: function () { openPlace(spot); }, className: 'mt-2 ' + small }, t('stem.geology.ui.place_reset', 'Back to the real history'))) : null,
+      goal ? h('div', { className: 'mt-2 rounded-lg border p-2.5 ' + look.box, 'data-geology-recipe': goal.id },
+        h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': t('stem.geology.ui.recipe_choose', 'Choose a puzzle') }, RECIPES.map(function (r, i) {
+          return h('button', { key: r.id, type: 'button', 'aria-pressed': r.id === puzzle ? 'true' : 'false', 'data-geology-recipe-pick': r.id, 'aria-label': (i + 1) + ': ' + r.title + (solved[r.id] ? ' ✓' : ''), onClick: function () { openPuzzle(r.id); }, className: 'min-h-11 min-w-11 rounded-lg border px-2 text-xs font-bold focus-visible:ring-2 ' + (r.id === puzzle ? look.on : look.idle) }, (i + 1) + (solved[r.id] ? (solved[r.id] > 1 ? ' ⭐' : ' ✓') : ''));
+        })),
+        h('div', { className: 'mt-2 grid gap-3 sm:grid-cols-2' },
+          h('div', null, h('h4', { className: 'mb-1 text-xs font-black ' + look.ink }, t('stem.geology.ui.recipe_target', 'Build this: {title}', { title: goal.title })), miniSection(h, props, { id: 'custom', p: normalizeEvents(goal.p) }, { label: t('stem.geology.ui.recipe_picture', 'Target cross-section from west to east. Rocks in it: {rocks}.', { rocks: rockList({ id: 'custom', p: normalizeEvents(goal.p) }) }) })),
+          h('div', null, h('h4', { className: 'mb-1 text-xs font-black ' + look.ink }, t('stem.geology.ui.recipe_yours', 'Your block')), miniSection(h, props, { id: 'custom', p: normalizeEvents(events) }, { label: t('stem.geology.ui.recipe_your_picture', 'Your cross-section. Rocks in it: {rocks}.', { rocks: rockList({ id: 'custom', p: normalizeEvents(events) }) }) }))),
+        rockKey(h, look, { id: 'custom', p: normalizeEvents(goal.p) }),
+        h('div', { className: 'mt-2 flex items-center gap-2 text-xs font-bold ' + look.ink }, h('span', { className: 'whitespace-nowrap', 'data-geology-recipe-match': match }, t('stem.geology.ui.recipe_match', 'Match: {n}%', { n: match })),
+          h('span', { className: 'h-3 flex-1 overflow-hidden rounded-full border border-slate-500', 'aria-hidden': 'true' }, h('span', { className: 'block h-full ' + (won ? 'bg-emerald-500' : 'bg-amber-400'), style: { width: match + '%' } }))),
+        won ? h('p', { className: 'mt-2 text-xs font-black ' + look.accent, 'data-geology-recipe-won': 'true' }, '🎉 ' + t('stem.geology.ui.recipe_solved', 'You rebuilt it! {title} is solved.', { title: goal.title })) : (aid.hint ? h('p', { className: 'mt-2 text-xs ' + look.ink, 'data-geology-recipe-hint': 'true' }, '💡 ' + goal.hint) : null),
+        h('div', { className: 'mt-2 flex flex-wrap gap-1.5' },
+          won ? h('button', { type: 'button', 'data-geology-recipe-next': 'true', onClick: function () { var i = RECIPES.indexOf(goal); openPuzzle(RECIPES[(i + 1) % RECIPES.length].id); }, className: look.btn + look.on }, t('stem.geology.ui.recipe_next', 'Next puzzle')) : null,
+          won || aid.hint ? null : h('button', { type: 'button', onClick: function () { setAid({ hint: true, helped: aid.helped }); }, 'data-geology-recipe-hint-button': 'true', className: small }, '💡 ' + t('stem.geology.ui.recipe_hint', 'Hint')),
+          won ? null : h('button', { type: 'button', onClick: nextStep, 'data-geology-recipe-step': 'true', className: small }, t('stem.geology.ui.recipe_step', 'Show me the next step')))) : null,
+      h('h4', { className: 'mt-3 text-xs font-black ' + look.ink }, t('stem.geology.ui.lab_timeline', 'What happened, from oldest to youngest')),
+      n ? h('ol', { className: 'mt-1.5 flex flex-wrap gap-1.5', 'data-geology-timeline': n }, events.map(function (v, i) {
+        return h('li', { key: i, className: 'flex' }, h('button', { type: 'button', 'aria-pressed': i === pick ? 'true' : 'false', 'data-geology-event': v.e, onClick: function () { setPick(i); }, className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-2 py-1 text-left text-xs font-bold focus-visible:ring-2 ' + (i === pick ? look.on : look.idle) },
+          h('span', { className: 'tabular-nums' }, (i + 1) + '.'), v.e === 'layer' ? h('span', { 'aria-hidden': 'true', className: 'inline-block h-4 w-4 flex-none rounded-sm border border-slate-500', style: { background: hex(FORMATION_ROCKS[v.r].color) } }) : h('span', { 'aria-hidden': 'true' }, EVENT_TYPES[v.e].icon), h('span', null, eventTitle(v))));
+      })) : h('p', { className: 'mt-1.5 rounded-lg border border-dashed p-3 text-xs ' + look.box + ' ' + look.muted }, t('stem.geology.ui.lab_empty', 'Nothing has happened yet. Old granite lies bare under the sky. Start with a layer.')),
+      cur ? h('div', { className: 'mt-2 space-y-2 rounded-lg border p-2.5 ' + look.box, 'data-geology-event-editor': cur.e },
+        h('p', { className: 'text-xs leading-relaxed ' + look.ink }, h('strong', null, eventIcon(cur) + ' ' + eventTitle(cur) + ': '), cur.e === 'layer' ? FORMATION_ROCKS[cur.r].formation : T.body),
+        T.params.map(function (q) { return geologySlider(h, look, { id: 'event-' + q.id, label: q.label, min: q.min, max: q.max, step: q.step, value: cur[q.id], text: formationParamText(q, cur[q.id], t), onChange: function (value) { setValue(q.id, value); } }); }),
+        T.dirs ? h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': T.turn.label }, h('span', { className: 'text-xs font-bold ' + look.ink }, T.turn.label), T.dirs.map(function (dir) { return h('button', { key: dir, type: 'button', 'aria-pressed': cur.d === dir ? 'true' : 'false', 'data-geology-event-dir': dir, onClick: function () { setValue('d', dir); }, className: look.btn + (cur.d === dir ? look.on : look.idle) }, dirName(dir)); })) : null,
+        h('div', { className: 'flex flex-wrap gap-1.5' },
+          h('button', { type: 'button', disabled: pick === 0, 'data-geology-event-earlier': 'true', onClick: function () { move(-1); }, className: small }, t('stem.geology.ui.event_earlier', 'Earlier')),
+          h('button', { type: 'button', disabled: pick === n - 1, 'data-geology-event-later': 'true', onClick: function () { move(1); }, className: small }, t('stem.geology.ui.event_later', 'Later')),
+          h('button', { type: 'button', 'data-geology-event-remove': 'true', onClick: function () { change(events.filter(function (_, i) { return i !== pick; }), Math.max(0, pick - 1)); }, className: small }, '🗑️ ' + t('stem.geology.ui.event_remove', 'Remove')))) : null,
+      h('div', { className: 'mt-3 space-y-2' }, EVENT_GROUPS.map(function (g) {
+        var types = Object.keys(EVENT_TYPES).filter(function (e) { return EVENT_TYPES[e].group === g.id; }), chips = g.id === 'settle' ? Object.keys(EVENT_PLACES).map(function (r) { return { key: r, raw: { e: 'layer', r: r }, icon: EVENT_PLACES[r].icon, label: EVENT_PLACES[r].label, sub: FORMATION_ROCKS[r].name }; }) : types.map(function (e) { return { key: e, raw: { e: e }, icon: EVENT_TYPES[e].icon, label: EVENT_TYPES[e].label }; });
+        return h('div', { key: g.id, role: 'group', 'aria-label': g.label }, h('div', { className: 'mb-1 text-xs font-bold ' + look.muted }, g.label), h('div', { className: 'flex flex-wrap gap-1.5' }, chips.map(function (c) {
+          return h('button', { key: c.key, type: 'button', disabled: n >= EVENT_MAX, 'data-geology-add-event': c.key, onClick: function () { add(c.raw); }, className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-2 py-1 text-left text-xs font-bold focus-visible:ring-2 disabled:opacity-50 ' + look.idle }, h('span', { 'aria-hidden': 'true' }, c.icon), h('span', null, c.label, c.sub ? h('span', { className: 'block font-semibold ' + look.muted }, c.sub) : null));
+        })));
+      })),
+      n >= EVENT_MAX ? h('p', { className: 'mt-2 text-xs font-semibold ' + look.accent }, t('stem.geology.ui.lab_full', 'That is a full history: {n} events. Remove one to add another.', { n: EVENT_MAX })) : null,
+      h('div', { className: 'mt-3 flex flex-wrap gap-1.5' },
+        h('button', { type: 'button', disabled: !pastRef.current.length, 'data-geology-lab-undo': 'true', onClick: function () { var was = pastRef.current.pop(); if (was) { setPick(was.length - 1); props.onChange(was, null); } }, className: small }, '↩ ' + t('stem.geology.ui.lab_undo', 'Undo')),
+        h('button', { type: 'button', disabled: !n, 'data-geology-lab-clear': 'true', onClick: function () { change([], -1); }, className: small }, t('stem.geology.ui.lab_clear', 'Start over')),
+        goal || place ? null : h('button', { type: 'button', 'data-geology-lab-random': 'true', onClick: function () { rollRef.current = (rollRef.current * 7 + 11) % 997; change(unravelCase(rollRef.current + 1).p); }, className: small }, '🎲 ' + t('stem.geology.ui.lab_random', 'Surprise me')),
+        n ? h('button', { type: 'button', 'data-geology-lab-play': 'true', onClick: function () { props.onChange(events, 0); }, className: look.btn + look.on }, '▶ ' + t('stem.geology.ui.lab_play', 'Watch the whole history')) : null),
+      n ? h('details', { className: 'mt-3 rounded-lg border p-2.5 ' + look.box }, h('summary', { className: 'cursor-pointer text-xs font-bold ' + look.ink }, '📖 ' + t('stem.geology.ui.lab_story', 'Read the story of this block')),
+        h('ol', { style: { paddingInlineStart: '1.5rem' }, className: 'mt-2 list-decimal space-y-2 text-xs leading-relaxed ' + look.ink, 'data-geology-lab-story': 'true' }, events.map(function (v, i) {
+          return h('li', { key: i }, h('strong', null, eventTitle(v) + '. '), v.e === 'layer' ? FORMATION_ROCKS[v.r].formation : EVENT_TYPES[v.e].body, ' ', h('em', { className: look.muted }, v.r === 'basaltLava' ? EVENT_PLACES.basaltLava.duration : EVENT_TYPES[v.e].duration), i || v.e !== 'layer' ? h('span', { className: 'block ' + look.accent }, '🔎 ' + EVENT_TYPES[v.e].hint) : null);
+        }))) : null);
+  }
+
+  // ── Unravel the history ──
+  function GeologyUnravel(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), saved = props.saved || {};
+    var s1 = R.useState(Math.max(1, Math.floor(Number(saved.n) || 1))), n = s1[0], setN = s1[1];
+    var s2 = R.useState([]), placed = s2[0], setPlaced = s2[1];
+    var s3 = R.useState(0), misses = s3[0], setMisses = s3[1];
+    var s4 = R.useState(null), why = s4[0], setWhy = s4[1];
+    var s5 = R.useState(1), q = s5[0], setQ = s5[1];
+    var kase = R.useMemo(function () { return unravelCase(n); }, [n]), p = kase.p, done = placed.length === p.length, f = { id: 'custom', p: p };
+    R.useEffect(function () {
+      if (!done || q >= 1) return undefined;
+      var still = false; try { still = !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+      var timer = setTimeout(function () { setQ(Math.min(1, Math.round((q + (still ? 1 : 0.1) / p.length) * 1000) / 1000)); }, still ? 1500 : 110);
+      return function () { clearTimeout(timer); };
+    }, [q, done]);
+    function reason(a, b) { var rule = EVENT_WHY[unravelWhy(p[a], p[b])]; return rule.title + ': ' + fillNames(rule.body, { old: eventTitle(p[a]), young: eventTitle(p[b]) }); }
+    function choose(i) {
+      if (done || placed.indexOf(i) >= 0) return; var next = placed.length;
+      if (i !== next) { setMisses(misses + 1); setWhy({ wrong: i, text: reason(next, i) }); props.announce(t('stem.geology.ui.unravel_not_yet', 'Not yet. {event} is not the oldest one left.', { event: eventTitle(p[i]) }) + ' ' + reason(next, i)); return; }
+      setPlaced(placed.concat([i])); setWhy(null);
+      if (next + 1 === p.length) { var stars = unravelStars(misses); props.onSave({ n: n + 1, solved: (Number(saved.solved) || 0) + 1, stars: (Number(saved.stars) || 0) + stars }); props.announce(t('stem.geology.ui.unravel_done', 'You put the whole history in order!')); }
+      else props.announce(t('stem.geology.ui.unravel_right', 'Right. {event} is number {n}.', { event: eventTitle(p[i]), n: next + 1 }));
+    }
+    var stage = q < 1 ? formationStageAt(f, q) : -1;
+    return h('div', { 'data-geology-unravel': n },
+      h('p', { className: 'text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.unravel_intro', 'Nobody saw this happen, but the rock remembers. Choose the oldest event first, then the next one, up to the youngest.')),
+      h('div', { className: 'mt-2 grid gap-3 md:grid-cols-2' },
+        h('div', null, miniSection(h, props, f, { q: q, label: t('stem.geology.ui.unravel_picture', 'Case {n}: a cross-section from west to east with {rocks}. The events in it: {events}.', { n: n, rocks: rockList(f), events: kase.shown.map(function (i) { return eventTitle(p[i]); }).join(geologyComma()) }) }), rockKey(h, look, f),
+          stage >= 0 ? h('p', { className: 'mt-1 text-xs font-bold ' + look.accent }, (stage + 1) + '. ' + eventTitle(p[stage])) : null),
+        h('div', { className: 'space-y-2' },
+          h('div', { className: 'text-xs font-black ' + look.ink }, done ? t('stem.geology.ui.unravel_story', 'The history of this block') : t('stem.geology.ui.unravel_question', 'Which event is number {n}, the oldest one left?', { n: placed.length + 1 })),
+          done ? null : h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.unravel_events', 'Events to put in order') }, kase.shown.filter(function (i) { return placed.indexOf(i) < 0; }).map(function (i) {
+            return h('button', { key: i, type: 'button', 'data-geology-unravel-event': i, onClick: function () { choose(i); }, className: 'flex min-h-11 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-left text-xs font-bold focus-visible:ring-2 ' + look.idle }, p[i].e === 'layer' ? h('span', { 'aria-hidden': 'true', className: 'inline-block h-4 w-4 flex-none rounded-sm border border-slate-500', style: { background: hex(FORMATION_ROCKS[p[i].r].color) } }) : h('span', { 'aria-hidden': 'true' }, EVENT_TYPES[p[i].e].icon), eventTitle(p[i]));
+          })),
+          why ? h('p', { className: 'rounded-lg border p-2 text-xs leading-relaxed ' + look.box + ' ' + look.ink, 'data-geology-unravel-why': 'true' }, h('strong', null, t('stem.geology.ui.unravel_not_yet', 'Not yet. {event} is not the oldest one left.', { event: eventTitle(p[why.wrong]) }) + ' '), why.text) : null,
+          h('ol', { style: { paddingInlineStart: '1.5rem' }, className: 'list-decimal space-y-1 text-xs leading-relaxed ' + look.ink, 'data-geology-unravel-order': placed.length }, placed.map(function (i) { return h('li', { key: i }, h('strong', null, eventTitle(p[i])), i ? h('span', { className: look.muted }, ' · ' + reason(i - 1, i)) : null); })),
+          done ? h('div', { className: 'space-y-2', 'data-geology-unravel-done': 'true' }, h('p', { className: 'text-xs font-black ' + look.accent }, starRow(h, t, unravelStars(misses))),
+            h('div', { className: 'flex flex-wrap gap-1.5' }, h('button', { type: 'button', 'data-geology-unravel-play': 'true', onClick: function () { setQ(0); }, className: look.btn + look.idle }, '▶ ' + t('stem.geology.ui.unravel_play', 'Watch it happen')),
+              h('button', { type: 'button', 'data-geology-unravel-next': 'true', onClick: function () { setN(n + 1); setPlaced([]); setMisses(0); setWhy(null); setQ(1); }, className: look.btn + look.on }, t('stem.geology.ui.unravel_next', 'Next block')))) : null)));
+  }
+
+  // ── Which section belongs to this map? ──
+  function GeologyMapMatch(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), saved = props.saved || {};
+    var s1 = R.useState(Math.max(1, Math.floor(Number(saved.n) || 1))), n = s1[0], setN = s1[1];
+    var s2 = R.useState([]), wrong = s2[0], setWrong = s2[1];
+    var s3 = R.useState(false), solved = s3[0], setSolved = s3[1];
+    var s4 = R.useState('map'), byEcho = s4[0] === 'echo', setClue = s4[1];
+    var kase = R.useMemo(function () { return mapMatchCase(byEcho ? n + 400 : n); }, [n, byEcho]), f = kase.options[kase.answer];
+    var sound = R.useMemo(function () { return byEcho ? withFormation(f, function () { return echoPicture(sectionModel(sectionLine(90, 0), { cols: 180, top: 0 }), 24, 24, 60); }) : null; }, [n, byEcho]);
+    var depths = function (form, i) { var e = edgeDepths(form).map(function (list) { return list.map(function (m) { return t('stem.geology.ui.metres', '{n} m', { n: formatMeasurementNumber(m, 0) }); }).join(geologyComma()) || '–'; }); return { n: i + 1, a: e[0], b: e[1], c: e[2] }; };
+    var wrongText = function () { return byEcho ? t('stem.geology.ui.match_echo_wrong', 'The bands do not fit this section. Follow one strong band from west to east. Where does it rise, sink or break off?') : t('stem.geology.ui.match_wrong', 'The top edge of this section does not fit the map. Walk along the line from A to A′ and compare rock by rock.'); };
+    var rightText = function () { return byEcho ? t('stem.geology.ui.match_echo_right', 'Correct! The dark bands follow the edges between the rocks.') : t('stem.geology.ui.match_right', 'Correct! The rocks along the line are the top edge of the section.'); };
+    function clue(id) { if (id === s4[0]) return; setClue(id); setWrong([]); setSolved(false); }
+    var map = R.useMemo(function () { return withFormation(f, function () { return sectionMapPaths(sectionMap(56), 288); }); }, [n, byEcho]);
+    var walk = R.useMemo(function () { var out = []; surfaceWalk(f).forEach(function (k) { if (out[out.length - 1] !== k) out.push(k); }); return out; }, [n, byEcho]);
+    var names = function (list) { return list.map(function (k) { return FORMATION_ROCKS[k] ? FORMATION_ROCKS[k].name : k; }).join(geologyComma()); }, stars = Math.max(1, 3 - wrong.length);
+    function answer(i) {
+      if (solved || wrong.indexOf(i) >= 0) return;
+      if (i !== kase.answer) { setWrong(wrong.concat([i])); props.announce(wrongText()); return; }
+      setSolved(true); props.onSave({ n: n + 1, solved: (Number(saved.solved) || 0) + 1 }); props.announce(rightText());
+    }
+    return h('div', { 'data-geology-map-match': n },
+      h('div', { className: 'mb-2 flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.match_clue', 'Choose your clue') }, [['map', '🗺️ ' + t('stem.geology.ui.match_clue_map', 'Map')], ['echo', '👂 ' + t('stem.geology.ui.match_clue_echo', 'Echoes')]].map(function (c) { return h('button', { key: c[0], type: 'button', 'aria-pressed': s4[0] === c[0] ? 'true' : 'false', 'data-geology-match-clue': c[0], onClick: function () { clue(c[0]); }, className: look.btn + (s4[0] === c[0] ? look.on : look.idle) }, c[1]); })),
+      h('p', { className: 'text-xs leading-relaxed ' + look.muted }, byEcho ? t('stem.geology.ui.match_echo_intro', 'Nobody has dug here yet. People sent sound into the ground, and this picture shows its echoes. Dark bands mark places where one rock meets another. Which section fits?') : t('stem.geology.ui.match_intro', 'A map shows the rock at the surface. A section shows what lies below. Which of the sections runs along the line from A to A′?')),
+      h('div', { className: 'mt-2 grid gap-3 md:grid-cols-3' },
+        byEcho ? h('div', null, h('svg', { viewBox: '0 0 336 288', role: 'img', className: 'block w-full rounded border border-slate-500', style: { direction: 'ltr', background: '#f8fafc' }, 'data-geology-match-echo': 'true', 'aria-label': t('stem.geology.ui.match_echo_label', 'Echo picture from west to east. Rocks meet at these depths. West: {a}. Middle: {b}. East: {c}.', depths(f, 0)) }, h('path', { d: sound.line, fill: 'none', stroke: '#475569', strokeWidth: 0.7 }), h('path', { d: sound.fill, fill: '#0f172a' })))
+        : h('div', null, h('svg', { viewBox: '0 0 288 288', role: 'img', className: 'block w-full rounded', style: { direction: 'ltr', maxWidth: 288 }, 'aria-label': t('stem.geology.ui.match_map', 'Geologic map, north at the top. Along the line from A in the west to A′ in the east you cross: {rocks}.', { rocks: names(walk) }) },
+          Object.keys(map).map(function (k) { return FORMATION_ROCKS[k] ? h('path', { key: k, d: map[k], fill: hex(FORMATION_ROCKS[k].color) }) : null; }),
+          h('path', { d: 'M0 144H288', stroke: '#ffffff', strokeWidth: 6 }), h('path', { d: 'M0 144H288', stroke: '#0f172a', strokeWidth: 2.5, strokeDasharray: '8 4' }),
+          [['A', 14], ['A′', 272]].map(function (e) { return h('text', { key: e[0], x: e[1], y: 134, textAnchor: 'middle', fontSize: 17, fontWeight: 900, fill: '#0f172a', stroke: '#ffffff', strokeWidth: 4, paintOrder: 'stroke' }, e[0]); })), rockKey(h, look, f)),
+        h('div', { className: 'grid grid-cols-2 gap-2 md:col-span-2', role: 'group', 'aria-label': t('stem.geology.ui.match_options', 'Cross-sections to choose from') }, kase.options.map(function (o, i) {
+          var no = wrong.indexOf(i) >= 0, yes = solved && i === kase.answer, top = []; surfaceWalk(o).forEach(function (k) { if (top[top.length - 1] !== k) top.push(k); });
+          return h('button', { key: i, type: 'button', disabled: no || (solved && !yes), 'data-geology-match-option': i, 'aria-label': byEcho ? t('stem.geology.ui.match_option_echo', 'Section {n}. Rocks meet at these depths. West: {a}. Middle: {b}. East: {c}.', depths(o, i)) : t('stem.geology.ui.match_option', 'Section {n}. Rocks along its top edge from west to east: {rocks}.', { n: i + 1, rocks: names(top) }), onClick: function () { answer(i); }, className: 'rounded-lg border-2 p-1.5 text-left text-xs font-bold focus-visible:ring-2 disabled:opacity-50 ' + look.idle, style: yes || no ? { borderColor: yes ? '#10b981' : '#f43f5e' } : null }, miniSection(h, props, o, {}), h('span', { className: 'mt-1 block' }, (yes ? '✅ ' : (no ? '❌ ' : '')) + t('stem.geology.ui.match_section', 'Section {n}', { n: i + 1 })));
+        }))),
+      h('div', { className: 'mt-2 min-h-5 text-xs leading-relaxed ' + look.ink }, solved
+        ? h('div', { className: 'space-y-2', 'data-geology-match-result': 'right' }, h('p', { className: 'font-black ' + look.accent }, starRow(h, t, stars)), h('p', null, rightText() + (byEcho ? '' : ' ' + names(walk) + '.')),
+          h('button', { type: 'button', 'data-geology-match-next': 'true', onClick: function () { setN(n + 1); setWrong([]); setSolved(false); }, className: look.btn + look.on }, byEcho ? t('stem.geology.ui.match_next_echo', 'Next echo picture') : t('stem.geology.ui.match_next', 'Next map')))
+        : (wrong.length ? h('p', { 'data-geology-match-result': 'wrong' }, wrongText()) : null)));
+  }
+
+  // ── Geologist at work ──
+  function jobStart(id) { return { x: 7, d: GEOLOGY_JOBS.filter(function (j) { return j.id === id; })[0].from || 4 }; }
+  function GeologyJobs(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), saved = props.saved || {};
+    var s1 = R.useState((GEOLOGY_JOBS.filter(function (j) { return !saved[j.id]; })[0] || GEOLOGY_JOBS[0]).id), id = s1[0], setId = s1[1];
+    var s2 = R.useState(function () { return jobStart(id); }), at = s2[0], setAt = s2[1];
+    var s3 = R.useState(null), result = s3[0], setResult = s3[1];
+    var job = GEOLOGY_JOBS.filter(function (j) { return j.id === id; })[0], needX = job.pick !== 'level', needD = job.pick !== 'x', x = job.at || at.x;
+    var mark = props.isContrast ? '#ffff00' : '#b45309', halo = props.isContrast ? '#000000' : '#ffffff', runs = R.useMemo(function () { return jobColumn(job, x); }, [id, x]), ground = runs[0][0] === 'void' ? runs[0][2] : 0;
+    function change(next) { setAt(Object.assign({}, at, next)); setResult(null); }
+    function decide() {
+      var r = jobResult(job, x, at.d), text = r.stars === 3 ? job.outcome : (r.stars === 2 ? job.help : job.remedy); setResult(r);
+      if (r.stars > (Number(saved[id]) || 0)) { var next = Object.assign({}, saved); next[id] = r.stars; props.onSave(next); }
+      props.announce(text);
+    }
+    var bore = needX && !needD, cover = job.hide && !result, gx = x * 24, gd = at.d * 24, over = [];
+    if (cover) over.push(h('rect', { key: 'c', x: job.hide * 24, y: 0, width: 336 - job.hide * 24, height: 288, fill: props.isDark ? '#334155' : '#cbd5e1' }), h('text', { key: 'q', x: (job.hide * 24 + 336) / 2, y: 60, textAnchor: 'middle', fontSize: 40, fontWeight: 900, fill: props.isDark ? '#f1f5f9' : '#0f172a' }, '?'));
+    if (bore) over.push(h('path', { key: 'bh', d: 'M' + gx + ' ' + ground * 24 + 'V288', stroke: halo, strokeWidth: 6 }), h('path', { key: 'b', d: 'M' + gx + ' ' + ground * 24 + 'V288', stroke: mark, strokeWidth: 3, strokeDasharray: '8 5' }), h('path', { key: 'bt', d: 'M' + (gx - 8) + ' ' + Math.max(0, ground * 24 - 11) + 'h16l-8 11z', fill: mark, stroke: halo }));
+    if (job.pick === 'level' && !job.at) over.push(h('path', { key: 'th', d: 'M0 ' + gd + 'H336', stroke: halo, strokeWidth: 10 }), h('path', { key: 't', d: 'M0 ' + gd + 'H336', stroke: mark, strokeWidth: 6 }));
+    if (job.at || job.pick === 'xy') over.push(job.at ? h('path', { key: 's', d: 'M' + gx + ' 0V' + gd, stroke: mark, strokeWidth: 3, strokeDasharray: '8 5' }) : null, h('circle', { key: 'dh', cx: gx, cy: gd, r: 11, fill: mark, stroke: halo, strokeWidth: 3 }), h('path', { key: 'dx', d: 'M' + (gx - 5) + ' ' + gd + 'h10M' + gx + ' ' + (gd - 5) + 'v10', stroke: halo, strokeWidth: 2.5 }));
+    var logText = bore ? runs.filter(function (r, i) { return !(r[0] === 'void' && i === 0); }).map(function (r) { return (FORMATION_ROCKS[r[0]] ? FORMATION_ROCKS[r[0]].name : t('stem.geology.ui.section_open', 'Open space')) + ' ' + withFormation(job.f, function () { return sectionDistance(r[1] - ground, t) + '–' + sectionDistance(r[2] - ground, t); }); }).join(' · ') : '';
+    var far = function (u) { return withFormation(job.f, function () { return sectionDistance(u, t); }); }, done = GEOLOGY_JOBS.filter(function (j) { return saved[j.id]; }).length;
+    return h('div', { 'data-geology-jobs': id },
+      h('p', { className: 'text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.jobs_intro', 'People trust geologists with real decisions. Read the rock, choose, and see what happens. Jobs done: {n} of {total}.', { n: done, total: GEOLOGY_JOBS.length })),
+      h('div', { className: 'mt-2 flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.jobs_choose', 'Choose a job') }, GEOLOGY_JOBS.map(function (j) {
+        return h('button', { key: j.id, type: 'button', 'aria-pressed': j.id === id ? 'true' : 'false', 'data-geology-job': j.id, onClick: function () { setId(j.id); setResult(null); setAt(jobStart(j.id)); }, className: look.btn + (j.id === id ? look.on : look.idle) }, h('span', { 'aria-hidden': 'true' }, j.icon + ' '), j.title, saved[j.id] ? h('span', { 'aria-hidden': 'true' }, ' ' + '⭐'.repeat(saved[j.id])) : null);
+      })),
+      h('div', { className: 'mt-3 grid gap-3 md:grid-cols-2' },
+        h('div', null, miniSection(h, props, job.f, { over: over, label: t('stem.geology.ui.jobs_picture', 'Cross-section from west to east. Rocks in it: {rocks}.', { rocks: rockList(job.f) }) }), rockKey(h, look, job.f)),
+        h('div', { className: 'space-y-2' },
+          h('h4', { className: 'text-xs font-black ' + look.ink }, job.icon + ' ' + job.title), h('p', { className: 'text-xs leading-relaxed ' + look.ink }, job.brief), h('p', { className: 'text-xs font-semibold ' + look.accent }, '🤔 ' + job.cue),
+          needX ? geologySlider(h, look, { id: 'job-x', ltr: true, label: t('stem.geology.ui.jobs_place', 'Place, from west to east'), min: 0.5, max: 13.5, step: 0.25, value: at.x, text: far(at.x), onChange: function (v) { change({ x: v }); } }) : null,
+          needD ? geologySlider(h, look, { id: 'job-d', label: t('stem.geology.ui.jobs_depth', 'Depth'), min: 1, max: job.max || 11, step: 0.25, value: at.d, text: far(at.d), onChange: function (v) { change({ d: v }); } }) : null,
+          logText ? h('p', { className: 'text-xs leading-relaxed ' + look.muted, 'data-geology-job-log': 'true' }, h('strong', null, t('stem.geology.ui.jobs_below', 'Below this place') + ': '), logText) : null,
+          h('button', { type: 'button', 'data-geology-job-decide': 'true', onClick: decide, className: look.btn + look.on }, t('stem.geology.ui.jobs_decide', 'Decide')),
+          result ? h('div', { className: 'space-y-1.5 rounded-lg border p-2.5 text-xs leading-relaxed ' + look.box + ' ' + look.ink, 'data-geology-job-result': result.stars },
+            h('p', { className: 'font-black ' + look.accent }, starRow(h, t, result.stars)), h('p', null, result.stars === 3 ? job.outcome : (result.stars === 2 ? job.help : job.remedy)),
+            result.share != null ? h('p', null, t('stem.geology.ui.jobs_share', 'Hard rock along the tunnel: {n}%.', { n: Math.round(result.share * 100) })) : null,
+            result.stars === 3 ? h('p', null, h('strong', null, job.why)) : null, result.stars === 3 ? h('p', { className: look.muted }, job.note) : null) : null)));
+  }
+
+  // ── All challenges in one card ──
+  function GeologyChallenges(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), store = props.store;
+    var tabs = [{ id: 'rocks', icon: '🔍', label: t('stem.geology.ui.tab_rocks', 'Name that rock') }, { id: 'detective', icon: '🕵️', label: t('stem.geology.ui.tab_detective', 'Detective') }, { id: 'unravel', icon: '🧩', label: t('stem.geology.ui.tab_unravel', 'Unravel the history') }, { id: 'bones', icon: '🦴', label: t('stem.geology.ui.tab_bones', 'Bone dig') }, { id: 'clock', icon: '⏳', label: t('stem.geology.ui.tab_clock', 'Rock clock') }, { id: 'fossils', icon: '🐚', label: t('stem.geology.ui.tab_fossils', 'Fossil match') }, { id: 'match', icon: '🗺️', label: t('stem.geology.ui.tab_match', 'Map and section') }, { id: 'cut', icon: '✂️', label: t('stem.geology.ui.tab_cut', 'Find the line') }, { id: 'draw', icon: '✏️', label: t('stem.geology.ui.tab_draw', 'Draw the layers') }, { id: 'jobs', icon: '👷', label: t('stem.geology.ui.tab_jobs', 'Geologist at work') }];
+    var s1 = R.useState(tabs.some(function (x) { return x.id === store.tab; }) ? store.tab : 'detective'), tab = s1[0], setTab = s1[1];
+    function solvedIn(id) { var s = store[id] || {}; return id === 'rocks' ? Object.keys(s.known || {}).length : (id === 'jobs' ? Object.keys(s).filter(function (k) { return s[k] > 0; }).length : Number(s.solved) || 0); }
+    function go(id, focus) { setTab(id); props.onTab(id); if (focus) setTimeout(function () { var el = document.getElementById('geology-challenge-tab-' + id); if (el) el.focus(); }, 0); }
+    function key(e, i) { var to = e.key === 'ArrowRight' ? i + 1 : (e.key === 'ArrowLeft' ? i - 1 : (e.key === 'Home' ? 0 : (e.key === 'End' ? tabs.length - 1 : null))); if (to == null) return; e.preventDefault(); go(tabs[(to + tabs.length) % tabs.length].id, true); }
+    var shared = { React: R, t: t, isDark: props.isDark, isContrast: props.isContrast, compass: props.compass, announce: props.announce };
+    var with_ = function (id) { return Object.assign({ key: id, saved: store[id], onSave: function (v) { props.onSave(id, v); } }, shared); };
+    return h('section', { className: 'rounded-xl border p-3 ' + look.card, 'aria-labelledby': 'geology-challenges-title', 'data-geology-challenges': tab },
+      h('h3', { id: 'geology-challenges-title', className: 'text-sm font-black ' + look.ink }, '🏅 ' + t('stem.geology.ui.challenges_title', 'Think like a geologist')),
+      h('div', { className: 'mb-3 mt-2 flex flex-wrap gap-1.5', role: 'tablist', 'aria-label': t('stem.geology.ui.challenges_choose', 'Choose a challenge') }, tabs.map(function (x, i) {
+        return h('button', { key: x.id, id: 'geology-challenge-tab-' + x.id, type: 'button', role: 'tab', 'aria-selected': tab === x.id ? 'true' : 'false', 'aria-controls': 'geology-challenge-panel', tabIndex: tab === x.id ? 0 : -1, 'data-geology-challenge-tab': x.id, onKeyDown: function (e) { key(e, i); }, onClick: function () { go(x.id); }, className: look.btn + (tab === x.id ? look.on : look.idle) }, h('span', { 'aria-hidden': 'true' }, x.icon + ' '), x.label, solvedIn(x.id) ? h('span', { 'aria-hidden': 'true', 'data-geology-tab-solved': solvedIn(x.id), className: 'font-semibold' }, ' ✓' + solvedIn(x.id)) : null, solvedIn(x.id) ? h('span', { className: 'sr-only' }, '. ' + t('stem.geology.ui.case_solved_count', 'Solved: {n}', { n: solvedIn(x.id) })) : null);
+      })),
+      h('div', { id: 'geology-challenge-panel', role: 'tabpanel', 'aria-labelledby': 'geology-challenge-tab-' + tab, tabIndex: 0 },
+        tab === 'rocks' ? h(GeologyRockLab, with_('rocks')) : tab === 'clock' ? h(GeologyClock, with_('clock')) : tab === 'fossils' ? h(GeologyFossils, with_('fossils')) : tab === 'bones' ? h(GeologyBoneDig, with_('bones')) : tab === 'draw' ? h(GeologyDrawLayers, with_('draw')) : tab === 'cut' ? h(GeologyCutFinder, Object.assign({ onShow: props.onShow }, with_('cut'))) : tab === 'unravel' ? h(GeologyUnravel, with_('unravel')) : (tab === 'match' ? h(GeologyMapMatch, with_('match')) : (tab === 'jobs' ? h(GeologyJobs, with_('jobs')) : h(GeologyDetective, Object.assign({ bare: true }, with_('detective')))))));
+  }
+  // ── Paper: worksheets with an answer key, and a block to cut out and fold ──
+  // Everything is a plain string. The STEM Lab print window cleans it again before it is shown.
+  function paperEsc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function paperColor(k) {                                     // lighter than on screen: saves ink, keeps pencil notes readable
+    var c = FORMATION_ROCKS[k] ? FORMATION_ROCKS[k].color : 0xffffff, mix = function (s) { return Math.round(((c >> s) & 255) * 0.62 + 255 * 0.38); };
+    return hex((mix(16) << 16) | (mix(8) << 8) | mix(0));
+  }
+  function paperTile(k, uid) {
+    var P = FORMATION_ROCKS[k] ? SECTION_PATTERNS[sectionPatternFor(k, FORMATION_ROCKS[k].type)] : null;
+    return P ? '<pattern id="' + uid + k + '" width="' + P[0] + '" height="' + P[1] + '" patternUnits="userSpaceOnUse"><path d="' + P[2] + '" fill="none" stroke="#0f172a" stroke-opacity="0.55" stroke-width="' + P[3] + '" stroke-linecap="round"/></pattern>' : '';
+  }
+  // Rock along one line of a block, 24 px per 100 m, as the inside of an <svg>.
+  function paperRock(f, line, uid) {
+    return withFormation(f, function () {
+      var model = sectionModel(line || sectionLine(90, 0), { cols: 112, top: 0 }), bands = sectionBands(model, 24, 24), marks = sectionModelMarks(model, 24, 24), out = '<defs><clipPath id="' + uid + 'in"><path d="M0 0H336V288H0Z"/></clipPath>';
+      Object.keys(bands).forEach(function (k) { if (!BED_MARKS[k]) out += paperTile(k, uid); });
+      out += '</defs><g clip-path="url(#' + uid + 'in)">';
+      Object.keys(bands).forEach(function (k) { if (!FORMATION_ROCKS[k]) return; out += '<path d="' + bands[k] + '" fill="' + paperColor(k) + '" stroke="' + paperColor(k) + '" stroke-width="1.4"/>'; if (!BED_MARKS[k]) out += '<path d="' + bands[k] + '" fill="url(#' + uid + k + ')"/>'; });
+      Object.keys(marks).forEach(function (k) { out += '<path d="' + marks[k] + '" fill="none" stroke="#0f172a" stroke-opacity="0.55" stroke-width="' + (BED_MARKS[k].kind === 'dots' ? 1.7 : 0.9) + '" stroke-linecap="round"/>'; });
+      model.contacts.forEach(function (c) { out += '<path d="M' + c.pts.map(function (p) { return (p[0] * 24).toFixed(1) + ' ' + (p[1] * 24).toFixed(1); }).join('L') + '" fill="none" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round"/>'; });
+      return out + '</g>';
+    });
+  }
+  function paperScale(t) {                                     // depth scale on the left, west and east on top
+    var out = '<path d="M0 0H336V288H0Z" fill="none" stroke="#0f172a" stroke-width="1.6"/>';
+    for (var d = 0; d <= 12; d += 2) out += '<path d="M-6 ' + d * 24 + 'H0" stroke="#0f172a"/><text x="-9" y="' + (d * 24 + 4) + '" text-anchor="end" font-size="11">' + paperEsc(t('stem.geology.ui.metres', '{n} m', { n: formatMeasurementNumber(d * 100, 0) })) + '</text>';
+    return out;
+  }
+  function paperSvg(inside, box, alt, width) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + box + '" role="img" aria-label="' + paperEsc(alt) + '" style="direction:ltr;width:' + (width || '100%') + '">' + inside + '</svg>'; }
+  function paperKey(keys) {                                    // rock key: colour, symbol, name
+    return '<ul class="key">' + keys.map(function (k, i) {
+      var P = 'k' + i + '-';
+      return '<li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 20" aria-hidden="true"><defs>' + paperTile(k, P) + '</defs><path d="M.5 .5H33.5V19.5H.5Z" fill="' + paperColor(k) + '"/><path d="M.5 .5H33.5V19.5H.5Z" fill="url(#' + P + k + ')" stroke="#0f172a"/></svg>' + paperEsc(FORMATION_ROCKS[k].name) + '</li>';
+    }).join('') + '</ul>';
+  }
+  function paperLog(f, X) { return withFormation(f, function () { return sectionColumn(sceneColumnAt(X, 7), 0, WORLD.h).filter(function (r) { return r[2] - r[1] > 0.02; }); }); }
+  function paperOrder(n, seed) {                               // a shuffled 0..n-1 that is never already in order
+    var a = []; for (var i = 0; i < n; i++) a.push(i);
+    for (var j = n - 1; j > 0; j--) { var k = Math.floor(digNoise(seed * 7 + 3, j * 5 + 1, seed + j) * (j + 1)), hold = a[j]; a[j] = a[k]; a[k] = hold; }
+    return n > 1 && a.every(function (v, i) { return v === i; }) ? a.slice(1).concat(a[0]) : a;
+  }
+  var PAPER_CSS = 'h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:14px 0 4px}p,li,td{font-size:12.5px}.sheet{break-after:page;page-break-after:always;padding-top:4px}.sheet:last-child{break-after:auto;page-break-after:auto}.who{display:flex;gap:24px;font-size:12px;margin:2px 0 10px}.who span{flex:1;border-bottom:1px solid #334155;padding-bottom:3px}.key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0;padding:0}.key li{display:flex;align-items:center;gap:6px}.key svg{width:34px;height:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}.line{border-bottom:1px solid #64748b;height:24px}.box{display:inline-block;width:20px;height:18px;border:1.5px solid #0f172a;margin-inline-end:7px;vertical-align:middle}ul.plain{list-style:none;padding:0;margin:4px 0}ul.plain li{margin:5px 0}.two{gap:4px 18px}.two h2{margin:4px 0 3px}.two ul.plain{columns:2;column-gap:10px}.two ul.plain li{margin:0 0 5px;break-inside:avoid;line-height:1.35}.maps{width:76%;display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:4px 12px}.maps p{margin:1px 0;line-height:1.3}.bar button{font:inherit;font-weight:700;padding:9px 14px;margin:0 8px 14px 0;border:1px solid #334155;border-radius:8px;background:#fbbf24;color:#0f172a;cursor:pointer}svg{display:block;max-width:100%}.keep{break-inside:avoid;page-break-inside:avoid}body.hide-key .answers{display:none}';
+  function paperLines(n) { var s = ''; while (n--) s += '<div class="line"></div>'; return s; }
+  function paperHead(t, title, intro) { return '<h1>' + paperEsc(title) + '</h1><div class="who"><span>' + paperEsc(t('stem.geology.ui.paper_name', 'Name')) + ':</span><span>' + paperEsc(t('stem.geology.ui.paper_date', 'Date')) + ':</span></div>' + (intro ? '<p>' + paperEsc(intro) + '</p>' : ''); }
+
+  // The same number always gives the same sheets, so a class can work on one set and a new set is one step away.
+  function geologyWorksheet(f, n, t, letters) {
+    var west = letters ? letters[6] : 'W', east = letters ? letters[2] : 'E';
+    var F = FORMATIONS[f.id], stages = formationStages(f), log = paperLog(f, 4), keys = [], sheets = [], answers = [], names = function (runs) { return runs.filter(function (r) { return FORMATION_ROCKS[r[0]]; }).map(function (r) { return FORMATION_ROCKS[r[0]].name + ' ' + formatMeasurementNumber(Math.round(r[1] * 10) * 10, 0) + '–' + t('stem.geology.ui.metres', '{n} m', { n: formatMeasurementNumber(Math.round(r[2] * 10) * 10, 0) }); }).join(' · '); };
+    var list = function (order, label) { return '<ul class="plain">' + order.map(function (i) { return '<li><span class="box"></span>' + paperEsc(label(i)) + '</li>'; }).join('') + '</ul>'; };
+    var numbers = function (order, label) { return order.map(function (i) { return label(i) + ' = ' + (i + 1); }).join(' · '); };
+    keys = miniDrawing(f, 1).keys;
+    // 1 Read a section
+    var order = paperOrder(stages.length, n), arrow = '<path d="M96 0V288" stroke="#0f172a" stroke-width="2" stroke-dasharray="7 5"/><path d="M88 -12h16l-8 11z" fill="#0f172a"/>', ends = '<text x="0" y="-6" font-size="13" font-weight="700">' + paperEsc(west) + '</text><text x="336" y="-6" text-anchor="end" font-size="13" font-weight="700">' + paperEsc(east) + '</text>', stageName = function (i) { return stages[i].label; };
+    sheets.push(paperHead(t, t('stem.geology.ui.paper_read', '1. Read a cross-section: {label}', { label: F.label }), t('stem.geology.ui.paper_read_intro', 'This is the rock under a straight line from west ({w}) to east ({e}). It is drawn to true scale.', { w: west, e: east }))
+      + paperSvg(paperRock(f, null, 'a') + paperScale(t) + arrow + ends, '-52 -20 392 312', F.label, '78%') + paperKey(keys)
+      + '<h2>' + paperEsc(t('stem.geology.ui.paper_read_q1', 'a) Drill straight down at the arrow. List each rock and its depth from top to bottom.')) + '</h2>' + paperLines(3)
+      + '<h2>' + paperEsc(t('stem.geology.ui.paper_read_q2', 'b) Put the events in order. Write 1 for the oldest.')) + '</h2>' + list(order, stageName)
+      + '<h2>' + paperEsc(t('stem.geology.ui.paper_read_q3', 'c) Which clue in the picture shows what happened here? Explain in one or two sentences.')) + '</h2>' + paperLines(2));
+    answers.push('<h2>1</h2><p>a) ' + paperEsc(names(log)) + '</p><p>b) ' + paperEsc(numbers(order, stageName)) + '</p><p>c) ' + paperEsc(F.own ? (f.p.length ? EVENT_TYPES[f.p[f.p.length - 1].e].hint : stages[0].body): F.evidence) + '</p>');
+    // 2 Join the boreholes
+    var holes = [1, 4, 7, 10, 13], hidden = f.id === 'karst' || f.id === 'canyon' || (F.own && !f.p.length) ? normalizeFormation({ id: 'folds' }) : f, ground = [], rock = paperRock(hidden, null, 'b');
+    for (var i = 0; i <= 56; i++) { var top = paperLog(hidden, Math.min(13.99, Math.max(0.01, i / 4)))[0]; ground.push((i * 6) + ' ' + (top[0] === 'void' ? top[2] * 24 : 0).toFixed(1)); }
+    var clip = holes.map(function (X) { return 'M' + (X * 24 - 8) + ' 0h16V288h-16Z'; }).join('');
+    sheets.push(paperHead(t, t('stem.geology.ui.paper_join', '2. Join the boreholes'), t('stem.geology.ui.paper_join_intro', 'Five boreholes show the rock at five places. Nobody has seen the rock between them. Join the same layers with a pencil, then color them. Look out for layers that stop, jump or are missing.'))
+      + paperSvg('<defs><clipPath id="holes"><path d="' + clip + '"/></clipPath></defs><path d="M' + ground.join('L') + '" fill="none" stroke="#0f172a" stroke-width="2"/><g clip-path="url(#holes)">' + rock + '</g><path d="' + clip + '" fill="none" stroke="#0f172a" stroke-width="1.2"/>' + paperScale(t) + ends, '-52 -20 392 312', t('stem.geology.ui.paper_join_alt', 'Five borehole logs with empty space between them.')) + paperKey(miniDrawing(hidden, 1).keys)
+      + '<h2>' + paperEsc(t('stem.geology.ui.paper_join_q', 'What do you think is hidden here? Where would you drill a sixth borehole, and why?')) + '</h2>' + paperLines(3));
+    answers.push('<div class="keep"><h2>2 · ' + paperEsc(FORMATIONS[hidden.id].label) + '</h2>' + paperSvg(rock + paperScale(t), '-52 -6 392 298', FORMATIONS[hidden.id].label, '52%') + '<p>' + paperEsc(t('stem.geology.ui.paper_join_answer', 'Other drawings can also be right if they fit all five boreholes. That is why geologists keep drilling.')) + '</p></div>');
+    // 3 Unravel four blocks
+    var four = [0, 1, 2, 3].map(function (k) { return unravelCase((n - 1) * 4 + k + 1); });
+    sheets.push(paperHead(t, t('stem.geology.ui.paper_unravel', '3. What happened first?'), t('stem.geology.ui.paper_unravel_intro', 'Number the events of each block. Write 1 for the oldest.'))
+      + '<div class="two">' + four.map(function (c, k) { var g = { id: 'custom', p: c.p }; return '<div class="keep"><h2>' + 'ABCD'[k] + '</h2>' + paperSvg(paperRock(g, null, 'u' + k) + '<path d="M0 0H336V288H0Z" fill="none" stroke="#0f172a" stroke-width="1.6"/>', '-1 -1 338 290', 'ABCD'[k], '84%') + list(c.shown, function (j) { return eventTitle(c.p[j]); }) + '</div>'; }).join('') + '</div>'
+      + paperKey(FORMATION_ROCK_ORDER.filter(function (k) { return four.some(function (c) { return miniDrawing({ id: 'custom', p: c.p }, 1).keys.indexOf(k) >= 0; }); })));
+    answers.push('<h2>3</h2>' + four.map(function (c, k) { return '<p>' + 'ABCD'[k] + ') ' + paperEsc(c.p.map(eventTitle).join(' → ')) + '</p>'; }).join(''));
+    // 4 Map and section
+    var two = [0, 1].map(function (k) { return mapMatchCase((n - 1) * 2 + k + 1); });
+    sheets.push(paperHead(t, t('stem.geology.ui.paper_match', '4. Which section fits the map?'), t('stem.geology.ui.match_intro', 'A map shows the rock at the surface. A section shows what lies below. Which of the sections runs along the line from A to A′?'))
+      + two.map(function (c, k) {
+        var g = c.options[c.answer], map = withFormation(g, function () { return sectionMapPaths(sectionMap(56), 288); });
+        var picture = Object.keys(map).map(function (r) { return FORMATION_ROCKS[r] ? '<path d="' + map[r] + '" fill="' + paperColor(r) + '"/>' : ''; }).join('') + '<path d="M0 144H288" stroke="#0f172a" stroke-width="3" stroke-dasharray="9 5"/><text x="6" y="136" font-size="18" font-weight="700">A</text><text x="282" y="136" text-anchor="end" font-size="18" font-weight="700">A′</text><path d="M0 0H288V288H0Z" fill="none" stroke="#0f172a" stroke-width="2"/>';
+        return '<div class="keep"><h2>' + paperEsc(t('stem.geology.ui.paper_map', 'Map {n}', { n: k + 1 })) + '</h2><div class="maps">' + '<div style="grid-row:span 2">' + paperSvg(picture, '-1 -1 290 290', t('stem.geology.ui.paper_map', 'Map {n}', { n: k + 1 })) + '</div>'
+          + c.options.map(function (o, j) { return '<div>' + paperSvg(paperRock(o, null, 'm' + k + j) + '<path d="M0 0H336V288H0Z" fill="none" stroke="#0f172a" stroke-width="1.6"/>', '-1 -1 338 290', 'ABCD'[j]) + '<p><span class="box"></span>' + (j + 1) + '</p></div>'; }).join('') + '</div></div>';
+      }).join('') + paperKey(FORMATION_ROCK_ORDER.filter(function (k) { return two.some(function (c) { return miniDrawing(c.options[c.answer], 1).keys.indexOf(k) >= 0; }); })));
+    answers.push('<h2>4</h2><p>' + two.map(function (c, k) { return paperEsc(t('stem.geology.ui.paper_map', 'Map {n}', { n: k + 1 }) + ': ' + (c.answer + 1)); }).join(' · ') + '</p>');
+    var body = '<div class="bar no-print"><button type="button" data-allo-print="1">' + paperEsc(t('stem.geology.ui.paper_print', 'Print with answer key')) + '</button><button type="button" data-allo-print-no-key="1">' + paperEsc(t('stem.geology.ui.paper_print_plain', 'Print without answers')) + '</button></div>'
+      + sheets.map(function (s) { return '<section class="sheet">' + s + '</section>'; }).join('') + '<section class="sheet answers"><h1>' + paperEsc(t('stem.geology.ui.paper_answers', 'Answer key, set {n}', { n: n })) + '</h1>' + answers.join('') + '</section>';
+    return { title: t('stem.geology.ui.paper_title', 'Geology worksheets, set {n}', { n: n }), body: body, css: PAPER_CSS };
+  }
+
+  // Map on top, a section on each side: cut out, fold down, glue. 10 px = 100 m.
+  function geologyPaperBlock(f, t, letters) {
+    var F = FORMATIONS[f.id], map = withFormation(f, function () { return sectionMapPaths(sectionMap(112), 140); }), eps = 0.02;
+    // [line, where it goes]: each side is drawn as you see it from outside, then turned so that its surface meets the map
+    var sides = [['s', sectionLine(90, WORLD.d / 2 - eps), 'translate(120 260)'], ['e', sectionLine(0, WORLD.w / 2 - eps), 'translate(260 260) rotate(-90)'], ['n', sectionLine(270, WORLD.d / 2 - eps), 'translate(260 120) rotate(180)'], ['w', sectionLine(180, WORLD.w / 2 - eps), 'translate(120 120) rotate(90)']];
+    var inside = sides.map(function (s) { return '<g transform="' + s[2] + ' scale(0.41667)">' + paperRock(f, s[1], 'p' + s[0]) + '</g>'; }).join('')
+      + '<g transform="translate(120 120)">' + Object.keys(map).map(function (k) { return FORMATION_ROCKS[k] ? '<path d="' + map[k] + '" fill="' + paperColor(k) + '"/>' : ''; }).join('') + '<path d="M70 26V12M65 18l5-7l5 7" fill="none" stroke="#0f172a" stroke-width="1.6"/><text x="70" y="37" text-anchor="middle" font-size="10" font-weight="700">' + paperEsc(letters ? letters[0] : 'N') + '</text></g>';
+    var flaps = ['M120 0L111 6V114L120 120', 'M260 0L269 6V114L260 120', 'M120 260L111 266V374L120 380', 'M260 260L269 266V374L260 380'].map(function (d) { return '<path d="' + d + '" fill="#ffffff" stroke="#0f172a" stroke-width="0.8"/>'; }).join('');
+    var cut = '<path d="M120 0H260M120 380H260M0 120V260M380 120V260M0 120H120M260 120H380M0 260H120M260 260H380" fill="none" stroke="#0f172a" stroke-width="1"/>', fold = '<path d="M120 0V380M260 0V380M120 120H260M120 260H260" fill="none" stroke="#0f172a" stroke-width="0.9" stroke-dasharray="4 3"/>';
+    var steps = [t('stem.geology.ui.block_step1', 'Cut along the solid lines. Keep the four white flaps.'), t('stem.geology.ui.block_step2', 'Fold every dashed line down.'), t('stem.geology.ui.block_step3', 'Glue the flaps behind the neighboring sides.'), t('stem.geology.ui.block_step4', 'Follow one layer from the map down a side and around the corner. Why does it look different on each side?')];
+    var body = '<div class="bar no-print"><button type="button" data-allo-print="1">' + paperEsc(t('stem.geology.ui.paper_print_block', 'Print the paper block')) + '</button></div><h1>' + paperEsc(t('stem.geology.ui.block_title', 'Paper block: {label}', { label: F.label })) + '</h1><p>' + paperEsc(t('stem.geology.ui.block_intro', 'The top is a geologic map. The four sides are cross-sections. On thick paper it stands best.')) + '</p>'
+      + paperSvg(flaps + inside + cut + fold, '-1 -1 382 382', t('stem.geology.ui.block_title', 'Paper block: {label}', { label: F.label })) + paperKey(miniDrawing(f, 1).keys) + '<ol>' + steps.map(function (s) { return '<li>' + paperEsc(s) + '</li>'; }).join('') + '</ol>';
+    return { title: t('stem.geology.ui.block_title', 'Paper block: {label}', { label: F.label }), body: body, css: PAPER_CSS + '.bar+h1{margin-top:0}@page{margin:10mm}' };
+  }
+  function paperTag(tag, props, kids) {                        // stands in for createElement, so that the same drawing works on paper
+    return '<' + tag + Object.keys(props).map(function (k) { return k === 'key' || props[k] === undefined ? '' : ' ' + k.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + '="' + paperEsc(props[k]) + '"'; }).join('') + '>' + [].concat(kids || []).join('') + '</' + tag + '>';
+  }
+  // The bone dig for two: a plan for the guide and an empty board for the digger.
+  function geologyPaperDig(n, t) {
+    var k = boneCase(n), start = k.start.split('-').map(Number), hold = k.cells, title = t('stem.geology.ui.pdig_title', 'Bone dig for two, number {n}', { n: n }), lines = '', names = '', guide = '', tally = '', i, r, c;
+    for (i = 0; i <= BONE_COLS; i++) { lines += 'M' + i * 40 + ' 0V240'; if (i < BONE_COLS) names += '<text x="' + (i * 40 + 20) + '" y="-6" text-anchor="middle" font-size="12" font-weight="700">' + 'ABCDEFGHIJ'.charAt(i) + '</text>'; }
+    for (i = 0; i <= BONE_ROWS; i++) { lines += 'M0 ' + i * 40 + 'H400'; if (i < BONE_ROWS) names += '<text x="-11" y="' + (i * 40 + 25) + '" text-anchor="middle" font-size="12" font-weight="700">' + (i + 1) + '</text>'; }
+    for (r = 0; r < BONE_ROWS; r++) for (c = 0; c < BONE_COLS; c++) if (hold.indexOf(c + '-' + r) < 0) guide += '<path d="M' + (c * 40 + 1) + ' ' + (r * 40 + 1) + 'h38v38h-38z" fill="#ffffff"/><text x="' + (c * 40 + 20) + '" y="' + (r * 40 + 26) + '" text-anchor="middle" font-size="16" font-weight="700" fill="#475569">' + boneAround(k, c, r) + '</text>';
+    for (i = 0; i < k.hours; i++) tally += 'M' + ((i % 45) * 8 + Math.floor((i % 45) / 3) * 5 + 1) + ' ' + (Math.floor(i / 45) * 15 + 1) + 'h8v11h-8z';
+    var bones = boneArt(paperTag, k.bones), box = '<path d="' + lines + '" fill="none" stroke="#64748b" stroke-width="1"/>' + names, frame = '<path d="M' + start[0] * 40 + ' ' + start[1] * 40 + 'h40v40h-40z" fill="none" stroke="#0f172a" stroke-width="3"/>', at = '-22 -20 426 264';
+    var list = function (rows) { return '<ol>' + rows.map(function (s) { return '<li>' + paperEsc(s) + '</li>'; }).join('') + '</ol>'; }, ask = t('stem.geology.ui.dig_question', 'Look at the bones and the rock. How did this animal live?');
+    var plan = '<h1>' + paperEsc(title) + '</h1><h2>' + paperEsc(t('stem.geology.ui.pdig_plan', 'Plan for the guide. Your partner must not see it!')) + '</h2>' + paperSvg(bones + guide + box + frame, at, t('stem.geology.ui.pdig_plan_alt', 'The whole skeleton on a grid of squares. Every empty square shows how many squares around it hold bone.'), '92%')
+      + list([t('stem.geology.ui.pdig_guide1', 'Your partner names a square and a tool. If the square holds bone, describe what you see there, so that your partner can draw it. Do not say which animal it is.'), t('stem.geology.ui.pdig_guide2', 'If the square is empty, read out the number in it.'), t('stem.geology.ui.pdig_guide3', 'When the dig is over, listen to the answer. Then put both sheets side by side and compare.')])
+      + '<h2>' + paperEsc(t('stem.geology.ui.pdig_solution', 'Solution')) + '</h2><p>' + paperEsc(k.animal.label + ' ' + k.animal.cue) + '</p><p>' + paperEsc(k.animal.outcome) + '</p>';
+    var dig = paperHead(t, title, t('stem.geology.ui.dig_intro', 'A hiker found a bone sticking out of the rock. The rest of the skeleton is still buried. Dig it out before your time runs out!') + ' ' + t('stem.geology.ui.dig_rock', 'Rock at this site: {rock}.', { rock: FORMATION_ROCKS[k.animal.rock].name }))
+      + paperSvg('<defs><clipPath id="start"><path d="M' + start[0] * 40 + ' ' + start[1] * 40 + 'h40v40h-40z"/></clipPath></defs><g clip-path="url(#start)">' + bones + '</g>' + box + frame, at, t('stem.geology.ui.pdig_board_alt', 'An empty grid of squares. Only the first bone is drawn.'), '92%')
+      + '<h2>' + paperEsc(t('stem.geology.ui.pdig_hours', 'Your time: {n} hours. Cross out what you use.', { n: k.hours })) + '</h2>' + paperSvg('<path d="' + tally + '" fill="none" stroke="#0f172a" stroke-width="0.8"/>', '0 0 432 28', String(k.hours), '92%')
+      + list([t('stem.geology.ui.pdig_dig1', 'Name a square, such as C4, and a tool. The brush costs 3 hours, the shovel 1 hour.'), t('stem.geology.ui.pdig_dig2', 'Your partner describes the bone. Draw it. If you used the shovel, the bone broke: draw a crack too.'), t('stem.geology.ui.pdig_dig3', 'No bone? Write down the number your partner reads out. That many squares around it hold bone.'), t('stem.geology.ui.pdig_dig4', 'The dig is over when you have found all {n} squares with bone or when your time is used up.', { n: hold.length })])
+      + '<h2>' + paperEsc(ask) + '</h2><ul class="plain">' + DIG_ANIMALS.map(function (a) { return '<li><span class="box"></span>' + paperEsc(a.label) + '</li>'; }).join('') + '</ul><h2>' + paperEsc(t('stem.geology.ui.pdig_why', 'Which clues in the bones tell you so?')) + '</h2>' + paperLines(2);
+    return { title: title, body: '<div class="bar no-print"><button type="button" data-allo-print="1">' + paperEsc(t('stem.geology.ui.pdig_print', 'Print both sheets')) + '</button></div><section class="sheet">' + dig + '</section><section class="sheet">' + plan + '</section>', css: PAPER_CSS };
+  }
+  function geologyPaperNote(t, r) {
+    return !r ? t('stem.geology.ui.paper_missing', 'Printing is not available here.') : (r.opened ? t('stem.geology.ui.paper_opened', 'The pages are open in a new window.') : (r.downloaded ? t('stem.geology.ui.paper_saved', 'The browser blocked the new window, so the pages were saved as a file. Open it to print.') : t('stem.geology.ui.paper_missing', 'Printing is not available here.')));
+  }
+  function openGeologyPaper(paper, file) {
+    var L = window.StemLab; if (!L || !L.buildPrintableHtml || !L.openSafePopup) return null;
+    return L.openSafePopup(L.buildPrintableHtml({ title: paper.title, bodyHtml: paper.body, styles: paper.css }), file);
+  }
+
+  var FORMATION_LESSONS = [
+    { title: 'Rocks tell where they come from', minutes: '20 min', action: 'Play “Name that rock” as a class. Students first describe size, shape and order of the grains, then vote. Finish with the postcard: which place on Earth looks like this today?', misconception: '“A rock has always been a rock.” Sandstone was loose sand, coal was a forest, and limestone was shells and corals.' },
+    { title: 'Layers tell time', minutes: '20 min', action: 'Open “Make your own”. Pairs build a layer cake, tilt it, wear it flat and add one more layer. Ask: which rock is the oldest, and how do you know?', misconception: '“The deepest rock is always the oldest.” Show a sill or a thrust fault, where younger rock lies below older rock.' },
+    { title: 'Same block, different cuts', minutes: '20 min', action: 'Choose “Folds”. Turn the section line from west–east to south–north and watch the folds vanish. Then fold the paper block and follow one layer around a corner.', misconception: '“A cross-section always shows the true tilt.” It does so only when its line runs straight down the slope.' },
+    { title: 'Drill before you dig', minutes: '30 min', action: 'Start with worksheet 2 on paper. Pairs compare how they joined the same boreholes. Then solve a case in the detective challenge.', misconception: '“The drawing between two boreholes is a fact.” It is an idea, and the next borehole can change it.' },
+    { title: 'Undo the history', minutes: '30 min', action: 'Work on “Unravel the history” together. Students name the rule before each choice: what lies on top, what cuts across, what bends along.', misconception: '“Where layers are missing, nothing happened.” Often whole layers settled there and were worn away again.' },
+    { title: 'Decide like a geologist', minutes: '30 min', action: 'Each group takes one job, decides, and presents the choice with two observations from the section. The class asks about the risks.', misconception: '“Water and gas lie in underground lakes.” They sit in tiny gaps between the grains of the rock.' },
+    { title: 'Listen to the ground', minutes: '25 min', action: 'Choose “Folds” and switch on the echo picture. Move the marker to the far right, so that only echoes show. Students sketch the layers they expect. Then move the marker back and compare.', misconception: '“Geologists can see through rock.” They combine clues: echoes, boreholes, and the rock at the surface.' },
+    { title: 'Toss the rock clock', minutes: '25 min', action: 'All students raise a hand and toss a coin at the same time. Whoever gets heads lowers the hand and stops. The others toss again. Count the raised hands after each round. Then open “Rock clock”: the atoms in a crystal do the same.', misconception: '“After two rounds, nothing is left.” Each round changes only half of the rest, so about a quarter is still there.' },
+    { title: 'Fossils work like fashion', minutes: '20 min', action: 'Ask how old a photo is that shows a certain phone or toy. Things that were common only for a short time tell the date. Then play “Fossil match”: a good index fossil works the same way.', misconception: '“The same kind of rock always has the same age.” Sand piled up in many ages. The fossils tell these ages apart.' },
+    { title: 'Dig in pairs', minutes: '30 min', action: 'Open “Bone dig” and print the version for two. One student holds the plan and describes each bone, the other digs and draws. At the end, both compare the drawing with the plan.', misconception: '“Every big animal from long ago was a dinosaur.” Ichthyosaurs swam and pterosaurs flew in the same age, but they belong to other groups of reptiles.' },
+    { title: 'Build a word wall', minutes: '15 min', action: 'Open “Words with pictures” and print the cards. Groups match pictures and words, then pin each pair to the wall. Add a photo from your own region wherever you find one.', misconception: '“Geologists use hard words to sound clever.” One word such as “unconformity” replaces a whole sentence, and geologists in every country understand it.' },
+    { title: 'Draw what nobody can see', minutes: '25 min', action: 'Open “Draw the layers”. Pairs agree on a line before they uncover the ground. One student explains what the holes show, the other sets the points. Ask: where are you sure, and where are you guessing?', misconception: '“Between two holes a layer runs straight.” It can bend or break there. Compare the slope in the holes before you draw.' },
+    { title: 'Which wall will slide?', minutes: '25 min', action: 'Lay one book on another and tilt both until the upper one slides. Measure the angle. Then plan a stepped open pit in tilted layers and set each wall as steep as it can safely stand.', misconception: '“Hard rock always stands safely.” Even hard rock slides when a layer below it slopes into the pit.' },
+    { title: 'Fire, impact, ice and rivers', minutes: '30 min', action: 'Four groups each explore one landscape: volcano, crater, glacier or delta. Each group shows the class two clues that would remain even after the landscape itself has worn away.', misconception: '“New layers are always flat.” Ash and delta sand can settle on a slope.' },
+    { title: 'Take the block apart', minutes: '20 min', action: 'Before you press “Lift the layers apart”, each student sketches the hidden shape of one layer. Then lift the layers, turn the block and compare. Try “Folds” first, then “Salt dome”.', misconception: '“Layers lie in the ground like a stack of flat plates.” They bend, break, run out and get pushed through.' },
+    { title: 'A tunnel that holds', minutes: '30 min', action: 'Each group plans a tunnel to the same marker, but at a different level. They choose the supports, check them and write down the cost. Which level wins, and why?', misconception: '“The shortest way is the cheapest way.” In weak rock, every meter needs a strong ring.' },
+    { title: 'Find the line', minutes: '20 min', action: 'Play “Find the line” in pairs. One student walks a finger along a line on the map and names each rock. The other checks the top edge of the section.', misconception: '“A map shows only the surface, so it says nothing about the depth.” Where each rock comes up is the first clue to what lies below.' },
+    { title: 'Where does the rain go?', minutes: '30 min', action: 'Pour water on a tray with dry sand on one side and clay on the other. Watch where it soaks in. Then open “Let it rain” in “Canyon”. Students draw the path of one drop first, then compare. Ask: why do springs come out just above the shale?', misconception: '“Groundwater is an underground lake.” Almost always it fills the tiny gaps in the rock, like water in a sponge.' },
+    { title: 'Read the depth lines', minutes: '25 min', action: 'Press a bowl into modeling clay. Pour in water 1 cm at a time and scratch a line at each water level. From above, the lines look like the depth map of “Salt dome”, only the other way up. Then find the spot for the shortest borehole.', misconception: '“The lines are layers.” Each line joins places where the top of one layer lies equally deep.' }
+  ];
+
+  function GeologyPaperPanel(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), s1 = R.useState(1), n = s1[0], setN = s1[1], s2 = R.useState(''), note = s2[0], setNote = s2[1];
+    function open(make, file) {
+      var text = geologyPaperNote(t, openGeologyPaper(make(), file));
+      setNote(text); props.announce(text);
+    }
+    var small = look.btn + look.idle;
+    return h('section', { className: 'rounded-xl border p-3 ' + look.card, 'aria-labelledby': 'geology-paper-title', 'data-geology-paper': 'true' },
+      h('h3', { id: 'geology-paper-title', className: 'text-sm font-black ' + look.ink }, '🖨️ ' + t('stem.geology.ui.paper_panel', 'On paper')),
+      h('p', { className: 'mt-0.5 text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.paper_panel_intro', 'Worksheets for the block above, with an answer key, and a paper model to cut out and fold.')),
+      h('div', { className: 'mt-2 flex flex-wrap items-center gap-1.5' },
+        h('button', { type: 'button', 'data-geology-paper-sheets': 'true', onClick: function () { open(function () { return geologyWorksheet(props.formation, n, t, props.compass); }, 'geology-worksheets.html'); }, className: look.btn + look.on }, '📝 ' + t('stem.geology.ui.paper_sheets', 'Worksheets, set {n}', { n: n })),
+        h('button', { type: 'button', disabled: n <= 1, 'aria-label': t('stem.geology.ui.paper_previous', 'Previous set'), onClick: function () { setN(n - 1); }, className: small }, '−'), h('button', { type: 'button', disabled: n >= 99, 'data-geology-paper-more': 'true', 'aria-label': t('stem.geology.ui.paper_next', 'Next set'), onClick: function () { setN(n + 1); }, className: small }, '+'),
+        h('button', { type: 'button', 'data-geology-paper-block': 'true', onClick: function () { open(function () { return geologyPaperBlock(props.formation, t, props.compass); }, 'geology-paper-block.html'); }, className: small }, '📦 ' + t('stem.geology.ui.paper_block', 'Paper block to fold'))),
+      note ? h('p', { className: 'mt-2 text-xs font-semibold ' + look.accent, 'data-geology-paper-note': 'true' }, note) : null);
+  }
+  function GeologyLessonIdeas(props) {
+    var h = props.React.createElement, t = props.t, look = geologyPanelLook(props.isDark);
+    return h('div', { className: 'mt-3', 'data-geology-lesson-ideas': 'true' }, h('h4', { className: 'text-xs font-black ' + look.ink }, t('stem.geology.ui.lessons_heading', 'Lessons with the rock formations')),
+      h('p', { className: 'mt-0.5 text-xs ' + look.muted }, t('stem.geology.ui.lessons_standards', 'Fits the U.S. science standards (NGSS) 3-LS4-1, 4-ESS1-1, MS-ESS1-4, MS-ESS2-2 and MS-LS4-1.')),
+      h('ol', { className: 'mt-1.5 grid gap-2 sm:grid-cols-2' }, FORMATION_LESSONS.map(function (x, i) {
+        return h('li', { key: i, className: 'rounded-lg border p-2 text-xs leading-relaxed ' + look.box + ' ' + look.ink }, h('strong', { className: 'block' }, (i + 1) + '. ' + x.title + ' · ' + x.minutes), h('span', { className: 'mt-1 block' }, x.action), h('span', { className: 'mt-1 block ' + look.accent }, h('strong', null, t('stem.geology.ui.lessons_watch', 'Common mistake') + ': '), x.misconception));
+      })));
+  }
+  // ── Rock clock: read two ages from atoms, then place a layer between them ──
+  function atomGrid(h, order, left, label) {                   // the atoms of one crystal: orange diamonds change into hollow gray rings
+    var gone = {}; order.slice(0, CLOCK_ATOMS - left).forEach(function (i) { gone[i] = 1; });
+    return h('svg', { viewBox: '0 0 200 200', role: 'img', 'aria-label': label, className: 'block w-full rounded-lg border border-slate-500', style: { background: '#f8fafc', maxWidth: 200 }, 'data-geology-atoms': left }, order.map(function (_, i) {
+      var x = 21 + (i % 8) * 22.5, y = 21 + Math.floor(i / 8) * 22.5;
+      return gone[i] ? h('circle', { key: i, cx: x, cy: y, r: 5.5, fill: 'none', stroke: '#475569', strokeWidth: 1.8 }) : h('path', { key: i, d: 'M' + x + ' ' + (y - 8.5) + 'l8.5 8.5l-8.5 8.5l-8.5 -8.5z', fill: '#ea580c', stroke: '#7c2d12', strokeWidth: 1 });
+    }));
+  }
+  function clockCurve(h, t, age) {                             // the falling curve with one mark for every halving
+    var X = function (a) { return 34 + a * 0.99; }, Y = function (n) { return 112 - n * 1.55; }, d = '', a;
+    for (a = 0; a <= 250; a += 5) d += (a ? 'L' : 'M') + X(a).toFixed(1) + ' ' + Y(CLOCK_ATOMS * Math.pow(0.5, a / CLOCK_HALF)).toFixed(1);
+    return h('svg', { viewBox: '0 0 300 134', 'aria-hidden': 'true', className: 'block w-full rounded-lg border border-slate-500', style: { background: '#f8fafc', direction: 'ltr', maxWidth: 420 } },
+      [0, 50, 100, 150, 200].map(function (m) { var n = CLOCK_ATOMS * Math.pow(0.5, m / CLOCK_HALF); return h('g', { key: m }, h('path', { d: 'M34 ' + Y(n) + 'H' + X(m) + 'V112', fill: 'none', stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }), m < 200 ? h('text', { x: 28, y: Y(n) + 4, textAnchor: 'end', fontSize: 11, fontWeight: 700, fill: '#0f172a' }, n) : null, h('text', { x: X(m), y: 127, textAnchor: 'middle', fontSize: 11, fontWeight: 700, fill: '#0f172a' }, m)); }),
+      h('path', { d: 'M34 8V112H288', fill: 'none', stroke: '#0f172a', strokeWidth: 1.5 }), h('path', { d: d, fill: 'none', stroke: '#c2410c', strokeWidth: 2.5 }),
+      h('circle', { cx: X(age), cy: Y(CLOCK_ATOMS * Math.pow(0.5, age / CLOCK_HALF)), r: 6, fill: '#0f172a', stroke: '#ffffff', strokeWidth: 2 }));
+  }
+  function GeologyClock(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), saved = props.saved || {};
+    var s1 = R.useState(Math.max(1, Math.floor(Number(saved.n) || 1))), n = s1[0], setN = s1[1];
+    var s2 = R.useState(0), which = s2[0], setWhich = s2[1];
+    var s3 = R.useState(0), age = s3[0], setAge = s3[1];
+    var s4 = R.useState([false, false]), read = s4[0], setRead = s4[1];
+    var s5 = R.useState([]), wrong = s5[0], setWrong = s5[1];
+    var s6 = R.useState(false), solved = s6[0], setSolved = s6[1];
+    var kase = R.useMemo(function () { return clockCase(n); }, [n]), dike = kase.dikes[which], left = clockLeft(dike.age), shown = clockLeft(age), fits = age === dike.age;
+    var orders = R.useMemo(function () { return [clockOrder(n * 2), clockOrder(n * 2 + 1)]; }, [n]), tags = R.useMemo(function () { return kase.dikes.map(function (o) { return clockTag(kase, o); }); }, [n]);
+    var years = function (m) { return t('stem.geology.ui.clock_years', '{n} million years', { n: m }); }, rock = FORMATION_ROCKS[kase.rock].name, both = read[0] && read[1];
+    var limits = { a: kase.dikes[0].age, b: kase.dikes[1].age };
+    var options = [['older', t('stem.geology.ui.clock_older', 'Older than {a} million years', limits)], ['between', t('stem.geology.ui.clock_between', 'Between {b} and {a} million years old', limits)], ['younger', t('stem.geology.ui.clock_younger', 'Younger than {b} million years', limits)]];
+    var why = { older: t('stem.geology.ui.clock_why_older', 'Right! Dike A cuts through it, so the layer was already there when that magma came.'), between: t('stem.geology.ui.clock_why_between', 'Right! It lies on the worn-off end of dike A, so it is younger than A. Dike B cuts through it, so it is older than B.'), younger: t('stem.geology.ui.clock_why_younger', 'Right! Neither dike cuts it. It settled when both of them were cold and worn flat.') };
+    var wrongText = t('stem.geology.ui.clock_wrong', 'Look at the section again. A dike is younger than every layer it cuts, and older than every layer that lies on its worn-off end.');
+    function turn(v) {
+      setAge(v); if (v !== dike.age || read[which]) return;
+      setRead(read.map(function (r, i) { return i === which || r; })); props.announce(t('stem.geology.ui.clock_fits', 'It fits! The magma of dike {x} cooled {age} ago.', { x: dike.id, age: years(dike.age) }));
+    }
+    function pick(i) { setWhich(i); setAge(read[i] ? kase.dikes[i].age : 0); }
+    function answer(id) {
+      if (solved || wrong.indexOf(id) >= 0) return;
+      if (id !== kase.kind) { setWrong(wrong.concat([id])); props.announce(wrongText); return; }
+      setSolved(true); props.onSave({ n: n + 1, solved: (Number(saved.solved) || 0) + 1 }); props.announce(why[id]);
+    }
+    var label = t('stem.geology.ui.clock_section', 'Cross-section with two dikes. From the top down: {rocks}. Dike A ends below the upper layers. Dike B reaches higher and cuts more layers.', { rocks: kase.p.filter(function (e) { return e.e === 'layer'; }).map(function (e) { return FORMATION_ROCKS[e.r].name; }).reverse().join(geologyComma()) });
+    return h('div', { 'data-geology-clock': n },
+      h('p', { className: 'text-xs leading-relaxed ' + look.ink }, t('stem.geology.ui.clock_intro', 'When magma cools, its crystals lock in special atoms. These change into other atoms at a steady pace: after 50 million years, half of them have changed. After another 50 million years, half of the rest. So the atoms that are left work like a clock.')),
+      h('div', { className: 'mt-3 grid gap-4 md:grid-cols-2' },
+        h('div', null, miniSection(h, props, { id: 'custom', p: kase.p }, { label: label, over: h('g', { key: 'tags', 'aria-hidden': 'true' }, kase.dikes.map(function (o, i) {
+          return h('g', { key: o.id }, h('circle', { cx: o.x * 24, cy: tags[i] * 24, r: 15, fill: i === which ? '#fbbf24' : '#ffffff', stroke: '#0f172a', strokeWidth: 2 }), h('text', { x: o.x * 24, y: tags[i] * 24 + 6, textAnchor: 'middle', fontSize: 17, fontWeight: 900, fill: '#0f172a' }, o.id));
+        })) }), rockKey(h, look, { id: 'custom', p: kase.p })),
+        h('div', { className: 'min-w-0 space-y-2' },
+          h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.clock_choose', 'Choose a crystal') }, kase.dikes.map(function (o, i) {
+            return h('button', { key: o.id, type: 'button', 'aria-pressed': which === i ? 'true' : 'false', 'data-geology-clock-dike': o.id, onClick: function () { pick(i); }, className: look.btn + (which === i ? look.on : look.idle) }, t('stem.geology.ui.clock_dike', 'Crystal from dike {x}', { x: o.id }) + (read[i] ? ' · ' + years(o.age) + ' ✓' : ''));
+          })),
+          h('div', { className: 'grid grid-cols-2 gap-3', style: { maxWidth: 420 } },
+            h('div', null, atomGrid(h, orders[which], left, t('stem.geology.ui.clock_crystal_label', 'The crystal under the microscope: {n} of 64 orange atoms are left.', { n: left })), h('p', { className: 'mt-1 text-xs font-bold ' + look.ink }, t('stem.geology.ui.clock_crystal', 'Your crystal: {n} left', { n: left }))),
+            h('div', null, atomGrid(h, orders[1 - which], shown, t('stem.geology.ui.clock_set_label', 'Your clock: {n} of 64 orange atoms are left.', { n: shown })), h('p', { className: 'mt-1 text-xs font-bold ' + (fits ? look.accent : look.ink) }, t('stem.geology.ui.clock_set', 'Your clock: {n} left', { n: shown }) + (fits ? ' ✓' : '')))),
+          geologySlider(h, look, { id: 'clock-age', ltr: true, label: t('stem.geology.ui.clock_turn', 'Let time pass until the numbers match'), min: 0, max: 250, step: 10, value: age, text: years(age), onChange: turn }),
+          clockCurve(h, t, age),
+          h('p', { className: 'text-xs leading-relaxed ' + look.ink, 'data-geology-clock-hint': fits ? 'fits' : (shown > left ? 'more' : 'less') }, fits ? t('stem.geology.ui.clock_fits', 'It fits! The magma of dike {x} cooled {age} ago.', { x: dike.id, age: years(dike.age) }) : (shown > left ? t('stem.geology.ui.clock_more', 'Your clock still has too many orange atoms. Let more time pass.') : t('stem.geology.ui.clock_less', 'Your clock has too few orange atoms. Go back in time.'))))),
+      h('div', { className: 'mt-3 rounded-lg border p-3 ' + look.box },
+        h('p', { className: 'text-xs font-black ' + look.ink }, both ? t('stem.geology.ui.clock_question', 'How old is this layer: {rock}?', { rock: rock }) : t('stem.geology.ui.clock_first', 'Read both crystals first. Then you can work out the age of a layer.')),
+        both ? h('div', { className: 'mt-2 grid gap-2 sm:grid-cols-3', role: 'group', 'aria-label': t('stem.geology.ui.clock_question', 'How old is this layer: {rock}?', { rock: rock }) }, options.map(function (o) {
+          var no = wrong.indexOf(o[0]) >= 0, yes = solved && o[0] === kase.kind;
+          return h('button', { key: o[0], type: 'button', disabled: no || (solved && !yes), 'data-geology-clock-option': o[0], onClick: function () { answer(o[0]); }, style: yes || no ? { borderColor: yes ? '#10b981' : '#f43f5e' } : null, className: 'min-h-11 rounded-lg border-2 px-3 py-2 text-left text-xs font-bold focus-visible:ring-2 disabled:opacity-50 ' + look.idle }, (yes ? '✓ ' : (no ? '✗ ' : '')) + o[1]);
+        })) : null,
+        solved ? h('div', { className: 'mt-2 space-y-2 text-xs leading-relaxed ' + look.ink, 'data-geology-clock-result': 'right' }, h('p', { className: 'font-black ' + look.accent }, starRow(h, t, Math.max(1, 3 - wrong.length))), h('p', null, why[kase.kind]),
+          h('p', { className: look.muted }, t('stem.geology.ui.clock_layer', 'Why not measure the layer itself? Its grains come from much older rock, so their clocks started long before the layer settled.')),
+          h('p', { className: look.muted }, t('stem.geology.ui.clock_real', 'Real clocks run at other speeds. Uranium-235 needs about 700 million years to halve, so it fits old rock. Carbon-14 needs only about 5,700 years, so it fits bones and wood, but never dinosaurs.')),
+          h('button', { type: 'button', 'data-geology-clock-next': 'true', onClick: function () { setN(n + 1); setWhich(0); setAge(0); setRead([false, false]); setWrong([]); setSolved(false); }, className: look.btn + look.on }, t('stem.geology.ui.clock_next', 'Next case')))
+          : (wrong.length ? h('p', { className: 'mt-2 text-xs leading-relaxed ' + look.ink, 'data-geology-clock-result': 'wrong' }, wrongText) : null)));
+  }
+  // ── Fossil match: the drawings and the game ──
+  var FOSSIL_ART = (function () {                              // around 0,0 and about 28 wide: [shape, fine lines, thick lines]
+    var spiral = '', ribs = '', a, r; for (a = 0; a <= 15.7; a += 0.3) { r = 12.5 - a * 0.68; spiral += (a ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); }
+    for (a = 0; a < 9.4; a += 0.42) { r = 12.5 - a * 0.68; ribs += 'M' + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1) + 'L' + (Math.cos(a) * (r - 3)).toFixed(1) + ' ' + (Math.sin(a) * (r - 3)).toFixed(1); }
+    return {
+      trilobite: ['M0 -14C7 -14 10.5 -10 10.5 -5L8.5 8C6 14.5 -6 14.5 -8.5 8L-10.5 -5C-10.5 -10 -7 -14 0 -14Z', 'M-10.5 -4.5Q0 -1.5 10.5 -4.5M-3.4 -3.2L-2.6 12.4M3.4 -3.2L2.6 12.4M-9.9 -.8H9.9M-9.4 2.6H9.4M-8.9 6H8.9M-7.6 9.4H7.6', 'M-5 -9h.01M5 -9h.01'],
+      graptolite: ['', 'M-6.2 -3l3.4 1.6M-7.2 1l3.4 1.6M-7.7 5l3.4 1.6M-8 9l3.4 1.6M6.2 -3l-3.4 1.6M7.2 1l-3.4 1.6M7.7 5l-3.4 1.6M8 9l-3.4 1.6', 'M0 -14V-8C-7 -7 -7.5 2 -8 13M0 -8C7 -7 7.5 2 8 13'],
+      lampshell: ['M-15.5 -6H15.5C12 1 7 4 4 8C2 10.5 -2 10.5 -4 8C-7 4 -12 1 -15.5 -6Z', 'M0 -6V10M0 -6L-3.6 8M0 -6L3.6 8M0 -6L-7.4 4M0 -6L7.4 4M0 -6L-11.5 0M0 -6L11.5 0M-13.5 -3Q0 5 13.5 -3', ''],
+      ammonite: ['M12.5 0A12.5 12.5 0 1 1 -12.5 0A12.5 12.5 0 1 1 12.5 0Z', spiral + ribs, ''],
+      heartUrchin: ['M0 -9C-4 -14 -13 -11 -12 -2C-11 6 -5 12 0 14C5 12 11 6 12 -2C13 -11 4 -14 0 -9Z', '', 'M0 -2.6V-7M-2 -1.6L-8 -5.4M2 -1.6L8 -5.4M-1.6 .8L-5 7.4M1.6 .8L5 7.4'],
+      coinFossil: ['M-15.5 0C-9 -8.6 9 -8.6 15.5 0C9 8.6 -9 8.6 -15.5 0Z', 'M-11.5 0C-6.5 -5.6 6.5 -5.6 11.5 0C6.5 5.6 -6.5 5.6 -11.5 0ZM-7.4 0C-4 -3 4 -3 7.4 0C4 3 -4 3 -7.4 0ZM-3 0H3M-6 -5.6V-3.4M-2 -6.4V-4.2M2 -6.4V-4.2M6 -5.6V-3.4M-6 5.6V3.4M-2 6.4V4.2M2 6.4V4.2M6 5.6V3.4', '']
+    };
+  })();
+  function fossilArt(h, id, o) {                               // o: { key, transform }
+    var A = FOSSIL_ART[id];
+    return h('g', { key: o.key, transform: o.transform, 'data-fossil': id }, A[0] ? h('path', { d: A[0], fill: '#e4c79b', stroke: '#3b2412', strokeWidth: 1.5, strokeLinejoin: 'round' }) : null, A[1] ? h('path', { d: A[1], fill: 'none', stroke: '#3b2412', strokeWidth: A[0] ? 0.9 : 1.6, strokeLinecap: 'round' }) : null, A[2] ? h('path', { d: A[2], fill: 'none', stroke: '#3b2412', strokeWidth: 2.8, strokeLinecap: 'round', strokeLinejoin: 'round' }) : null);
+  }
+  function fossilTimeline(h, t, isDark) {                      // 540 million years on one line, to scale, with the dinosaurs for comparison
+    var X = function (ma) { return 14 + (540 - ma) / 540 * 332; }, ink = isDark ? '#f1f5f9' : '#0f172a', today = t('stem.geology.ui.fossil_today', 'Today'), marks = [500, 400, 300, 200, 100].filter(function (m) { return m > 100 || today.length < 9; });   // a long word for today needs the space of the 100
+    return h('svg', { viewBox: '0 0 360 76', role: 'img', 'aria-label': t('stem.geology.ui.fossil_timeline', 'Timeline from 540 million years ago to today. The time of the dinosaurs runs from about 230 to 66 million years ago.'), className: 'mt-2 block w-full', style: { direction: 'ltr' }, 'data-geology-fossil-timeline': 'true' },
+      h('rect', { x: X(230), y: 38, width: X(66) - X(230), height: 18, rx: 4, fill: '#15803d' }), h('text', { x: (X(230) + X(66)) / 2, y: 51, textAnchor: 'middle', fontSize: 11, fontWeight: 800, fill: '#ffffff' }, t('stem.geology.ui.fossil_dinosaurs', 'Dinosaurs')),
+      h('path', { d: 'M14 37H346' + [500, 400, 300, 200, 100].map(function (m) { return 'M' + X(m).toFixed(1) + ' 37v5'; }).join(''), stroke: ink, strokeWidth: 1.6, fill: 'none' }),
+      INDEX_FOSSILS.map(function (f) { return h('g', { key: f.id }, h('ellipse', { cx: X(f.ma), cy: 17, rx: 13, ry: 13, fill: '#fffbeb', stroke: ink, strokeWidth: 1 }), h('path', { d: 'M' + X(f.ma).toFixed(1) + ' 30v7', stroke: ink, strokeWidth: 1.4 }), fossilArt(h, f.id, { key: 'a', transform: 'translate(' + X(f.ma).toFixed(1) + ' 17) scale(.68)' })); }),
+      marks.map(function (m) { return h('text', { key: m, x: X(m), y: 71, textAnchor: 'middle', fontSize: 11, fontWeight: 700, fill: ink }, m); }), h('text', { x: 352, y: 71, textAnchor: 'end', fontSize: 11, fontWeight: 700, fill: ink }, today));
+  }
+  function GeologyFossils(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), saved = props.saved || {}, uid = 'geo-fos-' + R.useMemo(function () { return Math.random().toString(36).slice(2, 7); }, []);
+    var s1 = R.useState(Math.max(1, Math.floor(Number(saved.n) || 1))), n = s1[0], setN = s1[1];
+    var s2 = R.useState(0), step = s2[0], setStep = s2[1];       // 0 same age · 1 oldest of all · 2 missing layer · 3 done
+    var s3 = R.useState([]), wrong = s3[0], setWrong = s3[1];    // wrong places of this step
+    var s4 = R.useState(0), slips = s4[0], setSlips = s4[1];
+    var s5 = R.useState(null), told = s5[0], setTold = s5[1], askRef = R.useRef(null);
+    R.useEffect(function () { if (step && askRef.current && (!document.activeElement || document.activeElement === document.body)) askRef.current.focus({ preventScroll: true }); }, [step]);   // the pressed button is gone: keep the keyboard at the next question
+    var kase = R.useMemo(function () { return fossilCase(n); }, [n]), cliffs = kase.cliffs, F = INDEX_FOSSILS;
+    var years = function (m) { return t('stem.geology.ui.clock_years', '{n} million years', { n: m }); }, cx = function (c) { return 48 + c * 132; }, half = { limestone: 44, sandstone: 41, shale: 37 };
+    var sky = props.isContrast ? '#000000' : (props.isDark ? '#0b1726' : '#dbeafe'), edge = props.isContrast ? '#ffffff' : '#1e293b', ink = props.isDark || props.isContrast ? '#ffffff' : '#0f172a', gapAt = null, sky0 = Math.floor(Math.min(cliffs[0].top, cliffs[1].top, cliffs[2].top)) - 34, tall = 352 - sky0;
+    cliffs[kase.gapIn].layers.forEach(function (l, i) { if (l.age === kase.gap - 1) gapAt = { i: i, y: l.y0 }; });
+    var questions = [
+      t('stem.geology.ui.fossil_q_same', 'One layer of cliff {a} has a yellow frame. Which layer of cliff {b} is the same age?', { a: kase.from + 1, b: kase.to + 1 }),
+      t('stem.geology.ui.fossil_q_oldest', 'Look at all three cliffs. Which layer is the oldest?'),
+      t('stem.geology.ui.fossil_q_gap', 'One layer is missing in cliff {c}, but both other cliffs have it. Where should it be?', { c: kase.gapIn + 1 })];
+    var right = [
+      t('stem.geology.ui.fossil_right_same', 'Right! The same index fossil means the same time, even in different rock. At any time, one sea floor collects mud, another collects sand, and another collects shells.'),
+      t('stem.geology.ui.fossil_right_oldest', 'Right! None of the other fossils here lived so long ago. That layer is about {age} old.', { age: years(F[kase.first].ma) }),
+      t('stem.geology.ui.fossil_right_gap', 'Right! In the other cliffs, a layer with this fossil lies in between: {fossil}. In this cliff it never settled, or it wore away before the next layer came.', { fossil: F[kase.gap].title })];
+    function answer(c, i) {                                      // layer i of cliff c, or the line above it in the last step
+      var id = c + '-' + i, l = cliffs[c].layers[i], ok = step === 0 ? l.age === kase.age : (step === 1 ? c === kase.oldest && i === 0 : i === gapAt.i);
+      if (step > 2 || wrong.indexOf(id) >= 0) return;
+      if (!ok) {
+        var low = step === 1 && i === 0 && cliffs[c].base > cliffs[kase.oldest].base;
+        var msg = step === 0 ? (l.rock === cliffs[kase.from].layers.filter(function (o) { return o.age === kase.age; })[0].rock ? t('stem.geology.ui.fossil_wrong_rock', 'That is the same kind of rock, but its fossil is from another time. The same kind of sea floor came back again and again.') : t('stem.geology.ui.fossil_wrong_same', 'Those two fossils are different. Compare the pictures again.'))
+          : step === 1 ? (low ? t('stem.geology.ui.fossil_wrong_low', 'It lies lowest in the picture, but it is not the oldest. The cliffs stand at different heights, so compare the fossils.') : t('stem.geology.ui.fossil_wrong_oldest', 'There is an older layer. Use the list: which of these fossils lived first?'))
+            : t('stem.geology.ui.fossil_wrong_gap', 'Here one fossil follows the next, just as in the list. Look for a step where a fossil is left out.');
+        setWrong(wrong.concat([id])); setSlips(slips + 1); setTold({ ok: false, text: msg }); props.announce(msg); return;
+      }
+      setTold({ ok: true, text: right[step] }); setWrong([]); setStep(step + 1); props.announce(right[step] + ' ' + (questions[step + 1] || ''));
+      if (step === 2) props.onSave({ n: n + 1, solved: (Number(saved.solved) || 0) + 1 });
+    }
+    function band(key, a, b, strong) {                           // joins the same age in two cliffs; it thins out to a point where the layer is missing
+      return h('path', { key: key, d: 'M' + a.x + ' ' + a.y0 + 'L' + b.x + ' ' + b.y0 + 'V' + b.y1 + 'L' + a.x + ' ' + a.y1 + 'Z', fill: strong ? '#fbbf24' : '#94a3b8', fillOpacity: strong ? 0.55 : 0.4, stroke: ink, strokeOpacity: 0.6, strokeWidth: 0.8, strokeDasharray: '4 3' });
+    }
+    function sideOf(c, age, dir) { var l = cliffs[c].layers.filter(function (o) { return o.age === age; })[0]; if (!l) return c === kase.gapIn && age === kase.gap ? { x: cx(c) + dir * 40, y0: gapAt.y, y1: gapAt.y } : null; return { x: cx(c) + dir * half[l.rock], y0: l.y0, y1: l.y1 }; }
+    var bands = [], done = step > 2;
+    F.forEach(function (f, age) { [0, 1].forEach(function (c) { var a = sideOf(c, age, 1), b = sideOf(c + 1, age, -1); if (a && b && (done || (step > 0 && age === kase.age))) bands.push(band('b' + age + c, a, b, age === kase.age && !done)); }); });
+    var picture = h('div', { className: 'relative', style: { maxWidth: 560, direction: 'ltr' } },
+      h('svg', { viewBox: '0 ' + sky0 + ' 360 ' + tall, 'aria-hidden': 'true', className: 'block w-full rounded', style: { background: sky } },
+        h('defs', null, ['sandstone', 'shale', 'limestone'].map(function (k) { var P = SECTION_PATTERNS[sectionPatternFor(k, ROCKS[k].type)]; return h('pattern', { key: k, id: uid + k, width: P[0], height: P[1], patternUnits: 'userSpaceOnUse' }, h('path', { d: P[2], fill: 'none', stroke: sectionInkIsDark(ROCKS[k].color) ? '#0f172a' : '#ffffff', strokeOpacity: 0.34, strokeWidth: P[3], strokeLinecap: 'round' })); })),
+        bands,
+        cliffs.map(function (cl, c) {
+          return h('g', { key: c },
+            h('text', { x: cx(c), y: cl.top - 12, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: ink }, t('stem.geology.ui.fossil_cliff', 'Cliff {n}', { n: c + 1 })),
+            h('path', { d: 'M' + (cx(c) - 43) + ' ' + cl.top + 'q4 -6 9 -3q5 -5 10 -1q6 -5 12 0q5 -5 11 -1q6 -5 12 0q6 -4 11 0q6 -5 12 1q6 -2 9 4Z', fill: '#4d7c0f', stroke: edge, strokeWidth: 1 }),
+            cl.layers.map(function (l) {
+              var w = half[l.rock], d = 'M' + (cx(c) - w) + ' ' + l.y0 + 'H' + (cx(c) + w) + 'q3 ' + l.th / 4 + ' 0 ' + l.th / 2 + 'q-3 ' + l.th / 4 + ' 0 ' + l.th / 2 + 'H' + (cx(c) - w) + 'q-3 ' + -l.th / 4 + ' 0 ' + -l.th / 2 + 'q3 ' + -l.th / 4 + ' 0 ' + -l.th / 2 + 'Z', y = (l.y0 + l.y1) / 2;
+              return h('g', { key: l.age }, h('path', { d: d, fill: hex(ROCKS[l.rock].color) }), h('path', { d: d, fill: 'url(#' + uid + l.rock + ')', stroke: edge, strokeWidth: 1 }), h('ellipse', { cx: cx(c), cy: y, rx: 21, ry: 18, fill: '#fffbeb', stroke: '#3b2412', strokeWidth: 0.8 }), fossilArt(h, F[l.age].id, { key: 'f', transform: 'translate(' + cx(c) + ' ' + y + ')' }));
+            }),
+            step === 0 && c === kase.from ? cl.layers.filter(function (l) { return l.age === kase.age; }).map(function (l) { return h('g', { key: 'm', 'data-geology-fossil-mark': l.age }, h('rect', { x: cx(c) - 45, y: l.y0 + 1, width: 90, height: l.th - 2, rx: 4, fill: 'none', stroke: '#0f172a', strokeWidth: 6 }), h('rect', { x: cx(c) - 45, y: l.y0 + 1, width: 90, height: l.th - 2, rx: 4, fill: 'none', stroke: '#fbbf24', strokeWidth: 3.5 })); }) : null,
+            done && c === kase.gapIn ? h('g', { 'data-geology-fossil-gap': 'true' }, ['#ffffff', '#b91c1c'].map(function (s, i) { return h('path', { key: s, d: 'M' + (cx(c) - 46) + ' ' + gapAt.y + 'q5.75 -5 11.5 0t11.5 0t11.5 0t11.5 0t11.5 0t11.5 0t11.5 0t11.5 0', fill: 'none', stroke: s, strokeWidth: i ? 2.8 : 6 }); })) : null);
+        })),
+      step > 2 ? null : cliffs.map(function (cl, c) {            // real buttons over the picture, so keyboard and screen reader work as usual
+        if (step === 0 && c !== kase.to) return null; if (step === 2 && c !== kase.gapIn) return null;
+        return cl.layers.map(function (l, i) {
+          if (step === 2 && i === cl.layers.length - 1) return null;
+          var y0 = step === 2 ? l.y0 - 15 : l.y0, high = step === 2 ? 30 : l.th, x0 = step === 2 ? cx(c) + (c === 2 ? -62 : 32) : cx(c) - 46, wide = step === 2 ? 30 : 92, no = wrong.indexOf(c + '-' + i) >= 0;
+          var name = step === 2 ? t('stem.geology.ui.fossil_between', 'Cliff {n}. Between these fossils: {a}, {b}.', { n: c + 1, a: F[l.age].title, b: F[cl.layers[i + 1].age].title }) : t('stem.geology.ui.fossil_layer', 'Cliff {n}. Rock: {rock}. Fossil: {fossil}.', { n: c + 1, rock: ROCKS[l.rock].name, fossil: F[l.age].title });
+          return h('button', { key: step + '-' + c + '-' + i, type: 'button', disabled: no, 'aria-label': name, 'data-geology-fossil-pick': c + '-' + i, onClick: function () { answer(c, i); }, className: 'absolute rounded focus-visible:ring-2',
+            style: { left: x0 / 3.6 + '%', width: wide / 3.6 + '%', top: (y0 - sky0) / tall * 100 + '%', height: high / tall * 100 + '%', padding: 0, background: step === 2 ? '#0f172a' : 'transparent', borderRadius: step === 2 ? 999 : 6, border: no ? '3px solid ' + (step === 2 ? '#fb7185' : '#e11d48') : (step === 2 ? '2px solid #fbbf24' : '2px dashed ' + (step === 0 ? '#0f172a' : 'transparent')), color: '#ffffff', fontSize: 14, fontWeight: 900, lineHeight: 1, cursor: no ? 'default' : 'pointer' } }, no ? h('span', { 'aria-hidden': 'true', style: { color: step === 2 ? '#ffffff' : '#9f1239', background: step === 2 ? 'transparent' : '#ffffff', borderRadius: 6, padding: '0 4px' } }, '✗') : (step === 2 ? h('span', { 'aria-hidden': 'true' }, '?') : null));
+        });
+      }));
+    return h('div', { 'data-geology-fossils': n, 'data-geology-fossil-step': step },
+      h('p', { className: 'text-xs leading-relaxed ' + look.ink }, t('stem.geology.ui.fossil_intro', 'Some kinds of sea life lived in many seas, but only for a short time. Their fossils show how old a layer is. Geologists call them index fossils. With them you can compare cliffs that are hundreds of kilometers apart.')),
+      h('div', { className: 'mt-3 grid gap-4 md:grid-cols-2' },
+        h('div', { className: 'min-w-0' }, picture,
+          h('ul', { className: 'mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs ' + look.ink }, ['sandstone', 'shale', 'limestone'].map(function (k) { return h('li', { key: k, className: 'flex items-center gap-1.5' }, h('span', { 'aria-hidden': 'true', className: 'inline-block h-3 w-4 rounded-sm border border-slate-500', style: { background: hex(ROCKS[k].color) } }), ROCKS[k].name); }))),
+        h('div', { className: 'min-w-0 space-y-2' },
+          h('div', { ref: askRef, tabIndex: -1, className: 'rounded-lg border p-3 ' + look.box },
+            told ? h('p', { className: 'mb-2 text-xs leading-relaxed ' + look.ink, 'data-geology-fossil-told': told.ok ? 'right' : 'wrong' }, h('span', { 'aria-hidden': 'true', className: 'font-black' }, told.ok ? '✓ ' : '✗ '), told.text) : null,
+            done ? h('div', { className: 'space-y-2 text-xs leading-relaxed ' + look.ink, 'data-geology-fossil-done': 'true' }, h('p', { className: 'font-black ' + look.accent }, starRow(h, t, Math.max(1, 3 - slips))),
+              h('p', null, t('stem.geology.ui.fossil_done', 'The bands now join all layers of the same age. The red line shows where a layer is missing.')),
+              h('p', { className: look.muted }, t('stem.geology.ui.fossil_real', 'Real cliffs have many more layers and gaps, and geologists use thousands of index fossils. The numbers in the list come from volcanic ash between such layers. Its crystals work like the rock clock.')),
+              h('button', { type: 'button', 'data-geology-fossil-next': 'true', onClick: function () { setN(n + 1); setStep(0); setWrong([]); setSlips(0); setTold(null); }, className: look.btn + look.on }, t('stem.geology.ui.clock_next', 'Next case')))
+              : h('p', { className: 'text-sm font-black leading-snug ' + look.ink }, h('span', { className: look.accent }, (step + 1) + '/3 '), questions[step])),
+          h('h4', { className: 'text-xs font-black ' + look.ink }, t('stem.geology.ui.fossil_list', 'Index fossils, youngest on top')),
+          h('ol', { className: 'space-y-1', 'data-geology-fossil-list': 'true' }, F.slice().reverse().map(function (f) {
+            return h('li', { key: f.id, className: 'flex items-center gap-2 text-xs ' + look.ink }, h('svg', { viewBox: '-20 -18 40 36', 'aria-hidden': 'true', className: 'shrink-0', style: { width: 44, height: 40 } }, h('ellipse', { rx: 19, ry: 17, fill: '#fffbeb', stroke: '#3b2412', strokeWidth: 0.8 }), fossilArt(h, f.id, {})),
+              h('span', { className: 'min-w-0 leading-snug' }, h('strong', null, f.title), ' ', h('em', { lang: 'la' }, f.latin), ' · ', f.label, ' · ', h('span', { className: look.accent }, t('stem.geology.ui.fossil_ago', 'about {age} ago', { age: years(f.ma) })), h('span', { className: 'block ' + look.muted }, f.body)));
+          })), fossilTimeline(h, t, props.isDark || props.isContrast))));
+  }
+  // ── Bone dig: the board and the game ──
+  function boneArt(h, bones) {                                 // dark outline first, then the bone in a light color
+    var path = function (p) { return 'M' + p.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'); }, dark = '#4a3521', light = '#f6ead2', out = [];
+    bones.forEach(function (b, i) { if (!b.kind || b.kind === 'spine') out.push(h('path', { key: 'o' + i, d: path(b.p), fill: 'none', stroke: dark, strokeWidth: b.w + 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' })); });
+    bones.forEach(function (b, i) {
+      if (b.kind === 'skull') out.push(h('path', { key: 's' + i, d: path(b.p) + 'Z', fill: light, stroke: dark, strokeWidth: 1.6, strokeLinejoin: 'round' }));
+      else if (b.kind === 'eye') out.push(h('circle', { key: 'e' + i, cx: b.p[0][0], cy: b.p[0][1], r: b.r, fill: '#8a6d4b', stroke: dark, strokeWidth: 1.2 }));
+      else if (b.kind === 'teeth') { var a = b.p[0], z = b.p[1], d = '', k; for (k = 0; k <= 9; k++) { var x = a[0] + (z[0] - a[0]) * k / 9, y = a[1] + (z[1] - a[1]) * k / 9; d += 'M' + (x - 1.3 * b.w).toFixed(1) + ' ' + y.toFixed(1) + 'l' + (1.3 * b.w).toFixed(1) + ' ' + (4 * b.w).toFixed(1) + 'l' + (1.3 * b.w).toFixed(1) + ' ' + (-4 * b.w).toFixed(1) + 'z'; } out.push(h('path', { key: 't' + i, d: d, fill: '#ffffff', stroke: dark, strokeWidth: 0.7 })); }
+      else out.push(h('path', { key: 'b' + i, d: path(b.p), fill: 'none', stroke: light, strokeWidth: b.w, strokeLinecap: b.kind === 'spine' ? 'butt' : 'round', strokeLinejoin: 'round', strokeDasharray: b.kind === 'spine' ? (b.w * 0.85).toFixed(1) + ' 1.5' : undefined }));
+    });
+    return h('g', { key: 'bones' }, out);
+  }
+  function GeologyBoneDig(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), saved = props.saved || {}, uid = 'geo-bone-' + R.useMemo(function () { return Math.random().toString(36).slice(2, 7); }, []);
+    var s1 = R.useState(Math.max(1, Math.floor(Number(saved.n) || 1))), n = s1[0], setN = s1[1], kase = R.useMemo(function () { return boneCase(n); }, [n]);
+    var s2 = R.useState({}), open = s2[0], setOpen = s2[1];     // square → 'bone' · 'broken' · 'empty'
+    var s3 = R.useState(0), used = s3[0], setUsed = s3[1];
+    var s4 = R.useState('brush'), tool = s4[0], setTool = s4[1];
+    var s5 = R.useState(null), note = s5[0], setNote = s5[1];
+    var s6 = R.useState([]), wrong = s6[0], setWrong = s6[1];
+    var s7 = R.useState(false), solved = s7[0], setSolved = s7[1];
+    var s8 = R.useState(kase.start), focus = s8[0], setFocus = s8[1], boardRef = R.useRef(null), askRef = R.useRef(null), s9 = R.useState(''), paper = s9[0], setPaper = s9[1];
+    var rock = FORMATION_ROCKS[kase.animal.rock], total = kase.cells.length, stateOf = function (id) { return id === kase.start ? 'bone' : open[id]; };
+    var found = kase.cells.filter(function (id) { return stateOf(id); }).length, broken = Object.keys(open).filter(function (id) { return open[id] === 'broken'; }).length, left = kase.hours - used, all = found === total, over = all || left < SHOVEL_HOURS;
+    R.useEffect(function () { if (over && askRef.current && (!document.activeElement || document.activeElement === document.body)) askRef.current.focus({ preventScroll: true }); }, [over]);   // the squares are gone: keep the keyboard at the question
+    var letters = 'ABCDEFGHIJ', nameOf = function (id) { var p = id.split('-'); return letters.charAt(Number(p[0])) + (Number(p[1]) + 1); };
+    function labelOf(id) {
+      var s = stateOf(id), p = id.split('-'), v = { id: nameOf(id) };
+      if (s === 'bone') return t('stem.geology.ui.dig_sq_bone', 'Square {id}. Bone.', v); if (s === 'broken') return t('stem.geology.ui.dig_sq_broken', 'Square {id}. Broken bone.', v);
+      if (s === 'empty') return t('stem.geology.ui.dig_sq_empty', 'Square {id}. No bone. Squares with bone around it: {n}.', { id: v.id, n: boneAround(kase, Number(p[0]), Number(p[1])) });
+      return t('stem.geology.ui.dig_sq_covered', 'Square {id}. Still covered.', v);
+    }
+    function dig(id) {
+      setFocus(id); var cost = tool === 'brush' ? BRUSH_HOURS : SHOVEL_HOURS;
+      if (over || stateOf(id)) return;
+      if (cost > left) { var late = t('stem.geology.ui.dig_no_time', 'There is not enough time left for the brush.'); setNote({ bad: true, text: late }); props.announce(late); return; }
+      var bone = kase.cells.indexOf(id) >= 0, s = bone ? (tool === 'brush' ? 'bone' : 'broken') : 'empty', next = Object.assign({}, open); next[id] = s; setOpen(next); setUsed(used + cost);
+      var msg = s === 'broken' ? t('stem.geology.ui.dig_broke', 'Crack! The shovel broke a bone. Use the brush where you expect bones.') : (s === 'empty' && tool === 'brush' ? t('stem.geology.ui.dig_waste', 'No bone here, and the brush took 3 hours. Look at the bones you can see: where do they go on?') : null);
+      setNote(msg ? { bad: true, text: msg } : null);
+      props.announce(msg || (s === 'bone' ? t('stem.geology.ui.dig_sq_bone', 'Square {id}. Bone.', { id: nameOf(id) }) : t('stem.geology.ui.dig_sq_empty', 'Square {id}. No bone. Squares with bone around it: {n}.', { id: nameOf(id), n: boneAround(kase, Number(id.split('-')[0]), Number(id.split('-')[1])) })));
+    }
+    function key(e, c, r) {
+      var to = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!to) return; e.preventDefault();
+      var id = Math.max(0, Math.min(BONE_COLS - 1, c + to[0])) + '-' + Math.max(0, Math.min(BONE_ROWS - 1, r + to[1])); setFocus(id);
+      var el = boardRef.current && boardRef.current.querySelector('[data-geology-bone-square="' + id + '"]'); if (el) el.focus();
+    }
+    function answer(id) {
+      if (solved || wrong.indexOf(id) >= 0) return;
+      if (id !== kase.animal.id) { setWrong(wrong.concat([id])); props.announce(kase.animal.cue); return; }
+      setSolved(true); props.onSave({ n: n + 1, solved: (Number(saved.solved) || 0) + 1 }); props.announce(kase.animal.outcome);
+    }
+    var ink = props.isDark || props.isContrast ? '#ffffff' : '#0f172a', cover = hex(rock.color), P = SECTION_PATTERNS[sectionPatternFor(kase.animal.rock, rock.type)], light = sectionInkIsDark(rock.color), W = BONE_COLS * BONE_CELL, H = BONE_ROWS * BONE_CELL, grid = [], r, c;
+    for (r = 0; r < BONE_ROWS; r++) for (c = 0; c < BONE_COLS; c++) grid.push([c, r, c + '-' + r]);
+    var hidden = grid.filter(function (g) { return !stateOf(g[2]); }), box = function (g) { return 'M' + g[0] * BONE_CELL + ' ' + g[1] * BONE_CELL + 'h40v40h-40z'; };
+    var board = h('div', { className: 'relative', style: { maxWidth: 620, direction: 'ltr' } },
+      h('svg', { viewBox: '-22 -20 ' + (W + 26) + ' ' + (H + 24), className: 'block w-full', 'aria-hidden': 'true' },
+        h('defs', null, h('pattern', { id: uid + 'p', width: P ? P[0] : 10, height: P ? P[1] : 10, patternUnits: 'userSpaceOnUse' }, P ? h('path', { d: P[2], fill: 'none', stroke: light ? '#0f172a' : '#ffffff', strokeOpacity: 0.3, strokeWidth: P[3], strokeLinecap: 'round' }) : null)),
+        letters.split('').map(function (l, i) { return h('text', { key: l, x: i * BONE_CELL + 20, y: -6, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: ink }, l); }), [1, 2, 3, 4, 5, 6].map(function (k) { return h('text', { key: k, x: -11, y: k * BONE_CELL - 15, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: ink }, k); }),
+        h('rect', { width: W, height: H, fill: '#a78a67' }), h('path', { d: 'M12 30q20-8 44 0M90 210q24-9 50 0M250 28q26-8 54 2M330 206q20-8 46 0M170 224q14-5 30 0M20 150q12-6 26 0', stroke: '#7c6141', strokeOpacity: 0.55, strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round' }),
+        boneArt(h, kase.bones), over ? null : h('path', { d: grid.filter(function (g) { return stateOf(g[2]) === 'empty'; }).map(box).join(''), fill: '#a78a67' }),   // a bone tip too small to count stays out of sight
+        hidden.length ? h('g', { opacity: over ? 0.42 : 1 }, h('path', { d: hidden.map(box).join(''), fill: cover }), h('path', { d: hidden.map(box).join(''), fill: 'url(#' + uid + 'p)' }), h('path', { d: hidden.map(box).join(''), fill: 'none', stroke: light ? '#0f172a' : '#ffffff', strokeOpacity: 0.55, strokeWidth: 1.2 })) : null,
+        grid.map(function (g) {
+          var s = stateOf(g[2]), x = g[0] * BONE_CELL, y = g[1] * BONE_CELL, k = s === 'empty' ? boneAround(kase, g[0], g[1]) : 0;
+          if (!s || (over && s === 'empty')) return null;
+          return h('g', { key: g[2] }, h('path', { d: box(g), fill: 'none', stroke: '#4a3521', strokeOpacity: 0.35, strokeWidth: 0.8 }), s === 'empty' ? h('text', { x: x + 20, y: y + 26, textAnchor: 'middle', fontSize: 17, fontWeight: 900, fill: '#24170b' }, k || '·') : null, s === 'broken' ? h('path', { d: 'M' + (x + 8) + ' ' + (y + 6) + 'l8 9l-5 6l11 7l-3 8M' + (x + 30) + ' ' + (y + 8) + 'l-7 8l5 5l-8 9', fill: 'none', stroke: '#b91c1c', strokeWidth: 2.6, strokeLinejoin: 'round', strokeLinecap: 'round' }) : null);
+        })),
+      over ? null : h('div', { ref: boardRef, role: 'group', 'aria-label': t('stem.geology.ui.dig_board', 'Dig site with 60 squares. Move with the arrow keys.'), style: { position: 'absolute', left: 22 / (W + 26) * 100 + '%', top: 20 / (H + 24) * 100 + '%', width: W / (W + 26) * 100 + '%', height: H / (H + 24) * 100 + '%', display: 'grid', gridTemplateColumns: 'repeat(10, 1fr)', gridTemplateRows: 'repeat(6, 1fr)' } }, grid.map(function (g) {
+        return h('button', { key: g[2], type: 'button', tabIndex: focus === g[2] ? 0 : -1, 'aria-label': labelOf(g[2]), 'aria-disabled': stateOf(g[2]) ? 'true' : undefined, 'data-geology-bone-square': g[2], 'data-state': stateOf(g[2]) || 'covered', onClick: function () { dig(g[2]); }, onKeyDown: function (e) { key(e, g[0], g[1]); }, className: 'min-w-0 focus-visible:ring-2', style: { background: 'transparent', border: 0, padding: 0, minHeight: 0, cursor: stateOf(g[2]) ? 'default' : 'pointer' } });
+      })));
+    var stars = Math.max(1, 3 - (broken || !all ? 1 : 0) - (wrong.length ? 1 : 0));
+    return h('div', { 'data-geology-bones': n, 'data-geology-bones-over': over ? (all ? 'all' : 'time') : 'no' },
+      h('p', { className: 'text-xs leading-relaxed ' + look.ink }, t('stem.geology.ui.dig_intro', 'A hiker found a bone sticking out of the rock. The rest of the skeleton is still buried. Dig it out before your time runs out!') + ' ', h('strong', null, t('stem.geology.ui.dig_rock', 'Rock at this site: {rock}.', { rock: rock.name }))),
+      h('div', { className: 'mt-3 grid gap-4 md:grid-cols-2' },
+        h('div', { className: 'min-w-0' }, board),
+        h('div', { className: 'min-w-0 space-y-3' },
+          h('div', { className: 'flex flex-wrap gap-2 text-xs font-bold ' + look.ink, 'aria-live': 'off' }, h('span', { className: 'rounded-lg border px-3 py-2 tabular-nums ' + look.box, 'data-geology-bones-left': left }, '⏱️ ' + t('stem.geology.ui.dig_left', 'Hours left: {n}', { n: left })), h('span', { className: 'rounded-lg border px-3 py-2 tabular-nums ' + look.box, 'data-geology-bones-found': found }, '🦴 ' + t('stem.geology.ui.dig_found', 'Squares with bone: {n} of {total}', { n: found, total: total }))),
+          over ? null : h('div', null, h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.dig_tools', 'Choose a tool') }, [['brush', '🖌️', t('stem.geology.ui.dig_brush', 'Brush: careful, 3 hours')], ['shovel', '⛏️', t('stem.geology.ui.dig_shovel', 'Shovel: quick, 1 hour')]].map(function (o) {
+            return h('button', { key: o[0], type: 'button', 'aria-pressed': tool === o[0] ? 'true' : 'false', 'data-geology-bone-tool': o[0], onClick: function () { setTool(o[0]); }, className: look.btn + (tool === o[0] ? look.on : look.idle) }, h('span', { 'aria-hidden': 'true' }, o[1] + ' '), o[2]);
+          })), h('p', { className: 'mt-2 text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.dig_rule', 'Follow the bones with the brush. The shovel breaks bones, so use it only where you expect none. A number shows how many of the squares around it hold bone.'))),
+          note && !over ? h('p', { className: 'rounded-lg border p-2.5 text-xs leading-relaxed ' + look.box + ' ' + look.ink, 'data-geology-bones-note': 'true' }, note.text) : null,
+          over ? h('div', { className: 'rounded-lg border p-3 ' + look.box },
+            h('p', { className: 'text-xs leading-relaxed ' + look.ink }, (all ? t('stem.geology.ui.dig_all', 'You found the whole skeleton!') : t('stem.geology.ui.dig_time', 'Time is up. Heavy rain is coming, so the crew covers the rest to protect it. The faint bones show what is still buried.')) + (broken ? ' ' + t('stem.geology.ui.dig_glue', 'The broken bones have to be glued together in the museum.') : '')),
+            h('p', { ref: askRef, tabIndex: -1, className: 'mt-2 text-sm font-black leading-snug ' + look.ink }, t('stem.geology.ui.dig_question', 'Look at the bones and the rock. How did this animal live?')),
+            h('div', { className: 'mt-2 grid gap-2', role: 'group', 'aria-label': t('stem.geology.ui.dig_question', 'Look at the bones and the rock. How did this animal live?') }, DIG_ANIMALS.map(function (a) {
+              var no = wrong.indexOf(a.id) >= 0, yes = solved && a.id === kase.animal.id;
+              return h('button', { key: a.id, type: 'button', disabled: no || (solved && !yes), 'data-geology-bone-option': a.id, onClick: function () { answer(a.id); }, style: yes || no ? { borderColor: yes ? '#10b981' : '#f43f5e' } : null, className: 'min-h-11 rounded-lg border-2 px-3 py-2 text-left text-xs font-bold focus-visible:ring-2 disabled:opacity-50 ' + look.idle }, (yes ? '✓ ' : (no ? '✗ ' : '')) + a.label);
+            })),
+            solved ? h('div', { className: 'mt-2 space-y-2 text-xs leading-relaxed ' + look.ink, 'data-geology-bone-result': 'right' }, h('p', { className: 'font-black ' + look.accent }, starRow(h, t, stars)), h('p', null, kase.animal.outcome),
+              h('p', { className: look.muted }, t('stem.geology.ui.dig_fact', 'Real crews draw every square on a map before they lift a bone. Then they wrap the bone in plaster, like a broken arm, so it survives the trip.')),
+              h('button', { type: 'button', 'data-geology-bone-next': 'true', onClick: function () { var k = boneCase(n + 1); setN(n + 1); setOpen({}); setUsed(0); setTool('brush'); setNote(null); setWrong([]); setSolved(false); setFocus(k.start); }, className: look.btn + look.on }, t('stem.geology.ui.dig_next', 'Next dig')))
+              : (wrong.length ? h('p', { className: 'mt-2 text-xs leading-relaxed ' + look.ink, 'data-geology-bone-result': 'wrong' }, h('strong', null, t('stem.geology.ui.dig_clue', 'Look closely:') + ' '), kase.animal.cue) : null)) : null)),
+      h('div', { className: 'mt-3 flex flex-wrap items-center gap-2' }, h('button', { type: 'button', 'data-geology-bone-paper': 'true', onClick: function () { var text = geologyPaperNote(t, openGeologyPaper(geologyPaperDig(n, t), 'geology-bone-dig.html')); setPaper(text); props.announce(text); }, className: look.btn + look.idle }, h('span', { 'aria-hidden': 'true' }, '🖨️ '), t('stem.geology.ui.pdig_open', 'Play this dig on paper, in pairs')),
+        paper ? h('p', { className: 'text-xs font-semibold ' + look.accent, 'data-geology-bone-paper-note': 'true' }, paper) : null));
+  }
+  // ── Picture dictionary: cards to read, to cover and guess, to find in the big block and to print ──
+  function wordRing(h, w) { return h('g', { key: 'ring', transform: 'translate(' + (w.at * 336).toFixed(1) + ' ' + (w.D * 24).toFixed(1) + ')' }, [h('circle', { key: 'a', r: 21, fill: 'none', stroke: '#0f172a', strokeWidth: 9 }), h('circle', { key: 'b', r: 21, fill: 'none', stroke: '#facc15', strokeWidth: 5 })]); }
+  function GeologyWordBook(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark);
+    var s1 = R.useState(false), open = s1[0], setOpen = s1[1], s2 = R.useState(0), cover = s2[0], setCover = s2[1];   // cover: 0 = words shown, otherwise the number of the shuffled round
+    var s3 = R.useState({}), known = s3[0], setKnown = s3[1], s4 = R.useState(''), note = s4[0], setNote = s4[1];
+    var order = cover ? paperOrder(ROCK_WORDS.length, cover) : ROCK_WORDS.map(function (w, i) { return i; }), round = R.useRef(0);
+    function print() { var text = geologyPaperNote(t, openGeologyPaper(geologyPaperWords(t), 'geology-word-cards.html')); setNote(text); props.announce(text); }
+    return h('section', { className: 'rounded-xl border p-3 ' + look.card, 'aria-labelledby': 'geology-words-title', 'data-geology-words': open ? 'open' : 'closed' },
+      h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+        h('div', { className: 'min-w-0' }, h('h3', { id: 'geology-words-title', className: 'text-sm font-black ' + look.ink }, '📖 ' + t('stem.geology.ui.words_title', 'Words with pictures')), h('p', { className: 'mt-0.5 text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.words_intro', 'Twenty words that geologists use, each with a cross-section. The ring shows the spot.'))),
+        h('button', { type: 'button', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': open ? 'geology-words-list' : undefined, 'data-geology-words-toggle': 'true', onClick: function () { setOpen(!open); }, className: look.btn + (open ? look.idle : look.on) }, open ? t('stem.geology.ui.words_close', 'Close the dictionary') : t('stem.geology.ui.words_open', 'Open the dictionary'))),
+      open ? h('div', { id: 'geology-words-list' },
+        h('div', { className: 'mt-3 flex flex-wrap items-center gap-1.5' },
+          h('button', { type: 'button', 'aria-pressed': cover ? 'true' : 'false', 'data-geology-words-cover': 'true', onClick: function () { setKnown({}); setCover(cover ? 0 : ++round.current); }, className: look.btn + (cover ? look.on : look.idle) }, '🙈 ' + t('stem.geology.ui.words_cover', 'Cover the words')),
+          h('button', { type: 'button', 'data-geology-words-print': 'true', onClick: print, className: look.btn + look.idle }, '🖨️ ' + t('stem.geology.ui.words_print', 'Print word cards')),
+          note ? h('span', { className: 'text-xs font-semibold ' + look.accent, 'data-geology-words-note': 'true' }, note) : null),
+        cover ? h('p', { className: 'mt-2 text-xs leading-relaxed ' + look.ink }, t('stem.geology.ui.words_cover_text', 'Say the word for each ring out loud. Then uncover the card and check.')) : null,
+        h('ul', { className: 'mt-3 grid gap-3', style: { listStyle: 'none', padding: 0, gridTemplateColumns: 'repeat(auto-fill, minmax(min(210px, 100%), 1fr))' } }, order.map(function (i, k) {
+          var w = ROCK_WORDS[i], shown = !cover || known[w.id];
+          return h('li', { key: w.id, className: 'flex min-w-0 flex-col rounded-lg border p-2 ' + look.box, 'data-geology-word': w.id, 'data-shown': shown ? 'true' : 'false' },
+            miniSection(h, props, normalizeFormation({ id: w.f }), { az: w.az, over: wordRing(h, w) }),
+            shown ? h('h4', { className: 'mt-2 text-sm font-black ' + look.ink }, w.title) : null, shown ? h('p', { className: 'mt-0.5 flex-1 text-xs leading-relaxed ' + look.ink }, w.body) : null,
+            shown ? h('button', { type: 'button', id: 'geology-word-' + w.id, disabled: !!props.walking, 'data-geology-word-show': w.id, 'aria-label': t('stem.geology.ui.words_show_label', 'Show it in the block: {word}', { word: w.title }), onClick: function () { props.onShow(w); }, className: look.btn + look.idle + ' mt-2' }, '🔎 ' + t('stem.geology.ui.words_show', 'Show it in the block'))
+              : h('button', { type: 'button', 'data-geology-word-uncover': w.id, 'aria-label': t('stem.geology.ui.words_uncover_label', 'Card {n}: {place}. Uncover the word', { n: k + 1, place: FORMATIONS[w.f].label }), onClick: function () { var next = Object.assign({}, known); next[w.id] = 1; setKnown(next); if (Object.keys(next).length === 5 && props.onPractice) props.onPractice(); props.announce(w.title + '. ' + w.body); setTimeout(function () { var el = document.getElementById('geology-word-' + w.id); if (el) el.focus(); }, 0); }, className: look.btn + look.on + ' mt-2' }, t('stem.geology.ui.words_uncover', 'Uncover the word')));
+        }))) : null);
+  }
+  // Two sheets to cut up: pictures and words, for a game of pairs or a word wall.
+  function geologyPaperWords(t) {
+    var grid = function (cells) { return '<div class="cards">' + cells.join('') + '</div>'; }, title = t('stem.geology.ui.words_title', 'Words with pictures');
+    var pictures = ROCK_WORDS.map(function (w, i) { return '<div class="card">' + paperSvg(paperRock(normalizeFormation({ id: w.f }), w.az === 0 ? sectionLine(0, 0) : null, 'w' + i) + '<path d="M0 0H336V288H0Z" fill="none" stroke="#0f172a" stroke-width="2"/>' + wordRing(paperTag, w), '-1 -1 338 290', t('stem.geology.ui.words_picture', 'Picture {n}', { n: i + 1 })) + '</div>'; });
+    var words = paperOrder(ROCK_WORDS.length, 2).map(function (i) { return '<div class="card"><h2>' + paperEsc(ROCK_WORDS[i].title) + '</h2><p>' + paperEsc(ROCK_WORDS[i].body) + '</p></div>'; });
+    return { title: title, body: '<div class="bar no-print"><button type="button" data-allo-print="1">' + paperEsc(t('stem.geology.ui.words_print', 'Print word cards')) + '</button></div>'
+      + '<section class="sheet"><h1>' + paperEsc(title) + '</h1><p>' + paperEsc(t('stem.geology.ui.words_paper1', 'Cut out all the cards on both sheets. Mix them, turn them over and find the pairs: a picture and its word.')) + '</p>' + grid(pictures) + '</section><section class="sheet"><p>' + paperEsc(t('stem.geology.ui.words_paper2', 'Solution, picture by picture, row by row: {list}.', { list: ROCK_WORDS.map(function (w, i) { return (i + 1) + ' ' + w.title; }).join(' · ') })) + '</p>' + grid(words) + '</section>',
+      css: PAPER_CSS + '.cards{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px dashed #64748b;border-left:1px dashed #64748b}.card{border-right:1px dashed #64748b;border-bottom:1px dashed #64748b;padding:8px;height:164px;box-sizing:border-box;overflow:hidden;text-align:center}.card svg{display:block;margin:0 auto;width:100%;height:auto}.card h2{margin:6px 0 4px;font-size:14.5px;overflow-wrap:anywhere}.card p{margin:0;font-size:11.5px;line-height:1.35}' };
+  }
+  // ── A good way through: six steps in a sensible order, each one jumps to its place and checks itself off ──
+  function GeologyPath(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), done = props.done || {};
+    var tab = function (id) { return '[data-geology-challenge-tab="' + id + '"]'; }, pressed = function (el) { return el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-expanded') === 'true' || el.getAttribute('aria-selected') === 'true'; };
+    var steps = [
+      { id: 'tour', icon: '🧭', label: t('stem.geology.ui.tour_start', 'Show me around'), press: '[data-geology-tour-start]', view: '[data-geology-tour]', focus: '[data-geology-tour-next]', block: 'center' },
+      { id: 'dig', icon: '⛏️', label: t('stem.geology.ui.section_plan', 'Plan a dig'), press: '[data-geology-open-plan]', block: 'center' },
+      { id: 'words', icon: '📖', label: t('stem.geology.ui.path_words', 'Learn the words'), press: '[data-geology-words-toggle]', view: '[data-geology-words]', focus: '[data-geology-words-cover]' },
+      { id: 'case', icon: '🕵️', label: t('stem.geology.ui.path_case', 'Solve a case'), press: tab('detective'), view: '[data-geology-challenges]' },
+      { id: 'build', icon: '🛠️', label: FORMATIONS.custom.label, press: '[data-geology-formation="custom"]', view: '[data-geology-event-lab]', focus: '[data-geology-event-lab] button' },
+      { id: 'jobs', icon: '👷', label: t('stem.geology.ui.tab_jobs', 'Geologist at work'), press: tab('jobs'), view: '[data-geology-challenges]' }
+    ], next = steps.filter(function (s) { return !done[s.id]; })[0];
+    function go(s) {
+      var el = document.querySelector(s.press); if (!el) return;
+      if (!pressed(el)) el.click();
+      setTimeout(function () {                                 // the place may only exist after the press
+        var to = (s.focus && document.querySelector(s.focus)) || document.querySelector(s.press), view = (s.view && document.querySelector(s.view)) || to;
+        if (to) to.focus({ preventScroll: true }); if (view && view.scrollIntoView) view.scrollIntoView({ behavior: 'auto', block: s.block || 'start' });
+      }, 60);
+    }
+    return h('nav', { className: 'mb-3 rounded-xl border p-3 ' + look.card, 'aria-labelledby': 'geology-path-title', 'data-geology-path': next ? next.id : 'done' },
+      h('h3', { id: 'geology-path-title', className: 'text-sm font-black ' + look.ink }, '🥾 ' + t('stem.geology.ui.path_title', 'A good way through')),
+      h('p', { className: 'mt-0.5 text-xs leading-relaxed ' + look.muted }, next ? t('stem.geology.ui.path_intro', 'Six steps, from looking to deciding. You can also take them in any order.') : t('stem.geology.ui.path_all', 'All six steps done. Now pick any formation and explain it to someone else.')),
+      h('ol', { className: 'mt-2 flex flex-wrap gap-1.5', style: { listStyle: 'none', padding: 0 } }, steps.map(function (s, i) {
+        return h('li', { key: s.id }, h('button', { type: 'button', disabled: !!props.walking, 'aria-current': s === next ? 'step' : undefined, 'data-geology-path-step': s.id, 'data-done': done[s.id] ? 'true' : 'false', onClick: function () { go(s); }, className: look.btn + (s === next ? look.on : look.idle) },
+          h('span', { 'aria-hidden': 'true' }, (done[s.id] ? '✓' : i + 1) + ' ' + s.icon + ' '), s.label, done[s.id] ? h('span', { className: 'sr-only' }, '. ' + t('stem.geology.ui.path_done', 'Done')) : null));
+      })));
+  }
+  // ── Draw the layers: set the points, then uncover the ground ──
+  function GeologyDrawLayers(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), saved = props.saved || {};
+    var s1 = R.useState(Math.max(1, Math.floor(Number(saved.n) || 1))), n = s1[0], setN = s1[1];
+    var kase = R.useMemo(function () { return drawCase(n); }, [n]);
+    var s2 = R.useState(function () { return drawStart(kase); }), line = s2[0], setLine = s2[1];
+    var s3 = R.useState([]), extra = s3[0], setExtra = s3[1], s4 = R.useState(null), told = s4[0], setTold = s4[1];
+    var svgRef = R.useRef(null), nextRef = R.useRef(null), grab = R.useRef(-1), pen = R.useRef(false), k = 24;
+    var rock = FORMATION_ROCKS[kase.rock].name, upper = FORMATION_ROCKS[kase.upper].name, holes = DRAW_HOLES.concat(extra).sort(function (a, b) { return a - b; });
+    var metres = function (d) { return t('stem.geology.ui.metres', '{n} m', { n: formatMeasurementNumber(Math.round(d * 10) * 10, 0) }); };
+    var isHole = function (i) { return holes.indexOf(i) >= 0; };
+    function put(i, d) { setLine(function (was) { var next = was.slice(); next[i] = Math.round(fpClampN(d, 0.4, 11.6) / 0.2) * 0.2; return next; }); }
+    function follow(e) {                                       // the nearest free point takes the height of the pointer, so sweeping across draws the whole line
+      var box = svgRef.current.getBoundingClientRect(), X = ((e.clientX - box.left) / box.width * 396 - 52) / k, D = ((e.clientY - box.top) / box.height * 326 - 20) / k, best = -1;
+      DRAW_AT.forEach(function (x, i) { if (!isHole(i) && Math.abs(x - X) < 0.8 && (best < 0 || Math.abs(x - X) < Math.abs(DRAW_AT[best] - X))) best = i; });
+      if (best >= 0) grab.current = best; if (grab.current >= 0) put(grab.current, D);
+    }
+    function drill(i) {
+      setExtra(extra.concat([i])); setLine(function (was) { var next = was.slice(); next[i] = kase.truth[i]; return next; });
+      props.announce(holeText(i));
+    }
+    function slopeText(s) {
+      if (s == null || Math.abs(s) > 1.5) return t('stem.geology.ui.draw_in_fault', 'inside crushed fault rock');
+      var deg = Math.round(Math.atan(Math.abs(s || 0)) * 180 / Math.PI);
+      return deg < 2 ? t('stem.geology.ui.draw_flat', 'lies flat') : (s > 0 ? t('stem.geology.ui.draw_east', 'sinks {n}° toward the east', { n: deg }) : t('stem.geology.ui.draw_west', 'sinks {n}° toward the west', { n: deg }));
+    }
+    function holeText(i) { return t('stem.geology.ui.draw_hole', 'Hole {id}: top of the layer at {depth}, {slope}', { id: DRAW_NAMES[i], depth: metres(kase.truth[i]), slope: slopeText(kase.slopes[i]) }); }
+    function check() {
+      var score = drawScore(kase, line, extra); setTold(score);
+      props.onSave({ n: n + 1, solved: (Number(saved.solved) || 0) + (score.stars ? 1 : 0) });
+      props.announce(resultText(score) + ' ' + DRAW_KINDS[kase.kind].title + '. ' + DRAW_KINDS[kase.kind].body);
+      setTimeout(function () { if (nextRef.current) nextRef.current.focus({ preventScroll: true }); if (svgRef.current && svgRef.current.scrollIntoView) svgRef.current.scrollIntoView({ block: 'nearest' }); }, 0);
+    }
+    function resultText(score) { return score.hits.length === score.free.length ? t('stem.geology.ui.draw_all', 'All {n} points lie on the layer!', { n: score.free.length }) : t('stem.geology.ui.draw_some', '{n} of {total} points lie on the layer, give or take 60 m.', { n: score.hits.length, total: score.free.length }); }
+    function next() { var c = drawCase(n + 1); setN(n + 1); setLine(drawStart(c)); setExtra([]); setTold(null); grab.current = -1; }
+    var ink = props.isDark || props.isContrast ? '#e2e8f0' : '#1e293b', blank = props.isContrast ? '#1a1a1a' : (props.isDark ? '#334155' : '#cbd5e1'), sky = props.isContrast ? '#000000' : (props.isDark ? '#0b1726' : '#dbeafe');
+    var P = function (X, D) { return (X * k).toFixed(1) + ' ' + (D * k).toFixed(1); };
+    var ground = 'M0 288', strip = kase.walk.map(function (w, i) { ground += 'L' + P(i / 4, w[1]) + 'L' + P((i + 1) / 4, w[1]); return h('rect', { key: i, x: i * 6, y: w[1] * k, width: 6.4, height: 9, fill: hex(FORMATION_ROCKS[w[0]].color) }); });
+    var way = 'M' + line.map(function (d, i) { return P(DRAW_AT[i], d); }).join('L'), real = '', on = false;
+    kase.line.forEach(function (d, i) { var jump = d == null || (i && kase.line[i - 1] != null && Math.abs(d - kase.line[i - 1]) > 0.9); if (d == null) { on = false; return; } real += (on && !jump ? 'L' : 'M') + P(i / 8, d); on = true; });
+    var casing = function (d, color, wide, dash) { return [h('path', { key: 'a', d: d, fill: 'none', stroke: '#0f172a', strokeWidth: wide + 3, strokeLinejoin: 'round', strokeLinecap: 'round' }), h('path', { key: 'b', d: d, fill: 'none', stroke: color, strokeWidth: wide, strokeDasharray: dash, strokeLinejoin: 'round', strokeLinecap: 'round' })]; };
+    var picture = h('svg', { ref: svgRef, viewBox: '-52 -20 396 326', role: 'img', 'data-geology-draw-picture': kase.kind, className: 'block w-full select-none rounded', style: { direction: 'ltr', background: 'transparent', cursor: told ? 'default' : 'ns-resize' },
+      'aria-label': told ? t('stem.geology.ui.draw_picture_done', 'The real cross-section from west to east, with your line on top of it.') : t('stem.geology.ui.draw_picture', 'Hidden ground from west to east with boreholes. Your line for the top of the layer runs from point to point.'),
+      onPointerDown: function (e) { if (told || (e.button != null && e.button > 0)) return; grab.current = -1; pen.current = true; follow(e); try { svgRef.current.setPointerCapture(e.pointerId); } catch (x) {} },
+      onPointerMove: function (e) { if (!told && pen.current) follow(e); }, onPointerUp: function () { pen.current = false; }, onPointerCancel: function () { pen.current = false; } },
+      h('rect', { x: 0, y: 0, width: 336, height: 288, fill: sky }),
+      [0, 4, 8, 12].map(function (d) { return h('g', { key: d }, h('path', { d: 'M-5 ' + d * k + 'H0', stroke: ink, strokeWidth: 1.4 }), h('text', { x: -8, y: d * k + 4, textAnchor: 'end', fontSize: 11, fontWeight: 700, fill: ink }, metres(d))); }),
+      ['W', 'E'].map(function (e, i) { return h('text', { key: e, x: i ? 336 : 0, y: 302, textAnchor: i ? 'end' : 'start', fontSize: 13, fontWeight: 900, fill: ink }, compassLetter(props.compass, i ? 90 : 270)); }),
+      holes.map(function (i) { return h('text', { key: 'name' + i, x: DRAW_AT[i] * k, y: -6, textAnchor: 'middle', fontSize: 14, fontWeight: 900, fill: ink }, DRAW_NAMES[i]); }),
+      told ? miniSection(h, props, kase.formation, { attrs: { x: 0, y: 0, width: 336, height: 288 } })
+        : h('g', null, h('path', { d: ground + 'L336 288Z', fill: blank }), [[2.3, 9.8], [4.9, 2.7], [5.6, 7.4], [8.9, 10.2], [9.6, 4.2], [11.7, 8.1], [1.9, 5.3]].map(function (q, i) { return h('text', { key: i, x: q[0] * k, y: q[1] * k, fontSize: 24, fontWeight: 900, textAnchor: 'middle', fill: ink, opacity: 0.22 }, '?'); }), strip,
+          h('path', { d: ground.replace('M0 288L', 'M'), fill: 'none', stroke: ink, strokeWidth: 1.6 })),
+      told ? null : holes.map(function (i) {
+        var runs = withFormation(kase.formation, function () { return sectionColumn(sceneColumnAt(DRAW_AT[i], 7), 0, WORLD.h); });
+        return h('g', { key: 'hole' + i, 'data-geology-draw-hole': i }, runs.map(function (r, j) { var c = FORMATION_ROCKS[r[0]]; return c ? h('rect', { key: j, x: DRAW_AT[i] * k - 9, y: r[1] * k, width: 18, height: (r[2] - r[1]) * k, fill: hex(c.color) }) : null; }),
+          h('path', { d: 'M' + (DRAW_AT[i] * k - 9) + ' ' + (runs[0][0] === 'void' ? runs[0][2] * k : 0) + 'V288M' + (DRAW_AT[i] * k + 9) + ' ' + (runs[0][0] === 'void' ? runs[0][2] * k : 0) + 'V288', stroke: '#0f172a', strokeWidth: 1.6 }));
+      }),
+      told ? h('g', null, casing(real, '#ffffff', 2.6)) : null,
+      h('g', { 'data-geology-draw-line': 'true' }, casing(way, '#fbbf24', 3, told ? '7 6' : null)),
+      holes.map(function (i) { var s = kase.slopes[i], w; if (s == null || Math.abs(s) > 1.5) return null; w = 17 / Math.sqrt(1 + s * s); return h('g', { key: 'tick' + i }, casing('M' + (DRAW_AT[i] * k - w).toFixed(1) + ' ' + ((kase.truth[i] * k) - w * s).toFixed(1) + 'L' + (DRAW_AT[i] * k + w).toFixed(1) + ' ' + ((kase.truth[i] * k) + w * s).toFixed(1), '#ffffff', 4)); }),
+      DRAW_AT.map(function (X, i) {
+        if (isHole(i)) return null; var hit = told && told.hits.indexOf(i) >= 0;
+        return h('g', { key: 'p' + i, transform: 'translate(' + P(X, line[i]).replace(' ', ',') + ')', 'data-geology-draw-point': i }, told ? null : h('circle', { r: 19, fill: 'transparent', style: { touchAction: 'none' } }),
+          h('circle', { r: 10, fill: told ? (hit ? '#047857' : '#be123c') : '#ffffff', stroke: told ? '#ffffff' : '#0f172a', strokeWidth: 2.4, style: { pointerEvents: 'none' } }),
+          told ? h('path', { d: hit ? 'M-4 0l3 3.4l5-6.4' : 'M-3.4-3.4l6.8 6.8M3.4-3.4l-6.8 6.8', fill: 'none', stroke: '#ffffff', strokeWidth: 2.4, strokeLinecap: 'round' }) : h('text', { y: 4.2, textAnchor: 'middle', fontSize: 12, fontWeight: 900, fill: '#0f172a', style: { pointerEvents: 'none' } }, DRAW_NAMES[i]));
+      }));
+    return h('div', { 'data-geology-draw': n },
+      h('p', { className: 'text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.draw_intro', 'Nobody can see under the ground. You have only three boreholes and the rock at the surface. The white strokes show how the layer slopes in each hole. Where does it run in between?')),
+      h('p', { className: 'mt-1.5 text-sm font-bold ' + look.ink, 'data-geology-draw-task': kase.rock }, h('span', { 'aria-hidden': 'true', className: 'mr-1.5 inline-block h-3.5 w-5 rounded-sm border border-slate-500 align-middle', style: { background: hex(FORMATION_ROCKS[kase.rock].color) } }), t('stem.geology.ui.draw_task', 'Case {n}: draw the top of the {rock}, right below the {upper}.', { n: n, rock: rock, upper: upper })),
+      h('div', { className: 'mt-2 grid gap-3 md:grid-cols-2' },
+        h('div', { className: 'min-w-0' }, picture, rockKey(h, look, kase.formation)),
+        h('div', { className: 'min-w-0 space-y-2' },
+          h('ul', { style: { paddingInlineStart: '1.1rem' }, className: 'list-disc space-y-0.5 text-xs leading-relaxed ' + look.ink, 'aria-label': t('stem.geology.ui.draw_holes', 'What the boreholes show') }, holes.map(function (i) { return h('li', { key: i }, holeText(i)); })),
+          told ? h('div', { className: 'space-y-2 text-xs leading-relaxed ' + look.ink, 'data-geology-draw-result': told.stars },
+            told.stars ? h('p', { className: 'font-black ' + look.accent }, starRow(h, t, told.stars)) : null, h('p', { className: 'font-bold' }, resultText(told)),
+            h('p', null, h('strong', null, DRAW_KINDS[kase.kind].title + '. '), DRAW_KINDS[kase.kind].body),
+            h('p', { className: look.muted }, t('stem.geology.ui.draw_legend', 'The white line is the real top of the layer. The dashed line is yours.')),
+            h('button', { ref: nextRef, type: 'button', 'data-geology-draw-next': 'true', onClick: next, className: look.btn + look.on }, t('stem.geology.ui.draw_next', 'Next case')))
+          : h('div', { className: 'space-y-2' },
+            h('p', { className: 'text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.draw_how', 'Drag the white points up or down, or use the sliders.')),
+            h('div', { className: 'grid grid-cols-2 gap-x-4 gap-y-1.5' }, DRAW_AT.map(function (X, i) {
+              return isHole(i) ? null : h('div', { key: i, className: 'min-w-0' }, geologySlider(h, look, { id: 'draw-' + i, label: t('stem.geology.ui.draw_point', 'Depth of point {id}', { id: DRAW_NAMES[i] }), min: 0.4, max: 11.6, step: 0.2, value: line[i], text: metres(line[i]), onChange: function (v) { put(i, v); } }),
+                extra.length < DRAW_EXTRA ? h('button', { type: 'button', 'data-geology-draw-drill': i, 'aria-label': t('stem.geology.ui.draw_drill_label', 'Drill a hole at point {id}. This costs one star.', { id: DRAW_NAMES[i] }), onClick: function () { drill(i); }, className: look.btn + look.idle }, '🕳️ ' + t('stem.geology.ui.draw_drill', 'Drill here (−1 star)')) : null);
+            })),
+            h('button', { type: 'button', 'data-geology-draw-check': 'true', onClick: check, className: look.btn + look.on }, '⛏️ ' + t('stem.geology.ui.draw_check', 'Uncover the ground'))))));
+  }
+  // ── The control for the lifted layers, right under the 3D block: one button, one slider and what to look for ──
+  function GeologyApart(props) {
+    var h = props.React.createElement, t = props.t, look = geologyPanelLook(props.isDark), on = props.value > 0, F = props.formation;
+    return h('div', { className: 'rounded-lg border p-2.5 ' + look.box, 'data-geology-apart': on ? Math.round(props.value * 100) : 0 },
+      h('div', { className: 'flex flex-wrap items-center gap-2' },
+        h('button', { type: 'button', 'aria-pressed': on ? 'true' : 'false', disabled: !!props.disabled, 'data-geology-apart-toggle': 'true', onClick: function () { props.onChange(on ? 0 : 1); }, className: look.btn + (on ? look.on : look.idle) }, h('span', { 'aria-hidden': 'true' }, '🥞 '), t('stem.geology.ui.apart_button', 'Lift the layers apart')),
+        on ? null : h('span', { className: 'min-w-0 flex-1 text-xs ' + look.muted, style: { minWidth: 180 } }, t('stem.geology.ui.apart_intro', 'See the whole shape of every layer, also the parts hidden inside the block.'))),
+      on ? h('div', { className: 'mt-2 space-y-1.5' },
+        geologySlider(h, look, { id: 'apart', label: t('stem.geology.ui.apart_space', 'Space between the layers'), min: 10, max: 100, step: 10, value: Math.round(props.value * 100), text: t('stem.geology.ui.percent', '{n}%', { n: Math.round(props.value * 100) }), onChange: function (n) { props.onChange(n / 100); } }),
+        h('p', { className: 'text-xs font-semibold leading-relaxed ' + look.ink, 'data-geology-apart-note': F.id }, h('span', { 'aria-hidden': 'true' }, '👀 '), F.apart),
+        h('p', { className: 'text-xs leading-relaxed ' + look.muted, 'data-geology-apart-pieces': props.pieces || 0 }, (props.pieces ? t('stem.geology.ui.apart_pieces', 'Pieces of rock in this block: {n}.', { n: props.pieces }) + ' ' : '') + t('stem.geology.ui.apart_tip', 'Turn the block, and tap a layer to read about it. Holes you dug are not shown here.'))) : null);
+  }
+  // ── "Find the line": which line on the map gives this section? ──
+  function GeologyCutFinder(props) {
+    var R = props.React, h = R.createElement, t = props.t, look = geologyPanelLook(props.isDark), saved = props.saved || {};
+    var s1 = R.useState(Math.max(1, Math.floor(Number(saved.n) || 1))), n = s1[0], setN = s1[1], s2 = R.useState([]), wrong = s2[0], setWrong = s2[1], s3 = R.useState(false), solved = s3[0], setSolved = s3[1];
+    var listRef = R.useRef(null), uidRef = R.useRef(null); if (!uidRef.current) uidRef.current = 'geocut' + (GeologyCutFinder.count = (GeologyCutFinder.count || 0) + 1) + '-';
+    var kase = R.useMemo(function () { return cutCase(n); }, [n]), size = 288, U = size / WORLD.w, S = size / CUT_LENGTH;
+    var art = R.useMemo(function () {
+      return withFormation(kase.f, function () {
+        var model = sectionModel(kase.lines[kase.answer], { cols: 96, top: 0 }), map = sectionMapPaths(sectionMap(56), size), shown = {};
+        model.cols.forEach(function (c) { c.runs.forEach(function (r) { if (r[1] < CUT_LENGTH) shown[r[0]] = 1; }); }); Object.keys(map).forEach(function (k) { shown[k] = 1; });
+        return { map: map, bands: sectionBands(model, S, S), marks: sectionModelMarks(model, S, S), lines: model.contacts.map(function (c) { return 'M' + c.pts.map(function (p) { return (p[0] * S).toFixed(1) + ' ' + (p[1] * S).toFixed(1); }).join('L'); }).join(''), keys: FORMATION_ROCK_ORDER.concat('freshWater').filter(function (k, i, all) { return shown[k] && FORMATION_ROCKS[k] && all.indexOf(k) === i; }) };
+      });
+    }, [kase]);
+    var name = function (k) { return FORMATION_ROCKS[k] ? FORMATION_ROCKS[k].name : k; }, stars = Math.max(1, 3 - wrong.length);
+    var steps = function (i) { return cutSteps(kase.walks[i]).map(function (s) { return name(s.k); }).join(geologyComma()); };
+    var paces = function (i) { return cutSteps(kase.walks[i]).map(function (s) { return name(s.k) + ' ' + t('stem.geology.ui.metres', '{n} m', { n: s.n * 20 }); }).join(geologyComma()); };
+    function wrongText(i) {
+      var why = cutWrong(kase, i), v = { n: i + 1, a: why === 'start' ? name(cutSteps(kase.walks[i])[0].k) : steps(i), b: why === 'start' ? name(cutSteps(kase.walks[kase.answer])[0].k) : steps(kase.answer) };
+      return why === 'start' ? t('stem.geology.ui.cut_wrong_start', 'Not line {n}. At its dot you stand on: {a}. But the section starts with: {b}.', v)
+        : (why === 'order' ? t('stem.geology.ui.cut_wrong_order', 'Not line {n}. From its dot you cross: {a}. The top edge of the section shows: {b}.', v)
+          : t('stem.geology.ui.cut_wrong_width', 'Not line {n}. The rocks are right, but not their widths. Compare how far you walk on each one.', v));
+    }
+    var rightText = function () { return t('stem.geology.ui.cut_right', 'Correct! From the dot on line {n} you cross: {rocks}. That is the top edge of the section.', { n: kase.answer + 1, rocks: steps(kase.answer) }); };
+    function answer(i) {
+      if (solved || wrong.indexOf(i) >= 0) return;
+      if (i !== kase.answer) { setWrong(wrong.concat([i])); props.announce(wrongText(i)); return; }
+      setSolved(true); props.onSave({ n: n + 1, solved: (Number(saved.solved) || 0) + 1 }); props.announce(rightText());
+    }
+    function dot(x, y, r) { return h('circle', { cx: x, cy: y, r: r, fill: '#facc15', stroke: '#0f172a', strokeWidth: 2.5 }); }
+    function tip(l) { var x = l.x1 * U, y = l.z1 * U, p = function (side) { return (x - l.ux * 10 - l.uz * side).toFixed(1) + ' ' + (y - l.uz * 10 + l.ux * side).toFixed(1); }; return 'M' + p(7) + 'L' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + p(-7); }
+    function tile(k) { var K = FORMATION_ROCKS[k], P = K && !BED_MARKS[k] ? SECTION_PATTERNS[sectionPatternFor(k, K.type)] : null; return P ? h('pattern', { key: k, id: uidRef.current + k, width: P[0], height: P[1], patternUnits: 'userSpaceOnUse' }, h('path', { d: P[2], fill: 'none', stroke: sectionInkIsDark(K.color) ? '#0f172a' : '#ffffff', strokeOpacity: 0.32, strokeWidth: P[3], strokeLinecap: 'round' })) : null; }
+    var picture = h('svg', { viewBox: '0 -12 ' + size + ' ' + (size + 12), role: 'img', className: 'block w-full rounded', style: { direction: 'ltr', maxWidth: size, background: props.isContrast ? '#000000' : (props.isDark ? '#0b1726' : '#dbeafe') }, 'data-geology-cut-section': 'true', 'aria-label': t('stem.geology.ui.cut_section', 'The cross-section. Along its top edge, from the dot: {rocks}.', { rocks: paces(kase.answer) }) },
+      Object.keys(art.bands).map(function (k) { var c = FORMATION_ROCKS[k] && hex(FORMATION_ROCKS[k].color); return c ? h('path', { key: k, d: art.bands[k], fill: c, stroke: c, strokeWidth: 0.8 }) : null; }),
+      h('defs', null, Object.keys(art.bands).map(tile)), Object.keys(art.bands).map(function (k) { return tile(k) ? h('path', { key: k + 't', d: art.bands[k], fill: 'url(#' + uidRef.current + k + ')' }) : null; }),
+      Object.keys(art.marks).map(function (k) { return h('path', { key: k + 'm', d: art.marks[k], fill: 'none', stroke: sectionInkIsDark(FORMATION_ROCKS[k].color) ? '#0f172a' : '#ffffff', strokeOpacity: 0.5, strokeWidth: BED_MARKS[k].kind === 'dots' ? 1.9 : 1, strokeLinecap: 'round' }); }),
+      h('path', { d: art.lines, fill: 'none', stroke: props.isContrast ? '#ffffff' : '#1e293b', strokeOpacity: 0.7, strokeWidth: 1.4 }), dot(8, -3, 7));
+    var map = h('svg', { viewBox: '0 0 ' + size + ' ' + size, role: 'img', className: 'block w-full rounded', style: { direction: 'ltr', maxWidth: size }, 'data-geology-cut-map': 'true', 'aria-label': t('stem.geology.ui.cut_map', 'Geologic map with four lines, north at the top. The buttons below say which rocks each line crosses.') },
+      Object.keys(art.map).map(function (k) { return FORMATION_ROCKS[k] ? h('path', { key: k, d: art.map[k], fill: hex(FORMATION_ROCKS[k].color) }) : null; }),
+      kase.lines.map(function (l, i) {
+        var no = wrong.indexOf(i) >= 0, yes = solved && i === kase.answer, off = no || (solved && !yes), d = 'M' + (l.x0 * U).toFixed(1) + ' ' + (l.z0 * U).toFixed(1) + 'L' + (l.x1 * U).toFixed(1) + ' ' + (l.z1 * U).toFixed(1) + tip(l);
+        return h('g', { key: 'l' + i, opacity: off ? 0.3 : 1, onClick: function () { answer(i); }, style: { cursor: off || solved ? 'default' : 'pointer' }, 'data-geology-cut-line': i }, h('path', { d: d, fill: 'none', stroke: '#ffffff', strokeOpacity: 0.01, strokeWidth: 26 }), h('path', { d: d, fill: 'none', stroke: '#ffffff', strokeWidth: 6.5, strokeLinecap: 'round', strokeLinejoin: 'round' }), h('path', { d: d, fill: 'none', stroke: yes ? '#047857' : '#0f172a', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+      }),
+      kase.lines.map(function (l, i) { return h('g', { key: 'n' + i, opacity: wrong.indexOf(i) >= 0 || (solved && i !== kase.answer) ? 0.45 : 1, onClick: function () { answer(i); }, style: { cursor: solved ? 'default' : 'pointer' } }, dot((l.x0 * U).toFixed(1), (l.z0 * U).toFixed(1), 10.5), h('text', { x: (l.x0 * U).toFixed(1), y: (l.z0 * U + 5).toFixed(1), textAnchor: 'middle', fontSize: 14, fontWeight: 900, fill: '#0f172a' }, i + 1)); }),
+      h('g', { key: 'north' }, h('path', { d: 'M272 30v-18m-5 6l5-7l5 7', fill: 'none', stroke: '#ffffff', strokeWidth: 5 }), h('path', { d: 'M272 30v-18m-5 6l5-7l5 7', fill: 'none', stroke: '#0f172a', strokeWidth: 2 }), h('text', { x: 272, y: 44, textAnchor: 'middle', fontSize: 13, fontWeight: 900, fill: '#0f172a', stroke: '#ffffff', strokeWidth: 3.5, paintOrder: 'stroke' }, compassLetter(props.compass, 0))));
+    return h('div', { 'data-geology-cut-finder': n },
+      h('p', { className: 'text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.cut_intro', 'Someone cut the block open along one of these four lines and drew what they saw. Each line starts at its yellow dot and ends at its arrow, and so does the section. Which line is it?')),
+      h('div', { className: 'mt-2 grid gap-3 sm:grid-cols-2' },
+        h('div', null, h('p', { className: 'mb-1 text-xs font-bold ' + look.ink }, t('stem.geology.ui.cut_section_title', 'The section: 800 m long and 800 m deep')), picture),
+        h('div', null, h('p', { className: 'mb-1 text-xs font-bold ' + look.ink }, t('stem.geology.ui.cut_map_title', 'The map: every line is 800 m long')), map)),
+      h('ul', { className: 'mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs ' + look.ink, style: { listStyle: 'none', padding: 0 } }, art.keys.map(function (k) { return h('li', { key: k, className: 'flex items-center gap-1.5' }, h('span', { 'aria-hidden': 'true', className: 'inline-block h-3 w-4 rounded-sm border border-slate-500', style: { background: hex(FORMATION_ROCKS[k].color) } }), name(k)); })),
+      h('div', { ref: listRef, className: 'mt-2 flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.cut_choose', 'Choose a line') }, kase.lines.map(function (l, i) {
+        var no = wrong.indexOf(i) >= 0, yes = solved && i === kase.answer;
+        return h('button', { key: i, type: 'button', disabled: no || (solved && !yes), 'data-geology-cut-option': i, 'aria-label': t('stem.geology.ui.cut_option', 'Line {n}. From its dot you cross: {rocks}.', { n: i + 1, rocks: paces(i) }), onClick: function () { answer(i); }, className: look.btn + (yes ? look.on : look.idle) }, (yes ? '✅ ' : (no ? '❌ ' : '')) + t('stem.geology.ui.cut_line', 'Line {n}', { n: i + 1 }));
+      })),
+      h('div', { className: 'mt-2 min-h-5 text-xs leading-relaxed ' + look.ink }, solved
+        ? h('div', { className: 'space-y-2', 'data-geology-cut-result': 'right' }, h('p', { className: 'font-black ' + look.accent }, starRow(h, t, stars)), h('p', null, rightText()),
+          h('div', { className: 'flex flex-wrap gap-1.5' }, h('button', { type: 'button', 'data-geology-cut-next': 'true', onClick: function () { setN(n + 1); setWrong([]); setSolved(false); setTimeout(function () { var first = listRef.current && listRef.current.querySelector('button'); if (first) first.focus(); }, 0); }, className: look.btn + look.on }, t('stem.geology.ui.cut_next', 'Next section')),
+            props.onShow ? h('button', { type: 'button', 'data-geology-cut-show': 'true', onClick: function () { props.onShow(kase.f, kase.lines[kase.answer]); }, className: look.btn + look.idle }, '✂️ ' + t('stem.geology.ui.cut_show', 'Cut the 3D block along this line')) : null))
+        : (wrong.length ? h('p', { 'data-geology-cut-result': cutWrong(kase, wrong[wrong.length - 1]) }, wrongText(wrong[wrong.length - 1])) : null)));
+  }
+  // ── Let it rain: the groundwater drawn into the cross-section, one drop to follow, and a well ──
+  var RAIN_DROPS = 15;
+  function rainRoutes(M) {                                     // the ways of many drops with their lengths, ready to be played
+    var out = []; for (var k = 0; k < RAIN_DROPS; k++) out.push(rainRoute(waterDrop(M, (k + 0.5) * M.n / RAIN_DROPS))); return out;
+  }
+  function rainRoute(drop) { var len = [0], p = drop.pts; for (var i = 1; i < p.length; i++) len.push(len[i - 1] + Math.sqrt(Math.pow(p[i][0] - p[i - 1][0], 2) + Math.pow(p[i][1] - p[i - 1][1], 2))); return { pts: p, len: len, drop: drop }; }
+  function rainSpot(route, share) {
+    var want = route.len[route.len.length - 1] * share, i = 1; while (i < route.len.length - 1 && route.len[i] < want) i++;
+    if (route.pts.length < 2) return route.pts[0]; var a = route.pts[i - 1], b = route.pts[i], d = route.len[i] - route.len[i - 1], s = d > 0 ? fpClampN((want - route.len[i - 1]) / d, 0, 1) : 1; return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s];
+  }
+  // o: { M, wet, routes, mine, well, p, X, Y, scale, col, contrast }
+  function rainPicture(h, o) {
+    var M = o.M, X = o.X, Y = o.Y, p = o.p, w = M.dx, fill = '', lines = {}, line = '', before = {}, blue = o.contrast ? '#00e5ff' : '#1d4ed8', f = function (v) { return v.toFixed(1); };
+    var rise = fpClampN((p - 0.3) / 0.7, 0, 1), bottom = {}; o.wet.forEach(function (r) { bottom[r[3]] = Math.max(bottom[r[3]] || 0, r[2]); });
+    o.wet.forEach(function (r) {
+      var from = Math.max(r[1], bottom[r[3]] - (bottom[r[3]] - r[1]) * rise); if (rise <= 0 || from >= r[2]) return;
+      fill += 'M' + f(X(r[0] * w)) + ' ' + f(Y(from)) + 'H' + f(X((r[0] + 1) * w) + 0.35) + 'V' + f(Y(r[2])) + 'H' + f(X(r[0] * w)) + 'Z';
+      var level = M.stores[r[3]].level[r[0]]; if (rise < 1 || Math.abs(level - r[1]) > 0.02) return;   // the water table is drawn only where the water has a free surface
+      lines[r[3]] = (lines[r[3]] || '') + (before[r[3]] === r[0] - 1 ? 'L' : 'M') + f(X((r[0] + 0.5) * w)) + ' ' + f(Y(level)); before[r[3]] = r[0];
+    }); Object.keys(lines).forEach(function (id) { line += lines[id]; });   // one line for each body of water
+    var out = [h('path', { key: 'wet', d: fill, fill: o.contrast ? blue : '#3b82f6', fillOpacity: 0.62, 'data-geology-wet': Math.round(rise * 100) }), line ? h('path', { key: 'lh', d: line, fill: 'none', stroke: '#ffffff', strokeWidth: 4.5, strokeLinejoin: 'round' }) : null, line ? h('path', { key: 'l', d: line, fill: 'none', stroke: blue, strokeWidth: 2.2, strokeLinejoin: 'round', 'data-geology-water-table': 'true' }) : null];
+    if (p > 0 && p < 1) out.push(h('g', { key: 'drops' }, o.routes.map(function (r, i) {
+      var s = rainSpot(r, fpClampN((p - 0.12) / 0.8, 0, 1)), fall = p < 0.12 ? (0.12 - p) / 0.12 : 0;
+      return h('path', { key: i, transform: 'translate(' + f(X(s[0])) + ' ' + f(Math.max(4, Y(s[1]) - fall * 60)) + ')', d: 'M0-7C3-2 4.5 0 4.5 2.4A4.5 4.5 0 0 1-4.5 2.4C-4.5 0-3-2 0-7Z', fill: blue, stroke: '#ffffff', strokeWidth: 1.5 });
+    })));
+    if (p >= 1) {
+      var way = 'M' + o.mine.pts.map(function (q) { return f(X(q[0])) + ' ' + f(Y(q[1])); }).join('L'), end = o.mine.pts[o.mine.pts.length - 1];
+      out.push(h('path', { key: 'wayh', d: way, fill: 'none', stroke: '#0f172a', strokeWidth: 5.5, strokeLinejoin: 'round', strokeLinecap: 'round' }), h('path', { key: 'way', d: way, fill: 'none', stroke: '#7dd3fc', strokeWidth: 2.8, strokeLinejoin: 'round', strokeLinecap: 'round', 'data-geology-drop-way': o.mine.pts.length }),
+        h('circle', { key: 'end', cx: f(X(end[0])), cy: f(Y(end[1])), r: 4.5, fill: '#7dd3fc', stroke: '#0f172a', strokeWidth: 2 }));
+      M.springs.forEach(function (s, i) { out.push(h('g', { key: 's' + i, transform: 'translate(' + f(X(s.x)) + ' ' + f(Y(s.D)) + ')', 'data-geology-spring': i + 1 }, h('circle', { r: 9.5, fill: '#1d4ed8', stroke: '#ffffff', strokeWidth: 2 }), h('path', { d: 'M0-5.5C2.6-1.6 3.6 0 3.6 1.9A3.6 3.6 0 0 1-3.6 1.9C-3.6 0-2.6-1.6 0-5.5Z', fill: '#ffffff' }))); });
+      var W = o.well, cx = X((W.i + 0.5) * w), y0 = Y(W.ground), y1 = Y(W.D), stand = W.level == null || W.state === 'dry' ? null : Y(Math.max(W.level, W.ground));
+      out.push(h('rect', { key: 'pipe', x: f(cx - 5), y: f(y0 - 5), width: 10, height: f(Math.max(6, y1 - y0 + 5)), rx: 2, fill: '#0f172a', stroke: '#ffffff', strokeWidth: 1.6, 'data-geology-well': W.state }),
+        stand != null ? h('rect', { key: 'in', x: f(cx - 2.8), y: f(stand), width: 5.6, height: f(Math.max(0, y1 - stand - 1)), fill: '#38bdf8' }) : null,
+        W.state === 'flows' ? h('path', { key: 'jet', d: 'M' + f(cx) + ' ' + f(y0 - 5) + 'v-13m0 0q-9-5-13 7m13-7q9-5 13 7', fill: 'none', stroke: '#0f172a', strokeWidth: 6, strokeLinecap: 'round' }) : null,
+        W.state === 'flows' ? h('path', { key: 'jet2', d: 'M' + f(cx) + ' ' + f(y0 - 5) + 'v-13m0 0q-9-5-13 7m13-7q9-5 13 7', fill: 'none', stroke: '#38bdf8', strokeWidth: 3, strokeLinecap: 'round', 'data-geology-jet': 'true' }) : null);
+    }
+    return h('g', { key: 'rain', 'data-geology-rain': p >= 1 ? 'done' : (p > 0 ? 'falling' : 'dry'), 'aria-hidden': 'true' }, out);
+  }
+  // o: { M, p, still, mine, well, deep, maxDeep, best, name, now, onRain, onDeep, onToday }
+  // The comma between names: Arabic has its own.
+  function geologyComma() { return /[\u0600-\u06FF]/.test(FORMATION_ROCKS.darkShale.name) ? '\u060C ' : ', '; }
+  function rainPanel(h, t, look, o) {
+    var M = o.M, name = o.name, small = 'text-xs leading-relaxed ' + look.ink, head = 'text-xs font-black ' + look.ink;
+    if (!o.now || !M) return h('p', { className: small }, t('stem.geology.ui.rain_today', 'Rain falls on today’s land. Set the time to “Today” first.'));
+    var STEP = {
+      runs: function (s) { return t('stem.geology.ui.drop_runs', 'It lands on {rock}. This rock holds water back, so the drop runs downhill.', { rock: name(s.rock) }); },
+      soaks: function (s) { return t('stem.geology.ui.drop_soaks', 'It meets {rock}. This rock lets water through, so the drop soaks in.', { rock: name(s.rock) }); },
+      stops: function (s) { return t('stem.geology.ui.drop_stops', 'It sinks until {rock} stops it. From there it creeps along on top of that rock.', { rock: name(s.rock) }); },
+      joins: function () { return t('stem.geology.ui.drop_joins', 'It reaches the groundwater. From here on, every gap in the rock is full of water.'); },
+      stays: function () { return t('stem.geology.ui.drop_stays', 'The rock below is already full, and no lower way out exists here. The drop stays as groundwater.'); },
+      spring: function () { return t('stem.geology.ui.drop_spring', 'It comes out of the ground again. Such a place is a spring.'); },
+      lake: function () { return t('stem.geology.ui.drop_lake', 'It ends in open water: a lake or a river.'); },
+      cave: function () { return t('stem.geology.ui.drop_cave', 'It reaches a cave and joins the water there.'); },
+      puddle: function () { return t('stem.geology.ui.drop_puddle', 'It collects in a hollow. The puddle dries up in the sun.'); },
+      edge: function () { return t('stem.geology.ui.drop_edge', 'It runs off over the edge of the block.'); },
+      beyond: function () { return t('stem.geology.ui.drop_beyond', 'It keeps moving underground, out past the edge of the block.'); }
+    };
+    var W = o.well, V = { rock: name(W.rock), lid: W.lid ? name(W.lid) : '', level: sectionDistance(W.level == null ? 0 : Math.max(0, W.level - W.ground), t), rise: sectionDistance(W.rise, t) }, good = /^(water|rises|flows)$/.test(W.state);
+    var WELL = {
+      tight: function () { return t('stem.geology.ui.well_tight', 'No water. The well ends in {rock}, and hardly any water gets through that.', V); },
+      old: function () { return t('stem.geology.ui.well_old', 'The well ends in {rock}. It has gaps, but along this line no rain can reach it. Any water in it is very old and often salty, and nothing refills it.', V); },
+      dry: function () { return t('stem.geology.ui.well_dry', 'Dry. {rock} lets water through, but the water has sunk deeper, to {level} below the ground here.', V); },
+      cave: function () { return W.rock === 'freshWater' ? t('stem.geology.ui.well_lake', 'The well ends in open water. You could just lower a bucket.') : t('stem.geology.ui.well_hole', 'The drill drops into an empty cave. No water here.'); },
+      water: function () { return t('stem.geology.ui.well_water', 'Water! In the well it stands {level} below the ground.', V); },
+      rises: function () { return t('stem.geology.ui.well_rises', 'Water under pressure! {lid} covers the full rock like a lid. Once you drill through it, the water rises {rise} in the pipe.', V); },
+      flows: function () { return t('stem.geology.ui.well_flows', 'Water flows out by itself, without a pump! In other places the water in this rock stands higher, and it pushes up here. This is called an artesian well.', V); }
+    };
+    var here = {}; M.cols.forEach(function (list) { list.forEach(function (r) { if (WATER_ROCKS[r[0]]) here[r[0]] = 1; }); });
+    var groups = Object.keys(WATER_WHY).map(function (id) { return { id: id, rocks: Object.keys(here).filter(function (k) { return WATER_ROCKS[k] === id; }) }; }).filter(function (g) { return g.rocks.length; });
+    var full = {}; M.stores.forEach(function (s) { if (s.level) Object.keys(s.rocks).forEach(function (k) { full[k] = 1; }); }); full = SCENE.voxelKeys.filter(function (k) { return full[k]; });
+    function rockList(open) {
+      var list = groups.filter(function (g) { return !!WATER_WHY[g.id].open === open; }); if (!list.length) return null;
+      return h('div', { className: 'min-w-0' }, h('h5', { className: head }, open ? '💧 ' + t('stem.geology.ui.rain_open', 'Lets water through') : '🧱 ' + t('stem.geology.ui.rain_tight', 'Holds water back')),
+        h('ul', { className: 'mt-1 space-y-1.5', style: { listStyle: 'none', padding: 0 } }, list.map(function (g) { return h('li', { key: g.id, className: small, 'data-geology-water-rock': g.id },
+          h('span', { className: 'flex flex-wrap items-center gap-2 font-semibold' }, g.rocks.map(function (k) { return h('span', { key: k, className: 'inline-flex items-center gap-1.5' }, h('span', { 'aria-hidden': 'true', className: 'h-3 w-3 flex-none rounded border border-slate-500', style: { background: hex((SCENE.palette[k] || ROCKS[k]).color) } }), name(k)); })), WATER_WHY[g.id].body); })));
+    }
+    return h('div', { className: 'space-y-3', 'data-geology-rain-panel': o.p >= 1 ? 'done' : 'open' },
+      h('p', { className: 'text-xs font-bold leading-relaxed ' + look.ink }, o.p >= 1 ? t('stem.geology.ui.rain_result', 'Blue is groundwater: here every gap in the rock is full of water. The line on top is the water table.') : t('stem.geology.ui.rain_task', 'Look at the layers first. Where will rain soak in, and which rock will stop it? Then let it rain and compare.')),
+      h('div', { className: 'flex flex-wrap items-center gap-2' }, h('button', { type: 'button', 'data-geology-rain-start': 'true', onClick: o.onRain, className: look.btn + (o.p >= 1 ? look.idle : look.on) }, '🌧️ ' + (o.p >= 1 ? t('stem.geology.ui.rain_again', 'Let it rain again') : t('stem.geology.ui.rain_start', 'Let it rain')))),
+      h('div', { 'aria-live': 'polite' }, o.p < 1 ? null : h('p', { className: small, 'data-geology-rain-summary': M.springs.length },
+        (full.length ? t('stem.geology.ui.rain_full', 'Rain has filled: {rocks}.', { rocks: full.map(name).join(geologyComma()) }) : t('stem.geology.ui.rain_none', 'No rain gets in along this line. Tight rock covers everything.')) + ' ' + (M.springs.length ? t('stem.geology.ui.rain_springs', 'Springs, measured from A: {list}.', { list: M.springs.map(function (s) { return sectionDistance(s.x, t); }).join(geologyComma()) }) : (full.length ? t('stem.geology.ui.rain_no_spring', 'There is no spring along this line.') : '')))),
+      o.p < 1 ? null : h('div', { className: 'grid gap-3 md:grid-cols-2' },
+        h('div', { className: 'min-w-0' }, h('h4', { className: head }, t('stem.geology.ui.drop_title', 'Follow the drop that falls at the marker')), h('ol', { style: { paddingInlineStart: '1.5rem' }, className: 'mt-1 list-decimal space-y-1 ' + small, 'data-geology-drop': o.mine.steps.map(function (s) { return s.id; }).join(' ') }, o.mine.steps.map(function (s, i) { return h('li', { key: i }, STEP[s.id](s)); })), h('p', { className: 'mt-1 text-xs ' + look.muted }, t('stem.geology.ui.drop_tip', 'Move the marker and compare. A few steps to the side, a drop can end somewhere else.'))),
+        h('div', { className: 'min-w-0' }, h('h4', { className: head }, t('stem.geology.ui.well_title', 'Drill a well at the marker')), geologySlider(h, look, { id: 'well-depth', label: t('stem.geology.ui.well_depth', 'Depth of the well'), min: 0.5, max: o.maxDeep, step: 0.5, value: o.deep, text: sectionDistance(o.deep, t), onChange: o.onDeep }),
+          h('p', { className: 'mt-1 font-semibold ' + small, 'aria-live': 'polite', 'data-geology-well-result': W.state }, h('span', { 'aria-hidden': 'true' }, good ? '✅ ' : '❌ '), WELL[W.state]()),
+          good && o.best ? h('p', { className: 'mt-1 text-xs font-bold ' + look.accent, 'data-geology-well-best': o.best }, o.deep <= o.best ? '⭐ ' + t('stem.geology.ui.well_best', 'No shorter well finds water along this line.') : t('stem.geology.ui.well_shorter', 'Somewhere along this line, a well of only {n} is enough. Can you find the place?', { n: sectionDistance(o.best, t) })) : null)),
+      o.p < 1 ? null : h('div', { className: 'grid gap-3 md:grid-cols-2' }, rockList(true), rockList(false)),
+      h('p', { className: 'text-xs ' + look.muted }, t('stem.geology.ui.rain_model', 'This is a simple model of one slice, without the holes you dug. Real water also moves in from the sides, and over thousands of years a little of it seeps through tight rock too.')));
+  }
+  // ── The depth map: colors, lines and numbers for the top of one layer ──
+  var DEPTH_SHADES = ['#f0f9ff', '#cfe9fb', '#a3d3f5', '#6fb6ea', '#3f93d8', '#2470b8', '#17518f', '#0f3866'];
+  function depthPicture(M, size) {                             // color bands in thirds of a cell, one path per 100 m or 200 m step
+    var out = { bands: {}, bare: '', breaks: '', lines: [], step: M.max - M.min <= 4 ? 0.5 : 1 }, n = M.n, k = 3, s = size / (n * k), shade = Math.max(1, Math.ceil((M.max - Math.floor(M.min)) / DEPTH_SHADES.length)), base = Math.floor(M.min);
+    out.shade = shade; out.base = base; out.count = Math.floor((M.max - base - 0.001) / shade) + 1; if (!isFinite(M.min)) return out;
+    for (var y = 0; y < n * k; y++) {
+      var run = null, j = Math.floor(y / k), v = (y % k + 0.5) / k, put = function () { if (run) out.bands[run[0]] = (out.bands[run[0]] || '') + 'M' + (run[1] * s).toFixed(1) + ' ' + (y * s).toFixed(1) + 'H' + (run[2] * s + 0.3).toFixed(1) + 'V' + ((y + 1) * s + 0.3).toFixed(1) + 'H' + (run[1] * s).toFixed(1) + 'Z'; };
+      for (var x = 0; x < n * k; x++) {
+        var i = Math.floor(x / k), u = (x % k + 0.5) / k, c = depthCell(M, i, j), D, id = -1;
+        if (c) D = (c[0] * (1 - u) + c[1] * u) * (1 - v) + (c[3] * (1 - u) + c[2] * u) * v; else D = M.top[(j + (v > 0.5 ? 1 : 0)) * (n + 1) + i + (u > 0.5 ? 1 : 0)];
+        if (D != null) id = Math.min(out.count - 1, Math.floor((D - base) / shade)); if (run && run[0] === id) { run[2] = x + 1; continue; } if (run && run[0] >= 0) put(); run = [id, x, x + 1];
+      }
+      if (run && run[0] >= 0) put();
+    }
+    M.bare.forEach(function (b, at) { var i = at % (n + 1), j = Math.floor(at / (n + 1)); if (b && i % 2 && j % 2) out.bare += 'M' + (i * k * s - 1.2).toFixed(1) + ' ' + (j * k * s).toFixed(1) + 'a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0Z'; });
+    var cell = size / n, jump = function (a, b) { return a == null || b == null ? a !== b : Math.abs(a - b) > DEPTH_JUMP; };   // the edge of the layer, or a step where a fault cut it
+    for (var r = 0; r <= n; r++) for (var q = 0; q <= n; q++) {
+      var a = M.top[r * (n + 1) + q], r0 = Math.max(0, r - 0.5) * cell, r1 = Math.min(n, r + 0.5) * cell, q0 = Math.max(0, q - 0.5) * cell, q1 = Math.min(n, q + 0.5) * cell;
+      if (q < n && jump(a, M.top[r * (n + 1) + q + 1])) out.breaks += 'M' + ((q + 0.5) * cell).toFixed(1) + ' ' + r0.toFixed(1) + 'V' + r1.toFixed(1);
+      if (r < n && jump(a, M.top[(r + 1) * (n + 1) + q])) out.breaks += 'M' + q0.toFixed(1) + ' ' + ((r + 0.5) * cell).toFixed(1) + 'H' + q1.toFixed(1);
+    }
+    var spots = [], f = size / WORLD.w; out.lines = depthLines(M, out.step).map(function (l) {
+      var strong = Math.abs(l.D - Math.round(l.D)) < 0.01, o = { D: l.D, strong: strong, d: 'M' + l.pts.map(function (p) { return (p[0] * f).toFixed(1) + ' ' + (p[1] * f).toFixed(1); }).join('L'), label: null }, best = -1; if (!strong) return o;
+      l.pts.forEach(function (p, i) { var x = p[0] * f, y = p[1] * f, room = Math.min(i, l.pts.length - 1 - i, 10) + Math.min(24, x, size - x) / 3 + Math.min(16, y, size - y) / 2; if (x < 17 || x > size - 17 || y < 9 || y > size - 9 || spots.some(function (q) { return Math.abs(q[0] - x) < 34 && Math.abs(q[1] - y) < 15; })) return; if (room > best) { best = room; o.label = [x, y]; } });
+      if (o.label) spots.push(o.label); return o;
+    });
+    return out;
+  }
+  // o: { M, pic, rock, rocks, line, X, Z, az, name, compass, now, uid, look, isContrast, onRock, onPlace, onCut }
+  function depthPanel(h, t, look, o) {
+    var small = 'text-xs leading-relaxed ' + look.ink, name = o.name, S = 300, f = S / WORLD.w, M = o.M, pic = o.pic;
+    if (!o.now || !M) return h('p', { className: small }, t('stem.geology.ui.depth_today', 'The depth map shows today’s rock. Set the time to “Today” first.'));
+    var here = depthAt(o.rock, o.X, o.Z), dist = function (v) { return sectionDistance(v, t); }, meters = function (v) { return Math.round(v * 100); }, dir = here && here.drop != null ? compassLetter(o.compass, here.bearing) : '', flat = !here || here.drop == null || here.drop < 0.05;
+    var level = M.max - M.min < 0.5 && !pic.breaks, best = isFinite(M.hidden) && !M.open && !level ? Math.round(M.hidden * 2) / 2 : null, near = here && best != null && here.D <= M.hidden + 0.5;
+    var svg = h('svg', { viewBox: '0 0 ' + S + ' ' + S, role: 'img', className: 'block w-full rounded border border-slate-500', style: { maxWidth: 340, direction: 'ltr', cursor: 'crosshair', background: o.isContrast ? '#000000' : '#94a3b8' }, 'data-geology-depth-map': o.rock,
+      'aria-label': t('stem.geology.ui.depth_map_label', 'Depth map of {rock}, north at the top. The top of this layer lies between {min} and {max} deep.', { rock: name(o.rock), min: dist(Math.max(0, M.min)), max: dist(M.max) }),
+      onClick: function (e) { var box = e.currentTarget.getBoundingClientRect(); if (box.width) o.onPlace(fpClampN((e.clientX - box.left) / box.width, 0, 1) * WORLD.w, fpClampN((e.clientY - box.top) / box.height, 0, 1) * WORLD.d); } },
+      h('defs', null, h('pattern', { id: o.uid + 'gone', width: 8, height: 8, patternUnits: 'userSpaceOnUse' }, h('path', { d: 'M0 8L8 0', stroke: o.isContrast ? '#ffffff' : '#475569', strokeWidth: 1.2 }))), h('rect', { width: S, height: S, fill: 'url(#' + o.uid + 'gone)' }),
+      Object.keys(pic.bands).map(function (k) { return h('path', { key: 'b' + k, d: pic.bands[k], fill: DEPTH_SHADES[Math.min(DEPTH_SHADES.length - 1, Number(k))] }); }),
+      pic.breaks ? h('path', { d: pic.breaks, fill: 'none', stroke: '#be123c', strokeWidth: 2.6, strokeLinecap: 'square', 'data-geology-depth-break': 'true' }) : null,
+      pic.bare ? h('path', { d: pic.bare, fill: '#0f172a', 'data-geology-depth-open': 'true' }) : null,
+      pic.lines.map(function (l, i) { return h('path', { key: 'l' + i, d: l.d, fill: 'none', stroke: '#0f172a', strokeWidth: l.strong ? 1.7 : 0.8, strokeLinejoin: 'round', 'data-geology-depth-line': meters(l.D) }); }),
+      h('path', { d: 'M' + (o.line.x0 * f).toFixed(1) + ' ' + (o.line.z0 * f).toFixed(1) + 'L' + (o.line.x1 * f).toFixed(1) + ' ' + (o.line.z1 * f).toFixed(1), stroke: '#ffffff', strokeWidth: 6 }), h('path', { d: 'M' + (o.line.x0 * f).toFixed(1) + ' ' + (o.line.z0 * f).toFixed(1) + 'L' + (o.line.x1 * f).toFixed(1) + ' ' + (o.line.z1 * f).toFixed(1), stroke: '#b45309', strokeWidth: 3 }),
+      pic.lines.map(function (l, i) { return l.label ? h('text', { key: 't' + i, x: l.label[0].toFixed(1), y: (l.label[1] + 4).toFixed(1), textAnchor: 'middle', fontSize: 11.5, fontWeight: 800, fill: '#0f172a', stroke: '#ffffff', strokeWidth: 4, paintOrder: 'stroke', strokeLinejoin: 'round' }, meters(l.D)) : null; }),
+      flat || here.D > WORLD.h ? null : h('g', { transform: 'translate(' + (o.X * f).toFixed(1) + ' ' + (o.Z * f).toFixed(1) + ') rotate(' + Math.round(here.bearing) + ')', 'data-geology-depth-arrow': Math.round(here.bearing) }, h('path', { d: 'M0-6V-30M-6-23L0-31L6-23', fill: 'none', stroke: '#ffffff', strokeWidth: 6, strokeLinecap: 'round', strokeLinejoin: 'round' }), h('path', { d: 'M0-6V-30M-6-23L0-31L6-23', fill: 'none', stroke: '#7c2d12', strokeWidth: 2.8, strokeLinecap: 'round', strokeLinejoin: 'round' })),
+      h('circle', { cx: (o.X * f).toFixed(1), cy: (o.Z * f).toFixed(1), r: 6.5, fill: '#b45309', stroke: '#ffffff', strokeWidth: 2.5 }),
+      h('g', { transform: 'translate(' + (S - 16) + ' 24)' }, h('rect', { x: -12, y: -20, width: 24, height: 40, rx: 5, fill: '#ffffff', fillOpacity: 0.92 }), h('path', { d: 'M0 4V-14M-5-8L0-15L5-8', fill: 'none', stroke: '#0f172a', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }), h('text', { y: 16, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: '#0f172a' }, compassLetter(o.compass, 0))));
+    var key = []; for (var i = 0; i < pic.count; i++) key.push(i);
+    var chip = 'min-h-11 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 ';
+    return h('div', { className: 'space-y-3', 'data-geology-depth-panel': o.rock },
+      h('p', { className: 'text-xs font-bold leading-relaxed ' + look.ink }, t('stem.geology.ui.depth_intro', 'Imagine you could lift off everything above one layer. This map shows how deep its top lies. Every line joins places of the same depth, in meters.')),
+      h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.geology.ui.depth_choose', 'Layer for the depth map') }, o.rocks.map(function (k) { var on = k === o.rock; return h('button', { key: k, type: 'button', 'aria-pressed': on ? 'true' : 'false', 'data-geology-depth-rock': k, onClick: function () { o.onRock(k); }, className: 'inline-flex items-center gap-1.5 ' + chip + (on ? look.on : look.idle) }, h('span', { 'aria-hidden': 'true', className: 'h-3 w-3 flex-none rounded border border-slate-500', style: { background: hex((SCENE.palette[k] || ROCKS[k]).color) } }), name(k)); })),
+      h('div', { className: 'grid gap-3 md:grid-cols-2' },
+        h('div', { className: 'min-w-0' }, svg, h('div', { className: 'mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ' + look.ink, 'data-geology-depth-key': pic.count }, key.map(function (i) { return h('span', { key: i, className: 'inline-flex items-center gap-1.5' }, h('span', { 'aria-hidden': 'true', className: 'h-3 w-3 flex-none rounded border border-slate-500', style: { background: DEPTH_SHADES[Math.min(DEPTH_SHADES.length - 1, i)] } }), h('span', { style: { direction: 'ltr' } }, meters(Math.max(0, pic.base + i * pic.shade)) + '–' + dist(pic.base + (i + 1) * pic.shade))); }),
+          pic.breaks ? h('span', { key: 'break', className: 'inline-flex items-center gap-1.5' }, h('span', { 'aria-hidden': 'true', className: 'flex-none', style: { width: 14, height: 3, background: '#be123c' } }), t('stem.geology.ui.depth_break', 'layer cut off or moved')) : null,
+          M.missing > 0.002 ? h('span', { key: 'gone' }, '▨ ' + t('stem.geology.ui.depth_gone', 'layer missing')) : null, M.open > 0.002 ? h('span', { key: 'open' }, '⋮⋮ ' + t('stem.geology.ui.depth_open', 'open at the surface')) : null)),
+        h('div', { className: 'min-w-0 space-y-2' }, h('h4', { className: 'text-xs font-black ' + look.ink }, t('stem.geology.ui.depth_here', 'At the marker')),
+          h('div', { 'aria-live': 'polite', className: 'space-y-1' }, h('p', { className: 'font-semibold ' + small, 'data-geology-depth-here': here ? meters(here.D) : 'none' }, !here ? t('stem.geology.ui.depth_none', '{rock} is missing here. It was worn away, cut off, or never formed in this place.', { rock: name(o.rock) }) : (here.D < 0.06 ? t('stem.geology.ui.depth_top', '{rock} lies open at the surface here.', { rock: name(o.rock) }) : t('stem.geology.ui.depth_at', 'You reach {rock} at a depth of {n}.', { rock: name(o.rock), n: dist(here.D) }))),
+            here && here.drop != null ? h('p', { className: small, 'data-geology-depth-drop': meters(here.drop) }, flat ? t('stem.geology.ui.depth_flat', 'Its top is almost flat here.') : t('stem.geology.ui.depth_drop', 'Its top falls about {n} m for every 100 m you walk toward {dir}. The arrow points that way.', { n: Math.round(here.drop * 20) * 5, dir: dir })) : null),
+          level ? h('p', { className: 'text-xs font-bold leading-relaxed ' + look.accent, 'data-geology-depth-level': 'true' }, t('stem.geology.ui.depth_level', 'This layer lies flat under the whole block, so the map has no lines. Look for a layer that was bent, tilted or cut, here or in another formation.')) : null,
+          best == null ? null : h('p', { className: 'text-xs font-bold leading-relaxed ' + look.accent, 'data-geology-depth-goal': near ? 'found' : 'open' }, near ? '⭐ ' + t('stem.geology.ui.depth_found', 'Good spot! A borehole hardly reaches this layer sooner anywhere else.') : '🎯 ' + t('stem.geology.ui.depth_goal', 'Find the spot where a borehole reaches this layer soonest. Click the map to move the marker.')),
+          flat || !here ? null : h('div', { className: 'space-y-1.5' }, h('p', { className: small }, t('stem.geology.ui.depth_cut', 'Cut the block through the marker and compare the two sections:')), h('div', { className: 'flex flex-wrap gap-1.5' },
+            h('button', { type: 'button', 'data-geology-depth-cut': 'down', onClick: function () { o.onCut(here.bearing); }, className: look.btn + look.idle }, '📐 ' + t('stem.geology.ui.depth_down', 'Straight down the slope')), h('button', { type: 'button', 'data-geology-depth-cut': 'along', onClick: function () { o.onCut(here.bearing + 90); }, className: look.btn + look.idle }, '➖ ' + t('stem.geology.ui.depth_along', 'Along the lines')))),
+          h('ul', { style: { paddingInlineStart: '1.1rem' }, className: 'list-disc space-y-1 ' + small }, h('li', null, t('stem.geology.ui.depth_rule_close', 'Lines close together: the layer is steep. Lines far apart: it is almost flat.')), h('li', null, t('stem.geology.ui.depth_rule_ring', 'Closed rings mark an arch or a bowl. The numbers tell you which.')), h('li', null, t('stem.geology.ui.depth_rule_break', 'At a red line the layer breaks off. A fault has moved it, or something cut it away.'))),
+          M.twice ? h('p', { className: 'text-xs leading-relaxed ' + look.muted, 'data-geology-depth-twice': 'true' }, t('stem.geology.ui.depth_twice', 'In some places this rock lies here twice, one piece above the other. The map shows the upper piece.')) : null,
+          h('p', { className: 'text-xs leading-relaxed ' + look.muted }, t('stem.geology.ui.depth_real', 'Geologists draw such maps from many boreholes and echo pictures. They use them to look for water, natural gas and heat.')))));
+  }
+
+  function GeologyPTFaciesCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!R) return null;
+    var el = R.createElement;
+    var theme = (props && props.theme) || (props && props.isContrast ? 'contrast' : (props && props.isDark ? 'dark' : 'light'));
+    var isContrast = theme === 'contrast' || !!(props && props.isContrast);
+    var isDark = !isContrast && (theme === 'dark' || !!(props && props.isDark));
+
+    var tempState = R.useState(560); var tempC = tempState[0], setTempC = tempState[1];
+    var presState = R.useState(0.65); var pressureGPa = presState[0], setPressureGPa = presState[1];
+    var faultState = R.useState(80); var faultThrowM = faultState[0], setFaultThrowM = faultState[1];
+    var unconState = R.useState(true); var erosionUnconformity = unconState[0], setErosionUnconformity = unconState[1];
+    var intrState = R.useState(140); var intrusionAgeMa = intrState[0], setIntrusionAgeMa = intrState[1];
+
+    var canvasRef = R.useRef(null);
+    var wrapRef = R.useRef(null);
+
+    var facies = R.useMemo(function () {
+      return classifyMetamorphicFacies({ tempC: tempC, pressureGPa: pressureGPa });
+    }, [tempC, pressureGPa]);
+
+    var strat = R.useMemo(function () {
+      return computeStratigraphicColumn({
+        faultThrowM: faultThrowM,
+        intrusionAgeMa: intrusionAgeMa,
+        erosionUnconformity: erosionUnconformity ? 50 : false
+      });
+    }, [faultThrowM, intrusionAgeMa, erosionUnconformity]);
+
+    var headingId = 'geo-pt-facies-canvas-heading';
+    var summaryId = 'geo-pt-facies-canvas-summary';
+    var tempId = 'geo-pt-temp-range';
+    var presId = 'geo-pt-pres-range';
+
+    R.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+
+      function draw() {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 640);
+        var W = Math.max(300, Math.min(880, Math.round(rectW)));
+        var H = Math.round(Math.max(250, Math.min(340, W * 0.44)));
+        var dpr = _geoClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+        var safeStrokeRect = function (rx, ry, rw, rh) {
+          if (typeof ctx2.strokeRect === 'function') ctx2.strokeRect(rx, ry, rw, rh);
+          else if (typeof ctx2.moveTo === 'function' && typeof ctx2.lineTo === 'function' && typeof ctx2.stroke === 'function') {
+            ctx2.beginPath(); ctx2.moveTo(rx, ry); ctx2.lineTo(rx + rw, ry); ctx2.lineTo(rx + rw, ry + rh); ctx2.lineTo(rx, ry + rh);
+            if (typeof ctx2.closePath === 'function') ctx2.closePath();
+            ctx2.stroke();
+          }
+        };
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(theme) : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#0b1220') : '#f8fafc');
+        var panelBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+        var muted = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+        var gridCol = isContrast ? 'rgba(255,255,0,0.35)' : (isDark ? 'rgba(148,163,184,0.22)' : 'rgba(100,116,139,0.22)');
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.58);
+        // ── Left Pane: Metamorphic P–T Facies Diagram ──
+        var pL = 44, pR = splitX - 16, pT = 26, pB = H - 34;
+        var pW = Math.max(120, pR - pL), pH = Math.max(120, pB - pT);
+        var xOfT = function (tc) { return pL + (Math.max(0, Math.min(1100, tc)) / 1100) * pW; };
+        var yOfP = function (pg) { return pT + (Math.max(0, Math.min(2.2, pg)) / 2.2) * pH; };
+
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(pL, pT, pW, pH);
+
+        var zones = [
+          { name: 'Zeolite', fill: isContrast ? 'rgba(0,255,255,0.12)' : 'rgba(56,189,248,0.22)', pts: [[0, 0], [260, 0], [260, 0.45], [0, 0.45]] },
+          { name: 'Hornfels', fill: isContrast ? 'rgba(255,165,0,0.16)' : 'rgba(249,115,22,0.22)', pts: [[260, 0], [850, 0], [850, 0.28], [260, 0.28]] },
+          { name: 'Blueschist', fill: isContrast ? 'rgba(0,140,255,0.22)' : 'rgba(37,99,235,0.28)', pts: [[0, 0.45], [260, 0.45], [500, 0.81], [500, 1.2], [450, 1.45], [0, 1.45]] },
+          { name: 'Greenschist', fill: isContrast ? 'rgba(0,255,120,0.16)' : 'rgba(16,185,129,0.24)', pts: [[260, 0.28], [500, 0.28], [500, 0.81], [260, 0.45]] },
+          { name: 'Amphibolite', fill: isContrast ? 'rgba(255,255,0,0.14)' : 'rgba(234,179,8,0.22)', pts: [[500, 0.28], [700, 0.28], [700, 1.2], [500, 1.2]] },
+          { name: 'Granulite', fill: isContrast ? 'rgba(255,190,0,0.18)' : 'rgba(245,158,11,0.24)', pts: [[700, 0.28], [900, 0.28], [900, 1.2], [700, 1.2]] },
+          { name: 'Eclogite', fill: isContrast ? 'rgba(255,0,255,0.18)' : 'rgba(168,85,247,0.26)', pts: [[450, 1.2], [900, 1.2], [900, 2.2], [450, 2.2]] },
+          { name: 'Anatexis', fill: isContrast ? 'rgba(255,80,80,0.22)' : 'rgba(239,68,68,0.28)', pts: [[850, 0], [1100, 0], [1100, 2.2], [900, 2.2], [900, 0.28], [850, 0.28]] }
+        ];
+        zones.forEach(function (z) {
+          ctx2.beginPath();
+          z.pts.forEach(function (pt, idx) {
+            var px = xOfT(pt[0]), py = yOfP(pt[1]);
+            if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+          });
+          ctx2.closePath();
+          ctx2.fillStyle = z.fill;
+          ctx2.fill();
+          ctx2.strokeStyle = gridCol;
+          ctx2.lineWidth = 1;
+          ctx2.stroke();
+        });
+
+        // Geothermal gradient curves (Subduction ~10 C/km, Continental ~28 C/km, Contact ~80 C/km)
+        var gradients = [
+          { label: 'Subduction', cPerKm: 10, color: isContrast ? '#00ffff' : '#38bdf8' },
+          { label: 'Continental', cPerKm: 28, color: isContrast ? '#00ff66' : '#22c55e' },
+          { label: 'Contact', cPerKm: 80, color: isContrast ? '#ffff00' : '#f97316' }
+        ];
+        gradients.forEach(function (g) {
+          ctx2.save();
+          ctx2.strokeStyle = g.color;
+          ctx2.lineWidth = 2;
+          if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([5, 3]);
+          ctx2.beginPath();
+          for (var i = 0; i <= 24; i++) {
+            var pVal = (i / 24) * 2.2;
+            var tVal = Math.min(1100, 20 + pVal * 35 * g.cPerKm);
+            var gx = xOfT(tVal), gy = yOfP(pVal);
+            if (i === 0) ctx2.moveTo(gx, gy); else ctx2.lineTo(gx, gy);
+            if (tVal >= 1099) break;
+          }
+          ctx2.stroke();
+          ctx2.restore();
+        });
+
+        // Axes & ticks
+        ctx2.strokeStyle = ink;
+        ctx2.lineWidth = 1.4;
+        safeStrokeRect(pL, pT, pW, pH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        ctx2.fillText('Metamorphic P-T Facies (T vs. Pressure / Depth)', pL, 16);
+        ctx2.font = '600 10px system-ui, sans-serif';
+        ctx2.fillStyle = muted;
+        [0, 300, 600, 900].forEach(function (tv) {
+          var tx = xOfT(tv);
+          ctx2.fillText(tv + 'C', tx - 10, pB + 14);
+        });
+        [0, 0.5, 1.0, 1.5, 2.0].forEach(function (pv) {
+          var py = yOfP(pv);
+          ctx2.fillText(pv.toFixed(1), 6, py + 4);
+        });
+        ctx2.fillText('GPa', 8, pT - 6);
+        ctx2.fillText('Facies: ' + facies.facies + ' (' + facies.depthKm.toFixed(1) + ' km)', pL, H - 6);
+
+        // Current P-T crosshair marker
+        var mx = xOfT(tempC), my = yOfP(pressureGPa);
+        ctx2.strokeStyle = isContrast ? '#ffff00' : '#f43f5e';
+        ctx2.lineWidth = 2;
+        ctx2.beginPath();
+        ctx2.arc(mx, my, 6.5, 0, Math.PI * 2);
+        ctx2.fillStyle = isContrast ? '#000000' : '#ffffff';
+        ctx2.fill();
+        ctx2.stroke();
+
+        // ── Right Pane: Stratigraphic Cross-Section ──
+        var sL = splitX + 10, sR = W - 12, sT = 26, sB = H - 34;
+        var sW = Math.max(100, sR - sL), sH = Math.max(120, sB - sT);
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(sL, sT, sW, sH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        ctx2.fillText('Stratigraphic Column & Cross-Cutting', sL, 16);
+
+        var layerColors = ['#64748b', '#94a3b8', '#78716c', '#d97706', '#16a34a'];
+        var faultX = sL + sW * 0.52;
+        var throwPx = (faultThrowM / 500) * 26;
+        var layersY = strat.layersFromYoungest;
+        var totalT = Math.max(1, strat.totalThicknessM);
+
+        // Draw left & right fault blocks
+        [0, 1].forEach(function (side) {
+          var bx0 = side === 0 ? sL : faultX;
+          var bw = side === 0 ? (faultX - sL) : (sR - faultX);
+          var yCur = sT;
+          ctx2.save();
+          ctx2.beginPath();
+          ctx2.rect(bx0, sT, bw, sH);
+          ctx2.clip();
+          layersY.forEach(function (ly, idx) {
+            var lh = Math.max(12, (ly.thicknessM / totalT) * sH);
+            var dy = (side === 1 && (!erosionUnconformity || !ly.aboveUnconformity)) ? -throwPx : 0;
+            ctx2.fillStyle = isContrast ? (idx % 2 === 0 ? '#111111' : '#262626') : layerColors[idx % layerColors.length];
+            ctx2.fillRect(bx0, yCur + dy, bw, lh);
+            ctx2.strokeStyle = isContrast ? '#ffff00' : 'rgba(15,23,42,0.45)';
+            ctx2.lineWidth = 1;
+            safeStrokeRect(bx0, yCur + dy, bw, lh);
+            yCur += lh;
+          });
+          ctx2.restore();
+        });
+
+        // Cross-cutting igneous pluton dike
+        var dikeX = sL + sW * 0.28;
+        ctx2.fillStyle = isContrast ? '#ff00ff' : '#ea580c';
+        ctx2.beginPath();
+        ctx2.moveTo(dikeX - 10, sB);
+        ctx2.lineTo(dikeX - 4, sT + sH * 0.34);
+        ctx2.lineTo(dikeX + 10, sT + sH * 0.34);
+        ctx2.lineTo(dikeX + 16, sB);
+        ctx2.closePath();
+        ctx2.fill();
+
+        // Fault line
+        if (faultThrowM !== 0) {
+          ctx2.strokeStyle = isContrast ? '#00ffff' : '#f43f5e';
+          ctx2.lineWidth = 2;
+          ctx2.beginPath();
+          ctx2.moveTo(faultX, erosionUnconformity ? (sT + sH * 0.3) : sT);
+          ctx2.lineTo(faultX, sB);
+          ctx2.stroke();
+        }
+        // Erosion unconformity wavy line
+        if (erosionUnconformity) {
+          var uy = sT + sH * 0.3;
+          ctx2.strokeStyle = isContrast ? '#ffff00' : '#fef08a';
+          ctx2.lineWidth = 2.2;
+          ctx2.beginPath();
+          for (var wx = sL; wx <= sR; wx += 8) {
+            var wy = uy + Math.sin((wx - sL) * 0.35) * 3;
+            if (wx === sL) ctx2.moveTo(wx, wy); else ctx2.lineTo(wx, wy);
+          }
+          ctx2.stroke();
+        }
+        ctx2.strokeStyle = ink;
+        ctx2.lineWidth = 1.4;
+        safeStrokeRect(sL, sT, sW, sH);
+        ctx2.fillStyle = muted;
+        ctx2.font = '600 10px system-ui, sans-serif';
+        var k40Pct = (strat.radiometric.intrusion.k40Ar40.parentFraction * 100).toFixed(1);
+        ctx2.fillText('Pluton ' + intrusionAgeMa + ' Ma | 40K left: ' + k40Pct + '%', sL, H - 6);
+      }
+
+      draw();
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(draw);
+        ro.observe(wrap || cv);
+      } else if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', draw);
+      }
+      return function () {
+        if (ro) ro.disconnect();
+        else if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+          window.removeEventListener('resize', draw);
+        }
+      };
+    }, [tempC, pressureGPa, faultThrowM, intrusionAgeMa, erosionUnconformity, theme, isDark, isContrast, facies, strat]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+    var textCol = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var subCol = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? '#ffff00' : (active ? '#d97706' : '#64748b')),
+        background: isContrast ? (active ? '#ffff00' : '#000000') : (active ? '#f59e0b' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? (active ? '#000000' : '#ffffff') : (active ? '#0f172a' : textCol)
+      };
+    };
+
+    var presets = [
+      { id: 'subduction', label: 'Subduction (Blueschist)', t: 320, p: 0.90 },
+      { id: 'continental', label: 'Continental (Amphibolite)', t: 590, p: 0.65 },
+      { id: 'contact', label: 'Contact (Hornfels)', t: 540, p: 0.12 },
+      { id: 'eclogite', label: 'Deep Slab (Eclogite)', t: 620, p: 1.75 },
+      { id: 'anatexis', label: 'Partial Melt (Anatexis)', t: 950, p: 0.75 }
+    ];
+
+    return el('section', {
+      'data-geology-pt-facies-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 14, border: '1px solid ' + cardBorder, background: cardBg, color: textCol, padding: 14, marginTop: 12 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h3', { id: headingId, style: { margin: 0, fontSize: 15, fontWeight: 800, color: textCol } }, 'Metamorphic P-T Facies & Stratigraphic Cross-Section'),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          facies.facies + ' · ' + Math.round(facies.tempC) + ' °C · ' + facies.pressureGPa.toFixed(2) + ' GPa (~' + facies.depthKm.toFixed(1) + ' km) · ' + Math.round(facies.geothermalGradientCPerKm) + ' °C/km')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        presets.map(function (pr) {
+          var on = Math.abs(tempC - pr.t) < 25 && Math.abs(pressureGPa - pr.p) < 0.08;
+          return el('button', {
+            key: pr.id, type: 'button', 'aria-pressed': on ? 'true' : 'false',
+            style: btnStyle(on),
+            onClick: function () { setTempC(pr.t); setPressureGPa(pr.p); }
+          }, pr.label);
+        }),
+        el('button', {
+          type: 'button', 'aria-pressed': faultThrowM !== 0 ? 'true' : 'false',
+          style: btnStyle(faultThrowM !== 0),
+          onClick: function () { setFaultThrowM(function (v) { return v === 0 ? 100 : (v > 0 ? -90 : 0); }); }
+        }, faultThrowM === 0 ? 'Fault: Off' : ('Fault: ' + (faultThrowM > 0 ? '+' : '') + faultThrowM + ' m')),
+        el('button', {
+          type: 'button', 'aria-pressed': erosionUnconformity ? 'true' : 'false',
+          style: btnStyle(erosionUnconformity),
+          onClick: function () { setErosionUnconformity(function (u) { return !u; }); }
+        }, erosionUnconformity ? 'Unconformity: On' : 'Unconformity: Off'),
+        el('button', {
+          type: 'button',
+          'data-geology-facies-csv': 'true',
+          style: btnStyle(false),
+          onClick: function () {
+            try {
+              var csv = metamorphicFaciesGridToCsv('P-T Facies Comparison');
+              var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'geology-metamorphic-facies.csv';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            } catch (_) {}
+          }
+        }, '📊 Export CSV'),
+        el('button', {
+          type: 'button',
+          'data-geology-print': 'true',
+          style: btnStyle(false),
+          onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }
+        }, '🖨️ Print')
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-geology-pt-facies-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+        })
+      ),
+      el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10, marginTop: 10 } },
+        el('div', null,
+          el('label', { htmlFor: tempId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Temperature: ' + Math.round(tempC) + ' °C'),
+          el('input', { id: tempId, type: 'range', min: 100, max: 1050, step: 10, value: tempC, onChange: function (e) { setTempC(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: presId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Pressure: ' + pressureGPa.toFixed(2) + ' GPa (Depth ~' + facies.depthKm.toFixed(1) + ' km)'),
+          el('input', { id: presId, type: 'range', min: 0.05, max: 2.15, step: 0.05, value: pressureGPa, onChange: function (e) { setPressureGPa(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      el('p', { id: summaryId, style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
+        'Index minerals: ' + facies.indexMinerals.join(', ') + '. Setting: ' + facies.tectonicSetting + '. ' +
+        'Intrusion (' + intrusionAgeMa + ' Ma): 40K/40Ar parent ' + (strat.radiometric.intrusion.k40Ar40.parentFraction * 100).toFixed(1) + '%, 238U/206Pb parent ' + (strat.radiometric.intrusion.u238Pb206.parentFraction * 100).toFixed(1) + '%.'
+      )
+    );
+  }
+
+  function _geoCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function metamorphicFaciesGridToCsv(label) {
+    var regimes = [
+      { name: 'Shallow Burial', tempC: 200, pressureGPa: 0.15 },
+      { name: 'Subduction Blueschist', tempC: 350, pressureGPa: 1.0 },
+      { name: 'Deep Eclogite', tempC: 650, pressureGPa: 1.85 },
+      { name: 'Contact Aureole', tempC: 620, pressureGPa: 0.12 },
+      { name: 'Barrovian Greenschist', tempC: 420, pressureGPa: 0.45 },
+      { name: 'Barrovian Amphibolite', tempC: 620, pressureGPa: 0.72 },
+      { name: 'Lower-Crust Granulite', tempC: 850, pressureGPa: 0.9 }
+    ];
+    var title = String(label || 'Metamorphic P-T Facies');
+    var lines = [['Study', 'Regime', 'Temp (C)', 'Pressure (GPa)', 'Depth (km)', 'Geotherm (C/km)', 'Facies', 'Tectonic Setting', 'Index Minerals'].map(_geoCsvCell).join(',')];
+    regimes.forEach(function (r) {
+      var f = classifyMetamorphicFacies({ tempC: r.tempC, pressureGPa: r.pressureGPa });
+      lines.push([
+        title, r.name, Math.round(f.tempC), f.pressureGPa.toFixed(2), f.depthKm.toFixed(1),
+        Math.round(f.geothermalGradientCPerKm), f.facies, f.tectonicSetting,
+        (f.indexMinerals || []).join('; ')
+      ].map(_geoCsvCell).join(','));
+    });
+    return lines.join('\r\n') + '\r\n';
+  }
+
   // Test hook: expose the PURE generators/helpers so the science + AO logic can be
   // unit-tested in jsdom (the WebGL itself is Canvas-smoke-only). Also a characterization
   // baseline that locks current strata before the upcoming resolution refactor.
   try {
     window.__alloGeologyPure = {
+      FORMATIONS: FORMATIONS, FORMATION_GROUPS: FORMATION_GROUPS, drawCase: drawCase, drawStart: drawStart, drawScore: drawScore, DRAW_KINDS: DRAW_KINDS, DRAW_AT: DRAW_AT, DRAW_HOLES: DRAW_HOLES, apartModel: apartModel, apartBody: apartBody, apartSkin: apartSkin, waterModel: waterModel, waterWet: waterWet, waterDrop: waterDrop, waterWell: waterWell, waterShortest: waterShortest, depthMap: depthMap, depthLines: depthLines, depthAt: depthAt, depthLineThrough: depthLineThrough, depthPicture: depthPicture, depthBest: depthBest, waterOpen: waterOpen, WATER_ROCKS: WATER_ROCKS, WATER_WHY: WATER_WHY, CUT_BLOCKS: CUT_BLOCKS, CUT_LENGTH: CUT_LENGTH, cutCase: cutCase, cutSteps: cutSteps, cutWrong: cutWrong, TUNNEL_SUPPORTS: TUNNEL_SUPPORTS, TUNNEL_NEEDS: TUNNEL_NEEDS, tunnelLevel: tunnelLevel, tunnelStretches: tunnelStretches, tunnelDesign: tunnelDesign, tunnelCheapest: tunnelCheapest, tunnelFall: tunnelFall, FORMATION_ROCKS: FORMATION_ROCKS, FORMATION_IDS: FORMATION_IDS, FORMATION_BEDS: FORMATION_BEDS, normalizeFormation: normalizeFormation, setFormation: setFormation, formation: function () { return FORMATION; }, EVENT_TYPES: EVENT_TYPES, EVENT_PLACES: EVENT_PLACES, RECIPES: RECIPES, UNRAVEL_PLANS: UNRAVEL_PLANS, normalizeEvents: normalizeEvents, eventStack: eventStack, eventRock: eventRock, eventSurface: eventSurface, eventMatch: eventMatch, eventSolved: eventSolved, unravelCase: unravelCase, sectionMarks: sectionMarks, withFormation: withFormation, EVENT_WHY: EVENT_WHY, unravelWhy: unravelWhy, unravelStars: unravelStars, GEOLOGY_JOBS: GEOLOGY_JOBS, jobResult: jobResult, jobColumn: jobColumn, mapMatchCase: mapMatchCase, surfaceWalk: surfaceWalk, walkDifference: walkDifference, eventTitle: eventTitle, DEPTH_YARDSTICKS: DEPTH_YARDSTICKS, geologyWorksheet: geologyWorksheet, paperRock: paperRock, REAL_PLACES: REAL_PLACES, ROCK_CARDS: ROCK_CARDS, rockLens: rockLens, rockPostcard: rockPostcard, rockRound: rockRound, echoOf: echoOf, echoPicture: echoPicture, edgeDepths: edgeDepths, FORMATION_TOURS: FORMATION_TOURS, WORLD_TOURS: WORLD_TOURS, INDEX_FOSSILS: INDEX_FOSSILS, fossilCase: fossilCase, geologyProgress: geologyProgress, ROCK_WORDS: ROCK_WORDS, geologyPaperWords: geologyPaperWords, DIG_ANIMALS: DIG_ANIMALS, boneCase: boneCase, boneAround: boneAround, tourFor: tourFor, tourAtStart: tourAtStart, clockLeft: clockLeft, clockOrder: clockOrder, clockCase: clockCase, clockTag: clockTag, earthClock: earthClock, sectionMapDips: sectionMapDips, excavationWalls: excavationWalls, apparentDip: apparentDip, mineTruckLoads: mineTruckLoads, geologyPaperBlock: geologyPaperBlock, geologyPaperDig: geologyPaperDig, openGeologyPaper: openGeologyPaper, sectionModelMarks: sectionModelMarks, formationStages: formationStages, formationStageAt: formationStageAt, formationStageTime: formationStageTime, formationBedOrder: formationBedOrder, formationKeyFor: formationKeyFor, formationKeyAt: formationKeyAt, formationKeyAtUnits: formationKeyAtUnits, formationPresentKeys: formationPresentKeys, formationStageAt: formationStageAt,
+      sectionLine: sectionLine, sectionPoint: sectionPoint, sceneColumnAt: sceneColumnAt, sectionColumn: sectionColumn, sectionModel: sectionModel, sectionPaths: sectionPaths, sectionBands: sectionBands, sectionMap: sectionMap, sectionMapPaths: sectionMapPaths, sectionDip: sectionDip, boreholeReading: boreholeReading, sectionDistance: sectionDistance, sectionPatternFor: sectionPatternFor,
+      EXCAVATION_PLANS: EXCAVATION_PLANS, excavationPlanCells: excavationPlanCells, pitModel: pitModel, pitWall: pitWall, pitDesign: pitDesign, PIT_STAND: PIT_STAND, PIT_ANGLES: PIT_ANGLES, excavationPlanReport: excavationPlanReport, excavationWithPlan: excavationWithPlan, excavationUndoSaved: excavationUndoSaved, trimFormationDigs: trimFormationDigs,
+      detectiveCase: detectiveCase, detectiveColumn: detectiveColumn, detectiveSiteX: detectiveSiteX, detectiveStars: detectiveStars, DETECTIVE_IDS: DETECTIVE_IDS, DETECTIVE_BUDGET: DETECTIVE_BUDGET, DETECTIVE_SITES: DETECTIVE_SITES,
+      GeologySectionStudio: GeologySectionStudio, GeologyFormationPicker: GeologyFormationPicker, GeologyDetective: GeologyDetective,
+      computeStratigraphicColumn: computeStratigraphicColumn, classifyMetamorphicFacies: classifyMetamorphicFacies, metamorphicFaciesGridToCsv: metamorphicFaciesGridToCsv, GeologyPTFaciesCanvas: GeologyPTFaciesCanvas, clampedDpr: _geoClampedDpr,
       rockKeyAt: rockKeyAt, geodeKeyAt: geodeKeyAt, deepEarthKeyAt: deepEarthKeyAt, subductionKeyAt: subductionKeyAt, ridgeKeyAt: ridgeKeyAt, hotspotKeyAt: hotspotKeyAt, collisionKeyAt: collisionKeyAt, collisionTopo: collisionTopo, hasFossilAt: hasFossilAt, computeCore: computeCore, rockFacts: rockFacts, sceneMeasurementRows: sceneMeasurementRows, measurementSpeech: measurementSpeech, aoCount: aoCount, aoCountGrid: aoCountGrid, digSound: geoDigSound,
       DIG_SUB: DIG_SUB, digStrike: digStrike, digMaskHex: digMaskHex, digMaskFromHex: digMaskFromHex, digCellState: digCellState, digCrater: digCrater, digShaft: digShaft, reliefCreate: reliefCreate, reliefSample: reliefSample, reliefThroughAt: reliefThroughAt, reliefBite: reliefBite, digReliefReplay: digReliefReplay, undergroundDarkness: undergroundDarkness, waterTableY: waterTableY, mohsVsSteel: mohsVsSteel, mohsLine: mohsLine, specimenSign: specimenSign, digLogSummary: digLogSummary, findsProgress: findsProgress, specimenMohs: function () { return JSON.parse(JSON.stringify(SPECIMEN_MOHS)); }, sceneSpecimenCatalog: sceneSpecimenCatalog, specimenForCell: specimenForCell, specimenSubOf: specimenSubOf, specimenKinds: function () { return Object.keys(SPECIMENS); }, withInstanceColors3d: withInstanceColors3d, digRayMarch: digRayMarch, digEntryStates: digEntryStates, digReplay: digReplay, digFoldHistory: digFoldHistory,
       sfx: { strike: geoSfxStrike, chip: geoSfxChip, crumble: geoSfxCrumble, denied: geoSfxDenied, drill: geoSfxDrill, setMuted: function (m) { geoSfxMuted = !!m; }, reset: function () { geoSfxDrill(false); geoSfxRumble(0); geoSfxCtx = null; geoSfxNoiseBuf = null; geoBus = null; }, rumble: geoSfxRumble, rumbleVoice: function () { return geoRumbleVoice; }, surveyPing: geoSfxSurveyPing, drillVoice: function () { return geoDrillVoice; }, step: geoSfxStep, setEcho: geoSfxSetEcho, bus: function () { return geoBus; }, splash: geoSfxSplash, seep: geoSfxSeep },
@@ -9441,6 +14865,118 @@ function updateCoreRig3d(dt3d) {
     };
   } catch (e) {}
 
+  // ── Okabe-Ito CVD Control Bar & Strict-CSP Zero-PII Printable Lab Sheet (Geology Explorer) ──
+  function _geoEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _exportGeologyLabSheetHtml(opts) {
+    var world = opts.world || 'Layered Basin';
+    var mode = opts.mode || 'explore';
+    var materials = Number(opts.materials) || 0;
+    var evidence = Number(opts.evidence) || 0;
+    var cvdLabel = opts.cvdSafe ? 'Okabe-Ito Colorblind-Safe + Strata & Mineral Patterns' : 'Standard';
+    var metaRows = [
+      ['Active World', world],
+      ['Investigation Mode', mode],
+      ['Materials Identified', String(materials)],
+      ['Field Evidence Logged', String(evidence)],
+      ['Palette Mode', cvdLabel]
+    ].map(function(r) {
+      return '<tr><th>' + _geoEscHtml(r[0]) + '</th><td>' + _geoEscHtml(r[1]) + '</td></tr>';
+    }).join('');
+    var strataRows = [
+      ['\u25A4 Sedimentary Strata', 'Horizontal bedding + grain stipple', 'Okabe-Ito Orange (#E69F00)'],
+      ['\u25B2 Igneous Intrusion / Magma', 'Cross-cutting chevrons + triangles', 'Okabe-Ito Vermillion (#D55E00)'],
+      ['\u2756 Metamorphic Foliation', 'Wavy banding + diamond glyph', 'Okabe-Ito Reddish Purple (#CC79A7)'],
+      ['\u25CF Mineral Crystal [MIN]', 'Circle marker + Mohs/luster label', 'Okabe-Ito Blue (#0072B2)'],
+      ['\u2605 Index Fossil Horizon [FOS]', 'Star marker + relative-age tag', 'Okabe-Ito Bluish Green (#009E73)'],
+      ['\u26A1 Fault / Unconformity', 'Dashed offset line cue', 'Okabe-Ito Sky Blue (#56B4E9)']
+    ].map(function(r) {
+      return '<tr><td><strong>' + _geoEscHtml(r[0]) + '</strong></td><td>' + _geoEscHtml(r[1]) + '</td><td>' + _geoEscHtml(r[2]) + '</td></tr>';
+    }).join('');
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta name="referrer" content="no-referrer"><title>Geology Explorer Lab Sheet</title>' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#78350f;margin:0 0 6px;}h2{color:#92400e;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fef3c7;}.box{border:1.5px solid #d97706;border-radius:8px;padding:12px;background:#fffbeb;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+      '<h1>AlloFlow Geology Explorer Lab Sheet</h1><p>Zero-PII printable offline earth science lab sheet \u00B7 Okabe-Ito strata &amp; mineral pattern cues included.</p>' +
+      '<table><tbody>' + metaRows + '</tbody></table>' +
+      '<h2>Stratigraphic &amp; Mineral Pattern Cue Key</h2><table><thead><tr><th>Geologic Unit</th><th>Pattern / Non-Color Cue</th><th>Palette Reference</th></tr></thead><tbody>' + strataRows + '</tbody></table>' +
+      '<div class="box"><strong>Stratigraphy Prompt:</strong> Use the Law of Superposition and Cross-Cutting Relationships to order the rock layers and intrusions from oldest to youngest.</div>' +
+      '</body></html>';
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'geology-explorer-lab-sheet.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    } catch (_) {}
+  }
+  function GeologyExplorerCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('[data-geology-tool]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'sed', txt: '\u25A4 Sedimentary Strata (Horizontal)', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'ign', txt: '\u25B2 Igneous Intrusion / Magma', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'met', txt: '\u2756 Metamorphic Foliation (Wavy)', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'min', txt: '\u25CF Mineral Crystal [MIN]', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'fos', txt: '\u2605 Index Fossil Horizon [FOS]', bg: '#009E73', fg: '#ffffff' },
+      { k: 'flt', txt: '\u26A1 Fault / Unconformity (Dashed)', bg: '#56B4E9', fg: '#0f172a' }
+    ];
+    return el('div', {
+      className: 'cvd-bar geologyexplorer-cvd-bar',
+      'data-geologyexplorer-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 12, background: props.isDark ? '#1e293b' : '#f8fafc', border: '1px solid ' + (props.isDark ? '#475569' : '#cbd5e1') }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: props.isDark ? '#0f172a' : '#ffffff', color: props.isDark ? '#f8fafc' : '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      el('button', {
+        type: 'button',
+        'data-geologyexplorer-export': 'sheet',
+        'aria-label': 'Export Geology Explorer Lab Sheet as printable HTML',
+        onClick: function() { if (typeof props.onExportSheet === 'function') props.onExportSheet(active); },
+        style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: props.isDark ? '#0f172a' : '#ffffff', color: props.isDark ? '#f8fafc' : '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, '\u2B07 Export Lab Sheet (.html)'),
+      active && el('div', {
+        'data-geologyexplorer-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito strata and mineral pattern cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   window.StemLab.registerTool('geologyExplorer', {
     name: 'Geology Explorer',
     label: 'Geology Explorer',
@@ -9448,15 +14984,20 @@ function updateCoreRig3d(dt3d) {
     desc: 'Excavate a 3D crust cross-section, identify rocks, read layers, and find the pluton that cuts through them.',
     color: 'amber',
     category: 'geology',
+    themeMode: 'native',
     aliases: ['geology', 'rocks', 'minerals', 'crust layers'],
     questHooks: [
       { id: 'identify_5', label: 'Identify 5 different rocks', icon: '🔍', check: function (d) { return Object.keys(d.identified || {}).length >= 5; }, progress: function (d) { return Math.min(Object.keys(d.identified || {}).length, 5) + '/5 rocks'; } },
       { id: 'reach_magma', label: 'Expose the magma chamber', icon: '🌋', check: function (d) { return !!(d.identified && d.identified.magma); }, progress: function (d) { return (d.identified && d.identified.magma) ? 'Found it!' : 'Dig / slice deep'; } },
       { id: 'find_intrusion', label: 'Find the cross-cutting pluton', icon: '⛏️', check: function (d) { return !!(d.identified && d.identified.intrusion); }, progress: function (d) { return (d.identified && d.identified.intrusion) ? 'Cross-cutting!' : 'Slice to the centre'; } },
       { id: 'fossils_3', label: 'Uncover an index fossil in all 3 sedimentary layers', icon: '🦴', check: function (d) { var f = d.fossils || {}; return f.sandstone && f.shale && f.limestone; }, progress: function (d) { var f = d.fossils || {}; return ['sandstone', 'shale', 'limestone'].filter(function (k) { return f[k]; }).length + '/3 layers'; } },
-      { id: 'date_rock', label: 'Radiometrically date an igneous rock', icon: '📅', check: function (d) { return !!d.datedRock; }, progress: function (d) { return d.datedRock ? 'Dated!' : 'Pick granite/basalt → decay clock'; } }
+      { id: 'date_rock', label: 'Radiometrically date an igneous rock', icon: '📅', check: function (d) { return !!d.datedRock; }, progress: function (d) { return d.datedRock ? 'Dated!' : 'Pick granite/basalt → decay clock'; } },
+      { id: 'formations_5', label: 'Explore 5 different rock formations', icon: '🏜️', check: function (d) { return Object.keys(d.formationsSeen || {}).length >= 5; }, progress: function (d) { return Math.min(Object.keys(d.formationsSeen || {}).length, 5) + '/5 formations'; } },
+      { id: 'planned_dig', label: 'Plan an excavation and dig it', icon: '⛏️', check: function (d) { return (Number(d.plannedDigs) || 0) >= 1; }, progress: function (d) { return (Number(d.plannedDigs) || 0) >= 1 ? 'Dug!' : 'Cross-section studio → Plan a dig'; } },
+      { id: 'underground_cases_3', label: 'Solve 3 underground mysteries', icon: '🔎', check: function (d) { return (Number(d.detective && d.detective.solved) || 0) >= 3; }, progress: function (d) { return Math.min(Number(d.detective && d.detective.solved) || 0, 3) + '/3 cases'; } }
     ],
     render: function (ctx) {
+      try { __alloEnsureGeologyExplorerW22A11yCss(); } catch (e) {}
       var React = ctx.React, h = React.createElement;
       // Robust: fall back to the English default whenever the host's t() returns
       // nothing for a key (geology's stem.geology.* keys aren't in the lang packs
@@ -9502,6 +15043,8 @@ function updateCoreRig3d(dt3d) {
       var setStemLabTool = ctx.setStemLabTool;
       var addToast = ctx.addToast || function () {};
       var ArrowLeft = ctx.icons && ctx.icons.ArrowLeft;
+      var _keptGeo = React.useState(geologyKept)[0]; if (Object.keys(_keptGeo).length) d = Object.assign({}, _keptGeo, d);   // what this device remembers only fills gaps
+      var _keepGeo = JSON.stringify(geologyProgress(d)); React.useEffect(function () { geologyKeep(_keepGeo); }, [_keepGeo]);
       function upd(key, val) { if (ctx.update) ctx.update('geologyExplorer', key, val); }
       var typeInk = function (type) { return typeInkFor(type, isDark); };
       var finePointer = (function () { try { return !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches); } catch (e) { return false; } })();
@@ -9618,6 +15161,17 @@ function updateCoreRig3d(dt3d) {
       var fph = React.useState(null); var fpHud = fph[0], setFpHud = fph[1];          // live "you are here" readout
       var fpToggleRef = React.useRef(null); var fpPrevFocusRef = React.useRef(null); var fpAnnAtRef = React.useRef(0);   // SR announce debounce clock
       var fpl = React.useState(null); var fpLanding = fpl[0], setFpLanding = fpl[1];   // where "Drop in" will land (engine-validated; null until reported)
+      var fmn = React.useState(function () { return normalizeFormation(d.formation); }); var formation = fmn[0], setFormationState = fmn[1];   // which rock formation the block shows
+      var slv = React.useState(function () { var v = d.section || {}, ok = function (n, lo, hi, fb) { return typeof n === 'number' && isFinite(n) ? fpClampN(n, lo, hi) : fb; }; return { az: ok(v.az, 0, 175, 90), off: ok(v.off, -6, 6, 0) }; }); var sectionView = slv[0], setSectionView = slv[1];   // the studio's line
+      var sct = React.useState(function () { return scene === 'formations' && !!FORMATIONS[normalizeFormation(d.formation).id].inside; }); var sectionCut = sct[0], setSectionCut = sct[1];   // is the 3D block cut along it?
+      var autoCutRef = React.useRef(sectionCut), wasCutRef = React.useRef(false);
+      var plv = React.useState(null); var planPreview = plv[0], setPlanPreview = plv[1];    // cells the planned dig would remove
+      var flm = React.useState(null); var film = flm[0], setFilm = flm[1];                  // the lab asks the studio to play an event
+      var wdp = React.useState(null); var wordStop = wdp[0], setWordStop = wdp[1];          // the dictionary asks the studio to show a word
+      var pst = React.useState(''); var pastLabel = pst[0], setPastLabel = pst[1], blockTimeRef = React.useRef(1);   // what the 3D block shows while its history runs
+      var apr = React.useState([0, 0]); var apart = apr[0], setApartState = apr[1];         // how far the layers are lifted apart, and into how many pieces
+      setFormation(formation);
+      var formationKey = scene === 'formations' ? formationKeyFor(formation) : '', formationKeyRef = React.useRef(formationKey);
       setScene(scene); setGrid(res);   // sync active scene + module grid (NX/NY/NZ/VOXEL/KM_PER_VOXEL) before render + effects read them
       var feat = SCENE.features;
       var cutaway = cutawayReadout(slice, NZ, t);
@@ -10080,6 +15634,9 @@ function updateCoreRig3d(dt3d) {
         if (expectedSession != null && expectedSession !== ttsSessionRef.current) return;
         stopReadAloud();
         if (geoAppMuted() || (typeof window !== 'undefined' && window._alloQrBlocked)) { setTtsSpeaking(false); return; }
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(String(text || '')); setTtsSpeaking(false); return; } catch (_) {}
+        }
         if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
           setTtsSpeaking(false); announce(t('stem.geology.sr.read_aloud_is_not_available_in_this_browser', 'Read aloud is not available in this browser.'));
           return;
@@ -10422,10 +15979,11 @@ function updateCoreRig3d(dt3d) {
         setScene(scene); setGrid(res);   // build the chosen scene at the chosen detail level
         if (window[ENGINE_KEY]) { try { window[ENGINE_KEY].dispose(); } catch (e) {} window[ENGINE_KEY] = null; }   // rebuild on scene/detail change
         var mountedEngine = null;
-        var excavationKey = excavationWorldKey(scene, res);
+        var excavationKey = excavationWorldKey(scene, res, formationKey);
         try {
           mountedEngine = initEngine(containerRef.current, {
             initialExcavation: excavationByWorldRef.current[excavationKey] || { history: [], redo: [] },
+            worldKey: excavationKey,
             t: function (k, fb, vars) { return geoTRef.current(k, fb, vars); },
             onSelect: function (facts) { selectRock(facts); },
             onUncover: function (k) { uncoverFossil(k); },
@@ -10446,14 +16004,15 @@ function updateCoreRig3d(dt3d) {
               addToast('💧 ' + msg, 'info'); announce(msg); geoSfxSeep();
             },
             onLayerMilestone: function (here, n) { awardLayerMilestone(SCENE.id, here, n); },
-            onExcavateChange: function (count, state) {
+            onExcavateChange: function (count, state, changedWorld) {
+              var worldKey = changedWorld || excavationKey;
               state = state || { history: [], redo: [] };
               if (!count) undoPreviewIntentRef.current = { hover: false, focus: false };
               setDigCount(count); setRedoCount((state.redo || []).length);
               var next = Object.assign({}, excavationByWorldRef.current);
-              if (!(state.history || []).length && !(state.redo || []).length) delete next[excavationKey];
-              else next[excavationKey] = { history: (state.history || []).slice(), redo: (state.redo || []).slice() };
-              excavationByWorldRef.current = next; upd('excavationByWorld', next);
+              if (!(state.history || []).length && !(state.redo || []).length) delete next[worldKey];
+              else next[worldKey] = { history: (state.history || []).slice(), redo: (state.redo || []).slice() };
+              next = trimFormationDigs(next, worldKey); excavationByWorldRef.current = next; upd('excavationByWorld', next);
             },
             onExcavate: function (sample) { collectFieldSample(scene, sample); },
             onCoreRigState: function (state) {
@@ -10517,6 +16076,35 @@ function updateCoreRig3d(dt3d) {
         try { E.setFirstPerson(fpOn, { reduced: reduced, tool: fpTool }); } catch (e) {}
         return function () { try { if (window[ENGINE_KEY]) window[ENGINE_KEY].setFirstPerson(false); } catch (e) {} };
       }, [fpOn, threeReady, webglError, res, scene]);
+
+      // Another formation: refill the block in place, with that formation's own saved digs.
+      React.useEffect(function () {
+        var was = formationKeyRef.current; formationKeyRef.current = formationKey;
+        var E = window[ENGINE_KEY]; if (!was || !formationKey || was === formationKey || !E || !E.regenWorld) return;
+        var key = excavationWorldKey(scene, res, formationKey);
+        try { E.regenWorld(key, excavationByWorldRef.current[key]); } catch (e) {}
+      }, [formationKey]);
+      // The studio's line and planned dig, drawn on the 3D block (again after every engine rebuild).
+      var cutOpen = sectionCut && !fpOn;                       // on foot the block is whole; the cut returns on the way out
+      React.useEffect(function () {
+        var E = window[ENGINE_KEY]; if (!threeReady || webglError || !E || !E.setSectionCut) return;
+        try {
+          if (cutOpen || wasCutRef.current) E.setSectionCut(cutOpen ? sectionLine(sectionView.az, sectionView.off) : null, true);
+          if (!cutOpen && !fpOn && wasCutRef.current && E.setView) E.setView(cameraViewRef.current);
+        } catch (e) {}
+        wasCutRef.current = cutOpen;
+      }, [cutOpen, sectionView.az, sectionView.off, threeReady, webglError, res, scene]);
+      React.useEffect(function () {
+        var E = window[ENGINE_KEY]; if (threeReady && !webglError && E && E.setBlockTime) E.setBlockTime(blockTimeRef.current);
+      }, [threeReady, webglError, res, scene]);
+      React.useEffect(function () {
+        var E = window[ENGINE_KEY]; if (!threeReady || webglError || !E || !E.setApart) return;
+        try { var pieces = E.setApart(apart[0]); if (apart[0] && pieces !== apart[1]) setApartState([apart[0], pieces]); } catch (e) {}
+      }, [apart[0], threeReady, webglError, res, scene, formationKey]);
+      React.useEffect(function () {
+        var E = window[ENGINE_KEY]; if (!threeReady || webglError || !E || !E.setPlanPreview) return;
+        try { E.setPlanPreview(planPreview); } catch (e) {}
+      }, [planPreview, threeReady, webglError, res, scene, formationKey]);
 
       // ── first-person: focus + announce ONLY on a real enter/exit transition (deps [fpOn]) — never re-fired by a scene rebuild ──
       React.useEffect(function () {
@@ -10678,7 +16266,7 @@ function updateCoreRig3d(dt3d) {
         var ext = layerExtent(f.key), R = f.R || {}, lines = [], palette = SCENE.palette || ROCKS;
         var nameOf = function (k) { return (palette[k] && palette[k].name) || (ROCKS[k] && ROCKS[k].name) || k; };
         var geodeScale = SCENE.id === 'geode';
-        var fmt = function (km) { return geodeScale ? ((km * 1000).toFixed(2) + ' m') : (km.toFixed(1) + ' km'); };
+        var fmt = function (km) { return SCENE.kmPerWorldH < 5 && !geodeScale ? sectionDistance(km / SCENE.kmPerWorldH * WORLD.h, t) : geodeScale ? ((km * 1000).toFixed(2) + ' m') : (km.toFixed(1) + ' km'); };
         if (ext.radial && SCENE.order) {
           var idx = SCENE.order.indexOf(f.key);
           lines.push(tf('stem.geology.sits_shell', 'Shell {n} of {m} from the surface · centred about {depth} km down', { n: idx + 1, m: SCENE.order.length, depth: R.depthKm }));
@@ -11234,6 +16822,7 @@ function updateCoreRig3d(dt3d) {
               h('div', { className: 'rounded-lg border p-2 ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
                 h('div', { className: 'text-xs font-black uppercase tracking-wider ' + muted }, t('stem.geology.lesson_prompts', 'Teacher prompts')),
                 h('ul', { className: 'mt-1 space-y-1 text-xs ' + ink }, LESSON_GUIDE.prompts.map(function (prompt, i) { return h('li', { key: i }, '• ' + prompt); })))),
+            scene === 'formations' ? h(GeologyLessonIdeas, { key: 'ideas', React: React, t: t, isDark: isDark }) : null,
             teacherProgressPanel(),
             h('p', { key: 'next-move', className: 'mt-3 rounded-lg border-l-2 border-sky-400 bg-sky-500/10 p-2 text-xs leading-relaxed ' + ink },
               complete ? t('stem.geology.lesson_ready', 'The scene checks are complete. Invite the student to submit the CER explanation.') : t('stem.geology.lesson_next', 'Next teacher move: let the student explore until the three scene checks are complete.'))
@@ -11251,7 +16840,7 @@ function updateCoreRig3d(dt3d) {
               h('div', null, h('span', { className: 'block text-xs font-bold uppercase ' + muted }, t('stem.geology.orientation_scale', 'Scale')), orientation.scale),
               h('div', null, h('span', { className: 'block text-xs font-bold uppercase ' + muted }, t('stem.geology.orientation_direction', 'Direction')), orientation.direction)),
             h('p', { key: 'read', className: 'mt-2 text-xs leading-relaxed ' + muted }, orientation.read),
-            h('p', { key: 'note', className: 'mt-1 text-[10.5px] font-semibold ' + muted }, t('stem.geology.schematic_note', 'Schematic model — not to scale. Colors are illustrative.')),
+            h('p', { key: 'note', className: 'mt-1 text-[10.5px] font-semibold ' + muted }, SCENE.id === 'formations' ? t('stem.geology.ui.model_true_scale', 'Drawn to true scale. Colors are illustrative.') : t('stem.geology.schematic_note', 'Schematic model — not to scale. Colors are illustrative.')),
             h('div', { key: 'audio', className: 'mt-2' }, readAloudButton(tf('stem.geology.ui.how_to_read_this_model_scale_direction', 'How to read this model. Scale: {scale}. Direction: {direction}. {read}', { scale: orientation.scale, direction: orientation.direction, read: orientation.read }), 'orientation-' + SCENE.id, t('stem.geology.ui.read_scene_guidance_aloud', 'Read scene guidance aloud'))),
             h('div', { key: 'vocab', className: 'mt-3 rounded-lg border p-2 ' + (isDark ? 'border-slate-700 bg-slate-900/40' : 'border-slate-200 bg-slate-50') }, [
               h('div', { key: 'vb-head', className: 'flex flex-wrap items-center justify-between gap-2' }, [
@@ -11280,35 +16869,40 @@ function updateCoreRig3d(dt3d) {
         var hint = nextMissionHint(mission, context, SCENE.id, t);
         var done = items.filter(function (item) { return item.complete; }).length;
         return h('section', { className: 'rounded-xl border ' + cardBg, role: 'region', 'aria-label': t('stem.geology.a11y.field_mission', 'Field mission') },
-          h('div', { className: 'flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:justify-between' },
-            h('div', { className: 'min-w-0' },
-              h('div', { className: 'text-xs font-black uppercase tracking-[0.16em] ' + (isDark ? 'text-amber-300' : 'text-amber-700') }, t('stem.geology.mission.' + SCENE.id + '.eyebrow', mission.eyebrow)),
-              h('h3', { className: 'mt-1 text-sm font-extrabold ' + ink }, t('stem.geology.mission.' + SCENE.id + '.question', mission.question)),
-              h('p', { className: 'mt-1 text-[11.5px] leading-relaxed ' + muted }, t('stem.geology.mission.' + SCENE.id + '.evidence', mission.evidencePrompt)),
-            readAloudButton(mission.question + '. ' + mission.evidencePrompt, 'mission-' + SCENE.id, t('stem.geology.ui.read_mission_aloud', 'Read mission aloud'))),
-            h('div', { className: 'shrink-0 rounded-lg border px-2.5 py-1.5 text-center ' + (complete ? (isDark ? 'border-emerald-500/60 bg-emerald-950/30 text-emerald-200' : 'border-emerald-300 bg-emerald-50 text-emerald-800') : (isDark ? 'border-slate-600 bg-slate-900/40 text-slate-200' : 'border-slate-300 bg-slate-50 text-slate-700')) },
+          h('details', { 'data-geology-mission-details': 'true' },
+            h('summary', { className: 'cursor-pointer select-none px-3 py-2 text-xs font-bold leading-snug ' + ink },
+              h('span', { className: 'uppercase tracking-wider ' + (isDark ? 'text-amber-300' : 'text-amber-700') }, t('stem.geology.mission.' + SCENE.id + '.eyebrow', mission.eyebrow)),
+              ' · ',
               h('span', { className: 'sr-only' }, tf('stem.geology.a11y.of_mission_checks_complete', '{done} of {length} mission checks complete', { done: done, length: items.length })),
-              h('div', { className: 'text-base font-black', 'aria-hidden': 'true' }, done + '/' + items.length),
-              h('div', { className: 'text-xs font-bold uppercase tracking-wider' }, complete ? t('stem.geology.ui.ready_to_explain', 'Ready to explain') : t('stem.geology.ui.field_checks', 'Field checks')))),
-          h('div', { className: 'grid gap-1.5 border-t px-3 py-2.5 sm:grid-cols-3 ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
-            items.map(function (item) {
-              var action = item.complete ? null : missionActionFor(item.id);
-              return h('div', { key: item.id, className: 'flex items-start gap-2 text-[11.5px] ' + (item.complete ? (isDark ? 'text-emerald-200' : 'text-emerald-800') : ink) },
-                h('span', { 'aria-hidden': 'true', className: 'mt-px font-black' }, item.complete ? '✓' : '○'),
-                h('span', { className: 'min-w-0 flex-1' }, t('stem.geology.mission.' + SCENE.id + '.check.' + item.id, item.label)),
-                action ? h('button', { type: 'button', 'data-geology-route': item.id, 'aria-label': action.label + ': ' + item.label, onClick: function () { focusMissionTarget(item.id); }, className: 'shrink-0 rounded-md border px-2 py-1 text-xs font-bold ' + btnIdle }, action.label) : null);
-            })),
-          h('div', { className: 'border-t px-3 py-2.5 ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
-            h('div', { className: 'text-xs font-black uppercase tracking-wider ' + muted }, t('stem.geology.ui.what_to_notice', 'What to notice')),
-            h('ul', { className: 'mt-1 grid gap-1 text-xs ' + muted },
-              (mission.notice || []).map(function (notice, i) { return h('li', { key: i, className: 'flex gap-1.5' }, h('span', { 'aria-hidden': 'true' }, '•'), h('span', null, t('stem.geology.mission.' + SCENE.id + '.notice.' + i, notice))); }))),
-          h('div', { className: 'border-t px-3 py-2.5 ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
-            hint.id === 'complete'
-              ? h('p', { className: 'text-xs font-semibold ' + (isDark ? 'text-emerald-300' : 'text-emerald-700') }, '✓ ' + hint.text)
-              : h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-                  h('span', { className: 'text-xs font-black uppercase tracking-wider ' + muted }, t('stem.geology.hint_label', 'Stuck?')),
-                  h('button', { type: 'button', 'aria-expanded': hintShown ? 'true' : 'false', onClick: function () { setHintShown(function (value) { return !value; }); }, className: btn + btnIdle }, hintShown ? t('stem.geology.hide_hint', 'Hide hint') : t('stem.geology.show_hint', 'Show hint')),
-                  hintShown ? h('p', { className: 'basis-full rounded-lg border-l-2 border-amber-400 bg-amber-500/10 p-2 text-xs leading-relaxed ' + ink, 'data-geology-hint': 'true' }, tf('stem.geology.ui.hint', 'Hint: {text}', { text: hint.text })) : null)
+              h('span', { 'aria-hidden': 'true' }, done + '/' + items.length),
+              ' · ' + t('stem.geology.mission.' + SCENE.id + '.question', mission.question)),
+            h('div', { className: 'flex flex-col gap-2 border-t p-3 sm:flex-row sm:items-start sm:justify-between ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
+              h('div', { className: 'min-w-0' },
+                h('p', { className: 'text-[11.5px] leading-relaxed ' + muted }, t('stem.geology.mission.' + SCENE.id + '.evidence', mission.evidencePrompt)),
+                readAloudButton(mission.question + '. ' + mission.evidencePrompt, 'mission-' + SCENE.id, t('stem.geology.ui.read_mission_aloud', 'Read mission aloud'))),
+              h('div', { className: 'shrink-0 rounded-lg border px-2.5 py-1.5 text-center ' + (complete ? (isDark ? 'border-emerald-500/60 bg-emerald-950/30 text-emerald-200' : 'border-emerald-300 bg-emerald-50 text-emerald-800') : (isDark ? 'border-slate-600 bg-slate-900/40 text-slate-200' : 'border-slate-300 bg-slate-50 text-slate-700')) },
+                h('div', { className: 'text-base font-black', 'aria-hidden': 'true' }, done + '/' + items.length),
+                h('div', { className: 'text-xs font-bold uppercase tracking-wider' }, complete ? t('stem.geology.ui.ready_to_explain', 'Ready to explain') : t('stem.geology.ui.field_checks', 'Field checks')))),
+            h('div', { className: 'grid gap-1.5 border-t px-3 py-2.5 sm:grid-cols-3 ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
+              items.map(function (item) {
+                var action = item.complete ? null : missionActionFor(item.id);
+                return h('div', { key: item.id, className: 'flex items-start gap-2 text-[11.5px] ' + (item.complete ? (isDark ? 'text-emerald-200' : 'text-emerald-800') : ink) },
+                  h('span', { 'aria-hidden': 'true', className: 'mt-px font-black' }, item.complete ? '✓' : '○'),
+                  h('span', { className: 'min-w-0 flex-1' }, t('stem.geology.mission.' + SCENE.id + '.check.' + item.id, item.label)),
+                  action ? h('button', { type: 'button', 'data-geology-route': item.id, 'aria-label': action.label + ': ' + item.label, onClick: function () { focusMissionTarget(item.id); }, className: 'shrink-0 rounded-md border px-2 py-1 text-xs font-bold ' + btnIdle }, action.label) : null);
+              })),
+            h('div', { className: 'border-t px-3 py-2.5 ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
+              h('div', { className: 'text-xs font-black uppercase tracking-wider ' + muted }, t('stem.geology.ui.what_to_notice', 'What to notice')),
+              h('ul', { className: 'mt-1 grid gap-1 text-xs ' + muted },
+                (mission.notice || []).map(function (notice, i) { return h('li', { key: i, className: 'flex gap-1.5' }, h('span', { 'aria-hidden': 'true' }, '•'), h('span', null, t('stem.geology.mission.' + SCENE.id + '.notice.' + i, notice))); }))),
+            h('div', { className: 'border-t px-3 py-2.5 ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
+              hint.id === 'complete'
+                ? h('p', { className: 'text-xs font-semibold ' + (isDark ? 'text-emerald-300' : 'text-emerald-700') }, '✓ ' + hint.text)
+                : h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('span', { className: 'text-xs font-black uppercase tracking-wider ' + muted }, t('stem.geology.hint_label', 'Stuck?')),
+                    h('button', { type: 'button', 'aria-expanded': hintShown ? 'true' : 'false', onClick: function () { setHintShown(function (value) { return !value; }); }, className: btn + btnIdle }, hintShown ? t('stem.geology.hide_hint', 'Hide hint') : t('stem.geology.show_hint', 'Show hint')),
+                    hintShown ? h('p', { className: 'basis-full rounded-lg border-l-2 border-amber-400 bg-amber-500/10 p-2 text-xs leading-relaxed ' + ink, 'data-geology-hint': 'true' }, tf('stem.geology.ui.hint', 'Hint: {text}', { text: hint.text })) : null)
+            )
           )
         );
       }
@@ -11612,6 +17206,13 @@ function updateCoreRig3d(dt3d) {
           v.text('Deep crustal root', 150, 130, 'middle')
         ];
       }
+      function formationsSchematicDiagram(v) {                 // the chosen formation, west to east, with its rocks named beside it
+        var bands = sectionBands(sectionModel(sectionLine(90, 0), { cols: 84 }), 12, 12), keys = SCENE.voxelKeys.filter(function (k) { return bands[k]; });
+        var small = function (key, x, y, anchor, label) { return v.h('text', { key: key, x: x, y: y, fontSize: 12, textAnchor: anchor, fill: isContrast || isDark ? '#f8fafc' : '#0f172a', style: { fontWeight: 600 } }, label); };
+        return keys.map(function (k) { return v.mark('path', k, { key: k, d: bands[k], transform: 'translate(8 24)', fill: v.color(k), strokeWidth: 0.75 }); })
+          .concat([small('west', 8, 17, 'start', compassLetter(compassLetters, 270)), small('east', 176, 17, 'end', compassLetter(compassLetters, 90))])
+          .concat(keys.map(function (k, i) { return v.h('g', { key: 'name-' + k }, v.h('rect', { x: 188, y: 14 + i * 18, width: 12, height: 12, rx: 2, fill: v.color(k), stroke: v.edge }), small('t', 206, 24 + i * 18, 'start', SCENE.palette[k].name)); }));
+      }
       function sceneSchematicSVG(info) {
         var W = 360, H = 190;
         var bg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
@@ -11647,7 +17248,7 @@ function updateCoreRig3d(dt3d) {
           return h('line', { key: key, x1: x1, y1: y1, x2: x2, y2: y2, stroke: mutedColor, strokeWidth: 1.25, vectorEffect: 'non-scaling-stroke' });
         }
         var v = { h: h, mark: mark, color: color, text: textNode, line: leader, bg: bg, edge: edge, arrow: arrow, arrowId: arrowId };
-        var diagrams = { geode: geodeSchematicDiagram, deepEarth: deepEarthSchematicDiagram, subduction: subductionSchematicDiagram, ridge: ridgeSchematicDiagram, hotspot: hotspotSchematicDiagram, collision: collisionSchematicDiagram };
+        var diagrams = { geode: geodeSchematicDiagram, deepEarth: deepEarthSchematicDiagram, subduction: subductionSchematicDiagram, ridge: ridgeSchematicDiagram, hotspot: hotspotSchematicDiagram, collision: collisionSchematicDiagram, formations: formationsSchematicDiagram };
         var draw = diagrams[info.sceneId] || geodeSchematicDiagram;
         var descText = info.ariaLabel.indexOf(info.title + '. ') === 0 ? info.ariaLabel.slice(info.title.length + 2) : info.ariaLabel;
         return h('svg', {
@@ -12240,7 +17841,7 @@ function updateCoreRig3d(dt3d) {
               'aria-pressed': selected && selected.key === k ? 'true' : 'false',
               'data-geology-material': k,
               'data-geology-focus-state': focusState,
-              onClick: function () { selectRock(rockFacts(k, DEPTH_GUESS[k] || 4)); },
+              onClick: function () { selectRock(rockFacts(k, representativeRow(k))); },
               className: 'transition active:scale-[0.97] hover:-translate-y-px flex items-center gap-2 text-left px-2 py-1.5 rounded-lg border text-[11.5px] ' + (focusState === 'muted' ? 'opacity-40 ' : '') + (selected && selected.key === k ? 'ring-2 ring-amber-400 ' : '') + cardBg + ' ' + ink + ' hover:border-amber-400 hover:shadow-md'
             },
               h('span', { 'aria-hidden': 'true', className: 'w-3.5 h-3.5 rounded flex-none', style: { background: hex(R.color), boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.15)' } }),
@@ -12260,6 +17861,136 @@ function updateCoreRig3d(dt3d) {
         setCameraViewState(next); announce(tf('stem.geology.sr.camera_view', 'Camera view: {next}.', { next: cameraViewLabel(next) }));
         try { if (window[ENGINE_KEY] && window[ENGINE_KEY].setView) window[ENGINE_KEY].setView(next); } catch (e) {}
       }
+      function chooseFormation(raw) {
+        if (raw.id === 'custom' && !raw.p) raw = { id: 'custom', p: Array.isArray(d.customEvents) ? d.customEvents : undefined };
+        var next = normalizeFormation(raw); if (formationKeyFor(next) === formationKeyFor(formation)) return;
+        if (next.id === 'custom') upd('customEvents', next.p);
+        if (fpOn) setFpOn(false);
+        setPlanPreview(null); setFormationState(next); upd('formation', next);
+        var seen = d.formationsSeen || {}; if (!seen[next.id]) { var add = Object.assign({}, seen); add[next.id] = 1; upd('formationsSeen', add); }
+        if (next.id !== formation.id) {
+          if (FORMATIONS[next.id].inside && !sectionCut) { autoCutRef.current = true; setSectionCut(true); setSectionView({ az: 90, off: 0 }); }   // open the block when its structure is hidden inside
+          else if (!FORMATIONS[next.id].inside && autoCutRef.current) { autoCutRef.current = false; setSectionCut(false); }
+          setSelected(null); try { if (window[ENGINE_KEY]) window[ENGINE_KEY].setHighlight(null); } catch (e) {}
+          announce(FORMATIONS[next.id].label + '. ' + FORMATIONS[next.id].summary);
+        }
+        if (!window[ENGINE_KEY]) { setDigCount(0); setRedoCount(0); }
+      }
+      // Middle row of a material, so its depth and temperature read sensibly when it is picked from a list.
+      function representativeRow(k) {
+        if (SCENE.id !== 'formations') return DEPTH_GUESS[k] || 4;
+        var ext = layerExtent(k); return ext.count ? Math.round((ext.minY + ext.maxY) / 2) : 4;
+      }
+      function savedDigs() { return excavationByWorldRef.current[excavationWorldKey(scene, res, formationKey)] || null; }
+      function saveDigs(saved) {                               // without WebGL the studio still digs: it edits the saved history itself
+        var key = excavationWorldKey(scene, res, formationKey), next = Object.assign({}, excavationByWorldRef.current);
+        if (saved.history.length || saved.redo.length) next[key] = saved; else delete next[key];
+        next = trimFormationDigs(next, key); excavationByWorldRef.current = next; upd('excavationByWorld', next);
+        setDigCount(saved.history.filter(function (e) { return !(e && e.b); }).length); setRedoCount(saved.redo.length);
+      }
+      function digPlan(report, fell, kind) {
+        var E = window[ENGINE_KEY];
+        if (E && E.excavatePlan && threeReady && !webglError) { if (!E.excavatePlan(report.ids)) return false; }
+        else saveDigs(excavationWithPlan(savedDigs(), report.ids));
+        if (apart[0]) setApartState([0, 0]);                   // the hole only shows in the closed block
+        setPlanPreview(null); upd('plannedDigs', (Number(d.plannedDigs) || 0) + 1);
+        var book = fieldBookRef.current || {}, found = book.discoveredByScene, fresh = [];
+        Object.keys(report.byKey).forEach(function (k) { var hit = recordFieldDiscovery(found, scene, k); found = hit.discoveredByScene; if (hit.added) fresh.push(fieldSpecimenName(scene, k)); });
+        if (fresh.length) saveFieldBook(Object.assign({}, book, { discoveredByScene: found }));
+        var msg = tf('stem.geology.ui.plan_done', 'Dig finished. {n} blocks moved.', { n: report.ids.length }) + (fell > 0 ? ' ' + (kind === 'tunnel' ? tf('stem.geology.ui.plan_roof_fell', '{n} of them dropped out of a roof that was too weak.', { n: fell }) : tf('stem.geology.ui.plan_fell', '{n} of them came down from walls that were too steep.', { n: fell })) : '') + (fresh.length ? ' ' + tf('stem.geology.ui.plan_new_rocks', 'New in your journal: {rocks}.', { rocks: fresh.join(', ') }) : '');
+        addToast('⛏️ ' + msg, 'success'); announce(msg);
+        return true;
+      }
+      function undoPlan() {
+        var E = window[ENGINE_KEY];
+        if (E && E.undoExcavate && threeReady && !webglError) undoLastExcavation();
+        else { saveDigs(excavationUndoSaved(savedDigs())); announce(t('stem.geology.ui.plan_undone', 'Last dig undone.')); }
+      }
+      function formationPanel() {
+        if (scene !== 'formations') return null;
+        var solved = function (s) { return Number(s && s.solved) > 0; }, own = Array.isArray(d.customEvents) && eventsKey(normalizeFormation({ id: 'custom', p: d.customEvents }).p) !== eventsKey(normalizeFormation({ id: 'custom' }).p);
+        var pathDone = { tour: !!d.formationTour, dig: Number(d.plannedDigs) > 0, words: !!d.wordsPracticed, 'case': solved(d.detective), build: own, jobs: Object.keys(d.geologyJobs || {}).some(function (k) { return d.geologyJobs[k] > 0; }) };
+        return h('div', { key: 'formation-picker', className: 'min-w-0 lg:col-span-2' }, h(GeologyPath, { React: React, t: t, isDark: isDark, walking: fpOn, done: pathDone }), h(GeologyFormationPicker, { React: React, t: t, isDark: isDark, isContrast: isContrast, formation: formation, seen: d.formationsSeen || {}, onChange: chooseFormation }));
+      }
+      function apartPanel() {
+        if (scene !== 'formations' || fpOn || !threeReady || webglError) return null;
+        return h(GeologyApart, { React: React, t: t, isDark: isDark, formation: Object.assign({}, FORMATIONS[formation.id]), value: apart[0], pieces: apart[1], disabled: focusLensOn, onChange: function (v) { setApartState([v, v ? apart[1] : 0]); } });
+      }
+      function rockShelf() {
+        return h(React.Fragment, null,
+            h('div', { className: 'text-xs font-bold ' + muted }, (feat.crossSection || SCENE.id === 'collision' || SCENE.id === 'formations') ? t('stem.geology.rocks', 'Rock types') : (SCENE.id === 'geode' ? t('stem.geology.minerals', 'Minerals') : t('stem.geology.layers', 'Layers'))),
+            strataList(),
+            fieldJournalPanel());
+      }
+      var sideBySide = scene === 'formations' && formation.id !== 'custom';   // wide screens: 3D block left, studio right (the event lab needs that place for blocks of your own)
+      function underView() {
+        return h(React.Fragment, null,
+            scene === 'formations' && !sideBySide ? sectionStudioPanel() : null,
+            cameraOrientationPanel(),
+            sceneStoryPanel(),
+            // controls
+            h('div', { className: 'flex flex-wrap items-center gap-2' },
+              h('label', { className: 'flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ' + ink },
+                h('span', { className: muted }, t('stem.geology.cutaway', 'Cutaway')),
+                h('input', { type: 'range', min: 0, max: NZ - 1, value: cutaway.step, disabled: histStage >= 0 || eruptStage >= 0 || !threeReady || webglError, 'aria-label': t('stem.geology.a11y.cutaway_from_front', 'Cutaway from front'), 'aria-valuetext': cutaway.label, title: t('stem.geology.a11y.cutaway_title', 'Remove front sections to inspect structures inside the block'), onChange: function (e) { var v = +e.target.value; setSlice(v); if (window[ENGINE_KEY]) window[ENGINE_KEY].setSlice(v); } }),
+                h('span', { 'data-geology-cutaway-readout': 'true', 'aria-hidden': 'true', className: 'min-w-[7rem] text-xs font-semibold tabular-nums ' + muted }, cutaway.label)),
+              inInvestigation && h('button', { type: 'button', disabled: histStage >= 0 || eruptStage >= 0 || !threeReady || webglError || focusLensOn, title: focusLensOn ? t('stem.geology.a11y.excavate_lens_first', 'Turn off the Focus lens before excavating hidden layers') : t('stem.geology.a11y.excavate_title', 'Click a top block to remove it and expose the material below'), onClick: function () { if (focusLensOn) return; var nv = !excavate; setExcavate(nv); if (window[ENGINE_KEY]) window[ENGINE_KEY].setExcavate(nv); }, 'aria-pressed': excavate ? 'true' : 'false', className: btn + (excavate ? 'bg-amber-500 border-amber-400 text-amber-950' : btnIdle) }, '⛏️ ' + t('stem.geology.excavate', 'Excavate') + ': ' + (excavate ? t('stem.geology.ui.on', 'ON') : t('stem.geology.ui.off', 'OFF'))),
+              inInvestigation && digCount > 0 && h('button', { type: 'button', disabled: histStage >= 0 || eruptStage >= 0 || !threeReady || webglError || focusLensOn, 'data-geology-undo-excavation': 'true', 'data-geology-undo-preview-control': 'true', 'aria-label': tf(digCount === 1 ? 'stem.geology.a11y.undo_excavation_one' : 'stem.geology.a11y.undo_excavation_other', digCount === 1 ? 'Undo last excavation. {n} block removed.' : 'Undo last excavation. {n} blocks removed.', { n: digCount }), title: focusLensOn ? t('stem.geology.a11y.undo_lens_first', 'Turn off the Focus lens to restore the last block') : t('stem.geology.a11y.undo_preview_title', 'Hover or focus to preview the block; activate to restore it'), onMouseEnter: function () { setUndoPreviewIntent('hover', true); }, onMouseLeave: function () { setUndoPreviewIntent('hover', false); }, onFocus: function () { setUndoPreviewIntent('focus', true); }, onBlur: function () { setUndoPreviewIntent('focus', false); }, onClick: undoLastExcavation, className: btn + (isDark ? 'border-amber-500/70 bg-amber-950/40 text-amber-100 hover:bg-amber-900/60' : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100') }, '↶ ' + tf('stem.geology.undo_dig_count', 'Undo dig ({n})', { n: digCount })),
+              inInvestigation && redoCount > 0 && h('button', { type: 'button', disabled: histStage >= 0 || eruptStage >= 0 || !threeReady || webglError || focusLensOn, 'data-geology-redo-excavation': 'true', 'aria-label': tf(redoCount === 1 ? 'stem.geology.a11y.redo_excavation_one' : 'stem.geology.a11y.redo_excavation_other', redoCount === 1 ? 'Redo last excavation. {n} block available.' : 'Redo last excavation. {n} blocks available.', { n: redoCount }), title: t('stem.geology.a11y.redo_title', 'Reapply the most recently undone excavation'), onClick: redoLastExcavation, className: btn + (isDark ? 'border-sky-500/70 bg-sky-950/40 text-sky-100 hover:bg-sky-900/60' : 'border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100') }, '↷ ' + tf('stem.geology.redo_dig_count', 'Redo dig ({n})', { n: redoCount })),
+              h('button', { type: 'button', disabled: histStage >= 0 || eruptStage >= 0 || !threeReady || webglError, onClick: function () { var resetCut = sceneOpeningCutaway(SCENE.id, NZ); setSlice(resetCut); setExcavate(false); setDigCount(0); setRedoCount(0); setFocusLensOn(false); setSectionCut(false); setPlanPreview(null); setApartState([0, 0]); if (window[ENGINE_KEY]) { window[ENGINE_KEY].reset(); window[ENGINE_KEY].setExcavate(false); if (window[ENGINE_KEY].setFocusLens) window[ENGINE_KEY].setFocusLens(false); if (resetCut) window[ENGINE_KEY].setSlice(resetCut); } }, className: btn + btnIdle }, '↺ ' + t('stem.geology.reset', 'Reset')),
+              inInvestigation && feat.history && h('button', { type: 'button', disabled: eruptStage >= 0, onClick: function () { if (histStage >= 0) { stopHistory(); } else { playHistory(); } }, 'aria-pressed': histStage >= 0 ? 'true' : 'false', title: t('stem.geology.play_history_tip', 'Watch the cross-section build in the order it formed'), className: btn + (histStage >= 0 ? 'bg-violet-600 border-violet-700 text-violet-50' : btnIdle) }, histStage >= 0 ? '■ ' + t('stem.geology.stop', 'Stop') : '▶ ' + t('stem.geology.play_history', 'Play history')),
+              inInvestigation && feat.water && h('button', { type: 'button', disabled: histStage >= 0 || eruptStage >= 0, onClick: function () { var nv = !waterOn; setWaterOn(nv); if (window[ENGINE_KEY]) window[ENGINE_KEY].setWaterTable(nv); if (nv) announce(t('stem.geology.sr.water_table_on_rain_soaks_through_permeable_ro', 'Water table on. Rain soaks through permeable rock like sandstone and is trapped by the impermeable shale; the water table is the top of the saturated zone. Use the cutaway or read the cross-section to see it.')); }, 'aria-pressed': waterOn ? 'true' : 'false', title: t('stem.geology.water_tip', 'Show the water table and which layers hold groundwater'), className: btn + (waterOn ? 'bg-blue-700 border-blue-800 text-blue-50' : btnIdle) }, '💧 ' + t('stem.geology.water', 'Water table') + ': ' + (waterOn ? t('stem.geology.ui.on', 'ON') : t('stem.geology.ui.off', 'OFF'))),
+              inInvestigation && feat.volcano && h('button', { type: 'button', disabled: histStage >= 0 || eruptStage >= 0 || !threeReady || webglError, onClick: function () { playEruption(); }, title: t('stem.geology.erupt_tip', 'Watch a volcano erupt — magma reaches the surface and cools fast into basalt'), className: btn + (eruptStage >= 0 ? 'bg-orange-700 border-orange-800 text-orange-50' : btnIdle) }, eruptStage >= 0 ? '🌋 ' + t('stem.geology.erupting_short', 'Erupting…') : '🌋 ' + t('stem.geology.erupt', 'Erupt')),
+              h('span', { className: 'text-xs ' + muted }, threeReady && !webglError ? (focusLensOn ? t('stem.geology.ui.focus_lens_isolates_one_material_turn_it_off', 'Focus lens isolates one material · turn it off to excavate') : (excavate ? t('stem.geology.ui.click_a_top_block_to_dig_undo_restores_it', 'Click a top block to dig · Undo restores it') : t('stem.geology.tip', 'Drag to orbit · click a block to identify'))) : '')),
+            infoPanel(),
+            scene === 'formations' ? null : sectionStudioPanel(),
+            inInvestigation && feat.dating ? datingPanel() : null,
+            inInvestigation && feat.cycle ? cyclePanel() : null,
+            inAssessment ? comparePanel() : null,
+            inAssessment ? sceneComparisonPanel() : null);
+      }
+      function sectionStudioPanel() {
+        return h(GeologySectionStudio, {
+          key: 'section-studio-' + scene, React: React, t: t, isDark: isDark, isContrast: isContrast, compass: compassLetters, sceneId: scene, worldKey: excavationWorldKey(scene, res, formationKey),
+          formation: scene === 'formations' ? formation : null, saved: savedDigs(), initial: d.section, onSave: function (v) { upd('section', v); },
+          playFrom: film, word: wordStop, onToured: function () { if (scene === 'formations' && !d.formationTour) upd('formationTour', 1); }, walking: fpOn, onDefaults: function () { chooseFormation({ id: formation.id }); }, onTime: function (q, label) { blockTimeRef.current = q; var E = window[ENGINE_KEY]; if (E && E.setBlockTime) E.setBlockTime(q); if (label !== pastLabel) setPastLabel(label); },
+          has3d: threeReady && !webglError, view: sectionView, onMove: setSectionView, cut: sectionCut, onCut: function (v) {
+            autoCutRef.current = false; setSectionCut(v);
+            var cut = v ? 0 : sceneOpeningCutaway(scene, NZ);
+            if ((v ? !sectionCut : true) && slice !== cut) { setSlice(cut); try { if (window[ENGINE_KEY]) window[ENGINE_KEY].setSlice(cut); } catch (e) {} }
+          },
+          onPreview: setPlanPreview, onDig: digPlan, onUndo: undoPlan, undoCount: threeReady && !webglError ? digCount : ((savedDigs() || {}).history || []).filter(function (e) { return !(e && e.b); }).length,   // without 3D the saved digs are the only record
+          locked: histStage >= 0 || eruptStage >= 0 || focusLensOn,
+          onSelect: function (key, row) { selectRock(rockFacts(key, row == null ? representativeRow(key) : row)); }, announce: announce
+        });
+      }
+      function changeEvents(events, from) {                    // from: play the history starting at this moment
+        chooseFormation({ id: 'custom', p: events });
+        if (from != null) setFilm({ n: (film ? film.n : 0) + 1, from: from, key: excavationWorldKey(scene, res, formationKeyFor(normalizeFormation({ id: 'custom', p: events }))) });
+      }
+      function eventLabPanel() {
+        if (scene !== 'formations' || formation.id !== 'custom') return null;
+        return h(GeologyEventLab, { key: 'event-lab', React: React, t: t, isDark: isDark, isContrast: isContrast, compass: compassLetters, events: formation.p, solved: d.recipes, roll: d.detective ? d.detective.n : 3, announce: announce, onChange: changeEvents,
+          onSolved: function (id, how) { var next = Object.assign({}, d.recipes || {}); next[id] = Math.max(next[id] || 0, how); upd('recipes', next); } });
+      }
+      function wordBookPanel() {
+        return scene !== 'formations' ? null : h('div', { key: 'words', className: 'min-w-0 lg:col-span-2' }, h(GeologyWordBook, { React: React, t: t, isDark: isDark, isContrast: isContrast, walking: fpOn, announce: announce, onPractice: function () { upd('wordsPracticed', 1); }, onShow: function (w) { chooseFormation({ id: w.f }); setWordStop({ n: (wordStop ? wordStop.n : 0) + 1, f: w.f, id: w.id }); } }));
+      }
+      function paperPanel() {
+        return scene !== 'formations' ? null : h('div', { key: 'paper', className: 'min-w-0 lg:col-span-2' }, h(GeologyPaperPanel, { React: React, t: t, isDark: isDark, isContrast: isContrast, formation: formation, compass: compassLetters, announce: announce }));
+      }
+      function showCut(f, line) {                              // the solved puzzle on the real block: its formation, its line, cut open
+        var az = line.az % 180, a = az * Math.PI / 180, at = { az: az, off: Math.round(((line.cx - WORLD.w / 2) * Math.cos(a) + (line.cz - WORLD.d / 2) * Math.sin(a)) * 100) / 100 };
+        chooseFormation(f); autoCutRef.current = false; setSectionView(at); setSectionCut(true);
+        if (slice) { setSlice(0); try { if (window[ENGINE_KEY]) window[ENGINE_KEY].setSlice(0); } catch (e) {} }
+        setTimeout(function () { var studio = document.getElementById('geology-section-studio'), view = threeReady && !webglError && containerRef.current ? containerRef.current : studio; if (studio) studio.focus({ preventScroll: true }); if (view && view.scrollIntoView) view.scrollIntoView({ behavior: 'auto', block: view === studio ? 'start' : 'center' }); }, 60);
+      }
+      function challengesPanel() {
+        if (scene !== 'formations') return null;
+        var slots = { detective: 'detective', unravel: 'unravel', match: 'mapMatch', jobs: 'geologyJobs', rocks: 'rockLab', clock: 'rockClock', fossils: 'fossilMatch', bones: 'boneDig', draw: 'layerDraw', cut: 'cutFinder' };
+        return h('div', { key: 'challenges', className: 'min-w-0 lg:col-span-2' }, h(GeologyChallenges, { React: React, t: t, isDark: isDark, isContrast: isContrast, compass: compassLetters, announce: announce, onTab: function (id) { upd('challengeTab', id); },
+          store: { tab: d.challengeTab, detective: d.detective, unravel: d.unravel, match: d.mapMatch, jobs: d.geologyJobs, rocks: d.rockLab, clock: d.rockClock, fossils: d.fossilMatch, bones: d.boneDig, draw: d.layerDraw, cut: d.cutFinder }, onShow: showCut, onSave: function (id, v) { upd(slots[id], v); } }));
+      }
       function switchScene(sid) {
         if (sid === scene || !SCENES[sid]) return;
         var restored = sceneResumeState(sid, d);
@@ -12270,13 +18001,16 @@ function updateCoreRig3d(dt3d) {
         setSequenceOrder(sequenceInitialOrder(sid)); setSequenceFeedback(null); setSequenceDragKey(null); setSequenceTapKey(null);
         setSceneJourneyStep(restored.index); setSignalStep(restored.index); setSceneResumeNotice(restored.hasSavedProgress ? restored : null);
         setCompareStage(0); setActiveBeaconId(null);
-        setCameraViewState('iso'); setFocusLensOn(false); setRouteTarget(null);
+        setCameraViewState('iso'); setFocusLensOn(false); setRouteTarget(null); setPlanPreview(null);
+        autoCutRef.current = sid === 'formations' && !!FORMATIONS[formation.id].inside; setSectionCut(autoCutRef.current);
         setSlice(sceneOpeningCutaway(sid, NZ)); setExcavate(false); setDigCount(0); setRedoCount(0); setSelected(null); setCompareList([]); setCore(null); setWaterOn(false); setQuizI(0); setQuizAns(null);
       }
 
 
       function cameraCompassOverlay() {
         if (fpOn) return null;
+        if (pastLabel) return h('div', { className: 'pointer-events-none absolute bottom-2 right-2 z-10 rounded-lg border border-amber-300 bg-slate-950 px-3 py-2 text-sm font-black text-amber-100', 'data-geology-past-badge': 'true', 'aria-hidden': 'true' }, '⏳ ' + pastLabel);
+        if (sectionCut) return h('div', { className: 'pointer-events-none absolute bottom-2 right-2 z-10 rounded-lg border border-white/20 bg-slate-950/80 px-2 py-1.5 text-xs font-bold text-white shadow-lg', dir: 'ltr', 'aria-hidden': 'true', 'data-geology-cut-direction': 'true' }, '✂️ A ' + compassArrow(compassLetter(compassLetters, sectionView.az + 180), compassLetter(compassLetters, sectionView.az)) + ' A′');
         return h('div', { className: 'pointer-events-none absolute bottom-2 right-2 z-10 hidden items-center gap-2 rounded-lg border border-white/20 bg-slate-950/80 px-2 py-1.5 text-white shadow-lg sm:flex', 'aria-hidden': 'true', 'data-geology-camera-compass': 'true' }, [
           h('div', { key: 'compass', className: 'relative flex h-8 w-8 items-center justify-center rounded-full border border-slate-400/70 text-xs font-black' }, [
             h('span', { key: 'north', className: 'absolute -top-2 text-xs text-amber-200' }, compassLetters[0]),
@@ -12305,7 +18039,7 @@ function updateCoreRig3d(dt3d) {
         var cue = sceneProcessCueFor(SCENE.id), index = Math.max(0, Math.min(sceneJourneyStep, cue.steps.length - 1)), step = cue.steps[index];
         var deepEarthCoreOpen = SCENE.id === 'deepEarth' && cutaway.step >= Math.max(3, Math.round(NZ * 0.28));
         var deepEarthLegend3d = null, deepEarthLegendState3d = 'closed';
-        if (SCENE.id === 'deepEarth') {
+        if (SCENE.id === 'deepEarth' && !sectionCut) {
           if (!deepEarthCoreOpen) {
             deepEarthLegend3d = t('stem.geology.story.deep.move_cutaway', 'Move Cutaway deeper to reveal the active science layer.');
           } else if (index === 1) {
@@ -12443,7 +18177,7 @@ function updateCoreRig3d(dt3d) {
             h('div', { key: 'axis', className: 'mt-3', 'data-geology-evidence-axis-panel': SCENE.id }, [
               h('div', { key: 'axis-head', className: 'flex items-center justify-between gap-2 text-xs font-black uppercase tracking-wider ' + muted }, [h('span', { key: 'label' }, axis.label), h('span', { key: 'value', className: 'text-right' }, axis.value)]),
               h('div', { key: 'bar', className: 'mt-1 h-2 rounded-full bg-gradient-to-r ' + axis.gradient, style: { height: '0.5rem', minWidth: '1px' }, role: 'img', 'aria-label': axis.ariaLabel, 'data-geology-evidence-axis': SCENE.id }),
-              h('div', { key: 'labels', className: 'mt-1 grid grid-cols-3 gap-2 text-xs ' + muted }, axis.labels.map(function (label, labelIndex) { return h('span', { key: label, className: labelIndex === 1 ? 'text-center' : (labelIndex === 2 ? 'text-right' : '') }, label); })),
+              h('div', { key: 'labels', className: 'mt-1 grid grid-cols-3 gap-2 text-xs ' + muted }, axis.labels.map(function (label, labelIndex) { return h('span', { key: labelIndex + '-' + label, className: labelIndex === 1 ? 'text-center' : (labelIndex === 2 ? 'text-right' : '') }, label); })),
               h('p', { key: 'axis-copy', className: 'mt-1 text-[10.5px] leading-snug ' + muted }, cue.depth)
             ]),
             h('div', { key: 'foot', className: 'mt-3 flex flex-wrap items-center gap-2' }, [
@@ -13005,17 +18739,21 @@ function updateCoreRig3d(dt3d) {
           sceneBeaconOverlay(),
           processCueOverlay(),
           cameraCompassOverlay(),
-          h('div', { ref: containerRef, tabIndex: fpOn ? 0 : undefined, style: { height: isFs ? '100vh' : 'min(58vh, 460px)', minHeight: isFs ? 0 : (rigDeployed ? 400 : 320), background: '#060913', cursor: fpOn ? 'crosshair' : (excavate ? 'crosshair' : 'grab') }, className: fpOn ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-inset' : undefined, role: fpOn ? 'application' : 'img', 'aria-label': fpOn ? (rigDeployed ? t('stem.geology.a11y.fp_canvas_rig', 'Directional core rig control station. Choose a bore angle and depth, match Preserve, Cruise, or Torque feed to each formation, use limited coolant to protect integrity, and challenge previous scores. R ends an active bore or packs an idle rig, and H returns home.') : (fpWalkScene ? t('stem.geology.a11y.fp_canvas_walk', 'First-person geology mining explorer. W A S D or arrow keys walk, Space jumps, hold Space while walking into a wall to climb or press C to climb out of a deep hole, T measures the tilt of the layer at the reticle, Shift sprints, I J K L or drag looks, 1 selects the pickaxe, 2 selects the powered drill, holding X drills continuously with a heat limit, R deploys the directional core rig, G surveys for the active specimen or the nearest hidden find, click or tap digs one block, Enter digs instantly, Z undoes, Y redoes, and H returns. Escape exits.') : t('stem.geology.a11y.fp_canvas_fly', 'First-person Deep Earth flight. W A S D or arrow keys fly, Q and E move up and down, I J K L or drag looks, 1 selects the pickaxe, 2 selects the powered drill, holding X drills continuously with a heat limit, G surveys for the active specimen or the nearest hidden find, click or tap excavates one block, Enter excavates instantly, Z undoes, Y redoes, and H returns. Escape exits.'))) : (feat.crossSection ? tf('stem.geology.a11y.model_with_cross_section', 'Interactive 3D voxel model of {scene}. Use the cross-section and material list below for an accessible alternative.', { scene: SCENE.label }) : tf('stem.geology.a11y.model_with_evidence_map', 'Interactive 3D voxel model of {scene}. Use the 2D evidence map and material list below for an accessible alternative.', { scene: SCENE.label })) }),
-          fpOn ? null : h('div', { 'data-geology-view-buttons': 'true', className: 'absolute top-2 left-2 z-10 flex flex-col gap-1 sm:flex-row' },
-            [['iso', '3D'], ['front', t('stem.geology.camera.btn_front', 'Front')], ['top', t('stem.geology.camera.btn_top', 'Top')]].map(function (vw) {
+          h('div', { ref: containerRef, tabIndex: fpOn ? 0 : undefined, 'aria-keyshortcuts': fpOn ? 'w s a d q e Space r g h Escape' : undefined, style: { height: isFs ? '100vh' : 'min(58vh, 460px)', minHeight: isFs ? 0 : (rigDeployed ? 400 : 320), background: '#060913', cursor: fpOn ? 'crosshair' : (excavate ? 'crosshair' : 'grab') }, className: fpOn ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-inset' : undefined, role: fpOn ? 'application' : 'img', 'aria-label': fpOn ? (rigDeployed ? t('stem.geology.a11y.fp_canvas_rig', 'Directional core rig control station. Choose a bore angle and depth, match Preserve, Cruise, or Torque feed to each formation, use limited coolant to protect integrity, and challenge previous scores. R ends an active bore or packs an idle rig, and H returns home.') : (fpWalkScene ? t('stem.geology.a11y.fp_canvas_walk', 'First-person geology mining explorer. W A S D or arrow keys walk, Space jumps, hold Space while walking into a wall to climb or press C to climb out of a deep hole, T measures the tilt of the layer at the reticle, Shift sprints, I J K L or drag looks, 1 selects the pickaxe, 2 selects the powered drill, holding X drills continuously with a heat limit, R deploys the directional core rig, G surveys for the active specimen or the nearest hidden find, click or tap digs one block, Enter digs instantly, Z undoes, Y redoes, and H returns. Escape exits.') : t('stem.geology.a11y.fp_canvas_fly', 'First-person Deep Earth flight. W A S D or arrow keys fly, Q and E move up and down, I J K L or drag looks, 1 selects the pickaxe, 2 selects the powered drill, holding X drills continuously with a heat limit, G surveys for the active specimen or the nearest hidden find, click or tap excavates one block, Enter excavates instantly, Z undoes, Y redoes, and H returns. Escape exits.'))) : (feat.crossSection ? tf('stem.geology.a11y.model_with_cross_section', 'Interactive 3D voxel model of {scene}. Use the cross-section and material list below for an accessible alternative.', { scene: SCENE.label }) : tf('stem.geology.a11y.model_with_evidence_map', 'Interactive 3D voxel model of {scene}. Use the 2D evidence map and material list below for an accessible alternative.', { scene: SCENE.label })) }),
+          fpOn ? null : h('div', { 'data-geology-view-buttons': 'true', className: 'absolute top-2 left-2 z-10 flex flex-col gap-1 sm:flex-row', onKeyDown: function (e) {
+              if (!e || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || fpOn) return;
+              var views = ['iso', 'front', 'top'];
+              if (e.key >= '1' && e.key <= '3') { e.preventDefault(); setCameraView(views[Number(e.key) - 1]); }
+            } },
+            [['iso', '3D'], ['front', t('stem.geology.camera.btn_front', 'Front')], ['top', t('stem.geology.camera.btn_top', 'Top')]].map(function (vw, vwIdx) {
               var activeView = cameraViewState === vw[0];
-              return h('button', { key: vw[0], type: 'button', disabled: fpOn, 'aria-pressed': activeView ? 'true' : 'false', 'data-geology-camera-view': vw[0], onClick: function () { setCameraView(vw[0]); }, 'aria-label': tf('stem.geology.a11y.camera_view', 'Camera view: {vw}', { vw: vw[1] }), className: 'min-h-9 transition-colors motion-reduce:transition-none active:scale-[0.97] text-xs font-bold px-2 py-1 rounded-md border ' + (fpOn ? 'opacity-40 cursor-not-allowed ' : '') + (activeView ? 'border-sky-500 bg-sky-700 text-white' : (isDark ? 'bg-slate-900/75 border-slate-600 text-slate-100 hover:bg-slate-800' : 'bg-white/80 border-slate-300 text-slate-700 hover:bg-white')) }, vw[1]);
+              return h('button', { key: vw[0], type: 'button', disabled: fpOn, 'aria-keyshortcuts': String(vwIdx + 1), 'aria-pressed': activeView ? 'true' : 'false', 'data-geology-camera-view': vw[0], onClick: function () { setCameraView(vw[0]); }, 'aria-label': tf('stem.geology.a11y.camera_view', 'Camera view: {vw}', { vw: vw[1] }), className: 'min-h-9 transition-colors motion-reduce:transition-none active:scale-[0.97] text-xs font-bold px-2 py-1 rounded-md border ' + (fpOn ? 'opacity-40 cursor-not-allowed ' : '') + (activeView ? 'border-sky-500 bg-sky-700 text-white' : (isDark ? 'bg-slate-900/75 border-slate-600 text-slate-100 hover:bg-slate-800' : 'bg-white/80 border-slate-300 text-slate-700 hover:bg-white')) }, vw[1]);
             }).concat([
-              fpOn ? h('button', { key: 'fp', ref: fpToggleRef, type: 'button', 'aria-pressed': 'true', 'aria-label': t('stem.geology.a11y.exit_fp', 'Exit first-person explorer'), onClick: function () { setFpOn(false); }, className: 'min-h-9 transition-colors motion-reduce:transition-none active:scale-[0.97] text-xs font-bold px-2 py-1 rounded-md border bg-emerald-500 border-emerald-400 text-emerald-950' }, '🚪 ' + t('stem.geology.fp_exit', 'Exit')) : null
+              fpOn ? h('button', { key: 'fp', ref: fpToggleRef, type: 'button', 'aria-keyshortcuts': 'Escape', 'aria-pressed': 'true', 'aria-label': t('stem.geology.a11y.exit_fp', 'Exit first-person explorer'), onClick: function () { setFpOn(false); }, className: 'min-h-9 transition-colors motion-reduce:transition-none active:scale-[0.97] text-xs font-bold px-2 py-1 rounded-md border bg-emerald-500 border-emerald-400 text-emerald-950' }, '🚪 ' + t('stem.geology.fp_exit', 'Exit')) : null
             ])),
-          dropInCta(),
+          apart[0] ? null : dropInCta(),
           // "You'll land here" pin: the engine projects it onto the landing ring every frame
-          (!fpOn && fpWalkScene) ? h('div', { 'data-geology-landing-pin': 'true', className: 'pointer-events-none absolute z-10 whitespace-nowrap rounded-full border border-amber-300/70 bg-amber-950/85 px-2 py-0.5 text-xs font-extrabold text-amber-100 shadow-lg', style: { display: 'none' }, 'aria-hidden': 'true' }, '⛏ ' + (fpLanding && fpLanding.fluidName ? tf('stem.geology.splash_here', 'You splash down here · {name}', { name: fpLanding.fluidName }) : (fpLanding && fpLanding.layerName ? tf('stem.geology.land_here_on', 'You land here · {name}', { name: fpLanding.layerName }) : t('stem.geology.land_here', 'You land here')))) : null,
+          (!fpOn && fpWalkScene && !apart[0]) ? h('div', { 'data-geology-landing-pin': 'true', className: 'pointer-events-none absolute z-10 whitespace-nowrap rounded-full border border-amber-300/70 bg-amber-950/85 px-2 py-0.5 text-xs font-extrabold text-amber-100 shadow-lg', style: { display: 'none' }, 'aria-hidden': 'true' }, '⛏ ' + (fpLanding && fpLanding.fluidName ? tf('stem.geology.splash_here', 'You splash down here · {name}', { name: fpLanding.fluidName }) : (fpLanding && fpLanding.layerName ? tf('stem.geology.land_here_on', 'You land here · {name}', { name: fpLanding.layerName }) : t('stem.geology.land_here', 'You land here')))) : null,
           // orbit-mode peek card: the engine fills name/type/meta on hover and positions it by the pointer
           !fpOn ? h('div', { 'data-geology-hover-card': 'true', className: 'pointer-events-none absolute z-20 max-w-[230px] rounded-lg border px-2.5 py-1.5 text-xs shadow-xl ' + (isDark ? 'bg-slate-900/92 border-slate-600 text-slate-100' : 'bg-white/95 border-slate-300 text-slate-800'), style: { display: 'none' }, 'aria-hidden': 'true' },
             h('div', { 'data-hover-name': 'true', className: 'text-[12px] font-extrabold' }),
@@ -13094,7 +18832,7 @@ function updateCoreRig3d(dt3d) {
             fpWalkScene ? h('button', { type: 'button', 'data-geology-core-rig-toggle': 'true', disabled: !!(rigDeployed && (coreRigHud.running || coreRigHud.stage === 'deploying')), 'aria-pressed': rigDeployed ? 'true' : 'false', onClick: function () { fpAction('rig-toggle'); }, className: 'min-h-10 min-w-10 rounded-lg border border-amber-300/60 bg-gradient-to-br from-amber-950/90 to-cyan-950/90 px-2 text-sm text-amber-100 shadow-[0_0_14px_rgba(34,211,238,.18)] disabled:cursor-not-allowed disabled:opacity-45', 'aria-label': rigDeployed ? t('stem.geology.a11y.pack_rig', 'Pack directional core rig') : t('stem.geology.a11y.deploy_rig', 'Deploy directional core rig'), title: (rigDeployed ? t('stem.geology.a11y.pack_rig', 'Pack directional core rig') : t('stem.geology.a11y.deploy_rig', 'Deploy directional core rig')) + ' (R)' }, '🏗') : null,
             h('button', { type: 'button', disabled: !!(rigDeployed && coreRigHud.running), onClick: function () { fpAction('home'); }, className: 'min-h-10 min-w-10 rounded-lg border border-sky-300/40 bg-sky-950/80 px-2 text-sm text-sky-100 shadow-lg disabled:cursor-not-allowed disabled:opacity-45', 'aria-label': t('stem.geology.a11y.return_to_starting_point', 'Return to starting point'), title: t('stem.geology.a11y.return_to_starting_point', 'Return to starting point') + ' (H)' }, '⌂')) : null,
           // live "you are here" science HUD (announced separately via the polite live region)
-          (fpOn && fpHud && !rigDeployed) ? h('div', { 'data-geology-science-card': 'true', style: { maxWidth: 'min(220px, 48%)', maxHeight: '50%', overflowY: 'auto' }, className: 'absolute bottom-2 right-14 z-10 p-2.5 rounded-xl border ' + (isDark ? 'bg-slate-900/85 border-slate-600 text-slate-100' : 'bg-white/90 border-slate-300 text-slate-800'), role: 'status', 'aria-hidden': 'true' },
+          (fpOn && fpHud && !rigDeployed) ? h('div', { 'data-geology-science-card': 'true', tabIndex: 0, style: { maxWidth: 'min(220px, 48%)', maxHeight: '50%', overflowY: 'auto' }, className: 'absolute bottom-2 right-14 z-10 p-2.5 rounded-xl border ' + (isDark ? 'bg-slate-900/85 border-slate-600 text-slate-100' : 'bg-white/90 border-slate-300 text-slate-800'), role: 'status', 'aria-hidden': 'true' },
             h('div', { className: 'text-[12px] font-extrabold' }, '📍 ' + fpHud.layerName),
             fpHud.type ? h('span', { className: 'inline-block text-xs font-bold px-1.5 py-0.5 rounded-full mt-0.5 mb-1', style: { color: typeInk(fpHud.type), background: typeInk(fpHud.type) + '22' } }, rockTypeText(fpHud.type, t)) : null,
             h('div', { className: 'grid gap-0.5 text-xs', style: { gridTemplateColumns: 'auto minmax(0, 1fr)' } },
@@ -13159,22 +18897,25 @@ function updateCoreRig3d(dt3d) {
         }
       };
 
-      return h('div', { className: 'space-y-3 animate-in fade-in duration-200', 'data-geology-tool': 'true', 'data-geology-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), style: isContrast ? { background: '#000000', color: '#ffffff', padding: '2px' }
+      var geoThemeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+      var geoAst = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(geoThemeName) : null;
+      return h('div', { className: 'space-y-3 animate-in fade-in duration-200', 'data-geology-tool': 'true', 'data-cvd-palette': (d && d._cvdPalette) ? 'okabe-ito' : 'standard', 'data-geology-theme': geoThemeName, style: isContrast ? { background: '#000000', color: '#ffffff', padding: '2px' }
         // ★isDark needs a ground too: in dark theme the HOST wraps every tool in a
         // WHITE card (stem_lab_module.js ~1633) while this tool's dark branch paints
         // translucent slate panels and -300/-400 inks that assume a dark substrate.
         // Over white the alphas composited to #626976 with #94a3b8 on top: 2.15:1
         // across 31 nodes. Give the dark branch the canvas its palette was mixed for.
-        : isDark ? { background: '#0f172a', borderRadius: 12, padding: 10 } : null },
+        : isDark ? { background: (geoAst && geoAst.surface) || 'var(--allo-stem-surface, #0f172a)', borderRadius: 12, padding: 10 } : null },
         // live region (SR)
         h('div', { id: 'allo-live-geology', 'aria-live': 'polite', 'aria-atomic': 'true', role: 'status', className: 'sr-only' }),
         // header
         h('section', { 'data-geology-command': 'true', className: 'overflow-hidden rounded-2xl border border-amber-300/40 bg-gradient-to-br from-slate-950 via-stone-900 to-violet-950 text-white shadow-xl' },
-          h('div', { className: 'p-4 sm:p-5' },
-            h('div', { className: 'flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between' },
+          h('div', { className: 'p-2.5 sm:p-4' },
+            h('div', { className: 'flex flex-col gap-2.5 sm:gap-3.5 lg:flex-row lg:items-start lg:justify-between' },
               h('div', { className: 'min-w-0 flex-1' },
-                h('div', { className: 'flex items-start gap-3' },
-                  setStemLabTool ? h('button', { type: 'button', onClick: function () { setStemLabTool(null); }, 'aria-label': t('stem.back', 'Back to tools'), className: 'min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-lg border border-white/20 bg-slate-900 p-2 text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-300' }, ArrowLeft ? h(ArrowLeft, { size: 18 }) : '←') : null,
+                h('div', { className: 'flex items-start gap-2.5 sm:gap-3' },
+                  setStemLabTool ? (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', onClick: function () { setStemLabTool(null); }, 'aria-label': t('stem.back', 'Back to tools'), className: 'min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-lg border border-white/20 bg-slate-900 p-2 text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-300' }, ArrowLeft ? h(ArrowLeft, { size: 18 }) : '←')) : null) : null,
                   h('div', { className: 'geo-emblem-box', 'aria-hidden': 'true' },
                     h('svg', { viewBox: '0 0 46 46', width: 36, height: 36, fill: 'none' },
                       h('path', { d: 'M5 17 Q15 13 23 17 T41 16 L41 24 Q31 27 23 24 T5 25 Z', fill: '#d9b27a', opacity: 0.9 }),
@@ -13185,97 +18926,132 @@ function updateCoreRig3d(dt3d) {
                     )
                   ),
                   h('div', { className: 'min-w-0 flex-1' },
-                    h('div', { className: 'flex flex-wrap items-center gap-2' },
-                      h('span', { className: 'rounded-full border border-amber-300/40 bg-amber-950 px-2.5 py-0.5 text-xs font-black uppercase tracking-[0.14em] text-amber-100' }, t('stem.geology.title', 'Geology Explorer')),
-                      h('span', { className: 'rounded-full bg-amber-950 px-2.5 py-0.5 text-xs font-black uppercase tracking-[0.16em] text-amber-100 ring-1 ring-amber-200/30' }, t('stem.geology.mission.' + scene + '.eyebrow', sceneMission.eyebrow))
+                    h('div', { className: 'flex flex-wrap items-center gap-1.5' },
+                      h('span', { className: 'hidden rounded-full border border-amber-300/40 bg-amber-950 px-2.5 py-0.5 text-xs font-black uppercase tracking-[0.14em] text-amber-100 sm:inline-block' }, t('stem.geology.title', 'Geology Explorer')),
+                      h('span', { className: 'rounded-full bg-amber-950 px-2 py-0.5 text-[0.6875rem] font-black uppercase tracking-[0.14em] text-amber-100 ring-1 ring-amber-200/30 sm:px-2.5 sm:text-xs' }, t('stem.geology.mission.' + scene + '.eyebrow', sceneMission.eyebrow))
                     ),
-                    h('h2', { className: 'mt-1.5 text-xl font-black tracking-tight text-white sm:text-2xl' }, '⛰️ ' + t('stem.geology.title', 'Geology Explorer')),
-                    h('p', { className: 'mt-1 max-w-2xl text-sm leading-6 text-stone-200' }, t('stem.geology.mission.' + scene + '.subtitle', sceneMission.subtitle))
+                    h('h2', { className: 'mt-1 text-lg font-black tracking-tight text-white sm:mt-1.5 sm:text-2xl' }, '⛰️ ' + t('stem.geology.title', 'Geology Explorer')),
+                    h('p', { className: 'mt-0.5 hidden max-w-2xl text-sm leading-5 text-stone-200 sm:block' }, t('stem.geology.mission.' + scene + '.subtitle', sceneMission.subtitle))
                   )
                 ),
-                h('div', { className: 'mt-3 rounded-xl border border-white/15 bg-slate-900 p-3' },
-                  h('p', { className: 'text-xs font-black uppercase tracking-[0.16em] text-amber-200' }, t('stem.geology.next_move', 'Recommended next move')),
-                  h('p', { className: 'mt-1 text-sm font-semibold text-white' }, fieldNext)
+                h('div', { className: 'mt-2 rounded-xl border border-white/15 bg-slate-900 px-2.5 py-2 sm:mt-2.5 sm:p-3' },
+                  h('p', { className: 'text-[0.6875rem] font-black uppercase tracking-[0.14em] text-amber-200 sm:text-xs' }, t('stem.geology.next_move', 'Recommended next move')),
+                  h('p', { className: 'mt-0.5 text-xs font-semibold leading-snug text-white sm:text-sm' }, fieldNext)
                 )
               ),
-              h('div', { className: 'grid grid-cols-3 gap-2 lg:w-[22rem]' },
+              h('div', { className: 'grid grid-cols-3 gap-1.5 sm:gap-2 lg:w-[22rem]' },
                 [
                   { label: t('stem.geology.metric.world', 'World'), value: sceneLabel },
                   { label: t('stem.geology.metric.materials', 'Materials'), value: String(identifiedCount) },
                   { label: t('stem.geology.metric.evidence', 'Evidence'), value: String(fieldEvidence) }
                 ].map(function (metric) {
-                  return h('div', { key: metric.label, className: 'min-w-0 rounded-xl border border-white/15 bg-slate-900 px-2 py-3 text-center' },
-                    h('div', { className: 'truncate text-sm font-black text-white', title: metric.value }, metric.value),
-                    h('div', { className: 'mt-1 text-xs font-bold uppercase tracking-wider text-stone-300' }, metric.label)
+                  return h('div', { key: metric.label, className: 'min-w-0 rounded-xl border border-white/15 bg-slate-900 px-1.5 py-2 text-center sm:px-2 sm:py-2.5' },
+                    h('div', { className: 'break-words text-xs font-black leading-tight text-white sm:text-sm', title: metric.value }, metric.value),
+                    h('div', { className: 'mt-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-stone-300 sm:mt-1 sm:text-xs' }, metric.label)
                   );
                 })
               )
             ),
-            // Live non-spoiler telemetry strip
-            h('div', { className: 'geo-telemetry-strip' },
-              h('span', { className: 'geo-telemetry-pill bg-slate-950 text-amber-100' }, '\uD83C\uDF0D ' + GEOLOGY_SCENE_ORDER.length + ' ' + t('stem.geology.metric.world', 'World')),
-              h('span', { className: 'geo-telemetry-pill bg-slate-950 text-sky-100' }, '\uD83E\uDDED ' + t('stem.geology.mode.' + mode, mode === 'investigate' ? 'Investigate' : mode === 'assess' ? 'Assess' : 'Explore')),
-              h('span', { className: 'geo-telemetry-pill bg-slate-950 text-emerald-100' }, '\uD83E\uDEA8 ' + identifiedCount + ' ' + t('stem.geology.metric.materials', 'Materials')),
-              sceneFindCatalog.length > 0 && h('span', { className: 'geo-telemetry-pill bg-slate-950 text-violet-100' }, '\uD83D\uDC8E ' + sceneFindsFound + '/' + sceneFindCatalog.length)
-            ),
-            // Stratigraphic & Rock-Cycle Inquiry Schematic (inline SVG, >=10.5px labels, reactive stage highlight)
-            h('div', { className: 'geo-cycle-strip' },
-              h('svg', {
-                viewBox: '0 0 580 60', role: 'img',
-                'aria-label': t('stem.geology.a11y.geology_field_investigation_pathway', 'Geology field investigation pathway'),
-                style: { width: '100%', maxHeight: 62, height: 'auto', display: 'block' }
-              },
-                h('line', { x1: 174, y1: 30, x2: 208, y2: 30, stroke: '#fbbf24', strokeWidth: 2 }),
-                h('line', { x1: 372, y1: 30, x2: 406, y2: 30, stroke: '#a78bfa', strokeWidth: 2 }),
-                h('rect', { x: 8, y: 8, width: 166, height: 44, rx: 10, fill: mode === 'explore' ? 'rgba(245,158,11,0.3)' : 'rgba(28,25,23,0.72)', stroke: mode === 'explore' ? '#fbbf24' : '#57534e', strokeWidth: mode === 'explore' ? 2 : 1.3 }),
-                h('text', { x: 91, y: 26, textAnchor: 'middle', fill: '#ffffff', fontSize: 11.5, fontWeight: 800 }, '1. ' + t('stem.geology.ui.observe', 'Observe')),
-                h('text', { x: 91, y: 42, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5 }, '3D Voxels · Cross-Section'),
-                h('rect', { x: 208, y: 8, width: 164, height: 44, rx: 10, fill: mode === 'investigate' ? 'rgba(56,189,248,0.28)' : 'rgba(28,25,23,0.72)', stroke: mode === 'investigate' ? '#38bdf8' : '#57534e', strokeWidth: mode === 'investigate' ? 2 : 1.3 }),
-                h('text', { x: 290, y: 26, textAnchor: 'middle', fill: '#ffffff', fontSize: 11.5, fontWeight: 800 }, '2. ' + t('stem.geology.ui.compare', 'Compare')),
-                h('text', { x: 290, y: 42, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, 'Cores · Fossils · Decay'),
-                h('rect', { x: 406, y: 8, width: 166, height: 44, rx: 10, fill: mode === 'assess' ? 'rgba(167,139,250,0.32)' : 'rgba(28,25,23,0.72)', stroke: mode === 'assess' ? '#a78bfa' : '#57534e', strokeWidth: mode === 'assess' ? 2 : 1.3 }),
-                h('text', { x: 489, y: 26, textAnchor: 'middle', fill: '#ffffff', fontSize: 11.5, fontWeight: 800 }, '3. ' + t('stem.geology.ui.reconstruct', 'Reconstruct')),
-                h('text', { x: 489, y: 42, textAnchor: 'middle', fill: '#ddd6fe', fontSize: 10.5 }, 'Compare · Sequence · Claim')
+            h('details', { 'data-geology-pathway': 'true', className: 'mt-2 rounded-xl border border-white/15 bg-slate-900/70 px-2.5 py-2 sm:mt-3' },
+              h('summary', { className: 'cursor-pointer select-none text-xs font-bold text-amber-100 hover:text-white' },
+                t('stem.geology.a11y.geology_field_investigation_pathway', 'Geology field investigation pathway') + ' · ',
+                h('span', { className: 'whitespace-nowrap' }, t('stem.geology.metric.world', 'World') + ': ' + GEOLOGY_SCENE_ORDER.length)),
+              h('div', { className: 'mt-2 space-y-2' },
+                // Live non-spoiler telemetry strip
+                h('div', { className: 'geo-telemetry-strip', style: { marginTop: 0, paddingTop: 0, borderTop: 'none' } },
+                  h('span', { className: 'geo-telemetry-pill bg-slate-950 text-amber-100' }, '\uD83C\uDF0D ' + t('stem.geology.metric.world', 'World') + ': ' + GEOLOGY_SCENE_ORDER.length),
+                  h('span', { className: 'geo-telemetry-pill bg-slate-950 text-sky-100' }, '\uD83E\uDDED ' + t('stem.geology.mode.' + mode, mode === 'investigate' ? 'Investigate' : mode === 'assess' ? 'Assess' : 'Explore')),
+                  h('span', { className: 'geo-telemetry-pill bg-slate-950 text-emerald-100' }, '\uD83E\uDEA8 ' + identifiedCount + ' ' + t('stem.geology.metric.materials', 'Materials')),
+                  sceneFindCatalog.length > 0 && h('span', { className: 'geo-telemetry-pill bg-slate-950 text-violet-100' }, '\uD83D\uDC8E ' + sceneFindsFound + '/' + sceneFindCatalog.length)
+                ),
+                // Stratigraphic & Rock-Cycle Inquiry Schematic (inline SVG, >=10.5px labels, reactive stage highlight)
+                h('div', { className: 'geo-cycle-strip' },
+                  h('svg', {
+                    viewBox: '0 0 580 60', role: 'img',
+                    'aria-label': t('stem.geology.a11y.geology_field_investigation_pathway', 'Geology field investigation pathway'),
+                    style: { width: '100%', maxHeight: 62, height: 'auto', display: 'block' }
+                  },
+                    h('line', { x1: 174, y1: 30, x2: 208, y2: 30, stroke: '#fbbf24', strokeWidth: 2 }),
+                    h('line', { x1: 372, y1: 30, x2: 406, y2: 30, stroke: '#a78bfa', strokeWidth: 2 }),
+                    h('rect', { x: 8, y: 8, width: 166, height: 44, rx: 10, fill: mode === 'explore' ? 'rgba(245,158,11,0.3)' : 'rgba(28,25,23,0.72)', stroke: mode === 'explore' ? '#fbbf24' : '#57534e', strokeWidth: mode === 'explore' ? 2 : 1.3 }),
+                    h('text', { x: 91, y: 26, textAnchor: 'middle', fill: '#ffffff', fontSize: 11.5, fontWeight: 800 }, '1. ' + t('stem.geology.ui.observe', 'Observe')),
+                    h('text', { x: 91, y: 42, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5 }, '3D Voxels · Cross-Section'),
+                    h('rect', { x: 208, y: 8, width: 164, height: 44, rx: 10, fill: mode === 'investigate' ? 'rgba(56,189,248,0.28)' : 'rgba(28,25,23,0.72)', stroke: mode === 'investigate' ? '#38bdf8' : '#57534e', strokeWidth: mode === 'investigate' ? 2 : 1.3 }),
+                    h('text', { x: 290, y: 26, textAnchor: 'middle', fill: '#ffffff', fontSize: 11.5, fontWeight: 800 }, '2. ' + t('stem.geology.ui.compare', 'Compare')),
+                    h('text', { x: 290, y: 42, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, 'Cores · Fossils · Decay'),
+                    h('rect', { x: 406, y: 8, width: 166, height: 44, rx: 10, fill: mode === 'assess' ? 'rgba(167,139,250,0.32)' : 'rgba(28,25,23,0.72)', stroke: mode === 'assess' ? '#a78bfa' : '#57534e', strokeWidth: mode === 'assess' ? 2 : 1.3 }),
+                    h('text', { x: 489, y: 26, textAnchor: 'middle', fill: '#ffffff', fontSize: 11.5, fontWeight: 800 }, '3. ' + t('stem.geology.ui.reconstruct', 'Reconstruct')),
+                    h('text', { x: 489, y: 42, textAnchor: 'middle', fill: '#ddd6fe', fontSize: 10.5 }, 'Compare · Sequence · Claim')
+                  )
+                ),
+                // One-click Geological World Starters (44px touch targets, hidden during assess/quiz/lock)
+                (!inAssessment && !quizOn && !geoLocked) && h('div', { className: 'geo-starter-bar', role: 'group', 'aria-label': t('stem.geology.scene', 'Scene') },
+                  h('span', { className: 'text-[10.5px] font-black uppercase tracking-wider text-amber-200' }, t('stem.geology.scene', 'Scene') + ':'),
+                  [
+                    { id: 'crust', icon: '🪨' },
+                    { id: 'formations', icon: '🏜️' },
+                    { id: 'geode', icon: '💎' },
+                    { id: 'deepEarth', icon: '🌋' },
+                    { id: 'subduction', icon: '🌊' },
+                    { id: 'ridge', icon: '⛰️' },
+                    { id: 'collision', icon: '🏔️' }
+                  ].filter(function (st) { return !!SCENES[st.id]; }).map(function (st) {
+                    var activeStarter = scene === st.id;
+                    return h('button', {
+                      key: 'geo-st-' + st.id, type: 'button',
+                      'aria-label': tf('stem.geology.a11y.open_world_starter', 'Quick start: {label}', { label: SCENES[st.id].label }),
+                      'aria-pressed': activeStarter ? 'true' : 'false',
+                      className: 'geo-starter-chip ' + (activeStarter ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-amber-50 hover:bg-slate-800'),
+                      'data-active': activeStarter ? 'true' : 'false',
+                      onClick: function () { switchScene(st.id); }
+                    }, h('span', null, SCENES[st.id].label));
+                  })
+                ),
+                h('ol', { className: 'mt-4 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': t('stem.geology.a11y.geology_field_investigation_pathway', 'Geology field investigation pathway') },
+                  [
+                    { n: '1', title: t('stem.geology.ui.observe', 'Observe'), detail: t('stem.geology.ui.path_observe', 'Explore a world and select material.') },
+                    { n: '2', title: t('stem.geology.ui.compare', 'Compare'), detail: t('stem.geology.ui.path_compare', 'Connect layers, depth, and processes.') },
+                    { n: '3', title: t('stem.geology.ui.reconstruct', 'Reconstruct'), detail: t('stem.geology.ui.path_reconstruct', 'Use evidence to explain its history.') }
+                  ].map(function (step) {
+                    return h('li', { key: step.n, className: 'flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900 p-2.5' },
+                      h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-300 font-black text-slate-950' }, step.n),
+                      h('span', null, h('strong', { className: 'block text-white' }, step.title), h('span', { className: 'text-stone-300' }, step.detail))
+                    );
+                  })
+                )
               )
-            ),
-            // One-click Geological World Starters (44px touch targets, hidden during assess/quiz/lock)
-            (!inAssessment && !quizOn && !geoLocked) && h('div', { className: 'geo-starter-bar', role: 'group', 'aria-label': t('stem.geology.scene', 'Scene') },
-              h('span', { className: 'text-[10.5px] font-black uppercase tracking-wider text-amber-200' }, t('stem.geology.scene', 'Scene') + ':'),
-              [
-                { id: 'crust', icon: '🪨' },
-                { id: 'geode', icon: '💎' },
-                { id: 'deepEarth', icon: '🌋' },
-                { id: 'subduction', icon: '🌊' },
-                { id: 'ridge', icon: '⛰️' },
-                { id: 'collision', icon: '🏔️' }
-              ].filter(function (st) { return !!SCENES[st.id]; }).map(function (st) {
-                var activeStarter = scene === st.id;
-                return h('button', {
-                  key: 'geo-st-' + st.id, type: 'button',
-                  className: 'geo-starter-chip ' + (activeStarter ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-amber-50 hover:bg-slate-800'),
-                  'data-active': activeStarter ? 'true' : 'false',
-                  onClick: function () { switchScene(st.id); }
-                }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, SCENES[st.id].label));
-              })
-            ),
-            h('ol', { className: 'mt-4 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': t('stem.geology.a11y.geology_field_investigation_pathway', 'Geology field investigation pathway') },
-              [
-                { n: '1', title: t('stem.geology.ui.observe', 'Observe'), detail: t('stem.geology.ui.path_observe', 'Explore a world and select material.') },
-                { n: '2', title: t('stem.geology.ui.compare', 'Compare'), detail: t('stem.geology.ui.path_compare', 'Connect layers, depth, and processes.') },
-                { n: '3', title: t('stem.geology.ui.reconstruct', 'Reconstruct'), detail: t('stem.geology.ui.path_reconstruct', 'Use evidence to explain its history.') }
-              ].map(function (step) {
-                return h('li', { key: step.n, className: 'flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900 p-2.5' },
-                  h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-300 font-black text-slate-950' }, step.n),
-                  h('span', null, h('strong', { className: 'block text-white' }, step.title), h('span', { className: 'text-stone-300' }, step.detail))
-                );
-              })
             )
           )
         ),
-        h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.geology.mode_group', 'Investigation mode') },
+        h(GeologyExplorerCvdBar, {
+          React: React,
+          initial: !!(d && d._cvdPalette),
+          isDark: isDark || isContrast,
+          onToggle: function(next) {
+            upd('_cvdPalette', next);
+            if (typeof ctx.announceToSR === 'function') {
+              ctx.announceToSR(next
+                ? 'Okabe-Ito colorblind-safe strata and mineral pattern cues enabled.'
+                : 'Standard Geology Explorer palette restored.');
+            }
+          },
+          onExportSheet: function(isCvd) {
+            _exportGeologyLabSheetHtml({
+              world: sceneLabel,
+              mode: mode,
+              materials: identifiedCount,
+              evidence: fieldEvidence,
+              cvdSafe: isCvd
+            });
+            if (typeof ctx.announceToSR === 'function') {
+              ctx.announceToSR('Geology Explorer printable lab sheet downloaded as HTML.');
+            }
+          }
+        }),
+        h('div', { className: 'geo-mobile-scroll flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.geology.mode_group', 'Investigation mode') },
           [['explore', 'Explore', 'Select and orient'], ['investigate', 'Investigate', 'Collect observations'], ['assess', 'Assess', 'Explain evidence']].map(function (item) {
             var active = mode === item[0];
-            return h('button', { key: item[0], type: 'button', 'aria-pressed': active ? 'true' : 'false', onClick: function () { setModeState(item[0]); upd('mode', item[0]); }, className: 'rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none ' + (active ? 'border-amber-500 bg-amber-500 text-amber-950' : btnIdle) }, t('stem.geology.mode.' + item[0], item[1]) + ' · ' + t('stem.geology.mode_hint.' + item[0], item[2]));
+            return h('button', { key: item[0], type: 'button', 'aria-pressed': active ? 'true' : 'false', onClick: function () { setModeState(item[0]); upd('mode', item[0]); }, className: 'rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none sm:px-3 ' + (active ? 'border-amber-500 bg-amber-500 text-amber-950' : btnIdle) }, t('stem.geology.mode.' + item[0], item[1]) + ' · ' + t('stem.geology.mode_hint.' + item[0], item[2]));
           })
         ),
         h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.geology.lesson_group', 'Lesson tools') },
@@ -13283,7 +19059,7 @@ function updateCoreRig3d(dt3d) {
         lessonGuidePanel(),
         sceneMissionPanel(),
         // scene picker (worlds) — switching rebuilds the 3D voxel scene
-        h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'tablist', 'aria-label': t('stem.geology.scene', 'Scene') },
+        h('div', { className: 'geo-mobile-scroll flex flex-wrap items-center gap-1.5', role: 'tablist', 'aria-label': t('stem.geology.scene', 'Scene') },
           GEOLOGY_SCENE_ORDER.map(function (sid, sceneIndex) {
             var on = scene === sid;
             return h('button', {
@@ -13299,34 +19075,19 @@ function updateCoreRig3d(dt3d) {
           })),
         // main: viewport + controls (left) | info + cross-section + list (right)
         h('div', { className: 'grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]',
-          role: 'tabpanel', id: 'stem-geology-panel-' + scene,
+          role: 'tabpanel', id: 'stem-geology-panel-' + scene, style: sideBySide ? { gridTemplateRows: 'auto auto 1fr' } : null,
           'aria-labelledby': 'stem-geology-tab-' + scene, tabIndex: 0 },
+          formationPanel(),
           h('div', { className: 'space-y-2' },
             inInvestigation && feat.history ? historyBar() : null,
             inInvestigation && feat.volcano ? eruptionBar() : null,
             viewport(),
-            cameraOrientationPanel(),
-            sceneStoryPanel(),
-            // controls
-            h('div', { className: 'flex flex-wrap items-center gap-2' },
-              h('label', { className: 'flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ' + ink },
-                h('span', { className: muted }, t('stem.geology.cutaway', 'Cutaway')),
-                h('input', { type: 'range', min: 0, max: NZ - 1, value: cutaway.step, disabled: histStage >= 0 || eruptStage >= 0 || !threeReady || webglError, 'aria-label': t('stem.geology.a11y.cutaway_from_front', 'Cutaway from front'), 'aria-valuetext': cutaway.label, title: t('stem.geology.a11y.cutaway_title', 'Remove front sections to inspect structures inside the block'), onChange: function (e) { var v = +e.target.value; setSlice(v); if (window[ENGINE_KEY]) window[ENGINE_KEY].setSlice(v); } }),
-                h('span', { 'data-geology-cutaway-readout': 'true', 'aria-hidden': 'true', className: 'min-w-[7rem] text-xs font-semibold tabular-nums ' + muted }, cutaway.label)),
-              inInvestigation && h('button', { type: 'button', disabled: histStage >= 0 || eruptStage >= 0 || !threeReady || webglError || focusLensOn, title: focusLensOn ? t('stem.geology.a11y.excavate_lens_first', 'Turn off the Focus lens before excavating hidden layers') : t('stem.geology.a11y.excavate_title', 'Click a top block to remove it and expose the material below'), onClick: function () { if (focusLensOn) return; var nv = !excavate; setExcavate(nv); if (window[ENGINE_KEY]) window[ENGINE_KEY].setExcavate(nv); }, 'aria-pressed': excavate ? 'true' : 'false', className: btn + (excavate ? 'bg-amber-500 border-amber-400 text-amber-950' : btnIdle) }, '⛏️ ' + t('stem.geology.excavate', 'Excavate') + ': ' + (excavate ? t('stem.geology.ui.on', 'ON') : t('stem.geology.ui.off', 'OFF'))),
-              inInvestigation && digCount > 0 && h('button', { type: 'button', disabled: histStage >= 0 || eruptStage >= 0 || !threeReady || webglError || focusLensOn, 'data-geology-undo-excavation': 'true', 'data-geology-undo-preview-control': 'true', 'aria-label': tf(digCount === 1 ? 'stem.geology.a11y.undo_excavation_one' : 'stem.geology.a11y.undo_excavation_other', digCount === 1 ? 'Undo last excavation. {n} block removed.' : 'Undo last excavation. {n} blocks removed.', { n: digCount }), title: focusLensOn ? t('stem.geology.a11y.undo_lens_first', 'Turn off the Focus lens to restore the last block') : t('stem.geology.a11y.undo_preview_title', 'Hover or focus to preview the block; activate to restore it'), onMouseEnter: function () { setUndoPreviewIntent('hover', true); }, onMouseLeave: function () { setUndoPreviewIntent('hover', false); }, onFocus: function () { setUndoPreviewIntent('focus', true); }, onBlur: function () { setUndoPreviewIntent('focus', false); }, onClick: undoLastExcavation, className: btn + (isDark ? 'border-amber-500/70 bg-amber-950/40 text-amber-100 hover:bg-amber-900/60' : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100') }, '↶ ' + tf('stem.geology.undo_dig_count', 'Undo dig ({n})', { n: digCount })),
-              inInvestigation && redoCount > 0 && h('button', { type: 'button', disabled: histStage >= 0 || eruptStage >= 0 || !threeReady || webglError || focusLensOn, 'data-geology-redo-excavation': 'true', 'aria-label': tf(redoCount === 1 ? 'stem.geology.a11y.redo_excavation_one' : 'stem.geology.a11y.redo_excavation_other', redoCount === 1 ? 'Redo last excavation. {n} block available.' : 'Redo last excavation. {n} blocks available.', { n: redoCount }), title: t('stem.geology.a11y.redo_title', 'Reapply the most recently undone excavation'), onClick: redoLastExcavation, className: btn + (isDark ? 'border-sky-500/70 bg-sky-950/40 text-sky-100 hover:bg-sky-900/60' : 'border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100') }, '↷ ' + tf('stem.geology.redo_dig_count', 'Redo dig ({n})', { n: redoCount })),
-              h('button', { type: 'button', disabled: histStage >= 0 || eruptStage >= 0 || !threeReady || webglError, onClick: function () { var resetCut = sceneOpeningCutaway(SCENE.id, NZ); setSlice(resetCut); setExcavate(false); setDigCount(0); setRedoCount(0); setFocusLensOn(false); if (window[ENGINE_KEY]) { window[ENGINE_KEY].reset(); window[ENGINE_KEY].setExcavate(false); if (window[ENGINE_KEY].setFocusLens) window[ENGINE_KEY].setFocusLens(false); if (resetCut) window[ENGINE_KEY].setSlice(resetCut); } }, className: btn + btnIdle }, '↺ ' + t('stem.geology.reset', 'Reset')),
-              inInvestigation && feat.history && h('button', { type: 'button', disabled: eruptStage >= 0, onClick: function () { if (histStage >= 0) { stopHistory(); } else { playHistory(); } }, 'aria-pressed': histStage >= 0 ? 'true' : 'false', title: t('stem.geology.play_history_tip', 'Watch the cross-section build in the order it formed'), className: btn + (histStage >= 0 ? 'bg-violet-600 border-violet-700 text-violet-50' : btnIdle) }, histStage >= 0 ? '■ ' + t('stem.geology.stop', 'Stop') : '▶ ' + t('stem.geology.play_history', 'Play history')),
-              inInvestigation && feat.water && h('button', { type: 'button', disabled: histStage >= 0 || eruptStage >= 0, onClick: function () { var nv = !waterOn; setWaterOn(nv); if (window[ENGINE_KEY]) window[ENGINE_KEY].setWaterTable(nv); if (nv) announce(t('stem.geology.sr.water_table_on_rain_soaks_through_permeable_ro', 'Water table on. Rain soaks through permeable rock like sandstone and is trapped by the impermeable shale; the water table is the top of the saturated zone. Use the cutaway or read the cross-section to see it.')); }, 'aria-pressed': waterOn ? 'true' : 'false', title: t('stem.geology.water_tip', 'Show the water table and which layers hold groundwater'), className: btn + (waterOn ? 'bg-blue-700 border-blue-800 text-blue-50' : btnIdle) }, '💧 ' + t('stem.geology.water', 'Water table') + ': ' + (waterOn ? t('stem.geology.ui.on', 'ON') : t('stem.geology.ui.off', 'OFF'))),
-              inInvestigation && feat.volcano && h('button', { type: 'button', disabled: histStage >= 0 || eruptStage >= 0 || !threeReady || webglError, onClick: function () { playEruption(); }, title: t('stem.geology.erupt_tip', 'Watch a volcano erupt — magma reaches the surface and cools fast into basalt'), className: btn + (eruptStage >= 0 ? 'bg-orange-700 border-orange-800 text-orange-50' : btnIdle) }, eruptStage >= 0 ? '🌋 ' + t('stem.geology.erupting_short', 'Erupting…') : '🌋 ' + t('stem.geology.erupt', 'Erupt')),
-              h('span', { className: 'text-xs ' + muted }, threeReady && !webglError ? (focusLensOn ? t('stem.geology.ui.focus_lens_isolates_one_material_turn_it_off', 'Focus lens isolates one material · turn it off to excavate') : (excavate ? t('stem.geology.ui.click_a_top_block_to_dig_undo_restores_it', 'Click a top block to dig · Undo restores it') : t('stem.geology.tip', 'Drag to orbit · click a block to identify'))) : '')),
-            infoPanel(),
-            inInvestigation && feat.dating ? datingPanel() : null,
-            inInvestigation && feat.cycle ? cyclePanel() : null,
-            inAssessment ? comparePanel() : null,
-            inAssessment ? sceneComparisonPanel() : null),
-          h('div', { className: 'space-y-2' },
+            apartPanel(),
+            sideBySide ? null : underView()),
+          sideBySide ? h('div', { key: 'studio', className: 'min-w-0 space-y-2', style: { gridRow: 'span 2' } }, sectionStudioPanel(), rockShelf()) : null,
+          h('div', { className: 'min-w-0 space-y-2' },
+            sideBySide ? underView() : null,
+            eventLabPanel(),
             sceneOrientationPanel(),
             feat.crossSection
               ? h('div', { className: 'flex items-start gap-3' },
@@ -13337,11 +19098,9 @@ function updateCoreRig3d(dt3d) {
                   h('details', { className: 'rounded-xl border p-3 ' + cardBg },
                     h('summary', { className: 'cursor-pointer text-xs font-bold ' + ink }, t('stem.geology.context_summary', 'Read the science context')),
                     h('p', { className: 'mt-2 text-xs leading-relaxed ' + ink }, t('stem.geology.mission.' + SCENE.id + '.context', SCENE.blurb)),
-                    h('p', { className: 'mt-2 text-[10.5px] font-semibold ' + muted }, t('stem.geology.ui.schematic_model_not_to_scale_colors_are', 'Schematic model — not to scale. Colors are illustrative.')))),
+                    h('p', { className: 'mt-2 text-[10.5px] font-semibold ' + muted }, SCENE.id === 'formations' ? t('stem.geology.ui.model_true_scale', 'Drawn to true scale. Colors are illustrative.') : t('stem.geology.ui.schematic_model_not_to_scale_colors_are', 'Schematic model — not to scale. Colors are illustrative.')))),
             inInvestigation ? sceneSequencePanel() : null,
-            h('div', { className: 'text-xs font-bold ' + muted }, (feat.crossSection || SCENE.id === 'collision') ? t('stem.geology.rocks', 'Rock types') : (SCENE.id === 'geode' ? t('stem.geology.minerals', 'Minerals') : t('stem.geology.layers', 'Layers'))),
-            strataList(),
-            fieldJournalPanel(),
+            sideBySide ? null : rockShelf(),
             feat.fossils ? fossilStrip() : null,
             inInvestigation && feat.cores ? h('div', { className: 'space-y-1.5' + routeTargetClass('core'), tabIndex: -1, 'data-geology-target': 'core' },
               h('div', { className: 'text-xs font-bold ' + muted }, '🪛 ' + t('stem.geology.core_title', 'Drill a core sample')),
@@ -13350,9 +19109,13 @@ function updateCoreRig3d(dt3d) {
                   var on = core && core.id === site.id;
                   return h('button', { key: site.id, type: 'button', onClick: function () { takeCore(site); }, 'aria-pressed': on ? 'true' : 'false', title: site.blurb, className: 'transition-colors motion-reduce:transition-none active:scale-[0.97] text-xs font-bold px-2.5 py-1.5 rounded-lg border ' + (on ? 'bg-amber-500 border-amber-400 text-amber-950' : (isDark ? 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700 hover:border-amber-400' : 'bg-white border-slate-300 text-slate-700 hover:bg-amber-50 hover:border-amber-400')) }, site.icon + ' ' + t('stem.geology.core_' + site.id, site.label));
                 })),
-              corePanel()) : null))
+              corePanel()) : null),
+          challengesPanel(),
+          wordBookPanel(),
+          paperPanel())
         , inAssessment ? quizPanel() : null
         , reconstructPanel()
+        , scene === 'formations' ? h('details', { key: 'pt-more', className: 'rounded-xl border p-3 ' + cardBg }, h('summary', { className: 'cursor-pointer text-xs font-bold ' + ink }, t('stem.geology.ui.more_pt', 'More: how heat and pressure change rock')), h(GeologyPTFaciesCanvas, { React: React, isDark: isDark, isContrast: isContrast, theme: geoThemeName })) : h(GeologyPTFaciesCanvas, { React: React, isDark: isDark, isContrast: isContrast, theme: geoThemeName })
       );
     }
   });

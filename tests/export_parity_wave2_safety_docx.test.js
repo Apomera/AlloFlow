@@ -7,6 +7,7 @@
 // DOCX spec preservation (Cloze/SF Word Banks, Mindmap titles, fieldset, vp-panel labels, cs-strip images, organizer dedup),
 // Alignment Report Slides/Standalone/IMS, Lesson Plan Study/Family HTML + PPTX/IMS, and Quiz Portfolio fill-blank/structured types.
 import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -16,9 +17,7 @@ const require = createRequire(import.meta.url);
 const TINYPNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
 const pdfSrc = readFileSync(resolve(process.cwd(), 'view_pdf_audit_source.jsx'), 'utf8');
-const docxStart = pdfSrc.indexOf('function _htmlToDocxSpec(html) {');
-const docxEnd = pdfSrc.indexOf('// end _htmlToDocxSpec', docxStart);
-const _htmlToDocxSpec = new Function(pdfSrc.slice(docxStart, docxEnd) + '; return _htmlToDocxSpec;')();
+const _htmlToDocxSpec = new Function(sliceBetween(pdfSrc, 'function _htmlToDocxSpec(html) {', '// end _htmlToDocxSpec') + '; return _htmlToDocxSpec;')();
 
 let pipeline;
 let AlignmentHelpers;

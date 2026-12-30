@@ -21,12 +21,14 @@
   .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.75rem; }
   button { min-height: 44px; padding: 0.55rem 1.05rem; font: inherit; font-weight: 650; border-radius: 8px; border: 1px solid #124e45; background: #124e45; color: #fff; cursor: pointer; }
   button.secondary { background: #fff; color: #124e45; }
-  button.small { min-height: 36px; padding: 0.35rem 0.75rem; font-size: 0.9rem; }
+  button.small { min-height: 44px; padding: 0.45rem 0.85rem; font-size: 0.9rem; }
   button:disabled { opacity: 0.55; cursor: wait; }
-  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #9e4d00; outline-offset: 2px; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #9e4d00; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #fff; color: #124e45; padding: 0.65rem 1rem; font-weight: 700; border: 2px solid #124e45; border-radius: 0 0 8px 0; text-decoration: none; z-index: 100; }
+  .skip-link:focus { left: 0.5rem; top: 0.5rem; }
   .status { margin-top: 0.85rem; padding: 0.75rem; border-radius: 8px; background: #e8f3ef; font-size: 0.95rem; }
   .receipt-bar { background: #166534; color: #fff; padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.95rem; }
-  .receipt-bar button { min-height: 34px; padding: 0.25rem 0.75rem; font-size: 0.88rem; border-color: #fff; background: #fff; color: #166534; }
+  .receipt-bar button { min-height: 44px; padding: 0.35rem 0.85rem; font-size: 0.88rem; border-color: #fff; background: #fff; color: #166534; }
   .pack-list { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.65rem; }
   .pack-item { border: 1px solid #d4e0dc; border-radius: 10px; padding: 0.8rem 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
   .pack-meta { font-size: 0.88rem; color: #47625c; }
@@ -35,10 +37,12 @@
   .link-box { margin-top: 0.75rem; padding: 0.75rem; border: 1px solid #9dbbb1; border-radius: 8px; background: #f8fbfa; word-break: break-all; font-size: 0.9rem; }
   iframe#player-frame { flex: 1; width: 100%; min-height: calc(100vh - 3.5rem); border: 0; display: block; background: #fff; }
   [hidden] { display: none !important; }
+  .copy-buffer { position: fixed; top: -9999px; left: -9999px; opacity: 0; }
   @media (forced-colors: active) { .panel, .pack-item, .status, .link-box, .code-chip, button, input, select { border: 2px solid CanvasText; } }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header>
   <strong>AlloFlow Packets · School Portal</strong>
   <span>Domain locked: <?= schoolDomain ?></span>
@@ -50,7 +54,7 @@
     <button type="button" id="turnin-backup-dl" hidden>Save local copy</button>
   </span>
 </div>
-<main id="main">
+<main id="main" tabindex="-1">
   <section id="gate" class="panel">
     <h1>Open your practice lesson</h1>
     <p>Signed in through your school Google account. Your work goes only to your teacher's school Google Drive.</p>
@@ -113,6 +117,27 @@
 <script>
 (function () {
   'use strict';
+  // 2026-12-15: the Apps Script frame often blocks the Clipboard API; try execCommand('copy') before showing the link.
+  function legacyCopy(text) {
+    var prevFocus = document.activeElement;
+    var ta = document.createElement('textarea');
+    ta.value = String(text || '');
+    ta.setAttribute('readonly', '');
+    ta.className = 'copy-buffer';
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      ok = document.execCommand('copy');
+    } catch (_) {
+      ok = false;
+    } finally {
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
+      try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+    }
+    return !!ok;
+  }
   var gate = document.getElementById('gate');
   var teacherPanel = document.getElementById('teacher-panel');
   var frame = document.getElementById('player-frame');
@@ -138,10 +163,17 @@
     turninBar.hidden = false;
   }
 
+  window.addEventListener('beforeunload', function (ev) {
+    if (lastPendingSubmit) {
+      ev.preventDefault();
+      ev.returnValue = '';
+    }
+  });
+
   if (turninRetryBtn) {
     turninRetryBtn.addEventListener('click', function () {
       if (!lastPendingSubmit) return;
-      submitPayload(lastPendingSubmit.payloadText, lastPendingSubmit.opts, lastPendingSubmit.localBackup);
+      submitPayload(lastPendingSubmit.payloadText, lastPendingSubmit.opts, lastPendingSubmit.localBackup, true);
     });
   }
 
@@ -190,12 +222,40 @@
       .getPortalPack(id, secret);
   }
 
-  function submitPayload(payloadText, opts, localBackup) {
+  var PORTAL_MAX_SUBMIT_CHARS = 2 * 1024 * 1024;
+  var PORTAL_SUBMIT_DEBOUNCE_MS = 800;
+  var PORTAL_ALLOWED_MIMES = { csv: { 'text/csv': true, 'text/plain': true }, json: { 'application/json': true, 'text/plain': true } };
+  var portalSubmitInFlight = false;
+  var lastPortalSubmitAt = 0;
+
+  function sanitizePortalFileName(rawName, ext) {
+    var clean = String(rawName || '').replace(/[\x00-\x1f\x7f\\/:*?"<>|]+/g, '').trim().slice(0, 160);
+    var wantExt = ext === 'csv' ? '.csv' : '.json';
+    if (!clean || !new RegExp('\\' + wantExt + '$', 'i').test(clean)) return 'results' + wantExt;
+    return clean;
+  }
+
+  function isAllowedPortalMime(rawType, ext) {
+    if (rawType == null || String(rawType).trim() === '') return true;
+    var base = String(rawType).split(';')[0].trim().toLowerCase();
+    return !!(PORTAL_ALLOWED_MIMES[ext] && PORTAL_ALLOWED_MIMES[ext][base]);
+  }
+
+  function submitPayload(payloadText, opts, localBackup, isRetry) {
     if (!activePackId || !activeSecret) return;
+    if (typeof payloadText !== 'string' || !payloadText || payloadText.length > PORTAL_MAX_SUBMIT_CHARS) {
+      showTurnin('This results file is too large to turn in automatically. Choose Save local copy.', localBackup, false);
+      return;
+    }
+    var now = Date.now();
+    if (portalSubmitInFlight || (!isRetry && now - lastPortalSubmitAt < PORTAL_SUBMIT_DEBOUNCE_MS)) return;
+    portalSubmitInFlight = true;
+    lastPortalSubmitAt = now;
     lastPendingSubmit = { payloadText: payloadText, opts: opts || {}, localBackup: localBackup || null };
     showTurnin('Turning in your work privately to your teacher\u2019s school Drive\u2026', localBackup, false);
     google.script.run
       .withSuccessHandler(function (res) {
+        portalSubmitInFlight = false;
         var ok = !!(res && res.ok);
         if (ok) lastPendingSubmit = null;
         showTurnin(
@@ -207,6 +267,7 @@
         try { frame.contentWindow.postMessage({ type: 'alloflow-portal-receipt', ok: ok }, '*'); } catch (_) {}
       })
       .withFailureHandler(function () {
+        portalSubmitInFlight = false;
         showTurnin('Could not reach the school portal. Try Retry turn-in or Save local copy.', localBackup, true);
         try { frame.contentWindow.postMessage({ type: 'alloflow-portal-receipt', ok: false }, '*'); } catch (_) {}
       })
@@ -214,19 +275,25 @@
   }
 
   window.addEventListener('message', function (ev) {
-    if (!frame || frame.hidden || ev.source !== frame.contentWindow) return;
+    if (!frame || frame.hidden || ev.source !== frame.contentWindow || ev.origin !== 'null') return;
     var msg = ev.data;
     if (!msg || typeof msg !== 'object') return;
     if (msg.type === 'alloflow-portal-submit' && typeof msg.json === 'string') {
-      submitPayload(msg.json, { format: 'json' }, { name: 'results.json', text: msg.json, type: 'application/json;charset=utf-8' });
+      if (!msg.json || msg.json.length > PORTAL_MAX_SUBMIT_CHARS) return;
+      submitPayload(msg.json, { format: 'json' }, { name: 'results.json', text: msg.json, type: 'application/json;charset=utf-8' }, false);
       return;
     }
     // Standard offline Packets iframe save message (emitted when student presses Save my work)
     if (msg.kind === 'alloflow-packet-save' && typeof msg.text === 'string' && typeof msg.name === 'string') {
+      if (!msg.text || msg.text.length > PORTAL_MAX_SUBMIT_CHARS) return;
       var isCsv = /\.csv$/i.test(msg.name);
       var isJson = /\.json$/i.test(msg.name);
       if (!isCsv && !isJson) return;
-      submitPayload(msg.text, { format: isCsv ? 'csv' : 'json' }, { name: msg.name, text: msg.text, type: msg.type || 'text/plain;charset=utf-8' });
+      var ext = isCsv ? 'csv' : 'json';
+      if (!isAllowedPortalMime(msg.type, ext)) return;
+      var safeName = sanitizePortalFileName(msg.name, ext);
+      var safeType = isCsv ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8';
+      submitPayload(msg.text, { format: ext }, { name: safeName, text: msg.text, type: safeType }, false);
     }
   });
 
@@ -279,13 +346,15 @@
         '</article>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>School Portal Student Access Cards</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,sans-serif;color:#111;margin:16px}h1{font-size:1.2rem;margin:0 0 10px}' +
+      '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,sans-serif;color:#111;background:#fff;margin:16px}h1{font-size:1.2rem;margin:0 0 10px}' +
       '.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{border:1.5px dashed #124e45;border-radius:10px;padding:12px;break-inside:avoid}' +
       '.card h2{font-size:1.02rem;margin:0 0 6px}.note{font-size:.86rem;margin:0 0 6px;color:#333}.kv{font-size:.88rem;margin:3px 0}' +
-      '.url{font-size:.75rem;word-break:break-all;color:#124e45;margin:6px 0 0}@media print{body{margin:8px}}</style>\n' +
+      '.url{font-size:.75rem;word-break:break-all;color:#124e45;margin:6px 0 0}' +
+      '@media (forced-colors:active){body,.card{background:Canvas;color:CanvasText;border-color:CanvasText}.note,.url{color:CanvasText}}' +
+      '@media print{body{margin:8px;color:#000;background:#fff}.note,.url{color:#000}.card{border-color:#000}}</style>\n' +
       '</head>\n<body>\n<h1>AlloFlow Packets — School-Login Access Cards (Cut Apart)</h1>\n<div class="grid">\n' +
       cards + '\n</div>\n</body>\n</html>\n';
   }
@@ -352,7 +421,10 @@
         if (zRes && zRes.ok && zRes.dataB64) {
           downloadBase64Zip(zRes.fileName, zRes.dataB64);
           btn.disabled = false;
-          tsay('Downloaded ' + zRes.fileName + ' (' + zRes.count + ' return file(s)). Drop it onto Add up results or Make for my class.');
+          var truncNote = (zRes.skippedCount > 0)
+            ? (' Note: ' + zRes.skippedCount + ' additional file(s) skipped due to ZIP size/count limits—download by individual lesson or check your Drive folder.')
+            : '';
+          tsay('Downloaded ' + zRes.fileName + ' (' + zRes.count + ' return file(s)). Drop it onto Add up results or Make for my class.' + truncNote);
           return;
         }
         if (zRes && zRes.e === 'no-submissions') {
@@ -416,15 +488,19 @@
           copyPackBtn.className = 'small secondary';
           copyPackBtn.textContent = 'Copy link';
           copyPackBtn.addEventListener('click', function () {
+            var copiedMsg = 'Copied domain-locked link for "' + (p.title || p.packId) + '".';
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(p.studentUrl).then(function () {
-                tsay('Copied domain-locked link for "' + (p.title || p.packId) + '".');
+                tsay(copiedMsg);
               }, function () {
+                if (legacyCopy(p.studentUrl)) { tsay(copiedMsg); return; }
                 latestUrl = p.studentUrl;
                 linkText.textContent = p.studentUrl;
                 linkBox.hidden = false;
                 tsay('Link shown above for "' + (p.title || p.packId) + '".');
               });
+            } else if (legacyCopy(p.studentUrl)) {
+              tsay(copiedMsg);
             } else {
               latestUrl = p.studentUrl;
               linkText.textContent = p.studentUrl;
@@ -439,13 +515,19 @@
           whoBtn.type = 'button';
           whoBtn.className = 'small secondary';
           whoBtn.textContent = 'Who turned in?';
+          whoBtn.setAttribute('aria-expanded', 'false');
           whoBtn.addEventListener('click', function () {
-            if (!chipsBox.hidden) { chipsBox.hidden = true; return; }
+            if (!chipsBox.hidden) {
+              chipsBox.hidden = true;
+              whoBtn.setAttribute('aria-expanded', 'false');
+              return;
+            }
             whoBtn.disabled = true;
             google.script.run.withSuccessHandler(function (lRes) {
               whoBtn.disabled = false;
               chipsBox.replaceChildren();
               if (!lRes || !lRes.ok || !Array.isArray(lRes.submissions) || !lRes.submissions.length) {
+                whoBtn.setAttribute('aria-expanded', 'false');
                 tsay('No submission files found yet.');
                 return;
               }
@@ -467,7 +549,7 @@
                     csvCell(p.packId),
                     csvCell(sub.codeName || '(unnamed)'),
                     csvCell(String(sub.ext || '').toUpperCase()),
-                    csvCell(sub.updatedIso || ''),
+                    csvCell(sub.createdAt || sub.updatedIso || ''),
                     csvCell(sub.fileName || '')
                   ].join(','));
                 });
@@ -477,9 +559,11 @@
               });
               chipsBox.appendChild(checkCsvBtn);
               chipsBox.hidden = false;
+              whoBtn.setAttribute('aria-expanded', 'true');
               tsay('Showing ' + lRes.submissions.length + ' returned code name(s) for "' + (p.title || p.packId) + '".');
             }).withFailureHandler(function () {
               whoBtn.disabled = false;
+              whoBtn.setAttribute('aria-expanded', 'false');
               tsay('Could not load submitted code names.');
             }).listPortalSubmissions(p.packId);
           });
@@ -548,10 +632,22 @@
         .listPortalPacks();
     }
     if (filterSel) filterSel.addEventListener('change', renderPacks);
-    if (searchIn) searchIn.addEventListener('input', renderPacks);
+    if (searchIn) {
+      searchIn.addEventListener('input', renderPacks);
+      searchIn.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && searchIn.value) {
+          ev.preventDefault();
+          searchIn.value = '';
+          renderPacks();
+        }
+      });
+    }
 
+    var MAX_PORTAL_PACK_BYTES = 8 * 1024 * 1024;
     pubBtn.addEventListener('click', function () {
-      var files = fileIn.files ? Array.prototype.slice.call(fileIn.files, 0, 40) : [];
+      var allSelected = fileIn.files ? Array.prototype.slice.call(fileIn.files) : [];
+      var overflowCount = allSelected.length > 40 ? (allSelected.length - 40) : 0;
+      var files = allSelected.slice(0, 40);
       if (!files.length) { tsay('Choose one or more offline Packets .html files first.'); return; }
       pubBtn.disabled = true;
       latestBatchLinks = [];
@@ -559,14 +655,21 @@
       var prefix = String(titleIn.value || '').trim();
       var idx = 0;
       var failed = 0;
+      var oversized = 0;
 
       function nextPublish() {
         if (idx >= files.length) {
           pubBtn.disabled = false;
           fileIn.value = '';
           loadPacks();
+          var limitNote = overflowCount
+            ? (' Only the first 40 files were processed (' + overflowCount + ' extra not uploaded).')
+            : '';
+          var sizeNote = oversized
+            ? (' (' + oversized + ' file(s) exceeded the 8 MB limit.)')
+            : '';
           if (!latestBatchLinks.length) {
-            tsay('Could not publish any of the selected files. Confirm they are offline AlloFlow Packets HTML files.');
+            tsay('Could not publish any of the selected files. Confirm they are offline AlloFlow Packets HTML files under 8 MB.' + sizeNote + limitNote);
             return;
           }
           if (latestBatchLinks.length === 1) {
@@ -574,17 +677,23 @@
             linkText.textContent = latestUrl;
             csvBtn.hidden = true;
             linkBox.hidden = false;
-            tsay('Published "' + latestBatchLinks[0].title + '" (domain locked). Share the link below with your students.');
+            tsay('Published "' + latestBatchLinks[0].title + '" (domain locked). Share the link below with your students.' + sizeNote + limitNote);
           } else {
             latestUrl = latestBatchLinks.map(function (r) { return r.title + ': ' + r.studentUrl; }).join('\n');
             linkText.textContent = latestUrl;
             csvBtn.hidden = false;
             linkBox.hidden = false;
-            tsay('Published ' + latestBatchLinks.length + ' of ' + files.length + ' domain-locked student links' + (failed ? (' (' + failed + ' skipped).') : '.') + ' Download the Roster Links CSV below.');
+            tsay('Published ' + latestBatchLinks.length + ' of ' + files.length + ' domain-locked student links' + (failed ? (' (' + failed + ' skipped).') : '.') + ' Download the Roster Links CSV below.' + sizeNote + limitNote);
           }
           return;
         }
         var f = files[idx++];
+        if (typeof f.size === 'number' && f.size > MAX_PORTAL_PACK_BYTES) {
+          failed++;
+          oversized++;
+          nextPublish();
+          return;
+        }
         var stem = String(f.name || ('Packet-' + idx)).replace(/\.html?$/i, '');
         var itemTitle = files.length === 1
           ? (prefix || stem || 'Practice Packet')
@@ -618,15 +727,15 @@
     copyBtn.addEventListener('click', function () {
       if (!latestUrl) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(latestUrl).then(function () { tsay('Copied student link(s).'); }, function () { tsay('Select and copy the link(s) shown above.'); });
+        navigator.clipboard.writeText(latestUrl).then(function () { tsay('Copied student link(s).'); }, function () { tsay(legacyCopy(latestUrl) ? 'Copied student link(s).' : 'Select and copy the link(s) shown above.'); });
       } else {
-        tsay('Select and copy the link(s) shown above.');
+        tsay(legacyCopy(latestUrl) ? 'Copied student link(s).' : 'Select and copy the link(s) shown above.');
       }
     });
 
     csvBtn.addEventListener('click', function () {
       if (!latestBatchLinks.length) return;
-      var rows = [['"file","title","pack_id","student_url","expires_iso"']];
+      var rows = ['"file","title","pack_id","student_url","expires_iso"'];
       latestBatchLinks.forEach(function (r) {
         rows.push([csvCell(r.file), csvCell(r.title), csvCell(r.packId), csvCell(r.studentUrl), csvCell(r.expiresAt)].join(','));
       });

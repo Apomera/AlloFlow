@@ -11,6 +11,7 @@
 //            and 4-mirror SHA-256 parity across all 8 modified modules
 
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -37,14 +38,6 @@ const activeRoots = [];
 
 function sha256(filePath) {
   return createHash('sha256').update(readFileSync(filePath)).digest('hex');
-}
-
-function sliceBetween(source, startMarker, endMarker) {
-  const start = source.indexOf(startMarker);
-  if (start < 0) throw new Error('Missing start marker: ' + startMarker);
-  const end = source.indexOf(endMarker, start + startMarker.length);
-  if (end < 0) throw new Error('Missing end marker: ' + endMarker);
-  return source.slice(start, end);
 }
 
 function makeCsvCaptureEnv() {
@@ -437,13 +430,14 @@ describe('Wave 68: CSV formula-injection (including | and leading \\n) and UTF-8
   it('dynamic_assessment CSV builders guard | and leading \\n formulas and CSV downloads emit UTF-8 BOM', () => {
     const daSrc = readFileSync(resolve(ROOT, 'dynamic_assessment_module.js'), 'utf8');
     const buildSessionStatsCsv = new Function(
-      'sumItemResultScores', 'daEvidenceStatus', 'daBuildSessionVersionMetadata', 'maxPossibleScore',
+      'sumItemResultScores', 'daEvidenceStatus', 'daBuildSessionVersionMetadata', 'daInterpretSession', 'isScorableResponse',
       sliceBetween(daSrc, '  function buildSessionStatsCsv(sessions) {', '  // ═══') + '\nreturn buildSessionStatsCsv;'
     )(
       () => 0,
       () => ({ complete: true, sufficient: true, unscoredItemCount: 0, dataQualityIssues: [] }),
       () => ({ probeVersion: '1', posttestFormVersion: '1', versionFingerprint: 'fp', legacy: false }),
-      () => 10
+      () => ({ maxScore: 10, index: null, tier: { id: 'ceiling' }, status: 'ceiling', form: '@untrusted' }),
+      () => true
     );
     const buildItemAnalyticsCsv = new Function(
       sliceBetween(daSrc, '  function buildItemAnalyticsCsv(itemStats) {', '  // ═══') + '\nreturn buildItemAnalyticsCsv;'
@@ -452,6 +446,8 @@ describe('Wave 68: CSV formula-injection (including | and leading \\n) and UTF-8
     const sCsv = buildSessionStatsCsv([{ id: '|pipe', studentNickname: '\n=formula', domain: 'math', difficulty: 'mid', mode: 'std', sessionItemIds: ['a'] }]);
     expect(sCsv).toContain('"\'|pipe"');
     expect(sCsv).toContain('"\'\n=formula"');
+    expect(sCsv).toContain('"\'@untrusted"');
+    expect(sCsv).toContain('10,,"ceiling"');
 
     const iCsv = buildItemAnalyticsCsv([{ itemId: '\n+inject', construct: '|cmd', domain: 'd', difficulty: '1', gradeBand: '3-5', n: 3, pretestN: 3, pretestPassRate: 0.5, posttestN: 3, posttestPassRate: 0.8, mediationN: 2, meanScaffoldLevel: 1.5, modSensSeen: 1, modifiabilitySensitivity: 0.33, transferN: 1, transferPassRate: 1, flags: [] }]);
     expect(iCsv).toContain('"\'\n+inject"');

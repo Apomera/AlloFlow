@@ -173,6 +173,19 @@ describe('reading width slider', () => {
     mount({ isCompareMode: false, generatedContent: pair().adapted });
     expect(find('input[data-reading-width]').value).toBe('72');
   });
+  it('shows the version switch after leaving student Focus only when another reading is available', () => {
+    const { original, adapted } = pair();
+    mount({ isCompareMode: false, isZenMode: true, generatedContent: original, history: [original] });
+    expect(find('[data-reading-versions]')).toBeNull();
+    rerender({ isZenMode: false });
+    expect(find('[data-student-role-note]')).toBeTruthy();
+    expect(find('[data-reading-versions]')).toBeNull();
+    rerender({ history: [original, adapted] });
+    expect(find('[data-reading-version="original"]').getAttribute('aria-pressed')).toBe('true');
+    act(() => find('[data-reading-version="adapted"]').click());
+    expect(props.onOpenReadingArtifact).toHaveBeenCalledWith(adapted, false);
+  });
+
   it('gives the original and the adapted text the same column', () => {
     mount({ isCompareMode: false, generatedContent: pair().original });
     const original = find('[data-simplified-reading-body]');

@@ -28,13 +28,18 @@ describe('Semiconductor enhancement model contracts',()=>{
     expect(core.junction(-.001).currentA).toBeLessThan(0);
     expect(core.junction(-3).currentA).toBeCloseTo(-1e-12,15);
   });
-  it('uses the depletion square root and withholds values outside the approximation',()=>{
+  it('uses the depletion square root and solves finite series-limited forward current above Vbi',()=>{
     const zero=core.junction(0),reverse=core.junction(-1),forward=core.junction(.5);
     expect(zero.widthUm).toBeCloseTo(.4255,3);
     expect(reverse.widthUm/zero.widthUm).toBeCloseTo(Math.sqrt(1.7/.7),8);
     expect(forward.widthUm).toBeLessThan(zero.widthUm);
-    expect(core.junction(.7).valid).toBe(false);
-    expect(core.junction(3).currentA).toBeNull();
+    const atVbi=core.junction(.7),highForward=core.junction(3);
+    expect(atVbi.valid).toBe(false);
+    expect(Number.isFinite(atVbi.currentA)).toBe(true);
+    expect(atVbi.currentA).toBeGreaterThan(forward.currentA);
+    expect(Number.isFinite(highForward.currentA)).toBe(true);
+    expect(highForward.currentA).toBeGreaterThan(atVbi.currentA);
+    expect(highForward.currentA).toBeLessThan(3/highForward.rs);
   });
   it('builds four equal tetrahedral bonds around the highlighted silicon atom',()=>{
     const c=core.diamondCell(),a=c.atoms[c.focus];

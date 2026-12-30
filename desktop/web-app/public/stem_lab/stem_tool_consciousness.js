@@ -2537,10 +2537,38 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-consciousness-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-consciousness-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"consciousnessLab\"] :is(.cns-skip):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"consciousnessLab\"] [style]:is([style*=\"background: rgb(248, 250, 252)\"],[style*=\"background-color: rgb(248, 250, 252)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"consciousnessLab\"] :is(.cns-skip){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"consciousnessLab\"] [style]:is([style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(30, 27, 75)\"],[style*=\"; color: rgb(30, 27, 75)\"],[style^=\"color: rgb(23, 32, 51)\"],[style*=\"; color: rgb(23, 32, 51)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(109, 40, 217)\"],[style*=\"; color: rgb(109, 40, 217)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(153, 27, 27)\"],[style*=\"; color: rgb(153, 27, 27)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"consciousnessLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(30, 27, 75)\"],[style*=\"; color: rgb(30, 27, 75)\"],[style^=\"color: rgb(23, 32, 51)\"],[style*=\"; color: rgb(23, 32, 51)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(109, 40, 217)\"],[style*=\"; color: rgb(109, 40, 217)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(153, 27, 27)\"],[style*=\"; color: rgb(153, 27, 27)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(248, 250, 252)\"],[style*=\"background-color: rgb(248, 250, 252)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"consciousnessLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"consciousnessLab\"] :is(.cns-skip):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"consciousnessLab\"] [style]:is([style*=\"background: rgb(248, 250, 252)\"],[style*=\"background-color: rgb(248, 250, 252)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"consciousnessLab\"] :is(.cns-skip){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"consciousnessLab\"] [style]:is([style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(30, 27, 75)\"],[style*=\"; color: rgb(30, 27, 75)\"],[style^=\"color: rgb(23, 32, 51)\"],[style*=\"; color: rgb(23, 32, 51)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(109, 40, 217)\"],[style*=\"; color: rgb(109, 40, 217)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(153, 27, 27)\"],[style*=\"; color: rgb(153, 27, 27)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"consciousnessLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(30, 27, 75)\"],[style*=\"; color: rgb(30, 27, 75)\"],[style^=\"color: rgb(23, 32, 51)\"],[style*=\"; color: rgb(23, 32, 51)\"],[style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(109, 40, 217)\"],[style*=\"; color: rgb(109, 40, 217)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(153, 27, 27)\"],[style*=\"; color: rgb(153, 27, 27)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(248, 250, 252)\"],[style*=\"background-color: rgb(248, 250, 252)\"],[style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(254, 242, 242)\"],[style*=\"background-color: rgb(254, 242, 242)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"consciousnessLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
+  function ConsciousnessSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#2e1065', color: '#ede9fe', border: '1px solid #a78bfa', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#f5f3ff', color: '#5b21b6', border: '1px solid #7c3aed', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-consciousness-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 4px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-consciousness-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('consciousnessLab', {
     label: 'Consciousness Theory Lab',
     title: 'Consciousness Theory Lab',
@@ -3262,20 +3290,22 @@
             ['physicalism', 'dualism', 'Physicalism vs Dualism (Ontology)']
           ].filter(function (p) { return availIds.indexOf(p[0]) !== -1 && availIds.indexOf(p[1]) !== -1; });
           if (!comparePresets.length) return null;
-          return h('div', { className: 'cns-preset-strip', role: 'group', 'aria-label': __alloT('stem.consciousness.quick_comparison_pairs', 'Quick comparison pairs') },
-            h('span', { className: 'cns-preset-label' }, __alloT('stem.consciousness.quick_pairs_label', 'Quick pairs:')),
-            comparePresets.map(function (pair) {
-              var active = (compareA === pair[0] && compareB === pair[1]) || (compareA === pair[1] && compareB === pair[0]);
-              return h('button', {
-                key: pair[0] + '-' + pair[1], type: 'button', 'aria-pressed': active ? 'true' : 'false',
-                onClick: function () {
-                  patchState(function (current) {
-                    return { compareA: pair[0], compareB: pair[1], compareCount: (current.compareCount || 0) + 1 };
-                  }, pair[2] + ' loaded for comparison');
-                },
-                style: { background: active ? C.accent : C.panel, color: active ? C.accentText : C.text, borderColor: active ? C.accent : C.border }
-              }, pair[2]);
-            })
+          return h('details', { 'data-consciousness-quick-pairs': 'true', className: 'cns-preset-strip' },
+            h('summary', { className: 'cns-preset-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.consciousness.quick_pairs_label', 'Quick pairs:') + ' (' + comparePresets.length + ')'),
+            h('div', { role: 'group', 'aria-label': __alloT('stem.consciousness.quick_comparison_pairs', 'Quick comparison pairs'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 } },
+              comparePresets.map(function (pair) {
+                var active = (compareA === pair[0] && compareB === pair[1]) || (compareA === pair[1] && compareB === pair[0]);
+                return h('button', {
+                  key: pair[0] + '-' + pair[1], type: 'button', 'aria-pressed': active ? 'true' : 'false',
+                  onClick: function () {
+                    patchState(function (current) {
+                      return { compareA: pair[0], compareB: pair[1], compareCount: (current.compareCount || 0) + 1 };
+                    }, pair[2] + ' loaded for comparison');
+                  },
+                  style: { background: active ? C.accent : C.panel, color: active ? C.accentText : C.text, borderColor: active ? C.accent : C.border }
+                }, pair[2]);
+              })
+            )
           );
         })(),
         h('div', { className: 'cns-compare-pickers' },
@@ -3290,7 +3320,7 @@
         compareA === compareB && h('p', { className: 'cns-alert', role: 'alert' }, 'Choose two different lenses for a useful comparison.'),
         compareRelation && h('div', { className: 'cns-compare-relation', style: { background: C.raised, borderColor: compareRelation.same ? C.accent : C.science } },
           h('strong', null, compareRelation.heading), h('p', null, compareRelation.text)),
-        h('div', { className: 'cns-table-wrap' },
+        h('div', { className: 'cns-table-wrap', tabIndex: 0 },
           h('table', { className: 'cns-compare-table' },
             h('caption', null, theoryTitle(a, profile) + ' compared with ' + theoryTitle(b, profile) + ' for ' + profile.shortLabel),
             h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Question'), h('th', { scope: 'col' }, theoryTitle(a, profile)), h('th', { scope: 'col' }, theoryTitle(b, profile)))),
@@ -4223,7 +4253,7 @@
         return h('div', { className: 'cns-svg-stage', style: { background: chartBg, borderColor: C.border, marginTop: '14px' } },
           h('div', { className: 'cns-chart-header' },
             h('strong', { style: { color: C.text, fontSize: '12px' } }, simple ? 'Activity over time (14 steps)' : 'Temporal ignition & stage dynamics (' + ticks.length + ' steps)'),
-            h('span', { style: { color: C.muted, fontSize: '11px', fontWeight: 700 } },
+            h('span', { style: { color: C.muted, fontSize: '0.75rem', fontWeight: 700 } },
               run.markers.ignited ? 'Ignited at step ' + (run.markers.ignitionTick + 1) : 'Sub-threshold (no ignition)')
           ),
           h('svg', {
@@ -4396,7 +4426,7 @@
           h('p', { className: 'cns-sim-hint' }, simple
             ? 'The same numbers go into both machines. Look at how close the results are.'
             : 'Identical control values, two lanes. Where the markers converge, a functional description is doing all the work.'),
-          h('div', { className: 'cns-table-wrap' },
+          h('div', { className: 'cns-table-wrap', tabIndex: 0 },
             h('table', { className: 'cns-compare-table' },
               h('caption', null, 'Marker comparison for the current settings'),
               h('thead', null, h('tr', null,
@@ -4916,6 +4946,65 @@
     else if (activeView === 'sources') body = renderSources();
     else body = renderLearn();
 
+    var exportConsciousnessSheetHtml = function () {
+      var esc = function (s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      };
+      var selName = THEORIES[selectedId] ? theoryTitle(THEORIES[selectedId], profile) : String(selectedId);
+      var cmpAName = THEORIES[compareA] ? theoryTitle(THEORIES[compareA], profile) : String(compareA);
+      var cmpBName = THEORIES[compareB] ? theoryTitle(THEORIES[compareB], profile) : String(compareB);
+      var expObj = safeObj(d.experiment);
+      var expSettings = safeObj(expObj.settings);
+      var expSummary = 'Attention: ' + String(expSettings.attention || 'focused') +
+        ' \u00B7 Report: ' + String(expSettings.report || 'direct-report') +
+        (expSettings.delay != null ? (' \u00B7 Mask delay: ' + String(expSettings.delay) + ' ms') : '');
+      var quizCount = Object.keys(safeObj(d.quizAnswers)).length;
+      var customNote = (typeof d.focusQuestion === 'string' && d.focusQuestion.trim()) ? d.focusQuestion.trim() : 'Distinguish measurable neural correlates from subjective experience';
+      var metaRows = [
+        ['Active Section', String(activeView || 'learn')],
+        ['Reading Path', String(profile && profile.shortLabel ? profile.shortLabel : 'Middle / High')],
+        ['Focused Theory', selName],
+        ['Active Comparison Pair', cmpAName + ' vs. ' + cmpBName],
+        ['Experiment Bench Settings', expSummary],
+        ['Inquiry Focus & Quiz Checks', customNote + ' (' + String(quizCount) + ' quiz items answered)']
+      ].map(function (r) {
+        return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+      }).join('');
+      var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+        '<meta name="referrer" content="no-referrer"><title>Consciousness Theory Lab Sheet</title>' +
+        '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#4c1d95;margin:0 0 6px;}h2{color:#6d28d9;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f5f3ff;}.box{border:1.5px solid #7c3aed;border-radius:8px;padding:12px;background:#f5f3ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+        '<h1>AlloFlow Consciousness Theory Lab Sheet</h1>' +
+        '<p>Zero-PII printable offline inquiry sheet \u00B7 Comparing theories, neural evidence, no-report paradigms, and epistemic boundaries.</p>' +
+        '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+        '<table><tbody>' + metaRows + '</tbody></table>' +
+        '<h2>Core Scientific Distinctions</h2><table><thead><tr><th>Concept</th><th>Why It Matters</th></tr></thead><tbody>' +
+        '<tr><td><strong>Neural Correlate vs. Experience</strong></td><td>A brain signal co-occurring with awareness does not automatically explain why experience feels a certain way.</td></tr>' +
+        '<tr><td><strong>Report vs. No-Report Paradigms</strong></td><td>Asking a participant to press a button adds motor and decision signals that can confound perception signals.</td></tr>' +
+        '<tr><td><strong>Competing Predictions</strong></td><td>Strong science preregisters where two theories (e.g., Global Workspace vs. Integrated Information) predict different outcomes.</td></tr>' +
+        '</tbody></table>' +
+        '<div class="box"><strong>Student Theory Comparison &amp; Evidence Reflection</strong>' +
+        '<p>1. Where do ' + esc(cmpAName) + ' and ' + esc(cmpBName) + ' disagree most clearly on an experimental prediction?<br>________________________________________________________________________</p>' +
+        '<p>2. What piece of evidence would make you revise your current view, and what limit remains open?<br>________________________________________________________________________</p></div>' +
+        '</main></body></html>';
+      try {
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'alloflow-consciousness-lab-sheet.html';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+        var srMsg = __alloT('stem.consciousness.sr_sheet_exported', 'Exported printable zero-PII Consciousness Theory Lab Sheet (.html).');
+        if (typeof ctx.announceToSR === 'function') ctx.announceToSR(srMsg);
+        if (typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.consciousness.toast_sheet_exported', 'Consciousness Lab Sheet (.html) downloaded'), 'success');
+      } catch (_) {}
+    };
+
     return h('main', {
       id: 'cns-main', className: 'consciousness-lab', 'data-grade-profile': profile.id,
       'data-reading-path': profile.shortLabel, 'aria-label': 'Consciousness Theory Lab for ' + profile.shortLabel,
@@ -4924,7 +5013,14 @@
         '--cns-panel': C.panel, '--cns-text': C.text, '--cns-muted': C.muted,
         '--cns-link': C.link, '--cns-step': C.step, '--cns-alert-bg': C.alertBg, '--cns-alert-text': C.alertText
       }
-    }, renderHeader(), renderLearningPath(), body, h('p', { className: 'cns-footer-note' }, 'Consciousness Theory Lab \u00B7 Compare claims with care \u00B7 Keep evidence and experience distinct'));
+    }, renderHeader(), renderLearningPath(), body, h('p', { className: 'cns-footer-note' }, 'Consciousness Theory Lab \u00B7 Compare claims with care \u00B7 Keep evidence and experience distinct'), h(ConsciousnessSheetExportBar, {
+      React: React,
+      isDark: !!ctx.isDark && !ctx.isContrast,
+      isContrast: !!ctx.isContrast,
+      onExport: exportConsciousnessSheetHtml,
+      ariaLabel: __alloT('stem.consciousness.export_lab_sheet_aria', 'Export printable zero-PII Consciousness Theory Lab Sheet HTML'),
+      label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.consciousness.export_lab_sheet', 'Lab Sheet (.html)')
+    }));
   }
 
   function injectConsciousnessStyles() {
@@ -4951,11 +5047,11 @@
       '.cns-preset-strip{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px}',
       '.cns-preset-label{font-size:11px;font-weight:850;color:var(--cns-muted)}',
       '.cns-preset-strip button{padding:6px 11px;min-height:36px;border:1px solid;border-radius:999px;font-size:11px;font-weight:800}',
-      '.theme-contrast .cns-hero{background:#000!important;color:#fff!important;border-color:#facc15!important;box-shadow:none!important}',
-      '.theme-contrast .cns-hero-icon{background:#000!important;border-color:#facc15!important}',
-      '.theme-contrast .cns-grade-badge,.theme-contrast .cns-neutral-badge,.theme-contrast .cns-telemetry-pill{background:#000!important;color:#facc15!important;border-color:#facc15!important}',
-      '.theme-contrast .cns-compare-table thead th{background:#000!important;color:#facc15!important;border-color:#facc15!important}',
-      '.theme-contrast .cns-target-number,.theme-contrast .cns-sort-number,.theme-contrast .cns-ladder-key li>span,.theme-contrast .cns-map-lane-heading span{background:#facc15!important;color:#000!important}',
+      '@media screen{.theme-contrast .cns-hero{background:#000!important;color:#fff!important;border-color:#facc15!important;box-shadow:none!important}}',
+      '@media screen{.theme-contrast .cns-hero-icon{background:#000!important;border-color:#facc15!important}}',
+      '@media screen{.theme-contrast .cns-grade-badge,.theme-contrast .cns-neutral-badge,.theme-contrast .cns-telemetry-pill{background:#000!important;color:#facc15!important;border-color:#facc15!important}}',
+      '@media screen{.theme-contrast .cns-compare-table thead th{background:#000!important;color:#facc15!important;border-color:#facc15!important}}',
+      '@media screen{.theme-contrast .cns-target-number,.theme-contrast .cns-sort-number,.theme-contrast .cns-ladder-key li>span,.theme-contrast .cns-map-lane-heading span{background:#facc15!important;color:#000!important}}',
       '.cns-grade-note{margin-top:12px;padding:10px 14px;border:1px solid;border-radius:11px;font-size:12px}',
       '.cns-tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 10px;scrollbar-width:thin}.cns-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;padding:8px 13px;border:1px solid;border-radius:10px;font-size:12px;font-weight:850}',
       '.cns-view{padding:clamp(16px,3vw,28px);border:1px solid;border-radius:16px;box-shadow:0 8px 26px rgba(15,23,42,.08)}',
@@ -5014,7 +5110,7 @@
       '.cns-thresh-line,.cns-soa-flow{animation:cnsDashDrift 4.2s linear infinite}',
       '.cns-trace-sweep{animation:cnsTraceSweep 5.4s linear infinite}',
       '.cns-ign-ring{transform-box:fill-box;transform-origin:center;animation:cnsIgnRing 2.9s ease-in-out infinite}',
-      '.theme-contrast .consciousness-lab svg *{animation:none!important;transform:none!important}',
+      '@media screen{.theme-contrast .consciousness-lab svg *{animation:none!important;transform:none!important}}',
       '@media(prefers-reduced-motion:reduce){.cns-theory-card{transition:none}.cns-theory-card:hover{transform:none}.consciousness-lab svg *{animation:none!important;transition:none!important;transform:none!important}}',
       '@media(forced-colors:active){.consciousness-lab *{forced-color-adjust:auto}.cns-hero{background:Canvas}.cns-target-number,.cns-sort-number,.cns-compare-table thead th{background:Highlight;color:HighlightText}}',
       // ── Layout for the grafted Theory Map / Prediction Simulator / Portfolio views ──

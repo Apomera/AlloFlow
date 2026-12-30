@@ -33,6 +33,11 @@
     // Picture questions (2026-11-12): only for words with a picture in the Word Sounds picture set (word_sounds_symbols_en.js).
     { id: 'picture', activity: 'vocab_picture', name: 'Word to picture', on: false, pictures: true, line: 'The word is shown. The student chooses the picture that shows it, from 4 pictures.' },
     { id: 'picword', activity: 'vocab_picture_word', name: 'Picture to word', on: false, pictures: true, line: 'A picture is shown. The student chooses the word that goes with it.' },
+    // Wave 2 (2026-12-26): Deep semantic vocabulary tasks (opt-in so defaults stay unchanged).
+    { id: 'example_sort', activity: 'vocab_example_sort', name: 'Example or not?', on: false, deep: true, line: 'Sort real-world situations into Shows it or Does not show it.' },
+    { id: 'context_clue', activity: 'vocab_context_clue', name: 'Context-clue detective', on: false, deep: true, line: 'Spot the context clue inside a sentence, then choose the meaning.' },
+    { id: 'word_parts', activity: 'vocab_word_parts', name: 'Word parts & meaning', on: false, deep: true, line: 'Break words into prefixes, roots, or suffixes and match the part meaning.' },
+    { id: 'own_it', activity: 'vocab_own_it', name: 'Own it (write a sentence)', on: false, deep: true, practiceOnly: true, line: 'Practice only. Write your own sentence using the word with starters and a self-check.' },
   ];
   var MIN_PICTURES = 4;   // picture questions are offered when at least this many list words have a picture
   var MEDIA = typeof WeakMap === 'function' ? new WeakMap() : { get: function () { return null; }, set: function () {} };
@@ -769,7 +774,21 @@
       if ((row.pictureWrong || []).length < WRONG) return 'It needs 3 other words with a picture. Add more words that have one.';
       return '';
     }
+    if (type === 'word_parts') {
+      var wp = analyzeWordParts(row.word, null);
+      if (!wp) return 'This word does not have a recognized prefix, root, or suffix in the word-parts table.';
+      return '';
+    }
     if (!row.def) return row.inBank ? 'It has no meaning.' : 'Type a meaning for it.';
+    if (type === 'own_it') return '';
+    if (type === 'example_sort') {
+      if ((row.wrong || []).length < 1) return 'Add at least one more word so a non-example can be built.';
+      return '';
+    }
+    if (type === 'context_clue') {
+      if ((row.wrong || []).length < 2) return 'It needs at least 2 wrong answers.';
+      return '';
+    }
     // 2026-11-29: a meaning that uses the word itself gives the answer away in both question kinds (the right choice
     // is the only one with the word in it; the question holds its own answer). The bank's own meanings are checked
     // for this when it is built; a meaning a teacher types never was. The same test the wrong answers get.
@@ -782,9 +801,597 @@
     }
     return '';
   }
+
+  // Deterministic prefix/root/suffix analyzer for Wave 2 deep vocabulary (zero AI).
+  // Cross-checks curated morphology bank, Greek/Latin root compounds, non-morphemic exception guards,
+  // and real English stem validation so greedy stripping never invents false morphemes.
+  var DEEP_PREFIXES = [
+    ['counter', 'against / in response'], ['trans', 'across / through'], ['inter', 'between / among'],
+    ['micro', 'small'], ['macro', 'large'], ['multi', 'many'], ['super', 'above / beyond'],
+    ['under', 'below / too little'], ['over', 'too much / above'], ['anti', 'against / opposite'],
+    ['auto', 'self'], ['semi', 'half / partly'], ['tele', 'far / distant'], ['fore', 'before / in front'],
+    ['post', 'after'], ['pre', 'before'], ['dis', 'not / opposite'], ['mis', 'wrongly / badly'],
+    ['non', 'not'], ['sub', 'under / below'], ['con', 'together / with'], ['com', 'together / with'],
+    ['pro', 'forward / in favor of'], ['bio', 'life'], ['geo', 'earth'], ['hydro', 'water'],
+    ['photo', 'light'], ['uni', 'one'], ['tri', 'three'], ['re', 'again / back'], ['un', 'not / opposite'],
+    ['de', 'down / reverse'], ['ex', 'out / away'], ['in', 'not / into'], ['im', 'not / into'],
+  ];
+  var DEEP_SUFFIXES = [
+    ['ology', 'study of'], ['ation', 'act or process of'], ['ition', 'act or process of'],
+    ['ment', 'result or state of'], ['ness', 'state of being'], ['less', 'without'],
+    ['able', 'capable of being'], ['ible', 'capable of being'], ['tion', 'act or process'],
+    ['sion', 'state or process'], ['ious', 'full of / characterized by'], ['ous', 'full of / having'],
+    ['ful', 'full of'], ['ist', 'person who practices'], ['ism', 'belief or system'],
+    ['ize', 'make or cause to be'], ['ify', 'make into'], ['ity', 'state or quality of'],
+    ['ing', 'action happening now'], ['est', 'most (comparing 3+)'], ['er', 'one who / more'],
+    ['ly', 'in a way'], ['al', 'relating to'], ['ic', 'relating to'],
+  ];
+  var PART_DISTRACTORS = [
+    'not / opposite', 'again / back', 'before', 'after', 'under / below', 'across / through',
+    'between / among', 'together / with', 'without', 'full of', 'study of', 'act or process of',
+    'life', 'earth', 'water', 'light', 'self', 'many', 'small', 'against / opposite',
+  ];
+  var CURATED_COMPOUND_ROOTS = {
+    democracy: { partsExpr: 'demo + cracy', focusPart: 'demo', focusRole: 'root', focusMeaning: 'people' },
+    democratic: { partsExpr: 'demo + crat + ic', focusPart: 'demo', focusRole: 'root', focusMeaning: 'people' },
+    biology: { partsExpr: 'bio + logy', focusPart: 'bio', focusRole: 'root', focusMeaning: 'life' },
+    biography: { partsExpr: 'bio + graph + y', focusPart: 'bio', focusRole: 'root', focusMeaning: 'life' },
+    autobiography: { partsExpr: 'auto + bio + graph + y', focusPart: 'auto', focusRole: 'prefix', focusMeaning: 'self' },
+    geography: { partsExpr: 'geo + graph + y', focusPart: 'geo', focusRole: 'root', focusMeaning: 'earth' },
+    geology: { partsExpr: 'geo + logy', focusPart: 'geo', focusRole: 'root', focusMeaning: 'earth' },
+    photosynthesis: { partsExpr: 'photo + syn + thesis', focusPart: 'photo', focusRole: 'root', focusMeaning: 'light' },
+    photograph: { partsExpr: 'photo + graph', focusPart: 'photo', focusRole: 'root', focusMeaning: 'light' },
+    hydroelectric: { partsExpr: 'hydro + electric', focusPart: 'hydro', focusRole: 'root', focusMeaning: 'water' },
+    hydrosphere: { partsExpr: 'hydro + sphere', focusPart: 'hydro', focusRole: 'root', focusMeaning: 'water' },
+    atmosphere: { partsExpr: 'atmo + sphere', focusPart: 'sphere', focusRole: 'root', focusMeaning: 'globe / layer' },
+    ecosystem: { partsExpr: 'eco + system', focusPart: 'eco', focusRole: 'root', focusMeaning: 'environment / home' },
+    microscope: { partsExpr: 'micro + scope', focusPart: 'micro', focusRole: 'prefix', focusMeaning: 'small' },
+    microorganism: { partsExpr: 'micro + organism', focusPart: 'micro', focusRole: 'prefix', focusMeaning: 'small' },
+    telescope: { partsExpr: 'tele + scope', focusPart: 'tele', focusRole: 'prefix', focusMeaning: 'far / distant' },
+    telephone: { partsExpr: 'tele + phone', focusPart: 'tele', focusRole: 'prefix', focusMeaning: 'far / distant' },
+    thermometer: { partsExpr: 'thermo + meter', focusPart: 'thermo', focusRole: 'root', focusMeaning: 'heat' },
+    chronology: { partsExpr: 'chrono + logy', focusPart: 'chrono', focusRole: 'root', focusMeaning: 'time' },
+    chronological: { partsExpr: 'chrono + log + ical', focusPart: 'chrono', focusRole: 'root', focusMeaning: 'time' },
+    perimeter: { partsExpr: 'peri + meter', focusPart: 'peri', focusRole: 'prefix', focusMeaning: 'around' },
+    predict: { partsExpr: 'pre + dict', focusPart: 'pre', focusRole: 'prefix', focusMeaning: 'before' },
+    prediction: { partsExpr: 'pre + dict + ion', focusPart: 'pre', focusRole: 'prefix', focusMeaning: 'before' },
+    transport: { partsExpr: 'trans + port', focusPart: 'trans', focusRole: 'prefix', focusMeaning: 'across / through' },
+    transportation: { partsExpr: 'trans + port + ation', focusPart: 'trans', focusRole: 'prefix', focusMeaning: 'across / through' },
+    construct: { partsExpr: 'con + struct', focusPart: 'struct', focusRole: 'root', focusMeaning: 'build' },
+    reconstruct: { partsExpr: 're + con + struct', focusPart: 're', focusRole: 'prefix', focusMeaning: 'again / back' },
+    destruct: { partsExpr: 'de + struct', focusPart: 'struct', focusRole: 'root', focusMeaning: 'build' },
+    submarine: { partsExpr: 'sub + marine', focusPart: 'sub', focusRole: 'prefix', focusMeaning: 'under / below' },
+    triangle: { partsExpr: 'tri + angle', focusPart: 'tri', focusRole: 'prefix', focusMeaning: 'three' },
+    uniform: { partsExpr: 'uni + form', focusPart: 'uni', focusRole: 'prefix', focusMeaning: 'one' },
+    bicycle: { partsExpr: 'bi + cycle', focusPart: 'bi', focusRole: 'prefix', focusMeaning: 'two' },
+    recycle: { partsExpr: 're + cycle', focusPart: 're', focusRole: 'prefix', focusMeaning: 'again / back' },
+    semicircle: { partsExpr: 'semi + circle', focusPart: 'semi', focusRole: 'prefix', focusMeaning: 'half / partly' },
+  };
+  var NON_PREFIX_WORDS = Object.create(null);
+  (
+    'predator predators predatory uncle uncles under understand understood unit unite united unity universe unique ' +
+    'pretty prettier prettiest present presents presented presenting presence press pressed pressing pressure pressured pressures ' +
+    'precious precise prefer prefix pregnant prepare prevent ready readiness readily real really reality realize realm ' +
+    'reason reasons reasonable region regions regional record regular relate relative release relief religion remain remark ' +
+    'remember remind remote remove rent repair repeat replace reply report represent republic request require rescue research ' +
+    'resemble reserve resident resist resolve resource respect respond response rest restore result retail retain retire ' +
+    'return returns returned returning reveal revenue reverse review revise reward ' +
+    'distance distant distinct district discuss disease dish disk display dispute distribute ' +
+    'decide declare decline decorate decrease deep deer defeat defend define definite degree delay delete delicate deliver ' +
+    'demand democracy democratic demonstrate dense density deny depart depend deposit depth derive describe desert deserve ' +
+    'design desire desk despite destroy detail detect determine develop device devote ' +
+    'common community company compare compass compete complain complete complex compose compound computer concept concern ' +
+    'concert conclude concrete condition conduct confirm conflict confuse connect consider consist constant construct consume ' +
+    'contact contain content contest context continent continue contract contrast contribute control convert convince ' +
+    'exact exam example exceed excellent except exchange excite exclude excuse execute exercise exhibit exist exit expand ' +
+    'expect expense experience experiment expert explain explode explore export expose express extend extent extra extreme ' +
+    'inch incident include income increase index indicate industry infant infect infer influence inform initial injure inner ' +
+    'innocent input inquire insect insert inside insist inspect inspire install instance instant instead instinct institute ' +
+    'instruct instrument insult insure intense intent interest interior internal interpret interval interview into introduce ' +
+    'invade invent invest investigate invite involve image imagine immediate immense impact implement imply import impose impress improve impulse ' +
+    'problem proceed process produce product profession professor profile profit program progress project promise promote prompt ' +
+    'proof proper property proportion propose prospect protect protein protest proud prove provide province ' +
+    'subject submit substance substitute subtle subtract succeed success such sudden suffer sufficient sugar suggest suit ' +
+    'summary summer summit supply support suppose supreme surface surge surprise surround survey survive suspect suspend sustain ' +
+    'mission mistake mister mist month money monkey monster morning mother motion motor mountain mouse mouth move ' +
+    'postage poster posture potato potential potion power practice praise pray primary prime prince principal principle print ' +
+    'prior prison private prize probable trail train trait trap trash travel tray treat treaty tree trend trial tribe trick ' +
+    'trip triple triumph troop trophy tropic trouble truck true truly trunk trust truth ' +
+    'forest foreign forever forget forgive fork form formal format former formula fort forth fortune forum forward ' +
+    'overt oven overall overture subside subtle subsidy suburb subway'
+  ).split(/\s+/).forEach(function (w) { if (w) NON_PREFIX_WORDS[w] = true; });
+  var NON_SUFFIX_WORDS = Object.create(null);
+  (
+    'water paper letter better butter matter winter summer sister brother mother father finger dinner corner silver river ' +
+    'tiger spider flower power tower shower number member timber lumber soccer locker rocket pocket jacket bucket basket ' +
+    'market blanket planet magnet carpet target budget gadget widget nugget ticket cricket picket thicket racket bracket ' +
+    'only early family fly ally bully belly jelly silly jolly holly tally rally daily ugly rely reply apply supply comply imply ' +
+    'station nation action motion option section portion caution lotion notion potion ration ' +
+    'animal metal petal medal pedal coral local total final normal formal equal usual actual visual manual annual social special signal canal ' +
+    'real meal deal seal heal steal ideal appeal reveal music magic basic topic comic panic picnic public fabric plastic ' +
+    'traffic arctic tropic clinic critic logic lyric mimic relic static tonic tunic frantic classic elastic ' +
+    'table cable fable gable label maple apple noble double trouble couple bubble pebble rubble scribble ' +
+    'king ring sing wing bring cling fling sling sting string swing thing wring spring during morning evening ceiling nothing something anything everything ' +
+    'best rest test west nest pest vest zest chest crest guest quest forest honest modest harvest earnest interest contest protest suggest digest invest arrest ' +
+    'moment cement element segment fragment garment torment ferment comment augment pigment figment regiment sediment sentiment ' +
+    'document monument instrument argument ornament complement supplement implement experiment compartment department apartment environment government parliament ' +
+    'bless dress press stress chess guess mess less class glass grass mass pass brass boss cross floss gloss loss moss toss ' +
+    'business witness harness mattress fortress actress waitress mistress distress address express impress compress depress oppress repress suppress ' +
+    'curious serious various obvious previous precious delicious enormous generous numerous famous jealous nervous anxious cautious conscious gracious spacious ' +
+    'city pity duty beauty fifty sixty seventy eighty ninety twenty thirty forty empty plenty county bounty cavity gravity clarity charity parity rarity ' +
+    'exist insist resist assist consist desist persist subsist twist wrist mist list fist gist ' +
+    'prism chasm spasm schism size prize seize breeze freeze sneeze squeeze bronze glaze graze haze maze'
+  ).split(/\s+/).forEach(function (w) { if (w) NON_SUFFIX_WORDS[w] = true; });
+  var VALID_FREE_BASES = Object.create(null);
+  (
+    'able act add agree air align allow appear apply arm arrange attach attack balance base bear beat behave believe bend ' +
+    'big bind bit block blow board boil bold book boot born bound box brave break breath bright bring broad build burn burst ' +
+    'call calm camp cap care carry cast catch cause center certain chain change charge chart chase cheap check cheer chief ' +
+    'child circle claim class clean clear climb close cloud coach coat code cold collect color comb come comfort command ' +
+    'common compare complete compute connect consider construct contain continue contract control cook cool copy core correct ' +
+    'cost count counter couple courage course cover craft crash create credit cross crowd crown cruel crush cry cure curl ' +
+    'current curve custom cut cycle daily damage dance danger dark data date day dead deal dear decide deep defend define ' +
+    'degree delay delight deliver demand depend describe desert design desire detail detect develop dial differ direct dirt ' +
+    'discover discuss divide do door double doubt down draft drag drain draw dream dress drift drill drink drive drop dry ' +
+    'due dull dust duty eager early earn earth ease east easy eat edge edit educate effect effort elect electric element ' +
+    'empty enable end energy engage engine enjoy enough enter equal equip error escape even event ever exact examine example ' +
+    'excel excite excuse execute exist expand expect explain explore express extend extra eye face fact factor fade fail ' +
+    'fair faith fall false fame family famous fan far farm fast fat fault favor fear feast feed feel fell fence fertile ' +
+    'few fiction field fierce fight figure file fill film filter final find fine finger finish fire firm first fish fit fix ' +
+    'flag flame flash flat flavor flee flesh flight float flock flood floor flow flower fluid flush fly foam focus fold ' +
+    'follow fond food fool foot force ford foreign forest forge forget forgive fork form formal fortune forward found frame ' +
+    'frank free freeze frequent fresh friend fright front frost frown fruit fry fuel full fun function fund funny fur furnish ' +
+    'fuse future gain game gap garden gas gate gather gauge gaze gear general gentle germ get ghost giant gift glad glance ' +
+    'glass glide globe gloom glory gloss glove glow glue go goal goat gold good govern grab grace grade grain grand grant ' +
+    'graph grasp grass grate grave gray graze great greed green greet grief grill grim grin grind grip groan ground group ' +
+    'grow guard guess guest guide guilt gulf gum gun habit hair half hall halt hammer hand handle hang happen happy harbor ' +
+    'hard harm harmony harvest haste hat hate haul have hazard head heal health heap hear heart heat heave heavy hedge heed ' +
+    'heel height help hen herb herd hero hide high hike hill hint hire history hit hive hold hole hollow home honest honey ' +
+    'honor hood hook hop hope horn horror horse host hot hour house hover how huge human humble humor hunt hurry hurt husband ' +
+    'hush hut ice idea ideal identify idle ignore ill image imagine imitate immense immune impact import impose impress improve ' +
+    'inch include income increase index indicate inform injure ink inner innocent input inquire insect insert inside insist ' +
+    'inspect inspire install instance instant instinct instruct instrument insure intact intend intense intent interest interior ' +
+    'interpret interrupt interval invent invest investigate invite involve iron island isolate issue item jacket jail jam jar ' +
+    'jaw jazz jealous jet jewel job join joint joke jolly journal journey joy judge jug juice jump jungle junior just justice ' +
+    'keen keep kettle key kick kid kill kind king kiss kit kitchen kite knee kneel knife knit knob knock knot know knowledge ' +
+    'label labor lace lack ladder lady lake lamb lamp land lane language lap large lash last late laugh launch law lawn layer ' +
+    'lazy lead leaf league leak lean leap learn lease least leather leave lecture ledge left leg legal legend lemon lend length ' +
+    'lens less lesson let letter level lever liberty library license lick lid lie life lift light like limb lime limit limp ' +
+    'line linen linger link lion lip liquid list listen lit liter literal live load loaf loan local locate lock lodge loft ' +
+    'log logic lone long look loop loose lord lose loss lot loud lounge love low loyal luck lug lumber lump lunch lung lure ' +
+    'lurk lush luster luxury machine mad magic magnet maid mail main major make male mall mama man manage manner manual map ' +
+    'maple marble march margin marine mark market marry marsh marvel mask mass master mat match mate material math matter ' +
+    'mature max may maybe mayor maze meadow meal mean measure meat mechanic medal media medical medium meet melt member memory ' +
+    'mend mental mention menu mercy mere merge merit merry mesh mess message metal meter method metric micro mid middle might ' +
+    'migrate mild mile milk mill mimic mind mine mineral mingle mini minor mint minus minute miracle mirror mirth miss mist ' +
+    'mix moan moat mob mobile mock mode model moderate modern modest modify moist mold mole molecule moment money monitor ' +
+    'monkey monster month mood moon mop moral more morning mortal moss most mother motion motive motor mound mount mountain ' +
+    'mourn mouse mouth move mow much mud muffin mug mule multi multiple multiply mumble mural murder murmur muscle museum ' +
+    'mushroom music must mustard mute mutter mutual my mystery myth nail naive name nap narrow nation native nature naval ' +
+    'navigate navy near neat neck need needle negative neglect neighbor neither nephew nerve nest net network neutral never ' +
+    'new news next nice nick niece night nimble nine no noble nod noise nomad none noodle noon norm normal north nose note ' +
+    'nothing notice notify notion noun novel now nozzle nuclear nude nudge numb number nurse nut oak oar oasis oat oath obey ' +
+    'object oblige obscure observe obtain obvious occasion occupy occur ocean odd odor off offend offer office official often ' +
+    'oil okay old olive omit on once one onion online only onto open opera operate opinion oppose opt optic option oral orange ' +
+    'orbit orchard order ordinary organ organic organism organize orient origin ornament orphan ostrich other otter ought ' +
+    'ounce our out outcome outdoor outer outfit outing outlet outline output outrage outside oval oven over overall overcome ' +
+    'overflow overhead overlap overlook overnight override oversee overtake owe owl own owner ox oxygen oyster pace pack pad ' +
+    'paddle page paid pail pain paint pair palace pale palm pan panel panic pant papa paper parade parcel pardon parent park ' +
+    'parrot part partial particle partner party pass passage passenger passion passive past paste pasture pat patch path ' +
+    'patient patrol pattern pause pave paw pay pea peace peach peak peanut pear pearl peasant pebble pecan pedal peek peel ' +
+    'peer peg pelican pen penalty pencil pending penguin penny people pepper per perceive percent perch perfect perform ' +
+    'perfume perhaps peril period perish permanent permit persist person personal persuade pest pet petal petition petrol ' +
+    'phase phone photo phrase physical piano pick pickle picnic picture pie piece pier pierce pig pigeon pile pill pillar ' +
+    'pillow pilot pin pinch pine pink pint pioneer pipe pirate pit pitch pity pivot pixel pizza place plaid plain plan plane ' +
+    'planet plank plant plasma plaster plastic plate platform play plaza plea plead pleasant please pledge plenty plight plod ' +
+    'plot plow pluck plug plum plumb plume plump plunge plural plus plush pocket pod poem poet point poise poison poke polar ' +
+    'pole police policy polish polite pollen pollute polo pond pony pool poor pop poplar popular porch pore pork port portable ' +
+    'portal porter portion portrait pose position positive possess possible post posture pot potato potent potential pottery ' +
+    'pouch poultry pounce pound pour pout poverty powder power practical practice prairie praise prank pray preach precede ' +
+    'precious precise predict prefer prefix pregnant prejudice premier premise premium prepare prescribe presence present ' +
+    'preserve preside press pressure presume pretend pretty prevail prevent previous prey price prick pride priest primary ' +
+    'prime primitive prince princess principal principle print prior prison privacy private privilege prize probable probe ' +
+    'problem proceed process proclaim produce product profess profile profit profound program progress project prolong ' +
+    'prominent promise promote prompt prone prong proof prop propel proper property prophet proportion propose prospect ' +
+    'prosper protect protein protest proud prove provide province provision provoke prowl prudent prune pry public publish ' +
+    'puck puddle puff pug pull pulp pulse pump pumpkin punch punctual puncture punish pupil puppet puppy purchase pure purge ' +
+    'purple purpose purr purse pursue push put puzzle pyramid quail quake qualify quality quantity quarrel quarry quart ' +
+    'quarter quartz queen queer quell quench query quest question queue quick quiet quill quilt quit quite quiver quiz quota ' +
+    'quote rabbit race rack radar radiant radiate radical radio radish radius raffle raft rag rage raid rail rain raise ' +
+    'raisin rake rally ram ramble ramp ranch random range rank rapid rare rash rasp rat rate rather ratio ration rattle ' +
+    'ravage rave raven raw ray razor reach react read ready real realm ream reap rear reason rebel rebuild recall recede ' +
+    'receipt receive recent recess recipe recite reckless reckon reclaim recognize recoil recommend record recover recruit ' +
+    'rectangle recur red redeem reduce reed reef reel refer refine reflect reform refrain refresh refuge refund refuse regain ' +
+    'regard regime region register regret regular regulate reign reinforce reject rejoice relate relax relay release relent ' +
+    'relevant reliable relic relief relieve religion relish reluctant rely remain remark remedy remember remind remit remnant ' +
+    'remote remove render renew rent repair repeal repeat repel repent replace reply report represent repress reproduce ' +
+    'republic reptile request require rescue research resemble resent reserve reside resident resign resist resolve resort ' +
+    'resource respect respond response rest restore restrain restrict result resume retail retain retard retire retort ' +
+    'retreat retrieve return reveal revenge revenue revere reverse revert review revise revive revoke revolt revolution ' +
+    'revolve reward rhetoric rhythm rib ribbon rice rich rid riddle ride ridge rifle rift rig right rigid rigor rim rind ' +
+    'ring rinse riot rip ripe ripple rise risk rite rival river road roam roar roast rob robe robot robust rock rod rodeo ' +
+    'rogue role roll romance roof rook room roost root rope rose rot rotate rotten rough round rouse route routine rove row ' +
+    'royal rub rubber rubbish ruby rudder rude ruffian rug rugged ruin rule rumble rumor run rung runner runway rural rush ' +
+    'rust rustic rut ruthless sack sacred sacrifice sad saddle safe sag saga sage sail saint sake salad salary sale salmon ' +
+    'salon salt salute salvage same sample sand sandal sandwich sane sanity sap sapphire sarcasm sardine sash sat satin ' +
+    'satire satisfy saturate sauce saucer sauna savage save savor saw say scab scaffold scald scale scalp scam scan scandal ' +
+    'scant scar scarce scare scarf scarlet scatter scene scent schedule scheme scholar school science scissors scoff scold ' +
+    'scoop scope scorch score scorn scorpion scout scowl scramble scrap scrape scratch scrawl scream screech screen screw ' +
+    'scribble script scroll scrub scrutinize scuffle sculpt scum sea seal seam search season seat second secret section ' +
+    'sector secure sedan sedate sediment seduce see seed seek seem seep segment seize seldom select self sell senate send ' +
+    'senior sense sensible sensitive sentence sentiment separate sequel sequence serene serial series serious sermon serpent ' +
+    'servant serve service session set settle seven several severe sew sex shabby shack shade shadow shaft shag shake shall ' +
+    'shallow sham shame shampoo shamrock shape share shark sharp shatter shave shawl she sheaf shear shed sheen sheep sheer ' +
+    'sheet shelf shell shelter shepherd sheriff shield shift shimmer shin shine shingle ship shirk shirt shiver shoal shock ' +
+    'shoe shoot shop shore short shot should shoulder shout shove shovel show shower shred shrewd shriek shrill shrimp ' +
+    'shrine shrink shroud shrub shrug shudder shuffle shun shunt shut shutter shuttle shy sibling sick side siege sieve sigh ' +
+    'sight sign signal signature silent silk sill silly silo silt silver similar simmer simple simulate simultaneous sin since ' +
+    'sincere sinew sing single singular sinister sink sip sir siren sister sit site situate six size sizzle skate skeleton ' +
+    'skeptic sketch skew ski skid skill skim skin skip skirt skit skull skunk sky slab slack slag slam slander slang slant ' +
+    'slap slash slate slaughter slave slay sled sleek sleep sleet sleeve sleigh slender slice slick slide slight slim slime ' +
+    'sling slink slip slit sliver slobber slog slogan slope slot sloth slouch slow sludge slug slump slur slush sly smack ' +
+    'small smart smash smear smell smelt smile smirk smite smith smog smoke smooth smother smudge smug snack snag snail snake ' +
+    'snap snare snarl snatch sneak sneer sneeze sniff snip snob snoop snore snorkel snort snout snow snub snuff snug so soak ' +
+    'soap soar sob sober soccer social society sock socket sod soda sodium sofa soft soggy soil solar solder soldier sole ' +
+    'solemn solicit solid solitary solo soluble solution solve somber some somebody somehow someone something sometime ' +
+    'somewhat somewhere son sonar song sonic soon soot soothe sophomore soprano sore sorrow sorry sort soul sound soup sour ' +
+    'source south souvenir sovereign sow spa space spade span spank spare spark sparkle sparrow sparse spasm spat spatial ' +
+    'spatter spawn speak spear special species specific specimen speck spectacle spectator spectrum speech speed spell spend ' +
+    'sphere spice spider spike spill spin spinach spinal spindle spine spiral spire spirit spit spite splash spleen splendid ' +
+    'splice splint split spoil spoke sponge sponsor spontaneous spoof spook spool spoon spore sport spot spouse spout sprain ' +
+    'sprawl spray spread spree sprig spring sprinkle sprint sprout spruce spry spud spun spur spurn spurt spy squad squalid ' +
+    'squall squander square squash squat squeak squeal squeeze squid squint squirm squirt stab stable stack stadium staff ' +
+    'stag stage stagger stagnant stain stair stake stale stalk stall stallion stamen stamina stammer stamp stance stand ' +
+    'standard stanza staple star starch stare stark start startle starve state static station statue stature status statute ' +
+    'staunch stave stay steady steak steal stealth steam steed steel steep steer stem stench stencil step stereo sterile ' +
+    'stern stew stick sticky stiff stifle stigma still stilt stimulate sting stingy stink stint stipple stir stirrup stitch ' +
+    'stock stocky stoic stoke stole stomach stomp stone stony stool stoop stop storage store stork storm story stout stove ' +
+    'stow straddle straggle straight strain strait strand strange stranger strangle strap strata strategy straw strawberry ' +
+    'stray streak stream street strength strenuous stress stretch strew strict stride strife strike string strip stripe ' +
+    'strive stroke stroll strong structure struggle strum strut stub stubble stubborn stuck stud student studio study stuff ' +
+    'stumble stump stun stunt stupor sturdy stutter sty style stylus subdue subject sublime submit subordinate subscribe ' +
+    'subsequent subside subsidy subsist substance substantial substitute subtle subtract suburb subway succeed success ' +
+    'succinct succumb such suck suction sudden sue suet suffer suffice sufficient suffix suffocate sugar suggest suicide suit ' +
+    'suite sulfur sulk sullen sultry sum summary summer summit summon sump sun sundae sundry sunk sunny sunrise sunset super ' +
+    'superb superficial superfluous superior supervise supper supple supplement supply support suppose suppress supreme sure ' +
+    'surf surface surge surgeon surly surmise surmount surname surpass surplus surprise surrender surround survey survive ' +
+    'susceptible suspect suspend suspense suspicion sustain swab swagger swallow swamp swan swap swarm swarthy swat swatch ' +
+    'swath sway swear sweat sweater sweep sweet swell swelter swerve swift swig swim swindle swine swing swipe swirl swish ' +
+    'switch swivel swoon swoop sword swore sworn swung sycamore syllable syllabus symbol symmetry sympathy symphony symptom ' +
+    'synagogue synchronize syndicate syndrome synonym synopsis syntax synthesis synthetic siphon syrup system tab tabby ' +
+    'table tablet taboo tack tackle tact tactic tadpole tag tail tailor taint take tale talent talk tall tally talon tame ' +
+    'tamper tan tandem tang tangent tangible tangle tank tanker tantalize tantrum tap tape taper tapestry tar tardy target ' +
+    'tariff tarnish tarpaulin tarry tart task tassel taste tasty tatter tattle tattoo taunt taut tavern tawdry tax taxi tea ' +
+    'teach team tear tease teat technical technique tedious teem teen teeth telegraph telephone telescope television tell ' +
+    'temper tempera temperament temperate temperature tempest temple tempo temporary tempt ten tenacious tenant tend tender ' +
+    'tendon tenet tennis tenor tense tension tent tentative tenth tepid term terminal terminate terrace terrain terrible ' +
+    'terrific terrify territory terror terse test testify testimony tether text textile texture than thank that thatch thaw ' +
+    'the theater theft their them theme then theology theorem theory therapy there thermal thermometer thesis they thick ' +
+    'thicket thief thigh thimble thin thine thing think third thirst thirteen thirty this thistle thither thong thorn ' +
+    'thorough those though thought thousand thrash thread threat three thresh threshold threw thrice thrift thrill thrive ' +
+    'throat throb throne throng throttle through throw thrust thud thug thumb thump thunder thus thwart thy thyme tiara ' +
+    'tibia ticket tickle tidal tide tidy tie tier tiger tight tile till tilt timber time timid tin tinder tine tinge ' +
+    'tingle tinker tinkle tinsel tint tiny tip tiptoe tirade tire tissue titan tithe title toad toast tobacco today toddler ' +
+    'toe toffee toga together toggle toil toilet token told tolerate toll tomato tomb tome tomorrow ton tonal tone tongs ' +
+    'tongue tonic tonight too took tool toot tooth top topaz topic topple torch tore torment tornado torpedo torrent torso ' +
+    'tortilla tortoise torture toss tot total tote totem totter touch tough tour tourist tournament tourniquet tousle tout ' +
+    'tow toward towel tower town toxic toy trace track tract tractor trade tradition traffic tragedy trail train trait ' +
+    'traitor tram tramp trample trance tranquil transact transcend transcribe transfer transform transgress transient transit ' +
+    'transition translate translucent transmit transparent transpire transplant transport transpose trap trapeze trash trauma ' +
+    'travel traverse trawl tray treacherous tread treason treasure treat treaty treble tree trek trellis tremble tremendous ' +
+    'tremor trench trend trepidation trespass tress trial triangle tribe tribulation tribunal tribute trick trickle trident ' +
+    'trifle trigger trill trim trinity trinket trio trip triple tripod trite triumph trivial trod troll trombone troop trophy ' +
+    'tropic trot trouble trough troupe trouser trout trowel truant truce truck trudge true truffle trump trumpet truncate ' +
+    'truncheon trundle trunk truss trust truth try tub tuba tube tuck tuft tug tulip tumble tummy tumor tumult tuna tundra ' +
+    'tune tunic tunnel turban turbine turbo turf turkey turmoil turn turnip turquoise turret turtle tusk tussle tutor tuxedo ' +
+    'twang tweak tweed tweet tweezers twelve twenty twice twig twilight twill twin twine twinge twinkle twirl twist twit ' +
+    'twitch twitter two tycoon tyke type typhoid typhoon typical tyrant udder ugly ulcer ulterior ultimate ultra umbrella ' +
+    'umpire unable unanimous unaware unbind unborn unbuckle unburden unbutton uncanny uncertain unchanged unchecked uncle ' +
+    'unclean unclear uncommon unconscious uncover uncut under undergo underground underline undermine underneath understand ' +
+    'undertake undo undone uneasy uneven unexpected unfair unfaithful unfamiliar unfit unfold unfortunate unhappy unhealthy ' +
+    'unheard uniform unify union unique unison unit unite unity universal universe unjust unkind unknown unless unlike ' +
+    'unlikely unlimited unload unlock unlucky unmake unmask unnatural unnecessary unnerve unpack unpaid unpleasant unplug ' +
+    'unpopular unravel unreal unreasonable unrest unroll unruly unsafe unscrew unseen unselfish unsettle unsigned unskilled ' +
+    'unsound unspeakable unstable unsteady unsuccessful unsuitable unsure untangle untidy untie until untimely untold ' +
+    'untouched untoward untrue unused unusual unveil unwind unwise unworthy unwrap unwritten up upbraid upcoming update ' +
+    'upgrade upheaval uphill uphold upkeep upland uplift upon upper upright uproar uproot upset upside upstairs upstart ' +
+    'upstream uptake uptight uptown upward uranium urban urchin urge urgent urn us usable usage use useful useless user ' +
+    'usher usual usurp utensil uterus utility utilize utmost utopia utter vacant vacate vacation vaccinate vacillate vacuum ' +
+    'vagabond vagrant vague vain vale valet valiant valid valley valor valuable value valve vampire van vandal vane vanguard ' +
+    'vanilla vanish vanity vanquish vantage vapid vapor variable variant variation variety various varnish vary vase vassal ' +
+    'vast vat vault vaunt veal vector veer vegetable vegetarian vegetation vehement vehicle veil vein velocity velvet venal ' +
+    'vend vendor veneer venerable venerate vengeance venial venison venom vent ventilate venture venue veracity veranda verb ' +
+    'verbal verbatim verbose verdant verdict verdure verge verify verily verisimilitude veritable vermin vernacular versatile ' +
+    'verse version versus vertebra vertical vertigo verve very vessel vest vestibule vestige veteran veto vex via viable ' +
+    'viaduct vial viand vibrant vibrate vicar vice vicinity vicious vicissitude victim victor victory video vie view vigil ' +
+    'vigilant vignette vigor vile vilify villa village villain vim vine vinegar vineyard vintage viola violate violent ' +
+    'violet violin viper viral virgin virile virtual virtue virtuoso virulent virus visa visage visceral vise visible vision ' +
+    'visit visor vista visual vital vitamin vitiate vitreous vitriol vituperate vivacious vivid vivify vixen vizier ' +
+    'vocabulary vocal vocation vociferous vodka vogue voice void volatile volcano volley volt voltage voluble volume ' +
+    'voluntary volunteer voluptuous vomit voodoo voracious vortex votary vote vouch vouchsafe vow vowel voyage vulgar ' +
+    'vulnerable vulture vying wad waddle wade wafer waffle waft wag wage wager waggle wagon waif wail waist wait waive wake ' +
+    'walk wall wallet wallop wallow walnut walrus waltz wan wand wander wane want wanton war warble ward warden wardrobe ware ' +
+    'warehouse warfare warm warmth warn warp warrant warren warrior wart wary wash wasp waste watch water watt wave waver wax ' +
+    'way waylay wayside wayward we weak wealth wean weapon wear weary weasel weather weave web wed wedge wedlock weed week ' +
+    'weep weevil weigh weight weird welcome weld welfare well welt welter wench wend went wept were west wet whack whale ' +
+    'wharf what wheat wheedle wheel wheeze whelk whelm whelp when whence where whereas whereby wherein whereof whereon ' +
+    'wheresoever whereto whereupon wherever wherewithal whet whether whew whey which whiff while whim whimper whimsical ' +
+    'whine whinny whip whippet whir whirl whirlpool whirlwind whisk whisker whiskey whisper whist whistle whit white whiten ' +
+    'whitewash whither whittle whiz who whoever whole wholesale wholesome wholly whom whoop whoosh whopper whore whorl ' +
+    'whose why wick wicked wicker wicket wide widen widow width wield wife wig wiggle wight wigwam wild wilderness wile will ' +
+    'willing willow wilt wily win wince winch wind window windpipe windward wine wing wink winner winnow winsome winter wipe ' +
+    'wire wiry wisdom wise wish wisp wistful wit witch with withdraw wither withhold within without withstand witness witticism ' +
+    'witty wives wizard wizened wobble woe woeful wok woke wolf woman womb won wonder wondrous wont woo wood wooden woodpecker ' +
+    'woof wool woolen woozy word work world worm worn worry worse worship worst worth worthy would wound wove woven wow wrack ' +
+    'wraith wrangle wrap wrath wreak wreath wreck wren wrench wrest wrestle wretch wriggle wring wrinkle wrist writ write ' +
+    'writhe wrong wrote wrought wrung wry yacht yak yam yank yap yard yarn yarrow yaw yawn yea year yearn yeast yell yellow ' +
+    'yelp yen yeoman yes yesterday yet yew yield yodel yoga yogi yogurt yoke yokel yolk yon yonder yore you young youngster ' +
+    'your youth yowl yucca yule yurt zeal zealot zealous zebra zenith zephyr zero zest zigzag zinc zing zinnia zip zipper ' +
+    'zircon zither zodiac zombie zone zoo zoology zoom zucchini'
+  ).split(/\s+/).forEach(function (w) { if (w) VALID_FREE_BASES[w] = true; });
+
+  function isKnownEnglishStem(stem, bank, mb) {
+    var s = String(stem || '').toLowerCase();
+    if (s.length < 3) return false;
+    if (VALID_FREE_BASES[s]) return true;
+    if (mb && mb.MORPHEME_GLOSSARY && Object.prototype.hasOwnProperty.call(mb.MORPHEME_GLOSSARY, s)) return true;
+    if (mb && typeof mb.getWord === 'function' && mb.getWord(s)) return true;
+    if (bank && typeof bank.has === 'function' && bank.has(s)) return true;
+    if (bank && typeof bank.senses === 'function') {
+      var sn = bank.senses(s);
+      if (Array.isArray(sn) && sn.length) return true;
+    }
+    return false;
+  }
+
+  function isValidSuffixStem(stem, suf, bank, mb) {
+    if (isKnownEnglishStem(stem, bank, mb)) return true;
+    // Restore dropped silent-e (e.g. create + ion -> creat + ion, make + ing -> mak + ing, use + able -> us + able)
+    if (isKnownEnglishStem(stem + 'e', bank, mb)) return true;
+    // Restore y -> i shift (e.g. happy + ness -> happi + ness, rely + able -> reli + able)
+    if (stem.slice(-1) === 'i' && isKnownEnglishStem(stem.slice(0, -1) + 'y', bank, mb)) return true;
+    // Restore doubled final consonant (e.g. run + ing -> runn + ing, big + est -> bigg + est)
+    if (stem.length >= 4 && stem.charAt(stem.length - 1) === stem.charAt(stem.length - 2) && isKnownEnglishStem(stem.slice(0, -1), bank, mb)) return true;
+    // Restore -ate for -ation / -able (e.g. inform + ation already caught; observ + ation -> observe)
+    if (suf === 'ation' && isKnownEnglishStem(stem + 'ate', bank, mb)) return true;
+    return false;
+  }
+
+  function analyzeWordParts(word, morphBank, vocabBank) {
+    var clean = String(word || '').trim().toLowerCase().replace(/[^a-z]/g, '');
+    if (clean.length < 4) return null;
+    var mb = morphBank || (typeof globalThis !== 'undefined' && globalThis.AlloMorphologyBank) || null;
+    var cogStr = (mb && typeof mb.getCognateBridge === 'function' && mb.getCognateBridge(clean))
+      ? ('ES: ' + mb.getCognateBridge(clean).es + ' · FR: ' + mb.getCognateBridge(clean).fr) : '';
+    if (mb && typeof mb.getWord === 'function') {
+      var rec = mb.getWord(clean);
+      if (rec && Array.isArray(rec.parts) && rec.parts.length >= 2) {
+        var focus = rec.parts.find(function (p) { return p.role === 'prefix' || p.role === 'root' || p.role === 'suffix'; }) || rec.parts[0];
+        var cog = typeof mb.getCognateBridge === 'function' ? mb.getCognateBridge(rec) : null;
+        return {
+          partsExpr: rec.parts.map(function (p) { return p.text; }).join(' + '),
+          focusPart: focus.text,
+          focusRole: focus.role || 'part',
+          focusMeaning: focus.meaning || 'meaningful word part',
+          cognate: cog ? ('ES: ' + cog.es + ' · FR: ' + cog.fr) : '',
+        };
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(CURATED_COMPOUND_ROOTS, clean)) {
+      var cr = CURATED_COMPOUND_ROOTS[clean];
+      return {
+        partsExpr: cr.partsExpr,
+        focusPart: cr.focusPart,
+        focusRole: cr.focusRole,
+        focusMeaning: cr.focusMeaning,
+        cognate: cogStr,
+      };
+    }
+    if (!NON_PREFIX_WORDS[clean]) {
+      for (var pi = 0; pi < DEEP_PREFIXES.length; pi++) {
+        var pref = DEEP_PREFIXES[pi][0];
+        if (clean.indexOf(pref) === 0 && clean.length - pref.length >= 3) {
+          var base = clean.slice(pref.length);
+          var baseOk = isKnownEnglishStem(base, vocabBank, mb);
+          if (!baseOk && base.length >= 5) {
+            // Check prefix + valid suffixed base (e.g., unkindness, rebuilding, unreadable)
+            for (var bsi = 0; bsi < DEEP_SUFFIXES.length; bsi++) {
+              var bsuf = DEEP_SUFFIXES[bsi][0];
+              if (base.length - bsuf.length >= 3 && base.slice(-bsuf.length) === bsuf && isValidSuffixStem(base.slice(0, -bsuf.length), bsuf, vocabBank, mb)) {
+                baseOk = true;
+                break;
+              }
+            }
+          }
+          if (baseOk) {
+            return {
+              partsExpr: pref + ' + ' + base,
+              focusPart: pref,
+              focusRole: 'prefix',
+              focusMeaning: DEEP_PREFIXES[pi][1],
+              cognate: cogStr,
+            };
+          }
+        }
+      }
+    }
+    if (!NON_SUFFIX_WORDS[clean]) {
+      for (var si = 0; si < DEEP_SUFFIXES.length; si++) {
+        var suf = DEEP_SUFFIXES[si][0];
+        if (clean.length - suf.length >= 3 && clean.slice(-suf.length) === suf) {
+          var stem = clean.slice(0, -suf.length);
+          if (isValidSuffixStem(stem, suf, vocabBank, mb)) {
+            return {
+              partsExpr: stem + ' + ' + suf,
+              focusPart: suf,
+              focusRole: 'suffix',
+              focusMeaning: DEEP_SUFFIXES[si][1],
+              cognate: cogStr,
+            };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  var CLUE_BOUNDARY_RE = /[,;—–:]|\b(?:because|which|that|so|when|where|while|after|before|although|though|since|during|through|using|in order to|such as)\b/i;
+  var CLUE_STOP_RE = /^(?:the|a|an|and|or|but|in|on|at|to|of|for|by|is|are|was|were|be|been|it|its|they|their|he|she|we|his|her|our|this|that|these|those)$/i;
+
+  function trimClueEdges(raw) {
+    var cleaned = String(raw || '').replace(/^[\s,;—–:."']+/, '').replace(/[\s,;—–:.!?"]+$/, '').trim();
+    var toks = cleaned.split(/\s+/).filter(Boolean);
+    while (toks.length > 2 && CLUE_STOP_RE.test(toks[0])) toks.shift();
+    while (toks.length > 2 && CLUE_STOP_RE.test(toks[toks.length - 1])) toks.pop();
+    return toks.join(' ');
+  }
+
+  function extractContextClue(sentence, word) {
+    var s = line(sentence, 300);
+    if (!s) return '';
+    var wLow = String(word || '').trim().toLowerCase();
+    var wStem = wLow.length >= 5 ? wLow.replace(/(?:ing|ed|es|s)$/, '') : wLow;
+    var hasTarget = function (chunk) {
+      var lc = String(chunk || '').toLowerCase();
+      if (!wLow) return false;
+      if (lc.indexOf(wLow) >= 0) return true;
+      if (wStem.length >= 4 && new RegExp('\\b' + wStem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(lc)) return true;
+      return false;
+    };
+    var candidates = [];
+    s.split(CLUE_BOUNDARY_RE).forEach(function (c) {
+      var trimmed = trimClueEdges(c);
+      if (trimmed.length >= 8 && !hasTarget(trimmed) && s.toLowerCase().indexOf(trimmed.toLowerCase()) >= 0) {
+        candidates.push(trimmed);
+      }
+    });
+    if (candidates.length) {
+      candidates.sort(function (a, b) { return b.length - a.length; });
+      return candidates[0];
+    }
+    // Single-clause academic sentence fallback: pick the longest contiguous span BEFORE or AFTER the target word
+    var lowS = s.toLowerCase();
+    var hitAt = wLow ? lowS.indexOf(wLow) : -1;
+    if (hitAt < 0 && wStem.length >= 4) hitAt = lowS.indexOf(wStem);
+    if (hitAt >= 0) {
+      var endHit = hitAt + (wLow && lowS.slice(hitAt, hitAt + wLow.length) === wLow ? wLow.length : wStem.length);
+      while (endHit < s.length && /[a-z']/i.test(s.charAt(endHit))) endHit++;
+      var before = trimClueEdges(s.slice(0, hitAt));
+      var after = trimClueEdges(s.slice(endHit));
+      var best = after.length >= before.length ? after : before;
+      if (best.length >= 6 && !hasTarget(best) && lowS.indexOf(best.toLowerCase()) >= 0) return best;
+      var alt = best === after ? before : after;
+      if (alt.length >= 4 && !hasTarget(alt) && lowS.indexOf(alt.toLowerCase()) >= 0) return alt;
+    }
+    var words = s.replace(/[.!?]+$/, '').split(/\s+/).filter(Boolean);
+    if (words.length >= 3) {
+      var tail = words.slice(-Math.min(5, Math.max(2, words.length - 1))).join(' ');
+      if (!hasTarget(tail) && lowS.indexOf(tail.toLowerCase()) >= 0) return tail;
+      var head = words.slice(0, Math.min(4, words.length - 1)).join(' ');
+      if (!hasTarget(head) && lowS.indexOf(head.toLowerCase()) >= 0) return head;
+    }
+    return '';
+  }
+
+  var NEUTRAL_SORT_STEMS = [
+    'In class, a student points to a clear case of {desc}.',
+    'A reading note describes {desc}.',
+    'During a project, the group examines {desc}.',
+    'This scenario highlights {desc}.',
+    'A partner shares a detail showing {desc}.',
+    'The chart illustrates {desc}.',
+  ];
+
+  function formatNeutralSortCard(desc, seedKey, offset) {
+    var clean = line(desc, 175).replace(/[.!?]+$/, '');
+    if (!clean) clean = 'an everyday concept from class';
+    if (!/^[A-Z]{2,}/.test(clean)) clean = clean.charAt(0).toLowerCase() + clean.slice(1);
+    var idx = (parseInt(fnv(seedKey), 16) + (offset || 0)) % NEUTRAL_SORT_STEMS.length;
+    return NEUTRAL_SORT_STEMS[idx].replace('{desc}', clean);
+  }
+
+  function inferPartOfSpeech(word, pos, def) {
+    var p = String(pos || '').trim().toLowerCase();
+    if (/^v/.test(p)) return 'verb';
+    if (/^adj/.test(p)) return 'adjective';
+    if (/^adv/.test(p)) return 'adverb';
+    if (/^n/.test(p)) return 'noun';
+    var d = String(def || '').trim().toLowerCase();
+    if (/^to\s+[a-z]{2,}/.test(d)) return 'verb';
+    if (/^(?:having|showing|full of|able to|capable of|known for|relating to|characterized by|not\s+[a-z]+ing|feeling\s+)/.test(d)) return 'adjective';
+    if (/^(?:in a\s+[a-z]+\s+way|with\s+[a-z]+\s+manner)/.test(d) || /ly$/.test(String(word || '').toLowerCase())) return 'adverb';
+    return 'noun';
+  }
+
+  function ownItStartersFor(word, pos, def) {
+    var w = line(word, 60) || 'this word';
+    var kind = inferPartOfSpeech(w, pos, def);
+    if (kind === 'verb') {
+      return [
+        'In science or reading, people ' + w + ' when ',
+        'A student might ' + w + ' in order to ',
+        'It helps to ' + w + ' because ',
+      ];
+    }
+    if (kind === 'adjective') {
+      return [
+        'Something can look or feel ' + w + ' when ',
+        'A ' + w + ' detail stands out because ',
+        'You would describe a situation as ' + w + ' if ',
+      ];
+    }
+    if (kind === 'adverb') {
+      return [
+        'Someone might act ' + w + ' when ',
+        'Working ' + w + ' helps a group because ',
+        'You can tell a task was done ' + w + ' when ',
+      ];
+    }
+    var art = /^[aeiou]/i.test(w) ? 'an ' : 'a ';
+    return [
+      'In science or reading, ' + art + w + ' is important because ',
+      'You can recognize ' + art + w + ' when ',
+      'A clear example of ' + art + w + ' happens when ',
+    ];
+  }
+
+  function buildNonLeakingContextSentence(row) {
+    var rawEx = line(row.example, 300);
+    var defLow = line(row.def, 220).toLowerCase().replace(/[.!?]+$/, '');
+    if (rawEx && (!defLow || defLow.length < 12 || rawEx.toLowerCase().indexOf(defLow) < 0)) {
+      return rawEx;
+    }
+    var w = line(row.word, 60);
+    var kind = inferPartOfSpeech(w, row.pos, row.def);
+    var kw = contentWords(row.def || '').filter(function (t) {
+      return t.length >= 4 && t !== String(row.key || '').toLowerCase() && t !== w.toLowerCase();
+    });
+    var anchor = kw.slice(0, 3).join(', ');
+    if (kind === 'verb') {
+      return anchor
+        ? ('During the investigation, the team had to ' + w + ' carefully while checking ' + anchor + ' in their notes.')
+        : ('During the investigation, the team had to ' + w + ' carefully before recording their final observations.');
+    }
+    if (kind === 'adjective') {
+      return anchor
+        ? ('The class noticed a ' + w + ' pattern while comparing ' + anchor + ' across the samples.')
+        : ('The class noticed a ' + w + ' pattern that stood out clearly during the experiment.');
+    }
+    if (kind === 'adverb') {
+      return anchor
+        ? ('The students worked ' + w + ' while checking ' + anchor + ' on the lab chart.')
+        : ('The students worked ' + w + ' so every measurement on the lab chart stayed accurate.');
+    }
+    return anchor
+      ? ('In the field journal, each ' + w + ' played a key role connected to ' + anchor + ' in the study.')
+      : ('In the field journal, each ' + w + ' played an important role that the whole class studied closely.');
+  }
+
   // The questions a set of rows and types makes: { items: { meaning: [...], word: [...], blank: [...] }, left: [{ word, type, why }] }
   function questions(rows, types) {
     var out = { items: {}, left: [] };
+    var rowByKey = Object.create(null);
+    (rows || []).forEach(function (r) { if (r && r.key) rowByKey[r.key] = r; });
     TYPES.forEach(function (t) {
       if ((types || []).indexOf(t.id) < 0) return;
       out.items[t.id] = [];
@@ -794,19 +1401,52 @@
         if (t.id === 'meaning') out.items[t.id].push({ row: row, ask: row.word, answer: row.def, wrong: row.wrong.map(function (c) { return c.def; }) });
         else if (t.id === 'word') { var wq = row.wordAsk || wordQuestion(row, null); out.items[t.id].push({ row: row, ask: row.def, answer: wq.answer, wrong: wq.wrong.slice() }); }
         else if (t.id === 'blank') out.items[t.id].push({ row: row, ask: row.blank.ask, answer: row.blank.answer || row.word, wrong: row.blank.wrong.slice() });
-        else out.items[t.id].push({ row: row, ask: row.word, answer: row.word, wrong: row.pictureWrong.map(function (c) { return c.word; }) });
+        else if (t.id === 'example_sort') {
+          var ex1 = line(row.example, 200) || formatNeutralSortCard(row.def, 'exsort1|' + row.key, 0);
+          var non1Def = row.wrong[0] ? row.wrong[0].def : 'an unrelated everyday object';
+          var non2Def = row.wrong[1] ? row.wrong[1].def : 'a different classroom idea';
+          var non1Row = row.wrong[0] && rowByKey[keyOf(row.wrong[0].word)];
+          var non1Ex = non1Row && line(non1Row.example, 200);
+          var non1Card = (non1Ex && !namesWord([non1Ex], row.word, null))
+            ? non1Ex
+            : formatNeutralSortCard(non1Def, 'exsort-no1|' + row.key, 2);
+          var yes2Card = formatNeutralSortCard(row.def, 'exsort-yes2|' + row.key, 1);
+          var non2Card = formatNeutralSortCard(non2Def, 'exsort-no2|' + row.key, 4);
+          var cards = mixed([
+            { text: ex1, fits: true, reason: 'Matches "' + row.word + '": ' + row.def },
+            { text: yes2Card, fits: true, reason: 'Directly matches the meaning of "' + row.word + '."' },
+            { text: non1Card, fits: false, reason: 'Does not match "' + row.word + '."' },
+            { text: non2Card, fits: false, reason: 'Describes a different word, not "' + row.word + '."' },
+          ], 'exsort|' + row.key + '|' + row.def);
+          out.items[t.id].push({ row: row, ask: row.word, answer: cards.map(function (c, ci) { return 'c' + (ci + 1) + '=' + (c.fits ? 'yes' : 'no'); }).join(';'), wrong: [], cards: cards });
+        } else if (t.id === 'context_clue') {
+          var sent = buildNonLeakingContextSentence(row);
+          var clue = extractContextClue(sent, row.word);
+          out.items[t.id].push({ row: row, ask: sent, cluePhrase: clue, answer: row.def, wrong: row.wrong.map(function (c) { return c.def; }) });
+        } else if (t.id === 'word_parts') {
+          var wpInfo = analyzeWordParts(row.word, null);
+          var fmParts = String(wpInfo.focusMeaning || '').toLowerCase().split(/\s*[\/,;]\s*/).map(function (x) { return x.trim(); }).filter(Boolean);
+          var wpWrong = mixed(PART_DISTRACTORS.filter(function (d) {
+            if (d === wpInfo.focusMeaning) return false;
+            var dp = String(d || '').toLowerCase().split(/\s*[\/,;]\s*/).map(function (x) { return x.trim(); }).filter(Boolean);
+            return !dp.some(function (tok) { return fmParts.indexOf(tok) >= 0; });
+          }), 'wp|' + row.key).slice(0, 3);
+          out.items[t.id].push({ row: row, ask: wpInfo.partsExpr, wp: wpInfo, answer: wpInfo.focusMeaning, wrong: wpWrong });
+        } else if (t.id === 'own_it') {
+          out.items[t.id].push({ row: row, ask: row.word, answer: row.word, wrong: [], starters: ownItStartersFor(row.word, row.pos, row.def) });
+        } else out.items[t.id].push({ row: row, ask: row.word, answer: row.word, wrong: row.pictureWrong.map(function (c) { return c.word; }) });
       });
     });
     return out;
   }
-  // The words a file would play a recording for (in lower case): the word asked in Word to meaning and Word to
-  // picture, and every word that is a choice.
+  // The words a file would play a recording for (in lower case): the word asked in Word to meaning, Word to
+  // picture, and all 4 deep vocabulary types, plus every word that is a choice.
   function wordsToHear(rows, types) {
     var q = questions(rows, types), out = [];
     var add = function (w) { var k = keyOf(w); if (k && out.indexOf(k) < 0) out.push(k); };
     Object.keys(q.items).forEach(function (id) {
       q.items[id].forEach(function (item) {
-        if (id === 'meaning' || id === 'picture') add(item.row.word);
+        if (id === 'meaning' || id === 'picture' || id === 'example_sort' || id === 'context_clue' || id === 'word_parts' || id === 'own_it') add(item.row.word);
         if (id === 'word' || id === 'blank' || id === 'picword') { add(item.answer); item.wrong.forEach(add); }
       });
     });
@@ -956,7 +1596,7 @@
     var MAX_CLIP_CHARS = 2 * 1024 * 1024;
     var clipOf = function (word) {
       var k = keyOf(word), rawUri = own(clips, k) && typeof clips[k] === 'string' ? clips[k] : '';
-      var uri = rawUri && rawUri.length <= MAX_CLIP_CHARS && /^data:audio\/(?:wav|x-wav|wave|mpeg|mp3);base64,[A-Za-z0-9+/]+={0,2}$/i.test(rawUri) ? rawUri : '';
+      var uri = rawUri && rawUri.length <= MAX_CLIP_CHARS && /^data:audio\/(?:wav|x-wav|wave|mpeg|mp3|webm|ogg);base64,[A-Za-z0-9+/]+={0,2}$/i.test(rawUri) ? rawUri : '';
       if (!uri) return null;
       var cid = 'w' + fnv('clip|' + k);
       if (!audio[cid]) { audio[cid] = uri; recorded.push(line(word, 60)); }
@@ -1055,6 +1695,7 @@
     var teachLinks = [];
     order.forEach(function (id) {
       var t = typeOf(id), adapter = loader.CHECK_ADAPTERS[t.activity];
+      if (check && t.practiceOnly) return;
       var list = mixed(q.items[id], 'order|' + id + '|' + all);
       if (id === 'meaning' && asked.word) list = list.map(function (item, i) { return { item: item, at: own(asked.word, item.row.key) ? asked.word[item.row.key] : 1e6 + i }; })
         .sort(function (x, y) { return x.at - y.at; }).map(function (p) { return p.item; });
@@ -1089,9 +1730,24 @@
         var n = (i < 9 ? '0' : '') + (i + 1);
         // The sense id travels in the item id, except where it would name the answer in a check (the word is the answer there).
         var itemId = item.sample ? t.activity + '-p0' : t.activity + '-' + n + (!check || id === 'meaning' ? '@' + item.row.senseId : '');
-        // Word choices look alike: see alike(). The recordings and pictures are still found by the word itself.
-        var shown = id === 'word' || id === 'blank' || id === 'picword' ? alike(choices, id === 'blank' && /^_{2,}/.test(item.ask)) : choices;
-        var raw = { id: itemId.slice(0, 80), word: check && id !== 'meaning' ? item.ask.slice(0, 120) : item.row.word, ask: item.ask, choices: shown, answer: shown[choices.indexOf(item.answer)], read: read, lang: 'en' };
+        var raw;
+        if (id === 'example_sort') {
+          raw = { id: itemId.slice(0, 80), word: item.row.word, meaning: item.row.def, cards: item.cards, check: check, lang: 'en' };
+          var esClip = clipOf(item.row.word); if (esClip) raw.wordAudio = esClip;
+        } else if (id === 'context_clue') {
+          raw = { id: itemId.slice(0, 80), word: item.row.word, sentence: item.ask, cluePhrase: item.cluePhrase || '', choices: choices, answer: item.answer, check: check, lang: 'en' };
+          var ccClip = clipOf(item.row.word); if (ccClip) raw.wordAudio = ccClip;
+        } else if (id === 'word_parts') {
+          raw = { id: itemId.slice(0, 80), word: item.row.word, focusPart: item.wp.focusPart, focusRole: item.wp.focusRole, partsExpr: item.wp.partsExpr, cognate: item.wp.cognate || '', wordMeaning: item.row.def || '', choices: choices, answer: item.answer, check: check, lang: 'en' };
+          var wpClip = clipOf(item.row.word); if (wpClip) raw.wordAudio = wpClip;
+        } else if (id === 'own_it') {
+          raw = { id: itemId.slice(0, 80), word: item.row.word, meaning: item.row.def || '', example: item.row.example || '', starters: Array.isArray(item.starters) ? item.starters : ownItStartersFor(item.row.word, item.row.pos, item.row.def), lang: 'en' };
+          var oiClip = clipOf(item.row.word); if (oiClip) raw.wordAudio = oiClip;
+        } else {
+          // Word choices look alike: see alike(). The recordings and pictures are still found by the word itself.
+          var shown = id === 'word' || id === 'blank' || id === 'picword' ? alike(choices, id === 'blank' && /^_{2,}/.test(item.ask)) : choices;
+          raw = { id: itemId.slice(0, 80), word: check && id !== 'meaning' ? item.ask.slice(0, 120) : item.row.word, ask: item.ask, choices: shown, answer: shown[choices.indexOf(item.answer)], read: read, lang: 'en' };
+        }
         if (id === 'meaning') {
           var heard = clipOf(item.row.word); if (heard) raw.askAudio = heard;
           if (choices.every(meaningUri)) raw.choiceAudio = choices.map(meaningClipOf);
@@ -1188,6 +1844,16 @@
           var entry = { word: line(r.word, 60) };
           if (def) entry.def = def;
           if (example) entry.example = example;
+          var wpMeta = analyzeWordParts(r.word, o.morphBank || null);
+          if (wpMeta && wpMeta.partsExpr) entry.partsExpr = wpMeta.partsExpr;
+          if (wpMeta && wpMeta.cognate) entry.cognate = wpMeta.cognate;
+          if (sylLookupFn) {
+            try {
+              var sf = sylLookupFn(String(r.word || '').toLowerCase());
+              var sp = Array.isArray(sf) ? sf : (sf && !sf.check && Array.isArray(sf.parts) ? sf.parts : null);
+              if (sp && sp.length > 1 && sp.join('').toLowerCase() === String(r.word || '').toLowerCase()) entry.syllables = sp.join('\u00b7');
+            } catch (_) {}
+          }
           // Reuse recordings and pictures already carried by the file (no extra file size).
           var wordCid = 'w' + fnv('clip|' + k);
           if (audio[wordCid]) entry.wordAudio = wordCid;
@@ -1665,9 +2331,100 @@
     return out;
   }
 
+  // Wave 2 (2026-12-26): 1-click 4-Day Spaced Academic Vocabulary Cycle (.zip).
+  // Day 1: Frayer Word Preview + Word/Meaning; Day 2: Context-Clue Detective + Example or Not?;
+  // Day 3: Fill the Blank + Word Parts + Own It; Day 4: Unscaffolded Quick Check.
+  function buildDeepVocabCycleZip(input) {
+    var o = input || {};
+    var zipApi = o.zipApi || (typeof globalThis !== 'undefined' && globalThis.AlloPacketZip) || null;
+    if (!zipApi || typeof zipApi.create !== 'function') throw new Error('buildDeepVocabCycleZip needs zipApi (AlloPacketZip).');
+    var baseTitle = line(o.title, 80) || 'Unit Vocabulary';
+    var common = Object.assign({}, o);
+    delete common.types;
+    delete common.mode;
+    delete common.previewWords;
+    delete common.title;
+    var tryTypes = function (preferred, fallback) {
+      var qCheck = questions(o.rows || [], preferred);
+      var kept = preferred.filter(function (id) { return qCheck.items[id] && qCheck.items[id].length > 0; });
+      return kept.length ? kept : fallback;
+    };
+    var plans = [
+      { file: 'Day1_Preview_and_Meanings.html', title: baseTitle + ' - Day 1: Preview & Meanings', mode: 'practice', previewWords: true, types: tryTypes(['meaning', 'word'], ['meaning']) },
+      { file: 'Day2_Context_and_Examples.html', title: baseTitle + ' - Day 2: Context & Examples', mode: 'practice', previewWords: false, types: tryTypes(['context_clue', 'example_sort'], ['meaning', 'word']) },
+      { file: 'Day3_Word_Parts_and_Own_It.html', title: baseTitle + ' - Day 3: Word Parts & Own It', mode: 'practice', previewWords: false, types: tryTypes(['blank', 'word_parts', 'own_it'], ['meaning', 'own_it']) },
+      { file: 'Day4_Quick_Check.html', title: baseTitle + ' - Day 4: Quick Check', mode: 'check', previewWords: false, types: tryTypes(['meaning', 'word'], ['meaning']) },
+    ];
+    var zip = zipApi.create();
+    var files = [];
+    plans.forEach(function (pl) {
+      var lesson = lessonFromVocab(Object.assign({}, common, { types: pl.types, mode: pl.mode, title: pl.title, order: pl.mode === 'check' ? undefined : 'mix' }));
+      var pkt = buildVocabPacket(Object.assign({}, common, { lesson: lesson, previewWords: pl.previewWords, teachMissed: pl.mode !== 'check', repeatMissed: pl.mode !== 'check' }));
+      zip.add(pl.file, pkt.html);
+      files.push({ fileName: pl.file, title: pl.title, mode: pl.mode, types: pl.types });
+    });
+    var cogBridge = o.cognateBridge || (typeof globalThis !== 'undefined' && globalThis.AlloPacketCognateBridge) || null;
+    if (cogBridge && typeof cogBridge.findCognatesInText === 'function' && typeof cogBridge.buildCognateBridgePacket === 'function') {
+      try {
+        var rowText = (o.rows || []).map(function (r) { return String((r && r.word) || ''); }).join(' ');
+        var hLangs = Array.isArray(o.homeLanguages) ? o.homeLanguages.map(function (c) { return String(c || '').toLowerCase().split(/[-_]/)[0]; }) : [];
+        var cLang = hLangs.indexOf('fr') >= 0 ? 'fr' : (hLangs.indexOf('pt') >= 0 ? 'pt' : 'es');
+        var foundCog = cogBridge.findCognatesInText(rowText, cLang);
+        var matchedCogs = (foundCog && Array.isArray(foundCog.cognates)) ? foundCog.cognates : [];
+        if (matchedCogs.length >= 2) {
+          var cogPkt = cogBridge.buildCognateBridgePacket({
+            loader: o.loader,
+            lang: cLang,
+            words: matchedCogs.map(function (c) { return c.en; }),
+            title: (baseTitle + ' — Cognate Bridge').slice(0, 80),
+            learner: o.learner,
+          });
+          zip.add('Bonus_Cognate_Detective.html', cogPkt.html);
+          files.push({ fileName: 'Bonus_Cognate_Detective.html', title: baseTitle + ' - Cognate Detective', mode: 'practice', types: ['cognate_match'] });
+        }
+      } catch (_) {}
+    }
+    var familyNote = o.familyNote || (typeof globalThis !== 'undefined' && globalThis.AlloPacketFamilyNote) || null;
+    if (familyNote && typeof familyNote.buildFamilyPracticeNoteHtml === 'function') {
+      try {
+        var fLang = (Array.isArray(o.homeLanguages) && o.homeLanguages[0]) || 'en';
+        var fSlip = familyNote.buildFamilyPracticeNoteHtml({
+          title: baseTitle,
+          studioLabel: 'AlloFlow 4-Day Deep Vocabulary Cycle',
+          homeLang: fLang,
+          literacySkill: 'deep_vocab',
+          items: (o.rows || []).slice(0, 8).map(function (r) { return { primary: r.word, secondary: r.def || '' }; }),
+        });
+        zip.add('Family_Vocabulary_Slip.html', fSlip);
+        files.push({ fileName: 'Family_Vocabulary_Slip.html', title: baseTitle + ' - Family Vocabulary Slip', mode: 'print', types: ['family_slip'] });
+      } catch (_) {}
+    }
+    var guide = [
+      'AlloFlow Packets - 4-Day Spaced Vocabulary Cycle (' + baseTitle + ')',
+      '====================================================================',
+      '',
+      'Runs without AI. No accounts. Every HTML file opens offline in Chrome, Edge, or Safari.',
+      '',
+      'Day 1: Preview the words (syllables, word parts, meanings, examples) + Word/Meaning practice.',
+      'Day 2: Context-Clue Detective + Example or Not? sorting.',
+      'Day 3: Fill-the-Blank + Word Parts & Meaning + Own It sentence writing.',
+      'Day 4: Unscaffolded 1-try Quick Check (share CSV/JSON results in packets-results.html).',
+    ].join('\r\n') + '\r\n';
+    zip.add('00-START-HERE.txt', guide);
+    var parts = zip.finish();
+    return {
+      zipName: 'alloflow-vocab-4day-cycle.zip',
+      parts: parts,
+      bytes: zip.bytes,
+      files: files,
+      guide: guide,
+    };
+  }
+
   var api = { VERSION: VERSION, MAX_WORDS: MAX_WORDS, WRONG: WRONG, MIN_WRONG: 2, MAX_WRONG: 4, TYPES: TYPES.map(function (t) { return Object.assign({}, t); }), MEASURE: Object.assign({}, MEASURE),
     normalizeWord: normalizeWord, keyOf: keyOf, parseWords: parseWords, closeMeaning: closeMeaning, contentWords: contentWords, flat: flat, wrongProblem: wrongProblem,
     balancedTrio: balancedTrio, blankSentence: blankSentence, formOf: formOf, inflect: inflect, draftRows: draftRows, swap: swap, rowStop: rowStop, questions: questions,
+    analyzeWordParts: analyzeWordParts, extractContextClue: extractContextClue, ownItStartersFor: ownItStartersFor, buildDeepVocabCycleZip: buildDeepVocabCycleZip,
     lessonFromVocab: lessonFromVocab, mixedVocabSequence: mixedVocabSequence, vocabDirections: vocabDirections, creditLines: creditLines, MIN_PICTURES: MIN_PICTURES, pictureCount: pictureCount, pictureWrong: pictureWrong, wordsToHear: wordsToHear, buildVocabPacket: buildVocabPacket, withCodeName: withCodeName, codeName: codeName, readBack: readBack, mixed: mixed, validCustomDataUri: validCustomDataUri };
   root.AlloPacketVocab = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

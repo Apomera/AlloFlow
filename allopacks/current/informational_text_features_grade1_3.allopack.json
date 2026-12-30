@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "itf-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "itf-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "itf-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "itf-visual-main-idea",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "itf-visual-tools-facts",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "itf-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "itf-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "itf-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "itf-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "itf-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "itf-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "itf-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -221,6 +267,84 @@
                   "anchorX": 71,
                   "anchorY": 84
                 }
+              ],
+              "explore": {
+                "imageHash": "img-epz-50acde4e",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "umbrella-top",
+                  "x": 50,
+                  "y": 32,
+                  "label": "Main idea umbrella",
+                  "description": "The main idea is the big umbrella statement that covers what the whole section is mostly about.",
+                  "check": {
+                    "resourceRef": "itf-quiz",
+                    "itemKey": "main-idea"
+                  },
+                  "explain": {
+                    "resourceRef": "itf-frames",
+                    "itemKey": "main-idea"
+                  },
+                  "practice": {
+                    "question": "What belongs across the top of the umbrella?",
+                    "first": "One fact about just a flipper",
+                    "second": "One idea that fits all the details",
+                    "correctIndex": 1,
+                    "hint": "Ask what all the circles help explain."
+                  },
+                  "reading": {
+                    "resourceRef": "itf-reading",
+                    "cue": "big top of the umbrella",
+                    "glossaryRef": "itf-glossary",
+                    "term": "Main Idea"
+                  }
+                },
+                {
+                  "id": "detail-flipper",
+                  "x": 29,
+                  "y": 75,
+                  "label": "Key detail: swimming flippers",
+                  "description": "One key detail gives concrete evidence—like flat flippers that help sea turtles swim.",
+                  "check": {
+                    "resourceRef": "itf-quiz",
+                    "itemKey": "main-idea"
+                  },
+                  "explain": {
+                    "resourceRef": "itf-frames",
+                    "itemKey": "key-details"
+                  },
+                  "practice": {
+                    "question": "Which detail helps explain how a sea turtle swims?",
+                    "first": "It lays eggs on sand.",
+                    "second": "It has flat flippers.",
+                    "correctIndex": 1,
+                    "hint": "Picture the part that pushes against the water."
+                  }
+                },
+                {
+                  "id": "detail-diet",
+                  "x": 71,
+                  "y": 75,
+                  "label": "Key detail: eating seagrass",
+                  "description": "Each supporting circle holds up the umbrella by adding a real fact tied to the main idea.",
+                  "check": {
+                    "resourceRef": "itf-quiz",
+                    "itemKey": "main-idea"
+                  },
+                  "explain": {
+                    "resourceRef": "itf-frames",
+                    "itemKey": "key-details"
+                  },
+                  "practice": {
+                    "question": "Where would a fact about what a turtle eats fit?",
+                    "first": "In a detail circle",
+                    "second": "In place of the whole topic",
+                    "correctIndex": 0,
+                    "hint": "Eating is just one part of a turtle’s life."
+                  }
+                }
               ]
             },
             {
@@ -258,6 +382,96 @@
                   "position": "bottom-right",
                   "anchorX": 73,
                   "anchorY": 75
+                }
+              ],
+              "explore": {
+                "imageHash": "img-blv-22f1da8e",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "heading-bar",
+                  "x": 34,
+                  "y": 26,
+                  "label": "Section heading",
+                  "description": "The bold heading at the top signals the topic of the section before you even read paragraph one.",
+                  "check": {
+                    "resourceRef": "itf-quiz",
+                    "itemKey": "main-idea"
+                  },
+                  "explain": {
+                    "resourceRef": "itf-frames",
+                    "itemKey": "main-idea"
+                  },
+                  "practice": {
+                    "question": "What can you learn from the heading before you read?",
+                    "first": "What this section is about",
+                    "second": "What every word means",
+                    "correctIndex": 0,
+                    "hint": "Look at the big words above the section."
+                  },
+                  "reading": {
+                    "resourceRef": "itf-reading",
+                    "cue": "A short bold title",
+                    "glossaryRef": "itf-glossary",
+                    "term": "Heading"
+                  }
+                },
+                {
+                  "id": "caption-bar",
+                  "x": 34,
+                  "y": 61,
+                  "label": "Photo caption",
+                  "description": "The caption sits right beneath the sea turtle photograph to explain what the picture shows.",
+                  "check": {
+                    "resourceRef": "itf-quiz",
+                    "itemKey": "photo-caption"
+                  },
+                  "explain": {
+                    "resourceRef": "itf-frames",
+                    "itemKey": "photo-caption"
+                  },
+                  "practice": {
+                    "question": "Which words would tell you what this turtle is doing in the photo?",
+                    "first": "The chapter number",
+                    "second": "The line under the photo",
+                    "correctIndex": 1,
+                    "hint": "Find the short line that goes with this picture."
+                  },
+                  "reading": {
+                    "resourceRef": "itf-reading",
+                    "cue": "under a photo",
+                    "glossaryRef": "itf-glossary",
+                    "term": "Caption"
+                  }
+                },
+                {
+                  "id": "butterfly-diagram",
+                  "x": 67,
+                  "y": 45,
+                  "label": "Labeled diagram",
+                  "description": "Callout dots and dashed lines on the butterfly point to exact body parts so you see how they connect.",
+                  "check": {
+                    "resourceRef": "itf-quiz",
+                    "itemKey": "labeled-diagram"
+                  },
+                  "explain": {
+                    "resourceRef": "itf-frames",
+                    "itemKey": "labeled-diagram"
+                  },
+                  "practice": {
+                    "question": "You want to find a butterfly’s antenna. What should you follow?",
+                    "first": "The line from its label",
+                    "second": "The edge of the page",
+                    "correctIndex": 0,
+                    "hint": "Trace from a part name to a dot."
+                  },
+                  "reading": {
+                    "resourceRef": "itf-reading",
+                    "cue": "A neat drawing with lines",
+                    "glossaryRef": "itf-glossary",
+                    "term": "Diagram"
+                  }
                 }
               ]
             }
@@ -376,6 +590,68 @@
                   "anchorX": 41,
                   "anchorY": 72
                 }
+              ],
+              "explore": {
+                "imageHash": "img-pdz-d79d3fdb",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "checkable-fact",
+                  "x": 28,
+                  "y": 42,
+                  "label": "Verifiable fact",
+                  "description": "A magnifying glass and ruler stand for facts—statements you can observe, measure, or verify in trusted sources.",
+                  "check": {
+                    "resourceRef": "itf-quiz",
+                    "itemKey": "fact-opinion"
+                  },
+                  "explain": {
+                    "resourceRef": "itf-frames",
+                    "itemKey": "fact-opinion"
+                  },
+                  "practice": {
+                    "question": "Which claim could a ruler check?",
+                    "first": "This is the nicest leaf.",
+                    "second": "The leaf is 6 cm long.",
+                    "correctIndex": 1,
+                    "hint": "Look for something you can measure."
+                  },
+                  "reading": {
+                    "resourceRef": "itf-reading",
+                    "cue": "A fact is true",
+                    "glossaryRef": "itf-glossary",
+                    "term": "Fact"
+                  }
+                },
+                {
+                  "id": "personal-opinion",
+                  "x": 76,
+                  "y": 36,
+                  "label": "Personal opinion",
+                  "description": "A heart and award ribbon in a thought bubble signal an opinion—feelings or beliefs like \"best\" or \"favorite.\"",
+                  "check": {
+                    "resourceRef": "itf-quiz",
+                    "itemKey": "fact-opinion"
+                  },
+                  "explain": {
+                    "resourceRef": "itf-frames",
+                    "itemKey": "fact-opinion"
+                  },
+                  "practice": {
+                    "question": "Which sentence tells how someone feels?",
+                    "first": "Turtles are the cutest animals.",
+                    "second": "Turtles have shells.",
+                    "correctIndex": 0,
+                    "hint": "Could two people see the same turtle and disagree?"
+                  },
+                  "reading": {
+                    "resourceRef": "itf-reading",
+                    "cue": "An opinion is how",
+                    "glossaryRef": "itf-glossary",
+                    "term": "Opinion"
+                  }
+                }
               ]
             },
             {
@@ -407,6 +683,76 @@
                   "position": "top-right",
                   "anchorX": 86,
                   "anchorY": 48
+                }
+              ],
+              "explore": {
+                "imageHash": "img-coz-bbd1d38d",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "toc-front",
+                  "x": 17,
+                  "y": 50,
+                  "label": "Table of Contents (front)",
+                  "description": "Found at the front of the book to show big chapter titles and starting page numbers in order.",
+                  "check": {
+                    "resourceRef": "itf-quiz",
+                    "itemKey": "index-pages"
+                  },
+                  "practice": {
+                    "question": "Where can you look near the front for the first page of a chapter?",
+                    "first": "Table of contents",
+                    "second": "Glossary",
+                    "correctIndex": 0,
+                    "hint": "Find the list in chapter order."
+                  }
+                },
+                {
+                  "id": "glossary-back",
+                  "x": 50,
+                  "y": 50,
+                  "label": "Glossary (word meanings)",
+                  "description": "Found at the back like a mini-dictionary to define bold vocabulary words from the book.",
+                  "check": {
+                    "resourceRef": "itf-quiz",
+                    "itemKey": "glossary-meaning"
+                  },
+                  "explain": {
+                    "resourceRef": "itf-frames",
+                    "itemKey": "glossary-meaning"
+                  },
+                  "practice": {
+                    "question": "What can you find next to a word in a glossary?",
+                    "first": "Every page that uses it",
+                    "second": "Its meaning",
+                    "correctIndex": 1,
+                    "hint": "Think of a small dictionary."
+                  },
+                  "reading": {
+                    "resourceRef": "itf-reading",
+                    "cue": "A word list in the back",
+                    "glossaryRef": "itf-glossary",
+                    "term": "Glossary"
+                  }
+                },
+                {
+                  "id": "index-back",
+                  "x": 83,
+                  "y": 50,
+                  "label": "ABC Index (exact pages)",
+                  "description": "An alphabetical list at the very back that pinpoints every exact page mentioning a specific topic.",
+                  "check": {
+                    "resourceRef": "itf-quiz",
+                    "itemKey": "index-pages"
+                  },
+                  "practice": {
+                    "question": "You want every page about flippers. Which list helps?",
+                    "first": "An index",
+                    "second": "A list of chapter titles",
+                    "correctIndex": 0,
+                    "hint": "Look for a topic followed by page numbers."
+                  }
                 }
               ]
             }
@@ -660,7 +1006,15 @@
               "Honey tastes delicious on warm toast"
             ],
             "correctAnswer": "Bees help flowering plants make new seeds",
-            "conceptLabel": "identifying main idea over single detail"
+            "conceptLabel": "identifying main idea over single detail",
+            "studyKey": "main-idea",
+            "optionFeedback": [
+              "Fuzzy hairs are one supporting detail—look for the big umbrella idea every sentence holds up.",
+              "Yes! Every sentence explains how bees carry pollen so flowering plants can make new seeds.",
+              "Flower colors are not even what the paragraph is about; check the opening big point.",
+              "Honey on toast is a tasty opinion, not the main idea of this pollination paragraph."
+            ],
+            "transferPrompt": "A paragraph explains how sea turtles have flippers for swimming, hard shells for protection, and beaks for eating seagrass. What is the main idea?"
           },
           {
             "type": "mcq",
@@ -672,7 +1026,15 @@
               "The author’s dedication sentence"
             ],
             "correctAnswer": "The glossary in the back of the book",
-            "conceptLabel": "using a glossary for bold words"
+            "conceptLabel": "using a glossary for bold words",
+            "studyKey": "glossary-meaning",
+            "optionFeedback": [
+              "Spot on! A glossary sits in the back of a nonfiction book and gives definitions of bold vocabulary words.",
+              "The cover shows the book’s overall topic, not the definition of an unfamiliar bold word.",
+              "A caption only explains the photograph sitting right above it.",
+              "An author’s dedication thanks family or friends—it does not define science vocabulary."
+            ],
+            "transferPrompt": "You read the bold word \"nectar\" on page 14 of a butterfly book. Which back-of-book tool tells you what \"nectar\" means?"
           },
           {
             "type": "mcq",
@@ -684,7 +1046,15 @@
               "Pick a random page in the middle chapter"
             ],
             "correctAnswer": "Look up \"hibernation\" in the back ABC index",
-            "conceptLabel": "using an index to locate specific pages"
+            "conceptLabel": "using an index to locate specific pages",
+            "studyKey": "index-pages",
+            "optionFeedback": [
+              "Reading all 60 pages from page 1 takes way too long when you only need one topic!",
+              "The price tag on the back cover never lists book page numbers.",
+              "Yes! The ABC index at the back lists specific topics and every exact page number where they appear.",
+              "Flipping to a random page is guessing—use the alphabetical index to jump straight there."
+            ],
+            "transferPrompt": "How do you choose between checking the Table of Contents at the front versus the Index at the back when looking for one narrow topic like \"blubber\"?"
           },
           {
             "type": "mcq",
@@ -696,7 +1066,15 @@
               "To replace the need for any words in the book"
             ],
             "correctAnswer": "To explain what is shown in that specific photograph",
-            "conceptLabel": "purpose of photo captions"
+            "conceptLabel": "purpose of photo captions",
+            "studyKey": "photo-caption",
+            "optionFeedback": [
+              "Nonfiction captions give real information tied directly to the photo, not unrelated jokes.",
+              "Right! A caption explains what is happening in that specific photograph so readers understand the picture.",
+              "Listing all chapter titles in order is the Table of Contents’ job, not a photo caption’s.",
+              "Captions work together with headings and body text—they do not replace reading."
+            ],
+            "transferPrompt": "A photo in a weather book shows spinning dark clouds over a field. Write a one-sentence caption that explains what the photo shows."
           },
           {
             "type": "mcq",
@@ -708,7 +1086,15 @@
               "Emperor penguins live in Antarctica and cannot fly"
             ],
             "correctAnswer": "Emperor penguins live in Antarctica and cannot fly",
-            "conceptLabel": "distinguishing fact from opinion"
+            "conceptLabel": "distinguishing fact from opinion",
+            "studyKey": "fact-opinion",
+            "optionFeedback": [
+              "\"Cutest\" is a personal feeling—someone else might think owls or puppies are cuter.",
+              "\"Too boring\" is a feeling word that cannot be proven true for everyone.",
+              "\"Everyone should\" states a personal belief or recommendation, which makes it an opinion.",
+              "Yes! You can verify with science sources that Emperor penguins live in Antarctica and cannot fly."
+            ],
+            "transferPrompt": "Turn this opinion into a checkable fact: \"Monarch butterflies are the most amazing insects in the world.\""
           },
           {
             "type": "mcq",
@@ -720,7 +1106,15 @@
               "So readers can see each body part and where it connects"
             ],
             "correctAnswer": "So readers can see each body part and where it connects",
-            "conceptLabel": "how diagrams complement informational text"
+            "conceptLabel": "how diagrams complement informational text",
+            "studyKey": "labeled-diagram",
+            "optionFeedback": [
+              "Science books include both clear paragraphs and diagrams—visuals add information rather than following a rule against sentences.",
+              "Diagrams clarify ideas rather than hiding them!",
+              "Nonfiction diagrams present real facts, not fairy tales.",
+              "Exactly! A labeled diagram shows each body part and how the parts connect at a glance."
+            ],
+            "transferPrompt": "If you were writing a nonfiction page about bicycles, what 3 parts would you point to on a labeled diagram?"
           },
           {
             "type": "shortAnswer",
@@ -755,22 +1149,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "The main idea of this section is ____, because the heading and sentences all focus on ____."
+            "text": "The main idea of this section is ____, because the heading and sentences all focus on ____.",
+            "studyKey": "main-idea"
           },
           {
-            "text": "Two key details that hold up this main idea are ____ and ____."
+            "text": "Two key details that hold up this main idea are ____ and ____.",
+            "studyKey": "key-details"
           },
           {
-            "text": "The caption under the photo taught me that ____."
+            "text": "The caption under the photo taught me that ____.",
+            "studyKey": "photo-caption"
           },
           {
-            "text": "Looking at the labeled diagram helped me see how ____ connects to ____."
+            "text": "Looking at the labeled diagram helped me see how ____ connects to ____.",
+            "studyKey": "labeled-diagram"
           },
           {
-            "text": "To find the meaning of the bold word ____, I checked the ____ in the back of the book."
+            "text": "To find the meaning of the bold word ____, I checked the ____ in the back of the book.",
+            "studyKey": "glossary-meaning"
           },
           {
-            "text": "I know \"____\" is a fact because you can check it, while \"____\" is an opinion because it shares a feeling."
+            "text": "I know \"____\" is a fact because you can check it, while \"____\" is an opinion because it shares a feeling.",
+            "studyKey": "fact-opinion"
           }
         ],
         "rubric": "| Criteria | 1 — Surface Guess | 3 — Growing Detective | 5 — Skilled Nonfiction Reader |\n|---|---|---|---|\n| Main Idea & Details | Picks one tiny detail as the main idea | Names topic broadly with 1 detail | States clear umbrella main idea supported by 2+ exact key details |\n| Text Features | Skips captions, diagrams, and headings | Uses 1–2 features when prompted | Uses headings, captions, diagrams, glossary, and index purposefully |\n| Fact vs. Opinion | Mixes feelings and provable facts | Sorts simple examples accurately | Distinguishes facts from opinions and explains how to verify facts |"

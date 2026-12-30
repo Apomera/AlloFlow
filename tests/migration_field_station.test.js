@@ -21,8 +21,8 @@ beforeEach(() => {
 
 describe('Migration field station model feedback', () => {
   it.each([
-    ['canada_goose', 'species_canada_goose_formation', 'Formación en V', 'Vuelo en V', '~22% less drag'],
-    ['ruby_hummingbird', 'species_ruby_hummingbird_formation', 'En solitario', 'Vuelo solitario', 'No drafting credit']
+    ['canada_goose', 'species_canada_goose_formation', 'Formación en V', 'Vuelo en V', 'About 22% less energy in this model'],
+    ['ruby_hummingbird', 'species_ruby_hummingbird_formation', 'En solitario', 'Vuelo solitario', 'None']
   ])('preserves the natural flight pattern for %s when species descriptions are translated', (species, key, translatedDescription, resolvedLabel, credit) => {
     const translations = {
       ['stem.migration.' + key]: translatedDescription,
@@ -38,13 +38,13 @@ describe('Migration field station model feedback', () => {
       .toContain(translatedDescription);
     expect(host.querySelector('.migration-flight-badge small').textContent).toContain(resolvedLabel);
     expect(host.querySelector('.migration-flight-stage').getAttribute('aria-label')).toContain(resolvedLabel);
-    expect(metric(host, 'Pattern benefit')).toBe(credit);
+    expect(metric(host, 'Help from the bird ahead')).toBe(credit);
   });
 
   it.each(['natural', 'v', 'loose', 'swarm', 'solo'])('gives Monarchs no drafting credit with the %s flight pattern', (flightFormation) => {
     const host = flight({ flightSpecies: 'monarch', flightFormation });
     expect(host.querySelector('[data-monarch-simulation="active"]')).toBeTruthy();
-    expect(metric(host, 'Pattern benefit')).toBe('No drafting credit');
+    expect(metric(host, 'Help from the bird ahead')).toBe('None');
     expect(host.querySelector('.migration-monarch-note').textContent).toContain('multiple generations');
   });
 

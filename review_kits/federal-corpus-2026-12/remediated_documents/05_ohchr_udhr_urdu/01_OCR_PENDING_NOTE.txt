@@ -1,0 +1,5 @@
+OCR / VISION REVIEW PENDING — Urdu (ur, RTL)
+Source PDF: 00_ORIGINAL_SOURCE.pdf (7 pages, 296,273 bytes, 7 scanned page images).
+Reason: Pure image-only scan (0 selectable text characters).
+Required next step: Run Urdu Nastaliq OCR + qualified native-language reviewer verification (RTL bidi ordering) before generating accessible HTML or tagged PDF.
+No text has been fabricated.

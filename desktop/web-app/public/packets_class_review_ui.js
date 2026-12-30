@@ -194,7 +194,7 @@
         (row.followUp || row.trial) ? morePractice(row) : 'Only the latest matching lesson on a day counts.';
       add(box,'p',text,'small');
       if (row.basis.repeated || row.decision === 'more') {
-        const noun = (row.profile.focus === 'math_ccc' || row.profile.focus === 'math_rehearsal') ? 'facts' : 'words';
+        const noun = (kit.isMathFocus ? kit.isMathFocus(row.profile.focus) : (row.profile.focus === 'math_ccc' || row.profile.focus === 'math_rehearsal')) ? 'facts' : 'words';
         const next = button(box,'Try different ' + noun,() => differentList(row));
         next.className = 'bare';
         next.setAttribute('aria-label',next.textContent + ' for ' + row.code + ' in a new tab');
@@ -229,7 +229,7 @@
       }
       if (items.length) {
         add(box, 'p', 'Still to practice · ' + items.join(', '));
-        button(box, 'Practice ' + many(items.length, (focus === 'math_ccc' || focus === 'math_rehearsal') ? 'fact' : 'word') + ' again in a new tab',
+        button(box, 'Practice ' + many(items.length, (kit.isMathFocus ? kit.isMathFocus(focus) : (focus === 'math_ccc' || focus === 'math_rehearsal')) ? 'fact' : 'word') + ' again in a new tab',
           () => focus === 'vocab_meaning' ? preparePersonal([{code:row.code,focus,items,choices}]) :
             followup({code:row.code,focus}, items)).className = 'bare';
         if (w.AlloPacketClassPlanning && typeof w.AlloPacketClassPlanning.literacyDiLinks === 'function' && typeof w.AlloPacketClassPlanning.appendDiLinks === 'function') {
@@ -333,7 +333,7 @@
       if (count && !row.followUp && !row.trial)
         add(card, 'p', right + ' of ' + count + ' correct on the first try over ' + many(n, 'day') + '.');
       if (row.basis.repeated && !row.trial) {
-        const noun = (p.focus === 'math_ccc' || p.focus === 'math_rehearsal') ? 'fact' : 'word';
+        const noun = (kit.isMathFocus ? kit.isMathFocus(p.focus) : (p.focus === 'math_ccc' || p.focus === 'math_rehearsal')) ? 'fact' : 'word';
         const repeated = row.basis.repeated === 1 ? noun : many(row.basis.repeated,noun);
         add(card,'p','The same ' + repeated + ' appeared on ' + (n === 2 ? 'both days.' : 'all three days.'),'small list-repeat');
       }

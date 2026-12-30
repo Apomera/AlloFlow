@@ -16,18 +16,23 @@ function pdfCount(value, key) {
 }
 // veraPDF ends a job early on a timeout or a cancel (for example a failure limit). Its counts then
 // cover only part of the PDF: say so, with the count, and never let it read as a pass.
-function partialPdfEvidence(validation) {
+function partialPdfEvidence(validation, expectedProfile) {
   const details = validation.details || {};
   const n = key => (Number.isSafeInteger(details[key]) && details[key] >= 0 ? details[key] : null);
   const passed = n('passedChecks'), failed = n('failedChecks');
   const status = String(validation.jobEndStatus).slice(0, 40);
   const counted = passed !== null && failed !== null;
   const fmt = v => v.toLocaleString('en-US');
+  const profileLabel = expectedProfile === 'ua2'
+    ? 'PDF/UA-2'
+    : (expectedProfile === 'ua1'
+      ? 'PDF/UA-1'
+      : ((VERAPDF_FLAVOUR_META && VERAPDF_FLAVOUR_META[expectedProfile] && VERAPDF_FLAVOUR_META[expectedProfile].standard) || String(expectedProfile)));
   const error = new Error('veraPDF stopped before it finished checking this PDF (job end status: ' + status + '). '
     + (counted
       ? 'The PDF was only partly checked: ' + fmt(passed + failed) + ' checks ran (' + fmt(passed) + ' passed, ' + fmt(failed) + ' failed) before veraPDF stopped'
       : 'The PDF was only partly checked, and veraPDF did not report how many checks ran')
-    + ', so no PDF/UA-1 result is given for it.');
+    + ', so no ' + profileLabel + ' result is given for it.');
   error.code = 'ALLOFLOW_VERAPDF_PARTIAL';
   error.jobEndStatus = status;
   error.checkedChecks = counted ? passed + failed : null;
@@ -52,34 +57,300 @@ const PDF_UA_PROFILES = Object.freeze({
     profileNames: Object.freeze(['PDF/UA-2 + Tagged PDF validation profile', 'PDF/UA-2 validation profile']),
   }),
 });
+const WTPDF_PROFILES = Object.freeze({
+  wt1a: Object.freeze({
+    standard: 'WTPDF 1.0 Accessibility (wt1a)',
+    profileNames: Object.freeze(['WTPDF 1.0 Accessibility validation profile']),
+  }),
+  wt1r: Object.freeze({
+    standard: 'WTPDF 1.0 Reuse (wt1r)',
+    profileNames: Object.freeze(['WTPDF 1.0 Reuse validation profile']),
+  }),
+});
+const VERAPDF_VALIDATION_FLAVOURS = Object.freeze(['ua1', 'ua2', 'wt1a', 'wt1r']);
+const VERAPDF_FLAVOUR_META = Object.freeze({
+  ...PDF_UA_PROFILES,
+  ...WTPDF_PROFILES,
+});
 function resolveExpectedPdfUaProfile(options) {
   const raw = options && options.profile;
   if (raw === undefined || raw === 'ua1') return 'ua1';
   if (raw === 'ua2') return 'ua2';
   invalidPdfEvidence('unsupported PDF/UA validation profile: ' + String(raw));
 }
-// The CLI is invoked on exactly one immutable PDF with --flavour ua1 (or ua2 when explicitly requested).
+function resolveVerapdfFlavour(options) {
+  const raw = options && options.profile;
+  if (raw === undefined || raw === 'ua1') return 'ua1';
+  if (VERAPDF_VALIDATION_FLAVOURS.includes(raw)) return raw;
+  invalidPdfEvidence('unsupported veraPDF validation flavour: ' + String(raw));
+}
+// The CLI is invoked on exactly one immutable PDF with --flavour ua1 (or ua2/wt1a/wt1r when explicitly requested).
 // Missing counts, extra jobs, wrong profile, and unsuccessful exits cannot constitute passing evidence.
 // veraPDF 1.30.2 exits 1 for a completed noncompliant report; retain that failure.
-function parsePdfUaCliReport(parsed, exitCode, options) {
-  const expectedProfile = resolveExpectedPdfUaProfile(options);
-  const allowedProfileNames = PDF_UA_PROFILES[expectedProfile].profileNames;
+function parseVerapdfCliReport(parsed, exitCode, options) {
+  const expectedFlavour = resolveVerapdfFlavour(options);
+  const flavourMeta = VERAPDF_FLAVOUR_META[expectedFlavour];
+  const allowedProfileNames = flavourMeta.profileNames;
   const report = parsed && parsed.report;
   const jobs = report && report.jobs;
   const validations = Array.isArray(jobs) && jobs.length === 1 && jobs[0] && jobs[0].validationResult;
   const validation = Array.isArray(validations) && validations.length === 1 && validations[0];
-  if (validation && typeof validation === 'object' && validation.jobEndStatus !== undefined && validation.jobEndStatus !== 'normal') partialPdfEvidence(validation);
+  if (validation && typeof validation === 'object' && validation.jobEndStatus !== undefined && validation.jobEndStatus !== 'normal') partialPdfEvidence(validation, expectedFlavour);
   if (!validation || typeof validation.compliant !== 'boolean' || !validation.details)
     invalidPdfEvidence('the report does not hold exactly one validation result with a compliance flag and details');
   if (exitCode !== 0 && !(exitCode === 1 && validation.compliant === false))
     invalidPdfEvidence('veraPDF exited with code ' + exitCode + ', which does not match its report');
   if (validation.profileName !== undefined && !allowedProfileNames.includes(validation.profileName))
-    invalidPdfEvidence('the report used a profile other than ' + (expectedProfile === 'ua2' ? 'PDF/UA-2' : 'PDF/UA-1'));
+    invalidPdfEvidence('the report used a profile other than ' + flavourMeta.standard);
   const counts = pdfCounts(validation.details, validation.compliant);
   const summaries = validation.details.ruleSummaries;
   if (summaries !== undefined && !Array.isArray(summaries)) invalidPdfEvidence('the rule summaries are malformed');
   if (validation.compliant && (summaries || []).some(rule => rule && rule.ruleStatus === 'FAILED')) invalidPdfEvidence('a passing report lists a failed rule');
-  return { report, validation, counts, profile: expectedProfile };
+  return { report, validation, counts, profile: expectedFlavour, standard: flavourMeta.standard };
+}
+// Strict PDF/UA-only wrapper (ua1 | ua2) so remediation honesty gates never accept WTPDF Reuse (wt1r) as PDF/UA.
+function parsePdfUaCliReport(parsed, exitCode, options) {
+  const expectedProfile = resolveExpectedPdfUaProfile(options);
+  return parseVerapdfCliReport(parsed, exitCode, { profile: expectedProfile });
+}
+function _normPathKey(p) {
+  const s = String(p || '').trim().replace(/\\/g, '/').replace(/\/+/g, '/');
+  return process.platform === 'win32' ? s.toLowerCase() : s;
+}
+function _parseStrictNonNegInt(raw) {
+  if (typeof raw !== 'string' || !/^\d+$/.test(raw.trim())) return NaN;
+  const n = Number(raw.trim());
+  return Number.isSafeInteger(n) && n >= 0 ? n : NaN;
+}
+function _baseNameAnySep(p) {
+  const s = String(p || '').trim();
+  const idx = Math.max(s.lastIndexOf('/'), s.lastIndexOf('\\'));
+  return idx >= 0 ? s.slice(idx + 1) : s;
+}
+function _unescapeXmlBasic(text) {
+  return String(text || '').replace(/&(#x[0-9a-fA-F]{1,6}|#[0-9]{1,7}|lt|gt|quot|apos|amp);/g, (whole, ent) => {
+    if (ent === 'lt') return '<';
+    if (ent === 'gt') return '>';
+    if (ent === 'quot') return '"';
+    if (ent === 'apos') return "'";
+    if (ent === 'amp') return '&';
+    if (ent[0] === '#') {
+      const cp = (ent[1] === 'x' || ent[1] === 'X') ? parseInt(ent.slice(2), 16) : parseInt(ent.slice(1), 10);
+      if (Number.isInteger(cp) && cp >= 0 && cp <= 0x10ffff) {
+        try { return String.fromCodePoint(cp); } catch (_) { return whole; }
+      }
+    }
+    return whole;
+  });
+}
+function _extractFailedRuleSummaries(details) {
+  const safeText = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
+  const count = (value) => (Number.isSafeInteger(value) && value >= 0 ? value : 0);
+  const summaries = details && details.ruleSummaries;
+  if (summaries !== undefined && !Array.isArray(summaries)) invalidPdfEvidence('the rule summaries are malformed');
+  return (Array.isArray(summaries) ? summaries : [])
+    .filter((item) => item && item.ruleStatus === 'FAILED')
+    .slice(0, 25)
+    .map((item) => ({
+      specification: safeText(item.specification, 64),
+      clause: safeText(item.clause, 32),
+      testNumber: count(item.testNumber),
+      description: safeText(item.description, 400),
+      failedChecks: count(item.failedChecks),
+    }));
+}
+// Multi-file JSON batch parser for `verapdf-cli.jar --format json --flavour <flavour> <file1> <file2> ...`.
+// Preserves the exact fail-closed honesty contract per PDF while eliminating N-1 JVM cold starts.
+function parseVerapdfCliBatchReport(parsed, exitCode, expectedItems, options) {
+  const expectedFlavour = resolveVerapdfFlavour(options);
+  const flavourMeta = VERAPDF_FLAVOUR_META[expectedFlavour];
+  const allowedProfileNames = flavourMeta.profileNames;
+  const report = parsed && parsed.report;
+  const jobs = report && report.jobs;
+  if (!Array.isArray(jobs) || jobs.length === 0) {
+    invalidPdfEvidence('the batch report does not contain a non-empty jobs array');
+  }
+  const hasExpected = Array.isArray(expectedItems) && expectedItems.length > 0;
+  if (hasExpected && jobs.length !== expectedItems.length) {
+    invalidPdfEvidence('expected ' + expectedItems.length + ' job(s) in batch report, got ' + jobs.length);
+  }
+  const releases = report && report.buildInformation && Array.isArray(report.buildInformation.releaseDetails)
+    ? report.buildInformation.releaseDetails : [];
+  const core = releases.find((item) => item && item.id === 'core');
+  const validatorVersion = core && typeof core.version === 'string' ? core.version : null;
+
+  const parsedJobs = jobs.map((job, idx) => {
+    const validations = job && job.validationResult;
+    const validation = Array.isArray(validations) && validations.length === 1 && validations[0];
+    if (validation && typeof validation === 'object' && validation.jobEndStatus !== undefined && validation.jobEndStatus !== 'normal') {
+      partialPdfEvidence(validation, expectedFlavour);
+    }
+    if (!validation || typeof validation.compliant !== 'boolean' || !validation.details) {
+      invalidPdfEvidence('batch job ' + (idx + 1) + ' does not hold a single validation result with compliance flag and details');
+    }
+    if (validation.profileName !== undefined && !allowedProfileNames.includes(validation.profileName)) {
+      invalidPdfEvidence('batch job ' + (idx + 1) + ' used a profile other than ' + flavourMeta.standard);
+    }
+    const counts = pdfCounts(validation.details, validation.compliant);
+    const failedRuleSummaries = _extractFailedRuleSummaries(validation.details);
+    if (validation.compliant && failedRuleSummaries.length > 0) {
+      invalidPdfEvidence('batch job ' + (idx + 1) + ' reports compliant=true alongside a failed rule');
+    }
+    const rawName = (job && job.itemDetails && typeof job.itemDetails.name === 'string') ? job.itemDetails.name : '';
+    const itemSize = (job && job.itemDetails && Number.isSafeInteger(job.itemDetails.size)) ? job.itemDetails.size : null;
+    return {
+      itemName: rawName,
+      itemBaseName: _baseNameAnySep(rawName),
+      itemSize,
+      status: validation.compliant ? 'compliant' : 'noncompliant',
+      compliant: validation.compliant,
+      validator: 'veraPDF',
+      profile: expectedFlavour,
+      standard: flavourMeta.standard,
+      validatorVersion,
+      ...counts,
+      failedRuleSummaries,
+      validation,
+    };
+  });
+
+  const anyNoncompliant = parsedJobs.some((item) => !item.compliant);
+  if (exitCode !== 0 && !(exitCode === 1 && anyNoncompliant)) {
+    invalidPdfEvidence('veraPDF batch exited with code ' + exitCode + ', which does not match its job results');
+  }
+
+  let ordered = parsedJobs;
+  if (hasExpected) {
+    const expPaths = expectedItems.map((exp) => (typeof exp === 'string' ? exp : (exp && (exp.immutablePath || exp.filePath || exp.name)) || ''));
+    const byFullPath = new Map();
+    let fullPathsUnique = true;
+    for (const item of parsedJobs) {
+      const fk = _normPathKey(item.itemName);
+      if (!fk || byFullPath.has(fk)) {
+        fullPathsUnique = false;
+        break;
+      }
+      byFullPath.set(fk, item);
+    }
+    if (fullPathsUnique && expPaths.every((p) => byFullPath.has(_normPathKey(p)))) {
+      ordered = expPaths.map((p) => byFullPath.get(_normPathKey(p)));
+    } else {
+      const byBase = new Map();
+      for (const item of parsedJobs) {
+        if (!item.itemBaseName || byBase.has(item.itemBaseName)) {
+          // Fall back to strict positional mapping only if itemDetails.name is absent on every job.
+          if (parsedJobs.every((j) => !j.itemBaseName)) break;
+          invalidPdfEvidence('batch report contains missing or duplicate itemDetails.name entries');
+        }
+        byBase.set(item.itemBaseName, item);
+      }
+      if (byBase.size === expectedItems.length) {
+        ordered = expectedItems.map((exp, idx) => {
+          const expectedName = typeof exp === 'string' ? _baseNameAnySep(exp) : _baseNameAnySep(exp && (exp.immutablePath || exp.name || exp.filePath));
+          const hit = byBase.get(expectedName);
+          if (!hit) invalidPdfEvidence('batch report is missing expected job #' + (idx + 1) + ' (' + expectedName + ')');
+          return hit;
+        });
+      }
+    }
+  }
+
+  return {
+    report,
+    profile: expectedFlavour,
+    standard: flavourMeta.standard,
+    validatorVersion,
+    results: ordered,
+  };
+}
+// Zero-dependency parser for `verapdf --flavour <flavour> --format mrr <file1> <file2> ...` XML batch reports.
+// Used by standalone batch runners (e.g. Wave 73 verapdf.bat multi-file invocations) to avoid per-PDF JVM cold starts.
+function parseVerapdfMrrBatchXml(xmlText, options) {
+  const expectedFlavour = resolveVerapdfFlavour(options);
+  const flavourMeta = VERAPDF_FLAVOUR_META[expectedFlavour];
+  const allowedProfileNames = flavourMeta.profileNames;
+  const raw = String(xmlText || '');
+  if (!raw.trim() || !/<jobs\b/i.test(raw)) {
+    invalidPdfEvidence('MRR XML does not contain a <jobs> element');
+  }
+  const coreVerM = /<releaseDetails\b[^>]*\bid="core"[^>]*\bversion="([^"]+)"/i.exec(raw)
+    || /<releaseDetails\b[^>]*\bversion="([^"]+)"[^>]*\bid="core"/i.exec(raw);
+  const validatorVersion = coreVerM ? _unescapeXmlBasic(coreVerM[1]).slice(0, 64) : null;
+  const attr = (tag, key) => {
+    const m = new RegExp('\\b' + key + '="([^"]*)"', 'i').exec(tag);
+    return m ? _unescapeXmlBasic(m[1]) : undefined;
+  };
+  const jobBlocks = raw.match(/<job\b[^>]*>[\s\S]*?<\/job>/gi) || [];
+  if (!jobBlocks.length) invalidPdfEvidence('MRR XML contains zero <job> entries');
+  const results = jobBlocks.map((block, idx) => {
+    const nameM = /<item\b[^>]*>[\s\S]*?<name>([\s\S]*?)<\/name>/i.exec(block);
+    const sizeM = /<item\b[^>]*>[\s\S]*?<size>(\d+)<\/size>/i.exec(block);
+    const vrOpenM = /<validationReport\b([^>]*)>/i.exec(block);
+    const detOpenM = /<details\b([^>]*)>/i.exec(block);
+    if (!vrOpenM || !detOpenM) {
+      invalidPdfEvidence('MRR job ' + (idx + 1) + ' is missing <validationReport> or <details>');
+    }
+    const vrAttrs = vrOpenM[1];
+    const detAttrs = detOpenM[1];
+    const jobEndStatus = attr(vrAttrs, 'jobEndStatus');
+    const rawCompliant = attr(vrAttrs, 'isCompliant');
+    const profileName = attr(vrAttrs, 'profileName');
+    const passedRules = _parseStrictNonNegInt(attr(detAttrs, 'passedRules'));
+    const failedRules = _parseStrictNonNegInt(attr(detAttrs, 'failedRules'));
+    const passedChecks = _parseStrictNonNegInt(attr(detAttrs, 'passedChecks'));
+    const failedChecks = _parseStrictNonNegInt(attr(detAttrs, 'failedChecks'));
+    if (jobEndStatus !== undefined && jobEndStatus !== 'normal') {
+      partialPdfEvidence({ jobEndStatus, details: { passedChecks, failedChecks } }, expectedFlavour);
+    }
+    if (rawCompliant !== 'true' && rawCompliant !== 'false') {
+      invalidPdfEvidence('MRR job ' + (idx + 1) + ' is missing boolean isCompliant');
+    }
+    const compliant = rawCompliant === 'true';
+    if (profileName !== undefined && !allowedProfileNames.includes(profileName)) {
+      invalidPdfEvidence('MRR job ' + (idx + 1) + ' used profile "' + profileName + '" instead of ' + flavourMeta.standard);
+    }
+    const counts = pdfCounts({ passedRules, failedRules, passedChecks, failedChecks }, compliant);
+    const failedRuleSummaries = [];
+    const ruleRe = /<rule\b([^>]*)>([\s\S]*?)<\/rule>/gi;
+    let rm;
+    while ((rm = ruleRe.exec(block)) !== null && failedRuleSummaries.length < 25) {
+      const rAttrs = rm[1];
+      const status = (attr(rAttrs, 'status') || '').toLowerCase();
+      if (status !== 'failed') continue;
+      const descM = /<description>([\s\S]*?)<\/description>/i.exec(rm[2]);
+      failedRuleSummaries.push({
+        specification: String(attr(rAttrs, 'specification') || '').slice(0, 64),
+        clause: String(attr(rAttrs, 'clause') || '').slice(0, 32),
+        testNumber: Number.isSafeInteger(Number(attr(rAttrs, 'testNumber'))) ? Number(attr(rAttrs, 'testNumber')) : 0,
+        description: descM ? _unescapeXmlBasic(descM[1]).replace(/\s+/g, ' ').trim().slice(0, 400) : '',
+        failedChecks: Number.isSafeInteger(Number(attr(rAttrs, 'failedChecks'))) ? Number(attr(rAttrs, 'failedChecks')) : 0,
+      });
+    }
+    if (compliant && failedRuleSummaries.length > 0) {
+      invalidPdfEvidence('MRR job ' + (idx + 1) + ' reports isCompliant="true" alongside a failed <rule>');
+    }
+    const itemName = nameM ? _unescapeXmlBasic(nameM[1]).trim() : '';
+    const itemSize = sizeM ? Number(sizeM[1]) : null;
+    return {
+      itemName,
+      itemBaseName: _baseNameAnySep(itemName),
+      itemSize,
+      status: compliant ? 'compliant' : 'noncompliant',
+      compliant,
+      validator: 'veraPDF',
+      profile: expectedFlavour,
+      standard: flavourMeta.standard,
+      validatorVersion,
+      ...counts,
+      failedRuleSummaries,
+    };
+  });
+  return {
+    profile: expectedFlavour,
+    standard: flavourMeta.standard,
+    validatorVersion,
+    results,
+  };
 }
 // Shared by the remote producer and public sanitizer. Every executed result is
 // bound to emitted bytes and the expected profile (default ua1); unavailable/not-run outcomes remain explicit.
@@ -128,8 +399,10 @@ function pdfUaEvidence(raw, options) {
   const counts=['failedChecks','failedRuleCount'];
   const badPassed=raw.passedChecks!==undefined&&(!Number.isSafeInteger(raw.passedChecks)||raw.passedChecks<0||(Number.isSafeInteger(raw.failedChecks)&&raw.passedChecks+raw.failedChecks<=0));
   const rawFailedRules=Array.isArray(raw.failedRules)?raw.failedRules.slice(0,100):[];
-  if(!bound||typeof raw.compliant!=='boolean'||counts.some(k=>!Number.isSafeInteger(raw[k])||raw[k]<0)||badPassed)
-    return {...base,status:'unavailable',reason:bound?'Incomplete validator result.':'Validator evidence does not match the emitted PDF bytes and profile.'};
+  const contradictoryFailCounts=Number.isSafeInteger(raw.failedChecks)&&Number.isSafeInteger(raw.failedRuleCount)
+    &&((raw.failedChecks===0)!==(raw.failedRuleCount===0));
+  if(!bound||typeof raw.compliant!=='boolean'||counts.some(k=>!Number.isSafeInteger(raw[k])||raw[k]<0)||badPassed||contradictoryFailCounts)
+    return {...base,status:'unavailable',reason:bound?'Incomplete or contradictory validator result.':'Validator evidence does not match the emitted PDF bytes and profile.'};
   const passed=raw.compliant===true&&raw.failedChecks===0&&raw.failedRuleCount===0&&rawFailedRules.length===0;
   const safeVersion=typeof raw.validatorVersion==='string'?raw.validatorVersion.slice(0,64):null;
   const safeValidatedAt=typeof raw.validatedAt==='string'&&Number.isFinite(Date.parse(raw.validatedAt))?raw.validatedAt.slice(0,64):null;
@@ -171,6 +444,7 @@ function applyPdfDeliveryEvidence(summary,evidence) {
 // Plain-language meaning + next step for every withhold/review code, so staff never have to
 // decode `taggedPdfError` or `taggedPdfDelivery.code` themselves. Wording only: never changes a verdict.
 const WITHHOLD_EXPLANATIONS={
+  reading_layout_requires_review:['The reading copy may have lost word spacing, table structure or row labels.','Compare with the original, repair the reading copy and check the dependent formats again.'],
   page_range_tagged_pdf_unsupported:['This run made an accessible version of some pages only. A tagged PDF has to cover the whole document, so none was made.','Share the accessible HTML for these pages, or run the whole document to get a tagged PDF.'],
   active_content_scan_unavailable:['The original PDF has parts AlloFlow cannot safely inspect (for example an XFA fillable form, embedded files or an unusually deep structure), so no tagged PDF was made.','Share the accessible HTML, or have a person rebuild the PDF from it in Word or Acrobat.'],
   active_content_requires_review:['The original PDF contains scripts, launch actions or embedded files, so no tagged PDF was made. In a fillable form these are often just date or phone-number formatting.','Share the accessible HTML. If a fillable PDF is needed, ask whoever made the form for a version without scripts, or have someone review them first.'],
@@ -179,6 +453,7 @@ const WITHHOLD_EXPLANATIONS={
   // (2026-12-10) An inserted "not", two swapped times and an invented sentence came back "ready": the coverage check only sees LOST words.
   wording_requires_review:['Some of the accessible version is worded differently from the printed page, so a screen reader could say something the page does not. The tagged PDF was held back.','Compare each pair listed below with the original page. A changed meaning, name, number or time, or a sentence that was never printed, must be fixed in the accessible version, not released. If every difference is harmless, share once a person confirms every passage is right.'],
   // (2026-11-02) "then run again" looped: the held findings are deterministic, so a re-run holds the PDF again (trust run).
+  image_descriptions_require_review:['An image description or visible caption still contains draft review instructions.','Check the image against the original. Correct the description and caption, then rebuild affected formats and languages.'],
   distribution_review_required:['The accessible HTML still has findings a person must check, so the tagged PDF was held back.','Check the findings listed in this report. If they are fine as they are, share the accessible HTML; running again gives the same result.'],
   distribution_verdict_unavailable:['AlloFlow could not reach a final verdict for this document, so the tagged PDF was held back.','Run the document again. If it repeats, keep this report for support.'],
   // (2026-11-08) pdf_finalize_edited_html refuses these two before building anything; the tool also says so in plain words.
@@ -222,9 +497,35 @@ function normalizeDecisionGuides(value){
 // Picture and AI chart descriptions (<figcaption>, <details>) put colours into words, which is the fix, so they are
 // skipped. Corpus (~60 delivered outputs): only the newsletter's calendar text and key match. Returns [{match, quote}].
 function colourMeaningCues(html,limit){
-  const text=String(html||'').slice(0,2*1024*1024).replace(/<(script|style|head|template|noscript|details|figcaption)\b[\s\S]*?<\/\1\s*>/gi,' ')
+  const stripAlloChrome=(src)=>{
+    const openRe=/<(div|nav|section|aside)\b[^>]*\b(?:data-allo-(?:review-chrome|low-vision-bar|udl-bar|udl-mask|karaoke|hotspot-overlay|lang-switcher|bilingual-review|bi-en-pane)|id\s*=\s*(?:"allo-(?:reader-bar|reader-ruler|lv-bar|udl-mask)"|'allo-(?:reader-bar|reader-ruler|lv-bar|udl-mask)'))\b[^>]*>/gi;
+    let out='',pos=0,m;
+    while((m=openRe.exec(src))!==null){
+      if(m.index<pos)continue;
+      const tag=m[1].toLowerCase();
+      out+=src.slice(pos,m.index)+' ';
+      const tagRe=new RegExp('<(/?)'+tag+'\\b[^>]*>','gi');
+      tagRe.lastIndex=openRe.lastIndex;
+      let depth=1,t;
+      while((t=tagRe.exec(src))!==null){
+        if(t[1]==='/'){depth--;if(depth===0){pos=tagRe.lastIndex;break;}}
+        else if(!/\/\s*>$/.test(t[0]))depth++;
+      }
+      if(depth>0){pos=src.length;break;}
+      openRe.lastIndex=pos;
+    }
+    return out+src.slice(pos);
+  };
+  const text=stripAlloChrome(String(html||'').slice(0,2*1024*1024)
+    .replace(/<!--[\s\S]*?-->/g,' ')
+    .replace(/<(script|style|head|template|noscript|details|figcaption)\b[\s\S]*?<\/\1\s*>/gi,' '))
     .replace(/<br\s*\/?>/gi,' ').replace(/<\/(p|li|dt|dd|td|th|h[1-6]|div|caption|summary)>/gi,' \n ').replace(/<[^>]+>/g,' ')
-    .replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/[ \t]+/g,' ');
+    .replace(/&nbsp;|&#160;|&#x0*a0;/gi,' ')
+    .replace(/&ndash;|&#8211;|&#x0*2013;/gi,'\u2013')
+    .replace(/&mdash;|&#8212;|&#x0*2014;/gi,'\u2014')
+    .replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"')
+    .replace(/&apos;|&#39;|&#x0*27;/gi,"'")
+    .replace(/&amp;/gi,'&').replace(/[ \t]+/g,' ');
   const C='(?:red|green|blue|yellow|orange|purple|pink|gr[ae]y|brown|black|white|gold|teal|maroon|navy|tan)';
   const NOUN='(?:items?|text|words?|dates?|days?|boxes?|cells?|rows?|columns?|squares?|circles?|dots?|lines?|areas?|sections?|entries|entry|highlights?|font|ink|print|type|marks?|tabs?|bars?|labels?|stars?|checks?|ticks?|names?|numbers?|questions?|answers?|events?|periods?|blocks?)';
   const pats=[new RegExp('\\b(?:in|marked(?: in)?|shown in|highlighted(?: in)?|printed in|written in|shaded(?: in)?|colou?red(?: in)?|circled in|underlined in|appears? in|are in|is in)\\s+(?:bold\\s+|light\\s+|dark\\s+)?'+C+'\\b','gi'),
@@ -279,15 +580,23 @@ function explainDelivery(summary){
   const wordList=missingWords.length?(allMissing>missingWords.length?allMissing+' different words not found in the accessible version; the first '+missingWords.length+': ':'Words not found in the accessible version: ')+missingWords.map(w=>'"'+(w.word.length>60?w.word.slice(0,60)+'…':w.word)+'"'+(w.count>1?' (x'+w.count+')':'')).join(', '):'';
   const missingNums=(s.contentCoverage&&Array.isArray(s.contentCoverage.missingNumbers))?s.contentCoverage.missingNumbers.map(n=>String(n||'').trim()).filter(Boolean).slice(0,20):[];
   const numList=missingNums.length?'Numeric values not matched in the accessible version: '+missingNums.map(n=>'"'+n.slice(0,40)+'"').join(', '):'';
-  const coverageDetail=[wordList,numList].filter(Boolean).join(' | ');
+  const relationNotes=(Array.isArray(s.fidelityNotes)?s.fidelityNotes:[]).filter(n=>['linkDestination','tableAssociation','sourceCheckIncomplete','wordSpacing','tableLayout','imageRowLabels'].includes(n?.kind));
+  const relationDetail=relationNotes.map(n=>String(n.msg||'').slice(0,400)).join(' ');
+  const coverageDetail=[relationDetail,wordList,numList].filter(Boolean).join(' | ');
   const corrNote=(Array.isArray(s.fidelityNotes)?s.fidelityNotes:[]).find(n=>n&&n.kind==='ocrVisionAlignment'&&n.caution!==true);
   const corrItems=corrNote&&Array.isArray(corrNote.corrections)?corrNote.corrections.slice().sort((a,b)=>(b.number===true)-(a.number===true)):[];
   const corrList=corrItems.length?'Corrections made, numbers first: '+corrItems.slice(0,25).map(c=>'"'+c.from+'" to "'+c.to+'" (page '+c.page+(c.number?', number':'')+')').join('; ')+(corrItems.length>25?'; and '+(corrItems.length-25)+' more in coverageRelease.correctionsToConfirm':''):'';
   const wordingText=wordingDifferenceText(s);
+  if(s.imageReview && s.taggedPdfError!=='image_descriptions_require_review')add('image_descriptions_require_review',s.imageReview.message);
+  if(s.layoutReview && s.taggedPdfError!=='reading_layout_requires_review')add('reading_layout_requires_review',s.layoutReview.message);
   if(s.taggedPdfError){add(s.taggedPdfError,s.taggedPdfError==='content_coverage_requires_review'&&coverageDetail?coverageDetail:s.taggedPdfError==='scan_corrections_require_review'&&corrList?corrList:s.taggedPdfError==='wording_requires_review'&&wordingText?wordingText:undefined);
     // (2026-11-05) The confirmation has somewhere to go: release the waiting file, or say plainly why it cannot be released.
     const cr=isPersonReleasableHold(s.taggedPdfError)&&s.coverageRelease&&typeof s.coverageRelease==='object'?s.coverageRelease:null,last=items[items.length-1];
-    if(cr&&last){const heldName=String((s.files&&s.files.heldTaggedPdf)||'').split(/[\\/]/).pop();
+    if(last&&s.taggedPdfError==='content_coverage_requires_review'&&(s.contentCoverage?.relationshipReviewRequired||relationNotes.length)){
+      last.meaning='A link destination or table entry needs comparison with the original before the tagged PDF can be shared.';
+      last.nextStep='Compare the flagged items with the original, correct the reading copy and verify it again.'+
+        (wordList||numList?' Check the listed words and numbers as well.':'');
+    } else if(cr&&last){const heldName=String((s.files&&s.files.heldTaggedPdf)||'').split(/[\\/]/).pop();
       last.nextStep=cr.eligible
         ?last.nextStep.replace(/share once a person confirms (nothing is lost|every passage is right)\./,(m,what)=>'the tagged PDF is already made and waiting as '+heldName+'. Once a person confirms '+what+(what==='nothing is lost'&&wordingText?' and every reworded passage above is right':'')+', release that file with pdf_release_held_tagged_pdf (code '+cr.fingerprint+'). The report then records who confirmed it.')
         :last.nextStep+' '+String(cr.message||'');
@@ -372,6 +681,7 @@ function explainDelivery(summary){
   // changed..." and "Source content coverage requires review" for the same missing chart axis labels.
   const covRe=[/^content fidelity needs a human check/i,/^numbers may have changed between source and output/i,/^Source content coverage requires review$/i];
   const isCov=x=>covRe.some(r=>r.test(x));
+  if(relationNotes.length&&!wordList&&!numList)needs=needs.filter(x=>!isCov(x));
   if(needs.filter(isCov).length>=2){const at=needs.findIndex(isCov);needs=needs.filter(x=>!isCov(x));
     // (2026-10-28, SP 800-63 slice) "listed below" only when the coverage item below carries the list; another
     // withhold reason (a page range) has none, so the words go here.
@@ -472,7 +782,12 @@ function coverageReleaseFingerprint(cov,corrections,wording){
 function coverageReleaseStatus(s){
   const no=(code,message)=>({eligible:false,code,message});
   const c=s&&s.contentCoverage;
+  if(s?.imageReview)return no('image_descriptions_require_review','Correct the draft image text and regenerate affected versions before release.');
+  if(s?.layoutReview||(Array.isArray(s?.fidelityNotes)&&s.fidelityNotes.some(n=>!n?.caution&&['wordSpacing','tableLayout','imageRowLabels'].includes(n?.kind))))
+    return no('reading_layout_requires_review','Check word spacing, table structure and image labels against the original before release.');
   if(!s||!isPersonReleasableHold(s.taggedPdfError)||!c)return no('not-held','This run has no tagged PDF held for a person to check.');
+  if(c.relationshipReviewRequired===true||(Array.isArray(s.fidelityNotes)&&s.fidelityNotes.some(n=>['linkDestination','tableAssociation','sourceCheckIncomplete'].includes(n?.kind))))
+    return no('source-relationships-require-fix','Check the link destinations and table entries against the original, correct the reading copy and verify it again. Confirming a list of words cannot verify these associations.');
   const coverageOpen=s.taggedPdfError==='content_coverage_requires_review',corr=correctionNote(s),wording=wordingOf(s);
   const wordingOpen=s.taggedPdfError==='wording_requires_review';
   if(wordingOpen?!wording.count:!coverageOpen&&!corr)return no('not-held','This run has no tagged PDF held for a person to check.');
@@ -501,7 +816,7 @@ function coverageReleaseStatus(s){
 }
 // The released report: the hold line leaves the verdict, a caution stays, and the words and the person's name stay on the record.
 function applyCoverageRelease(report,o){
-  const s=JSON.parse(JSON.stringify(report)),held=s.heldTaggedPdf,c=s.contentCoverage;
+  const s=JSON.parse(JSON.stringify(report), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }),held=s.heldTaggedPdf,c=s.contentCoverage;
   const words=(c.missingWords||[]).map(w=>'"'+w.word+'"'+(w.count>1?' (x'+w.count+')':'')).join(', ');
   const corr=correctionNote(s),fixes=corr&&Array.isArray(corr.corrections)?corr.corrections.filter(k=>k&&typeof k.from==='string'&&typeof k.to==='string'):[];
   const said=wordingOf(s).items,n=c.missingTokens,fingerprint=coverageReleaseFingerprint(c,fixes,said);
@@ -648,14 +963,15 @@ function compactVerificationEvidence(source) {
     // the evidence shape is unchanged otherwise. Accepts the pipeline's object or this compact form.
     const lay = axe.layoutChecks !== undefined ? axe.layoutChecks : axe.wcag22LayoutChecks;
     if (lay && typeof lay === 'object' && !Array.isArray(lay)) {
-      const ran = lay.skipped === false || lay.status === 'passed' || lay.status === 'failed';
       const flag = (p) => (p && p.passed === true ? true : p && p.passed === false ? false : null);
+      const probes = [flag(lay.reflow320), flag(lay.textSpacing), flag(lay.targetSize)];
+      const hasProbeResult = probes.some((v) => v !== null);
+      const ran = lay.skipped === false || lay.status === 'passed' || lay.status === 'failed' || (lay.skipped !== true && lay.status !== 'not-run' && hasProbeResult);
       const px = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
       const samples = (p, extra) => list(p && p.samples, 5).map((sm) => Object.assign({ tag: str(sm.tag, 20), label: prose(sm.label, 60) }, extra(sm)));
       if (!ran) {
         out.axe.layoutChecks = { status: 'not-run', reason: str(lay.reason != null ? lay.reason : 'skipped', 40) };
       } else {
-        const probes = [flag(lay.reflow320), flag(lay.textSpacing), flag(lay.targetSize)];
         out.axe.layoutChecks = {
           status: probes.includes(false) ? 'failed' : probes.includes(null) ? 'not-run' : 'passed',
           reflow320: { criterion: '1.4.10', passed: probes[0], overflowPx: px(lay.reflow320 && lay.reflow320.overflowPx) },
@@ -813,7 +1129,6 @@ function formatVisualQaPageRanges(pageNumbers) {
 function normalizeAiVisualQa(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   if (!Number.isSafeInteger(raw.pagesInspected) || raw.pagesInspected < 1) return null;
-  const pagesInspected = raw.pagesInspected;
   const cleanStr = (v, maxLen) => (typeof v === 'string'
     ? v.replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLen)
     : '');
@@ -825,15 +1140,18 @@ function normalizeAiVisualQa(raw) {
   const rawPageNums = Array.isArray(raw.pageNumbersInspected) ? raw.pageNumbersInspected : [];
   const rawTotalPdf = Number.isSafeInteger(raw.totalPdfPages) && raw.totalPdfPages >= 1 ? raw.totalPdfPages : null;
   const rawTotalPgs = Number.isSafeInteger(raw.totalPages) && raw.totalPages >= 1 ? raw.totalPages : null;
-  const knownTotal = rawTotalPdf !== null || rawTotalPgs !== null
-    ? Math.max(pagesInspected, rawTotalPdf || 0, rawTotalPgs || 0)
+  const explicitTotal = rawTotalPdf !== null || rawTotalPgs !== null
+    ? Math.max(rawTotalPdf || 0, rawTotalPgs || 0)
     : null;
+  const pagesInspected = explicitTotal !== null
+    ? Math.min(raw.pagesInspected, explicitTotal)
+    : raw.pagesInspected;
   const pageNumbersInspected = Array.from(new Set(
-    rawPageNums.filter((n) => Number.isSafeInteger(n) && n >= 1 && (knownTotal === null || n <= knownTotal)),
+    rawPageNums.filter((n) => Number.isSafeInteger(n) && n >= 1 && (explicitTotal === null || n <= explicitTotal)),
   )).sort((a, b) => a - b).slice(0, 64);
 
   const maxInspectedPage = pageNumbersInspected.length ? pageNumbersInspected[pageNumbersInspected.length - 1] : 0;
-  const totalPdfPages = knownTotal !== null ? knownTotal : Math.max(pagesInspected, maxInspectedPage);
+  const totalPdfPages = explicitTotal !== null ? explicitTotal : Math.max(pagesInspected, maxInspectedPage);
   const totalPages = totalPdfPages;
 
   const batchesCompleted = Number.isSafeInteger(raw.batchesCompleted) && raw.batchesCompleted >= 0
@@ -884,9 +1202,16 @@ function normalizeAiVisualQa(raw) {
   }
 
   const statusRaw = typeof raw.status === 'string' ? raw.status.trim().toLowerCase() : '';
-  const status = validStatus.has(statusRaw)
+  const hasSerious = findings.some((f) => f.severity === 'serious' || f.severity === 'high');
+  const hasNotable = findings.some((f) => f.severity === 'moderate' || f.severity === 'medium' || f.severity === 'minor' || f.severity === 'low');
+  let status = validStatus.has(statusRaw)
     ? statusRaw
-    : (findings.length ? 'pass-with-notes' : 'pass');
+    : (hasSerious ? 'issues-found' : (findings.length ? 'pass-with-notes' : 'pass'));
+  if (hasSerious) {
+    status = 'issues-found';
+  } else if (hasNotable && status === 'pass') {
+    status = 'pass-with-notes';
+  }
 
   return {
     status,
@@ -903,4 +1228,45 @@ function normalizeAiVisualQa(raw) {
     findings,
   };
 }
-module.exports={isPersonReleasableHold,normalizeWordingDifferences,coverageReleaseFingerprint,coverageReleaseStatus,applyCoverageRelease,retryValidatorTimeoutOnce,compactVerificationEvidence,pdfUaEvidence,applyPdfDeliveryEvidence,explainDelivery,colourMeaningCues,normalizeDecisionGuides,auditChecks,parsePdfUaCliReport,normalizePdfUaValidation,pdfDeliveryState,normalizeCandidateRejectionEvidence,CANDIDATE_REJECTION_SCHEMA,selectStratifiedVisualQaPages,formatVisualQaPageRanges,normalizeAiVisualQa};
+// Look-alike characters in a PDF's text layer (2026-12-16, FPPS sponsorship sheets: "lnstagram", "50l(c)(3)"). The print is
+// right; the stored text has l for I or 1. When the accessible version spells the word correctly, the swap is credited here so
+// coverage does not hold the PDF, and the run lists it as corrected automatically, not confirmed by a person. Narrow on purpose:
+// one swap in one word, only shapes no real word has, and only when the corrected word is in the output in its place.
+// Self-contained: the driver runs it inside the page by its source text.
+function findLookalikeCorrections(sourceText,outputText){
+  const LIMIT=10;
+  const words=(t)=>{const m=new Map();for(const w of String(t||'').match(/[\p{L}\p{N}]+/gu)||[])m.set(w,(m.get(w)||0)+1);return m;};
+  const src=words(sourceText),out=words(outputText),used=new Map(),found=[];
+  const variants=(w)=>{
+    const v=[];
+    if(/^(?:\d+[lIO]\d*|\d*[lIO]\d+)$/.test(w)&&(w.match(/[lIO]/g)||[]).length===1)v.push([w.replace(/[lI]/,'1').replace('O','0'),'a letter in a number']);
+    if(/^l[bcdfghjkmnpqrstvwxz]\p{Ll}+$/u.test(w))v.push(['I'+w.slice(1),'l for a capital I at the start of a word']);
+    if(/^\p{Ll}+I\p{Ll}+$/u.test(w))v.push([w.replace('I','l'),'a capital I for l inside a word']);
+    if(/^\p{L}+1\p{Ll}+$/u.test(w)&&(w.match(/1/g)||[]).length===1)v.push([w.replace('1','l'),'the digit 1 for l inside a word']);
+    if(/^\p{L}+0\p{L}+$/u.test(w)&&(w.match(/0/g)||[]).length===1){const i=w.indexOf('0'),up=/\p{Lu}/u.test(w[i-1])&&/\p{Lu}/u.test(w[i+1]);v.push([w.slice(0,i)+(up?'O':'o')+w.slice(i+1),'the digit 0 for the letter O inside a word']);}
+    if(/^rn[aeiou]\p{Ll}*$/u.test(w))v.push(['m'+w.slice(2),'rn for m at the start of a word']);
+    return v;
+  };
+  for(const [w,n] of src){
+    const short=n-(out.get(w)||0);
+    if(short<=0)continue;
+    for(const [after,rule] of variants(w)){
+      const spare=(out.get(after)||0)-(src.get(after)||0)-(used.get(after)||0);
+      if(after!==w&&spare>=short){used.set(after,(used.get(after)||0)+short);found.push({before:w,after,count:short,rule});break;}
+    }
+  }
+  // Many swaps means a damaged text layer, not a stray glyph: leave all of them to a person.
+  return found.length>LIMIT?[]:found;
+}
+// Puts the corrected words into a source text (or one page of it) for the coverage and number checks. Self-contained.
+function applyLookalikeCorrections(text,corrections){
+  let s=String(text||'');
+  for(const c of Array.isArray(corrections)?corrections:[]){
+    if(!c||typeof c.before!=='string'||!c.before||typeof c.after!=='string')continue;
+    let left=Number.isInteger(c.count)&&c.count>0?c.count:1;
+    const re=new RegExp('(?<![\\p{L}\\p{N}])'+c.before.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','gu');
+    s=s.replace(re,(m)=>(left-->0?c.after:m));
+  }
+  return s;
+}
+module.exports={findLookalikeCorrections,applyLookalikeCorrections,isPersonReleasableHold,normalizeWordingDifferences,coverageReleaseFingerprint,coverageReleaseStatus,applyCoverageRelease,retryValidatorTimeoutOnce,compactVerificationEvidence,pdfUaEvidence,applyPdfDeliveryEvidence,explainDelivery,colourMeaningCues,normalizeDecisionGuides,auditChecks,PDF_UA_PROFILES,WTPDF_PROFILES,VERAPDF_VALIDATION_FLAVOURS,VERAPDF_FLAVOUR_META,resolveExpectedPdfUaProfile,resolveVerapdfFlavour,parseVerapdfCliReport,parsePdfUaCliReport,parseVerapdfCliBatchReport,parseVerapdfMrrBatchXml,normalizePdfUaValidation,pdfDeliveryState,normalizeCandidateRejectionEvidence,CANDIDATE_REJECTION_SCHEMA,selectStratifiedVisualQaPages,formatVisualQaPageRanges,normalizeAiVisualQa};

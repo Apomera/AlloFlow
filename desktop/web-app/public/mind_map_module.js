@@ -47,6 +47,7 @@
       mmScopes.map(function (sc) { return sc + ' :where(button, input, select, textarea, a, summary, [tabindex]):focus-visible'; }).join(', ') + ' { outline: 2px solid #4f46e5 !important; outline-offset: 2px !important; }',
       '@media (forced-colors: active) { ' + mmScopes.map(function (sc) { return sc + ' :where(button, input, select, textarea, a, summary, [tabindex]):focus-visible'; }).join(', ') + ' { outline: 2px solid Highlight !important; outline-offset: 2px !important; } ' + mmScopes.map(function (sc) { return sc + ' button, ' + sc + ' input, ' + sc + ' select, ' + sc + ' textarea'; }).join(', ') + ' { border: 2px solid ButtonText !important; } }',
       '@media (prefers-reduced-motion: reduce) { ' + mmScopes.map(function (sc) { return sc + ', ' + sc + ' *'; }).join(', ') + ' { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
+      '@media print { ' + mmScopes.join(', ') + ' { display: none !important; } }',
       '@media screen {',
       mmScopes.map(function (sc) { return mmRt + ' ' + sc + ' :where(div,aside,header,footer,section,article)[style*="background"]'; }).join(', ') + ' { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
       mmScopes.map(function (sc) { return mmRt + ' ' + sc + ' :where(div,h1,h2,h3,h4,p,span,label,li,strong,small)'; }).join(', ') + ' { color: var(--allo-rt-fg, #1f2937) !important; }',
@@ -232,33 +233,33 @@
       SC + ' :is(button,input,select,textarea,[tabindex="0"]):focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }',
       SC + ' .up-seq-grid { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }',
       SC + ' .up-lane-sec { background: var(--up-surface); border: 1px solid var(--up-subtle); border-radius: 14px; padding: 12px 16px; }',
-      SC + ' .up-lane-hdr { font-size: 12px; font-weight: 800; color: var(--up-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }',
+      SC + ' .up-lane-hdr { font-size: 0.75rem; font-weight: 800; color: var(--up-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }',
       SC + ' .up-card { width: 268px; min-height: 152px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; background: var(--up-card); border: 2px solid var(--up-accent); border-radius: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.06); padding: 12px; color: var(--up-text); box-sizing: border-box; }',
       SC + ' .up-card.is-planned { border-style: dashed; border-color: var(--up-border); }',
       SC + ' .up-card.is-pending { background: var(--up-warn-bg); border-color: #d97706; }',
       SC + ' .up-card.is-connect { cursor: pointer; }',
       SC + ' .up-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }',
       SC + ' .up-card-top-l { display: flex; align-items: center; gap: 6px; min-width: 0; }',
-      SC + ' .up-step-pill { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--up-accent-soft); color: var(--up-accent-text); white-space: nowrap; }',
+      SC + ' .up-step-pill { font-size: 0.75rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--up-accent-soft); color: var(--up-accent-text); white-space: nowrap; }',
       SC + ' .up-card.is-planned .up-step-pill { background: var(--up-surface); color: var(--up-muted); }',
-      SC + ' .up-type-lbl { font-size: 11px; font-weight: 700; color: var(--up-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.03em; }',
+      SC + ' .up-type-lbl { font-size: 0.75rem; font-weight: 700; color: var(--up-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.03em; }',
       SC + ' .up-card-ctrls { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }',
-      SC + ' .up-icon-btn { padding: 2px 5px; border-radius: 5px; border: 1px solid var(--up-subtle); background: var(--up-surface); color: var(--up-muted); cursor: pointer; font-size: 11px; font-weight: 700; }',
+      SC + ' .up-icon-btn { min-width: 24px; min-height: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 2px 5px; border-radius: 5px; border: 1px solid var(--up-subtle); background: var(--up-surface); color: var(--up-muted); cursor: pointer; font-size: 0.75rem; font-weight: 700; }',
       SC + ' .up-icon-btn.is-rm { background: transparent; }',
-      SC + ' .up-card-title { font-weight: 800; font-size: 13.5px; line-height: 1.3; margin-bottom: 4px; color: var(--up-text); }',
-      SC + ' .up-card-desc { font-size: 11.5px; color: var(--up-muted); font-style: italic; margin-bottom: 6px; line-height: 1.35; }',
+      SC + ' .up-card-title { font-weight: 800; font-size: 0.875rem; line-height: 1.3; margin-bottom: 4px; color: var(--up-text); }',
+      SC + ' .up-card-desc { font-size: 0.75rem; color: var(--up-muted); font-style: italic; margin-bottom: 6px; line-height: 1.35; }',
       SC + ' .up-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }',
-      SC + ' .up-badge { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--up-surface); color: var(--up-muted); border: 1px solid var(--up-subtle); }',
+      SC + ' .up-badge { font-size: 0.75rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--up-surface); color: var(--up-muted); border: 1px solid var(--up-subtle); }',
       SC + ' .up-badge.is-prereq { background: var(--up-warn-bg); color: var(--up-warn-text); border-color: var(--up-warn-border); }',
       SC + ' .up-badge.is-miss { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }',
       SC + ' .up-card-foot { display: flex; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--up-subtle); }',
-      SC + ' .up-btn-main { flex: 1; font-size: 11.5px; font-weight: 700; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--up-accent); background: var(--up-accent-soft); color: var(--up-accent-text); cursor: pointer; }',
+      SC + ' .up-btn-main { flex: 1; font-size: 0.75rem; font-weight: 700; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--up-accent); background: var(--up-accent-soft); color: var(--up-accent-text); cursor: pointer; }',
       SC + ' .up-btn-main:disabled { border-color: var(--up-subtle); background: var(--up-surface); color: #94a3b8; cursor: not-allowed; }',
-      SC + ' .up-btn-sec { font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--up-border); background: var(--up-card); color: var(--up-text); cursor: pointer; }',
+      SC + ' .up-btn-sec { font-size: 0.75rem; font-weight: 700; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--up-border); background: var(--up-card); color: var(--up-text); cursor: pointer; }',
       SC + ' .up-conn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 2px; flex-shrink: 0; }',
-      SC + ' .up-conn-btn { padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; border: 1px solid var(--up-border); background: var(--up-surface); color: var(--up-muted); }',
+      SC + ' .up-conn-btn { padding: 4px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; cursor: pointer; white-space: nowrap; border: 1px solid var(--up-border); background: var(--up-surface); color: var(--up-muted); }',
       SC + ' .up-conn-btn.is-prereq { border-color: #d97706; background: var(--up-warn-bg); color: var(--up-warn-text); }',
-      SC + ' .up-add-card { width: 170px; min-height: 152px; border-radius: 14px; padding: 14px; border: 2px dashed var(--up-border); background: var(--up-surface); color: var(--up-muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; font-weight: 700; }',
+      SC + ' .up-add-card { width: 170px; min-height: 152px; border-radius: 14px; padding: 14px; border: 2px dashed var(--up-border); background: var(--up-surface); color: var(--up-muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 0.8125rem; font-weight: 700; }',
       '@media (prefers-reduced-motion: reduce) { ' + SC + ' * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }',
       rtRules,
       on(DARK, '') + ' { --up-bg: #0f172a; --up-surface: #1e293b; --up-card: #1e293b; --up-text: #f1f5f9; --up-muted: #94a3b8; --up-border: #334155; --up-subtle: #334155; --up-accent: #6366f1; --up-accent-soft: #312e81; --up-accent-text: #e0e7ff; --up-warn-bg: #451a03; --up-warn-border: #92400e; --up-warn-text: #fde68a; }',
@@ -3018,7 +3019,7 @@ Place "lesson-plan" LAST in a lesson's resources when it is a full teaching bloc
           'aria-pressed': viewSurface === 'canvas',
           onClick: function () { setViewSurface('canvas'); },
           style: {
-            padding: '5px 10px', fontSize: 12, fontWeight: 700, border: 'none', borderLeft: '1px solid var(--up-border, #cbd5e1)', cursor: 'pointer',
+            padding: '5px 10px', fontSize: '0.75rem', fontWeight: 700, border: 'none', borderInlineStart: '1px solid var(--up-border, #cbd5e1)', cursor: 'pointer',
             background: viewSurface === 'canvas' ? 'var(--up-accent, #4f46e5)' : 'transparent',
             color: viewSurface === 'canvas' ? '#fff' : 'var(--up-text, #334155)'
           }
@@ -3393,12 +3394,12 @@ Place "lesson-plan" LAST in a lesson's resources when it is a full teaching bloc
     var canvas = viewSurface === 'canvas' ? spatialCanvas : sequenceWorkspace;
 
     // ── Outline panel (derived scope & sequence) ──────────────────
-    var outlinePanel = showOutline && h('div', { style: { position: 'absolute', top: 0, right: 0, bottom: 0, width: 340, background: '#fff', borderLeft: '1px solid #cbd5e1', boxShadow: '-4px 0 12px rgba(15,23,42,0.06)', display: 'flex', flexDirection: 'column', zIndex: 5 } },
+    var outlinePanel = showOutline && h('div', { style: { position: 'absolute', top: 0, insetInlineEnd: 0, bottom: 0, width: 340, background: '#fff', borderInlineStart: '1px solid #cbd5e1', boxShadow: '-4px 0 12px rgba(15,23,42,0.06)', display: 'flex', flexDirection: 'column', zIndex: 5 } },
       h('div', { style: { padding: '12px 16px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
-        h('div', { style: { fontWeight: 800, fontSize: 13, color: '#1e293b' } }, t('throughline.outline') || 'Unit Outline'),
-        h('button', { type: 'button', onClick: function () { setShowOutline(false); }, style: { border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 16, color: '#64748b' } }, '✕')
+        h('div', { style: { fontWeight: 800, fontSize: '0.8125rem', color: '#1e293b' } }, t('throughline.outline') || 'Unit Outline'),
+        h('button', { type: 'button', onClick: function () { setShowOutline(false); }, style: { border: 'none', background: 'transparent', cursor: 'pointer', fontSize: '1rem', color: '#64748b' } }, '✕')
       ),
-      outline.hasCycle && h('div', { style: { padding: '8px 16px', fontSize: 11, color: '#92400e', background: '#fffbeb' } },
+      outline.hasCycle && h('div', { style: { padding: '8px 16px', fontSize: '0.75rem', color: '#92400e', background: '#fffbeb' } },
         '⚠️ ' + (t('throughline.cycle_warn') || 'This unit has a loop, so the sequence is ambiguous here. Showing left-to-right order instead.')),
       h('div', { style: { flex: 1, overflow: 'auto', padding: '8px 0' } },
         outline.order.map(function (nid, i) {
@@ -3568,7 +3569,7 @@ Place "lesson-plan" LAST in a lesson's resources when it is a full teaching bloc
       id: 'throughline-alignment-panel',
       role: 'region',
       'aria-label': t('throughline.alignment_graph_panel') || 'Standards knowledge graph',
-      style: { position: 'absolute', top: 0, right: 0, bottom: 0, width: 430, maxWidth: '92vw', background: '#fff', borderLeft: '1px solid #cbd5e1', boxShadow: '-4px 0 12px rgba(15,23,42,0.08)', display: 'flex', flexDirection: 'column', zIndex: 6 }
+      style: { position: 'absolute', top: 0, insetInlineEnd: 0, bottom: 0, width: 430, maxWidth: '92vw', background: '#fff', borderInlineStart: '1px solid #cbd5e1', boxShadow: '-4px 0 12px rgba(15,23,42,0.08)', display: 'flex', flexDirection: 'column', zIndex: 6 }
     },
       h('div', { style: { padding: '12px 16px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 } },
         h('div', { style: { fontWeight: 800, fontSize: 13, color: '#1e293b' } }, t('throughline.alignment_graph') || 'Standards graph'),
@@ -3628,14 +3629,14 @@ Place "lesson-plan" LAST in a lesson's resources when it is a full teaching bloc
                   var linkedResource = node.artifactId ? hostHistory.filter(function (item) { return item && String(item.id) === String(node.artifactId); })[0] : null;
                   return h('li', { key: node.id, style: { padding: '9px 16px', borderBottom: '1px solid #f1f5f9' } },
                     h('div', { style: { display: 'flex', gap: 8, alignItems: 'baseline' } },
-                      h('span', { style: { minWidth: 22, color: '#6366f1', fontSize: 10, fontWeight: 800 } }, (index + 1) + '.'),
-                      h('strong', { style: { color: '#1e293b', fontSize: 12 } }, node.label || node.id)
+                      h('span', { style: { minWidth: 22, color: '#6366f1', fontSize: '0.75rem', fontWeight: 800 } }, (index + 1) + '.'),
+                      h('strong', { style: { color: '#1e293b', fontSize: '0.75rem' } }, node.label || node.id)
                     ),
-                    h('div', { style: { marginLeft: 30, marginTop: 2, color: '#64748b', fontSize: 10 } }, typeLabel(node.type) + (context ? ' · ' + context : '')),
-                    body && h('div', { style: { marginLeft: 30, marginTop: 4, color: '#334155', fontSize: 11, lineHeight: 1.4 } }, String(body).slice(0, 500)),
-                    h('div', { style: { marginLeft: 30, marginTop: 4, color: '#64748b', fontSize: 10 } }, sources.length ? 'Attribution: ' + sources.join(', ') : 'Attribution source: not labeled on this node'),
-                    alignmentHttpsUrl(node.sourceUrl) && h('a', { href: alignmentHttpsUrl(node.sourceUrl), target: '_blank', rel: 'noopener noreferrer', style: { display: 'inline-block', marginLeft: 30, marginTop: 4, color: '#4338ca', fontSize: 10 } }, 'Open standards source'),
-                    linkedResource && onOpenLesson && h('button', { type: 'button', 'data-graph-resource-id': String(linkedResource.id), onClick: function () { onOpenLesson(linkedResource); }, style: { display: 'block', marginLeft: 30, marginTop: 6, padding: '4px 8px', borderRadius: 6, border: '1px solid #a5b4fc', background: '#eef2ff', color: '#3730a3', fontSize: 10, fontWeight: 700, cursor: 'pointer' } }, 'Open linked resource')
+                    h('div', { style: { marginInlineStart: 30, marginTop: 2, color: '#64748b', fontSize: '0.75rem' } }, typeLabel(node.type) + (context ? ' · ' + context : '')),
+                    body && h('div', { style: { marginInlineStart: 30, marginTop: 4, color: '#334155', fontSize: '0.75rem', lineHeight: 1.4 } }, String(body).slice(0, 500)),
+                    h('div', { style: { marginInlineStart: 30, marginTop: 4, color: '#64748b', fontSize: '0.75rem' } }, sources.length ? 'Attribution: ' + sources.join(', ') : 'Attribution source: not labeled on this node'),
+                    alignmentHttpsUrl(node.sourceUrl) && h('a', { href: alignmentHttpsUrl(node.sourceUrl), target: '_blank', rel: 'noopener noreferrer', style: { display: 'inline-block', marginInlineStart: 30, marginTop: 4, color: '#4338ca', fontSize: '0.75rem' } }, 'Open standards source'),
+                    linkedResource && onOpenLesson && h('button', { type: 'button', 'data-graph-resource-id': String(linkedResource.id), onClick: function () { onOpenLesson(linkedResource); }, style: { display: 'block', marginInlineStart: 30, marginTop: 6, padding: '4px 8px', borderRadius: 6, border: '1px solid #a5b4fc', background: '#eef2ff', color: '#3730a3', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' } }, 'Open linked resource')
                   );
                 })
               );

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';">
+  <title>Trends in Inpatient Revenue and Volume Among Critical Access Hospitals</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.65; overflow-wrap: break-word; word-wrap: break-word; }
+    a { color: #1e3a8a; text-underline-offset: 2px; }
+    a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0b2545; outline-offset: 2px; }
+    nav.skip-nav { margin: 0; padding: 0; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; border-radius: 4px; }
+    .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+    .doc-header { border-bottom: 3px solid #103947; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+    .kicker { font-size: 0.85rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+    h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.6rem; }
+    .doc-meta, .doc-authors { font-size: 0.94rem; color: #334155; margin: 0.25rem 0; }
+    nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #103947; border-radius: 6px; padding: 0.9rem 1.15rem; margin: 1.25rem 0 1.6rem; }
+    nav.toc h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: #0b2545; border: none; padding: 0; }
+    nav.toc ol { margin: 0; padding-left: 1.35rem; columns: 2; column-gap: 2rem; }
+    nav.toc li { margin: 0.25rem 0; break-inside: avoid; }
+    @media (max-width: 40rem) { nav.toc ol { columns: 1; } }
+    main h2 { font-size: 1.32rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin: 1.85rem 0 0.7rem; }
+    main h3 { font-size: 1.1rem; color: #103947; margin: 1.35rem 0 0.5rem; }
+    p { margin: 0.65rem 0; }
+    ul { margin: 0.65rem 0; padding-left: 1.45rem; }
+    li { margin: 0.35rem 0; }
+    .table-wrap { margin: 1.25rem 0; max-width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.45rem; font-size: 0.98rem; }
+    th, td { border: 1px solid #94a3b8; padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+    thead th { background: #f1f5f9; color: #0b2545; font-weight: 700; }
+    tbody th { background: #f8fafc; font-weight: 600; color: #111827; }
+    .table-note { font-size: 0.88rem; color: #334155; margin-top: 0.35rem; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #cbd5e1; font-size: 0.88rem; color: #334155; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+    @media (forced-colors: active) { a:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; } table, th, td, nav.toc { border-color: CanvasText; } }
+    @media print { @page { margin: 0.65in; } nav.skip-nav { display: none; } body { max-width: none; padding: 0; font-size: 10.5pt; } h1, h2, h3, caption { break-after: avoid; } tr { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+  <header class="doc-header">
+    <p class="kicker">Maine Rural Health Research Center · Flex Monitoring Team Policy Brief</p>
+    <h1>Trends in Inpatient Revenue and Volume Among Critical Access Hospitals</h1>
+    <p class="doc-authors"><strong>Authors:</strong> Tyler L. Malone, PHD, Angelina Budko, Mba</p>
+    <p class="doc-meta">Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, University of Southern Maine) · APRIL 2026 · 7 pages · Full Verbatim Accessible Edition</p>
+  </header>
+  <nav id="doc-toc" class="toc" aria-label="Document outline">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#key-findings">Key Findings</a></li>
+      <li><a href="#background">Background</a></li>
+      <li><a href="#study-objective">Study Objective</a></li>
+      <li><a href="#key-methods">Key Methods</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#appendix-table-a2">Appendix Table A2).</a></li>
+      <li><a href="#discussion">Discussion</a></li>
+      <li><a href="#references">References</a></li>
+      <li><a href="#full-methods">Full Methods</a></li>
+    </ol>
+  </nav>
+  <main id="main-content">
+    <h2 id="key-findings">Key Findings</h2>
+    <ul>
+      <li>From 2017 – 2024, outpatient services accounted for an increasing share of total patient revenue at the average Critical Access Hospital (CAH) in the study sample, rising from 76.0 to 82.3 percent. This change was primarily attributed to increases in outpatient daily revenue.</li>
+      <li>Similar trends in outpatient-to-total patient revenue were observed when examining CAHs with variation in rurality, Census region, ownership, or system affiliation, with some small differences across groups.</li>
+      <li>Adjusted for inflation, the average sampled CAH experienced a 4.7 percent decrease in inpatient daily revenue across the study period ($37,888 to $36,102) and experienced a 50.0 percent increase in outpatient daily revenue ($132,454 to $198,719).</li>
+      <li>From 2017 – 2024, inpatient average daily census (ADC) among the average sampled CAH decreased by 5.3 percent from 7.6 to 7.2. Similar trends were observed when stratifying CAHs by rurality, Census region, ownership, or system affiliation, with some small differences across groups.</li>
+    </ul>
+    <h2 id="background">Background</h2>
+    <h3>Previous studies have shown that rural hospital</h3>
+    <p>inpatient volume has declined1 and that the percentage of hospitals’ revenue derived from outpatient services versus inpatient services has increased over time.2 Between 2011 – 2017, rural hospitals experienced an average decline of 13 percent in inpatient average daily census (ADC, i.e., inpatient days per day of hospital operation).1 For the average Critical Access Hospital (CAH), the percentage of revenue from outpatient services grew from 70.5 percent to 77.3 percent from 2011 – 2019.2 The increase in the percentage of outpatient revenue resulted from higher growth in total outpatient revenue as compared to inpatient revenue.</p>
+    <p>Rural hospital finances and patterns of care were also heavily disrupted by the COVID-19 pandemic. Research by McFadyen and colleagues has shown that CAHs experienced a number of (possibly temporary) changes during the pandemic, including improved profitability, increased outpatient revenue relative to total patient revenue, decreased inpatient care (ADC), decreased uncompensated care, and increased salary per full-time equivalent.3 Follow-up analysis provided additional evidence that public health emergency (PHE) funding led to significant improvements in operating margin among rural hospitals, with CAHs experiencing the largest changes.4 However, findings also indicate that rural hospital margins would have been below prepandemic levels in the absence of PHE funding. Revenue and volume trends may be changing in important ways now that the PHE funding is no longer available.</p>
+    <p>Understanding these changes is relevant because CAHs may be more vulnerable than (non-CAH) urban hospitals to inpatient revenue and volume shifts, thus impacting their long-term sustainability. Several additional hypothesized factors may have contributed to changing revenue and volume in recent years, such as fewer elective surgeries during and after the COVID 19 pandemic, more patients receiving care in outpatient clinics instead of being admitted, and some COVID 19 cases being treated in emergency or observation settings rather than inpatient beds. Further research can provide insight into some of these hypotheses while also helping CAHs understand their service mix relative to peers in a post-pandemic landscape.</p>
+    <h2 id="study-objective">Study Objective</h2>
+    <h3>The objective of the current study was to examine</h3>
+    <p>recent trends in CAH revenue and volume.</p>
+    <h2 id="key-methods">Key Methods</h2>
+    <h3>The study sample included CAHs with annual</h3>
+    <p>facility information available through the Centers for Medicare &amp; Medicaid Services (CMS) Healthcare Cost Report Information System (HCRIS).5 We examined facility cost reports with an end date occurring between years 2017 – 2024. Among sampled CAHs, we included hospitals with available patient revenue and volume data for each year of our study period. We accounted for annual inflation by adjusting inpatient and outpatient per-day revenue to 2024 dollars.6</p>
+    <h3>We first calculated revenue and volume trends</h3>
+    <p>among all CAHs meeting study inclusion criteria. Next, we separated the study sample based on additional characteristics of the CAHs, including rurality (as identified by the Federal Office of Rural Health Policy in the Health Resources &amp; Services Administration for fiscal year 2025),7 Census region, ownership (for-profit versus government-owned versus nonprofit), and system affiliation.</p>
+    <h2 id="results">Results</h2>
+    <h3>The sample included 9,160 annual observations of</h3>
+    <p>1,145 unique CAHs that met study inclusion criteria (Table 1). Across all hospital-years with available data, the average CAH had $36,904 daily inpatient revenue, $158,182 daily outpatient revenue, 78.8 percent outpatient-to-total patient revenue, and an ADC equal to 7.4. Furthermore, the majority of sampled CAHs were in FORHP-designated rural areas (96.6 percent), nonprofit (56.1 percent), and unaffiliated (60.8 percent); a plurality of sampled CAHs were in the Midwest Census region (49.1 percent).</p>
+    <p>TABLE 1. Characteristics of Study Sample</p>
+    <h3>Number of Hospitals 1,145</h3>
+    <p>Number of Annual Observations 9,160 Mean (Standard Deviation) Inpatient Revenue Per Daya $36,904 (38,656) Outpatient Revenue Per Daya $158,182 (153,203)</p>
+    <h3>Outpatient-to-Total Patient Revenue 78.8% (12.4)</h3>
+    <p>Inpatient Average Daily Census 7.4 (4.6) Acute Beds 21.5 (5.2) Percent of Sample Rurality Rural 96.6% Urban 3.4% Census Region Midwest 49.1% Northeast 5.2% South 23.7% West 22.1% Ownership For-Profit 3.0% Government-Owned 40.9% Nonprofit 56.1% System Affiliation Affiliated 39.2% Unaffiliated 60.8% a In 2024 dollars</p>
+    <h3>From 2017 – 2024, outpatient-to-total patient</h3>
+    <p>revenue for the average sampled CAH grew from 76.0 percent to 82.3 percent (Table 2). Similar trends in outpatient-to-total patient revenue were observed when stratifying CAHs by rurality, Census region, ownership, or system affiliation, with some small differences across groups (see Table 2 below for the specific trends by hospital group). Adjusted for inflation, the average sampled CAH experienced a 4.7 percent decrease in inpatient daily revenue from 2017 – 2024 ($37,888 to $36,102; Appendix Table A1) and experienced a 50.0 percent increase in outpatient daily revenue ($132,454 to $198,719;</p>
+    <h2 id="appendix-table-a2">Appendix Table A2).</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 2. Average Outpatient-to-Total Patient Revenue Among Critical Access Hospitals, 2017 – 2024</caption>
+        <thead>
+          <tr>
+            <th scope="col">2017</th>
+            <th scope="col">2018</th>
+            <th scope="col">2019</th>
+            <th scope="col">2020</th>
+            <th scope="col">2021</th>
+            <th scope="col">2022</th>
+            <th scope="col">2023</th>
+            <th scope="col">2024</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">All Sampled CAHs (n = 1,139)a 76.0%</th>
+            <td>76.8%</td>
+            <td>77.5%</td>
+            <td>77.8%</td>
+            <td>78.4%</td>
+            <td>79.8%</td>
+            <td>81.5%</td>
+            <td>82.3%</td>
+          </tr>
+          <tr>
+            <th scope="row">By Hospital Characteristicb</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Rural 76.1%</th>
+            <td>76.9%</td>
+            <td>77.6%</td>
+            <td>77.9%</td>
+            <td>78.4%</td>
+            <td>79.8%</td>
+            <td>81.5%</td>
+            <td>82.3%</td>
+          </tr>
+          <tr>
+            <th scope="row">Urban 73.3%</th>
+            <td>74.3%</td>
+            <td>75.5%</td>
+            <td>76.0%</td>
+            <td>76.4%</td>
+            <td>78.8%</td>
+            <td>80.9%</td>
+            <td>81.0%</td>
+          </tr>
+          <tr>
+            <th scope="row">Midwest 77.5%</th>
+            <td>78.3%</td>
+            <td>79.3%</td>
+            <td>79.7%</td>
+            <td>80.5%</td>
+            <td>81.8%</td>
+            <td>83.6%</td>
+            <td>87.4%</td>
+          </tr>
+          <tr>
+            <th scope="row">Northeast 76.1%</th>
+            <td>75.9%</td>
+            <td>78.3%</td>
+            <td>78.7%</td>
+            <td>80.9%</td>
+            <td>81.4%</td>
+            <td>83.7%</td>
+            <td>84.1%</td>
+          </tr>
+          <tr>
+            <th scope="row">South 77.3%</th>
+            <td>77.8%</td>
+            <td>78.0%</td>
+            <td>77.3%</td>
+            <td>76.7%</td>
+            <td>78.5%</td>
+            <td>79.7%</td>
+            <td>80.0%</td>
+          </tr>
+          <tr>
+            <th scope="row">West 71.5%</th>
+            <td>72.6%</td>
+            <td>72.9%</td>
+            <td>73.9%</td>
+            <td>74.7%</td>
+            <td>76.4%</td>
+            <td>78.1%</td>
+            <td>79.0%</td>
+          </tr>
+          <tr>
+            <th scope="row">For-Profit 78.0%</th>
+            <td>77.8%</td>
+            <td>77.3%</td>
+            <td>76.0%</td>
+            <td>76.8%</td>
+            <td>79.0%</td>
+            <td>80.1%</td>
+            <td>80.5%</td>
+          </tr>
+          <tr>
+            <th scope="row">Government-Owned 75.8%</th>
+            <td>76.4%</td>
+            <td>76.9%</td>
+            <td>77.3%</td>
+            <td>77.8%</td>
+            <td>79.4%</td>
+            <td>80.9%</td>
+            <td>82.1%</td>
+          </tr>
+          <tr>
+            <th scope="row">Nonprofit 76.7%</th>
+            <td>77.6%</td>
+            <td>78.5%</td>
+            <td>78.9%</td>
+            <td>79.6%</td>
+            <td>80.8%</td>
+            <td>82.6%</td>
+            <td>83.2%</td>
+          </tr>
+          <tr>
+            <th scope="row">Affiliated 77.7%</th>
+            <td>78.5%</td>
+            <td>79.3%</td>
+            <td>79.6%</td>
+            <td>79.8%</td>
+            <td>81.2%</td>
+            <td>82.6%</td>
+            <td>83.1%</td>
+          </tr>
+          <tr>
+            <th scope="row">Unaffiliated 74.3%</th>
+            <td>75.0%</td>
+            <td>75.8%</td>
+            <td>76.1%</td>
+            <td>77.0%</td>
+            <td>78.5%</td>
+            <td>80.2%</td>
+            <td>81.2%</td>
+          </tr>
+          <tr>
+            <th scope="row">aThe number of unique CAHs reported in this table is slightly less than the number reported in Table 1. This is because Table 1 includes all CAHs with available revenue or volume data (or both) across the full study period. b Stratified analyses focus on CAHs with consistent rural/urban status, Census region, ownership, or system affiliation across the study period.</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Thus, the subset of CAHs examined in each stratified analysis is smaller than the full CAH sample.</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 3. Mean ADC Among Critical Access Hospitals, 2017 – 2024</caption>
+        <thead>
+          <tr>
+            <th scope="col">2017</th>
+            <th scope="col">2018</th>
+            <th scope="col">2019</th>
+            <th scope="col">2020</th>
+            <th scope="col">2021</th>
+            <th scope="col">2022</th>
+            <th scope="col">2023</th>
+            <th scope="col">2024</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">All Sampled CAHs (n = 1,065)a 7.6</th>
+            <td>7.6</td>
+            <td>7.5</td>
+            <td>7.1</td>
+            <td>7.6</td>
+            <td>7.5</td>
+            <td>7.1</td>
+            <td>7.2</td>
+          </tr>
+          <tr>
+            <th scope="row">By Hospital Characteristicb</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Rural 7.5</th>
+            <td>7.5</td>
+            <td>7.4</td>
+            <td>7.0</td>
+            <td>7.5</td>
+            <td>7.4</td>
+            <td>7.1</td>
+            <td>7.1</td>
+          </tr>
+          <tr>
+            <th scope="row">Urban 10.0</th>
+            <td>10.1</td>
+            <td>9.8</td>
+            <td>9.7</td>
+            <td>10.4</td>
+            <td>10.3</td>
+            <td>9.7</td>
+            <td>9.8</td>
+          </tr>
+          <tr>
+            <th scope="row">Midwest 6.7</th>
+            <td>6.6</td>
+            <td>6.4</td>
+            <td>6.1</td>
+            <td>6.4</td>
+            <td>6.4</td>
+            <td>6.0</td>
+            <td>6.1</td>
+          </tr>
+          <tr>
+            <th scope="row">Northeast 11.2</th>
+            <td>11.1</td>
+            <td>10.7</td>
+            <td>9.7</td>
+            <td>10.4</td>
+            <td>11.4</td>
+            <td>10.9</td>
+            <td>10.4</td>
+          </tr>
+          <tr>
+            <th scope="row">South 7.9</th>
+            <td>8.0</td>
+            <td>8.0</td>
+            <td>7.7</td>
+            <td>8.2</td>
+            <td>7.9</td>
+            <td>7.6</td>
+            <td>7.8</td>
+          </tr>
+          <tr>
+            <th scope="row">West 8.6</th>
+            <td>8.7</td>
+            <td>8.7</td>
+            <td>8.2</td>
+            <td>8.8</td>
+            <td>8.7</td>
+            <td>8.3</td>
+            <td>8.2</td>
+          </tr>
+          <tr>
+            <th scope="row">For-Profit 7.2</th>
+            <td>7.3</td>
+            <td>7.5</td>
+            <td>7.7</td>
+            <td>7.9</td>
+            <td>7.5</td>
+            <td>7.0</td>
+            <td>7.4</td>
+          </tr>
+          <tr>
+            <th scope="row">Government-Owned 6.8</th>
+            <td>6.9</td>
+            <td>6.8</td>
+            <td>6.4</td>
+            <td>6.7</td>
+            <td>6.4</td>
+            <td>6.1</td>
+            <td>6.2</td>
+          </tr>
+          <tr>
+            <th scope="row">Nonprofit 8.1</th>
+            <td>8.0</td>
+            <td>7.9</td>
+            <td>7.4</td>
+            <td>8.0</td>
+            <td>8.1</td>
+            <td>7.7</td>
+            <td>7.7</td>
+          </tr>
+          <tr>
+            <th scope="row">Affiliated 8.0</th>
+            <td>8.0</td>
+            <td>7.9</td>
+            <td>7.6</td>
+            <td>8.4</td>
+            <td>8.3</td>
+            <td>7.9</td>
+            <td>8.0</td>
+          </tr>
+          <tr>
+            <th scope="row">Unaffiliated 7.5</th>
+            <td>7.5</td>
+            <td>7.4</td>
+            <td>6.9</td>
+            <td>7.1</td>
+            <td>7.0</td>
+            <td>6.7</td>
+            <td>6.7</td>
+          </tr>
+          <tr>
+            <th scope="row">Abbreviations: ADC = Average Daily Census. aThe number of unique CAHs reported in this table is slightly less than the number reported in Table 1. This is because Table 1 includes all CAHs with available revenue or volume data (or both) across the full study period. b Stratified analyses focus on CAHs with consistent rural/urban status, Census region, ownership, or system affiliation across the study period.</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Thus, the subset of CAHs examined in each stratified analysis is smaller than the full CAH sample.</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>From 2017 – 2024, inpatient ADC among the average</h3>
+    <p>sampled CAH decreased by 5.3 percent from 7.6 to 7.2 (Table 3). Again, similar trends were observed when stratifying CAHs by rurality, Census region, ownership, or system affiliation, with some small differences across groups (see Table 3 below for the specific trends by hospital group).</p>
+    <h2 id="discussion">Discussion</h2>
+    <h3>The purpose of the current study was to examine</h3>
+    <p>recent trends in CAH revenue and volume. Our findings show that inpatient revenue and volume have declined at the average sampled CAH since 2017, with outpatient revenue growing substantially. These results are a continuation of previously observed trends, as Malone, Pink, and Holmes found inpatient volume at the average sampled CAH decreased by nearly 10 percent from 2011 – 2017,1 and John,</p>
+    <h3>Malone, and Pink found outpatient to total patient</h3>
+    <p>revenue at the average sampled CAH increased by 6.7 percentage points from 2011 – 2019.2 Previous work from McFadyen and colleagues additionally demonstrated that CAHs generally experienced decreased inpatient volume and increased outpatient revenue (relative to total patient revenue) during the COVID-19 pandemic.3 Similarly, we observed that sampled CAHs experienced a decrease in mean inpatient ADC from 7.5 in 2019 to 7.1 in 2020 before rebounding to 7.6 in 2021. We further observed that average inpatient daily revenue among sampled CAHs fell from $37,597 in 2019 to $35,349 in 2020. Average outpatient daily revenue also fell ($145,554 in 2019 to $139,010 in 2020) but experienced a smaller decrease on a percentage basis, which helps explain why average outpatient-to-total patient revenue among sampled CAHs increased slightly from 77.5 percent in 2019 to 77.8 percent in 2020.</p>
+    <h3>Overall, the findings from the current research and</h3>
+    <p>previous studies suggest that CAHs are continuing to shift more focus toward outpatient care. Hospitals that experienced the largest increases in outpatient-to-total patient revenue included urban CAHs, CAHs in the Northeast, nonprofit CAHs, and unaffiliated CAHs. In comparison, hospitals that experienced the largest decreases in inpatient ADC included rural CAHs, CAHs in the Midwest or Northeast, government-owned CAHs, and unaffiliated CAHs. Many CAHs had similar inpatient ADC and/or inpatient daily revenue in 2017 and 2024, demonstrating that changes in outpatient-tototal patient revenue were driven mostly by growth in outpatient care rather than a steep decline in inpatient care. One interpretation of these findings is that growth in outpatient revenue allowed many CAHs to maintain a core set of inpatient services that provided (mostly) consistent inpatient volume over the study period.</p>
+    <p>At the same time, growth in outpatient revenue could reflect CAH operational strategies that focus on more profitable, less resource- and staffing-intensive service offerings. As CAHs continue to shift toward outpatient-centric facilities, State Flex Programs can consider monitoring possible effects on hospital financial sustainability and service availability for patients, especially if hospitals explore eliminating inpatient services and transitioning to Rural Emergency Hospitals (REHs). This may include tracking changes to service lines (e.g., reductions in inpatient beds or obstetrics services), shifts from inpatient procedures to outpatient clinic-based care, or signs that outpatient departments are becoming strained by increased demand. Additionally, State Flex Programs can use the Critical Access Hospital Measurement and Performance Assessment System to understand the service mix and ADC of individual CAHs as they develop their workplans.</p>
+    <p>This may involve conducting a basic service-line assessment, reviewing revenue-cycle trends to identify where losses may be occurring, or helping hospitals evaluate whether an REH transition aligns with their community’s needs. As a further example, CAHs may need assistance understanding the cost report and reimbursement implications of a transition from inpatient to outpatient services, or in determining how to optimally allocate financial and personnel resources to effectively support growth in outpatient care.</p>
+    <h2 id="references">References</h2>
+    <p>1. Malone TL, Pink GH, Holmes GM. Decline in Inpatient Volume at Rural Hospitals. J Rural Health. 2021;37(2):347-352. doi:10.1111/jrh.12553</p>
+    <p>2. John R, Malone T, Pink G. Trends in Revenue Sources Among Rural Hospitals. North Carolina Rural Health Research Program; 2022. Accessed September 20, 2023. <a href="https://www.ruralhealthresearch.org/">ruralhealthresearch.org resource</a> publications/1499</p>
+    <p>3. McFadyen LB, Pink GH, Gurzenda S, Thompson KW, Reiter KL. The Impact of COVID-19 on CAH Financial Indicators. Flex Monitoring Team; 2023. Accessed January 20, 2025. <a href="https://www.flexmonitoring.org/">flexmonitoring.org resource</a> publication/impact-covid-19-cah-financial-indicators</p>
+    <p>4. McFadyen L, Gurzenda S, Pink G, Malone T, Reiter K. The Effects of the COVID-19 Pandemic on Urban and Rural Hospital Profitability. J Rural Health. 2025;41(1):e12864. doi:10.1111/jrh.12864</p>
+    <p>5. Centers for Medicare &amp; Medicaid Services. Cost Reports. Published online 2025. Accessed June 26, 2025. <a href="https://www.cms.gov/data-research/statisticstrends-and-reports/cost-reports">cms.gov (cost reports)</a></p>
+    <p>6. United States Bureau of Labor Statistics. Consumer Price Index. Accessed July 14, 2025. <a href="https://www">www resource</a>. bls.gov/cpi/</p>
+    <p>7. Health Resources &amp; Services Administration. How We Define Rural. 2025. <a href="https://www.hrsa.gov/rural-health/about-us/what-is-rural">hrsa.gov (what is rural)</a></p>
+    <p>For more information on this report, please contact Kristin Reiter, <a href="mailto:reiter@email.unc.edu">reiter@email.unc.edu</a>. This report was completed by the Flex Monitoring Team with funding from the Federal Office of Rural Health Policy (FORHP), Health Resources and Services Administration (HRSA), U.S. Department of Health and Human Services (HHS), under PHS Grant No. U27RH01080. The information, conclusions and opinions expressed in this document are those of the authors and no endorsement by FORHP, HRSA, or HHS is intended or should be inferred.</p>
+    <h2 id="full-methods">Full Methods</h2>
+    <h3>The study sample included CAHs with annual</h3>
+    <p>facility information available through the Centers for Medicare &amp; Medicaid Services (CMS) Healthcare Cost Report Information System (HCRIS).5 We examined facility cost reports covering a period of 360 – 370 days with an end date occurring between years 2017 – 2024. Furthermore, we focused on CAHs that were unaffiliated with the Indian Health Service (IHS), as IHS facilities may have different inpatient trends. Among non-IHS CAHs, we included hospitals with available patient revenue and volume data for each year of our study period. Inpatient and outpatient revenue were sourced from cost report Worksheet G-2, Part I, Line 28, Columns 1 and 2, respectively. Inpatient volume (i.e., inpatient patient days) was sourced from cost report Worksheet S-3, Part I, Line 14, Column 8. Each cost report’s annual revenue and volume were divided by the days in the reporting period to generate per-day revenue and volume measures.</p>
+    <p>We also adjusted inpatient and outpatient per-day revenue to 2024 dollars using the Bureau of Labor Statistics Consumer Price Index for medical care.6</p>
+    <h3>Prior to analysis, we checked cost report data for</h3>
+    <p>potential spurious data points and extreme outliers. For example, we checked for annual revenue totals equal to $0 or greater than $1,000,000,000, as well as ADC totals less than one or greater than the reported number of acute inpatient beds (CAHs have a maximum bed total equal to 25). After excluding CAHs with potential cost report</p>
+    <div class="table-wrap">
+      <table>
+        <caption>APPENDIX TABLE A1. Average Inpatient Daily Revenue Among Critical Access Hospitals, 2017 – 2024</caption>
+        <thead>
+          <tr>
+            <th scope="col">2017</th>
+            <th scope="col">2018</th>
+            <th scope="col">2019</th>
+            <th scope="col">2020</th>
+            <th scope="col">2021</th>
+            <th scope="col">2022</th>
+            <th scope="col">2023</th>
+            <th scope="col">2024</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">All Sampled CAHs (n = 1,139)a $37,888</th>
+            <td>$37,939</td>
+            <td>$37,597</td>
+            <td>$35,349</td>
+            <td>$38,021</td>
+            <td>$36,968</td>
+            <td>$35,365</td>
+            <td>$36,102</td>
+          </tr>
+          <tr>
+            <th scope="row">By Hospital Characteristicb</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Rural $37,030</th>
+            <td>$37,084</td>
+            <td>$36,767</td>
+            <td>$34,541</td>
+            <td>$37,113</td>
+            <td>$36,075</td>
+            <td>$34,443</td>
+            <td>$35,120</td>
+          </tr>
+          <tr>
+            <th scope="row">Urban $63,447</th>
+            <td>$63,392</td>
+            <td>$62,329</td>
+            <td>$59,403</td>
+            <td>$65,087</td>
+            <td>$63,567</td>
+            <td>$62,804</td>
+            <td>$65,374</td>
+          </tr>
+          <tr>
+            <th scope="row">Midwest $33,368</th>
+            <td>$33,002</td>
+            <td>$32,460</td>
+            <td>$30,444</td>
+            <td>$32,705</td>
+            <td>$31,867</td>
+            <td>$29,481</td>
+            <td>$29,751</td>
+          </tr>
+          <tr>
+            <th scope="row">Northeast $61,291</th>
+            <td>$65,008</td>
+            <td>$58,441</td>
+            <td>$51,882</td>
+            <td>$52,456</td>
+            <td>$53,893</td>
+            <td>$50,440</td>
+            <td>$51,490</td>
+          </tr>
+          <tr>
+            <th scope="row">South $31,112</th>
+            <td>$30,662</td>
+            <td>$30,395</td>
+            <td>$29,857</td>
+            <td>$32,938</td>
+            <td>$31,699</td>
+            <td>$31,385</td>
+            <td>$32,399</td>
+          </tr>
+          <tr>
+            <th scope="row">West $49,669</th>
+            <td>$50,321</td>
+            <td>$51,800</td>
+            <td>$48,219</td>
+            <td>$51,862</td>
+            <td>$49,945</td>
+            <td>$49,134</td>
+            <td>$50,541</td>
+          </tr>
+          <tr>
+            <th scope="row">For-Profit $43,478</th>
+            <td>$42,228</td>
+            <td>$44,398</td>
+            <td>$42,756</td>
+            <td>$45,281</td>
+            <td>$40,410</td>
+            <td>$39,954</td>
+            <td>$41,345</td>
+          </tr>
+          <tr>
+            <th scope="row">Government-Owned $27,848</th>
+            <td>$28,135</td>
+            <td>$27,787</td>
+            <td>$26,133</td>
+            <td>$28,444</td>
+            <td>$27,612</td>
+            <td>$26,827</td>
+            <td>$26,553</td>
+          </tr>
+          <tr>
+            <th scope="row">Nonprofit $44,685</th>
+            <td>$44,575</td>
+            <td>$44,001</td>
+            <td>$41,299</td>
+            <td>$44,202</td>
+            <td>$43,284</td>
+            <td>$40,856</td>
+            <td>$42,258</td>
+          </tr>
+          <tr>
+            <th scope="row">Affiliated $45,007</th>
+            <td>$44,863</td>
+            <td>$44,679</td>
+            <td>$42,047</td>
+            <td>$46,169</td>
+            <td>$44,791</td>
+            <td>$43,205</td>
+            <td>$45,145</td>
+          </tr>
+          <tr>
+            <th scope="row">Unaffiliated $34,504</th>
+            <td>$34,917</td>
+            <td>$34,426</td>
+            <td>$32,293</td>
+            <td>$34,097</td>
+            <td>$33,171</td>
+            <td>$31,643</td>
+            <td>$31,794</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Notes: Outpatient revenue adjusted to 2024 dollars. aThe number of unique CAHs reported in this table is slightly less than the number reported in Table 1. This is because Table 1 includes all CAHs with available revenue or volume data (or both) across the full study period. b Stratified analyses focus on CAHs with consistent rural/urban status, Census region, ownership, or system affiliation across the study period. Thus, the subset of CAHs examined in each stratified analysis is smaller than the full CAH sample.</p>
+    <p>errors or extreme outliers, we proceeded with a descriptive analysis of patient revenue and volume trends by year. We first calculated revenue and volume trends among all CAHs meeting study inclusion criteria. Next, we stratified our analysis by additional characteristics of the CAHs, including rurality (as identified by the Federal Office of Rural Health Policy in the Health Resources &amp; Services Administration for fiscal year 2025),7 Census region, ownership (for-profit versus governmentowned versus nonprofit, as identified by cost report Worksheet S-2, Part I, Line 21), and system affiliation (as identified by cost report Worksheet S-2, Part I, Lines 141 – 143).</p>
+    <div class="table-wrap">
+      <table>
+        <caption>APPENDIX TABLE A2. Average Outpatient Daily Revenue Among Critical Access Hospitals, 2017 – 2024</caption>
+        <thead>
+          <tr>
+            <th scope="col">2017</th>
+            <th scope="col">2018</th>
+            <th scope="col">2019</th>
+            <th scope="col">2020</th>
+            <th scope="col">2021</th>
+            <th scope="col">2022</th>
+            <th scope="col">2023</th>
+            <th scope="col">2024</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">All Sampled CAHs (n = 1,139)a $132,454</th>
+            <td>$138,340</td>
+            <td>$145,554</td>
+            <td>$139,010</td>
+            <td>$157,407</td>
+            <td>$169,493</td>
+            <td>$184,477</td>
+            <td>$198,719</td>
+          </tr>
+          <tr>
+            <th scope="row">By Hospital Characteristicb</th>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Rural $130,370</th>
+            <td>$135,883</td>
+            <td>$143,031</td>
+            <td>$136,528</td>
+            <td>$154,582</td>
+            <td>$166,279</td>
+            <td>$180,856</td>
+            <td>$195,011</td>
+          </tr>
+          <tr>
+            <th scope="row">Urban $194,526</th>
+            <td>$211,516</td>
+            <td>$220,679</td>
+            <td>$212,948</td>
+            <td>$241,572</td>
+            <td>$265,220</td>
+            <td>$292,315</td>
+            <td>$309,160</td>
+          </tr>
+          <tr>
+            <th scope="row">Midwest $130,298</th>
+            <td>$135,964</td>
+            <td>$143,128</td>
+            <td>$137,525</td>
+            <td>$155,478</td>
+            <td>$167,064</td>
+            <td>$181,167</td>
+            <td>$196,283</td>
+          </tr>
+          <tr>
+            <th scope="row">Northeast $206,166</th>
+            <td>$209,868</td>
+            <td>$222,249</td>
+            <td>$210,440</td>
+            <td>$240,327</td>
+            <td>$260,039</td>
+            <td>$282,547</td>
+            <td>$303,381</td>
+          </tr>
+          <tr>
+            <th scope="row">South $112,569</th>
+            <td>$115,809</td>
+            <td>$119,098</td>
+            <td>$110,840</td>
+            <td>$124,659</td>
+            <td>$135,208</td>
+            <td>$146,030</td>
+            <td>$153,534</td>
+          </tr>
+          <tr>
+            <th scope="row">West $141,206</th>
+            <td>$150,915</td>
+            <td>$161,218</td>
+            <td>$155,652</td>
+            <td>$177,231</td>
+            <td>$190,281</td>
+            <td>$209,899</td>
+            <td>$227,851</td>
+          </tr>
+          <tr>
+            <th scope="row">For-Profit $157,061</th>
+            <td>$163,901</td>
+            <td>$164,226</td>
+            <td>$146,655</td>
+            <td>$165,747</td>
+            <td>$176,369</td>
+            <td>$191,886</td>
+            <td>$206,269</td>
+          </tr>
+          <tr>
+            <th scope="row">Government-Owned $95,736</th>
+            <td>$99,809</td>
+            <td>$104,944</td>
+            <td>$100,963</td>
+            <td>$113,481</td>
+            <td>$122,782</td>
+            <td>$133,175</td>
+            <td>$142,507</td>
+          </tr>
+          <tr>
+            <th scope="row">Nonprofit $159,222</th>
+            <td>$166,579</td>
+            <td>$175,754</td>
+            <td>$167,884</td>
+            <td>$190,830</td>
+            <td>$204,971</td>
+            <td>$223,137</td>
+            <td>$240,961</td>
+          </tr>
+          <tr>
+            <th scope="row">Affiliated $164,678</th>
+            <td>$172,459</td>
+            <td>$182,043</td>
+            <td>$172,858</td>
+            <td>$195,112</td>
+            <td>$209,359</td>
+            <td>$225,656</td>
+            <td>$242,502</td>
+          </tr>
+          <tr>
+            <th scope="row">Unaffiliated $113,875</th>
+            <td>$119,163</td>
+            <td>$125,242</td>
+            <td>$119,995</td>
+            <td>$136,473</td>
+            <td>$146,838</td>
+            <td>$160,989</td>
+            <td>$173,551</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Notes: Outpatient revenue adjusted to 2024 dollars. aThe number of unique CAHs reported in this table is slightly less than the number reported in Table 1. This is because Table 1 includes all CAHs with available revenue or volume data (or both) across the full study period. b Stratified analyses focus on CAHs with consistent rural/urban status, Census region, ownership, or system affiliation across the study period. Thus, the subset of CAHs examined in each stratified analysis is smaller than the full CAH sample.</p>
+  </main>
+  <footer>
+    <p><strong>Accessibility &amp; Review Notice:</strong> Full verbatim WCAG 2.2 AA accessible HTML edition extracted directly from the archived original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Automated structural checks complete; held unsigned pending independent human review.</p>
+  </footer>
+</body>
+</html>

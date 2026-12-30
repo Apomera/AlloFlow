@@ -3,6 +3,7 @@
 // SSR safety, and Help Mode regressions across Assignment Center, Directions Composer,
 // Large File Transcription Modal, End Session Preview, Video Reference Player Overlay, and XP Modal.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -158,7 +159,7 @@ describe('Wave K Resource Clarity, Reading Settings, Privacy/Media Safety, SSR &
 
     const hsRaw = readFileSync(resolve(process.cwd(), 'help_strings.js'), 'utf8');
     expect((hsRaw.match(/WCAG 2\.1/g) || []).length).toBe(1);
-    const hsObj = vm.runInNewContext('(' + hsRaw.slice(hsRaw.indexOf('{'), hsRaw.lastIndexOf('}') + 1) + ')');
+    const hsObj = vm.runInNewContext('(' + hsRaw.slice(indexOfOrThrow(hsRaw, '{'), hsRaw.lastIndexOf('}') + 1) + ')');
     const keyRe = /(?:['"]?data-help-key['"]?|['"]?helpKey['"]?)\s*[:=]\s*["']([a-z0-9_]+)["']/g;
     for (const srcFile of WAVE_K_SOURCES) {
       const txt = readFileSync(resolve(process.cwd(), srcFile), 'utf8');

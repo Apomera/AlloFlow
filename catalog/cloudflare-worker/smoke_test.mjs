@@ -120,23 +120,34 @@ const run = async () => {
   r = await worker.fetch(jsonPost('/submitBug', { what: 'boom' }), ENV);
   ok(r.status === 503, '/submitBug without KV binding → 503 (got ' + r.status + ')');
 
-  // 12. validation: empty report → 400
+  // 12. validation: legacy free-text report rejected → 422 choices_only_required
   r = await worker.fetch(jsonPost('/submitBug', { type: 'Bug Report' }), ENVKV);
-  ok(r.status === 400, '/submitBug with no what/steps → 400 (got ' + r.status + ')');
+  ok(r.status === 422, '/submitBug with legacy free-text fields → 422 (got ' + r.status + ')');
 
-  // 13. happy path → 201, stored in KV
-  r = await worker.fetch(jsonPost('/submitBug', { type: 'Bug Report', what: 'TypeError at line 5', steps: 'clicked export', browser: 'UA', url: 'https://app/x' }), ENVKV);
-  ok(r.status === 201, '/submitBug valid → 201 (got ' + r.status + ')');
+  // 13. happy path (bug_report_v2 choices-only) → 201, stored in KV
+  const validBugV2 = {
+    schema: 'bug_report_v2',
+    category: 'click',
+    area: 'reading',
+    build: '2026-12-23',
+    browser_family: 'chrome',
+    device_kind: 'computer',
+    url_path: '/app',
+    error_count: 1,
+    error_codes: ['type_error'],
+  };
+  r = await worker.fetch(jsonPost('/submitBug', validBugV2), ENVKV);
+  ok(r.status === 201, '/submitBug valid bug_report_v2 → 201 (got ' + r.status + ')');
   const bbody = await r.json();
   ok(bbody.ok === true && /^bug:\d+:/.test(bbody.id), 'returns ok + bug:<ts>:<rand> id');
   ok(kvStore.size === 1, 'report written to KV');
   const stored = JSON.parse([...kvStore.values()][0]);
-  ok(stored.kind === 'bug_report' && stored.what === 'TypeError at line 5', 'stored record shape correct');
+  ok(stored.kind === 'bug_report' && stored.schema_version === '2.0' && stored.category === 'click', 'stored record shape correct');
 
-  // 14. PII flagged (does not block)
+  // 14. free-text PII payload rejected → 422 choices_only_required (does not store)
   r = await worker.fetch(jsonPost('/submitBug', { what: 'student Jamie, ssn 123-45-6789' }), ENVKV);
   const pb = await r.json();
-  ok(r.status === 201 && pb.pii_findings_count >= 1, '/submitBug flags PII (SSN) → count >= 1');
+  ok(r.status === 422 && pb.error === 'choices_only_required' && kvStore.size === 1, '/submitBug rejects legacy free-text PII → 422 choices_only_required');
 
   // 15. GET /bugs disabled without ADMIN_TOKEN → 501
   r = await worker.fetch(req('/bugs'), ENVKV);
@@ -148,7 +159,7 @@ const run = async () => {
   ok(r.status === 401, 'GET /bugs wrong token → 401 (got ' + r.status + ')');
   r = await worker.fetch(req('/bugs', { headers: { Authorization: 'Bearer sekret' } }), ENVADMIN);
   const lb = await r.json();
-  ok(r.status === 200 && lb.ok === true && lb.count === 2, 'GET /bugs valid token → 200 + lists 2 reports (got ' + r.status + '/' + (lb && lb.count) + ')');
+  ok(r.status === 200 && lb.ok === true && lb.count === 1, 'GET /bugs valid token → 200 + lists 1 report (got ' + r.status + '/' + (lb && lb.count) + ')');
 
   // ── /submit (lessons): validation + happy path + private-storage failure → 503 ──
   const validAff = { author_or_authorized: true, no_pii: true, license_agreed: true, age_eligible: true };

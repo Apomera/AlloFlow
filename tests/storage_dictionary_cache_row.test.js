@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const modulesDir = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -15,8 +16,8 @@ const BASE = process.env.STORAGE_LANE_BASE || '';
 const anti = readFileSync(BASE ? resolve(BASE, 'AlloFlowANTI.txt') : resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
 
 function loadInventory() {
-  const start = anti.indexOf('const ALLO_STORAGE_INVENTORY = (() => {');
-  const end = anti.indexOf('\nconst _alloCreateDefaultStudentProjectSettings', start);
+  const start = indexOfOrThrow(anti, 'const ALLO_STORAGE_INVENTORY = (() => {');
+  const end = indexOfOrThrow(anti, '\nconst _alloCreateDefaultStudentProjectSettings', { from: start });
   if (start < 0 || end < 0) throw new Error('Storage inventory helper block not found');
   return new Function(anti.slice(start, end) + '\nreturn ALLO_STORAGE_INVENTORY;')();
 }
@@ -100,9 +101,9 @@ describe('dictionary cache inventory (ALLO_STORAGE_INVENTORY)', () => {
 
   it('the host passes a delete action and the summary to the dialog, refreshes, and announces', () => {
     expect(anti).toMatch(/deleteCachedPdfRemediationEntry, deleteDictionaryCache, dictionaryCacheSummary, downloadKokoroModel/);
-    const start = anti.indexOf('const deleteDictionaryCache = () => {');
+    const start = indexOfOrThrow(anti, 'const deleteDictionaryCache = () => {');
     expect(start).toBeGreaterThan(0);
-    const body = anti.slice(start, anti.indexOf('\n  };', start));
+    const body = anti.slice(start, indexOfOrThrow(anti, '\n  };', { from: start }));
     expect(body).toContain('ALLO_STORAGE_INVENTORY.clearDictionaryCache(localStorage)');
     expect(body).toContain('refreshStorageManagerInventory()');
     expect(body).toContain("t('toasts.dictionary_cache_deleted') || 'Word data for glossaries deleted from this device.'");

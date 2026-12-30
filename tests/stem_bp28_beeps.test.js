@@ -8,6 +8,7 @@
 // beep is the REAL hub stemBeep cut from the hub source. STEM_TOOL_DIR picks the tool copies (default
 // stem_lab), STEM_HUB the hub.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -64,7 +65,7 @@ function extractBalanced(src, openAt) {
 function extractFunction(src, name) {
   const m = new RegExp('function ' + name + '\\s*\\(').exec(src);
   expect(m, 'hub declares ' + name).not.toBeNull();
-  const open = src.indexOf('{', m.index);
+  const open = indexOfOrThrow(src, '{', { from: m.index });
   return src.slice(m.index, open) + extractBalanced(src, open);
 }
 function loadHubSound() {

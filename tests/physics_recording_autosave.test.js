@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const hostSource = readFileSync('stem_lab/stem_lab_module.js', 'utf8');
 const savers = [];
 let P;
 
 function hostBlock(name) {
-  const start = hostSource.indexOf('// ' + name + '_START');
-  const end = hostSource.indexOf('// ' + name + '_END', start);
+  const start = indexOfOrThrow(hostSource, '// ' + name + '_START');
+  const end = indexOfOrThrow(hostSource, '// ' + name + '_END', { from: start });
   if (start < 0 || end < 0) throw new Error('Missing host helper: ' + name);
   return hostSource.slice(start, end);
 }
@@ -24,7 +25,7 @@ function autosave() {
   // 07ab565373: the saver reaches storage through the hub's _stemStudentStorage() (defined above the
   // autosave block; it picks sessionStorage on shared/student devices, else window.localStorage).
   win.localStorage = storage;
-  const studentStorage = hostSource.slice(hostSource.indexOf('function _stemStudentStorage() {'), hostSource.indexOf('function _stemIsCanvasHost()'));
+  const studentStorage = hostSource.slice(indexOfOrThrow(hostSource, 'function _stemStudentStorage() {'), indexOfOrThrow(hostSource, 'function _stemIsCanvasHost()'));
   const saver = Function('window', 'document', 'localStorage',
     studentStorage + hostBlock('BEEHIVE_PERSISTENCE_HELPER') + hostBlock('STEM_AUTOSAVE') + '\nreturn _createStemAutosave();'
   )(win, doc, storage);

@@ -118,7 +118,7 @@ async function fullscreenInspection(page: Page) {
 async function recordedScene(page: Page, goal: string, source: string, saved: any) {
   await expect(strip(page)).toHaveAttribute('data-inspection-state', 'ready');
   await expect(strip(page)).toHaveAttribute('data-inspection-goal', goal); await expect(strip(page)).toHaveAttribute('data-inspection-source', source);
-  await expect(strip(page)).toContainText('Recorded conditions restored'); await expect(strip(page)).toContainText('The original animation frame was not recorded.');
+  await expect(strip(page)).toContainText('The saved flight is set up again'); await expect(strip(page)).toContainText('The original animation frame was not recorded.');
   const actual = await page.evaluate(() => {
     const w = window as any, rec = w.__glCanvas().rec, flock = rec.scene.getObjectByName('migration-flock'), vectors = rec.scene.getObjectByName('migration-speed-vectors');
     return { ack: document.querySelector('.migration-flight-stage')?.getAttribute('data-flight-challenge-frame'),
@@ -161,7 +161,7 @@ async function learningJourney(page: Page, touch: boolean) {
   for (const box of buttons) { expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44); }
   const backBox = await back(page).boundingBox(); expect(backBox!.height).toBeGreaterThanOrEqual(44);
   await activate(page, page.getByRole('button', { name: 'Side', exact: true }), touch);
-  await expect(strip(page)).toHaveAttribute('data-inspection-state', 'changed'); await expect(strip(page)).not.toContainText('Recorded conditions restored'); await assertInspectionVisible(page);
+  await expect(strip(page)).toHaveAttribute('data-inspection-state', 'changed'); await expect(strip(page)).not.toContainText('The saved flight is set up again'); await assertInspectionVisible(page);
   await activate(page, back(page), touch); await expect(field(page)).toBeFocused(); expect(await draftIdentity(page)).toEqual(draft);
   await activate(page, inspect(page, 'snapshot'), touch); await recordedScene(page, goal, 'snapshot', before.flightChallenges.work[goal].attempts[0].snapshot);
   await activate(page, back(page), touch); await expect(field(page)).toBeFocused(); expect(await draftIdentity(page)).toEqual(draft);

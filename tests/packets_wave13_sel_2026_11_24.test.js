@@ -641,13 +641,13 @@ describe('Wave 4C — Maker Page UI, Reopen Round-Trip, Batch .zip & #5 Static/C
     expect(d.getElementById('product-name').textContent.trim()).toBe('AlloFlow Packets');
     expect((d.body.textContent.match(/AlloFlow Packets/g) || []).length).toBe(1);
 
-    // Proof fold & accurate asset count (14 files: html + icon + 3 css + 9 js)
+    // Count all assets, including the offline advisory presenter.
     const proof = d.querySelector('details.proof');
     expect(proof.hasAttribute('open')).toBe(false);
     expect(proof.querySelector('summary').textContent.trim()).toMatch(/^This page runs without AI\. No account\. Nothing you choose leaves your device\./);
     const assetCount = 1 + d.querySelectorAll('link[rel="icon"], link[rel="stylesheet"], script[src]').length;
-    expect(assetCount).toBe(14);
-    expect(d.getElementById('file-count').textContent.trim()).toBe('fourteen');
+    expect(assetCount).toBe(17);
+    expect(d.getElementById('file-count').textContent.trim()).toBe('seventeen');
 
     // Footer & Look inside a file naming
     expect(d.querySelector('footer a[href="packets-feedback.html#from-packets-sel"]')).toBeTruthy();

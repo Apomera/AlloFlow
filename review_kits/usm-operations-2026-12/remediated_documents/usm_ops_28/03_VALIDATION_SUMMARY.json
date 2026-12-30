@@ -1,0 +1,75 @@
+{
+  "document": {
+    "title": "USM Lewiston-Auburn Campus AED Locations Floor Plan",
+    "department": "USM Public Safety, University of Southern Maine",
+    "sourceUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2026/01/Lewiston-Auburn-Campus.pdf",
+    "originalPages": 2,
+    "structure": "Accessible 2-floor plan figure summary + 3-location scoped AED directory table, tel: emergency links",
+    "signed": false
+  },
+  "verapdfUa2": {
+    "before": {
+      "compliant": false,
+      "passedChecks": 1715,
+      "failedChecks": 17,
+      "passedRules": 1723,
+      "failedRules": 4,
+      "failedSummaries": [
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 4,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.5.28.2",
+          "testNumber": 1,
+          "failedChecks": 11,
+          "description": "A Figure structure element shall have at least one of the following properties: a) an alternate description (Alt property), as specified in ISO 32000-2:2020, 14.9.3; b) a replacement text (ActualText property) that represents the content enclosed by the Figure structure element"
+        }
+      ]
+    },
+    "after": {
+      "compliant": true,
+      "passedChecks": 7050,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 34,
+    "incomplete": 0,
+    "details": []
+  },
+  "stage1ComprehensiveQa": {
+    "fails": 0,
+    "warns": 0
+  },
+  "stage2SpeechDryRun": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

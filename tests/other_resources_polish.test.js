@@ -193,6 +193,41 @@ describe('Sentence Frames polish: progress pill, word bank usage, listen to draf
     ...extra,
   });
 
+  it('keeps draft actions paired with their disclosure and never claims completion for a partial response', () => {
+    const props = sfProps({ 0: 'evaporation' });
+    props.generatedContent.data.conventionsPolicy = 'strict_35';
+    const el = mount(React.createElement(window.AlloModules.SentenceFramesView, props));
+    const toggle = el.querySelector('[data-scaffolds-draft-toggle]');
+    const actions = el.querySelector('[data-scaffolds-draft-actions]');
+    expect(toggle.getAttribute('aria-controls')).toBe(actions.id);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(el.querySelector('[data-scaffolds-progress]').textContent).toContain('1 / 3 prompts started');
+    expect(el.querySelector('[data-scaffolds-evidence-chip]').textContent).toContain('35%');
+    expect(el.querySelector('[data-scaffolds-evidence-chip]').textContent).not.toMatch(/completed|0% spelling/);
+    expect(actions.querySelector('[data-scaffolds-download-portfolio]')).toBeTruthy();
+    act(() => toggle.click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(actions.getAttribute('data-scaffolds-draft-actions')).toBe('open');
+    toggle.getClientRects = () => [{}];
+    const listen = actions.querySelector('[data-scaffolds-listen-draft]');
+    act(() => {
+      listen.focus();
+      listen.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    });
+    expect(document.activeElement).toBe(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(el.querySelector('[data-help-key="scaffolds_student_input"]').value).toBe('evaporation');
+  });
+
+  it('isolates localized counts and uses the original prompt number when a level is selected', () => {
+    const strings = { 'scaffolds.prompts_progress': 'بدأت الإجابة عن {filled} من {total}', 'scaffolds.prompt_position': 'السؤال {number} من {total}' };
+    const el = mount(React.createElement(window.AlloModules.SentenceFramesView, sfProps({}, { t: k => strings[k] || k })));
+    expect(el.querySelector('[data-scaffolds-progress] bdi').textContent).toBe('بدأت الإجابة عن 0 من 3');
+    act(() => el.querySelector('[data-tier-filter="bridging"]').click());
+    expect(el.querySelector('[data-scaffolds-step] bdi').textContent).toBe('السؤال 3 من 3');
+    expect(el.querySelector('[data-help-key="scaffolds_student_input"]').getAttribute('dir')).toBe('auto');
+  });
+
   it('tracks live progress, highlights used word bank terms, listens to assembled draft, and filters by tier', () => {
     const player = makeFakeSpeechPlayer();
     window.AlloSpeechPlayer = player;

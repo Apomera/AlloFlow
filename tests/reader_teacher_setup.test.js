@@ -87,6 +87,147 @@ const click = node => act(() => { expect(node).not.toBeNull(); node.click(); });
 const expanded = () => toggle().getAttribute('aria-expanded') === 'true';
 const shown = node => !!node && !node.closest('[hidden]') && !node.closest('[style*="display: none"]');
 
+describe('original Lesson Map reading', () => {
+  it('uses the authored diagram only for the exact sample and follows real sentence boundaries', () => {
+    loadAlloModule('view_lesson_map_module.js');
+    const MapView = window.AlloModules.LessonMapView;
+    const setInputText = vi.fn();
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root.render(React.createElement(MapView, {
+      isTeacherMode: true, t: k => k, addToast: vi.fn(), aiTextAvailable: false,
+      inputText: '', setInputText, setSourceTopic: vi.fn(), setGradeLevel: vi.fn(), history: [],
+    })));
+    click(find('[data-lesson-map-branch="lesson"]'));
+    click(find('[data-lesson-map-starter="photosynthesis"]'));
+    const text = setInputText.mock.calls.at(-1)[0];
+    expect(text).toMatch(/^Photosynthesis is the process/);
+    expect(MapView.readingGuideFor(text + ' More.')).toBeNull();
+    act(() => root.unmount());
+    host.remove();
+    // A target-language setting can travel with the original even when the sample text is unchanged.
+    const snapshot = contract.createSourceSnapshot(text, { language: 'Arabic', sourceArtifactId: 'sample-guide', selection: 'input' });
+    const original = contract.createSupportedReading(snapshot, { id: 'sample-reading' });
+    const page = mount({ inLessonMapViewer: true, generatedContent: original, history: [original], sourceTopic: 'Photosynthesis' });
+    const passage = find('[data-original-source]');
+    expect(passage.dir).toBe('auto');
+    expect(passage.lang).toBe('en');
+    expect(find('[data-reader-metadata]').textContent).not.toContain('Arabic');
+    const read = find('[data-guide-toggle]');
+    const points = () => find('[data-plant-point][aria-pressed="true"]');
+    const active = () => [...passage.querySelectorAll('[data-exact-sentence-stop]')].filter(shown);
+    expect(passage.textContent).toBe(text);
+    expect(active()).toHaveLength(6);
+    expect(find('[data-lesson-term]').textContent).toBe('sunlight');
+    expect(points().dataset.plantPoint).toBe('light');
+    click(read);
+    expect(active()).toHaveLength(1);
+    click(find('[data-guide-next]'));
+    click(find('[data-guide-next]'));
+    expect(active()[0].textContent).toContain('carbon dioxide');
+    expect(points().dataset.plantPoint).toBe('air');
+    click(find('[data-plant-point="water"]'));
+    expect(active()[0].querySelector('mark').textContent).toBe('water');
+    click(find('[data-plant-point="oxygen"]'));
+    expect(active()[0].textContent).toContain('oxygen');
+    click(find('[data-plant-find]'));
+    expect(document.activeElement).toBe(active()[0]);
+    click(find('[data-guide-next]'));
+    click(find('[data-guide-next]'));
+    expect(document.activeElement).toBe(read);
+    expect(active()).toHaveLength(6);
+    expect(passage.textContent).toBe(text);
+    click(find('[data-original-tools-toggle]'));
+    expect(shown(find('[data-diagram-toggle]'))).toBe(true);
+    click(find('[data-diagram-toggle]'));
+    expect(shown(find('[data-lesson-diagram]'))).toBe(false);
+    expect(find('[data-lesson-term]')).toBeNull();
+    expect(passage.textContent).toBe(text);
+    page.render({ isZenMode: true });
+    expect(find('[data-original-source]')).toBe(passage);
+    expect(find('[data-lesson-diagram]')).toBeNull();
+  });
+
+  it('pins one local word tool, toggles back to reading and removes the shortcut without changing the source', () => {
+    const { original } = pair();
+    const page = mount({ inLessonMapViewer: true, generatedContent: original, history: [original] });
+    const passage = find('[data-original-source]');
+    const menu = find('[data-original-tools-toggle]');
+    const choose = mode => act(() => {
+      const input = find('[data-original-shortcut-picker] select');
+      input.value = mode;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(find('[data-original-shortcut]')).toBeNull();
+    click(menu);
+    choose('define');
+    click(menu);
+    expect(shown(find('[data-original-shortcut-picker]'))).toBe(false);
+    const shortcut = find('[data-original-shortcut="define"]');
+    expect(shown(shortcut)).toBe(true);
+    expect(localStorage.getItem('alloflow_original_reading_shortcut')).toBe('define');
+    click(shortcut);
+    expect(page.props.setInteractionMode).toHaveBeenCalledWith('define');
+    page.render({ interactionMode: 'define' });
+    expect(shortcut.getAttribute('aria-pressed')).toBe('true');
+    click(shortcut);
+    expect(page.props.setInteractionMode).toHaveBeenCalledWith('read');
+    page.render({ interactionMode: 'read' });
+    click(menu);
+    choose('display');
+    click(menu);
+    const displayPin = find('[data-original-shortcut="display"]');
+    click(displayPin);
+    const width = find('[data-reader-display-panel] input');
+    expect(shown(width)).toBe(true);
+    act(() => width.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(document.activeElement).toBe(displayPin);
+    expect(displayPin.getAttribute('aria-expanded')).toBe('false');
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    click(menu);
+    choose('');
+    expect(localStorage.getItem('alloflow_original_reading_shortcut')).toBeNull();
+    expect(find('[data-original-shortcut]')).toBeNull();
+    expect(find('[data-original-source]')).toBe(passage);
+    expect(passage.textContent).toBe(TEXT);
+  });
+
+  it.each([false, true])('puts the exact text before setup and restores tools focus (family = %s)', isParentMode => {
+    const { original } = pair();
+    const page = mount({ inLessonMapViewer: true, isParentMode, generatedContent: original, history: [original], sourceTopic: 'Plants' });
+    const passage = find('[data-original-source]');
+    const menu = find('[data-original-tools-toggle]');
+    const primary = find('[data-reader-primary-tools]');
+    expect(find('[data-original-lesson-heading] h3').textContent).toBe('Plants');
+    expect(setup().textContent).toContain(isParentMode ? 'Reading settings' : 'Teacher setup');
+    expect(passage.textContent).toBe(TEXT);
+    expect(passage.compareDocumentPosition(setup()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(find('[data-reading-version="original"]')).toBeNull();
+    expect(shown(find('[data-reader-listen]'))).toBe(true);
+    expect(shown(primary)).toBe(false);
+    expect(document.getElementById(menu.getAttribute('aria-controls')).contains(primary)).toBe(true);
+    act(() => menu.click());
+    expect(shown(primary)).toBe(true);
+    const focus = find('[data-reader-focus-view]');
+    act(() => { focus.focus(); focus.click(); });
+    page.render({ isZenMode: true });
+    expect(find('[data-original-source]')).toBe(passage);
+    page.render({ isZenMode: false });
+    expect(find('[data-original-source]')).toBe(passage);
+    expect(find('[data-reader-focus-view]')).toBe(focus);
+    // JSDOM does not lay out the visible tools toggle.
+    const restored = find('[data-original-tools-toggle]');
+    expect(restored).toBe(menu);
+    expect(shown(restored)).toBe(true);
+    restored.getClientRects = () => [restored.getBoundingClientRect()];
+    act(() => focus.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(document.activeElement).toBe(restored);
+    expect(shown(primary)).toBe(false);
+    expect(passage.textContent).toBe(TEXT);
+  });
+});
+
 describe('one teacher setup panel', () => {
   it('keeps original word help authoring in setup while reading controls stay visible', () => {
     const { original, adapted } = pair();
@@ -161,6 +302,48 @@ describe('one teacher setup panel', () => {
     mount({ generatedContent: adapted, history: [] });
     expect(expanded()).toBe(true);
     expect(shown(find('[data-instructional-role]'))).toBe(true);
+  });
+
+  it('keeps the missing-source warning visible above the Lesson Map passage and lets teachers resolve it', () => {
+    const { adapted } = pair();
+    delete adapted.sourceSnapshot;
+    const { render } = mount({ inLessonMapViewer: true, generatedContent: adapted, history: [] });
+    expect(expanded()).toBe(false);
+    const warning = find('[data-teacher-setup-attention]');
+    expect(shown(warning)).toBe(true);
+    expect(warning.textContent).toContain('Original not captured. Check the matching source before sharing.');
+    expect(find('[data-reader-passage-actions] [data-reading-versions]')).toBeNull();
+    expect(shown(find('[data-reader-listen]'))).toBe(true);
+    render({ inLessonMapViewer: false });
+    expect(expanded()).toBe(true);
+    render({ inLessonMapViewer: true });
+    click(toggle());
+    expect(shown(find('[data-instructional-role]'))).toBe(true);
+    expect(find('[data-reading-version="original"]').disabled).toBe(true);
+    click(toggle());
+    render({ isTeacherToolbarExpanded: true });
+    expect(expanded()).toBe(true);
+  });
+
+  it('keeps real version choices available and opens an unconfirmed replacement in the Lesson Map', () => {
+    const { original, adapted } = pair();
+    const { render } = mount({ inLessonMapViewer: true, generatedContent: adapted, history: [original, adapted] });
+    expect(expanded()).toBe(false);
+    expect(find('[data-reading-version="original"]').disabled).toBe(false);
+    expect(find('[data-reading-version="both"]').disabled).toBe(false);
+    const main = { ...adapted, instructionalText: { ...adapted.instructionalText, role: 'primary' } };
+    render({ generatedContent: main, history: [original, main] });
+    expect(expanded()).toBe(true);
+  });
+
+  it('shows the student title once when it is already the opening heading and keeps a distinct title', () => {
+    const { adapted } = pair();
+    const item = { ...adapted, title: 'Green leaves', data: '## Green leaves\n\n' + TEXT };
+    const { render } = mount({ isTeacherMode: false, generatedContent: item, history: [item] });
+    expect(find('[data-reader-metadata] h4')).toBeNull();
+    expect(find('[data-reading-passage]').textContent).toContain('Green leaves');
+    render({ generatedContent: { ...item, title: 'A plant study' } });
+    expect(find('[data-reader-metadata] h4').textContent).toBe('A plant study');
   });
 
   it.each([{ isTeacherMode: false }, { isStudentPreview: true }])('omits setup for %j', extra => {

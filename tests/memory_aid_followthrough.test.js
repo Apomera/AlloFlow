@@ -1,4 +1,5 @@
 import {beforeAll,afterEach,describe,it,expect,vi} from 'vitest';
+import {sliceBetween} from './helpers/anchored_slice.js';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -87,14 +88,12 @@ describe('Memory Aid target preview',()=>{
     expect(generate.mock.calls[1][4]).toEqual({memoryAidTargets:['Solid shape and volume'],memoryAidPreviewSource:'Original lesson',memoryAidCount:1});
   });
   it.each(['preview','changed-source'])('does not generate images or save a resource for %s',async mode=>{
-    const source=readFileSync(resolve('generate_dispatcher_source.jsx'),'utf8');const from=source.indexOf("} else if (type === 'memory-aid') {");const to=source.indexOf("} else if (type === 'anchor-chart') {",from);const branch=source.slice(from,to).replace('} else if','if')+'}';
+    const source=readFileSync(resolve('generate_dispatcher_source.jsx'),'utf8');const branch=sliceBetween(source,"} else if (type === 'memory-aid') {","} else if (type === 'anchor-chart') {",{file:'generate_dispatcher_source.jsx'}).replace('} else if','if')+'}';
     // The branch reads handleGenerate's own `_seed` local: run the real statement that derives it.
-    const seedFrom=source.indexOf('let _seed;');const seedTo=source.indexOf("const _blankStart = _seed?.kind === 'blank';",seedFrom);
-    if(seedFrom<0||seedTo<0)throw new Error('generate_dispatcher_source.jsx: the _seed derivation statement was not found');
+    const seedStmt=sliceBetween(source,'let _seed;',"const _blankStart = _seed?.kind === 'blank';",{file:'generate_dispatcher_source.jsx',label:'_seed derivation'});
     // Module-level reviver the branch passes to JSON.parse (a missing name there is swallowed by the branch's own parse catch).
-    const reviverFrom=source.indexOf('const _GD_SAFE_JSON_REVIVER = ');
-    if(reviverFrom<0)throw new Error('generate_dispatcher_source.jsx: _GD_SAFE_JSON_REVIVER definition was not found');
-    const seedPrelude=source.slice(reviverFrom,source.indexOf('\n',reviverFrom))+'\n'+source.slice(seedFrom,seedTo);
+    const reviverLine=sliceBetween(source,'const _GD_SAFE_JSON_REVIVER = ','\n',{file:'generate_dispatcher_source.jsx',label:'_GD_SAFE_JSON_REVIVER'});
+    const seedPrelude=reviverLine+'\n'+seedStmt;
     const run=Function('env','with(env){return (async()=>{let content;let metaInfo;let memoryProgress=null;let memoryBaseline=null;'+seedPrelude+branch+';return content;})();}');
     const env={window,normalizeGenerationSeed:window.AlloModules.GenDispatcher.normalizeGenerationSeed,type:'memory-aid',switchView:false,keepLoading:false,generatedContent:{},configOverride:mode==='preview'?{memoryAidPreviewOnly:true}:{memoryAidPreviewSource:'Old source'},memoryAidSelectionMode:'auto-mix',memoryAidTypes:[],memoryAidAuthorshipMode:'generated',memoryAidReflectionLevel:'quick',memoryAidReasoningRequired:false,memoryAidCount:1,memoryAidIncludeVisuals:true,memoryAidIncludeHookFacts:false,usesLocalTextBackend:false,textToProcess:'Original lesson',sourceTopic:'Matter',effectiveGrade:'4',effectiveLanguage:'English',languageDirective:'',standardsDirective:'',emojiDirective:'',dokDirective:'',effCustomInstructions:'',universalImageStyle:'',imageGenerationStyle:'',useLowQualityVisuals:false,generationSignal:null,setIsProcessing:()=>{},setActiveView:vi.fn(),setGenerationStep:()=>{},setGenerationTaskProgress:()=>{},warnLog:()=>{},addToast:()=>{},t:()=>'',cleanJson:x=>x,sanitizeMemoryAidPromptData:window.AlloModules.GenDispatcher.sanitizeMemoryAidPromptData,mergeMemoryAidProgress:window.AlloModules.GenDispatcher.mergeMemoryAidProgress,throwIfGenerationAborted:()=>{},getDefaultTitle:()=> 'Memory aids',_buildItemConfig:()=>({}),setHistory:vi.fn(),setGeneratedContent:vi.fn(),callGemini:vi.fn(async()=>JSON.stringify({title:'Matter',cards:[makeCard()]})),callImagen:vi.fn(),callGeminiVision:null};
     const result=await run(env);expect(env.callImagen).not.toHaveBeenCalled();expect(env.setHistory).not.toHaveBeenCalled();expect(env.setGeneratedContent).not.toHaveBeenCalled();

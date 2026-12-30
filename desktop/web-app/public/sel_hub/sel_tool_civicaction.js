@@ -2098,7 +2098,7 @@ window.SelHub = window.SelHub || {
             var okFn = function() { if (!mountedRef.current) return; addToast(__alloT('sel.civicaction.summary_copied', 'Civic action summary copied to clipboard'), 'success'); if (announceToSR) announceToSR('Civic action summary copied to clipboard.'); };
             var errFn = function() { if (!mountedRef.current) return; addToast(__alloT('sel.civicaction.copy_failed', 'Copy failed — try Download .txt'), 'warning'); };
             if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve().then(function() { return window.SelHub.copyText(body); }).then(function(ok) { if (ok !== false) okFn(); else errFn(); }).catch(errFn); return; }
-            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var execCopy = function() { var prevFocus = document.activeElement, ta = null; try { ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); return !!document.execCommand('copy'); } catch (_) { return false; } finally { if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} } if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} } } };
             var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
             if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve().then(function() { return window.alloCopyText(body); }).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }).catch(fallbackFn); return; }
             fallbackFn();
@@ -4691,9 +4691,13 @@ window.SelHub = window.SelHub || {
                   boxSizing: 'border-box'
                 }
               },
-                h('h4', { id: 'civ-offline-coach-heading', style: { margin: '0 0 6px 0', fontSize: 16, fontWeight: 800, color: th.ink } },
-                  __alloT('sel.civicaction.coach_title', 'Offline Civic Pitch & Dialogue Coach')
-                ),
+                h('details', { 'data-civ-offline-coach-details': 'true' },
+                  h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: th.ink } },
+                    h('h4', { id: 'civ-offline-coach-heading', style: { display: 'inline', margin: 0, fontSize: 16, fontWeight: 800, color: th.ink } },
+                      __alloT('sel.civicaction.coach_title', 'Offline Civic Pitch & Dialogue Coach')
+                    )
+                  ),
+                  h('div', { style: { marginTop: 8 } },
                 h('p', { style: { margin: '0 0 12px 0', fontSize: 13, lineHeight: 1.5, color: th.muted } },
                   __alloT('sel.civicaction.coach_subtitle', 'Test your civic opening locally without AI. Check whether your message names a concrete ask, local evidence, shared ground, and a clear next step.')
                 ),
@@ -4806,6 +4810,8 @@ window.SelHub = window.SelHub || {
                   h('p', { style: { margin: 0, fontSize: 13, fontStyle: 'italic', color: th.muted } },
                     h('strong', { style: { fontStyle: 'normal', color: th.ink } }, 'Prep reflection question: '), res.dialogueQuestion
                   )
+                )
+                )
                 )
               );
             })()

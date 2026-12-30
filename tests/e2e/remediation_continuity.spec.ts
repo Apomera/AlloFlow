@@ -189,6 +189,17 @@ for (const layout of [{ width: 1280, theme: 'light' }, { width: 320, theme: 'lig
     await setResult(page);
     await expect(page.getByTestId('pdf-workspace-header').getByRole('status')).toHaveText('Needs review');
     await checkWidth();
+    // A clipped inner row can pass the shell check while its button is unreachable.
+    const fields = await page.locator('#pdf-translate-lang, #pdf-simplify-level').evaluateAll(nodes =>
+      nodes.map(field => {
+        const row = field.parentElement!;
+        return { overflow: row.scrollWidth - row.clientWidth, width: field.clientWidth, available: row.clientWidth };
+      }));
+    expect(fields).toHaveLength(2);
+    for (const field of fields) {
+      expect(field.overflow).toBeLessThanOrEqual(1);
+      expect(field.width).toBeGreaterThanOrEqual(Math.min(field.available - 4, 120));
+    }
     await page.screenshot({ path: path.join(SHOTS, `results-${layout.width}-${layout.theme}.png`) });
     expect(errors).toEqual([]);
   });
@@ -768,6 +779,37 @@ test('results next action follows incomplete checks, manual review, repair findi
   await expect(primary).toHaveAccessibleName('Review document preservation'); await primary.click();
   await expect(page.locator('#pdf-content-fidelity-review')).toBeFocused();
   await expect(page.locator('#pdf-content-fidelity-review')).toContainText('Compare the table wording with the source.');
+  expect(errors).toEqual([]);
+});
+
+test('source locations are keyboard accessible and distinguish changed relationships from text loss', async ({ page }) => {
+  const { errors } = await mountWorkspace(page);
+  await setResult(page);
+  await completeResult(page, { integrityCoverage: 100, fidelityLimited: true, fidelityNotes: [
+    { kind: 'linkDestination', msg: 'Check this link.', count: 1, evidence: [
+      { link: 2, page: 3, reason: 'wrong-target', url: 'https://private.example.edu' },
+    ] },
+    { kind: 'tableAssociation', msg: 'Check these entries.', count: 12, evidence: [
+      { table: 1, row: 2, column: 3, reason: 'changed-cell', value: 'private cell' },
+      { table: 1, row: 4, column: 2, reason: 'wrong-header' },
+      { table: 1, row: 'private row', column: 2, reason: '__proto__' },
+    ] },
+  ] });
+  await page.locator('.pdf-workspace-primary').click();
+  const region = page.locator('#pdf-content-fidelity-review');
+  await expect(region).toBeFocused();
+  await expect(region).toContainText('Text coverage alone');
+  await expect(region).not.toContainText('some source text may not have carried over');
+  const links = region.locator('[data-source-locations="linkDestination"]');
+  const cells = region.locator('[data-source-locations="tableAssociation"]');
+  await links.locator('summary').focus(); await page.keyboard.press('Enter');
+  await expect(links.getByText('Page 3 · Link 2')).toBeVisible();
+  await expect(cells.locator('summary')).toHaveText('Source locations (2 of 12)');
+  await cells.locator('summary').focus(); await page.keyboard.press('Space');
+  await expect(cells.getByText('Table 1, row 4, column 2')).toBeVisible();
+  await expect(cells).toContainText('screen reader announces');
+  await expect(region).not.toContainText('private');
+  await page.keyboard.press('Enter'); await expect(cells).not.toHaveAttribute('open');
   expect(errors).toEqual([]);
 });
 

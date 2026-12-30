@@ -116,6 +116,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('traumaPsychoed')
     color: 'emerald',
     category: 'care-of-self',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _traT = (ctx && ctx.theme) || {};
       var _traHC = !!_traT.isContrast, _traL = !_traHC && !_traT.isDark;
@@ -181,7 +182,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('traumaPsychoed')
           { id: 'print', label: 'Handout', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Trauma Psychoeducation sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.traumapsychoed.a11y_trauma_psychoeducation_sections', "Trauma Psychoeducation sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -646,7 +647,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('traumaPsychoed')
       else if (view === 'print') body = renderPrintView();
       else body = renderHome();
 
-      return h('div', { className: 'selh-trauma', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Understanding Trauma' },
+      return h('div', { className: 'selh-trauma', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.traumapsychoed.a11y_understanding_trauma', "Understanding Trauma") },
         header(),
         navTabs(),
         h('div', { id: 'trauma-panel-' + view, role: 'tabpanel', 'aria-labelledby': 'trauma-tab-' + view }, body)

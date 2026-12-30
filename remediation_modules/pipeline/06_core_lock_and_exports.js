@@ -174,8 +174,11 @@
     // integrity sweep the main path runs (~17270/17290) over THIS run's output, instead of carrying the
     // prior run's fidelity state onto the panel/amber-asterisk. Pure functions, no state binding.
     computeStructuralFidelityNotes: _computeStructuralFidelityNotes,
+    captureSourceRelationships: (text, range, digest, workbookTables) => _alloSourceRelationships.capture(
+      typeof window !== 'undefined' && deps.publishSourceTelemetry !== false ? window : null, text, range, digest, workbookTables),
     calmBudgetMs: _alloCalmBudgetMs, // H15 (2026-07-26): throttle waits clamped to the batch per-file wall
     numericFidelityLosses: _numericFidelityLosses,
+    stripScanReadingMarkup: _alloStripOcrMarkup,
     numericValueEvidence: _alloValueEvidence,
     // C1: re-fix lanes MUST merge through this instead of assigning their fresh notes over the
     // whole array — durable extraction-time disclosures are not theirs to drop.
@@ -245,6 +248,7 @@
     encodeTranscriptPayload,
     decodeTranscriptPayload,
     transcribeMediaToPayload: _wrapAsync(transcribeMediaToPayload),
+    prepareImportedText: _wrapAsync(prepareImportedText),
     convertXlsxToMarkdownTables: _wrapAsync(convertXlsxToMarkdownTables),
     extractPdfTextDeterministic: _wrapAsync(extractPdfTextDeterministic),
     fixContrastViolations: _wrap(fixContrastViolations),
@@ -336,6 +340,8 @@
     weightedDeductions: _alloWeightedDeductions, // #5: single source for the output-audit deduction (single-chunk + chunked-merge)
     contrastFixPair: _alloContrastFixPair, // deterministic which-colour-to-move contrast fixer (auto | preserve fg/bg/both)
     applyStyleSeedToHtml: _wrap(applyStyleSeedToHtml),
+    buildSourceThemeCss: _wrap(_alloBuildSourceThemeCss),
+    applySourceThemeToHtml: _wrap(applySourceThemeToHtml),
     generateFullPackHTML: _wrap(generateFullPackHTML),
     runPdfBatchRemediation: _wrapAsync(runPdfBatchRemediation),
     proceedWithPdfTransform: _wrapAsync(proceedWithPdfTransform),
@@ -350,6 +356,7 @@
     discardResumableBatch: _clearActiveBatch,
     // Tier A #2: Adobe-style accessibility report generator
     generateAccessibilityReportHtml: _wrap(generateAccessibilityReportHtml),
+    computeTaggedPdfCheck: _wrap(_alloComputeTaggedPdfCheck),
     // Part 5: Opt-in flag-only fact check runner (never modifies the document)
     runFactCheckReview: _wrapAsync(runFactCheckReview),
     factReview: _alloFactReview,

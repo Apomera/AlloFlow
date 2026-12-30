@@ -35,6 +35,7 @@ const WorkRecord=(()=>{
   try{data=JSON.parse(raw)}catch{throw Error(invalid)}
   header(data);return data;
  }
+ const MAT_KINDS=['fraction_bars','place_value','area_model','number_line','equal_groups','word_problem','balance_scale','ten_frame','digit_columns'];
  function checkMat(info,mat){
   need(Array.isArray(mat));
   if(info.strips){
@@ -42,7 +43,12 @@ const WorkRecord=(()=>{
   }else if(info.jumps){
    need(mat.length===1&&jump.decode(info,mat[0])!==undefined);
   }else if(info.blocks){
-   need(mat.length===2&&mat.every(value=>blocks.decode(value)!==undefined));
+   const expectedPlaces=blocks.placesFor(info.start||0);
+   need(mat.length===2&&mat.every(value=>{
+    const decoded=blocks.decode(value);
+    if(decoded===undefined)return false;
+    return decoded===null||decoded.length===expectedPlaces;
+   }));
    need(!mat[0]||mat[1]);
   }else if(info.counters){
    need(mat.length===info.count&&mat.every(x=>Number.isInteger(x)&&x>=0&&x<=info.limit));
@@ -82,6 +88,6 @@ const WorkRecord=(()=>{
   });
   return {format:'math-work/1',code,version,support,name,date,example,rows};
  }
- return {parse,validate,encode,limit,invalid};
+ return {parse,validate,encode,limit,invalid,MAT_KINDS};
 })();
 if(typeof module==='object'&&module.exports)module.exports=WorkRecord;

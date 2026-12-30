@@ -15,7 +15,7 @@
 .drop-over { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; margin: 0; padding: 1rem; text-align: center; font-size: 1.5rem; font-weight: 700; color: var(--ink); background: var(--accent-soft); border: 4px dashed var(--accent); pointer-events: none; }
 
 /* What was found */
-.found { margin-top: 1.25rem; padding: clamp(1.1rem, 4vw, 1.75rem); background: var(--surface); border: 1px solid var(--line-strong); border-left: 8px solid var(--accent); border-radius: var(--radius); }
+.found { margin-top: 1.25rem; padding: clamp(1.1rem, 4vw, 1.75rem); background: var(--surface); border: 1px solid var(--line-strong); border-inline-start: 8px solid var(--accent); border-radius: var(--radius); }
 .found h2 { margin-top: 0.25rem; font-size: clamp(1.4rem, 1.2rem + 1vw, 1.9rem); letter-spacing: -0.016em; overflow-wrap: anywhere; }
 .found-line { margin-top: 0.4rem; color: var(--text); }
 .found-place { margin-top: 0.5rem; font-weight: 600; color: var(--ink); }
@@ -53,11 +53,22 @@ body.is-running { overflow: hidden; }
 .run-said:empty { display: none; }
 .run-bar .btn { min-height: 2.75rem; }
 .run-bar .btn-primary { border-color: var(--bar-ink); }
-.run-close { margin-left: auto; }
+.run-close { margin-inline-start: auto; }
 .run-close.is-confirming { background: var(--accent); border-color: var(--bar-ink); color: var(--on-accent); }
 .run-bar :focus-visible { outline-color: var(--bar-ink); }
 .run-host { flex: 1 1 auto; display: flex; min-height: 0; }
 .run-frame { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--surface); }
+.run-comfort { position: relative; }
+.run-comfort > summary { list-style: none; }
+.run-comfort-pop { position: absolute; inset-inline-end: 0; top: calc(100% + 0.35rem); z-index: 40; display: flex; flex-wrap: wrap; gap: 0.35rem; min-width: 15.5rem; max-width: min(22rem, 90vw); padding: 0.55rem; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: 0 10px 26px rgb(0 0 0 / 0.18); }
+.run-comfort .udl-comfort-btn[aria-pressed="true"],
+.run-comfort .udl-comfort-btn[aria-pressed="true"]:not(:disabled):hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+:is(html[data-udl-warm="1"], html[data-udl-hc="1"]) .run-bar { background: var(--surface); color: var(--ink); border-bottom: 2px solid var(--line-strong); }
+:is(html[data-udl-warm="1"], html[data-udl-hc="1"]) .run-frame { background: var(--bg); }
+@media (forced-colors: active) {
+  .run-comfort-pop { border-color: CanvasText; }
+  .run-comfort .udl-comfort-btn[aria-pressed="true"] { outline: 2px solid Highlight; }
+}
 
 @media (min-width: 40rem) {
   .run-said { flex: 0 1 auto; order: 0; }
@@ -80,7 +91,7 @@ body.is-running { overflow: hidden; }
 }
 
 :is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) .found {
-  border-left-color: var(--accent);
+  border-inline-start-color: var(--accent);
 }
 
 :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.drop, .drop-over, .found, .open-shelf, .open-progress, .shelf-row, .progress-row, .run, .run-frame) {
@@ -91,7 +102,7 @@ body.is-running { overflow: hidden; }
 }
 
 :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .found {
-  border-left-color: var(--accent);
+  border-inline-start-color: var(--accent);
 }
 
 :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .run-bar {
@@ -148,4 +159,12 @@ body.is-running { overflow: hidden; }
     outline: 3px solid Highlight;
     outline-offset: 2px;
   }
+}
+
+@media print {
+  header.top, footer.foot, .no-print, .proof, .skip, .run-bar, .drop-over, #drop-section, #drop-over, .udl-comfort-bar { display: none !important; }
+  body { background: #ffffff; color: #000000; color-scheme: light; }
+  body.is-running { overflow: visible; }
+  .run { position: static; background: #ffffff; }
+  .open-progress, .open-shelf { border-color: #000; box-shadow: none; break-inside: avoid; }
 }

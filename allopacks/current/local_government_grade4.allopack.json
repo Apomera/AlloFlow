@@ -104,6 +104,44 @@
             "label": "I found a rule in my town and worked out who made it",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "lg-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "lg-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "lg-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "lg-notes",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "lg-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "lg-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "lg-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "lg-faq",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "lg-challenge",
+            "instruction": 9
+          }
         ]
       },
       "meta": "4th Grade • 4 goals • trace a real rule"
@@ -206,6 +244,84 @@
                   "position": "bottom-right",
                   "anchorX": 83,
                   "anchorY": 75
+                }
+              ],
+              "explore": {
+                "imageHash": "img-28fr-54f47d1e",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "a-familiar-crossing",
+                  "label": "A familiar crossing",
+                  "description": "The painted stripes mark a place to cross. The reading uses a crosswalk as an example of a decision close to home.",
+                  "x": 15,
+                  "y": 26,
+                  "check": {
+                    "resourceRef": "lg-quiz",
+                    "itemKey": "question-6f0c2865aa"
+                  },
+                  "reading": {
+                    "resourceRef": "lg-reading",
+                    "cue": "There is a crosswalk near your school",
+                    "glossaryRef": "lg-glossary",
+                    "term": "Local"
+                  },
+                  "practice": {
+                    "question": "How could a class find out who manages this crossing?",
+                    "first": "Assume all streets have the same office.",
+                    "second": "Ask which local office runs this street.",
+                    "correctIndex": 1,
+                    "hint": "The lesson says jobs can vary. Begin with the particular road in the picture."
+                  }
+                },
+                {
+                  "id": "library-hours",
+                  "label": "Library hours",
+                  "description": "Opening the library takes staff time and money. A budget helps a town decide which services it can offer.",
+                  "x": 50,
+                  "y": 23,
+                  "check": {
+                    "resourceRef": "lg-quiz",
+                    "itemKey": "question-7a6c8ea417"
+                  },
+                  "reading": {
+                    "resourceRef": "lg-reading",
+                    "cue": "Someone set the hours at the library",
+                    "glossaryRef": "lg-glossary",
+                    "term": "Service"
+                  },
+                  "practice": {
+                    "question": "Which new plan might require money for extra staff time?",
+                    "first": "Opening the library for more hours",
+                    "second": "Choosing a name for the reading club",
+                    "correctIndex": 0,
+                    "hint": "Think about when a worker would need to be in the building."
+                  }
+                },
+                {
+                  "id": "a-playground-choice",
+                  "label": "A playground choice",
+                  "description": "Imagine the town can pay for a roof repair or a new slide this year. A council would have to weigh those needs.",
+                  "x": 51,
+                  "y": 74,
+                  "check": {
+                    "resourceRef": "lg-quiz",
+                    "itemKey": "question-7a6c8ea417"
+                  },
+                  "reading": {
+                    "resourceRef": "lg-reading",
+                    "cue": "Paying for one service means waiting",
+                    "glossaryRef": "lg-glossary",
+                    "term": "Budget"
+                  },
+                  "practice": {
+                    "question": "Why might a popular slide have to wait?",
+                    "first": "The town could only ever fund one park.",
+                    "second": "A roof repair might use the available money.",
+                    "correctIndex": 1,
+                    "hint": "Look for the limit in this year's spending plan. The next budget could be different."
+                  }
                 }
               ]
             }
@@ -445,6 +561,60 @@
                   "anchorX": 76,
                   "anchorY": 68
                 }
+              ],
+              "explore": {
+                "imageHash": "img-1d8v-647b7cc7",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "making-a-local-rule",
+                  "label": "Making a local rule",
+                  "description": "In this model town, the council at the table can pass an ordinance. That is a rule for the town.",
+                  "x": 60,
+                  "y": 34,
+                  "check": {
+                    "resourceRef": "lg-quiz",
+                    "itemKey": "question-edaff2169a"
+                  },
+                  "reading": {
+                    "resourceRef": "lg-reading",
+                    "cue": "The council passes an ordinance",
+                    "glossaryRef": "lg-glossary",
+                    "term": "Ordinance"
+                  },
+                  "practice": {
+                    "question": "Which is an example of a town ordinance?",
+                    "first": "A town rule about hours in its parks",
+                    "second": "A classroom plan for taking turns",
+                    "correctIndex": 0,
+                    "hint": "Ask which group made the rule and where it applies."
+                  }
+                },
+                {
+                  "id": "who-is-in-the-room",
+                  "label": "Who is in the room?",
+                  "description": "A speaker can share an idea at a meeting. People who cannot attend can also be affected by the decision.",
+                  "x": 50,
+                  "y": 57,
+                  "check": {
+                    "resourceRef": "lg-quiz",
+                    "itemKey": "question-389af0e921"
+                  },
+                  "reading": {
+                    "resourceRef": "lg-reading",
+                    "cue": "choices affect many people",
+                    "glossaryRef": "lg-glossary",
+                    "term": "Council"
+                  },
+                  "practice": {
+                    "question": "Can the size of this crowd tell us how the whole town would vote?",
+                    "first": "Yes, every view must be there.",
+                    "second": "No, some views could be missing.",
+                    "correctIndex": 1,
+                    "hint": "Think about who is affected but may be unable to attend."
+                  }
+                }
               ]
             },
             {
@@ -476,6 +646,60 @@
                   "position": "bottom-right",
                   "anchorX": 83,
                   "anchorY": 50
+                }
+              ],
+              "explore": {
+                "imageHash": "img-12tb-f71a8c39",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "a-group-request",
+                  "label": "A group request",
+                  "description": "The paper being handed over could be a petition. A petition can show that several people support a request.",
+                  "x": 52,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "lg-quiz",
+                    "itemKey": "question-6c4e1ce7d0"
+                  },
+                  "reading": {
+                    "resourceRef": "lg-reading",
+                    "cue": "People can also sign a petition",
+                    "glossaryRef": "lg-glossary",
+                    "term": "Petition"
+                  },
+                  "practice": {
+                    "question": "What could signatures on a petition show?",
+                    "first": "Who signed the request",
+                    "second": "Who won the local election",
+                    "correctIndex": 0,
+                    "hint": "Decide whether the people signed a request or cast ballots for a leader."
+                  }
+                },
+                {
+                  "id": "casting-a-ballot",
+                  "label": "Casting a ballot",
+                  "description": "The box stands for voting. In a scheduled election, voters can choose between candidates for a local office.",
+                  "x": 84,
+                  "y": 51,
+                  "check": {
+                    "resourceRef": "lg-quiz",
+                    "itemKey": "question-6c4e1ce7d0"
+                  },
+                  "reading": {
+                    "resourceRef": "lg-reading",
+                    "cue": "Voters pick leaders",
+                    "glossaryRef": "lg-glossary",
+                    "term": "Vote"
+                  },
+                  "practice": {
+                    "question": "Which action records an eligible voter's choice of a candidate?",
+                    "first": "Attending a council meeting",
+                    "second": "Casting a ballot in the election",
+                    "correctIndex": 1,
+                    "hint": "Find the action that adds a choice to the election count."
+                  }
                 }
               ]
             },
@@ -868,7 +1092,8 @@
               "No level; a road company decides that by itself"
             ],
             "correctAnswer": "The local level, since it handles streets and crossings",
-            "conceptLabel": "local handles what you touch"
+            "conceptLabel": "local handles what you touch",
+            "studyKey": "question-6f0c2865aa"
           },
           {
             "type": "mcq",
@@ -880,7 +1105,8 @@
               "A meeting that is open to the public"
             ],
             "correctAnswer": "A rule made by a town rather than a state",
-            "conceptLabel": "the words for local rules"
+            "conceptLabel": "the words for local rules",
+            "studyKey": "question-edaff2169a"
           },
           {
             "type": "mcq",
@@ -892,7 +1118,8 @@
               "Because it is the only document the public may read"
             ],
             "correctAnswer": "Because money is limited, so funding one thing means not another",
-            "conceptLabel": "a budget is a set of choices"
+            "conceptLabel": "a budget is a set of choices",
+            "studyKey": "question-7a6c8ea417"
           },
           {
             "type": "mcq",
@@ -904,7 +1131,8 @@
               "Voting in an election when one comes around"
             ],
             "correctAnswer": "Voting in an election when one comes around",
-            "conceptLabel": "how people change things"
+            "conceptLabel": "how people change things",
+            "studyKey": "question-6c4e1ce7d0"
           },
           {
             "type": "mcq",
@@ -916,7 +1144,8 @@
               "It means local elections are held less often than others"
             ],
             "correctAnswer": "It means a small number of people decide nearby things",
-            "conceptLabel": "the people who show up decide"
+            "conceptLabel": "the people who show up decide",
+            "studyKey": "question-389af0e921"
           },
           {
             "type": "shortAnswer",

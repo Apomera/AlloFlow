@@ -988,6 +988,7 @@ function _alloS2T(key, fallback, params) {
       '#allo-err-badge:focus-visible,#allo-err-panel button:focus-visible,#allo-err-panel [role="button"]:focus-visible,#allo-err-panel summary:focus-visible,#allo-err-panel a:focus-visible,#allo-err-panel input:focus-visible,#allo-err-panel select:focus-visible,#allo-err-panel textarea:focus-visible{outline:2px solid #0f766e !important;outline-offset:2px !important;}' +
       '@media (forced-colors: active){#allo-err-panel > div,#allo-err-panel details,#allo-err-panel pre{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important;}#allo-err-badge,#allo-err-panel button,#allo-err-panel input,#allo-err-panel select,#allo-err-panel textarea{background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important;}#allo-err-badge:focus-visible,#allo-err-panel button:focus-visible,#allo-err-panel [role="button"]:focus-visible,#allo-err-panel summary:focus-visible,#allo-err-panel a:focus-visible,#allo-err-panel input:focus-visible,#allo-err-panel select:focus-visible,#allo-err-panel textarea:focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important;}}' +
       '@media (prefers-reduced-motion: reduce){#allo-err-badge,#allo-err-panel *,#allo-err-panel *::before,#allo-err-panel *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}' +
+      '@media print{#allo-err-badge,#allo-err-panel{display:none !important;}}' +
       '@media screen{' +
       RT + ' #allo-err-panel > div,' + RT + ' #allo-err-panel :where(header,footer,aside,article,div,section,details,summary,pre,p,span,li,ul,ol,table,tr,td,th,fieldset)[style*="background"]{background:var(--allo-rt-surface,#faf5eb) !important;background-color:var(--allo-rt-surface,#faf5eb) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}' +
       RT + ' #allo-err-panel :where(h1,h2,h3,h4,p,span,label,summary,pre,code,li,strong,small,div){color:var(--allo-rt-fg,#1f2937) !important;}' +
@@ -1946,11 +1947,11 @@ function _alloS2T(key, fallback, params) {
           '<button id="aer-close" type="button" aria-label="Close diagnostics" style="background:transparent;border:1px solid #64748b;color:#334155;width:44px;height:44px;border-radius:8px;font-size:18px;cursor:pointer;line-height:1;flex-shrink:0;">✕</button>' +
         '</div>' +
         '<div role="tablist" aria-label="Diagnostics sections" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;">' +
-          '<button id="aer-tab-errors" type="button" role="tab" aria-selected="' + (onErrors ? 'true' : 'false') + '" style="' + tabStyle(onErrors) + '">⚠ Errors</button>' +
-          '<button id="aer-tab-tts" type="button" role="tab" aria-selected="' + (activeTab === 'tts' ? 'true' : 'false') + '" style="' + tabStyle(activeTab === 'tts') + '">🔊 Read-aloud</button>' +
-          '<button id="aer-tab-session" type="button" role="tab" aria-selected="' + (activeTab === 'session' ? 'true' : 'false') + '" style="' + tabStyle(activeTab === 'session') + '">🛰 Session</button>' +
-          '<button id="aer-tab-search" type="button" role="tab" aria-selected="' + (activeTab === 'search' ? 'true' : 'false') + '" style="' + tabStyle(activeTab === 'search') + '">🔎 Web search</button>' +
-          '<button id="aer-tab-compat" type="button" role="tab" aria-selected="' + (activeTab === 'compat' ? 'true' : 'false') + '" style="' + tabStyle(activeTab === 'compat') + '">🧩 Compatibility</button>' +
+          '<button id="aer-tab-errors" type="button" role="tab" tabindex="' + (onErrors ? '0' : '-1') + '" aria-selected="' + (onErrors ? 'true' : 'false') + '" style="' + tabStyle(onErrors) + '">⚠ Errors</button>' +
+          '<button id="aer-tab-tts" type="button" role="tab" tabindex="' + (activeTab === 'tts' ? '0' : '-1') + '" aria-selected="' + (activeTab === 'tts' ? 'true' : 'false') + '" style="' + tabStyle(activeTab === 'tts') + '">🔊 Read-aloud</button>' +
+          '<button id="aer-tab-session" type="button" role="tab" tabindex="' + (activeTab === 'session' ? '0' : '-1') + '" aria-selected="' + (activeTab === 'session' ? 'true' : 'false') + '" style="' + tabStyle(activeTab === 'session') + '">🛰 Session</button>' +
+          '<button id="aer-tab-search" type="button" role="tab" tabindex="' + (activeTab === 'search' ? '0' : '-1') + '" aria-selected="' + (activeTab === 'search' ? 'true' : 'false') + '" style="' + tabStyle(activeTab === 'search') + '">🔎 Web search</button>' +
+          '<button id="aer-tab-compat" type="button" role="tab" tabindex="' + (activeTab === 'compat' ? '0' : '-1') + '" aria-selected="' + (activeTab === 'compat' ? 'true' : 'false') + '" style="' + tabStyle(activeTab === 'compat') + '">🧩 Compatibility</button>' +
         '</div>' +
       '</header>' +
       body +
@@ -2177,6 +2178,30 @@ function _alloS2T(key, fallback, params) {
     if ($('aer-tab-compat')) $('aer-tab-compat').onclick = function () {
       if (activeTab !== 'compat') { activeTab = 'compat'; refreshPanelIfOpen(); }
     };
+    var aerTabOrder = ['errors', 'tts', 'session', 'search', 'compat'];
+    var aerTabList = panel && panel.querySelector('[role="tablist"]');
+    if (aerTabList) {
+      aerTabList.onkeydown = function (ev) {
+        if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        var curIdx = aerTabOrder.indexOf(activeTab);
+        if (curIdx < 0) curIdx = 0;
+        var isRtl = document.documentElement && document.documentElement.dir === 'rtl';
+        var nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+        var prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+        var nextIdx = -1;
+        if (ev.key === nextKey) nextIdx = (curIdx + 1) % aerTabOrder.length;
+        else if (ev.key === prevKey) nextIdx = (curIdx - 1 + aerTabOrder.length) % aerTabOrder.length;
+        else if (ev.key === 'Home') nextIdx = 0;
+        else if (ev.key === 'End') nextIdx = aerTabOrder.length - 1;
+        if (nextIdx >= 0) {
+          ev.preventDefault();
+          activeTab = aerTabOrder[nextIdx];
+          refreshPanelIfOpen();
+          var nextBtn = document.getElementById('aer-tab-' + activeTab);
+          if (nextBtn && typeof nextBtn.focus === 'function') nextBtn.focus();
+        }
+      };
+    }
     if ($('aer-compat-run')) $('aer-compat-run').onclick = runCompatChecks;
     if ($('aer-compat-storage')) $('aer-compat-storage').onclick = runCompatDeviceStorage;
     if ($('aer-compat-download')) $('aer-compat-download').onclick = testCompatDownload;

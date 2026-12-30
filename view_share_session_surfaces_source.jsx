@@ -26,15 +26,18 @@ function _ensureShareSessionA11yCss() {
   const RT = ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"])';
   const DK = ':is(.theme-dark,html.dark,[data-theme="dark"],[data-reading-theme="dark"])';
   const HC = ':is(.theme-contrast,[data-theme="high-contrast"],[data-reading-theme="highContrast"])';
-  const DKHC = ':is(.theme-dark,html.dark,[data-theme="dark"],[data-reading-theme="dark"],.theme-contrast,[data-theme="high-contrast"],[data-reading-theme="highContrast"]';
+  const DKHC = ':is(.theme-dark,html.dark,[data-theme="dark"],[data-reading-theme="dark"],.theme-contrast,[data-theme="high-contrast"],[data-reading-theme="highContrast"])';
   const prim = ':is([class~="bg-violet-700"],[class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-amber-600"],[class~="bg-amber-700"],[class~="bg-amber-800"],[class~="bg-emerald-700"],[class~="bg-emerald-800"],[class~="bg-rose-700"],[class~="bg-rose-800"],[class~="bg-sky-700"])';
   const notPrim = ':where(:not([class~="bg-violet-700"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-amber-600"]):not([class~="bg-amber-700"]):not([class~="bg-amber-800"]):not([class~="bg-emerald-700"]):not([class~="bg-emerald-800"]):not([class~="bg-rose-700"]):not([class~="bg-rose-800"]):not([class~="bg-sky-700"]))';
   style.textContent = [
     `${S} button,${S} a,${S} summary,${S} [role="button"],${S} input,${S} select,${S} textarea{touch-action:manipulation}`,
+    `${S} [data-share-close]{inset-inline-end:0.75rem}`,
+    `${S} [data-mailbox-title]{padding-inline-end:3.75rem}`,
     `${S} :focus-visible{outline:2px solid #7c3aed;outline-offset:2px}`,
     `@media (prefers-contrast: more){${S}:not(${DKHC},[data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="dim"]) *) :is(button,input,select,textarea){border-width:2px !important;border-color:#0f172a !important}${S}:not(${DKHC},[data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="dim"]) *) :is(p,span,label,li,small){color:#0f172a !important}}`,
     `@media (forced-colors: active){${S}{border:2px solid CanvasText !important}${S} :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}`,
     `@media (prefers-reduced-motion: reduce){${S},${S} *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}`,
+    `@media print{${S},:has(> ${S}){display:none !important}}`,
     '@media screen {',
     `  ${RT} ${S}, ${RT} ${S}.bg-white { background-color: var(--allo-rt-surface-raised, var(--allo-rt-bg, #fffaf5)) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }`,
     `  ${RT} ${S} :where(div,section,article,aside,header,footer,details,p,code,kbd,label,span,li)[class*="bg-"]:not([data-allo-qr-preserve="true"])${notPrim} { background-color: var(--allo-rt-surface, var(--allo-rt-surface-muted, #f6dcc9)) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }`,
@@ -62,6 +65,8 @@ function _ensureShareSessionA11yCss() {
     `  ${DK} ${S} ${prim}, ${DK} ${S} ${prim} * { color: #ffffff !important; }`,
     `  ${DK} ${S} button${notPrim} { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }`,
     `  ${DK} ${S} button${notPrim} * { color: #f8fafc !important; }`,
+    `  ${DK} ${S} button:disabled { background-color: #0f172a !important; border: 1px dashed #64748b !important; color: #94a3b8 !important; opacity: 1 !important; }`,
+    `  ${DK} ${S} button:disabled * { color: #94a3b8 !important; }`,
     `  ${DK} ${S} :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }`,
     `  ${DK} ${S} :is(input,textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }`,
     `  ${DK} ${S} :focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 2px !important; }`,
@@ -74,6 +79,10 @@ function _ensureShareSessionA11yCss() {
     `  ${HC} ${S} button${notPrim}:not([aria-pressed="true"]) *:not(${prim}), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} button${notPrim}:not([aria-pressed="true"]) *:not(${prim}) { color: #ffff00 !important; }`,
     `  ${HC} ${S} :is(${prim},button[aria-pressed="true"]), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} :is(${prim},button[aria-pressed="true"]) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }`,
     `  ${HC} ${S} :is(${prim},button[aria-pressed="true"]) *, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} :is(${prim},button[aria-pressed="true"]) * { color: #000000 !important; background: transparent !important; }`,
+    `  ${HC} ${S} button:hover:not(:disabled), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} button:hover:not(:disabled) { background-color: #ffff00 !important; border-color: #ffff00 !important; color: #000000 !important; }`,
+    `  ${HC} ${S} button:hover:not(:disabled) *, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} button:hover:not(:disabled) * { color: #000000 !important; background: transparent !important; }`,
+    `  ${HC} ${S} button:disabled, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }`,
+    `  ${HC} ${S} button:disabled *, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} button:disabled * { color: #cbd5e1 !important; }`,
     `  ${HC} ${S} :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #000000 !important; border: 2px solid #ffffff !important; color: #ffffff !important; }`,
     `  ${HC} ${S} :is(input,textarea)::placeholder { color: #ffff00 !important; opacity: 1 !important; }`,
     `  ${HC} ${S} :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`,
@@ -206,7 +215,7 @@ function HomeworkQrDialogView(props) {
   }, [activeQrDialogRef, setQrShareModal]);
   return (
 <div ref={activeQrDialogRef} tabIndex={-1} data-share-session-surface="true" data-help-key="homework_qr_dialog_panel" className="bg-gradient-to-b from-violet-50 to-white rounded-3xl shadow-2xl border border-violet-200 p-6 text-center max-w-md w-full relative max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <button type="button" onClick={() => setQrShareModal(null)} className={`absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:bg-slate-100 ${qrFocusBtn}`} aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
+            <button type="button" data-share-close onClick={() => setQrShareModal(null)} className={`absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:bg-slate-100 ${qrFocusBtn}`} aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
             <div aria-hidden="true" className="mx-auto mb-3 w-14 h-14 rounded-2xl bg-violet-700 text-white flex items-center justify-center shadow-lg shadow-violet-200"><ClipboardList size={28} aria-hidden="true"/></div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-300 px-3 py-1 text-xs font-black uppercase tracking-wider text-amber-900 mb-2"><BookOpen size={13} aria-hidden="true"/> {t('share_collect.take_home_assignment') || 'Take-home assignment'}</div>
             <h2 id="alloflow-homework-qr-title" className="text-2xl font-black text-slate-900 mb-1">{qrShareModal.type === 'assignment-pack-hosted' ? deliveryText('share_collect.title_hosted', 'Hosted homework assignment') : qrShareModal.type === 'assignment-pack' ? deliveryText('share_collect.title_self_contained', 'Self-contained homework assignment') : deliveryText('share_collect.title_ready', 'Homework assignment ready')}</h2>
@@ -222,19 +231,19 @@ function HomeworkQrDialogView(props) {
             </div>
             )}
             {qrShareModal.noQr && (
-              <div className="mb-4 bg-amber-50 p-3 rounded-xl border border-amber-200 text-left">
+              <div className="mb-4 bg-amber-50 p-3 rounded-xl border border-amber-200 text-start">
                 <p className="text-xs text-amber-900 text-center">{t('share_collect.this_activity_is_too_large_for') || 'This activity is too large for a scannable QR code. The link was copied — paste it into Google Classroom, email, or any message.'}</p>
               </div>
             )}
             {Array.isArray(qrShareModal.resourceTitles) && qrShareModal.resourceTitles.length > 0 && (
-              <div className="mb-3 rounded-xl border border-slate-200 bg-white p-3 text-left">
+              <div className="mb-3 rounded-xl border border-slate-200 bg-white p-3 text-start">
                 <p className="text-xs font-black uppercase tracking-wider text-slate-600 mb-1">{t('share_collect.assignment_contents') || 'Assignment contents'}</p>
                 <ul className="text-xs text-slate-800 space-y-1">{qrShareModal.resourceTitles.slice(0, 5).map((name, index) => <li key={index} className="break-words">{index + 1}. {name}</li>)}</ul>
                 {qrShareModal.resourceTitles.length > 5 && <p className="text-xs text-slate-600 mt-1">+{qrShareModal.resourceTitles.length - 5} {t('share_collect.more_resources') || 'more resources'}</p>}
               </div>
             )}
             {delivery && (
-              <section data-reading-delivery-summary className="mb-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-left" aria-labelledby="assignment-reading-summary-title">
+              <section data-reading-delivery-summary className="mb-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-start" aria-labelledby="assignment-reading-summary-title">
                 <h3 id="assignment-reading-summary-title" className="text-sm font-black text-indigo-950">{deliveryText('share_collect.what_students_receive', 'What students receive')}</h3>
                 {delivery.contentsStatus && delivery.contentsStatus !== 'ready' && <p role="status" className="mt-1 text-xs text-amber-900">{deliveryText(delivery.contentsStatus === 'unavailable' ? 'share_collect.contents_unavailable' : 'share_collect.contents_pending', delivery.contentsStatus === 'unavailable' ? 'The reading contents could not be downloaded. Reconnect and reopen the link.' : 'The reading contents are awaiting download. Included resources have not been verified.')}</p>}
                 {delivery.openingTitle && <p className="mt-1 break-words text-xs text-slate-800"><strong>{deliveryText('share_collect.opens_first', 'Opens first:')}</strong> {delivery.openingTitle}</p>}
@@ -278,12 +287,12 @@ function HomeworkQrDialogView(props) {
                 <p className="mt-2 text-xs text-slate-600">{deliveryText('share_collect.packet_summary_scope', 'This describes the saved link. Use Test as student to check the reading experience.')}</p>
               </section>
             )}
-            <div className="mb-3 rounded-xl bg-violet-100 border border-violet-200 px-3 py-2 text-left">
+            <div className="mb-3 rounded-xl bg-violet-100 border border-violet-200 px-3 py-2 text-start">
               <p className="text-xs font-black text-violet-950">{t('share_collect.students_scan_to_open_the_assignment') || 'Students scan to open the assignment on their own time.'}</p>
               <p className="text-xs text-violet-800 mt-0.5">{t('share_collect.this_qr_does_not_join_your') || 'This QR does not join your class, show a session code, or connect to live pacing.'}</p>
             </div>
             {qrShareModal.type === 'assignment-pack-hosted' && qrShareModal.sharedActivity && (
-              <details className="mb-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-left">
+              <details className="mb-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-start">
                 <summary className="cursor-pointer text-xs font-black text-sky-900">{t('share_collect.manage_shared') || 'Manage shared'} {qrShareModal.sharedActivity.type === 'rating' ? _alloS2T("share_surfaces.ui.class_rating", "class rating") : qrShareModal.sharedActivity.type === 'survey' ? 'survey' : qrShareModal.sharedActivity.type === 'poll' ? _alloS2T("share_surfaces.ui.class_poll", "class poll") : qrShareModal.sharedActivity.type === 'discussion' ? _alloS2T("share_surfaces.ui.class_discussion", "class discussion") : qrShareModal.sharedActivity.type === 'exit-ticket' ? _alloS2T("share_surfaces.ui.exit_ticket", "exit ticket") : qrShareModal.sharedActivity.type === 'question_board' ? _alloS2T("share_surfaces.ui.question_board", "question board") : qrShareModal.sharedActivity.type === 'availability' ? _alloS2T("share_surfaces.ui.availability_poll", "availability poll") : qrShareModal.sharedActivity.type === 'signup' ? 'sign-up sheet' : 'class Word Cloud'}</summary>
                 <p className="mt-2 text-xs leading-relaxed text-sky-800">{qrShareModal.sharedActivity.type === 'rating' ? _alloS2T("share_surfaces.ui.students_rate_on_their_own_time", "Students rate on their own time. Only the anonymous distribution appears after the participation threshold.") : qrShareModal.sharedActivity.type === 'poll' ? _alloS2T("share_surfaces.ui.students_vote_on_their_own_time", "Students vote on their own time. Results update as learners submit responses.") : qrShareModal.sharedActivity.type === 'exit-ticket' ? _alloS2T("share_surfaces.ui.students_complete_the_exit_ticket_on", "Students complete the exit ticket on their own time. Open this section later from Recent homework links to review responses.") : (qrShareModal.sharedActivity.type === 'availability' || qrShareModal.sharedActivity.type === 'signup') ? _alloS2T("share_surfaces.ui.participants_choose_options_on_their_own", "Participants choose options on their own time. Open this section later from Recent homework links to review selections.") : _alloS2T("share_surfaces.ui.students_contribute_on_their_own_time", "Students contribute on their own time. Open this section later from Recent homework links to approve or hide entries.")}</p>
                 <div className="mt-3">
@@ -375,16 +384,20 @@ function HomeworkQrDialogView(props) {
 // Extracted from AlloFlowANTI.txt (class-mailbox-setup).
 function ClassMailboxSetupView(props) {
   const _alloS2T = makeSessionText(props.t);
-  const { pendingMailboxShare, cancelPendingMailboxShare, closeMailboxSetup, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FolderDown, Maximize, Printer, Sparkles, X, addDirectionsToPack, alloPersistMailboxConfig, closeAllMailboxSessions, connectMailbox, copyMailboxScriptSource, copyToClipboard, deriveDirectionsDraft, directionsDeriving, exportMailboxConfig, importMailboxConfig, mailboxScriptState, mbAdminInput, mbBusy, mbConfig, mbDirectionsDraft, mbHwEvidence, mbLive, mbMode, mbNow, mbQrSvg, mbQrError = false, mbResumable, mbRoster, mbShowAdmin, mbStatus, mbUrlInput, openStudentQrPreview, printQrSheet, requestEndLiveSession, resumeMailboxLiveSession, retryMailboxScriptSource, rotateMailboxAdmin, sendPackHome, setMbAdminInput, setMbConfig, setMbDirectionsDraft, setMbMode, setMbPanelOpen, setMbResumable, setMbShowAdmin, setMbStatus, setMbUrlInput, setShowDirectionsComposer, setShowSessionModal, shareFullPackToMailbox, startMailboxLiveSession, t } = props;
+  const { pendingMailboxShare, cancelPendingMailboxShare, closeMailboxSetup, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FolderDown, Maximize, Printer, Sparkles, X, addDirectionsToPack, alloPersistMailboxConfig, closeAllMailboxSessions, connectMailbox, copyMailboxScriptSource, copyToClipboard, deriveDirectionsDraft, directionsDeriving, exportMailboxConfig, handleRemoveLiveStudent, importMailboxConfig, mailboxScriptState, mbAdminInput, mbBusy, mbConfig, mbDirectionsDraft, mbHwEvidence, mbLive, mbMode, mbNow, mbQrSvg, mbQrError = false, mbResumable, mbRoster, mbShowAdmin, mbStatus, mbUrlInput, openStudentQrPreview, printQrSheet, requestEndLiveSession, resumeMailboxLiveSession, retryMailboxScriptSource, rotateMailboxAdmin, sendPackHome, setMbAdminInput, setMbConfig, setMbDirectionsDraft, setMbMode, setMbPanelOpen, setMbResumable, setMbShowAdmin, setMbStatus, setMbUrlInput, setShowDirectionsComposer, setShowSessionModal, shareFullPackToMailbox, startMailboxLiveSession, t } = props;
   const tx = _alloS2T;
-  const currentMailboxVersion = props.mailboxScriptVersion || 36;
+  const currentMailboxVersion = props.mailboxScriptVersion || 37;
+  const rememberControl = <label className="mb-3 flex min-h-11 cursor-pointer items-center gap-2 text-start text-xs font-semibold text-slate-700">
+    <input type="checkbox" checked={!!props.mbRemember} disabled={mbBusy} onChange={event => props.setMbRemember?.(event.target.checked)} />
+    {tx('mailbox.remember_private_device', 'Remember the address and teacher token on this private device. Leave off on shared computers.')}
+  </label>;
   const scriptEditorStep = () => {
     const template = tx('mailbox.open_script_editor', 'Open {link} using the same Google account.');
     const parts = template.split('{link}');
     const [before, after] = parts.length === 2 ? parts : ['Open ', ' using the same Google account.'];
     return <>{before}<a href="https://script.new" dir="ltr" target="_blank" rel="noopener noreferrer" className="font-mono font-bold text-indigo-700 underline underline-offset-2">script.new</a>{after}</>;
   };
-  const ownerManifest = "{\n  \"timeZone\": \"America/New_York\",\n  \"dependencies\": {},\n  \"exceptionLogging\": \"STACKDRIVER\",\n  \"runtimeVersion\": \"V8\",\n  \"webapp\": {\n    \"access\": \"ANYONE_ANONYMOUS\",\n    \"executeAs\": \"USER_DEPLOYING\"\n  },\n  \"oauthScopes\": [\n    \"https://www.googleapis.com/auth/userinfo.email\",\n    \"https://www.googleapis.com/auth/drive.file\",\n    \"https://www.googleapis.com/auth/script.external_request\"\n  ]\n}";
+  const ownerManifest = "{\n  \"timeZone\": \"America/New_York\",\n  \"dependencies\": {\n    \"enabledAdvancedServices\": [\n      { \"userSymbol\": \"Drive\", \"version\": \"v3\", \"serviceId\": \"drive\" }\n    ]\n  },\n  \"exceptionLogging\": \"STACKDRIVER\",\n  \"runtimeVersion\": \"V8\",\n  \"webapp\": {\n    \"access\": \"ANYONE_ANONYMOUS\",\n    \"executeAs\": \"USER_DEPLOYING\"\n  },\n  \"oauthScopes\": [\n    \"https://www.googleapis.com/auth/userinfo.email\",\n    \"https://www.googleapis.com/auth/drive.file\",\n    \"https://www.googleapis.com/auth/script.external_request\"\n  ]\n}";
   const liteManifest = "{\n  \"timeZone\": \"America/New_York\",\n  \"dependencies\": {},\n  \"exceptionLogging\": \"STACKDRIVER\",\n  \"runtimeVersion\": \"V8\",\n  \"webapp\": {\n    \"access\": \"ANYONE_ANONYMOUS\",\n    \"executeAs\": \"USER_DEPLOYING\"\n  },\n  \"oauthScopes\": []\n}";
   const closeSetup = typeof closeMailboxSetup === 'function' ? closeMailboxSetup : () => setMbPanelOpen(false);
   const connectionButtonRef = React.useRef(null);
@@ -395,13 +408,15 @@ function ClassMailboxSetupView(props) {
   // The prefix is a UI hint that survives existing config export and restore.
   // Authorization and accepted operations are always enforced by the script.
   const [liteSetup, setLiteSetup] = React.useState(true);
-  const liteKey = React.useRef('');
   const lite = mbConfig ? String(mbConfig.admin || '').startsWith('lite1_') : liteSetup && !pendingMailboxShare;
   const copyLite = async () => {
     try {
-      const bytes = window.crypto.getRandomValues(new Uint8Array(32));
-      const key = liteKey.current && liteKey.current === mbAdminInput ? liteKey.current
-        : 'lite1_' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+      const typed = String(mbAdminInput || '').trim();
+      if (!mbConfig && typed && !/^lite1_[A-Za-z0-9_-]{18,90}$/.test(typed)) {
+        setMbStatus(tx('mailbox.lite_token_invalid', 'Use your private lite1_ token or clear the token field to create one for a new project.'));
+        return;
+      }
+      const key = mbConfig || typed ? typed : 'lite1_' + Array.from(window.crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
       const marker = "var PRECONFIGURED_ADMIN_TOKEN = '';";
       if (!mailboxLiteSource.includes(marker)) throw Error('Missing token placeholder');
       // Existing deployments already have an admin property. Never copy a
@@ -414,7 +429,6 @@ function ClassMailboxSetupView(props) {
         setMbStatus(tx('mailbox.lite_updated', 'Update copied. Replace Code.gs in the same Lite project, save and deploy a new version of the existing web app.'));
         return;
       }
-      liteKey.current = key;
       setMbAdminInput(key);
       setMbStatus(tx('mailbox.lite_copied', 'Lite script copied. Keep this tab open and paste only into your private project.'));
     } catch (_) {
@@ -462,8 +476,8 @@ function ClassMailboxSetupView(props) {
     }
   }}
 >
-            <button type="button" ref={closeButtonRef} onClick={closeSetup} className={`absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:bg-slate-100 ${mbFocusBtn}`} aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
-            <h2 className="pr-10 text-xl font-black text-slate-900 mb-1">{t('mailbox.live_class_without_accounts') || 'Live class without accounts'} <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 rounded px-1.5 py-0.5 align-middle">{tx('mailbox.beta_badge', 'beta')}</span></h2>
+            <button type="button" data-share-close ref={closeButtonRef} onClick={closeSetup} className={`absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:bg-slate-100 ${mbFocusBtn}`} aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
+            <h2 data-mailbox-title className="pe-12 text-xl font-black text-slate-900 mb-1">{t('mailbox.live_class_without_accounts') || 'Live class without accounts'} <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 rounded px-1.5 py-0.5 align-middle">{tx('mailbox.beta_badge', 'beta')}</span></h2>
             {!mbConfig && !pendingMailboxShare && (
               <fieldset data-help-key="class_mailbox_mode_choice" className="my-3">
                 <legend className="font-bold text-sm text-slate-800">{tx('mailbox.choose_type', 'Choose a mailbox')}</legend>
@@ -473,12 +487,14 @@ function ClassMailboxSetupView(props) {
                     onClick={() => {
                       if (lite === isLite) return;
                       setLiteSetup(isLite);
+                      props.setMbRemember?.(false);
+                      setMbShowAdmin(false);
                       setMbAdminInput('');
                       setMbUrlInput('');
                       setMbStatus('');
                     }}>
                     <b className="block text-sm">{isLite ? tx('mailbox.lite_option', 'Mailbox Lite (pilot)') : tx('mailbox.full_option', 'Full mailbox')}</b>
-                    {isLite ? tx('mailbox.lite_features', 'Live sessions only') : tx('mailbox.full_features', 'Live sessions and Drive')}
+                    {isLite ? tx('mailbox.lite_for_class', 'Teach live or collect work in class. Keep this tab open and save results locally.') : tx('mailbox.full_for_later', 'Host assignments, collect work later and keep submissions in your Drive.')}
                   </button>)}
                 </div>
               </fieldset>
@@ -517,7 +533,7 @@ function ClassMailboxSetupView(props) {
                 <summary data-help-key="class_mailbox_privacy_checklist" className="cursor-pointer font-black">{t('mailbox.k_12_privacy_ferpa_checklist_is') || 'K–12 privacy / FERPA checklist: is this appropriate for my class?'}</summary>
                 <div className="mt-2 space-y-2 leading-relaxed">
                   <p><b>{t('mailbox.a_google_account_alone_does_not') || 'A Google account alone does not make a workflow FERPA-compliant.'}</b> {t('mailbox.use_a_school_managed_google_workspace') || 'Use a school-managed Google Workspace for Education account when available, confirm that Apps Script and this workflow are approved by your school or district, and follow local consent, records, security, and retention policies. If your administrator blocks “Anyone” web apps, ask IT rather than bypassing that control with a personal account.'}</p>
-                  <ul className="list-disc ml-4 space-y-1">
+                  <ul className="list-disc ms-4 space-y-1">
                     <li>{t('mailbox.use_student_codenames_do_not_ask') || 'Use student codenames; do not ask students to enter names, emails, disability information, or other unnecessary identifiers.'}</li>
                     <li>{t('mailbox.treat_each_qr_link_as_a') || 'Treat each QR/link as a classroom invitation: anyone who receives it can attempt to join or submit until it expires.'}</li>
                     <li>{lite ? tx('mailbox.lite_admin', 'Keep the admin token private and rotate it if exposed. End sessions after class.') : t('mailbox.keep_the_admin_token_private_rotate') || 'Keep the admin token private, rotate it if exposed, and delete submission/homework files from Drive according to district retention rules.'}</li>
@@ -528,17 +544,17 @@ function ClassMailboxSetupView(props) {
               </details>
               <details className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
                 <summary className="cursor-pointer font-black">{t('mailbox.what_is_stored_where_and_for') || 'What is stored, where, and for how long?'}</summary>
-                <ul className="mt-2 list-disc ml-4 space-y-1 leading-relaxed">
+                <ul className="mt-2 list-disc ms-4 space-y-1 leading-relaxed">
                   <li>{t('mailbox.live_messages_and_class_state_bounded') || 'Live messages and class state: bounded Apps Script cache, normally expiring within 45 minutes to 6 hours and eligible for earlier eviction.'}</li>
                   <li>{t('mailbox.session_recovery_marker_and_random_secret') || 'Session recovery marker and random secret: Script Properties for at most 6 hours.'}</li>
 {!lite && <>                  <li>{t('mailbox.hosted_homework_and_completed_mailbox_submission') || 'Hosted homework and completed mailbox submissions: ordinary files in your private “AlloFlow Class Mailbox” Drive folder until you delete them.'}</li>
-                  <li>{t('mailbox.admin_token_recovery_note_the_same') || 'Admin-token recovery note: the same private Drive folder. It is never placed in a student QR.'}</li></>}
+                  <li>{tx('mailbox.private_note_opt_in', 'A teacher token copy is optional. Only the script owner can create one by running saveMailboxRecoveryNote in the editor. Replace it after rotating the token.')}</li></>}
                   <li>{t('mailbox.no_mailbox_content_is_stored_on') || 'No mailbox content is stored on an AlloFlow-operated server.'}</li>
                 </ul>
               </details>
 {!lite && <><details className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-950">
                 <summary className="cursor-pointer font-black">{t('mailbox.how_do_student_saving_and_submissions') || 'How do student saving and submissions work in each mode?'}</summary>
-                <ul className="mt-2 list-disc ml-4 space-y-1 leading-relaxed">
+                <ul className="mt-2 list-disc ms-4 space-y-1 leading-relaxed">
                   <li><b>{t('mailbox.mailbox_live_session_or_mailbox_hosted') || 'Mailbox live session or mailbox-hosted homework:'}</b> {t('mailbox.save_submit_uploads_json') || 'Save & Submit uploads the complete student-work JSON automatically to your private Drive mailbox folder. If delivery fails, the student receives a backup download instead.'}</li>
                   <li><b>{t('mailbox.standard_firebase_live_session') || 'Standard Firebase live session:'}</b> {t('mailbox.live_quiz_answer_content_travels_peer') || 'live quiz answer content travels peer-to-peer to the teacher. If that connection is unavailable, only a content-free submission receipt syncs and the answer remains unscored. Progress signals and supported activity metadata sync during the session; the complete portfolio is not retained as a permanent Firebase record.'}</li>
                   <li><b>{t('mailbox.self_contained_non_live_homework') || 'Self-contained/non-live homework:'}</b> {t('mailbox.work_stays_on_the_student_device') || 'work stays on the student device until they download the submission file and send it through your approved LMS, email, or other school workflow.'}</li>
@@ -549,7 +565,7 @@ function ClassMailboxSetupView(props) {
             {!mbConfig && (
               <div>
                 {lite ? <>
-                <ol className="list-decimal ml-5 space-y-3 mb-3 text-sm text-slate-800">
+                <ol className="list-decimal ms-5 space-y-3 mb-3 text-sm text-slate-800">
                   <li>{tx('mailbox.lite_account', 'Use a district-approved school account.')} <button type="button" data-help-key="class_mailbox_copy_script" className={mbFocusBtn + ' font-bold underline text-indigo-700 min-h-11'} onClick={copyLite}>{tx('mailbox.lite_copy_script', 'Copy private Lite script')}</button>
                     <br/>{tx('mailbox.lite_copy_warning', 'The copy contains your key. Keep it private and leave this tab open.')}</li>
                   <li><a className="font-bold text-indigo-700 underline" href="https://script.new" target="_blank" rel="noopener noreferrer">{tx('mailbox.lite_project', 'Open a new Apps Script project')}</a>. {tx('mailbox.lite_save', 'Replace the starter code, review it, name it Mailbox Lite and save. Keep your full mailbox separate.')}</li>
@@ -558,29 +574,32 @@ function ClassMailboxSetupView(props) {
                 </ol>
                 <details className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700" data-mailbox-lite-manifest="true">
                   <summary className="cursor-pointer font-bold text-slate-800">{tx('mailbox.lite_it_manifest_summary', 'Optional for school IT: pin zero OAuth scopes (appsscript.json)')}</summary>
-                  <ul className="mt-2 list-disc ml-4 space-y-1.5 leading-relaxed">
+                  <ul className="mt-2 list-disc ms-4 space-y-1.5 leading-relaxed">
                     <li>{tx('mailbox.lite_it_manifest_steps', 'In Project Settings, enable Show appsscript.json manifest file. Replace that file with this zero-scope manifest ("oauthScopes": []) and save:')} <button type="button" onClick={() => copyWithFeedback(liteManifest, 'liteManifest', tx('mailbox.lite_manifest_copied', 'Zero-scope Lite manifest copied to clipboard.'))} className={`font-bold text-indigo-700 underline underline-offset-2 ${mbFocusBtn}`}>{tx('mailbox.copy_lite_manifest', 'copy zero-scope manifest')}</button></li>
                     <li>{tx('mailbox.lite_it_scope_guarantee', 'Mailbox Lite uses only Apps Script CacheService, PropertiesService, LockService, ContentService and Utilities — never DriveApp, Session, GmailApp, FormApp or UrlFetchApp.')}</li>
                   </ul>
                 </details></> : <>
 <p className="text-xs text-slate-700 mb-2 font-bold">{t('mailbox.one_time_setup_about_3_5') || 'One-time setup (about 3–5 minutes):'}</p>
-                <ol className="text-xs text-slate-600 list-decimal ml-4 space-y-1.5 mb-3">
+                <ol className="text-xs text-slate-600 list-decimal ms-4 space-y-1.5 mb-3">
                   <li>{t('mailbox.sign_into_the') || 'Sign into the'} <b>{t('mailbox.school_managed_google_account') || 'school-managed Google account'}</b> {t('mailbox.that_should_own_the_mailbox_and') || 'that should own the mailbox and confirm this use is allowed by your school or district.'}</li>
                   <li>{t('mailbox.copy_and_review_the_mailbox_script') || 'Copy and review the mailbox script:'} <button type="button" data-help-key="class_mailbox_copy_script" onClick={copyMailboxScriptSource} disabled={mailboxScriptState.status !== 'ready'} aria-busy={mailboxScriptState.status === 'loading'} className="font-bold text-indigo-700 underline underline-offset-2 disabled:cursor-wait disabled:text-slate-500">{mailboxScriptState.status === 'loading' ? _alloS2T("share_surfaces.ui.preparing_script_code", "preparing script code…") : mailboxScriptState.status === 'error' ? _alloS2T("share_surfaces.ui.script_unavailable", "script unavailable") : _alloS2T("share_surfaces.ui.copy_script_code", "copy script code")}</button>{mailboxScriptState.status === 'error' && <> (<button type="button" onClick={retryMailboxScriptSource} className="font-bold text-indigo-700 underline underline-offset-2">{t('mailbox.retry_loading') || 'retry loading'}</button>)</>} {t('mailbox.or') || '(or'} <a href="https://alloflow-cdn.pages.dev/apps_script/session_mailbox/Code.gs" target="_blank" rel="noopener noreferrer" className="font-bold text-indigo-700 underline underline-offset-2">{t('mailbox.view_the_same_source_online') || 'view the same source online'}</a>). {tx('mailbox.auto_token_note', 'A private admin token is automatically baked into the copied script and pre-filled below.')}</li>
                   <li>{scriptEditorStep()} {tx('mailbox.replace_starter', 'In Code.gs, select all the starter code with Ctrl+A (Cmd+A on a Mac). Paste the copied script and save it. Rename the project “AlloFlow Class Mailbox”.')}</li>
-                  <li>{t('mailbox.choose_deploy_new_deployment_web_app') || 'Choose Deploy → New deployment → Web app → Execute as'} <b>{tx('mailbox.execute_me', 'Me')}</b> {t('mailbox.access') || '→ access'} <b>{t('mailbox.anyone') || 'Anyone'}</b> {t('mailbox.deploy_review_the_authorization_prompt_if') || '→ Deploy. Review the authorization prompt; if Google shows the unpublished-app warning, use the explanation above before deciding whether to continue.'}</li>
+                  <li>{tx('mailbox.required_manifest', 'In Project Settings, show appsscript.json. Replace it with this manifest and save. It limits Drive access to files made or authorized for this app.')} <button type="button" onClick={() => copyToClipboard(ownerManifest)} className="font-bold text-indigo-700 underline underline-offset-2">{tx('mailbox.copy_owner_manifest', 'copy manifest')}</button></li>
+                  <li>{tx('mailbox.full_deploy', 'Deploy → New deployment → Web app. Execute as Me. Choose Anyone only if school IT approves the no-sign-in workflow. Review the permissions before deploying. If sign-in is required, use the school portal or offline files.')}</li>
                   <li>{t('mailbox.copy_the_web_app_url_ending') || 'Copy the web app URL ending in'} <b dir="ltr">/exec</b>{t('mailbox.paste_it_below_then_run_the') || ', paste it below, then run the self-test.'}</li>
                 </ol>
                 <details className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700">
-                  <summary className="cursor-pointer font-bold text-slate-800">{tx('mailbox.optional_it_setup', 'Optional for school IT: narrow Drive permissions (appsscript.json) or manual editor setup')}</summary>
-                  <ul className="mt-2 list-disc ml-4 space-y-1.5 leading-relaxed">
-                    <li>{tx('mailbox.owner_manifest_setup', 'In Project Settings, enable Show appsscript.json manifest file. Replace that file with this manifest and save:')} <button type="button" onClick={() => copyToClipboard(ownerManifest)} className="font-bold text-indigo-700 underline underline-offset-2">{tx('mailbox.copy_owner_manifest', 'copy manifest')}</button></li>
-                    <li>{tx('mailbox.owner_editor_setup', 'In the Apps Script editor, select setupMailboxOwner and click Run as the account deploying the script. Review the permission request, including email identity. Setup preserves an existing admin token.')}</li>
-                    <li>{tx('mailbox.admin_from_properties', 'In Project Settings → Script properties, copy admin into the Admin token field below. Keep it private. Public web requests cannot create a token.')}</li>
+                  <summary className="cursor-pointer font-bold text-slate-800">{tx('mailbox.owner_existing_help', 'Existing project, folder migration or missing token')}</summary>
+                  <ul className="mt-2 list-disc ms-4 space-y-1.5 leading-relaxed">
+                    <li>{tx('mailbox.first_owner', 'New script copies include your private token. If the project has no token, run setupMailboxOwner as the deploying account. It preserves the prefilled or existing token.')}</li>
+                    <li>{tx('mailbox.current_admin', 'The current admin value in Project Settings → Script properties takes priority over the original script. Copy that value to reconnect after a rotation.')}</li>
+                    <li>{tx('mailbox.migrate_folder', 'For an existing mailbox, set mailbox_folder_id in Script properties to its private Drive folder ID. Run testMailboxDrive before sharing. Only use startNewMailboxFolder if you want an empty mailbox.')}</li>
                   </ul>
                 </details></>}
                 <input dir="ltr" data-help-key="class_mailbox_webapp_url" value={mbUrlInput} onChange={e => setMbUrlInput(e.target.value)} placeholder="https://script.google.com/macros/s/…/exec" className="min-h-11 w-full text-xs border border-slate-300 rounded-lg p-2 mb-2 font-mono placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-600" aria-label={t('mailbox.webapp_url_aria') || 'Class Mailbox web app URL'} />
                 <input dir="ltr" data-help-key="class_mailbox_admin_token_input" type="password" autoComplete="off" spellCheck={false} value={mbAdminInput} onChange={e => setMbAdminInput(e.target.value)} placeholder={tx('mailbox.admin_autofill', 'Admin token (filled when you copy the script, or paste an existing token)')} className="min-h-11 w-full text-xs border border-slate-300 rounded-lg p-2 mb-2 font-mono placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-600" aria-label={tx('mailbox.owner_admin_token_aria', 'Class Mailbox admin token')} />
+                {rememberControl}
+                {!lite && <p className="mb-2 text-xs text-slate-700">{tx('mailbox.drive_probe_notice', 'The Drive test writes, reads and removes one temporary file. No student information is used.')}</p>}
                 <button type="button" data-help-key="class_mailbox_connect_test" ref={connectionButtonRef} onClick={connectMailbox} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg p-2.5 disabled:opacity-60 ${mbFocusBtn}`}>
                   {connectLabel}
                 </button>
@@ -637,7 +656,8 @@ function ClassMailboxSetupView(props) {
                     : tx('mailbox.update_setup_notice', 'Update to v{version} for simpler admin setup and security and privacy fixes. Existing tokens, Drive files and classroom data are preserved. Keep the same deployment URL.', { version: currentMailboxVersion })}</p>
                 <ol className="list-decimal list-inside text-xs text-amber-900 space-y-1">
                   <li><button type="button" onClick={copyMailboxScriptSource} disabled={mailboxScriptState.status !== 'ready'} aria-busy={mailboxScriptState.status === 'loading'} className="font-bold underline underline-offset-2 disabled:cursor-wait disabled:text-amber-700">{mailboxScriptState.status === 'loading' ? _alloS2T("share_surfaces.ui.preparing_the_updated_script", "Preparing the updated script…") : mailboxScriptState.status === 'error' ? _alloS2T("share_surfaces.ui.updated_script_unavailable", "Updated script unavailable") : _alloS2T("share_surfaces.ui.copy_the_updated_script", "Copy the updated script")}</button>{mailboxScriptState.status === 'error' && <> (<button type="button" onClick={retryMailboxScriptSource} className="font-bold underline underline-offset-2">{t('mailbox.retry_loading') || 'retry loading'}</button>)</>} {t('mailbox.and_paste_it_over_the_old') || 'and paste it over the old code in your Apps Script project (script.google.com → your AlloFlow Class Mailbox).'}</li>
-                  {Number(mbConfig.v) < 28 && <li>{tx('mailbox.owner_update_setup','Update appsscript.json using the manifest below, then run setupMailboxOwner in the editor as the deploying owner. Reuse the existing admin token from Script properties.')} <button type="button" onClick={() => copyToClipboard(ownerManifest)} className="font-bold underline underline-offset-2">{tx('mailbox.copy_owner_manifest', 'copy manifest')}</button></li>}
+                  <li>{tx('mailbox.full_update_manifest', 'Use the Full appsscript.json manifest. Keep any approved optional Forms permission. Keep the same admin value in Script properties.')} <button type="button" onClick={() => copyToClipboard(ownerManifest)} className="font-bold underline underline-offset-2">{tx('mailbox.copy_owner_manifest', 'copy manifest')}</button></li>
+                  <li>{tx('mailbox.full_update_folder', 'Set mailbox_folder_id to the existing private Drive folder ID in Script properties. Run testMailboxDrive as the deploying owner. If there are no old files, run startNewMailboxFolder to start empty.')}</li>
                   <li>{t('mailbox.deploy_manage_deployments_pencil_icon_version') || 'Deploy → Manage deployments → pencil icon → Version:'} <b>{t('mailbox.new_version') || 'New version'}</b> {t('mailbox.deploy') || '→ Deploy.'}</li>
                   <li>{tx('mailbox.reconnect_after_update', 'After updating, press “{action}” here again.', { action: connectAction })}</li>
                 </ol>
@@ -660,7 +680,7 @@ function ClassMailboxSetupView(props) {
               <div className="mb-3 bg-emerald-50 border-2 border-emerald-200 rounded-xl p-3">
                 <p className="text-xs font-bold text-emerald-800 mb-2">{mbResumable.length === 1 ? _alloS2T("share_surfaces.ui.a_live_session_is_still_running", "A live session is still running:") : mbResumable.length + (" " + _alloS2T("share_surfaces.ui.live_sessions_are_still_running", "live sessions are still running:"))}</p>
                 {mbResumable.map(s => (
-                  lite && !String(s.k).startsWith('L1.') ? <p key={s.c} className="text-sm">{tx('mailbox.lite_missing_key', 'Class {code} needs its original teacher browser and class key.', { code: s.c })}</p> :
+                  lite && !/^L1\.[a-f0-9]{64}$/.test(String(s.k)) ? <p key={s.c} className="text-sm">{tx('mailbox.lite_missing_key', 'Class {code} needs its original teacher browser and class key.', { code: s.c })}</p> :
                   <button type="button" key={s.c} data-help-key="class_mailbox_resume_session" onClick={() => resumeMailboxLiveSession(s)} className="w-full flex items-center justify-between gap-2 text-sm font-black text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg p-2.5 transition-all mb-1">
                     <span>{t('mailbox.resume_class') || 'Resume class'} <bdi dir="ltr">{String(s.c).toUpperCase()}</bdi></span>
                     <span aria-hidden="true">↻</span>
@@ -672,9 +692,18 @@ function ClassMailboxSetupView(props) {
             {mbConfig && !mbLive && (
               <div>
                 <div className="mb-2 text-xs text-slate-600">
-                  <p className="break-all">{t('mailbox.connected_mailbox') || 'Connected mailbox:'} <bdi dir="ltr" className="font-mono">{mbConfig.url}</bdi></p>
+                  <p className="break-all">{mbConfig.latencyMs != null ? (t('mailbox.connected_mailbox') || 'Connected mailbox:') : tx('mailbox.saved_address', 'Saved mailbox address')} <bdi dir="ltr" className="font-mono">{mbConfig.url}</bdi></p>
                   {lite && <p className="mt-1 inline-block rounded bg-indigo-100 px-2 py-0.5 font-bold text-indigo-900" data-mailbox-lite-badge="true">{tx('mailbox.lite_connected_badge', 'Mailbox Lite · End-to-end encrypted live sessions · Zero Drive scopes')}</p>}
-                  <p className="mt-1 font-semibold text-emerald-700">{t('mailbox.script_v') || 'Script v'}{mbConfig.v || '?'} · {mbConfig.latencyMs || '?'}{t('mailbox.ms_round_trip_security_check_ready') || 'ms round trip · security check ready'}</p>
+                  <p className="mt-1 font-semibold">{t('mailbox.script_v') || 'Script v'}{mbConfig.v || '?'} · {mbConfig.latencyMs != null
+                    ? tx('mailbox.verified_token', 'Teacher token verified') : tx('mailbox.saved_untested', 'Saved setup. Test again before class.')}</p>
+                  {!lite && <p className="mt-1">{mbConfig.driveVerified
+                    ? tx('mailbox.drive_verified', 'Drive storage verified.') + ' ' + (mbConfig.forms ? tx('mailbox.forms_on', 'Forms available.') : tx('mailbox.forms_off', 'Optional Forms access is off.'))
+                    : tx('mailbox.drive_unchecked', 'Drive storage has not been verified. A connection test uses a temporary file.')}</p>}
+                  <p className="mt-1">{mbConfig.remembered === false ? tx('mailbox.this_tab', 'This tab only. Save a private connection file to reconnect.') :
+                    mbConfig.saved === false ? tx('mailbox.storage_warning', 'Could not confirm device storage. Save a private connection file.') : tx('mailbox.device_connected', 'Remembered on this device.')}</p>
+                  {mbConfig.remembered === false && <>{rememberControl}{props.mbRemember && <p className="text-xs">{tx('mailbox.save_after_retest', 'Test this connection again to save it on this device.')}</p>}</>}
+                  {!(Number(mbConfig.v) > 0 && Number(mbConfig.v) < currentMailboxVersion) &&
+                    <button type="button" onClick={() => connectMailbox()} disabled={mbBusy} className={mbFocusBtn + ' min-h-11 font-bold text-indigo-700 underline'}>{connectLabel}</button>}
                 </div>
                 {mbConfig.admin && (
                   <div data-help-key="class_mailbox_admin_token_panel" className="mb-3 bg-slate-50 border border-slate-200 rounded-lg p-2">
@@ -691,7 +720,7 @@ function ClassMailboxSetupView(props) {
                       </button>
                     </div>
                     <p className="text-xs text-slate-600 mt-1">{lite
-                      ? tx('mailbox.lite_admin_token_note', 'Students never receive this token. The Lite QR fragment carries the end-to-end encryption class key (never sent to Google). Because Lite has no Drive backup, keep your admin token saved privately or reset admin in Project Settings → Script properties.')
+                      ? tx('mailbox.lite_private_recovery', 'Keep your token private. The QR contains the class key. To recover the teacher token, copy admin from Project Settings → Script properties in your private project.')
                       : (t('mailbox.students_never_receive_this_token_the') || 'Students never receive this token. The QR contains only a one-session join secret.')}</p>
                     <div className="flex flex-wrap gap-2 mt-2">
                       {confirmRotateToken ? (
@@ -730,7 +759,7 @@ function ClassMailboxSetupView(props) {
                     </div>
                   </div>
                 )}
-{!lite && <><p className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 p-2 text-xs font-semibold text-emerald-900">{t('mailbox.completed_student_submissions_save_automatically') || 'Completed student submissions save automatically as JSON files in your private Drive mailbox folder. Students receive a local backup download if delivery fails. To review them, download the JSON files from Drive and import them through AlloFlow’s Submission Inbox.'} {tx('mailbox.inbox_pickup_v29', 'With mailbox script v29 or newer, skip the Drive download: in the Submission Inbox, choose Get submissions from Class Mailbox.')}</p></>}
+{!lite && mbConfig.driveVerified && <p className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 p-2 text-xs font-semibold text-emerald-900">{tx('mailbox.verified_pickup', 'Collect saved work from the Submission Inbox. Closing a link does not delete returns already in Drive.')}</p>}
                 <button type="button" data-help-key="class_mailbox_start_live" onClick={startMailboxLiveSession} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-sm font-black text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl p-3 disabled:opacity-60 ${mbFocusBtn}`}>
                   {mbBusy ? _alloS2T("share_surfaces.ui.starting", "Starting…") : _alloS2T("share_surfaces.ui.teach_live", "Teach live")}
                 </button>
@@ -750,19 +779,38 @@ function ClassMailboxSetupView(props) {
                   {t('mailbox.the_saved_file_holds_an_access') || 'The saved file holds an access key for your mailbox. Keep it somewhere you would keep a password, and it will restore this setup on another device or after storage is cleared.'}
                 </p>
                 <div className="flex flex-wrap gap-2 mt-2">
-                  <button type="button" data-help-key="class_mailbox_forget_change" onClick={() => { setMbUrlInput(mbConfig.url); setMbConfig(null); setMbStatus(''); }} className={`flex-1 min-h-11 rounded-lg px-2 text-xs font-bold text-slate-600 hover:text-slate-800 underline underline-offset-2 ${mbFocusBtn}`}>{t('mailbox.change_mailbox') || 'Change mailbox'}</button>
+                  <button type="button" data-help-key="class_mailbox_forget_change" disabled={mbBusy} onClick={() => {
+                    setLiteSetup(lite);
+                    setConfirmForgetMailbox(false);
+                    setConfirmRotateToken(false);
+                    props.setMbRemember?.(false);
+                    setMbShowAdmin(false);
+                    setMbAdminInput('');
+                    setMbUrlInput('');
+                    setMbResumable([]);
+                    setMbConfig(null);
+                    setMbStatus(mbConfig.remembered ? tx('mailbox.switch_kept', 'Your previous connection is still saved on this device. Choose Remember to replace it.') : '');
+                  }} className={`flex-1 min-h-11 rounded-lg px-2 text-xs font-bold text-slate-600 hover:text-slate-800 underline underline-offset-2 ${mbFocusBtn}`}>{t('mailbox.change_mailbox') || 'Change mailbox'}</button>
                   {confirmForgetMailbox ? (
                     <>
                       <button
                         type="button"
-                        onClick={() => {
+                        disabled={mbBusy}
+                        onClick={async () => {
                           setConfirmForgetMailbox(false);
                           cancelPendingMailboxShare?.();
                           /* Clears the BRIDGE as well as the cache. Without this the hydrate on next load would resurrect a mailbox the teacher just forgot. */
-                          alloPersistMailboxConfig(null);
+                          const tabOnly = mbConfig.remembered === false;
+                          const cleared = tabOnly || await alloPersistMailboxConfig(null, mbConfig);
+                          props.setMbRemember?.(false);
+                          setMbShowAdmin(false);
+                          setMbAdminInput('');
+                          setMbResumable([]);
                           setMbConfig(null);
                           setMbUrlInput('');
-                          setMbStatus(tx('mailbox.forgotten_device', 'Mailbox forgotten on this device. To reconnect later you may need to reset the admin token (see the setup guide).'));
+                          setMbStatus(tabOnly ? tx('mailbox.cleared_tab', 'Disconnected this tab. Previously saved connections are unchanged.')
+                            : cleared ? tx('mailbox.cleared_device', 'Mailbox forgotten on this device. Keep your private teacher token to reconnect.')
+                            : tx('mailbox.clear_unverified', 'Could not confirm that all saved copies were removed. Check device storage before sharing this computer.'));
                         }}
                         className={`flex-1 min-h-11 rounded-lg border border-rose-700 bg-rose-700 px-2 text-xs font-bold text-white hover:bg-rose-800 ${mbFocusBtn}`}
                       >
@@ -798,7 +846,7 @@ function ClassMailboxSetupView(props) {
                 </button>
                 {mbQrSvg ? (
                   <div className="flex justify-center mb-3">
-                    <div role="img" aria-label={t('mailbox.qr_aria') || 'Class Mailbox live-session QR code'} className="bg-white border border-slate-200 rounded-xl p-3 w-48 h-48 [&_svg]:w-full [&_svg]:h-full shadow-sm" dangerouslySetInnerHTML={{ __html: mbQrSvg }} />
+                    <div data-allo-qr-preserve="true" role="img" aria-label={t('mailbox.qr_aria') || 'Class Mailbox live-session QR code'} className="bg-white border border-slate-200 rounded-xl p-3 w-48 h-48 [&_svg]:w-full [&_svg]:h-full shadow-sm" dangerouslySetInnerHTML={{ __html: mbQrSvg }} />
                   </div>
                 ) : mbQrError ? (
                   <p role="alert" className="mb-3 text-center text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{t('mailbox.qr_unavailable') || 'QR unavailable — copy the link or class code below.'}</p>
@@ -827,11 +875,23 @@ function ClassMailboxSetupView(props) {
                   {Object.keys(mbRoster).length > 0 && <ul aria-labelledby="alloflow-mailbox-roster-status" className="m-0 list-none space-y-0.5 p-0">{Object.entries(mbRoster).map(([uid, s]) => {
                     const stale = mbNow && s.at && (mbNow - s.at > 150000);
                     return (
-                      <li key={uid} className={`flex items-start justify-between text-xs py-0.5 ${stale ? 'text-slate-600' : 'text-slate-700'}`}>
+                      <li key={uid} className={`flex items-center justify-between gap-2 text-xs py-0.5 ${stale ? 'text-slate-600' : 'text-slate-700'}`}>
                         <span className="min-w-0 break-words text-start font-bold"><bdi>{s.name}</bdi>{stale ? (" " + _alloS2T("share_surfaces.ui.away", "· away?")) : ''}</span>
                         <span className="flex items-center gap-1 shrink-0">
                           {s.rtc && !stale && <span role="img" aria-label={t('mailbox.rtc_aria') || 'real-time connection'} title={t('mailbox.rtc_title') || 'Real-time connection'}>⚡</span>}
                           {s.hand && <span role="img" aria-label={t('mailbox.hand_aria') || 'hand raised'} title={t('mailbox.hand_title') || 'Hand raised'}>✋</span>}
+                          {typeof handleRemoveLiveStudent === 'function' && (
+                            <button
+                              type="button"
+                              data-mailbox-remove-student={uid}
+                              onClick={() => handleRemoveLiveStudent(uid, (stale || !s.rtc) ? 'forget' : 'remove')}
+                              aria-label={tx((stale || !s.rtc) ? 'mailbox.forget_student_aria' : 'mailbox.remove_student_aria', (stale || !s.rtc) ? 'Forget {name} from roster' : 'Remove {name} from session', { name: s.name || 'Student' })}
+                              title={(stale || !s.rtc) ? (t('mailbox.forget_student_title') || 'Forget from roster') : (t('mailbox.remove_student_title') || 'Remove from live session')}
+                              className={`ms-1 min-h-11 rounded border px-2.5 py-1 text-xs font-bold ${(stale || !s.rtc) ? 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100' : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'} ${mbFocusBtn}`}
+                            >
+                              {(stale || !s.rtc) ? (t('mailbox.forget_student') || 'Forget') : (t('mailbox.remove_student') || 'Remove')}
+                            </button>
+                          )}
                         </span>
                       </li>
                     );
@@ -839,7 +899,7 @@ function ClassMailboxSetupView(props) {
                 </div>
                 <button type="button" role="switch" data-help-key="class_mailbox_pacing_switch" aria-checked={mbMode === 'sync'} onClick={() => setMbMode(m => m === 'sync' ? 'async' : 'sync')} className={`w-full min-h-11 flex items-center justify-between gap-2 text-xs font-bold rounded-lg px-3 py-2 mb-2 border text-start ${mbFocusBtn} ${mbMode === 'sync' ? 'text-emerald-900 bg-emerald-50 border-emerald-300' : 'text-sky-900 bg-sky-50 border-sky-300'}`}>
                   <span>{mbMode === 'sync' ? _alloS2T("share_surfaces.ui.teacher_led_students_follow_your_screen", "Teacher-led: students follow your screen (tap to switch)") : _alloS2T("share_surfaces.ui.student_paced_students_explore_independently", "Student-paced: students explore independently (tap to switch)")}</span>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black uppercase ${mbMode === 'sync' ? 'bg-emerald-700 text-white' : 'bg-sky-700 text-white'}`}>{mbMode === 'sync' ? _alloS2T("share_surfaces.ui.sync", "Sync") : _alloS2T("share_surfaces.ui.self_paced", "Self-paced")}</span>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-black uppercase ${mbMode === 'sync' ? 'bg-emerald-700 text-white' : 'bg-sky-700 text-white'}`}>{mbMode === 'sync' ? _alloS2T("share_surfaces.ui.sync", "Sync") : _alloS2T("share_surfaces.ui.self_paced", "Self-paced")}</span>
                 </button>
                 <button type="button" data-help-key="class_mailbox_resend_pack" onClick={shareFullPackToMailbox} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-indigo-800 hover:text-indigo-900 bg-indigo-50 border border-indigo-300 hover:border-indigo-400 rounded-lg p-2 disabled:opacity-60 mb-2 ${mbFocusBtn}`}>
                   {t('mailbox.re_send_full_pack_troubleshooting_it') || 'Re-send full pack (troubleshooting — it already syncs automatically)'}
@@ -893,8 +953,12 @@ function ClassMailboxSetupView(props) {
                         // panel used to render them identically.
                         const _obs = ev.objectives.filter(o => o.done && o.confirmed).length;
                         const _self = ev.objectives.filter(o => o.done && !o.confirmed).length;
+                        const board = ev.boardEvidence;
+                        const evidenceKey = ev.uid + '|' + ev.directionsId;
+                        const methods = { written: tx('directions.written', 'Written explanation'), spoken: tx('directions.spoken', 'Spoken explanation'), visual: tx('directions.visual', 'Drawing or model'), paper: tx('directions.paper', 'On paper') };
                         return (
-                          <p key={ev.uid + '|' + ev.directionsId} className="break-words text-xs text-slate-600" title={ev.objectives.map(o => (o.done ? '✓ ' : '· ') + o.label + (o.done ? (o.confirmed ? tx('mailbox.recorded_device', ' (recorded on device)') : tx('mailbox.self_checked', ' (self-checked)')) : '')).join('\n')}>
+                          <div key={evidenceKey} className="break-words text-xs text-slate-600">
+                          <p className="break-words" title={ev.objectives.map(o => (o.done ? '✓ ' : '· ') + o.label + (o.done ? (o.confirmed ? tx('mailbox.recorded_device', ' (recorded on device)') : tx('mailbox.self_checked', ' (self-checked)')) : '')).join('\n')}>
                             <span className={'font-bold ' + (ev.doneCount >= ev.total && ev.total > 0 ? 'text-emerald-700' : 'text-slate-700')}>{ev.name}</span>
                             {' — ' + ev.doneCount + '/' + ev.total + ' ' + (t('takehome.evidence_goals') || 'goals')}
                             {(_obs > 0 || _self > 0) && (
@@ -909,6 +973,28 @@ function ClassMailboxSetupView(props) {
                             {ev.xpEarned > 0 ? ' · +' + ev.xpEarned + tx('mailbox.xp_suffix', ' XP') : ''}
                             {' · ' + ev.title}
                           </p>
+                          {board && <details data-board-teacher-check className="my-1 rounded-lg border border-slate-200 bg-white px-2 text-slate-800">
+                            <summary className="min-h-11 cursor-pointer py-3 font-bold">{tx('mailbox.choice_review', 'Activity and explanation')} · {board.response
+                              ? (ev.teacherReviewed ? tx('directions.reviewed', 'Reviewed') : tx('directions.to_review', 'Ready for review'))
+                              : tx('directions.waiting', 'Explanation pending')}</summary>
+                            <p>{tx('directions.needed', 'Activities needed')} · {board.required}</p>
+                            {board.unavailable && <p className="font-bold text-rose-800">{tx('directions.fix_pack', 'Check the pack for missing activity links.')}</p>}
+                            {!!board.observed.length && <p>{tx('directions.opened_device', 'Opened on device')} · {board.observed.join(', ')}</p>}
+                            {!!board.paper.length && <p>{tx('directions.paper_check', 'Paper self-check')} · {board.paper.join(', ')}</p>}
+                            {!!board.reported.length && <p>{tx('directions.file_check', 'Reported in a file')} · {board.reported.join(', ')}</p>}
+                            {board.response && <>
+                              <p className="mt-1 font-bold">{tx('directions.self_checked', 'Learner self-check')} · {methods[board.response.mode]}</p>
+                              {board.response.answer && <blockquote className="my-1 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-2" dir="auto">{board.response.answer}</blockquote>}
+                              {typeof props.setMbHwEvidence === 'function' && <label className="flex min-h-11 items-center gap-2">
+                                <input type="checkbox" checked={ev.teacherReviewed === true} onChange={event => {
+                                  const teacherReviewed = event.target.checked;
+                                  props.setMbHwEvidence(prev => prev[evidenceKey] === ev ? { ...prev, [evidenceKey]: { ...ev, teacherReviewed } } : prev);
+                                }} />
+                                {tx('directions.teacher_review', 'I reviewed this check-in with the learner.')}
+                              </label>}
+                            </>}
+                          </details>}
+                          </div>
                         );
                       })}
                     </div>

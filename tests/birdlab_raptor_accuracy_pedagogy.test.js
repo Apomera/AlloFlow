@@ -14,11 +14,11 @@ const { act } = React;
 const raptor = readFileSync('stem_lab/stem_tool_raptorhunt.js', 'utf8');
 const toolSource = readFileSync('stem_lab/stem_tool_birdlab.js', 'utf8');
 const ui = JSON.parse(readFileSync('ui_strings.js', 'utf8'));
-const table = (name, close) => { const at = raptor.indexOf('var ' + name + ' = '); return new Function(raptor.slice(at, raptor.indexOf(close, at) + close.length) + '\nreturn ' + name + ';')(); };
+const table = (name, close) => new Function(sliceBetween(raptor, 'var ' + name + ' = ', close, { file: 'stem_tool_raptorhunt.js', label: name, includeEnd: true }) + '\nreturn ' + name + ';')();
 
 describe('Raptor Lab accuracy', () => {
   it('gives the harrier its own low-coursing hunt style', () => {
-    const block = raptor.slice(raptor.indexOf('var ARCHETYPE = {'), raptor.indexOf('// Distance-weighted vote over the 3 nearest species'));
+    const block = sliceBetween(raptor, 'var ARCHETYPE = {', '// Distance-weighted vote over the 3 nearest species', { file: 'stem_tool_raptorhunt.js' });
     expect(block).toContain("northernHarrier: 'harrier'");
     expect(block).toMatch(/harrier: \{ huntStyle: 'Harrier — Low Coursing'/);
   });
@@ -50,15 +50,15 @@ describe('Raptor Lab accuracy', () => {
       }
     }
     expect(deep.condor.populationHistory).toContain('566 at the end of 2024');
-    const status = raptor.slice(raptor.indexOf('var SPECIES_STATUS = {'), raptor.indexOf('var sortBy = rh.statusSort'));
+    const status = sliceBetween(raptor, 'var SPECIES_STATUS = {', 'var sortBy = rh.statusSort', { file: 'stem_tool_raptorhunt.js' });
     for (const id of ['broadWinged', 'redShouldered', 'northernHarrier']) expect(status).toContain('          ' + id + ':');
     expect(status).toMatch(/condor: +\{ iucn: 'CR'/);
-    const calls = raptor.slice(raptor.indexOf('var RAPTOR_CALLS = {'), raptor.indexOf('// NEW v0.37: HUNTING STRATEGIES'));
+    const calls = sliceBetween(raptor, 'var RAPTOR_CALLS = {', '// NEW v0.37: HUNTING STRATEGIES', { file: 'stem_tool_raptorhunt.js' });
     expect(calls).toContain("id: 'broad-winged-hawk', code: 'C21'");
     expect(calls).toContain("id: 'red-shouldered-hawk', code: 'C22'");
     expect(raptor).toContain("{ id: 'broadWinged', call: '\"pee-teeee\"");
     expect(raptor).toContain("{ id: 'northernHarrier', call: '\"kek-kek-kek\"");
-    const quiz = raptor.slice(raptor.indexOf('var QUIZ_QUESTIONS = ['), raptor.indexOf('// The authored bank put 46 of 70'));
+    const quiz = sliceBetween(raptor, 'var QUIZ_QUESTIONS = [', '// The authored bank put 46 of 70', { file: 'stem_tool_raptorhunt.js' });
     for (const id of ['q71', 'q72', 'q73']) expect(quiz).toContain("id: '" + id + "'");
   });
 });
@@ -102,7 +102,7 @@ describe('Bird Lab accuracy and pedagogy', () => {
     await mount({ mode: 'guided' });
     expect(host.querySelector('.birdlab-3d-intro').textContent).toContain('Meet sixteen woodland bird species');
     const choices = (toolSource.match(/var residentChoices = \[[^\n]*/) || [''])[0];
-    const added = toolSource.slice(toolSource.indexOf('var addedResidentSpecies = {'), toolSource.indexOf('var residentChoices = ['));
+    const added = sliceBetween(toolSource, 'var addedResidentSpecies = {', 'var residentChoices = [', { file: 'stem_tool_birdlab.js' });
     expect((choices.match(/\{id:'/g) || []).length + (added.match(/^      [a-zA-Z]+: \{name:/gm) || []).length).toBe(16);
     const goals = host.querySelector('[data-birdlab-learning-goals]');
     for (const code of ['4-LS1-1', '3-LS4-3', '3-LS2-1', 'MS-LS2-1']) expect(goals.textContent).toContain(code);

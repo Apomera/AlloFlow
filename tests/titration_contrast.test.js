@@ -166,16 +166,23 @@ describe('inline colour choices meet WCAG AA', () => {
 //
 // So the stepper states its "locked" and "reachable" difference through the inline
 // colour instead, and this asserts nobody quietly reintroduces the multiplier.
-import fs from 'node:fs';
+import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 describe('inline colours are not silently multiplied by an ancestor', () => {
-  const source = fs.readFileSync('stem_lab/stem_tool_titration.js', 'utf8');
   it('the safety-briefing stepper button carries no opacity utility', () => {
-    const marker = 'isCurrent ? "scale-110" : canAccess ?';
-    const at = source.indexOf(marker);
-    expect(at, 'stepper className not found — this pin needs updating').toBeGreaterThan(-1);
-    const clause = source.slice(at, at + 200);
-    expect(clause, `stepper className reintroduces an opacity utility: ${clause}`)
-      .not.toMatch(/[\s"]opacity-\d/);
+    resetStemLab();
+    loadTool('stem_lab/stem_tool_titration.js', 'titrationLab');
+    const host = document.createElement('div');
+    host.innerHTML = renderTool('titrationLab', { titrationLab: {} });
+    const steps = host.querySelectorAll('.titr-steps button');
+    expect(steps).toHaveLength(4);
+    expect(host.querySelector('.titr-steps [aria-current="step"]')).toBe(steps[0]);
+    expect(host.querySelectorAll('.titr-steps button:disabled')).toHaveLength(3);
+    for (const step of steps) {
+      for (const el of [step, step.parentElement, step.closest('.titr-steps')]) {
+        expect(el.className).not.toMatch(/(?:^|\s|:)opacity-(?:\d|\[)/);
+        expect(['', '1']).toContain(el.style.opacity);
+      }
+    }
   });
 });
 

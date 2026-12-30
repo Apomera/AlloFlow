@@ -115,6 +115,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('identitySupport'
     color: 'pink',
     category: 'care-of-self',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _ideT = (ctx && ctx.theme) || {};
       var _ideHC = !!_ideT.isContrast, _ideL = !_ideHC && !_ideT.isDark;
@@ -212,7 +213,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('identitySupport'
           { id: 'print', label: 'Print', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Identity Support sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.identitysupport.a11y_identity_support_sections', "Identity Support sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -426,7 +427,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('identitySupport'
             h('label', { htmlFor: 'i-need', style: { display: 'block', fontSize: 12, color: _ideFg('#bbf7d0'), fontWeight: 800, marginBottom: 6 } }, '🌱 What I need right now'),
             h('div', { style: { fontSize: 11, color: _ideFg('#94a3b8'), marginBottom: 6, fontStyle: 'italic', lineHeight: 1.5 } }, 'Could be: information, community, an adult ally, time alone, time off from this question, gender-affirming care info, a binder, anything.'),
             h('textarea', { id: 'i-need', value: d.whatINeed || '',
-              placeholder: 'What I need...',
+              placeholder: __alloT('sel.identitysupport.a11y_what_i_need', "What I need..."),
               onChange: function(e) { setI({ whatINeed: e.target.value }); },
               onBlur: function(e) { scanIdentityText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 80, padding: 10, borderRadius: 6, border: '1px solid ' + _ideBd('#334155'), background: _ideBg('#1e293b'), color: _ideFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.7, resize: 'vertical' } })
@@ -481,7 +482,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('identitySupport'
             h('label', { htmlFor: 'i-comm', style: { display: 'block', fontSize: 12, color: _ideFg('#bbf7d0'), fontWeight: 800, marginBottom: 6 } }, 'My community plan'),
             h('div', { style: { fontSize: 11, color: _ideFg('#94a3b8'), marginBottom: 6, fontStyle: 'italic', lineHeight: 1.5 } }, 'What\'s ONE community thing you could try this month? An online group, a club, a local center, reaching out to one specific person?'),
             h('textarea', { id: 'i-comm', value: d.myCommunity || '',
-              placeholder: 'This month I want to try...',
+              placeholder: __alloT('sel.identitysupport.a11y_this_month_i_want_to_try', "This month I want to try..."),
               onChange: function(e) { setI({ myCommunity: e.target.value }); },
               onBlur: function(e) { scanIdentityText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 80, padding: 10, borderRadius: 6, border: '1px solid ' + _ideBd('#334155'), background: _ideBg('#1e293b'), color: _ideFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.7, resize: 'vertical' } })
@@ -820,7 +821,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('identitySupport'
       else if (view === 'print') body = renderPrintView();
       else body = renderHome();
 
-      return h('div', { className: 'selh-identity', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Identity Support' },
+      return h('div', { className: 'selh-identity', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.identitysupport.a11y_identity_support', "Identity Support") },
         header(),
         (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')
           ? h('div', { style: { marginBottom: 12 } }, window.SelHub.renderCrisisResources(h, _ideBand))

@@ -3,6 +3,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (path) => readFileSync(path, 'utf8');
 
@@ -67,8 +68,8 @@ describe('voice rules behind Speech setup', () => {
 
   it('ignores progress from a load that already failed', () => {
     const voice = readFileSync('voice_module.js', 'utf8');
-    const start = voice.indexOf('var progressCallback = function (p) {');
-    const body = voice.slice(start, voice.indexOf("phase: 'model-fetch-progress'", start));
+    const start = indexOfOrThrow(voice, 'var progressCallback = function (p) {');
+    const body = voice.slice(start, indexOfOrThrow(voice, "phase: 'model-fetch-progress'", { from: start }));
     expect(body).toContain('if (loadSerial !== whisperLoadSerial || whisperLoadedModelId !== profile.modelId) return;');
   });
 
@@ -206,7 +207,7 @@ describe('Speech setup wiring', () => {
 
   it('keeps the microphone test on this device', () => {
     const voice = read('voice_module.js');
-    const check = voice.slice(voice.indexOf('function startMicrophoneCheck('), voice.indexOf('return { promise: promise, cancel: cancel };'));
+    const check = voice.slice(indexOfOrThrow(voice, 'function startMicrophoneCheck('), indexOfOrThrow(voice, 'return { promise: promise, cancel: cancel };'));
     expect(check).not.toMatch(/callGeminiAudio|SpeechRecognition|initWebSpeechCapture|engine: 'gemini'/);
     expect(check).toContain("engine: 'whisper'");
     expect(check).not.toMatch(/localStorage|alloDeviceStorage/);

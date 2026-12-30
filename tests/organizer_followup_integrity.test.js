@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {describe,it,expect,vi} from 'vitest';
-import {readHostSource} from './helpers/host_source.js';
+import {readHostSource, hostSpelling, sliceBetween} from './helpers/host_source.js';
 
 const hosts=['AlloFlowANTI.txt','desktop/web-app/src/AlloFlowANTI.txt','desktop/web-app/src/App.jsx'];
 function removeBranch(file,data,index){
@@ -11,7 +11,8 @@ function removeBranch(file,data,index){
  const end=source.indexOf('const handleOutlineChange =',start);
  let active={id:'map',type:'outline',data},history=[active];
  const setter=next=>{active=typeof next==='function'?next(active):next;};
- const run=new Function('generatedContent','setGeneratedContent','setHistory','addToast','t',source.slice(start,end)+';return handleRemoveFromMapList;');
+ const helper=hostSpelling(sliceBetween(fs.readFileSync('host_handlers_source.jsx','utf8').replace(/\r\n/g,'\n'),'const _writeHistoryCopy =','\nconst _revisionLive =',{file:'host_handlers_source.jsx',label:'_writeHistoryCopy'}));
+ const run=new Function('generatedContent','setGeneratedContent','setHistory','addToast','t',helper+'\n'+source.slice(start,end)+';return handleRemoveFromMapList;');
  run(active,setter,update=>{history=update(history);},vi.fn(),k=>k)(index);
  return {active,history};
 }

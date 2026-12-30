@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
@@ -299,13 +300,13 @@ describe('student save and submission semantic voice workflows', () => {
       // Render the actual button so removing a stale override does not fail this
       // check, while a misleading override or an unlabeled icon-only button does.
       const buttonStart = modalSource.indexOf(saveButton);
-      const jsx = modalSource.slice(buttonStart, modalSource.indexOf('</button>', buttonStart) + 9);
+      const jsx = modalSource.slice(buttonStart, indexOfOrThrow(modalSource, '</button>', { from: buttonStart }) + 9);
       // The button is also disabled while an encryption password is invalid. The host derives that just
       // above the modal: the real derivation lines, run on the host's own initial state (no password typed).
       const deriveStart = source.indexOf('const _saveEncryptActive = ');
       const deriveLast = source.indexOf('const _saveEncryptInvalid = ', deriveStart);
       if (deriveStart < 0 || deriveLast < 0) throw new Error(label + ': save-encryption validity derivation not found');
-      const derive = source.slice(deriveStart, source.indexOf('\n', deriveLast) + 1);
+      const derive = source.slice(deriveStart, indexOfOrThrow(source, '\n', { from: deriveLast }) + 1);
       const encryptState = "const saveType = null, saveEncryptPassword = '', saveEncryptPasswordConfirm = '';\n";
       const code = transformSync('const element = (' + jsx + ');', {
         plugins: [[require.resolve('@babel/plugin-transform-react-jsx'), { runtime: 'classic' }]],

@@ -61,7 +61,8 @@ async function mount(kind = 'menu', seed = {}, options = {}) {
   host = document.createElement('div'); document.body.appendChild(host); root = ReactDOMClient.createRoot(host);
   pending = []; accepted = [];
   function App() {
-    const [data, setData] = React.useState({ otherTool: { writing: 'Keep unrelated writing.' }, flightSim: {
+    const otherTool = { writing: 'Keep unrelated writing.' };
+    const [data, setData] = React.useState(options.firstVisit ? { otherTool } : { otherTool, flightSim: {
       view: kind === 'lesson' || kind === 'debrief' ? kind : 'menu', selectedLesson: 'lift', aircraft: 'cessna172',
       planDep: 'kden', planDest: 'ksfo', cityDestination: { name: 'London', lat: 51.5, lon: -.12 }, cityOnline: false,
       railCollapsed: true, menuSections: { plan: true, aircraft: true, airports: true }, weather: 'clear',
@@ -80,7 +81,7 @@ async function mount(kind = 'menu', seed = {}, options = {}) {
         const second = typeof change === 'function' ? change(previous) : change;
         replayChecks.push({ pure: before === JSON.stringify(previous), stable: JSON.stringify(first) === JSON.stringify(second) });
         let next = second;
-        if (previous.flightSim.view !== 'flying' && second.flightSim.view === 'flying') {
+        if (previous.flightSim?.view !== 'flying' && second.flightSim?.view === 'flying') {
           accepted.push(copy(second.flightSim));
           if (options.replaceAcceptedLaunch) next = { ...second, flightSim: options.replaceAcceptedLaunch(second.flightSim) };
         }
@@ -119,6 +120,26 @@ afterEach(async () => {
 });
 
 describe('Sky School ordinary departures belong to their current activity', () => {
+  it('starts Free Flight from an empty lab on the first visit', async () => {
+    await mount('menu', {}, { firstVisit: true, strict: true });
+    expect(savedRoot).not.toHaveProperty('flightSim');
+    await click(launchButton('menu'));
+    expect(accepted).toHaveLength(1);
+    assertFreshDeparture();
+    expect(savedRoot.otherTool).toEqual({ writing: 'Keep unrelated writing.' });
+  });
+
+  it('rejects a delayed first visit launch after a different aircraft was selected', async () => {
+    await mount('menu', {}, { firstVisit: true, delayed: true });
+    await click(launchButton('menu'));
+    expect(pending).toHaveLength(1);
+    await patch({ aircraft: 'boeing737' });
+    await flush();
+    expect(accepted).toHaveLength(0);
+    expect(latest).toEqual({ aircraft: 'boeing737' });
+    expect(hooks().flyingRef.current).toBe(false);
+  });
+
   it.each(kinds.flatMap(kind => ['committed', 'pending'].flatMap(timing => ['aircraft', 'view'].map(change => [kind, timing, change]))))
     ('rejects retained %s after a %s %s replacement without initializing runtime', async (kind, timing, change) => {
       await mount(kind); const launch = handler(launchButton(kind)), before = copy(latest), beforeRuntime = runtime();

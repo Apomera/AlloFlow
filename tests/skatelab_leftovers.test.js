@@ -4,6 +4,7 @@
 // lock boxes line up with their text; and the phone 3D gap rider is readable with arrow names kept off the body.
 // Fail-first: SKATELAB_SRC=C:/tmp/sports_labs_1123/skatelab/start_r3.js.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import {
@@ -178,7 +179,7 @@ describe('3: printable report', () => {
     const html = physics.reportHtml(saved, {});
     expect(html).toContain('<td>' + entry.measured.toFixed(2) + '</td>');
     // No printed number in the runs table carries more than 2 decimals.
-    const runsTable = html.slice(html.indexOf('id="sk-report-runs"'), html.indexOf('</table>'));
+    const runsTable = sliceBetween(html, 'id="sk-report-runs"', '</table>');
     expect(runsTable).not.toMatch(/<td>-?\d+\.\d{3,}<\/td>/);
     expect(html.match(/>Runs</g)).toHaveLength(1);
     expect(html.match(/>Missions</g)).toHaveLength(1);

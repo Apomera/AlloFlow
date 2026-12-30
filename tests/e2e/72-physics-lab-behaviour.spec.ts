@@ -30,6 +30,7 @@ test.describe.configure({ timeout: 240_000 });
 
 const harness = new GlHarness({
   toolFile: 'stem_lab/stem_tool_physics.js',
+  preScripts: ['stem_lab/stem_lab_module.js'],
   toolId: 'physics',
   width: 1100,
   height: 900,
@@ -51,6 +52,50 @@ async function mountPhysics(page: Page) {
   // Inline-size containment once collapsed it to zero despite a live hook.
   await expect.poll(() => page.locator('#physicsCanvas').evaluate(canvas => canvas.clientWidth)).toBeGreaterThan(500);
 }
+
+test('the optional flight range follows the measured landing and replay without resetting the plot', async ({ page }) => {
+  await mountPhysics(page);
+  const chart = page.locator('#physicsCanvas');
+  const original = await chart.elementHandle();
+  const guide = page.locator('[data-physics-header-guidance-toggle]');
+  await guide.press('Enter');
+  await expect(page.locator('[data-physics-header-guidance]')).toBeVisible();
+  await guide.press('Enter');
+  await setState(page, { airResist: true, simSpeed: 2, showGraphs: true });
+  const toggle = page.locator('[data-physics-flight-toggle]');
+  const view = page.locator('canvas[data-physics-flight-stage]');
+  await toggle.click();
+  await expect(view).toBeVisible();
+  const measured = await launchAndLand(page);
+  expect(measured.landed).toBe(true);
+  const position = () => view.evaluate(canvas => {
+    const scene = (window as any).__glRecord(canvas)?.scene;
+    const p = scene?.getObjectByName('Projectile')?.position;
+    const count = scene?.getObjectByName('Measured flight')?.count;
+    return p && count ? [p.x, p.y] : [];
+  });
+  const flight = await chart.evaluate((cv: any) => ({
+    ideal: cv._visualPreview.range, actual: cv._trails[0].at(-1).mX,
+    peak: cv._trails[0].apex.mY,
+  }));
+  expect(flight.actual).toBeLessThan(flight.ideal);
+  await expect.poll(async () => (await position())[0]).toBeCloseTo(-5 + 10 * flight.actual / flight.ideal, 4);
+  await page.locator('[data-physics-graph-jump="apex"]').click();
+  await view.scrollIntoViewIfNeeded();
+  await expect.poll(async () => (await position())[1]).toBeCloseTo(.21 + 10 * flight.peak / flight.ideal, 4);
+  await toggle.click();
+  await expect(view).toHaveCount(0);
+  expect(await chart.evaluate((cv: any, el) => cv === el && !cv._flightStudy &&
+    cv._trails.length === 1 && cv._inspection.trail === cv._trails[0], original)).toBe(true);
+  await page.addStyleTag({ content: '#wrap{display:block;width:100%;height:auto}' });
+  await page.setViewportSize({ width: 320, height: 720 });
+  const header = page.locator('.phys-command-metrics');
+  for (const metric of ['angle', 'speed', 'launches']) {
+    await expect(header.locator('[data-header-metric="' + metric + '"]')).toBeVisible();
+  }
+  await expect(header.locator('[data-header-metric="launches"] [title]')).toHaveText('1');
+  await expect.poll(() => header.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
 
 async function setState(page: Page, patch: Record<string, unknown>) {
   await page.evaluate((p) => {
@@ -245,6 +290,8 @@ test('a fair test of velocity derives the squared law from the student own runs'
   expect(measured).toBeGreaterThan(1.7);
   expect(measured).toBeLessThan(2.3);
 
+  await page.locator('[data-physics-workspace-tab="notebook"]').click();
+  await expect(page.locator('[data-physics-run-log]')).toBeVisible();
   const logText = await page.evaluate(
     () => (document.querySelector('[data-physics-run-log]') as HTMLElement)?.innerText ?? '',
   );
@@ -322,6 +369,8 @@ test('counts launches and logs each run with a fair-test verdict', async ({ page
   expect(state.launchCount).toBe(3);
   expect(state.runs).toBe(3);
 
+  await page.locator('[data-physics-workspace-tab="notebook"]').click();
+  await expect(page.locator('[data-physics-run-log]')).toBeVisible();
   const logText = await page.evaluate(
     () => (document.querySelector('[data-physics-run-log]') as HTMLElement)?.innerText ?? '',
   );

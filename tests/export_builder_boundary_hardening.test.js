@@ -398,7 +398,8 @@ describe('Document Builder export boundary hardening', () => {
     } });
 
     expect(result).toBe(true);
-    expect([...zip.files.keys()].sort()).toEqual(['content/content.json', 'h5p.json']);
+    expect([...zip.files.keys()].sort()).toEqual(['alloflow-assessment-compatibility.json', 'content/content.json', 'h5p.json']);
+    expect(JSON.parse(zip.files.get('alloflow-assessment-compatibility.json'))).toMatchObject({sourceItems:2, emitted:1, skipped:[2]});
     const metadata = JSON.parse(zip.files.get('h5p.json'));
     expect(metadata).toMatchObject({
       title: 'Energy & Matter',
@@ -415,7 +416,9 @@ describe('Document Builder export boundary hardening', () => {
     expect(content.l10n).toMatchObject({ nextButton: 'Next', a11yShowSolution: expect.stringContaining('correct solution'), correctAnswerIntroduction: 'Correct answer' });
     expect(downloadName).toBe('Energy-Matter-quiz.h5p');
     expect(addToast).toHaveBeenCalledWith('1 incompatible or incomplete item(s) were omitted from the H5P package.', 'warning');
-    expect(addToast).toHaveBeenCalledWith(expect.stringContaining('H5P.SingleChoiceSet 1.11'), 'success');
+    expect(addToast).toHaveBeenCalledWith(expect.stringContaining('H5P.SingleChoiceSet 1.11'), 'warning');
+    expect(addToast).toHaveBeenCalledWith(expect.stringContaining('skipped questions 2'), 'warning');
+    expect(addToast).not.toHaveBeenCalledWith(expect.any(String), 'success');
   });
 
   it('uses available AlloFlow translations for H5P runtime labels', async () => {
@@ -489,7 +492,8 @@ describe('Document Builder export boundary hardening', () => {
     expect(content).toMatchObject({ answer: 'Turn', prev: 'Previous', progressText: 'Card @card of @total', cardFrontLabel: 'Card front', cardBackLabel: 'Card back' });
     expect(addToast).toHaveBeenCalledWith('1 incompatible or incomplete item(s) were omitted from the H5P package.', 'warning');
     expect(addToast).toHaveBeenCalledWith('1 external, unsupported, or oversized media asset(s) were omitted from the H5P package.', 'warning');
-    expect(addToast).toHaveBeenCalledWith(expect.stringContaining('2 embedded media asset(s) included.'), 'success');
+    expect(addToast).toHaveBeenCalledWith(expect.stringContaining('2 embedded media asset(s) included.'), 'warning');
+    expect(addToast).not.toHaveBeenCalledWith(expect.any(String), 'success');
   });
 
   it('exports mixed Assess formats as an H5P Question Set with honest adaptations', async () => {

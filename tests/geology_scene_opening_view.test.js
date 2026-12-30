@@ -113,7 +113,7 @@ describe('Geology Explorer — a landmark the learner picks is actually on scree
       const { NX, NY, NZ } = P.grid();
       P.scenes().forEach((id) => {
         P.setScene(id);
-        const gen = { crust: P.rockKeyAt, geode: P.geodeKeyAt, deepEarth: P.deepEarthKeyAt, subduction: P.subductionKeyAt, ridge: P.ridgeKeyAt, hotspot: P.hotspotKeyAt, collision: P.collisionKeyAt }[id];
+        const gen = { crust: P.rockKeyAt, geode: P.geodeKeyAt, deepEarth: P.deepEarthKeyAt, subduction: P.subductionKeyAt, ridge: P.ridgeKeyAt, hotspot: P.hotspotKeyAt, collision: P.collisionKeyAt, formations: P.formationKeyAt }[id];
         P.sceneVoxelKeys(id).forEach((key) => {
           const cut = P.revealCutawayFor(id, key);
           const frontVisibleZ = NZ - cut - 1;          // the engine keeps voxels with z < NZ - sliceZ
@@ -159,7 +159,7 @@ describe('Geology Explorer — every scene is whole at every detail level', () =
   // is 1/9 = 0.111 — wider than either window — so no column landed inside them. The scene
   // had no magma lens and no black smoker on a low-end device, which is exactly where its own
   // mission step 1, its axis-melt beacon and its sequence challenge all point.
-  const GEN = (P_, id) => ({ crust: P_.rockKeyAt, geode: P_.geodeKeyAt, deepEarth: P_.deepEarthKeyAt, subduction: P_.subductionKeyAt, ridge: P_.ridgeKeyAt, hotspot: P_.hotspotKeyAt, collision: P_.collisionKeyAt }[id]);
+  const GEN = (P_, id) => ({ crust: P_.rockKeyAt, geode: P_.geodeKeyAt, deepEarth: P_.deepEarthKeyAt, subduction: P_.subductionKeyAt, ridge: P_.ridgeKeyAt, hotspot: P_.hotspotKeyAt, collision: P_.collisionKeyAt, formations: P_.formationKeyAt }[id]);
 
   it('generates every material it declares, in every scene, at every detail level', () => {
     ['low', 'standard', 'high'].forEach((res) => {

@@ -364,7 +364,7 @@ const praxis_core_5752 = {
           id: 'practice',
           label: 'Targeted practice',
           instruction: 'Solve three Core Data/Geometry items: (1) find the missing fourth score when the mean of four scores is 18 and three are 14, 17, and 21; (2) explain how a y-axis starting at 95 exaggerates bars of 98 and 100; (3) compute both the new side length and new area when a square of side 4 is enlarged by scale factor 3.',
-          requiredOutput: 'Report fourth score = 20 (total 72 − 52), note that a non-zero baseline inflates visual difference (2.5× bar height for a 2% numeric gap), and distinguish new side = 12 (×3) from new area = 144 (×9).'
+          requiredOutput: 'Report fourth score = 20 (total 72 − 52), note that a non-zero baseline inflates visual difference (5/3 ≈ 1.67× bar height for a ~2% numeric gap), and distinguish new side = 12 (×3) from new area = 144 (×9).'
         },
         {
           order: 4,

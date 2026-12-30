@@ -197,12 +197,16 @@ describe('starter library: the whole-list buttons wait in one fold', () => {
     );
   });
 
-  it('the page still works with scripts off: the fold and its buttons are in the HTML', () => {
+  it('keeps the bulk actions in the HTML and the return button hidden until a pathway opens', () => {
     const doc = new JSDOM(read('packets-packs.html')).window.document;
     const fold = doc.getElementById('packs-bulk-fold');
     expect(fold.hasAttribute('open')).toBe(false);
     expect([...fold.querySelectorAll('button')].map((b) => b.id)).toEqual(['btn-download-zip', 'btn-seal-zip', 'btn-copy-filter-link']);
-    expect([...doc.querySelectorAll('.filter-meta > .filter-meta-actions button')].map((b) => b.id)).toEqual(['btn-toggle-details', 'btn-clear-filters']);
+    const actions = [...doc.querySelectorAll('.filter-meta > .filter-meta-actions button')];
+    expect(actions.map(b => b.id)).toEqual(['btn-back-pathways', 'btn-toggle-details', 'btn-clear-filters']);
+    expect(actions.filter(b => !b.hidden).map(b => b.id)).toEqual(['btn-toggle-details', 'btn-clear-filters']);
+    expect(actions[0].getAttribute('aria-controls')).toBe('scope-pathways');
+    expect(doc.getElementById('scope-pathways').tagName).toBe('DETAILS');
   });
 });
 

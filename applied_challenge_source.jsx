@@ -2147,7 +2147,7 @@ function AppliedChallengeEvidenceSources({ evidence, rowId, t, editable = false,
     <ul className='space-y-1'>{links.map(link => <li key={link.url}><a href={link.url} target='_blank' rel='noopener noreferrer' className='inline-block min-h-11 break-all py-2 text-sm font-semibold text-blue-800 underline'>{_apsFill(tx('open', 'Open source: {domain}'), { domain: new URL(link.url).hostname })}<span className='sr-only'> {tx('new_tab', '(opens in a new tab)')}</span></a></li>)}</ul>
     {editable && <details className='applied-challenge-no-print rounded-xl bg-slate-50 px-3 text-sm text-slate-700'>
       <summary className='min-h-11 cursor-pointer font-semibold'>{tx('heading', 'Review this source before using it')}</summary>
-      <ol className='list-decimal space-y-2 pb-3 pl-5'>
+      <ol className='list-decimal space-y-2 pb-3 ps-5'>
         <li>{tx('author', 'Who wrote it, and what makes them a useful source for this question?')}</li>
         <li>{tx('date', 'When was it published or updated? Does that date matter here? If you cannot find it, say so.')}</li>
         <li>{tx('connection', 'What does it actually show, and how does that support or challenge your claim?')}</li>
@@ -2963,9 +2963,27 @@ function AppliedChallengeView(props) {
           language: data.language || generatedContent?.config?.language,
           label: tx('applied_challenge.workspace.dictate', 'Dictate'),
           onTranscript: (spoken) => {
+            const clean = String(spoken || '').trim();
+            if (!clean) return;
             const cur = String(data.workspace[phase.id] || '');
-            const sep = cur && !/\s$/.test(cur) ? ' ' : '';
-            updateWorkspace(phase.id, (cur + sep + spoken).slice(0, limit));
+            const el = typeof document !== 'undefined' ? document.getElementById('applied-workspace-' + phase.id) : null;
+            const pos = (el && Number.isInteger(el.selectionEnd)) ? Math.max(0, Math.min(cur.length, el.selectionEnd)) : cur.length;
+            const before = cur.slice(0, pos);
+            const after = cur.slice(pos);
+            const lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
+            const trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
+            const nextVal = (before + lead + clean + trail + after).slice(0, limit);
+            updateWorkspace(phase.id, nextVal);
+            if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+              const caretPos = Math.min(nextVal.length, before.length + lead.length + clean.length);
+              window.requestAnimationFrame(() => {
+                if (!el.isConnected) return;
+                try {
+                  el.focus();
+                  if (typeof el.setSelectionRange === 'function') el.setSelectionRange(caretPos, caretPos);
+                } catch (_) {}
+              });
+            }
           },
         })}
         {LocalReadAloud && !learnerReadOnly && <LocalReadAloud resource={props.referenceResource || generatedContent} text={data.workspace[phase.id]} t={t} voiceSpeed={props.voiceSpeed} voiceVolume={props.voiceVolume} stopPlayback={props.stopPlayback} />}
@@ -2995,12 +3013,12 @@ function AppliedChallengeView(props) {
             {entry.needsReview && <p className='mt-2 text-sm text-amber-900'>{tx('applied_challenge.self_check.changed', 'This requirement changed or was rated in an older version. Review it again; your previous note is kept below.')}</p>}
             <div className='mt-2 grid gap-3 md:grid-cols-2'>
               <label className='block text-xs font-black text-slate-700'>{tx('applied_challenge.self_check.rating', 'My rating')}
-                <select id={'aps-criterion-' + item.key} aria-label={_apsFill(tx('applied_challenge.aria.self_check_rating', '{row} rating'), { row: rowLabel })} value={entry.rating} onChange={(event) => updateCriteriaCheck(item.key, { rating: event.target.value })} className='mt-1 min-h-11 w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm font-medium text-slate-900'>
+                <select disabled={learnerReadOnly} id={'aps-criterion-' + item.key} aria-label={_apsFill(tx('applied_challenge.aria.self_check_rating', '{row} rating'), { row: rowLabel })} value={entry.rating} onChange={(event) => updateCriteriaCheck(item.key, { rating: event.target.value })} className='mt-1 min-h-11 w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm font-medium text-slate-900'>
                   {Object.keys(APPLIED_CHALLENGE_SELF_CHECK_RATINGS).map((id) => <option key={id} value={id}>{appliedChallengeLookupLabel(APPLIED_CHALLENGE_SELF_CHECK_RATINGS, 'self_check_rating', id, t)}</option>)}
                 </select>
               </label>
               <label className='block text-xs font-black text-slate-700'>{tx('applied_challenge.self_check.where', 'Where it shows, or what is missing')}
-                <AcTextarea id={'aps-criterion-note-' + item.key} aria-label={_apsFill(tx('applied_challenge.aria.self_check_note', '{row} evidence note'), { row: rowLabel })} value={entry.note} onChange={(event) => updateCriteriaCheck(item.key, { note: event.target.value })} rows={2} maxLength={1200} placeholder={tx('applied_challenge.self_check.where_placeholder', 'Quote or point to the part of your draft that shows this.')} className='mt-1 w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm text-slate-900' />
+                <AcTextarea readOnly={learnerReadOnly} id={'aps-criterion-note-' + item.key} aria-label={_apsFill(tx('applied_challenge.aria.self_check_note', '{row} evidence note'), { row: rowLabel })} value={entry.note} onChange={(event) => updateCriteriaCheck(item.key, { note: event.target.value })} rows={2} maxLength={1200} placeholder={tx('applied_challenge.self_check.where_placeholder', 'Quote or point to the part of your draft that shows this.')} className='mt-1 w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm text-slate-900' />
               </label>
             </div>
           </fieldset>;
@@ -3190,10 +3208,10 @@ function AppliedChallengeView(props) {
             {data.brief.drivingQuestion && <div className='rounded-2xl border-2 border-orange-200 bg-orange-50 p-4'><h3 className='text-xs font-black uppercase tracking-wide text-orange-800'>{tx('applied_challenge.brief.driving_question', 'Driving question')}</h3><p className='mt-2 text-lg font-black leading-relaxed text-slate-900'>{bt(data.brief.drivingQuestion)}</p></div>}
             {data.brief.seedDirection && <div className='rounded-2xl border border-violet-200 bg-violet-50 p-4'><h3 className='text-sm font-black text-violet-950'>{tx('applied_challenge.brief.seed_direction', 'Lesson-grounded direction')}</h3><p className='mt-1 text-sm leading-relaxed text-slate-800'>{bt(data.brief.seedDirection)}</p></div>}
             <div className='grid gap-4 lg:grid-cols-2'>
-              <div className='rounded-2xl border border-amber-200 bg-amber-50 p-4'><h3 className='text-sm font-black text-amber-950'>{data.brief.factVerified ? tx('applied_challenge.brief.facts_verified', 'Teacher-verified lesson facts') : tx('applied_challenge.brief.facts_pending', 'Lesson facts awaiting teacher review')}</h3><ul className='mt-2 list-disc space-y-1 pl-5 text-sm text-slate-800'>{data.brief.lockedLessonFacts.map((item, index) => <li key={index}>{bt(item)}</li>)}</ul></div>
-              <div className='rounded-2xl border border-sky-200 bg-sky-50 p-4'><h3 className='text-sm font-black text-sky-950'>{tx('applied_challenge.brief.open', 'What remains open')}</h3><ul className='mt-2 list-disc space-y-1 pl-5 text-sm text-slate-800'>{data.brief.openQuestions.map((item, index) => <li key={index}>{bt(item)}</li>)}</ul></div>
-              <div className='rounded-2xl border border-emerald-200 bg-emerald-50 p-4'><h3 className='text-sm font-black text-emerald-950'>{tx('applied_challenge.brief.criteria', 'Success criteria')}</h3><ul className='mt-2 list-disc space-y-1 pl-5 text-sm text-slate-800'>{data.brief.criteria.map((item, index) => <li key={index}>{bt(item)}</li>)}</ul></div>
-              <div className='rounded-2xl border border-rose-200 bg-rose-50 p-4'><h3 className='text-sm font-black text-rose-950'>{tx('applied_challenge.brief.constraints', 'Constraints')}</h3><ul className='mt-2 list-disc space-y-1 pl-5 text-sm text-slate-800'>{data.brief.constraints.map((item, index) => <li key={index}>{bt(item)}</li>)}</ul></div>
+              <div className='rounded-2xl border border-amber-200 bg-amber-50 p-4'><h3 className='text-sm font-black text-amber-950'>{data.brief.factVerified ? tx('applied_challenge.brief.facts_verified', 'Teacher-verified lesson facts') : tx('applied_challenge.brief.facts_pending', 'Lesson facts awaiting teacher review')}</h3><ul className='mt-2 list-disc space-y-1 ps-5 text-sm text-slate-800'>{data.brief.lockedLessonFacts.map((item, index) => <li key={index}>{bt(item)}</li>)}</ul></div>
+              <div className='rounded-2xl border border-sky-200 bg-sky-50 p-4'><h3 className='text-sm font-black text-sky-950'>{tx('applied_challenge.brief.open', 'What remains open')}</h3><ul className='mt-2 list-disc space-y-1 ps-5 text-sm text-slate-800'>{data.brief.openQuestions.map((item, index) => <li key={index}>{bt(item)}</li>)}</ul></div>
+              <div className='rounded-2xl border border-emerald-200 bg-emerald-50 p-4'><h3 className='text-sm font-black text-emerald-950'>{tx('applied_challenge.brief.criteria', 'Success criteria')}</h3><ul className='mt-2 list-disc space-y-1 ps-5 text-sm text-slate-800'>{data.brief.criteria.map((item, index) => <li key={index}>{bt(item)}</li>)}</ul></div>
+              <div className='rounded-2xl border border-rose-200 bg-rose-50 p-4'><h3 className='text-sm font-black text-rose-950'>{tx('applied_challenge.brief.constraints', 'Constraints')}</h3><ul className='mt-2 list-disc space-y-1 ps-5 text-sm text-slate-800'>{data.brief.constraints.map((item, index) => <li key={index}>{bt(item)}</li>)}</ul></div>
             </div>
             {data.brief.deliverable && <p className='rounded-2xl border border-slate-200 p-4 text-sm text-slate-800'><strong>{tx('applied_challenge.brief.deliverable_label', 'Deliverable:')}</strong> {bt(data.brief.deliverable)}</p>}
             <p className='rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950'><strong>{tx('applied_challenge.brief.evidence_boundary_label', 'Evidence boundary:')}</strong> {bt(data.brief.evidenceBoundary)}</p>
@@ -3214,7 +3232,7 @@ function AppliedChallengeView(props) {
             </div>
           </div>
           <div id='applied-ledger-body' hidden={!ledgerExpanded}>
-          {data.evidenceLedger.length > 0 && <div className='mt-4 hidden md:block'><table className='w-full table-fixed border-collapse text-left text-sm'><caption className='mb-2 text-left font-bold'>{tx('applied_challenge.organizer.overview', 'Your comparison at a glance')}</caption><thead><tr>{comparisonLabels.map(label => <th key={label} scope='col' className='border border-cyan-200 bg-cyan-100 p-3'>{label}</th>)}</tr></thead><tbody>{data.evidenceLedger.map(row => <tr key={row.id}>{['claim', 'evidence', 'tradeoff'].map(key => <td key={key} className='whitespace-pre-wrap border border-cyan-200 bg-white p-3 align-top'>{row[key] || tx('applied_challenge.organizer.empty_cell', 'Not added yet')}</td>)}</tr>)}</tbody></table></div>}
+          {data.evidenceLedger.length > 0 && <div className='mt-4 hidden md:block'><table className='w-full table-fixed border-collapse text-start text-sm'><caption className='mb-2 text-start font-bold'>{tx('applied_challenge.organizer.overview', 'Your comparison at a glance')}</caption><thead><tr>{comparisonLabels.map(label => <th key={label} scope='col' className='border border-cyan-200 bg-cyan-100 p-3'>{label}</th>)}</tr></thead><tbody>{data.evidenceLedger.map(row => <tr key={row.id}>{['claim', 'evidence', 'tradeoff'].map(key => <td key={key} className='whitespace-pre-wrap border border-cyan-200 bg-white p-3 align-top'>{row[key] || tx('applied_challenge.organizer.empty_cell', 'Not added yet')}</td>)}</tr>)}</tbody></table></div>}
           {data.evidenceLedger.length === 0 ? (
             <p className='mt-4 rounded-xl border border-dashed border-cyan-300 bg-white/70 p-4 text-sm text-slate-600'>{tx('applied_challenge.ledger.empty', 'No ledger rows yet. Add one when a claim, option, or assumption becomes important to your decision.')}</p>
           ) : (
@@ -3446,14 +3464,22 @@ function AppliedChallengeView(props) {
       addToast(tx('applied_challenge.export.print_failed', 'Could not open the print preview.'), 'error');
     }
   };
-  const renderFactPicker = () => <ol className='list-decimal space-y-3 pl-5 text-sm'>{data.brief.factSources.map((fact, index) => <li key={fact.id}><p>{fact.text}</p>{fact.sourceLocation && <p className='mt-1 text-xs text-slate-600'>{fact.sourceLocation}</p>}<button type='button' className='aps-button mt-2' onClick={() => connectLessonFact(fact.id)} aria-label={_apsFill(tx('applied_challenge.ledger.connect_aria', 'Connect lesson fact {n} to my evidence'), { n: index + 1 })}>{tx('applied_challenge.ledger.connect', 'Connect to my evidence')}</button></li>)}</ol>;
-  const renderReference = () => <details data-help-key='applied_challenge_reference' className='aps-reference min-w-0 rounded-2xl bg-slate-50 p-3' aria-label={tx('applied_challenge.reference.heading', 'Challenge reference')}>
+  const renderFactPicker = () => <ol className='list-decimal space-y-3 ps-5 text-sm'>{data.brief.factSources.map((fact, index) => <li key={fact.id}><p>{fact.text}</p>{fact.sourceLocation && <p className='mt-1 text-xs text-slate-600'>{fact.sourceLocation}</p>}<button type='button' className='aps-button mt-2' onClick={() => connectLessonFact(fact.id)} aria-label={_apsFill(tx('applied_challenge.ledger.connect_aria', 'Connect lesson fact {n} to my evidence'), { n: index + 1 })}>{tx('applied_challenge.ledger.connect', 'Connect to my evidence')}</button></li>)}</ol>;
+  const renderReference = () => <details data-help-key='applied_challenge_reference' onKeyDown={event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open || event.isComposing || event.nativeEvent?.isComposing) return;
+    const inner = event.target?.closest?.('details[open]');
+    const targetDetails = (inner && event.currentTarget.contains(inner)) ? inner : event.currentTarget;
+    event.preventDefault();
+    event.stopPropagation();
+    targetDetails.open = false;
+    targetDetails.querySelector('summary')?.focus();
+  }} className='aps-reference min-w-0 rounded-2xl bg-slate-50 p-3' aria-label={tx('applied_challenge.reference.heading', 'Challenge reference')}>
     <summary className='min-h-11 cursor-pointer text-sm font-bold text-slate-900'>{tx('applied_challenge.reference.nearby', 'Lesson ideas and requirements')}</summary>
     <p className='mt-2 text-sm leading-relaxed text-slate-700'>{bt(data.brief.context)}</p>
     {data.plan.learningTarget && <p className='mt-2 text-sm text-slate-700'>{bt(data.plan.learningTarget)}</p>}
-    {details(tx('applied_challenge.reference.facts', 'Lesson ideas'), <><p className='text-sm text-slate-600'>{data.brief.factVerified ? tx('applied_challenge.reference.reviewed', 'Source facts reviewed by your teacher. Your connections are your own reasoning.') : tx('applied_challenge.reference.pending', 'These source statements are awaiting teacher review.')}</p><ol className='list-decimal space-y-3 pl-5 text-sm'>{data.brief.factSources.map(fact => <li key={fact.id}>{bt(fact.text)}{fact.sourceLocation && <span className='mt-1 block text-xs text-slate-600'>{fact.sourceLocation}</span>}</li>)}</ol></>)}
-    {details(tx('applied_challenge.reference.criteria', 'What your response needs'), <ul className='list-disc space-y-2 pl-5 text-sm'>{data.brief.criteria.map((item, index) => <li key={index}>{bt(item)}</li>)}</ul>)}
-    {details(tx('applied_challenge.reference.limits', 'Limits and unknowns'), <><ul className='list-disc space-y-2 pl-5 text-sm'>{[...data.brief.constraints, ...data.brief.openQuestions].map((item, index) => <li key={index}>{bt(item)}</li>)}</ul>{data.plan.materials && <p className='text-sm'>{bt(data.plan.materials)}</p>}</>)}
+    {details(tx('applied_challenge.reference.facts', 'Lesson ideas'), <><p className='text-sm text-slate-600'>{data.brief.factVerified ? tx('applied_challenge.reference.reviewed', 'Source facts reviewed by your teacher. Your connections are your own reasoning.') : tx('applied_challenge.reference.pending', 'These source statements are awaiting teacher review.')}</p><ol className='list-decimal space-y-3 ps-5 text-sm'>{data.brief.factSources.map(fact => <li key={fact.id}>{bt(fact.text)}{fact.sourceLocation && <span className='mt-1 block text-xs text-slate-600'>{fact.sourceLocation}</span>}</li>)}</ol></>)}
+    {details(tx('applied_challenge.reference.criteria', 'What your response needs'), <ul className='list-disc space-y-2 ps-5 text-sm'>{data.brief.criteria.map((item, index) => <li key={index}>{bt(item)}</li>)}</ul>)}
+    {details(tx('applied_challenge.reference.limits', 'Limits and unknowns'), <><ul className='list-disc space-y-2 ps-5 text-sm'>{[...data.brief.constraints, ...data.brief.openQuestions].map((item, index) => <li key={index}>{bt(item)}</li>)}</ul>{data.plan.materials && <p className='text-sm'>{bt(data.plan.materials)}</p>}</>)}
     {details(tx('applied_challenge.reference.words', 'Words used in this challenge'), <dl className='space-y-2 text-sm'>{[['claim', 'Claim', 'An idea or answer you want to support.'], ['assumption', 'Assumption', 'Something you are treating as true but still need to check.'], ['tradeoff', 'Tradeoff', 'What you gain and what you give up with a choice.'], ['criterion', 'Criterion', 'A requirement you use to judge how well an option works.'], ['deliverable', 'Deliverable', 'The final product, plan, or explanation you are building for your audience.'], ['stakeholders', 'Stakeholders (People affected)', 'The people or groups who care about or are affected by your decision.'], ['ledger', 'Evidence ledger', 'A comparison table where you track your claims, supporting facts, and tradeoffs.']].map(([id, label, meaning]) => <div key={id}><dt className='font-semibold'>{tx('applied_challenge.vocabulary.' + id + '.label', label)}</dt><dd>{bt(tx('applied_challenge.vocabulary.' + id + '.meaning', meaning))}</dd></div>)}</dl>)}
     {details(tx('applied_challenge.reference.full', 'Full challenge brief'), <><p className='text-sm'>{data.brief.role} · {data.brief.audience}</p><p className='text-sm'>{data.brief.evidenceBoundary}</p></>)}
     {visual.image && visual.alt.trim() && visual.reviewed && <figure className='mt-4'><img src={visual.image} alt={visual.alt} className='max-h-72 w-full rounded-xl object-contain' /><figcaption className='mt-2 text-sm text-slate-600'>{visual.purpose}</figcaption></figure>}
@@ -3466,7 +3492,7 @@ function AppliedChallengeView(props) {
       {data.supports.parallelExample.move && <button type='button' aria-expanded={exampleOpen} aria-controls='aps-parallel-example' onClick={() => setExampleOpen(!exampleOpen)} className='aps-button'>{tx('applied_challenge.help.example', 'See a parallel example')}</button>}
       {typeof callGemini === 'function' && <button type='button' onClick={requestHint} disabled={!!busy || isProcessing} className='aps-button'>{busy === 'hint' ? tx('applied_challenge.workspace.hint_busy', 'Thinking of one hint...') : tx('applied_challenge.workspace.hint', 'Ask for one hint')}</button>}
     </div>
-    <div id='aps-thinking-prompt' hidden={!promptOpen} className='mt-3 rounded-xl bg-indigo-50 p-4 text-sm text-indigo-950'>{bt(data.supports.phasePrompts[hintPhase])}{currentStage.id === 'understand' && data.supports.frameStarter && <p className='mt-3'>{bt(data.supports.frameStarter)}</p>}{data.agencyMode !== 'ai-framed' && data.supports.coachPrompts.length > 0 && <><p className='mt-3 font-semibold'>{tx('applied_challenge.supports.coach', 'Own the next move')}</p><ul className='mt-1 list-disc space-y-1 pl-5'>{data.supports.coachPrompts.map((prompt, index) => <li key={index}>{bt(prompt)}</li>)}</ul></>}</div>
+    <div id='aps-thinking-prompt' hidden={!promptOpen} className='mt-3 rounded-xl bg-indigo-50 p-4 text-sm text-indigo-950'>{bt(data.supports.phasePrompts[hintPhase])}{currentStage.id === 'understand' && data.supports.frameStarter && <p className='mt-3'>{bt(data.supports.frameStarter)}</p>}{data.agencyMode !== 'ai-framed' && data.supports.coachPrompts.length > 0 && <><p className='mt-3 font-semibold'>{tx('applied_challenge.supports.coach', 'Own the next move')}</p><ul className='mt-1 list-disc space-y-1 ps-5'>{data.supports.coachPrompts.map((prompt, index) => <li key={index}>{bt(prompt)}</li>)}</ul></>}</div>
     <div id='aps-parallel-example' hidden={!exampleOpen} className='mt-3 rounded-xl bg-indigo-50 p-4 text-sm text-indigo-950'><h3 className='font-bold'>{bt(data.supports.parallelExample.context)}</h3><p className='mt-2'>{bt(data.supports.parallelExample.move)}</p><p className='mt-2'>{bt(data.supports.parallelExample.whyItHelps)}</p></div>
     {data.coachHint && <div className='mt-3 rounded-xl bg-violet-50 p-4 text-sm text-violet-950 space-y-2'><p role='status'>{bt(data.coachHint)}</p>{LocalReadAloud && <LocalReadAloud resource={props.referenceResource || generatedContent} text={data.coachHint} t={t} voiceSpeed={props.voiceSpeed} voiceVolume={props.voiceVolume} stopPlayback={props.stopPlayback} />}</div>}
   </section>;
@@ -3476,9 +3502,9 @@ function AppliedChallengeView(props) {
       {data.brief.context && <p className='whitespace-pre-wrap text-sm leading-relaxed text-slate-800'>{bt(data.brief.context)}</p>}
       {data.brief.drivingQuestion && <details id='aps-question-suggestion' className='rounded-xl bg-orange-50 px-3 text-sm text-orange-950'><summary className='min-h-11 cursor-pointer font-semibold'>{tx('applied_challenge.question.optional', 'Use or adapt a suggested question')}</summary><div className='pb-3'><p>{bt(data.brief.drivingQuestion)}</p><button type='button' onClick={useSuggestedQuestion} disabled={data.workspace.questionAccepted && data.workspace.workingQuestion === data.brief.drivingQuestion} className='aps-button mt-3'>{data.workspace.questionAccepted && data.workspace.workingQuestion === data.brief.drivingQuestion ? tx('applied_challenge.question.added', 'Question added') : data.workspace.workingQuestion.trim() && data.workspace.workingQuestion !== data.brief.drivingQuestion ? tx('applied_challenge.question.replace', 'Replace with suggested question') : tx('applied_challenge.question.use', 'Use this question')}</button></div></details>}
       {!data.brief.drivingQuestion && <p className='text-sm text-slate-700'>{bt(data.brief.seedDirection)}</p>}
-      {['progressive', 'co-framed'].includes(data.agencyMode) && data.supports.frameChoices.length > 0 && details(tx('applied_challenge.supports.frame', 'Build the frame'), <ul className='list-disc space-y-1 pl-5 text-sm'>{data.supports.frameChoices.map((choice, index) => <li key={index}>{choice}</li>)}</ul>)}
+      {['progressive', 'co-framed'].includes(data.agencyMode) && data.supports.frameChoices.length > 0 && details(tx('applied_challenge.supports.frame', 'Build the frame'), <ul className='list-disc space-y-1 ps-5 text-sm'>{data.supports.frameChoices.map((choice, index) => <li key={index}>{choice}</li>)}</ul>)}
       {field('workingQuestion')}
-      {(phase('stakeholders') || data.brief.stakeholders.length > 0) && details(tx('applied_challenge.more.people', 'People and constraints'), <>{data.brief.stakeholders.length > 0 && <section aria-label={tx('applied_challenge.brief.stakeholders', 'Stakeholders')}><p className='text-sm font-semibold'>{tx('applied_challenge.brief.stakeholders', 'Stakeholders')}</p><ul className='mt-1 list-disc space-y-1 pl-5 text-sm'>{data.brief.stakeholders.map((item, index) => <li key={index}>{item}</li>)}</ul></section>}{field('stakeholders')}</>)}
+      {(phase('stakeholders') || data.brief.stakeholders.length > 0) && details(tx('applied_challenge.more.people', 'People and constraints'), <>{data.brief.stakeholders.length > 0 && <section aria-label={tx('applied_challenge.brief.stakeholders', 'Stakeholders')}><p className='text-sm font-semibold'>{tx('applied_challenge.brief.stakeholders', 'Stakeholders')}</p><ul className='mt-1 list-disc space-y-1 ps-5 text-sm'>{data.brief.stakeholders.map((item, index) => <li key={index}>{item}</li>)}</ul></section>}{field('stakeholders')}</>)}
     </>}
     {stage.id === 'explore' && <>{field('possibilities')}{data.plan.visualMode !== 'none' && details(tx('applied_challenge.ledger.pick', 'Connect a lesson idea'), <><p className='text-sm text-slate-600'>{tx('applied_challenge.ledger.pick_note', 'Choose an idea to link, then explain how it supports or challenges an option. Choosing a fact does not write your reasoning for you.')}</p>{renderFactPicker()}</>)}{(data.plan.visualMode !== 'none' || data.evidenceLedger.length > 0) && details(organizerHeading, renderLedger(), data.evidenceLedger.length > 0)}{details(tx('applied_challenge.more.reasoning', 'Evidence, assumptions, and tradeoffs'), <>{field('evidence')}{field('assumptions')}{field('tradeoffs')}</>)}{renderSources(true)}<AppliedChallengeSourceSearch sourceRecords={data.sourceRecords} key={recoveryScope} session={sourceSearchSession} t={t} searchWeb={props.searchWeb === undefined ? (typeof window !== 'undefined' ? window.WebSearchProvider : null) : props.searchWeb} disabled={!allowRuntimeAi || learnerReadOnly || isTeacherMode || !!props.previewMode || isProcessing} rows={data.evidenceLedger} onAddReference={addOutsideReference} notesMode={data.plan.visualMode === 'none'} evidenceNotes={data.workspace.evidence} querySuggestions={data.brief.openQuestions} /></>}
     {stage.id === 'build' && <>
@@ -3518,8 +3544,14 @@ function AppliedChallengeView(props) {
       {isTeacherMode && !teacherSubmissionView && <button type='button' className='aps-button applied-challenge-no-print' onClick={() => setIsEditing(!isEditing)}>{isEditing ? tx('applied_challenge.teacher.done', 'Done editing') : tx('applied_challenge.teacher.edit', 'Edit challenge brief')}</button>}</div>
       <div className='mt-3 flex flex-wrap items-start gap-3 applied-challenge-no-print'>
         {!isTeacherMode && <button type='button' className='aps-button aps-primary' onClick={goToCurrentWork}>{reviewOpen ? tx('applied_challenge.resume.review', 'Go to my review') : workspaceProgress.started ? _apsFill(tx('applied_challenge.resume.stage', 'Continue in {stage}'), { stage: stageLabel(currentStage) }) : tx('applied_challenge.resume.start', 'Start writing')}</button>}
-        {_apsCanOpenReadingSettings() && <button type='button' data-applied-reading-settings='true' className='aps-button' onClick={e => _apsOpenReadingSettings(e.currentTarget, t)} aria-label={tx('settings.reading_settings', 'Reading settings')} title={tx('settings.reading_settings', 'Reading settings')}>Aa</button>}
-      {ReadAloud && <details className='aps-reading-options min-w-0 applied-challenge-no-print'><summary className='min-h-11 cursor-pointer text-sm font-semibold text-slate-700'>{tx('applied_challenge.reading.short', 'Read or listen')}</summary><ReadAloud resource={props.referenceResource || generatedContent} canPrepare={isTeacherMode && isEditing} allowRuntimeAi={allowRuntimeAi} t={t} voiceSpeed={props.voiceSpeed} voiceVolume={props.voiceVolume} stopPlayback={props.stopPlayback} onActiveSegment={segment => { if (segment.phaseId) goToPhase(segment.phaseId); }} /></details>}
+        {_apsCanOpenReadingSettings() && <button type='button' data-applied-reading-settings='true' className='aps-button' onClick={e => _apsOpenReadingSettings(e.currentTarget, t)} aria-label={tx('settings.reading_settings', 'Reading settings')} title={tx('settings.reading_settings', 'Reading settings')}><span aria-hidden="true">Aa</span></button>}
+      {ReadAloud && <details className='aps-reading-options min-w-0 applied-challenge-no-print' onKeyDown={event => {
+        if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open || event.isComposing || event.nativeEvent?.isComposing) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector('summary')?.focus();
+      }}><summary className='min-h-11 cursor-pointer text-sm font-semibold text-slate-700'>{tx('applied_challenge.reading.short', 'Read or listen')}</summary><ReadAloud resource={props.referenceResource || generatedContent} canPrepare={isTeacherMode && isEditing} allowRuntimeAi={allowRuntimeAi} t={t} voiceSpeed={props.voiceSpeed} voiceVolume={props.voiceVolume} stopPlayback={props.stopPlayback} onActiveSegment={segment => { if (segment.phaseId) goToPhase(segment.phaseId); }} /></details>}
       </div>
       {SharingCheck && isTeacherMode && <SharingCheck resource={generatedContent} t={t} />}
     </header>
@@ -3578,7 +3610,19 @@ function AppliedChallengeView(props) {
         {visualEditor && ImageEditor && <ImageEditor sourceDataUrl={visualEditor} onApply={result => { cancelVisualGeneration(); updateVisual({ image: result.dataUrl }); setVisualEditor(null); }} onCancel={() => setVisualEditor(null)} />}
       </>)}
     </> : <>
-      <nav data-help-key='applied_challenge_stages' className='aps-stage-nav applied-challenge-no-print' aria-label={tx('applied_challenge.navigation', 'Problem-solving stages')}>{APPLIED_CHALLENGE_STAGES.map((stage, index) => <button key={stage.id} type='button' className='aps-button' aria-label={(index + 1) + '. ' + stageLabel(stage)} aria-current={!reviewOpen && index === stageIndex ? 'step' : undefined} onClick={() => goToStage(index)}><span className='aps-stage-number' aria-hidden='true'>{index + 1}.</span> <span>{stageLabel(stage)}</span></button>)}</nav>
+      <nav data-help-key='applied_challenge_stages' className='aps-stage-nav applied-challenge-no-print' aria-label={tx('applied_challenge.navigation', 'Problem-solving stages')} onKeyDown={event => {
+        if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'Home' && event.key !== 'End') return;
+        const btns = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+        const cur = btns.indexOf(event.target);
+        if (cur < 0 || btns.length < 2) return;
+        let rtl = false;
+        try { rtl = getComputedStyle(event.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+        const nextIdx = event.key === 'Home' ? 0 : event.key === 'End' ? btns.length - 1
+          : (cur + (event.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1) + btns.length) % btns.length;
+        event.preventDefault();
+        btns[nextIdx]?.focus();
+      }}>{APPLIED_CHALLENGE_STAGES.map((stage, index) => <button key={stage.id} type='button' className='aps-button' aria-label={(index + 1) + '. ' + stageLabel(stage)} aria-current={!reviewOpen && index === stageIndex ? 'step' : undefined} onClick={() => goToStage(index)}><span className='aps-stage-number' aria-hidden='true'>{index + 1}.</span> <span>{stageLabel(stage)}</span></button>)}</nav>
       <div className='my-3 flex flex-wrap items-center justify-between gap-2'><p className='text-sm text-slate-600' aria-live='polite'>{reviewOpen ? tx('applied_challenge.review.heading', 'Review my response') : _apsFill(tx('applied_challenge.workspace.stage_progress', '{stage} · Step {number} of 5'), { stage: stageLabel(currentStage), number: stageIndex + 1 })}</p><button type='button' className='aps-button applied-challenge-no-print' aria-pressed={!focusMode} onClick={() => { setFocusMode(!focusMode); setReviewOpen(false); }}>{focusMode ? tx('applied_challenge.focus.show_all', 'Show all steps') : tx('applied_challenge.focus.one_step', 'Focus on one step')}</button></div>
       {(recoveryEntries.length > 0 || recoveryMessage) && <aside className='my-3 rounded-xl border border-amber-300 bg-amber-50 p-3 applied-challenge-no-print' aria-label={tx('applied_challenge.undo.heading', 'Recover a recent change')}>
         <p role='status' className='text-sm text-amber-950'>{recoveryMessage || recoveryLabel}</p>

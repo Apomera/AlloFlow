@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeAll } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -222,7 +223,7 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(rules).toContain('allow get, list: if authed() && (arcadeHost() || (participantSessionOpen(arcadeSession()) && resource.data.uid == request.auth.uid));');
 
     const wr = readRepo('apps_script/walkthrough_records/Code.gs');
-    const doGetSlice = wr.slice(wr.indexOf('function doGet('), wr.indexOf('function doPost('));
+    const doGetSlice = sliceBetween(wr, 'function doGet(', 'function doPost(');
     expect(wr).toContain('function wrTimingSafeEq_');
     expect(doGetSlice).not.toContain('owner: wrOwnerEmail_()');
     expect(wr).toContain('file.setShareableByEditors(false)');
@@ -336,7 +337,11 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(readRepo('report_writer_module.js')).toContain('SensitiveWorkspace?.registerDetachedWindow');
 
     const mb = readRepo('apps_script/session_mailbox/Code.gs');
-    expect(mb).toContain('tokenFile.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE)');
+    const mbManifest = readRepo('apps_script/session_mailbox/appsscript.json');
+    // Narrow-scope Drive v3 (drive.file) with ScriptProperties-only admin tokens (no DriveApp, no Drive token backup file).
+    expect(mbManifest).toContain('https://www.googleapis.com/auth/drive.file');
+    expect(mb).not.toContain('DriveApp');
+    expect(mb).toContain("PropertiesService.getScriptProperties().getProperty('admin')");
   });
 
   it('sanitizes raw MathML pass-through in sre_loader.js and pins Math/PDF/Chart/Timeline/OSD/Mol* SRI (F-120, F-122, F-123, F-124)', async () => {
@@ -536,7 +541,7 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     const sharedCsvTools = ['stem_lab/stem_tool_funcgrapher.js', 'stem_lab/stem_tool_graphcalc.js', 'stem_lab/stem_tool_calculus.js',
       'stem_lab/stem_tool_coordgrid.js', 'stem_lab/stem_tool_dataplot.js'];
     const sharedCsv = readRepo('stem_lab/stem_graph_access.js');
-    const sharedWriter = sharedCsv.slice(sharedCsv.indexOf('function csvText(rows) {'), sharedCsv.indexOf('function downloadText('));
+    const sharedWriter = sliceBetween(sharedCsv, 'function csvText(rows) {', 'function downloadText(');
     expect(sharedWriter).toContain("if (typeof v !== 'number' && /^(?:[\\t\\r\\n\\v\\f\\u00A0\\uFEFF ]*[=+\\-@|]|[\\t\\r\\n])/.test(s) && !Number.isFinite(Number(s))) s = \"'\" + s;");
     expect(sharedCsv).toContain('csvText: csvText');
     const stemHost = readRepo('AlloFlowANTI.txt');
@@ -566,7 +571,7 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(vep).toContain('frame,frameset,noscript,template,svg,math,xmp,noembed,noframes,plaintext');
 
     const hh = readRepo('host_handlers_module.js');
-    expect(hh).toMatch(/storedUrl\s*&&\s*storedUrl\s*===\s*execUrl/);
+    expect(hh).toMatch(/(?:storedUrl\s*&&\s*storedUrl|savedUrl)\s*===\s*execUrl/);
     expect(hh).toContain('/^https?:$/i.test(parsedUrl.protocol)');
 
     for (const hostFile of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
@@ -771,7 +776,7 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
 
   it('closes voice Desktop worker bypass, enforces AI usability & prompt fencing across live polling/memory palace/quiz/escape/3D graph, and hardens CSV/glossary/import worker (F-144, F-145)', () => {
     const voice = readRepo('voice_module.js');
-    const workerFn = voice.slice(voice.indexOf('function createWhisperWorkerPipeline('), voice.indexOf('function loadWhisperModel('));
+    const workerFn = sliceBetween(voice, 'function createWhisperWorkerPipeline(', 'function loadWhisperModel(');
     expect(workerFn).toContain('window._isDesktopBundledApp === true');
 
     const lp = readRepo('live_polling_module.js');
@@ -824,7 +829,7 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(vpa).toContain("if (e.target.value.includes('OpenDyslexic') && !isDesktopOffline)");
     // 2026-12-14: cf737513fd named the batch-upload cap; the size check still runs before the FileReader is created.
     expect(vpa).toContain('const _BATCH_BROWSER_MAX_FILE_BYTES = 50 * 1024 * 1024;');
-    const batchRead = vpa.slice(vpa.indexOf('const _alloReadBatchFileOwned = (file, session) => new Promise((resolve) => {'));
+    const batchRead = vpa.slice(indexOfOrThrow(vpa, 'const _alloReadBatchFileOwned = (file, session) => new Promise((resolve) => {'));
     const batchCapAt = batchRead.indexOf('if (file && Number(file.size) > _BATCH_BROWSER_MAX_FILE_BYTES) {');
     expect(batchCapAt).toBeGreaterThan(-1);
     expect(batchCapAt).toBeLessThan(batchRead.indexOf('new FileReader()'));
@@ -872,7 +877,7 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
         // 2026-12-14: cf737513fd moved Calculus's print window into the shared stem_graph_access.js printReport.
         // The opener is cleared there, and the tool opens no window of its own.
         const access = readRepo('stem_lab/stem_graph_access.js');
-        const printReport = access.slice(access.indexOf('function printReport(title, rows, extra) {'));
+        const printReport = access.slice(indexOfOrThrow(access, 'function printReport(title, rows, extra) {'));
         expect(printReport).toMatch(/w = window\.open\('', '_blank'\); \} catch \(e\) \{ w = null; \}\s*try \{ if \(w\) w\.opener = null; \} catch \(_\) \{\}/);
         expect(readRepo(rel), rel).not.toContain('window.open(');
         continue;
@@ -1089,9 +1094,9 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     const mbGs = readRepo('apps_script/session_mailbox/Code.gs');
     expect(mbGs).toContain("return out({ ok: false, e: 'server' });");
     expect(mbGs).not.toContain("return out({ ok: false, e: 'server', d:");
-    expect(mbGs).toContain('function mbMakeDriveItemPrivate_(item)');
-    expect(mbGs).toContain('mbMakeDriveItemPrivate_(folder)');
-    expect(mbGs).toContain('mbMakeDriveItemPrivate_(file)');
+    // Migrated off broad DriveApp onto narrow-scope Drive v3 (drive.file) REST API.
+    expect(mbGs).not.toContain('DriveApp');
+    expect(mbGs).toContain('drive.file');
 
     const geo = readRepo('stem_lab/stem_tool_geosandbox.js');
     expect(geo).toContain("JSON.parse(reader.result,function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;})");

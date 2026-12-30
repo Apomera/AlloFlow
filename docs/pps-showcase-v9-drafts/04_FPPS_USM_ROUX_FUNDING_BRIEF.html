@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
+<title>1-Page Funding Brief — Local Human-in-the-Loop Accessibility Pilot (FPPS / PPS / USM / SMCC / Roux)</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --teal: #0d6e6e;
+    --text: #0f172a;
+    --muted: #334155;
+    --border: #cbd5e1;
+    --bg: #f1f5f9;
+    --tint: #f8fafc;
+    --green: #14532d;
+    --green-bg: #f0fdf4;
+    --amber: #78350f;
+    --amber-bg: #fffbeb;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.42;
+    font-size: 13.5px;
+  }
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--navy);
+    color: #ffffff;
+    padding: 0.5rem 0.9rem;
+    font-weight: 700;
+  }
+  .skip-link:focus { left: 0.5rem; top: 0.5rem; outline: 3px solid #ffd166; }
+  a { color: #005082; font-weight: 600; }
+  a:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .sheet {
+    max-width: 820px;
+    margin: 18px auto;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    box-shadow: 0 3px 12px rgba(15, 41, 66, 0.08);
+    overflow: hidden;
+  }
+  header.banner {
+    background: linear-gradient(135deg, #0f2942, #0d6e6e);
+    color: #ffffff;
+    padding: 18px 24px 16px;
+    border-bottom: 4px solid #f4c44e;
+  }
+  .kicker {
+    margin: 0 0 3px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #fde68a;
+  }
+  header h1 { margin: 0 0 4px; font-size: 1.45rem; line-height: 1.18; }
+  header p { margin: 0; font-size: 0.88rem; color: #e2e8f0; }
+  main { padding: 16px 24px 18px; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 0 0 13px;
+  }
+  .kpi {
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--teal);
+    border-radius: 6px;
+    padding: 7px 9px;
+    background: var(--tint);
+  }
+  .kpi strong { display: block; font-size: 1.05rem; color: var(--navy); line-height: 1.18; }
+  .kpi span { display: block; font-size: 0.71rem; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+  .cols {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  h2 {
+    margin: 0 0 6px;
+    font-size: 0.96rem;
+    color: var(--navy);
+    border-bottom: 2px solid var(--teal);
+    padding-bottom: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  p { margin: 0 0 7px; }
+  ul { margin: 0 0 7px; padding-left: 1.15rem; }
+  li { margin-bottom: 3px; }
+  .box {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 11px;
+    background: var(--tint);
+  }
+  .box.ask {
+    background: var(--green-bg);
+    border-color: #86efac;
+    border-left: 4px solid #15803d;
+    color: var(--green);
+  }
+  .box.note {
+    background: var(--amber-bg);
+    border-color: #fcd34d;
+    border-left: 4px solid #b45309;
+    color: var(--amber);
+    font-size: 0.78rem;
+    margin-top: 8px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin: 5px 0 6px; }
+  th, td { border: 1px solid var(--border); padding: 5px 7px; text-align: left; vertical-align: top; }
+  thead th { background: var(--navy); color: #ffffff; font-size: 0.75rem; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tr.rec { background: #ecfdf5 !important; }
+  code { font-size: 0.87em; background: #e2e8f0; padding: 0 2px; border-radius: 3px; color: #0f172a; }
+  .foot {
+    border-top: 1px solid var(--border);
+    padding: 9px 24px 12px;
+    background: var(--tint);
+    font-size: 0.74rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 14px;
+  }
+  @media (max-width: 680px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .cols { grid-template-columns: 1fr; }
+    main, header.banner, .foot { padding-left: 16px; padding-right: 16px; }
+  }
+  @page { size: letter portrait; margin: 0.30in; }
+  @media print {
+    body { background: #ffffff; font-size: 8.45pt; line-height: 1.3; }
+    .sheet { margin: 0; border: none; box-shadow: none; max-width: none; }
+    header.banner { background: #0f2942 !important; padding: 11px 16px 10px; border-bottom-width: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    header h1 { font-size: 14pt; margin-bottom: 3px; }
+    header p { font-size: 8.5pt; }
+    .kicker { font-size: 6.9pt; margin-bottom: 2px; }
+    main { padding: 10px 16px 8px; }
+    .kpis { gap: 7px; margin-bottom: 10px; }
+    .kpi { padding: 6px 8px; }
+    .kpi strong { font-size: 9.8pt; }
+    .kpi span { font-size: 7.1pt; }
+    .cols { gap: 12px; margin-bottom: 9px; }
+    h2 { font-size: 9pt; margin: 0 0 4px; padding-bottom: 1px; }
+    p { margin: 0 0 5px; }
+    ul { margin: 0 0 5px; padding-left: 1.05rem; }
+    li { margin-bottom: 2.2px; }
+    .box { padding: 7px 9px; }
+    .box.note { margin-top: 7px; font-size: 7.45pt; line-height: 1.28; padding: 6px 9px; }
+    table { font-size: 7.75pt; margin: 4px 0 4px; }
+    th, td { padding: 4.5px 6px; }
+    thead th { font-size: 7.4pt; }
+    .foot { padding: 6px 16px 7px; font-size: 7.2pt; }
+    tr.rec { background: #ecfdf5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .skip-link { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div class="sheet">
+  <header class="banner">
+    <p class="kicker">Joint Local Accessibility &amp; Applied-AI Partnership Concept &middot; Draft Brief (Dec 20, 2026)</p>
+    <h1>Funding Human Review &mdash; Not Software &mdash; for Portland Public Schools</h1>
+    <p>Pairing $0 open-source pre-remediation (AlloFlow) with paid local student fellows, assistive-tech testers, and native-language community reviewers ahead of the April 26, 2027 federal ADA Title II deadline.</p>
+  </header>
+
+  <main id="main-content">
+    <div class="kpis" role="region" aria-label="Headline pilot facts">
+      <div class="kpi"><strong>$0 Software Cost</strong><span>Open-source AGPL-3.0 drafts donated free; zero vendor lock-in</span></div>
+      <div class="kpi"><strong>April 26, 2027</strong><span>127 days (~18 wks) left for PPS active public web docs (91 FR 20902)</span></div>
+      <div class="kpi"><strong>$18K&ndash;$43K Net</strong><span>Est. active English value (up to $70K&ndash;$169K w/ 81 ML docs)*</span></div>
+      <div class="kpi"><strong>100% Local Dollars</strong><span>Funds Portland students &amp; community reviewers, not out-of-state agencies</span></div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <h2>Why This Matters Now</h2>
+        <p>Portland Public Schools (6,244 students, 60+ home languages, 2-FTE Communications team) inherits the City of Portland&rsquo;s <strong>April 26, 2027</strong> DOJ ADA Title II deadline (<code>28 CFR &sect; 35.200(b)(1)</code>). Missing it carries a <strong>private right of action</strong>, injunctive relief, and <strong>statutory attorneys&rsquo; fees</strong> (<code>42 U.S.C. &sect; 12205</code>), plus OCR Resolution Agreements &mdash; exposure that routinely dwarfs proactive remediation.</p>
+        <p>In its April 2026 extension rule (<strong>91 FR 20902</strong>), the DOJ stated generative AI <em>&ldquo;does not yet reliably automate the remediation of inaccessible content at scale,&rdquo;</em> leaving districts stuck between unreliable one-click tools and unaffordable manual vendors. (Footnote 62 even cites <strong>Northeastern University&rsquo;s</strong> work on GenAI and accessibility &mdash; a natural bridge to the Roux Institute in Portland.)</p>
+        <h2>What Is Already Built &mdash; and What Is Needed</h2>
+        <ul>
+          <li><strong>Donated at $0:</strong> Open-source pipeline + pre-remediated public PPS drafts (zero student data) including 24 interactive AcroForms, 36 slide decks, 12-language vital-doc framework, and browser-only <em>Edit &amp; Sign Off</em> review tools.</li>
+          <li><strong>Prerequisite before fellows start:</strong> Re-run Batches 2&ndash;4 through the updated post&ndash;Dec 19 pipeline so tables, figures, and kerning are intact, strip expired/FPPS files, and run a Day-1 Finalsite CSV export.</li>
+          <li><strong>The real funding gap is human review:</strong> Paid people must verify reading order, forms, alt text, factual accuracy, and non-English family wording before anything goes live.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Partner Roles</h2>
+        <div class="box">
+          <ul>
+            <li><strong>PPS Leadership / Comms / MMC:</strong> Sets priorities, confirms archive tags (<code>&sect; 35.201</code>), runs on-request pull-forward intake (<code>&sect; 35.160</code>), retains <strong>sole final publication &amp; compliance sign-off</strong>.</li>
+            <li><strong>FPPS (Fiscal Sponsor):</strong> Hosts donor-restricted fund / grant administration (standard 6% fee per FY26 Audited Financials, Note 6) <code>[CONFIRM WITH FPPS]</code>.</li>
+            <li><strong>USM / SMCC / Roux Institute:</strong> Supplies supervised spring/year-round accessibility fellows, evaluation research, and Day-2 continuity <code>[CONFIRM PARTNERS]</code>.</li>
+            <li><strong>Community &amp; AT Reviewers:</strong> Fairly paid native-language reviewers (priority: Somali, Khmer, Acholi, Lingala, Kinyarwanda, Dari) + blind/low-vision testers for flagship forms.</li>
+            <li><strong>AlloFlow (Author):</strong> Donates software &amp; technical support free; zero ongoing licensing fee.</li>
+          </ul>
+        </div>
+        <div class="box ask" style="margin-top:9px;">
+          <strong>Immediate Next Step (30 Minutes):</strong> Confirm (1) PPS&rsquo;s prioritized Wave 1 list (active English + curated <strong>25 vital family docs, 18,680 EN words</strong>), (2) partner interest from USM/SMCC/Roux for Spring 2027, and (3) which pilot tier below to pursue.
+        </div>
+      </div>
+    </div>
+
+    <h2>Honest Funding Options (Local Dollars Replace Out-of-State Vendor Checks)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col" style="width:20%">Option</th>
+          <th scope="col" style="width:15%">Target Ask</th>
+          <th scope="col" style="width:40%">What It Funds (incl. ~6% FPPS fee est.)</th>
+          <th scope="col" style="width:25%">Realistic Deliverable</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">A. English Core Sprint<br><span style="font-weight:400">(Spring 2027)</span></th>
+          <td><strong>$5,000 &ndash; $10,000</strong></td>
+          <td>120&ndash;250 student fellow hrs ($20&ndash;$25/hr) + 15&ndash;25 assistive-tech testing hrs ($75&ndash;$100/hr) on 24 fillable forms + coordination &amp; 6% fee.</td>
+          <td>Human-reviewed active English ADA Title II drafts + on-request pull-forward queue live by April 2027.</td>
+        </tr>
+        <tr class="rec">
+          <th scope="row">B. Vital Core Pilot<br><span style="font-weight:600;color:#14532d">Recommended Start</span></th>
+          <td><strong>$18,000 &ndash; $32,000</strong><br><span style="font-weight:400;font-size:0.74rem">(up to $50K full-review Y1)</span></td>
+          <td>Option A <strong>plus</strong> tiered human review of the <strong>25 active vital family docs (18,680 EN words)</strong>: bilingual fellows ($20&ndash;$25/hr) for high-resource langs + paid community speakers ($35&ndash;$50/hr) for priority/spot checks on low-resource langs. At <strong>~$50K</strong>, Year 1 funds near-full line-by-line review on all 25 docs.</td>
+          <td>Active English core + high-impact 25-doc vital core + live national case study for Spring 2027.</td>
+        </tr>
+        <tr>
+          <th scope="row">C. Multi-Year Program<br><span style="font-weight:400">(FY27 &ndash; FY28)</span></th>
+          <td><strong>$55,000 &ndash; $110,000</strong></td>
+          <td>Year 1 Option B + Year 2 scaling toward full 81 active multilingual docs, Cohort 2 fellows, Grade 2/UEB &amp; Nemeth Braille as needed, faculty supervision, and open-source evaluation report.</td>
+          <td>Full active + deep multilingual coverage + self-sustaining local Day-2 pipeline (~$8K&ndash;$25K/yr ongoing savings).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box note" role="note">
+      <strong>Transparency &amp; Governance Notes:</strong>
+      <strong>*</strong> Net value estimates assume Batches 2&ndash;4 are re-run cleanly first and subtract realistic human review costs (vs. $25K&ndash;$62K active English / $120K&ndash;$273K with 81 multilingual vendor replacement). Earlier draft notes budgeted $1,050&ndash;$2,500 for native-language review; in reality, <em>full line-by-line review</em> of the <strong>25 Wave 1 docs (18,680 EN words &times; 11 langs; 656&ndash;1,059 hrs)</strong> runs ~$19.8K&ndash;$45.1K locally (light read-through: ~$6.4K&ndash;$13.2K; commercial MTPE: ~$17.7K&ndash;$31.4K) &mdash; and ~$81K&ndash;$187K local / $63K&ndash;$111K MTPE across all 81 active docs. Piper TTS audio is included as a $0 post-review read-along bonus (7 of 12 langs), not core compliance.
+      <strong>MOU Guardrails:</strong> Consistent with PPS&ndash;FPPS MOU &sect; 1.0 (District authority), &sect; 2.0 (Superintendent alignment), <strong>&sect; 7.0 (written District approval required before paying any PPS employee stipends)</strong>, and &sect; 9.0 (disability nondiscrimination). Public documents only; zero student data; unsigned drafts only.
+    </div>
+  </main>
+
+  <div class="foot">
+    <span>Companion doc: <a href="03_TRIAGE_AND_MULTI_YEAR_ROADMAP.html">03_TRIAGE_AND_MULTI_YEAR_ROADMAP.html</a></span>
+    <span>Contact: <code>[INSERT EMAIL]</code> &middot; Repository: <code>github.com/Apomera/AlloFlow</code></span>
+    <span>Draft v9 Planning Brief &middot; Unsigned</span>
+  </div>
+</div>
+</body>
+</html>

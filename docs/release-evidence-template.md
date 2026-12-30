@@ -23,11 +23,19 @@ Copy this file for each externally shared release and name the copy with the rel
 
 ## Automated evidence
 
+Use the [release candidate workflow](../.github/workflows/release-candidate.yml) for a signed Pages candidate. It checks the latest successful attempts for the exact source commit before building. The [candidate verifier](../dev-tools/security_release_candidate.cjs) also checks each required job, shard and artifact. Record the run links below. A local test run alone cannot establish those results.
+
+The legacy `deploy.sh` can publish from `main` before CI finishes. It refuses development branches. Check branch rules and any automatic publishing connections separately before promotion. The stable status for the blocking jobs in `verify` is **AlloFlow verification**.
+
 | Check | Command / workflow | Result | Artifact or run link |
 |---|---|---|---|
 | Documentation accuracy and links | `npm run audit:docs` | Not run | |
 | Promotional-site integrity | `npm run audit:promo` | Not run | |
 | Registry and build checks | `npm run verify:gate` | Not run | |
+| Local security scanners | `npm run verify:security` | Not run | |
+| Blocking jobs for the release commit, including all eight unit shards | `verify` → `AlloFlow verification` | Not run | |
+| Security and dependency checks for the same commit | `security-safeguards` → both jobs | Not run | |
+| Exact commit and latest successful CI attempts | `node dev-tools/security_release_candidate.cjs check-ci --sha=<40-character-commit>` | Not run | |
 | Unit tests | `npm test` | Not run | |
 | Accessibility source audit | `npm run audit:a11y` | Not run | |
 | Accessibility runtime audit | `npm run audit:a11y:runtime -- <tested URL>` | Not run | |

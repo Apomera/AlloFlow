@@ -1669,6 +1669,114 @@
     };
   }
 
+  // Project files store either a portable attempt or a legacy numbered map.
+  // Use one attempt throughout review, reporting and progress. In particular a
+  // missing answer on a retake must never borrow one from a previous attempt.
+  function savedQuizAttempt(data, work) {
+    var questions = data && Array.isArray(data.questions) ? data.questions : [];
+    var record = work || {};
+    var snapshot = [record.assessmentSubmitted, record.assessmentDraft].filter(function (s) {
+      return s && Array.isArray(s.items);
+    }).sort(function (a, b) {
+      return (Number(b.startedAt) || 0) - (Number(a.startedAt) || 0)
+        || (Number(b.recordedAt || b.submittedAt) || 0) - (Number(a.recordedAt || a.submittedAt) || 0);
+    })[0];
+    var submitted = !!snapshot && (snapshot.status === 'submitted' || (!snapshot.status && snapshot === record.assessmentSubmitted));
+    var items = [];
+    var hasWork = false;
+    var aligned = !!questions.length && questions.every(_isPlainMap);
+    if (snapshot) {
+      aligned = aligned && snapshot.items.length === questions.length
+        && (snapshot.total == null || snapshot.total === questions.length);
+      snapshot.items.forEach(function (entry, i) {
+        if (!_isPlainMap(entry)) { aligned = false; return; }
+        var idx = entry.questionIndex != null ? Number(entry.questionIndex) : entry.number != null ? Number(entry.number) - 1 : i;
+        var recorded = entry.answered || entry.hasResponse || typeof entry.response === 'string' && entry.response.trim();
+        if (recorded || entry.answer != null && (typeof entry.answer !== 'object'
+          ? String(entry.answer).trim() : Object.keys(entry.answer).length)) hasWork = true;
+        // A display-only record is evidence of work, not an omitted answer.
+        // Do not infer a grade from a formatted description.
+        if (recorded && entry.answer == null) aligned = false;
+        if (!Number.isInteger(idx) || idx < 0 || idx >= questions.length || items[idx]
+            || (entry.number != null && Number(entry.number) !== idx + 1)) { aligned = false; return; }
+        items[idx] = entry;
+      });
+      hasWork = hasWork || (submitted && aligned);
+    } else if (record.assessmentSubmitted || record.assessmentDraft) {
+      aligned = false;
+    } else {
+      hasWork = questions.some(function (_, i) {
+        return _hasOwn(record, i) && record[i] != null && String(record[i]).trim() !== '';
+      });
+    }
+    return { snapshot: snapshot || null, items: items, submitted: submitted, hasWork: hasWork, aligned: aligned };
+  }
+
+  function evaluateSavedQuiz(data, work) {
+    var attempt = savedQuizAttempt(data, work);
+    var empty = { totalCorrect: 0, totalEarned: 0, totalPossible: 0, scorePercent: null, byQuestion: [] };
+    attempt.withheld = !!(data && data.answerKeysWithheld);
+    if (!attempt.hasWork || !attempt.aligned || attempt.withheld) return Object.assign(empty, attempt);
+    var answers = {};
+    var questions = data.questions.map(function (question, i) {
+      var entry = attempt.items[i];
+      var value = entry ? entry.answer : _hasOwn(work, i) ? work[i] : null;
+      var type = normalizeItemType(question, entry && { itemType: entry.type });
+      if (!entry && type === 'mcq' && (!Array.isArray(question.options) || !question.options.length) && question.correctAnswer != null) {
+        // Older text questions predate the fill-blank schema.
+        question = Object.assign({}, question, { type: 'fill-blank', expectedFill: String(question.correctAnswer) });
+        type = 'fill-blank';
+      }
+      if (!entry && Array.isArray(question.options) && question.options.some(_isPlainMap)) {
+        question = Object.assign({}, question, { options: question.options.map(function (opt) {
+          return _isPlainMap(opt) ? opt.text || opt.label || opt.value : opt;
+        }) });
+      }
+      if (value != null && typeof value !== 'object' && String(value).trim() && type === 'mcq') {
+        var idx = resolveCorrectIdx({ options: question.options, correctAnswer: value });
+        value = idx >= 0 ? { optionIdx: idx } : { optionText: String(value) };
+      }
+      if (entry || (value != null && String(value).trim())) {
+        answers[i] = { itemType: type, answer: value, answered: entry ? entry.answered : undefined,
+          questionSignature: entry ? entry.questionSignature : undefined };
+      }
+      return question;
+    });
+    // Only a final submission gives omitted objective items a zero. No imported
+    // score, correctness flag or teacher judgment participates in grading.
+    if (attempt.submitted) answers[questions.length] = { itemType: 'assessment-complete', answer: {} };
+    var row = aggregateGradebook({ allResponses: { learner: answers } },
+      { data: { questions: questions, scoringPolicy: data.scoringPolicy } }).studentRows[0];
+    if (row) row.byQuestion.forEach(function (cell, i) {
+      if (cell) Object.assign(cell, assessmentResponseState(answers[i], questions[i]));
+    });
+    return Object.assign(row || empty, attempt);
+  }
+
+  // Keep the portfolio's rich response descriptions. Only the gradebook can
+  // determine which saved rows contribute points or require manual review.
+  function applySavedQuizGrade(audit, grade) {
+    var rows = audit.rows.map(function (row, i) {
+      var cell = grade.byQuestion[i];
+      var entry = grade.items[i];
+      var answered = cell ? cell.answered : entry ? !!entry.answered : row.answered;
+      var hasResponse = cell ? cell.hasResponse : answered || !!(entry && entry.hasResponse);
+      var suppressKey = grade.withheld || !grade.aligned || !!(cell && (cell.keyUnderReview || cell.versionMismatch || cell.versionUnverified));
+      var status = cell && cell.maxPoints > 0 && !cell.omitted ? cell.status : hasResponse ? 'recorded' : 'unanswered';
+      return Object.assign({}, row, {
+        answered: answered, status: status,
+        studentAnswer: entry && typeof entry.response === 'string' && entry.response || row.studentAnswer || cell && cell.answerSummary || '',
+        answerKey: suppressKey ? '' : row.answerKey,
+        explanation: suppressKey ? '' : row.explanation
+      });
+    });
+    return Object.assign({}, audit, {
+      rows: rows, answeredCount: rows.filter(function (row) { return row.answered; }).length,
+      autoScoredCount: grade.totalPossible, correctCount: grade.totalCorrect,
+      earnedPoints: Number(grade.totalEarned.toFixed(4)), scorePct: grade.scorePercent
+    });
+  }
+
   // ─── Aggregator: pre-lesson dashboard (pre-check) ─────────────────────
   // Per-question card: { questionIdx, questionText, totalAnswered, correctCount,
   //   percentCorrect, idkCount, conceptText (best-effort label) }
@@ -2703,6 +2811,9 @@
   window.AlloModules.QuizLiveAggregators = {
     aggregateSuccessCriteria: aggregateSuccessCriteria,
     aggregateGradebook: aggregateGradebook,
+    savedQuizAttempt: savedQuizAttempt,
+    evaluateSavedQuiz: evaluateSavedQuiz,
+    applySavedQuizGrade: applySavedQuizGrade,
     aggregatePreLessonGap: aggregatePreLessonGap,
     aggregateLiveHeatmap: aggregateLiveHeatmap,
     aggregateRetentionCurve: aggregateRetentionCurve,

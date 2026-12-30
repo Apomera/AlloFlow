@@ -250,7 +250,7 @@ describe('2. duplicate keys', () => {
     const pairs = names.map((n) => [n, path.resolve(process.cwd(), file(n))]);
     const out = JSON.parse(require('node:child_process').execFileSync(process.execPath, ['-e', script, path.resolve(process.cwd(), 'node_modules/esbuild'), JSON.stringify(pairs)], { encoding: 'utf8', maxBuffer: 1 << 24 }));
     expect(out).toEqual({ heatlab: [], skatelab: [], moonmission: [], geologyexplorer: [], cell: [], dissection: [], dataplot: [], aquaculture: [], aquarium: [], printlab: [], roadready: [], singing: [], rocks: [] });
-  });
+  }, 60_000); // 2026-12-15: esbuild over 13 large tool files in a child process takes ~18 s on a busy machine.
 });
 
 describe('3. Rocks: English names when the translator returns the key', () => {

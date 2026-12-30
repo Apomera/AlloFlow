@@ -85,6 +85,8 @@
     return Object.assign(Object.create(null), wBank || wordAudio, myWordAudio);
   }
   function safeJsonParse(raw) {
+    var _h = root && root.AlloPacketStudioHelpers;
+    if (_h && typeof _h.safeJsonParse === 'function') return _h.safeJsonParse(raw, { throwOnError: true });
     return JSON.parse(raw, function (k, v) {
       return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
     });
@@ -134,7 +136,48 @@
   var step = 1;
   var MAX_STUDENTS = 40;
   var TRY_PAGE = 'packets-try.html';
-  var SUPPORTED_HOME_LANGS = ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+  var SUPPORTED_HOME_LANGS = ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
+
+  function udlPlaybackRate() {
+    try {
+      if (root.AlloPacketUdl && typeof root.AlloPacketUdl.getPlaybackRate === 'function') {
+        var r = Number(root.AlloPacketUdl.getPlaybackRate());
+        if (isFinite(r) && r > 0) return r;
+      }
+      if (doc && doc.documentElement && doc.documentElement.dataset && doc.documentElement.dataset.udlSlow === '1') return 0.85;
+    } catch (_) {}
+    return 1;
+  }
+
+  function syncUdlPlaybackRate() {
+    var rate = udlPlaybackRate();
+    root.__alloPlaybackRate = rate < 1 ? rate : 1;
+  }
+
+  if (typeof root.Audio === 'function' && !root.Audio.__alloSrUdlWrapped) {
+    var NativeAudio = root.Audio;
+    var WrappedAudio = function (src) {
+      var inst = arguments.length ? new NativeAudio(src) : new NativeAudio();
+      var r = udlPlaybackRate();
+      if (r < 1) {
+        try {
+          if ('preservesPitch' in inst) inst.preservesPitch = true;
+          else if ('mozPreservesPitch' in inst) inst.mozPreservesPitch = true;
+          else if ('webkitPreservesPitch' in inst) inst.webkitPreservesPitch = true;
+          inst.defaultPlaybackRate = r;
+          inst.playbackRate = r;
+        } catch (_) {}
+      }
+      return inst;
+    };
+    WrappedAudio.prototype = NativeAudio.prototype;
+    WrappedAudio.__alloSrUdlWrapped = true;
+    try { root.Audio = WrappedAudio; } catch (_) {}
+  }
+  syncUdlPlaybackRate();
+  if (typeof root.addEventListener === 'function') {
+    root.addEventListener('alloflow-udl-change', syncUdlPlaybackRate);
+  }
   var FALLBACK_LANG_NAMES = [
     { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol' },
     { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas' },
@@ -172,12 +215,12 @@
       Read: { es: 'Leer', ar: '\u0627\u0642\u0631\u0623' },
     },
     math: {
-      Number: { es: 'N\u00famero', ar: '\u0631\u0642\u0645' },
-      Sum: { es: 'Suma', ar: '\u0645\u062c\u0645\u0648\u0639' },
-      Double: { es: 'Doble', ar: '\u0636\u0639\u0641' },
-      Product: { es: 'Producto', ar: '\u062d\u0627\u0635\u0644 \u0627\u0644\u0636\u0631\u0628' },
-      Pattern: { es: 'Patr\u00f3n', ar: '\u0646\u0645\u0637' },
-      'Make 10': { es: 'Formar 10', ar: '\u062a\u0643\u0648\u064a\u0646 10' },
+      Number: { es: 'N\u00famero', pt: 'N\u00famero', fr: 'Nombre', ar: '\u0631\u0642\u0645', vi: 'S\u1ed1', zh: '\u6570\u5b57', so: 'Lambar', ht: 'Nimewo', sw: 'Namba', fa: '\u0639\u062f\u062f', ln: 'Motango', rw: 'Umubare', rn: 'Igiharuro', ps: '\u0634\u0645\u06d0\u0631\u0647' },
+      Sum: { es: 'Suma', pt: 'Soma', fr: 'Somme', ar: '\u0645\u062c\u0645\u0648\u0639', vi: 'T\u1ed5ng', zh: '\u548c', so: 'Wadarta', ht: 'S\u00f2m', sw: 'Jumla', fa: '\u062d\u0627\u0635\u0644 \u062c\u0645\u0639', ln: 'Mosangani', rw: 'Igiteranyo', rn: 'Igiteranyo', ps: '\u0645\u062c\u0645\u0648\u0639\u0647' },
+      Double: { es: 'Doble', pt: 'Dobro', fr: 'Double', ar: '\u0636\u0639\u0641', vi: 'G\u1ea5p \u0111\u00f4i', zh: '\u53cc\u500d', so: 'Laba-laab', ht: 'Doub', sw: 'Maradufu', fa: '\u062f\u0648 \u0628\u0631\u0627\u0628\u0631', ln: 'Mbala mibale', rw: 'Gukuba kabiri', rn: 'Gukuba kabiri', ps: '\u062f\u0648\u0647 \u0686\u0646\u062f\u0647' },
+      Product: { es: 'Producto', pt: 'Produto', fr: 'Produit', ar: '\u062d\u0627\u0635\u0644 \u0627\u0644\u0636\u0631\u0628', vi: 'T\u00edch', zh: '\u79ef', so: 'Natiijada isku-dhufashada', ht: 'Pwodwi', sw: 'Zao', fa: '\u062d\u0627\u0635\u0644 \u0636\u0631\u0628', ln: 'Mbano ya kobakisa', rw: 'Igikubwa', rn: 'Igikubwa', ps: '\u062d\u0627\u0635\u0644 \u0636\u0631\u0628' },
+      Pattern: { es: 'Patr\u00f3n', pt: 'Padr\u00e3o', fr: 'Motif', ar: '\u0646\u0645\u0637', vi: 'Quy lu\u1eadt', zh: '\u89c4\u5f8b', so: 'Qaab', ht: 'Mod\u00e8l', sw: 'Mfumo', fa: '\u0627\u0644\u06af\u0648', ln: 'Lolenge', rw: 'Uburyo', rn: 'Uburyo', ps: '\u0628\u06d0\u0644\u06ab\u0647' },
+      'Make 10': { es: 'Formar 10', pt: 'Fazer 10', fr: 'Faire 10', ar: '\u062a\u0643\u0648\u064a\u0646 10', vi: 'T\u1ea1o th\u00e0nh 10', zh: '\u51d1\u5341', so: 'Samee 10', ht: 'F\u00e8 10', sw: 'Tengeneza 10', fa: '\u0633\u0627\u062e\u062a\u0646 10', ln: 'Kosala 10', rw: 'Kugira 10', rn: 'Gushitsa 10', ps: '10 \u062c\u0648\u0693\u0648\u0644' },
     },
     focus: {
       Focus: { es: 'Enfoque', ar: '\u062a\u0631\u0643\u064a\u0632' },
@@ -394,7 +437,9 @@
     '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '10': 'ten',
     '11': 'eleven', '12': 'twelve', '13': 'thirteen', '14': 'fourteen', '15': 'fifteen',
     '16': 'sixteen', '17': 'seventeen', '18': 'eighteen', '19': 'nineteen', '20': 'twenty',
-    '30': 'thirty', '40': 'forty', '50': 'fifty', '60': 'sixty', '70': 'seventy', '80': 'eighty', '90': 'ninety',
+    '24': 'twenty-four', '25': 'twenty-five', '30': 'thirty', '35': 'thirty-five', '36': 'thirty-six',
+    '40': 'forty', '49': 'forty-nine', '50': 'fifty', '60': 'sixty', '64': 'sixty-four',
+    '70': 'seventy', '80': 'eighty', '81': 'eighty-one', '90': 'ninety', '100': 'one hundred',
     red: 'red', blue: 'blue', green: 'green', yellow: 'yellow', orange: 'orange', purple: 'purple', gold: 'gold',
     up: 'up', down: 'down', left: 'left', right: 'right',
   };
@@ -624,8 +669,147 @@
     return v === 'name' || v === 'sound' ? v : 'auto';
   }
 
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7',
+  };
+  var OKABE_ITO_LANE_CUES = [
+    { accent: OKABE_ITO.blue, borderStyle: 'solid', tag: 'LANE 1' },
+    { accent: OKABE_ITO.orange, borderStyle: 'dashed', tag: 'LANE 2' },
+    { accent: OKABE_ITO.green, borderStyle: 'double', tag: 'LANE 3' },
+    { accent: OKABE_ITO.vermillion, borderStyle: 'dotted', tag: 'LANE 4' },
+    { accent: OKABE_ITO.purple, borderStyle: 'dashed', tag: 'LANE 5' },
+  ];
+  var cvdPalette = false;
+
+  function isCvdActive(opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(cvdPalette || (doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito'));
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(root && typeof root.matchMedia === 'function' && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  // Idempotent screen-reader live region (role="status" aria-live="polite" aria-atomic="true")
+  function ensureSrA11yStatus() {
+    var node = $('sr-a11y-status');
+    if (!node && doc && doc.body) {
+      node = doc.createElement('div');
+      node.id = 'sr-a11y-status';
+      node.className = 'sr-only';
+      doc.body.appendChild(node);
+    }
+    if (node) {
+      if (node.classList && !node.classList.contains('sr-only')) node.classList.add('sr-only');
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+
+  function announce(msg) {
+    var sr = ensureSrA11yStatus();
+    if (sr) sr.textContent = String(msg || '');
+  }
+
+  function syncSrCvdCues() {
+    var on = isCvdActive();
+    Array.prototype.forEach.call(doc.querySelectorAll('#sr-sets .sr-set-group'), function (box, idx) {
+      var cue = OKABE_ITO_LANE_CUES[idx % OKABE_ITO_LANE_CUES.length];
+      box.setAttribute('data-cvd-cue', cue.tag);
+      if (on) {
+        box.setAttribute('data-cvd-palette', 'okabe-ito');
+        box.style.borderColor = cue.accent;
+        box.style.borderStyle = cue.borderStyle;
+      } else {
+        box.removeAttribute('data-cvd-palette');
+        box.style.borderColor = '';
+        box.style.borderStyle = '';
+      }
+    });
+    if (liveHost) {
+      if (on) {
+        liveHost.setAttribute('data-cvd-palette', 'okabe-ito');
+        liveHost.setAttribute('data-cvd-cue', 'Okabe-Ito lanes');
+      } else {
+        liveHost.removeAttribute('data-cvd-palette');
+        liveHost.removeAttribute('data-cvd-cue');
+      }
+      Array.prototype.forEach.call(liveHost.querySelectorAll('.sr-lane, .sr-card, [data-lane]'), function (lane, li) {
+        var cue = OKABE_ITO_LANE_CUES[li % OKABE_ITO_LANE_CUES.length];
+        lane.setAttribute('data-cvd-cue', cue.tag);
+        if (on) {
+          lane.style.borderColor = cue.accent;
+          lane.style.borderStyle = cue.borderStyle;
+        } else {
+          lane.style.borderColor = '';
+          lane.style.borderStyle = '';
+        }
+      });
+    }
+  }
+
+  function applyCvdPalette(on) {
+    cvdPalette = !!on;
+    if (doc && doc.documentElement) {
+      if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('sr-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+    }
+    syncSrCvdCues();
+  }
+
+  function mountCvdToggle() {
+    if ($('sr-cvd-toggle')) return $('sr-cvd-toggle');
+    var host = (doc.querySelector && doc.querySelector('#reopen .reopen-row')) || $('reopen') || (doc.querySelector && doc.querySelector('main .wrap')) || doc.body;
+    if (!host) return null;
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.id = 'sr-cvd-toggle';
+    btn.className = 'btn btn-text btn-small';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', isCvdActive() ? 'true' : 'false');
+    btn.textContent = isCvdActive() ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+    btn.addEventListener('click', function () {
+      applyCvdPalette(!isCvdActive());
+      announce(isCvdActive() ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    });
+    var hint = $('sr-reopen-hint');
+    if (hint && hint.parentNode === host) host.insertBefore(btn, hint);
+    else host.appendChild(btn);
+    applyCvdPalette(isCvdActive());
+    return btn;
+  }
+
   function say(msg) {
-    if (statusEl) statusEl.textContent = String(msg || '');
+    var text = String(msg || '');
+    if (statusEl) statusEl.textContent = text;
+    if (text) announce(text);
   }
 
   function setReopenStatus(msg, linkInfo) {
@@ -646,9 +830,12 @@
           var a = doc.createElement('a');
           a.href = url;
           a.hidden = true;
-          doc.body.appendChild(a);
-          a.click();
-          doc.body.removeChild(a);
+          try {
+            doc.body.appendChild(a);
+            a.click();
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+          }
         }
         var h = root.AlloPacketHandoff || handoff;
         var targetHash = linkInfo.href === 'packets-results.html'
@@ -794,10 +981,170 @@
       if (force) titleEdited = false;
     }
   }
+  var SR_SECONDARY_MATH_PRESETS = {
+    sec_frac_pct: {
+      id: 'sec_frac_pct',
+      label: 'Benchmark fractions & percents',
+      title: 'Benchmark fractions and percents',
+      strand: 'rational',
+      unit: 'ms_rat_u4',
+      items: '1/2|50%, 1/4|25%, 3/4|75%, 1/5|20%, 2/5|40%, 3/5|60%, 4/5|80%, 1/10|10%, 3/10|30%, 1/8|12.5%',
+      workedExamples: [
+        { label: 'Benchmark Fraction to Percent', text: 'Parallel example: Think of percent as parts per 100. Since 1/4 = 25/100, 1/4 = 25% and 3/4 = 75%.' },
+        { label: 'Halves, Fifths & Tenths Anchors', text: 'Parallel example: 1/10 = 10%, so 3/10 = 30%; 1/5 = 20%, so 2/5 = 40% and 4/5 = 80%.' },
+      ],
+    },
+    sec_signed_int: {
+      id: 'sec_signed_int',
+      label: 'Signed integer operations',
+      title: 'Signed integer operations',
+      strand: 'rational',
+      unit: 'ms_rat_u1',
+      items: '-7 + 12|5, -8 + 3|-5, 4 - 11|-7, -6 - 4|-10, 5 - (-3)|8, -9 + 9|0, -4 \u00d7 3|-12, -6 \u00d7 (-2)|12, -24 \u00f7 6|-4, -15 \u00f7 (-3)|5',
+      workedExamples: [
+        { label: 'Zero Pairs & Number-Line Direction', text: 'Parallel example: For -7 + 12, picture 7 negative chips canceling 7 positive chips (zero pairs), leaving +5.' },
+        { label: 'Subtracting a Negative & Product Signs', text: 'Parallel example: 5 - (-3) = 5 + 3 = 8; same signs multiply or divide to a positive, opposite signs to a negative.' },
+      ],
+    },
+    sec_squares_roots: {
+      id: 'sec_squares_roots',
+      label: 'Squares, roots & exponents',
+      title: 'Squares, roots and exponents',
+      strand: 'rational',
+      unit: 'ms_rat_u6',
+      items: '\u221a16|4, \u221a25|5, \u221a36|6, \u221a49|7, \u221a64|8, \u221a81|9, \u221a100|10, \u221a144|12, 2^3|8, 3^2|9, 10^2|100, 10^3|1000',
+      workedExamples: [
+        { label: 'Square Roots Undo Squaring', text: 'Parallel example: Ask "Which positive number times itself gives the value inside the root?" Since 8 \u00d7 8 = 64, \u221a64 = 8.' },
+        { label: 'Repeated Multiplication for Exponents', text: 'Parallel example: 2^3 means 2 \u00d7 2 \u00d7 2 = 8 (not 2 \u00d7 3); 10^3 has 3 zeros (1000).' },
+      ],
+    },
+    sec_one_step_eq: {
+      id: 'sec_one_step_eq',
+      label: '1-step equation inverse moves',
+      title: '1-step equation inverse moves',
+      strand: 'algebra',
+      unit: 'ms_alg_u5',
+      items: 'x + 7 = 15|8, x - 6 = 9|15, 3x = 24|8, 5x = 45|9, x/4 = 6|24, x/3 = 7|21, x + 9 = 4|-5, 2x = -14|-7, -4x = 20|-5, x - 8 = -2|6',
+      workedExamples: [
+        { label: 'Undo with the Inverse Operation', text: 'Parallel example: In x + 7 = 15, subtract 7 from both sides to get x = 8. In 3x = 24, divide both sides by 3 to get x = 8.' },
+        { label: 'Check by Substitution', text: 'Parallel example: Plug your value back into the equation (3 \u00d7 8 = 24) to verify both sides match.' },
+      ],
+    },
+    sec_rates_pct: {
+      id: 'sec_rates_pct',
+      label: 'Unit rates & benchmark percents',
+      title: 'Unit rates and benchmark percents',
+      strand: 'algebra',
+      unit: 'ms_alg_u1',
+      items: '24 mi in 3 hr|8, 18 in 6 packs|3, 35 in 5 min|7, 48 in 4 boxes|12, 10% of 80|8, 25% of 60|15, 50% of 90|45, 20% of 50|10, 75% of 40|30, 10% of 120|12',
+      workedExamples: [
+        { label: 'Divide for 1 Unit (Unit Rate)', text: 'Parallel example: 24 miles in 3 hours means 24 \u00f7 3 = 8 miles per 1 hour.' },
+        { label: 'Benchmark Percent Splits', text: 'Parallel example: Find 10% by dividing by 10 (10% of 80 = 8); find 25% by dividing by 4 (25% of 60 = 15).' },
+      ],
+    },
+  };
+  var activeSecondaryPreset = '';
+
+  function detectSecondaryMathMeta(rawCustom) {
+    var val = String(rawCustom || '').trim();
+    if (!val) return null;
+    if (activeSecondaryPreset && Object.prototype.hasOwnProperty.call(SR_SECONDARY_MATH_PRESETS, activeSecondaryPreset)) {
+      return SR_SECONDARY_MATH_PRESETS[activeSecondaryPreset];
+    }
+    if (val.indexOf('|') < 0) return null;
+    if (/x\s*[+\-\u2212=/*]|[0-9]x\b|in\s+\d+\s*(?:hr|min|packs|boxes)/i.test(val)) {
+      return { id: 'sec_one_step_eq', strand: 'algebra', unit: 'ms_alg_u5', workedExamples: SR_SECONDARY_MATH_PRESETS.sec_one_step_eq.workedExamples };
+    }
+    if (/[\u221a^%]|\d+\/\d+|(?:^|[,;\s])-\d/.test(val)) {
+      var unit = /\u221a|\^/.test(val) ? 'ms_rat_u6' : (/%|\d+\/\d+/.test(val) ? 'ms_rat_u4' : 'ms_rat_u1');
+      var exKey = /\u221a|\^/.test(val) ? 'sec_squares_roots' : (/%|\d+\/\d+/.test(val) ? 'sec_frac_pct' : 'sec_signed_int');
+      return { id: exKey, strand: 'rational', unit: unit, workedExamples: SR_SECONDARY_MATH_PRESETS[exKey].workedExamples };
+    }
+    return null;
+  }
+
+  function applySecondaryMathPreset(presetId) {
+    var preset = Object.prototype.hasOwnProperty.call(SR_SECONDARY_MATH_PRESETS, presetId)
+      ? SR_SECONDARY_MATH_PRESETS[presetId]
+      : null;
+    if (!preset) return false;
+    activeSecondaryPreset = preset.id;
+    if (modeSelect) modeSelect.value = 'custom';
+    if (customInput) customInput.value = preset.items;
+    var pMode = packetModeValue();
+    if (titleInput) {
+      titleInput.value = (preset.title + (pMode === 'check' ? ' check' : ' practice')).slice(0, 120);
+      titleEdited = true;
+    }
+    drawModeLine();
+    drawCustomChips();
+    choicesChanged();
+    savePreferences();
+    renderPictureList();
+    startLive();
+    say('Loaded secondary math set: ' + preset.label + '.');
+    return true;
+  }
+
+  var SR_LITERACY_PRESETS = {
+    lit_heart_words_k: {
+      id: 'lit_heart_words_k',
+      label: 'Heart Words Set A',
+      title: 'Heart Words Set A Quick Naming',
+      items: 'the, said, was, from, have, they, what, were, your, come, some, could, would, should, one, two',
+    },
+    lit_heart_words_12: {
+      id: 'lit_heart_words_12',
+      label: 'Heart Words Set B/C',
+      title: 'Heart Words Set B and C Quick Naming',
+      items: 'friend, people, because, through, thought, enough, laugh, island, answer, build, earth, heart, busy, guess, minute, ocean',
+    },
+    lit_vowel_teams: {
+      id: 'lit_vowel_teams',
+      label: 'Vowel Teams & R-Controlled Graphemes',
+      title: 'Vowel Teams and R-Controlled Graphemes',
+      items: 'ai, ay, ee, ea, oa, ow, oi, oy, ou, oo, ar, or, er, ir, ur, igh',
+    },
+    lit_greek_latin_roots: {
+      id: 'lit_greek_latin_roots',
+      label: 'Greek & Latin Roots',
+      title: 'Greek and Latin Roots Quick Naming',
+      items: 'aqua | water\nbio | life\nchron | time\ndict | say or speak\ngeo | earth\ngraph | write\nphon | sound\nport | carry\nrupt | break\nspect | look or see\nstruct | build\ntele | far',
+    },
+    lit_acad_cognates: {
+      id: 'lit_acad_cognates',
+      label: 'Academic Cognates (EN to ES)',
+      title: 'Academic Cognates EN to ES Quick Naming',
+      items: 'analyze | analizar\nenergy | energ\u00eda\nevidence | evidencia\nobserve | observar\ncompare | comparar\npredict | predecir\nstructure | estructura\necosystem | ecosistema\ndemocracy | democracia\nconclusion | conclusi\u00f3n\nexperiment | experimento\nfraction | fracci\u00f3n',
+    },
+  };
+
+  function applyLiteracyPreset(presetId) {
+    var preset = Object.prototype.hasOwnProperty.call(SR_LITERACY_PRESETS, presetId)
+      ? SR_LITERACY_PRESETS[presetId]
+      : null;
+    if (!preset) return false;
+    activeSecondaryPreset = '';
+    if (modeSelect) modeSelect.value = 'custom';
+    if (customInput) customInput.value = preset.items;
+    var pMode = packetModeValue();
+    if (titleInput) {
+      titleInput.value = (preset.title + (pMode === 'check' ? ' check' : ' practice')).slice(0, 120);
+      titleEdited = true;
+    }
+    drawModeLine();
+    drawCustomChips();
+    startLive();
+    say('Loaded structured literacy set: ' + preset.label + '.');
+    return true;
+  }
+
   function splitCustomTokens(raw) {
     var seen = Object.create(null);
     var out = [];
-    String(raw || '').split(/[\s,;\r\n]+/).forEach(function (part) {
+    var s = String(raw || '');
+    var parts = s.indexOf('|') >= 0 ? s.split(/[,;\r\n]+/) : s.split(/[\s,;\r\n]+/);
+    parts.forEach(function (part) {
       var tok = String(part || '').trim();
       if (!tok || seen[tok] || out.length >= 40) return;
       seen[tok] = true;
@@ -827,7 +1174,7 @@
       rm.textContent = '\u00d7';
       rm.addEventListener('click', function () {
         var next = tokens.filter(function (_, i) { return i !== idx; });
-        customInput.value = next.join(', ').slice(0, 200);
+        customInput.value = next.join(', ').slice(0, 400);
         customInput.dispatchEvent(new window.Event('input', { bubbles: true }));
         customInput.dispatchEvent(new window.Event('change', { bubbles: true }));
         var rem = list.querySelectorAll('[data-remove-sr-sym]');
@@ -860,8 +1207,9 @@
     var commit = function () {
       var incoming = splitCustomTokens(inp.value);
       if (!incoming.length) { inp.focus(); return; }
-      var merged = splitCustomTokens(customInput.value + ' ' + incoming.join(' '));
-      customInput.value = merged.join(', ').slice(0, 200);
+      var sep = (customInput.value.indexOf('|') >= 0 || inp.value.indexOf('|') >= 0) ? ', ' : ' ';
+      var merged = splitCustomTokens(customInput.value + sep + incoming.join(', '));
+      customInput.value = merged.join(', ').slice(0, 400);
       inp.value = '';
       customInput.dispatchEvent(new window.Event('input', { bubbles: true }));
       customInput.dispatchEvent(new window.Event('change', { bubbles: true }));
@@ -896,15 +1244,22 @@
     drawCustomChips();
   }
   var SR_MATH_TEACH_HREFS = {
-    digits_single: 'packets-math-teach.html',
-    digits_teen_decade: 'packets-math-teach.html',
-    subitize_dots: 'packets-math-teach.html',
+    digits_single: 'packets-place-value-teach.html',
+    digits_teen_decade: 'packets-place-value-teach.html',
+    subitize_dots: 'packets-math-routines.html',
     math_make_10: 'packets-math-teach.html#family=add-make-10',
     math_doubles: 'packets-math-teach.html#family=add-doubles',
     math_mult_2_5_10: 'packets-math-teach.html#family=mul-5',
     math_squares: 'packets-math-teach.html#family=mul-squares',
-    quantity_stroop: 'packets-math-teach.html',
-    number_size_stroop: 'packets-math-teach.html',
+    quantity_stroop: 'packets-math-routines.html',
+    number_size_stroop: 'packets-number-line-teach.html',
+  };
+  var SR_MATH_TEACH_LABELS = {
+    digits_single: 'Teach place value live first',
+    digits_teen_decade: 'Teach place value live first',
+    subitize_dots: 'Open visual math routines first',
+    quantity_stroop: 'Open visual math routines first',
+    number_size_stroop: 'Teach open number lines live first',
   };
   var SR_LITERACY_MODES = {
     confusable_letters: 1, letters_lower: 1, letters_upper: 1, letter_sounds: 1,
@@ -990,13 +1345,18 @@
     syncLiteracyDiLinks();
     if (!teachMathLiveBtn) return;
     var isCheck = packetModeValue() === 'check';
-    var hasCustom = !!(customInput && customInput.value && customInput.value.trim());
+    var customVal = customInput && customInput.value ? customInput.value.trim() : '';
+    var hasCustom = !!customVal;
     var modeId = !hasCustom && modeSelect ? String(modeSelect.value || '') : '';
+    var secMeta = hasCustom ? detectSecondaryMathMeta(customVal) : null;
     var href = modeId && Object.prototype.hasOwnProperty.call(SR_MATH_TEACH_HREFS, modeId)
       ? SR_MATH_TEACH_HREFS[modeId]
-      : '';
+      : (secMeta ? ('packets-math-secondary.html#strand=' + encodeURIComponent(secMeta.strand) + '&unit=' + encodeURIComponent(secMeta.unit)) : '');
     teachMathLiveBtn.hidden = isCheck || !href;
     teachMathLiveBtn.href = href || 'packets-math-teach.html';
+    teachMathLiveBtn.textContent = secMeta
+      ? 'Practice multi-step secondary math'
+      : ((modeId && Object.prototype.hasOwnProperty.call(SR_MATH_TEACH_LABELS, modeId)) ? SR_MATH_TEACH_LABELS[modeId] : 'Teach math facts live first');
     var srLbLink = $('sr-lesson-block-link');
     if (!srLbLink && !isCheck && href && teachMathLiveBtn.parentNode) {
       srLbLink = document.createElement('a');
@@ -1034,17 +1394,74 @@
     if (srOqLink) {
       srOqLink.hidden = isCheck;
       if (!isCheck) {
-        var srQuizLines = href
-          ? [
-              'What is 7 + 8? | *15 | 14 | 16 | 13',
-              'What is 13 - 6? | *7 | 8 | 6 | 9',
-              'What is 6 x 7? | *42 | 36 | 48 | 49'
-            ]
-          : [
-              'Read each target symbol or letter from today’s set smoothly and accurately.',
-              'Circle or write two tricky look-alike symbols (such as b/d or p/q) and say each sound aloud.'
-            ];
-        srOqLink.href = 'packets-quiz-export.html#form-title=' + encodeURIComponent('Quick Naming Fluency Exit Ticket') + '&form-lines=' + encodeURIComponent(srQuizLines.join('\n'));
+        var SR_MODE_EXIT_TICKETS = {
+          math_make_10: [
+            'Which number makes 10: 6 + ? = 10 | *4 | 3 | 5 | 6',
+            'Which number makes 10: 7 + ? = 10 | *3 | 2 | 4 | 5',
+            'Which number makes 10: 8 + ? = 10 | *2 | 1 | 3 | 4',
+          ],
+          math_doubles: [
+            'What is the double 6 + 6? | *12 | 11 | 13 | 14',
+            'Use a double to find 6 + 7. | *13 | 12 | 14 | 15',
+            'Use a double to find 7 + 8. | *15 | 14 | 16 | 13',
+          ],
+          math_mult_2_5_10: [
+            'What is 2 \u00d7 7? | *14 | 12 | 16 | 9',
+            'What is 5 \u00d7 6? | *30 | 25 | 35 | 11',
+            'What is 10 \u00d7 8? | *80 | 18 | 800 | 70',
+          ],
+          math_squares: [
+            'What is 4 \u00d7 4? | *16 | 8 | 12 | 20',
+            'What is 6 \u00d7 6? | *36 | 12 | 30 | 42',
+            'What is 9 \u00d7 9? | *81 | 18 | 72 | 90',
+          ],
+          subitize_dots: [
+            'If a ten-frame has 5 dots on top and 2 dots on the bottom, how many dots in all? | *7 | 6 | 8 | 5',
+            'If you see a group of 4 dots and a group of 3 dots, how many dots in all? | *7 | 6 | 8 | 9',
+            'How many empty spaces remain in a ten-frame with 8 dots? | *2 | 3 | 1 | 4',
+          ],
+          digits_single: [
+            'Which digit comes right after 6? | *7 | 5 | 8 | 9',
+            'Which digit is larger: 4 or 9? | *9 | 4',
+            'Write the digits 0 to 9 in order and circle 6 and 9.',
+          ],
+          digits_teen_decade: [
+            'Which number means 1 ten and 3 ones? | *13 | 30 | 31 | 23',
+            'Which number means 4 tens and 0 ones? | *40 | 14 | 41 | 44',
+            'Which number is greater: 17 or 70? | *70 | 17',
+          ],
+          quantity_stroop: [
+            'When you see 4 dots printed over the digit 6, how many dots are there? | *4 | 6 | 10 | 2',
+            'When you see 3 dots printed over the digit 5, what should you count? | *3 dots | the digit 5',
+          ],
+          number_size_stroop: [
+            'Which number has the greater value: a big 3 or a small 8? | *8 | 3',
+            'Which number has the greater value: a small 9 or a big 2? | *9 | 2',
+          ],
+        };
+        var srQuizLines = Object.prototype.hasOwnProperty.call(SR_MODE_EXIT_TICKETS, modeId)
+          ? SR_MODE_EXIT_TICKETS[modeId]
+          : (modeId === 'custom'
+              ? (function () {
+                  var pool = currentPool();
+                  var picks = pool.slice(0, 4);
+                  if (!picks.length) return ['Read or solve each item from your custom Quick Naming set.'];
+                  return picks.map(function (it) {
+                    var w = String(it.word || it.symbol || '').trim();
+                    var a = String(it.answer != null ? it.answer : w).trim();
+                    if (w && a && w.toLowerCase() !== a.toLowerCase()) {
+                      var dist = pool.map(function (o) { return String(o.answer != null ? o.answer : o.word || '').trim(); })
+                        .filter(function (v, idx, arr) { return v && v.toLowerCase() !== a.toLowerCase() && arr.indexOf(v) === idx; }).slice(0, 3);
+                      return dist.length ? ('What matches ' + w + '? | *' + a + ' | ' + dist.join(' | ')) : ('Write the answer for ' + w + '.');
+                    }
+                    return 'Name or write: ' + w;
+                  });
+                })()
+              : [
+                  'Read each target symbol or letter from today\u2019s set (' + modeName(modeId) + ') smoothly and accurately.',
+                  'Circle or write two tricky items from ' + modeName(modeId) + ' and say each aloud.',
+                ]);
+        srOqLink.href = 'packets-quiz-export.html#form-title=' + encodeURIComponent(modeName(modeId) + ' Exit Ticket') + '&form-lines=' + encodeURIComponent(srQuizLines.join('\n'));
       }
     }
   }
@@ -1243,6 +1660,8 @@
             return;
           }
           resolve(resized);
+        }, function (err) {
+          reject(err instanceof Error ? err : new Error('Could not process that image.'));
         });
       };
       reader.onerror = function () { reject(new Error('Could not read that image.')); };
@@ -1330,9 +1749,10 @@
     if (!fn) return Promise.resolve({});
     try {
       return Promise.resolve(fn.call(myWords, keys)).then(function (found) {
+        readCuesFailed = false;
         return found && typeof found === 'object' ? found : {};
-      }, function () { return {}; });
-    } catch (_) { return Promise.resolve({}); }
+      }, function () { readCuesFailed = true; return {}; });
+    } catch (_) { readCuesFailed = true; return Promise.resolve({}); }
   }
 
   function clipUriFromEntry(entry) {
@@ -1357,12 +1777,12 @@
       var loaded = 0;
       var audioChanged = false;
       pool.forEach(function (sym) {
-        if (!sym || !sym.answer) return;
+        if (!sym || !sym.answer || readCuesFailed || (draftCues[sym.answer] && draftCues[sym.answer].imported)) return;
         var mk = typeof myWords.normalizeMediaKey === 'function' ? myWords.normalizeMediaKey(sym.answer) : String(sym.answer).toLowerCase();
         var ansLower = String(sym.answer).toLowerCase();
         var entry = found[mk] || found[ansLower] || null;
         var hasPic = !!(entry && entry.picture && !entry.picture.none && isAllowedPictureUri(entry.picture.dataUri));
-        if (hasPic) {
+        if (hasPic && (!pictures[sym.answer] || pictures[sym.answer].fromMyWords)) {
           var creditText = typeof myWords.creditLine === 'function' && entry.picture.credit ? myWords.creditLine(entry.picture.credit) : "The teacher's own picture.";
           pictures[sym.answer] = {
             src: entry.picture.dataUri,
@@ -1436,7 +1856,8 @@
         if (myPicGen !== picGen) return 0;
         renderPictureList();
         startLive();
-        if (!quiet) say(added ? ('Added built-in cue pictures to ' + added + ' symbols.') : 'Every matched symbol already has a cue picture.');
+        if (added) savePreferences();
+      if (!quiet) say(added ? ('Added built-in cue pictures to ' + added + ' symbols.') : 'Every matched symbol already has a cue picture.');
         return added;
       });
     });
@@ -1475,6 +1896,8 @@
       controlMode: controlValue(),
       viewMode: viewValue(),
       highContrast: !!(hcCheck && hcCheck.checked),
+      reducedMotion: prefersReducedMotion(),
+      cvdPalette: isCvdActive(),
       // Microphone off (2026-11-17, owner's decision): no Mic button, and speech recognition is never started.
       enableVoice: false,
       voiceEnabled: false,
@@ -1484,11 +1907,96 @@
       letterAudio: letterAudio,
       wordAudio: mergedWordAudio(wordAudio),
       audioMode: audioModeValue(),
+      lang: (selectedHomeLangs && selectedHomeLangs.length) ? selectedHomeLangs[0] : 'en',
     });
+    syncSrCvdCues();
     ensurePoolWordAudio(pool, resolvedMode, false);
   }
 
+  var runnerDraft = null, draftCues = Object.create(null), readCuesFailed = false;
+  function setupRunnerDraft() {
+    var h = root.AlloPacketTeacherDrafts;
+    if (!h) return;
+    function capture(media) {
+      var cues = [], seen = Object.create(null);
+      currentPool().forEach(function (sym) {
+        var w = String(sym.answer || '');
+        if (!w || seen[w]) return;
+        seen[w] = true;
+        var old = draftCues[w] || {}, pic = pictures[w], audio = myWordAudio[w] || myWordAudio[w.toLowerCase()];
+        if (!pic && !audio && !old.picture && !old.clip) return;
+        cues.push({ word: w, alt: pic && pic.alt || old.alt || w, credit: pic && pic.credit || old.credit || '',
+          set: pic && pic.set || old.set || 'custom',
+          picture: pic || old.picture ? media.add('picture', w + ' — picture', pic && pic.src) : -1,
+          clip: audio || old.clip ? media.add('recording', w + ' — recording', audio) : -1 });
+      });
+      if (readCuesFailed) media.omit('Could not check My words for other pictures and recordings');
+      return { mode: packetModeValue(), control: controlValue(), view: viewValue(), titleEdited: titleEdited,
+        languages: selectedHomeLangs, cues: cues };
+    }
+    function valid(data, refs) {
+      if (!h.exact(data, 'mode control view titleEdited languages cues') || !/^(practice|check)$/.test(data.mode) ||
+          !/^(direct|lockon)$/.test(data.control) || !/^(3d|2d|grid)$/.test(data.view) ||
+          typeof data.titleEdited !== 'boolean' || !Array.isArray(data.languages) ||
+          !data.languages.every(function (s) { return typeof s === 'string'; }) || !Array.isArray(data.cues)) return false;
+      return data.cues.every(function (c) {
+        if (!h.shape(c, { word: '', alt: '', credit: '', set: '', picture: 0, clip: 0 }) || !c.word) return false;
+        if (c.picture !== -1) {
+          var uri = refs.get(c.picture, 'picture');
+          if (uri && !isAllowedPictureUri(uri)) return false;
+        }
+        if (c.clip !== -1) refs.get(c.clip, 'recording');
+        return true;
+      });
+    }
+    function apply(data, refs, startup) {
+      function choose(name, value) {
+        Array.prototype.forEach.call(doc.getElementsByName(name), function (node) { node.checked = node.value === value; });
+      }
+      choose('sr-control', data.control);
+      choose('sr-view', data.view);
+      choose('sr-packet-mode', data.mode);
+      titleEdited = data.titleEdited;
+      selectedHomeLangs = cleanHomeLanguages(data.languages);
+      bilingualGlossary = parseGlossaryText(glossaryInput ? glossaryInput.value : '');
+      picGen++;
+      pictures = Object.create(null);
+      myWordAudio = Object.create(null);
+      draftCues = Object.create(null);
+      lastMyMediaSig = '';
+      data.cues.forEach(function (c) {
+        var img = c.picture === -1 ? '' : refs.get(c.picture, 'picture');
+        var clip = c.clip === -1 ? '' : refs.get(c.clip, 'recording');
+        var key = c.word;
+        draftCues[key] = { imported: !startup, picture: c.picture !== -1, clip: c.clip !== -1,
+          alt: c.alt, credit: c.credit, set: c.set };
+        if (img) pictures[key] = { src: img, alt: c.alt, credit: c.credit, set: c.set };
+        if (clip) myWordAudio[key] = myWordAudio[key.toLowerCase()] = clip;
+      });
+      if (!startup) {
+        if (teacherCodeInput) teacherCodeInput.value = '';
+        if (learnersInput) learnersInput.value = '';
+        if (previewSession && previewSession.stop) previewSession.stop();
+        previewSession = null;
+        goTo(1, true);
+        syncPacketModeUi();
+        syncStationBilingualUi();
+        drawModeLine();
+        markChoices();
+        renderPictureList();
+        choicesChanged();
+        drawBatch();
+        drawSettingsNow();
+      }
+    }
+    runnerDraft = h.mount({ editor: 'symbol-runner', local: true, picture: isAllowedPictureUri,
+      fields: 'sr-mode sr-custom sr-rehearsal sr-known sr-include-audio sr-audio-mode sr-untimed sr-hc sr-title f-station-mode f-glossary f-ws-font f-ws-page-size',
+      clear: 'sr-teacher-code sr-learners', capture: capture, validate: valid, apply: apply, beforeReview: loadMyWordsPictures,
+      note: 'Only cues for this set are included. Learner codes, teacher codes, scores and the running round stay out.' });
+    if (runnerDraft) runnerDraft.loadLocal();
+  }
   function savePreferences() {
+    if (runnerDraft) return runnerDraft.saveLocal();
     try {
       root.localStorage.setItem(STORAGE_KEY, JSON.stringify({
         mode: modeSelect ? modeSelect.value : 'confusable_letters',
@@ -1516,10 +2024,15 @@
     var a = doc.createElement('a');
     a.href = url;
     a.download = filename;
-    doc.body.appendChild(a);
-    a.click();
-    doc.body.removeChild(a);
-    setTimeout(function () { root.URL.revokeObjectURL(url); }, 15000);
+    var okDl = false;
+    try {
+      doc.body.appendChild(a);
+      a.click();
+      okDl = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { root.URL.revokeObjectURL(url); } catch (_) {} }, okDl ? 15000 : 0);
+    }
   }
 
   function slug(textVal, fallback) {
@@ -1874,7 +2387,8 @@
   function loadRosterFile(file) {
     setBatchProblem('');
     if (!file) return;
-    if (file.size > MAX_ROSTER_BYTES) { setBatchProblem('That text file is too large. Choose a plain .txt list of code names.'); return; }
+    var _h = root && root.AlloPacketStudioHelpers;
+    if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_ROSTER_BYTES) : file.size > MAX_ROSTER_BYTES) { setBatchProblem('That text file is too large. Choose a plain .txt list of code names.'); return; }
     if (typeof root.FileReader !== 'function') { setBatchProblem('This browser cannot read local files here.'); return; }
     var reader = new root.FileReader();
     reader.onload = function () {
@@ -2289,6 +2803,14 @@
     rw: { dir: 'ltr', heading: 'Amabwiriza (Ikinyarwanda)', text: 'Genda umurongo ku murongo, uva ibumoso ujya iburyo, maze uvuge cyangwa wandike buri kimenyetso neza, ku muvuduko udahinduka.' },
     rn: { dir: 'ltr', heading: 'Amabwirizwa (Ikirundi)', text: 'Genda umurongo ku murongo, uva i bubamfu uja i buryo, maze uvuge canke wandike ikimenyetso cose neza, ku muvuduko udahinduka.' },
     ps: { dir: 'rtl', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0642\u0637\u0627\u0631 \u067e\u0647 \u0642\u0637\u0627\u0631 \u0644\u0647 \u06a9\u06cc\u06bc \u0644\u0648\u0631\u064a \u0685\u062e\u0647 \u069a\u064a \u0644\u0648\u0631\u064a \u062a\u0647 \u0644\u0627\u0693 \u0634\u0626\u060c \u0627\u0648 \u062f \u0647\u0631 \u0633\u0645\u0628\u0648\u0644 \u0646\u0648\u0645 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0627\u0648 \u067e\u0647 \u06cc\u0648 \u0634\u0627\u0646 \u0631\u0641\u062a\u0627\u0631 \u0648\u0627\u062e\u0644\u0626 \u06cc\u0627 \u06cc\u06d0 \u0648\u0644\u06cc\u06a9\u0626.' },
+    uk: { dir: 'ltr', heading: '\u0406\u043d\u0441\u0442\u0440\u0443\u043a\u0446\u0456\u044f (\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430)', text: '\u0420\u0443\u0445\u0430\u0439\u0442\u0435\u0441\u044f \u0440\u044f\u0434\u043e\u043a \u0437\u0430 \u0440\u044f\u0434\u043a\u043e\u043c \u0437\u043b\u0456\u0432\u0430 \u043d\u0430\u043f\u0440\u0430\u0432\u043e \u0442\u0430 \u0447\u0456\u0442\u043a\u043e \u043d\u0430\u0437\u0438\u0432\u0430\u0439\u0442\u0435 \u0430\u0431\u043e \u0437\u0430\u043f\u0438\u0441\u0443\u0439\u0442\u0435 \u043a\u043e\u0436\u0435\u043d \u0441\u0438\u043c\u0432\u043e\u043b \u0443 \u0440\u0456\u0432\u043d\u043e\u043c\u0443 \u0442\u0435\u043c\u043f\u0456.' },
+    ru: { dir: 'ltr', heading: '\u0418\u043d\u0441\u0442\u0440\u0443\u043a\u0446\u0438\u044f (\u0420\u0443\u0441\u0441\u043a\u0438\u0439)', text: '\u0414\u0432\u0438\u0433\u0430\u0439\u0442\u0435\u0441\u044c \u0441\u0442\u0440\u043e\u043a\u0430 \u0437\u0430 \u0441\u0442\u0440\u043e\u043a\u043e\u0439 \u0441\u043b\u0435\u0432\u0430 \u043d\u0430\u043f\u0440\u0430\u0432\u043e \u0438 \u0447\u0451\u0442\u043a\u043e \u043d\u0430\u0437\u044b\u0432\u0430\u0439\u0442\u0435 \u0438\u043b\u0438 \u0437\u0430\u043f\u0438\u0441\u044b\u0432\u0430\u0439\u0442\u0435 \u043a\u0430\u0436\u0434\u044b\u0439 \u0441\u0438\u043c\u0432\u043e\u043b \u0432 \u0440\u043e\u0432\u043d\u043e\u043c \u0442\u0435\u043c\u043f\u0435.' },
+    hi: { dir: 'ltr', heading: '\u0928\u093f\u0930\u094d\u0926\u0947\u0936 (\u0939\u093f\u0928\u094d\u0926\u0940)', text: '\u0939\u0930 \u092a\u0902\u0915\u094d\u0924\u093f \u092e\u0947\u0902 \u092c\u093e\u090f\u0901 \u0938\u0947 \u0926\u093e\u090f\u0901 \u091a\u0932\u0947\u0902 \u0914\u0930 \u0939\u0930 \u091a\u093f\u0939\u094d\u0928 \u0915\u094b \u0938\u094d\u092a\u0937\u094d\u091f \u0930\u0942\u092a \u0938\u0947 \u0938\u094d\u0925\u093f\u0930 \u0917\u0924\u093f \u0938\u0947 \u092c\u094b\u0932\u0947\u0902 \u092f\u093e \u0932\u093f\u0916\u0947\u0902\u0964' },
+    bn: { dir: 'ltr', heading: '\u09a8\u09bf\u09b0\u09cd\u09a6\u09c7\u09b6\u09a8\u09be (\u09ac\u09be\u0982\u09b2\u09be)', text: '\u09aa\u09cd\u09b0\u09a4\u09bf\u099f\u09bf \u09b8\u09be\u09b0\u09bf \u09ac\u09be\u09ae \u09a5\u09c7\u0995\u09c7 \u09a1\u09be\u09a8\u09c7 \u0985\u09a8\u09c1\u09b8\u09b0\u09a3 \u0995\u09b0\u09c1\u09a8 \u098f\u09ac\u0982 \u09b8\u09cd\u09a5\u09bf\u09b0 \u0997\u09a4\u09bf\u09a4\u09c7 \u09aa\u09cd\u09b0\u09a4\u09bf\u099f\u09bf \u09aa\u09cd\u09b0\u09a4\u09c0\u0995 \u09b8\u09cd\u09aa\u09b7\u09cd\u099f\u09ad\u09be\u09ac\u09c7 \u09ac\u09b2\u09c1\u09a8 \u09ac\u09be \u09b2\u09bf\u0996\u09c1\u09a8\u0964' },
+    ur: { dir: 'rtl', heading: '\u06c1\u062f\u0627\u06cc\u0627\u062a (\u0627\u0631\u062f\u0648)', text: '\u06c1\u0631 \u0642\u0637\u0627\u0631 \u0645\u06cc\u06ba \u0628\u0627\u0626\u06cc\u06ba \u0633\u06d2 \u062f\u0627\u0626\u06cc\u06ba \u062c\u0627\u0626\u06cc\u06ba \u0627\u0648\u0631 \u06c1\u0631 \u0639\u0644\u0627\u0645\u062a \u06a9\u0648 \u0648\u0627\u0636\u062d \u0627\u0648\u0631 \u0645\u0633\u062a\u0642\u0644 \u0631\u0641\u062a\u0627\u0631 \u0633\u06d2 \u0628\u0648\u0644\u06cc\u06ba \u06cc\u0627 \u0644\u06a9\u06be\u06cc\u06ba\u06d4' },
+    ne: { dir: 'ltr', heading: '\u0928\u093f\u0930\u094d\u0926\u0947\u0936\u0928 (\u0928\u0947\u092a\u093e\u0932\u0940)', text: '\u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 \u092a\u0902\u0915\u094d\u0924\u093f\u092e\u093e \u092c\u093e\u092f\u093e\u0901\u0926\u0947\u0916\u093f \u0926\u093e\u092f\u093e\u0901 \u091c\u093e\u0928\u0941\u0939\u094b\u0938\u094d \u0930 \u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 \u091a\u093f\u0939\u094d\u0928 \u0938\u094d\u092a\u0937\u094d\u091f \u0930 \u0938\u094d\u0925\u093f\u0930 \u0917\u0924\u093f\u092e\u093e \u092d\u0928\u094d\u0928\u0941\u0939\u094b\u0938\u094d \u0935\u093e \u0932\u0947\u0916\u094d\u0928\u0941\u0939\u094b\u0938\u094d\u0964' },
+    ko: { dir: 'ltr', heading: '\uc548\ub0b4 (\ud55c\uad6d\uc5b4)', text: '\uac01 \uc904\uc744 \uc67c\ucabd\uc5d0\uc11c \uc624\ub978\ucabd\uc73c\ub85c \ub530\ub77c\uac00\uba70 \uc77c\uc815\ud55c \uc18d\ub3c4\ub85c \uac01 \uae30\ud638\ub97c \ub610\ubc15\ub610\ubc15 \ub9d0\ud558\uac70\ub098 \uc4f0\uc138\uc694.' },
+    tl: { dir: 'ltr', heading: 'Mga Tagubilin (Tagalog)', text: 'Sundan ang bawat hanay mula kaliwa pakanan at bigkasin o isulat nang malinaw ang bawat simbolo sa pantay na bilis.' },
   };
 
   function srHtmlEsc(s) {
@@ -2301,17 +2823,18 @@
 
   function srBilingualDirectionPacks(langs) {
     var codes = cleanHomeLanguages(langs).slice(0, 2);
-    var modPacks = (root.AlloPacketStationBilingual && root.AlloPacketStationBilingual.LANGUAGES) || {};
+    var bi = root.AlloPacketStationBilingual;
+    var modPacks = (bi && bi.LANGUAGES) || {};
     var out = [];
     for (var i = 0; i < codes.length; i++) {
       var code = codes[i];
       var fb = SR_BILINGUAL_FALLBACK[code];
       if (!fb) continue;
-      var mp = modPacks[code] || null;
+      var mp = (bi && typeof bi.getLanguagePack === 'function' ? bi.getLanguagePack(code) : null) || modPacks[code] || null;
       var str = mp && mp.strings ? mp.strings : null;
       out.push({
         code: code,
-        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa' || code === 'ps') ? 'rtl' : 'ltr'),
+        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa' || code === 'ps' || code === 'ur') ? 'rtl' : 'ltr'),
         directionsHeading: (str && str.directions_heading) || fb.heading,
         directionsText: fb.text || (str && str.intro) || '',
       });
@@ -2326,12 +2849,22 @@
     var extraSpacing = opts.fontId === 'opendyslexic'
       ? 'letter-spacing:0.03em;word-spacing:0.1em;line-height:1.55;'
       : '';
+    var useCvd = isCvdActive(overrides);
+    var cvdCss = useCvd
+      ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-purple:#CC79A7}\n'
+        + ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}\n'
+        + ':root[data-cvd-palette="okabe-ito"] .paper-examples{border:2px solid var(--cvd-blue);border-left:5px dashed var(--cvd-green)}\n'
+        + ':root[data-cvd-palette="okabe-ito"] td,:root[data-cvd-palette="okabe-ito"] .card{border-color:var(--cvd-blue)}\n'
+      : '';
     var out = String(rawHtml).replace(/<style>([\s\S]*?)<\/style>/i, function (_, cssBody) {
       var mono = String(cssBody || '')
         .replace(/font-family\s*:\s*[^;}\n]+/gi, 'font-family:' + opts.font.css)
         .replace(/#[0-9a-fA-F]{3,8}\b/g, monochromeStyleHex);
       return '<style>\n' + pageRule + '\n'
         + 'body{font-family:' + opts.font.css + ';color:#000000;background:#ffffff;' + extraSpacing + '}\n'
+        + ':focus-visible{outline:3px solid #000000;outline-offset:2px}\n'
+        + '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}\n'
+        + '@media (forced-colors: active){body,.ws-bilingual-box,.paper-glossary,.paper-examples{background:Canvas;color:CanvasText;border-color:CanvasText}}\n'
         + '.ws-bilingual-box{margin:8px 0 10px;padding:8px 10px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid}\n'
         + '.ws-bilingual-box[dir="rtl"]{direction:rtl;text-align:right;border-left:1.5px solid #000000;border-right:4px solid #000000}\n'
         + '.ws-bilingual-head{margin:0 0 3px;font-weight:700;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}\n'
@@ -2344,8 +2877,13 @@
         + '.paper-examples-head{margin:0 0 4px;font-weight:700;font-size:0.92em}\n'
         + '.paper-examples-list{margin:0;padding-left:18px;font-size:0.9em;line-height:1.45}\n'
         + '.paper-examples-item{margin:0 0 4px;break-inside:avoid}\n'
-        + mono.trim() + '\n</style>';
+        + mono.trim() + '\n' + cvdCss + '@media print{body{padding:0}.paper-examples,td,.card{border-color:#000000!important;background:#ffffff!important;color:#000000!important}}\n</style>';
     });
+    if (useCvd) {
+      out = out.replace(/<html([^>]*)>/i, function (m, attrs) {
+        return /data-cvd-palette=/i.test(attrs) ? m : ('<html' + attrs + ' data-cvd-palette="okabe-ito">');
+      });
+    }
     var o = overrides && typeof overrides === 'object' ? overrides : {};
     var srLangs = cleanHomeLanguages(Array.isArray(o.homeLanguages) ? o.homeLanguages : (o.bilingualLang ? [o.bilingualLang] : selectedHomeLangs));
     var srBiPacks = srBilingualDirectionPacks(srLangs);
@@ -2414,11 +2952,18 @@
       { label: 'Compare Value, Ignore Font Size', text: 'Parallel example (Number Size Stroop): Pick the greater mathematical VALUE even when printed small (a tiny 9 is greater than a giant 2).' },
       { label: 'Value-First Check', text: 'Parallel example: Ask "Which number is larger on a number line?" before pointing.' }
     ],
+    sec_frac_pct: SR_SECONDARY_MATH_PRESETS.sec_frac_pct.workedExamples,
+    sec_signed_int: SR_SECONDARY_MATH_PRESETS.sec_signed_int.workedExamples,
+    sec_squares_roots: SR_SECONDARY_MATH_PRESETS.sec_squares_roots.workedExamples,
+    sec_one_step_eq: SR_SECONDARY_MATH_PRESETS.sec_one_step_eq.workedExamples,
+    sec_rates_pct: SR_SECONDARY_MATH_PRESETS.sec_rates_pct.workedExamples,
   };
 
   function srWorkedExamplesForSheet(sheetKind, explicitModeId) {
-    var hasCustom = !!(customInput && customInput.value && customInput.value.trim());
-    var activeMode = explicitModeId || (!hasCustom && modeSelect ? String(modeSelect.value || '') : '');
+    var customVal = customInput && customInput.value ? customInput.value.trim() : '';
+    var hasCustom = !!customVal;
+    var secMeta = hasCustom ? detectSecondaryMathMeta(customVal) : null;
+    var activeMode = explicitModeId || (!hasCustom && modeSelect ? String(modeSelect.value || '') : (secMeta ? secMeta.id : ''));
     if (sheetKind === 'cards') {
       if (activeMode && Object.prototype.hasOwnProperty.call(SR_MATH_MODE_EXAMPLES, activeMode)) {
         return [
@@ -2936,9 +3481,12 @@
     var a = doc.createElement('a');
     a.href = 'packets-present-export.html#words=' + encodeURIComponent(words.join(','));
     a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    doc.body.removeChild(a);
+    try {
+      doc.body.appendChild(a);
+      a.click();
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }
     return true;
   }
 
@@ -3045,6 +3593,7 @@
       $('station-bilingual-fold').open = true;
     }
     var reopenedPool = currentPool();
+    draftCues = Object.create(null);
     pictures = Object.create(null);
     if (back.pictures && typeof back.pictures === 'object') {
       Object.keys(back.pictures).forEach(function (k) {
@@ -3291,8 +3840,9 @@
       var heading = $('step-' + step + '-title');
       if (heading && typeof heading.focus === 'function') {
         heading.focus();
-        if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' });
+        scrollIntoViewRespectingMotion(heading, { block: 'start' });
       }
+      announce('Step ' + step + ' of 3.');
     }
   }
 
@@ -3317,6 +3867,7 @@
         renderPictureList();
         autoFillPictures(true);
         if (modeSelect.value === 'sight_words') ensurePoolWordAudio(currentPool(), 'sight_words', false);
+        announce('Selected symbol set: ' + (modeName(modeSelect.value) || modeSelect.value) + '.');
       });
     }
     if (customInput) {
@@ -3327,17 +3878,23 @@
           modeSelect.value = 'custom';
           drawModeLine();
         }
+        if (activeSecondaryPreset && (!SR_SECONDARY_MATH_PRESETS[activeSecondaryPreset] || customInput.value.trim() !== SR_SECONDARY_MATH_PRESETS[activeSecondaryPreset].items)) {
+          activeSecondaryPreset = '';
+        }
         drawCustomChips();
-        syncLiteracyDiLinks();
+        syncMathTeachLiveLink();
         syncAutoTitle(false);
       });
       customInput.addEventListener('change', function () {
+        if (activeSecondaryPreset && (!SR_SECONDARY_MATH_PRESETS[activeSecondaryPreset] || customInput.value.trim() !== SR_SECONDARY_MATH_PRESETS[activeSecondaryPreset].items)) {
+          activeSecondaryPreset = '';
+        }
         if (customInput.value.trim() && modeSelect && modeSelect.value !== 'custom') {
           modeSelect.value = 'custom';
           drawModeLine();
         }
         drawCustomChips();
-        syncLiteracyDiLinks();
+        syncMathTeachLiveLink();
         syncAutoTitle(false);
         savePreferences();
         loadMyWordsPictures().then(function () {
@@ -3347,6 +3904,16 @@
         });
       });
     }
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-sr-math-preset]'), function (btn) {
+      btn.addEventListener('click', function () {
+        applySecondaryMathPreset(btn.getAttribute('data-sr-math-preset'));
+      });
+    });
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-sr-lit-preset]'), function (btn) {
+      btn.addEventListener('click', function () {
+        applyLiteracyPreset(btn.getAttribute('data-sr-lit-preset'));
+      });
+    });
     if (titleInput) {
       titleInput.addEventListener('input', function () {
         titleEdited = !!titleInput.value.trim();
@@ -3506,7 +4073,8 @@
     if (openPeBtn) openPeBtn.addEventListener('click', openInPresentExport);
     function readReopenFile(file) {
       if (!file) return;
-      if (file.size > MAX_REOPEN_BYTES) {
+      var _h = root && root.AlloPacketStudioHelpers;
+      if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_REOPEN_BYTES) : file.size > MAX_REOPEN_BYTES) {
         setReopenStatus('This file is too large to be a file made here.');
         return;
       }
@@ -3565,6 +4133,8 @@
       clearBtn.addEventListener('click', function () {
         try {
           root.localStorage.removeItem(STORAGE_KEY);
+        draftCues = Object.create(null);
+        if (runnerDraft) runnerDraft.forget();
           if (modeSelect) modeSelect.value = 'confusable_letters';
           if (customInput) customInput.value = '';
           if (knownInput) knownInput.value = '';
@@ -3903,6 +4473,7 @@
   }
 
   restorePreferences();
+  setupRunnerDraft();
   mountStationBilingualUi();
   syncPacketModeUi();
   drawModeLine();
@@ -3915,6 +4486,38 @@
   }
   bindEvents();
   drawSetChooser();
+  ensureSrA11yStatus();
+  mountCvdToggle();
+  doc.addEventListener('keydown', function (ev) {
+    if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    var tgt = ev.target;
+    var tag = tgt && tgt.tagName ? String(tgt.tagName).toUpperCase() : '';
+    var k = String(ev.key || '').toLowerCase();
+    if (k === 'escape') {
+      var noteBox = $('reopen-note');
+      if (noteBox && !noteBox.hidden) {
+        ev.preventDefault();
+        noteBox.hidden = true;
+        if ($('sr-reopen-btn') && typeof $('sr-reopen-btn').focus === 'function') { try { $('sr-reopen-btn').focus(); } catch (_) {} }
+        announce('Closed file note.');
+        return;
+      }
+      var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || doc.querySelector('details[open]');
+      if (openDetails) {
+        ev.preventDefault();
+        openDetails.open = false;
+        var sumEl = openDetails.querySelector('summary');
+        if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+        announce('Closed panel.');
+      }
+      return;
+    }
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+    if (k === 'c' && !ev.shiftKey) {
+      var btn = $('sr-cvd-toggle');
+      if (btn) { ev.preventDefault(); btn.click(); }
+    }
+  });
   // Step 2's "More options" fold (named Settings until 2026-11-23) says on its top line what the settings are now.
   function drawSettingsNow() {
     var nowEl = doc.getElementById('sr-more-2-now');
@@ -4000,17 +4603,29 @@
         if ($('sr-status')) $('sr-status').textContent = 'Copied examiner directions to clipboard.';
       };
       var execFallback = function () {
+        var prevFocus = doc && doc.activeElement;
+        var ta = null;
+        var ok = false;
         try {
           if (doc.body && typeof doc.execCommand === 'function') {
-            var ta = doc.createElement('textarea');
-            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            ta = doc.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
             doc.body.appendChild(ta); ta.focus(); ta.select();
-            var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
-            if (ok) { onCopied(); return; }
+            ok = doc.execCommand('copy');
           }
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+        }
+        if (ok) { onCopied(); return; }
         if ($('sr-status')) $('sr-status').textContent = 'Could not copy examiner directions on this browser.';
       };
+      var _h = root && root.AlloPacketStudioHelpers;
+      if (_h && typeof _h.copyTextSafe === 'function') {
+        _h.copyTextSafe(text, doc, root, { onOk: onCopied, onFail: function () { if ($('sr-status')) $('sr-status').textContent = 'Could not copy examiner directions on this browser.'; } });
+        return;
+      }
       try {
         if (root.navigator && root.navigator.clipboard && typeof root.navigator.clipboard.writeText === 'function') {
           root.navigator.clipboard.writeText(text).then(onCopied, execFallback);
@@ -4056,6 +4671,8 @@
 
   root.AlloPacketsSymbolRunner = {
     WS_PRINT_FONTS: WS_PRINT_FONTS,
+    SR_SECONDARY_MATH_PRESETS: SR_SECONDARY_MATH_PRESETS,
+    applySecondaryMathPreset: applySecondaryMathPreset,
     getPrintOpts: getPrintOpts,
     buildPrintableRanHtml: buildPrintableRanHtml,
     buildPrintableCardsHtml: buildPrintableCardsHtml,

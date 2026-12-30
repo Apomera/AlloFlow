@@ -10,7 +10,7 @@ const DIR = process.env.SOLAR_HC_DIR || path.join(process.cwd(), 'stem_lab');
 const src = fs.readFileSync(path.join(DIR, 'stem_tool_solarsystem.js'), 'utf8');
 const m = /st\.id = 'allo-solarsystem-hc-extra-css';\s*st\.textContent = ("(?:[^"\\]|\\.)*");/.exec(src);
 const css = m ? JSON.parse(m[1]) : '';
-const rules = css.split('}').filter(Boolean).map((r) => { const i = r.indexOf('{'); return { sel: r.slice(0, i), body: r.slice(i + 1) }; });
+const rules = css.split('}').filter(Boolean).map((r) => { const i = r.indexOf('{'); return { sel: r.slice(0, i), body: r.slice(i + 1) }; }); // allow-raw-slice: CSS rule delimiter split
 const bodyFor = (el) => rules.filter((r) => el.matches(r.sel)).map((r) => r.body).join(';');
 function mount(inner) {
   document.body.innerHTML = `<div class="theme-contrast"><div data-stem-tool-shell="solarSystem">${inner}</div></div>`;

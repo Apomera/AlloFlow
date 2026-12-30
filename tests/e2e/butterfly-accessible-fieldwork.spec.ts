@@ -3,13 +3,14 @@ import {GlHarness} from './helpers/stem_gl_harness';
 
 const harness=new GlHarness({toolFile:'stem_lab/stem_tool_butterfly.js',toolId:'butterfly',preScripts:['stem_lab/stem_lab_module.js'],extraScripts:['node_modules/axe-core/axe.min.js'],appStyles:true,width:1280,height:1000});
 test.describe.configure({timeout:180000});
-test.use({viewport:{width:1280,height:1000},reducedMotion:'reduce'});
+test.use({viewport:{width:1280,height:1000},contextOptions:{reducedMotion:'reduce'}});
 test.beforeAll(()=>harness.start());
 test.afterAll(()=>harness.stop());
 test.afterEach(async({page})=>harness.destroy(page));
 
 async function mount(page:any,fallback:boolean){
  await page.goto(harness.url+'/__harness');
+ expect(await page.evaluate(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
  await page.evaluate((fallback:boolean)=>{const w=window as any;if(fallback)w.StemLab.ensureThree=()=>Promise.reject(new Error('Test map'));w.__mount({butterfly:{}});Object.assign(document.getElementById('wrap')!.style,{width:'100%',height:'auto',display:'block'});},fallback);
  await expect(page.locator('.bf-stage')).toHaveAttribute('data-bf-renderer',fallback?'map':'three');
 }

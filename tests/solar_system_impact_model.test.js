@@ -106,7 +106,9 @@ describe('asteroid impact model reproduces measured impacts', () => {
       // eslint-disable-next-line no-new-func
       // The bands now also read the composition picker and whether the body reaches the ground.
       // eslint-disable-next-line no-new-func
-      const band = new Function('size', 'impComp', 'reachesGround', 'adjCraterKm', bands + ' return consequence;');
+      const cut = new Function('size', 'impComp', 'reachesGround', 'adjCraterKm', '__alloT', '__alloFillExact', bands + ' return consequence;');
+      // The translator, answering in English.
+      const band = (...body) => cut(...body, (key, english) => english, (text, values) => text.replace(/\{(\w+)\}/g, (m, name) => values[name]));
       const describe_ = (size) => band(size, 'stony', false, 1.2);
       expect(describe_(20)).toMatch(/airburst/i);
       expect(describe_(60)).toMatch(/city|crater/i);

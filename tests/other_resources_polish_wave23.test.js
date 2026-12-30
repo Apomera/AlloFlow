@@ -277,7 +277,7 @@ describe('Other Resources Polish — Wave 23', () => {
     const reflCount = playerHost.querySelector('[data-offline-reflection-count="true"]');
     expect(reflCount).toBeTruthy();
     const reflArea = playerHost.querySelector('[data-offline-reflection] textarea');
-    expect(reflArea.getAttribute('aria-describedby')).toBe(reflCount.id);
+    expect(reflArea.getAttribute('aria-describedby')).toContain(reflCount.id);
     setFieldValue(reflArea, 'Building a raft taught me to plan ahead.');
     expect(reflCount.textContent).toContain('40 /');
     act(() => { reflArea.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true })); });

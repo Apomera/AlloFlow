@@ -97,6 +97,45 @@
             "label": "I kept one Crew norm in another class this week without being reminded, and I can say which one",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cn-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "cn-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "cn-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "cn-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "cn-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "cn-frames",
+            "instruction": 7,
+            "revisitBefore": "cn-directions"
+          },
+          {
+            "resourceRef": "cn-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "cn-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "cn-faq",
+            "instruction": 10
+          }
         ]
       },
       "meta": "6th-8th Grade • Crew slot • 3 goals"
@@ -142,6 +181,68 @@
                   "position": "top-right",
                   "anchorX": 83,
                   "anchorY": 29
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1f5j-7a3d50bc",
+                "aspectRatio": 1.6666666666666667
+              },
+              "explorePoints": [
+                {
+                  "id": "a-share-stops",
+                  "label": "A share stops",
+                  "description": "In the story Amara pauses while two people talk. The group can decide together what should happen when someone is sharing.",
+                  "x": 47,
+                  "y": 33,
+                  "check": {
+                    "resourceRef": "cn-quiz",
+                    "itemKey": "question-381237ebf0"
+                  },
+                  "explain": {
+                    "resourceRef": "cn-frames",
+                    "itemKey": "frame-c0667209b6"
+                  },
+                  "reading": {
+                    "resourceRef": "cn-reading",
+                    "cue": "Amara stops mid-sentence",
+                    "glossaryRef": "cn-glossary",
+                    "term": "Crew"
+                  },
+                  "practice": {
+                    "question": "Which question gives the group a say in a new norm?",
+                    "first": "“How could we share speaking time?”",
+                    "second": "“Whose fault is it when people interrupt?”",
+                    "correctIndex": 0,
+                    "hint": "Look for a question that invites an agreement the whole group can use next time."
+                  }
+                },
+                {
+                  "id": "ask-for-a-turn",
+                  "label": "Ask for a turn",
+                  "description": "Imagine one of the two listeners has an idea. They could use a signal the group has agreed on while Amara finishes.",
+                  "x": 81,
+                  "y": 26,
+                  "check": {
+                    "resourceRef": "cn-quiz",
+                    "itemKey": "question-381237ebf0"
+                  },
+                  "explain": {
+                    "resourceRef": "cn-frames",
+                    "itemKey": "frame-a09ce1143f"
+                  },
+                  "reading": {
+                    "resourceRef": "cn-reading",
+                    "cue": "a small hand signal",
+                    "glossaryRef": "cn-glossary",
+                    "term": "Signal"
+                  },
+                  "practice": {
+                    "question": "Which action would follow this Crew's agreement?",
+                    "first": "Use the small hand signal and wait.",
+                    "second": "Start a second conversation nearby.",
+                    "correctIndex": 0,
+                    "hint": "The agreement has a way to show you have an idea without taking the floor."
+                  }
                 }
               ]
             }
@@ -529,7 +630,8 @@
               "Because it was chosen by students and not a teacher"
             ],
             "correctAnswer": "Because you cannot see whether it happened or not",
-            "conceptLabel": "norms are specific"
+            "conceptLabel": "norms are specific",
+            "studyKey": "question-1b026d4302"
           },
           {
             "type": "mcq",
@@ -541,7 +643,8 @@
               "He asked Amara to speak louder so everyone could hear"
             ],
             "correctAnswer": "He asked the group what should happen when someone shares",
-            "conceptLabel": "norms are shared"
+            "conceptLabel": "norms are shared",
+            "studyKey": "question-381237ebf0"
           },
           {
             "type": "mcq",
@@ -553,7 +656,8 @@
               "The student has to share twice in the next round to make up for it"
             ],
             "correctAnswer": "The student is still part of the circle, just not speaking this turn",
-            "conceptLabel": "pass protects participation"
+            "conceptLabel": "pass protects participation",
+            "studyKey": "question-3aef1a5982"
           },
           {
             "type": "mcq",
@@ -565,7 +669,8 @@
               "Cooperating means you can disagree and still keep the norms"
             ],
             "correctAnswer": "Cooperating means you can disagree and still keep the norms",
-            "conceptLabel": "cooperation is not agreement"
+            "conceptLabel": "cooperation is not agreement",
+            "studyKey": "question-2a704466cd"
           },
           {
             "type": "mcq",
@@ -577,7 +682,8 @@
               "Have the Crew leader decide privately whether to keep it or not"
             ],
             "correctAnswer": "Revisit it as a group and change it if it stopped working",
-            "conceptLabel": "norms are revisited"
+            "conceptLabel": "norms are revisited",
+            "studyKey": "question-ab3f9f6656"
           },
           {
             "type": "shortAnswer",
@@ -603,22 +709,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "When someone is sharing, we ____."
+            "text": "When someone is sharing, we ____.",
+            "studyKey": "frame-c0667209b6"
           },
           {
-            "text": "If I need to add something, I ____ instead of interrupting."
+            "text": "If I need to add something, I ____ instead of interrupting.",
+            "studyKey": "frame-a09ce1143f"
           },
           {
-            "text": "A person can pass by ____, and the Crew responds by ____."
+            "text": "A person can pass by ____, and the Crew responds by ____.",
+            "studyKey": "frame-8bd94caf3e"
           },
           {
-            "text": "We know this norm is working when we see ____."
+            "text": "We know this norm is working when we see ____.",
+            "studyKey": "frame-48d3eda2a4"
           },
           {
-            "text": "If this norm stops working, we will ____."
+            "text": "If this norm stops working, we will ____.",
+            "studyKey": "frame-85105468ca"
           },
           {
-            "text": "This norm shows respect because ____."
+            "text": "This norm shows respect because ____.",
+            "studyKey": "frame-94e81edefa"
           }
         ],
         "rubric": "| Criteria | 1 - Starting | 3 - Getting There | 5 - Crew Ready |\n|---|---|---|---|\n| Specific | Sounds nice but cannot be seen | Names one visible action | Names the action and what it looks like when it fails |\n| Shared | Written alone | Discussed with a partner | Discussed by the Crew and voted on |\n| Protects participation | No way to pass or think | Includes a pass or think time | Includes pass, think time, and a way to join later |\n"
@@ -797,7 +909,98 @@
               "altSource": "vision",
               "altHash": "img-kkf-1bcd2987",
               "decorative": false,
-              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response."
+              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response.",
+              "type": "image",
+              "explore": {
+                "imageHash": "img-kkf-1bcd2987",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "name-what-to-look-for",
+                  "label": "Name what to look for",
+                  "description": "Use the first row to write a norm that someone could recognize in action.",
+                  "x": 25,
+                  "y": 26,
+                  "check": {
+                    "resourceRef": "cn-quiz",
+                    "itemKey": "question-1b026d4302"
+                  },
+                  "explain": {
+                    "resourceRef": "cn-frames",
+                    "itemKey": "frame-48d3eda2a4"
+                  },
+                  "reading": {
+                    "resourceRef": "cn-reading",
+                    "cue": "They are specific",
+                    "glossaryRef": "cn-glossary",
+                    "term": "Specific"
+                  },
+                  "practice": {
+                    "question": "Which agreement is easier to check after a discussion?",
+                    "first": "“We are always thoughtful.”",
+                    "second": "“We wait until a person finishes.”",
+                    "correctIndex": 1,
+                    "hint": "Choose something the group could point to in a recording or description."
+                  }
+                },
+                {
+                  "id": "build-it-together",
+                  "label": "Build it together",
+                  "description": "Use the second row to collect different ways to take a turn. Cooperating includes listening to someone who suggests a change.",
+                  "x": 25,
+                  "y": 53,
+                  "check": {
+                    "resourceRef": "cn-quiz",
+                    "itemKey": "question-2a704466cd"
+                  },
+                  "explain": {
+                    "resourceRef": "cn-frames",
+                    "itemKey": "frame-94e81edefa"
+                  },
+                  "reading": {
+                    "resourceRef": "cn-reading",
+                    "cue": "everyone helped choose them",
+                    "glossaryRef": "cn-glossary",
+                    "term": "Shared"
+                  },
+                  "practice": {
+                    "question": "Two people prefer different signals. What would count as working together?",
+                    "first": "Try each signal and ask what worked.",
+                    "second": "Let the fastest speaker decide alone.",
+                    "correctIndex": 0,
+                    "hint": "A shared norm gives people a way to shape the decision."
+                  }
+                },
+                {
+                  "id": "come-back-to-it",
+                  "label": "Come back to it",
+                  "description": "The last row could hold a date or a reason to check the agreement again.",
+                  "x": 25,
+                  "y": 80,
+                  "check": {
+                    "resourceRef": "cn-quiz",
+                    "itemKey": "question-ab3f9f6656"
+                  },
+                  "explain": {
+                    "resourceRef": "cn-frames",
+                    "itemKey": "frame-85105468ca"
+                  },
+                  "reading": {
+                    "resourceRef": "cn-reading",
+                    "cue": "the group can change them",
+                    "glossaryRef": "cn-glossary",
+                    "term": "Revisit"
+                  },
+                  "practice": {
+                    "question": "The signal is hard to see from one seat. What can the Crew do?",
+                    "first": "Leave it unchanged because it is on the poster.",
+                    "second": "Ask for alternatives and test an adjustment.",
+                    "correctIndex": 1,
+                    "hint": "A norm should still help people take part after it is written down."
+                  }
+                }
+              ]
             },
             {
               "id": "cn-memory-visual-reference-2",
@@ -807,7 +1010,70 @@
               "altSource": "vision",
               "altHash": "img-vwf-8d9cdb77",
               "decorative": false,
-              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response."
+              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response.",
+              "type": "image",
+              "explore": {
+                "imageHash": "img-vwf-8d9cdb77",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "offer-more-time",
+                  "label": "Offer more time",
+                  "description": "The hourglass can remind the group to return to someone who passed, without requiring an explanation.",
+                  "x": 82,
+                  "y": 30,
+                  "check": {
+                    "resourceRef": "cn-quiz",
+                    "itemKey": "question-3aef1a5982"
+                  },
+                  "explain": {
+                    "resourceRef": "cn-frames",
+                    "itemKey": "frame-8bd94caf3e"
+                  },
+                  "reading": {
+                    "resourceRef": "cn-reading",
+                    "cue": "A pass is not a refusal",
+                    "glossaryRef": "cn-glossary",
+                    "term": "Pass"
+                  },
+                  "practice": {
+                    "question": "A learner passes. What could a partner say?",
+                    "first": "“Then you are out for the day.”",
+                    "second": "“Would you like another chance later?”",
+                    "correctIndex": 1,
+                    "hint": "Think about the difference between skipping a turn and leaving a group."
+                  }
+                },
+                {
+                  "id": "another-way-in",
+                  "label": "Another way in",
+                  "description": "The notebook suggests a way to share through a drawing or written message. The group can agree on how to include that contribution.",
+                  "x": 48,
+                  "y": 73,
+                  "check": {
+                    "resourceRef": "cn-quiz",
+                    "itemKey": "question-3aef1a5982"
+                  },
+                  "explain": {
+                    "resourceRef": "cn-frames",
+                    "itemKey": "frame-94e81edefa"
+                  },
+                  "reading": {
+                    "resourceRef": "cn-reading",
+                    "cue": "Some would rather write or draw",
+                    "glossaryRef": "cn-glossary",
+                    "term": "Participation"
+                  },
+                  "practice": {
+                    "question": "What gives a learner who prefers drawing a real turn?",
+                    "first": "Collect the drawing and never look at it.",
+                    "second": "Pause so they can show the drawing if they wish.",
+                    "correctIndex": 1,
+                    "hint": "Consider how their idea could reach the group without requiring speech."
+                  }
+                }
+              ]
             }
           ]
         }

@@ -115,6 +115,30 @@ describe('privacy-safe managed-storage inventory', () => {
     expect(requested).not.toContain('other_app_cache');
     expect(rows.reduce((sum, row) => sum + row.count, 0)).toBe(inventory.MAX_MANAGED_ENTRIES);
     expect(JSON.stringify(rows)).not.toContain('private other-app data');
+    expect(rows.partial).toBe(true);
+    expect(inventory.mergeSummaries(rows, []).partial).toBe(true);
+    expect(inventory.collectLocalStorage({
+      length: 250, key: index => managedKeys[index], getItem: () => 'x'
+    }).partial).toBeFalsy();
+  });
+
+  it('does not count preference, progress, media or draft keys as disposable based on a substring', () => {
+    for (const key of ['alloflow_media_pref', 'allo_language_cache_preference', 'allo_image_checkpoint',
+      'alloStudentProfiles', 'allo_voice_model_settings', 'pdf_theme_choice', 'alloflow-student-draft/1/cache',
+      'alloflow-packets-teacher-draft/1/media', 'allo_student_progress_cache', 'alloflow_class_cache']) {
+      expect(inventory.isManagedKey(key), key).toBe(true);
+      expect(inventory.categoryForKey(key), key).not.toBe('reclaimable');
+    }
+    expect(inventory.categoryForKey('alloflow_help_strings_cache')).toBe('reclaimable');
+    const keys = Array.from({length: 251}, (_, index) => 'allo_cache_' + index);
+    const rows = inventory.collectLocalStorage({ length: keys.length, key: i => keys[i],
+      getItem: k => k === keys[250] ? 'x'.repeat(800000) : 'x' });
+    expect(rows.partial).toBe(true);
+    expect(rows[0].approximateBytes).toBeLessThan(800000);
+    expect(inventory.collectLocalStorage({ get length() { throw Error('blocked'); } }).partial).toBe(true);
+    expect(inventory.collectDictionaryCache({ length: 2001, key: i => 'allo_dict_' + i,
+      getItem: () => 'x' }).partial).toBe(true);
+    expect(readFileSync(resolve(process.cwd(), 'view_canvas_recovery_dialog_source.jsx'), 'utf8')).toContain('data-storage-partial');
   });
 
   it('bounds IndexedDB reads and skips unrelated keys before loading values', async () => {
@@ -127,6 +151,9 @@ describe('privacy-safe managed-storage inventory', () => {
     expect(requested).toHaveLength(inventory.MAX_MANAGED_ENTRIES);
     expect(requested).not.toContain('other_app_cache');
     expect(rows.reduce((sum, row) => sum + row.count, 0)).toBe(inventory.MAX_MANAGED_ENTRIES);
+    expect(inventory.mergeSummaries([], rows).partial).toBe(true);
+    expect((await inventory.collectIdbKeyval({ keys: async () => ['allo_settings'],
+      get: async () => { throw Error('blocked'); } })).partial).toBe(true);
   });
 
   it('uses durable Canvas totals and re-evaluates Automatic at startup, refresh, and autosave', () => {
@@ -140,8 +167,9 @@ describe('privacy-safe managed-storage inventory', () => {
     expect(anti).toContain("store.retentionPolicy === ALLO_WORKSPACE_RECOVERY.POLICY_IDS.AUTOMATIC");
     // 0a7ad5f051 wrapped the prompt; 07ab565373 prefers the app's own confirm dialog.
     expect(anti).toContain('const confirmMsg = (_alloW2T("host_handlers.ui.switching_to", "Switching to") + " ") + policy.id');
-    expect(anti).toContain("window.AlloFlowUX.confirm(confirmMsg,");
-    expect(anti).toContain("window.confirm(confirmMsg)");
+    expect(anti).toContain('_hhConfirmAction(confirmMsg,');
+    expect(anti).toContain('window.AlloFlowUX.confirm(message,');
+    expect(anti).toContain("window.confirm(message)");
     expect(anti).not.toContain("snapshot.assetPolicy === 'full' && (canvasRecoveryRemoveMediaId");
     expect(anti).toContain('{isCanvas && (');
   });

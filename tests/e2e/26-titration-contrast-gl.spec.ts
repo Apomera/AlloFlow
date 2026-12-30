@@ -32,8 +32,8 @@ test.describe.configure({ timeout: 150_000 });
 test.beforeAll(async () => { await harness.start(); });
 test.afterAll(async () => { await harness.stop(); });
 
-// The pre-lab safety walkthrough has no 3D surface, so it mounts with the canvas wait
-// switched off; every other surface here has one. Flagged per-surface below.
+// DOM/SVG panels have no canvas. Check that the requested tab actually
+// mounted before auditing them, and wait for the canvas in the GL stations.
 const SURFACES: Array<[string, Record<string, unknown>, boolean?]> = [
   ['safety gate', { safetyChecked: false }, false],
   ['titrate', { safetyChecked: true, labTab: 'titrate', presetId: 'sa_sb', volumeAdded: 12 }],
@@ -42,11 +42,11 @@ const SURFACES: Array<[string, Record<string, unknown>, boolean?]> = [
     safetyChecked: true, labTab: 'challenge', chMode: 'graded', gRun: 1, gVb: 21.2, gEyeCm: 10,
     gTrials: [{ vb: 21.25, eyeCm: 10, recorded: 21.08 }],
   }],
-  ['quiz', { safetyChecked: true, labTab: 'challenge', chMode: 'quiz' }],
-  ['safety drills', { safetyChecked: true, labTab: 'incidents', incidentIdx: 0 }],
+  ['quiz', { safetyChecked: true, labTab: 'challenge', chMode: 'quiz' }, false],
+  ['safety drills', { safetyChecked: true, labTab: 'incidents', incidentIdx: 0 }, false],
   ['equipment + bench', { safetyChecked: true, labTab: 'equipment', benchSel: 'beaker' }],
   ['dilution', { safetyChecked: true, labTab: 'molarity' }],
-  ['buffers', { safetyChecked: true, labTab: 'buffers', buffers: { ka: 1e-5, ratio: 0.1, log: [] } }],
+  ['buffers', { safetyChecked: true, labTab: 'buffers', buffers: { ka: 1e-5, ratio: 0.1, log: [] } }, false],
 ];
 
 test.describe('Titration Lab — contrast with the real stylesheet', () => {
@@ -59,7 +59,7 @@ test.describe('Titration Lab — contrast with the real stylesheet', () => {
     // every contrast result below would be measuring the wrong thing.
     const size = await page.evaluate(() => {
       const el = [...document.querySelectorAll('#wrap *')]
-        .find((n) => n.className && String(n.className).includes('text-[11px]'));
+        .find((n) => n.classList.contains('text-[0.6875rem]'));
       return el ? getComputedStyle(el).fontSize : null;
     });
     expect(size, 'app CSS is not applying — contrast results would be meaningless').toBe('11px');
@@ -68,6 +68,12 @@ test.describe('Titration Lab — contrast with the real stylesheet', () => {
   for (const [name, state, hasCanvas] of SURFACES) {
     test(`${name} passes AA contrast`, async ({ page }) => {
       await harness.mount(page, { titrationLab: state }, undefined, { expectCanvas: hasCanvas !== false });
+      if (state.labTab) {
+        await expect(page.locator('#titration-tab-' + state.labTab)).toHaveAttribute('aria-selected', 'true');
+        await expect(page.locator('#titration-panel')).toBeVisible();
+      } else {
+        await expect(page.locator('[data-titration-instance="safety"]')).toBeVisible();
+      }
       await page.waitForTimeout(500);
 
       const violations = await page.evaluate(async () => {

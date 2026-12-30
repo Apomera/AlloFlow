@@ -43,6 +43,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-moonmission-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-moonmission-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"moonMission\"],[data-stem-tool-shell=\"moonMission\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"moonMission\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"moonMission\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"moonMission\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"moonMission\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"moonMission\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"moonMission\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"moonMission\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
 
   // ═══════════════════════════════════════════════════════════════
   // AUDIO SYSTEM — Immersive mission sounds
@@ -3228,7 +3229,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }requestAnimationFrame(paint);
       }}),
       h('p',{'data-environment-status':true,role:'status',style:{fontSize:'13px',fontWeight:700,color:'#e2e8f0',margin:'12px 0'}},'Inspect radio contact and sunlight'),
-      h('dl',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(120px,1fr))',gap:'12px',margin:'12px 0'}},[['time','Coast time'],['altitude','Lunar altitude'],['speed','Moon-relative speed'],['fraction','Sun disc visible'],['range','Nearest Earth surface'],['delay','One-way radio time'],['round','Round-trip radio time']].map(function(row){return h('div',{key:row[0]},h('dt',{style:{fontSize:'11px',color:'#cbd5e1'}},row[1]),h('dd',{'data-environment-value':row[0],style:{margin:0,fontSize:'15px',fontWeight:700,color:'#f8fafc',fontVariantNumeric:'tabular-nums'}},'—'));})),
+      h('dl',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(120px,1fr))',gap:'12px',margin:'12px 0'}},[['time','Coast time'],['altitude','Lunar altitude'],['speed','Moon-relative speed'],['fraction','Sun disc visible'],['range','Nearest Earth surface'],['delay','One-way radio time'],['round','Round-trip radio time']].map(function(row){return h('div',{key:row[0]},h('dt',{style:{fontSize: '0.75rem',color:'#cbd5e1'}},row[1]),h('dd',{'data-environment-value':row[0],style:{margin:0,fontSize:'15px',fontWeight:700,color:'#f8fafc',fontVariantNumeric:'tabular-nums'}},'—'));})),
       h('div',{style:{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}},
         h('button',{type:'button','data-environment-pause':true,style:button,onClick:function(ev){action(ev,'pause',!(d.lunarEnvironmentPaused||_mmAnimPaused));}},d.lunarEnvironmentPaused||_mmAnimPaused?'Play orbit':'Pause orbit'),
         h('label',{style:{fontSize:'12px'}},'Playback speed ',h('select',{'data-environment-rate':true,'aria-label':t("stem.moonmission.a11y_orbit_environment_playback_speed", 'Orbit environment playback speed'),value:d.lunarEnvironmentPlaybackRate,style:button,onChange:function(ev){action(ev,'rate',ev.target.value);}},[1,10,60,240].map(function(n){return h('option',{key:n,value:n},n+'×');}))),
@@ -3236,7 +3237,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h('label',{htmlFor:'mm-environment-time',style:{display:'block',fontSize:'12px',marginTop:'12px'}},'Inspect coast time'),
       h('input',{id:'mm-environment-time','data-environment-seek':true,type:'range',min:0,max:profile.orbit.period,step:.1,defaultValue:run.time,'aria-valuetext':Number(run.time||0).toFixed(1)+' '+t('stem.moonmission.vt_seconds','seconds'),style:{width:'100%',minHeight:'44px',accentColor:'#38bdf8'},onChange:function(ev){action(ev,'seek',ev.target.value);},onKeyDown:function(ev){if(ev.isComposing||(ev.nativeEvent&&ev.nativeEvent.isComposing)||ev.keyCode===229||ev.ctrlKey||ev.metaKey||ev.altKey)return;if(ev.key==='Home'||ev.key==='End'){ev.preventDefault();action(ev,ev.key==='Home'?'seek':'end',0);}}}),
       h('h4',{style:{fontSize:'13px',margin:'12px 0 6px'}},'Contact timeline'),
-      h('div',{'data-environment-events':true,role:'group','aria-label':t("stem.moonmission.a11y_radio_and_eclipse_contacts", 'Radio and eclipse contacts'),style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,210px),1fr))',gap:'8px'}},profile.events.map(function(event,i){return h('button',{key:event.time,type:'button','data-environment-event':i,style:Object.assign({},button,{textAlign:'left'}),onClick:function(ev){action(ev,'event',i);}},h('span',{style:{display:'block',color:'#f8fafc'}},event.label),h('span',{style:{fontSize:'11px',color:'#cbd5e1'}},(event.time/60).toFixed(2)+' min · inspect just after contact'));})),
+      h('div',{'data-environment-events':true,role:'group','aria-label':t("stem.moonmission.a11y_radio_and_eclipse_contacts", 'Radio and eclipse contacts'),style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,210px),1fr))',gap:'8px'}},profile.events.map(function(event,i){return h('button',{key:event.time,type:'button','data-environment-event':i,style:Object.assign({},button,{textAlign:'left'}),onClick:function(ev){action(ev,'event',i);}},h('span',{style:{display:'block',color:'#f8fafc'}},event.label),h('span',{style:{fontSize: '0.75rem',color:'#cbd5e1'}},(event.time/60).toFixed(2)+' min · inspect just after contact'));})),
       d.lunarEnvironmentResult&&h('p',{'data-environment-result':true,role:'status',style:{padding:'12px',border:'1px solid #10b981',borderRadius:'8px',background:'#064e3b',color:'#ecfdf5',fontSize:'13px',lineHeight:1.6}},resultText(profile)),
       h('p',{'data-environment-model-note':true,style:{fontSize:'12px',lineHeight:1.6,color:'#cbd5e1',marginBottom:0}},'Model: one Kepler coast in the achieved insertion orbit; mass and fuel stay constant. Earth is fixed 384,400 km away; the receiver is its nearest surface point. Sun direction is a comparison preset, fixed at 1 au in the orbital plane. The finite Sun disc gives partial and total eclipses. A visible disc fraction is illumination, not electrical power or temperature. The shadow sketch uses a small-angle cone; the readouts use angular disc overlap. Radio assumes geometric visibility without antennas, relay satellites or a ground-station network. Approximate hull facets follow the Sun; eclipse exposure is raised to keep the craft visible. Exhaust brightness stays illustrative.'));
   }
@@ -3249,7 +3250,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     function action(ev,name,value){var host=ev.currentTarget.closest('[data-departure-workspace]'),cv=host&&host.querySelector('[data-departure-canvas]');if(cv&&cv._departureAction)cv._departureAction(name,value);}
     function planInput(field,value){var next=Object.assign({},d.departurePlan);next[field]=Number(value);return next;}
     return h('section',{'data-departure-workspace':true,style:{padding:'14px',background:'#0f172a',border:'1px solid #334155',borderRadius:'12px',color:'#e2e8f0'}},
-      h('p',{style:{color:'#7dd3fc',fontSize:'11px',letterSpacing:'.1em',margin:0}},'COLUMBIA / LUNAR DEPARTURE LAB'),
+      h('p',{style:{color:'#7dd3fc',fontSize: '0.75rem',letterSpacing:'.1em',margin:0}},'COLUMBIA / LUNAR DEPARTURE LAB'),
       h('h3',{style:{fontSize:'20px',color:'#f8fafc',margin:'5px 0'}},'The burn that leaves the Moon'),
       h('p',{style:{fontSize:'13px',lineHeight:1.65,color:'#cbd5e1'}},'Prograde thrust raises orbital energy. Escape requires positive energy after cutoff; timing rotates the outgoing direction. Compare the burns below, then inspect the separate Earth-return preset. Playing either view pauses the other.'),
       h('p',{'data-departure-fuel-source':p.fuel.source,style:{fontSize:'12px',lineHeight:1.65,color:'#a5f3fc'}},p.fuel.source==='insertion'?'Starting SPS fuel: '+p.fuel.amount.toFixed(1)+' kg carried from your recorded insertion.':'Starting SPS fuel: '+p.fuel.amount.toFixed(1)+' kg from the reference insertion preset; this save has no validated capture.'),
@@ -3289,7 +3290,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }}),
       h('p',{id:'mm-departure-visual-note','data-departure-visual-note':true,style:{fontSize:'12px',lineHeight:1.6,color:'#cbd5e1'}},'The white ring marks the computed position; green shows velocity. Columbia is enlarged, with Eagle already jettisoned. The SPS plume points opposite prograde thrust and ends at cutoff. Moon and hull lighting share a fixed 45° teaching Sun. Materials, exhaust brightness and raised eclipse exposure are illustrative.'),
       h('p',{'data-departure-status':true,style:{fontSize:'13px',fontWeight:700,color:'#a5f3fc'}},'Coast before ignition'),
-      h('dl',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(116px,1fr))',gap:'10px',margin:'12px 0'}},[['time','Elapsed time'],['altitude','Lunar altitude'],['speed','Lunar speed'],['escapeSpeed','Local escape speed'],['energy','Specific orbital energy'],['mass','CSM mass'],['fuel','SPS fuel remaining'],['thrust','SPS thrust'],['delta','Ideal engine delta-v'],['radio','Earth radio'],['direction','Outgoing direction'],['phase','Flight phase'],['sun','Visible solar disc']].map(function(a){return h('div',{key:a[0]},h('dt',{style:{fontSize:'11px',color:'#cbd5e1'}},a[1]),h('dd',{'data-departure-value':a[0],style:{margin:0,minHeight:'22px',color:'#f8fafc',fontSize:'14px',fontWeight:700,fontVariantNumeric:'tabular-nums'}},'—'));})),
+      h('dl',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(116px,1fr))',gap:'10px',margin:'12px 0'}},[['time','Elapsed time'],['altitude','Lunar altitude'],['speed','Lunar speed'],['escapeSpeed','Local escape speed'],['energy','Specific orbital energy'],['mass','CSM mass'],['fuel','SPS fuel remaining'],['thrust','SPS thrust'],['delta','Ideal engine delta-v'],['radio','Earth radio'],['direction','Outgoing direction'],['phase','Flight phase'],['sun','Visible solar disc']].map(function(a){return h('div',{key:a[0]},h('dt',{style:{fontSize: '0.75rem',color:'#cbd5e1'}},a[1]),h('dd',{'data-departure-value':a[0],style:{margin:0,minHeight:'22px',color:'#f8fafc',fontSize:'14px',fontWeight:700,fontVariantNumeric:'tabular-nums'}},'—'));})),
       h('div',{style:{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}},h('button',{type:'button','data-departure-pause':true,style:style,onClick:function(ev){action(ev,'pause',!pausedUI);}},pausedUI?'Play departure':'Pause departure'),
         h('label',{style:{fontSize:'12px'}},'Playback speed ',h('select',{'data-departure-rate':true,'aria-label':t("stem.moonmission.a11y_departure_playback_speed", 'Departure playback speed'),value:d.departurePlaybackRate,style:style,onChange:function(ev){action(ev,'rate',ev.target.value);}},[1,10,60,240].map(function(n){return h('option',{value:n,key:n},n+'×');}))),
         h('button',{type:'button','data-departure-review':true,style:style,onClick:function(ev){action(ev,'review');}},'Review departure result')),
@@ -4443,7 +4444,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var t = mmAccessibleTranslator(translate), textStyle = { fontSize: '12px', color: '#cbd5e1', lineHeight: 1.65, margin: '10px 0' };
     function value(key) { return h('span', { 'data-ascent-acceleration-value': key, style: { fontWeight: 700, fontVariantNumeric: 'tabular-nums' } }, '—'); }
     function reading(key, label, color) { return h('div', { key: key, style: { minWidth: 0 } },
-      h('dt', { style: { color: color || '#cbd5e1', fontSize: '11px', lineHeight: 1.65 } }, label),
+      h('dt', { style: { color: color || '#cbd5e1', fontSize: '0.75rem', lineHeight: 1.65 } }, label),
       h('dd', { style: { margin: 0, color: '#f8fafc', fontSize: '13px', lineHeight: 1.65 } }, value(key))); }
     function arrow(key, color, width) { return h('g', { key: key, 'data-ascent-acceleration-vector': key, visibility: 'hidden' },
       h('line', { x1: 300, y1: 160, x2: 300, y2: 160, stroke: color, strokeWidth: width, strokeDasharray: key === 'net' ? '8 5' : null }),
@@ -12426,13 +12427,41 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '[data-moonmission-tool] button:focus-visible,[data-moonmission-tool] input:focus-visible,[data-moonmission-tool] select:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}',
       '.theme-contrast .mm-hero-bar,.theme-contrast [data-moonmission-control],.theme-contrast .mm-trajectory-ribbon,.theme-contrast .mm-starter-bar{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffffff!important}',
       '.theme-contrast .mm-hero-badge{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}',
-      '.theme-contrast .mm-starter-label{color:#ffff00!important}',
+      '.theme-contrast .mm-starter-label,.theme-contrast .mm-starter-bar summary{color:#ffff00!important}',
       '.theme-contrast .mm-starter-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
       '.theme-contrast .mm-starter-chip[aria-pressed="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
       '.theme-contrast [data-moonmission-tool] button:focus-visible,.theme-contrast [data-moonmission-tool] input:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}'
     ].join('');
     document.head.appendChild(st);
   })();
+
+  function MoonMissionSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#1e1b4b', color: '#e0e7ff', border: '1px solid #818cf8', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#eef2ff', color: '#3730a3', border: '1px solid #4f46e5', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-moonmission-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 12px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-moonmission-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
 
   window.StemLab.registerTool('moonMission', {
     icon: '\uD83D\uDE80',
@@ -12774,7 +12803,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('section', { 'data-landing-recorder': 'true', 'aria-label': t('stem.moonmission.landing_recorder', 'Landing flight recorder'),
           ref: function(el) { if (el) { var cv = el.parentElement.querySelector('[data-descent-canvas]'); if (cv) cv._reviewFrame = index === lastIndex ? null : selected; } },
           style: { padding: '16px', background: '#081322', color: '#e2e8f0', borderTop: '1px solid #334155' } },
-          h('h4', { style: { margin: '0 0 6px', fontSize: '17px', fontWeight: '800' } }, t('stem.moonmission.landing_recorder', 'Landing flight recorder')),
+          h('h3', { style: { margin: '0 0 6px', fontSize: '17px', fontWeight: '800' } }, t('stem.moonmission.landing_recorder', 'Landing flight recorder')),
           h('p', {'data-landing-start-record':true,style:{fontSize:'13px',lineHeight:1.6,color:'#a5f3fc'}}, mmDescentStartText(result.start)),
           h('p', { style: { fontSize: '12px', lineHeight: '1.5', color: '#cbd5e1', margin: '0 0 12px' } }, t('stem.moonmission.recorder_explain', 'Inspect the recorded approach and compare attempts. Click or tap a chart to select the nearest recorded sample, or use the time slider and arrow keys. The scene follows your selection; your landing result stays recorded.')),
           h('p', { 'data-landing-feedback': 'true', style: { padding: '10px', borderLeft: '3px solid ' + (result.crashed ? '#fbbf24' : '#34d399'), background: '#132237', fontSize: '13px', lineHeight: '1.6' } },
@@ -12797,7 +12826,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' } },
             h('button', { type: 'button', onClick: function(e) { inspect(lastIndex, e.currentTarget); }, style: buttonStyle }, t('stem.moonmission.return_touchdown', 'Return to touchdown')),
             h('button', { type: 'button', 'data-landing-download': 'true', style: buttonStyle, onClick: function() {
-              var url = null; try { var _mmCsv = mmDescentCSV(rec); url = URL.createObjectURL(new Blob([(_mmCsv && _mmCsv.charCodeAt(0) === 0xFEFF ? _mmCsv : '\uFEFF' + _mmCsv)], { type: 'text/csv;charset=utf-8' })); var a = document.createElement('a'); a.href = url; a.download = 'moon-mission-descent.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000); }
+              var url = null; try { var _mmCsv = mmDescentCSV(rec); url = URL.createObjectURL(new Blob([(_mmCsv && _mmCsv.charCodeAt(0) === 0xFEFF ? _mmCsv : '\uFEFF' + _mmCsv)], { type: 'text/csv;charset=utf-8' })); var a = document.createElement('a'), okD = false; a.href = url; a.download = 'moon-mission-descent.csv'; try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); } }
               catch(e) { if (url) URL.revokeObjectURL(url); if (addToast) addToast(t('stem.moonmission.toast_could_not_download_the_flight_data_try', 'Could not download the flight data. Try again in a browser that supports downloads.'), 'info'); }
             } }, t('stem.moonmission.download_flight_csv', 'Download flight CSV'))),
           h('div', { style: { overflowX: 'auto' } }, h('table', { 'data-landing-attempts': 'true', style: { width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left' } },
@@ -13343,7 +13372,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         // Header — Bespoke Apollo Flight Control Workbench Bar
         h('div', { className: 'mm-hero-bar flex items-center justify-between mb-3 p-3 gap-2 flex-wrap' },
           h('div', { className: 'flex items-center gap-2.5 min-w-0' },
-            h('button', { type: 'button', onClick: function() {
+            (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', onClick: function() {
                 // Tear down the EVA WebGL loop + looping mission audio before leaving — neither stops itself
                 // on unmount, so exiting mid-EVA used to leak a forever-running render loop + ambient sound.
                 var evaCanvas = document.querySelector('[data-eva-canvas]');
@@ -13352,7 +13381,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 setStemLabTool(null);
               }, className: 'inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg border border-white/15 bg-white/10 hover:bg-slate-700 transition-colors motion-reduce:transition-none shrink-0', 'aria-label': t('stem.moonmission.back_to_stem_lab', 'Back to STEAM Lab') },
               h(ArrowLeft, { size: 18 })
-            ),
+            )) : null),
             h('svg', { width: 44, height: 44, viewBox: '0 0 64 64', className: 'shrink-0', 'aria-hidden': 'true', focusable: 'false' },
               h('rect', { x: 2, y: 2, width: 60, height: 60, rx: 14, fill: isContrast ? '#000000' : '#020617', stroke: isContrast ? '#00ff00' : 'rgba(125,211,252,0.55)', strokeWidth: 1.8 }),
               h('circle', { cx: 19, cy: 36, r: 9, fill: isContrast ? '#000000' : '#0284c7', stroke: isContrast ? '#00ff00' : '#7dd3fc', strokeWidth: 1.5 }),
@@ -13362,7 +13391,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('div', { className: 'min-w-0' },
               h('span', { className: 'mm-hero-badge' }, t('stem.moonmission.hero_badge', 'Aerospace · Apollo Orbital Mechanics')),
-              h('h3', { className: 'text-lg font-black text-slate-100 flex items-center gap-2 mt-0.5' + onHostInk }, t('stem.moonmission.apollo_moon_mission', '\uD83D\uDE80 Apollo Moon Mission')),
+              h('h2', { className: 'text-lg font-black text-slate-100 flex items-center gap-2 mt-0.5' + onHostInk }, t('stem.moonmission.apollo_moon_mission', '\uD83D\uDE80 Apollo Moon Mission')),
               h('p', { className: 'text-[0.6875rem] text-slate-300 -mt-0.5' + onHostInk }, t('stem.moonmission.full_mission_simulation_launch_to_spla', 'Full mission simulation \u2022 Launch to splashdown'))
             )
           ),
@@ -13421,7 +13450,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'mt-2 flex items-start gap-3' },
                 h('div', { className: 'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0' }, activePhase.icon),
                 h('div', { className: 'min-w-0' },
-                  h('h4', { className: 'text-xl sm:text-2xl font-black leading-tight rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300', tabIndex: -1, 'data-moonmission-phase-heading': String(phase) }, activePhase.name),
+                  h('h3', { className: 'text-xl sm:text-2xl font-black leading-tight rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300', tabIndex: -1, 'data-moonmission-phase-heading': String(phase) }, activePhase.name),
                   h('p', { className: 'mt-1 text-[0.75rem] sm:text-sm text-indigo-100/85 leading-relaxed' }, activePhase.desc),
                   // The one line that answers "what am I supposed to do here?".
                   h('p', { className: 'mt-2 text-[0.6875rem] sm:text-xs text-amber-200 font-bold leading-snug', 'data-moonmission-task': 'true' },
@@ -13483,9 +13512,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var craftPt = phaseNum >= 10 ? [52, 42] : (wpCoords[curIdx] || wpCoords[0]);
             return h('div', { className: 'mm-trajectory-ribbon' },
               h('svg', {
-                viewBox: '0 0 560 70', width: '100%', height: 'auto', role: 'img',
+                viewBox: '0 0 560 70', width: '100%', role: 'img',
                 'aria-label': t('stem.moonmission.cislunar_profile_aria', 'Earth-to-Moon 10-phase orbital mission trajectory showing completed and active legs'),
-                style: { display: 'block', maxHeight: 74 }
+                style: { display: 'block', height: 'auto', maxHeight: 74 }
               },
                 h('path', { d: 'M52 36 C160 12 360 12 496 36', fill: 'none', stroke: isContrast ? '#00ff00' : 'rgba(56,189,248,0.55)', strokeWidth: 2, strokeDasharray: '5 4' }),
                 h('path', { d: 'M496 36 C380 58 170 58 52 36', fill: 'none', stroke: isContrast ? '#ffff00' : 'rgba(167,139,250,0.5)', strokeWidth: 2, strokeDasharray: '5 4' }),
@@ -13532,21 +13561,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           role: 'group',
           'aria-label': t('stem.moonmission.quick_profiles_aria', 'Quick mission difficulty profiles')
         },
-          h('span', { className: 'mm-starter-label' }, t('stem.moonmission.quick_profiles_label', 'Flight Profile:')),
-          ['tourist', 'pilot', 'commander'].map(function(diffKey) {
-            var df = DIFFICULTIES[diffKey];
-            if (!df) return null;
-            return h('button', {
-              key: 'mm-diff-' + diffKey,
-              type: 'button',
-              className: 'mm-starter-chip',
-              'aria-pressed': difficulty === diffKey ? 'true' : 'false',
-              onClick: function() {
-                upd('difficulty', diffKey);
-                if (typeof announceToSR === 'function') announceToSR('Mission difficulty set to ' + df.label);
-              }
-            }, df.icon + ' ' + df.label);
-          })
+          h('details', { 'data-mm-quick-profiles': 'true', style: { width: '100%' } },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: '#bae6fd' } },
+              h('span', { className: 'mm-starter-label' }, t('stem.moonmission.quick_profiles_label', 'Flight Profile:'))
+            ),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
+              ['tourist', 'pilot', 'commander'].map(function(diffKey) {
+                var df = DIFFICULTIES[diffKey];
+                if (!df) return null;
+                return h('button', {
+                  key: 'mm-diff-' + diffKey,
+                  type: 'button',
+                  className: 'mm-starter-chip',
+                  'aria-pressed': difficulty === diffKey ? 'true' : 'false',
+                  onClick: function() {
+                    upd('difficulty', diffKey);
+                    if (typeof announceToSR === 'function') announceToSR('Mission difficulty set to ' + df.label);
+                  }
+                }, df.icon + ' ' + df.label);
+              })
+            )
+          )
         ),
 
         // ── Mission Event modal (triggered by advancePhase) ──
@@ -14592,9 +14627,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '4px 12px' } },
                         h('span', { style: { color: color, fontSize: '12px', fontWeight: 700 } }, title + ' (' + unit + ')'),
                         h('strong', { 'data-launch-chart-reading': key, style: { color: '#f8fafc', fontSize: '16px', fontVariantNumeric: 'tabular-nums' } }, reading)),
-                      h('span', { 'data-launch-chart-time': key, style: { display: 'block', marginTop: '3px', color: '#cbd5e1', fontSize: '11px', fontVariantNumeric: 'tabular-nums' } }, timeLabel)),
+                      h('span', { 'data-launch-chart-time': key, style: { display: 'block', marginTop: '3px', color: '#cbd5e1', fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums' } }, timeLabel)),
                     h('div', { style: { display: 'grid', gridTemplateColumns: '32px minmax(0, 1fr)', columnGap: '8px', marginTop: '8px' } },
-                      h('div', { 'data-launch-chart-axis': 'y', 'aria-hidden': true, style: { position: 'relative', height: '160px', color: '#cbd5e1', fontSize: '11px', fontVariantNumeric: 'tabular-nums' } }, [maximum, maximum / 2, 0].map(function(tick, tickIndex) {
+                      h('div', { 'data-launch-chart-axis': 'y', 'aria-hidden': true, style: { position: 'relative', height: '160px', color: '#cbd5e1', fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums' } }, [maximum, maximum / 2, 0].map(function(tick, tickIndex) {
                         return h('span', { key: tickIndex, 'data-launch-chart-tick': true, style: { position: 'absolute', right: 0, top: (12 + tickIndex * 64) + 'px', transform: 'translateY(-50%)' } }, String(tick));
                       })),
                       h('div', { style: { minWidth: 0 } },
@@ -14605,15 +14640,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             h('polyline', { points: points.join(' '), fill: 'none', stroke: color, strokeWidth: 2, vectorEffect: 'non-scaling-stroke', clipPath: 'url(#mm-launch-trace-' + key + ')' }),
                             h('line', { 'data-launch-playhead': true, x1: cursor, x2: cursor, y1: 6, y2: 146, stroke: '#f8fafc', strokeWidth: 1, vectorEffect: 'non-scaling-stroke', opacity: 0.7 })),
                           h('span', { 'data-launch-chart-dot': key, 'aria-hidden': true, style: { position: 'absolute', left: (cursor / 6) + '%', top: chartY(current[key]) + 'px', transform: 'translate(-50%, -50%)', width: '8px', height: '8px', boxSizing: 'border-box', border: '1px solid #f8fafc', background: color, borderRadius: '50%', pointerEvents: 'none' } })),
-                        h('div', { 'data-launch-chart-axis': 'x', 'aria-hidden': true, style: { display: 'flex', justifyContent: 'space-between', gap: '4px', padding: '0 3.333333%', color: '#cbd5e1', fontSize: '11px', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } },
+                        h('div', { 'data-launch-chart-axis': 'x', 'aria-hidden': true, style: { display: 'flex', justifyContent: 'space-between', gap: '4px', padding: '0 3.333333%', color: '#cbd5e1', fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } },
                           h('span', null, '0 s'), h('span', null, 'Flight time'), h('span', null, uiLaunch.summary.duration.toFixed(0) + ' s')))));
                 }
                 var launchMetrics = [['time', 'Flight time'], ['altitude', 'Altitude'], ['speed', 'Inertial speed'], ['airSpeed', 'Speed through air'], ['vertical', 'Vertical speed'], ['horizontal', 'Sideways speed'], ['mass', 'Vehicle mass'], ['propellant', 'Propellant aboard'], ['thrust', 'Engine thrust'], ['pressure', 'Dynamic pressure'], ['load', 'Crew load'], ['downrange', 'Downrange']];
                 return h('div', { 'data-launch-instruments': true, style: { background: '#0f172a', color: '#e2e8f0', border: '1px solid #334155', borderRadius: '12px', padding: '14px', marginBottom: '14px' } },
-                  h('h4', { style: { margin: '0 0 10px', color: '#f8fafc', fontSize: '15px', fontWeight: 700 } }, 'Launch flight recorder'),
+                  h('h3', { style: { margin: '0 0 10px', color: '#f8fafc', fontSize: '15px', fontWeight: 700 } }, 'Launch flight recorder'),
                   d.launchMigrationNote && h('p', { role: 'status', style: { fontSize: '12px', color: '#fde68a', marginBottom: '10px' } }, d.launchMigrationNote),
                   h('dl', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(116px, 1fr))', gap: '10px', margin: '0 0 12px' } }, launchMetrics.map(function(metric) {
-                    return h('div', { key: metric[0] }, h('dt', { style: { fontSize: '11px', color: '#cbd5e1' } }, metric[1]), h('dd', { 'data-launch-value': metric[0], style: { margin: 0, minHeight: '22px', color: '#f8fafc', fontSize: '15px', fontWeight: 700, fontVariantNumeric: 'tabular-nums' } }, '\u2014'));
+                    return h('div', { key: metric[0] }, h('dt', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, metric[1]), h('dd', { 'data-launch-value': metric[0], style: { margin: 0, minHeight: '22px', color: '#f8fafc', fontSize: '15px', fontWeight: 700, fontVariantNumeric: 'tabular-nums' } }, '\u2014'));
                   })),
                   h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' } },
                     h('button', { type: 'button', 'data-launch-pause': true, style: flightButton, onClick: function(ev) { launchControl(ev, 'pause', !uiLaunchPaused); } }, uiLaunchPaused ? 'Play launch' : 'Pause launch'),
@@ -14626,7 +14661,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       var eventTime = milestone[0] === 'liftoff' ? 0 : uiLaunch.events[milestone[0]] ? uiLaunch.events[milestone[0]].time : uiLaunch.summary.duration;
                       return h('button', { key: milestone[0], type: 'button', 'data-launch-milestone': milestone[0], style: flightButton, onClick: function(ev) { launchControl(ev, 'seek', eventTime); } }, milestone[1]);
                     })),
-                  h('p', { style: { fontSize: '11px', color: '#cbd5e1', marginBottom: '10px' } }, 'The final five seconds of countdown run in real time. Flight uses the selected speed. Scrub or choose a milestone to inspect the computed flight; Show launch result also works while paused.'),
+                  h('p', { style: { fontSize: '0.75rem', color: '#cbd5e1', marginBottom: '10px' } }, 'The final five seconds of countdown run in real time. Flight uses the selected speed. Scrub or choose a milestone to inspect the computed flight; Show launch result also works while paused.'),
                   h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '12px' } }, launchChart('altitude', 'Altitude', 1000, 'km', '#7dd3fc'), launchChart('speed', 'Inertial speed', 1000, 'km/s', '#fde68a')),
                   d.launchRun && d.launchRun.recorded && d.launchResult && h('div', { 'data-launch-outcome': d.launchResult.outcome, role: 'status', style: { fontSize: '13px', color: d.launchResult.outcome === 'orbit' ? '#86efac' : '#fde68a', marginTop: '12px' } },
                     d.launchResult.outcome === 'orbit' ? 'Parking orbit: ' + (d.launchResult.perigee / 1000).toFixed(1) + ' km lowest altitude (perigee), ' + (d.launchResult.apogee / 1000).toFixed(1) + ' km highest altitude (apogee). ' + (d.launchResult.propellantRemaining / 1000).toFixed(1) + ' t of propellant remains for the next burn.' : 'Engine cutoff: this trajectory does not form a bound parking orbit above 100 km.'),
@@ -14972,7 +15007,7 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
           }
           return h('div', { 'data-transit-workspace': true, className: 'space-y-3' },
             h('section', { style: cardStyle },
-              h('p', { style: { color: '#7dd3fc', fontSize: '11px', letterSpacing: '0.12em', margin: 0 } }, 'COLUMBIA + EAGLE / OUTBOUND NAVIGATION'),
+              h('p', { style: { color: '#7dd3fc', fontSize: '0.75rem', letterSpacing: '0.12em', margin: 0 } }, 'COLUMBIA + EAGLE / OUTBOUND NAVIGATION'),
               h('h3', { style: { color: '#f8fafc', fontSize: '19px', fontWeight: 700, margin: '5px 0' } }, 'Meet a moving Moon'),
               h('p', { style: { fontSize: '13px', color: '#cbd5e1', lineHeight: 1.6 } }, 'Compare a nominal departure with a small navigation error, then use the Service Module engine to change the arrival. Earth and Moon gravity act throughout the flight. The Moon keeps moving.'),
               h('div', { role: 'group', 'aria-label': t("stem.moonmission.a11y_outbound_navigation_presets", 'Outbound navigation presets'), style: { display: 'flex', flexWrap: 'wrap', gap: '8px', margin: '12px 0' } },
@@ -15035,7 +15070,7 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
               h('p', { 'data-transit-status': true, style: { color: '#a5f3fc', fontSize: '13px', fontWeight: 700, margin: '10px 0 4px' } }, 'Unpowered coast'),
               h('p', { 'data-moonmission-true-scale-note': true, style: { fontSize: '12px', color: '#cbd5e1', lineHeight: 1.6 } }, 'Positions and paths share one distance scale. Body icons are enlarged unless true size is selected; the spacecraft is always enlarged. Distances below are measured from each body\u2019s center.'),
               h('dl', { 'data-transit-readouts': true, style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(120px,1fr))', gap: '10px', margin: '12px 0' } }, [['time', 'Time since injection'], ['earthDistance', 'Distance from Earth'], ['moonDistance', 'Distance from Moon'], ['earthSpeed', 'Earth-relative speed'], ['moonSpeed', 'Moon-relative speed'], ['mass', 'Docked stack mass'], ['propellant', 'SPS propellant'], ['thrust', 'SPS thrust'], ['sun', 'Visible solar disc']].map(function(item) {
-                return h('div', { key: item[0] }, h('dt', { style: { fontSize: '11px', color: '#cbd5e1' } }, item[1]), h('dd', { 'data-transit-value': item[0], 'data-transit-time': item[0] === 'time' ? true : undefined, style: { margin: 0, minHeight: '22px', color: '#f8fafc', fontWeight: 700, fontSize: '15px', fontVariantNumeric: 'tabular-nums' } }, '\u2014'));
+                return h('div', { key: item[0] }, h('dt', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, item[1]), h('dd', { 'data-transit-value': item[0], 'data-transit-time': item[0] === 'time' ? true : undefined, style: { margin: 0, minHeight: '22px', color: '#f8fafc', fontWeight: 700, fontSize: '15px', fontVariantNumeric: 'tabular-nums' } }, '\u2014'));
               })),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' } },
                 h('button', { type: 'button', 'data-transit-play-pause': true, style: buttonStyle, onClick: function(ev) { transitControl(ev, 'pause', !pausedUI); } }, pausedUI ? 'Play trajectory' : 'Pause trajectory'),
@@ -15082,7 +15117,7 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
           }
           return h('div', { 'data-loi-workspace': true, className: 'space-y-3' },
             h('section', { style: cardStyle },
-              h('p', { style: { color: '#7dd3fc', fontSize: '11px', letterSpacing: '0.12em', margin: 0 } }, 'COLUMBIA + EAGLE / LUNAR ARRIVAL'),
+              h('p', { style: { color: '#7dd3fc', fontSize: '0.75rem', letterSpacing: '0.12em', margin: 0 } }, 'COLUMBIA + EAGLE / LUNAR ARRIVAL'),
               h('h3', { style: { color: '#f8fafc', fontSize: '19px', fontWeight: 700, margin: '5px 0' } }, 'Lunar orbit insertion'),
               h('p', { style: { fontSize: '13px', color: '#cbd5e1', lineHeight: 1.6 } }, 'Fire the Service Propulsion System against the direction of travel to reduce orbital energy. Burn timing and duration determine the resulting path. Changing the plan clears its recorded result.'),
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: '12px', margin: '14px 0' } },
@@ -15138,7 +15173,7 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
               } }),
               h('p', { id: 'mm-loi-light-note', 'data-loi-light-note': true, style: { fontSize: '12px', color: '#cbd5e1', lineHeight: 1.6 } }, 'Sun ↗ 45° in the orbit plane: a fixed teaching preset. Moon shading follows spherical surface normals. Spacecraft sunlight measures the visible solar disc, including partial and total eclipse; Earth radio contact is calculated separately. The cratered texture is generic, not a map; surface tone, brightness and star exposure are illustrative; the enlarged spacecraft is a diagram. Approximate hull facets follow the Sun; eclipse exposure is raised to keep the craft visible. Exhaust brightness stays illustrative.'),
               h('dl', { 'data-loi-instruments': true, style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(120px,1fr))', gap: '10px', margin: '12px 0' } }, [['time', 'Encounter time'], ['altitude', 'Altitude'], ['speed', 'Moon-relative speed'], ['radial', 'Radial speed'], ['tangential', 'Tangential speed'], ['mass', 'Docked stack mass'], ['propellant', 'SPS propellant'], ['thrust', 'SPS thrust'], ['energy', 'Specific orbital energy'], ['perilune', 'Low point if cutoff now'], ['apolune', 'High point if cutoff now'], ['radio', 'Radio link'], ['sun', 'Spacecraft illumination'], ['sunFraction', 'Visible solar disc']].map(function(item) {
-                return h('div', { key: item[0] }, h('dt', { style: { fontSize: '11px', color: '#cbd5e1' } }, item[1]), h('dd', { 'data-loi-value': item[0], style: { margin: 0, minHeight: '22px', color: '#f8fafc', fontWeight: 700, fontSize: '15px', fontVariantNumeric: 'tabular-nums' } }, '\u2014'));
+                return h('div', { key: item[0] }, h('dt', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, item[1]), h('dd', { 'data-loi-value': item[0], style: { margin: 0, minHeight: '22px', color: '#f8fafc', fontWeight: 700, fontSize: '15px', fontVariantNumeric: 'tabular-nums' } }, '\u2014'));
               })),
               h('p', { style: { fontSize: '12px', color: '#cbd5e1', lineHeight: 1.6 } }, 'The low and high points describe the path if thrust stopped now. They change throughout the burn; the recorded result describes the completed plan.'),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' } },
@@ -16033,7 +16068,7 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
                   ['downrange', 'Downrange from descent start']
                 ].map(function(item) {
                   return h('div', { key: item[0], style: { padding: '8px 10px', background: '#111f33', border: '1px solid #293b53', borderRadius: '8px' } },
-                    h('dt', { style: { fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' } }, item[1]),
+                    h('dt', { style: { fontSize: '0.75rem', color: '#cbd5e1', marginBottom: '4px' } }, item[1]),
                     h('dd', { 'data-flight-value': item[0], style: { margin: 0, fontSize: '15px', fontWeight: '700', fontVariantNumeric: 'tabular-nums', color: '#f8fafc' } }, '\u2014'));
                 })
               ),
@@ -19416,11 +19451,11 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
           function dockControl(ev, action, value) { var host = ev.currentTarget.closest('[data-ascent-workspace]'), cv = host && host.querySelector('[data-docking-canvas]'); if (cv && cv._dockingAction) cv._dockingAction(action, value); }
           function metrics(items, attr) { return h('dl', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(118px,1fr))', gap: '10px', margin: '12px 0' } }, items.map(function(item) {
             var props = { style: { margin: 0, color: '#f8fafc', fontSize: '15px', fontWeight: 700, fontVariantNumeric: 'tabular-nums', minHeight: '22px' } }; props[attr] = item[0];
-            return h('div', { key: item[0] }, h('dt', { style: { color: '#cbd5e1', fontSize: '11px' } }, item[1]), h('dd', props, '\u2014'));
+            return h('div', { key: item[0] }, h('dt', { style: { color: '#cbd5e1', fontSize: '0.75rem' } }, item[1]), h('dd', props, '\u2014'));
           })); }
           return h('div', { 'data-ascent-workspace': true, className: 'space-y-3' },
             h('section', { style: cardStyle },
-              h('p', { style: { color: '#7dd3fc', fontSize: '11px', letterSpacing: '0.12em', margin: 0 } }, 'EAGLE / LUNAR ASCENT'),
+              h('p', { style: { color: '#7dd3fc', fontSize: '0.75rem', letterSpacing: '0.12em', margin: 0 } }, 'EAGLE / LUNAR ASCENT'),
               h('h3', { style: { color: '#f8fafc', fontSize: '19px', fontWeight: 700, margin: '5px 0' } }, 'From the surface to orbit'),
               h('p', { style: { fontSize: '12px', color: '#cbd5e1' } }, 'Fixed thrust \u00b7 pressure-fed ascent engine \u00b7 no backup engine'),
               h('label', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', fontSize: '13px', color: '#e2e8f0', margin: '12px 0' } }, 'Ascent view', h('select', { 'data-ascent-view-control': true, 'aria-label': t("stem.moonmission.a11y_ascent_view", 'Ascent view'), value: mmAscentView(d.ascentView), style: buttonStyle, onChange: function(ev) { ascentControl(ev, 'view', ev.target.value); } }, h('option', { value: 'auto' }, 'Automatic view'), h('option', { value: 'surface' }, 'Surface track'), h('option', { value: 'physical' }, 'Physical orbit + altitude'))),
@@ -19509,7 +19544,7 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
                 h('p', null, 'The 3,500 lbf engine uses a rounded 311 s specific impulse. The camera and spacecraft are enlarged for visibility. Review insertion inspects the integrated result and awards no points. The APS could shut down and restart; the lack of a backup engine made reliability essential.'),
                 h('a', { href: 'https://ntrs.nasa.gov/citations/19730010173', target: '_blank', rel: 'noopener noreferrer', style: { color: '#7dd3fc' } }, 'NASA ascent propulsion experience report'))),
             h('section', { style: cardStyle },
-              h('p', { style: { color: '#7dd3fc', fontSize: '11px', letterSpacing: '0.12em', margin: 0 } }, 'COLUMBIA / FINAL APPROACH'),
+              h('p', { style: { color: '#7dd3fc', fontSize: '0.75rem', letterSpacing: '0.12em', margin: 0 } }, 'COLUMBIA / FINAL APPROACH'),
               h('h3', { style: { color: '#f8fafc', fontSize: '19px', margin: '5px 0' } }, 'Dock with care'),
               h('p', { style: { fontSize: '12px', color: '#cbd5e1' } }, mmDistinctSamples(d.lunarSamples).length + ' collected samples aboard Eagle. Crew and samples transfer to Columbia after a safe dock.'),
               h('p', { style: { fontSize: '13px', color: '#cbd5e1', lineHeight: 1.6 } }, 'This separate exercise begins 120 m from Columbia in a circular 110 km reference orbit. The intervening orbital rendezvous burns are not simulated. Attitude is held aligned; you control translation with reaction-control thrusters.'),
@@ -19621,7 +19656,7 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
             h('button', {type:'button','data-departure-toggle':true,'aria-expanded':d.departureOpen,style:returnButtonStyle,onClick:function(){if(!d.departureOpen){if(returnCanvas&&returnCanvas._returnAction)returnCanvas._returnAction('pause',true);else upd('returnPaused',true);}upd('departureOpen',!d.departureOpen);upd('departurePaused',true);}},d.departureOpen?'Close lunar departure lab':'Explore the lunar departure burn'),
             d.departureOpen && mmRenderDepartureCard(h, d, upd, announceToSR, t),
             h('section', { style: { background: '#0f172a', color: '#e2e8f0', padding: '14px', borderRadius: '12px', border: '1px solid #334155' } },
-              h('p', { style: { color: '#7dd3fc', fontSize: '11px', letterSpacing: '0.1em', margin: 0 } }, 'COLUMBIA / EARTH APPROACH'),
+              h('p', { style: { color: '#7dd3fc', fontSize: '0.75rem', letterSpacing: '0.1em', margin: 0 } }, 'COLUMBIA / EARTH APPROACH'),
               h('h3', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 700, margin: '5px 0' } }, 'Trans-Earth coast'),
               h('p', { style: { fontSize: '13px', color: '#cbd5e1', lineHeight: 1.6 } }, 'Follow the curved return toward Earth. Gravity increases speed while angular momentum carries the capsule sideways. The selected entry angle defines this educational return preset.'),
               h('label', { style: { fontSize: '12px', display: 'block', margin: '10px 0' } }, 'Trajectory view ',
@@ -19706,7 +19741,7 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
               h('p', { 'data-return-status': true, style: { color: '#a5f3fc', fontSize: '13px', fontWeight: 700, margin: '10px 0' } }, 'Unpowered return coast'),
               h('dl', { 'data-return-readouts': true, style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(120px,1fr))', gap: '10px', margin: '12px 0' } },
                 [['time', 'Coast time'], ['altitude', 'Earth altitude'], ['speed', 'Earth-relative speed'], ['closing', 'Radial closing speed'], ['tangential', 'Tangential speed'], ['angle', 'Flight path angle'], ['remaining', 'Time to interface'], ['stage', 'Spacecraft'], ['sun', 'Visible solar disc']].map(function(item) {
-                  return h('div', { key: item[0] }, h('dt', { style: { fontSize: '11px', color: '#cbd5e1' } }, item[1]), h('dd', { 'data-return-value': item[0], style: { margin: 0, minHeight: '22px', color: '#f8fafc', fontWeight: 700, fontSize: '14px', fontVariantNumeric: 'tabular-nums' } }, '—'));
+                  return h('div', { key: item[0] }, h('dt', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, item[1]), h('dd', { 'data-return-value': item[0], style: { margin: 0, minHeight: '22px', color: '#f8fafc', fontWeight: 700, fontSize: '14px', fontVariantNumeric: 'tabular-nums' } }, '—'));
                 })),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' } },
                 h('button', { type: 'button', 'data-return-play-pause': true, style: returnButtonStyle, onClick: function(ev) { returnControl(ev, 'pause', !returnPausedUI); } }, returnPausedUI ? 'Play return' : 'Pause return'),
@@ -20449,13 +20484,13 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
             var completedEntry = !!(uiRun.recorded && mmEntryReceiptMatches(d.entryOutcome, uiRun));
             return h('div', { 'data-entry-instruments': true, style: { padding: '14px', border: '1px solid #334155', borderRadius: '12px', background: '#0f172a', color: '#e2e8f0' } },
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' } },
-                h('h4', { style: { margin: 0, fontSize: '15px', fontWeight: 700 } }, 'Entry flight recorder'),
+                h('h3', { style: { margin: 0, fontSize: '15px', fontWeight: 700 } }, 'Entry flight recorder'),
                 h('span', { 'data-entry-value': 'stage', style: { fontFamily: 'monospace', textTransform: 'uppercase', fontSize: '12px', color: '#bae6fd' } }, uiSample.stage)),
               d.entryMigrationNote && h('p', { role: 'status', style: { fontSize: '12px', color: '#fde68a', marginBottom: '10px' } }, d.entryMigrationNote),
               mmEntryTrajectoryView(h, uiProfile, uiSample, t),
               h('p', { 'data-entry-run-plan': true, style: { fontSize: '12px', color: '#bae6fd', margin: '10px 0' } }, uiProfile.version === 2 ? 'Flown plan: ' + mmEntryPlanLabel(uiProfile.plan) : 'Earlier physical model: original guided lift and load calculation.'),
               h('dl', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(116px, 1fr))', gap: '10px', margin: '0 0 14px' } }, metricRows.map(function(item) {
-                return h('div', { key: item[0] }, h('dt', { style: { fontSize: '11px', color: '#cbd5e1' } }, item[1]), h('dd', { 'data-entry-value': item[0], style: { margin: 0, fontSize: '15px', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: '#f8fafc' } }, item[2]));
+                return h('div', { key: item[0] }, h('dt', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, item[1]), h('dd', { 'data-entry-value': item[0], style: { margin: 0, fontSize: '15px', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: '#f8fafc' } }, item[2]));
               })),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' } },
                 h('button', { type: 'button', 'data-entry-pause': true, style: entryButtonStyle, onClick: function(ev) { entryAction(ev, 'pause', !uiPaused); } }, uiPaused ? 'Play entry' : 'Pause entry'),
@@ -21013,7 +21048,71 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
               );
             })
           )
-        )
+        ),
+        h(MoonMissionSheetExportBar, {
+          React: React,
+          isDark: !!ctx.isDark && !isContrast,
+          isContrast: isContrast,
+          onExport: function() {
+            var esc = function(s) {
+              return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            };
+            var phaseName = (activePhase && activePhase.name) ? String(activePhase.name) : ('Phase ' + String(phase + 1));
+            var phaseLabel = phase >= 10 ? 'Mission Complete (10 / 10)' : ('Phase ' + String(phase + 1) + ' of 10 \u2014 ' + phaseName);
+            var diffLabel = (typeof d.difficulty === 'string' && d.difficulty) ? d.difficulty : 'explorer';
+            var sampleTypes = mmSampleTypeCount(d.lunarSamples);
+            var quizRight = (typeof d.quizCorrect === 'number' && isFinite(d.quizCorrect)) ? d.quizCorrect : 0;
+            var landingStr = d.landingResult
+              ? ('vV ' + Number(d.landingResult.vVel).toFixed(2) + ' m/s \u00B7 vH ' + Number(d.landingResult.hVel).toFixed(2) + ' m/s')
+              : 'Powered descent not yet logged';
+            var entryAngleStr = Number(_mmEntryAngle).toFixed(1) + '\u00B0';
+            var metaRows = [
+              ['Active Mission Phase', phaseLabel],
+              ['Difficulty Mode', diffLabel],
+              ['Lunar Samples Collected', String(sampleTypes) + ' / 8 sample types'],
+              ['Entry Corridor Angle', entryAngleStr],
+              ['Lunar Module Touchdown Telemetry', landingStr],
+              ['Quiz & Mission Telemetry', String(quizRight) + ' quiz correct \u00B7 ' + String(earnedBadgeCount) + ' badges \u00B7 ' + String(missionLog.length) + ' log entries']
+            ].map(function(r) {
+              return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+            }).join('');
+            var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+              '<meta name="referrer" content="no-referrer"><title>Apollo Moon Mission Lab Sheet</title>' +
+              '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#312e81;margin:0 0 6px;}h2{color:#4338ca;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+              '<h1>AlloFlow Apollo Moon Mission Lab Sheet</h1>' +
+              '<p>Zero-PII printable offline aerospace &amp; orbital mechanics log \u00B7 Rocket equation (\u0394v), lunar gravity, powered descent, and atmospheric re-entry.</p>' +
+              '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+              '<table><tbody>' + metaRows + '</tbody></table>' +
+              '<h2>Orbital Mechanics &amp; Mission Physics</h2><table><thead><tr><th>Concept</th><th>Equation / Flight Constraint</th></tr></thead><tbody>' +
+              '<tr><td><strong>Tsiolkovsky Rocket Equation</strong></td><td>\u0394v = I_sp \u00B7 g_0 \u00B7 ln(m_0 / m_f) \u2014 staging drops empty tank mass to reach lunar transfer velocity (~12.5 km/s total).</td></tr>' +
+              '<tr><td><strong>Lunar Gravity &amp; Descent</strong></td><td>g_Moon \u2248 1.62 m/s\u00B2 (~1/6 Earth); kill horizontal drift and keep vertical touchdown speed gentle while watching propellant margin.</td></tr>' +
+              '<tr><td><strong>Re-Entry Corridor</strong></td><td>Too shallow skips back into space; too steep spikes g-load and heat-shield temperature.</td></tr>' +
+              '</tbody></table>' +
+              '<div class="box"><strong>Student Mission Engineering Reflection</strong>' +
+              '<p>1. Explain how propellant mass ratio and specific impulse (I_sp) affected your \u0394v budget during the mission:<br>________________________________________________________________________</p>' +
+              '<p>2. Describe one critical mission decision (fuel margin, EVA, or re-entry angle) and the physics behind your choice:<br>________________________________________________________________________</p></div>' +
+              '</main></body></html>';
+            try {
+              var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'alloflow-moonmission-lab-sheet.html';
+              a.rel = 'noopener noreferrer';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+              var srMsg = t('stem.moonmission.sr_sheet_exported', 'Exported printable zero-PII Apollo Moon Mission Lab Sheet (.html).');
+              if (typeof announceToSR === 'function') announceToSR(srMsg);
+              if (typeof addToast === 'function') addToast(t('stem.moonmission.toast_sheet_exported', 'Moon Mission Lab Sheet (.html) downloaded'), 'success');
+            } catch (_) {}
+          },
+          ariaLabel: t('stem.moonmission.export_lab_sheet_aria', 'Export printable zero-PII Apollo Moon Mission Lab Sheet HTML'),
+          label: '\uD83D\uDDA8\uFE0F ' + t('stem.moonmission.export_lab_sheet', 'Lab Sheet (.html)')
+        })
       );
     }
   });

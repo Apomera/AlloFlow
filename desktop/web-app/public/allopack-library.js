@@ -31,9 +31,128 @@
     }
     return false;
   }
+  function ensureSrStatus() {
+    var node = document.getElementById('pack-sr-status');
+    if (!node && document.body) {
+      node = document.createElement('div');
+      node.id = 'pack-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(node);
+    }
+    return node;
+  }
+  function announce(msg) {
+    var node = ensureSrStatus();
+    if (node) node.textContent = String(msg == null ? '' : msg);
+  }
+  function prefersReducedMotion() {
+    try {
+      return !!(window && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try { node.scrollIntoView({ behavior: behavior, block: block }); }
+    catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+  }
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+  function wireRovingButtons(container, selector) {
+    if (!container || container.getAttribute('data-roving-wired') === '1') return;
+    container.setAttribute('data-roving-wired', '1');
+    container.addEventListener('keydown', function (ev) {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      var k = ev.key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+      var items = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) { return !n.hidden && !n.disabled; });
+      if (items.length < 2) return;
+      var idx = items.indexOf(document.activeElement);
+      if (idx < 0) return;
+      ev.preventDefault();
+      var next = idx;
+      if (k === 'ArrowRight') next = (idx + 1) % items.length;
+      else if (k === 'ArrowLeft') next = (idx - 1 + items.length) % items.length;
+      else if (k === 'Home') next = 0;
+      else if (k === 'End') next = items.length - 1;
+      if (items[next] && typeof items[next].focus === 'function') items[next].focus();
+    });
+  }
+  function isCvdActive() {
+    return !!(document.documentElement && document.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+  function applyCvdPalette(on) {
+    var active = !!on;
+    if (document.documentElement) {
+      if (active) document.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else document.documentElement.removeAttribute('data-cvd-palette');
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cvd-toggle="1"]'), function (btn) {
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+    });
+  }
+  function toggleCvdPalette() {
+    var next = !isCvdActive();
+    applyCvdPalette(next);
+    announce(next ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+  function mountCvdToggle() {
+    var existing = document.getElementById('pack-cvd-toggle');
+    if (existing) {
+      applyCvdPalette(isCvdActive());
+      return existing;
+    }
+    var active = isCvdActive();
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'pack-cvd-toggle';
+    btn.className = 'pack-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+    btn.addEventListener('click', toggleCvdPalette);
+    form.appendChild(btn);
+    return btn;
+  }
+  function subjectCue(raw) {
+    var s = normalize(raw).trim();
+    if (!s) return 'general';
+    if (s.indexOf('math') !== -1) return 'math';
+    if (s.indexOf('science') !== -1) return 'science';
+    if (s.indexOf('english') !== -1 || s.indexOf('ela') !== -1) return 'ela';
+    if (s.indexOf('social') !== -1) return 'social-studies';
+    if (s.indexOf('sel') !== -1 || s.indexOf('character') !== -1) return 'sel';
+    return s.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'general';
+  }
+  function applyCardCues() {
+    topics.forEach(function (topic) {
+      var cue = subjectCue(topic.dataset.packSubject);
+      topic.setAttribute('data-cvd-cue', cue);
+      var meta = topic.querySelector('.pack-topic-meta');
+      if (meta) meta.setAttribute('data-cvd-cue', cue);
+      topic.querySelectorAll('.pack-version').forEach(function (ver) {
+        ver.setAttribute('data-cvd-cue', cue);
+      });
+      topic.querySelectorAll('.pack-actions').forEach(function (act) {
+        wireRovingButtons(act, 'a, button');
+      });
+    });
+  }
   function setStatus(text) {
     var el = document.getElementById('pack-copy-status');
     if (el) el.textContent = text;
+    announce(text);
   }
   function isSafeCopyUrl(raw) {
     var s = String(raw || '').trim();
@@ -103,13 +222,94 @@
     if (results) {
       var countLabel = results.dataset.packCountLabel || 'pack versions';
       if (versions === 1) countLabel = countLabel === 'packs' ? 'pack' : 'pack version';
-      results.textContent = count + ' of ' + topics.length + ' topics · ' + versions + ' ' + countLabel;
+      var anyFilter = terms.length || subjectVal || gradeVal;
+      results.textContent = (anyFilter ? count + ' of ' : '') + topics.length + ' topics · ' + versions + ' ' + countLabel;
+      if (!skipUrlSync) announce(results.textContent);
     }
     var emptyEl = document.getElementById('pack-empty');
     if (emptyEl) emptyEl.hidden = count !== 0;
+    // Unfiltered, show the first packs and the rest on request; any filter shows every match.
+    // data-pack-more (not hidden) so filtering keeps its own meaning.
+    var unfiltered = !terms.length && !subjectVal && !gradeVal;
+    if (!unfiltered) moreLimit = MORE_STEP;
+    topics.forEach(function (topic, i) {
+      if (unfiltered && i >= moreLimit) topic.setAttribute('data-pack-more', '');
+      else topic.removeAttribute('data-pack-more');
+    });
+    if (moreButton) {
+      var left = unfiltered ? Math.max(0, topics.length - moreLimit) : 0;
+      moreButton.hidden = left === 0;
+      moreButton.textContent = 'Show ' + Math.min(MORE_STEP, left) + ' more (' + left + ' not shown yet)';
+    }
     if (!skipUrlSync) syncQueryParams(searchVal.trim(), subjectVal, gradeVal);
   }
+  var MORE_STEP = 12, moreLimit = MORE_STEP, moreButton = null;
+  var grid = document.getElementById('pack-grid');
+  if (grid && topics.length > MORE_STEP) {
+    moreButton = document.createElement('button');
+    moreButton.type = 'button';
+    moreButton.className = 'pack-show-more';
+    grid.insertAdjacentElement('afterend', moreButton);
+    moreButton.addEventListener('click', function () {
+      var first = moreLimit;
+      moreLimit += MORE_STEP;
+      filter(true);
+      // Continue from the first newly shown pack.
+      var heading = topics[first] && topics[first].querySelector('h3');
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus();
+        scrollIntoViewRespectingMotion(heading, { block: 'nearest' });
+      }
+      announce('Showing ' + Math.min(moreLimit, topics.length) + ' of ' + topics.length + ' topics.');
+    });
+  }
   form.hidden = false;
+  ensureSrStatus();
+  mountCvdToggle();
+  applyCardCues();
+  wireRovingButtons(form, 'button');
+  if (document.documentElement && document.documentElement.getAttribute('data-pack-keys-wired') !== '1') {
+    document.documentElement.setAttribute('data-pack-keys-wired', '1');
+    document.addEventListener('keydown', function (event) {
+      if (!event || event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!event.shiftKey && !event.repeat && (event.key === 'c' || event.key === 'C') && !isEditableTarget(event.target)) {
+        event.preventDefault();
+        toggleCvdPalette();
+        return;
+      }
+      if (event.key === 'Escape') {
+        var openFallback = document.querySelector('.pack-copy-fallback:not([hidden])');
+        if (openFallback) {
+          event.preventDefault();
+          openFallback.hidden = true;
+          var ver = openFallback.closest('.pack-version');
+          var copyBtn = ver ? ver.querySelector('[data-copy-pack]') : null;
+          if (copyBtn && typeof copyBtn.focus === 'function') copyBtn.focus();
+          announce('Closed copy link field.');
+          return;
+        }
+        var openDetails = document.querySelector('.pack-details[open], .pack-gemini-help[open]');
+        if (openDetails) {
+          event.preventDefault();
+          openDetails.open = false;
+          announce('Closed details panel.');
+          var sum = openDetails.querySelector('summary');
+          if (sum && typeof sum.focus === 'function') sum.focus();
+          return;
+        }
+        if (!isEditableTarget(event.target) && ((search && search.value) || (subject && subject.value) || (grade && grade.value))) {
+          event.preventDefault();
+          if (search) search.value = '';
+          if (subject) subject.value = '';
+          if (grade) grade.value = '';
+          filter(false);
+          setStatus('Filters cleared.');
+        }
+      }
+    });
+  }
+  filter(true);
   if (applyInitialQueryParams()) filter(true);
   form.addEventListener('input', function () { filter(false); });
   form.addEventListener('change', function () { filter(false); });
@@ -157,8 +357,10 @@
         setStatus('Pack link copied.');
       } catch (_) {
         var copiedFallback = false;
+        var prevFocus = document.activeElement;
+        var ta = null;
         try {
-          var ta = document.createElement('textarea');
+          ta = document.createElement('textarea');
           ta.value = copyValue;
           ta.readOnly = true;
           ta.setAttribute('aria-hidden', 'true');
@@ -167,8 +369,18 @@
           ta.focus();
           ta.select();
           copiedFallback = !!(document.execCommand && document.execCommand('copy'));
-          ta.remove();
-        } catch (_e2) { copiedFallback = false; }
+        } catch (_e2) {
+          copiedFallback = false;
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try {
+            if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') {
+              prevFocus.focus({ preventScroll: true });
+            }
+          } catch (_f) {
+            try { prevFocus.focus(); } catch (_f2) {}
+          }
+        }
         if (copiedFallback) {
           if (fallback) fallback.hidden = true;
           setStatus('Pack link copied.');

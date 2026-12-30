@@ -12,7 +12,10 @@
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-make.css">
 <link rel="stylesheet" href="packets-math-practice-print.css">
+<link rel="stylesheet" href="packets-print-cards.css">
 <script src="packets-page.js" defer></script>
+<script src="packets_studio_helpers.js" defer></script>
+<script src="packets_teacher_drafts.js" defer></script>
 <script src="word_sounds_take_home_loader.js" defer></script>
 <script src="packet_math_practice_builder.js" defer></script>
 <script src="packets_verify_core.js" defer></script>
@@ -20,6 +23,7 @@
 <script src="packets_handoff.js" defer></script>
 <script src="packets_zip.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
+<script src="packets_print_di_scripts.js" defer></script>
 <script src="packets-math-practice.js" defer></script>
 </head>
 <body>
@@ -36,25 +40,67 @@
       <nav aria-label="Other Packets tools">
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
           <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-pathway.html">Guided Reading Pathway</a>
           <a href="packets-make.html">Phonics &amp; Sounds</a>
           <a href="packets-sound-check.html">Sound Skills Check</a>
           <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
           <a href="packets-symbol-runner.html">Quick Naming</a>
           <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-comprehension.html">Guided Comprehension</a>
           <a href="packets-read-along.html">Read-Along</a>
+          <a href="packets-chain-teach.html">Teach Word Chaining</a>
+          <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+          <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+          <a href="packets-reading-plan.html">Reading plans</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
           <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
           <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+          <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+          <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+          <a href="packets-sentence-teach.html">Teach Sentence Building</a>
           <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+          <a href="packets-typing.html">Accessible Typing Practice</a>
           <a href="packets-present-export.html">Present &amp; print</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
           <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-pathway.html">Guided Math Pathway</a>
           <a href="packets-math-practice.html" aria-current="page">Math Fact Practice</a>
+          <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+          <a href="packets-math-routines.html">Visual Math Lessons</a>
+          <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+          <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+          <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+          <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+          <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+          <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+          <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+          <a href="packets-coord-teach.html">Coordinate Plane &amp; Linear Studio</a>
+          <a href="packets-ratio-teach.html">Ratios &amp; Double Number Line Studio</a>
+          <a href="packets-geom-teach.html">Geometry, Angles &amp; Volume Studio</a>
+          <a href="packets-data-teach.html">Data, Statistics &amp; Probability Studio</a>
           <a href="packets-check.html">Math Check</a>
           <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-          <a href="packets-stem-lab.html">STEM quick checks</a>
+          <a href="packets-math-studio.html">Math Intervention Studio</a>
+          <a href="packets-math-placement.html">6–12 Math Placement</a>
+          <a href="packets-math-secondary.html">Secondary Math Studio (6–12)</a>
+          <a href="packets-stem-suite.html">10-Lab NGSS STEM Suite Hub</a>
+          <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
+          <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
+          <a href="packets-stats.html">Statistics &amp; Data Lab</a>
+          <a href="packets-calculus.html">Calculus &amp; Riemann Sums Lab</a>
+          <a href="packets-optics.html">Optics &amp; Wave Physics Lab</a>
+          <a href="packets-magnetism.html">Magnetism &amp; Electromagnetism Lab</a>
+          <a href="packets-physics.html">Physics Mechanics &amp; Projectile Lab</a>
+          <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
+          <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
+          <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
+          <a href="packets-stem-lab.html">STEM Quick Checks</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
           <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
@@ -64,16 +110,35 @@
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
           <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+          <a href="packets-class.html">Make for my class</a>
+          <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+          <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+          <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+          <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
           <a href="packets-packs.html">Starter Pack Library</a>
           <a href="packets-playlist.html">Unit Playlists</a>
+          <a href="packets-open.html">Open a practice file</a>
           <a href="packets-compile.html">Bring In from AlloFlow</a>
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
           <span class="top-menu-label" id="top-menu-g6">Results</span>
           <a href="packets-results.html">Add up results</a>
+          <a href="packets-my-progress.html">My Reading &amp; Math Progress (Students)</a>
+          <a href="packets-district-console.html">District Progress Console</a>
+          <a href="packets-district-setup.html">District Setup</a>
+          <a href="packets-rti.html">RTI studies and local norms</a>
           <a href="packets-qr.html">Collect results by QR code</a>
         </div>
-      </nav>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+          <span class="top-menu-label" id="top-menu-g7">Zero-AI District &amp; Pilot Suite</span>
+          <a href="packets-typing.html">Accessible Typing Practice (K–12)</a>
+          <a href="packets-stem-suite.html">10-Lab NGSS STEM Hub (Grades 6–12)</a>
+          <a href="packets-projector.html">Classroom Projector Launch Wall</a>
+          <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+          <a href="packets-pilot-kit.html">6-Week District Pilot-in-a-Box</a>
+          <a href="packets-vpat.html">WCAG 2.1 AA VPAT &amp; IT Brief</a>
+        </div>
+            </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
@@ -88,7 +153,7 @@
       <li>Nothing is generated when you make a file or when a student uses it. The sets of facts are fixed lists, and every answer is worked out by plain arithmetic.</li>
       <li>The file is put together in this browser tab. Your choices and the facts you type are not sent anywhere. The page's scripts ask the network for nothing, and the rule below tells the browser to refuse them if they tried.</li>
       <li>There are no cookies and nothing to sign in to.</li>
-      <li>This page loads <span id="file-count">fourteen</span> files, all from this site: the page itself, three stylesheets, nine scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page's source. It loads no fonts, no trackers and nothing from another site. Try it opens this site's preview page in a new tab.</li>
+      <li>This page loads <span id="file-count">sixteen</span> files, all from this site: the page itself, three stylesheets, eleven scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page's source. It loads no fonts, no trackers and nothing from another site. Try it opens this site's preview page in a new tab.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
       <li>On this device the page keeps your last choices. It never keeps a student's code name. The button that removes your choices is under About this page, at the bottom.</li>
       <li>Open a file I made reads a practice file you saved before, on this device only. Nothing in it is run.</li>
@@ -190,6 +255,10 @@
           <p class="example-row" id="own-example-row">
             <button type="button" class="btn btn-text btn-small" id="own-example">Try an example set</button>
           </p>
+          <div class="block" id="allow-extended-block">
+            <label class="radio"><input type="checkbox" id="f-allow-extended" aria-describedby="allow-extended-hint"> <span>Allow multi-digit, signed, decimal, fraction, or 1-step equation items</span></label>
+            <span class="hint" id="allow-extended-hint">Optional for upper elementary and secondary practice: accepts negatives (-6 + 9), decimals (1.5 + 2.25), fractions (1/2 + 1/4), 1-step equations (3x = 24), or expression | answer pairs.</span>
+          </div>
         </div>
         <div class="result">
           <p id="own-line" class="result-line" role="status"></p>
@@ -280,11 +349,31 @@
 
           <div class="block" id="teach-missed-block">
             <label class="radio"><input type="checkbox" id="f-teach-missed" checked aria-describedby="teach-missed-hint"> <span>After a miss, teach the fact</span></label>
-            <span class="hint" id="teach-missed-hint">When all 3 tries on a card are used, the file shows the fact with its answer, a line that counts it out, and a dot picture when the numbers are small. That card asks nothing and changes no count. The saved results note which cards showed it.</span>
+            <span class="hint" id="teach-missed-hint">A common error, such as adding instead of multiplying, gets a short explanation before the student tries again. When all 3 tries on a card are used, the file shows how to work out the fact, with dots for small numbers. Results record the help shown.</span>
           </div>
           <div class="block" id="repeat-missed-block">
             <label class="radio"><input type="checkbox" id="f-repeat-missed" aria-describedby="repeat-missed-hint"> <span>Ask missed facts once more at the end</span></label>
-            <span class="hint" id="repeat-missed-hint">Any fact missed on all 3 tries comes back once at the end so you can see if teaching held.</span>
+            <span class="hint" id="repeat-missed-hint">A card missed on the first try or solved with a worked example comes back once at the end with its answer covered. The original results stay the same.</span>
+          </div>
+          <div class="block" id="fact-family-block">
+            <label class="radio"><input type="checkbox" id="f-fact-family" aria-describedby="fact-family-hint"> <span>Practice full fact families and inverse facts together</span></label>
+            <span class="hint" id="fact-family-hint">Pairs each fact with its turnaround and inverse facts (such as 7 × 8, 8 × 7, 56 ÷ 7, and 56 ÷ 8) so students build related-fact fluency.</span>
+          </div>
+          <div class="block" id="read-aloud-block">
+            <label class="radio"><input type="checkbox" id="f-read-aloud" aria-describedby="read-aloud-hint"> <span>Add a Hear problem button on each card (local device voice only)</span></label>
+            <span class="hint" id="read-aloud-hint">Reads each math problem aloud using only an offline voice built into the device. Never uses a cloud voice.</span>
+          </div>
+          <div class="block" id="word-problems-block">
+            <label class="radio"><input type="checkbox" id="f-word-problems" aria-describedby="word-problems-hint"> <span>Include contextual word-problem stories on each card &amp; handout</span></label>
+            <span class="hint" id="word-problems-hint">Pairs each fact with a short K&ndash;5 real-world story (equal groups, sharing, combine, or compare) in Practice mode and printable/Word handouts. Off by default and never shown in Check mode.</span>
+          </div>
+          <div class="block" id="strategy-hints-block">
+            <label class="radio"><input type="checkbox" id="f-strategy-hints" aria-describedby="strategy-hints-hint"> <span>Include collapsible 2-step strategy hint ladder on each card</span></label>
+            <span class="hint" id="strategy-hints-hint">Adds an optional decomposition hint (such as Break Apart, Make 10, Count Up, or Inverse Multiplication) inside Practice mode without giving away the final answer. Off by default and never shown in Check mode.</span>
+          </div>
+          <div class="block" id="device-voice-block">
+            <label class="radio"><input type="checkbox" id="mp-device-voice" aria-describedby="device-voice-hint"> <span>Read problems aloud (device voice)</span></label>
+            <span class="hint" id="device-voice-hint">Off by default. Adds a Read aloud button using only a voice already installed on the student's device (zero network calls; keeps covered answers hidden).</span>
           </div>
           <p class="hint" id="when-line">Accuracy first: use cover, copy, compare until the facts are right. Practice for speed comes later.</p>
         </div>
@@ -369,6 +458,7 @@
                 <select id="f-ws-density">
                   <option value="standard" selected>Standard</option>
                   <option value="primary">Large print (K-1)</option>
+                  <option value="large_print">18 pt APH Large Print (1-col)</option>
                   <option value="compact">Compact</option>
                 </select>
               </div>
@@ -399,6 +489,9 @@
               </div>
               <p class="row">
                 <label class="radio"><input type="checkbox" id="f-ws-key" checked> Include teacher answer key</label>
+              </p>
+              <p class="row">
+                <label class="radio"><input type="checkbox" id="f-ws-worked-steps" checked> Include worked steps in answer key</label>
               </p>
               <p class="row">
                 <label class="radio"><input type="checkbox" id="f-ws-reflection"> Include student self-reflection footer</label>
@@ -490,5 +583,6 @@
   </div>
 </footer>
 <div id="paper" class="paper" hidden></div>
+<div id="packets-sr-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>

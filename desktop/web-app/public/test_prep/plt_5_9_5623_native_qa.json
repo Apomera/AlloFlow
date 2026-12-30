@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T13:54:01.064Z",
+  "generatedAt": "2026-12-16T01:58:41.064Z",
   "packId": "praxis-plt-grades-5-9-5623",
   "standard": {
     "label": "AlloFlow PLT Grades 5–9 5623 source, structure, feedback, case-practice, linkage, and grade-band QA v2",
@@ -43,20 +43,14 @@
     "libraryIntegrity": {
       "expectedCode": "5623",
       "officialSource": "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5623.pdf",
-      "referenceSets": 223,
-      "officialSourceReferenceSets": 223,
+      "referenceSets": 259,
+      "officialSourceReferenceSets": 259,
       "foreignCodeOccurrences": 0,
       "k6ContaminationOccurrences": 0,
       "foreignBandOccurrences": 0,
       "outOfBandOccurrences": 0,
       "negativeGates": "pass"
-    },
-    "assistantAuthoredIndependentItems": 0,
-    "independentPracticeItems": 200,
-    "distinctIndependentContentKernels": 200,
-    "parallelIndependentVariants": 0,
-    "assistantAuthoredIndependentBanks": 0,
-    "independentDiagnosticBanks": 2
+    }
   },
   "expansion": {
     "independentQuestionTarget": 500,
@@ -64,12 +58,8 @@
     "batchSize": 100,
     "learningActivityBanks": 5,
     "sourceItems": 200,
-    "assistantAuthoredIndependentItems": 0,
-    "independentPracticeItems": 200,
     "distinctSourceContentKernels": 200,
     "parallelSourceVariants": 0,
-    "distinctIndependentContentKernels": 200,
-    "parallelIndependentVariants": 0,
     "guidedReasoningItems": 300,
     "newIndependentItemsNeeded": 300,
     "structurallyReviewedItems": 500,
@@ -80,7 +70,7 @@
       "principle-justification",
       "evidence-comparison"
     ],
-    "method": "Manifest-backed independent additions passed exact artifact review, blueprint, key, distractor, feedback, source, learning-link, originality, balance, and structural validation. Remaining transformations are guided practice only.",
+    "method": "The assistant reviewed structure and answer derivation across all activities and conducted a cross-domain qualitative sample. Normalized answer-set, rationale, and reference reuse was counted as one source content kernel. The 300 transformations are approved as guided practice only, not as independent exam items.",
     "findings": []
   },
   "contentBinding": {
@@ -88,8 +78,8 @@
     "algorithm": "sha256",
     "reviewedAt": "2026-07-18",
     "sourceItemCount": 200,
-    "sourceItemsSha256": "78d2c0ffb86994c62355daa9379841b674a6d6251816b07d8a74c3c58f16f9a2",
-    "learningLibrarySha256": "abe278eb1548755bbab0a4c76a42abdb1d2f538a9c86bba6144eaec38f464e21",
+    "sourceItemsSha256": "af0705fae020c585a5a9023590324a16e232d923942a428f1130c0c2cee9a2a2",
+    "learningLibrarySha256": "96aa18fe98bd1778f64f1157f8d8a11c7d940ea93cbfdc8948ba192247a065b2",
     "meaning": "Credential-specific native and learning-library QA passed against exactly these 200 source items and this learning-library artifact; final expansion activities are reviewed separately by the consolidated release QA."
   }
 }

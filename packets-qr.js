@@ -63,18 +63,31 @@
 
     var camHint = $('cam-hint');
     var camToggleBtn = $('cam-toggle');
+    var camFlipBtn = $('cam-flip-btn');
     var camSoundChk = $('cam-sound');
     var camBox = $('cam-box');
     var camVideo = $('cam-video');
     var camToast = $('cam-toast');
+    var camFacing = 'environment';
     var qrImgBtn = $('qr-img-btn');
     var qrImgFile = $('qr-img-file');
     var codeInput = $('code-input');
+    var unlockBox = $('unlock-box');
     var unlockPwInput = $('unlock-password');
     var unlockShowBtn = $('unlock-show');
     var codeAddBtn = $('code-add');
     var codeClearBtn = $('code-clear');
     var collectStatus = $('collect-status');
+    var rosterDrawer = $('qr-roster-drawer');
+    var rosterInput = $('qr-roster-input');
+    var rosterImportBtn = $('qr-roster-import-btn');
+    var rosterFileInput = $('qr-roster-file');
+    var rosterCopyMissingBtn = $('qr-roster-copy-missing');
+    var rosterClearBtn = $('qr-roster-clear');
+    var rosterSummary = $('qr-roster-summary');
+    var rosterMissing = $('qr-roster-missing');
+    var rosterScanned = $('qr-roster-scanned');
+    var lastMissingRosterCodes = [];
     var collectedWrap = $('collected-wrap');
     var collectedCount = $('collected-count');
     var collectedBody = $('collected-body');
@@ -98,7 +111,14 @@
     var sealedBatch = []; // [{ name, html, title, fingerprint }]
     var pendingSealHandoff = null; // { name, bytes } kept in tab memory only from #seal-batch
     var collected = [];   // [{ id, result, truncated, csvName, csvText }]
+    var lastClearedCollected = null;
+    var lastClearedExported = false;
     var COLLECTED_SESSION_KEY = 'alloflow-packets-qr-collected/1';
+    function localTodayIso() {
+      var d = new Date();
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }
     var isScanMoreMode = !!(root.location && /^#scan-more(?:=|$)/i.test(root.location.hash));
     var camStream = null;
 
@@ -119,9 +139,10 @@
       try {
         var raw = st.getItem(COLLECTED_SESSION_KEY);
         if (!raw) return false;
-        var parsed = JSON.parse(raw, function (k, v) {
-          return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-        });
+        var _h = root && root.AlloPacketStudioHelpers;
+        var parsed = _h && typeof _h.safeJsonParse === 'function'
+          ? _h.safeJsonParse(raw, { fallback: null })
+          : JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         if (!Array.isArray(parsed) || !parsed.length) return false;
         var restored = parsed.filter(function (row) {
           return row && typeof row === 'object' && typeof row.id === 'string' && row.result && typeof row.result === 'object' && typeof row.csvName === 'string' && typeof row.csvText === 'string';
@@ -141,17 +162,118 @@
     var lastCamCode = '';
     var lastCamAt = 0;
     // Keys made from the QR password, one per file, kept in this tab's memory only (never in browser storage).
-    var pwKeyCache = {};
+    var pwKeyCache = Object.create(null);
+    function clearPwKeyCache() {
+      pwKeyCache = Object.create(null);
+    }
 
+    function ensureSrStatus() {
+      var node = said || $('said');
+      if (!node && doc && doc.body) {
+        node = doc.createElement('p');
+        node.id = 'said';
+        node.className = 'sr-only';
+        doc.body.appendChild(node);
+      }
+      if (node) {
+        said = node;
+        if (!node.getAttribute('role')) node.setAttribute('role', 'status');
+        if (!node.getAttribute('aria-live')) node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+      }
+      return node;
+    }
     function announce(text) {
-      if (said) said.textContent = String(text || '');
+      var node = ensureSrStatus();
+      if (node) node.textContent = String(text || '');
+    }
+    function prefersReducedMotion() {
+      try {
+        return !!(root && typeof root.matchMedia === 'function'
+          && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (_) {
+        return false;
+      }
+    }
+    function scrollIntoViewRespectingMotion(node, opts) {
+      if (!node || typeof node.scrollIntoView !== 'function') return;
+      var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+      var block = (opts && opts.block) || 'center';
+      try { node.scrollIntoView({ behavior: behavior, block: block }); }
+      catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+    }
+    function isEditableTarget(target) {
+      if (!target) return false;
+      var tag = target.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+    }
+    function wireRovingButtons(container, selector) {
+      if (!container || container.getAttribute('data-roving-wired') === '1') return;
+      container.setAttribute('data-roving-wired', '1');
+      container.addEventListener('keydown', function (ev) {
+        if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+        var k = ev.key;
+        if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+        var items = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) { return !n.hidden && !n.disabled; });
+        if (items.length < 2) return;
+        var idx = items.indexOf(doc.activeElement);
+        if (idx < 0) return;
+        ev.preventDefault();
+        var next = idx;
+        if (k === 'ArrowRight') next = (idx + 1) % items.length;
+        else if (k === 'ArrowLeft') next = (idx - 1 + items.length) % items.length;
+        else if (k === 'Home') next = 0;
+        else if (k === 'End') next = items.length - 1;
+        if (items[next] && typeof items[next].focus === 'function') items[next].focus();
+      });
+    }
+    var cvdOn = false;
+    function applyCvdPalette(on) {
+      cvdOn = !!on;
+      if (doc && doc.documentElement) {
+        if (cvdOn) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('qr-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+        btn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+      }
+    }
+    function toggleCvdPalette() {
+      applyCvdPalette(!cvdOn);
+      announce(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    }
+    function mountCvdPaletteToggle() {
+      if ($('qr-cvd-toggle')) return $('qr-cvd-toggle');
+      var host = doc.querySelector('.qr-demo-bar') || $('step-collect') || $('main');
+      if (!host) return null;
+      var btn = makeEl('button', {
+        type: 'button',
+        id: 'qr-cvd-toggle',
+        class: 'btn btn-small',
+        'data-cvd-toggle': '1',
+        'aria-pressed': 'false',
+        on: { click: toggleCvdPalette },
+        text: 'Colorblind palette',
+      });
+      host.appendChild(btn);
+      applyCvdPalette(cvdOn);
+      return btn;
     }
     function setStatus(el, msg, kind) {
       if (!el) return;
-      if (!msg) { el.hidden = true; el.textContent = ''; el.className = 'qr-status'; return; }
+      if (!msg) {
+        el.hidden = true;
+        el.textContent = '';
+        el.className = 'qr-status';
+        el.removeAttribute('data-cvd-cue');
+        return;
+      }
       el.hidden = false;
       el.textContent = msg;
       el.className = 'qr-status' + (kind === 'ok' ? ' qr-status-ok' : kind === 'warn' ? ' qr-status-warn' : '');
+      el.setAttribute('data-cvd-cue', kind === 'ok' ? 'ok' : kind === 'warn' ? 'warn' : 'info');
       announce(msg);
     }
     function clearNode(node) {
@@ -176,6 +298,11 @@
     }
     function downloadBlob(name, parts, mime) {
       var blob = new root.Blob(Array.isArray(parts) ? parts : [parts], { type: mime || 'application/octet-stream' });
+      var _h = root && root.AlloPacketStudioHelpers;
+      if (_h && typeof _h.downloadBlob === 'function') {
+        _h.downloadBlob(doc, root, name, blob, mime || 'application/octet-stream', { revokeMs: 60000 });
+        return;
+      }
       var url = root.URL.createObjectURL(blob);
       var a = doc.createElement('a');
       a.download = name;
@@ -273,7 +400,9 @@
       var tasks = [], cur = cdOff, end = cdOff + cdSize, limit = Math.min(total, 500);
       for (var i = 0; i < limit && cur + 46 <= end; i++) {
         if (r32(cur) !== 0x02014b50) break;
+        var cdFlags = r16(cur + 8);
         var method = r16(cur + 10);
+        var expectedCrc = r32(cur + 16);
         var compSize = r32(cur + 20);
         var uncompSize = r32(cur + 24);
         var nameLen = r16(cur + 28), extraLen = r16(cur + 30), commentLen = r16(cur + 32);
@@ -283,22 +412,34 @@
         if (/[\/\\]$/.test(rawName) || /^__MACOSX\//i.test(rawName) || /(^|[\/\\])\./.test(rawName)) continue;
         if (!/\.html?$/i.test(rawName)) continue;
         if (uncompSize > 25 * 1024 * 1024 || localOff + 30 > b.length || r32(localOff) !== 0x04034b50) continue;
+        var localFlags = r16(localOff + 6);
+        if ((cdFlags & 1) || (localFlags & 1)) {
+          tasks.push(Promise.resolve({ ok: false, name: rawName, error: 'encrypted' }));
+          continue;
+        }
         var lName = r16(localOff + 26), lExtra = r16(localOff + 28);
         var dataOff = localOff + 30 + lName + lExtra;
         if (dataOff + compSize > b.length) continue;
         var slice = b.subarray(dataOff, dataOff + compSize);
-        (function (entryName, entryMethod, entrySlice) {
+        (function (entryName, entryMethod, entrySlice, entryCrc, entryUncompSize) {
+          var verifyBytes = function (out) {
+            if (out.byteLength !== entryUncompSize) return { ok: false, name: entryName, error: 'crc_mismatch' };
+            if (typeof ZIP.crc32 === 'function' && ZIP.crc32(out) !== entryCrc) {
+              return { ok: false, name: entryName, error: 'crc_mismatch' };
+            }
+            return { ok: true, name: entryName, bytes: out };
+          };
           if (entryMethod === 0) {
-            tasks.push(Promise.resolve({ ok: true, name: entryName, bytes: entrySlice }));
+            tasks.push(Promise.resolve(verifyBytes(entrySlice)));
           } else if (entryMethod === 8) {
             tasks.push(inflateRaw(entrySlice).then(
-              function (out) { return { ok: true, name: entryName, bytes: out }; },
+              verifyBytes,
               function () { return { ok: false, name: entryName, error: 'no_deflate' }; }
             ));
           } else {
             tasks.push(Promise.resolve({ ok: false, name: entryName, error: 'unsupported_method' }));
           }
-        })(rawName, method, slice);
+        })(rawName, method, slice, expectedCrc, uncompSize);
       }
       return Promise.all(tasks).then(function (list) { return { ok: true, entries: list }; });
     }
@@ -410,10 +551,11 @@
         keyInBrowser = false;
         sealedWithUnsavedKey = false;
         publicKeyCopied = false;
+        var createdKey = activeKey;
         renderKey();
         if (HANDOFF && typeof HANDOFF.saveAutoQrKey === 'function') {
-          HANDOFF.saveAutoQrKey(activeKey, Q).then(function () {
-            if (activeKey && !activeKey.sample) {
+          HANDOFF.saveAutoQrKey(createdKey, Q).then(function () {
+            if (activeKey === createdKey && !activeKey.sample && !activeKey.readOnly) {
               keyInBrowser = true;
               renderKey();
             }
@@ -486,7 +628,8 @@
     loadKeyFile.addEventListener('change', function () {
       var file = loadKeyFile.files && loadKeyFile.files[0];
       if (!file) return;
-      if (typeof file.size === 'number' && file.size > MAX_KEY_FILE_BYTES) {
+      var _h = root && root.AlloPacketStudioHelpers;
+      if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_KEY_FILE_BYTES) : (typeof file.size === 'number' && file.size > MAX_KEY_FILE_BYTES)) {
         setStatus(keyStatus, 'That file is too large to be an AlloFlow teacher key (.json). Choose the small key file you saved earlier.', 'warn');
         return;
       }
@@ -494,11 +637,16 @@
         var raw = text.trim();
         var parsedObj = null;
         if (raw.charAt(0) === '{') {
-          try {
-            parsedObj = JSON.parse(raw, function (k, v) {
-              return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-            });
-          } catch (_) { parsedObj = null; }
+          var _h = root && root.AlloPacketStudioHelpers;
+          if (_h && typeof _h.safeJsonParse === 'function') {
+            parsedObj = _h.safeJsonParse(raw, { fallback: null });
+          } else {
+            try {
+              parsedObj = JSON.parse(raw, function (k, v) {
+                return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+              });
+            } catch (_) { parsedObj = null; }
+          }
         }
         var sk = Q.parseSecretKey(parsedObj || raw);
         if (!sk) {
@@ -522,10 +670,11 @@
         dropArmed = '';
         var fold = $('qr-keyfile-fold');
         if (fold) fold.open = true;
+        var loadedKey = activeKey;
         renderKey();
         if (HANDOFF && typeof HANDOFF.saveAutoQrKey === 'function') {
-          HANDOFF.saveAutoQrKey(activeKey, Q).then(function () {
-            if (activeKey && !activeKey.sample && !activeKey.readOnly) {
+          HANDOFF.saveAutoQrKey(loadedKey, Q).then(function () {
+            if (activeKey === loadedKey && !activeKey.sample && !activeKey.readOnly) {
               keyInBrowser = true;
               renderKey();
             }
@@ -550,19 +699,30 @@
         setStatus(keyStatus, 'Public key copied (Key ID ' + activeKey.fingerprint + ').' + (unsavedPrivateKey() ? ' Save the private key file too: it is the only way to read the results.' : ''), unsavedPrivateKey() ? 'warn' : 'ok');
       };
       var execFallback = function () {
+        var d = root.document;
+        var prevFocus = d && d.activeElement;
+        var ta = null;
+        var ok = false;
         try {
-          var d = root.document;
           if (d && d.body && typeof d.execCommand === 'function') {
-            var ta = d.createElement('textarea');
-            ta.value = activeKey.publicKey; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            ta = d.createElement('textarea');
+            ta.value = activeKey.publicKey; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
             d.body.appendChild(ta); ta.focus(); ta.select();
-            var ok = d.execCommand('copy');
-            d.body.removeChild(ta);
-            if (ok) { onKeyCopied(); return; }
+            ok = d.execCommand('copy');
           }
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try { if (prevFocus && prevFocus !== d.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+        }
+        if (ok) { onKeyCopied(); return; }
         fallback();
       };
+      var _h = root && root.AlloPacketStudioHelpers;
+      if (_h && typeof _h.copyTextSafe === 'function') {
+        _h.copyTextSafe(activeKey.publicKey, root.document, root, { onOk: onKeyCopied, onFail: fallback });
+        return;
+      }
       try {
         root.navigator.clipboard.writeText(activeKey.publicKey).then(onKeyCopied, execFallback);
       } catch (_) { execFallback(); }
@@ -625,7 +785,7 @@
 
     // --- Live Sample Demo (Dr. Katie Novak / IT reviewer 1-click walkthrough) ---
     function makeSampleResults() {
-      var day = new Date().toISOString().slice(0, 10);
+      var day = localTodayIso();
       return [
         {
           kind: 'alloflow-take-home-result', schemaVersion: 3, player: 'alloflow-word-sounds-take-home/2',
@@ -776,10 +936,12 @@
         return;
       }
       entries.forEach(function (entry) {
+        var cue = entry.ok ? 'sealed' : 'error';
         var right = entry.ok
-          ? makeEl('span', { text: 'Sealed for Key ID ' + entry.fingerprint + (entry.stationMode ? ' \u00b7 Station mode' : '') })
-          : makeEl('span', { class: 'qr-seal-err', text: entry.message || 'Could not seal file.' });
-        sealList.appendChild(makeEl('li', {}, [
+          ? makeEl('span', { 'data-cvd-cue': cue, 'data-qr-batch-cue': cue, text: 'Sealed for Key ID ' + entry.fingerprint + (entry.stationMode ? ' \u00b7 Station mode' : '') })
+          : makeEl('span', { class: 'qr-seal-err', 'data-cvd-cue': cue, 'data-qr-batch-cue': cue, text: entry.message || 'Could not seal file.' });
+        sealList.appendChild(makeEl('li', { 'data-cvd-cue': cue, 'data-qr-batch-cue': cue }, [
+          makeEl('span', { class: 'qr-cue', 'aria-hidden': 'true', text: entry.ok ? '\u2713 ' : '\u26A0 ' }),
           makeEl('strong', { text: entry.name }),
           right,
         ]));
@@ -810,8 +972,12 @@
         readOnly: !!activeKey.readOnly,
       };
       var attachOpts = sealStationChk && sealStationChk.checked ? { stationMode: true } : undefined;
+      var MAX_SEAL_FILE_BYTES = 60 * 1024 * 1024;
       var tasks = files.map(function (file) {
         var name = String(file.name || 'packet.html');
+        if (typeof file.size === 'number' && file.size > MAX_SEAL_FILE_BYTES) {
+          return Promise.resolve([{ ok: false, name: name, message: 'This file is over 60 MB and cannot be sealed here.' }]);
+        }
         if (/\.zip$/i.test(name)) {
           return readAsBuffer(file).then(function (buf) {
             return unpackZipUniversal(new Uint8Array(buf)).then(function (unpacked) {
@@ -820,7 +986,14 @@
               }
               return unpacked.entries.map(function (u) {
                 if (!u.ok) {
-                  return { ok: false, name: u.name, message: u.error === 'no_deflate' ? 'This browser cannot unpack compressed .zip files. Unzip the folder and drop the .html files directly.' : 'Could not unpack this entry from the .zip.' };
+                  var zipErr = u.error === 'no_deflate'
+                    ? 'This browser cannot unpack compressed .zip files. Unzip the folder and drop the .html files directly.'
+                    : u.error === 'encrypted'
+                      ? 'This .zip entry is password-protected. Unzip it first and drop the .html files directly.'
+                      : u.error === 'crc_mismatch'
+                        ? 'This .zip entry is damaged (CRC check failed). Re-download the .zip and try again.'
+                        : 'Could not unpack this entry from the .zip.';
+                  return { ok: false, name: u.name, message: zipErr };
                 }
                 var res = TH.attachQrKey(decodeUtf8(u.bytes), keySnap.publicKey, attachOpts);
                 return res.ok
@@ -941,6 +1114,9 @@
     }
 
     function summarizeResult(res) {
+      if (res && typeof res.qrSummaryText === 'string' && res.qrSummaryText) {
+        return res.qrSummaryText;
+      }
       var isCheck = isQrCheckResult(res);
       if (isCheck && res.score) {
         var sc = res.score;
@@ -1068,6 +1244,9 @@
     }
 
     function focusSummary(res) {
+      if (res && typeof res.qrFocusText === 'string' && res.qrFocusText) {
+        return res.qrFocusText;
+      }
       var ra = readAlongStatsOf(res);
       if (ra) {
         return ra.answers.length
@@ -1193,6 +1372,7 @@
     // What the code left out to fit, as one sentence, or '' when nothing was (packets_qr_crypto.js compactResult).
     function leftOutLine(res) {
       var lo = res && res.qrLeftOut;
+      if (lo && lo.writing) return 'QR summary. The writing did not fit. Add the student’s complete results file for this attempt to read the full response.';
       if (!lo || !lo.level) return '';
       var parts = ['the time on each question'];
       if (lo.noWording > 0) {
@@ -1242,7 +1422,7 @@
       };
       for (var i = 0; i < lines.length; i++) {
         if (lines[i].indexOf('"#summary",') === 0) {
-          lines[i] += ',"source=sealed_qr","qr_left_out=' + level + '"';
+          lines[i] += ',"source=sealed_qr","qr_left_out=' + level + '"' + (res.qrLeftOut && res.qrLeftOut.writing ? ',"qr_writing_short=1"' : '');
         } else if (lines[i].indexOf('"#score",') === 0) {
           lines[i] = appendScoreExtras(lines[i]);
         }
@@ -1255,17 +1435,29 @@
 
     function copyQrPlainText(payload, onCopied, onFail) {
       var execFallback = function () {
+        var prevFocus = doc && doc.activeElement;
+        var ta = null;
+        var ok = false;
         try {
           if (doc.body && typeof doc.execCommand === 'function') {
-            var ta = doc.createElement('textarea');
-            ta.value = payload; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            ta = doc.createElement('textarea');
+            ta.value = payload; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
             doc.body.appendChild(ta); ta.focus(); ta.select();
-            var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
-            if (ok) { onCopied(); return; }
+            ok = doc.execCommand('copy');
           }
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+        }
+        if (ok) { onCopied(); return; }
         onFail();
       };
+      var _h = root && root.AlloPacketStudioHelpers;
+      if (_h && typeof _h.copyTextSafe === 'function') {
+        _h.copyTextSafe(payload, doc, root, { onOk: onCopied, onFail: onFail });
+        return;
+      }
       try {
         if (root.navigator && root.navigator.clipboard && typeof root.navigator.clipboard.writeText === 'function') {
           root.navigator.clipboard.writeText(payload).then(onCopied, execFallback);
@@ -1382,9 +1574,10 @@
       try {
         var rawUdl = root.localStorage && root.localStorage.getItem(QR_SHARED_UDL_KEY);
         if (!rawUdl) return empty;
-        var parsedUdl = JSON.parse(rawUdl, function (k, v) {
-          return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-        });
+        var _h = root && root.AlloPacketStudioHelpers;
+        var parsedUdl = _h && typeof _h.safeJsonParse === 'function'
+          ? _h.safeJsonParse(rawUdl, { fallback: null })
+          : JSON.parse(rawUdl, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         if (!parsedUdl || typeof parsedUdl !== 'object' || Array.isArray(parsedUdl)) return empty;
         var ff = typeof parsedUdl.fontFamily === 'string' ? parsedUdl.fontFamily.trim().toLowerCase() : '';
         var ps = typeof parsedUdl.pageSize === 'string' ? parsedUdl.pageSize.trim().toLowerCase() : '';
@@ -1414,6 +1607,14 @@
       ['rw', 'Family note: Kinyarwanda / Ikinyarwanda'],
       ['rn', 'Family note: Kirundi / Ikirundi'],
       ['ps', 'Family note: Pashto / \u067e\u069a\u062a\u0648'],
+      ['uk', 'Family note: Ukrainian / \u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430'],
+      ['ru', 'Family note: Russian / \u0420\u0443\u0441\u0441\u043a\u0438\u0439'],
+      ['hi', 'Family note: Hindi / \u0939\u093f\u0928\u094d\u0926\u0940'],
+      ['bn', 'Family note: Bengali / \u09ac\u09be\u0982\u09b2\u09be'],
+      ['ur', 'Family note: Urdu / \u0627\u0631\u062f\u0648'],
+      ['ne', 'Family note: Nepali / \u0928\u0947\u092a\u093e\u0932\u0940'],
+      ['ko', 'Family note: Korean / \ud55c\uad6d\uc5b4'],
+      ['tl', 'Family note: Tagalog / Filipino'],
     ];
 
     function activeQrFamilyLang() {
@@ -1423,7 +1624,7 @@
 
     function buildQrScanReportDocxModel() {
       if (!collected.length) return null;
-      var todayIso = new Date().toISOString().slice(0, 10);
+      var todayIso = localTodayIso();
       var familyLang = activeQrFamilyLang();
       var checks = 0;
       var rows = [];
@@ -1622,7 +1823,7 @@
         }
         var zip = ZIP.create();
         var entries = [];
-        var todayIso = studentModels[0].generatedDate || new Date().toISOString().slice(0, 10);
+        var todayIso = studentModels[0].generatedDate || localTodayIso();
         var qrUdl = readQrSharedUdlDefaults();
         studentModels.forEach(function (sm, idx) {
           var num = (idx + 1 < 10 ? '0' : '') + String(idx + 1);
@@ -1646,7 +1847,7 @@
           return false;
         }
         var readmeLines = [
-          'AlloFlow Packets — Sealed QR Student Conference Handouts',
+          'AlloFlow — Sealed QR Student Conference Handouts',
           'Generated: ' + todayIso,
           'Students included: ' + entries.length,
           studentModels[0].familyLang ? ('Family note language: ' + studentModels[0].familyLang) : 'Family note language: English only',
@@ -1789,7 +1990,7 @@
         setStatus(collectStatus, 'Press Download results (.zip) instead.', 'warn');
         return;
       }
-      var today = new Date().toISOString().slice(0, 10);
+      var today = localTodayIso();
       var bytes = enc.encode(csvText);
       resultsExported = true;
       HANDOFF.redirect(
@@ -1801,6 +2002,205 @@
       });
     }
 
+    var ROSTER_HEADER_RE = /^(?:student|student_name|student_code|learner|learner_code|code|code_name|codename|anonymous_code|alias|name|real_name|first_name|id|sis_id)$/i;
+    var ROSTER_CODENAME_COL_RE = /^(?:codename|anonymous_code|student_code|code_name|code|learner_code|alias)$/i;
+    var MAX_ROSTER_CHECKOFF = 150;
+
+    function normalizeRosterName(raw) {
+      return String(raw || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function splitRosterRow(line, delim) {
+      var src = String(line || '');
+      if (delim === '\t') {
+        return src.split('\t').map(function (c) { return String(c || '').replace(/^"+|"+$/g, '').trim(); });
+      }
+      var cols = [];
+      var cur = '';
+      var inQuotes = false;
+      for (var i = 0; i < src.length; i++) {
+        var ch = src.charAt(i);
+        if (inQuotes) {
+          if (ch === '"') {
+            if (i + 1 < src.length && src.charAt(i + 1) === '"') { cur += '"'; i += 1; }
+            else { inQuotes = false; }
+          } else {
+            cur += ch;
+          }
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          cols.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur.trim());
+      return cols;
+    }
+
+    function normalizeRosterHeaderKey(raw) {
+      return String(raw == null ? '' : raw)
+        .replace(/^\uFEFF/, '')
+        .replace(/^"+|"+$/g, '')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+    }
+
+    function parseRosterCheckoffList(rawText) {
+      var seen = Object.create(null);
+      var out = [];
+      var codeColIdx = 0;
+      var sawFirstLine = false;
+      String(rawText || '').replace(/^\uFEFF/, '').split(/\r?\n/).forEach(function (rawLine) {
+        var line = String(rawLine || '').trim();
+        if (!line) return;
+        var delim = line.indexOf('\t') >= 0 ? '\t' : (line.indexOf(',') >= 0 ? ',' : '');
+        var cols = delim ? splitRosterRow(line, delim) : [line];
+        if (!sawFirstLine) {
+          sawFirstLine = true;
+          var detectedNamedIdx = -1;
+          for (var ci = 0; ci < cols.length; ci++) {
+            if (ROSTER_CODENAME_COL_RE.test(normalizeRosterHeaderKey(cols[ci]))) {
+              detectedNamedIdx = ci;
+              break;
+            }
+          }
+          if (detectedNamedIdx >= 0) {
+            codeColIdx = detectedNamedIdx;
+            return;
+          }
+          var firstNorm = normalizeRosterHeaderKey(cols[0]);
+          if (ROSTER_HEADER_RE.test(firstNorm)) return;
+        }
+        var picked = (codeColIdx < cols.length) ? cols[codeColIdx] : cols[0];
+        var unquoted = normalizeRosterName(String(picked || '').replace(/^"+|"+$/g, '').replace(/^'(?=[=+\-@|])/, ''));
+        if (!unquoted) return;
+        var key = unquoted.toLowerCase();
+        if (seen[key] || out.length >= MAX_ROSTER_CHECKOFF) return;
+        seen[key] = true;
+        out.push(unquoted.slice(0, 48));
+      });
+      return out;
+    }
+
+    function updateRosterCheckoff(shouldAnnounce) {
+      if (!rosterInput || !rosterSummary || !rosterMissing || !rosterScanned) return;
+      var roster = parseRosterCheckoffList(rosterInput.value);
+      clearNode(rosterMissing);
+      clearNode(rosterScanned);
+      if (!roster.length) {
+        lastMissingRosterCodes = [];
+        if (rosterCopyMissingBtn) rosterCopyMissingBtn.disabled = true;
+        rosterSummary.hidden = true;
+        rosterSummary.textContent = '';
+        rosterSummary.className = 'qr-status';
+        rosterMissing.hidden = true;
+        rosterScanned.hidden = true;
+        return;
+      }
+      var scannedKeys = Object.create(null);
+      collected.forEach(function (row) {
+        var r = row && row.result;
+        var nm = normalizeRosterName((r && (r.learnerName || r.learner)) || '');
+        if (nm) scannedKeys[nm.toLowerCase()] = true;
+      });
+      var matched = [];
+      var missing = [];
+      roster.forEach(function (code) {
+        if (scannedKeys[code.toLowerCase()]) matched.push(code);
+        else missing.push(code);
+      });
+      lastMissingRosterCodes = missing.slice();
+      if (rosterCopyMissingBtn) rosterCopyMissingBtn.disabled = !missing.length;
+      var summaryText = matched.length + ' / ' + roster.length + ' scanned \u00b7 '
+        + (missing.length === 0 ? 'All students checked off!' : (missing.length + ' missing'));
+      rosterSummary.hidden = false;
+      rosterSummary.textContent = summaryText;
+      rosterSummary.className = 'qr-status' + (missing.length === 0 ? ' qr-status-ok' : '');
+
+      if (missing.length) {
+        rosterMissing.hidden = false;
+        rosterMissing.appendChild(makeEl('li', {}, [makeEl('strong', { text: 'Missing:' })]));
+        missing.forEach(function (code) {
+          rosterMissing.appendChild(makeEl('li', {}, [makeEl('span', { class: 'qr-tag qr-tag-warn', 'data-roster-missing': code, text: code })]));
+        });
+      } else {
+        rosterMissing.hidden = true;
+      }
+
+      if (matched.length) {
+        rosterScanned.hidden = false;
+        rosterScanned.appendChild(makeEl('li', {}, [makeEl('strong', { text: 'Scanned:' })]));
+        matched.forEach(function (code) {
+          rosterScanned.appendChild(makeEl('li', {}, [makeEl('span', { class: 'qr-tag', 'data-roster-scanned': code, text: '\u2713 ' + code })]));
+        });
+      } else {
+        rosterScanned.hidden = true;
+      }
+
+      if (shouldAnnounce) {
+        announce('Roster check-off: ' + summaryText);
+      }
+    }
+
+    if (rosterInput) {
+      rosterInput.addEventListener('input', function () {
+        updateRosterCheckoff(false);
+      });
+    }
+    if (rosterImportBtn && rosterFileInput && rosterInput) {
+      rosterImportBtn.addEventListener('click', function () {
+        rosterFileInput.value = '';
+        rosterFileInput.click();
+      });
+      rosterFileInput.addEventListener('change', function () {
+        var file = rosterFileInput.files && rosterFileInput.files[0];
+        if (!file) return;
+        readAsText(file).then(function (text) {
+          var codes = parseRosterCheckoffList(text);
+          rosterInput.value = codes.join('\n');
+          updateRosterCheckoff(false);
+          if (codes.length) {
+            setStatus(collectStatus, 'Loaded ' + codes.length + ' student code name' + (codes.length === 1 ? '' : 's') + ' into roster check-off (tab memory only, never saved).', 'ok');
+          } else {
+            setStatus(collectStatus, 'No student code names were found in ' + file.name + '.', 'warn');
+          }
+          rosterFileInput.value = '';
+        }, function () {
+          setStatus(collectStatus, 'Could not read that roster file.', 'warn');
+          rosterFileInput.value = '';
+        });
+      });
+    }
+    if (rosterCopyMissingBtn) {
+      rosterCopyMissingBtn.addEventListener('click', function () {
+        if (!lastMissingRosterCodes.length) {
+          setStatus(collectStatus, 'No missing students left to copy.', '');
+          return;
+        }
+        var count = lastMissingRosterCodes.length;
+        copyQrPlainText(lastMissingRosterCodes.join('\n'), function () {
+          rosterCopyMissingBtn.textContent = 'Copied';
+          root.setTimeout(function () { rosterCopyMissingBtn.textContent = 'Copy missing'; }, 2000);
+          setStatus(collectStatus, 'Copied ' + count + ' missing student code name' + (count === 1 ? '' : 's') + ' to clipboard.', 'ok');
+        }, function () {
+          setStatus(collectStatus, 'Could not copy missing code names on this browser.', 'warn');
+        });
+      });
+    }
+    if (rosterClearBtn && rosterInput) {
+      rosterClearBtn.addEventListener('click', function () {
+        rosterInput.value = '';
+        updateRosterCheckoff(false);
+        announce('Cleared class roster check-off from this tab.');
+        try { rosterInput.focus(); } catch (_) {}
+      });
+    }
+
     function renderCollected() {
       saveCollectedSession();
       clearNode(collectedBody);
@@ -1808,6 +2208,7 @@
       if (!collected.length) {
         collectedWrap.hidden = true;
         collectedCount.textContent = '';
+        updateRosterCheckoff(false);
         return;
       }
       collectedWrap.hidden = false;
@@ -1824,7 +2225,7 @@
         var isCheck = isQrCheckResult(res);
         var packetCell = makeEl('td', {}, [
           makeEl('span', { text: res.lessonTitle || res.lessonId || 'File' }),
-          row.truncated ? makeEl('div', {}, [makeEl('span', { class: 'qr-trim-tag', text: 'Some details did not fit' })]) : null,
+          row.truncated ? makeEl('div', {}, [makeEl('span', { class: 'qr-trim-tag', 'data-cvd-cue': 'trimmed', text: 'Some details did not fit' })]) : null,
         ]);
         var detailLines = detailLinesOf(res);
         if (leftOutLine(res)) detailLines.push(leftOutLine(res));
@@ -1849,15 +2250,16 @@
             makeEl('ul', { class: 'qr-row-detail-list' }, detailLines.map(function (ln) { return makeEl('li', { text: ln }); })),
           ]) : null,
         ]);
+        var isJsonRow = /\.json$/i.test(String(row.csvName || ''));
         var csvBtn = makeEl('button', {
           type: 'button',
           class: 'btn btn-small',
           'data-csv-row': String(idx),
           on: { click: function () {
-            downloadBlob(row.csvName, row.csvText, 'text/csv;charset=utf-8');
+            downloadBlob(row.csvName, row.csvText, isJsonRow ? 'application/json;charset=utf-8' : 'text/csv;charset=utf-8');
             setStatus(collectStatus, 'Downloaded ' + row.csvName + '.', 'ok');
           } },
-          text: 'CSV',
+          text: isJsonRow ? 'JSON' : 'CSV',
         });
         var removeBtn = makeEl('button', {
           type: 'button',
@@ -1871,19 +2273,21 @@
           text: 'Remove',
         });
         var timeMs = isCheck && res.score ? (Number(res.score.elapsedS) || 0) * 1000 : (Number(res.activeMs) || Number(res.durationMs) || 0);
-        collectedBody.appendChild(makeEl('tr', { 'data-collected-row': row.id }, [
+        var rowCue = isCheck ? 'check' : 'practice';
+        collectedBody.appendChild(makeEl('tr', { 'data-collected-row': row.id, 'data-cvd-cue': rowCue, 'data-qr-row-cue': rowCue }, [
           makeEl('td', {}, [
             makeEl('span', { text: res.learnerName || res.learner || '(No name)' }),
-            row.dups ? makeEl('span', { class: 'qr-dup-tag', 'data-dup-tag': '1', text: 'Scanned again' + (row.dups > 1 ? ' (' + (row.dups + 1) + ' times)' : '') + ', counted once' }) : null,
+            row.dups ? makeEl('span', { class: 'qr-dup-tag', 'data-dup-tag': '1', 'data-cvd-cue': 'duplicate', text: 'Scanned again' + (row.dups > 1 ? ' (' + (row.dups + 1) + ' times)' : '') + ', counted once' }) : null,
           ]),
           packetCell,
-          makeEl('td', { text: isCheck ? 'Check' : 'Practice' }),
+          makeEl('td', { 'data-cvd-cue': rowCue, text: isCheck ? 'Check' : 'Practice' }),
           makeEl('td', { text: summarizeResult(res) }),
           focusCell,
           makeEl('td', { text: formatDuration(timeMs) }),
           makeEl('td', {}, [makeEl('div', { class: 'qr-row-actions' }, [csvBtn, removeBtn])]),
         ]));
       });
+      updateRosterCheckoff(false);
     }
 
     if (unlockShowBtn && unlockPwInput) {
@@ -1892,6 +2296,11 @@
         unlockPwInput.type = show ? 'text' : 'password';
         unlockShowBtn.textContent = show ? 'Hide' : 'Show';
         unlockShowBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      });
+    }
+    if (unlockPwInput) {
+      unlockPwInput.addEventListener('input', function () {
+        if (!String(unlockPwInput.value || '').trim()) clearPwKeyCache();
       });
     }
     function typedPassword() {
@@ -1925,7 +2334,7 @@
       } else if (unlocked.reason === 'tampered') {
         return 'Could not unlock this code: it was changed or cut short. Ask the student to show the QR code again.';
       } else if (unlocked.reason === 'old_condensed') {
-        return 'This code comes from a file made before 23 November 2026, and it does not hold every question, so no right score can be counted from it. Ask the student for the saved results file, or attach your key to the file again and give out the new copy.';
+        return 'This code comes from a file made before November 23, 2026, and it does not hold every question, so no right score can be counted from it. Ask the student for the saved results file, or attach your key to the file again and give out the new copy.';
       } else if (unlocked.reason === 'damaged') {
         return 'This code could not be read: it may be cut short or damaged. Scan it again, or paste the whole code.';
       } else if (unlocked.reason === 'version') {
@@ -1983,6 +2392,8 @@
       }
       var csv = buildCsvEntry(res);
       collected.push({ id: id, result: res, truncated: !!unlocked.truncated, csvName: csv.csvName, csvText: csv.csvText, dups: 0 });
+      lastClearedCollected = null;
+      syncUndoClearButton();
       resultsExported = false;
       stats.added++;
       stats.lastAdded = res;
@@ -2013,16 +2424,214 @@
         setStatus(collectStatus, 'Already collected: ' + dupName + ' (' + duplicates + ' duplicate skipped, not counted again).', '');
       }
       stats.errors = firstError ? 1 : 0;
+      if (added > 0) updateRosterCheckoff(true);
       return stats;
     }
 
     // Unlocks every code in rawText and adds each new student. Codes from an older file open at once with the teacher
     // key in step 1; codes made with a QR password open a moment later, so the result's done promise gives the totals.
+    function parseTypingTurnInQr(rawText) {
+      var trimmed = String(rawText || '').trim();
+      if (!trimmed || trimmed.charAt(0) !== '{' || trimmed.indexOf('"tp-qr/1"') < 0) return null;
+      try {
+        var parsed = JSON.parse(trimmed, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+        if (!parsed || typeof parsed !== 'object' || parsed.k !== 'tp-qr/1') return null;
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function parseStemTurnInQr(rawText) {
+      var trimmed = String(rawText || '').trim();
+      if (!trimmed || trimmed.charAt(0) !== '{' || trimmed.indexOf('"st-qr/1"') < 0) return null;
+      try {
+        var parsed = JSON.parse(trimmed, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+        if (!parsed || typeof parsed !== 'object' || parsed.k !== 'st-qr/1') return null;
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function ingestStemTurnInQrObj(stQr, stats) {
+      var stStu = String(stQr.s || 'Student').replace(/[^A-Za-z0-9 _.-]/g, '').trim().slice(0, 48) || 'Student';
+      var stTool = String(stQr.t || 'stem').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24) || 'stem';
+      var stLabel = String(stQr.l || stTool).replace(/[\r\n",]/g, ' ').trim().slice(0, 48) || stTool;
+      var stDone = Math.max(0, Math.round(Number(stQr.m) || 0));
+      var stTot = Math.max(1, Math.round(Number(stQr.tot) || 4));
+      var stSum = String(stQr.sum || '').replace(/[\r\n]/g, ' ').trim().slice(0, 96);
+      var stDedupe = 'st-qr|' + stStu.toLowerCase() + '|' + stTool + '|' + stDone + '|' + stTot;
+      var existingSt = null;
+      collected.forEach(function (c) { if (c.id === stDedupe) existingSt = c; });
+      var stSummaryLine = stDone + '/' + stTot + ' milestones' + (stSum ? (' \u00b7 ' + stSum) : '');
+      var stRes = {
+        learnerName: stStu,
+        learner: stStu,
+        lessonTitle: stLabel + ' (' + stDone + '/' + stTot + ')',
+        packet: { title: stLabel },
+        qrKind: 'stem',
+        qrSummaryText: stSummaryLine,
+        qrFocusText: stDone < stTot ? ((stTot - stDone) + ' milestone' + (stTot - stDone === 1 ? '' : 's') + ' remaining') : 'None',
+        items: [],
+      };
+      if (existingSt) {
+        existingSt.dups = (existingSt.dups || 0) + 1;
+        stats.duplicates++;
+        stats.lastDup = stRes;
+      } else {
+        var stStamp = new Date().toISOString();
+        var safeStStu = stStu.replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 32) || 'student';
+        var jsonPayload = JSON.stringify({
+          kind: 'alloflow-packets-stem-session',
+          schemaVersion: 1,
+          toolId: stTool,
+          toolTitle: stLabel,
+          learner: stStu,
+          exportedAt: stStamp,
+          milestonesDone: stDone,
+          milestonesTotal: stTot,
+          summary: stSum,
+          data: {},
+        });
+        collected.push({
+          id: stDedupe,
+          result: stRes,
+          truncated: false,
+          csvName: 'stem_qr_' + stTool + '_' + safeStStu + '_' + stStamp.slice(0, 10) + '.json',
+          csvText: jsonPayload,
+          dups: 0,
+        });
+        resultsExported = false;
+        stats.added++;
+        stats.lastAdded = stRes;
+      }
+    }
+
+    function ingestTypingTurnInQrObj(tpQr, stats) {
+      var stu = String(tpQr.s || 'TypingLearner').replace(/[^A-Za-z0-9 _.-]/g, '').trim().slice(0, 48) || 'TypingLearner';
+      var wpmVal = Math.max(0, Math.round(Number(tpQr.w) || 0));
+      var bestVal = Math.max(wpmVal, Math.round(Number(tpQr.b) || 0));
+      var accVal = Math.max(0, Math.min(100, Math.round(Number(tpQr.a) || 0)));
+      var sessN = Math.max(1, Math.round(Number(tpQr.n) || 1));
+      var tierTxt = String(tpQr.t || 'Home Row').replace(/[\r\n",]/g, ' ').trim().slice(0, 40) || 'Home Row';
+      var slowPairs = (Array.isArray(tpQr.sk) ? tpQr.sk : []).slice(0, 4).map(function (entry) {
+        var seg = String(entry || '').split(':');
+        return (seg.length === 2 && seg[0] && Number(seg[1]) > 0) ? (seg[0].slice(0, 4) + ':' + Math.round(Number(seg[1])) + 'ms') : '';
+      }).filter(Boolean);
+      var slowTxt = slowPairs.join('|');
+      var accItems = (Array.isArray(tpQr.ac) ? tpQr.ac : (typeof tpQr.ac === 'string' && tpQr.ac.trim() ? tpQr.ac.split('|') : []))
+        .slice(0, 12)
+        .map(function (entry) {
+          return String(entry || '').replace(/[\r\n",|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 48);
+        })
+        .filter(Boolean);
+      var accTxt = accItems.join('|');
+      var csvSafeCell = function (val) {
+        var s = String(val == null ? '' : val).replace(/\r\n?/g, '\n');
+        if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
+        return /[",\n]/.test(s) ? ('"' + s.replace(/"/g, '""') + '"') : s;
+      };
+      var dedupeId = 'tp-qr|' + stu.toLowerCase() + '|' + sessN + '|' + wpmVal + '|' + bestVal + '|' + accVal;
+      var existingTp = null;
+      collected.forEach(function (c) { if (c.id === dedupeId) existingTp = c; });
+      var tpSummaryLine = wpmVal + ' WPM \u00b7 ' + accVal + '% acc \u00b7 ' + sessN + (sessN === 1 ? ' session' : ' sessions') + (bestVal > wpmVal ? (' (Best ' + bestVal + ' WPM)') : '');
+      var tpRes = {
+        learnerName: stu,
+        learner: stu,
+        lessonTitle: 'Typing Practice (' + tierTxt + ')',
+        packet: { title: 'Typing Practice (' + tierTxt + ')' },
+        qrKind: 'typing',
+        qrSummaryText: tpSummaryLine,
+        qrFocusText: slowPairs.length ? ('Slowest keys: ' + slowPairs.join(', ')) : 'None',
+        items: [],
+      };
+      if (existingTp) {
+        existingTp.dups = (existingTp.dups || 0) + 1;
+        stats.duplicates++;
+        stats.lastDup = tpRes;
+      } else {
+        var stamp = new Date().toISOString();
+        var csvText = 'date,drill_id,drill_name,wpm,accuracy_pct,duration_sec,errors,chars_typed,student,slowest_keys,accommodations_used\n'
+          + [
+            stamp,
+            'typing-qr',
+            csvSafeCell('Typing Practice (' + tierTxt + ')'),
+            wpmVal,
+            accVal,
+            60,
+            0,
+            wpmVal * 5,
+            csvSafeCell(stu),
+            csvSafeCell(slowTxt),
+            csvSafeCell(accTxt),
+          ].join(',') + '\n';
+        var safeStu = stu.replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 32) || 'student';
+        collected.push({
+          id: dedupeId,
+          result: tpRes,
+          truncated: false,
+          csvName: 'typing_qr_' + safeStu + '_' + stamp.slice(0, 10) + '.csv',
+          csvText: csvText,
+          dups: 0,
+        });
+        resultsExported = false;
+        stats.added++;
+        stats.lastAdded = tpRes;
+      }
+    }
+
     function ingestText(rawText, fromCamera) {
-      var tokens = extractCodes(rawText);
       var stats = { added: 0, duplicates: 0, errors: 0, firstError: '', lastAdded: null, lastDup: null };
+      // Support multi-line / multi-photo batches containing Typing (tp-qr/1), STEM (st-qr/1), and/or sealed AFQR1: codes.
+      var rawLines = String(rawText || '').split(/\r?\n/);
+      var remainingLines = [];
+      var handledJson = false;
+      rawLines.forEach(function (ln) {
+        var trimmedLn = String(ln || '').trim();
+        if (!trimmedLn) return;
+        var stObj = parseStemTurnInQr(trimmedLn);
+        if (stObj) {
+          ingestStemTurnInQrObj(stObj, stats);
+          handledJson = true;
+          return;
+        }
+        var tpObj = parseTypingTurnInQr(trimmedLn);
+        if (tpObj) {
+          ingestTypingTurnInQrObj(tpObj, stats);
+          handledJson = true;
+          return;
+        }
+        remainingLines.push(trimmedLn);
+      });
+      if (!remainingLines.length) {
+        if (handledJson) {
+          finishIngest(stats, fromCamera);
+        } else {
+          setStatus(collectStatus, 'Paste a Turn-In QR code or sealed AFQR1: code first.', 'warn');
+        }
+        stats.done = Promise.resolve(stats);
+        return stats;
+      }
+      var restText = remainingLines.join('\n');
+      var stQr = parseStemTurnInQr(restText);
+      if (stQr) {
+        ingestStemTurnInQrObj(stQr, stats);
+        finishIngest(stats, fromCamera);
+        stats.done = Promise.resolve(stats);
+        return stats;
+      }
+      var tpQr = parseTypingTurnInQr(restText);
+      if (tpQr) {
+        ingestTypingTurnInQrObj(tpQr, stats);
+        finishIngest(stats, fromCamera);
+        stats.done = Promise.resolve(stats);
+        return stats;
+      }
+      var tokens = extractCodes(restText);
       if (!tokens.length) {
-        setStatus(collectStatus, 'Paste a sealed code starting with AFQR1: first.', 'warn');
+        if (handledJson) finishIngest(stats, fromCamera);
+        else setStatus(collectStatus, 'Paste a sealed code starting with AFQR1: or a Typing/STEM Turn-In QR code first.', 'warn');
         stats.done = Promise.resolve(stats);
         return stats;
       }
@@ -2055,6 +2664,7 @@
         if (!stats.firstError) stats.firstError = 'Type your QR password in step 1 first (the one you picked when you made the files), then scan again.';
         finishIngest(stats, fromCamera);
         stats.done = Promise.resolve(stats);
+        if (unlockBox && unlockBox.tagName === 'DETAILS') unlockBox.open = true;
         if (unlockPwInput && !fromCamera) { try { unlockPwInput.focus(); } catch (_) {} }
         return stats;
       }
@@ -2220,25 +2830,21 @@
       if (camBox) camBox.hidden = true;
       if (camToast) camToast.hidden = true;
       if (camToggleBtn) camToggleBtn.textContent = 'Start camera';
+      if (camFlipBtn) camFlipBtn.hidden = true;
     }
 
-    camToggleBtn.addEventListener('click', function () {
-      if (camStream || camStarting) {
-        stopCamera();
-        setStatus(collectStatus, 'Camera stopped.', '');
-        return;
-      }
-      if (!hasUsablePassword() && !hasUsableKey()) {
-        setStatus(collectStatus, 'Type your QR password first (at least 8 characters), or load a teacher key file under Advanced key-file unlock for older files.', 'warn');
-        if (unlockPwInput) { try { unlockPwInput.focus(); } catch (_) {} }
-        return;
-      }
+    function updateCamFlipLabel() {
+      if (!camFlipBtn) return;
+      camFlipBtn.textContent = camFacing === 'environment' ? 'Flip to front camera' : 'Flip to rear camera';
+    }
+
+    function startCameraStream() {
       if (!canRead || !hasCamera) return;
       var gen = ++camGen;
       camStarting = true;
       camToggleBtn.textContent = 'Stop camera';
       setStatus(collectStatus, 'Starting camera...', '');
-      root.navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (stream) {
+      root.navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camFacing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (stream) {
         if (gen !== camGen || doc.hidden) {
           try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
           if (gen === camGen) stopCamera();
@@ -2249,6 +2855,10 @@
         camVideo.srcObject = stream;
         camBox.hidden = false;
         camToggleBtn.textContent = 'Stop camera';
+        if (camFlipBtn) {
+          camFlipBtn.hidden = false;
+          updateCamFlipLabel();
+        }
         var playPromise = camVideo.play();
         if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(function () {});
         var busy = false;
@@ -2264,8 +2874,9 @@
               if (val === lastCamCode && now - lastCamAt < 3500) { lastCamAt = now; continue; }
               lastCamCode = val;
               lastCamAt = now;
-              if (!/^AFQR1:/i.test(val)) {
-                showCamToast('Saw a regular QR code, not an AlloFlow result code (expected AFQR1:).');
+              var isAlloQr = /^AFQR1:/i.test(val) || !!parseTypingTurnInQr(val) || !!parseStemTurnInQr(val);
+              if (!isAlloQr) {
+                showCamToast('Saw a regular QR code, not an AlloFlow result code (expected AFQR1:, Typing, or STEM Turn-In QR).');
                 continue;
               }
               ingestText(val, true).done.then(function (resCam) {
@@ -2278,29 +2889,59 @@
             }
           }, function () { busy = false; });
         }, 250);
+        var openModeNote = (!hasUsablePassword() && !hasUsableKey())
+          ? 'Camera on (Open Turn-In mode for Typing & STEM QRs; type a QR password above if scanning encrypted AFQR1: packet QRs).'
+          : 'Camera on. Hold up each student\'s QR code in turn; the camera stays ready for the next one.';
         showCamToast('Scanning... hold the student\'s QR code steady inside the frame.');
-        setStatus(collectStatus, 'Camera on. Hold up each student\'s QR code in turn; the camera stays ready for the next one.', '');
+        setStatus(collectStatus, openModeNote, '');
       }, function () {
         if (gen !== camGen) return;
         stopCamera();
-        setStatus(collectStatus, 'Could not start the camera. Check browser camera permission, or use Scan QR photo or Paste sealed code.', 'warn');
+        setStatus(collectStatus, 'Could not start the camera. Check browser camera permission, or use Scan QR photo or Paste Turn-In code.', 'warn');
       });
+    }
+
+    camToggleBtn.addEventListener('click', function () {
+      if (camStream || camStarting) {
+        stopCamera();
+        setStatus(collectStatus, 'Camera stopped.', '');
+        return;
+      }
+      startCameraStream();
     });
+
+    if (camFlipBtn) {
+      camFlipBtn.addEventListener('click', function () {
+        camFacing = camFacing === 'environment' ? 'user' : 'environment';
+        if (camStream || camStarting) {
+          stopCamera();
+          startCameraStream();
+        }
+      });
+    }
 
     qrImgBtn.addEventListener('click', function () {
       if (!hasUsablePassword() && !hasUsableKey()) {
-        setStatus(collectStatus, 'Type your QR password first (at least 8 characters), or load a teacher key file under Advanced key-file unlock for older files.', 'warn');
-        if (unlockPwInput) { try { unlockPwInput.focus(); } catch (_) {} }
-        return;
+        setStatus(collectStatus, 'Opening QR photo picker in Open Turn-In mode (for Typing & STEM QRs). For encrypted AFQR1: packet QRs, Type your QR password first (at least 8 characters), or load a teacher key file under Advanced key-file unlock.', '');
       }
       qrImgFile.value = '';
       qrImgFile.click();
     });
 
+    var MAX_QR_PHOTO_BYTES = 20 * 1024 * 1024;
+    var MAX_QR_PHOTOS = 40;
     qrImgFile.addEventListener('change', function () {
-      var files = Array.prototype.slice.call(qrImgFile.files || []);
-      if (!files.length || !canRead) return;
-      var scans = files.map(function (file) {
+      var allFiles = Array.prototype.slice.call(qrImgFile.files || []);
+      if (!allFiles.length || !canRead) return;
+      var overflowCount = allFiles.length > MAX_QR_PHOTOS ? (allFiles.length - MAX_QR_PHOTOS) : 0;
+      var files = allFiles.slice(0, MAX_QR_PHOTOS);
+      var oversizedCount = 0;
+      var found = [];
+      var scanOne = function (file) {
+        if (typeof file.size === 'number' && file.size > MAX_QR_PHOTO_BYTES) {
+          oversizedCount++;
+          return Promise.resolve();
+        }
         var getSource = typeof root.createImageBitmap === 'function'
           ? root.createImageBitmap(file)
           : new Promise(function (resolve, reject) {
@@ -2316,34 +2957,68 @@
             });
         return getSource.then(function (src) {
           var w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
+          var closeSrc = function () { if (src && typeof src.close === 'function') { try { src.close(); } catch (_) {} } };
           return readCodes(src, w, h, true).then(function (codes) {
-            if (src && typeof src.close === 'function') src.close();
+            closeSrc();
+            if (Array.isArray(codes) && codes.length) found = found.concat(codes);
             return codes;
+          }, function () {
+            closeSrc();
+            return [];
           });
-        }, function () { return []; });
+        }, function () {});
+      };
+      // Decode photos sequentially so a batch of high-res phone photos never spikes mobile RAM.
+      var chain = Promise.resolve();
+      files.forEach(function (file) {
+        chain = chain.then(function () { return scanOne(file); });
       });
-      Promise.all(scans).then(function (groups) {
-        var found = [];
-        groups.forEach(function (g) { found = found.concat(g); });
+      chain.then(function () {
+        var extraNote = '';
+        if (oversizedCount) extraNote += ' Skipped ' + oversizedCount + ' photo' + (oversizedCount === 1 ? '' : 's') + ' over 20 MB.';
+        if (overflowCount) extraNote += ' Only the first ' + MAX_QR_PHOTOS + ' photos were scanned (' + overflowCount + ' extra skipped).';
         if (!found.length) {
-          setStatus(collectStatus, 'No QR code was found in the chosen picture. Try a clearer photo in which the code fills more of the picture, or paste the code that starts with AFQR1:.', 'warn');
+          setStatus(collectStatus, 'No QR code was found in the chosen picture. Try a clearer photo in which the code fills more of the picture, or paste the code that starts with AFQR1:.' + extraNote, 'warn');
           return;
         }
-        ingestText(found.join('\n'), false);
+        var res = ingestText(found.join('\n'), false);
+        if (extraNote) {
+          Promise.resolve(res && res.done).then(function () {
+            if (collectStatus && collectStatus.textContent) collectStatus.textContent += extraNote;
+          });
+        }
       });
     });
 
     doc.addEventListener('keydown', function (ev) {
-      if (!ev || ev.key !== 'Escape' || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if ((ev.key === 'c' || ev.key === 'C') && !isEditableTarget(ev.target)) {
+        ev.preventDefault();
+        toggleCvdPalette();
+        return;
+      }
+      if (ev.key !== 'Escape') return;
       if (ev.target && typeof ev.target.closest === 'function' && ev.target.closest('[role="dialog"]')) return;
       if (camStream || camStarting) {
         ev.preventDefault();
         stopCamera();
         setStatus(collectStatus, 'Camera stopped.', '');
         if (camToggleBtn && typeof camToggleBtn.focus === 'function') { try { camToggleBtn.focus(); } catch (_) {} }
+        return;
+      }
+      if (demoPanel && !demoPanel.hidden) {
+        ev.preventDefault();
+        demoPanel.hidden = true;
+        announce('Closed sample sealed QR panel.');
+        if (demoStartBtn && typeof demoStartBtn.focus === 'function') { try { demoStartBtn.focus(); } catch (_) {} }
       }
     });
-    root.addEventListener('pagehide', stopCamera);
+    root.addEventListener('pagehide', function () {
+      stopCamera();
+      clearPwKeyCache();
+      lastClearedCollected = null;
+      syncUndoClearButton();
+    });
     doc.addEventListener('visibilitychange', function () { if (doc.hidden) stopCamera(); });
     root.addEventListener('beforeunload', function (e) {
       if (sealedWithUnsavedKey || (publicKeyCopied && unsavedPrivateKey()) || (collected.length > 0 && !resultsExported)) {
@@ -2353,7 +3028,8 @@
     });
 
     // --- Export collected results as .zip or hand off to packets-results.html ---
-    function buildResultsZipParts() {
+    function buildResultsZipParts(opts) {
+      opts = opts || {};
       var zip = ZIP.create();
       var seenNames = Object.create(null);
       collected.forEach(function (row) {
@@ -2374,25 +3050,36 @@
         }
         zip.add(finalName, row.csvText);
       });
+      if (Array.isArray(opts.expectedRoster) && opts.expectedRoster.length && !seenNames['packets-waiting.txt']) {
+        zip.add('Packets-waiting.txt', opts.expectedRoster.join('\n') + '\n');
+      }
       return zip.finish();
     }
 
     downloadZipBtn.addEventListener('click', function () {
       if (!collected.length) return;
-      var today = new Date().toISOString().slice(0, 10);
+      var today = localTodayIso();
       var name = 'sealed-qr-results__' + today + '.zip';
       downloadBlob(name, buildResultsZipParts(), 'application/zip');
       resultsExported = true;
-      setStatus(collectStatus, 'Downloaded ' + name + ' (' + collected.length + ' CSV file' + (collected.length === 1 ? '' : 's') + ').', 'ok');
+      setStatus(collectStatus, 'Downloaded ' + name + ' (' + collected.length + ' result file' + (collected.length === 1 ? '' : 's') + ').', 'ok');
     });
 
-    function redirectToResults(bytes) {
+    function buildResultsHandoffPayload() {
+      var rosterCodes = rosterInput ? parseRosterCheckoffList(rosterInput.value) : [];
+      var bytes = concatUint8(buildResultsZipParts(rosterCodes.length ? { expectedRoster: rosterCodes } : undefined));
+      var payload = { name: 'sealed-qr-results.zip', bytes: bytes.buffer };
+      if (rosterCodes.length) payload.expectedRoster = rosterCodes.slice();
+      return payload;
+    }
+
+    function redirectToResults(payload) {
       if (!HANDOFF || typeof HANDOFF.redirect !== 'function') {
         setStatus(collectStatus, 'Direct handoff is unavailable here. Press Download results (.zip) and drop it on Add up results.', 'warn');
         return;
       }
       resultsExported = true;
-      HANDOFF.redirect({ name: 'sealed-qr-results.zip', bytes: bytes.buffer }, 'packets-results.html', '#import-results').catch(function () {
+      HANDOFF.redirect(payload, 'packets-results.html', '#import-results').catch(function () {
         resultsExported = false;
         setStatus(collectStatus, 'This browser blocked temporary tab handoff. Press Download results (.zip) and drop it on Add up results.', 'warn');
       });
@@ -2400,21 +3087,21 @@
 
     openResultsBtn.addEventListener('click', function () {
       if (!collected.length) return;
-      var bytes = concatUint8(buildResultsZipParts());
+      var payload = buildResultsHandoffPayload();
       if (typeof root.BroadcastChannel === 'function' && HANDOFF && typeof HANDOFF.sendLiveResults === 'function') {
-        HANDOFF.sendLiveResults({ name: 'sealed-qr-results.zip', bytes: bytes.buffer }).then(function (sentLive) {
+        HANDOFF.sendLiveResults(payload).then(function (sentLive) {
           if (sentLive) {
             resultsExported = true;
             setStatus(collectStatus, 'Sent ' + collected.length + ' student result' + (collected.length === 1 ? '' : 's') + ' straight to your open Add up results tab — switch back to that tab to view them, or keep scanning.', 'ok');
             return;
           }
-          redirectToResults(bytes);
+          redirectToResults(payload);
         }).catch(function () {
-          redirectToResults(bytes);
+          redirectToResults(payload);
         });
         return;
       }
-      redirectToResults(bytes);
+      redirectToResults(payload);
     });
 
     if (openClassBtn) {
@@ -2433,11 +3120,79 @@
       });
     }
 
+    var openConsoleBtn = $('open-console');
+    if (!openConsoleBtn && openResultsBtn && openResultsBtn.parentNode) {
+      openConsoleBtn = makeEl('button', {
+        type: 'button',
+        id: 'open-console',
+        class: 'btn',
+        'data-open-console': '1',
+        text: 'Open in Classroom Console',
+      });
+      var consoleAnchor = (openClassBtn && openClassBtn.parentNode === openResultsBtn.parentNode) ? openClassBtn : openResultsBtn;
+      if (consoleAnchor.nextSibling) openResultsBtn.parentNode.insertBefore(openConsoleBtn, consoleAnchor.nextSibling);
+      else openResultsBtn.parentNode.appendChild(openConsoleBtn);
+    }
+    if (openConsoleBtn) {
+      openConsoleBtn.addEventListener('click', function () {
+        if (!collected.length) return;
+        var bytes = concatUint8(buildResultsZipParts());
+        if (!HANDOFF || typeof HANDOFF.redirect !== 'function') {
+          setStatus(collectStatus, 'Press Download results (.zip) and import it in Classroom Console.', 'warn');
+          return;
+        }
+        resultsExported = true;
+        var consoleHash = (HANDOFF && HANDOFF.RESULTS_HASH) ? HANDOFF.RESULTS_HASH : '#import-results';
+        HANDOFF.redirect({ name: 'sealed-qr-results.zip', bytes: bytes.buffer }, 'packets-district-console.html', consoleHash).catch(function () {
+          resultsExported = false;
+          setStatus(collectStatus, 'This browser blocked temporary tab handoff. Press Download results (.zip) and import it in Classroom Console.', 'warn');
+        });
+      });
+    }
+
+    function syncUndoClearButton() {
+      var btn = $('undo-clear-collected');
+      if (!lastClearedCollected || !lastClearedCollected.length) {
+        if (btn) btn.hidden = true;
+        return;
+      }
+      if (!btn && collectStatus && collectStatus.parentNode) {
+        btn = makeEl('button', {
+          type: 'button',
+          id: 'undo-clear-collected',
+          class: 'btn btn-small',
+          on: { click: function () {
+            if (!lastClearedCollected || !lastClearedCollected.length) return;
+            var restored = lastClearedCollected.slice();
+            var prevExported = lastClearedExported;
+            lastClearedCollected = null;
+            collected = restored;
+            resultsExported = prevExported;
+            syncUndoClearButton();
+            renderCollected();
+            setStatus(collectStatus, 'Restored ' + collected.length + ' cleared student result' + (collected.length === 1 ? '' : 's') + '.', 'ok');
+          } }
+        });
+        if (collectStatus.nextSibling) collectStatus.parentNode.insertBefore(btn, collectStatus.nextSibling);
+        else collectStatus.parentNode.appendChild(btn);
+      }
+      if (btn) {
+        btn.textContent = 'Undo clear (' + lastClearedCollected.length + ')';
+        btn.hidden = false;
+      }
+    }
+
     clearCollectedBtn.addEventListener('click', function () {
+      if (collected.length) {
+        lastClearedCollected = collected.slice();
+        lastClearedExported = resultsExported;
+      }
       collected = [];
       resultsExported = false;
+      clearPwKeyCache();
       renderCollected();
-      setStatus(collectStatus, 'Cleared collected results from this tab.', '');
+      syncUndoClearButton();
+      setStatus(collectStatus, 'Cleared collected results from this tab.' + (lastClearedCollected && lastClearedCollected.length ? ' Press Undo clear if that was a mistake.' : ''), '');
     });
 
     if (loadCollectedSession()) {
@@ -2458,14 +3213,19 @@
         renderKey();
         setStatus(keyStatus, 'Class key ready in this browser (Key ID ' + activeKey.fingerprint + '). You can scan student QR codes right away.', 'ok');
         if (root.location && /^#scan(?:-more)?(?:=|$)/i.test(root.location.hash) && camToggleBtn) {
-          try { camToggleBtn.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); } catch (_) {}
+          scrollIntoViewRespectingMotion(camToggleBtn, { block: 'center' });
           try { camToggleBtn.focus(); } catch (_) {}
         }
       }, function () {});
     }
 
-    if (root.location && /^#scan(?:-more)?(?:=|$)/i.test(root.location.hash) && unlockPwInput) {
-      try { unlockPwInput.focus(); } catch (_) {}
+    if (root.location && /^#scan(?:-more)?(?:=|$)/i.test(root.location.hash)) {
+      if (camToggleBtn) {
+        try { camToggleBtn.focus(); } catch (_) {}
+      } else if (unlockPwInput) {
+        if (unlockBox && unlockBox.tagName === 'DETAILS') unlockBox.open = true;
+        try { unlockPwInput.focus(); } catch (_) {}
+      }
     }
 
     var keyfileFold = $('qr-keyfile-fold');
@@ -2493,7 +3253,16 @@
         }
       }).catch(function () {});
     }
-    root.AlloPacketQrTools = { qrLiteracyDiLinks: qrLiteracyDiLinks };
+    ensureSrStatus();
+    mountCvdPaletteToggle();
+    wireRovingButtons(doc.querySelector('.qr-demo-controls .qr-actions'), 'button');
+    wireRovingButtons(doc.querySelector('#collected-wrap .qr-collected-head .qr-actions'), 'button');
+    wireRovingButtons(doc.querySelector('#cam-method .qr-actions'), 'button');
+    root.AlloPacketQrTools = {
+      qrLiteracyDiLinks: qrLiteracyDiLinks,
+      parseRosterCheckoffList: parseRosterCheckoffList,
+      updateRosterCheckoff: updateRosterCheckoff,
+    };
   }
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot);

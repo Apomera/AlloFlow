@@ -71,6 +71,46 @@ describe('generated items are answerable, on the line, and reachable', () => {
     expect(E.parseAnswer('−2').value).toBe(-2);
   });
 
+  it('reads the notation used by several number keyboards, including spaced fractions', () => {
+    for (const value of ['0.75', '٫٧٥', '۰٫۷۵', '٠,٧٥', '０．７５', '०.७५', '0,75', '৩ ⁄ ৪', '٣ / ٤']) {
+      expect(E.parseAnswer(value)?.value, value).toBe(0.75);
+    }
+    expect(E.parseAnswer('\u061c−١ ٣/٤')).toMatchObject({ value: -1.75, kind: 'mixed' });
+    expect(E.parseAnswer('1,25')).toMatchObject({ kind: 'number', value: 1.25 });
+    expect(E.parseAnswer('0,125')?.value).toBe(0.125);
+    for (const bad of ['1,000', '1٬000', '1,1.1', '1,2,3', '٢٠/٠', '٤٫٫١', '1e4', '١ ٩', '9'.repeat(500), '3/' + '9'.repeat(500)]) {
+      expect(E.parseAnswer(bad), bad).toBeNull();
+    }
+  });
+
+  it('preserves every tick from one whole below zero through two wholes in every supported division', () => {
+    let failure;
+    for (let d = 1; d <= 100; d++) {
+      for (let n = -d; n <= 2 * d; n++) {
+        const value = n / d;
+        const x = E.fractionPoint(value, d);
+        const onFourths = E.fractionPoint(value, 4);
+        const shownDecimal = Number(x.decimal.replace('…', ''));
+        const sameUnit = E.sameUnitComparison(x, onFourths);
+        if (!x.known || !x.onTick || x.n / x.d !== value || !sameUnit || sameUnit.left !== sameUnit.right
+          || (!x.repeating && shownDecimal !== value)
+          || (x.repeating && (Math.abs(shownDecimal) > Math.abs(value) || Math.abs(shownDecimal - value) > 1e-6))) {
+          failure = { value, n, d, x, onFourths, sameUnit };
+          break;
+        }
+      }
+      if (failure) break;
+    }
+    expect(failure).toBeUndefined();
+  });
+
+  it('labels finite values accurately and never adds an ellipsis after a rounded digit', () => {
+    expect(E.fractionPoint(0.3333, 3)).toMatchObject({ onTick: false, repeating: false, decimal: '0.3333', fraction: '3333/10000' });
+    expect(E.fractionPoint(2 / 3, 4)).toMatchObject({ onTick: false, repeating: true, fraction: '2/3', decimal: '0.666666…' });
+    expect(E.fractionPoint(1 / 64, 4)).toMatchObject({ decimal: '0.015625', percent: '1.5625%' });
+    expect(E.sameUnitComparison(E.fractionPoint(-1 / 3, 3), E.fractionPoint(-0.333, 4))).toEqual({ left: -1000, right: -999, unit: 3000 });
+  });
+
   it('position items cannot be answered with typed text', () => {
     const pw = item({ type: 'placeWhole', answer: 'position', target: 7, tol: 0.49, snap: 1, line: { min: 0, max: 10, step: 1, labels: [0, 5, 10] } });
     expect(E.grade(pw, { text: '7' }).valid).toBe(false);

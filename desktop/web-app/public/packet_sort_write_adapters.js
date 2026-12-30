@@ -218,6 +218,24 @@
     if (!starters.length) starters = ['One key idea is...', 'An important detail is...', 'In conclusion...'];
     if (!checklist.length) checklist = ['I answered the prompt clearly.', 'I included details from the topic.', 'I read over my writing.'];
     var minWords = Math.max(3, Math.min(250, Math.floor(Number(r.minWords) || 12)));
+    var mentorText = (Array.isArray(r.mentorText) ? r.mentorText : []).slice(0, 6).map(function (m) {
+      if (!m || typeof m !== 'object') return null;
+      var txt = str(m.text, 220), role = str(m.role, 32);
+      return txt && role ? { text: txt, role: role } : null;
+    }).filter(Boolean);
+    var plannerFields = (Array.isArray(r.plannerFields) ? r.plannerFields : []).slice(0, 5).map(function (pf, pi) {
+      if (typeof pf === 'string') { var l = str(pf, 48); return l ? { id: 'p' + (pi + 1), label: l, placeholder: '' } : null; }
+      if (!pf || typeof pf !== 'object') return null;
+      var lbl = str(pf.label, 48);
+      return lbl ? { id: safeId(pf.id, 'p' + (pi + 1)), label: lbl, placeholder: str(pf.placeholder, 120) } : null;
+    }).filter(Boolean);
+    var transitionBank = (Array.isArray(r.transitionBank) ? r.transitionBank : []).map(function (t) { return str(t, 40); }).filter(Boolean).slice(0, 12);
+    var combineWarmup = (Array.isArray(r.combineWarmup) ? r.combineWarmup : []).slice(0, 3).map(function (cw) {
+      if (!cw || typeof cw !== 'object') return null;
+      var a = str(cw.a, 140), b = str(cw.b, 140);
+      if (!a || !b) return null;
+      return { a: a, b: b, cue: str(cw.cue || 'because / while / and', 40), model: str(cw.model, 240) };
+    }).filter(Boolean);
     return {
       id: id,
       word: str(r.word || r.title || 'Tiered Writing', 60),
@@ -229,6 +247,10 @@
       passage: cleanMultiline(r.passage, 1800),
       minWords: minWords,
       wordBank: wordBank,
+      transitionBank: transitionBank,
+      mentorText: mentorText,
+      plannerFields: plannerFields,
+      combineWarmup: combineWarmup,
       frames: frames,
       starters: starters,
       checklist: checklist,
@@ -1289,6 +1311,100 @@
     var previewEl = el('p', { class: 'tw-preview', 'data-tw-preview': '' });
     var printSheet = el('section', { class: 'tw-print-sheet', 'data-tw-print': '', 'aria-label': L.tw_print_heading || 'Student Writing Sheet' });
 
+    // Wave 4 (2026-12-26): Transparent Zero-AI Structural Revision Coach (Practice only)
+    var transitionBank = Array.isArray(item.transitionBank) ? item.transitionBank : [];
+    var coachBox = !ctx.check ? el('section', { class: 'tw-revision-coach', 'data-tw-revision-coach': '', 'aria-label': 'Writing checklist', style: 'margin:10px 0;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft)' }) : null;
+    var coachPills = !ctx.check ? {
+      bounds: el('span', { 'data-tw-rc': 'bounds', style: 'display:inline-block;margin:2px 6px 2px 0;padding:4px 9px;border-radius:999px;border:1.5px solid var(--line);font-size:.82rem;font-weight:700', text: '\u25CB Complete sentences (. ! ?)' }),
+      trans: el('span', { 'data-tw-rc': 'trans', style: 'display:inline-block;margin:2px 6px 2px 0;padding:4px 9px;border-radius:999px;border:1.5px solid var(--line);font-size:.82rem;font-weight:700', text: '\u25CB Transition / connector' }),
+      vocab: wordBank.length ? el('span', { 'data-tw-rc': 'vocab', style: 'display:inline-block;margin:2px 6px 2px 0;padding:4px 9px;border-radius:999px;border:1.5px solid var(--line);font-size:.82rem;font-weight:700', text: '\u25CB Unit words used: 0' }) : null,
+      variety: el('span', { 'data-tw-rc': 'variety', style: 'display:inline-block;margin:2px 6px 2px 0;padding:4px 9px;border-radius:999px;border:1.5px solid var(--line);font-size:.82rem;font-weight:700', text: '\u25CB Varied sentence starters' }),
+      rhythm: el('span', { 'data-tw-rc': 'rhythm', style: 'display:inline-block;margin:2px 6px 2px 0;padding:4px 9px;border-radius:999px;border:1.5px solid var(--line);font-size:.82rem;font-weight:700', text: '\u25CB Sentence rhythm' }),
+    } : null;
+    var coachTipEl = !ctx.check ? el('p', { 'data-tw-rc-tip': '', class: 'muted', style: 'margin:6px 0 0;font-size:.84rem', hidden: true, text: '' }) : null;
+    var acadSpotEl = !ctx.check ? el('p', { 'data-tw-acad-words': '', class: 'muted', style: 'margin:4px 0 0;font-size:.84rem;font-weight:700', hidden: true, text: '' }) : null;
+    if (coachBox && coachPills) {
+      coachBox.appendChild(el('p', { style: 'margin:0 0 6px;font-size:.86rem;font-weight:700', text: 'Writing checklist \u2014 your teacher reviews your ideas' }));
+      coachBox.appendChild(el('div', {}, [coachPills.bounds, coachPills.trans, coachPills.vocab, coachPills.variety, coachPills.rhythm].filter(Boolean)));
+      if (acadSpotEl) coachBox.appendChild(acadSpotEl);
+      if (coachTipEl) coachBox.appendChild(coachTipEl);
+    }
+    var refreshRevisionCoach = function (text) {
+      if (!coachPills) return;
+      var val = String(text || '').trim();
+      var sents = val ? (val.match(/[^.!?]+[.!?]+/g) || []) : [];
+      var hasBounds = sents.length > 0 && /^[A-Z"\u201c]/.test(val) && /[.!?]["'\u201d]?$/.test(val);
+      var low = val.toLowerCase();
+      var hasTrans = /\b(?:first|next|then|finally|because|however|although|therefore|for example|in addition|also|in conclusion|for these reasons|meanwhile|consequently|on the other hand|furthermore)\b/i.test(val)
+        || transitionBank.some(function (t) { return low.indexOf(t.toLowerCase().replace(/,$/, '')) >= 0; });
+      var usedVocab = wordBank.filter(function (w) { return low.indexOf(String(w || '').toLowerCase()) >= 0; });
+      var repeatStarter = false;
+      var repeatedWord = '';
+      if (sents.length >= 3) {
+        var firsts = sents.map(function (s) { return (s.trim().split(/\s+/)[0] || '').toLowerCase().replace(/[^a-z]/g, ''); });
+        for (var si = 0; si <= firsts.length - 3; si++) {
+          if (firsts[si] && firsts[si] === firsts[si + 1] && firsts[si] === firsts[si + 2]) { repeatStarter = true; repeatedWord = firsts[si]; break; }
+        }
+      }
+      var sentWordCounts = sents.map(function (s) { return countWords(s); }).filter(function (n) { return n > 0; });
+      var longestSent = sentWordCounts.length ? Math.max.apply(null, sentWordCounts) : 0;
+      var shortestSent = sentWordCounts.length ? Math.min.apply(null, sentWordCounts) : 0;
+      var hasRunOn = longestSent >= 35;
+      var rhythmOk = sentWordCounts.length >= 2 && !hasRunOn && (longestSent - shortestSent >= 3 || longestSent >= 8);
+      var varietyOk = sents.length > 0 && !repeatStarter;
+      coachPills.bounds.textContent = (hasBounds ? '\u2713 ' : '\u25CB ') + 'Complete sentences (. ! ?)';
+      coachPills.bounds.style.borderColor = hasBounds ? '#065f46' : 'var(--line)';
+      coachPills.trans.textContent = (hasTrans ? '\u2713 ' : '\u25CB ') + 'Transition / connector';
+      coachPills.trans.style.borderColor = hasTrans ? '#065f46' : 'var(--line)';
+      if (coachPills.vocab) {
+        coachPills.vocab.textContent = (usedVocab.length > 0 ? '\u2713 ' : '\u25CB ') + 'Unit words used: ' + usedVocab.length + '/' + wordBank.length;
+        coachPills.vocab.style.borderColor = usedVocab.length > 0 ? '#065f46' : 'var(--line)';
+      }
+      coachPills.variety.textContent = (repeatStarter ? '! Vary repeated starter' : (varietyOk ? '\u2713 Varied sentence starters' : '\u25CB Varied sentence starters'));
+      coachPills.variety.style.borderColor = repeatStarter ? '#b45309' : (varietyOk ? '#065f46' : 'var(--line)');
+      if (coachPills.rhythm) {
+        coachPills.rhythm.textContent = hasRunOn ? ('! Long sentence (' + longestSent + ' words)') : (rhythmOk ? '\u2713 Varied sentence length' : '\u25CB Sentence rhythm');
+        coachPills.rhythm.style.borderColor = hasRunOn ? '#b45309' : (rhythmOk ? '#065f46' : 'var(--line)');
+      }
+      if (coachTipEl) {
+        if (repeatStarter && repeatedWord) {
+          coachTipEl.textContent = 'Tip: 3 sentences start with "' + repeatedWord + '". Try a transition from your bank or combine two ideas.';
+          coachTipEl.hidden = false;
+        } else if (hasRunOn) {
+          coachTipEl.textContent = 'Tip: One sentence is ' + longestSent + ' words long. Read it aloud with the Ear Test and split it into two clear sentences.';
+          coachTipEl.hidden = false;
+        } else {
+          coachTipEl.textContent = '';
+          coachTipEl.hidden = true;
+        }
+      }
+      if (acadSpotEl) {
+        var foundAcad = [];
+        var seenAcad = Object.create(null);
+        var addHit = function (tok) {
+          var c = String(tok || '').trim().replace(/,$/, '');
+          var k = c.toLowerCase();
+          if (c && !seenAcad[k] && foundAcad.length < 10) { seenAcad[k] = true; foundAcad.push(c); }
+        };
+        usedVocab.forEach(addHit);
+        transitionBank.forEach(function (t) {
+          var cleanT = String(t || '').trim().replace(/,$/, '');
+          if (cleanT && low.indexOf(cleanT.toLowerCase()) >= 0) addHit(cleanT);
+        });
+        var commonAcad = ['evidence', 'because', 'however', 'although', 'therefore', 'for example', 'in addition', 'in conclusion', 'consequently', 'furthermore', 'meanwhile'];
+        commonAcad.forEach(function (t) {
+          if (new RegExp('\\b' + t.replace(/\s+/g, '\\s+') + '\\b', 'i').test(val)) addHit(t);
+        });
+        if (foundAcad.length) {
+          acadSpotEl.textContent = '\u2605 Academic words & transitions used (' + foundAcad.length + '): ' + foundAcad.join(', ');
+          acadSpotEl.hidden = false;
+        } else {
+          acadSpotEl.textContent = '';
+          acadSpotEl.hidden = true;
+        }
+      }
+    };
+
     var syncPrintSheet = function () {
       var text = activeLevel === 'frames' ? assembleFramesText() : String(editor.value || '').trim();
       var wc = countWords(currentText());
@@ -1311,6 +1427,7 @@
         var assembled = assembleFramesText();
         previewEl.textContent = assembled || 'Fill in the blanks above to build your response.';
       }
+      refreshRevisionCoach(text);
       syncPrintSheet();
     };
 
@@ -1574,6 +1691,21 @@
       text: L.tw_submit || 'Finish writing',
     });
 
+    var earTestBtn = (!ctx.check && typeof ctx.speakText === 'function') ? el('button', {
+      type: 'button',
+      'data-tw-ear-test': '',
+      on: {
+        click: function () {
+          var txt = currentText();
+          if (txt) {
+            if (ctx.support) ctx.support('ear_test_read_aloud');
+            ctx.speakText(txt, earTestBtn);
+          }
+        },
+      },
+      text: L.tw_ear_test || 'Hear my draft (Ear Test)',
+    }) : null;
+
     var printBtn = el('button', {
       type: 'button',
       'data-tw-print-btn': '',
@@ -1586,6 +1718,135 @@
       },
       text: L.tw_print || 'Print my writing',
     });
+
+    // Wave 4 Stage 1: Interactive Mentor Deconstruction (Practice only, optional)
+    var mentorPanel = null;
+    var mentorItems = (!ctx.check && Array.isArray(item.mentorText) && item.mentorText.length) ? item.mentorText : [];
+    if (mentorItems.length) {
+      var roleSet = [];
+      mentorItems.forEach(function (m) { if (roleSet.indexOf(m.role) < 0) roleSet.push(m.role); });
+      var activeRole = roleSet[0] || '';
+      var roleBtns = [];
+      var mStatus = el('p', { class: 'muted', role: 'status', 'aria-live': 'polite', style: 'margin:6px 0 0;font-size:.86rem', text: 'Select a part label below, then tap each model sentence to spot how the mentor paragraph is built.' });
+      var roleBar = el('div', { class: 'row', style: 'gap:6px;margin:6px 0 8px', role: 'group', 'aria-label': 'Mentor part labels' }, roleSet.map(function (role) {
+        var rb = el('button', {
+          type: 'button',
+          class: 'sw-chip',
+          'data-tw-mentor-role': role,
+          'aria-pressed': role === activeRole ? 'true' : 'false',
+          text: '[' + role.toUpperCase() + ']',
+          on: {
+            click: function () {
+              activeRole = role;
+              roleBtns.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-tw-mentor-role') === role ? 'true' : 'false'); });
+            },
+          },
+        });
+        roleBtns.push(rb);
+        return rb;
+      }));
+      var mList = el('div', { style: 'display:grid;gap:6px' }, mentorItems.map(function (m, mi) {
+        var tagSpan = el('span', { 'data-tw-mentor-tag': String(mi), style: 'font-weight:800;margin-inline-end:6px', text: '[?]' });
+        return el('button', {
+          type: 'button',
+          'data-tw-mentor-sent': String(mi),
+          style: 'text-align:start;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer',
+          on: {
+            click: function () {
+              if (activeRole === m.role) {
+                tagSpan.textContent = '\u2713 [' + m.role.toUpperCase() + ']';
+                mStatus.textContent = 'Nice spot! That sentence is the ' + m.role + '.';
+                if (ctx.support) ctx.support('mentor_deconstruct');
+              } else {
+                mStatus.textContent = 'Try another label for that sentence (Hint: look for ' + m.role + ').';
+              }
+            },
+          },
+        }, [tagSpan, el('span', { text: m.text })]);
+      }));
+      mentorPanel = el('details', { class: 'tw-mentor-details', 'data-tw-mentor-studio': '', style: 'margin:8px 0;padding:10px 12px;border:1.5px solid var(--accent);border-radius:12px;background:var(--soft)' }, [
+        el('summary', { style: 'font-weight:700;cursor:pointer', text: 'Step 1 (Optional): Study & Label a Mentor Model' }),
+        roleBar,
+        mList,
+        mStatus,
+      ]);
+    }
+
+    // Wave 4 Stage 2: Graphic Planner -> Draft Auto-Transfer (Practice only, optional)
+    var plannerPanel = null;
+    var plannerFields = (!ctx.check && Array.isArray(item.plannerFields) && item.plannerFields.length) ? item.plannerFields : [];
+    if (plannerFields.length) {
+      var pInputs = [];
+      var pGrid = el('div', { style: 'display:grid;gap:8px;margin:8px 0' }, plannerFields.map(function (pf) {
+        var inp = el('input', {
+          type: 'text',
+          maxlength: '240',
+          'data-tw-plan-input': pf.id,
+          placeholder: pf.placeholder || ('Jot quick notes for ' + pf.label + '...'),
+          style: 'width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:var(--card);color:var(--ink)',
+        });
+        pInputs.push(inp);
+        return el('label', { style: 'display:grid;gap:3px;font-weight:700;font-size:.9rem' }, [
+          el('span', { text: pf.label }),
+          inp,
+        ]);
+      }));
+      var moveBtn = el('button', {
+        type: 'button',
+        class: 'sw-btn-sm',
+        'data-tw-plan-move': '',
+        text: 'Move my notes into draft',
+        on: {
+          click: function () {
+            if (locked) return;
+            var chunks = pInputs.map(function (inp) { return String(inp.value || '').trim(); }).filter(Boolean);
+            if (!chunks.length) return;
+            var joined = chunks.map(function (c) { return /[.!?]$/.test(c) ? c : (c + '.'); }).join(' ');
+            if (activeLevel === 'frames') applyLevel('starters', false);
+            var cur = String(editor.value || '').trim();
+            editor.value = (cur ? (cur + ' ' + joined) : joined);
+            if (ctx.support) ctx.support('planner_to_draft');
+            updateCount();
+            editor.focus();
+          },
+        },
+      });
+      plannerPanel = el('details', { class: 'tw-planner-details', 'data-tw-planner': '', style: 'margin:8px 0;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)' }, [
+        el('summary', { style: 'font-weight:700;cursor:pointer', text: 'Step 2 (Optional): Plan Your Ideas First' }),
+        pGrid,
+        moveBtn,
+      ]);
+    }
+
+    // Wave 4 Stage 3: Click-to-Insert Transition Bank
+    var transitionWrap = (!ctx.check && transitionBank.length) ? el('div', { class: 'tw-transitions', 'data-tw-transitions': '', style: 'margin:8px 0' }, [
+      el('p', { class: 'sw-label', text: 'Transitions (tap to insert into your draft)' }),
+      el('div', { class: 'row tw-chips' }, transitionBank.map(function (tr) {
+        return el('button', {
+          type: 'button',
+          class: 'sw-chip',
+          'data-tw-transition': tr,
+          text: '+ ' + tr,
+          on: {
+            click: function () {
+              if (locked) return;
+              if (activeLevel === 'frames' && blankInputs.length) {
+                var target = lastBlank && !lastBlank.disabled ? lastBlank : blankInputs[0];
+                insertIntoBlank(target, tr);
+                target.focus();
+              } else {
+                var cur = String(editor.value || '');
+                var sep = cur && !/\s$/.test(cur) ? ' ' : '';
+                editor.value = cur + sep + tr + ' ';
+                editor.focus();
+              }
+              if (ctx.support) ctx.support('transition_tap');
+              updateCount();
+            },
+          },
+        });
+      })),
+    ]) : null;
 
     var hintBox = (!ctx.check && item.hint) ? el('p', { class: 'sw-hint', hidden: true, 'data-tw-hint': '', text: item.hint }) : null;
     var hintBtn = (!ctx.check && item.hint) ? el('button', {
@@ -1646,11 +1907,153 @@
         text: 'Gradual release — Prompt ' + item.fadeStep + ' of ' + item.fadeTotal + ': starts at ' + levelLabelOf(activeLevel) + ' (you can adjust anytime).',
       }));
     }
+    // Wave 7 (2026-12-26): Optional Sentence-Combining Mini-Warm-Up (WWC Writing to Read strong-evidence routine)
+    var combinePanel = null;
+    var combineList = (!ctx.check && Array.isArray(item.combineWarmup) && item.combineWarmup.length) ? item.combineWarmup : [];
+    if (combineList.length) {
+      var cwRows = combineList.map(function (cw, ci) {
+        var cwInp = el('input', {
+          type: 'text',
+          'data-tw-combine-input': String(ci),
+          maxlength: '240',
+          placeholder: 'Combine both sentences using (' + cw.cue + ')...',
+          style: 'width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:var(--card);color:var(--ink)',
+        });
+        var cwModel = cw.model ? el('p', { class: 'muted', 'data-tw-combine-model': String(ci), hidden: true, style: 'margin:4px 0 0;font-size:.86rem', text: 'One strong model: ' + cw.model }) : null;
+        var cwBtns = [];
+        if (cwModel) {
+          cwBtns.push(el('button', {
+            type: 'button',
+            class: 'sw-btn-sm',
+            'data-tw-combine-compare': String(ci),
+            text: 'Compare with model',
+            on: { click: function () { cwModel.hidden = !cwModel.hidden; if (ctx.support) ctx.support('sentence_combine_warmup'); } },
+          }));
+        }
+        cwBtns.push(el('button', {
+          type: 'button',
+          class: 'sw-btn-sm',
+          'data-tw-combine-insert': String(ci),
+          text: 'Copy into draft',
+          on: {
+            click: function () {
+              if (locked) return;
+              var val = String(cwInp.value || '').trim();
+              if (!val) return;
+              if (activeLevel === 'frames') applyLevel('starters', false);
+              editor.value = editor.value ? (editor.value.replace(/\s+$/, '') + ' ' + val) : val;
+              if (ctx.support) ctx.support('sentence_combine_warmup');
+              updateCount();
+            },
+          },
+        }));
+        return el('div', { style: 'margin:6px 0;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)' }, [
+          el('p', { style: 'margin:0 0 4px;font-size:.9rem', text: 'Sentence A: ' + cw.a }),
+          el('p', { style: 'margin:0 0 6px;font-size:.9rem', text: 'Sentence B: ' + cw.b + '   (Try: ' + cw.cue + ')' }),
+          cwInp,
+          el('div', { class: 'row', style: 'margin-top:6px;gap:6px' }, cwBtns),
+          cwModel,
+        ]);
+      });
+      combinePanel = el('details', { class: 'tw-combine-details', 'data-tw-combine-warmup': '', style: 'margin:8px 0;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft)' }, [
+        el('summary', { style: 'font-weight:700;cursor:pointer', text: 'Warm-Up (Optional): Sentence Combining Practice' }),
+      ].concat(cwRows));
+    }
+
+    if (mentorPanel) root.appendChild(mentorPanel);
+    if (combinePanel) root.appendChild(combinePanel);
+    if (plannerPanel) root.appendChild(plannerPanel);
     root.appendChild(switcher);
+    if (transitionWrap) root.appendChild(transitionWrap);
     root.appendChild(framesPanel);
     root.appendChild(editorPanel);
+    if (coachBox) root.appendChild(coachBox);
     root.appendChild(countEl);
-    root.appendChild(el('div', { class: 'row sw-actions' }, [submitBtn, printBtn]));
+    var copyDraftBtn = !ctx.check ? el('button', {
+      type: 'button',
+      'data-tw-copy-draft': '',
+      text: 'Copy clean draft',
+      on: {
+        click: function () {
+          var txt = String(currentText() || '').trim();
+          if (!txt) {
+            if (typeof ctx.announce === 'function') ctx.announce('Write a response first before copying.');
+            return;
+          }
+          var markCopied = function () {
+            copyDraftBtn.textContent = 'Copied draft \u2713';
+            if (typeof ctx.announce === 'function') ctx.announce('Copied clean draft to clipboard.');
+            if (win && typeof win.setTimeout === 'function') {
+              win.setTimeout(function () { copyDraftBtn.textContent = 'Copy clean draft'; }, 2000);
+            }
+          };
+          var fallbackCopy = function () {
+            try {
+              var ta = doc.createElement('textarea');
+              ta.value = txt;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.left = '-9999px';
+              doc.body.appendChild(ta);
+              ta.select();
+              doc.execCommand('copy');
+              doc.body.removeChild(ta);
+              markCopied();
+            } catch (_) {}
+          };
+          if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+            win.navigator.clipboard.writeText(txt).then(markCopied, fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+        },
+      },
+    }) : null;
+    var downloadDraftBtn = !ctx.check ? el('button', {
+      type: 'button',
+      'data-tw-download-draft': '',
+      text: 'Save draft (.txt)',
+      on: {
+        click: function () {
+          var txt = String(currentText() || '').trim();
+          if (!txt) {
+            if (typeof ctx.announce === 'function') ctx.announce('Write a response first before saving a text draft.');
+            return;
+          }
+          var out = [
+            String(item.word || 'My Writing Draft').trim(),
+            item.prompt ? ('Prompt: ' + String(item.prompt).trim()) : '',
+            '',
+            txt,
+            '',
+          ].filter(function (v, idx) { return idx !== 1 || !!v; }).join('\n');
+          try {
+            var BlobCtor = win && win.Blob ? win.Blob : (typeof Blob === 'function' ? Blob : null);
+            var UrlApi = win && win.URL ? win.URL : (typeof URL !== 'undefined' ? URL : null);
+            if (BlobCtor && UrlApi && typeof UrlApi.createObjectURL === 'function') {
+              var slug = String(item.word || 'my-draft').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'my-draft';
+              var blob = new BlobCtor([out], { type: 'text/plain;charset=utf-8' });
+              var url = UrlApi.createObjectURL(blob);
+              var a = doc.createElement('a');
+              a.href = url;
+              a.download = slug + '-draft.txt';
+              doc.body.appendChild(a);
+              a.click();
+              doc.body.removeChild(a);
+              if (win && typeof win.setTimeout === 'function') {
+                win.setTimeout(function () { try { UrlApi.revokeObjectURL(url); } catch (_) {} }, 1500);
+              }
+              downloadDraftBtn.textContent = 'Saved .txt \u2713';
+              if (typeof ctx.announce === 'function') ctx.announce('Saved clean text draft.');
+              if (win && typeof win.setTimeout === 'function') {
+                win.setTimeout(function () { downloadDraftBtn.textContent = 'Save draft (.txt)'; }, 2000);
+              }
+            }
+          } catch (_) {}
+        },
+      },
+    }) : null;
+    root.appendChild(el('div', { class: 'row sw-actions' }, [submitBtn, earTestBtn, copyDraftBtn, downloadDraftBtn, printBtn].filter(Boolean)));
     root.appendChild(printSheet);
     applyLevel(activeLevel, false);
 
@@ -1804,7 +2207,7 @@
       if (typeof rawKey !== 'string' || !rawKey.trim()) return null;
       if (rawKey.trim().charAt(0) === '{') {
         try {
-          var parsed = JSON.parse(rawKey);
+          var parsed = JSON.parse(rawKey, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           if (parsed && typeof parsed === 'object' && Object.prototype.hasOwnProperty.call(parsed, kind)) return parsed[kind];
         } catch (_) {}
       }
@@ -2627,7 +3030,7 @@
     var keyMap = null;
     if (typeof answer === 'string' && answer.trim().charAt(0) === '{') {
       try {
-        keyMap = JSON.parse(answer);
+        keyMap = JSON.parse(answer, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       } catch (_) {
         keyMap = null;
       }
@@ -2680,7 +3083,7 @@
         } else {
           var given = null;
           try {
-            given = JSON.parse(payload);
+            given = JSON.parse(payload, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           } catch (_) {
             given = null;
           }

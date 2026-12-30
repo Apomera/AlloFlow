@@ -225,6 +225,27 @@ function _ensureImageViewA11yCss() {
   document.head.appendChild(style);
 }
 _ensureImageViewA11yCss();
+function _announceImageViewStatus(message) {
+  const text = typeof message === 'string' ? message.trim() : '';
+  if (!text) return;
+  try {
+    if (typeof document !== 'undefined' && document.body) {
+      let region = document.getElementById('allo-image-view-status');
+      if (!region) {
+        region = document.createElement('div');
+        region.id = 'allo-image-view-status';
+        region.setAttribute('role', 'status');
+        region.setAttribute('aria-live', 'polite');
+        region.setAttribute('aria-atomic', 'true');
+        region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+        document.body.appendChild(region);
+      }
+      region.textContent = '';
+      region.textContent = text;
+    }
+    if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') window.announceToSR(text);
+  } catch (_) {}
+}
 function ImageView(props) {
   var t = typeof props.t === 'function' ? props.t : () => '';
   var imageEditDoor = _imageViewAiDoor('imageEdit', t);
@@ -307,6 +328,11 @@ function ImageView(props) {
   // upload, but keep their description and carry their credit (drawn into the
   // image too, since downloads copy only the picture).
   const [findOpen, setFindOpen] = React.useState(false);
+  const [viewLiveStatus, setViewLiveStatus] = React.useState('');
+  const announceViewStatus = msg => {
+    setViewLiveStatus(msg);
+    _announceImageViewStatus(msg);
+  };
   // A populated single panel owns its picture, labels and caption just like a
   // larger plan. Prompt-only single plans still use the legacy top-level image.
   const visualPanels = generatedContent?.data?.visualPlan?.panels;
@@ -332,11 +358,16 @@ function ImageView(props) {
     refocusFind = React.useRef(false);
   const toggleFind = event => {
     findOpenerRef.current = event.currentTarget;
-    setFindOpen(open => !open);
+    setFindOpen(open => {
+      const next = !open;
+      announceViewStatus(next ? imageText('visuals.find_opened', 'Picture search opened.') : imageText('visuals.find_closed', 'Picture search closed.'));
+      return next;
+    });
   };
   const closeFind = () => {
     refocusFind.current = true;
     setFindOpen(false);
+    announceViewStatus(imageText('visuals.find_closed', 'Picture search closed.'));
   };
   React.useEffect(() => {
     if (!findOpen && refocusFind.current) {
@@ -375,6 +406,7 @@ function ImageView(props) {
       }
       closeFind();
       if (typeof addToast === 'function') addToast(t('visuals.picture_added'), 'success');
+      announceViewStatus(imageText('visuals.picture_added', 'Picture added.'));
     } catch (_) {
       if (imageViewMountedRef.current && typeof addToast === 'function') addToast(t('visuals.picture_add_failed'), 'error');
     } finally {
@@ -417,6 +449,7 @@ function ImageView(props) {
       const imageUrl = event.target && event.target.result;
       if (typeof imageUrl !== 'string' || !/^data:image\/(?:png|jpe?g|gif|webp|avif);base64,/i.test(imageUrl)) return;
       updateImageResource(item => item.data && item.data.imageUrl === previousImageUrl ? replaceSingleImage(item, imageUrl) : item);
+      announceViewStatus(imageText('visuals.picture_uploaded', 'Replacement image uploaded.'));
     };
     reader.readAsDataURL(file);
   };
@@ -605,7 +638,13 @@ function ImageView(props) {
   return /*#__PURE__*/React.createElement("div", {
     "data-image-view": "true",
     className: "space-y-3"
-  }, isTeacherMode && /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement("p", {
+    role: "status",
+    "aria-live": "polite",
+    "aria-atomic": "true",
+    "data-image-view-live": "true",
+    className: "sr-only"
+  }, viewLiveStatus), isTeacherMode && /*#__PURE__*/React.createElement("input", {
     type: "file",
     accept: "image/png,image/jpeg,image/gif,image/webp,image/avif",
     ref: singleImageFileRef,
@@ -614,7 +653,7 @@ function ImageView(props) {
     onChange: uploadImage
   }), isTeacherMode && /*#__PURE__*/React.createElement("div", {
     "data-image-udl-goal": true,
-    className: "bg-purple-50 p-3 rounded-lg border border-purple-100 mb-3"
+    className: "no-print print:hidden bg-purple-50 p-3 rounded-lg border border-purple-100 mb-3"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-purple-800"
   }, /*#__PURE__*/React.createElement("strong", null, imageText('visuals.udl_goal_label', 'UDL Goal:')), " ", imageText('visuals.udl_goal_body', 'Providing options for perception. Images and diagrams clarify abstract concepts and vocabulary for visual learners.'), /*#__PURE__*/React.createElement("span", {
@@ -624,7 +663,11 @@ function ImageView(props) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "w-full max-w-2xl bg-slate-100 rounded-lg border border-slate-400 shadow-md p-2 mb-4 relative overflow-hidden"
   }, usesVisualPanelGrid ? /*#__PURE__*/React.createElement(VisualPanelGrid, {
-    key: (generatedContent?.id || "default") + (isTeacherMode ? ':teacher' : ':learner'),
+    key: (generatedContent?._artifactInstanceId || generatedContent?.id || "default") + (isTeacherMode ? ':teacher' : ':learner'),
+    studyPicture: !isTeacherMode,
+    lessonStudy: props.lessonStudy,
+    studyPlaybackId: playingContentId,
+    stopStudyPlayback: stopPlayback,
     visualPlan: generatedContent?.data?.visualPlan,
     onRefinePanel: isTeacherMode && !imageEditDoor?.disabled ? handleRefinePanel : undefined,
     onAnimatePanel: isTeacherMode && !imageEditDoor?.disabled ? handleAnimatePanel : undefined,
@@ -700,7 +743,10 @@ function ImageView(props) {
     type: "button",
     "aria-label": t('visuals.restore_ai_image') || 'Restore AI image',
     title: t('visuals.restore_ai_image') || 'Restore AI image',
-    onClick: () => updateImageResource(restoreSingleImage),
+    onClick: () => {
+      updateImageResource(restoreSingleImage);
+      announceViewStatus(imageText('visuals.original_restored', 'Original image restored.'));
+    },
     className: "min-h-11 flex items-center gap-1 bg-white/90 backdrop-blur-sm border border-amber-400 rounded-lg px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-50 transition-all motion-reduce:transition-none shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
@@ -733,7 +779,11 @@ function ImageView(props) {
     "data-visual-description-toggle": true,
     "aria-expanded": showDescription,
     "aria-controls": descPanelId,
-    onClick: () => setShowDescription(prev => !prev),
+    onClick: () => setShowDescription(prev => {
+      const next = !prev;
+      announceViewStatus(next ? imageText('visuals.description_shown', 'Image description shown.') : imageText('visuals.description_hidden', 'Image description hidden.'));
+      return next;
+    }),
     className: "min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
@@ -745,6 +795,8 @@ function ImageView(props) {
   }, imageDescription), descriptionNeedsAttention && /*#__PURE__*/React.createElement("div", {
     id: descriptionId,
     role: "status",
+    "aria-live": "polite",
+    "aria-atomic": "true",
     className: "mt-3 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950"
   }, /*#__PURE__*/React.createElement("p", null, isTeacherMode ? descriptionStale ? imageText('visuals.description_review_teacher', 'The picture changed. Review its description before sharing.') : imageText('visuals.description_missing_teacher', 'This picture needs a description so everyone can use it. Add one below, or mark it decorative if it carries no information.') : imageText('visuals.description_missing_learner', 'An image description is not available for this picture. Ask your teacher for a description or an accessible version.')), isTeacherMode && /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -810,11 +862,20 @@ function ImageView(props) {
         }
       }
     };
-    const changeDescription = value => patch({
-      altText: value,
-      altSource: 'author',
-      altHash: currentUrl && typeof A?.hashImage === 'function' ? A.hashImage(currentUrl) : ''
-    });
+    const changeDescription = value => {
+      patch({
+        altText: value,
+        altSource: 'author',
+        altHash: currentUrl && typeof A?.hashImage === 'function' ? A.hashImage(currentUrl) : ''
+      });
+      announceViewStatus(imageText('a11y.alt.updated', 'Image description updated.'));
+    };
+    const changeDecorative = flag => {
+      patch({
+        decorative: flag
+      });
+      announceViewStatus(flag ? imageText('a11y.alt.marked_decorative', 'Image marked as decorative.') : imageText('a11y.alt.marked_informative', 'Image marked as informative.'));
+    };
     if (!window.AlloModules?.ImageAltField) return /*#__PURE__*/React.createElement("div", {
       className: "mt-3 rounded-xl border border-slate-300 p-3"
     }, /*#__PURE__*/React.createElement("label", {
@@ -832,9 +893,7 @@ function ImageView(props) {
     }, /*#__PURE__*/React.createElement("input", {
       type: "checkbox",
       checked: d.decorative === true,
-      onChange: event => patch({
-        decorative: event.target.checked
-      }),
+      onChange: event => changeDecorative(event.target.checked),
       className: "rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
     }), imageText('a11y.alt.decorative_label', 'Decorative (screen readers skip it)')));
     return React.createElement(window.AlloModules.ImageAltField, {
@@ -845,9 +904,7 @@ function ImageView(props) {
       decorative: d.decorative === true,
       busy: altBusy,
       onChange: changeDescription,
-      onDecorativeChange: flag => patch({
-        decorative: flag
-      }),
+      onDecorativeChange: changeDecorative,
       onRegenerate: A && _imageViewFnUsable('vision', typeof window !== 'undefined' ? window.callGeminiVision : null) ? regenerate : undefined
     });
   })()) : /*#__PURE__*/React.createElement("div", {
@@ -896,9 +953,13 @@ function ImageView(props) {
     onChoose: chooseClassroomImage
   }) : /*#__PURE__*/React.createElement("p", {
     role: "status",
+    "aria-live": "polite",
+    "aria-atomic": "true",
     className: "text-sm text-slate-700"
   }, t('visuals.find_loading') || 'Picture search is still loading. Try again in a moment.'), findBusy && /*#__PURE__*/React.createElement("p", {
     role: "status",
+    "aria-live": "polite",
+    "aria-atomic": "true",
     className: "mt-2 text-sm text-slate-700"
   }, t('visuals.find_adding') || 'Adding the picture...'), /*#__PURE__*/React.createElement("button", {
     type: "button",

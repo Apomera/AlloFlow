@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -152,7 +153,7 @@ describe('Road Ready ra42: a motorcycle goes through a work zone as a car does',
 describe('Road Ready ra42: a motorcycle already in a one-lane section when its flagger is set up (the real set-up block)', () => {
   // round 42 lane sweep, construction s5: the drive began with a motorcycle inside the first zone, travelling +1, while a
   // car travelling -1 was inside too: the paddle gave -1 the go, the motorcycle rode against it and met Ride-Along (hard brake).
-  const block = () => { const a = src.indexOf('                if (isFlagger && workBounds) {'), b = src.indexOf('                // ── Cross-street traffic in Free Explore ──', a); return src.slice(a, b); };
+  const block = () => sliceBetween(src, '                if (isFlagger && workBounds) {', '                // ── Cross-street traffic in Free Explore ──');
   it.each([[1, 'green'], [-1, 'green']])('a motorcycle travelling %s inside (with a car travelling -1 inside too when it travels +1): paddle %s, never two directions inside', (dir, expected) => {
     const world = RR.createScenarioWorld(RR.SCENARIOS.find((s) => s.id === 'construction'));
     const ci = -14, b = RR.workZoneBoundsForChunk(ci), lane = RR.scenarioRoadLayout('construction').laneCenters[0];

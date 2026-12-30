@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
@@ -604,7 +605,7 @@ describe('Wave 4: Standalone HTML exports, dynamic lang/dir & Markdown fidelity'
     const simpSrc = fs.readFileSync(path.join(ROOT, 'view_simplified_source.jsx'), 'utf8');
 
     // Run directionsBuildChecklistHtml from view_directions_result_source.jsx (pure JS prefix before JSX component)
-    const dirPrefix = dirSrc.slice(0, dirSrc.indexOf('function DirectionsResultView'));
+    const dirPrefix = dirSrc.slice(0, indexOfOrThrow(dirSrc, 'function DirectionsResultView'));
     const dirCtx = vm.createContext({ document: { documentElement: { lang: 'en' } }, Date, Math, Array, Object, String, Number, Boolean, RegExp });
     vm.runInContext(dirPrefix, dirCtx);
     const dirHtml = dirCtx.directionsBuildChecklistHtml({
@@ -622,7 +623,7 @@ describe('Wave 4: Standalone HTML exports, dynamic lang/dir & Markdown fidelity'
     expect(dirHtml).toContain('<ol');
 
     // Run faqBuildStudyHtml from view_faq_source.jsx (pure JS prefix before _lazyIcon JSX)
-    const faqPrefix = faqSrc.slice(0, faqSrc.indexOf('var _lazyIcon'));
+    const faqPrefix = faqSrc.slice(0, indexOfOrThrow(faqSrc, 'var _lazyIcon'));
     const faqCtx = vm.createContext({ document: { documentElement: { lang: 'en' }, head: { appendChild: () => {} }, getElementById: () => null, createElement: () => ({}) }, Date, Math, Array, Object, String, Number, Boolean, RegExp });
     vm.runInContext(faqPrefix, faqCtx);
     const faqHtml = faqCtx.faqBuildStudyHtml({

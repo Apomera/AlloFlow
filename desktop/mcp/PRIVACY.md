@@ -1,6 +1,6 @@
 # Privacy — AlloFlow PDF Remediation connector
 
-_Last updated: 2026-12-06._
+_Last updated: 2026-12-20._
 
 This connector runs **entirely on your machine**. There is no AlloFlow server, account,
 telemetry, or analytics of any kind.
@@ -9,7 +9,10 @@ telemetry, or analytics of any kind.
 
 | Data | Destination | Why |
 | --- | --- | --- |
-| Documents processed with Gemini-powered tools (full or derived content) | **Google Gemini API**, under the API key **you** provide | The pipeline's OCR, audits, and fixes are AI calls |
+| Documents processed with Gemini-powered tools (full or derived content) | **Google Gemini API**, under the API key **you** provide (or your configured `ALLOFLOW_MCP_MODEL_BACKEND` provider: `claude`, `openai`, `ollama`, `lmstudio`, `localai`, or `custom`) | The pipeline's OCR, audits, and fixes are AI calls |
+| Narration segment text when `narration_provider: "gemini"` is explicitly selected | **Google Gemini TTS API** (`generativelanguage.googleapis.com/v1beta/interactions`), under **your** Gemini key | Opt-in cloud TTS; default `auto` stays local via Kokoro/Piper |
+| Public Google Docs/Sheets/Slides/Drive file IDs when `google_url` is passed to `pdf_remediate_agent_start` | **`docs.google.com`**, **`drive.google.com`**, and **`*.googleusercontent.com`** (HTTPS only, up to 25 MB) | Optional intake of publicly shared Google Workspace exports |
+| Optional NotoSans font fallback (only when a script is missing from bundled fonts) | **`cdn.jsdelivr.net`** / **`fastly.jsdelivr.net`** | Public font files; no document text is sent |
 | Document-derived prompts and rendered page images processed with `pdf_remediate_agent_start` | **Your MCP client's conversation and its model provider** (for example, Anthropic when Claude is the client) | In agent-bridge mode the client's model answers the pipeline instead of Gemini; no Gemini key is used, but this moves the model-processing boundary rather than removing it |
 | Background-job records (arguments, paths, status, capped logs, result/error metadata) | **Your local disk only**, under `~/.alloflow-mcp/jobs` by default | Lets status and results survive a client/server restart |
 | Nothing | AlloFlow / the connector author | The connector has no backend |
@@ -65,6 +68,9 @@ agreements cover the provider and account used for the selected path — or scru
 - `outline_accessible_html` and `edit_accessible_html` send nothing anywhere. They read an accessible HTML file from your disk,
   parse it in a local headless browser page that loads no network resource and runs no model, and `edit_accessible_html` writes
   a new `<name>-edited.html` and a small `-edits.json` log beside it. They never change the input file.
+- `check_document_facts` and `apply_text_correction` run strictly locally with no model call or network egress. They flag numeric, date, and privacy-sensitivity passages for human review and record a single human-confirmed wording correction with a hash-bound edit log.
+- `export_alt_format` (`format: "before_after"` or `format: "bundle"` with optional low-vision reading controls), `generate_conformance_report` (`format: "html" | "earl" | "sarif" | "openacr"`), and bundled `remediation_compliance_exports.cjs` (EARL 1.0 JSON-LD, SARIF 2.1.0, OpenACR draft JSON, and `alloflow.doc_validation.v1` normalizers) run strictly offline with zero telemetry or network egress. Generated HTML views enforce strict `Content-Security-Policy` headers, and advisory compliance exports never certify legal conformance.
+- `alloflow-remediation-mcp doctor --support-bundle <path>` writes a zero-egress local diagnostics JSON using `O_NOFOLLOW` symlink checks, redacting home directory paths to `~` and never including API keys, document text, or prompts.
 - A run on a scanned PDF also writes `<name>-scan-reading.json` beside its other outputs: the machine reading of each page
   (its text and word positions), which holds the same text as the accessible HTML. It stays on your disk; it is what lets
   `pdf_finalize_edited_html` tag an edited version of the scan later without a model. Delete it with the other outputs.
@@ -108,3 +114,22 @@ audio still contains document content. No shared or remote cache is used. Covera
 reports contain counts, hashes, token offsets, document targets and extraction
 metadata, without adding raw source passages or model prompts. Narration reports
 can carry upstream source-coverage metadata from the remediation report.
+
+## Opt-in Day-2 & Compliance tools (`ALLOFLOW_MCP_TOOLSETS`)
+
+When enabled via `ALLOFLOW_MCP_TOOLSETS` (`day2`, `compliance`), all opt-in tools are
+classified explicitly in `remediation_capabilities.dataHandling`:
+
+- **Strictly offline opt-in tools** (`day2_inspect_pdf_heuristics`, `day2_plan_ocr_route`,
+  `day2_intake_queue`, `day2_build_review_workbench`, `day2_plan_cms_sync`,
+  `day2_check_runtime_prerequisites`, `day2_auto_rescue_messy_pdf`, `day2_run_local_ocr`,
+  `day2_run_remediation`, `day2_analyze_review_hotspots`, `day2_generate_speech_walkthrough`,
+  `create_accessible_form`, `day2_evaluate_visual_fidelity`,
+  `day2_build_title_ii_evidence_binder`, `day2_list_ocr_language_packs`): local filesystem
+  and local runtime checks only, zero network egress.
+- **Conditionally network-capable opt-in tools** (`conditionalOptInNetworkToolNames`):
+  - `day2_monitor_site_pdfs`: in `mode="discover"`, fetches public HTTPS sitemaps/HTML on
+    explicitly allowlisted hosts (no local document text sent); `diff` and `enqueue` are offline.
+  - `day2_evaluate_decision_rubric`: defaults strictly offline (`offline_heuristic`); sends
+    bounded rubric features only when `enable_decision_model=true` on non-FERPA / non-student
+    documents.

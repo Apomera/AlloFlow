@@ -3,6 +3,7 @@
 // itself is never the search query. In Canvas, where the search runs on that query, no label means
 // no search (and the analysis says verification was unavailable).
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
@@ -37,7 +38,7 @@ describe('Analyze Source verification query', () => {
     expect(result.sources.map(source => source.title)).toEqual(['Mars', 'Seeds']);
     expect(result.text).toContain('Mars is red [1].');
     expect(result.text).toContain('Seeds sprout [2]. More [2]. Both [2] [1].');
-    const end = result.text.slice(result.text.indexOf('Missing'));
+    const end = result.text.slice(indexOfOrThrow(result.text, 'Missing'));
     expect(end).not.toMatch(/\[|mars\.example/);
   });
 

@@ -233,11 +233,11 @@ describe('Cephalopod Lab Quiz', () => {
   it('renders one progress dot per question with state labels and marks the current one', () => {
     const c = renderQuiz({ quizIdx: 2, quizAnswers: { q1_anatomy_class: 0 } });
     const dots = Array.from(c.querySelectorAll('[role="group"][aria-label="Quiz progress"] button'));
-    expect(dots).toHaveLength(40);
-    expect(dots.filter((b) => /: unanswered$/.test(b.getAttribute('aria-label')))).toHaveLength(39);
+    expect(dots).toHaveLength(54);
+    expect(dots.filter((b) => /: unanswered$/.test(b.getAttribute('aria-label')))).toHaveLength(53);
     expect(dots[0].getAttribute('aria-label')).toMatch(/: (correct|incorrect)$/);
     expect(dots[2].getAttribute('aria-current')).toBe('true');
-    expect(c.textContent).toMatch(/1 \/ 40 answered/);
+    expect(c.textContent).toMatch(/1 \/ 54 answered/);
   });
 
   it('offers a revisit link to the teaching section only after the question is answered', () => {
@@ -252,7 +252,7 @@ describe('Cephalopod Lab Quiz', () => {
     const src = readFileSync(SOURCE, 'utf8');
     const seg = sliceBetween(src, 'var QUIZ_QUESTIONS = [', '\n      ];', { file: SOURCE });
     const ids = Array.from(seg.matchAll(/id: '([a-z0-9_]+)'/g)).map((m) => m[1]);
-    expect(ids).toHaveLength(40);
+    expect(ids).toHaveLength(54);
     const answers = {};
     ids.forEach((id) => { answers[id] = 0; });
     const c = renderQuiz({ quizShowAll: true, quizAnswers: answers });
@@ -265,7 +265,7 @@ describe('Cephalopod Lab Quiz', () => {
     for (let i = 1; i < pcts.length; i++) expect(pcts[i]).toBeGreaterThanOrEqual(pcts[i - 1]);
     expect(c.textContent).toMatch(/Retake the \d+ missed/);
     expect(c.querySelector('svg[role="img"][aria-label^="Score "]')).not.toBeNull();
-    // Renders all 40 questions: 1.8s alone, 7.7s in a loaded full-file run.
+    // Renders all 54 questions: 1.8s alone, 7.7s in a loaded full-file run.
   }, 20000);
 });
 
@@ -388,7 +388,7 @@ describe('Cephalopod Lab Skin Anatomy', () => {
     expect(chips).toHaveLength(5);
     expect(chips.filter((b) => b.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
     // the open record is the iridophore's, and no other cell's citation is on screen
-    expect(c.textContent).toMatch(/Crookes et al\., 2007/);
+    expect(c.textContent).toMatch(/Crookes et al\., 2004/);
     expect(c.textContent).not.toMatch(/Florey, 1969/);
     expect(c.textContent).toMatch(/2 \/ 5/);
   });
@@ -575,7 +575,9 @@ describe('Cephalopod Lab Camo Discovery', () => {
     const svg = c.querySelector('svg[role="img"]');
     expect(svg).not.toBeNull();
     // the wrapper is painted with the substrate so the fitted diagram has no pale bars
-    expect(svg.parentElement.getAttribute('style')).toMatch(/background:\s*#c97777/);
+    const ground = svg.querySelector('rect').getAttribute('fill');
+    expect(ground).toMatch(/^(#[0-9a-f]{6}|rgb\()/i);
+    expect(svg.parentElement.getAttribute('style').replace(/\s/g, '')).toContain('background:' + ground.replace(/\s/g, ''));
   });
 
   it('keeps its accessible summary of the current sliders', () => {
@@ -921,7 +923,7 @@ describe('Cephalopod Lab ocean sound spectrum', () => {
 });
 
 // ── Quiz answer positions ──
-// 28 of the 40 correct answers are AUTHORED as the second option. A load-time
+// 29 of the 46 correct answers are AUTHORED as the second option. A load-time
 // rotation spreads them before anything renders; this reads the rendered
 // buttons, so it fails if that rotation is removed or stops applying.
 describe('Cephalopod Lab quiz does not reward always picking one position', () => {
@@ -930,7 +932,7 @@ describe('Cephalopod Lab quiz does not reward always picking one position', () =
     const seg = sliceBetween(src, 'var QUIZ_QUESTIONS = [', '\n      ];', { file: SOURCE });
     // eslint-disable-next-line no-new-func
     const Q = new Function('__alloT', 'return ' + seg.replace('var QUIZ_QUESTIONS = ', '') + '\n]')((k, fb) => fb);
-    expect(Q).toHaveLength(40);
+    expect(Q).toHaveLength(54);
     return Q;
   };
 
@@ -946,7 +948,7 @@ describe('Cephalopod Lab quiz does not reward always picking one position', () =
       expect(shown).toBeGreaterThanOrEqual(0);
       hist[shown] += 1;
     });
-    // Rotation gives 12/9/11/8 today. Authored order alone would put 28 in one
+    // Rotation gives 13/11/12/10 today. Authored order alone would put 29 in one
     // slot, so a third is loose enough to survive edits and still catch that.
     expect(Math.max(...hist)).toBeLessThanOrEqual(Math.ceil(Q.length / 3));
     hist.forEach((n) => expect(n).toBeGreaterThan(0));

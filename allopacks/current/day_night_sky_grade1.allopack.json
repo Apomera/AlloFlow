@@ -104,6 +104,40 @@
             "label": "I looked at the sky in the morning and at night and told someone",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "dn-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "dn-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "dn-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "dn-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "dn-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "dn-memory",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "dn-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "dn-challenge",
+            "instruction": 8
+          }
         ]
       },
       "meta": "1st Grade • 4 goals • look up twice a day"
@@ -138,7 +172,85 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Light arrows approach a round planet from a golden disk on the left; the planet has a lit left half, a dark right half and a curved turning arrow.",
               "caption": "The half facing the Sun is lit. Earth turns places toward and away from sunlight; sizes and distances are not to scale.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-hdz-5e1451ed",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "our-star",
+                  "label": "Our star",
+                  "description": "The yellow circle stands for the Sun. It looks big because it is close to us compared with other stars.",
+                  "x": 14,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "dn-quiz",
+                    "itemKey": "question-bafb103b46"
+                  },
+                  "reading": {
+                    "resourceRef": "dn-reading",
+                    "cue": "The Sun is a star",
+                    "glossaryRef": "dn-glossary",
+                    "term": "Sun"
+                  },
+                  "practice": {
+                    "question": "Which star is closest to Earth?",
+                    "first": "The North Star",
+                    "second": "The Sun",
+                    "correctIndex": 1,
+                    "hint": "Think about why our star looks so bright."
+                  }
+                },
+                {
+                  "id": "day-side",
+                  "label": "Day side",
+                  "description": "Sunlight reaches this side of Earth. It is daytime here.",
+                  "x": 57,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "dn-quiz",
+                    "itemKey": "question-c6409ed64f"
+                  },
+                  "reading": {
+                    "resourceRef": "dn-reading",
+                    "cue": "faces the Sun, you have day",
+                    "glossaryRef": "dn-glossary",
+                    "term": "Day"
+                  },
+                  "practice": {
+                    "question": "How would you show day with a ball and a lamp?",
+                    "first": "Turn your spot away from the lamp.",
+                    "second": "Point your spot at the lamp.",
+                    "correctIndex": 1,
+                    "hint": "Find the part where the light lands."
+                  }
+                },
+                {
+                  "id": "night-side",
+                  "label": "Night side",
+                  "description": "This side faces away from the Sun. Earth keeps turning.",
+                  "x": 81,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "dn-quiz",
+                    "itemKey": "question-c6409ed64f"
+                  },
+                  "reading": {
+                    "resourceRef": "dn-reading",
+                    "cue": "When your side turns away",
+                    "glossaryRef": "dn-glossary",
+                    "term": "Night"
+                  },
+                  "practice": {
+                    "question": "What brings our spot back into the light?",
+                    "first": "Earth turns.",
+                    "second": "The Sun turns off.",
+                    "correctIndex": 0,
+                    "hint": "Follow the green arrow around Earth."
+                  }
+                }
+              ]
             },
             {
               "id": "dn-lesson-2",
@@ -151,7 +263,61 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Four landscape panels alternate bright blue sky with a golden disk and dark sky with small light dots.",
               "caption": "This simple day-night pattern repeats. Pictures do not claim equal lengths of day and night.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-5mr-2b8281ab",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "stars-at-night",
+                  "label": "Stars at night",
+                  "description": "The dots stand for stars. The bright day sky hides the far stars.",
+                  "x": 40,
+                  "y": 38,
+                  "check": {
+                    "resourceRef": "dn-quiz",
+                    "itemKey": "question-dfc3e4d785"
+                  },
+                  "reading": {
+                    "resourceRef": "dn-reading",
+                    "cue": "Those far stars do not leave",
+                    "glossaryRef": "dn-glossary",
+                    "term": "Star"
+                  },
+                  "practice": {
+                    "question": "When day comes, do the stars go away?",
+                    "first": "No, they are still there.",
+                    "second": "Yes, they all leave.",
+                    "correctIndex": 0,
+                    "hint": "Think of a tiny light that is hard to see in a bright room."
+                  }
+                },
+                {
+                  "id": "what-comes-next",
+                  "label": "What comes next?",
+                  "description": "Read the boxes in order. Day, night, day, night.",
+                  "x": 87,
+                  "y": 53,
+                  "check": {
+                    "resourceRef": "dn-quiz",
+                    "itemKey": "question-c6409ed64f"
+                  },
+                  "reading": {
+                    "resourceRef": "dn-reading",
+                    "cue": "It goes in the same order",
+                    "glossaryRef": "dn-glossary",
+                    "term": "Pattern"
+                  },
+                  "practice": {
+                    "question": "What would the next box show?",
+                    "first": "Night again",
+                    "second": "Day",
+                    "correctIndex": 1,
+                    "hint": "Point to the first two boxes. Say that pair one more time."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -392,7 +558,61 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Arrows lead from a golden disk to the lit side of a gray round body, then toward a smaller blue-green planet.",
               "caption": "Sunlight reaches the Moon and some reflects toward Earth. The Moon is not a lamp; the diagram is not to scale.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-f1r-f6c51d8a",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "light-lands",
+                  "label": "Light lands",
+                  "description": "Follow the first arrow. Light travels from the Sun to the Moon.",
+                  "x": 69,
+                  "y": 38,
+                  "check": {
+                    "resourceRef": "dn-quiz",
+                    "itemKey": "question-c6f748b501"
+                  },
+                  "reading": {
+                    "resourceRef": "dn-reading",
+                    "cue": "The Moon does not make its own light",
+                    "glossaryRef": "dn-glossary",
+                    "term": "Moon"
+                  },
+                  "practice": {
+                    "question": "Where does the light start on this path?",
+                    "first": "At the Sun",
+                    "second": "At the Moon",
+                    "correctIndex": 0,
+                    "hint": "Find the start of the arrow near the yellow circle."
+                  }
+                },
+                {
+                  "id": "light-reaches-us",
+                  "label": "Light reaches us",
+                  "description": "The next arrow goes from the Moon to Earth. Some light bounces to our eyes.",
+                  "x": 28,
+                  "y": 79,
+                  "check": {
+                    "resourceRef": "dn-quiz",
+                    "itemKey": "question-c6f748b501"
+                  },
+                  "reading": {
+                    "resourceRef": "dn-reading",
+                    "cue": "bounces to your eyes",
+                    "glossaryRef": "dn-glossary",
+                    "term": "Earth"
+                  },
+                  "practice": {
+                    "question": "What helps us see the Moon?",
+                    "first": "Light made inside it",
+                    "second": "Sunlight bouncing off it",
+                    "correctIndex": 1,
+                    "hint": "Trace both arrows. Where did that light come from first?"
+                  }
+                }
+              ]
             },
             {
               "id": "dn-lesson-6",
@@ -405,7 +625,37 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square Grade 1 educational CUT-PAPER COLLAGE. Hand-cut colored paper shapes, visible fine paper fibers, gently irregular cut edges, shallow layered paper shadows, restrained composition. Not a cartoon drawing, not photorealistic, not a 3D render. No outlines, no faces, no people, no text, letters, numerals, logos, watermark or labels. Astronomical objects are round, never five-point shapes. A pale white half-Moon high in a bright blue paper sky above low green hills. The full round outline is subtly present but only its right half is bright. No Sun shown, no stars, no clouds resembling the Moon. The illuminated shape is half of a round rocky body.",
               "caption": "The Moon can sometimes be seen during daytime. Its shape and visibility vary.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-t3r-99c3c5ac",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-moon-by-day",
+                  "label": "A Moon by day",
+                  "description": "Look for the pale shape in the blue sky. Sometimes the Moon is up in the day.",
+                  "x": 72,
+                  "y": 27,
+                  "check": {
+                    "resourceRef": "dn-quiz",
+                    "itemKey": "question-7853b72794"
+                  },
+                  "reading": {
+                    "resourceRef": "dn-reading",
+                    "cue": "You can see the Moon in the daytime",
+                    "glossaryRef": "dn-glossary",
+                    "term": "Moon"
+                  },
+                  "practice": {
+                    "question": "A friend saw the Moon after lunch. Can that happen?",
+                    "first": "Yes, even in a blue sky.",
+                    "second": "No, only after dark.",
+                    "correctIndex": 0,
+                    "hint": "Look at the sky around the Moon in the picture."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -675,7 +925,8 @@
               "The Sun turns off its light at bedtime"
             ],
             "correctAnswer": "Earth spins, and your side turns away",
-            "conceptLabel": "earth spins"
+            "conceptLabel": "earth spins",
+            "studyKey": "question-c6409ed64f"
           },
           {
             "type": "mcq",
@@ -687,7 +938,8 @@
               "hole in the sky letting light in"
             ],
             "correctAnswer": "star that is close to us",
-            "conceptLabel": "the sun is a star"
+            "conceptLabel": "the sun is a star",
+            "studyKey": "question-bafb103b46"
           },
           {
             "type": "mcq",
@@ -699,7 +951,8 @@
               "Falling down to the ground each morning"
             ],
             "correctAnswer": "Still in the sky, hidden by the bright blue",
-            "conceptLabel": "stars in daylight"
+            "conceptLabel": "stars in daylight",
+            "studyKey": "question-dfc3e4d785"
           },
           {
             "type": "mcq",
@@ -711,7 +964,8 @@
               "Sunlight lands on it and bounces to us"
             ],
             "correctAnswer": "Sunlight lands on it and bounces to us",
-            "conceptLabel": "the moon borrows light"
+            "conceptLabel": "the moon borrows light",
+            "studyKey": "question-c6f748b501"
           },
           {
             "type": "mcq",
@@ -723,7 +977,8 @@
               "The sky is getting ready to turn dark much too early"
             ],
             "correctAnswer": "That can happen; the Moon is up in the daytime too",
-            "conceptLabel": "the moon borrows light"
+            "conceptLabel": "the moon borrows light",
+            "studyKey": "question-7853b72794"
           },
           {
             "type": "shortAnswer",

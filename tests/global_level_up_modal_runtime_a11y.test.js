@@ -46,6 +46,49 @@ afterEach(() => {
 });
 
 describe('Global level-up modal runtime accessibility', () => {
+  it.each(['replaced', 'no opener', 'other dialog', 'already hidden', 'new focus'])(
+    'hands off to an available results heading after a level reward (%s)',
+    async (scenario) => {
+      outside = document.createElement('div');
+      outside.setAttribute('role', 'dialog');
+      outside.setAttribute('aria-modal', 'true');
+      if (scenario === 'already hidden') outside.setAttribute('inert', '');
+      opener = document.createElement('button');
+      outside.appendChild(opener);
+      document.body.appendChild(outside);
+      if (scenario !== 'no opener') opener.focus();
+      host = document.createElement('div');
+      document.body.appendChild(host);
+      root = ReactDOMClient.createRoot(host);
+      const render = open => act(() => root.render(open ? React.createElement(GlobalLevelUpModal, {
+        AnimatedNumber: () => null,
+        ConfettiExplosion: () => null,
+        adventureState: { level: 2, xp: 7, xpToNextLevel: 200 },
+        handleSetShowGlobalLevelUpToFalse: () => render(false),
+        t,
+      }) : null));
+      render(true);
+      const action = host.querySelector('button');
+      expect(document.activeElement).toBe(action);
+      expect(outside.hasAttribute('inert')).toBe(true);
+      const result = document.createElement('h2');
+      result.id = 'word-sounds-session-complete-title';
+      result.setAttribute('data-dialog-initial-focus', 'true');
+      result.tabIndex = -1;
+      result.textContent = 'Session complete';
+      outside.replaceChildren(result);
+      if (scenario === 'other dialog') window.__alloFocusTrapStack.push({ root: document.createElement('div') });
+      if (scenario === 'new focus') {
+        host.after(opener);
+        opener.focus();
+      }
+      render(false);
+      await Promise.resolve();
+      if (scenario === 'other dialog' || scenario === 'already hidden') expect(document.activeElement).not.toBe(result);
+      else expect(document.activeElement).toBe(scenario === 'new focus' ? opener : result);
+    },
+  );
+
   it('owns topmost focus, passes axe, and restores its connected opener', async () => {
     opener = document.createElement('button');
     opener.type = 'button';

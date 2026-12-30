@@ -21,18 +21,18 @@ describe('Stress Bucket control accessibility', () => {
 
   it('announces balance changes and labels new-entry controls', () => {
     const text = source();
-    expect(text).toContain("'aria-label': 'Stress bucket balance'");
+    expect(text).toContain(`'aria-label': __alloT('sel.stressbucket.a11y_stress_bucket_balance', "Stress bucket balance")`);
     expect(text).toContain("'aria-live': 'polite'");
-    expect(text).toContain("'aria-label': 'Weight for new stressor'");
-    expect(text).toContain("'aria-label': 'Capacity for new tap'");
+    expect(text).toContain(`'aria-label': __alloT('sel.stressbucket.a11y_weight_for_new_stressor', "Weight for new stressor")`);
+    expect(text).toContain(`'aria-label': __alloT('sel.stressbucket.a11y_capacity_for_new_tap', "Capacity for new tap")`);
   });
 
   it('summarizes capacity with a semantic meter and scan-friendly totals', () => {
     const text = source();
-    expect(text).toContain("role: 'progressbar', 'aria-label': 'Stress bucket capacity used'");
+    expect(text).toContain(`role: 'progressbar', 'aria-label': __alloT('sel.stressbucket.a11y_stress_bucket_capacity_used', "Stress bucket capacity used")`);
     expect(text).toContain("'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': capacityUsed");
     expect(text).toContain("'aria-valuetext': capacityUsed + ' percent used. ' + balanceTone.title + '.'");
-    expect(text).toContain("'aria-label': 'Stress bucket totals'");
+    expect(text).toContain(`'aria-label': __alloT('sel.stressbucket.a11y_stress_bucket_totals', "Stress bucket totals")`);
     expect(text).toContain("balanceStat('Inflow'");
     expect(text).toContain("balanceStat('Outflow'");
     expect(text).toContain("balanceStat('Net balance'");

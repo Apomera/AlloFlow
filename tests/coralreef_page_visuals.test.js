@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import { loadTool, resetStemLab, React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -198,8 +199,8 @@ describe('all themes', () => {
     expect(SRC.includes('@media(forced-colors:active){[data-coralreef-root] .pg-mside>svg{display:none}}')).toBe(true);
     expect(SRC.includes('@media(forced-colors:active){[data-coralreef-root] .pg-tline{display:none}')).toBe(true);
     // No animation anywhere in the page art.
-    const start = SRC.indexOf('// ── Page art (round 6)');
-    const end = SRC.indexOf('var SV_HUB_CSS = [');
+    const start = indexOfOrThrow(SRC, '// ── Page art (round 6)');
+    const end = indexOfOrThrow(SRC, 'var SV_HUB_CSS = [', { from: start });
     expect(start).toBeGreaterThan(0);
     expect(end).toBeGreaterThan(start);
     const chunk = SRC.slice(start, end);

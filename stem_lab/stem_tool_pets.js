@@ -4,7 +4,7 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-pets-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-pets-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"petsLab\"] :is(.petslab-picker-fit-segment,.petslab-picker-fit-zero,.petslab-picker-fit-threshold,.petslab-day-node.is-past,.petslab-day-node.is-now):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"petsLab\"] [style]:is([style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"petsLab\"] :is(.petslab-quiz-progress span,.petslab-outcome-segment--yellow,.petslab-cost-burden-fill--span):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"petsLab\"] :is(.petslab-outcome-segment--yellow){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"petsLab\"] [style]:is([style^=\"color: rgb(31, 22, 18)\"],[style*=\"; color: rgb(31, 22, 18)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"petsLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(31, 22, 18)\"],[style*=\"; color: rgb(31, 22, 18)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"petsLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"petsLab\"] :is(.petslab-picker-fit-segment,.petslab-picker-fit-zero,.petslab-picker-fit-threshold,.petslab-day-node.is-past,.petslab-day-node.is-now):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"petsLab\"] [style]:is([style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"petsLab\"] :is(.petslab-quiz-progress span,.petslab-outcome-segment--yellow,.petslab-cost-burden-fill--span):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"petsLab\"] :is(.petslab-outcome-segment--yellow){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"petsLab\"] [style]:is([style^=\"color: rgb(31, 22, 18)\"],[style*=\"; color: rgb(31, 22, 18)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"petsLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(31, 22, 18)\"],[style*=\"; color: rgb(31, 22, 18)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"petsLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -614,12 +614,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.petslab-domain-stage-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;}',
       '.petslab-domain-stage-title{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fde68a;}',
       '.petslab-domain-stage-meta{font-size:11px;font-weight:700;color:#e8d5b7;}',
-      '.theme-contrast .petslab-menu-shell,.theme-contrast .petslab-view-boundary{background:#000000!important;color:#ffffff!important;border:2px solid #ffffff!important;}',
-      '.theme-contrast .petslab-command,.theme-contrast .petslab-start-card,.theme-contrast .petslab-menu-tile,.theme-contrast .petslab-menu-finder,.theme-contrast .petslab-domain-stage{box-shadow:none!important;background:#000000!important;border:2px solid #facc15!important;color:#ffffff!important;}',
-      '.theme-contrast .petslab-command-stat,.theme-contrast .petslab-quick-btn{background:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important;}',
-      '.theme-contrast .petslab-quick-btn:hover{background:#facc15!important;color:#000000!important;}',
-      '.theme-contrast .petslab-command-stat-label,.theme-contrast .petslab-hero-subject-pill,.theme-contrast .petslab-domain-stage-title{color:#facc15!important;}',
-      '.theme-contrast .petslab-hero-subject-pill{background:#000000!important;border-color:#facc15!important;}'
+      '@media screen{.theme-contrast .petslab-menu-shell,.theme-contrast .petslab-view-boundary{background:#000000!important;color:#ffffff!important;border:2px solid #ffffff!important;}}',
+      '@media screen{.theme-contrast .petslab-command,.theme-contrast .petslab-start-card,.theme-contrast .petslab-menu-tile,.theme-contrast .petslab-menu-finder,.theme-contrast .petslab-domain-stage{box-shadow:none!important;background:#000000!important;border:2px solid #facc15!important;color:#ffffff!important;}}',
+      '@media screen{.theme-contrast .petslab-command-stat,.theme-contrast .petslab-quick-btn{background:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important;}}',
+      '@media screen{.theme-contrast .petslab-quick-btn:hover{background:#facc15!important;color:#000000!important;}}',
+      '@media screen{.theme-contrast .petslab-command-stat-label,.theme-contrast .petslab-hero-subject-pill,.theme-contrast .petslab-domain-stage-title,.theme-contrast .petslab-quick-presets summary{color:#facc15!important;}}',
+      '@media screen{.theme-contrast .petslab-hero-subject-pill{background:#000000!important;border-color:#facc15!important;}}'
     ].join('\n');
     if (document.head) document.head.appendChild(petsWorkspaceStyle);
   }
@@ -3539,6 +3539,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       if (!S || !S.node) return;
       var w = S.node.clientWidth || 480;
       var h = S.node.clientHeight || 360;
+      if (S.renderer && typeof S.renderer.setPixelRatio === 'function') {
+        S.renderer.setPixelRatio(Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1)));
+      }
       S.renderer.setSize(w, h, false);
       S.camera.aspect = w / Math.max(1, h);
       S.camera.updateProjectionMatrix();
@@ -3575,7 +3578,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
         var w = node.clientWidth || 480;
         var h = node.clientHeight || 360;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1)));
         renderer.setSize(w, h, false);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -3633,14 +3636,37 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         on(renderer.domElement, 'pointercancel', function () { if (S) S.drag = null; });
 
         var clock = 0;
+        function isMotionReducedNow() {
+          if (reduced) return true;
+          if (typeof document !== 'undefined') {
+            if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+            if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+          }
+          if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+            try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch (_) {}
+          }
+          return false;
+        }
         function ensureFrame() {
           if (!S || S.raf) return;
+          if (typeof document !== 'undefined' && document.hidden) return;
           S.raf = window.requestAnimationFrame(frame);
+        }
+        if (typeof document !== 'undefined') {
+          on(document, 'visibilitychange', function () {
+            if (!S) return;
+            if (document.hidden) {
+              if (S.raf) { window.cancelAnimationFrame(S.raf); S.raf = 0; }
+            } else {
+              S.t0 = 0;
+              invalidate();
+            }
+          });
         }
         function frame(ts) {
           if (!S) return;
           S.raf = 0;
-          if (typeof document !== 'undefined' && document.hidden) { S.t0 = ts; ensureFrame(); return; }
+          if (typeof document !== 'undefined' && document.hidden) { S.t0 = ts; return; }
           var dt = S.t0 ? Math.min(0.05, (ts - S.t0) / 1000) : 0.016;
           S.t0 = ts;
           clock += dt;
@@ -3652,10 +3678,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (turn) { api.look(turn * 90 * dt, 0); S.dirty = true; }
           if (fwd || strafe) { api.move(fwd * dt * 1.7, strafe * dt * 1.7); S.dirty = true; }
 
+          var domReduced = isMotionReducedNow();
           // With motion reduced, the room holds perfectly still until the
           // student moves it. Walking still works — it just does not drift on
           // its own. Bail BEFORE the scent animation and the render.
           if (reduced && !S.dirty) return;
+          if (domReduced && !S.dirty) return;
           var isContrast = false;
           if (typeof document !== 'undefined') {
             isContrast = !!((document.body && document.body.classList && document.body.classList.contains('theme-contrast')) ||
@@ -3665,14 +3693,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (!isContrast && typeof window !== 'undefined' && window.matchMedia) {
             try { isContrast = window.matchMedia('(forced-colors: active)').matches; } catch (e) {}
           }
-          var scentAnimating = S.built.scentGroup.visible && !reduced;
-          var ambientAnimating = !reduced && !!S.built.shaderUniforms && !isContrast;
+          var scentAnimating = S.built.scentGroup.visible && !reduced && !domReduced;
+          var ambientAnimating = !reduced && !domReduced && !!S.built.shaderUniforms && !isContrast;
           if (!S.dirty && !scentAnimating && !ambientAnimating) return;
           S.dirty = false;
 
           if (S.built.shaderUniforms) {
             S.built.shaderUniforms.uContrast.value = isContrast ? 1.0 : 0.0;
-            S.built.shaderUniforms.uTime.value = reduced ? 2.8 : (2.8 + clock);
+            S.built.shaderUniforms.uTime.value = (reduced || domReduced) ? 2.8 : (2.8 + clock);
           }
           if (S.built.decorativeShaderMeshes) {
             for (var dm = 0; dm < S.built.decorativeShaderMeshes.length; dm++) {
@@ -3860,15 +3888,489 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   }
 
   // ─────────────────────────────────────────────────────────
+  // SECTION 7B: KLEIBER ALLOMETRIC METABOLISM PURE ENGINE & HIDPI CANVAS
+  // Educational companion-care physiology model (Kleiber's Law RER = 70 * M^0.75,
+  // MER = k * RER, hydration ml/day, and sublinear mass-specific RER/M ~ M^-0.25).
+  // Placed above switch(view) so static hook-order scans never flag hooks inside
+  // the self-contained React component.
+  // ─────────────────────────────────────────────────────────
+  var PET_METABOLIC_FACTORS = {
+    dog: {
+      adult_neutered: 1.6, adult_intact: 1.8, growth_puppy_kitten: 2.5,
+      active_working: 3.0, senior: 1.4, weight_management: 1.0, waterMlPerKcal: 1.0
+    },
+    cat: {
+      adult_neutered: 1.2, adult_intact: 1.4, growth_puppy_kitten: 2.5,
+      active_working: 1.6, senior: 1.1, weight_management: 0.8, waterMlPerKcal: 1.0
+    },
+    rabbit: {
+      adult_neutered: 1.3, adult_intact: 1.5, growth_puppy_kitten: 2.2,
+      active_working: 1.6, senior: 1.2, weight_management: 1.0, waterMlPerKcal: 1.35
+    },
+    bird: {
+      adult_neutered: 1.5, adult_intact: 1.6, growth_puppy_kitten: 2.2,
+      active_working: 2.0, senior: 1.3, weight_management: 1.1, waterMlPerKcal: 1.0
+    },
+    guinea_pig: {
+      adult_neutered: 1.4, adult_intact: 1.6, growth_puppy_kitten: 2.1,
+      active_working: 1.7, senior: 1.2, weight_management: 1.0, waterMlPerKcal: 1.35
+    },
+    ferret: {
+      adult_neutered: 1.8, adult_intact: 2.0, growth_puppy_kitten: 2.6,
+      active_working: 2.2, senior: 1.5, weight_management: 1.2, waterMlPerKcal: 1.0
+    }
+  };
+
+  var PET_METABOLIC_PRESETS = [
+    { id: 'rabbit', label: 'Rabbit (2.2 kg)', species: 'rabbit', weightKg: 2.2, lifeStage: 'adult_neutered', activityFactor: 1.3 },
+    { id: 'cat', label: 'Indoor Cat (4.5 kg)', species: 'cat', weightKg: 4.5, lifeStage: 'adult_neutered', activityFactor: 1.2 },
+    { id: 'med_dog', label: 'Medium Dog (14 kg)', species: 'dog', weightKg: 14, lifeStage: 'adult_neutered', activityFactor: 1.6 },
+    { id: 'active_dog', label: 'Active Dog (28 kg)', species: 'dog', weightKg: 28, lifeStage: 'active_working', activityFactor: 2.6 },
+    { id: 'giant_dog', label: 'Giant Dog (60 kg)', species: 'dog', weightKg: 60, lifeStage: 'adult_neutered', activityFactor: 1.6 }
+  ];
+
+  function _petsClampNum(v, lo, hi, fallback) {
+    var n = Number(v);
+    if (!isFinite(n)) return fallback;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function computePetMetabolicNeeds(opts) {
+    opts = opts && typeof opts === 'object' ? opts : {};
+    var weightKg = _petsClampNum(opts.weightKg, 0.05, 120, 14);
+    var spKey = String(opts.species || 'dog').toLowerCase().replace(/[\s-]+/g, '_');
+    if (!Object.prototype.hasOwnProperty.call(PET_METABOLIC_FACTORS, spKey)) spKey = 'dog';
+    var spTable = PET_METABOLIC_FACTORS[spKey];
+    var stageKey = String(opts.lifeStage || 'adult_neutered').toLowerCase().replace(/[\s-]+/g, '_');
+    var stageDefault = Object.prototype.hasOwnProperty.call(spTable, stageKey) ? spTable[stageKey] : spTable.adult_neutered;
+    var hasExplicitFactor = opts.activityFactor !== undefined && opts.activityFactor !== null && isFinite(Number(opts.activityFactor)) && Number(opts.activityFactor) > 0;
+    var effectiveFactor = hasExplicitFactor ? _petsClampNum(opts.activityFactor, 0.6, 5.0, stageDefault) : stageDefault;
+
+    var rerKcalDay = 70 * Math.pow(weightKg, 0.75);
+    var merKcalDay = effectiveFactor * rerKcalDay;
+    var rerPerKg = rerKcalDay / weightKg; // exact 70 * M^-0.25
+    var merPerKg = merKcalDay / weightKg;
+    var waterMlPerKcal = spTable.waterMlPerKcal || 1.0;
+    var hydrationMlDay = merKcalDay * waterMlPerKcal;
+    var hydrationMlPerKg = hydrationMlDay / weightKg;
+    var hydrationCupsDay = hydrationMlDay / 236.588;
+
+    // Reference Kleiber sublinear scaling curve from 0.5 kg to 80 kg
+    var curveWeights = [0.5, 1, 2, 3, 4.5, 6, 9, 12, 16, 20, 25, 32, 40, 50, 60, 70, 80];
+    var scalingCurve = curveWeights.map(function (m) {
+      var r = 70 * Math.pow(m, 0.75);
+      var me = effectiveFactor * r;
+      return {
+        weightKg: m,
+        rerKcalDay: r,
+        merKcalDay: me,
+        rerPerKg: r / m,
+        merPerKg: me / m,
+        hydrationMlDay: me * waterMlPerKcal
+      };
+    });
+
+    return {
+      weightKg: weightKg,
+      species: spKey,
+      lifeStage: stageKey,
+      activityFactor: effectiveFactor,
+      kleiberExponent: 0.75,
+      massSpecificExponent: -0.25,
+      rerKcalDay: rerKcalDay,
+      merKcalDay: merKcalDay,
+      rerPerKg: rerPerKg,
+      merPerKg: merPerKg,
+      hydrationMlDay: hydrationMlDay,
+      hydrationMlPerKg: hydrationMlPerKg,
+      hydrationCupsDay: hydrationCupsDay,
+      scalingCurve: scalingCurve,
+      educationalFraming: 'Educational companion-care model (Kleiber RER = 70 × M^0.75, WSAVA/NRC baseline). Confirm individual diet and hydration plans with a veterinarian.'
+    };
+  }
+
+  function PetsKleiberMetabolismCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'petskleib';
+
+    var themeName = (props && props.isContrast) || (props && props.theme === 'contrast')
+      ? 'contrast'
+      : (((props && props.isDark) === false || (props && props.theme === 'light')) ? 'light' : 'dark');
+    var isContrast = themeName === 'contrast';
+    var isDark = themeName === 'dark';
+    var announce = props && typeof props.announceToSR === 'function' ? props.announceToSR : null;
+
+    var stPreset = useState('med_dog'), activePreset = stPreset[0], setActivePreset = stPreset[1];
+    var stSpecies = useState('dog'), species = stSpecies[0], setSpecies = stSpecies[1];
+    var stWeight = useState(14), weightKg = stWeight[0], setWeightKg = stWeight[1];
+    var stFactor = useState(1.6), activityFactor = stFactor[0], setActivityFactor = stFactor[1];
+    var stMode = useState('total'), viewMode = stMode[0], setViewMode = stMode[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonifying = useState(false), sonifying = stSonifying[0], setSonifying = stSonifying[1];
+    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var cur = computePetMetabolicNeeds({
+      weightKg: weightKg,
+      species: species,
+      lifeStage: 'adult_neutered',
+      activityFactor: activityFactor
+    });
+
+    function applyPreset(p) {
+      setActivePreset(p.id);
+      setSpecies(p.species);
+      setWeightKg(p.weightKg);
+      setActivityFactor(p.activityFactor);
+    }
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function curveSamples() {
+      return cur.scalingCurve.map(function (pt) {
+        return {
+          x: pt.weightKg,
+          y: Number((viewMode === 'specific' ? pt.rerPerKg : pt.merKcalDay).toFixed(1))
+        };
+      });
+    }
+
+    function handleDescribe() {
+      var ga = getGraphAccess();
+      var samples = curveSamples();
+      var name = viewMode === 'specific'
+        ? 'Mass-specific resting energy rate (70 × M^-0.25 kcal per kg per day)'
+        : 'Kleiber maintenance energy requirement (k × 70 × M^0.75 kcal per day)';
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, { name: name, xLabel: 'Body mass (kg)', yLabel: viewMode === 'specific' ? 'kcal/kg/day' : 'kcal/day' });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        text = 'At ' + cur.weightKg.toFixed(1) + ' kg (' + cur.species + ', factor ' + cur.activityFactor.toFixed(1) + '×), RER is ' +
+          Math.round(cur.rerKcalDay) + ' kcal/day, MER is ' + Math.round(cur.merKcalDay) + ' kcal/day (' +
+          cur.rerPerKg.toFixed(1) + ' kcal/kg/day resting), and daily hydration estimate is ' + Math.round(cur.hydrationMlDay) + ' mL/day.';
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonify() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification is unavailable in this environment.');
+        return;
+      }
+      var key = 'pets-kleiber-metabolism';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(curveSamples(), { duration: 2.0 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
+        if (w >= 240) setCssWidth(Math.min(920, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, cssWidth);
+      var cssH = 260;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(themeName)
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#181210') : ((astPal && astPal.canvas) || '#ffffff'));
+      var plotBg = isContrast ? '#000000' : (isDark ? '#241a14' : '#f8fafc');
+      var borderCol = isContrast ? '#ffff00' : (isDark ? '#5c4536' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#fef3e2' : '#0f172a');
+      var muted = isContrast ? '#ffff00' : (isDark ? '#e8d5b7' : '#475569');
+      var rerCol = isContrast ? '#00ffff' : '#f59e0b';
+      var merCol = isContrast ? '#00ff00' : '#38bdf8';
+      var linearCol = isContrast ? '#ff66ff' : '#94a3b8';
+
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var padL = 56, padR = 22, padT = 26, padB = 38;
+      var plotW = Math.max(120, cssW - padL - padR);
+      var plotH = Math.max(110, cssH - padT - padB);
+      ctx2.fillStyle = plotBg;
+      ctx2.fillRect(padL, padT, plotW, plotH);
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1.2;
+      ctx2.strokeRect(padL, padT, plotW, plotH);
+
+      var mMax = 80;
+      var yMax = viewMode === 'specific'
+        ? 110
+        : Math.max(2200, Math.ceil((70 * Math.pow(mMax, 0.75) * Math.max(activityFactor, 1.6)) / 500) * 500);
+      function sx(m) { return padL + (Math.max(0, Math.min(mMax, m)) / mMax) * plotW; }
+      function sy(val) { return padT + plotH - (Math.max(0, Math.min(yMax, val)) / yMax) * plotH; }
+
+      // Grid lines
+      ctx2.strokeStyle = isContrast ? '#444400' : (isDark ? 'rgba(232,213,183,0.14)' : 'rgba(15,23,42,0.1)');
+      ctx2.lineWidth = 1;
+      for (var gi = 1; gi <= 3; gi++) {
+        var gy = padT + (plotH * gi) / 4;
+        ctx2.beginPath(); ctx2.moveTo(padL, gy); ctx2.lineTo(padL + plotW, gy); ctx2.stroke();
+      }
+
+      var pts = cur.scalingCurve;
+      if (viewMode === 'total') {
+        // Dashed naive linear reference from 10 kg point to visually demonstrate sublinear M^0.75 scaling
+        var ref10 = 70 * Math.pow(10, 0.75);
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([5, 4]);
+        ctx2.strokeStyle = linearCol;
+        ctx2.lineWidth = 1.4;
+        ctx2.beginPath();
+        ctx2.moveTo(sx(0), sy(0));
+        ctx2.lineTo(sx(mMax), sy((ref10 / 10) * mMax));
+        ctx2.stroke();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+        // RER = 70 * M^0.75 curve
+        ctx2.strokeStyle = rerCol;
+        ctx2.lineWidth = 2.4;
+        ctx2.beginPath();
+        for (var i = 0; i < pts.length; i++) {
+          var px = sx(pts[i].weightKg), py = sy(pts[i].rerKcalDay);
+          if (i === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        }
+        ctx2.stroke();
+
+        // MER = k * RER curve
+        ctx2.strokeStyle = merCol;
+        ctx2.lineWidth = 2.6;
+        ctx2.beginPath();
+        for (var j = 0; j < pts.length; j++) {
+          var mx = sx(pts[j].weightKg), my = sy(pts[j].merKcalDay);
+          if (j === 0) ctx2.moveTo(mx, my); else ctx2.lineTo(mx, my);
+        }
+        ctx2.stroke();
+
+        // Selected animal markers
+        var cx = sx(cur.weightKg);
+        ctx2.fillStyle = rerCol;
+        ctx2.beginPath(); ctx2.arc(cx, sy(cur.rerKcalDay), 5, 0, Math.PI * 2); ctx2.fill();
+        ctx2.fillStyle = merCol;
+        ctx2.beginPath(); ctx2.arc(cx, sy(cur.merKcalDay), 6.5, 0, Math.PI * 2); ctx2.fill();
+      } else {
+        // Mass-specific RER/M = 70 * M^-0.25
+        ctx2.strokeStyle = rerCol;
+        ctx2.lineWidth = 2.6;
+        ctx2.beginPath();
+        for (var k = 0; k < pts.length; k++) {
+          var sxp = sx(pts[k].weightKg), syp = sy(pts[k].rerPerKg);
+          if (k === 0) ctx2.moveTo(sxp, syp); else ctx2.lineTo(sxp, syp);
+        }
+        ctx2.stroke();
+
+        ctx2.fillStyle = merCol;
+        ctx2.beginPath(); ctx2.arc(sx(cur.weightKg), sy(cur.rerPerKg), 6.5, 0, Math.PI * 2); ctx2.fill();
+      }
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px sans-serif';
+        ctx2.textAlign = 'left';
+        ctx2.fillText(viewMode === 'total' ? 'Kleiber Energy Scaling: RER = 70·M^0.75 & MER (kcal/day)' : 'Mass-Specific Metabolic Rate: RER/M = 70·M^-0.25 (kcal/kg/day)', padL, 16);
+        ctx2.fillStyle = muted;
+        ctx2.font = '10px sans-serif';
+        ctx2.fillText('0', padL, padT + plotH + 15);
+        ctx2.textAlign = 'center';
+        ctx2.fillText('Body Mass M (kg) — selected: ' + cur.weightKg.toFixed(1) + ' kg', padL + plotW / 2, padT + plotH + 28);
+        ctx2.textAlign = 'right';
+        ctx2.fillText(String(mMax) + ' kg', padL + plotW, padT + plotH + 15);
+        ctx2.fillText(String(Math.round(yMax)), padL - 6, padT + 8);
+        ctx2.fillText('0', padL - 6, padT + plotH);
+      }
+    }, [cssWidth, weightKg, species, activityFactor, viewMode, themeName]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#2d2018' : '#ffffff');
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#5c4536' : '#cbd5e1');
+    var inkText = isContrast ? '#ffffff' : (isDark ? '#fef3e2' : '#0f172a');
+    var mutedText = isContrast ? '#ffff00' : (isDark ? '#e8d5b7' : '#475569');
+    var btnBase = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        fontSize: 12,
+        fontWeight: 700,
+        cursor: 'pointer',
+        border: (isContrast ? '2px solid ' : '1px solid ') + (active ? (isContrast ? '#00ff00' : '#f59e0b') : cardBorder),
+        background: active ? (isContrast ? '#00ff00' : '#f59e0b') : (isContrast ? '#000000' : (isDark ? '#181210' : '#f1f5f9')),
+        color: active ? '#000000' : inkText
+      };
+    };
+
+    return h('section', {
+      ref: wrapRef,
+      'data-pets-kleiber-lab': 'true',
+      'aria-labelledby': uid + '-heading',
+      style: { padding: 14, borderRadius: 12, background: cardBg, border: (isContrast ? '2px solid ' : '1px solid ') + cardBorder, marginBottom: 14, color: inkText }
+    },
+      h('h3', { id: uid + '-heading', style: { margin: '0 0 6px', fontSize: 15, color: inkText } },
+        'Kleiber Allometric Metabolism & Daily Hydration Curve'),
+      h('p', { id: uid + '-caption', style: { margin: '0 0 10px', fontSize: 12, color: mutedText, lineHeight: 1.5 } },
+        'Resting Energy Requirement scales sublinearly as RER = 70 × M^0.75 kcal/day, so larger companions need more total energy yet fewer kcal per kg (M^-0.25). Educational model → verify individual feeding plans with a veterinarian.'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        PET_METABOLIC_PRESETS.map(function (pr) {
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'data-pets-kleiber-preset': pr.id,
+            'aria-pressed': activePreset === pr.id ? 'true' : 'false',
+            onClick: function () { applyPreset(pr); },
+            style: btnBase(activePreset === pr.id)
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        h('button', {
+          type: 'button',
+          'data-pets-kleiber-mode': 'total',
+          'aria-pressed': viewMode === 'total' ? 'true' : 'false',
+          onClick: function () { setViewMode('total'); },
+          style: btnBase(viewMode === 'total')
+        }, 'RER & MER (kcal/day)'),
+        h('button', {
+          type: 'button',
+          'data-pets-kleiber-mode': 'specific',
+          'aria-pressed': viewMode === 'specific' ? 'true' : 'false',
+          onClick: function () { setViewMode('specific'); },
+          style: btnBase(viewMode === 'specific')
+        }, 'Mass-Specific (kcal/kg → M^-0.25)'),
+        h('button', {
+          type: 'button',
+          'data-pets-kleiber-describe': 'true',
+          onClick: handleDescribe,
+          style: btnBase(false)
+        }, 'Describe Curve'),
+        h('button', {
+          type: 'button',
+          'data-pets-kleiber-sonify': 'true',
+          onClick: handleSonify,
+          style: btnBase(sonifying)
+        }, sonifying ? 'Stop Audio' : 'Sonify Curve')
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginBottom: 10 } },
+        h('div', null,
+          h('label', { htmlFor: uid + '-mass', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } },
+            'Body Mass (kg): ' + cur.weightKg.toFixed(1) + ' kg'),
+          h('input', {
+            id: uid + '-mass',
+            type: 'range',
+            min: 0.5,
+            max: 80,
+            step: 0.5,
+            value: weightKg,
+            onChange: function (e) { setActivePreset('custom'); setWeightKg(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-factor', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } },
+            'Activity & Life-Stage Factor (k): ' + cur.activityFactor.toFixed(1) + '× RER'),
+          h('input', {
+            id: uid + '-factor',
+            type: 'range',
+            min: 0.8,
+            max: 3.5,
+            step: 0.1,
+            value: activityFactor,
+            onChange: function (e) { setActivePreset('custom'); setActivityFactor(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        )
+      ),
+      h('canvas', {
+        ref: canvasRef,
+        'data-pets-kleiber-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': uid + '-heading ' + uid + '-caption',
+        style: { display: 'block', maxWidth: '100%', borderRadius: 8, marginBottom: 10 }
+      }),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, fontSize: 12 } },
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'RER (70·M^0.75): '), Math.round(cur.rerKcalDay) + ' kcal/day'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'MER (k·RER): '), Math.round(cur.merKcalDay) + ' kcal/day'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Mass-Specific: '), cur.rerPerKg.toFixed(1) + ' kcal/kg/day'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Daily Hydration: '), Math.round(cur.hydrationMlDay) + ' mL/day')
+      ),
+      descText ? h('p', {
+        role: 'status',
+        'data-pets-kleiber-description': 'true',
+        style: { margin: '8px 0 0', fontSize: 12, color: mutedText, lineHeight: 1.45 }
+      }, descText) : null
+    );
+  }
+
+  try {
+    window.__alloPetsPure = Object.assign(window.__alloPetsPure || {}, {
+      PET_METABOLIC_FACTORS: PET_METABOLIC_FACTORS,
+      PET_METABOLIC_PRESETS: PET_METABOLIC_PRESETS,
+      computePetMetabolicNeeds: computePetMetabolicNeeds,
+      PetsKleiberMetabolismCanvas: PetsKleiberMetabolismCanvas
+    });
+  } catch (_) {}
+
+  // ─────────────────────────────────────────────────────────
   // SECTION 8: TOOL REGISTRATION + RENDER (helpers + view router)
   // Render functions added in subsequent edits.
   // ─────────────────────────────────────────────────────────
-  window.StemLab.registerTool('petsLab', { color: 'amber',
+  window.StemLab.registerTool('petsLab', {
     name: 'Science of Pets Lab',
     label: 'Science of Pets Lab',
     icon: '🐾',
     color: 'amber',
     category: 'life-earth-science',
+    themeMode: 'native',
     description: 'Companion-animal SCIENCE: physiology, ethology, nutrition, genetics, domestication, zoonoses, service animals. Cross-species pet training that assumes BehaviorLab\'s operant theory and applies it to real homes. UDL-aligned via Service & Support Animals coverage.',
     desc: 'Companion-animal SCIENCE: physiology, ethology, nutrition, genetics, domestication, zoonoses, service animals. Cross-species pet training that assumes BehaviorLab\'s operant theory and applies it to real homes. UDL-aligned via Service & Support Animals coverage.',
     tags: ['pets', 'animals', 'biology', 'ethology', 'genetics', 'service-dogs', 'maine'],
@@ -6965,7 +7467,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'petslab-tile-cat', style: { color: tone.ink } }, tone.label),
             isTrackableModule(tile.id) && h('div', {
               className: 'petslab-menu-tile-progress' + (needsPractice ? ' is-needs-practice' : completed ? ' is-complete' : visited ? ' is-started' : ''),
-              title: needsPractice ? completionReason + '; most recent learning target needs practice' : completed ? completionReason : null
+              title: needsPractice ? __alloT('stem.pets.a11y_completion_needs_practice', '{reason}; most recent learning target needs practice').replace('{reason}', completionReason) : completed ? completionReason : null
             }, needsPractice ? '↻ Target needs practice' : completed ? '✓ ' + completionReason : visited ? '• In progress' : 'Not started')
           )
         );
@@ -7045,23 +7547,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'petslab-command-stat' }, h('span', { className: 'petslab-command-stat-label' }, 'Started'), h('strong', { className: 'petslab-command-stat-value' }, visitedCount + ' / ' + trackableTotal)),
             h('div', { className: 'petslab-command-stat' }, h('span', { className: 'petslab-command-stat-label' }, 'Completed'), h('strong', { className: 'petslab-command-stat-value' }, completedCount + ' / ' + trackableTotal)),
             needsPracticeCount > 0 && h('div', { className: 'petslab-command-stat' }, h('span', { className: 'petslab-command-stat-label' }, 'Needs practice'), h('strong', { className: 'petslab-command-stat-value', style: { color: T.warm } }, String(needsPracticeCount))),
-            h('div', { className: 'petslab-command-stat', 'aria-label': 'Signal log coverage: ' + _decoderUnique + ' of 27 identified at least once' }, h('span', { className: 'petslab-command-stat-label' }, 'Signal log'),
+            h('div', { className: 'petslab-command-stat', 'aria-label': __alloT('stem.pets.a11y_signal_coverage_aria', 'Signal log coverage: {count} of 27 identified at least once').replace('{count}', _decoderUnique) }, h('span', { className: 'petslab-command-stat-label' }, 'Signal log'),
               h('span', { 'aria-hidden': 'true' }, '🏅 '),
               h('strong', { className: 'petslab-command-stat-value', style: { color: _decoderUnique > 0 ? T.accentHi : T.text } }, _decoderUnique + ' / 27')
             ),
             h('div', { className: 'petslab-command-stat' }, h('span', { className: 'petslab-command-stat-label' }, 'Badges'), h('strong', { className: 'petslab-command-stat-value' }, String(Object.keys(badges).length)))
           ),
           h('div', { className: 'petslab-quick-presets', role: 'group', 'aria-label': __alloT('stem.pets.quick_launch_stations', 'Quick launch veterinary stations') },
-            _quickBenchPresets.map(function(qp) {
-              return h('button', {
-                key: 'qp-' + qp.id,
-                type: 'button',
-                className: 'petslab-quick-btn',
-                'data-pets-focusable': true,
-                onClick: function() { goToView(qp.id, qp.label); },
-                'aria-label': __alloT('stem.pets.open_station_prefix', 'Open ') + qp.label
-              }, h('span', { 'aria-hidden': 'true' }, qp.icon), h('span', null, qp.label));
-            })
+            h('details', { 'data-pets-quick-stations': 'true', style: { width: '100%' } },
+              h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: 12, fontWeight: 750, color: '#fef3e2' } }, __alloT('stem.pets.quick_launch_stations', 'Quick launch veterinary stations') + ' (' + _quickBenchPresets.length + ')'),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 8 } },
+                _quickBenchPresets.map(function(qp) {
+                  return h('button', {
+                    key: 'qp-' + qp.id,
+                    type: 'button',
+                    className: 'petslab-quick-btn',
+                    'data-pets-focusable': true,
+                    onClick: function() { goToView(qp.id, qp.label); },
+                    'aria-label': __alloT('stem.pets.open_station_prefix', 'Open ') + qp.label
+                  }, h('span', { 'aria-hidden': 'true' }, qp.icon), h('span', null, qp.label));
+                })
+              )
+            )
           )
         ),
         h('section', { className: 'petslab-domain-stage', 'aria-label': __alloT('stem.pets.clinical_domain_readiness', 'Companion animal science domain readiness') },
@@ -7647,7 +8154,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', { style: { fontFamily: 'monospace', fontWeight: 700, color: '#e8d5b7' } }, iq.hours + ' h')),
                 h('input', { type: 'range', min: 4, max: 40, step: 1, value: iq.hours,
                   'aria-label': __alloT('stem.pets.a11y_hours_you_can_give_this_animal_each_week', 'Hours you can give this animal each week'),
-                  'aria-valuetext': iq.hours + ' hours a week; this plan needs ' + hoursNeeded.toFixed(1),
+                  'aria-valuetext': __alloT('stem.pets.a11y_hours_week_needed', '{hours} hours a week; this plan needs {needed}').replace('{hours}', iq.hours).replace('{needed}', hoursNeeded.toFixed(1)),
                   onChange: function(e) { setKey('hours', Number(e.target.value)); }, style: { width: '100%' } }))
             ),
             h('div', { className: 'petslab-tradeoff-sliders', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '6px 10px', marginBottom: 10 } },
@@ -8785,7 +9292,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             'aria-controls': 'pets-training-panel-' + m,
             tabIndex: sel ? 0 : -1,
             'data-pets-focusable': true,
-            'aria-label': m === 'read' ? 'Reading mode — scenarios reference' : 'Simulator mode — operant trainer game',
+            'aria-label': m === 'read' ? __alloT('stem.pets.a11y_mode_reading_scenarios', 'Reading mode — scenarios reference') : __alloT('stem.pets.a11y_mode_simulator_operant', 'Simulator mode — operant trainer game'),
             onClick: function() { setTrMode(m); },
             onKeyDown: function(e) { trainingModeKeyDown(e, tabIndex); },
             style: btn({
@@ -8901,13 +9408,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('strong', { style: { color: T.warm } }, 'What to verify: '), n.verify),
                 h('div', { style: { fontSize: 11, color: T.dim, fontStyle: 'italic' } }, 'Cite: ' + n.cite));
             }))),
+        h(PetsKleiberMetabolismCanvas, {
+          React: React,
+          isDark: !(ctx && (ctx.isContrast || ctx.theme === 'contrast')) && !(ctx && ctx.isDark === false && ctx.theme === 'light'),
+          isContrast: !!(ctx && (ctx.isContrast || ctx.theme === 'contrast')),
+          theme: (ctx && ctx.theme) || (ctx && ctx.isContrast ? 'contrast' : 'dark'),
+          reduceMotion: !!(ctx && ctx.reduceMotion),
+          announceToSR: petsAnnounce
+        }),
         h('section', {
           className: 'petslab-food-label-decoder',
           'data-pets-food-label-decoder': 'evidence-first',
           'aria-labelledby': 'pets-food-label-heading',
           style: { padding: 14, borderRadius: 10, background: T.card, border: '1px solid ' + T.border, marginBottom: 14 }
         },
-          h('h3', { id: 'pets-food-label-heading', style: { margin: '0 0 6px', fontSize: 15, color: T.text } }, '🔎 Pet Food Label Decoder'),
+          h('details', { 'data-pets-label-decoder-details': 'true' },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', color: T.text } },
+              h('span', { id: 'pets-food-label-heading', role: 'heading', 'aria-level': 3, style: { fontSize: 15, fontWeight: 700, color: T.text } }, '🔎 Pet Food Label Decoder')),
+            h('div', { style: { marginTop: 8 } },
           h('p', { id: 'pets-food-label-scope', style: { margin: '0 0 11px', color: T.muted, fontSize: 12, lineHeight: 1.6 } },
             'For dog and cat foods, read the regulated evidence before the front-of-package story. Specialty-species products do not use the same dog/cat nutrient profiles, so rabbits, birds, reptiles, and other animals need species-specific evaluation.'),
           h('ol', {
@@ -8965,7 +9483,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ' · ',
             h('a', { href: 'https://www.aafco.org/consumers/understanding-pet-food/reading-labels/', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link } }, 'AAFCO — Reading Labels'),
             ' · ',
-            h('a', { href: 'https://wsava.org/wp-content/uploads/2021/04/Selecting-a-pet-food-for-your-pet-updated-2021_WSAVA-Global-Nutrition-Toolkit.pdf', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link } }, 'WSAVA — Selecting a Pet Food'))),
+            h('a', { href: 'https://wsava.org/wp-content/uploads/2021/04/Selecting-a-pet-food-for-your-pet-updated-2021_WSAVA-Global-Nutrition-Toolkit.pdf', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link } }, 'WSAVA — Selecting a Pet Food'))))),
         h('section', {
           className: 'petslab-poison-protocol',
           'data-pets-poison-protocol': 'ready',
@@ -9205,7 +9723,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               h('button', { type: 'button',
                 ref: _toxinToggleRef,
-                'aria-label': tfsOpen ? 'Close Household Hazard Sleuth quiz' : 'Open Household Hazard Sleuth quiz',
+                'aria-label': tfsOpen ? __alloT('stem.pets.a11y_close_hazard_sleuth', 'Close Household Hazard Sleuth quiz') : __alloT('stem.pets.a11y_open_hazard_sleuth', 'Open Household Hazard Sleuth quiz'),
                 'aria-expanded': tfsOpen,
                 onClick: function() { upd('tfsOpen', !tfsOpen); },
                 style: { padding: '6px 12px', borderRadius: 8, background: T.cardAlt, color: T.accentHi, border: '1px solid ' + T.accent, fontSize: 11, fontWeight: 700, cursor: 'pointer' }
@@ -9298,7 +9816,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       tfsAns && h('div', {
                         ref: reviewActive ? undefined : _toxinFeedbackRef, tabIndex: -1,
                         role: allDone ? 'region' : 'status',
-                        'aria-label': allDone ? 'Toxic Foods result and review' : undefined,
+                        'aria-label': allDone ? __alloT('stem.pets.a11y_toxic_foods_result_review', 'Toxic Foods result and review') : undefined,
                         'aria-live': allDone ? undefined : 'polite',
                         'aria-atomic': allDone ? undefined : 'true',
                         style: {
@@ -9605,7 +10123,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               className: 'petslab-lab-portrait',
               viewBox: '0 0 120 108',
               role: 'img',
-              'aria-label': 'Parent ' + parentNum + ', ' + ph.color + ' Labrador portrait',
+              'aria-label': __alloT('stem.pets.a11y_parent_labrador_portrait', 'Parent {num}, {color} Labrador portrait').replace('{num}', parentNum).replace('{color}', ph.color),
               focusable: 'false'
             },
               h('defs', null,
@@ -9639,7 +10157,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', {
                 className: 'petslab-allele-chips',
                 role: 'list',
-                'aria-label': label + ' alleles: ' + alleles.join(' and ')
+                'aria-label': __alloT('stem.pets.a11y_alleles_pair_aria', '{label} alleles: {alleles}').replace('{label}', function () { return label; }).replace('{alleles}', function () { return alleles.join(' and '); })
               },
                 alleles.map(function(allele, alleleIndex) {
                   var dominant = allele === allele.toUpperCase();
@@ -9647,7 +10165,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     key: alleleIndex,
                     role: 'listitem',
                     className: 'petslab-allele-chip' + (dominant ? ' petslab-allele-chip--dominant' : ''),
-                    'aria-label': (dominant ? 'dominant ' : 'recessive ') + allele + ' allele'
+                    'aria-label': (dominant ? __alloT('stem.pets.a11y_allele_dominant', 'dominant {allele} allele') : __alloT('stem.pets.a11y_allele_recessive', 'recessive {allele} allele')).replace('{allele}', function () { return allele; })
                   }, allele);
                 })
               )
@@ -9829,7 +10347,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', {
                         className: 'petslab-coat-swatch',
                         role: 'img',
-                        'aria-label': ph.color + ' Labrador coat swatch',
+                        'aria-label': __alloT('stem.pets.a11y_labrador_coat_swatch', '{color} Labrador coat swatch').replace('{color}', ph.color),
                         style: {
                           background: 'linear-gradient(135deg,' + ph.coatHi + ',' + ph.coat + ' 55%,' + ph.coatShadow + ')',
                           color: ph.text
@@ -9884,7 +10402,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           key: ci,
                           className: 'petslab-punnett-cell',
                           'data-phenotype': cell.pheno.color.toLowerCase(),
-                          'aria-label': cell.geno + ', ' + cell.pheno.color + ' coat phenotype',
+                          'aria-label': __alloT('stem.pets.a11y_geno_coat_phenotype', '{geno}, {color} coat phenotype').replace('{geno}', cell.geno).replace('{color}', cell.pheno.color),
                           style: {
                           padding: 6, border: '1px solid ' + T.border,
                           background: cell.pheno.hex, color: cell.pheno.text,
@@ -10236,7 +10754,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         },
           h('div', {
             role: 'progressbar',
-            'aria-label': focusedRetry ? 'Focused pathway retry progress' : 'Exposure Pathway Check progress',
+            'aria-label': focusedRetry ? __alloT('stem.pets.a11y_focused_pathway_retry_progress', 'Focused pathway retry progress') : __alloT('stem.pets.a11y_exposure_pathway_check_progress', 'Exposure Pathway Check progress'),
             'aria-valuemin': focusedRetry ? 0 : 1,
             'aria-valuemax': focusedRetry ? practice.retryTotal : pathwayCases.length,
             'aria-valuenow': focusedRetry ? practice.score : practice.idx + 1,
@@ -10284,7 +10802,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ref: _zoonFeedbackRef,
             tabIndex: -1,
             role: 'region',
-            'aria-label': 'Feedback for ' + item.title,
+            'aria-label': __alloT('stem.pets.a11y_feedback_for', 'Feedback for {title}').replace('{title}', item.title),
             className: 'petslab-zoon-feedback',
             style: { padding: 12, borderRadius: 10, background: T.card, border: '1px solid ' + (correct ? T.ok : T.warm), marginBottom: 10 }
           },
@@ -10308,7 +10826,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               href: item.sourceUrl,
               target: '_blank',
               rel: 'noopener noreferrer',
-              'aria-label': item.sourceLabel + ' (opens in a new tab)',
+              'aria-label': __alloT('stem.pets.a11y_source_opens_new_tab', '{label} (opens in a new tab)').replace('{label}', item.sourceLabel),
               style: { color: T.accentHi, fontSize: 11, textDecoration: 'underline', textUnderlineOffset: 2, minHeight: 44, display: 'inline-flex', alignItems: 'center' }
             }, item.sourceLabel),
             h('button', {
@@ -10341,7 +10859,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h2', { style: { margin: 0, color: T.accentHi, fontSize: 14 } }, z.name),
               agent && h('span', {
                 className: 'petslab-zoonosis-agent',
-                'aria-label': 'Agent type: ' + agent.label,
+                'aria-label': __alloT('stem.pets.a11y_agent_type', 'Agent type: {label}').replace('{label}', agent.label),
                 style: { color: agent.ink, borderColor: agent.line, background: agent.bg }
               }, agent.label),
               h('span', { style: { marginLeft: 'auto', fontSize: 11, color: T.dim, fontStyle: 'italic' } }, 'Possible source: ' + z.from)),
@@ -11108,7 +11626,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               return h('li', {
                 key: s.id,
                 className: 'petslab-picker-card' + (i === 0 ? ' petslab-picker-card--top' : ''),
-                'aria-label': 'Rank ' + (i + 1) + ': ' + s.name + '. ' + label + '. Fit score ' + s.score + '.'
+                'aria-label': __alloT('stem.pets.a11y_rank_fit_aria', 'Rank {rank}: {name}. {label}. Fit score {score}.').replace('{rank}', i + 1).replace('{name}', function () { return s.name; }).replace('{label}', function () { return label; }).replace('{score}', s.score)
               },
                 i === 0 && h('div', { className: 'petslab-picker-top-art' }, renderPickerSilhouette(s)),
                 h('div', { className: 'petslab-picker-card-main' },
@@ -11119,7 +11637,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('strong', { className: 'petslab-picker-name' }, s.name)),
                     h('span', { className: 'petslab-picker-status' }, label + ' \u00b7 ' + s.score)),
                   renderPickerFitBar(s),
-                  h('ul', { className: 'petslab-picker-reasons', 'aria-label': 'All score factors for ' + s.name },
+                  h('ul', { className: 'petslab-picker-reasons', 'aria-label': __alloT('stem.pets.a11y_all_score_factors', 'All score factors for {name}').replace('{name}', s.name) },
                     (s.reasons || []).map(function(reason, reasonIndex) {
                       var signed = reason.delta > 0 ? '+' + reason.delta : String(reason.delta);
                       return h('li', {
@@ -11938,7 +12456,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             'data-pets-body-mode': m,
             'data-pets-focusable': true,
             tabIndex: sel ? 0 : -1,
-            'aria-label': m === 'read' ? 'Reference reading mode' : m === 'quiz' ? 'Signal practice mode' : 'Context challenge mode',
+            'aria-label': m === 'read' ? __alloT('stem.pets.a11y_mode_reference_reading', 'Reference reading mode') : m === 'quiz' ? __alloT('stem.pets.a11y_mode_signal_practice', 'Signal practice mode') : __alloT('stem.pets.a11y_mode_context_challenge', 'Context challenge mode'),
             onClick: function() { setMode(m); },
             onKeyDown: function(e) {
               if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -12067,7 +12585,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var picked = ans[qi];
                   var isCorrect = picked === qq.correct;
                   return h('div', { key: qi, role: 'listitem',
-                    title: 'Q' + (qi + 1) + ' (' + qq.species + ')' + (isCorrect ? ' correct ✓' : ' incorrect'),
+                    title: (isCorrect ? __alloT('stem.pets.a11y_q_species_correct', 'Q{n} ({species}) correct ✓') : __alloT('stem.pets.a11y_q_species_incorrect', 'Q{n} ({species}) incorrect')).replace('{n}', qi + 1).replace('{species}', qq.species),
                     style: {
                       minWidth: 30, minHeight: 22, padding: '2px 5px', borderRadius: 4,
                       background: isCorrect ? T.ok : T.danger,
@@ -12076,7 +12594,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       color: '#fff', fontSize: 10, fontWeight: 900,
                       display: 'inline-flex', alignItems: 'center', justifyContent: 'center'
                     },
-                    'aria-label': 'Q' + (qi + 1) + (isCorrect ? ' correct' : ' incorrect')
+                    'aria-label': (isCorrect ? __alloT('stem.pets.a11y_q_correct_aria', 'Q{num} correct') : __alloT('stem.pets.a11y_q_incorrect_aria', 'Q{num} incorrect')).replace('{num}', qi + 1)
                   }, 'Q' + (qi + 1) + ' ' + (isCorrect ? '✓' : '×'));
                 })
               )
@@ -12280,7 +12798,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { color: T.dim, fontSize: 11 } }, 'Context case ' + (blTransfer.idx + 1) + ' / ' + blTransfer.ids.length),
             h('div', {
               role: 'progressbar',
-              'aria-label': contextAnswered + ' of ' + blTransfer.ids.length + ' context cases answered',
+              'aria-label': __alloT('stem.pets.a11y_context_answered_aria', '{count} of {total} context cases answered').replace('{count}', contextAnswered).replace('{total}', blTransfer.ids.length),
               'aria-valuemin': 0, 'aria-valuemax': blTransfer.ids.length, 'aria-valuenow': contextAnswered,
               style: { flex: 1, height: 6, overflow: 'hidden', borderRadius: 3, background: T.cardAlt }
             }, h('span', { style: { display: 'block', width: (contextAnswered / blTransfer.ids.length * 100) + '%', height: '100%', background: T.accent } })),
@@ -12514,7 +13032,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', {
               className: 'petslab-cost-burden-track',
               role: 'img',
-              'aria-label': 'The selected ' + costYears + '-year baseline planned cost is $' + plannedCost.toLocaleString() + '.'
+              'aria-label': __alloT('stem.pets.a11y_planned_cost_aria', 'The selected {years}-year baseline planned cost is ${cost}.').replace('{years}', costYears).replace('{cost}', function () { return plannedCost.toLocaleString(); })
             },
               h('div', { className: 'petslab-cost-burden-fill petslab-cost-burden-fill--span', style: { width: '100%' } })
             ),
@@ -13082,7 +13600,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   revealed ? (claim.verdict ? '\u2713 True' : '\u2716 Myth') : 'Claim'),
                 h('div', { className: 'petslab-myth-claim' }, claim.claim))),
             !revealed && h('div', { className: 'petslab-myth-check', role: 'group',
-              'aria-label': 'Is this claim true or false? ' + claim.claim },
+              'aria-label': __alloT('stem.pets.a11y_claim_true_false', 'Is this claim true or false? {claim}').replace('{claim}', claim.claim) },
               h('button', {
                 type: 'button',
                 className: 'petslab-myth-true',
@@ -13383,7 +13901,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('strong', null, 'Why: '), a.impact),
               a.url && h('a', { href: a.url, target: '_blank', rel: 'noopener noreferrer',
                 style: { color: T.link, fontSize: 11, textDecoration: 'underline' },
-                'aria-label': a.what + ' \u2014 open resource (new tab)' }, '\u2192 Open resource'),
+                'aria-label': __alloT('stem.pets.a11y_open_resource_new_tab', '{what} — open resource (new tab)').replace('{what}', a.what) }, '\u2192 Open resource'),
               (function() {
                 var picked = plan.chosen.indexOf(a.id) >= 0;
                 var blocked = !picked && plan.full;
@@ -13393,7 +13911,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'data-pets-focusable': true,
                   'aria-pressed': picked ? 'true' : 'false',
                   disabled: blocked,
-                  title: blocked ? 'Your plan already has ' + plan.max + ' actions.' : undefined,
+                  title: blocked ? __alloT('stem.pets.a11y_plan_max_actions', 'Your plan already has {max} actions.').replace('{max}', plan.max) : undefined,
                   onClick: function() { toggleAction(a.id); },
                   style: btn({
                     marginTop: 8, padding: '6px 11px', fontSize: 11,
@@ -13801,7 +14319,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('div', {
           className: 'petslab-quiz-progress',
           role: 'progressbar',
-          'aria-label': answeredCount + ' of ' + quizPool.length + ' questions answered',
+          'aria-label': __alloT('stem.pets.a11y_questions_answered_aria', '{count} of {total} questions answered').replace('{count}', answeredCount).replace('{total}', quizPool.length),
           'aria-valuemin': 0,
           'aria-valuemax': quizPool.length,
           'aria-valuenow': answeredCount
@@ -13827,7 +14345,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 'aria-pressed': picked ? 'true' : 'false',
                 'aria-disabled': quizState.answered ? 'true' : undefined,
                 tabIndex: quizState.answered ? -1 : 0,
-                'aria-label': 'Choice ' + (i + 1) + ': ' + c + (quizState.answered && correct ? ' (correct)' : '') + (quizState.answered && picked && !correct ? ' (your answer, incorrect)' : ''),
+                'aria-label': __alloT('stem.pets.a11y_quiz_choice_aria', 'Choice {num}: {text}{correct}{wrong}').replace('{num}', i + 1).replace('{text}', function () { return c; }).replace('{correct}', quizState.answered && correct ? __alloT('stem.pets.a11y_choice_correct', ' (correct)') : '').replace('{wrong}', quizState.answered && picked && !correct ? __alloT('stem.pets.a11y_choice_wrong', ' (your answer, incorrect)') : ''),
                 onClick: function() {
                   if (quizState.answered) return;
                   var isCorrect = i === q.correct;
@@ -13957,7 +14475,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               return h('div', { key: i, style: { padding: '8px 0', borderBottom: i < g.items.length - 1 ? '1px solid ' + T.border : 'none' } },
                 h('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer',
                   style: { color: T.accentHi, fontWeight: 700, fontSize: 13, textDecoration: 'underline' },
-                  'aria-label': r.name + ' (opens in new tab)' }, r.name),
+                  'aria-label': __alloT('stem.pets.a11y_opens_in_new_tab', '{name} (opens in new tab)').replace('{name}', r.name) }, r.name),
                 h('div', { style: { fontSize: 11, color: T.muted, marginTop: 3, lineHeight: 1.5 } }, r.desc));
             }));
         }),
@@ -14549,7 +15067,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { style: { fontSize: 11, color: T.muted, lineHeight: 1.55, marginBottom: 4 } }, a.what),
                 a.url && h('a', { href: a.url, target: '_blank', rel: 'noopener noreferrer',
                   style: { color: T.link, fontSize: 11, textDecoration: 'underline' },
-                  'aria-label': a.name + ' resource link (opens in new tab)' }, '→ Open resource'));
+                  'aria-label': __alloT('stem.pets.a11y_resource_link_new_tab', '{name} resource link (opens in new tab)').replace('{name}', a.name) }, '→ Open resource'));
             }))),
         h('div', { style: { padding: 14, borderRadius: 12, background: T.cardAlt, border: '1px solid ' + T.accent } },
           h('h3', { style: { margin: '0 0 10px', fontSize: 15, color: T.text } }, '🗓️ Pacing options'),
@@ -15091,7 +15609,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               'aria-pressed': picked ? 'true' : 'false',
               'aria-disabled': lsAns ? 'true' : undefined,
               tabIndex: lsAns ? -1 : 0,
-              'aria-label': b.label + (lsAns && isRight ? ', accepted answer for ' + v.species : ''),
+              'aria-label': (lsAns && isRight) ? __alloT('stem.pets.a11y_accepted_answer_species', '{label}, accepted answer for {species}').replace('{label}', b.label).replace('{species}', v.species) : b.label,
               'data-pets-focusable': true,
               onClick: function() { pickLs(b.id); },
               style: { padding: '10px 12px', borderRadius: 8, background: bg, color: color, border: '2px solid ' + border, cursor: lsAns ? 'default' : 'pointer', textAlign: 'left', fontWeight: 700, fontSize: 12, minHeight: 64, transition: 'all 0.15s' }
@@ -15108,7 +15626,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         lsAns && h('section', {
           ref: reviewActive ? undefined : _lifespanFeedbackRef, tabIndex: -1,
           role: allDone ? 'region' : 'status',
-          'aria-label': allDone ? 'Lifespan Match result and review' : undefined,
+          'aria-label': allDone ? __alloT('stem.pets.a11y_lifespan_match_result', 'Lifespan Match result and review') : undefined,
           'aria-live': allDone ? undefined : 'polite',
           'aria-atomic': allDone ? undefined : 'true',
           style: {
@@ -15559,7 +16077,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             AI_SCENARIOS.map(function(s) {
               var picked = aiScenarioId === s.id;
               return h('div', { key: s.id, role: 'listitem' }, h('button', { type: 'button', 'data-pets-focusable': true,
-                'aria-label': s.title + (picked ? ' (selected)' : ''),
+                'aria-label': picked ? __alloT('stem.pets.a11y_title_selected', '{title} (selected)').replace('{title}', s.title) : s.title,
                 'aria-pressed': picked ? 'true' : 'false',
                 onClick: function() { selectScenario(s.id); },
                 style: btn({
@@ -15636,7 +16154,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             : 'Feedback unlocks at 12 words and 80 characters after trimming. Keep adding enough context for useful feedback.'),
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
             h('button', { type: 'button', 'data-pets-focusable': true,
-              'aria-label': aiLoadingCritique ? 'Getting critique' : 'Get critique of your response',
+              'aria-label': aiLoadingCritique ? __alloT('stem.pets.a11y_getting_critique', 'Getting critique') : __alloT('stem.pets.a11y_get_response_critique', 'Get critique of your response'),
               'aria-describedby': 'pets-ai-feedback-readiness pets-ai-privacy-note',
               'aria-busy': aiLoadingCritique ? 'true' : 'false',
               disabled: aiLoadingCritique || !draftReadiness.ready,
@@ -16541,7 +17059,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             tabIndex: sel ? 0 : -1,
             onKeyDown: function(e) { welfareTabKeyDown(e, tabIndex); },
             'data-pets-focusable': true,
-            'aria-label': s.label + (visited ? ' (visited)' : ''),
+            'aria-label': visited ? __alloT('stem.pets.a11y_label_visited', '{label} (visited)').replace('{label}', s.label) : s.label,
             onClick: function() { setSec(k); },
             style: btn({
               padding: '8px 14px', fontSize: 13,
@@ -16939,7 +17457,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             return h('article', {
               key: i,
               className: 'petslab-care-timeline-day' + (isNow ? ' is-now' : '') + (isPast ? ' is-past' : ''),
-              'aria-label': 'Day ' + (i + 1) + ': ' + ev.label + (choice ? '. Choice recorded.' : '. Not chosen yet.')
+              'aria-label': __alloT('stem.pets.a11y_day_event_aria', 'Day {day}: {label}{status}').replace('{day}', i + 1).replace('{label}', function () { return ev.label; }).replace('{status}', choice ? __alloT('stem.pets.a11y_day_choice_recorded', '. Choice recorded.') : __alloT('stem.pets.a11y_day_not_chosen', '. Not chosen yet.'))
             },
               h('div', { className: 'petslab-care-timeline-daytop' },
                 h('span', { className: 'petslab-care-timeline-daynum' }, 'DAY ' + (i + 1)),
@@ -16961,7 +17479,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // The label states the decision's delta only. A running
                   // total derived from decisions alone never matched the
                   // meters (routine care and overnight upkeep move them too).
-                  return h('span', { key: m.key, style: { '--pets-domain-color': m.color }, 'aria-label': m.key + (choice ? ' ' + (delta >= 0 ? '+' : '') + delta + ' from this decision' : ': no decision yet') },
+                  return h('span', { key: m.key, style: { '--pets-domain-color': m.color }, 'aria-label': choice ? __alloT('stem.pets.a11y_domain_delta_aria', '{key} {delta} from this decision').replace('{key}', function () { return m.key; }).replace('{delta}', (delta >= 0 ? '+' : '') + delta) : __alloT('stem.pets.a11y_domain_none_aria', '{key}: no decision yet').replace('{key}', function () { return m.key; }) },
                     h('b', null, m.label),
                     h('em', null, choice ? (delta >= 0 ? '+' : '') + delta : '\u2014')
                   );
@@ -16969,11 +17487,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               (isPast || isNow) && h('div', {
                 className: 'petslab-care-timeline-night',
-                'aria-label': 'Routine care ' + routineDone + ' of 5' + (isPast ? (nightEvents.length ? '. Overnight: ' + nightLabel + '.' : '. Quiet night.') : ' so far.'),
+                'aria-label': __alloT('stem.pets.a11y_routine_care_aria', 'Routine care {done} of 5{suffix}').replace('{done}', routineDone).replace('{suffix}', isPast ? (nightEvents.length ? __alloT('stem.pets.a11y_routine_overnight', '. Overnight: {night}.').replace('{night}', function () { return nightLabel; }) : __alloT('stem.pets.a11y_routine_quiet', '. Quiet night.')) : __alloT('stem.pets.a11y_routine_so_far', ' so far.')),
                 style: { marginTop: 6, fontSize: 10, color: nightEvents.length ? T.warm : T.dim, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }
               },
                 h('span', null, 'Routine ' + routineDone + '/5'),
-                isPast && h('span', { 'aria-hidden': 'true', title: nightEvents.length ? nightLabel : 'Quiet night' },
+                isPast && h('span', { 'aria-hidden': 'true', title: nightEvents.length ? nightLabel : __alloT('stem.pets.a11y_quiet_night', 'Quiet night') },
                   '\uD83C\uDF19 ' + (nightEvents.length ? nightEvents.map(function(entry) { return (nightTable[entry.domain] || {}).icon || ''; }).join(' ') : '\u2014'))
               )
             );
@@ -17571,7 +18089,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('svg', { preserveAspectRatio: 'xMidYMid slice',
           viewBox: '0 0 ' + W + ' ' + H,
           role: 'img',
-          'aria-label': species + ' care scene. Day ' + (dayIdx + 1) + ' of ' + totalDays + '. Mood: ' + mood + '. ' + moodCaption(),
+          'aria-label': __alloT('stem.pets.a11y_care_scene_aria', '{species} care scene. Day {day} of {total}. Mood: {mood}. {caption}').replace('{species}', function () { return species; }).replace('{day}', dayIdx + 1).replace('{total}', totalDays).replace('{mood}', function () { return mood; }).replace('{caption}', function () { return moodCaption(); }),
           style: { display: 'block', position: 'absolute', inset: 0, width: '100%', height: '100%' }
         },
           backdrop,
@@ -17630,7 +18148,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           chips.map(function(c, i) {
             return h('div', {
               key: i,
-              'aria-label': c.label + (c.ok ? ' (good)' : ' (needs attention)'),
+              'aria-label': (c.ok ? __alloT('stem.pets.a11y_check_good_aria', '{label} (good)') : __alloT('stem.pets.a11y_check_attn_aria', '{label} (needs attention)')).replace('{label}', function () { return c.label; }),
               style: {
                 fontSize: 11, fontWeight: 700,
                 padding: '4px 8px', borderRadius: 6,
@@ -17742,8 +18260,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 key: z.kind, type: 'button', className: 'petslab-care-zone petslab-care-zone--' + z.kind,
                 'data-pets-focusable': true,
                 onClick: function(ev) { ev.stopPropagation(); onInteract(z.kind); },
-                'aria-label': (done ? 'Already done today: ' : 'Care interaction: ') + z.label,
-                title: done ? 'Already done today' : z.label,
+                'aria-label': (done ? __alloT('stem.pets.a11y_care_done_aria', 'Already done today: {label}') : __alloT('stem.pets.a11y_care_do_aria', 'Care interaction: {label}')).replace('{label}', function () { return z.label; }),
+                title: done ? __alloT('stem.pets.a11y_already_done_today', 'Already done today') : z.label,
                 style: {
                   position: 'absolute',
                   left: z.leftPct + '%', top: z.topPct + '%',
@@ -18273,7 +18791,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var preview = (CARE_SIM_WEEK2[id] || []).map(function(day) { return (day.scene && day.scene.label) || day.label; }).join(' · ');
                 return h('button', { key: id, type: 'button', 'data-pets-focusable': true,
                   className: 'petslab-care-week2-start',
-                  title: 'Seven days: ' + preview,
+                  title: __alloT('stem.pets.a11y_seven_days_preview', 'Seven days: {preview}').replace('{preview}', preview),
                   'aria-describedby': 'petslab-care-week2-' + id + '-preview',
                   onClick: function() { startSim(id, 2); },
                   style: btn({ padding: '7px 12px', fontSize: 12 })
@@ -18688,8 +19206,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             key: c.kind, type: 'button', className: 'petslab-sim-button',
             'data-pets-focusable': true,
             onClick: function() { petInteract(c.kind); },
-            'aria-label': (done ? 'Already done today: ' : 'Do this care: ') + c.label + ' (' + c.short + ')',
-            title: done ? 'Already done today' : c.label + ' · ' + c.short,
+            'aria-label': (done ? __alloT('stem.pets.a11y_do_care_done_aria', 'Already done today: {label} ({short})') : __alloT('stem.pets.a11y_do_care_aria', 'Do this care: {label} ({short})')).replace('{label}', function () { return c.label; }).replace('{short}', function () { return c.short; }),
+            title: done ? __alloT('stem.pets.a11y_already_done_today', 'Already done today') : c.label + ' · ' + c.short,
             style: {
               fontSize: 11, fontWeight: 700,
               padding: '6px 10px', borderRadius: 8,
@@ -18748,7 +19266,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         // play/clean buttons that overlay the scene).
         h('div', {
           role: 'group',
-          'aria-label': 'Week progress: day ' + (careSim.day + 1) + ' of ' + allDays.length + ', ' + dayObj.label,
+          'aria-label': __alloT('stem.pets.a11y_week_progress_aria', 'Week progress: day {day} of {total}, {label}').replace('{day}', careSim.day + 1).replace('{total}', allDays.length).replace('{label}', function () { return dayObj.label; }),
           style: { padding: '11px 13px', marginBottom: 10, borderRadius: 12, background: 'rgba(28,18,13,0.72)', border: '1px solid ' + T.border }
         },
           h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 8, fontSize: 11, fontWeight: 800, letterSpacing: '0.05em', textTransform: 'uppercase' } },
@@ -19080,7 +19598,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
         return h('section', {
           className: 'petslab-sensory-field',
-          'aria-label': s.name + ' full 360-degree vision field'
+          'aria-label': __alloT('stem.pets.a11y_full_360_vision', '{name} full 360-degree vision field').replace('{name}', s.name)
         },
           h('div', { className: 'petslab-sensory-field-copy' },
             h('h3', null, 'What the flat screen cannot show'),
@@ -19178,7 +19696,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 'data-pets-focusable': true,
                 disabled: sensoryStatus !== 'ready',
                 onClick: captureSensoryView,
-                'aria-label': (currentSaved ? 'Replace ' : 'Capture ') + sp.name + ' comparison frame',
+                'aria-label': (currentSaved ? __alloT('stem.pets.a11y_frame_replace_aria', 'Replace {name} comparison frame') : __alloT('stem.pets.a11y_frame_capture_aria', 'Capture {name} comparison frame')).replace('{name}', function () { return sp.name; }),
                 style: btnPrimary({ padding: '8px 13px', fontSize: 12, opacity: sensoryStatus === 'ready' ? 1 : 0.48 })
               }, currentSaved ? '↻ Replace ' + sp.name : '📸 Capture ' + sp.name),
               sensoryCompareActive && h('button', { type: 'button',
@@ -19246,7 +19764,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               'data-pets-focusable': true,
               'data-pets-sensory-species': s.id,
               tabIndex: on ? 0 : -1,
-              'aria-label': s.name + (seen ? ' (already compared)' : ' (not yet seen)'),
+              'aria-label': __alloT('stem.pets.a11y_species_seen_aria', '{name}{status}').replace('{name}', function () { return s.name; }).replace('{status}', seen ? __alloT('stem.pets.a11y_compared_tag', ' (already compared)') : __alloT('stem.pets.a11y_unseen_tag', ' (not yet seen)')),
               onClick: function () { pickSpecies(s.id); },
               onKeyDown: function (e) {
                 if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;

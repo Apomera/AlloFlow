@@ -12,9 +12,9 @@ table.digit-table{
 .digit-table th,.digit-table td{padding:.16em .07em;border:1.5px solid var(--edge,#56766d);text-align:center;vertical-align:middle}
 .digit-table thead th,.digit-table tbody th{font-size:.8em;color:var(--accent,#125448);font-weight:680}
 .digit-table tr>:first-child{width:23%}
-.digit-table thead td{border-top-color:transparent;border-left-color:transparent}
-.digit-table tbody th{text-align:left;padding-left:.34em}
-.digit-table tr:nth-child(3) th{text-align:right;font-size:1.28em;padding-right:.34em}
+.digit-table thead td{border-top-color:transparent;border-inline-start-color:transparent}
+.digit-table tbody th{text-align:start;padding-inline-start:.34em}
+.digit-table tr:nth-child(3) th{text-align:end;font-size:1.28em;padding-inline-end:.34em}
 .digit-table tbody td{font-size:1.24em;font-weight:650;height:1.76em}
 .digit-table tbody tr:first-child td{font-size:1.02em;height:1.92em;color:var(--accent,#125448)}
 .digit-table tbody tr:last-child>:is(th,td){border-top:3px solid currentColor}
@@ -67,7 +67,7 @@ table.digit-table{
 }
 @container(max-width:23em){
  .digit-table tbody th,.digit-table thead th{font-size:clamp(12px,5.9cqi,.86em)}
- .digit-table tbody th{padding-left:.1em}
+ .digit-table tbody th{padding-inline-start:.1em}
  .digit-table tr>:first-child{width:25%}
  .digit-table tbody tr:first-child td{font-size:clamp(16px,10cqi,1em)}
  .digit-table.digit-cols-4 tbody tr:first-child td{font-size:clamp(15px,9cqi,1em)}
@@ -116,3 +116,12 @@ table.digit-table{
  .digit-table .digit-empty input{border:1px dashed ButtonText}
  .digit-table input[type=text]:focus{outline-color:Highlight}
 }
+@media screen and (prefers-color-scheme:dark){
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(.digit-table .digit-given,.digit-readback .digit-said){background:var(--pale,#1b302d);color:var(--ink,#e6f2ee)}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(.digit-sheet .digit-empty,.digit-readback,.digit-model .digit-empty){background:var(--paper,#162624);color:var(--ink,#e6f2ee)}
+}
+@media screen{
+ :root[data-udl-warm="1"] :is(.digit-table .digit-given,.digit-readback .digit-said){background:var(--pale,#efe5ce);color:var(--ink,#2c2416)}
+ :root[data-udl-hc="1"] :is(.digit-table .digit-given,.digit-sheet .digit-empty,.digit-readback,.digit-readback .digit-said,.digit-model .digit-empty){background:#000;color:#fff;border-color:#ff0}
+}
+@media (prefers-reduced-motion:reduce){.digit-sheet,.digit-sheet *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

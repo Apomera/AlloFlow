@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -8,8 +9,8 @@ import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js'
 // formula, never read back from the tool.
 const SRC = fs.readFileSync('stem_lab/stem_tool_heatlab.js', 'utf8');
 function table(startMark) {
-  const a = SRC.indexOf(startMark);
-  const b = SRC.indexOf('\n  ];', a);
+  const a = indexOfOrThrow(SRC, startMark);
+  const b = indexOfOrThrow(SRC, '\n  ];', { from: a });
   return new Function('return ' + SRC.slice(a + startMark.length - 1, b) + '\n  ]')();
 }
 const MATERIALS = table('var MATERIALS = [');

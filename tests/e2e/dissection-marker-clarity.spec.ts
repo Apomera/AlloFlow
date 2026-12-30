@@ -35,7 +35,7 @@ async function paint(page: Page) {
     ctx.beginPath = function () { arcs = []; return original.begin.call(this); };
     ctx.arc = function (x: number, y: number, r: number, start: number, end: number, ...args: any[]) {
       const m = this.getTransform(), p = new DOMPoint(x, y).matrixTransform(m);
-      arcs.push({ radius: r, x: p.x / el.width, y: p.y / el.height, rx: r * Math.hypot(m.a, m.b) / el._dpr, ry: r * Math.hypot(m.c, m.d) / el._dpr, sweep: end - start });
+      arcs.push({ radius: r, x: p.x / (el._logicalW * el._dpr), y: p.y / (el._logicalH * el._dpr), rx: r * Math.hypot(m.a, m.b) / el._dpr, ry: r * Math.hypot(m.c, m.d) / el._dpr, sweep: end - start });
       return original.arc.call(this, x, y, r, start, end, ...args);
     };
     ctx.stroke = function (...args: any[]) {

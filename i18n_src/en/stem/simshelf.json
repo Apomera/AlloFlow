@@ -86,6 +86,13 @@
     "summary_predicted_label": "Predicted ",
     "summary_progress_prefix": "Progress: Opened ",
     "summary_protocol": "Protocol: 1. Predict first -> 2. Explore simulation -> 3. Explain & compare with your prediction.",
-    "summary_selected_prefix": "Selected starter: "
+    "summary_selected_prefix": "Selected starter: ",
+    "study_2d": "2D workflow",
+    "study_3d": "3D inquiry stage",
+    "study_compare": "Compare",
+    "study_views": "Inquiry stage views",
+    "study_leg_pred": "1 · Predict first",
+    "study_leg_exp": "2 · Explore sim",
+    "study_leg_ex": "3 · Explain & check"
   }
 }

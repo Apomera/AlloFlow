@@ -4,6 +4,7 @@
 // "Suggest changes" returns a versioned proposal of selective changes; Use this applies the version on screen and nothing else;
 // a reply to anything but the newest message is dropped.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -14,7 +15,7 @@ const React = require(resolve('desktop/web-app/node_modules/react'));
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
 const { act, Simulate } = require(resolve('desktop/web-app/node_modules/react-dom/test-utils'));
 const source = readFileSync('word_sounds_setup_source.jsx', 'utf8').replace(/\r\n/g, '\n');
-const between = (start, end) => { const a = source.indexOf(start), b = source.indexOf(end, a + start.length); if (a < 0 || b < a) throw Error('Missing ' + start); return source.slice(a, b); };
+const between = (start, end) => sliceBetween(source, start, end);
 const changeReply = (changes, reply = 'Done.') => JSON.stringify({ kind: 'change', reply, changes });
 const FIRST = changeReply({ addWords: ['map', 'sat', 'pat', 'tap'], enable: ['blending', 'segmentation'], syllables: { min: 1, max: 1 }, taught: 'm s t a p' },
   'Short a words from taught letters.');

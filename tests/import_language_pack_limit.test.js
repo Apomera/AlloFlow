@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -6,10 +7,8 @@ const ROOT = path.resolve(__dirname, '..');
 
 function extractImportLanguagePack(filePath) {
   const src = fs.readFileSync(path.join(ROOT, filePath), 'utf8');
-  const start = src.indexOf('const importLanguagePack = useCallback((file) => {');
-  if (start < 0) throw new Error(`importLanguagePack not found in ${filePath}`);
-  const end = src.indexOf('}, [languagePack, targetLanguage]);', start);
-  if (end < 0) throw new Error(`importLanguagePack closing not found in ${filePath}`);
+  const start = indexOfOrThrow(src, 'const importLanguagePack = useCallback((file) => {', { file: filePath });
+  const end = indexOfOrThrow(src, '}, [languagePack, targetLanguage]);', { from: start, file: filePath });
   const body = src.slice(start + 'const importLanguagePack = useCallback('.length, end + 1);
   return body;
 }

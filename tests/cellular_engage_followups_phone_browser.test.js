@@ -194,17 +194,27 @@ describe('Cellular at 320 px', () => {
     await close();
   }, 90000);
 
-  it('a wide screen keeps the overlay badge and the fitted grid', async () => {
+  it('a wide screen keeps the docked non-overlapping badge and the fitted grid', async () => {
     await open(1280, 800);
     await seed();
     await pressText('Neighbour X-ray');
     await page.waitForTimeout(250);
-    const s = await page.evaluate(() => ({
-      badge: getComputedStyle(document.querySelector('[data-life-badge]')).position,
-      svg: document.querySelector('svg.cellularlab-svg').getBoundingClientRect().width,
-      note: !!document.querySelector('[data-life-zoom-note]'),
-    }));
-    expect(s.badge).toBe('absolute');
+    const s = await page.evaluate(() => {
+      const badgeEl = document.querySelector('[data-life-badge]');
+      const svgEl = document.querySelector('svg.cellularlab-svg');
+      const br = badgeEl.getBoundingClientRect();
+      const sr = svgEl.getBoundingClientRect();
+      return {
+        badge: getComputedStyle(badgeEl).position,
+        badgeBottom: br.bottom,
+        svgTop: sr.top,
+        svg: sr.width,
+        note: !!document.querySelector('[data-life-zoom-note]'),
+      };
+    });
+    // 4f86b24e85 intentionally docked [data-life-badge] above the grid instead of overlaying top-right cells.
+    expect(s.badge).toBe('static');
+    expect(s.badgeBottom).toBeLessThanOrEqual(s.svgTop + 1);
     expect(s.svg).toBeLessThanOrEqual(620);
     expect(s.note).toBe(false);
     await close();

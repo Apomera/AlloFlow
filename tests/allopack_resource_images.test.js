@@ -1,4 +1,5 @@
 import {describe,it,expect} from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {createRequire} from 'node:module';
@@ -9,7 +10,7 @@ const {hashImage}=window.AlloModules.AltText;
 const maps=read('allopacks/media/resource_backfill/mappings.json'),encoded=read('allopacks/media/resource_backfill/encoded.json');
 // The 2026-11-02 collection pass re-encoded these packs' pictures to <=768 px WebP, so their anchor/sort bytes no longer equal encoded.json.
 const reencoded=['water_cycle_grade6','weather_vs_climate_grade5'];
-const webpSize=x=>{const b=Buffer.from(x.slice(x.indexOf(',')+1),'base64'),t=b.toString('ascii',12,16);if(t==='VP8 ')return[b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];if(t==='VP8L'){const v=b.readUInt32LE(21);return[(v&0x3fff)+1,((v>>14)&0x3fff)+1];}if(t==='VP8X')return[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];return null;};
+const webpSize=x=>{const b=Buffer.from(x.slice(indexOfOrThrow(x,',')+1),'base64'),t=b.toString('ascii',12,16);if(t==='VP8 ')return[b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];if(t==='VP8L'){const v=b.readUInt32LE(21);return[(v&0x3fff)+1,((v>>14)&0x3fff)+1];}if(t==='VP8X')return[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];return null;};
 const fit=([w,h])=>Math.max(w,h)<=768?[w,h]:[Math.round(w*768/Math.max(w,h)),Math.round(h*768/Math.max(w,h))];
 // Anchor/sort image bytes and their hashes are the only fields a re-encode may change.
 const text=x=>JSON.parse(JSON.stringify(x),(k,v)=>/^(iconUrl|iconAltHash|image|imageAltHash)$/.test(k)?undefined:v);

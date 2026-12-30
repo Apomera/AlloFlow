@@ -76,9 +76,583 @@ window.StemLab = window.StemLab || {
     var st = document.createElement('style');
     st.id = 'allo-numberline-hc-extra-css';
     st.textContent = ".theme-contrast [data-stem-tool-shell=\"numberline\"] [data-nl-path-step] > span[style*=\"background: rgb(226, 232, 240)\"]{background:#000!important;box-shadow:inset 0 0 0 2px #ffff00}.theme-contrast [data-stem-tool-shell=\"numberline\"] b[class*=\"text-\"]:not(button *){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"numberline\"] svg text:is([fill=\"#64748b\"],[fill=\"#475569\"]){fill:#000!important}.theme-contrast [data-stem-tool-shell=\"numberline\"] .text-blue-800:not([role=\"tab\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"numberline\"] [role=\"tab\"]{background:#000!important;color:#ffff00!important;border:2px solid #ffff00!important}.theme-contrast [data-stem-tool-shell=\"numberline\"] [role=\"tab\"][aria-selected=\"true\"]{background:#ffff00!important;color:#000!important}.theme-contrast [data-stem-tool-shell=\"numberline\"] [data-numberline-focus] > summary{background:#000!important;color:#ffff00!important}";
+    st.textContent += '@media (forced-colors: active) { [data-stem-tool-shell="numberline"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="numberline"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
     document.head.appendChild(st);
   })();
   // end tool-owned contrast rules
+  // Scoped native dark-theme styling (preserves light and high-contrast rules above)
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-numberline-native-dark-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-numberline-native-dark-css';
+    st.textContent = [
+      '[data-numberline-root][data-numberline-theme="dark"]{color:#e2e8f0;}',
+      '[data-numberline-root][data-numberline-theme="dark"] .bg-white,[data-numberline-root][data-numberline-theme="dark"] .bg-blue-50,[data-numberline-root][data-numberline-theme="dark"] .bg-sky-50,[data-numberline-root][data-numberline-theme="dark"] .bg-slate-50{background-color:#1e293b!important;border-color:#334155!important;color:#e2e8f0!important;}',
+      '[data-numberline-root][data-numberline-theme="dark"] .text-slate-700,[data-numberline-root][data-numberline-theme="dark"] .text-slate-800,[data-numberline-root][data-numberline-theme="dark"] .text-slate-900,[data-numberline-root][data-numberline-theme="dark"] .text-blue-800,[data-numberline-root][data-numberline-theme="dark"] .text-blue-900,[data-numberline-root][data-numberline-theme="dark"] .text-sky-800{color:#e2e8f0!important;}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
+  // ── Wave 9 Pure Real-Line Engine: Absolute-Value Intervals, Rational Density & Continued Fractions ──
+  var NL_IRRATIONAL_PRESETS = {
+    sqrt2: {
+      id: 'sqrt2',
+      symbol: '√2',
+      name: 'Square root of 2',
+      value: Math.SQRT2,
+      cfTerms: [1, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+    },
+    pi: {
+      id: 'pi',
+      symbol: 'π',
+      name: 'Pi',
+      value: Math.PI,
+      cfTerms: [3, 7, 15, 1, 292, 1, 1]
+    },
+    phi: {
+      id: 'phi',
+      symbol: 'φ',
+      name: 'Golden ratio',
+      value: (1 + Math.sqrt(5)) / 2,
+      cfTerms: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    }
+  };
+
+  function nlGcdInt(a, b) {
+    a = Math.abs(Math.round(a));
+    b = Math.abs(Math.round(b));
+    while (b !== 0) { var tmp = a % b; a = b; b = tmp; }
+    return a || 1;
+  }
+
+  function nlToRationalLabel(val) {
+    if (!isFinite(val)) return String(val);
+    var scale = 10000;
+    var num = Math.round(val * scale);
+    if (Math.abs(num / scale - val) > 1e-9) return String(Number(val.toFixed(6)));
+    var g = nlGcdInt(num, scale);
+    var p = num / g, q = scale / g;
+    return q === 1 ? String(p) : (p + '/' + q);
+  }
+
+  function continuedFractionConvergents(irrationalId, maxCount) {
+    var preset = NL_IRRATIONAL_PRESETS[irrationalId] || NL_IRRATIONAL_PRESETS.sqrt2;
+    var limit = Math.max(2, Math.min(preset.cfTerms.length, Math.round(maxCount || 7)));
+    var out = [];
+    var pPrev2 = 0, pPrev1 = 1;
+    var qPrev2 = 1, qPrev1 = 0;
+    for (var k = 0; k < limit; k++) {
+      var ak = preset.cfTerms[k];
+      var p = ak * pPrev1 + pPrev2;
+      var q = ak * qPrev1 + qPrev2;
+      var approx = p / q;
+      var signedErr = approx - preset.value;
+      var absErr = Math.abs(signedErr);
+      var dirichletBound = 1 / (q * q);
+      out.push({
+        k: k,
+        term: ak,
+        p: p,
+        q: q,
+        label: p + '/' + q,
+        value: approx,
+        signedError: signedErr,
+        error: absErr,
+        side: signedErr < 0 ? 'below' : (signedErr > 0 ? 'above' : 'exact'),
+        dirichletBound: dirichletBound,
+        satisfiesDirichlet: absErr < dirichletBound + 1e-15
+      });
+      pPrev2 = pPrev1; pPrev1 = p;
+      qPrev2 = qPrev1; qPrev1 = q;
+    }
+    return {
+      id: preset.id,
+      symbol: preset.symbol,
+      name: preset.name,
+      target: preset.value,
+      cfTerms: preset.cfTerms.slice(0, limit),
+      convergents: out
+    };
+  }
+
+  function nlFmtNum(v) {
+    if (!isFinite(v)) return String(v);
+    var r = Math.round(v * 10000) / 10000;
+    if (Object.is(r, -0) || r === 0) return '0';
+    return String(r);
+  }
+
+  function computeNumberLineInterval(opts) {
+    var cfg = opts && typeof opts === 'object' ? opts : {};
+    var center = (typeof cfg.center === 'number' && isFinite(cfg.center)) ? cfg.center : 2;
+    var radius = (typeof cfg.radius === 'number' && isFinite(cfg.radius)) ? Math.max(0, cfg.radius) : 3;
+    var op = (cfg.op === '<=' || cfg.op === '<' || cfg.op === '>=' || cfg.op === '>' || cfg.op === '=') ? cfg.op : '<=';
+    var compareA = (typeof cfg.compareA === 'number' && isFinite(cfg.compareA)) ? cfg.compareA : -1.5;
+    var compareB = (typeof cfg.compareB === 'number' && isFinite(cfg.compareB)) ? cfg.compareB : 4.5;
+    var irrationalId = (cfg.irrationalId && NL_IRRATIONAL_PRESETS[cfg.irrationalId]) ? cfg.irrationalId : 'sqrt2';
+    var maxConvergents = (typeof cfg.maxConvergents === 'number' && isFinite(cfg.maxConvergents)) ? cfg.maxConvergents : 7;
+
+    var left = center - radius;
+    var right = center + radius;
+    var isBounded = (op === '<=' || op === '<');
+    var isExterior = (op === '>=' || op === '>');
+    var closedLeft = (op === '<=' || op === '>=' || op === '=');
+    var closedRight = (op === '<=' || op === '>=' || op === '=');
+    var absCore = center === 0 ? '|x|' : (center > 0 ? '|x − ' + nlFmtNum(center) + '|' : '|x + ' + nlFmtNum(Math.abs(center)) + '|');
+    var opSym = op === '<=' ? '≤' : (op === '>=' ? '≥' : op);
+    var absNotation = absCore + ' ' + opSym + ' ' + nlFmtNum(radius);
+
+    var intervalNotation = '';
+    var inequalityNotation = '';
+    var segments = [];
+    if (op === '<=') {
+      intervalNotation = '[' + nlFmtNum(left) + ', ' + nlFmtNum(right) + ']';
+      inequalityNotation = nlFmtNum(left) + ' ≤ x ≤ ' + nlFmtNum(right);
+      segments = [{ from: left, to: right, leftClosed: true, rightClosed: true, unboundedLeft: false, unboundedRight: false }];
+    } else if (op === '<') {
+      intervalNotation = radius === 0 ? '∅' : '(' + nlFmtNum(left) + ', ' + nlFmtNum(right) + ')';
+      inequalityNotation = radius === 0 ? 'No real solutions' : nlFmtNum(left) + ' < x < ' + nlFmtNum(right);
+      segments = radius === 0 ? [] : [{ from: left, to: right, leftClosed: false, rightClosed: false, unboundedLeft: false, unboundedRight: false }];
+    } else if (op === '>') {
+      intervalNotation = '(-∞, ' + nlFmtNum(left) + ') ∪ (' + nlFmtNum(right) + ', ∞)';
+      inequalityNotation = 'x < ' + nlFmtNum(left) + ' or x > ' + nlFmtNum(right);
+      segments = [
+        { from: -Infinity, to: left, leftClosed: false, rightClosed: false, unboundedLeft: true, unboundedRight: false },
+        { from: right, to: Infinity, leftClosed: false, rightClosed: false, unboundedLeft: false, unboundedRight: true }
+      ];
+    } else if (op === '>=') {
+      intervalNotation = radius === 0 ? '(-∞, ∞)' : '(-∞, ' + nlFmtNum(left) + '] ∪ [' + nlFmtNum(right) + ', ∞)';
+      inequalityNotation = radius === 0 ? 'All real numbers' : 'x ≤ ' + nlFmtNum(left) + ' or x ≥ ' + nlFmtNum(right);
+      segments = radius === 0
+        ? [{ from: -Infinity, to: Infinity, leftClosed: false, rightClosed: false, unboundedLeft: true, unboundedRight: true }]
+        : [
+            { from: -Infinity, to: left, leftClosed: false, rightClosed: true, unboundedLeft: true, unboundedRight: false },
+            { from: right, to: Infinity, leftClosed: true, rightClosed: false, unboundedLeft: false, unboundedRight: true }
+          ];
+    } else {
+      intervalNotation = radius === 0 ? '{' + nlFmtNum(center) + '}' : '{' + nlFmtNum(left) + ', ' + nlFmtNum(right) + '}';
+      inequalityNotation = radius === 0 ? 'x = ' + nlFmtNum(center) : 'x = ' + nlFmtNum(left) + ' or x = ' + nlFmtNum(right);
+      segments = [{ from: left, to: left, leftClosed: true, rightClosed: true, unboundedLeft: false, unboundedRight: false }];
+      if (radius > 0) segments.push({ from: right, to: right, leftClosed: true, rightClosed: true, unboundedLeft: false, unboundedRight: false });
+    }
+
+    function contains(x) {
+      if (typeof x !== 'number' || !isFinite(x)) return false;
+      var d = Math.abs(x - center);
+      if (op === '<=') return d <= radius + 1e-12;
+      if (op === '<') return d < radius - 1e-12;
+      if (op === '>=') return d >= radius - 1e-12;
+      if (op === '>') return d > radius + 1e-12;
+      return Math.abs(d - radius) <= 1e-12;
+    }
+
+    var loPair = Math.min(compareA, compareB);
+    var hiPair = Math.max(compareA, compareB);
+    var distance = Math.abs(compareA - compareB);
+    var midpoint = (compareA + compareB) / 2;
+    var densityChain = [];
+    var curLo = loPair, curHi = hiPair;
+    for (var step = 1; step <= 6; step++) {
+      var mid = (curLo + curHi) / 2;
+      densityChain.push({
+        step: step,
+        low: curLo,
+        high: curHi,
+        midpoint: mid,
+        rationalLabel: nlToRationalLabel(mid),
+        span: curHi - curLo,
+        strictlyBetween: hiPair > loPair ? (mid > curLo && mid < curHi) : false
+      });
+      curHi = mid;
+    }
+
+    var irrationals = {
+      sqrt2: continuedFractionConvergents('sqrt2', maxConvergents),
+      pi: continuedFractionConvergents('pi', Math.min(maxConvergents, 7)),
+      phi: continuedFractionConvergents('phi', maxConvergents)
+    };
+
+    return {
+      center: center,
+      radius: radius,
+      op: op,
+      kind: isBounded ? 'bounded' : (isExterior ? 'exterior' : 'points'),
+      leftEndpoint: left,
+      rightEndpoint: right,
+      closedLeft: closedLeft,
+      closedRight: closedRight,
+      intervalWidth: isBounded ? 2 * radius : (op === '=' ? 0 : Infinity),
+      intervalNotation: intervalNotation,
+      inequalityNotation: inequalityNotation,
+      absNotation: absNotation,
+      segments: segments,
+      contains: contains,
+      compareA: compareA,
+      compareB: compareB,
+      distance: distance,
+      midpoint: midpoint,
+      midpointRational: nlToRationalLabel(midpoint),
+      densityChain: densityChain,
+      irrationalId: irrationalId,
+      selectedIrrational: irrationals[irrationalId],
+      irrationals: irrationals
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloNumberLinePure = {
+      computeNumberLineInterval: computeNumberLineInterval,
+      continuedFractionConvergents: continuedFractionConvergents,
+      IRRATIONAL_PRESETS: NL_IRRATIONAL_PRESETS
+    };
+  }
+
+  var _nlCanvasCache = { react: null, comp: null };
+  function getNumberLineDensityCanvas(React) {
+    if (_nlCanvasCache.react === React && _nlCanvasCache.comp) return _nlCanvasCache.comp;
+    var h = React.createElement;
+    function NumberLineDensityCanvas(props) {
+      var isDark = !!(props && props.isDark);
+      var isContrast = !!(props && props.isContrast);
+      var announceToSR = (props && typeof props.announceToSR === 'function') ? props.announceToSR : function() {};
+
+      var centerState = React.useState(2);
+      var center = centerState[0], setCenter = centerState[1];
+      var radiusState = React.useState(3);
+      var radius = radiusState[0], setRadius = radiusState[1];
+      var opState = React.useState('<=');
+      var op = opState[0], setOp = opState[1];
+      var zoomState = React.useState(1);
+      var zoom = zoomState[0], setZoom = zoomState[1];
+      var irrState = React.useState('sqrt2');
+      var irrId = irrState[0], setIrrId = irrState[1];
+      var depthState = React.useState(4);
+      var densityDepth = depthState[0], setDensityDepth = depthState[1];
+      var stepState = React.useState(0);
+      var stepIdx = stepState[0], setStepIdx = stepState[1];
+      var gaSummaryState = React.useState('');
+      var gaSummary = gaSummaryState[0], setGaSummary = gaSummaryState[1];
+      var gaPlayState = React.useState(false);
+      var gaPlaying = gaPlayState[0], setGaPlaying = gaPlayState[1];
+      var sizeState = React.useState({ w: 680, h: 276 });
+      var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+
+      var wrapRef = React.useRef(null);
+      var canvasRef = React.useRef(null);
+
+      var data = React.useMemo(function() {
+        return computeNumberLineInterval({
+          center: center,
+          radius: radius,
+          op: op,
+          compareA: center - radius * 0.5,
+          compareB: center + radius,
+          irrationalId: irrId,
+          maxConvergents: 7
+        });
+      }, [center, radius, op, irrId]);
+
+      var gaPoints = React.useMemo(function() {
+        return data.selectedIrrational.convergents.map(function(c, idx) {
+          return {
+            x: idx + 1,
+            y: Number(c.value.toFixed(6)),
+            label: 'Convergent ' + (idx + 1) + ': ' + c.label + ' ≈ ' + c.value.toFixed(6) + ' (' + c.side + ' ' + data.selectedIrrational.symbol + ', err ' + c.error.toExponential(2) + ')'
+          };
+        });
+      }, [data]);
+
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+
+      React.useEffect(function() {
+        var el = wrapRef.current;
+        if (!el) return;
+        function measure() {
+          var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          var w = rect && rect.width > 120 ? Math.round(rect.width) : 680;
+          var hPx = w < 480 ? 304 : 276;
+          setCanvasSize(function(prev) { return (prev.w === w && prev.h === hPx) ? prev : { w: w, h: hPx }; });
+        }
+        measure();
+        if (typeof ResizeObserver === 'function') {
+          var ro = new ResizeObserver(measure);
+          ro.observe(el);
+          return function() { ro.disconnect(); };
+        }
+        if (typeof window !== 'undefined' && window.addEventListener) {
+          window.addEventListener('resize', measure);
+          return function() { window.removeEventListener('resize', measure); };
+        }
+      }, []);
+
+      React.useEffect(function() {
+        var canvas = canvasRef.current;
+        if (!canvas || typeof canvas.getContext !== 'function') return;
+        var ctx2d = canvas.getContext('2d');
+        if (!ctx2d || typeof ctx2d.fillRect !== 'function' || typeof ctx2d.beginPath !== 'function') return;
+
+        var W = canvasSize.w, H = canvasSize.h;
+        var curDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        canvas.width = Math.round(W * curDpr);
+        canvas.height = Math.round(H * curDpr);
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (ast ? ast.canvas : (isDark ? '#0f172a' : '#ffffff'));
+        var ink = isContrast ? '#ffffff' : (ast ? ast.ink : (isDark ? '#f8fafc' : '#0f172a'));
+        var mutedInk = isContrast ? '#fde047' : (ast ? ast.muted : (isDark ? '#94a3b8' : '#475569'));
+        var gridCol = isContrast ? '#444444' : (isDark ? '#334155' : '#cbd5e1');
+        var intervalCol = isContrast ? '#00ff66' : (isDark ? '#38bdf8' : '#2563eb');
+        var midCol = isContrast ? '#ffff00' : (isDark ? '#fbbf24' : '#d97706');
+        var targetCol = isContrast ? '#00ffff' : (isDark ? '#f472b6' : '#db2777');
+
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, W, H);
+
+        // Top Band: Real-line absolute-value interval & rational density midpoints
+        var padL = 28, padR = 28, lineW = Math.max(100, W - padL - padR);
+        var halfSpan = 8 / zoom;
+        var xMin = center - halfSpan, xMax = center + halfSpan;
+        function pxOf(v) { return padL + ((v - xMin) / (xMax - xMin)) * lineW; }
+        var topY = 78;
+
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText('REAL-LINE INTERVAL: ' + data.absNotation + '  ⇔  ' + data.intervalNotation + '  (Zoom ' + zoom + '×)', 14, 22);
+
+        // Axis & ticks
+        ctx2d.strokeStyle = gridCol;
+        ctx2d.lineWidth = 2;
+        ctx2d.beginPath(); ctx2d.moveTo(padL, topY); ctx2d.lineTo(W - padR, topY); ctx2d.stroke();
+        var tickStep = halfSpan <= 2 ? 0.5 : (halfSpan <= 4 ? 1 : 2);
+        var firstTick = Math.ceil(xMin / tickStep) * tickStep;
+        ctx2d.font = '700 12px ui-monospace, monospace';
+        ctx2d.textAlign = 'center';
+        for (var tv = firstTick; tv <= xMax + 1e-9; tv += tickStep) {
+          var tx = pxOf(tv);
+          ctx2d.strokeStyle = Math.abs(tv) < 1e-9 ? ink : gridCol;
+          ctx2d.lineWidth = Math.abs(tv) < 1e-9 ? 2 : 1;
+          ctx2d.beginPath(); ctx2d.moveTo(tx, topY - 7); ctx2d.lineTo(tx, topY + 7); ctx2d.stroke();
+          ctx2d.fillStyle = mutedInk;
+          ctx2d.fillText(nlFmtNum(tv), tx, topY + 22);
+        }
+
+        // Shaded interval segments
+        ctx2d.strokeStyle = intervalCol;
+        ctx2d.lineWidth = 6;
+        data.segments.forEach(function(seg) {
+          var sx0 = seg.unboundedLeft ? padL : Math.max(padL, Math.min(W - padR, pxOf(seg.from)));
+          var sx1 = seg.unboundedRight ? (W - padR) : Math.max(padL, Math.min(W - padR, pxOf(seg.to)));
+          if (sx1 >= sx0) {
+            ctx2d.beginPath(); ctx2d.moveTo(sx0, topY); ctx2d.lineTo(sx1, topY); ctx2d.stroke();
+          }
+        });
+
+        // Endpoints (open hollow vs closed filled)
+        [
+          { val: data.leftEndpoint, closed: data.closedLeft },
+          { val: data.rightEndpoint, closed: data.closedRight }
+        ].forEach(function(ep) {
+          var ex = pxOf(ep.val);
+          if (ex < padL - 6 || ex > W - padR + 6) return;
+          ctx2d.beginPath(); ctx2d.arc(ex, topY, 6, 0, Math.PI * 2);
+          ctx2d.fillStyle = ep.closed ? intervalCol : bg;
+          ctx2d.fill();
+          ctx2d.strokeStyle = intervalCol;
+          ctx2d.lineWidth = 2.5;
+          ctx2d.stroke();
+        });
+
+        // Center & radius arc
+        var cxPx = pxOf(center);
+        ctx2d.fillStyle = midCol;
+        ctx2d.beginPath(); ctx2d.arc(cxPx, topY - 22, 4.5, 0, Math.PI * 2); ctx2d.fill();
+        ctx2d.fillStyle = ink;
+        ctx2d.fillText('c=' + nlFmtNum(center) + ' (±' + nlFmtNum(radius) + ')', cxPx, topY - 32);
+
+        // Nested midpoint density markers
+        var shownChain = data.densityChain.slice(0, densityDepth);
+        shownChain.forEach(function(step) {
+          var mx = pxOf(step.midpoint);
+          if (mx < padL || mx > W - padR) return;
+          ctx2d.fillStyle = midCol;
+          ctx2d.beginPath(); ctx2d.arc(mx, topY - 11, 3.5, 0, Math.PI * 2); ctx2d.fill();
+        });
+
+        // Divider
+        var midY = 128;
+        ctx2d.strokeStyle = gridCol;
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath(); ctx2d.moveTo(14, midY); ctx2d.lineTo(W - 14, midY); ctx2d.stroke();
+
+        // Bottom Band: Continued-Fraction Irrational Convergence Telescope
+        var irr = data.selectedIrrational;
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText('IRRATIONAL CONVERGENTS → ' + irr.symbol + ' ≈ ' + irr.target.toFixed(6) + '  (Alternating p/q bounds)', 14, midY + 20);
+
+        var cLineY = midY + 76;
+        var vals = irr.convergents.map(function(c) { return c.value; }).concat([irr.target]);
+        var cLo = Math.min.apply(null, vals);
+        var cHi = Math.max.apply(null, vals);
+        var cPad = Math.max(0.02, (cHi - cLo) * 0.14);
+        var cMin = cLo - cPad, cMax = cHi + cPad;
+        function cpx(v) { return padL + ((v - cMin) / (cMax - cMin)) * lineW; }
+
+        ctx2d.strokeStyle = gridCol;
+        ctx2d.lineWidth = 2;
+        ctx2d.beginPath(); ctx2d.moveTo(padL, cLineY); ctx2d.lineTo(W - padR, cLineY); ctx2d.stroke();
+
+        // True irrational vertical guide
+        var txTarget = cpx(irr.target);
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([4, 4]);
+        ctx2d.strokeStyle = targetCol;
+        ctx2d.lineWidth = 2;
+        ctx2d.beginPath(); ctx2d.moveTo(txTarget, cLineY - 30); ctx2d.lineTo(txTarget, cLineY + 28); ctx2d.stroke();
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+
+        irr.convergents.forEach(function(c, idx) {
+          var cx = cpx(c.value);
+          var isSel = idx === stepIdx;
+          var yOff = c.side === 'below' ? -14 : 14;
+          ctx2d.fillStyle = c.side === 'below' ? intervalCol : midCol;
+          ctx2d.beginPath(); ctx2d.arc(cx, cLineY + yOff, isSel ? 6 : 4, 0, Math.PI * 2); ctx2d.fill();
+          if (isSel) {
+            ctx2d.strokeStyle = ink; ctx2d.lineWidth = 2;
+            ctx2d.beginPath(); ctx2d.arc(cx, cLineY + yOff, 9, 0, Math.PI * 2); ctx2d.stroke();
+          }
+          if (idx < 4 || isSel) {
+            ctx2d.fillStyle = ink;
+            ctx2d.font = '700 12px ui-monospace, monospace';
+            ctx2d.textAlign = 'center';
+            ctx2d.fillText(c.label, cx, cLineY + (c.side === 'below' ? -24 : 30));
+          }
+        });
+
+        var best = irr.convergents[irr.convergents.length - 1];
+        ctx2d.fillStyle = mutedInk;
+        ctx2d.font = '700 12px ui-monospace, monospace';
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText('Best p/q = ' + best.label + ' (|p/q − ' + irr.symbol + '| = ' + best.error.toExponential(2) + ' < 1/q²)', 14, H - 10);
+      }, [data, zoom, densityDepth, stepIdx, center, radius, canvasSize, isDark, isContrast]);
+
+      function getGraphAccess() {
+        return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      }
+      function handleDescribe() {
+        var ga = getGraphAccess();
+        var irr = data.selectedIrrational;
+        var fallback = 'Interval ' + data.absNotation + ' equals ' + data.intervalNotation + '. Rational density midpoint = ' + data.midpointRational + '. Best convergent to ' + irr.symbol + ' is ' + irr.convergents[irr.convergents.length - 1].label + '.';
+        if (ga && typeof ga.describeGraph === 'function') {
+          var desc = ga.describeGraph(gaPoints, { name: irr.symbol + ' convergents', xLabel: 'Step k', yLabel: 'Approximation p/q' });
+          var txt = (desc && desc.text) ? desc.text : fallback;
+          setGaSummary(txt);
+          if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+          else announceToSR(txt);
+        } else {
+          setGaSummary(fallback);
+          announceToSR(fallback);
+        }
+      }
+      function handleSonify() {
+        var ga = getGraphAccess();
+        if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+          setGaSummary('Convergents oscillate tightly around ' + data.selectedIrrational.symbol + '.');
+          return;
+        }
+        if (gaPlaying || (typeof ga.isPlaying === 'function' && ga.isPlaying('nl-convergents'))) {
+          if (typeof ga.stop === 'function') ga.stop();
+          setGaPlaying(false);
+          return;
+        }
+        var plan = ga.sonifyPlan(gaPoints, { name: data.selectedIrrational.symbol + ' convergents', xLabel: 'k', yLabel: 'p/q' });
+        ga.playPlan(plan, { key: 'nl-convergents', onEnd: function() { setGaPlaying(false); } });
+        setGaPlaying(true);
+      }
+      function handleStepKey(e) {
+        var ga = getGraphAccess();
+        if (ga && typeof ga.stepperKeyDown === 'function') {
+          ga.stepperKeyDown(e, {
+            points: gaPoints,
+            index: stepIdx,
+            onMove: function(nextIdx) {
+              setStepIdx(nextIdx);
+              var p = gaPoints[nextIdx];
+              if (p) {
+                var txt = (typeof ga.pointText === 'function') ? ga.pointText(p) : p.label;
+                setGaSummary(txt);
+                if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+              }
+            }
+          });
+        }
+      }
+      function handleStepClick() {
+        if (!gaPoints.length) return;
+        var nextIdx = (stepIdx + 1) % gaPoints.length;
+        setStepIdx(nextIdx);
+        var p = gaPoints[nextIdx];
+        if (p) { setGaSummary(p.label); announceToSR(p.label); }
+      }
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+      var cardBg = isContrast ? '#000000' : (astPal ? astPal.panel : (isDark ? '#1e293b' : '#ffffff'));
+      var cardInk = isContrast ? '#ffffff' : (astPal ? astPal.ink : (isDark ? '#f8fafc' : '#0f172a'));
+      var cardBorder = isContrast ? '#ffff00' : (astPal ? astPal.border : (isDark ? '#334155' : '#cbd5e1'));
+      var btnStyle = {
+        minHeight: 44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer',
+        background: isContrast ? '#000000' : (astPal ? astPal.buttonBg : (isDark ? '#0f172a' : '#f1f5f9')),
+        color: isContrast ? '#ffff00' : (astPal ? astPal.buttonText : cardInk),
+        border: '1px solid ' + cardBorder,
+        fontSize: 12, fontWeight: 700
+      };
+      var ops = ['<=', '<', '>', '>='];
+
+      return h('section', {
+        'data-nl-density-lab': 'true',
+        'aria-labelledby': 'nl-density-heading',
+        style: { marginTop: 16, padding: 14, borderRadius: 14, background: cardBg, color: cardInk, border: '1px solid ' + cardBorder }
+      }, [
+        h('div', { key: 'head', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } }, [
+          h('div', { key: 'titles' }, [
+            h('h4', { key: 'h', id: 'nl-density-heading', style: { margin: 0, fontSize: 16, fontWeight: 800 } }, 'Zoomable Real-Line, Absolute Value & Irrational Convergence Lab'),
+            h('p', { key: 'cap', id: 'nl-density-caption', style: { margin: '4px 0 0', fontSize: 12, color: isContrast ? '#ffff00' : (astPal ? astPal.muted : '#475569') } },
+              data.absNotation + ' → ' + data.intervalNotation + ' | Distance d(a,b) = ' + nlFmtNum(data.distance) + ', Midpoint = ' + data.midpointRational + '.')
+          ]),
+          h('div', { key: 'btns', style: { display: 'flex', flexWrap: 'wrap', gap: 6 } }, [
+            h('button', { key: 'op', type: 'button', 'data-nl-op-cycle': 'true', onClick: function() { setOp(function(cur) { return ops[(ops.indexOf(cur) + 1) % ops.length]; }); }, style: btnStyle }, 'Op: ' + op),
+            h('button', { key: 'rad', type: 'button', 'data-nl-radius-cycle': 'true', onClick: function() { setRadius(function(r) { return r >= 5 ? 1 : r + 1; }); }, style: btnStyle }, 'Radius r=' + radius),
+            h('button', { key: 'zin', type: 'button', 'data-nl-zoom-in': 'true', onClick: function() { setZoom(function(z) { return Math.min(8, z * 2); }); }, style: btnStyle }, 'Zoom In'),
+            h('button', { key: 'zout', type: 'button', 'data-nl-zoom-out': 'true', onClick: function() { setZoom(function(z) { return Math.max(0.5, z / 2); }); }, style: btnStyle }, 'Zoom Out'),
+            h('button', { key: 'i-s2', type: 'button', 'data-nl-irr': 'sqrt2', 'aria-pressed': irrId === 'sqrt2' ? 'true' : 'false', onClick: function() { setIrrId('sqrt2'); setStepIdx(0); }, style: btnStyle }, '√2'),
+            h('button', { key: 'i-pi', type: 'button', 'data-nl-irr': 'pi', 'aria-pressed': irrId === 'pi' ? 'true' : 'false', onClick: function() { setIrrId('pi'); setStepIdx(0); }, style: btnStyle }, 'π'),
+            h('button', { key: 'i-phi', type: 'button', 'data-nl-irr': 'phi', 'aria-pressed': irrId === 'phi' ? 'true' : 'false', onClick: function() { setIrrId('phi'); setStepIdx(0); }, style: btnStyle }, 'φ'),
+            h('button', { key: 'dens', type: 'button', 'data-nl-density-step': 'true', onClick: function() { setDensityDepth(function(d) { return d >= 6 ? 1 : d + 1; }); }, style: btnStyle }, 'Midpoints: ' + densityDepth),
+            h('button', { key: 'desc', type: 'button', 'data-nl-ga-describe': 'true', onClick: handleDescribe, style: btnStyle }, 'Describe line'),
+            h('button', { key: 'son', type: 'button', 'data-nl-ga-sonify': 'true', 'aria-pressed': gaPlaying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, gaPlaying ? 'Stop sound' : 'Sonify bounds'),
+            h('button', { key: 'step', type: 'button', 'data-nl-ga-step': 'true', onClick: handleStepClick, onKeyDown: handleStepKey, style: btnStyle }, 'Step p/q')
+          ])
+        ]),
+        h('div', { key: 'wrap', ref: wrapRef, style: { width: '100%', minWidth: 0 } },
+          h('canvas', {
+            ref: canvasRef,
+            role: 'img',
+            'aria-labelledby': 'nl-density-heading nl-density-caption',
+            'data-nl-density-canvas': 'true',
+            'data-nl-dpr': String(dpr),
+            style: { width: '100%', height: canvasSize.h + 'px', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+          })
+        ),
+        gaSummary ? h('p', { key: 'sum', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, fontWeight: 700 } }, gaSummary) : null
+      ]);
+    }
+    _nlCanvasCache = { react: React, comp: NumberLineDensityCanvas };
+    return NumberLineDensityCanvas;
+  }
   (function() {
     if (document.getElementById('allo-stem-motion-reduce-css')) return;
     var st = document.createElement('style');
@@ -164,6 +738,124 @@ window.StemLab = window.StemLab || {
     var st = document.createElement('style');
     st.id = 'allo-numberline-workbench-css';
     st.textContent = [
+      `
+      .nl-desk{max-width:70rem;container:nl-desk / inline-size;overflow-wrap:anywhere}
+      .nl-desk .nl-path-header,.nl-desk>.nl-steps{border:1px solid #b8cfe8;border-radius:16px;background:linear-gradient(105deg,#f1f8ff,#f4fbfa);padding:10px 12px;color:#163652}
+      .nl-path-header .nl-hero-row{align-items:center}
+      .nl-steps{flex:1 1 18rem;min-width:0;display:grid;gap:10px;font-size:.875rem}
+      .nl-steps[data-compact=true]{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}
+      .nl-steps[data-compact=true]:has(ol[hidden]){grid-template-columns:minmax(0,1fr) auto}
+      .nl-progress{display:grid;gap:4px;line-height:1.3;font-size:.8125rem;font-weight:600}
+      .nl-progress h3{font-size:.9375rem;font-weight:800}
+      .nl-progress-ticks{display:flex;gap:4px;max-width:9rem}
+      .nl-progress-ticks i{flex:1;height:6px;border-radius:3px;background:#c3d4e6}
+      .nl-progress-ticks i.is-next{background:#235cad}
+      .nl-progress-ticks i.is-done{background:#047857}
+      .nl-steps [data-nl-path-step]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px}
+      .nl-steps [data-nl-path-step]>button{display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.4;min-width:0}
+      .nl-steps [data-nl-path-step]>button::after{content:'';width:8px;height:8px;flex:none;border-right:2px solid;border-top:2px solid;transform:rotate(45deg)}
+      .nl-steps [data-nl-path-step]>button:hover{text-decoration:underline;text-underline-offset:3px}
+      .nl-toggle-steps,.nl-path-header .nl-hero-pills>button{border-radius:10px;color:#173f71!important;background:#fff!important;border:1px solid #7092b5!important;padding:6px 12px;font-weight:700}
+      .nl-toggle-steps:hover,.nl-path-header .nl-hero-pills>button:hover{background:#e1edff!important}
+      .nl-path-header .nl-telemetry-pill{background:#153757;font-size:.8125rem}
+      .nl-workspace{display:grid;align-items:start;grid-template-columns:minmax(0,1fr);gap:14px}
+      .nl-workspace>*{min-width:0}
+      .nl-navigation{background:#f6f9fd;padding:10px;border:1px solid #c7d6e7;border-radius:16px;display:grid;gap:6px}
+      .nl-navigation p{font-size:.75rem;letter-spacing:.05em;padding:4px 8px;color:#3c5574}
+      .nl-nav-group{display:grid;gap:4px}
+      .nl-navigation [role=tab]{display:grid;grid-template-columns:1.5rem 1fr;align-items:center;gap:6px;font-size:.875rem;line-height:1.35;text-align:start;color:#233f61;border:1px solid transparent}
+      .nl-navigation [role=tab]>span{font-size:1rem;text-align:center}
+      .nl-navigation [role=tab]:hover{background:#e3edfa}
+      .nl-navigation [role=tab][aria-selected=true]{background:#dbeafe;color:#132f53;border-color:#2563ab;box-shadow:inset 4px 0 #125399;text-decoration:underline;text-underline-offset:3px}
+      .nl-navigation [data-nl-tab-group=core]{border-bottom:1px solid #c7d6e7;padding-bottom:8px}
+      .nl-activity-picker{display:block;width:100%;min-height:46px;background-color:#f3f8ff;border:1px solid #6186ad;border-radius:10px;font-weight:700;color:#113866;padding:8px 2rem 8px 12px}
+      .nl-invite{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:12px 16px;border-radius:12px;background:linear-gradient(110deg,var(--nl-tone),#fff);border-inline-start:4px solid var(--nl-accent);color:#263f59}
+      .nl-invite h3{font-size:1.125rem;font-weight:800;line-height:1.3}
+      .nl-invite p{font-size:.9375rem;line-height:1.5}
+      .nl-desk .nl-invite .math-learning-note{grid-column:2;grid-row:1/3;margin:0;font-size:.875rem}
+      .nl-invite summary{cursor:pointer;min-height:44px;padding:10px 4px;font-weight:700;color:#164b88}
+      .nl-invite>h3,.nl-invite>p{grid-column:1;min-width:0;overflow-wrap:anywhere}
+      .nl-invite[data-theme="dark"]{background:var(--allo-stem-canvas,#0f172a);color:var(--allo-stem-text,#e2e8f0)}
+.nl-invite[data-theme="dark"] .math-learning-note,.nl-invite[data-theme="dark"] .math-learning-note p{background:var(--allo-stem-canvas,#0f172a);color:var(--allo-stem-text,#e2e8f0)}
+      .nl-invite[data-theme="dark"] summary{color:#bfdbfe}
+      .nl-invite[data-theme="contrast"] summary{color:#ff0}
+      .nl-desk .nl-invite .math-learning-note[open]{grid-column:1/-1;grid-row:auto}
+      .nl-desk .nl-stage-telemetry{font-size:.875rem}
+      .nl-desk .nl-limits{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .nl-limits>div{min-width:0}
+      .nl-limits input,.nl-desk .nl-preset-bar summary{min-height:44px}
+      .nl-desk .nl-preset-bar{padding-block:0}
+      .nl-desk .nl-preset-bar summary{padding:11px 2px;font-size:.875rem}
+      .nl-desk .nl-preset-bar details[open]{padding-bottom:10px}
+      .nl-ic-question{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+      .nl-ic-question>div:first-child{flex:1 1 18rem}
+      .nl-ic-question>div[role=group]{flex:0 1 auto;min-width:0}
+      .nl-ic-question p:first-child{font-size:.8125rem;font-weight:750;color:#145381}
+      .nl-ic-practice{display:grid;gap:12px;align-items:start}
+      .nl-ic-practice>*{min-width:0}
+      .nl-ic-reading{display:grid;gap:12px}
+      .nl-ic-reading>p{font-size:.875rem;line-height:1.5}
+      .nl-ic-reading .nl-keys{font-size:.875rem;line-height:1.5}
+      .nl-keys summary{cursor:pointer;min-height:44px;padding-block:11px;color:#164b88;font-weight:700}
+      @container (max-width:520px){
+        .nl-desk [data-study-stage=numberline]>[role=group]{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.15fr)!important}
+        .nl-desk [data-study-stage=numberline]>[role=group] button{min-height:44px!important;padding:4px 2px!important;overflow-wrap:anywhere!important;word-break:normal!important}
+        .nl-desk [data-study-stage=numberline] [aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
+      }
+      @container (max-width:360px){
+        .nl-desk [data-study-stage=numberline] [data-study-view]>svg{display:none}
+      }
+      @container nl-desk (min-width:57rem){
+        .nl-workspace{--nl-picker:0}
+        .nl-workspace:has(.nl-navigation){grid-template-columns:14rem minmax(0,1fr);gap:20px}
+        .nl-workspace .nl-nav-group{grid-template-columns:1fr}
+      }
+      @container nl-desk (min-width:42rem){
+        [data-nl-dir=vertical] .nl-ic-practice{grid-template-columns:minmax(16rem,45%) 1fr;gap:18px}
+      }
+      @container nl-desk (max-width:56.99rem){
+        .nl-workspace{--nl-picker:1}
+        .nl-nav-group{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+        .nl-steps[data-compact=true]{grid-template-columns:minmax(0,1fr) minmax(min-content,auto);gap:8px}
+        .nl-steps[data-compact=true] ol{grid-row:2;grid-column:1/-1}
+        .nl-steps[data-compact=true] .nl-toggle-steps{grid-column:2;grid-row:1}
+      }
+      @container nl-desk (max-width:38rem){
+        .nl-desk .nl-path-header{padding:8px}
+        .nl-desk .allo-nl-bg-explore{padding:0}
+        .nl-desk .nl-stage-card{padding:8px}
+        .nl-path-header .nl-hero-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+        .nl-path-header .nl-hero-pills{flex-direction:column;align-items:end;max-width:5.5rem}
+        .nl-path-header .nl-hero-pills:has(.nl-telemetry-pill){grid-column:1/-1;flex-direction:row;align-items:center;max-width:none}
+        .nl-path-header .nl-hero-row:has(.nl-telemetry-pill) .nl-steps{grid-column:1/-1}
+        .nl-path-header .nl-hero-pills>button{order:-1;padding:6px}
+        .nl-steps [data-nl-path-step]{grid-template-columns:auto minmax(0,1fr);gap:5px}
+        .nl-steps [data-nl-path-step]>span:last-child{grid-column:2}
+        .nl-steps[data-compact=true] .nl-toggle-steps{font-size:.8125rem;padding:6px;max-width:8rem}
+        .nl-steps[data-compact=true] .nl-progress h3,.nl-activity .nl-invite h3{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+        .nl-ic-question>div[role=group]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+        .nl-ic-question>div[role=group] button{min-width:0;overflow-wrap:anywhere;padding-inline:4px}
+        .nl-invite{display:block;padding:8px 12px 0}
+        .nl-invite h3{font-size:1rem;margin-bottom:4px}
+        .nl-invite .math-learning-note[open]{padding-bottom:10px}
+        .nl-steps [data-nl-path-step]>button{padding:8px;font-size:.875rem}
+      }
+      .theme-contrast .nl-desk :is(.nl-steps,.nl-navigation,.nl-path-header,.nl-toggle-steps,.nl-invite,.nl-activity-picker,.nl-hero-pills>button){background:#000!important;color:#fff!important;border-color:#fff!important}
+      .theme-contrast .nl-desk .nl-activity-picker{appearance:auto!important;color-scheme:dark}
+      .theme-contrast .nl-desk [role=tab][aria-selected=true]{border:2px solid #ff0!important;text-decoration:underline}
+      @media(forced-colors:active){
+        .nl-desk [role=tab][aria-selected=true]{border:2px solid Highlight!important;text-decoration:underline}
+        .nl-progress-ticks i{border:1px solid CanvasText}
+        .nl-progress-ticks i.is-done{background:CanvasText!important}
+        .nl-progress-ticks i.is-next{border-width:2px}
+      }
+      @media print{
+        .nl-desk,.nl-stage-card{background:#fff!important;color:#000!important;box-shadow:none!important}
+        .nl-hero-deck{background:#fff!important;color:#000!important;border:1.5px solid #000!important;box-shadow:none!important}
+        .nl-hero-badge,.nl-telemetry-pill,.nl-telemetry-pill strong{background:#fff!important;color:#000!important;border-color:#000!important}
+        .nl-preset-bar,.nl-steps,.nl-navigation,.nl-toggle-steps{display:none!important}
+      }
+      `,
       '.nl-hero-deck{position:relative;overflow:hidden;border-radius:18px;padding:12px 15px;border:1px solid rgba(56,189,248,.42);background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 56%,#0f766e 100%);box-shadow:0 14px 30px rgba(15,23,42,.22);color:#ffffff}',
       '.nl-hero-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}',
       '.nl-hero-id{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 220px}',
@@ -181,6 +873,7 @@ window.StemLab = window.StemLab || {
       '.theme-dark .allo-fd-bg,.theme-dark .allo-nl-bg-explore,.theme-dark .allo-nl-bg-challenges,.theme-dark .allo-nl-bg-skipcount{background:linear-gradient(180deg,#0f172a 0%,#1e293b 100%)!important;color:#f1f5f9}',
       '.theme-dark :is(.allo-fd-bg,.allo-nl-bg-explore,.allo-nl-bg-challenges,.allo-nl-bg-skipcount) :is(.bg-white,input:not(.bg-slate-800),select:not(.bg-slate-800),textarea:not(.bg-slate-800)){color:#0f172a}',
       '.theme-dark .nl-preset-bar{background:rgba(15,23,42,.82);border-color:rgba(96,165,250,.45)}',
+      '.theme-dark .nl-preset-bar summary{color:#93c5fd}',
       '.theme-dark .nl-preset-chip{background:#1e293b;border-color:rgba(96,165,250,.55);color:#bfdbfe}',
       '.theme-dark .nl-preset-chip:hover{background:#1e3a8a;border-color:#93c5fd;color:#ffffff}',
       '.theme-dark .nl-preset-chip[aria-pressed="true"]{background:#2563eb;border-color:#bfdbfe;color:#ffffff}',
@@ -191,6 +884,7 @@ window.StemLab = window.StemLab || {
       '.theme-contrast .nl-hero-badge,.theme-contrast .nl-telemetry-pill{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}',
       '.theme-contrast .nl-telemetry-pill strong{color:#00ff00!important}',
       '.theme-contrast .nl-preset-bar,.theme-contrast .nl-stage-telemetry{background:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important}',
+      '.theme-contrast .nl-preset-bar summary{color:#ffff00!important}',
       '.theme-contrast .nl-stage-telemetry strong{color:#ffff00!important}',
       '.theme-contrast .nl-preset-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
       '.theme-contrast .nl-preset-chip[aria-pressed="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
@@ -244,19 +938,123 @@ window.StemLab = window.StemLab || {
     function seeded(seed) { var s = (seed >>> 0) || 1; return function() { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
     function range(lo, hi, stp) { var out = []; for (var v = lo; v <= hi + 1e-9; v += (stp || 1)) out.push(clean(v)); return out; }
 
+    // Keep the exact text in the field. Normalize only recognizable numeric
+    // notation when reading a value. A native number input can turn 0,25
+    // into 025, and drops Arabic digits entirely on some mobile browsers.
+    function numberText(text) {
+      var s = String(text == null ? '' : text).trim()
+        .replace(/[\u061c\u200e\u200f]/g, '')
+        .replace(/[\u0660-\u0669\u06f0-\u06f9\uff10-\uff19]/g, function(c) { return String(c.charCodeAt(0) & 15); })
+        .replace(/[\u0966-\u096f\u09e6-\u09ef]/g, function(c) { return String((c.charCodeAt(0) & 15) - 6); })
+        .replace(/[\u2212\u2013\uff0d]/g, '-').replace(/\uff0b/g, '+')
+        .replace(/[\u2044\u2215\uff0f]/g, '/').replace(/[\u066b\uff0e]/g, '.');
+      // A single comma can mark a decimal. Never guess whether 1,000
+      // means one or a thousand. The learner can clarify without a penalty.
+      if (/^[+-]?(?:0?,\d+|\d+,\d{1,2}|\d+,\d{4,})$/.test(s)) s = s.replace(',', '.');
+      return s;
+    }
+    function decimalValue(text) {
+      var s = numberText(text);
+      if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) return null;
+      var v = Number(s);
+      return Number.isFinite(v) ? v : null;
+    }
     // Typed answers: integers, decimals, a/b fractions and "w a/b" mixed numbers.
     function parseAnswer(text) {
-      var s = String(text == null ? '' : text).trim().replace(/[−–]/g, '-').replace(/\s+/g, ' ');
+      var s = numberText(text).replace(/\s+/g, ' ').replace(/\s*\/\s*/g, '/');
       if (!s) return null;
       var m = /^([+-]?)(\d+) (\d+)\/(\d+)$/.exec(s);
       if (m) {
-        var md = Number(m[4]); if (!md) return null;
-        return { value: (Number(m[2]) + Number(m[3]) / md) * (m[1] === '-' ? -1 : 1), kind: 'mixed' };
+        var whole = Number(m[2]), mn = Number(m[3]), md = Number(m[4]);
+        if (!md || ![whole, mn, md].every(Number.isSafeInteger)) return null;
+        return { value: (whole + mn / md) * (m[1] === '-' ? -1 : 1), kind: 'mixed' };
       }
       m = /^([+-]?\d+)\/([+-]?\d+)$/.exec(s);
-      if (m) { var d = Number(m[2]); if (!d) return null; return { value: Number(m[1]) / d, kind: 'fraction', num: Number(m[1]), den: d }; }
-      if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) return { value: Number(s), kind: 'number' };
-      return null;
+      if (m) {
+        var n = Number(m[1]), d = Number(m[2]);
+        if (!d || !Number.isSafeInteger(n) || !Number.isSafeInteger(d)) return null;
+        return { value: n / d, kind: 'fraction', num: n, den: d };
+      }
+      var value = decimalValue(s);
+      return value == null ? null : { value: value, kind: 'number' };
+    }
+
+    // A value and its nearest tick are different facts. Recover an exact
+    // small fraction first, including after changing the grid. Otherwise
+    // use the places of a short terminating decimal, without moving the point.
+    function fractionPoint(value, parts) {
+      var tick = Math.round(value * parts), onTick = tick / parts === value;
+      var n = tick, d = parts, known = onTick;
+      if (!onTick && Number.isFinite(value)) {
+        for (var q = 1; q <= 100; q++) {
+          var p = Math.round(value * q);
+          if (Number.isSafeInteger(p) && p / q === value) { n = p; d = q; known = true; break; }
+        }
+        if (!known) {
+          for (var base = 10; base <= 1000000; base *= 10) {
+            var units = Math.round(value * base);
+            if (Number.isSafeInteger(units) && units / base === value) { n = units; d = base; known = true; break; }
+          }
+        }
+      }
+      if (known && n) { var factor = gcd(n, d); n /= factor; d /= factor; }
+      // Preserve 0/parts. Repeating digits must be truncated by long
+      // division, never rounded and followed by an ellipsis (2/3 ≠ 0.6667…).
+      var rounded = Number(value.toFixed(4));
+      var decimal = String(value), repeating = false, approx = !known && value !== rounded;
+      if (known) {
+        var remainder = Math.abs(n) % d, digits = '';
+        while (remainder && digits.length < 6) {
+          remainder *= 10;
+          digits += Math.floor(remainder / d);
+          remainder %= d;
+        }
+        repeating = remainder !== 0;
+        decimal = (n < 0 ? '-' : '') + Math.floor(Math.abs(n) / d) + (digits ? '.' + digits : '') + (repeating ? '…' : '');
+      } else if (approx) decimal = '≈ ' + rounded;
+      var exactPercent = known && !repeating && Number.isSafeInteger(n * 100);
+      var percent = exactPercent ? n * 100 / d : Math.round(rounded * 10000) / 100;
+      return { value: value, onTick: onTick, tick: tick, known: known, n: n, d: d,
+        fraction: (known ? '' : '≈ ') + n + '/' + d, decimal: decimal,
+        rounded: rounded, approximate: approx, repeating: repeating,
+        percent: (exactPercent ? '' : '≈ ') + percent + '%' };
+    }
+
+    function sameUnitComparison(a, b) {
+      if (!a.known || !b.known) return null;
+      var unit = a.d / gcd(a.d, b.d) * b.d;
+      var left = a.n * (unit / a.d), right = b.n * (unit / b.d);
+      if (unit > 1000000 || !Number.isSafeInteger(left) || !Number.isSafeInteger(right)) return null;
+      return { unit: unit, left: left, right: right };
+    }
+
+    // A distance in Explore must mean the same thing on the arc and in
+    // the marker table. Subtract the counts in a common unit first. In
+    // particular, 0.4 - 3/8 is exactly 1/40, not 0.03 or a long float.
+    function markerPoint(marker) {
+      var d = marker.fractionDen;
+      return fractionPoint(marker.value, Number.isInteger(d) && d > 0 && d <= 1000000 ? d : 1);
+    }
+    function markerValueText(marker, withDecimal) {
+      var pt = markerPoint(marker);
+      if (!pt.known) return String(pt.value);
+      if (pt.repeating) return pt.fraction;
+      if (marker.fractionDen && pt.onTick && pt.d > 1) {
+        return pt.fraction + (withDecimal ? ' = ' + pt.decimal : '');
+      }
+      return pt.decimal;
+    }
+    function markerGap(a, b) {
+      var common = sameUnitComparison(markerPoint(a), markerPoint(b));
+      var steps = common && Math.abs(common.right - common.left);
+      if (common && Number.isSafeInteger(steps)) {
+        var gap = fractionPoint(steps / common.unit, common.unit);
+        if (gap.onTick) return gap.repeating ? gap.fraction : gap.decimal;
+      }
+      // A high-precision decimal outside the supported common units
+      // should never silently turn into a zero-length jump.
+      var distance = Math.abs(b.value - a.value);
+      return !distance ? '0' : '≈ ' + Number(distance.toPrecision(10));
     }
 
     // Grade bands for this tool: 2-3 whole numbers + rounding, 4-5 fractions +
@@ -1634,9 +2432,80 @@ window.StemLab = window.StemLab || {
       return outGen.join('\n');
     }
 
+    function _nlCsvCell(val) {
+      var s = String(val == null ? '' : val);
+      if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    function buildNumberLineBenchmarks(minVal, maxVal, steps) {
+      var lo = Number(minVal);
+      var hi = Number(maxVal);
+      if (!isFinite(lo)) lo = -2;
+      if (!isFinite(hi)) hi = 2;
+      if (lo > hi) { var tmp = lo; lo = hi; hi = tmp; }
+      var n = Math.max(1, Math.min(48, Math.round(Number(steps) || 8)));
+      var span = hi - lo;
+      var rows = [];
+      for (var i = 0; i <= n; i++) {
+        var val = clean(lo + (span * i) / n);
+        var absVal = clean(Math.abs(val));
+        var oppVal = clean(val === 0 ? 0 : -val);
+        var pct = clean(val * 100);
+        // Represent exact fraction when denominator divides nicely into n or small powers of 2/5/10
+        var frac = fmt(val);
+        var mixed = fmt(val);
+        if (Math.abs(val - Math.round(val)) > 1e-9) {
+          var candDen = [n, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 100];
+          for (var c = 0; c < candDen.length; c++) {
+            var q = candDen[c];
+            var p = Math.round(val * q);
+            if (Math.abs(val - p / q) < 1e-7) {
+              var g = gcd(Math.abs(p), q);
+              frac = fracStr(p / g, q / g);
+              mixed = mixedStr(val, q);
+              break;
+            }
+          }
+        }
+        rows.push({
+          step: i,
+          decimal: val,
+          fraction: frac,
+          mixed: mixed,
+          percent: pct,
+          absoluteValue: absVal,
+          opposite: oppVal
+        });
+      }
+      return rows;
+    }
+
+    function numberLineBenchmarksToCsv(rows, label) {
+      var list = Array.isArray(rows) ? rows : [];
+      var lines = [];
+      if (label) lines.push('# Number Line Benchmarks,' + _nlCsvCell(label));
+      lines.push('Step,Decimal,Fraction,Mixed Number,Percent (%),Absolute Value |x|,Opposite (-x)');
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        lines.push([
+          _nlCsvCell(r.step),
+          _nlCsvCell(r.decimal),
+          _nlCsvCell(r.fraction),
+          _nlCsvCell(r.mixed),
+          _nlCsvCell(r.percent),
+          _nlCsvCell(r.absoluteValue),
+          _nlCsvCell(r.opposite)
+        ].join(','));
+      }
+      return lines.join('\r\n') + '\r\n';
+    }
+
     var api = {
       clean: clean, near: near, gcd: gcd, fill: fill, fmt: fmt, fracStr: fracStr, mixedStr: mixedStr, paren: paren, seeded: seeded,
-      parseAnswer: parseAnswer, BANDS: BANDS, bandFor: bandFor, lineTicks: lineTicks, niceStep: niceStep,
+      parseAnswer: parseAnswer, numberText: numberText, decimalValue: decimalValue,
+      fractionPoint: fractionPoint, sameUnitComparison: sameUnitComparison, markerGap: markerGap, markerValueText: markerValueText,
+      BANDS: BANDS, bandFor: bandFor, lineTicks: lineTicks, niceStep: niceStep,
       BAND_TYPES: BAND_TYPES, ALL_TYPES: ALL_TYPES, POSITION_TYPES: POSITION_TYPES, typesFor: typesFor,
       genItem: genItem, nextItem: nextItem, snapPos: snapPos, diagnose: diagnose, grade: grade,
       promptText: promptText, describeLine: describeLine, describeSpot: describeSpot, misInfo: misInfo,
@@ -1650,7 +2519,9 @@ window.StemLab = window.StemLab || {
       evaluateVectorFlipForecast: evaluateVectorFlipForecast,
       buildMisconceptionCoaching: buildMisconceptionCoaching,
       recoverySpecForMisconception: recoverySpecForMisconception,
-      answerNumberlineQuestionOffline: answerNumberlineQuestionOffline
+      answerNumberlineQuestionOffline: answerNumberlineQuestionOffline,
+      buildNumberLineBenchmarks: buildNumberLineBenchmarks,
+      numberLineBenchmarksToCsv: numberLineBenchmarksToCsv
     };
     return _nlDeepFreeze(api);
   })();
@@ -2517,7 +3388,96 @@ window.StemLab = window.StemLab || {
     return _nlDeepFreeze(apiB);
   })();
 
+  var nlStudy = {
+      attr: 'data-numberline-3d', rot: { x: 18, y: -16 }, fov: 32, fitSlack: 1.2,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071224, hc ? 0 : 0x162d4b);
+        shade(0, -0.75, 0, 4.4, 2.8, 0.5);
+        var span = 5.4;
+        var range = Math.max(0.001, m.rMax - m.rMin);
+        var mapX = function(v) { return ((v - m.rMin) / range - 0.5) * span; };
+        // Graduated metallic number-line bridge rail
+        var deck = new T.Mesh(new T.BoxGeometry(span + 0.5, 0.14, 0.85), new T.MeshStandardMaterial({ color: hc ? 0x111100 : 0x0f2544, roughness: 0.72, metalness: 0.28 }));
+        deck.position.set(0, -0.42, 0); S.model.add(deck);
+        var rail = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, span + 0.4, 14), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0x94a3b8, roughness: 0.3, metalness: 0.65 }));
+        rail.rotation.z = Math.PI / 2; rail.position.set(0, -0.25, 0); S.model.add(rail);
+        // End arrows
+        [-1, 1].forEach(function(dir) {
+          var cone = new T.Mesh(new T.ConeGeometry(0.11, 0.24, 12), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0x94a3b8 }));
+          cone.rotation.z = dir > 0 ? -Math.PI / 2 : Math.PI / 2;
+          cone.position.set(dir * (span / 2 + 0.24), -0.25, 0); S.model.add(cone);
+        });
+        // Ticks along deck
+        var tickCount = Math.min(20, Math.max(4, Math.round(range / Math.max(0.001, m.major))));
+        for (var ti = 0; ti <= tickCount; ti++) {
+          var tv = m.rMin + (ti / tickCount) * range;
+          var tkMesh = new T.Mesh(new T.BoxGeometry(0.032, 0.16, 0.36), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0x64748b }));
+          tkMesh.position.set(mapX(tv), -0.32, 0); S.model.add(tkMesh);
+        }
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lMin = mkLbl(T, String(m.rMin), { pos: [-span / 2, -0.68, 0.52], color: '#cbd5e1', border: '#64748b', height: 0.2, hc: hc });
+          var lMax = mkLbl(T, String(m.rMax), { pos: [span / 2, -0.68, 0.52], color: '#cbd5e1', border: '#64748b', height: 0.2, hc: hc });
+          if (lMin) S.model.add(lMin); if (lMax) S.model.add(lMax);
+        }
+        // Golden zero lighthouse beacon
+        if (m.hasZero) {
+          var zx = mapX(0);
+          var zPost = new T.Mesh(new T.CylinderGeometry(0.055, 0.085, 0.72, 14), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf59e0b, emissive: hc ? 0x666600 : 0xd97706, emissiveIntensity: 0.5 }));
+          zPost.position.set(zx, 0.08, 0); S.model.add(zPost);
+          if (mkLbl) {
+            var l0 = mkLbl(T, '0', { pos: [zx, 0.68, 0], color: '#fef3c7', border: '#f59e0b', height: 0.23, hc: hc });
+            if (l0) S.model.add(l0);
+          }
+        }
+        // Colored marker beads
+        var mPts = m.markers || [];
+        mPts.forEach(function(mk, idx) {
+          var mx = mapX(mk.value);
+          var hex = hc ? (idx % 2 === 0 ? 0x00ffff : 0x00ff00) : (idx % 2 === 0 ? 0x38bdf8 : 0xa78bfa);
+          var bead = new T.Mesh(new T.SphereGeometry(0.16, 18, 14), new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.5, roughness: 0.2 }));
+          bead.position.set(mx, -0.14, 0); S.model.add(bead);
+          if (mkLbl) {
+            var lm = mkLbl(T, (mk.label ? mk.label + ' ' : '') + mk.txt, { pos: [mx, 0.34 + (idx % 2) * 0.24, 0.22], color: '#f8fafc', border: '#' + hex.toString(16).padStart(6, '0'), height: 0.2, hc: hc });
+            if (lm) S.model.add(lm);
+          }
+        });
+        // Extruded parabolic jump arches between adjacent markers
+        if (T.TubeGeometry && T.CatmullRomCurve3 && mPts.length >= 2) {
+          for (var ai = 0; ai < mPts.length - 1; ai++) {
+            var xa = mapX(mPts[ai].value), xb = mapX(mPts[ai + 1].value);
+            var xm = (xa + xb) / 2;
+            var archH = Math.min(1.35, 0.38 + Math.abs(xb - xa) * 0.32);
+            var curve = new T.CatmullRomCurve3([new T.Vector3(xa, -0.1, 0), new T.Vector3(xm, archH, 0), new T.Vector3(xb, -0.1, 0)]);
+            S.model.add(new T.Mesh(new T.TubeGeometry(curve, 24, 0.042, 8, false), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x10b981, emissive: hc ? 0x006600 : 0x059669, emissiveIntensity: 0.45 })));
+            if (mkLbl) {
+              var diff = Math.round((mPts[ai + 1].value - mPts[ai].value) * 100) / 100;
+              var ld = mkLbl(T, 'Δ ' + diff, { pos: [xm, archH + 0.28, 0], color: '#a7f3d0', border: '#10b981', height: 0.2, hc: hc });
+              if (ld) S.model.add(ld);
+            }
+          }
+        }
+        // Live explore probe beacon
+        if (m.probe != null) {
+          var px = mapX(m.probe);
+          var pPin = new T.Mesh(new T.ConeGeometry(0.14, 0.44, 14), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x2dd4bf, emissive: hc ? 0x008800 : 0x0d9488, emissiveIntensity: 0.6 }));
+          pPin.rotation.x = Math.PI; pPin.position.set(px, 0.25, 0); S.model.add(pPin);
+          if (mkLbl) {
+            var lp = mkLbl(T, m.probeTxt, { pos: [px, 0.85, 0], color: '#ccfbf1', border: '#14b8a6', height: 0.24, hc: hc });
+            if (lp) S.model.add(lp);
+          }
+        }
+        S.target.set(0, 0.05, 0);
+        S.fitPts = [
+          new T.Vector3(-3.0, -0.82, -0.65), new T.Vector3(3.0, -0.82, 0.65),
+          new T.Vector3(-2.9, 1.4, 0.65), new T.Vector3(2.9, 1.4, -0.65)
+        ];
+      }
+    };
   window.StemLab.registerTool('numberline', {
+    themeMode: 'native',
     icon: '\uD83D\uDCCF', label: 'Number Line',
     desc: 'Interactive number line: place-it practice graded by position, skip counting, fractions and decimals, integer hops, opposites and absolute value.',
     color: 'blue', category: 'math',
@@ -2755,12 +3715,20 @@ window.StemLab = window.StemLab || {
           // respects global mute, and falls back to device speechSynthesis only when !ctx.callTTS.
           var ttsNoteState = React.useState(false);
           var ttsNote = ttsNoteState[0], setTtsNote = ttsNoteState[1];
+          var hasStemListen = typeof window !== 'undefined' && !!(window.StemListen && typeof window.StemListen.speak === 'function');
           var hasHostTTS = typeof ctx.callTTS === 'function';
           var hasDeviceSpeech = typeof window !== 'undefined' && !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function');
-          var canReadAloud = hasHostTTS || hasDeviceSpeech;
+          var canReadAloud = hasStemListen || hasHostTTS || hasDeviceSpeech;
           var speakText = function(text) {
             var msg = String(text || '').trim();
             if (!msg || isNlGlobalMuted()) return;
+            if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+              try {
+                window.StemListen.speak(msg);
+                setTtsNote(false);
+                return;
+              } catch (e) {}
+            }
             if (hasHostTTS) {
               try {
                 ctx.callTTS(msg, undefined, undefined, { force: true });
@@ -2796,23 +3764,55 @@ window.StemLab = window.StemLab || {
           var spokeRef = React.useRef(false);
           React.useEffect(function() { return function() { try { if (spokeRef.current && window.speechSynthesis && window.speechSynthesis.cancel) window.speechSynthesis.cancel(); } catch (e) {} }; }, []);
           // Phone-width layout: lines use a narrower drawing so labels stay >= 14 px.
-          var narrowQuery = '(max-width: 560px)';
-          var narrowState = React.useState(function() { try { return !!(window.matchMedia && window.matchMedia(narrowQuery).matches); } catch (e) { return false; } });
-          var narrow = narrowState[0], setNarrow = narrowState[1];
+          function useLineQuery(query) {
+            var match = React.useState(function() { try { return !!(window.matchMedia && window.matchMedia(query).matches); } catch (e) { return false; } });
+            React.useEffect(function() {
+              var mq;
+              try { mq = window.matchMedia && window.matchMedia(query); } catch (e) {}
+              if (!mq) return;
+              var onChange = function() { match[1](!!mq.matches); };
+              onChange();
+              if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+              return function() { if (mq.removeEventListener) mq.removeEventListener('change', onChange); else if (mq.removeListener) mq.removeListener(onChange); };
+            }, [query]);
+            return match[0];
+          }
+          var narrow = useLineQuery('(max-width: 560px)');
+          // A large text setting or a split screen can leave far less room
+          // than the viewport suggests. Follow the same breakpoint as the grid.
+          var spaceRef = React.useRef(null);
+          var navFocus = React.useRef(false);
+          var smallWindow = useLineQuery('(max-width: 62rem)');
+          var pickerLayout = React.useState(null);
+          var compactPicker = pickerLayout[0] == null ? smallWindow : pickerLayout[0];
           React.useEffect(function() {
-            var mq = null;
-            try { mq = window.matchMedia ? window.matchMedia(narrowQuery) : null; } catch (e) { mq = null; }
-            if (!mq) return;
-            var onChange = function() { setNarrow(!!mq.matches); };
-            if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
-            return function() { if (mq.removeEventListener) mq.removeEventListener('change', onChange); else if (mq.removeListener) mq.removeListener(onChange); };
+            var space = spaceRef.current;
+            if (!space || typeof ResizeObserver === 'undefined') return;
+            function measure() {
+              var mode = getComputedStyle(space).getPropertyValue('--nl-picker').trim();
+              if (mode !== '0' && mode !== '1') return;
+              var picker = mode === '1';
+              var nav = space.querySelector('.nl-navigation,.nl-activity-picker');
+              if (nav && nav.matches('select') !== picker) navFocus.current = nav.contains(document.activeElement);
+              pickerLayout[1](picker);
+            }
+            var observer = new ResizeObserver(measure);
+            observer.observe(space);
+            measure();
+            return function() { observer.disconnect(); };
           }, []);
+          React.useEffect(function() {
+            if (!navFocus.current) return;
+            navFocus.current = false;
+            var active = spaceRef.current && spaceRef.current.querySelector('.nl-activity-picker,.nl-navigation [aria-selected=true]');
+            if (active && document.activeElement === document.body) active.focus();
+          }, [compactPicker]);
           var allowedTypes = Array.isArray(teacher.types) && teacher.types.length ? teacher.types.filter(function(x) { return NLE.ALL_TYPES.indexOf(x) !== -1; }) : null;
           if (allowedTypes && !allowedTypes.length) allowedTypes = null;
           var allowReveal = teacher.allowReveal !== false;
           var lockMode = teacher.lockMode === 'place' || teacher.lockMode === 'quick' ? teacher.lockMode : null;
           var pp = (_n.pp && typeof _n.pp === 'object' && _n.pp.item && _n.pp.item.v === 2 && _n.pp.item.line) ? _n.pp : null;
-          var ppMissed = Array.isArray(_n.ppMissed) ? _n.ppMissed : [];
+          var ppMissed = Array.isArray(_n.ppMissed) ? _n.ppMissed.filter(function(m) { return m && typeof m.type === 'string'; }).slice(-60) : [];
           var ppStats = (_n.ppStats && typeof _n.ppStats === 'object') ? _n.ppStats : {};
           var ppSolvedByType = (_n.ppSolvedByType && typeof _n.ppSolvedByType === 'object') ? _n.ppSolvedByType : {};
           var challengeMode = lockMode || (_n.challengeMode === 'quick' || _n.challengeMode === 'place' ? _n.challengeMode : (_n.challenge ? 'quick' : 'place'));
@@ -2887,12 +3887,19 @@ window.StemLab = window.StemLab || {
           var fdSnap = _n.fdSnap != null ? !!_n.fdSnap : fdLandmarkStep;
           var fdCompareOn = _n.fdCompareOn || false;
           var fdMoreOpen = _n.fdMoreOpen === true;
-          var fdCompareValue = _n.fdCompareValue != null ? _n.fdCompareValue : 0.75;
+          var fdCompareValue = Number.isFinite(_n.fdCompareValue) ? _n.fdCompareValue : 0.75;
+          var fdLineRef = React.useRef(null);
+          var plotContainerRef = React.useRef(null), plottedFields = React.useRef({});
+          var plotErrorState = React.useState(null);
+          var plotIssue = plotErrorState[0], setPlotIssue = plotErrorState[1];
+          React.useEffect(function() {
+            plottedFields.current = {}; setPlotIssue(null);
+          }, [tab, activeProfileKey]);
           var fdLastLandmark = _n.fdLastLandmark != null ? _n.fdLastLandmark : null;
           var fdCelebrate = _n.fdCelebrate || false;    // brief pulse flag after landmark hit
           // The value the student last set by drag, arrow keys or a typed value.
           var fdStudentMoveRef = React.useRef(null);
-          var fdStudentSet = function(v) { fdStudentMoveRef.current = v; return v; };
+          var fdStudentSet = function(v, typed) { fdStudentMoveRef.current = { value: v, typed: !!typed }; return v; };
 
           // Fraction-arithmetic + common-denominator hunter state
           var fdLastOpText = _n.fdLastOpText || '';
@@ -2905,7 +3912,7 @@ window.StemLab = window.StemLab || {
           var pick = function(arr) { return arr[Math.floor(Math.random() * arr.length)]; };
 
           var parseRangeDraft = function(rawValue) {
-            var text = String(rawValue == null ? '' : rawValue).trim().replace(/\u2212/g, '-');
+            var text = NLE.numberText(rawValue);
             if (text === '' || text === '+' || text === '-' || text === '.' || text === '+.' || text === '-.') {
               return { valid: false, complete: false, value: NaN };
             }
@@ -3009,78 +4016,133 @@ window.StemLab = window.StemLab || {
           // ═══ QUICK QUESTIONS: classic typed-answer generator ═══
           // Placement ("put a marker at N") moved to Place it, which grades the
           // marker's POSITION; a typed number used to pass here with no marker.
-          var genChallenge = function() {
+          // Each saved miss is evidence for the teacher. Only a later first check
+          // on different numbers can take its skill off the student's to-do list.
+          // Item ids change on regeneration, so compare the actual problem instead.
+          var quickInputRef = React.useRef(null);
+          // Enter may be accepting an IME suggestion, particularly on mobile.
+          var submitKey = function(e) {
+            return e.key === 'Enter' && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229;
+          };
+          var entryHelp = function(raw, format) {
+            if (!String(raw == null ? '' : raw).trim()) return t('stem.numberline.pp_need_text', 'Type an answer first.');
+            var instruction = format === 'decimal'
+              ? t('stem.numberline.entry_decimal', 'Write the value as a decimal. Use a decimal point if needed.')
+              : format === 'fraction'
+                ? t('stem.numberline.entry_fraction', 'Enter a number or a fraction. The bottom number of a fraction cannot be zero.')
+                : t('stem.numberline.entry_number', 'Use digits without thousands separators. For a decimal, try a decimal point.');
+            return instruction + ' ' + t('stem.numberline.entry_retry', 'This entry did not count as a try.');
+          };
+          var reviewKey = function(type, it) {
+            if (!it) return '';
+            if (type === 'skip') return it.key;
+            if (type === 'lineplot' || type === 'lpq') return JSON.stringify([it.prec, it.data]);
+            if (type === 'order') return JSON.stringify((it.nums || []).map(function(n) { return n.text; }).sort());
+            return JSON.stringify([it.target, it.arrow, it._arrowValue, it.a, it.b, it.op, it.x, it.base,
+              it.start, it.delta, it.prec, it.ask, it.roundingValue, it.roundingBase, it.low, it.high, it.num, it.den]);
+          };
+          var pendingFor = function(type) {
+            for (var i = ppMissed.length - 1; i >= 0; i--) {
+              var m = ppMissed[i];
+              if (m && m.type === type && m.band === band && !m.reviewed) return m;
+            }
+            return null;
+          };
+          var freshItem = function(type, make) {
+            var last = pendingFor(type), it = make();
+            for (var n = 0; n < 8 && last && last.problemKey && reviewKey(type, it) === last.problemKey; n++) it = make();
+            return it;
+          };
+          var isFreshReview = function(type, item) {
+            if (!item || (item.band && item.band !== band)) return false;
+            var last = pendingFor(type);
+            return !!last && (!last.problemKey || last.problemKey !== reviewKey(type, item));
+          };
+          var reviewSuccess = function(patch, type, item) {
+            if (!isFreshReview(type, item)) return;
+            patch.ppMissed = ppMissed.map(function(m) {
+              return m && m.type === type && m.band === band && !m.reviewed ? Object.assign({}, m, { reviewed: true }) : m;
+            });
+          };
+          var quickMiss = function(ch, response) {
+            return ppMissed.concat([{ type: ch.type, band: ch.band || band, prompt: ch.question, answer: String(response),
+              correct: String(ch.answer), mis: '', source: 'quick', ts: Date.now(), problemKey: reviewKey(ch.type, ch) }]).slice(-60);
+          };
+          var quickTypes = function() {
+            return difficulty === 'easy' || young ? ['identify', 'estimate', 'rounding', 'between']
+              : ['identify', 'estimate', 'rounding', 'between', 'fraction'];
+          };
+          var genChallenge = function(requestedType) {
+            var types = quickTypes();
+            var type = types.indexOf(requestedType) !== -1 ? requestedType : pick(types);
             var rMin = young ? 0 : difficulty === 'hard' ? -20 : difficulty === 'medium' ? -5 : 0;
             var rMax = difficulty === 'easy' ? 10 : 20;
-            upd({ range: { min: rMin, max: rMax } });
+            var nextRange = { min: rMin, max: rMax };
+            var next = freshItem(type, function() {
+              var ch;
 
-            var types = ['identify', 'estimate', 'rounding', 'between', 'fraction'];
-            if (difficulty === 'easy' || young) types = ['identify', 'estimate', 'rounding', 'between'];
-            var type = pick(types);
-            var ch;
+              if (type === 'identify') {
+                var val = randInt(rMin, rMax);
+                ch = { type: 'identify', _arrowValue: val, answer: val, question: t('stem.numberline.what_number_does_the_arrow_point_to', 'What number does the arrow point to?') };
 
-            if (type === 'identify') {
-              var val = randInt(rMin, rMax);
-              ch = { type: 'identify', _arrowValue: val, answer: val, question: t('stem.numberline.what_number_does_the_arrow_point_to', 'What number does the arrow point to?') };
+              } else if (type === 'estimate') {
+                var val2 = rMin + Math.random() * (rMax - rMin);
+                val2 = Math.round(val2 * 10) / 10;
+                var tolerance = Math.max(1, Math.round((rMax - rMin) * 0.05));
+                var estimatePrompt = rMin < 0
+                  ? t('stem.numberline.q_estimate_integer', 'Estimate where the arrow points. Enter an integer on the line within {n} of the arrow.')
+                  : t('stem.numberline.q_estimate_whole', 'Estimate where the arrow points. Enter a whole number on the line within {n} of the arrow.');
+                ch = { type: 'estimate', _arrowValue: val2, answer: Math.round(val2), estimateTolerance: tolerance,
+                  question: estimatePrompt.replace('{n}', function() { return tolerance; }) };
 
-            } else if (type === 'estimate') {
-              var val2 = rMin + Math.random() * (rMax - rMin);
-              val2 = Math.round(val2 * 10) / 10;
-              ch = { type: 'estimate', _arrowValue: val2, answer: Math.round(val2), question: t('stem.numberline.estimate_the_value_the_arrow_points_to', 'Estimate the value the arrow points to (nearest whole number).') };
+              } else if (type === 'rounding') {
+                var bases = difficulty === 'easy' || young ? [10] : difficulty === 'hard' ? [10, 100, 1000] : [10, 100];
+                var base = pick(bases);
+                var raw = randInt(base === 10 ? 1 : base === 100 ? 10 : 100, base === 10 ? (young ? rMax - 1 : 99) : base === 100 ? 999 : 9999);
+                if (young && raw === 10) raw = 11;
+                var rounded = Math.round(raw / base) * base;
+                var rLo = Math.floor(raw / base) * base, rHi = rLo + base;
+                ch = { type: 'rounding', roundingValue: raw, roundingBase: base, answer: rounded,
+                  question: t('stem.numberline.q_round', 'Round {n} to the nearest {base}.').replace('{n}', function() { return raw; }).replace('{base}', function() { return base; }),
+                  hint: t('stem.numberline.q_round_hint', '{n} is between {lo} and {hi}.').replace('{n}', function() { return raw; }).replace('{lo}', function() { return rLo; }).replace('{hi}', function() { return rHi; }) };
+                nextRange = young ? { min: Math.max(0, rLo - base), max: Math.min(20, rHi + base) } : { min: rLo - base, max: rHi + base };
 
-            } else if (type === 'rounding') {
-              var bases = difficulty === 'easy' || young ? [10] : difficulty === 'hard' ? [10, 100, 1000] : [10, 100];
-              var base = pick(bases);
-              var raw = randInt(base === 10 ? 1 : base === 100 ? 10 : 100, base === 10 ? (young ? rMax - 1 : 99) : base === 100 ? 999 : 9999);
-              if (young && raw === 10) raw = 11;
-              var rounded = Math.round(raw / base) * base;
-              var rLo = Math.floor(raw / base) * base, rHi = rLo + base;
-              ch = { type: 'rounding', roundingValue: raw, roundingBase: base, answer: rounded,
-                question: t('stem.numberline.q_round', 'Round {n} to the nearest {base}.').replace('{n}', function() { return raw; }).replace('{base}', function() { return base; }),
-                hint: t('stem.numberline.q_round_hint', '{n} is between {lo} and {hi}.').replace('{n}', function() { return raw; }).replace('{lo}', function() { return rLo; }).replace('{hi}', function() { return rHi; }) };
-              upd({ range: young ? { min: Math.max(0, rLo - base), max: Math.min(20, rHi + base) } : { min: rLo - base, max: rHi + base } });
+              } else if (type === 'between') {
+                // The prompt asks for whole numbers. Keep both endpoints visible.
+                var a = randInt(Math.max(0, rMin), rMax - 2);
+                var b = a + randInt(2, Math.min(4, rMax - a));
+                // Any integer strictly between low and high is accepted — graded
+                // declaratively in checkAnswer from low/high, NOT via a function
+                // stored in state (functions do not survive state serialization,
+                // and the fallback exact-match would mark valid answers wrong).
+                ch = { type: 'between', low: a, high: b, answer: a + 1,
+                  question: t('stem.numberline.q_between', 'Name a whole number between {a} and {b}.').replace('{a}', function() { return a; }).replace('{b}', function() { return b; }) };
 
-            } else if (type === 'between') {
-              var a = randInt(rMin, rMax - 2);
-              var b = a + randInt(2, 4);
-              if (young && b > rMax) b = rMax;
-              // Any integer strictly between low and high is accepted — graded
-              // declaratively in checkAnswer from low/high, NOT via a function
-              // stored in state (functions do not survive state serialization,
-              // and the fallback exact-match would mark valid answers wrong).
-              ch = { type: 'between', low: a, high: b, answer: a + 1,
-                question: t('stem.numberline.q_between', 'Name a whole number between {a} and {b}.').replace('{a}', function() { return a; }).replace('{b}', function() { return b; }) };
-
-            } else if (type === 'fraction') {
-              var den = pick([2, 3, 4, 5, 8, 10]);
-              var num = randInt(1, den * 2);
-              var fracVal = num / den;
-              var displayFrac = num + '/' + den;
-              var arrowPos = fracVal;
-              // exact carries the unrounded value; graded with tolerance in checkAnswer.
-              ch = { type: 'fraction', _arrowValue: arrowPos, num: num, den: den, answer: Math.round(fracVal * 10) / 10, exact: fracVal,
-                question: t('stem.numberline.q_fraction', 'The arrow points to {f}. What is this as a decimal? (1 decimal place)').replace('{f}', function() { return displayFrac; }) };
-              upd({ range: { min: Math.floor(fracVal) - 1, max: Math.ceil(fracVal) + 1 } });
-            }
-
-            // Track type
+              } else if (type === 'fraction') {
+                var den = pick([2, 3, 4, 5, 8, 10]);
+                var num = randInt(1, den * 2);
+                var fracVal = num / den;
+                var displayFrac = num + '/' + den;
+                var arrowPos = fracVal;
+                // Record the rounding instruction so older, saved questions keep their original tolerance.
+                ch = { type: 'fraction', _arrowValue: arrowPos, num: num, den: den, answer: Math.round(fracVal * 10) / 10, exact: fracVal, roundPlaces: 1,
+                  question: t('stem.numberline.q_fraction_round', 'The arrow points to {f}. Write it as a decimal. You may round to tenths or give more digits.').replace('{f}', function() { return displayFrac; }) };
+                nextRange = { min: Math.floor(fracVal) - 1, max: Math.ceil(fracVal) + 1 };
+              }
+              ch.band = band;
+              return ch;
+            });
             var newTypes = Object.assign({}, challengeTypesUsed);
             newTypes[type] = true;
-
             sfxNewChallenge();
-            upd({ challenge: ch, answer: '', feedback: null, challengeSupportUsed: false, solutionShown: false, challengeTypesUsed: newTypes, markers: [] });
+            upd({ range: nextRange, challenge: next, answer: '', feedback: null, challengeSupportUsed: false, solutionShown: false, challengeTypesUsed: newTypes, markers: [] });
           };
 
           // ═══ CHECK ANSWER ═══
           var rLen = range.max - range.min;
           var challengeSubmissionPending = false;
           // Named misconceptions for Quick questions (a second try comes before any reveal).
-          var classicParse = function(raw) {
-            var answerText = String(raw == null ? '' : raw).trim().replace(/\u2212/g, '-');
-            if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(answerText)) return null;
-            var n = Number(answerText);
-            return Number.isFinite(n) ? n : null;
-          };
+          var classicParse = NLE.decimalValue;
           var classicMisconception = function(ch, ans) {
             if (!ch) return '';
             if (ch.type === 'between') {
@@ -3093,6 +4155,9 @@ window.StemLab = window.StemLab || {
               if (ans % ch.roundingBase !== 0) return t('stem.numberline.cm_round_multiple', 'A rounded answer must be a multiple of the place you are rounding to.');
             }
             if (ch.type === 'fraction') {
+              if (ch.roundPlaces === 1 && Number.isFinite(ch.exact) && Math.abs(ans - ch.exact) <= 0.06) {
+                return t('stem.numberline.cm_frac_round', 'To round to tenths, check the hundredths digit. If it is 5 or more, round up one tenth.');
+              }
               var fm = /(\d+)\/(\d+)/.exec(String(ch.question || ''));
               var fn = ch.num != null ? ch.num : (fm ? Number(fm[1]) : null), fd = ch.den != null ? ch.den : (fm ? Number(fm[2]) : null);
               if (fn != null && fd) {
@@ -3100,6 +4165,7 @@ window.StemLab = window.StemLab || {
                 if (fn && Math.abs(ans - fd / fn) < 0.06) return t('stem.numberline.cm_frac_flip', 'You divided the denominator by the numerator. Divide the top number by the bottom number.');
               }
             }
+            if (ch.type === 'estimate' && ch.estimateTolerance && !Number.isInteger(ans)) return t('stem.numberline.cm_estimate_tick', 'Choose one of the numbers on either side of the decimal, with no decimal part.');
             if ((ch.type === 'identify' || ch.type === 'estimate') && ans !== 0 && Math.abs(ans + Number(ch.answer)) < 1e-9) return t('stem.numberline.cm_sign', 'Check the sign: is the arrow left of 0 or right of 0?');
             return '';
           };
@@ -3113,7 +4179,12 @@ window.StemLab = window.StemLab || {
               ans = placed.value;
             } else {
               var parsedTyped = classicParse(answer);
-              if (parsedTyped == null) return;
+              if (parsedTyped == null) {
+                var guidance = entryHelp(answer, challenge.type === 'fraction' ? 'decimal' : 'number');
+                upd({ feedback: { invalid: true, msg: guidance } });
+                announceToSR(guidance);
+                return;
+              }
               ans = parsedTyped;
             }
             challengeSubmissionPending = true;
@@ -3125,9 +4196,20 @@ window.StemLab = window.StemLab || {
             } else if (challenge.type === 'between') {
               ok = ans > challenge.low && ans < challenge.high && ans === Math.floor(ans);
             } else if (challenge.type === 'fraction') {
-              ok = Math.abs(ans - (challenge.exact != null ? challenge.exact : challenge.answer)) < 0.06;
+              if (challenge.roundPlaces === 1 && Number.isFinite(challenge.exact)) {
+                // Grade the precision actually supplied. A fixed ±0.06 window
+                // accepts both 0.2 and 0.3 for 1/4, even with explicit rounding.
+                var digits = (String(ans).split('.')[1] || '').length;
+                var scale = Math.pow(10, Math.max(1, Math.min(digits, 12)));
+                ok = ans === Math.round(challenge.exact * scale) / scale ||
+                  (digits > 12 && Math.abs(ans - challenge.exact) < 1e-12);
+              } else {
+                ok = Math.abs(ans - (challenge.exact != null ? challenge.exact : challenge.answer)) < 0.06;
+              }
             } else if (challenge.type === 'estimate') {
-              ok = Math.abs(ans - challenge.answer) <= Math.max(1, rLen * 0.05);
+              ok = Number.isFinite(challenge.estimateTolerance) && Number.isFinite(challenge._arrowValue)
+                ? Number.isInteger(ans) && ans >= range.min && ans <= range.max && Math.abs(ans - challenge._arrowValue) <= challenge.estimateTolerance
+                : Math.abs(ans - challenge.answer) <= Math.max(1, rLen * 0.05);
             } else if (challenge.type === 'place') {
               ok = Math.abs(ans - challenge.answer) <= Math.max(1, rLen * 0.02);
             } else {
@@ -3155,22 +4237,28 @@ window.StemLab = window.StemLab || {
             } else {
               sfxWrong();
             }
-            var wrongTries = (challenge.tries || 0) + (ok ? 0 : 1);
+            var wrongTries = priorWrong + (ok ? 0 : 1);
+            var supported = !!(_n.challengeSupportUsed || challenge.hintShown || challenge.missed) || priorWrong > 0;
+            var recordMiss = !ok && wrongTries >= 2 && !challenge.missed;
             var namedMis = ok ? '' : classicMisconception(challenge, ans);
-            var wrongMsg = namedMis || (wrongTries >= 2
+            var wrongMsg = namedMis || (wrongTries >= 2 && allowReveal
               ? t('stem.numberline.try_again_second', 'Not yet. Check the size of each space and the distance from zero, then try once more or show a worked solution.')
               : t('stem.numberline.try_visual_hint', 'Not yet. Use the marks and distances on the line, then try again.'));
-            if (ok) announceToSR(t('stem.numberline.sr_correct', 'Correct!'));
+            var correctMsg = supported ? t('stem.numberline.correct_with_support', 'Correct with support. Try a new problem to check your understanding.') : t('stem.numberline.correct_independent', 'Correct — solved independently.');
+            if (ok && challenge.type === 'estimate' && challenge.estimateTolerance && allowReveal) {
+              correctMsg += ' ' + t('stem.numberline.estimate_actual', 'The arrow points to {n}.').replace('{n}', function() { return challenge._arrowValue; });
+            }
+            if (ok) announceToSR(correctMsg);
             else announceToSR(wrongMsg);
 
-            upd({
-              challenge: ok ? Object.assign({}, challenge, { solved: true }) : Object.assign({}, challenge, { tries: wrongTries }),
+            var result = {
+              challenge: ok ? Object.assign({}, challenge, { solved: true }) : Object.assign({}, challenge, { tries: wrongTries, missed: !!challenge.missed || recordMiss }),
               feedback: ok
-                ? { correct: true, msg: _n.challengeSupportUsed ? t('stem.numberline.correct_with_support', 'Correct with support. Try a new problem to check your understanding.') : t('stem.numberline.correct_independent', 'Correct — solved independently.') }
+                ? { correct: true, msg: correctMsg }
                 : { correct: false, named: !!namedMis, msg: wrongMsg },
-              challengeSupportUsed: !ok || !!_n.challengeSupportUsed,
-              independentCorrect: (_n.independentCorrect || 0) + (earns && !_n.challengeSupportUsed ? 1 : 0),
-              supportedCorrect: (_n.supportedCorrect || 0) + (earns && _n.challengeSupportUsed ? 1 : 0),
+              challengeSupportUsed: !ok || supported,
+              independentCorrect: (_n.independentCorrect || 0) + (earns && !supported ? 1 : 0),
+              supportedCorrect: (_n.supportedCorrect || 0) + (earns && supported ? 1 : 0),
               score: { correct: newCorrect, total: newTotal },
               streak: newStreak,
               bestStreak: newBest,
@@ -3178,9 +4266,12 @@ window.StemLab = window.StemLab || {
               fractionSolved: newFraction,
               negativeSolved: newNegative,
               placeSolved: newPlace
-            });
+            };
+            if (recordMiss) result.ppMissed = quickMiss(challenge, answer);
+            if (earns && !supported) reviewSuccess(result, challenge.type, challenge);
+            upd(result);
             var qXpKey = 'quick:' + String(challenge.type || '') + ':' + String(challenge.question || '') + ':' + String(challenge.answer != null ? challenge.answer : '') + ':' + String(score.total);
-            if (earns && (typeof claimXpOnce !== 'function' || claimXpOnce(qXpKey))) awardXP('numberline', _n.challengeSupportUsed ? 2 : 5, 'number line');
+            if (earns && (typeof claimXpOnce !== 'function' || claimXpOnce(qXpKey))) awardXP('numberline', supported ? 2 : 5, 'number line');
 
             checkBadges({
               correct: newCorrect, streak: newStreak,
@@ -3395,7 +4486,7 @@ window.StemLab = window.StemLab || {
             ];
             var hit = null;
             for (var i = 0; i < landmarks.length; i++) {
-              if (Math.abs(fdValue - landmarks[i].v) < 0.004) { hit = landmarks[i]; break; }
+              if (fdStudentMoveRef.current && fdStudentMoveRef.current.typed ? fdValue === landmarks[i].v : Math.abs(fdValue - landmarks[i].v) < 0.004) { hit = landmarks[i]; break; }
             }
             var lastKey = fdLastLandmark != null ? fdLastLandmark : 'none';
             var thisKey = hit ? hit.dec : 'none';
@@ -3403,7 +4494,7 @@ window.StemLab = window.StemLab || {
             // landmark: the starting marker and the chips never pay or tick.
             var mine = fdStudentMoveRef.current;
             fdStudentMoveRef.current = null;
-            var byStudent = mine != null && Math.abs(mine - fdValue) < 1e-9;
+            var byStudent = mine != null && Math.abs(mine.value - fdValue) < 1e-9;
             if (thisKey !== lastKey) {
               if (hit && !byStudent) {
                 upd({ fdLastLandmark: thisKey, fdCelebrate: false });
@@ -3445,7 +4536,7 @@ window.StemLab = window.StemLab || {
             var rMax = rangeObj.max;
             var rL = rMax - rMin;
             if (rL <= 0) rL = 1;
-            // Phone width: a narrower drawing keeps labels >= 14 px (no sideways scroll).
+            // Phone width: a narrower drawing leaves room for larger labels (no sideways scroll).
             var W = narrow ? 360 : 700, PAD = narrow ? 30 : 40;
             var X = function(v) { return PAD + (v - rMin) / rL * (W - 2 * PAD); };
             // Ticks sit on VALUES (1/2/5 x 10^k steps); ranges under 20 units used
@@ -3459,7 +4550,7 @@ window.StemLab = window.StemLab || {
               var longest = 0;
               tk.majors.forEach(function(m) { longest = Math.max(longest, fmtTick(m.v).length); });
               var gap = (W - 2 * PAD) / Math.max(1, (rMax - rMin) / tk.major);
-              [1, 2, 5, 10].some(function(k) { labelEvery = k; return gap * k >= longest * 10.5 + 8; });
+              [1, 2, 5, 10].some(function(k) { labelEvery = k; return gap * k >= longest * 12 + 6; });
             }
             var labelThis = function(m) {
               if (labelEvery === 1 || m.end) return m.label;
@@ -3474,9 +4565,9 @@ window.StemLab = window.StemLab || {
               ticks.push(h('g', { key: 'major-' + i },
                 h('line', { x1: x, y1: 38, x2: x, y2: 82, stroke: P.tick, strokeWidth: 2.5 }),
                 labelThis(m) && h('text', {
-                  x: x, y: 102, textAnchor: tilt ? 'end' : 'middle',
+                  x: narrow ? Math.max(valStr.length * 6 + 2, Math.min(W - valStr.length * 6 - 2, x)) : x, y: narrow ? 106 : 102, textAnchor: tilt ? 'end' : 'middle',
                   transform: transformAttr,
-                  fill: P.label, fontSize: narrow ? '17' : valStr.length > 4 ? '13' : '16',
+                  fill: P.label, fontSize: narrow ? '20' : valStr.length > 4 ? '13' : '16',
                   fontWeight: 'bold', fontFamily: 'monospace'
                 }, valStr)
               ));
@@ -3500,33 +4591,42 @@ window.StemLab = window.StemLab || {
               );
             }
 
-            // Marker dots
-            var markerEls = (markers || []).map(function(m, i) {
-              var mx = X(m.value);
+            // Stagger nearby labels. If both rows are full, every name and
+            // value is still available in the line description and table.
+            var sortedMarkers = (markers || []).slice().sort(function(a, b) { return a.value - b.value; });
+            var nextLeft = [-Infinity, -Infinity];
+            var markerEls = sortedMarkers.map(function(m, i) {
+              var mx = X(m.value), name = m.label || NLE.markerValueText(m);
+              var labelWidth = Math.max(12, String(name).length * 8);
+              var labelX = Math.min(W - 4 - labelWidth / 2, Math.max(labelWidth / 2 + 4, mx));
+              var left = labelX - labelWidth / 2;
+              var row = left >= nextLeft[0] ? 0 : left >= nextLeft[1] ? 1 : -1;
+              if (labelWidth > 120 || mx < PAD || mx > W - PAD) row = -1;
+              if (row >= 0) nextLeft[row] = labelX + labelWidth / 2 + 6;
               return h('g', { key: 'marker-' + i },
                 nlRich && h('circle', { className: 'nl-landing-ripple', cx: mx, cy: 60, r: 14.5, fill: m.color || '#ef4444', fillOpacity: isDark ? 0.24 : 0.16, style: { animationDelay: ((i % 5) * 0.3) + 's' } }),
                 h('circle', { cx: mx, cy: 60, r: 10, fill: m.color || '#ef4444', stroke: P.bg, strokeWidth: 2, filter: nlRich ? 'url(#nl-sh-ex)' : undefined }),
                 nlRich && h('circle', { cx: mx - 3, cy: 56.5, r: 2.6, fill: '#ffffff', fillOpacity: 0.45 }),
-                h('text', { x: mx, y: 30, textAnchor: 'middle', fill: P.ink, fontSize: '12', fontWeight: 'bold' }, m.label || m.value)
+                row >= 0 && h('text', { x: labelX, y: row ? 14 : 32, textAnchor: 'middle', fill: P.ink, fontSize: '12', fontWeight: 'bold', direction: m.label ? 'inherit' : 'ltr' }, name)
               );
             });
 
             // Distance arcs between consecutive markers (sorted by value) — visualizes subtraction
             var distArcEls = [];
-            var sortedMarkers = (markers || []).slice().sort(function(a, b) { return a.value - b.value; });
             if (sortedMarkers.length >= 2) {
               for (var dmi = 0; dmi < sortedMarkers.length - 1; dmi++) {
                 var a = sortedMarkers[dmi], b = sortedMarkers[dmi + 1];
                 var ax = X(a.value), bx = X(b.value);
                 if (bx - ax < 18) continue; // too cramped to label
                 var midDx = (ax + bx) / 2;
-                var diff = +(b.value - a.value).toFixed(2);
+                var diff = NLE.markerGap(a, b), badgeWidth = Math.max(36, 7 * (2 + diff.length) + 10);
+                if (bx - ax < badgeWidth + 4) continue; // the table gives the full distance
                 var arcPeak = 78 + Math.min(22, (bx - ax) * 0.18);
                 distArcEls.push(h('g', { key: 'dist-' + dmi },
                   nlRich && h('path', { className: 'nl-arc-glow', d: 'M ' + ax + ' 75 Q ' + midDx + ' ' + arcPeak + ' ' + bx + ' 75', fill: 'none', stroke: P.bar, strokeWidth: 5, strokeOpacity: 0.18 }),
                   h('path', { className: nlRich ? 'nl-hop-dash' : undefined, d: 'M ' + ax + ' 75 Q ' + midDx + ' ' + arcPeak + ' ' + bx + ' 75', fill: 'none', stroke: P.bar, strokeWidth: 1.8, strokeDasharray: '4 3' }),
-                  h('rect', { x: midDx - 18, y: arcPeak - 4, width: 36, height: 13, rx: 6, fill: P.soft, stroke: P.bar, strokeWidth: 1, filter: nlRich ? 'url(#nl-sh-ex)' : undefined }),
-                  h('text', { x: midDx, y: arcPeak + 6, textAnchor: 'middle', fill: P.bar, fontSize: 10, fontWeight: 'bold', fontFamily: 'monospace' }, 'Δ ' + diff)
+                  h('rect', { x: midDx - badgeWidth / 2, y: arcPeak - 4, width: badgeWidth, height: 13, rx: 6, fill: P.soft, stroke: P.bar, strokeWidth: 1, filter: nlRich ? 'url(#nl-sh-ex)' : undefined }),
+                  h('text', { x: midDx, y: arcPeak + 6, textAnchor: 'middle', direction: 'ltr', fill: P.bar, fontSize: 10, fontWeight: 'bold', fontFamily: 'monospace' }, 'Δ ' + diff)
                 ));
               }
             }
@@ -3539,7 +4639,7 @@ window.StemLab = window.StemLab || {
             if (labelEvery > 1) descParts.push(NLE.fill(t('stem.numberline.nl_desc_unlabelled', 'Unlabelled big ticks every {major}.'), { major: fmtTick(tk.major) }));
             if (tk.minor) descParts.push(NLE.fill(t('stem.numberline.nl_desc_minor', 'Small ticks every {minor}.'), { minor: fmtTick(tk.minor) }));
             if (arrowEl) descParts.push(NLE.describeSpot(spotItem, arrowValue, t, 'arrow'));
-            if (sortedMarkers.length) descParts.push(NLE.fill(t('stem.numberline.nl_desc_markers', 'Markers at {list}.'), { list: sortedMarkers.map(function(m) { return (m.label ? m.label + ' ' : '') + NLE.fmt(m.value); }).join(', ') }));
+            if (sortedMarkers.length) descParts.push(NLE.fill(t('stem.numberline.nl_desc_markers', 'Markers at {list}.'), { list: sortedMarkers.map(function(m) { return (m.label ? m.label + ' ' : '') + NLE.markerValueText(m, true); }).join(', ') }));
             var lineDesc = descParts.join(' ');
 
             // Explore probe: the existing slider pattern (tap, drag, arrows, Page, Home/End).
@@ -3607,12 +4707,35 @@ window.StemLab = window.StemLab || {
                 h('polygon', { points: PAD + ',53 ' + (PAD - 10) + ',60 ' + PAD + ',67', fill: P.axis })
               );
             var descEl = h('p', { id: probe ? 'nl-explore-desc' : undefined, className: 'text-xs mt-1 text-slate-700' }, lineDesc);
-            // Phone width draws to fit, so the sideways-scroll region is only for wide drawings.
-            if (narrow || probe) return h('div', { style: { maxWidth: '100%', width: '100%' } }, svgEl, descEl);
-            return h('div', { style: { maxWidth: '100%', overflowX: 'auto' }, tabIndex: 0, role: 'region', 'aria-label': t('stem.numberline.scroll_ticks', 'Number line: scroll horizontally to read every tick') },
-              h('p', { className: 'text-sm mb-2 sm:hidden text-slate-700', style: { position: 'sticky', left: 0 } }, t('stem.numberline.scroll_hint', 'Scroll sideways to see the full number line.')),
-              svgEl,
-              descEl
+            var nlWrap2d = (narrow || probe)
+              ? h('div', { style: { maxWidth: '100%', width: '100%' } }, svgEl, descEl)
+              : h('div', { style: { maxWidth: '100%', overflowX: 'auto' }, tabIndex: 0, role: 'region', 'aria-label': t('stem.numberline.scroll_ticks', 'Number line: scroll horizontally to read every tick') },
+                h('p', { className: 'text-sm mb-2 sm:hidden text-slate-700', style: { position: 'sticky', left: 0 } }, t('stem.numberline.scroll_hint', 'Scroll sideways to see the full number line.')),
+                svgEl,
+                descEl
+              );
+            if (!window.StemLab || !window.StemLab.StudyStage) return nlWrap2d;
+            var pv3 = (probe && probe.value != null && isFinite(probe.value)) ? probe.value : null;
+            var nlMarkers3 = sortedMarkers.slice(0, 8).map(function(m) { return { value: m.value, label: m.label || '', txt: NLE.markerValueText(m) }; });
+            var nlSig = [rMin, rMax, tk.major, pv3, nlMarkers3.map(function(x) { return x.value; }).join(','), isContrast ? 1 : 0].join('|');
+            var nlCap = 'Number line bridge from ' + dispNum(rMin) + ' to ' + dispNum(rMax) + (pv3 != null ? ' · marker at ' + dispNum(pv3) : '') + ' (drag to orbit).';
+            var nlLeg = [
+              { color: isContrast ? '#ffff00' : '#f59e0b', label: t('stem.numberline.study_leg_zero', 'Zero origin') },
+              { color: isContrast ? '#00ffff' : '#38bdf8', label: t('stem.numberline.study_leg_marker', 'Point markers') },
+              { color: isContrast ? '#00ff00' : '#10b981', label: t('stem.numberline.study_leg_arch', 'Distance jump arch'), line: true }
+            ];
+            var nlModel = { sig: nlSig, hc: isContrast, rMin: rMin, rMax: rMax, major: tk.major, hasZero: hasZero, markers: nlMarkers3, probe: pv3, probeTxt: pv3 != null ? dispNum(pv3) : '' };
+            return h('div', { style: { width: '100%', maxWidth: '100%', minWidth: 0, alignSelf: 'stretch' } },
+              h(window.StemLab.StudyStage, {
+                React: React, t: t, name: 'numberline', keepWidth: true, compareColumns: 400,
+                cfg: nlStudy, height: 'clamp(220px,28vw,300px)', contrast: isContrast,
+                editorLabel: t('stem.numberline.study_2d', '2D line'),
+                title: t('stem.numberline.study_views', 'Number line views'),
+                views: [
+                  { label: t('stem.numberline.study_3d', '3D bridge & arches'), description: nlCap, caption: nlCap, legend: nlLeg, model: nlModel },
+                  { label: t('stem.numberline.study_compare', 'Compare'), paired: true, description: nlCap, caption: nlCap, legend: nlLeg, model: nlModel }
+                ]
+              }, nlWrap2d)
             );
           };
 
@@ -3654,7 +4777,12 @@ window.StemLab = window.StemLab || {
               el.addEventListener('lostpointercapture', end);
             };
           };
+          // Integer practice and its explanation can draw separate lines in
+          // the same render. SVG paint references are scoped to the document.
+          var lineSequence = 0;
           var lineSvg = function(o) {
+            var paintId = 'ln' + (++lineSequence);
+            function paint(name) { return 'url(#nl-' + name + '-' + paintId + ')'; }
             // Phone width: a narrower drawing (and bigger type) keeps labels >= 14 px.
             var LW = narrow ? 380 : 700, LP = 44, LH = o.height || 150, AY = o.axisY || 96;
             var fsz = function(n) { return narrow ? n + 3 : n; };
@@ -3662,11 +4790,11 @@ window.StemLab = window.StemLab || {
             var X = function(v) { return LP + (v - o.min) / span * (LW - 2 * LP); };
             var kids = [];
             kids.push(h('rect', { key: 'bg', x: 0, y: 0, width: '100%', height: LH, rx: 12, fill: P.bg }));
-            if (nlRich) kids.push(nlDefs('ln'));
-            if (nlRich) kids.push(nlStage('ln', LW, LH, 12));
+            if (nlRich) kids.push(nlDefs(paintId));
+            if (nlRich) kids.push(nlStage(paintId, LW, LH, 12));
             if (o.mirror) kids.push(h('line', { key: 'mirror', className: nlRich ? 'nl-hop-dash' : undefined, x1: X(0), y1: 12, x2: X(0), y2: LH - 12, stroke: P.muted, strokeWidth: 2, strokeDasharray: '6 5' }));
             if (nlRich) {
-              kids.push(h('rect', { key: 'rail', x: LP - 16, y: AY - 3, width: LW - 2 * LP + 32, height: 6, rx: 3, fill: 'url(#nl-rail-ln)', filter: 'url(#nl-sh-ln)' }));
+              kids.push(h('rect', { key: 'rail', x: LP - 16, y: AY - 3, width: LW - 2 * LP + 32, height: 6, rx: 3, fill: paint('rail'), filter: paint('sh') }));
               kids.push(h('path', { key: 'rail-flow', className: 'nl-ray-flow', 'aria-hidden': 'true', d: 'M ' + (LP - 10) + ' ' + AY + ' H ' + (LW - LP + 10), fill: 'none', stroke: '#ffffff', strokeWidth: 1.5, strokeOpacity: isDark ? 0.26 : 0.34, strokeDasharray: '6 18', strokeLinecap: 'round', style: { pointerEvents: 'none' } }));
               if (o.min < 0 && o.max > 0) kids.push(h('circle', { key: 'z-glow', className: 'nl-zero-glint', cx: X(0), cy: AY, r: 9.5, fill: '#f59e0b', fillOpacity: isDark ? 0.26 : 0.2 }));
             } else {
@@ -3689,18 +4817,20 @@ window.StemLab = window.StemLab || {
             } else {
               [o.min, o.max].forEach(function(v, i) { kids.push(h('line', { key: 'end' + i, x1: X(v), y1: AY - 16, x2: X(v), y2: AY + 16, stroke: P.tick, strokeWidth: 2.5 })); });
             }
-            if (nlRich && o.min < 0 && o.max > 0) kids.push(h('circle', { key: 'z-dot', className: 'nl-zero-core', cx: X(0), cy: AY, r: 4, fill: 'url(#nl-bead-zero-ln)', stroke: P.bg, strokeWidth: 1.3 }));
+            if (nlRich && o.min < 0 && o.max > 0) kids.push(h('circle', { key: 'z-dot', className: 'nl-zero-core', cx: X(0), cy: AY, r: 4, fill: paint('bead-zero'), stroke: P.bg, strokeWidth: 1.3 }));
             (o.labels || []).forEach(function(v, i) {
               var lt = o.labelFmt ? o.labelFmt(v) : dispNum(v);
-              kids.push(h('text', { key: 'lb' + i, x: X(v), y: AY + 38, textAnchor: 'middle', fill: P.label, fontSize: fsz(o.labelSize || 17), fontWeight: 'bold', fontFamily: 'monospace' },
+              var labelY = AY + 38 + (o.stagger && i % 2 ? 24 : 0);
+              if (o.stagger && i % 2) kids.push(h('line', { key: 'guide' + i, x1: X(v), x2: X(v), y1: AY + 18, y2: labelY - 20, stroke: P.tick, strokeWidth: 1.5, strokeOpacity: 0.65 }));
+              kids.push(h('text', { key: 'lb' + i, x: X(v), y: labelY, textAnchor: 'middle', fill: P.label, fontSize: fsz(o.labelSize || 17), fontWeight: 'bold', fontFamily: 'monospace' },
                 o.accentLast && lt.length > 1 ? [h('tspan', { key: 'a' }, lt.slice(0, -1)), h('tspan', { key: 'b', fill: P.hop, fontSize: fsz(o.labelSize || 17) + 2 }, lt.slice(-1))] : lt));
             });
             (o.bars || []).forEach(function(b, i) {
               var x1 = X(Math.min(b.from, b.to)), x2 = X(Math.max(b.from, b.to)), by = AY - 30 - i * 18;
               var bxFrom = X(b.from), bxTo = X(b.to);
               kids.push(h('g', { key: 'bar' + i },
-                h('rect', { x: x1, y: by, width: Math.max(2, x2 - x1), height: 8, rx: 4, fill: b.color || (nlRich ? 'url(#nl-bar-ln)' : P.bar), filter: nlRich ? 'url(#nl-sh-ln)' : undefined }),
-                nlRich && h('rect', { className: 'nl-bar-energy', x: x1, y: by, width: Math.max(2, x2 - x1), height: 4, rx: 2, fill: 'url(#nl-sheen-ln)' }),
+                h('rect', { x: x1, y: by, width: Math.max(2, x2 - x1), height: 8, rx: 4, fill: b.color || (nlRich ? paint('bar') : P.bar), filter: nlRich ? paint('sh') : undefined }),
+                nlRich && h('rect', { className: 'nl-bar-energy', x: x1, y: by, width: Math.max(2, x2 - x1), height: 4, rx: 2, fill: paint('sheen') }),
                 nlRich && Math.abs(bxTo - bxFrom) > 10 && h('path', { className: 'nl-ray-flow', 'aria-hidden': 'true', d: 'M ' + bxFrom + ' ' + (by + 4) + ' L ' + bxTo + ' ' + (by + 4), fill: 'none', stroke: '#ffffff', strokeWidth: 1.8, strokeOpacity: 0.65, strokeDasharray: '6 10', strokeLinecap: 'round', style: { pointerEvents: 'none' } }),
                 b.label && h('text', { x: (x1 + x2) / 2, y: by - 5, textAnchor: 'middle', fill: b.color || P.bar, fontSize: fsz(14), fontWeight: 'bold' }, b.label)));
             });
@@ -3719,7 +4849,7 @@ window.StemLab = window.StemLab || {
               var pc = pt.color || P.point;
               kids.push(h('g', { key: 'pt' + i },
                 nlRich && h('circle', { className: 'nl-landing-ripple', cx: X(pt.v), cy: AY, r: 11, fill: pc, fillOpacity: isDark ? 0.24 : 0.16, style: { animationDelay: ((i % 4) * 0.35) + 's' } }),
-                h('circle', { cx: X(pt.v), cy: AY, r: 7, fill: pt.color ? pt.color : (nlRich ? 'url(#nl-bead-pt-ln)' : P.point), stroke: P.bg, strokeWidth: 2, filter: nlRich ? 'url(#nl-sh-ln)' : undefined }),
+                h('circle', { cx: X(pt.v), cy: AY, r: 7, fill: pt.color ? pt.color : (nlRich ? paint('bead-pt') : P.point), stroke: P.bg, strokeWidth: 2, filter: nlRich ? paint('sh') : undefined }),
                 pt.label && h('text', { x: X(pt.v), y: AY - 16 - (pt.level || 0) * 16, textAnchor: 'middle', fill: pc, fontSize: fsz(13), fontWeight: 'bold' }, pt.label)));
             });
             if (o.arrow != null) {
@@ -3742,7 +4872,7 @@ window.StemLab = window.StemLab || {
                 h('line', { x1: mx, y1: 14, x2: mx, y2: AY, stroke: P.student, strokeWidth: 3 }),
                 h('polygon', { points: (mx - 10) + ',12 ' + (mx + 10) + ',12 ' + mx + ',28', fill: P.student }),
                 nlRich && h('circle', { className: 'nl-landing-ripple', cx: mx, cy: AY, r: coarsePointer && o.slider ? 18 : 12.5, fill: P.student, fillOpacity: isDark ? 0.26 : 0.18 }),
-                h('circle', { cx: mx, cy: AY, r: coarsePointer && o.slider ? 13 : 8, fill: nlRich ? 'url(#nl-bead-stu-ln)' : P.student, stroke: P.bg, strokeWidth: 2, filter: nlRich ? 'url(#nl-sh-ln)' : undefined })));
+                h('circle', { cx: mx, cy: AY, r: coarsePointer && o.slider ? 13 : 8, fill: nlRich ? paint('bead-stu') : P.student, stroke: P.bg, strokeWidth: 2, filter: nlRich ? paint('sh') : undefined })));
             }
             var props = { viewBox: '0 0 ' + LW + ' ' + LH, width: '100%', focusable: 'false', style: { display: 'block', maxWidth: '100%', height: 'auto' } };
             var s = o.slider;
@@ -3811,57 +4941,13 @@ window.StemLab = window.StemLab || {
           var renderExplore = function() {
             var exploreProbe = typeof _n.exploreProbe === 'number' && isFinite(_n.exploreProbe) && _n.exploreProbe >= range.min && _n.exploreProbe <= range.max ? _n.exploreProbe : null;
             var sortedMk = markers.slice().map(function(m, i) { return { m: m, i: i }; }).sort(function(a, b) { return a.m.value - b.m.value; });
+            var addMarkerOnEnter = function(e) {
+              if (!submitKey(e) || e.repeat) return;
+              e.preventDefault();
+              var button = e.currentTarget.closest('[data-nl-add-row]').querySelector('[data-nl-add-marker]');
+              if (button) button.click();
+            };
             return h('div', { className: 'space-y-4 allo-nl-bg-explore' },
-              // Range controls
-              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
-                h('div', { className: 'bg-blue-50 rounded-lg p-3 border border-blue-100' },
-                  h('label', { className: 'block text-xs text-blue-700 mb-1 font-bold' }, t('stem.numberline.min_value', 'Min Value')),
-                  h('input', {
-                    type: 'text', inputMode: 'decimal', value: rangeDrafts.min,
-                    onChange: function(e) { updateExploreRangeBound('min', e.target.value); },
-                    onBlur: commitExploreRangeDraft,
-                    onKeyDown: function(e) { if (e.key === 'Enter') { e.preventDefault(); commitExploreRangeDraft(); } },
-                    'aria-label': t('stem.numberline.minimum_value', 'Minimum value'),
-                    'aria-invalid': !minRangeDraft.valid || !rangeDraftsOrdered ? 'true' : undefined,
-                    'aria-describedby': rangeDraftMessage ? 'numberline-range-error' : undefined,
-                    autoComplete: 'off', spellCheck: false,
-                    className: 'w-full px-3 py-1.5 text-sm border border-blue-600 rounded-lg'
-                  })
-                ),
-                h('div', { className: 'bg-blue-50 rounded-lg p-3 border border-blue-100' },
-                  h('label', { className: 'block text-xs text-blue-700 mb-1 font-bold' }, t('stem.numberline.max_value', 'Max Value')),
-                  h('input', {
-                    type: 'text', inputMode: 'decimal', value: rangeDrafts.max,
-                    onChange: function(e) { updateExploreRangeBound('max', e.target.value); },
-                    onBlur: commitExploreRangeDraft,
-                    onKeyDown: function(e) { if (e.key === 'Enter') { e.preventDefault(); commitExploreRangeDraft(); } },
-                    'aria-label': t('stem.numberline.maximum_value', 'Maximum value'),
-                    'aria-invalid': !maxRangeDraft.valid || !rangeDraftsOrdered ? 'true' : undefined,
-                    'aria-describedby': rangeDraftMessage ? 'numberline-range-error' : undefined,
-                    autoComplete: 'off', spellCheck: false,
-                    className: 'w-full px-3 py-1.5 text-sm border border-blue-600 rounded-lg'
-                  })
-                )
-              ),
-              rangeDraftMessage && h('p', {
-                id: 'numberline-range-error', role: 'status', 'aria-live': 'polite',
-                className: 'text-xs font-bold text-red-700'
-              }, rangeDraftMessage),
-              // Quick range presets (44px touch targets, K-2 safe)
-              h('div', { className: 'nl-preset-bar', role: 'group', 'aria-label': t('stem.numberline.presets_group', 'Range presets') },
-                h('span', { className: 'text-xs font-extrabold text-blue-900 mr-1', 'aria-hidden': 'true' }, t('stem.numberline.presets', 'Presets:')),
-                (young ? [[0, 10], [0, 20]] : [[0, 1], [0, 10], [0, 20], [0, 100], [-10, 10], [-20, 20], [0, 1000]]).map(function(pr) {
-                  return h('button', { key: pr.join('-'), type: 'button',
-                    'aria-pressed': range.min === pr[0] && range.max === pr[1],
-                    onClick: function() {
-                      sfxClick();
-                      setRangeDrafts({ min: String(pr[0]), max: String(pr[1]) });
-                      upd({ range: { min: pr[0], max: pr[1] } });
-                    },
-                    className: 'nl-preset-chip'
-                  }, NLE.fill(t('stem.numberline.preset_range', '{min} to {max}'), { min: pr[0], max: pr[1] }));
-                })
-              ),
               // Number line stage
               h('div', { className: 'nl-stage-card bg-white rounded-xl border-2 border-blue-200 p-3 flex flex-col items-center' },
                 renderNumberLine(range, null, null, { value: exploreProbe, onSet: function(v, how) { upd({ exploreProbe: v }); if (how === 'pointer') sfxClick(); if (how === 'key') announceToSR(NLE.fill(t('stem.numberline.explore_slider_value', 'Marker at {v}'), { v: dispNum(v) })); } }),
@@ -3885,34 +4971,96 @@ window.StemLab = window.StemLab || {
                   className: 'mt-2 px-4 py-2 bg-blue-700 text-white font-bold rounded-lg text-sm hover:bg-blue-800 disabled:opacity-50' },
                   exploreProbe == null ? t('stem.numberline.add_marker_here_empty', 'Keep this marker') : NLE.fill(t('stem.numberline.add_marker_here', 'Keep a marker at {v}'), { v: dispNum(exploreProbe) })),
                 h('button', { type: 'button', onClick: function() { var probe = sortedMk.length ? sortedMk[sortedMk.length - 1].m.value : null; if (probe != null) sonify(range.min, range.max, probe); },
-                  disabled: !markers.length, style: { minHeight: 36 },
+                  disabled: !markers.length, style: { minHeight: 44 },
                   className: 'mt-2 px-3 py-1 rounded-lg text-xs font-bold border border-blue-600 text-blue-700 bg-blue-50 disabled:opacity-50' },
                   t('stem.numberline.hear_last_marker', 'Hear where the last marker is (low = left end, high = right end)'))
               ),
+              // Range controls
+              h('div', { className: 'nl-limits' },
+                h('div', { className: 'bg-blue-50 rounded-lg p-3 border border-blue-100' },
+                  h('label', { htmlFor: 'nl-range-min', className: 'block text-xs text-blue-700 mb-1 font-bold' }, t('stem.numberline.min_value', 'Min Value')),
+                  h('input', {
+                    id: 'nl-range-min',
+                    type: 'text', inputMode: 'decimal', value: rangeDrafts.min,
+                    onChange: function(e) { updateExploreRangeBound('min', e.target.value); },
+                    onBlur: commitExploreRangeDraft,
+                    onKeyDown: function(e) { if (submitKey(e)) { e.preventDefault(); commitExploreRangeDraft(); } },
+                    'aria-label': t('stem.numberline.minimum_value', 'Minimum value'),
+                    'aria-invalid': !minRangeDraft.valid || !rangeDraftsOrdered ? 'true' : undefined,
+                    'aria-describedby': rangeDraftMessage ? 'numberline-range-error' : undefined,
+                    autoComplete: 'off', spellCheck: false,
+                    className: 'w-full px-3 py-1.5 text-sm border border-blue-600 rounded-lg'
+                  })
+                ),
+                h('div', { className: 'bg-blue-50 rounded-lg p-3 border border-blue-100' },
+                  h('label', { htmlFor: 'nl-range-max', className: 'block text-xs text-blue-700 mb-1 font-bold' }, t('stem.numberline.max_value', 'Max Value')),
+                  h('input', {
+                    id: 'nl-range-max',
+                    type: 'text', inputMode: 'decimal', value: rangeDrafts.max,
+                    onChange: function(e) { updateExploreRangeBound('max', e.target.value); },
+                    onBlur: commitExploreRangeDraft,
+                    onKeyDown: function(e) { if (submitKey(e)) { e.preventDefault(); commitExploreRangeDraft(); } },
+                    'aria-label': t('stem.numberline.maximum_value', 'Maximum value'),
+                    'aria-invalid': !maxRangeDraft.valid || !rangeDraftsOrdered ? 'true' : undefined,
+                    'aria-describedby': rangeDraftMessage ? 'numberline-range-error' : undefined,
+                    autoComplete: 'off', spellCheck: false,
+                    className: 'w-full px-3 py-1.5 text-sm border border-blue-600 rounded-lg'
+                  })
+                )
+              ),
+              rangeDraftMessage && h('p', {
+                id: 'numberline-range-error', role: 'status', 'aria-live': 'polite',
+                className: 'text-xs font-bold text-red-700'
+              }, rangeDraftMessage),
+              // Quick range presets (44px touch targets, K-2 safe)
+              h('div', { className: 'nl-preset-bar', role: 'group', 'aria-label': t('stem.numberline.presets_group', 'Range presets') },
+                h('details', { 'data-nl-range-presets': 'true', style: { width: '100%' } },
+                  h('summary', { className: 'cursor-pointer text-xs font-extrabold text-blue-900', style: { listStylePosition: 'inside' } }, t('stem.numberline.presets', 'Presets:') + ' (' + (young ? 2 : 7) + ')'),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
+                    (young ? [[0, 10], [0, 20]] : [[0, 1], [0, 10], [0, 20], [0, 100], [-10, 10], [-20, 20], [0, 1000]]).map(function(pr) {
+                      return h('button', { key: pr.join('-'), type: 'button',
+                        'aria-pressed': range.min === pr[0] && range.max === pr[1],
+                        onClick: function() {
+                          sfxClick();
+                          setRangeDrafts({ min: String(pr[0]), max: String(pr[1]) });
+                          upd({ range: { min: pr[0], max: pr[1] } });
+                        },
+                        className: 'nl-preset-chip'
+                      }, NLE.fill(t('stem.numberline.preset_range', '{min} to {max}'), { min: pr[0], max: pr[1] }));
+                    })
+                  )
+                )
+              ),
               // Add marker: labels stay visible after a value is entered.
-              h('div', { className: 'flex flex-col sm:flex-row flex-wrap gap-2 sm:items-end' },
+              h('div', { 'data-nl-add-row': '', className: 'flex flex-col sm:flex-row flex-wrap gap-2 sm:items-end' },
                 h('label', { htmlFor: 'nlMarkerVal', className: 'text-sm font-bold' }, t('stem.numberline.marker_value', 'Marker value'),
                 h('input', {
-                  type: 'number', id: 'nlMarkerVal', min: range.min, max: range.max, step: 'any',
-                  placeholder: t('stem.numberline.value', 'Value'),
+                  type: 'text', id: 'nlMarkerVal', inputMode: 'text', autoComplete: 'off', dir: 'ltr',
+                  onKeyDown: addMarkerOnEnter,
+                  placeholder: '3/8',
                   'aria-label': t('stem.numberline.marker_value', 'Marker value'),
                   className: 'block mt-1 w-full sm:w-24 px-3 py-1.5 text-sm border border-blue-600 rounded-lg'
                 })),
                 h('label', { htmlFor: 'nlMarkerLabel', className: 'flex-1 text-sm font-bold' }, t('stem.numberline.label_optional', 'Label (optional)'),
                 h('input', {
-                  type: 'text', id: 'nlMarkerLabel', placeholder: t('stem.numberline.label_optional', 'Label (optional)'),
+                  type: 'text', id: 'nlMarkerLabel', onKeyDown: addMarkerOnEnter, placeholder: t('stem.numberline.label_optional', 'Label (optional)'),
                   'aria-label': t('stem.numberline.marker_label', 'Marker label'),
                   className: 'block mt-1 w-full px-3 py-1.5 text-sm border border-blue-600 rounded-lg'
                 })),
                 h('label', { htmlFor: 'nlMarkerColor', className: 'text-sm font-bold' }, t('stem.numberline.marker_color', 'Marker color'), h('input', { type: 'color', id: 'nlMarkerColor', defaultValue: '#ef4444', 'aria-label': t('stem.numberline.marker_color', 'Marker color'), className: 'block mt-1 w-12 h-11 rounded cursor-pointer' })),
-                h('button', { type: 'button', 'aria-label': t('stem.numberline.add_marker', 'Add marker'),
+                h('button', { type: 'button', 'data-nl-add-marker': '', 'aria-label': t('stem.numberline.add_marker', 'Add marker'),
                   onClick: function() {
                     var valEl = document.getElementById('nlMarkerVal');
                     var labelEl = document.getElementById('nlMarkerLabel');
                     var colorEl = document.getElementById('nlMarkerColor');
                     if (!valEl || !valEl.value) return;
-                    var v = parseFloat(valEl.value);
-                    if (isNaN(v)) return;
+                    var parsed = NLE.parseAnswer(valEl.value), v = parsed && parsed.value;
+                    if (v == null) {
+                      var help = t('stem.numberline.entry_fraction', 'Enter a number or a fraction. The bottom number of a fraction cannot be zero.');
+                      if (addToast) addToast(help, 'warning');
+                      if (announceToSR) announceToSR(help);
+                      return;
+                    }
                     if (v < range.min || v > range.max) {
                       var markerMessage = NLE.fill(t('stem.numberline.marker_out_of_range', 'Marker value must be between {min} and {max}.'), { min: range.min, max: range.max });
                       if (addToast) addToast(markerMessage, 'warning');
@@ -3920,8 +5068,10 @@ window.StemLab = window.StemLab || {
                       return;
                     }
                     sfxClick();
-                    upd({ markers: markers.concat([{ value: v, label: labelEl ? labelEl.value : '', color: colorEl ? colorEl.value : '#ef4444' }]) });
-                    announceToSR(NLE.fill(t('stem.numberline.marker_added', 'Marker added at {v}.'), { v: v }));
+                    var added = { value: v, label: labelEl ? labelEl.value : '', color: colorEl ? colorEl.value : '#ef4444' };
+                    if (parsed.kind === 'fraction' && Math.abs(parsed.den) <= 1000000) added.fractionDen = Math.abs(parsed.den);
+                    upd({ markers: markers.concat([added]) });
+                    announceToSR(NLE.fill(t('stem.numberline.marker_added', 'Marker added at {v}.'), { v: NLE.markerValueText(added, true) }));
                     if (valEl) valEl.value = '';
                     if (labelEl) labelEl.value = '';
                   },
@@ -3945,11 +5095,11 @@ window.StemLab = window.StemLab || {
                 h('tbody', null, sortedMk.map(function(row, i) {
                   var nextRow = sortedMk[i + 1];
                   return h('tr', { key: 'mk' + row.i },
-                    h('td', { className: 'border px-2 py-1' }, row.m.label || '—'),
-                    h('td', { className: 'border px-2 py-1 font-mono' }, dispNum(row.m.value)),
-                    h('td', { className: 'border px-2 py-1 font-mono' }, nextRow ? NLE.fmt(+(nextRow.m.value - row.m.value).toFixed(4)) : '—'),
+                    h('td', { className: 'border px-2 py-1', dir: 'auto', style: { overflowWrap: 'anywhere' } }, row.m.label || '—'),
+                    h('td', { className: 'border px-2 py-1 font-mono', dir: 'ltr', style: { overflowWrap: 'anywhere' } }, NLE.markerValueText(row.m, true).replace(/^-/, '−')),
+                    h('td', { className: 'border px-2 py-1 font-mono', dir: 'ltr', style: { overflowWrap: 'anywhere' } }, nextRow ? NLE.markerGap(row.m, nextRow.m) : '—'),
                     h('td', { className: 'border px-2 py-1' }, h('button', { type: 'button', style: { minHeight: 28, minWidth: 28 },
-                      'aria-label': NLE.fill(t('stem.numberline.remove_marker', 'Remove the marker at {v}'), { v: row.m.value }),
+                      'aria-label': NLE.fill(t('stem.numberline.remove_marker', 'Remove the marker at {v}'), { v: NLE.markerValueText(row.m) }),
                       onClick: function() { upd({ markers: markers.filter(function(_, j) { return j !== row.i; }) }); },
                       className: 'px-2 rounded border border-slate-400' }, '×')));
                 }))
@@ -4025,7 +5175,7 @@ window.StemLab = window.StemLab || {
 
           var ppNew = function(typeOverride, quiet) {
             var genNext = function() { return typeOverride ? NLE.genItem(typeOverride, band, null, { young: young }) : NLE.nextItem(band, allowedTypes, Math.random, pp && pp.item ? pp.item.type : null, { young: young }); };
-            var item = genNext();
+            var item = typeOverride ? freshItem(typeOverride, genNext) : genNext();
             // A short K-2 pool repeats often: never the same question twice in a row.
             for (var again = 0; again < 8 && pp && pp.item && item.type === pp.item.type && item.target === pp.item.target; again++) item = genNext();
             var stats = Object.assign({}, ppStats);
@@ -4044,6 +5194,7 @@ window.StemLab = window.StemLab || {
           var ppLogMiss = function(item, value, mis, source) {
             var entry = { type: item.type, band: item.band || band, prompt: NLE.promptText(item, t), answer: answerShown(item, value), correct: item.answer === 'position' || item.type === 'readFraction' ? (item.type === 'roundLine' ? NLE.fmt(item.target) : item.text) : NLE.fmt(item.target), mis: mis || '', source: source || 'place', ts: Date.now() };
             if (item.type === 'roundLine' || item.type === 'readScale' || item.type === 'absDistance') entry.correct = NLE.fmt(item.target);
+            entry.problemKey = reviewKey(item.type, item);
             return ppMissed.concat([entry]).slice(-60);
           };
           var ppCheck = function() {
@@ -4053,8 +5204,8 @@ window.StemLab = window.StemLab || {
             if (!res.valid) {
               var need = item.answer === 'position'
                 ? t('stem.numberline.pp_need_marker', 'Place your marker first: tap the line or use the arrow keys.')
-                : t('stem.numberline.pp_need_text', 'Type an answer first.');
-              ppSet({ fb: { kind: 'invalid' } });
+                : entryHelp(pp.text, 'fraction');
+              ppSet({ fb: { kind: 'invalid', msg: need } });
               announceToSR(need);
               return;
             }
@@ -4063,7 +5214,7 @@ window.StemLab = window.StemLab || {
             var st = Object.assign({ served: 0, correct: 0, missed: 0 }, (_isSafeKey(item.type) && _hasOwn(stats, item.type)) ? stats[item.type] : undefined);
             var alreadyMissed = !!pp.missed;
             if (res.ok) {
-              var independent = tries === 1 && pp.hints === 0 && !pp.exampleOpen;
+              var independent = !alreadyMissed && tries === 1 && pp.hints === 0 && !pp.exampleOpen;
               var earns = !alreadyMissed && !(item.binary && tries > 1);
               var xp = earns ? (independent ? 5 : 2) : 0;
               var newStreak = earns ? streak + 1 : 0;
@@ -4083,6 +5234,7 @@ window.StemLab = window.StemLab || {
                 negativeSolved: negativeSolved + (earns && isNeg ? 1 : 0),
                 roundingSolved: roundingSolved + (earns && item.type === 'roundLine' ? 1 : 0)
               };
+              if (earns && independent) reviewSuccess(patch, item.type, item);
               if (earns) { if (independent) patch.independentCorrect = (_n.independentCorrect || 0) + 1; else patch.supportedCorrect = (_n.supportedCorrect || 0) + 1; }
               upd(patch);
               sfxCorrect();
@@ -4184,7 +5336,7 @@ window.StemLab = window.StemLab || {
             var done = pp.status !== 'open';
             var fb = pp.fb;
             var solvedCount = ppSolvedByType[item.type] || 0;
-            var workedStage = Math.min(2, Math.floor(solvedCount / 2));
+            var workedStage = isFreshReview(item.type, item) ? 2 : Math.min(2, Math.floor(solvedCount / 2));
             var hintList = NLE.hints(item, t);
             var promptId = 'nl-pp-prompt', descId = 'nl-pp-desc';
             var showCorrect = done;
@@ -4206,7 +5358,7 @@ window.StemLab = window.StemLab || {
                 name: t('stem.numberline.pp_slider_name', 'Your marker on the number line'),
                 valuetext: NLE.describeSpot(item, pp.pos, t, 'marker'),
                 snap: item.snap, describedBy: promptId + ' ' + descId, disabled: done,
-                onSet: function(v, how) { ppSet({ pos: v, fb: fb && fb.kind === 'invalid' ? null : fb }); if (how === 'pointer') sfxClick(); }
+                onSet: function(v, how) { ppSet({ pos: v, fb: null }); if (how === 'pointer') sfxClick(); }
               } : null
             });
             var feedbackEl = null;
@@ -4241,7 +5393,7 @@ window.StemLab = window.StemLab || {
                   : t('stem.numberline.pp_review_note_noreveal', 'This item is now on your review list. Keep trying, use a hint, or skip to the next item.')),
                 renderReadAloudBtn(wrongReadTxt, t('stem.numberline.read_feedback_aria', 'Read feedback aloud')));
             } else if (fb && fb.kind === 'invalid') {
-              feedbackEl = h('p', { className: 'text-sm font-bold' }, isPos ? t('stem.numberline.pp_need_marker', 'Place your marker first: tap the line or use the arrow keys.') : t('stem.numberline.pp_need_text', 'Type an answer first.'));
+              feedbackEl = h('p', { className: 'text-sm font-bold' }, fb.msg || (isPos ? t('stem.numberline.pp_need_marker', 'Place your marker first: tap the line or use the arrow keys.') : entryHelp(pp.text, 'fraction')));
             }
             var revealSteps = pp.status === 'revealed' ? NLE.steps(item, t) : [];
             var revealEl = pp.status === 'revealed' ? h('div', { className: 'rounded-lg p-3 border-2', style: { borderColor: '#047857' } },
@@ -4320,8 +5472,8 @@ window.StemLab = window.StemLab || {
               h('div', { className: 'flex flex-wrap gap-2 items-center' },
                 !isPos && h('input', { type: 'text', inputMode: item.answer === 'fraction' ? 'text' : 'decimal', value: pp.text || '', disabled: done,
                   'aria-label': t('stem.numberline.pp_answer', 'Your answer'), 'aria-describedby': promptId,
-                  onChange: function(e) { ppSet({ text: e.target.value, fb: fb && fb.kind === 'invalid' ? null : fb }); },
-                  onKeyDown: function(e) { if (e.key === 'Enter') { e.preventDefault(); ppCheck(); } },
+                  onChange: function(e) { ppSet({ text: e.target.value, fb: null }); },
+                  onKeyDown: function(e) { if (submitKey(e)) { e.preventDefault(); ppCheck(); } },
                   className: 'px-3 py-2 border border-blue-600 rounded-lg text-sm font-mono w-40', style: { minHeight: 44 } }),
                 !done && h('button', { type: 'button', onClick: ppCheck, style: { minHeight: 44 },
                   className: 'px-4 py-2 bg-blue-700 text-white font-bold rounded-lg text-sm hover:bg-blue-800' }, isPos ? t('stem.numberline.pp_check_place', 'Check my placement') : t('stem.numberline.pp_check', 'Check my answer')),
@@ -4379,17 +5531,32 @@ window.StemLab = window.StemLab || {
                         h('span', { className: 'text-[0.6875rem] font-bold uppercase text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full' }, typeName(challenge.type)),
                         streak > 0 && h('span', { className: 'text-[0.6875rem] font-bold text-orange-700' }, NLE.fill(t('stem.numberline.streak_n', 'Streak {n}'), { n: streak }))
                       ),
-                      h('p', { className: 'text-sm font-bold text-blue-800' }, challenge.question),
-                      h('div', { className: 'flex flex-col sm:flex-row gap-2 sm:items-center' },
+                      h('p', { id: 'nl-quick-question', className: 'text-sm font-bold text-blue-800' }, challenge.question),
+                      h('div', { className: 'flex flex-wrap gap-2 items-center' },
                         h('input', {
-                          type: 'number', value: answer, step: challenge.type === 'fraction' ? '0.1' : '1',
+                          ref: quickInputRef, type: 'text', autoComplete: 'off', spellCheck: false,
+                          inputMode: challenge.type === 'fraction' ? 'decimal' : 'numeric', dir: 'ltr', value: answer,
+                          'data-nl-start': 'true',
+                          'aria-describedby': feedback && feedback.invalid ? 'nl-quick-question nl-entry-format' : 'nl-quick-question',
+                          'aria-invalid': feedback && feedback.invalid ? 'true' : undefined,
                           onChange: function(e) { upd({ answer: e.target.value, feedback: null }); },
-                          onKeyDown: function(e) { if (e.key === 'Enter' && answer) checkAnswer(); },
+                          onKeyDown: function(e) { if (submitKey(e)) { e.preventDefault(); checkAnswer(); } },
                           disabled: closed,
                           placeholder: t('stem.numberline.your_answer', 'Your answer'),
                           'aria-label': t('stem.numberline.challenge_answer', 'Challenge answer'),
-                          className: 'flex-1 px-3 py-2 border border-blue-600 rounded-lg text-sm font-mono', style: { minHeight: 44 }
+                          className: 'px-3 py-2 border border-blue-600 rounded-lg text-sm font-mono',
+                          style: { minHeight: 44, minWidth: 0, flex: '1 1 7rem' }
                         }),
+                        range.min < 0 && (challenge.type === 'identify' || challenge.type === 'estimate') &&
+                          h('button', { type: 'button', disabled: closed, className: btnSoft,
+                            style: { minHeight: 44, minWidth: 44 }, 'aria-pressed': /^-/.test(NLE.numberText(answer)),
+                            'aria-label': t('stem.numberline.entry_sign', 'Add or remove a minus sign'),
+                            onClick: function() {
+                              var current = answer.trim().replace(/^[\u061c\u200e\u200f]+/, '');
+                              var next = /^[-\u2212\u2013\uff0d]/.test(current) ? current.slice(1) : '-' + current.replace(/^[+\uff0b]/, '');
+                              upd({ answer: next, feedback: null });
+                              if (quickInputRef.current) quickInputRef.current.focus();
+                            } }, '±'),
                         h('button', { 'aria-label': t('stem.numberline.check_answer', 'Check Answer'),
                           onClick: checkAnswer,
                           disabled: !answer || closed, style: { minHeight: 44 },
@@ -4397,6 +5564,7 @@ window.StemLab = window.StemLab || {
                         }, t('stem.numberline.check', 'Check'))
                       ),
                       feedback && (function() {
+                        if (feedback.invalid) return h('p', { id: 'nl-entry-format', role: 'status', className: 'text-sm font-bold text-blue-900' }, feedback.msg);
                         var qDiag = null;
                         if (!feedback.correct && challenge && answer !== '') {
                           if (challenge.type === 'rounding' && Number.isFinite(challenge.roundingValue) && challenge.roundingBase > 0) {
@@ -4435,20 +5603,21 @@ window.StemLab = window.StemLab || {
                             nlRich && h('circle', { cx: x, cy: 45, r: 10.5, fill: P.arrow, fillOpacity: 0.2 }),
                             h('circle', { cx: x, cy: 45, r: 6.5, fill: P.arrow, stroke: P.bg, strokeWidth: 1.6, filter: nlRich ? 'url(#nl-sh-rd)' : undefined }), h('text', { x: x, y: 22, textAnchor: 'middle', fill: P.arrow, fontSize: 16, fontWeight: 'bold' }, challenge.roundingValue));
                         })()),
-                      feedback && !feedback.correct && !challenge.revealed && h('div', { className: 'flex flex-wrap gap-2 items-center' },
+                      !closed && tries > 0 && h('div', { className: 'flex flex-wrap gap-2 items-center' },
+                    challenge.missed && h('p', { className: 'text-xs font-semibold' }, t('stem.numberline.review_added', 'Added to your review list. Keep trying or choose another question.')),
                         tries >= 2 && allowReveal && h('button', { type: 'button', style: { minHeight: 44 }, className: btnReveal,
                           onClick: function() {
                             var revealPatch = { solutionShown: true, challengeSupportUsed: true, challenge: Object.assign({}, challenge, { revealed: true }) };
-                            revealPatch.ppMissed = ppMissed.concat([{ type: challenge.type, band: band, prompt: challenge.question, answer: String(answer), correct: String(challenge.answer), mis: '', source: 'quick', ts: Date.now() }]).slice(-60);
+                            if (!challenge.missed) revealPatch.ppMissed = quickMiss(challenge, answer);
                             upd(revealPatch);
                           } }, t('stem.numberline.show_solution', 'Show a worked solution')),
-                        tries < 2 && h('p', { className: 'text-xs italic' }, t('stem.numberline.second_try_first', 'Have another go first. After a second try you can see a worked solution.'))
+                        tries < 2 && allowReveal && h('p', { className: 'text-xs italic' }, t('stem.numberline.second_try_first', 'Have another go first. After a second try you can see a worked solution.'))
                       ),
                       challenge.revealed && h('div', { role: 'status', className: 'rounded-lg p-3 bg-blue-50 text-blue-900' },
                         h('p', { className: 'text-sm font-bold' }, NLE.fill(t('stem.numberline.solution_value_n', 'One correct answer is {a}.'), { a: challenge.answer })),
                         challenge.hint && h('p', { className: 'text-sm' }, challenge.hint),
                         h('p', { className: 'text-xs italic' }, t('stem.numberline.revealed_no_score', 'Because the answer was shown, this question does not score. Try a new one.'))),
-                      (feedback || challenge.revealed) && h('button', { type: 'button', 'aria-label': t('stem.numberline.next_challenge', 'Next Challenge'),
+                      ((feedback && !feedback.invalid) || challenge.revealed || tries >= 2) && h('button', { type: 'button', 'aria-label': t('stem.numberline.next_challenge', 'Next Challenge'),
                         onClick: genChallenge, style: { minHeight: 36 },
                         className: 'text-sm text-blue-800 font-bold hover:underline'
                       }, t('stem.numberline.next_challenge_2', '➡️ Next Challenge'))
@@ -4534,7 +5703,7 @@ window.StemLab = window.StemLab || {
               }),
               h('div', null,
                 h('h5', { className: 'text-xs font-black mb-1' }, NLE.fill(t('stem.numberline.teacher_missed_title', 'Missed items: {n}'), { n: ppMissed.length })),
-                ppMissed.length === 0 ? h('p', { className: 'text-xs' }, t('stem.numberline.teacher_missed_none', 'No missed items yet. An item counts as missed after two wrong tries or a reveal.'))
+                ppMissed.length === 0 ? h('p', { className: 'text-xs' }, t('stem.numberline.teacher_missed_none', 'No missed items yet. Problems appear here after two wrong tries, or one wrong try on a comparison with just a few choices.'))
                   : h('div', { className: 'space-y-2' },
                     h('table', { className: 'w-full text-xs border-collapse' },
                       h('caption', { className: 'text-left font-bold' }, t('stem.numberline.teacher_by_mis', 'Missed items by misconception')),
@@ -4549,14 +5718,15 @@ window.StemLab = window.StemLab || {
                         h('th', { scope: 'col', className: 'border px-1 text-left' }, t('stem.numberline.col_mis', 'Pattern')))),
                       h('tbody', null, ppMissed.slice(-12).reverse().map(function(m, i) {
                         return h('tr', { key: i },
-                          h('td', { className: 'border px-1' }, m.prompt || typeName(m.type)),
+                          h('td', { className: 'border px-1' }, m.prompt || typeName(m.type),
+                            m.reviewed && h('p', { className: 'text-xs font-bold text-green-800' }, t('stem.numberline.review_teacher_checked', 'Later solved a different problem on the first check without a hint or example.'))),
                           h('td', { className: 'border px-1 font-mono' }, m.answer || '—'),
                           h('td', { className: 'border px-1 font-mono' }, m.correct || '—'),
                           h('td', { className: 'border px-1' }, m.mis ? misTitle(m.mis) : '—'));
                       }))),
                     clearArm
                       ? h('div', { className: 'flex flex-wrap gap-2 items-center' },
-                          h('span', { className: 'text-xs font-bold' }, t('stem.numberline.teacher_clear_confirm', 'Clear the missed-items log for this student?')),
+                          h('span', { className: 'text-xs font-bold' }, t('stem.numberline.teacher_clear_confirm', 'Clear this student’s missed items and review list?')),
                           h('button', { type: 'button', style: { minHeight: 36 }, className: 'px-2 py-1 rounded-lg text-xs font-bold bg-rose-700 text-white', onClick: function() { upd({ ppMissed: [] }); setClearArm(false); announceToSR(t('stem.numberline.teacher_cleared', 'Missed-items log cleared.')); } }, t('stem.numberline.teacher_clear_yes', 'Yes, clear it')),
                           h('button', { type: 'button', style: { minHeight: 36 }, className: 'px-2 py-1 rounded-lg text-xs font-bold border border-violet-700 bg-white', onClick: function() { setClearArm(false); } }, t('stem.numberline.teacher_clear_no', 'Keep it')))
                       : h('button', { type: 'button', style: { minHeight: 36 }, className: 'px-2 py-1 rounded-lg text-xs font-bold border border-rose-700 text-rose-900 bg-white', onClick: function() { setClearArm(true); } }, t('stem.numberline.teacher_clear', 'Clear the log')))),
@@ -4604,13 +5774,14 @@ window.StemLab = window.StemLab || {
               var prompt = NLE.fill(t('stem.numberline.skp_q', 'You are on {v}. Predict where hop {n} lands.'), { v: here, n: nextIdx });
               var check = function() {
                 var v = NLB.parseNum(sp.text);
-                if (v == null) { var need = t('stem.numberline.pp_need_text', 'Type an answer first.'); setSp({ fb: { kind: 'invalid', msg: need } }); announceToSR(need); return; }
+                if (v == null) { var need = entryHelp(sp.text, 'number'); setSp({ fb: { kind: 'invalid', msg: need } }); announceToSR(need); return; }
                 var nt = sp.tries + 1;
                 if (NLE.near(v, nextVal, 1e-9)) {
                   var indep = nt === 1 && !sp.hints, doneMap = (_n.skipPredDone && typeof _n.skipPredDone === 'object' && !Array.isArray(_n.skipPredDone)) ? _n.skipPredDone : {};
                   // No farming: hops of 1 never pay, and at most 20 hops pay per session.
                   var earns = indep && _isSafeKey(key) && !_hasOwn(doneMap, key) && !_hasOwn(skipSeen, key) && !xpCreditedRef.current.map['skip:' + key] && skipBy >= 2 && Object.keys(doneMap).length < 20;
                   var patch = { skipShown: nextIdx, skipPred: null, skipPredLast: { kind: 'correct', base: skipBase, n: nextIdx, v: nextVal, xp: earns ? 1 : 0, independent: indep } };
+                  if (indep && !_hasOwn(skipSeen, key) && !_hasOwn(doneMap, key)) reviewSuccess(patch, 'skip', { key: key });
                   if (earns) { var dm = Object.assign({}, doneMap); dm[key] = true; patch.skipPredDone = dm; var sv = Object.assign({}, nlbSolved); sv.skip = (_hasOwn(sv, 'skip') ? (Number(sv.skip) || 0) : 0) + 1; patch.nlbSolved = sv; }
                   upd(patch); sfxCorrect();
                   if (earns && claimXpOnce('skip:' + key)) awardXP('numberline', 1, 'Skip count prediction');
@@ -4619,7 +5790,7 @@ window.StemLab = window.StemLab || {
                 }
                 var mis = NLE.near(v, here) ? 'skip_stayed' : NLE.near(v, here - skipStep) ? 'skip_direction' : NLE.near(v, here + 2 * skipStep) ? 'skip_two_hops' : skipBy !== 1 && (NLE.near(v, here + 1) || NLE.near(v, here - 1)) ? 'skip_by_one' : null;
                 var spatch = { skipPred: Object.assign({}, sp, { tries: nt, fb: { kind: 'wrong', mis: mis } }) };
-                if (nt === 2) spatch.ppMissed = ppMissed.concat([nlbMiss('skip', prompt, String(sp.text || ''), String(nextVal), mis)]).slice(-60);
+                if (nt === 2) spatch.ppMissed = ppMissed.concat([Object.assign(nlbMiss('skip', prompt, String(sp.text || ''), String(nextVal), mis), { problemKey: key })]).slice(-60);
                 upd(spatch); sfxWrong();
                 var mi = skipMis(mis);
                 announceToSR(mi ? mi.title + '. ' + mi.body : t('stem.numberline.pp_not_yet', 'Not yet. Try again.'));
@@ -4629,9 +5800,9 @@ window.StemLab = window.StemLab || {
               return h('div', { className: 'rounded-lg p-3 space-y-2', style: { border: '1px solid ' + edge }, 'data-skip-predict': nextIdx },
                 h('label', { htmlFor: 'nl-skip-pred', className: 'block text-sm font-bold' }, prompt),
                 h('div', { className: 'flex flex-wrap gap-2 items-center' },
-                  h('input', { id: 'nl-skip-pred', 'data-nl-start': 'true', type: 'text', inputMode: 'numeric', autoComplete: 'off', value: sp.text || '',
-                    onChange: function(e) { setSp({ text: e.target.value, fb: sp.fb && sp.fb.kind === 'invalid' ? null : sp.fb }); },
-                    onKeyDown: function(e) { if (e.key === 'Enter') { e.preventDefault(); check(); } },
+                  h('input', { id: 'nl-skip-pred', 'data-nl-start': 'true', type: 'text', inputMode: skipFrom < 0 || skipStep < 0 ? 'text' : 'numeric', dir: 'ltr', autoComplete: 'off', value: sp.text || '',
+                    onChange: function(e) { setSp({ text: e.target.value, fb: null }); },
+                    onKeyDown: function(e) { if (submitKey(e)) { e.preventDefault(); check(); } },
                     style: { minHeight: 44, width: 120, border: '1px solid ' + soft, borderRadius: 8, textAlign: 'center', background: panel, color: ink } }),
                   h('button', { type: 'button', style: B44, className: btnMain, onClick: check }, t('stem.numberline.skp_check', 'Check my prediction')),
                   sp.hints < spHints.length && h('button', { type: 'button', style: B44, className: btnHint, onClick: function() { setSp({ hints: sp.hints + 1 }); announceToSR(spHints[sp.hints]); } }, NLE.fill(t('stem.numberline.pp_hint_btn', 'Hint {n} of {total}'), { n: sp.hints + 1, total: spHints.length })),
@@ -4678,8 +5849,8 @@ window.StemLab = window.StemLab || {
                   {key:'skipCount',label:t('stem.numberline.number_of_hops','Number of hops'),value:skipCount,min:1,max:skipHopMax}
                 ].map(function(field) {
                   return h('label', {key:field.key,className:'block rounded-lg p-3 text-sm font-bold',style:{border:'1px solid '+edge}},field.label,
-                    h('input', {type:'text',inputMode:'numeric',value:skipDrafts[field.key],'aria-label':field.label,'aria-describedby':'skip-bound-'+field.key,
-                      onChange:function(e){var raw=e.target.value;setSkipDrafts(function(previous){var next=Object.assign({},previous);next[field.key]=raw;return next;});if(!/^[+-]?\d+$/.test(raw.trim()))return;var patch={};patch[field.key]=skipBound(raw,field.min,field.max,field.min===1?1:0);resetSteps(patch);},
+                    h('input', {type:'text',inputMode:field.min<0?'text':'numeric',dir:'ltr',value:skipDrafts[field.key],'aria-label':field.label,'aria-describedby':'skip-bound-'+field.key,
+                      onChange:function(e){var raw=e.target.value;setSkipDrafts(function(previous){var next=Object.assign({},previous);next[field.key]=raw;return next;});var numeric=NLE.numberText(raw);if(!/^[+-]?\d+$/.test(numeric))return;var patch={};patch[field.key]=skipBound(numeric,field.min,field.max,field.min===1?1:0);resetSteps(patch);},
                       onBlur:function(){setSkipDrafts(function(previous){var next=Object.assign({},previous);next[field.key]=String(field.value);return next;});},
                       style:{display:'block',width:'100%',minHeight:44,marginTop:6,border:'1px solid '+soft,borderRadius:8,textAlign:'center',background:panel,color:ink}}),
                     h('span',{id:'skip-bound-'+field.key,className:'block text-xs',style:{marginTop:6,color:soft}},NLE.fill(t('stem.numberline.bound_range','{min} to {max}'),{min:field.min,max:field.max})));
@@ -4746,39 +5917,32 @@ window.StemLab = window.StemLab || {
 
             var gcdFn = function(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var tmp = b; b = a % b; a = tmp; } return a || 1; };
 
-            // Current value as fraction at fdDen
-            var nearestNum = Math.round(fdValue * fdDen);
-            var isExactFrac = Math.abs(fdValue * fdDen - nearestNum) < 0.005;
-            // gcd(0, n) = n, which would collapse "0/4" to "0/1". Keep the
-            // student's denominator visible when the numerator is zero.
-            var g, simpNum, simpDen;
-            if (nearestNum === 0) {
-              g = 1; simpNum = 0; simpDen = fdDen;
-            } else {
-              g = gcdFn(nearestNum, fdDen);
-              simpNum = nearestNum / g;
-              simpDen = fdDen / g;
-            }
-            var decimal = Math.round(fdValue * 10000) / 10000;
-            var percent = Math.round(fdValue * 10000) / 100;
-
-            // Terminates iff the simplified denominator has only 2s and 5s.
-            var isRepeatingDecimal = (function() {
-              if (!isExactFrac || simpNum === 0) return false;
-              var d = simpDen;
-              while (d % 2 === 0) d /= 2;
-              while (d % 5 === 0) d /= 5;
-              return d !== 1;
-            })();
-
-            var moneyStr = '$' + (fdValue < 0 ? '-' : '') + Math.abs(fdValue).toFixed(2);
+            var point = NLE.fractionPoint(fdValue, fdDen);
+            var isExactFrac = point.known, simpNum = point.n, simpDen = point.d;
+            var isRepeatingDecimal = point.repeating;
+            var money = Math.abs(fdValue).toFixed(2);
+            var moneyStr = (Number(money) === Math.abs(fdValue) ? '' : '≈ ') + (fdValue < 0 ? '-' : '') + '$' + money;
+            var decimal = point.rounded;
+            var shortNumber = function(v, digits) {
+              var display = Number(v.toFixed(digits));
+              return (v === display ? '' : '≈') + display;
+            };
+            var pointSpeech = function(pt) {
+              if (pt.repeating) return NLE.fill(t('stem.numberline.fd_about', '{n} over {d} is about {dec}. The decimal repeats.'), { n: pt.n, d: pt.d, dec: pt.rounded });
+              if (pt.approximate) return NLE.fill(t('stem.numberline.fd_about_value', 'The value is approximately {dec}.'), { dec: pt.rounded });
+              return NLE.fill(t('stem.numberline.fd_valuetext_exact', '{dec}, which is {n} over {d}'), { dec: pt.decimal, n: pt.n, d: pt.d });
+            };
+            var cmpDraft = typeof _n.fdCompareDraft === 'string' ? _n.fdCompareDraft : String(fdCompareValue);
+            var cmpParsed = NLE.parseAnswer(cmpDraft);
+            var cmpValid = cmpParsed && cmpParsed.value >= fdMin && cmpParsed.value <= fdMax;
+            var cmpPoint = cmpValid ? NLE.fractionPoint(cmpParsed.value, fdDen) : null;
 
             // Place-value expansion: 0.625 = 6/10 + 2/100 + 5/1000
             var expansion = (function() {
               // Expand the same 4-place value `decimal` shows, in integer units.
               // A minus sign negates the WHOLE sum: -0.25 printed "-2/10 + 5/100" (= -0.15).
               var parts = [];
-              var units = Math.round(Math.abs(fdValue) * 10000);
+              var units = Math.round(Math.abs(decimal) * 10000);
               var intPart = Math.floor(units / 10000), rest = units % 10000;
               if (intPart !== 0) parts.push(String(intPart));
               var divisors = [10, 100, 1000, 10000];
@@ -4787,7 +5951,7 @@ window.StemLab = window.StemLab || {
                 if (digit !== 0) parts.push(digit + '/' + divisors[p]);
               }
               if (!parts.length) return '0';
-              if (fdValue >= 0) return parts.join(' + ');
+              if (decimal >= 0) return parts.join(' + ');
               return parts.length > 1 ? '-(' + parts.join(' + ') + ')' : '-' + parts[0];
             })();
 
@@ -4796,13 +5960,10 @@ window.StemLab = window.StemLab || {
               if (!isExactFrac || Math.abs(fdValue) < 1) return null;
               var sign = fdValue < 0 ? '-' : '';
               var abs = Math.abs(fdValue);
-              var wholePart = Math.floor(abs + 1e-9);
-              var remainingFrac = abs - wholePart;
-              if (remainingFrac < 0.005) return { whole: wholePart, num: 0, den: 1, sign: sign };
-              var rNum = Math.round(remainingFrac * fdDen);
-              if (rNum >= fdDen) return { whole: wholePart + 1, num: 0, den: 1, sign: sign };
-              var rG = gcdFn(rNum, fdDen);
-              return { whole: wholePart, num: rNum / rG, den: fdDen / rG, sign: sign };
+              var wholePart = Math.floor(abs);
+              var rNum = Math.abs(simpNum) % simpDen;
+              if (!rNum) return { whole: wholePart, num: 0, den: 1, sign: sign };
+              return { whole: wholePart, num: rNum, den: simpDen, sign: sign };
             })();
 
             // Equivalent fractions: the same point, many names (1/2 = 2/4 = 3/6 ...).
@@ -4822,7 +5983,7 @@ window.StemLab = window.StemLab || {
             var fracInWords = (function() {
               if (!isExactFrac) return '';
               if (simpNum === 0) return t('stem.numberline.fd_words_zero', 'zero');
-              if (simpDen === 2 && Math.abs(simpNum) === 1) return t('stem.numberline.fd_words_half', 'one half');
+              if (simpDen === 2 && simpNum === 1) return t('stem.numberline.fd_words_half', 'one half');
               // One whole phrase per denominator and number (never "{n} {unit}").
               var many = Math.abs(simpNum) !== 1;
               var words = {
@@ -4886,7 +6047,7 @@ window.StemLab = window.StemLab || {
                     var nl = (prev && prev._numberline) || {};
                     var curVal = typeof nl.fdValue === 'number' ? nl.fdValue : 0.5;
                     var den = Number.isInteger(nl.fdDen) && nl.fdDen >= 1 && nl.fdDen <= FD_MAX_DEN ? nl.fdDen : fdDen;
-                    var snapped = fdStudentSet(NLE.clean(Math.round(curVal * den) / den));
+                    var snapped = fdStudentSet(Math.round(curVal * den) / den);
                     return Object.assign({}, prev, { _numberline: Object.assign({}, nl, { fdValue: snapped }) });
                   });
                 }
@@ -4902,13 +6063,17 @@ window.StemLab = window.StemLab || {
               if (!d) return;
               var delta = n / d;
               var prev = fdValue;
-              var next = NLE.clean(op === '+' ? prev + delta : prev - delta);
+              var signedDelta = op === '+' ? n : -n;
+              var scaled = point.n * d + signedDelta * point.d;
+              var exactStep = point.known && Number.isSafeInteger(scaled) && Number.isSafeInteger(point.d * d);
+              var next = exactStep ? scaled / (point.d * d) : (op === '+' ? prev + delta : prev - delta);
               var newMin = fdMin, newMax = fdMax;
               if (next > newMax) newMax = Math.ceil(next + 0.5);
               if (next < newMin) newMin = Math.floor(next - 0.5);
-              var prevR = Math.round(prev * 1000) / 1000;
-              var nextR = Math.round(next * 1000) / 1000;
-              var eqText = prevR + ' ' + (op === '+' ? '+' : '−') + ' ' + n + '/' + d + ' = ' + nextR;
+              var after = NLE.fractionPoint(next, fdDen);
+              var prevR = point.known ? (point.repeating ? point.fraction : point.decimal) : String(prev);
+              var nextR = after.repeating ? after.fraction : (after.known ? after.decimal : after.rounded);
+              var eqText = prevR + ' ' + (op === '+' ? '+' : '−') + ' ' + n + '/' + d + (exactStep && after.known ? ' = ' : ' ≈ ') + nextR;
               var newTrail = (fdTrail || []).concat([prev]);
               if (newTrail.length > 5) newTrail = newTrail.slice(-5);
               sfxClick();
@@ -4938,16 +6103,12 @@ window.StemLab = window.StemLab || {
 
             // Keyboard: every step lands ON the 1/fdDen grid (integer numerators, so
             // six sixths is exactly 1, and a free 0.37 steps to 2/4, not 0.62).
-            var describeFd = function(v) {
-              var k = Math.round(v * fdDen), exact = Math.abs(v * fdDen - k) < 0.005;
-              var dv = Math.round(v * 10000) / 10000;
-              return exact ? NLE.fill(t('stem.numberline.fd_announce_exact', '{dec}, which is {n}/{d}'), { dec: dv, n: k, d: fdDen }) : String(dv);
-            };
+            var describeFd = function(v) { return pointSpeech(NLE.fractionPoint(v, fdDen)); };
             var stepBy = function(steps) {
               var k = fdValue * fdDen;
-              var onGrid = Math.abs(k - Math.round(k)) < 1e-6;
+              var onGrid = Math.round(k) / fdDen === fdValue;
               var base = onGrid ? Math.round(k) : (steps > 0 ? Math.floor(k) : Math.ceil(k));
-              var next = NLE.clean((base + steps) / fdDen);
+              var next = (base + steps) / fdDen;
               if (next < fdMin) next = fdMin;
               if (next > fdMax) next = fdMax;
               upd({ fdValue: fdStudentSet(next) });
@@ -4972,18 +6133,166 @@ window.StemLab = window.StemLab || {
             var tickCount = tk1 - tk0 + 1;
             var fracTicksDrawn = tickCount <= 400;
             var labelAll = tickCount <= FD_LABEL_MAX_TICKS + 1;
-            // Phone: 17-18 px labels need 50 of the drawing's 300 usable units per label.
+            // Space labels by the true gap, even when an endpoint falls
+            // between ticks. Keep fractions lined up with their decimal.
             var labelK = 1;
             if (narrow && labelAll && tickCount > 1) {
-              var fdGap = 300 / (tickCount - 1);
+              var fdGap = 300 / (fdLen * fdDen);
               for (labelK = 1; labelK < fdDen; labelK++) { if (fdDen % labelK === 0 && fdGap * labelK >= 50) break; }
             }
 
-            var valueText = isExactFrac
-              ? (isRepeatingDecimal
-                ? NLE.fill(t('stem.numberline.fd_valuetext_repeat', '{dec}, which is {n} over {d}, a repeating decimal'), { dec: decimal, n: simpNum, d: simpDen })
-                : NLE.fill(t('stem.numberline.fd_valuetext_exact', '{dec}, which is {n} over {d}'), { dec: decimal, n: simpNum, d: simpDen }))
-              : NLE.fill(t('stem.numberline.fd_valuetext_near', '{dec}, near {n} over {d}'), { dec: decimal, n: nearestNum, d: fdDen });
+            var valueText = pointSpeech(point);
+
+            // Nearby text fields are independent drafts. After a successful
+            // plot, clear only a previously submitted value in the other field.
+            var plotTyped = function(node, asFraction) {
+              var container = node.closest('[data-nl-plot-inputs]');
+              if (!container) return;
+              var num = container.querySelector('#fdNum'), den = container.querySelector('#fdDenInput'), dec = container.querySelector('#fdDec');
+              var nv = NLE.decimalValue(num.value), dv = NLE.decimalValue(den.value);
+              var v = asFraction ? nv / dv : NLE.decimalValue(dec.value);
+              var error = '';
+              if (asFraction && (!Number.isInteger(nv) || !Number.isInteger(dv) || dv < 1 || dv > FD_MAX_DEN)) {
+                error = NLE.fill(t('stem.numberline.fd_plot_invalid', 'Use a whole-number numerator and a whole-number denominator from 1 to {max}.'), { max: FD_MAX_DEN });
+              } else if (v == null) {
+                error = dec.value.trim() ? t('stem.numberline.entry_number', 'Use digits without thousands separators. For a decimal, try a decimal point.') : t('stem.numberline.fd_enter_decimal', 'Enter a decimal.');
+              } else if (Math.abs(v) > FD_MAX_ABS) {
+                error = t('stem.numberline.fd_too_big', 'That number is too big for this line. Try one under a trillion.');
+              }
+              if (error) {
+                setPlotIssue({ fraction: asFraction, msg: error });
+                announceToSR(error);
+                return;
+              }
+              setPlotIssue(null);
+              var last = plottedFields.current;
+              if (asFraction) {
+                if (last.dec === dec.value) dec.value = '';
+                plottedFields.current = { n: num.value, d: den.value };
+              } else {
+                if (last.n === num.value && last.d === den.value) { num.value = ''; den.value = ''; }
+                plottedFields.current = { dec: dec.value };
+              }
+              var patch = { fdValue: fdStudentSet(v, true), fdLastLandmark: null };
+              if (asFraction) patch.fdDen = dv;
+              if (v > fdMax) patch.fdMax = Math.ceil(v);
+              if (v < fdMin) patch.fdMin = Math.floor(v);
+              sfxClick();
+              upd(patch);
+              announceToSR(asFraction ? pointSpeech(NLE.fractionPoint(v, dv)) : NLE.fill(t('stem.numberline.fd_plotted_dec', '{v} is on the line.'), { v: v }));
+            };
+            var plotField = function(id, name, placeholder, mode) {
+              var asFraction = id !== 'fdDec', invalid = plotIssue && plotIssue.fraction === asFraction;
+              return h('input', {
+                type: 'text', inputMode: mode, dir: 'ltr', autoComplete: 'off', placeholder: placeholder, id: id,
+                'aria-label': name, 'aria-invalid': invalid ? 'true' : undefined, 'aria-describedby': invalid ? 'nl-plot-issue' : undefined,
+                onInput: function() {
+                  if (plotIssue) setPlotIssue(null);
+                  if (asFraction) { delete plottedFields.current.n; delete plottedFields.current.d; }
+                  else delete plottedFields.current.dec;
+                },
+                onKeyDown: function(e) {
+                  if (!submitKey(e)) return;
+                  e.preventDefault();
+                  if (id === 'fdNum') {
+                    var denominator = e.currentTarget.closest('[data-nl-plot-inputs]').querySelector('#fdDenInput');
+                    if (!denominator.value.trim()) { denominator.focus(); return; }
+                  }
+                  plotTyped(e.currentTarget, asFraction);
+                },
+                className: 'px-2 py-2 border border-slate-500 rounded-lg text-center text-base font-mono',
+                style: { minHeight: 44, minWidth: 0, width: asFraction ? '4rem' : '7rem', flex: asFraction ? '0 1 4rem' : '1 1 7rem' }
+              });
+            };
+
+            var renderFdComparison = function() {
+              if (!cmpPoint) return null;
+              // The displayed values, the comparison and the credit key use the
+              // same numbers. 1/3 is greater than 0.333, even on a narrow line.
+              var aR = (point.onTick && point.d > 1) || point.repeating ? point.fraction : String(fdValue);
+              var bR = cmpParsed.kind === 'number' ? String(cmpPoint.value)
+                : cmpPoint.known ? cmpPoint.fraction : NLE.numberText(cmpDraft);
+              var key = fdValue + '|' + cmpPoint.value;
+              var sameParts = NLE.sameUnitComparison(point, cmpPoint);
+              var trueRel = fdValue === cmpPoint.value ? '=' : fdValue < cmpPoint.value ? '<' : '>';
+              var pred = _n.fdCmpPred && _n.fdCmpPred.key === key && _n.fdCmpPred.version === 2 ? _n.fdCmpPred : null;
+              var done = pred && (pred.ok || pred.revealed);
+              var failed = Array.isArray(_n.fdCompareMisses) ? _n.fdCompareMisses.filter(function(x) { return x && typeof x.key === 'string'; }).slice(-60) : [];
+              var prior = failed.find(function(x) { return x.key === key; });
+              var submitted = false;
+              var check = function(choice, reveal) {
+                if (done || submitted || (reveal && (!allowReveal || !pred || pred.tries < 2))) return;
+                if (!reveal && pred && pred.choice === choice) return;
+                submitted = true;
+                var ok = !reveal && choice === trueRel;
+                var first = prior ? prior.first : pred ? pred.first : choice;
+                var tries = (pred ? pred.tries : 0) + (reveal ? 0 : 1);
+                var xpKeys = (_n.fdCompareXpKeys && typeof _n.fdCompareXpKeys === 'object' && !Array.isArray(_n.fdCompareXpKeys)) ? _n.fdCompareXpKeys : {};
+                var earns = ok && !prior && !pred && !_hasOwn(xpKeys, key) && Object.keys(xpKeys).length < 10 && claimXpOnce('fdCmp:' + key);
+                var diag = null;
+                if (!ok && !reveal) {
+                  if (point.known && cmpPoint.known && point.n === cmpPoint.n && point.n > 0 && point.d !== cmpPoint.d) {
+                    var bigger = trueRel === '>' ? point : cmpPoint, smaller = trueRel === '>' ? cmpPoint : point;
+                    diag = NLE.diagnoseNumberlineError('fraction', bigger, smaller, t);
+                  } else if (fdValue < 0 && cmpPoint.value < 0 && trueRel !== '=') {
+                    diag = NLE.diagnoseNumberlineError('negativeOrder', Math.max(fdValue, cmpPoint.value), Math.min(fdValue, cmpPoint.value), t);
+                  } else if (!point.repeating && !cmpPoint.repeating && !point.approximate && !cmpPoint.approximate) {
+                    diag = NLE.diagnoseNumberlineError('decCompare', { sa: String(fdValue), sb: String(cmpPoint.value) }, choice, t);
+                  }
+                }
+                var next = { version: 2, key: key, first: first, choice: choice, tries: tries, ok: ok, revealed: !!reveal,
+                  code: diag ? diag.code : '', title: diag ? diag.title : '', whyNot: diag ? diag.whyNot : '', xp: earns ? 2 : 0 };
+                var patch = { fdCmpPred: next };
+                if (!ok && !reveal && !prior) patch.fdCompareMisses = failed.concat([{ key: key, first: choice }]).slice(-60);
+                if (earns) {
+                  patch.fdCompareXpKeys = Object.assign({}, xpKeys);
+                  patch.fdCompareXpKeys[key] = true;
+                }
+                upd(patch);
+                if (earns && typeof awardXP === 'function') awardXP('numberlineComparePredict', 2, 'Fraction/decimal compare');
+                if (ok) sfxCorrect(); else if (!reveal) sfxWrong();
+              };
+              var labels = { a: aR, b: bR };
+              var opts = [
+                ['<', NLE.fill(t('stem.numberline.fd_cmp_lt_btn', '{a} < {b}'), labels), NLE.fill(t('stem.numberline.dz_rel_lt', '{a} is less than {b}'), labels)],
+                ['=', NLE.fill(t('stem.numberline.fd_cmp_eq_btn', '{a} = {b}'), labels), NLE.fill(t('stem.numberline.dz_rel_eq', '{a} is equal to {b}'), labels)],
+                ['>', NLE.fill(t('stem.numberline.fd_cmp_gt_btn', '{a} > {b}'), labels), NLE.fill(t('stem.numberline.dz_rel_gt', '{a} is greater than {b}'), labels)]
+              ];
+              return h('div', { className: 'mt-2 pt-2 border-t border-purple-200 space-y-2', 'data-nl-fd-compare-check': true },
+                h('p', { className: 'text-sm font-bold text-purple-950' }, t('stem.numberline.fd_cmp_prompt', 'Choose a sign to compare the marker with the second value.')),
+                h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': t('stem.numberline.fd_cmp_check_group', 'Compare red marker and second value') },
+                  opts.map(function(opt) {
+                    var selected = !!pred && pred.choice === opt[0];
+                    return h('button', { key: opt[0], type: 'button', 'data-nl-fd-symbol': opt[0], 'aria-pressed': selected, 'aria-label': opt[2],
+                      'aria-disabled': !!done || selected, style: { minHeight: 44, maxWidth: '100%', overflowWrap: 'anywhere' },
+                      onClick: function() { check(opt[0], false); },
+                      className: 'px-3 py-2 rounded-lg text-sm font-mono font-bold border ' +
+                        (selected ? 'bg-purple-700 text-white border-purple-700' : 'bg-white text-purple-900 border-purple-500 hover:bg-purple-100')
+                    }, h('bdi', { dir: 'ltr' }, opt[1]));
+                  })
+                ),
+                pred && h('div', { role: 'status', 'aria-live': 'polite', 'data-nl-whynot': pred.code || '',
+                  className: 'rounded-lg p-3 text-sm border ' + (pred.ok ? 'bg-emerald-50 border-emerald-500 text-emerald-950' : 'bg-amber-50 border-amber-500 text-amber-950') },
+                  done ? h('div', { className: 'space-y-1' },
+                    h('p', { className: 'font-bold' }, pred.revealed
+                      ? t('stem.numberline.fd_cmp_shown', 'Worked comparison · no points')
+                      : pred.first !== trueRel ? t('stem.numberline.fd_cmp_fixed', 'You corrected the comparison.')
+                      : NLE.fill(t('stem.numberline.fd_cmp_right', 'Spot on: {a} {rel} {b}.'), { a: aR, rel: trueRel, b: bR }), pred.xp ? ' +' + pred.xp + ' XP' : ''),
+                    h('p', { 'data-nl-fd-result': true }, opts.find(function(o) { return o[0] === trueRel; })[2]),
+                    sameParts && sameParts.unit > 1 && h('div', { 'data-nl-fd-parts': true },
+                      h('p', { className: 'text-xs font-semibold' }, t('stem.numberline.fd_cmp_explain', 'Both values in equal-sized parts')),
+                      h('p', { dir: 'ltr', className: 'font-mono font-bold', style: { overflowWrap: 'anywhere' } },
+                        sameParts.left + '/' + sameParts.unit + ' ' + trueRel + ' ' + sameParts.right + '/' + sameParts.unit))
+                  ) : h('div', null,
+                    pred.title && h('p', { className: 'font-bold' }, t('stem.numberline.whynot_prefix', 'Why not?'), ' ', pred.title),
+                    h('p', null, pred.whyNot || t('stem.numberline.fd_cmp_retry', 'Try again. Compare parts of the same size.'))
+                  )
+                ),
+                !done && pred && pred.tries >= 2 && allowReveal &&
+                  h('button', { type: 'button', className: btnReveal, style: { minHeight: 44 }, onClick: function() { check(null, true); } },
+                    t('stem.numberline.fd_cmp_reveal', 'Show the comparison'))
+              );
+            };
 
             var renderFdLine = function() {
               var W = narrow ? 400 : 700, H = 170, PAD = 50;
@@ -4992,14 +6301,24 @@ window.StemLab = window.StemLab || {
               var fracFontSize = narrow ? 18 : tickCount > 17 ? 10 : 12;
               var X = function(v) { return PAD + ((v - fdMin) / fdLen) * (W - 2 * PAD); };
               var ticks = [];
+              // On a small screen ≈0.167 needs more room than 2/12. Offset
+              // alternate decimal labels without shrinking or rounding them.
+              var stagger = narrow && labelAll && labelK < fdDen && fdGap * labelK < 76;
+              var wholeLimit = narrow ? (Math.max(Math.abs(fdMin), Math.abs(fdMax)) >= 1000 ? 3 : 6) : 12;
+              var wholeStep = 1;
+              if (fdLen > wholeLimit) {
+                var magnitude = Math.pow(10, Math.floor(Math.log(fdLen / wholeLimit) / Math.LN10));
+                wholeStep = [1, 2, 5, 10].map(function(m) { return m * magnitude; }).find(function(s) { return fdLen / s <= wholeLimit; }) || 10 * magnitude;
+              }
               var pushTick = function(k, v, whole) {
                 var x = X(v);
-                var showLabel = whole || (labelAll && k % labelK === 0);
+                var showLabel = whole ? v % wholeStep === 0 : labelAll && k % labelK === 0;
                 var fracLabel = whole ? String(Math.round(v)) : (k + '/' + fdDen);
-                var decLabel = '' + (Math.round(v * 1000) / 1000);
+                var decLabel = shortNumber(v, 3);
                 var fracTextProps = { x: x, y: rotate ? 56 : 60, textAnchor: rotate ? 'end' : 'middle', fill: PF.frac, fontSize: fracFontSize, fontWeight: 'bold', fontFamily: 'monospace', stroke: PF.bg, strokeWidth: 3, paintOrder: 'stroke' };
                 if (rotate) fracTextProps.transform = 'rotate(' + rotateAngle + ' ' + x + ' 56)';
-                var decTextProps = { x: x, y: rotate ? 122 : 118, textAnchor: rotate ? 'start' : 'middle', fill: PF.dec, fontSize: narrow ? 17 : 10, fontFamily: 'monospace' };
+                var decY = rotate ? 122 : stagger && (k / labelK) % 2 !== 0 ? 139 : 118;
+                var decTextProps = { x: x, y: decY, textAnchor: rotate ? 'start' : 'middle', fill: PF.dec, fontSize: narrow ? 17 : 10, fontFamily: 'monospace' };
                 if (rotate) decTextProps.transform = 'rotate(' + rotateAngle + ' ' + x + ' 122)';
                 ticks.push(h('g', { key: 'fdt-' + k },
                   h('line', { x1: x, y1: whole ? 66 : 72, x2: x, y2: whole ? 104 : 98, stroke: PF.line, strokeWidth: whole ? 2.5 : 1.5 }),
@@ -5011,12 +6330,7 @@ window.StemLab = window.StemLab || {
                 for (var k = tk0; k <= tk1; k++) pushTick(k, k / fdDen, k % fdDen === 0);
               } else {
                 // One tick per whole number froze the tab on a typed 100000. Label a readable number of round ones.
-                var fdWholeSpan = Math.floor(fdMax) - Math.ceil(fdMin), fdWholeMax = narrow ? 6 : 12, fdWholeStep = 1;
-                if (fdWholeSpan > fdWholeMax) {
-                  var fdMag = Math.pow(10, Math.floor(Math.log(fdWholeSpan / fdWholeMax) / Math.LN10));
-                  fdWholeStep = [1, 2, 5, 10].map(function(m) { return m * fdMag; }).filter(function(s) { return fdWholeSpan / s <= fdWholeMax; })[0];
-                }
-                for (var wv = Math.ceil(Math.ceil(fdMin) / fdWholeStep) * fdWholeStep; wv <= Math.floor(fdMax); wv += fdWholeStep) pushTick(wv * fdDen, wv, true);
+                for (var wv = Math.ceil(Math.ceil(fdMin) / wholeStep) * wholeStep; wv <= Math.floor(fdMax); wv += wholeStep) pushTick(wv * fdDen, wv, true);
               }
               var mx = X(fdValue);
               // Keep the slide class on the marker ALWAYS (so the browser keeps the
@@ -5032,7 +6346,7 @@ window.StemLab = window.StemLab || {
                 nlRich && h('circle', { className: 'nl-landing-ripple', cx: 0, cy: 85, r: 13.5, fill: PF.marker, fillOpacity: isDark ? 0.25 : 0.16 }),
                 h('circle', { cx: 0, cy: 85, r: 9, fill: nlRich ? 'url(#nl-bead-fd-fdl)' : PF.marker, stroke: PF.bg, strokeWidth: 2, filter: nlRich ? 'url(#nl-sh-fdl)' : undefined }),
                 h('polygon', { points: '-6,30 6,30 0,40', fill: PF.marker }),
-                h('text', { x: 0, y: 24, textAnchor: 'middle', fill: PF.marker, fontSize: narrow ? 15 : 11, fontWeight: 'bold' }, decimal)
+                h('text', { x: 0, y: 24, textAnchor: 'middle', fill: PF.marker, fontSize: narrow ? 15 : 11, fontWeight: 'bold' }, shortNumber(fdValue, 4))
               );
               var trailEls = [];
               (fdTrail || []).forEach(function(tv, ti) {
@@ -5046,15 +6360,15 @@ window.StemLab = window.StemLab || {
                 ));
               });
               var compareEl = null;
-              if (fdCompareOn) {
-                var cmx = X(fdCompareValue);
+              if (fdCompareOn && cmpPoint) {
+                var cmx = X(cmpPoint.value), cmpY = stagger || rotate ? 160 : 140;
                 compareEl = h('g', { key: 'fd-cmp' },
-                  h('line', { x1: cmx, y1: 85, x2: cmx, y2: 140, stroke: PF.cmp, strokeWidth: 2.5, strokeDasharray: '4 2' }),
-                  h('circle', { cx: cmx, cy: 140, r: 7, fill: PF.cmp, stroke: PF.bg, strokeWidth: 2 }),
-                  h('text', { x: cmx, y: 156, textAnchor: 'middle', fill: PF.cmpText, fontSize: 11, fontWeight: 'bold' }, (Math.round(fdCompareValue * 1000) / 1000))
+                  h('line', { x1: cmx, y1: 85, x2: cmx, y2: cmpY, stroke: PF.cmp, strokeWidth: 2.5, strokeDasharray: '4 2' }),
+                  h('circle', { cx: cmx, cy: cmpY, r: 7, fill: PF.cmp, stroke: PF.bg, strokeWidth: 2 }),
+                  h('text', { x: cmx, y: cmpY + 16, textAnchor: 'middle', fill: PF.cmpText, fontSize: 11, fontWeight: 'bold' }, shortNumber(cmpPoint.value, 3))
                 );
               }
-              var svgH = rotate ? 190 : H;
+              var svgH = rotate || (stagger && compareEl) ? 190 : H;
               var zeroX = X(Math.max(fdMin, Math.min(fdMax, 0)));
               var spanX1 = Math.min(zeroX, mx), spanX2 = Math.max(zeroX, mx);
               return h('svg', {
@@ -5065,7 +6379,7 @@ window.StemLab = window.StemLab || {
                 tabIndex: 0,
                 'aria-valuemin': fdMin,
                 'aria-valuemax': fdMax,
-                'aria-valuenow': Math.round(fdValue * 1000) / 1000,
+                'aria-valuenow': fdValue, ref: fdLineRef,
                 'aria-valuetext': valueText,
                 onPointerDown: startPointer,
                 onKeyDown: handleLineKey
@@ -5088,16 +6402,21 @@ window.StemLab = window.StemLab || {
             // ── Area / set models: one picture per whole (up to 4), so 3/2 shows one
             // full circle plus half of a second instead of "3 of 2 filled". ──
             var absV = Math.abs(fdValue);
-            var absScaled = Math.round(absV * fdDen * 1e6) / 1e6;
+            var absScaled = point.onTick ? Math.abs(point.tick) : absV * fdDen;
+            // A hundred grid can end partway through a square. Use the actual
+            // area even when a caption needs an approximate percentage.
+            var totalHundredths = point.known && Number.isSafeInteger(point.n * 100)
+              ? Math.abs(point.n) * 100 / point.d : absV * 100;
+            var gridText = point.percent.replace('%', '').replace('-', '');
             var MODEL_MAX = 4;
             var wholesNeeded = Math.max(1, Math.ceil(absV - 1e-9));
             var wholesShown = Math.min(MODEL_MAX, wholesNeeded);
             var fullWholes = Math.floor(absScaled / fdDen + 1e-9);
-            var remParts = Math.round((absScaled - fullWholes * fdDen) * 100) / 100;
-            var partsText = Math.round(absScaled * 100) / 100;
+            var remParts = shortNumber(absScaled - fullWholes * fdDen, 3);
+            var partsText = shortNumber(absScaled, 3);
             var modelCaption = absV <= 1 + 1e-9
               ? NLE.fill(t('stem.numberline.fd_model_one', '{p} of {d} equal parts are filled.'), { p: partsText, d: fdDen })
-              : remParts === 0
+              : remParts === '0'
                 ? NLE.fill(t('stem.numberline.fd_model_wholes', '{w} full wholes are filled: {p} parts of size 1/{d}.'), { w: fullWholes, p: partsText, d: fdDen })
                 : NLE.fill(t('stem.numberline.fd_model_multi', '{w} full wholes and {r} of {d} parts of the next whole are filled.'), { w: fullWholes, r: remParts, d: fdDen });
             var modelNotes = [];
@@ -5161,7 +6480,6 @@ window.StemLab = window.StemLab || {
             var renderFracGrid = function() {
               var S = 180, PAD = 4;
               var cellSize = (S - 2 * PAD) / 10;
-              var totalHundredths = Math.round(absV * 100);
               var cells = [h('rect', { key: 'bg', x: 0, y: 0, width: S * wholesShown, height: S, fill: PF.bg }), nlDefs('fdg'), nlStage('fdg', S * wholesShown, S, 8)];
               for (var w = 0; w < wholesShown; w++) {
                 var fillCount = Math.max(0, Math.min(100, totalHundredths - w * 100));
@@ -5171,7 +6489,13 @@ window.StemLab = window.StemLab || {
                     var idx = rr * 10 + cc;
                     cells.push(h('rect', { key: 'g-' + w + '-' + idx, x: ox + PAD + cc * cellSize, y: PAD + rr * cellSize, width: cellSize - 0.5, height: cellSize - 0.5,
                       rx: nlRich ? 1.5 : 0,
-                      fill: idx < fillCount ? PF.fill : PF.empty, stroke: PF.edge, strokeWidth: 0.5 }));
+                      fill: idx + 1 <= fillCount ? PF.fill : PF.empty, stroke: PF.edge, strokeWidth: 0.5 }));
+                    var partialCell = fillCount - idx;
+                    if (partialCell > 0 && partialCell < 1) {
+                      cells.push(h('rect', { key: 'gp-' + w + '-' + idx, 'data-nl-grid-share': partialCell,
+                        x: ox + PAD + cc * cellSize, y: PAD + rr * cellSize, width: (cellSize - 0.5) * partialCell,
+                        height: cellSize - 0.5, fill: PF.fill, stroke: PF.edge, strokeWidth: 0.5 }));
+                    }
                   }
                 }
                 if (nlRich) {
@@ -5181,7 +6505,7 @@ window.StemLab = window.StemLab || {
                 }
               }
               return h('svg', { width: '100%', height: S, viewBox: '0 0 ' + (S * wholesShown) + ' ' + S, role: 'img',
-                'aria-label': NLE.fill(t('stem.numberline.fd_grid_desc', 'Hundred grids: {n} small squares are filled in all, which is {pct} percent of one whole grid.'), { n: totalHundredths, pct: percent }) }, cells);
+                'aria-label': NLE.fill(t('stem.numberline.fd_grid_desc', 'Hundred grids: {n} small squares are filled in all, which is {pct} percent of one whole grid.'), { n: gridText, pct: gridText }) }, cells);
             };
 
             var renderFracDots = function() {
@@ -5195,11 +6519,18 @@ window.StemLab = window.StemLab || {
               for (var w = 0; w < wholesShown; w++) {
                 var filled = fillOfWhole(w);
                 var fullCount = Math.floor(filled + 1e-6);
-                var partial = filled - fullCount > 0.001;
+                var partial = filled - fullCount;
                 for (var i = 0; i < fdDen; i++) {
-                  var isFull = i < fullCount, isPartial = i === fullCount && partial;
-                  dots.push(h('circle', { key: 'd-' + w + '-' + i, cx: S * w + PAD + spacingX * ((i % cols) + 0.5), cy: PAD + spacingY * (Math.floor(i / cols) + 0.5), r: dotR,
-                    fill: isFull ? (nlRich ? 'url(#nl-fdfill-fdd)' : PF.fill) : (isPartial ? (nlRich ? 'url(#nl-fdpart-fdd)' : PF.part) : PF.empty), stroke: PF.edge, strokeWidth: 1.2, filter: nlRich && (isFull || isPartial) ? 'url(#nl-sh-fdd)' : undefined }));
+                  var cx = S * w + PAD + spacingX * ((i % cols) + 0.5), cy = PAD + spacingY * (Math.floor(i / cols) + 0.5);
+                  dots.push(h('circle', { key: 'd-' + w + '-' + i, cx: cx, cy: cy, r: dotR,
+                    fill: i < fullCount ? (nlRich ? 'url(#nl-fdfill-fdd)' : PF.fill) : PF.empty,
+                    stroke: PF.edge, strokeWidth: 1.2, filter: nlRich && i < fullCount ? 'url(#nl-sh-fdd)' : undefined }));
+                  if (i === fullCount && partial > 0) {
+                    var angle = partial * 2 * Math.PI;
+                    var sector = 'M ' + cx + ' ' + cy + ' L ' + cx + ' ' + (cy - dotR) + ' A ' + dotR + ' ' + dotR +
+                      ' 0 ' + (partial > 0.5 ? 1 : 0) + ' 1 ' + (cx + dotR * Math.sin(angle)) + ' ' + (cy - dotR * Math.cos(angle)) + ' Z';
+                    dots.push(h('path', { key: 'part-' + w, 'data-nl-dot-share': partial, d: sector, fill: PF.fill, stroke: PF.edge, strokeWidth: 1 }));
+                  }
                 }
               }
               return h('svg', { width: '100%', height: S, viewBox: '0 0 ' + (S * wholesShown) + ' ' + S, role: 'img',
@@ -5208,7 +6539,7 @@ window.StemLab = window.StemLab || {
 
             var presetFracs = [
               { n: 1, d: 2, dec: '0.5' },
-              { n: 1, d: 3, dec: '0.333…' }, { n: 2, d: 3, dec: '0.667…' },
+              { n: 1, d: 3, dec: '0.333…' }, { n: 2, d: 3, dec: '0.666…' },
               { n: 1, d: 4, dec: '0.25' }, { n: 3, d: 4, dec: '0.75' },
               { n: 1, d: 5, dec: '0.2' }, { n: 2, d: 5, dec: '0.4' }, { n: 3, d: 5, dec: '0.6' }, { n: 4, d: 5, dec: '0.8' },
               { n: 1, d: 8, dec: '0.125' }, { n: 3, d: 8, dec: '0.375' }, { n: 5, d: 8, dec: '0.625' }, { n: 7, d: 8, dec: '0.875' },
@@ -5265,9 +6596,7 @@ window.StemLab = window.StemLab || {
               h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-2' },
                 h('div', { className: 'bg-cyan-50 rounded-xl p-3 border-2 border-cyan-300 text-center' + (fdCelebrate ? ' allo-fd-card-pulse' : '') },
                   h('p', { className: 'text-[0.625rem] font-bold text-cyan-800 uppercase tracking-wider mb-1' }, t('stem.numberline.fraction', 'Fraction')),
-                  h('p', { className: 'text-2xl font-bold text-cyan-900 font-mono' },
-                    isExactFrac ? (simpNum + '/' + simpDen) : ('≈ ' + nearestNum + '/' + fdDen)
-                  ),
+                  h('p', { dir: 'ltr', 'data-nl-equivalent': 'fraction', className: 'text-2xl font-bold text-cyan-900 font-mono', style: { overflowWrap: 'anywhere' } }, point.fraction),
                   mixedNumber && mixedNumber.whole > 0 && h('p', { className: 'text-sm font-bold text-cyan-800 font-mono mt-0.5' },
                     NLE.fill(t('stem.numberline.fd_mixed', '{m} as a mixed number'), { m: mixedNumber.sign + mixedNumber.whole + (mixedNumber.num > 0 ? ' ' + mixedNumber.num + '/' + mixedNumber.den : '') })
                   ),
@@ -5280,79 +6609,62 @@ window.StemLab = window.StemLab || {
                     t('stem.numberline.decimal', 'Decimal'),
                     isRepeatingDecimal && h('span', { className: 'allo-fd-repeat-dot ml-1', title: t('stem.numberline.this_decimal_repeats_forever', 'This decimal repeats forever') }, ' ↻')
                   ),
-                  h('p', { className: 'text-2xl font-bold text-amber-900 font-mono' }, decimal + (isRepeatingDecimal ? '…' : '')),
+                  h('p', { dir: 'ltr', 'data-nl-equivalent': 'decimal', className: 'text-2xl font-bold text-amber-900 font-mono', style: { overflowWrap: 'anywhere' } }, point.decimal),
                   isRepeatingDecimal
                     ? h('p', { className: 'text-[0.625rem] text-amber-800 italic mt-1' }, NLE.fill(t('stem.numberline.fd_repeats', '{n} ÷ {d} repeats forever'), { n: simpNum, d: simpDen }))
-                    : h('p', { className: 'text-[0.625rem] text-amber-800 italic mt-1' }, isExactFrac ? (simpNum + ' ÷ ' + simpDen + ' = ' + decimal) : ('≈ ' + nearestNum + ' ÷ ' + fdDen))
+                    : h('p', { dir: 'ltr', className: 'text-xs text-amber-800 italic mt-1' }, isExactFrac ? (simpNum + ' ÷ ' + simpDen + ' = ' + point.decimal) : point.fraction)
                 ),
                 h('div', { className: 'bg-emerald-50 rounded-xl p-3 border-2 border-emerald-300 text-center' + (fdCelebrate ? ' allo-fd-card-pulse' : '') },
                   h('p', { className: 'text-[0.625rem] font-bold text-emerald-800 uppercase tracking-wider mb-1' }, t('stem.numberline.percent', 'Percent')),
-                  h('p', { className: 'text-2xl font-bold text-emerald-900 font-mono' }, percent + '%'),
+                  h('p', { dir: 'ltr', 'data-nl-equivalent': 'percent', className: 'text-2xl font-bold text-emerald-900 font-mono', style: { overflowWrap: 'anywhere' } }, point.percent),
                   h('p', { className: 'text-[0.625rem] text-emerald-800 italic mt-1' }, t('stem.numberline.per_hundred', 'per hundred'))
                 )
               ),
 
-              h('div', { className: 'bg-slate-50 rounded-xl p-3 border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-3' },
-                h('div', {},
-                  h('p', { className: 'block text-[0.6875rem] font-bold text-slate-700 mb-1' }, t('stem.numberline.type_a_fraction_plot_it', 'Type a fraction, plot it:')),
-                  h('div', { className: 'flex items-center gap-1' },
-                    h('input', { type: 'number', placeholder: 'n', step: 1, id: 'fdNum',
-                      'aria-label': t('stem.numberline.fraction_numerator', 'Fraction numerator'),
-                      className: 'w-16 px-2 py-1 text-sm border border-slate-500 rounded text-center font-mono', style: { minHeight: 36 } }),
-                    h('span', { className: 'text-xl font-bold text-slate-700', 'aria-hidden': 'true' }, '/'),
-                    h('input', { type: 'number', placeholder: 'd', min: 1, max: FD_MAX_DEN, step: 1, id: 'fdDenInput',
-                      'aria-label': t('stem.numberline.fraction_denominator', 'Fraction denominator'),
-                      className: 'w-16 px-2 py-1 text-sm border border-slate-500 rounded text-center font-mono', style: { minHeight: 36 } }),
+              !point.onTick && point.known && Math.floor(fdValue * fdDen) / fdDen >= fdMin && Math.ceil(fdValue * fdDen) / fdDen <= fdMax &&
+                h('div', { className: 'flex flex-wrap items-center gap-2 rounded-lg p-3 bg-cyan-50 text-cyan-950 border border-cyan-300', 'data-nl-between': true },
+                  h('p', { className: 'text-sm', style: { flex: '1 1 14rem' } },
+                    NLE.fill(t('stem.numberline.fd_between_ticks', 'Between the marks {low} and {high}. The marker stays in the same place when the number of parts changes.'), {
+                      low: '\u2066' + Math.floor(fdValue * fdDen) + '/' + fdDen + '\u2069',
+                      high: '\u2066' + Math.ceil(fdValue * fdDen) + '/' + fdDen + '\u2069'
+                    })),
+                  simpDen <= FD_MAX_DEN && (fdMax - fdMin) * simpDen < 400 && h('button', {
+                    type: 'button', className: btnSoft, style: { minHeight: 44 }, 'data-nl-match-tick': simpDen,
+                    onClick: function() {
+                      upd({ fdDen: simpDen });
+                      if (fdLineRef.current) fdLineRef.current.focus();
+                      announceToSR(valueText);
+                    }
+                  }, NLE.fill(t('stem.numberline.fd_more_parts', 'Use {d} parts per whole'), { d: simpDen }))),
+
+              h('div', { key: activeProfileKey, ref: plotContainerRef, 'data-nl-plot-inputs': true, className: 'bg-slate-50 rounded-xl p-3 border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-3' },
+                h('div', { style: { minWidth: 0 } },
+                  h('p', { className: 'text-sm font-bold text-slate-800 mb-1' }, t('stem.numberline.type_a_fraction_plot_it', 'Type a fraction, plot it:')),
+                  h('div', { className: 'flex flex-wrap items-center gap-2' },
+                    h('div', { dir: 'ltr', className: 'flex items-center gap-1', style: { minWidth: 0, maxWidth: '100%' } },
+                      plotField('fdNum', t('stem.numberline.fraction_numerator', 'Fraction numerator'), 'n', fdMin < 0 ? 'text' : 'numeric'),
+                      h('span', { className: 'text-xl font-bold text-slate-700', 'aria-hidden': 'true' }, '/'),
+                      plotField('fdDenInput', t('stem.numberline.fraction_denominator', 'Fraction denominator'), 'd', 'numeric')
+                    ),
                     h('button', { type: 'button', 'aria-label': t('stem.numberline.plot_fraction', 'Plot fraction'),
-                      onClick: function() {
-                        var nEl = document.getElementById('fdNum');
-                        var dEl = document.getElementById('fdDenInput');
-                        if (!nEl || !dEl) return;
-                        var nv = Number(nEl.value), dv = Number(dEl.value);
-                        // Whole-number numerator; whole-number denominator 1..100 (2.5 and -4 were drawn as-is).
-                        if (nEl.value === '' || dEl.value === '' || !Number.isInteger(nv) || !Number.isInteger(dv) || dv < 1 || dv > FD_MAX_DEN) {
-                          var badMsg = NLE.fill(t('stem.numberline.fd_plot_invalid', 'Use a whole-number numerator and a whole-number denominator from 1 to {max}.'), { max: FD_MAX_DEN });
-                          addToast(badMsg, 'warning'); announceToSR(badMsg); return;
-                        }
-                        var v = nv / dv;
-                        if (Math.abs(v) > FD_MAX_ABS) { var bigF = t('stem.numberline.fd_too_big', 'That number is too big for this line. Try one under a trillion.'); addToast(bigF, 'warning'); announceToSR(bigF); return; }
-                        var newMin = fdMin, newMax = fdMax;
-                        if (v > newMax) newMax = Math.ceil(v);
-                        if (v < newMin) newMin = Math.floor(v);
-                        sfxClick();
-                        upd({ fdValue: fdStudentSet(v), fdDen: dv, fdMin: newMin, fdMax: newMax, fdLastLandmark: null });
-                        announceToSR(NLE.fill(t('stem.numberline.fd_plotted_frac', '{n} over {d} equals {v}.'), { n: nv, d: dv, v: Math.round(v * 1000) / 1000 }));
-                      },
-                      style: { minHeight: 36 },
-                      className: 'px-2.5 py-1 bg-cyan-700 text-white text-xs font-bold rounded hover:bg-cyan-800 transition-all'
+                      onClick: function(e) { plotTyped(e.currentTarget, true); },
+                      style: { minHeight: 44, maxWidth: '100%', overflowWrap: 'anywhere' },
+                      className: 'px-3 py-2 bg-cyan-700 text-white text-sm font-bold rounded-lg hover:bg-cyan-800'
                     }, t('stem.numberline.plot', '→ Plot'))
                   )
                 ),
-                h('div', {},
-                  h('p', { className: 'block text-[0.6875rem] font-bold text-slate-700 mb-1' }, t('stem.numberline.type_a_decimal_plot_it', 'Type a decimal, plot it:')),
-                  h('div', { className: 'flex items-center gap-1' },
-                    h('input', { type: 'number', step: 0.01, placeholder: '0.00', id: 'fdDec',
-                      'aria-label': t('stem.numberline.decimal_value', 'Decimal value'),
-                      className: 'flex-1 px-2 py-1 text-sm border border-slate-500 rounded font-mono', style: { minHeight: 36 } }),
+                h('div', { style: { minWidth: 0 } },
+                  h('p', { className: 'text-sm font-bold text-slate-800 mb-1' }, t('stem.numberline.type_a_decimal_plot_it', 'Type a decimal, plot it:')),
+                  h('div', { className: 'flex flex-wrap items-center gap-2' },
+                    plotField('fdDec', t('stem.numberline.decimal_value', 'Decimal value'), '0.00', fdMin < 0 ? 'text' : 'decimal'),
                     h('button', { type: 'button', 'aria-label': t('stem.numberline.plot_decimal', 'Plot decimal'),
-                      onClick: function() {
-                        var dEl = document.getElementById('fdDec');
-                        if (!dEl) return;
-                        var v = parseFloat(dEl.value);
-                        if (isNaN(v) || !isFinite(v)) { var dm = t('stem.numberline.fd_enter_decimal', 'Enter a decimal.'); addToast(dm, 'warning'); announceToSR(dm); return; }
-                        if (Math.abs(v) > FD_MAX_ABS) { var bigD = t('stem.numberline.fd_too_big', 'That number is too big for this line. Try one under a trillion.'); addToast(bigD, 'warning'); announceToSR(bigD); return; }
-                        var newMin = fdMin, newMax = fdMax;
-                        if (v > newMax) newMax = Math.ceil(v);
-                        if (v < newMin) newMin = Math.floor(v);
-                        sfxClick();
-                        upd({ fdValue: fdStudentSet(v), fdMin: newMin, fdMax: newMax, fdLastLandmark: null });
-                        announceToSR(NLE.fill(t('stem.numberline.fd_plotted_dec', '{v} is on the line.'), { v: v }));
-                      },
-                      style: { minHeight: 36 },
-                      className: 'px-2.5 py-1 bg-amber-700 text-white text-xs font-bold rounded hover:bg-amber-800 transition-all'
+                      onClick: function(e) { plotTyped(e.currentTarget, false); },
+                      style: { minHeight: 44, maxWidth: '100%', overflowWrap: 'anywhere' },
+                      className: 'px-3 py-2 bg-amber-700 text-white text-sm font-bold rounded-lg hover:bg-amber-800'
                     }, t('stem.numberline.plot_2', '→ Plot'))
                   )
-                )
+                ),
+                plotIssue && h('p', { id: 'nl-plot-issue', role: 'status', className: 'text-sm font-semibold text-rose-900', style: { gridColumn: '1 / -1' } }, plotIssue.msg)
               ),
 
               fdShowBar && h('div', { className: 'bg-white rounded-xl border-2 border-cyan-200 p-3' },
@@ -5377,7 +6689,7 @@ window.StemLab = window.StemLab || {
                         h('p', { className: 'text-[0.625rem] font-bold text-cyan-800 mb-1 uppercase tracking-wider' }, t('stem.numberline.hundred_grid', '⊞ Hundred grid')),
                         renderFracGrid(),
                         h('p', { className: 'text-[0.625rem] mt-1 text-center text-slate-700' },
-                          NLE.fill(t('stem.numberline.fd_grid_caption', '{n} hundredths = {pct}%'), { n: Math.round(absV * 100), pct: percent }))
+                          NLE.fill(t('stem.numberline.fd_grid_caption', '{n} hundredths = {pct}%'), { n: gridText, pct: gridText }))
                       ),
                       h('div', { className: 'flex flex-col items-center rounded-lg p-2 border border-cyan-200' },
                         h('p', { className: 'text-[0.625rem] font-bold text-cyan-800 mb-1 uppercase tracking-wider' }, t('stem.numberline.dots_set', '● Dots (set)')),
@@ -5566,7 +6878,7 @@ window.StemLab = window.StemLab || {
                         }, fdShowExpansion ? t('stem.numberline.hide', 'hide') : t('stem.numberline.show', 'show'))
                       ),
                       fdShowExpansion && h('div', {},
-                        h('p', { className: 'text-base font-bold text-sky-900 font-mono' }, decimal + ' = ' + expansion),
+                        h('p', { dir: 'ltr', className: 'text-base font-bold text-sky-900 font-mono' }, (fdValue === decimal ? '' : (point.known ? point.fraction : String(fdValue)) + ' ≈ ') + decimal + ' = ' + expansion),
                         h('p', { className: 'text-[0.6875rem] text-sky-800 mt-1 italic' },
                           t('stem.numberline.every_decimal_place_is_a_fraction_1st_', 'Every decimal place IS a fraction. 1st place: tenths, 2nd: hundredths, 3rd: thousandths.')
                         )
@@ -5584,87 +6896,22 @@ window.StemLab = window.StemLab || {
                     ),
                     fdCompareOn && h('div', {},
                       h('div', { className: 'flex flex-wrap items-center gap-2 mb-1' },
-                        h('span', { className: 'text-xs font-bold text-purple-800', 'aria-hidden': 'true' }, t('stem.numberline.second_value', 'Second value:')),
-                        h('input', { type: 'number', value: fdCompareValue, step: 0.01, min: fdMin, max: fdMax,
-                          onChange: function(e) { var v = parseFloat(e.target.value); if (!isNaN(v) && isFinite(v)) upd({ fdCompareValue: v }); },
+                        h('label', { className: 'text-sm font-bold text-purple-900', htmlFor: 'nl-fd-compare-value' }, t('stem.numberline.second_value', 'Second value:')),
+                        h('input', { type: 'text', id: 'nl-fd-compare-value', autoComplete: 'off', dir: 'ltr', value: cmpDraft,
+                          onChange: function(e) {
+                            var value = e.target.value, parsed = NLE.parseAnswer(value);
+                            var patch = { fdCompareDraft: value };
+                            if (parsed && parsed.value >= fdMin && parsed.value <= fdMax) patch.fdCompareValue = parsed.value;
+                            upd(patch);
+                          },
                           'aria-label': t('stem.numberline.second_value_2', 'Second value'),
-                          className: 'w-24 px-2 py-1 text-sm border border-purple-600 rounded font-mono', style: { minHeight: 32 }
-                        }),
-                        h('span', { className: 'text-xs font-mono text-purple-800' }, '≈ ' + Math.round(fdCompareValue * fdDen) + '/' + fdDen)
+                          'aria-invalid': !cmpPoint, 'aria-describedby': !cmpPoint ? 'nl-fd-compare-help' : undefined,
+                          className: 'w-32 max-w-full px-2 py-2 text-sm border border-purple-700 rounded-lg font-mono', style: { minHeight: 44 }
+                        })
                       ),
-                      h('p', { className: 'text-[0.6875rem] text-purple-900', role: 'status' },
-                        (function() {
-                          var a = fdValue, b = fdCompareValue;
-                          var aR = Math.round(a * 1000) / 1000, bR = Math.round(b * 1000) / 1000;
-                          if (Math.abs(a - b) < 0.001) return NLE.fill(t('stem.numberline.fd_cmp_equal', 'Equal: both are {a}.'), { a: aR });
-                          if (a > b) return NLE.fill(t('stem.numberline.fd_cmp_greater', '{a} > {b}: the red marker is to the right.'), { a: aR, b: bR });
-                          return NLE.fill(t('stem.numberline.fd_cmp_less', '{a} < {b}: the red marker is to the left.'), { a: aR, b: bR });
-                        })()
-                      ),
-                      (function() {
-                        var aR = Math.round(fdValue * 1000) / 1000, bR = Math.round(fdCompareValue * 1000) / 1000;
-                        var cmpKey = aR + '|' + bR;
-                        var cmpPred = (_n.fdCmpPred && typeof _n.fdCmpPred === 'object' && _n.fdCmpPred.key === cmpKey) ? _n.fdCmpPred : null;
-                        var trueRel = Math.abs(fdValue - fdCompareValue) < 0.001 ? '=' : (fdValue < fdCompareValue ? '<' : '>');
-                        var checkFdCmp = function(choice) {
-                          var ok = choice === trueRel;
-                          var diag = null;
-                          if (!ok) {
-                            var saStr = String(aR), sbStr = String(bR);
-                            if (isExactFrac && fdValue > 0 && fdCompareValue > 0) {
-                              var cDen = fdDen, cNum = Math.round(fdCompareValue * cDen);
-                              if (Math.abs(fdCompareValue * cDen - cNum) < 0.01 && cNum > 0) {
-                                var cg = NLE.gcd(cNum, cDen), csn = cNum / cg, csd = cDen / cg;
-                                if (csn === simpNum && csd !== simpDen) {
-                                  var tObj = trueRel === '>' ? { n: simpNum, d: simpDen, value: fdValue } : { n: csn, d: csd, value: fdCompareValue };
-                                  var gObj = trueRel === '>' ? { n: csn, d: csd, value: fdCompareValue } : { n: simpNum, d: simpDen, value: fdValue };
-                                  diag = NLE.diagnoseNumberlineError('fraction', tObj, gObj, t);
-                                }
-                              }
-                            }
-                            if (!diag && (saStr.indexOf('.') >= 0 || sbStr.indexOf('.') >= 0)) {
-                              diag = NLE.diagnoseNumberlineError('decCompare', { sa: saStr, sb: sbStr }, choice, t);
-                            }
-                            if (!diag && fdValue < 0 && fdCompareValue < 0) {
-                              diag = NLE.diagnoseNumberlineError('negativeOrder', trueRel === '>' ? fdValue : fdCompareValue, trueRel === '>' ? fdCompareValue : fdValue, t);
-                            }
-                          }
-                          var xpKeys = (_n.fdCompareXpKeys && typeof _n.fdCompareXpKeys === 'object' && !Array.isArray(_n.fdCompareXpKeys)) ? _n.fdCompareXpKeys : {};
-                          var earns = ok && _isSafeKey(cmpKey) && !_hasOwn(xpKeys, cmpKey) && !_hasOwn(awardedXpRef.current, cmpKey) && !xpCreditedRef.current.map['fdCmp:' + cmpKey] && Object.keys(xpKeys).length < 10;
-                          var nextPred = { key: cmpKey, choice: choice, ok: ok, code: diag ? diag.code : '', title: diag ? diag.title : '', whyNot: diag ? diag.whyNot : '', xp: earns ? 2 : 0 };
-                          if (earns && claimXpOnce('fdCmp:' + cmpKey)) {
-                            awardedXpRef.current[cmpKey] = true;
-                            updMerge(function(prevNl) {
-                              var pm = (prevNl.fdCompareXpKeys && typeof prevNl.fdCompareXpKeys === 'object' && !Array.isArray(prevNl.fdCompareXpKeys)) ? prevNl.fdCompareXpKeys : {};
-                              var nm = Object.assign({}, pm); nm[cmpKey] = true;
-                              return { fdCmpPred: nextPred, fdCompareXpKeys: nm };
-                            });
-                            if (typeof awardXP === 'function') awardXP('numberlineComparePredict', 2, 'Fraction/decimal compare');
-                          } else {
-                            upd({ fdCmpPred: nextPred });
-                          }
-                          if (ok) sfxCorrect(); else sfxWrong();
-                        };
-                        return h('div', { className: 'mt-2 pt-2 border-t border-purple-200 space-y-1.5', 'data-nl-fd-compare-check': 'true' },
-                          h('p', { className: 'text-[0.6875rem] font-bold text-purple-900' }, t('stem.numberline.fd_cmp_check_q', 'Test your intuition — how does the red marker compare to the second value?')),
-                          h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.numberline.fd_cmp_check_group', 'Compare red marker and second value') },
-                            [['<', NLE.fill(t('stem.numberline.fd_cmp_lt_btn', '{a} < {b}'), { a: aR, b: bR })], ['=', NLE.fill(t('stem.numberline.fd_cmp_eq_btn', '{a} = {b}'), { a: aR, b: bR })], ['>', NLE.fill(t('stem.numberline.fd_cmp_gt_btn', '{a} > {b}'), { a: aR, b: bR })]].map(function(opt) {
-                              return h('button', { key: opt[0], type: 'button', 'aria-pressed': cmpPred && cmpPred.choice === opt[0], style: { minHeight: 32 },
-                                onClick: function() { checkFdCmp(opt[0]); },
-                                className: 'px-2.5 py-1 rounded text-xs font-mono font-bold border ' + (cmpPred && cmpPred.choice === opt[0] ? 'bg-purple-700 text-white border-purple-700' : 'bg-white text-purple-900 border-purple-500 hover:bg-purple-100') }, opt[1]);
-                            })
-                          ),
-                          cmpPred && h('div', { role: 'status', 'aria-live': 'polite', 'data-nl-whynot': cmpPred.code || '',
-                            className: 'rounded p-2 text-xs border ' + (cmpPred.ok ? 'bg-emerald-50 border-emerald-400 text-emerald-950' : 'bg-amber-50 border-amber-400 text-amber-950') },
-                            cmpPred.ok
-                              ? h('p', { className: 'font-bold' }, NLE.fill(t('stem.numberline.fd_cmp_right', 'Spot on: {a} {rel} {b}.'), { a: aR, rel: trueRel, b: bR }), cmpPred.xp > 0 ? (' +' + cmpPred.xp + ' XP') : '')
-                              : h('div', null,
-                                cmpPred.title && h('p', { className: 'font-bold' }, t('stem.numberline.whynot_prefix', 'Why not?'), ' ', cmpPred.title),
-                                h('p', null, cmpPred.whyNot || t('stem.numberline.fd_cmp_wrong_fallback', 'Compare their positions on the number line: numbers farther right are greater.'))
-                              )
-                          )
-                        );
-                      })()
+                      !cmpPoint && h('p', { id: 'nl-fd-compare-help', role: 'status', className: 'text-sm text-purple-950' },
+                        NLE.fill(t('stem.numberline.fd_cmp_type', 'Enter a decimal or a fraction between {min} and {max}, including the endpoints.'), { min: fdMin, max: fdMax })),
+                      renderFdComparison()
                     )
                   ),
 
@@ -5691,11 +6938,15 @@ window.StemLab = window.StemLab || {
                     h('button', { type: 'button',
                       onClick: function() {
                         sfxClick();
+                        if (plotContainerRef.current) {
+                          plotContainerRef.current.querySelectorAll('input').forEach(function(input) { input.value = ''; });
+                        }
+                        plottedFields.current = {}; setPlotIssue(null);
                         upd({
                           fdValue: 0.5, fdDen: 4, fdMin: 0, fdMax: 1,
                           fdShowBar: true, fdShowReps: true, fdSnap: null,
                           fdShowMoney: false, fdShowExpansion: false,
-                          fdCompareOn: false, fdCompareValue: 0.75,
+                          fdCompareOn: false, fdCompareValue: 0.75, fdCompareDraft: null, fdCmpPred: null,
                           fdLastLandmark: null, fdCelebrate: false,
                           fdLastOpText: '', fdTrail: [],
                           fdCDN1: 1, fdCDD1: 2, fdCDN2: 1, fdCDD2: 3
@@ -5876,7 +7127,7 @@ window.StemLab = window.StemLab || {
                 h('input', {
                   type: 'text', value: aiQuestion,
                   onChange: function(e) { upd({ aiQuestion: e.target.value }); },
-                  onKeyDown: function(e) { if (e.key === 'Enter' && aiQuestion.trim()) askAITutor(); },
+                  onKeyDown: function(e) { if (submitKey(e) && aiQuestion.trim()) askAITutor(); },
                   placeholder: t('stem.numberline.ask_about_number_lines', 'Ask about number lines...'),
                   'aria-label': t('stem.numberline.ask_about_number_lines', 'Ask about number lines...'),
                   className: coachInputCls
@@ -6094,7 +7345,7 @@ window.StemLab = window.StemLab || {
                 h('div', { className: 'flex flex-wrap gap-2 items-center' },
                   h('input', { type: 'text', inputMode: 'decimal', value: il.absGuess, disabled: il.absChecked && absOk, 'aria-label': t('stem.numberline.il_abs_answer', 'Your answer for the absolute value'), 'aria-describedby': 'nl-il-absq',
                     onChange: function(e) { setIL({ absGuess: e.target.value, absChecked: false }); },
-                    onKeyDown: function(e) { if (e.key === 'Enter' && NLE.parseAnswer(il.absGuess)) absCheck(); },
+                    onKeyDown: function(e) { if (submitKey(e) && NLE.parseAnswer(il.absGuess)) absCheck(); },
                     className: 'w-28 px-2 py-1 border border-sky-600 rounded font-mono', style: { minHeight: 44 } }),
                   h('button', { type: 'button', disabled: !parsed || (il.absChecked && absOk) || il.absShown, onClick: absCheck, style: { minHeight: 44 },
                     className: 'px-4 py-2 rounded-lg text-sm font-bold bg-sky-700 text-white disabled:opacity-50' }, t('stem.numberline.il_check_abs', 'Check')),
@@ -6160,8 +7411,12 @@ window.StemLab = window.StemLab || {
             var stats = Object.assign({}, ppStats);
             var st = Object.assign({ served: 0, correct: 0, missed: 0 }, (_isSafeKey(typeId) && _hasOwn(stats, typeId)) ? stats[typeId] : undefined);
             var patch = Object.assign({}, o.statePatch || {});
+            var patchBucket = patch.dz || patch.ord || patch.ms || patch.lp || patch.ic;
+            var item = patchBucket && patchBucket.item;
             if (ok) {
               var xp = o.xp || 0, earns = xp > 0;
+              var independent = typeId === 'lpq' ? o.independent : patchBucket && patchBucket.fb && patchBucket.fb.independent;
+              if (earns && independent && !o.alreadyMissed) reviewSuccess(patch, typeId, item);
               if (!o.alreadyMissed) st.correct += 1;
               if (_isSafeKey(typeId)) stats[typeId] = st; patch.ppStats = stats;
               var newStreak = earns ? streak + 1 : 0;
@@ -6173,7 +7428,6 @@ window.StemLab = window.StemLab || {
               upd(patch);
               sfxCorrect();
               if (newStreak === 3 || newStreak === 5 || newStreak === 10) sfxStreak();
-              var patchBucket = o.statePatch && (o.statePatch.dz || o.statePatch.ord || o.statePatch.ms || o.statePatch.lp || o.statePatch.ic);
               var nlbDedupKey = o.dedupKey || ('nlb:' + String(typeId) + ':' + String((patchBucket && patchBucket.item && patchBucket.item.id) || score.total) + (typeId === 'lpq' && patchBucket && patchBucket.q ? (':' + Object.keys(patchBucket.q).filter(function(qk) { return _hasOwn(patchBucket.q, qk) && patchBucket.q[qk] && patchBucket.q[qk].status === 'correct'; }).join(',')) : ''));
               if (earns && claimXpOnce(nlbDedupKey)) {
                 awardXP('numberline', xp, o.reason);
@@ -6185,7 +7439,13 @@ window.StemLab = window.StemLab || {
             }
             patch.streak = 0;
             patch.score = { correct: score.correct, total: score.total + 1 };
-            if (o.nowMissed && !o.alreadyMissed) { patch.ppMissed = ppMissed.concat([o.miss]).slice(-60); st.missed += 1; if (_isSafeKey(typeId)) stats[typeId] = st; patch.ppStats = stats; }
+            if (o.nowMissed && !o.alreadyMissed) {
+              var miss = Object.assign({}, o.miss, { band: (item && item.band) || band, problemKey: reviewKey(typeId, item) });
+              patch.ppMissed = ppMissed.concat([miss]).slice(-60);
+              st.missed += 1;
+              if (_isSafeKey(typeId)) stats[typeId] = st;
+              patch.ppStats = stats;
+            }
             upd(patch);
             sfxWrong();
           };
@@ -6251,6 +7511,30 @@ window.StemLab = window.StemLab || {
             var span = (o.max - o.min) || 1;
             var Y = function(v) { return VH - TP - (v - o.min) / span * (VH - 2 * TP); };
             var kids = [h('rect', { key: 'bg', x: 0, y: 0, width: VW, height: VH, rx: 12, fill: P.bg }), nlDefs('vl'), nlStage('vl', VW, VH, 12)];
+            // Keep the illustration in the margin. Its level follows the learner's marker, never the answer.
+            if (nlRich && o.scene === 'temp') {
+              var mercury = o.marker == null ? null : Y(o.marker);
+              var tube = isDark ? '#94b6d5' : '#427198', fluid = isDark ? '#fdba74' : '#c2410c';
+              kids.push(h('g', { key: 'thermometer', 'aria-hidden': true, pointerEvents: 'none' },
+                h('path', { d: 'M25 42a9 9 0 0 1 18 0V' + (VH - 35) + 'a15 15 0 1 1 -18 0Z', stroke: tube, strokeWidth: 2, fill: P.bg }),
+                h('path', { d: 'M34 44V' + (VH - 22), stroke: tube, strokeWidth: 10, strokeOpacity: .16, strokeLinecap: 'round' }),
+                mercury != null && h('path', { d: 'M34 ' + (VH - 22) + 'V' + mercury, stroke: fluid, strokeWidth: 9, strokeLinecap: 'round' }),
+                h('circle', { cx: 34, cy: VH - 23, r: 10, fill: mercury == null ? P.soft : fluid, stroke: tube }),
+                h('circle', { cx: 31, cy: VH - 26, r: 3, fill: '#fff', fillOpacity: .72 }),
+                (o.labels || []).map(function(v, i) { return h('path', { key: i, d: 'M48 ' + Y(v) + 'h9', stroke: tube, strokeWidth: 2, strokeLinecap: 'round' }); })
+              ));
+            } else if (nlRich && o.scene === 'elev') {
+              var waterline = Y(0);
+              kids.push(h('g', { key: 'elevation', 'aria-hidden': true, pointerEvents: 'none', transform: 'translate(0 ' + waterline + ')' },
+                h('path', { d: 'M7 0V-87L30 -155L66 0Z', fill: isDark ? '#548daa' : '#90bfce' }),
+                h('path', { d: 'M7 -85L30 -155L44 -97L30 -116L22 -102L17 -111Z', fill: '#f8fafc' }),
+                h('path', { d: 'M7 0V-46L19 -68L28 -48L44 -79L63 0Z', fill: isDark ? '#248078' : '#32877a' }),
+                h('path', { d: 'M7 0H62V116L46 164L7 180Z', fill: isDark ? '#155e91' : '#8ed4f2' }),
+                h('path', { d: 'M7 53L22 64L31 121L48 141L60 180H7Z', fill: isDark ? '#234364' : '#437c99' }),
+                h('path', { d: 'M7 0H66M12 8q6 -4 12 0t12 0t12 0M28 18q5 -4 10 0t10 0', fill: 'none', stroke: P.bar, strokeWidth: 2 }),
+                o.marker != null && h('path', { d: 'M7 ' + (Y(o.marker) - waterline) + 'H62', stroke: P.student, strokeWidth: 3, strokeLinecap: 'round' })
+              ));
+            }
             if (nlRich && o.min < 0 && o.max > 0) {
               var zy = Y(0);
               kids.push(h('rect', { key: 'pos-z', x: AX - 14, y: TP - 8, width: 28, height: Math.max(2, zy - (TP - 8)), rx: 6, fill: isDark ? '#fbbf24' : '#f59e0b', fillOpacity: 0.08 }));
@@ -6665,7 +7949,7 @@ window.StemLab = window.StemLab || {
                     type: 'text', inputMode: 'numeric', value: vfVal, placeholder: t('stem.numberline.vf_val_ph', 'Landing # (optional)'),
                     'aria-label': t('stem.numberline.vf_val_aria', 'Forecast landing value'),
                     onChange: function(e) { setVf({ predVal: e.target.value, fb: null }); },
-                    onKeyDown: function(e) { if (e.key === 'Enter' && (vfSign || vfVal.trim())) { e.preventDefault(); stepVectorFlip(); } },
+                    onKeyDown: function(e) { if (submitKey(e) && (vfSign || vfVal.trim())) { e.preventDefault(); stepVectorFlip(); } },
                     className: vfInputCls, style: { minHeight: 36 }
                   }),
                   h('button', {
@@ -6717,6 +8001,13 @@ window.StemLab = window.StemLab || {
                   cols.map(function(c, i) { return h('td', { key: i, className: 'border border-slate-400 px-2 text-center font-mono' }, j === 0 || j <= c.places ? digits[i][j] : '—'); }));
               })));
           };
+          var newDz = function(m) {
+            var it = freshItem(m === 'compare' ? 'dzCompare' : 'dzPlace', function() { return m === 'compare' ? NLB.genDzCompare(band, Math.random, tDzCap) : NLB.genDzPlace(band, Math.random, tDzCap); });
+            var patch = nlbServe(it.kind);
+            patch.dz = { mode: m, item: it, lo: it.W || 0, level: 0, pos: null, status: 'open', tries: 0, hints: 0, fb: null, choice: null, exampleOpen: false };
+            upd(patch); sfxNewChallenge();
+            announceToSR(m === 'compare' ? NLE.fill(t('stem.numberline.dz_q_compare', 'Compare {a} and {b}. Choose the sentence that is true.'), { a: it.sa, b: it.sb }) : NLE.fill(t('stem.numberline.dz_q_place', 'Place {n} on the number line. Zoom in as far as you need.'), { n: it.text }));
+          };
           var renderDecimals = function() {
             var mode = dzS.mode === 'place' || dzS.mode === 'compare' ? dzS.mode : 'explore';
             var item = okDz(dzS.item) && ((mode === 'place' && dzS.item.kind === 'dzPlace') || (mode === 'compare' && dzS.item.kind === 'dzCompare')) ? dzS.item : null;
@@ -6732,13 +8023,6 @@ window.StemLab = window.StemLab || {
               setDz({ lo: v.lo, level: v.level });
               announceToSR(NLE.fill(NLB.dzNowText(v.level, t), { a: v.lo.toFixed(v.level), b: v.hi.toFixed(v.level) }));
             };
-            var newItem = function(m) {
-              var it = m === 'compare' ? NLB.genDzCompare(band, Math.random, tDzCap) : NLB.genDzPlace(band, Math.random, tDzCap);
-              var patch = nlbServe(it.kind);
-              patch.dz = { mode: m, item: it, lo: it.W || 0, level: 0, pos: null, status: 'open', tries: 0, hints: 0, fb: null, choice: null, exampleOpen: false };
-              upd(patch); sfxNewChallenge();
-              announceToSR(m === 'compare' ? NLE.fill(t('stem.numberline.dz_q_compare', 'Compare {a} and {b}. Choose the sentence that is true.'), { a: it.sa, b: it.sb }) : NLE.fill(t('stem.numberline.dz_q_place', 'Place {n} on the number line. Zoom in as far as you need.'), { n: it.text }));
-            };
             var setMode = function(m) { sfxClick(); upd({ dz: { mode: m, lo: 0, level: 0, pos: null } }); };
             var check = function() {
               if (!item || done) return;
@@ -6748,7 +8032,7 @@ window.StemLab = window.StemLab || {
               var alreadyMissed = !!dzS.missed;
               var prompt = item.kind === 'dzPlace' ? NLE.fill(t('stem.numberline.dz_q_place', 'Place {n} on the number line. Zoom in as far as you need.'), { n: item.text }) : NLE.fill(t('stem.numberline.dz_q_compare', 'Compare {a} and {b}. Choose the sentence that is true.'), { a: item.sa, b: item.sb });
               if (res.ok) {
-                var xp = binary ? (alreadyMissed ? 0 : (hints ? 1 : 3)) : nlbXp({ tries: nt, hints: hints, exampleOpen: dzS.exampleOpen, missed: alreadyMissed }, 3, 1);
+                var xp = binary ? (alreadyMissed ? 0 : (hints || dzS.exampleOpen ? 1 : 3)) : nlbXp({ tries: nt, hints: hints, exampleOpen: dzS.exampleOpen, missed: alreadyMissed }, 3, 1);
                 var nf = { kind: 'correct', xp: xp, independent: nt === 1 && !hints && !dzS.exampleOpen, missed: alreadyMissed };
                 var reveal = item.kind === 'dzPlace' ? NLB.dzView(item.target, item.places - 1) : null;
                 nlbResult(item.kind, true, { xp: xp, reason: 'Decimal zoom', alreadyMissed: alreadyMissed, frac: true,
@@ -6786,7 +8070,7 @@ window.StemLab = window.StemLab || {
                 name: t('stem.numberline.dz_slider', 'Decimal marker on the zoomed number line'),
                 valuetext: inView ? NLE.fill(NLB.dzValueText(view.level, t), { v: NLB.dzLabel(pos, view.level) }) :t('stem.numberline.pp_no_marker', 'No marker placed yet. Press an arrow key or tap the line to place it.'),
                 snap: view.step, bigStep: NLE.clean(view.step * 5), describedBy: 'nl-dz-desc', disabled: !!done,
-                onSet: function(v, how) { setDz({ pos: v, fb: fb && fb.kind === 'invalid' ? null : fb }); if (how === 'pointer') sfxClick(); }
+                onSet: function(v, how) { setDz({ pos: v, fb: null }); if (how === 'pointer') sfxClick(); }
               }
             }) : null;
             var lineEl = placeLine && h('div', { key: 'line', className: 'rounded-xl border-2 border-blue-200 p-2', style: { background: P.bg } }, lineSvgEl);
@@ -6806,10 +8090,10 @@ window.StemLab = window.StemLab || {
               body.push(h('div', { key: 'zl' }, renderZoomLensDrawer('decimals')));
             } else if (!item) {
               body.push(h('p', { key: 'in', className: 'text-sm' }, mode === 'place' ? t('stem.numberline.dz_place_intro', 'You get a decimal to place. Put the marker in the right space, zoom in, and repeat until you can land exactly on it. Your placement is graded by where the marker is.') : t('stem.numberline.dz_compare_intro', 'You get two decimals. Decide which sentence is true before anything is shown on a line.')));
-              body.push(h('button', { key: 'go', type: 'button', 'data-nl-start': 'true', style: B44, className: 'w-full ' + btnMain, onClick: function() { newItem(mode); } }, t('stem.numberline.pp_start', 'Start practice')));
+              body.push(h('button', { key: 'go', type: 'button', 'data-nl-start': 'true', style: B44, className: 'w-full ' + btnMain, onClick: function() { newDz(mode); } }, t('stem.numberline.pp_start', 'Start practice')));
             } else if (item.kind === 'dzPlace') {
               var dHints = [t('stem.numberline.dz_h1', 'Start with the tenths digit: which tenth-space is the number in?'), t('stem.numberline.dz_h2', 'Put the marker in that space, then zoom in on it.'), t('stem.numberline.dz_h3', 'Repeat for each digit. A 0 digit means the number is in the first small space, right after the left tick.')];
-              var wStage = Math.min(2, Math.floor((nlbSolved.dzPlace || 0) / 2));
+              var wStage = isFreshReview('dzPlace', item) ? 2 : Math.min(2, Math.floor((nlbSolved.dzPlace || 0) / 2));
               var ex = !done && (wStage < 2 || dzS.exampleOpen) ? exampleFor(item, function(r) { return NLB.genDzPlace(item.band || band, r, tDzCap); }, function(e) { return NLE.near(e.target, item.target, 1e-9); }) : null;
               if (ex) body.push(h('div', { key: 'wk' }, workedB(NLE.fill(t('stem.numberline.dz_q_place', 'Place {n} on the number line. Zoom in as far as you need.'), { n: ex.text }), NLB.dzPlaceSteps(ex, t), dzS.exampleOpen ? 0 : wStage)));
               body.push(h('p', { key: 'q', id: 'nl-dz-prompt', className: 'text-base font-bold' }, NLE.fill(t('stem.numberline.dz_q_place', 'Place {n} on the number line. Zoom in as far as you need.'), { n: item.text })));
@@ -6820,7 +8104,7 @@ window.StemLab = window.StemLab || {
                 !done && hints < dHints.length && h('button', { type: 'button', style: B44, className: btnHint, onClick: function() { setDz({ hints: hints + 1 }); announceToSR(dHints[hints]); } }, NLE.fill(t('stem.numberline.pp_hint_btn', 'Hint {n} of {total}'), { n: hints + 1, total: dHints.length })),
                 !done && wStage === 2 && !dzS.exampleOpen && h('button', { type: 'button', style: B44, className: btnSoft, onClick: function() { setDz({ exampleOpen: true }); } }, t('stem.numberline.pp_show_example', 'Show me an example')),
                 !done && tries >= 2 && allowReveal && h('button', { type: 'button', style: B44, className: btnReveal, onClick: reveal }, t('stem.numberline.pp_reveal', 'Show the answer')),
-                (done || tries >= 2) && h('button', { type: 'button', style: B44, className: btnNext, onClick: function() { newItem('place'); } }, done ? t('stem.numberline.pp_next', 'Next item') : t('stem.numberline.pp_skip', 'Skip to the next item'))));
+                (done || tries >= 2) && h('button', { type: 'button', style: B44, className: btnNext, onClick: function() { newDz('place'); } }, done ? t('stem.numberline.pp_next', 'Next item') : t('stem.numberline.pp_skip', 'Skip to the next item'))));
               body.push(h('div', { key: 'hn' }, hintsEl(dHints, hints)));
               body.push(h('div', { key: 'fb', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
                 nlbFeedback(fb, { item: item, steps: fb && fb.kind === 'correct' ? NLB.dzPlaceSteps(item, t) : null, note: !done ? reviewNote(tries, false) : null }),
@@ -6829,14 +8113,14 @@ window.StemLab = window.StemLab || {
             } else {
               var cHints = [t('stem.numberline.dz_ch1', 'Line up the decimal points. Write both with the same number of decimal places by adding zeros on the end.'), t('stem.numberline.dz_ch2', 'Compare the ones, then the tenths, then the hundredths: the first place that differs decides.')];
               var rels = [['<', t('stem.numberline.dz_rel_lt', '{a} is less than {b}')], ['>', t('stem.numberline.dz_rel_gt', '{a} is greater than {b}')], ['=', t('stem.numberline.dz_rel_eq', '{a} is equal to {b}')]];
-              var wStageC = Math.min(2, Math.floor((nlbSolved.dzCompare || 0) / 2));
-              var exC = !done && wStageC < 2 ? exampleFor(item, function(r) { return NLB.genDzCompare(item.band || band, r, tDzCap); }, function(e) { return e.sa === item.sa && e.sb === item.sb; }) : null;
-              if (exC) body.push(h('div', { key: 'wk' }, workedB(NLE.fill(t('stem.numberline.dz_q_compare', 'Compare {a} and {b}. Choose the sentence that is true.'), { a: exC.sa, b: exC.sb }), NLB.dzCompareSteps(exC, t), wStageC)));
+              var wStageC = isFreshReview('dzCompare', item) ? 2 : Math.min(2, Math.floor((nlbSolved.dzCompare || 0) / 2));
+              var exC = !done && (wStageC < 2 || dzS.exampleOpen) ? exampleFor(item, function(r) { return NLB.genDzCompare(item.band || band, r, tDzCap); }, function(e) { return e.sa === item.sa && e.sb === item.sb; }) : null;
+              if (exC) body.push(h('div', { key: 'wk' }, workedB(NLE.fill(t('stem.numberline.dz_q_compare', 'Compare {a} and {b}. Choose the sentence that is true.'), { a: exC.sa, b: exC.sb }), NLB.dzCompareSteps(exC, t), dzS.exampleOpen ? 0 : wStageC)));
               body.push(h('p', { key: 'q', className: 'text-base font-bold' }, NLE.fill(t('stem.numberline.dz_q_compare', 'Compare {a} and {b}. Choose the sentence that is true.'), { a: item.sa, b: item.sb })));
               body.push(h('div', { key: 'ch', className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': t('stem.numberline.dz_choose', 'Choose a sentence') },
                 rels.map(function(r) {
-                  return h('button', { key: r[0], type: 'button', 'aria-pressed': dzS.choice === r[0], disabled: !!done, style: B44, className: pressCls(dzS.choice === r[0]) + ' disabled:opacity-70',
-                    onClick: function() { setDz({ choice: r[0], fb: fb && fb.kind === 'invalid' ? null : fb }); } }, NLE.fill(r[1], { a: item.sa, b: item.sb }));
+                  return h('button', { key: r[0], type: 'button', 'data-nl-start': r[0] === '<' ? 'true' : undefined, 'aria-pressed': dzS.choice === r[0], disabled: !!done, style: B44, className: pressCls(dzS.choice === r[0]) + ' disabled:opacity-70',
+                    onClick: function() { setDz({ choice: r[0], fb: null }); } }, NLE.fill(r[1], { a: item.sa, b: item.sb }));
                 })));
               if (hints > 0 || done) body.push(h('div', { key: 'chart' }, dzPlaceTable([{ label: item.sa, v: item.a, places: Math.max(1, NLB.decPlaces(item.sa)) }, { label: item.sb, v: item.b, places: Math.max(1, NLB.decPlaces(item.sb)) }])));
               if (done) {
@@ -6850,8 +8134,9 @@ window.StemLab = window.StemLab || {
               body.push(h('div', { key: 'btns', className: 'flex flex-wrap gap-2' },
                 !done && h('button', { type: 'button', style: B44, className: btnMain, onClick: check }, t('stem.numberline.pp_check', 'Check my answer')),
                 !done && hints < cHints.length && h('button', { type: 'button', style: B44, className: btnHint, onClick: function() { setDz({ hints: hints + 1 }); announceToSR(cHints[hints]); } }, NLE.fill(t('stem.numberline.pp_hint_btn', 'Hint {n} of {total}'), { n: hints + 1, total: cHints.length })),
+                !done && wStageC === 2 && !dzS.exampleOpen && h('button', { type: 'button', style: B44, className: btnSoft, onClick: function() { setDz({ exampleOpen: true }); } }, t('stem.numberline.pp_show_example', 'Show me an example')),
                 !done && tries >= 2 && allowReveal && h('button', { type: 'button', style: B44, className: btnReveal, onClick: reveal }, t('stem.numberline.pp_reveal', 'Show the answer')),
-                (done || tries >= 2) && h('button', { type: 'button', style: B44, className: btnNext, onClick: function() { newItem('compare'); } }, done ? t('stem.numberline.pp_next', 'Next item') : t('stem.numberline.pp_skip', 'Skip to the next item'))));
+                (done || tries >= 2) && h('button', { type: 'button', style: B44, className: btnNext, onClick: function() { newDz('compare'); } }, done ? t('stem.numberline.pp_next', 'Next item') : t('stem.numberline.pp_skip', 'Skip to the next item'))));
               body.push(h('div', { key: 'hn' }, hintsEl(cHints, hints)));
               body.push(h('div', { key: 'fb', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
                 nlbFeedback(fb, { item: item, steps: fb && fb.kind === 'correct' ? NLB.dzCompareSteps(item, t) : null, note: fb && fb.kind === 'wrong' && !done ? reviewNote(tries, true) : null }),
@@ -6864,15 +8149,15 @@ window.StemLab = window.StemLab || {
           // ═══ TAB: ORDER NUMBERS (fractions, decimals, percents on one line) ═══
           var ordS = (_n.ord && typeof _n.ord === 'object') ? _n.ord : {};
           var setOrd = function(patch) { upd({ ord: Object.assign({}, ordS, patch) }); };
+          var newOrd = function() {
+            var it = freshItem('order', function() { return NLB.genOrder(band); });
+            var patch = nlbServe('order');
+            patch.ord = { item: it, pos: it.nums.map(function() { return null; }), sel: 0, status: 'open', tries: 0, hints: 0, fb: null };
+            upd(patch); sfxNewChallenge();
+            announceToSR(NLE.fill(t('stem.numberline.ord_q', 'Put each number on the line, then check your order from least to greatest: {list}.'), { list: it.nums.map(function(x) { return x.text; }).join(', ') }));
+          };
           var renderOrder = function() {
             var item = okOrd(ordS.item) ? ordS.item : null;
-            var newOrd = function() {
-              var it = NLB.genOrder(band);
-              var patch = nlbServe('order');
-              patch.ord = { item: it, pos: it.nums.map(function() { return null; }), sel: 0, status: 'open', tries: 0, hints: 0, fb: null };
-              upd(patch); sfxNewChallenge();
-              announceToSR(NLE.fill(t('stem.numberline.ord_q', 'Put each number on the line, then check your order from least to greatest: {list}.'), { list: it.nums.map(function(x) { return x.text; }).join(', ') }));
-            };
             if (!item) {
               return h('div', { className: 'space-y-3 rounded-xl border border-blue-200 bg-white p-3 text-slate-900', 'data-nl-order': 'empty' },
                 h('p', { className: 'text-sm' }, t('stem.numberline.ord_intro', 'You get a mix of fractions, decimals and percents. Place each one on the same number line, then check whether your order from least to greatest is right. Feedback names the slip, such as reading a percent as a whole number or thinking a longer decimal is bigger.')),
@@ -6885,7 +8170,7 @@ window.StemLab = window.StemLab || {
             var tries = ordS.tries || 0, hints = ordS.hints || 0, fb = ordS.fb || null;
             var fakeItem = { line: { min: ln.min, max: ln.max, step: ln.step, labels: ln.labels } };
             var prompt = NLE.fill(t('stem.numberline.ord_q', 'Put each number on the line, then check your order from least to greatest: {list}.'), { list: nums.map(function(x) { return x.text; }).join(', ') });
-            var setPos = function(i, v) { var np = pos.slice(); np[i] = v; setOrd({ pos: np, fb: fb && fb.kind === 'invalid' ? null : fb }); };
+            var setPos = function(i, v) { var np = pos.slice(); np[i] = v; setOrd({ pos: np, fb: null }); };
             var placedOrder = nums.map(function(x, i) { return i; }).filter(function(i) { return pos[i] != null; }).sort(function(a, b) { return pos[a] - pos[b]; });
             var unplaced = nums.map(function(x, i) { return i; }).filter(function(i) { return pos[i] == null; });
             var check = function() {
@@ -7048,20 +8333,20 @@ window.StemLab = window.StemLab || {
             if (!parts.length) return NLE.fill(t('stem.numberline.lp_desc_empty', 'Line plot from {a} to {b} inches in steps of 1/{p} inch. No X marks yet.'), { a: a, b: b, p: item.prec });
             return NLE.fill(mine ? t('stem.numberline.lp_desc_mine', 'Your line plot from {a} to {b} inches. X marks: {list}.') : t('stem.numberline.lp_desc_right', 'The correct line plot from {a} to {b} inches. X marks: {list}.'), { a: a, b: b, list: parts.join(', ') });
           };
+          var newMs = function() {
+            var it = freshItem('measure', function() { return NLB.genMeasure(band, Math.random, tMsPrec); });
+            var patch = nlbServe('measure');
+            patch.ms = { item: it, text: '', status: 'open', tries: 0, hints: 0, fb: null, exampleOpen: false };
+            upd(patch); sfxNewChallenge(); announceToSR(NLB.msPrompt(it, t));
+          };
           var renderMeasureOne = function() {
             var item = okMs(msS.item) ? msS.item : null;
-            var newMs = function() {
-              var it = NLB.genMeasure(band, Math.random, tMsPrec);
-              var patch = nlbServe('measure');
-              patch.ms = { item: it, text: '', status: 'open', tries: 0, hints: 0, fb: null, exampleOpen: false };
-              upd(patch); sfxNewChallenge(); announceToSR(NLB.msPrompt(it, t));
-            };
             if (!item) return h('div', { className: 'space-y-2' },
               h('p', { className: 'text-sm' }, t('stem.numberline.ms_intro', 'Read an inch ruler to the nearest half, quarter or eighth of an inch. Some objects do not start at 0. Type the length as a fraction or mixed number, like 2 3/4.')),
               h('button', { type: 'button', 'data-nl-start': 'true', style: B44, className: 'w-full ' + btnMain, onClick: newMs }, t('stem.numberline.pp_start', 'Start practice')));
             var done = msS.status && msS.status !== 'open', tries = msS.tries || 0, hints = msS.hints || 0, fb = msS.fb || null;
             var mHints = NLB.msHints(item, t);
-            var wStage = Math.min(2, Math.floor((nlbSolved.measure || 0) / 2));
+            var wStage = isFreshReview('measure', item) ? 2 : Math.min(2, Math.floor((nlbSolved.measure || 0) / 2));
             var check = function() {
               if (done) return;
               var res = NLB.gradeMeasure(item, msS.text);
@@ -7087,8 +8372,8 @@ window.StemLab = window.StemLab || {
               h('div', { className: 'flex flex-wrap gap-2 items-center' },
                 h('label', { htmlFor: 'nl-ms-input', className: 'text-sm font-bold' }, t('stem.numberline.ms_len_label', 'Length in inches')),
                 h('input', { id: 'nl-ms-input', type: 'text', inputMode: 'text', value: msS.text || '', disabled: !!done, 'aria-describedby': 'nl-ms-prompt', autoComplete: 'off',
-                  onChange: function(e) { setMs({ text: e.target.value, fb: fb && fb.kind === 'invalid' ? null : fb }); },
-                  onKeyDown: function(e) { if (e.key === 'Enter') { e.preventDefault(); check(); } },
+                  onChange: function(e) { setMs({ text: e.target.value, fb: null }); },
+                  onKeyDown: function(e) { if (submitKey(e)) { e.preventDefault(); check(); } },
                   className: 'px-3 py-2 border border-blue-600 rounded-lg text-sm font-mono w-36', style: B44 }),
                 !done && h('button', { type: 'button', style: B44, className: btnMain, onClick: check }, t('stem.numberline.pp_check', 'Check my answer')),
                 !done && hints < mHints.length && h('button', { type: 'button', style: B44, className: btnHint, onClick: function() { setMs({ hints: hints + 1 }); announceToSR(mHints[hints]); } }, NLE.fill(t('stem.numberline.pp_hint_btn', 'Hint {n} of {total}'), { n: hints + 1, total: mHints.length })),
@@ -7101,15 +8386,15 @@ window.StemLab = window.StemLab || {
                 msS.status === 'revealed' && h('div', { className: 'rounded-lg p-3 border-2 bg-white', style: { borderColor: '#047857' } },
                   h('p', { className: 'text-sm font-bold' }, NLE.fill(t('stem.numberline.pp_answer_is', 'The answer is {a}. Here is how to find it:'), { a: NLB.msText(item.target, item.prec) })), stepsList(NLB.msSteps(item, t), 'rv'))));
           };
+          var newLp = function() {
+            var it = freshItem('lineplot', function() { return NLB.genLinePlot(band, Math.random, tMsPrec); });
+            var patch = nlbServe('lineplot');
+            patch.lp = { item: it, counts: it.counts.map(function() { return 0; }), sel: 0, struck: {}, status: 'open', tries: 0, fb: null, q: {} };
+            upd(patch); sfxNewChallenge();
+            announceToSR(t('stem.numberline.lp_start_sr', 'New data set. Build the line plot from the table: one X for each measurement.'));
+          };
           var renderLinePlot = function() {
             var item = okLp(lpS.item) ? lpS.item : null;
-            var newLp = function() {
-              var it = NLB.genLinePlot(band, Math.random, tMsPrec);
-              var patch = nlbServe('lineplot');
-              patch.lp = { item: it, counts: it.counts.map(function() { return 0; }), sel: 0, struck: {}, status: 'open', tries: 0, fb: null, q: {} };
-              upd(patch); sfxNewChallenge();
-              announceToSR(t('stem.numberline.lp_start_sr', 'New data set. Build the line plot from the table: one X for each measurement.'));
-            };
             if (!item) return h('div', { className: 'space-y-2' },
               h('p', { className: 'text-sm' }, t('stem.numberline.lp_intro', 'Make a line plot from a table of measurements: put one X above the right length for each one. Then use your plot to answer questions, including adding and subtracting the fractions.')),
               h('button', { type: 'button', 'data-nl-start': 'true', style: B44, className: 'w-full ' + btnMain, onClick: newLp }, t('stem.numberline.lp_new', 'Get a data set')));
@@ -7194,7 +8479,7 @@ window.StemLab = window.StemLab || {
                   !built && h('p', { id: 'nl-lp-help', className: 'text-xs' }, t('stem.numberline.lp_help_v2', 'Tap the plot above a length to add an X there, or tap an X to remove one. With the keyboard, use the plot or the length buttons: the Up arrow, Enter or Space adds an X; the Down arrow, Delete or Backspace removes one; the Left and Right arrows move between lengths.')),
                   !built && h('div', { role: 'toolbar', 'aria-label': t('stem.numberline.lp_toolbar', 'Line plot lengths'), 'aria-describedby': 'nl-lp-help', className: 'flex flex-wrap gap-1' },
                     counts.map(function(n, c) {
-                      return h('button', { key: c, type: 'button', tabIndex: c === sel ? 0 : -1, style: { minHeight: 44, minWidth: 52 },
+                      return h('button', { key: c, type: 'button', 'data-nl-start': c === sel ? 'true' : undefined, tabIndex: c === sel ? 0 : -1, style: { minHeight: 44, minWidth: 52 },
                         'aria-label': NLE.fill(t('stem.numberline.lp_col_btn', '{v} inches, {n} X marks'), { v: NLB.lpText(item, NLB.lpValue(item, c)), n: n }),
                         onClick: function() { change(c, 1); }, onKeyDown: function(e) { colKey(e, c); },
                         className: 'px-1 py-1 rounded-lg text-xs font-bold font-mono border-2 ' + (c === sel ? 'border-orange-700 bg-orange-50 text-orange-900' : 'border-violet-600 bg-white text-violet-900') },
@@ -7224,14 +8509,14 @@ window.StemLab = window.StemLab || {
                   var checkQ = function() {
                     if (qDone) return;
                     var res = NLB.gradeLpQuestion(q, qs.text);
-                    if (!res.valid) { setQ(i, { fb: { kind: 'invalid', msg: t('stem.numberline.pp_need_text', 'Type an answer first.') } }); return; }
+                    if (!res.valid) { setQ(i, { fb: { kind: 'invalid', msg: entryHelp(qs.text, 'fraction') } }); return; }
                     var nt = qt + 1, missed = !!qs.missed;
                     var nq = Object.assign({}, qState);
                     if (res.ok) {
                       var indep = nt === 1 && !qh;
                       var xp = missed || lpS.status === 'revealed' ? 0 : indep ? 2 : 1;
                       nq[i] = Object.assign({}, qs, { tries: nt, status: 'correct', fb: { kind: 'correct', xp: xp, independent: indep, missed: missed } });
-                      nlbResult('lpq', true, { xp: xp, reason: 'Line plot question', alreadyMissed: missed, frac: true, statePatch: { lp: Object.assign({}, lpS, { q: nq }) } });
+                      nlbResult('lpq', true, { xp: xp, independent: indep, reason: 'Line plot question', alreadyMissed: missed, frac: true, statePatch: { lp: Object.assign({}, lpS, { q: nq }) } });
                       announceToSR(xp > 0 && indep ? t('stem.numberline.pp_correct_indep', 'Correct, on your own.') : t('stem.numberline.pp_correct_support', 'Correct, with support.'));
                       return;
                     }
@@ -7245,7 +8530,7 @@ window.StemLab = window.StemLab || {
                     h('div', { className: 'flex flex-wrap gap-2 items-center' },
                       h('input', { id: qid, type: 'text', value: qs.text || '', disabled: qDone, autoComplete: 'off',
                         onChange: function(e) { setQ(i, { text: e.target.value, fb: null }); },
-                        onKeyDown: function(e) { if (e.key === 'Enter') { e.preventDefault(); checkQ(); } },
+                        onKeyDown: function(e) { if (submitKey(e)) { e.preventDefault(); checkQ(); } },
                         className: 'px-3 py-2 border border-blue-600 rounded-lg text-sm font-mono w-32', style: B44 }),
                       !qDone && h('button', { type: 'button', style: B44, className: btnMain, onClick: checkQ }, t('stem.numberline.pp_check', 'Check my answer')),
                       !qDone && qh < qHints.length && h('button', { type: 'button', style: B44, className: btnHint, onClick: function() { setQ(i, { hints: qh + 1 }); announceToSR(qHints[qh]); } }, NLE.fill(t('stem.numberline.pp_hint_btn', 'Hint {n} of {total}'), { n: qh + 1, total: qHints.length })),
@@ -7274,7 +8559,7 @@ window.StemLab = window.StemLab || {
           var setIc = function(patch) { upd(Object.assign(icS.quiet && icS.item ? nlbServe(icS.item.kind) : {}, { ic: Object.assign({}, icS, patch, { quiet: false }) })); };
           // kind is optional (the learning path asks for a particular kind).
           var icNew = function(kind, extra, quiet) {
-            var it = NLB.genIc(band, Math.random, typeof kind === 'string' ? kind : undefined);
+            var it = freshItem(kind, function() { return NLB.genIc(band, Math.random, typeof kind === 'string' ? kind : undefined); });
             var patch = Object.assign(quiet ? {} : nlbServe(it.kind), extra || {});
             patch.ic = { item: it, pos: null, text: '', choice: null, status: 'open', tries: 0, hints: 0, fb: null, dir: icS.dir || null, shown: false, quiet: quiet === true };
             upd(patch); if (!quiet) { sfxNewChallenge(); announceToSR(NLB.icPrompt(it, t)); }
@@ -7296,15 +8581,15 @@ window.StemLab = window.StemLab || {
                 renderVectorFlipDrawer('intctx'));
             }
             var vertical = dirOf === 'vertical';
-            var done = icS.status && icS.status !== 'open', tries = icS.tries || 0, hints = icS.hints || 0, fb = icS.fb || null;
             var isPos = item.answer === 'position', isChoice = item.answer === 'choice';
+            var done = icS.status && icS.status !== 'open', tries = icS.tries || 0, hints = icS.hints || (isChoice && icS.shown ? 1 : 0), fb = icS.fb || null;
             var prompt = NLB.icPrompt(item, t);
             var iHints = NLB.icHints(item, t);
             var ctxTitle = item.ctx === 'temp' ? NLE.fill(t('stem.numberline.ic_ctx_temp', 'Temperature (°{u})'), { u: item.unit }) : item.ctx === 'elev' ? t('stem.numberline.ic_ctx_elev', 'Elevation in metres (0 is sea level)') : t('stem.numberline.ic_ctx_money', 'Bank balance in dollars (below 0 means money owed)');
             var check = function() {
               if (done) return;
               var res = NLB.gradeIc(item, { pos: icS.pos, text: icS.text, choice: icS.choice });
-              if (!res.valid) { var msg = isPos ? t('stem.numberline.pp_need_marker', 'Place your marker first: tap the line or use the arrow keys.') : isChoice ? t('stem.numberline.dz_need_choice', 'Choose one of the sentences first.') : t('stem.numberline.pp_need_text', 'Type an answer first.'); setIc({ fb: { kind: 'invalid', msg: msg } }); announceToSR(msg); return; }
+              if (!res.valid) { var msg = isPos ? t('stem.numberline.pp_need_marker', 'Place your marker first: tap the line or use the arrow keys.') : isChoice ? t('stem.numberline.dz_need_choice', 'Choose one of the sentences first.') : entryHelp(icS.text, 'number'); setIc({ fb: { kind: 'invalid', msg: msg } }); announceToSR(msg); return; }
               var nt = tries + 1, alreadyMissed = !!icS.missed;
               if (res.ok) {
                 var xp = isChoice ? (alreadyMissed ? 0 : hints ? 1 : 3) : nlbXp({ tries: nt, hints: hints, exampleOpen: false, missed: alreadyMissed }, 3, 1);
@@ -7328,23 +8613,32 @@ window.StemLab = window.StemLab || {
               zeroWord: item.ctx === 'elev' ? t('stem.numberline.ic_sea_level', 'sea level') : null,
               desc: NLE.fill(t('stem.numberline.ic_line_desc', '{title}: a number line from {min} to {max}, with a tick every {s} and labels every {L}.'), { title: ctxTitle, min: dispNum(item.line.min), max: dispNum(item.line.max), s: item.line.step, L: item.line.labels[1] - item.line.labels[0] }) + (points.length ? ' ' + NLE.fill(t('stem.numberline.ic_points_desc', 'Marked: {list}.'), { list: points.map(function(p) { return p.label; }).join(', ') }) : ''),
               slider: isPos ? { name: item.ctx === 'temp' ? NLE.fill(t('stem.numberline.ic_slider_temp', 'Your marker on the temperature line (°{u})'), { u: item.unit }) : item.ctx === 'elev' ? t('stem.numberline.ic_slider_elev', 'Your marker on the elevation line') : t('stem.numberline.ic_slider_money', 'Your marker on the bank balance line'), valuetext: NLB.icSpot(item.line, icS.pos, vertical, t), snap: item.line.snap, bigStep: item.line.labels[1] - item.line.labels[0], describedBy: 'nl-ic-prompt nl-ic-desc', disabled: !!done,
-                onSet: function(v, how) { setIc({ pos: v, fb: fb && fb.kind === 'invalid' ? null : fb }); if (how === 'pointer') sfxClick(); } } : null };
-            var lineEl = vertical ? vlineSvg(lineO) : lineSvg(Object.assign({}, lineO, { height: 170, axisY: 100 }));
+                onSet: function(v, how) { setIc({ pos: v, fb: null }); if (how === 'pointer') sfxClick(); } } : null };
+            var stagger = narrow && item.line.labels.length > 8;
+            var lineEl = vertical ? vlineSvg(Object.assign({}, lineO, { scene: item.ctx, height: narrow ? 368 : 390 })) :
+              lineSvg(Object.assign({}, lineO, { height: stagger ? 196 : 170, axisY: 100, stagger: stagger }));
             var choices = isChoice ? NLB.icChoices(item, t) : [];
             return h('div', { className: 'space-y-3 rounded-xl border border-sky-200 bg-white p-3 text-slate-900', 'data-nl-intctx': item.kind, 'data-nl-dir': dirOf },
-              dirBar,
-              h('p', { className: 'text-xs font-bold uppercase tracking-wide text-sky-800' }, ctxTitle),
-              h('p', { id: 'nl-ic-prompt', className: 'text-base font-bold' }, prompt),
+              h('div', { className: 'nl-ic-question' },
+                h('div', null, h('p', null, ctxTitle),
+                  h('p', { id: 'nl-ic-prompt', className: 'text-base font-bold' }, prompt)),
+                dirBar),
+              h('div', { className: 'nl-ic-practice' },
               h('div', { className: 'rounded-xl border-2 border-sky-200 p-2', style: { background: P.bg } }, lineEl),
-              h('p', { id: 'nl-ic-desc', className: 'text-xs' }, lineO.desc),
-              isPos && h('p', { className: 'text-xs' }, vertical ? t('stem.numberline.ic_keys_v', 'Tap or drag on the line, or focus it and use the Up and Down arrow keys (Page Up and Page Down jump between labels).') : t('stem.numberline.pp_keys', 'Tap or drag on the line, or focus it and use the arrow keys (Page Up and Page Down jump a whole space; Home and End go to the ends).')),
+              h('div', { className: 'nl-ic-reading' },
+              h('p', { id: 'nl-ic-desc', className: isPos ? 'sr-only' : 'text-xs' }, lineO.desc),
+              // Keep the same relative position available to sighted learners
+              // and screen reader users, without supplying the unlabelled value.
+              isPos && h('p', { 'aria-hidden': true },
+                h('strong', null, NLE.fill(t('stem.numberline.nl_desc_minor', 'Small ticks every {minor}.'), { minor: dispNum(item.line.step) })),
+                ' ', lineO.slider.valuetext),
               isChoice && h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': t('stem.numberline.ic_choose', 'Choose your answer') },
-                choices.map(function(c, i) { return h('button', { key: i, type: 'button', 'data-nl-start': i === 0 ? 'true' : undefined, 'aria-pressed': icS.choice === i, disabled: !!done, style: B44, className: pressCls(icS.choice === i) + ' font-mono disabled:opacity-70', onClick: function() { setIc({ choice: i, fb: fb && fb.kind === 'invalid' ? null : fb }); } }, c); })),
+                choices.map(function(c, i) { return h('button', { key: i, type: 'button', 'data-nl-start': i === 0 ? 'true' : undefined, 'aria-pressed': icS.choice === i, disabled: !!done, style: B44, className: pressCls(icS.choice === i) + ' font-mono disabled:opacity-70', onClick: function() { setIc({ choice: i, fb: null }); } }, c); })),
               item.answer === 'number' && h('div', { className: 'flex flex-wrap gap-2 items-center' },
                 h('label', { htmlFor: 'nl-ic-input', className: 'text-sm font-bold' }, t('stem.numberline.pp_answer', 'Your answer')),
                 h('input', { id: 'nl-ic-input', type: 'text', value: icS.text || '', disabled: !!done, autoComplete: 'off', 'aria-describedby': 'nl-ic-prompt',
-                  onChange: function(e) { setIc({ text: e.target.value, fb: fb && fb.kind === 'invalid' ? null : fb }); },
-                  onKeyDown: function(e) { if (e.key === 'Enter') { e.preventDefault(); check(); } },
+                  onChange: function(e) { setIc({ text: e.target.value, fb: null }); },
+                  onKeyDown: function(e) { if (submitKey(e)) { e.preventDefault(); check(); } },
                   className: 'px-3 py-2 border border-blue-600 rounded-lg text-sm font-mono w-32', style: B44 })),
               h('div', { className: 'flex flex-wrap gap-2' },
                 !done && h('button', { type: 'button', style: B44, className: btnMain, onClick: check }, isPos ? t('stem.numberline.pp_check_place', 'Check my placement') : t('stem.numberline.pp_check', 'Check my answer')),
@@ -7352,11 +8646,14 @@ window.StemLab = window.StemLab || {
                 !done && tries >= 2 && allowReveal && h('button', { type: 'button', style: B44, className: btnReveal, onClick: function() { setIc({ status: 'revealed' }); announceToSR(NLB.icSteps(item, t).join(' ')); } }, t('stem.numberline.pp_reveal', 'Show the answer')),
                 (done || tries >= 2) && h('button', { type: 'button', style: B44, className: btnNext, onClick: newIc }, done ? t('stem.numberline.pp_next', 'Next item') : t('stem.numberline.pp_skip', 'Skip to the next item'))),
               hintsEl(iHints, hints),
+              isPos && !done && h('details', { className: 'nl-keys' },
+                h('summary', null, t('stem.numberline.pp_keys_summary', 'Keyboard keys')),
+                h('p', { className: 'text-xs' }, vertical ? t('stem.numberline.ic_keys_v', 'Tap or drag on the line, or focus it and use the Up and Down arrow keys (Page Up and Page Down jump between labels).') : t('stem.numberline.pp_keys', 'Tap or drag on the line, or focus it and use the arrow keys (Page Up and Page Down jump a whole space; Home and End go to the ends).'))),
               h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
                 nlbFeedback(fb, { item: item, steps: fb && fb.kind === 'correct' ? NLB.icSteps(item, t) : null, note: fb && fb.kind === 'wrong' && !done ? reviewNote(tries, isChoice) : null }),
                 (icS.status === 'revealed' || icS.status === 'missed') && h('div', { className: 'rounded-lg p-3 border-2 bg-white', style: { borderColor: '#047857' } },
                   h('p', { className: 'text-sm font-bold' }, NLE.fill(t('stem.numberline.pp_answer_is', 'The answer is {a}. Here is how to find it:'), { a: NLB.icAnswerText(item, t) })), stepsList(NLB.icSteps(item, t), 'rv'))),
-              renderVectorFlipDrawer('intctx'));
+              renderVectorFlipDrawer('intctx'))));
           };
 
           // ═══ CER INVESTIGATION: "Is a fraction with a bigger denominator always smaller?" ═══
@@ -7491,6 +8788,103 @@ window.StemLab = window.StemLab || {
           var moreTabIds = young && !teacherView ? tabOrder.more.filter(function(id) { return id === tab; }) : tabOrder.more;
           var tabs = tabOrder.core.concat(moreTabIds).map(function(id) { var td = _hasOwn(TAB_DEFS, id) ? TAB_DEFS[id] : TAB_DEFS.explore; return { id: id, icon: td.icon, label: td.label, core: tabOrder.core.indexOf(id) !== -1 }; });
 
+          // The learner list is a projection of the current level, never a copy
+          // of a teacher row. Only known, available skills can launch an activity.
+          var reviewRef = React.useRef(null);
+          var reviewConfirmState = React.useState(null);
+          var confirmingReview = reviewConfirmState[0], setConfirmingReview = reviewConfirmState[1];
+          var routeForSkill = function(type) {
+            if (typeof type !== 'string') return null;
+            if (NLE.typesFor(band, allowedTypes).indexOf(type) !== -1 && lockMode !== 'quick') {
+              return { tab: 'challenges', mode: 'place', work: pp, start: function() { ppNew(type); } };
+            }
+            if (quickTypes().indexOf(type) !== -1 && lockMode !== 'place') {
+              return { tab: 'challenges', mode: 'quick', work: challenge, start: function() { genChallenge(type); } };
+            }
+            if (NLB.icKinds(band).indexOf(type) !== -1) {
+              return { tab: 'intctx', work: icS, start: function() { icNew(type); } };
+            }
+            switch (type) {
+              case 'dzPlace': case 'dzCompare':
+                return { tab: 'decimals', work: dzS, start: function() { newDz(type === 'dzPlace' ? 'place' : 'compare'); } };
+              case 'order': return { tab: 'order', work: ordS, start: newOrd };
+              case 'measure': return { tab: 'measure', mode: 'measure', work: msS, start: newMs };
+              case 'lineplot': case 'lpq': return { tab: 'measure', mode: 'plot', work: lpS, start: newLp };
+              case 'skip': return { tab: 'skipcount', start: function() {
+                if (_n.skipShown == null || _n.skipShown >= skipCount) upd({ skipShown: 0 });
+              } };
+            }
+            return null;
+          };
+          var reviewRoute = function(type) {
+            var route = routeForSkill(type);
+            return route && (!young || teacherView || tabOrder.core.indexOf(route.tab) !== -1) ? route : null;
+          };
+          var reviewWouldReplaceWork = function(route) {
+            var w = route.work;
+            if (!w) return false;
+            if (route.mode === 'quick') return !w.solved && !w.revealed && !!(answer || w.tries || w.hintShown || _n.challengeSupportUsed);
+            if (route.mode === 'plot' && okLp(w.item) && w.status === 'correct') {
+              return w.item.questions.some(function(q, i) { return !w.q || !w.q[i] || w.q[i].status !== 'correct'; });
+            }
+            if (w.status && w.status !== 'open') return false;
+            return !!(w.tries || w.hints || w.text || w.exampleOpen || w.shown || w.choice != null ||
+              (Array.isArray(w.pos) ? w.pos.some(function(p) { return p != null; }) : w.pos != null) ||
+              (Array.isArray(w.counts) && w.counts.some(Boolean)) || (w.struck && Object.keys(w.struck).length));
+          };
+          var visitReview = function(type, action) {
+            var route = reviewRoute(type);
+            if (!route || !pendingFor(type)) return;
+            if (!action && reviewWouldReplaceWork(route)) {
+              setConfirmingReview(type);
+              return;
+            }
+            setConfirmingReview(null);
+            if (reviewRef.current) reviewRef.current.open = false;
+            var patch = { tab: route.tab, showAITutor: false };
+            if (route.tab === 'challenges') patch.challengeMode = route.mode;
+            if (route.tab === 'measure') patch.msMode = route.mode;
+            pathFocusRef.current = { tab: route.tab, tries: 0, at: Date.now() };
+            upd(patch);
+            if (action !== 'keep') route.start();
+          };
+          var renderReview = function() {
+            var rows = [], seen = Object.create(null);
+            for (var i = ppMissed.length - 1; i >= 0; i--) {
+              var m = ppMissed[i];
+              if (!m || m.band !== band || !reviewRoute(m.type) || seen[m.type]) continue;
+              seen[m.type] = true;
+              rows.push({ type: m.type, done: !pendingFor(m.type) });
+            }
+            if (!rows.length) return null;
+            var pending = rows.filter(function(r) { return !r.done; });
+            var checked = rows.filter(function(r) { return r.done; });
+            var heading = pending.length ? NLE.fill(t('stem.numberline.review_count', 'Review list · {n} to try'), { n: pending.length })
+              : t('stem.numberline.review_done', 'Review list · all checked');
+            return h('details', { ref: reviewRef, 'data-nl-review': true,
+              className: 'rounded-xl border border-blue-300 bg-blue-50 p-2 text-slate-900', style: { overflowWrap: 'anywhere' },
+              onToggle: function(e) { if (!e.currentTarget.open) setConfirmingReview(null); } },
+              h('summary', { className: 'cursor-pointer rounded-lg px-2 py-3 text-sm font-bold text-blue-900', style: B44 }, heading),
+              h('p', { className: 'px-2 text-sm' }, pending.length
+                ? t('stem.numberline.review_help', 'Pick a skill. Try a new problem without a hint or example. A correct first answer checks off the skill.')
+                : t('stem.numberline.review_complete', 'You got a new problem right on the first check for each skill here.')),
+              h('ul', { className: 'mt-2 space-y-2', style: { listStyle: 'none', padding: 0 } }, pending.map(function(row) {
+                var type = row.type, label = typeName(type);
+                return h('li', { key: type },
+                  h('button', { type: 'button', 'data-nl-review-skill': type, className: btnSoft + ' w-full',
+                    style: { minHeight: 44, textAlign: 'start' }, onClick: function() { visitReview(type); } },
+                    NLE.fill(t('stem.numberline.review_try', 'Practice · {skill}'), { skill: label })),
+                  type === confirmingReview && h('div', { className: 'mt-2 rounded-lg border border-slate-400 bg-white p-3 space-y-2', role: 'group', 'aria-labelledby': 'nl-review-confirm' },
+                    h('p', { id: 'nl-review-confirm', className: 'text-sm font-bold' }, t('stem.numberline.review_replace_note', 'Starting a new problem replaces your unfinished work here.')),
+                    h('div', { className: 'flex flex-wrap gap-2' },
+                      h('button', { type: 'button', 'data-nl-keep-work': true, style: B44, autoFocus: true, className: btnMain, 'aria-describedby': 'nl-review-confirm', onClick: function() { visitReview(type, 'keep'); } }, t('stem.numberline.review_resume', 'Continue my work')),
+                      h('button', { type: 'button', 'data-nl-replace-work': true, style: B44, className: btnSoft, onClick: function() { visitReview(type, 'replace'); } }, t('stem.numberline.review_replace', 'Start a new problem')))));
+              }), checked.map(function(row) {
+                return h('li', { key: row.type, 'data-nl-reviewed': row.type, className: 'px-2 py-1 text-sm font-bold text-green-800' },
+                  NLE.fill(t('stem.numberline.review_checked', 'Checked · {skill}'), { skill: typeName(row.type) }));
+              })));
+          };
+
           // ═══ "START HERE": a short learning path for the band; ticks come from
           // saved progress keys (ppSolvedByType, nlbSolved, fdLandmarksFound, cerDone).
           var pathSteps = function() {
@@ -7542,14 +8936,18 @@ window.StemLab = window.StemLab || {
             var doneCount = steps.filter(function(s) { return s.n >= s.need; }).length;
             var nextIdx = -1;
             steps.forEach(function(s, i) { if (nextIdx < 0 && s.n < s.need) nextIdx = i; });
-            // Phone width: only the next step shows until the student asks for all of them.
-            var compact = narrow && !pathAll && nextIdx >= 0;
-            return h('section', { className: 'rounded-2xl border-2 border-blue-300 bg-white p-3 space-y-2 text-slate-900', 'aria-labelledby': 'nl-path-title', 'data-nl-path': band },
-              h('div', { className: 'flex flex-wrap items-baseline justify-between gap-2' },
-                h('h3', { id: 'nl-path-title', className: 'text-sm font-black text-blue-900' }, t('stem.numberline.path_title', 'Start here')),
-                h('p', { className: 'text-xs font-bold' }, NLE.fill(t('stem.numberline.path_count', '{n} of {total} steps done'), { n: doneCount, total: steps.length }))),
+            var foldPath = ctx.hostOwnsBack || (compactPicker && nextIdx >= 0);
+            var compact = foldPath && !pathAll;
+            var summaryOnly = ctx.hostOwnsBack && (compactPicker || nextIdx < 0);
+            return h('section', { className: 'nl-steps', 'aria-labelledby': 'nl-path-title', 'data-nl-path': band, 'data-compact': compact ? 'true' : 'false' },
+              h('div', { className: 'nl-progress' },
+                h('h3', { id: 'nl-path-title' }, t('stem.numberline.path_title', 'Start here')),
+                h('span', { className: 'nl-progress-ticks', 'aria-hidden': true }, steps.map(function(s, i) {
+                  return h('i', { key: s.id, className: s.n >= s.need ? 'is-done' : i === nextIdx ? 'is-next' : '' });
+                })),
+                h('p', null, NLE.fill(t('stem.numberline.path_count', '{n} of {total} steps done'), { n: doneCount, total: steps.length }))),
               !compact && h('p', { className: 'text-xs' }, bandName(band)),
-              h('ol', { id: 'nl-path-list', className: 'space-y-1', style: { listStyle: 'none', padding: 0, margin: 0 } }, steps.map(function(s, i) {
+              h('ol', { id: 'nl-path-list', hidden: compact && summaryOnly, className: 'space-y-1', style: { listStyle: 'none', padding: 0, margin: 0 } }, steps.map(function(s, i) {
                 var ok = s.n >= s.need, isNext = i === nextIdx;
                 if (compact && !isNext) return null;
                 return h('li', { key: s.id, 'data-nl-path-step': s.id, 'data-done': ok ? 'true' : 'false', className: 'flex flex-wrap items-center gap-2' },
@@ -7559,9 +8957,9 @@ window.StemLab = window.StemLab || {
                     className: 'px-3 py-2 rounded-lg text-sm font-bold border text-left ' + (isNext ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-blue-900 border-blue-600') }, s.label),
                   h('span', { id: 'nl-path-st-' + s.id, className: 'text-xs font-bold' }, ok ? t('stem.numberline.path_done', 'Done') : NLE.fill(t('stem.numberline.path_progress', '{n} of {need} done'), { n: Math.min(s.n, s.need), need: s.need })));
               })),
-              narrow && nextIdx >= 0 && h('button', { type: 'button', 'aria-expanded': !compact, 'aria-controls': 'nl-path-list', style: { minHeight: 44 }, onClick: function() { setPathAll(!pathAll); },
-                className: 'px-3 py-2 rounded-lg text-sm font-bold border border-slate-500 bg-white text-slate-800' },
-                compact ? NLE.fill(t('stem.numberline.path_show_all', 'Show all {n} steps'), { n: steps.length }) : t('stem.numberline.path_show_next', 'Show only the next step')),
+              foldPath && h('button', { type: 'button', 'aria-expanded': !compact, 'aria-controls': 'nl-path-list', style: { minHeight: 44 }, onClick: function() { setPathAll(!pathAll); },
+                className: 'nl-toggle-steps' },
+                compact ? NLE.fill(t('stem.numberline.path_show_all', 'Show all {n} steps'), { n: steps.length }) : summaryOnly ? t('stem.numberline.hide', 'hide') : t('stem.numberline.path_show_next', 'Show only the next step')),
               doneCount === steps.length && h('p', { className: 'text-xs font-bold' }, t('stem.numberline.path_all_done', 'Every step is done. Try the other activities in the tabs below.')));
           };
           var pathAllState = React.useState(false);
@@ -7797,25 +9195,14 @@ window.StemLab = window.StemLab || {
               intctx: t('stem.numberline.start_intctx', 'Read the situation, then place, compare or calculate on a vertical or horizontal number line.')
             };
             var meta = (_isSafeKey(tab) && _hasOwn(TAB_META, tab)) ? TAB_META[tab] : TAB_META.explore;
-            // White host card in light AND dark: accent at 55% clears 4.5:1 on its tint.
-            var heroInk = isContrast ? '#ffff00' : ('rgb(' + [1, 3, 5].map(function(i) { return Math.round(parseInt(meta.accent.substr(i, 2), 16) * 0.55); }).join(',') + ')');
-            return h('div', {
-              style: {
-                padding: '12px 14px', borderRadius: 12,
-                background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)',
-                border: '1px solid ' + meta.accent + '55', borderLeft: '4px solid ' + meta.accent,
-                display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
-              }
-            },
-              h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-              h('div', { style: { flex: 1, minWidth: 220 } },
-                h('h3', { style: { color: heroInk, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-                h('p', { className: 'mt-2 text-sm leading-relaxed' }, (_isSafeKey(tab) && _hasOwn(START, tab)) ? START[tab] : START.explore),
-                h('details', { className: 'math-learning-note' },
-                  h('summary', null, t('stem.numberline.about_model', 'About this activity')),
-                  h('p', { style: { margin: '3px 0 0', color: '#475569', fontSize: 11, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint))
-              )
-            );
+            var heroInk = isContrast ? '#ffff00' : isDark ? 'var(--allo-stem-text, #e2e8f0)'
+              : ('rgb(' + [1, 3, 5].map(function(i) { return Math.round(parseInt(meta.accent.substr(i, 2), 16) * 0.55); }).join(',') + ')');
+            return h('div', { className: 'nl-invite', 'data-theme': isContrast ? 'contrast' : isDark ? 'dark' : 'light', style: { '--nl-tone': meta.soft, '--nl-accent': meta.accent } },
+              h('h3', { style: { color: heroInk } }, meta.title),
+              h('p', null, (_isSafeKey(tab) && _hasOwn(START, tab)) ? START[tab] : START.explore),
+              h('details', { className: 'math-learning-note' },
+                h('summary', null, t('stem.numberline.about_model', 'About this activity')),
+                h('p', null, meta.hint)));
           };
 
           var renderMagCompare = function() {
@@ -7909,11 +9296,16 @@ window.StemLab = window.StemLab || {
             { id: 'inequality', label: t('stem.numberline.link_inequality', 'Open the Inequality grapher') }
           ];
 
-          return h('div', { className: 'space-y-4 max-w-3xl mx-auto animate-in fade-in duration-200', 'data-numberline-root': 'true', 'data-reduce-motion': ctx.reduceMotion ? 'true' : undefined },
-            // Header — Bespoke Number Line Studio Hero Deck
-            h('div', { className: 'nl-hero-deck mb-2' },
+          var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
+          var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark');
+          var selectedActivity = tabs.filter(function(a) { return a.id === tab; })[0] || tabs[0];
+          function pickerGroup(label, choices) {
+            return h('optgroup', { label: label }, choices.map(function(a) { return h('option', { key: a.id, value: a.id }, a.label); }));
+          }
+          return h('div', { className: 'nl-desk space-y-4 mx-auto animate-in fade-in duration-200', 'data-numberline-root': 'true', 'data-numberline-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), 'data-reduce-motion': ctx.reduceMotion ? 'true' : undefined },
+            h('div', { className: ctx.hostOwnsBack ? 'nl-path-header' : 'nl-hero-deck' },
               h('div', { className: 'nl-hero-row' },
-                h('div', { className: 'nl-hero-id' },
+                ctx.hostOwnsBack ? renderPath() : h('div', { className: 'nl-hero-id' },
                   !(ctx.embedded || ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'p-2 rounded-lg transition-colors', 'aria-label': t('stem.numberline.back', 'Back'), style: { minWidth: 40, minHeight: 40, background: ctx.isContrast ? '#000000' : 'rgba(255,255,255,0.12)', border: ctx.isContrast ? '2px solid #00ff00' : '1px solid rgba(255,255,255,0.22)', color: '#ffffff' } },
                     h(ArrowLeft, { size: 18 })),
                   h('svg', { width: 42, height: 42, viewBox: '0 0 64 64', className: 'shrink-0', 'aria-hidden': 'true', focusable: 'false' },
@@ -7941,7 +9333,46 @@ window.StemLab = window.StemLab || {
                 h('div', { className: 'nl-hero-pills' },
                   streak > 0 && h('span', { className: 'nl-telemetry-pill' }, '🔥 ', h('strong', null, NLE.fill(t('stem.numberline.streak_n', 'Streak {n}'), { n: streak }))),
                   bestStreak > 0 && h('span', { className: 'nl-telemetry-pill' }, NLE.fill(t('stem.numberline.best_n', 'Best: {n}'), { n: bestStreak })),
-                  h('span', { className: 'nl-telemetry-pill', 'aria-label': NLE.fill(t('stem.numberline.score_label', 'Score: {c} correct out of {n} checks'), { c: score.correct, n: score.total }) }, t('stem.numberline.pill_score', 'Score'), ' ', h('strong', null, score.correct + '/' + score.total)),
+                  score.total > 0 && h('span', { className: 'nl-telemetry-pill', 'aria-label': NLE.fill(t('stem.numberline.score_label', 'Score: {c} correct out of {n} checks'), { c: score.correct, n: score.total }) }, t('stem.numberline.pill_score', 'Score'), ' ', h('strong', null, score.correct + '/' + score.total)),
+                  h('button', {
+                    type: 'button',
+                    'data-numberline-export': 'sheet',
+                    'aria-label': t('stem.numberline.export_sheet_aria', 'Export Number Line Lab Sheet as printable HTML'),
+                    onClick: function() {
+                      var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+                      var rows = [
+                        ['Active Activity', String(tab || 'explore')],
+                        ['Grade Band', String(band || 'g35')],
+                        ['Current Streak', String(streak || 0) + ' (Best: ' + String(bestStreak || 0) + ')'],
+                        ['Practice Score', score.total > 0 ? (score.correct + ' / ' + score.total) : 'Ready to practice']
+                      ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+                      var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                        '<meta name="referrer" content="no-referrer"><title>Number Line Lab Sheet</title>' +
+                        '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#1d4ed8;margin:0 0 6px;}h2{color:#1e40af;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eff6ff;width:36%;}.line{border-top:2px solid #0f172a;margin:24px 0 8px;display:flex;justify-content:space-between;padding-top:4px;font-family:ui-monospace,Consolas,monospace;font-size:12px;}.box{border:1.5px solid #2563eb;border-radius:8px;padding:12px;background:#eff6ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+                        '<h1>AlloFlow Number Line Lab Sheet</h1><p>Zero-PII printable offline number sense &amp; jump strategy sheet.</p>' +
+                        '<table><tbody>' + rows + '</tbody></table>' +
+                        '<h2>Open Number Line Workspace</h2><div class="line"><span>-10</span><span>-5</span><span>0</span><span>5</span><span>10</span></div>' +
+                        '<div class="box"><strong>Student Strategy Reflection</strong><p>1. Show how you used benchmark numbers (like 0, 1/2, or 10) to place or compare two values:<br>________________________________________________________________________</p>' +
+                        '<p>2. Write a jump equation (start + jump = end) that matches your work on the number line:<br>________________________________________________________________________</p></div></body></html>';
+                      try {
+                        if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                          var u = URL.createObjectURL(blob);
+                          var a = document.createElement('a');
+                          a.href = u;
+                          a.download = 'numberline-lab-sheet.html';
+                          document.body.appendChild(a);
+                          a.click();
+                          document.body.removeChild(a);
+                          setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                          if (typeof announceToSR === 'function') announceToSR(t('stem.numberline.sheet_exported_sr', 'Downloaded printable Number Line Lab Sheet (.html).'));
+                          if (typeof addToast === 'function') addToast(t('stem.numberline.sheet_exported_toast', 'Number Line Lab Sheet (.html) downloaded'), 'success');
+                        }
+                      } catch (_) {}
+                    },
+                    style: { minHeight: 44, padding: '6px 10px', background: ctx.isContrast ? '#000000' : 'rgba(255,255,255,0.14)', border: ctx.isContrast ? '2px solid #ffff00' : '1px solid rgba(255,255,255,0.28)', color: '#ffffff', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+                  }, '\u2B07 ' + t('stem.numberline.export_sheet_btn', 'Export Lab Sheet (.html)')),
                   h('button', { type: 'button',
                     onClick: function() {
                       var next = !muted;
@@ -7950,7 +9381,7 @@ window.StemLab = window.StemLab || {
                       announceToSR(next ? t('stem.numberline.sound_muted', 'Sound muted') : t('stem.numberline.sound_on', 'Sound on'));
                     },
                     'aria-label': muted ? t('stem.numberline.unmute', 'Unmute sound effects') : t('stem.numberline.mute', 'Mute sound effects'),
-                    'aria-pressed': muted, style: { minWidth: 40, minHeight: 40, background: ctx.isContrast ? '#000000' : 'rgba(255,255,255,0.12)', border: ctx.isContrast ? '2px solid #ffff00' : '1px solid rgba(255,255,255,0.22)', color: '#ffffff' },
+                    'aria-pressed': muted, style: { minWidth: 44, minHeight: 44, background: ctx.isContrast ? '#000000' : 'rgba(255,255,255,0.12)', border: ctx.isContrast ? '2px solid #ffff00' : '1px solid rgba(255,255,255,0.22)', color: '#ffffff' },
                     className: 'p-1.5 rounded-lg text-base transition-colors'
                   }, h('span', { 'aria-hidden': 'true' }, muted ? '🔇' : '🔊'))
                 )
@@ -7958,14 +9389,17 @@ window.StemLab = window.StemLab || {
             ),
 
             renderTeacherPanel(),
-            renderPath(),
-            renderNumberLineFocus(),
-
-            // Tab bar: the band's core activities, then the rest (one tablist, two rows).
-            h('div', { role: 'tablist', 'aria-label': t('stem.numberline.number_line_sections', 'Number Line sections'), className: 'space-y-1 bg-blue-50 rounded-xl p-1 border border-blue-200', 'data-nl-tab-order': band },
+            !ctx.hostOwnsBack && renderPath(),
+            h('div', { ref: spaceRef, className: 'nl-workspace' },
+            compactPicker ? h('select', { className: 'nl-activity-picker', 'aria-label': t('stem.numberline.number_line_sections', 'Number Line sections'),
+              value: tab, 'aria-controls': 'numberline-panel-' + tab,
+              onChange: function(e) { sfxClick(); upd({ tab: e.target.value }); } },
+              pickerGroup(t('stem.numberline.tabs_core', 'For your level'), tabs.slice(0, tabOrder.core.length)),
+              moreTabIds.length > 0 && pickerGroup(t('stem.numberline.tabs_more', 'More activities'), tabs.slice(tabOrder.core.length))
+            ) : h('div', { role: 'tablist', 'aria-label': t('stem.numberline.number_line_sections', 'Number Line sections'), 'aria-orientation': 'vertical', className: 'nl-navigation', 'data-nl-tab-order': band },
               (function(btns) {
                 var nCore = tabOrder.core.length;
-                var rowCls = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-1';
+                var rowCls = 'nl-nav-group';
                 var lab = function(txt) { return h('p', { 'aria-hidden': 'true', className: 'text-[0.6875rem] font-black uppercase tracking-wide text-blue-900 px-1' }, txt); };
                 return [
                   h('div', { key: 'core-l' }, lab(t('stem.numberline.tabs_core', 'For your level'))),
@@ -7986,8 +9420,11 @@ window.StemLab = window.StemLab || {
             ),
 
             // The tabpanel wraps the hero AND the tab's real content.
-            h('div', { role: 'tabpanel', id: 'numberline-panel-' + tab, 'aria-labelledby': 'numberline-tab-' + tab, tabIndex: 0, className: 'space-y-4' },
-              renderHero(),
+            h('div', Object.assign({ role: 'tabpanel', id: 'numberline-panel-' + tab, 'aria-labelledby': 'numberline-tab-' + tab, tabIndex: 0, className: 'nl-activity space-y-4' },
+              compactPicker ? { role: 'group', 'aria-labelledby': undefined, 'aria-label': selectedActivity.label } : {}),
+              // The integer prompt already gives the first instruction. On a
+              // phone, keep the full scale with it and put the overview below.
+              !(narrow && tab === 'intctx') && renderHero(),
               tab === 'magCompare' && renderMagCompare(),
               tab === 'magCompare' && renderCer(),
               tab === 'decimals' && renderDecimals(),
@@ -7997,8 +9434,15 @@ window.StemLab = window.StemLab || {
               tab === 'explore' && renderExplore(),
               tab === 'challenges' && renderChallenges(),
               tab === 'skipcount' && renderSkipCount(),
-              tab === 'fracdec' && renderFracDec()
+              tab === 'fracdec' && renderFracDec(),
+              narrow && tab === 'intctx' && renderHero(),
+              renderReview()
             ),
+            !compactPicker && tabs.filter(function(item) { return item.id !== tab; }).map(function(item) {
+              return h('div', { key: item.id, hidden: true, role: 'tabpanel',
+                id: 'numberline-panel-' + item.id, 'aria-labelledby': 'numberline-tab-' + item.id });
+            })),
+            renderNumberLineFocus(),
 
             // Badges
             renderBadges(),
@@ -8048,7 +9492,12 @@ window.StemLab = window.StemLab || {
                 }, h('span', { 'aria-hidden': 'true' }, '⛶')),
                 renderIntegerLab()
               )
-            )
+            ),
+            !showIntLab && h(getNumberLineDensityCanvas(React), {
+              isDark: isDark,
+              isContrast: isContrast,
+              announceToSR: announceToSR
+            })
           );
         }; // End of _NumberLineComponent
       }

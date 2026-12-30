@@ -33,10 +33,12 @@ it('rejects completion records with outside paths or duplicate artifact roles',(
  const g=fixture(),record=JSON.parse(readFileSync(g.record,'utf8'));record.artifacts[1]=record.artifacts[0];writeFileSync(g.record,JSON.stringify(record));expect(N.loadCompletion(g.record,g.fingerprint,g.options.outputDir,false)).toBeNull();
 });
 
-it('reuses unchanged clips across edits and ordering changes but isolates voice, language, mode and runtime',()=>{
+it('reuses unchanged clips across edits, ordering changes, and modes (Wave 57 shared cache) while isolating voice, language, model, style, provider and runtime',()=>{
  const dir=mkdtempSync(join(tmpdir(),'narration-incremental-')),route={provider:'kokoro',language:'en',voice:'af_heart'},segment={text:'Unchanged paragraph.',id:'old',segmentId:'segment-1'};
  const key=N.clipCachePath(dir,'runtime','natural',segment,route);
  expect(N.clipCachePath(dir,'runtime','natural',{...segment,id:'new',segmentId:'segment-9'},route)).toBe(key);
- for(const [runtime,mode,text,r] of [['other','natural',segment.text,route],['runtime','accessible',segment.text,route],['runtime','natural','Edited paragraph.',route],['runtime','natural',segment.text,{...route,voice:'am_adam'}],['runtime','natural',segment.text,{...route,language:'es'}],['runtime','natural',segment.text,{...route,provider:'piper'}]])expect(N.clipCachePath(dir,runtime,mode,{text},r)).not.toBe(key);
+ expect(N.clipCachePath(dir,'runtime','accessible',segment,route)).toBe(key);
+ for(const [runtime,mode,text,r] of [['other','natural',segment.text,route],['runtime','natural','Edited paragraph.',route],['runtime','natural',segment.text,{...route,voice:'am_adam'}],['runtime','natural',segment.text,{...route,language:'es'}],['runtime','natural',segment.text,{...route,provider:'piper'}],['runtime','natural',segment.text,{...route,model:'gemini-3.8-flash-lite-tts'}],['runtime','natural',segment.text,{...route,style:'calm'}]])expect(N.clipCachePath(dir,runtime,mode,{text},r)).not.toBe(key);
+ expect(N.legacyClipCachePath(dir,'runtime','natural',segment,route)).not.toBe(N.legacyClipCachePath(dir,'runtime','accessible',segment,route));
  expect(N.readClipCache(key)).toBeNull();
 });

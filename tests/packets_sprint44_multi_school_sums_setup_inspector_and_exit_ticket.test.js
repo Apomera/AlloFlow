@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -156,7 +157,7 @@ describe('Sprint 44 — Multi-School DISTRICT-SHA256SUMS, Offline Checksum Audit
       steps: [{ minutes: 5, title: 'Word Meanings', studio: 'vocab', note: 'Use | partner talk' }]
     });
     expect(litHref.startsWith('packets-quiz-export.html#')).toBe(true);
-    const parsedLit = qe.parseFormDraftHash(litHref.slice(litHref.indexOf('#')));
+    const parsedLit = qe.parseFormDraftHash(litHref.slice(indexOfOrThrow(litHref, '#')));
     expect(parsedLit).toBeTruthy();
     expect(parsedLit.title).toContain('Group A - Phonics & Vocab — Exit Ticket');
     expect(parsedLit.items.length).toBe(5); // 3 focus words + 1 step example + 1 self-check MC
@@ -179,7 +180,7 @@ describe('Sprint 44 — Multi-School DISTRICT-SHA256SUMS, Offline Checksum Audit
         { minutes: 10, title: 'Base-10 Regrouping', studio: 'place_value', note: 'Trade 10 ones for 1 ten' }
       ]
     });
-    const parsedMath = qe.parseFormDraftHash(mathHref.slice(mathHref.indexOf('#')));
+    const parsedMath = qe.parseFormDraftHash(mathHref.slice(indexOfOrThrow(mathHref, '#')));
     expect(parsedMath.items.length).toBe(3); // 2 steps + 1 MC
     expect(parsedMath.items[1].prompt).toContain('Base-10 Regrouping');
     expect(parsedMath.items[2].type).toBe('mc');
@@ -195,7 +196,7 @@ describe('Sprint 44 — Multi-School DISTRICT-SHA256SUMS, Offline Checksum Audit
     wordsInput.dispatchEvent(new stdDom.window.Event('input'));
 
     const setupQuizHref = stdDom.window.document.getElementById('lb-build-quiz').getAttribute('href');
-    const parsedSetup = qe.parseFormDraftHash(setupQuizHref.slice(setupQuizHref.indexOf('#')));
+    const parsedSetup = qe.parseFormDraftHash(setupQuizHref.slice(indexOfOrThrow(setupQuizHref, '#')));
     expect(parsedSetup.text).toContain('glacier');
     expect(parsedSetup.text).toContain('erosion');
 
@@ -203,7 +204,7 @@ describe('Sprint 44 — Multi-School DISTRICT-SHA256SUMS, Offline Checksum Audit
     stdDom.window.document.getElementById('lb-start').click();
     stdDom.window.document.getElementById('lb-finish-early').click();
     const doneQuizHref = stdDom.window.document.getElementById('lb-done-build-quiz').getAttribute('href');
-    const parsedDone = qe.parseFormDraftHash(doneQuizHref.slice(doneQuizHref.indexOf('#')));
+    const parsedDone = qe.parseFormDraftHash(doneQuizHref.slice(indexOfOrThrow(doneQuizHref, '#')));
     expect(parsedDone.text).toContain('glacier');
 
     // 4. JSDOM: Air-gapped --offline-only Mode A hides #lb-send-drive and blocks Drive redirect

@@ -33,7 +33,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     '.theme-contrast .rk-emblem-box, .theme-contrast .rc-emblem-box, .theme-contrast .rk-subject-badge, .theme-contrast .rc-subject-badge, .theme-contrast .rk-telemetry-pill, .theme-contrast .rc-telemetry-pill, .theme-contrast .rk-cycle-schematic, .theme-contrast .rc-cycle-schematic, .theme-contrast .rk-explorer .rk-brand-mark { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
     '.theme-contrast .rk-starter-label, .theme-contrast .rk-studio-deck h4, .theme-contrast .rk-studio-deck p, .theme-contrast .rc-studio-hero p, .theme-contrast [data-rc-workspace] h2, .theme-contrast [data-rc-workspace] h3 { color: #ffff00 !important; }',
     '.theme-contrast .rk-starter-chip, .theme-contrast .rk-explorer .rk-mode-button, .theme-contrast [data-rc-workspace] [data-rc-jump] { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
-    '.theme-contrast .rk-starter-chip[data-active="true"], .theme-contrast .rk-explorer .rk-mode-button[aria-pressed="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }'
+    '.theme-contrast .rk-starter-chip[data-active="true"], .theme-contrast .rk-explorer .rk-mode-button[aria-pressed="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
+    '.theme-contrast .rk-starter-chip[data-active="true"] *, .theme-contrast .rk-explorer .rk-mode-button[aria-pressed="true"] * { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }'
   ].join('\n');
   document.head.appendChild(st);
 })();
@@ -72,7 +73,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   })();
   // Scoped presentation: no dependency on the host's generated utility bundle.
   var RK_PRESENTATION_CSS = `
-    .rk-explorer { color:#1e293b; min-width:0; }
+    .rk-explorer { color:#1e293b; background:#f8fafc; border-radius:16px; padding:12px; min-width:0; }
     :where(.rk-explorer) button { min-height:32px; min-width:24px; }
     .rk-explorer .rk-shell-header { gap:10px; margin-bottom:14px; }
     .rk-explorer .rk-brand { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:800; letter-spacing:-.025em; }
@@ -150,7 +151,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     .rk-explorer [data-rk-nb-share-chooser][open] > summary { margin-bottom:14px; }
     .rk-explorer [data-rk-nb-share-chooser] fieldset label { padding:4px 6px; border-radius:6px; }
     .rk-explorer [data-rk-nb-share-chooser] label:has(input:checked) { background:#eaf2fb; }
-    .rk-explorer [data-rk-nb-share-chooser] input[type=checkbox] { flex:none; width:18px; height:18px; accent-color:#1e40af; }
+    .rk-explorer input[type=checkbox] { width:24px; height:24px; min-width:24px; min-height:24px; flex-shrink:0; }
+.rk-explorer [data-rk-nb-share-chooser] input[type=checkbox] { flex:none; width:24px; height:24px; accent-color:#1e40af; }
     .rk-explorer .rk-report-actions { display:flex; flex-wrap:wrap; gap:8px; }
     .rk-explorer .rk-report-actions button { min-height:44px; padding:9px 12px; border-radius:8px; border:1px solid #64748b; background:white; color:#1e3a8a; font-size:13px; font-weight:700; }
     .rk-explorer .rk-report-actions button:disabled { border-style:dashed; background:#f1f5f9; color:#475569; }
@@ -272,7 +274,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     .rk-explorer .rk-catalogue-controls button { font-weight:700; }
     .rk-explorer .rk-catalogue-controls button:disabled { color:#64748b; background:#e2e8f0; cursor:default; }
     .rk-explorer .rk-catalogue-controls .rk-saved-filter { display:flex; align-items:center; gap:9px; min-height:44px; margin:8px 0; cursor:pointer; }
-    .rk-explorer .rk-catalogue-controls .rk-saved-filter input { width:20px; min-height:20px; height:20px; flex:none; accent-color:#115e59; }
+    .rk-explorer .rk-catalogue-controls .rk-saved-filter input { width:24px; min-height:24px; height:24px; flex:none; accent-color:#115e59; }
     .rk-explorer .rk-study-card { margin:16px 0; padding:15px; border:1px solid #94b9ac; border-radius:14px; background:#f3f8f5; color:#173d32; }
     .rk-explorer .rk-study-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
     .rk-explorer .rk-study-card h5 { margin:0; font-size:16px; line-height:1.4; font-weight:800; }
@@ -1116,7 +1118,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   // floor for normal text. Removed; the Tailwind utility already clears AA
   // comfortably on its own. (Kept literal-free so the contrast test can assert
   // the override is gone by string match.)
-  if (typeof document !== 'undefined' && document.head && !document.getElementById('rock-a11y')) { var _s = document.createElement('style'); _s.id = 'rock-a11y'; _s.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }'; document.head.appendChild(_s); }
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('rock-a11y')) { var _s = document.createElement('style'); _s.id = 'rock-a11y'; _s.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } } @media print { [data-stem-tool-shell="rocks"] :is(button, [role="tablist"], input[type="range"]), [data-stem-tool-shell="rockCycle"] :is(button, [role="tablist"], input[type="range"]) { display: none !important; } [data-stem-tool-shell="rocks"], [data-stem-tool-shell="rocks"] *, [data-stem-tool-shell="rockCycle"], [data-stem-tool-shell="rockCycle"] * { background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: none !important; } [data-stem-tool-shell="rocks"] :is(canvas, svg, table), [data-stem-tool-shell="rockCycle"] :is(canvas, svg, table) { break-inside: avoid; max-width: 100%; } }'; document.head.appendChild(_s); }
 
   // WCAG 4.1.3: Status live region for dynamic content announcements
   (function() {
@@ -5118,6 +5120,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
   // Scene builder handed to the host viewer shell.
   function rkBuildCrystalScene(THREE, api) {
+    if (api && api.renderer) configureRocksRenderer(THREE, api.renderer, null, null);
     var meshes = {};
     var picks = [];
     var m = _rkCrystalBox.mineral;
@@ -5993,7 +5996,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var color = new THREE.Color((m && m.color) || '#cbd5e1');
     var mat;
     if (cls === 'metallic') {
-      mat = new THREE.MeshStandardMaterial({ color: color, metalness: 1.0, roughness: 0.28, envMap: env, envMapIntensity: 1.5, flatShading: true });
+      mat = new THREE.MeshStandardMaterial({ color: color, metalness: 1.0, roughness: 0.28, envMap: env, envMapIntensity: 1.55, flatShading: true });
     } else if (cls === 'glassy') {
       mat = new THREE.MeshPhysicalMaterial({ color: color, metalness: 0.0, roughness: 0.05, envMap: env, envMapIntensity: 1.1, transparent: true, opacity: 0.96, flatShading: true });
       if ('clearcoat' in mat) { mat.clearcoat = 1.0; mat.clearcoatRoughness = 0.04; }
@@ -6009,7 +6012,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         else mat.sheen = new THREE.Color('#fbcfe8');
       }
     } else {
-      mat = new THREE.MeshStandardMaterial({ color: color, metalness: 0.0, roughness: 1.0, flatShading: true });
+      mat = new THREE.MeshStandardMaterial({ color: color, metalness: 0.04, roughness: 0.94, flatShading: true });
     }
     if (!contrast && uniforms && mat && typeof mat.onBeforeCompile === 'function') {
       var spMode = cls === 'metallic' ? 2 : (isSilky ? 3 : (cls === 'pearly' ? 1 : (cls === 'glassy' ? 0 : 4)));
@@ -6071,6 +6074,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return mat;
   }
   function rkBuildSpecimenScene(THREE, api) {
+    if (api && api.renderer) configureRocksRenderer(THREE, api.renderer, null, null);
     var meshes = {}, picks = [];
     var m = _rkSpecimenBox.mineral;
     if (!m) return { meshes: meshes, picks: picks, anchor: null };
@@ -8927,8 +8931,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       }
     },
       h('style', null, _RK_W53_STYLE),
-      h('h4', { id: 'rk-offline-coach-title', style: { margin: '0 0 6px', fontSize: 18, fontWeight: 800, color: pal.ink } },
-        __alloT('stem.rocks.w53_coach_title', 'Offline Petrologist Claim-Evidence Coach')),
+      h('details', { 'data-rk-offline-coach-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', color: pal.ink } },
+          h('span', { id: 'rk-offline-coach-title', role: 'heading', 'aria-level': 4, style: { fontSize: 18, fontWeight: 800, color: pal.ink } },
+            __alloT('stem.rocks.w53_coach_title', 'Offline Petrologist Claim-Evidence Coach'))
+        ),
+        h('div', { style: { marginTop: 10 } },
       h('p', { style: { margin: '0 0 12px', fontSize: 13, lineHeight: 1.55, color: pal.muted } },
         __alloT('stem.rocks.w53_coach_intro', 'Works 100% offline with zero AI required. Choose a look-alike pair, make your claim, and justify it with diagnostic evidence.')),
       h('div', { role: 'group', 'aria-label': __alloT('stem.rocks.w53_coach_scenarios_aria', 'Diagnostic scenario selector'), style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 } },
@@ -9008,9 +9016,764 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           }))
         )
       )
+        )
+      )
     );
   }
 
+
+  // ── Wave 8 Pure Igneous Bowen Cooling Simulator, Mohs Mineral ID, 3D PBR Polish & HiDPI Micrograph ──
+  function _rkClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function configureRocksRenderer(THREE, renderer, container, onResize) {
+    if (!renderer) return null;
+    var dpr = _rkClampedDpr();
+    if (typeof renderer.setPixelRatio === 'function') renderer.setPixelRatio(dpr);
+    if (THREE && THREE.ACESFilmicToneMapping != null) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+    }
+    if (renderer.shadowMap) {
+      renderer.shadowMap.enabled = true;
+      if (THREE && THREE.PCFSoftShadowMap != null) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    }
+    if (container && typeof ResizeObserver === 'function') {
+      var ro = new ResizeObserver(function () {
+        if (typeof onResize === 'function') onResize();
+      });
+      ro.observe(container);
+      return ro;
+    }
+    return null;
+  }
+
+  var RK_MAGMA_PROFILES = {
+    ultramafic: {
+      id: 'ultramafic', label: 'Ultramafic', silicaPct: 42, dryLiquidusC: 1600, drySolidusC: 1150,
+      rocks: { glassy: 'Ultramafic Glass', aphanitic: 'Komatiite', porphyritic: 'Porphyritic Komatiite', phaneritic: 'Peridotite', pegmatitic: 'Ultramafic Pegmatite' },
+      minerals: [
+        { mineral: 'Olivine', branch: 'discontinuous', baseTempC: 1450, modalPct: 68, color: '#65a30d' },
+        { mineral: 'Pyroxene', branch: 'discontinuous', baseTempC: 1280, modalPct: 26, color: '#14532d' },
+        { mineral: 'Ca-rich Plagioclase', branch: 'continuous', baseTempC: 1220, modalPct: 6, color: '#94a3b8' }
+      ]
+    },
+    mafic: {
+      id: 'mafic', label: 'Mafic (Basaltic)', silicaPct: 50, dryLiquidusC: 1220, drySolidusC: 980,
+      rocks: { glassy: 'Basaltic Glass (Tachylite)', aphanitic: 'Basalt', porphyritic: 'Porphyritic Basalt', phaneritic: 'Gabbro', pegmatitic: 'Gabbro Pegmatite' },
+      minerals: [
+        { mineral: 'Olivine', branch: 'discontinuous', baseTempC: 1210, modalPct: 16, color: '#65a30d' },
+        { mineral: 'Ca-rich Plagioclase', branch: 'continuous', baseTempC: 1190, modalPct: 48, color: '#94a3b8' },
+        { mineral: 'Pyroxene', branch: 'discontinuous', baseTempC: 1130, modalPct: 30, color: '#1e3a2f' },
+        { mineral: 'Amphibole', branch: 'discontinuous', baseTempC: 1020, modalPct: 6, color: '#1f2937' }
+      ]
+    },
+    intermediate: {
+      id: 'intermediate', label: 'Intermediate (Andesitic)', silicaPct: 60, dryLiquidusC: 1100, drySolidusC: 820,
+      rocks: { glassy: 'Andesitic Obsidian', aphanitic: 'Andesite', porphyritic: 'Porphyritic Andesite', phaneritic: 'Diorite', pegmatitic: 'Diorite Pegmatite' },
+      minerals: [
+        { mineral: 'Intermediate Plagioclase', branch: 'continuous', baseTempC: 1060, modalPct: 52, color: '#cbd5e1' },
+        { mineral: 'Amphibole', branch: 'discontinuous', baseTempC: 980, modalPct: 24, color: '#334155' },
+        { mineral: 'Biotite', branch: 'discontinuous', baseTempC: 890, modalPct: 14, color: '#451a03' },
+        { mineral: 'Quartz', branch: 'felsic', baseTempC: 840, modalPct: 10, color: '#e2e8f0' }
+      ]
+    },
+    felsic: {
+      id: 'felsic', label: 'Felsic (Granitic)', silicaPct: 72, dryLiquidusC: 980, drySolidusC: 680,
+      rocks: { glassy: 'Obsidian', aphanitic: 'Rhyolite', porphyritic: 'Porphyritic Rhyolite', phaneritic: 'Granite', pegmatitic: 'Granitic Pegmatite' },
+      minerals: [
+        { mineral: 'Na-rich Plagioclase', branch: 'continuous', baseTempC: 900, modalPct: 24, color: '#e2e8f0' },
+        { mineral: 'Biotite', branch: 'discontinuous', baseTempC: 850, modalPct: 10, color: '#3f2718' },
+        { mineral: 'K-Feldspar (Orthoclase)', branch: 'felsic', baseTempC: 790, modalPct: 32, color: '#fda4af' },
+        { mineral: 'Muscovite', branch: 'felsic', baseTempC: 745, modalPct: 6, color: '#fef3c7' },
+        { mineral: 'Quartz', branch: 'felsic', baseTempC: 705, modalPct: 28, color: '#f8fafc' }
+      ]
+    }
+  };
+
+  function simulateIgneousCooling(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var rawType = String(cfg.magmaType || 'felsic').toLowerCase().trim();
+    var profile = RK_MAGMA_PROFILES[rawType] || RK_MAGMA_PROFILES.felsic;
+    var depthKm = Number.isFinite(Number(cfg.depthKm)) ? Math.max(0, Math.min(40, Number(cfg.depthKm))) : 6;
+    var waterPct = Number.isFinite(Number(cfg.waterPct)) ? Math.max(0, Math.min(8, Number(cfg.waterPct))) : 1.5;
+
+    // Derive thermal-diffusion cooling rate from depth when not explicitly provided
+    var coolingRateCPerKyr;
+    if (cfg.coolingRateCPerKyr !== undefined && cfg.coolingRateCPerKyr !== null && Number.isFinite(Number(cfg.coolingRateCPerKyr))) {
+      coolingRateCPerKyr = Math.max(0.01, Math.min(1e8, Number(cfg.coolingRateCPerKyr)));
+    } else {
+      coolingRateCPerKyr = Math.max(0.2, 120000 / (1 + 28 * Math.pow(depthKm, 2.3)));
+    }
+
+    // Water depresses solidus/liquidus; lithostatic pressure modestly raises dry solidus
+    var waterSolidusDrop = 28 * waterPct;
+    var waterLiquidusDrop = 16 * waterPct;
+    var pressureShift = 3.2 * depthKm;
+    var solidusC = Math.max(520, Math.round(profile.drySolidusC - waterSolidusDrop + pressureShift * 0.55));
+    var liquidusC = Math.max(solidusC + 70, Math.round(profile.dryLiquidusC - waterLiquidusDrop + pressureShift * 0.85));
+
+    // Effective cooling rate accounts for volatile-enhanced ionic diffusivity
+    var effectiveRate = coolingRateCPerKyr / (1 + 0.35 * waterPct);
+    var texture;
+    if (coolingRateCPerKyr >= 50000) texture = 'glassy';
+    else if (coolingRateCPerKyr >= 500) texture = 'aphanitic';
+    else if (coolingRateCPerKyr >= 40) texture = 'porphyritic';
+    else if (coolingRateCPerKyr < 1.5 || (coolingRateCPerKyr < 5 && waterPct >= 4)) texture = 'pegmatitic';
+    else texture = 'phaneritic';
+
+    // Strictly monotonic inverse relationship between cooling rate and crystal grain size
+    var meanGrainSizeMm = texture === 'glassy'
+      ? Math.max(0.001, 0.01 * (50000 / coolingRateCPerKyr))
+      : Math.min(85, Math.max(0.06, 18 * Math.pow(Math.max(0.01, effectiveRate), -0.45)));
+    if (texture === 'pegmatitic' && meanGrainSizeMm < 20) meanGrainSizeMm = 20 + (5 - Math.min(5, coolingRateCPerKyr)) * 4;
+
+    var tempSpanC = Math.max(1, liquidusC - solidusC);
+    var coolingTimeKyr = tempSpanC / coolingRateCPerKyr;
+
+    // Bowen crystallization sequence scaled smoothly into [solidusC, liquidusC]
+    var baseMin = profile.minerals[profile.minerals.length - 1].baseTempC;
+    var baseMax = profile.minerals[0].baseTempC;
+    var baseSpan = Math.max(1, baseMax - baseMin);
+    var bowenSequence = profile.minerals.map(function (m) {
+      var frac = (m.baseTempC - baseMin) / baseSpan;
+      var tCryst = Math.round(solidusC + (0.08 + 0.86 * frac) * tempSpanC);
+      return {
+        mineral: m.mineral,
+        branch: m.branch,
+        crystallizationTempC: tCryst,
+        modalPct: m.modalPct,
+        color: m.color
+      };
+    }).sort(function (a, b) { return b.crystallizationTempC - a.crystallizationTempC; });
+
+    var crystallizationCurve = [];
+    for (var i = 0; i <= 10; i++) {
+      var fracCool = i / 10;
+      var tempNow = Math.round(liquidusC - fracCool * tempSpanC);
+      var solidPct = texture === 'glassy' ? 0 : Math.round(fracCool * 100);
+      var activeMinerals = bowenSequence.filter(function (b) { return tempNow <= b.crystallizationTempC; }).map(function (b) { return b.mineral; });
+      crystallizationCurve.push({
+        step: i,
+        tempC: tempNow,
+        progressPct: Math.round(fracCool * 100),
+        crystalFraction: solidPct / 100,
+        meltFraction: Math.max(0, 1 - fracCool),
+        crystallizedMinerals: texture === 'glassy' ? [] : activeMinerals
+      });
+    }
+
+    return {
+      magmaType: profile.id,
+      magmaLabel: profile.label,
+      silicaPct: profile.silicaPct,
+      depthKm: depthKm,
+      coolingRateCPerKyr: coolingRateCPerKyr,
+      waterPct: waterPct,
+      liquidusC: liquidusC,
+      solidusC: solidusC,
+      coolingTimeKyr: coolingTimeKyr,
+      texture: texture,
+      meanGrainSizeMm: Number(meanGrainSizeMm.toFixed(3)),
+      rockName: profile.rocks[texture] || profile.rocks.phaneritic,
+      bowenSequence: bowenSequence,
+      crystallizationCurve: crystallizationCurve
+    };
+  }
+
+  var RK_MOHS_REF = [
+    { mineralKey: 'talc', name: 'Talc', mohs: 1.0, streakHue: 'white', luster: 'pearly', cleavagePlanes: 1, acidFizz: false, densityGcm3: 2.75, formula: 'Mg3Si4O10(OH)2' },
+    { mineralKey: 'graphite', name: 'Graphite', mohs: 1.5, streakHue: 'black', luster: 'metallic', cleavagePlanes: 1, acidFizz: false, densityGcm3: 2.2, formula: 'C' },
+    { mineralKey: 'gypsum', name: 'Gypsum', mohs: 2.0, streakHue: 'white', luster: 'vitreous', cleavagePlanes: 1, acidFizz: false, densityGcm3: 2.32, formula: 'CaSO4·2H2O' },
+    { mineralKey: 'halite', name: 'Halite', mohs: 2.5, streakHue: 'white', luster: 'vitreous', cleavagePlanes: 3, acidFizz: false, densityGcm3: 2.16, formula: 'NaCl' },
+    { mineralKey: 'galena', name: 'Galena', mohs: 2.5, streakHue: 'gray', luster: 'metallic', cleavagePlanes: 3, acidFizz: false, densityGcm3: 7.5, formula: 'PbS' },
+    { mineralKey: 'muscovite', name: 'Muscovite', mohs: 2.5, streakHue: 'white', luster: 'pearly', cleavagePlanes: 1, acidFizz: false, densityGcm3: 2.82, formula: 'KAl2(AlSi3O10)(OH)2' },
+    { mineralKey: 'calcite', name: 'Calcite', mohs: 3.0, streakHue: 'white', luster: 'vitreous', cleavagePlanes: 3, acidFizz: true, densityGcm3: 2.71, formula: 'CaCO3' },
+    { mineralKey: 'fluorite', name: 'Fluorite', mohs: 4.0, streakHue: 'white', luster: 'vitreous', cleavagePlanes: 4, acidFizz: false, densityGcm3: 3.18, formula: 'CaF2' },
+    { mineralKey: 'apatite', name: 'Apatite', mohs: 5.0, streakHue: 'white', luster: 'vitreous', cleavagePlanes: 1, acidFizz: false, densityGcm3: 3.19, formula: 'Ca5(PO4)3(F,Cl,OH)' },
+    { mineralKey: 'orthoclase', name: 'Orthoclase Feldspar', mohs: 6.0, streakHue: 'white', luster: 'vitreous', cleavagePlanes: 2, acidFizz: false, densityGcm3: 2.56, formula: 'KAlSi3O8' },
+    { mineralKey: 'magnetite', name: 'Magnetite', mohs: 6.0, streakHue: 'black', luster: 'metallic', cleavagePlanes: 0, acidFizz: false, densityGcm3: 5.18, formula: 'Fe3O4' },
+    { mineralKey: 'hematite', name: 'Hematite', mohs: 6.0, streakHue: 'red-brown', luster: 'metallic', cleavagePlanes: 0, acidFizz: false, densityGcm3: 5.26, formula: 'Fe2O3' },
+    { mineralKey: 'pyrite', name: 'Pyrite', mohs: 6.5, streakHue: 'greenish-black', luster: 'metallic', cleavagePlanes: 0, acidFizz: false, densityGcm3: 5.01, formula: 'FeS2' },
+    { mineralKey: 'quartz', name: 'Quartz', mohs: 7.0, streakHue: 'white', luster: 'vitreous', cleavagePlanes: 0, acidFizz: false, densityGcm3: 2.65, formula: 'SiO2' },
+    { mineralKey: 'topaz', name: 'Topaz', mohs: 8.0, streakHue: 'white', luster: 'vitreous', cleavagePlanes: 1, acidFizz: false, densityGcm3: 3.53, formula: 'Al2SiO4(F,OH)2' },
+    { mineralKey: 'corundum', name: 'Corundum', mohs: 9.0, streakHue: 'white', luster: 'adamantine', cleavagePlanes: 0, acidFizz: false, densityGcm3: 4.02, formula: 'Al2O3' },
+    { mineralKey: 'diamond', name: 'Diamond', mohs: 10.0, streakHue: 'white', luster: 'adamantine', cleavagePlanes: 4, acidFizz: false, densityGcm3: 3.52, formula: 'C' }
+  ];
+
+  function _rkNormLuster(s) {
+    var v = String(s || '').toLowerCase().trim();
+    if (!v) return '';
+    if (v.indexOf('metal') !== -1) return 'metallic';
+    if (v.indexOf('adamant') !== -1) return 'adamantine';
+    if (v.indexOf('pearl') !== -1 || v.indexOf('silky') !== -1) return 'pearly';
+    if (v.indexOf('glass') !== -1 || v.indexOf('vitr') !== -1) return 'vitreous';
+    if (v.indexOf('dull') !== -1 || v.indexOf('earth') !== -1) return 'earthy';
+    return v;
+  }
+
+  function _rkNormStreak(s) {
+    var v = String(s || '').toLowerCase().trim();
+    if (!v) return '';
+    if (v.indexOf('red') !== -1 || v.indexOf('rust') !== -1 || v.indexOf('brown') !== -1) return 'red-brown';
+    if (v.indexOf('green') !== -1) return 'greenish-black';
+    if (v.indexOf('gray') !== -1 || v.indexOf('grey') !== -1 || v.indexOf('lead') !== -1) return 'gray';
+    if (v.indexOf('black') !== -1 || v.indexOf('dark') !== -1) return 'black';
+    if (v.indexOf('white') !== -1 || v.indexOf('colorless') !== -1 || v.indexOf('none') !== -1) return 'white';
+    return v;
+  }
+
+  function computeMohsMineralId(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var hasH = cfg.hardness !== undefined && cfg.hardness !== null && cfg.hardness !== '' && Number.isFinite(Number(cfg.hardness));
+    var hardness = hasH ? Math.max(0.5, Math.min(10, Number(cfg.hardness))) : null;
+    var streak = _rkNormStreak(cfg.streakColor);
+    var luster = _rkNormLuster(cfg.luster);
+    var hasCleav = cfg.cleavagePlanes !== undefined && cfg.cleavagePlanes !== null && cfg.cleavagePlanes !== '' && Number.isFinite(Number(cfg.cleavagePlanes));
+    var cleavagePlanes = hasCleav ? Math.max(0, Math.min(6, Math.round(Number(cfg.cleavagePlanes)))) : null;
+    var hasAcid = typeof cfg.acidFizz === 'boolean';
+    var acidFizz = hasAcid ? cfg.acidFizz : null;
+    var hasDens = cfg.densityGcm3 !== undefined && cfg.densityGcm3 !== null && cfg.densityGcm3 !== '' && Number.isFinite(Number(cfg.densityGcm3));
+    var densityGcm3 = hasDens ? Math.max(0.5, Math.min(20, Number(cfg.densityGcm3))) : null;
+
+    var scored = RK_MOHS_REF.map(function (m) {
+      var pts = 0, maxPts = 0;
+      if (hasH) {
+        maxPts += 32;
+        var dh = Math.abs(m.mohs - hardness);
+        pts += Math.max(0, 32 * Math.exp(-dh * dh / 1.4));
+      }
+      if (streak) {
+        maxPts += 18;
+        if (m.streakHue === streak) pts += 18;
+        else if ((streak === 'black' && m.streakHue === 'greenish-black') || (streak === 'greenish-black' && m.streakHue === 'black')) pts += 11;
+      }
+      if (luster) {
+        maxPts += 18;
+        if (m.luster === luster) pts += 18;
+        else if ((luster === 'vitreous' && m.luster === 'adamantine') || (luster === 'adamantine' && m.luster === 'vitreous')) pts += 8;
+      }
+      if (hasCleav) {
+        maxPts += 16;
+        var dc = Math.abs(m.cleavagePlanes - cleavagePlanes);
+        pts += dc === 0 ? 16 : (dc === 1 ? 6 : 0);
+      }
+      if (hasAcid) {
+        maxPts += 24;
+        if (m.acidFizz === acidFizz) pts += 24;
+        else if (acidFizz === true) pts -= 20;
+      }
+      if (hasDens) {
+        maxPts += 22;
+        var dd = Math.abs(m.densityGcm3 - densityGcm3);
+        pts += Math.max(0, 22 * Math.exp(-dd * dd / 0.8));
+      }
+      var score = maxPts > 0 ? Math.max(0, Math.min(100, (pts / maxPts) * 100)) : 50;
+      return {
+        id: m.mineralKey,
+        name: m.name,
+        mohs: m.mohs,
+        streak: m.streakHue,
+        luster: m.luster,
+        cleavagePlanes: m.cleavagePlanes,
+        acidFizz: m.acidFizz,
+        densityGcm3: m.densityGcm3,
+        formula: m.formula,
+        score: Number(score.toFixed(1))
+      };
+    }).sort(function (a, b) { return b.score - a.score; });
+
+    var top = scored[0];
+    var second = scored[1] || { score: 0 };
+    var margin = Math.max(0, top.score - second.score);
+    var confidence = Number(Math.min(1, Math.max(0.1, (top.score / 100) * (0.65 + 0.35 * Math.min(1, margin / 20)))).toFixed(2));
+    var notes = [];
+    if (acidFizz === true) notes.push('Vigorous dilute HCl fizz strongly indicates a carbonate (Calcite).');
+    if (hasH && hardness >= 7) notes.push('Hardness >= 7 scratches glass and steel nail (Quartz/Topaz/Corundum/Diamond regime).');
+    if (hasDens && densityGcm3 >= 6.5) notes.push('Very high specific gravity (>6.5 g/cm3) points to a heavy sulfide such as Galena.');
+    if (luster === 'metallic') notes.push('Metallic luster narrows the specimen to opaque ore minerals (Pyrite, Galena, Hematite, Magnetite, Graphite).');
+
+    return {
+      topMatch: top,
+      confidence: confidence,
+      candidates: scored.slice(0, 5),
+      diagnosticNotes: notes,
+      inputs: { hardness: hardness, streakColor: streak, luster: luster, cleavagePlanes: cleavagePlanes, acidFizz: acidFizz, densityGcm3: densityGcm3 }
+    };
+  }
+
+  function RocksBowenCoolingCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!R) return null;
+    var el = R.createElement;
+    var theme = (props && props.theme) || (props && props.isContrast ? 'contrast' : (props && props.isDark ? 'dark' : 'light'));
+    var isContrast = theme === 'contrast' || !!(props && props.isContrast);
+    var isDark = !isContrast && (theme === 'dark' || !!(props && props.isDark));
+
+    var magmaState = R.useState((props && props.initialMagmaType) || 'felsic');
+    var magmaType = magmaState[0], setMagmaType = magmaState[1];
+    var depthState = R.useState((props && props.initialDepthKm != null) ? props.initialDepthKm : 8);
+    var depthKm = depthState[0], setDepthKm = depthState[1];
+    var waterState = R.useState(2.0);
+    var waterPct = waterState[0], setWaterPct = waterState[1];
+    var progState = R.useState(100);
+    var progressPct = progState[0], setProgressPct = progState[1];
+    var playState = R.useState(false);
+    var playing = playState[0], setPlaying = playState[1];
+
+    var canvasRef = R.useRef(null);
+    var wrapRef = R.useRef(null);
+
+    var sim = R.useMemo(function () {
+      return simulateIgneousCooling({ magmaType: magmaType, depthKm: depthKm, waterPct: waterPct });
+    }, [magmaType, depthKm, waterPct]);
+
+    var headingId = 'rk-bowen-cooling-heading';
+    var summaryId = 'rk-bowen-cooling-summary';
+    var depthId = 'rk-bowen-depth-range';
+    var waterId = 'rk-bowen-water-range';
+    var progId = 'rk-bowen-prog-range';
+
+    R.useEffect(function () {
+      if (!playing) return undefined;
+      var reduced = false;
+      try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) {}
+      if (reduced) { setProgressPct(100); setPlaying(false); return undefined; }
+      var raf = null;
+      var last = 0;
+      var cancelled = false;
+      var onVis = null;
+      function step(ts) {
+        if (cancelled) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          last = 0;
+          if (!onVis) {
+            onVis = function () {
+              onVis = null;
+              if (!cancelled && !document.hidden) raf = requestAnimationFrame(step);
+            };
+            document.addEventListener('visibilitychange', onVis, { once: true });
+          }
+          return;
+        }
+        if (!last) last = ts;
+        var dt = Math.min(0.1, (ts - last) / 1000);
+        last = ts;
+        setProgressPct(function (prev) {
+          var next = prev + dt * 26;
+          if (next >= 100) { setPlaying(false); return 100; }
+          return next;
+        });
+        raf = requestAnimationFrame(step);
+      }
+      raf = requestAnimationFrame(step);
+      return function () {
+        cancelled = true;
+        if (raf) cancelAnimationFrame(raf);
+        if (onVis && typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis);
+      };
+    }, [playing]);
+
+    R.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+
+      function draw() {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 620);
+        var W = Math.max(300, Math.min(860, Math.round(rectW)));
+        var H = Math.round(Math.max(240, Math.min(320, W * 0.44)));
+        var dpr = _rkClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function') return;
+        var safeStrokeRect = function (rx, ry, rw, rh) {
+          if (typeof ctx2.strokeRect === 'function') ctx2.strokeRect(rx, ry, rw, rh);
+          else if (typeof ctx2.beginPath === 'function' && typeof ctx2.moveTo === 'function' && typeof ctx2.lineTo === 'function' && typeof ctx2.stroke === 'function') {
+            ctx2.beginPath(); ctx2.moveTo(rx, ry); ctx2.lineTo(rx + rw, ry); ctx2.lineTo(rx + rw, ry + rh); ctx2.lineTo(rx, ry + rh); ctx2.closePath(); ctx2.stroke();
+          }
+        };
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(theme) : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#0b1220') : '#f8fafc');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+        var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.52);
+        var mL = 14, mT = 28, mW = Math.max(120, splitX - 24), mH = H - 46;
+        var frac = Math.max(0, Math.min(1, progressPct / 100));
+        var curTemp = Math.round(sim.liquidusC - frac * (sim.liquidusC - sim.solidusC));
+
+        // Left pane: Thin-section crystal micrograph
+        ctx2.fillStyle = isContrast ? '#000000' : (sim.texture === 'glassy' ? '#090d16' : '#3b1512');
+        ctx2.fillRect(mL, mT, mW, mH);
+
+        // Residual glowing melt overlay fading as crystallization completes
+        if (!isContrast && frac < 0.99) {
+          ctx2.fillStyle = 'rgba(234,88,12,' + ((1 - frac) * 0.65).toFixed(3) + ')';
+          ctx2.fillRect(mL, mT, mW, mH);
+        }
+
+        if (sim.texture === 'glassy') {
+          ctx2.strokeStyle = isContrast ? '#00ffff' : 'rgba(186,230,253,0.45)';
+          ctx2.lineWidth = 1.6;
+          for (var g = 0; g < 5; g++) {
+            ctx2.beginPath();
+            ctx2.arc(mL + mW * (0.28 + g * 0.12), mT + mH * 0.5, 16 + g * 12, -0.7, 1.5);
+            ctx2.stroke();
+          }
+        } else {
+          // Deterministic interlocking polygonal crystals scaling with meanGrainSizeMm
+          var grainScale = Math.max(4, Math.min(34, 4 + Math.sqrt(sim.meanGrainSizeMm) * 4.5));
+          var cols = Math.max(3, Math.min(22, Math.round(mW / (grainScale * 1.45))));
+          var rows = Math.max(3, Math.min(16, Math.round(mH / (grainScale * 1.45))));
+          var cellW = mW / cols, cellH = mH / rows;
+          var seq = sim.bowenSequence;
+          var seed = 1337;
+          var rand = function () { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+
+          ctx2.save();
+          ctx2.beginPath();
+          ctx2.rect(mL, mT, mW, mH);
+          ctx2.clip();
+          for (var r = 0; r < rows; r++) {
+            for (var c = 0; c < cols; c++) {
+              var pick = rand() * 100;
+              var cum = 0, chosen = seq[0];
+              for (var sIdx = 0; sIdx < seq.length; sIdx++) {
+                cum += seq[sIdx].modalPct;
+                if (pick <= cum) { chosen = seq[sIdx]; break; }
+              }
+              if (curTemp > chosen.crystallizationTempC + 25) continue;
+              var growth = Math.min(1, Math.max(0.18, (chosen.crystallizationTempC - curTemp + 45) / 90));
+              var cx = mL + (c + 0.5 + (rand() - 0.5) * 0.35) * cellW;
+              var cy = mT + (r + 0.5 + (rand() - 0.5) * 0.35) * cellH;
+              var rad = Math.min(cellW, cellH) * (0.48 + (sim.texture === 'porphyritic' && (r + c) % 5 === 0 ? 0.36 : 0.14)) * growth;
+              var sides = 5 + ((r * 3 + c) % 3);
+              var rot = rand() * Math.PI * 2;
+              ctx2.beginPath();
+              for (var k = 0; k < sides; k++) {
+                var a = rot + (k / sides) * Math.PI * 2;
+                var px = cx + Math.cos(a) * rad * (0.85 + 0.22 * ((k + c) % 2));
+                var py = cy + Math.sin(a) * rad * (0.85 + 0.22 * ((k + r) % 2));
+                if (k === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+              }
+              ctx2.closePath();
+              ctx2.fillStyle = isContrast ? ((r + c) % 2 === 0 ? '#222222' : '#444444') : chosen.color;
+              ctx2.fill();
+              ctx2.strokeStyle = isContrast ? '#ffff00' : 'rgba(15,23,42,0.55)';
+              ctx2.lineWidth = 1;
+              ctx2.stroke();
+            }
+          }
+          ctx2.restore();
+        }
+        ctx2.strokeStyle = isContrast ? '#ffff00' : '#64748b';
+        ctx2.lineWidth = 1.4;
+        safeStrokeRect(mL, mT, mW, mH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        ctx2.fillText('Crystal Micrograph: ' + sim.rockName + ' (' + sim.texture + ')', mL, 18);
+        ctx2.fillStyle = muted;
+        ctx2.font = '600 10px system-ui, sans-serif';
+        ctx2.fillText('Mean grain: ' + sim.meanGrainSizeMm.toFixed(2) + ' mm | T = ' + curTemp + ' C', mL, H - 5);
+
+        // Right pane: Bowen Crystallization Ladder & Progress Bar
+        var bL = splitX + 8, bR = W - 14, bT = 28, bW = Math.max(120, bR - bL), bH = H - 46;
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        ctx2.fillText('Bowen Reaction Series (' + sim.liquidusC + ' -> ' + sim.solidusC + ' C)', bL, 18);
+
+        // Progress bar at top of right pane
+        var barH = 14;
+        ctx2.fillStyle = isContrast ? '#222222' : (isDark ? '#1e293b' : '#e2e8f0');
+        ctx2.fillRect(bL, bT, bW, barH);
+        ctx2.fillStyle = isContrast ? '#ffff00' : '#f59e0b';
+        ctx2.fillRect(bL, bT, Math.round(bW * frac), barH);
+        ctx2.strokeStyle = isContrast ? '#ffff00' : '#94a3b8';
+        safeStrokeRect(bL, bT, bW, barH);
+
+        var rowStart = bT + barH + 14;
+        var rowStep = Math.max(24, Math.floor((bH - barH - 20) / Math.max(1, sim.bowenSequence.length)));
+        sim.bowenSequence.forEach(function (item, idx) {
+          var ry = rowStart + idx * rowStep;
+          var crystallized = sim.texture !== 'glassy' && curTemp <= item.crystallizationTempC;
+          ctx2.fillStyle = isContrast ? (crystallized ? '#ffff00' : '#222222') : item.color;
+          ctx2.fillRect(bL, ry, 12, 12);
+          ctx2.strokeStyle = ink;
+          safeStrokeRect(bL, ry, 12, 12);
+          ctx2.fillStyle = crystallized ? ink : muted;
+          ctx2.font = (crystallized ? '700 ' : '500 ') + '11px system-ui, sans-serif';
+          ctx2.fillText(item.mineral + ' (' + item.modalPct + '%)', bL + 18, ry + 10);
+          ctx2.fillStyle = muted;
+          ctx2.font = '600 10px system-ui, sans-serif';
+          ctx2.fillText(item.crystallizationTempC + ' C', bR - 42, ry + 10);
+        });
+        ctx2.fillStyle = muted;
+        ctx2.font = '600 10px system-ui, sans-serif';
+        ctx2.fillText('Solidified: ' + Math.round(progressPct) + '% | Cooling: ' + sim.coolingRateCPerKyr.toFixed(1) + ' C/kyr', bL, H - 5);
+      }
+
+      draw();
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(draw);
+        ro.observe(wrap || cv);
+      } else if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', draw);
+      }
+      return function () {
+        if (ro) ro.disconnect();
+        else if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+          window.removeEventListener('resize', draw);
+        }
+      };
+    }, [sim, progressPct, theme, isDark, isContrast]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+    var textCol = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var subCol = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? '#ffff00' : (active ? '#b45309' : '#64748b')),
+        background: isContrast ? (active ? '#ffff00' : '#000000') : (active ? '#f59e0b' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? (active ? '#000000' : '#ffffff') : (active ? '#0f172a' : textCol)
+      };
+    };
+
+    return el('section', {
+      'data-rocks-bowen-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 14, border: '1px solid ' + cardBorder, background: cardBg, color: textCol, padding: 14, marginTop: 14 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h3', { id: headingId, style: { margin: 0, fontSize: 15, fontWeight: 800, color: textCol } }, 'Bowen Crystallization & Crystal-Texture Micrograph'),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          sim.rockName + ' · ' + sim.texture + ' · ' + sim.meanGrainSizeMm.toFixed(2) + ' mm · ' + sim.liquidusC + '–' + sim.solidusC + ' °C')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        ['ultramafic', 'mafic', 'intermediate', 'felsic'].map(function (mt) {
+          var on = magmaType === mt;
+          return el('button', {
+            key: mt, type: 'button', 'aria-pressed': on ? 'true' : 'false',
+            style: btnStyle(on),
+            onClick: function () { setMagmaType(mt); }
+          }, RK_MAGMA_PROFILES[mt].label);
+        }),
+        el('button', {
+          type: 'button',
+          style: btnStyle(playing),
+          onClick: function () {
+            if (playing) { setPlaying(false); }
+            else { if (progressPct >= 99) setProgressPct(0); setPlaying(true); }
+          }
+        }, playing ? 'Pause Cooling' : 'Animate Cooling'),
+        el('button', {
+          type: 'button',
+          'data-rocks-bowen-csv': 'true',
+          style: btnStyle(false),
+          onClick: function () {
+            try {
+              var csv = bowenCoolingToCsv({ magmaType: magmaType, depthKm: depthKm, waterPct: waterPct });
+              var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'rocks-bowen-' + magmaType + '.csv';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            } catch (_) {}
+          }
+        }, '📊 Export CSV'),
+        el('button', {
+          type: 'button',
+          'data-rocks-print': 'true',
+          style: btnStyle(false),
+          onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }
+        }, '🖨️ Print')
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-rocks-bowen-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+        })
+      ),
+      el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 10 } },
+        el('div', null,
+          el('label', { htmlFor: depthId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Emplacement Depth: ' + depthKm.toFixed(1) + ' km'),
+          el('input', { id: depthId, type: 'range', min: 0, max: 25, step: 0.5, value: depthKm, onChange: function (e) { setDepthKm(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: waterId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Dissolved H2O: ' + waterPct.toFixed(1) + ' wt%'),
+          el('input', { id: waterId, type: 'range', min: 0, max: 6, step: 0.5, value: waterPct, onChange: function (e) { setWaterPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: progId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Crystallization Progress: ' + Math.round(progressPct) + '%'),
+          el('input', { id: progId, type: 'range', min: 0, max: 100, step: 5, value: Math.round(progressPct), onChange: function (e) { setPlaying(false); setProgressPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      el('p', { id: summaryId, style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
+        'Bowen sequence: ' + sim.bowenSequence.map(function (b) { return b.mineral + ' (' + b.crystallizationTempC + ' °C)'; }).join(' -> ') + '. ' +
+        'Liquidus ' + sim.liquidusC + ' °C, Solidus ' + sim.solidusC + ' °C.'
+      )
+    );
+  }
+
+  // ── Okabe-Ito CVD Control Bar & Strict-CSP Zero-PII Printable Lab Sheet (Rocks & Minerals — 0-hook safe) ──
+  function _rkEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _exportRocksLabSheetHtml(opts) {
+    var modeLabel = opts.modeLabel || 'Rock Catalogue';
+    var researchPoints = Number(opts.researchPoints) || 0;
+    var challengesDone = opts.challengesDone || '0';
+    var cvdLabel = opts.cvdSafe ? 'Okabe-Ito Colorblind-Safe + Rock Texture Symbols' : 'Standard';
+    var metaRows = [
+      ['Active Activity', modeLabel],
+      ['Research Points', String(researchPoints) + ' RP'],
+      ['Challenges Completed', challengesDone],
+      ['Palette Mode', cvdLabel]
+    ].map(function(r) {
+      return '<tr><th>' + _rkEscHtml(r[0]) + '</th><td>' + _rkEscHtml(r[1]) + '</td></tr>';
+    }).join('');
+    var textureRows = [
+      ['\u25B2 Igneous [IGN]', 'Interlocking crystals, glassy, or vesicular', 'Triangle symbol (#D55E00)'],
+      ['\u25A4 Sedimentary [SED]', 'Clastic grains, strata, or fossils', 'Layered symbol (#E69F00)'],
+      ['\u2756 Metamorphic [MET]', 'Foliated wavy bands or recrystallized mosaic', 'Diamond-foil symbol (#CC79A7)'],
+      ['\u25CF Mineral Specimen [MIN]', 'Mohs scratch hardness & crystal luster', 'Circle symbol (#0072B2)'],
+      ['\u2605 Carbonate / Acid Test [HCl]', 'Effervescence (fizz) diagnostic marker', 'Star symbol (#009E73)'],
+      ['\u25C6 Streak & Density [STR]', 'Powder streak & specific gravity readout', 'Diamond symbol (#56B4E9)']
+    ].map(function(r) {
+      return '<tr><td><strong>' + _rkEscHtml(r[0]) + '</strong></td><td>' + _rkEscHtml(r[1]) + '</td><td>' + _rkEscHtml(r[2]) + '</td></tr>';
+    }).join('');
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta name="referrer" content="no-referrer"><title>Rocks &amp; Minerals Lab Sheet</title>' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#7c2d12;margin:0 0 6px;}h2{color:#9a3412;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ffedd5;}.box{border:1.5px solid #c2410c;border-radius:8px;padding:12px;background:#fff7ed;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+      '<h1>AlloFlow Rocks &amp; Minerals Lab Sheet</h1><p>Zero-PII printable offline petrology lab sheet \u00B7 Okabe-Ito igneous, sedimentary, and metamorphic texture symbols included.</p>' +
+      '<table><tbody>' + metaRows + '</tbody></table>' +
+      '<h2>Rock Family Texture &amp; Diagnostic Test Key</h2><table><thead><tr><th>Rock / Diagnostic</th><th>Observable Texture &amp; Test</th><th>Non-Color Cue</th></tr></thead><tbody>' + textureRows + '</tbody></table>' +
+      '<div class="box"><strong>Petrology Evidence Prompt:</strong> Record texture, grain size, hardness, streak, and acid test observations for one specimen and justify whether it is Igneous, Sedimentary, or Metamorphic.</div>' +
+      '</body></html>';
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'rocks-minerals-lab-sheet.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    } catch (_) {}
+  }
+  function RocksCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('[data-rk-explorer]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'ign', txt: '\u25B2 Igneous \u00B7 Crystalline [IGN]', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'sed', txt: '\u25A4 Sedimentary \u00B7 Layered [SED]', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'met', txt: '\u2756 Metamorphic \u00B7 Foliated [MET]', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'min', txt: '\u25CF Mineral \u00B7 Mohs/Luster [MIN]', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'hcl', txt: '\u2605 Acid Fizz Test [HCl]', bg: '#009E73', fg: '#ffffff' },
+      { k: 'str', txt: '\u25C6 Streak & Density [STR]', bg: '#56B4E9', fg: '#0f172a' }
+    ];
+    return el('div', {
+      className: 'cvd-bar rocks-cvd-bar',
+      'data-rocks-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '0 0 10px', padding: '8px 12px', borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1' }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: '#ffffff', color: '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      el('button', {
+        type: 'button',
+        'data-rocks-export': 'sheet',
+        'aria-label': 'Export Rocks & Minerals Lab Sheet as printable HTML',
+        onClick: function() { if (typeof props.onExportSheet === 'function') props.onExportSheet(active); },
+        style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: '#ffffff', color: '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, '\u2B07 Export Lab Sheet (.html)'),
+      active && el('div', {
+        'data-rocks-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito igneous, sedimentary, and metamorphic texture symbols',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
+  function _rkCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function bowenCoolingToCsv(opts, label) {
+    var sim = simulateIgneousCooling(opts || {});
+    var title = String(label || (sim.rockName + ' (' + sim.magmaLabel + ')'));
+    var lines = [['Rock Study', 'Magma Type', 'Depth (km)', 'Water (wt%)', 'Texture', 'Mean Grain (mm)', 'Mineral', 'Bowen Branch', 'Crystallization Temp (C)', 'Modal (%)'].map(_rkCsvCell).join(',')];
+    (sim.bowenSequence || []).forEach(function (b) {
+      lines.push([title, sim.magmaType, sim.depthKm, sim.waterPct, sim.texture, sim.meanGrainSizeMm, b.mineral, b.branch, b.crystallizationTempC, b.modalPct].map(_rkCsvCell).join(','));
+    });
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  var __alloRocksPure = Object.freeze({
+    simulateIgneousCooling: simulateIgneousCooling,
+    bowenCoolingToCsv: bowenCoolingToCsv,
+    computeMohsMineralId: computeMohsMineralId,
+    configureRocksRenderer: configureRocksRenderer,
+    RocksBowenCoolingCanvas: RocksBowenCoolingCanvas,
+    clampedDpr: _rkClampedDpr
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloRocksPure = __alloRocksPure;
+  }
 
   window.StemLab.registerTool('rocks', {
     _engine: _rocksEngine,
@@ -10331,14 +11094,14 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
             // mount (sidebar toggle, rotation, late stylesheet) got a backing store of
             // the new size drawn at the OLD size: the whole scene stretched and the
             // right-hand zone marker fell off the canvas.
-            let W = canvasEl.width = canvasEl.offsetWidth * (window.devicePixelRatio || 1);
+            const dpr = _rkClampedDpr();
 
-            let H = canvasEl.height = canvasEl.offsetHeight * (window.devicePixelRatio || 1);
+            let W = canvasEl.width = canvasEl.offsetWidth * dpr;
+
+            let H = canvasEl.height = canvasEl.offsetHeight * dpr;
 
             const ctx = canvasEl.getContext('2d');
             if (!ctx) { canvasEl._rocksInit = false; return; }
-
-            const dpr = window.devicePixelRatio || 1;
 
             let tick = 0;
 
@@ -11455,16 +12218,29 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
           // scene sat small in a lot of whitespace and the cycle labels had to
           // crowd. Siblings (angles, calculus, birdlab, arithmetic) already use
           // 5xl/6xl, so this stays in-house.
-          return React.createElement("div", { ref: rocksRootCleanupRef, className: "rk-explorer max-w-6xl mx-auto animate-in fade-in duration-200", "data-rk-explorer": true },
+          return React.createElement("div", { ref: rocksRootCleanupRef, className: "rk-explorer max-w-6xl mx-auto animate-in fade-in duration-200", "data-rk-explorer": true, "data-rocks-tool": "true", "data-cvd-palette": (d && d._cvdPalette) ? "okabe-ito" : "standard" },
             React.createElement('style', null, RK_PRESENTATION_CSS + RK_CONTRAST_UTIL_CSS),
             React.createElement('a', { className:'rk-skip-link', href:'#' + rkActivityHeading(mode),
               onClick:function (e) { e.preventDefault(); rkRevealSoon(e.currentTarget.getAttribute('href')); } }, __alloT('stem.rocks.skip_to_activity','Skip to current activity')),
 
             // Header
 
-            React.createElement("div", { className: "rk-shell-header flex flex-wrap items-center gap-2 sm:gap-3 mb-3", "data-rocks-header": "responsive" },
+            React.createElement("div", {
+              className: "rk-shell-header flex flex-wrap items-center gap-2 sm:gap-3 mb-3",
+              "data-rocks-header": "responsive",
+              onKeyDown: function (e) {
+                if (!e || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+                var n = Number(e.key);
+                if (n >= 1 && n <= activities.length && String(n) === e.key) {
+                  e.preventDefault();
+                  upd('mode', activities[n - 1].id);
+                }
+              }
+            },
 
-              React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); }, className: "transition-colors motion-reduce:transition-none grid h-11 w-11 shrink-0 place-items-center hover:bg-slate-100 rounded-xl active:scale-[0.97]", 'aria-label': __alloT('stem.rocks.back_to_tools', 'Back to tools'), "data-rocks-header-action": "back" }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" })),
+              (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); }, className: "transition-colors motion-reduce:transition-none grid h-11 w-11 shrink-0 place-items-center hover:bg-slate-100 rounded-xl active:scale-[0.97]", 'aria-label': __alloT('stem.rocks.back_to_tools', 'Back to tools'), "data-rocks-header-action": "back" }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" }))) : null),
 
               React.createElement("h3", { className: "rk-brand min-w-0 flex-1 text-lg font-bold text-slate-800 tracking-tight leading-tight" + onHostInk },
                 React.createElement('span', { className: 'rk-brand-mark', 'aria-hidden': true }, rkActivityIcon(h, 'rocks', 28)),
@@ -11475,9 +12251,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               h(RkActivityNavigation, {
                 react: React, mode: mode, label: __alloT('stem.rocks.activity_navigation', 'Rocks and minerals activities'),
                 changeLabel: __alloT('stem.rocks.change_activity', 'Change activity'), currentLabel: currentActivity.shortLabel || currentActivity.label
-              }, activities.map(function (activity) {
+              }, activities.map(function (activity, actIdx) {
                 return h('button', {
                   type: 'button', key: activity.id, 'data-rocks-mode': activity.id, 'aria-pressed': mode === activity.id,
+                  'aria-keyshortcuts': actIdx < 9 ? String(actIdx + 1) : undefined,
                   'aria-label': __alloT('stem.rocks.switch_to_prefix', 'Switch to ') + activity.label + __alloT('stem.rocks.mode_suffix', ' mode'),
                   className: 'rk-mode-button min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold',
                   onClick: function () {
@@ -11490,6 +12267,30 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               }))
 
             ),
+
+            React.createElement(RocksCvdBar, {
+              React: React,
+              initial: !!(d && d._cvdPalette),
+              onToggle: function(next) {
+                upd('_cvdPalette', next);
+                if (typeof ctx.announceToSR === 'function') {
+                  ctx.announceToSR(next
+                    ? 'Okabe-Ito colorblind-safe igneous, sedimentary, and metamorphic texture symbols enabled.'
+                    : 'Standard Rocks & Minerals palette restored.');
+                }
+              },
+              onExportSheet: function(isCvd) {
+                _exportRocksLabSheetHtml({
+                  modeLabel: (currentActivity && (currentActivity.label || currentActivity.shortLabel)) || String(mode || 'rocks'),
+                  researchPoints: d.researchPoints || 0,
+                  challengesDone: (Array.isArray(d.completedChallenges) ? d.completedChallenges : []).length + '/' + ROCKS_CHALLENGES.length,
+                  cvdSafe: isCvd
+                });
+                if (typeof ctx.announceToSR === 'function') {
+                  ctx.announceToSR('Rocks & Minerals printable lab sheet downloaded as HTML.');
+                }
+              }
+            }),
 
             // Challenges Progress Card
             React.createElement("details", {
@@ -11559,17 +12360,21 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   })
                 ),
                 (!isRocksAssess && !isRocksLocked) && React.createElement('div', { className: 'rk-starter-bar', role: 'group', 'aria-label': __alloT('stem.rocks.quick_starters_aria', 'Quick geology lab starters') },
-                  React.createElement('span', { className: 'rk-starter-label' }, __alloT('stem.rocks.quick_starters_label', 'Quick Stations:')),
-                  rocksStarters.map(function (stItem) {
-                    return React.createElement('button', {
-                      key: stItem.id,
-                      type: 'button',
-                      className: 'rk-starter-chip',
-                      'data-active': mode === stItem.id ? 'true' : 'false',
-                      'aria-pressed': mode === stItem.id ? 'true' : 'false',
-                      onClick: function () { upd('mode', stItem.id); }
-                    }, stItem.label);
-                  })
+                  React.createElement('details', { 'data-rk-quick-stations': 'true', style: { width: '100%' } },
+                    React.createElement('summary', { className: 'rk-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.rocks.quick_starters_label', 'Quick Stations:') + ' (' + rocksStarters.length + ')'),
+                    React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                      rocksStarters.map(function (stItem) {
+                        return React.createElement('button', {
+                          key: stItem.id,
+                          type: 'button',
+                          className: 'rk-starter-chip',
+                          'data-active': mode === stItem.id ? 'true' : 'false',
+                          'aria-pressed': mode === stItem.id ? 'true' : 'false',
+                          onClick: function () { upd('mode', stItem.id); }
+                        }, stItem.label);
+                      })
+                    )
+                  )
                 )
               );
             })(),
@@ -12596,7 +13401,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     var isHC = rkIsHighContrast();
                     var hasLG = typeof ctx.createLinearGradient === 'function';
                     var hasRG = typeof ctx.createRadialGradient === 'function';
-                    var dpr = window.devicePixelRatio || 1;
+                    var dpr = _rkClampedDpr();
                     // Give the model enough room for crystal-size differences to
                     // be legible. Draw in CSS pixels and scale once for HiDPI so
                     // the science diagram stays sharp without shrinking its art.
@@ -12792,7 +13597,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       if (!el) return;
                       var tctx = el.getContext && el.getContext('2d');
                       if (!tctx) return;
-                      var tdpr = window.devicePixelRatio || 1, TW = 120, TH = 75;
+                      var tdpr = _rkClampedDpr(), TW = 120, TH = 75;
                       el.width = TW * tdpr; el.height = TH * tdpr;
                       tctx.setTransform(tdpr, 0, 0, tdpr, 0, 0);
                       tctx.fillStyle = sid === 'rapid' ? '#08090f' : '#3b1d1d';
@@ -13452,7 +14257,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                                   className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 py-1 min-h-[36px] hover:border-violet-500"
                                 }, React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, resultRock, 24)), resultRock.label)
                               : resultName),
-                          !resultRock && React.createElement("p", { className: "text-xs text-slate-700 leading-snug mt-0.5" }, __alloT('stem.rocks.meta_why_' + o.other, RK_META_TEXT.otherWhy[o.other]))),
+                          !resultRock && React.createElement("dd", { className: "text-xs text-slate-700 leading-snug mt-0.5 m-0", style: { marginInlineStart: 0 } }, __alloT('stem.rocks.meta_why_' + o.other, RK_META_TEXT.otherWhy[o.other]))),
                         React.createElement("div", { className: "rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5", "data-rk-meta-row": "fol" },
                           React.createElement("dt", { className: "text-xs font-black uppercase tracking-wide text-slate-600" }, __alloT('stem.rocks.meta_row_fol', "Foliation")),
                           React.createElement("dd", { className: "text-xs font-bold text-slate-900" }, __alloT('stem.rocks.meta_fol_' + o.fol, RK_META_TEXT.fol[o.fol]))),
@@ -18275,7 +19080,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     h('li', null, __alloT('stem.rocks.weath_prompt_rock', 'Keep the climate the same and switch the rock. Which one gives way to chemical weathering first, and why?')))),
                 h('div', { className: 'p-3 rounded bg-emerald-50 border border-emerald-200' },
                   h('label', { className: 'flex items-center gap-2 text-[0.75rem] font-bold text-emerald-800 cursor-pointer' },
-                    h('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); }, className: 'w-4 h-4' }),
+                    h('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); }, className: 'w-6 h-6 shrink-0' }),
                     __alloT('stem.rocks.weath_understand_label', 'I understand \u2014 explain in own words')),
                   iq.understood && h('textarea', { value: iq.explanation || '', onChange: function(e) { var v = e.target.value; setIQ({ explanation: v }); _rkNotifyFieldInput('weathExplanation', v); }, onBlur: function(e) { _rkNotifyFieldInput('weathExplanation', e.target.value); }, 'aria-label': __alloT('stem.rocks.explanation_input', 'Weathering climate explanation'), placeholder: __alloT('stem.rocks.weath_explanation_placeholder', 'Explain how climate selects which weathering mode dominates.'),
                     className: 'w-full text-[0.75rem] border border-emerald-300 rounded p-2 font-mono leading-snug mt-2', rows: 4 }),
@@ -18296,6 +19101,14 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               setState: function (next) { setLabToolData(function (prev) { var r = (prev && prev.rocks && typeof prev.rocks === 'object' && !Array.isArray(prev.rocks)) ? prev.rocks : {}; return Object.assign({}, prev, { rocks: Object.assign({}, r, { stoneJob: next }) }); }); }
             }),
 
+
+            // Wave 8 Bowen Crystallization & Crystal-Texture Micrograph (mounted after existing cooling canvas)
+            mode === 'rocks' && h(RocksBowenCoolingCanvas, {
+              React: React,
+              isDark: !!(ctx && ctx.isDark),
+              isContrast: isContrast,
+              theme: isContrast ? 'contrast' : ((ctx && ctx.isDark) ? 'dark' : 'light')
+            }),
 
             // Bottom controls
 
@@ -21020,9 +21833,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
       go();
       return function () { _rkCleanupAll(); };
     }, []);
-    return h('div', { 'data-rc-redirect': true, style: { background: '#fffdf8', color: '#1c1917', border: '1px solid #d6c7ae', borderRadius: 14, padding: 14, maxWidth: 560, margin: '0 auto' } },
+    var rcHc = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+    return h('div', { 'data-rc-redirect': true, style: rcHc ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 14, padding: 14, maxWidth: 560, margin: '0 auto' } : { background: '#fffdf8', color: '#1c1917', border: '1px solid #d6c7ae', borderRadius: 14, padding: 14, maxWidth: 560, margin: '0 auto' } },
       h('p', { style: { fontSize: 15, fontWeight: 800, margin: '0 0 8px' } }, T('stem.rocks.jr_redirect', 'Rock Cycle now lives in Rocks & Minerals: Rock’s journey.')),
-      h('button', { type: 'button', 'data-rc-redirect-go': true, onClick: go, style: { minHeight: 44, padding: '8px 14px', borderRadius: 10, border: '2px solid #7c2d12', background: '#9a3412', color: '#fff', fontWeight: 900, fontSize: 15 } },
+      h('button', { type: 'button', 'data-rc-redirect-go': true, onClick: go, style: rcHc ? { minHeight: 44, padding: '8px 14px', borderRadius: 10, border: '2px solid #00ff00', background: '#000000', color: '#00ff00', fontWeight: 900, fontSize: 15 } : { minHeight: 44, padding: '8px 14px', borderRadius: 10, border: '2px solid #7c2d12', background: '#9a3412', color: '#fff', fontWeight: 900, fontSize: 15 } },
         T('stem.rocks.jr_redirect_go', 'Open Rock’s journey')));
   }
 

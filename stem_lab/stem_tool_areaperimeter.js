@@ -44,7 +44,7 @@
     if (!document.getElementById('allo-areaperimeter-a11y-css')) {
       var apA11yStyle = document.createElement('style');
       apA11yStyle.id = 'allo-areaperimeter-a11y-css';
-      apA11yStyle.textContent = '@media (forced-colors:active){[data-stem-tool-shell="areaPerimeter"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}';
+      apA11yStyle.textContent = '@media (forced-colors:active){[data-stem-tool-shell="areaPerimeter"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}@media print{[data-stem-tool-shell="areaPerimeter"] :is(button,[role="tablist"],input[type="range"]){display:none!important}[data-stem-tool-shell="areaPerimeter"],[data-stem-tool-shell="areaPerimeter"] *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}[data-stem-tool-shell="areaPerimeter"] :is(canvas,svg,table){break-inside:avoid;max-width:100%}}';
       document.head.appendChild(apA11yStyle);
     }
     if (!document.getElementById('allo-ap-motion-css')) {
@@ -1341,7 +1341,547 @@
     return (v == null || v === key) ? fallback : v;
   };
 
+  var apStudy = {
+      attr: 'data-areaperimeter-3d', rot: { x: 28, y: -24 }, fov: 32, fitSlack: 1.2,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071426, hc ? 0 : 0x163150);
+        shade(0, -0.5, 0, 4.4, 3.4, 0.5);
+        var w = m.w, ht = m.h;
+        var unit = Math.min(0.46, 4.4 / Math.max(w, ht, 1));
+        var tw = w * unit, th = ht * unit;
+        var base = new T.Mesh(
+          new T.BoxGeometry(tw + 0.9, 0.1, th + 0.9),
+          new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0d2137, roughness: 0.88 })
+        );
+        base.position.set(0, -0.14, 0); S.model.add(base);
+        var tileMatOn = new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x14b8a6, emissive: hc ? 0x006666 : 0x0f766e, emissiveIntensity: 0.28, roughness: 0.28, metalness: 0.18 });
+        var tileMatOff = new T.MeshStandardMaterial({ color: hc ? 0x222222 : 0x1e3a5f, emissive: hc ? 0x000000 : 0x0b1f36, emissiveIntensity: 0.14, roughness: 0.55 });
+        var rev = m.rev || {};
+        var geoOn = new T.BoxGeometry(unit * 0.9, 0.22, unit * 0.9);
+        var geoOff = new T.BoxGeometry(unit * 0.9, 0.08, unit * 0.9);
+        for (var r = 0; r < ht; r++) {
+          for (var c = 0; c < w; c++) {
+            var on = !!rev[c + '-' + r];
+            var px = -tw / 2 + (c + 0.5) * unit;
+            var pz = -th / 2 + (r + 0.5) * unit;
+            var tm = new T.Mesh(on ? geoOn : geoOff, on ? tileMatOn : tileMatOff);
+            tm.position.set(px, on ? 0.02 : -0.05, pz);
+            S.model.add(tm);
+          }
+        }
+        // Perimeter amber fence posts & rails around the outer rectangle boundary
+        var fHex = hc ? 0xffff00 : 0xf59e0b;
+        var fMat = new T.MeshStandardMaterial({ color: fHex, emissive: fHex, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.35 });
+        var fH = 0.38, fx = tw / 2 + 0.05, fz = th / 2 + 0.05;
+        [[-fx, -fz], [fx, -fz], [fx, fz], [-fx, fz]].forEach(function(pt) {
+          var post = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, fH, 10), fMat);
+          post.position.set(pt[0], fH / 2 - 0.05, pt[1]); S.model.add(post);
+        });
+        var rN = new T.Mesh(new T.BoxGeometry(fx * 2, 0.055, 0.055), fMat); rN.position.set(0, fH - 0.08, -fz); S.model.add(rN);
+        var rS = new T.Mesh(new T.BoxGeometry(fx * 2, 0.055, 0.055), fMat); rS.position.set(0, fH - 0.08, fz); S.model.add(rS);
+        var rW = new T.Mesh(new T.BoxGeometry(0.055, 0.055, fz * 2), fMat); rW.position.set(-fx, fH - 0.08, 0); S.model.add(rW);
+        var rE = new T.Mesh(new T.BoxGeometry(0.055, 0.055, fz * 2), fMat); rE.position.set(fx, fH - 0.08, 0); S.model.add(rE);
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lW = mkLbl(T, w + ' units', { pos: [0, 0.24, -fz - 0.36], color: '#bae6fd', border: '#38bdf8', height: 0.21, hc: hc });
+          var lH = mkLbl(T, ht + ' units', { pos: [-fx - 0.45, 0.24, 0], color: '#bae6fd', border: '#38bdf8', height: 0.21, hc: hc });
+          var topTxt = m.hideAns ? (w + ' × ' + ht + ' · Counted ' + m.counted) : ('Area ' + (w * ht) + ' · Perimeter ' + (2 * (w + ht)));
+          var lTop = mkLbl(T, topTxt, { pos: [0, 1.05, 0], color: '#fef3c7', border: '#f59e0b', height: 0.26, hc: hc });
+          [lW, lH, lTop].forEach(function(sp) { if (sp) S.model.add(sp); });
+        }
+        S.target.set(0, 0.12, 0);
+        S.fitPts = [
+          new T.Vector3(-fx - 0.65, -0.22, -fz - 0.55), new T.Vector3(fx + 0.65, -0.22, fz + 0.55),
+          new T.Vector3(-fx - 0.55, 1.25, fz + 0.55), new T.Vector3(fx + 0.55, 1.25, -fz - 0.55)
+        ];
+      }
+    };
+  // ── Wave 8 Pure Fixed-Perimeter Optimization & Composite Rectilinear Engine ──
+  function _apClean(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return 0;
+    var r = Math.round(n * 1e9) / 1e9;
+    return r === 0 ? 0 : r;
+  }
+  function analyzeFixedPerimeterRectangles(perimeter) {
+    var rawP = Number(perimeter);
+    var P = (isFinite(rawP) && rawP > 0) ? rawP : 24;
+    var halfP = P / 2;
+    var integerRectangles = [];
+    var maxIntW = Math.floor(halfP - 1e-9);
+    for (var w = 1; w <= maxIntW; w++) {
+      var hgt = _apClean(halfP - w);
+      if (hgt <= 0) continue;
+      integerRectangles.push({
+        width: w,
+        height: hgt,
+        area: _apClean(w * hgt),
+        perimeter: _apClean(2 * (w + hgt)),
+        isSquare: Math.abs(w - hgt) < 1e-9,
+        aspectRatio: _apClean(Math.max(w, hgt) / Math.min(w, hgt))
+      });
+    }
+    var optW = _apClean(P / 4);
+    var optA = _apClean((P * P) / 16);
+    var optimalSquare = {
+      width: optW,
+      height: optW,
+      area: optA,
+      perimeter: _apClean(P),
+      isInteger: Math.abs(optW - Math.round(optW)) < 1e-9
+    };
+    var maxIntegerRectangle = integerRectangles.length ? integerRectangles[0] : null;
+    for (var i = 1; i < integerRectangles.length; i++) {
+      if (integerRectangles[i].area > maxIntegerRectangle.area) maxIntegerRectangle = integerRectangles[i];
+    }
+    var continuousCurve = [];
+    var steps = 40;
+    var insertedPeak = false;
+    for (var s = 0; s <= steps; s++) {
+      var cw = _apClean((s / steps) * halfP);
+      if (!insertedPeak && cw > optW) {
+        continuousCurve.push({ x: optW, y: optA, width: optW, height: optW, area: optA, isPeak: true });
+        insertedPeak = true;
+      }
+      var ch = _apClean(halfP - cw);
+      var ca = _apClean(cw * ch);
+      var isPk = Math.abs(cw - optW) < 1e-9;
+      if (isPk) insertedPeak = true;
+      continuousCurve.push({ x: cw, y: ca, width: cw, height: ch, area: ca, isPeak: isPk });
+    }
+    return {
+      perimeter: _apClean(P),
+      semiPerimeter: _apClean(halfP),
+      integerRectangles: integerRectangles,
+      continuousCurve: continuousCurve,
+      optimalSquare: optimalSquare,
+      maxIntegerRectangle: maxIntegerRectangle,
+      isSquareUniqueMaximum: true,
+      proofSummary: 'A(w) = w(' + _apClean(halfP) + ' - w) = ' + optA + ' - (w - ' + optW + ')^2 peaks uniquely at the square ' + optW + ' x ' + optW + '.'
+    };
+  }
+  function computeCompositeShapeMetrics(rects) {
+    var list = Array.isArray(rects) ? rects : [];
+    var occupied = Object.create(null);
+    var cells = [];
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (!r || typeof r !== 'object') continue;
+      var rx = Math.round(Number(r.x) || 0);
+      var ry = Math.round(Number(r.y) || 0);
+      var rw = Math.round(Number(r.w != null ? r.w : r.width) || 0);
+      var rh = Math.round(Number(r.h != null ? r.h : r.height) || 0);
+      if (rw <= 0 || rh <= 0) continue;
+      for (var gx = rx; gx < rx + rw; gx++) {
+        for (var gy = ry; gy < ry + rh; gy++) {
+          var key = gx + ',' + gy;
+          if (!occupied[key]) {
+            occupied[key] = true;
+            cells.push({ x: gx, y: gy });
+            if (gx < minX) minX = gx;
+            if (gy < minY) minY = gy;
+            if (gx + 1 > maxX) maxX = gx + 1;
+            if (gy + 1 > maxY) maxY = gy + 1;
+          }
+        }
+      }
+    }
+    var unionArea = cells.length;
+    if (!unionArea) {
+      return {
+        unionArea: 0,
+        boundaryPerimeter: 0,
+        exposedEdges: [],
+        boundingBox: { minX: 0, minY: 0, maxX: 0, maxY: 0, width: 0, height: 0, area: 0, perimeter: 0 },
+        notchAreaRemoved: 0,
+        perimeterPreserved: false,
+        perimeterDifference: 0,
+        cells: []
+      };
+    }
+    var exposedEdges = [];
+    for (var ci = 0; ci < cells.length; ci++) {
+      var c = cells[ci];
+      if (!occupied[c.x + ',' + (c.y - 1)]) exposedEdges.push({ x1: c.x, y1: c.y, x2: c.x + 1, y2: c.y });
+      if (!occupied[c.x + ',' + (c.y + 1)]) exposedEdges.push({ x1: c.x, y1: c.y + 1, x2: c.x + 1, y2: c.y + 1 });
+      if (!occupied[(c.x - 1) + ',' + c.y]) exposedEdges.push({ x1: c.x, y1: c.y, x2: c.x, y2: c.y + 1 });
+      if (!occupied[(c.x + 1) + ',' + c.y]) exposedEdges.push({ x1: c.x + 1, y1: c.y, x2: c.x + 1, y2: c.y + 1 });
+    }
+    var boundaryPerimeter = exposedEdges.length;
+    var bbW = maxX - minX;
+    var bbH = maxY - minY;
+    var bbArea = bbW * bbH;
+    var bbPerim = 2 * (bbW + bbH);
+    var notchAreaRemoved = bbArea - unionArea;
+    return {
+      unionArea: unionArea,
+      boundaryPerimeter: boundaryPerimeter,
+      exposedEdges: exposedEdges,
+      boundingBox: { minX: minX, minY: minY, maxX: maxX, maxY: maxY, width: bbW, height: bbH, area: bbArea, perimeter: bbPerim },
+      notchAreaRemoved: notchAreaRemoved,
+      perimeterPreserved: notchAreaRemoved > 0 && boundaryPerimeter === bbPerim,
+      perimeterDifference: boundaryPerimeter - bbPerim,
+      cells: cells
+    };
+  }
+  function _apCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function fixedPerimeterTableToCsv(fixedP, label) {
+    var analysis = analyzeFixedPerimeterRectangles(fixedP);
+    var title = String(label || ('Fixed Perimeter P = ' + analysis.perimeter));
+    var lines = [['Study', 'Width', 'Height', 'Perimeter', 'Area', 'Is Optimal Square'].map(_apCsvCell).join(',')];
+    (analysis.integerRectangles || []).forEach(function (c) {
+      var isOpt = !!c.isSquare || (c.width === analysis.optimalSquare.width && c.height === analysis.optimalSquare.height);
+      lines.push([title, c.width, c.height, analysis.perimeter, c.area, isOpt ? 'Yes' : 'No'].map(_apCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  global.__alloAreaPerimPure = Object.freeze({
+    analyzeFixedPerimeterRectangles: analyzeFixedPerimeterRectangles,
+    computeCompositeShapeMetrics: computeCompositeShapeMetrics,
+    fixedPerimeterTableToCsv: fixedPerimeterTableToCsv
+  });
+
+  // ── Wave 8 HiDPI Canvas2D: Unit-Grid & Area-vs-Width Parabola Optimizer ──
+  var _apCanvasCache = { react: null, comp: null };
+  function getAreaPerimeterOptimizeCanvas(React) {
+    if (_apCanvasCache.react === React && _apCanvasCache.comp) return _apCanvasCache.comp;
+    function AreaPerimeterOptimizeCanvas(props) {
+      var h = React.createElement;
+      var isDark = !!props.isDark;
+      var isContrast = !!props.isContrast;
+      var announceToSR = typeof props.announceToSR === 'function' ? props.announceToSR : function() {};
+      var perimState = React.useState(24);
+      var fixedP = perimState[0], setFixedP = perimState[1];
+      var widthState = React.useState(4);
+      var selW = widthState[0], setSelW = widthState[1];
+      var modeState = React.useState('parabola');
+      var viewMode = modeState[0], setViewMode = modeState[1];
+      var stepState = React.useState(3);
+      var stepIdx = stepState[0], setStepIdx = stepState[1];
+      var gaSummaryState = React.useState('');
+      var gaSummary = gaSummaryState[0], setGaSummary = gaSummaryState[1];
+      var gaPlayState = React.useState(false);
+      var gaPlaying = gaPlayState[0], setGaPlaying = gaPlayState[1];
+      var sizeState = React.useState({ w: 680, h: 264 });
+      var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+      var wrapRef = React.useRef(null);
+      var canvasRef = React.useRef(null);
+
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      var analysis = React.useMemo(function() { return analyzeFixedPerimeterRectangles(fixedP); }, [fixedP]);
+      var clampedW = Math.max(1, Math.min(Math.floor(fixedP / 2) - 1, selW));
+      var curH = fixedP / 2 - clampedW;
+      var curArea = clampedW * curH;
+      var lShapeMetrics = React.useMemo(function() {
+        return computeCompositeShapeMetrics([{ x: 0, y: 0, w: 6, h: 2 }, { x: 0, y: 2, w: 3, h: 3 }]);
+      }, []);
+
+      var gaPoints = React.useMemo(function() {
+        return analysis.integerRectangles.map(function(r) {
+          return { x: r.width, y: r.area, label: 'w = ' + r.width + ', h = ' + r.height + ', Area = ' + r.area + (r.isSquare ? ' (Square maximum)' : '') };
+        });
+      }, [analysis.integerRectangles]);
+
+      React.useEffect(function() {
+        var el = wrapRef.current;
+        if (!el) return;
+        function measure() {
+          var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          var w = rect && rect.width > 120 ? Math.round(rect.width) : 680;
+          var hPx = w < 480 ? 290 : 264;
+          setCanvasSize(function(prev) { return (prev.w === w && prev.h === hPx) ? prev : { w: w, h: hPx }; });
+        }
+        measure();
+        if (typeof ResizeObserver === 'function') {
+          var ro = new ResizeObserver(measure);
+          ro.observe(el);
+          return function() { ro.disconnect(); };
+        }
+        if (typeof window !== 'undefined' && window.addEventListener) {
+          window.addEventListener('resize', measure);
+          return function() { window.removeEventListener('resize', measure); };
+        }
+      }, []);
+
+      React.useEffect(function() {
+        var canvas = canvasRef.current;
+        if (!canvas || typeof canvas.getContext !== 'function') return;
+        var ctx2d = canvas.getContext('2d');
+        if (!ctx2d || typeof ctx2d.fillRect !== 'function') return;
+        var W = canvasSize.w, H = canvasSize.h;
+        var curDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        canvas.width = Math.round(W * curDpr);
+        canvas.height = Math.round(H * curDpr);
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (ast ? ast.canvas : (isDark ? '#0f172a' : '#ffffff'));
+        var ink = isContrast ? '#ffffff' : (ast ? ast.ink : (isDark ? '#f8fafc' : '#0f172a'));
+        var mutedInk = isContrast ? '#fbbf24' : (ast ? ast.muted : (isDark ? '#94a3b8' : '#475569'));
+        var gridCol = isContrast ? '#444444' : (isDark ? '#334155' : '#cbd5e1');
+        var fillCol = isContrast ? '#111111' : (isDark ? '#115e59' : '#ccfbf1');
+        var strokeCol = isContrast ? '#fbbf24' : (isDark ? '#2dd4bf' : '#0f766e');
+        var peakCol = isContrast ? '#00ff66' : '#f59e0b';
+
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.46);
+        ctx2d.strokeStyle = gridCol; ctx2d.lineWidth = 1;
+        ctx2d.beginPath(); ctx2d.moveTo(splitX, 10); ctx2d.lineTo(splitX, H - 10); ctx2d.stroke();
+
+        // Left: Unit Grid (Fixed-P Rectangle OR L-Shape Corner Notch)
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.textAlign = 'left';
+        if (viewMode === 'notch') {
+          var bb = lShapeMetrics.boundingBox;
+          ctx2d.fillText('L-SHAPE NOTCH · A=' + lShapeMetrics.unionArea + ' (BOX ' + bb.area + ') · P=' + lShapeMetrics.boundaryPerimeter, 14, 22);
+          var cellN = Math.min(28, (splitX - 36) / Math.max(bb.width, 1), (H - 64) / Math.max(bb.height, 1));
+          var oxN = Math.round((splitX - bb.width * cellN) / 2);
+          var oyN = 40;
+          // Dashed bounding box
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([5, 4]);
+          ctx2d.strokeStyle = mutedInk; ctx2d.lineWidth = 1.6;
+          ctx2d.strokeRect(oxN, oyN, bb.width * cellN, bb.height * cellN);
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+          // Occupied unit squares
+          lShapeMetrics.cells.forEach(function(c) {
+            var cx = oxN + (c.x - bb.minX) * cellN;
+            var cy = oyN + (c.y - bb.minY) * cellN;
+            ctx2d.fillStyle = fillCol;
+            ctx2d.fillRect(cx, cy, cellN, cellN);
+            ctx2d.strokeStyle = gridCol; ctx2d.lineWidth = 1;
+            ctx2d.strokeRect(cx, cy, cellN, cellN);
+          });
+          // Exposed perimeter boundary edges
+          ctx2d.strokeStyle = peakCol; ctx2d.lineWidth = 3;
+          lShapeMetrics.exposedEdges.forEach(function(e) {
+            ctx2d.beginPath();
+            ctx2d.moveTo(oxN + (e.x1 - bb.minX) * cellN, oyN + (e.y1 - bb.minY) * cellN);
+            ctx2d.lineTo(oxN + (e.x2 - bb.minX) * cellN, oyN + (e.y2 - bb.minY) * cellN);
+            ctx2d.stroke();
+          });
+        } else {
+          var isSq = Math.abs(clampedW - curH) < 1e-9;
+          ctx2d.fillText('UNIT GRID · ' + clampedW + ' × ' + curH + ' = ' + curArea + ' sq u (P=' + fixedP + ')', 14, 22);
+          var cell = Math.min(24, (splitX - 36) / Math.max(clampedW, 1), (H - 64) / Math.max(curH, 1));
+          var ox = Math.round((splitX - clampedW * cell) / 2);
+          var oy = Math.round(36 + (H - 60 - curH * cell) / 2);
+          for (var gx = 0; gx < clampedW; gx++) {
+            for (var gy = 0; gy < curH; gy++) {
+              ctx2d.fillStyle = fillCol;
+              ctx2d.fillRect(ox + gx * cell, oy + gy * cell, cell, cell);
+              ctx2d.strokeStyle = gridCol; ctx2d.lineWidth = 1;
+              ctx2d.strokeRect(ox + gx * cell, oy + gy * cell, cell, cell);
+            }
+          }
+          ctx2d.strokeStyle = isSq ? peakCol : strokeCol;
+          ctx2d.lineWidth = 3;
+          ctx2d.strokeRect(ox, oy, clampedW * cell, curH * cell);
+        }
+
+        // Right: Area vs Width Parabola A(w) = w(P/2 - w)
+        var px0 = splitX + 36, px1 = W - 18, py0 = H - 30, py1 = 30;
+        var pW = Math.max(60, px1 - px0), pH = Math.max(60, py0 - py1);
+        var maxW = analysis.semiPerimeter;
+        var maxA = Math.max(1, analysis.optimalSquare.area * 1.15);
+        function xOf(wVal) { return px0 + (wVal / maxW) * pW; }
+        function yOf(aVal) { return py0 - (aVal / maxA) * pH; }
+
+        ctx2d.textAlign = 'left';
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.fillText('AREA PARABOLA A(w) = w(' + analysis.semiPerimeter + ' - w)', splitX + 14, 20);
+
+        ctx2d.strokeStyle = gridCol; ctx2d.lineWidth = 1;
+        for (var gi = 1; gi <= 4; gi++) {
+          var gyLine = py0 - (gi / 4) * pH;
+          ctx2d.beginPath(); ctx2d.moveTo(px0, gyLine); ctx2d.lineTo(px1, gyLine); ctx2d.stroke();
+        }
+        ctx2d.strokeStyle = ink; ctx2d.lineWidth = 1.6;
+        ctx2d.beginPath(); ctx2d.moveTo(px0, py1); ctx2d.lineTo(px0, py0); ctx2d.lineTo(px1, py0); ctx2d.stroke();
+
+        // Parabola curve
+        ctx2d.strokeStyle = strokeCol; ctx2d.lineWidth = 2.6;
+        ctx2d.beginPath();
+        analysis.continuousCurve.forEach(function(pt, idx) {
+          var cx = xOf(pt.x), cy = yOf(pt.y);
+          if (idx === 0) ctx2d.moveTo(cx, cy); else ctx2d.lineTo(cx, cy);
+        });
+        ctx2d.stroke();
+
+        // Peak square vertical guide
+        var peakX = xOf(analysis.optimalSquare.width);
+        var peakY = yOf(analysis.optimalSquare.area);
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([4, 4]);
+        ctx2d.strokeStyle = peakCol; ctx2d.lineWidth = 1.5;
+        ctx2d.beginPath(); ctx2d.moveTo(peakX, py0); ctx2d.lineTo(peakX, peakY); ctx2d.stroke();
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+
+        // Integer markers + active marker
+        analysis.integerRectangles.forEach(function(r, idx) {
+          var cx = xOf(r.width), cy = yOf(r.area);
+          var isCur = r.width === clampedW;
+          var isStepped = idx === stepIdx;
+          ctx2d.fillStyle = r.isSquare ? peakCol : (isCur ? strokeCol : mutedInk);
+          ctx2d.beginPath(); ctx2d.arc(cx, cy, (isCur || isStepped || r.isSquare) ? 6 : 3.5, 0, Math.PI * 2); ctx2d.fill();
+          if (isStepped) {
+            ctx2d.strokeStyle = ink; ctx2d.lineWidth = 1.8;
+            ctx2d.beginPath(); ctx2d.arc(cx, cy, 9, 0, Math.PI * 2); ctx2d.stroke();
+          }
+        });
+        ctx2d.fillStyle = mutedInk;
+        ctx2d.font = '700 10px ui-monospace, monospace';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText('Width w (Peak square w = ' + analysis.optimalSquare.width + ', A = ' + analysis.optimalSquare.area + ')', px0 + pW / 2, H - 8);
+      }, [analysis, clampedW, curH, curArea, fixedP, viewMode, lShapeMetrics, stepIdx, canvasSize, isDark, isContrast]);
+
+      function getGraphAccess() {
+        return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      }
+      function handleDescribe() {
+        var ga = getGraphAccess();
+        var fallback = analysis.proofSummary + ' L-shape corner notch removes ' + lShapeMetrics.notchAreaRemoved + ' sq u while preserving perimeter ' + lShapeMetrics.boundaryPerimeter + '.';
+        if (ga && typeof ga.describeGraph === 'function') {
+          var desc = ga.describeGraph(gaPoints, { name: 'Area vs Width for P = ' + fixedP, xLabel: 'Width w', yLabel: 'Area A(w)' });
+          var txt = (desc && desc.text) ? desc.text : fallback;
+          setGaSummary(txt);
+          if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+          else announceToSR(txt);
+        } else {
+          setGaSummary(fallback);
+          announceToSR(fallback);
+        }
+      }
+      function handleSonify() {
+        var ga = getGraphAccess();
+        if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+          setGaSummary('Area rises to square peak ' + analysis.optimalSquare.area + ' then falls symmetrically.');
+          return;
+        }
+        if (gaPlaying || (typeof ga.isPlaying === 'function' && ga.isPlaying('ap-parabola'))) {
+          if (typeof ga.stop === 'function') ga.stop();
+          setGaPlaying(false);
+          return;
+        }
+        var plan = ga.sonifyPlan(gaPoints, { name: 'Area parabola A(w)', xLabel: 'Width w', yLabel: 'Area' });
+        ga.playPlan(plan, { key: 'ap-parabola', onEnd: function() { setGaPlaying(false); } });
+        setGaPlaying(true);
+      }
+      function handleStepKey(e) {
+        var ga = getGraphAccess();
+        if (ga && typeof ga.stepperKeyDown === 'function') {
+          ga.stepperKeyDown(e, {
+            points: gaPoints,
+            index: stepIdx,
+            onMove: function(nextIdx) {
+              setStepIdx(nextIdx);
+              var p = gaPoints[nextIdx];
+              if (p) {
+                setSelW(p.x);
+                var txt = (typeof ga.pointText === 'function') ? ga.pointText(p) : p.label;
+                setGaSummary(txt);
+                if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+              }
+            }
+          });
+        }
+      }
+      function handleStepClick() {
+        if (!gaPoints.length) return;
+        var nextIdx = (stepIdx + 1) % gaPoints.length;
+        setStepIdx(nextIdx);
+        var p = gaPoints[nextIdx];
+        if (p) {
+          setSelW(p.x);
+          setGaSummary(p.label);
+          announceToSR(p.label);
+        }
+      }
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+      var cardBg = isContrast ? '#000000' : (astPal ? astPal.panel : (isDark ? '#172033' : '#ffffff'));
+      var cardInk = isContrast ? '#ffffff' : (astPal ? astPal.ink : (isDark ? '#f8fafc' : '#0f172a'));
+      var cardBorder = isContrast ? '#fbbf24' : (astPal ? astPal.border : (isDark ? '#334155' : '#cbd5e1'));
+      var btnStyle = {
+        minHeight: 44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer',
+        background: isContrast ? '#000000' : (astPal ? astPal.buttonBg : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? '#ffff00' : (astPal ? astPal.buttonText : cardInk),
+        border: '1px solid ' + cardBorder,
+        fontSize: 12, fontWeight: 700
+      };
+      var maxWInt = Math.max(1, Math.floor(fixedP / 2) - 1);
+
+      return h('section', {
+        'data-ap-opt-visualizer': 'true',
+        'aria-labelledby': 'ap-opt-vis-heading',
+        style: { marginTop: '16px', padding: '14px', borderRadius: '14px', background: cardBg, color: cardInk, border: '1px solid ' + cardBorder }
+      }, [
+        h('div', { key: 'head', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '10px' } }, [
+          h('div', { key: 'titles' }, [
+            h('h2', { key: 'h', id: 'ap-opt-vis-heading', style: { margin: 0, fontSize: '0.98rem', fontWeight: 850 } }, 'Fixed-Perimeter Parabola & L-Shape Boundary Lab'),
+            h('p', { key: 'cap', id: 'ap-opt-vis-caption', style: { margin: '3px 0 0', fontSize: '0.82rem', color: isContrast ? '#ffffff' : (astPal ? astPal.muted : '#475569') } },
+              viewMode === 'notch'
+                ? ('L-shape union area ' + lShapeMetrics.unionArea + ' sq u vs bounding box ' + lShapeMetrics.boundingBox.area + ' sq u; perimeter preserved at ' + lShapeMetrics.boundaryPerimeter + ' units.')
+                : ('Fixed P = ' + fixedP + ': ' + clampedW + ' × ' + curH + ' has area ' + curArea + '; square peak at ' + analysis.optimalSquare.width + ' × ' + analysis.optimalSquare.height + ' = ' + analysis.optimalSquare.area + '.'))
+          ]),
+          h('div', { key: 'btns', style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } }, [
+            h('button', { key: 'dec', type: 'button', 'data-ap-opt-dec': 'true', onClick: function() { setSelW(Math.max(1, clampedW - 1)); }, style: btnStyle }, 'Width -1'),
+            h('button', { key: 'inc', type: 'button', 'data-ap-opt-inc': 'true', onClick: function() { setSelW(Math.min(maxWInt, clampedW + 1)); }, style: btnStyle }, 'Width +1'),
+            h('button', { key: 'perim', type: 'button', 'data-ap-opt-perim': 'true', onClick: function() { var nextP = fixedP === 24 ? 16 : (fixedP === 16 ? 20 : 24); setFixedP(nextP); setSelW(Math.max(1, Math.floor(nextP / 4))); setStepIdx(0); }, style: btnStyle }, 'Cycle P (' + fixedP + ')'),
+            h('button', { key: 'mode', type: 'button', 'data-ap-opt-mode-toggle': 'true', 'aria-pressed': viewMode === 'notch' ? 'true' : 'false', onClick: function() { setViewMode(viewMode === 'notch' ? 'parabola' : 'notch'); }, style: btnStyle }, viewMode === 'notch' ? 'Show fixed-P grid' : 'Show L-shape notch'),
+            h('button', { key: 'desc', type: 'button', 'data-ap-ga-describe': 'true', onClick: handleDescribe, style: btnStyle }, 'Describe curve'),
+            h('button', { key: 'son', type: 'button', 'data-ap-ga-sonify': 'true', 'aria-pressed': gaPlaying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, gaPlaying ? 'Stop sound' : 'Sonify curve'),
+            h('button', { key: 'step', type: 'button', 'data-ap-ga-step': 'true', onClick: handleStepClick, onKeyDown: handleStepKey, style: btnStyle }, 'Step parabola'),
+            h('button', { key: 'csv', type: 'button', 'data-ap-export-csv': 'true', onClick: function () {
+              try {
+                var csv = fixedPerimeterTableToCsv(fixedP);
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'area-perimeter-P' + fixedP + '-optimization.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                announceToSR('Area and perimeter optimization CSV exported.');
+              } catch (_) {}
+            }, style: btnStyle }, '📊 Export CSV'),
+            h('button', { key: 'print', type: 'button', 'data-ap-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, style: btnStyle }, '🖨️ Print')
+          ])
+        ]),
+        h('div', { key: 'wrap', ref: wrapRef, style: { width: '100%', minWidth: 0 } },
+          h('canvas', {
+            ref: canvasRef,
+            role: 'img',
+            'aria-labelledby': 'ap-opt-vis-heading ap-opt-vis-caption',
+            'data-ap-opt-canvas': 'true',
+            'data-ap-dpr': String(dpr),
+            style: { width: '100%', height: canvasSize.h + 'px', display: 'block', borderRadius: '10px', border: '1px solid ' + cardBorder }
+          })
+        ),
+        gaSummary ? h('p', { key: 'sum', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: '0.82rem', fontWeight: 700 } }, gaSummary) : null
+      ]);
+    }
+    _apCanvasCache = { react: React, comp: AreaPerimeterOptimizeCanvas };
+    return AreaPerimeterOptimizeCanvas;
+  }
+
   window.StemLab.registerTool('areaPerimeter', {
+    themeMode: 'native',
     icon: '🟩',
     label: 'Area & Perimeter Lab',
     desc: 'Tile, compare, decompose, and investigate 2-D shapes while building area and perimeter reasoning.',
@@ -1406,6 +1946,8 @@
       var isContrast = !!ctx.isContrast;
       var isTeacher = !!ctx.isTeacherMode;
 
+      var _apAst = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
       var COLORS = isContrast ? {
         page: '#000000', panel: '#000000', panelAlt: '#0a0a0a', text: '#ffffff',
         muted: '#ffffff', border: '#fbbf24', soft: '#111111', teal: '#ffff00',
@@ -1414,15 +1956,15 @@
         shapeB: '#000000', ghost: '#00ffff',
         shadow: 'none'
       } : isDark ? {
-        page: '#0f172a', panel: '#172033', panelAlt: '#111827', text: '#f8fafc',
-        muted: '#cbd5e1', border: '#334155', soft: '#1e293b', teal: '#2dd4bf',
+        page: _apAst ? _apAst.surface : '#0f172a', panel: _apAst ? _apAst.card : '#172033', panelAlt: '#111827', text: _apAst ? _apAst.ink : '#f8fafc',
+        muted: _apAst ? _apAst.muted : '#cbd5e1', border: _apAst ? _apAst.border : '#334155', soft: '#1e293b', teal: '#2dd4bf',
         tealDark: '#99f6e4', blue: '#60a5fa', amber: '#fbbf24', red: '#f87171',
         green: '#4ade80', tile: '#2dd4bf', tileSoft: '#134e4a', onTeal: '#0f172a',
         shapeB: '#1e3a5f', ghost: '#fbbf24',
         shadow: '0 4px 18px rgba(2,6,23,0.36)'
       } : {
-        page: '#f8fafc', panel: '#ffffff', panelAlt: '#f0fdfa', text: '#0f172a',
-        muted: '#475569', border: '#cbd5e1', soft: '#e2e8f0', teal: '#0f766e',
+        page: _apAst ? _apAst.bg : '#f8fafc', panel: _apAst ? _apAst.surface : '#ffffff', panelAlt: '#f0fdfa', text: _apAst ? _apAst.ink : '#0f172a',
+        muted: _apAst ? _apAst.muted : '#475569', border: _apAst ? _apAst.border : '#cbd5e1', soft: '#e2e8f0', teal: '#0f766e',
         tealDark: '#115e59', blue: '#2563eb', amber: '#b45309', red: '#b91c1c',
         green: '#15803d', tile: '#0f766e', tileSoft: '#ccfbf1', onTeal: '#ffffff',
         shapeB: '#dbeafe', ghost: '#b45309',
@@ -1547,6 +2089,7 @@
         }
         try {
           if (typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(text); return; }
+          if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') { window.StemListen.speak(text); return; }
           if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
           if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
             window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
@@ -1591,11 +2134,16 @@
             a.href = url;
             a.download = 'area-perimeter-summary.txt';
             a.rel = 'noopener noreferrer';
-            if (document.body) document.body.appendChild(a);
-            a.click();
-            if (a.parentNode) a.parentNode.removeChild(a);
-            setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-            ok = true;
+            var okD = false;
+            try {
+              if (document.body) document.body.appendChild(a);
+              a.click();
+              okD = true;
+            } finally {
+              if (a.parentNode) a.parentNode.removeChild(a);
+              setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+            }
+            ok = okD;
           }
         } catch (_) {}
         var msg = ok ? t('stem.areaperimeter.summary_downloaded', 'Study summary downloaded.') : t('stem.areaperimeter.summary_download_failed', 'Download unavailable in this browser.');
@@ -1637,6 +2185,9 @@
       var focusedTile = typeof state.focusedTile === 'string' ? state.focusedTile : '0-0';
       if (!isValidTileKey(focusedTile, width, height)) focusedTile = '0-0';
 
+      // Reserve a pixel for SVG borders and fractional scaling so even the
+      // smallest interactive cell has a full 24 CSS pixels in forced colors.
+      var minCellPixels = 25;
       var MODES = [
         { id: 'explore', icon: '🧱', label: t('stem.areaperimeter.tile_explorer', "Tile Explorer") },
         { id: 'compare', icon: '⚖️', label: t('stem.areaperimeter.compare_shapes', "Compare Shapes") },
@@ -2628,13 +3179,13 @@
         ].slice(0, Math.min(4, state.boundaryStep || 0) + 1).map(function(p) { return p.join(','); }).join(' ');
         var walkedStr = walkedPoints.map(function(p) { return p.join(','); }).join(' ');
         var rectCorners = [[originX, originY], [originX + shapeW, originY], [originX + shapeW, originY + shapeH], [originX, originY + shapeH]];
-        return h('svg', {
+        var apSvg2d = h('svg', {
           key: 'rectangle-svg',
           viewBox: '0 0 640 390',
           role: 'group',
           'data-ap-explore-svg': true,
           'aria-labelledby': 'ap-explore-title ap-explore-desc',
-          style: { display: 'block', width: '100%', minWidth: Math.ceil(24 * 640 / cell) + 'px', maxWidth: 'none', maxHeight: Math.max(430, Math.ceil(24 * 390 / cell)) + 'px' }
+          style: { display: 'block', width: '100%', minWidth: Math.ceil(minCellPixels * 640 / cell) + 'px', maxWidth: 'none', maxHeight: Math.max(430, Math.ceil(minCellPixels * 390 / cell)) + 'px' }
         }, [
           h('title', { key: 'title', id: 'ap-explore-title' }, fill(t('stem.areaperimeter.explore_title', '{w} by {h} tiled rectangle'), { w: width, h: height })),
           h('desc', { key: 'desc', id: 'ap-explore-desc' }, description),
@@ -2684,6 +3235,28 @@
           ]) : null,
           h('text', { key: 'count', 'data-ap-tile-count': validRevealed, x: 320, y: 376, textAnchor: 'middle', fill: COLORS.tealDark, fontSize: 18, fontWeight: 800 }, fill(t('stem.areaperimeter.tiles_counted_n', 'Tiles counted: {n}'), { n: validRevealed }))
         ]));
+        if (!window.StemLab || !window.StemLab.StudyStage) return apSvg2d;
+        var apPredictHide = !!state.predictMeasurements && !state.measurementsShown;
+        var apSig = [width, height, validRevealed, apPredictHide ? 1 : 0, isContrast ? 1 : 0].join('|');
+        var apCap = apPredictHide
+          ? (width + ' by ' + height + ' unit tiles (' + validRevealed + ' counted inside the amber perimeter fence) (drag to orbit).')
+          : (width + ' × ' + height + ' rectangle: Area = ' + (width * height) + ' square tiles inside, Perimeter = ' + (2 * (width + height)) + ' fence units around (drag to orbit).');
+        var apLeg = [
+          { color: isContrast ? '#00ffff' : '#14b8a6', label: t('stem.areaperimeter.study_leg_tile', 'Counted area tile') },
+          { color: isContrast ? '#444444' : '#1e3a5f', label: t('stem.areaperimeter.study_leg_grid', 'Uncounted square') },
+          { color: isContrast ? '#ffff00' : '#f59e0b', label: t('stem.areaperimeter.study_leg_fence', 'Perimeter fence'), line: true }
+        ];
+        var apModel = { sig: apSig, hc: isContrast, w: width, h: height, rev: revealedTiles, counted: validRevealed, hideAns: apPredictHide };
+        return h(window.StemLab.StudyStage, {
+          React: React, t: t, name: 'areaperimeter', keepWidth: true, compareColumns: 400,
+          cfg: apStudy, height: 'clamp(230px,30vw,320px)', contrast: isContrast,
+          editorLabel: t('stem.areaperimeter.study_2d', '2D grid'),
+          title: t('stem.areaperimeter.study_views', 'Area and perimeter views'),
+          views: [
+            { label: t('stem.areaperimeter.study_3d', '3D tiles & fence'), description: apCap, caption: apCap, legend: apLeg, model: apModel },
+            { label: t('stem.areaperimeter.study_compare', 'Compare'), paired: true, description: apCap, caption: apCap, legend: apLeg, model: apModel }
+          ]
+        }, apSvg2d);
       }
 
       function predictionNoteText(id) {
@@ -2791,20 +3364,24 @@
               ])
             ]),
             h('div', { key: 'starter-presets', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', marginTop: '10px', padding: '8px 10px', borderRadius: '11px', background: COLORS.panelAlt, border: '1px solid ' + COLORS.border } }, [
-              h('span', { key: 'lbl', style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: COLORS.muted } }, t('stem.areaperimeter.starter_shapes', 'Starter rectangles:'))
-            ].concat([
-              { w: 4, h: 4, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 4, h: 4 }) },
-              { w: 6, h: 4, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 6, h: 4 }) },
-              { w: 8, h: 3, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 8, h: 3 }) },
-              { w: 9, h: 2, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 9, h: 2 }) },
-              { w: 5, h: 5, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 5, h: 5 }) }
-            ].map(function(pr) {
-              var active = width === pr.w && height === pr.h;
-              return actionButton(pr.tag, function() {
-                patch(Object.assign({ width: pr.w, height: pr.h, revealedTiles: {}, boundaryStep: 0, boundaryWalk: null }, PREDICTION_RESET));
-                speak(fill(t('stem.areaperimeter.sr_resized', 'The rectangle is now {w} by {h}.'), { w: pr.w, h: pr.h }));
-              }, { key: 'pre-' + pr.w + 'x' + pr.h, compact: true, primary: active, pressed: active, style: { minHeight: '44px', padding: '6px 12px', borderRadius: '999px', fontSize: '0.82rem', fontVariantNumeric: 'tabular-nums' } });
-            }))),
+              h('details', { key: 'det', 'data-ap-starter-presets-details': 'true', style: { width: '100%' } }, [
+                h('summary', { key: 'sum', style: { cursor: 'pointer', listStylePosition: 'outside', color: COLORS.muted } },
+                  h('span', { key: 'lbl', style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: COLORS.muted } }, t('stem.areaperimeter.starter_shapes', 'Starter rectangles:'))),
+                h('div', { key: 'chips', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', marginTop: '8px' } }, [
+                  { w: 4, h: 4, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 4, h: 4 }) },
+                  { w: 6, h: 4, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 6, h: 4 }) },
+                  { w: 8, h: 3, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 8, h: 3 }) },
+                  { w: 9, h: 2, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 9, h: 2 }) },
+                  { w: 5, h: 5, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 5, h: 5 }) }
+                ].map(function(pr) {
+                  var active = width === pr.w && height === pr.h;
+                  return actionButton(pr.tag, function() {
+                    patch(Object.assign({ width: pr.w, height: pr.h, revealedTiles: {}, boundaryStep: 0, boundaryWalk: null }, PREDICTION_RESET));
+                    speak(fill(t('stem.areaperimeter.sr_resized', 'The rectangle is now {w} by {h}.'), { w: pr.w, h: pr.h }));
+                  }, { key: 'pre-' + pr.w + 'x' + pr.h, compact: true, primary: active, pressed: active, style: { minHeight: '44px', padding: '6px 12px', borderRadius: '999px', fontSize: '0.82rem', fontVariantNumeric: 'tabular-nums' } });
+                }))
+              ])
+            ]),
             predicting ? h('p', { key: 'prediction-prompt', id: 'ap-predict-prompt', style: { color: COLORS.text } }, t('stem.areaperimeter.prediction_prompt_entry', 'Predict the area in square units and the perimeter in units. Count tiles and trace edges if it helps, then check.')) : null,
             predicting ? h('form', { key: 'predict-form', onSubmit: checkPrediction, 'data-ap-predict-form': true, style: { display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '12px' } }, [
               textField('ap-predict-area', t('stem.areaperimeter.predict_area_label', 'My area prediction (square units)'), state.predictArea, function(value) { patch({ predictArea: value }); }, { describedBy: 'ap-predict-prompt' }),
@@ -4236,7 +4813,7 @@
         var exSteps = drillSteps(example);
         var exampleOpen = solvedOfKind < 2 || !!item.showExample;
         var exampleNode = exampleOpen ? h('section', { key: 'example', 'aria-labelledby': 'ap-drill-' + kind + '-ex', 'data-ap-drill-example': solvedOfKind >= 1 ? 'faded' : 'full', style: { marginTop: '12px', padding: '12px', borderRadius: '12px', border: '1px dashed ' + COLORS.border, background: COLORS.panelAlt, color: COLORS.text } }, [
-          h('h4', { key: 'h', id: 'ap-drill-' + kind + '-ex', style: { margin: '0 0 6px' } }, t('stem.areaperimeter.worked_example', 'Worked example')),
+          h('h3', { key: 'h', id: 'ap-drill-' + kind + '-ex', style: { margin: '0 0 6px' } }, t('stem.areaperimeter.worked_example', 'Worked example')),
           h('p', { key: 'q', style: { margin: '0 0 6px' } }, drillPrompt(example)),
           h('ol', { key: 'steps', style: { margin: 0, paddingLeft: '22px', lineHeight: 1.6 } }, exSteps.map(function(s, i) {
             return h('li', { key: i }, stepText(s, solvedOfKind >= 1 && i === exSteps.length - 1));
@@ -4266,7 +4843,7 @@
           h('div', { key: 'live', role: 'status', 'aria-live': 'polite' }, fbNode),
           showPicture ? h('div', { key: 'picture', style: { marginTop: '12px' } }, unitSquareSvg(p.pair, 'ap-drill-unit-square')) : null,
           showSolution ? h('section', { key: 'solution', 'aria-labelledby': 'ap-drill-' + kind + '-sol', 'data-ap-drill-solution': true, style: { marginTop: '12px', color: COLORS.text } }, [
-            h('h4', { key: 'h', id: 'ap-drill-' + kind + '-sol', style: { margin: '0 0 6px' } }, t('stem.areaperimeter.how_it_works', 'How it works')),
+            h('h3', { key: 'h', id: 'ap-drill-' + kind + '-sol', style: { margin: '0 0 6px' } }, t('stem.areaperimeter.how_it_works', 'How it works')),
             h('ol', { key: 'steps', style: { margin: 0, paddingLeft: '22px', lineHeight: 1.6 } }, drillSteps(p).map(function(s, i) { return h('li', { key: i }, stepText(s, false)); }))
           ]) : null,
           h('div', { key: 'nav', style: { display: 'flex', justifyContent: 'space-between', gap: '9px', flexWrap: 'wrap', marginTop: '14px' } }, [
@@ -4560,8 +5137,11 @@
             var handle = svgEl.querySelector('[data-ap-marker]');
             if (handle && typeof handle.focus === 'function' && global.document && global.document.activeElement !== handle) handle.focus();
           }
+          // The 640-unit drawing can be only 185 CSS pixels wide on a phone.
+          // Extend the touch track to cover the focus pad at both endpoints.
+          var padSize = 96;
           var markerEls = measuring ? [
-            h('rect', { key: 'hit', x: x0 - 10, y: base - 30, width: Math.max(10, ruler.max * scale + 20), height: 72, fill: 'transparent', 'data-ap-ruler-hit': true, style: { cursor: 'ew-resize', touchAction: 'none' },
+            h('rect', { key: 'hit', x: x0 - padSize / 2, y: base - padSize / 2, width: ruler.max * scale + padSize, height: padSize, fill: 'transparent', 'data-ap-ruler-hit': true, style: { cursor: 'ew-resize', touchAction: 'none' },
               onPointerDown: function(event) { if (event.currentTarget.setPointerCapture && event.pointerId != null) { try { event.currentTarget.setPointerCapture(event.pointerId); } catch (e) {} } markerFromPointer(event); },
               onPointerMove: function(event) { if (event.buttons) markerFromPointer(event); },
               onClick: markerFromPointer }),
@@ -4581,8 +5161,7 @@
                 event.preventDefault();
                 moveMarker(next);
               } }, [
-              // An invisible pad keeps the focus target at least 24 px wide on a phone.
-              h('rect', { key: 'pad', x: round1(markerX - 34), y: base - 46, width: 68, height: 70, fill: 'transparent', pointerEvents: 'none' }),
+              h('rect', { key: 'pad', x: markerX - padSize / 2, y: base - padSize / 2, width: padSize, height: padSize, fill: 'transparent', pointerEvents: 'none' }),
               h('line', { key: 'l', x1: markerX, y1: base - 26, x2: markerX, y2: base + 20, stroke: COLORS.ghost, strokeWidth: 2.5, pointerEvents: 'none' }),
               h('path', { key: 'p', d: 'M ' + round1(markerX - 9) + ' ' + (base - 40) + ' L ' + round1(markerX + 9) + ' ' + (base - 40) + ' L ' + round1(markerX) + ' ' + (base - 26) + ' Z', fill: COLORS.ghost, stroke: COLORS.text, strokeWidth: 1, pointerEvents: 'none' })
             ])
@@ -4873,7 +5452,7 @@
         var cellEls = BlobGrid ? [h(BlobGrid, { key: 'cells', sig: blobSig, build: function() { return h('g', { 'data-ap-blob-grid': true }, buildBlobCells()); } })] : buildBlobCells();
         var svgH = gy + blob.rows * cs + 20;
         var gridSvg = h('svg', { key: 'blob-svg', viewBox: '0 0 640 ' + Math.ceil(svgH), role: 'group', 'aria-labelledby': 'ap-blob-title ap-blob-desc', 'data-ap-blob': blob.sig,
-          style: { display: 'block', width: '100%', minWidth: Math.ceil(24 * 640 / cs) + 'px', maxWidth: 'none', maxHeight: '440px' } }, [
+          style: { display: 'block', width: '100%', minWidth: Math.ceil(minCellPixels * 640 / cs) + 'px', maxWidth: 'none', maxHeight: Math.max(440, Math.ceil(minCellPixels * svgH / cs)) + 'px' } }, [
           h('title', { key: 'title', id: 'ap-blob-title' }, t('stem.areaperimeter.blob_title', 'Curved shape on a grid of unit squares')),
           h('desc', { key: 'desc', id: 'ap-blob-desc' }, fill(t('stem.areaperimeter.blob_desc', 'A curved shape drawn over a grid of {cols} by {rows} unit squares. Each square says how much of it is inside the shape.'), { cols: blob.cols, rows: blob.rows })),
           apDefs('blob'),
@@ -5218,9 +5797,10 @@
           .sort(function(a, b) { return Number(byType[b]) - Number(byType[a]); })
           .map(function(id) { return [topicLabel(id), String(Number(byType[id]))]; });
         var waiting = Object.keys(plainMap(state.missedItems)).length;
-        var selectStyle = { minHeight: '40px', padding: '6px 10px', borderRadius: '10px', border: '2px solid ' + COLORS.border, background: COLORS.panel, color: COLORS.text };
+        var selectStyle = { minWidth: 0, maxWidth: '100%', minHeight: '40px', padding: '6px 10px', borderRadius: '10px', border: '2px solid ' + COLORS.border, background: COLORS.panel, color: COLORS.text };
+        var selectLabelStyle = { display: 'flex', flexDirection: 'column', gap: '4px', fontWeight: 700, color: COLORS.text, minWidth: 0, maxWidth: '100%', overflowWrap: 'anywhere' };
         function gradeSelect(id, labelText, value, onChange) {
-          return h('label', { key: id, htmlFor: id, style: { display: 'flex', flexDirection: 'column', gap: '4px', fontWeight: 700, color: COLORS.text } }, [
+          return h('label', { key: id, htmlFor: id, style: selectLabelStyle }, [
             h('span', { key: 's' }, labelText),
             h('select', { key: 'sel', id: id, value: value, onChange: function(event) { onChange(Number(event.target.value)); }, 'aria-describedby': 'ap-teacher-range-note', style: selectStyle },
               RANGE_GRADES.map(function(g) { return h('option', { key: g, value: g }, gradeLabel(g)); }))
@@ -5250,7 +5830,7 @@
           h('div', { key: 'grid', style: { display: 'flex', gap: '16px', flexWrap: 'wrap', marginTop: '12px', alignItems: 'flex-end' } }, [
             gradeSelect('ap-teacher-min', t('stem.areaperimeter.teacher_range_min', 'Lowest grade for this class'), teacherRange.min, function(g) { setRange({ min: g, max: Math.max(g, teacherRange.max) }); }),
             gradeSelect('ap-teacher-max', t('stem.areaperimeter.teacher_range_max', 'Highest grade for this class'), teacherRange.max, function(g) { setRange({ min: Math.min(g, teacherRange.min), max: g }); }),
-            h('label', { key: 'lock', htmlFor: 'ap-teacher-lock', style: { display: 'flex', flexDirection: 'column', gap: '4px', fontWeight: 700 } }, [
+            h('label', { key: 'lock', htmlFor: 'ap-teacher-lock', style: selectLabelStyle }, [
               h('span', { key: 's' }, t('stem.areaperimeter.teacher_lock', 'Keep students in one activity')),
               h('select', { key: 'sel', id: 'ap-teacher-lock', value: lockMode, onChange: function(event) { patch({ teacherLockMode: event.target.value }); }, style: selectStyle },
                 [h('option', { key: 'none', value: '' }, t('stem.areaperimeter.teacher_no_lock', 'No lock: students choose'))].concat(MODES.map(function(item) { return h('option', { key: item.id, value: item.id }, item.label); })))
@@ -5435,6 +6015,55 @@
         ? { padding: '5px 10px', borderRadius: '999px', border: '1px solid #fbbf24', background: '#000000', color: '#ffff00', fontWeight: 800, fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums' }
         : { padding: '5px 10px', borderRadius: '999px', border: '1px solid rgba(204,251,241,0.35)', background: 'rgba(15,23,42,0.42)', color: '#f0fdfa', fontWeight: 800, fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums' };
 
+      var exportAreaPerimeterSheetHtml = function() {
+        var esc = function(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        };
+        var rectW = Number(state && state.rectW) || Number(state && state.w) || 6;
+        var rectH = Number(state && state.rectH) || Number(state && state.h) || 4;
+        var solvedCount = challengeProgressCount(state.solvedChallenges);
+        var metaRows = [
+          ['Active Lab Mode', String(mode || 'explore')],
+          ['Grade Band', String(bandLabel(band))],
+          ['Reference Rectangle', String(rectW) + ' units \u00D7 ' + String(rectH) + ' units'],
+          ['Area (A = l \u00D7 w)', String(rectW * rectH) + ' square units'],
+          ['Perimeter (P = 2l + 2w)', String(2 * (rectW + rectH)) + ' linear units'],
+          ['Challenges Solved', String(solvedCount) + ' (Best streak: ' + String(state.bestStreak || 0) + ')']
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Area &amp; Perimeter Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0f766e;margin:0 0 6px;}h2{color:#115e59;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0fdfa;}.box{border:1.5px solid #0f766e;border-radius:8px;padding:12px;background:#f0fdfa;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+          '<h1>AlloFlow Area &amp; Perimeter Lab Sheet</h1><p>Zero-PII printable offline geometry lab sheet \u00B7 Comparing interior coverage (square units) with boundary distance (linear units).</p>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Core Formulas Reference</h2><table><thead><tr><th>Shape</th><th>Area Formula</th><th>Perimeter Formula</th></tr></thead><tbody>' +
+          '<tr><td><strong>Rectangle</strong></td><td>A = l \u00D7 w</td><td>P = 2(l + w)</td></tr>' +
+          '<tr><td><strong>Triangle</strong></td><td>A = \u00BD \u00D7 b \u00D7 h</td><td>P = s\u2081 + s\u2082 + s\u2083</td></tr>' +
+          '<tr><td><strong>Parallelogram</strong></td><td>A = b \u00D7 h</td><td>P = 2(b + side)</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Geometry Reflection</strong>' +
+          '<p>1. Sketch or list two rectangles that have the SAME area (24 sq units) but DIFFERENT perimeters:<br>________________________________________________________________________</p>' +
+          '<p>2. Why does area use square units while perimeter uses linear units?<br>________________________________________________________________________</p></div>' +
+          '</body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-areaperimeter-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          announce(t('stem.areaperimeter.sr_sheet_exported', 'Exported printable zero-PII Area and Perimeter Lab Sheet (.html).'));
+          if (ctx && typeof ctx.addToast === 'function') ctx.addToast(t('stem.areaperimeter.toast_sheet_exported', 'Area & Perimeter Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+
       return h('div', {
         className: 'area-perimeter-lab',
         style: { background: COLORS.page, color: COLORS.text, borderRadius: '18px', padding: 'clamp(12px, 2.5vw, 24px)', minHeight: '620px', fontFamily: 'inherit', minWidth: 0 }
@@ -5451,12 +6080,12 @@
             }
           }, [
             h('div', { key: 'titleWrap', style: { display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: '1 1 200px' } }, [
-              typeof ctx.setStemLabTool === 'function' ? h('button', {
+              typeof ctx.setStemLabTool === 'function' ? (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 key: 'back', type: 'button', onClick: function() { ctx.setStemLabTool(null); },
                 'aria-label': t('stem.areaperimeter.back_to_stem_tools', "Back to STEM tools"), title: t('stem.areaperimeter.back_to_stem_tools', "Back to STEM tools"),
                 className: 'rounded-xl border focus:outline-none focus:ring-2 focus:ring-teal-500',
                 style: { width: '44px', height: '44px', display: 'grid', placeItems: 'center', borderColor: isContrast ? '#fbbf24' : 'rgba(204,251,241,0.38)', background: isContrast ? '#000000' : 'rgba(15,23,42,0.44)', color: isContrast ? '#fbbf24' : '#ffffff', cursor: 'pointer', flex: '0 0 auto' }
-              }, ArrowLeft ? h(ArrowLeft, { size: 20, 'aria-hidden': true }) : '←') : null,
+              }, ArrowLeft ? h(ArrowLeft, { size: 20, 'aria-hidden': true }) : '←')) : null) : null,
               apEmblem,
               h('div', { key: 'titles', style: { minWidth: 0 } }, [
                 h('div', { key: 'badges', style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '3px' } }, [
@@ -5467,9 +6096,17 @@
                 h('p', { key: 'p', style: { margin: '4px 0 0', color: isContrast ? '#ffffff' : '#ccfbf1', lineHeight: 1.4, fontSize: '0.88rem' } }, t('stem.areaperimeter.measure_space_inside_distance_around_a', "Measure space inside, distance around, and the shapes between."))
               ])
             ]),
-            h('div', { key: 'quick', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', minWidth: 0 } }, [
+            h('div', { key: 'quick', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', minWidth: 0 } }, [
               h('span', { key: 'solved', style: Object.assign({}, heroPill, { color: isContrast ? '#00ff66' : '#a7f3d0', borderColor: isContrast ? '#00ff66' : 'rgba(110,231,183,0.45)' }) }, fill(t('stem.areaperimeter.n_solved', '{n} solved'), { n: challengeProgressCount(state.solvedChallenges) })),
-              h('span', { key: 'best', style: Object.assign({}, heroPill, { color: isContrast ? '#ffff00' : '#fde68a', borderColor: isContrast ? '#ffff00' : 'rgba(253,230,138,0.45)' }) }, fill(t('stem.areaperimeter.best_streak_n', 'Best streak: {n}'), { n: state.bestStreak || 0 }))
+              h('span', { key: 'best', style: Object.assign({}, heroPill, { color: isContrast ? '#ffff00' : '#fde68a', borderColor: isContrast ? '#ffff00' : 'rgba(253,230,138,0.45)' }) }, fill(t('stem.areaperimeter.best_streak_n', 'Best streak: {n}'), { n: state.bestStreak || 0 })),
+              h('button', {
+                key: 'export-sheet',
+                type: 'button',
+                'data-areaperimeter-export': 'sheet',
+                onClick: exportAreaPerimeterSheetHtml,
+                'aria-label': t('stem.areaperimeter.export_lab_sheet_aria', 'Export printable zero-PII Area and Perimeter Lab Sheet HTML'),
+                style: Object.assign({}, heroPill, { minHeight: '44px', padding: '6px 12px', cursor: 'pointer', color: isContrast ? '#ffff00' : '#ffffff', borderColor: isContrast ? '#ffff00' : 'rgba(204,251,241,0.65)', background: isContrast ? '#000000' : 'rgba(15,23,42,0.55)' })
+              }, '\uD83D\uDDA8\uFE0F ' + t('stem.areaperimeter.export_lab_sheet', 'Lab Sheet (.html)'))
             ])
           ]),
           teacherPanel(),
@@ -5496,6 +6133,7 @@
           !isTeacher && lockMode ? h('p', { key: 'locked', style: { color: COLORS.muted, margin: '8px 0 0' } }, t('stem.areaperimeter.locked_note', 'Your teacher chose this activity for now.')) : null
         ]),
         h('div', { key: 'main', id: 'ap-mode-panel', role: 'tabpanel', tabIndex: 0, 'aria-labelledby': 'ap-tab-' + mode }, activeView),
+        h(getAreaPerimeterOptimizeCanvas(React), { key: 'ap-opt-canvas', isDark: isDark, isContrast: isContrast, announceToSR: announce }),
         h(ApLifecycle, { key: 'lifecycle', React: React }),
         h('footer', { key: 'footer', style: { marginTop: '15px', padding: '12px 14px', borderRadius: '12px', border: '1px solid ' + COLORS.border, background: COLORS.panel, color: COLORS.muted, fontSize: '0.9rem', lineHeight: 1.5, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' } }, [
           h('span', { key: 'reminder', style: { flex: '1 1 260px' } }, [

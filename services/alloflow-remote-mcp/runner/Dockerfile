@@ -19,16 +19,18 @@ RUN apt-get update \
       openjdk-17-jre-headless \
       fonts-liberation \
       fonts-dejavu-core \
-      fonts-crosextra-tinos \
+      fonts-croscore \
       tesseract-ocr \
       tesseract-ocr-eng \
       tesseract-ocr-spa \
       tesseract-ocr-ara \
       tesseract-ocr-heb \
+      tesseract-ocr-fas \
       tesseract-ocr-urd \
       tesseract-ocr-fra \
       tesseract-ocr-por \
-      tesseract-ocr-som \
+      tesseract-ocr-khm \
+      tesseract-ocr-vie \
     && rm -rf /var/lib/apt/lists/* \
     && npm ci --ignore-scripts --omit=dev --no-audit --no-fund \
     && npx playwright install --with-deps chromium \

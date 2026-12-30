@@ -61,7 +61,7 @@ function srReadSetup() {
 }
 
 function srWriteSetup(setup) {
-  try { window.localStorage.setItem(SR_SETUP_KEY, JSON.stringify(setup)); return true; } catch (_) { return false; }
+  try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') return window.__alloSafeSetItem(SR_SETUP_KEY, JSON.stringify(setup)); window.localStorage.setItem(SR_SETUP_KEY, JSON.stringify(setup)); return true; } catch (_) { return false; }
 }
 
 // Clipboard writes are refused by permissions policy inside the Gemini Canvas
@@ -532,6 +532,7 @@ Y button:focus-visible,Y input:focus-visible,Y textarea:focus-visible,Y a:focus-
 .sr-root [role="dialog"][data-reading-theme="highContrast"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}
 @media (forced-colors: active){.sr-root [role="dialog"]{border:2px solid CanvasText!important}.sr-root button:focus-visible,.sr-root a:focus-visible,.sr-root input:focus-visible,.sr-root select:focus-visible,.sr-root textarea:focus-visible,.sr-root summary:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 @media (prefers-reduced-motion: reduce){.sr-root,.sr-root *,.sr-root *::before,.sr-root *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}
+@media print{.sr-root{display:none !important}}
 `.replace(/\bX\b/g, '.theme-dark .sr-root').replace(/\bY\b/g, '.theme-contrast .sr-root');
 
 // Recognition worksheet (2026-09-02). AlloFlow's live class session records
@@ -602,13 +603,13 @@ function srMarkHandedOff(ids, fileId, now) {
   const handoff = srReadHandoff();
   Object.keys(handoff.ids).forEach((id) => { if (!(Number(handoff.ids[id]) > now - SR_HANDOFF_KEEP_MS)) delete handoff.ids[id]; });
   ids.forEach((id) => { handoff.ids[id] = now; });
-  localStorage.setItem(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: { fileId, ids: ids.slice(), at: now } }));
+  (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem : localStorage.setItem.bind(localStorage))(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: { fileId, ids: ids.slice(), at: now } }));
 }
 function srUndoLastHandoff() {
   const handoff = srReadHandoff();
   if (!handoff.last) return 0;
   handoff.last.ids.forEach((id) => { delete handoff.ids[id]; });
-  localStorage.setItem(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: null }));
+  (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem : localStorage.setItem.bind(localStorage))(SR_HANDOFF_KEY, JSON.stringify({ version: 1, ids: handoff.ids, last: null }));
   return handoff.last.ids.length;
 }
 
@@ -685,9 +686,9 @@ function SrRecognitionWorksheet({ recognition, tt, addToast }) {
     <p className="mt-1 text-sm leading-relaxed text-slate-700">{tt('schoolrewards.worksheet_help', 'Recognition given during the live class session, by codename. Award it in the portal: pick the student, or use a group award when the reason is the same. Nothing here is sent to the ledger automatically.')}</p>
     {!rows.length ? <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700" role="status">{tt('schoolrewards.worksheet_none', recognition && recognition.sessionCode ? 'No recognition has been recorded in the active session yet.' : 'Start a class session and recognise students in AlloHaven; the worksheet fills in here and keeps the last sessions on this device.')}</p> : <>
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead><tr className="text-xs font-black text-slate-700"><th className="py-1 pr-3">{tt('schoolrewards.worksheet_codename', 'Codename')}</th><th className="py-1 pr-3">{tt('schoolrewards.worksheet_tokens', 'Tokens')}</th><th className="py-1 pr-3">{tt('schoolrewards.worksheet_sessions', 'Sessions')}</th><th className="py-1">{tt('schoolrewards.worksheet_reasons', 'Reasons')}</th></tr></thead>
-          <tbody>{rows.map((row) => <tr key={row.codename} className="border-t border-slate-200 text-slate-800" data-help-key="schoolrewards_worksheet_row"><td className="py-1 pr-3 font-bold">{row.codename}</td><td className="py-1 pr-3">{row.total}</td><td className="py-1 pr-3">{row.sessions || 1}</td><td className="py-1">{(row.reasons || []).map((r) => r.label + ' \u00d7' + r.count).join(', ')}</td></tr>)}</tbody>
+        <table className="w-full text-start text-sm">
+          <thead><tr className="text-xs font-black text-slate-700"><th className="py-1 pe-3">{tt('schoolrewards.worksheet_codename', 'Codename')}</th><th className="py-1 pe-3">{tt('schoolrewards.worksheet_tokens', 'Tokens')}</th><th className="py-1 pe-3">{tt('schoolrewards.worksheet_sessions', 'Sessions')}</th><th className="py-1">{tt('schoolrewards.worksheet_reasons', 'Reasons')}</th></tr></thead>
+          <tbody>{rows.map((row) => <tr key={row.codename} className="border-t border-slate-200 text-slate-800" data-help-key="schoolrewards_worksheet_row"><td className="py-1 pe-3 font-bold">{row.codename}</td><td className="py-1 pe-3">{row.total}</td><td className="py-1 pe-3">{row.sessions || 1}</td><td className="py-1">{(row.reasons || []).map((r) => r.label + ' \u00d7' + r.count).join(', ')}</td></tr>)}</tbody>
         </table>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -808,7 +809,7 @@ function SchoolRewardsPanel(props) {
     }
     const normalized = raw ? srNormalizePortalUrl(raw) : '';
     if (raw && !normalized) { setUrlMessage({ text: tt('schoolrewards.url_invalid', 'Use the HTTPS Apps Script deployment URL ending in /macros/s/{deployment}/exec.'), tone: 'error' }); return; }
-    try { if (normalized) window.localStorage.setItem(SR_PORTAL_URL_KEY, normalized); else window.localStorage.removeItem(SR_PORTAL_URL_KEY); } catch (_) { setUrlMessage({ text: tt('schoolrewards.url_save_failed', 'This browser could not save the launcher URL.'), tone: 'error' }); return; }
+    try { if (normalized) { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') { if (!window.__alloSafeSetItem(SR_PORTAL_URL_KEY, normalized)) throw new Error('quota'); } else window.localStorage.setItem(SR_PORTAL_URL_KEY, normalized); } else window.localStorage.removeItem(SR_PORTAL_URL_KEY); } catch (_) { setUrlMessage({ text: tt('schoolrewards.url_save_failed', 'This browser could not save the launcher URL.'), tone: 'error' }); return; }
     setPortalUrl(normalized); setUrlDraft(normalized); setLaunchAttempt(null);
     setUrlMessage({ text: normalized ? tt('schoolrewards.url_saved', 'Launcher saved on this device. Open the deployment check to confirm the portal answers.') : tt('schoolrewards.url_cleared', 'Launcher removed from this device.'), tone: 'info' });
   };
@@ -1081,8 +1082,20 @@ function SchoolRewardsPanel(props) {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault();
         event.stopPropagation();
+        if (speakingRef.current) {
+          stopSrSpeech();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
         stopSrSpeech();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
@@ -1169,12 +1182,27 @@ function SchoolRewardsPanel(props) {
     <style>{SR_THEME_STYLES}</style>
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="schoolrewards-title" aria-describedby="schoolrewards-subtitle" data-help-key="schoolrewards_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} tabIndex={-1} onClick={(event) => event.stopPropagation()} className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">
       <header className="border-b border-slate-200 bg-gradient-to-r from-emerald-50 via-white to-teal-50 px-5 py-4">
-        <div className="flex items-start justify-between gap-3">
-          <h2 id="schoolrewards-title" className="flex items-center gap-2 text-xl font-black text-slate-900"><span aria-hidden="true">{'🎟️'}</span> {tt('schoolrewards.title', 'School Rewards & Store')}</h2>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h2 id="schoolrewards-title" className="min-w-0 flex items-center gap-2 text-xl font-black text-slate-900 break-words"><span aria-hidden="true">{'🎟️'}</span> {tt('schoolrewards.title', 'School Rewards & Store')}</h2>
+        <div data-school-rewards-header-actions="true" onKeyDown={(e) => {
+          if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const items = Array.from(e.currentTarget.querySelectorAll('a[href], button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
+          const cur = items.indexOf(e.target);
+          if (cur < 0 || items.length < 2) return;
+          let rtl = false;
+          try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+          let next = cur;
+          if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = items.length - 1;
+          else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % items.length;
+          else next = (cur - 1 + items.length) % items.length;
+          e.preventDefault();
+          items[next]?.focus();
+        }} className="flex flex-wrap items-center gap-1.5 max-w-full">
           <a className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600" href="https://alloflow-cdn.pages.dev/school-rewards-manual" target="_blank" rel="noopener noreferrer" data-help-key="schoolrewards_manual">{tt('schoolrewards.manual', 'Manual')}</a>
           {canOpenSrReadingSettings && (
-            <button type="button" data-school-rewards-reading-settings="true" data-help-key="schoolrewards_reading_settings" aria-haspopup="dialog" onClick={openSrReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-2.5 text-sm font-black text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">Aa</button>
+            <button type="button" data-school-rewards-reading-settings="true" data-help-key="schoolrewards_reading_settings" aria-haspopup="dialog" onClick={openSrReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-2.5 text-sm font-black text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"><span aria-hidden="true">Aa</span></button>
           )}
           <button type="button" data-school-rewards-listen="true" data-help-key="schoolrewards_listen" aria-pressed={isSpeaking} onClick={toggleSrSpeech} className={'inline-flex min-h-11 items-center justify-center rounded-xl border px-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ' + (isSpeaking ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50')}>{isSpeaking ? tt('common.stop', 'Stop') : tt('common.listen', 'Listen')}</button>
           <button type="button" onClick={safeClose} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-xl text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600" aria-label={tt('schoolrewards.close', 'Close School Rewards & Store')}>{'✕'}</button>
@@ -1189,7 +1217,22 @@ function SchoolRewardsPanel(props) {
         </div>}
         <section aria-labelledby="sr-path-choices" data-help-key="schoolrewards_paths">
           <h3 id="sr-path-choices" tabIndex={-1} className="text-base font-black text-slate-900">{tt('schoolrewards.choose_path', 'What would you like to do?')}</h3>
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          <div data-school-rewards-paths="true" onKeyDown={(e) => {
+            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+            const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
+            const cur = btns.indexOf(e.target);
+            if (cur < 0 || btns.length < 2) return;
+            let rtl = false;
+            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+            let next = cur;
+            if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = btns.length - 1;
+            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+            else next = (cur - 1 + btns.length) % btns.length;
+            e.preventDefault();
+            btns[next]?.focus();
+          }} className="mt-3 grid gap-2 sm:grid-cols-3">
             {[['practice', 'Try demo'], ['join', 'Join existing Store'], ['setup', 'Set up school Store']].map(([id, label]) => <button key={id} type="button" className={path === id ? SR_BTN_PRIMARY : SR_BTN_SECONDARY} aria-pressed={path === id} onClick={() => choosePath(id)} data-store-path={id}>{tt('schoolrewards.path_' + id, label)}</button>)}
           </div>
           {!path && <p className="mt-3 text-sm text-slate-700">{tt('schoolrewards.choose_path_help', 'Teachers usually join their existing school Store. A district-approved administrator sets up the shared Store once.')}</p>}

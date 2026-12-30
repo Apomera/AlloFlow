@@ -94,15 +94,28 @@ function MathPanel(props) {
   const isEmbedded = embedMode === "lesson-map";
   const pfx = idPrefix || (isEmbedded ? "lm-" : "");
   const CalcIcon = Calculator || (() => null);
+  if (typeof document !== "undefined" && document.head && !document.getElementById("allo-sidebar-practice-a11y-css")) {
+    try {
+      const spSt = document.createElement("style");
+      spSt.id = "allo-sidebar-practice-a11y-css";
+      spSt.textContent = [
+        "[data-sidebar-practice-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #4338ca!important;outline-offset:2px!important}",
+        "@media (prefers-reduced-motion: reduce){[data-sidebar-practice-panel],[data-sidebar-practice-panel] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}",
+        '@media (forced-colors: active){[data-sidebar-practice-panel]{color:CanvasText!important}[data-sidebar-practice-panel] :is(button,input,select,textarea,summary){border:1px solid ButtonText!important;color:ButtonText!important}[data-sidebar-practice-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-sidebar-practice-panel] :is(button[aria-pressed="true"],button[aria-expanded="true"]){border:2px solid Highlight!important}}'
+      ].join("\n");
+      document.head.appendChild(spSt);
+    } catch (_) {
+    }
+  }
   if (!isEmbedded && (!expandedTools || !expandedTools.includes("math"))) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("math.subject")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { "data-sidebar-practice-panel": "true", className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("math.subject")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 start-0 ps-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
     "select",
     {
       "aria-label": t("common.selection"),
       "data-help-key": "math_subject",
       value: mathSubject,
       onChange: (e) => setMathSubject(e.target.value),
-      className: `${SIDEBAR_PANEL_UI.control} pl-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
+      className: `${SIDEBAR_PANEL_UI.control} ps-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
     },
     /* @__PURE__ */ React.createElement("option", { value: "General Math" }, t("math.subjects.general")),
     /* @__PURE__ */ React.createElement("option", { value: "Algebra" }, t("math.subjects.algebra")),
@@ -114,14 +127,14 @@ function MathPanel(props) {
     /* @__PURE__ */ React.createElement("option", { value: "Earth Science" }, t("math.subjects.earth_science")),
     /* @__PURE__ */ React.createElement("option", { value: "Computer Science" }, t("math.subjects.comp_sci")),
     /* @__PURE__ */ React.createElement("option", { value: "Economics" }, t("math.subjects.economics"))
-  ))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("math.mode")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(Settings2, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
+  ))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("math.mode")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 start-0 ps-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(Settings2, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
     "select",
     {
       "aria-label": t("common.selection"),
       "data-help-key": "math_mode",
       value: mathMode,
       onChange: (e) => setMathMode(e.target.value),
-      className: `${SIDEBAR_PANEL_UI.control} pl-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
+      className: `${SIDEBAR_PANEL_UI.control} ps-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
     },
     /* @__PURE__ */ React.createElement("option", { value: "Problem Set Generator" }, t("math.modes.problem_set")),
     /* @__PURE__ */ React.createElement("option", { value: "Step-by-Step" }, t("math.modes.step_by_step")),
@@ -224,7 +237,7 @@ function MathPanel(props) {
     setCubeShowLayers,
     setExploreDifficulty,
     t
-  }), (mathMode === "Problem Set Generator" || mathMode === "Spiral Review" || mathMode === "Difficulty Ladder" || mathMode === "Word Problems from Source" || mathMode === "Freeform Builder") && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "math-quantity-input", className: SIDEBAR_PANEL_UI.label }, t("math.quantity")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(ListOrdered, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
+  }), (mathMode === "Problem Set Generator" || mathMode === "Spiral Review" || mathMode === "Difficulty Ladder" || mathMode === "Word Problems from Source" || mathMode === "Freeform Builder") && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "math-quantity-input", className: SIDEBAR_PANEL_UI.label }, t("math.quantity")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 start-0 ps-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(ListOrdered, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
     CountInput,
     {
       id: pfx + "math-quantity-input",
@@ -235,9 +248,9 @@ function MathPanel(props) {
       max: "10",
       value: mathQuantity,
       onValue: setMathQuantity,
-      className: `${SIDEBAR_PANEL_UI.control} pl-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
+      className: `${SIDEBAR_PANEL_UI.control} ps-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
     }
-  ))), mathMode !== "Fluency Maze" && mathMode !== "Fluency Probes" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "math-problem-input", className: SIDEBAR_PANEL_UI.label }, mathMode === "Problem Set Generator" || mathMode === "Spiral Review" || mathMode === "Difficulty Ladder" ? t("math.labels.topic_skill") : mathMode === "Word Problems from Source" ? t("math.labels.instructions_opt") : t("math.labels.problem_question")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute top-2.5 left-2 pointer-events-none" }, /* @__PURE__ */ React.createElement(CalcIcon, { size: 14, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
+  ))), mathMode !== "Fluency Maze" && mathMode !== "Fluency Probes" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "math-problem-input", className: SIDEBAR_PANEL_UI.label }, mathMode === "Problem Set Generator" || mathMode === "Spiral Review" || mathMode === "Difficulty Ladder" ? t("math.labels.topic_skill") : mathMode === "Word Problems from Source" ? t("math.labels.instructions_opt") : t("math.labels.problem_question")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute top-2.5 start-2 pointer-events-none" }, /* @__PURE__ */ React.createElement(CalcIcon, { size: 14, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
     "textarea",
     {
       id: pfx + "math-problem-input",
@@ -246,7 +259,7 @@ function MathPanel(props) {
       value: mathInput,
       onChange: (e) => setMathInput(e.target.value),
       placeholder: mathMode === "Problem Set Generator" ? t("math.placeholder_topic") : mathMode === "Spiral Review" ? t("math.placeholder_spiral") || 'Skills to mix, e.g. "adding fractions, area of rectangles, one-step equations" (10 problems)' : mathMode === "Difficulty Ladder" ? t("math.placeholder_ladder") || 'One skill to climb, e.g. "two-step equations" (8 problems, easy to hard)' : mathMode === "Word Problems from Source" ? t("math.placeholder_focus") : t("math.placeholder_eq"),
-      className: `${SIDEBAR_PANEL_UI.textarea} h-24 resize-y pl-8 text-xs font-mono focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
+      className: `${SIDEBAR_PANEL_UI.textarea} h-24 resize-y ps-8 text-xs font-mono focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
     }
   ))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2", "data-help-key": "math_graph" }, /* @__PURE__ */ React.createElement(
     "input",
@@ -344,6 +357,19 @@ function GlossaryPanel(props) {
     setDictionaryChoice(val);
     if (typeof setGlossaryBuiltInDict === "function") setGlossaryBuiltInDict(val);
   };
+  if (typeof document !== "undefined" && document.head && !document.getElementById("allo-sidebar-practice-a11y-css")) {
+    try {
+      const spSt = document.createElement("style");
+      spSt.id = "allo-sidebar-practice-a11y-css";
+      spSt.textContent = [
+        "[data-sidebar-practice-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #4338ca!important;outline-offset:2px!important}",
+        "@media (prefers-reduced-motion: reduce){[data-sidebar-practice-panel],[data-sidebar-practice-panel] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}",
+        '@media (forced-colors: active){[data-sidebar-practice-panel]{color:CanvasText!important}[data-sidebar-practice-panel] :is(button,input,select,textarea,summary){border:1px solid ButtonText!important;color:ButtonText!important}[data-sidebar-practice-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-sidebar-practice-panel] :is(button[aria-pressed="true"],button[aria-expanded="true"]){border:2px solid Highlight!important}}'
+      ].join("\n");
+      document.head.appendChild(spSt);
+    } catch (_) {
+    }
+  }
   if (!isEmbedded && (!expandedTools || !expandedTools.includes("glossary"))) return null;
   const _hasAnalyzedGlossary = !!(analyzedGlossaryCounts && analyzedGlossaryCounts.total > 0);
   const _glossaryOutput = String(leveledTextLanguage || "English").replace(/\s+/g, " ").trim();
@@ -361,7 +387,7 @@ function GlossaryPanel(props) {
       return fallback;
     }
   };
-  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: `${SIDEBAR_PANEL_UI.settingsSurface} !gap-0`, "data-help-key": "tour-glossary-settings" }, _dictionaryOn && /* @__PURE__ */ React.createElement("p", { "data-builtin-dictionary-note": true, className: "mb-3 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2 text-xs leading-snug text-sky-950" }, _sidebarLabel("glossary.builtin_dictionary_unused", "Not used with the built-in dictionary: reading level, word roots, instructions, translations and picture settings.")), _hasAnalyzedGlossary && /* @__PURE__ */ React.createElement("div", { "data-glossary-analysis-sync": _glossaryMatchesAnalysis ? "matched" : "custom", className: `mb-3 rounded-lg border px-2.5 py-2 text-xs leading-snug ${_glossaryMatchesAnalysis ? "border-teal-200 bg-teal-50 text-teal-900" : "border-slate-200 bg-slate-50 text-slate-700"}` }, _glossaryMatchesAnalysis ? /* @__PURE__ */ React.createElement("span", null, _sidebarLabel("glossary.analysis_counts_matched", `Matched to Source Analysis (${analyzedGlossaryCounts.total} terms: ${analyzedGlossaryCounts.tier2} Tier 2, ${analyzedGlossaryCounts.tier3} Tier 3). Edit below to adjust.`)) : /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-1.5" }, /* @__PURE__ */ React.createElement("span", null, _sidebarLabel("glossary.analysis_counts_custom", `Custom count (${(Number(glossaryTier2Count) || 0) + (Number(glossaryTier3Count) || 0)} terms). Source Analysis found ${analyzedGlossaryCounts.total}.`)), /* @__PURE__ */ React.createElement("button", { type: "button", "data-glossary-match-analysis": true, onClick: () => {
+  return /* @__PURE__ */ React.createElement("div", { "data-sidebar-practice-panel": "true", className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: `${SIDEBAR_PANEL_UI.settingsSurface} !gap-0`, "data-help-key": "tour-glossary-settings" }, _dictionaryOn && /* @__PURE__ */ React.createElement("p", { "data-builtin-dictionary-note": true, className: "mb-3 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2 text-xs leading-snug text-sky-950" }, _sidebarLabel("glossary.builtin_dictionary_unused", "Not used with the built-in dictionary: reading level, word roots, instructions, translations and picture settings.")), _hasAnalyzedGlossary && /* @__PURE__ */ React.createElement("div", { "data-glossary-analysis-sync": _glossaryMatchesAnalysis ? "matched" : "custom", className: `mb-3 rounded-lg border px-2.5 py-2 text-xs leading-snug ${_glossaryMatchesAnalysis ? "border-teal-200 bg-teal-50 text-teal-900" : "border-slate-200 bg-slate-50 text-slate-700"}` }, _glossaryMatchesAnalysis ? /* @__PURE__ */ React.createElement("span", null, _sidebarLabel("glossary.analysis_counts_matched", `Matched to Source Analysis (${analyzedGlossaryCounts.total} terms: ${analyzedGlossaryCounts.tier2} Tier 2, ${analyzedGlossaryCounts.tier3} Tier 3). Edit below to adjust.`)) : /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-1.5" }, /* @__PURE__ */ React.createElement("span", null, _sidebarLabel("glossary.analysis_counts_custom", `Custom count (${(Number(glossaryTier2Count) || 0) + (Number(glossaryTier3Count) || 0)} terms). Source Analysis found ${analyzedGlossaryCounts.total}.`)), /* @__PURE__ */ React.createElement("button", { type: "button", "data-glossary-match-analysis": true, onClick: () => {
     setGlossaryTier2Count(analyzedGlossaryCounts.tier2);
     setGlossaryTier3Count(analyzedGlossaryCounts.tier3);
   }, className: "rounded border border-teal-600 bg-white px-2 py-0.5 text-xs font-semibold text-teal-800 hover:bg-teal-50" }, _sidebarLabel("glossary.match_analysis", `Use ${analyzedGlossaryCounts.tier2} / ${analyzedGlossaryCounts.tier3}`)))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { "data-help-key": "glossary_tier2_count" }, /* @__PURE__ */ React.createElement("label", { className: `${SIDEBAR_PANEL_UI.label} flex items-center` }, t("glossary.tier2"), /* @__PURE__ */ React.createElement(SafeInfoTooltip, { text: t("glossary.tier2_tooltip") })), /* @__PURE__ */ React.createElement(
@@ -393,7 +419,7 @@ function GlossaryPanel(props) {
       value: glossaryDefinitionLevel,
       disabled: _dictionaryOn,
       onChange: (e) => setGlossaryDefinitionLevel(e.target.value),
-      className: `${SIDEBAR_PANEL_UI.control} py-1.5 pl-2 pr-8 focus-visible:border-sky-500 focus-visible:ring-sky-500/20`
+      className: `${SIDEBAR_PANEL_UI.control} py-1.5 ps-2 pe-8 focus-visible:border-sky-500 focus-visible:ring-sky-500/20`
     },
     /* @__PURE__ */ React.createElement("option", { value: "Same as Source Text" }, t("glossary.def_options.source")),
     /* @__PURE__ */ React.createElement("option", { value: "Same as Global Level" }, (() => {
@@ -432,7 +458,7 @@ function GlossaryPanel(props) {
       onChange: (e) => setIncludeEtymology(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), "\u{1F4DC} ", t("glossary.settings.include_etymology") || "Include word roots / etymology"), includeEtymology && /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ml-6` }, t("glossary.settings.etymology_always_all") || "Applied to every term \u2014 shows the actual root morphemes, word history, and related English words that share the root.")), /* @__PURE__ */ React.createElement("div", { className: "mb-3", "data-help-key": "glossary_example_sentence_info" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none" }, /* @__PURE__ */ React.createElement(
+  ), "\u{1F4DC} ", t("glossary.settings.include_etymology") || "Include word roots / etymology"), includeEtymology && /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ms-6` }, t("glossary.settings.etymology_always_all") || "Applied to every term \u2014 shows the actual root morphemes, word history, and related English words that share the root.")), /* @__PURE__ */ React.createElement("div", { className: "mb-3", "data-help-key": "glossary_example_sentence_info" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "checkbox",
@@ -441,7 +467,7 @@ function GlossaryPanel(props) {
       onChange: (e) => typeof setIncludeExampleSentence === "function" && setIncludeExampleSentence(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), "\u{1F4AC} ", t("glossary.settings.include_example_sentence") || "Include example sentence"), includeExampleSentence && /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ml-6` }, t("glossary.settings.example_sentence_help") || "Generates a grade-appropriate sentence using each word, separate from source quotes.")), /* @__PURE__ */ React.createElement(
+  ), "\u{1F4AC} ", t("glossary.settings.include_example_sentence") || "Include example sentence"), includeExampleSentence && /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ms-6` }, t("glossary.settings.example_sentence_help") || "Generates a grade-appropriate sentence using each word, separate from source quotes.")), /* @__PURE__ */ React.createElement(
     ResourceCustomInstructions,
     {
       premium: true,
@@ -582,6 +608,19 @@ function QuizPanel(props) {
   } = props;
   const isEmbedded = embedMode === "lesson-map";
   const pfx = idPrefix || (isEmbedded ? "lm-" : "");
+  if (typeof document !== "undefined" && document.head && !document.getElementById("allo-sidebar-practice-a11y-css")) {
+    try {
+      const spSt = document.createElement("style");
+      spSt.id = "allo-sidebar-practice-a11y-css";
+      spSt.textContent = [
+        "[data-sidebar-practice-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #4338ca!important;outline-offset:2px!important}",
+        "@media (prefers-reduced-motion: reduce){[data-sidebar-practice-panel],[data-sidebar-practice-panel] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}",
+        '@media (forced-colors: active){[data-sidebar-practice-panel]{color:CanvasText!important}[data-sidebar-practice-panel] :is(button,input,select,textarea,summary){border:1px solid ButtonText!important;color:ButtonText!important}[data-sidebar-practice-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-sidebar-practice-panel] :is(button[aria-pressed="true"],button[aria-expanded="true"]){border:2px solid Highlight!important}}'
+      ].join("\n");
+      document.head.appendChild(spSt);
+    } catch (_) {
+    }
+  }
   const SafeInfoTooltip = InfoTooltip || (() => null);
   const [itemMixOpen, setItemMixOpen] = React.useState(false);
   const itemMixToggleRef = React.useRef(null);
@@ -855,7 +894,7 @@ function QuizPanel(props) {
     { id: "core", label: qzText("group_core", "Core formats"), types: visibleCoreTypes },
     { id: "diagnostic", label: qzText("group_diagnostic", "Diagnostic formats"), types: visibleDiagnosticTypes }
   ].filter((group) => group.types.length > 0);
-  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 border-b border-slate-100 bg-teal-50/50 space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-teal-200 bg-white p-3" }, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "quiz-mode-select", className: "block text-xs font-black uppercase tracking-wider text-teal-700 mb-1" }, qzText("section_purpose", "1. Assessment purpose")), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { "data-sidebar-practice-panel": "true", className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 border-b border-slate-100 bg-teal-50/50 space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-teal-200 bg-white p-3" }, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "quiz-mode-select", className: "block text-xs font-black uppercase tracking-wider text-teal-700 mb-1" }, qzText("section_purpose", "1. Assessment purpose")), /* @__PURE__ */ React.createElement(
     "select",
     {
       id: pfx + "quiz-mode-select",
@@ -906,7 +945,7 @@ function QuizPanel(props) {
     reflectionTotal === 1 ? "summary_reflection_one" : "summary_reflection_other",
     reflectionTotal === 1 ? " + {count} unscored reflection" : " + {count} unscored reflections",
     { count: reflectionTotal }
-  ) : "")), isCustomized && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "quiz_reset_mix", onClick: handleResetMix, className: "ml-auto text-xs text-indigo-600 hover:text-indigo-800 font-semibold" }, t("common.reset") || "Reset")), visibleTypes.some((item) => clampCount(effectiveMix[item.key] || 0, item.key === "mcq" ? 20 : 5) > 0) && /* @__PURE__ */ React.createElement("div", { "data-quiz-active-mix-chips": true, className: "mt-2 flex items-center gap-1.5 flex-wrap" }, visibleTypes.map((item) => {
+  ) : "")), isCustomized && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "quiz_reset_mix", onClick: handleResetMix, className: "ms-auto text-xs text-indigo-600 hover:text-indigo-800 font-semibold" }, t("common.reset") || "Reset")), visibleTypes.some((item) => clampCount(effectiveMix[item.key] || 0, item.key === "mcq" ? 20 : 5) > 0) && /* @__PURE__ */ React.createElement("div", { "data-quiz-active-mix-chips": true, className: "mt-2 flex items-center gap-1.5 flex-wrap" }, visibleTypes.map((item) => {
     const count = clampCount(effectiveMix[item.key] || 0, item.key === "mcq" ? 20 : 5);
     if (count <= 0) return null;
     return /* @__PURE__ */ React.createElement("span", { key: item.key, className: "inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50/80 px-2 py-0.5 text-xs font-semibold text-teal-900" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, item.emoji), /* @__PURE__ */ React.createElement("span", null, count, " ", item.label));
@@ -976,7 +1015,7 @@ function QuizPanel(props) {
         disabled: isProcessing,
         "aria-pressed": active,
         onClick: () => handleReflectionCountChange(n),
-        className: `min-h-8 min-w-0 break-words rounded-md px-1 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-40 ${active ? "bg-indigo-600 text-white shadow-sm" : "text-indigo-900 hover:bg-indigo-50"}`
+        className: `min-h-11 min-w-0 break-words rounded-md px-1 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-40 ${active ? "bg-indigo-600 text-white shadow-sm" : "text-indigo-900 hover:bg-indigo-50"}`
       },
       label
     );
@@ -1049,7 +1088,7 @@ function QuizPanel(props) {
       "data-help-key": "quiz_generate_button",
       disabled: !hasSourceOrAnalysis || isProcessing || assessedTotal <= 0 || !aiTextAvailable,
       "aria-busy": isProcessing,
-      className: "w-full p-3 text-left hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
+      className: "w-full p-3 text-start hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
     },
     /* @__PURE__ */ React.createElement("span", { className: "text-sm text-slate-600 group-hover:text-indigo-700 transition-colors motion-reduce:transition-none flex items-center gap-2" }, quizMode === "exit-ticket" ? t("quiz.generate") : quizMode === "pre-check" ? t("quiz.generate_pre_check") || "Generate Pre-Check" : quizMode === "formative" ? t("quiz.generate_formative") || "Generate Formative Check" : quizMode === "poll" ? qzText("generate_poll", "Generate Student-Voice Poll") : t("quiz.generate_review") || "Generate Spaced Review", " ", /* @__PURE__ */ React.createElement(Sparkles, { size: 14, className: "text-yellow-600" })),
     /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "text-slate-600 group-hover:text-indigo-600" })

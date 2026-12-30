@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="alloflow-mailbox-domain" content="">
 <title>Make for my class</title>
+<meta name="description" content="Set up an optional class mailbox in your school's Google Apps Script so offline student packets can turn in results without accounts or third-party servers.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-class.css">
@@ -18,14 +19,13 @@
 <script src="packets_audio_kit.js" defer></script>
 <script src="packets_vocab_media.js" defer></script>
 <script src="packets_vocab_bank_en.js" defer></script>
-<script src="packet_vocab_builder.js" defer></script>
 <script src="packet_read_along_builder.js" defer></script>
 <script src="packets_class_recordings.js" defer></script>
 <script src="packets_class_reading.js" defer></script>
 <script src="packet_math_practice_builder.js" defer></script>
+<script src="packet_manipulative_builder.js" defer></script>
 <script src="packets_zip.js" defer></script>
 <script src="packets_handoff.js" defer></script>
-<script src="packets_results_reader.js" defer></script>
 <script src="packets_class_levels.js" defer></script>
 <script src="packets_class.js" defer></script>
 <script src="packets_class_settings.js" defer></script>
@@ -43,6 +43,8 @@
 <script src="packets_class_mailbox.js" defer></script>
 <script src="packets_mailbox_lite_source.js" defer></script>
 <script src="packets_mailbox_lite_turnin.js" defer></script>
+<script src="packets_studio_helpers.js" defer></script>
+<script src="packets_teacher_drafts.js" defer></script>
 <script src="packets-class.js" defer></script>
 </head>
 <body>
@@ -50,6 +52,111 @@
 <header class="top">
   <div class="wrap wrap-narrow top-row">
     <a class="brand" href="packets.html"><img src="packets-mark.svg" width="26" height="26" alt=""><span id="product-name">AlloFlow Packets</span></a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+                          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+                            <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+                            <a href="packets-pathway.html">Guided Reading Pathway</a>
+                            <a href="packets-make.html">Phonics &amp; Sounds</a>
+                            <a href="packets-sound-check.html">Sound Skills Check</a>
+                            <a href="packets-cat.html">Word Reading Check</a>
+                            <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+                            <a href="packets-symbol-runner.html">Quick Naming</a>
+                            <a href="packets-maze.html">Maze Reading</a>
+                            <a href="packets-comprehension.html">Guided Comprehension</a>
+                            <a href="packets-read-along.html">Read-Along</a>
+                            <a href="packets-chain-teach.html">Teach Word Chaining</a>
+                            <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+                            <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+                            <a href="packets-reading-plan.html">Reading plans</a>
+                          </div>
+                          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+                            <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+                            <a href="packets-vocab.html">Vocabulary</a>
+                            <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+                            <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+                            <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+                            <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+                            <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+                            <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+                            <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+                            <a href="packets-typing.html">Accessible Typing Practice</a>
+                            <a href="packets-present-export.html">Present &amp; print</a>
+                          </div>
+                          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+                            <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+                            <a href="packets-math-pathway.html">Guided Math Pathway</a>
+                            <a href="packets-math-practice.html">Math Fact Practice</a>
+                            <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+                            <a href="packets-math-routines.html">Visual Math Lessons</a>
+                            <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+                            <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+                            <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+                            <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+                            <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+                            <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+                            <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+                            <a href="packets-coord-teach.html">Coordinate Plane &amp; Linear Studio</a>
+                            <a href="packets-ratio-teach.html">Ratios &amp; Double Number Line Studio</a>
+                            <a href="packets-geom-teach.html">Geometry, Angles &amp; Volume Studio</a>
+                            <a href="packets-data-teach.html">Data, Statistics &amp; Probability Studio</a>
+                            <a href="packets-check.html">Math Check</a>
+                            <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+                            <a href="packets-math-studio.html">Math Intervention Studio</a>
+                            <a href="packets-math-placement.html">6–12 Math Placement</a>
+                            <a href="packets-math-secondary.html">Secondary Math Studio (6–12)</a>
+                            <a href="packets-stem-suite.html">10-Lab NGSS STEM Suite Hub</a>
+                            <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
+                            <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
+                            <a href="packets-stats.html">Statistics &amp; Data Lab</a>
+                            <a href="packets-calculus.html">Calculus &amp; Riemann Sums Lab</a>
+                            <a href="packets-optics.html">Optics &amp; Wave Physics Lab</a>
+                            <a href="packets-magnetism.html">Magnetism &amp; Electromagnetism Lab</a>
+                            <a href="packets-physics.html">Physics Mechanics &amp; Projectile Lab</a>
+                            <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
+                            <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
+                            <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
+                            <a href="packets-stem-lab.html">STEM Quick Checks</a>
+                          </div>
+                          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+                            <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+                            <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+                            <a href="packets-aac.html">AAC Boards</a>
+                            <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+                          </div>
+                          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+                            <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+                            <a href="packets-class.html" aria-current="page">Make for my class</a>
+                            <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+                            <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+                            <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+                            <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+                            <a href="packets-packs.html">Starter Pack Library</a>
+                            <a href="packets-playlist.html">Unit Playlists</a>
+                            <a href="packets-open.html">Open a practice file</a>
+                            <a href="packets-compile.html">Bring In from AlloFlow</a>
+                          </div>
+                          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+                            <span class="top-menu-label" id="top-menu-g6">Results</span>
+                            <a href="packets-results.html">Add up results</a>
+                            <a href="packets-my-progress.html">My Reading &amp; Math Progress (Students)</a>
+                            <a href="packets-district-console.html">District Progress Console</a>
+                            <a href="packets-district-setup.html">District Setup</a>
+                            <a href="packets-rti.html">RTI studies and local norms</a>
+                            <a href="packets-qr.html">Collect results by QR code</a>
+                          </div>
+                          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+                            <span class="top-menu-label" id="top-menu-g7">Zero-AI District &amp; Pilot Suite</span>
+                            <a href="packets-typing.html">Accessible Typing Practice (K–12)</a>
+                            <a href="packets-stem-suite.html">10-Lab NGSS STEM Hub (Grades 6–12)</a>
+                            <a href="packets-projector.html">Classroom Projector Launch Wall</a>
+                            <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+                            <a href="packets-pilot-kit.html">6-Week District Pilot-in-a-Box</a>
+                            <a href="packets-vpat.html">WCAG 2.1 AA VPAT &amp; IT Brief</a>
+                          </div>
+                                                </nav>
+    </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
 <details class="proof">
@@ -103,7 +210,7 @@
       </div>
       </div>
       <details><summary>Which files can I open?</summary>
-        <p>To finish a lesson, open its draft file by itself. To use the same materials with a different class, open that class first and choose Add materials.</p>
+        <p>To finish a lesson with individual settings, open its private class draft by itself. For a shared materials draft, open the class, choose Add materials and then Open draft.</p>
         <p>In AlloFlow, open Roster and look for Packets class list. Save the class settings file for individual preferences or the text list for code names only.</p>
         <p>Open a teacher copy with student results to check who returned a file. For several days of practice, select the class file and its CSV, JSON or ZIP results. For Class Mailbox, select the class and its tracking files, then connect.</p>
         <p>Use the same class throughout. Check that each code name still belongs to the same student.</p>
@@ -116,6 +223,76 @@
       <button type="button" class="bare" id="class-checklist" hidden>Check returned files</button>
       <p id="draft-note" class="small" hidden></p>
       <div id="first-practice" hidden></div>
+      <details id="pathway-kiosk-launcher" name="class-settings">
+        <summary>Launch Guided Reading or Math Pathway for this class<span id="kiosk-launcher-summary" class="small">Open a shared Chromebook Kiosk or copy links in 1 click — no Step 2 word list needed.</span></summary>
+        <p class="small">Launch your class directly into Guided Reading (Steps 1–16) or Guided Math (Steps 1–17) without entering Step 2 words. On Day 1, Quick Placement finds each student’s starting step automatically.</p>
+        <div class="setting-grid">
+          <label for="kiosk-domain">Guided Pathway
+            <select id="kiosk-domain">
+              <option value="reading">Guided Reading Pathway (K–12 · Steps 1–16)</option>
+              <option value="math">Guided Math Pathway (K–12 visual CRA · Steps 1–17)</option>
+              <option value="both">Reading + Math (Dual Station · Steps 1–16 &amp; 1–17)</option>
+            </select>
+          </label>
+          <label for="kiosk-default-step" id="kiosk-default-step-label"><span id="kiosk-default-step-text">Default start for this class</span>
+            <select id="kiosk-default-step">
+              <option value="place">Quick Placement on Day 1 (auto-place each student)</option>
+            </select>
+          </label>
+          <label for="kiosk-default-math-step" id="kiosk-default-math-step-wrap" hidden>Default Math start for this class
+            <select id="kiosk-default-math-step">
+              <option value="place">Quick Placement on Day 1 (auto-place each student)</option>
+            </select>
+          </label>
+        </div>
+        <details id="kiosk-per-student">
+          <summary>Set individual starting steps (optional)<span id="kiosk-override-summary" class="small"></span></summary>
+          <p class="small">Leave a student on Class default, choose Quick Placement (Day 1), or assign a specific step. Saved with your class settings file.</p>
+          <div id="kiosk-student-steps" class="setting-grid"></div>
+        </details>
+        <label class="ack" id="kiosk-attach-lite-wrap">
+          <input type="checkbox" id="kiosk-attach-lite" checked>
+          <span id="kiosk-attach-lite-label">Attach active Mailbox Lite live turn-in room (optional — start a room in Share to attach, or run offline with Station Backpacks)</span>
+        </label>
+        <div class="actions">
+          <a class="btn btn-primary" id="kiosk-open-link" href="packets-pathway.html#zen=1" target="_blank" rel="noopener">Open Chromebook Kiosk <span class="sr-only">(opens in a new tab)</span></a>
+          <a class="btn btn-primary" id="kiosk-open-math-link" href="packets-math-pathway.html#zen=1" target="_blank" rel="noopener" hidden>Open Math Kiosk <span class="sr-only">(opens in a new tab)</span></a>
+          <button type="button" class="btn" id="kiosk-copy-link">Copy Kiosk link</button>
+          <button type="button" class="btn" id="kiosk-copy-student-links">Copy per-student links</button>
+          <button type="button" class="btn" id="kiosk-open-lite-room">Start / Manage Live Turn-In Room (Mailbox Lite)</button>
+          <button type="button" class="btn" id="kiosk-open-console-roster">Open Class in Classroom Console</button>
+        </div>
+        <div class="setting-grid">
+          <label for="kiosk-qr-domain">QR Student Pathway Cards
+            <select id="kiosk-qr-domain">
+              <option value="reading">Reading Pathway</option>
+              <option value="math">Math Pathway</option>
+              <option value="both">Both — Dual QR</option>
+            </select>
+          </label>
+          <div class="actions">
+            <button type="button" class="btn" id="kiosk-print-qr-cards">Print QR Student Pathway Cards (.html)</button>
+          </div>
+        </div>
+        <div class="setting-grid">
+          <label for="pathway-parent-qr-lang">Take-Home Parent/Caregiver QR Sheet language
+            <select id="pathway-parent-qr-lang">
+              <option value="en">English</option>
+              <option value="es">Español (Spanish)</option>
+              <option value="zh">中文 (Chinese)</option>
+              <option value="vi">Tiếng Việt (Vietnamese)</option>
+              <option value="ar">العربية (Arabic · RTL)</option>
+              <option value="fr">Français (French)</option>
+              <option value="ht">Kreyòl Ayisyen (Haitian Creole)</option>
+              <option value="pt">Português (Portuguese)</option>
+            </select>
+          </label>
+          <div class="actions">
+            <button type="button" class="btn" id="pathway-download-parent-qr-btn">Download Parent/Caregiver QR Sheet (.html)</button>
+          </div>
+        </div>
+        <p class="small" id="kiosk-launcher-status" role="status" aria-live="polite"></p>
+      </details>
       <details id="defaults" name="class-settings">
         <summary>Class defaults<span id="default-summary" class="small" hidden></span></summary>
         <div id="common"></div>
@@ -165,6 +342,10 @@
     </div>
     <label for="today" id="today-label">Practice for this lesson</label>
     <select id="today"><option value="">Use each student’s focus</option></select>
+    <fieldset id="today-multi" class="today-multi" hidden>
+      <legend class="small" id="today-multi-legend">Also include in the same Word Sounds packet (optional)</legend>
+      <div id="today-multi-list" class="today-multi-list"></div>
+    </fieldset>
     <p id="mix" class="small"></p>
     <details id="lesson-students">
       <summary id="lesson-summary">Choose students or adjust practice for today</summary>
@@ -234,6 +415,21 @@
       <textarea rows="2" id="facts" maxlength="1000" aria-describedby="facts-status" placeholder="2 + 3, 6 - 4, 3 × 5, 8 ÷ 2"></textarea>
       <p class="small material-status" id="facts-status" role="status"></p>
     </div>
+    <div id="manip-box" hidden>
+      <label for="manip-starter">Starter manipulative set (optional)</label>
+      <select id="manip-starter"></select>
+      <label for="manip-label-mode">Visual scaffold labels</label>
+      <select id="manip-label-mode">
+        <option value="auto" selected>Match student level (Guided shows labels; Standard hides until checked; Assessment keeps hidden)</option>
+        <option value="after">Hide labels until checked (All students — Recommended)</option>
+        <option value="always">Show visual labels during practice (All students)</option>
+        <option value="never">Keep labels hidden (Assessment check for all students)</option>
+      </select>
+      <label for="manip" id="manip-label">Visual math problems (one per line)</label>
+      <p class="small" id="manip-hint">Choose a starter set above or edit one problem per line.</p>
+      <textarea rows="4" id="manip" maxlength="3000" spellcheck="false" aria-describedby="manip-hint manip-status"></textarea>
+      <p class="small material-status" id="manip-status" role="status"></p>
+    </div>
     <details id="weekly-retries" hidden>
       <summary id="weekly-retry-heading">Check retry lists</summary>
       <p class="small">Open a code name to edit the list or use class materials instead. A retry list stays with its original activity.</p>
@@ -271,6 +467,7 @@
         <button type="button" class="btn" id="class-teach-script" hidden>Teacher script</button>
         <a class="btn" id="class-teach-screen" href="packets-try.html" target="_blank" rel="noopener" hidden>Teach together on screen <span class="sr-only">(opens in a new tab)</span></a>
         <a class="btn" id="class-teach-sounds" href="packets-make.html#teach=words" target="_blank" rel="noopener" hidden>Teach sounds &amp; blending <span class="sr-only">(opens in a new tab)</span></a>
+        <a class="btn" id="class-teach-math-studio" href="packets-math-studio.html" target="_blank" rel="noopener" hidden>Open Live Math Teach Studio <span class="sr-only">(opens in a new tab)</span></a>
         <button type="button" class="bare" id="class-log-toggle">Log that I taught this</button>
       </div>
       <div id="class-log-panel" class="ctf-log" hidden>
@@ -358,7 +555,7 @@
           <summary>Set up your Class Mailbox, or update it (about 5 minutes)</summary>
           <p class="small">A Class Mailbox is a small script that you put in your own school Google account. AlloFlow never hosts your files or sees your token. There are two kinds, and this page works with either:</p>
           <ul class="plain-list small">
-            <li><strong>Mailbox Lite</strong>: for work done the same day (links stay open up to 6 hours). It needs no Google Drive permission. Set it up under &ldquo;Collect finished work live during class&rdquo; below. The same address and token work here.</li>
+            <li><strong>Mailbox Lite</strong> works during class. Set it up under &ldquo;Collect finished work live during class&rdquo; below. Keep this tab open, check the returns and save them locally. Encrypted links last up to 6 hours, and temporary storage can clear early. Older scripts are limited to 30 minutes.</li>
             <li><strong>Full Class Mailbox</strong>: for work over 1 to 14 days, and for sentence recordings. It keeps files in a private folder in your Google Drive, so Google asks you to approve Drive access. Set it up with these steps.</li>
           </ul>
           <ol class="steps-list small">
@@ -369,17 +566,20 @@
               </div>
             </li>
             <li><strong>Put it in Google.</strong> Signed in with your school Google account, open <a href="https://script.new" target="_blank" rel="noopener">a new Apps Script project</a>. Select all the starter code (Ctrl+A, or Cmd+A on a Mac), paste your script over it (Ctrl+V or Cmd+V), and save (Ctrl+S or Cmd+S). Name the project &ldquo;AlloFlow Class Mailbox&rdquo;.</li>
+            <li><strong>Add the required Full settings.</strong> In Project Settings, turn on &ldquo;Show appsscript.json manifest file in editor&rdquo;. Replace that file with the settings below and save. Keep your project private.
+              <div class="actions actions-file">
+                <button type="button" class="btn" id="mb-copy-manifest" disabled>Copy the settings file (appsscript.json)</button>
+              </div>
+            </li>
             <li><strong>Deploy it.</strong> Choose <strong>Deploy &rarr; New deployment</strong>, then the gear beside &ldquo;Select type&rdquo;, then <strong>Web app</strong>. Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then choose <strong>Deploy</strong>. Students open private links without signing in, so they need <strong>Anyone</strong>. If your school does not offer it or has not approved it, stop and ask your school IT (see the option for signed-in school accounts below).</li>
-            <li><strong>Allow it.</strong> Google asks you to authorize the script so it can keep a private folder in your Google Drive. Choose <strong>Authorize access</strong>, then your school account. If Google says it has not verified the app, that is because this is your own script, not a published app: choose <strong>Advanced</strong>, then <strong>Go to AlloFlow Class Mailbox</strong>, then <strong>Allow</strong>. If you are unsure, ask your school IT first.</li>
+            <li><strong>Review access.</strong> The default Full settings request your account email, access to files used by this app and permission to make external requests. If Google shows a warning or asks for unexpected permissions, stop and check with school IT. Connecting tests the private folder with a temporary file that the script writes, reads and removes.</li>
             <li><strong>Copy the web app address</strong> that Google shows (it ends in <code>/exec</code>; a school address with <code>/a/macros/your-domain/</code> in it works too), paste it below, and choose <strong>Connect to my mailbox</strong>. Lost it? Find it again under <strong>Deploy &rarr; Manage deployments</strong>.</li>
           </ol>
-          <p class="small"><strong>Updating a mailbox you already have?</strong> Fill in your address and token first (open your connection file, or let this computer remember them), so Make my script keeps your token. Paste the script over Code.gs in the same project and save. Then choose <strong>Deploy &rarr; Manage deployments</strong>, the pencil (Edit), <strong>Version: New version</strong>, and <strong>Deploy</strong>. Your address and token stay the same.</p>
+          <p class="small"><strong>Updating a mailbox you already have?</strong> Use the current <code>admin</code> token from Project Settings &rarr; Script properties. Make my script keeps the token you enter. Update Code.gs and the Full settings in that same project. Keep any school-approved Forms permission. Set <code>mailbox_folder_id</code> to the ID of your existing private Drive folder and run <code>testMailboxDrive</code> as its owner. Use <code>startNewMailboxFolder</code> only to start empty. Then choose <strong>Deploy &rarr; Manage deployments</strong>, the pencil (Edit), <strong>Version: New version</strong>, and <strong>Deploy</strong>. Reconnect and check your older files.</p>
           <details>
-            <summary>Optional for school IT: narrower permissions, or links for signed-in school accounts only</summary>
-            <p class="small">In the Apps Script project, open Project Settings and turn on &ldquo;Show appsscript.json manifest file&rdquo;. Replace that file with this settings file and save. To restrict student links to signed-in school accounts (<code>DOMAIN</code> access, no public web app), see <code>apps_script/packets_domain_portal/README.md</code> in the district playbook.</p>
-            <div class="actions actions-file">
-              <button type="button" class="btn" id="mb-copy-manifest" disabled>Copy the settings file (appsscript.json)</button>
-            </div>
+            <summary>Recover a teacher token or use school sign-in</summary>
+            <p class="small">The current <code>admin</code> value in Script properties takes priority over the original script or backup. If a new Full project has no token, run <code>setupMailboxOwner</code> as the deploying account. It keeps an existing or prefilled token. Only the owner can choose to save a private recovery note in Drive with <code>saveMailboxRecoveryNote</code>.</p>
+            <p class="small">These links open without sign-in. A school address alone cannot verify a student. If school sign-in is required, ask IT about the <a href="packets-drive.html#domain-portal-wizard">School Portal</a> or use offline files.</p>
           </details>
         </details>
         <p class="small" id="mb-wizard-status" role="status"></p>
@@ -420,10 +620,10 @@
           </div>
         </li>
         <li><strong>Put it in Google.</strong> Signed in with your school Google account, open <a href="https://script.new" target="_blank" rel="noopener">a new Apps Script project</a>. Select all the starter code (Ctrl+A, or Cmd+A on a Mac), paste your script over it (Ctrl+V or Cmd+V), and save (Ctrl+S or Cmd+S). Name the project &ldquo;AlloFlow Mailbox Lite&rdquo;.</li>
-        <li><strong>Deploy it.</strong> Choose <strong>Deploy &rarr; New deployment</strong>, then the gear beside &ldquo;Select type&rdquo;, then <strong>Web app</strong>. Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then choose <strong>Deploy</strong>. Students send work without signing in, so they need <strong>Anyone</strong>. If your school does not offer it or has not approved it, stop and ask your school IT. Mailbox Lite needs no Drive or email access: if Google asks for either, or warns that the app is unverified, stop, because a different script was pasted.</li>
+        <li><strong>Deploy it.</strong> Choose <strong>Deploy &rarr; New deployment</strong>, then <strong>Web app</strong>. Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong> only if your school permits links without sign-in. Lite needs no Google permissions. If Google shows a warning, requests access, or the setting is unavailable, stop and check with school IT.</li>
         <li><strong>Copy the web app address</strong> that Google shows (it ends in <code>/exec</code>) and paste it in the first box below. Then choose <strong>Test connection</strong>. Lost it? Find it again under <strong>Deploy &rarr; Manage deployments</strong>.</li>
         </ol>
-        <p class="small"><strong>Updating a Mailbox Lite you already have?</strong> End any live turn-in first. Fill in your address and token (open your connection file, or let this computer remember them), so Make my script keeps your token. Paste the script over Code.gs in the same project and save. Then choose <strong>Deploy &rarr; Manage deployments</strong>, the pencil (Edit), <strong>Version: New version</strong>, and <strong>Deploy</strong>. Your address and token stay the same.</p>
+        <p class="small"><strong>Updating a Mailbox Lite you already have?</strong> Save your returns and end the live room first. Enter the current <code>admin</code> from Project Settings &rarr; Script properties. Make my script keeps that token. Replace Code.gs in the same Lite project and save. Choose <strong>Deploy &rarr; Manage deployments</strong>, the pencil (Edit), <strong>Version: New version</strong>, and <strong>Deploy</strong>. Test the connection again.</p>
       <details>
         <summary>Optional for school IT: lock the script to zero permissions</summary>
         <p class="small">In the Apps Script project, open Project Settings and turn on &ldquo;Show appsscript.json manifest file&rdquo;. Replace that file with this settings file, which declares no permissions at all (<code>"oauthScopes": []</code>), and save. Mailbox Lite never uses Google Drive, Gmail or outside requests.</p>
@@ -459,17 +659,34 @@
       <p class="small" id="lite-status" role="status"></p>
       <div id="lite-active-box" hidden>
         <p class="brief">Live room <strong id="lite-room-code"></strong> is open. Share this link with students (the encryption key stays in the <code>#</code> fragment and never reaches any server):</p>
+        <label for="lite-target-page">Where students open this room</label>
+        <select id="lite-target-page">
+          <option value="packets-open.html">Offline packet file (Manipulatives, Phonics, Vocab, Math Facts)</option>
+          <option value="packets-pathway.html">Guided Reading Pathway (K–12)</option>
+          <option value="packets-math-pathway.html">Guided Math Pathway (K–12 CRA · Steps 1–20)</option>
+          <option id="lite-story-target" value="packets-story-trail.html" disabled hidden>Wordwright&#39;s Cottage (Story Trail)</option>
+        </select>
         <input id="lite-student-link" type="text" readonly aria-label="Student live turn-in link">
         <div class="actions">
           <button type="button" class="btn btn-primary" id="lite-copy-link">Copy student link</button>
+          <button type="button" class="btn" id="lite-copy-class-links" hidden>Copy per-student class links</button>
+          <button type="button" class="btn" id="lite-copy-kiosk-link" hidden>Copy Chromebook Kiosk link</button>
           <button type="button" class="btn" id="lite-check-now">Check now</button>
-          <button type="button" class="btn" id="lite-open-received" disabled>Open received in Add up results</button>
-          <button type="button" class="bare" id="lite-download-all" disabled>Download all collected</button>
           <button type="button" class="bare" id="lite-stop">End live turn-in</button>
         </div>
+      </div>
+      <div id="lite-received-box" hidden>
         <p class="small" id="lite-received-count" role="status"></p>
+        <p class="small" id="lite-storage-note"></p>
+        <div class="actions">
+          <button type="button" class="btn" id="lite-open-received" disabled>Open received in Add up results</button>
+          <button type="button" class="btn" id="lite-open-console" disabled>Open in Classroom Console</button>
+          <button type="button" class="btn" id="lite-download-all" disabled>Download all collected (.zip)</button>
+          <button type="button" class="bare" id="lite-save-pending" hidden>Save remaining files to folder</button>
+        </div>
         <ul id="lite-received-list" class="small"></ul>
       </div>
+      <div id="lite-previous-rooms" class="actions"></div>
     </details>
     <p class="small">Want to copy saved files into Google Drive, Docs, Slides, Sheets, or Forms? Open <a href="packets-drive.html" target="_blank" rel="noopener">Send to Google Drive</a> (optional, uses your own school Class Mailbox).</p>
     <button type="button" class="bare" id="return">Back</button>
@@ -488,6 +705,8 @@
       <button type="button" class="btn" id="progress-returns" hidden>Review progress</button>
       <button type="button" class="btn" id="track">Save tracking file</button>
       <button type="button" class="bare" id="refresh">Check now</button>
+      <button type="button" class="btn" id="results" hidden>Save mailbox results (.zip)</button>
+      <span id="lite-download-note" class="small" role="status" hidden></span>
       <details id="return-more" hidden>
         <summary>More options</summary>
         <p id="keep" class="small">Share each private link or QR code before you leave. The tracking file lets you check returns later, but it cannot reopen links.</p>
@@ -495,8 +714,8 @@
           <button type="button" class="bare" id="import-fallback">Add saved results</button>
           <button type="button" class="bare" id="download-link-slips" hidden>Print QR link slips (.html)</button>
           <button type="button" class="bare" id="download-link-csv" hidden>Save open links (.csv)</button>
-          <button type="button" class="bare" id="results" hidden>Save mailbox results (.zip)</button>
           <button type="button" class="bare" id="open-in-results" hidden>Open in Add up results</button>
+          <button type="button" class="bare" id="open-in-console-returns" hidden>Open in Classroom Console</button>
         </div>
       </details>
     </div>
@@ -526,6 +745,7 @@
     <div class="actions"><button type="button" class="btn" id="retry" hidden>Make remaining links</button><button type="button" class="bare" id="disconnect">Disconnect and close</button></div>
     <p id="poll-note" class="small">Checks for new work every minute while this tab is visible. Open saved results in <a href="packets-results.html">Add up results</a> to plan follow-up practice.</p>
   </section>
+  <p id="mb-storage-status" role="status" class="small" aria-live="polite"></p>
   <p id="notice" role="status" aria-live="polite"></p>
   <p id="problem" role="alert" tabindex="-1"></p>
   <div id="resume" hidden>

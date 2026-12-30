@@ -3,6 +3,7 @@
 // Each count here is read from the control that offers it, so a tool that grows fails this until the tour catches up.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ui = JSON.parse(readFileSync('ui_strings.js', 'utf8'));
 const tour = ui.tour;
@@ -12,9 +13,9 @@ const wsModule = readFileSync('word_sounds_module.js', 'utf8');
 
 // The <option>s of the <select> that follows an anchor.
 function optionsAfter(src, anchor) {
-  const at = src.indexOf(anchor);
+  const at = indexOfOrThrow(src, anchor);
   expect(at, anchor).toBeGreaterThan(0);
-  const end = src.indexOf('</select>', at);
+  const end = indexOfOrThrow(src, '</select>', { from: at });
   return [...src.slice(at, end).matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
 }
 
@@ -31,13 +32,13 @@ describe('tour counts match the tools', () => {
     expect(tour.math_text).toContain('with ' + modes.length + ' solution modes');
   });
   it('timeline event range', () => {
-    const at = panels.indexOf('data-help-key="timeline_count"');
+    const at = indexOfOrThrow(panels, 'data-help-key="timeline_count"');
     const input = panels.slice(at, at + 200);
     const min = input.match(/min="(\d+)"/)[1], max = input.match(/max="(\d+)"/)[1];
     expect(tour.timeline_text).toContain(min + ' to ' + max + ' events');
   });
   it('Word Sounds activities and badges', () => {
-    const block = wsSetup.slice(wsSetup.indexOf('const ACTIVITY_SKILLS = {'), wsSetup.indexOf('\n  };', wsSetup.indexOf('const ACTIVITY_SKILLS = {')));
+    const block = wsSetup.slice(indexOfOrThrow(wsSetup, 'const ACTIVITY_SKILLS = {'), indexOfOrThrow(wsSetup, '\n  };', { from: indexOfOrThrow(wsSetup, 'const ACTIVITY_SKILLS = {') }));
     const names = [...block.matchAll(/name: '([^']+)'/g)].map((m) => m[1]);
     expect(tour.wordsounds_text).toContain('### ' + names.length + ' Activity Types');
     for (const n of names) expect(tour.wordsounds_text, n).toContain(n);

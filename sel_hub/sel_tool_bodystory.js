@@ -129,6 +129,7 @@
     color: 'rose',
     category: 'care-of-self',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _bodT = (ctx && ctx.theme) || {};
       var _bodHC = !!_bodT.isContrast, _bodL = !_bodHC && !_bodT.isDark;
@@ -232,7 +233,7 @@
           { id: 'print', label: 'Print', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Body Story sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.bodystory.a11y_body_story_sections', "Body Story sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -388,7 +389,7 @@
             h('label', { htmlFor: 'b-appreciation', style: { display: 'block', fontSize: 12, color: _bodFg('#7dd3fc'), fontWeight: 800, marginBottom: 6 } }, 'What else does my body do that I want to name?'),
             h('div', { style: { fontSize: 11, color: _bodFg('#94a3b8'), marginBottom: 6, fontStyle: 'italic', lineHeight: 1.5 } }, 'Be specific. Not vague positivity; concrete functions. "My hands held my friend\'s hand when they were scared." "My legs carried me through a really long bus ride."'),
             h('textarea', { id: 'b-appreciation', value: safeStr(d.appreciation),
-              placeholder: 'My body...',
+              placeholder: __alloT('sel.bodystory.a11y_my_body', "My body..."),
               onChange: function(e) { setB({ appreciation: e.target.value }); },
               onBlur: function(e) { scanBodyText(e.target.value); },
               style: { width: '100%', minHeight: 130, padding: 10, borderRadius: 6, border: '1px solid ' + _bodBd('#334155'), background: _bodBg('#1e293b'), color: _bodFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.75, resize: 'vertical' } })
@@ -464,7 +465,7 @@
             h('div', { style: { fontSize: 12, color: _bodFg('#fde68a'), fontWeight: 800, marginBottom: 8 } }, '+ Add a pressure source'),
             h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
               h('label', { htmlFor: 'b-pressure-input', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add pressure source'),
-              h('input', { id: 'b-pressure-input', type: 'text', placeholder: 'Be specific...',
+              h('input', { id: 'b-pressure-input', type: 'text', placeholder: __alloT('sel.bodystory.a11y_be_specific', "Be specific..."),
                 onBlur: function(e) { scanBodyText(e.target.value); },
                 onKeyDown: function(e) {
                   if (isImeComposing(e)) return;
@@ -472,7 +473,7 @@
                   else if (e.key === 'Escape' && e.currentTarget && e.currentTarget.value) { e.preventDefault(); e.currentTarget.value = ''; }
                 },
                 style: { flex: 1, minWidth: 200, minHeight: 44, padding: 8, borderRadius: 6, border: '1px solid ' + _bodBd('#334155'), background: _bodBg('#1e293b'), color: _bodFg('#e2e8f0'), fontSize: 13 } }),
-              h('button', { type: 'button', onClick: addCustom, 'aria-label': 'Add pressure',
+              h('button', { type: 'button', onClick: addCustom, 'aria-label': __alloT('sel.bodystory.a11y_add_pressure', "Add pressure"),
                 style: { padding: '10px 16px', minHeight: 44, borderRadius: 6, border: _bodHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _bodBg('#b45309'), color: _bodFg('#fff'), fontWeight: 700, fontSize: 12 } }, '+ Add')
             )
           ),
@@ -510,7 +511,7 @@
             h('label', { htmlFor: 'b-voices', style: { display: 'block', fontSize: 12, color: _bodFg('#c4b5fd'), fontWeight: 800, marginBottom: 6 } }, 'The critical voice about my body'),
             h('div', { style: { fontSize: 11, color: _bodFg('#94a3b8'), marginBottom: 8, lineHeight: 1.6, fontStyle: 'italic' } }, 'Try this structure: WHO does the voice sound like? (A specific person? A composite of media?) WHAT does it say? WHEN did you start hearing it? WHERE did it come from?'),
             h('textarea', { id: 'b-voices', value: safeStr(d.criticalVoices),
-              placeholder: 'The voice sounds like... It says... I started hearing it when... It came from...',
+              placeholder: __alloT('sel.bodystory.a11y_the_voice_sounds_like_it_says_i_started_hearing_it_when', "The voice sounds like... It says... I started hearing it when... It came from..."),
               onChange: function(e) { setB({ criticalVoices: e.target.value }); },
               onBlur: function(e) { scanBodyText(e.target.value); },
               style: { width: '100%', minHeight: 180, padding: 10, borderRadius: 6, border: '1px solid ' + _bodBd('#334155'), background: _bodBg('#1e293b'), color: _bodFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.75, resize: 'vertical' } })
@@ -600,7 +601,7 @@
             ) : null,
             h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
               h('label', { htmlFor: 'b-media-in', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add to inflows'),
-              h('input', { id: 'b-media-in', type: 'text', placeholder: 'Specific account, show, app, person',
+              h('input', { id: 'b-media-in', type: 'text', placeholder: __alloT('sel.bodystory.a11y_specific_account_show_app_person', "Specific account, show, app, person"),
                 onBlur: function(e) { scanBodyText(e.target.value); },
                 onKeyDown: function(e) {
                   if (isImeComposing(e)) return;
@@ -608,7 +609,7 @@
                   else if (e.key === 'Escape' && e.currentTarget && e.currentTarget.value) { e.preventDefault(); e.currentTarget.value = ''; }
                 },
                 style: { flex: 1, minWidth: 200, minHeight: 44, padding: 8, borderRadius: 6, border: '1px solid ' + _bodBd('#334155'), background: _bodBg('#1e293b'), color: _bodFg('#e2e8f0'), fontSize: 13 } }),
-              h('button', { type: 'button', onClick: addInflow, 'aria-label': 'Add media inflow',
+              h('button', { type: 'button', onClick: addInflow, 'aria-label': __alloT('sel.bodystory.a11y_add_media_inflow', "Add media inflow"),
                 style: { padding: '10px 16px', minHeight: 44, borderRadius: 6, border: _bodHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _bodBg(_bodSolid('#ef4444')), color: _bodFg('#fff'), fontWeight: 700, fontSize: 12 } }, '+ Add')
             )
           ),
@@ -627,7 +628,7 @@
             ) : null,
             h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
               h('label', { htmlFor: 'b-media-cut', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add to cuts'),
-              h('input', { id: 'b-media-cut', type: 'text', placeholder: 'What I will unfollow / mute / leave',
+              h('input', { id: 'b-media-cut', type: 'text', placeholder: __alloT('sel.bodystory.a11y_what_i_will_unfollow_mute_leave', "What I will unfollow / mute / leave"),
                 onBlur: function(e) { scanBodyText(e.target.value); },
                 onKeyDown: function(e) {
                   if (isImeComposing(e)) return;
@@ -635,7 +636,7 @@
                   else if (e.key === 'Escape' && e.currentTarget && e.currentTarget.value) { e.preventDefault(); e.currentTarget.value = ''; }
                 },
                 style: { flex: 1, minWidth: 200, minHeight: 44, padding: 8, borderRadius: 6, border: '1px solid ' + _bodBd('#334155'), background: _bodBg('#1e293b'), color: _bodFg('#e2e8f0'), fontSize: 13 } }),
-              h('button', { type: 'button', onClick: addCut, 'aria-label': 'Add media to cut',
+              h('button', { type: 'button', onClick: addCut, 'aria-label': __alloT('sel.bodystory.a11y_add_media_to_cut', "Add media to cut"),
                 style: { padding: '10px 16px', minHeight: 44, borderRadius: 6, border: _bodHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _bodBg('#15803d'), color: _bodFg('#fff'), fontWeight: 700, fontSize: 12 } }, '+ Add')
             )
           ),
@@ -751,7 +752,7 @@
               h('strong', null, '🖨 Print preview. '),
               'Body Story summary — private work; print only for yourself or a therapist conversation.'),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: _bodHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _bodHC ? '#000000' : 'linear-gradient(135deg, #be123c 0%, #e11d48 100%)', color: _bodFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': __alloT('sel.bodystory.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: '1px solid ' + _bodBd('#475569'), background: _bodBg('#1e293b'), color: _bodFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -829,7 +830,7 @@
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { 'data-sel-bodystory': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Body Story' },
+      return h('div', { 'data-sel-bodystory': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.bodystory.a11y_body_story', "Body Story") },
         h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-bodystory], [data-sel-bodystory] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         header(),
         navTabs(),

@@ -70,18 +70,18 @@ describe('Migration historical pair comparison feedback', () => {
     const work = notebook([trial()], { variable: 'formation', prediction: 'Newer prediction after recording.' });
     const ui = fixture({ flightInvestigation: work }); expect(ui.feedback()).toBeNull(); ui.click(ui.revisit());
     const feedback = expectFeedback(ui, 'controlled', 'wind', 'wind', 22, 0);
-    expect(feedback.textContent).toContain('Variable tested: Wind'); expect(feedback.textContent).toContain('Controlled comparison');
+    expect(feedback.textContent).toContain('Variable tested: Wind'); expect(feedback.textContent).toContain('Fair test: one thing changed');
     expect(feedback.textContent).toContain('Changed conditions: Wind'); expect(feedback.textContent).toContain('Ground speed change: +22 mph');
-    expect(feedback.textContent).toContain('Drafting credit change: 0 percentage points');
-    expect(feedback.textContent).toContain('Only the tested condition changed in this saved model pair.');
+    expect(feedback.textContent).toContain('Change in help: 0 percentage points');
+    expect(feedback.textContent).toContain('Only one thing changed between these two flights, so this is a fair test.');
     expect(feedback.textContent).not.toContain('Newer prediction'); expect(ui.state.flightInvestigation).toBe(work);
   });
 
   it('shows a formation-only credit change without inventing an airspeed or ground-speed benefit', () => {
     const ui = fixture({ flightInvestigation: notebook([trial({ variable: 'formation', baseline: snapshot({ formationMode: 'solo' }), snapshot: snapshot({ formationMode: 'v' }) })]) });
     ui.click(ui.revisit()); const feedback = expectFeedback(ui, 'controlled', 'formation', 'formation', 0, 22);
-    expect(feedback.textContent).toContain('Variable tested: Formation'); expect(feedback.textContent).toContain('Changed conditions: Pattern');
-    expect(feedback.textContent).toContain('Ground speed change: 0 mph'); expect(feedback.textContent).toContain('Drafting credit change: +22 percentage points');
+    expect(feedback.textContent).toContain('Variable tested: Flight pattern'); expect(feedback.textContent).toContain('Changed conditions: Pattern');
+    expect(feedback.textContent).toContain('Ground speed change: 0 mph'); expect(feedback.textContent).toContain('Change in help: +22 percentage points');
   });
 
   it('identifies wind and formation confounding and reports signed deltas from that saved pair', () => {
@@ -90,9 +90,9 @@ describe('Migration historical pair comparison feedback', () => {
       snapshot: snapshot({ speciesId: 'snow_goose', season: 'spring', wind: -10, formationMode: 'v' }) })]) });
     ui.click(ui.revisit()); const feedback = expectFeedback(ui, 'confounded', 'formation', 'wind,formation', -33, 22);
     expect(feedback.textContent).toContain('Other conditions changed'); expect(feedback.textContent).toContain('Changed conditions: Wind, Pattern');
-    expect(feedback.textContent).toContain('Ground speed change: -33 mph'); expect(feedback.textContent).toContain('Drafting credit change: +22 percentage points');
-    expect(feedback.textContent).toContain('This pair cannot isolate the tested condition.');
-    expect(feedback.textContent).not.toContain('Only the tested condition changed');
+    expect(feedback.textContent).toContain('Ground speed change: -33 mph'); expect(feedback.textContent).toContain('Change in help: +22 percentage points');
+    expect(feedback.textContent).toContain('Something you were not testing changed between these two flights, so this is not a fair test.');
+    expect(feedback.textContent).not.toContain('Only one thing changed between these two flights');
   });
 
   it('lists all effective changes and handles zero clamped progress without non-finite outcomes', () => {
@@ -106,8 +106,8 @@ describe('Migration historical pair comparison feedback', () => {
   it.each(['natural', 'v'])('recognizes Natural and explicit V as the same effective pattern: baseline %s', mode => {
     const ui = fixture({ flightInvestigation: notebook([trial({ variable: 'formation', baseline: snapshot({ formationMode: mode }), snapshot: snapshot({ formationMode: mode === 'natural' ? 'v' : 'natural' }) })]) });
     ui.click(ui.revisit()); const feedback = expectFeedback(ui, 'unchanged', 'formation', '', 0, 0);
-    expect(feedback.textContent).toContain('Unchanged conditions'); expect(feedback.textContent).toContain('No effective condition changed');
-    expect(feedback.textContent).not.toContain('Changed conditions: Pattern'); expect(feedback.textContent).not.toContain('Only the tested condition changed');
+    expect(feedback.textContent).toContain('Unchanged conditions'); expect(feedback.textContent).toContain('Nothing changed');
+    expect(feedback.textContent).not.toContain('Changed conditions: Pattern'); expect(feedback.textContent).not.toContain('Only one thing changed between these two flights');
   });
 
   it('distinguishes unchanged controls from a controlled test even when a variable was selected', () => {
@@ -151,14 +151,14 @@ describe('Migration historical pair comparison feedback', () => {
 
   it('routes comparison labels and interpretation through translation fallbacks', () => {
     const dictionary = { 'stem.migration.pair_review_comparison': 'Comparaison du modèle enregistré', 'stem.migration.variable_tested': 'Variable testée',
-      'stem.migration.experiment_formation': 'Formation locale', 'stem.migration.experiment_confounded_badge': 'Conditions modifiées',
+      'stem.migration.fd_pattern': 'Formation locale', 'stem.migration.experiment_confounded_badge': 'Conditions modifiées',
       'stem.migration.experiment_changed_conditions': 'Conditions changées', 'stem.migration.experiment_condition_wind': 'Vent',
-      'stem.migration.mission_review_pattern': 'Configuration', 'stem.migration.pair_review_confounded_scope': 'Cette paire ne permet pas d’isoler la condition testée.' };
+      'stem.migration.mission_review_pattern': 'Configuration', 'stem.migration.fd_pair_not_fair': 'Cette paire ne permet pas d’isoler la condition testée.' };
     const ui = fixture({ flightInvestigation: notebook([trial({ variable: 'formation', baseline: snapshot({ formationMode: 'solo' }), snapshot: snapshot({ wind: 10, formationMode: 'v' }) })]) },
       { t: (key, fallback) => dictionary[key] || fallback });
     ui.click(ui.revisit()); const feedback = ui.feedback();
     expect(feedback.getAttribute('aria-label')).toBe(dictionary['stem.migration.pair_review_comparison']);
     expect(feedback.textContent).toContain('Variable testée: Formation locale'); expect(feedback.textContent).toContain('Conditions modifiées');
-    expect(feedback.textContent).toContain('Conditions changées: Vent, Configuration'); expect(feedback.textContent).toContain(dictionary['stem.migration.pair_review_confounded_scope']);
+    expect(feedback.textContent).toContain('Conditions changées: Vent, Configuration'); expect(feedback.textContent).toContain(dictionary['stem.migration.fd_pair_not_fair']);
   });
 });

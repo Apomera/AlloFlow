@@ -2,6 +2,201 @@
     'use strict';
 
     var tools = Array.isArray(window.ALLOFLOW_PUBLIC_TOOLS) ? window.ALLOFLOW_PUBLIC_TOOLS : [];
+
+    function ensureSrStatus() {
+        if (typeof document === 'undefined' || !document) return null;
+        var node = document.getElementById('tool-finder-sr-status');
+        if (!node && document.body) {
+            node = document.createElement('div');
+            node.id = 'tool-finder-sr-status';
+            node.className = 'sr-only';
+            node.setAttribute('role', 'status');
+            node.setAttribute('aria-live', 'polite');
+            node.setAttribute('aria-atomic', 'true');
+            document.body.appendChild(node);
+        }
+        var rc = document.getElementById('toolResultCount');
+        if (rc) {
+            if (!rc.getAttribute('aria-live')) rc.setAttribute('aria-live', 'polite');
+            rc.setAttribute('aria-atomic', 'true');
+        }
+        var ds = document.getElementById('toolDirStatus');
+        if (ds) {
+            if (!ds.getAttribute('aria-live')) ds.setAttribute('aria-live', 'polite');
+            ds.setAttribute('aria-atomic', 'true');
+        }
+        return node;
+    }
+
+    function announce(msg) {
+        var node = ensureSrStatus();
+        if (node) node.textContent = String(msg == null ? '' : msg);
+    }
+
+    function prefersReducedMotion() {
+        try {
+            return !!(window && typeof window.matchMedia === 'function'
+                && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function scrollIntoViewRespectingMotion(node, opts) {
+        if (!node || typeof node.scrollIntoView !== 'function') return;
+        var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+        var block = (opts && opts.block) || 'start';
+        try { node.scrollIntoView({ behavior: behavior, block: block }); }
+        catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+    }
+
+    function isEditableTarget(target) {
+        if (!target) return false;
+        var tag = target.tagName;
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+    }
+
+    function wireRovingButtons(container, selector) {
+        if (!container || container.getAttribute('data-roving-wired') === '1') return;
+        container.setAttribute('data-roving-wired', '1');
+        container.addEventListener('keydown', function (ev) {
+            if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+            var k = ev.key;
+            if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+            var items = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) { return !n.hidden && !n.disabled; });
+            if (items.length < 2) return;
+            var idx = items.indexOf(document.activeElement);
+            if (idx < 0) return;
+            ev.preventDefault();
+            var next = idx;
+            if (k === 'ArrowRight') next = (idx + 1) % items.length;
+            else if (k === 'ArrowLeft') next = (idx - 1 + items.length) % items.length;
+            else if (k === 'Home') next = 0;
+            else if (k === 'End') next = items.length - 1;
+            if (items[next] && typeof items[next].focus === 'function') items[next].focus();
+        });
+    }
+
+    function isCvdActive() {
+        return !!(typeof document !== 'undefined' && document.documentElement
+            && document.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+    }
+
+    function applyCvdPalette(on) {
+        var active = !!on;
+        if (typeof document !== 'undefined' && document.documentElement) {
+            if (active) document.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+            else document.documentElement.removeAttribute('data-cvd-palette');
+        }
+        if (typeof document !== 'undefined') {
+            Array.prototype.forEach.call(document.querySelectorAll('[data-cvd-toggle="1"]'), function (btn) {
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+            });
+        }
+    }
+
+    function toggleCvdPalette() {
+        var next = !isCvdActive();
+        applyCvdPalette(next);
+        announce(next ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    }
+
+    function slugCue(raw) {
+        return String(raw || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'general';
+    }
+
+    function tagToolCards() {
+        if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+        document.querySelectorAll('.tool-result-card').forEach(function (card) {
+            var catEl = card.querySelector('.tool-card-category');
+            var catSlug = slugCue(catEl ? catEl.textContent : 'general');
+            card.setAttribute('data-cvd-cue', catSlug);
+            if (catEl) catEl.setAttribute('data-cvd-cue', 'cat-' + catSlug);
+            card.querySelectorAll('.tool-badge-source').forEach(function (b) { b.setAttribute('data-cvd-cue', 'source'); });
+            card.querySelectorAll('.tool-badge-ai').forEach(function (b) { b.setAttribute('data-cvd-cue', 'ai'); });
+        });
+    }
+
+    function mountToolFinderCvdAndKeys() {
+        if (typeof document === 'undefined' || !document) return;
+        ensureSrStatus();
+        tagToolCards();
+        var resultsHost = document.getElementById('toolResults');
+        if (resultsHost && typeof MutationObserver === 'function' && resultsHost.getAttribute('data-cvd-observed') !== '1') {
+            resultsHost.setAttribute('data-cvd-observed', '1');
+            new MutationObserver(tagToolCards).observe(resultsHost, { childList: true });
+        }
+        var countNode = document.getElementById('toolResultCount');
+        if (countNode && typeof MutationObserver === 'function' && countNode.getAttribute('data-sr-observed') !== '1') {
+            countNode.setAttribute('data-sr-observed', '1');
+            new MutationObserver(function () {
+                if (countNode.textContent) announce(countNode.textContent);
+            }).observe(countNode, { childList: true, characterData: true, subtree: true });
+        }
+        if (!document.getElementById('tool-cvd-toggle')) {
+            var host = document.querySelector('.tool-finder-heading-row')
+                || document.querySelector('.tool-dir-pills')
+                || (document.querySelector('.tool-filter-grid') && document.querySelector('.tool-filter-grid').parentNode);
+            if (host) {
+                var active = isCvdActive();
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = 'tool-cvd-toggle';
+                btn.className = 'tool-clear-button tool-cvd-toggle';
+                btn.setAttribute('data-cvd-toggle', '1');
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+                btn.addEventListener('click', toggleCvdPalette);
+                host.appendChild(btn);
+            }
+        }
+        if (document.documentElement && document.documentElement.getAttribute('data-tool-finder-keys-wired') !== '1') {
+            document.documentElement.setAttribute('data-tool-finder-keys-wired', '1');
+            document.addEventListener('keydown', function (ev) {
+                if (!ev || ev.defaultPrevented || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+                if (!ev.shiftKey && !ev.repeat && (ev.key === 'c' || ev.key === 'C') && !isEditableTarget(ev.target)) {
+                    ev.preventDefault();
+                    toggleCvdPalette();
+                    return;
+                }
+                if (ev.key === 'Escape') {
+                    var bridge = document.getElementById('toolStemBridge');
+                    if (bridge && !bridge.hidden && !isEditableTarget(ev.target)) {
+                        ev.preventDefault();
+                        bridge.hidden = true;
+                        announce('Dismissed STEM directory suggestions.');
+                        return;
+                    }
+                    var dirInput = document.getElementById('toolDirSearch');
+                    var dirClear = document.querySelector('.tool-dir-clear');
+                    if (!isEditableTarget(ev.target) && dirClear && !dirClear.hidden) {
+                        ev.preventDefault();
+                        dirClear.click();
+                        announce('STEM directory filters cleared.');
+                        return;
+                    }
+                    var mainSearchEl = document.getElementById('toolSearch');
+                    var mainClearEl = document.getElementById('clearToolFilters');
+                    var gridEl = document.querySelector('.tool-filter-grid');
+                    var anyMain = (mainSearchEl && mainSearchEl.value.trim()) ||
+                        (gridEl && Array.prototype.some.call(gridEl.querySelectorAll('select'), function (s) { return !!s.value; }));
+                    if (!isEditableTarget(ev.target) && anyMain && mainClearEl) {
+                        ev.preventDefault();
+                        mainClearEl.click();
+                        announce('Tool filters cleared.');
+                        return;
+                    }
+                    var filterToggleBtn = document.querySelector('.tool-filter-toggle');
+                    if (gridEl && filterToggleBtn && !gridEl.hasAttribute('data-phone-collapsed') && !isEditableTarget(ev.target)) {
+                        ev.preventDefault();
+                        filterToggleBtn.click();
+                        announce('Collapsed filter panel.');
+                    }
+                }
+            });
+        }
+    }
     // Every card lives in tool-catalog-data.js, where check_ai_requirements.cjs can see it. A
     // "Photosynthesis & Plant Science" card used to be injected here for a tool id that no file
     // registers; the tool it meant is the Tree Life Lab card (id treeLab) in the data file.
@@ -84,9 +279,11 @@
             var heading = group.querySelector('h3');
             var groupTitle = heading ? heading.textContent.trim() : '';
             var groupId = heading ? heading.id : '';
+            group.setAttribute('data-cvd-cue', 'dir-' + slugCue(groupId || groupTitle));
             var items = Array.prototype.slice.call(group.querySelectorAll('li[data-ai]'));
             items.forEach(function (li) {
                 var ai = li.getAttribute('data-ai') || '';
+                li.setAttribute('data-cvd-cue', ai === 'none' ? 'ai-none' : 'ai-optional');
                 if (ai === 'none') noAiCount++;
                 else optAiCount++;
                 var primaryLink = li.querySelector('a:first-child');
@@ -104,6 +301,52 @@
                 });
             });
         });
+
+        // Subjects start closed: each heading becomes a button. Filtering opens every subject with a
+        // match; a #dir- link (jump menu or a tool's own page) opens its subject. Without JS all stay open.
+        var openGroups = Object.create(null);
+        var groupUi = Object.create(null);
+        var untilFound = typeof document.body !== 'undefined' && document.body && 'onbeforematch' in document.body;
+        groups.forEach(function (group) {
+            var heading = group.querySelector('h3');
+            var list = group.querySelector('.tool-directory-list');
+            if (!heading || !heading.id || !list) return;
+            var total = group.querySelectorAll('li[data-ai]').length;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tool-dir-toggle';
+            if (!list.id) list.id = heading.id + '-list';
+            btn.setAttribute('aria-controls', list.id);
+            var name = document.createElement('span');
+            name.className = 'tool-dir-toggle-name';
+            name.textContent = heading.textContent.trim();
+            var count = document.createElement('span');
+            count.className = 'tool-dir-toggle-count';
+            btn.appendChild(name);
+            btn.appendChild(document.createTextNode(' '));
+            btn.appendChild(count);
+            heading.textContent = '';
+            heading.appendChild(btn);
+            groupUi[heading.id] = { btn: btn, list: list, count: count, total: total };
+            btn.addEventListener('click', function () {
+                openGroups[heading.id] = btn.getAttribute('aria-expanded') !== 'true';
+                applyDirectoryFilter(true);
+            });
+            // Find in page (Chrome) can reveal a closed subject; open it properly when it does.
+            list.addEventListener('beforematch', function () {
+                openGroups[heading.id] = true;
+                applyDirectoryFilter(true);
+            });
+        });
+
+        function openGroupFromHash() {
+            var id = (window.location.hash || '').slice(1);
+            if (!groupUi[id]) return;
+            openGroups[id] = true;
+            applyDirectoryFilter(true);
+            var target = document.getElementById(id);
+            if (target) scrollIntoViewRespectingMotion(target, { block: 'start' });
+        }
 
         var controls = document.createElement('div');
         controls.className = 'tool-dir-controls';
@@ -146,17 +389,20 @@
             btn.type = 'button';
             btn.className = 'tool-dir-pill' + (def.id === 'all' ? ' is-active' : '');
             btn.setAttribute('data-ai-filter', def.id);
+            btn.setAttribute('data-cvd-cue', 'filter-' + def.id);
             btn.setAttribute('aria-pressed', def.id === 'all' ? 'true' : 'false');
             btn.textContent = def.label;
             pills.appendChild(btn);
             return btn;
         });
+        wireRovingButtons(pills, '.tool-dir-pill');
 
         var status = document.createElement('p');
         status.id = 'toolDirStatus';
         status.className = 'tool-dir-status';
         status.setAttribute('role', 'status');
         status.setAttribute('aria-live', 'polite');
+        status.setAttribute('aria-atomic', 'true');
 
         var empty = document.createElement('div');
         empty.className = 'tool-dir-empty';
@@ -177,7 +423,7 @@
         var jumpNav = section.querySelector('.tool-directory-jump');
         (jumpNav || controls).insertAdjacentElement('afterend', empty);
 
-        function applyDirectoryFilter() {
+        function applyDirectoryFilter(keepOpenState) {
             var query = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
             var tokens = query ? query.split(' ') : [];
             var shown = 0;
@@ -194,6 +440,7 @@
                 }
             });
 
+            var isFiltered = Boolean(query) || activeAi !== 'all';
             var visibleGroups = 0;
             groups.forEach(function (group) {
                 var heading = group.querySelector('h3');
@@ -201,6 +448,15 @@
                 var hasItems = (groupCounts[gid] || 0) > 0;
                 group.hidden = !hasItems;
                 if (hasItems) visibleGroups++;
+                var ui = groupUi[gid];
+                if (!ui) return;
+                if (keepOpenState !== true) openGroups[gid] = isFiltered && hasItems;
+                var open = Boolean(openGroups[gid]);
+                ui.btn.setAttribute('aria-expanded', String(open));
+                if (open) ui.list.removeAttribute('hidden');
+                else ui.list.setAttribute('hidden', untilFound ? 'until-found' : '');
+                var n = isFiltered ? (groupCounts[gid] || 0) : ui.total;
+                ui.count.textContent = isFiltered ? (n + ' of ' + ui.total + ' match') : (n + (n === 1 ? ' tool' : ' tools'));
             });
 
             if (jumpNav) {
@@ -213,14 +469,14 @@
                 jumpNav.hidden = visibleGroups === 0;
             }
 
-            var isFiltered = Boolean(query) || activeAi !== 'all';
             clearBtn.hidden = !isFiltered;
             empty.hidden = shown > 0;
             if (!isFiltered) {
-                status.textContent = 'Showing all ' + shown + ' shareable STEM links across ' + visibleGroups + ' areas.';
+                status.textContent = shown + ' shareable STEM links across ' + visibleGroups + ' areas. Open a subject to see its tools, or filter above.';
             } else {
                 var scope = activeAi === 'none' ? ' no-AI' : (activeAi === 'optional' ? ' AI-optional' : '');
                 status.textContent = 'Showing ' + shown + ' of ' + allItems.length + scope + ' STEM links across ' + visibleGroups + ' ' + (visibleGroups === 1 ? 'area' : 'areas') + '.';
+                announce(status.textContent);
             }
         }
 
@@ -259,6 +515,18 @@
         clearBtn.addEventListener('click', function () { resetDirectory(); input.focus(); });
         emptyReset.addEventListener('click', function () { resetDirectory(); input.focus(); });
         applyDirectoryFilter();
+        if (jumpNav) {
+            wireRovingButtons(jumpNav, 'a[href^="#"]');
+            jumpNav.addEventListener('click', function (e) {
+                var a = e.target && e.target.closest ? e.target.closest('a[href^="#dir-"]') : null;
+                var id = a ? a.getAttribute('href').slice(1) : '';
+                if (!groupUi[id]) return;
+                openGroups[id] = true;
+                applyDirectoryFilter(true);
+            });
+        }
+        window.addEventListener('hashchange', openGroupFromHash);
+        openGroupFromHash();
 
         // Bridge the main #toolSearch bar to matching tools in the 152-tool STEM directory
         // so searches like "fractions" or "planets" never hit a dead-end "0 tools found" wall.
@@ -338,9 +606,8 @@
                 });
                 applyDirectoryFilter();
                 var heading = document.getElementById('directory-heading');
-                var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                if (heading && typeof heading.scrollIntoView === 'function') {
-                    heading.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+                if (heading) {
+                    scrollIntoViewRespectingMotion(heading, { block: 'start' });
                 }
                 input.focus({ preventScroll: true });
             });
@@ -357,9 +624,62 @@
         }
     }
 
+    // Phones: the four filter menus sit behind one button, open whenever a filter is on.
+    var refreshFilterToggle = null;
+    function enhanceFilterToggle() {
+        if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
+        var grid = document.querySelector('.tool-filter-grid');
+        if (refreshFilterToggle) { refreshFilterToggle(); return; }
+        if (!grid || grid.getAttribute('data-filter-toggle') === 'ready') return;
+        grid.setAttribute('data-filter-toggle', 'ready');
+        if (!grid.id) grid.id = 'toolFilterGrid';
+        var selects = Array.prototype.slice.call(grid.querySelectorAll('select'));
+        var params = new URLSearchParams(window.location.search);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tool-filter-toggle';
+        btn.setAttribute('aria-controls', grid.id);
+        function activeCount() {
+            return selects.filter(function (s) { return !!s.value; }).length;
+        }
+        function setOpen(open) {
+            if (open) grid.removeAttribute('data-phone-collapsed');
+            else grid.setAttribute('data-phone-collapsed', '');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        var clear = document.getElementById('clearToolFilters');
+        var search = document.getElementById('toolSearch');
+        function label() {
+            var n = activeCount();
+            if (clear) {
+                if (n || (search && search.value.trim())) clear.removeAttribute('data-idle');
+                else clear.setAttribute('data-idle', '');
+            }
+            btn.textContent = (grid.hasAttribute('data-phone-collapsed') ? 'Show filters' : 'Hide filters') +
+                ': type, source, AI, access' + (n ? ' (' + n + ' on)' : '');
+        }
+        var startOpen = ['category', 'source', 'ai', 'access'].some(function (k) { return !!params.get(k); }) || activeCount() > 0;
+        setOpen(startOpen);
+        label();
+        btn.addEventListener('click', function () {
+            setOpen(grid.hasAttribute('data-phone-collapsed'));
+            label();
+        });
+        selects.forEach(function (s) { s.addEventListener('change', label); });
+        if (clear) clear.addEventListener('click', function () { setTimeout(label, 0); });
+        if (search) {
+            search.addEventListener('input', label);
+            search.addEventListener('keydown', function () { setTimeout(label, 0); });
+        }
+        grid.parentNode.insertBefore(btn, grid);
+        refreshFilterToggle = label;
+    }
+
     function runEnhancements() {
+        enhanceFilterToggle();
         enhanceHostedAccessCard();
         enhanceToolDirectory();
+        mountToolFinderCvdAndKeys();
         if (typeof resyncStemBridge === 'function') resyncStemBridge();
     }
 
@@ -371,5 +691,8 @@
     }, { once: true });
     document.head.appendChild(script);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runEnhancements, { once: true });
-    else runEnhancements();
+    else {
+        runEnhancements();
+        document.addEventListener('DOMContentLoaded', runEnhancements, { once: true });
+    }
 })();

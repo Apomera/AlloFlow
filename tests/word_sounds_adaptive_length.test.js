@@ -83,14 +83,14 @@ function item(word) {
 const WORDS = Object.keys(SOUNDS).map(item);
 const PLAN = {id: 'adaptive', masteryThreshold: 3, activities: [{id: 'counting', count: 4}, {id: 'isolation', count: 4}], order: ['counting', 'isolation']};
 const SEQUENCE = ['counting', 'isolation'];
-function Host(overrides) {
+function Host({ lessonPlayer = Modal, ...overrides }) {
   const [activity, setActivity] = React.useState('counting');
   const [word, setWord] = React.useState(null), [data, setData] = React.useState(null);
   const [score, setScore] = React.useState({correct: 0, total: 0, streak: 0});
   const [history, setHistory] = React.useState([]), [feedback, setFeedback] = React.useState(null);
   const [confusions, setConfusions] = React.useState({});
   current = {activity, word, history};
-  return React.createElement(Modal, {...baseProps(activity), allowRuntimeAi: false, isTeacherMode: false,
+  return React.createElement(lessonPlayer, {...baseProps(activity), allowRuntimeAi: false, isTeacherMode: false,
     disableAnimations: true, sessionId: 'adaptive-length', wsPreloadedWords: WORDS, wordSoundsLanguage: 'en',
     wordSoundsDifficulty: 'auto', wordSoundsSessionGoal: 10, onClose: () => {}, getWordSoundsString: strings,
     lessonPlanConfig: PLAN, initialActivitySequence: SEQUENCE, ...overrides,
@@ -151,6 +151,74 @@ describe('adaptive length in the mounted player', () => {
     expect(rows().some((row) => row.extended)).toBe(false);
   });
 
+  it('finishes without automatically replaying a word already corrected in the same activity', async () => {
+    const plan = { ...PLAN, activities: [{ id: 'counting', count: 5 }], order: ['counting'] };
+    await mount({ lessonPlanConfig: plan, initialActivitySequence: plan.order });
+    const words = await play(['miss', 'first', 'first', 'first', 'first']);
+    expect(words[4]).toBe(words[0]);
+    expect(recap()).toBeTruthy();
+    const corrected = recap().querySelector('[data-ws-corrected]');
+    expect(corrected.textContent).toContain(words[0]);
+    expect(corrected.textContent).toContain('Sound Counting');
+    expect(recap().querySelector('[data-ws-practice-next="counting"]').textContent).toContain('one counter for each sound');
+    expect(recap().querySelector('[data-ws-teacher-next-word]')).toBeNull();
+    expect(recap().querySelector('[data-ws-practice-missed]')).toBeNull();
+  });
+
+  it.each(['standalone', 'shared'])('%s player revisits the unresolved skill and shows the same correction recap', async delivery => {
+    let lessonPlayer = Modal;
+    if (delivery === 'shared') {
+      // HostHandlers supplies the core to the smaller script the app actually loads.
+      vi.stubGlobal('AlloModules', { ...window.AlloModules, WordSoundsModal: undefined, WordSoundsReadiness: undefined });
+      for (const key of ['__alloWordSoundsRecap', '__alloWordSoundsResultsCsv', '__alloAnchor']) vi.stubGlobal(key, window[key]);
+      for (const file of ['host_handlers_module.js', 'word_sounds_shared_module.js']) {
+        new Function('module', readFileSync(resolve(file), 'utf8'))(undefined);
+      }
+      expect(window.AlloModules.WordSoundsReadiness?.createCore).toBeTypeOf('function');
+      lessonPlayer = window.AlloModules.WordSoundsModal;
+      expect(lessonPlayer).toBeTypeOf('function');
+      expect(lessonPlayer).not.toBe(Modal);
+    }
+    const plan = { ...PLAN, activities: [{ id: 'counting', count: 5 }, { id: 'isolation', count: 4 }] };
+    const pack = WORDS.map(w => ({ ...w, _preparedActivities: SEQUENCE, activityItems: {
+      counting: { options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, '11+'], answer: w.phonemes.length },
+      isolation: { position: 0, correctSound: w.phonemes[0], options: [w.phonemes[0], 'd', 'k', 'z', 'b', 'v'] },
+    } }));
+    const lesson = { lessonPlayer, lessonPlanConfig: plan, wsPreloadedWords: pack, wordSoundsSessionGoal: 20,
+      sessionConfig: { preparedActivities: SEQUENCE, sessionGoal: 20 } };
+    await mount(lesson);
+    const [word] = await play(['miss', 'first', 'first', 'first', 'first']);
+    expect(current.word).toBe(word);
+    expect(current.activity).toBe('isolation');
+    const selectSound = async index => {
+      await act(async () => container.querySelector('button[aria-label="Choose Sound ' + index + '"]').click());
+      await act(async () => container.querySelector('[data-ws-card-check]').click());
+    };
+    await selectSound(2);
+    if (current.history.length === 5) await selectSound(3);
+    await tick(9000);
+    for (let i = 0; i < 3; i++) { await selectSound(1); await tick(9000); }
+    expect(window.__alloWordSoundsRecap(current.history).missed).toEqual([{ activity: 'isolation', word }]);
+    expect(current).toMatchObject({ activity: 'isolation', word });
+    await selectSound(1);
+    await tick(9000);
+    expect(recap()).toBeTruthy();
+    expect(recap().querySelector('[data-ws-practice-missed]')).toBeNull();
+    const corrected = [...recap().querySelectorAll('[data-ws-corrected] li')].map(el => el.textContent);
+    expect(corrected).toEqual(['Sound Counting · ' + word, 'Find Sounds · ' + word]);
+    const teacherOnly = () => recap().querySelector('[data-ws-teacher-next-word]');
+    expect(teacherOnly()).toBeNull();
+    const finished = current.history;
+    const unused = pack.filter(item => !finished.some(row => row.word === item.word) && item.phonemes.length === SOUNDS[word].length);
+    expect(unused.length).toBeGreaterThan(0);
+    const show = async flags => act(async () => root.render(React.createElement(Host, { ...lesson, ...flags })));
+    await show({ isTeacherMode: true });
+    expect(teacherOnly().textContent).toContain(unused[0].word);
+    await show({ isTeacherMode: true, isParentMode: true });
+    expect(teacherOnly()).toBeNull();
+    expect(current.history).toBe(finished);
+  });
+
   it('a struggling child gets extra items up to the ceiling, missed words first, then moves on in plan order', async () => {
     await mount();
     const first = await play(['miss', 'miss', 'miss', 'first']);
@@ -198,6 +266,8 @@ describe('adaptive length in the mounted player', () => {
       expect(recap(), 'session recap').toBeTruthy();
     };
     await run(true);
+    expect(recap().querySelector('[data-ws-practice-next="counting"]').textContent).toContain('Practice this one again');
+    expect(recap().querySelector('[data-ws-teacher-next-word]')).toBeNull();
     const note = recap().querySelector('[data-ws-recap-more-practice]');
     expect(note, 'teacher note').toBeTruthy();
     expect(note.textContent).toContain('Needed more practice');
@@ -211,6 +281,27 @@ describe('adaptive length in the mounted player', () => {
 
 describe('where the rule cannot apply', () => {
   const source = readFileSync(resolve('word_sounds_module.js'), 'utf8');
+  it('shows corrected pairs only while the latest scored response in that skill is right', () => {
+    const results = [
+      { activity: 'segmentation', word: 'Ship', correct: false },
+      { activity: 'segmentation', word: 'ship', correct: true },
+      { activity: 'counting', word: 'ship', correct: false },
+      { activity: 'isolation', word: 'map', attempts: 2, correct: true },
+      { activity: 'blending', word: 'lamp', correct: true, record: { wrong: ['previous choice'] } },
+      { activity: 'letter_tracing', word: 'map', attempts: 2, correct: true },
+      { activity: 'blending', word: 'go', attempts: 2, correct: true, record: { practiceOnly: true } },
+    ];
+    const recap = window.__alloWordSoundsRecap(results);
+    expect(recap.corrected).toEqual([
+      { activity: 'segmentation', word: 'ship' },
+      { activity: 'isolation', word: 'map' },
+      { activity: 'blending', word: 'lamp' }
+    ]);
+    expect(recap.missed).toEqual([{ activity: 'counting', word: 'ship' }]);
+    results.push({ activity: 'segmentation', word: 'ship', correct: false });
+    expect(window.__alloWordSoundsRecap(results).corrected).toEqual(recap.corrected.slice(1));
+  });
+
   it('probes, assessments and fixed forms never reach the decision', () => {
     // The plan activity is only looked up outside a fixed form (isFixedForm covers probes).
     expect(source).toMatch(/const _planActivity = lessonPlanConfig && activitySequence && activitySequence\.length > 0 && !isFixedForm\s/);

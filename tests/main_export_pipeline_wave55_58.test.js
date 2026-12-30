@@ -10,6 +10,7 @@
 // - Wave 58: 4-mirror SHA-256 parity for all updated bundles
 
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -110,25 +111,19 @@ beforeAll(() => {
 
   const epSrc = readFileSync(resolve(ROOT, 'view_export_preview_source.jsx'), 'utf8');
   builderHelpers = new Function(
-    epSrc.slice(epSrc.indexOf('const _BUILDER_STYLE_GALLERY'), epSrc.indexOf('function ExportPreviewView')) +
+    sliceBetween(epSrc, 'const _BUILDER_STYLE_GALLERY', 'function ExportPreviewView', { file: 'view_export_preview_source.jsx' }) +
     '\nreturn { markdown: _builderMarkdownFromRoot, polish: _builderPolishPlainTextClone };'
   )();
 
-  const cropStart = epSrc.indexOf('const _cropOrigStore = () => {');
-  const cropEnd = epSrc.indexOf("doc.addEventListener('alloflow-builder-crop-image'", cropStart);
-  if (cropStart < 0 || cropEnd < 0) throw new Error('Could not locate _openBuilderCropModal slice');
   openBuilderCropModalFactory = new Function(
     'doc',
     't',
     'addToast',
-    epSrc.slice(cropStart, cropEnd) + '\nreturn _openBuilderCropModal;'
+    sliceBetween(epSrc, 'const _cropOrigStore = () => {', "doc.addEventListener('alloflow-builder-crop-image'", { file: 'view_export_preview_source.jsx', label: '_openBuilderCropModal' }) + '\nreturn _openBuilderCropModal;'
   );
 
   const pdfSrc = readFileSync(resolve(ROOT, 'view_pdf_audit_source.jsx'), 'utf8');
-  const docxStart = pdfSrc.indexOf('function _htmlToDocxSpec(html) {');
-  const docxEnd = pdfSrc.indexOf('// end _htmlToDocxSpec', docxStart);
-  if (docxStart < 0 || docxEnd < 0) throw new Error('Could not locate _htmlToDocxSpec markers');
-  docxSpecFn = new Function(pdfSrc.slice(docxStart, docxEnd) + '\nreturn _htmlToDocxSpec;')();
+  docxSpecFn = new Function(sliceBetween(pdfSrc, 'function _htmlToDocxSpec(html) {', '// end _htmlToDocxSpec', { file: 'view_pdf_audit_source.jsx', label: '_htmlToDocxSpec' }) + '\nreturn _htmlToDocxSpec;')();
 });
 
 afterEach(() => {

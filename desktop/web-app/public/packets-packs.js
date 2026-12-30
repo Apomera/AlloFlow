@@ -5,12 +5,14 @@
 
   var TRY_PAGE = 'packets-try.html';
   var UDL_STORE_KEY = 'alloflow-packets-packs-udl/1';
-  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
   var $ = function (id) { return document.getElementById(id); };
   var catalog = null;
   var activePreviewSession = null;
   var activePreviewUrl = '';
   var highlightedPackId = '';
+  var activeReadingBand = '9-12';
+  var activeMathBand = '6-8';
   // 2026-12-10: which packs have More options open. It survives a change of filter, "Show all details" fills it,
   // and a pack reached by its own link starts in it.
   var openPackIds = Object.create(null);
@@ -207,6 +209,7 @@
     form: 'A',
     bilingualLang: '',
     selfReflection: false,
+    deviceVoice: false,
   };
 
   function el(tag, cls, text) {
@@ -216,7 +219,84 @@
     return n;
   }
 
+  function prefersReducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; }
+  }
+
+  function safeScrollIntoView(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var merged = Object.assign({ block: 'start' }, opts || {});
+    if (prefersReducedMotion()) merged.behavior = 'auto';
+    try { node.scrollIntoView(merged); } catch (_) { try { node.scrollIntoView(true); } catch (__) {} }
+  }
+
+  function ensureSrStatus() {
+    var node = $('packs-sr-status');
+    if (!node && document && document.body) {
+      node = document.createElement('div');
+      node.id = 'packs-sr-status';
+      node.className = 'sr-only';
+      ($('main') || document.body).appendChild(node);
+    }
+    if (node) {
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+
+  function announce(msg) {
+    var sr = ensureSrStatus();
+    if (sr) sr.textContent = String(msg == null ? '' : msg);
+  }
+
+  var cvdOn = !!(document && document.documentElement && document.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  function applyCvdPalette(on) {
+    cvdOn = !!on;
+    if (document && document.documentElement) {
+      if (cvdOn) document.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else document.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('packs-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+      btn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+
+  function toggleCvdPalette() {
+    applyCvdPalette(!cvdOn);
+    announce(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+
+  function wireRovingBar(container, selector) {
+    if (!container || container.getAttribute('data-packs-roving') === '1') return;
+    container.setAttribute('data-packs-roving', '1');
+    container.addEventListener('keydown', function (ev) {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      var k = ev.key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+      var list = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) {
+        return !n.hidden && !n.disabled && !(n.closest && n.closest('[hidden]'));
+      });
+      if (list.length < 2) return;
+      var idx = list.indexOf(document.activeElement);
+      if (idx < 0 && ev.target) idx = list.indexOf(ev.target);
+      if (idx < 0) return;
+      ev.preventDefault();
+      var next = k === 'Home' ? 0 : k === 'End' ? list.length - 1 : (idx + (k === 'ArrowRight' ? 1 : -1) + list.length) % list.length;
+      if (list[next] && typeof list[next].focus === 'function') list[next].focus();
+    });
+  }
+
+  function cueSlug(val) {
+    return String(val || 'item').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'item';
+  }
+
   function escHtml(value) {
+    var _h = typeof window !== 'undefined' && window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.escHtml === 'function') return _h.escHtml(value);
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -302,23 +382,25 @@
       homeLanguages: bi ? [bi] : [],
     };
     if (src.selfReflection === true) out.selfReflection = true;
+    if (src.deviceVoice === true) out.deviceVoice = true;
     return out;
   }
 
   function isDefaultUdl(d) {
     var cur = d || udlDefaults;
-    return cur.fontFamily === 'arial' && cur.pageSize === 'letter' && cur.form === 'A' && !cur.bilingualLang && !cur.selfReflection;
+    return cur.fontFamily === 'arial' && cur.pageSize === 'letter' && cur.form === 'A' && !cur.bilingualLang && !cur.selfReflection && !cur.deviceVoice;
   }
 
   function loadUdlDefaults() {
     var fallback = normalizeUdlDefaults({});
     try {
       if (!window.localStorage) return fallback;
-      var raw = window.localStorage.getItem(UDL_STORE_KEY);
+      var _h = window.AlloPacketStudioHelpers;
+      var raw = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, UDL_STORE_KEY, null) : window.localStorage.getItem(UDL_STORE_KEY);
       if (!raw) return fallback;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
-      });
+      var parsed = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(raw, { fallback: null })
+        : JSON.parse(raw, function (k, v) { return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v; });
       return normalizeUdlDefaults(parsed);
     } catch (_) {
       return fallback;
@@ -338,6 +420,7 @@
           bilingualLang: udlDefaults.bilingualLang,
         };
         if (udlDefaults.selfReflection) payload.selfReflection = true;
+        if (udlDefaults.deviceVoice) payload.deviceVoice = true;
         window.localStorage.setItem(UDL_STORE_KEY, JSON.stringify(payload));
       }
     } catch (_) {}
@@ -350,7 +433,9 @@
     var formLabel = formDisplayLabel(cur.form);
     var langPack = cur.bilingualLang ? resolveBilingualPack(cur.bilingualLang) : null;
     var langLabel = langPack ? (langPack.name + ' (' + langPack.nativeName + ')') : 'English only';
-    return fontEntry.label + ', ' + pageLabel + ', ' + formLabel + ', ' + langLabel + (cur.selfReflection ? ', Self-reflection' : '');
+    return fontEntry.label + ', ' + pageLabel + ', ' + formLabel + ', ' + langLabel
+      + (cur.selfReflection ? ', Self-reflection' : '')
+      + (cur.deviceVoice ? ', Device voice' : '');
   }
 
   function syncUdlControls() {
@@ -363,6 +448,13 @@
       refEl.checked = !!udlDefaults.selfReflection;
       if (refEl.parentElement && refEl.parentElement.classList) {
         refEl.parentElement.classList.toggle('is-on', !!udlDefaults.selfReflection);
+      }
+    }
+    var dvEl = $('packs-device-voice');
+    if (dvEl) {
+      dvEl.checked = !!udlDefaults.deviceVoice;
+      if (dvEl.parentElement && dvEl.parentElement.classList) {
+        dvEl.parentElement.classList.toggle('is-on', !!udlDefaults.deviceVoice);
       }
     }
     var sum = $('packs-udl-summary');
@@ -392,6 +484,7 @@
     udlDefaults.form = next.form;
     udlDefaults.bilingualLang = next.bilingualLang;
     udlDefaults.selfReflection = !!next.selfReflection;
+    udlDefaults.deviceVoice = !!next.deviceVoice;
     saveUdlDefaults();
     syncUdlControls();
     return getUdlDefaults();
@@ -403,6 +496,7 @@
     udlDefaults.form = 'A';
     udlDefaults.bilingualLang = '';
     udlDefaults.selfReflection = false;
+    udlDefaults.deviceVoice = false;
     saveUdlDefaults();
     syncUdlControls();
     return getUdlDefaults();
@@ -464,9 +558,11 @@
 
   function showStatus(msg) {
     var box = $('pack-action-status');
-    if (!box) return;
-    box.textContent = msg || '';
-    box.hidden = !msg;
+    if (box) {
+      box.textContent = msg || '';
+      box.hidden = !msg;
+    }
+    if (msg) announce(msg);
   }
 
   function clearPreview() {
@@ -481,14 +577,24 @@
   }
 
   function downloadBlob(blob, filename) {
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.downloadBlob === 'function') {
+      _h.downloadBlob(document, window, filename, blob, '', { revokeMs: 60000 });
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
     a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    if (a.parentNode) a.parentNode.removeChild(a);
-    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
+    var ok = false;
+    try {
+      document.body.appendChild(a);
+      a.click();
+      ok = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, ok ? 60000 : 0);
+    }
   }
 
   function loadLocalScript(src, markerAttr, readyCheck) {
@@ -528,7 +634,79 @@
     manipulatives: { src: 'packets_read_aloud_manipulatives.js', attr: 'data-allo-ra-manip', key: 'manipulatives' },
     stem_lab: { src: 'packets_read_aloud_stem_lab.js', attr: 'data-allo-ra-stem', key: 'stem_lab' },
     life_skills: { src: 'packets_read_aloud_life_skills.js', attr: 'data-allo-ra-life', key: 'life_skills' },
+    sel: { src: 'packets_read_aloud_sel.js', attr: 'data-allo-ra-sel', key: 'sel' },
+    choice: { src: 'packets_read_aloud_choice.js', attr: 'data-allo-ra-choice', key: 'choice' },
   };
+
+  var CORE_PACK_BUILDER_SCRIPTS = {
+    math_practice: [{ src: 'packet_math_practice_builder.js', attr: 'data-allo-math-practice', check: function () { return !!window.AlloPacketMathPractice; } }],
+    choice: [
+      { src: 'packet_sort_write_adapters.js', attr: 'data-allo-sort-write', check: function () { return !!window.AlloSortWriteAdapters; } },
+      { src: 'packet_choice_builder.js', attr: 'data-allo-choice-builder', check: function () { return !!window.AlloPacketChoice; } },
+    ],
+    maze: [{ src: 'packet_maze_builder.js', attr: 'data-allo-maze-builder', check: function () { return !!window.AlloPacketMaze; } }],
+    manipulatives: [{ src: 'packet_manipulative_builder.js', attr: 'data-allo-manip-builder', check: function () { return !!window.AlloPacketManipulatives; } }],
+    stem_lab: [{ src: 'packet_stem_lab_builder.js', attr: 'data-allo-stem-builder', check: function () { return !!window.AlloPacketStemLab; } }],
+    life_skills: [{ src: 'packet_life_skills_builder.js', attr: 'data-allo-life-builder', check: function () { return !!window.AlloPacketLifeSkills; } }],
+    aac: [{ src: 'packet_aac_builder.js', attr: 'data-allo-aac-builder', check: function () { return !!window.AlloPacketAac; } }],
+    sel: [{ src: 'packet_sel_builder.js', attr: 'data-allo-sel-builder', check: function () { return !!window.AlloPacketSel; } }],
+    playlist: [
+      { src: 'packet_math_practice_builder.js', attr: 'data-allo-math-practice', check: function () { return !!window.AlloPacketMathPractice; } },
+      { src: 'packet_sort_write_adapters.js', attr: 'data-allo-sort-write', check: function () { return !!window.AlloSortWriteAdapters; } },
+      { src: 'packet_choice_builder.js', attr: 'data-allo-choice-builder', check: function () { return !!window.AlloPacketChoice; } },
+      { src: 'packet_maze_builder.js', attr: 'data-allo-maze-builder', check: function () { return !!window.AlloPacketMaze; } },
+      { src: 'packet_manipulative_builder.js', attr: 'data-allo-manip-builder', check: function () { return !!window.AlloPacketManipulatives; } },
+      { src: 'packet_stem_lab_builder.js', attr: 'data-allo-stem-builder', check: function () { return !!window.AlloPacketStemLab; } },
+      { src: 'packet_life_skills_builder.js', attr: 'data-allo-life-builder', check: function () { return !!window.AlloPacketLifeSkills; } },
+      { src: 'packet_aac_builder.js', attr: 'data-allo-aac-builder', check: function () { return !!window.AlloPacketAac; } },
+      { src: 'packet_sel_builder.js', attr: 'data-allo-sel-builder', check: function () { return !!window.AlloPacketSel; } },
+      { src: 'packet_playlist_builder.js', attr: 'data-allo-playlist-builder', check: function () { return !!window.AlloPacketPlaylist; } },
+    ],
+  };
+
+  function ensureCorePackBuilders(kinds) {
+    var queue = [];
+    var seen = Object.create(null);
+    var pushSpec = function (spec) {
+      if (!spec || seen[spec.src]) return;
+      seen[spec.src] = true;
+      if (typeof spec.check === 'function' && spec.check()) return;
+      queue.push(spec);
+    };
+    pushSpec({ src: 'word_sounds_take_home_loader.js', attr: 'data-allo-take-home', check: function () { return !!window.AlloWordSoundsTakeHome; } });
+    (Array.isArray(kinds) ? kinds : [kinds]).forEach(function (raw) {
+      var k = String(raw || '').toLowerCase();
+      var specs = CORE_PACK_BUILDER_SCRIPTS[k];
+      if (Array.isArray(specs)) specs.forEach(pushSpec);
+    });
+    if (!queue.length) return null;
+    return queue.reduce(function (chain, spec) {
+      return chain.then(function () {
+        return loadLocalScript(spec.src, spec.attr, spec.check);
+      });
+    }, Promise.resolve(true));
+  }
+
+  function ensureAllDepsForPacks(packList, opts) {
+    var list = Array.isArray(packList) ? packList : (packList ? [packList] : []);
+    var kinds = list.map(function (p) { return p && p.buildKind; }).filter(Boolean);
+    var tasks = [];
+    var coreWait = ensureCorePackBuilders(kinds);
+    if (coreWait) tasks.push(coreWait);
+    var needHs = (opts && opts.forceHs) || list.some(packNeedsHsBuilders);
+    if (needHs) {
+      var hsWait = ensureHsReadingBuilders(list.length === 1 ? list[0] : null);
+      if (hsWait) tasks.push(hsWait);
+    }
+    var needMathPlace = typeof packNeedsMathPlacementBuilder === 'function' && list.some(packNeedsMathPlacementBuilder);
+    if (needMathPlace && typeof ensureMathPlacementBuilder === 'function') {
+      var mpWait = ensureMathPlacementBuilder();
+      if (mpWait) tasks.push(mpWait);
+    }
+    var raWait = ensureReadAloudClipsForKinds(kinds);
+    if (raWait) tasks.push(raWait);
+    return tasks.length ? Promise.all(tasks) : null;
+  }
 
   function ensureReadAloudClipsForKinds(kinds) {
     var ua = (typeof navigator !== 'undefined' && navigator && navigator.userAgent) ? String(navigator.userAgent) : '';
@@ -536,7 +714,7 @@
     var needed = [];
     var seen = Object.create(null);
     (Array.isArray(kinds) ? kinds : [kinds]).forEach(function (k) {
-      var list = k === 'playlist' ? ['manipulatives', 'stem_lab', 'life_skills'] : [k];
+      var list = k === 'playlist' ? ['manipulatives', 'stem_lab', 'life_skills', 'sel', 'choice'] : [k];
       list.forEach(function (item) {
         if (!READ_ALOUD_CLIP_SCRIPTS[item] || seen[item]) return;
         seen[item] = true;
@@ -556,6 +734,106 @@
         }).then(function () { clearTimeout(timer); finish(); }, function () { clearTimeout(timer); finish(); });
       });
     }));
+  }
+
+  function gramZonesForPack(pack) {
+    if (!pack) return ['bridge', 'builder', 'advanced'];
+    var stages = pack.buildConfig && Array.isArray(pack.buildConfig.stages) ? pack.buildConfig.stages : [];
+    var gramStages = stages.filter(function (st) {
+      return st && /^gram_/.test(String(st.activity || ''));
+    });
+    if (!gramStages.length) return [];
+    var bank = window.AlloGrammarBank;
+    var byId = Object.create(null);
+    if (bank && Array.isArray(bank.UNITS)) {
+      bank.UNITS.forEach(function (u) {
+        if (u && u.id && u.zone) byId[u.id] = String(u.zone).toLowerCase();
+      });
+    }
+    var seen = Object.create(null);
+    var out = [];
+    var unknown = false;
+    gramStages.forEach(function (st) {
+      var uid = st.unitId || st.gramUnitId || st.starterId || (st.params && st.params.unitId) || '';
+      var z = uid && byId[uid] ? byId[uid] : '';
+      if (!/^(bridge|builder|advanced)$/.test(z)) { unknown = true; return; }
+      if (!seen[z]) { seen[z] = true; out.push(z); }
+    });
+    return unknown || !out.length ? ['bridge', 'builder', 'advanced'] : out;
+  }
+
+  function ensureHsReadingBuilders(pack) {
+    var ua = (typeof navigator !== 'undefined' && navigator && navigator.userAgent) ? String(navigator.userAgent) : '';
+    var coreLoaderWait = window.AlloWordSoundsTakeHome ? null : loadLocalScript('word_sounds_take_home_loader.js', 'data-allo-take-home', function () { return !!window.AlloWordSoundsTakeHome; });
+    if (/jsdom/i.test(ua)) return coreLoaderWait;
+    var readyAll = !!(window.AlloWordSoundsTakeHome && window.AlloPacketMorphology && window.AlloPacketComprehension && window.AlloPacketGrammar && window.AlloPacketHsPlacement);
+    var recordings = {
+      bridge: 'packets_gram_audio_shards/bridge.js',
+      builder: 'packets_gram_audio_shards/builder.js',
+      advanced: 'packets_gram_audio_shards/advanced.js',
+    };
+    var zoneReady = function (zone) {
+      var audio = window.AlloGramModelAudio;
+      return !!(audio && audio.loadedZones && audio.loadedZones[zone]);
+    };
+    if (readyAll && gramZonesForPack(pack).every(zoneReady) && window.AlloMorphContextAudio) return null;
+    var loadSeq = function (bankSrc, bankAttr, bankCheck, builderSrc, builderAttr, builderCheck) {
+      return loadLocalScript(bankSrc, bankAttr, bankCheck).then(function () {
+        return loadLocalScript(builderSrc, builderAttr, builderCheck);
+      });
+    };
+    return Promise.all([
+      coreLoaderWait || Promise.resolve(true),
+      loadSeq('packets_morphology_bank.js', 'data-allo-morph-bank', function () { return !!window.AlloMorphologyBank; },
+        'packet_morphology_builder.js', 'data-allo-morph-builder', function () { return !!window.AlloPacketMorphology; }),
+      loadSeq('packets_comp_passages.js', 'data-allo-comp-bank', function () { return !!window.AlloCompPassages; },
+        'packet_comprehension_builder.js', 'data-allo-comp-builder', function () { return !!window.AlloPacketComprehension; }),
+      loadSeq('packets_grammar_bank.js', 'data-allo-gram-bank', function () { return !!window.AlloGrammarBank; },
+        'packet_grammar_builder.js', 'data-allo-gram-builder', function () { return !!window.AlloPacketGrammar; }).then(function () {
+          var zones = gramZonesForPack(pack);
+          return Promise.all(zones.map(function (z) {
+            return loadLocalScript(recordings[z], 'data-allo-gram-shard-' + z, function () {
+              return zoneReady(z);
+            }).catch(function () {});
+          }));
+        }),
+      loadLocalScript('packets_morph_context_audio.js', 'data-allo-morph-ctx-audio', function () { return !!window.AlloMorphContextAudio; }).catch(function () {}),
+      loadLocalScript('packet_hs_placement_builder.js', 'data-allo-hs-place', function () { return !!window.AlloPacketHsPlacement; }),
+    ]);
+  }
+
+  function packNeedsHsBuilders(pack) {
+    if (!pack) return false;
+    if (pack.buildKind === 'hs_placement' || pack.hsTrack || pack.msTrack) return true;
+    var stages = pack.buildConfig && Array.isArray(pack.buildConfig.stages) ? pack.buildConfig.stages : [];
+    return stages.some(function (st) {
+      var a = String((st && st.activity) || '');
+      return /^(morph_|comp_|gram_)/.test(a);
+    });
+  }
+
+  function ensureMathPlacementBuilder() {
+    var ua = (typeof navigator !== 'undefined' && navigator && navigator.userAgent) ? String(navigator.userAgent) : '';
+    if (/jsdom/i.test(ua)) return null;
+    var hasSecClips = !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.math_secondary);
+    if (window.AlloPacketMathPlacement && window.AlloPacketMathSecondary && window.AlloPacketMathRender && hasSecClips) return null;
+    return Promise.all([
+      loadLocalScript('packets_math_render.js', 'data-allo-math-render', function () { return !!window.AlloPacketMathRender; }).catch(function () {}),
+      loadLocalScript('packets_read_aloud_math_secondary.js', 'data-allo-math-sec-audio', function () {
+        return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.math_secondary);
+      }).catch(function () {}),
+      loadLocalScript('packet_math_placement_builder.js', 'data-allo-math-place', function () { return !!window.AlloPacketMathPlacement; }),
+      loadLocalScript('packet_math_secondary_builder.js', 'data-allo-math-sec', function () { return !!window.AlloPacketMathSecondary; }),
+    ]);
+  }
+
+  function packNeedsMathPlacementBuilder(pack) {
+    if (!pack) return false;
+    if (pack.buildKind === 'math_placement' || pack.buildKind === 'math_secondary_practice' || pack.buildKind === 'math_secondary' || pack.mathTrack || pack.mathWeeklyTrack || pack.mathBand) return true;
+    var cfg = pack.buildConfig || {};
+    if (cfg.arcId && /^arc_math_/.test(String(cfg.arcId))) return true;
+    if (Array.isArray(cfg.stages) && cfg.stages.some(function (st) { return st && (st.source === 'mathSecondary' || /^math_sec_/.test(String(st.activity || ''))); })) return true;
+    return false;
   }
 
   function ensureDocxTools() {
@@ -599,7 +877,10 @@
     if (!packCopy.buildConfig) packCopy.buildConfig = {};
     if (udl.bilingualLang) {
       var prevLangs = Array.isArray(packCopy.buildConfig.homeLanguages) ? packCopy.buildConfig.homeLanguages : [];
-      packCopy.buildConfig.homeLanguages = [udl.bilingualLang].concat(prevLangs.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 14);
+      packCopy.buildConfig.homeLanguages = [udl.bilingualLang].concat(prevLangs.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 22);
+    }
+    if (udl.deviceVoice === true) {
+      packCopy.buildConfig.deviceVoice = true;
     }
     if (udl.form !== 'A' && !packCopy.canonicalBenchmark) {
       packCopy.buildConfig.form = udl.form === 'mix' ? 'Form Mix' : ('Form ' + udl.form);
@@ -612,7 +893,7 @@
         if (udl.bilingualLang && nextLesson && typeof nextLesson === 'object') {
           var existing = Array.isArray(nextOpts.homeLanguages) ? nextOpts.homeLanguages
             : (Array.isArray(nextLesson.homeLanguages) ? nextLesson.homeLanguages : []);
-          var merged = [udl.bilingualLang].concat(existing.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 14);
+          var merged = [udl.bilingualLang].concat(existing.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 22);
           nextLesson.homeLanguages = merged;
           nextOpts.homeLanguages = merged;
           if (!nextOpts.stationBilingual && window.AlloPacketStationBilingual) {
@@ -626,9 +907,21 @@
       },
     });
 
+    var mathSecClips = packNeedsMathPlacementBuilder(packCopy)
+      ? ((window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.math_secondary) || null)
+      : null;
+
     return catalog.buildPackFile(packCopy, {
       loader: wrappedLoader,
       stationBilingual: window.AlloPacketStationBilingual || null,
+      morphology: window.AlloPacketMorphology || null,
+      comprehension: window.AlloPacketComprehension || null,
+      grammar: window.AlloPacketGrammar || null,
+      hsPlacement: window.AlloPacketHsPlacement || null,
+      mathPlacement: window.AlloPacketMathPlacement || null,
+      mathSecondary: window.AlloPacketMathSecondary || null,
+      mathRender: window.AlloPacketMathRender || null,
+      readAloudClips: mathSecClips || undefined,
     });
   }
 
@@ -1141,12 +1434,17 @@
       return vocHtml;
     }
 
+    var useCvd = !!(overrides && overrides.cvdPalette === true) || (!(overrides && overrides.cvdPalette === false) && cvdOn);
+    var cvdCss = useCvd
+      ? ':root[data-cvd-palette="okabe-ito"] { --cvd-blue: #0072B2; --cvd-vermillion: #D55E00; --cvd-green: #009E73; --cvd-amber: #E69F00; --cvd-purple: #CC79A7; }\n.ws-head { border-bottom-color: var(--cvd-blue); }\n.ws-form-badge { border-color: var(--cvd-blue); color: var(--cvd-blue); }\n.ws-bilingual-box, .ws-family-note { border-left-color: var(--cvd-green); }'
+      : '';
     var data = extractPackWorksheetData(pack, Object.assign({}, udl, { form: effectiveForm, formSeed: formSeed }));
     var pageRule = '@page { size: ' + (udl.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }';
     var extraSpacing = udl.fontFamily === 'opendyslexic'
       ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;'
       : 'line-height: 1.45;';
     var css = [
+      ':root { color-scheme: light; }',
       pageRule,
       '* { box-sizing: border-box; }',
       'body { margin: 0; padding: 12mm; font-family: ' + fontEntry.css + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
@@ -1185,8 +1483,12 @@
       '.ws-key-note { margin: 0 0 8px; font-size: 0.88em; color: #000000; }',
       '.ws-key ol { margin: 0; padding-left: 1.4em; }',
       '.ws-key li { margin: 0 0 4px; }',
-      '@media print { body { padding: 0; } }',
-    ].join('\n');
+      cvdCss,
+      ':focus-visible { outline: 3px solid ' + (useCvd ? '#0072B2' : '#000000') + '; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none; transition: none; scroll-behavior: auto; } }',
+      '@media (forced-colors: active) { body, .ws-form-badge, .ws-bilingual-box, .ws-family-note, .ws-glossary, .ws-examples, .ws-box, .ws-checkbox, .ws-self-reflect { background: Canvas; color: CanvasText; border-color: CanvasText; } }',
+      '@media print { body { padding: 0; color: #000000; background: #ffffff; } .ws-head, .ws-form-badge, .ws-bilingual-box, .ws-family-note { border-color: #000000; color: #000000; } }',
+    ].filter(Boolean).join('\n');
 
     var biHeaderHtml = biPack
       ? ('<div class="ws-bilingual-box" lang="' + escHtml(biPack.code) + '" dir="' + escHtml(biPack.dir) + '" data-bilingual-lang="' + escHtml(biPack.code) + '">'
@@ -1241,11 +1543,12 @@
 
     return [
       '<!doctype html>',
-      '<html lang="en">',
+      '<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
       '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">',
+      '<meta name="referrer" content="no-referrer">',
       '<title>' + escHtml(data.title) + (badge ? (' (' + escHtml(badge) + ')') : '') + ' \u2014 Printable Worksheet</title>',
       '<style>' + css + '</style>',
       '</head>',
@@ -1861,28 +2164,36 @@
   }
 
   function downloadPackWorksheet(pack) {
-    try {
-      var udl = getUdlDefaults();
-      var resolvedPack = resolvePack(pack) || pack;
-      var packCfg = (resolvedPack && resolvedPack.buildConfig) || {};
-      var effectiveForm = resolvedPack && resolvedPack.canonicalBenchmark
-        ? normalizeForm((resolvedPack.canonicalBenchmark && resolvedPack.canonicalBenchmark.form) || (packCfg && packCfg.form) || 'A')
-        : udl.form;
-      var html = buildPackWorksheetHtml(pack);
-      var baseSlug = slugPart(pack.title) || slugPart(pack.id) || 'starter-pack';
-      var formSlug = effectiveForm !== 'A' ? ('-form-' + effectiveForm.toLowerCase()) : '';
-      var fname = baseSlug + formSlug + '-worksheet.html';
-      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-      downloadBlob(blob, fname);
-      showStatus('Saved printable worksheet ' + fname + ' (' + udlSummaryText(udl) + ').');
-    } catch (err) {
-      showStatus((err && err.message) || 'Could not build that printable worksheet.');
-    }
+    var run = function () {
+      try {
+        var udl = getUdlDefaults();
+        var resolvedPack = resolvePack(pack) || pack;
+        var packCfg = (resolvedPack && resolvedPack.buildConfig) || {};
+        var effectiveForm = resolvedPack && resolvedPack.canonicalBenchmark
+          ? normalizeForm((resolvedPack.canonicalBenchmark && resolvedPack.canonicalBenchmark.form) || (packCfg && packCfg.form) || 'A')
+          : udl.form;
+        var html = buildPackWorksheetHtml(pack);
+        var baseSlug = slugPart(pack.title) || slugPart(pack.id) || 'starter-pack';
+        var formSlug = effectiveForm !== 'A' ? ('-form-' + effectiveForm.toLowerCase()) : '';
+        var fname = baseSlug + formSlug + '-worksheet.html';
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        downloadBlob(blob, fname);
+        showStatus('Saved printable worksheet ' + fname + ' (' + udlSummaryText(udl) + ').');
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not build that printable worksheet.');
+      }
+    };
+    var wait = ensureCorePackBuilders(pack && pack.buildKind);
+    if (wait) { showStatus('Loading worksheet builder for "' + pack.title + '"...'); wait.then(run); }
+    else run();
   }
 
   function downloadPackDocx(pack) {
     showStatus('Preparing Word worksheet (.docx) for "' + pack.title + '"...');
-    return buildPackDocx(pack).then(function (res) {
+    var coreWait = ensureCorePackBuilders(pack && pack.buildKind);
+    return Promise.resolve(coreWait).then(function () {
+      return buildPackDocx(pack);
+    }).then(function (res) {
       var udl = getUdlDefaults();
       var savedOk = false;
       if (window.AlloPacketDocx && typeof window.AlloPacketDocx.downloadDocx === 'function') {
@@ -1965,18 +2276,29 @@
 
   function copyPlainText(text, onCopied, onFallback) {
     var execFallback = function () {
+      var prevFocus = typeof document !== 'undefined' && document.activeElement;
+      var ta = null;
+      var ok = false;
       try {
         if (typeof document !== 'undefined' && document.body && typeof document.execCommand === 'function') {
-          var ta = document.createElement('textarea');
-          ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+          ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
           document.body.appendChild(ta); ta.focus(); ta.select();
-          var ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-          if (ok) { onCopied(); return; }
+          ok = document.execCommand('copy');
         }
-      } catch (_) {}
+      } catch (_) {
+      } finally {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+      }
+      if (ok) { onCopied(); return; }
       if (typeof onFallback === 'function') onFallback();
     };
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.copyTextSafe === 'function') {
+      _h.copyTextSafe(text, document, window, { onOk: onCopied, onFail: function () { if (typeof onFallback === 'function') onFallback(); } });
+      return;
+    }
     try {
       if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
         window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
@@ -2015,6 +2337,28 @@
     });
   }
 
+  // The reading weeks live outside the general starter grid. Resolve the
+  // exact list on the card for both Copy and ZIP, including the shared check.
+  function readingCardPacks(pw) {
+    if (!pw.isMsReadingPathway && !pw.isHsReadingPathway) return null;
+    var list = (pw.packIds || []).map(function (id) {
+      var pack = catalog.packById(id);
+      if (!pack) return null;
+      return pack.buildKind === 'hs_placement' ? Object.assign({}, pack, { gradeBand: pw.gradeBand }) : pack;
+    });
+    if (!list.length || list.some(function (p) { return !p || !p.directDownload; })) return [];
+    return list;
+  }
+
+  // The pathway cards sit well above the filtered results on narrow screens.
+  // Move both the viewport and keyboard focus, including on a repeated selection.
+  var lastPackPathway = null;
+  function revealPathwayTarget(node) {
+    if (!node) return;
+    try { node.focus({ preventScroll: true }); } catch (_) { node.focus(); }
+    safeScrollIntoView(node, { block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'instant' });
+  }
+
   function drawPathways() {
     var grid = $('pathway-grid');
     if (!grid || !catalog || !Array.isArray(catalog.SCOPE_PATHWAYS)) return;
@@ -2022,14 +2366,26 @@
     catalog.SCOPE_PATHWAYS.forEach(function (pw) {
       var card = el('article', 'pathway-card');
       card.setAttribute('data-pathway-id', pw.id);
+      card.setAttribute('data-cvd-cue', 'pathway-' + cueSlug(pw.id));
       card.appendChild(el('p', 'pathway-title', pw.label));
       if (pw.standards) card.appendChild(el('p', 'pathway-std', pw.standards));
       card.appendChild(el('p', 'pathway-focus', pw.focus));
       var row = el('div', 'pathway-actions');
-      var btn = el('button', 'btn btn-primary btn-small', 'Show ' + pw.gradeBand + ' packs');
+      var reading = readingCardPacks(pw);
+      var btn = el('button', 'btn btn-primary btn-small', reading ? 'Show reading weeks' : 'Show ' + pw.gradeBand + ' packs');
       btn.type = 'button';
       btn.setAttribute('data-apply-pathway', pw.gradeBand);
+      btn.setAttribute('aria-controls', reading ? 'hs-reading-pathway' : 'packs-count packs-grid');
+      if (reading) btn.setAttribute('aria-label', 'Show ' + pw.label);
       btn.addEventListener('click', function () {
+        if (reading) {
+          activeReadingBand = pw.gradeBand;
+          drawHsReadingPathway();
+          var title = $('hs-reading-title');
+          if (title) { title.tabIndex = -1; revealPathwayTarget(title); }
+          showStatus('Opened ' + pw.label + '. Choose a starter or an individual week.');
+          return;
+        }
         highlightedPackId = '';
         filters.subject = 'All';
         filters.gradeBand = pw.gradeBand;
@@ -2038,17 +2394,32 @@
         if ($('f-subject')) $('f-subject').value = 'All';
         if ($('f-grade')) $('f-grade').value = pw.gradeBand;
         if ($('f-search')) $('f-search').value = '';
+        if (pw.isElemReadingPathway || pw.id === 'path_25_reading' || pw.isMsReadingPathway || pw.isHsReadingPathway) {
+          activeReadingBand = (pw.isElemReadingPathway || pw.id === 'path_25_reading') ? '2-5' : (pw.isMsReadingPathway ? '6-8' : '9-12');
+          drawHsReadingPathway();
+        }
+        if (pw.isMathPathway && pw.mathBand) {
+          activeMathBand = pw.mathBand;
+          drawMathPathway();
+        }
         drawFeaturePills();
         drawGrid();
-        showStatus('Filtered starter library to suggested ' + pw.label + ' pathway (student files stay grade-label free).');
+        lastPackPathway = btn;
+        if ($('btn-back-pathways')) $('btn-back-pathways').hidden = false;
+        showStatus('Student files stay grade-label free.');
+        revealPathwayTarget($('packs-count'));
       });
       row.appendChild(btn);
-      var pwAll = catalog.filterPacks({ subject: 'All', gradeBand: pw.gradeBand, features: [], query: '' });
+      var pwAll = reading || catalog.filterPacks({ subject: 'All', gradeBand: pw.gradeBand, features: [], query: '' });
       var pwDirect = pwAll.filter(function (p) { return p.directDownload; });
       if (pwDirect.length && window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function') {
         var zipBtn = el('button', 'btn btn-small', 'Download ' + pw.gradeBand + ' ZIP (' + pwDirect.length + ')');
         zipBtn.type = 'button';
         zipBtn.setAttribute('data-pathway-zip', pw.gradeBand);
+        if (reading) {
+          zipBtn.textContent = 'Reading ZIP (' + pwDirect.length + ')';
+          zipBtn.setAttribute('aria-label', 'Download ' + pw.label + ' ZIP with the starting check and reading weeks');
+        }
         zipBtn.addEventListener('click', function () { downloadPathwayZip(pw); });
         row.appendChild(zipBtn);
       }
@@ -2060,12 +2431,608 @@
       var copyPwBtn = el('button', 'btn btn-text btn-small', 'Copy pathway list');
       copyPwBtn.type = 'button';
       copyPwBtn.setAttribute('data-pathway-copy', pw.gradeBand);
+      if (reading && !reading.length) {
+        copyPwBtn.disabled = true;
+        card.appendChild(el('p', 'pathway-focus', 'The full weekly list is missing. Choose individual weeks under Show reading weeks.'));
+      }
       copyPwBtn.setAttribute('aria-label', 'Copy ' + pw.label + ' starter pack list');
       copyPwBtn.addEventListener('click', function () { copyPathwayList(pw, pwAll, copyPwBtn); });
       row.appendChild(copyPwBtn);
       card.appendChild(row);
       grid.appendChild(card);
     });
+    drawHsReadingPathway();
+    drawMathPathway();
+  }
+
+  function downloadMathTrackZip(trackId) {
+    var run = function () {
+      try {
+        if (!catalog || typeof catalog.buildMathTrackZip !== 'function') {
+          showStatus('Math pathway track bundler is not loaded.');
+          return;
+        }
+        var zipApi = window.AlloPacketZip;
+        if (!zipApi || typeof zipApi.create !== 'function') {
+          showStatus('ZIP bundler did not load. Download individual math files below.');
+          return;
+        }
+        var res = catalog.buildMathTrackZip(trackId, zipApi, {
+          loader: window.AlloWordSoundsTakeHome || null,
+          stationBilingual: window.AlloPacketStationBilingual || null,
+          mathPlacement: window.AlloPacketMathPlacement || null,
+          mathSecondary: window.AlloPacketMathSecondary || null,
+        });
+        downloadBlob(new Blob(res.parts, { type: 'application/zip' }), res.zipName);
+        showStatus('Saved ' + res.zipName + ' (' + fileSize(res.bytes) + ') with ' + res.files.length + ' offline math files and START_HERE.txt.');
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not build that Math Pathway ZIP bundle.');
+      }
+    };
+    var wait = ensureMathPlacementBuilder();
+    if (wait) { showStatus('Loading Math Pathway builders for your bundle...'); wait.then(run); }
+    else run();
+  }
+
+  function downloadMathWeeklyTrackZip(trackId) {
+    var ua = (typeof navigator !== 'undefined' && navigator && navigator.userAgent) ? String(navigator.userAgent) : '';
+    var isJsdom = /jsdom/i.test(ua);
+    var run = function (docxLib) {
+      try {
+        if (!catalog || (typeof catalog.buildMathWeeklyTrackZipAsync !== 'function' && typeof catalog.buildMathWeeklyTrackZip !== 'function')) {
+          showStatus('Weekly math track bundler is not loaded.');
+          return Promise.resolve(false);
+        }
+        var zipApi = window.AlloPacketZip;
+        if (!zipApi || typeof zipApi.create !== 'function') {
+          showStatus('ZIP bundler did not load. Download individual weekly math files below.');
+          return Promise.resolve(false);
+        }
+        var udl = getUdlDefaults();
+        var fontEntry = PRINT_FONTS[udl.fontFamily] || PRINT_FONTS.arial;
+        var deps = {
+          loader: window.AlloWordSoundsTakeHome || null,
+          stationBilingual: window.AlloPacketStationBilingual || null,
+          mathPlacement: window.AlloPacketMathPlacement || null,
+          mathSecondary: window.AlloPacketMathSecondary || null,
+          mathRender: window.AlloPacketMathRender || null,
+          docx: docxLib || window.AlloPacketDocx || null,
+          readAloudClips: (window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.math_secondary) || null,
+          fontFamily: fontEntry.docx,
+          fontCss: fontEntry.css,
+          pageSize: udl.pageSize,
+          bilingualLang: udl.bilingualLang || '',
+          homeLanguages: udl.bilingualLang ? [udl.bilingualLang] : [],
+          win: window,
+          doc: document,
+        };
+        var buildP = typeof catalog.buildMathWeeklyTrackZipAsync === 'function'
+          ? Promise.resolve(catalog.buildMathWeeklyTrackZipAsync(trackId, zipApi, deps))
+          : Promise.resolve(catalog.buildMathWeeklyTrackZip(trackId, zipApi, deps));
+        return buildP.then(function (res) {
+          downloadBlob(new Blob(res.parts, { type: 'application/zip' }), res.zipName);
+          var docxNote = res.docxCount > 0 ? (', ' + res.docxCount + ' editable Word handouts + answer keys') : '';
+          showStatus('Saved ' + res.zipName + ' (' + fileSize(res.bytes) + ') with 8-Week Pacing Guide, 3-Strand Math Check, 8 weekly playlists' + docxNote + ', and START_HERE.txt.');
+          return res;
+        }).catch(function (err) {
+          showStatus((err && err.message) || 'Could not build that 8-week math track bundle.');
+          return false;
+        });
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not build that 8-week math track bundle.');
+        return Promise.resolve(false);
+      }
+    };
+    var buildersWait = ensureMathPlacementBuilder() || Promise.resolve(true);
+    var docxWait = (isJsdom && !window.AlloPacketDocx)
+      ? Promise.resolve(null)
+      : ensureDocxTools().catch(function () { return null; });
+    showStatus('Loading Secondary Math builders and editable Word handout tools for your 8-week bundle...');
+    return Promise.all([buildersWait, docxWait]).then(function (pair) {
+      return run(pair[1]);
+    });
+  }
+
+  function drawMathPathway() {
+    var body = document.querySelector('#scope-pathways .scope-panel-body');
+    if (!body || !catalog || !Array.isArray(catalog.MATH_PATHWAY_TRACKS) || !catalog.MATH_PLACEMENT_PACK) return;
+    var existing = $('math-pathway-panel');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+
+    var tracks = catalog.MATH_PATHWAY_TRACKS;
+    var activeTrack = tracks.filter(function (t) { return t.band === activeMathBand; })[0] || tracks[1] || tracks[0];
+
+    var panel = el('section', 'hs-reading-panel');
+    panel.id = 'math-pathway-panel';
+    panel.setAttribute('aria-labelledby', 'math-pathway-title');
+    panel.setAttribute('data-math-band-active', activeTrack.band);
+
+    var head = el('div', 'hs-reading-head');
+    var title = el('h3', 'hs-reading-title', 'Self-Paced Math Pathways (Grades 3\u20135, 6\u20138 & 9\u201312)');
+    title.id = 'math-pathway-title';
+    head.appendChild(title);
+    head.appendChild(el('p', 'hs-reading-note', 'Informal practice, visual routines, and a 3-strand placement check \u2014 not a standardized test. Every file runs offline with zero AI and no accounts. Student screens stay grade-label free.'));
+
+    var switcher = el('div', 'hs-band-switch');
+    switcher.setAttribute('role', 'group');
+    switcher.setAttribute('aria-label', 'Choose math pathway grade band');
+    [
+      { band: '3-5', label: 'Upper Elementary (Grades 3\u20135)' },
+      { band: '6-8', label: 'Middle School (Grades 6\u20138)' },
+      { band: '9-12', label: 'High School (Grades 9\u201312)' },
+    ].forEach(function (opt) {
+      var bBtn = el('button', 'hs-band-btn', opt.label);
+      bBtn.type = 'button';
+      bBtn.setAttribute('data-math-band', opt.band);
+      bBtn.setAttribute('aria-pressed', activeTrack.band === opt.band ? 'true' : 'false');
+      bBtn.addEventListener('click', function () {
+        if (activeMathBand === opt.band) return;
+        activeMathBand = opt.band;
+        drawMathPathway();
+        var targetBtn = document.querySelector('#math-pathway-panel [data-math-band="' + opt.band + '"]');
+        if (targetBtn && typeof targetBtn.focus === 'function') {
+          try { targetBtn.focus(); } catch (_) {}
+        }
+        showStatus('Switched to Self-Paced Math Pathway (' + opt.label + ').');
+      });
+      switcher.appendChild(bBtn);
+    });
+    head.appendChild(switcher);
+    panel.appendChild(head);
+
+    var ribbon = el('nav', 'sec-ribbon no-print');
+    ribbon.setAttribute('aria-label', 'Math workspace');
+    ribbon.appendChild(el('span', 'sec-ribbon-label', 'Math workspace'));
+    [
+      { label: 'Math Pathways', href: 'packets-packs.html#path=path_' + activeTrack.band.replace('-', '') + '_math', cur: true },
+      { label: 'Math Placement Check', href: 'packets-math-placement.html', cur: false },
+      { label: 'Secondary Math Maker', href: 'packets-math-secondary.html', cur: false },
+      { label: 'Visual Math Lessons', href: 'packets-math-routines.html', cur: false },
+      { label: 'Math Intervention Studio', href: 'packets-math-studio.html', cur: false },
+      { label: 'My Progress', href: 'packets-my-progress.html#main', cur: false },
+      { label: 'Add up results', href: 'packets-results.html', cur: false },
+    ].forEach(function (lnk) {
+      var a = el('a', '', lnk.label);
+      a.href = lnk.href;
+      if (lnk.cur) a.setAttribute('aria-current', 'page');
+      ribbon.appendChild(a);
+    });
+    panel.appendChild(ribbon);
+
+    var step1 = el('div', 'hs-reading-step');
+    step1.id = 'math-placement-step';
+    step1.appendChild(el('p', 'hs-step-title', 'Step 1 (Grades 6\u201312): Take the 3-Strand Math Practice-Track Check (~10\u201312 min)'));
+    step1.appendChild(el('p', 'hs-step-desc', 'Samples Rational Numbers & Integers (8), Proportions & Algebra (8), and Linear, Geometry & Data (8) to suggest an independent Bridge, Builder, or Stretch track per strand.'));
+    var s1Row = el('div', 'pathway-actions');
+    var placePack = catalog.MATH_PLACEMENT_PACK;
+    var placeDl = el('button', 'btn btn-primary btn-small', 'Download Math Placement Check (.html)');
+    placeDl.type = 'button';
+    placeDl.setAttribute('data-math-placement-download', placePack.id);
+    placeDl.addEventListener('click', function () { downloadPack(placePack); });
+    s1Row.appendChild(placeDl);
+    var placeTry = el('button', 'btn btn-small', 'Try Math Placement Check');
+    placeTry.type = 'button';
+    placeTry.setAttribute('data-math-placement-try', placePack.id);
+    placeTry.addEventListener('click', function () { previewPack(placePack); });
+    s1Row.appendChild(placeTry);
+    var liveLink = el('a', 'btn btn-small', 'Open Live Check & Printable Key');
+    liveLink.href = 'packets-math-placement.html';
+    s1Row.appendChild(liveLink);
+    var progLink = el('a', 'btn btn-small', 'Track My Learning Progress');
+    progLink.href = 'packets-my-progress.html';
+    s1Row.appendChild(progLink);
+    step1.appendChild(s1Row);
+    panel.appendChild(step1);
+
+    var tracksWrap = el('div', 'hs-tracks-grid');
+    [activeTrack].forEach(function (track) {
+      var tCard = el('article', 'hs-track-card');
+      tCard.setAttribute('data-math-track', track.id);
+      tCard.appendChild(el('h4', 'hs-track-title', track.label));
+      tCard.appendChild(el('p', 'hs-track-summary', track.summary));
+
+      var tActions = el('div', 'pathway-actions hs-track-zips');
+      var zipBtn = el('button', 'btn btn-primary btn-small', 'Download ' + track.shortLabel + ' Bundle (.zip)');
+      zipBtn.type = 'button';
+      zipBtn.setAttribute('data-math-track-zip', track.id);
+      zipBtn.addEventListener('click', function () { downloadMathTrackZip(track.id); });
+      tActions.appendChild(zipBtn);
+      tCard.appendChild(tActions);
+
+      var allIds = (track.packIds || []).concat(track.draftPackIds || []);
+      var fold = el('details', 'hs-weeks-fold');
+      fold.open = true;
+      fold.appendChild(el('summary', '', 'Included Math Starter Packs & Unit Playlist (' + allIds.length + ' files)'));
+      var ul = el('ul', 'hs-weeks-list');
+      allIds.forEach(function (pid) {
+        var unit = catalog.packById(pid);
+        if (!unit) return;
+        var li = el('li', 'hs-week-item');
+        li.appendChild(el('span', 'hs-week-name', unit.title));
+        var wBtns = el('span', 'hs-week-actions');
+        if (unit.directDownload) {
+          var dlW = el('button', 'btn btn-small', 'Download');
+          dlW.type = 'button';
+          dlW.setAttribute('aria-label', 'Download ' + unit.title);
+          dlW.setAttribute('data-math-unit-download', unit.id);
+          dlW.addEventListener('click', function () { downloadPack(unit); });
+          var tryW = el('button', 'btn btn-text btn-small', 'Try');
+          tryW.type = 'button';
+          tryW.setAttribute('aria-label', 'Try ' + unit.title);
+          tryW.setAttribute('data-math-unit-try', unit.id);
+          tryW.addEventListener('click', function () { previewPack(unit); });
+          wBtns.appendChild(dlW);
+          wBtns.appendChild(tryW);
+        } else {
+          var custW = el('button', 'btn btn-small', 'Customize in ' + unit.makerName);
+          custW.type = 'button';
+          custW.setAttribute('data-math-unit-customize', unit.id);
+          custW.addEventListener('click', function () { customizePack(unit); });
+          wBtns.appendChild(custW);
+        }
+        li.appendChild(wBtns);
+        ul.appendChild(li);
+      });
+      fold.appendChild(ul);
+      tCard.appendChild(fold);
+      tracksWrap.appendChild(tCard);
+    });
+    panel.appendChild(tracksWrap);
+
+    if ((activeTrack.band === '6-8' || activeTrack.band === '9-12') && Array.isArray(catalog.MATH_WEEKLY_TRACKS) && catalog.MATH_WEEKLY_TRACKS.length) {
+      var wkHead = el('h4', 'hs-step-title', 'Step 2 (Grades 6\u201312): 8-Week Interactive 3-Strand Math Tracks (Bridge, Builder & Stretch)');
+      panel.appendChild(wkHead);
+      var wkGrid = el('div', 'hs-tracks-grid');
+      wkGrid.setAttribute('data-math-weekly-tracks', '1');
+      catalog.MATH_WEEKLY_TRACKS.forEach(function (wTrack) {
+        var wCard = el('article', 'hs-track-card');
+        wCard.setAttribute('data-math-weekly-track', wTrack.id);
+        wCard.appendChild(el('h4', 'hs-track-title', wTrack.label));
+        wCard.appendChild(el('p', 'hs-track-summary', wTrack.summary));
+        var wActs = el('div', 'pathway-actions hs-track-zips');
+        var wZipBtn = el('button', 'btn btn-primary btn-small', 'Download 8-Week ' + wTrack.shortLabel + ' (.zip)');
+        wZipBtn.type = 'button';
+        wZipBtn.setAttribute('data-math-weekly-zip', wTrack.id);
+        wZipBtn.addEventListener('click', function () { downloadMathWeeklyTrackZip(wTrack.id); });
+        wActs.appendChild(wZipBtn);
+        var wMaker = el('a', 'btn btn-small', 'Customize in Secondary Math Maker');
+        wMaker.href = 'packets-math-secondary.html#track=' + wTrack.zone;
+        wActs.appendChild(wMaker);
+        wCard.appendChild(wActs);
+
+        var wFold = el('details', 'hs-weeks-fold');
+        wFold.appendChild(el('summary', '', 'Individual Weekly 3-Strand Playlists (' + (wTrack.packIds ? wTrack.packIds.length : 0) + ' weeks)'));
+        var wUl = el('ul', 'hs-weeks-list');
+        (wTrack.packIds || []).forEach(function (pid) {
+          var wkPack = catalog.packById(pid);
+          if (!wkPack) return;
+          var li = el('li', 'hs-week-item');
+          li.appendChild(el('span', 'hs-week-name', wkPack.title));
+          var btns = el('span', 'hs-week-actions');
+          var dlBtn = el('button', 'btn btn-small', 'Download');
+          dlBtn.type = 'button';
+          dlBtn.setAttribute('data-math-weekly-unit-download', wkPack.id);
+          dlBtn.addEventListener('click', function () { downloadPack(wkPack); });
+          var tryBtn = el('button', 'btn btn-text btn-small', 'Try');
+          tryBtn.type = 'button';
+          tryBtn.setAttribute('data-math-weekly-unit-try', wkPack.id);
+          tryBtn.addEventListener('click', function () { previewPack(wkPack); });
+          btns.appendChild(dlBtn);
+          btns.appendChild(tryBtn);
+          li.appendChild(btns);
+          wUl.appendChild(li);
+        });
+        wFold.appendChild(wUl);
+        wCard.appendChild(wFold);
+        wkGrid.appendChild(wCard);
+      });
+      panel.appendChild(wkGrid);
+    }
+
+    body.appendChild(panel);
+  }
+
+  function downloadHsTrackZip(trackId, semester) {
+    var sem = Number(semester) === 2 ? 2 : 1;
+    var wkText = sem === 2 ? 'Weeks 7 to 12' : 'Weeks 1 to 6';
+    var run = function () {
+      try {
+        if (!catalog || typeof catalog.buildHsTrackZip !== 'function') {
+          showStatus('High School Reading track bundler is not loaded.');
+          return;
+        }
+        var zipApi = window.AlloPacketZip;
+        if (!zipApi || typeof zipApi.create !== 'function') {
+          showStatus('ZIP bundler did not load. Download individual weekly files below.');
+          return;
+        }
+        var res = catalog.buildHsTrackZip(trackId, zipApi, {
+          loader: window.AlloWordSoundsTakeHome || null,
+          stationBilingual: window.AlloPacketStationBilingual || null,
+          morphology: window.AlloPacketMorphology || null,
+          comprehension: window.AlloPacketComprehension || null,
+          grammar: window.AlloPacketGrammar || null,
+          hsPlacement: window.AlloPacketHsPlacement || null,
+        }, { semester: sem });
+        downloadBlob(new Blob(res.parts, { type: 'application/zip' }), res.zipName);
+        showStatus('Saved ' + res.zipName + ' (' + fileSize(res.bytes) + ') with the 3-Strand Placement Check, ' + wkText + ', and START_HERE.txt.');
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not build that 6-week reading bundle.');
+      }
+    };
+    var wait = ensureHsReadingBuilders();
+    if (wait) { showStatus('Loading High School Reading builders for your Semester ' + sem + ' bundle...'); wait.then(run); }
+    else run();
+  }
+
+  function downloadMsTrackZip(trackId, semester) {
+    var sem = Number(semester) === 2 ? 2 : 1;
+    var wkText = sem === 2 ? 'Weeks 7 to 12' : 'Weeks 1 to 6';
+    var run = function () {
+      try {
+        if (!catalog || typeof catalog.buildMsTrackZip !== 'function') {
+          showStatus('Middle School Reading track bundler is not loaded.');
+          return;
+        }
+        var zipApi = window.AlloPacketZip;
+        if (!zipApi || typeof zipApi.create !== 'function') {
+          showStatus('ZIP bundler did not load. Download individual weekly files below.');
+          return;
+        }
+        var res = catalog.buildMsTrackZip(trackId, zipApi, {
+          loader: window.AlloWordSoundsTakeHome || null,
+          stationBilingual: window.AlloPacketStationBilingual || null,
+          morphology: window.AlloPacketMorphology || null,
+          comprehension: window.AlloPacketComprehension || null,
+          grammar: window.AlloPacketGrammar || null,
+          hsPlacement: window.AlloPacketHsPlacement || null,
+        }, { semester: sem });
+        downloadBlob(new Blob(res.parts, { type: 'application/zip' }), res.zipName);
+        showStatus('Saved ' + res.zipName + ' (' + fileSize(res.bytes) + ') with the 3-Strand Placement Check, ' + wkText + ', and START_HERE.txt.');
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not build that 6-week reading bundle.');
+      }
+    };
+    var wait = ensureHsReadingBuilders();
+    if (wait) { showStatus('Loading Middle School Reading builders for your Semester ' + sem + ' bundle...'); wait.then(run); }
+    else run();
+  }
+
+  function downloadElemTrackZip(trackId) {
+    var run = function () {
+      try {
+        if (!catalog || typeof catalog.buildElemTrackZip !== 'function') {
+          showStatus('Elementary Reading track bundler is not loaded.');
+          return;
+        }
+        var zipApi = window.AlloPacketZip;
+        if (!zipApi || typeof zipApi.create !== 'function') {
+          showStatus('ZIP bundler did not load. Download individual weekly files below.');
+          return;
+        }
+        var res = catalog.buildElemTrackZip(trackId, zipApi, {
+          loader: window.AlloWordSoundsTakeHome || null,
+          stationBilingual: window.AlloPacketStationBilingual || null,
+          morphology: window.AlloPacketMorphology || null,
+          comprehension: window.AlloPacketComprehension || null,
+          grammar: window.AlloPacketGrammar || null,
+        });
+        downloadBlob(new Blob(res.parts, { type: 'application/zip' }), res.zipName);
+        showStatus('Saved ' + res.zipName + ' (' + fileSize(res.bytes) + ') with 6 weekly Elementary Reading files and START_HERE.txt.');
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not build that 6-week elementary reading bundle.');
+      }
+    };
+    var wait = ensureHsReadingBuilders();
+    if (wait) { showStatus('Loading Elementary Reading builders for your 6-week bundle...'); wait.then(run); }
+    else run();
+  }
+
+  function drawHsReadingPathway() {
+    var body = document.querySelector('#scope-pathways .scope-panel-body');
+    if (!body || !catalog || !Array.isArray(catalog.HS_READING_TRACKS) || !catalog.HS_READING_PLACEMENT) return;
+    var existing = $('hs-reading-pathway');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+
+    var hasElem = Array.isArray(catalog.ELEM_READING_TRACKS) && catalog.ELEM_READING_TRACKS.length > 0;
+    var hasMs = Array.isArray(catalog.MS_READING_TRACKS) && catalog.MS_READING_TRACKS.length > 0;
+    var isElem = hasElem && activeReadingBand === '2-5';
+    var isMs = !isElem && hasMs && activeReadingBand === '6-8';
+    var tracks = isElem ? catalog.ELEM_READING_TRACKS : (isMs ? catalog.MS_READING_TRACKS : catalog.HS_READING_TRACKS);
+
+    var panel = el('section', 'hs-reading-panel');
+    panel.id = 'hs-reading-pathway';
+    panel.setAttribute('aria-labelledby', 'hs-reading-title');
+    panel.setAttribute('data-reading-band-active', isElem ? '2-5' : (isMs ? '6-8' : '9-12'));
+
+    var head = el('div', 'hs-reading-head');
+    var headingText = isElem
+      ? 'Self-Paced Elementary Reading Pathway (Grades 2\u20135, 2 Tracks \u00d7 6 Weeks)'
+      : (isMs
+        ? 'Self-Paced Middle School Reading Pathway (Grades 6\u20138, 3 Tracks \u00d7 12 Weeks)'
+        : 'Self-Paced High School Reading Pathway (Grades 9\u201312, 3 Tracks \u00d7 12 Weeks)');
+    var title = el('h3', 'hs-reading-title', headingText);
+    title.id = 'hs-reading-title';
+    head.appendChild(title);
+    head.appendChild(el('p', 'hs-reading-note', 'Informal practice and starting check \u2014 not a standardized test. Every file runs offline with zero AI and no accounts. Student screens stay grade-label free.'));
+
+    if (hasMs || hasElem) {
+      var switcher = el('div', 'hs-band-switch');
+      switcher.setAttribute('role', 'group');
+      switcher.setAttribute('aria-label', 'Choose reading pathway grade band');
+      var bandOpts = [];
+      if (hasElem) bandOpts.push({ band: '2-5', label: 'Elementary (Grades 2\u20135)' });
+      if (hasMs) bandOpts.push({ band: '6-8', label: 'Middle School (Grades 6\u20138)' });
+      bandOpts.push({ band: '9-12', label: 'High School (Grades 9\u201312)' });
+      var activeBandNow = isElem ? '2-5' : (isMs ? '6-8' : '9-12');
+      bandOpts.forEach(function (opt) {
+        var bBtn = el('button', 'hs-band-btn', opt.label);
+        bBtn.type = 'button';
+        bBtn.setAttribute('data-reading-band', opt.band);
+        bBtn.setAttribute('aria-pressed', activeBandNow === opt.band ? 'true' : 'false');
+        bBtn.addEventListener('click', function () {
+          if (activeReadingBand === opt.band) return;
+          activeReadingBand = opt.band;
+          drawHsReadingPathway();
+          var targetBtn = document.querySelector('#hs-reading-pathway [data-reading-band="' + opt.band + '"]');
+          if (targetBtn && typeof targetBtn.focus === 'function') {
+            try { targetBtn.focus(); } catch (_) {}
+          }
+          showStatus(opt.band === '2-5'
+            ? 'Switched to Self-Paced Elementary Reading Pathway (Grades 2-5).'
+            : (opt.band === '6-8'
+              ? 'Switched to Self-Paced Middle School Reading Pathway (Grades 6-8).'
+              : 'Switched to Self-Paced High School Reading Pathway (Grades 9-12).'));
+        });
+        switcher.appendChild(bBtn);
+      });
+      head.appendChild(switcher);
+    }
+    panel.appendChild(head);
+
+    var ribbon = el('nav', 'sec-ribbon no-print');
+    ribbon.setAttribute('aria-label', 'Reading workspace');
+    ribbon.appendChild(el('span', 'sec-ribbon-label', 'Reading workspace'));
+    [
+      { label: 'Reading Pathways (72)', href: 'packets-packs.html#path=' + (isElem ? 'path_25_reading' : (isMs ? 'path_68_reading' : 'path_912_reading')), cur: true },
+      { label: 'Teacher reading plans', href: 'packets-reading-plan.html', cur: false },
+      { label: 'My Progress', href: 'packets-my-progress.html#main', cur: false },
+      { label: 'Word Study', href: 'packets-morphology.html', cur: false },
+      { label: 'Grammar & Syntax', href: 'packets-grammar.html', cur: false },
+      { label: 'Comprehension', href: 'packets-comprehension.html', cur: false },
+      { label: 'Add up results', href: 'packets-results.html', cur: false },
+    ].forEach(function (lnk) {
+      var a = el('a', '', lnk.label);
+      a.href = lnk.href;
+      if (lnk.cur) a.setAttribute('aria-current', 'page');
+      ribbon.appendChild(a);
+    });
+    panel.appendChild(ribbon);
+
+    if (!isElem) {
+      var compareBox = el('div', 'hs-reading-step');
+      compareBox.id = 'hs-reading-compare-callout';
+      compareBox.setAttribute('data-reading-compare-callout', '1');
+      compareBox.appendChild(el('p', 'hs-step-title', 'Guided Reading Pathway vs. Weekly Offline Packs (Grades 6\u201312)'));
+      compareBox.appendChild(el('p', 'hs-step-desc', 'Use Guided Reading Pathway (Steps 11\u201316) for daily adaptive browser practice with interactive scaffolding and live progress tracking. Use the 36 Weekly Offline/Printable Packs below when you need standalone zero-internet files, sub plans, print packets, or Drive assignments.'));
+      var cmpRow = el('div', 'pathway-actions');
+      var pwLink = el('a', 'btn btn-primary btn-small', 'Open Guided Reading Pathway (Steps 11\u201316)');
+      pwLink.href = 'packets-pathway.html#step=11';
+      pwLink.setAttribute('data-reading-compare-pathway', '1');
+      cmpRow.appendChild(pwLink);
+      compareBox.appendChild(cmpRow);
+      panel.appendChild(compareBox);
+    }
+
+    var step1 = el('div', 'hs-reading-step');
+    step1.id = 'hs-reading-placement-step';
+    step1.appendChild(el('p', 'hs-step-title', 'Step 1 · Optional 3-Strand Reading Placement Check'));
+    step1.appendChild(el('p', 'hs-step-desc', 'Try eight questions each in word study, grammar and comprehension. Confirm each suggestion with a new example before changing groups. Save the other form for a later check.'));
+    var s1Row = el('div', 'pathway-actions');
+    var placePack = catalog.HS_READING_PLACEMENT;
+    function readingCheck(form) {
+      return Object.assign({}, placePack, {
+        buildConfig: Object.assign({}, placePack.buildConfig, { placementForm: form })
+      });
+    }
+    var placeDl = el('button', 'btn btn-primary btn-small', 'Download Placement Check · A (.html)');
+    placeDl.type = 'button';
+    placeDl.setAttribute('data-hs-placement-download', placePack.id);
+    placeDl.addEventListener('click', function () { downloadPack(readingCheck('A')); });
+    s1Row.appendChild(placeDl);
+    var later = el('button', 'btn btn-small', 'Download different questions · B (.html)');
+    later.type = 'button';
+    later.setAttribute('data-check-form', 'B');
+    later.addEventListener('click', function () { downloadPack(readingCheck('B')); });
+    s1Row.appendChild(later);
+    var placeTry = el('button', 'btn btn-small', 'Try Placement Check · A');
+    placeTry.type = 'button';
+    placeTry.setAttribute('data-hs-placement-try', placePack.id);
+    placeTry.addEventListener('click', function () { previewPack(readingCheck('A')); });
+    s1Row.appendChild(placeTry);
+    var catLink = el('a', 'btn btn-small', 'Word Reading Check (decoding screen)');
+    catLink.href = 'packets-cat.html';
+    s1Row.appendChild(catLink);
+    var progressLink = el('a', 'btn btn-small', 'Track My Reading Progress');
+    progressLink.href = 'packets-my-progress.html';
+    s1Row.appendChild(progressLink);
+    step1.appendChild(s1Row);
+    panel.appendChild(step1);
+
+    var tracksWrap = el('div', 'hs-tracks-grid');
+    tracks.forEach(function (track) {
+      var tCard = el('article', 'hs-track-card');
+      tCard.setAttribute(isElem ? 'data-elem-track' : (isMs ? 'data-ms-track' : 'data-hs-track'), track.id);
+      tCard.appendChild(el('h4', 'hs-track-title', track.label));
+      tCard.appendChild(el('p', 'hs-track-summary', track.summary));
+
+      var tActions = el('div', 'pathway-actions hs-track-zips');
+      var elemWeekRange = track.trackNum === 2 ? 'Weeks 7\u201312' : 'Weeks 1\u20136';
+      var zipBtn = el('button', 'btn btn-primary btn-small', isElem ? ('6-Week Elementary Bundle (' + elemWeekRange + ' .zip)') : 'Semester 1 Bundle (Weeks 1\u20136 .zip)');
+      zipBtn.type = 'button';
+      zipBtn.setAttribute(isElem ? 'data-elem-track-zip' : (isMs ? 'data-ms-track-zip' : 'data-hs-track-zip'), track.id);
+      zipBtn.addEventListener('click', function () {
+        if (isElem) downloadElemTrackZip(track.id);
+        else if (isMs) downloadMsTrackZip(track.id, 1);
+        else downloadHsTrackZip(track.id, 1);
+      });
+      tActions.appendChild(zipBtn);
+
+      var sem2Ids = Array.isArray(track.sem2PackIds) ? track.sem2PackIds : [];
+      if (sem2Ids.length) {
+        var zipBtn2 = el('button', 'btn btn-small', 'Semester 2 Bundle (Weeks 7\u201312 .zip)');
+        zipBtn2.type = 'button';
+        zipBtn2.setAttribute(isMs ? 'data-ms-track-zip-s2' : 'data-hs-track-zip-s2', track.id);
+        zipBtn2.addEventListener('click', function () {
+          if (isMs) downloadMsTrackZip(track.id, 2);
+          else downloadHsTrackZip(track.id, 2);
+        });
+        tActions.appendChild(zipBtn2);
+      }
+      tCard.appendChild(tActions);
+
+      var renderWeekFold = function (summaryText, ids, semNum) {
+        if (!Array.isArray(ids) || !ids.length) return;
+        var weeksFold = el('details', 'hs-weeks-fold');
+        weeksFold.setAttribute('data-semester-fold', String(semNum));
+        weeksFold.appendChild(el('summary', '', summaryText));
+        var ul = el('ul', 'hs-weeks-list');
+        ids.forEach(function (pid) {
+          var unit = catalog.packById(pid);
+          if (!unit) return;
+          var li = el('li', 'hs-week-item');
+          li.appendChild(el('span', 'hs-week-name', unit.title));
+          var wBtns = el('span', 'hs-week-actions');
+          var dlW = el('button', 'btn btn-small', 'Download');
+          dlW.type = 'button';
+          dlW.setAttribute('aria-label', 'Download ' + unit.title);
+          dlW.setAttribute(isElem ? 'data-elem-unit-download' : (isMs ? 'data-ms-unit-download' : 'data-hs-unit-download'), unit.id);
+          dlW.setAttribute('data-unit-semester', String(semNum));
+          dlW.addEventListener('click', function () { downloadPack(unit); });
+          var tryW = el('button', 'btn btn-text btn-small', 'Try');
+          tryW.type = 'button';
+          tryW.setAttribute('aria-label', 'Try ' + unit.title);
+          tryW.setAttribute(isElem ? 'data-elem-unit-try' : (isMs ? 'data-ms-unit-try' : 'data-hs-unit-try'), unit.id);
+          tryW.addEventListener('click', function () { previewPack(unit); });
+          wBtns.appendChild(dlW);
+          wBtns.appendChild(tryW);
+          li.appendChild(wBtns);
+          ul.appendChild(li);
+        });
+        weeksFold.appendChild(ul);
+        tCard.appendChild(weeksFold);
+      };
+
+      var sem1Ids = Array.isArray(track.sem1PackIds) ? track.sem1PackIds : track.packIds;
+      var elemSemNum = isElem && track.trackNum === 2 ? 2 : 1;
+      renderWeekFold(isElem ? ('Elementary weekly files (' + elemWeekRange + ')') : 'Semester 1 weekly files (Weeks 1\u20136)', sem1Ids, elemSemNum);
+      if (sem2Ids.length) {
+        renderWeekFold('Semester 2 weekly files (Weeks 7\u201312)', sem2Ids, 2);
+      }
+      tracksWrap.appendChild(tCard);
+    });
+    panel.appendChild(tracksWrap);
+    body.appendChild(panel);
   }
 
   var QUICK_GOALS = [
@@ -2177,6 +3144,7 @@
       var btn = el('button', 'feature-pill');
       btn.type = 'button';
       btn.setAttribute('data-feature', feat);
+      btn.setAttribute('data-cvd-cue', 'feature-' + cueSlug(feat));
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       btn.appendChild(document.createTextNode(feat));
       btn.appendChild(el('span', 'pill-count', '(' + matchCount + ')'));
@@ -2187,9 +3155,11 @@
         else filters.features.push(feat);
         drawFeaturePills();
         drawGrid();
+        announce((idx >= 0 ? 'Removed filter: ' : 'Added filter: ') + feat + '.');
       });
       box.appendChild(btn);
     });
+    wireRovingBar(box, 'button.feature-pill');
   }
 
   function buildFilterUrl() {
@@ -2226,6 +3196,10 @@
     var nextFeatures = [];
     var nextQuery = '';
     var nextPack = '';
+    var nextPath = '';
+    var autoTarget = '';
+    var autoWeek = 0;
+    var autoTrack = '';
     raw.split('&').forEach(function (pair) {
       var eq = pair.indexOf('=');
       if (eq <= 0) return;
@@ -2233,8 +3207,22 @@
       var val = '';
       try { val = decodeURIComponent(pair.slice(eq + 1).replace(/\+/g, ' ')).trim(); } catch (_) { val = ''; }
       if (!val) return;
-      if (key === 'pack') {
-        var found = catalog.PACKS.filter(function (p) { return p.id === val; })[0];
+      if (key === 'auto') {
+        autoTarget = val.toLowerCase();
+        applied = true;
+      } else if (key === 'week') {
+        var wkNum = /^(?:[1-9]|1[0-2])$/.test(val) ? Number(val) : 0;
+        if (isFinite(wkNum) && wkNum >= 1 && wkNum <= 12) { autoWeek = wkNum; applied = true; }
+      } else if (key === 'track' && /^(bridge|builder|advanced|elem_early_bridge|elem_upper_builder|early_bridge|upper_builder)$/i.test(val)) {
+        autoTrack = val.toLowerCase();
+      } else if (key === 'path' || key === 'pathway') {
+        var matchedPw = (catalog.SCOPE_PATHWAYS || []).filter(function (pw) { return pw.id === val; })[0];
+        if (!matchedPw && val === 'path_25_reading' && Array.isArray(catalog.ELEM_READING_TRACKS) && catalog.ELEM_READING_TRACKS.length) {
+          matchedPw = { id: 'path_25_reading', gradeBand: '3-5', isElemReadingPathway: true };
+        }
+        if (matchedPw) { nextPath = matchedPw.id; applied = true; }
+      } else if (key === 'pack') {
+        var found = catalog.packById ? catalog.packById(val) : catalog.PACKS.filter(function (p) { return p.id === val; })[0];
         if (found) { nextPack = found.id; applied = true; }
       } else if (key === 'subject' && catalog.SUBJECTS.indexOf(val) >= 0) { nextSubject = val; applied = true; }
       else if (key === 'grade' && catalog.GRADE_BANDS.indexOf(val) >= 0) { nextGrade = val; applied = true; }
@@ -2267,6 +3255,84 @@
     if ($('f-subject')) $('f-subject').value = nextSubject;
     if ($('f-grade')) $('f-grade').value = nextGrade;
     if ($('f-search')) $('f-search').value = nextQuery;
+    if (nextPath) {
+      var scopeDetails = $('scope-pathways');
+      if (scopeDetails) scopeDetails.open = true;
+      var matched = (catalog.SCOPE_PATHWAYS || []).filter(function (pw) { return pw.id === nextPath; })[0];
+      if (!matched && nextPath === 'path_25_reading' && Array.isArray(catalog.ELEM_READING_TRACKS) && catalog.ELEM_READING_TRACKS.length) {
+        matched = { id: 'path_25_reading', gradeBand: '3-5', isElemReadingPathway: true };
+      }
+      if (matched && (matched.id === 'path_912_reading' || matched.id === 'path_68_reading' || matched.id === 'path_25_reading')) {
+        var isElemPath = matched.id === 'path_25_reading';
+        var isMsPath = matched.id === 'path_68_reading';
+        activeReadingBand = isElemPath ? '2-5' : (isMsPath ? '6-8' : '9-12');
+        var filterBand = isElemPath ? (catalog.GRADE_BANDS.indexOf('3-5') >= 0 ? '3-5' : 'All') : activeReadingBand;
+        filters.gradeBand = filterBand;
+        if ($('f-grade')) $('f-grade').value = filterBand;
+        showStatus(isElemPath
+          ? 'Opened Self-Paced Elementary Reading Pathway (Grades 2-5). Choose Track 1 (Weeks 1-6) or Track 2 (Weeks 7-12) to try or download weekly bundles.'
+          : (isMsPath
+            ? 'Opened Self-Paced Middle School Reading Pathway (Grades 6-8). Start with the 3-Strand Placement Check, then download your 6-week track bundle.'
+            : 'Opened Self-Paced High School Reading Pathway. Start with the 3-Strand Placement Check, then download your 6-week track bundle.'));
+        if (typeof window.setTimeout === 'function') {
+          window.setTimeout(function () {
+            var targetEl = autoTarget === 'placement' ? ($('hs-reading-placement-step') || $('hs-reading-pathway')) : $('hs-reading-pathway');
+            safeScrollIntoView(targetEl, { block: 'start' });
+            if (autoTarget === 'placement') {
+              var tryBtn = document.querySelector('#hs-reading-pathway [data-hs-placement-try]');
+              if (tryBtn && typeof tryBtn.focus === 'function') {
+                try { tryBtn.focus(); } catch (_) {}
+              }
+              showStatus('3-Strand Reading Placement Check ready: press Try Placement Check to start in this browser, or Download Placement Check (.html) to run offline.');
+            } else if (autoTarget === 'week' && autoWeek >= 1 && autoWeek <= 12) {
+              var semNum = autoWeek <= 6 ? '1' : '2';
+              var trackAttr = isElemPath ? 'data-elem-track' : (isMsPath ? 'data-ms-track' : 'data-hs-track');
+              var trackId = '';
+              if (autoTrack) {
+                if (isElemPath) {
+                  trackId = (autoTrack === 'elem_early_bridge' || autoTrack === 'early_bridge' || autoTrack === 'bridge')
+                    ? 'elem_early_bridge'
+                    : ((autoTrack === 'elem_upper_builder' || autoTrack === 'upper_builder' || autoTrack === 'builder') ? 'elem_upper_builder' : '');
+                } else {
+                  trackId = (isMsPath ? 'ms_' : '') + autoTrack;
+                }
+              }
+              var scope = '#hs-reading-pathway' + (trackId ? ' [' + trackAttr + '="' + trackId + '"]' : '');
+              Array.prototype.forEach.call(document.querySelectorAll(scope + ' details[data-semester-fold="' + semNum + '"]'), function (det) {
+                det.open = true;
+              });
+              var weekTryAttr = isElemPath ? 'data-elem-unit-try' : (isMsPath ? 'data-ms-unit-try' : 'data-hs-unit-try');
+              var matchBtn = document.querySelector(scope + ' [' + weekTryAttr + '$="_w' + autoWeek + '"]');
+              if (matchBtn) {
+                safeScrollIntoView(matchBtn, { block: 'center' });
+                try { if (typeof matchBtn.focus === 'function') matchBtn.focus(); } catch (_) {}
+                var trackLabel = autoTrack ? autoTrack.charAt(0).toUpperCase() + autoTrack.slice(1) + ' · ' : '';
+                showStatus(trackLabel + (isElemPath ? 'Elementary' : ('Semester ' + semNum)) + ' · Week ' + autoWeek + '. Press Try to start or Download to practice offline.');
+              } else {
+                showStatus('Choose a track to open the weekly files for ' + (isElemPath ? ('Week ' + autoWeek) : ('Semester ' + semNum)) + '.');
+              }
+            }
+          }, 0);
+        }
+      } else if (matched && matched.isMathPathway && matched.mathBand) {
+        activeMathBand = matched.mathBand;
+        filters.gradeBand = matched.gradeBand;
+        if ($('f-grade')) $('f-grade').value = matched.gradeBand;
+        showStatus('Opened Self-Paced Math Pathway (Grades ' + matched.mathBand + ').');
+        if (typeof window.setTimeout === 'function') {
+          window.setTimeout(function () {
+            var targetEl = $('math-pathway-panel');
+            if (targetEl) {
+              safeScrollIntoView(targetEl, { block: 'start' });
+            }
+          }, 0);
+        }
+      } else if (matched && matched.gradeBand) {
+        filters.gradeBand = matched.gradeBand;
+        if ($('f-grade')) $('f-grade').value = matched.gradeBand;
+        showStatus('Opened ' + matched.label + ' pathway.');
+      }
+    }
     return true;
   }
 
@@ -2299,6 +3365,9 @@
         if (udl.selfReflection) {
           draftCopy.selfReflection = true;
         }
+        if (udl.deviceVoice) {
+          draftCopy.deviceVoice = true;
+        }
       }
       showStatus('Handing "' + pack.title + '" over to ' + pack.makerName + '...');
       handoff.redirectDraft(draftCopy, pack.makerHref).catch(function () {
@@ -2309,14 +3378,21 @@
     if (pack.directDownload && handoff && typeof handoff.redirect === 'function') {
       if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button)) return;
       if (event && typeof event.preventDefault === 'function') event.preventDefault();
-      try {
-        var built = buildPackPacket(pack);
-        showStatus('Handing "' + pack.title + '" over to ' + pack.makerName + '...');
-        handoff.redirect({ name: built.name, bytes: encodeUtf8Buffer(built.html) }, pack.makerHref, handoff.HASH || '#open-file').catch(function () {
+      var handOffBuilt = function () {
+        try {
+          var built = buildPackPacket(pack);
+          showStatus('Handing "' + pack.title + '" over to ' + pack.makerName + '...');
+          handoff.redirect({ name: built.name, bytes: encodeUtf8Buffer(built.html) }, pack.makerHref, handoff.HASH || '#open-file').catch(function () {
+            window.location.href = pack.makerHref;
+          });
+        } catch (_) {
           window.location.href = pack.makerHref;
-        });
-        return;
-      } catch (_) {}
+        }
+      };
+      var preWait = ensureAllDepsForPacks([pack]);
+      if (preWait) { showStatus('Loading builders for "' + pack.title + '"...'); preWait.then(handOffBuilt, function () { window.location.href = pack.makerHref; }); }
+      else handOffBuilt();
+      return;
     }
     if (!event) window.location.href = pack.makerHref;
   }
@@ -2331,8 +3407,8 @@
         showStatus((err && err.message) || 'Could not build that starter packet.');
       }
     };
-    var wait = ensureReadAloudClipsForKinds(pack && pack.buildKind);
-    if (wait) { showStatus('Loading pre-recorded Read aloud clips for "' + pack.title + '"...'); wait.then(run); }
+    var wait = ensureAllDepsForPacks([pack]);
+    if (wait) { showStatus('Loading builders for "' + pack.title + '"...'); wait.then(run); }
     else run();
   }
 
@@ -2353,8 +3429,8 @@
         showStatus((err && err.message) || 'Could not build that starter packet for Send to Google Drive.');
       }
     };
-    var wait = ensureReadAloudClipsForKinds(pack && pack.buildKind);
-    if (wait) { showStatus('Loading pre-recorded Read aloud clips for "' + pack.title + '"...'); wait.then(run); }
+    var wait = ensureAllDepsForPacks([pack]);
+    if (wait) { showStatus('Loading builders for "' + pack.title + '"...'); wait.then(run); }
     else run();
   }
 
@@ -2375,8 +3451,8 @@
         showStatus((err && err.message) || 'Could not build that starter packet for Unit Playlists.');
       }
     };
-    var wait = ensureReadAloudClipsForKinds(pack && pack.buildKind);
-    if (wait) { showStatus('Loading pre-recorded Read aloud clips for "' + pack.title + '"...'); wait.then(run); }
+    var wait = ensureAllDepsForPacks([pack]);
+    if (wait) { showStatus('Loading builders for "' + pack.title + '"...'); wait.then(run); }
     else run();
   }
 
@@ -2416,7 +3492,8 @@
 
   function buildFilteredZipBundle(customFilters, pathwayLabel, opts) {
     var f = customFilters || filters;
-    var matches = catalog.filterPacks(f);
+    var reading = opts && opts.readingPacks;
+    var matches = reading || catalog.filterPacks(f);
     var direct = matches.filter(function (p) { return p.directDownload; });
     var draftOnly = matches.filter(function (p) { return !p.directDownload; });
     if (!direct.length) {
@@ -2436,8 +3513,18 @@
     var scriptFiles = [];
     direct.forEach(function (pack) {
       var built = buildPackPacket(pack);
-      zip.add(built.name, built.html);
-      added.push({ name: built.name, pack: pack });
+      var name = built.name;
+      if (reading) {
+        var track = String(pack.msTrack || pack.hsTrack || '').replace(/^ms_/, '');
+        var week = pack.msWeek || pack.hsWeek;
+        if (pack.buildKind === 'hs_placement') name = 'Reading-starter-' + (udl.form === 'B' ? 'B' : 'A') + '.html';
+        else {
+          if (!track || !week) throw new Error('Missing reading track or week. Open an individual week.');
+          name = (track === 'advanced' ? 'stretch' : track) + '-week-' + String(week).padStart(2, '0') + '.html';
+        }
+      }
+      zip.add(name, built.html);
+      added.push({ name: name, pack: pack });
       if (wantScripts && !isCheckStarterPack(pack)) {
         try {
           var diHtml = buildPackDiScriptHtml(pack);
@@ -2471,6 +3558,17 @@
       '',
       'Included student files:',
     ];
+    if (reading) readme.splice(7, 0,
+      'Teacher library. Keep the full folder with staff. Share only the selected learner file.',
+      'Reading 3.2. Weekly revisions start with r3-. The same starter letter is the same form in both grade bands.',
+      'Includes one informal starter and three sets of twelve weekly choices. Start with one week.',
+      'Start with a code. A reading file keeps work in the open tab. Save a pause file before closing.',
+      'Open the same activity, enter the same code and choose Continue from a pause file. Save the finished result for your teacher.',
+      'Keep all downloads private. Clear this turn before sharing a device. Old versions can retain work in the browser.',
+      'The included starter is Form ' + (udl.form === 'B' ? 'B' : 'A') + '. Only A and B are available. Reserve the other form for a different day.',
+      'Confirm each starting point on new work. Check oral reading separately with a listener.',
+      'Use feedback during practice. Check the same skill on an unfamiliar example later.',
+      'Use Teacher reading plans for mixed goals, a learner sheet, a delayed check and return tracking.', '');
     var effectivePackLangLabel = function (pack, udlOpt) {
       var info = packLangBadgeInfo(pack);
       var langs = [];
@@ -2521,7 +3619,7 @@
     return {
       parts: parts,
       bytes: zip.bytes,
-      zipName: buildZipName(added.length, f),
+      zipName: reading ? 'packets-reading-library-' + f.gradeBand + '-3.2.zip' : buildZipName(added.length, f),
       direct: direct,
       draftOnly: draftOnly,
       scriptsAdded: scriptFiles.length,
@@ -2531,9 +3629,10 @@
   function downloadPathwayZip(pw) {
     if (!pw || !pw.gradeBand) return;
     var pwFilters = { subject: 'All', gradeBand: pw.gradeBand, features: [], query: '' };
+    var reading = readingCardPacks(pw);
     var run = function () {
       try {
-        var bundle = buildFilteredZipBundle(pwFilters, pw.label);
+        var bundle = buildFilteredZipBundle(pwFilters, pw.label, { readingPacks: reading });
         if (!bundle) return;
         downloadBlob(new Blob(bundle.parts, { type: 'application/zip' }), bundle.zipName);
         var msg = 'Saved ' + bundle.zipName + ' (' + fileSize(bundle.bytes) + ') for ' + pw.label + ' with ' + bundle.direct.length + ' offline student ' + (bundle.direct.length === 1 ? 'file' : 'files') + ' and README-starter-packs.txt.';
@@ -2545,9 +3644,23 @@
         showStatus((err && err.message) || 'Could not build that pathway ZIP.');
       }
     };
-    var directKinds = catalog.filterPacks(pwFilters).filter(function (p) { return p.directDownload; }).map(function (p) { return p.buildKind; });
-    var wait = ensureReadAloudClipsForKinds(directKinds);
-    if (wait) { showStatus('Loading pre-recorded Read aloud clips for ' + pw.label + '...'); wait.then(run); }
+    if (reading) {
+      var builders = ensureHsReadingBuilders();
+      if (builders) {
+        showStatus('Loading the reading activities for this library...');
+        var retry = function () { showStatus('The reading activities could not load. Reload the full page or open a saved library.'); };
+        builders.then(function () {
+          if (!window.AlloPacketHsPlacement || !window.AlloPacketGrammar || !window.AlloGrammarBank ||
+              !window.AlloPacketMorphology || !window.AlloMorphologyBank || !window.AlloPacketComprehension || !window.AlloCompPassages) retry();
+          else run();
+        }, retry);
+      }
+      else run();
+      return;
+    }
+    var directPacks = catalog.filterPacks(pwFilters).filter(function (p) { return p.directDownload; });
+    var wait = ensureAllDepsForPacks(directPacks);
+    if (wait) { showStatus('Loading builders for ' + pw.label + '...'); wait.then(run); }
     else run();
   }
 
@@ -2568,9 +3681,9 @@
         showStatus((err && err.message) || 'Could not build the starter pack ZIP.');
       }
     };
-    var directKinds = catalog.filterPacks(filters).filter(function (p) { return p.directDownload; }).map(function (p) { return p.buildKind; });
-    var wait = ensureReadAloudClipsForKinds(directKinds);
-    if (wait) { showStatus('Loading pre-recorded Read aloud clips for filtered packs...'); wait.then(run); }
+    var directPacks = catalog.filterPacks(filters).filter(function (p) { return p.directDownload; });
+    var wait = ensureAllDepsForPacks(directPacks);
+    if (wait) { showStatus('Loading builders for filtered packs...'); wait.then(run); }
     else run();
   }
 
@@ -2594,9 +3707,9 @@
         showStatus((err && err.message) || 'Could not prepare the starter packs for Collect by sealed QR.');
       }
     };
-    var directKinds = catalog.filterPacks(filters).filter(function (p) { return p.directDownload; }).map(function (p) { return p.buildKind; });
-    var wait = ensureReadAloudClipsForKinds(directKinds);
-    if (wait) { showStatus('Loading pre-recorded Read aloud clips for filtered packs...'); wait.then(run); }
+    var directPacks = catalog.filterPacks(filters).filter(function (p) { return p.directDownload; });
+    var wait = ensureAllDepsForPacks(directPacks);
+    if (wait) { showStatus('Loading builders for filtered packs...'); wait.then(run); }
     else run();
   }
 
@@ -2622,8 +3735,8 @@
         showStatus((err && err.message) || 'Could not open preview.');
       }
     };
-    var wait = ensureReadAloudClipsForKinds(pack && pack.buildKind);
-    if (wait) { showStatus('Loading pre-recorded Read aloud clips for "' + pack.title + '"...'); wait.then(run); }
+    var wait = ensureAllDepsForPacks([pack]);
+    if (wait) { showStatus('Loading builders for "' + pack.title + '"...'); wait.then(run); }
     else run();
   }
 
@@ -2715,9 +3828,12 @@
     syncDropdownCounts();
     var matches = catalog.filterPacks(filters);
     var total = catalog.PACKS.length;
+    var directCount = matches.filter(function (p) { return p.directDownload; }).length;
     var countEl = $('packs-count');
     if (countEl) {
-      countEl.textContent = 'Showing ' + matches.length + ' of ' + total + ' starter ' + (total === 1 ? 'pack' : 'packs') + '.';
+      var band = filters.gradeBand === 'All' ? '' : ' for grades ' + filters.gradeBand.replace('-', '\u2013');
+      countEl.textContent = 'Showing ' + matches.length + ' of ' + total + ' starter ' + (total === 1 ? 'pack' : 'packs') + band + '.' +
+        (band && directCount && directCount < matches.length ? ' ' + directCount + ' available in the ZIP.' : '');
     }
     var clearBtn = $('btn-clear-filters');
     var copyBtn = $('btn-copy-filter-link');
@@ -2725,7 +3841,6 @@
     var zipBtn = $('btn-download-zip');
     var sealBtn = $('btn-seal-zip');
     var active = hasActiveFilters();
-    var directCount = matches.filter(function (p) { return p.directDownload; }).length;
     if (zipBtn) {
       zipBtn.disabled = directCount === 0;
       zipBtn.textContent = directCount
@@ -2775,6 +3890,8 @@
       var isHighlighted = !!highlightedPackId && pack.id === highlightedPackId;
       var card = el('article', 'pack-card' + (isHighlighted ? ' is-highlighted' : ''));
       card.setAttribute('data-pack-id', pack.id);
+      card.setAttribute('data-cvd-cue', pack.directDownload ? 'readiness-direct' : 'readiness-maker');
+      card.setAttribute('data-pack-category-cue', 'category-' + cueSlug(pack.subject));
       if (isHighlighted) {
         card.setAttribute('data-pack-highlighted', 'true');
         highlightedNode = card;
@@ -2782,7 +3899,9 @@
       }
 
       var meta = el('div', 'pack-meta');
-      meta.appendChild(el('span', 'pack-tag', pack.subject));
+      var tagEl = el('span', 'pack-tag', pack.subject);
+      tagEl.setAttribute('data-cvd-cue', 'category-' + cueSlug(pack.subject));
+      meta.appendChild(tagEl);
       meta.appendChild(el('span', '', 'Typical: Grades ' + pack.gradeBand));
       meta.appendChild(el('span', '', '\u00b7 ' + pack.makerName));
       if (pack.standards) meta.appendChild(el('span', 'pack-std', pack.standards));
@@ -3038,9 +4157,7 @@
 
     if (highlightedNode && highlightedPack) {
       showStatus('Linked starter pack: "' + highlightedPack.title + '". Download it right away or customize it in ' + highlightedPack.makerName + '.');
-      if (typeof highlightedNode.scrollIntoView === 'function') {
-        try { highlightedNode.scrollIntoView({ block: 'center' }); } catch (_) {}
-      }
+      safeScrollIntoView(highlightedNode, { block: 'center' });
     }
   }
 
@@ -3050,6 +4167,7 @@
     var formSel = $('f-packs-form');
     var langSel = $('f-packs-lang');
     var refEl = $('f-packs-reflection');
+    var dvEl = $('packs-device-voice');
     var resetBtn = $('btn-reset-udl-defaults');
     if (fontSel) {
       fontSel.addEventListener('change', function (e) {
@@ -3076,6 +4194,11 @@
         setUdlDefaults({ selfReflection: !!e.target.checked });
       });
     }
+    if (dvEl) {
+      dvEl.addEventListener('change', function (e) {
+        setUdlDefaults({ deviceVoice: !!e.target.checked });
+      });
+    }
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
         resetUdlDefaults();
@@ -3085,8 +4208,20 @@
   }
 
   function wireEvents() {
-    $('f-subject').addEventListener('change', function (e) { highlightedPackId = ''; filters.subject = e.target.value; drawFeaturePills(); drawGrid(); });
-    $('f-grade').addEventListener('change', function (e) { highlightedPackId = ''; filters.gradeBand = e.target.value; drawFeaturePills(); drawGrid(); });
+    ensureSrStatus();
+    var metaActions = document.querySelector('.filter-meta-actions');
+    if (metaActions && !$('packs-cvd-toggle')) {
+      var cvdBtn = el('button', 'btn btn-small', cvdOn ? 'Colorblind palette: On' : 'Colorblind palette');
+      cvdBtn.type = 'button';
+      cvdBtn.id = 'packs-cvd-toggle';
+      cvdBtn.setAttribute('data-cvd-toggle', '1');
+      cvdBtn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+      cvdBtn.addEventListener('click', toggleCvdPalette);
+      metaActions.appendChild(cvdBtn);
+    }
+    if (metaActions) wireRovingBar(metaActions, 'button');
+    $('f-subject').addEventListener('change', function (e) { highlightedPackId = ''; filters.subject = e.target.value; drawFeaturePills(); drawGrid(); announce('Filtered by subject: ' + e.target.value + '.'); });
+    $('f-grade').addEventListener('change', function (e) { highlightedPackId = ''; filters.gradeBand = e.target.value; drawFeaturePills(); drawGrid(); announce('Filtered by grade band: ' + e.target.value + '.'); });
     var searchEl = $('f-search');
     if (searchEl) {
       searchEl.setAttribute('aria-keyshortcuts', '/');
@@ -3102,18 +4237,102 @@
           searchEl.value = '';
           drawFeaturePills();
           drawGrid();
+          return;
+        }
+        if (ev && !ev.isComposing && ev.keyCode !== 229 && (ev.key === 'ArrowDown' || (ev.key === 'Enter' && searchEl.value.trim()))) {
+          var firstAction = document.querySelector('#pack-grid .pack-card:not([hidden]) button, #pack-grid .pack-card:not([hidden]) a[href]');
+          if (firstAction && typeof firstAction.focus === 'function') {
+            ev.preventDefault();
+            firstAction.focus();
+          }
         }
       });
+      var filterParent = searchEl.closest ? searchEl.closest('.filters, .filter-bar, section, main') : null;
+      if (filterParent && !document.getElementById('packs-quick-picks')) {
+        var qp = el('div', 'packs-quick-picks');
+        qp.id = 'packs-quick-picks';
+        qp.setAttribute('role', 'group');
+        qp.setAttribute('aria-label', 'Quick-pick starter pack bundles');
+        [
+          { id: 'k2', label: 'K\u20132 Phonics & Early Math', subject: 'All', gradeBand: 'K-2', query: '' },
+          { id: 'g35', label: 'Grades 3\u20135 Fluency & Math', subject: 'All', gradeBand: '3-5', query: '' },
+          { id: 'g612', label: 'Grades 6\u201312 Reading', subject: 'All', gradeBand: '6-12', query: '' },
+          { id: 'sped', label: 'Special Ed, AAC & Focus', subject: 'All', gradeBand: 'All', query: 'AAC' },
+          { id: 'reset', label: 'Reset all', subject: 'All', gradeBand: 'All', query: '' },
+        ].forEach(function (preset) {
+          var b = el('button', 'btn btn-small', preset.label);
+          b.type = 'button';
+          b.setAttribute('data-packs-quick-pick', preset.id);
+          b.setAttribute('data-cvd-cue', 'quick-' + preset.id);
+          b.addEventListener('click', function () {
+            highlightedPackId = '';
+            filters.subject = preset.subject;
+            filters.gradeBand = preset.gradeBand;
+            filters.features = [];
+            filters.query = preset.query;
+            if ($('f-subject')) {
+              var hasSubj = Array.prototype.some.call($('f-subject').options, function (o) { return o.value === preset.subject; });
+              $('f-subject').value = hasSubj ? preset.subject : 'All';
+            }
+            if ($('f-grade')) {
+              var hasGr = Array.prototype.some.call($('f-grade').options, function (o) { return o.value === preset.gradeBand; });
+              $('f-grade').value = hasGr ? preset.gradeBand : 'All';
+              if (!hasGr) filters.gradeBand = 'All';
+            }
+            searchEl.value = preset.query;
+            drawFeaturePills();
+            drawGrid();
+            announce('Applied quick filter: ' + preset.label + '.');
+          });
+          qp.appendChild(b);
+        });
+        filterParent.insertBefore(qp, filterParent.firstChild);
+        wireRovingBar(qp, 'button');
+      }
       document.addEventListener('keydown', function (ev) {
-        if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (!ev || ev.defaultPrevented || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
         var t = ev.target;
         var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-        if (t && t.closest && t.closest('[role="dialog"]')) return;
-        if (searchEl.disabled || searchEl.hidden || (searchEl.closest && searchEl.closest('[hidden]'))) return;
-        ev.preventDefault();
-        if (typeof searchEl.focus === 'function') searchEl.focus();
-        if (typeof searchEl.select === 'function') searchEl.select();
+        var inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!(t && t.isContentEditable);
+        if (t && t.closest && t.closest('[role="dialog"], dialog[open]')) return;
+        var k = String(ev.key || '');
+        if (k === '/' && !inField) {
+          if (searchEl.disabled || searchEl.hidden || (searchEl.closest && searchEl.closest('[hidden]'))) return;
+          ev.preventDefault();
+          if (typeof searchEl.focus === 'function') searchEl.focus();
+          if (typeof searchEl.select === 'function') searchEl.select();
+          return;
+        }
+        if ((k === 'c' || k === 'C') && !inField) {
+          ev.preventDefault();
+          toggleCvdPalette();
+          return;
+        }
+        if (k === 'Escape' && !inField) {
+          var statusBox = $('pack-action-status');
+          if (statusBox && !statusBox.hidden) {
+            ev.preventDefault();
+            statusBox.hidden = true;
+            statusBox.textContent = '';
+            announce('Dismissed status notice.');
+            return;
+          }
+          var openFold = document.querySelector('#library details[open], #about-page[open]');
+          if (openFold) {
+            ev.preventDefault();
+            openFold.open = false;
+            var sum = openFold.querySelector('summary');
+            if (sum && typeof sum.focus === 'function') sum.focus();
+            announce('Closed expanded panel.');
+            return;
+          }
+          if (Object.keys(openPackIds).length) {
+            ev.preventDefault();
+            openPackIds = Object.create(null);
+            drawGrid();
+            announce('Collapsed pack details.');
+          }
+        }
       });
     }
     wireUdlEvents();
@@ -3143,18 +4362,29 @@
         var url = buildFilterUrl();
         var onCopied = function () { showStatus('Copied filtered starter library link to clipboard.'); };
         var execFallback = function () {
+          var prevFocus = typeof document !== 'undefined' && document.activeElement;
+          var ta = null;
+          var ok = false;
           try {
             if (typeof document !== 'undefined' && document.body && typeof document.execCommand === 'function') {
-              var ta = document.createElement('textarea');
-              ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              ta = document.createElement('textarea');
+              ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
               document.body.appendChild(ta); ta.focus(); ta.select();
-              var ok = document.execCommand('copy');
-              document.body.removeChild(ta);
-              if (ok) { onCopied(); return; }
+              ok = document.execCommand('copy');
             }
-          } catch (_) {}
+          } catch (_) {
+          } finally {
+            if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+            try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+          }
+          if (ok) { onCopied(); return; }
           showStatus('Filtered link ready to copy: ' + url);
         };
+        var _h = window.AlloPacketStudioHelpers;
+        if (_h && typeof _h.copyTextSafe === 'function') {
+          _h.copyTextSafe(url, document, window, { onOk: onCopied, onFail: function () { showStatus('Filtered link ready to copy: ' + url); } });
+          return;
+        }
         try {
           if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
             window.navigator.clipboard.writeText(url).then(onCopied, execFallback);
@@ -3164,13 +4394,113 @@
         } catch (_) { execFallback(); }
       });
     }
+    var back = $('btn-back-pathways');
+    if (back) back.addEventListener('click', function () {
+      var pathways = $('scope-pathways');
+      if (pathways) pathways.open = true;
+      revealPathwayTarget(lastPackPathway || document.querySelector('#scope-pathways > summary'));
+    });
     $('btn-clear-filters').addEventListener('click', function () {
       clearAllFilters(false);
     });
     var detailsBtn = $('btn-toggle-details');
     if (detailsBtn) detailsBtn.addEventListener('click', toggleAllDetails);
+    var deskKitBtn = $('btn-packs-literacy-desk-kit');
+    if (deskKitBtn) {
+      deskKitBtn.addEventListener('click', function () {
+        deskKitBtn.disabled = true;
+        showStatus('Building K–12 Printable Literacy Desk Kit (.zip)...');
+        Promise.all([
+          loadLocalScript('packets_heart_words_en.js', 'data-allo-heart-words', function () { return !!window.AlloPacketHeartWords; }),
+          loadLocalScript('packets_cognate_bridge.js', 'data-allo-cognate-bridge', function () { return !!window.AlloPacketCognateBridge; }),
+          loadLocalScript('packets_family_note.js', 'data-allo-family-note', function () { return !!window.AlloPacketFamilyNote; }),
+          loadLocalScript('packets_sound_wall_card.js', 'data-allo-sound-wall-card', function () { return !!window.AlloPacketSoundWallCard; }),
+          loadLocalScript('packets_literacy_desk_cards.js', 'data-allo-lit-desk-cards', function () { return !!window.AlloPacketLiteracyDeskCards; }),
+        ]).then(function () {
+          var dcApi = window.AlloPacketLiteracyDeskCards;
+          var zipApi = window.AlloPacketZip;
+          if (!dcApi || typeof dcApi.buildCompleteLiteracyDeskKitZip !== 'function' || !zipApi) {
+            throw new Error('Literacy Desk Kit builder did not load.');
+          }
+          var udlFont = (udlDefaults && udlDefaults.font) || 'arial';
+          var lang = (udlDefaults && udlDefaults.homeLang && udlDefaults.homeLang !== 'none') ? udlDefaults.homeLang : 'en';
+          var kit = dcApi.buildCompleteLiteracyDeskKitZip({
+            zipApi: zipApi,
+            soundWallCard: window.AlloPacketSoundWallCard,
+            heartWords: window.AlloPacketHeartWords,
+            cognateBridge: window.AlloPacketCognateBridge,
+            familyNote: window.AlloPacketFamilyNote,
+            homeLang: lang,
+            font: udlFont,
+          });
+          var blob = new Blob(kit.parts, { type: 'application/zip' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = kit.fileName;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          showStatus('Downloaded ' + kit.fileName + ' (' + kit.files.length + ' print-ready files: Sound-Wall, Heart-Word Flashcards, Elkonin Boxes, Syllable/Morpheme, Writing/Revision, 3-Up Fluency Bookmarks, Frayer Cards, DI Table Card, Family Quick-Guide & Teacher Guide).');
+        }).catch(function (err) {
+          showStatus('Could not build Literacy Desk Kit: ' + String((err && err.message) || err));
+        }).finally(function () { deskKitBtn.disabled = false; });
+      });
+    }
+    var famGuideBtn = $('btn-packs-family-guide');
+    if (famGuideBtn) {
+      famGuideBtn.addEventListener('click', function () {
+        famGuideBtn.disabled = true;
+        showStatus('Building Family Literacy Quick-Guide (.html)...');
+        Promise.all([
+          loadLocalScript('packets_family_note.js', 'data-allo-family-note', function () { return !!window.AlloPacketFamilyNote; }),
+          loadLocalScript('packets_literacy_desk_cards.js', 'data-allo-lit-desk-cards', function () { return !!window.AlloPacketLiteracyDeskCards; }),
+        ]).then(function () {
+          var dcApi = window.AlloPacketLiteracyDeskCards;
+          if (!dcApi || typeof dcApi.buildFamilyLiteracyHandbookHtml !== 'function') throw new Error('Family guide builder did not load.');
+          var lang = (udlDefaults && udlDefaults.homeLang && udlDefaults.homeLang !== 'none') ? udlDefaults.homeLang : 'en';
+          var udlFont = (udlDefaults && udlDefaults.font) || 'arial';
+          var res = dcApi.buildFamilyLiteracyHandbookHtml({
+            homeLang: lang,
+            font: udlFont,
+            familyNote: window.AlloPacketFamilyNote,
+          });
+          var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = res.fileName;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          showStatus('Downloaded ' + res.fileName + ' (zero-script 7-routine Family Literacy Quick-Guide).');
+        }).catch(function (err) {
+          showStatus('Could not build Family Literacy Quick-Guide: ' + String((err && err.message) || err));
+        }).finally(function () { famGuideBtn.disabled = false; });
+      });
+    }
+    var readLogBtn = $('btn-packs-reading-log');
+    if (readLogBtn) {
+      readLogBtn.addEventListener('click', function () {
+        readLogBtn.disabled = true;
+        showStatus('Building 20-Day Independent & Family Reading Log (.html)...');
+        loadLocalScript('packets_literacy_desk_cards.js', 'data-allo-lit-desk-cards', function () { return !!window.AlloPacketLiteracyDeskCards; }).then(function () {
+          var dcApi = window.AlloPacketLiteracyDeskCards;
+          if (!dcApi || typeof dcApi.buildReadingLogTrackerHtml !== 'function') throw new Error('Reading Log builder did not load.');
+          var udlFont = (udlDefaults && udlDefaults.font) || 'arial';
+          var res = dcApi.buildReadingLogTrackerHtml({ font: udlFont, days: 20 });
+          var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = res.fileName;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          showStatus('Downloaded ' + res.fileName + ' (zero-script printable 20-day K–12 Reading Log).');
+        }).catch(function (err) {
+          showStatus('Could not build Reading Log: ' + String((err && err.message) || err));
+        }).finally(function () { readLogBtn.disabled = false; });
+      });
+    }
     window.addEventListener('hashchange', function () {
       if (applyHashFilters()) {
+        drawHsReadingPathway();
+        drawMathPathway();
         drawFeaturePills();
         drawGrid();
       }
@@ -3195,6 +4525,12 @@
     packLitTeachAction: packLitTeachAction,
     packLessonBlockHref: packLessonBlockHref,
     packOfflineQuizHref: packOfflineQuizHref,
+    downloadHsTrackZip: downloadHsTrackZip,
+    downloadMsTrackZip: downloadMsTrackZip,
+    downloadElemTrackZip: downloadElemTrackZip,
+    downloadMathTrackZip: downloadMathTrackZip,
+    downloadMathWeeklyTrackZip: downloadMathWeeklyTrackZip,
+    prefersReducedMotion: prefersReducedMotion,
   };
   window.AlloPacketPacks = publicApi;
 
@@ -3208,6 +4544,7 @@
     udlDefaults.form = loadedUdl.form;
     udlDefaults.bilingualLang = loadedUdl.bilingualLang;
     udlDefaults.selfReflection = !!loadedUdl.selfReflection;
+    udlDefaults.deviceVoice = !!loadedUdl.deviceVoice;
     syncUdlControls();
 
     catalog = window.AlloPacketStarterPacks || null;

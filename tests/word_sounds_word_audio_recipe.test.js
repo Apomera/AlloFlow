@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 // The carrier recipe of dev-tools/build_word_sounds_word_audio.cjs (--recipe sentence, --dtype, --carrier,
 // --trim gentle, --loudness, --bitrate), on made-up sound: no browser, no speech model, no ffmpeg.
@@ -181,10 +182,7 @@ describe('one loudness for every clip', () => {
 describe('the --dtype engine path', () => {
   it('writes WAV exactly as the loader\'s worker does (its float32ToWav, run beside this one)', () => {
     const source = readFileSync('kokoro_tts_loader.js', 'utf8');
-    const from = source.indexOf('const FADE_IN_MS = 2;'), to = source.indexOf('function concatWavBuffers', from);
-    expect(from).toBeGreaterThan(0);
-    expect(to).toBeGreaterThan(from);
-    const loader = new Function(source.slice(from, to) + '\nreturn float32ToWav;')();
+    const loader = new Function(sliceBetween(source, 'const FADE_IN_MS = 2;', 'function concatWavBuffers', { file: 'kokoro_tts_loader.js', label: 'float32ToWav' }) + '\nreturn float32ToWav;')();
     let seed = 3;
     const random = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed / 0x3fffffff - 1) * 1.1; };
     for (const n of [0, 3, 50, 2400, 24000]) {

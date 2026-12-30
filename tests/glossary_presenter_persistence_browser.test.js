@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -8,7 +9,7 @@ const { glossaryMediaProps } = require('./helpers/glossary_media_fixture.cjs');
 const shell = readFileSync('AlloFlowANTI.txt', 'utf8');
 // Exercise the functional mutation used by the host, including separate
 // generated-content/history copies and its artifact-instance boundary.
-const mutation = shell.slice(shell.indexOf('  const onUpdateResource = useCallback('), shell.indexOf('  const handleNoteUpdate = useCallback('));
+const mutation = sliceBetween(shell, '  const onUpdateResource = useCallback(', '  const handleNoteUpdate = useCallback(', { file: 'AlloFlowANTI.txt' });
 let browser;
 beforeAll(async () => { browser = await chromium.launch({ headless: true }); }, 90_000);
 afterAll(async () => { await browser?.close(); }, 90_000);

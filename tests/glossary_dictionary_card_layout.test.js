@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
@@ -455,7 +456,9 @@ describe('glossary structured dictionary card layout and typography', () => {
     expect(css).toContain('[data-glossary-phonics-popup="true"]');
     expect(css).toContain('dialog[data-glossary-image-dialog="true"]');
     expect(css).toContain('thead[data-glossary-thead-visible="false"]');
-    expect(css).toContain('[data-flashcard-quiz-state="dimmed"]{opacity:0.72 !important;}');
+    expect(css).toContain('[data-flashcard-quiz-state="dimmed"]{opacity:1 !important;border-style:dashed !important;}');
+    expect(css).toContain('.theme-contrast [data-glossary-flashcard-dialog="true"] button[data-flashcard-quiz-option]{background-color:#000000 !important;color:#ffff00 !important;');
+    expect(css).toContain('button[data-flashcard-quiz-option] span{color:inherit !important;}');
   });
 
   it('formats bold translated headwords, RTL direction, and print row guards in offline Study Sheet HTML without spoiling Self-Quiz HTML', () => {
@@ -549,7 +552,7 @@ describe('glossary structured dictionary card layout and typography', () => {
       act(() => st.querySelector('[data-glossary-mark-got-it="entry:hipotesis"]').click());
       const complete = st.querySelector('[data-glossary-study-complete="true"]');
       expect(complete).not.toBeNull();
-      expect(complete.textContent).toContain('All 2 words mastered!');
+      expect(complete.textContent).toContain('You marked all 2 words familiar.');
       act(() => complete.querySelector('[data-glossary-study-launch-flashcards="true"]').click());
       expect(launchInteractiveFlashcards).toHaveBeenCalledWith('standard');
     } finally {
@@ -620,8 +623,9 @@ describe('glossary structured dictionary card layout and typography', () => {
       await act(async () => { copyBtn.click(); });
       expect(writeText).toHaveBeenCalledTimes(1);
       const copied = writeText.mock.calls[0][0];
-      // 674ad195a5: the headword line now carries its part of speech / tier metadata.
-      expect(copied).toContain('proceso (Academic) — Una serie de pasos');
+      // The headword line carries part of speech / syllables / phonetics, but not the tier (dropped in e2aed17cf4).
+      expect(copied).toContain('proceso — Una serie de pasos');
+      expect(copied).not.toContain('(Academic)');
       expect(copied).toContain('El proceso de fotosíntesis produce oxígeno.');
       expect(copied).toContain('English: process: A series of actions');
       expect(c.querySelector('[data-glossary-copy-status="true"]')?.textContent).toContain('Copied 2 words');
@@ -642,7 +646,7 @@ describe('glossary structured dictionary card layout and typography', () => {
       act(() => c.querySelector('[data-glossary-mark-got-it="entry:proceso"]').click());
       act(() => c.querySelector('[data-glossary-mark-got-it="entry:hipotesis"]').click());
       act(() => c.querySelector('[data-glossary-study-filter="review"]').click());
-      expect(c.querySelector('[data-glossary-study-empty="true"]')?.textContent).toContain('Every word is mastered');
+      expect(c.querySelector('[data-glossary-study-empty="true"]')?.textContent).toContain('You marked every word familiar');
 
       // 5. Flashcard 1/2 rating in Flip mode & 1-4 selection in Quiz mode.
       const setFlashcardIndex = vi.fn();
@@ -888,7 +892,7 @@ describe('glossary structured dictionary card layout and typography', () => {
       const quizBtn = multi.querySelector('[data-glossary-download-selfquiz="true"]');
       const copyBtn = multi.querySelector('[data-glossary-copy-list="true"]');
       expect(studyBtn.textContent.trim()).toBe('Study Sheet');
-      expect(quizBtn.textContent.trim()).toBe('Self-Quiz');
+      expect(quizBtn.textContent.trim()).toBe('Download Self-Quiz');
       expect(copyBtn.textContent.trim()).toBe('Copy word list');
       expect(studyBtn.querySelector('svg[data-icon="filetext"]')).not.toBeNull();
       expect(quizBtn.querySelector('svg[data-icon="listchecks"]')).not.toBeNull();
@@ -959,7 +963,7 @@ describe('glossary structured dictionary card layout and typography', () => {
 
       // 5. Dispatcher normalizes root field aliases (language/gloss) and string-formatted roots cleanly
       const dispSrc = readFileSync('generate_dispatcher_source.jsx', 'utf8');
-      const dispHarness = new Function(dispSrc.slice(0, dispSrc.indexOf('const handleGenerate')) + '\nreturn { normalizeGlossaryTerms, parseWordListGlossary };')();
+      const dispHarness = new Function(dispSrc.slice(0, indexOfOrThrow(dispSrc, 'const handleGenerate')) + '\nreturn { normalizeGlossaryTerms, parseWordListGlossary };')();
       const normalized = dispHarness.normalizeGlossaryTerms([
         {
           term: 'adaptation',

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -239,10 +240,7 @@ describe('pattern detective needs three different facts as evidence', () => {
 
 describe('sieve: re-pressing a number crossed out in this pass', () => {
   const src = fs.readFileSync(FILE, 'utf8');
-  const start = src.indexOf('var DIFFICULTY = {');
-  const end = src.indexOf("window.StemLab.registerTool('multtable'", start);
-  // eslint-disable-next-line no-new-func
-  const E = new Function('window', src.slice(start, end) + '\nreturn { sieveInit, sieveAct };')({});
+  const E = new Function('window', sliceBetween(src, 'var DIFFICULTY = {', "window.StemLab.registerTool('multtable'", { file: FILE }) + '\nreturn { sieveInit, sieveAct };')({});
   it('says it is already crossed out, not "crossed out as a multiple of" the same prime', () => {
     let s = E.sieveInit(30);
     for (const act2 of [{ type: 'one', choice: 'cross' }, { type: 'cell', n: 2 }, { type: 'predict', yes: true }, { type: 'cell', n: 4 }]) s = E.sieveAct(s, act2).s;

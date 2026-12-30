@@ -156,11 +156,13 @@ window.AlloModules.AltFormatExports = {
   braille: _buildBrailleBrf,
   brailleOmissionSummary: _inspectBrailleExport,
   plainText: _altFmtHtmlToPlainText,
+  staticReadAlongControls: _alloStaticReadAlongControls,
   validateEpub: validateEpubStructure,
 };
 // Shared narration semantics for the app and the MCP adapter.
 window.AlloModules.DocumentNarrationExports = {
   naturalText: _audioReadyText, accessibleText: _srStyleTextFromHtml,
+  prepareFields: _alloPrepareStaticFields,
   projectSpeech: _alloProjectSpeech,
   sanitize: _viewSanitizeMarkupForExport, concat: _concatAudioBlobs,
   epubAudio: _epubCoreAudioBlob, smil: _buildMoSmil, opf: _buildMoOpf, nav: _buildMoNavXhtml,
@@ -317,7 +319,7 @@ function buildNarrationTextModule(src) {
     const helperSource = _collectReachableSource(src, ['_audioReadyText', '_srStyleTextFromHtml', '_viewSanitizeMarkupForExport']);
     const result = esbuild.buildSync({
         stdin: {
-            contents: helperSource + '\nexport { _alloProjectSpeech as projectSpeech, _audioReadyText as naturalText, _srStyleTextFromHtml as accessibleText, _viewSanitizeMarkupForExport as sanitize };\n',
+            contents: helperSource + '\nexport { _alloPrepareStaticFields as prepareFields, _alloProjectSpeech as projectSpeech, _audioReadyText as naturalText, _srStyleTextFromHtml as accessibleText, _viewSanitizeMarkupForExport as sanitize };\n',
             loader: 'jsx',
             resolveDir: ROOT,
             sourcefile: '_tmp_narration_text.jsx',
@@ -337,7 +339,7 @@ function buildNarrationTextModule(src) {
 function buildDocumentExportersModule(src) {
     const helperSource = _collectReachableSource(src, [
         '_buildAccessibleOfficeExport', '_mathmlToOmmlXml', '_rasterizeSvgToPngDataUrl', '_resolveActiveBrandForOffice', '_htmlToDocxSpec',
-        '_buildEpubPackageFiles', '_buildDaisyPackageFiles', '_buildBrailleBrf', '_inspectBrailleExport', '_altFmtHtmlToPlainText', 'validateEpubStructure',
+        '_buildEpubPackageFiles', '_buildDaisyPackageFiles', '_buildBrailleBrf', '_inspectBrailleExport', '_altFmtHtmlToPlainText', '_alloStaticReadAlongControls', 'validateEpubStructure',
         '_audioReadyText', '_srStyleTextFromHtml', '_viewSanitizeMarkupForExport', '_concatAudioBlobs', '_epubCoreAudioBlob', '_buildMoSmil', '_buildMoOpf', '_buildMoNavXhtml',
     ]);
     const transformed = esbuild.transformSync(helperSource, {
@@ -367,10 +369,12 @@ window.AlloModules.AltFormatExports = {
   braille: _buildBrailleBrf,
   brailleOmissionSummary: _inspectBrailleExport,
   plainText: _altFmtHtmlToPlainText,
+  staticReadAlongControls: _alloStaticReadAlongControls,
   validateEpub: validateEpubStructure,
 };
 window.AlloModules.DocumentNarrationExports = {
   naturalText: _audioReadyText, accessibleText: _srStyleTextFromHtml,
+  prepareFields: _alloPrepareStaticFields,
   projectSpeech: _alloProjectSpeech,
   sanitize: _viewSanitizeMarkupForExport, concat: _concatAudioBlobs,
   epubAudio: _epubCoreAudioBlob, smil: _buildMoSmil, opf: _buildMoOpf, nav: _buildMoNavXhtml,

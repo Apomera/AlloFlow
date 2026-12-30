@@ -1,0 +1,110 @@
+{
+  "schema": "alloflow.doc_validation.v1",
+  "id": "rydberg_interferometry",
+  "title": "Voltage and power-frequency electric field measurements with Rydberg-atom interferometry",
+  "profile": "PDF/UA-2",
+  "reportDate": "December 16, 2026",
+  "provenance": "backfilled_from_05_ACCESSIBILITY_CHECK_REPORT.html",
+  "rawSourceReport": "05_ACCESSIBILITY_CHECK_REPORT.html",
+  "before": {
+    "failedChecks": 2814,
+    "failedRules": 10,
+    "passedChecks": null,
+    "passedRules": null,
+    "compliant": null
+  },
+  "after": {
+    "failedChecks": 0,
+    "passedChecks": 183638,
+    "failedRules": 0,
+    "passedRules": 1727,
+    "compliant": null,
+    "axeViolations": 0
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": null,
+    "incomplete": null
+  },
+  "equalAccess": {
+    "failures": 0,
+    "reviewRules": 4,
+    "potential": 4,
+    "manual": 0,
+    "score": 92
+  },
+  "wordCoverage": {
+    "matched": 5112,
+    "total": 5305
+  },
+  "aiReviewStatus": "unknown",
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required.",
+  "altFormats": {
+    "largePrint": {
+      "file": "06_LARGE_PRINT_18PT.html",
+      "bytes": 596642,
+      "sha256": "9fcffa1d4f033796022003d72aa92fb89d6270c7d5811da96265a37ca16c54b3",
+      "fontSizePt": 18,
+      "standard": "APH/ACB-Large-Print-18pt",
+      "lowVisionToolbar": true
+    },
+    "beforeAfter": {
+      "file": "07_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 55199,
+      "sha256": "761c032affcbb6b698ccc792a8f5fd258af1004b0af3d5851abe76cefb83fe82"
+    },
+    "brf": {
+      "file": "08_BRAILLE_GRADE1.brf",
+      "bytes": 48163,
+      "sha256": "2d5654bd55d3d210de215d7b8ac95663ae7cc61fa0b300758a7ace52e885fec1",
+      "standard": "UEB-Grade-1",
+      "engine": "fallback-nabcc",
+      "droppedCharacters": 266,
+      "droppedSample": [
+        "α",
+        "Φ",
+        "⟩",
+        "χ",
+        "Δ",
+        "δ",
+        "ϵ",
+        "ω",
+        "τ",
+        "π",
+        "Ω"
+      ],
+      "diacriticsSimplified": 2,
+      "reviewRequired": true
+    },
+    "markdown": {
+      "file": "09_MARKDOWN.md",
+      "bytes": 33440,
+      "sha256": "5a2c2f6a661615cf42fb49a755a545c0466cbe6f19a3d590691603b4029afa05",
+      "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "epub": {
+      "file": "10_EBOOK_EPUB3.epub",
+      "bytes": 363281,
+      "sha256": "e0281ac26e77b9822a9ed3398e9a8ba20a0522d3c0a4901cad50e7c14d2674c2",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "11_WORD_EDITION.docx",
+      "bytes": 361017,
+      "sha256": "2203199016336f67684f2ced71224389a5b4e72a5ff907f52059b8101a3b31e3",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
+    }
+  },
+  "auditedAt": "2026-12-27T03:25:54.088Z",
+  "remediatedHtmlSha256": "a7b4e385bffe87b0d501b23c56e25e8323f19c53f128eb828b2f06d7f4e8a881",
+  "remediatedHtmlBytes": 594282,
+  "remediatedPdfSha256": "91d9ee4a4c16a6744788d0d3dd60e0ccaa91f20f3facf6c9e20bcaca58a2439c",
+  "remediatedPdfBytes": 1493984
+}

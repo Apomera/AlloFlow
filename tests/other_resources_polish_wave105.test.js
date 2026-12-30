@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -268,7 +269,8 @@ describe('Wave 105 polish — PdfAuditView, HeaderBar, LessonPlanView, ProjectSe
   it('polishes view_header_module.js with scoped touch-action/forced-colors/reduced-motion CSS, 5/5 slider aria-valuetext, modifier-safe arrow guard, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_header_module.js');
     const ast = auditModuleAst('view_header_module.js');
-    expect(ast.reactBtnTotal).toBeGreaterThanOrEqual(98);
+    // 97 since the export menu's Worksheet/HTML/Slides buttons merged into the one Document Builder entry.
+    expect(ast.reactBtnTotal).toBeGreaterThanOrEqual(97);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.rangeTotal).toBe(5);
@@ -499,7 +501,7 @@ describe('Wave 105 polish — PdfAuditView, HeaderBar, LessonPlanView, ProjectSe
 
     // Verify ProjectSettingsView itself remains hook-free
     const rawSrc = fs.readFileSync(path.join(ROOT, 'view_project_settings_source.jsx'), 'utf8');
-    const viewBody = rawSrc.slice(rawSrc.indexOf('function ProjectSettingsView('));
+    const viewBody = rawSrc.slice(indexOfOrThrow(rawSrc, 'function ProjectSettingsView('));
     expect(viewBody).not.toMatch(/\buseEffect\s*\(/);
 
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});

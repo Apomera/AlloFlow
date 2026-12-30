@@ -136,8 +136,8 @@
     },
     "learningLibrary": {
       "path": "test_prep/ap_psychology_pilot_learning_library.json",
-      "byteLength": 599535,
-      "sha256": "2fe25781916996ca41df8727486e3e3a3496229016d88823a39eb1403b0a9d01"
+      "byteLength": 599707,
+      "sha256": "eeef5765a24e7fbee32a687cb5f795a385265e63f80906d02289642994239640"
     }
   },
   "standard": {
@@ -380,8 +380,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "2fe25781916996ca41df8727486e3e3a3496229016d88823a39eb1403b0a9d01",
-      "deploySha256": "2fe25781916996ca41df8727486e3e3a3496229016d88823a39eb1403b0a9d01",
+      "sourceSha256": "eeef5765a24e7fbee32a687cb5f795a385265e63f80906d02289642994239640",
+      "deploySha256": "eeef5765a24e7fbee32a687cb5f795a385265e63f80906d02289642994239640",
       "note": "Source and deployment bytes are identical."
     }
   ],

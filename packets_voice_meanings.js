@@ -69,7 +69,11 @@
     var m = /[#&]meanings=([^&]*)/.exec(hash || '');
     if (!m) return [];
     var list = [];
-    try { list = JSON.parse(decodeURIComponent(m[1])); } catch (_) { return []; }
+    try {
+      list = JSON.parse(decodeURIComponent(m[1]), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) { return []; }
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (t) {
       var k = typeof t === 'string' ? t.replace(/\s+/g, ' ').trim() : '';
@@ -123,15 +127,19 @@
       var add = function (label, name, fn) {
         var b = el('button', 'btn btn-small', label);
         b.type = 'button'; b.setAttribute('aria-label', name + ' ' + (i + 1)); b.disabled = state.making;
-        b.addEventListener('click', fn); row.appendChild(b);
+        b.addEventListener('click', function () { fn(b); }); row.appendChild(b);
       };
       if (clip) add('Play', 'Play the recording of meaning', function () { play(text); });
       if (clip && state.ready && state.storage) add('Make again', 'Make the recording again of meaning', function () { make([text]); });
-      if (clip && state.storage) add('Remove', 'Remove the recording of meaning', function () {
-        if (!myWords || !state.storage) return;
+      if (clip && state.storage) add('Remove', 'Remove the recording of meaning', function (rmBtn) {
+        if (!myWords || !state.storage || (rmBtn && rmBtn.disabled)) return;
+        if (rmBtn) rmBtn.disabled = true;
         myWords.putMeaningClip(text, null).then(refresh).then(draw).then(function () {
           setText('meanings-said', 'The recording of meaning ' + (i + 1) + ' is removed.');
+          var nextFocus = list.querySelector('button:not(:disabled)') || $('make-meanings');
+          if (nextFocus && !nextFocus.disabled && typeof nextFocus.focus === 'function') { try { nextFocus.focus(); } catch (_) {} }
         }).catch(function (error) {
+          if (rmBtn) rmBtn.disabled = false;
           setText('meanings-problem', (error && error.message) || 'The recording could not be removed.');
         });
       });
@@ -144,10 +152,20 @@
     if (!state.making && !state.storage) setText('meanings-said', 'This browser cannot keep recordings on this device.');
     else if (!state.making && !state.ready) setText('meanings-said', 'Get the voice first.');
   }
+  function activeVoice() {
+    var sel = ($('f-voice') && $('f-voice').value) || '';
+    if (/_fast$/i.test(sel) && engine && engine.isReady && engine.isReady(sel)) return sel;
+    if (engine && engine.isReady && engine.isReady('af_heart_fast') && !engine.isReady('en')) return 'af_heart_fast';
+    return VOICE;
+  }
+  function anyReady() {
+    var sel = ($('f-voice') && $('f-voice').value) || '';
+    return !!(engine && typeof engine.isReady === 'function' && (engine.isReady(/_fast$/i.test(sel) ? sel : 'en') || engine.isReady('af_heart_fast') || engine.isReady('en')));
+  }
   function makeOne(text, signal) {
     if (signal && signal.aborted) return Promise.reject(abortError());
     if (!myWords || !state.storage) return Promise.reject(new Error('This browser cannot keep recordings on this device.'));
-    return engine.speak(spokenText(text), VOICE, { signal: signal }).then(function (bytes) {
+    return engine.speak(spokenText(text), activeVoice(), { signal: signal }).then(function (bytes) {
       if (signal && signal.aborted) throw abortError();
       return (typeof engine.getMp3 === 'function' ? engine.getMp3().catch(function () { return false; }) : Promise.resolve(false)).then(function (ok) {
         if (signal && signal.aborted) throw abortError();
@@ -207,11 +225,17 @@
       var voiceKicker = $('voice-title') && $('voice-title').previousElementSibling;
       if (voiceKicker && /kicker/.test(voiceKicker.className)) voiceKicker.textContent = 'Step 1';
       setText('meanings-kicker', 'Step 2');
-      if ($('f-voice')) $('f-voice').value = VOICE;
+      if ($('f-voice')) $('f-voice').value = $('f-voice').querySelector('option[value="af_heart_fast"]') ? 'af_heart_fast' : VOICE;
     }
     setText('meanings-count', count(state.list.length, 'meaning') + ' from the vocabulary maker.');
-    state.ready = !!(engine && typeof engine.isReady === 'function' && engine.isReady());
+    state.ready = anyReady();
     doc.addEventListener('packets-voice-ready', function () { state.ready = true; setText('meanings-said', ''); draw(); });
+    if ($('f-voice')) $('f-voice').addEventListener('change', function () {
+      if (engine && typeof engine.isReady === 'function') {
+        state.ready = anyReady();
+        draw();
+      }
+    });
     $('make-meanings').addEventListener('click', function () { make(needing()); });
     $('stop-meanings').addEventListener('click', function () { if (state.stop) state.stop.abort(); });
     doc.addEventListener('keydown', function (ev) {

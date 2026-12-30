@@ -59,6 +59,12 @@ function assertAllowedDownloadUrl(rawUrl) {
   if (parsed.protocol !== 'https:') {
     throw new Error('Refusing non-HTTPS download URL: ' + parsed.protocol);
   }
+  if (parsed.username || parsed.password) {
+    throw new Error('Refusing download URL with embedded credentials.');
+  }
+  if (parsed.port && parsed.port !== '443') {
+    throw new Error('Refusing non-443 download port: ' + parsed.port);
+  }
   const host = parsed.hostname.toLowerCase();
   if (!ALLOWED_DOWNLOAD_HOSTS.has(host)) {
     throw new Error('Refusing untrusted download host: ' + host);
@@ -79,9 +85,15 @@ function parseSha256Sums(text, filename = BUNDLE_FILENAME) {
 }
 
 function sha256File(filePath) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile()) {
+    throw new Error('Expected a regular file to hash: ' + filePath);
+  }
   const hash = crypto.createHash('sha256');
-  const fd = fs.openSync(filePath, 'r');
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
   try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile()) throw new Error('Expected a regular file to hash: ' + filePath);
     const chunk = Buffer.allocUnsafe(1024 * 1024);
     let read = 0;
     while ((read = fs.readSync(fd, chunk, 0, chunk.length, null)) > 0) {
@@ -137,8 +149,8 @@ function downloadToFile(rawUrl, destPath, { maxBytes, timeoutMs = DOWNLOAD_TIMEO
         reject(new Error(`Download exceeds byte limit (${contentLen} > ${maxBytes}): ${parsed.href}`));
         return;
       }
-      const tmpPath = destPath + '.part-' + process.pid + '-' + Date.now();
-      const out = fs.createWriteStream(tmpPath, { flags: 'wx' });
+      const tmpPath = destPath + '.part-' + process.pid + '-' + crypto.randomBytes(6).toString('hex');
+      const out = fs.createWriteStream(tmpPath, { flags: 'wx', mode: 0o600 });
       let received = 0;
       let settled = false;
       const fail = (err) => {
@@ -222,6 +234,30 @@ function validateZipEntryPath(rawName) {
   return { relativePath: segments.join('/'), segments, isDir };
 }
 
+function readBoundedBufferNoFollow(filePath, maxBytes) {
+  const ls = fs.lstatSync(filePath);
+  if (!ls.isFile() || ls.isSymbolicLink()) {
+    throw new Error('Input must be a regular file (not a symlink): ' + filePath);
+  }
+  if (ls.size > maxBytes) {
+    throw new Error(`File size out of bounds (${ls.size} bytes > ${maxBytes}): ` + filePath);
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error('File size or type rejected after open: ' + filePath);
+    }
+    return fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function readBoundedUtf8NoFollow(filePath, maxBytes = 4 * 1024 * 1024) {
+  return readBoundedBufferNoFollow(filePath, maxBytes).toString('utf8');
+}
+
 function extractZipSafe(zipPath, destDir, { maxEntries = MAX_ZIP_ENTRIES, maxUnpackedBytes = MAX_UNPACKED_BYTES } = {}) {
   const stat = fs.lstatSync(zipPath);
   if (!stat.isFile() || stat.isSymbolicLink()) {
@@ -230,7 +266,10 @@ function extractZipSafe(zipPath, destDir, { maxEntries = MAX_ZIP_ENTRIES, maxUnp
   if (stat.size < 22 || stat.size > MAX_BUNDLE_BYTES) {
     throw new Error(`ZIP size out of bounds (${stat.size} bytes): ${zipPath}`);
   }
-  const buf = fs.readFileSync(zipPath);
+  const buf = readBoundedBufferNoFollow(zipPath, MAX_BUNDLE_BYTES);
+  if (buf.length < 22) {
+    throw new Error(`ZIP size out of bounds (${buf.length} bytes): ${zipPath}`);
+  }
   const eocdOffset = findEocdOffset(buf);
   if (eocdOffset < 0) {
     throw new Error('Invalid ZIP archive: End-of-Central-Directory record not found.');
@@ -390,13 +429,14 @@ function validateExtractedBundle(bundleDir, expectedVersion = null) {
     }
   }
 
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+  const manifest = JSON.parse(readBoundedUtf8NoFollow(manifestPath), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   if (!manifest || manifest.name !== 'alloflow-remediation' || !isValidVersion(manifest.version)) {
     throw new Error('Extracted MCPB manifest.json has unexpected name or version.');
   }
   if (expectedVersion && manifest.version !== expectedVersion) {
     throw new Error(`Extracted MCPB version ${manifest.version} does not match requested version ${expectedVersion}.`);
   }
+  verifyVendorManifestIfPresent(root);
 
   return {
     bundleDir: root,
@@ -435,7 +475,7 @@ function readCachedBundleIfValid(targetDir, expectedVersion, expectedSha256 = nu
   const markerPath = path.join(targetDir, '.verified.json');
   if (!fs.existsSync(markerPath)) return null;
   try {
-    const marker = JSON.parse(fs.readFileSync(markerPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const marker = JSON.parse(readBoundedUtf8NoFollow(markerPath, 1024 * 1024), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (expectedSha256 && marker.sha256 !== expectedSha256.toLowerCase()) return null;
     if (expectedVersion && marker.version !== expectedVersion) return null;
     const validated = validateExtractedBundle(targetDir, expectedVersion);
@@ -494,7 +534,7 @@ async function withInstallLock(cacheRoot, lockKey, fn) {
         const st = fs.lstatSync(lockPath);
         if (!st.isFile() || st.isSymbolicLink()) stale = true;
         else {
-          const info = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+          const info = JSON.parse(readBoundedUtf8NoFollow(lockPath, 64 * 1024), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           const ageMs = Date.now() - (Number(info && info.startedAt) || st.mtimeMs);
           if (ageMs > 10 * 60 * 1000 || (info && info.pid && !isProcessAlive(info.pid))) stale = true;
         }
@@ -547,7 +587,7 @@ async function ensureBundle({
       const siblingSums = path.join(path.dirname(absBundle), SUMS_FILENAME);
       if (fs.existsSync(siblingSums)) {
         try {
-          expectedSha = parseSha256Sums(fs.readFileSync(siblingSums, 'utf8'), path.basename(absBundle));
+          expectedSha = parseSha256Sums(readBoundedUtf8NoFollow(siblingSums, MAX_SUMS_BYTES), path.basename(absBundle));
         } catch (err) {
           throw new Error(`Invalid sibling ${SUMS_FILENAME} beside ${absBundle}: ${(err && err.message) || err}`);
         }
@@ -622,10 +662,10 @@ async function ensureBundle({
         const sumsUrl = releaseAssetUrl(version, SUMS_FILENAME);
         log(`Fetching checksums from ${sumsUrl}…`);
         await downloadToFile(sumsUrl, sumsPath, { maxBytes: MAX_SUMS_BYTES });
-        expectedSha = parseSha256Sums(fs.readFileSync(sumsPath, 'utf8'), BUNDLE_FILENAME);
+        expectedSha = parseSha256Sums(readBoundedUtf8NoFollow(sumsPath, MAX_SUMS_BYTES), BUNDLE_FILENAME);
       }
       const bundleUrl = releaseAssetUrl(version, BUNDLE_FILENAME);
-      log(`Downloading AlloFlow Remediation MCP v${version} (~70 MB, one-time)…`);
+      log(`Downloading AlloFlow Remediation MCP v${version} (one-time release download)…`);
       await downloadToFile(bundleUrl, downloadedBundlePath, { maxBytes: MAX_BUNDLE_BYTES });
       const actualSha = sha256File(downloadedBundlePath);
       if (actualSha !== expectedSha) {
@@ -657,6 +697,163 @@ async function ensureBundle({
   });
 }
 
+function verifyVendorManifestIfPresent(bundleDir) {
+  const absBundle = path.resolve(bundleDir);
+  const vendorRoot = path.join(absBundle, 'server', 'vendor');
+  const assetsRoot = path.join(absBundle, 'assets');
+  const manifestPath = path.join(vendorRoot, 'manifest.json');
+  if (!fs.existsSync(manifestPath)) return { checked: 0 };
+  const manifest = JSON.parse(readBoundedUtf8NoFollow(manifestPath), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+  if (!manifest || manifest.schema !== 1 || !Array.isArray(manifest.files)) return { checked: 0 };
+  let checked = 0;
+  for (const entry of manifest.files) {
+    if (!entry || typeof entry.path !== 'string' || entry.path.startsWith('/') || entry.path.includes('..')
+      || !/^[A-Za-z0-9._/-]+$/.test(entry.path) || !Number.isSafeInteger(entry.bytes) || !/^[a-f0-9]{64}$/.test(entry.sha256)) {
+      throw new Error('Unsafe vendor manifest entry in cached bundle: ' + JSON.stringify(entry));
+    }
+    let target;
+    if (entry.assetsAlias !== undefined) {
+      if (typeof entry.assetsAlias !== 'string'
+        || entry.assetsAlias.startsWith('/')
+        || entry.assetsAlias.includes('..')
+        || !/^runtime_assets\/document\/[A-Za-z0-9._/-]+$/.test(entry.assetsAlias)) {
+        throw new Error('Unsafe vendor manifest assetsAlias in cached bundle: ' + JSON.stringify(entry));
+      }
+      target = path.resolve(assetsRoot, ...entry.assetsAlias.split('/'));
+      if (!target.startsWith(assetsRoot + path.sep)) {
+        throw new Error('Vendor manifest assetsAlias escapes assets root: ' + entry.assetsAlias);
+      }
+    } else {
+      target = path.resolve(vendorRoot, ...entry.path.split('/'));
+      if (!target.startsWith(vendorRoot + path.sep)) throw new Error('Vendor manifest entry escapes vendor root: ' + entry.path);
+    }
+    const st = fs.lstatSync(target);
+    if (st.isSymbolicLink() || !st.isFile()) throw new Error('Cached vendor file missing or unsafe: ' + entry.path);
+    if (entry.normalization === 'lf' || entry.normalize === 'lf') continue; // text notice normalized only at stage time
+    if (st.size !== entry.bytes) throw new Error('Cached vendor file size mismatch: ' + entry.path);
+    if (sha256File(target) !== entry.sha256) throw new Error('Cached vendor file SHA-256 mismatch: ' + entry.path);
+    checked += 1;
+  }
+  return { checked };
+}
+
+function isInstallLockActive(cacheRoot, lockKey) {
+  const lockPath = path.join(cacheRoot, `.install-${lockKey}.lock`);
+  if (!fs.existsSync(lockPath)) return false;
+  try {
+    const st = fs.lstatSync(lockPath);
+    if (!st.isFile() || st.isSymbolicLink()) return false;
+    const info = JSON.parse(readBoundedUtf8NoFollow(lockPath, 64 * 1024), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const ageMs = Date.now() - (Number(info && info.startedAt) || st.mtimeMs);
+    if (ageMs > 10 * 60 * 1000) return false;
+    if (info && info.pid && !isProcessAlive(info.pid)) return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function acquirePruneLockSync(cacheRoot) {
+  const lockPath = path.join(cacheRoot, '.install-prune.lock');
+  const payload = JSON.stringify({ pid: process.pid, startedAt: Date.now() }) + '\n';
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const fd = fs.openSync(lockPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+      try { fs.writeSync(fd, payload); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+      return () => { try { fs.rmSync(lockPath, { force: true }); } catch (_) {} };
+    } catch (err) {
+      if (!err || err.code !== 'EEXIST') throw err;
+      if (attempt === 0 && !isInstallLockActive(cacheRoot, 'prune')) {
+        try { fs.rmSync(lockPath, { force: true }); } catch (_) {}
+        continue;
+      }
+      throw new Error('Another cache prune operation is already running: ' + lockPath);
+    }
+  }
+  throw new Error('Could not acquire cache prune lock: ' + lockPath);
+}
+
+function pruneCache(cacheRoot, { keepVersions = 1, activeVersion = PKG.version, dryRun = false } = {}) {
+  if (typeof keepVersions !== 'number' || !Number.isInteger(keepVersions) || keepVersions < 0) {
+    throw new Error(`Invalid keepVersions value "${String(keepVersions)}" (expected a non-negative integer).`);
+  }
+  const root = path.resolve(cacheRoot || defaultCacheRoot());
+  if (!fs.existsSync(root)) return { cacheRoot: root, removed: [], kept: [], freedBytes: 0, dryRun: Boolean(dryRun) };
+  const keep = keepVersions;
+  const releaseLock = dryRun ? null : acquirePruneLockSync(root);
+  try {
+    const allDirs = fs.readdirSync(root, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !e.isSymbolicLink());
+    const versionEntries = allDirs
+      .filter((e) => /^v\d+\.\d+\.\d+/.test(e.name))
+      .map((e) => {
+        const full = path.join(root, e.name);
+        const version = e.name.slice(1);
+        let mtimeMs = 0;
+        try { mtimeMs = fs.statSync(full).mtimeMs; } catch (_) {}
+        return { name: e.name, version, full, mtimeMs };
+      })
+      .sort((a, b) => b.mtimeMs - a.mtimeMs);
+    const localEntries = allDirs
+      .filter((e) => /^local-[a-f0-9]{16}$/i.test(e.name))
+      .map((e) => {
+        const full = path.join(root, e.name);
+        let mtimeMs = 0;
+        try { mtimeMs = fs.statSync(full).mtimeMs; } catch (_) {}
+        return { name: e.name, full, mtimeMs };
+      })
+      .sort((a, b) => b.mtimeMs - a.mtimeMs);
+    const STALE_TEMP_AGE_MS = 10 * 60 * 1000;
+    const now = Date.now();
+    const staleTempEntries = allDirs
+      .filter((e) => /^\.staging-/.test(e.name) || /\.old-\d+-\d+$/.test(e.name))
+      .map((e) => {
+        const full = path.join(root, e.name);
+        let mtimeMs = now;
+        try { mtimeMs = fs.statSync(full).mtimeMs; } catch (_) {}
+        return { name: e.name, full, mtimeMs };
+      })
+      .filter((e) => (now - e.mtimeMs) > STALE_TEMP_AGE_MS);
+
+    const kept = [];
+    const toRemove = [];
+    const activeEntries = versionEntries.filter((e) => e.version === activeVersion);
+    const otherEntries = versionEntries.filter((e) => e.version !== activeVersion);
+    for (const ent of activeEntries) kept.push(ent);
+    for (const ent of otherEntries) {
+      if (kept.length < keep || isInstallLockActive(root, ent.name)) kept.push(ent);
+      else toRemove.push(ent);
+    }
+    // Retain at most `keep` most recent local-<sha16> bundles (or 0 when keep === 0), skipping actively locked dirs.
+    for (const ent of localEntries) {
+      if ((localEntries.indexOf(ent) < keep && keep > 0) || isInstallLockActive(root, ent.name)) kept.push(ent);
+      else toRemove.push(ent);
+    }
+    for (const ent of staleTempEntries) toRemove.push(ent);
+
+    const removed = [];
+    let freedBytes = 0;
+    const dirBytes = (dir) => {
+      let sum = 0;
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (e.isSymbolicLink()) continue;
+        const p = path.join(dir, e.name);
+        if (e.isDirectory()) sum += dirBytes(p);
+        else if (e.isFile()) { try { sum += fs.statSync(p).size; } catch (_) {} }
+      }
+      return sum;
+    };
+    for (const ent of toRemove) {
+      try { freedBytes += dirBytes(ent.full); } catch (_) {}
+      if (!dryRun) fs.rmSync(ent.full, { recursive: true, force: true });
+      removed.push(ent.name);
+    }
+    return { cacheRoot: root, removed, kept: kept.map((k) => k.name), freedBytes, dryRun: Boolean(dryRun) };
+  } finally {
+    if (releaseLock) releaseLock();
+  }
+}
+
 module.exports = {
   PKG,
   REPO_SLUG,
@@ -673,7 +870,9 @@ module.exports = {
   parseSha256Sums,
   sha256File,
   extractZipSafe,
+  verifyVendorManifestIfPresent,
   validateExtractedBundle,
+  pruneCache,
   swapDirAtomic,
   resolveCheckoutBundle,
   readCachedBundleIfValid,

@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_195",
+  "title": "Resolution Agreement: University of Maine System Central Office (OCR Reference No. 01-17-2245)",
+  "office": "University of Maine System Central Office (Digital Accessibility / OCR)",
+  "pages": 2,
+  "sourceUrl": "https://www.maine.edu/wp-content/uploads/sites/1/2020/01/OCR-2357428-v1-Alt_WAC_RA_-_UMaine_Syst_01-17-2245-Accessible.pdf",
+  "source_url": "https://www.maine.edu/wp-content/uploads/sites/1/2020/01/OCR-2357428-v1-Alt_WAC_RA_-_UMaine_Syst_01-17-2245-Accessible.pdf",
+  "baseline_failed": 7,
+  "rebuild_failed": 0,
+  "rebuild_passed": 9616,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-19T00:18:04.610Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 6375,
+    "failedChecks": 7,
+    "passedRules": 1722,
+    "failedRules": 5
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 9616,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 32,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 32,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

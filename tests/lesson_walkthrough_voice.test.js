@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { readFileSync as readSourceFile } from './helpers/host_source.js';
@@ -196,16 +197,14 @@ describe('lesson-walkthrough semantic command scope (priority 65) & safety invar
 
   it('enforces suppressLiveFollow: true in AlloFlowANTI walkthrough navigation and zero .click() in walkthrough adapter', () => {
     const anti = readSourceFile('AlloFlowANTI.txt', 'utf8');
-    const navStart = anti.indexOf('const navigateWalkthrough =');
-    const navEnd = anti.indexOf('const startLessonWalkthrough =', navStart);
+    const navStart = indexOfOrThrow(anti, 'const navigateWalkthrough =', { file: 'AlloFlowANTI.txt' });
+    const navEnd = indexOfOrThrow(anti, 'const startLessonWalkthrough =', { from: navStart, file: 'AlloFlowANTI.txt' });
     expect(navStart).toBeGreaterThan(0);
     expect(navEnd).toBeGreaterThan(navStart);
     expect(anti.slice(navStart, navEnd)).toContain('handleRestoreView(step, { suppressLiveFollow: true })');
 
     const cmdSrc = readSourceFile('allo_commands_source.jsx', 'utf8');
-    const wtStart = cmdSrc.indexOf('function createLessonWalkthroughCommandAdapter');
-    const wtEnd = cmdSrc.indexOf('function _listActiveCommandScopeRegistrations', wtStart);
-    expect(cmdSrc.slice(wtStart, wtEnd)).not.toMatch(/\.click\s*\(/);
+    expect(sliceBetween(cmdSrc, 'function createLessonWalkthroughCommandAdapter', 'function _listActiveCommandScopeRegistrations', { file: 'allo_commands_source.jsx' })).not.toMatch(/\.click\s*\(/);
   });
 
   it('keeps announceProgress silent when voice loop is inactive or paused', () => {

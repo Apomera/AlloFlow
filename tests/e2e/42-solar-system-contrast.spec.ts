@@ -23,6 +23,8 @@ import { GlHarness } from './helpers/stem_gl_harness';
  *   - Elements painted with a background-image (gradient) are skipped: their real
  *     backdrop cannot be read from computed style, and counting them flagged a badge
  *     whose contrast was actually fine.
+ *   - SVG text is measured by its fill, the colour it is painted with. Reading its
+ *     inherited CSS color reported 22 failures on labels that are easy to read.
  *   - Emoji-only text is skipped: emoji ignore CSS colour, so a ratio is meaningless.
  */
 const harness = new GlHarness({
@@ -80,8 +82,12 @@ const harness = new GlHarness({
         if (r.width < 2 || r.height < 2) return;
         var bg = window.__bgStack(el);
         if (!bg || bg === 'gradient') { skipped++; return; }
-        var fgRaw = window.__parse(cs.color);
+        // SVG text is painted with its fill; its CSS color is only what it inherited.
+        var svgText = el instanceof SVGElement;
+        if (svgText && cs.fill === 'none') return;
+        var fgRaw = window.__parse(svgText ? cs.fill : cs.color);
         if (!fgRaw) return;
+        if (svgText) fgRaw.a *= parseFloat(cs.fillOpacity) * parseFloat(cs.opacity);
         checked++;
         var fg = fgRaw.a < 0.999 ? window.__over(fgRaw, bg) : fgRaw;
         var lf = window.__lum(fg), lb = window.__lum(bg);
@@ -91,9 +97,9 @@ const harness = new GlHarness({
         var need = (px >= 24 || (px >= 18.66 && bold)) ? 3 : 4.5;
         if (ratio < need - 0.01) {
           fails.push({ text: text.slice(0, 44), ratio: Number(ratio.toFixed(2)), need: need,
-                       px: Math.round(px), fg: cs.color,
+                       px: Math.round(px), fg: svgText ? cs.fill : cs.color,
                        bg: 'rgb(' + [bg.r, bg.g, bg.b].map(Math.round).join(',') + ')',
-                       cls: String(el.className).slice(0, 60) });
+                       cls: String(svgText ? 'svg text' : el.className).slice(0, 60) });
         }
       });
       return { checked: checked, skipped: skipped, fails: fails };
@@ -107,7 +113,7 @@ const harness = new GlHarness({
 // explanation box, the vocabulary definition and the wrong-choice styling all render.
 const SEED = {
   tutorialDismissed: true,
-  selectedPlanet: 'stem.solar_sys.venus',
+  selectedPlanet: 'Venus',
   quizAsked: ['Which planet is the hottest?'],
   showMoons: true,
   showWhatIf: true,

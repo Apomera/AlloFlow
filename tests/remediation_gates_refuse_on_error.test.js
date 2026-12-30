@@ -1,19 +1,17 @@
 // A content check that errors must refuse the candidate under the source contract, not pass it.
 // Before 2026-11-29 the cell-position, reading-order and added-content checks swallowed their own errors.
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const SRC = fs.readFileSync(process.env.ALLO_PIPELINE_SOURCE || path.resolve('doc_pipeline_source.jsx'), 'utf8');
 function region(begin, end) {
-  const a = SRC.indexOf(begin), b = SRC.indexOf(end, a + begin.length);
-  if (a < 0 || b < 0) throw new Error('Missing source anchor: ' + begin);
-  return SRC.slice(a, b);
+  return sliceBetween(SRC, begin, end, { file: 'doc_pipeline_source.jsx' });
 }
 function arrow(name) {
-  const at = SRC.indexOf('const ' + name + ' = ');
-  if (at < 0) throw new Error('Missing source function: ' + name);
-  const open = SRC.indexOf('{', SRC.indexOf('=>', at));
+  const at = indexOfOrThrow(SRC, 'const ' + name + ' = ', { file: 'doc_pipeline_source.jsx' });
+  const open = indexOfOrThrow(SRC, '{', { from: indexOfOrThrow(SRC, '=>', { from: at, file: 'doc_pipeline_source.jsx' }), file: 'doc_pipeline_source.jsx' });
   let depth = 0;
   for (let i = open; i < SRC.length; i++) {
     if (SRC[i] === '{') depth++;

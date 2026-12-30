@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
@@ -35,6 +36,7 @@ describe('Dynamic check can be found from the pages a teacher starts on', () => 
     expect([...first.querySelectorAll('a.goal-pack')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Or start from a ready pack', 'packets-packs.html#pack=oer_phonics_cvc_k2'],
       ['Or teach on a miss: Dynamic check with a Teacher script', DEEP_LINK], // 2026-12-09: Dynamic check name (owner)
+      ["Or play Wordwright's Cottage (90s story trail & cottage)", 'packets-story-trail.html'],
     ]);
     // Still nine goals: the link sits inside the Word Sounds goal, in the style the other goals already use.
     expect(doc.querySelectorAll('.goal-picker > .goal-grid > .goal-item')).toHaveLength(9);
@@ -45,10 +47,10 @@ describe('Dynamic check can be found from the pages a teacher starts on', () => 
 
   it('the deep link is one the maker reads: help=dynamic sets the help mode', () => {
     const maker = read('packets-make.js');
-    const at = maker.indexOf('function applySoundHelpHash(');
+    const at = indexOfOrThrow(maker, 'function applySoundHelpHash(');
     expect(at).toBeGreaterThan(0);
     // The whole function, up to the next one at the same indent (it grew on 2026-12-07: a fixed length cut it short).
-    const end = maker.indexOf('\n  function ', at + 10);
+    const end = indexOfOrThrow(maker, '\n  function ', { from: at + 10 });
     expect(end).toBeGreaterThan(at);
     const body = maker.slice(at, end);
     expect(body).toContain('segs.help');
@@ -77,7 +79,7 @@ describe('Dynamic check can be found from the pages a teacher starts on', () => 
     // "a Direct Instruction script: I do, we do, you do" is said once on the page.
     expect(squash(doc.body.textContent).split('I do, we do, you do').length - 1).toBe(1);
     expect(squash(doc.body.textContent)).toContain('Sixty-seven ready-to-use packs'); // 2026-12-07 round 4: 67 packs
-    expect(doc.querySelector('time').getAttribute('datetime')).toBe('2026-12-12'); // 2026-12-12: pilot-readiness update
+    expect(doc.querySelector('time').getAttribute('datetime')).toBe('2026-12-18'); // 2026-12-18: Story Trail update
   });
 
   it('the guide says how much help to choose, with the five names, and states the limits', () => {
@@ -231,9 +233,9 @@ describe('one starter pack opens Word Sounds with Dynamic check', { timeout: 120
     expect(Object.keys(clean.bilingualGlossary)).toHaveLength(6);
     // The maker reads the draft's help mode (read as text: the maker page is another session's file).
     const maker = read('packets-make.js');
-    const at = maker.indexOf('function applyWordSoundsDraft(');
+    const at = indexOfOrThrow(maker, 'function applyWordSoundsDraft(');
     expect(at).toBeGreaterThan(0);
-    expect(maker.slice(at, maker.indexOf('\n  function ', at + 10))).toContain('applyDraftHelp(fresh, draft)');
+    expect(maker.slice(at, indexOfOrThrow(maker, '\n  function ', { from: at + 10 }))).toContain('applyDraftHelp(fresh, draft)');
     expect(maker).toMatch(/function applyDraftHelp\(fresh, draft\) \{[\s\S]{0,700}fresh\.helpMode = wanted;/);
   });
 

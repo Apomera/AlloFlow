@@ -10,6 +10,7 @@
 // Fail-first: CP_VIS_SRC=C:/tmp/steam_visuals_1129/companionplanting/start.js runs this file against the copy saved
 // before the pass.
 import { describe, it, expect, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadTool, renderTool, resetStemLab, newStore, makeCtx, React } from './helpers/stem_widgets_smoke_harness.js';
@@ -251,7 +252,7 @@ describe('fixes beside the lab', () => {
   });
 
   it('synergy labels are no longer slate-200 on a light panel, and corn-alone readings come from the model', () => {
-    const start = SOURCE.indexOf('companion_synergies');
+    const start = indexOfOrThrow(SOURCE, 'companion_synergies');
     expect(SOURCE.slice(start, start + 2500)).not.toContain('text-slate-200');
     expect(SOURCE).toContain("gauge('Moisture', sisMono.bed.moisture, 'red'");
   });

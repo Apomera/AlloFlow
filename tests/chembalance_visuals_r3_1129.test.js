@@ -26,11 +26,11 @@ const nums = (s) => String(s).trim().split(/\s+/).map((p) => p.split(',').map(Nu
 // The data tables, read out of the source text (they are not on __alloChemPure).
 const SOURCE = readFileSync(SRC, 'utf8');
 function grab(name, open) {
-  const i = SOURCE.indexOf('var ' + name + ' = ' + open);
+  const i = SOURCE.indexOf('var ' + name + ' = ' + open); // allow-raw-slice: returns null when missing
   if (i < 0) return null;
   const close = open === '[' ? ']' : '}';
   let depth = 0;
-  const j = SOURCE.indexOf(open, i);
+  const j = SOURCE.indexOf(open, i); // allow-raw-slice: follows guarded var match containing open
   for (let k = j; k < SOURCE.length; k++) {
     if (SOURCE[k] === open) depth++;
     else if (SOURCE[k] === close && --depth === 0) return new Function('return ' + SOURCE.slice(j, k + 1))();

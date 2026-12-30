@@ -45,7 +45,7 @@ function mount(element) {
 // setters are real state here, so effect-driven updates (startActivity picking
 // a word, review-panel toggles) actually re-render like production.
 function makeStatefulHost(overrides) {
-  return function StatefulHost() {
+  return function StatefulHost(delivery) {
     const [activity, setActivity] = React.useState(overrides.wordSoundsActivity);
     const [word, setWord] = React.useState(overrides.currentWordSoundsWord ?? null);
     const [phonemes, setPhonemes] = React.useState(overrides.wordSoundsPhonemes ?? null);
@@ -58,6 +58,7 @@ function makeStatefulHost(overrides) {
     const props = {
       ...baseProps(overrides.wordSoundsActivity),
       ...overrides,
+      ...delivery,
       wordSoundsActivity: activity, setWordSoundsActivity: setActivity,
       currentWordSoundsWord: word, setCurrentWordSoundsWord: setWord,
       wordSoundsPhonemes: phonemes, setWordSoundsPhonemes: setPhonemes,
@@ -374,6 +375,51 @@ describe('live-session push: student lands in the activity, not the review panel
     expect(host.textContent).not.toContain('Audio is not available yet');
   });
 
+  it.each(['counting','word-sounds',null])('uses a playable student board even with a stale setup flag and activity %s', async activity => {
+    const calls = [];
+    const Host = makeStatefulHost(studentPushOverrides(calls, {
+      isTeacherMode: false, initialShowReviewPanel: true, wordSoundsActivity: activity,
+      initialActivitySequence: ['counting'],
+    }));
+    const { host } = mount(React.createElement(Host));
+    expect(host.textContent).not.toContain('REVIEW_PANEL_RENDERED');
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 360)); });
+    expect(host.textContent).not.toContain('REVIEW_PANEL_RENDERED');
+    expect(host.querySelector('[data-ws-student-screen] [data-ws-count-dropzone]')).toBeTruthy();
+    expect(calls).toEqual([]);
+  });
+
+  it('keeps the teacher channel in a live lesson and gives independent sound practice the audio channel', () => {
+    const host = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
+    const focused = host.match(/const studentSoundPractice = ([^;\n]+);/);
+    const assistant = host.match(/^\s*(\(!studentSoundPractice[^\n]+?\)) && <AlloBot\s*$/m);
+    expect(focused, 'the active player controls the host handoff').toBeTruthy();
+    expect(assistant, 'the gate belongs on the host assistant').toBeTruthy();
+    const active = new Function('isWordSoundsMode', 'soundPracticeTools', 'isTeacherMode', 'isParentMode', 'return ' + focused[1]);
+    const audible = new Function('studentSoundPractice', 'activeSessionCode', 'return ' + assistant[1]);
+    const player = active(true, {}, false, false);
+    expect(player).toBe(true);
+    expect(audible(player, '')).toBe(false);
+    expect(audible(player, 'example-class')).toBe(true);
+    expect(audible(active(true, null, false, false), '')).toBe(true);
+    expect(audible(active(false, {}, false, false), '')).toBe(true);
+    expect(audible(active(true, {}, true, false), '')).toBe(true);
+    expect(audible(active(true, {}, false, true), '')).toBe(true);
+  });
+
+  it('dismisses an open review on a teacher-to-learner handoff without leaving a blank board', async () => {
+    const calls = [];
+    const Host = makeStatefulHost(studentPushOverrides(calls));
+    const { host, root } = mount(React.createElement(Host, { isTeacherMode:true, initialShowReviewPanel:true }));
+    expect(host.textContent).toContain('REVIEW_PANEL_RENDERED');
+    act(() => root.render(React.createElement(Host, { isTeacherMode:false, initialShowReviewPanel:false })));
+    expect(host.textContent).not.toContain('REVIEW_PANEL_RENDERED');
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 400)); });
+    expect(host.querySelector('[data-ws-student-screen] [data-ws-count-dropzone]')).toBeTruthy();
+    expect(host.querySelector('[data-ws-student-progress]')?.getAttribute('aria-valuenow')).toBe('0');
+    expect(calls).toEqual([]);
+  });
+
   it('practice push (no sequence): playable board renders, review panel does not', async () => {
     const calls = [];
     const Host = makeStatefulHost(studentPushOverrides(calls));
@@ -462,6 +508,7 @@ describe('live-session push: student lands in the activity, not the review panel
     const calls = [];
     const Host = makeStatefulHost(studentPushOverrides(calls, {
       initialShowReviewPanel: true,
+      isTeacherMode: true,
       // teacher device: AI seams live
       allowRuntimeAi: true,
       callGemini: async () => null,
@@ -481,6 +528,7 @@ describe('live-session push: student lands in the activity, not the review panel
       const calls = [];
       const Host = makeStatefulHost(studentPushOverrides(calls, {
         initialShowReviewPanel: true,
+        isTeacherMode: true,
         allowRuntimeAi: true,
         callGemini: async () => null,
         callTTS: async () => null,

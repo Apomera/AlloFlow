@@ -113,6 +113,27 @@ describe('MathManipulativeGrader core manipulatives', () => {
     })).toBe(true);
   });
 
+  it('keeps estimation available while exact stops reject nearby rounded coordinates', () => {
+    const target = deepFreeze({ match: 'exact', range: { min: 0, max: 1 }, markers: [0.375, { value: 0.4 }] });
+    expect(grade('numberline', [{ value: 0.4 }, 3 / 8], target)).toBe(true);
+    for (const stop of [0.37, 0.38, 0.3751]) {
+      expect(grade('numberline', [stop, 0.4], target)).toBe(false);
+      expect(grade('numberline', [stop, 0.4], { markers: target.markers })).toBe(true);
+    }
+    expect(grade('numberline', [0.375, 0.375], target)).toBe(false);
+    expect(grade('numberline', [0.375, 0.4, 0.4], target)).toBe(false);
+  });
+
+  it('leaves an empty line unscored and rejects unreachable or misspelled exact targets', () => {
+    const target = { match: 'exact', markers: [0.375] };
+    expect(evaluate('numberline', [], target).reason).toBe('invalid-actual');
+    expect(evaluate('numberline', [0.375], { ...target, match: 'excat' }).reason).toBe('invalid-target');
+    for (const range of [{ min: 0.4, max: 1 }, { min: -1, max: 0 }, { min: 1, max: 0 }, { min: 1 }, null]) {
+      expect(evaluate('numberline', [0.375], { ...target, range }).reason).toBe('invalid-target');
+    }
+    expect(grade('numberline', [0.375], { ...target, range: { min: 0.375, max: 1 } })).toBe(true);
+  });
+
   it('grades fraction numerator and denominator', () => {
     expect(grade('fractions', { numerator: 0, denominator: 8 }, {
       numerator: 0, denominator: 8

@@ -16,6 +16,7 @@ import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -355,7 +356,7 @@ describe('Wave 159 — Workstream B: Builders Security, Check Read-Aloud, AAC Sw
       const src = read(file);
       const at = src.indexOf('function ' + name + '(');
       expect(at, name).toBeGreaterThan(-1);
-      const fn = src.slice(at, src.indexOf('\n  function ', at + 1));
+      const fn = src.slice(at, indexOfOrThrow(src, '\n  function ', { from: at + 1 }));
       expect(fn.length, name).toBeLessThan(8000);
       return fn;
     };

@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createHash } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -772,7 +773,7 @@ describe('Wave 17: XLSX truncation disclosure, ruled-table page cap, and context
       }
     }
     expect(end).toBeGreaterThan(braceStart);
-    const head = src.slice(at + anchor.length, src.indexOf('=>', at));
+    const head = src.slice(at + anchor.length, indexOfOrThrow(src, '=>', { from: at, file: 'source' }));
     // eslint-disable-next-line no-new-func
     const fixButtonLinkLabels = new Function('warnLog', `return (${head}=> ${src.slice(braceStart, end + 1)});`)(() => {});
 

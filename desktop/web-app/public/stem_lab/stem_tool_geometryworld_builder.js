@@ -304,7 +304,7 @@
   function homeLessonTopic(lesson) {
     var checks = window.StemLab && window.StemLab.geometryWorldLessonChecks;
     var model = checks && typeof checks.conceptModel === 'function' ? checks.conceptModel(lesson, lesson.id) : null;
-    var topics = {volume:'Volume',composite:'Volume',surface:'Surface area',fraction_dimensions:'Fractions',fraction_pieces:'Fractions',scale:'Scale',area:'Area and perimeter',perimeter:'Area and perimeter'};
+    var topics = {volume:'Volume',composite:'Volume',surface:'Surface area',fraction_dimensions:'Fractions',fraction_pieces:'Fractions',scale:'Scale',area:'Area and perimeter',perimeter:'Area and perimeter',views:'Views',symmetry:'Symmetry',coordinates:'Coordinates'};
     return model && topics[model.concept] || 'Other geometry';
   }
   function setBuilderPrintScale(ctx, value) {
@@ -2472,7 +2472,7 @@
       fog:engine.scene.fog ? {near:engine.scene.fog.near,far:engine.scene.fog.far}:null,
       collapsed:!!(ctx.toolData.geometryWorld || {}).sandboxDockCollapsed, hidden:[]};
     selected.measurement.blocks.forEach(function(p){var mesh=engine.blocks[keyFor(p)];saved.hidden.push([mesh,mesh.visible]);mesh.visible=true;});
-    [engine._dimLines,engine._selectionGlows,engine._layerGhosts,engine._angleHelpers,engine._netHelpers,[engine._rulerLine,engine._rulerLabel,engine._ghostMesh,engine._highlightMesh,engine._hoverGlowMesh].filter(Boolean)].forEach(function(list){(list || []).forEach(function(o){saved.hidden.push([o,o.visible]);o.visible=false;});});
+    [engine._dimLines,engine._selectionGlows,engine._layerGhosts,engine._angleHelpers,engine._netHelpers,[engine._ruler&&engine._ruler.group,engine._ruler&&engine._ruler.line,engine._ghostMesh,engine._highlightMesh,engine._hoverGlowMesh].filter(Boolean)].forEach(function(list){(list || []).forEach(function(o){saved.hidden.push([o,o.visible]);o.visible=false;});});
     if(engine._builderSelectionFrame)engine._builderSelectionFrame.visible=false;
     engine._showcase = saved; engine.isLocked=false;engine._touchActive=false;engine._entryAnim=null;engine._viewPresetAnim=null;
     engine._touchLookId=null;engine._touchLookStart=null;engine._touchMoveId=null;engine._touchMoveStart=null;engine._touchMoveVec={x:0,z:0};
@@ -3170,6 +3170,7 @@
 
   if (typeof window !== 'undefined' && window.StemLab) {
   window.StemLab.geometryWorldBuilderPure = {
+    worldPictureModel:worldPictureModel,drawWorldPicture:drawWorldPicture,
     suspendPreviewScenery:suspendPreviewScenery,findWorkshopTools:findWorkshopTools,previewChangeFacts:previewChangeFacts,frameBuildPreview:frameBuildPreview,
     capturePreviewCamera:capturePreviewCamera, installPreviewCamera:installPreviewCamera,
     printIssueTarget:printIssueTarget,focusGeometryPrintIssue:focusGeometryPrintIssue,geometryPrintGuideData:geometryPrintGuideData,createGeometryPrintGuide:createGeometryPrintGuide,disposeGeometryPrintGuide:disposeGeometryPrintGuide,syncGeometryPrintGuide:syncGeometryPrintGuide,
@@ -3226,8 +3227,580 @@
     activityJournalExport:activityJournalExport,activityPortfolioHtml:activityPortfolioHtml,
     conceptLessonModel:conceptLessonModel,lessonConceptSnapshots:lessonConceptSnapshots,updateConceptSnapshots:updateConceptSnapshots,captureConceptSnapshot:captureConceptSnapshot,conceptSnapshotsHtml:conceptSnapshotsHtml,
     captureProject:captureProject, restoreProject:restoreProject, selectionMeasurement:selectionMeasurement, polledSelectionMeasurement:polledSelectionMeasurement,
-    openSelectedBuildInPrintLab:openSelectedBuildInPrintLab, worldToStl:worldToStl, printUnit:printUnit
+    openSelectedBuildInPrintLab:openSelectedBuildInPrintLab, worldToStl:worldToStl, printUnit:printUnit,
+    analyzePolyhedronTopology: analyzePolyhedronTopology,
+    POLYHEDRON_CATALOG: POLYHEDRON_CATALOG,
+    GeomWorldEulerCanvas: GeomWorldEulerCanvas
   };
+  }
+
+  function _gweClampedDpr() {
+    var raw = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio))
+      ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _gweIsReducedMotion(propRM) {
+    if (propRM === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+        if (typeof document.querySelector === 'function' && document.querySelector('.reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq && mq.matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _gweSyncRendererPbr(engine) {
+    if (!engine || !engine.renderer || engine._showcaseExporting) return;
+    var r = engine.renderer;
+    try {
+      if (typeof r.setPixelRatio === 'function') {
+        r.setPixelRatio(_gweClampedDpr());
+      }
+      var T = typeof window !== 'undefined' ? window.THREE : null;
+      if (T && T.ACESFilmicToneMapping != null && 'toneMapping' in r && r.toneMapping !== T.ACESFilmicToneMapping) {
+        r.toneMapping = T.ACESFilmicToneMapping;
+      }
+    } catch (_) {}
+  }
+
+  function _gweStemPalette(isDark, isContrast) {
+    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName)
+      : null;
+    if (isContrast) {
+      return {
+        panel: (p && p.panel) || '#000000',
+        canvas: (p && p.canvas) || '#000000',
+        ink: (p && p.ink) || '#ffffff',
+        muted: (p && p.muted) || '#fde047',
+        border: (p && p.border) || '#ffff00',
+        buttonBg: (p && p.buttonBg) || '#000000',
+        buttonText: (p && p.buttonText) || '#00ff00',
+        primalEdge: '#00ffff',
+        primalNode: '#ffffff',
+        dualEdge: '#ffff00',
+        dualNode: '#00ff00',
+        activeBg: '#002b00'
+      };
+    }
+    if (isDark) {
+      return {
+        panel: (p && p.panel) || '#0f172a',
+        canvas: (p && p.canvas) || '#020617',
+        ink: (p && p.ink) || '#f8fafc',
+        muted: (p && p.muted) || '#94a3b8',
+        border: (p && p.border) || '#334155',
+        buttonBg: (p && p.buttonBg) || '#1e293b',
+        buttonText: (p && p.buttonText) || '#f8fafc',
+        primalEdge: '#38bdf8',
+        primalNode: '#e0f2fe',
+        dualEdge: '#f59e0b',
+        dualNode: '#fde68a',
+        activeBg: '#1e3a5f'
+      };
+    }
+    return {
+      panel: (p && p.panel) || '#f8fafc',
+      canvas: (p && p.canvas) || '#ffffff',
+      ink: (p && p.ink) || '#0f172a',
+      muted: (p && p.muted) || '#475569',
+      border: (p && p.border) || '#cbd5e1',
+      buttonBg: (p && p.buttonBg) || '#f1f5f9',
+      buttonText: (p && p.buttonText) || '#0f172a',
+      primalEdge: '#0369a1',
+      primalNode: '#0c4a6e',
+      dualEdge: '#b45309',
+      dualNode: '#d97706',
+      activeBg: '#e0f2fe'
+    };
+  }
+
+  function _gweRingPts(n, r, phaseDeg) {
+    var pts = [];
+    var phase = (phaseDeg || 0) * Math.PI / 180;
+    for (var i = 0; i < n; i++) {
+      var a = phase + (i * 2 * Math.PI) / n;
+      pts.push({ x: r * Math.cos(a), y: r * Math.sin(a) });
+    }
+    return pts;
+  }
+
+  function _gweBuildSchlegel(solidId) {
+    var vertices = [], edges = [], dualVertices = [], dualEdges = [];
+    if (solidId === 'tetrahedron') {
+      vertices = _gweRingPts(3, 0.86, -90).concat([{ x: 0, y: 0 }]);
+      edges = [[0,1],[1,2],[2,0],[0,3],[1,3],[2,3]];
+      dualVertices = _gweRingPts(3, 0.34, 30).concat([{ x: 0, y: -0.92 }]);
+      dualEdges = [[0,1],[1,2],[2,0],[0,3],[1,3],[2,3]];
+    } else if (solidId === 'cube') {
+      vertices = _gweRingPts(4, 0.85, -45).concat(_gweRingPts(4, 0.40, -45));
+      edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+      dualVertices = [{ x: 0, y: 0 }].concat(_gweRingPts(4, 0.56, 0)).concat([{ x: 0, y: -0.94 }]);
+      dualEdges = [[0,1],[0,2],[0,3],[0,4],[1,2],[2,3],[3,4],[4,1],[1,5],[2,5],[3,5],[4,5]];
+    } else if (solidId === 'octahedron') {
+      vertices = _gweRingPts(3, 0.88, -90).concat(_gweRingPts(3, 0.36, 90));
+      edges = [[0,1],[1,2],[2,0],[3,4],[4,5],[5,3],[0,4],[0,5],[1,5],[1,3],[2,3],[2,4]];
+      dualVertices = [{ x: 0, y: 0 }].concat(_gweRingPts(6, 0.54, -90)).concat([{ x: 0, y: -0.94 }]);
+      dualEdges = [[0,1],[0,3],[0,5],[1,2],[2,3],[3,4],[4,5],[5,6],[6,1],[2,7],[4,7],[6,7]];
+    } else if (solidId === 'dodecahedron') {
+      var r0 = _gweRingPts(5, 0.90, -90);
+      var r1 = _gweRingPts(5, 0.64, -90);
+      var r2 = _gweRingPts(5, 0.46, -54);
+      var r3 = _gweRingPts(5, 0.24, -54);
+      vertices = r0.concat(r1, r2, r3);
+      for (var di = 0; di < 5; di++) {
+        var dn = (di + 1) % 5;
+        edges.push([di, dn], [di, 5 + di], [5 + di, 10 + di], [5 + dn, 10 + di], [10 + di, 15 + di], [15 + di, 15 + dn]);
+      }
+      dualVertices = [{ x: 0, y: 0 }].concat(_gweRingPts(5, 0.36, -90), _gweRingPts(5, 0.72, -54), [{ x: 0, y: -0.95 }]);
+      for (var dj = 0; dj < 5; dj++) {
+        var djn = (dj + 1) % 5;
+        dualEdges.push([0, 1 + dj], [1 + dj, 1 + djn], [1 + dj, 6 + dj], [1 + djn, 6 + dj], [6 + dj, 6 + djn], [6 + dj, 11]);
+      }
+    } else if (solidId === 'icosahedron') {
+      var out3 = _gweRingPts(3, 0.90, -90);
+      var mid6 = _gweRingPts(6, 0.54, -90);
+      var in3 = _gweRingPts(3, 0.24, 90);
+      vertices = out3.concat(mid6, in3);
+      edges = [
+        [0,1],[1,2],[2,0],
+        [3,4],[4,5],[5,6],[6,7],[7,8],[8,3],
+        [9,10],[10,11],[11,9],
+        [0,3],[0,4],[0,8],[1,4],[1,5],[1,6],[2,6],[2,7],[2,8],
+        [9,5],[9,6],[9,7],[10,7],[10,8],[10,3],[11,3],[11,4],[11,5]
+      ];
+      dualVertices = [{ x: 0, y: 0 }].concat(_gweRingPts(6, 0.36, -60), _gweRingPts(6, 0.68, -90), _gweRingPts(6, 0.80, -60), [{ x: 0, y: -0.95 }]);
+      for (var ij = 0; ij < 6; ij++) {
+        var ijn = (ij + 1) % 6;
+        dualEdges.push([0, 1 + ij], [1 + ij, 7 + ij], [7 + ij, 13 + ij], [13 + ij, 13 + ijn]);
+      }
+    } else if (solidId === 'triangular_prism' || solidId === 'pentagonal_prism' || solidId === 'hexagonal_prism') {
+      var pn = solidId === 'triangular_prism' ? 3 : (solidId === 'pentagonal_prism' ? 5 : 6);
+      vertices = _gweRingPts(pn, 0.86, -90).concat(_gweRingPts(pn, 0.42, -90));
+      for (var pi = 0; pi < pn; pi++) {
+        var pnext = (pi + 1) % pn;
+        edges.push([pi, pnext], [pn + pi, pn + pnext], [pi, pn + pi]);
+      }
+      dualVertices = [{ x: 0, y: 0 }].concat(_gweRingPts(pn, 0.62, -90 + 180 / pn), [{ x: 0, y: -0.94 }]);
+      for (var pj = 0; pj < pn; pj++) {
+        var pjn = (pj + 1) % pn;
+        dualEdges.push([0, 1 + pj], [1 + pj, 1 + pjn], [1 + pj, pn + 1]);
+      }
+    } else {
+      var yn = solidId === 'pentagonal_pyramid' ? 5 : 4;
+      vertices = _gweRingPts(yn, 0.85, -90).concat([{ x: 0, y: 0 }]);
+      for (var yi = 0; yi < yn; yi++) {
+        edges.push([yi, (yi + 1) % yn], [yi, yn]);
+      }
+      dualVertices = _gweRingPts(yn, 0.44, -90 + 180 / yn).concat([{ x: 0, y: -0.94 }]);
+      for (var yj = 0; yj < yn; yj++) {
+        dualEdges.push([yj, (yj + 1) % yn], [yj, yn]);
+      }
+    }
+    return { vertices: vertices, edges: edges, dualVertices: dualVertices, dualEdges: dualEdges };
+  }
+
+  var POLYHEDRON_CATALOG = Object.freeze({
+    tetrahedron: {
+      id: 'tetrahedron', name: 'Regular Tetrahedron', family: 'platonic', schlafli: '{3, 3}',
+      V: 4, E: 6, F: 4, faceSides: 3, vertexDegree: 3,
+      dualId: 'tetrahedron', dualName: 'Regular Tetrahedron (self-dual)',
+      dihedralRad: Math.acos(1 / 3),
+      perVertexDefectDeg: 180,
+      areaCoeff: Math.sqrt(3),
+      volCoeff: Math.sqrt(2) / 12
+    },
+    cube: {
+      id: 'cube', name: 'Cube (Hexahedron)', family: 'platonic', schlafli: '{4, 3}',
+      V: 8, E: 12, F: 6, faceSides: 4, vertexDegree: 3,
+      dualId: 'octahedron', dualName: 'Regular Octahedron',
+      dihedralRad: Math.PI / 2,
+      perVertexDefectDeg: 90,
+      areaCoeff: 6,
+      volCoeff: 1
+    },
+    octahedron: {
+      id: 'octahedron', name: 'Regular Octahedron', family: 'platonic', schlafli: '{3, 4}',
+      V: 6, E: 12, F: 8, faceSides: 3, vertexDegree: 4,
+      dualId: 'cube', dualName: 'Cube (Hexahedron)',
+      dihedralRad: Math.acos(-1 / 3),
+      perVertexDefectDeg: 120,
+      areaCoeff: 2 * Math.sqrt(3),
+      volCoeff: Math.sqrt(2) / 3
+    },
+    dodecahedron: {
+      id: 'dodecahedron', name: 'Regular Dodecahedron', family: 'platonic', schlafli: '{5, 3}',
+      V: 20, E: 30, F: 12, faceSides: 5, vertexDegree: 3,
+      dualId: 'icosahedron', dualName: 'Regular Icosahedron',
+      dihedralRad: Math.acos(-1 / Math.sqrt(5)),
+      perVertexDefectDeg: 36,
+      areaCoeff: 3 * Math.sqrt(25 + 10 * Math.sqrt(5)),
+      volCoeff: (15 + 7 * Math.sqrt(5)) / 4
+    },
+    icosahedron: {
+      id: 'icosahedron', name: 'Regular Icosahedron', family: 'platonic', schlafli: '{3, 5}',
+      V: 12, E: 30, F: 20, faceSides: 3, vertexDegree: 5,
+      dualId: 'dodecahedron', dualName: 'Regular Dodecahedron',
+      dihedralRad: Math.acos(-Math.sqrt(5) / 3),
+      perVertexDefectDeg: 60,
+      areaCoeff: 5 * Math.sqrt(3),
+      volCoeff: (5 * (3 + Math.sqrt(5))) / 12
+    },
+    triangular_prism: {
+      id: 'triangular_prism', name: 'Triangular Prism', family: 'prism', schlafli: '3-prism',
+      V: 6, E: 9, F: 5, faceSides: 3, vertexDegree: 3,
+      dualId: 'triangular_bipyramid', dualName: 'Triangular Bipyramid',
+      dihedralRad: Math.PI / 2, sideDihedralDeg: 60,
+      perVertexDefectDeg: 120,
+      areaCoeff: Math.sqrt(3) / 2 + 3,
+      volCoeff: Math.sqrt(3) / 4
+    },
+    pentagonal_prism: {
+      id: 'pentagonal_prism', name: 'Pentagonal Prism', family: 'prism', schlafli: '5-prism',
+      V: 10, E: 15, F: 7, faceSides: 5, vertexDegree: 3,
+      dualId: 'pentagonal_bipyramid', dualName: 'Pentagonal Bipyramid',
+      dihedralRad: Math.PI / 2, sideDihedralDeg: 108,
+      perVertexDefectDeg: 72,
+      areaCoeff: (5 / (2 * Math.tan(Math.PI / 5))) + 5,
+      volCoeff: 5 / (4 * Math.tan(Math.PI / 5))
+    },
+    hexagonal_prism: {
+      id: 'hexagonal_prism', name: 'Hexagonal Prism', family: 'prism', schlafli: '6-prism',
+      V: 12, E: 18, F: 8, faceSides: 6, vertexDegree: 3,
+      dualId: 'hexagonal_bipyramid', dualName: 'Hexagonal Bipyramid',
+      dihedralRad: Math.PI / 2, sideDihedralDeg: 120,
+      perVertexDefectDeg: 60,
+      areaCoeff: 3 * Math.sqrt(3) + 6,
+      volCoeff: (3 * Math.sqrt(3)) / 2
+    },
+    square_pyramid: {
+      id: 'square_pyramid', name: 'Square Pyramid (J\u2081)', family: 'pyramid', schlafli: '4-pyramid',
+      V: 5, E: 8, F: 5, faceSides: 4, vertexDegree: 3.2,
+      dualId: 'square_pyramid', dualName: 'Square Pyramid (self-dual)',
+      dihedralRad: Math.acos(1 / Math.sqrt(3)), sideDihedralDeg: Math.acos(-1 / 3) * 180 / Math.PI,
+      perVertexDefectDeg: 144,
+      vertexDefectsDeg: [150, 150, 150, 150, 120],
+      areaCoeff: 1 + Math.sqrt(3),
+      volCoeff: Math.sqrt(2) / 6
+    },
+    pentagonal_pyramid: {
+      id: 'pentagonal_pyramid', name: 'Pentagonal Pyramid (J\u2082)', family: 'pyramid', schlafli: '5-pyramid',
+      V: 6, E: 10, F: 6, faceSides: 5, vertexDegree: 10 / 3,
+      dualId: 'pentagonal_pyramid', dualName: 'Pentagonal Pyramid (self-dual)',
+      dihedralRad: Math.acos(Math.sqrt((5 - 2 * Math.sqrt(5)) / 15)),
+      perVertexDefectDeg: 120,
+      vertexDefectsDeg: [132, 132, 132, 132, 132, 60],
+      areaCoeff: (5 / (4 * Math.tan(Math.PI / 5))) + (5 * Math.sqrt(3)) / 4,
+      volCoeff: (5 / (12 * Math.tan(Math.PI / 5))) * Math.sqrt((5 - Math.sqrt(5)) / 10)
+    }
+  });
+
+  function analyzePolyhedronTopology(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var rawEdge = Number(cfg.edgeLen);
+    var edgeLen = (typeof rawEdge === 'number' && isFinite(rawEdge) && rawEdge > 0) ? rawEdge : 1;
+
+    var hasCustom = cfg.solidId === 'custom' ||
+      (cfg.customV != null && cfg.customE != null && cfg.customF != null && !cfg.solidId);
+
+    if (hasCustom) {
+      var V = Math.max(0, Math.round(Number(cfg.customV) || 0));
+      var E = Math.max(0, Math.round(Number(cfg.customE) || 0));
+      var F = Math.max(0, Math.round(Number(cfg.customF) || 0));
+      var chi = V - E + F;
+      var totalDefectRad = 2 * Math.PI * chi;
+      var totalDefectDeg = 360 * chi;
+      var genus = (2 - chi) / 2;
+      var isConvexEulerValid = chi === 2 && V >= 4 && E >= 6 && F >= 4 && 2 * E >= 3 * V && 2 * E >= 3 * F;
+      return {
+        solidId: 'custom',
+        name: 'Custom Polyhedron',
+        family: 'custom',
+        schlafli: 'V=' + V + ', E=' + E + ', F=' + F,
+        edgeLen: edgeLen,
+        V: V, E: E, F: F,
+        eulerCharacteristic: chi,
+        satisfiesEulerConvex: chi === 2,
+        isConvexPolyhedronValid: isConvexEulerValid,
+        genus: genus,
+        descartesTotalDefectRad: totalDefectRad,
+        descartesTotalDefectDeg: totalDefectDeg,
+        meanVertexDefectDeg: V > 0 ? totalDefectDeg / V : 0,
+        dihedralRad: null,
+        dihedralDeg: null,
+        surfaceArea: null,
+        volume: null,
+        dualSolidId: 'custom-dual',
+        dualSolidName: 'Dual (V*=' + F + ', E*=' + E + ', F*=' + V + ')',
+        dualV: F,
+        dualE: E,
+        dualF: V,
+        dualEulerCharacteristic: F - E + V,
+        isSelfDual: V === F,
+        schlegel: _gweBuildSchlegel('cube')
+      };
+    }
+
+    var key = typeof cfg.solidId === 'string' && Object.prototype.hasOwnProperty.call(POLYHEDRON_CATALOG, cfg.solidId)
+      ? cfg.solidId : 'cube';
+    var spec = POLYHEDRON_CATALOG[key];
+    var chiVal = spec.V - spec.E + spec.F;
+    var vertexDefectsDeg = Array.isArray(spec.vertexDefectsDeg)
+      ? spec.vertexDefectsDeg.slice()
+      : Array.from({ length: spec.V }, function() { return spec.perVertexDefectDeg; });
+    var totalDeg = vertexDefectsDeg.reduce(function(acc, val) { return acc + val; }, 0);
+    var totalRad = totalDeg * Math.PI / 180;
+    var dihedralDeg = spec.dihedralRad * 180 / Math.PI;
+    var surfaceArea = spec.areaCoeff * edgeLen * edgeLen;
+    var volume = spec.volCoeff * edgeLen * edgeLen * edgeLen;
+    var dualSpec = Object.prototype.hasOwnProperty.call(POLYHEDRON_CATALOG, spec.dualId) ? POLYHEDRON_CATALOG[spec.dualId] : null;
+
+    return {
+      solidId: spec.id,
+      name: spec.name,
+      family: spec.family,
+      schlafli: spec.schlafli,
+      edgeLen: edgeLen,
+      V: spec.V,
+      E: spec.E,
+      F: spec.F,
+      eulerCharacteristic: chiVal,
+      satisfiesEulerConvex: chiVal === 2,
+      isConvexPolyhedronValid: chiVal === 2,
+      genus: (2 - chiVal) / 2,
+      perVertexDefectDeg: spec.perVertexDefectDeg,
+      vertexDefectsDeg: vertexDefectsDeg,
+      descartesTotalDefectDeg: totalDeg,
+      descartesTotalDefectRad: totalRad,
+      dihedralRad: spec.dihedralRad,
+      dihedralDeg: dihedralDeg,
+      sideDihedralDeg: spec.sideDihedralDeg != null ? spec.sideDihedralDeg : dihedralDeg,
+      surfaceArea: surfaceArea,
+      volume: volume,
+      dualSolidId: spec.dualId,
+      dualSolidName: spec.dualName,
+      dualV: dualSpec ? dualSpec.V : spec.F,
+      dualE: dualSpec ? dualSpec.E : spec.E,
+      dualF: dualSpec ? dualSpec.F : spec.V,
+      dualEulerCharacteristic: spec.F - spec.E + spec.V,
+      isSelfDual: spec.dualId === spec.id,
+      schlegel: _gweBuildSchlegel(spec.id)
+    };
+  }
+
+  function GeomWorldEulerCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var pal = _gweStemPalette(isDark, isContrast);
+
+    var stSolid = React.useState('cube'), solidId = stSolid[0], setSolidId = stSolid[1];
+    var stDual = React.useState(true), showDual = stDual[0], setShowDual = stDual[1];
+    var stEdge = React.useState(2), edgeLen = stEdge[0], setEdgeLen = stEdge[1];
+    var stWidth = React.useState(320), boxW = stWidth[0], setBoxW = stWidth[1];
+
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var topo = analyzePolyhedronTopology({ solidId: solidId, edgeLen: edgeLen });
+
+    React.useEffect(function() {
+      var el = wrapRef.current;
+      if (!el) return;
+      var measure = function() {
+        var w = el.clientWidth || 320;
+        setBoxW(Math.max(220, Math.min(640, Math.round(w))));
+      };
+      measure();
+      var ro = (typeof ResizeObserver === 'function')
+        ? new ResizeObserver(measure)
+        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? new window.ResizeObserver(measure) : null);
+      if (ro) {
+        ro.observe(el);
+        return function() { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', measure);
+        return function() { window.removeEventListener('resize', measure); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function() {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(220, boxW);
+      var cssH = 220;
+      var dpr = _gweClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      canvas.setAttribute('data-gwe-euler-dpr', String(dpr));
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' || typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2.fillStyle = pal.canvas;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var cx = cssW * 0.5;
+      var cy = cssH * 0.52;
+      var rad = Math.min(cssW, cssH) * 0.42;
+      var sx = function(v) { return cx + v.x * rad; };
+      var sy = function(v) { return cy + v.y * rad; };
+
+      var sch = topo.schlegel;
+      // Dual edges (dashed overlay)
+      if (showDual && sch.dualVertices && sch.dualEdges) {
+        if (typeof ctx2.save === 'function') ctx2.save();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([5, 4]);
+        ctx2.strokeStyle = pal.dualEdge;
+        ctx2.lineWidth = 1.6;
+        sch.dualEdges.forEach(function(e) {
+          var a = sch.dualVertices[e[0]], b = sch.dualVertices[e[1]];
+          if (!a || !b) return;
+          ctx2.beginPath(); ctx2.moveTo(sx(a), sy(a)); ctx2.lineTo(sx(b), sy(b)); ctx2.stroke();
+        });
+        if (typeof ctx2.restore === 'function') ctx2.restore();
+        else if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+        ctx2.fillStyle = pal.dualNode;
+        sch.dualVertices.forEach(function(pt) {
+          ctx2.beginPath(); ctx2.arc(sx(pt), sy(pt), 3.5, 0, Math.PI * 2); ctx2.fill();
+        });
+      }
+
+      // Primal Schlegel edges
+      ctx2.strokeStyle = pal.primalEdge;
+      ctx2.lineWidth = 2.2;
+      sch.edges.forEach(function(e) {
+        var a = sch.vertices[e[0]], b = sch.vertices[e[1]];
+        if (!a || !b) return;
+        ctx2.beginPath(); ctx2.moveTo(sx(a), sy(a)); ctx2.lineTo(sx(b), sy(b)); ctx2.stroke();
+      });
+
+      // Primal vertices
+      ctx2.fillStyle = pal.primalNode;
+      ctx2.strokeStyle = pal.primalEdge;
+      ctx2.lineWidth = 1.5;
+      sch.vertices.forEach(function(pt) {
+        ctx2.beginPath(); ctx2.arc(sx(pt), sy(pt), 4.5, 0, Math.PI * 2); ctx2.fill(); ctx2.stroke();
+      });
+    }, [boxW, solidId, showDual, edgeLen, isDark, isContrast]);
+
+    var btnStyle = function(active) {
+      return {
+        minHeight: 44,
+        padding: '6px 10px',
+        borderRadius: 8,
+        border: '1px solid ' + (active ? pal.primalEdge : pal.border),
+        background: active ? pal.activeBg : pal.buttonBg,
+        color: pal.buttonText,
+        fontWeight: 700,
+        fontSize: 11,
+        cursor: 'pointer'
+      };
+    };
+
+    var solids = [
+      ['tetrahedron', 'Tetrahedron'],
+      ['cube', 'Cube'],
+      ['octahedron', 'Octahedron'],
+      ['dodecahedron', 'Dodecahedron'],
+      ['icosahedron', 'Icosahedron'],
+      ['triangular_prism', 'Tri Prism'],
+      ['square_pyramid', 'Sq Pyramid']
+    ];
+
+    return h('section', {
+      'data-gwe-euler-lab': 'true',
+      'aria-labelledby': 'gwe-euler-heading',
+      style: {
+        background: pal.panel,
+        color: pal.ink,
+        border: '1px solid ' + pal.border,
+        borderRadius: 12,
+        padding: 12,
+        marginTop: 8
+      }
+    },
+      h('h4', { id: 'gwe-euler-heading', style: { margin: '0 0 4px', fontSize: 13, fontWeight: 800, color: pal.ink } },
+        'Euler V \u2212 E + F = 2 & Dual Schlegel Diagram'),
+      h('p', { id: 'gwe-euler-caption', style: { margin: '0 0 8px', fontSize: 11, color: pal.muted } },
+        topo.name + ' (' + topo.schlafli + ') \u2192 V=' + topo.V + ', E=' + topo.E + ', F=' + topo.F + ', \u03C7=' + topo.eulerCharacteristic + ' \u00B7 \u03A3\u03B4 = ' + topo.descartesTotalDefectDeg.toFixed(0) + '\u00B0 (4\u03C0)'),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10, border: '1px solid ' + pal.border, background: pal.canvas } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': 'gwe-euler-heading',
+          'aria-describedby': 'gwe-euler-caption',
+          'data-gwe-euler-canvas': 'true',
+          style: { display: 'block', width: '100%', height: 220 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 8 } },
+        solids.map(function(item) {
+          return h('button', {
+            key: item[0],
+            type: 'button',
+            'data-gwe-euler-solid': item[0],
+            'aria-pressed': solidId === item[0] ? 'true' : 'false',
+            style: btnStyle(solidId === item[0]),
+            onClick: function() { setSolidId(item[0]); }
+          }, item[1]);
+        }),
+        h('button', {
+          type: 'button',
+          'data-gwe-euler-dual-toggle': 'true',
+          'aria-pressed': showDual ? 'true' : 'false',
+          style: btnStyle(showDual),
+          onClick: function() { setShowDual(!showDual); }
+        }, showDual ? 'Dual Overlay: ON' : 'Dual Overlay: OFF')
+      ),
+      h('div', { style: { marginTop: 8 } },
+        h('label', { htmlFor: 'gwe-euler-edge-len', style: { display: 'block', fontSize: 11, fontWeight: 700, color: pal.ink, marginBottom: 3 } },
+          'Edge length a = ' + edgeLen.toFixed(1) + ' units'),
+        h('input', {
+          id: 'gwe-euler-edge-len',
+          type: 'range',
+          min: 0.5,
+          max: 5,
+          step: 0.5,
+          value: edgeLen,
+          style: { width: '100%' },
+          onChange: function(e) { setEdgeLen(Number(e.target.value)); }
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6, marginTop: 8, fontSize: 11 } },
+        h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + pal.border } },
+          h('strong', null, 'Dihedral: ' + topo.dihedralDeg.toFixed(2) + '\u00B0'),
+          h('div', { style: { color: pal.muted } }, 'Dual \u2192 ' + topo.dualSolidName)
+        ),
+        h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + pal.border } },
+          h('strong', null, 'SA ' + topo.surfaceArea.toFixed(2) + ' \u00B7 Vol ' + topo.volume.toFixed(2)),
+          h('div', { style: { color: pal.muted } }, 'Dual V*=' + topo.dualV + ', E*=' + topo.dualE + ', F*=' + topo.dualF)
+        )
+      )
+    );
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloGeomWorldBuilderPure = Object.freeze({
+      analyzePolyhedronTopology: analyzePolyhedronTopology,
+      POLYHEDRON_CATALOG: POLYHEDRON_CATALOG,
+      GeomWorldEulerCanvas: GeomWorldEulerCanvas
+    });
   }
 
   var GEOMETRY_ACTIVITY_GUIDE_CSS = `
@@ -3521,8 +4094,18 @@
 .gwe-home .gwe-catalog-preview-link{display:flex;align-items:center;min-height:44px;padding:9px 2px;margin-top:8px;font-size:12px;line-height:1.5;font-weight:650;color:#00736e;text-underline-offset:3px}
 .gwe-home .gwe-catalog-preview-link:focus-visible{outline:3px solid #007d79;outline-offset:3px}
 .gwe-home .gwe-guided-selection{min-width:0}
-.gwe-home .gwe-guided-selection .gwe-home-preview--route{grid-template-columns:1fr;gap:20px;margin:0}
-.gwe-home .gwe-guided-selection .gwe-lesson-map{width:100%;max-width:360px;justify-self:start}
+.gwe-home .gwe-guided-selection .gwe-home-preview--route{grid-template-columns:minmax(0,1fr) minmax(220px,380px);gap:28px;margin:0;align-items:start}
+.gwe-home .gwe-guided-selection .gwe-lesson-map{width:100%;max-width:400px;justify-self:start}
+.gwe-home .gwe-lesson-visuals{display:grid;gap:14px;min-width:0;align-content:start}
+.gwe-home .gwe-lesson-picture{display:block;width:100%;height:auto;aspect-ratio:400/270;box-sizing:border-box;border:1px solid #c4d2d6;border-radius:8px;background:linear-gradient(#cfe6ee,#f3f7f0)}
+.gwe-home .gwe-catalog-lessons button:has(>.gwe-catalog-picture){grid-template-columns:84px minmax(0,1fr);column-gap:12px;align-content:center}
+.gwe-home .gwe-catalog-lessons button:has(>.gwe-catalog-picture)>span{grid-column:2}
+.gwe-home .gwe-catalog-picture{grid-column:1;grid-row:1/span 3;align-self:center;display:block;width:84px;height:64px;box-sizing:border-box;border:1px solid #c4d2d6;border-radius:6px;background:linear-gradient(#cfe6ee,#f3f7f0)}
+.gwe-home .gwe-catalog-lessons button[aria-pressed=true] .gwe-catalog-picture{border-color:#007d79}
+.gwe-home .gwe-lesson-visuals--featured .gwe-lesson-picture+.gwe-lesson-map{display:none}
+@media(min-width:1081px){.gwe-home .gwe-home-learning-body:has(.gwe-lesson-picture){grid-template-columns:minmax(0,1fr) minmax(0,620px)}.gwe-home .gwe-lesson-visuals--featured:has(.gwe-lesson-picture){grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:end}.gwe-home .gwe-lesson-visuals--featured .gwe-lesson-picture+.gwe-lesson-map{display:block}}
+.theme-contrast .gwe-home :is(.gwe-lesson-picture,.gwe-catalog-picture),[data-stem-theme=contrast] .gwe-home :is(.gwe-lesson-picture,.gwe-catalog-picture){border-color:#0ff}
+@media(max-width:1080px){.gwe-home .gwe-guided-selection .gwe-home-preview--route{grid-template-columns:1fr;gap:18px}.gwe-home .gwe-guided-selection .gwe-lesson-visuals{display:contents}.gwe-home .gwe-guided-selection .gwe-lesson-picture{order:-1;max-width:520px;max-height:220px;object-fit:cover}}
 .gwe-home .gwe-guided-launch{margin-top:14px;margin-bottom:2px}
 .gwe-home .gwe-guided-launch>.gwe-home-primary{min-width:160px}
 .gwe-home .gwe-guided-selection .gwe-home-save{flex-wrap:wrap;gap:8px;margin:14px 0 10px}
@@ -3621,20 +4204,31 @@
     style.textContent += "@media(max-width:800px) and (orientation:portrait){#geoworld-fs-workspace.gw-root .gwe-builder-dock[data-collapsed=\"false\"][data-finder=\"false\"][data-print-preparing=\"false\"][data-coordinate-selecting=\"false\"][data-coordinate-building=\"false\"][data-selection-choosing=\"false\"][data-stamp-removing=\"false\"][data-editable-review=\"false\"]{top:68px!important;bottom:8px!important;height:auto!important;max-height:calc(100% - 76px)!important;display:block;overflow:auto!important;overscroll-behavior:contain}#geoworld-fs-workspace.gw-root .gwe-builder-dock[data-collapsed=\"false\"][data-finder=\"false\"][data-print-preparing=\"false\"][data-coordinate-selecting=\"false\"][data-coordinate-building=\"false\"][data-selection-choosing=\"false\"][data-stamp-removing=\"false\"][data-editable-review=\"false\"]>.gwe-builder-head{position:sticky;top:0;z-index:3}#geoworld-fs-workspace.gw-root .gwe-builder-dock[data-collapsed=\"false\"][data-finder=\"false\"][data-print-preparing=\"false\"][data-coordinate-selecting=\"false\"][data-coordinate-building=\"false\"][data-selection-choosing=\"false\"][data-stamp-removing=\"false\"][data-editable-review=\"false\"]>.gwe-builder-body{overflow:visible!important;flex:none}#geoworld-fs-workspace.gw-root .gwe-builder-dock[data-collapsed=\"false\"][data-finder=\"false\"][data-print-preparing=\"false\"][data-coordinate-selecting=\"false\"][data-coordinate-building=\"false\"][data-selection-choosing=\"false\"][data-stamp-removing=\"false\"][data-editable-review=\"false\"]>.gwe-builder-footer{position:sticky;bottom:0;z-index:3}}";
     style.textContent += "@media(max-width:800px) and (orientation:portrait){#geoworld-fs-workspace.gw-root[data-fullscreen=\"false\"] .gwe-builder-dock[data-collapsed=\"false\"][data-finder=\"false\"][data-print-preparing=\"false\"][data-coordinate-selecting=\"false\"][data-coordinate-building=\"false\"][data-selection-choosing=\"false\"][data-stamp-removing=\"false\"][data-editable-review=\"false\"]{display:flex;overflow:hidden!important}#geoworld-fs-workspace.gw-root[data-fullscreen=\"false\"] .gwe-builder-dock[data-collapsed=\"false\"][data-finder=\"false\"][data-print-preparing=\"false\"][data-coordinate-selecting=\"false\"][data-coordinate-building=\"false\"][data-selection-choosing=\"false\"][data-stamp-removing=\"false\"][data-editable-review=\"false\"]>.gwe-builder-body{overflow:auto!important;flex:1 1 auto;min-height:0;scroll-padding-block:2px}}";
     style.textContent += [
-      '.gwe-subject-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:rgba(45,212,191,0.16);border:1px solid rgba(94,234,212,0.48);color:#99f6e4;font-size:10.5px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:6px}',
+      '.gwe-subject-badge{display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere;padding:4px 10px;border-radius:12px;background:#ccfbf1;border:1px solid #5eead4;color:#115e59;font-size:.8125rem;line-height:1.4;font-weight:800;letter-spacing:.03em;text-transform:uppercase;margin-bottom:6px}',
       '.gwe-home-telemetry{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;min-width:0}',
       '.gwe-home-telemetry-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(13,34,32,0.82);border:1px solid rgba(94,234,212,0.34);color:#e6fffb;font-size:11px;font-weight:700;white-space:nowrap}',
       '.gwe-home-schematic{margin-top:10px;padding:7px 10px;border-radius:12px;background:rgba(10,27,26,0.76);border:1px solid rgba(94,234,212,0.26)}',
       '.gwe-home-starters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(94,234,212,0.22)}',
-      '.gwe-home-starter-label{font-size:10.5px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#99f6e4}',
+      '.gwe-home-starter-label{box-sizing:border-box;min-height:44px;padding:14px 0;line-height:16px;font-size:12px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#99f6e4}',
       '.gwe-home-starter-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 13px;border-radius:10px;background:rgba(13,34,32,0.86);border:1px solid rgba(94,234,212,0.38);color:#e6fffb;font-size:12px;font-weight:700;cursor:pointer;transition:background 140ms ease,border-color 140ms ease}',
       '.gwe-home-starter-chip:hover:not(:disabled){background:rgba(15,118,110,0.44);border-color:#5eead4;color:#ffffff}',
-      '.gwe-home-starter-chip:focus-visible{outline:3px solid #f4d18d;outline-offset:2px}',
+      '.gwe-home-starter-label:focus-visible,.gwe-home-starter-chip:focus-visible{outline:3px solid #f4d18d;outline-offset:2px}',
+      // The home page is light. These parts were drawn for a dark panel, so the badge and the Quick Launch label were pale
+      // mint on near-white. Same palette as the cards below; every pair here is at least 4.5:1.
+      '.gwe-home .gwe-subject-badge{background:#e6f5f2;border-color:#b5dcd5;color:#135651}',
+      '.gwe-home .gwe-home-telemetry-pill{background:#f3f8f8;border-color:#c7d5d8;color:#25383d;font-weight:650}',
+      '.gwe-home .gwe-home-schematic{background:#f3f8f8;border-color:#d8e2e5;border-radius:8px}',
+      '.gwe-home-steps{display:flex;gap:26px;max-width:620px;margin:0 auto}.gwe-home-step{position:relative;flex:1 1 0;min-width:0;box-sizing:border-box;padding:5px 8px 6px;border:1.5px solid #c0cdd1;border-radius:9px;background:#fff;color:#25383d;text-align:center;font:700 12px/1.3 system-ui,sans-serif}.gwe-home-step b{display:block;color:#00736e;font-size:11px;font-weight:800}.gwe-home-step[data-on=true]{border-color:#007d79;background:#d5efeb}.gwe-home-step+.gwe-home-step::before{content:"";position:absolute;top:50%;right:100%;width:26px;border-top:2px dashed #5f9d98}',
+      '@media(max-width:520px){.gwe-home-steps{gap:12px}.gwe-home-step{padding:5px 4px 6px}.gwe-home-step+.gwe-home-step::before{width:12px}}',
+      '.gwe-home .gwe-home-starters{border-top-color:#d8e2e5}.gwe-home .gwe-home-starter-label{color:#135651}',
+      '.gwe-home .gwe-home-starter-chip{background:#fff;border-color:#c0cdd1;color:#25383d}.gwe-home .gwe-home-starter-chip:hover:not(:disabled){background:#edf6f5;border-color:#668f91;color:#135651}.gwe-home .gwe-home-starter-chip:focus-visible{outline-color:#007d79}',
+      ':is(.theme-contrast,[data-stem-theme=contrast]) .gwe-home-step{background:#000;border-color:#ffff00;color:#ffff00}:is(.theme-contrast,[data-stem-theme=contrast]) .gwe-home-step[data-on=true]{border-width:3px}:is(.theme-contrast,[data-stem-theme=contrast]) .gwe-home-step b{color:#ffff00}:is(.theme-contrast,[data-stem-theme=contrast]) .gwe-home-step+.gwe-home-step::before{border-color:#ffff00}',
       '.gwe-dock-schematic{margin:8px 14px 4px;padding:6px 8px;border-radius:10px;background:rgba(10,27,26,0.72);border:1px solid rgba(155,184,159,0.34)}',
-      '.theme-contrast .gwe-subject-badge,.theme-contrast .gwe-home-telemetry-pill,.theme-contrast .gwe-home-schematic,.theme-contrast .gwe-dock-schematic{background:#000000!important;border:1.5px solid #ffff00!important;color:#ffff00!important}',
-      '.theme-contrast .gwe-home-starter-label{color:#ffff00!important}',
-      '.theme-contrast .gwe-home-starter-chip{background:#000000!important;border:1.5px solid #ffff00!important;color:#ffff00!important}',
-      '.theme-contrast .gwe-home-starter-chip:hover:not(:disabled){background:#ffff00!important;color:#000000!important;border-color:#ffff00!important}',
+      ':is(.theme-contrast,[data-stem-theme=contrast]) .gwe-subject-badge,:is(.theme-contrast,[data-stem-theme=contrast]) .gwe-home-telemetry-pill,:is(.theme-contrast,[data-stem-theme=contrast]) .gwe-home-schematic,:is(.theme-contrast,[data-stem-theme=contrast]) .gwe-dock-schematic{background:#000000!important;border:1.5px solid #ffff00!important;color:#ffff00!important}',
+      ':is(.theme-contrast,[data-stem-theme=contrast]) .gwe-home-starter-label{background:#000000!important;color:#ffff00!important}',
+      ':is(.theme-contrast,[data-stem-theme=contrast]) .gwe-home-starter-label:focus-visible,:is(.theme-contrast,[data-stem-theme=contrast]) .gwe-home-starter-chip:focus-visible{outline-color:#ffff00}',
+      ':is(.theme-contrast,[data-stem-theme=contrast]) .gwe-home-starter-chip{background:#000000!important;border:1.5px solid #ffff00!important;color:#ffff00!important}',
+      ':is(.theme-contrast,[data-stem-theme=contrast]) .gwe-home-starter-chip:hover:not(:disabled){background:#ffff00!important;color:#000000!important;border-color:#ffff00!important}',
       '@media(forced-colors:active){.gwe-subject-badge,.gwe-home-telemetry-pill,.gwe-home-schematic,.gwe-dock-schematic,.gwe-home-starter-chip{background:Canvas;color:CanvasText;border:1px solid CanvasText}}'
     ].join('\n');
     document.head.appendChild(style);
@@ -3694,9 +4288,137 @@
     model.map={x:ox,y:oz,width:width*scale,height:depth*scale,footprints:footprints,stops:stops,activities:activities.length>0};return model;
   }
 
+  // ── World pictures ──
+  // A small drawing of a lesson's own blocks for the Home chooser: seen from above at an angle,
+  // from the side where the student starts, with shadows and the guides in their colors.
+  var GWE_MAP_COLORS={diamond:'#65c7d2',gold:'#e2ba65',wood:'#a68562',sand:'#e7d3a3',stone:'#a8b5ac',glass:'#bfd9cf',brick:'#b88773',grass:'#91aa75',water:'#73baca',ice:'#b6e0e3',torch:'#e3b65c',lava:'#d58c61',obsidian:'#4a4060',marble:'#e6e2d6',copper:'#c4855a',emerald:'#3fa877',amethyst:'#9b7bd8',leaves:'#6e9a5c',snow:'#eef3f6',wool:'#e0d5c1'};
+  var WORLD_PICTURE_LIMIT=60000;
+  function worldPictureModel(lesson){
+    var g=lesson && lesson.ground,num=function(n){return typeof n==='number' && isFinite(n);};
+    if(!g || !['xMin','xMax','zMin','zMax'].every(function(k){return num(g[k]) && Math.abs(g[k])<=2048;}) || g.xMax<g.xMin || g.zMax<g.zMin)return null;
+    var floor=num(g.y)?g.y:0,raw=Object.create(null),tiles=Object.create(null),count=0,box=null;
+    function grow(x,z,pad){if(!box)box={x1:x,x2:x,z1:z,z2:z};box.x1=Math.min(box.x1,x-pad);box.x2=Math.max(box.x2,x+pad);box.z1=Math.min(box.z1,z-pad);box.z2=Math.max(box.z2,z+pad);}
+    (Array.isArray(lesson.structures)?lesson.structures:[]).forEach(function(s){
+      if(!s || s.type!=='fill' || !['x1','x2','y1','y2','z1','z2'].every(function(k){return num(s[k]) && Math.round(s[k])===s[k];}))return;
+      var x1=Math.max(g.xMin,Math.min(s.x1,s.x2)),x2=Math.min(g.xMax,Math.max(s.x1,s.x2)),z1=Math.max(g.zMin,Math.min(s.z1,s.z2)),z2=Math.min(g.zMax,Math.max(s.z1,s.z2)),y1=Math.min(s.y1,s.y2),y2=Math.min(floor+96,Math.max(s.y1,s.y2));
+      if(x2<x1 || z2<z1 || count>WORLD_PICTURE_LIMIT)return;
+      if(y1<=floor && y2>=floor)for(var tx=x1;tx<=x2;tx++)for(var tz=z1;tz<=z2;tz++)tiles[tx+','+tz]=s.block;
+      for(var y=Math.max(y1,floor+1);y<=y2;y++)for(var x=x1;x<=x2;x++)for(var z=z1;z<=z2;z++){raw[x+','+y+','+z]=s.block;count++;}
+      if(y2>floor){grow(x1,z1,2);grow(x2,z2,2);}
+    });
+    var guides=(Array.isArray(lesson.npcs)?lesson.npcs:[]).slice(0,20).filter(function(n){return n && Array.isArray(n.position) && n.position.length===3 && n.position.every(num);}).map(function(n){grow(n.position[0],n.position[2],1);return {x:n.position[0],y:n.position[1],z:n.position[2],color:num(n.color)?n.color:0x2563eb};});
+    if(!box)box={x1:g.xMin,x2:g.xMax,z1:g.zMin,z2:g.zMax};
+    box={x1:Math.max(g.xMin,Math.floor(box.x1)),x2:Math.min(g.xMax,Math.ceil(box.x2)),z1:Math.max(g.zMin,Math.floor(box.z1)),z2:Math.min(g.zMax,Math.ceil(box.z2))};
+    // Turn the world so that the corner nearest the start point is nearest the viewer.
+    var spawn=Array.isArray(lesson.spawnPoint)?lesson.spawnPoint:[box.x2,0,box.z2],dx=spawn[0]-(box.x1+box.x2+1)/2,dz=spawn[2]-(box.z1+box.z2+1)/2,turn=0,best=-Infinity;
+    [[1,1],[-1,1],[-1,-1],[1,-1]].forEach(function(d,i){var near=dx*d[0]+dz*d[1];if(near>best+1e-9){best=near;turn=i;}});
+    function place(x,z){return turn===0?[x-box.x1,z-box.z1]:turn===1?[z-box.z1,box.x2-x]:turn===2?[box.x2-x,box.z2-z]:[box.z2-z,x-box.x1];}
+    var swapped=turn%2===1,U=swapped?box.z2-box.z1+1:box.x2-box.x1+1,V=swapped?box.x2-box.x1+1:box.z2-box.z1+1;
+    var cells=Object.create(null),list=[],top=0;
+    Object.keys(raw).forEach(function(k){var p=k.split(','),at=place(+p[0],+p[2]),y=+p[1]-floor-1;cells[at[0]+','+y+','+at[1]]=raw[k];list.push([at[0],y,at[1],raw[k]]);top=Math.max(top,y+1);});
+    var ground=Object.create(null);
+    Object.keys(tiles).forEach(function(k){var p=k.split(',');if(+p[0]<box.x1 || +p[0]>box.x2 || +p[1]<box.z1 || +p[1]>box.z2)return;var at=place(+p[0],+p[1]);ground[at[0]+','+at[1]]=tiles[k];});
+    return {U:U,V:V,top:top,cells:cells,list:list,ground:ground,base:g.type || 'grass',turn:turn,box:box,guides:guides.map(function(n){var at=place(n.x,n.z);return {u:at[0],y:n.y-floor-1,v:at[1],color:n.color};})};
+  }
+  function drawWorldPicture(cx,w,h,model){
+    if(!cx || !model)return null;
+    var W=.866,soil=Math.max(1,Math.min(2.2,(model.U+model.V)*.03)),span=(model.U+model.V)*.5+soil,high=0;
+    // The tallest block is rarely at the back corner, so fit and centre what is really drawn.
+    model.list.forEach(function(c){high=Math.min(high,(c[0]+c[2])*.5-c[1]-1);});model.guides.forEach(function(g){high=Math.min(high,(g.u+g.v+1)*.5-g.y-1.75);});
+    var s=Math.min(w*.94/((model.U+model.V)*W),h*.92/(span-high)),ox=w/2-(model.U-model.V)*W*s/2,oy=(h-(span-high)*s)/2-high*s,shades=Object.create(null),faces=0;
+    function pt(u,y,v){return [ox+(u-v)*W*s,oy+((u+v)*.5-y)*s];}
+    function tint(hex,k,dark){
+      var key=hex+k+dark;if(shades[key])return shades[key];
+      var n=typeof hex==='number'?hex:parseInt(hex.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(function(v){var m=v*k*(dark?.66:1);if(k>1)m=v+(255-v)*(k-1)*(dark?.2:1)-(dark?v*.32:0);return Math.max(0,Math.min(255,Math.round(m)));});
+      return shades[key]='rgb('+c.join(',')+')';
+    }
+    function quad(a,b,c,d,fill){cx.fillStyle=fill;cx.strokeStyle=fill;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.lineTo(c[0],c[1]);cx.lineTo(d[0],d[1]);cx.closePath();cx.fill();cx.stroke();faces++;}
+    function color(block){return Object.prototype.hasOwnProperty.call(GWE_MAP_COLORS,block)?GWE_MAP_COLORS[block]:'#a0aca2';}
+    // The light comes over the viewer's left shoulder: a block up the line leaves a shadow here.
+    function shaded(u,y,v){for(var i=1;i<=14 && y+i<=model.top;i++)if(model.cells[(u-i)+','+(y+i-1)+','+(v+Math.floor(i/3))] || (i>1 && model.cells[(u-i+1)+','+(y+i-1)+','+(v+Math.floor(i/3))]))return true;return false;}
+    var sky=cx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#cfe6ee');sky.addColorStop(1,'#f3f7f0');cx.fillStyle=sky;cx.fillRect(0,0,w,h);
+    cx.lineWidth=Math.max(.4,Math.min(1,s*.05));cx.lineJoin='round';
+    var U=model.U,V=model.V,base=color(model.base);
+    // The ground: a slab of soil with grass on top, then the floors, paths and shadows.
+    quad(pt(0,0,V),pt(U,0,V),pt(U,-soil,V),pt(0,-soil,V),'#8c6b4f');quad(pt(U,0,V),pt(U,0,0),pt(U,-soil,0),pt(U,-soil,V),'#6f523c');
+    var rim=Math.min(.35,soil*.3);quad(pt(0,0,V),pt(U,0,V),pt(U,-rim,V),pt(0,-rim,V),tint(base,.82,false));quad(pt(U,0,V),pt(U,0,0),pt(U,-rim,0),pt(U,-rim,V),tint(base,.68,false));
+    quad(pt(0,0,0),pt(U,0,0),pt(U,0,V),pt(0,0,V),tint(base,1.06,false));
+    for(var u=0;u<U;u++)for(var v=0;v<V;v++){
+      var tile=model.ground[u+','+v],dark=!model.cells[u+',0,'+v] && shaded(u,0,v);
+      if(tile || dark || (s>4 && (u+v)%2))quad(pt(u,0,v),pt(u+1,0,v),pt(u+1,0,v+1),pt(u,0,v+1),tint(tile?color(tile):base,(u+v)%2?1.03:1.06,dark));
+    }
+    // Back to front. A cube with another straight in front of it, one up, is never seen.
+    var order=model.list.filter(function(c){return !model.cells[(c[0]+1)+','+(c[1]+1)+','+(c[2]+1)];}).concat(model.guides.map(function(g){return [g.u,g.y,g.v,null,g];}));
+    order.sort(function(a,b){return (a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]);});
+    order.forEach(function(c){
+      var u=c[0],y=c[1],v=c[2];
+      if(c[4]){
+        var foot=pt(u+.5,y,v+.5),r=Math.max(1.1,s*.34);
+        cx.fillStyle='rgba(30,45,40,.28)';cx.beginPath();cx.ellipse(foot[0],foot[1],r*1.15,r*.6,0,0,Math.PI*2);cx.fill();
+        cx.fillStyle=tint(c[4].color,1.12,false);cx.strokeStyle='#fffef6';cx.beginPath();cx.moveTo(foot[0]-r,foot[1]);cx.lineTo(foot[0]-r*.62,foot[1]-s*1.05);cx.lineTo(foot[0]+r*.62,foot[1]-s*1.05);cx.lineTo(foot[0]+r,foot[1]);cx.closePath();cx.fill();cx.stroke();
+        cx.fillStyle='#f2cfa9';cx.beginPath();cx.arc(foot[0],foot[1]-s*1.35,Math.max(1,s*.36),0,Math.PI*2);cx.fill();cx.stroke();
+        return;
+      }
+      var hue=color(c[3]);
+      if(!model.cells[u+','+y+','+(v+1)])quad(pt(u,y+1,v+1),pt(u+1,y+1,v+1),pt(u+1,y,v+1),pt(u,y,v+1),tint(hue,.86,false));
+      if(!model.cells[(u+1)+','+y+','+v])quad(pt(u+1,y+1,v+1),pt(u+1,y+1,v),pt(u+1,y,v),pt(u+1,y,v+1),tint(hue,.68,false));
+      if(!model.cells[u+','+(y+1)+','+v])quad(pt(u,y+1,v),pt(u+1,y+1,v),pt(u+1,y+1,v+1),pt(u,y+1,v+1),tint(hue,1.14,shaded(u,y+1,v)));
+    });
+    return {scale:s,faces:faces,cubes:model.list.length,guides:model.guides.length};
+  }
+  // One picture is drawn at a time, between other work, and kept for the next visit.
+  var _gwePictures=Object.create(null),_gwePictureJobs=[],_gwePictureTimer=null;
+  function worldPictureKey(lesson,w,h){return [lesson.id || lesson.title,w,h,(lesson.structures || []).length].join('|');}
+  function worldPictureShows(canvas){
+    if(!canvas || !canvas.getBoundingClientRect)return false;
+    var a=canvas.getBoundingClientRect(),list=canvas.closest('.gwe-catalog-lessons'),b=list?list.getBoundingClientRect():null;
+    return a.width>0 && a.bottom>Math.max(0,b?b.top:0) && a.top<Math.min(window.innerHeight,b?b.bottom:Infinity);
+  }
+  // The next picture: the first one the student can see now, else the first in the list.
+  function nextWorldPicture(jobs){
+    for(var i=0;i<jobs.length;i++)if(worldPictureShows(jobs[i].canvas))return jobs.splice(i,1)[0];
+    return jobs.shift();
+  }
+  function runWorldPictures(){
+    _gwePictureTimer=null;
+    var job=nextWorldPicture(_gwePictureJobs);
+    if(job){try{job();}catch(e){console.warn('[GeometryWorld] Lesson picture skipped:',e && e.message);}}
+    if(_gwePictureJobs.length && !_gwePictureTimer)_gwePictureTimer=setTimeout(runWorldPictures,12);
+  }
+  function paintWorldPicture(canvas,lesson){
+    var cx=canvas.getContext && canvas.getContext('2d');if(!cx)return false;
+    var key=worldPictureKey(lesson,canvas.width,canvas.height),kept=_gwePictures[key];
+    if(!kept){
+      kept=document.createElement('canvas');kept.width=canvas.width;kept.height=canvas.height;
+      if(!drawWorldPicture(kept.getContext('2d'),kept.width,kept.height,worldPictureModel(lesson)))return false;
+      _gwePictures[key]=kept;
+    }
+    cx.drawImage(kept,0,0);canvas.setAttribute('data-drawn','true');return true;
+  }
+  var _gweWorldPicture=null;
+  function worldPictureComponent(React){
+    if(_gweWorldPicture && _gweWorldPicture.React===React)return _gweWorldPicture.Component;
+    function WorldPicture(props){
+      var ref=React.useRef(null),lesson=props.lesson,sharp=Math.min(2,Math.max(1,Math.round((typeof window!=='undefined' && window.devicePixelRatio || 1)*2)/2)),w=Math.round(props.width*sharp),h=Math.round(props.height*sharp),key=worldPictureKey(lesson,w,h);
+      React.useEffect(function(){
+        var canvas=ref.current;
+        // No drawing surface, as in a text-only browser: the frame stays plain.
+        if(!canvas || typeof window.CanvasRenderingContext2D==='undefined')return;
+        if(_gwePictures[key]){paintWorldPicture(canvas,lesson);return;}
+        var job=function(){if(ref.current===canvas)paintWorldPicture(canvas,lesson);};
+        job.canvas=canvas;
+        if(props.first)_gwePictureJobs.unshift(job);else _gwePictureJobs.push(job);
+        if(!_gwePictureTimer)_gwePictureTimer=setTimeout(runWorldPictures,12);
+        return function(){var at=_gwePictureJobs.indexOf(job);if(at>=0)_gwePictureJobs.splice(at,1);};
+      },[key]);
+      return React.createElement('canvas',{key:key,ref:ref,className:props.className,width:w,height:h,'data-gwe-world-picture':lesson.id || '',role:props.label?'img':undefined,'aria-label':props.label || undefined,'aria-hidden':props.label?undefined:'true'});
+    }
+    _gweWorldPicture={React:React,Component:WorldPicture};return WorldPicture;
+  }
+
   function renderLessonMap(h,overview,trackedIndex) {
     if(!overview||!overview.map)return null;
-    var map=overview.map,colors={diamond:'#65c7d2',gold:'#e2ba65',wood:'#a68562',sand:'#e7d3a3',stone:'#a8b5ac',glass:'#bfd9cf',brick:'#b88773',grass:'#91aa75',water:'#73baca',ice:'#b6e0e3',torch:'#e3b65c',lava:'#d58c61',obsidian:'#4a4060',marble:'#e6e2d6',copper:'#c4855a',emerald:'#3fa877',amethyst:'#9b7bd8',leaves:'#6e9a5c',snow:'#eef3f6',wool:'#e0d5c1'};
+    var map=overview.map,colors=GWE_MAP_COLORS;
     return h('figure',{className:'gwe-lesson-map','data-coastal':overview.coastal?'true':'false'},
       h('svg',{viewBox:'0 0 320 200',role:'img','aria-label':map.activities?'Lesson route with numbered activity stops and structure footprints':'Lesson overview with guide locations and structure footprints',preserveAspectRatio:'xMidYMid meet'},
         h('title',null,map.activities?'Explore the lesson route':'Preview the world'),
@@ -3771,16 +4493,28 @@
     {id:'prism12',tier:'Warm up',title:'Twelve-cube prism',prompt:'Build a rectangular prism with a volume of 12 cubic units.',hint:'Try 3 long, 2 wide and 2 high. Can you find a different prism with the same volume?',goals:{box:true,occupiedVolume:12}},
     {id:'tower6',tier:'Warm up',title:'Six-high tower',prompt:'Build a tower of full cubes exactly 6 units high and one cube wide.',hint:'Stack cubes straight up. Height counts the layers.',goals:{unitCubesOnly:true,height:6,width:1,depth:1}},
     {id:'floor16',tier:'Warm up',title:'Square floor',prompt:'Lay a one-layer square floor with an area of 16 square units.',hint:'A square has equal sides. Which number times itself makes 16?',goals:{box:true,height:1,square:true,footprintArea:16}},
+    {id:'plan4',tier:'Warm up',title:'Read the plan: corner seat',prompt:'Build the shape drawn here from the front, the right and the top.',hint:'Start with the top view: it shows which floor squares to cover. The other views show how tall each stack is.',goals:{blueprint:[[2,1],[1,0]]}},
+    {id:'slices6',tier:'Warm up',title:'Order by slices: small cake',prompt:'Build a shape whose slices cover 1, 2 and 3 squares, from top to bottom.',hint:'Start with the bottom slice. Its 3 squares can go in any arrangement, as long as they join up.',goals:{slices:[1,2,3]}},
+    {id:'mirror6',tier:'Warm up',title:'Mirror match',prompt:'Build a shape of 6 or more cubes that matches itself when you flip it left to right. It must not be a single box.',hint:'Build a middle column first. Then, whatever you add on one side, add on the other side too. Mirror (J) tests it.',goals:{unitCubesOnly:true,box:false,minBlocks:6,mirror:'side'}},
     {id:'flat24',tier:'Think',title:'Low and wide',prompt:'Build a rectangular prism with a volume of 24 cubic units that is only 2 units high.',hint:'Volume = base area × height. What base area makes 24 when it is 2 layers high?',goals:{box:true,occupiedVolume:24,height:2}},
     {id:'cube27',tier:'Think',title:'Perfect cube',prompt:'Build a cube with a volume of 27 cubic units.',hint:'All three edges are equal. What number times itself three times makes 27?',goals:{box:true,occupiedVolume:27,equalEdges:true}},
     {id:'layers36',tier:'Think',title:'Stacked layers',prompt:'Build a prism whose base covers 12 square units and whose volume is 36 cubic units.',hint:'How many layers of 12 make 36?',goals:{box:true,footprintArea:12,occupiedVolume:36}},
     {id:'half45',tier:'Think',title:'Halves count too',prompt:'Build a shape with a volume of exactly 4½ cubic units. Use at least one half piece.',hint:'Four cubes and one half slab is one way. A diagonal half is also ½.',goals:{partial:true,occupiedVolume:4.5}},
+    {id:'plan8',tier:'Think',title:'Read the plan: skyline',prompt:'Build the shape drawn here from the front, the right and the top.',hint:'The front view tells you left or right. The right view tells you near or far, because its left edge is the front.',goals:{blueprint:[[1,3,2],[1,1,0]]}},
+    {id:'slices20',tier:'Think',title:'Order by slices: all alike',prompt:'Build a shape with a volume of 20 cubic units whose slices, top to bottom, all cover 5 squares. It must not be a single box.',hint:'How many slices of 5 make 20? Try a slice that is not a straight row, or slide the slices so that they do not line up.',goals:{unitCubesOnly:true,box:false,slices:[5,5,5,5]}},
+    {id:'turn4',tier:'Think',title:'Turns, but no mirror',prompt:'Lay a flat shape, one layer high, that matches itself after a half turn, but in no upright mirror.',hint:'Think of the letters S and Z. Turn them halfway and they look the same, but in a mirror they point the other way.',goals:{unitCubesOnly:true,height:1,halfTurn:true,noMirror:true}},
     {id:'twobox20',tier:'Stretch',title:'Two boxes joined',prompt:'Build a building made of two boxes joined together, like an L, with a volume of 20 cubic units. It must not be a single box.',hint:'Find the volume of each box, then add them.',goals:{unitCubesOnly:true,box:false,occupiedVolume:20}},
     {id:'stairs10',tier:'Stretch',title:'Staircase',prompt:'Build a staircase with 4 steps, 4 units high, using exactly 10 cubes.',hint:'The steps hold 1, 2, 3 and 4 cubes. Add them up.',goals:{unitCubesOnly:true,box:false,blockCount:10,height:4}},
+    {id:'mirror3',tier:'Stretch',title:'Every flip matches',prompt:'Build a shape that matches itself in all three flips: left to right, top to bottom and front to back. It must be 2 or more cubes thick every way, and not a single box.',hint:'Start from a cube or a box. Add the same thing to every side, or take away every corner.',goals:{unitCubesOnly:true,box:false,minSize:2,mirror:'all'}},
     {id:'wrap24',tier:'Stretch',title:'Least wrapping',prompt:'Build a prism with a volume of 24 cubic units and a surface area of 52 square units or less.',hint:'Compare 1 × 1 × 24, 2 × 2 × 6 and 2 × 3 × 4. Which needs the least wrapping paper?',goals:{box:true,occupiedVolume:24,maxSurfaceArea:52}},
     {id:'double123',tier:'Stretch',title:'Double every edge',prompt:'Double every edge of a 1 × 2 × 3 prism and build the result. How many times bigger is the volume?',hint:'Each edge doubles: 2 × 4 × 6. Count the cubes and compare with 6.',goals:{box:true,edges:[2,4,6]}},
-    {id:'wrap22',tier:'Stretch',title:'Wrapping paper',prompt:'Build a rectangular prism with a surface area of exactly 22 square units.',hint:'Surface area = 2 × (lw + lh + wh). Try small whole numbers. There is more than one answer.',goals:{box:true,surfaceArea:22}}
+    {id:'wrap22',tier:'Stretch',title:'Wrapping paper',prompt:'Build a rectangular prism with a surface area of exactly 22 square units.',hint:'Surface area = 2 × (lw + lh + wh). Try small whole numbers. There is more than one answer.',goals:{box:true,surfaceArea:22}},
+    {id:'slices17',tier:'Stretch',title:'Order by slices: wide in the middle',prompt:'Build a shape whose slices cover 4, 9 and 4 squares, from top to bottom.',hint:'The middle slice is the widest. Some of its cubes hang over the slice below, so build the middle outwards.',goals:{slices:[4,9,4]}},
+    {id:'plan10',tier:'Stretch',title:'Read the plan: winding steps',prompt:'Build the shape drawn here from the front, the right and the top.',hint:'Bold lines inside a view mark a step: the squares on each side of the line stand at different depths.',goals:{blueprint:[[2,3],[1,4]]}},
+    {id:'shell19',tier:'Stretch',title:'Same views, fewer cubes',prompt:'Every view of this shape is a plain 3 by 3 square. A full cube uses 27 blocks. Build one that uses 19 or fewer.',hint:'Keep the cubes you can see from the front, the right and the top. What can you leave out behind them?',goals:{blueprint:[[3,3,3],[3,3,3],[3,3,3]],maxBlocks:19}}
   ];
+  // The front, right and top views live in the core tool, which also draws them.
+  function geometryViewsApi() { return (window.StemLab && window.StemLab.geometryWorldLessonChecks) || {}; }
   function formatAmount(value) {
     var whole=Math.floor(value),part=Math.round((value-whole)*4);
     return part===0?String(whole):(whole?String(whole):'')+['','¼','½','¾'][part];
@@ -3810,6 +4544,29 @@
       add(m[1]+' '+formatAmount(g[m[0]])+' '+m[2],actual!=null && Math.abs(actual-g[m[0]])<1e-8,actual==null?'counts only full cubes':'you built '+formatAmount(actual));
     });
     if(g.maxSurfaceArea!=null)add('Surface area '+g.maxSurfaceArea+' square units or less',facts.surfaceArea!=null && facts.surfaceArea<=g.maxSurfaceArea,facts.surfaceArea==null?'counts only full cubes':'you built '+facts.surfaceArea);
+    if(g.blueprint){
+      var views=geometryViewsApi(),match=views.planMatch?views.planMatch(g.blueprint,blocks,0):null;
+      if(match)[['front','Front'],['right','Right'],['top','Top']].forEach(function(v){add(v[1]+' view',match.views[v[0]].ok,views.viewDiffText(match.views[v[0]]));});
+      else add('Front, right and top views',false,facts.unitCubesOnly?'the views could not be checked here':'a plan shows full cubes, and this build includes smaller pieces');
+    }
+    if(g.slices){
+      var slicing=geometryViewsApi(),cut=slicing.slicePlanMatch?slicing.slicePlanMatch({areas:g.slices},blocks):null;
+      if(cut)cut.rows.slice().reverse().forEach(function(row){add(row.want?(row.layer===1?'Bottom slice':'Slice '+row.layer+' up')+': '+row.want+(row.want===1?' square':' squares'):'No slice above the order',row.ok,'you built '+row.have);});
+      else add('Slices from top to bottom',false,facts.unitCubesOnly?'the slices could not be checked here':'slices count full cubes, and this build includes smaller pieces');
+    }
+    function sizeOf(a){var v=blocks.map(function(b){return b[a];});return Math.max.apply(null,v)-Math.min.apply(null,v)+1;}
+    if(g.minSize!=null){var least=Math.min(sizeOf('x'),sizeOf('y'),sizeOf('z'));add('At least '+g.minSize+' cubes long, wide and high',least>=g.minSize,'the thinnest way is '+least);}
+    if(g.mirror || g.halfTurn || g.noMirror){
+      var folds=geometryViewsApi(),sym=facts.unitCubesOnly && folds.symmetryFacts?folds.symmetryFacts(blocks):null,unseen=facts.unitCubesOnly?'this could not be checked here':'Mirror compares full cubes, and this build includes smaller pieces';
+      function yes(ok){return ok?'it matches':'some cubes have no partner';}
+      // A flat wall always matches front to back, so a flip counts only where the shape has two cubes or more.
+      if(g.mirror==='side'){var sides=sym && (sym.x && sizeOf('x')>1 || sym.z && sizeOf('z')>1);add('Matches a left to right flip',sides,sym?yes(sides):unseen);}
+      if(g.mirror==='all')[['x','Matches a flip along X (east to west)'],['y','Matches a flip top to bottom'],['z','Matches a flip along Z (north to south)']].forEach(function(m){add(m[1],sym && sym[m[0]],sym?yes(sym[m[0]]):unseen);});
+      if(g.halfTurn)add('Matches a half turn, like a top',sym && sym.halfTop,sym?yes(sym.halfTop):unseen);
+      if(g.noMirror)add('Matches no upright mirror',sym && !sym.upright,sym?(sym.upright?'an upright mirror '+(sym.x || sym.z?'through the middle':'from corner to corner')+' still matches':'no mirror matches'):unseen);
+    }
+    if(g.minBlocks!=null)add(g.minBlocks+' cubes or more',facts.blockCount>=g.minBlocks,'you used '+facts.blockCount);
+    if(g.maxBlocks!=null)add(g.maxBlocks+' cubes or fewer',facts.blockCount<=g.maxBlocks,'you used '+facts.blockCount);
     if(g.square)add('A square base',facts.width===facts.depth,facts.width+' by '+facts.depth);
     if(g.equalEdges)add('All edges equal',facts.width===facts.depth && facts.depth===facts.height,size);
     if(g.edges){var mine=[facts.width,facts.depth,facts.height].sort(function(a,b){return a-b;}),want=g.edges.slice().sort(function(a,b){return a-b;});
@@ -4013,6 +4770,7 @@
     if (!tool || typeof tool.render !== 'function') return false;
     if (tool.__alloflowBuilderEnhanced) return true;
     tool.__alloflowBuilderEnhanced = true;
+    if (!tool.themeMode) tool.themeMode = 'native';
     tool.desc = 'Explore guided geometry lessons or open a free-build sandbox, measure connected creations, and continue selected builds in Print Lab.';
     tool.aliases = (tool.aliases || []).concat(['free build', 'geometry sandbox', '3D print blocks', 'block builder']);
     var originalRender = tool.render;
@@ -4038,6 +4796,9 @@
       var editableOwnerRef = React.useRef(null), editableSurfaceRef = React.useRef(''), editableReturnFocusRef = React.useRef(null), editableConfirmFocusRef = React.useRef(null);
       var showcaseFilesRef = React.useRef(null), showcaseFilesTriggerRef = React.useRef(null), showcaseFilesWasOpen = React.useRef(false);
       var editableRecoveryRef = React.useRef(null), editableOpenRef = React.useRef(null), showcaseFileChooseRef = React.useRef(null);
+      var gwIsContrast = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+      var gwIsDark = !gwIsContrast && !!(ctx && (ctx.isDark || ctx.theme === 'dark'));
+      React.useEffect(function () { _gweSyncRendererPbr(window[ENGINE_KEY]); }, [data.worldActive, data.showcaseActive]);
       var _showcaseFilesOpen = React.useState(false), showcaseFilesOpen = _showcaseFilesOpen[0], setShowcaseFilesOpen = _showcaseFilesOpen[1];
       var _showcaseFileNotice = React.useState(''), showcaseFileNotice = _showcaseFileNotice[0], setShowcaseFileNotice = _showcaseFileNotice[1];
       var showcaseFileErrorState = React.useState(false), showcaseFileError = showcaseFileErrorState[0], setShowcaseFileError = showcaseFileErrorState[1];
@@ -4110,7 +4871,7 @@
           h('div',{className:'gwe-home-lesson-copy'},h('h2',{id:homePage==='learn'?'gwe-home-selected-lesson':undefined,tabIndex:homePage==='learn'?-1:undefined},lesson.title),h('p',null,lesson.description),renderLessonFacts(h,overview, __alloT),
             renderHomeConcept(lesson),
             lesson.objectives && h('ul',{className:'gwe-home-goals'},lesson.objectives.slice(0,3).map(function(o,i){return h('li',{key:i},o);})),actions),
-          renderLessonMap(h,overview));
+          h('div',{className:'gwe-lesson-visuals'},overview && overview.map && h(worldPictureComponent(React),{className:'gwe-lesson-picture',lesson:lesson,width:400,height:270,first:true,label:__alloFill(__alloT('stem.geometryworld_builder.a11y_world_picture','Picture of the world in {title}'),{title:lesson.title})}),renderLessonMap(h,overview)));
       }
       function renderHomeConcept(lesson){
         var checks=window.StemLab && window.StemLab.geometryWorldLessonChecks;
@@ -4134,6 +4895,7 @@
             var overview=lessonOverviewModel(item),completed=lessonCompleted(item.id);
             var workload=overview.activityCount?overview.activityCount+' activit'+(overview.activityCount===1?'y':'ies'):overview.questionCount?overview.questionCount+' question step'+(overview.questionCount===1?'':'s'):Array.isArray(item.objectives)&&item.objectives.length?item.objectives.length+' goal'+(item.objectives.length===1?'':'s'):'';
             return h('li',{key:item.id},h('button',{type:'button','data-gwe-lesson-row':item.id,'aria-pressed':lesson && lesson.id===item.id?'true':'false','aria-controls':'gwe-home-lesson-preview',onClick:function(){selectLesson(item.id);}},
+              overview.map && h(worldPictureComponent(React),{className:'gwe-catalog-picture',lesson:item,width:84,height:64}),
               h('span',{className:'gwe-catalog-lesson-title'},item.title),
               h('span',{className:'gwe-catalog-lesson-meta'},h('span',null,homeLessonTopic(item)),overview.minutes && h('span',null,overview.minutes),workload && h('span',null,workload)),
               h('span',{className:'gwe-catalog-lesson-status','data-completed':completed?'true':'false'},completed?'Completed':'Not completed')));
@@ -4150,7 +4912,7 @@
         var label=summary.currentLabel ? summary.currentLabel.charAt(0).toLowerCase()+summary.currentLabel.slice(1) : '';
         return h('section',{className:'gwe-home-create-option gwe-home-practice','aria-labelledby':'gwe-home-practice-title'},
           h('h2',{id:'gwe-home-practice-title'},'Practice Round'),
-          h('p',null,'Four stations with new prisms and numbers every round: count a prism, unfold a net, plan a crate and split an L-shape.'+(summary.rounds?' You have finished '+summary.rounds+' round'+(summary.rounds===1?'':'s')+'.':'')),
+          h('p',null,'Five stations with new shapes and numbers every round: count a prism, unfold a net, plan a crate, split an L-shape, and one more on mirrors, slices or views.'+(summary.rounds?' You have finished '+summary.rounds+' round'+(summary.rounds===1?'':'s')+'.':'')),
           h('div',{className:'gwe-home-practice-level',role:'group','aria-label':__alloT('stem.geometryworld_builder.a11y_practice_level', 'Practice level')},
             [['core','Core','Numbers up to 5'],['stretch','Stretch','Bigger numbers, a box with no lid, a missing depth']].map(function(option){
               return h('button',{key:option[0],type:'button','data-gwe-practice-level':option[0],'aria-pressed':practiceLevel===option[0]?'true':'false',onClick:function(){setPracticeLevel(option[0]);setPracticeError('');}},h('strong',null,option[1]),h('span',null,option[2]));
@@ -4192,7 +4954,7 @@
         var firstActivity=lesson && Array.isArray(lesson.activities) ? lesson.activities.find(function(activity){return activity && typeof activity.title==='string';}) : null;
         return h('div',{key:'gwe-home',className:'gwe-home-backdrop'},h('section',{className:'gwe-home',ref:homeRef,tabIndex:-1,role:'dialog','aria-modal':'true','aria-labelledby':'gwe-home-title','aria-describedby':'gwe-home-description',onKeyDown:function(event){trapDialogKeys(event,closeHome);event.stopPropagation();}},
           h('header',{className:'gwe-home-top'},h('span',{className:'gwe-home-brand'},h('span',{'aria-hidden':'true'},studioCubeMark(h)),'Geometry World'),canContinue && h('button',{type:'button',className:'gwe-home-continue',onClick:continueWorkspace},'Continue your workspace',h('span',{'aria-hidden':'true'},' →'))),
-          h('div',{className:'gwe-home-heading'},homePage!=='start' && h('button',{type:'button',className:'gwe-home-back',onClick:function(){homeNavigate('start');}},'← All ways to explore'),homePage==='start' && h('span',{className:'gwe-subject-badge'},__alloT('stem.geometryworld_builder.subject_badge','3D Voxel Architecture & Spatial Engineering')),h('p',{className:'gwe-home-eyebrow'},homePage==='start'?'Learning studio':'GEOMETRY WORLD / '+homePage.toUpperCase()),h('h1',{id:'gwe-home-title'},titles[homePage] || titles.start),h('p',{id:'gwe-home-description'},homePage==='start'?'What would you like to do?':homePage==='build'?'Build, measure, and revise a creation.':homePage==='learn'?'Investigate a world and explain the geometry you find.':homePage==='explore'?'Look for patterns, compare structures, and measure what you notice.':homePage==='create'?'Create structures, characters, and questions for a learning world.':'Return to a local project, or open an editable Geometry World JSON file.'),
+          h('div',{className:'gwe-home-heading'},homePage!=='start' && h('button',{type:'button',className:'gwe-home-back',onClick:function(){homeNavigate('start');}},'← All ways to explore'),homePage==='start' && h('span',{className:'gwe-subject-badge'},__alloT('stem.geometryworld_builder.subject_badge','Build, measure and explore in 3D')),h('p',{className:'gwe-home-eyebrow'},homePage==='start'?'Learning studio':'GEOMETRY WORLD / '+homePage.toUpperCase()),h('h1',{id:'gwe-home-title'},titles[homePage] || titles.start),h('p',{id:'gwe-home-description'},homePage==='start'?'What would you like to do?':homePage==='build'?'Build, measure, and revise a creation.':homePage==='learn'?'Investigate a world and explain the geometry you find.':homePage==='explore'?'Look for patterns, compare structures, and measure what you notice.':homePage==='create'?'Create structures, characters, and questions for a learning world.':'Return to a local project, or open an editable Geometry World JSON file.'),
             homePage==='start' && (function(){
               var savedCount = (worldShelf && Array.isArray(worldShelf.projects)) ? worldShelf.projects.length : 0;
               var activePipeStep = canContinue ? 1 : (doneCount > 0 ? 2 : 0);
@@ -4204,29 +4966,22 @@
                   h('span',{className:'gwe-home-telemetry-pill'},canContinue ? __alloT('stem.geometryworld_builder.pill_session_active','Workspace: Active') : __alloT('stem.geometryworld_builder.pill_session_ready','Workspace: Ready'))
                 ),
                 h('div',{className:'gwe-home-schematic'},
-                  h('svg',{viewBox:'0 0 580 54',style:{width:'100%',height:'auto',maxHeight:56,display:'block'},role:'img','aria-label':__alloT('stem.geometryworld_builder.pipeline_aria','Three-stage spatial design workflow from voxel construction to volume measurement and 3D print preparation')},
-                    h('line',{x1:182,y1:27,x2:208,y2:27,stroke:'#5eead4',strokeWidth:2,strokeDasharray:'4 3'}),
-                    h('line',{x1:372,y1:27,x2:398,y2:27,stroke:'#5eead4',strokeWidth:2,strokeDasharray:'4 3'}),
-                    [
-                      {x:10,w:172,step:'01',title:__alloT('stem.geometryworld_builder.pipe_build','Construct Voxels'),idx:0},
-                      {x:208,w:164,step:'02',title:__alloT('stem.geometryworld_builder.pipe_measure','Measure Volume & SA'),idx:1},
-                      {x:398,w:172,step:'03',title:__alloT('stem.geometryworld_builder.pipe_print','Prepare 3D Print'),idx:2}
-                    ].map(function(node){
-                      var on = activePipeStep === node.idx;
-                      return h('g',{key:node.step},
-                        h('rect',{x:node.x,y:6,width:node.w,height:42,rx:9,fill:on?'rgba(20,184,166,0.28)':'rgba(12,30,29,0.86)',stroke:on?'#99f6e4':'rgba(94,234,212,0.38)',strokeWidth:on?2:1.2}),
-                        h('text',{x:node.x+node.w/2,y:22,textAnchor:'middle',fill:'#99f6e4',fontSize:10.5,fontWeight:800,fontFamily:'system-ui, sans-serif'},node.step),
-                        h('text',{x:node.x+node.w/2,y:38,textAnchor:'middle',fill:'#f0fdfa',fontSize:11,fontWeight:700,fontFamily:'system-ui, sans-serif'},node.title)
-                      );
+                  h('div',{className:'gwe-home-steps',role:'img','aria-label':__alloT('stem.geometryworld_builder.pipeline_aria','Three steps: build with blocks, measure volume and area, then print it in 3D')},
+                    [['01',__alloT('stem.geometryworld_builder.pipe_build','Build with blocks')],['02',__alloT('stem.geometryworld_builder.pipe_measure','Measure volume and area')],['03',__alloT('stem.geometryworld_builder.pipe_print','Print it in 3D')]].map(function(node,idx){
+                      return h('span',{key:node[0],className:'gwe-home-step','data-on':activePipeStep===idx?'true':'false'},h('b',null,node[0]),node[1]);
                     })
                   )
                 ),
                 !isGwLocked && h('div',{className:'gwe-home-starters',role:'group','aria-label':__alloT('stem.geometryworld_builder.quick_starters_aria','Quick studio launchers')},
-                  h('span',{className:'gwe-home-starter-label'},__alloT('stem.geometryworld_builder.quick_starters_label','Quick Launch:')),
-                  h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('learn');}},__alloT('stem.geometryworld_builder.starter_guided','Guided Lessons')),
-                  h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('build');}},__alloT('stem.geometryworld_builder.starter_sandbox','Free Build Studio')),
-                  h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('explore');}},__alloT('stem.geometryworld_builder.starter_explore','Explore Worlds')),
-                  h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('open');}},__alloT('stem.geometryworld_builder.starter_open','Saved Projects'))
+                  h('details',{'data-gwe-quick-launch':'true',style:{width:'100%'}},
+                    h('summary',{className:'gwe-home-starter-label',style:{cursor:'pointer',listStylePosition:'inside'}},__alloT('stem.geometryworld_builder.quick_starters_label','Quick Launch:')+' (4)'),
+                    h('div',{style:{display:'flex',flexWrap:'wrap',alignItems:'center',gap:8,marginTop:8}},
+                      h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('learn');}},__alloT('stem.geometryworld_builder.starter_guided','Guided Lessons')),
+                      h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('build');}},__alloT('stem.geometryworld_builder.starter_sandbox','Free Build Studio')),
+                      h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('explore');}},__alloT('stem.geometryworld_builder.starter_explore','Explore Worlds')),
+                      h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('open');}},__alloT('stem.geometryworld_builder.starter_open','Saved Projects'))
+                    )
+                  )
                 )
               );
             })()
@@ -4245,7 +5000,7 @@
                 firstActivity && h('p',{className:'gwe-home-first-task'},h('strong',null,'First stop: '),firstActivity.title),
                 homeSaveNotice(),
                 h('div',{className:'gwe-home-learning-actions'},h('button',{type:'button',className:'gwe-home-primary','data-gwe-featured-lesson':lesson.id,disabled:!live || !live.startHomeLesson,onClick:function(){homeLesson(lesson.id);}},lessonCompleted(lesson.id)?'Revisit this lesson':'Start this lesson'),h('button',{type:'button',className:'gwe-home-secondary',onClick:function(){homeNavigate('learn');}},'All guided lessons'))),
-              renderLessonMap(h,featuredOverview))),
+              h('div',{className:'gwe-lesson-visuals gwe-lesson-visuals--featured'},featuredOverview && featuredOverview.map && h(worldPictureComponent(React),{className:'gwe-lesson-picture',lesson:lesson,width:400,height:270,first:true,label:__alloFill(__alloT('stem.geometryworld_builder.a11y_world_picture','Picture of the world in {title}'),{title:lesson.title})}),renderLessonMap(h,featuredOverview)))),
           (homePage==='start'||homePage==='open') && renderWorldShelf(),
           homePage==='start' && h('footer',{className:'gwe-home-footer'},h('div',null,h('strong',null,'Already have a creation?'),h('p',null,'Bring an editable build back into Geometry World.')),h('button',{type:'button',onClick:function(){homeNavigate('open');}},'Open a saved build',h('span',{'aria-hidden':'true'},' →'))),
           homePage==='learn' && h('div',{className:'gwe-home-detail'},
@@ -4680,6 +5435,10 @@
         var remaining=BUILD_CHALLENGES.filter(function(c){return !done[c.id];}).length;
         announce(ctx,'Challenge solved: '+challenge.title+'.'+(first && typeof ctx.awardXP==='function'?' +10 XP.':'')+(remaining?' '+remaining+' challenge'+(remaining===1?'':'s')+' left.':' Every challenge is solved.'),'success');
       }
+      function renderChallengePlan(challenge){
+        var views=geometryViewsApi(),plan=challenge.goals.blueprint && views.viewSheet?views.viewSheet(views.planCells(challenge.goals.blueprint),0):null;
+        return plan?h('div',{className:'gwe-challenge-plan'},views.renderViewSheet(h,plan,{label:'Plan'}),views.renderViewRows(h,plan,'Read the plan as text')):null;
+      }
       function renderBuildChallenge(){
         var solved=BUILD_CHALLENGES.filter(function(c){return challengesDone[c.id];}).length,isDone=!!challengesDone[activeChallenge.id];
         var result=challengeResult && challengeResult.id===activeChallenge.id ? challengeResult : null;
@@ -4687,6 +5446,7 @@
           h('div',{className:'gwe-challenge-head'},h('span',null,'Build challenge · '+activeChallenge.tier),h('span',null,solved+' of '+BUILD_CHALLENGES.length+' solved')),
           h('h3',{id:'gwe-challenge-title'},(isDone?'✓ ':'')+activeChallenge.title),
           h('p',{className:'gwe-challenge-prompt'},activeChallenge.prompt),
+          renderChallengePlan(activeChallenge),
           h('details',{className:'gwe-challenge-hint'},h('summary',null,'Hint'),h('p',null,activeChallenge.hint)),
           h('div',{className:'gwe-builder-actions'},
             h('button',{type:'button',className:'gwe-primary','data-gwe-challenge-check':'true',onClick:checkChallenge},'Check my build'),
@@ -6215,6 +6975,7 @@
               h('button', { ref:editableOpenRef, type:'button','aria-disabled':editableBusy?'true':undefined,'aria-busy':editableBusy?'true':undefined,onClick:chooseShowcaseFile }, editableBusy ? 'Checking file…' : 'Open JSON or print package')
             )
           ),
+          h(GeomWorldEulerCanvas, { React: React, isDark: gwIsDark, isContrast: gwIsContrast }),
           h('details', {className:'gwe-details gwe-workspace-options'},
             h('summary', null, 'World & scenery'),
             h('div',{ role: 'group',className:'gwe-builder-actions','aria-label':__alloT('stem.geometryworld_builder.free_build_environment','Free Build environment')},

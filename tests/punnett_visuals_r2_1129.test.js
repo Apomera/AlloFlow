@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Punnett Square Lab pictures, round 2 (2026-11-29): readable pedigree labels, the Allele Discovery
 // bar, drawn population sliders, quiz pictures shown only after an answer, and trait-card models.
@@ -19,8 +20,8 @@ beforeEach(() => {
 const render = (state = {}) => renderTool('punnett', { punnett: state });
 const dom = (html) => new DOMParser().parseFromString(html, 'text/html');
 const presets = () => {
-  const start = src.indexOf('var PEDIGREE_PRESETS =');
-  return new Function('return (' + src.slice(src.indexOf('=', start) + 1, src.lastIndexOf(';', src.indexOf('// ── Trait catalog', start))) + ')')();
+  const start = indexOfOrThrow(src, 'var PEDIGREE_PRESETS =');
+  return new Function('return (' + src.slice(indexOfOrThrow(src, '=', { from: start }) + 1, src.lastIndexOf(';', indexOfOrThrow(src, '// ── Trait catalog', { from: start }))) + ')')();
 };
 const fontOf = (el) => parseFloat(el.getAttribute('font-size') || (el.getAttribute('style') || '').replace(/.*font-size:\s*([\d.]+)px.*/, '$1'));
 // The chart measured 364 px wide at a 390 px phone, 344 px on the padded dark surface; text must reach 12 px there.

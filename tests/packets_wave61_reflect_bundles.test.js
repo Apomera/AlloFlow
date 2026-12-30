@@ -195,13 +195,12 @@ function mountMaker(htmlFile, opts = {}) {
 
 describe('Wave 61 Static Invariants: 5 Makers + Vocab', () => {
   const MAKERS = [
-    { name: 'Math Fact Practice', html: 'packets-math-practice.html', js: 'packets-math-practice.js', scripts: 9 },
-    { name: 'Choice', html: 'packets-choice.html', js: 'packets-choice.js', scripts: 10 },
-    // 2026-11-29: 12, with packets_vocab_media.js for read aloud and packets_check_directions.js (Hear the directions on a Maze check).
-    { name: 'CBM-Maze', html: 'packets-maze.html', js: 'packets-maze.js', scripts: 12 },
-    // 2026-12-12: 9 initial scripts (packets_read_aloud_life_skills.js & packets_read_aloud_manipulatives.js load on demand when building with Read aloud on).
-    { name: 'Life Skills', html: 'packets-life-skills.html', js: 'packets-life-skills.js', scripts: 9 },
-    { name: 'Manipulatives', html: 'packets-manipulatives.html', js: 'packets-manipulatives.js', scripts: 9 },
+    // These pages share the studio helpers. Optional read-aloud assets still load on demand.
+    { name: 'Math Fact Practice', html: 'packets-math-practice.html', js: 'packets-math-practice.js', scripts: 10 },
+    { name: 'Choice', html: 'packets-choice.html', js: 'packets-choice.js', scripts: 11 },
+    { name: 'CBM-Maze', html: 'packets-maze.html', js: 'packets-maze.js', scripts: 13 },
+    { name: 'Life Skills', html: 'packets-life-skills.html', js: 'packets-life-skills.js', scripts: 10 },
+    { name: 'Manipulatives', html: 'packets-manipulatives.html', js: 'packets-manipulatives.js', scripts: 10 },
   ];
 
   it('adds #f-ws-reflection (unchecked by default) with zero inline style="", unchanged script counts, zero raw URLs, and US English', () => {
@@ -220,6 +219,7 @@ describe('Wave 61 Static Invariants: 5 Makers + Vocab', () => {
 
       const doc = new JSDOM(hSrc).window.document;
       expect(doc.querySelectorAll('script'), m.name + ' script count unchanged').toHaveLength(m.scripts);
+      expect(doc.querySelectorAll('script[src="packets_studio_helpers.js"]'), m.name).toHaveLength(1);
       const cb = doc.getElementById('f-ws-reflection');
       expect(cb, m.name + ' #f-ws-reflection present').toBeTruthy();
       expect(cb.type).toBe('checkbox');

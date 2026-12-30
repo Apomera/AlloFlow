@@ -10,19 +10,19 @@
       { "kind": "indirect-eval", "signature": "(0,eval)('('+scanReadingFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party helper .toString()" },
       { "kind": "indirect-eval", "signature": "(0,eval)('('+rtlFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party helper .toString()" },
       { "kind": "indirect-eval", "signature": "(0,eval)('('+checksSource+')')", "count": 2, "rationale": "Playwright page.evaluate bridge deserializing first-party helper .toString()" },
-      { "kind": "indirect-eval", "signature": "(0,eval)('('+src+')')", "count": 2, "rationale": "Playwright page.evaluate bridge deserializing first-party accessibleHtmlTool.toString() and stitchRemediatedHtmlSections.toString()" },
+      { "kind": "indirect-eval", "signature": "(0,eval)('('+src+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party accessibleHtmlTool.toString()" },
       { "kind": "indirect-eval", "signature": "(0,eval)('('+selectorFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party selectStratifiedVisualQaPages.toString()" },
       { "kind": "indirect-eval", "signature": "(0,eval)('('+activeContentFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party helper .toString()" },
-      { "kind": "indirect-eval", "signature": "(0,eval)('('+carryFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party helper .toString()" }
+      { "kind": "indirect-eval", "signature": "(0,eval)('('+carryFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party helper .toString()" },
+      { "kind": "indirect-eval", "signature": "(0,eval)('('+extractThemeFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party _extractSourceVisualThemeFn.toString()" },
+      { "kind": "indirect-eval", "signature": "(0,eval)('('+lookalikeFindFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party findLookalikeCorrections.toString()" },
+      { "kind": "indirect-eval", "signature": "(0,eval)('('+lookalikeApplyFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party applyLookalikeCorrections.toString()" }
+    ],
+    "desktop/mcp/driver_html_transforms.cjs": [
+      { "kind": "indirect-eval", "signature": "(0,eval)('('+src+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party stitchRemediatedHtmlSections.toString() (extracted from remediation_headless_driver.cjs in Phase 4)" }
     ],
     "desktop/mcp/remediation_narration.cjs": [
       { "kind": "indirect-eval", "signature": "(0,eval)('('+fn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party normalizeClip.toString()" }
-    ],
-    "host_handlers_module.js": [
-      { "kind": "Function()", "signature": "Function(''use strict'; return('+jsExpr+')')", "count": 1, "rationale": "Pre-existing evaluateMathExpression (strictly stripped to [0-9+\\-*/().%^ ] before evaluation; candidate for future recursive-descent parser replacement to remove unsafe-eval reliance)" }
-    ],
-    "host_handlers_source.jsx": [
-      { "kind": "Function()", "signature": "Function(''use strict'; return('+jsExpr+')')", "count": 1, "rationale": "Pre-existing evaluateMathExpression source (strictly stripped to [0-9+\\-*/().%^ ] before evaluation; candidate for future recursive-descent parser replacement)" }
     ],
     "view_export_preview_module.js": [
       { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 1, "rationale": "Dynamic import() wrapper preventing esbuild static resolution of pinned Harper WASM ESM bundle" }
@@ -31,10 +31,10 @@
       { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 1, "rationale": "Dynamic import() wrapper preventing esbuild static resolution of pinned Harper WASM ESM bundle" }
     ],
     "view_pdf_audit_module.js": [
-      { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 2, "rationale": "Dynamic import() wrappers for pinned ESM helpers (mathml2omml / PDF export) shielded from esbuild bundling" }
+      { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 1, "rationale": "Dynamic import() wrapper for pinned ESM helper (mathml2omml / PDF export) shielded from esbuild bundling" }
     ],
     "view_pdf_audit_source.jsx": [
-      { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 2, "rationale": "Dynamic import() wrappers for pinned ESM helpers (mathml2omml / PDF export) shielded from esbuild bundling" }
+      { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 1, "rationale": "Dynamic import() wrapper for pinned ESM helper (mathml2omml / PDF export) shielded from esbuild bundling" }
     ],
     "voice_module.js": [
       { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 2, "rationale": "Dynamic import() capability check and ESM shim for @xenova/transformers CDN loader" }

@@ -45,6 +45,12 @@ const _XP_MODAL_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-xp-modal="true"],
+  div.fixed:has(> [data-xp-modal="true"]) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-xp-modal="true"] [role="dialog"],
   [data-xp-modal="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -189,7 +195,17 @@ function XPModal({
       ? window.History
       : (() => null));
   const _rawT = t;
-  t = typeof _rawT === 'function' ? _rawT : (k => k);
+  const _xpFallbacks = {
+    'common.progress': 'Progress',
+    'common.xp': 'XP',
+    'learner.level': 'Level',
+    'common.close': 'Close',
+  };
+  t = (k, ...rest) => {
+    const val = typeof _rawT === 'function' ? _rawT(k, ...rest) : '';
+    if (typeof val === 'string' && val.trim() && val !== k) return val;
+    return Object.prototype.hasOwnProperty.call(_xpFallbacks, k) ? _xpFallbacks[k] : (typeof val === 'string' && val ? val : k);
+  };
   const dialogRef = React.useRef(null);
   const backdropMouseDownRef = React.useRef(false);
   const closeHandlerRef = React.useRef(handleSetShowXPModalToFalse);
@@ -348,7 +364,11 @@ function XPModal({
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (!isTopTrap()) return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); safeClose(); return; }
+      if (event.key === 'Escape') {
+        if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
+        event.preventDefault(); event.stopPropagation(); if (speakingRef.current) { stopXpSpeech(); return; } safeClose(); return;
+      }
       if (event.key !== 'Tab') return;
       const focusable = getFocusable();
       if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
@@ -423,28 +443,43 @@ function XPModal({
     if (xpMountedRef.current) setIsSpeaking(false);
   };
 
+  const handleXpActionsKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const isRtl = typeof document !== 'undefined' && ((document.documentElement && document.documentElement.dir === 'rtl') || (event.currentTarget && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl'));
+    const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== 'Home' && event.key !== 'End') return;
+    const items = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === 'Home') items[0].focus();
+    else if (event.key === 'End') items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
+
   return (
     <div
       data-xp-modal="true"
-      className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[200] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
+      className="no-print print:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[200] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
       onMouseDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; backdropMouseDownRef.current = e.target === e.currentTarget; }}
       onClick={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; const shouldClose = backdropMouseDownRef.current && e.target === e.currentTarget; backdropMouseDownRef.current = false; if (shouldClose) safeClose(); }}
       role="presentation"
     >
       <div ref={dialogRef} tabIndex={-1} data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto relative border-4 border-yellow-400 transition-all animate-in zoom-in-95 motion-reduce:animate-none motion-reduce:transition-none" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="xp-modal-title" aria-describedby="xp-modal-subtitle">
-        <button type="button" onClick={safeClose} className="absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 bg-slate-100 rounded-full p-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600" aria-label={t?.('common.close') || 'Close'}><X size={16} aria-hidden="true"/></button>
+        <button type="button" onClick={safeClose} className="absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 bg-slate-100 rounded-full p-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600" aria-label={t?.('common.close') || 'Close'}><X size={16} aria-hidden="true"/></button>
         <div className="text-center mb-4 relative">
           <div className="w-20 h-20 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-3 border-4 border-indigo-900 shadow-lg relative">
             <Trophy size={40} className="xp-trophy-icon text-indigo-900 fill-current" style={{ color: '#1e1b4b' }} aria-hidden="true" />
             <div className="xp-level-pill absolute -bottom-2 bg-indigo-900 text-yellow-400 text-xs font-black px-2 py-1 rounded-full border border-white">
-              {t('student_dashboard.level_abbr')} {globalLevel}
+              {t('student_dashboard.level_abbr') || 'Lvl'} {globalLevel}
             </div>
           </div>
-          <h2 id="xp-modal-title" className="text-2xl font-black text-indigo-900 uppercase tracking-tight" data-help-key="xp_modal_summary">{t('student_dashboard.level_progress')}</h2>
-          <p id="xp-modal-subtitle" className="text-slate-600 font-bold text-sm">{bt(xpText('student_dashboard.total_xp', t('student_dashboard.total_xp')))}: <span className="text-green-700">{globalPoints}</span></p>
-          <div className="mt-2 flex items-center justify-center gap-1.5">
+          <h2 id="xp-modal-title" className="text-2xl font-black text-indigo-900 uppercase tracking-tight" data-help-key="xp_modal_summary">{t('student_dashboard.level_progress') || 'Level Progress'}</h2>
+          <p id="xp-modal-subtitle" className="text-slate-600 font-bold text-sm">{bt(xpText('student_dashboard.total_xp', t('student_dashboard.total_xp') || 'Total XP'))}: <span className="text-green-700">{globalPoints}</span></p>
+          <div data-xp-actions="true" onKeyDown={handleXpActionsKeyDown} className="mt-2 flex items-center justify-center gap-1.5">
             {canOpenXpReadingSettings && (
-              <button type="button" data-xp-reading-settings="true" data-help-key="xp_modal_reading_settings" aria-haspopup="dialog" onClick={openXpReadingSettings} aria-label={xpText('reading_settings.title', 'Reading settings')} title={xpText('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600">Aa</button>
+              <button type="button" data-xp-reading-settings="true" data-help-key="xp_modal_reading_settings" aria-haspopup="dialog" onClick={openXpReadingSettings} aria-label={xpText('reading_settings.title', 'Reading settings')} title={xpText('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">Aa</span></button>
             )}
             <button type="button" data-xp-listen="true" data-help-key="xp_modal_listen" aria-pressed={isSpeaking} onClick={toggleXpSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isSpeaking ? xpText('common.stop', 'Stop') : xpText('common.listen', 'Listen')}</button>
           </div>
@@ -474,7 +509,7 @@ function XPModal({
         </div>
         <div className="border-t border-slate-100 pt-4">
           <h3 id="xp-history-title" className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3 flex items-center gap-1">
-            <HistoryIcon size={12} aria-hidden="true"/> {t('modals.xp_history')}
+            <HistoryIcon size={12} aria-hidden="true"/> {t('modals.xp_history') || 'Activity History'}
           </h3>
           {activityBreakdown.length >= 2 && (
             <div data-xp-activity-summary className="mb-3 flex flex-wrap gap-1.5">
@@ -486,9 +521,9 @@ function XPModal({
               ))}
             </div>
           )}
-          <ul className="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1" aria-labelledby="xp-history-title" tabIndex={historyEntries.length > 0 ? 0 : undefined}>
+          <ul className="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pe-1 text-start" aria-labelledby="xp-history-title" tabIndex={historyEntries.length > 0 ? 0 : undefined}>
             {historyEntries.length === 0 ? (
-              <li className="text-center text-slate-600 text-xs italic py-4">{t('student_dashboard.no_activities')}</li>
+              <li className="text-center text-slate-600 text-xs italic py-4">{t('student_dashboard.no_activities') || 'No activities yet'}</li>
             ) : (
               historyEntries.slice(0, 20).map((entry, idx) => {
                 const timeLabel = formatXpTime(entry.timestamp);

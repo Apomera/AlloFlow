@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -178,9 +179,7 @@ describe('Wave 14A: Live reading passage glossary tooltip', () => {
       .split(/\r?\n/)
       .filter(line => /^\s*\[data-reading-theme="(?:warm|dark|highContrast)"\]\s*\{.*\}\s*$/.test(line))
       .join('\n');
-    const tipStart = appStylesSrc.indexOf('/* Portaled glossary tooltips follow');
-    const tipEnd = appStylesSrc.indexOf('/* Word-help and lookup popups', tipStart);
-    const appTooltipCss = appStylesSrc.slice(tipStart, tipEnd);
+    const appTooltipCss = sliceBetween(appStylesSrc, '/* Portaled glossary tooltips follow', '/* Word-help and lookup popups');
 
     const html = `<!doctype html>
     <html lang="en">

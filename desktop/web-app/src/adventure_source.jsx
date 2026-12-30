@@ -16,9 +16,10 @@ function _ensureAdventureA11yCss() {
       ALL + ' :where(button, a, input, select, textarea, summary, [role="button"]) { touch-action: manipulation; }',
       ALL + ' :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #6366f1 !important; outline-offset: 2px !important; }',
       '@media (prefers-reduced-motion: reduce) { ' + ALL + ', ' + ALL + ' * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
+      '@media print { ' + ALL + ' { display: none !important; } }',
       '@media (forced-colors: active) { ' + ALL + ', ' + ALL + ' [role="dialog"], ' + ALL + ' > div { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ' + ALL + ' button, ' + ALL + ' input, ' + ALL + ' select, ' + ALL + ' textarea { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + ALL + ' :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
       '@media screen {',
-      RT + ' ' + LIGHT + '[role="dialog"], ' + RT + ' ' + LIGHT + ' > div, ' + RT + ' ' + LIGHT + ' :where(div, section, article, aside, header, footer, li):is([class*="bg-white"], [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-indigo-50"], [class*="bg-violet-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"], [style*="background"]) { background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+      RT + ' ' + LIGHT + ':not(.fixed), ' + RT + ' ' + LIGHT + '[role="dialog"], ' + RT + ' ' + LIGHT + ' > div, ' + RT + ' ' + LIGHT + ' :where(div, section, article, aside, header, footer, li):is([class*="bg-white"], [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-indigo-50"], [class*="bg-violet-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"], [style*="background"]) { background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
       RT + ' ' + LIGHT + ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white) { color: var(--allo-rt-fg, #1f2937) !important; }',
       RT + ' ' + LIGHT + ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
       RT + ' ' + LIGHT + ' button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-violet-6"]):not([class*="bg-emerald-6"]):not([class*="bg-red-6"]):not([class*="bg-rose-6"]) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
@@ -28,18 +29,26 @@ function _ensureAdventureA11yCss() {
       RT + ' ' + DARKUI + ' .bg-slate-900 :where(h1, h2, h3, h4, p, span, label, li, strong, div):not(.bg-yellow-500):not(.bg-yellow-500 *):not(.text-slate-900):not(.text-yellow-500):not(.text-yellow-400):not(.text-yellow-300):not(.text-emerald-400) { color: #f8fafc !important; }',
       RT + ' ' + DARKUI + ' .bg-yellow-500, ' + RT + ' ' + DARKUI + ' .bg-yellow-500 * { background-color: #eab308 !important; color: #0f172a !important; }',
       on(DARK, DARKUI, ' .bg-yellow-500') + ', ' + on(DARK, DARKUI, ' .bg-yellow-500 *') + ' { background-color: #eab308 !important; color: #0f172a !important; }',
-      on(DARK, LIGHT, '[role="dialog"]') + ', ' + on(DARK, LIGHT, ' > div') + ' { background-color: #0f172a !important; background-image: none !important; color: #f1f5f9 !important; border-color: #334155 !important; color-scheme: dark; }',
+      on(DARK, LIGHT, ':not(.fixed)') + ', ' + on(DARK, LIGHT, '[role="dialog"]') + ', ' + on(DARK, LIGHT, ' > div') + ' { background-color: #0f172a !important; background-image: none !important; color: #f1f5f9 !important; border-color: #334155 !important; color-scheme: dark; }',
       on(DARK, LIGHT, ' :where(div, section, article, aside, header, footer, li):is([class*="bg-white"], [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-indigo-50"], [class*="bg-violet-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"], [style*="background"])') + ' { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
       on(DARK, LIGHT, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white)') + ' { color: #f1f5f9 !important; }',
       on(DARK, LIGHT, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)') + ' { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }',
       on(DARK, LIGHT, ' button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-violet-6"]):not([class*="bg-emerald-6"]):not([class*="bg-red-6"])') + ' { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
-      on(HC, ALL, '[role="dialog"]') + ', ' + on(HC, ALL, ' > div') + ', ' + on(HC, ALL, ' :where(div, section, article, aside, header, footer, li):is([class*="bg-"], [style*="background"])') + ' { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; color-scheme: dark; }',
+      on(HC, ALL, ':not(.fixed)') + ', ' + on(HC, ALL, '[role="dialog"]') + ', ' + on(HC, ALL, ' > div') + ', ' + on(HC, ALL, ' :where(div, section, article, aside, header, footer, li):is([class*="bg-"], [style*="background"])') + ' { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; color-scheme: dark; }',
       on(HC, ALL, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div)') + ' { color: #ffffff !important; }',
       on(HC, ALL, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)') + ' { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
       on(HC, ALL, ' button') + ' { background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
       on(HC, ALL, ' button *') + ' { color: #ffff00 !important; }',
       on(HC, ALL, ' :focus-visible') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
-      '}'
+      on(DARK, ALL, ' button:is(:disabled,[aria-disabled="true"])') + ' { background-color: #1e293b !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }',
+      on(DARK, ALL, ' button:is(:disabled,[aria-disabled="true"]) *') + ' { color: #cbd5e1 !important; }',
+      on(HC, ALL, ' button:is(:disabled,[aria-disabled="true"])') + ', ' + on(HC, ALL, ' button:is(:disabled,[aria-disabled="true"]):hover') + ' { background-color: #000000 !important; background-image: none !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }',
+      on(HC, ALL, ' button:is(:disabled,[aria-disabled="true"]) *') + ', ' + on(HC, ALL, ' button:is(:disabled,[aria-disabled="true"]):hover *') + ' { color: #e2e8f0 !important; }',
+      on(HC, ALL, ' button:hover:not(:disabled):not([aria-disabled="true"])') + ' { background-color: #00ff00 !important; background-image: none !important; color: #000000 !important; }',
+      on(HC, ALL, ' button:hover:not(:disabled):not([aria-disabled="true"]) *') + ' { color: #000000 !important; }',
+      '}',
+      '[data-adv-pe="10"]{padding-inline-end:2.5rem;}',
+      '[data-adv-end="6"]{inset-inline-end:1.5rem;}',
     ].join('\n');
     document.head.appendChild(st);
   } catch (_) {}
@@ -199,7 +208,7 @@ const MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, on
             )}
             {safeStats.conceptsFound.length > 0 && (
                 <div className="mt-4 pt-4 border-t border-slate-700/50 relative z-20">
-                    <div className="text-[11px] text-slate-300 font-bold uppercase mb-2">{t('adventure.mission_report.concepts_secured')}</div>
+                    <div className="text-xs text-slate-300 font-bold uppercase mb-2">{t('adventure.mission_report.concepts_secured')}</div>
                     <div className="flex flex-wrap gap-2">
                         {safeStats.conceptsFound.map((c, i) => (
                             <span key={i} className="px-2 py-1 rounded-md bg-cyan-900/30 text-cyan-200 text-xs border border-cyan-800/50">
@@ -1737,13 +1746,31 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
         const result = await getAdventureAudioEngine().runDiagnostics();
         setDiagnostic({ status: 'complete', result });
     };
+    const audioBackdropDownRef = useRef(false);
     useEffect(() => {
         if (!open) return;
+        const dialog = dialogRef.current;
+        const trapStack = typeof window !== 'undefined' ? (window.__alloFocusTrapStack || (window.__alloFocusTrapStack = [])) : [];
+        const trap = { root: dialog };
+        trapStack.push(trap);
+        const isTopTrap = () => trapStack[trapStack.length - 1] === trap;
         const trapSelector = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
         const onKeyDown = event => {
             if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
+            if (!isTopTrap()) return;
             if (event.key === 'Escape') {
+                try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
                 event.preventDefault();
+                event.stopPropagation();
+                const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+                if (openDetails && dialogRef.current && dialogRef.current.contains(openDetails)) {
+                    openDetails.open = false;
+                    getAdventureAudioEngine().stopPreview(0.15);
+                    const sum = openDetails.querySelector(':scope > summary');
+                    if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+                    return;
+                }
                 closeDialog();
                 return;
             }
@@ -1773,6 +1800,8 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
         return () => {
             clearTimeout(focusTimer);
             window.removeEventListener('keydown', onKeyDown);
+            const idx = trapStack.lastIndexOf(trap);
+            if (idx !== -1) trapStack.splice(idx, 1);
         };
     }, [open]);
     useEffect(() => {
@@ -1816,12 +1845,12 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
                 {audioAvailable ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
                 <span className="hidden xl:inline">{translate('adventure.audio_short', 'Sound mix')}</span>
             </button>
-            {open && <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) closeDialog(); }}>
+            {open && <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm" role="presentation" onMouseDown={event => { if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) { audioBackdropDownRef.current = false; return; } audioBackdropDownRef.current = (event.target === event.currentTarget); }} onClick={event => { if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return; const allow = audioBackdropDownRef.current; audioBackdropDownRef.current = false; if (allow && event.target === event.currentTarget) closeDialog(); }}>
             <div ref={dialogRef} data-adventure-ui="light" tabIndex={-1} className="relative max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border-2 border-indigo-300 bg-white p-5 text-slate-800 shadow-2xl focus:outline-none" role="dialog" aria-modal="true" aria-labelledby="adventure-audio-dialog-title">
-                <button type="button" onClick={closeDialog} className="absolute right-2 top-2 flex min-h-11 min-w-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700" aria-label={translate('common.close', 'Close')}><X size={18} aria-hidden="true" /></button>
+                <button type="button" onClick={closeDialog} className="absolute end-2 top-2 flex min-h-11 min-w-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700" aria-label={translate('common.close', 'Close')}><X size={18} aria-hidden="true" /></button>
                 <div className="mb-3 flex items-start justify-between gap-3">
                     <div>
-                        <div id="adventure-audio-dialog-title" className="pr-10 font-black text-indigo-950">{label}</div>
+                        <div id="adventure-audio-dialog-title" data-adv-pe="10" className="pe-10 font-black text-indigo-950">{label}</div>
                         <div className="text-xs leading-snug text-slate-600">{soundEnabled ? translate('adventure.audio_local_note', 'Created on this device with procedural audio.') : translate('adventure.audio_muted_note', 'App sound is currently muted.')}</div>
                     </div>
                     <span className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${audioAvailable ? 'bg-emerald-500' : 'bg-slate-400'}`} aria-hidden="true"></span>
@@ -1839,7 +1868,7 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
                     <input type="checkbox" checked={preferences.gentle} onChange={event => update({ gentle: event.target.checked })} className="h-5 w-5 accent-indigo-700" />
                     <span><span className="block">{translate('adventure.audio_gentle', 'Gentle sound mode')}</span><span className="block font-normal text-indigo-700">{translate('adventure.audio_gentle_note', 'Softer effects and calmer motion.')}</span></span>
                 </label>
-                <details className="mt-3 rounded-xl border border-violet-200 bg-violet-50/70 p-3" onToggle={event => { if (!event.currentTarget.open) getAdventureAudioEngine().stopPreview(0.15); }}>
+                <details data-adventure-sound-lab="true" className="mt-3 rounded-xl border border-violet-200 bg-violet-50/70 p-3" onToggle={event => { if (!event.currentTarget.open) getAdventureAudioEngine().stopPreview(0.15); }}>
                     <summary className="min-h-11 cursor-pointer select-none py-2 text-sm font-black text-violet-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700">
                         {translate('adventure.audio_sound_lab', 'Adventure Sound Lab')}
                     </summary>
@@ -1879,7 +1908,22 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
                             <button type="button" disabled={!soundEnabled} onClick={startLabPreview} className="min-h-11 rounded-xl bg-violet-700 px-3 py-2 text-xs font-black text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2">{previewActive ? translate('adventure.audio_restart_preview', 'Restart preview') : translate('adventure.audio_start_preview', 'Preview ambience')}</button>
                             <button type="button" disabled={!previewActive} onClick={() => getAdventureAudioEngine().stopPreview(0.2)} className="min-h-11 rounded-xl border border-violet-400 bg-white px-3 py-2 text-xs font-black text-violet-900 hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700">{translate('adventure.audio_stop_preview', 'Stop preview')}</button>
                         </div>
-                        <div role="group" aria-label={translate('adventure.audio_event_previews', 'Event cue previews')} className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                        <div data-adventure-event-previews="true" onKeyDown={e => {
+                            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                            const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+                            const cur = btns.indexOf(e.target);
+                            if (cur < 0 || btns.length < 2) return;
+                            let rtl = false;
+                            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                            let next = cur;
+                            if (e.key === 'Home') next = 0;
+                            else if (e.key === 'End') next = btns.length - 1;
+                            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+                            else next = (cur - 1 + btns.length) % btns.length;
+                            e.preventDefault();
+                            btns[next]?.focus();
+                        }} role="group" aria-label={translate('adventure.audio_event_previews', 'Event cue previews')} className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                             {[['transition', 'Transition'], ['success', 'Success'], ['critical_success', 'Big win'], ['failure', 'Failure'], ['item_get', 'Item']].map(([type, text]) => <button key={type} type="button" disabled={!soundEnabled} onClick={() => previewLabEvent(type)} className="min-h-11 rounded-lg border border-violet-300 bg-white px-2 py-2 text-xs font-bold text-violet-900 hover:bg-violet-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700">{text}</button>)}
                         </div>
                         <div role="status" aria-live="polite" className="min-h-5 text-xs font-bold text-violet-900">{previewActive ? translate('adventure.audio_preview_active', 'Preview playing for up to 8 seconds.') : translate('adventure.audio_preview_idle', 'Preview stopped.')}</div>
@@ -2176,7 +2220,7 @@ const DiceOverlay = React.memo(({ result, onComplete }) => {
         type="button"
         data-help-key="adventure_dice_skip"
         onClick={(e) => { e.stopPropagation(); onCompleteRef.current(); }}
-        className="absolute top-6 right-6 min-w-11 min-h-11 text-white hover:text-white bg-black/50 hover:bg-black/70 p-2 rounded-full transition-colors motion-reduce:transition-none z-[202] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+        data-adv-end="6" className="absolute top-6 end-6 min-w-11 min-h-11 text-white hover:text-white bg-black/50 hover:bg-black/70 p-2 rounded-full transition-colors motion-reduce:transition-none z-[202] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
         title={t('common.skip_animation')}
         aria-label={t('common.skip_animation')}
         data-alloflow-close-on-escape="true"
@@ -2237,7 +2281,7 @@ const AdventureShop = React.memo(({ gold, globalXP, energy = 100, inventory = []
         role="dialog"
         aria-modal="true"
         aria-label={t('adventure.shop')}
-        className="fixed inset-0 z-[150] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
+        className="fixed inset-0 z-[260] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
         onClick={onClose}
     >
       <div className="bg-slate-900 border-4 border-indigo-500 rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden relative flex flex-col max-h-[90vh]" onClick={e => e.stopPropagation()}>
@@ -2249,7 +2293,7 @@ const AdventureShop = React.memo(({ gold, globalXP, energy = 100, inventory = []
                     </div>
                     {t('adventure.shop')}
                 </h2>
-                <p className="text-white text-sm font-bold mt-1 ml-1">{t('adventure.shop_desc')}</p>
+                <p className="text-white text-sm font-bold mt-1 ms-1">{t('adventure.shop_desc')}</p>
             </div>
             <button ref={closeBtnRef} type="button" onClick={onClose} className="min-w-11 min-h-11 bg-indigo-800 hover:bg-indigo-700 text-white p-2 rounded-full transition-colors motion-reduce:transition-none border-2 border-indigo-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white" autoFocus aria-label={t('adventure.close_shop_aria')}>
                 <X size={24} aria-hidden="true"/>
@@ -2260,14 +2304,14 @@ const AdventureShop = React.memo(({ gold, globalXP, energy = 100, inventory = []
                 <div className="flex items-center gap-2 bg-slate-700 px-4 py-2 rounded-xl border border-slate-600">
                     <span className="text-2xl" aria-hidden="true">💰</span>
                     <div>
-                        <div className="text-[11px] text-slate-200 font-bold uppercase tracking-wider">{t('adventure.gold')}</div>
+                        <div className="text-xs text-slate-200 font-bold uppercase tracking-wider">{t('adventure.gold')}</div>
                         <div className="text-xl font-black text-yellow-400 leading-none" aria-live="polite" aria-atomic="true">{gold}</div>
                     </div>
                 </div>
                 <div className="flex items-center gap-2 bg-slate-700 px-4 py-2 rounded-xl border border-slate-600">
                     <span className="text-2xl" aria-hidden="true">🏆</span>
                     <div>
-                        <div className="text-[11px] text-slate-200 font-bold uppercase tracking-wider">{t('adventure.global_xp')}</div>
+                        <div className="text-xs text-slate-200 font-bold uppercase tracking-wider">{t('adventure.global_xp')}</div>
                         <div className="text-xl font-black text-green-400 leading-none">{globalXP}</div>
                     </div>
                 </div>
@@ -2301,7 +2345,7 @@ const AdventureShop = React.memo(({ gold, globalXP, energy = 100, inventory = []
                         <div className="text-2xl sm:text-4xl bg-slate-700 w-10 h-10 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center shadow-inner border border-slate-600" aria-hidden="true">
                             {item.icon}
                         </div>
-                        <div className="text-right flex flex-col items-end gap-1">
+                        <div className="text-end flex flex-col items-end gap-1">
                             <div className="text-yellow-400 font-black text-lg">{item.cost} G</div>
                             <span className="inline-block max-w-36 truncate whitespace-nowrap text-xs font-bold uppercase text-slate-300 bg-slate-900 px-2 py-0.5 rounded border border-slate-700" title={t(`adventure.effects.${item.effectType}_label`) || t(`adventure.effects.${item.effectType}`) || item.effectType}>
                                 {t(`adventure.effects.${item.effectType}_label`) || t(`adventure.effects.${item.effectType}`) || item.effectType}
@@ -2577,7 +2621,7 @@ const CastLobby = React.memo(({ characters, onUpdateCharacter, onConfirm, onGene
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                     {characters.map((char, i) => (
                         <div key={char.id || i} className="bg-gradient-to-br from-slate-50 to-violet-50 rounded-2xl border border-violet-100 p-4 flex flex-col items-center text-center transition-all motion-reduce:transition-none hover:shadow-lg hover:border-violet-300 relative group/card">
-                            <button type="button" disabled={isPortraitSanitizing || isPortraitQueueBusy} onClick={() => { setPortraitUploadError(null); clearPendingPortraitUpload(); onRemoveCharacter(i); }} className="absolute top-2 right-2 w-6 h-6 rounded-full bg-red-100 text-red-700 hover:bg-red-200 hover:text-red-700 text-xs font-bold opacity-85 sm:opacity-0 sm:group-hover/card:opacity-100 sm:group-focus-within/card:opacity-100 focus:opacity-100 transition-opacity motion-reduce:transition-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2" title={t('adventure.remove_character')} aria-label={(t('adventure.remove_character') || 'Remove character') + ': ' + (char.name || (i + 1))}>✕</button>
+                            <button type="button" disabled={isPortraitSanitizing || isPortraitQueueBusy} onClick={() => { setPortraitUploadError(null); clearPendingPortraitUpload(); onRemoveCharacter(i); }} className="absolute top-2 end-2 w-6 h-6 rounded-full bg-red-100 text-red-700 hover:bg-red-200 hover:text-red-700 text-xs font-bold opacity-85 sm:opacity-0 sm:group-hover/card:opacity-100 sm:group-focus-within/card:opacity-100 focus:opacity-100 transition-opacity motion-reduce:transition-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2" title={t('adventure.remove_character')} aria-label={(t('adventure.remove_character') || 'Remove character') + ': ' + (char.name || (i + 1))}>✕</button>
                             <div role="group" className="w-24 h-24 rounded-full bg-violet-100 border-2 border-violet-200 flex items-center justify-center overflow-hidden mb-3 shadow-inner" aria-busy={!!char.isGenerating} aria-label={char.isGenerating ? (t('adventure.generating_portrait_aria') || ('Generating portrait for ' + (char.name || 'character'))) : undefined}>
                                 {char.isGenerating ? (
                                     <div className="animate-spin motion-reduce:animate-none w-6 h-6 border-2 border-violet-400 border-t-transparent rounded-full" aria-hidden="true"></div>
@@ -2649,7 +2693,7 @@ const CastLobby = React.memo(({ characters, onUpdateCharacter, onConfirm, onGene
                                 </p>
                             )}
                             {pendingPortraitUpload?.charIdx === i && (
-                                <div role="group" aria-labelledby={`adventure-portrait-consent-${i}`} className="w-full mt-2 rounded-xl border border-amber-400 bg-amber-50 px-3 py-3 text-left">
+                                <div role="group" aria-labelledby={`adventure-portrait-consent-${i}`} className="w-full mt-2 rounded-xl border border-amber-400 bg-amber-50 px-3 py-3 text-start">
                                     <p id={`adventure-portrait-consent-${i}`} className="text-xs font-semibold leading-relaxed text-amber-950">{_alloW2T("adventure.ui.uploaded_images_are_used_by_ai", "Uploaded images are used by AI to keep this character consistent — the image is sent to the AI provider configured for this app with each scene. Only upload images you have permission to use this way (for photos of students, check your school's AI/data agreement).")}</p>
                                     <div className="mt-2 flex flex-wrap gap-2">
                                         <button ref={portraitConsentButtonRef} type="button" onClick={acceptPendingPortraitUpload} className="min-h-11 px-4 py-2 rounded-lg bg-amber-800 text-white font-bold hover:bg-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-800 focus-visible:ring-offset-2">{_alloW2T("adventure.ui.use_image", "Use image")}</button>

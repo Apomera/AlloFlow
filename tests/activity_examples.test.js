@@ -2,6 +2,7 @@
 // maker and in the app's Word Sounds setup, so a teacher sees what students do before choosing. The two pickers carry
 // the same table; this keeps them identical, covers every activity, and checks each answer against the dictionary.
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
@@ -9,8 +10,8 @@ const packets = readFileSync('packets-make.js', 'utf8');
 const setup = readFileSync('word_sounds_setup_source.jsx', 'utf8');
 const ui = JSON.parse(readFileSync('ui_strings.js', 'utf8'));
 const block = (src) => {
-  const at = src.indexOf('var WS_ACTIVITY_EXAMPLES');
-  return src.slice(at, src.indexOf('// END ACTIVITY EXAMPLES', at)).split('\n').map((l) => l.trim()).join('\n');
+  const at = indexOfOrThrow(src, 'var WS_ACTIVITY_EXAMPLES');
+  return src.slice(at, indexOfOrThrow(src, '// END ACTIVITY EXAMPLES', { from: at })).split('\n').map((l) => l.trim()).join('\n');
 };
 const ctx = {};
 new Function('ctx', block(packets) + '\nctx.T = WS_ACTIVITY_EXAMPLES; ctx.text = wsActivityExampleText;')(ctx);

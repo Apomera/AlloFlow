@@ -8,6 +8,27 @@
   var MAX_STUDENTS = 40;
   var MAX_REOPEN_BYTES = 60 * 1024 * 1024;
 
+  function studioHelpers() {
+    return (typeof window !== 'undefined' && window.AlloPacketStudioHelpers) ? window.AlloPacketStudioHelpers : null;
+  }
+  function parseJsonHelper(raw, fallback) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.safeJsonParse === 'function') return sh.safeJsonParse(raw, { fallback: fallback });
+    if (typeof raw !== 'string' || !raw) return fallback;
+    try {
+      return JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) {
+      return fallback;
+    }
+  }
+  function fileWithinLimit(file, maxBytes) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.isFileWithinLimit === 'function') return sh.isFileWithinLimit(file, maxBytes);
+    return !!(file && typeof file.size === 'number' && Number.isFinite(file.size) && file.size >= 0 && file.size <= maxBytes);
+  }
+
   var FORMAT_HINTS = {
     manip_base_ten: 'One problem per line: TargetNumber | Prompt | value or exact | optional start=H,T,O | optional hint | optional example=.... Example: 34 | Build 34 with base-ten blocks. | value',
     manip_fraction_bars: 'One problem per line: equiv|exact|add, TargetFrac (e.g. 2/4), Prompt, optional refs (1/2 or 1/2+1/4), optional hint. Or: compare | 2/3 > 3/6 | Prompt | optional hint.',
@@ -42,9 +63,80 @@
     if (node) node.textContent = text == null ? '' : String(text);
   }
 
+  function ensureSrStatus() {
+    var node = $('manip-sr-status');
+    if (!node && typeof document !== 'undefined' && document.body) {
+      node = document.createElement('div');
+      node.id = 'manip-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(node);
+    }
+    return node;
+  }
+
   function announce(msg) {
+    var text = msg == null ? '' : String(msg);
+    var sr = ensureSrStatus();
+    if (sr) sr.textContent = text;
     setText('live-status', '');
-    setTimeout(function () { setText('live-status', msg); }, 25);
+    setTimeout(function () { setText('live-status', text); }, 25);
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  function applyCvdPalette(on) {
+    var active = !!on;
+    if (typeof document !== 'undefined' && document.documentElement) {
+      if (active) document.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else document.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('manip-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+
+  function mountCvdPaletteToggle() {
+    if ($('manip-cvd-toggle') || typeof document === 'undefined') return $('manip-cvd-toggle');
+    var host = $('tool-filters') || ($('reopen') && $('reopen').querySelector('.reopen-row')) || $('step-1');
+    if (!host) return null;
+    var btn = el('button', 'btn btn-small', state && state.cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette');
+    btn.type = 'button';
+    btn.id = 'manip-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', state && state.cvdPalette ? 'true' : 'false');
+    btn.addEventListener('click', function () {
+      state.cvdPalette = !state.cvdPalette;
+      applyCvdPalette(state.cvdPalette);
+      remember();
+      if (built && builtCfg) drawPaperSheet(builtCfg, built);
+      announce(state.cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    });
+    host.appendChild(btn);
+    applyCvdPalette(!!(state && state.cvdPalette));
+    return btn;
   }
 
   function fileSize(bytes) {
@@ -81,6 +173,66 @@
     }).filter(Boolean).join('\n');
   }
 
+  function normalizeFractionLabelMode(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase();
+    if (s === 'always' || s === 'never' || s === 'after') return s;
+    return 'after';
+  }
+
+  function normalizeManipLabelMode(value) {
+    var s = String(value == null ? '' : value).trim().toLowerCase();
+    if (s === 'always' || s === 'never' || s === 'after') return s;
+    return 'after';
+  }
+
+  var MANIP_LABEL_HINTS = {
+    manip_clock: {
+      practice: 'Controls when the digital time display and 5-minute dial ring appear on set and elapsed-time clocks.',
+      probe: 'Check mode always keeps the digital time display, toggle button, and 5-minute dial ring hidden.',
+    },
+    manip_area_model: {
+      practice: 'Controls when array products and partial-product box formulas (such as 10 \u00d7 6) appear.',
+      probe: 'Check mode always keeps array products and partial-product box formulas hidden.',
+    },
+    manip_number_line: {
+      practice: 'Controls when intermediate number-line mark labels appear between key benchmark landmarks.',
+      probe: 'Check mode always keeps intermediate number-line mark labels hidden.',
+    },
+    manip_balance_scale: {
+      practice: 'Controls when the divisor hint on the equal-groups button and isolation prompt appear.',
+      probe: 'Check mode always keeps the divisor hint and isolation prompt hidden.',
+    },
+    manip_base_ten: {
+      practice: 'Controls when live totals and numeric column block count badges appear alongside the mat blocks.',
+      probe: 'Check mode always keeps live totals and numeric column block count badges hidden.',
+    },
+  };
+
+  function paperWorkDen(it) {
+    var tNum = Math.max(0, Math.floor(Number(it.targetNum) || 0));
+    var tDen = Math.max(1, Math.floor(Number(it.targetDen) || 1));
+    if (it.match === 'exact' && tDen >= 2 && tDen <= 12) return tDen;
+    var forbid = Number(it.forbidDenom) || 0;
+    var gcd = function (a, b) { while (b) { var t = a % b; a = b; b = t; } return a || 1; };
+    var g = gcd(tNum, tDen);
+    var baseDen = Math.max(1, tDen / g);
+    var canRepresent = function (d) {
+      return d >= 2 && d <= 12 && d !== forbid && (d % baseDen === 0);
+    };
+    var start = Number(it.startDenom) || 0;
+    if (canRepresent(start)) return start;
+    if (canRepresent(tDen)) return tDen;
+    var denoms = Array.isArray(it.denominators) && it.denominators.length ? it.denominators : [2, 3, 4, 6, 8, 9, 10, 12];
+    for (var i = 0; i < denoms.length; i++) {
+      var d = Number(denoms[i]);
+      if (canRepresent(d)) return d;
+    }
+    for (var m = 2; m <= 6; m++) {
+      if (canRepresent(baseDen * m)) return baseDen * m;
+    }
+    return start || tDen || 4;
+  }
+
   function defaultState() {
     var first = builder.STARTER_SETS[0];
     var texts = {};
@@ -94,6 +246,8 @@
       mode: 'practice',
       title: first.title,
       adaptiveScaffold: false,
+      fractionLabelMode: 'after',
+      manipLabelMode: 'after',
       form: 'Form A',
       timeLimitMin: '',
       teacherCode: '',
@@ -109,6 +263,7 @@
       wsFont: 'arial',
       wsPageSize: 'letter',
       wsReflection: false,
+      cvdPalette: false,
     };
   }
 
@@ -122,10 +277,18 @@
     return state.allowReadAloudInCheck === false ? false : undefined;
   }
 
+  var drafts = null;
   function remember() {
+    if (drafts) return drafts.saveLocal();
     try {
       var toSave = Object.assign({}, state, { teacherCode: '', readAloudRule: READ_ALOUD_RULE });
-      localStorage.setItem(STORE_KEY, JSON.stringify(toSave));
+      var serialized = JSON.stringify(toSave);
+      var sh = studioHelpers();
+      if (sh && typeof sh.writeStorageItem === 'function' && typeof window !== 'undefined') {
+        sh.writeStorageItem(window, STORE_KEY, serialized);
+      } else {
+        localStorage.setItem(STORE_KEY, serialized);
+      }
     } catch (_) {}
   }
 
@@ -133,13 +296,18 @@
   function readSharedUdlDefaults() {
     var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
     try {
-      var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
-      if (!ls || typeof ls.getItem !== 'function') return empty;
-      var raw = ls.getItem(SHARED_UDL_KEY);
+      var sh = studioHelpers();
+      var winRef = typeof window !== 'undefined' ? window : null;
+      var raw = '';
+      if (sh && typeof sh.readStorageItem === 'function' && winRef) {
+        raw = sh.readStorageItem(winRef, SHARED_UDL_KEY, '') || '';
+      } else {
+        var ls = winRef ? winRef.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+        if (!ls || typeof ls.getItem !== 'function') return empty;
+        raw = ls.getItem(SHARED_UDL_KEY);
+      }
       if (!raw) return empty;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = parseJsonHelper(raw, null);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
@@ -168,17 +336,20 @@
   function recall() {
     var base = defaultState();
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      var sh = studioHelpers();
+      var raw = (sh && typeof sh.readStorageItem === 'function' && typeof window !== 'undefined')
+        ? sh.readStorageItem(window, STORE_KEY, '')
+        : localStorage.getItem(STORE_KEY);
       if (!raw) return applySharedUdlDefaults(base);
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = parseJsonHelper(raw, null);
       if (!parsed || typeof parsed !== 'object') return base;
       if (builder.ACTIVITIES.indexOf(parsed.activity) >= 0) base.activity = parsed.activity;
       if (typeof parsed.starterId === 'string') base.starterId = parsed.starterId;
       if (parsed.mode === 'probe' || parsed.mode === 'practice') base.mode = parsed.mode;
       if (typeof parsed.title === 'string' && parsed.title.trim()) base.title = parsed.title;
       base.adaptiveScaffold = !!parsed.adaptiveScaffold;
+      base.fractionLabelMode = normalizeFractionLabelMode(parsed.fractionLabelMode);
+      base.manipLabelMode = normalizeManipLabelMode(parsed.manipLabelMode);
       if (typeof parsed.form === 'string') base.form = parsed.form;
       if (parsed.timeLimitMin != null) base.timeLimitMin = String(parsed.timeLimitMin);
       base.allowReadAloudInCheck = parsed.readAloudRule === READ_ALOUD_RULE ? parsed.allowReadAloudInCheck !== false : true;
@@ -200,6 +371,7 @@
       base.wsFont = wsNormalizeFontFamily(parsed.wsFont);
       base.wsPageSize = wsNormalizePageSize(parsed.wsPageSize);
       base.wsReflection = !!parsed.wsReflection;
+      base.cvdPalette = !!parsed.cvdPalette;
     } catch (_) {}
     return base;
   }
@@ -262,7 +434,49 @@
     $('f-check-time').value = state.timeLimitMin || '';
     $('f-check-code').value = state.teacherCode || '';
     if ($('f-check-read-aloud')) $('f-check-read-aloud').checked = !!state.allowReadAloudInCheck;
+    syncFractionLabelControl();
+    syncManipLabelControl();
     setText('step-1-problem', '');
+  }
+
+  function syncFractionLabelControl() {
+    var field = $('frac-labels-field');
+    var sel = $('f-frac-labels');
+    var hint = $('frac-labels-hint');
+    var isFrac = state && state.activity === 'manip_fraction_bars';
+    var isProbe = state && state.mode === 'probe';
+    if (field) field.hidden = !isFrac;
+    if (sel) {
+      sel.value = isProbe ? 'never' : normalizeFractionLabelMode(state && state.fractionLabelMode);
+      sel.disabled = !!isProbe;
+    }
+    if (hint) {
+      hint.textContent = isProbe
+        ? 'Check mode always keeps unit-fraction labels, live readouts, and pre-shaded comparison bars hidden.'
+        : 'Controls when unit-fraction labels (1/4), live shaded readouts, and pre-shaded comparison bars appear.';
+    }
+  }
+
+  function syncManipLabelControl() {
+    var field = $('manip-labels-field');
+    var sel = $('f-manip-labels');
+    var hint = $('manip-labels-hint');
+    var act = state && state.activity;
+    var isOther = !!act && act !== 'manip_fraction_bars';
+    var isProbe = state && state.mode === 'probe';
+    if (field) field.hidden = !isOther;
+    if (sel) {
+      sel.value = isProbe ? 'never' : normalizeManipLabelMode(state && state.manipLabelMode);
+      sel.disabled = !!isProbe;
+    }
+    if (hint && isOther) {
+      var info = MANIP_LABEL_HINTS[act];
+      hint.textContent = info
+        ? (isProbe ? info.probe : info.practice)
+        : (isProbe
+          ? 'Check mode always keeps extra numeric labels and visual scaffolds hidden.'
+          : 'Controls when extra numeric labels and visual scaffolds appear while students solve.');
+    }
   }
 
   function drawBilingualPills() {
@@ -284,6 +498,7 @@
         else if (!cb.checked && idx >= 0) state.homeLanguages.splice(idx, 1);
         remember();
         updateSupportsSummary();
+        announce((cb.checked ? 'Added home language ' : 'Removed home language ') + pack.name + '.');
         if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages, { allLanguages: true });
       });
       lbl.appendChild(cb);
@@ -295,6 +510,21 @@
 
   function updateSupportsSummary() {
     var parts = [];
+    if (state.activity === 'manip_fraction_bars') {
+      var fbMode = state.mode === 'probe' ? 'never' : normalizeFractionLabelMode(state.fractionLabelMode);
+      parts.push(fbMode === 'always'
+        ? 'Fraction labels: Show while solving'
+        : (fbMode === 'never'
+          ? (state.mode === 'probe' ? 'Fraction labels: Hidden in Check' : 'Fraction labels: Keep hidden')
+          : 'Fraction labels: Reveal after solving'));
+    } else {
+      var mnMode = state.mode === 'probe' ? 'never' : normalizeManipLabelMode(state.manipLabelMode);
+      parts.push(mnMode === 'always'
+        ? 'Visual scaffolds: Show while solving'
+        : (mnMode === 'never'
+          ? (state.mode === 'probe' ? 'Visual scaffolds: Hidden in Check' : 'Visual scaffolds: Keep hidden')
+          : 'Visual scaffolds: Reveal after solving'));
+    }
     if (state.homeLanguages.length) parts.push('Languages: ' + state.homeLanguages.join(', '));
     else parts.push('English only');
     var glossCount = Object.keys(parseGlossaryText(state.glossaryText)).length;
@@ -370,6 +600,8 @@
     $('f-station-mode').checked = !!state.stationMode;
     $('f-qr-key').value = state.qrPublicKey || '';
     if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountQrKeyHelper === 'function') window.AlloPacketHandoff.mountQrKeyHelper($('f-qr-key'), { qrCrypto: window.AlloPacketQrCrypto });
+    syncFractionLabelControl();
+    syncManipLabelControl();
     updateParseNote();
     updateSupportsSummary();
     setText('step-2-problem', '');
@@ -406,7 +638,7 @@
     var items = builder.parseItemsText(state.activity, state.itemsByActivity[state.activity] || '');
     var timeMin = Number(state.timeLimitMin);
     var starter = builder.findStarter(state.starterId) || builder.defaultStarterFor(state.activity);
-    return {
+    var cfg = {
       starterId: starter ? starter.id : '',
       activity: state.activity,
       mode: state.mode,
@@ -422,6 +654,12 @@
       stationMode: !!state.stationMode,
       qrPublicKey: String(state.qrPublicKey || '').trim() || undefined,
     };
+    if (state.activity === 'manip_fraction_bars') {
+      cfg.fractionLabelMode = state.mode === 'probe' ? 'never' : normalizeFractionLabelMode(state.fractionLabelMode);
+    } else {
+      cfg.manipLabelMode = state.mode === 'probe' ? 'never' : normalizeManipLabelMode(state.manipLabelMode);
+    }
+    return cfg;
   }
 
   function batchList() {
@@ -473,7 +711,7 @@
 
   var builtCfg = null;
 
-  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
   var WS_PRINT_FONTS = {
     arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
     lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
@@ -795,6 +1033,61 @@
     return num + '/' + d;
   }
 
+  function computeNumberLineStops(minV, maxV, denom) {
+    var d = Math.max(1, Math.floor(Number(denom) || 1));
+    var lo = Number(minV);
+    var hi = Number(maxV);
+    if (!isFinite(lo)) lo = 0;
+    if (!isFinite(hi) || hi <= lo) hi = lo + 10;
+    var span = hi - lo;
+    var vals = [];
+    if (d === 1) {
+      var cands = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+      var step = null;
+      var i;
+      for (i = 0; i < cands.length; i++) {
+        var c = cands[i];
+        var cnt = span / c;
+        if (cnt <= 12 && Math.abs(cnt - Math.round(cnt)) < 1e-9 && Math.round(cnt) >= 2) {
+          step = c;
+          break;
+        }
+      }
+      if (step == null) {
+        for (i = 0; i < cands.length; i++) {
+          if (span / cands[i] <= 12) { step = cands[i]; break; }
+        }
+      }
+      if (step == null) step = Math.ceil(span / 10);
+      var first = Math.ceil((lo - 1e-9) / step) * step;
+      if (Math.abs(first - lo) > 1e-9) vals.push(lo === 0 ? 0 : lo);
+      for (var v = first; v <= hi + 1e-9 && vals.length < 20; v += step) {
+        var rv = Math.round(v);
+        vals.push(rv === 0 ? 0 : rv);
+      }
+      if (!vals.length || Math.abs(vals[vals.length - 1] - hi) > 1e-9) vals.push(hi === 0 ? 0 : hi);
+      return vals;
+    }
+    var totalUnits = Math.max(1, Math.round(span * d));
+    var unitStep = 1;
+    if (totalUnits > 12) {
+      var uCands = [2, 3, 4, 5, 6, 8, 10, 12];
+      unitStep = Math.ceil(totalUnits / 12);
+      for (var ui = 0; ui < uCands.length; ui++) {
+        var uc = uCands[ui];
+        if (totalUnits / uc <= 12 && totalUnits % uc === 0) {
+          unitStep = uc;
+          break;
+        }
+      }
+    }
+    for (var u = 0; u <= totalUnits; u += unitStep) {
+      vals.push(lo + u / d);
+    }
+    if (!vals.length || Math.abs(vals[vals.length - 1] - hi) > 1e-9) vals.push(hi);
+    return vals;
+  }
+
   function formatClockTime(minVal, useAmPm) {
     var n = ((Math.round(Number(minVal) || 0) % 1440) + 1440) % 1440;
     var h24 = Math.floor(n / 60);
@@ -852,7 +1145,7 @@
   }
 
   function buildPaperClockSvgHtml(handsMin) {
-    var parts = ['<svg viewBox="0 0 120 120" class="ws-clk-svg" aria-hidden="true">'];
+    var parts = ['<svg viewBox="0 0 120 120" width="120" height="120" class="ws-clk-svg" aria-hidden="true">'];
     parts.push('<circle cx="60" cy="60" r="54" fill="#ffffff" stroke="#000000" stroke-width="2.5"></circle>');
     for (var i = 0; i < 60; i++) {
       var isHr = i % 5 === 0;
@@ -988,10 +1281,7 @@
           card.appendChild(cmp);
           keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetSymbol || it.target || '='));
         } else {
-          var workDen = Number(it.startDenom) || Number(it.targetDen) || 4;
-          if (it.forbidDenom && workDen === Number(it.forbidDenom)) {
-            workDen = Number(it.targetDen) || (workDen * 2 <= 12 ? workDen * 2 : 6);
-          }
+          var workDen = paperWorkDen(it);
           appendFractionStrip(card, 'Shade your fraction (' + workDen + ' equal parts):', workDen, 0);
           card.appendChild(el('p', 'paper-manip-ans', 'My Fraction = _____ / _____'));
           keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetNum != null && it.targetDen ? (it.targetNum + '/' + it.targetDen) : String(it.target || '')) + (it.forbidDenom ? ' (different denominator than ' + it.forbidDenom + ')' : ''));
@@ -1001,13 +1291,11 @@
         var maxV = Number(it.max != null ? it.max : 20);
         var denom = Math.max(1, Math.floor(Number(it.denom) || 1));
         var startV = Number(it.start != null ? it.start : minV);
-        var span = Math.max(1, maxV - minV);
-        var stopCount = Math.min(12, Math.max(4, Math.round(span * denom)));
-        var stepV = span / stopCount;
+        var stopVals = computeNumberLineStops(minV, maxV, denom);
         var nl = el('div', 'paper-manip-nl');
         var track = el('div', 'paper-manip-nl-track');
-        for (var ti = 0; ti <= stopCount; ti++) {
-          var val = minV + ti * stepV;
+        for (var ti = 0; ti < stopVals.length; ti++) {
+          var val = stopVals[ti];
           var stopNode = el('div', 'paper-manip-nl-stop');
           stopNode.appendChild(el('span', 'paper-manip-nl-mark'));
           stopNode.appendChild(el('span', '', formatStopVal(val, denom)));
@@ -1287,6 +1575,7 @@
     var extraSpacing = opts.fontId === 'opendyslexic'
       ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;'
       : 'line-height: 1.45;';
+    var useCvd = !!(overrides && overrides.cvdPalette != null ? overrides.cvdPalette : (state && state.cvdPalette));
     var css = [
       pageRule,
       ':root { color-scheme: light; print-color-adjust: exact; -webkit-print-color-adjust: exact; }',
@@ -1348,8 +1637,24 @@
       '.ws-checkbox { display: inline-block; width: 15px; height: 15px; border: 1.5px solid #000000; background: #ffffff; }',
       '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #000000; }',
       '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }',
+      ':focus-visible { outline: 3px solid #000000; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+      '@media (forced-colors: active) { body, .ws-bilingual-box, .ws-self-reflect, .ws-card, .ws-model, .paper-glossary, .paper-examples { background: Canvas; color: CanvasText; border-color: CanvasText; } .ws-head, .ws-key h2, .ws-line, .ws-box, .ws-checkbox, .ws-self-reflect-line { border-color: CanvasText; } }',
       '@media print { body { padding: 0; } }'
-    ].join('\n');
+    ];
+    if (useCvd) {
+      css.push(
+        ':root[data-cvd-palette="okabe-ito"] { --cvd-blue: #0072B2; --cvd-orange: #E69F00; --cvd-vermillion: #D55E00; --cvd-green: #009E73; --cvd-sky: #56B4E9; --cvd-purple: #CC79A7; }',
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible { outline: 3px solid #0072B2; outline-offset: 2px; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-head { border-bottom: 3px solid #0072B2; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-card { border: 2px solid #0072B2; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-bilingual-box { border-color: #0072B2; border-left: 5px solid #D55E00; background: #F5FAFD; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-seg-on { background-color: #0072B2; background-image: repeating-linear-gradient(45deg, #0072B2 0, #0072B2 5px, #56B4E9 5px, #56B4E9 8px); }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-pan { border: 2px solid #0072B2; background: #F5FAFD; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-nl-mark { width: 3px; background: #D55E00; }'
+      );
+    }
+    css = css.join('\n');
 
     var stripHtml = function (labelText, denom, shaded) {
       var d = Math.max(1, Math.min(12, Math.floor(Number(denom) || 4)));
@@ -1410,10 +1715,7 @@
           body.push('</div>');
           keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetSymbol || it.target || '='));
         } else {
-          var workDen = Number(it.startDenom) || Number(it.targetDen) || 4;
-          if (it.forbidDenom && workDen === Number(it.forbidDenom)) {
-            workDen = Number(it.targetDen) || (workDen * 2 <= 12 ? workDen * 2 : 6);
-          }
+          var workDen = paperWorkDen(it);
           body.push(stripHtml('Shade your fraction (' + workDen + ' equal parts):', workDen, 0));
           body.push('<p class="ws-ans">My Fraction = _____ / _____</p>');
           keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetNum != null && it.targetDen ? (it.targetNum + '/' + it.targetDen) : String(it.target || '')) + (it.forbidDenom ? ' (different denominator than ' + it.forbidDenom + ')' : ''));
@@ -1423,12 +1725,10 @@
         var maxV = Number(it.max != null ? it.max : 20);
         var denom = Math.max(1, Math.floor(Number(it.denom) || 1));
         var startV = Number(it.start != null ? it.start : minV);
-        var span = Math.max(1, maxV - minV);
-        var stopCount = Math.min(12, Math.max(4, Math.round(span * denom)));
-        var stepV = span / stopCount;
+        var stopValsH = computeNumberLineStops(minV, maxV, denom);
         body.push('<div class="ws-nl"><div class="ws-nl-track">');
-        for (var ti = 0; ti <= stopCount; ti++) {
-          body.push('<div class="ws-nl-stop"><span class="ws-nl-mark"></span><span>' + wsEsc(formatStopVal(minV + ti * stepV, denom)) + '</span></div>');
+        for (var ti = 0; ti < stopValsH.length; ti++) {
+          body.push('<div class="ws-nl-stop"><span class="ws-nl-mark"></span><span>' + wsEsc(formatStopVal(stopValsH[ti], denom)) + '</span></div>');
         }
         body.push('</div></div>');
         body.push('<p class="ws-ans">Start at: ' + wsEsc(formatStopVal(startV, denom)) + ' &nbsp; Draw hops above the line. &nbsp; Landing point = ________</p>');
@@ -1508,7 +1808,7 @@
     }
     body.push('</main>');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + wsEsc(prep.title) + (opts.formBadge ? ' (' + wsEsc(opts.formBadge) + ')' : '') + '</title>\n'
@@ -1669,10 +1969,7 @@
           });
           keyEntries.push(pTitle + ': ' + (it.targetSymbol || it.target || '='));
         } else {
-          var workDen = Number(it.startDenom) || Number(it.targetDen) || 4;
-          if (it.forbidDenom && workDen === Number(it.forbidDenom)) {
-            workDen = Number(it.targetDen) || (workDen * 2 <= 12 ? workDen * 2 : 6);
-          }
+          var workDen = paperWorkDen(it);
           var dirLine = (refText ? ('Reference: ' + refText + ' \u2014 ') : '') + promptTxt + '  My Fraction = ____ / ____';
           if (workDen <= 8) {
             var cols = [];
@@ -1698,12 +1995,10 @@
         var maxV = Number(it.max != null ? it.max : 20);
         var denom = Math.max(1, Math.floor(Number(it.denom) || 1));
         var startV = Number(it.start != null ? it.start : minV);
-        var span = Math.max(1, maxV - minV);
-        var stopCount = Math.min(12, Math.max(4, Math.round(span * denom)));
-        var stepV = span / stopCount;
+        var stopValsD = computeNumberLineStops(minV, maxV, denom);
         var stops = [];
-        for (var ti = 0; ti <= stopCount; ti++) {
-          stops.push(formatStopVal(minV + ti * stepV, denom));
+        for (var ti = 0; ti < stopValsD.length; ti++) {
+          stops.push(formatStopVal(stopValsD[ti], denom));
         }
         sections.push({
           heading: pTitle,
@@ -1722,18 +2017,57 @@
         var isRdD = it.task === 'read';
         var useApD = it.useAmPm === true || (isElD && it.useAmPm !== false);
         var startMD = Number(it.startMin != null ? it.startMin : 720);
+        var targetMD = Number(it.targetMin != null ? it.targetMin : startMD);
         var startLblD = formatClockTime(startMD, useApD);
         var tgtLblD = it.targetMin != null ? formatClockTime(it.targetMin, useApD) : String(it.target || '');
+        var clkItemsD = isElD
+          ? [
+              {
+                title: 'Start Time: ' + startLblD,
+                detail: 'Show your hops (+60m, +15m, +5m, +1m)',
+                svgMarkup: buildPaperClockSvgHtml(startMD),
+                writeLines: 1,
+              },
+              {
+                title: 'End Time (draw hands)',
+                detail: 'Digital Time: ____ : ____' + (useApD ? ' AM / PM' : ''),
+                svgMarkup: buildPaperClockSvgHtml(null),
+                writeLines: 1,
+              },
+            ]
+          : isRdD
+            ? [
+                {
+                  title: 'Analog Clock Face (12-Hour)',
+                  detail: 'Read the hour hand (short) and minute hand (long).',
+                  svgMarkup: buildPaperClockSvgHtml(targetMD),
+                  writeLines: 0,
+                },
+                {
+                  title: 'Digital Time',
+                  detail: '____ : ____' + (useApD ? ' AM / PM' : ''),
+                  writeLines: 1,
+                },
+              ]
+            : [
+                {
+                  title: 'Analog Clock Face (12-Hour)',
+                  detail: 'Draw hour hand (short) and minute hand (long).',
+                  svgMarkup: buildPaperClockSvgHtml(null),
+                  writeLines: 0,
+                },
+                {
+                  title: 'Digital Time',
+                  detail: '____ : ____' + (useApD ? ' AM / PM' : ''),
+                  writeLines: 1,
+                },
+              ];
         sections.push({
           heading: pTitle,
           directions: promptTxt,
-          type: 'table',
-          columns: isElD ? ['Start Time', 'Elapsed Steps', 'End Time'] : ['Analog Clock Face (12-Hour)', 'Digital Time'],
-          rows: isElD
-            ? [[startLblD, 'Show your hops (+60m, +15m, +5m, +1m)', '____ : ____' + (useApD ? ' AM / PM' : '')]]
-            : isRdD
-              ? [['Read the analog clock shown in the printable or digital packet', '____ : ____' + (useApD ? ' AM / PM' : '')]]
-              : [['Draw hour hand (short) and minute hand (long)', '____ : ____' + (useApD ? ' AM / PM' : '')]],
+          type: 'boxes',
+          columns: 2,
+          items: clkItemsD,
         });
         keyEntries.push(pTitle + ': ' + (isElD ? (startLblD + ' \u2192 ' + tgtLblD) : tgtLblD));
       } else if (prep.activity === 'manip_area_model') {
@@ -1874,13 +2208,18 @@
         announce('Could not load the Word math mat builder. Load the page again.');
         return false;
       }
-      var res = docxLib.buildGeneralHandoutDocx(payload, buildManipDocxOptions(builtCfg));
-      if (docxLib.downloadDocx(res, window, document)) {
-        announce('Downloaded ' + res.filename + '.');
-        return true;
-      }
-      announce('This browser could not save the Word file.');
-      return false;
+      var docxOpts = buildManipDocxOptions(builtCfg);
+      var buildP = typeof docxLib.buildGeneralHandoutDocxAsync === 'function'
+        ? docxLib.buildGeneralHandoutDocxAsync(payload, docxOpts)
+        : Promise.resolve(docxLib.buildGeneralHandoutDocx(payload, docxOpts));
+      return buildP.then(function (res) {
+        if (res && docxLib.downloadDocx(res, window, document)) {
+          announce('Downloaded ' + res.filename + '.');
+          return true;
+        }
+        announce('This browser could not save the Word file.');
+        return false;
+      });
     }).catch(function () {
       announce('Could not create the Word math mat.');
       return false;
@@ -1980,9 +2319,14 @@
     return ensureDocxTools().then(function (docxLib) {
       if (!docxLib) return finishBundle(null);
       var payload = buildManipDocxPayload(builtCfg);
+      if (!payload) return finishBundle(null);
       var docxOpts = Object.assign(buildManipDocxOptions(builtCfg), { filename: '04-Worksheet-Editable.docx' });
-      var docxRes = payload ? docxLib.buildGeneralHandoutDocx(payload, docxOpts) : null;
-      return finishBundle(docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null);
+      var buildP = typeof docxLib.buildGeneralHandoutDocxAsync === 'function'
+        ? docxLib.buildGeneralHandoutDocxAsync(payload, docxOpts)
+        : Promise.resolve(docxLib.buildGeneralHandoutDocx(payload, docxOpts));
+      return buildP.then(function (docxRes) {
+        return finishBundle(docxRes ? { name: '04-Worksheet-Editable.docx', bytes: docxRes.bytes } : null);
+      });
     }).catch(function () {
       return finishBundle(null);
     }).then(function (ok) {
@@ -2019,6 +2363,21 @@
       lines.push('Adaptive scaffolding: ' + (cfg.adaptiveScaffold ? 'On (hint card, reinforcement, Stretch Challenge)' : 'Off'));
       lines.push('Practice scaffolds: optional worked-example toggle and step-by-step hints available.');
     }
+    if (result.activity === 'manip_fraction_bars') {
+      var fbSum = result.mode === 'probe' ? 'never' : normalizeFractionLabelMode(cfg.fractionLabelMode);
+      lines.push('Fraction bar labels: ' + (fbSum === 'always'
+        ? 'Show while solving (Scaffolded)'
+        : (fbSum === 'never'
+          ? (result.mode === 'probe' ? 'Keep hidden (forced in Check mode)' : 'Keep hidden (Assessment)')
+          : 'Reveal after solving')));
+    } else {
+      var mnSum = result.mode === 'probe' ? 'never' : normalizeManipLabelMode(cfg.manipLabelMode);
+      lines.push('Visual scaffolds & labels: ' + (mnSum === 'always'
+        ? 'Show while solving (Scaffolded)'
+        : (mnSum === 'never'
+          ? (result.mode === 'probe' ? 'Keep hidden (forced in Check mode)' : 'Keep hidden (Assessment)')
+          : 'Reveal after solving')));
+    }
     lines.push('File: ' + (result.name || 'manipulatives-packet.html') + ' (' + fileSize(result.bytes) + ')');
     var langs = Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages.join(', ').toUpperCase() : 'English only';
     var glossN = result.mode !== 'probe' && cfg && cfg.bilingualGlossary ? Object.keys(cfg.bilingualGlossary).length : 0;
@@ -2051,17 +2410,31 @@
         said.textContent = 'Copied activity summary to clipboard.';
         announce('Copied activity summary to clipboard.');
       };
+      var onFail = function () {
+        said.textContent = 'Could not copy activity summary on this browser.';
+      };
+      var sh = studioHelpers();
+      if (sh && typeof sh.copyTextSafe === 'function') {
+        sh.copyTextSafe(text, document, window, { onOk: onCopied, onFail: onFail });
+        return;
+      }
       var execFallback = function () {
         try {
           if (document.body && typeof document.execCommand === 'function') {
+            var prev = document.activeElement;
             var ta = document.createElement('textarea');
-            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-            document.body.appendChild(ta); ta.focus(); ta.select();
-            var ok = document.execCommand('copy'); document.body.removeChild(ta);
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            var ok = false;
+            try { ta.focus(); ta.select(); ok = document.execCommand('copy'); }
+            finally {
+              if (ta.parentNode) ta.parentNode.removeChild(ta);
+              if (prev && typeof prev.focus === 'function') { try { prev.focus({ preventScroll: true }); } catch (_) { try { prev.focus(); } catch (__) {} } }
+            }
             if (ok) { onCopied(); return; }
           }
         } catch (_) {}
-        said.textContent = 'Could not copy activity summary on this browser.';
+        onFail();
       };
       try {
         if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
@@ -2139,6 +2512,7 @@
       setText('summary-facts', result.name + ' (' + fileSize(result.bytes) + ') \u2014 ' + actTitle + ', ' + result.itemCount + ' items, ' + modeLabel + '.');
       sizeWarning(result.bytes);
       setText('making-said', 'The file is ready: ' + result.name);
+      announce('Built ' + actTitle + ' packet: ' + result.name + '.');
 
       var rows = $('summary-rows');
       rows.textContent = '';
@@ -2151,6 +2525,21 @@
       addRow('Mode', modeLabel);
       if (result.mode === 'probe') addRow('Read aloud (Check)', cfg.allowReadAloudInCheck === false ? 'Off' : READ_ALOUD_ON_SAID);
       if (result.mode !== 'probe') addRow('Adaptive scaffolding', cfg.adaptiveScaffold ? 'On (hint card, reinforcement, Stretch Challenge)' : 'Off');
+      if (result.activity === 'manip_fraction_bars') {
+        var fbSummaryMode = result.mode === 'probe' ? 'never' : normalizeFractionLabelMode(cfg.fractionLabelMode);
+        addRow('Fraction bar labels', fbSummaryMode === 'always'
+          ? 'Show while solving (Scaffolded)'
+          : (fbSummaryMode === 'never'
+            ? (result.mode === 'probe' ? 'Keep hidden (forced in Check mode)' : 'Keep hidden (Assessment)')
+            : 'Reveal after solving'));
+      } else {
+        var mnSummaryMode = result.mode === 'probe' ? 'never' : normalizeManipLabelMode(cfg.manipLabelMode);
+        addRow('Visual scaffolds & labels', mnSummaryMode === 'always'
+          ? 'Show while solving (Scaffolded)'
+          : (mnSummaryMode === 'never'
+            ? (result.mode === 'probe' ? 'Keep hidden (forced in Check mode)' : 'Keep hidden (Assessment)')
+            : 'Reveal after solving'));
+      }
       addRow('File size', fileSize(result.bytes));
       addRow('Home languages', cfg.homeLanguages.length ? cfg.homeLanguages.join(', ') : 'English only');
       addRow('Station Mode', cfg.stationMode ? 'On (shared-device reset + QR deck)' : 'Off');
@@ -2180,6 +2569,7 @@
     } catch (err) {
       $('making').hidden = true;
       buildProblem(err);
+      announce('Could not build the visual math file.');
     }
   }
 
@@ -2214,14 +2604,24 @@
       if (!ho.startDownload(document, blob, filename)) throw new Error(CANNOT_SAVE_SAID);
       return;
     }
+    var sh = studioHelpers();
+    if (sh && typeof sh.downloadBlob === 'function' && window.URL && typeof window.URL.createObjectURL === 'function') {
+      if (!sh.downloadBlob(document, window, filename, blob, (blob && blob.type) || undefined, { revokeMs: 60000 })) throw new Error(CANNOT_SAVE_SAID);
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
     a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    if (a.parentNode) a.parentNode.removeChild(a);
-    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
+    var ok = false;
+    try {
+      document.body.appendChild(a);
+      a.click();
+      ok = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, ok ? 60000 : 0);
+    }
   }
 
   function saveFile() {
@@ -2260,6 +2660,7 @@
       var zname = built.plain.replace(/\.html$/, '') + '__' + list.names.length + '-students.zip';
       downloadBlob(new Blob(parts, { type: 'application/zip' }), zname);
       setText('batch-said', 'Saved ' + zname + ' (' + fileSize(zip.bytes) + ').');
+      announce('Saved batch zip ' + zname + ' for ' + list.names.length + ' students.');
     } catch (err) {
       setText('batch-problem', (err && err.message) || 'Could not create the .zip file.');
     }
@@ -2295,7 +2696,10 @@
     }
     if (focusHeading) {
       var h = $('step-' + step + '-title');
-      if (h && typeof h.focus === 'function') h.focus();
+      if (h) {
+        scrollIntoViewRespectingMotion(h, { block: 'start' });
+        if (typeof h.focus === 'function') h.focus();
+      }
     }
   }
 
@@ -2313,6 +2717,7 @@
       link.hidden = true;
     }
     $('reopen-note').hidden = false;
+    scrollIntoViewRespectingMotion($('reopen-note'), { block: 'nearest' });
     $('reopen-note').focus();
   }
 
@@ -2322,6 +2727,11 @@
     state.mode = res.mode || 'practice';
     state.title = res.title || state.title;
     state.adaptiveScaffold = !!res.adaptiveScaffold;
+    if (res.activity === 'manip_fraction_bars' && res.mode !== 'probe' && res.fractionLabelMode) {
+      state.fractionLabelMode = normalizeFractionLabelMode(res.fractionLabelMode);
+    } else if (res.activity !== 'manip_fraction_bars' && res.mode !== 'probe' && res.manipLabelMode) {
+      state.manipLabelMode = normalizeManipLabelMode(res.manipLabelMode);
+    }
     state.form = res.form || 'Form A';
     state.timeLimitMin = res.timeLimitS ? String(Math.round(res.timeLimitS / 60)) : '';
     if (res.mode === 'probe') {
@@ -2376,7 +2786,7 @@
 
   function handleReopenFile(file) {
     if (!file) return;
-    if (file.size > MAX_REOPEN_BYTES) {
+    if (typeof file.size === 'number' && !fileWithinLimit(file, MAX_REOPEN_BYTES)) {
       reopenPending = null;
       showReopenNote('That file is larger than 60 MB.', [], null);
       return;
@@ -2398,6 +2808,8 @@
       || builder.STARTER_SETS[0];
     if (st) applyStarter(st);
     state.mode = 'practice';
+    if (draft.fractionLabelMode) state.fractionLabelMode = normalizeFractionLabelMode(draft.fractionLabelMode);
+    if (draft.manipLabelMode) state.manipLabelMode = normalizeManipLabelMode(draft.manipLabelMode);
     if (typeof draft.title === 'string' && draft.title.trim()) state.title = draft.title.replace(/\s+/g, ' ').trim().slice(0, 80);
     var handoff = window.AlloPacketHandoff;
     var codes = (handoff && typeof handoff.cleanStudentCodes === 'function') ? handoff.cleanStudentCodes(draft.studentCodes) : [];
@@ -2471,6 +2883,7 @@
             filters[j].setAttribute('aria-pressed', filters[j] === btn ? 'true' : 'false');
           }
           drawStarters();
+          announce('Filtered starter sets: ' + (btn.textContent || activeFilter).trim() + '.');
         });
       })(filters[fi]);
     }
@@ -2486,6 +2899,8 @@
         if (defStarter && wasDefault) state.title = defStarter.title;
         remember();
         drawStep1();
+        var actName = builder.ADAPTERS[state.activity] ? builder.ADAPTERS[state.activity].title : state.activity;
+        announce('Selected manipulative: ' + actName + '.');
       });
     }
 
@@ -2495,10 +2910,15 @@
         state.mode = e.target.value === 'probe' ? 'probe' : 'practice';
         remember();
         drawStep1();
+        announce(state.mode === 'probe' ? 'Switched to Check mode.' : 'Switched to Practice mode.');
       });
     }
 
-    $('f-adaptive').addEventListener('change', function (e) { state.adaptiveScaffold = !!e.target.checked; remember(); });
+    $('f-adaptive').addEventListener('change', function (e) {
+      state.adaptiveScaffold = !!e.target.checked;
+      remember();
+      announce(state.adaptiveScaffold ? 'Adaptive scaffolding turned on.' : 'Adaptive scaffolding turned off.');
+    });
     $('f-check-form').addEventListener('input', function (e) { state.form = e.target.value; remember(); });
     $('f-check-time').addEventListener('input', function (e) { state.timeLimitMin = e.target.value; remember(); });
     $('f-check-code').addEventListener('input', function (e) { state.teacherCode = e.target.value; });
@@ -2506,6 +2926,7 @@
       $('f-check-read-aloud').addEventListener('change', function (e) {
         state.allowReadAloudInCheck = !!e.target.checked;
         remember();
+        announce(state.allowReadAloudInCheck ? 'Read aloud in Check mode turned on.' : 'Read aloud in Check mode turned off.');
       });
     }
 
@@ -2524,9 +2945,28 @@
       }
     });
 
+    if ($('f-frac-labels')) {
+      $('f-frac-labels').addEventListener('change', function (e) {
+        state.fractionLabelMode = normalizeFractionLabelMode(e.target.value);
+        remember();
+        updateSupportsSummary();
+      });
+    }
+    if ($('f-manip-labels')) {
+      $('f-manip-labels').addEventListener('change', function (e) {
+        state.manipLabelMode = normalizeManipLabelMode(e.target.value);
+        remember();
+        updateSupportsSummary();
+      });
+    }
     $('f-glossary').addEventListener('input', function (e) { state.glossaryText = e.target.value; remember(); updateSupportsSummary(); });
     $('f-qr-key').addEventListener('input', function (e) { state.qrPublicKey = e.target.value; remember(); updateSupportsSummary(); });
-    $('f-station-mode').addEventListener('change', function (e) { state.stationMode = !!e.target.checked; remember(); updateSupportsSummary(); });
+    $('f-station-mode').addEventListener('change', function (e) {
+      state.stationMode = !!e.target.checked;
+      remember();
+      updateSupportsSummary();
+      announce(state.stationMode ? 'Station Mode turned on.' : 'Station Mode turned off.');
+    });
 
     var titleTimer = 0;
     $('f-title').addEventListener('input', function (e) {
@@ -2548,10 +2988,51 @@
 
     var tabs = document.querySelectorAll('.step-tab[data-go]');
     for (var ti = 0; ti < tabs.length; ti++) {
-      (function (tab) {
+      (function (tab, idx) {
         tab.addEventListener('click', function () { gotoStep(Number(tab.getAttribute('data-go')) || 1, true); });
-      })(tabs[ti]);
+        tab.addEventListener('keydown', function (ev) {
+          if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
+            ev.preventDefault();
+            var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? tabs.length - 1 : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+            if (tabs[nextIdx] && typeof tabs[nextIdx].focus === 'function') tabs[nextIdx].focus();
+          }
+        });
+      })(tabs[ti], ti);
     }
+    var toolFilterHost = $('tool-filters');
+    if (toolFilterHost) {
+      toolFilterHost.addEventListener('keydown', function (ev) {
+        var btns = toolFilterHost.querySelectorAll('button');
+        if (!btns.length) return;
+        var cur = Array.prototype.indexOf.call(btns, document.activeElement);
+        if (cur < 0) return;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
+          ev.preventDefault();
+          var targetIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+          if (btns[targetIdx] && typeof btns[targetIdx].focus === 'function') btns[targetIdx].focus();
+        }
+      });
+    }
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape') return;
+      var note = $('reopen-note');
+      if (note && !note.hidden) {
+        ev.preventDefault();
+        reopenPending = null;
+        note.hidden = true;
+        if ($('reopen-choose') && typeof $('reopen-choose').focus === 'function') $('reopen-choose').focus();
+        announce('Closed file notice.');
+        return;
+      }
+      var fold = $('paper-manip-fold');
+      if (fold && fold.open && document.activeElement && fold.contains(document.activeElement)) {
+        ev.preventDefault();
+        fold.open = false;
+        var sum = fold.querySelector('summary');
+        if (sum && typeof sum.focus === 'function') sum.focus();
+        announce('Collapsed printable math mat section.');
+      }
+    });
     $('next-1').addEventListener('click', function () { gotoStep(2, true); });
     $('back-2').addEventListener('click', function () { gotoStep(1, true); });
     $('next-2').addEventListener('click', function () { gotoStep(3, true); });
@@ -2676,8 +3157,53 @@
       if ($('f-ws-reflection')) $('f-ws-reflection').checked = false;
       if ($('f-qr-key') && $('f-qr-key')._alloQrHelper) $('f-qr-key')._alloQrHelper.sync('');
       setText('forget-said', 'Choices removed on this device.');
+      applyCvdPalette(false);
+      announce('Choices removed on this device.');
       gotoStep(1, false);
     });
+  }
+
+  function applyManipHash() {
+    var raw = (window.location && window.location.hash) ? String(window.location.hash) : '';
+    if (!raw || raw.charAt(0) !== '#') return false;
+    var parts = {};
+    raw.slice(1).split('&').forEach(function (seg) {
+      var eq = seg.indexOf('=');
+      if (eq <= 0) return;
+      var k = seg.slice(0, eq).trim().toLowerCase();
+      var v = seg.slice(eq + 1).trim();
+      try { v = decodeURIComponent(v); } catch (_) {}
+      if (k) parts[k] = v;
+    });
+    var changed = false;
+    if (parts.activity && builder && Array.isArray(builder.ACTIVITIES) && builder.ACTIVITIES.indexOf(parts.activity) >= 0) {
+      var act = parts.activity;
+      state.activity = act;
+      var matchedStarter = (builder.STARTER_SETS || []).filter(function (s) { return s.activity === act; })[0]
+        || (typeof builder.defaultStarterFor === 'function' ? builder.defaultStarterFor(act) : null);
+      if (matchedStarter) {
+        state.starterId = matchedStarter.id;
+        state.title = matchedStarter.title;
+        if (!state.itemsByActivity[act] || !String(state.itemsByActivity[act]).trim()) {
+          state.itemsByActivity[act] = builder.formatItemsText(act, matchedStarter.items);
+        }
+      }
+      changed = true;
+    }
+    if (parts.mode === 'practice' || parts.mode === 'probe') {
+      state.mode = parts.mode;
+      changed = true;
+    }
+    if (parts.labels === 'after' || parts.labels === 'always' || parts.labels === 'never') {
+      if (state.activity === 'manip_fraction_bars') state.fractionLabelMode = parts.labels;
+      else state.manipLabelMode = parts.labels;
+      changed = true;
+    }
+    if (changed) {
+      remember();
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+    }
+    return changed;
   }
 
   var started = false;
@@ -2696,12 +3222,37 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    var helper = window.AlloPacketTeacherDrafts;
+    if (helper) drafts = helper.stateEditor({
+      editor: 'manipulatives', initial: defaultState(), get: function () { return state; },
+      validate: function (s) { return builder.ACTIVITIES.indexOf(s.activity) >= 0; },
+      apply: function (next, startup) {
+        state = next;
+        if (startup) return;
+        resetPreview();
+        built = null;
+        drawBilingualPills();
+        gotoStep(1, true);
+      }
+    });
+    if (drafts) drafts.loadLocal();
+    applyManipHash();
     if ($('f-ws-form')) $('f-ws-form').value = wsNormalizeForm(state.wsForm);
     if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state.wsFont);
     if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state.wsPageSize);
     if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
     drawBilingualPills();
+    ensureSrStatus();
+    mountCvdPaletteToggle();
     wireEvents();
+    var syncManipLearners = function () {
+      var h = window.AlloStudioHelpers || window.AlloPacketStudioHelpers;
+      if (h && typeof h.mountLearnersRibbon === 'function') {
+        h.mountLearnersRibbon(document, { id: 'manip-learners-ribbon', label: 'Small-group learners' });
+      }
+    };
+    syncManipLearners();
+    window.addEventListener('hashchange', syncManipLearners);
     window.addEventListener('pagehide', resetPreview);
     gotoStep(1, false);
     checkHandoff();

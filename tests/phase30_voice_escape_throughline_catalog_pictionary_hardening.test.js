@@ -4,6 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -47,8 +48,8 @@ describe('Phase 30 — Voice, Escape Room, Throughline, Generation Helpers, Cata
     expect(src).toContain('function _mmSafeJsonParse(');
     expect(src).toContain('function _mmFenceUntrusted(');
     // The AI gate, run for real: any one of these switches turns it off.
-    const gateStart = src.indexOf('function _mmAiUsable(fn) {');
-    const gateSrc = src.slice(gateStart, src.indexOf('function _mmUnsafeKey(', gateStart));
+    const gateStart = indexOfOrThrow(src, 'function _mmAiUsable(fn) {');
+    const gateSrc = src.slice(gateStart, indexOfOrThrow(src, 'function _mmUnsafeKey(', { from: gateStart }));
     const gate = (win) => new Function('window', gateSrc + '\nreturn _mmAiUsable;')(win)(() => {});
     expect(gate({})).toBe(true);
     for (const flag of ['__alloAiSecretsLocked', '__alloQrStudentMode', '__alloOfflineOnly', '__alloStudentAiDisabled', '_alloQrBlocked', 'hideStudentAiFeatures']) {
@@ -79,8 +80,8 @@ describe('Phase 30 — Voice, Escape Room, Throughline, Generation Helpers, Cata
     expect(src).toContain('const redactedReason = redactFullPackDiagnosticText(');
 
     // Functional check of _evalSafeArithmetic extracted safely
-    const start = src.indexOf('const _evalSafeArithmetic =');
-    const end = src.indexOf('// Unrounded value,', start);
+    const start = indexOfOrThrow(src, 'const _evalSafeArithmetic =');
+    const end = indexOfOrThrow(src, '// Unrounded value,', { from: start });
     const fn = new Function(src.slice(start, end) + '\nreturn _evalSafeArithmetic;')();
     expect(fn('2 + 3 * 4')).toBe(14);
     expect(fn('(2 + 3) * 4')).toBe(20);

@@ -76,6 +76,8 @@ describe('Mailbox Lite live turn-in for Packets & local folder storage', () => {
       const body = JSON.parse(opts.body);
       serverState.seenBodies.push(opts.body);
       const reply = (obj) => ({ ok: true, status: 200, text: async () => JSON.stringify(obj) });
+      if (body.a === 'hello') return reply({ ok: true, v: 35, lite: true, liteCrypto: 1 });
+      if (body.a === 'auth') return reply({ ok: true, admin: body.admin === ADMIN_TOKEN });
       if (body.a === 'open') {
         if (body.admin !== ADMIN_TOKEN) return reply({ ok: false, e: 'not-admin' });
         serverState.sessions[body.c] = { k: body.k };

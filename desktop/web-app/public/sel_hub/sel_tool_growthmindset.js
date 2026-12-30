@@ -1269,6 +1269,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
     _engine: GROWTHMINDSET_PURE,
     cleanup: function() { _gmStopAudio(); },
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       _selInjectVisualPolishCSS(); // inject visual-polish CSS on first render, not at module load (A11Y-6)
       var React = ctx.React;
       var h = React.createElement;
@@ -1518,7 +1519,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         h('div', {
           style: { display: 'flex', gap: '3px', padding: '8px 12px 6px', overflowX: 'auto', alignItems: 'center' }
         },
-          h('div', { role: 'tablist', 'aria-label': 'Growth Mindset sections', style: { display: 'flex', gap: '3px' } },
+          h('div', { role: 'tablist', 'aria-label': __alloT('sel.growthmindset.a11y_growth_mindset_sections', "Growth Mindset sections"), style: { display: 'flex', gap: '3px' } },
             TABS.map(function(t, ti) {
             var active = activeTab === t.id;
             var explored = !!exploredTabs[t.id];
@@ -1901,7 +1902,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                     id: 'gm-b1-coach', type: 'text', value: b1.coachDraft,
                     onBlur: function(ev) { _gmCheckSafety(ev.target.value, 'sel_gm_offline_brain_coach'); },
                     onChange: function(ev) { var v = ev.target.value; setB1(function(prev) { return _gmSafeAssign(prev, { coachDraft: v }); }); },
-                    placeholder: 'e.g. rubric is unclear, tired after practice, missed a step...',
+                    placeholder: __alloT('sel.growthmindset.a11y_e_g_rubric_is_unclear_tired_after_practice_missed_a_step', "e.g. rubric is unclear, tired after practice, missed a step..."),
                     style: { flex: 1, minWidth: '180px', minHeight: '44px', padding: '10px 12px', borderRadius: '8px', border: '1px solid ' + _gmC('#cbd5e1'), background: _gmC('#fff'), color: _gmC('#1f2937'), fontSize: '13px', boxSizing: 'border-box' }
                   }),
                   h('button', {
@@ -1982,7 +1983,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         ];
         var route = routes.find(function(item) { return item.id === note('route'); });
         var oldDraft = typeof d.reframeInput === 'string' ? d.reframeInput : '';
-        reframeContent = h('section', { 'aria-label': 'Grounded reframe practice', style: { padding: '16px', maxWidth: '760px', margin: '0 auto', background: surface, color: ink, fontSize: '14px', lineHeight: 1.65, overflowWrap: 'anywhere' } },
+        reframeContent = h('section', { 'aria-label': __alloT('sel.growthmindset.a11y_grounded_reframe_practice', "Grounded reframe practice"), style: { padding: '16px', maxWidth: '760px', margin: '0 auto', background: surface, color: ink, fontSize: '14px', lineHeight: 1.65, overflowWrap: 'anywhere' } },
           h('h3', { style: { fontSize: '22px', margin: '0 0 8px' } }, 'A fair thought, a workable next step'),
           h('p', null, 'Explore fictional situations. A useful reframe can acknowledge frustration, unfairness or limits. You do not have to feel positive, add "yet", or keep pursuing a goal.'),
           h('p', null, 'Writing and every step are optional. Think, draw or discuss instead. Models are examples to examine, not answers to match. Your notes stay in this tool state; use the project save controls if you want to keep a project copy.'),
@@ -2206,7 +2207,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                         h('button', {
                           type: 'button',
                           onClick: function() { upd('growthGoals', growthGoals.filter(function(g) { return g.id !== goal.id; })); },
-                          'aria-label': 'Remove goal', style: { minWidth: 24, minHeight: 24, background: _gmC('#fee2e2'), border: '1px solid ' + (_gmHC ? '#ffff00' : '#fca5a5'), borderRadius: '4px', cursor: 'pointer', color: _gmC('#991b1b'), fontSize: '12px', padding: '2px 4px' }
+                          'aria-label': __alloT('sel.growthmindset.a11y_remove_goal', "Remove goal"), style: { minWidth: 24, minHeight: 24, background: _gmC('#fee2e2'), border: '1px solid ' + (_gmHC ? '#ffff00' : '#fca5a5'), borderRadius: '4px', cursor: 'pointer', color: _gmC('#991b1b'), fontSize: '12px', padding: '2px 4px' }
                         }, '\u2715')
                       )
                     ),
@@ -2223,8 +2224,8 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                       h('input', {
                         type: 'text',
                         value: stepDraftVal,
-                        placeholder: 'Add a step you took toward this goal...',
-                        'aria-label': 'Add growth step',
+                        placeholder: __alloT('sel.growthmindset.a11y_add_a_step_you_took_toward_this_goal', "Add a step you took toward this goal..."),
+                        'aria-label': __alloT('sel.growthmindset.a11y_add_growth_step', "Add growth step"),
                         onBlur: function(ev) { _gmCheckSafety(ev.target.value, 'sel_gm_step'); },
                         onChange: function(ev) { var nd = _gmSafeAssign(stepDrafts); nd[goal.id] = ev.target.value; upd('stepDrafts', nd); },
                         onKeyDown: function(ev) {
@@ -2239,7 +2240,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                         type: 'button',
                         onClick: function() { addGrowthStep(goal.id, stepDraftVal); },
                         disabled: !stepDraftVal.trim(),
-                        'aria-label': 'Add step to goal',
+                        'aria-label': __alloT('sel.growthmindset.a11y_add_step_to_goal', "Add step to goal"),
                         style: { padding: '6px 12px', borderRadius: '8px', border: _gmHC ? '2px solid #ffff00' : 'none', background: stepDraftVal.trim() ? EMERALD_FILL : GM_DISABLED_BG, color: stepDraftVal.trim() ? EMERALD_FILL_INK : GM_DISABLED_FG, fontWeight: 700, fontSize: '12px', cursor: stepDraftVal.trim() ? 'pointer' : 'not-allowed' }
                       }, '+ Add')
                     )
@@ -2423,7 +2424,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                     id: 'gm-b2-coach', type: 'text', value: b2.coachDraft,
                     onBlur: function(ev) { _gmCheckSafety(ev.target.value, 'sel_gm_offline_map_coach'); },
                     onChange: function(ev) { var v = ev.target.value; setB2(function(prev) { return _gmSafeAssign(prev, { coachDraft: v }); }); },
-                    placeholder: 'e.g. afraid of mistakes, missing basics, exhausted...',
+                    placeholder: __alloT('sel.growthmindset.a11y_e_g_afraid_of_mistakes_missing_basics_exhausted', "e.g. afraid of mistakes, missing basics, exhausted..."),
                     style: { flex: 1, minWidth: '180px', minHeight: '44px', padding: '10px 12px', borderRadius: '8px', border: '1px solid ' + _gmC('#cbd5e1'), background: _gmC('#fff'), color: _gmC('#1f2937'), fontSize: '13px', boxSizing: 'border-box' }
                   }),
                   h('button', {
@@ -2560,7 +2561,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           // Surface 988 / Crisis Text Line block when last turn was tier-3 (avoid duplicate when active safety banner is shown).
           (!(crisisState && crisisState.active && crisisState.profileId === profileId) && d._lastTier >= 3 && (!d._lastTierProfileId || d._lastTierProfileId === profileId) && window.SelHub && window.SelHub.renderCrisisResources) && window.SelHub.renderCrisisResources(h, band),
           // Chat history
-          coachHistory.length > 0 && h('div', { role: 'log', 'aria-label': 'Conversation with Growth Coach', 'aria-live': 'polite', 'aria-busy': coachLoading ? 'true' : 'false', style: { maxHeight: '300px', overflowY: 'auto', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '8px' } },
+          coachHistory.length > 0 && h('div', { role: 'log', 'aria-label': __alloT('sel.growthmindset.a11y_conversation_with_growth_coach', "Conversation with Growth Coach"), 'aria-live': 'polite', 'aria-busy': coachLoading ? 'true' : 'false', style: { maxHeight: '300px', overflowY: 'auto', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '8px' } },
             coachHistory.map(function(msg, i) {
               var isUser = msg.role === 'user';
               return h('div', { key: i, style: { display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start' } },
@@ -2579,7 +2580,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           // Input
           h('div', { style: { display: 'flex', gap: '8px' } },
             h('input', {
-              'aria-label': 'Message the growth coach',
+              'aria-label': __alloT('sel.growthmindset.a11y_message_the_growth_coach', "Message the growth coach"),
               type: 'text', value: coachInput,
               onBlur: function(ev) { _gmCheckSafety(ev.target.value, 'sel_gm_coach'); },
               onChange: function(ev) { upd('coachInput', ev.target.value); },
@@ -2644,7 +2645,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             h('div', { style: { fontSize: '12px', color: _gmC('#92400e'), fontWeight: 600, marginBottom: '4px' } }, dateStr),
             h('div', { style: { fontSize: '13px', color: _gmC('#92400e'), fontStyle: 'italic', marginBottom: '12px' } }, 'Dear Future Me,'),
             h('textarea', {
-              'aria-label': 'Write a letter to your future self',
+              'aria-label': __alloT('sel.growthmindset.a11y_write_a_letter_to_your_future_self', "Write a letter to your future self"),
               value: letterDraft,
               onBlur: function(ev) { _gmCheckSafety(ev.target.value, 'sel_gm_letter'); },
               onChange: function(ev) { upd('letterDraft', ev.target.value); },
@@ -2695,7 +2696,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
                     h('button', {
                       type: 'button',
                       onClick: function() { upd('savedLetters', savedLetters.filter(function(l) { return l.id !== letter.id; })); },
-                      'aria-label': 'Delete this letter',
+                      'aria-label': __alloT('sel.growthmindset.a11y_delete_this_letter', "Delete this letter"),
                       style: { minWidth: 24, minHeight: 24, background: _gmC('#fee2e2'), border: '1px solid ' + (_gmHC ? '#ffff00' : '#fca5a5'), borderRadius: '4px', cursor: 'pointer', color: _gmC('#991b1b'), fontSize: '12px', padding: '2px 6px' }
                     }, '\u2715')
                   ),

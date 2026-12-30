@@ -106,11 +106,16 @@ const library = {
 
 if (chapters.length !== 12 || library.summary.sections !== 48 || library.summary.knowledgeChecks !== 60 || flashcards.length !== 75 || memoryAids.length !== 20 || constructedResponseWorkshops.length !== 8) throw new Error('The 5622 learning-library release counts must be 12 chapters, 48 sections, 60 checks, 75 flashcards, 20 memory aids, and 8 constructed-response workshops.');
 const output = JSON.stringify(library, null, 2) + '\n';
-for (const target of [
-  path.join(root, 'test_prep', 'plt_k6_5622_learning_library.json'),
-  path.join(root, 'desktop/web-app', 'public', 'test_prep', 'plt_k6_5622_learning_library.json'),
-]) {
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, output, 'utf8');
+// 2026-12-15: build_plt_grade_band_learning_library.cjs takes this fresh seed in memory; the
+// shipped 5622 file also carries the later check-remediation, polish and patch passes.
+module.exports = { buildSeedLibrary: () => JSON.parse(output) };
+if (require.main === module) {
+  for (const target of [
+    path.join(root, 'test_prep', 'plt_k6_5622_learning_library.json'),
+    path.join(root, 'desktop/web-app', 'public', 'test_prep', 'plt_k6_5622_learning_library.json'),
+  ]) {
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, output, 'utf8');
+  }
+  console.log('Built Praxis PLT K–6 5622 learning library: 12 chapters, 48 sections, 60 checks, 75 flashcards, 20 memory aids, and 8 case-analysis workshops.');
 }
-console.log('Built Praxis PLT K–6 5622 learning library: 12 chapters, 48 sections, 60 checks, 75 flashcards, 20 memory aids, and 8 case-analysis workshops.');

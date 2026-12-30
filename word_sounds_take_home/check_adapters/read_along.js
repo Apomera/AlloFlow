@@ -32,6 +32,20 @@ module.exports = {
     read_along_evidence_jump: 'Hear the evidence sentence again',
     read_along_slower: 'Slower',
     read_along_syllables: 'Syllables',
+    read_along_phrase_cues: 'Phrase scoops (/)',
+    read_along_cold_warm_title: 'Cold to Warm Reading Tracker',
+    read_along_cold_btn: 'Start Cold Read (Read 1)',
+    read_along_cold_stop: 'Finish Cold Read',
+    read_along_warm_btn: 'Start Warm Read (Read 3)',
+    read_along_warm_stop: 'Finish Warm Read',
+    read_along_prosody_title: '4-Point Prosody Self-Check',
+    read_along_prosody_expr: 'Expression — my voice matched the feeling and punctuation.',
+    read_along_prosody_phrase: 'Phrasing — I grouped words smoothly into meaningful phrases.',
+    read_along_prosody_smooth: 'Smoothness — I kept reading steadily and fixed tricky words.',
+    read_along_prosody_pace: 'Pace — I read at a comfortable, clear speed.',
+    read_along_tricky_title: 'Words I Want to Practice (Optional)',
+    read_along_tricky_placeholder: 'Type a tricky word from this page...',
+    read_along_tricky_add: '+ Save word',
     read_along_bold: 'Bold start',
     read_along_chunk: 'One sentence',
     read_along_rsvp: 'Focus mode',
@@ -138,6 +152,8 @@ module.exports = {
       var out = { text: line(row && row.text, 600), audio: clip(row && row.audio) }, syl = line(row && row.syl, 900);
       // Kept only when it is the text itself with dots added: the words a student reads are never changed.
       if (syl && syl !== out.text && syl.split(DOT).join('') === out.text) out.syl = syl;
+      var cues = line(row && row.cues, 950);
+      if (cues && cues !== out.text && cues.replace(/ \/\/$/, '').split(' / ').join(' ') === out.text) out.cues = cues;
       var pos = typeof (row && row.pos) === 'string' && row.pos.length <= 400 && /^(?:\d{1,3}:[nvjaprc](?:,\d{1,3}:[nvjaprc])*)$/.test(row.pos) ? row.pos : '';
       if (pos) out.pos = pos;
       if (row && Array.isArray(row.timings) && row.timings.length && row.timings.length <= 120) {
@@ -298,6 +314,7 @@ module.exports = {
     };
     var hasAudio = item.lines.some(function (row) { return !!row.audio; });
     var hasSyl = item.lines.some(function (row) { return !!row.syl; }), showSyl = hasSyl && readPref('syllables', 'syl', false);
+    var hasCues = item.lines.some(function (row) { return !!row.cues; }), showCues = hasCues && readPref('phraseCues', 'cues', false);
     var hasPos = item.lines.some(function (row) { return !!row.pos; }), showPos = hasPos && readPref('pos', 'pos', false);
     var gloss = item.glossary && typeof item.glossary === 'object' ? item.glossary : null;
     var glossKeys = gloss ? Object.keys(gloss) : [];
@@ -521,14 +538,29 @@ module.exports = {
       var n = nodes[i], row = item.lines[i];
       if (!n || !row) return;
       var shown = (showSyl && row.syl) ? row.syl : row.text;
-      if (showSyl && row.syl) n.setAttribute('aria-label', row.text);
+      var cueActive = !!(showCues && row.cues);
+      if ((showSyl && row.syl) || cueActive) n.setAttribute('aria-label', row.text);
       else n.removeAttribute('aria-label');
       var isKaraoke = activeLine === i && activeWord >= 0;
       var posMap = (showPos && row.pos) ? parsePos(row.pos) : null;
       var wordTapActive = showDef || tapMode === 'speak' || tapMode === 'sounds';
-      if (!posMap && !showBold && !isKaraoke && !wordTapActive) {
+      if (!posMap && !showBold && !isKaraoke && !wordTapActive && !cueActive) {
         n.textContent = shown;
         return;
+      }
+      var cueBreakAfter = null, cueHasEnd = false;
+      if (cueActive) {
+        cueBreakAfter = {};
+        var cueBase = row.cues.replace(/ \/\/$/, '');
+        cueHasEnd = / \/\/$/.test(row.cues);
+        var cueParts = cueBase.split(' / ');
+        var cueAcc = 0;
+        for (var cpi = 0; cpi < cueParts.length - 1; cpi++) {
+          var cre = makeWordRe(), cCnt = 0;
+          while (cre.exec(cueParts[cpi])) cCnt++;
+          cueAcc += cCnt;
+          if (cueAcc > 0) cueBreakAfter[cueAcc - 1] = true;
+        }
       }
       var sylTokens = null;
       if (tapMode === 'sounds' && row.syl) {
@@ -557,6 +589,10 @@ module.exports = {
       }
       while ((m = re.exec(shown))) {
         if (m.index > last) n.appendChild(doc.createTextNode(shown.slice(last, m.index)));
+        if (cueBreakAfter && wi > 0 && cueBreakAfter[wi - 1]) {
+          n.appendChild(ctx.el('span', { class: 'ra-phrase-cue', 'data-phrase-cue': '/', 'aria-hidden': 'true', style: 'color:var(--accent);font-weight:800;margin:0 4px' , text: '/' }));
+          n.appendChild(doc.createTextNode(' '));
+        }
         var tag = posMap ? posMap[String(wi)] : '';
         if (tag && !posOn[tag]) tag = '';
         var plainWord = m[0].replace(/\u00b7/g, '');
@@ -589,6 +625,10 @@ module.exports = {
         wi++;
       }
       if (last < shown.length) n.appendChild(doc.createTextNode(shown.slice(last)));
+      if (cueHasEnd) {
+        n.appendChild(doc.createTextNode(' '));
+        n.appendChild(ctx.el('span', { class: 'ra-phrase-cue', 'data-phrase-cue': '//', 'aria-hidden': 'true', style: 'color:var(--accent);font-weight:800;margin-left:3px', text: '//' }));
+      }
     };
     var defBox = null, defCard = null, defPickBtns = {}, soundsCard = null, tapBtns = {};
     var showSounds = function (plainWord, sylWord) {
@@ -820,6 +860,7 @@ module.exports = {
       style: 'margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid var(--accent);background:var(--soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px',
     }) : null;
     var sylButton = hasSyl ? B({ 'data-read-along-syllables': '', text: L.read_along_syllables }) : null;
+    var cuesButton = hasCues ? B({ 'data-read-along-phrase-cues': '', text: L.read_along_phrase_cues || 'Phrase scoops (/)' }) : null;
     var posButton = hasPos ? B({ 'data-read-along-pos': '', text: L.read_along_pos || 'Parts of speech' }) : null;
     var defButton = hasDef ? B({ 'data-read-along-define': '', text: L.read_along_define || 'Word meanings' }) : null;
     var withSupButton = (hasSupports && (hasSupportAudio || hasDevVoice)) ? B({ 'data-read-along-with-supports': '', text: L.read_along_with_supports || 'Read with supports' }) : null;
@@ -830,6 +871,7 @@ module.exports = {
     if (autoButton) press(autoButton, autoAdv);
     if (echoButton) press(echoButton, echoMode);
     if (sylButton) press(sylButton, showSyl);
+    if (cuesButton) press(cuesButton, showCues);
     if (posButton) press(posButton, showPos);
     if (defButton) press(defButton, showDef);
     if (withSupButton) press(withSupButton, readWithSupports);
@@ -1152,6 +1194,7 @@ module.exports = {
       else if (echoCueBar) { echoCueBar.hidden = true; echoPending = null; }
     });
     if (sylButton) sylButton.addEventListener('click', function () { showSyl = !showSyl; remember('syllables', 'syl', showSyl); press(sylButton, showSyl); if (showSyl) use('syllables'); paint(); });
+    if (cuesButton) cuesButton.addEventListener('click', function () { showCues = !showCues; remember('phraseCues', 'cues', showCues); press(cuesButton, showCues); if (showCues) use('phraseCues'); paint(); });
     if (posButton) posButton.addEventListener('click', function () { showPos = !showPos; remember('pos', 'pos', showPos); press(posButton, showPos); if (showPos) use('partsOfSpeech'); paint(); });
     if (defButton) defButton.addEventListener('click', function () {
       showDef = !showDef;
@@ -1205,6 +1248,7 @@ module.exports = {
     }
     var coreStudy = [], extraStudy = [];
     if (sylButton) coreStudy.push(sylButton);
+    if (cuesButton) coreStudy.push(cuesButton);
     if (posButton) coreStudy.push(posButton);
     if (defButton) coreStudy.push(defButton);
     if (withSupButton) coreStudy.push(withSupButton);
@@ -1925,9 +1969,152 @@ module.exports = {
           ctx.el('span', { text: st.text }),
         ]);
       });
+      var cwSaved = (flNote && ctx.checkNote('fluency_reads')) || {};
+      var cwState = { coldSec: Number(cwSaved.coldSec) || 0, warmSec: Number(cwSaved.warmSec) || 0 };
+      var coldStart = 0, warmStart = 0;
+      var cwStatus = ctx.el('p', { class: 'muted', role: 'status', 'aria-live': 'polite', 'data-ra-fluency-summary': '1', style: 'margin:6px 0 0;font-size:.88rem' });
+      var renderCwStatus = function () {
+        var parts = [];
+        if (cwState.coldSec > 0) parts.push('Cold Read (Read 1): ' + cwState.coldSec + 's');
+        if (cwState.warmSec > 0) parts.push('Warm Read (Read 3): ' + cwState.warmSec + 's');
+        if (!parts.length) { cwStatus.textContent = 'Optional: time Read 1 and Read 3 to notice how practice makes reading smoother.'; return; }
+        var msg = parts.join(' \u00b7 ');
+        if (cwState.coldSec > 0 && cwState.warmSec > 0) {
+          msg += cwState.warmSec <= cwState.coldSec
+            ? ' \u2014 Nice practice! Reading a passage more than once builds smooth, confident phrasing.'
+            : ' \u2014 Great effort! Reading carefully for expression and accuracy helps every word make sense.';
+        }
+        cwStatus.textContent = msg;
+      };
+      renderCwStatus();
+      var coldBtn = ctx.el('button', { type: 'button', class: 'btn', 'data-ra-cold-btn': '1', text: L.read_along_cold_btn || 'Start Cold Read (Read 1)' });
+      var warmBtn = ctx.el('button', { type: 'button', class: 'btn', 'data-ra-warm-btn': '1', text: L.read_along_warm_btn || 'Start Warm Read (Read 3)' });
+      coldBtn.addEventListener('click', function () {
+        if (!coldStart) {
+          coldStart = Date.now();
+          coldBtn.textContent = L.read_along_cold_stop || 'Finish Cold Read';
+          cwStatus.textContent = 'Cold Read running... press Finish Cold Read when done.';
+        } else {
+          cwState.coldSec = Math.max(1, Math.round((Date.now() - coldStart) / 1000));
+          coldStart = 0;
+          coldBtn.textContent = L.read_along_cold_btn || 'Start Cold Read (Read 1)';
+          if (flNote) ctx.checkNote('fluency_reads', Object.assign({}, cwState));
+          use('fluencyTracker');
+          renderCwStatus();
+        }
+      });
+      warmBtn.addEventListener('click', function () {
+        if (!warmStart) {
+          warmStart = Date.now();
+          warmBtn.textContent = L.read_along_warm_stop || 'Finish Warm Read';
+          cwStatus.textContent = 'Warm Read running... press Finish Warm Read when done.';
+        } else {
+          cwState.warmSec = Math.max(1, Math.round((Date.now() - warmStart) / 1000));
+          warmStart = 0;
+          warmBtn.textContent = L.read_along_warm_btn || 'Start Warm Read (Read 3)';
+          if (flNote) ctx.checkNote('fluency_reads', Object.assign({}, cwState));
+          use('fluencyTracker');
+          renderCwStatus();
+        }
+      });
+      var prosSaved = (flNote && ctx.checkNote('prosody_check')) || {};
+      var prosState = { expr: !!prosSaved.expr, phrase: !!prosSaved.phrase, smooth: !!prosSaved.smooth, pace: !!prosSaved.pace };
+      var prosItems = [
+        { k: 'expr', text: L.read_along_prosody_expr || 'Expression \u2014 my voice matched the feeling and punctuation.' },
+        { k: 'phrase', text: L.read_along_prosody_phrase || 'Phrasing \u2014 I grouped words smoothly into meaningful phrases.' },
+        { k: 'smooth', text: L.read_along_prosody_smooth || 'Smoothness \u2014 I kept reading steadily and fixed tricky words.' },
+        { k: 'pace', text: L.read_along_prosody_pace || 'Pace \u2014 I read at a comfortable, clear speed.' },
+      ].map(function (pr) {
+        var cb = ctx.el('input', { type: 'checkbox', 'data-prosody-check': pr.k });
+        cb.checked = prosState[pr.k];
+        cb.addEventListener('change', function () {
+          prosState[pr.k] = cb.checked;
+          if (flNote) ctx.checkNote('prosody_check', Object.assign({}, prosState));
+          use('prosodyCheck');
+        });
+        return ctx.el('label', { style: 'display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:.9rem' }, [cb, ctx.el('span', { text: pr.text })]);
+      });
       ctx.root.appendChild(ctx.el('section', { class: 'ra-checks ra-fluency-path', 'aria-label': L.read_along_fluency_heading || '3-step fluency routine', 'data-read-along-fluency': '1', style: 'border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0' }, [
         ctx.el('h3', { style: 'margin:0 0 6px', text: L.read_along_fluency_heading || '3-step fluency routine' }),
       ].concat(flSteps).concat([
+        ctx.el('div', { style: 'margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)', 'data-ra-cold-warm': '1' }, [
+          ctx.el('p', { style: 'margin:0 0 6px;font-weight:700;font-size:.92rem', text: L.read_along_cold_warm_title || 'Cold to Warm Reading Tracker' }),
+          ctx.el('div', { class: 'row', style: 'display:flex;flex-wrap:wrap;gap:8px' }, [coldBtn, warmBtn]),
+          cwStatus,
+        ]),
+        ctx.el('div', { style: 'margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)', 'data-ra-prosody': '1' }, [
+          ctx.el('p', { style: 'margin:0 0 6px;font-weight:700;font-size:.92rem', text: L.read_along_prosody_title || '4-Point Prosody Self-Check' }),
+        ].concat(prosItems)),
+        (function () {
+          var savedTwRaw = flNote && ctx.checkNote('tricky_words');
+          var trickyList = typeof savedTwRaw === 'string'
+            ? savedTwRaw.split(/[,;\s]+/).map(function (w) { return w.replace(/[^A-Za-z'-]/g, '').toLowerCase(); }).filter(Boolean).slice(0, 8)
+            : [];
+          var chipsEl = ctx.el('div', { class: 'row', 'data-ra-tricky-list': '1', style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:6px' });
+          var twInput = ctx.el('input', {
+            type: 'text',
+            maxlength: '32',
+            autocomplete: 'off',
+            autocapitalize: 'none',
+            spellcheck: 'false',
+            'data-ra-tricky-input': '1',
+            'aria-label': 'Add a tricky word to practice',
+            placeholder: L.read_along_tricky_placeholder || 'Type a tricky word from this page...',
+            style: 'min-height:40px;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:.92rem;flex:1 1 170px',
+          });
+          var syncTricky = function () {
+            if (flNote) ctx.checkNote('tricky_words', trickyList.join(', '));
+            chipsEl.textContent = '';
+            trickyList.forEach(function (w, wi) {
+              var chip = ctx.el('span', {
+                'data-ra-tricky-chip': w,
+                style: 'display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;border:1.5px solid var(--accent);background:var(--soft);font-size:.86rem;font-weight:700',
+              }, [
+                ctx.el('span', { text: w }),
+                hasDevVoice ? B({
+                  'aria-label': 'Hear ' + w,
+                  style: 'min-height:28px;padding:2px 6px;font-size:.78rem',
+                  text: '\u25B6',
+                  on: { click: function () { if (devVoice && typeof devVoice.speak === 'function') devVoice.speak(w); } },
+                }) : null,
+                B({
+                  'aria-label': 'Remove ' + w,
+                  style: 'min-height:28px;padding:2px 6px;font-size:.78rem',
+                  text: '\u00d7',
+                  on: {
+                    click: function () {
+                      trickyList.splice(wi, 1);
+                      syncTricky();
+                    },
+                  },
+                }),
+              ]);
+              chipsEl.appendChild(chip);
+            });
+          };
+          var addTricky = function () {
+            var clean = String(twInput.value || '').trim().replace(/[^A-Za-z'-]/g, '').toLowerCase().slice(0, 28);
+            if (!clean) return;
+            if (trickyList.indexOf(clean) < 0 && trickyList.length < 8) {
+              trickyList.push(clean);
+              use('trickyWords');
+            }
+            twInput.value = '';
+            syncTricky();
+            twInput.focus();
+          };
+          twInput.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') { ev.preventDefault(); addTricky(); }
+          });
+          var addBtn = B({ 'data-ra-tricky-add': '1', text: L.read_along_tricky_add || '+ Save word' });
+          addBtn.addEventListener('click', addTricky);
+          syncTricky();
+          return ctx.el('div', { style: 'margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)', 'data-ra-tricky-box': '1' }, [
+            ctx.el('p', { style: 'margin:0 0 6px;font-weight:700;font-size:.92rem', text: L.read_along_tricky_title || 'Words I Want to Practice (Optional)' }),
+            ctx.el('div', { class: 'row', style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center' }, [twInput, addBtn]),
+            chipsEl,
+          ]);
+        })(),
         ctx.el('p', { class: 'muted', style: 'margin:6px 0 0;font-size:.86rem', text: L.read_along_fluency_note || 'No microphone score. Ask a partner or teacher to listen to Step 3.' }),
       ])));
     }

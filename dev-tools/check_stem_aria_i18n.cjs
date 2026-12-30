@@ -105,7 +105,7 @@ function scan(src) {
         call = fn.body; // concise arrow body
       }
       return !!(call && call.type === 'CallExpression' && call.callee
-        && call.callee.type === 'Identifier' && T_FNS.has(call.callee.name));
+        && call.callee.type === 'Identifier' && (T_FNS.has(call.callee.name) || localT.has(call.callee.name)));
     };
     // A second, equally common shape guards the result instead of returning it
     // directly (Access Lens):

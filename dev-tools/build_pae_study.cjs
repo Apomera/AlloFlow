@@ -1,0 +1,705 @@
+#!/usr/bin/env node
+'use strict';
+
+// Build a single file for learners who may not have a connection at home.
+// Practice questions are drawn from the same versioned packs as Test Prep Hub.
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { writeGeneratedFile } = require('./write_generated_file.cjs');
+
+const root = path.resolve(__dirname, '..');
+const page = path.join(root, 'pae-study.html');
+const source = name => fs.readFileSync(path.join(__dirname, 'pae-study', name), 'utf8').replace(/\r\n/g, '\n');
+const digest = (data, encoding = 'hex') => createHash('sha256').update(data).digest(encoding);
+
+// Core 3 PAE tracks (order and titles preserved for TestPrepHub & scorecard parity)
+const tracks = [
+  ['hiset-complete-foundation-pilot', 'HiSET', 'High school equivalency', 'hiset'],
+  ['casas-nrs-efl-foundation-pilot', 'CASAS', 'Everyday English and math · EFL 1–6', 'casas'],
+  ['uscis-citizenship-foundation-pilot', 'USCIS', 'Civics and interview English', 'uscis'],
+];
+
+// Additional 3 PAE Career & College credential packs
+const credentialTracks = [
+  ['maine-cna-medical-foundation-pilot', 'Maine CNA', 'CNA registry & medical terminology', 'cna'],
+  ['maine-driver-cdl-b-foundation-pilot', 'Driver & CDL-B', 'Maine BMV rules, Class B & air brakes', 'cdl'],
+  ['accuplacer-college-transitions-foundation-pilot', 'ACCUPLACER', 'College Reading, Writing & Math', 'acc'],
+];
+
+function loadVerifiedPacks(manifest, list) {
+  return list.map(([id, title, goal, prefix]) => {
+    const entry = manifest.entries.find(e => e.id === id);
+    if (!entry || entry.loadMode !== 'lazy' || entry.visibility !== 'public' ||
+        !/^\.\/test_prep\/[a-z0-9_]+\.json$/.test(entry.packUrl)) throw Error('Missing public pack ' + id);
+    const bytes = fs.readFileSync(path.join(root, entry.packUrl));
+    const pack = JSON.parse(bytes);
+    if (entry.sha256 !== digest(bytes) || pack.id !== id || pack.version !== entry.version ||
+        pack.items.length !== entry.itemCount || pack.items.length !== 100 || pack.domains.length !== 5) {
+      throw Error('Stale PAE pack or manifest for ' + id);
+    }
+    const domains = pack.domains.map(({ id: domId, label, itemCount }) => ({
+      id: domId, label: label.replace(/^(?:Domain|Subtest) \d+: /, ''), itemCount,
+    }));
+    const keys = new Set();
+    const idRe = new RegExp('^' + prefix + '-(00[1-9]|0[1-9]\\d|100)$');
+    const items = pack.items.map(({ id: itemId, domainId, learningSectionLabel, prompt, choices, answerIndex, rationale }) => {
+      if (keys.has(itemId) || !idRe.test(itemId) ||
+          !domains.some(d => d.id === domainId) || !learningSectionLabel || !prompt || !rationale ||
+          !Array.isArray(choices) || choices.length !== 4 || new Set(choices).size !== 4 ||
+          !Number.isInteger(answerIndex) || !choices[answerIndex]) throw Error('Invalid PAE item ' + itemId);
+      keys.add(itemId);
+      return { id: itemId, domainId, topic: learningSectionLabel, prompt, choices, answerIndex, rationale };
+    });
+    domains.forEach(domain => {
+      if (items.filter(it => it.domainId === domain.id).length !== domain.itemCount) throw Error('Invalid PAE domain ' + domain.id);
+    });
+    return { id, title, goal, version: pack.version, sha256: entry.sha256, domains, items };
+  });
+}
+
+function validateCivics(civics) {
+  if (!Array.isArray(civics) || civics.length !== 100) {
+    throw Error('Expected 100 spoken civics prompts.');
+  }
+  const ids = new Set();
+  const questions = new Set();
+  let core6520 = 0;
+  for (const row of civics) {
+    if (!row || typeof row !== 'object' ||
+        !Number.isInteger(row.id) || row.id < 1 || row.id > 128 ||
+        ids.has(row.id) || !row.q || questions.has(row.q) || !row.a || !row.topic ||
+        typeof row.is6520 !== 'boolean') {
+      throw Error('Invalid civics prompt entry ' + JSON.stringify(row && row.id));
+    }
+    ids.add(row.id);
+    questions.add(row.q);
+    if (row.is6520) core6520 += 1;
+  }
+  if (core6520 !== 20) {
+    throw Error('Expected exactly 20 65/20 core civics prompts, got ' + core6520);
+  }
+  return civics;
+}
+
+function validateI18n(i18n) {
+  if (!i18n || i18n.defaultLang !== 'en' || !Array.isArray(i18n.order) || i18n.order.length !== 12 || !i18n.languages) {
+    throw Error('Expected 12 PPS languages in ui_i18n.json.');
+  }
+  const enKeys = Object.keys(i18n.languages.en?.strings || {});
+  if (enKeys.length < 122) throw Error('Expected >=122 i18n keys in English (including v3 + Wave B + Wave D + Wave G keys).');
+  const requiredV3Keys = [
+    'tabDashboard', 'tabEsol', 'tabHiset', 'tabCasas', 'tabUscis', 'tabDiglit', 'tabCareer', 'tabHours',
+    'hisetExamTitle', 'startSimulatedExam', 'flagForReview', 'mathRefSheet',
+    'roleplayTitle', 'recordCompareBtn', 'stopRecordingBtn', 'sandboxesTitle',
+    'phrasebookTitle', 'printPocketCard', 'coachRollupTitle', 'dropCsvPrompt',
+    'prelitTitle', 'prelitListenBtn', 'northstarCertBtn', 'diagnosticTitle',
+    'diagStartPre', 'diagStartPost', 'diagPrintGrowth', 'tvmTitle',
+    'tvmPrintSheet', 'tvmExportCsv', 'playlistTitle', 'playlistPrintSlip',
+    'viewModeGroupLabel', 'viewModeLearner', 'viewModeCoach',
+    'coachBannerTitle', 'coachBannerDesc',
+    'welcomeLearnEnglish', 'welcomeHiset', 'welcomeCitizenship', 'welcomeJobComputer',
+    'welcomeDiagnosticLink', 'moreToolsGeneric', 'prelitAudioFirstBtn',
+    'nextStudentBtn', 'nextStudentCleared',
+    'offlineHomeTitle', 'offlineHomeSaveBtn', 'offlineHomeClearBtn',
+    'offlineHomeHint', 'offlineHomeDownloading', 'offlineHomeReady',
+    'offlineHomeCleared', 'offlineHomeUnsupported', 'offlineHomeError',
+  ];
+  for (const key of requiredV3Keys) {
+    if (!enKeys.includes(key)) throw Error('Missing required v3 i18n key: ' + key);
+  }
+  if (i18n.languages.ar?.dir !== 'rtl') throw Error('Expected Arabic UI language to set dir: "rtl".');
+  for (const code of i18n.order) {
+    const lang = i18n.languages[code];
+    if (!lang || !lang.label || !lang.nativeName || !['ltr', 'rtl'].includes(lang.dir) || !lang.strings) {
+      throw Error('Invalid language definition for ' + code);
+    }
+    for (const key of enKeys) {
+      if (typeof lang.strings[key] !== 'string' || !lang.strings[key].trim()) {
+        throw Error('Missing i18n key ' + key + ' for language ' + code);
+      }
+    }
+  }
+  return i18n;
+}
+
+function validateCasasDocs(casasDocs) {
+  if (!casasDocs || !Array.isArray(casasDocs.documents) || casasDocs.documents.length !== 12) {
+    throw Error('Expected 12 authentic CASAS documents.');
+  }
+  const docIds = new Set();
+  const qIds = new Set();
+  let totalQ = 0;
+  for (const doc of casasDocs.documents) {
+    if (!doc.id || docIds.has(doc.id) || !doc.title || !doc.efl || !doc.docType ||
+        !doc.header?.org || !Array.isArray(doc.fields) || !doc.audioScript ||
+        !Array.isArray(doc.questions) || doc.questions.length !== 3) {
+      throw Error('Invalid CASAS authentic document ' + String(doc.id));
+    }
+    docIds.add(doc.id);
+    for (const q of doc.questions) {
+      if (!q.id || qIds.has(q.id) || !['Reading', 'Listening'].includes(q.skill) ||
+          !q.prompt || !Array.isArray(q.choices) || q.choices.length !== 4 ||
+          !Number.isInteger(q.answer) || !q.choices[q.answer] || !q.explanation) {
+        throw Error('Invalid CASAS document question ' + String(q.id));
+      }
+      qIds.add(q.id);
+      totalQ += 1;
+    }
+  }
+  if (totalQ !== 36) throw Error('Expected 36 CASAS authentic document questions.');
+  return casasDocs;
+}
+
+function validateUscisPrep(uscisPrep) {
+  if (!uscisPrep || !Array.isArray(uscisPrep.readingSentences) || uscisPrep.readingSentences.length !== 24 ||
+      !Array.isArray(uscisPrep.writingSentences) || uscisPrep.writingSentences.length !== 24 ||
+      !Array.isArray(uscisPrep.n400Practice) || uscisPrep.n400Practice.length !== 18) {
+    throw Error('Expected 24 reading, 24 writing, and 18 N-400 prompts in uscis_english_n400.json.');
+  }
+  const ids = new Set();
+  for (const r of uscisPrep.readingSentences) {
+    if (!r.id || ids.has(r.id) || !r.sentence || !Array.isArray(r.focusWords) || !r.tip) {
+      throw Error('Invalid USCIS reading sentence ' + String(r.id));
+    }
+    ids.add(r.id);
+  }
+  for (const w of uscisPrep.writingSentences) {
+    if (!w.id || ids.has(w.id) || !w.sentence || !Array.isArray(w.focusWords) || !w.spellingTip) {
+      throw Error('Invalid USCIS writing sentence ' + String(w.id));
+    }
+    ids.add(w.id);
+  }
+  for (const n of uscisPrep.n400Practice) {
+    if (!n.id || ids.has(n.id) || !n.section || !n.officerPrompt || !n.plainMeaning || !n.sampleSafeResponse || !n.keyTerm) {
+      throw Error('Invalid USCIS N-400 item ' + String(n.id));
+    }
+    ids.add(n.id);
+  }
+  return uscisPrep;
+}
+
+function validateNmrc(nmrc) {
+  if (!nmrc || !Array.isArray(nmrc.sectors) || nmrc.sectors.length !== 4 ||
+      !Array.isArray(nmrc.questions) || nmrc.questions.length !== 24) {
+    throw Error('Expected 4 Maine hiring sectors and 24 NMRC interview questions.');
+  }
+  const ids = new Set();
+  for (const q of nmrc.questions) {
+    if (!q.id || ids.has(q.id) || !nmrc.sectors.includes(q.sector) || !q.question || !q.whyEmployersAsk ||
+        !q.starGuide?.situation || !q.starGuide?.task || !q.starGuide?.action || !q.starGuide?.result ||
+        !q.sampleAnswer || !Array.isArray(q.keyVocab) || q.keyVocab.length !== 3 || !q.maineContextTip) {
+      throw Error('Invalid NMRC interview question ' + String(q.id));
+    }
+    ids.add(q.id);
+  }
+  return nmrc;
+}
+
+function validateHisetWriting(hw) {
+  if (!hw || !Array.isArray(hw.rubricCriteria) || hw.rubricCriteria.length !== 6 ||
+      !hw.transitionBank || Object.values(hw.transitionBank).flat().length !== 35 ||
+      !Array.isArray(hw.prompts) || hw.prompts.length !== 6 ||
+      !Array.isArray(hw.tutorQuickLaunches) || hw.tutorQuickLaunches.length !== 6) {
+    throw Error('Expected 6 rubric criteria, 35 transitions, 6 prompts, and 6 tutor guides in hiset_writing.json.');
+  }
+  const ids = new Set();
+  for (const p of hw.prompts) {
+    if (!p.id || ids.has(p.id) || !p.title || !p.promptQuestion ||
+        !Array.isArray(p.passageA?.paragraphs) || !Array.isArray(p.passageB?.paragraphs) ||
+        !p.outlineStems?.claim || !p.outlineStems?.conclusion || !p.modelSnippet) {
+      throw Error('Invalid HiSET writing prompt ' + String(p.id));
+    }
+    ids.add(p.id);
+  }
+  for (const g of hw.tutorQuickLaunches) {
+    if (!g.id || !g.title || !g.targetSection || !Array.isArray(g.steps) || g.steps.length < 3 || !g.encouragementTip) {
+      throw Error('Invalid volunteer tutor quick-launch guide ' + String(g.id));
+    }
+  }
+  return hw;
+}
+
+function validateEsol(esol) {
+  if (!esol || !Array.isArray(esol.placementFinder) || esol.placementFinder.length !== 5 ||
+      !Array.isArray(esol.waitlistChecklist) || esol.waitlistChecklist.length < 4 ||
+      !Array.isArray(esol.modules) || esol.modules.length !== 25) {
+    throw Error('Expected 25 ESOL/Workforce modules, 5 placement checks, and waitlist checklist.');
+  }
+  const ids = new Set();
+  const levels = new Set();
+  const wfTracks = new Set();
+  for (const mod of esol.modules) {
+    if (!mod.id || ids.has(mod.id) || !mod.title || !mod.passage ||
+        !Array.isArray(mod.vocab) || mod.vocab.length < 3 ||
+        !Array.isArray(mod.questions) || mod.questions.length < 2 ||
+        !Array.isArray(mod.shadowing) || mod.shadowing.length < 3) {
+      throw Error('Invalid ESOL/Workforce module ' + String(mod.id));
+    }
+    ids.add(mod.id);
+    if (mod.group === 'esol') levels.add(mod.level);
+    if (mod.group === 'workforce') wfTracks.add(mod.trackId);
+    for (const q of mod.questions) {
+      if (!q.prompt || !Array.isArray(q.choices) || q.choices.length < 3 ||
+          !Number.isInteger(q.answerIndex) || !q.choices[q.answerIndex] || !q.explanation) {
+        throw Error('Invalid ESOL question in ' + mod.id);
+      }
+    }
+  }
+  if (levels.size !== 5 || wfTracks.size !== 5) {
+    throw Error('Expected ESOL Levels 1-5 and 5 Workforce English tracks.');
+  }
+  return esol;
+}
+
+function validateDigLit(diglit) {
+  if (!diglit || diglit.typingPracticeLink !== './tool-typing-practice.html' ||
+      !Array.isArray(diglit.modules) || diglit.modules.length !== 14) {
+    throw Error('Expected 14 Northstar Digital Literacy modules and clean Typing Practice link.');
+  }
+  const ids = new Set();
+  for (const mod of diglit.modules) {
+    if (!mod.id || ids.has(mod.id) || !mod.title || !mod.summary ||
+        !mod.northstarStandard || !mod.certificateTitle ||
+        !Number.isFinite(Number(mod.tvmHours)) || Number(mod.tvmHours) <= 0 ||
+        !Array.isArray(mod.checklist) || mod.checklist.length < 4 || mod.checklist.length > 5 ||
+        !Array.isArray(mod.tasks) || mod.tasks.length !== 5) {
+      throw Error('Invalid Digital Literacy module ' + String(mod.id));
+    }
+    ids.add(mod.id);
+    for (const t of mod.tasks) {
+      if (!t.prompt || !Array.isArray(t.choices) || t.choices.length !== 4 ||
+          !Number.isInteger(t.answerIndex) || !t.choices[t.answerIndex] || !t.explanation) {
+        throw Error('Invalid Digital Literacy task in ' + mod.id);
+      }
+    }
+  }
+  return diglit;
+}
+
+function validatePrelitPhonics(pl) {
+  if (!pl || !Array.isArray(pl.alphabet) || pl.alphabet.length !== 26 ||
+      !Array.isArray(pl.sightWords) || pl.sightWords.length !== 30 ||
+      !Array.isArray(pl.survivalSigns) || pl.survivalSigns.length !== 18 ||
+      !Array.isArray(pl.audioMatchDrills) || pl.audioMatchDrills.length !== 12) {
+    throw Error('Expected 26 alphabet, 30 sight words, 18 survival signs, and 12 audio drills in preliterate_phonics.json.');
+  }
+  const requiredLangs = (Array.isArray(pl.translationLanguages) && pl.translationLanguages.length >= 6)
+    ? pl.translationLanguages
+    : ['pt', 'fr', 'es', 'ar', 'so', 'ln'];
+  if (Array.isArray(pl.translationLanguages) && pl.translationLanguages.length < 6) {
+    throw Error('Expected translationLanguages.length >= 6 in preliterate_phonics.json.');
+  }
+  const audioIds = new Set();
+  const svgKinds = new Set();
+  for (const a of pl.alphabet) {
+    if (!a.id || !a.upper || !a.lower || !a.phonemeCue || !a.keyword || !a.spokenScript ||
+        !a.audioId || audioIds.has(a.audioId) || !/^prelit-alpha-[a-z]$/.test(a.audioId)) {
+      throw Error('Invalid pre-literate alphabet card ' + String(a && a.id));
+    }
+    audioIds.add(a.audioId);
+  }
+  for (const w of pl.sightWords) {
+    if (!w.id || !w.word || !w.sentence || !w.spokenScript ||
+        !w.audioId || audioIds.has(w.audioId) || !/^prelit-sight-\d{2}$/.test(w.audioId) || !w.translations) {
+      throw Error('Invalid pre-literate sight word ' + String(w && w.id));
+    }
+    for (const lang of requiredLangs) {
+      if (typeof w.translations[lang] !== 'string' || !w.translations[lang].trim()) {
+        throw Error('Missing translation ' + lang + ' for sight word ' + w.id);
+      }
+    }
+    audioIds.add(w.audioId);
+  }
+  for (const s of pl.survivalSigns) {
+    if (!s.id || !s.label || !s.category || !s.svgKind || svgKinds.has(s.svgKind) ||
+        !s.meaning || !s.portlandTip || !s.spokenScript ||
+        !s.audioId || audioIds.has(s.audioId) || !/^prelit-sign-\d{2}$/.test(s.audioId)) {
+      throw Error('Invalid pre-literate survival sign ' + String(s && s.id));
+    }
+    if (s.translations && typeof s.translations === 'object') {
+      for (const lang of requiredLangs) {
+        if (typeof s.translations[lang] !== 'string' || !s.translations[lang].trim()) {
+          throw Error('Missing translation ' + lang + ' for survival sign ' + s.id);
+        }
+      }
+    }
+    svgKinds.add(s.svgKind);
+    audioIds.add(s.audioId);
+  }
+  for (const d of pl.audioMatchDrills) {
+    if (!d.id || !d.prompt || !d.spokenScript || !d.audioId || audioIds.has(d.audioId) ||
+        !/^prelit-drill-\d{2}$/.test(d.audioId) || !Array.isArray(d.choices) || d.choices.length !== 3 ||
+        !Number.isInteger(d.answerIndex) || !d.choices[d.answerIndex] || !d.feedback) {
+      throw Error('Invalid pre-literate audio drill ' + String(d && d.id));
+    }
+    audioIds.add(d.audioId);
+  }
+  if (audioIds.size !== 86) {
+    throw Error('Expected exactly 86 unique audioIds in preliterate_phonics.json, got ' + audioIds.size);
+  }
+  return pl;
+}
+
+function validateWaitlistWelcome(ww) {
+  if (!ww || ww.defaultLang !== 'en' || !Array.isArray(ww.order) || ww.order.length !== 12 || !ww.languages) {
+    throw Error('Expected 12 PAE languages in waitlist_welcome_12lang.json.');
+  }
+  if (ww.languages.ar?.dir !== 'rtl') {
+    throw Error('Expected Arabic waitlist welcome entry to set dir: "rtl".');
+  }
+  for (const code of ww.order) {
+    const entry = ww.languages[code];
+    if (!entry || entry.code !== code || !entry.label || !entry.nativeName ||
+        !['ltr', 'rtl'].includes(entry.dir) || !entry.title || !entry.subtitle ||
+        !Array.isArray(entry.steps) || entry.steps.length !== 3 ||
+        !entry.trackerTitle || !Array.isArray(entry.weekLabels) || entry.weekLabels.length !== 4 ||
+        !entry.intakeReturnNote || typeof entry.smsShareTemplate !== 'string' ||
+        !entry.smsShareTemplate.includes('{URL}') || !entry.privacyNote) {
+      throw Error('Invalid waitlist_welcome_12lang.json entry for ' + String(code));
+    }
+  }
+  return ww;
+}
+
+function validateCasasPractice(cp) {
+  if (!cp || !cp.title || !cp.disclaimer || !Array.isArray(cp.domains) || cp.domains.length < 3 ||
+      !Array.isArray(cp.eflBands) || cp.eflBands.length !== 6 ||
+      !Array.isArray(cp.forms?.formA?.items) || cp.forms.formA.items.length !== 20 ||
+      !Array.isArray(cp.forms?.formB?.items) || cp.forms.formB.items.length !== 20) {
+    throw Error('Invalid structure in casas_steps_goals_practice.json (expected 6 EFL bands and 2x20 items).');
+  }
+  const domIds = new Set(cp.domains.map(d => d.id));
+  const ids = new Set();
+  for (const fk of ['formA', 'formB']) {
+    const form = cp.forms[fk];
+    if (!form.id || !form.title || !Number.isFinite(Number(form.timeLimitMin)) || Number(form.timeLimitMin) <= 0) {
+      throw Error('Invalid CASAS practice form metadata: ' + fk);
+    }
+    for (const it of form.items) {
+      if (!it.id || ids.has(it.id) || !domIds.has(it.domain) || !it.stimulusTitle ||
+          !Array.isArray(it.stimulusLines) || !it.prompt ||
+          !Array.isArray(it.choices) || it.choices.length !== 4 || new Set(it.choices).size !== 4 ||
+          !Number.isInteger(it.answerIndex) || it.answerIndex < 0 || it.answerIndex > 3 || !it.rationale) {
+        throw Error('Invalid CASAS practice item ' + String(it && it.id));
+      }
+      ids.add(it.id);
+    }
+  }
+  return cp;
+}
+
+function validateHisetWorkforceTools(hwt) {
+  if (!hwt || !hwt.title || !hwt.disclaimer ||
+      !Array.isArray(hwt.hisetFormulaSheet?.sections) || hwt.hisetFormulaSheet.sections.length !== 5 ||
+      !hwt.timedCredentialExams?.maineCna || !hwt.timedCredentialExams?.maineCdl) {
+    throw Error('Invalid structure in hiset_workforce_tools.json.');
+  }
+  for (const sec of hwt.hisetFormulaSheet.sections) {
+    if (!sec.id || !sec.title || !Array.isArray(sec.formulas) || !sec.formulas.length) {
+      throw Error('Invalid HiSET formula section ' + String(sec && sec.id));
+    }
+    for (const f of sec.formulas) {
+      if (!f.name || !f.formula) throw Error('Invalid HiSET formula entry in ' + sec.id);
+    }
+  }
+  const ids = new Set();
+  for (const key of ['maineCna', 'maineCdl']) {
+    const exam = hwt.timedCredentialExams[key];
+    if (!exam.id || !exam.title || !Number.isFinite(Number(exam.timeLimitMin)) || Number(exam.timeLimitMin) <= 0 ||
+        !Number.isFinite(Number(exam.passingPct)) || !exam.disclaimer ||
+        !Array.isArray(exam.items) || exam.items.length !== 20) {
+      throw Error('Invalid timed credential exam ' + key);
+    }
+    for (const it of exam.items) {
+      if (!it.id || ids.has(it.id) || !it.domain || !it.prompt ||
+          !Array.isArray(it.choices) || it.choices.length !== 4 || new Set(it.choices).size !== 4 ||
+          !Number.isInteger(it.answerIndex) || it.answerIndex < 0 || it.answerIndex > 3 || !it.rationale) {
+        throw Error('Invalid timed credential item ' + String(it && it.id));
+      }
+      ids.add(it.id);
+    }
+  }
+  return hwt;
+}
+
+function validateDiagnosticAndTvm(dt) {
+  if (!dt || !dt.diagnostic || !dt.tvmCatalog || !Array.isArray(dt.cohortPlaylists)) {
+    throw Error('Invalid root structure in diagnostic_and_tvm.json.');
+  }
+  const diag = dt.diagnostic;
+  if (!Array.isArray(diag.strands) || diag.strands.length !== 5 ||
+      !Array.isArray(diag.formA) || diag.formA.length !== 15 ||
+      !Array.isArray(diag.formB) || diag.formB.length !== 15 ||
+      !Array.isArray(diag.eflScale?.rawScoreTable) || diag.eflScale.rawScoreTable.length !== 16 ||
+      !Array.isArray(diag.eflScale?.eflBands) || diag.eflScale.eflBands.length !== 6 ||
+      !diag.studyPlanMap) {
+    throw Error('Expected 5 strands, 15 Form A, 15 Form B, 16-row rawScoreTable, 6 EFL bands, and studyPlanMap.');
+  }
+  const strandIds = new Set(diag.strands.map(s => s.id));
+  for (const sid of strandIds) {
+    if (!diag.studyPlanMap[sid] || !Array.isArray(diag.studyPlanMap[sid].actionSteps) || diag.studyPlanMap[sid].actionSteps.length < 2) {
+      throw Error('Missing studyPlanMap entry for strand ' + sid);
+    }
+  }
+  const qIds = new Set();
+  for (const formName of ['formA', 'formB']) {
+    for (const q of diag[formName]) {
+      if (!q.id || qIds.has(q.id) || !strandIds.has(q.strand) || !q.prompt ||
+          !Array.isArray(q.choices) || q.choices.length !== 4 ||
+          !Number.isInteger(q.answerIndex) || !q.choices[q.answerIndex] || !q.explanation) {
+        throw Error('Invalid diagnostic item ' + String(q && q.id));
+      }
+      qIds.add(q.id);
+    }
+  }
+  if (!Array.isArray(dt.tvmCatalog.units) || dt.tvmCatalog.units.length !== 26) {
+    throw Error('Expected 26 Maine DOE WIOA TVM units in diagnostic_and_tvm.json.');
+  }
+  const unitMap = new Map();
+  const starsCodes = new Set();
+  for (const u of dt.tvmCatalog.units) {
+    if (!u.unitId || unitMap.has(u.unitId) || !u.title || !u.category || !u.tabTarget || !u.sectionTarget ||
+        !Number.isFinite(Number(u.tvmProxyHours)) || Number(u.tvmProxyHours) <= 0 ||
+        u.masteryThresholdPct !== 80 || !u.maineStarsCode || starsCodes.has(u.maineStarsCode)) {
+      throw Error('Invalid TVM unit ' + String(u && u.unitId));
+    }
+    unitMap.set(u.unitId, u);
+    starsCodes.add(u.maineStarsCode);
+  }
+  if (dt.cohortPlaylists.length !== 6) {
+    throw Error('Expected 6 Instructor Cohort Playlists in diagnostic_and_tvm.json.');
+  }
+  const plIds = new Set();
+  const shareCodes = new Set();
+  for (const pl of dt.cohortPlaylists) {
+    if (!pl.id || plIds.has(pl.id) || !pl.title || !pl.shareCode || shareCodes.has(pl.shareCode) ||
+        !Array.isArray(pl.unitIds) || !pl.unitIds.length || !Number.isFinite(Number(pl.weeklyHours))) {
+      throw Error('Invalid cohort playlist ' + String(pl && pl.id));
+    }
+    let hrs = 0;
+    for (const uid of pl.unitIds) {
+      const u = unitMap.get(uid);
+      if (!u) throw Error('Playlist ' + pl.id + ' references unknown TVM unit ' + uid);
+      hrs += Number(u.tvmProxyHours);
+    }
+    if (Math.abs(hrs - Number(pl.weeklyHours)) > 0.01) {
+      throw Error('Playlist ' + pl.id + ' weeklyHours mismatch: ' + hrs + ' vs ' + pl.weeklyHours);
+    }
+    plIds.add(pl.id);
+    shareCodes.add(pl.shareCode);
+  }
+  return dt;
+}
+
+function validateEsolRoleplays(rp) {
+  if (!rp || !Array.isArray(rp.roleplays) || rp.roleplays.length !== 6 ||
+      !Array.isArray(rp.shadowingDrills) || rp.shadowingDrills.length !== 12) {
+    throw Error('Expected 6 ESOL roleplays and 12 shadowing drills in esol_roleplays.json.');
+  }
+  const ids = new Set();
+  for (const scenario of rp.roleplays) {
+    if (!scenario.id || ids.has(scenario.id) || !scenario.title || !scenario.setting ||
+        !scenario.learnerRole || !scenario.partnerRole || !Array.isArray(scenario.turns) || scenario.turns.length !== 5) {
+      throw Error('Invalid ESOL roleplay scenario ' + String(scenario.id));
+    }
+    ids.add(scenario.id);
+    for (const turn of scenario.turns) {
+      if (!turn.turnId || !turn.speaker || !turn.partnerLine || !turn.idealSpokenModel || !turn.culturalTip ||
+          !Array.isArray(turn.choices) || turn.choices.length !== 3) {
+        throw Error('Invalid roleplay turn in ' + scenario.id);
+      }
+      for (const ch of turn.choices) {
+        if (!ch.id || ids.has(ch.id) || !ch.text || !['best', 'ok', 'retry'].includes(ch.quality) || !ch.feedback) {
+          throw Error('Invalid roleplay choice in ' + scenario.id);
+        }
+        ids.add(ch.id);
+      }
+    }
+  }
+  for (const drill of rp.shadowingDrills) {
+    if (!drill.id || ids.has(drill.id) || !drill.category || !drill.phrase || !drill.stressGuide || !drill.focusSound || !drill.tip) {
+      throw Error('Invalid shadowing drill ' + String(drill.id));
+    }
+    ids.add(drill.id);
+  }
+  return rp;
+}
+
+function validatePhrasebook(pb) {
+  if (!pb || !Array.isArray(pb.categories) || pb.categories.length !== 5 ||
+      !Array.isArray(pb.languages) || pb.languages.length !== 12 ||
+      !Array.isArray(pb.phrases) || pb.phrases.length !== 60) {
+    throw Error('Expected 5 categories, 12 languages, and 60 phrases in phrasebook_12lang.json.');
+  }
+  const catIds = new Set(pb.categories.map(c => c.id));
+  const ids = new Set();
+  for (const ph of pb.phrases) {
+    if (!ph.id || ids.has(ph.id) || !catIds.has(ph.category) || !ph.phonetic || !ph.text) {
+      throw Error('Invalid phrasebook entry ' + String(ph.id));
+    }
+    ids.add(ph.id);
+    for (const lang of pb.languages) {
+      if (typeof ph.text[lang] !== 'string' || !ph.text[lang].trim()) {
+        throw Error('Missing phrasebook translation ' + lang + ' for ' + ph.id);
+      }
+    }
+  }
+  return pb;
+}
+
+function validateDigLitSandboxes(sb) {
+  if (!sb || !Array.isArray(sb.emailInbox?.emails) || sb.emailInbox.emails.length !== 8 ||
+      !Array.isArray(sb.emailInbox?.replyTask?.steps) || sb.emailInbox.replyTask.steps.length !== 5 ||
+      !Array.isArray(sb.portalForms?.jobApplication?.fields) || sb.portalForms.jobApplication.fields.length !== 6 ||
+      !Array.isArray(sb.portalForms?.passwordChallenge?.rules) || sb.portalForms.passwordChallenge.rules.length !== 4 ||
+      !Array.isArray(sb.portalForms?.passwordChallenge?.samples) || sb.portalForms.passwordChallenge.samples.length !== 5 ||
+      !Array.isArray(sb.fileOrganizer?.folders) || sb.fileOrganizer.folders.length !== 3 ||
+      !Array.isArray(sb.fileOrganizer?.files) || sb.fileOrganizer.files.length !== 12 ||
+      !Array.isArray(sb.fileOrganizer?.renamingChallenges) || sb.fileOrganizer.renamingChallenges.length !== 3) {
+    throw Error('Invalid structure in diglit_sandboxes.json.');
+  }
+  const phishingCount = sb.emailInbox.emails.filter(e => e.isPhishing).length;
+  if (phishingCount !== 4) throw Error('Expected 4 phishing and 4 legitimate emails in diglit_sandboxes.json.');
+  return sb;
+}
+
+function validateWorkforceSpecials(ws) {
+  if (!ws || !Array.isArray(ws.roadSigns) || ws.roadSigns.length !== 18 ||
+      !Array.isArray(ws.clinicalMath) || ws.clinicalMath.length !== 18) {
+    throw Error('Expected 18 road signs and 18 clinical math drills in workforce_specials.json.');
+  }
+  const ids = new Set();
+  const codes = new Set();
+  for (const s of ws.roadSigns) {
+    if (!s.id || ids.has(s.id) || !s.symbolCode || codes.has(s.symbolCode) || !s.name || !s.shape || !s.maineRule ||
+        !s.quiz || !Array.isArray(s.quiz.choices) || s.quiz.choices.length !== 4 || !Number.isInteger(s.quiz.answer)) {
+      throw Error('Invalid road sign ' + String(s.id));
+    }
+    ids.add(s.id);
+    codes.add(s.symbolCode);
+  }
+  for (const m of ws.clinicalMath) {
+    if (!m.id || ids.has(m.id) || !m.topic || !m.scenario || !m.prompt ||
+        !Array.isArray(m.choices) || m.choices.length !== 4 || !Number.isInteger(m.answer) ||
+        !Array.isArray(m.workedSteps) || m.workedSteps.length < 2 || !m.workplaceTip) {
+      throw Error('Invalid clinical math item ' + String(m.id));
+    }
+    ids.add(m.id);
+  }
+  return ws;
+}
+
+function validateGuidedPaths(gp) {
+  if (!gp || gp.defaultLang !== 'en' || !Array.isArray(gp.order) || gp.order.length !== 12 ||
+      !gp.i18n || !Array.isArray(gp.paths) || gp.paths.length !== 3) {
+    throw Error('Expected 3 guided paths and 12 PAE languages in guided_learning_paths.json.');
+  }
+  if (gp.i18n.ar?.dir !== 'rtl') {
+    throw Error('Expected Arabic guided paths i18n entry to set dir: "rtl".');
+  }
+  const pathIds = gp.paths.map(p => p && p.id);
+  for (const code of gp.order) {
+    const entry = gp.i18n[code];
+    if (!entry || entry.code !== code || !entry.nativeName || !['ltr', 'rtl'].includes(entry.dir) ||
+        !entry.strings || !entry.strings.sectionTitle || !entry.strings.paths) {
+      throw Error('Invalid guided_learning_paths.json i18n entry for ' + String(code));
+    }
+    for (const pid of pathIds) {
+      if (!entry.strings.paths[pid]?.title || !entry.strings.paths[pid]?.summary) {
+        throw Error('Missing guided path translation ' + pid + ' for ' + String(code));
+      }
+    }
+  }
+  const lessonIds = new Set();
+  for (const p of gp.paths) {
+    if (!p || !p.id || !p.title || !p.summary || !Array.isArray(p.lessons) || p.lessons.length !== 12) {
+      throw Error('Invalid guided path definition (expected 12 lessons): ' + String(p && p.id));
+    }
+    p.lessons.forEach((lesson, idx) => {
+      if (!lesson || !lesson.id || lessonIds.has(lesson.id) || lesson.day !== idx + 1 ||
+          !lesson.title || !lesson.tvmUnitId || !Array.isArray(lesson.steps) || lesson.steps.length !== 4) {
+        throw Error('Invalid guided path lesson (expected 4 steps): ' + String(lesson && lesson.id));
+      }
+      lessonIds.add(lesson.id);
+      lesson.steps.forEach((st, sIdx) => {
+        if (!st || st.stepNumber !== sIdx + 1 || !st.kind || !st.title || !st.prompt || !st.targetTab || !st.targetSection) {
+          throw Error('Invalid guided path step in ' + lesson.id);
+        }
+      });
+    });
+  }
+  return gp;
+}
+
+function buildPaeStudy() {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'test_prep/pack_manifest.json'), 'utf8'));
+  const bank = loadVerifiedPacks(manifest, tracks);
+  const credentials = loadVerifiedPacks(manifest, credentialTracks);
+  const civics = validateCivics(JSON.parse(source('civics.json')));
+  const esol = validateEsol(JSON.parse(source('esol_workforce.json')));
+  const diglit = validateDigLit(JSON.parse(source('digital_literacy.json')));
+  const i18n = validateI18n(JSON.parse(source('ui_i18n.json')));
+  const casasDocs = validateCasasDocs(JSON.parse(source('casas_authentic_docs.json')));
+  const uscisPrep = validateUscisPrep(JSON.parse(source('uscis_english_n400.json')));
+  const nmrc = validateNmrc(JSON.parse(source('nmrc_interview.json')));
+  const hisetWriting = validateHisetWriting(JSON.parse(source('hiset_writing.json')));
+  const esolRoleplays = validateEsolRoleplays(JSON.parse(source('esol_roleplays.json')));
+  const phrasebook = validatePhrasebook(JSON.parse(source('phrasebook_12lang.json')));
+  const diglitSandboxes = validateDigLitSandboxes(JSON.parse(source('diglit_sandboxes.json')));
+  const workforceSpecials = validateWorkforceSpecials(JSON.parse(source('workforce_specials.json')));
+  const prelitPhonics = validatePrelitPhonics(JSON.parse(source('preliterate_phonics.json')));
+  const diagnosticTvm = validateDiagnosticAndTvm(JSON.parse(source('diagnostic_and_tvm.json')));
+  const waitlistWelcome = validateWaitlistWelcome(JSON.parse(source('waitlist_welcome_12lang.json')));
+  const casasPractice = validateCasasPractice(JSON.parse(source('casas_steps_goals_practice.json')));
+  const hisetWorkforceTools = validateHisetWorkforceTools(JSON.parse(source('hiset_workforce_tools.json')));
+  const guidedPaths = validateGuidedPaths(JSON.parse(source('guided_learning_paths.json')));
+  const script = source('study_v4_addons.js') + '\n\n' + source('study_v4_guided_paths.js') + '\n\n' + source('study.js');
+  const styles = source('study.css') + '\n\n' + source('study_v4_mobile.css');
+  if (/<\/script/i.test(script) || /<\/style/i.test(styles)) throw Error('Unsafe inline closing tag in PAE source.');
+  if (/\beval\s*\(|\bFunction\s*\(|https?:\/\//i.test(script)) {
+    throw Error('PAE study.js violated security/offline invariant (no eval, Function, or external URLs).');
+  }
+  const data = JSON.stringify({
+    bank, credentials, civics, esol, diglit,
+    i18n, casasDocs, uscisPrep, nmrc, hisetWriting,
+    esolRoleplays, phrasebook, diglitSandboxes, workforceSpecials,
+    prelitPhonics, diagnosticTvm,
+    waitlistWelcome, casasPractice, hisetWorkforceTools, guidedPaths,
+  }).replace(/</g, '\\u003c');
+  const html = source('study.html')
+    .replace('__CSS_HASH__', digest(styles, 'base64')).replace('__JS_HASH__', digest(script, 'base64'))
+    .replace('__CSS__', () => styles).replace('__DATA__', () => data).replace('__JS__', () => script);
+  if (!html.includes("connect-src 'none'") || !html.includes("worker-src 'self'")) {
+    throw Error("PAE offline bundle CSP must preserve connect-src 'none' and include worker-src 'self'.");
+  }
+  if (/SpeechRecognition|localStorage|sessionStorage|indexedDB|document\.cookie|XMLHttpRequest|WebSocket|sendBeacon|<script[^>]+src=|\bfetch\(/i.test(html)) {
+    throw Error('PAE offline bundle violated privacy/offline invariant (no browser storage, speech recognition, or external fetch/script).');
+  }
+  return {
+    html,
+    sha256: digest(html),
+    tracks: bank.map(({ id, title, version, sha256 }) => ({ id, title, version, sha256 })),
+    credentialTracks: credentials.map(({ id, title, version, sha256 }) => ({ id, title, version, sha256 })),
+  };
+}
+
+if (require.main === module) {
+  const args = process.argv.slice(2);
+  if (args.some(arg => arg !== '--check')) throw Error('Usage: node dev-tools/build_pae_study.cjs [--check]');
+  const { html } = buildPaeStudy();
+  if (args.includes('--check')) {
+    for (const folder of ['', 'desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      if (fs.existsSync(path.join(root, folder)) && fs.readFileSync(path.join(root, folder, 'pae-study.html'), 'utf8') !== html) {
+        throw Error('PAE dashboard needs a rebuild or mirror in ' + (folder || 'root'));
+      }
+    }
+  } else {
+    writeGeneratedFile(page, html);
+  }
+  console.log('PAE Learning Lab Wave B ' + (args.includes('--check') ? 'verified' : 'built') +
+    ' · 8-Tab Goal Studio · 12 PPS langs · 600 items · Pre-Lit Phonics (26+30+18+12, 86 clips) · 14 Northstar (70 tasks) · 15+15 Diagnostic Pre/Post · 26 TVM Units · 6 Playlists + QR · 237 total studio audio IDs · ' +
+    Buffer.byteLength(html) + ' bytes');
+}
+
+module.exports = { buildPaeStudy };

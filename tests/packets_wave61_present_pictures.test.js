@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
 import { fakeIndexedDB } from './helpers/packets_fake_indexeddb.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (f) => readFileSync(f, 'utf8');
@@ -93,7 +94,7 @@ function bootPictures({ hash = '', udlSeed = null, withMatcher = true, withCanva
 function printBlocksOf(html) {
   const css = (html.match(/<style\b[^>]*>[\s\S]*?<\/style>/gi) || []).join('\n');
   const blocks = [];
-  for (let at = css.indexOf('@media print'); at >= 0; at = css.indexOf('@media print', at + 1)) {
+  for (let at = css.indexOf('@media print'); at >= 0; at = css.indexOf('@media print', at + 1)) { // allow-raw-slice: loop terminates on at >= 0
     let depth = 0;
     let end = css.indexOf('{', at);
     for (; end >= 0 && end < css.length; end += 1) {
@@ -436,7 +437,7 @@ describe('Wave 61 — 2. Find a Picture: Homograph Warnings, Draw/Crop Studio & 
     expect(wallHtml).toContain('OpenDyslexic, "Comic Sans MS", Arial, sans-serif');
 
     // Strictly monochrome hex colors (#000000, #ffffff, #808080 only)
-    const styleBlock = wallHtml.slice(wallHtml.indexOf('<style>'), wallHtml.indexOf('</style>'));
+    const styleBlock = wallHtml.slice(indexOfOrThrow(wallHtml, '<style>'), indexOfOrThrow(wallHtml, '</style>'));
     const hexes = [...new Set((styleBlock.match(/#[0-9a-f]{3,8}\b/gi) || []).map((c) => c.toLowerCase()))];
     expect(hexes.length).toBeGreaterThan(0);
     for (const hex of hexes) {

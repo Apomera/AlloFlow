@@ -65,6 +65,7 @@ window.StemLab = window.StemLab || {
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-moneymath-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-moneymath-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"moneyMath\"],[data-stem-tool-shell=\"moneyMath\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"moneyMath\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"moneyMath\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"moneyMath\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"moneyMath\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"moneyMath\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"moneyMath\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"moneyMath\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   var moneyGrading = window.StemLab.grading;
   // Short stable id for a credited item (a fingerprint can be a whole receipt).
   function moneyAwardHash(text) {
@@ -118,7 +119,7 @@ window.StemLab = window.StemLab || {
       '.theme-contrast [data-stem-tool-shell="moneyMath"] button:hover .allo-money-art{box-shadow:none!important}',
       '.theme-contrast [data-money-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
       '@media (prefers-reduced-motion: reduce){[data-stem-tool-shell="moneyMath"] .allo-money-placed-piece,[data-stem-tool-shell="moneyMath"] .allo-money-beacon-halo{animation:none!important}}',
-      '@media (forced-colors: active){[data-money-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-money-root] :is(button,input,select,textarea,summary,[role="progressbar"]){border-color:ButtonText!important}}'
+      '@media (forced-colors: active){[data-money-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-money-root] :is(button,input,select,textarea,summary,[role="progressbar"]){border-color:ButtonText!important}[data-money-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-money-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -1194,6 +1195,259 @@ window.StemLab = window.StemLab || {
   window.MoneyMathLearning = { exchangeModel: moneyExchangeModel, cashierModel: moneyCashierModel, changeJourney: moneyChangeJourney, percentModel: moneyPercentModel, budgetModel: moneyBudgetModel, budgetTransfer: moneyBudgetTransfer,
     visuals: { niceStep: moneyNiceStep, changeLine: moneyChangeLine, countUpPieces: moneyCountUpPieces, percentPicture: moneyPercentPicture, lineChart: moneyLineChart, growthParts: moneyGrowthParts, loanColumns: moneyLoanColumns, stackSegments: moneyStackSegments, exchangeScales: moneyExchangeScales, savingsPath: moneySavingsPath, compoundRows: moneyCompoundRows, loanTotals: moneyLoanTotals } };
 
+  // ── Mystery coins: riddles with exactly one answer (2.MD.C.8; levels 3 and 4 are small
+  // systems of conditions). A riddle is rebuilt from its currency, level and number, so a
+  // class can work on the same one. Coins are whole units (cents, yen), a set is { unit: count }.
+  //   1: all the same kind   2: two named kinds   3: three named kinds   4: work out the kinds
+  var MYSTERY_LEVELS = [1, 2, 3, 4], MYSTERY_MAX = 9999, MYSTERY_TRAY = 24;
+  var MYSTERY_POOLS = {
+    USD: [1, 5, 10, 25], EUR: [1, 2, 5, 10, 20, 50], GBP: [1, 2, 5, 10, 20, 50], CAD: [5, 10, 25, 100, 200],
+    JPY: [1, 5, 10, 50, 100], MXN: [50, 100, 200, 500, 1000], AUD: [5, 10, 20, 50, 100, 200], INR: [100, 200, 500, 1000, 2000]
+  };
+  var MYSTERY_MORE = { USD: [50, 100], EUR: [100], GBP: [100], JPY: [500] };
+  function mysteryRand(seed) {
+    var s = (Number(seed) >>> 0) || 1;
+    return function() { s = (s + 0x6D2B79F5) >>> 0; var x = s; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  }
+  function mysteryMix(list, rand) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  }
+  function mysteryClamp(v, lo, hi) { var n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo; }
+  function mysteryKinds(set) { return Object.keys(set).map(Number).filter(function(u) { return set[u] > 0; }).sort(function(a, b) { return a - b; }); }
+  function mysteryCount(set) { return mysteryKinds(set).reduce(function(s, u) { return s + set[u]; }, 0); }
+  function mysteryTotal(set) { return mysteryKinds(set).reduce(function(s, u) { return s + u * set[u]; }, 0); }
+  function mysterySetOf(units) { var set = {}; (units || []).forEach(function(u) { set[u] = (set[u] || 0) + 1; }); return set; }
+  function mysteryClueOk(c, set) {
+    var kinds = mysteryKinds(set);
+    switch (c.k) {
+      case 'count': return mysteryCount(set) === c.n;
+      case 'total': return mysteryTotal(set) === c.v;
+      case 'same': return kinds.length === 1;
+      case 'kinds': return kinds.length === c.n;
+      case 'only': return kinds.join() === c.list.join();
+      case 'none': return !set[c.u];
+      default: return (set[c.a] || 0) === c.m * (set[c.b] || 0); // 'times'
+    }
+  }
+  // Every set of n coins from the pool that fits all the clues (stops at max).
+  function mysterySets(pool, n, clues, max) {
+    var out = [], set = {}, totals = clues.filter(function(c) { return c.k === 'total'; }), goal = totals.length ? totals[0].v : null, top = pool[pool.length - 1];
+    (function go(i, left, sum) {
+      if (out.length >= max) return;
+      // The coins still to place are worth from left × this kind to left × the biggest kind.
+      if (goal !== null && (sum + left * pool[i] > goal || sum + left * top < goal)) return;
+      if (i === pool.length - 1) {
+        set[pool[i]] = left;
+        if (clues.every(function(c) { return mysteryClueOk(c, set); })) { var keep = {}; mysteryKinds(set).forEach(function(u) { keep[u] = set[u]; }); out.push(keep); }
+        return;
+      }
+      for (var k = 0; k <= left; k++) { set[pool[i]] = k; go(i + 1, left - k, sum + k * pool[i]); }
+    })(0, n, 0);
+    return out;
+  }
+  function mysteryTry(code, L, rand) {
+    var pool = MYSTERY_POOLS[code].concat(L === 4 ? MYSTERY_MORE[code] || [] : []).sort(function(a, b) { return a - b; });
+    var set = {}, n, clues, i;
+    if (L === 1) {
+      var u = pool[Math.floor(rand() * pool.length)]; n = 2 + Math.floor(rand() * 9);
+      if (u * n > pool[pool.length - 1] * 4) return null; // totals a beginner can skip-count to
+      set[u] = n; clues = [{ k: 'count', n: n }, { k: 'same' }];
+    } else {
+      var K = L === 4 ? 2 + Math.floor(rand() * 2) : L, kinds = mysteryMix(pool, rand).slice(0, K).sort(function(a, b) { return a - b; });
+      n = L === 2 ? 3 + Math.floor(rand() * 6) : L === 3 ? 4 + Math.floor(rand() * 5) : 5 + Math.floor(rand() * 5);
+      kinds.forEach(function(x) { set[x] = 1; });
+      for (i = K; i < n; i++) { var pick = kinds[Math.floor(rand() * K)]; set[pick]++; }
+      clues = [{ k: 'count', n: n }, L === 4 ? { k: 'kinds', n: K } : { k: 'only', list: kinds }];
+    }
+    var total = { k: 'total', v: mysteryTotal(set) };
+    if (L === 1) return { pool: pool, set: set, n: n, total: total.v, clues: clues.concat([total]) };
+    var base = clues.concat([total]), found = mysterySets(pool, n, base, 40);
+    if (L < 4) return found.length === 1 ? { pool: pool, set: set, n: n, total: total.v, clues: base } : null;
+    // Level 4: more than one set must fit at first, and each extra clue has to rule some out.
+    if (found.length < 2 || found.length > 12) return null;
+    var extra = [], have = mysteryKinds(set);
+    have.forEach(function(a) { have.forEach(function(b) { [1, 2, 3].forEach(function(m) { if (a !== b && set[a] === m * set[b] && (m > 1 || a > b)) extra.push({ k: 'times', a: a, b: b, m: m }); }); }); });
+    pool.forEach(function(x) { if (!set[x]) extra.push({ k: 'none', u: x }); });
+    mysteryMix(extra, rand).some(function(c) {
+      var left = found.filter(function(s) { return mysteryClueOk(c, s); });
+      if (left.length < found.length) { found = left; clues.push(c); }
+      return found.length === 1;
+    });
+    if (found.length !== 1 || clues.length > 4) return null;
+    return { pool: pool, set: set, n: n, total: total.v, clues: clues.concat([total]) };
+  }
+  var mysteryMemo = {};
+  function mysteryGen(currencyCode, level, num) {
+    var code = MYSTERY_POOLS[currencyCode] ? currencyCode : 'USD', L = mysteryClamp(level, 1, 4), N = mysteryClamp(num, 1, MYSTERY_MAX), key = code + ':' + L + ':' + N;
+    if (mysteryMemo.key === key) return mysteryMemo.R;
+    var rand = mysteryRand(L * 104729 + N * 7907 + code.charCodeAt(0) * 31 + code.charCodeAt(1)), R = null;
+    while (!R) R = mysteryTry(code, L, rand);
+    R.code = code; R.level = L; R.num = N; R.key = key;
+    mysteryMemo = { key: key, R: R };
+    return R;
+  }
+  // Which clues a tray of coins fits, in the riddle's order.
+  function mysteryCheck(R, units) {
+    var set = mysterySetOf(units), marks = R.clues.map(function(c) { return mysteryClueOk(c, set); });
+    return { set: set, count: mysteryCount(set), total: mysteryTotal(set), kinds: mysteryKinds(set), marks: marks, ok: marks.every(Boolean) };
+  }
+  // A swap that keeps the part that is right: same number of coins and a total nearer the riddle's
+  // ('swap'), or same total and a number of coins nearer it ('trade'). Built from the student's own
+  // tray and the kinds the riddle allows; it moves one step and never lands on the answer.
+  function mysteryMove(R, units) {
+    var c = mysteryCheck(R, units), set = c.set, only = R.clues.filter(function(x) { return x.k === 'only'; })[0], kinds = only ? only.list : R.pool, best = null;
+    var lands = function(next) { return mysteryClueOk({ k: 'count', n: R.n }, next) && mysteryTotal(next) === R.total && R.clues.every(function(x) { return mysteryClueOk(x, next); }); };
+    var plus = function(a, na, b, nb) { var s = Object.assign({}, set); s[a] = (s[a] || 0) - na; s[b] = (s[b] || 0) + nb; return s; };
+    if (c.count === R.n && c.total !== R.total) {
+      c.kinds.forEach(function(a) { kinds.forEach(function(b) {
+        var gap = Math.abs(R.total - (c.total - a + b));
+        if (b !== a && gap < Math.abs(R.total - c.total) && (!best || gap < best.gap)) best = { how: 'swap', from: a, to: b, diff: b - a, gap: gap, done: lands(plus(a, 1, b, 1)) };
+      }); });
+    } else if (c.total === R.total && c.count !== R.n) {
+      kinds.forEach(function(small) { kinds.forEach(function(big) {
+        var k = big / small;
+        if (!(k > 1) || k !== Math.floor(k)) return;
+        var fewer = c.count > R.n, can = fewer ? (set[small] || 0) >= k : (set[big] || 0) >= 1, gap = Math.abs(R.n - (c.count + (fewer ? 1 - k : k - 1)));
+        if (can && gap < Math.abs(R.n - c.count) && (!best || gap < best.gap)) best = { how: 'trade', small: small, big: big, k: k, fewer: fewer, gap: gap, done: lands(fewer ? plus(small, k, big, 1) : plus(big, 1, small, k)) };
+      }); });
+    }
+    return best;
+  }
+  // What a hint can be built on, from the riddle alone.
+  function mysteryHint(R) {
+    var small = R.pool[0], c;
+    if (R.level === 1) return { how: 'same', n: R.n, v: R.total };
+    if (R.level === 2) { c = R.clues[1].list; return { how: 'two', a: c[0], b: c[1], n: R.n, v: R.total, start: c[0] * R.n, more: R.total - c[0] * R.n, step: c[1] - c[0] }; }
+    if (R.level === 3) {
+      c = R.clues[1].list;
+      // The smallest kind: only some numbers of it leave a total the other two can make.
+      var fit = [], rest = [c[1], c[2]];
+      for (var k = 1; k <= R.n - 2; k++) if (mysterySets(rest, R.n - k, [{ k: 'only', list: rest }, { k: 'total', v: R.total - k * c[0] }], 1).length) fit.push(k);
+      return { how: 'three', a: c[0], b: c[1], c: c[2], n: R.n, v: R.total, one: c[0] + c[1] + c[2], left: R.n - 3, rest: R.total - c[0] - c[1] - c[2], fit: fit };
+    }
+    var kinds = mysteryKinds(R.set), big = kinds[kinds.length - 1];
+    return { how: 'free', n: R.n, v: R.total, big: big, over: R.pool.filter(function(u) { return u + small * (R.n - 1) > R.total; }), rivals: mysteryRivals(R, 41).length };
+  }
+  // Sets with the right number of coins and the right total that break another clue.
+  function mysteryRivals(R, max) {
+    return mysterySets(R.pool, R.n, [{ k: 'count', n: R.n }, { k: 'total', v: R.total }], max || 12).filter(function(s) { return !R.clues.every(function(c) { return mysteryClueOk(c, s); }); });
+  }
+  // The list that shows the answer is the only one: every set that fits all the clues but the total.
+  function mysteryList(R) {
+    if (R.level === 1) return R.pool.map(function(u) { var s = {}; s[u] = R.n; return s; });
+    if (R.level === 4) return null;
+    return mysterySets(R.pool, R.n, R.clues.filter(function(c) { return c.k !== 'total'; }), 40).sort(function(a, b) { return mysteryTotal(a) - mysteryTotal(b); });
+  }
+
+  // ── Every way: find all the sets of coins that make one amount, and know that none is
+  // missing (2.MD.C.8, organized lists). Kinds go from big to small; a way is a list of
+  // counts in that order, so [1, 0, 2] with 25, 10 and 5 is 1 quarter and 2 nickels.
+  //   1: two kinds   2: three kinds   3: longer lists   4: with a limit on the number of coins ──
+  var WAYS_LEVELS = [1, 2, 3, 4];
+  var WAYS_SPEC = { 1: { K: 2, lo: 3, hi: 6, most: 12 }, 2: { K: 3, lo: 4, hi: 9, most: 14 }, 3: { K: 3, lo: 8, hi: 14, most: 20 }, 4: { K: 4, lo: 4, hi: 10 } };
+  // In order: the most of the biggest coin first, then one fewer each time.
+  function waysAll(pool, total, limit) {
+    var out = [];
+    (function go(i, left, way, coins) {
+      if (i === pool.length - 1) { var last = left / pool[i]; if (last === Math.floor(last) && (!limit || coins + last <= limit)) out.push(way.concat([last])); return; }
+      for (var n = Math.floor(left / pool[i]); n >= 0; n--) go(i + 1, left - n * pool[i], way.concat([n]), coins + n);
+    })(0, total, [], 0);
+    return out;
+  }
+  function waysCoins(way) { return way.reduce(function(s, n) { return s + n; }, 0); }
+  function waysTotal(pool, way) { return way.reduce(function(s, n, i) { return s + n * pool[i]; }, 0); }
+  function waysTry(code, L, rand) {
+    var S = WAYS_SPEC[L], from = MYSTERY_POOLS[code].concat(L > 1 ? MYSTERY_MORE[code] || [] : []), kinds = mysteryMix(from, rand).slice(0, S.K).sort(function(a, b) { return b - a; }), small = kinds[kinds.length - 1];
+    var top = kinds[0] / small, total = small * (L === 4 ? Math.floor(top * (1 + rand())) : 3 + Math.floor(rand() * (S.most - 2))), limit = 0;
+    if (total < kinds[0]) return null;
+    var all = waysAll(kinds, total, 0);
+    if (L === 4) {
+      // The limit has to rule out some ways and keep others.
+      limit = 3 + Math.floor(rand() * 6);
+      var kept = waysAll(kinds, total, limit);
+      if (all.length - kept.length < 3) return null;
+      all = kept;
+    }
+    if (all.length < S.lo || all.length > S.hi) return null;
+    if (!kinds.every(function(_, i) { return all.some(function(w) { return w[i] > 0; }); })) return null;
+    return { pool: kinds, total: total, limit: limit, all: all };
+  }
+  var waysMemo = {};
+  function waysGen(currencyCode, level, num) {
+    var code = MYSTERY_POOLS[currencyCode] ? currencyCode : 'USD', L = mysteryClamp(level, 1, 4), N = mysteryClamp(num, 1, MYSTERY_MAX), key = code + ':' + L + ':' + N;
+    if (waysMemo.key === key) return waysMemo.W;
+    var rand = mysteryRand(L * 100043 + N * 7873 + code.charCodeAt(0) * 37 + code.charCodeAt(1)), W = null;
+    while (!W) W = waysTry(code, L, rand);
+    W.code = code; W.level = L; W.num = N; W.key = key; W.same = [code, W.pool.join('-'), W.total, W.limit].join(':');
+    waysMemo = { key: key, W: W };
+    return W;
+  }
+  // Only real, different ways count as found, whatever a save says.
+  function waysClean(W, found) {
+    var seen = {};
+    return (Array.isArray(found) ? found : []).filter(function(w) {
+      var k = Array.isArray(w) ? w.join() : '';
+      if (!k || seen[k] || !W.all.some(function(x) { return x.join() === k; })) return false;
+      return (seen[k] = true);
+    });
+  }
+  function waysJudge(W, way, found) {
+    var total = waysTotal(W.pool, way), coins = waysCoins(way), v = { total: total, coins: coins, diff: Math.abs(total - W.total) };
+    if (!coins) return { k: 'empty', v: v };
+    if (total !== W.total) return { k: total > W.total ? 'over' : 'under', v: v };
+    if (W.limit && coins > W.limit) return { k: 'limit', v: v };
+    if (found.some(function(w) { return w.join() === way.join(); })) return { k: 'again', v: v };
+    return { k: 'new', v: v };
+  }
+  function waysMissing(W, found) { return W.all.filter(function(w) { return !found.some(function(x) { return x.join() === w.join(); }); }); }
+  // Trades that keep the total: as few coins as can be for smaller coins of one kind.
+  function waysTrades(W, way) {
+    var out = [];
+    W.pool.forEach(function(big, i) {
+      for (var m = 1; m <= way[i]; m++) for (var j = i + 1; j < W.pool.length; j++) if (m * big % W.pool[j] === 0) { out.push({ from: i, to: j, m: m, n: m * big / W.pool[j] }); return; }
+    });
+    return out;
+  }
+  // How many ways there are for each number of the biggest coin.
+  function waysGroups(W) {
+    var out = [];
+    W.all.forEach(function(w) { var g = out[out.length - 1]; if (g && g.n === w[0]) g.ways++; else out.push({ n: w[0], ways: 1 }); });
+    return out;
+  }
+
+  // ── "Start here": the steps for the grade, ticked from credit that is already saved. ──
+  var MONEY_PATHS = {
+    elementary: [['count', 'coin-counting', 3], ['riddles', 'mystery-coins', 3], ['ways', 'every-way', 1], ['change', 'making-change', 3], ['cart', 'grocery-mental-math', 1]],
+    middle: [['riddles', 'mystery-coins', 3], ['tip', 'tip-calculation', 3], ['sale', 'discount-calculation', 3], ['unit', 'unit-pricing', 3]],
+    high: [['sale', 'discount-calculation', 3], ['coupons', 'coupon-stack', 3], ['exchange', 'currency-conversion', 3], ['quiz', 'finance-quiz', 3]]
+  };
+  function moneyCredits(seen, activity) {
+    return seen && typeof seen === 'object' ? Object.keys(seen).filter(function(k) { return seen[k] && k.indexOf(activity + '|') === 0; }).length : 0;
+  }
+  function moneyLearningPath(gradeId, seen) {
+    var steps = (MONEY_PATHS[gradeId] || MONEY_PATHS[gradeId === 'college' ? 'high' : 'elementary']).map(function(s) {
+      var have = Math.min(s[2], moneyCredits(seen, s[1]));
+      return { id: s[0], goal: s[2], have: have, done: have >= s[2] };
+    });
+    var next = -1; steps.some(function(s, i) { if (!s.done) next = i; return !s.done; });
+    return { steps: steps, next: next, done: steps.filter(function(s) { return s.done; }).length };
+  }
+  // The student's grade picks the starting level; the menu can change it.
+  function moneyGradeFor(gradeLevel) {
+    var g = String(gradeLevel == null ? '' : gradeLevel).toLowerCase(), m = g.match(/\d+/), n = m ? Number(m[0]) : null;
+    if (/college|univers|adult|graduate/.test(g)) return 'college';
+    if (n === null || n < 6) return 'elementary';
+    return n < 9 ? 'middle' : n < 13 ? 'high' : 'elementary';
+  }
+  function mysteryLevelFor(gradeId, gradeLevel) {
+    if (gradeId === 'middle') return 3;
+    if (gradeId === 'high' || gradeId === 'college') return 4;
+    var g = String(gradeLevel == null ? '' : gradeLevel).toLowerCase(), m = g.match(/\d+/);
+    return /\bpre|kinder|^k\b|\bk\b/.test(g) || (m && Number(m[0]) <= 1) ? 1 : 2;
+  }
+
   var _MONEY_ENGINE = _moneyDeepFreeze({
     computeCompoundVsSimple: computeCompoundVsSimple,
     computeDiscountTaxWaterfall: computeDiscountTaxWaterfall,
@@ -1215,9 +1469,104 @@ window.StemLab = window.StemLab || {
     changeJourney: moneyChangeJourney,
     percentModel: moneyPercentModel,
     budgetModel: moneyBudgetModel,
-    budgetTransfer: moneyBudgetTransfer
+    budgetTransfer: moneyBudgetTransfer,
+    MYSTERY_LEVELS: MYSTERY_LEVELS,
+    MYSTERY_POOLS: MYSTERY_POOLS,
+    MYSTERY_MORE: MYSTERY_MORE,
+    mysteryGen: mysteryGen,
+    mysteryCheck: mysteryCheck,
+    mysteryMove: mysteryMove,
+    mysteryHint: mysteryHint,
+    mysteryRivals: mysteryRivals,
+    mysteryList: mysteryList,
+    mysteryLevelFor: mysteryLevelFor,
+    waysGen: waysGen,
+    waysAll: waysAll,
+    waysJudge: waysJudge,
+    waysClean: waysClean,
+    waysMissing: waysMissing,
+    waysTrades: waysTrades,
+    waysGroups: waysGroups,
+    moneyLearningPath: moneyLearningPath,
+    moneyGradeFor: moneyGradeFor
   });
   try { window.__moneyMathPure = _MONEY_ENGINE; } catch (_) {}
+
+  var MN_STUDY_CFG = {
+    attr: 'data-money-3d', rot: { x: 24, y: -22 }, fov: 32, fitSlack: 1.18,
+    lights: function(T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function(T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x0f2d2e);
+      shade(0, -0.55, 0, 5.0, 3.2, 0.5);
+      var cols = m.cols || [], n = cols.length;
+      if (!n) return;
+      var span = 4.6, step = span / Math.max(1, n), bw = Math.min(0.42, step * 0.72);
+      var base = new T.Mesh(new T.BoxGeometry(span + 0.5, 0.12, 1.3), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      base.position.set(0, -0.06, 0); S.model.add(base);
+      var maxT = Math.max(1, m.maxTotal), maxH = 2.35;
+      var cPrin = hc ? 0xd4d4d4 : 0x64748b;
+      var cSimp = hc ? 0x00ff00 : 0x10b981;
+      var cExt = hc ? 0x00ffff : 0xf59e0b;
+      var cSel = hc ? 0xffff00 : 0x38bdf8;
+      var mPrin = new T.MeshStandardMaterial({ color: cPrin, roughness: 0.55 });
+      var mSimp = new T.MeshStandardMaterial({ color: cSimp, emissive: cSimp, emissiveIntensity: hc ? 0.25 : 0.12, roughness: 0.35 });
+      var mExt = new T.MeshStandardMaterial({ color: cExt, emissive: cExt, emissiveIntensity: hc ? 0.32 : 0.22, roughness: 0.28 });
+      var mSel = new T.MeshStandardMaterial({ color: cSel, emissive: cSel, emissiveIntensity: 0.6 });
+      var mkLbl = window.StemLab.makeStudyLabel;
+      cols.forEach(function(col, i) {
+        var x = (i - (n - 1) / 2) * step;
+        var hP = (col.prin / maxT) * maxH;
+        var hS = (col.simp / maxT) * maxH;
+        var hE = (col.extra / maxT) * maxH;
+        var y = 0;
+        if (hP > 0.01) {
+          var pM = new T.Mesh(new T.BoxGeometry(bw, hP, bw), mPrin);
+          pM.position.set(x, y + hP / 2, 0); S.model.add(pM); y += hP;
+        }
+        if (hS > 0.01) {
+          var sM = new T.Mesh(new T.BoxGeometry(bw, hS, bw), mSimp);
+          sM.position.set(x, y + hS / 2, 0); S.model.add(sM); y += hS;
+        }
+        if (hE > 0.01) {
+          var eM = new T.Mesh(new T.BoxGeometry(bw, hE, bw), mExt);
+          eM.position.set(x, y + hE / 2, 0); S.model.add(eM); y += hE;
+        }
+        if (col.sel) {
+          var ring = new T.Mesh(new T.BoxGeometry(bw + 0.12, 0.06, bw + 0.12), mSel);
+          ring.position.set(x, 0.03, 0); S.model.add(ring);
+          if (mkLbl) {
+            var ls = mkLbl(T, 'Yr ' + col.year + ': ' + col.txt, { pos: [x, y + 0.42, 0.12], color: '#fef9c3', border: hc ? '#ffff00' : '#38bdf8', height: 0.23, hc: hc });
+            if (ls) S.model.add(ls);
+          }
+        }
+        if (mkLbl && (i === 0 || i === n - 1)) {
+          var ly = mkLbl(T, 'Yr ' + col.year, { pos: [x, -0.32, 0.56], color: '#cbd5e1', border: '#64748b', height: 0.18, hc: hc });
+          if (ly) S.model.add(ly);
+        }
+      });
+      S.target.set(0, 0.72, 0);
+      S.fitPts = [new T.Vector3(-2.6, -0.45, -0.75), new T.Vector3(2.6, -0.45, 0.75), new T.Vector3(-2.5, maxH + 0.5, 0.75), new T.Vector3(2.5, maxH + 0.5, -0.75)];
+    }
+  };
+  function MoneyMathPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-money-export': 'sheet',
+      className: p.className,
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: p.style
+    }, p.label);
+  }
 
   window.StemLab.registerTool('moneyMath', {
     icon: '\uD83D\uDCB5', label: 'Money Math',
@@ -1225,6 +1574,8 @@ window.StemLab = window.StemLab || {
     color: 'emerald', category: 'math',
     _engine: _MONEY_ENGINE,
     questHooks: [
+      { id: 'riddles_3', label: 'Solve 3 mystery coin riddles', icon: '👛', check: function(d) { return moneyCredits(d.moneyAwardSeen, 'mystery-coins') >= 3; }, progress: function(d) { return Math.min(3, moneyCredits(d.moneyAwardSeen, 'mystery-coins')) + '/3 riddles'; } },
+      { id: 'ways_2', label: 'Find every way to make 2 amounts', icon: '🧾', check: function(d) { return moneyCredits(d.moneyAwardSeen, 'every-way') >= 2; }, progress: function(d) { return Math.min(2, moneyCredits(d.moneyAwardSeen, 'every-way')) + '/2 amounts'; } },
       { id: 'place_5_coins', label: 'Place 5 coins on the counting mat', icon: '\uD83E\uDE99', check: function(d) { return (d.placed || []).length >= 5; }, progress: function(d) { return (d.placed || []).length + '/5 coins'; } },
       { id: 'make_change', label: 'Successfully make change for a purchase', icon: '\uD83D\uDCB0', check: function(d) { return d.changeFeedback === 'correct' || !!(d.changeFeedback && d.changeFeedback.ok); }, progress: function(d) { return d.changeFeedback === 'correct' || !!(d.changeFeedback && d.changeFeedback.ok) ? 'Done!' : 'Try making change'; } },
       { id: 'shop_3_items', label: 'Add 3 items to shopping cart', icon: '\uD83D\uDED2', check: function(d) { return (d.cart || []).length >= 3; }, progress: function(d) { return (d.cart || []).length + '/3 items'; } }
@@ -1246,6 +1597,10 @@ window.StemLab = window.StemLab || {
       // it ignores a fallback arg. Wrap it so __alloT(key, fallback) actually falls back to
       // the English string for any key not (yet) in the loaded pack — otherwise missing keys
       // render as literal "undefined" (the moneyMath cash/cart/grade/currency labels bug).
+      var _moneyClampedDpr = function () {
+        var raw = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+        return Math.max(1, Math.min(2.5, raw || 1));
+      };
       var __alloT = function (k, fb) {
         var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; }
         return (v == null || v === '' || v === k) ? (fb != null ? fb : k) : v;
@@ -1569,7 +1924,7 @@ window.StemLab = window.StemLab || {
             var clearMoneyDrafts = function(keys) { keys.forEach(function(key) { upd(key, null); }); };
 
             const tab = (d.tab === 'word' && !moneyAiOn) ? 'coins' : (d.tab || 'coins');
-            const grade = d.grade || 'elementary';
+            const grade = d.grade || moneyGradeFor(ctx.gradeLevel);
             const currency = d.currency || 'USD';
             const challengeMode = !!d.challengeMode;
             const showDollarLab = !!d.showDollarLab;
@@ -2571,12 +2926,15 @@ window.StemLab = window.StemLab || {
               var paintCashierFrame = function (ts) {
                 var st = canvas._crState;
                 if (!st) return;
-                var W = canvas.offsetWidth || 600;
+                var W = Math.max(1, canvas.offsetWidth || 600);
                 var H = 280;
-                var _tw = W * 2, _th = H * 2;
+                var _crDpr = _moneyClampedDpr();
+                var _tw = Math.round(W * _crDpr), _th = Math.round(H * _crDpr);
                 if (canvas.width !== _tw) canvas.width = _tw;
                 if (canvas.height !== _th) canvas.height = _th;
-                if (typeof c.setTransform === 'function') c.setTransform(2, 0, 0, 2, 0, 0);
+                if (canvas.setAttribute) canvas.setAttribute('data-hidpi-dpr', String(_crDpr));
+                if (typeof c.setTransform === 'function') c.setTransform(_crDpr, 0, 0, _crDpr, 0, 0);
+                else if (typeof c.scale === 'function') c.scale(_crDpr, _crDpr);
                 c.clearRect(0, 0, W, H);
 
                 var isHC = _moneyIsHighContrast();
@@ -2993,16 +3351,34 @@ window.StemLab = window.StemLab || {
 
               if (!canvas._crStart) canvas._crStart = nowMs;
               paintCashierFrame(nowMs);
+              if (!canvas._crRO && typeof ResizeObserver === 'function') {
+                var crRo = new ResizeObserver(function () {
+                  if (!canvas.isConnected) { try { crRo.disconnect(); } catch (_) {} canvas._crRO = null; return; }
+                  paintCashierFrame((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+                });
+                canvas._crRO = crRo;
+                crRo.observe(canvas);
+              }
 
               if (!canvas._crAnim && !_moneyPrefersReducedMotion() && typeof requestAnimationFrame === 'function') {
                 var crTick = function (ts) {
                   if (!canvas.isConnected) {
                     canvas._crAnim = null;
+                    if (canvas._crRO) { try { canvas._crRO.disconnect(); } catch (_) {} canvas._crRO = null; }
                     return;
                   }
                   if (_moneyPrefersReducedMotion()) {
                     paintCashierFrame(ts);
                     canvas._crAnim = null;
+                    return;
+                  }
+                  if (typeof document !== 'undefined' && document.hidden) {
+                    canvas._crAnim = null;
+                    document.addEventListener('visibilitychange', function () {
+                      if (!document.hidden && canvas.isConnected && !canvas._crAnim && !_moneyPrefersReducedMotion()) {
+                        canvas._crAnim = requestAnimationFrame(crTick);
+                      }
+                    }, { once: true });
                     return;
                   }
                   paintCashierFrame(ts);
@@ -3015,79 +3391,99 @@ window.StemLab = window.StemLab || {
             // AlloBot avatar (inline, no external dep). Mood drives expression.
             var drawAlloBotAvatar = function (canvas, mood) {
               if (!canvas) return;
-              var W = 80, H = 80;
-              if (canvas.width !== W) canvas.width = W;
-              if (canvas.height !== H) canvas.height = H;
+              canvas._botMood = mood;
               var c = canvas.getContext ? canvas.getContext('2d') : null;
               if (!c) return;
-              var isHC = _moneyIsHighContrast();
-              var hasLin = !isHC && typeof c.createLinearGradient === 'function';
-              c.clearRect(0, 0, W, H);
-              // Head (rounded square via safe path helper — zero bare roundRect)
-              if (hasLin) {
-                var headGrad = c.createLinearGradient(10, 14, 70, 64);
-                headGrad.addColorStop(0, '#818cf8');
-                headGrad.addColorStop(0.55, '#6366f1');
-                headGrad.addColorStop(1, '#4338ca');
-                c.fillStyle = headGrad;
-              } else {
-                c.fillStyle = isHC ? '#000000' : '#6366f1';
-              }
-              _moneyRoundRectPath(c, 10, 14, 60, 50, 12);
-              c.fill();
-              if (isHC) { c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.stroke(); }
-              // Antenna
-              c.strokeStyle = isHC ? '#ffffff' : '#a5b4fc'; c.lineWidth = 2;
-              c.beginPath(); c.moveTo(40, 14); c.lineTo(40, 6); c.stroke();
-              c.fillStyle = isHC ? '#ffff00' : '#fbbf24';
-              c.beginPath(); c.arc(40, 4, 3, 0, Math.PI * 2); c.fill();
-              // Visor
-              c.fillStyle = isHC ? '#000000' : '#1e1b4b';
-              _moneyRoundRectPath(c, 16, 26, 48, 20, 8);
-              c.fill();
-              if (isHC) {
-                c.strokeStyle = '#ffff00'; c.lineWidth = 1.4; c.stroke();
-              } else {
-                c.fillStyle = 'rgba(255,255,255,0.12)';
-                _moneyRoundRectPath(c, 18, 28, 44, 6, 3);
+              var paintBotAvatar = function (activeMood) {
+                var W = 80, H = 80;
+                var cssW = (canvas.offsetWidth && canvas.offsetWidth > 0) ? canvas.offsetWidth : W;
+                var cssH = (canvas.offsetHeight && canvas.offsetHeight > 0) ? canvas.offsetHeight : H;
+                var botDpr = _moneyClampedDpr();
+                var bw = Math.round(cssW * botDpr), bh = Math.round(cssH * botDpr);
+                if (canvas.width !== bw) canvas.width = bw;
+                if (canvas.height !== bh) canvas.height = bh;
+                if (canvas.setAttribute) canvas.setAttribute('data-hidpi-dpr', String(botDpr));
+                var scaleX = bw / W, scaleY = bh / H;
+                if (typeof c.setTransform === 'function') c.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+                else if (typeof c.scale === 'function') c.scale(scaleX, scaleY);
+                var isHC = _moneyIsHighContrast();
+                var hasLin = !isHC && typeof c.createLinearGradient === 'function';
+                c.clearRect(0, 0, W, H);
+                // Head (rounded square via safe path helper — zero bare roundRect)
+                if (hasLin) {
+                  var headGrad = c.createLinearGradient(10, 14, 70, 64);
+                  headGrad.addColorStop(0, '#818cf8');
+                  headGrad.addColorStop(0.55, '#6366f1');
+                  headGrad.addColorStop(1, '#4338ca');
+                  c.fillStyle = headGrad;
+                } else {
+                  c.fillStyle = isHC ? '#000000' : '#6366f1';
+                }
+                _moneyRoundRectPath(c, 10, 14, 60, 50, 12);
                 c.fill();
-              }
-              // Eyes — shape by mood
-              c.fillStyle = mood === 'concerned' ? '#fca5a5' : (mood === 'cheering' ? '#fde68a' : '#67e8f9');
-              if (mood === 'cheering') {
-                // Star eyes
-                c.beginPath(); c.arc(28, 36, 4, 0, Math.PI * 2); c.fill();
-                c.beginPath(); c.arc(52, 36, 4, 0, Math.PI * 2); c.fill();
-                c.fillStyle = '#fff';
-                c.beginPath(); c.arc(28, 36, 1.5, 0, Math.PI * 2); c.fill();
-                c.beginPath(); c.arc(52, 36, 1.5, 0, Math.PI * 2); c.fill();
-              } else if (mood === 'concerned') {
-                // Narrow horizontal eyes
-                c.fillRect(24, 35, 9, 2);
-                c.fillRect(47, 35, 9, 2);
-              } else {
-                // Round happy eyes
-                c.beginPath(); c.arc(28, 36, 3, 0, Math.PI * 2); c.fill();
-                c.beginPath(); c.arc(52, 36, 3, 0, Math.PI * 2); c.fill();
-              }
-              // Mouth
-              c.strokeStyle = '#fff'; c.lineWidth = 2; c.lineCap = 'round';
-              c.beginPath();
-              if (mood === 'cheering') {
-                c.arc(40, 52, 8, 0.1, Math.PI - 0.1);
-              } else if (mood === 'concerned') {
-                c.moveTo(34, 55); c.lineTo(46, 55);
-              } else {
-                c.arc(40, 54, 6, 0.2, Math.PI - 0.2);
-              }
-              c.stroke();
-              // Sparkle for cheering
-              if (mood === 'cheering') {
-                c.fillStyle = '#fbbf24';
-                c.font = 'bold 14px sans-serif';
-                c.textAlign = 'center'; c.textBaseline = 'middle';
-                c.fillText('✨', 14, 18);
-                c.fillText('✨', 66, 16);
+                if (isHC) { c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.stroke(); }
+                // Antenna
+                c.strokeStyle = isHC ? '#ffffff' : '#a5b4fc'; c.lineWidth = 2;
+                c.beginPath(); c.moveTo(40, 14); c.lineTo(40, 6); c.stroke();
+                c.fillStyle = isHC ? '#ffff00' : '#fbbf24';
+                c.beginPath(); c.arc(40, 4, 3, 0, Math.PI * 2); c.fill();
+                // Visor
+                c.fillStyle = isHC ? '#000000' : '#1e1b4b';
+                _moneyRoundRectPath(c, 16, 26, 48, 20, 8);
+                c.fill();
+                if (isHC) {
+                  c.strokeStyle = '#ffff00'; c.lineWidth = 1.4; c.stroke();
+                } else {
+                  c.fillStyle = 'rgba(255,255,255,0.12)';
+                  _moneyRoundRectPath(c, 18, 28, 44, 6, 3);
+                  c.fill();
+                }
+                // Eyes — shape by mood
+                c.fillStyle = activeMood === 'concerned' ? '#fca5a5' : (activeMood === 'cheering' ? '#fde68a' : '#67e8f9');
+                if (activeMood === 'cheering') {
+                  // Star eyes
+                  c.beginPath(); c.arc(28, 36, 4, 0, Math.PI * 2); c.fill();
+                  c.beginPath(); c.arc(52, 36, 4, 0, Math.PI * 2); c.fill();
+                  c.fillStyle = '#fff';
+                  c.beginPath(); c.arc(28, 36, 1.5, 0, Math.PI * 2); c.fill();
+                  c.beginPath(); c.arc(52, 36, 1.5, 0, Math.PI * 2); c.fill();
+                } else if (activeMood === 'concerned') {
+                  // Narrow horizontal eyes
+                  c.fillRect(24, 35, 9, 2);
+                  c.fillRect(47, 35, 9, 2);
+                } else {
+                  // Round happy eyes
+                  c.beginPath(); c.arc(28, 36, 3, 0, Math.PI * 2); c.fill();
+                  c.beginPath(); c.arc(52, 36, 3, 0, Math.PI * 2); c.fill();
+                }
+                // Mouth
+                c.strokeStyle = '#fff'; c.lineWidth = 2; c.lineCap = 'round';
+                c.beginPath();
+                if (activeMood === 'cheering') {
+                  c.arc(40, 52, 8, 0.1, Math.PI - 0.1);
+                } else if (activeMood === 'concerned') {
+                  c.moveTo(34, 55); c.lineTo(46, 55);
+                } else {
+                  c.arc(40, 54, 6, 0.2, Math.PI - 0.2);
+                }
+                c.stroke();
+                // Sparkle for cheering
+                if (activeMood === 'cheering') {
+                  c.fillStyle = '#fbbf24';
+                  c.font = 'bold 14px sans-serif';
+                  c.textAlign = 'center'; c.textBaseline = 'middle';
+                  c.fillText('✨', 14, 18);
+                  c.fillText('✨', 66, 16);
+                }
+              };
+              paintBotAvatar(mood);
+              if (!canvas._botRO && typeof ResizeObserver === 'function') {
+                var botRo = new ResizeObserver(function () {
+                  if (!canvas.isConnected) { try { botRo.disconnect(); } catch (_) {} canvas._botRO = null; return; }
+                  paintBotAvatar(canvas._botMood);
+                });
+                canvas._botRO = botRo;
+                botRo.observe(canvas);
               }
             };
 
@@ -3794,6 +4190,8 @@ window.StemLab = window.StemLab || {
             // ── TABS ──
             var tabs = [
               { id: 'coins', label: __alloT('stem.money.coins_bills', '\uD83E\uDE99 Coins & Bills'), icon: '\uD83E\uDE99' },
+              { id: 'mystery', label: __alloT('stem.money.nav_mystery', '👛 Mystery Coins'), icon: '👛' },
+              { id: 'ways', label: __alloT('stem.money.nav_ways', '🧾 Every Way'), icon: '🧾' },
               { id: 'change', label: __alloT('stem.money.making_change', '\uD83D\uDCB5 Making Change'), icon: '\uD83D\uDCB5' },
               { id: 'tips', label: __alloT('stem.money.tips_discounts', '\uD83D\uDCB3 Tips & Discounts'), icon: '\uD83D\uDCB3' },
               { id: 'store', label: __alloT('stem.money.grocery_store', '\uD83D\uDED2 Grocery Store'), icon: '\uD83D\uDED2' },
@@ -3804,7 +4202,7 @@ window.StemLab = window.StemLab || {
               { id: 'finance', label: __alloT('stem.money.personal_finance', '\uD83D\uDCB0 Personal Finance'), icon: '\uD83D\uDCB0' },
               { id: 'inquiry', label: __alloT("stem.money.nav_growth_explorer", "Explore interest growth"), icon: '\uD83D\uDD2C' }
             ].filter(Boolean);
-            var primaryMoneyTabs = ['coins', 'change', 'tips', 'store'];
+            var primaryMoneyTabs = ['coins', 'mystery', 'ways', 'change', 'tips', 'store'];
             // A saved or selected secondary activity remains visible when the list is shortened.
             var visibleMoneyTabs = tabs.filter(function(item) {
               return d.showAllActivities || primaryMoneyTabs.indexOf(item.id) !== -1 || item.id === tab;
@@ -4053,9 +4451,7 @@ window.StemLab = window.StemLab || {
               var parts = moneyGrowthParts(rows[scrub], ciPrincipal), sxs = chart.sx(scrub);
               var floor = [{ sx: chart.sx(chart.xMin), sy: chart.baseY }, { sx: chart.sx(chart.xMax), sy: chart.baseY }];
               var readout = __alloT('stem.money.viz_year', 'Year ') + scrub + ': ' + vizWhole(parts.total) + ' = ' + vizWhole(parts.principal) + __alloT('stem.money.viz_put_in', ' put in') + ' + ' + vizWhole(parts.simpleInterest) + __alloT('stem.money.viz_interest_on_principal', ' interest on the principal') + ' + ' + vizWhole(parts.extra) + __alloT('stem.money.viz_interest_on_interest', ' interest earned on earlier interest');
-              return h('div', { className: 'rounded-xl p-3 mb-4 space-y-2', style: learningCard, 'data-money-compound-chart': true },
-                h('p', { className: 'text-sm font-bold' }, __alloT('stem.money.viz_compound_title', 'Balance each year: principal, simple interest and the extra from compounding')),
-                vizFigure('compound', __alloT('stem.money.viz_compound_aria', 'Line chart of the balance by year. Compound and simple interest start at the same principal.') + ' ' + readout, [
+              var fig2d = vizFigure('compound', __alloT('stem.money.viz_compound_aria', 'Line chart of the balance by year. Compound and simple interest start at the same principal.') + ' ' + readout, [
                   h('path', { key: 'ap', d: vizBand(prin, floor), fill: vizMuted, fillOpacity: vizFillOpacity(0.16) }),
                   h('path', { key: 'as', d: vizBand(simp, prin), fill: moneyGreen, fillOpacity: vizFillOpacity(0.22) }),
                   ctx.isContrast && h('defs', { key: 'hd' }, vizHatch('money-viz-hatch-extra', moneyAccent)),
@@ -4067,7 +4463,47 @@ window.StemLab = window.StemLab || {
                   h('line', { key: 'sc', x1: sxs, y1: chart.top, x2: sxs, y2: chart.baseY, stroke: moneyInk, strokeWidth: 1.5, strokeDasharray: '3 3' }),
                   h('circle', { key: 'dc', cx: comp[scrub].sx, cy: comp[scrub].sy, r: 4.5, fill: moneyAccent, stroke: moneySurface, strokeWidth: 1.5 }),
                   h('circle', { key: 'ds', cx: simp[scrub].sx, cy: simp[scrub].sy, r: 4, fill: moneySurface, stroke: moneyGreen, strokeWidth: 2.5 })
-                ], 320, 196, 460),
+                ], 320, 196, 460);
+              var figView = fig2d;
+              if (window.StemLab && window.StemLab.StudyStage && rows.length > 0) {
+                var hcMn = !!ctx.isContrast;
+                var maxCols = 14, picked = [];
+                var stepIdx = rows.length <= maxCols ? 1 : Math.ceil((rows.length - 1) / (maxCols - 1));
+                var seenYr = {};
+                for (var ri = 0; ri < rows.length; ri += stepIdx) { seenYr[rows[ri].year] = true; picked.push(rows[ri]); }
+                if (!seenYr[rows[scrub].year]) { seenYr[rows[scrub].year] = true; picked.push(rows[scrub]); }
+                if (!seenYr[rows[rows.length - 1].year]) picked.push(rows[rows.length - 1]);
+                picked.sort(function(a, b) { return a.year - b.year; });
+                var cols3d = picked.map(function(row) {
+                  var gp = moneyGrowthParts(row, ciPrincipal);
+                  return { year: row.year, prin: gp.principal, simp: gp.simpleInterest, extra: gp.extra, sel: row.year === scrub, txt: vizWhole(gp.total) };
+                });
+                var maxTot = Math.max(1, rows[rows.length - 1].compound || 1);
+                var mnSig = [cols3d.map(function(c) { return c.year + ':' + Math.round(c.prin + c.simp + c.extra) + ':' + (c.sel ? 1 : 0); }).join(','), hcMn ? 1 : 0].join('|');
+                var mnCap = 'Compound vs simple growth over ' + lastYear + ' years · Year ' + scrub + ': ' + vizWhole(parts.total) + ' (drag to orbit).';
+                var mnLeg = [
+                  { color: hcMn ? '#d4d4d4' : '#64748b', label: __alloT('stem.money.study_leg_prin', 'Principal') },
+                  { color: hcMn ? '#00ff00' : '#10b981', label: __alloT('stem.money.study_leg_simple', 'Interest on principal') },
+                  { color: hcMn ? '#00ffff' : '#f59e0b', label: __alloT('stem.money.study_leg_extra', 'Extra from compounding') },
+                  { color: hcMn ? '#ffff00' : '#38bdf8', label: __alloT('stem.money.study_leg_sel', 'Selected year') }
+                ];
+                var mnModel = { sig: mnSig, hc: hcMn, cols: cols3d, maxTotal: maxTot };
+                figView = h('div', { style: { width: '100%', minWidth: 0 } },
+                  h(window.StemLab.StudyStage, {
+                    React: React, t: __alloT, name: 'money', compareColumns: 400,
+                    cfg: MN_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: hcMn,
+                    editorLabel: __alloT('stem.money.study_2d', '2D chart'),
+                    title: __alloT('stem.money.study_views', 'Compound growth views'),
+                    views: [
+                      { label: __alloT('stem.money.study_3d', '3D growth towers'), description: mnCap, caption: mnCap, legend: mnLeg, model: mnModel },
+                      { label: __alloT('stem.money.study_compare', 'Compare'), paired: true, description: mnCap, caption: mnCap, legend: mnLeg, model: mnModel }
+                    ]
+                  }, fig2d)
+                );
+              }
+              return h('div', { className: 'rounded-xl p-3 mb-4 space-y-2', style: learningCard, 'data-money-compound-chart': true },
+                h('p', { className: 'text-sm font-bold' }, __alloT('stem.money.viz_compound_title', 'Balance each year: principal, simple interest and the extra from compounding')),
+                figView,
                 vizLegend([{ color: moneyAccent, label: __alloT('stem.money.compound', 'Compound') }, { color: moneyGreen, dash: '6 4', label: __alloT('stem.money.simple', 'Simple') }, { color: vizMuted, fill: true, label: __alloT('stem.money.principal', 'Principal') }, { color: moneyGreen, fill: true, label: __alloT('stem.money.viz_simple_band', 'Interest on the principal') }, { color: moneyAccent, fill: true, label: __alloT('stem.money.viz_extra_label', 'Extra from compounding') }]),
                 h('p', { className: 'text-xs' }, __alloT('stem.money.viz_years_axis', 'Years run along the bottom. Money runs up the side.')),
                 h('label', { className: 'block text-sm font-bold' }, __alloT('stem.money.viz_look_year', 'Look at year: ') + scrub,
@@ -4668,6 +5104,461 @@ window.StemLab = window.StemLab || {
               );
             }
 
+            // ── Mystery coins (2.MD.C.8): read the clues, build the set, check it clue by clue ──
+            var moneyFill = function(s, vals) { return String(s).replace(/\{(\w+)\}/g, function(m, k) { return Object.prototype.hasOwnProperty.call(vals || {}, k) ? String(vals[k]) : m; }); };
+            var moneyFocusSoon = function(selectors) {
+              setTimeout(function() {
+                var rootEl = document.querySelector('[data-money-root]'), el = null;
+                [].concat(selectors, ['#money-tool-panel']).some(function(sel) { var c = rootEl && rootEl.querySelector(sel); if (c && !c.disabled) el = c; return !!el; });
+                if (!el || typeof el.focus !== 'function') return;
+                if (typeof el.scrollIntoView === 'function') { try { el.scrollIntoView({ block: el.id === 'money-tool-panel' ? 'start' : 'center', behavior: 'auto' }); } catch (e) { /* old browsers */ } }
+                try { el.focus({ preventScroll: true }); } catch (e2) { el.focus(); }
+              }, 40);
+            };
+            var mystSaved = d.mystery && typeof d.mystery === 'object' && !Array.isArray(d.mystery) ? d.mystery : {};
+            var mystLevel = MYSTERY_LEVELS.indexOf(mystSaved.level) !== -1 ? mystSaved.level : mysteryLevelFor(grade, ctx.gradeLevel);
+            var MR = tab === 'mystery' ? mysteryGen(currency, mystLevel, mystSaved.num || 1) : null;
+            // Work on another riddle never carries over, and only coins this riddle uses are read back.
+            var mystCoins = function(list) { return (Array.isArray(list) ? list : []).filter(function(u) { return MR.pool.indexOf(u) !== -1; }).slice(0, MYSTERY_TRAY); };
+            var myst = { tray: [], tries: [], checked: null, misses: 0, hints: 0, done: false, shown: false, paid: false };
+            if (MR && mystSaved.key === MR.key) {
+              myst.tray = mystCoins(mystSaved.tray);
+              myst.tries = (Array.isArray(mystSaved.tries) ? mystSaved.tries : []).filter(Array.isArray).map(mystCoins).filter(function(x) { return x.length; }).slice(-6);
+              myst.checked = Array.isArray(mystSaved.checked) ? mystCoins(mystSaved.checked) : null;
+              myst.misses = Math.max(0, Math.round(Number(mystSaved.misses)) || 0);
+              myst.hints = Math.max(0, Math.min(3, Math.round(Number(mystSaved.hints)) || 0));
+              myst.shown = mystSaved.shown === true; myst.paid = mystSaved.paid === true;
+              myst.done = mystSaved.done === true && mysteryCheck(MR, myst.tray).ok;
+            }
+            var mystItemId = MR ? moneyItemId('mystery-coins', MR.key) : '';
+            function mystSet(patch) { upd('mystery', Object.assign({}, myst, { level: MR.level, num: MR.num, key: MR.key }, patch)); }
+            function mystSay(text) { if (typeof announceToSR === 'function') announceToSR(text); }
+            function mystMoney(units) {
+              var cents = { USD: '¢', CAD: '¢', MXN: '¢', GBP: 'p', EUR: 'c', AUD: 'c' }[currency];
+              return !isJPY && cents && units < 100 ? units + cents : fmt(units / changeScale);
+            }
+            function mystDef(units) { return cur.coins.filter(function(c) { return Math.round(c.value * changeScale) === units; })[0] || { name: mystMoney(units), value: units / changeScale, color: '#C0C0C0', size: 28, label: mystMoney(units) }; }
+            // Coin names inside a sentence: "dimes", "1 dime".
+            function mystName(units, n) {
+              var one = n === 1;
+              if (currency === 'USD') switch (units) {
+                case 1: return one ? __alloT('stem.money.myst_penny', 'penny') : __alloT('stem.money.myst_pennies', 'pennies');
+                case 5: return one ? __alloT('stem.money.myst_nickel', 'nickel') : __alloT('stem.money.myst_nickels', 'nickels');
+                case 10: return one ? __alloT('stem.money.myst_dime', 'dime') : __alloT('stem.money.myst_dimes', 'dimes');
+                case 25: return one ? __alloT('stem.money.myst_quarter', 'quarter') : __alloT('stem.money.myst_quarters', 'quarters');
+                case 50: return one ? __alloT('stem.money.myst_half', 'half dollar') : __alloT('stem.money.myst_halves', 'half dollars');
+                default: return one ? __alloT('stem.money.myst_dollar', 'dollar coin') : __alloT('stem.money.myst_dollars', 'dollar coins');
+              }
+              return moneyFill(one ? __alloT('stem.money.myst_coin_named', '{name} coin') : __alloT('stem.money.myst_coins_named', '{name} coins'), { name: mystDef(units).name });
+            }
+            function mystSome(units, n) { return n + ' ' + mystName(units, n); }
+            function mystCoinCount(n) { return n === 1 ? __alloT('stem.money.myst_one_coin', '1 coin') : moneyFill(__alloT('stem.money.myst_n_coins', '{n} coins'), { n: n }); }
+            function mystClue(c) {
+              switch (c.k) {
+                case 'count': return moneyFill(__alloT('stem.money.myst_c_count', 'I have {n} coins.'), c);
+                case 'total': return moneyFill(__alloT('stem.money.myst_c_total', 'Together they make {v}.'), { v: mystMoney(c.v) });
+                case 'same': return __alloT('stem.money.myst_c_same', 'All my coins are the same kind.');
+                case 'kinds': return moneyFill(__alloT('stem.money.myst_c_kinds', 'I have exactly {n} different kinds of coin.'), c);
+                case 'none': return moneyFill(__alloT('stem.money.myst_c_none', 'I have no {a}.'), { a: mystName(c.u, 2) });
+                case 'only': return moneyFill(c.list.length === 2 ? __alloT('stem.money.myst_c_only2', 'I have only {a} and {b}, at least one of each.') : __alloT('stem.money.myst_c_only3', 'I have only {a}, {b} and {c}, at least one of each.'),
+                  { a: mystName(c.list[0], 2), b: mystName(c.list[1], 2), c: c.list[2] ? mystName(c.list[2], 2) : '' });
+                default: return moneyFill(c.m === 1 ? __alloT('stem.money.myst_c_times1', 'I have as many {a} as {b}.') : c.m === 2 ? __alloT('stem.money.myst_c_times2', 'I have twice as many {a} as {b}.') : __alloT('stem.money.myst_c_times3', 'I have three times as many {a} as {b}.'), { a: mystName(c.a, 2), b: mystName(c.b, 2) });
+              }
+            }
+            // What the student's coins do instead of the clue.
+            function mystMiss(c, res) {
+              switch (c.k) {
+                case 'count': return moneyFill(__alloT('stem.money.myst_x_count', 'You have {n}.'), { n: mystCoinCount(res.count) });
+                case 'total': return moneyFill(res.total > c.v ? __alloT('stem.money.myst_x_total_more', 'Yours make {t}. That is {d} too much.') : __alloT('stem.money.myst_x_total_less', 'Yours make {t}. That is {d} too little.'), { t: mystMoney(res.total), d: mystMoney(Math.abs(res.total - c.v)) });
+                case 'none': return moneyFill(__alloT('stem.money.myst_x_have', 'You have {n}.'), { n: mystSome(c.u, res.set[c.u]) });
+                case 'times': return moneyFill(__alloT('stem.money.myst_x_times', 'You have {a} and {b}.'), { a: mystSome(c.a, res.set[c.a] || 0), b: mystSome(c.b, res.set[c.b] || 0) });
+                case 'only':
+                  var extra = res.kinds.filter(function(u) { return c.list.indexOf(u) === -1; })[0], gone = c.list.filter(function(u) { return !res.set[u]; })[0];
+                  return extra != null ? moneyFill(__alloT('stem.money.myst_x_have', 'You have {n}.'), { n: mystSome(extra, res.set[extra]) }) : moneyFill(__alloT('stem.money.myst_x_missing', 'You have no {a} yet.'), { a: mystName(gone, 2) });
+                default: return res.kinds.length === 1 ? __alloT('stem.money.myst_x_kind_one', 'You have only 1 kind.') : moneyFill(__alloT('stem.money.myst_x_kinds', 'You have {n} different kinds.'), { n: res.kinds.length });
+              }
+            }
+            function mystMoveText(m) {
+              if (!m) return '';
+              if (m.how === 'swap') return m.done ? __alloT('stem.money.myst_swap_near', 'The number of coins is right. Swap one coin for another kind: the number of coins stays the same and only the total changes.')
+                : moneyFill(m.diff > 0 ? __alloT('stem.money.myst_swap_up', 'The number of coins is right. Swapping 1 {a} for 1 {b} keeps it and adds {d} to the total.') : __alloT('stem.money.myst_swap_down', 'The number of coins is right. Swapping 1 {a} for 1 {b} keeps it and takes {d} off the total.'), { a: mystName(m.from, 1), b: mystName(m.to, 1), d: mystMoney(Math.abs(m.diff)) });
+              if (m.done) return m.fewer ? __alloT('stem.money.myst_trade_near_fewer', 'The total is right. Trade some small coins for one bigger coin of the same value: the total stays and you have fewer coins.') : __alloT('stem.money.myst_trade_near_more', 'The total is right. Trade one coin for smaller coins of the same value: the total stays and you have more coins.');
+              return moneyFill(m.fewer ? __alloT('stem.money.myst_trade_fewer', 'The total is right. {k} make the same as 1 {b}, so that trade keeps the total and leaves fewer coins.') : __alloT('stem.money.myst_trade_more', 'The total is right. 1 {b} makes the same as {k}, so that trade keeps the total and gives more coins.'), { k: mystSome(m.small, m.k), b: mystName(m.big, 1) });
+            }
+            function mystHintText(H, rung) {
+              var many = function(u) { return mystName(u, 2); };
+              if (H.how === 'same') return rung === 1 ? __alloT('stem.money.myst_h_same_1', 'Every coin is the same, so you count up in equal jumps. Try one kind of coin and see where you land.')
+                : rung === 2 ? moneyFill(__alloT('stem.money.myst_h_same_2', '{n} equal jumps land on {v}. How big is one jump?'), { n: H.n, v: mystMoney(H.v) }) : moneyFill(__alloT('stem.money.myst_h_same_3', '{n} × ? = {v}'), { n: H.n, v: mystMoney(H.v) });
+              if (H.how === 'two') return rung === 1 ? moneyFill(__alloT('stem.money.myst_h_two_1', 'Pretend all {n} coins are {a}. How much would they make?'), { n: H.n, a: many(H.a) })
+                : rung === 2 ? moneyFill(__alloT('stem.money.myst_h_two_2', '{n} {a} make {s}. The riddle says {v}, so you need {m} more from the same number of coins.'), { n: H.n, a: many(H.a), s: mystMoney(H.start), v: mystMoney(H.v), m: mystMoney(H.more) })
+                : moneyFill(__alloT('stem.money.myst_h_two_3', 'Changing 1 {a} into 1 {b} adds {d}. How many changes add {m}?'), { a: mystName(H.a, 1), b: mystName(H.b, 1), d: mystMoney(H.step), m: mystMoney(H.more) });
+              if (H.how === 'three') return rung === 1 ? moneyFill(__alloT('stem.money.myst_h_three_1', 'There is at least one of each kind. One of each makes {s}, so the other {l} still have to make {r}.'), { s: mystMoney(H.one), l: mystCoinCount(H.left), r: mystMoney(H.rest) })
+                : rung === 2 ? moneyFill(__alloT('stem.money.myst_h_three_2', 'Choose a number of {a} first. What is left must come from {b} and {c} alone.'), { a: many(H.a), b: many(H.b), c: many(H.c) })
+                : H.fit.length === 1 ? moneyFill(__alloT('stem.money.myst_h_three_3_one', 'Only one number of {a} leaves a total the others can make: {f}.'), { a: many(H.a), f: H.fit[0] })
+                : moneyFill(__alloT('stem.money.myst_h_three_3', 'These numbers of {a} leave a total the others can make: {f}. Test each one.'), { a: many(H.a), f: H.fit.join(', ') });
+              var pair = MR.clues.filter(function(c) { return c.k === 'times'; })[0];
+              if (rung === 1) return __alloT('stem.money.myst_h_free_1', 'First cross out coins that cannot be in the set. Then start with the biggest coin that could be, and see what is left.');
+              if (rung === 2) return pair ? moneyFill(__alloT('stem.money.myst_h_free_pair', 'Put the {a} and {b} in matching groups: {ga} and {gb}. One group makes {v}. How many groups could there be?'), { a: many(pair.a), b: many(pair.b), ga: mystSome(pair.a, pair.m), gb: mystSome(pair.b, 1), v: mystMoney(pair.m * pair.a + pair.b) })
+                : H.over.length ? moneyFill(__alloT('stem.money.myst_h_free_over', 'With {n} coins that make {v}, these are too big to be in the set: {list}.'), { n: H.n, v: mystMoney(H.v), list: H.over.map(many).join(', ') })
+                : moneyFill(__alloT('stem.money.myst_h_free_avg', 'Think about the average: {n} coins make {v}. Some coins must be worth more than that share, and some less.'), { n: H.n, v: mystMoney(H.v) });
+              return moneyFill(__alloT('stem.money.myst_h_free_3', 'The biggest coin in the set is a {a}.'), { a: mystName(H.big, 1) });
+            }
+            function mystOpen(level, num) {
+              var n = num, next = null;
+              // "New riddle" never repeats the one on screen.
+              while (!next || (num == null && next.clues.map(mystClue).join() === MR.clues.map(mystClue).join())) { if (num == null) n = 1 + Math.floor(Math.random() * MYSTERY_MAX); next = mysteryGen(currency, level, n); }
+              upd('mystery', { level: next.level, num: next.num, key: next.key });
+              upd('mysteryNum', null);
+              mystSay(__alloT('stem.money.myst_opened', 'New riddle.') + ' ' + next.clues.map(mystClue).join(' '));
+              moneyFocusSoon('[data-money-myst-riddle]');
+            }
+            function mystAdd(units) {
+              if (myst.done) return;
+              if (myst.tray.length >= MYSTERY_TRAY) { mystSay(moneyFill(__alloT('stem.money.myst_full', 'The purse holds {n} coins at most.'), { n: MYSTERY_TRAY })); return; }
+              mystSet({ tray: myst.tray.concat([units]), checked: null });
+              mystSay(moneyFill(__alloT('stem.money.myst_added', '1 {a} added. {n} in the purse.'), { a: mystName(units, 1), n: mystCoinCount(myst.tray.length + 1) }));
+            }
+            function mystRemove(i) {
+              var u = myst.tray[i], left = myst.tray.filter(function(_, x) { return x !== i; });
+              mystSet({ tray: left, checked: null });
+              mystSay(moneyFill(__alloT('stem.money.myst_removed', '1 {a} taken out. {n} in the purse.'), { a: mystName(u, 1), n: mystCoinCount(left.length) }));
+              moneyFocusSoon(left.length ? '[data-money-myst-piece="' + Math.min(i, left.length - 1) + '"]' : '[data-money-myst-add]');
+            }
+            function mystCheckNow() {
+              if (myst.done) return;
+              if (!myst.tray.length) { mystSay(__alloT('stem.money.myst_empty', 'Put some coins in the purse first.')); mystSet({ checked: [] }); return; }
+              var res = mysteryCheck(MR, myst.tray), sorted = myst.tray.slice().sort(function(a, b) { return a - b; }), last = myst.tries[myst.tries.length - 1];
+              var tries = last && last.join() === sorted.join() ? myst.tries : myst.tries.concat([sorted]).slice(-6);
+              if (!res.ok) {
+                mystSet({ checked: myst.tray, tries: tries, misses: myst.misses + (tries === myst.tries ? 0 : 1) });
+                mystSay(moneyFill(__alloT('stem.money.myst_fit', '{k} of {n} clues fit.'), { k: res.marks.filter(Boolean).length, n: MR.clues.length }) + ' ' + MR.clues.map(function(c, i) { return res.marks[i] ? '' : mystClue(c) + ' ' + mystMiss(c, res); }).filter(Boolean).join(' '));
+                return;
+              }
+              var paid = !isMoneyAnswerShown(mystItemId) && awardMoneyXPOnce('mystery-coins', MR.key, myst.misses ? 6 : 10, 'mystery coins riddle');
+              mystSet({ checked: myst.tray, tries: tries, done: true, paid: paid });
+              mystSay(__alloT('stem.money.myst_solved', 'Solved. Your coins fit every clue.'));
+              moneyFocusSoon('[data-money-myst-done]');
+            }
+            function mystShow() {
+              if (myst.done || myst.misses < 2) return;
+              markMoneyAnswerShown(mystItemId);
+              var tray = []; mysteryKinds(MR.set).forEach(function(u) { for (var i = 0; i < MR.set[u]; i++) tray.push(u); });
+              mystSet({ tray: tray, checked: tray, done: true, shown: true, paid: false });
+              mystSay(__alloT('stem.money.myst_shown', 'Here are the coins.') + ' ' + mysteryKinds(MR.set).map(function(u) { return mystSome(u, MR.set[u]); }).join(', '));
+              moneyFocusSoon('[data-money-myst-done]');
+            }
+            function mystTable(sets, cols, caption, extra, attr) {
+              var cell = { padding: '6px 10px', borderBottom: '1px solid ' + moneyBorder, textAlign: 'center' };
+              return h('div', { style: { overflowX: 'auto' }, tabIndex: 0, role: 'region', 'aria-label': caption }, h('table', Object.assign({ className: 'text-sm', style: { borderCollapse: 'collapse', color: moneyInk } }, attr),
+                h('caption', { className: 'text-sm font-bold', style: { textAlign: 'start', paddingBottom: 4 } }, caption),
+                h('thead', null, h('tr', null, cols.map(function(u) { return h('th', { key: u, scope: 'col', style: cell }, mystName(u, 2)); }),
+                  h('th', { scope: 'col', style: cell }, __alloT('stem.money.myst_t_coins', 'Coins')), h('th', { scope: 'col', style: cell }, __alloT('stem.money.myst_t_total', 'Total')), extra && h('th', { scope: 'col', style: cell }, extra.head))),
+                h('tbody', null, sets.map(function(set, i) {
+                  var hit = mysteryCheck(MR, mystUnits(set)).ok;
+                  return h('tr', { key: i, 'data-money-myst-hit': hit ? 'true' : undefined, style: hit ? { background: moneySoft, color: moneyGreen, fontWeight: 900 } : undefined }, cols.map(function(u) { return h('td', { key: u, style: cell }, set[u] || 0); }),
+                    h('td', { style: cell }, mysteryCount(set)), h('td', { style: cell }, mystMoney(mysteryTotal(set)) + (hit ? ' ✓' : '')), extra && h('td', { style: Object.assign({}, cell, { textAlign: 'start' }) }, extra.cell(set)));
+                }))));
+            }
+            function mystUnits(set) { var list = []; mysteryKinds(set).forEach(function(u) { for (var i = 0; i < set[u]; i++) list.push(u); }); return list; }
+            function renderMystery() {
+              var res = myst.checked && myst.checked.length && myst.checked.join() === myst.tray.join() ? mysteryCheck(MR, myst.tray) : null;
+              var H = mysteryHint(MR), triesCols = MR.pool.filter(function(u) { return myst.tries.some(function(x) { return x.indexOf(u) !== -1; }); });
+              var levelNames = { 1: __alloT('stem.money.myst_l1', '1: One kind'), 2: __alloT('stem.money.myst_l2', '2: Two kinds'), 3: __alloT('stem.money.myst_l3', '3: Three kinds'), 4: __alloT('stem.money.myst_l4', '4: Which kinds?') };
+              var solid = { minHeight: 44, background: moneyAccent, color: ctx.isContrast || ctx.isDark ? '#0b1220' : '#ffffff', border: '1px solid ' + moneyAccent };
+              var cls = 'rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-60';
+              var kinds = mysteryKinds(MR.set), list = myst.done ? mysteryList(MR) : null, rivals = myst.done && MR.level === 4 ? mysteryRivals(MR, 41).slice(0, 8) : [];
+              var move = res && !res.ok ? mystMoveText(mysteryMove(MR, myst.tray)) : '';
+              var numDraft = d.mysteryNum == null ? '' : String(d.mysteryNum).replace(/\D/g, '').slice(0, 4), numOk = Number(numDraft) >= 1;
+              return h('div', moneyPanelProps('space-y-4'),
+                h('div', { role: 'group', 'aria-label': __alloT('stem.money.myst_level', 'Riddle level'), className: 'flex flex-wrap gap-2' }, MYSTERY_LEVELS.map(function(l) {
+                  var on = MR.level === l;
+                  return h('button', { key: l, type: 'button', 'aria-pressed': on, 'data-money-myst-level': l, className: cls, style: on ? solid : learningButton, onClick: function() { if (!on) mystOpen(l); } }, levelNames[l]);
+                })),
+                h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4' },
+                  h('section', { className: 'rounded-xl p-4 space-y-3', style: learningCard, 'aria-labelledby': 'money-myst-h', 'data-money-myst': MR.key },
+                    h('h3', { id: 'money-myst-h', className: 'text-base font-bold', tabIndex: -1, 'data-money-myst-riddle': true }, h('span', { 'aria-hidden': true }, '👛 '), __alloT('stem.money.myst_title', 'What is in my purse?')),
+                    h('ul', { className: 'space-y-2', 'data-money-myst-clues': res ? res.marks.map(Number).join('') : 'open' }, MR.clues.map(function(c, i) {
+                      var ok = res && res.marks[i], bad = res && !res.marks[i];
+                      return h('li', { key: i, className: 'rounded-lg px-3 py-2 text-base', style: { background: moneySoft, border: (bad ? '2px dashed ' : ok ? '2px solid ' : '1px solid ') + (ok ? moneyGreen : bad ? vizRose : moneyBorder) } },
+                        res && h('span', { style: { color: ok ? moneyGreen : vizRose, fontWeight: 900 } }, h('span', { 'aria-hidden': true }, ok ? '✓ ' : '✗ '), h('span', { className: 'sr-only' }, ok ? __alloT('stem.money.myst_fits', 'Fits:') + ' ' : __alloT('stem.money.myst_not_yet', 'Not yet:') + ' ')),
+                        mystClue(c), bad && h('span', { className: 'block text-sm font-bold', style: { color: vizRose } }, mystMiss(c, res)));
+                    })),
+                    move && h('p', { className: 'text-sm font-bold', 'data-money-myst-move': true }, '💡 ' + move),
+                    myst.hints > 0 && !myst.done && h('div', { className: 'rounded-lg p-3 space-y-1', style: { background: moneySoft, border: '2px solid ' + vizWarm }, 'data-money-myst-hints': myst.hints },
+                      h('p', { className: 'text-sm font-bold' }, moneyFill(__alloT('stem.money.myst_hint_n', 'Hint {n} of 3'), { n: myst.hints })),
+                      Array.from({ length: myst.hints }, function(_, i) { return h('p', { key: i, className: 'text-sm' }, mystHintText(H, i + 1)); }))),
+                  h('section', { className: 'rounded-xl p-4 space-y-3', style: learningCard, 'aria-labelledby': 'money-myst-p' },
+                    h('h3', { id: 'money-myst-p', className: 'text-base font-bold' }, __alloT('stem.money.myst_purse', 'Your purse'), ': ', h('span', { 'data-money-myst-n': myst.tray.length }, mystCoinCount(myst.tray.length))),
+                    !myst.done && h('div', { role: 'group', 'aria-label': __alloT('stem.money.myst_palette', 'Coins you can add'), className: 'flex flex-wrap gap-2' }, MR.pool.map(function(u) {
+                      return h('button', { key: u, type: 'button', 'data-money-myst-add': u, onClick: function() { mystAdd(u); }, 'aria-label': moneyFill(__alloT('stem.money.myst_add', 'Add 1 {a}, {v}'), { a: mystName(u, 1), v: mystMoney(u) }),
+                        className: 'rounded-lg px-2 py-2 text-xs font-bold flex flex-col items-center justify-end gap-1', style: Object.assign({}, learningButton, { minWidth: 72 }) }, renderCoinVisual(mystDef(u), true), h('span', null, '+ ' + mystName(u, 1)));
+                    })),
+                    h('div', { className: 'flex flex-wrap items-center gap-2 rounded-lg p-3', style: { background: moneySoft, border: '2px dashed ' + moneyBorder, minHeight: 76 }, 'data-money-myst-tray': myst.tray.join() },
+                      !myst.tray.length && h('p', { className: 'text-sm' }, myst.checked ? __alloT('stem.money.myst_empty', 'Put some coins in the purse first.') : __alloT('stem.money.myst_start', 'Choose coins to put them here. Choose a coin in the purse to take it out.')),
+                      myst.tray.map(function(u, i) {
+                        return myst.done ? h('span', { key: i, style: { display: 'inline-flex' } }, renderCoinVisual(mystDef(u), true))
+                          : h('button', { key: i, type: 'button', 'data-money-myst-piece': i, onClick: function() { mystRemove(i); }, 'aria-label': moneyFill(__alloT('stem.money.myst_take', 'Take out 1 {a}'), { a: mystName(u, 1) }), className: 'rounded-full flex items-center justify-center', style: { minWidth: 44, minHeight: 44 } }, renderCoinVisual(mystDef(u), true));
+                      })),
+                    h('div', { className: 'flex flex-wrap gap-2' },
+                      !myst.done && h('button', { type: 'button', 'data-money-myst-check': true, className: cls, style: solid, onClick: mystCheckNow }, __alloT('stem.money.myst_check', 'Check my coins')),
+                      !myst.done && h('button', { type: 'button', 'data-money-myst-hint': true, disabled: myst.hints >= 3, className: cls, style: learningButton, onClick: function() { if (myst.hints >= 3) return; mystSet({ hints: myst.hints + 1 }); mystSay(mystHintText(H, myst.hints + 1)); } }, myst.hints >= 3 ? __alloT('stem.money.myst_no_hints', 'No more hints') : __alloT('stem.money.myst_hint', 'Get a hint')),
+                      !myst.done && myst.tray.length > 0 && h('button', { type: 'button', 'data-money-myst-clear': true, className: cls, style: learningButton, onClick: function() { mystSet({ tray: [], checked: null }); mystSay(__alloT('stem.money.myst_cleared', 'The purse is empty.')); moneyFocusSoon('[data-money-myst-add]'); } }, __alloT('stem.money.myst_clear', 'Empty the purse')),
+                      !myst.done && myst.misses >= 2 && h('button', { type: 'button', 'data-money-myst-show': true, className: cls, style: learningButton, onClick: mystShow }, __alloT('stem.money.myst_show', 'Show the coins (no points)')),
+                      h('button', { type: 'button', 'data-money-myst-new': true, className: cls, style: myst.done ? solid : learningButton, onClick: function() { mystOpen(MR.level); } }, __alloT('stem.money.myst_new', 'New riddle')),
+                      myst.done && MR.level < 4 && h('button', { type: 'button', 'data-money-myst-up': true, className: cls, style: learningButton, onClick: function() { mystOpen(MR.level + 1); } }, moneyFill(__alloT('stem.money.myst_up', 'Try level {n}'), { n: MR.level + 1 }))))),
+                myst.done && h('section', { tabIndex: -1, className: 'rounded-xl p-4 space-y-3', style: Object.assign({}, learningCard, { border: '2px solid ' + moneyGreen }), 'data-money-myst-done': myst.shown ? 'shown' : 'solved', 'aria-labelledby': 'money-myst-d' },
+                  h('h3', { id: 'money-myst-d', className: 'text-base font-bold', style: { color: moneyGreen } }, myst.shown ? __alloT('stem.money.myst_shown', 'Here are the coins.') : '✓ ' + __alloT('stem.money.myst_solved', 'Solved. Your coins fit every clue.')),
+                  h('p', { className: 'text-sm font-bold', 'data-money-myst-proof': true }, kinds.map(function(u) { return MR.set[u] + ' × ' + mystMoney(u); }).join(' + ') + ' = ' + (kinds.length > 1 ? kinds.map(function(u) { return mystMoney(u * MR.set[u]); }).join(' + ') + ' = ' : '') + mystMoney(MR.total)),
+                  !myst.shown && !myst.paid && h('p', { className: 'text-sm' }, __alloT('stem.money.myst_again', 'You have already finished or seen this riddle, so it earns no more points.')),
+                  list && mystTable(list, MR.level === 1 ? MR.pool : MR.clues[1].list, MR.level === 1 ? moneyFill(__alloT('stem.money.myst_list_same', 'Every way to have {n} coins of one kind'), { n: MR.n }) : moneyFill(__alloT('stem.money.myst_list', 'Every way to have {n} coins of these kinds, at least one of each'), { n: MR.n }), null, { 'data-money-myst-list': list.length }),
+                  list && h('p', { className: 'text-sm' }, moneyFill(__alloT('stem.money.myst_list_why', 'Only one row makes {v}. That is why the riddle has one answer.'), { v: mystMoney(MR.total) })),
+                  MR.level === 4 && mystTable([MR.set].concat(rivals), MR.pool.filter(function(u) { return [MR.set].concat(rivals).some(function(s) { return s[u]; }); }), moneyFill(__alloT('stem.money.myst_rivals', 'Sets of {n} coins that make {v}'), { n: MR.n, v: mystMoney(MR.total) }),
+                    { head: __alloT('stem.money.myst_t_clue', 'Clue it breaks'), cell: function(set) { var broken = MR.clues.filter(function(c) { return !mysteryClueOk(c, set); })[0]; return broken ? mystClue(broken) : __alloT('stem.money.myst_none', 'None'); } }, { 'data-money-myst-rivals': rivals.length })),
+                !myst.done && myst.tries.length > 0 && h('section', { className: 'rounded-xl p-4 space-y-2', style: learningCard }, mystTable(myst.tries.map(mysterySetOf), triesCols, __alloT('stem.money.myst_tries', 'Sets you have checked'), null, { 'data-money-myst-tries': myst.tries.length }),
+                  myst.tries.length > 1 && h('p', { className: 'text-sm' }, __alloT('stem.money.myst_tries_look', 'What changed from one row to the next, and what did it do to the total?'))),
+                h('details', { className: 'rounded-xl p-3', style: learningCard },
+                  h('summary', { className: 'cursor-pointer text-sm font-bold', style: { minHeight: 32 } }, __alloT('stem.money.myst_share', 'Open the same riddle as someone else')),
+                  h('p', { className: 'text-sm mb-2' }, moneyFill(__alloT('stem.money.myst_share_how', 'Every riddle has a number. Pick the same currency and level, then type a number from 1 to {n}. This one is {k}.'), { n: MYSTERY_MAX, k: MR.num })),
+                  h('div', { className: 'flex flex-wrap items-center gap-2' },
+                    h('label', { htmlFor: 'money-myst-num', className: 'text-sm font-bold' }, __alloT('stem.money.myst_num', 'Riddle number')),
+                    h('input', { id: 'money-myst-num', type: 'text', inputMode: 'numeric', autoComplete: 'off', value: numDraft, onChange: function(e) { upd('mysteryNum', e.target.value.replace(/\D/g, '').slice(0, 4)); }, className: 'rounded-lg px-2 text-center font-bold', style: Object.assign({}, learningButton, { width: 90, fontSize: 16 }) }),
+                    h('button', { type: 'button', disabled: !numOk, 'data-money-myst-open': true, className: cls, style: learningButton, onClick: function() { if (numOk) mystOpen(MR.level, Number(numDraft)); } }, __alloT('stem.money.myst_open', 'Open')))));
+            }
+
+            // ── Every way: find them all, and know that none is missing ──
+            var waysSaved = d.ways && typeof d.ways === 'object' && !Array.isArray(d.ways) ? d.ways : {};
+            var WY = tab === 'ways' ? waysGen(currency, WAYS_LEVELS.indexOf(waysSaved.level) !== -1 ? waysSaved.level : mysteryLevelFor(grade, ctx.gradeLevel), waysSaved.num || 1) : null;
+            var WAYS_GUESS = ['few', 'some', 'many'];
+            var way = { draft: [], found: [], sorted: false, guess: null, misses: 0, claims: 0, hints: 0, shown: 0, note: null, done: false, paid: false };
+            if (WY) {
+              way.draft = WY.pool.map(function(_, i) { return waysSaved.key === WY.key && Array.isArray(waysSaved.draft) ? mysteryClamp(waysSaved.draft[i] || 0, 0, MYSTERY_TRAY) : 0; });
+              if (waysSaved.key === WY.key) {
+                way.found = waysClean(WY, waysSaved.found);
+                way.sorted = waysSaved.sorted === true; way.paid = waysSaved.paid === true;
+                way.guess = WAYS_GUESS.indexOf(waysSaved.guess) !== -1 ? waysSaved.guess : null;
+                ['misses', 'claims', 'shown'].forEach(function(k) { way[k] = mysteryClamp(waysSaved[k] || 0, 0, 99); });
+                way.hints = mysteryClamp(waysSaved.hints || 0, 0, 3);
+                way.note = waysSaved.note && typeof waysSaved.note === 'object' && typeof waysSaved.note.k === 'string' ? waysSaved.note : null;
+                way.done = waysSaved.done === true && way.found.length === WY.all.length;
+              }
+              if (way.sorted || way.done) way.found = WY.all.filter(function(w) { return way.found.some(function(x) { return x.join() === w.join(); }); });
+            }
+            var waysItemId = WY ? moneyItemId('every-way', WY.same) : '';
+            function waysSet(patch) { upd('ways', Object.assign({}, way, { level: WY.level, num: WY.num, key: WY.key }, patch)); }
+            function waysAsk() {
+              var v = { v: mystMoney(WY.total), list: WY.pool.map(function(u) { return mystName(u, 2); }).join(', '), m: WY.limit };
+              return moneyFill(WY.limit ? __alloT('stem.money.ways_ask_limit', 'Find every way to make {v} with at most {m} coins. You can use: {list}.') : __alloT('stem.money.ways_ask', 'Find every way to make {v}. You can use: {list}.'), v);
+            }
+            function waysSay(w) { return WY.pool.map(function(u, i) { return w[i] ? mystSome(u, w[i]) : ''; }).filter(Boolean).join(', '); }
+            function waysNoteText(note) {
+              var v = note.v && typeof note.v === 'object' ? note.v : {}, miss = waysMissing(WY, way.found)[0];
+              switch (note.k) {
+                case 'empty': return __alloT('stem.money.ways_n_empty', 'Choose some coins first.');
+                case 'over': return moneyFill(__alloT('stem.money.ways_n_over', 'Those coins make {t}. That is {d} too much.'), { t: mystMoney(Number(v.total) || 0), d: mystMoney(Number(v.diff) || 0) });
+                case 'under': return moneyFill(__alloT('stem.money.ways_n_under', 'Those coins make {t}. That is {d} too little.'), { t: mystMoney(Number(v.total) || 0), d: mystMoney(Number(v.diff) || 0) });
+                case 'limit': return moneyFill(__alloT('stem.money.ways_n_limit', 'The total is right, but you used {n}. The limit is {m}. Trade small coins for a bigger one.'), { n: mystCoinCount(Number(v.coins) || 0), m: WY.limit });
+                case 'again': return __alloT('stem.money.ways_n_again', 'You already have this way. The order of the coins does not matter, only how many of each kind.');
+                case 'new': return __alloT('stem.money.ways_n_new', 'That is a new way. It is on your list.');
+                case 'shown': return __alloT('stem.money.ways_n_shown', 'One way was added for you, so this puzzle earns no points.');
+                default:
+                  if (!miss) return '';
+                  return way.claims < 2 ? __alloT('stem.money.ways_n_more', 'Not yet: at least one way is missing. Put your list in order and look for a jump.')
+                    : moneyFill(miss[0] ? __alloT('stem.money.ways_n_group', 'Look at the ways with exactly {k}. At least one is missing there.') : __alloT('stem.money.ways_n_group_none', 'Look at the ways with no {b}. At least one is missing there.'), { k: mystSome(WY.pool[0], miss[0]), b: mystName(WY.pool[0], 2) });
+              }
+            }
+            function waysHintText(rung) {
+              var gone = waysMissing(WY, way.found), miss = gone[0] || WY.all[0], big = WY.pool[0], v = { b: mystName(big, 2), k: mystSome(big, miss[0]), r: mystMoney(WY.total - miss[0] * big), rest: WY.pool.slice(1).map(function(u) { return mystName(u, 2); }).join(', '), j: WY.pool.slice(0, -1).map(function(u, i) { return mystSome(u, miss[i]); }).join(', ') };
+              if (rung === 1) return moneyFill(__alloT('stem.money.ways_h1', 'Work in order. Start with as many {b} as fit, then use one fewer, and one fewer again, until you use none.'), v);
+              if (!gone.length) return __alloT('stem.money.ways_h_check', 'Put your list in order and check every step. If no step is skipped, you have them all.');
+              if (rung === 2) return moneyFill(miss[0] ? __alloT('stem.money.ways_h2', 'Use exactly {k}. That leaves {r}. Make it from these only: {rest}.') : __alloT('stem.money.ways_h2_none', 'Use no {b} at all. Make {r} from these only: {rest}.'), v);
+              var swap = waysTrades(WY, WY.all[0])[0];
+              return WY.pool.length === 2 ? moneyFill(__alloT('stem.money.ways_h3_two', 'Trade {a} for {n}. The total stays the same, and you have a different way.'), { a: mystSome(big, swap.m), n: mystSome(WY.pool[1], swap.n) })
+                : moneyFill(__alloT('stem.money.ways_h3', 'Still missing: a way with exactly {j}.'), v);
+            }
+            function waysOpen(level) {
+              var next = null;
+              while (!next || next.same === WY.same) next = waysGen(currency, level, 1 + Math.floor(Math.random() * MYSTERY_MAX));
+              upd('ways', { level: next.level, num: next.num, key: next.key });
+              mystSay(__alloT('stem.money.ways_opened', 'New puzzle.'));
+              moneyFocusSoon('[data-money-ways-h]');
+            }
+            function waysStep(i, by) {
+              var next = way.draft.slice();
+              next[i] = mysteryClamp(next[i] + by, 0, MYSTERY_TRAY);
+              if (way.done || next[i] === way.draft[i]) return;
+              waysSet({ draft: next, note: null });
+              mystSay(mystSome(WY.pool[i], next[i]));
+            }
+            function waysAdd() {
+              if (way.done) return;
+              var res = waysJudge(WY, way.draft, way.found), wrong = res.k === 'over' || res.k === 'under' || res.k === 'limit';
+              waysSet(res.k === 'new' ? { found: way.found.concat([way.draft]), note: res, hints: 0 } : { note: res, misses: way.misses + (wrong ? 1 : 0) });
+              mystSay(waysNoteText(res) + (res.k === 'new' ? ' ' + waysSay(way.draft) : ''));
+            }
+            function waysFinish(found, shown) {
+              var paid = !shown && !isMoneyAnswerShown(waysItemId) && awardMoneyXPOnce('every-way', WY.same, way.misses + way.claims ? 8 : 12, 'every way to make an amount');
+              waysSet({ found: found, done: true, paid: paid, note: null, shown: shown });
+              mystSay(moneyFill(__alloT('stem.money.ways_all', 'That is all of them: {n} ways.'), { n: WY.all.length }));
+              moneyFocusSoon('[data-money-ways-done]');
+            }
+            function waysClaim() {
+              if (way.done) return;
+              if (!waysMissing(WY, way.found).length) { waysFinish(way.found, way.shown); return; }
+              way.claims += 1;
+              waysSet({ claims: way.claims, note: { k: 'more' } });
+              mystSay(waysNoteText({ k: 'more' }));
+            }
+            function waysShowOne() {
+              var miss = waysMissing(WY, way.found)[0];
+              if (!miss || way.done || way.claims < 2) return;
+              markMoneyAnswerShown(waysItemId);
+              waysSet({ found: way.found.concat([miss]), shown: way.shown + 1, note: { k: 'shown' }, hints: 0 });
+              mystSay(waysNoteText({ k: 'shown' }) + ' ' + waysSay(miss));
+            }
+            function waysTable(list, caption, ordered, use) {
+              var cell = { padding: '6px 9px', borderBottom: '1px solid ' + moneyBorder, textAlign: 'center', whiteSpace: 'nowrap' };
+              return h('div', { style: { overflowX: 'auto' }, tabIndex: 0, role: 'region', 'aria-label': caption }, h('table', { className: 'text-sm', 'data-money-ways-list': list.length, style: { borderCollapse: 'collapse', color: moneyInk } },
+                h('caption', { className: 'text-sm font-bold', style: { textAlign: 'start', paddingBottom: 4 } }, caption),
+                h('thead', null, h('tr', null, WY.pool.map(function(u) { return h('th', { key: u, scope: 'col', style: cell }, h('span', { 'aria-hidden': true }, mystMoney(u)), h('span', { className: 'sr-only' }, mystName(u, 2))); }), h('th', { scope: 'col', style: cell }, __alloT('stem.money.myst_t_coins', 'Coins')), use && h('th', { scope: 'col', style: cell }, h('span', { className: 'sr-only' }, __alloT('stem.money.ways_t_use', 'Start from this way')))) ),
+                h('tbody', null, list.map(function(w, i) {
+                  var jump = ordered && i > 0 && list[i - 1][0] !== w[0], again = !way.done && way.note && way.note.k === 'again' && w.join() === way.draft.join();
+                  return h('tr', { key: w.join(), 'data-money-ways-row': w.join('-'), 'data-money-ways-jump': jump || undefined, style: again ? { background: moneySoft, fontWeight: 900 } : undefined },
+                    w.map(function(n, k) { return h('td', { key: k, style: Object.assign({}, cell, jump ? { borderTop: '3px solid ' + moneyGreen } : {}, ordered && k === 0 ? { fontWeight: 900 } : {}) }, n); }),
+                    h('td', { style: Object.assign({}, cell, jump ? { borderTop: '3px solid ' + moneyGreen } : {}) }, waysCoins(w)),
+                    use && h('td', { style: Object.assign({}, cell, { padding: 2 }) }, h('button', { type: 'button', 'data-money-ways-use': i, className: 'rounded-lg px-2 text-xs font-bold', style: Object.assign({}, learningButton, { minHeight: 44, minWidth: 44 }), 'aria-label': moneyFill(__alloT('stem.money.ways_use_aria', 'Start from this way: {w}'), { w: waysSay(w) }), onClick: function() { waysSet({ draft: w, note: null }); mystSay(waysSay(w)); moneyFocusSoon('[data-money-ways-trade], [data-money-ways-step]'); } }, __alloT('stem.money.ways_use', 'Use'))));
+                }))));
+            }
+            function renderWays() {
+              var solid = { minHeight: 44, background: moneyAccent, color: ctx.isContrast || ctx.isDark ? '#0b1220' : '#ffffff', border: '1px solid ' + moneyAccent }, cls = 'rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-60';
+              var levelNames = { 1: __alloT('stem.money.ways_l1', '1: Two kinds'), 2: __alloT('stem.money.ways_l2', '2: Three kinds'), 3: __alloT('stem.money.ways_l3', '3: Longer lists'), 4: __alloT('stem.money.ways_l4', '4: With a coin limit') };
+              var guesses = { few: __alloT('stem.money.ways_g_few', 'Fewer than 5'), some: __alloT('stem.money.ways_g_some', '5 to 8'), many: __alloT('stem.money.ways_g_many', 'More than 8') };
+              var actual = WY.all.length < 5 ? 'few' : WY.all.length < 9 ? 'some' : 'many', bad = way.note && ['new', 'shown'].indexOf(way.note.k) === -1;
+              var trades = !way.done && waysTotal(WY.pool, way.draft) === WY.total ? waysTrades(WY, way.draft) : [], groups = way.done ? waysGroups(WY) : [], counts = WY.all.map(waysCoins);
+              return h('div', moneyPanelProps('space-y-4'),
+                h('div', { role: 'group', 'aria-label': __alloT('stem.money.ways_level', 'Puzzle level'), className: 'flex flex-wrap gap-2' }, WAYS_LEVELS.map(function(l) {
+                  var on = WY.level === l;
+                  return h('button', { key: l, type: 'button', 'aria-pressed': on, 'data-money-ways-level': l, className: cls, style: on ? solid : learningButton, onClick: function() { if (!on) waysOpen(l); } }, levelNames[l]);
+                })),
+                h('section', { className: 'rounded-xl p-4 space-y-3', style: learningCard, 'aria-labelledby': 'money-ways-h', 'data-money-ways': WY.key },
+                  h('h3', { id: 'money-ways-h', tabIndex: -1, 'data-money-ways-h': true, className: 'text-lg font-bold' }, waysAsk()),
+                  !way.done && (way.guess || !way.found.length) && h('div', { role: 'group', 'aria-labelledby': 'money-ways-g', className: 'space-y-1' },
+                    h('p', { id: 'money-ways-g', className: 'text-sm' }, __alloT('stem.money.ways_guess', 'First, guess: how many ways will there be? A guess costs nothing.')),
+                    h('div', { className: 'flex flex-wrap gap-2' }, WAYS_GUESS.map(function(g) { return h('button', { key: g, type: 'button', 'aria-pressed': way.guess === g, disabled: way.found.length > 0 && way.guess !== g, 'data-money-ways-guess': g, className: cls, style: way.guess === g ? solid : learningButton, onClick: function() { waysSet({ guess: g }); } }, guesses[g]); })))),
+                h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4' },
+                  !way.done && h('section', { className: 'rounded-xl p-4 space-y-3', style: learningCard, 'aria-labelledby': 'money-ways-b' },
+                    h('h3', { id: 'money-ways-b', className: 'text-base font-bold' }, __alloT('stem.money.ways_build', 'Build one way')),
+                    WY.pool.map(function(u, i) {
+                      return h('div', { key: u, role: 'group', 'aria-label': mystName(u, 2), className: 'flex items-center gap-2' },
+                        h('span', { style: { width: 48, flex: '0 0 48px', display: 'inline-flex', justifyContent: 'center' } }, renderCoinVisual(mystDef(u), true)),
+                        h('button', { type: 'button', 'data-money-ways-step': u + '-', 'aria-label': moneyFill(__alloT('stem.money.ways_less', '1 {a} less'), { a: mystName(u, 1) }), 'aria-disabled': way.draft[i] ? undefined : 'true', className: 'rounded-lg text-lg font-bold', style: Object.assign({}, learningButton, { minWidth: 44, minHeight: 44 }), onClick: function() { waysStep(i, -1); } }, '−'),
+                        h('span', { 'data-money-ways-n': u, className: 'text-lg font-bold', style: { minWidth: 26, textAlign: 'center' } }, way.draft[i]),
+                        h('button', { type: 'button', 'data-money-ways-step': u + '+', 'aria-label': moneyFill(__alloT('stem.money.ways_more', '1 {a} more'), { a: mystName(u, 1) }), className: 'rounded-lg text-lg font-bold', style: Object.assign({}, learningButton, { minWidth: 44, minHeight: 44 }), onClick: function() { waysStep(i, 1); } }, '+'),
+                        h('span', { className: 'text-sm', style: { flex: '1 1 72px', minWidth: 0 } }, mystName(u, way.draft[i]) + ' (' + mystMoney(u) + ')'));
+                    }),
+                    trades.length > 0 && h('div', { className: 'space-y-1' },
+                      h('p', { className: 'text-sm font-bold' }, __alloT('stem.money.ways_trade_title', 'A trade keeps the total and gives a new way:')),
+                      h('div', { className: 'flex flex-wrap gap-2' }, trades.map(function(x) {
+                        return h('button', { key: x.from, type: 'button', 'data-money-ways-trade': WY.pool[x.from], className: cls, style: learningButton, onClick: function() { var next = way.draft.slice(); next[x.from] -= x.m; next[x.to] += x.n; waysSet({ draft: next, note: null }); mystSay(waysSay(next)); } },
+                          moneyFill(__alloT('stem.money.ways_trade', '{a} for {n}'), { a: mystSome(WY.pool[x.from], x.m), n: mystSome(WY.pool[x.to], x.n) }));
+                      }))),
+                    h('div', { className: 'flex flex-wrap gap-2' },
+                      h('button', { type: 'button', 'data-money-ways-add': true, className: cls, style: solid, onClick: waysAdd }, __alloT('stem.money.ways_add', 'Add to my list')),
+                      h('button', { type: 'button', 'data-money-ways-hint': true, disabled: way.hints >= 3, className: cls, style: learningButton, onClick: function() { if (way.hints >= 3) return; waysSet({ hints: way.hints + 1 }); mystSay(waysHintText(way.hints + 1)); } }, way.hints >= 3 ? __alloT('stem.money.myst_no_hints', 'No more hints') : __alloT('stem.money.myst_hint', 'Get a hint'))),
+                    way.note && h('p', { className: 'text-sm font-bold', 'data-money-ways-note': way.note.k, style: { color: bad ? vizRose : moneyGreen } }, waysNoteText(way.note)),
+                    way.hints > 0 && h('div', { className: 'rounded-lg p-3 space-y-1', style: { background: moneySoft, border: '2px solid ' + vizWarm }, 'data-money-ways-hints': way.hints },
+                      h('p', { className: 'text-sm font-bold' }, moneyFill(__alloT('stem.money.myst_hint_n', 'Hint {n} of 3'), { n: way.hints })),
+                      Array.from({ length: way.hints }, function(_, i) { return h('p', { key: i, className: 'text-sm' }, waysHintText(i + 1)); }))),
+                  !way.done && h('section', { className: 'rounded-xl p-4 space-y-3', style: learningCard, 'aria-labelledby': 'money-ways-l' },
+                    h('h3', { id: 'money-ways-l', className: 'text-base font-bold' }, moneyFill(__alloT('stem.money.ways_mine', 'My list: {n}'), { n: way.found.length })),
+                    way.found.length ? waysTable(way.found, way.sorted ? moneyFill(__alloT('stem.money.ways_cap_sorted', 'In order: the most {b} first'), { b: mystName(WY.pool[0], 2) }) : __alloT('stem.money.ways_cap', 'In the order you found them'), way.sorted, true)
+                      : h('p', { className: 'text-sm' }, __alloT('stem.money.ways_none', 'Nothing here yet. Build a way and add it.')),
+                    h('div', { className: 'flex flex-wrap gap-2' },
+                      way.found.length > 1 && !way.sorted && h('button', { type: 'button', 'data-money-ways-sort': true, className: cls, style: learningButton, onClick: function() { waysSet({ sorted: true }); mystSay(__alloT('stem.money.ways_sorted', 'Your list is in order.')); moneyFocusSoon('[data-money-ways-claim]'); } }, __alloT('stem.money.ways_sort', 'Put my list in order')),
+                      way.found.length > 0 && h('button', { type: 'button', 'data-money-ways-claim': true, className: cls, style: way.found.length > 1 ? solid : learningButton, onClick: waysClaim }, __alloT('stem.money.ways_claim', 'I found them all')),
+                      way.claims >= 2 && waysMissing(WY, way.found).length > 0 && h('button', { type: 'button', 'data-money-ways-show': true, className: cls, style: learningButton, onClick: waysShowOne }, __alloT('stem.money.ways_show', 'Show one way (no points)')),
+                      h('button', { type: 'button', 'data-money-ways-new': true, className: cls, style: learningButton, onClick: function() { waysOpen(WY.level); } }, __alloT('stem.money.ways_new', 'New puzzle')))),
+                  way.done && h('section', { tabIndex: -1, className: 'rounded-xl p-4 space-y-3', style: Object.assign({}, learningCard, { border: '2px solid ' + moneyGreen }), 'data-money-ways-done': way.shown ? 'shown' : 'solved', 'aria-labelledby': 'money-ways-d' },
+                    h('h3', { id: 'money-ways-d', className: 'text-base font-bold', style: { color: moneyGreen } }, '✓ ' + moneyFill(__alloT('stem.money.ways_all', 'That is all of them: {n} ways.'), { n: WY.all.length })),
+                    way.guess && h('p', { className: 'text-sm', 'data-money-ways-guess-back': way.guess === actual ? 'right' : 'other' }, moneyFill(way.guess === actual ? __alloT('stem.money.ways_guess_right', 'You guessed “{g}”, and that fits.') : __alloT('stem.money.ways_guess_other', 'You guessed “{g}”. Were there more or fewer than you expected?'), { g: guesses[way.guess] })),
+                    way.shown > 0 ? h('p', { className: 'text-sm' }, __alloT('stem.money.ways_shown', 'Some ways were shown, so this puzzle earns no points.'))
+                      : !way.paid && h('p', { className: 'text-sm' }, __alloT('stem.money.ways_again', 'You have already finished this puzzle, so it earns no more points.')),
+                    h('div', { className: 'flex flex-wrap gap-2' },
+                      h('button', { type: 'button', 'data-money-ways-new': true, className: cls, style: solid, onClick: function() { waysOpen(WY.level); } }, __alloT('stem.money.ways_new', 'New puzzle')),
+                      WY.level < 4 && h('button', { type: 'button', 'data-money-ways-up': true, className: cls, style: learningButton, onClick: function() { waysOpen(WY.level + 1); } }, moneyFill(__alloT('stem.money.myst_up', 'Try level {n}'), { n: WY.level + 1 }))),
+                    h('h4', { className: 'text-sm font-bold' }, __alloT('stem.money.ways_how', 'How can you be sure that none is missing?')),
+                    h('p', { className: 'text-sm' }, moneyFill(__alloT('stem.money.ways_why', 'The list goes in order. It starts with the most {b} that fit, then uses one fewer each time, down to the fewest that work. In each group the next coin goes down in the same way. No step is skipped, so nothing can hide.'), { b: mystName(WY.pool[0], 2) })),
+                    h('ul', { className: 'text-sm', 'data-money-ways-sum': groups.map(function(g) { return g.ways; }).join('+') }, groups.map(function(g) { return h('li', { key: g.n }, moneyFill(g.ways === 1 ? __alloT('stem.money.ways_group_one', '{k}: 1 way') : __alloT('stem.money.ways_group', '{k}: {n} ways'), { k: mystSome(WY.pool[0], g.n), n: g.ways })); })),
+                    groups.length > 1 && h('p', { className: 'text-sm font-bold' }, groups.map(function(g) { return g.ways; }).join(' + ') + ' = ' + WY.all.length),
+                    h('p', { className: 'text-sm' }, moneyFill(__alloT('stem.money.ways_range', 'The fewest coins you can use is {lo}, and the most is {hi}.'), { lo: Math.min.apply(null, counts), hi: Math.max.apply(null, counts) }))),
+                  way.done && h('section', { className: 'rounded-xl p-4', style: learningCard }, waysTable(WY.all, moneyFill(__alloT('stem.money.ways_cap_all', 'Every way to make {v}'), { v: mystMoney(WY.total) }), true, false))));
+            }
+
+            // ── "Start here": the next step for this grade, in one button ──
+            function moneyStepTitle(id) {
+              switch (id) {
+                case 'count': return __alloT('stem.money.path_count', 'Count 3 sets of coins');
+                case 'riddles': return __alloT('stem.money.path_riddles', 'Solve 3 mystery coin riddles');
+                case 'ways': return __alloT('stem.money.path_ways', 'Find every way to make an amount');
+                case 'change': return __alloT('stem.money.path_change', 'Make change 3 times');
+                case 'cart': return __alloT('stem.money.path_cart', 'Add up a shopping cart');
+                case 'tip': return __alloT('stem.money.path_tip', 'Work out 3 tips');
+                case 'sale': return __alloT('stem.money.path_sale', 'Work out 3 sale prices');
+                case 'unit': return __alloT('stem.money.path_unit', 'Find the better deal 3 times');
+                case 'coupons': return __alloT('stem.money.path_coupons', 'Stack coupons in order 3 times');
+                case 'exchange': return __alloT('stem.money.path_exchange', 'Convert 3 amounts of money');
+                default: return __alloT('stem.money.path_quiz', 'Answer 3 money questions right');
+              }
+            }
+            function openMoneyStep(step) {
+              var go = function(tabId, targets) { upd('tab', tabId); moneyFocusSoon(targets); };
+              // Practice mode prints these totals, so switching to Challenge Mode counts them as shown.
+              var askTotals = function() {
+                if (challengeMode) return;
+                if (placed.length) markMoneyAnswerShown(coinCountItemId);
+                if (cart.length) markMoneyAnswerShown(groceryMathItemId);
+                ['coinGuess', 'coinGuessFb', 'cartGuessSubtotal', 'cartGuessTax', 'cartGuessTotal', 'cartCheckoutFb'].forEach(function(k) { upd(k, null); });
+                upd('challengeMode', true);
+              };
+              switch (step.id) {
+                case 'count':
+                  var stale = !challengeMode || !placed.length || coinLocked || (d.coinGuessFb && d.coinGuessFb.ok);
+                  askTotals();
+                  if (stale) {
+                    var small = MYSTERY_POOLS[currency] || MYSTERY_POOLS.USD, n = 4 + Math.floor(Math.random() * 4), stamp = Date.now();
+                    upd('placed', Array.from({ length: n }, function(_, i) { return small[Math.floor(Math.random() * small.length)]; }).sort(function(a, b) { return b - a; }).map(function(u, i) { var c = mystDef(u); return { name: c.name, value: c.value, id: stamp + '-p' + i }; }));
+                    upd('coinGuess', null); upd('coinGuessFb', null);
+                  }
+                  go('coins', '#money-tool-panel input'); break;
+                case 'riddles': go('mystery', '[data-money-myst-riddle]'); break;
+                case 'ways': go('ways', '[data-money-ways-h]'); break;
+                case 'change': if (!changePaid || changeSolved || changeLocked) genChangeProblem(); go('change', '#money-tool-panel input'); break;
+                case 'cart': askTotals(); go('store', []); break;
+                case 'tip': if ((d.tipMode || 'tip') !== 'tip' || !d.tipBill || d.tipFeedback) genTipProblem(); go('tips', '#money-tool-panel input'); break;
+                case 'sale': if (d.tipMode !== 'discount' || !d.discOriginal || d.discFeedback) genDiscountProblem(); go('tips', '#money-tool-panel input'); break;
+                case 'unit': if (!d.upItem || d.upFeedback) genUnitPriceProblem(); go('cents', '[data-money-step="unit"] .grid button'); break;
+                case 'coupons': if (d.csOriginal == null || d.csFb) genCouponStack(); go('cents', '[data-money-step="coupons"] input'); break;
+                case 'exchange': if (!d.exchFrom || (d.exchFeedback && d.exchFeedback.ok)) genExchangeProblem(); go('exchange', '#money-tool-panel input'); break;
+                default: if (d.fqIdx == null || d.fqFb) genFinQuiz(); upd('finSub', 'quiz'); go('finance', '#money-finance-panel .grid button');
+              }
+              if (typeof announceToSR === 'function') announceToSR(moneyFill(__alloT('stem.money.path_opened', '{title}. It is open below.'), { title: moneyStepTitle(step.id) }));
+            }
+            function renderMoneyPath() {
+              var P = moneyLearningPath(grade, d.moneyAwardSeen), next = P.next >= 0 ? P.steps[P.next] : null, open = d.pathOpen === true;
+              var label = function(s) { return moneyStepTitle(s.id) + (s.goal > 1 ? ' ' + moneyFill(__alloT('stem.money.path_have', '({k} of {n})'), { k: s.have, n: s.goal }) : ''); };
+              return h('section', { className: 'rounded-xl px-4 py-3 space-y-2', style: learningCard, 'aria-labelledby': 'money-path-h', 'data-money-path': grade },
+                h('div', { className: 'flex flex-wrap items-center gap-3' },
+                  h('h3', { id: 'money-path-h', className: 'text-sm font-bold', style: { color: moneyGreen } }, __alloT('stem.money.path_title', 'Start here')),
+                  h('span', { className: 'text-xs font-bold', 'data-money-path-done': P.done }, moneyFill(__alloT('stem.money.path_count_done', '{k} of {n} steps done'), { k: P.done, n: P.steps.length })),
+                  h('span', { 'aria-hidden': true, style: { display: 'inline-flex', gap: 4 } }, P.steps.map(function(s, i) { return h('span', { key: s.id, style: { width: 16, height: 8, borderRadius: 4, border: '1px solid ' + moneyBorder, background: s.done ? moneyGreen : i === P.next ? moneyAccent : 'transparent' } }); })),
+                  h('button', { type: 'button', 'aria-expanded': open, 'aria-controls': open ? 'money-path-list' : undefined, className: 'rounded-lg px-3 text-xs font-bold', style: Object.assign({}, learningButton, { marginInlineStart: 'auto' }), 'data-money-path-toggle': true, onClick: function() { upd('pathOpen', !open); } }, open ? __alloT('stem.money.path_hide', 'Hide the steps') : __alloT('stem.money.path_show', 'Show all steps'))),
+                next ? h('button', { type: 'button', 'data-money-path-next': next.id, className: 'w-full rounded-lg px-3 py-2 text-sm font-bold', style: Object.assign({}, learningButton, { textAlign: 'start', borderWidth: 2, borderColor: moneyGreen }), onClick: function() { openMoneyStep(next); } }, moneyFill(__alloT('stem.money.path_next', 'Next, step {i}: {title}'), { i: P.next + 1, title: label(next) }))
+                  : h('p', { className: 'text-sm font-bold', style: { color: moneyGreen } }, __alloT('stem.money.path_all_done', 'You finished every step. Pick any activity, or choose a higher grade level for new steps.')),
+                open && h('ol', { id: 'money-path-list', className: 'space-y-2' }, P.steps.map(function(s, i) {
+                  return h('li', { key: s.id }, h('button', { type: 'button', 'data-money-path-step': s.id, className: 'w-full rounded-lg px-3 py-2 text-sm font-bold', style: Object.assign({}, learningButton, { textAlign: 'start' }), onClick: function() { openMoneyStep(s); } },
+                    h('span', { 'aria-hidden': true, style: { color: moneyGreen } }, s.done ? '✓ ' : ''), (i + 1) + '. ' + label(s) + (s.done ? ' ' + __alloT('stem.money.path_done', 'Done.') : '')));
+                })));
+            }
+
             var renderMoneyStudioFocus = function () {
               var activeTab = tabs.filter(function (entry) { return entry.id === tab; })[0] || tabs[0];
               var gradeLabel = (GRADE_CONFIG[grade] && GRADE_CONFIG[grade].label) || grade;
@@ -4758,7 +5649,7 @@ window.StemLab = window.StemLab || {
                   React.createElement('div', {
                     className: 'lg:col-span-2 lg:order-last rounded-2xl border border-emerald-200 bg-emerald-950 p-3',
                     role: 'img',
-                    'aria-label': 'Money studio overview for ' + cur.code + ' showing cash, receipt, and savings progress',
+                    'aria-label': __alloT('stem.money.studio_overview_aria', 'Money studio overview for {code} showing cash, receipt, and savings progress').replace('{code}', cur.code),
                     'data-money-studio-overview': true,
                     style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-start' }
                   },
@@ -4950,14 +5841,15 @@ window.StemLab = window.StemLab || {
                   marginTop: 12
                 }
               },
-                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 } },
-                  h('h4', { style: { margin: 0, fontSize: 14, fontWeight: 800, color: w42AccentCol } },
-                    tr('stem.money.w42_coach_heading', 'Offline Financial Math Coach (Deterministic \u2014 0 AI calls)')
+                h('details', { 'data-money-w42-coach-details': slotId },
+                  h('summary', { style: { cursor: 'pointer', fontSize: 14, fontWeight: 800, color: w42AccentCol, listStylePosition: 'inside' } },
+                    tr('stem.money.w42_coach_heading', 'Offline Financial Math Coach (Deterministic \u2014 0 AI calls)'),
+                    ' ',
+                    h('span', { style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: w42SubBg, color: w42MutedInk, border: '1px solid ' + w42BorderCol, marginLeft: 6 } },
+                      tr('stem.money.w42_coach_badge', 'Works 100% offline')
+                    )
                   ),
-                  h('span', { style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: w42SubBg, color: w42MutedInk, border: '1px solid ' + w42BorderCol } },
-                    tr('stem.money.w42_coach_badge', 'Works 100% offline')
-                  )
-                ),
+                  h('div', { style: { marginTop: 10 } },
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
                   quickPrompts.map(function (qp, qi) {
                     return h('button', {
@@ -5023,6 +5915,8 @@ window.StemLab = window.StemLab || {
                     w42CoachReply.steps.map(function (st, si) { return h('li', { key: 'st-' + si }, st); })
                   )
                 )
+                  )
+                )
               );
             };
 
@@ -5061,9 +5955,11 @@ window.StemLab = window.StemLab || {
                   marginTop: 14
                 }
               },
-                h('h3', { style: { margin: '0 0 4px 0', fontSize: 16, fontWeight: 800, color: w42AccentCol } },
-                  tr('stem.money.w42_comp_title', 'Compound vs. Simple Interest & Rule-of-72 Growth Lab')
-                ),
+                h('details', { 'data-money-w42-compound-details': 'true' },
+                  h('summary', { style: { cursor: 'pointer', fontSize: 15, fontWeight: 800, color: w42AccentCol, listStylePosition: 'inside' } },
+                    tr('stem.money.w42_comp_title', 'Compound vs. Simple Interest & Rule-of-72 Growth Lab')
+                  ),
+                  h('div', { style: { marginTop: 10 } },
                 h('p', { style: { margin: '0 0 12px 0', fontSize: 12, color: w42MutedInk } },
                   tr('stem.money.w42_comp_sub', 'Compare A_simple = P(1 + rt) against A_compound = P(1 + r/n)^(nt) and verify the Rule of 72 doubling estimate.')
                 ),
@@ -5090,7 +5986,7 @@ window.StemLab = window.StemLab || {
                     tr('stem.money.w42_comp_y_lbl', 'Horizon: ') + model.years + ' yrs',
                     h('input', {
                       type: 'range', min: 1, max: 40, step: 1, value: model.years,
-                      'aria-valuetext': tr('stem.money.w42_comp_y_vt', 'Horizon ') + model.years + ' years',
+                      'aria-valuetext': __alloT('stem.money.w42_comp_y_valuetext', 'Horizon {years} years').replace('{years}', model.years),
                       onChange: function (e) { setW42CompY(parseInt(e.target.value, 10)); },
                       style: { width: '100%', minHeight: 36, accentColor: w42AccentCol }
                     })
@@ -5224,6 +6120,8 @@ window.StemLab = window.StemLab || {
                     w42CompXpMsg && h('p', { style: { margin: 0, fontWeight: 800, color: w42GreenCol } }, w42CompXpMsg)
                   )
                 )
+                  )
+                )
               );
             };
 
@@ -5272,9 +6170,11 @@ window.StemLab = window.StemLab || {
                   marginTop: 14
                 }
               },
-                h('h3', { style: { margin: '0 0 4px 0', fontSize: 16, fontWeight: 800, color: w42AccentCol } },
-                  tr('stem.money.w42_ut_title', 'Unit-Price, Percent-Off & Tax-Order Equivalence Lab')
-                ),
+                h('details', { 'data-money-w42-unit-tax-details': 'true' },
+                  h('summary', { style: { cursor: 'pointer', fontSize: 15, fontWeight: 800, color: w42AccentCol, listStylePosition: 'inside' } },
+                    tr('stem.money.w42_ut_title', 'Unit-Price, Percent-Off & Tax-Order Equivalence Lab')
+                  ),
+                  h('div', { style: { marginTop: 10 } },
                 h('p', { style: { margin: '0 0 12px 0', fontSize: 12, color: w42MutedInk } },
                   tr('stem.money.w42_ut_sub', 'Prove why discount before vs. after tax gives the exact same total ((1 \u2212 d)(1 + t) = (1 + t)(1 \u2212 d)), while stacked discounts 20% + 20% equal 36% off (not 40% off!).')
                 ),
@@ -5466,6 +6366,8 @@ window.StemLab = window.StemLab || {
                     w42UnitXpMsg && h('p', { style: { margin: 0, fontWeight: 800, color: w42GreenCol } }, w42UnitXpMsg)
                   )
                 )
+                  )
+                )
               );
             };
 
@@ -5505,8 +6407,8 @@ window.StemLab = window.StemLab || {
                         React.createElement("span", {
                           className: "px-2 py-0.5 rounded-full text-[0.625rem] font-black uppercase tracking-wider",
                           style: {
-                            background: ctx.isContrast ? '#000000' : 'rgba(255,255,255,0.16)',
-                            color: ctx.isContrast ? '#ffff00' : '#ecfdf5',
+                            background: ctx.isContrast ? '#000000' : 'rgba(0,0,0,0.28)',
+                            color: ctx.isContrast ? '#ffff00' : '#ffffff',
                             border: '1px solid ' + (ctx.isContrast ? '#ffff00' : 'rgba(255,255,255,0.28)')
                           }
                         }, __alloT('stem.money.subject_badge', 'Math · Financial Literacy'))
@@ -5557,12 +6459,67 @@ window.StemLab = window.StemLab || {
                       className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-black/20 text-white border border-white/30 backdrop-blur-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 cursor-pointer"
                     }, Object.keys(CURRENCIES).map(function (code) {
                       return React.createElement("option", { key: code, value: code, style: { color: '#1e293b' } }, CURRENCIES[code].flag + ' ' + code + ' (' + CURRENCIES[code].symbol + ')');
-                    }))
+                    })),
+                    React.createElement(MoneyMathPrintSheetBtn, {
+                      React: React,
+                      className: "px-3 py-1.5 rounded-lg text-xs font-black bg-black/25 text-white border border-white/35 hover:bg-black/35 transition-all motion-reduce:transition-none",
+                      ariaLabel: __alloT('stem.money.export_lab_sheet_aria', 'Export printable zero-PII Money Math Lab Sheet HTML'),
+                      label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.money.export_lab_sheet', 'Lab Sheet (.html)'),
+                      style: { minHeight: 44, cursor: 'pointer' },
+                      onExport: function () {
+                        var esc = function (s) {
+                          return String(s == null ? '' : s)
+                            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                        };
+                        var boardCents = placed.reduce(function (sum, item) { return sum + (Number(item && (item.value != null ? item.value : item.cents)) || 0); }, 0);
+                        var fmtAmt = (cur && cur.symbol ? cur.symbol : '$') + (boardCents / 100).toFixed(2);
+                        var compFinal = w42CompP * Math.pow(1 + (w42CompR / 100) / Math.max(1, w42CompN), Math.max(1, w42CompN) * w42CompY);
+                        var simpFinal = w42CompP * (1 + (w42CompR / 100) * w42CompY);
+                        var metaRows = [
+                          ['Active Currency', String(cur.code) + ' (' + String(cur.symbol) + ')'],
+                          ['Grade Band', String((GRADE_CONFIG && GRADE_CONFIG[grade] && GRADE_CONFIG[grade].label) || grade)],
+                          ['Active Activity Tab', String(tab || 'coins')],
+                          ['Practice / Challenge Mode', challengeMode ? 'Challenge Mode (answers hidden until checked)' : 'Practice Mode'],
+                          ['Counting Board Pieces', String(placed.length) + (challengeMode ? ' pieces (total hidden in challenge mode)' : (' pieces \u00B7 ' + fmtAmt))],
+                          ['Shopping Cart Items', String(cart.length) + ' items'],
+                          ['Compound vs. Simple Interest Lab', 'P = ' + String(cur.symbol) + String(w42CompP) + ', r = ' + String(w42CompR) + '%, t = ' + String(w42CompY) + ' yr \u2192 Simple ' + String(cur.symbol) + simpFinal.toFixed(2) + ' vs. Compound ' + String(cur.symbol) + compFinal.toFixed(2)]
+                        ].map(function (r) {
+                          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                        }).join('');
+                        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                          '<meta name="referrer" content="no-referrer"><title>Money Math Lab Sheet</title>' +
+                          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#047857;margin:0 0 6px;}h2{color:#065f46;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ecfdf5;width:36%;}.box{border:1.5px solid #059669;border-radius:8px;padding:12px;background:#ecfdf5;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                          '<h1>AlloFlow Money Math — Printable Lab Sheet</h1>' +
+                          '<p>Zero-PII offline printable financial literacy worksheet \u00B7 Coins &amp; bills, making change, unit pricing, discounts, and compound growth.</p>' +
+                          '<div class="hdr"><span>Student: ________________________</span><span>Date: ______________</span><span>Class / Period: ____________</span></div>' +
+                          '<table><tbody>' + metaRows + '</tbody></table>' +
+                          '<div class="box"><strong>Student Financial Math Reflection</strong>' +
+                          '<p>1. Show two different coin/bill combinations or two strategies to verify change/totals in ' + esc(cur.code) + ':<br>________________________________________________________________________<br>________________________________________________________________________</p>' +
+                          '<p>2. Explain why compound interest grows faster than simple interest over ' + esc(String(w42CompY)) + ' years, or why successive discounts (e.g., 20% off then 20% off) do not equal 40% off:<br>________________________________________________________________________<br>________________________________________________________________________</p></div>' +
+                          '<p class="note">Zero-PII printable worksheet. Offline strict-CSP HTML (no scripts, no external links, no student personal data).</p></body></html>';
+                        try {
+                          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                          var url = URL.createObjectURL(blob);
+                          var a = document.createElement('a');
+                          a.href = url;
+                          a.download = 'alloflow-money-lab-sheet.html';
+                          a.rel = 'noopener noreferrer';
+                          document.body.appendChild(a);
+                          a.click();
+                          document.body.removeChild(a);
+                          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                          if (typeof announceToSR === 'function') announceToSR(__alloT('stem.money.sr_sheet_exported', 'Exported printable zero-PII Money Math Lab Sheet (.html).'));
+                          if (typeof addToast === 'function') addToast(__alloT('stem.money.toast_sheet_exported', 'Money Math Lab Sheet (.html) downloaded'), 'success');
+                        } catch (_) {}
+                      }
+                    })
                   )
                 )
               ),
 
               renderMoneyStudioFocus(),
+              renderMoneyPath(),
 
               // ── TAB BAR ──
 
@@ -5586,6 +6543,8 @@ window.StemLab = window.StemLab || {
               (function() {
                 var TAB_META = {
                   coins:    { accent: '#92400e', soft: 'rgba(217,119,6,0.10)', icon: '\uD83E\uDE99', title: __alloT('stem.money.coins_bills_2', 'Coins & bills'),          hint: __alloT('stem.money.build_a_counting_board_coin_face_value', 'Build a counting board. Coin face values are arbitrary \u2014 a quarter is worth 25\u00a2 because we agree it is, not because of the metal.') },
+                  ways:     { accent: '#0f766e', soft: 'rgba(13,148,136,0.10)', icon: '🧾', title: __alloT('stem.money.ways_band', 'Every way'), hint: __alloT('stem.money.ways_band_hint', 'Find all the sets of coins that make one amount. A list in order shows that none is missing.') },
+                  mystery:  { accent: '#0f766e', soft: 'rgba(13,148,136,0.10)', icon: '👛', title: __alloT('stem.money.myst_band', 'Mystery coins'), hint: __alloT('stem.money.myst_band_hint', 'Read every clue, build a set of coins that could be right, then check it against each clue.') },
                   change:   { accent: '#166534', soft: 'rgba(22,163,74,0.10)', icon: '\uD83D\uDCB5', title: __alloT('stem.money.making_change_2', 'Making change'),          hint: __alloT('stem.money.count_up_from_the_price_to_the_amount_', 'Count UP from the price to the amount paid \u2014 the way cashiers actually do it. Faster + more accurate than subtraction by hand.') },
                   tips:     { accent: '#0369a1', soft: 'rgba(14,165,233,0.10)', icon: '\uD83D\uDCB3', title: __alloT('stem.money.tips_discounts_2', 'Tips & discounts'),       hint: __alloT('stem.money.15_tip_10_move_decimal_half_of_that_20', '15% tip = 10% (move decimal) + half of that. 20% off = take the price, divide by 5, subtract. Mental-math shortcuts beat the calculator for sanity-checking.') },
                   store:    { accent: '#7e22ce', soft: 'rgba(168,85,247,0.10)', icon: '\uD83D\uDED2', title: __alloT('stem.money.grocery_store_2', 'Grocery store'),          hint: __alloT('stem.money.unit_price_cost_per_ounce_or_item_is_t', 'Unit price (cost per ounce or item) is the only honest comparison \u2014 package sizes are designed to defeat eyeball math.') },
@@ -5617,6 +6576,9 @@ window.StemLab = window.StemLab || {
                   )
                 );
               })(),
+
+              tab === 'mystery' && renderMystery(),
+              tab === 'ways' && renderWays(),
 
               // ═══ COINS & BILLS TAB ═══
               tab === 'coins' && React.createElement("div", moneyPanelProps("grid grid-cols-1 md:grid-cols-2 gap-4"),
@@ -5743,10 +6705,10 @@ window.StemLab = window.StemLab || {
                     : React.createElement("div", { className: "flex flex-wrap gap-1.5 min-h-[100px]" },
                         placed.map(function (p, pi) {
                           var isBill = isPlacedBill(p);
-                          return React.createElement("button", { type: 'button', "aria-label": "Remove " + p.name, key: p.id || pi, onClick: function () {
+                          return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.remove_piece_aria', 'Remove {name}').replace('{name}', p.name), key: p.id || pi, onClick: function () {
                               upd('placed', placed.filter(function (_, idx) { return idx !== pi; }));
                               upd('coinGuess', null); upd('coinGuessFb', null);
-                            }, title: 'Remove ' + p.name,
+                            }, title: __alloT('stem.money.remove_piece_aria', 'Remove {name}').replace('{name}', p.name),
                             className: "allo-money-placed-piece transition-all motion-reduce:transition-none hover:scale-110 hover:opacity-70 cursor-pointer animate-in zoom-in fade-in duration-300"
                           },
                             isBill
@@ -5759,7 +6721,7 @@ window.StemLab = window.StemLab || {
                   challengeMode && placed.length > 0 && React.createElement("div", { className: "mt-3 pt-3 border-t border-amber-200 bg-amber-50 rounded-lg p-3" },
                     React.createElement("p", { className: "text-xs font-bold text-amber-700 mb-2" }, __alloT('stem.money.what_s_the_total_add_up_all_the_coins_', '\uD83C\uDFAF What\'s the total? Add up all the coins and bills!')),
                     React.createElement("div", { className: "flex items-center gap-2" },
-                      React.createElement("input", { type: "number", step: isJPY ? '1' : '0.01', placeholder: cur.symbol + '...', "aria-label": "Your guess of the total in " + cur.code, disabled: coinLocked, value: d.coinGuess != null ? d.coinGuess : '', onChange: function (e) { upd('coinGuess', e.target.value === '' ? null : parseFloat(e.target.value)); upd('coinGuessFb', null); }, className: "px-3 py-2 border border-amber-600 rounded-lg text-sm font-bold w-32 focus:ring-2 focus:ring-amber-400 outline-none" }),
+                      React.createElement("input", { type: "number", step: isJPY ? '1' : '0.01', placeholder: cur.symbol + '...', "aria-label": __alloT('stem.money.total_guess_aria', 'Your guess of the total in {code}').replace('{code}', cur.code), disabled: coinLocked, value: d.coinGuess != null ? d.coinGuess : '', onChange: function (e) { upd('coinGuess', e.target.value === '' ? null : parseFloat(e.target.value)); upd('coinGuessFb', null); }, className: "px-3 py-2 border border-amber-600 rounded-lg text-sm font-bold w-32 focus:ring-2 focus:ring-amber-400 outline-none" }),
                       React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.check', "Check"), onClick: function () {
                         if (coinLocked) return;
                         var guess = d.coinGuess; var actual = boardTotal;
@@ -5892,7 +6854,7 @@ window.StemLab = window.StemLab || {
                     React.createElement('div', { className: 'grid grid-cols-2 sm:grid-cols-3 gap-2' },
                       cashGroups.map(function (group) {
                         var definition = group.isBill ? (cur.bills.find(function (bill) { return bill.name === group.name; }) || { name: group.name, value: group.value, color: '#85bb65' }) : (cur.coins.find(function (coin) { return coin.name === group.name; }) || { name: group.name, value: group.value, color: '#C0C0C0', size: 28, label: fmt(group.value) });
-                        return React.createElement('div', { key: group.key, role: 'group', 'aria-label': group.count + ' times ' + group.name + ' equals ' + fmt(group.count * group.value), className: 'relative flex items-center gap-2 min-w-0 rounded-lg border border-slate-200 bg-white p-2 shadow-sm' },
+                        return React.createElement('div', { key: group.key, role: 'group', 'aria-label': __alloT('stem.money.denomination_group_aria', '{count} times {name} equals {total}').replace('{count}', group.count).replace('{name}', group.name).replace('{total}', fmt(group.count * group.value)), className: 'relative flex items-center gap-2 min-w-0 rounded-lg border border-slate-200 bg-white p-2 shadow-sm' },
                           React.createElement('div', { className: 'relative flex-shrink-0' },
                             group.isBill ? renderBillVisual(definition, true) : renderCoinVisual(definition, true),
                             React.createElement('span', { className: 'absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-full bg-slate-800 text-white text-[0.625rem] font-black flex items-center justify-center shadow-sm' }, '×' + group.count)
@@ -6023,7 +6985,7 @@ window.StemLab = window.StemLab || {
                         React.createElement('p', { className: 'text-[0.625rem] uppercase tracking-wide font-black text-zinc-400' }, __alloT('stem.money.wave_queue', 'Wave queue')),
                         React.createElement('p', { className: 'text-xs font-bold text-zinc-200' }, (crServed % 3) + ' / 3 ' + __alloT('stem.money.customers_complete', 'customers complete'))
                       ),
-                      React.createElement('div', { role: 'img', 'aria-label': (crServed % 3) + ' of 3 customers completed in this wave', className: 'flex items-center gap-2' },
+                      React.createElement('div', { role: 'img', 'aria-label': __alloT('stem.money.wave_queue_aria', '{done} of 3 customers completed in this wave').replace('{done}', crServed % 3), className: 'flex items-center gap-2' },
                         [0, 1, 2].map(function (queueIndex) {
                           var queueDone = queueIndex < (crServed % 3);
                           var queueCurrent = queueIndex === (crServed % 3);
@@ -7127,7 +8089,7 @@ window.StemLab = window.StemLab || {
                 ),
 
                 // Unit Pricing challenge
-                React.createElement("div", { className: "bg-gradient-to-br from-teal-50 to-emerald-50 rounded-xl p-4 border border-teal-200" },
+                React.createElement("div", { 'data-money-step': 'unit', className: "bg-gradient-to-br from-teal-50 to-emerald-50 rounded-xl p-4 border border-teal-200" },
                   React.createElement("div", { className: "flex items-center justify-between mb-3" },
                     React.createElement("h4", { className: "text-sm font-bold text-teal-800" }, __alloT('stem.money.best_deal_unit_pricing', "\uD83D\uDED2 Best Deal: Unit Pricing")),
                     React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.gen_unit_price_problem', "Gen Unit Price Problem"), onClick: genUnitPriceProblem, className: "px-3 py-1.5 bg-teal-700 text-white text-xs font-bold rounded-lg hover:bg-teal-800 transition-all motion-reduce:transition-none" }, !d.upItem ? '\u2728 Start' : '\u21BB New')
@@ -7247,7 +8209,7 @@ window.StemLab = window.StemLab || {
                 ),
 
                 // ── Coupon Stack ──
-                React.createElement("div", { className: "bg-gradient-to-br from-fuchsia-50 to-purple-50 rounded-xl p-4 border border-fuchsia-200" },
+                React.createElement("div", { 'data-money-step': 'coupons', className: "bg-gradient-to-br from-fuchsia-50 to-purple-50 rounded-xl p-4 border border-fuchsia-200" },
                   React.createElement("div", { className: "flex items-center justify-between mb-3" },
                     React.createElement("h4", { className: "text-sm font-bold text-fuchsia-800" }, __alloT('stem.money.coupon_stack', "\uD83C\uDFF7 Coupon Stack")),
                     React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.original_price_2', "Original price:"), onClick: genCouponStack, className: "px-3 py-1.5 bg-fuchsia-700 text-white text-xs font-bold rounded-lg hover:bg-fuchsia-600 transition-all motion-reduce:transition-none" }, d.csOriginal == null ? '\u2728 Start' : '\u21BB New')
@@ -7353,7 +8315,7 @@ window.StemLab = window.StemLab || {
                           var isNew = di === cdDropped.length - 1 && d.cdAnimDrop;
                           return React.createElement("div", { key: di,
                             className: "inline-flex items-center justify-center rounded-full font-black text-white text-[0.6875rem] shadow-md" + (isNew ? ' animate-bounce motion-reduce:animate-none' : ''),
-                            style: { width: coin.size * 0.7 + 'px', height: coin.size * 0.7 + 'px', backgroundColor: coin.color, fontSize: '11px', lineHeight: '1' }
+                            style: { width: coin.size * 0.7 + 'px', height: coin.size * 0.7 + 'px', backgroundColor: coin.color, fontSize: '0.75rem', lineHeight: '1' }
                           }, coin.label);
                         })
                       ),
@@ -8045,9 +9007,17 @@ window.StemLab = window.StemLab || {
                       if (!c2) return;
                       var W = cvEl.offsetWidth || 600;
                       var H = cvEl.offsetHeight || 180;
-                      cvEl.width = W * 2; cvEl.height = H * 2;
-                      if (typeof c2.setTransform === 'function') c2.setTransform(2, 0, 0, 2, 0, 0);
-                      else c2.scale(2, 2);
+                      function syncDbHiDpi() {
+                        W = Math.max(1, cvEl.offsetWidth || 600);
+                        H = Math.max(1, cvEl.offsetHeight || 180);
+                        var dbDpr = _moneyClampedDpr();
+                        cvEl.width = Math.round(W * dbDpr);
+                        cvEl.height = Math.round(H * dbDpr);
+                        if (cvEl.setAttribute) cvEl.setAttribute('data-hidpi-dpr', String(dbDpr));
+                        if (typeof c2.setTransform === 'function') c2.setTransform(dbDpr, 0, 0, dbDpr, 0, 0);
+                        else if (typeof c2.scale === 'function') c2.scale(dbDpr, dbDpr);
+                      }
+                      syncDbHiDpi();
                       var start = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
                       var lastBlink = -1;
                       var lastSide = '';
@@ -8094,6 +9064,15 @@ window.StemLab = window.StemLab || {
                         if (side !== lastSide) { lastSide = side; lastBlink = -1; }
                         if (isHC !== lastHC) { lastHC = isHC; cvEl._dbForcePaint = true; }
                         if (blink !== lastBlink) { blinkChangedAt = elapsedSec; }
+                        if (typeof document !== 'undefined' && document.hidden) {
+                          cvEl._dbAnim = null;
+                          document.addEventListener('visibilitychange', function () {
+                            if (!document.hidden && cvEl.isConnected && !cvEl._dbAnim && typeof requestAnimationFrame === 'function') {
+                              cvEl._dbAnim = requestAnimationFrame(drawDb);
+                            }
+                          }, { once: true });
+                          return;
+                        }
                         // Repaint when the highlighted feature or selected side changes, or smoothly pulse when animating.
                         if (!animatePulse && blink === lastBlink && !cvEl._dbForcePaint) {
                           if (typeof requestAnimationFrame === 'function') cvEl._dbAnim = requestAnimationFrame(drawDb);
@@ -8338,10 +9317,7 @@ window.StemLab = window.StemLab || {
                       drawDb();
                       if (typeof ResizeObserver === 'function') {
                         var ro = new ResizeObserver(function() {
-                          W = cvEl.offsetWidth || 600; H = cvEl.offsetHeight || 180;
-                          cvEl.width = W * 2; cvEl.height = H * 2;
-                          if (typeof c2.setTransform === 'function') c2.setTransform(2, 0, 0, 2, 0, 0);
-                          else c2.scale(2, 2);
+                          syncDbHiDpi();
                           lastBlink = -1; // force a repaint at the new size
                         });
                         cvEl._dbRO = ro; // stored so the rAF teardown can disconnect it (was leaking on unmount)

@@ -143,6 +143,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sensoryRegulatio
     color: 'orange',
     category: 'self-regulation',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _senT = (ctx && ctx.theme) || {};
       var _senHC = !!_senT.isContrast, _senL = !_senHC && !_senT.isDark;
@@ -236,7 +237,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sensoryRegulatio
         ];
         // Arrow keys come from the SEL shell (_tablistKeyNav): they move focus
         // only; Enter/Space selects (manual activation).
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Sensory Regulation sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.sensoryregulation.a11y_sensory_regulation_sections', "Sensory Regulation sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -282,7 +283,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sensoryRegulatio
             h('div', { style: { fontSize: 11.5, color: _senFg('#94a3b8'), lineHeight: 1.5 } }, blurb)
           );
         }
-        return h('section', { className: 'no-print', 'aria-label': 'Sensory Regulation workspace summary',
+        return h('section', { className: 'no-print', 'aria-label': __alloT('sel.sensoryregulation.a11y_sensory_regulation_workspace_summary', "Sensory Regulation workspace summary"),
           style: { padding: 14, borderRadius: 12, background: _senHC ? '#000000' : (_senL ? 'linear-gradient(135deg, rgba(249,115,22,0.12) 0%, #f8fafc 70%)' : 'linear-gradient(135deg, rgba(249,115,22,0.16) 0%, rgba(15,23,42,0.62) 70%)'), border: '1px solid ' + (_senHC ? '#ffff00' : 'rgba(249,115,22,0.34)'), marginBottom: 14 } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 } },
             h('div', { style: { flex: 1, minWidth: 220 } },
@@ -361,12 +362,12 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sensoryRegulatio
           );
         }
 
-        return h('section', { className: 'no-print', 'aria-label': 'Quick sensory check-in', style: { padding: 15, borderRadius: 13, background: _senHC ? '#000000' : 'linear-gradient(135deg, rgba(14,165,233,0.11), rgba(168,85,247,0.10) 52%, rgba(34,197,94,0.09))', border: '1px solid ' + (_senHC ? '#ffff00' : 'rgba(148,163,184,0.28)'), marginBottom: 14 } },
+        return h('section', { className: 'no-print', 'aria-label': __alloT('sel.sensoryregulation.a11y_quick_sensory_check_in', "Quick sensory check-in"), style: { padding: 15, borderRadius: 13, background: _senHC ? '#000000' : 'linear-gradient(135deg, rgba(14,165,233,0.11), rgba(168,85,247,0.10) 52%, rgba(34,197,94,0.09))', border: '1px solid ' + (_senHC ? '#ffff00' : 'rgba(148,163,184,0.28)'), marginBottom: 14 } },
           h('div', { style: { marginBottom: 10 } },
             h('div', { style: { color: _senFg('#e2e8f0'), fontSize: 14, fontWeight: 900, marginBottom: 3 } }, '🎚️ Quick sensory check-in'),
             h('div', { style: { color: _senFg('#94a3b8'), fontSize: 11.5, lineHeight: 1.5 } }, 'What kind of change would make this moment easier? Choose the closest fit.')
           ),
-          h('div', { role: 'group', 'aria-label': 'Choose current sensory need', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, marginBottom: current ? 10 : 0 } },
+          h('div', { role: 'group', 'aria-label': __alloT('sel.sensoryregulation.a11y_choose_current_sensory_need', "Choose current sensory need"), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, marginBottom: current ? 10 : 0 } },
             NEEDS.map(function(item) {
               var selected = current === item.id;
               var textColor = _senFg(item.text);
@@ -381,17 +382,17 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sensoryRegulatio
               );
             })
           ),
-          info ? h('section', { 'aria-label': 'Sensory next step', style: { padding: 12, borderRadius: 10, background: _senBg('#1e293b'), borderLeft: '4px solid ' + (_senHC ? '#ffff00' : info.border) } },
+          info ? h('section', { 'aria-label': __alloT('sel.sensoryregulation.a11y_sensory_next_step', "Sensory next step"), style: { padding: 12, borderRadius: 10, background: _senBg('#1e293b'), borderLeft: '4px solid ' + (_senHC ? '#ffff00' : info.border) } },
             current !== 'steady' ? h('div', { style: { marginBottom: 10 } },
               h('div', { style: { color: _senFg(info.text), fontSize: 12, fontWeight: 900, marginBottom: 6 } }, 'Choose one support for right now'),
-              activities.length ? h('div', { role: 'group', 'aria-label': 'Choose a support from my sensory plan', style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+              activities.length ? h('div', { role: 'group', 'aria-label': __alloT('sel.sensoryregulation.a11y_choose_a_support_from_my_sensory_plan', "Choose a support from my sensory plan"), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
                 activities.map(function(activity, index) {
                   var selected = chosenSupport && chosenSupport.label === activity.label;
                   return h('button', { key: index, type: 'button', onClick: function() { chooseSupport(activity); }, 'aria-pressed': selected,
                     style: { padding: '8px 12px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 999, cursor: 'pointer', background: selected ? 'rgba(99,102,241,0.20)' : _senBg('#0f172a'), border: '1px solid ' + (selected ? '#818cf8' : '#475569'), color: selected ? _senFg('#c7d2fe') : _senFg('#cbd5e1'), fontSize: 11.5, fontWeight: selected ? 900 : 650 } },
                     (selected ? '✓ ' : '') + activity.label);
                 })
-              ) : h('button', { type: 'button', onClick: function() { goto('diet'); }, 'aria-label': 'Build my sensory regulation plan', style: { padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, cursor: 'pointer', background: 'rgba(34,197,94,0.12)', border: '1px solid #22c55e', color: _senFg('#86efac'), fontSize: 11.5, fontWeight: 850 } }, '＋ Build my regulation plan')
+              ) : h('button', { type: 'button', onClick: function() { goto('diet'); }, 'aria-label': __alloT('sel.sensoryregulation.a11y_build_my_sensory_regulation_plan', "Build my sensory regulation plan"), style: { padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, cursor: 'pointer', background: 'rgba(34,197,94,0.12)', border: '1px solid #22c55e', color: _senFg('#86efac'), fontSize: 11.5, fontWeight: 850 } }, '＋ Build my regulation plan')
             ) : null,
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 7 } },
               step(1, 'Notice', info.label + ' is the closest fit.', _senFg(info.text)),
@@ -557,7 +558,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sensoryRegulatio
 
               h('label', { htmlFor: 'sens-notes-' + s.id, style: { display: 'block', fontSize: 11, color: _senFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'My specific notes (optional)'),
               h('textarea', { id: 'sens-notes-' + s.id, value: notes,
-                placeholder: 'Be specific. What helps, what hurts, what you need.',
+                placeholder: __alloT('sel.sensoryregulation.a11y_be_specific_what_helps_what_hurts_what_you_need', "Be specific. What helps, what hurts, what you need."),
                 onChange: function(e) { setNotes(s.id, e.target.value); },
                 onBlur: function(e) { scanSensoryText(e.target.value); },
                 style: { width: '100%', boxSizing: 'border-box', minHeight: 50, padding: 8, borderRadius: 6, border: '1px solid ' + _senBd('#334155'), background: _senBg('#1e293b'), color: _senFg('#e2e8f0'), fontSize: 12.5, fontFamily: 'inherit', lineHeight: 1.6, resize: 'vertical' } })
@@ -636,7 +637,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sensoryRegulatio
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginBottom: 8 } },
               h('div', null,
                 h('label', { htmlFor: 'sens-act-label', style: { display: 'block', fontSize: 11, color: _senFg('#94a3b8'), fontWeight: 700, marginBottom: 2 } }, 'What'),
-                h('input', { id: 'sens-act-label', type: 'text', placeholder: 'e.g. Push against wall for 30 sec',
+                h('input', { id: 'sens-act-label', type: 'text', placeholder: __alloT('sel.sensoryregulation.a11y_e_g_push_against_wall_for_30_sec', "e.g. Push against wall for 30 sec"),
                   onKeyDown: function(e) { if (isImeComposing(e)) return; if (e.key === 'Escape' && e.currentTarget.value) { e.preventDefault(); e.currentTarget.value = ''; announceSEN('Cleared activity input.'); } },
                   style: { width: '100%', boxSizing: 'border-box', minHeight: 44, padding: 8, borderRadius: 6, border: '1px solid #334155', background: _senBg('#1e293b'), color: _senFg('#e2e8f0'), fontSize: 13 } })
               ),
@@ -648,12 +649,12 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sensoryRegulatio
               ),
               h('div', null,
                 h('label', { htmlFor: 'sens-act-when', style: { display: 'block', fontSize: 11, color: _senFg('#94a3b8'), fontWeight: 700, marginBottom: 2 } }, 'When'),
-                h('input', { id: 'sens-act-when', type: 'text', placeholder: 'e.g. Between classes',
+                h('input', { id: 'sens-act-when', type: 'text', placeholder: __alloT('sel.sensoryregulation.a11y_e_g_between_classes', "e.g. Between classes"),
                   onKeyDown: function(e) { if (isImeComposing(e)) return; if (e.key === 'Escape' && e.currentTarget.value) { e.preventDefault(); e.currentTarget.value = ''; announceSEN('Cleared timing input.'); } },
                   style: { width: '100%', boxSizing: 'border-box', minHeight: 44, padding: 8, borderRadius: 6, border: '1px solid #334155', background: _senBg('#1e293b'), color: _senFg('#e2e8f0'), fontSize: 13 } })
               )
             ),
-            h('button', { type: 'button', onClick: addActivity, 'aria-label': 'Add to sensory diet',
+            h('button', { type: 'button', onClick: addActivity, 'aria-label': __alloT('sel.sensoryregulation.a11y_add_to_sensory_diet', "Add to sensory diet"),
               style: { padding: '10px 16px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 6, border: _senHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _senBg('#15803d'), color: _senFg('#fff'), fontWeight: 700, fontSize: 13 } }, '+ Add')
           ),
 
@@ -729,14 +730,14 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sensoryRegulatio
             h('div', { style: { fontSize: 13, fontWeight: 800, color: _senFg('#c7d2fe'), marginBottom: 8 } }, '+ Add an accommodation'),
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' } },
               h('label', { htmlFor: 'sens-acc-input', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add accommodation'),
-              h('input', { id: 'sens-acc-input', type: 'text', placeholder: 'A specific accommodation you need',
+              h('input', { id: 'sens-acc-input', type: 'text', placeholder: __alloT('sel.sensoryregulation.a11y_a_specific_accommodation_you_need', "A specific accommodation you need"),
                 onKeyDown: function(e) {
                   if (isImeComposing(e)) return;
                   if (e.key === 'Enter') { e.preventDefault(); submitInput(); }
                   else if (e.key === 'Escape' && e.currentTarget.value) { e.preventDefault(); e.currentTarget.value = ''; announceSEN('Cleared accommodation input.'); }
                 },
                 style: { flex: 1, minWidth: 200, minHeight: 44, boxSizing: 'border-box', padding: 8, borderRadius: 6, border: '1px solid ' + _senBd('#334155'), background: _senBg('#1e293b'), color: _senFg('#e2e8f0'), fontSize: 13 } }),
-              h('button', { type: 'button', onClick: submitInput, 'aria-label': 'Add accommodation',
+              h('button', { type: 'button', onClick: submitInput, 'aria-label': __alloT('sel.sensoryregulation.a11y_add_accommodation', "Add accommodation"),
                 style: { padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 6, border: _senHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _senBg(_senSolid('#6366f1')), color: _senFg('#fff'), fontWeight: 700, fontSize: 12 } }, '+ Add')
             )
           ),
@@ -771,7 +772,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sensoryRegulatio
               'Useful for IEP/504 meetings or self-advocacy conversations.'
             ),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _senHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _senHC ? '#000000' : 'linear-gradient(135deg, #9a3412 0%, #c2410c 100%)', color: _senFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': __alloT('sel.sensoryregulation.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _senBd('#475569'), background: _senBg('#1e293b'), color: _senFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -912,7 +913,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sensoryRegulatio
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { className: 'selh-sensory', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Sensory Regulation' },
+      return h('div', { className: 'selh-sensory', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.sensoryregulation.a11y_sensory_regulation', "Sensory Regulation") },
         header(),
         navTabs(),
         (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

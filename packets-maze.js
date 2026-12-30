@@ -8,6 +8,58 @@
   var TRY_PAGE = 'packets-try.html';
   var MAX_STUDENTS = 40;
   var MAX_REOPEN_BYTES = 60 * 1024 * 1024;
+  function studioHelpers() { return window.AlloPacketStudioHelpers || null; }
+  function safeLocalStorage() {
+    var h = studioHelpers();
+    if (h && typeof h.safeLocalStorage === 'function') return h.safeLocalStorage(window);
+    try { return window.localStorage || null; } catch (_) { return null; }
+  }
+  function safeJsonParse(raw) {
+    var h = studioHelpers();
+    if (h && typeof h.safeJsonParse === 'function') return h.safeJsonParse(raw);
+    try {
+      var text = String(raw == null ? '' : raw);
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      return JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    } catch (_) { return null; }
+  }
+  function isFileWithinLimit(f, maxBytes) {
+    var h = studioHelpers();
+    if (h && typeof h.isFileWithinLimit === 'function') return h.isFileWithinLimit(f, maxBytes);
+    return !!(f && typeof f.size === 'number' && Number.isFinite(f.size) && f.size >= 0 && f.size <= maxBytes);
+  }
+  function copyTextSafe(text, onOk, onFail) {
+    var h = studioHelpers();
+    if (h && typeof h.copyTextSafe === 'function') {
+      h.copyTextSafe(text, document, window, { onOk: onOk, onFail: onFail });
+      return;
+    }
+    var runFb = function () {
+      var ok = false;
+      try {
+        if (document.body && typeof document.execCommand === 'function') {
+          var prev = document.activeElement;
+          var ta = document.createElement('textarea');
+          ta.value = String(text == null ? '' : text); ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          try { ta.focus(); ta.select(); ok = !!document.execCommand('copy'); }
+          finally {
+            if (ta.parentNode) ta.parentNode.removeChild(ta);
+            if (prev && typeof prev.focus === 'function') { try { prev.focus({ preventScroll: true }); } catch (_) { try { prev.focus(); } catch (__) {} } }
+          }
+        }
+      } catch (_) { ok = false; }
+      if (ok) { if (typeof onOk === 'function') onOk(); } else if (typeof onFail === 'function') onFail();
+    };
+    try {
+      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+        window.navigator.clipboard.writeText(String(text == null ? '' : text)).then(function () { if (typeof onOk === 'function') onOk(); }, runFb);
+        return;
+      }
+    } catch (_) {}
+    runFb();
+  }
   var MAZE_PRACTICE_GLOSSARY = {
     Passage: { es: 'pasaje', ar: '\u0646\u0635' },
     Sentence: { es: 'oraci\u00f3n', ar: '\u062c\u0645\u0644\u0629' },
@@ -52,9 +104,141 @@
     if (node) node.textContent = text == null ? '' : String(text);
   }
 
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7'
+  };
+  var cvdPalette = false;
+
+  function isCvdActive(opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(cvdPalette || (document && document.documentElement && document.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito'));
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  // Idempotent screen-reader live region (role="status" aria-live="polite" aria-atomic="true")
+  function ensureLiveStatus() {
+    var node = $('live-status');
+    if (!node && document && document.body) {
+      node = document.createElement('p');
+      node.id = 'live-status';
+      node.className = 'sr-only';
+      document.body.appendChild(node);
+    }
+    if (node) {
+      if (node.classList && !node.classList.contains('sr-only')) node.classList.add('sr-only');
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+
   function announce(msg) {
-    setText('live-status', '');
-    setTimeout(function () { setText('live-status', msg); }, 25);
+    var node = ensureLiveStatus();
+    if (node) node.textContent = msg == null ? '' : String(msg);
+  }
+
+  function syncMazeCvdCues() {
+    var on = isCvdActive();
+    var pills = document.querySelectorAll('#maze-preview .maze-pill');
+    for (var pi = 0; pi < pills.length; pi++) {
+      var pill = pills[pi];
+      var isAct = Number(pill.getAttribute('data-preview-blank')) === activeBlankIdx;
+      pill.setAttribute('data-cvd-cue', isAct ? 'Active blank' : 'Maze blank');
+      if (on) {
+        pill.setAttribute('data-cvd-palette', 'okabe-ito');
+        pill.style.borderColor = isAct ? OKABE_ITO.vermillion : OKABE_ITO.blue;
+        pill.style.borderStyle = isAct ? 'double' : 'solid';
+      } else {
+        pill.removeAttribute('data-cvd-palette');
+        pill.style.borderColor = '';
+        pill.style.borderStyle = '';
+      }
+    }
+    var rows = document.querySelectorAll('#maze-targets .maze-target-row');
+    for (var ri = 0; ri < rows.length; ri++) {
+      var row = rows[ri];
+      var rowAct = Number(row.getAttribute('data-target-row')) === activeBlankIdx;
+      row.setAttribute('data-cvd-cue', rowAct ? 'Active blank' : 'Maze blank');
+      if (on) {
+        row.setAttribute('data-cvd-palette', 'okabe-ito');
+        row.style.borderColor = rowAct ? OKABE_ITO.vermillion : OKABE_ITO.blue;
+        row.style.borderStyle = rowAct ? 'dashed' : 'solid';
+      } else {
+        row.removeAttribute('data-cvd-palette');
+        row.style.borderColor = '';
+        row.style.borderStyle = '';
+      }
+      var ansInput = row.querySelector('[data-mz-edit-slot="0"]');
+      if (ansInput) {
+        if (on) {
+          ansInput.setAttribute('data-cvd-cue', 'Correct answer');
+          ansInput.style.borderLeftColor = OKABE_ITO.green;
+          ansInput.style.borderLeftWidth = '4px';
+        } else {
+          ansInput.removeAttribute('data-cvd-cue');
+          ansInput.style.borderLeftColor = '';
+          ansInput.style.borderLeftWidth = '';
+        }
+      }
+    }
+  }
+
+  function applyCvdPalette(on) {
+    cvdPalette = !!on;
+    if (document && document.documentElement) {
+      if (cvdPalette) document.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else document.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('mz-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+    }
+    syncMazeCvdCues();
+  }
+
+  function mountCvdToggle() {
+    if ($('mz-cvd-toggle')) return $('mz-cvd-toggle');
+    var host = (document.querySelector && document.querySelector('#reopen .reopen-row')) || $('reopen') || (document.querySelector && document.querySelector('main .wrap')) || document.body;
+    if (!host) return null;
+    var btn = el('button', 'btn btn-text btn-small', 'Colorblind palette (C)');
+    btn.type = 'button';
+    btn.id = 'mz-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', isCvdActive() ? 'true' : 'false');
+    btn.addEventListener('click', function () {
+      applyCvdPalette(!isCvdActive());
+      announce(isCvdActive() ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    });
+    var hint = $('reopen-hint');
+    if (hint && hint.parentNode === host) host.insertBefore(btn, hint);
+    else host.appendChild(btn);
+    applyCvdPalette(isCvdActive());
+    return btn;
   }
 
   function fileSize(bytes) {
@@ -121,21 +305,22 @@
   }
 
   // Read aloud is never kept on this device: it starts off each time (a reopened file made with it turns it on).
+  var drafts = null;
   function remember() {
-    try {
-      var kept = Object.assign({}, state);
-      delete kept.readAloud;
-      localStorage.setItem(STORE_KEY, JSON.stringify(kept));
-    } catch (_) {}
+    if (drafts) return drafts.saveLocal();
+    var kept = Object.assign({}, state);
+    delete kept.readAloud;
+    var h = studioHelpers();
+    if (h && typeof h.writeStorageItem === 'function') { h.writeStorageItem(window, STORE_KEY, JSON.stringify(kept)); return; }
+    try { var ls = safeLocalStorage(); if (ls) ls.setItem(STORE_KEY, JSON.stringify(kept)); } catch (_) {}
   }
 
   function readSharedUdlDefaults() {
     try {
-      var raw = localStorage.getItem(SHARED_UDL_KEY);
+      var ls = safeLocalStorage();
+      var raw = ls && typeof ls.getItem === 'function' ? ls.getItem(SHARED_UDL_KEY) : null;
       if (!raw) return null;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
-      });
+      var parsed = safeJsonParse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
       var out = {};
       var rawFont = parsed.fontFamily != null ? parsed.fontFamily : parsed.font;
@@ -169,7 +354,8 @@
   function recall() {
     var base = defaultState();
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      var ls = safeLocalStorage();
+      var raw = ls && typeof ls.getItem === 'function' ? ls.getItem(STORE_KEY) : null;
       if (!raw) {
         var shared = readSharedUdlDefaults();
         if (shared) {
@@ -180,7 +366,7 @@
         }
         return base;
       }
-      var parsed = JSON.parse(raw, function (k, v) { return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v; });
+      var parsed = safeJsonParse(raw);
       if (!parsed || typeof parsed !== 'object') {
         var sharedFallback = readSharedUdlDefaults();
         if (sharedFallback) {
@@ -476,7 +662,74 @@
     });
   }
 
+  var MAZE_QUICK_RECIPES = [
+    { id: 'g23-check', label: 'Gr 2\u20133 3-Min Check', passageId: 'g2_3_pond_helpers', mode: 'probe', untimed: false, timeMin: 3, warmup: true, sub: 'Check mode, 3 minutes, Form A, a Grades 2\u20133 passage.' },
+    { id: 'g45-check', label: 'Gr 4\u20135 3-Min Check', passageId: 'g4_5_monarch_journey', mode: 'probe', untimed: false, timeMin: 3, warmup: true, sub: 'Check mode, 3 minutes, Form A, a Grades 4\u20135 passage.' },
+    { id: 'untimed-practice', label: 'Untimed Context-Clue Practice', passageId: 'g2_3_garden_pollinators', mode: 'practice', untimed: true, timeMin: 3, warmup: true, sub: 'Practice mode with feedback, no clock, warm-up on.' },
+    { id: 'el-glossary', label: 'EL Bilingual Glossary Practice', passageId: 'g2_3_rain_snails', mode: 'practice', untimed: true, timeMin: 3, warmup: true, glossary: true, sub: 'Untimed practice with the Spanish and Arabic reading glossary pre-filled.' }
+  ];
+
+  function mountMazeQuickRecipes() {
+    var step1 = $('step-1');
+    if (!step1 || $('maze-quick-recipes') || !maze || typeof maze.passages !== 'function') return;
+    var anchor = step1.querySelector('.block');
+    var all = maze.passages();
+    var wrap = el('div', 'quick-classroom-recipes maze-quick-recipes');
+    wrap.id = 'maze-quick-recipes';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Quick-start classroom recipes');
+    wrap.appendChild(el('span', 'quick-classroom-recipes-head', 'Quick-start classroom recipes'));
+    var row = el('div', 'quick-classroom-recipes-row');
+    var status = el('p', 'hint quick-classroom-recipes-status');
+    status.id = 'maze-quick-recipes-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    var btns = [];
+    MAZE_QUICK_RECIPES.forEach(function (rec) {
+      var p = all.filter(function (x) { return x.id === rec.passageId; })[0];
+      if (!p) return;
+      var btn = el('button', 'btn btn-small', rec.label);
+      btn.type = 'button';
+      btn.setAttribute('data-maze-recipe', rec.id);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.title = rec.sub;
+      btn.addEventListener('click', function () {
+        state.passageId = p.id;
+        state.title = p.title;
+        state.passage = p.passage;
+        state.everyN = p.everyN || maze.DEFAULT_EVERY_N;
+        state.form = 'Form ' + (p.form || 'A');
+        state.overrides = {};
+        activeBlankIdx = -1;
+        state.mode = rec.mode;
+        state.untimed = !!rec.untimed;
+        state.timeMin = rec.timeMin;
+        state.includeWarmup = rec.warmup !== false;
+        if (rec.glossary) {
+          state.homeLanguages = ['es', 'ar'];
+          state.glossaryText = formatGlossaryText(MAZE_PRACTICE_GLOSSARY);
+        }
+        remember();
+        drawStep1();
+        if ($('f-glossary')) $('f-glossary').value = state.glossaryText || '';
+        if (rec.glossary) { try { drawBilingualPills(); updateSupportsSummary(); } catch (_) {} }
+        btns.forEach(function (other) { other.setAttribute('aria-pressed', String(other === btn)); });
+        var msg = 'Loaded recipe: ' + rec.label + '. ' + rec.sub + ' Press Next to review the blanks.';
+        status.textContent = msg;
+        announce(msg);
+      });
+      btns.push(btn);
+      row.appendChild(btn);
+    });
+    if (!btns.length) return;
+    wrap.appendChild(row);
+    wrap.appendChild(status);
+    if (anchor) step1.insertBefore(wrap, anchor);
+    else step1.appendChild(wrap);
+  }
+
   function drawStep1() {
+    mountMazeQuickRecipes();
     drawBandFilter();
     drawPassages();
     $('f-passage').value = state.passage || '';
@@ -567,7 +820,7 @@
           highlightActiveRow();
           if (targetInput && typeof targetInput.focus === 'function') {
             targetInput.focus();
-            if (typeof targetInput.scrollIntoView === 'function') targetInput.scrollIntoView({ block: 'nearest' });
+            scrollIntoViewRespectingMotion(targetInput, { block: 'nearest' });
           }
         });
         prevHost.appendChild(pill);
@@ -652,6 +905,7 @@
       row.appendChild(inputsWrap);
       tgtHost.appendChild(row);
     });
+    syncMazeCvdCues();
   }
 
   function highlightActiveRow() {
@@ -659,6 +913,7 @@
     for (var i = 0; i < rows.length; i++) {
       rows[i].className = 'maze-target-row' + (Number(rows[i].getAttribute('data-target-row')) === activeBlankIdx ? ' is-active' : '');
     }
+    syncMazeCvdCues();
   }
 
   function syncStarterGlossaryButton() {
@@ -797,6 +1052,8 @@
     $('try').hidden = true;
     if ($('download-docx')) $('download-docx').hidden = true;
     if ($('download-bundle')) $('download-bundle').hidden = true;
+    if ($('btn-maze-read-along')) $('btn-maze-read-along').hidden = true;
+    if ($('btn-maze-family-slip')) $('btn-maze-family-slip').hidden = true;
     if ($('print-maze-di-script')) $('print-maze-di-script').hidden = true;
     if ($('maze-preteach-links')) $('maze-preteach-links').hidden = true;
     $('after-save').hidden = true;
@@ -855,6 +1112,11 @@
       if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
         var plBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
           return built && built.html ? { name: built.name || 'maze-packet.html', bytes: built.html } : null;
+        }, {
+          onError: function (err) {
+            setText('build-problem-text', String((err && err.message) || err));
+            if ($('build-problem')) $('build-problem').hidden = false;
+          },
         });
         if (plBtn) plBtn.hidden = false;
       }
@@ -950,7 +1212,7 @@
     }
   }
 
-  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
   var WS_PRINT_FONTS = {
     arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
     lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
@@ -1296,6 +1558,8 @@
     syncMazePreteachLinks(showMazeDi ? gen : null, showMazeDi ? res : null);
     if ($('download-docx')) $('download-docx').hidden = false;
     if ($('download-bundle')) $('download-bundle').hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
+    if ($('btn-maze-read-along')) $('btn-maze-read-along').hidden = false;
+    if ($('btn-maze-family-slip')) $('btn-maze-family-slip').hidden = false;
     var fold = $('paper-maze-fold');
     host.hidden = !(fold && fold.open);
   }
@@ -1422,8 +1686,22 @@
       '.ws-checkbox { display: inline-block; width: 15px; height: 15px; border: 1.5px solid #000000; background: #ffffff; }',
       '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #000000; }',
       '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }',
-      '@media print { body { padding: 0; } }'
-    ].join('\n');
+      ':focus-visible { outline: 3px solid #000000; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+      '@media (forced-colors: active) { body, .ws-bilingual-box, .ws-self-reflect, .ws-passage, .paper-glossary, .paper-examples { background: Canvas; color: CanvasText; border-color: CanvasText; } .ws-head, .ws-key h2, .ws-line, .ws-checkbox, .ws-self-reflect-line { border-color: CanvasText; } }',
+      '@media print { body { padding: 0; } .ws-blank, .ws-warmup, .ws-tally { background: #ffffff !important; color: #000000 !important; border-color: #000000 !important; } }'
+    ];
+    var useCvd = isCvdActive(overrides);
+    if (useCvd) {
+      css.push(
+        ':root[data-cvd-palette="okabe-ito"] { --cvd-blue: #0072B2; --cvd-orange: #E69F00; --cvd-vermillion: #D55E00; --cvd-green: #009E73; }',
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible { outline: 3px solid #0072B2; outline-offset: 2px; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-blank { border: 1.5px solid var(--cvd-blue); background: #E6F4FA; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-warmup { border: 1.5px dashed var(--cvd-vermillion); background: #FFF7EB; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-tally { border: 2px solid var(--cvd-green); }'
+      );
+    }
+    css = css.join('\n');
 
     var body = [];
     body.push('<main class="ws-sheet" data-font="' + wsEsc(opts.fontId) + '" data-page-size="' + wsEsc(opts.pageSize) + '" data-density="' + wsEsc(opts.density) + '" data-form="' + wsEsc(formLabel) + '"' + (opts.bilingualLang ? ' data-bilingual-lang="' + wsEsc(opts.bilingualLang) + '"' : '') + '>');
@@ -1490,7 +1768,7 @@
     body.push('</main>');
 
     var docTitle = opts.keyOnly ? (title + ' \u2014 Teacher Key') : (title + ' \u2014 Reading Maze');
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + wsEsc(docTitle) + '</title>\n'
@@ -1922,14 +2200,24 @@
       if (!ho.startDownload(document, blob, filename)) throw new Error(CANNOT_SAVE_SAID);
       return;
     }
+    var h = studioHelpers();
+    if (h && typeof h.downloadBlob === 'function') {
+      if (!h.downloadBlob(document, window, filename, blob, undefined, { revokeMs: 60000 })) throw new Error(CANNOT_SAVE_SAID);
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
     a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    if (a.parentNode) a.parentNode.removeChild(a);
-    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
+    var ok = false;
+    try {
+      document.body.appendChild(a);
+      a.click();
+      ok = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, ok ? 60000 : 0);
+    }
   }
 
   function saveFile() {
@@ -2021,7 +2309,11 @@
     }
     if (focusHeading) {
       var h = $('step-' + step + '-title');
-      if (h && typeof h.focus === 'function') h.focus();
+      if (h && typeof h.focus === 'function') {
+        h.focus();
+        scrollIntoViewRespectingMotion(h, { block: 'start' });
+      }
+      announce('Step ' + step + ' of 3.');
     }
   }
 
@@ -2113,7 +2405,7 @@
 
   function handleReopenFile(file) {
     if (!file) return;
-    if (file.size > MAX_REOPEN_BYTES) {
+    if (!isFileWithinLimit(file, MAX_REOPEN_BYTES)) {
       reopenPending = null;
       showReopenNote('That file is larger than 60 MB.', [], null);
       return;
@@ -2401,6 +2693,121 @@
     if ($('download-bundle')) {
       $('download-bundle').addEventListener('click', function () { downloadMazeClassroomBundle(); });
     }
+    if ($('btn-maze-read-along')) {
+      $('btn-maze-read-along').addEventListener('click', function () {
+        var passageText = String((state && state.passage) || '').trim();
+        if (!passageText) { announce('Add a passage first before building a Read-Along file.'); return; }
+        var btn = $('btn-maze-read-along');
+        btn.disabled = true;
+        announce('Building Phrase-Cued Read-Along file...');
+        var loadRa = function () {
+          if (window.AlloPacketReadAlong && typeof window.AlloPacketReadAlong.buildReadAlongPacket === 'function') {
+            return Promise.resolve(window.AlloPacketReadAlong);
+          }
+          return new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = 'packet_read_along_builder.js';
+            s.async = true;
+            s.onload = function () {
+              if (window.AlloPacketReadAlong && typeof window.AlloPacketReadAlong.buildReadAlongPacket === 'function') resolve(window.AlloPacketReadAlong);
+              else reject(new Error('Read-Along builder did not load.'));
+            };
+            s.onerror = function () { reject(new Error('Could not load packet_read_along_builder.js')); };
+            (document.head || document.body || document.documentElement).appendChild(s);
+          });
+        };
+        loadRa().then(function (ra) {
+          var rawTitle = String((state && state.title) || 'Maze Passage').trim();
+          var made = ra.lessonFromReadAlong({
+            loader: loader,
+            title: (rawTitle + ' — Fluency Read-Along').slice(0, 80),
+            text: passageText,
+            clips: {},
+            deviceVoice: true,
+            phraseCues: true,
+            fluencyPath: true,
+            echoRead: true,
+          });
+          var pkt = ra.buildReadAlongPacket({ made: made, loader: loader });
+          var slug = rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'maze-passage';
+          var fileName = slug + '__phrase-cued-read-along.html';
+          var blob = new Blob([pkt.html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          announce('Saved Phrase-Cued Read-Along file: ' + fileName);
+        }).catch(function (err) {
+          announce('Could not build Read-Along file: ' + String((err && err.message) || err));
+        }).finally(function () {
+          btn.disabled = false;
+        });
+      });
+    }
+    if ($('btn-maze-family-slip')) {
+      $('btn-maze-family-slip').addEventListener('click', function () {
+        var btn = $('btn-maze-family-slip');
+        btn.disabled = true;
+        announce('Building Family Reading Conversation Slip...');
+        var loadFn = function () {
+          if (window.AlloPacketFamilyNote && typeof window.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml === 'function') {
+            return Promise.resolve(window.AlloPacketFamilyNote);
+          }
+          return new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = 'packets_family_note.js';
+            s.async = true;
+            s.onload = function () {
+              if (window.AlloPacketFamilyNote && typeof window.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml === 'function') resolve(window.AlloPacketFamilyNote);
+              else reject(new Error('Family note builder did not load.'));
+            };
+            s.onerror = function () { reject(new Error('Could not load packets_family_note.js')); };
+            (document.head || document.body || document.documentElement).appendChild(s);
+          });
+        };
+        loadFn().then(function (fnApi) {
+          var rawTitle = String((state && state.title) || 'Maze Reading Passage').trim();
+          var genNow = currentGenerated();
+          var seen = Object.create(null);
+          var items = [];
+          if (genNow && Array.isArray(genNow.items)) {
+            genNow.items.forEach(function (it) {
+              var w = String((it && it.answer) || '').trim();
+              var k = w.toLowerCase();
+              if (w && w.length >= 4 && !seen[k] && items.length < 6) {
+                seen[k] = true;
+                items.push({ primary: w, secondary: 'Spot this word in the reading and tell what it means.' });
+              }
+            });
+          }
+          if (!items.length) items.push({ primary: rawTitle, secondary: 'Ask your student to retell the main idea in 1-2 sentences.' });
+          var hLang = (state && Array.isArray(state.homeLanguages) && state.homeLanguages[0]) || 'en';
+          var html = fnApi.buildFamilyPracticeNoteHtml({
+            title: rawTitle,
+            studioLabel: 'AlloFlow Maze Reading',
+            homeLang: hLang,
+            literacySkill: 'comprehension_talk',
+            items: items,
+            stationBilingual: window.AlloPacketStationBilingual,
+          });
+          var slug = rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'maze-reading';
+          var fileName = slug + '__family-reading-slip.html';
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = fileName;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          announce('Saved 2-up zero-script Family Reading Slip: ' + fileName);
+        }).catch(function (err) {
+          announce('Could not build Family Reading Slip: ' + String((err && err.message) || err));
+        }).finally(function () { btn.disabled = false; });
+      });
+    }
 
     function formatMazeExaminerDirections() {
       var isCheck = state && state.mode === 'probe';
@@ -2437,29 +2844,62 @@
           window.setTimeout(function () { btn.textContent = 'Copy examiner directions'; }, 2000);
           setText('live-status', 'Copied examiner directions to clipboard.');
         };
-        var execFallback = function () {
-          try {
-            if (document.body && typeof document.execCommand === 'function') {
-              var ta = document.createElement('textarea');
-              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-              document.body.appendChild(ta); ta.focus(); ta.select();
-              var ok = document.execCommand('copy'); document.body.removeChild(ta);
-              if (ok) { onCopied(); return; }
-            }
-          } catch (_) {}
+        copyTextSafe(text, onCopied, function () {
           setText('live-status', 'Could not copy examiner directions on this browser.');
-        };
-        try {
-          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-            window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
-          } else {
-            execFallback();
-          }
-        } catch (_) { execFallback(); }
+        });
       });
       saveBtn.parentNode.appendChild(btn);
     }
     mountMazeDirectionsCopy();
+    ensureLiveStatus();
+    mountCvdToggle();
+    document.addEventListener('keydown', function (ev) {
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var tgt = ev.target;
+      var tag = tgt && tgt.tagName ? String(tgt.tagName).toUpperCase() : '';
+      var k = String(ev.key || '').toLowerCase();
+      if (k === 'escape') {
+        if ($('reopen-note') && !$('reopen-note').hidden) {
+          ev.preventDefault();
+          reopenPending = null;
+          $('reopen-note').hidden = true;
+          if ($('reopen-choose') && typeof $('reopen-choose').focus === 'function') { try { $('reopen-choose').focus(); } catch (_) {} }
+          announce('Closed file note.');
+          return;
+        }
+        var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || document.querySelector('details[open]');
+        if (openDetails) {
+          ev.preventDefault();
+          openDetails.open = false;
+          var sumEl = openDetails.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          announce('Closed panel.');
+        }
+        return;
+      }
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+      if (k === 'c' && !ev.shiftKey) {
+        var btn = $('mz-cvd-toggle');
+        if (btn) { ev.preventDefault(); btn.click(); }
+        return;
+      }
+      if (k === 'arrowright' || k === 'arrowleft' || k === 'home' || k === 'end') {
+        var bar = tgt && typeof tgt.closest === 'function' && tgt.closest('#passage-band-bar');
+        if (bar) {
+          var items = Array.prototype.filter.call(bar.querySelectorAll('button'), function (elBtn) {
+            return elBtn && !elBtn.hidden && !elBtn.disabled;
+          });
+          var idx = items.indexOf(tgt);
+          if (idx >= 0 && items.length >= 2) {
+            var nextIdx = k === 'arrowright' ? (idx + 1) % items.length
+              : k === 'arrowleft' ? (idx - 1 + items.length) % items.length
+              : k === 'home' ? 0 : items.length - 1;
+            ev.preventDefault();
+            if (items[nextIdx] && typeof items[nextIdx].focus === 'function') items[nextIdx].focus();
+          }
+        }
+      }
+    });
 
     $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
     $('reopen-file').addEventListener('change', function (e) {
@@ -2487,7 +2927,7 @@
     });
 
     $('forget').addEventListener('click', function () {
-      try { localStorage.removeItem(STORE_KEY); } catch (_) {}
+      try { var ls = safeLocalStorage(); if (ls && typeof ls.removeItem === 'function') ls.removeItem(STORE_KEY); } catch (_) {}
       if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.clearSavedQrPublicKey === 'function') window.AlloPacketHandoff.clearSavedQrPublicKey();
       state = defaultState();
       if ($('f-teacher-code')) $('f-teacher-code').value = '';
@@ -2516,24 +2956,100 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    var helper = window.AlloPacketTeacherDrafts;
+    if (helper) drafts = helper.stateEditor({
+      editor: 'maze', initial: defaultState(), get: function () { return state; },
+      fields: 'f-paper-key f-paper-form f-docx-density',
+      capture: function (s, media) {
+        if (media.local && s.readAloud) {
+          s.readAloud = false;
+          media.omit('Read aloud starts off in a browser copy');
+        }
+      },
+      apply: function (next, startup) {
+        state = next;
+        if (startup) return;
+        resetPreview();
+        built = null;
+        drawBilingualPills();
+        gotoStep(1, true);
+      }
+    });
+    if (drafts) drafts.loadLocal();
     // A specific choice on the home page takes precedence over the last mode.
     // Direct visits, files and follow-up drafts keep their own settings.
+    var MAZE_FROM_MAP = {
+      console: { label: 'District Console', href: 'packets-district-console.html' },
+      'district-console': { label: 'District Console', href: 'packets-district-console.html' },
+      'week-planner': { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+      week: { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+      'lesson-block': { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+      block: { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+      results: { label: 'Add up results', href: 'packets-results.html' },
+      progress: { label: 'My Reading & Math Progress', href: 'packets-my-progress.html' },
+      alloflow: { label: 'AlloFlow', href: 'packets.html' },
+    };
     var rawStartHash = String(window.location.hash || '');
-    var startKind = '', hasScriptFlag = false;
-    if (rawStartHash && rawStartHash.charAt(0) === '#') {
+    var startKind = '', hasScriptFlag = false, startTitle = '', startPassage = '', startFrom = '', hasAnyHashParam = false;
+    var startLearners = [], startWords = [];
+    if (rawStartHash && rawStartHash.charAt(0) === '#' && rawStartHash !== '#import-draft' && rawStartHash !== '#open-file') {
       rawStartHash.slice(1).split('&').forEach(function (seg) {
-        var low = String(seg || '').trim().toLowerCase();
-        if (low === 'check-mode') startKind = 'check';
-        else if ((low === 'practice-mode' || low === 'mode=practice') && startKind !== 'check') startKind = 'practice';
-        else if (low === 'script=1') hasScriptFlag = true;
+        var trimmed = String(seg || '').trim();
+        if (!trimmed) return;
+        var low = trimmed.toLowerCase();
+        if (low === 'check-mode' || low === 'mode=check' || low === 'mode=probe') { startKind = 'check'; hasAnyHashParam = true; return; }
+        if ((low === 'practice-mode' || low === 'mode=practice') && startKind !== 'check') { startKind = 'practice'; hasAnyHashParam = true; return; }
+        if (low === 'script=1') { hasScriptFlag = true; hasAnyHashParam = true; return; }
+        var eq = trimmed.indexOf('=');
+        if (eq <= 0) return;
+        var k = trimmed.slice(0, eq).trim().toLowerCase();
+        var decV = trimmed.slice(eq + 1);
+        try { decV = decodeURIComponent(decV.replace(/\+/g, ' ')); } catch (_) {}
+        if (k === 'title') { startTitle = decV.replace(/\s+/g, ' ').trim().slice(0, 80); hasAnyHashParam = true; }
+        else if (k === 'passage' || k === 'text') { startPassage = decV.trim().slice(0, 4500); hasAnyHashParam = true; }
+        else if (k === 'from') { startFrom = decV.trim().toLowerCase().slice(0, 40); hasAnyHashParam = true; }
+        else if (k === 'learners' || k === 'learner') {
+          hasAnyHashParam = true;
+          var seenL = Object.create(null);
+          decV.split(/[\r\n,;]+/).forEach(function (tok) {
+            var clean = String(tok || '').replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+            if (!clean || /^smallgroup$/i.test(clean) || seenL[clean.toLowerCase()] || startLearners.length >= MAX_STUDENTS) return;
+            seenL[clean.toLowerCase()] = true;
+            startLearners.push(clean);
+          });
+        } else if (k === 'words') {
+          hasAnyHashParam = true;
+          var seenW = Object.create(null);
+          decV.split(/[\r\n,;]+/).forEach(function (tok) {
+            var cw = String(tok || '').replace(/[^A-Za-z0-9' -]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+            if (!cw || seenW[cw.toLowerCase()] || startWords.length >= 16) return;
+            seenW[cw.toLowerCase()] = true;
+            startWords.push(cw);
+          });
+        }
       });
     }
+    var loadedCustomPassage = false;
+    if (startPassage) {
+      state.passageId = '';
+      state.passage = startPassage;
+      if (startTitle) state.title = startTitle;
+      state.overrides = {};
+      activeBlankIdx = -1;
+      loadedCustomPassage = true;
+    }
+    if (startLearners.length && $('f-batch-names')) {
+      $('f-batch-names').value = startLearners.join('\n');
+      if ($('batch')) $('batch').open = true;
+    }
     var startWithScript = false;
-    if (startKind || hasScriptFlag) {
-      state.mode = startKind === 'check' ? 'probe' : 'practice';
-      if (state.mode === 'practice' && hasScriptFlag) startWithScript = true;
-      remember(); // Keep the chosen mode on reload after removing the fragment.
-      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+    if (startKind || hasScriptFlag || loadedCustomPassage || hasAnyHashParam) {
+      if (startKind || hasScriptFlag) {
+        state.mode = startKind === 'check' ? 'probe' : 'practice';
+        if (state.mode === 'practice' && hasScriptFlag) startWithScript = true;
+      }
+      remember(); // Keep the chosen mode/passage on reload after removing the fragment.
+      try { window.history.replaceState(null, '', window.location.pathname + (window.location.search || '')); } catch (_) {}
     }
     wireEvents();
     window.addEventListener('pagehide', resetPreview);
@@ -2547,8 +3063,47 @@
         drawStep1();
         gotoStep(3, false);
       }
+    } else if (loadedCustomPassage) {
+      drawStep1();
+      if (!validateStep1()) gotoStep(2, false);
+      else gotoStep(1, false);
+      var msgM = 'Loaded passage' + (startFrom === 'alloflow' ? ' from AlloFlow' : '') + ' — review auto-generated Maze blanks and build your offline student file.';
+      showReopenNote(msgM, [], null);
+      announce(msgM);
     } else {
       gotoStep(1, false);
+    }
+    if (startFrom || startLearners.length || startWords.length) {
+      var fromCtxM = Object.prototype.hasOwnProperty.call(MAZE_FROM_MAP, startFrom) ? MAZE_FROM_MAP[startFrom] : null;
+      var step1M = $('step-1');
+      if (step1M) {
+        var bM = $('maze-handoff-banner');
+        if (!bM) {
+          bM = el('div', 'note');
+          bM.id = 'maze-handoff-banner';
+          bM.setAttribute('data-handoff-banner', '');
+          bM.setAttribute('role', 'status');
+          bM.setAttribute('aria-live', 'polite');
+          var anc = $('step-1-title');
+          if (anc && anc.parentNode === step1M && anc.nextSibling) step1M.insertBefore(bM, anc.nextSibling);
+          else step1M.appendChild(bM);
+        }
+        bM.textContent = '';
+        var mParts = [];
+        if (fromCtxM) mParts.push('Launched from ' + fromCtxM.label + (startLearners.length ? (' for ' + startLearners.join(', ')) : '') + '.');
+        else if (startLearners.length) mParts.push('Loaded code name' + (startLearners.length === 1 ? '' : 's') + ': ' + startLearners.join(', ') + '.');
+        if (startWords.length) mParts.push('Focus words: ' + startWords.join(', ') + '.');
+        if (mParts.length) bM.appendChild(el('p', '', mParts.join(' ')));
+        if (fromCtxM) {
+          var rowM = el('div', 'actions');
+          var linkM = el('a', 'btn btn-small', 'Return to ' + fromCtxM.label);
+          linkM.href = fromCtxM.href;
+          linkM.setAttribute('data-return-context-link', startFrom);
+          rowM.appendChild(linkM);
+          bM.appendChild(rowM);
+        }
+        bM.hidden = false;
+      }
     }
     syncPaperControls();
     drawBilingualPills();

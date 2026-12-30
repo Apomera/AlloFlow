@@ -227,7 +227,7 @@ and send the `log` lines with the report.
 - `remediation_capabilities.transports` reports which transports this process serves;
   `pdfUaProfiles` (`["ua1", "ua2"]`) and `exportModes` (`["original_layout", "clean_rebuild"]`)
   report supported PDF/UA targets (`pdfua_part: 1 | 2`) and tagged-PDF layout strategies.
-- Set `ALLOFLOW_MCP_TOOLSETS` (comma-separated subset of `setup,core,jobs,agent,audit,edit,export,narration,authoring`, for example `core,agent` or `core,narration`) to expose a
+- Set `ALLOFLOW_MCP_TOOLSETS` (comma-separated subset of `setup,core,jobs,agent,audit,edit,fact_review,export,narration,authoring`, for example `core,agent` or `core,narration`) to expose a
   smaller subset of tools on hosts with tighter context budgets.
 - Hosts that support MCP `sampling/createMessage`, `resources/subscribe`, `completion/complete`,
   `logging/setLevel`, `elicitation/create`, or `roots/list` use those protocol capabilities

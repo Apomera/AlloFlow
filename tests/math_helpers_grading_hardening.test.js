@@ -38,6 +38,21 @@ describe('conservative math-answer equivalence', () => {
     expect(MathHelpers.areMathAnswersEquivalent('x = 1/2', 'x = 0.5')).toBe(true);
   });
 
+  it.each([
+    ['0,375', '3/8'], ['-0,025', '−1/40'], ['٠٫٣٧٥', '3/8'], ['۳⁄۸', '0.375'],
+    ['३/८', '০.৩৭৫'], ['١٬٢٠٠٫٥', '1200.5'], ['٣٧٫٥٪', '3/8'],
+    ['x = 0,6', '3/5'], ['1,000', '1000'], ['2,25', '2 1/4'],
+  ])('reads the complete numeric token %s as %s', (value, key) => {
+    expect(MathHelpers.areMathAnswersEquivalent(value, key)).toBe(true);
+  });
+
+  it.each([
+    ['0,375', '375'], ['1,234', '1.234'], ['1,2,3', '123'], ['(0,5)', '0.5'],
+    ['3/0', '0'], ['٣٫٧٥ كم', '3.75'], ['٢+٣', '23'], ['٣٧٫٥٪', '37.5'], ['٠٫٣٧٥', '0.38'],
+  ])('does not strip syntax, round or guess a grouped value for %s', (value, key) => {
+    expect(MathHelpers.areMathAnswersEquivalent(value, key)).toBe(false);
+  });
+
   it('rejects prose, expressions, malformed grouping, units, blanks, and near misses', () => {
     expect(MathHelpers.areMathAnswersEquivalent('I tried 4 + 2', '42')).toBe(false);
     expect(MathHelpers.areMathAnswersEquivalent('4 + 2', '42')).toBe(false);

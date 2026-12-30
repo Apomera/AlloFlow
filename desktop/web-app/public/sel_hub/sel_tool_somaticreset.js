@@ -498,6 +498,7 @@ if (typeof window !== 'undefined' && window.SelHub && !(window.SelHub.isRegister
     category: 'self-regulation',
     lightBackground: true,
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       var React = ctx.React;
       var h = React.createElement;
       ensureSomaticPolishCss();
@@ -1050,7 +1051,7 @@ if (typeof window !== 'undefined' && window.SelHub && !(window.SelHub.isRegister
 
       function topNav() {
         return h('nav', {
-          'aria-label': 'Body and Breath Reset views',
+          'aria-label': __alloT('sel.somaticreset.a11y_body_and_breath_reset_views', "Body and Breath Reset views"),
           style: {
             display: 'flex',
             alignItems: 'center',
@@ -1482,7 +1483,7 @@ if (typeof window !== 'undefined' && window.SelHub && !(window.SelHub.isRegister
           }, previewing ? 'Stop preview' : 'Preview one breath'),
           previewing && h('div', {
             role: 'progressbar',
-            'aria-label': 'Visual preview progress',
+            'aria-label': __alloT('sel.somaticreset.a11y_visual_preview_progress', "Visual preview progress"),
             'aria-valuemin': 0,
             'aria-valuemax': 100,
             'aria-valuenow': visualPreviewProgress,
@@ -3230,7 +3231,7 @@ if (typeof window !== 'undefined' && window.SelHub && !(window.SelHub.isRegister
             }, formatTime(remaining)),
             d.showTimer && h('div', {
               role: 'progressbar',
-              'aria-label': 'Practice progress',
+              'aria-label': __alloT('sel.somaticreset.a11y_practice_progress', "Practice progress"),
               'aria-valuemin': 0,
               'aria-valuemax': selectedProtocol.duration,
               'aria-valuenow': elapsed,
@@ -3594,7 +3595,7 @@ if (typeof window !== 'undefined' && window.SelHub && !(window.SelHub.isRegister
         var okFn = function() { _srToast('Reset summary copied to clipboard', 'success'); _srAnn('Reset summary copied to clipboard.'); };
         var errFn = function() { _srToast('Copy failed — try Download .txt', 'warning'); };
         if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.copyText === 'function') { Promise.resolve(window.SelHub.copyText(body)).then(function(ok) { if (ok !== false) okFn(); else errFn(); }, errFn); return; }
-            var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+            var execCopy = function() { var prevFocus = document.activeElement, ta = null; try { ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); return !!document.execCommand('copy'); } catch (_) { return false; } finally { if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} } if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} } } };
             var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
             if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(body)).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }, fallbackFn); return; }
             try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(body)).then(okFn, fallbackFn); return; } } catch (_) {}
@@ -3614,7 +3615,7 @@ if (typeof window !== 'undefined' && window.SelHub && !(window.SelHub.isRegister
       var _srUdlBtn = { padding: '6px 12px', minHeight: 36, borderRadius: 8, border: '1px solid ' + colors.border, background: colors.card || colors.page, color: colors.text, fontSize: 12, fontWeight: 700, cursor: 'pointer' };
       return h('section', {
         role: 'region',
-        'aria-label': 'Body and Breath Reset practice',
+        'aria-label': __alloT('sel.somaticreset.a11y_body_and_breath_reset_practice', "Body and Breath Reset practice"),
         'data-sel-tool': TOOL_ID,
         style: {
           maxWidth: 900,
@@ -3625,7 +3626,7 @@ if (typeof window !== 'undefined' && window.SelHub && !(window.SelHub.isRegister
         }
       },
         topNav(),
-        h('div', { role: 'group', 'aria-label': 'Read aloud and export reset summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '6px 0 10px' } },
+        h('div', { role: 'group', 'aria-label': __alloT('sel.somaticreset.a11y_read_aloud_and_export_reset_summary', "Read aloud and export reset summary"), style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '6px 0 10px' } },
           h('button', { type: 'button', onClick: _srSpeak, style: _srUdlBtn }, '🔊 Listen'),
           h('button', { type: 'button', onClick: _srCopy, style: _srUdlBtn }, '📋 Copy summary'),
           h('button', { type: 'button', onClick: _srDownload, style: _srUdlBtn }, '⬇ Download .txt')

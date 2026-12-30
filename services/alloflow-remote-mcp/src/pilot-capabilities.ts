@@ -6,15 +6,19 @@ import {
 
 export const REMOTE_MCP_VERSION = "0.3.0";
 
+export const WTPDF_PROFILES = ["wt1a", "wt1r"] as const;
+
 export const BUNDLED_TESSERACT_LANGUAGES = [
   "eng",
   "spa",
   "ara",
   "heb",
+  "fas",
   "urd",
   "fra",
   "por",
-  "som",
+  "khm",
+  "vie",
 ] as const;
 
 export const PILOT_TOOL_NAMES = [
@@ -58,6 +62,8 @@ export type RemoteCapabilities = {
     effortProfiles: readonly ["standard", "thorough"];
     ocrLanguage: string;
     bundledTesseractLanguages: typeof BUNDLED_TESSERACT_LANGUAGES;
+    wtpdfProfiles: typeof WTPDF_PROFILES;
+    iso32005Normalization: true;
     privacySafeReportTool: true;
     independentPdfUaValidation: true;
   };
@@ -66,7 +72,7 @@ export type RemoteCapabilities = {
   localCompanion: {
     available: true;
     transport: "stdio";
-    advertisedTools: 47;
+    advertisedTools: 50;
     note: string;
   };
   dataHandling: string;
@@ -77,8 +83,10 @@ export type RemoteCapabilities = {
 const REMEDIATION_COVERAGE: RemoteCapabilities["remediationCoverage"] = {
   effortProfiles: ["standard", "thorough"],
   ocrLanguage:
-    "Optional supported lower-case language tag such as en, es, ar, he, ur, fr, pt, so, or zh-hant. Offline Tesseract dual-engine verification covers bundled languages (eng, spa, ara, heb, urd, fra, por, som); non-bundled languages rely on vision/text extraction rather than silent Tesseract fallback.",
+    "Optional supported lower-case language tag such as en, es, ar, he, fa, ur, fr, pt, km, vi, so, or zh-hant. Offline Tesseract dual-engine verification covers all 10 bundled languages (eng, spa, ara, heb, fas, urd, fra, por, khm, vie); non-bundled languages (including Somali, which has no official Debian bookworm or upstream Tesseract traineddata package) rely on vision/text extraction rather than silent Tesseract fallback.",
   bundledTesseractLanguages: BUNDLED_TESSERACT_LANGUAGES,
+  wtpdfProfiles: WTPDF_PROFILES,
+  iso32005Normalization: true,
   privacySafeReportTool: true,
   independentPdfUaValidation: true,
 };
@@ -114,7 +122,7 @@ export function getRemoteCapabilities(env: PilotEnv): RemoteCapabilities {
       localCompanion: {
         available: true,
         transport: "stdio",
-        advertisedTools: 47,
+        advertisedTools: 50,
         note: "The local MCPB remains available for on-device workflows.",
       },
       dataHandling:
@@ -150,7 +158,7 @@ export function getRemoteCapabilities(env: PilotEnv): RemoteCapabilities {
     localCompanion: {
       available: true,
       transport: "stdio",
-      advertisedTools: 47,
+      advertisedTools: 50,
       note: "The local MCPB remains the working full-pipeline connector for Claude Desktop.",
     },
     dataHandling:

@@ -552,7 +552,7 @@
       '#cyber-defense-region .cyberd-glow-breathe { animation: cyberd-glow-breathe 3.2s ease-in-out infinite; }',
       '#cyber-defense-region .cyberd-ring-orbit { animation: cyberd-ring-orbit 4.6s linear infinite; }',
       '#cyber-defense-region .cyberd-needle-pulse { animation: cyberd-needle-pulse 2.4s ease-in-out infinite; }',
-      '.theme-contrast #cyber-defense-region .cyberd-pkt-flow,.theme-contrast #cyber-defense-region .cyberd-pkt-flow-fast,.theme-contrast #cyber-defense-region .cyberd-shield-ripple,.theme-contrast #cyber-defense-region .cyberd-shield-ripple-b,.theme-contrast #cyber-defense-region .cyberd-radar-sweep,.theme-contrast #cyber-defense-region .cyberd-node-beacon,.theme-contrast #cyber-defense-region .cyberd-glow-breathe,.theme-contrast #cyber-defense-region .cyberd-ring-orbit,.theme-contrast #cyber-defense-region .cyberd-needle-pulse { animation: none !important; }',
+      '@media screen{.theme-contrast #cyber-defense-region .cyberd-pkt-flow,.theme-contrast #cyber-defense-region .cyberd-pkt-flow-fast,.theme-contrast #cyber-defense-region .cyberd-shield-ripple,.theme-contrast #cyber-defense-region .cyberd-shield-ripple-b,.theme-contrast #cyber-defense-region .cyberd-radar-sweep,.theme-contrast #cyber-defense-region .cyberd-node-beacon,.theme-contrast #cyber-defense-region .cyberd-glow-breathe,.theme-contrast #cyber-defense-region .cyberd-ring-orbit,.theme-contrast #cyber-defense-region .cyberd-needle-pulse { animation: none !important; }}',
       '#cyber-defense-region .cdv-wheel-turn { transition: transform 0.45s ease; }',
       '#cyber-defense-region .cdv-bar { transition: width 0.3s ease; }',
       '@keyframes cdv-flow { to { stroke-dashoffset: -32; } }',
@@ -631,10 +631,11 @@
       '}',
       '.cyberd-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; animation: cyberdBeacon 2.2s ease-in-out infinite; }',
       '.cyberd-tabs {',
+      '  flex-wrap: wrap; overflow-x: auto; max-width: 100%; box-sizing: border-box;',
       '  scrollbar-width: thin; scrollbar-color: var(--cyberd-accent) #0f172a; gap: 4px;',
       '  background: rgba(2,6,23,0.38); box-shadow: 0 1px 0 rgba(255,255,255,0.025) inset;',
       '}',
-      '.cyberd-tab { position: relative; border-radius: 10px 10px 0 0; }',
+      '.cyberd-tab { position: relative; flex: 0 0 auto; border-radius: 10px 10px 0 0; }',
       '.cyberd-tab[aria-selected="true"] {',
       '  color: #f8fafc !important; background: linear-gradient(180deg, rgba(var(--cyberd-accent-rgb),0.18), rgba(var(--cyberd-accent-rgb),0.06)) !important;',
       '  border-bottom-color: var(--cyberd-accent) !important; text-shadow: 0 0 18px rgba(var(--cyberd-accent-rgb),0.45);',
@@ -728,7 +729,7 @@
       '  .cyberd-shell-header { flex-wrap: wrap; padding: 14px 12px 12px !important; }',
       '  .cyberd-header-controls { width: 100%; margin-left: 0 !important; flex-wrap: wrap; }',
       '  .cyberd-header-controls--compact { width: auto; margin-left: auto !important; }',
-      '  .cyberd-tabs { overflow-x: auto; padding: 5px 8px 0 !important; scroll-snap-type: x proximity; }',
+      '  .cyberd-tabs { overflow-x: auto; flex-wrap: nowrap; padding: 5px 8px 0 !important; scroll-snap-type: x proximity; }',
       '  .cyberd-readiness { padding: 6px 12px; gap: 8px; }',
       '  .cyberd-readiness__label { display: none; }',
       '  .cyberd-tab { flex: 0 0 auto; padding: 11px 13px !important; scroll-snap-align: start; }',
@@ -1796,7 +1797,130 @@
   });
   try { window.__cyberDefensePure = _cyberPureExport; } catch (_e) {}
 
-  window.StemLab.registerTool('cyberDefense', { color: 'rose',
+  var CD_WHEEL_STUDY_CFG = {
+    attr: 'data-cyberdefense-wheel-3d', rot: { x: 42, y: 0 }, fov: 33, fitSlack: 1.18,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.74); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x050d1e, hc ? 0 : 0x1e1b4b);
+      shade(0, -0.5, 0, 5.6, 3.6, 0.5);
+      // Outer stepped plaintext ring (26 stations around r = 1.62)
+      var cPlain = hc ? 0x00ffff : 0x38bdf8;
+      var cKey = hc ? 0xffff00 : 0xfbbf24;
+      var cInk = hc ? 0x00ff00 : 0xf8fafc;
+      var outerRing = new T.Mesh(new T.TorusGeometry(1.62, 0.16, 14, 52), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0b1730, emissive: cPlain, emissiveIntensity: hc ? 0.3 : 0.14, roughness: 0.45 }));
+      outerRing.rotation.x = Math.PI / 2; outerRing.position.set(0, 0.04, 0); S.model.add(outerRing);
+      // Inner raised ciphertext ring (r = 1.12, physically rotated by turn deg!)
+      var innerRing = new T.Mesh(new T.TorusGeometry(1.12, 0.145, 14, 52), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x1f1d14, emissive: cKey, emissiveIntensity: hc ? 0.3 : 0.16, roughness: 0.38 }));
+      innerRing.rotation.x = Math.PI / 2; innerRing.position.set(0, 0.22, 0); S.model.add(innerRing);
+      var core = new T.Mesh(new T.CylinderGeometry(0.84, 0.88, 0.18, 36), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x020617, roughness: 0.72 }));
+      core.position.set(0, 0.09, 0); S.model.add(core);
+      var ti = Math.max(0, Math.min(25, Number(m.ti) || 0));
+      var pairs = Array.isArray(m.pairs) ? m.pairs : [];
+      var mkLbl = window.StemLab.makeStudyLabel;
+      // 26 radial letter pegs on outer & inner rings
+      for (var i = 0; i < 26; i++) {
+        var ang = (i / 26) * Math.PI * 2;
+        var ox = 1.62 * Math.sin(ang), oz = -1.62 * Math.cos(ang);
+        var ix = 1.12 * Math.sin(ang), iz = -1.12 * Math.cos(ang);
+        var isTr = (i === ti);
+        var pPeg = new T.Mesh(
+          new T.CylinderGeometry(isTr ? 0.075 : 0.036, isTr ? 0.085 : 0.04, isTr ? 0.22 : 0.09, 10),
+          new T.MeshStandardMaterial({ color: isTr ? cInk : cPlain, emissive: isTr ? cInk : cPlain, emissiveIntensity: isTr ? 0.45 : 0.18 })
+        );
+        pPeg.position.set(ox, 0.16 + (isTr ? 0.06 : 0), oz); S.model.add(pPeg);
+        var kPeg = new T.Mesh(
+          new T.CylinderGeometry(isTr ? 0.075 : 0.032, isTr ? 0.085 : 0.036, isTr ? 0.22 : 0.09, 10),
+          new T.MeshStandardMaterial({ color: isTr ? cInk : cKey, emissive: isTr ? cInk : cKey, emissiveIntensity: isTr ? 0.45 : 0.18 })
+        );
+        kPeg.position.set(ix, 0.34 + (isTr ? 0.06 : 0), iz); S.model.add(kPeg);
+        if (mkLbl && (i % 6 === 0 || isTr)) {
+          var pTxt = (pairs[i] && pairs[i].plain) || String.fromCharCode(65 + i);
+          var kTxt = (pairs[i] && pairs[i].coded) || pTxt;
+          var pl = mkLbl(T, pTxt, { pos: [ox * 1.18, isTr ? 0.48 : 0.32, oz * 1.18], color: '#bae6fd', border: hc ? '#00ffff' : (isTr ? '#f8fafc' : '#38bdf8'), height: isTr ? 0.20 : 0.15, hc: hc });
+          var kl = mkLbl(T, kTxt, { pos: [ix * 0.86, isTr ? 0.64 : 0.48, iz * 0.86], color: '#fef3c7', border: hc ? '#ffff00' : (isTr ? '#f8fafc' : '#fbbf24'), height: isTr ? 0.20 : 0.14, hc: hc });
+          if (pl) S.model.add(pl);
+          if (kl && isTr) S.model.add(kl);
+        }
+      }
+      // Glowing arched bridge linking the active traced pair (plain <-> coded!)
+      var tAng = (ti / 26) * Math.PI * 2;
+      var cv = new T.QuadraticBezierCurve3(
+        new T.Vector3(1.62 * Math.sin(tAng), 0.28, -1.62 * Math.cos(tAng)),
+        new T.Vector3(1.37 * Math.sin(tAng), 0.72, -1.37 * Math.cos(tAng)),
+        new T.Vector3(1.12 * Math.sin(tAng), 0.46, -1.12 * Math.cos(tAng))
+      );
+      S.model.add(new T.Mesh(new T.TubeGeometry(cv, 16, 0.036, 8, false), new T.MeshStandardMaterial({ color: cInk, emissive: cInk, emissiveIntensity: 0.45 })));
+      if (mkLbl) {
+        var hdr = mkLbl(T, (m.mode === 'caesar' ? 'Shift ' + m.slots : 'Mirror') + ': ' + (m.fromCh || 'A') + ' → ' + (m.toCh || 'A'), { pos: [0, 0.38, 0], color: '#f8fafc', border: hc ? '#00ff00' : '#fbbf24', height: 0.24, hc: hc });
+        if (hdr) S.model.add(hdr);
+      }
+      S.target.set(0, 0.18, 0);
+      S.fitPts = [
+        new T.Vector3(-2.15, -0.15, -2.15),
+        new T.Vector3(2.15, -0.15, 2.15),
+        new T.Vector3(-2.15, 0.85, 2.15),
+        new T.Vector3(2.15, 0.85, -2.15)
+      ];
+    }
+  };
+
+  var CD_NET_STUDY_CFG = {
+    attr: 'data-cyberdefense-net-3d', rot: { x: 26, y: -14 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x050b1a, hc ? 0 : 0x172554);
+      shade(0, -0.5, 0, 6.2, 3.6, 0.5);
+      var deck = new T.Mesh(new T.BoxGeometry(5.2, 0.14, 2.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.88 }));
+      deck.position.set(0, -0.07, 0); S.model.add(deck);
+      var cIn = hc ? 0x00ffff : 0x38bdf8, cOut = hc ? 0xffff00 : 0xfbbf24;
+      var cOk = hc ? 0x00ff00 : 0x34d399, cBad = hc ? 0xff4dff : 0xf43f5e, cWarn = hc ? 0xffff00 : 0xf59e0b;
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var sx = function (x) { return (x / Math.max(1, m.w || 360) - 0.5) * 4.2; };
+      var sz = function (y) { return (y / Math.max(1, m.h || 220) - 0.5) * 2.1; };
+      // Central Router hub cylinder
+      var rx = sx(m.router ? m.router.x : 180), rz = sz(m.router ? m.router.y : 110);
+      var rHub = new T.Mesh(new T.CylinderGeometry(0.24, 0.28, 0.52, 20), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x1e293b, emissive: hc ? 0xffff00 : 0x818cf8, emissiveIntensity: hc ? 0.4 : 0.22, roughness: 0.3 }));
+      rHub.position.set(rx, 0.26, rz); S.model.add(rHub);
+      var rRing = new T.Mesh(new T.TorusGeometry(0.32, 0.025, 8, 28), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x818cf8, emissive: hc ? 0xffff00 : 0x818cf8, emissiveIntensity: 0.35 }));
+      rRing.rotation.x = Math.PI / 2; rRing.position.set(rx, 0.52, rz); S.model.add(rRing);
+      if (mkLbl) {
+        var rlb = mkLbl(T, 'Router', { pos: [rx, 0.80, rz], color: '#e2e8f0', border: hc ? '#ffff00' : '#818cf8', height: 0.16, hc: hc });
+        if (rlb) S.model.add(rlb);
+      }
+      // Inside & outside node towers
+      (m.nodes || []).forEach(function (nd) {
+        var col = nd.side === 'in' ? cIn : cOut;
+        var nx = sx(nd.x), nz = sz(nd.z);
+        var box = new T.Mesh(new T.BoxGeometry(0.38, 0.42, 0.28), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: hc ? 0.3 : 0.18, roughness: 0.38 }));
+        box.position.set(nx, 0.21, nz); S.model.add(box);
+        if (mkLbl) {
+          var nlb = mkLbl(T, nd.ip, { pos: [nx, 0.56, nz], color: '#f8fafc', border: hc ? (nd.side === 'in' ? '#00ffff' : '#ffff00') : (nd.side === 'in' ? '#38bdf8' : '#fbbf24'), height: 0.135, hc: hc });
+          if (nlb) S.model.add(nlb);
+        }
+      });
+      // Packet arc tubes (ANTI-SPOILER: color uses status passed only after reveal!)
+      (m.links || []).forEach(function (lk, li) {
+        var lCol = lk.status === 'bad' ? cBad : (lk.status === 'ok' ? cOk : (lk.status === 'warn' ? cWarn : cIn));
+        var rad = 0.018 + Math.min(0.055, (Number(lk.width) || 2) * 0.008);
+        var pA = new T.Vector3(sx(lk.ax), 0.34, sz(lk.az));
+        var pM = new T.Vector3(rx, 0.56 + (li % 3) * 0.16, rz);
+        var pB = new T.Vector3(sx(lk.bx), 0.34, sz(lk.bz));
+        var cv = new T.QuadraticBezierCurve3(pA, pM, pB);
+        S.model.add(new T.Mesh(new T.TubeGeometry(cv, 24, rad, 8, false), new T.MeshStandardMaterial({ color: lCol, emissive: lCol, emissiveIntensity: hc ? 0.42 : 0.28, roughness: 0.28 })));
+      });
+      S.target.set(0, 0.32, 0);
+      S.fitPts = [
+        new T.Vector3(-2.65, -0.18, -1.55),
+        new T.Vector3(2.65, -0.18, 1.55),
+        new T.Vector3(-2.65, 1.12, 1.55),
+        new T.Vector3(2.65, 1.12, -1.55)
+      ];
+    }
+  };
+
+  window.StemLab.registerTool('cyberDefense', {
     _engine: _cyberPureExport,
     name: 'Cyber Defense Lab',
     label: 'Cyber Defense Lab',
@@ -4682,14 +4806,14 @@
             // rule keeps high-contrast yellow from being flattened by the first.
             el('style', null,
               '#cyber-defense-region{--allo-stem-text:#e2e8f0;--allo-stem-text-soft:#94a3b8;--allo-stem-canvas:#0f172a;}' +
-              '.theme-contrast #cyber-defense-region{--allo-stem-text:#ffff00;--allo-stem-text-soft:#ffff00;--allo-stem-canvas:#000000;background:#000000!important;border:2px solid #ffffff!important;}' +
-              '.theme-contrast #cyber-defense-region .cyberd-shell-header{background:#000000!important;border-bottom:2px solid #ffffff!important;}' +
-              '.theme-contrast #cyber-defense-region .cyberd-title{background:none!important;-webkit-text-fill-color:#ffff00!important;color:#ffff00!important;filter:none!important;}' +
-              '.theme-contrast #cyber-defense-region .cyberd-learning-brief,.theme-contrast #cyber-defense-region .cyberd-reflection-card{background:#000000!important;border:2px solid #ffffff!important;}' +
-              '.theme-contrast #cyber-defense-region .cyberd-xp{background:#000!important;border:1px solid #ffff00;color:#ffff00!important;box-shadow:none!important;}'),
+              '@media screen{.theme-contrast #cyber-defense-region{--allo-stem-text:#ffff00;--allo-stem-text-soft:#ffff00;--allo-stem-canvas:#000000;background:#000000!important;border:2px solid #ffffff!important;}}' +
+              '@media screen{.theme-contrast #cyber-defense-region .cyberd-shell-header{background:#000000!important;border-bottom:2px solid #ffffff!important;}}' +
+              '@media screen{.theme-contrast #cyber-defense-region .cyberd-title{background:none!important;-webkit-text-fill-color:#ffff00!important;color:#ffff00!important;filter:none!important;}}' +
+              '@media screen{.theme-contrast #cyber-defense-region .cyberd-learning-brief,.theme-contrast #cyber-defense-region .cyberd-reflection-card{background:#000000!important;border:2px solid #ffffff!important;}}' +
+              '@media screen{.theme-contrast #cyber-defense-region .cyberd-xp{background:#000!important;border:1px solid #ffff00;color:#ffff00!important;box-shadow:none!important;}}'),
             // Header
             el('div', { className: 'cyberd-shell-header', style: { padding: '20px 24px 16px', borderBottom: '1px solid rgba(99,102,241,0.2)', display: 'flex', alignItems: 'center', gap: 12 } },
-              el('button', { type: 'button', onClick: function() { if (cyberTab === 'password') { _cyberPasswordSample = ''; upd({ pwInput: '', pwShowPassword: false, pwBruteAnim: null, pwBreachResult: null }); } ctx.setStemLabTool(null); }, 'aria-label': tr('stem.cyberdefense.back_to_stem_tools', 'Back to STEM tools'), title: tr('stem.cyberdefense.back', 'Back'), style: { background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: 8, padding: '8px 12px', minWidth: 44, minHeight: 44, cursor: 'pointer', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: 16 } }, '\u2190'),
+              (!(ctx && ctx.hostOwnsBack) ? (el('button', { type: 'button', onClick: function() { if (cyberTab === 'password') { _cyberPasswordSample = ''; upd({ pwInput: '', pwShowPassword: false, pwBruteAnim: null, pwBreachResult: null }); } ctx.setStemLabTool(null); }, 'aria-label': tr('stem.cyberdefense.back_to_stem_tools', 'Back to STEM tools'), title: tr('stem.cyberdefense.back', 'Back'), style: { background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: 8, padding: '8px 12px', minWidth: 44, minHeight: 44, cursor: 'pointer', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: 16 } }, '\u2190')) : null),
               el('div', { className: 'cyberd-header-icon', 'aria-hidden': true },
                 el('svg', { viewBox: '0 0 64 64', width: 38, height: 38, 'aria-hidden': 'true', focusable: 'false' },
                   el('defs', null,
@@ -4806,14 +4930,19 @@
                       el('span', { className: 'cyberd-learning-brief__start-label' }, 'Start here'),
                       activeCyberBrief.firstMove)
                 ),
-                el('div', { className: 'cyberd-learning-brief__meta', 'aria-label': tr('stem.cyberdefense.mission_transfer_cues','Mission transfer cues') },
-                  el('span', { className: 'cyberd-learning-brief__chip' }, el('strong', null, 'Look for: '), activeCyberBrief.evidence),
-                  el('span', { className: 'cyberd-learning-brief__chip' }, el('strong', null, 'Take away: '), activeCyberBrief.transfer)
-                ),
-                renderCyberReasoningFlow(),
-                el('div', { id: 'cyberd-learning-brief-decision', className: 'cyberd-learning-brief__decision', role: 'note', 'aria-label': tr('stem.cyberdefense.decision_lens','Decision lens') },
-                  el('span', { className: 'cyberd-learning-brief__decision-label' }, 'Decision lens'),
-                  activeCyberBrief.decision)
+                el('details', { 'data-cyberd-brief-details': 'true', style: { marginTop: 8 } },
+                  el('summary', { style: { cursor: 'pointer', fontSize: 12, fontWeight: 700, color: '#a5b4fc', listStylePosition: 'inside' } }, tr('stem.cyberdefense.mission_transfer_cues', 'Mission transfer cues')),
+                  el('div', { style: { marginTop: 8 } },
+                    el('div', { className: 'cyberd-learning-brief__meta', 'aria-label': tr('stem.cyberdefense.mission_transfer_cues','Mission transfer cues') },
+                      el('span', { className: 'cyberd-learning-brief__chip' }, el('strong', null, 'Look for: '), activeCyberBrief.evidence),
+                      el('span', { className: 'cyberd-learning-brief__chip' }, el('strong', null, 'Take away: '), activeCyberBrief.transfer)
+                    ),
+                    renderCyberReasoningFlow(),
+                    el('div', { id: 'cyberd-learning-brief-decision', className: 'cyberd-learning-brief__decision', role: 'note', 'aria-label': tr('stem.cyberdefense.decision_lens','Decision lens') },
+                      el('span', { className: 'cyberd-learning-brief__decision-label' }, 'Decision lens'),
+                      activeCyberBrief.decision)
+                  )
+                )
               ),
 
               // ═══════ CYBER DETECTIVE ═══════
@@ -5356,7 +5485,35 @@
                     cipherMode === 'caesar' ? tr('stem.cyberdefense.viz_wheel_group_caesar', 'Caesar cipher wheel and message trace') : tr('stem.cyberdefense.viz_wheel_group_atbash', 'Atbash cipher wheel and message trace'),
                     tr('stem.cyberdefense.viz_wheel_title', 'Cipher wheel'),
                     cipherMode === 'caesar' ? tr('stem.cyberdefense.viz_wheel_sub_caesar', 'Move the Shift slider. The inner ring turns.') : tr('stem.cyberdefense.viz_wheel_sub_atbash', 'The inner ring is the alphabet backwards.'), [
-                      cdvCipherWheel(el, { mode: cipherMode, shift: caesarShift, encode: cipherEncode, tracePlain: plainCh, isHC: isHC }),
+                      (function () {
+                        var cdWheel2d = cdvCipherWheel(el, { mode: cipherMode, shift: caesarShift, encode: cipherEncode, tracePlain: plainCh, isHC: isHC });
+                        if (!(window.StemLab && window.StemLab.StudyStage)) return cdWheel2d;
+                        var wPairs = cdCipherPairs(cipherMode, caesarShift);
+                        var wSlots = cdWheelSlots(cipherMode, caesarShift);
+                        var wTi = /^[A-Z]$/.test(plainCh) ? plainCh.charCodeAt(0) - 65 : 0;
+                        var wPair = wPairs[wTi] || { plain: 'A', coded: 'A' };
+                        var wFrom = cipherEncode ? wPair.plain : wPair.coded, wTo = cipherEncode ? wPair.coded : wPair.plain;
+                        var wModel = {
+                          sig: [cipherMode, caesarShift, cipherEncode ? 1 : 0, plainCh, isHC ? 1 : 0].join('|'),
+                          hc: isHC, mode: cipherMode, slots: wSlots, ti: wTi, fromCh: wFrom, toCh: wTo, pairs: wPairs
+                        };
+                        var wCap = '3D concentric cipher rings (' + (cipherMode === 'caesar' ? 'Shift ' + wSlots : 'Mirror') + '): ' + wFrom + ' → ' + wTo + ' (drag to orbit).';
+                        var wLeg = [
+                          { color: isHC ? '#00ffff' : '#38bdf8', label: tr('stem.cyberdefense.study_leg_plain', 'Plain ring / inside') },
+                          { color: isHC ? '#ffff00' : '#fbbf24', label: tr('stem.cyberdefense.study_leg_key', 'Coded ring / outside') },
+                          { color: isHC ? '#00ff00' : '#d4d4d4', label: tr('stem.cyberdefense.study_leg_link', 'Active pair / packet'), line: true }
+                        ];
+                        return el(window.StemLab.StudyStage, {
+                          React: React, t: tr, name: 'cyberdefense-wheel', compareColumns: 420,
+                          cfg: CD_WHEEL_STUDY_CFG, height: 'clamp(230px,29vw,320px)', contrast: isHC,
+                          editorLabel: tr('stem.cyberdefense.study_2d', '2D view'),
+                          title: tr('stem.cyberdefense.study_views', 'Cyber defense views'),
+                          views: [
+                            { label: tr('stem.cyberdefense.study_3d_wheel', '3D cipher rings'), description: wCap, caption: wCap, legend: wLeg, model: wModel },
+                            { label: tr('stem.cyberdefense.study_compare', 'Compare'), paired: true, description: wCap, caption: wCap, legend: wLeg, model: wModel }
+                          ]
+                        }, cdWheel2d);
+                      })(),
                       el('div', { key: 'lg', style: { color: pal.soft, fontSize: 12, lineHeight: 1.5, marginTop: 6, textAlign: 'center' } },
                         tr('stem.cyberdefense.viz_wheel_rings', 'Outer ring: plain letters. Inner ring: coded letters.') + ' ' +
                         (cipherEncode ? tr('stem.cyberdefense.viz_wheel_how_enc', 'To encode, find your letter on the outer ring and read the letter under it.') : tr('stem.cyberdefense.viz_wheel_how_dec', 'To decode, find the coded letter on the inner ring and read the letter above it.'))),
@@ -5527,13 +5684,13 @@
                         'aria-label': tr('stem.cyberdefense.entropy_chart_aria', 'Logarithmic expected brute-force crack time comparison chart across password and passphrase benchmarks'),
                         style: { display: 'block', width: '100%', height: 'auto', borderRadius: 8, background: isHC ? '#000' : '#020617', border: isHC ? '2px solid #ffff00' : '1px solid rgba(148,163,184,0.2)', marginBottom: 10 }
                       },
-                        el('text', { x: 14, y: 20, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '10px', fontWeight: 800 } }, 'Log10 Expected Crack Seconds (scale 0 to ' + maxLog.toFixed(1) + ')'),
+                        el('text', { x: 14, y: 20, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '0.75rem', fontWeight: 800 } }, 'Log10 Expected Crack Seconds (scale 0 to ' + maxLog.toFixed(1) + ')'),
                         bars.map(function(b, bi) {
                           var y = 34 + bi * 26;
                           var clamped = Math.max(0, b.logSec);
                           var barW = Math.max(6, Math.round((clamped / maxLog) * 320));
                           return el('g', { key: b.id },
-                            el('text', { x: 14, y: y + 13, fill: isHC ? '#ffff00' : '#cbd5e1', style: { fontSize: '10px', fontWeight: 700 } }, b.label),
+                            el('text', { x: 14, y: y + 13, fill: isHC ? '#ffff00' : '#cbd5e1', style: { fontSize: '0.75rem', fontWeight: 700 } }, b.label),
                             el('rect', { x: 132, y: y + 2, width: barW, height: 15, rx: 4, fill: isHC ? '#00ff00' : b.color }),
                             el('text', { x: 138 + barW, y: y + 13, fill: isHC ? '#ffff00' : '#e2e8f0', style: { fontSize: '9.5px', fontFamily: 'monospace', fontWeight: 700 } }, b.bits + 'b | ' + b.time)
                           );
@@ -5679,7 +5836,44 @@
                   el('strong', null, 'Analyst rule: '), 'one port or protocol is rarely proof. Use several indicators, compare traffic with the organization\'s normal baseline, and treat a flag as a reason to investigate.'),
                 // Traffic map: who talks to whom, drawn from the capture itself. It reads
                 // `suspicious` only after the student submits.
-                cdvNetMap(el, { packets: netPackets, flagged: netFlagged, revealed: netShowAnswer, isHC: !!(ctx && ctx.isContrast) }),
+                (function () {
+                  var netHc = !!(ctx && ctx.isContrast);
+                  var net2d = cdvNetMap(el, { packets: netPackets, flagged: netFlagged, revealed: netShowAnswer, isHC: netHc });
+                  if (!(window.StemLab && window.StemLab.StudyStage) || !netPackets.length) return net2d;
+                  var nMap = cdNetMap(netPackets);
+                  var nL = cdNetLayout(nMap);
+                  var nNodes = nL.inside.map(function (b) { return { ip: b.node.ip, side: 'in', x: b.x + b.w / 2, z: b.y + b.h / 2 }; })
+                    .concat(nL.outside.map(function (b) { return { ip: b.node.ip, side: 'out', x: b.x + b.w / 2, z: b.y + b.h / 2 }; }));
+                  var nPos = {};
+                  nNodes.forEach(function (nd) { nPos[nd.ip] = nd; });
+                  var nLinks = nMap.links.map(function (lk) {
+                    var a = nPos[lk.src] || { x: 40, z: nL.router.y }, b = nPos[lk.dst] || { x: nL.width - 40, z: nL.router.y };
+                    var status = netShowAnswer ? (lk.suspicious ? 'bad' : 'ok') : (netFlagged.indexOf(lk.id) !== -1 ? 'warn' : 'plain');
+                    return { ax: a.x, az: a.z, bx: b.x, bz: b.z, width: lk.width, status: status };
+                  });
+                  var nModel = {
+                    sig: [nLinks.length, netFlagged.join(','), netShowAnswer ? 1 : 0, netHc ? 1 : 0].join('|'),
+                    hc: netHc, w: nL.width, h: nL.height, router: nL.router, nodes: nNodes, links: nLinks
+                  };
+                  var nCap = netShowAnswer
+                    ? '3D packet topology — revealed suspicious links in rose/magenta, expected in emerald (drag to orbit).'
+                    : '3D packet topology — dashed/amber links are flagged by you; submit to verify (drag to orbit).';
+                  var nLeg = [
+                    { color: netHc ? '#00ffff' : '#38bdf8', label: tr('stem.cyberdefense.study_leg_plain', 'Plain ring / inside') },
+                    { color: netHc ? '#ffff00' : '#fbbf24', label: tr('stem.cyberdefense.study_leg_key', 'Coded ring / outside') },
+                    { color: netHc ? '#ff4dff' : '#f43f5e', label: tr('stem.cyberdefense.study_leg_flag', 'Flagged / suspicious'), line: true }
+                  ];
+                  return el(window.StemLab.StudyStage, {
+                    React: React, t: tr, name: 'cyberdefense-net', compareColumns: 420,
+                    cfg: CD_NET_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: netHc,
+                    editorLabel: tr('stem.cyberdefense.study_2d', '2D view'),
+                    title: tr('stem.cyberdefense.study_views', 'Cyber defense views'),
+                    views: [
+                      { label: tr('stem.cyberdefense.study_3d_net', '3D packet map'), description: nCap, caption: nCap, legend: nLeg, model: nModel },
+                      { label: tr('stem.cyberdefense.study_compare', 'Compare'), paired: true, description: nCap, caption: nCap, legend: nLeg, model: nModel }
+                    ]
+                  }, net2d);
+                })(),
                 netPackets.length > 0 && el('div', { id: 'cyber-packet-table-help', role: 'note', style: { marginBottom: 8, color: '#cbd5e1', fontSize: 11, lineHeight: 1.5 } },
                   '\u2194 Scroll sideways to inspect every field. Select rows you would investigate; with a keyboard, use Tab and then Enter or Space.'),
                 // Packet list
@@ -5825,14 +6019,14 @@
                         'aria-label': tr('stem.cyberdefense.chi2_chart_aria', 'Chi-squared frequency distance across all 26 Caesar shifts highlighting the lowest-score decoded shift'),
                         style: { display: 'block', width: '100%', height: 'auto', borderRadius: 8, background: isHC ? '#000' : '#020617', border: isHC ? '2px solid #ffff00' : '1px solid rgba(148,163,184,0.2)', marginBottom: 12 }
                       },
-                        el('text', { x: 12, y: 18, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '10px', fontWeight: 800 } }, 'Chi-Squared Score by Shift (0..25, lower = closer to English)'),
+                        el('text', { x: 12, y: 18, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '0.75rem', fontWeight: 800 } }, 'Chi-Squared Score by Shift (0..25, lower = closer to English)'),
                         chiRes.shifts.map(function(pt, idx) {
                           var x = 16 + idx * 20.5;
                           var h = Math.max(4, Math.round((pt.chi2 / maxChi) * 76));
                           var isBest = pt.shift === chiRes.bestShift;
                           return el('g', { key: pt.shift },
                             el('rect', { x: x, y: 106 - h, width: 14, height: h, rx: 2, fill: isHC ? (isBest ? '#00ff00' : '#ffff00') : (isBest ? '#34d399' : '#38bdf8'), opacity: isBest ? 1 : 0.65 }),
-                            (idx % 5 === 0 || isBest) && el('text', { x: x + 7, y: 120, textAnchor: 'middle', fill: isBest ? '#34d399' : '#94a3b8', style: { fontSize: '9px', fontFamily: 'monospace', fontWeight: isBest ? 900 : 600 } }, String(pt.shift))
+                            (idx % 5 === 0 || isBest) && el('text', { x: x + 7, y: 120, textAnchor: 'middle', fill: isBest ? '#34d399' : '#94a3b8', style: { fontSize: '0.75rem', fontFamily: 'monospace', fontWeight: isBest ? 900 : 600 } }, String(pt.shift))
                           );
                         })
                       ),
@@ -5870,7 +6064,7 @@
                         'aria-label': tr('stem.cyberdefense.did_chart_aria', 'Defense-in-depth residual breach probability waterfall across MFA, patching, and segmentation layers'),
                         style: { display: 'block', width: '100%', height: 'auto', borderRadius: 8, background: isHC ? '#000' : '#020617', border: isHC ? '2px solid #ffff00' : '1px solid rgba(148,163,184,0.2)', marginBottom: 10 }
                       },
-                        el('text', { x: 12, y: 18, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '10px', fontWeight: 800 } }, 'Residual Breach Probability (%) — Final: ' + didRes.pBreach + '% (' + didRes.pBlocked + '% blocked)'),
+                        el('text', { x: 12, y: 18, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '0.75rem', fontWeight: 800 } }, 'Residual Breach Probability (%) — Final: ' + didRes.pBreach + '% (' + didRes.pBlocked + '% blocked)'),
                         didRes.layers.map(function(ly, li) {
                           var y = 28 + li * 22;
                           var w = Math.max(4, Math.round((ly.residualPct / 100) * 310));
@@ -6357,7 +6551,7 @@
                     warRoomHelpOpen ? '\u2715' : '? Help')
                 ),
                 // Playbook panel
-                warRoomPlaybookOpen && el('div', { id: 'warroom-playbook-panel', role: 'region', 'aria-label': tr('stem.cyberdefense.strategy_playbook', 'Strategy playbook'),
+                warRoomPlaybookOpen && el('div', { id: 'warroom-playbook-panel', role: 'region', tabIndex: 0, 'aria-label': tr('stem.cyberdefense.strategy_playbook', 'Strategy playbook'),
                   style: { padding: 14, borderRadius: 10, background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(236,72,153,0.3)', marginBottom: 14, maxHeight: 520, overflowY: 'auto' } },
                   el('div', { style: { color: '#f9a8d4', fontSize: 12, fontWeight: 800, marginBottom: 6, letterSpacing: 0.5 } }, '\uD83D\uDCD2 STRATEGY PLAYBOOK'),
                   el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: 12, lineHeight: 1.5 } }, 'Which defenses work best at each kill-chain stage. These rankings are computed from every red team card in the catalog \u2014 the more cards a defense fully mitigates, the higher it ranks.'),
@@ -6749,9 +6943,9 @@
                             var url = URL.createObjectURL(blob);
                             var a = document.createElement('a');
                             a.href = url; a.download = 'war-room-history-' + new Date().toISOString().slice(0,10) + '.csv';
-                            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                            setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
-                            if (ctx.addToast) ctx.addToast('\uD83D\uDCC4 CSV downloaded', 'success');
+                            var okD = false;
+                            try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
+                            if (okD && ctx.addToast) ctx.addToast('\uD83D\uDCC4 CSV downloaded', 'success');
                           } catch(e) { if (ctx.addToast) ctx.addToast('Download failed', 'info'); }
                         },
                         style: { padding: '4px 10px', borderRadius: 5, border: '1px solid rgba(34,197,94,0.35)', background: 'rgba(34,197,94,0.15)', color: '#86efac', fontSize: 11, fontWeight: 700, cursor: 'pointer' } }, '\uD83D\uDCC4 Export CSV'),
@@ -6776,9 +6970,9 @@
                             var url = URL.createObjectURL(blob);
                             var a = document.createElement('a');
                             a.href = url; a.download = 'war-room-data-' + new Date().toISOString().slice(0, 10) + '.json';
-                            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                            setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
-                            if (ctx.addToast) ctx.addToast('\uD83D\uDCBE Full backup downloaded', 'success');
+                            var okD = false;
+                            try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
+                            if (okD && ctx.addToast) ctx.addToast('\uD83D\uDCBE Full backup downloaded', 'success');
                           } catch(e) { if (ctx.addToast) ctx.addToast('Backup failed', 'info'); }
                         },
                         'aria-label': tr('stem.cyberdefense.export_all_war_room_data_as_json', 'Export all War Room data as JSON'),
@@ -6874,7 +7068,7 @@
                     );
                   })(),
                   // History table
-                  el('div', { style: { maxHeight: 280, overflowY: 'auto' } },
+                  el('div', { tabIndex: 0, style: { maxHeight: 280, overflowY: 'auto' } },
                     el('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)' } },
                       el('thead', null,
                         el('tr', { style: { borderBottom: '1px solid rgba(148,163,184,0.2)' } },
@@ -7017,7 +7211,7 @@
                     )
                   )
                 ),
-                warRoomGlossaryOpen && el('div', { id: 'warroom-glossary-panel', role: 'region', 'aria-label': tr('stem.cyberdefense.cybersecurity_glossary', 'Cybersecurity glossary'),
+                warRoomGlossaryOpen && el('div', { id: 'warroom-glossary-panel', role: 'region', tabIndex: 0, 'aria-label': tr('stem.cyberdefense.cybersecurity_glossary', 'Cybersecurity glossary'),
                   style: { padding: 14, borderRadius: 10, background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(99,102,241,0.25)', marginBottom: 14, maxHeight: 340, overflowY: 'auto' } },
                   el('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 } },
                     el('div', { style: { color: '#a5b4fc', fontSize: 12, fontWeight: 800, letterSpacing: 0.5 } }, '\uD83D\uDCD6 GLOSSARY'),
@@ -7854,9 +8048,9 @@
                           var url = URL.createObjectURL(blob);
                           var a = document.createElement('a');
                           a.href = url; a.download = 'warroom-' + (warRoomCampaignId || 'campaign') + '-' + new Date().toISOString().slice(0,10) + '.txt';
-                          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                          setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
-                          if (ctx.addToast) ctx.addToast('\uD83D\uDCDD Transcript downloaded', 'success');
+                          var okD = false;
+                          try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
+                          if (okD && ctx.addToast) ctx.addToast('\uD83D\uDCDD Transcript downloaded', 'success');
                         } catch(e) { if (ctx.addToast) ctx.addToast('Transcript export failed', 'info'); }
                       },
                       'aria-label': tr('stem.cyberdefense.download_plain_text_transcript_of_this', 'Download plain-text transcript of this campaign'),
@@ -7919,7 +8113,7 @@
                   ),
 
                   // Host-side suggestions feed (visible when hosting and there are messages)
-                  warLiveIsHosting && warRoomChatMessages.length > 0 && el('div', { role: 'region', 'aria-label': tr('stem.cyberdefense.suggestions_from_observers', 'Suggestions from observers'),
+                  warLiveIsHosting && warRoomChatMessages.length > 0 && el('div', { role: 'region', tabIndex: 0, 'aria-label': tr('stem.cyberdefense.suggestions_from_observers', 'Suggestions from observers'),
                     style: { padding: 10, borderRadius: 8, background: 'rgba(168,85,247,0.08)', border: '1px solid rgba(168,85,247,0.3)', marginBottom: 10, maxHeight: 160, overflowY: 'auto' } },
                     el('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#d8b4fe', fontSize: 10, fontWeight: 800, letterSpacing: 0.5, marginBottom: 6 } },
                       el('span', null, '\uD83D\uDCAC OBSERVER SUGGESTIONS (' + warRoomChatMessages.length + ')'),
@@ -8245,7 +8439,7 @@
                         })
                       ),
                       // Campaign log
-                      el('div', { style: { padding: 10, borderRadius: 8, background: 'rgba(15,23,42,0.4)', border: '1px solid rgba(148,163,184,0.15)', maxHeight: 140, overflowY: 'auto', marginBottom: 8 } },
+                      el('div', { tabIndex: 0, style: { padding: 10, borderRadius: 8, background: 'rgba(15,23,42,0.4)', border: '1px solid rgba(148,163,184,0.15)', maxHeight: 140, overflowY: 'auto', marginBottom: 8 } },
                         el('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', marginBottom: 4, letterSpacing: 0.5 } }, 'Campaign Log'),
                         warRoomLog.map(function(line, i) {
                           return el('div', { key: i, style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: '2px 0', lineHeight: 1.5 } }, '\u203A ' + line);
@@ -8383,8 +8577,9 @@
                   lost:      { label: tr('stem.cyberdefense.compromise_data_lost', '⚫ Compromise (data lost)'), color: '#1e293b', bg: '#f1f5f9', border: '#475569', desc: tr('stem.cyberdefense.defenses_insufficient_major_incident', 'Defenses insufficient. Major incident.') }
                 }[state];
                 return el('div', { style: { padding: 24 } },
-                  el('div', { style: { padding: 16, background: 'rgba(15,23,42,0.6)', borderRadius: 10, border: '1px solid rgba(99,102,241,0.3)', color: '#e2e8f0' } },
-                    el('h3', { style: { fontSize: 14, fontWeight: 800, color: '#a5b4fc', margin: '0 0 6px 0' } }, '🛡️ Defense metrics discovery'),
+                  el('details', { 'data-cyberd-defense-metrics': 'true', style: { padding: 16, background: 'rgba(15,23,42,0.6)', borderRadius: 10, border: '1px solid rgba(99,102,241,0.3)', color: '#e2e8f0' } },
+                    el('summary', { style: { fontSize: 14, fontWeight: 800, color: '#a5b4fc', cursor: 'pointer', listStylePosition: 'inside' } }, '🛡️ Defense metrics discovery'),
+                    el('div', { style: { marginTop: 8 } },
                     el('p', { style: { fontSize: 12, color: '#cbd5e1', lineHeight: 1.5, marginBottom: 6 } }, 'Change one capability at a time, log the outcome, and compare evidence.'),
                     el('p', { role: 'note', style: { fontSize: 11, color: '#bfdbfe', lineHeight: 1.5, margin: '0 0 12px', padding: 9, borderRadius: 6, background: 'rgba(96,165,250,0.08)', border: '1px solid rgba(96,165,250,0.22)' } }, 'Sandbox assumption: the weakest capability sets the outcome band. This is a systems-thinking model, not a real organizational risk score.'),
                     el('div', { role: 'status', 'aria-live': 'polite', 'aria-label': 'Modeled defense outcome: ' + String(sm.label).replace(/[^A-Za-z ()]/g, ''), style: { padding: 12, borderRadius: 8, textAlign: 'center', background: sm.bg, border: '2px solid ' + sm.border, marginBottom: 12 } },
@@ -8429,6 +8624,7 @@
                       el('textarea', { id: 'dh-explanation', value: iq.explanation || '', onChange: function(e) { setIQ({ explanation: e.target.value }); }, placeholder: tr('stem.cyberdefense.explain_how_detection_response_and_tra', 'Use evidence from at least two logged observations.'),
                         style: { width: '100%', minHeight: 60, padding: 6, background: '#1e293b', color: '#e2e8f0', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 4, fontSize: 12, fontFamily: 'monospace' }, rows: 3 })),
                     el('div', { style: { marginTop: 8, fontSize: 10, fontStyle: 'italic', color: '#94a3b8' } }, 'Four transparent outcome bands based on the weakest capability; no hidden weighted score and no single “correct” slider setting.')
+                    )
                   )
                 );
               })(),

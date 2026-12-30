@@ -23,7 +23,7 @@ function hostAddress(value) {
 }
 
 function validateManifest(bytes) {
-  const manifest = JSON.parse(Buffer.from(bytes).toString('utf8').replace(/^\uFEFF/, ''));
+  const manifest = JSON.parse(Buffer.from(bytes).toString('utf8').replace(/^\uFEFF/, ''), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
   const reject = () => { throw Error('Expected an unchanged, successful schema-1 local reader manifest with matching file hashes and exact loader pins.'); };
   if (!manifest || manifest.schemaVersion !== 1 || manifest.scope !== 'local-reader-source-output-and-hosts' || manifest.ok !== true
       || !HEAD.test(manifest.startHead || '') || manifest.endHead !== manifest.startHead || !SHA.test(manifest.expectedModuleSha256 || '')

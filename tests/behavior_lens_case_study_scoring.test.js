@@ -7,6 +7,7 @@
 // own addition instead of the five sub-scores it listed. Expected values are worked
 // by hand.
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -19,10 +20,7 @@ const require = createRequire(import.meta.url);
 // cut from the module, are handed to the harness.
 const learningSource = readFileSync('behavior_lens_learning_module.js', 'utf8').replace(/\r\n/g, '\n');
 const learningHelper = (name, head) => {
-  const at = learningSource.indexOf('    const ' + name + ' = ' + head);
-  const end = learningSource.indexOf('\n    };', at);
-  if (at < 0 || end < 0) throw new Error('behavior_lens_learning_module.js: ' + name + ' not found');
-  return new Function(learningSource.slice(at, end + '\n    };'.length) + '\nreturn ' + name + ';')();
+  return new Function(sliceBetween(learningSource, '    const ' + name + ' = ' + head, '\n    };', { file: 'behavior_lens_learning_module.js', label: name, includeEnd: true }) + '\nreturn ' + name + ';')();
 };
 const learningScope = {
   _bllAiUsable: learningHelper('_bllAiUsable', '(fn) => {'),

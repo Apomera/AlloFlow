@@ -1,6 +1,6 @@
 {
   "_comment": "Known-untranslated main-UI keys, recorded so that mirror-drift and placeholder checks stay enforceable. This list may shrink, never grow. Regenerate with: node dev-tools/check_main_ui_pack_parity.cjs --update",
-  "generated": "2026-12-01",
+  "generated": "2026-12-25",
   "distinctKeys": [],
   "missing": []
 }

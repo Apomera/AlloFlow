@@ -71,11 +71,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         "[data-datalab-theme=\"contrast\"] .dl-deco-sheen,[data-datalab-theme=\"contrast\"] .dl-deco-glow{display:none!important}",
         "[data-datalab-theme=\"contrast\"] .dl-emblem-bar,[data-datalab-theme=\"contrast\"] .dl-beacon-pulse,[data-datalab-theme=\"contrast\"] .dl-ref-flow,[data-datalab-theme=\"contrast\"] .dl-curve-glow{animation:none!important;transform:none!important}",
         "@media (forced-colors:active){[data-datalab-launcher] .dl-deco-sheen,[data-datalab-launcher] .dl-deco-glow{display:none!important}[data-datalab-launcher] .dl-emblem-bar,[data-datalab-launcher] .dl-beacon-pulse,[data-datalab-launcher] .dl-ref-flow,[data-datalab-launcher] .dl-curve-glow{animation:none!important;transform:none!important}}",
-        "[data-datalab-theme=\"dark\"] .bg-white,[data-datalab-theme=\"dark\"] .bg-slate-50,[data-datalab-theme=\"dark\"] button.bg-white{background-color:#0f172a!important;color:#f1f5f9!important;border-color:#475569!important}",
-        "[data-datalab-theme=\"dark\"] .text-slate-900,[data-datalab-theme=\"dark\"] .text-slate-800,[data-datalab-theme=\"dark\"] .text-slate-700{color:#f1f5f9!important}",
-        "[data-datalab-theme=\"dark\"] .text-slate-600{color:#cbd5e1!important}",
-        "[data-datalab-theme=\"dark\"] .border-slate-300,[data-datalab-theme=\"dark\"] .border-slate-500{border-color:#334155!important}",
-        "[data-datalab-theme=\"dark\"] input,[data-datalab-theme=\"dark\"] select,[data-datalab-theme=\"dark\"] textarea{background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}",
+        "[data-datalab-theme=\"dark\"] .bg-white,[data-datalab-theme=\"dark\"] .bg-slate-50,[data-datalab-theme=\"dark\"] button.bg-white{background-color:var(--allo-stem-surface,#0f172a)!important;color:var(--allo-stem-ink,#f1f5f9)!important;border-color:var(--allo-stem-border,#475569)!important}",
+        "[data-datalab-theme=\"dark\"] .text-slate-900,[data-datalab-theme=\"dark\"] .text-slate-800,[data-datalab-theme=\"dark\"] .text-slate-700{color:var(--allo-stem-ink,#f1f5f9)!important}",
+        "[data-datalab-theme=\"dark\"] .text-slate-600{color:var(--allo-stem-muted,#cbd5e1)!important}",
+        "[data-datalab-theme=\"dark\"] .border-slate-300,[data-datalab-theme=\"dark\"] .border-slate-500{border-color:var(--allo-stem-border,#334155)!important}",
+        "[data-datalab-theme=\"dark\"] input,[data-datalab-theme=\"dark\"] select,[data-datalab-theme=\"dark\"] textarea{background-color:var(--allo-stem-bg,#020617)!important;color:var(--allo-stem-ink,#f8fafc)!important;border-color:var(--allo-stem-border,#475569)!important}",
         "[data-datalab-theme=\"contrast\"] .bg-white,[data-datalab-theme=\"contrast\"] .bg-slate-50{background-color:#000!important;color:#fff!important;border-color:#ffff00!important}",
         "[data-datalab-theme=\"contrast\"] .text-slate-900,[data-datalab-theme=\"contrast\"] .text-slate-800,[data-datalab-theme=\"contrast\"] .text-slate-700,[data-datalab-theme=\"contrast\"] .text-slate-600{color:#fff!important}",
         "[data-datalab-theme=\"contrast\"] h2,[data-datalab-theme=\"contrast\"] h3{color:#ffff00!important}",
@@ -597,12 +597,237 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     };
   }
 
+  var DL_SCATTER_STUDY_CFG = {
+    attr: 'data-datalab-scatter-3d', rot: { x: 18, y: -22 }, fov: 34, fitSlack: 1.18,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var split = !!m.split;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071020, hc ? 0 : 0x1e1b4b);
+      shade(0, -0.5, 0, 5.8, 3.8, 0.5);
+      var pts = Array.isArray(m.pts) ? m.pts : [];
+      var lines = Array.isArray(m.lines) ? m.lines : [];
+      var xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
+      pts.forEach(function (p) {
+        if (p.x < xMin) xMin = p.x; if (p.x > xMax) xMax = p.x;
+        if (p.y < yMin) yMin = p.y; if (p.y > yMax) yMax = p.y;
+      });
+      if (!Number.isFinite(xMin) || xMax <= xMin) { xMin = 0; xMax = 1; }
+      if (!Number.isFinite(yMin) || yMax <= yMin) { yMin = 0; yMax = 1; }
+      var xPad = (xMax - xMin) * 0.06, yPad = (yMax - yMin) * 0.08;
+      xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
+      var sx = function (v) { return ((v - xMin) / (xMax - xMin) - 0.5) * 3.8; };
+      var sy = function (v) { return ((v - yMin) / (yMax - yMin) - 0.5) * 2.2; };
+      var grpList = Array.isArray(m.groups) ? m.groups : [];
+      var zLane = function (grp) {
+        if (!split || grpList.length <= 1) return 0;
+        var idx = grpList.indexOf(grp);
+        if (idx < 0) return 0;
+        return (idx - (grpList.length - 1) / 2) * 0.58;
+      };
+      var parseCol = function (hex, fb) { return parseInt(String(hex || '').replace('#', ''), 16) || fb; };
+      // Translucent floor + crisp X/Y axis frame
+      var floor = new T.Mesh(new T.BoxGeometry(4.4, 0.08, split ? 2.1 : 0.9), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.88 }));
+      floor.position.set(0, -1.24, 0); S.model.add(floor);
+      var axCol = hc ? 0xffff00 : 0x64748b;
+      var axMat = new T.MeshStandardMaterial({ color: axCol, emissive: axCol, emissiveIntensity: hc ? 0.3 : 0.1 });
+      var xBar = new T.Mesh(new T.BoxGeometry(4.0, 0.035, 0.035), axMat); xBar.position.set(0, -1.16, 0); S.model.add(xBar);
+      var yBar = new T.Mesh(new T.BoxGeometry(0.035, 2.38, 0.035), axMat); yBar.position.set(-1.98, 0, 0); S.model.add(yBar);
+      // Group glass planes when split === true (visually separates Simpson's Paradox layers!)
+      if (split) {
+        grpList.forEach(function (gName, gi) {
+          var gc = parseCol((m.colors && m.colors[gName]) || '', hc ? [0x00ffff, 0x00ff00, 0xff4dff][gi % 3] : 0x38bdf8);
+          var plane = new T.Mesh(new T.BoxGeometry(3.92, 2.26, 0.012), new T.MeshStandardMaterial({ color: gc, emissive: gc, emissiveIntensity: 0.08, transparent: true, opacity: hc ? 0.12 : 0.06 }));
+          plane.position.set(0, 0, zLane(gName)); S.model.add(plane);
+        });
+      }
+      // Shared low-poly sphere geometry for crisp performance even at 342 penguins
+      var dotGeo = new T.SphereGeometry(pts.length > 120 ? 0.046 : 0.068, 8, 6);
+      var matCache = {};
+      var getMat = function (colHex) {
+        if (!matCache[colHex]) {
+          var cInt = parseCol(colHex, 0x38bdf8);
+          matCache[colHex] = new T.MeshStandardMaterial({ color: cInt, emissive: cInt, emissiveIntensity: hc ? 0.32 : 0.18, roughness: 0.3 });
+        }
+        return matCache[colHex];
+      };
+      var mkLbl = window.StemLab.makeStudyLabel;
+      pts.forEach(function (p) {
+        var px = sx(p.x), py = sy(p.y);
+        if (p.test) {
+          var tCol = hc ? 0xff4dff : 0xf43f5e;
+          var tMat = new T.MeshStandardMaterial({ color: tCol, emissive: tCol, emissiveIntensity: 0.45, roughness: 0.2 });
+          var pz = split ? 0.86 : 0.26;
+          var ring = new T.Mesh(new T.TorusGeometry(0.14, 0.028, 10, 24), tMat);
+          ring.position.set(px, py, pz); S.model.add(ring);
+          var core = new T.Mesh(new T.OctahedronGeometry(0.085, 0), tMat);
+          core.position.set(px, py, pz); S.model.add(core);
+          if (mkLbl) {
+            var tl = mkLbl(T, 'Test outlier', { pos: [Math.max(-1.6, Math.min(1.6, px)), Math.min(1.36, py + 0.28), pz], color: '#fecdd3', border: hc ? '#ff4dff' : '#f43f5e', height: 0.15, hc: hc });
+            if (tl) S.model.add(tl);
+          }
+          return;
+        }
+        var dCol = (m.colors && m.colors[p.group]) || m.pooledColor || '#38bdf8';
+        var dot = new T.Mesh(dotGeo, getMat(dCol));
+        dot.position.set(px, py, zLane(p.group));
+        S.model.add(dot);
+      });
+      // Regression trend tubes (pooled dashed across all planes; solid group tubes in each lane!)
+      lines.forEach(function (l) {
+        var y1 = l.meanY + l.slope * (l.minX - l.meanX);
+        var y2 = l.meanY + l.slope * (l.maxX - l.meanX);
+        var pA = new T.Vector3(sx(l.minX), Math.max(-1.25, Math.min(1.25, sy(y1))), l.group === '__pooled' ? (split ? 0.72 : 0.06) : zLane(l.group) + 0.05);
+        var pB = new T.Vector3(sx(l.maxX), Math.max(-1.25, Math.min(1.25, sy(y2))), l.group === '__pooled' ? (split ? 0.72 : 0.06) : zLane(l.group) + 0.05);
+        var lCol = parseCol(l.color, 0xf8fafc);
+        var lMat = new T.MeshStandardMaterial({ color: lCol, emissive: lCol, emissiveIntensity: hc ? 0.42 : 0.28, roughness: 0.25 });
+        if (l.dashed) {
+          for (var k = 0; k < 10; k++) {
+            var t0 = k / 10, t1 = (k + 0.62) / 10;
+            var sA = new T.Vector3().lerpVectors(pA, pB, t0);
+            var sB = new T.Vector3().lerpVectors(pA, pB, t1);
+            S.model.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(sA, sB), 2, 0.032, 6, false), lMat));
+          }
+        } else {
+          S.model.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(pA, pB), 4, 0.034, 8, false), lMat));
+        }
+      });
+      if (mkLbl) {
+        var xl = mkLbl(T, String(m.xLabel || 'x').slice(0, 26), { pos: [0, -1.48, 0.2], color: '#e2e8f0', border: hc ? '#ffff00' : '#38bdf8', height: 0.16, hc: hc });
+        var yl = mkLbl(T, String(m.yLabel || 'y').slice(0, 24), { pos: [-2.05, 1.38, 0], color: '#e2e8f0', border: hc ? '#00ffff' : '#38bdf8', height: 0.16, hc: hc });
+        if (xl) S.model.add(xl);
+        if (yl) S.model.add(yl);
+      }
+      S.target.set(0, -0.05, 0);
+      S.fitPts = [
+        new T.Vector3(-2.55, -1.65, split ? -1.15 : -0.55),
+        new T.Vector3(2.35, -1.65, split ? 1.15 : 0.55),
+        new T.Vector3(-2.55, 1.62, split ? 1.15 : 0.55),
+        new T.Vector3(2.35, 1.62, split ? -1.15 : -0.55)
+      ];
+    }
+  };
+
+  // ── Okabe-Ito CVD Control Bar & Strict-CSP Zero-PII Printable Lab Sheet (Data Lab) ──
+  function _dlEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _exportDataLabSheetHtml(opts) {
+    var band = opts.band || 'Grades 6–8';
+    var graphsCount = Number(opts.graphsCount) || 0;
+    var askedCount = Number(opts.askedCount) || 0;
+    var datasetsCount = Number(opts.datasetsCount) || 0;
+    var pathSummary = opts.pathSummary || '0/4';
+    var cvdLabel = opts.cvdSafe ? 'Okabe-Ito Colorblind-Safe + Series Markers' : 'Standard';
+    var metaRows = [
+      ['Grade Band', band],
+      ['Inquiry Path Progress', pathSummary],
+      ['Datasets Loaded', String(datasetsCount)],
+      ['Graphs Checked', String(graphsCount)],
+      ['Socratic Questions Logged', String(askedCount)],
+      ['Palette Mode', cvdLabel]
+    ].map(function(r) {
+      return '<tr><th>' + _dlEscHtml(r[0]) + '</th><td>' + _dlEscHtml(r[1]) + '</td></tr>';
+    }).join('');
+    var seriesRows = [
+      ['\u25CF Series A / Primary', 'Solid line + circle marker', 'Okabe-Ito Blue (#0072B2)'],
+      ['\u25B2 Series B / Group 2', 'Dashed line + triangle marker', 'Okabe-Ito Orange (#E69F00)'],
+      ['\u25A0 Series C / Group 3', 'Dotted line + square marker', 'Okabe-Ito Bluish Green (#009E73)'],
+      ['\u25C6 Outlier / Extreme Point', 'Diamond badge [OUT]', 'Okabe-Ito Vermillion (#D55E00)'],
+      ['\u2605 Regression / Mean Line', 'Star callout + dash-dot', 'Okabe-Ito Reddish Purple (#CC79A7)']
+    ].map(function(r) {
+      return '<tr><td><strong>' + _dlEscHtml(r[0]) + '</strong></td><td>' + _dlEscHtml(r[1]) + '</td><td>' + _dlEscHtml(r[2]) + '</td></tr>';
+    }).join('');
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta name="referrer" content="no-referrer"><title>Data Lab Investigation Sheet</title>' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#3730a3;margin:0 0 6px;}h2{color:#4338ca;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+      '<h1>AlloFlow Data Lab Investigation Sheet</h1><p>Zero-PII printable offline data science lab sheet \u00B7 Okabe-Ito series markers and non-color cues included.</p>' +
+      '<table><tbody>' + metaRows + '</tbody></table>' +
+      '<h2>Okabe-Ito Series Marker &amp; Statistical Cue Key</h2><table><thead><tr><th>Series / Statistic</th><th>Non-Color Cue</th><th>Palette Reference</th></tr></thead><tbody>' + seriesRows + '</tbody></table>' +
+      '<div class="box"><strong>CER Investigation Prompt:</strong> Write a Claim supported by two quantitative pieces of Evidence (center &amp; spread) and explain how subgroup grouping or outliers affect your Reasoning.</div>' +
+      '</body></html>';
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'data-lab-sheet.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    } catch (_) {}
+  }
+  function DataLabCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('[data-datalab-launcher]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 's1', txt: '\u25CF Series A / Primary (Solid)', bg: '#0072B2', fg: '#ffffff' },
+      { k: 's2', txt: '\u25B2 Series B / Group 2 (Dashed)', bg: '#E69F00', fg: '#0f172a' },
+      { k: 's3', txt: '\u25A0 Series C / Group 3 (Dotted)', bg: '#009E73', fg: '#ffffff' },
+      { k: 'out', txt: '\u25C6 Outlier / Extreme [OUT]', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'reg', txt: '\u2605 Regression / Mean Trend', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'med', txt: '\u271A Median / IQR Reference', bg: '#56B4E9', fg: '#0f172a' }
+    ];
+    return el('div', {
+      className: 'cvd-bar datalab-cvd-bar',
+      'data-datalab-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 12, background: props.isDark ? '#1e293b' : '#f8fafc', border: '1px solid ' + (props.isDark ? '#475569' : '#cbd5e1') }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: props.isDark ? '#0f172a' : '#ffffff', color: props.isDark ? '#f8fafc' : '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      el('button', {
+        type: 'button',
+        'data-datalab-export': 'sheet',
+        'aria-label': 'Export Data Lab Investigation Sheet as printable HTML',
+        onClick: function() { if (typeof props.onExportSheet === 'function') props.onExportSheet(active); },
+        style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: props.isDark ? '#0f172a' : '#ffffff', color: props.isDark ? '#f8fafc' : '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, '\u2B07 Export Lab Sheet (.html)'),
+      active && el('div', {
+        'data-datalab-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito data series marker and non-color cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   window.StemLab.registerTool('dataLab', {
     icon: '🗃️',
     label: 'Data Lab',
     desc: 'Real data science in CODAP — the Concord Consortium’s open data workspace — with an AlloFlow Socratic tutor beside it that asks questions about YOUR data instead of giving answers.',
     color: 'indigo',
     category: 'data',
+    themeMode: 'native',
     aliases: ['CODAP', 'data science', 'statistics', 'datasets'],
     _engine: _getDataLabPureEngine(),
     // Labels are getters: they read the translator of the last render.
@@ -926,7 +1151,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   background: isContrast ? '#000000' : (ph.done ? 'linear-gradient(180deg,#065f46,#022c22)' : (ph.active ? 'linear-gradient(180deg,#0369a1,#0c4a6e)' : '#0b1220')),
                   border: '2px solid ' + stCol,
                   boxShadow: isContrast ? 'none' : (ph.active ? '0 0 10px rgba(56,189,248,0.48)' : (ph.done ? '0 0 8px rgba(52,211,153,0.4)' : 'none')),
-                  color: ph.done ? colDone : inkMain, fontSize: '11px', fontWeight: 800
+                  color: ph.done ? colDone : inkMain, fontSize: '0.75rem', fontWeight: 800
                 }
               }, ph.done ? '✓' : ph.num),
               h('div', { style: { fontSize: '12px', fontWeight: 800, color: inkMain, lineHeight: 1.2 } }, ph.label),
@@ -940,18 +1165,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         ? { backgroundColor: '#000000', border: '2px solid #ffff00', borderRadius: '16px', padding: '16px', color: '#ffff00' }
         : { backgroundColor: '#1e1b4b', background: isDark ? 'linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0b1220 100%)' : 'linear-gradient(135deg, #1e1b4b 0%, #3730a3 52%, #0f172a 100%)', border: '1px solid rgba(165,180,252,0.32)', borderRadius: '16px', padding: '16px', color: '#ffffff', boxShadow: '0 8px 24px rgba(30,27,75,0.24)' };
       var pillHeroStyle = isContrast
-        ? { fontSize: '11px', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', backgroundColor: '#000000', border: '1px solid #ffff00', color: '#ffff00' }
-        : { fontSize: '11px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', backgroundColor: 'rgba(15,23,42,0.58)', border: '1px solid rgba(199,210,254,0.35)', color: '#eef2ff' };
+        ? { fontSize: '0.75rem', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', backgroundColor: '#000000', border: '1px solid #ffff00', color: '#ffff00' }
+        : { fontSize: '0.75rem', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', backgroundColor: 'rgba(15,23,42,0.58)', border: '1px solid rgba(199,210,254,0.35)', color: '#eef2ff' };
 
       var shellTheme = isContrast
         ? { bg: '#000000', pad: '14px', rad: '16px' }
         : (isDark
-          ? { bg: '#020617', pad: '14px', rad: '16px' }
+          ? { bg: 'var(--allo-stem-bg, #020617)', pad: '14px', rad: '16px' }
           : { bg: 'transparent', pad: '2px', rad: undefined });
 
       return h('div', {
         className: 'flex flex-col gap-4 animate-in fade-in duration-300 w-full text-slate-800',
         'data-datalab-launcher': 'true',
+        'data-datalab-tool': 'true',
+        'data-cvd-palette': (slice && slice._cvdPalette) ? 'okabe-ito' : 'standard',
         'data-datalab-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'),
         style: {
           backgroundColor: shellTheme.bg,
@@ -1001,6 +1228,38 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('span', { style: pillHeroStyle }, t('stem.dataLab.pill_questions', 'Questions Asked: ') + safeAsked),
             h('span', { style: pillHeroStyle }, aiOn ? t('stem.dataLab.pill_ai_on', 'Socratic AI Tutor: ON') : t('stem.dataLab.pill_ai_off', 'Built-in Prompts Mode')))
         ),
+        h(DataLabCvdBar, {
+          React: React,
+          initial: !!(slice && slice._cvdPalette),
+          isDark: isDark || isContrast,
+          onToggle: function(next) {
+            if (typeof setLabToolData === 'function') {
+              setLabToolData(function(prev) {
+                var safe = (prev && typeof prev === 'object') ? prev : {};
+                var cur = (safe.dataLab && typeof safe.dataLab === 'object') ? safe.dataLab : {};
+                return Object.assign({}, safe, { dataLab: Object.assign({}, cur, { _cvdPalette: next }) });
+              });
+            }
+            if (typeof announceToSR === 'function') {
+              announceToSR(next
+                ? 'Okabe-Ito colorblind-safe data series markers enabled.'
+                : 'Standard Data Lab palette restored.');
+            }
+          },
+          onExportSheet: function(isCvd) {
+            _exportDataLabSheetHtml({
+              band: _safeOwnGet(bandLabelMap(t), band, band),
+              pathSummary: pathDoneCount + '/' + steps.length,
+              datasetsCount: loadedSets.length,
+              graphsCount: graphsMade.length,
+              askedCount: safeAsked,
+              cvdSafe: isCvd
+            });
+            if (typeof announceToSR === 'function') {
+              announceToSR('Data Lab printable investigation sheet downloaded as HTML.');
+            }
+          }
+        }),
         renderInquiryPipeline(),
         renderHero(),
         desktopState === 'sent' && h('p', { className: 'text-xs ' + ink.info, role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
@@ -1061,7 +1320,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             return h('li', { key: ds.id, style: { padding: '10px 12px', borderRadius: '10px', border: isContrast ? '1px solid #ffff00' : ('1px solid ' + (isDark ? '#334155' : '#cbd5e1')), backgroundColor: isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff'), minWidth: 0 } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' } },
                 h('span', { className: 'font-bold text-slate-800', style: { fontSize: '12.5px' } }, ds.title),
-                isOpened ? h('span', { className: ink.ok, style: { fontSize: '11px', fontWeight: 800, whiteSpace: 'nowrap' } }, '✓ ' + t('stem.dataLab.starter_opened', 'You have opened this one.')) : null),
+                isOpened ? h('span', { className: ink.ok, style: { fontSize: '0.75rem', fontWeight: 800, whiteSpace: 'nowrap' } }, '✓ ' + t('stem.dataLab.starter_opened', 'You have opened this one.')) : null),
               h('div', { style: { fontSize: '11.5px', marginTop: '4px', lineHeight: 1.45 } },
                 __alloOneWord(t('stem.dataLab.starter_meta', '{rows} rows, {cols} columns. Source: {source}.')
                   .replace('{rows}', function () { return String(ds.rows.length); })
@@ -2799,10 +3058,111 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     };
   }
   // Colors for pictures, per host theme. Shape always carries the group too.
+  function _dlClampDpr(raw) {
+    var v = Number(raw);
+    if (!Number.isFinite(v) || v <= 0) return 1;
+    return Math.max(1, Math.min(2.5, v));
+  }
+  function _dlSyncCanvasHiDpi(canvas, cssW, cssH, dprOverride) {
+    var dpr = _dlClampDpr(dprOverride != null ? dprOverride : ((typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+    var w = Math.max(1, Math.round(Number(cssW) || 320));
+    var h = Math.max(1, Math.round(Number(cssH) || 120));
+    var bw = Math.round(w * dpr);
+    var bh = Math.round(h * dpr);
+    if (canvas) {
+      if (canvas.width !== bw) canvas.width = bw;
+      if (canvas.height !== bh) canvas.height = bh;
+      if (canvas.setAttribute) canvas.setAttribute('data-datalab-dpr', String(dpr));
+      try {
+        var c2d = canvas.getContext && canvas.getContext('2d');
+        if (c2d && typeof c2d.setTransform === 'function') c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      } catch (_) {}
+    }
+    return { dpr: dpr, cssWidth: w, cssHeight: h, backingWidth: bw, backingHeight: bh };
+  }
   function _dlPlotPal(isDark, isContrast) {
-    if (isContrast) return { bg: '#000000', ink: '#ffffff', sub: '#ffff00', grid: '#3f3f00', axis: '#ffffff', pooled: '#ffffff', groups: ['#ffff00', '#00ff00', '#00ffff'], test: '#ff66ff', mean: '#ffff00', median: '#00ff00', sd: '#ffffff', band: 'rgba(0,255,0,0.22)', dotOpacity: 1 };
-    if (isDark) return { bg: '#0b1220', ink: '#f1f5f9', sub: '#cbd5e1', grid: '#1e293b', axis: '#94a3b8', pooled: '#a5b4fc', groups: ['#fbbf24', '#c4b5fd', '#5eead4'], test: '#f472b6', mean: '#a5b4fc', median: '#5eead4', sd: '#fbbf24', band: 'rgba(94,234,212,0.18)', dotOpacity: 0.7 };
-    return { bg: '#ffffff', ink: '#1e293b', sub: '#475569', grid: '#e2e8f0', axis: '#475569', pooled: '#3730a3', groups: ['#b45309', '#7c3aed', '#0f766e'], test: '#be185d', mean: '#3730a3', median: '#0f766e', sd: '#b45309', band: 'rgba(15,118,110,0.14)', dotOpacity: 0.6 };
+    var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+      : null;
+    if (isContrast) return { bg: (ast && ast.canvas) || '#000000', ink: '#ffffff', sub: '#ffff00', grid: '#3f3f00', axis: '#ffffff', pooled: '#ffffff', groups: ['#ffff00', '#00ff00', '#00ffff'], test: '#ff66ff', mean: '#ffff00', median: '#00ff00', sd: '#ffffff', band: 'rgba(0,255,0,0.22)', dotOpacity: 1 };
+    if (isDark) return { bg: (ast && ast.deeper) || '#0b1220', ink: (ast && ast.ink) || '#f1f5f9', sub: (ast && ast.muted) || '#cbd5e1', grid: (ast && ast.card) || '#1e293b', axis: '#94a3b8', pooled: '#a5b4fc', groups: ['#fbbf24', '#c4b5fd', '#5eead4'], test: '#f472b6', mean: '#a5b4fc', median: '#5eead4', sd: '#fbbf24', band: 'rgba(94,234,212,0.18)', dotOpacity: 0.7 };
+    return { bg: (ast && ast.canvas) || '#ffffff', ink: (ast && ast.ink) || '#1e293b', sub: (ast && ast.muted) || '#475569', grid: '#e2e8f0', axis: '#475569', pooled: '#3730a3', groups: ['#b45309', '#7c3aed', '#0f766e'], test: '#be185d', mean: '#3730a3', median: '#0f766e', sd: '#b45309', band: 'rgba(15,118,110,0.14)', dotOpacity: 0.6 };
+  }
+  // Crisp HiDPI Canvas2D trend & density strip inside the workbench (only mounts when workbench is expanded).
+  function DataLabHiDpiCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var hostRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+    var pts = Array.isArray(props.points) ? props.points : [];
+    var pal = props.pal;
+    var height = props.height || 104;
+    var activeIndex = typeof props.activeIndex === 'number' ? props.activeIndex : -1;
+    var dprNow = _dlClampDpr((typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+
+    React.useEffect(function () {
+      var host = hostRef.current;
+      var canvas = canvasRef.current;
+      if (!canvas) return undefined;
+      var draw = function () {
+        var cssW = (host && host.clientWidth) ? host.clientWidth : 480;
+        var metrics = _dlSyncCanvasHiDpi(canvas, cssW, height);
+        var c2d = null;
+        try { c2d = canvas.getContext && canvas.getContext('2d'); } catch (_) { c2d = null; }
+        if (!c2d) return;
+        var W = metrics.cssWidth, H = metrics.cssHeight;
+        var padL = 16, padR = 16, padT = 14, padB = 18;
+        c2d.fillStyle = pal.bg;
+        c2d.fillRect(0, 0, W, H);
+        c2d.strokeStyle = pal.grid;
+        c2d.lineWidth = 1;
+        c2d.beginPath();
+        c2d.moveTo(padL, H - padB);
+        c2d.lineTo(W - padR, H - padB);
+        c2d.stroke();
+        if (!pts.length) return;
+        var xs = pts.map(function (p) { return p.x; });
+        var ys = pts.map(function (p) { return p.y; });
+        var xMin = Math.min.apply(null, xs), xMax = Math.max.apply(null, xs);
+        var yMin = Math.min.apply(null, ys), yMax = Math.max.apply(null, ys);
+        var xSpan = xMax > xMin ? (xMax - xMin) : 1;
+        var ySpan = yMax > yMin ? (yMax - yMin) : 1;
+        var sx = function (x) { return padL + ((x - xMin) / xSpan) * (W - padL - padR); };
+        var sy = function (y) { return (H - padB) - ((y - yMin) / ySpan) * (H - padT - padB); };
+        c2d.beginPath();
+        pts.forEach(function (p, i) {
+          var px = sx(p.x), py = sy(p.y);
+          if (i === 0) c2d.moveTo(px, py); else c2d.lineTo(px, py);
+        });
+        c2d.strokeStyle = pal.pooled;
+        c2d.lineWidth = 2;
+        c2d.stroke();
+        pts.forEach(function (p, i) {
+          var isSel = i === activeIndex;
+          c2d.beginPath();
+          c2d.arc(sx(p.x), sy(p.y), isSel ? 5 : 2.6, 0, Math.PI * 2);
+          c2d.fillStyle = isSel ? pal.test : pal.median;
+          c2d.fill();
+        });
+      };
+      draw();
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && host) {
+        ro = new ResizeObserver(draw);
+        ro.observe(host);
+      }
+      return function () { if (ro) { try { ro.disconnect(); } catch (_) {} } };
+    }, [pts, pal, height, activeIndex]);
+
+    return h('div', { ref: hostRef, style: { width: '100%', minWidth: 0 } },
+      h('canvas', {
+        ref: canvasRef,
+        'data-datalab-hidpi-canvas': 'true',
+        'data-datalab-dpr': String(dprNow),
+        role: 'img',
+        'aria-label': props.aria || undefined,
+        style: { width: '100%', height: height + 'px', display: 'block', borderRadius: '8px', border: '1px solid ' + pal.grid }
+      }));
   }
   var _DL_SHAPES = ['circle', 'triangle', 'square', 'diamond'];
   function _dlMark(h, shape, cx, cy, r, attrs) {
@@ -3740,7 +4100,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var onSafetyFlag = typeof props.onSafetyFlag === 'function' ? props.onSafetyFlag : null;
     var pure = _getDataLabPureEngine();
 
-    // Explicit 3-theme palette tokens (distinct Light, Dark, and High Contrast)
+    // Explicit 3-theme palette tokens backed by AlloStemTheme / --allo-stem-* variables
+    var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+      : null;
     var pal = isContrast ? {
       bg: '#000000', subBg: '#000000', cardBg: '#000000', border: '#ffff00', accentBorder: '#00ff00',
       ink: '#ffffff', subInk: '#ffff00', accent: '#ffff00', btnBg: '#000000', btnInk: '#ffff00',
@@ -3750,16 +4113,25 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       errBg: '#000000', errBorder: '#ffff00', errInk: '#ffff00',
       barTrack: '#111111', barA: '#ffff00', barB: '#00ff00', barWarn: '#ffff00'
     } : (isDark ? {
-      bg: '#0f172a', subBg: '#1e293b', cardBg: '#0b1220', border: '#475569', accentBorder: '#818cf8',
-      ink: '#f8fafc', subInk: '#cbd5e1', accent: '#a5b4fc', btnBg: '#1e293b', btnInk: '#f8fafc',
+      bg: 'var(--allo-stem-surface, ' + ((astPal && astPal.surface) || '#0f172a') + ')',
+      subBg: 'var(--allo-stem-card, ' + ((astPal && astPal.card) || '#1e293b') + ')',
+      cardBg: 'var(--allo-stem-deeper, ' + ((astPal && astPal.deeper) || '#0b1220') + ')',
+      border: 'var(--allo-stem-border, ' + ((astPal && astPal.border) || '#475569') + ')', accentBorder: '#818cf8',
+      ink: 'var(--allo-stem-ink, ' + ((astPal && astPal.ink) || '#f8fafc') + ')',
+      subInk: 'var(--allo-stem-muted, ' + ((astPal && astPal.muted) || '#cbd5e1') + ')', accent: '#a5b4fc',
+      btnBg: 'var(--allo-stem-card, #1e293b)', btnInk: 'var(--allo-stem-ink, #f8fafc)',
       btnActiveBg: '#4338ca', btnActiveInk: '#ffffff',
       okBg: '#064e3b', okBorder: '#34d399', okInk: '#a7f3d0',
       warnBg: '#451a03', warnBorder: '#fbbf24', warnInk: '#fde68a',
       errBg: '#450a0a', errBorder: '#f87171', errInk: '#fecaca',
       barTrack: '#334155', barA: '#818cf8', barB: '#2dd4bf', barWarn: '#fbbf24'
     } : {
-      bg: '#ffffff', subBg: '#f8fafc', cardBg: '#f1f5f9', border: '#cbd5e1', accentBorder: '#4338ca',
-      ink: '#1e293b', subInk: '#334155', accent: '#3730a3', btnBg: '#ffffff', btnInk: '#1e293b',
+      bg: 'var(--allo-stem-surface, ' + ((astPal && astPal.surface) || '#ffffff') + ')',
+      subBg: 'var(--allo-stem-bg, ' + ((astPal && astPal.bg) || '#f8fafc') + ')',
+      cardBg: '#f1f5f9', border: 'var(--allo-stem-border, ' + ((astPal && astPal.border) || '#cbd5e1') + ')', accentBorder: '#4338ca',
+      ink: 'var(--allo-stem-ink, ' + ((astPal && astPal.ink) || '#1e293b') + ')',
+      subInk: 'var(--allo-stem-muted, ' + ((astPal && astPal.muted) || '#334155') + ')', accent: '#3730a3',
+      btnBg: 'var(--allo-stem-surface, #ffffff)', btnInk: 'var(--allo-stem-ink, #1e293b)',
       btnActiveBg: '#3730a3', btnActiveInk: '#ffffff',
       okBg: '#ecfdf5', okBorder: '#047857', okInk: '#065f46',
       warnBg: '#fffbeb', warnBorder: '#b45309', warnInk: '#92400e',
@@ -3803,6 +4175,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var distW = _dlUseWidth(React, 600);
     var sPick = React.useState(''); var forecastPick = sPick[0], setForecastPick = sPick[1];
     var sFcRes = React.useState(null); var forecastRes = sFcRes[0], setForecastRes = sFcRes[1];
+    var sGaStep = React.useState(-1); var gaStepIdx = sGaStep[0], setGaStepIdx = sGaStep[1];
+    var sGaDescOpen = React.useState(false); var gaDescOpen = sGaDescOpen[0], setGaDescOpen = sGaDescOpen[1];
+    var sGaPlaying = React.useState(false); var gaPlaying = sGaPlaying[0], setGaPlaying = sGaPlaying[1];
 
     // Lab 2: CER & Graph Rubric state
     var sCerDs = React.useState('penguins'); var cerDs = sCerDs[0], setCerDs = sCerDs[1];
@@ -4044,8 +4419,44 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           t('stem.dataLab.wb_plot_heading', 'See it: {y} against {x}').replace('{y}', function () { return picData.yLabel; }).replace('{x}', function () { return picData.xLabel; })),
         picHeld ? h('p', { 'data-dl-pic-held': 'true', style: { margin: 0, fontSize: '12px', fontWeight: 700, color: pal.subInk } },
           t('stem.dataLab.wb_pic_held', 'The picture still shows the data without your change. Lock your forecast below to see it here.')) : null,
-        h('div', { ref: scatterW[0], style: { width: '100%', minWidth: 0 } },
-          h(DataLabScatterSvg, { React: React, geo: geo, pal: plotPal, shapes: shapes, colors: colors, xTitle: picData.xLabel, yTitle: picData.yLabel, aria: aria, testLabel: testLabel, kind: 'sens-scatter' })),
+        (function () {
+          var dlScat2d = h('div', { ref: scatterW[0], style: { width: '100%', minWidth: 0 } },
+            h(DataLabScatterSvg, { React: React, geo: geo, pal: plotPal, shapes: shapes, colors: colors, xTitle: picData.xLabel, yTitle: picData.yLabel, aria: aria, testLabel: testLabel, kind: 'sens-scatter' }));
+          if (!(window.StemLab && window.StemLab.StudyStage)) return dlScat2d;
+          var dlGroups = picData.subgroups.map(function (sg) { return sg.label; });
+          var dlLinePayload = lines.map(function (l) {
+            return { group: l.group, meanX: l.meanX, meanY: l.meanY, minX: l.minX, maxX: l.maxX, slope: l.slope, dashed: !!l.dashed, color: l.group === '__pooled' ? (isContrast ? '#ffff00' : '#f8fafc') : (colors[l.group] || '#38bdf8') };
+          });
+          var dlColors3d = {};
+          dlGroups.forEach(function (gName, gi) {
+            dlColors3d[gName] = split ? (isContrast ? ['#00ffff', '#00ff00', '#ff4dff'][gi % 3] : (colors[gName] || '#38bdf8')) : (isContrast ? '#00ffff' : plotPal.pooled);
+          });
+          var dlModel = {
+            sig: [sensDs, split ? 1 : 0, picData.injectOutlier ? outlierScale : 0, picHeld ? 1 : 0, isContrast ? 1 : 0].join('|'),
+            hc: isContrast, split: split, groups: dlGroups, colors: dlColors3d,
+            pooledColor: isContrast ? '#00ffff' : plotPal.pooled,
+            pts: picData.points, lines: dlLinePayload, xLabel: picData.xLabel, yLabel: picData.yLabel
+          };
+          var dlCap = split
+            ? '3D Simpson’s Paradox layers — orbit sideways to see each group slope separately from the dashed pooled trend.'
+            : '3D scatter plot — toggle Disaggregate to separate groups into parallel depth layers (drag to orbit).';
+          var dlLeg = [
+            { color: isContrast ? '#ffff00' : '#d4d4d4', label: t('stem.dataLab.study_leg_pooled', 'All cases trend'), line: true },
+            { color: isContrast ? '#00ffff' : '#38bdf8', label: t('stem.dataLab.study_leg_group', 'Group layers') }
+          ];
+          if (picData.injectOutlier) dlLeg.push({ color: isContrast ? '#ff4dff' : '#f43f5e', label: t('stem.dataLab.study_leg_test', 'Test outlier') });
+          return h('div', { style: { width: '100%', minWidth: 0 } },
+            h(window.StemLab.StudyStage, {
+              React: React, t: t, name: 'datalab', compareColumns: 420,
+              cfg: DL_SCATTER_STUDY_CFG, height: 'clamp(230px,30vw,330px)', contrast: isContrast,
+              editorLabel: t('stem.dataLab.study_2d', '2D scatter'),
+              title: t('stem.dataLab.study_views', 'Scatter plot views'),
+              views: [
+                { label: t('stem.dataLab.study_3d', '3D layers'), description: dlCap, caption: dlCap, legend: dlLeg, model: dlModel },
+                { label: t('stem.dataLab.study_compare', 'Compare'), paired: true, description: dlCap, caption: dlCap, legend: dlLeg, model: dlModel }
+              ]
+            }, dlScat2d));
+        })(),
         h('ul', { 'data-dl-legend': 'true', style: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: '12px', color: plotPal.ink } },
           h('li', { style: { display: 'flex', alignItems: 'center', gap: '6px' } }, legendGlyph(null, plotPal.pooled, split), pooledText),
           split ? picData.subgroups.map(function (sg, i) {
@@ -4054,7 +4465,126 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('p', { 'aria-live': 'polite', 'data-dl-live': 'sens', style: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', margin: 0 } },
           pooledText + (groupTexts.length ? ' ' + groupTexts.join(' ') : '')),
         picData.injectOutlier ? h('p', { style: { margin: 0, fontSize: '12px', color: plotPal.sub } },
-          t('stem.dataLab.wb_plot_test_note', 'The ring with an X is a made-up test point, added to show what one extreme value does. It is not real data.')) : null);
+          t('stem.dataLab.wb_plot_test_note', 'The ring with an X is a made-up test point, added to show what one extreme value does. It is not real data.')) : null,
+        (function () {
+          var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          // Ordered, binned sample curve (strictly increasing x) for HiDPI canvas, keyboard stepping & sonification
+          var sortedPts = (picData.points || []).slice().sort(function (a, b) { return a.x - b.x; });
+          var bucketCount = Math.min(28, Math.max(4, sortedPts.length));
+          var seriesPts = [];
+          if (sortedPts.length <= bucketCount) {
+            var seenX = Object.create(null);
+            sortedPts.forEach(function (p) {
+              var k = String(p.x);
+              if (!seenX[k]) { seenX[k] = { x: p.x, sumY: p.y, c: 1 }; seriesPts.push(seenX[k]); }
+              else { seenX[k].sumY += p.y; seenX[k].c += 1; }
+            });
+            seriesPts = seriesPts.map(function (b) { return { x: b.x, y: _dlRound(b.sumY / b.c, 3) }; });
+          } else {
+            for (var bi = 0; bi < bucketCount; bi += 1) {
+              var start = Math.floor(bi * sortedPts.length / bucketCount);
+              var end = Math.max(start + 1, Math.floor((bi + 1) * sortedPts.length / bucketCount));
+              var sx = 0, sy = 0, cnt = 0;
+              for (var j = start; j < end && j < sortedPts.length; j += 1) { sx += sortedPts[j].x; sy += sortedPts[j].y; cnt += 1; }
+              if (cnt > 0) {
+                var bx = _dlRound(sx / cnt, 3);
+                if (!seriesPts.length || bx > seriesPts[seriesPts.length - 1].x) {
+                  seriesPts.push({ x: bx, y: _dlRound(sy / cnt, 3) });
+                }
+              }
+            }
+          }
+          var descObj = (ga && typeof ga.describeGraph === 'function' && seriesPts.length >= 2)
+            ? ga.describeGraph(seriesPts, { name: picData.yLabel + ' vs ' + picData.xLabel })
+            : { text: pooledText + (groupTexts.length ? ' ' + groupTexts.join(' ') : ''), points: [] };
+          var explorePts = (ga && typeof ga.explorePoints === 'function' && seriesPts.length >= 2)
+            ? ga.explorePoints(seriesPts, descObj)
+            : seriesPts.map(function (p) { return { x: p.x, y: p.y, kind: '', feature: '' }; });
+          var activeExplore = gaStepIdx >= 0 && gaStepIdx < explorePts.length ? explorePts[gaStepIdx] : null;
+          var activeText = activeExplore
+            ? (ga && typeof ga.pointText === 'function' ? ga.pointText(activeExplore) : ('x = ' + activeExplore.x + ', y = ' + activeExplore.y))
+            : 'Focus & use Left/Right arrows to step points';
+          var speakSummary = function () {
+            var nextOpen = !gaDescOpen;
+            setGaDescOpen(nextOpen);
+            var spoken = descObj.text || pooledText;
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(spoken, ctx.announceToSR);
+            else if (typeof ctx.announceToSR === 'function') ctx.announceToSR(spoken);
+            if (nextOpen && ga && typeof ga.speak === 'function') ga.speak(spoken, ctx.callTTS);
+          };
+          var toggleSonify = function () {
+            if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function' || seriesPts.length < 2) {
+              if (typeof ctx.announceToSR === 'function') ctx.announceToSR(descObj.text || pooledText);
+              return;
+            }
+            if (ga.isPlaying && ga.isPlaying('datalab-sens')) {
+              if (ga.stop) ga.stop();
+              setGaPlaying(false);
+              return;
+            }
+            var plan = ga.sonifyPlan(seriesPts, {});
+            if (plan) {
+              setGaPlaying(true);
+              var hd = ga.playPlan(plan, { key: 'datalab-sens', onEnd: function () { setGaPlaying(false); } });
+              if (!hd) setGaPlaying(false);
+            }
+          };
+          var onStepKeyDown = function (e) {
+            if (ga && typeof ga.stepperKeyDown === 'function') {
+              ga.stepperKeyDown(e, { points: explorePts, index: gaStepIdx, announce: ctx.announceToSR, onMove: function (idx) { setGaStepIdx(idx); } });
+              return;
+            }
+            if (!explorePts.length) return;
+            var next = gaStepIdx;
+            if (e.key === 'ArrowRight') next = Math.min(explorePts.length - 1, gaStepIdx + 1);
+            else if (e.key === 'ArrowLeft') next = gaStepIdx < 0 ? 0 : Math.max(0, gaStepIdx - 1);
+            else if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = explorePts.length - 1;
+            else return;
+            e.preventDefault();
+            setGaStepIdx(next);
+            if (typeof ctx.announceToSR === 'function') ctx.announceToSR('x = ' + explorePts[next].x + ', y = ' + explorePts[next].y);
+          };
+          return h('div', { 'data-datalab-graph-access': 'true', style: { display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' } },
+            h(DataLabHiDpiCanvas, {
+              React: React,
+              points: seriesPts,
+              pal: plotPal,
+              height: 96,
+              activeIndex: gaStepIdx,
+              aria: 'HiDPI trend preview of ' + picData.yLabel + ' against ' + picData.xLabel
+            }),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' } },
+              h('button', {
+                type: 'button',
+                'data-datalab-ga-describe': 'true',
+                'aria-expanded': gaDescOpen ? 'true' : 'false',
+                style: wbBtnStyle(gaDescOpen),
+                onClick: speakSummary
+              }, gaDescOpen ? 'Hide spoken data summary' : 'Describe data summary'),
+              h('button', {
+                type: 'button',
+                'data-datalab-ga-sonify': 'true',
+                'aria-pressed': gaPlaying ? 'true' : 'false',
+                style: wbBtnStyle(gaPlaying),
+                onClick: toggleSonify
+              }, gaPlaying ? 'Stop data audio' : 'Hear data trend'),
+              h('button', {
+                type: 'button',
+                'data-datalab-ga-step': 'true',
+                style: wbBtnStyle(gaStepIdx >= 0),
+                onKeyDown: onStepKeyDown,
+                onClick: function () {
+                  if (!explorePts.length) return;
+                  var next = (gaStepIdx + 1) % explorePts.length;
+                  setGaStepIdx(next);
+                  var msg = ga && typeof ga.pointText === 'function' ? ga.pointText(explorePts[next]) : ('x = ' + explorePts[next].x + ', y = ' + explorePts[next].y);
+                  if (ga && typeof ga.announceNow === 'function') ga.announceNow(msg, ctx.announceToSR);
+                  else if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+                }
+              }, 'Step points (' + (gaStepIdx >= 0 ? (gaStepIdx + 1) + '/' + explorePts.length : explorePts.length) + '): ' + activeText)),
+            gaDescOpen ? h('p', { 'data-datalab-ga-summary': 'true', style: { margin: 0, fontSize: '12px', lineHeight: 1.5, color: pal.ink, padding: '8px', borderRadius: '8px', backgroundColor: pal.subBg, border: '1px solid ' + pal.border } }, descObj.text || pooledText) : null);
+        })());
     }
     function renderSensDist() {
       var st = picData.active;
@@ -4240,12 +4770,18 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('p', { style: { margin: '4px 0 0', fontSize: '12px', fontWeight: 700, color: sensData.paradoxReversed ? pal.warnInk : pal.subInk } }, sensData.takeaway)),
 
           // Accessible Semantic Sensitivity Comparison Table
-          h('div', {
-            tabIndex: 0,
-            role: 'region',
-            'aria-label': t('stem.dataLab.wb_table_scroll_aria', 'Sensitivity comparison data table'),
-            style: { overflowX: 'auto', borderRadius: '10px', border: '1px solid ' + pal.border, backgroundColor: pal.bg }
+          h('details', {
+            'data-datalab-sensitivity-table': 'true',
+            style: { borderRadius: '10px', border: '1px solid ' + pal.border, backgroundColor: pal.bg, padding: '8px 10px' }
           },
+            h('summary', { style: { cursor: 'pointer', fontSize: '12.5px', fontWeight: 800, color: pal.ink, listStylePosition: 'inside' } },
+              t('stem.dataLab.wb_table_scroll_aria', 'Sensitivity comparison data table')),
+            h('div', {
+              tabIndex: 0,
+              role: 'region',
+              'aria-label': t('stem.dataLab.wb_table_scroll_aria', 'Sensitivity comparison data table'),
+              style: { overflowX: 'auto', marginTop: '8px' }
+            },
             h('table', { 'data-wb-sensitivity-table': sensDs, style: { fontSize: '12px', color: pal.ink } },
               h('caption', { style: { padding: '8px', fontWeight: 800, textAlign: 'start', color: pal.ink } },
                 sensData.datasetTitle + ' — ' + sensData.xLabel + ' vs. ' + sensData.yLabel),
@@ -4280,6 +4816,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     h('td', { style: { fontWeight: 800, color: pal.okInk } }, (sg.pearsonR > 0 ? '+' : '') + String(sg.pearsonR)),
                     h('td', null, (sg.spearmanRho > 0 ? '+' : '') + String(sg.spearmanRho)));
                 }))))),
+          ),
 
         // ── Tab 2: CER & Graph-Type Rubric Validator (4-Layer Crisis-Screened) ──
         activeTab === 'cer' && h('div', {
@@ -4459,6 +4996,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     limits: DATASET_LIMITS,
     codapVersion: CODAP_PINNED_VERSION,
     _engine: __alloDataLabPure,
+    _hidpi: { clampDpr: _dlClampDpr, syncCanvasHiDpi: _dlSyncCanvasHiDpi },
     // Test seams (pure functions; no side effects).
     _buildCatalog: buildCatalog,
     _popupStrings: popupStrings,

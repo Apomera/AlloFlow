@@ -152,7 +152,7 @@ describe('Wave R12 Group A: EPUB CSP, Zip safety & Chromium PDF hardening', () =
     const prepared = PdfCore.prepareHtmlForChromiumPdf(input, { title: 'Doc Title', lang: 'en-x-custom' });
     expect(prepared.lang).toBe('en-x-custom');
     expect(prepared.html).toContain('<html lang="en-x-custom"');
-    expect(prepared.html).toContain('<head><title>Doc Title</title></head>');
+    expect(prepared.html).toMatch(/<head>(?:<style data-allo-default-page-margin="1">@page\{margin:0\.5in;\}[^<]*<\/style>)?<title>Doc Title<\/title>(?:<style data-allo-print-chrome-hide="1">[\s\S]*?<\/style>)?(?:<style data-allo-print-border-sliver-guard="1">[\s\S]*?<\/style>)?<\/head>/);
     expect(prepared.html).toContain('<svg><title>Chart SVG Title</title></svg>');
     expect(prepared.html).toContain(imgData);
   });
@@ -360,11 +360,12 @@ describe('Wave R12 Group C: MCP stdio server durability, journals, metadata & to
 
   it('includes descriptions on narration ARTIFACT_ROLE_META and allows >64KB server-reply control messages', () => {
     const src = readFileSync(SERVER, 'utf8');
-    expect(src).toMatch(/audioWav:\s*\{\s*label:[^}]*description:/);
-    expect(src).toMatch(/audioMp3:\s*\{\s*label:[^}]*description:/);
-    expect(src).toMatch(/narratedHtml:\s*\{\s*label:[^}]*description:/);
-    expect(src).toMatch(/readalongEpub:\s*\{\s*label:[^}]*description:/);
-    expect(src).toMatch(/narrationReport:\s*\{\s*label:[^}]*description:/);
+    const artifactSrc = readFileSync(resolve(SERVER, '..', 'mcp_artifact_resources.cjs'), 'utf8');
+    expect(artifactSrc).toMatch(/audioWav:\s*\{\s*label:[^}]*description:/);
+    expect(artifactSrc).toMatch(/audioMp3:\s*\{\s*label:[^}]*description:/);
+    expect(artifactSrc).toMatch(/narratedHtml:\s*\{\s*label:[^}]*description:/);
+    expect(artifactSrc).toMatch(/readalongEpub:\s*\{\s*label:[^}]*description:/);
+    expect(artifactSrc).toMatch(/narrationReport:\s*\{\s*label:[^}]*description:/);
     expect(src).toContain('if (!line || line.length > MAX_LINE_CHARS) return false;');
     expect(src).toContain('if (sha256Bytes(heldBytes) !== report.heldTaggedPdf.sha256)');
   });

@@ -11,14 +11,17 @@ const anti = () => readFileSync(process.env.HEADER_HELP_ANTI || 'AlloFlowANTI.tx
 describe('Help in the compact header bar', () => {
   it('has a labelled help toggle, shown only while the header is compact, placed before "Settings & more"', () => {
     const src = header();
-    const at = indexOfOrThrow(src, 'data-compact-help-toggle', { file: 'view_header_source.jsx', label: 'compact help toggle' });
+    // Match the control itself, not its responsive CSS selector above the JSX.
+    const at = indexOfOrThrow(src, 'data-compact-help-toggle=""', { file: 'view_header_source.jsx', label: 'compact help toggle' });
     const blockStart = src.lastIndexOf('{headerCollapsed && (', at);
     expect(blockStart).toBeGreaterThanOrEqual(0);
     const block = src.slice(blockStart, indexOfOrThrow(src, "{t('header.more_settings') || 'Settings & more'}", { from: at, file: 'view_header_source.jsx', label: 'more_settings' }));
     expect(block).toContain('onClick={handleHelpButton} aria-pressed={(!helpMenuAvailable || isHelpMode) ? isHelpMode : undefined}');
     expect(block).toContain('aria-label={helpButtonLabel}');
+    expect(block).toMatch(/<span className="allo-compact-help-label [^"]+">\{helpMenuTitle\}<\/span>/);
     expect(block).toContain('{helpMenu}');
     expect(block).toContain('data-compact-help-tip');
+    expect(block).toMatch(/showHelpOnboarding && !isHelpMode && !lessonMapMode && \(\s*<button[^>]*data-compact-help-tip/);
     expect(block).toContain('onClick={dismissHelpOnboarding}');
     expect(block).toContain('{guidedResumeChip}');
   });
@@ -55,8 +58,8 @@ describe('Help in the compact header bar', () => {
     expect(count(src, 'startAppTour(tourResumeStep)'), 'one way to resume it').toBe(1);
     expect(count(src, 'data-help-key="header_tour_start"')).toBe(1);
     const menu = sliceBetween(src, 'const helpMenu = (', '  ) : null;', { file: 'view_header_source.jsx', label: 'helpMenu' });
-    expect(menu).toContain('data-help-key="header_tour_start" data-help-menu-tour="" onClick={() => { setShowHelpMenu(false); startAppTour(0); }}');
-    expect(menu).toContain('data-help-menu-tour-resume="" onClick={() => { setShowHelpMenu(false); startAppTour(tourResumeStep); }}');
+    expect(menu).toContain("data-help-key=\"header_tour_start\" data-help-menu-tour=\"\" onClick={() => { try { window.__alloLastTourOpener = Array.from(document.querySelectorAll('[data-help-menu-toggle]')).find((el) => el.getClientRects && el.getClientRects().length) || null; } catch (_) {} setShowHelpMenu(false); startAppTour(0); }}");
+    expect(menu).toContain("data-help-menu-tour-resume=\"\" onClick={() => { try { window.__alloLastTourOpener = Array.from(document.querySelectorAll('[data-help-menu-toggle]')).find((el) => el.getClientRects && el.getClientRects().length) || null; } catch (_) {} setShowHelpMenu(false); startAppTour(tourResumeStep); }}");
     const setup = sliceBetween(src, 'id="header-setup-options-title"', null, { file: 'view_header_source.jsx', label: 'setup options' });
     for (const row of ['header_return_to_start', 'header_quickstart_setup', 'header_guided_mode_start']) expect(setup, row).toContain('data-help-key="' + row + '"');
     expect(setup).toContain('onClick={restartGuidedModeFromHeader}');

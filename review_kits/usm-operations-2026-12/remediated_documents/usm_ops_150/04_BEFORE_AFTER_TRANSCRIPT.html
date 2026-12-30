@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — USM Gorham Campus Map (Accessible Directory Edition)</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">USM Gorham Campus Map (Accessible Directory Edition)</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">7 Headings</span>
+    <span class="stat-pill">3 Tables</span>
+    <span class="stat-pill">0 Described Graphics</span>
+    <span class="stat-pill">2 Links</span>
+    <span class="stat-pill">3 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> readable (13 lines)</span>
+    <span><strong>Remediated cues:</strong> 81 structured announcements (7 headings, 3 tables, 3 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Reported findings] Baseline veraPDF 1.30.2 PDF/UA-2 failed 9 check(s) across 3 ISO 14289-2 rule(s).</li>
+        <li>[Source text] To Portland campus and 95</li>
+        <li>[Source text] G1</li>
+        <li>[Source text] G14</li>
+        <li>[Source text] G13a</li>
+        <li>[Source text] GS1</li>
+        <li>[Source text] G2a</li>
+        <li>[Source text] G12a</li>
+        <li>[Source text] GS2</li>
+        <li>[Source text] G13c</li>
+        <li>[Source text] G13b</li>
+        <li>[Source text] G11</li>
+        <li>[Preview truncated] 209 additional line(s) omitted (showing first 11 of 220).</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge unverified">PDF/UA-2: 0 failed checks (25,421 passed; baseline 9 failed)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (81)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (7)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (3)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (2)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (3)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 81 of 81</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="text">[Paragraph] University of Southern Maine | Campus Maps &amp; Wayfinding</li>
+        <li data-kind="heading">[Heading Level 1] USM Gorham Campus Map (Accessible Directory Edition)</li>
+        <li data-kind="text">[Paragraph] Complete Building Directory, Office Locations, Athletic Fields, Parking Lots, and Transit Legend</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 2] Campus Wayfinding Overview and Map Legend</li>
+        <li data-kind="text">[Paragraph] Campus: University of Southern Maine, Gorham Campus</li>
+        <li data-kind="text">[Paragraph] Primary Corridors: Campus Ave, College Ave, Husky Drive, School St, State St, University Way</li>
+        <li data-kind="text">[Paragraph] Transit &amp; Parking: Portland-Bound METRO Husky Line; Lots G1-G20, GS1-GS2, GC1-GC3, Guest Parking</li>
+        <li data-kind="text">[Paragraph] Accessible Campus Map Notice: The original source PDF is a single-page visual map of the USM Gorham Campus. This accessible directory organizes every </li>
+        <li data-kind="heading">[Heading Level 3] Map Legend, Parking, and Athletic Facilities</li>
+        <li data-kind="list">[List item] Legend Symbols: Campus Building, Admissions Welcome Center (Corthell Hall, 13 University Way), Accessible Parking, Emergency Telep</li>
+        <li data-kind="list">[List item] Parking Lots: Designated campus lots include G1, G2a, G2b, G3, G4, G6, G7, G8, G9, G11, G12, G12a, G13a, G13b, G13c, G14, G15, G16</li>
+        <li data-kind="link">[Link] USM Parking Services</li>
+        <li data-kind="list">[List item] Outdoor Athletic and Recreation Facilities: USM Hannaford Field (Stadium), Softball Field, Flaherty Field, Paula Hodgdon Field, an</li>
+        <li data-kind="heading">[Heading Level 2] Gorham Campus Building and Office Directory</li>
+        <li data-kind="heading">[Heading Level 3] Campus Avenue and College Avenue</li>
+        <li data-kind="table">[Table &quot;USM Gorham Campus Buildings on Campus Avenue and College Avenue&quot;: 11 rows, headers: Address &amp; Building | Offices, Departments, and Services | 19 Campus Ave - Philippi Hall | 32 Campus Ave - Brooks Student Center | 40 Campus Ave - Anderson Hall | 43 Campus Ave - Field House (Costello Sports Complex)]</li>
+        <li data-kind="table">[Table header] Address &amp; Building</li>
+        <li data-kind="table">[Table header] Offices, Departments, and Services</li>
+        <li data-kind="table">[Table header] 19 Campus Ave - Philippi Hall</li>
+        <li data-kind="table">[Table cell] Residence Hall</li>
+        <li data-kind="table">[Table header] 32 Campus Ave - Brooks Student Center</li>
+        <li data-kind="table">[Table cell] Dining Services; Esports Arena by Town &amp; Country; Free Store; Husky Hideaway; Husky Hut; Office of Sustainability; Unive</li>
+        <li data-kind="table">[Table header] 40 Campus Ave - Anderson Hall</li>
+        <li data-kind="table">[Table cell] Residence Hall</li>
+        <li data-kind="table">[Table header] 43 Campus Ave - Field House (Costello Sports Complex)</li>
+        <li data-kind="table">[Table cell] Department of Athletics; Department of Exercise, Health and Sport Sciences</li>
+        <li data-kind="table">[Table header] 47 Campus Ave - Warren Hill Gymnasium (Costello Sports Complex)</li>
+        <li data-kind="table">[Table cell] Costello Fitness Center</li>
+        <li data-kind="table">[Table header] 55 Campus Ave - Ice Arena (Costello Sports Complex)</li>
+        <li data-kind="table">[Table cell] Alumni Reception Center; Ice Arena</li>
+        <li data-kind="table">[Table header] 67 Campus Ave - John Mitchell Center</li>
+        <li data-kind="table">[Table cell] Department of Engineering; Department of Math and Statistics; Department of Technology</li>
+        <li data-kind="table">[Table header] 7 College Ave</li>
+        <li data-kind="table">[Table cell] TRIO Programs</li>
+        <li data-kind="table">[Table header] 37 College Ave - President&#39;s House</li>
+        <li data-kind="table">[Table cell] University President&#39;s Residence</li>
+        <li data-kind="table">[Table header] 51 College Ave</li>
+        <li data-kind="table">[Table cell] Theater&#39;s Costume Shop</li>
+        <li data-kind="heading">[Heading Level 3] Husky Drive, School Street, and State Street</li>
+        <li data-kind="table">[Table &quot;USM Gorham Campus Buildings on Husky Drive, School Street, and State Street&quot;: 6 rows, headers: Address &amp; Building | Offices, Departments, and Services | 25 Husky Drive - Upperclass Hall | 28 Husky Drive - Public Safety (Police) | 100 School St - Academy Building | 140 School St - McLellan House]</li>
+        <li data-kind="table">[Table header] Address &amp; Building</li>
+        <li data-kind="table">[Table header] Offices, Departments, and Services</li>
+        <li data-kind="table">[Table header] 25 Husky Drive - Upperclass Hall</li>
+        <li data-kind="table">[Table cell] Residence Hall</li>
+        <li data-kind="table">[Table header] 28 Husky Drive - Public Safety (Police)</li>
+        <li data-kind="table">[Table cell] USM Public Safety / Campus Police</li>
+        <li data-kind="table">[Table header] 100 School St - Academy Building</li>
+        <li data-kind="table">[Table cell] Art Department Studios</li>
+        <li data-kind="table">[Table header] 140 School St - McLellan House</li>
+        <li data-kind="table">[Table cell] Military Affiliated Student Hub (MASH); ROTC</li>
+        <li data-kind="table">[Table header] 149 State St - Farmhouse and Annex</li>
+        <li data-kind="table">[Table cell] Center for Education Policy, Applied Research, and Evaluation; Recovery Oriented Campus Center (ROCC)</li>
+        <li data-kind="heading">[Heading Level 3] University Way</li>
+        <li data-kind="table">[Table &quot;USM Gorham Campus Buildings on University Way&quot;: 11 rows, headers: Address &amp; Building | Offices, Departments, and Services | 5 University Way - Art Gallery | 13 University Way - Corthell Hall | 16 University Way - Bailey Hall | 20 University Way - Woodward Hall]</li>
+        <li data-kind="table">[Table header] Address &amp; Building</li>
+        <li data-kind="table">[Table header] Offices, Departments, and Services</li>
+        <li data-kind="table">[Table header] 5 University Way - Art Gallery</li>
+        <li data-kind="table">[Table cell] Art Exhibitions &amp; Programs</li>
+        <li data-kind="table">[Table header] 13 University Way - Corthell Hall</li>
+        <li data-kind="table">[Table cell] Admissions Welcome Center; Arts Education Classrooms and Practice Rooms; Concert Hall; Department of Theatre; Office of </li>
+        <li data-kind="table">[Table header] 16 University Way - Bailey Hall</li>
+        <li data-kind="table">[Table cell] Advising; Bailey Hall Cafe; Counselor Education; Education &amp; Human Development, School of; Department of Educational Lea</li>
+        <li data-kind="table">[Table header] 20 University Way - Woodward Hall</li>
+        <li data-kind="table">[Table cell] Residence Hall</li>
+        <li data-kind="table">[Table header] 24 University Way - Russell Hall</li>
+        <li data-kind="table">[Table cell] Department of Theatre</li>
+        <li data-kind="table">[Table header] 30 University Way</li>
+        <li data-kind="table">[Table cell] Facilities Management</li>
+        <li data-kind="table">[Table header] 39 University Way - Robie-Andrews Hall</li>
+        <li data-kind="table">[Table cell] Department of Art; Residence Hall</li>
+        <li data-kind="table">[Table header] 47 University Way - Printmaking Studio</li>
+        <li data-kind="table">[Table cell] Printmaking Studio</li>
+        <li data-kind="table">[Table header] 49 University Way - Art/Drawing Classroom</li>
+        <li data-kind="table">[Table cell] Art and Drawing Classroom</li>
+        <li data-kind="table">[Table header] 52 University Way - Upton-Hastings Hall</li>
+        <li data-kind="table">[Table cell] Campus Card Services; Community Standards and Mediation; Dean of Students; Gorham Campus Activities Board (GCAB); IT Ser</li>
+        <li data-kind="landmark">[Landmark: Footer]</li>
+        <li data-kind="text">[Paragraph] Accessibility Remediation Notice (Unsigned Working Draft): This accessible HTML edition and its companion PDF/UA-2 tagged document were produced for h</li>
+        <li data-kind="link">[Link] USM Gorham Campus Map (Accessible Directory Edition) source PDF</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

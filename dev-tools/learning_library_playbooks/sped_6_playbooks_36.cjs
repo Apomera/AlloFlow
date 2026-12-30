@@ -64,7 +64,7 @@ const special_education_5355 = {
       id: 'sp5355-idea-timelines-pwn-and-consent',
       label: 'Mixing Up IDEA Timelines, Informed Consent Boundaries, and PWN Triggers',
       description: 'Delaying an initial evaluation until tiered RTI cycles finish, treating parent consent to evaluate as consent to begin special education services, misremembering federal 60-day evaluation and 30-day IEP meeting deadlines, or failing to issue Prior Written Notice (PWN) when refusing a parent request.',
-      remediationMove: 'Track each IDEA procedural safeguard as a separate legal gate: written informed consent for initial evaluation starts the 60-calendar-day clock (unless state law sets a shorter window), separate written consent is required before initial placement, and PWN is mandatory whenever the district proposes or refuses to initiate or change identification, evaluation, placement, or FAPE.',
+      remediationMove: 'Track each IDEA procedural safeguard as a separate legal gate: written informed consent for initial evaluation starts the 60-calendar-day clock (unless the state establishes a different timeframe under 34 CFR § 300.301(c)(1)), separate written consent is required before initial placement, and PWN is mandatory whenever the district proposes or refuses to initiate or change identification, evaluation, placement, or FAPE.',
       remediationPlaybookId: 'sp5355-playbook-idea-timelines-pwn-and-consent',
       itemIds: [
         'sp5355-b1-082',
@@ -243,7 +243,7 @@ const special_education_5355 = {
           order: 2,
           id: 'repair',
           label: 'Repair',
-          instruction: 'Map the core federal IDEA clocks and consent rules: 60 calendar days from written consent to initial evaluation completion (unless state law is shorter), 30 calendar days from eligibility to initial IEP meeting, annual IEP review, 3-year re-evaluation, separate written consent for evaluation versus initial services, and parent right to revoke consent in writing (ending services after PWN, with no due-process override for initial services).',
+          instruction: 'Map the core federal IDEA clocks and consent rules: 60 calendar days from written consent to initial evaluation completion (unless the state establishes a different timeframe under 34 CFR § 300.301(c)(1)), 30 calendar days from eligibility to initial IEP meeting, annual IEP review, 3-year re-evaluation, separate written consent for evaluation versus initial services, and parent right to revoke consent in writing (ending services after PWN, with no due-process override for initial services).',
           requiredOutput: 'Create a 4-line procedural reference table pairing each event (parent referral, district refusal, initial placement, parent revocation) with the required notice, consent rule, and deadline.'
         },
         {

@@ -163,7 +163,7 @@ describe('Wave 6 — Track 2: DOCX, XLSX, Stage 4 PDF & Block Renderer Fidelity'
     const xBlock = docSrc.slice(xStart, xEnd);
     expect(xBlock).toContain("_ooxmlGuardArchive(_xZip, _xBytes.length, 'Excel');");
     expect(xBlock).toContain("sheet['!merges']");
-    expect(xBlock).toContain('tableGrids.push({ caption: name, rows: gridRows });');
+    expect(xBlock).toContain(String.raw`tableGrids.push({ caption: name, rows: gridRows, notes: sheetComments.map(note => note.replace(/^[A-Z]+\d+: /, '')) });`);
     expect(xBlock).toContain("replace(/\\|/g, '\\\\|')");
   });
 

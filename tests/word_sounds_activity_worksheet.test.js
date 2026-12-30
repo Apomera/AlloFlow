@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -419,7 +420,7 @@ describe('2. Monochrome CSS & Packets Maker wiring invariants', () => {
     const css = read('packets-print-cards.css');
     expect(css).not.toMatch(/#(?!000000|ffffff|808080)[0-9a-f]{3,6}\b/i);
     expect(css).not.toMatch(/@import|url\(|@font-face|https?:/i);
-    const print = css.slice(css.indexOf('@media print'));
+    const print = css.slice(indexOfOrThrow(css, '@media print'));
     expect(print).toContain('@page { margin: 12mm; }');
     expect(print).toMatch(/\.pc-sheet \{[^}]*height: 252mm;[^}]*break-after: page;/);
     expect(css).toContain('.pc-ws-key { break-before: page; page-break-before: always;');
@@ -454,7 +455,7 @@ describe('2. Monochrome CSS & Packets Maker wiring invariants', () => {
     // the same list is pinned in packets_site_pages.test.js.
     const scripts = [...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'));
     expect(scripts).toEqual([
-      'packets-page.js', 'word_sounds_phonemes_en.js', 'word_sounds_core.js', 'word_sounds_wordlist_en.js',
+      'packets-page.js', 'packets_studio_helpers.js', 'word_sounds_phonemes_en.js', 'word_sounds_core.js', 'word_sounds_wordlist_en.js',
       'word_sounds_take_home_loader.js', 'word_sounds_packet_builder.js', 'word_sounds_symbols_en.js',
       'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js',
       'packets_my_words.js', 'phoneme_bank_data.js', 'packets-words.js', 'packets_verify_core.js', 'packets_reopen.js',

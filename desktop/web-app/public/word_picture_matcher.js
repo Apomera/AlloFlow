@@ -797,14 +797,20 @@
     // A bank can list a word (has) before its picture is loaded (get has no svg). Then fall through to the later tiers.
 
     if (strictConcrete) {
+      // Strict mode shows a picture only under its own name. The extended bank marks a harvested tag or concept
+      // alias as loose ("snap" is a tag of the camera), and a loose word gets no picture here.
+      var strictHit = function (cand, tier, note) {
+        var got = bank.get(cand);
+        return got && got.loose ? null : buildMatch(bank, rawWord, cand, tier, options, note);
+      };
       if (bank) {
         // Tier 1: Exact match in WordSoundsSymbols or ReadingSymbolsExt
         if (clean && hasSymbol(bank, clean)) {
-          var hit1 = buildMatch(bank, rawWord, clean, 'exact', options);
+          var hit1 = strictHit(clean, 'exact');
           if (hit1) return done(hit1);
         }
         if (phrase && phrase !== clean && hasSymbol(bank, phrase)) {
-          var hit2 = buildMatch(bank, rawWord, phrase, 'exact', options);
+          var hit2 = strictHit(phrase, 'exact');
           if (hit2) return done(hit2);
         }
       }
@@ -822,13 +828,13 @@
       if (bank) {
         // Tier 2: Safe inflectional lemma match only (skip CONCEPT_CUES, DIAGRAM_ALIASES, semantic bridge, compound)
         if (lemma && lemma !== clean && hasSymbol(bank, lemma)) {
-          var hit3 = buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma));
+          var hit3 = strictHit(lemma, 'lemma', String(rawWord || lemma));
           if (hit3) return done(hit3);
         }
         var strictMorph = generateLemmaCandidates(clean || phrase, true);
         for (var sm = 0; sm < strictMorph.length; sm++) {
           if (hasSymbol(bank, strictMorph[sm])) {
-            var hit4 = buildMatch(bank, rawWord, strictMorph[sm], 'lemma', options, String(rawWord || strictMorph[sm]));
+            var hit4 = strictHit(strictMorph[sm], 'lemma', String(rawWord || strictMorph[sm]));
             if (hit4) return done(hit4);
           }
         }

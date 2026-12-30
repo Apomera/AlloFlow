@@ -1,0 +1,90 @@
+{
+  "schema": "alloflow.doc_validation.v1",
+  "id": "usm_disability_provider_form",
+  "title": "University of Southern Maine Disability Services Center - Documentation Provider Form (Academic and Housing Accommodations, July 2023)",
+  "profile": "PDF/UA-2",
+  "reportDate": "December 13, 2026",
+  "provenance": "backfilled_from_05_ACCESSIBILITY_CHECK_REPORT.html",
+  "rawSourceReport": "05_ACCESSIBILITY_CHECK_REPORT.html",
+  "before": {
+    "failedChecks": 48,
+    "failedRules": 10,
+    "passedChecks": null,
+    "passedRules": null,
+    "compliant": null
+  },
+  "after": {
+    "failedChecks": 0,
+    "passedChecks": 28377,
+    "failedRules": 0,
+    "passedRules": null,
+    "compliant": null,
+    "axeViolations": 0
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": null,
+    "incomplete": null
+  },
+  "equalAccess": {
+    "failures": 0,
+    "reviewRules": 5,
+    "potential": 5,
+    "manual": 0,
+    "score": 90
+  },
+  "wordCoverage": {
+    "matched": 488,
+    "total": 493
+  },
+  "aiReviewStatus": "unknown",
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required.",
+  "altFormats": {
+    "largePrint": {
+      "file": "06_LARGE_PRINT_18PT.html",
+      "bytes": 106676,
+      "sha256": "6f90e9316bb5e1d2c190d0ef4745038dd9bb950ac0711b74cf2780c4f2529453",
+      "fontSizePt": 18,
+      "standard": "APH/ACB-Large-Print-18pt",
+      "lowVisionToolbar": true
+    },
+    "beforeAfter": {
+      "file": "07_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 27428,
+      "sha256": "06a9342c9bd850268b5b0491fbfc1928743aab7ef8a3a1b898ebaf1ffa0084ee"
+    },
+    "brf": {
+      "file": "08_BRAILLE_GRADE1.brf",
+      "bytes": 12845,
+      "sha256": "cd8aed8fd6a1025962e3e1c1af497b80c9eff028b67324e4591f60334512f04e",
+      "standard": "UEB-Grade-1",
+      "engine": "fallback-nabcc",
+      "reviewRequired": true
+    },
+    "markdown": {
+      "file": "09_MARKDOWN.md",
+      "bytes": 6806,
+      "sha256": "69cd27e5ed9ee7edd064e7fee146e2680f0a3fad1b89c1788e400de66ba837e5",
+      "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "epub": {
+      "file": "10_EBOOK_EPUB3.epub",
+      "bytes": 47080,
+      "sha256": "4d876374e01b5337ba0081a7d2a2b13e28804559cf63ccc0a75a19c4ff7d3909",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "11_WORD_EDITION.docx",
+      "bytes": 45850,
+      "sha256": "3a4ae305391ee343ce07ef35ef7d507e1e15ef24a691e5a9b23d89a2ec81606b",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
+    }
+  }
+}

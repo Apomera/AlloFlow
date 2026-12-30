@@ -53,9 +53,36 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-spaceexplorer-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-spaceexplorer-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"spaceExplorer\"],[data-stem-tool-shell=\"spaceExplorer\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"spaceExplorer\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"spaceExplorer\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"spaceExplorer\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"spaceExplorer\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"spaceExplorer\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"spaceExplorer\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"spaceExplorer\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
 
   var _seReqGen = 0;
   var _seRetryTimer = null;
+
+  function seClampDpr(raw) {
+    var n = Number(raw);
+    if (!Number.isFinite(n) || n <= 0) return 1;
+    return Math.max(1, Math.min(2.5, n));
+  }
+  function seSyncCanvasHiDpi(canvas, cssW, cssH, dprOverride) {
+    var dpr = seClampDpr(dprOverride != null ? dprOverride : ((typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+    var w = Math.max(1, Math.round(Number(cssW) || (canvas && canvas.offsetWidth) || 380));
+    var hgt = Math.max(1, Math.round(Number(cssH) || (canvas && canvas.offsetHeight) || 140));
+    var bw = Math.round(w * dpr);
+    var bh = Math.round(hgt * dpr);
+    if (canvas) {
+      if (canvas.width !== bw) canvas.width = bw;
+      if (canvas.height !== bh) canvas.height = bh;
+      if (canvas.setAttribute) canvas.setAttribute('data-se-dpr', String(dpr));
+      try {
+        var c2 = canvas.getContext && canvas.getContext('2d');
+        if (c2 && typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      } catch (_) {}
+    }
+    return { dpr: dpr, cssWidth: w, cssHeight: hgt, backingWidth: bw, backingHeight: bh };
+  }
+  if (typeof window !== 'undefined') {
+    window.__alloSpaceExplorerHiDpi = { clampDpr: seClampDpr, syncCanvasHiDpi: seSyncCanvasHiDpi };
+  }
 
   // ── Space Explorer Audio System (Fail-Silent Global Mute) ──
   var _seAC = null;
@@ -3082,7 +3109,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     },
       h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' } },
         h('h3', { style: { margin: 0, fontSize: '13px', fontWeight: 900, color: isContrast ? '#ffff00' : '#7dd3fc' } }, t('stem.spaceexplorer.bench_a_title', '🚀 Delta-V & Payload Mass-Fraction Bench')),
-        h('span', { style: { fontSize: '11px', fontWeight: 700, color: res.feasible ? (isContrast ? '#00ff00' : '#4ade80') : (isContrast ? '#ffff00' : '#fca5a5') } },
+        h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: res.feasible ? (isContrast ? '#00ff00' : '#4ade80') : (isContrast ? '#ffff00' : '#fca5a5') } },
           res.deltaV + ' m/s (' + (res.margin >= 0 ? '+' : '') + res.margin + ' m/s margin)')
       ),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }, role: 'group', 'aria-label': t('stem.spaceexplorer.bench_a_presets_aria', 'Rocket equation presets') },
@@ -3104,7 +3131,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           { k: 'isp', label: 'Isp (s)', min: 250, max: 3000, step: 25 }
         ].map(function(sl) {
           return h('div', { key: sl.k },
-            h('label', { htmlFor: 'se-ba-' + sl.k, style: { display: 'block', fontSize: '11px', fontWeight: 700, color: textMuted } }, sl.label + ': ' + params[sl.k]),
+            h('label', { htmlFor: 'se-ba-' + sl.k, style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: textMuted } }, sl.label + ': ' + params[sl.k]),
             h('input', {
               id: 'se-ba-' + sl.k,
               type: 'range',
@@ -3122,7 +3149,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           );
         })
       ),
-      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '11px', color: textMuted, marginBottom: '10px' } },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '0.75rem', color: textMuted, marginBottom: '10px' } },
         h('span', null, 'm0/mf: ' + res.massRatio.toFixed(2)),
         h('span', null, 'Payload: ' + res.payloadFraction.toFixed(1) + '%'),
         h('span', null, 'Propellant: ' + res.propellantFraction.toFixed(1) + '%')
@@ -3157,9 +3184,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             onClick: submitChallenge,
             style: getBtnStyle(selectedOpt >= 0)
           }, t('stem.spaceexplorer.check_answer', 'Check Answer')),
-          lockStatus && h('span', { style: { fontSize: '11px', color: textMuted } }, t('stem.spaceexplorer.xp_lock_note', 'First-reveal XP recorded for this profile'))
+          lockStatus && h('span', { style: { fontSize: '0.75rem', color: textMuted } }, t('stem.spaceexplorer.xp_lock_note', 'First-reveal XP recorded for this profile'))
         ),
-        revealState && h('p', { role: 'status', style: { marginTop: '6px', fontSize: '11px', color: revealState.correct ? (isContrast ? '#00ff00' : '#86efac') : (isContrast ? '#ffff00' : '#fca5a5') } },
+        revealState && h('p', { role: 'status', style: { marginTop: '6px', fontSize: '0.75rem', color: revealState.correct ? (isContrast ? '#00ff00' : '#86efac') : (isContrast ? '#ffff00' : '#fca5a5') } },
           (revealState.correct ? 'Correct! ' : 'Not quite. ') + _SE_BENCH_A_CHALLENGE.explanation + (revealState.xpAwarded > 0 ? ' (+15 XP)' : ' (0 XP)')
         )
       )
@@ -3247,7 +3274,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     },
       h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' } },
         h('h3', { style: { margin: 0, fontSize: '13px', fontWeight: 900, color: isContrast ? '#ffff00' : '#c4b5fd' } }, t('stem.spaceexplorer.bench_b_title', '🛰️ Orbital Decay & Drag Estimator Bench')),
-        h('span', { style: { fontSize: '11px', fontWeight: 700, color: isContrast ? '#00ff00' : '#e9d5ff' } },
+        h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: isContrast ? '#00ff00' : '#e9d5ff' } },
           'Fate: ' + res.fate.toUpperCase() + ' · r_p ' + res.periapsis.toFixed(2) + ' AU')
       ),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }, role: 'group', 'aria-label': t('stem.spaceexplorer.bench_b_presets_aria', 'Orbital decay presets') },
@@ -3269,7 +3296,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           { k: 'drag', label: 'Atm. Drag (%)', min: 0, max: 100, step: 5 }
         ].map(function(sl) {
           return h('div', { key: sl.k },
-            h('label', { htmlFor: 'se-bb-' + sl.k, style: { display: 'block', fontSize: '11px', fontWeight: 700, color: textMuted } }, sl.label + ': ' + params[sl.k]),
+            h('label', { htmlFor: 'se-bb-' + sl.k, style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: textMuted } }, sl.label + ': ' + params[sl.k]),
             h('input', {
               id: 'se-bb-' + sl.k,
               type: 'range',
@@ -3287,7 +3314,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           );
         })
       ),
-      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '11px', color: textMuted, marginBottom: '10px' } },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '0.75rem', color: textMuted, marginBottom: '10px' } },
         h('span', null, 'Period: ' + res.periodYears.toFixed(2) + ' yr'),
         h('span', null, 'Apoapsis: ' + res.apoapsis.toFixed(2) + ' AU'),
         h('span', null, 'Drag Index: ' + res.dragIndex.toFixed(1))
@@ -3322,9 +3349,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             onClick: submitChallenge,
             style: getBtnStyle(selectedOpt >= 0)
           }, t('stem.spaceexplorer.check_answer', 'Check Answer')),
-          lockStatus && h('span', { style: { fontSize: '11px', color: textMuted } }, t('stem.spaceexplorer.xp_lock_note', 'First-reveal XP recorded for this profile'))
+          lockStatus && h('span', { style: { fontSize: '0.75rem', color: textMuted } }, t('stem.spaceexplorer.xp_lock_note', 'First-reveal XP recorded for this profile'))
         ),
-        revealState && h('p', { role: 'status', style: { marginTop: '6px', fontSize: '11px', color: revealState.correct ? (isContrast ? '#00ff00' : '#86efac') : (isContrast ? '#ffff00' : '#fca5a5') } },
+        revealState && h('p', { role: 'status', style: { marginTop: '6px', fontSize: '0.75rem', color: revealState.correct ? (isContrast ? '#00ff00' : '#86efac') : (isContrast ? '#ffff00' : '#fca5a5') } },
           (revealState.correct ? 'Correct! ' : 'Not quite. ') + _SE_BENCH_B_CHALLENGE.explanation + (revealState.xpAwarded > 0 ? ' (+15 XP)' : ' (0 XP)')
         )
       )
@@ -3407,7 +3434,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     },
       h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' } },
         h('h3', { style: { margin: 0, fontSize: '13px', fontWeight: 900, color: isContrast ? '#ffff00' : '#6ee7b7' } }, t('stem.spaceexplorer.offline_coach_title', '🧭 Offline Mission-Engineering Coach')),
-        h('span', { style: { fontSize: '11px', fontWeight: 700, color: textMuted } }, t('stem.spaceexplorer.offline_badge', '100% Offline Deterministic'))
+        h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: textMuted } }, t('stem.spaceexplorer.offline_badge', '100% Offline Deterministic'))
       ),
       h('p', { style: { fontSize: '12px', color: textMuted, margin: '0 0 8px 0' } }, t('stem.spaceexplorer.offline_coach_desc', 'Ask about O2 margins, delta-v tradeoffs, hull shielding, or crew specialties for this mission.')),
       h('textarea', {
@@ -3435,8 +3462,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       guidance && h('div', { style: { marginTop: '10px', padding: '10px', borderRadius: '8px', border: isContrast ? '1px solid #ffff00' : '1px solid rgba(52,211,153,0.35)', backgroundColor: isContrast ? '#000000' : 'rgba(6,78,59,0.25)' } },
         h('strong', { style: { display: 'block', fontSize: '12px', color: isContrast ? '#ffff00' : '#a7f3d0', marginBottom: '4px' } }, guidance.topic),
         h('p', { style: { fontSize: '12px', margin: '0 0 4px 0', color: textPrimary } }, guidance.summary),
-        h('p', { style: { fontSize: '11px', margin: '0 0 4px 0', color: textMuted } }, 'Tradeoff: ' + guidance.tradeoff),
-        h('p', { style: { fontSize: '11px', margin: 0, color: textMuted } }, 'Next test: ' + guidance.nextExperiment)
+        h('p', { style: { fontSize: '0.75rem', margin: '0 0 4px 0', color: textMuted } }, 'Tradeoff: ' + guidance.tradeoff),
+        h('p', { style: { fontSize: '0.75rem', margin: 0, color: textMuted } }, 'Next test: ' + guidance.nextExperiment)
       ),
       h('div', { className: 'sr-only' },
         h('table', null,
@@ -3455,6 +3482,89 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   // ═══════════════════════════════════════════════════════════════
   // TOOL REGISTRATION
   // ═══════════════════════════════════════════════════════════════
+  var SE_STUDY_CFG = {
+    attr: 'data-spaceexplorer-3d', rot: { x: 26, y: -22 }, fov: 32, fitSlack: 1.18,
+    lights: function(T, sc) { window.StemLab.studyLights(T, sc, 0.85); },
+    build: function(T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x050814, hc ? 0 : 0x1e1b4b);
+      shade(0, -0.55, 0, 5.2, 3.6, 0.5);
+      // Subtle ecliptic plane reference grid ring
+      var eGrid = new T.Mesh(new T.RingGeometry(0.15, 2.75, 48), new T.MeshStandardMaterial({ color: hc ? 0x222200 : 0x1e293b, transparent: true, opacity: hc ? 0.35 : 0.25, side: T.DoubleSide }));
+      eGrid.rotation.x = Math.PI / 2; eGrid.position.y = -0.02; S.model.add(eGrid);
+      // Outcome palette
+      var stateHex = hc ? (m.state === 'crash' ? 0xff4dff : m.state === 'escape' ? 0x00ffff : m.state === 'decay' ? 0xffff00 : 0x00ff00)
+        : (m.state === 'crash' ? 0xf87171 : m.state === 'escape' ? 0x38bdf8 : m.state === 'decay' ? 0xfbbf24 : 0x4ade80);
+      // Central body (star/planet) at focus of ellipse
+      var a = Math.max(0.75, Math.min(2.15, 0.45 + m.sma * 0.2));
+      var ecc = Math.max(0, Math.min(0.92, m.ecc));
+      var b = Math.max(0.32, a * Math.sqrt(Math.max(0.05, 1 - ecc * ecc)));
+      var c = a * ecc;
+      var starR = 0.24;
+      var starX = -c * 0.65;
+      var star = new T.Mesh(new T.SphereGeometry(starR, 24, 18), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfde047, emissive: hc ? 0x666600 : 0xf59e0b, emissiveIntensity: 0.72, roughness: 0.25 }));
+      star.position.set(starX, 0, 0); S.model.add(star);
+      // Translucent atmospheric drag shell scaled by drag%
+      var dragR = starR + 0.08 + (m.drag / 100) * 0.56;
+      var dragShell = new T.Mesh(new T.SphereGeometry(dragR, 20, 14), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xf97316, transparent: true, opacity: hc ? 0.22 : (0.1 + m.drag / 400), roughness: 0.5 }));
+      dragShell.position.set(starX, 0, 0); S.model.add(dragShell);
+      // Tilted 3D Keplerian orbit tube
+      var ellCX = starX + c;
+      var tilt = 0.14;
+      var orbitPts = [];
+      for (var k = 0; k <= 48; k++) {
+        var th = (k / 48) * Math.PI * 2;
+        var ox = ellCX + a * Math.cos(th);
+        var oz = b * Math.sin(th);
+        var oy = oz * Math.sin(tilt);
+        orbitPts.push(new T.Vector3(ox, oy, oz * Math.cos(tilt)));
+      }
+      if (T.TubeGeometry && T.CatmullRomCurve3) {
+        S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(orbitPts, true), 56, 0.036, 8, true), new T.MeshStandardMaterial({ color: stateHex, emissive: stateHex, emissiveIntensity: 0.55, roughness: 0.25 })));
+      }
+      // Periapsis (-X edge) & Apoapsis (+X edge) markers + spacecraft beacon
+      var pPos = [ellCX - a, 0, 0], aPos = [ellCX + a, 0, 0];
+      var peri = new T.Mesh(new T.OctahedronGeometry(0.11, 0), new T.MeshStandardMaterial({ color: hc ? 0xff4dff : 0xfb7185, emissive: hc ? 0x660066 : 0xe11d48, emissiveIntensity: 0.6 }));
+      peri.position.set(pPos[0], pPos[1], pPos[2]); S.model.add(peri);
+      var apo = new T.Mesh(new T.OctahedronGeometry(0.11, 0), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x005555 : 0x0284c7, emissiveIntensity: 0.6 }));
+      apo.position.set(aPos[0], aPos[1], aPos[2]); S.model.add(apo);
+      var craftPt = orbitPts[10];
+      var craft = new T.Mesh(new T.ConeGeometry(0.09, 0.24, 10), new T.MeshStandardMaterial({ color: 0xf8fafc, emissive: stateHex, emissiveIntensity: 0.5 }));
+      craft.position.set(craftPt.x, craftPt.y + 0.04, craftPt.z); craft.rotation.z = -Math.PI / 2; S.model.add(craft);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var lp = mkLbl(T, 'Peri: ' + m.periTxt, { pos: [pPos[0], 0.44, 0.22], color: '#fecdd3', border: hc ? '#ff4dff' : '#fb7185', height: 0.2, hc: hc });
+        var la = mkLbl(T, 'Apo: ' + m.apoTxt, { pos: [aPos[0], 0.44, 0.22], color: '#bae6fd', border: hc ? '#00ffff' : '#38bdf8', height: 0.2, hc: hc });
+        var le = mkLbl(T, 'e = ' + m.ecc.toFixed(2), { pos: [ellCX, 0.72, -b * 0.65], color: '#f8fafc', border: '#' + stateHex.toString(16).padStart(6, '0'), height: 0.22, hc: hc });
+        if (lp) S.model.add(lp); if (la) S.model.add(la); if (le) S.model.add(le);
+      }
+      var maxR = Math.max(2.2, Math.abs(ellCX) + a + 0.45);
+      S.target.set(ellCX * 0.35, 0.05, 0);
+      S.fitPts = [new T.Vector3(-maxR * 0.75, -0.5, -b - 0.5), new T.Vector3(maxR, -0.5, b + 0.5), new T.Vector3(-maxR * 0.6, 0.95, b + 0.4), new T.Vector3(maxR, 0.95, -b - 0.4)];
+    }
+  };
+  function _seEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _SpaceExplorerPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-spaceexplorer-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      className: 'rounded-xl border border-purple-300/60 bg-purple-950/80 px-3 py-2 text-xs font-bold text-purple-100 hover:bg-purple-900 transition-colors motion-reduce:transition-none',
+      style: { minHeight: 44 }
+    }, p.label);
+  }
+
   window.StemLab.registerTool('spaceExplorer', {
     _engine: _sePureEngine,
     cleanup: _seCleanup,
@@ -3556,18 +3666,82 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         updAll(patch);
       }
 
+      function exportSpaceExplorerPrintSheet() {
+        var destLabel = destination ? (destination.name + ' (Difficulty ' + destination.difficulty + ')') : 'Mission Select (' + DESTINATIONS.length + ' worlds)';
+        var resSummary = resources
+          ? ('Fuel ' + Math.round(resources.fuel || 0) + '% \u00B7 Power ' + Math.round(resources.power || 0) + '% \u00B7 Hull ' + Math.round(resources.hull || 0) + '% \u00B7 Life Support ' + Math.round(resources.oxygen || resources.life || 0) + '%')
+          : 'Pre-launch (no active ship telemetry)';
+        var rows = [
+          ['Active Mission Phase', String(missionPhase || 'select')],
+          ['Target Destination', destLabel],
+          ['Completed Missions & Science', completedMissions + ' mission(s) \u00B7 ' + totalScience + ' science points'],
+          ['Unlocked Technologies', unlockedTech.length + '/' + TECH_TREE.length + ' systems unlocked'],
+          ['Active Turn & Telemetry', 'Turn ' + turn + '/' + maxTurns + ' \u00B7 ' + resSummary],
+          ['Crew & Evidence Logged', crew.length + ' crew member(s) \u00B7 ' + missionEvidence.length + ' evidence item(s)']
+        ];
+        var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+          + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+          + '<meta name="referrer" content="no-referrer">\n'
+          + '<title>Space Explorer \u2014 Printable Lab Sheet</title>\n<style>'
+          + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'
+          + '.sheet{max-width:820px;margin:0 auto}.hdr{border-bottom:3px solid #7c3aed;padding-bottom:12px;margin-bottom:16px}'
+          + '.badge{display:inline-block;font-size:12px;font-weight:700;background:#f5f3ff;color:#5b21b6;border:1px solid #c4b5fd;padding:2px 8px;border-radius:999px}'
+          + '.pii{margin-top:10px;font-size:13px;color:#334155}table{width:100%;border-collapse:collapse;margin:14px 0}'
+          + 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f8fafc;width:36%}'
+          + '.prompt{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}.line{border-bottom:1px solid #94a3b8;height:24px}'
+          + ':focus-visible{outline:3px solid #7c3aed;outline-offset:2px}'
+          + '@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}'
+          + '@media (forced-colors: active){body,.badge,th,td,.prompt{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+          + '@media print{body{padding:0}.sheet{max-width:none}}'
+          + '</style>\n</head>\n<body><main class="sheet">\n'
+          + '<header class="hdr"><span class="badge">Zero-PII Offline Printable Lab Sheet</span>'
+          + '<h1>Space Explorer \u2014 Printable Lab Sheet</h1>'
+          + '<p class="pii">Student: ________________________ &nbsp; Name: ________________________ &nbsp; Date: ____________ &nbsp; Class: ________</p></header>\n'
+          + '<section><h2>Mission Control Telemetry</h2><table><tbody>'
+          + rows.map(function (r) { return '<tr><th scope="row">' + _seEscHtml(r[0]) + '</th><td>' + _seEscHtml(r[1]) + '</td></tr>'; }).join('')
+          + '</tbody></table></section>\n'
+          + '<section><h2>Mission Science &amp; Engineering Prompts</h2>'
+          + '<div class="prompt"><strong>1. Environmental Hazard Analysis:</strong> What planetary or orbital constraint makes ' + _seEscHtml(destLabel) + ' challenging for crewed or robotic exploration?<div class="line"></div><div class="line"></div></div>'
+          + '<div class="prompt"><strong>2. Power &amp; Resource Tradeoff:</strong> How would you prioritize power allocation across life support, science, shields, and communications?<div class="line"></div><div class="line"></div></div>'
+          + '<div class="prompt"><strong>3. Evidence-Based Mission Debrief:</strong> Describe one decision supported by mission data or crew expertise and what you would test next.<div class="line"></div><div class="line"></div></div>'
+          + '</section>\n</main></body>\n</html>\n';
+        try {
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'alloflow-spaceexplorer-lab-sheet.html';
+            a.rel = 'noopener noreferrer';
+            if (document.body) document.body.appendChild(a);
+            a.click();
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+            if (typeof ctx.announceToSR === 'function') ctx.announceToSR(t('stem.spaceexplorer.print_sheet_sr', 'Downloaded printable Space Explorer mission lab sheet.'));
+          }
+        } catch (_) {}
+      }
+
       function renderLifecycleGuard(phaseName) {
-        return h(SpaceExplorerLifecycleGuard, {
-          React: React,
-          ctx: ctx,
-          phase: phaseName,
-          profileId: activeProfileId,
-          fields: _seGetPhaseFields(phaseName, d),
-          onProfileSwitchClear: clearDraftsForProfileSwitch,
-          isContrast: isContrast,
-          isDark: isDark,
-          t: t
-        });
+        return h(React.Fragment, null,
+          h(SpaceExplorerLifecycleGuard, {
+            React: React,
+            ctx: ctx,
+            phase: phaseName,
+            profileId: activeProfileId,
+            fields: _seGetPhaseFields(phaseName, d),
+            onProfileSwitchClear: clearDraftsForProfileSwitch,
+            isContrast: isContrast,
+            isDark: isDark,
+            t: t
+          }),
+          h(_SpaceExplorerPrintSheetBtn, {
+            React: React,
+            label: t('stem.spaceexplorer.print_sheet_btn', '\uD83D\uDDA8\uFE0F Lab Sheet'),
+            ariaLabel: t('stem.spaceexplorer.print_sheet_aria', 'Download printable Space Explorer mission lab sheet (.html)'),
+            onExport: exportSpaceExplorerPrintSheet
+          })
+        );
       }
 
       var MISSION_STEPS = [
@@ -5295,7 +5469,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     onClick: function() { updAll({ missionPhase: 'orbitHunt' }); },
                     className: 'rounded-xl border border-cyan-300/60 bg-cyan-950/80 px-3 py-2 text-xs font-bold text-cyan-100 hover:bg-cyan-900 transition-colors motion-reduce:transition-none'
                   }, t('stem.spaceexplorer.open_orbit_lab', '\uD83D\uDEF0\uFE0F Orbital Lab'))
-                )
+                ),
+                h(_SpaceExplorerPrintSheetBtn, {
+                  React: React,
+                  label: t('stem.spaceexplorer.print_sheet_btn', '\uD83D\uDDA8\uFE0F Lab Sheet'),
+                  ariaLabel: t('stem.spaceexplorer.print_sheet_aria', 'Download printable Space Explorer mission lab sheet (.html)'),
+                  onExport: exportSpaceExplorerPrintSheet
+                })
               )
             ),
             badgeCount > 0 && h('div', { className: 'flex items-center gap-2 mt-3 pt-2.5 border-t border-white/15 flex-wrap', role: 'list', 'aria-label': t('stem.spaceexplorer.earned_badges', 'Achievement badges') },
@@ -5337,20 +5517,25 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               })
             )
           ),
-          h('ol', { 'data-spaceexplorer-quickstart': 'true', className: 'grid grid-cols-1 gap-2 sm:grid-cols-3', 'aria-label': t('stem.spaceexplorer.quick_start', 'Quick start') },
-            [
-              ['1', t('stem.spaceexplorer.quick_pick', 'Pick a destination'), t('stem.spaceexplorer.quick_pick_detail', 'Mars and the Moon are beginner-friendly.')],
-              ['2', t('stem.spaceexplorer.quick_power', 'Allocate ship power'), t('stem.spaceexplorer.quick_power_detail', 'Use every pip to protect what matters next.')],
-              ['3', t('stem.spaceexplorer.quick_decide', 'Make evidence-based choices'), t('stem.spaceexplorer.quick_decide_detail', 'Survive every turn without losing oxygen or hull.')]
-            ].map(function(step) {
-              return h('li', { key: step[0], className: 'rounded-xl border border-slate-600 bg-slate-900 p-3' },
-                h('div', { className: 'flex items-center gap-2 text-xs font-bold text-white' },
-                  h('span', { className: 'flex h-7 w-7 items-center justify-center rounded-full bg-purple-700 text-white', 'aria-hidden': 'true' }, step[0]),
-                  h('span', null, step[1])
-                ),
-                h('p', { className: 'mt-1 text-xs text-slate-300' }, step[2])
-              );
-            })
+          h('details', { 'data-spaceexplorer-quickstart-panel': 'true', className: 'rounded-xl border border-slate-600 bg-slate-900/80 p-2.5' },
+            h('summary', { className: 'cursor-pointer select-none text-xs font-bold text-slate-100' }, '🚀 ' + t('stem.spaceexplorer.quick_start', 'Quick start')),
+            h('div', { className: 'mt-2' },
+              h('ol', { 'data-spaceexplorer-quickstart': 'true', className: 'grid grid-cols-1 gap-2 sm:grid-cols-3', 'aria-label': t('stem.spaceexplorer.quick_start', 'Quick start') },
+                [
+                  ['1', t('stem.spaceexplorer.quick_pick', 'Pick a destination'), t('stem.spaceexplorer.quick_pick_detail', 'Mars and the Moon are beginner-friendly.')],
+                  ['2', t('stem.spaceexplorer.quick_power', 'Allocate ship power'), t('stem.spaceexplorer.quick_power_detail', 'Use every pip to protect what matters next.')],
+                  ['3', t('stem.spaceexplorer.quick_decide', 'Make evidence-based choices'), t('stem.spaceexplorer.quick_decide_detail', 'Survive every turn without losing oxygen or hull.')]
+                ].map(function(step) {
+                  return h('li', { key: step[0], className: 'rounded-xl border border-slate-600 bg-slate-900 p-3' },
+                    h('div', { className: 'flex items-center gap-2 text-xs font-bold text-white' },
+                      h('span', { className: 'flex h-7 w-7 items-center justify-center rounded-full bg-purple-700 text-white', 'aria-hidden': 'true' }, step[0]),
+                      h('span', null, step[1])
+                    ),
+                    h('p', { className: 'mt-1 text-xs text-slate-300' }, step[2])
+                  );
+                })
+              )
+            )
           ),
           // Header
           // \u2500\u2500 Pre-game brief: how a run works \u2500\u2500
@@ -5400,7 +5585,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           unlockedTech.length < TECH_TREE.length && totalScience >= 50 && h('button', {
             type: 'button',
             onClick: function() { upd('missionPhase', 'techshop'); },
-            'aria-label': 'Open tech shop. ' + totalScience + ' science points available. ' + (TECH_TREE.length - unlockedTech.length) + ' upgrades remaining.',
+            'aria-label': t('stem.spaceexplorer.open_tech_shop_aria', 'Open tech shop. {pts} science points available. {rem} upgrades remaining.').replace('{pts}', String(totalScience)).replace('{rem}', String(TECH_TREE.length - unlockedTech.length)),
             className: 'w-full py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-xl text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 transition-all motion-reduce:transition-none focus:ring-2 focus:ring-cyan-400 focus:outline-none'
           }, '\uD83D\uDD2C Tech Shop \u2014 Spend science points (' + totalScience + ' pts available)'),
           // Destination grid
@@ -5417,7 +5602,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               return h('div', { key: dest.id, role: 'listitem' }, h('button', {
                 type: 'button',
                 disabled: locked,
-                'aria-label': dest.name + '. ' + difficultyLabel + ' difficulty, ' + dest.difficulty + ' of 5. ' + missionTurns + ' turns. ' + (locked ? 'Locked. Complete ' + dest.unlockAt + ' missions to unlock.' : dest.desc + ' Start mission.'),
+                'aria-label': locked
+                  ? t('stem.spaceexplorer.dest_card_locked_aria', '{name}. {diff} difficulty, {level} of 5. {turns} turns. Locked. Complete {unlock} missions to unlock.').replace('{name}', dest.name).replace('{diff}', difficultyLabel).replace('{level}', String(dest.difficulty)).replace('{turns}', String(missionTurns)).replace('{unlock}', String(dest.unlockAt))
+                  : t('stem.spaceexplorer.dest_card_open_aria', '{name}. {diff} difficulty, {level} of 5. {turns} turns. {desc} Start mission.').replace('{name}', dest.name).replace('{diff}', difficultyLabel).replace('{level}', String(dest.difficulty)).replace('{turns}', String(missionTurns)).replace('{desc}', dest.desc),
                 onClick: function() { startMission(dest); },
                 className: 'se-choice-card h-full w-full text-left p-3 rounded-xl border transition-all motion-reduce:transition-none focus:ring-2 focus:ring-purple-400 focus:outline-none ' +
                   (locked ? 'bg-slate-800/50 border-slate-700 opacity-50 cursor-not-allowed' :
@@ -5428,7 +5615,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('span', { className: 'text-sm font-bold text-white' }, dest.name),
                   recommended && h('span', { className: 'ml-auto rounded-md border border-green-400 bg-green-950 px-2 py-0.5 text-[0.6875rem] font-bold text-green-100' }, t('stem.spaceexplorer.recommended', 'Recommended'))
                 ),
-                h('div', { className: 'flex gap-1 mb-1', 'aria-label': 'Difficulty ' + dest.difficulty + ' of 5' },
+                h('div', { className: 'flex gap-1 mb-1', 'aria-label': __alloT('stem.spaceexplorer.a11y_difficulty_aria', 'Difficulty {diff} of 5').replace('{diff}', dest.difficulty) },
                   Array.from({ length: 5 }, function(_, i) {
                     return h('span', { key: i, className: 'text-[0.6875rem]', 'aria-hidden': 'true' }, i < dest.difficulty ? '\u2B50' : '\u2606');
                   })
@@ -5477,7 +5664,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 !owned && h('button', {
                   type: 'button',
                   disabled: !canBuy,
-                  'aria-label': (canBuy ? 'Unlock ' + tech.name + ' for ' + tech.cost + ' science points.' : 'Cannot unlock ' + tech.name + '. Requires ' + tech.cost + ' science points; ' + totalScience + ' available.'),
+                  'aria-label': (canBuy ? __alloT('stem.spaceexplorer.a11y_tech_unlock_aria', 'Unlock {name} for {cost} science points.').replace('{name}', function () { return tech.name; }).replace('{cost}', tech.cost) : __alloT('stem.spaceexplorer.a11y_tech_locked_aria', 'Cannot unlock {name}. Requires {cost} science points; {avail} available.').replace('{name}', function () { return tech.name; }).replace('{cost}', tech.cost).replace('{avail}', totalScience)),
                   onClick: function() {
                     var nt = unlockedTech.slice(); nt.push(tech.id);
                     updAll({ unlockedTech: nt, totalScience: totalScience - tech.cost });
@@ -5512,15 +5699,32 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('canvas', { 
                 role: 'img',
                 style: { width: '100%', height: '100%', display: 'block' },
-                'aria-label': 'View of ' + destination.name + ' from approach trajectory',
+                'aria-label': __alloT('stem.spaceexplorer.a11y_view_dest_aria', 'View of {name} from approach trajectory').replace('{name}', function () { return destination.name; }),
                 ref: function(cvEl) {
                   if (!cvEl || cvEl._briefInit) return;
                   cvEl._briefInit = true;
                   var ctx2 = cvEl.getContext && cvEl.getContext('2d');
                   if (!ctx2) return;
                   var W = cvEl.offsetWidth || 400, H = cvEl.offsetHeight || 200;
-                  cvEl.width = W * 2; cvEl.height = H * 2;
-                  ctx2.setTransform(2, 0, 0, 2, 0, 0);
+                  var pR = Math.min(W, H) * 0.34;
+                  var planetX = W * 0.64, planetY = H * 0.52;
+                  var depX = W * 0.10, depY = H * 0.72;
+                  var ctrlX = W * 0.34, ctrlY = H * 0.14;
+                  var capX = planetX - pR * 1.18, capY = planetY - pR * 0.22;
+                  var orbRx = pR * 1.38, orbRy = pR * 0.64;
+                  var syncBriefDims = function() {
+                    var nextW = cvEl.offsetWidth || (cvEl.parentElement && cvEl.parentElement.clientWidth) || 400;
+                    var nextH = cvEl.offsetHeight || (cvEl.parentElement && cvEl.parentElement.clientHeight) || 200;
+                    var m = seSyncCanvasHiDpi(cvEl, nextW, nextH);
+                    W = m.cssWidth; H = m.cssHeight;
+                    pR = Math.min(W, H) * 0.34;
+                    planetX = W * 0.64; planetY = H * 0.52;
+                    depX = W * 0.10; depY = H * 0.72;
+                    ctrlX = W * 0.34; ctrlY = H * 0.14;
+                    capX = planetX - pR * 1.18; capY = planetY - pR * 0.22;
+                    orbRx = pR * 1.38; orbRy = pR * 0.64;
+                  };
+                  syncBriefDims();
                   var tick = 0;
                   var hasRG = typeof ctx2.createRadialGradient === 'function';
                   // Zero-GC pre-allocated phosphor comet trail ring buffer & ion/delta-v plume particle pool
@@ -5548,15 +5752,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     pSize[idx] = size; pLife[idx] = life; pMax[idx] = life;
                     pKind[idx] = kind;
                   }
-                  var pR = Math.min(W, H) * 0.34;
-                  var planetX = W * 0.64, planetY = H * 0.52;
-                  var depX = W * 0.10, depY = H * 0.72;
-                  var ctrlX = W * 0.34, ctrlY = H * 0.14;
-                  var capX = planetX - pR * 1.18, capY = planetY - pR * 0.22;
-                  var orbRx = pR * 1.38, orbRy = pR * 0.64;
 
                   function draw() {
-                    if (!cvEl.isConnected) { cancelAnimationFrame(cvEl._briefAnim); return; }
+                    if (!cvEl.isConnected) {
+                      cancelAnimationFrame(cvEl._briefAnim);
+                      if (cvEl._briefRo) { try { cvEl._briefRo.disconnect(); } catch (_) {} cvEl._briefRo = null; }
+                      return;
+                    }
                     var reduced = sePrefersReducedMotion();
                     var isHC = seIsHighContrast();
                     if (!reduced) cvEl._briefAnim = requestAnimationFrame(draw);
@@ -5723,9 +5925,21 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     }
                   }
                   draw();
-                  // Cancel animation when canvas leaves DOM
+                  if (typeof ResizeObserver === 'function') {
+                    cvEl._briefRo = new ResizeObserver(function() {
+                      if (!cvEl.isConnected) { try { cvEl._briefRo.disconnect(); } catch (_) {} cvEl._briefRo = null; return; }
+                      syncBriefDims();
+                      if (sePrefersReducedMotion()) draw();
+                    });
+                    cvEl._briefRo.observe(cvEl.parentElement || cvEl);
+                  }
+                  // Cancel animation & ResizeObserver when canvas leaves DOM
                   var obs = new MutationObserver(function() {
-                    if (!document.contains(cvEl)) { cancelAnimationFrame(cvEl._briefAnim); obs.disconnect(); }
+                    if (!document.contains(cvEl)) {
+                      cancelAnimationFrame(cvEl._briefAnim);
+                      if (cvEl._briefRo) { try { cvEl._briefRo.disconnect(); } catch (_) {} cvEl._briefRo = null; }
+                      obs.disconnect();
+                    }
                   });
                   obs.observe(document.body, { childList: true, subtree: true });
                 }
@@ -5733,7 +5947,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             // Briefing text
             h('div', { className: 'p-4 space-y-3' },
-              h('h4', { className: 'text-lg font-black text-white flex items-center gap-2' }, destination.emoji, ' Mission to ' + destination.name),
+              h('h3', { className: 'text-lg font-black text-white flex items-center gap-2' }, destination.emoji, ' Mission to ' + destination.name),
               h('p', { className: 'text-xs text-slate-300 leading-relaxed' }, destination.desc),
               h('div', { className: 'grid grid-cols-2 gap-2 text-[0.6875rem]' },
                 h('div', { className: 'bg-white/5 rounded-lg p-2' }, h('span', { className: 'text-slate-400' }, 'Gravity: '), h('span', { className: 'text-white font-bold' }, destination.gravity + ' m/s\u00B2')),
@@ -5953,18 +6167,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                         type: 'button',
                         onClick: function() { bumpAlloc(sys.key, -1); },
                         disabled: val <= 0,
-                        'aria-label': 'Decrease ' + sys.label + '. Currently ' + val + ' pips.',
+                        'aria-label': __alloT('stem.spaceexplorer.a11y_decrease_sys_aria', 'Decrease {label}. Currently {val} pips.').replace('{label}', function () { return sys.label; }).replace('{val}', val),
                         className: 'w-7 h-7 rounded-md bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-white font-bold focus:ring-2 focus:ring-indigo-400 focus:outline-none'
                       }, '\u2212'),
                       h('div', {
-                        'aria-label': sys.label + ': ' + val + ' of ' + allocPool + ' pips',
+                        'aria-label': __alloT('stem.spaceexplorer.a11y_sys_pips_aria', '{label}: {val} of {pool} pips').replace('{label}', function () { return sys.label; }).replace('{val}', val).replace('{pool}', allocPool),
                         className: 'w-10 text-center text-sm font-mono font-bold text-white'
                       }, val),
                       h('button', {
                         type: 'button',
                         onClick: function() { bumpAlloc(sys.key, 1); },
                         disabled: allocRemaining <= 0,
-                        'aria-label': 'Increase ' + sys.label + '. Currently ' + val + ' pips; ' + allocRemaining + ' unallocated.',
+                        'aria-label': __alloT('stem.spaceexplorer.a11y_increase_sys_aria', 'Increase {label}. Currently {val} pips; {rem} unallocated.').replace('{label}', function () { return sys.label; }).replace('{val}', val).replace('{rem}', allocRemaining),
                         className: 'w-7 h-7 rounded-md bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-white font-bold focus:ring-2 focus:ring-indigo-400 focus:outline-none'
                       }, '+')
                     )
@@ -6196,23 +6410,21 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               role: 'img',
               style: { width: '100%', height: '120px', display: 'block' },
               'aria-roledescription': 'illustration',
-              'aria-label': 'Approaching ' + destination.name + '. Turn ' + turn + ' of ' + maxTurns + '. ' +
-                Object.keys(RESOURCES).map(function(k) { return RESOURCES[k].label + ' ' + (resources[k] || 0) + (RESOURCES[k].max !== 999 ? '%' : ''); }).join(', ') + '. ' +
-                (turn < maxTurns * 0.3 ? 'Arrival phase.' : turn < maxTurns * 0.7 ? 'Exploration phase.' : 'Departure phase.'),
+              'aria-label': __alloT('stem.spaceexplorer.a11y_approaching_aria', 'Approaching {dest}. Turn {turn} of {maxTurns}. {resources}. {phase}').replace('{dest}', function () { return destination.name; }).replace('{turn}', turn).replace('{maxTurns}', maxTurns).replace('{resources}', function () { return Object.keys(RESOURCES).map(function(k) { return RESOURCES[k].label + ' ' + (resources[k] || 0) + (RESOURCES[k].max !== 999 ? '%' : ''); }).join(', '); }).replace('{phase}', turn < maxTurns * 0.3 ? __alloT('stem.spaceexplorer.a11y_phase_arrival', 'Arrival phase.') : turn < maxTurns * 0.7 ? __alloT('stem.spaceexplorer.a11y_phase_explore', 'Exploration phase.') : __alloT('stem.spaceexplorer.a11y_phase_depart', 'Departure phase.')),
               ref: function(cvEl) {
                 if (!cvEl) return;
                 var ctx = cvEl._seCtx || (cvEl._seCtx = cvEl.getContext && cvEl.getContext('2d'));
                 if (!ctx) return;
+                var paintApproach = function() {
+                  if (!cvEl.isConnected) {
+                    if (cvEl._seApproachRo) { try { cvEl._seApproachRo.disconnect(); } catch (_) {} cvEl._seApproachRo = null; }
+                    return;
+                  }
                 var isHC = seIsHighContrast();
                 var reduced = sePrefersReducedMotion();
                 var hasRG = typeof ctx.createRadialGradient === 'function';
-                var W = cvEl.offsetWidth || 400, H = cvEl.offsetHeight || 120;
-                var _tw = W * 2, _th = H * 2;
-                if (cvEl.width !== _tw) cvEl.width = _tw;
-                if (cvEl.height !== _th) cvEl.height = _th;
-                // setTransform (absolute) not scale (relative): the realloc that used to
-                // reset the transform is conditional now, so scale() would COMPOUND.
-                ctx.setTransform(2, 0, 0, 2, 0, 0);
+                var dims = seSyncCanvasHiDpi(cvEl, cvEl.offsetWidth || (cvEl.parentElement && cvEl.parentElement.clientWidth) || 400, cvEl.offsetHeight || 120);
+                var W = dims.cssWidth, H = dims.cssHeight;
                 ctx.clearRect(0, 0, W, H);
                 ctx.fillStyle = isHC ? '#000000' : '#020010'; ctx.fillRect(0, 0, W, H);
                 drawStarfield(ctx, W, H, turn * 100, 84);
@@ -6286,6 +6498,16 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   var vg = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.3, W * 0.5, H * 0.5, Math.max(W, H) * 0.6);
                   vg.addColorStop(0, 'transparent'); vg.addColorStop(1, 'rgba(0,0,0,0.5)');
                   ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+                }
+                };
+                cvEl._sePaintApproach = paintApproach;
+                paintApproach();
+                if (!cvEl._seApproachRo && typeof ResizeObserver === 'function') {
+                  cvEl._seApproachRo = new ResizeObserver(function() {
+                    if (!cvEl.isConnected) { try { cvEl._seApproachRo.disconnect(); } catch (_) {} cvEl._seApproachRo = null; return; }
+                    if (typeof cvEl._sePaintApproach === 'function') cvEl._sePaintApproach();
+                  });
+                  cvEl._seApproachRo.observe(cvEl.parentElement || cvEl);
                 }
               }
             })
@@ -6374,15 +6596,25 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     if (!cvEl) return;
                     var cx2 = cvEl._specCtx || (cvEl._specCtx = cvEl.getContext && cvEl.getContext('2d'));
                     if (!cx2) return;
-                    var W2 = cvEl.offsetWidth || 360, H2 = cvEl.offsetHeight || 110;
-                    var _tw2 = W2 * 2, _th2 = H2 * 2;
-                    if (cvEl.width !== _tw2) cvEl.width = _tw2;
-                    if (cvEl.height !== _th2) cvEl.height = _th2;
-                    // setTransform (absolute) not scale (relative): the realloc that used to
-                    // reset the transform is conditional now, so scale() would COMPOUND.
-                    cx2.setTransform(2, 0, 0, 2, 0, 0);
-                    cx2.clearRect(0, 0, W2, H2);
-                    drawSpectrum(cx2, W2, H2, minigamePending.bands || []);
+                    var paintSpec = function() {
+                      if (!cvEl.isConnected) {
+                        if (cvEl._seSpecRo) { try { cvEl._seSpecRo.disconnect(); } catch (_) {} cvEl._seSpecRo = null; }
+                        return;
+                      }
+                      var dims2 = seSyncCanvasHiDpi(cvEl, cvEl.offsetWidth || (cvEl.parentElement && cvEl.parentElement.clientWidth) || 360, cvEl.offsetHeight || 110);
+                      cx2.clearRect(0, 0, dims2.cssWidth, dims2.cssHeight);
+                      drawSpectrum(cx2, dims2.cssWidth, dims2.cssHeight, cvEl._specBands || []);
+                    };
+                    cvEl._specBands = minigamePending.bands || [];
+                    cvEl._sePaintSpec = paintSpec;
+                    paintSpec();
+                    if (!cvEl._seSpecRo && typeof ResizeObserver === 'function') {
+                      cvEl._seSpecRo = new ResizeObserver(function() {
+                        if (!cvEl.isConnected) { try { cvEl._seSpecRo.disconnect(); } catch (_) {} cvEl._seSpecRo = null; return; }
+                        if (typeof cvEl._sePaintSpec === 'function') cvEl._sePaintSpec();
+                      });
+                      cvEl._seSpecRo.observe(cvEl.parentElement || cvEl);
+                    }
                   }
                 })
               ),
@@ -6550,7 +6782,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   disabled: locked,
                   type: 'button',
                   'aria-keyshortcuts': String(ci + 1),
-                  'aria-label': (isHidden ? 'Specialist option: ' : 'Option ' + (ci + 1) + ': ') + choice.label + (showHints && choice.effects ? '. ' + Object.keys(choice.effects).map(function(k) { var v = choice.effects[k]; return RESOURCES[k] ? RESOURCES[k].label + ' ' + (v > 0 ? '+' : '') + v : ''; }).join(', ') : '') + (locked ? '. Complete spectral analysis first.' : ''),
+                  'aria-label': __alloT('stem.spaceexplorer.a11y_choice_aria', '{prefix}{label}{effects}{locked}').replace('{prefix}', isHidden ? __alloT('stem.spaceexplorer.a11y_specialist_opt', 'Specialist option: ') : __alloT('stem.spaceexplorer.a11y_numbered_opt', 'Option {num}: ').replace('{num}', ci + 1)).replace('{label}', function () { return choice.label; }).replace('{effects}', showHints && choice.effects ? '. ' + Object.keys(choice.effects).map(function(k) { var v = choice.effects[k]; return RESOURCES[k] ? RESOURCES[k].label + ' ' + (v > 0 ? '+' : '') + v : ''; }).join(', ') : '').replace('{locked}', locked ? __alloT('stem.spaceexplorer.a11y_spectral_locked', '. Complete spectral analysis first.') : ''),
                   onClick: function() { if (!locked) resolveEvent(activeEvent, choice); },
                   ref: ci === 0 ? function(el) {
                     if (!el || locked || el._seInitialFocusQueued) return;
@@ -7030,13 +7262,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'text-xs text-slate-200 mt-1 font-mono' }, 'Periapsis \u2248 ' + perihelion.toFixed(2) + ' AU, Apoapsis \u2248 ' + aphelion.toFixed(2) + ' AU')
           ),
           // Live-rAF Zero-GC Keplerian Orbit, Hohmann Delta-V & Gravitational Slingshot Canvas
-          h('div', { className: 'rounded-xl border border-slate-600 bg-slate-950 p-2 overflow-hidden' },
-            h('canvas', {
-              role: 'img',
-              'aria-label': 'Keplerian orbital trajectory diagram: periapsis ' + perihelion.toFixed(2) + ' AU, apoapsis ' + aphelion.toFixed(2) + ' AU, eccentricity ' + iqOh.ecc.toFixed(2) + ', drag ' + iqOh.drag + ' percent.',
-              className: 'block w-full rounded-lg',
-              style: { width: '100%', height: '176px', display: 'block' },
-              ref: function(cvEl) {
+          (function() {
+            var ohCanvas2d = h('div', { className: 'rounded-xl border border-slate-600 bg-slate-950 p-2 overflow-hidden' },
+              h('canvas', {
+                role: 'img',
+                'aria-label': 'Keplerian orbital trajectory diagram: periapsis ' + perihelion.toFixed(2) + ' AU, apoapsis ' + aphelion.toFixed(2) + ' AU, eccentricity ' + iqOh.ecc.toFixed(2) + ', drag ' + iqOh.drag + ' percent.',
+                className: 'block w-full rounded-lg',
+                style: { width: '100%', height: '176px', display: 'block' },
+                ref: function(cvEl) {
                 if (!cvEl) return;
                 var nextSig = iqOh.sma.toFixed(2) + '|' + iqOh.ecc.toFixed(2) + '|' + iqOh.drag + '|' + ohState + '|' + (isContrast ? '1' : '0');
                 var prevSig = cvEl._ohSig;
@@ -7056,10 +7289,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 var ctxO = cvEl.getContext && cvEl.getContext('2d');
                 if (!ctxO) return;
                 var W = 380, H = 168;
-                var dpr = Math.max(1, Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
-                cvEl.width = Math.round(W * dpr);
-                cvEl.height = Math.round(H * dpr);
-                ctxO.setTransform(dpr, 0, 0, dpr, 0, 0);
+                var syncOhDpr = function() {
+                  var dpr = seClampDpr((typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+                  var hostW = cvEl.offsetWidth || (cvEl.parentElement && cvEl.parentElement.clientWidth) || W;
+                  var hostH = cvEl.offsetHeight || H;
+                  var scaleX = (hostW > 0 ? hostW : W) / W;
+                  var scaleY = (hostH > 0 ? hostH : H) / H;
+                  var bw = Math.max(1, Math.round((hostW > 0 ? hostW : W) * dpr));
+                  var bh = Math.max(1, Math.round((hostH > 0 ? hostH : H) * dpr));
+                  if (cvEl.width !== bw) cvEl.width = bw;
+                  if (cvEl.height !== bh) cvEl.height = bh;
+                  if (cvEl.setAttribute) cvEl.setAttribute('data-se-dpr', String(dpr));
+                  ctxO.setTransform(dpr * scaleX, 0, 0, dpr * scaleY, 0, 0);
+                };
+                syncOhDpr();
                 var hasRG = typeof ctxO.createRadialGradient === 'function';
                 // Zero-GC pre-allocated Keplerian phosphor comet trail & delta-v burn particle pool
                 var TRAIL_N = 44;
@@ -7284,13 +7527,47 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
                 cvEl._ohRedraw = renderFrame;
                 renderFrame();
+                if (typeof ResizeObserver === 'function') {
+                  cvEl._ohRo = new ResizeObserver(function() {
+                    if (!cvEl.isConnected) { try { cvEl._ohRo.disconnect(); } catch (_) {} cvEl._ohRo = null; return; }
+                    syncOhDpr();
+                    if (sePrefersReducedMotion()) renderFrame();
+                  });
+                  cvEl._ohRo.observe(cvEl.parentElement || cvEl);
+                }
                 var obs = new MutationObserver(function() {
-                  if (!document.contains(cvEl)) { cancelAnimationFrame(cvEl._ohAnim); obs.disconnect(); }
+                  if (!document.contains(cvEl)) {
+                    cancelAnimationFrame(cvEl._ohAnim);
+                    if (cvEl._ohRo) { try { cvEl._ohRo.disconnect(); } catch (_) {} cvEl._ohRo = null; }
+                    obs.disconnect();
+                  }
                 });
                 obs.observe(document.body, { childList: true, subtree: true });
               }
-            })
-          ),
+            }));
+            if (!window.StemLab || !window.StemLab.StudyStage) return ohCanvas2d;
+            var seSig = [iqOh.sma.toFixed(2), iqOh.ecc.toFixed(2), iqOh.drag, ohState, isContrast ? 1 : 0].join('|');
+            var seCap = '3D Keplerian orbit (' + ohState + ') · periapsis ' + perihelion.toFixed(2) + ' AU, apoapsis ' + aphelion.toFixed(2) + ' AU, e = ' + iqOh.ecc.toFixed(2) + ' (drag to orbit).';
+            var seLeg = [
+              { color: isContrast ? '#ffff00' : '#fde047', label: t('stem.spaceexplorer.study_leg_star', 'Central body & drag shell') },
+              { color: sm.color, label: t('stem.spaceexplorer.study_leg_orbit', 'Keplerian orbit path'), line: true },
+              { color: isContrast ? '#ff4dff' : '#fb7185', label: t('stem.spaceexplorer.study_leg_peri', 'Periapsis (closest)') },
+              { color: isContrast ? '#00ffff' : '#38bdf8', label: t('stem.spaceexplorer.study_leg_apo', 'Apoapsis (farthest)') }
+            ];
+            var seModel = { sig: seSig, hc: isContrast, sma: iqOh.sma, ecc: iqOh.ecc, drag: iqOh.drag, state: ohState, periTxt: perihelion.toFixed(2) + ' AU', apoTxt: aphelion.toFixed(2) + ' AU' };
+            return h('div', { style: { width: '100%', minWidth: 0 } },
+              h(window.StemLab.StudyStage, {
+                React: React, t: t, name: 'spaceexplorer', compareColumns: 380,
+                cfg: SE_STUDY_CFG, height: 'clamp(220px,29vw,310px)', contrast: isContrast,
+                editorLabel: t('stem.spaceexplorer.study_2d', '2D orbit'),
+                title: t('stem.spaceexplorer.study_views', 'Orbital mechanics views'),
+                views: [
+                  { label: t('stem.spaceexplorer.study_3d', '3D orbital plane'), description: seCap, caption: seCap, legend: seLeg, model: seModel },
+                  { label: t('stem.spaceexplorer.study_compare', 'Compare'), paired: true, description: seCap, caption: seCap, legend: seLeg, model: seModel }
+                ]
+              }, ohCanvas2d)
+            );
+          })(),
           // One-click Orbit Presets
           h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.spaceexplorer.orbit_presets_group', 'Orbital presets') },
             h('span', { className: 'text-xs font-bold text-slate-200' }, t('stem.spaceexplorer.orbit_presets_label', 'Try an orbit:')),

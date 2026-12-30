@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { setupWordSounds, baseProps, React } from './helpers/word_sounds_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const tool = require('../dev-tools/make_word_sounds_packet.cjs');
@@ -48,7 +49,7 @@ const build = (over = {}) => builder.buildPacket({ words: CVC, activities: build
 const lessonOf = (html) => JSON.parse(/var lesson=(.*);\nvar labels=/.exec(html)[1]);
 const labelsOf = (html) => JSON.parse(/\nvar labels=(.*);\nvar matches=/.exec(html)[1]);
 const manifestOf = (html) => JSON.parse(/<script type="application\/json" id="packet-manifest">(.*?)<\/script>/.exec(html)[1]);
-const svgOfUri = (uri) => Buffer.from(uri.slice(uri.indexOf(',') + 1), 'base64').toString('utf8');
+const svgOfUri = (uri) => Buffer.from(uri.slice(indexOfOrThrow(uri, ',') + 1), 'base64').toString('utf8');
 // The same list tests/word_sounds_packet_builder.test.js and tests/word_sounds_take_home_packet.test.js apply to a file with no mailbox.
 const FORBIDDEN = [
   ['a web address', /https?:\/\//i], ['location assignment', /\blocation\s*(?:\.\s*\w+\s*)?=(?!=)/], ['location.assign/replace', /\blocation\s*\.\s*(?:assign|replace)\s*\(/],
@@ -465,7 +466,9 @@ describe('the builder: pictures off', () => {
     // rebuilt in 47369aed58 (+19703 bytes: the Direct Instruction retry cues of the practice adapters, their labels and
     // styles; rhyming items now carry their `rime` for that cue, the only change to the lesson data, +84 bytes).
     // Same 134 items. Before: 306f0622.../473335.
-    all: { sha256: 'ac7f71e1ff2d9adecb2eb52953ab637d46d48c701a290e2e8985be046faa1920', bytes: 499324, items: 134 },
+    // 2026-12-15: the warm-up and word-preview intros no longer say 'Nothing here is scored.' (packets_fewer_words rule), -48 bytes. Before: ac7f71e1.../499324.
+    // Re-pinned 2026-12-21: ad0d7b53b8 added +153 bytes in shared finishItem (reserving independent firstTry credit on math_ccc/math_rehearsal when a worked example is used); lesson payload (7b3c017d...) and items (134) are unchanged.
+    all: { sha256: '7ab2542d683b4bdf710c192132876151f9ab97a9aeadfddc908ed4e5b9d2c623', bytes: 499429, items: 134 },
     // Re-pinned 2026-11-12 (evening), as "all" above; the loader before still gives b3221d74.../71353.
     // Re-pinned 2026-11-12 (night), as "all" above; the loader before still gives 202974c1.../79452.
     // Re-pinned 2026-11-13 (polish pass, as "all" above: the R key and the end screen's practice line, +977 bytes); the loader before still gives dc61bb4c.../84670.
@@ -493,7 +496,9 @@ describe('the builder: pictures off', () => {
     // 2026-12-12: same player changes as "all" (+3760 bytes), identical lesson data.
     // Re-pinned 2026-12-14, as "all": fa4ff5a8f9 (+5547 bytes), 311a3ff572 and its rebuilt loader (+6309 bytes). Same 5
     // items and the same lesson data (416a7223... below). Before: f4a2f044.../261969.
-    isolation: { sha256: 'edae6f6c223d1d64a3b4c661ef551ed238383a97c363618010b55717325e13eb', bytes: 273825, items: 5 },
+    // 2026-12-15: as "all", -48 bytes. Before: edae6f6c.../273825.
+    // Re-pinned 2026-12-21: as "all" above, +153 bytes from ad0d7b53b8 shared finishItem; lesson payload (416a7223...) and items (5) are unchanged.
+    isolation: { sha256: '2829d8fd904ef691ae6fd6df75f17b386cc760ed554016ca80fdd8d0309043f8', bytes: 273930, items: 5 },
   };
   const CASES = { all: {}, isolation: { words: CVC.slice(0, 5), activities: ['isolation'], title: undefined } };
 
@@ -523,7 +528,7 @@ describe('the builder: pictures off', () => {
       expect(plain.manifest.notices.map((n) => n.id)).toEqual(['cmudict']);
       expect(lessonOf(plain.html).images).toEqual({});
       // 2026-12-09: other kit parts (worked examples ...) may now sit between the kit and the player, never picture code.
-      const kitEnd = plain.html.indexOf('mailbox:null};\n'), shell = plain.html.indexOf('(function takeHomeShell(');
+      const kitEnd = indexOfOrThrow(plain.html, 'mailbox:null};\n'), shell = indexOfOrThrow(plain.html, '(function takeHomeShell(');
       expect(kitEnd, name).toBeGreaterThan(0);
       expect(shell, name).toBeGreaterThan(kitEnd);
       expect(plain.html.slice(kitEnd, shell), name).not.toMatch(/renders=\(|takeHomePictures/);
@@ -590,7 +595,7 @@ describe('the builder: pictures on', () => {
     expect(labelsOf(on.html)).toMatchObject(loader.PICTURE_LABELS);
     expect(Object.keys(labelsOf(off.html)).filter((key) => /^picture_/.test(key))).toEqual([]);
     // 2026-12-09: after the kit and its other parts (worked examples ...), before the player.
-    const kitEnd = on.html.indexOf('mailbox:null};\n'), pics = on.html.indexOf('renders=(function takeHomePictures('), shell = on.html.indexOf('(function takeHomeShell(');
+    const kitEnd = indexOfOrThrow(on.html, 'mailbox:null};\n'), pics = indexOfOrThrow(on.html, 'renders=(function takeHomePictures('), shell = indexOfOrThrow(on.html, '(function takeHomeShell(');
     expect(kitEnd).toBeGreaterThan(0);
     expect(pics).toBeGreaterThan(kitEnd);
     expect(shell).toBeGreaterThan(pics);
@@ -600,7 +605,8 @@ describe('the builder: pictures on', () => {
     const extra = Buffer.byteLength(on.html) - Buffer.byteLength(off.html);
     const drawings = uris.reduce((sum, uri) => sum + uri.length, 0);
     expect(extra).toBeGreaterThan(drawings);
-    expect(extra).toBeLessThan(drawings + 12000);
+    // 2026-12-15: 12000 -> 13000 (owner OK). 12,011 B over: 65 items now carry picture refs; the picture code did not grow.
+    expect(extra).toBeLessThan(drawings + 13000);
     // The same inputs make the same bytes.
     expect((await build({ pictures: true, symbols })).sha256).toBe(on.sha256);
   });
@@ -657,8 +663,8 @@ describe('when the picture shows: the app\'s rule', () => {
     //    Its alt text never names the word.
     expect(moduleSource).toMatch(/src: currentWordImage,\s*alt: ts\("word_sounds\.mystery_word"\) \|\| "Mystery Word",/);
     // 3. Which activity screens draw that prompt picture at all: the cases of the activity switch.
-    const from = moduleSource.indexOf('const renderPrompt = () =>');
-    const to = moduleSource.indexOf('const takeHomeLib = async');
+    const from = indexOfOrThrow(moduleSource, 'const renderPrompt = () =>');
+    const to = indexOfOrThrow(moduleSource, 'const takeHomeLib = async');
     expect(from).toBeGreaterThan(0);
     expect(to).toBeGreaterThan(from);
     const region = moduleSource.slice(from, to);

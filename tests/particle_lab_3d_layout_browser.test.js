@@ -101,7 +101,13 @@ describe('Particle lab unobstructed chamber in a real browser', () => {
         const narrowNote = await page.locator('#particle-essential-controls').textContent();
         if (result.workspaceWidth <= 760 || position === 'bottom') {
           expect(result.dock.y).toBeGreaterThanOrEqual(result.canvas.bottom - 1);
-          expect(domOrder).toEqual(['particle-viewport', 'particle-readouts']);
+          if (result.workspaceWidth <= 760) {
+            expect(domOrder).toEqual(['particle-viewport', 'particle-essential-controls', 'particle-readouts']);
+            expect(result.essential.y).toBeGreaterThanOrEqual(result.canvas.bottom - 1);
+            expect(result.essential.bottom).toBeLessThanOrEqual(result.dock.y + 1);
+          } else {
+            expect(domOrder).toEqual(['particle-viewport', 'particle-readouts']);
+          }
           expect(narrowNote.includes('shown below on this screen')).toBe(result.workspaceWidth <= 760 && position !== 'bottom');
         } else if (position === 'left') {
           expect(result.dock.right).toBeLessThanOrEqual(result.canvas.x + 1);
@@ -315,6 +321,42 @@ describe('Particle lab unobstructed chamber in a real browser', () => {
     } finally { await page.close(); }
   }, 60000);
 
+  it('opens a searched topic, reaches the notebook and returns to the same live chamber', async () => {
+    const { page, errors } = await mount({ width: 390, height: 844 });
+    try {
+      const playback = await page.locator('#particle-essential-controls button').first().boundingBox();
+      expect(playback.y + playback.height).toBeLessThanOrEqual(844);
+      const jump = page.locator('#particle-jump');
+      await jump.locator('summary').press('Enter');
+      await jump.getByRole('button', { name: 'Quantitative workbench' }).press('Enter');
+      await page.waitForSelector('#particle-workbench-title:focus');
+      const shell = page.locator('#particle-workbench-cards-shell');
+      const groups = shell.locator(':scope > [id^="particle-workbench-group-"]');
+      expect(await groups.count()).toBe(4);
+      expect(await groups.filter({ visible: true }).count()).toBe(0);
+      const firstTopic = shell.locator('.particle-topic-toggle').first();
+      await firstTopic.press('Enter');
+      expect(await firstTopic.getAttribute('aria-expanded')).toBe('true');
+      expect(await groups.first().isVisible()).toBe(true);
+      await firstTopic.press('Space');
+      expect(await groups.first().isVisible()).toBe(false);
+      await page.locator('#particle-workbench-search').fill('alveolar');
+      await page.locator('#particle-workbench-search-results button').first().press('Enter');
+      await page.waitForSelector('#particle-alveolar-physiology-card:focus');
+      expect(await groups.filter({ visible: true }).count()).toBe(1);
+      await page.getByRole('button', { name: 'All Modules (30)' }).click();
+      expect(await groups.filter({ visible: true }).count()).toBe(4);
+      expect(await shell.locator('[id$="-card"]:visible').count()).toBe(30);
+      await jump.locator('summary').press('Enter');
+      await jump.getByRole('button', { name: 'Scientific notebook' }).press('Enter');
+      await page.waitForSelector('#particle-notebook-title:focus');
+      await page.locator('section[aria-labelledby="particle-notebook-title"] .particle-return').press('Enter');
+      await page.waitForSelector('#particle-stage:focus');
+      expect((await geometry(page)).sameCanvas).toBe(true);
+      expect(errors).toEqual([]);
+    } finally { await page.close(); }
+  }, 60000);
+
   it('recovers when the browser takes the WebGL context away', async () => {
     // A lost context is permanent unless preventDefault() is called, and the browser drops one for reasons
     // outside this tool (GPU reset, or another 3D tool exhausting the ~16 context cap). It used to go black
@@ -346,6 +388,36 @@ describe('Particle lab unobstructed chamber in a real browser', () => {
         return bright / (d.length / 16);
       }, shot.toString('base64'));
       expect(relit).toBeGreaterThan(0.005); // the chamber paints again rather than staying black
+      expect(errors).toEqual([]);
+    } finally { await page.close(); }
+  }, 60000);
+
+  it('a click on a visible particle selects that instance for tracing', async () => {
+    const { page, errors } = await mount({ width: 1200, height: 900 }, { preset: 'gas', count: 64 }, 'default', {}, () => {
+      THREE.InstancedMesh.prototype.onBeforeRender = function (renderer, scene, camera) {
+        if (this.instanceColor && this.count === 64) window.renderedParticles = { mesh: this, camera };
+      };
+    });
+    try {
+      await page.locator('#particle-viewport').evaluate(el => el.scrollIntoView({ block: 'center' }));
+      await page.waitForFunction(() => !!window.renderedParticles);
+      const target = await page.evaluate(() => {
+        const { mesh, camera } = window.renderedParticles;
+        const canvas = document.querySelector('#particle-viewport canvas');
+        const rect = canvas.getBoundingClientRect();
+        const points = Array.from({ length: mesh.count }, (_, id) => {
+          const matrix = new THREE.Matrix4();
+          mesh.getMatrixAt(id, matrix);
+          const ndc = new THREE.Vector3().setFromMatrixPosition(matrix).applyMatrix4(mesh.matrixWorld).project(camera);
+          return { id, x: rect.left + (ndc.x + 1) * rect.width / 2, y: rect.top + (1 - ndc.y) * rect.height / 2 };
+        });
+        // Avoid the initially selected particle and ambiguous overlapping projections.
+        return points.find(p => p.id && document.elementFromPoint(p.x, p.y) === canvas &&
+          points.every(q => q === p || Math.hypot(p.x - q.x, p.y - q.y) > 25));
+      });
+      expect(target).toBeTruthy();
+      await page.mouse.click(target.x, target.y);
+      await page.waitForFunction(id => savedParticleData.trace && savedParticleData.selectedParticle === id, target.id);
       expect(errors).toEqual([]);
     } finally { await page.close(); }
   }, 60000);

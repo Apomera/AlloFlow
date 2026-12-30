@@ -53,7 +53,8 @@
   "overrides": {
     "tar": "8.1.1",
     "minimatch@^9.0.0": "11.0.10",
-    "minimatch@^10.0.0": "11.0.10"
+    "minimatch@^10.0.0": "11.0.10",
+    "semver@~7.7.3": "7.8.6"
   },
   "author": "AlloFlow"
 }

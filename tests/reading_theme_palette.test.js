@@ -244,9 +244,9 @@ describe('reading theme palette', () => {
     expect(HEADER).toContain('allo-header-settings-dialog');
     expect(HEADER).toContain('max-height: calc(100dvh - 8rem)');
     expect(HEADER).toContain('overflow-y: auto');
-    const mobileDialog = sliceBetween(HEADER, '@media (max-width: 639px)', null, { file: 'view_header_source.jsx' });
-    expect(mobileDialog).toContain('left: .75rem !important');
-    expect(mobileDialog).toContain('right: .75rem !important');
+    const sheet = sliceBetween(HEADER, '.allo-header-sheet {', '.allo-header-sheet .allo-sheet-list', { file: 'view_header_source.jsx' });
+    expect(sheet).toContain('width: min(24rem, calc(100vw - 1.5rem));');
+    expect(sheet).toContain('.allo-header-sheet.allo-header-settings-dialog { width: min(27rem, calc(100vw - 1.5rem)); }');
     expect(HEADER).toContain('allo-reading-theme-grid');
     expect(HEADER).toContain('grid-template-columns: repeat(2, minmax(0, 1fr)) !important');
     expect(HEADER).toContain('white-space: normal !important');

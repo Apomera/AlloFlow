@@ -12,6 +12,7 @@
  * - Freshness of 14 previously stale clean CDN ?v= pins + Phase 7 deliverables
  */
 import { beforeAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -24,22 +25,16 @@ describe('Wave 21 — Phase 7 (Async Blob Revokes, Strict CSP, DOCX/ODT Dividers
 
   beforeAll(() => {
     const pdfAuditSrc = read('view_pdf_audit_source.jsx');
-    const specStart = pdfAuditSrc.indexOf('function _htmlToDocxSpec(');
-    const specEnd = pdfAuditSrc.indexOf('const _ODT_STYLES_XML =', specStart);
     const odtHelpers = new Function(
-      pdfAuditSrc.slice(specStart, specEnd)
+      sliceBetween(pdfAuditSrc, 'function _htmlToDocxSpec(', 'const _ODT_STYLES_XML =', { file: 'view_pdf_audit_source.jsx' })
       + '\nreturn { _htmlToDocxSpec, _htmlToOdtContentXml, _expXmlEsc, _dataImageInfo, _imageDisplayPx };'
     )();
 
-    const ommlStart = pdfAuditSrc.indexOf('function _ommlEsc(');
-    const ommlEnd = pdfAuditSrc.indexOf('// Inline SVG -> 2x HiDPI PNG', ommlStart);
-    const _mathmlToOmmlXml = new Function(pdfAuditSrc.slice(ommlStart, ommlEnd) + '\nreturn _mathmlToOmmlXml;')();
+    const _mathmlToOmmlXml = new Function(sliceBetween(pdfAuditSrc, 'function _ommlEsc(', '// Inline SVG -> 2x HiDPI PNG', { file: 'view_pdf_audit_source.jsx' }) + '\nreturn _mathmlToOmmlXml;')();
 
-    const docxStart = pdfAuditSrc.indexOf('function _resolveActiveBrandForOffice(');
-    const docxEnd = pdfAuditSrc.indexOf('async function _buildPptxBlobFromSlides(', docxStart);
     const docxExports = new Function(
       '_dataImageInfo', '_imageDisplayPx', '_mathmlToOmmlXml', '_docxTableWidths',
-      pdfAuditSrc.slice(docxStart, docxEnd) + '\nreturn { _buildDocxBlobFromSpec, _resolveActiveBrandForOffice };'
+      sliceBetween(pdfAuditSrc, 'function _resolveActiveBrandForOffice(', 'async function _buildPptxBlobFromSlides(', { file: 'view_pdf_audit_source.jsx' }) + '\nreturn { _buildDocxBlobFromSpec, _resolveActiveBrandForOffice };'
     )(
       odtHelpers._dataImageInfo,
       odtHelpers._imageDisplayPx,
@@ -51,9 +46,7 @@ describe('Wave 21 — Phase 7 (Async Blob Revokes, Strict CSP, DOCX/ODT Dividers
       }
     );
 
-    const daisyOpfStart = pdfAuditSrc.indexOf('const _DAISY_OPF_XML =');
-    const daisyOpfEnd = pdfAuditSrc.indexOf('// ── EPUB3 Media Overlays', daisyOpfStart);
-    const _DAISY_OPF_XML = new Function('_expXmlEsc', pdfAuditSrc.slice(daisyOpfStart, daisyOpfEnd) + '\nreturn _DAISY_OPF_XML;')(odtHelpers._expXmlEsc);
+    const _DAISY_OPF_XML = new Function('_expXmlEsc', sliceBetween(pdfAuditSrc, 'const _DAISY_OPF_XML =', '// ── EPUB3 Media Overlays', { file: 'view_pdf_audit_source.jsx' }) + '\nreturn _DAISY_OPF_XML;')(odtHelpers._expXmlEsc);
 
     helpers = {
       _htmlToDocxSpec: odtHelpers._htmlToDocxSpec,
@@ -89,7 +82,7 @@ describe('Wave 21 — Phase 7 (Async Blob Revokes, Strict CSP, DOCX/ODT Dividers
     ]) {
       expect(read(rel), rel).not.toMatch(/document\.body\.removeChild\([^)]+\);\s*\r?\n\s*(?:if\s*\([^)]+\)\s*)?URL\.revokeObjectURL\(/);
     }
-  }, 15000);
+  }, 120_000); // 2026-12-15: runs check_export_hygiene.cjs over the whole tree: ~10 s idle, 35-66 s on a busy machine.
 
   it('hardens strict CSP object-src none, UTF-8 charset on Blobs, and final CSV UTF-8 BOMs', () => {
     const eh = read('export_handlers_module.js');
@@ -159,7 +152,9 @@ describe('Wave 21 — Phase 7 (Async Blob Revokes, Strict CSP, DOCX/ODT Dividers
     expect(viewSrc).toContain('<dc:publisher>');
     expect(viewSrc).toContain('Tabla de contenido');
     expect(viewSrc).toContain('role="doc-toc"');
-    expect(viewSrc).toContain('role="doc-landmarks"');
+    // epubcheck accepts only navigation on the landmarks nav (as the pipeline's ePub).
+    expect(viewSrc).toContain('<nav epub:type="landmarks" role="navigation"');
+    expect(viewSrc).not.toContain('role="doc-landmarks"');
     expect(viewSrc).toContain('audio_qr_ready');
     expect(viewSrc).toContain('audio_qr_https_hint');
   });

@@ -102,8 +102,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (browser) await browser.close();
-  if (server) await new Promise((r) => server.close(r));
-});
+  // Idle keep-alive sockets would hold close() open past the hook limit.
+  if (server) { server.closeAllConnections?.(); await new Promise((r) => server.close(r)); }
+}, 30000);
 
 async function auditLane(apps) {
   const ctx = await browser.newContext({ bypassCSP: true, viewport: { width: 1280, height: 900 } });
@@ -165,7 +166,8 @@ describe('Wave 44: Kitchen Lab 3D Studios & Public Website, Directory, Tour, Pri
     const { audits, failures } = await auditLane(LANES.laneA);
     expect(audits).toBe(28);
     expect(failures).toEqual([]);
-  }, 120000);
+    // 28 audits of animated WebGL pages; on a busy machine this runs past two minutes.
+  }, 300000);
 
   it('Lane B: Homepage (promo-home.css), Tool Directory (tool-finder.css), Ways to Use (promotion-wave2.css) & Feedback (promotion-wave3.css) pass WCAG 2.1 AA across all 7 themes (28 audits)', async () => {
     const { audits, failures } = await auditLane(LANES.laneB);

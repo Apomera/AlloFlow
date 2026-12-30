@@ -8,15 +8,15 @@ const root = resolve(__dirname, '..');
 const hosts = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
 function helperSource(file) {
   const source = readFileSync(resolve(root, file), 'utf8');
-  const start = source.indexOf('  const handleCopyBlueprintActionDiagnostics = ');
-  const end = source.indexOf('  const handleCopyBlueprintDiagnostics = ', start);
+  const start = source.indexOf('  const handleCopyBlueprintActionDiagnostics = '); // allow-raw-slice: CJS guarded by assert.ok
+  const end = source.indexOf('  const handleCopyBlueprintDiagnostics = ', start); // allow-raw-slice: CJS guarded by assert.ok
   assert.ok(start > 0 && end > start);
   return source.slice(start, end);
 }
 function handlerImplSource() {
   const source = readFileSync(resolve(root, 'host_handlers_source.jsx'), 'utf8');
-  const start = source.indexOf('const handleCopyBlueprintActionDiagnostics = ');
-  const end = source.indexOf('const handleGenerate = ', start);
+  const start = source.indexOf('const handleCopyBlueprintActionDiagnostics = '); // allow-raw-slice: CJS guarded by assert.ok
+  const end = source.indexOf('const handleGenerate = ', start); // allow-raw-slice: CJS guarded by assert.ok
   assert.ok(start > 0 && end > start, 'Missing handleCopyBlueprintActionDiagnostics in host_handlers_source.jsx');
   return source.slice(start, end);
 }
@@ -94,8 +94,9 @@ test('all three hosts expose identical diagnostic helpers and command-context de
   for (const host of hosts) {
     assert.equal(helperSource(host), expected);
     const source = readFileSync(resolve(root, host), 'utf8');
-    const start = source.indexOf('  const _alloCmdCtx = () => {');
-    const end = source.indexOf('\n  };', start);
+    const start = source.indexOf('  const _alloCmdCtx = () => {'); // allow-raw-slice: CJS guarded by assert.ok
+    const end = source.indexOf('\n  };', start); // allow-raw-slice: CJS guarded by assert.ok
+    assert.ok(start > 0 && end > start, 'Missing _alloCmdCtx in ' + host);
     assert.match(source.slice(start, end), /handleCopyBlueprintActionDiagnostics/);
   }
 });

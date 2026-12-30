@@ -467,8 +467,23 @@ function SpedTimelinesPanel(props) {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
+        try {
+          if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+        } catch (_) {
+        }
         event.preventDefault();
         event.stopPropagation();
+        if (dialog.querySelector('[data-spedtl-listen="true"][aria-pressed="true"]')) {
+          if (typeof stopSpedSpeechRef.current === "function") stopSpedSpeechRef.current();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === "function" ? event.target.closest("details[open]") : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+          return;
+        }
         if (typeof stopSpedSpeechRef.current === "function") stopSpedSpeechRef.current();
         if (typeof onCloseRef.current === "function") onCloseRef.current();
         return;
@@ -924,7 +939,26 @@ function SpedTimelinesPanel(props) {
         if (allow && e.target === e.currentTarget) handleSpedClose();
       }
     },
-    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, "data-sped-timelines": "true", tabIndex: -1, "data-help-key": "spedtl_panel", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "92vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "spedtl-title", "aria-describedby": "spedtl-subtitle", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "spedtl-title", className: "text-lg font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⏰"), " ", tt("spedtl.title", "SpEd Timelines")), /* @__PURE__ */ React.createElement("p", { id: "spedtl-subtitle", className: "text-xs text-slate-600" }, bt(tt("spedtl.subtitle", "Evaluation clocks, annuals, and triennials — student codes only, on this device.")))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5 shrink-0" }, canOpenSpedReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-spedtl-reading-settings": "true", "data-help-key": "spedtl_reading_settings", "aria-haspopup": "dialog", onClick: openSpedReadingSettings, "aria-label": tt("reading_settings.title", "Reading settings"), title: tt("reading_settings.title", "Reading settings"), className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100" }, "Aa"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-spedtl-listen": "true", "data-help-key": "spedtl_listen", "aria-pressed": isSpeaking, onClick: toggleSpedSpeech, className: "min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold " + (isSpeaking ? "border-indigo-700 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100") }, isSpeaking ? tt("common.stop", "Stop") : tt("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSpedClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl", "aria-label": tt("spedtl.close_aria", "Close SpEd Timelines") }, "✕"))), /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": tt("spedtl.tabs_aria", "Timeline sections"), className: "flex gap-1 mt-2" }, tabs.map((tb, tbIdx) => /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, "data-sped-timelines": "true", tabIndex: -1, "data-help-key": "spedtl_panel", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "92vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "spedtl-title", "aria-describedby": "spedtl-subtitle", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "spedtl-title", className: "text-lg font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⏰"), " ", tt("spedtl.title", "SpEd Timelines")), /* @__PURE__ */ React.createElement("p", { id: "spedtl-subtitle", className: "text-xs text-slate-600" }, bt(tt("spedtl.subtitle", "Evaluation clocks, annuals, and triennials — student codes only, on this device.")))), /* @__PURE__ */ React.createElement("div", { "data-spedtl-header-actions": "true", onKeyDown: (e) => {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+      const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((el) => !el.hidden && el.getAttribute("aria-hidden") !== "true" && !el.closest("[hidden], [inert]"));
+      const cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      let rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+      } catch (_) {
+        rtl = false;
+      }
+      let next = cur;
+      if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = btns.length - 1;
+      else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+      else next = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[next]?.focus();
+    }, className: "flex items-center gap-1.5 shrink-0" }, canOpenSpedReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-spedtl-reading-settings": "true", "data-help-key": "spedtl_reading_settings", "aria-haspopup": "dialog", onClick: openSpedReadingSettings, "aria-label": tt("reading_settings.title", "Reading settings"), title: tt("reading_settings.title", "Reading settings"), className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-spedtl-listen": "true", "data-help-key": "spedtl_listen", "aria-pressed": isSpeaking, onClick: toggleSpedSpeech, className: "min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold " + (isSpeaking ? "border-indigo-700 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100") }, isSpeaking ? tt("common.stop", "Stop") : tt("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSpedClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl", "aria-label": tt("spedtl.close_aria", "Close SpEd Timelines") }, "✕"))), /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": tt("spedtl.tabs_aria", "Timeline sections"), className: "flex gap-1 mt-2" }, tabs.map((tb, tbIdx) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: tb.id,
@@ -938,9 +972,15 @@ function SpedTimelinesPanel(props) {
         onClick: () => setTab(tb.id),
         onKeyDown: (e) => {
           if (e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          let rtl = false;
+          try {
+            rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+          } catch (_) {
+            rtl = false;
+          }
           let next = null;
-          if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (tbIdx + 1) % tabs.length;
-          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (tbIdx - 1 + tabs.length) % tabs.length;
+          if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl || e.key === "ArrowDown") next = (tbIdx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft" && !rtl || e.key === "ArrowRight" && rtl || e.key === "ArrowUp") next = (tbIdx - 1 + tabs.length) % tabs.length;
           else if (e.key === "Home") next = 0;
           else if (e.key === "End") next = tabs.length - 1;
           if (next == null) return;
@@ -1015,7 +1055,7 @@ function SpedTimelinesPanel(props) {
         className: "min-h-11 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none"
       },
       tt("spedtl.show_all_open", "Show all open")
-    )), filteredOpenCases.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-slate-300 rounded-xl p-2 mb-3 overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-xs border-collapse" }, /* @__PURE__ */ React.createElement("caption", { className: "text-left text-sm font-bold text-slate-700 p-1" }, tt("spedtl.open_caption", "Open timelines, most urgent first")), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 text-slate-600" }, tt("spedtl.col_student", "Student")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 text-slate-600" }, tt("spedtl.col_type", "Type")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 text-slate-600" }, tt("spedtl.col_provider", "Provider")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("spedtl.col_due", "Due")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("spedtl.col_days", "Days")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, tt("spedtl.col_done", "Mark complete"))))), /* @__PURE__ */ React.createElement("tbody", null, filteredOpenCases.map((c) => /* @__PURE__ */ React.createElement("tr", { key: c.id, className: "border-t border-slate-200" }, /* @__PURE__ */ React.createElement("th", { scope: "row", className: "text-left p-1.5 font-bold text-slate-800" }, c.code), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-slate-700" }, typeLabel(c.type)), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-slate-700" }, c.provider || "—"), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center text-slate-700" }, c.dueDate || "—"), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center" }, /* @__PURE__ */ React.createElement("span", { className: "inline-block px-1.5 py-0.5 rounded border text-xs font-bold " + SPED_BAND_META[c.band].cls }, c.daysUntil == null ? "—" : c.daysUntil < 0 ? Math.abs(c.daysUntil) + " " + tt("spedtl.days_over", "over") : c.daysUntil)), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center" }, /* @__PURE__ */ React.createElement("label", { className: "min-w-11 min-h-11 inline-flex items-center justify-center cursor-pointer" }, /* @__PURE__ */ React.createElement(
+    )), filteredOpenCases.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-slate-300 rounded-xl p-2 mb-3 overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-xs border-collapse" }, /* @__PURE__ */ React.createElement("caption", { className: "text-start text-sm font-bold text-slate-700 p-1" }, tt("spedtl.open_caption", "Open timelines, most urgent first")), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-start p-1.5 text-slate-600" }, tt("spedtl.col_student", "Student")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-start p-1.5 text-slate-600" }, tt("spedtl.col_type", "Type")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-start p-1.5 text-slate-600" }, tt("spedtl.col_provider", "Provider")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("spedtl.col_due", "Due")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, tt("spedtl.col_days", "Days")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-1.5 text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, tt("spedtl.col_done", "Mark complete"))))), /* @__PURE__ */ React.createElement("tbody", null, filteredOpenCases.map((c) => /* @__PURE__ */ React.createElement("tr", { key: c.id, className: "border-t border-slate-200" }, /* @__PURE__ */ React.createElement("th", { scope: "row", className: "text-start p-1.5 font-bold text-slate-800" }, c.code), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-slate-700" }, typeLabel(c.type)), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-slate-700" }, c.provider || "—"), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center text-slate-700" }, c.dueDate || "—"), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center" }, /* @__PURE__ */ React.createElement("span", { className: "inline-block px-1.5 py-0.5 rounded border text-xs font-bold " + SPED_BAND_META[c.band].cls }, c.daysUntil == null ? "—" : c.daysUntil < 0 ? Math.abs(c.daysUntil) + " " + tt("spedtl.days_over", "over") : c.daysUntil)), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-center" }, /* @__PURE__ */ React.createElement("label", { className: "min-w-11 min-h-11 inline-flex items-center justify-center cursor-pointer" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "checkbox",
@@ -1033,7 +1073,7 @@ function SpedTimelinesPanel(props) {
           "data-spedtl-provider-filter": p.provider,
           "aria-pressed": activeProv,
           onClick: () => setDashProviderFilter((cur) => cur === p.provider ? "" : p.provider),
-          className: "w-full min-h-11 text-left text-xs p-2 rounded-lg border transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 " + (activeProv ? "bg-indigo-50 border-indigo-500 ring-1 ring-indigo-500" : p.overdue > 0 ? "bg-rose-50 border-rose-300 hover:bg-rose-100" : "bg-slate-50 border-slate-200 hover:bg-slate-100")
+          className: "w-full min-h-11 text-start text-xs p-2 rounded-lg border transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 " + (activeProv ? "bg-indigo-50 border-indigo-500 ring-1 ring-indigo-500" : p.overdue > 0 ? "bg-rose-50 border-rose-300 hover:bg-rose-100" : "bg-slate-50 border-slate-200 hover:bg-slate-100")
         },
         /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-800" }, p.provider),
         " — ",

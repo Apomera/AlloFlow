@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const sourcePath = process.env.RR_SPAWN_SOURCE || 'stem_lab/stem_tool_roadready.js';
 let RR, makeUpdater;
@@ -9,8 +10,8 @@ beforeAll(() => {
   loadTool(sourcePath, 'roadReady');
   RR = window.__RR_TEST_EXPORTS__.roadReady;
   const source = readFileSync(sourcePath, 'utf8');
-  const start = source.indexOf('        var _nextDrillSpawn = 20;');
-  const end = source.indexOf('        var updateCyclists = function(dt)', start);
+  const start = indexOfOrThrow(source, '        var _nextDrillSpawn = 20;');
+  const end = indexOfOrThrow(source, '        var updateCyclists = function(dt)', { from: start });
   if (start < 0 || end < start) throw new Error('Live emergency updater not found');
   makeUpdater = new Function('scope', 'with(scope) {' + source.slice(start, end) + '\nreturn updateEmergency;}');
 });

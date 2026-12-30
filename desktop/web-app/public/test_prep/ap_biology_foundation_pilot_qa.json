@@ -291,7 +291,7 @@
   },
   "inputs": {
     "packSha256": "248ed0f53e5ef259ef54107308800e6b58eea8d7efaac696b10f7f56e76d0d65",
-    "learningLibrarySha256": "e5a59e4e2c3f107bad374be01a578f4a71c660c084c9f6bc06bb8b3855edda3f",
+    "learningLibrarySha256": "6464cb72967b45592f9ff3c54187490b189762d092f6a6e58a9c53f24833b1d1",
     "officialBlueprintUrl": "https://apcentral.collegeboard.org/media/pdf/ap-biology-course-and-exam-description.pdf",
     "officialCourseUrl": "https://apstudents.collegeboard.org/courses/ap-biology",
     "factualCrossCheckUrl": "https://openstax.org/details/books/biology-2e"
@@ -308,8 +308,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "e5a59e4e2c3f107bad374be01a578f4a71c660c084c9f6bc06bb8b3855edda3f",
-      "deploySha256": "e5a59e4e2c3f107bad374be01a578f4a71c660c084c9f6bc06bb8b3855edda3f"
+      "sourceSha256": "6464cb72967b45592f9ff3c54187490b189762d092f6a6e58a9c53f24833b1d1",
+      "deploySha256": "6464cb72967b45592f9ff3c54187490b189762d092f6a6e58a9c53f24833b1d1"
     }
   ],
   "releaseBlockers": [

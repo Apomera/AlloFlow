@@ -1,6 +1,7 @@
 // Decision guides for the judgment calls a remediation leaves to a person (2026-10-28, phases 1-2):
 // the library's shape, which guides a run gets, and how they reach the connector's report.
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -115,7 +116,7 @@ describe('the review list shows how to decide', () => {
     expect(VIEW.includes('setReviewDecisions({});')).toBe(true); // a new document starts with none
   });
   it('the decision rides the result and survives save and restore', () => {
-    const helper = VIEW.slice(VIEW.indexOf('function _viewWithReviewAttestations('), VIEW.indexOf('async function _viewCreateVerificationHtmlBinding'));
+    const helper = sliceBetween(VIEW, 'function _viewWithReviewAttestations(', 'async function _viewCreateVerificationHtmlBinding', { file: 'view_pdf_audit_source.jsx' });
     const fn = new Function('_viewIsLiveVerificationHtmlBound', '_viewAttachRuntimeBindingProof', helper + '\nreturn _viewWithReviewAttestations;')(() => false, () => {});
     const r = fn({ accessibleHtml: '<p>x</p>' }, { 'equalAccess|potential|text_sensory_misuse': 1 }, null, { 'equalAccess|potential|text_sensory_misuse': { guide: 'sensory-words', option: 'fine', at: 1 } });
     expect(r.reviewDecisions['equalAccess|potential|text_sensory_misuse'].option).toBe('fine');
@@ -135,7 +136,7 @@ describe('the review list shows how to decide', () => {
   });
 });
 describe('the report records the decision with the attestation', () => {
-  const code = PIPE.slice(PIPE.indexOf('    const _decisionsRpt = '), PIPE.indexOf('    if (_rptFindingKeys.length > 0) {'));
+  const code = sliceBetween(PIPE, '    const _decisionsRpt = ', '    if (_rptFindingKeys.length > 0) {', { file: 'doc_pipeline_source.jsx' });
   const txt = (d) => new Function('d', 'window', code + '\nreturn _decisionTxt;')(d, { AlloModules: { RemediationDecisionGuides: G } });
   it('names the chosen answer, and says a change is pending when the answer needs an edit', () => {
     const t1 = txt({ reviewDecisions: { k1: { guide: 'sensory-words', option: 'fine' }, k2: { guide: 'sensory-words', option: 'reword' } } });
@@ -194,7 +195,7 @@ describe('source context', () => {
 });
 describe('evidence reaches the numbers note, the connector report and the app', () => {
   it('the pipeline attaches where each lost value sits to the numbers note (both checks)', () => {
-    const code = PIPE.slice(PIPE.indexOf('var _alloValueEvidence = function (vals, comparisons) {'), PIPE.indexOf('// (2026-10-28) A page\'s own printed number'));
+    const code = sliceBetween(PIPE, 'var _alloValueEvidence = function (vals, comparisons) {', '// (2026-10-28) A page\'s own printed number', { file: 'doc_pipeline_source.jsx' });
     const pages = [{ pageNum: 4, text: 'Specific learning disability 32 percent.' }];
     const ev = new Function('window', code + '\nreturn _alloValueEvidence;')({ AlloModules: { RemediationDecisionGuides: G }, __lastGroundTruthPageMap: pages })(['32', '99']);
     expect(ev.map((e) => [e.value, e.where.length])).toEqual([['32', 1], ['99', 0]]);
@@ -223,15 +224,14 @@ describe('evidence reaches the numbers note, the connector report and the app', 
     ]) expect(VIEW.includes(pin), pin).toBe(true);
   });
   it('the report lists content-check decisions as human attestations', () => {
-    const a = PIPE.indexOf('    const _decisionsRpt = ');
-    const code = PIPE.slice(a, PIPE.indexOf('    if (_rptFindingKeys.length > 0) {', a)) + PIPE.slice(PIPE.indexOf('    const _fidDecisionRows = '), PIPE.indexOf('    if (_fidDecisionRows.length) {'));
+    const code = sliceBetween(PIPE, '    const _decisionsRpt = ', '    if (_rptFindingKeys.length > 0) {', { file: 'doc_pipeline_source.jsx' }) + sliceBetween(PIPE, '    const _fidDecisionRows = ', '    if (_fidDecisionRows.length) {', { file: 'doc_pipeline_source.jsx' });
     const rows = new Function('d', 'window', 'esc', code + '\nreturn _fidDecisionRows;')({ reviewDecisions: { 'fidelity|numeric': { guide: 'changed-numbers', option: 'fine' }, 'fidelity|sourceReadingOrder': { guide: 'reading-order', option: 'fix' }, 'equalAccess|potential|x': { guide: 'sensory-words', option: 'fine' } } }, { AlloModules: { RemediationDecisionGuides: G } }, (s) => s);
     expect(rows).toEqual(['Numbers that may have changed: All accounted for', 'Reading order differs from the original (WCAG 1.3.2): Something is out of place (change pending)']);
   });
 });
 describe('the quoted words a checker names are found in either quote style', () => {
   it('single, double and curly quotes', () => {
-    const line = VIEW.slice(VIEW.indexOf('const quoted = (String(f.description'), VIEW.indexOf('\n', VIEW.indexOf('const quoted = (String(f.description')));
+    const line = sliceBetween(VIEW, 'const quoted = (String(f.description', '\n', { file: 'view_pdf_audit_source.jsx' });
     const q = (description) => new Function('f', line + '\nreturn quoted;')({ description });
     expect(q("Confirm the word(s) 'below' of the user instruction")).toBe('below');
     expect(q('If the following text is a quotation, mark it as a <q> or <blockquote> element: "cds", "child development services"')).toBe('cds');
@@ -242,7 +242,7 @@ describe('the quoted words a checker names are found in either quote style', () 
 
 // (2026-10-28) WCAG links on every guide, practice items, and the PD module built from the same library.
 describe('each guide links its WCAG criteria to the W3C pages the review list already uses', () => {
-  const helperSrc = VIEW.slice(VIEW.indexOf('const _wcagUnderstandingUrl = (wcag) => {'), VIEW.indexOf('  // (2026-10-28) A decision guide\'s WCAG criteria'));
+  const helperSrc = sliceBetween(VIEW, 'const _wcagUnderstandingUrl = (wcag) => {', '  // (2026-10-28) A decision guide\'s WCAG criteria', { file: 'view_pdf_audit_source.jsx' });
   const learnMoreUrl = new Function(helperSrc + '\nreturn _wcagUnderstandingUrl;')();
   it('every cited criterion has a name, a level and the same Understanding URL as "Learn more"', () => {
     for (const g of G.guides) {
@@ -284,21 +284,16 @@ describe('each guide links its WCAG criteria to the W3C pages the review list al
   });
   it('the review card, the content-check card and the lesson each show the line; links open in a new tab and say so', () => {
     expect(VIEW.split('{_guideWcagLine(g)}').length - 1).toBe(3);
-    const lineSrc = VIEW.slice(VIEW.indexOf('  const _guideWcagLine = (g) => {'), VIEW.indexOf('  const _agreementTooltip'));
+    const lineSrc = sliceBetween(VIEW, '  const _guideWcagLine = (g) => {', '  const _agreementTooltip', { file: 'view_pdf_audit_source.jsx' });
     const h = (type, props, ...children) => ({ type, props: props || {}, children: children.flat() });
     const React = { createElement: h, Fragment: 'frag' };
     // JSX is compiled for the real module; here, evaluate the compiled helper from the built view module.
     const built = readFileSync(process.env.ALLO_VIEW_MODULE || resolve(process.cwd(), 'view_pdf_audit_module.js'), 'utf8');
-    const bs = built.indexOf('const _wcagUnderstandingUrl = (wcag) => {');
-    const code = built.slice(bs, built.indexOf('const _agreementTooltip', bs));
+    const bs = indexOfOrThrow(built, 'const _wcagUnderstandingUrl = (wcag) => {', { file: 'view_pdf_audit_module.js' });
+    const code = sliceBetween(built, 'const _wcagUnderstandingUrl = (wcag) => {', 'const _agreementTooltip', { file: 'view_pdf_audit_module.js' });
     // The helper reads the view's own `__t` (a closure over `t` and the module's _pdfSafeT): bring the real pair into scope.
-    const cut = (from, to, after = 0) => {
-      const a = built.indexOf(from, after);
-      const b = a < 0 ? -1 : built.indexOf(to, a + from.length);
-      if (a < 0 || b < 0) throw new Error('view_pdf_audit_module.js: anchor not found: ' + (a < 0 ? from : to));
-      return built.slice(a, b);
-    };
-    const viewAt = built.indexOf('function PdfAuditView(props) {');
+    const cut = (from, to, after = 0) => sliceBetween(built, from, to, { from: after, file: 'view_pdf_audit_module.js' });
+    const viewAt = indexOfOrThrow(built, 'function PdfAuditView(props) {', { file: 'view_pdf_audit_module.js' });
     if (viewAt < 0 || viewAt > bs) throw new Error('view_pdf_audit_module.js: PdfAuditView not found before the WCAG helpers');
     const safeT = cut('function _pdfSafeT(tFn, key, english, params) {', '\nfunction ');
     const viewT = cut('const __t = (key, english, params) =>', '\n', viewAt);

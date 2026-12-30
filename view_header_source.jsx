@@ -272,6 +272,7 @@ function HeaderBar(props) {
   const Palette = (win && win.Palette) || noop;
   const RefreshCw = (win && win.RefreshCw) || noop;
   const School = (win && win.School) || noop;
+  const Search = (win && win.Search) || noop;
   const Send = (win && win.Send) || noop;
   const Share2 = (win && win.Share2) || noop;
   const Smile = (win && win.Smile) || noop;
@@ -329,7 +330,7 @@ function HeaderBar(props) {
     handleToggleIsHelpMode, handleToggleIsJoinPopoverOpen, handleToggleShowExportMenu,
     hasConnectedRef, hintHistory, toastHistoryCount, isBotVisible, isCloudSyncEnabled, isExtracting,
     isGeneratingSource, isHelpMode, isJoinPopoverOpen, isProcessing,
-    isStudentLinkMode, isZenMode, joinAppIdInput, joinClassSession, tourRevealHeader, tourResumeStep,
+    isStudentLinkMode, isZenMode, handleSetIsZenModeToTrue, joinAppIdInput, joinClassSession, tourRevealHeader, tourResumeStep,
     joinCodeInput, languageToTTSCode, latestLessonPlan,
     leveledTextLanguage, liveShareRoomCode = '', liveStatus, notebookEntryCount, openExportPreview, onReturnToStart, pptxLoaded,
     resetFontSize, safeRemoveItem, selectedLanguages, selectedVoice, sessionData,
@@ -341,7 +342,7 @@ function HeaderBar(props) {
     setSelectedVoice, setSessionData, setShowAIBackendModal,
     setBridgeSendOpen, setShowBehaviorLens, setShowClassAnalytics, setShowEducatorHub, setShowExportMenu, setShowLearningHub, setShowNotebook, setShowReadThisPage,
     screenerSession,
-    setShowSessionModal, onOpenLiveDock, setShowTextSettings, setShowVoiceSettings, setShowWizard,
+    setShowSessionModal, onOpenLiveDock, p2pLiveRoomCode = '', setShowTextSettings, setShowVoiceSettings, setShowWizard,
     setSliderFontSize, setSpotlightMessage, setTourStep, setVoiceSpeed, setVoiceVolume,
     showExportMenu, showHelpOnboarding, showReadThisPage, showTextSettings, isSpecialistMode,
     showVoiceSettings, sliderFontSize, startClassSession, studentAiPolicyForShare, t,
@@ -383,11 +384,18 @@ function HeaderBar(props) {
 
   const [showSetupPathMenu, setShowSetupPathMenu] = React.useState(false);
   const [showHelpMenu, setShowHelpMenu] = React.useState(false);
-  const [helpMenuShift, setHelpMenuShift] = React.useState(0);
+  // Reading Focus unmounts the header, sometimes in the same render as
+  // a role change. Keep the last layout with this workspace across Focus.
+  const localHeaderSession = React.useRef(null);
+  const headerSession = props.headerSessionRef || localHeaderSession;
+  const foldForRoleChange = viewModeAvailable && !tourRevealHeader && typeof window !== 'undefined'
+    && (window.innerWidth <= 639 || window.innerHeight <= 420);
   // Remembered per device. The compact app bar is the default: the complete
   // command surface is still one explicit "More" action away, but it no
   // longer consumes the first third of a laptop viewport on every visit.
   const [headerCollapsedPreference, setHeaderCollapsed] = React.useState(() => {
+    const last = headerSession.current;
+    if (last && foldForRoleChange) return last.isTeacherMode !== isTeacherMode || last.collapsed;
     try {
       const saved = localStorage.getItem('allo_header_collapsed');
       if (saved === 'true') return true;
@@ -405,6 +413,21 @@ function HeaderBar(props) {
   }, []);
   // The compact and expanded headers each render their own toggle, so toggling unmounts the focused one. Focus moves to its twin.
   const _toggleFocusHandoffRef = React.useRef(false);
+  // The phone's role switch lives in More. Fold it only after the role
+  // actually changes, leaving a pending access-code dialog and the saved
+  // preference for the next visit alone.
+  React.useLayoutEffect(() => {
+    const last = headerSession.current;
+    const fold = !!last && last.isTeacherMode !== isTeacherMode && foldForRoleChange;
+    headerSession.current = { isTeacherMode, collapsed: fold || headerCollapsedPreference };
+    if (!fold || headerCollapsed) return;
+    if (_collapseTimerRef.current) {
+      clearTimeout(_collapseTimerRef.current);
+      _collapseTimerRef.current = null;
+    }
+    _toggleFocusHandoffRef.current = true;
+    setHeaderCollapsed(true);
+  }, [isTeacherMode, headerCollapsed, headerCollapsedPreference, foldForRoleChange, headerSession]);
   React.useEffect(() => {
     if (!_toggleFocusHandoffRef.current) return;
     _toggleFocusHandoffRef.current = false;
@@ -546,14 +569,19 @@ function HeaderBar(props) {
     && (isTeacherMode || !!(win && win.__alloStudentAiSetupAllowed));
   const voiceLocalOnly = !!(win && win.AlloFlowVoice && typeof win.AlloFlowVoice.isLocalSpeechOnly === 'function' && win.AlloFlowVoice.isLocalSpeechOnly())
     || !!(win && win.__alloOfflineOnly === true);
+  const vDesc = (key, fallback) => {
+    const full = 'header.' + key;
+    const val = t(full);
+    return val && val !== full ? val : fallback;
+  };
   const voiceInputDescriptions = {
     auto: voiceLocalOnly
-      ? 'Uses on-device Whisper after you download it in Speech setup. Audio stays on this device.'
-      : 'Uses prepared on-device Whisper when available, otherwise browser speech. If browser speech is unavailable, it can prepare local Whisper. Auto never uploads microphone audio to Gemini.',
-    whisper: 'Private on-device transcription. The speech model may download before the first listening session.',
-    webspeech: 'Uses this browser\'s speech service. The browser may send audio to its provider.',
-    gemini: 'Sends each completed spoken turn to Gemini for cloud transcription. Requires internet access and a configured Gemini key.',
-    off: 'Voice input and hands-free listening stay off. Spoken output remains available.'
+      ? vDesc('voice_engine_auto_local_desc', 'Uses on-device Whisper after you download it in Speech setup. Audio stays on this device.')
+      : vDesc('voice_engine_auto_desc', 'Uses prepared on-device Whisper when available, otherwise browser speech. If browser speech is unavailable, it can prepare local Whisper. Auto never uploads microphone audio to Gemini.'),
+    whisper: vDesc('voice_engine_whisper_desc', 'Private on-device transcription. The speech model may download before the first listening session.'),
+    webspeech: vDesc('voice_engine_webspeech_desc', 'Uses this browser\'s speech service. The browser may send audio to its provider.'),
+    gemini: vDesc('voice_engine_gemini_desc', 'Sends each completed spoken turn to Gemini for cloud transcription. Requires internet access and a configured Gemini key.'),
+    off: vDesc('voice_engine_off_desc', 'Voice input and hands-free listening stay off. Spoken output remains available.')
   };
   const tr = (key, fallback, params) => {
     let out = fallback;
@@ -719,7 +747,9 @@ function HeaderBar(props) {
     : null;
   const _liveAiLabel = liveStatus && liveStatus.aiConfigured
     ? (t('header.personal_ai_connected') || 'Personal AI connected')
-    : liveStatus && liveStatus.aiSetupAllowed ? 'Personal AI available' : 'AI tools off';
+    : liveStatus && liveStatus.aiSetupAllowed
+      ? (t('header.personal_ai_available') || 'Personal AI available')
+      : (t('header.ai_tools_off') || 'AI tools off');
   _headerUseFocusTrap(_exportDialogRef, showExportMenu, handleSetShowExportMenuToFalse);
   // "Share with students" (Documents menu): Homework QR, link length and shared links in one dialog.
   const _shareStudentsRef = React.useRef(null);
@@ -762,7 +792,7 @@ function HeaderBar(props) {
     if (!lost && _docsOpenedByTriggerRef.current) return;
     // A row that opened another dialog (the Document Builder, Homework QR) keeps its focus.
     if (!lost && active.closest && active.closest('[role="dialog"], [aria-modal="true"]')) return;
-    const usable = (el) => !!el && el.isConnected && typeof el.focus === 'function' && !el.disabled && !el.closest('[hidden], [inert], [aria-hidden="true"]');
+    const usable = (el) => !!el && el.isConnected && typeof el.focus === 'function' && !el.disabled && el.checkVisibility?.() !== false && !el.closest('[hidden], [inert], [aria-hidden="true"]');
     const target = [_docsTriggerRef.current, _settingsToggleRef.current, _compactHelpRef.current].find(usable);
     if (target) { try { target.focus(); } catch (_) {} }
   }, [showExportMenu]);
@@ -852,6 +882,11 @@ function HeaderBar(props) {
     try { if (safeRemoveItem) safeRemoveItem('allo_wizard_completed'); } catch (_) {}
     setShowSetupPathMenu(false);
     setShowWizard(true);
+  };
+  const openCommandPaletteFromHeader = () => {
+    if (typeof window === 'undefined') return;
+    try { if (typeof window.__alloPromoteModule === 'function') window.__alloPromoteModule('AlloCommands'); } catch (_) {}
+    try { window.dispatchEvent(new window.CustomEvent('alloflow:open-command-palette')); } catch (_) {}
   };
   // Header entry used to silently reset the tour to step 0 while the LaunchPad/coach
   // entries resumed the preserved step. Now: resume when there's progress, with an
@@ -962,6 +997,93 @@ function HeaderBar(props) {
     Promise.resolve(check()).then(saved => { if (live) setKokoroSavedOnDevice(!!saved); }, () => { if (live) setKokoroSavedOnDevice(null); });
     return () => { live = false; };
   }, [showVoiceSettings, selectedVoice]);
+  const [kokoroFastDownloading, setKokoroFastDownloading] = React.useState(() => !!window.__kokoroFastTTSDownloading);
+  const [kokoroFastPct, setKokoroFastPct] = React.useState(0);
+  const [kokoroFastSavedOnDevice, setKokoroFastSavedOnDevice] = React.useState(null);
+  const [audioStorageEstimate, setAudioStorageEstimate] = React.useState(null);
+  const [whisperSavedOnDevice, setWhisperSavedOnDevice] = React.useState(null);
+  const [audioCacheRefreshTick, setAudioCacheRefreshTick] = React.useState(0);
+  React.useEffect(() => {
+    if (!showVoiceSettings) return undefined;
+    let live = true;
+    try {
+      const est = typeof navigator !== 'undefined' && navigator.storage && typeof navigator.storage.estimate === 'function'
+        ? navigator.storage.estimate()
+        : null;
+      if (est && typeof est.then === 'function') {
+        est.then(res => {
+          if (live && res && Number.isFinite(Number(res.usage))) {
+            setAudioStorageEstimate({ usage: Number(res.usage), quota: Number.isFinite(Number(res.quota)) ? Number(res.quota) : null });
+          }
+        }, () => {});
+      }
+    } catch (_) {}
+    try {
+      const checkWhisper = window.AlloModules?.AlloCommands?.modelCache?.hasWhisper;
+      if (typeof checkWhisper === 'function') {
+        Promise.resolve(checkWhisper()).then(saved => { if (live) setWhisperSavedOnDevice(!!saved); }, () => { if (live) setWhisperSavedOnDevice(null); });
+      }
+    } catch (_) {}
+    return () => { live = false; };
+  }, [showVoiceSettings, audioCacheRefreshTick]);
+  const formatAudioBytes = (bytes) => {
+    const n = Number(bytes);
+    if (!Number.isFinite(n) || n <= 0) return '0 KB';
+    if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+    return `${Math.max(1, Math.round(n / 1024))} KB`;
+  };
+  const clearTransientAudioBuffer = () => {
+    let clearedAny = false;
+    try { if (window._kokoroFastTTS && typeof window._kokoroFastTTS.clearCache === 'function') { window._kokoroFastTTS.clearCache(); clearedAny = true; } } catch (_) {}
+    try { if (window._kokoroTTS && typeof window._kokoroTTS.clearCache === 'function') { window._kokoroTTS.clearCache(); clearedAny = true; } } catch (_) {}
+    setAudioCacheRefreshTick(n => n + 1);
+    addToast(
+      clearedAny
+        ? voiceText('audio_cache_cleared', 'Cleared temporary audio playback cache. Saved lesson clips and downloaded voices were kept.')
+        : voiceText('audio_cache_already_clear', 'No temporary audio playback cache is active right now.'),
+      'success'
+    );
+  };
+  React.useEffect(() => {
+    if (!showVoiceSettings || window._kokoroFastTTS?.ready) return undefined;
+    let live = true;
+    const check = window.AlloModules?.AlloCommands?.modelCache?.hasKokoroFast;
+    if (typeof check !== 'function') { setKokoroFastSavedOnDevice(null); return undefined; }
+    Promise.resolve(check()).then(saved => { if (live) setKokoroFastSavedOnDevice(!!saved); }, () => { if (live) setKokoroFastSavedOnDevice(null); });
+    return () => { live = false; };
+  }, [showVoiceSettings, selectedVoice]);
+  const isFastKokoroVoiceId = (id) => /^(?:af_|am_|bf_|bm_)[a-z0-9_]+_fast$/i.test(String(id || ''));
+  const startKokoroFastVoiceDownload = (voiceId) => {
+    const targetVoice = isFastKokoroVoiceId(voiceId) ? voiceId : (isFastKokoroVoiceId(selectedVoice) ? selectedVoice : 'af_heart_fast');
+    const alreadyReady = !!(window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(targetVoice)));
+    if (!canUseKokoroVoicePicker || !hasEnglishVoiceLanguage || alreadyReady || window.__kokoroFastTTSDownloading || !window.__loadKokoroFastTTS) return;
+    window.__kokoroFastTTSDownloading = true;
+    setKokoroFastDownloading(true);
+    setKokoroFastPct(0);
+    const sizeHint = targetVoice === 'af_heart_fast' ? '~2.3 MB' : (targetVoice === 'bm_edwin_fast' ? '~6.5 MB' : '~5.3 MB');
+    addToast(
+      tr('header.voice_kokoro_fast_downloading', 'Preparing fast on-device voice (' + sizeHint + ', instant after load)...'),
+      'info'
+    );
+    const onFastProgress = (info) => {
+      const raw = typeof info === 'number' ? info : (info && Number.isFinite(Number(info.progress)) ? Number(info.progress) : null);
+      if (raw != null) setKokoroFastPct(Math.max(0, Math.min(100, Math.round(raw <= 1 ? raw * 100 : raw))));
+    };
+    Promise.resolve().then(() => window.__loadKokoroFastTTS(onFastProgress, targetVoice)).then(ok => {
+      if (ok && window._kokoroFastTTS?.ready) {
+        setKokoroFastPct(100);
+        addToast(tr('header.voice_kokoro_fast_ready_toast', 'Fast on-device voice ready. Runs locally with no cloud quota.'), 'success');
+      } else {
+        addToast(tr('header.voice_kokoro_failed_toast', 'The on-device voice could not be prepared. Retry the download or select another spoken-output voice.'), 'error');
+      }
+    }).catch(() => {
+      addToast(tr('header.voice_kokoro_failed_toast', 'The on-device voice could not be prepared. Retry the download or select another spoken-output voice.'), 'error');
+    }).finally(() => {
+      window.__kokoroFastTTSDownloading = false;
+      setKokoroFastDownloading(false);
+      setKokoroFastSavedOnDevice(!!window._kokoroFastTTS?.ready);
+    });
+  };
   const allPiperLanguages = React.useMemo(() => voiceLanguages.filter(({ code }) => _hdrPiperLanguageCodes.has(code)), [voiceLanguages]);
   const piperLanguages = React.useMemo(() => studentDeviceVoiceOnly ? [] : allPiperLanguages, [studentDeviceVoiceOnly, allPiperLanguages]);
   const piperLoaderRef = React.useRef(null);
@@ -974,12 +1096,17 @@ function HeaderBar(props) {
     return piperLoaderRef.current;
   }, []);
   const [piperSavedByLang, setPiperSavedByLang] = React.useState({});
-  const [piperOutputLanguages, setPiperOutputLanguages] = React.useState(() => {
+  const readSavedPiperOutputLanguages = () => {
     try {
       const saved = _hdrSafeJsonObject(localStorage.getItem('alloflow_ai_config')).piperOutputLanguages;
       return Object.fromEntries(Object.entries(saved || {}).filter(([code, chosen]) => _hdrPiperLanguageCodes.has(code) && typeof chosen === 'boolean'));
     } catch (_) { return {}; }
-  });
+  };
+  const readSavedPreferOfflineNonEnglish = () => {
+    try { return _hdrSafeJsonObject(localStorage.getItem('alloflow_ai_config')).preferOfflineNonEnglishVoice === true; }
+    catch (_) { return false; }
+  };
+  const [piperOutputLanguages, setPiperOutputLanguages] = React.useState(readSavedPiperOutputLanguages);
   const [piperPicker, setPiperPicker] = React.useState(null);
   const piperSelectionRef = React.useRef(0);
   const [piperDownloadingLang, setPiperDownloadingLang] = React.useState('');
@@ -987,10 +1114,20 @@ function HeaderBar(props) {
   const [piperRemovingLang, setPiperRemovingLang] = React.useState('');
   const [previewingVoice, setPreviewingVoice] = React.useState('');
   const voicePreviewRef = React.useRef(null);
-  const [preferOfflineNonEnglish, setPreferOfflineNonEnglish] = React.useState(() => {
-    try { return _hdrSafeJsonObject(localStorage.getItem('alloflow_ai_config')).preferOfflineNonEnglishVoice === true; }
-    catch (_) { return false; }
-  });
+  const [preferOfflineNonEnglish, setPreferOfflineNonEnglish] = React.useState(readSavedPreferOfflineNonEnglish);
+  React.useEffect(() => {
+    if (!win || typeof win.addEventListener !== 'function') return undefined;
+    const syncPiperPrefs = () => {
+      setPiperOutputLanguages(readSavedPiperOutputLanguages());
+      setPreferOfflineNonEnglish(readSavedPreferOfflineNonEnglish());
+    };
+    win.addEventListener('allo-prefs-hydrated', syncPiperPrefs);
+    win.addEventListener('alloflow:tts-config-updated', syncPiperPrefs);
+    return () => {
+      win.removeEventListener('allo-prefs-hydrated', syncPiperPrefs);
+      win.removeEventListener('alloflow:tts-config-updated', syncPiperPrefs);
+    };
+  }, [win]);
   const deviceVoiceInstallTip = React.useMemo(() => {
     const ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
     if (/CrOS/i.test(ua)) return 'Chromebook tip: Install free on-device voices in Settings → Accessibility → Text-to-Speech → Voice settings.';
@@ -1131,6 +1268,13 @@ function HeaderBar(props) {
   const requestVoicePreviewAudio = async (source, voice, language, sample, preview) => {
     const { signal } = preview.controller;
     if (source === 'piper') return (await loadPiper())?.speak?.(sample, language.code, 1, { signal });
+    if (source === 'kokoro-fast') {
+      const targetVoice = isFastKokoroVoiceId(voice) ? voice : 'af_heart_fast';
+      if (!win._kokoroFastTTS?.ready || (typeof win._kokoroFastTTS.isVoiceReady === 'function' && !win._kokoroFastTTS.isVoiceReady(targetVoice))) {
+        await win.__loadKokoroFastTTS?.(null, targetVoice);
+      }
+      return win._kokoroFastTTS?.ready ? win._kokoroFastTTS.speak?.(sample, targetVoice, 1, { signal }) : null;
+    }
     if (source === 'kokoro') {
       if (!win._kokoroTTS?.ready && kokoroSavedOnDevice) await win.__loadKokoroTTS?.();
       return win._kokoroTTS?.ready ? win._kokoroTTS.speak?.(sample, voice, 1, { signal }) : null;
@@ -1216,7 +1360,8 @@ function HeaderBar(props) {
   // Student AI off: an on-device Kokoro or Piper voice ALREADY saved on this
   // device reads locally, so it stays offered; voices requiring a download do not.
   const piperIsSaved = code => !!(window._piperTTS?.isLanguageReady?.(code) || piperSavedByLang[code]);
-  const studentOnDeviceKokoro = studentDeviceVoiceOnly && kokoroCapability.ok && (!!window._kokoroTTS?.ready || kokoroSavedOnDevice === true);
+  const studentOnDeviceKokoro = studentDeviceVoiceOnly && kokoroCapability.ok && (!!window._kokoroTTS?.ready || kokoroSavedOnDevice === true || !!window._kokoroFastTTS?.ready || (typeof kokoroFastSavedOnDevice !== 'undefined' && kokoroFastSavedOnDevice === true));
+  const studentOnDeviceKokoroFast = studentDeviceVoiceOnly && kokoroCapability.ok && (!!window._kokoroFastTTS?.ready || (typeof kokoroFastSavedOnDevice !== 'undefined' && kokoroFastSavedOnDevice === true));
   const piperVoiceOptions = kokoroCapability.ok && (window._piperTTS || window.__loadPiperTTS)
     ? (studentDeviceVoiceOnly
         ? allPiperLanguages.filter(({ code }) => piperIsSaved(code) && (!window._piperTTS?.supportsLanguage || window._piperTTS.supportsLanguage(code)))
@@ -1236,17 +1381,33 @@ function HeaderBar(props) {
   const studentVoiceValue = activePiper
     ? ('piper:' + activePiper.code)
     : (studentOnDeviceKokoro && KOKORO_VOICES.some(v => v.id === selectedVoice) ? selectedVoice : 'browser');
-  const renderStudentOnDeviceGroup = () => (
-    <optgroup label={'🎤 ' + (window._kokoroTTS?.ready ? (t('header.voice_kokoro_ready_group') || 'On-device voice (Kokoro): ready, works offline') : (t('header.voice_kokoro_group') || 'On-device voice (Kokoro)'))}>
-      {KOKORO_VOICES.map(v => (
-        <option key={v.id} value={v.id}>{v.label}</option>
-      ))}
-    </optgroup>
-  );
+  const renderStudentOnDeviceGroup = () => {
+    const fastVoices = KOKORO_VOICES.filter(v => /_fast$/i.test(v.id));
+    const fullVoices = KOKORO_VOICES.filter(v => !/_fast$/i.test(v.id));
+    const fullReady = !!window._kokoroTTS?.ready || kokoroSavedOnDevice === true;
+    return (
+      <>
+        {studentOnDeviceKokoroFast && fastVoices.length > 0 && (
+          <optgroup label={'⚡ ' + (t('header.voice_kokoro_fast_ready_group') || 'Fast on-device English (Recommended): ready, works offline')}>
+            {fastVoices.map(v => (
+              <option key={v.id} value={v.id}>{v.label}</option>
+            ))}
+          </optgroup>
+        )}
+        {fullReady && fullVoices.length > 0 && (
+          <optgroup label={'🎤 ' + (window._kokoroTTS?.ready ? (t('header.voice_kokoro_ready_group') || 'On-device voice (Kokoro): ready, works offline') : (t('header.voice_kokoro_group') || 'On-device voice (Kokoro)'))}>
+            {fullVoices.map(v => (
+              <option key={v.id} value={v.id}>{v.label}</option>
+            ))}
+          </optgroup>
+        )}
+      </>
+    );
+  };
   // Called, never mounted as <Component/>, so these cannot create a new
   // component identity on each render.
   const renderKokoroVoiceGroup = () => {
-    if (!hasEnglishVoiceLanguage && !window._kokoroTTS?.ready && !kokoroSavedOnDevice && !KOKORO_VOICES.some(v => v.id === selectedVoice)) return null;
+    if (!hasEnglishVoiceLanguage && !window._kokoroTTS?.ready && !window._kokoroFastTTS?.ready && !kokoroSavedOnDevice && !kokoroFastSavedOnDevice && !KOKORO_VOICES.some(v => v.id === selectedVoice)) return null;
     if (!kokoroCapability.ok) {
       return (
         <optgroup label={(t('header.voice_kokoro_group') || 'On-device voice (Kokoro)') + ' (' + kokoroCapability.reason + ')'}>
@@ -1254,18 +1415,35 @@ function HeaderBar(props) {
         </optgroup>
       );
     }
+    const fastVoices = KOKORO_VOICES.filter(v => /_fast$/i.test(v.id));
+    const fullVoices = KOKORO_VOICES.filter(v => !/_fast$/i.test(v.id));
+    const fastReady = !!window._kokoroFastTTS?.ready || kokoroFastSavedOnDevice === true;
+    const fastLabel = fastReady
+      ? (t('header.voice_kokoro_fast_ready_group') || 'Fast on-device English (Recommended): ready, saves cloud quota')
+      : (t('header.voice_kokoro_fast_group') || 'Fast on-device English (Recommended): 2.3–6.5 MB each, instant, saves cloud quota');
     const ready = !!window._kokoroTTS?.ready || kokoroSavedOnDevice === true;
     const label = ready
-      ? (t('header.voice_kokoro_ready_group') || 'On-device voice (Kokoro): ready, works offline')
+      ? (t('header.voice_kokoro_ready_group') || 'On-device voice (Kokoro Full Pack): ready, works offline')
       : hasEnglishVoiceLanguage
-        ? (t('header.voice_kokoro_download_group') || 'On-device voice (Kokoro): 88 MB download, then works offline')
-        : (t('header.voice_kokoro_group') || 'On-device voice (Kokoro)');
+        ? (t('header.voice_kokoro_download_group') || 'On-device voice (Kokoro Full Pack · 27 voices): 88 MB download')
+        : (t('header.voice_kokoro_group') || 'On-device voice (Kokoro Full Pack)');
     return (
-      <optgroup label={'🎤 ' + label}>
-        {KOKORO_VOICES.map(v => (
-          <option key={v.id} value={v.id}>{v.label}{!ready && hasEnglishVoiceLanguage ? ' ⬇' : ''}</option>
-        ))}
-      </optgroup>
+      <>
+        {fastVoices.length > 0 && (
+          <optgroup label={'⚡ ' + fastLabel}>
+            {fastVoices.map(v => (
+              <option key={v.id} value={v.id}>{v.label}</option>
+            ))}
+          </optgroup>
+        )}
+        {fullVoices.length > 0 && (
+          <optgroup label={'🎤 ' + label}>
+            {fullVoices.map(v => (
+              <option key={v.id} value={v.id}>{v.label}{!ready && hasEnglishVoiceLanguage ? ' ⬇' : ''}</option>
+            ))}
+          </optgroup>
+        )}
+      </>
     );
   };
   // ── V6: the device voice is a real choice, not a consolation prize ──
@@ -1302,7 +1480,11 @@ function HeaderBar(props) {
     if (activePiper) setPiperOutput(activePiper.code, false);
     setPiperPicker(null);
     setSelectedVoice(voice);
-    if (!studentDeviceVoiceOnly && KOKORO_VOICES.some(v => v.id === voice)) startKokoroVoiceDownload();
+    if (!studentDeviceVoiceOnly && /_fast$/i.test(String(voice || ''))) {
+      if (typeof startKokoroFastVoiceDownload === 'function') startKokoroFastVoiceDownload(voice);
+    } else if (!studentDeviceVoiceOnly && KOKORO_VOICES.some(v => v.id === voice)) {
+      startKokoroVoiceDownload();
+    }
   };
   const kokoroChoice = KOKORO_VOICES.find(voice => voice.id === outputVoice);
   const geminiChoice = GEMINI_VOICES.find(voice => voice.id === outputVoice);
@@ -1311,6 +1493,8 @@ function HeaderBar(props) {
     ? { source: 'piper', sourceLabel: 'Piper', label: piperVoiceLabel(activePiper), language: activePiper, voice: activePiper.code, unavailable: !piperIsSaved(activePiper.code) }
     : outputVoice === 'browser'
     ? { source: 'browser', sourceLabel: voiceText('voice_browser_group', 'Browser / device'), language: spokenPreviewLanguage }
+    : kokoroChoice && /_fast$/i.test(kokoroChoice.id)
+      ? { source: 'kokoro-fast', sourceLabel: 'Fast On-Device', label: kokoroChoice.label, voice: kokoroChoice.id, language: { code: 'en', label: 'English', locale: 'en-US' }, unavailable: !window._kokoroFastTTS?.ready && !kokoroFastSavedOnDevice && typeof window.__loadKokoroFastTTS !== 'function' }
     : kokoroChoice
       ? { source: 'kokoro', sourceLabel: 'Kokoro', label: kokoroChoice.label, language: { code: 'en', label: 'English', locale: 'en-US' }, unavailable: !window._kokoroTTS?.ready && !kokoroSavedOnDevice }
       : edgeChoice && !hardAiBlocked
@@ -1487,6 +1671,8 @@ function HeaderBar(props) {
       : isTeacherMode
         ? (t('dashboard.title') || 'Dashboard')
         : (t('common.progress') || 'My Learning Progress');
+  const dashboardShortLabel = isTeacherMode && !isParentMode && !isIndependentMode
+    ? homeToolsText('header.more_dashboard', 'Dashboard') : dashboardNavLabel;
   const parentProgressLabel = isParentMode
     ? (t('parent_mode.progress_label') || t('common.assessment_center') || 'Child Progress')
     : (t('common.assessment_center') || 'Assessment Center');
@@ -1499,91 +1685,121 @@ function HeaderBar(props) {
   const compactViewFallback = String(activeView || '')
     .replace(/[-_]+/g, ' ')
     .replace(/\b\w/g, char => char.toUpperCase());
-  const compactContextLabel = guidedMode
+  const compactContextLabel = props.lessonContextLabel || (guidedMode
     ? (t('launch_pad.guided_title') || 'Guided Mode')
     : activeView === 'dashboard'
       ? dashboardNavLabel
       : activeView === 'input'
         ? (t('tools.source') || 'Source Material')
-        : (compactViewFallback || (t('common.ready') || 'Ready'));
+        : (compactViewFallback || (t('common.ready') || 'Ready')));
   const [showEngineStatus, setShowEngineStatus] = React.useState(false);
   const [engineStatusRev, setEngineStatusRev] = React.useState(0);
-  const [engineMenuShift, setEngineMenuShift] = React.useState(0);
   const engineStatusRef = React.useRef(null);
+  const enginePanelRef = React.useRef(null);
   const _voiceTriggerRef = React.useRef(null);
   const _textTriggerRef = React.useRef(null);
   const _liveStatusTriggerRef = React.useRef(null);
   const _voiceAnchorElRef = React.useRef(null);
   const [popoverPos, setPopoverPos] = React.useState({});
-  const _computePopoverAnchor = (triggerEl, panelWidth, preferRight, clearBottom) => {
-    try {
-      if (!triggerEl || typeof triggerEl.getBoundingClientRect !== 'function' || typeof window === 'undefined') return undefined;
-      const rect = triggerEl.getBoundingClientRect();
-      if (!rect || (rect.width === 0 && rect.height === 0)) return undefined;
-      const vw = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || 1280;
-      const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 800;
-      const margin = 12;
-      const w = Math.min(panelWidth, Math.max(220, vw - margin * 2));
-      let left = preferRight ? (rect.right - w) : rect.left;
-      left = Math.max(margin, Math.min(left, vw - w - margin));
-      const top = Math.max(margin, Math.min(rect.bottom + 8, vh - 180));
-      const maxHeight = Math.max(200, vh - top - margin);
-      const out = { top: Math.round(top) + 'px', left: Math.round(left) + 'px', right: 'auto', maxHeight: Math.round(maxHeight) + 'px', overflowY: 'auto' };
-      if (clearBottom) out.bottom = 'auto';
-      return out;
-    } catch (_) {
-      return undefined;
+  // A rem-based panel can be substantially wider than its trigger, especially
+  // with enlarged type. Fit the *rendered* box inside the visible viewport
+  // (including when the on-screen keyboard is open). Never force a minimum
+  // height that extends below the screen.
+  const _computePopoverAnchor = (trigger, panel, alignEnd, inline = false) => {
+    if (!panel || typeof window === 'undefined') return undefined;
+    const rect = trigger?.getBoundingClientRect?.();
+    const viewport = window.visualViewport;
+    const vw = viewport?.width || document.documentElement.clientWidth || window.innerWidth;
+    const vh = viewport?.height || window.innerHeight;
+    const inset = 12;
+    const x = (viewport?.offsetLeft || 0) + inset;
+    const y = (viewport?.offsetTop || 0) + inset;
+    const maxWidth = Math.max(0, vw - inset * 2);
+    const available = Math.max(0, vh - inset * 2);
+    // offsetWidth is unaffected by the entrance animation's scale transform.
+    const width = Math.min(maxWidth, panel.offsetWidth || panel.getBoundingClientRect().width);
+    if (!width) return undefined;
+    const anchored = rect?.height > 0 && rect.bottom > y && rect.top < y + available;
+    const rtl = anchored && window.getComputedStyle(trigger).direction === 'rtl';
+    const preferred = anchored ? (alignEnd !== rtl ? rect.right - width : rect.left) : x + (maxWidth - width) / 2;
+    const left = Math.max(x, Math.min(preferred, x + maxWidth - width));
+    // A small or short screen has no useful space beside the trigger. Let
+    // the dialog use the full height and keep it centred across rotations.
+    if (!inline && (!anchored || vw < 640 || vh < 480)) {
+      return {
+        left: x + (maxWidth - width) / 2, top: y + available / 2, translate: '0 -50%',
+        right: 'auto', bottom: 'auto', maxWidth, maxHeight: available, overflowY: 'auto', overscrollBehavior: 'contain',
+      };
     }
+    const desired = Math.min(available, panel.scrollHeight + 2, inline ? 280 : 420);
+    const below = anchored ? rect.bottom + 8 : y;
+    const above = anchored ? rect.top - 8 : y;
+    let top = y;
+    let bottom = y + available;
+    if (anchored && bottom - below >= desired) top = below;
+    else if (anchored && above - y >= desired && panel.scrollHeight + 2 <= above - y) top = above - panel.scrollHeight - 2;
+    else if (inline && above - y > bottom - below && above - y >= 160) bottom = above;
+    else if (inline && bottom - below >= 160) top = below;
+    // Help and engine status are absolute children of the trigger wrapper.
+    // The dialogs are portalled to the body and use viewport coordinates.
+    return {
+      left: left - (inline ? rect.left : 0), top: top - (inline ? rect.top : 0),
+      right: 'auto', bottom: 'auto', marginTop: 0, maxWidth, maxHeight: Math.max(0, bottom - top),
+      overflowY: 'auto', overscrollBehavior: 'contain',
+    };
   };
-  React.useEffect(() => {
+  const _fitHeaderMenu = (menu, alignEnd) => menu?.parentElement
+    ? _computePopoverAnchor(menu.parentElement, menu, alignEnd, true) : undefined;
+  React.useLayoutEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    if (!showExportMenu) _docsAnchorElRef.current = null;
+    if (!showExportMenu && !showShareStudents) _docsAnchorElRef.current = null;
     if (!showVoiceSettings) _voiceAnchorElRef.current = null;
-    const anyOpen = !!(showTextSettings || showVoiceSettings || showExportMenu || isJoinPopoverOpen || isLiveStatusOpen || showEngineStatus || showHelpMenu);
+    const anyOpen = !!(showTextSettings || showVoiceSettings || showExportMenu || showShareStudents || isJoinPopoverOpen || isLiveStatusOpen || showEngineStatus || showHelpMenu);
     if (!anyOpen) {
       setPopoverPos(prev => (Object.keys(prev).length ? {} : prev));
       return undefined;
     }
     const recompute = () => {
       const next = {};
-      if (showTextSettings) next.text = _computePopoverAnchor(_textTriggerRef.current, 288, false, false);
+      if (showTextSettings) next.text = _computePopoverAnchor(_textTriggerRef.current, _textSettingsRef.current, false);
       if (showVoiceSettings) {
-        const vEl = (_voiceAnchorElRef.current && _voiceAnchorElRef.current.isConnected) ? _voiceAnchorElRef.current : _voiceTriggerRef.current;
-        next.voice = _computePopoverAnchor(vEl, 272, false, false);
+        const vEl = _voiceAnchorElRef.current?.isConnected ? _voiceAnchorElRef.current : _voiceTriggerRef.current;
+        next.voice = _computePopoverAnchor(vEl, _voiceSettingsRef.current, false);
       }
-      if (showExportMenu) {
-        const dEl = (_docsAnchorElRef.current && _docsAnchorElRef.current.isConnected) ? _docsAnchorElRef.current : _docsTriggerRef.current;
-        next.docs = _computePopoverAnchor(dEl, 224, true, true);
+      if (showExportMenu || showShareStudents) {
+        const dEl = _docsAnchorElRef.current?.isConnected ? _docsAnchorElRef.current : _docsTriggerRef.current;
+        next.docs = _computePopoverAnchor(dEl, showShareStudents ? _shareStudentsRef.current : _exportDialogRef.current, true);
       }
-      if (isJoinPopoverOpen) next.join = _computePopoverAnchor(_joinTriggerRef.current, 256, true, false);
-      if (isLiveStatusOpen) next.live = _computePopoverAnchor(_liveStatusTriggerRef.current, 288, false, false);
+      if (isJoinPopoverOpen) next.join = _computePopoverAnchor(_joinTriggerRef.current, _joinPopoverRef.current, true);
+      if (isLiveStatusOpen) next.live = _computePopoverAnchor(_liveStatusTriggerRef.current, _liveStatusRef.current, false);
+      if (showEngineStatus) next.engineMenuShift = _fitHeaderMenu(enginePanelRef.current, false);
+      if (showHelpMenu) next.help = _fitHeaderMenu(_helpMenuRef.current, true);
       setPopoverPos(next);
-      if (showEngineStatus && engineStatusRef.current) {
-        try {
-          const r = engineStatusRef.current.getBoundingClientRect();
-          const vw = window.innerWidth || 1280;
-          const maxShift = Math.max(0, Math.round(r.left - 12));
-          setEngineMenuShift(Math.max(0, Math.min(maxShift, Math.round((r.left + 288) - (vw - 12)))));
-        } catch (_) { setEngineMenuShift(0); }
-      }
-      if (showHelpMenu) {
-        try {
-          const btn = document.querySelector('[data-help-menu-toggle][aria-expanded="true"]') || document.querySelector('[data-help-menu-toggle]');
-          if (btn) {
-            const r = btn.getBoundingClientRect();
-            setHelpMenuShift(Math.max(0, Math.round(12 - (r.right - 284))));
-          }
-        } catch (_) {}
-      }
     };
     recompute();
-    window.addEventListener('resize', recompute);
-    window.addEventListener('scroll', recompute, true);
-    return () => {
-      window.removeEventListener('resize', recompute);
-      window.removeEventListener('scroll', recompute, true);
+    const panels = [_helpMenuRef, enginePanelRef, _textSettingsRef, _voiceSettingsRef, _exportDialogRef, _shareStudentsRef, _joinPopoverRef, _liveStatusRef]
+      .map(ref => ref.current).filter(Boolean);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(recompute) : null;
+    if (observer) {
+      panels.forEach(panel => observer.observe(panel));
+      const header = document.querySelector('header.allo-premium-header');
+      if (header) observer.observe(header);
+    }
+    const recomputeOutsidePanel = event => {
+      if (!panels.some(panel => panel.contains(event.target))) recompute();
     };
-  }, [showTextSettings, showVoiceSettings, showExportMenu, isJoinPopoverOpen, isLiveStatusOpen, showEngineStatus, showHelpMenu, headerCollapsed]);
+    window.addEventListener('resize', recompute);
+    window.addEventListener('scroll', recomputeOutsidePanel, true);
+    window.visualViewport?.addEventListener('resize', recompute);
+    window.visualViewport?.addEventListener('scroll', recompute);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', recompute);
+      window.removeEventListener('scroll', recomputeOutsidePanel, true);
+      window.visualViewport?.removeEventListener('resize', recompute);
+      window.visualViewport?.removeEventListener('scroll', recompute);
+    };
+  }, [showTextSettings, showVoiceSettings, showExportMenu, showShareStudents, isJoinPopoverOpen, isLiveStatusOpen, showEngineStatus, showHelpMenu, headerCollapsed]);
   React.useEffect(() => {
     if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
     const bump = () => setEngineStatusRev(n => n + 1);
@@ -1614,7 +1830,12 @@ function HeaderBar(props) {
     };
     const onKeyDown = (event) => {
       if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key === 'Escape') setShowEngineStatus(false);
+      if (event.key !== 'Escape') return;
+      if (engineStatusRef.current?.contains(document.activeElement)) {
+        event.preventDefault();
+        engineStatusRef.current.querySelector('[data-header-engine-status]')?.focus();
+      }
+      setShowEngineStatus(false);
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -1692,6 +1913,8 @@ function HeaderBar(props) {
     })();
     const ttsInfo = readingPiperLabel
       ? { name: 'Piper', mode: 'local', label: 'Piper · ' + readingPiperLabel }
+      : /_fast$/i.test(String(voiceId || ''))
+      ? { name: t('header.engine_kokoro_fast_name') || 'Heart Fast', mode: 'local', label: kokoroFastDownloading ? (t('header.engine_kokoro_fast_loading') || 'Fast Voice (local, loading…)') : (t('header.engine_kokoro_fast_local') || 'Fast Voice (local)') }
       : isKokoro
       ? { name: t('header.engine_kokoro_name') || 'Kokoro', mode: 'local', label: kokoroDownloading ? (t('header.engine_kokoro_loading') || 'Kokoro (local, loading…)') : (t('header.engine_kokoro_local') || 'Kokoro (local)') }
       : geminiTtsUsable
@@ -1805,12 +2028,12 @@ function HeaderBar(props) {
             <OverallIcon size={13} aria-hidden="true" />
             <span className={inToolbar ? 'hidden xl:inline' : undefined}>{overallLabel}</span>
           </span>
-          <span aria-hidden="true" className="h-3 w-px bg-current opacity-40"></span>
-          <span className="inline-flex items-center gap-1">
+            <span aria-hidden="true" className="allo-engine-detail h-3 w-px bg-current opacity-40"></span>
+            <span className="allo-engine-detail inline-flex items-center gap-1">
             <Sparkles size={13} aria-hidden="true" />
             <span className={inToolbar ? 'hidden xl:inline' : undefined}>{s.ai.name}</span>
           </span>
-          <span className="inline-flex items-center gap-1">
+            <span className="allo-engine-detail inline-flex items-center gap-1">
             <Volume2 size={13} aria-hidden="true" />
             <span className={inToolbar ? 'hidden xl:inline' : undefined}>{s.tts.name}</span>
           </span>
@@ -1827,7 +2050,8 @@ function HeaderBar(props) {
             role="dialog"
             aria-label={t('header.active_engines_aria') || 'Active AI and speech engines'}
             data-header-engine-popover
-            style={engineMenuShift ? { insetInlineStart: -engineMenuShift } : undefined}
+            ref={enginePanelRef}
+            style={popoverPos.engineMenuShift}
             className={`absolute start-0 top-full mt-1.5 z-[120] w-72 max-w-[calc(100vw-2rem)] rounded-xl border p-3 text-start text-xs shadow-xl normal-case tracking-normal ${_skin.panel}`}
           >
             <div className={`font-black text-xs uppercase tracking-wider mb-1 ${_skin.label}`}>{t('header.active_engines_heading') || 'Active Engines'}</div>
@@ -1860,10 +2084,9 @@ function HeaderBar(props) {
   const helpHasHistory = helpMenuAvailable && ((hintHistory || []).length > 0 || (toastHistoryCount || 0) > 0);
   const helpMenuTitle = homeToolsText('help_menu.title', 'Help');
   const helpButtonLabel = isHelpMode ? t('help_mode.deactivate') : (helpMenuAvailable ? helpMenuTitle : t('help_mode.activate'));
-  const handleHelpButton = (event) => {
+  const handleHelpButton = () => {
     if (isHelpMode || !helpMenuAvailable) { setShowHelpMenu(false); handleToggleIsHelpMode(); return; }
     if (showHelpOnboarding && typeof dismissHelpOnboarding === 'function') dismissHelpOnboarding();
-    try { const rect = event.currentTarget.getBoundingClientRect(); setHelpMenuShift(Math.max(0, Math.round(12 - (rect.right - 284)))); } catch (_) { setHelpMenuShift(0); }
     setShowHelpMenu(open => !open);
   };
   const helpDot = (helpHasHistory && !isHelpMode) ? <span aria-hidden="true" data-help-dot="" style={{ insetInlineEnd: '0.25rem' }} className="absolute top-1 w-2 h-2 bg-red-500 rounded-full border border-white/50"></span> : null;
@@ -1872,7 +2095,7 @@ function HeaderBar(props) {
   const helpMenu = (showHelpMenu && helpMenuAvailable) ? (
     <div ref={_helpMenuRef} data-help-menu="" data-help-ignore="true" data-help-menu-theme={theme || 'light'} role="group" aria-label={helpMenuTitle}
       style={{
-        right: -helpMenuShift,
+        ...popoverPos.help,
         zIndex: 10999,
         backgroundColor: theme === 'contrast' ? '#000000' : theme === 'dark' ? '#0f172a' : '#ffffff',
       }}
@@ -1884,12 +2107,12 @@ function HeaderBar(props) {
         </span>
         <span className={helpMenuDescClass}>{homeToolsText('help_menu.explain_desc', 'Turn this on, then click anything to see what it does.')}</span>
       </button>
-      <button type="button" data-help-key="header_tour_start" data-help-menu-tour="" onClick={() => { setShowHelpMenu(false); startAppTour(0); }} className={helpMenuRow}>
+      <button type="button" data-help-key="header_tour_start" data-help-menu-tour="" onClick={() => { try { window.__alloLastTourOpener = Array.from(document.querySelectorAll('[data-help-menu-toggle]')).find((el) => el.getClientRects && el.getClientRects().length) || null; } catch (_) {} setShowHelpMenu(false); startAppTour(0); }} className={helpMenuRow}>
         <span className="flex items-center gap-2 text-sm font-black"><MapIcon size={16} aria-hidden="true" />{homeToolsText('toolbar.tour_take', 'Take the app tour')}</span>
         <span className={helpMenuDescClass}>{homeToolsText('help_menu.tour_desc', 'A guided look at each area.')}</span>
       </button>
       {tourResumeStep > 0 && (
-        <button type="button" data-help-menu-tour-resume="" onClick={() => { setShowHelpMenu(false); startAppTour(tourResumeStep); }} className={helpMenuRow}>
+        <button type="button" data-help-menu-tour-resume="" onClick={() => { try { window.__alloLastTourOpener = Array.from(document.querySelectorAll('[data-help-menu-toggle]')).find((el) => el.getClientRects && el.getClientRects().length) || null; } catch (_) {} setShowHelpMenu(false); startAppTour(tourResumeStep); }} className={helpMenuRow}>
           <span className="text-xs font-bold">{homeToolsText('toolbar.tour_resume', 'Resume the tour where you left off')} ({homeToolsText('toolbar.guided_resume_step', 'Step {n}').replace('{n}', String(tourResumeStep + 1))})</span>
         </button>
       )}
@@ -1910,7 +2133,7 @@ function HeaderBar(props) {
     <button type="button"
       onClick={startGuidedModeFromHeader}
       data-help-key="header_guided_resume_chip"
-      className="inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 min-h-[2.5rem] rounded-xl border border-emerald-300/50 bg-emerald-500/20 px-3 text-xs font-black text-white hover:bg-emerald-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 transition-colors motion-reduce:transition-none"
+      className="inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 min-h-11 rounded-xl border border-emerald-300/60 bg-emerald-700/85 px-3 text-xs font-black text-white hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 transition-colors motion-reduce:transition-none"
       title={t('toolbar.guided_mode_resume_desc') || 'Continue your lesson from your saved step.'}
     >
       <MapIcon size={16} aria-hidden="true" />
@@ -1918,6 +2141,31 @@ function HeaderBar(props) {
       <span className="hidden sm:inline font-semibold text-emerald-100">{(t('toolbar.guided_resume_step') || 'Step {n}').replace('{n}', String((typeof guidedStep === 'number' ? guidedStep : 0) + 1))}</span>
     </button>
   ) : null;
+  // Narrow layouts show one group of the same controls at a time. The tour
+  // temporarily reveals the full toolbar without changing the user's choice.
+  const [moreSection, setMoreSection] = React.useState('tools');
+  const selectMoreSection = (id) => {
+    setShowHelpMenu(false);
+    setShowEngineStatus(false);
+    setMoreSection(id);
+  };
+  const navigateMoreSections = (event) => {
+    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+    if (!keys.includes(event.key)) return;
+    const buttons = Array.from(event.currentTarget.querySelectorAll('[data-more-section]'));
+    const index = buttons.indexOf(event.target);
+    if (index < 0) return;
+    const columns = buttons.filter(item => item.offsetTop === buttons[0].offsetTop).length;
+    const forward = window.getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1;
+    const vertical = columns === buttons.length ? 1 : columns;
+    const step = { ArrowLeft: -forward, ArrowRight: forward, ArrowDown: vertical, ArrowUp: -vertical };
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+      : (index + step[event.key] + buttons.length) % buttons.length;
+    event.preventDefault();
+    buttons[next].focus();
+    selectMoreSection(buttons[next].dataset.moreSection);
+  };
   const openJoinFromCompactHeader = () => {
     // The named, focus-trapped Join dialog lives in the full command surface.
     // Mark the handoff before expanding. The post-commit effect above focuses
@@ -1925,6 +2173,7 @@ function HeaderBar(props) {
     // the shared trap captures a valid element for dismissal restoration.
     // Not saved: opening Join must not keep the header expanded after a reload.
     _joinOpenAfterExpandRef.current = true;
+    setMoreSection('tools');
     setHeaderCollapsed(false);
   };
 
@@ -1944,6 +2193,7 @@ function HeaderBar(props) {
              line sits beside the role/engine line when it fits and wraps under it when it does not. */
           @media (min-width: 1024px) {
             .allo-premium-compact-cluster { flex-wrap: nowrap; }
+            .allo-premium-compact-cluster > :last-child { flex-shrink: 0; }
             .allo-premium-header .allo-premium-appbar-brand { flex-shrink: 1000; min-width: auto; }
             .allo-premium-header .allo-premium-context-block { min-width: 16rem; max-width: 48rem; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: .75rem; row-gap: .125rem; }
             .allo-premium-header .allo-premium-context-block > .allo-premium-pii-row { margin-top: 0; }
@@ -1954,11 +2204,54 @@ function HeaderBar(props) {
           .allo-premium-context-line, .allo-premium-pii-text { overflow-wrap: anywhere; }
           .allo-premium-compact-nav { scrollbar-width: none; }
           .allo-premium-compact-nav::-webkit-scrollbar { display: none; }
+          .allo-compact-help-label { display: none; }
+          @media (min-width: 640px) {
+            /* Use the available space at the selected text size. Keep the privacy notice
+               and live microphone status visible, with engine details one click away. */
+            .allo-premium-header[data-header-expanded="false"] { container: allo-header / inline-size; }
+            .allo-premium-compact-nav, .allo-premium-compact-nav > button, .allo-premium-appbar [data-compact-help-toggle] { min-width: 44px; }
+            @container allo-header (max-width: 80rem) {
+              .allo-premium-appbar .allo-engine-detail,
+              .allo-premium-appbar [data-compact-help-tip],
+              .allo-premium-compact-cluster [data-help-key="header_settings_toggle"] .allo-compact-desktop-label,
+              .allo-premium-compact-cluster [data-live-lamp="off"],
+              .allo-premium-compact-cluster [data-live-lamp="off"] + svg,
+              .allo-premium-compact-cluster [data-header-lesson-map-toggle] [aria-hidden="true"] { display: none; }
+              .allo-premium-compact-cluster [data-live-lamp="off"] ~ .allo-compact-desktop-label,
+              .allo-premium-compact-cluster [data-header-lesson-map-toggle] .allo-compact-label,
+              .allo-premium-compact-cluster [data-help-key="header_settings_toggle"] .allo-compact-phone-label { display: inline; }
+              .allo-premium-appbar .allo-compact-help-label { display: inline; margin-inline-start: .3rem; }
+              .allo-premium-compact-cluster { gap: .375rem; }
+              .allo-premium-compact-cluster > button, .allo-premium-compact-cluster :is([data-help-key="header_settings_toggle"], [data-compact-help-toggle]) { min-width: 44px; padding-inline: .5rem; }
+              /* Keep the same touch targets when the font library adds its general nav and button padding. */
+              .allo-premium-appbar .allo-premium-compact-nav { gap: .25rem; }
+              .allo-premium-appbar .allo-premium-compact-nav > button { min-width: 44px; padding-inline: .5rem; }
+              .allo-premium-header .allo-premium-appbar .allo-premium-compact-cluster > button,
+              .allo-premium-header .allo-premium-appbar :is([data-header-engine-status], [data-compact-help-toggle], [data-help-key="header_settings_toggle"], [data-help-key="header_live_status"]) { padding-block: .25rem; }
+            }
+            @container allo-header (max-width: 64rem) {
+              .allo-premium-header .allo-premium-appbar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .625rem; padding-block: .25rem; }
+              .allo-premium-header .allo-premium-appbar-brand { display: contents; }
+              .allo-premium-appbar .allo-compact-brand-mark { grid-area: 1 / 1; }
+              .allo-premium-header .allo-premium-compact-cluster { grid-area: 1 / 2; width: 100%; flex-wrap: wrap; }
+              .allo-premium-header .allo-premium-context-block { grid-area: 2 / 1 / 3 / -1; min-width: 0; max-width: none; flex-flow: row nowrap; align-items: center; justify-content: flex-start; gap: .875rem; }
+              .allo-premium-header .allo-premium-context-block > div { flex-shrink: 0; max-width: 50%; }
+              .allo-premium-header .allo-premium-context-block > .allo-premium-pii-row { margin-top: 0; }
+            }
+            @container allo-header (max-width: 40rem) {
+              .allo-premium-appbar .allo-premium-brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+              .allo-premium-compact-cluster { gap: .25rem; }
+            }
+            @container allo-header (max-width: 29rem) {
+              .allo-premium-appbar .allo-compact-brand-mark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+              .allo-premium-header .allo-premium-compact-cluster { grid-column: 1 / -1; justify-content: space-between; }
+            }
+          }
           .allo-header-settings-dialog { max-height: calc(100dvh - 8rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
           /* Expanded Option 1 Command Tray — self-contained CSS so zero unbuilt Tailwind arbitrary classes are needed */
-          .allo-premium-header[data-header-expanded="true"] { padding-top: .75rem !important; padding-bottom: .75rem !important; }
-          .allo-expanded-shell { display: flex; flex-direction: column; gap: .5rem; width: 100%; min-width: 0; }
-          .allo-expanded-brand-bar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .4rem 1rem; width: 100%; min-width: 0; }
+          .allo-premium-header[data-header-expanded="true"] { padding-top: .5rem !important; padding-bottom: .5rem !important; }
+          .allo-expanded-shell { display: flex; flex-direction: column; gap: .375rem; width: 100%; min-width: 0; }
+          .allo-expanded-brand-bar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .3rem .85rem; width: 100%; min-width: 0; }
           .allo-expanded-brand-copy { flex: 1 1 20rem; min-width: 0; }
           .allo-expanded-brand-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; flex-shrink: 0; }
           .allo-expanded-tagline { margin-top: .2rem; font-size: .8125rem; line-height: 1.3; }
@@ -1971,8 +2264,8 @@ function HeaderBar(props) {
           .allo-expanded-xp-row { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; line-height: 1; margin-bottom: .25rem; }
           .allo-expanded-xp-label { font-size: .625rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .82; }
           .allo-expanded-xp-nums { font-size: .6875rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
-          .allo-expanded-deck { gap: .45rem !important; width: 100% !important; align-items: stretch !important; }
-          .allo-expanded-utility-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; width: 100%; border-radius: 1rem; padding: .25rem .5rem; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.055); backdrop-filter: blur(16px); }
+          .allo-expanded-deck { gap: .35rem !important; width: 100% !important; align-items: stretch !important; }
+          .allo-expanded-utility-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; width: 100%; border-radius: .875rem; padding: .2rem .45rem; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.055); backdrop-filter: blur(16px); }
           .allo-expanded-utility-right { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .375rem .5rem; min-width: 0; }
           .allo-expanded-subbar { border: 0; background: transparent; padding: .125rem; box-shadow: none; }
           .allo-expanded-divider { width: 1px; height: 1.35rem; background: rgba(255,255,255,.16); margin: 0 .125rem; flex-shrink: 0; }
@@ -1986,10 +2279,11 @@ function HeaderBar(props) {
           .allo-expanded-live-active:hover { background: #065f46; }
           .allo-expanded-actions { border-radius: 1rem !important; padding: .3rem .6rem !important; border: 1px solid rgba(255,255,255,.14) !important; background: rgba(15,23,42,.38) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.05) !important; }
           .allo-expanded-actions-right { display: flex; flex-direction: column; align-items: stretch; gap: .5rem; min-width: 0; }
-          .allo-expanded-lang-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+          .allo-expanded-lang-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-width: 0; max-width: 100%; flex: 0 1 auto; }
           .allo-expanded-lang-label { font-size: .6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: rgba(199,210,254,.88); white-space: nowrap; }
-          .allo-expanded-lang { transform: none !important; }
-          .allo-expanded-lang > div { flex-direction: row !important; flex-wrap: wrap; align-items: center !important; gap: .375rem !important; }
+          .allo-expanded-lang { transform: none !important; min-width: 0; max-width: 100%; }
+          .allo-expanded-lang > div { flex-direction: row !important; flex-wrap: wrap; align-items: center !important; gap: .375rem !important; min-width: 0; max-width: 100%; }
+          .allo-expanded-lang [data-ui-language-selector] :is([data-ui-lang-status-notice],[data-ui-lang-ai-note]) { min-width: 0; max-width: 100%; }
           .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang [class*="bg-white"] { background: rgba(15,23,42,.62) !important; border-color: rgba(255,255,255,.16) !important; box-shadow: none !important; padding: .15rem .35rem !important; }
           .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang [class*="bg-white"]:hover { border-color: rgba(165,180,252,.45) !important; }
           .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang [class*="bg-indigo-100"] { background: rgba(129,140,248,.22) !important; color: #e0e7ff !important; }
@@ -1997,8 +2291,11 @@ function HeaderBar(props) {
           .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang input[type="text"] { color: #f8fafc !important; }
           .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang select option { background-color: #ffffff; color: #0f172a; }
           .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang input[type="text"]::placeholder { color: rgba(203,213,225,.78) !important; }
-          .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang button { color: #e0e7ff !important; }
-          .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang button:hover:not(:disabled) { background: rgba(255,255,255,.16) !important; color: #ffffff !important; }
+          .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang button:not([data-ui-lang-status-notice] button) { color: #e0e7ff !important; }
+          .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang button:not([data-ui-lang-status-notice] button):hover:not(:disabled) { background: rgba(255,255,255,.16) !important; color: #ffffff !important; }
+          html:not(.dark):not(.theme-dark):not(.theme-contrast) .allo-premium-header[data-header-theme="light"] .allo-expanded-lang [data-ui-lang-status-notice] button:hover:not(:disabled) { background: #fcd34d !important; color: #451a03 !important; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang [data-ui-lang-status-notice] button:hover:not(:disabled),
+          .allo-premium-header[data-header-theme="dark"] .allo-expanded-lang [data-ui-lang-status-notice] button:hover:not(:disabled) { background: #334155 !important; color: #ffffff !important; border-color: #94a3b8 !important; }
           .allo-premium-header[data-header-theme="contrast"] .allo-expanded-utility-strip,
           .allo-premium-header[data-header-theme="contrast"] .allo-expanded-actions,
           .allo-premium-header[data-header-theme="contrast"] .allo-expanded-subbar { background: #000000 !important; border-color: #facc15 !important; }
@@ -2062,15 +2359,209 @@ function HeaderBar(props) {
             :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog label[data-overlay-active="true"] * { color: #000000 !important; }
             :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }
             :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:disabled * { color: #cbd5e1 !important; }
-            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(.allo-header-settings-dialog,[aria-labelledby="header-documents-dialog-title"],[aria-labelledby="header-share-students-title"],[data-live-status-dialog],[aria-labelledby="header-join-session-title"],[aria-labelledby="header-setup-options-title"]) :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+            :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is(.allo-header-settings-dialog,[aria-labelledby="header-documents-dialog-title"],[aria-labelledby="header-share-students-title"],[data-live-status-dialog],[aria-labelledby="header-join-session-title"],[aria-labelledby="header-setup-options-title"]) :focus-visible { outline: 2px solid #93c5fd !important; outline-offset: 2px !important; }
           }
           @media (min-width: 1024px) {
             .allo-expanded-utility-strip { justify-content: space-between !important; }
-            .allo-expanded-actions { width: 100% !important; margin-left: 0 !important; justify-content: space-between !important; }
-            .allo-expanded-actions-right { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+            .allo-expanded-actions { width: 100% !important; margin-left: 0 !important; flex-wrap: wrap !important; justify-content: space-between !important; }
+            .allo-expanded-actions-right { flex: 1 1 28rem; min-width: min(100%, 28rem); max-width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
             .allo-expanded-utility-cluster { border-color: transparent !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; }
           }
+          /* More uses the same button instances at every width. Keep the desktop
+             toolbar and tour targets intact. On small screens, group by task. */
+          .allo-premium-header[data-header-expanded="true"] { container: allo-more / inline-size; }
+          .allo-more-nav, .allo-more-label { display: none; }
+          .allo-expanded-brand-actions { max-width: 100%; min-width: 0; }
+          .allo-expanded-brand-actions > .relative { z-index: 150; }
+          .allo-expanded-brand-actions [data-header-engine-status] { line-height: 1.25; }
+          .allo-expanded-brand-actions [data-expanded-help-tip] { color: #ffffff; background: #312e81; }
+          .allo-premium-header[data-header-theme="contrast"] :is([data-expanded-help-tip],[data-compact-help-tip]) { background: #000000 !important; color: #facc15 !important; border-color: #facc15 !important; }
+          .allo-expanded-shell [data-help-menu-toggle] { display: inline-flex; align-items: center; gap: .375rem; }
+          .allo-expanded-shell .allo-expanded-help-label { display: inline; font-size: .75rem; font-weight: 700; }
+          .allo-expanded-shell .allo-expanded-lang :is(input[type="text"], select) { min-width: 0; }
+          .allo-expanded-lang [data-help-key="ui_lang_manual_input"] { width: 8.5rem; }
+          .allo-expanded-shell [data-help-menu] { overflow-wrap: anywhere; }
+          .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang [data-ui-lang-ai-note] { color: #e0e7ff !important; }
+          .allo-premium-header[data-header-theme="contrast"] .allo-expanded-lang [data-ui-lang-status-notice] { background: #000000 !important; border: 2px solid #facc15 !important; color: #facc15 !important; }
+          .allo-premium-header[data-header-theme="contrast"] .allo-expanded-lang [data-ui-lang-status-notice] button { background: #000000 !important; border: 1px solid #facc15 !important; color: #facc15 !important; }
+          .allo-premium-header[data-header-theme="contrast"] .allo-expanded-lang [data-ui-lang-ai-note] { color: #facc15 !important; }
+          .allo-premium-header[data-header-theme="contrast"] .allo-expanded-shell button:is(:hover:not(:disabled),[aria-pressed="true"],[aria-current="page"],[aria-haspopup][aria-expanded="true"]) {
+            background: #facc15 !important; color: #000 !important;
+          }
+          .allo-premium-header[data-header-theme="contrast"] .allo-expanded-shell button:is(:hover:not(:disabled),[aria-pressed="true"],[aria-current="page"],[aria-haspopup][aria-expanded="true"])
+            :is(span,svg,div,kbd) { color: #000 !important; border-color: #000 !important; }
+          @container allo-more (min-width: 72rem) and (max-width: 79rem) {
+            .allo-expanded-lang-wrap .allo-expanded-lang-label { display: none; }
+          }
+          .allo-expanded-brand-copy { display: contents; }
+          .allo-expanded-brand-bar .allo-expanded-tagline { order: 1; flex: 1 1 20rem; min-width: 0; margin-top: 0; }
+          .allo-expanded-brand-bar .allo-expanded-actions,
+          .allo-expanded-brand-bar .allo-expanded-brand-actions { order: 2; margin-inline-start: auto; }
+          .allo-expanded-brand-bar .allo-expanded-legal { order: 3; flex: 1 1 100%; margin-top: 0; }
+          .allo-expanded-brand-bar { align-items: center; }
+          .allo-expanded-shell :is([data-help-key="header_rerun_wizard"], [data-help-key="header_about"]) {
+            display: inline-flex; align-items: center; gap: .375rem;
+          }
+          .allo-expanded-shell :is([data-help-key="header_rerun_wizard"], [data-help-key="header_about"], [data-help-key="header_settings_theme"]) .allo-more-label {
+            display: inline; font-size: .75rem; font-weight: 600;
+          }
+          .allo-expanded-shell [data-help-key="header_settings_anim"][aria-pressed="true"] {
+            background: #0f766e; color: #fff; border: 1px solid #5eead4;
+          }
+          @container allo-more (min-width: 72rem) {
+            .allo-expanded-brand-bar > .allo-expanded-brand-copy > :first-child { flex: 0 0 auto; }
+            .allo-expanded-brand-bar .allo-expanded-tagline { flex: 1 1 22rem; min-width: 0; }
+            .allo-expanded-brand-bar .allo-expanded-legal { flex: 1 1 100%; }
+            .allo-expanded-actions-right, .allo-expanded-actions-right > div { gap: .375rem; }
+            .allo-expanded-actions-right button { padding-inline: .5rem; }
+            .allo-expanded-shell .allo-expanded-deck [data-help-key="header_dashboard"] > .hidden { display: inline; }
+            .allo-expanded-shell [data-help-key="header_settings_theme"] .allo-more-value { display: none; }
+          }
+          @media (max-width: 639px), (max-height: 420px) {
+            .allo-premium-header[data-header-expanded="true"] { padding: .5rem .625rem !important; }
+          }
+          @container allo-more (max-width: 72rem) {
+            .allo-expanded-shell .allo-expanded-tagline,
+            .allo-expanded-shell [data-expanded-help-tip],
+            .allo-expanded-shell .allo-expanded-divider,
+            .allo-expanded-shell .allo-engine-detail,
+            .allo-expanded-shell h1 + [aria-hidden="true"] { display: none; }
+            .allo-expanded-brand-bar { gap: .125rem .5rem; }
+            .allo-expanded-brand-bar h1 { gap: .375rem; font-size: 1.125rem; }
+            .allo-expanded-brand-bar h1 > [aria-hidden="true"] { padding: .25rem; border-radius: .625rem; }
+            .allo-expanded-brand-bar h1 svg { width: 1.375rem; height: 1.375rem; }
+            .allo-expanded-brand-actions { gap: .375rem; flex-shrink: 1; margin-inline-start: auto; }
+            .allo-expanded-brand-actions > .relative { min-width: 0; max-width: 100%; }
+            .allo-expanded-brand-actions :is([data-header-engine-status], [data-help-key="header_settings_toggle"]) {
+              max-width: 100%; padding: .25rem .625rem; gap: .25rem; flex-wrap: wrap; justify-content: center;
+            }
+            .allo-expanded-brand-actions [data-engine-overall-marker] > span { display: inline; overflow-wrap: anywhere; }
+            .allo-expanded-brand-bar .allo-expanded-legal { width: 100%; gap: 0 .75rem; }
+            .allo-expanded-legal > span { font-size: .75rem; line-height: 1.4; padding: .125rem 0; background: transparent; border-color: transparent; overflow-wrap: anywhere; border-radius: .5rem; }
+            .allo-expanded-legal .allo-expanded-pii-chip > svg { flex: none; }
+            .allo-expanded-legal .allo-expanded-rights-chip { color: #c7d2fe; }
+            .allo-expanded-shell:not([data-more-current="all"]) .allo-more-nav {
+              display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .25rem;
+              padding: .25rem; background: rgba(2,6,23,.38); border-radius: .875rem;
+            }
+            .allo-more-nav button {
+              display: flex; align-items: center; justify-content: center; gap: .375rem;
+              font-size: .8125rem; font-weight: 700; line-height: 1.25;
+              padding: .375rem .5rem; min-width: 0; border-radius: .625rem; color: #e0e7ff; overflow-wrap: anywhere;
+            }
+            .allo-more-nav button > svg { flex: none; }
+            .allo-more-nav button:hover { background: rgba(255,255,255,.1); }
+            .allo-more-nav button[aria-pressed="true"] { color: #1e1b4b; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.16); }
+            .allo-more-nav button[aria-pressed="true"] > span { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 2px; }
+            .allo-expanded-shell:not([data-more-current="all"]) .allo-expanded-deck {
+              display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .5rem;
+            }
+            .allo-expanded-shell:not([data-more-current="all"]) :is(.allo-expanded-utility-strip,.allo-expanded-utility-right,
+              .allo-expanded-subbar,.allo-expanded-destinations,.allo-expanded-actions,.allo-expanded-actions-right,
+              .allo-expanded-utility-cluster,.allo-expanded-actions-right > .flex) { display: contents; }
+            .allo-expanded-shell:not([data-more-current="all"]) .allo-expanded-deck [data-more-pane] { min-width: 0; }
+            .allo-expanded-shell:not([data-more-current="tools"],[data-more-current="all"]) [data-more-pane="tools"],
+            .allo-expanded-shell:not([data-more-current="reading"],[data-more-current="all"]) [data-more-pane="reading"],
+            .allo-expanded-shell:not([data-more-current="setup"],[data-more-current="all"]) [data-more-pane="setup"],
+            .allo-expanded-shell:not([data-more-current="language"],[data-more-current="all"]) [data-more-pane="language"],
+            .allo-expanded-shell .allo-more-session:empty { display: none !important; }
+            .allo-expanded-shell:not([data-more-current="all"]) .allo-expanded-deck button:not([data-help-menu] button, .allo-expanded-lang button, .allo-header-sheet button) {
+              display: flex; align-items: center; justify-content: flex-start; width: 100%;
+              gap: .5rem; padding: .5rem .75rem; min-width: 0; height: auto;
+              font-size: .8125rem; line-height: 1.35; font-weight: 600; text-align: start;
+              white-space: normal; overflow-wrap: anywhere; border-radius: .75rem;
+            }
+            .allo-expanded-shell .allo-expanded-deck :is(.allo-expanded-ghost-btn,[data-help-key="global_mute_toggle"],[data-help-key="read_this_page_toggle"]) {
+              border: 1px solid rgba(255,255,255,.16); background-color: rgba(255,255,255,.075); color: white;
+            }
+            .allo-expanded-shell .allo-expanded-deck button > svg { flex: none; }
+            .allo-expanded-shell .allo-expanded-deck button > :is(.hidden,.allo-more-label,.whitespace-nowrap) {
+              display: inline; min-width: 0; font-size: inherit; line-height: inherit; white-space: normal;
+            }
+            .allo-expanded-shell .allo-expanded-deck [data-help-key="header_ai_backend"] > .hidden { display: none; }
+            .allo-expanded-shell .allo-expanded-deck button > svg:last-child:not(:only-child) { margin-inline-start: auto; }
+            .allo-expanded-shell :is(#tour-header-settings,#tour-header-utils,.allo-expanded-utility-cluster) > .relative > button { height: 100% !important; }
+            .allo-expanded-shell .allo-more-session > div, .allo-expanded-shell .allo-more-session > button { height: 100%; }
+            .allo-expanded-shell .allo-expanded-deck .allo-more-session button[data-help-key="header_session_status"] { width: 44px !important; min-width: 44px !important; min-height: 44px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+            .allo-expanded-shell .allo-more-session > .flex,
+            .allo-expanded-shell .allo-more-session > .flex > div:has([data-help-key="header_session_status"]) { width: 100%; justify-content: space-between; }
+            .allo-expanded-shell .allo-more-session:not([data-more-pane]) { grid-column: 1 / -1; }
+            .allo-expanded-shell .allo-more-label .allo-more-value { display: block; font-size: .75rem; font-weight: 500; }
+            .allo-expanded-shell .allo-expanded-deck .allo-more-value { opacity: .94; }
+            .allo-expanded-shell .allo-expanded-deck .allo-more-state {
+              display: inline-block; font-size: .6875rem; font-weight: 700; line-height: 1.3; padding: .0625rem .3125rem;
+              background: rgba(2,6,23,.32); border-radius: .375rem; margin-inline-start: .25rem;
+            }
+            .allo-premium-header[data-header-theme="contrast"] .allo-more-state { background: transparent; border: 1px solid currentColor; }
+            /* These icons are shared controls. Use their own translated,
+               state-dependent accessible labels so the visible copy stays in sync. */
+            .allo-expanded-shell .allo-expanded-deck [data-help-key="global_mute_toggle"]::after,
+            .allo-expanded-lang button[aria-label]:not([data-help-key="ui_lang_manual_submit"])::after { content: attr(aria-label); }
+            .allo-expanded-shell .allo-expanded-lang-wrap { width: 100%; min-width: 0; grid-column: 1 / -1; justify-content: flex-start; }
+            .allo-expanded-lang-wrap .allo-expanded-lang-label { display: block; font-size: .75rem; white-space: normal; }
+            .allo-expanded-shell .allo-expanded-lang { width: 100%; }
+            .allo-expanded-shell .allo-expanded-lang [data-ui-language-selector]:has(select) {
+              display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); align-items: stretch !important;
+            }
+            .allo-expanded-lang [data-ui-language-selector] > div:has(select) { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+            .allo-expanded-lang [data-ui-language-selector] div:has(> select) { flex: 1 1 100%; min-width: 0; max-width: 100%; }
+            .allo-expanded-lang [data-ui-language-selector] > div:has([data-help-key="ui_lang_manual_input"]) { display: flex; flex-wrap: wrap; align-items: stretch; gap: .375rem; min-width: 0; max-width: 100%; }
+            .allo-expanded-lang [data-ui-language-selector] div:has(> [data-help-key="ui_lang_manual_input"]) { flex: 1 1 11rem; min-width: 0; max-width: 100%; }
+            .allo-expanded-lang [data-ui-language-selector] :is(select,input[type="text"]) { flex: 1 1 auto; width: auto; min-width: 0; }
+            .allo-expanded-lang [data-ui-language-selector] :is([data-ui-lang-status-notice],[data-ui-lang-ai-note]) {
+              grid-column: 1 / -1; max-width: none; line-height: 1.4; font-size: .75rem; text-align: start;
+            }
+            .allo-expanded-lang [data-ui-language-selector] button[aria-label] {
+              flex: 1; gap: .375rem; font-size: .75rem; line-height: 1.3;
+              font-weight: 600; text-align: start; overflow-wrap: anywhere; hyphens: auto;
+            }
+            .allo-expanded-lang button[aria-label] svg { flex: none; }
+            .allo-expanded-lang [data-ui-language-selector] button[data-help-key="ui_lang_manual_submit"] { flex: 0 0 44px; }
+            .allo-premium-header[data-header-theme="contrast"] .allo-expanded-shell button:not(:hover):not([aria-pressed="true"]):not([aria-current="page"]):not([aria-haspopup][aria-expanded="true"]):not(:disabled) {
+              background: #000 !important; border: 1px solid #facc15 !important; color: #facc15 !important;
+            }
+            .allo-premium-header[data-header-theme="contrast"] .allo-expanded-legal > span { padding-inline: .5rem; }
+          }
+          @container allo-more (max-width: 30rem) {
+            .allo-expanded-shell:not([data-more-current="all"]) :is(.allo-more-nav,.allo-expanded-deck) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+            .allo-expanded-shell .allo-more-session { grid-column: 1 / -1; }
+             .allo-expanded-shell:not([data-more-current="all"]) .allo-expanded-deck .allo-more-session button[data-help-key="header_session_start"] { justify-content: center; }
+          }
+          @container allo-more (max-width: 36rem) {
+            .allo-expanded-shell:not([data-more-current="all"]) .allo-expanded-deck button:not([data-help-menu] button,.allo-expanded-lang button,.allo-header-sheet button) { gap: .375rem; padding-inline: .5rem; }
+            .allo-expanded-legal .allo-expanded-rights-chip { font-size: .75rem; }
+            .allo-expanded-brand-bar h1 > [aria-hidden="true"] { display: none; }
+            .allo-expanded-brand-bar .allo-premium-brand-name { position: static; width: auto; height: auto; clip: auto; margin: 0; }
+            .allo-more-nav button { gap: .25rem; padding-inline: .25rem; }
+          }
+          @container allo-more (max-width: 21rem) {
+            .allo-expanded-brand-bar h1 > [aria-hidden="true"] { display: inline-flex; }
+            .allo-expanded-brand-bar .allo-premium-brand-name { position: absolute; width: 1px; height: 1px; clip: rect(0,0,0,0); overflow: hidden; }
+            .allo-expanded-brand-actions :is([data-header-engine-status], [data-help-key="header_settings_toggle"]) { padding-inline: .375rem; }
+            .allo-expanded-shell .allo-expanded-deck button > :is(.hidden,.allo-more-label,.whitespace-nowrap) { hyphens: auto; }
+          }
+          @container allo-more (max-width: 18rem) {
+            .allo-expanded-brand-bar h1 > [aria-hidden="true"], .allo-more-nav button > svg { display: none; }
+            .allo-expanded-brand-bar .allo-expanded-brand-actions { width: 100%; justify-content: space-between; }
+            .allo-expanded-shell [data-help-key="header_view_student"] > svg { display: none; }
+          }
+          @container allo-more (max-width: 14rem) {
+            .allo-expanded-shell:not([data-more-current="all"]) :is(.allo-more-nav,.allo-expanded-deck) { grid-template-columns: minmax(0,1fr); }
+          }
+          /* Give AlloBot its own space beside the Map controls, above the privacy
+             line. A moved avatar no longer occupies a place in this row. */
+          [data-lesson-map-voice-slot] { display: none; }
+          /* Room for the adjacent corners of the desktop voice controls. */
+          @media (min-width: 769px) and (pointer: fine) {
+            [data-lesson-resource-bar] [data-lesson-voice-slot] { margin-inline-start: 14px; }
+          }
+          @media (max-width: 767px) {
+            [data-lesson-map-voice-slot] { display: block; flex: none; width: 64px; height: 64px; grid-area: 1 / 3; }
+            body:has([data-allobot-control-surface]:not([data-allobot-default-rest])) [data-lesson-map-voice-slot] { display: none; }
+          }
           @media (max-width: 639px) {
+            .allo-premium-compact-cluster:has(+ [data-lesson-map-voice-slot]) { flex: 1 1 0; }
             .allo-premium-appbar { flex-wrap: wrap; align-content: center; column-gap: .5rem; row-gap: .375rem; padding-block: .25rem; }
             .allo-premium-appbar-brand { display: contents; }
             .allo-premium-appbar [data-header-engine-status],
@@ -2080,12 +2571,19 @@ function HeaderBar(props) {
             .allo-premium-compact-cluster .allo-compact-secondary,
             .allo-premium-compact-cluster [data-live-lamp],
             .allo-premium-compact-cluster .allo-compact-desktop-label { display: none; }
-            .allo-premium-compact-cluster { width: 100%; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; justify-content: stretch; }
-            .allo-premium-compact-cluster > :last-child { grid-column: 3; }
-            .allo-premium-compact-cluster > :nth-child(2):not(:last-child) { justify-self: center; min-width: 0; max-width: 100%; }
-            .allo-premium-compact-cluster button { padding-inline: .5rem; min-width: 44px; line-height: 1.15; }
-            .allo-premium-compact-cluster button span { overflow-wrap: anywhere; }
+            .allo-premium-compact-cluster { width: 100%; display: flex; flex-wrap: wrap; gap: .25rem; justify-content: space-between; container: allo-toolbar / inline-size; }
+            .allo-premium-compact-cluster > * { flex: 1 0 min-content; min-width: 44px; max-width: 100%; }
+            .allo-premium-compact-cluster > :last-child, .allo-premium-compact-nav { flex: 0 0 auto; }
+            .allo-premium-compact-cluster button { padding-inline: .25rem; min-width: 44px; max-width: 100%; line-height: 1.2; }
+            .allo-premium-compact-cluster button span { overflow-wrap: break-word; }
             .allo-premium-compact-cluster .allo-compact-phone-label { display: inline; }
+            .allo-premium-compact-cluster [data-header-lesson-map-toggle] .allo-compact-label { display: inline; white-space: normal; }
+            .allo-premium-compact-cluster [data-header-lesson-map-toggle] [aria-hidden="true"] { display: none; }
+            .allo-premium-compact-cluster:has([data-header-lesson-map-toggle]) :is([data-help-key="header_dashboard"],[data-help-key="header_session_start"]) svg { display: none; }
+            @container allo-toolbar (max-width: 17.5rem) {
+              .allo-premium-compact-cluster:has([data-help-key="header_session_start"]):has([data-header-lesson-map-toggle]) > * { flex: 1 1 calc(50% - .25rem); justify-content: center; }
+              .allo-premium-compact-cluster :is([data-help-key="header_dashboard"],[data-help-key="header_settings_toggle"]) { width: 100%; }
+            }
             .allo-premium-brand-name { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
             /* Hidden from sight, not from screen readers: display none here removed the page h1 on phones. */
             .allo-premium-appbar .allo-compact-brand-mark { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -2093,9 +2591,68 @@ function HeaderBar(props) {
             /* Phones: the open resource already names the view, so the role/view line stays for screen readers only; the privacy reminder stays visible. */
             .allo-premium-context-line { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
             .allo-premium-context-block > .allo-premium-pii-row { margin-top: 0; }
-            .allo-header-settings-dialog { top: 5rem !important; right: .75rem !important; left: .75rem !important; width: auto !important; max-height: calc(100dvh - 6rem); padding: 1rem !important; }
             .allo-reading-theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
             .allo-reading-theme-grid .allo-reading-theme-swatch > span:last-child { overflow: visible !important; text-overflow: clip !important; white-space: normal !important; }
+          }
+          /* Keep the title and Close visible even when the content scrolls.
+             A tall label must grow its row instead of shrinking a neighbour. */
+          .allo-header-sheet {
+            display: flex; flex-direction: column; width: min(24rem, calc(100vw - 1.5rem));
+            max-height: calc(100dvh - 1.5rem); padding: 0 !important; overflow-y: auto;
+            overscroll-behavior: contain; overflow-wrap: anywhere; text-align: start;
+          }
+          .allo-header-sheet.allo-header-settings-dialog { width: min(27rem, calc(100vw - 1.5rem)); }
+          .allo-header-sheet > :first-child { flex: none; padding: .375rem .75rem .375rem 1rem; gap: .625rem; }
+          .allo-header-sheet > :first-child button { flex: none; min-width: 44px; min-height: 44px; }
+          .allo-header-sheet + [aria-hidden="true"].fixed,
+          [aria-hidden="true"].fixed:has(+ .allo-header-sheet) { background-color: rgba(2, 6, 23, .48); }
+          .allo-header-sheet .allo-sheet-scroll {
+            overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: .5rem;
+            min-height: min(5rem, 25dvh); padding: .75rem 1rem 1rem;
+          }
+          .allo-header-sheet .allo-sheet-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .375rem; padding: .25rem .75rem .75rem; }
+          .allo-header-sheet .allo-sheet-list button { min-height: 44px; height: auto; white-space: normal; }
+          .allo-header-sheet .allo-sheet-list button:not([data-help-key="export_pdf"]) { text-align: start; }
+          .allo-header-sheet :where(input, select, summary) { min-width: 0; max-width: 100%; }
+          .allo-header-sheet summary { min-height: 44px; display: flex; align-items: center; }
+          .allo-header-sheet input:is([type="checkbox"], [type="radio"]) { flex: 0 0 auto; width: 16px; height: 16px; min-width: 16px; min-height: 16px; }
+          [dir="rtl"] .allo-header-sheet.right-4 { right: auto; left: 1rem; }
+          [dir="rtl"] .allo-header-sheet.right-20 { right: auto; left: 5rem; }
+          [dir="rtl"] [data-live-status-dialog] { text-align: start; right: auto; left: 1rem; }
+          [dir="rtl"] [data-switch-track="true"] > [data-switch-thumb="true"].left-1 { left: auto; right: 0.25rem; }
+          [dir="rtl"] [data-switch-track="true"] > [data-switch-thumb="true"].left-6 { left: auto; right: 1.5rem; }
+          @media (min-width: 640px) { [dir="rtl"] #tour-header-actions { margin-left: 0; margin-right: auto; } }
+          [dir="rtl"] [data-header-join-submit] svg { transform: scaleX(-1); }
+          .allo-header-sheet input[type="range"] { -webkit-appearance: none; appearance: none; height: 44px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; cursor: pointer; }
+          .allo-header-sheet input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: #cbd5e1; }
+          .allo-header-sheet input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; margin-top: -6px; width: 18px; height: 18px; border-radius: 9999px; background: #4f46e5; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+          .allo-header-sheet input[type="range"]::-moz-range-track { height: 6px; border-radius: 9999px; background: #cbd5e1; }
+          .allo-header-sheet input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 9999px; background: #4f46e5; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-sheet input[type="range"]::-webkit-slider-runnable-track { background: #475569; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-sheet input[type="range"]::-moz-range-track { background: #475569; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-sheet input[type="range"]::-webkit-slider-thumb { background: #818cf8; border-color: #0f172a; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-header-sheet input[type="range"]::-moz-range-thumb { background: #818cf8; border-color: #0f172a; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-sheet input[type="range"]::-webkit-slider-runnable-track { background: #facc15; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-sheet input[type="range"]::-moz-range-track { background: #facc15; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-sheet input[type="range"]::-webkit-slider-thumb { background: #000; border: 2px solid #facc15; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-sheet input[type="range"]::-moz-range-thumb { background: #000; border: 2px solid #facc15; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-sheet [data-header-join-submit] { background: #facc15 !important; color: #000 !important; border: 2px solid #facc15 !important; opacity: 1 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-sheet [data-header-join-submit]:disabled { background: #000 !important; color: #cbd5e1 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-sheet [data-header-join-submit] svg { color: currentColor !important; }
+          .allo-header-sheet button { max-width: 100%; }
+          .allo-header-sheet [data-help-key="header_settings_text_size"] > button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+          .allo-header-sheet :where(button, summary) > svg { flex: none; }
+          .allo-header-sheet :is([data-header-reading-aids-fold],[data-header-theme-overlay-fold]) > summary::after {
+            content: ''; flex: none; width: .5rem; height: .5rem; border: solid currentColor;
+            border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 .25rem .25rem;
+          }
+          .allo-header-sheet details[open] > summary::after { transform: rotate(225deg); margin-block: .25rem 0; }
+          .allo-header-sheet summary > span:first-child { flex: 1; }
+          .allo-header-sheet [data-help-key="header_settings_text_reset"] { min-height: 44px; margin-inline-start: auto; margin-top: .375rem; }
+          [aria-labelledby="header-setup-options-title"] { max-height: 100%; }
+          @media (max-height: 420px) {
+            .allo-header-sheet > :first-child { padding-block: .2rem; }
+            .allo-header-sheet .allo-sheet-scroll { padding-block: .5rem; }
           }
           .allo-premium-header :where(button, a, summary, input, select, textarea, label),
           .allo-header-settings-dialog :where(button, a, summary, input, select, textarea, label),
@@ -2136,7 +2693,7 @@ function HeaderBar(props) {
           }
         `}</style>
         <div className="w-full max-w-[1600px] mx-auto relative">
-          <div className={headerCollapsed ? 'allo-premium-appbar flex items-center gap-2 sm:gap-3 min-w-0' : 'allo-expanded-shell'}>
+          <div className={headerCollapsed ? 'allo-premium-appbar flex items-center gap-2 sm:gap-3 min-w-0' : 'allo-expanded-shell'} data-more-current={headerCollapsed ? undefined : tourRevealHeader ? 'all' : moreSection}>
             <div className={headerCollapsed ? 'allo-premium-appbar-brand' : 'allo-expanded-brand-bar'}>
               <div className={headerCollapsed ? 'contents' : 'allo-expanded-brand-copy'}>
                <div className={`${headerCollapsed ? 'allo-compact-brand-mark ' : ''}flex min-w-0 shrink-0 items-center gap-3`}>
@@ -2146,7 +2703,7 @@ function HeaderBar(props) {
                 </span>
                 <span className={`allo-premium-brand-name ${theme === 'contrast' ? '' : 'bg-gradient-to-r from-amber-300 via-orange-300 to-orange-400 bg-clip-text text-transparent'}`}>{t('header.app_name')}</span>
               </h1>
-              {!headerCollapsed && <div aria-hidden="true" className={`hidden 2xl:flex items-center gap-1 ml-1 p-1 rounded-full border backdrop-blur-md shadow-sm select-none pointer-events-none ${theme === 'contrast' ? 'border-yellow-400 bg-black' : 'bg-white/10 border-white/20'}`}>
+              {!headerCollapsed && <div aria-hidden="true" className={`hidden 2xl:flex items-center gap-1 ms-1 p-1 rounded-full border backdrop-blur-md shadow-sm select-none pointer-events-none ${theme === 'contrast' ? 'border-yellow-400 bg-black' : 'bg-white/10 border-white/20'}`}>
                   <div className={`px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === 'contrast' ? 'text-yellow-400' : 'text-green-200'}`}>
                       <CheckCircle2 size={12} className="fill-current opacity-60" aria-hidden="true" />
                       <span className="text-xs font-bold uppercase tracking-widest opacity-90">{t('header.equitable')}</span>
@@ -2171,7 +2728,7 @@ function HeaderBar(props) {
               {headerCollapsed ? (
                 <div className="allo-premium-context-block flex flex-col justify-center leading-tight">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`allo-premium-context-line text-[11px] font-black uppercase tracking-[.14em] ${theme === 'contrast' ? 'text-yellow-400' : 'text-indigo-100'}`}>
+                    <span className={`allo-premium-context-line text-xs font-black uppercase tracking-[.14em] ${theme === 'contrast' ? 'text-yellow-400' : 'text-indigo-100'}`}>
                       {compactRoleLabel}<span className="sr-only"> / {compactContextLabel}</span>
                     </span>
                     {renderEngineStatus()}
@@ -2181,7 +2738,7 @@ function HeaderBar(props) {
                     <span className="allo-premium-pii-text">{piiWarningText}</span>
                   </span>
                 </div>
-              ) : <div className="flex flex-wrap items-center gap-2 mt-2">
+              ) : <div className="allo-expanded-legal flex flex-wrap items-center gap-2 mt-2">
                 <span className="allo-expanded-pii-chip">
                   <AlertCircle size={11} aria-hidden="true" /> {piiWarningText}
                 </span>
@@ -2192,6 +2749,15 @@ function HeaderBar(props) {
               </div>
               {!headerCollapsed && (
                 <div className="allo-expanded-brand-actions">
+                  {showHelpOnboarding && !isHelpMode && !showHelpMenu && !showExportMenu && !showShareStudents && !showTextSettings && !showVoiceSettings && !showSetupPathMenu && !isLiveStatusOpen && !isJoinPopoverOpen && !lessonMapMode && (
+                    <button type="button" onClick={dismissHelpOnboarding} data-expanded-help-tip=""
+                      className="no-print print:hidden min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-900 px-3.5 py-2 text-xs font-bold text-white shadow-sm">
+                      <Lightbulb className="animate-bounce motion-reduce:animate-none" style={{ animationIterationCount: 3 }} size={16} aria-hidden="true" />
+                      <span>{t('header.click_for_help') || 'Click'} <strong>?</strong> {t('header.anytime_for_help') || 'anytime for help!'}<span className="sr-only">{' — ' + (t('common.dismiss') || 'Dismiss help tip')}</span></span>
+                      <X size={14} aria-hidden="true" />
+                    </button>
+                  )}
+                  {renderEngineStatus({ inToolbar: true })}
                   {!isTeacherMode && (
                   <button type="button"
                       onClick={handleSetShowXPModalToTrue}
@@ -2216,19 +2782,35 @@ function HeaderBar(props) {
                       </div>
                   </button>
                   )}
+                  {typeof handleSetIsZenModeToTrue === 'function' && activeView && activeView !== 'input' && (
+                  <button
+                    type="button"
+                    data-header-focus-mode-btn="true"
+                    onClick={handleSetIsZenModeToTrue}
+                    aria-keyshortcuts="Shift+F"
+                    title={(t('common.focus_mode') || 'Focus mode') + ' (Shift+F)'}
+                    aria-label={t('common.focus_mode') || 'Focus mode'}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-400 hover:bg-yellow-400 hover:text-black' : 'border-white/25 bg-white/10 text-white hover:bg-white/20'}`}
+                  >
+                    <Maximize size={14} aria-hidden="true" />
+                    <span className="hidden sm:inline">{t('common.focus') || 'Focus'}</span>
+                  </button>
+                  )}
                   {/* Explicit and remembered. No scroll-driven shrinking: moving
                       hit targets mid-scroll is exactly the kind of thing this app
                       exists to avoid. */}
                   <button
-                    type="button"
+                    type="button" ref={_settingsToggleRef}
                     onClick={toggleHeaderCollapsed}
                     data-help-key="header_settings_toggle"
                     aria-expanded={!headerCollapsed}
                     aria-keyshortcuts={headerCollapsed ? undefined : 'Escape'}
+                    title={headerCollapsed ? (t('common.more_information') || 'More') : ((t('common.collapse') || 'Collapse') + ' (Esc)')}
                     className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-400 hover:bg-yellow-400 hover:text-black' : 'border-white/25 bg-white/10 text-white hover:bg-white/20'}`}
                   >
                     <ChevronUp size={14} aria-hidden="true" />
                     <span>{headerCollapsed ? (t('common.more_information') || 'More') : (t('common.collapse') || 'Less')}</span>
+                    {!headerCollapsed && <kbd className={`hidden sm:inline-block rounded px-1.5 py-0.5 text-xs font-semibold ${theme === 'contrast' ? 'border border-yellow-400 text-yellow-400' : 'bg-white/15 text-white/90'}`}>Esc</kbd>}
                   </button>
                 </div>
               )}
@@ -2236,11 +2818,12 @@ function HeaderBar(props) {
             {/* One Documents menu for every trigger: this header, the resource bar and the command palette. */}
             {isTeacherMode && showExportMenu && _headerPortal(
                                 <>
-                                <div ref={_exportDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-documents-dialog-title" style={popoverPos.docs} className={`fixed top-4 right-4 max-h-[calc(100vh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none flex flex-col gap-1 ${_skin.panel}`}>
+                                <div ref={_exportDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-documents-dialog-title" style={popoverPos.docs} className={`allo-header-sheet fixed top-4 right-4 max-h-[calc(100vh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none ${_skin.panel}`}>
                                     <div className="flex items-center justify-between gap-2 px-1 pb-1">
                                       <h2 id="header-documents-dialog-title" className={`text-sm font-black flex items-center gap-1.5 ${_skin.label}`}>{"\ud83d\udcc4"} {t('export_menu.section_documents') || 'Documents'}</h2>
-                                      <button type="button" onClick={handleSetShowExportMenuToFalse} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close'}><X size={18} aria-hidden="true" /></button>
+                                      <button type="button" onClick={handleSetShowExportMenuToFalse} className={`min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close'}><X size={18} aria-hidden="true" /></button>
                                     </div>
+                                    <div className="allo-sheet-scroll allo-sheet-list">
                                     {/* The one door to PDF, worksheet, HTML and slides: the format is chosen in the Builder header. */}
                                     <button type="button"
                                         onClick={() => openExportPreview('print')}
@@ -2255,10 +2838,10 @@ function HeaderBar(props) {
                                     <button type="button"
                                         onClick={() => { setShowExportMenu(false); setShowShareStudents(true); }}
                                         aria-haspopup="dialog"
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-cyan-50 text-cyan-700' : _skin.ghost}`}
+                                        className={`flex items-center gap-2 w-full text-start px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-cyan-50 text-cyan-700' : _skin.ghost}`}
                                         data-help-key="homework_qr"
                                     >
-                                        <Share2 size={14} aria-hidden="true" /> {t('export_menu.share_with_students') || 'Share with students'}
+                                        <Share2 size={14} className="shrink-0" aria-hidden="true" /> {t('export_menu.share_with_students') || 'Share with students'}
                                     </button>
                                     )}
                                     {/* Section label shares the buttons' gate \u2014 an excluded mode
@@ -2269,37 +2852,39 @@ function HeaderBar(props) {
                                     {activeView === 'quiz' && !isIndependentMode && !isParentMode && (
                                         <button type="button"
                                             onClick={() => { handleExportQTI(); setShowExportMenu(false); }}
-                                            className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-teal-50 text-teal-700' : _skin.ghost}`}
+                                            className={`flex items-center gap-2 w-full text-start px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-teal-50 text-teal-700' : _skin.ghost}`}
                                             data-help-key="export_qti"
                                         >
-                                            <FolderDown size={14} aria-hidden="true" /> {t('export_menu.qti')}
+                                            <FolderDown size={14} className="shrink-0" aria-hidden="true" /> {t('export_menu.qti')}
                                         </button>
                                     )}
                                     {!isIndependentMode && !isParentMode && (
                                     <button type="button"
                                         onClick={() => { handleExportIMS(); setShowExportMenu(false); }}
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-yellow-50 text-yellow-800' : _skin.ghost}`}
+                                        className={`flex items-center gap-2 w-full text-start px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-yellow-50 text-yellow-800' : _skin.ghost}`}
                                         data-help-key="export_ims"
                                     >
-                                        <FolderDown size={14} aria-hidden="true" /> {t('export_menu.ims')}
+                                        <FolderDown size={14} className="shrink-0" aria-hidden="true" /> {t('export_menu.ims')}
                                     </button>
                                     )}
+                                    </div>
                                 </div>
                                 <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowExportMenuToFalse}></div>
                                 </>
             )}
             {isTeacherMode && showShareStudents && !isIndependentMode && !isParentMode && _headerPortal(
                                 <>
-                                <div ref={_shareStudentsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-share-students-title" style={popoverPos.docs} className={`fixed top-4 right-4 max-h-[calc(100vh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none flex flex-col gap-1 ${_skin.panel}`}>
+                                <div ref={_shareStudentsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-share-students-title" style={popoverPos.docs} className={`allo-header-sheet fixed top-4 right-4 max-h-[calc(100vh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none ${_skin.panel}`}>
                                     <div className="flex items-center justify-between gap-2 px-1 pb-1">
-                                      <h2 id="header-share-students-title" className={`text-sm font-black flex items-center gap-1.5 ${_skin.label}`}><Share2 size={14} aria-hidden="true" /> {t('export_menu.share_with_students') || 'Share with students'}</h2>
-                                      <button type="button" onClick={closeShareStudents} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close'}><X size={18} aria-hidden="true" /></button>
+                                      <h2 id="header-share-students-title" className={`text-sm font-black flex items-center gap-1.5 ${_skin.label}`}><Share2 size={14} className="shrink-0" aria-hidden="true" /> {t('export_menu.share_with_students') || 'Share with students'}</h2>
+                                      <button type="button" onClick={closeShareStudents} className={`min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close'}><X size={18} aria-hidden="true" /></button>
                                     </div>
+                                    <div className="allo-sheet-scroll allo-sheet-list">
                                     <button type="button"
                                         onClick={() => { if (typeof createHomeworkAssignmentLink === 'function') createHomeworkAssignmentLink(); closeShareStudents(); }}
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-cyan-50 text-cyan-700' : _skin.ghost}`}
+                                        className={`flex items-center gap-2 w-full text-start px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-cyan-50 text-cyan-700' : _skin.ghost}`}
                                     >
-                                        <Share2 size={14} aria-hidden="true" /> {t('export_menu.homework_qr') || 'Homework QR'}
+                                        <Share2 size={14} className="shrink-0" aria-hidden="true" /> {t('export_menu.homework_qr') || 'Homework QR'}
                                     </button>
                                     <div className="px-3 pb-2">
                                       <label className={`block text-xs font-bold ${_skin.label}`} htmlFor="homework-qr-expiry">{t('export_menu.homework_link_length') || 'Homework link length'}</label>
@@ -2313,16 +2898,17 @@ function HeaderBar(props) {
                                         <option value={365}>{t('export_menu.expiry_365_days') || '365 days (school year)'}</option>
                                       </select>
                                       <button type="button" onClick={() => { if (typeof openRecentQrShares === 'function') openRecentQrShares(); closeShareStudents(); }} title={t('export_menu.setup_activity') || 'Set up a poll, sign-up sheet or class activity'} className={`mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold ${theme === 'light' ? 'border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100' : _skin.surface}`}>
-                                        <History size={14} aria-hidden="true" /> {t('export_menu.shared_links') || 'Polls, sign-ups & shared links'}{recentQrShareCount ? ` (${recentQrShareCount})` : ''}
+                                        <History size={14} className="shrink-0" aria-hidden="true" /> {t('export_menu.shared_links') || 'Polls, sign-ups & shared links'}{recentQrShareCount ? ` (${recentQrShareCount})` : ''}
                                       </button>
                                     </div>
                                     <p className={`px-3 pb-2 text-xs leading-snug ${theme === 'light' ? 'text-slate-600' : _skin.muted}`}>{studentAiPolicyForShare === 'student-byok' ? (t('export_menu.share_policy_byok') || 'Teacher-prepared resources open with optional personal AI. Students supply and test their own provider.') : (t('export_menu.share_policy_ai_off') || 'Teacher-prepared resources open for students with AI generation off.')}</p>
+                                    </div>
                                 </div>
                                 <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={closeShareStudents}></div>
                                 </>
             )}
             {headerCollapsed && (
-              <div className="allo-premium-compact-cluster ml-auto min-w-0 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+              <div className="allo-premium-compact-cluster ms-auto min-w-0 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
                 <nav aria-label={t('common.content_tabs') || 'Primary navigation'} className="allo-premium-compact-nav flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain">
                   {/* Jump to the generated lesson plan. The expanded header has carried
                       this button for a while, but collapsing the header hid it — which is
@@ -2408,6 +2994,19 @@ function HeaderBar(props) {
                       <span className="allo-compact-label text-xs font-bold whitespace-nowrap">{homeToolsText('header.nav_educator_tools', 'Educator tools')}</span>
                     </button>
                   )}
+                  {isTeacherMode && (
+                    <button type="button"
+                      onClick={() => { try { window.dispatchEvent(new window.CustomEvent('alloflow:open-command-palette')); } catch (_) {} }}
+                      data-help-key="header_quick_jump"
+                      className="hidden sm:inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 text-white/90 hover:bg-white/20 hover:text-white transition-colors motion-reduce:transition-none"
+                      title={(t('header.quick_jump') || 'Quick jump') + ' (Ctrl/⌘K)'}
+                      aria-label={t('header.quick_jump') || 'Quick jump'}
+                    >
+                      <Search size={16} aria-hidden="true" />
+                      <span className="hidden xl:inline text-xs font-bold">{t('header.quick_jump') || 'Quick jump'}</span>
+                      <kbd className="hidden 2xl:inline-block rounded bg-white/15 px-1.5 py-0.5 text-xs font-semibold text-white/90">⌘K</kbd>
+                    </button>
+                  )}
                   {!isTeacherMode && (
                     <button type="button"
                       onClick={() => { try { window.dispatchEvent(new window.CustomEvent('alloflow:open-command-palette')); } catch (_) {} }}
@@ -2421,20 +3020,23 @@ function HeaderBar(props) {
                     </button>
                   )}
                 </nav>
-                {isTeacherMode && !isIndependentMode && !isParentMode && (
+                {isTeacherMode && !isIndependentMode && !isParentMode && (() => {
+                  const _hdrLiveCode = activeSessionCode || p2pLiveRoomCode || '';
+                  return (
                   <button type="button"
-                    onClick={() => activeSessionCode ? (typeof onOpenLiveDock === 'function' ? onOpenLiveDock() : setShowSessionModal(true)) : startClassSession()}
-                    className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-xs font-black border transition-colors motion-reduce:transition-none ${activeSessionCode ? 'bg-emerald-700 text-white border-emerald-300 hover:bg-emerald-800' : 'bg-white/10 text-white border-white/60 hover:bg-white/20'}`}
+                    onClick={() => _hdrLiveCode ? (typeof onOpenLiveDock === 'function' ? onOpenLiveDock() : setShowSessionModal(true)) : startClassSession()}
+                    className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-xs font-black border transition-colors motion-reduce:transition-none ${_hdrLiveCode ? 'bg-emerald-700 text-white border-emerald-300 hover:bg-emerald-800' : 'bg-white/10 text-white border-white/60 hover:bg-white/20'}`}
                     data-help-key="header_session_start"
                     title={t('session.start_tooltip')}
-                    aria-label={activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : (t('session.start') || t('common.connect'))}
+                    aria-label={_hdrLiveCode ? (t('header.live_session_code', { code: _hdrLiveCode }) || `Live: ${_hdrLiveCode}`) : (t('session.start') || t('common.connect'))}
                   >
-                    <span data-live-lamp={activeSessionCode ? 'on' : 'off'} aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${activeSessionCode ? 'bg-white animate-pulse motion-reduce:animate-none' : 'border-2 border-white/80'}`} />
+                    <span data-live-lamp={_hdrLiveCode ? 'on' : 'off'} aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${_hdrLiveCode ? 'bg-white animate-pulse motion-reduce:animate-none' : 'border-2 border-white/80'}`} />
                     <Wifi size={16} aria-hidden="true" />
-                     <span className="allo-compact-desktop-label hidden xl:inline">{activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : t('session.start')}</span>
-                     <span className="allo-compact-phone-label hidden">{activeSessionCode ? homeToolsText('header.live_session_title', 'Live session') : t('session.start')}</span>
+                     <span className="allo-compact-desktop-label hidden xl:inline">{_hdrLiveCode ? (t('header.live_session_code', { code: _hdrLiveCode }) || `Live: ${_hdrLiveCode}`) : t('session.start')}</span>
+                     <span className="allo-compact-phone-label hidden">{_hdrLiveCode ? homeToolsText('header.live_session_title', 'Live session') : t('session.start')}</span>
                   </button>
-                )}
+                  );
+                })()}
                 {!isTeacherMode && !activeSessionCode && !liveShareRoomCode && (
                   <button type="button"
                     ref={_joinTriggerRef}
@@ -2472,7 +3074,7 @@ function HeaderBar(props) {
                     {isLiveStatusOpen && _headerPortal(
                       <>
                         <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleCloseLiveStatus}></div>
-                        <div ref={_liveStatusRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-live-status-title" data-live-status-dialog="" style={popoverPos.live} className={`fixed top-16 right-4 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl border p-3 z-[10001] text-left ${_livePanel}`}>
+                        <div ref={_liveStatusRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-live-status-title" data-live-status-dialog="" style={popoverPos.live} className={`fixed top-16 right-4 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl border p-3 z-[10001] text-start ${_livePanel}`}>
                           <div className={`flex items-center justify-between gap-2 border-b pb-2 mb-2 ${_liveDivider}`}>
                             <h2 id="header-live-status-title" className="text-sm font-black">{_isHomeworkStatus ? (t('header.homework') || 'Homework') : (t('header.live_session_title') || 'Live session')}</h2>
                             <button type="button" data-autofocus onClick={handleCloseLiveStatus} aria-label={t('common.close') || 'Close'} style={{ minWidth: '44px', minHeight: '44px' }} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 ${_liveDark ? _skin.dismiss : 'text-slate-600 hover:text-red-700'}`}>✕</button>
@@ -2488,7 +3090,7 @@ function HeaderBar(props) {
                               <legend className={`px-1 text-xs font-bold uppercase tracking-wide ${_liveLabel}`}>{t('live_signals.title') || 'Send your teacher a signal'}</legend>
                               <div className="flex flex-col gap-1.5">
                                 {liveStatus.signals.options.map((opt) => (
-                                  <button key={opt.id} type="button" aria-pressed={_liveSignalCurrent ? _liveSignalCurrent.id === opt.id : false} onClick={() => { liveStatus.signals.send(opt.id); handleCloseLiveStatus(); }} className={`min-h-11 rounded-lg border px-3 py-2 text-left text-xs font-semibold leading-tight ${_liveSignalCurrent && _liveSignalCurrent.id === opt.id ? (_liveDark ? _skin.accent : 'border-amber-400 bg-amber-100 text-amber-900') : _liveChoice}`}>
+                                  <button key={opt.id} type="button" aria-pressed={_liveSignalCurrent ? _liveSignalCurrent.id === opt.id : false} onClick={() => { liveStatus.signals.send(opt.id); handleCloseLiveStatus(); }} className={`min-h-11 rounded-lg border px-3 py-2 text-start text-xs font-semibold leading-tight ${_liveSignalCurrent && _liveSignalCurrent.id === opt.id ? (_liveDark ? _skin.accent : 'border-amber-400 bg-amber-100 text-amber-900') : _liveChoice}`}>
                                     <span aria-hidden="true">{opt.emoji} </span>{opt.label}
                                   </button>
                                 ))}
@@ -2503,11 +3105,14 @@ function HeaderBar(props) {
                             {liveStatus && typeof liveStatus.changeCodename === 'function' && (
                               <button type="button" onClick={() => { handleCloseLiveStatus(); liveStatus.changeCodename(); }} className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${_liveDark ? _skin.surface : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}>{liveStatus.nickname ? (t('header.change_codename') || 'Change codename') : (t('header.set_codename') || 'Set codename')}</button>
                             )}
+                            {liveStatus && typeof liveStatus.startFresh === 'function' && (
+                              <button type="button" data-live-status-start-fresh="true" onClick={() => { handleCloseLiveStatus(); liveStatus.startFresh(); }} className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${_liveDark ? _skin.surface : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}>{t('header.start_fresh') || 'Start fresh'}</button>
+                            )}
                             {!_liveConnected && liveStatus && typeof liveStatus.retryConnection === 'function' && (
                               <button type="button" onClick={() => liveStatus.retryConnection()} className={`min-h-11 rounded-lg px-3 py-2 text-xs font-bold ${_liveDark ? _skin.accent : 'bg-amber-700 text-white hover:bg-amber-800'}`}>{t('mailbox.retry') || 'Retry'}</button>
                             )}
                             {liveStatus && typeof liveStatus.leave === 'function' && (
-                              <button type="button" onClick={() => { handleCloseLiveStatus(); liveStatus.leave(); }} className={`ml-auto rounded-lg border px-2.5 py-1.5 text-xs font-bold ${_liveDark ? _skin.surface : 'border-rose-300 bg-white text-rose-800 hover:bg-rose-50'}`}>{t('mailbox.leave_session') || 'Leave session'}</button>
+                              <button type="button" onClick={() => { handleCloseLiveStatus(); liveStatus.leave(); }} className={`ms-auto min-h-11 rounded-lg border px-2.5 py-1.5 text-xs font-bold ${_liveDark ? _skin.surface : 'border-rose-300 bg-white text-rose-800 hover:bg-rose-50'}`}>{t('mailbox.leave_session') || 'Leave session'}</button>
                             )}
                           </div>
                         </div>
@@ -2533,7 +3138,7 @@ function HeaderBar(props) {
                   <button type="button"
                     onClick={onToggleLessonMap}
                     data-header-lesson-map-toggle=""
-                    className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-black transition-colors motion-reduce:transition-none ${lessonMapMode ? 'border-amber-300 bg-amber-300 text-slate-950 hover:bg-amber-200' : 'border-white/25 bg-white/10 text-white hover:bg-white/20'}`}
+                    className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-black transition-colors motion-reduce:transition-none ${lessonMapMode ? 'border-white/40 bg-white/10 text-white hover:bg-white/20' : 'border-white/25 bg-white/10 text-white hover:bg-white/20'}`}
                     title={lessonMapMode ? (t('lesson_map.switch_full') || 'Switch to Full Workspace') : (t('lesson_map.open_map') || 'Open Lesson Map')}
                     aria-label={lessonMapMode ? (t('lesson_map.switch_full') || 'Switch to Full Workspace') : (t('lesson_map.open_map') || 'Open Lesson Map')}
                   >
@@ -2556,6 +3161,21 @@ function HeaderBar(props) {
                   </button>
                 )}
                 <div className="flex max-w-full flex-wrap md:flex-nowrap items-center justify-end gap-1.5 sm:gap-2">
+                {headerCollapsed && isTeacherMode && (
+                  <button
+                    type="button"
+                    onClick={openCommandPaletteFromHeader}
+                    data-help-key="header_command_palette"
+                    data-header-command-palette=""
+                    aria-keyshortcuts="Control+K Meta+K"
+                    title={t('about.start_palette_desc') || 'Search commands (Ctrl+K)'}
+                    aria-label={t('palette.input_aria') || 'Search commands'}
+                    className="allo-compact-secondary relative inline-flex h-full min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
+                  >
+                    <Search size={16} aria-hidden="true" />
+                    <span className="allo-compact-help-label text-xs font-bold">{t('common.search') || 'Search'}</span>
+                  </button>
+                )}
                 {/* Help stays reachable in the compact bar; the expanded header has its own button. */}
                 {headerCollapsed && (
                   <div className="allo-compact-secondary relative shrink-0">
@@ -2563,19 +3183,36 @@ function HeaderBar(props) {
                       className={`relative inline-flex h-full min-h-11 items-center justify-center rounded-xl border px-2.5 transition-colors motion-reduce:transition-none ${isHelpMode ? 'border-yellow-300 bg-yellow-400 text-slate-900' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'}`}
                       title={helpButtonLabel} aria-label={helpButtonLabel}>
                       <CircleHelp size={16} aria-hidden="true" />
+                      {!isHelpMode && <span className="allo-compact-help-label text-xs font-bold">{helpMenuTitle}</span>}
                       {helpDot}
                     </button>
                     {helpMenu}
-                    {showHelpOnboarding && !isHelpMode && (
+                    {/* The compact lesson bar sits directly above Reading tools and Documents.
+                        Keep Help and its menu here, and the longer introduction in the expanded header. */}
+                    {showHelpOnboarding && !isHelpMode && !showHelpMenu && !showExportMenu && !showShareStudents && !showTextSettings && !showVoiceSettings && !showSetupPathMenu && !isLiveStatusOpen && !isJoinPopoverOpen && !lessonMapMode && (
                       <button type="button" onClick={dismissHelpOnboarding} data-compact-help-tip=""
-                        className="absolute top-full right-0 mt-3 min-h-11 bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg cursor-pointer animate-bounce motion-reduce:animate-none z-[10999] whitespace-nowrap border-2 border-indigo-400" style={{ minWidth: '160px', textAlign: 'center', animationIterationCount: 3 }}>
-                        <span aria-hidden="true" className="absolute -top-2 right-4 w-4 h-4 bg-indigo-700 rotate-45 border-l-2 border-t-2 border-indigo-400"></span>
+                        className="no-print print:hidden absolute top-full mt-3 min-h-11 bg-indigo-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg cursor-pointer animate-bounce motion-reduce:animate-none z-[10999] border-2 border-indigo-300" style={{ insetInlineEnd: 0, width: 'max-content', maxWidth: '55vw', minWidth: '160px', textAlign: 'center', animationIterationCount: 3 }}>
+                        <span aria-hidden="true" className="absolute -top-2 w-4 h-4 bg-indigo-900 rotate-45 border-l-2 border-t-2 border-indigo-300" style={{ insetInlineEnd: '1rem' }}></span>
                         <span><span aria-hidden="true">&#128161;</span> {t('header.click_for_help') || 'Click'} <strong>?</strong> {t('header.anytime_for_help') || 'anytime for help!'}<span className="sr-only">{' — ' + (t('common.dismiss') || 'Dismiss help tip')}</span></span>
                       </button>
                     )}
                   </div>
                 )}
                 {guidedResumeChip && <div className="allo-compact-secondary">{guidedResumeChip}</div>}
+                {typeof handleSetIsZenModeToTrue === 'function' && activeView && activeView !== 'input' && (
+                <button
+                  type="button"
+                  data-header-focus-mode-btn="true"
+                  onClick={handleSetIsZenModeToTrue}
+                  aria-keyshortcuts="Shift+F"
+                  title={(t('common.focus_mode') || 'Focus mode') + ' (Shift+F)'}
+                  aria-label={t('common.focus_mode') || 'Focus mode'}
+                  className="allo-compact-secondary inline-flex h-full min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 text-xs font-bold text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
+                >
+                  <Maximize size={15} aria-hidden="true" />
+                  <span className="allo-compact-help-label">{t('common.focus') || 'Focus'}</span>
+                </button>
+                )}
                 <button
                   type="button" ref={_settingsToggleRef}
                   onClick={toggleHeaderCollapsed}
@@ -2584,20 +3221,50 @@ function HeaderBar(props) {
                   className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
                 >
                   <span className="allo-compact-desktop-label">{t('header.more_settings') || 'Settings & more'}</span>
-                  <span className="allo-compact-phone-label hidden">{homeToolsText('common.more', 'More')}</span>
+                  <span className="allo-compact-phone-label hidden">{lessonMapMode ? homeToolsText('lesson_map.workspace_menu', 'Workspace') : homeToolsText('common.more', 'More')}</span>
                   <ChevronDown size={14} aria-hidden="true" />
                 </button>
                 </div>
               </div>
             )}
+            {headerCollapsed && props.lessonMapVoiceSlot && <span data-lesson-map-voice-slot="" aria-hidden="true" />}
             {/* Compact keeps context, primary destinations, session status, and
                 Setup visible while the dense settings/utility surface unmounts.
                 Every capability returns via the persisted More/Less toggle; no
                 control moves in response to scrolling. */}
             {!headerCollapsed && (
-            <div className="flex flex-col items-stretch allo-expanded-deck w-full min-w-0">
+            <>
+            {!tourRevealHeader && (
+              <div className="allo-more-nav" role="group" aria-label={homeToolsText('header.more_settings', 'Settings & more')} data-help-ignore="true" onKeyDown={navigateMoreSections}
+                onBlur={event => {
+                  // At desktop width the group buttons disappear. Do not lose
+                  // keyboard focus to the page when rotating a tablet.
+                  if (!event.relatedTarget && event.currentTarget.checkVisibility?.() === false) {
+                    _settingsToggleRef.current?.focus({ preventScroll: true });
+                  }
+                }}>
+                {[
+                  ['tools', Layout, homeToolsText('header.nav_tools', 'Tools')],
+                  ['reading', Headphones, homeToolsText('header.more_reading_audio', 'Reading & audio')],
+                  ['language', Languages, homeToolsText('status.language', 'Language')],
+                  ['setup', CircleHelp, homeToolsText('header.more_setup_help', 'Setup & help')],
+                ].map(([id, Icon, label]) => (
+                  <button key={id} type="button" data-more-section={id} aria-pressed={moreSection === id}
+                    aria-controls="allo-expanded-controls" onClick={() => selectMoreSection(id)}>
+                    <Icon size={16} aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div id="allo-expanded-controls" className="flex flex-col items-stretch allo-expanded-deck w-full min-w-0"
+              onFocusCapture={event => {
+                // If the screen narrows, keep the group containing the focused control.
+                const pane = event.target.closest?.('[data-more-pane]')?.dataset.morePane;
+                if (pane && !tourRevealHeader && pane !== moreSection) setMoreSection(pane);
+              }}>
                 <div className="allo-expanded-utility-strip w-full flex items-center gap-2 flex-wrap justify-start sm:justify-end relative z-20 min-w-0">
-                    <div id="tour-header-settings" className={`relative z-[60] w-full sm:w-auto flex flex-wrap items-center justify-start gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`}>
+                    <div id="tour-header-settings" className={`relative z-[60] w-full sm:w-auto flex flex-wrap items-center justify-start gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`} data-more-pane="reading">
                         <GlobalMuteButton
                             className={`px-2.5 py-1.5 rounded-xl transition-colors motion-reduce:transition-none ${theme === 'contrast' ? 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold' : 'allo-expanded-soft-btn'}`}
                             muteLabel={t('a11y.mute_all_audio') || 'Mute all audio'}
@@ -2614,6 +3281,7 @@ function HeaderBar(props) {
                             aria-label={showReadThisPage ? (closeLabel + ': ' + readThisPagePanelLabel) : readThisPagePanelLabel}
                         >
                             <Ear size={18} aria-hidden="true" />
+                            <span className="allo-more-label">{readThisPageTitle}</span>
                         </button>
                         <div className="relative">
                             <button type="button"
@@ -2638,8 +3306,8 @@ function HeaderBar(props) {
                                 onClick={() => { setShowTextSettings(!showTextSettings); setShowVoiceSettings(false); }}
                                 data-help-key="header_settings_text"
                                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors motion-reduce:transition-none ${theme === 'contrast' ? (showTextSettings ? 'bg-yellow-400 border-2 border-yellow-400 text-black font-bold' : 'bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold') : (showTextSettings ? 'allo-expanded-soft-btn ring-2 ring-indigo-300 !bg-indigo-600 !text-white shadow-sm' : 'allo-expanded-soft-btn')}`}
-                                title={t('immersive.settings_label')}
-                                aria-label={t('immersive.settings_label')}
+                                title={t('settings.reading_settings') || t('immersive.settings_label')}
+                                aria-label={t('settings.reading_settings') || t('immersive.settings_label')}
                                 aria-haspopup="dialog"
                                 aria-expanded={showTextSettings}
                             >
@@ -2662,6 +3330,7 @@ function HeaderBar(props) {
                           {theme === 'light' && <Sun size={18} aria-hidden="true" />}
                           {theme === 'dark' && <Moon size={18} aria-hidden="true" />}
                           {theme === 'contrast' && <Eye size={18} aria-hidden="true" />}
+                          <span className="allo-more-label">{t('settings.theme') || 'Theme'}<span className="allo-more-value">{selectedAppThemeLabel}</span></span>
                         </button>
                         {/* Colour overlay lives in the Text settings dialog only (one control,
                             pick-a-tint radios), reachable from both header layouts. */}
@@ -2675,17 +3344,17 @@ function HeaderBar(props) {
                           aria-label={t('header.reduce_animations') || 'Reduce animations'}
                         >
                           {disableAnimations ? <ZapOff size={18} aria-hidden="true" /> : <Zap size={18} aria-hidden="true" />}
+                          <span className="allo-more-label">{t('header.reduce_animations') || 'Reduce animations'}{' '}<span aria-hidden="true" className="allo-more-state">{disableAnimations ? (t('common.on') || 'On') : (t('common.off') || 'Off')}</span></span>
                         </button>
                         <span id="header-motion-scope" className="sr-only">{t('header.motion_scope') || 'Your device’s reduced-motion preference also applies.'}</span>
                     </div>
                     <div className="allo-expanded-utility-right">
-                    {renderEngineStatus({ inToolbar: true })}
-                    <div id="tour-header-tools" className={`relative z-40 flex items-center gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`}>
+                    <div id="tour-header-tools" className={`relative z-40 flex items-center gap-1.5 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`} data-more-pane="tools">
                         {isTeacherMode && typeof onToggleLessonMap === 'function' && (
                             <button type="button"
                               onClick={onToggleLessonMap}
                               data-header-lesson-map-toggle=""
-                              className={`px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${lessonMapMode ? 'bg-amber-300 text-slate-950 shadow-sm font-bold hover:bg-amber-200' : 'allo-expanded-soft-btn'}`}
+                              className={`px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${lessonMapMode ? 'allo-expanded-soft-btn font-bold' : 'allo-expanded-soft-btn'}`}
                               title={lessonMapMode ? (t('lesson_map.switch_full') || 'Switch to Full Workspace') : (t('lesson_map.open_map') || 'Open Lesson Map')}
                               aria-label={lessonMapMode ? (t('lesson_map.switch_full') || 'Switch to Full Workspace') : (t('lesson_map.open_map') || 'Open Lesson Map')}
                             >
@@ -2716,7 +3385,7 @@ function HeaderBar(props) {
                                   aria-label={dashboardNavLabel}
                                 >
                                   <Layout size={17} aria-hidden="true" />
-                                  <span className="hidden 2xl:inline text-xs font-semibold whitespace-nowrap">{dashboardNavLabel}</span>
+                                  <span className="hidden 2xl:inline text-xs font-semibold whitespace-nowrap">{dashboardShortLabel}</span>
                                 </button>
                                 {!isTeacherMode && (
                                     <button type="button"
@@ -2730,6 +3399,20 @@ function HeaderBar(props) {
                                         <span className="hidden xl:inline text-xs font-semibold whitespace-nowrap">{t('student.actions') || 'Student actions'}</span>
                                     </button>
                                 )}
+                                {isTeacherMode && (
+                                    <button type="button"
+                                        onClick={openCommandPaletteFromHeader}
+                                        data-help-key="header_command_palette"
+                                        data-header-command-palette=""
+                                        aria-keyshortcuts="Control+K Meta+K"
+                                        className="px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 allo-expanded-soft-btn"
+                                        title={t('about.start_palette_desc') || 'Search commands (Ctrl+K)'}
+                                        aria-label={t('palette.input_aria') || 'Search commands'}
+                                    >
+                                        <Search size={17} aria-hidden="true" />
+                                        <span className="allo-more-label">{t('palette.input_aria') || 'Search commands'}</span>
+                                    </button>
+                                )}
                                 {latestLessonPlan && (
                                     <button type="button"
                                         onClick={() => handleRestoreView(latestLessonPlan)}
@@ -2740,6 +3423,7 @@ function HeaderBar(props) {
                                         aria-label={t('header.jump_to_lesson')}
                                     >
                                         <ClipboardList size={17} aria-hidden="true" />
+                                        <span className="allo-more-label">{t('header.jump_to_lesson')}</span>
                                     </button>
                                 )}
                                 {notebookEntryCount > 0 && setShowNotebook && (
@@ -2751,6 +3435,7 @@ function HeaderBar(props) {
                                         aria-label={`${notebookLabel} (${notebookEntryCount})`}
                                     >
                                         <BookOpen size={17} aria-hidden="true" />
+                                        <span className="allo-more-label">{notebookLabel}</span>
                                         <span className="text-xs font-bold leading-none bg-white/20 rounded-full px-1.5 py-0.5 min-w-[18px] text-center">{notebookEntryCount}</span>
                                     </button>
                                 )}
@@ -2758,7 +3443,7 @@ function HeaderBar(props) {
                         )}
                     </div>
                     <div className="allo-expanded-divider hidden sm:block" aria-hidden="true"></div>
-                    <div id="tour-header-utils" className={`relative z-[100] w-full sm:w-auto flex flex-wrap items-center justify-start sm:justify-end gap-1 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`}>
+                    <div id="tour-header-utils" className={`relative z-[100] w-full sm:w-auto flex flex-wrap items-center justify-start sm:justify-end gap-1 rounded-xl transition-all motion-reduce:transition-none allo-expanded-subbar ${theme === 'contrast' ? 'border border-yellow-400 bg-black p-1' : ''}`} data-more-pane="setup">
                         {!isTeacherMode && !hardAiBlocked && win?.__alloStudentAiSetupAllowed && (
                         <button type='button'
                           onClick={() => setShowAIBackendModal(true)}
@@ -2795,6 +3480,7 @@ function HeaderBar(props) {
                                 <Smile size={18} aria-hidden="true" />
                                 {!isBotVisible && <div className="absolute inset-0 flex items-center justify-center"><div className="w-full h-0.5 bg-red-400 rotate-45"></div></div>}
                             </div>
+                            <span className="allo-more-label">{isBotVisible ? t('toolbar.hide_bot') : t('toolbar.show_bot')}</span>
                         </button>
                         <div className="relative">
                         <button type="button"
@@ -2809,20 +3495,10 @@ function HeaderBar(props) {
                             aria-label={helpButtonLabel}
                         >
                             <CircleHelp size={18} aria-hidden="true" />
+                            <span className="allo-more-label allo-expanded-help-label">{helpMenuTitle}</span>
                             {helpDot}
                         </button>
                         {helpMenu}
-                        {showHelpOnboarding && !isHelpMode && (
-                            <button
-                                type="button"
-                                onClick={dismissHelpOnboarding}
-                                className="absolute -bottom-14 right-0 min-h-11 bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg cursor-pointer animate-bounce motion-reduce:animate-none z-[10999] whitespace-nowrap border-2 border-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                                style={{ minWidth: '160px', textAlign: 'center', animationIterationCount: 3 }}
-                            >
-                                <span aria-hidden="true" className="absolute -top-2 right-4 w-4 h-4 bg-indigo-700 rotate-45 border-l-2 border-t-2 border-indigo-400"></span>
-                                <span><span aria-hidden="true">&#128161;</span> {t('header.click_for_help') || 'Click'} <strong>?</strong> {t('header.anytime_for_help') || 'anytime for help!'}<span className="sr-only">{' — ' + (t('common.dismiss') || 'Dismiss help tip')}</span></span>
-                            </button>
-                        )}
                         </div>
                         {isTeacherMode && (
                             <button type="button"
@@ -2834,6 +3510,7 @@ function HeaderBar(props) {
                                 aria-label={t('header.cloud_sync_toggle')}
                             >
                                 {isCloudSyncEnabled ? <Cloud size={18} aria-hidden="true" /> : <CloudOff size={18} aria-hidden="true" />}
+                                <span className="allo-more-label">{homeToolsText('header.more_cloud_sync', 'Cloud sync')}{' '}<span aria-hidden="true" className="allo-more-state">{isCloudSyncEnabled ? (t('common.on') || 'On') : (t('common.off') || 'Off')}</span></span>
                             </button>
                         )}
                         {isTeacherMode && (
@@ -2846,6 +3523,7 @@ function HeaderBar(props) {
                               aria-label={t('toolbar.start_setup_aria') || 'Open Start and setup options'}
                             >
                               <Sparkles size={18} aria-hidden="true" />
+                              <span className="allo-more-label">{t('toolbar.start_setup') || 'Start & setup'}</span>
                             </button>
                             {guidedResumeChip}
                             </>
@@ -2858,13 +3536,14 @@ function HeaderBar(props) {
                           aria-label={t('toolbar.about_aria')}
                         >
                           <Info size={18} aria-hidden="true" />
+                          <span className="allo-more-label">{t('toolbar.about_label')}</span>
                         </button>
                     </div>
                     </div>
                 </div>
-                <div className="w-full flex flex-wrap items-center gap-2 relative z-10 min-w-0">
+                <div className="allo-expanded-destinations w-full flex flex-wrap items-center gap-2 relative z-10 min-w-0">
                     <div id="tour-header-actions" className={`w-full sm:w-auto sm:ml-auto flex flex-wrap items-center justify-start sm:justify-end gap-2 p-1.5 rounded-xl backdrop-blur-xl border shadow-inner transition-all motion-reduce:transition-none allo-expanded-actions ${theme === 'contrast' ? 'border-yellow-400 bg-black' : 'bg-white/10 border-white/20'}`}>
-                        <div className="w-full sm:w-auto allo-expanded-lang-wrap px-0.5">
+                        <div className="w-full sm:w-auto allo-expanded-lang-wrap px-0.5" data-more-pane="language">
                             <span className="allo-expanded-lang-label hidden md:block leading-tight">
                                 {t('header.app_language')}
                             </span>
@@ -2872,10 +3551,10 @@ function HeaderBar(props) {
                                 <UiLanguageSelector setConfirmDialog={setConfirmDialog} />
                             </div>
                         </div>
-                        <div className="allo-expanded-actions-right flex-1 min-w-0 w-full sm:w-auto">
+                        <div className="allo-expanded-actions-right min-w-0 w-full sm:w-auto">
                         {isTeacherMode && (
                         <div
-                            data-header-utility-cluster="teacher"
+                            data-header-utility-cluster="teacher" data-more-pane="tools"
                             className={`allo-expanded-utility-cluster w-full sm:w-auto flex flex-wrap items-center justify-end gap-1.5 rounded-xl border p-1 ${theme === 'contrast' ? 'border-yellow-400 bg-black' : 'border-white/15 bg-slate-950/20 shadow-sm'}`}
                         >
                             <button type="button"
@@ -2949,7 +3628,7 @@ function HeaderBar(props) {
                         {isTeacherMode && (
                         <button type="button"
                           onClick={() => setShowAIBackendModal(true)}
-                          data-help-key="header_ai_backend"
+                          data-help-key="header_ai_backend" data-more-pane="setup"
                           className={`px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 font-semibold text-xs ${
                             (() => { try { return (() => { const _cfg = JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}', function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;}); return _cfg && _cfg.backend && _cfg.backend !== 'gemini'; })(); } catch { return false; } })()
                               ? 'bg-violet-600 text-white shadow-lg shadow-violet-500/50'
@@ -2960,12 +3639,13 @@ function HeaderBar(props) {
                         >
                           <Unplug size={14} aria-hidden="true" />
                           <span className="hidden lg:inline">{t('header.nav_ai') || 'AI'}</span>
+                          <span className="allo-more-label">{t('sidebar.ai_setup_name') || 'AI setup'}</span>
                         </button>
                         )}
                         {homeBehaviorToolsAvailable && (
                         <button type="button"
                           onClick={openHomeBehaviorTools}
-                          data-help-key="header_home_behavior_tools"
+                          data-help-key="header_home_behavior_tools" data-more-pane="tools"
                           className="allo-expanded-soft-btn px-2.5 py-1.5 flex items-center gap-1.5"
                           title={homeBehaviorToolsTooltip}
                           aria-label={homeBehaviorToolsLabel}
@@ -2987,7 +3667,7 @@ function HeaderBar(props) {
                               setShowEducatorHub(true);
                             }
                           }}
-                          data-help-key="header_educator_hub"
+                          data-help-key="header_educator_hub" data-more-pane="tools"
                           className="allo-expanded-soft-btn px-2.5 py-1.5 flex items-center gap-1.5"
                           title={t('header.educator_tools_aria') || 'Educator Tools'}
                           aria-label={t('header.educator_tools_aria') || 'Educator Tools'}
@@ -3000,7 +3680,7 @@ function HeaderBar(props) {
                         {setShowLearningHub && (
                         <button type="button"
                           onClick={() => setShowLearningHub(true)}
-                          data-help-key="header_learning_hub"
+                          data-help-key="header_learning_hub" data-more-pane="tools"
                           className="allo-expanded-soft-btn px-2.5 py-1.5 flex items-center gap-1.5"
                           title={t('header.learning_tools_tooltip') || 'Learning Tools (STEAM Lab, SEL Hub, Research Hub, LitLab, PoetTree, StoryForge)'}
                           aria-label={t('header.learning_tools_aria') || 'Learning Tools'}
@@ -3012,7 +3692,7 @@ function HeaderBar(props) {
                         {isTeacherMode && !isIndependentMode && !isParentMode && setBridgeSendOpen && (
                         <button type="button"
                           onClick={() => setBridgeSendOpen(true)}
-                          data-help-key="header_bridge"
+                          data-help-key="header_bridge" data-more-pane="tools"
                           className="allo-expanded-soft-btn px-2.5 py-1.5 flex items-center gap-1.5"
                           title={t('header.bridge_tooltip') || 'Family Bridge: live translation to talk with multilingual families & students'}
                           aria-label={t('header.bridge_aria') || 'Family Bridge translation'}
@@ -3022,21 +3702,24 @@ function HeaderBar(props) {
                         </button>
                         )}
                         <div className="allo-expanded-divider hidden sm:block" aria-hidden="true"></div>
-                        <div className="relative">
+                        <div className="relative allo-more-session" data-more-pane={activeSessionCode ? undefined : 'tools'}>
                             {isTeacherMode ? (
-                                !isIndependentMode && !isParentMode && (<>
+                                !isIndependentMode && !isParentMode && (() => {
+                                const _hdrLiveCode = activeSessionCode || p2pLiveRoomCode || '';
+                                return (
                                 <button type="button"
-                                    aria-label={activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : (t('session.start') || 'Start session')}
-                                    onClick={() => activeSessionCode ? (typeof onOpenLiveDock === 'function' ? onOpenLiveDock() : setShowSessionModal(true)) : startClassSession()}
-                                    className={`px-3 py-1.5 rounded-xl font-bold shadow-sm flex items-center gap-2 transition-colors motion-reduce:transition-none text-xs border ${activeSessionCode ? 'allo-expanded-live-active animate-pulse motion-reduce:animate-none' : 'allo-expanded-live-idle'}`}
+                                    aria-label={_hdrLiveCode ? (t('header.live_session_code', { code: _hdrLiveCode }) || `Live: ${_hdrLiveCode}`) : (t('session.start') || 'Start session')}
+                                    onClick={() => _hdrLiveCode ? (typeof onOpenLiveDock === 'function' ? onOpenLiveDock() : setShowSessionModal(true)) : startClassSession()}
+                                    className={`px-3 py-1.5 rounded-xl font-bold shadow-sm flex items-center gap-2 transition-colors motion-reduce:transition-none text-xs border ${_hdrLiveCode ? 'allo-expanded-live-active animate-pulse motion-reduce:animate-none' : 'allo-expanded-live-idle'}`}
                                     data-help-key="header_session_start"
                                     title={t('session.start_tooltip')}
                                 >
-                                    <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${activeSessionCode ? 'bg-white animate-pulse motion-reduce:animate-none' : 'border border-emerald-200'}`} />
+                                    <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${_hdrLiveCode ? 'bg-white animate-pulse motion-reduce:animate-none' : 'border border-emerald-200'}`} />
                                     <Wifi size={14} aria-hidden="true" />
-                                    {activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : <span className="hidden lg:inline">{t('session.start')}</span>}
+                                    {_hdrLiveCode ? (t('header.live_session_code', { code: _hdrLiveCode }) || `Live: ${_hdrLiveCode}`) : <span className="hidden lg:inline">{t('session.start')}</span>}
                                 </button>
-                                </>)
+                                );
+                                })()
                             ) : (
                                 <div className="flex items-center">
                                     {activeSessionCode ? (
@@ -3061,7 +3744,7 @@ function HeaderBar(props) {
                                                     hasConnectedRef.current = false;
                                                     addToast(t('session.toast_disconnected'), "info");
                                                 }}
-                                                className="ml-2 p-0.5 hover:bg-white/20 rounded"
+                                                className="ms-2 inline-flex min-w-11 min-h-11 shrink-0 items-center justify-center p-0.5 hover:bg-white/20 rounded"
                                             >
                                                 <X size={12} aria-hidden="true"/>
                                             </button>
@@ -3082,12 +3765,12 @@ function HeaderBar(props) {
                                             {isJoinPopoverOpen && _headerPortal(
                                                 <>
                                                 <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetIsJoinPopoverOpenToFalse}></div>
-                                                <div ref={_joinPopoverRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-join-session-title" style={popoverPos.join} className={`fixed top-16 right-4 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none ${_skin.panel}`}>
-                                                    <div className="space-y-2">
-                                                        <div className={`flex items-center justify-between gap-2 border-b pb-2 ${_skin.divider}`}>
-                                                            <h2 id="header-join-session-title" className="text-sm font-black">{t('session.join')}</h2>
-                                                            <button type="button" onClick={handleSetIsJoinPopoverOpenToFalse} style={{ minWidth: '44px', minHeight: '44px' }} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close join session'}>&times;</button>
-                                                        </div>
+                                                <div ref={_joinPopoverRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-join-session-title" style={popoverPos.join} className={`allo-header-sheet fixed top-16 right-4 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none ${_skin.panel}`}>
+                                                    <div className={`flex items-center justify-between gap-2 border-b pb-2 ${_skin.divider}`}>
+                                                        <h2 id="header-join-session-title" className="min-w-0 text-sm font-black">{t('session.join')}</h2>
+                                                        <button type="button" onClick={handleSetIsJoinPopoverOpenToFalse} style={{ minWidth: '44px', minHeight: '44px' }} className={`min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close join session'}><X size={18} aria-hidden="true" /></button>
+                                                    </div>
+                                                    <div className="allo-sheet-scroll space-y-2">
                                                         <p id="header-join-instructions" className={`text-xs ${_skin.muted}`}>{t('session.join_instructions')}</p>
                                                         <div>
                                                             <label htmlFor="header-join-host-id" className={`block text-xs font-bold mb-1 uppercase ${_skin.label}`}>{t('session.host_id_optional')}</label>
@@ -3097,7 +3780,7 @@ function HeaderBar(props) {
                                                                 value={joinAppIdInput}
                                                                 onChange={(e) => setJoinAppIdInput(e.target.value)}
                                                                 placeholder={t('session.default_placeholder', {id: appId})}
-                                                                className={`w-full text-xs border rounded-xl p-2 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 font-mono mb-2 ${_skin.field}`}
+                                                                className={`w-full min-h-11 text-xs border rounded-xl p-2 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 font-mono mb-2 ${_skin.field}`}
                                                             />
                                                         </div>
                                                         <div>
@@ -3126,9 +3809,9 @@ function HeaderBar(props) {
                                                                     data-header-join-submit
                                                                     disabled={String(joinCodeInput || '').replace(/[^A-Z0-9]/gi, '').length !== 5}
                                                                     onClick={() => joinClassSession(joinCodeInput)}
-                                                                    className="min-w-11 min-h-11 inline-flex items-center justify-center bg-indigo-600 text-white p-2 rounded hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                    className="w-11 min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center bg-indigo-600 text-white p-2 rounded hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
                                                                 >
-                                                                    <ArrowRight size={16}/>
+                                                                    <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -3147,6 +3830,7 @@ function HeaderBar(props) {
                     </div>
                 </div>
             </div>
+            </>
             )}
           </div>
         </div>
@@ -3161,14 +3845,11 @@ function HeaderBar(props) {
               role="dialog"
               aria-modal="true"
               aria-labelledby="header-setup-options-title"
-              className="w-full max-w-sm rounded-2xl border border-white/15 bg-slate-950 text-white shadow-2xl overflow-hidden outline-none"
+              className="allo-header-sheet w-full max-w-sm rounded-2xl border border-white/15 bg-slate-950 text-white shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
               onMouseDown={(e) => e.stopPropagation()}
             >
-              <div className="px-5 py-4 border-b border-white/10 flex items-start justify-between gap-3">
-                <div>
-                  <h2 id="header-setup-options-title" className="text-sm font-black">{t('toolbar.start_setup_title') || 'Start & setup'}</h2>
-                  <p className="text-xs text-slate-300 mt-1 leading-relaxed">{t('toolbar.start_setup_desc') || 'Return to Start, adjust setup, or use Guided Mode. Your current workspace stays saved.'}</p>
-                </div>
+              <div className="border-b border-white/10 flex items-center justify-between">
+                <h2 id="header-setup-options-title" className="text-sm font-black">{t('toolbar.start_setup_title') || 'Start & setup'}</h2>
                 <button
                   type="button"
                   onClick={() => setShowSetupPathMenu(false)}
@@ -3178,7 +3859,8 @@ function HeaderBar(props) {
                   <span aria-hidden="true">✕</span>
                 </button>
               </div>
-              <div className="p-4 space-y-3">
+              <div className="allo-sheet-scroll space-y-3">
+                <p className="text-xs text-slate-300 mt-1 leading-relaxed">{t('toolbar.start_setup_desc') || 'Return to Start, adjust setup, or use Guided Mode. Your current workspace stays saved.'}</p>
                 <button
                   type="button"
                   onClick={returnToStartFromHeader}
@@ -3188,6 +3870,7 @@ function HeaderBar(props) {
                   <span className="flex items-center gap-2 text-sm font-black"><Layout size={16} />{t('toolbar.back_to_start') || 'Back to Start'}</span>
                   <span className="block text-xs text-sky-100 mt-1 leading-relaxed">{t('toolbar.back_to_start_desc') || 'Choose another pathway from the Start page. Your current workspace stays saved.'}</span>
                 </button>
+                {!isParentMode && !isIndependentMode && (
                 <button
                   type="button"
                   onClick={openQuickStartSetup}
@@ -3197,6 +3880,7 @@ function HeaderBar(props) {
                   <span className="flex items-center gap-2 text-sm font-black"><Sparkles size={16} />{t('toolbar.rerun_wizard') || 'Re-run Setup Wizard'}</span>
                   <span className="block text-xs text-indigo-100 mt-1 leading-relaxed">{t('toolbar.quickstart_setup_desc') || 'Set grade, source material, standards, languages, and personalization.'}</span>
                 </button>
+                )}
                 {/* The app tour and its Resume row are in the Help "?" menu (both headers), not here. */}
                 {canUseTeacherGuidedMode && <>
                 <button
@@ -3226,15 +3910,12 @@ function HeaderBar(props) {
                             {showTextSettings && _headerPortal(
                                 <>
                                     <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowTextSettingsToFalse}></div>
-                                    <div ref={_textSettingsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-text-settings-title" style={popoverPos.text} className={`allo-header-settings-dialog fixed top-28 right-20 w-72 max-w-[calc(100vw-1.5rem)] p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}`}>
-                                        <div className="space-y-5">
-                                            <div className={`flex flex-wrap justify-between items-center gap-x-2 gap-y-1.5 border-b ${_skin.divider} pb-2`}>
-                                                <h2 id="header-text-settings-title" className="font-bold text-sm">{t('settings.reading_settings') || t('settings.text.header') || 'Reading settings'}</h2>
-                                                <div className="flex items-center gap-1.5 ms-auto">
-                                                    <button type="button" onClick={resetFontSize} data-help-key="header_settings_text_reset" className={`shrink-0 rounded-md px-2 py-1 text-xs font-bold flex items-center gap-1 ${_skin.action}`}><RefreshCw size={12} aria-hidden="true" /> {t('header.reset_size_spacing') || 'Reset size & spacing'}</button>
-                                                    <button type="button" onClick={handleSetShowTextSettingsToFalse} className={`min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close text settings'}>&times;</button>
-                                                </div>
-                                            </div>
+                                    <div ref={_textSettingsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-text-settings-title" style={popoverPos.text} className={`allo-header-sheet allo-header-settings-dialog fixed top-28 right-20 w-72 max-w-[calc(100vw-1.5rem)] p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}`}>
+                                        <div className={`flex justify-between items-center gap-x-2 gap-y-1.5 border-b ${_skin.divider} pb-2`}>
+                                            <h2 id="header-text-settings-title" className="font-bold text-sm">{t('settings.reading_settings') || t('settings.text.header') || 'Reading settings'}</h2>
+                                            <button type="button" onClick={handleSetShowTextSettingsToFalse} className={`min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close text settings'}><X size={18} aria-hidden="true" /></button>
+                                        </div>
+                                        <div className="allo-sheet-scroll space-y-5">
                                             <div className="space-y-2">
                                                 <label htmlFor="header-text-font-family" className={`text-xs font-bold flex items-center gap-1 ${_skin.label}`}>{t('settings.text.font_family')}</label>
                                                 <select id="header-text-font-family"
@@ -3254,7 +3935,7 @@ function HeaderBar(props) {
                                             <details data-header-reading-aids-fold open={Boolean(focusMode || syllablesOn || readingRulerOn)} className={`rounded-lg border ${_skin.divider} p-2`}>
                                                 <summary className={`min-h-11 cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-bold ${_skin.label} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 rounded`}>
                                                     <span>{t('reading_settings.ruler') || 'Reading ruler'} · {t('settings.text.bionic') || 'Bionic'}</span>
-                                                    <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${_skin.chip}`}>
+                                                    <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${_skin.chip}`}>
                                                         {[focusMode, syllablesOn, readingRulerOn].filter(Boolean).length || (t('common.off') || 'Off')}
                                                     </span>
                                                 </summary>
@@ -3384,6 +4065,7 @@ function HeaderBar(props) {
                                                     className="w-full h-1.5 bg-indigo-100 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                                                 />
                                             </div>
+                                            <button type="button" onClick={resetFontSize} data-help-key="header_settings_text_reset" className={`shrink-0 rounded-md px-2 py-1 text-xs font-bold flex items-center gap-1 ${_skin.action}`}><RefreshCw size={12} aria-hidden="true" /> {t('header.reset_size_spacing') || 'Reset size & spacing'}</button>
                                             {typeof setKaraokeHighlight === 'function' && (
                                             <div>
                                                 <label htmlFor="header-text-karaoke-highlight" className={`block text-xs font-bold mb-1 ${_skin.label}`}>{t('settings.text.read_aloud_highlight')}</label>
@@ -3508,12 +4190,12 @@ function HeaderBar(props) {
                             {showVoiceSettings && _headerPortal(
                                 <>
                                     <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowVoiceSettingsToFalse}></div>
-                                    <div ref={_voiceSettingsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-voice-settings-title" style={popoverPos.voice} className={`allo-header-settings-dialog fixed top-28 right-4 w-64 max-w-[calc(100vw-1.5rem)] p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}`}>
-                                        <div className="space-y-3">
-                                            <div className={`flex justify-between items-center border-b ${_skin.divider} pb-2`}>
-                                                <h2 id="header-voice-settings-title" className="font-bold text-sm">{t('settings.voice.label')}</h2>
-                                                <button type="button" onClick={handleSetShowVoiceSettingsToFalse} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close voice and audio settings'}>&times;</button>
-                                            </div>
+                                    <div ref={_voiceSettingsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-voice-settings-title" style={popoverPos.voice} className={`allo-header-sheet allo-header-settings-dialog fixed top-28 right-4 w-64 max-w-[calc(100vw-1.5rem)] p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}`}>
+                                        <div className={`flex justify-between items-center border-b ${_skin.divider} pb-2`}>
+                                            <h2 id="header-voice-settings-title" className="font-bold text-sm">{t('settings.voice.label')}</h2>
+                                            <button type="button" onClick={handleSetShowVoiceSettingsToFalse} className={`min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close voice and audio settings'}><X size={18} aria-hidden="true" /></button>
+                                        </div>
+                                        <div className="allo-sheet-scroll space-y-3">
                                             <div className={`rounded-lg border p-2 ${_skin.surface}`}>
                                                 <label htmlFor="header-voice-input-engine" className={`text-xs uppercase font-bold ${_skin.label} block mb-1`}>{t('header.voice_input') || 'Voice input'}</label>
                                                 <select
@@ -3622,7 +4304,7 @@ function HeaderBar(props) {
                                                     </div>
                                                 )}
                                                 {outputVoice === 'browser' && (
-                                                    <p data-device-voice-tip="true" className={`mt-2 p-2 rounded-lg border text-[11px] leading-snug ${_skin.surface}`}>
+                                                    <p data-device-voice-tip="true" className={`mt-2 p-2 rounded-lg border text-xs leading-snug ${_skin.surface}`}>
                                                         {deviceVoiceInstallTip}
                                                     </p>
                                                 )}
@@ -3637,7 +4319,73 @@ function HeaderBar(props) {
                                                     toggle was retired — the q4 file is really ~291MB (not 43MB),
                                                     sounds worse, and benched no faster on wasm CPU. One honest
                                                     tier now: q8, ~88MB, downloaded once + cached on device. ── */}
-                                                {canUseKokoroVoicePicker && kokoroChoice && (
+                                                {canUseKokoroVoicePicker && kokoroChoice && /_fast$/i.test(kokoroChoice.id) && (
+                                                    <div className={`mt-2 p-2 rounded-lg border ${_skin.surface}`} data-kokoro-fast-model-status={(window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id))) ? 'ready' : (kokoroFastDownloading || window.__kokoroFastTTSDownloading) ? 'preparing' : kokoroFastSavedOnDevice ? 'saved' : 'missing'}>
+                                                        <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                                                            <span className="text-xs font-bold">{t('header.voice_model_label') || 'Voice model'}</span>
+                                                            {((window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id))) || kokoroFastSavedOnDevice) ? (
+                                                                <span data-kokoro-fast-cache-badge="ready" className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-900">
+                                                                    {t('header.voice_fast_cached_badge') || 'Cached offline ✓'}
+                                                                </span>
+                                                            ) : (kokoroFastDownloading || window.__kokoroFastTTSDownloading) ? (
+                                                                <span data-kokoro-fast-cache-badge="downloading" className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-900 tabular-nums">
+                                                                    {kokoroFastPct > 0 ? `${t('header.voice_fast_downloading_badge') || 'Downloading'} ${kokoroFastPct}%` : (t('header.voice_fast_preparing_badge') || 'Preparing…')}
+                                                                </span>
+                                                            ) : null}
+                                                        </div>
+                                                        <p className="text-xs m-0">
+                                                            {(window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id)))
+                                                                ? (t('header.voice_fast_model_ready') || 'Fast on-device voice — ready on this device. Instant English speech with no cloud quota.')
+                                                                : (kokoroFastDownloading || window.__kokoroFastTTSDownloading)
+                                                                    ? (t('header.voice_fast_model_preparing') || 'Fast on-device voice is preparing. It takes just a moment.')
+                                                                    : kokoroFastSavedOnDevice
+                                                                        ? (t('header.voice_fast_model_saved') || 'Fast on-device voice is saved on this device. It starts when reading begins.')
+                                                                        : hasEnglishVoiceLanguage
+                                                                            ? (t('header.voice_fast_model_missing') || 'Fast on-device voices (~2.3–6.5 MB each) run locally and save Gemini quota for other languages.')
+                                                                            : (t('header.kokoro_english_only') || 'Fast on-device voice applies to English content')}
+                                                        </p>
+                                                        {(kokoroFastDownloading || window.__kokoroFastTTSDownloading) && (
+                                                            <progress
+                                                                data-kokoro-fast-progress="true"
+                                                                value={kokoroFastPct > 0 ? kokoroFastPct : undefined}
+                                                                max={100}
+                                                                aria-label={t('header.voice_fast_progress_label') || 'Fast voice download progress'}
+                                                                className="mt-1.5 w-full h-2 rounded overflow-hidden"
+                                                            />
+                                                        )}
+                                                        {hasEnglishVoiceLanguage && !(window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id))) && !(kokoroFastDownloading || window.__kokoroFastTTSDownloading) && window.__loadKokoroFastTTS && (
+                                                            <button type="button" onClick={() => { startKokoroFastVoiceDownload(kokoroChoice.id); setKokoroFastSavedOnDevice(null); }} data-kokoro-fast-get-voice className={`mt-2 min-h-11 rounded-lg border px-3.5 text-xs font-bold ${_skin.ghost}`}>
+                                                                {t('header.voice_fast_model_get') || 'Prepare Fast Voice'}
+                                                            </button>
+                                                        )}
+                                                        {hasEnglishVoiceLanguage && ((window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id))) || kokoroFastSavedOnDevice) && !(kokoroFastDownloading || window.__kokoroFastTTSDownloading) && (
+                                                            <button
+                                                                type="button"
+                                                                data-kokoro-fast-test-voice="true"
+                                                                onClick={() => {
+                                                                    const sample = t('header.voice_fast_test_phrase') || 'AlloFlow fast on-device voice is ready.';
+                                                                    const voiceId = kokoroChoice.id;
+                                                                    const runTest = () => {
+                                                                        const api = window._kokoroFastTTS;
+                                                                        if (!api || typeof api.speak !== 'function') return;
+                                                                        Promise.resolve(api.speak(sample, voiceId, 1.0)).then((url) => {
+                                                                            if (typeof url === 'string' && typeof api.play === 'function') api.play(url, 1.0, 1.0);
+                                                                        }).catch(() => {});
+                                                                    };
+                                                                    if (window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(voiceId))) {
+                                                                        runTest();
+                                                                    } else if (typeof window.__loadKokoroFastTTS === 'function') {
+                                                                        Promise.resolve(window.__loadKokoroFastTTS(null, voiceId)).then(ok => { if (ok) runTest(); }).catch(() => {});
+                                                                    }
+                                                                }}
+                                                                className={`mt-2 min-h-11 rounded-lg border px-3.5 text-xs font-bold ${_skin.ghost}`}
+                                                            >
+                                                                {t('header.voice_fast_test_btn') || 'Test voice'}
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                )}
+                                                {canUseKokoroVoicePicker && kokoroChoice && !/_fast$/i.test(kokoroChoice.id) && (
                                                     <div className={`mt-2 p-2 rounded-lg border ${_skin.surface}`} data-kokoro-model-status={window._kokoroTTS?.ready ? 'ready' : (kokoroDownloading || window.__kokoroTTSDownloading) ? 'preparing' : kokoroSavedOnDevice ? 'saved' : 'missing'}>
                                                         <p className="text-xs m-0">
                                                             <span className="font-bold">{t('header.voice_model_label') || 'Voice model'}:</span>{' '}
@@ -3699,33 +4447,40 @@ function HeaderBar(props) {
                                                                 const downloading = piperDownloadingLang === code;
                                                                 const removing = piperRemovingLang === code;
                                                                 const model = piper?.voiceMap?.[code]?.name?.match(/\(([^)]+)\)$/)?.[1];
-                                                                const namedVoice = model ? label + ' · ' + model : label;
+                                                                const localizedLabel = (() => {
+                                                                    try {
+                                                                        const uiLoc = (typeof document !== 'undefined' && document.documentElement.lang) || 'en';
+                                                                        const dn = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames([uiLoc], { type: 'language' }).of(code) : '';
+                                                                        return dn ? dn.charAt(0).toUpperCase() + dn.slice(1) : label;
+                                                                    } catch (_) { return label; }
+                                                                })();
+                                                                const namedVoice = model ? localizedLabel + ' · ' + model : localizedLabel;
                                                                 const busy = !!(piperDownloadingLang || piperRemovingLang || previewingVoice);
                                                                 return (
                                                                     <li key={code} className="py-2" data-piper-lang-status={downloading ? 'downloading' : downloaded ? 'ready' : 'available'}>
                                                                         <div className={`text-xs font-semibold ${_skin.noteBody}`}>{namedVoice}</div>
                                                                         {downloading ? (
                                                                             <progress
-                                                                                aria-label={voiceText('piper_downloading_aria', 'Downloading offline ' + label + ' voice', { lang: label })}
+                                                                                aria-label={voiceText('piper_downloading_aria', 'Downloading offline ' + localizedLabel + ' voice', { lang: localizedLabel })}
                                                                                 max={100} value={piperDownloadPct} className="mt-1 h-2 w-full accent-indigo-600"
                                                                             />
                                                                         ) : (
                                                                             <div className="mt-1 flex flex-wrap items-center gap-1.5">
                                                                                 {downloaded ? (
                                                                                     <>
-                                                                                        <span className={`text-[11px] ${_skin.noteBody}`}>{voiceText('voice_downloaded', 'Downloaded')}</span>
+                                                                                        <span className={`text-xs ${_skin.noteBody}`}>{voiceText('voice_downloaded', 'Downloaded')}</span>
                                                                                         {renderVoicePreviewButton('piper', code, 'Piper · ' + namedVoice, language, !!(piperDownloadingLang || piperRemovingLang))}
                                                                                         <button type="button" data-piper-remove-voice={code} disabled={busy}
-                                                                                            aria-label={voiceText('voice_piper_remove', 'Remove offline ' + label + ' voice', { lang: label })}
-                                                                                            onClick={() => removePiperLangDownload(code, label)}
+                                                                                            aria-label={voiceText('voice_piper_remove', 'Remove offline ' + localizedLabel + ' voice', { lang: localizedLabel })}
+                                                                                            onClick={() => removePiperLangDownload(code, localizedLabel)}
                                                                                             className={`min-h-11 rounded-lg border px-3 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}>
                                                                                             {removing ? voiceText('piper_removing', 'Removing…') : (t('common.remove') || 'Remove')}
                                                                                         </button>
                                                                                     </>
                                                                                 ) : (
                                                                                     <button type="button" data-piper-get-voice={code} disabled={busy}
-                                                                                        aria-label={voiceText('piper_download_btn', 'Download offline ' + label + ' voice', { lang: label })}
-                                                                                        onClick={() => startPiperLangDownload(code, label)}
+                                                                                        aria-label={voiceText('piper_download_btn', 'Download offline ' + localizedLabel + ' voice', { lang: localizedLabel })}
+                                                                                        onClick={() => startPiperLangDownload(code, localizedLabel)}
                                                                                         className={`min-h-11 rounded-lg border px-3 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}>
                                                                                         {voiceText('voice_download', 'Download')}
                                                                                     </button>
@@ -3789,6 +4544,126 @@ function HeaderBar(props) {
                                                 <p className={`text-xs ${theme === 'light' ? 'text-slate-600' : 'text-slate-300'} mt-2 italic leading-tight`}>
                                                     {t('settings.voice.helper')}
                                                 </p>
+                                                {(() => {
+                                                    const ks = win && win.AlloModules && win.AlloModules.KaraokeAudioStore && win.AlloModules.KaraokeAudioStore.current;
+                                                    const savedClips = ks && typeof ks.size === 'function' ? ks.size() : 0;
+                                                    const savedClipBytes = ks && typeof ks.estimateBytes === 'function' ? ks.estimateBytes() : 0;
+                                                    const fastStatus = (win && win._kokoroFastTTS && win._kokoroFastTTS.ready)
+                                                        ? voiceText('audio_cache_ready', 'Ready')
+                                                        : kokoroFastSavedOnDevice ? voiceText('audio_cache_saved', 'Saved on device') : voiceText('audio_cache_not_downloaded', 'Not downloaded');
+                                                    const kokoroStatus = (win && win._kokoroTTS && win._kokoroTTS.ready)
+                                                        ? voiceText('audio_cache_ready', 'Ready')
+                                                        : kokoroSavedOnDevice ? voiceText('audio_cache_saved', 'Saved on device') : voiceText('audio_cache_not_downloaded', 'Not downloaded');
+                                                    const piperSavedCount = Object.values(piperSavedByLang || {}).filter(Boolean).length;
+                                                    return (
+                                                        <details data-audio-cache-panel="true" data-help-key="header_settings_audio_cache" className={`mt-2 p-2 rounded-lg border ${_skin.surface}`}>
+                                                            <summary className="cursor-pointer text-xs font-bold">
+                                                                {voiceText('audio_cache_title', 'Offline voices & saved audio')}
+                                                            </summary>
+                                                            <dl className="mt-1.5 space-y-1 text-xs leading-snug">
+                                                                <div className="flex items-center justify-between gap-2">
+                                                                    <dt className={_skin.label}>{voiceText('audio_cache_lesson_clips', 'Saved lesson clips')}</dt>
+                                                                    <dd className="font-bold tabular-nums" data-audio-cache-clips-count={savedClips}>
+                                                                        {savedClips > 0 ? `${savedClips} (${formatAudioBytes(savedClipBytes)})` : voiceText('audio_cache_none', 'None yet')}
+                                                                    </dd>
+                                                                </div>
+                                                                <div className="flex items-center justify-between gap-2">
+                                                                    <dt className={_skin.label}>{voiceText('audio_cache_fast_voice', 'Fast voice')}</dt>
+                                                                    <dd className="font-semibold">{fastStatus}</dd>
+                                                                </div>
+                                                                <div className="flex items-center justify-between gap-2">
+                                                                    <dt className={_skin.label}>{voiceText('audio_cache_kokoro_full', 'Kokoro (~88 MB)')}</dt>
+                                                                    <dd className="font-semibold">{kokoroStatus}</dd>
+                                                                </div>
+                                                                {piperSavedCount > 0 && (
+                                                                    <div className="flex items-center justify-between gap-2">
+                                                                        <dt className={_skin.label}>{voiceText('audio_cache_piper', 'Piper voices')}</dt>
+                                                                        <dd className="font-semibold">{piperSavedCount} {voiceText('audio_cache_saved_short', 'saved')}</dd>
+                                                                    </div>
+                                                                )}
+                                                                {whisperSavedOnDevice !== null && (
+                                                                    <div className="flex items-center justify-between gap-2">
+                                                                        <dt className={_skin.label}>{voiceText('audio_cache_whisper', 'Whisper input')}</dt>
+                                                                        <dd className="font-semibold">{whisperSavedOnDevice ? voiceText('audio_cache_saved', 'Saved on device') : voiceText('audio_cache_not_downloaded', 'Not downloaded')}</dd>
+                                                                    </div>
+                                                                )}
+                                                                {audioStorageEstimate && (
+                                                                    <div className="flex items-center justify-between gap-2">
+                                                                        <dt className={_skin.label}>{voiceText('audio_cache_storage', 'Browser storage')}</dt>
+                                                                        <dd className="font-semibold tabular-nums">{formatAudioBytes(audioStorageEstimate.usage)}</dd>
+                                                                    </div>
+                                                                )}
+                                                            </dl>
+                                                            <button
+                                                                type="button"
+                                                                data-audio-cache-clear="true"
+                                                                onClick={clearTransientAudioBuffer}
+                                                                className={`mt-2 w-full min-h-11 rounded-md border px-2.5 py-1.5 text-xs font-bold ${_skin.ghost}`}
+                                                            >
+                                                                {voiceText('audio_cache_clear_buffer', 'Clear temporary playback cache')}
+                                                            </button>
+                                                        </details>
+                                                    );
+                                                })()}
+                                                <details data-help-key="header_settings_voice_diagnostics" className={`mt-2 p-2 rounded-lg border ${_skin.note}`}>
+                                                    <summary className={`cursor-pointer text-xs font-bold ${_skin.noteHead}`}>{voiceText('voice_diagnostics_title', 'Voice diagnostics')}</summary>
+                                                    {(() => {
+                                                        const ls = (() => { try { return win && win.localStorage ? win.localStorage : null; } catch (_) { return null; } })();
+                                                        const cfg = (() => { try { return _hdrSafeJsonObject(ls ? ls.getItem('alloflow_ai_config') : null); } catch (_) { return {}; } })();
+                                                        const diag = {
+                                                            isGlobalMuted: !!(win && typeof win.__alloIsGlobalMuted === 'function' && win.__alloIsGlobalMuted()),
+                                                            isTtsOff: !!(win && typeof win.__alloIsTtsOff === 'function' && win.__alloIsTtsOff()),
+                                                            ttsProvider: cfg.ttsProvider || speechProvider || 'auto',
+                                                            selectedVoice: selectedVoice || null,
+                                                            outputVoice: outputVoice || null,
+                                                            lsGlobalMuted: ls ? ls.getItem('alloflow-global-muted') : null,
+                                                            lsMuted: ls ? ls.getItem('alloflow_muted') : null,
+                                                            kokoroReady: !!(win && win._kokoroTTS && win._kokoroTTS.ready),
+                                                            kokoroSavedOnDevice: kokoroSavedOnDevice,
+                                                            kokoroFastReady: !!(win && win._kokoroFastTTS && win._kokoroFastTTS.ready),
+                                                            kokoroFastSavedOnDevice: kokoroFastSavedOnDevice,
+                                                            piperReady: !!(win && win._piperTTS && win._piperTTS.ready),
+                                                            piperFailure: (win && win._piperTTS && win._piperTTS.lastFailure) || null,
+                                                            geminiAuthFailed: !!(win && win.__ttsGeminiAuthFailed),
+                                                            geminiQuotaFailed: !!(win && win.__ttsGeminiQuotaFailed),
+                                                            studentAiDisabled: !!(win && win.__alloStudentAiDisabled),
+                                                            lastRoute: (win && win.__ttsLastRoute) || null,
+                                                        };
+                                                        const diagText = JSON.stringify(diag, null, 2);
+                                                        return (
+                                                            <div className="mt-1.5 space-y-1.5">
+                                                                <pre dir="ltr" data-voice-diagnostics-output="" className={`text-left text-xs leading-snug whitespace-pre-wrap break-all max-h-40 overflow-y-auto p-1.5 rounded border ${_skin.field}`}>{diagText}</pre>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        const onCopied = () => addToast(voiceText('voice_diagnostics_copied', 'Voice diagnostics copied.'), 'success');
+                                                                        const onFailed = () => addToast(voiceText('voice_diagnostics_copy_failed', 'Could not copy diagnostics.'), 'error');
+                                                                        try {
+                                                                            if (win && typeof win.alloCopyText === 'function') {
+                                                                                Promise.resolve(win.alloCopyText(diagText)).then((ok) => (ok === false ? onFailed() : onCopied()), onFailed);
+                                                                                return;
+                                                                            }
+                                                                            const ta = document.createElement('textarea');
+                                                                            ta.value = diagText;
+                                                                            ta.setAttribute('readonly', '');
+                                                                            ta.style.position = 'fixed';
+                                                                            ta.style.opacity = '0';
+                                                                            document.body.appendChild(ta);
+                                                                            ta.select();
+                                                                            const copied = typeof document.execCommand === 'function' && document.execCommand('copy');
+                                                                            document.body.removeChild(ta);
+                                                                            if (copied) onCopied();
+                                                                            else onFailed();
+                                                                        } catch (_) { onFailed(); }
+                                                                    }}
+                                                                    className={`min-h-11 rounded-lg border px-3 text-xs font-bold ${_skin.ghost}`}
+                                                                >
+                                                                    {voiceText('voice_diagnostics_copy', 'Copy diagnostics')}
+                                                                </button>
+                                                            </div>
+                                                        );
+                                                    })()}
+                                                </details>
                                             </div>
                                         </div>
                                     </div>

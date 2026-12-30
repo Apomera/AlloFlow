@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
@@ -270,7 +271,7 @@ describe('Wave 5: Read-Along Printable Student Worksheet (buildReadAlongWorkshee
     const supImgs = [...doc.querySelectorAll('[data-ra-part="supports"] img')];
     expect(supImgs).toHaveLength(1);
     // Since 674ad195a5 worksheet SVGs pass the SVG safety check and are re-encoded as base64; the same picture must survive.
-    const svgMarkup = decodeURIComponent(svgUri.slice(svgUri.indexOf(',') + 1));
+    const svgMarkup = decodeURIComponent(svgUri.slice(indexOfOrThrow(svgUri, ',') + 1));
     expect(supImgs[0].getAttribute('src')).toBe('data:image/svg+xml;base64,' + Buffer.from(svgMarkup, 'utf8').toString('base64'));
     expect(teacherHtml).not.toContain('evil.example');
     // Part 3 matching: 3 key words (bridge, waterfall, butterfly) with lettered meanings

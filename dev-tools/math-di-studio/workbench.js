@@ -1,7 +1,25 @@
-// The work area is visible only in guided practice or after a request for support.
-// A single reversible action per step works with keyboard, touch and switch input.
+// The work area supports reversible guided steps, interactive student-driven
+// construction moves, and completion-problem fading.
 let workspace=null;
 function buildMoves(id,item){
+ if(item&&item.visual&&item.visual[0]==='svg'){
+  const steps=item.steps||[];
+  const q=escAttr((item.q||'').replace(' = □',''));
+  const frames=[{move:'Show first step',figure:picture({...item,moved:false}),status:'Start: '+(item.q||'')}];
+  steps.forEach((st,i)=>{
+   if(i<steps.length-1){
+    const sTxt=escAttr(String(st.question||'').slice(0,74));
+    const fig='<div class="pic"><svg class="ws-art" role="img" aria-label="Step '+(i+1)+' of '+steps.length+': '+sTxt+'" viewBox="0 0 360 112" xmlns="http://www.w3.org/2000/svg">'+
+     '<rect x="8" y="8" width="344" height="96" rx="12" fill="#edf5ef" stroke="#146553" stroke-width="2"/>'+
+     '<text x="24" y="32" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#146553">STEP '+(i+1)+' OF '+steps.length+'</text>'+
+     '<text x="180" y="62" text-anchor="middle" font-family="Georgia,serif" font-size="20" font-weight="700" fill="#123e36">'+q+'</text>'+
+     '<text x="180" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#163531">'+sTxt+'</text></svg></div>';
+    frames.push({move:'Next step',figure:fig,status:'Step '+(i+1)+': '+st.question+' ('+st.answer+')'});
+   }
+  });
+  frames.push({move:'Complete model',figure:'<div class="pic">'+item.visual[1]+'</div>',status:item.proof||('Answer: '+item.n)});
+  return frames;
+ }
  const [,a,b,take]=item.visual;
  const states=[];
  const add=(move,figure,status)=>states.push({move,figure,status});
@@ -59,19 +77,58 @@ function buildMoves(id,item){
  }else throw Error('Unknown work area');
  return states;
 }
-function workbench(id,item){
- if(workspace?.item!==item)workspace={item,states:buildMoves(id,item),pos:0};
- const {pos,states}=workspace;
- return '<div class="work"><div id="math-objects" aria-hidden="true">'+states[pos].figure+'</div>'+
+function buildControlsFor(id){
+ if(id==='line'||id==='signedOps')return {add:'Jump +1',sub:'Jump −1',goal:'Build the jumps from the starting number.'};
+ if(id==='trade'||id==='regroupAdd'||id==='carryPlaces')return {add:'Next trade step',sub:'Undo step',goal:'Combine by place and regroup 10 for 1.'};
+ if(id==='unbundle'||id==='regroupSubtract'||id==='tradePlaces'||id==='crossZeros')return {add:'Open / step +1',sub:'Undo step',goal:'Open 1 larger place and subtract cleanly.'};
+ if(id==='tenths'||id==='decimalAdd'||id==='decimalSubtract')return {add:'Next place step',sub:'Undo step',goal:'Align decimal places and work step by step.'};
+ if(['groups','quarters','fraction','fiveGroups','splitTimes','areaTwoDigit'].includes(id))return {add:'Add next part',sub:'Remove part',goal:'Build each partial group or area box.'};
+ if(['share','half','factor','shareTens','shareTrade','shareRemainders','shareThreeDigit'].includes(id))return {add:'Share next step',sub:'Undo step',goal:'Deal equal shares place by place.'};
+ if(['makeWhole','equivalent','compareHalf','equivalentScale','mixedImproper','fractionOps'].includes(id))return {add:'Next strip step',sub:'Undo step',goal:'Compare equal parts and lengths on the model.'};
+ if(id==='columns'||id==='wideAdd'||id==='wideSubtract')return {add:'Next place',sub:'Undo place',goal:'Align every place value column.'};
+ if(id==='linearEq'||id==='ratioRate')return {add:'Next step',sub:'Undo step',goal:'Keep both sides balanced step by step.'};
+ return {add:'Move +1',sub:'Move −1',goal:'Build the model one move at a time.'};
+}
+function workbench(id,item,opts={}){
+ const fade=Boolean(opts&&opts.completion);
+ if(workspace?.item!==item||workspace?.fade!==fade){
+  const states=buildMoves(id,item);
+  const startPos=fade?Math.max(0,states.length-2):0;
+  workspace={id,item,states,pos:startPos,fade,startPos,buildMode:fade,buildMsg:''};
+ }
+ const {pos,states,buildMode,buildMsg}=workspace;
+ const ctrl=buildControlsFor(id);
+ const badge=fade?'<div class="work-fade-badge">Completion step · Finish the last move</div>':'';
+ const guidedRow='<div class="row"><button type="button" id="undo" data-act="wb-move" data-arg="-1" '+(pos<=workspace.startPos?'disabled':'')+'>Undo</button>'+
+  '<button type="button" class="main" id="move" data-act="wb-move" data-arg="1">'+(pos===states.length-1?'Start over':states[pos].move)+'</button>'+
+  '<button type="button" id="count" aria-expanded="false" aria-controls="objects-status" data-act="wb-count">Show counts</button>'+
+  '<button type="button" id="wb-mode" data-act="wb-mode">'+(buildMode?'Guided stepping':'Build it myself')+'</button></div>';
+ const buildRow=buildMode?'<div class="work-build" id="wb-build"><p class="muted">'+ctrl.goal+'</p><div class="row">'+
+  '<button type="button" id="wb-sub" data-act="wb-step" data-arg="-1" '+(!pos?'disabled':'')+'>'+ctrl.sub+'</button>'+
+  '<button type="button" class="main" id="wb-add" data-act="wb-step" data-arg="1" '+(pos>=states.length-1?'disabled':'')+'>'+ctrl.add+'</button>'+
+  '<button type="button" id="wb-check" data-act="wb-check">Check my build</button>'+
+  '<button type="button" id="wb-reset" data-act="wb-reset">Reset</button></div>'+
+  '<p id="wb-msg" class="work-build-msg" role="status">'+buildMsg+'</p></div>':'';
+ return '<div class="work">'+badge+'<div id="math-objects" aria-hidden="true">'+states[pos].figure+'</div>'+
   '<div role="status" aria-live="polite" aria-atomic="true" id="objects-status" class="quiet-count">'+describeMove()+'</div>'+
-  '<div class="row"><button id="undo" onclick="moveObject(-1)" '+(!pos?'disabled':'')+'>Undo</button>'+
-  '<button class="main" id="move" onclick="moveObject(1)">'+(pos===states.length-1?'Start over':states[pos].move)+'</button>'+
-  '<button id="count" aria-expanded="false" aria-controls="objects-status" onclick="toggleCount()">Show counts</button></div></div>';
+  guidedRow+buildRow+'</div>';
 }
 function describeMove(){
  const {pos,states}=workspace;
  if(!pos)return 'At the start. Show counts for the quantities in the picture.';
  return states[pos-1].move+'. '+(pos===states.length-1?'Last move. ':'')+'Show counts for the quantities in the picture.';
+}
+function paintWorkbench(){
+ if(!workspace||!el('math-objects'))return;
+ const {pos,states}=workspace,state=states[pos];
+ setSafeDom(el('math-objects'),state.figure);
+ const showing=el('count')&&el('count').getAttribute('aria-expanded')==='true';
+ if(el('objects-status'))el('objects-status').textContent=showing?state.status:describeMove();
+ if(el('move'))el('move').textContent=pos===states.length-1?'Start over':state.move;
+ if(el('undo'))el('undo').disabled=pos<=workspace.startPos;
+ if(el('wb-sub'))el('wb-sub').disabled=pos<=0;
+ if(el('wb-add'))el('wb-add').disabled=pos>=states.length-1;
+ if(el('wb-msg'))el('wb-msg').textContent=workspace.buildMsg||'';
 }
 function toggleCount(){
  const showing=!el('objects-status').classList.toggle('quiet-count');
@@ -82,11 +139,49 @@ function toggleCount(){
 }
 function moveObject(delta){
  const {pos,states}=workspace;
- workspace.pos=Math.max(0,(pos+delta)%states.length);
- const state=states[workspace.pos];
- el('math-objects').innerHTML=state.figure;
- el('objects-status').textContent=el('count').getAttribute('aria-expanded')==='true'?state.status:describeMove();
- el('move').textContent=workspace.pos===states.length-1?'Start over':state.move;
- if(!workspace.pos&&document.activeElement===el('undo'))el('move').focus();
- el('undo').disabled=!workspace.pos;
+ workspace.pos=delta<0?Math.max(workspace.startPos,pos+delta):(pos+delta)%states.length;
+ workspace.buildMsg='';
+ paintWorkbench();
+ if(workspace.pos===workspace.startPos&&document.activeElement===el('undo'))el('move')?.focus();
+}
+function stepBuild(delta){
+ if(!workspace)return;
+ const next=Math.max(0,Math.min(workspace.states.length-1,workspace.pos+delta));
+ workspace.pos=next;
+ workspace.buildMsg=next===workspace.states.length-1?'Model complete. Select Check my build or type your answer.':'Move '+next+' of '+(workspace.states.length-1)+'.';
+ paintWorkbench();
+}
+function checkBuild(){
+ if(!workspace)return;
+ const last=workspace.states.length-1;
+ if(workspace.pos===last){
+  workspace.buildMsg='Your model matches the problem: '+workspace.states[last].status+'.';
+ }else{
+  const left=last-workspace.pos;
+  workspace.buildMsg='Keep building: '+left+' more '+(left===1?'move':'moves')+' needed ('+workspace.states[workspace.pos].status+').';
+ }
+ paintWorkbench();
+}
+function resetBuild(){
+ if(!workspace)return;
+ workspace.pos=workspace.startPos;
+ workspace.buildMsg='Reset to the starting position.';
+ paintWorkbench();
+}
+function toggleBuildMode(){
+ if(!workspace)return;
+ workspace.buildMode=!workspace.buildMode;
+ workspace.buildMsg='';
+ const host=el('math-objects')?.closest('.work');
+ if(host)host.outerHTML=workbench(workspace.id,workspace.item,{completion:workspace.fade});
+}
+if(typeof registerActions==='function'){
+ registerActions({
+  'wb-move':(_,arg)=>moveObject(Number(arg)),
+  'wb-count':()=>toggleCount(),
+  'wb-step':(_,arg)=>stepBuild(Number(arg)),
+  'wb-check':()=>checkBuild(),
+  'wb-reset':()=>resetBuild(),
+  'wb-mode':()=>toggleBuildMode()
+ });
 }

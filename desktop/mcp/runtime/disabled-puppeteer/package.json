@@ -1,0 +1,9 @@
+{
+  "name": "@alloflow/disabled-puppeteer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fail-closed replacement for Puppeteer; AlloFlow runs Ace through its Playwright-backed adapter",
+  "main": "index.cjs",
+  "license": "AGPL-3.0-or-later",
+  "files": ["index.cjs", "README.md"]
+}

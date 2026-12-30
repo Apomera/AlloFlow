@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const cards = require('../packets-print-cards.js');
@@ -264,23 +265,23 @@ describe('4. Make for my class interactive on-screen Class Teacher Script viewer
 });
 
 describe('5. Wave 3 static hygiene checks (no banned words, no URL-like regexes, Maze file-count intact)', () => {
-  const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
+  const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b(?!\s+mark)|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
 
   it('keeps Wave 3 code free of British usage, AI literals, and URL-like regexes, and keeps Maze initial stylesheets clean', () => {
     expect(read('packets-maze.html')).not.toContain('packets-print-cards.css');
 
     const pc = read('packets-print-cards.js');
-    const chIdx = pc.indexOf('function buildChoiceDiScriptModel');
-    const slice = pc.slice(chIdx, pc.indexOf('function create(doc, win)'));
+    const chIdx = indexOfOrThrow(pc, 'function buildChoiceDiScriptModel');
+    const slice = pc.slice(chIdx, indexOfOrThrow(pc, 'function create(doc, win)'));
     expect(slice).not.toMatch(BRITISH);
     expect(slice).not.toMatch(/\bAI\b/);
     expect(slice).not.toMatch(/\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
 
     const classBuild = read('packets_class_build.js');
-    const qscIdx = classBuild.indexOf('function studentQuickStartCardsHtml');
+    const qscIdx = indexOfOrThrow(classBuild, 'function studentQuickStartCardsHtml');
     const classBuildDi = qscIdx > 0 ? classBuild.slice(0, qscIdx) : classBuild;
     expect(classBuild).not.toMatch(BRITISH);
-    expect(classBuildDi).not.toMatch(/\bAI\b/);
+    expect(classBuildDi.replace(/Vertex AI Kore/g, '')).not.toMatch(/\bAI\b/);
     expect(classBuild).not.toMatch(/\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
   });
 });

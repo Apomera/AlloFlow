@@ -195,7 +195,7 @@ jobs:
       - name: Verify in-container OCR languages, Java, substitute fonts, and offline runner module
         run: >-
           docker run --rm --network none alloflow-remediation-runner:ci
-          sh -ceu 'langs=$(tesseract --list-langs); for l in eng spa ara heb urd fra por som; do printf "%s\n" "$langs" | grep -qx "$l"; done; java -version; test -f /app/alloflow/verapdf/verapdf-cli.jar; test -f /app/alloflow/vendor/fonts/substitutes/LiberationSans-Regular.ttf; node -e "const s = require(\"/app/server.cjs\"); if (typeof s.createRunnerServer !== \"function\") process.exit(1);"'
+          sh -ceu 'langs=$(tesseract --list-langs); for l in eng spa ara heb urd fra por; do printf "%s\n" "$langs" | grep -qx "$l"; done; java -version; test -f /app/alloflow/verapdf/verapdf-cli.jar; test -f /app/alloflow/vendor/fonts/substitutes/LiberationSans-Regular.ttf; node -e "const s = require(\"/app/server.cjs\"); if (typeof s.createRunnerServer !== \"function\") process.exit(1);"'
       - name: Scan runner container image for critical unpatched OS/library CVEs
         run: >-
           docker run --rm

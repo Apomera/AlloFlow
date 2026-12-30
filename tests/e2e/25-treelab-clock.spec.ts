@@ -45,6 +45,10 @@ async function mountGrown(page: import('@playwright/test').Page, years = 20) {
     (window as any).__mount({ treeLab: { view: 'grow', speciesId: 'oak', tree: t, speed: 'fast' } });
   }, years);
   await page.waitForSelector('#wrap canvas', { timeout: 30000 });
+  const fieldTools = page.locator('details.allo-tree-field-tools');
+  if ((await fieldTools.count()) && !(await fieldTools.evaluate((el) => (el as HTMLDetailsElement).open))) {
+    await fieldTools.locator('> summary').click();
+  }
   await page.waitForTimeout(600);
 }
 
@@ -73,9 +77,11 @@ test('the clock stops itself when the tool unmounts', async ({ page }) => {
   // The hazard of a module-scope timer: nothing tells it the student navigated away.
   // A stale heartbeat is what stops it, so this is the test that matters most.
   await mountGrown(page);
+  const start = await age(page);
   await page.getByRole('button', { name: /Play/ }).click();
-  await page.waitForTimeout(1200);
-  expect(await age(page)).toBeGreaterThan(20);
+  await expect
+    .poll(() => age(page), { timeout: 20000, message: 'the clock never advanced before unmount' })
+    .toBeGreaterThan(start);
 
   await page.evaluate(() => (window as any).__destroy());
   await page.waitForTimeout(2500);

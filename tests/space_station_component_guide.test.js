@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const modulesDir = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -12,8 +13,8 @@ const { act } = React;
 
 // Exercise the guide without starting its 3D animation loops.
 const source = readFileSync(process.env.ISS_STATION_SOURCE || 'stem_lab/stem_tool_spacestation.js', 'utf8');
-const guideStart = source.indexOf('  var ISS_COMPONENT_GUIDE =');
-const guideEnd = source.indexOf('  // ── Inside the station', guideStart);
+const guideStart = indexOfOrThrow(source, '  var ISS_COMPONENT_GUIDE =');
+const guideEnd = indexOfOrThrow(source, '  // ── Inside the station', { from: guideStart });
 const modulesMatch = source.match(/  var MODULES = ([\s\S]*?\n  \]);/);
 if (guideStart < 0 || guideEnd < guideStart || !modulesMatch) {
   throw new Error('Space Station component guide or module inventory is missing from the source');

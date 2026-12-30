@@ -195,7 +195,7 @@ const plt_5_9_5623 = {
           id: 'recognize',
           label: 'Recognize',
           instruction: 'Audit each option for controlling extrinsic traps (public behavior/grade rankings, tangible bribes for tasks students already value, or performance-avoidance threats) versus autonomy-supportive design.',
-          requiredOutput: 'Classify each distractor by motivation theory (overjustification effect, negative reinforcement, or social-comparison threat) and flag why young adolescents resist it.'
+          requiredOutput: 'Classify each distractor by motivation theory (overjustification effect, controlling punishment threat, or social-comparison threat) and flag why young adolescents resist it.'
         },
         {
           order: 2,
@@ -1010,7 +1010,7 @@ const educational_leadership_5412 = {
           order: 2,
           id: 'repair',
           label: 'Repair',
-          instruction: 'Apply the three-part fiscal compliance test: (1) Would the district have to fund this core cost anyway without federal dollars? If yes, Title I cannot pay for it (supplement, never supplant); (2) Does total multi-year cost (licenses, training, maintenance, replacement) trigger competitive bidding and align with strategic priorities?; (3) Disclose any real or perceived conflict in writing and recuse completely from review and voting.',
+          instruction: 'Apply the three-part fiscal compliance test: (1) Under ESSA (20 U.S.C. § 6321(b)), does the district allocate state and local funds to Title I schools using a Title I-neutral methodology (supplement, not supplant) rather than reducing state/local support because a school receives Title I?; (2) Does total multi-year cost (licenses, training, maintenance, replacement) trigger competitive bidding and align with strategic priorities?; (3) Disclose any real or perceived conflict in writing and recuse completely from review and voting.',
           requiredOutput: 'Draft a 3-point pre-signature audit rule covering categorical fund legality, total-cost-of-ownership budgeting, and conflict-of-interest recusal.'
         },
         {

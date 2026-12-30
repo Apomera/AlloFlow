@@ -43,6 +43,12 @@ const _KOKORO_OFFER_MODAL_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-kokoro-offer-modal="true"],
+  div.fixed:has(> [data-kokoro-offer-modal="true"]) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-kokoro-offer-modal="true"] .allo-docsuite,
   [data-kokoro-offer-modal="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -142,14 +148,22 @@ function _ensureKokoroOfferModalA11yCss() {
   document.head.appendChild(s);
 }
 _ensureKokoroOfferModalA11yCss();
-function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast }) {
+function KokoroOfferModal({ setShowKokoroOfferModal: rawSetShowKokoroOfferModal, setSelectedVoice, addToast }) {
   const tr = (k, fb) => {
     const v = typeof window.__alloT === "function" ? window.__alloT(k) : null;
     return typeof v === "string" && v && v !== k ? v : fb;
   };
   const dialogRef = React.useRef(null);
-  const closeRef = React.useRef(setShowKokoroOfferModal);
-  closeRef.current = setShowKokoroOfferModal;
+  const dragFromInsideRef = React.useRef(false);
+  const setShowKokoroOfferModal = (val) => {
+    if (val === false && dragFromInsideRef.current) {
+      dragFromInsideRef.current = false;
+      return;
+    }
+    if (typeof rawSetShowKokoroOfferModal === "function") rawSetShowKokoroOfferModal(val);
+  };
+  const closeRef = React.useRef(rawSetShowKokoroOfferModal);
+  closeRef.current = rawSetShowKokoroOfferModal;
   React.useEffect(function() {
     const dialog = dialogRef.current;
     if (!dialog) return void 0;
@@ -202,12 +216,17 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
     const first = getFocusable()[0];
     (first || dialog).focus();
     const onKeyDown = function(event) {
+      if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (!dialog.isConnected) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (!isTopTrap()) return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === "Escape") {
-        if (event.defaultPrevented) return;
+        if (event.defaultPrevented || document.querySelector("[data-allo-reading-settings]")) return;
+        try {
+          if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+        } catch (_) {
+        }
         event.preventDefault();
         event.stopPropagation();
         if (typeof closeRef.current === "function") closeRef.current(false);
@@ -248,21 +267,70 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
         if (entry.prevAriaHidden === null) entry.el.removeAttribute("aria-hidden");
         else if (entry.prevAriaHidden !== "true") entry.el.setAttribute("aria-hidden", entry.prevAriaHidden);
       });
-      const wasTopTrap = isTopTrap();
+      let wasTopTrap = true;
+      for (let i = trapStack.length - 1; i >= 0 && trapStack[i] !== trap; i--) {
+        const other = trapStack[i] && trapStack[i].root;
+        if (!other || !(other === dialog || typeof other.contains === "function" && (other.contains(dialog) || dialog.contains(other)))) {
+          wasTopTrap = false;
+          break;
+        }
+      }
       const trapIndex = trapStack.indexOf(trap);
       if (trapIndex !== -1) trapStack.splice(trapIndex, 1);
       if (wasTopTrap && previousFocus && previousFocus !== document.body && previousFocus !== document.documentElement && previousFocus.isConnected && typeof previousFocus.focus === "function") previousFocus.focus();
     };
   }, []);
   const studentAiOff = typeof window !== "undefined" && window.__alloStudentAiDisabled === true;
-  const alreadyDownloading = typeof window !== "undefined" && window.__kokoroTTSDownloading === true;
-  return /* @__PURE__ */ React.createElement("div", { "data-kokoro-offer-modal": "true", className: "fixed inset-0 z-[9998] bg-black/60 flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none", role: "presentation", onClick: () => setShowKokoroOfferModal(false) }, /* @__PURE__ */ React.createElement("div", { ref: dialogRef, role: "dialog", "aria-modal": "true", "aria-labelledby": "kokoro-offer-title", "aria-describedby": "kokoro-offer-reason kokoro-offer-description kokoro-offer-note", "data-help-key": "kokoro_offer_modal", tabIndex: -1, className: "allo-docsuite bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto animate-in zoom-in-95 duration-200 motion-reduce:animate-none", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-amber-100 p-3 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "text-2xl" }, "\u{1F3A4}")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "kokoro-offer-title", className: "text-lg font-bold text-slate-800" }, tr("voice_engine.kokoro_offer_title", "Cloud Voice Unavailable")), /* @__PURE__ */ React.createElement("p", { id: "kokoro-offer-reason", className: "text-xs text-slate-600" }, tr("voice_engine.kokoro_offer_reason", "Cloud speech did not complete. Check the audio status or technical details for the reported cause.")))), /* @__PURE__ */ React.createElement("div", { "data-testid": "kokoro-offer-facts", className: "flex flex-wrap gap-1.5 mb-3" }, /* @__PURE__ */ React.createElement("span", { className: "rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-900" }, tr("voice_engine.kokoro_fact_size", "~88 MB one-time")), /* @__PURE__ */ React.createElement("span", { className: "rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-900" }, tr("voice_engine.kokoro_fact_local", "Runs on this device")), /* @__PURE__ */ React.createElement("span", { className: "rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700" }, tr("voice_engine.kokoro_fact_free", "Free \xB7 English"))), /* @__PURE__ */ React.createElement("p", { id: "kokoro-offer-description", className: "text-sm text-slate-600 mb-4" }, tr("voice_engine.kokoro_offer_description", "Download Kokoro, a free voice model (~88MB). Once ready on this device, it generates English speech locally. The first clip may still take time to generate.")), /* @__PURE__ */ React.createElement("p", { id: "kokoro-offer-note", className: "text-xs text-slate-600 mb-4" }, tr("voice_engine.kokoro_offer_note", "This download prepares the voice model. Preparing and saving sentence clips for offline playback are separate steps. Model retention depends on this browser's storage; clearing it may require another download.")), studentAiOff && /* @__PURE__ */ React.createElement("p", { role: "status", "data-testid": "kokoro-student-notice", className: "mb-4 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950" }, tr("voice_engine.kokoro_student_disabled", "Voice model downloads are turned off in Student Mode. Your device voice is ready to use.")), !studentAiOff && alreadyDownloading && /* @__PURE__ */ React.createElement("p", { role: "status", "data-testid": "kokoro-downloading-notice", className: "mb-4 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-900" }, tr("voice_engine.kokoro_prep_running", "Voice model preparation is already running. Check audio status for progress.")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+  const useFastVoice = typeof window !== "undefined" && typeof window.__loadKokoroFastTTS === "function";
+  const alreadyDownloading = typeof window !== "undefined" && (window.__kokoroTTSDownloading === true || useFastVoice && window.__kokoroFastTTSDownloading === true);
+  const handleKokoroActionsKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const isRtl = typeof document !== "undefined" && (document.documentElement && document.documentElement.dir === "rtl" || event.currentTarget && typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(event.currentTarget).direction === "rtl");
+    const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== "Home" && event.key !== "End") return;
+    const items = Array.from(event.currentTarget.querySelectorAll("button:not([disabled])"));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === "Home") items[0].focus();
+    else if (event.key === "End") items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
+  return /* @__PURE__ */ React.createElement("div", { "data-kokoro-offer-modal": "true", className: "no-print print:hidden fixed inset-0 z-[9998] bg-black/60 flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none", onMouseDown: () => {
+    dragFromInsideRef.current = false;
+  }, role: "presentation", onClick: () => setShowKokoroOfferModal(false) }, /* @__PURE__ */ React.createElement("div", { ref: dialogRef, role: "dialog", "aria-modal": "true", "aria-labelledby": "kokoro-offer-title", "aria-describedby": "kokoro-offer-reason kokoro-offer-description kokoro-offer-note", "data-help-key": "kokoro_offer_modal", tabIndex: -1, className: "allo-docsuite bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto text-start animate-in zoom-in-95 duration-200 motion-reduce:animate-none", onMouseDown: (e) => {
+    dragFromInsideRef.current = true;
+    e.stopPropagation();
+  }, onClick: (e) => {
+    dragFromInsideRef.current = false;
+    e.stopPropagation();
+  } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-amber-100 p-3 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "text-2xl" }, "\u{1F3A4}")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "kokoro-offer-title", className: "text-lg font-bold text-slate-800" }, tr("voice_engine.kokoro_offer_title", "Cloud Voice Unavailable")), /* @__PURE__ */ React.createElement("p", { id: "kokoro-offer-reason", className: "text-xs text-slate-600" }, tr("voice_engine.kokoro_offer_reason", "Cloud speech did not complete. Check the audio status or technical details for the reported cause.")))), /* @__PURE__ */ React.createElement("div", { "data-testid": "kokoro-offer-facts", className: "flex flex-wrap gap-1.5 mb-3" }, /* @__PURE__ */ React.createElement("span", { className: "rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-900" }, useFastVoice ? tr("voice_engine.kokoro_fast_fact_size", "~2.3 MB \xB7 Instant") : tr("voice_engine.kokoro_fact_size", "~88 MB one-time")), /* @__PURE__ */ React.createElement("span", { className: "rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-900" }, tr("voice_engine.kokoro_fact_local", "Runs on this device")), /* @__PURE__ */ React.createElement("span", { className: "rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700" }, tr("voice_engine.kokoro_fact_free", "Free \xB7 English"))), /* @__PURE__ */ React.createElement("p", { id: "kokoro-offer-description", className: "text-sm text-slate-600 mb-4" }, useFastVoice ? tr("voice_engine.kokoro_fast_offer_description", "Download Heart Fast (~2.3 MB), a compact distilled Kokoro voice. Once ready on this device, it generates English speech locally in a fraction of a second and saves cloud quota. All 27 Kokoro voices remain available in Voice Settings.") : tr("voice_engine.kokoro_offer_description", "Download Kokoro, a free voice model (~88MB). Once ready on this device, it generates English speech locally. The first clip may still take time to generate.")), /* @__PURE__ */ React.createElement("p", { id: "kokoro-offer-note", className: "text-xs text-slate-600 mb-4" }, tr("voice_engine.kokoro_offer_note", "This download prepares the voice model. Preparing and saving sentence clips for offline playback are separate steps. Model retention depends on this browser's storage; clearing it may require another download.")), studentAiOff && /* @__PURE__ */ React.createElement("p", { role: "status", "data-testid": "kokoro-student-notice", className: "mb-4 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950" }, tr("voice_engine.kokoro_student_disabled", "Voice model downloads are turned off in Student Mode. Your device voice is ready to use.")), !studentAiOff && alreadyDownloading && /* @__PURE__ */ React.createElement("p", { role: "status", "data-testid": "kokoro-downloading-notice", className: "mb-4 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-900" }, tr("voice_engine.kokoro_prep_running", "Voice model preparation is already running. Check audio status for progress.")), /* @__PURE__ */ React.createElement("div", { "data-kokoro-offer-actions": "true", onKeyDown: handleKokoroActionsKeyDown, className: "flex flex-col sm:flex-row gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
     setShowKokoroOfferModal(false);
     window.__kokoroOfferDeclined = true;
   }, className: "flex-1 min-h-11 py-2.5 px-4 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-600 transition-colors motion-reduce:transition-none text-sm" }, tr("voice_engine.kokoro_offer_decline", "No Thanks")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "kokoro_offer_download", disabled: studentAiOff, onClick: () => {
     setShowKokoroOfferModal(false);
     if (typeof window !== "undefined" && window.__alloStudentAiDisabled === true) {
       if (typeof addToast === "function") addToast(tr("voice_engine.kokoro_student_disabled", "Voice model downloads are turned off in Student Mode. Your device voice is ready to use."), "info");
+      return;
+    }
+    if (useFastVoice) {
+      if (window.__kokoroFastTTSDownloading) {
+        addToast(tr("voice_engine.kokoro_prep_running", "Voice model preparation is already running. Check audio status for progress."), "info");
+        return;
+      }
+      window.__kokoroFastTTSDownloading = true;
+      addToast(tr("voice_engine.kokoro_fast_preparing", "Preparing Heart Fast voice model (~2.3 MB)..."), "info");
+      Promise.resolve(window.__loadKokoroFastTTS()).then((ok) => {
+        window.__kokoroFastTTSDownloading = false;
+        if (ok && window._kokoroFastTTS?.ready) {
+          addToast(tr("voice_engine.kokoro_fast_ready", "Heart Fast voice model ready. Runs locally with no cloud quota."), "success");
+          if (typeof setSelectedVoice === "function") setSelectedVoice("af_heart_fast");
+        } else addToast(tr("voice_engine.kokoro_prep_failed", "Voice model preparation did not finish. Check network access or browser storage, then try again."), "error");
+      }).catch(() => {
+        window.__kokoroFastTTSDownloading = false;
+        addToast(tr("voice_engine.kokoro_prep_failed", "Voice model preparation did not finish. Check network access or browser storage, then try again."), "error");
+      });
       return;
     }
     if (window.__kokoroTTSDownloading) {

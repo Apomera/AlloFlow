@@ -8,6 +8,7 @@
 // vanished visually but reappeared on the next re-render and stayed in the export. Both now call it.
 
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -29,10 +30,11 @@ describe('placeholder "×" remove buttons persist the removal', () => {
     expect(src).toContain('data-allo-placeholder-action="remove" data-allo-placeholder-id="${_imgId}"');
     const at = src.indexOf("if (action === 'remove') {");
     expect(at).toBeGreaterThan(-1);
-    const branch = src.slice(at, src.indexOf('return;', at));
+    const branch = src.slice(at, indexOfOrThrow(src, 'return;', { from: at }));
     expect(branch).toContain('removeFig.remove();');
     expect(branch).toContain('_notifyMutated();');
-    const notify = src.slice(src.indexOf('const _notifyMutated = () => {'), src.indexOf('const _notifyMutated = () => {') + 400);
+    const notifyAt = indexOfOrThrow(src, 'const _notifyMutated = () => {');
+    const notify = src.slice(notifyAt, notifyAt + 400);
     expect(notify).toContain('w.parent.__alloflowOnPdfPreviewMutated()');
   });
 

@@ -13,7 +13,7 @@ describe('VIA Strengths navigation and self-sort accessibility', () => {
 
   it('provides roving tabs linked to the active section panel', () => {
     const text = source();
-    expect(text).toContain("role: 'tablist', 'aria-label': 'VIA Strengths sections'");
+    expect(text).toContain(`role: 'tablist', 'aria-label': __alloT('sel.viastrengths.a11y_via_strengths_sections', "VIA Strengths sections")`);
     expect(text).toContain("'data-via-tab': t.id");
     expect(text).toContain("id: 'via-tab-' + t.id");
     expect(text).toContain("tabIndex: active ? 0 : -1");
@@ -26,7 +26,7 @@ describe('VIA Strengths navigation and self-sort accessibility', () => {
     const text = source();
     expect(text).toContain("if (announceToSR && strength) announceToSR(strength.label + ' rated ' + value + ' out of 5')");
     expect(text).toContain("role: 'progressbar'");
-    expect(text).toContain("'aria-label': 'Self-sort progress'");
+    expect(text).toContain(`'aria-label': __alloT('sel.viastrengths.a11y_self_sort_progress', "Self-sort progress")`);
     expect(text).toContain("'aria-valuemax': 24");
     expect(text).toContain("'aria-valuetext': ratedCount + ' of 24 strengths rated'");
     expect(text).toContain("role: 'status'");

@@ -6,6 +6,7 @@
 // form + gradebook record as Role Swap). Every learner path runs with a BLOCKED
 // callGemini spy that must never be called.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -229,7 +230,7 @@ describe('entry points', () => {
 
 // The hand-in path: the 'adventure' type is whitelisted, and the real sanitizer runs over it.
 const handlers = readFileSync('host_handlers_source.jsx', 'utf8');
-const sanitizeSubmissionData = new Function(handlers.slice(handlers.indexOf('const sanitizeSubmissionData = '), handlers.indexOf('const formatLessonDNA = ')) + '\nreturn sanitizeSubmissionData;')();
+const sanitizeSubmissionData = new Function(sliceBetween(handlers, 'const sanitizeSubmissionData = ', 'const formatLessonDNA = ') + '\nreturn sanitizeSubmissionData;')();
 const submission = (content, responses = {}) => ({
   kind: 'alloflow-student-submission', schemaVersion: 2, nickname: 'Learner1', studentName: 'Learner1',
   docTitle: 'Stories', timestamp: '2026-11-04T10:00:00.000Z', content, responses, answers: responses,
@@ -237,7 +238,7 @@ const submission = (content, responses = {}) => ({
 
 describe('persistence round trip', () => {
   it('survives the hand-in sanitizer, the student pack serializer and a project file, and stays out of find()', () => {
-    const relevant = handlers.slice(handlers.indexOf('const relevantTypes = ['), handlers.indexOf('const filteredContent'));
+    const relevant = sliceBetween(handlers, 'const relevantTypes = [', 'const filteredContent');
     expect(relevant).toContain("'adventure'");
     const win = { React: {}, AlloModules: {} };
     const { buildLiveAacModule } = require('../_build_live_aac_module.js');

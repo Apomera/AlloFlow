@@ -42,18 +42,40 @@ function _ensureMeetingDocsA11yCss() {
   if (document.getElementById('allo-meetdocs-a11y-css')) return;
   const st = document.createElement('style');
   st.id = 'allo-meetdocs-a11y-css';
-  st.textContent =
-    '[data-meeting-docs="true"] button,[data-meeting-docs="true"] a,[data-meeting-docs="true"] input,[data-meeting-docs="true"] select,[data-meeting-docs="true"] textarea,[data-meeting-docs="true"] summary{touch-action:manipulation;}' +
-    '[data-meeting-docs="true"] button:focus-visible,[data-meeting-docs="true"] a:focus-visible,[data-meeting-docs="true"] input:focus-visible,[data-meeting-docs="true"] select:focus-visible,[data-meeting-docs="true"] textarea:focus-visible,[data-meeting-docs="true"] summary:focus-visible{outline:2px solid #0f766e;outline-offset:2px;}' +
-    '.theme-contrast [data-meeting-docs="true"] :focus-visible,[data-meeting-docs="true"][data-reading-theme="highContrast"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important;}' +
-    '[data-meeting-docs="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]){background:var(--allo-rt-bg,#f8fafc)!important;color:var(--allo-rt-fg,#0f172a)!important;border:1px solid var(--allo-rt-border,#cbd5e1)!important;}' +
-    '[data-meeting-docs="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(.sticky,.bg-white,.bg-slate-50,.bg-amber-50,.bg-rose-50,.bg-violet-50,.bg-emerald-50){background:var(--allo-rt-surface,var(--allo-rt-bg,#fff))!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;}' +
-    '[data-meeting-docs="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2,h3,h4,p,span,label,summary,strong):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-indigo-700):not(.bg-indigo-700 *):not(.bg-green-700):not(.bg-green-700 *):not(.bg-slate-700):not(.bg-slate-700 *):not(.bg-rose-600):not(.bg-rose-600 *):not(.bg-amber-700):not(.bg-amber-700 *){color:var(--allo-rt-fg,#0f172a)!important;}' +
-    '[data-meeting-docs="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input,select,textarea){background:var(--allo-rt-bg,#fff)!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#94a3b8)!important;}' +
-    '@media (forced-colors: active){[data-meeting-docs="true"]{border:2px solid CanvasText!important;}[data-meeting-docs="true"] button:focus-visible,[data-meeting-docs="true"] a:focus-visible,[data-meeting-docs="true"] input:focus-visible,[data-meeting-docs="true"] select:focus-visible,[data-meeting-docs="true"] textarea:focus-visible,[data-meeting-docs="true"] summary:focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important;}}' +
-    '@media (prefers-reduced-motion: reduce){[data-meeting-docs="true"],[data-meeting-docs="true"] *,[data-meeting-docs="true"] *::before,[data-meeting-docs="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+  const SC = '[data-meeting-docs="true"]';
+  const RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+  const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]'];
+  const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]'];
+  const on = (ps, suf) => ps.map((p) => `${p} ${SC}${suf}`).join(', ');
+  st.textContent = [
+    `${SC} :where(button, a, input, select, textarea, summary, label) { touch-action: manipulation; }`,
+    `${SC} :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid #0f766e !important; outline-offset: 2px !important; }`,
+    `.theme-contrast ${SC} :focus-visible, ${SC}[data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`,
+    `@media (forced-colors: active) { ${SC} { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ${SC} :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ${SC} [role="tab"][aria-selected="true"] { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; } ${SC} :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }`,
+    `@media (prefers-reduced-motion: reduce) { ${SC}, ${SC} *, ${SC} *::before, ${SC} *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }`,
+    `@media print { [data-meeting-docs-backdrop="true"], ${SC} { display: none !important; } }`,
+    `@media screen {`,
+    `${SC}[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]), ${RT} ${SC} { background: var(--allo-rt-bg, #f8fafc) !important; color: var(--allo-rt-fg, #0f172a) !important; border: 1px solid var(--allo-rt-border, #cbd5e1) !important; }`,
+    `${SC}[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :is(.sticky, .bg-white, .bg-slate-50, .bg-amber-50, .bg-rose-50, .bg-violet-50, .bg-emerald-50), ${RT} ${SC} :is(.sticky, .bg-white, .bg-slate-50, .bg-amber-50, .bg-rose-50, .bg-violet-50, .bg-emerald-50) { background: var(--allo-rt-surface, var(--allo-rt-bg, #fff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }`,
+    `${SC}[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :is(h2, h3, h4, p, span, label, summary, strong):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-indigo-700):not(.bg-indigo-700 *):not(.bg-green-700):not(.bg-green-700 *):not(.bg-slate-700):not(.bg-slate-700 *):not(.bg-rose-600):not(.bg-rose-600 *):not(.bg-amber-700):not(.bg-amber-700 *), ${RT} ${SC} :is(h2, h3, h4, p, span, label, summary, strong):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-indigo-700):not(.bg-indigo-700 *):not(.bg-green-700):not(.bg-green-700 *):not(.bg-slate-700):not(.bg-slate-700 *):not(.bg-rose-600):not(.bg-rose-600 *):not(.bg-amber-700):not(.bg-amber-700 *) { color: var(--allo-rt-fg, #0f172a) !important; }`,
+    `${SC}[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :is(input, select, textarea), ${RT} ${SC} :is(input, select, textarea) { background: var(--allo-rt-control, var(--allo-rt-surface-raised, #fff)) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`,
+    `${on(DARK, '')}, ${SC}[data-reading-theme="dark"] { background: #0f172a !important; background-color: #0f172a !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; color-scheme: dark; }`,
+    `${on(DARK, ' :is(.sticky, .bg-white, .bg-slate-50, .bg-slate-100, .bg-amber-50, .bg-rose-50, .bg-violet-50, .bg-emerald-50, .bg-indigo-50)')}, ${SC}[data-reading-theme="dark"] :is(.sticky, .bg-white, .bg-slate-50, .bg-slate-100, .bg-amber-50, .bg-rose-50, .bg-violet-50, .bg-emerald-50, .bg-indigo-50) { background: #1e293b !important; background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }`,
+    `${on(DARK, ' :where(h2, h3, h4, p, span, label, summary, strong, li, div):not(.text-white)')}, ${SC}[data-reading-theme="dark"] :where(h2, h3, h4, p, span, label, summary, strong, li, div):not(.text-white) { color: #f1f5f9 !important; }`,
+    `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea)')}, ${SC}[data-reading-theme="dark"] :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }`,
+    `${on(DARK, ' button:not(.bg-indigo-600):not(.bg-indigo-700):not(.bg-green-700):not(.bg-rose-600):not(.bg-amber-700):not(.bg-slate-700)')}, ${SC}[data-reading-theme="dark"] button:not(.bg-indigo-600):not(.bg-indigo-700):not(.bg-green-700):not(.bg-rose-600):not(.bg-amber-700):not(.bg-slate-700) { background: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }`,
+    `${on(HC, '')}, ${SC}[data-reading-theme="highContrast"], ${on(HC, ' :is(.sticky, .bg-white, .bg-slate-50, .bg-slate-100, .bg-amber-50, .bg-rose-50, .bg-violet-50, .bg-emerald-50, .bg-indigo-50)')}, ${SC}[data-reading-theme="highContrast"] :is(.sticky, .bg-white, .bg-slate-50, .bg-slate-100, .bg-amber-50, .bg-rose-50, .bg-violet-50, .bg-emerald-50, .bg-indigo-50) { background: #000000 !important; background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; color-scheme: dark; }`,
+    `${on(HC, ' :where(h2, h3, h4, p, span, label, summary, strong, li, div)')}, ${SC}[data-reading-theme="highContrast"] :where(h2, h3, h4, p, span, label, summary, strong, li, div) { color: #ffffff !important; }`,
+    `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea)')}, ${SC}[data-reading-theme="highContrast"] :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }`,
+    `${on(HC, ' button')}, ${SC}[data-reading-theme="highContrast"] button { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }`,
+    `${on(HC, ' button *')}, ${SC}[data-reading-theme="highContrast"] button * { color: #ffff00 !important; }`,
+    `${on(HC, ' button:is([aria-selected="true"], [aria-pressed="true"])')}, ${SC}[data-reading-theme="highContrast"] button:is([aria-selected="true"], [aria-pressed="true"]) { background: #ffff00 !important; color: #000000 !important; }`,
+    `${on(HC, ' button:is([aria-selected="true"], [aria-pressed="true"]) *')}, ${SC}[data-reading-theme="highContrast"] button:is([aria-selected="true"], [aria-pressed="true"]) * { color: #000000 !important; }`,
+    `}`
+  ].join('\n');
   document.head.appendChild(st);
 }
+try { _ensureMeetingDocsA11yCss(); } catch (_) {}
 
 const MEETDOCS_BUILTIN_TEMPLATES = [
   { id: 'sst', builtin: true, get name() { return _alloF2T("meetdocs.ui.student_support_team_sst", "Student Support Team (SST)"); }, sections: [
@@ -672,8 +694,20 @@ function MeetingDocsPanel(props) {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.key === 'Escape') {
         if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault();
         event.stopPropagation();
+        if (dialog.querySelector('[data-meetdocs-listen="true"][aria-pressed="true"]')) {
+          if (typeof stopMdSpeechRef.current === 'function') stopMdSpeechRef.current();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
         if (typeof stopMdSpeechRef.current === 'function') stopMdSpeechRef.current();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
@@ -1143,7 +1177,8 @@ function MeetingDocsPanel(props) {
 
   return (
     <div
-      className="fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-2 sm:p-4"
+      data-meeting-docs-backdrop="true"
+      className="fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-2 sm:p-4 no-print print:hidden"
       style={{ zIndex: 260 }}
       role="presentation"
       onMouseDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; backdropDownRef.current = (e.target === e.currentTarget); }}
@@ -1157,9 +1192,24 @@ function MeetingDocsPanel(props) {
               <h2 id="meetdocs-title" className="text-lg font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">📋</span> {tt('meetdocs.title', 'Meeting Documentation')}</h2>
               <p id="meetdocs-subtitle" className="text-xs text-slate-600">{bt(tt('meetdocs.subtitle', 'Notes in, your district’s format out — names masked locally before any AI call.'))}</p>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div data-meetdocs-header-actions="true" onKeyDown={(e) => {
+              if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+              if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+              const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
+              const cur = btns.indexOf(e.target);
+              if (cur < 0 || btns.length < 2) return;
+              let rtl = false;
+              try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+              let next = cur;
+              if (e.key === 'Home') next = 0;
+              else if (e.key === 'End') next = btns.length - 1;
+              else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+              else next = (cur - 1 + btns.length) % btns.length;
+              e.preventDefault();
+              btns[next]?.focus();
+            }} className="flex items-center gap-1.5 shrink-0">
               {canOpenMdReadingSettings && (
-                <button type="button" data-meetdocs-reading-settings="true" data-help-key="meetdocs_reading_settings" aria-haspopup="dialog" onClick={openMdReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100">Aa</button>
+                <button type="button" data-meetdocs-reading-settings="true" data-help-key="meetdocs_reading_settings" aria-haspopup="dialog" onClick={openMdReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100"><span aria-hidden="true">Aa</span></button>
               )}
               <button type="button" data-meetdocs-listen="true" data-help-key="meetdocs_listen" aria-pressed={isSpeaking} onClick={toggleMdSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isSpeaking ? tt('common.stop', 'Stop') : tt('common.listen', 'Listen')}</button>
               <button type="button" onClick={handleMdClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl" aria-label={tt('meetdocs.close_aria', 'Close Meeting Documentation')}>✕</button>
@@ -1173,9 +1223,11 @@ function MeetingDocsPanel(props) {
                 onKeyDown={(e) => {
                   // Full ARIA tabs contract (arrow keys + roving tabindex).
                   if ((e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                  let rtl = false;
+                  try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
                   let next = null;
-                  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (tbIdx + 1) % tabs.length;
-                  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (tbIdx - 1 + tabs.length) % tabs.length;
+                  if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl) || e.key === 'ArrowDown') next = (tbIdx + 1) % tabs.length;
+                  else if ((e.key === 'ArrowLeft' && !rtl) || (e.key === 'ArrowRight' && rtl) || e.key === 'ArrowUp') next = (tbIdx - 1 + tabs.length) % tabs.length;
                   else if (e.key === 'Home') next = 0;
                   else if (e.key === 'End') next = tabs.length - 1;
                   if (next == null) return;
@@ -1231,13 +1283,13 @@ function MeetingDocsPanel(props) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" data-help-key="meetdocs_template_picker">
                 {allTemplates.map((tpl) => (
                   <button key={tpl.id} type="button" onClick={() => startDraft(tpl.id)}
-                    className="min-h-11 p-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-left">
+                    className="min-h-11 p-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-start">
                     <span className="block font-bold text-sm text-indigo-800">{tpl.name}</span>
                     <span className="block text-xs text-slate-600">{tpl.sections.length} {tt('meetdocs.sections_short', 'sections')}{tpl.builtin ? '' : (' · ' + tt('meetdocs.custom_badge', 'custom'))}</span>
                   </button>
                 ))}
                 <button type="button" onClick={() => setTplDraft({ name: '', sectionsText: '' })}
-                  className="min-h-11 p-3 rounded-xl border border-dashed border-slate-400 bg-white hover:bg-slate-100 text-left">
+                  className="min-h-11 p-3 rounded-xl border border-dashed border-slate-400 bg-white hover:bg-slate-100 text-start">
                   <span className="block font-bold text-sm text-slate-700">+ {tt('meetdocs.new_template', 'New custom format')}</span>
                   <span className="block text-xs text-slate-600">{tt('meetdocs.new_template_hint', 'Model your district’s own form once, reuse it forever')}</span>
                 </button>
@@ -1537,7 +1589,7 @@ function MeetingDocsPanel(props) {
                 {filteredMeetings.map((m) => (
                   <li key={m.id}>
                     <button type="button" onClick={() => { setViewId(m.id); setArmDelete(null); }}
-                      className="w-full min-h-11 flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50 text-left">
+                      className="w-full min-h-11 flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50 text-start">
                       <span className="min-w-0">
                         <span className="block font-bold text-sm text-slate-800">{m.title}</span>
                         <span className="block text-xs text-slate-600">{m.templateName} · {m.date} · {(m.actionItems || []).filter((a) => !a.done).length} {tt('meetdocs.open_short', 'open action item(s)')}</span>

@@ -209,7 +209,8 @@ describe('Wave 12 verifyPacket (closed, look=0, notExpected=0) across all 3 STEM
   it('passes verifyPacket cleanly for all 8 starter labs in Practice & Check, Adaptive, Bilingual RTL, Station Mode, Sealed QR, and attachQrKey', () => {
     const keys = qrCrypto.generateKeyPair('STEM Teacher');
     const allStarters = stem.starters();
-    expect(allStarters.length).toBe(8);
+    // 2026-12-28 (Wave 25): 14 starters (8 original + 6 Bio/Earth/AI starters appended at end).
+    expect(allStarters.length).toBe(14);
 
     for (const st of allStarters) {
       for (const mode of ['practice', 'probe']) {

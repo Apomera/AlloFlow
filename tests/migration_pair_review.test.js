@@ -113,7 +113,7 @@ describe('Migration scene-adjacent saved flight pair review', () => {
     const panel = ui.host.querySelector('[data-experiment-pair-review]');
     expect(panel.textContent).toContain('My original recorded prediction.'); expect(panel.textContent).not.toContain('My newer current prediction.');
     expect(panel.querySelector('details > summary').textContent).toBe('Prediction when recorded');
-    expect(panel.textContent).toContain('-4 m/s wind'); expect(panel.textContent).toContain('+10 m/s wind');
+    expect(panel.textContent).toContain('9 mph in its face'); expect(panel.textContent).toContain('22 mph from behind');
     expect(panel.textContent).toContain('31 mph'); expect(panel.textContent).toContain('62 mph');
     expect(panel.textContent).toContain('Natural'); expect(panel.textContent).toContain('22%');
     expect(ui.state.flightInvestigation).toBe(work); expect(work.baseline.speciesId).toBe('peregrine');

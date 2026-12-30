@@ -4,13 +4,14 @@
 // - a lesson saved with both word layouts is charged once against the student audio budget.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const MODULE = readFileSync('word_sounds_module.js', 'utf8');
 const core = new Function(readFileSync('word_sounds_core.js', 'utf8') + '\nreturn createWordSoundsCore();')();
 
 describe('one voice per lesson', () => {
-  const start = MODULE.indexOf('    const wsLessonVoice = (words) => {');
-  const wsLessonVoice = new Function('WS_CORE', MODULE.slice(start, MODULE.indexOf('    // A clip the teacher already heard', start)) + '\nreturn wsLessonVoice;')(core);
+  const start = indexOfOrThrow(MODULE, '    const wsLessonVoice = (words) => {');
+  const wsLessonVoice = new Function('WS_CORE', MODULE.slice(start, indexOfOrThrow(MODULE, '    // A clip the teacher already heard', { from: start })) + '\nreturn wsLessonVoice;')(core);
   const clip = (voice, source = 'synthesized') => ({ mime: 'audio/mpeg', base64: 'SUQzAwAA', provenance: { version: 1, source, provider: 'gemini', voice } });
 
   it('picks the voice most generated clips were made with, ignoring recordings', () => {
@@ -33,8 +34,8 @@ describe('one voice per lesson', () => {
 
 describe('clearing the host clip cache', () => {
   const ANTI = readFileSync('AlloFlowANTI.txt', 'utf8');
-  const start = ANTI.indexOf('  window.__clearAlloTtsCacheForWord = function(word) {');
-  const body = ANTI.slice(start, ANTI.indexOf('\n  };', start) + 5);
+  const start = indexOfOrThrow(ANTI, '  window.__clearAlloTtsCacheForWord = function(word) {');
+  const body = ANTI.slice(start, indexOfOrThrow(ANTI, '\n  };', { from: start }) + 5);
   const load = (keys) => {
     const cache = new Map(keys.map((key) => [key, 'https://clip/' + key.length]));
     const window = {};

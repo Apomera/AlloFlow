@@ -38,6 +38,62 @@ describe('Global level-up modal accessibility', () => {
     expect(source).not.toContain('Math.max(5,');
   });
 
+  it('opens the earned workspace level with its own progress while preserving Adventure levels', () => {
+    const host = fs.readFileSync('AlloFlowANTI.txt', 'utf8');
+    const award = host.match(/if \(globalLevel > prevGlobalLevelRef\.current\) \{\s*(?:\/\/[^\n]*\n\s*)*setShowGlobalLevelUp\(([^;\n]+)\);/);
+    const sourceForModal = host.match(/<GlobalLevelUpModal [^>\n]*?adventureState=\{([^}]+)\}/);
+    expect(award, 'the workspace award sent to the modal').toBeTruthy();
+    expect(sourceForModal, 'the display reads the triggering source').toBeTruthy();
+    const reward = new Function('globalLevel', 'currentLevelXP', 'globalXPNext', 'return ' + award[1]);
+    const displayed = new Function('showGlobalLevelUp', 'adventureState', 'return ' + sourceForModal[1]);
+    const adventure = {level: 5, xp: 61, xpToNextLevel: 150};
+    expect(displayed(reward(2, 7, 200), adventure)).toEqual({level: 2, xp: 7, xpToNextLevel: 200});
+    expect(displayed(reward(3, 0, 300), adventure)).toEqual({level: 3, xp: 0, xpToNextLevel: 300});
+    expect(displayed(true, adventure)).toBe(adventure);
+  });
+
+  it('waits through the last spoken prompt and celebrates once with all the earned XP', () => {
+    const host = fs.readFileSync('AlloFlowANTI.txt', 'utf8');
+    expect(host).toContain('onRecapVisibilityChange: setWordSoundsRecapVisible');
+    const start = host.indexOf('const wordSoundsRewardRun = React.useMemo(');
+    const end = host.indexOf('const handleAddTeam =', start);
+    expect(start).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(start);
+    const render = new Function('React', 'useEffect', 'pendingWordSoundsLevel', 'prevGlobalLevelRef', 'setShowGlobalLevelUp',
+      'playSound', 'isWordSoundsMode', 'wordSoundsRecapVisible', 'globalLevel', 'currentLevelXP', 'globalXPNext',
+      'wordSoundsSessionConfig', 'isProbeMode', 'isTeacherMode', 'generatedContent', 'user', 'studentNickname',
+      host.slice(start, end));
+    const pending = {current: null}, previous = {current: 1};
+    const events = [], sounds = [];
+    let deps, run;
+    const memo = { useMemo: (create, next) => {
+      if (!deps || next.some((value, i) => value !== deps[i])) run = create();
+      deps = next;
+      return run;
+    } };
+    const step = (level, xp, recap, learner = 'one', session = 'a', active = true) =>
+      render(memo, effect => effect(), pending, previous, value => events.push(value), value => sounds.push(value),
+        active, recap, level, xp, level * 100, {learnerId: learner, sessionId: session}, false, false, { id: 'garden' });
+    step(1, 84, false);
+    step(2, 2, false);
+    step(2, 20, false);
+    expect([events, sounds]).toEqual([[], []]);
+    step(2, 20, true);
+    step(2, 20, true);
+    expect(events).toEqual([{level: 2, xp: 20, xpToNextLevel: 200}]);
+    expect(sounds).toEqual(['correct']);
+    step(3, 2, false);
+    step(3, 2, true, 'another');
+    step(4, 0, false, 'another');
+    step(4, 0, true, 'another', 'b');
+    step(5, 0, false, 'another', 'b');
+    step(5, 0, false, 'another', 'b', false);
+    expect(events).toHaveLength(1);
+    step(6, 11, false, 'another', 'b', false);
+    expect(events[1]).toEqual({level: 6, xp: 11, xpToNextLevel: 600});
+    expect(sounds).toEqual(['correct', 'correct']);
+  });
+
   it('provides a correctly named robust action and reduced-motion reflow', () => {
     expect(source).toContain("aria-label={t('feedback.continue_learning')}");
     expect(source).not.toContain("aria-label={t('common.close')}");

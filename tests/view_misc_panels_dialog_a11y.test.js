@@ -84,4 +84,27 @@ describe('Misc Panels dialog accessibility', () => {
     expect(source).toMatch(/if \(event\.key === 'Escape'\) \{\s*event\.preventDefault\(\);\s*event\.stopPropagation\(\);\s*if \(showTourIndex\) \{[\s\S]{0,300}?setShowTourIndex\(false\);[\s\S]{0,80}?return;\s*\}\s*closeTourOverlay\(\);/);
     expect(source).toContain('role="status" aria-live="polite" aria-atomic="true">{tourAccessibleTitle}. {tourAccessibleText}');
     expect(source).toContain('motion-reduce:animate-none motion-reduce:transition-none');
-  });});
+  });
+
+  it('themes nested diff/duplicate dialogs, preserves dark/contrast diff & disabled contrast, and enforces 44px controls', () => {
+    expect(source).toContain('ref={diffConfirmRef} data-misc-panel="true" role="alertdialog"');
+    expect(source).toContain('ref={dialogRef} data-misc-panel="true" role="dialog"');
+    expect(source).toContain('ins.bg-emerald-100{background-color:#064e3b!important;color:#ecfdf5!important}');
+    expect(source).toContain('del.bg-rose-200{background-color:#881337!important;color:#fff1f2!important}');
+    expect(source).toContain('del.bg-amber-100{background-color:#78350f!important;color:#fef3c7!important}');
+    expect(source).toContain('button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}');
+    expect(source).toContain('button:hover:not(:disabled){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}');
+    expect(source).toContain('<sup aria-hidden="true" className="text-xs ms-0.5 text-rose-700">✓✓</sup>');
+    expect(source).toContain('onClick={_undoAllRejections} className="ms-1 min-h-11 inline-flex items-center');
+    expect(source).toContain('className="w-full min-h-11 bg-violet-700');
+    expect(source).toContain('<bdi dir="ltr"><span className="font-mono">{_src.length.toLocaleString()}</span>');
+    expect(source).toContain('top-4 end-4 min-w-11 min-h-11');
+    expect(source).toContain('[data-group-modal-header]{padding-inline-end:4rem}');
+    expect(source).toContain('[data-group-modal-close]{inset-inline-end:1rem}');
+    expect(source).toContain('[data-group-modal-title]{flex-basis:16rem}');
+    expect(source).toContain('[data-diff-swatch="add"]{background-color:#064e3b!important;border-color:#34d399!important}');
+    expect(source).toContain('[data-diff-swatch="del"]{background-color:#881337!important;border-color:#fb7185!important}');
+    expect(source).toContain('[data-diff-swatch="same"]{background-color:#334155!important;border-color:#94a3b8!important}');
+    expect(source).toContain('data-diff-swatch="add"');
+  });
+});

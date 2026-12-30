@@ -155,8 +155,55 @@ module.exports = {
     var dotNodes = [];
     function buildDotGrid(count) {
       dotNodes = [];
+      // Deterministic conceptual subitizing variation keyed by item id: cycles between domino, ten-frame, and decomposed pairs.
+      var idStr = String(item && item.id || count);
+      var h = 0;
+      for (var hi = 0; hi < idStr.length; hi++) h = ((h * 31) + idStr.charCodeAt(hi)) | 0;
+      var styleIdx = Math.abs(h) % 3;
+      var kind = count <= 2 ? (styleIdx === 1 ? 'tenframe' : 'domino') : (['domino', 'tenframe', 'pairs'][styleIdx]);
+      if (kind === 'tenframe') {
+        var tfWrap = ctx.el('span', {
+          'data-sr-dots': String(count),
+          'data-sr-dot-layout': 'tenframe',
+          'aria-hidden': 'true',
+          style: 'display:inline-grid;grid-template-columns:repeat(5,13px);gap:4px;padding:5px;border:1.5px solid var(--muted);border-radius:6px;vertical-align:middle',
+        });
+        for (var ti = 0; ti < 10; ti++) {
+          var onTf = ti < count;
+          var tdn = ctx.el('span', {
+            style: 'width:11px;height:11px;border-radius:50%;display:block;box-sizing:border-box;' + (onTf ? 'background:currentColor;' : 'border:1px dashed var(--muted);opacity:0.4;'),
+          });
+          if (onTf) dotNodes.push(tdn);
+          tfWrap.appendChild(tdn);
+        }
+        return tfWrap;
+      }
+      if (kind === 'pairs' && count >= 3) {
+        var splitA = count >= 5 ? (count <= 7 ? Math.min(5, count - 2) : 5) : Math.ceil(count / 2);
+        var splitB = count - splitA;
+        var pWrap = ctx.el('span', {
+          'data-sr-dots': String(count),
+          'data-sr-dot-layout': 'pairs',
+          'aria-hidden': 'true',
+          style: 'display:inline-flex;align-items:center;gap:12px;padding:6px;vertical-align:middle',
+        });
+        var makeCluster = function (nDots) {
+          var cols = nDots <= 2 ? nDots : (nDots <= 4 ? 2 : 3);
+          var box = ctx.el('span', { style: 'display:inline-grid;grid-template-columns:repeat(' + cols + ',13px);gap:5px' });
+          for (var ci = 0; ci < nDots; ci++) {
+            var pdn = ctx.el('span', { style: 'width:12px;height:12px;border-radius:50%;display:block;background:currentColor;' });
+            dotNodes.push(pdn);
+            box.appendChild(pdn);
+          }
+          return box;
+        };
+        pWrap.appendChild(makeCluster(splitA));
+        pWrap.appendChild(makeCluster(splitB));
+        return pWrap;
+      }
       var wrap = ctx.el('span', {
         'data-sr-dots': String(count),
+        'data-sr-dot-layout': 'domino',
         'aria-hidden': 'true',
         style: 'display:inline-grid;grid-template-columns:repeat(3,14px);gap:6px;padding:6px;vertical-align:middle',
       });
@@ -325,6 +372,7 @@ module.exports = {
 
     var normChoice = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase(); };
     var numericChoices = item.choices.length > 0 && item.choices.every(function (c) { return /^[0-9]+$/.test(String(c).trim()); });
+    var allSingleDigit = numericChoices && item.choices.every(function (c) { return String(c).trim().length === 1; });
     var isSingleKeyItem = !!(item.stroopInk || (item.choices.length > 0 && item.choices.every(function (c) {
       var cl = normChoice(c);
       return cl.length === 1 && /^[a-z0-9]$/i.test(cl);
@@ -332,10 +380,10 @@ module.exports = {
     var resolveInstantKey = function (k, allowIndex) {
       var lc = String(k == null ? '' : k).toLowerCase();
       if (numericChoices) {
-        if (!/^[0-9]$/.test(k)) return null;
-        var matched = item.choices.filter(function (c) { return String(c).trim() === k; })[0];
-        var longerNum = item.choices.some(function (c) { var s = String(c).trim(); return s.length > 1 && s.indexOf(k) === 0; });
-        return matched && !longerNum ? matched : null;
+        // Consistent submission rule: only single-digit choice sets auto-submit on 1 keypress;
+        // multi-digit sets always type into the input + Enter (or tap a choice button).
+        if (!allSingleDigit || !/^[0-9]$/.test(k)) return null;
+        return item.choices.filter(function (c) { return String(c).trim() === k; })[0] || null;
       }
       if (item.stroopInk && k.length === 1) {
         var wantColor = { r: 'red', b: 'blue', g: 'green', y: 'gold' }[lc] || '';
@@ -368,7 +416,8 @@ module.exports = {
       'aria-label': L.symbol_runner_input_label,
       style: 'max-width:160px;text-align:center;font-size:1.3rem;font-weight:700',
     });
-    if (numericChoices) textInput.setAttribute('inputmode', 'numeric');
+    if (ctx.touch && item.choices.length > 0) textInput.setAttribute('inputmode', 'none');
+    else if (numericChoices) textInput.setAttribute('inputmode', 'numeric');
 
     var submitBtn = ctx.el('button', {
       type: 'button',
@@ -654,7 +703,7 @@ module.exports = {
           return true;
         }
         // Multi-char or prefix-colliding choices: focus textInput and insert the first printable keystroke instead of dropping it.
-        var canType = !isSingleKeyItem && k.length === 1 && (numericChoices ? /^[0-9]$/.test(k) : /^[a-z0-9'\-]$/i.test(k));
+        var canType = !isSingleKeyItem && k.length === 1 && (numericChoices ? /^[0-9]$/.test(k) : /^[a-z0-9'\-\/.]$/i.test(k));
         if (canType && !(lc === 'r' && item.audio && !item.choices.some(function (c) { return normChoice(c).indexOf('r') === 0; }))) {
           try { textInput.focus(); } catch (_) {}
           textInput.value = String(textInput.value || '') + k;

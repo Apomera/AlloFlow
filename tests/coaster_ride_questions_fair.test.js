@@ -13,7 +13,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { sliceBetween } from './helpers/anchored_slice.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const FILE = process.env.COASTER_RQ_SRC || 'stem_lab/stem_tool_coasterlab.js';
 const SRC = readFileSync(resolve(process.cwd(), FILE), 'utf8');
@@ -128,8 +128,8 @@ describe('Coaster Lab Ride & Solve multiple choice is fair', () => {
 
 describe('Coaster Lab Ride & Solve feedback stays until the student moves on', () => {
   function setup(timerMode) {
-    const s = SRC.indexOf('function submitRideAnswer(val, instant){');
-    const e = SRC.indexOf('function cleanupRide', s);
+    const s = indexOfOrThrow(SRC, 'function submitRideAnswer(val, instant){', { file: FILE });
+    const e = indexOfOrThrow(SRC, 'function cleanupRide', { from: s, file: FILE });
     const scheduled = [];
     const ride = {
       active: true, idx: 0, current: { choices: [['a', 'Heat'], ['b', 'Height']], correct: 'a', explain: 'Brakes turn motion into heat.', why: { b: 'Brakes are on flat track, so nothing is lifted.' } },

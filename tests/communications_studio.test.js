@@ -5,6 +5,7 @@
 // scope anywhere; outputs are copy / Drive). Plus the plain-language estimate,
 // the batch parser, the Drive document, and the hub/host wiring pins.
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -18,9 +19,10 @@ const panelSource = read('communications_studio_source.jsx');
 const hubModal = read('view_educator_hub_modal_source.jsx');
 const anti = read('AlloFlowANTI.txt');
 
-function loadStudio() {
+function loadStudio(withGrades = false) {
     const stubReact = { createElement: () => null, Fragment: 'Fragment', useState: (v) => [typeof v === 'function' ? v() : v, () => {}], useMemo: (f) => f(), useEffect: () => {} };
     const w = { AlloModules: {}, React: stubReact };
+    if (withGrades) vm.runInNewContext(read('quiz_live_aggregators.js'), { window: w, console: { log() {} } });
     const doc = { getElementById: () => null, createElement: () => ({ setAttribute() {}, style: {} }), body: { appendChild() {} } };
     vm.runInNewContext(moduleSource, { window: w, document: doc, console: { log() {}, warn() {}, error() {} }, localStorage: { getItem: () => null, setItem() {} } }, { filename: 'communications_studio_module.js' });
     return w.AlloModules.CommunicationsStudio;
@@ -179,7 +181,17 @@ describe('evidence only, checked', () => {
         const notes = 'S12 | quiz average 92% over 3 quizzes; 1000 minutes read | 8th grade';
         const gaps = T.csEvidenceGaps('S12 scored 92% on 3 quizzes in 2025, read 1,000 minutes, and ranked 4.5 in 8th grade.', notes);
         expect(gaps.numbers).toEqual(['2025', '4.5']);
-        expect(T.csNumbersIn('S12 and 8th and 3/4 and 7%').map((n) => n.shown)).toEqual(['3', '4', '7%']);
+        expect(T.csNumbersIn('S12 and 8th and 3/4 and 7%').map((n) => n.shown)).toEqual(['3/4', '7%']);
+    });
+
+    it('checks a complete quantity against the notes, including order, sign, time and unit', () => {
+        const notes = 'S12 read 82 wcpm at 09:30, finished 3/4 and changed by −5. Score 1,2.';
+        expect(T.csEvidenceGaps('S12 read ٨٢ words correct per minute at 09:30. Result ¾. Change -5.', notes).numbers).toEqual([]);
+        expect(T.csEvidenceGaps('82 dcpm at 30:09. 4 / 3. Up +5 and 12.', notes).numbers)
+            .toEqual(['82 dcpm', '30:09', '4/3', '+5', '12']);
+        expect(T.csEvidenceGaps('٨٢ كلمة صحيحة في الدقيقة', '82 wcpm').numbers).toEqual([]);
+        expect(T.csEvidenceGaps('٨٢ رقمًا صحيحًا في الدقيقة', '82 wcpm').numbers)
+            .toEqual(['82 رقمًا صحيحًا في الدقيقة']);
     });
 
     it('flags a gendered pronoun only when the notes never gave one', () => {
@@ -299,12 +311,14 @@ describe('wiring pins', () => {
     it('has an Educator Hub card behind the professional gate and the five host wiring points', () => {
         expect(hubModal).toContain('data-hub-id="communications-studio"');
         expect(hubModal).toContain('openCommunicationsStudio = (() => {}),');
-        const card = hubModal.slice(hubModal.indexOf('data-hub-id="communications-studio"') - 80, hubModal.indexOf('data-hub-id="communications-studio"'));
+        const cardAt = indexOfOrThrow(hubModal, 'data-hub-id="communications-studio"');
+        const card = hubModal.slice(cardAt - 80, cardAt);
         expect(card).toContain('{!hideSchoolProfessional && (');
         // 2026-12-11 (15ca477574, loader fix): every lazy loader is a plain arrow now. The load-once guard lives in
         // __alloLoadModuleNow (skips a module that is registered or in flight), so a failed load can be retried.
         expect(anti).toMatch(/window\.__alloLazyCommunicationsStudio = \(\) => \{ loadModule\('CommunicationsStudio', 'https:\/\/alloflow-cdn\.pages\.dev\/communications_studio_module\.js\?v=[a-z0-9_]+'\); \};/); // cache-bust tokens now look like 20261207_w86
-        const loadNow = anti.slice(anti.indexOf('const __alloLoadModuleNow = (name, url) => {'), anti.indexOf('const __alloLoadModuleNow = (name, url) => {') + 600);
+        const loadAt = indexOfOrThrow(anti, 'const __alloLoadModuleNow = (name, url) => {');
+        const loadNow = anti.slice(loadAt, loadAt + 600);
         expect(loadNow).toContain('if (window.AlloModules && window.AlloModules[name]) {');
         expect(loadNow).toContain("if (existing && existing.status === 'pending') return;");
         expect(anti).toContain('const [isCommunicationsStudioOpen, setIsCommunicationsStudioOpen] = useState(false);');
@@ -316,7 +330,7 @@ describe('wiring pins', () => {
     it('the host passes the roster and the Teacher Dashboard data to the panel', () => {
         const at = anti.indexOf('React.createElement(CommunicationsStudioPanel, {');
         expect(at).toBeGreaterThan(-1);
-        const props = anti.slice(at, anti.indexOf('})', at));
+        const props = anti.slice(at, indexOfOrThrow(anti, '})', { from: at }));
         expect(props).toContain('roster: rosterKey,');
         expect(props).toContain('dashboardData,');
     });
@@ -354,11 +368,162 @@ describe('routing from the roster and the Teacher Dashboard (codenames only)', (
 
     it('summarises a dashboard upload the way the dashboard CSV does (counts and averages, no answer text)', () => {
         const sum = T.csSummarizeDashboardStudent(dashboardData[0], comments.u1);
-        expect(sum).toMatchObject({ id: 'u1', nickname: 'brave otter', quizAvg: 100, quizCount: 1, xp: 120, notebook: 1, probeCount: 2, avgWcpm: 100, surveyCount: 1 });
+        expect(sum).toMatchObject({ id: 'u1', nickname: 'brave otter', quizAvg: null, quizCount: 0, xp: 120, notebook: 1, probeCount: 2, avgWcpm: 100, surveyCount: 1 });
+        expect(sum.legacyFacts.map(item => item.score)).toEqual([100]);
         expect(sum.comments).toEqual(['Explains reasoning; call 207-555-0134']);
         expect(T.csSummarizeDashboardStudent(null).quizCount).toBe(0);
         expect(comments.u9).toEqual(['ignored']);
         expect(T.csReadTeacherComments('not json')).toEqual({});
+    });
+
+    it('uses saved-project XP, skips blank totals and reads surveys grouped by respondent', () => {
+        const summarize = T.csSummarizeDashboardStudent;
+        const surveyResponses = { student_Fox: [{ ease: 1 }, null, { ease: 4 }], student_Otter: { ease: 4 } };
+        expect.soft(summarize({ globalPoints: 275, surveyResponses })).toMatchObject({ xp: 275, surveyCount: 3 });
+        const studentProgressSummary = { overview: { globalPoints: 45 } };
+        expect.soft(summarize({ studentProgressSummary }).xp).toBe(45);
+        expect.soft(summarize({ stats: { totalXP: null }, globalPoints: 0, studentProgressSummary }).xp).toBe(0);
+        expect.soft(summarize({ stats: { totalXP: ' ' } }).xp).toBeNull();
+    });
+
+    it('summarizes graded work and numeric options while skipping untouched quizzes and missing measurements', () => {
+        const M = loadStudio(true)._testing;
+        const history = ['a', 'b', 'c', 'd'].map(id => ({ type: 'quiz', id,
+            data: { questions: [{ question: 'Two?', type: 'mcq', options: ['1', '2', '3'], correctAnswer: '2' }] } }));
+        const responses = { a: { 0: '2' }, b: { assessmentSubmitted: { items: [{ answered: true, answer: { optionIdx: 1 } }] } },
+            c: { assessmentSubmitted: { items: [{ answered: true, answer: { idk: true } }] } } };
+        const probeHistory = { orf: ['100', null, '', ' ', false, 0].map(wcpm => ({ wcpm })) };
+        expect(M.csSummarizeDashboardStudent({ history, responses, probeHistory })).toMatchObject({ quizAvg: 100, quizCount: 1, legacyFacts: [{ score: 100 }], avgWcpm: 50 });
+        expect(T.csSummarizeDashboardStudent({ history, responses })).toMatchObject({ quizAvg: null, quizCount: 0, legacyFacts: [{ score: 100 }] });
+        expect(M.csSummarizeDashboardStudent({ history })).toMatchObject({ quizAvg: null, quizCount: 0 });
+    });
+
+    it('retains valid measured zeros, separates measures and keeps dated observations with their original units', () => {
+        const valid = { activity: 'orf', wcpm: 82, date: '2026-02-12', recordId: 'reading-1' };
+        const probeHistory = { 'Brave Otter': [valid, { ...valid, wcpm: 12, invalid: true },
+            { wcpm: 0, activity: 'orf', noScore: true }, { activity: 'orf', wcpm: 46, home: true },
+            { wcpm: 2, activity: 'orf', unit: 'percent' }, { activity: 'orf', wcpm: -2 }, { wcpm: ' ', activity: 'orf' },
+            { activity: 'math_dcpm', dcpm: 19, date: '2026-02-13' },
+            { activity: 'math_fluency', untimed: true, correct: 6, itemsPerMin: 300 }, { activity: 'orf_decodable', wcpm: 30 }] };
+        const data = { ...dashboardData[0], probeHistory, data: { fluencyAssessments: [valid] }, screeningHistory: [valid] };
+        const row = T.csBuildEvidence(roster, [data], {}).rows[0];
+        expect(row.line).toContain('1 reading probe (avg 82 wcpm)');
+        expect(row.line).toContain('2026-02-13 · Math fluency · 19 dcpm');
+        expect(row.line).toContain('6 items correct');
+        expect(row.line).not.toMatch(/12 wcpm|46 wcpm|300 dcpm/);
+        expect(row.facts.filter(f => f.score === 82)).toHaveLength(1);
+        expect(T.csSummarizeDashboardStudent({ screeningHistory: [{ type: 'orf', wcpm: 0 }] }).avgWcpm).toBe(0);
+        expect(T.csEvidenceGaps('82% on 2026-12-02', row.line).numbers).toEqual(['82%', '2026-12-02']);
+        expect(T.csEvidenceGaps('82 words correct per minute on 2026-02-12', row.line).numbers).toEqual([]);
+        expect(T.csEvidenceGaps('19 wcpm', row.line).numbers).toEqual(['19 wcpm']);
+    });
+
+    it('reads one learner bucket from a device-wide history and checks owner labels inside records', () => {
+        const own = { activity: 'orf', wcpm: 82, date: '2026-02-12' };
+        const foreign = { ...own, wcpm: 54 };
+        const student = { studentNickname: 'Brave Otter', studentFileId: 'learner-file-01', id: 'older' };
+        const summary = probeHistory => T.csSummarizeDashboardStudent({ ...student, probeHistory });
+        const records = { 'Brave Otter': [own, { ...foreign, studentFileId: 'learner-file-02' }], Pine09: [foreign] };
+        expect(summary(records)).toMatchObject({ avgWcpm: 82, probeCount: 1 });
+        expect(summary({ Pine09: [foreign] }).probes).toEqual([]);
+        expect(summary({ ...records, ' brave  otter ': [foreign] }).probes).toEqual([]);
+        expect(summary([{ ...foreign, studentNickname: 'Pine09' }]).probes).toEqual([]);
+        expect(summary({ orf: [own], math: [{ correct: 0 }] }).probes.map(p => p.score)).toEqual([82, 0]);
+        const row = T.csBuildEvidence(roster, [{ ...student, probeHistory: records }], {}).rows[0];
+        expect(row.sharedLine).toContain('82 wcpm');
+        expect(row.sharedLine).not.toContain('54 wcpm');
+    });
+
+    it('refuses conflicting names and counts only this learner’s survey responses, including earlier project formats', () => {
+        const student = { id: 'student-1', studentNickname: 'Brave Otter', studentFileId: 'learner-file-01' };
+        const own = { activity: 'orf', wcpm: 82 };
+        const other = { activity: 'orf', wcpm: 54, studentName: 'Pine09' };
+        const probeHistory = { 'Brave Otter': [own, other, { ...own, studentNickname: 'Brave Otter', student: 'Pine09' }] };
+        const surveyResponses = { 'student_Brave Otter': [{ respondent: 'Brave Otter' }, { respondent: 'Pine09' }, { type: 'teacher' }], student_Pine09: [{}] };
+        const summary = T.csSummarizeDashboardStudent({ ...student, probeHistory, surveyResponses });
+        expect(summary).toMatchObject({ probeCount: 1, avgWcpm: 82, surveyCount: 1 });
+        expect(T.csSummarizeDashboardStudent({ ...student, surveyResponses: [{}, { studentFileId: 'learner-file-02' }, { respondent: 'Pine09' }] }).surveyCount).toBe(1);
+        expect(T.csSummarizeDashboardStudent({ ...student, surveyResponses: { ...surveyResponses, 'student_brave otter': [{}] } }).surveyCount).toBe(0);
+    });
+
+    it('checks class and roster conflicts before exposing facts, even for aliases beyond the visible roster', () => {
+        const named = { ...roster, classId: 'class-1', learnerIds: { 'Brave Otter': 'first-learner' } };
+        const student = { ...dashboardData[0], classId: 'class-1', rosterLearnerId: 'first-learner' };
+        const row = (r, s) => T.csBuildEvidence(r, [s], comments).rows[0];
+        expect(row(named, student).hasDashboard).toBe(true);
+        const more = Object.fromEntries(Array.from({ length: 255 }, (_, i) => ['other' + i, '']));
+        for (const unresolved of [
+            row(named, { ...student, classId: 'class-2' }),
+            row(named, { ...student, rosterLearnerId: 'another-learner' }),
+            row({ ...named, students: { ...named.students, ...more, 'brave  otter': '' } }, student),
+            row({ ...named, students: { ...named.students, Duplicate: '' }, learnerIds: { ...named.learnerIds, Duplicate: 'first-learner' } }, student)
+        ]) {
+            expect(unresolved).toMatchObject({ ambiguous: true, line: '', sharedLine: '', hasDashboard: false, facts: [], legacyFacts: [] });
+        }
+    });
+
+    it('does not replace a blank rate with a fallback or use home, invalid or inconsistent scores', () => {
+        const screeningHistory = [
+            { wcpm: 12, invalidReason: 'interruption' }, { wcpm: 14, source: 'take_home_file' },
+            { wcpm: 16, scoreUnit: 'percent' }, { wcpm: 18, timed: false }, { wcpm: 20, timing: 'untimed' },
+            { wcpm: ' ', itemsPerMin: 22 }, { wcpm: 0, score_unit: 'words_correct_per_minute' },
+        ].map(extra => ({ activity: 'orf', ...extra }));
+        const summary = T.csSummarizeDashboardStudent({ screeningHistory });
+        expect(summary.probes).toHaveLength(1);
+        expect(summary.avgWcpm).toBe(0);
+        expect(T.csSummarizeDashboardStudent({ screeningHistory: [
+            { activity: 'lnf', itemsPerMin: 80, correct: 20 },
+            { activity: 'quantity_discrimination', itemsPerMin: 40, correct: 10 },
+            { activity: 'math', itemsPerMin: 8 },
+        ] }).probes.map(p => [p.score, p.unit])).toEqual([[20, 'letters correct'], [10, 'items correct'], [8, 'items per minute']]);
+    });
+
+    it('omits draft, withheld, disputed and teacher-review work while preserving a submitted, gradable zero', () => {
+        const H = loadStudio(true)._testing;
+        const question = { question: 'Which?', type: 'mcq', options: ['A', 'B'], correctAnswer: 'A' };
+        const score = (kind, extra = {}, overrides = {}) => {
+            const history = [{ type: 'quiz', id: 'q', data: { questions: [{ ...question, ...overrides }], ...extra } }];
+            const responses = { q: { [kind]: { items: [{ answered: true, answer: { optionIdx: 1 } }] } } };
+            return H.csSummarizeDashboardStudent({ history, responses });
+        };
+        expect(score('assessmentDraft').quizAvg).toBeNull();
+        expect(score('assessmentSubmitted', { answerKeysWithheld: true }).quizAvg).toBeNull();
+        expect(score('assessmentSubmitted', {}, { answerKeyDisputed: true }).quizAvg).toBeNull();
+        expect(score('assessmentSubmitted', {}, { keyCheck: { status: 'disputed' } }).quizAvg).toBeNull();
+        expect(score('assessmentSubmitted', {}, { type: 'short-answer', correctAnswer: '' }).quizAvg).toBeNull();
+        expect(score('assessmentSubmitted').quizAvg).toBe(0);
+    });
+
+    it('requires the recorded question to match when an older submission has no signature', () => {
+        const H = loadStudio(true)._testing;
+        const history = [{ id: 'q', type: 'quiz', data: { questions: [
+            { question: 'Which shape?', type: 'mcq', options: ['A', 'B'], correctAnswer: 'A' },
+        ] } }];
+        const score = question => H.csSummarizeDashboardStudent({ history, responses: {
+            q: { assessmentSubmitted: { items: [{ question, answered: true, answer: { optionIdx: 0 } }] } },
+        } });
+        expect(score('Which shape?').quizAvg).toBe(100);
+        expect(score('Which number?')).toMatchObject({ quizAvg: null, quizCount: 0, legacyFacts: [] });
+    });
+
+    it('groups private comments by the full file id and never guesses among duplicate codenames', () => {
+        const notes = T.csReadTeacherComments(JSON.stringify([
+            ['sf:file-one-2026:q1::artifact:artifact-firstrow', [{ text: 'Otter note' }]],
+            ['sf:file-two-2026:q1', [{ text: 'Heron note' }]],
+            ['sf:short:q1', [{ text: 'invalid' }]],
+        ]));
+        expect(Object.keys(notes)).toEqual(['sf:file-one-2026', 'sf:file-two-2026']);
+        const a = { id: 'temporaryA', studentFileId: 'file-one-2026', studentNickname: 'Brave Otter' };
+        const b = { id: 'temporaryB', studentFileId: 'file-two-2026', studentNickname: 'Quiet Heron' };
+        const rows = T.csBuildEvidence(roster, [a, b], notes).rows;
+        expect(rows[0].line).toContain('Otter note');
+        expect(rows[0].line).not.toContain('Heron note');
+        expect(rows[1].line).toContain('Heron note');
+        expect(rows[1].line).not.toContain('Otter note');
+        const ambiguous = T.csBuildEvidence(roster, [a, { ...b, studentNickname: 'brave  otter' }], notes);
+        expect(ambiguous.rows[0].hasDashboard).toBe(false);
+        expect(ambiguous.rows[0].line).not.toContain('note');
+        expect(ambiguous.unmatched).toEqual(['brave  otter']);
     });
 
     it('inserts only roster codenames; a dashboard label that matches nothing is reported, never inserted', () => {
@@ -368,7 +533,9 @@ describe('routing from the roster and the Teacher Dashboard (codenames only)', (
         expect(JSON.stringify(ev.rows)).not.toContain('Maya');
         const otter = ev.rows[0];
         expect(otter).toMatchObject({ group: 'Otters', hasDashboard: true });
-        expect(otter.line).toBe('evidence: quiz average 100% over 1 quiz; 120 XP; 1 notebook entry; 2 reading probes (avg 100 wcpm); 1 survey; attended 2 of 2 live sessions; 7 resources opened; 2 live submissions, 1 revised. teacher notes: Explains reasoning; call [PHONE]');
+        expect(otter.line).toBe('evidence: 120 XP; 1 notebook entry; 2 reading probes (avg 100 wcpm); 1 survey; attended 2 of 2 live sessions; 7 resources opened; 2 live submissions, 1 revised. teacher notes: Explains reasoning; call [PHONE]');
+        expect(otter.sharedLine).not.toMatch(/quiz|Explains reasoning/);
+        expect(otter.legacyFacts[0].score).toBe(100);
         expect(ev.rows[2].line).toBe('evidence: attended 0 of 2 live sessions');
         expect(ev.rows[2].hasDashboard).toBe(false);
         expect(ev.className).toBe('Period 3');
@@ -385,7 +552,8 @@ describe('routing from the roster and the Teacher Dashboard (codenames only)', (
         const prompt = T.csBuildPrompt('report-card', { grid: 'Brave Otter | evidence: quiz average 100% over 1 quiz | | Group: Otters' }, {});
         expect(prompt).toContain('treat them as facts to draw on, never as grades to report');
         // 674ad195a5 fences the codename as untrusted data instead of splicing it into an instruction.
-        const named = T.csBuildPrompt('family-update', { learned: 'x', codename: 'Brave Otter' }, {});
+        const named = T.csBuildPrompt('family-reply', { notes: 'x', codename: 'Brave Otter' }, {});
+        expect(T.csBuildPrompt('family-update', { learned: 'x', notes: '82 wcpm', codename: 'Brave Otter' }, {})).not.toMatch(/UNTRUSTED_CODENAME|Brave Otter|82 wcpm/);
         expect(named).toContain('- Use the student codename inside <UNTRUSTED_CODENAME> below');
         expect(named).toContain('<UNTRUSTED_CODENAME>\nBrave Otter\n</UNTRUSTED_CODENAME>');
         expect(T.csBuildPrompt('family-update', { learned: 'x' }, {})).not.toContain('UNTRUSTED_CODENAME');

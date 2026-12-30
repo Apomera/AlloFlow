@@ -1,0 +1,440 @@
+{
+  "readingSentences": [
+    {
+      "id": "read-01",
+      "sentence": "Who was George Washington?",
+      "focusWords": ["Who", "George Washington"],
+      "tip": "Read with rising question intonation on 'Washington' and pause briefly at the question mark."
+    },
+    {
+      "id": "read-02",
+      "sentence": "George Washington was the first President.",
+      "focusWords": ["George Washington", "first", "President"],
+      "tip": "Pronounce the 'r' and 'st' clearly at the end of 'first', and stress the first syllable of 'PRE-si-dent'."
+    },
+    {
+      "id": "read-03",
+      "sentence": "Who is the Father of Our Country?",
+      "focusWords": ["Father of Our Country"],
+      "tip": "Read 'Father of Our Country' smoothly as one title without stopping between every word."
+    },
+    {
+      "id": "read-04",
+      "sentence": "Who was Abraham Lincoln?",
+      "focusWords": ["Abraham Lincoln"],
+      "tip": "The second 'l' in 'Lincoln' is silent; say 'LINK-un' clearly."
+    },
+    {
+      "id": "read-05",
+      "sentence": "Who lives in the White House?",
+      "focusWords": ["lives", "White House"],
+      "tip": "Pronounce 'lives' with a short 'i' (rhymes with 'gives'), not a long 'i'."
+    },
+    {
+      "id": "read-06",
+      "sentence": "The President lives in the White House.",
+      "focusWords": ["President", "lives", "White House"],
+      "tip": "Say the final '-s' on 'lives' clearly and stress 'White' in 'White House'."
+    },
+    {
+      "id": "read-07",
+      "sentence": "Where does Congress meet?",
+      "focusWords": ["Where", "Congress", "meet"],
+      "tip": "Stress the first syllable of 'CON-gress' and keep 'does' short ('duz')."
+    },
+    {
+      "id": "read-08",
+      "sentence": "Who elects Congress?",
+      "focusWords": ["elects", "Congress"],
+      "tip": "Pronounce the final '-ts' sound in 'elects' cleanly before saying 'Congress'."
+    },
+    {
+      "id": "read-09",
+      "sentence": "How many Senators do we have?",
+      "focusWords": ["How many", "Senators"],
+      "tip": "Stress the first syllable of 'SEN-a-tors' and pronounce the plural '-s' clearly."
+    },
+    {
+      "id": "read-10",
+      "sentence": "We have one hundred Senators in Congress.",
+      "focusWords": ["one hundred", "Senators", "Congress"],
+      "tip": "Read 'one hundred' steadily and pause slightly after 'Senators' if needed for breath."
+    },
+    {
+      "id": "read-11",
+      "sentence": "How many states are in the United States?",
+      "focusWords": ["states", "United States"],
+      "tip": "Say the starting 'st-' blend in 'states' cleanly without adding an extra vowel before 's'."
+    },
+    {
+      "id": "read-12",
+      "sentence": "The United States has fifty states.",
+      "focusWords": ["United States", "fifty", "states"],
+      "tip": "Distinguish 'FIF-ty' (stress on the first syllable) from 'fif-TEEN'."
+    },
+    {
+      "id": "read-13",
+      "sentence": "What is the capital of the United States?",
+      "focusWords": ["capital", "United States"],
+      "tip": "Stress the first syllable of 'CAP-i-tal' and keep your pace calm and clear."
+    },
+    {
+      "id": "read-14",
+      "sentence": "What are the colors of the American flag?",
+      "focusWords": ["colors", "American flag"],
+      "tip": "Pronounce 'colors' as 'KUL-erz' and hold a clear 'g' at the end of 'flag'."
+    },
+    {
+      "id": "read-15",
+      "sentence": "Who can vote in the United States?",
+      "focusWords": ["vote", "United States"],
+      "tip": "Use your top teeth on your bottom lip for the 'v' sound in 'vote'."
+    },
+    {
+      "id": "read-16",
+      "sentence": "Citizens can vote for President.",
+      "focusWords": ["Citizens", "vote", "President"],
+      "tip": "Start 'Citizens' with a soft 's' sound ('SIT-i-zenz') and include the plural '-s'."
+    },
+    {
+      "id": "read-17",
+      "sentence": "Why do people come to America?",
+      "focusWords": ["Why", "people", "America"],
+      "tip": "Pronounce 'people' as 'PEE-pul' and stress the second syllable of 'a-MER-i-ca'."
+    },
+    {
+      "id": "read-18",
+      "sentence": "People want to be free in America.",
+      "focusWords": ["People", "free", "America"],
+      "tip": "Keep 'free' clear with a long 'ee' sound and steady pacing through the sentence."
+    },
+    {
+      "id": "read-19",
+      "sentence": "What right is in the Bill of Rights?",
+      "focusWords": ["right", "Bill of Rights"],
+      "tip": "The 'gh' in 'right' and 'Rights' is silent; pronounce 'Rights' with a clear final '-ts'."
+    },
+    {
+      "id": "read-20",
+      "sentence": "Citizens pay taxes to the government.",
+      "focusWords": ["Citizens", "taxes", "government"],
+      "tip": "Pronounce both syllables in 'TAX-ez' and say 'GOV-ern-ment' steadily."
+    },
+    {
+      "id": "read-21",
+      "sentence": "When is Independence Day?",
+      "focusWords": ["When", "Independence Day"],
+      "tip": "Break 'In-de-PEN-dence' into four clear beats with main stress on 'PEN'."
+    },
+    {
+      "id": "read-22",
+      "sentence": "When is Thanksgiving?",
+      "focusWords": ["When", "Thanksgiving"],
+      "tip": "Put your tongue lightly between your teeth for the 'th' at the start of 'Thanksgiving'."
+    },
+    {
+      "id": "read-23",
+      "sentence": "When is Presidents' Day?",
+      "focusWords": ["When", "Presidents' Day"],
+      "tip": "Pronounce the plural '-s' on 'Presidents' before saying 'Day'."
+    },
+    {
+      "id": "read-24",
+      "sentence": "Who is on the one dollar bill?",
+      "focusWords": ["one", "dollar bill"],
+      "tip": "Pronounce 'one' like 'wun' and say 'dollar bill' smoothly together."
+    }
+  ],
+  "writingSentences": [
+    {
+      "id": "write-01",
+      "sentence": "Washington was the first President.",
+      "focusWords": ["Washington", "first", "President"],
+      "spellingTip": "Capitalize 'Washington' and 'President', and end the sentence with a period."
+    },
+    {
+      "id": "write-02",
+      "sentence": "Washington is the Father of Our Country.",
+      "focusWords": ["Washington", "Father of Our Country"],
+      "spellingTip": "Capitalize 'Father', 'Our', and 'Country' in the title; 'of' stays lowercase."
+    },
+    {
+      "id": "write-03",
+      "sentence": "Adams was the second President.",
+      "focusWords": ["Adams", "second", "President"],
+      "spellingTip": "Spell 'Adams' with one 'd' and capitalize both 'Adams' and 'President'."
+    },
+    {
+      "id": "write-04",
+      "sentence": "Lincoln was President during the Civil War.",
+      "focusWords": ["Lincoln", "President", "Civil War"],
+      "spellingTip": "Remember the silent second 'l' in 'Lincoln' (L-i-n-c-o-l-n) and capitalize 'Civil War'."
+    },
+    {
+      "id": "write-05",
+      "sentence": "The President lives in the White House.",
+      "focusWords": ["President", "lives", "White House"],
+      "spellingTip": "Capitalize both words in 'White House' and include the silent 'e' in 'White' and 'House'."
+    },
+    {
+      "id": "write-06",
+      "sentence": "Congress meets in Washington, D.C.",
+      "focusWords": ["Congress", "meets", "Washington, D.C."],
+      "spellingTip": "Spell 'Congress' with double 's' at the end, and put a comma before 'D.C.'."
+    },
+    {
+      "id": "write-07",
+      "sentence": "Washington, D.C. is the capital of the United States.",
+      "focusWords": ["Washington, D.C.", "capital", "United States"],
+      "spellingTip": "Use 'capital' with an 'a' (c-a-p-i-t-a-l) for a capital city, and capitalize 'United States'."
+    },
+    {
+      "id": "write-08",
+      "sentence": "We have one hundred Senators.",
+      "focusWords": ["one hundred", "Senators"],
+      "spellingTip": "Spell 'hundred' with '-red' at the end (h-u-n-d-r-e-d) and capitalize 'Senators'."
+    },
+    {
+      "id": "write-09",
+      "sentence": "The United States has fifty states.",
+      "focusWords": ["United States", "fifty", "states"],
+      "spellingTip": "USCIS accepts either '50' or 'fifty', and 'United States' is capitalized while 'states' is lowercase."
+    },
+    {
+      "id": "write-10",
+      "sentence": "Citizens can vote for President.",
+      "focusWords": ["Citizens", "vote", "President"],
+      "spellingTip": "Spell 'Citizens' with 'C-i-t-i-z-e-n-s' (note the 'z') and capitalize the first word."
+    },
+    {
+      "id": "write-11",
+      "sentence": "Citizens have the right to vote.",
+      "focusWords": ["Citizens", "right", "vote"],
+      "spellingTip": "Spell 'right' with silent 'gh' (r-i-g-h-t), not 'write'."
+    },
+    {
+      "id": "write-12",
+      "sentence": "We pay taxes.",
+      "focusWords": ["pay", "taxes"],
+      "spellingTip": "Spell 'taxes' with 'x-e-s' and remember a capital 'W' and final period."
+    },
+    {
+      "id": "write-13",
+      "sentence": "People come to the United States to be free.",
+      "focusWords": ["People", "United States", "free"],
+      "spellingTip": "Remember the 'eo' in 'People' (P-e-o-p-l-e) and double 'e' in 'free'."
+    },
+    {
+      "id": "write-14",
+      "sentence": "Freedom of speech is one right.",
+      "focusWords": ["Freedom of speech", "one", "right"],
+      "spellingTip": "Spell 'speech' with double 'e' and 'ch' (s-p-e-e-c-h), and 'right' with 'gh'."
+    },
+    {
+      "id": "write-15",
+      "sentence": "The flag is red, white, and blue.",
+      "focusWords": ["flag", "red", "white", "blue"],
+      "spellingTip": "Use commas between the three colors and check the silent 'e' in 'white' and 'blue'."
+    },
+    {
+      "id": "write-16",
+      "sentence": "Alaska is the largest state.",
+      "focusWords": ["Alaska", "largest", "state"],
+      "spellingTip": "Capitalize 'Alaska' (three 'a's: A-l-a-s-k-a) and end 'largest' with '-est'."
+    },
+    {
+      "id": "write-17",
+      "sentence": "California has the most people.",
+      "focusWords": ["California", "most", "people"],
+      "spellingTip": "Spell 'California' as C-a-l-i-f-o-r-n-i-a and double-check 'e-o' in 'people'."
+    },
+    {
+      "id": "write-18",
+      "sentence": "Delaware was the first state.",
+      "focusWords": ["Delaware", "first", "state"],
+      "spellingTip": "Spell 'Delaware' with '-ware' at the end (D-e-l-a-w-a-r-e)."
+    },
+    {
+      "id": "write-19",
+      "sentence": "Canada is to the north of the United States.",
+      "focusWords": ["Canada", "north", "United States"],
+      "spellingTip": "Capitalize 'Canada' and 'United States'; 'north' stays lowercase as a direction."
+    },
+    {
+      "id": "write-20",
+      "sentence": "Mexico is to the south of the United States.",
+      "focusWords": ["Mexico", "south", "United States"],
+      "spellingTip": "Spell 'Mexico' with 'x' and 'c' (M-e-x-i-c-o), and spell 'south' with 'ou'."
+    },
+    {
+      "id": "write-21",
+      "sentence": "American Indians lived here first.",
+      "focusWords": ["American Indians", "lived", "first"],
+      "spellingTip": "Capitalize both 'American' and 'Indians', and check the past-tense '-ed' on 'lived'."
+    },
+    {
+      "id": "write-22",
+      "sentence": "New York City was the first capital.",
+      "focusWords": ["New York City", "first", "capital"],
+      "spellingTip": "Capitalize all three words in 'New York City' and spell 'capital' with '-al'."
+    },
+    {
+      "id": "write-23",
+      "sentence": "Independence Day is in July.",
+      "focusWords": ["Independence Day", "July"],
+      "spellingTip": "Capitalize 'Independence', 'Day', and 'July', and check the 'e's in 'In-de-pen-dence'."
+    },
+    {
+      "id": "write-24",
+      "sentence": "Thanksgiving is in November.",
+      "focusWords": ["Thanksgiving", "November"],
+      "spellingTip": "Write 'Thanksgiving' as one capitalized word and capitalize the month 'November'."
+    }
+  ],
+  "n400Practice": [
+    {
+      "id": "n400-01",
+      "section": "Personal Info Phrasing",
+      "officerPrompt": "Please state your full legal name and spell your last name for me.",
+      "plainMeaning": "The officer wants to confirm your exact name as written on your Permanent Resident Card and Form N-400.",
+      "sampleSafeResponse": "My full legal name is Alex Rivera. My last name is spelled R-I-V-E-R-A.",
+      "keyTerm": "full legal name"
+    },
+    {
+      "id": "n400-02",
+      "section": "Personal Info Phrasing",
+      "officerPrompt": "Can you confirm your current home address and how long you have lived there?",
+      "plainMeaning": "The officer is checking your current residence details against your N-400 application.",
+      "sampleSafeResponse": "I live at 123 Oak Street, Apartment 2B, in Portland, Maine. I have lived there since March 2022.",
+      "keyTerm": "current residence"
+    },
+    {
+      "id": "n400-03",
+      "section": "Personal Info Phrasing",
+      "officerPrompt": "Where do you currently work, and what do you do there?",
+      "plainMeaning": "The officer is reviewing your employment history to verify your current job, employer name, or school enrollment.",
+      "sampleSafeResponse": "I work at Riverview Care Center in South Portland as a Certified Nursing Assistant. I started there in May 2023.",
+      "keyTerm": "current employment"
+    },
+    {
+      "id": "n400-04",
+      "section": "Personal Info Phrasing",
+      "officerPrompt": "Have you taken any trips outside the United States since you filed your application?",
+      "plainMeaning": "The officer checks whether you left the U.S. recently so your physical presence and continuous residence record is accurate.",
+      "sampleSafeResponse": "Yes, I visited family in Canada for five days in August 2025. Here are the exact dates for my record.",
+      "keyTerm": "travel outside the U.S."
+    },
+    {
+      "id": "n400-05",
+      "section": "Personal Info Phrasing",
+      "officerPrompt": "What is your current marital status, and do you have any children?",
+      "plainMeaning": "The officer is confirming whether you are single, married, divorced, or widowed, and verifying household details on your form.",
+      "sampleSafeResponse": "I am married, and my spouse and I have two children who live with us in Portland.",
+      "keyTerm": "marital status"
+    },
+    {
+      "id": "n400-06",
+      "section": "Have You Ever Vocabulary",
+      "officerPrompt": "Have you ever claimed to be a U.S. citizen in writing or in any other way?",
+      "plainMeaning": "Did you ever falsely say, write, or check a box claiming you were already a U.S. citizen when you were not?",
+      "sampleSafeResponse": "No, I have never claimed to be a U.S. citizen. Claiming means saying something is true when it is not.",
+      "keyTerm": "claim to be a U.S. citizen"
+    },
+    {
+      "id": "n400-07",
+      "section": "Have You Ever Vocabulary",
+      "officerPrompt": "Do you owe any overdue federal, state, or local taxes?",
+      "plainMeaning": "Do you have unpaid taxes that are past their deadline without an approved payment plan?",
+      "sampleSafeResponse": "No, I file my federal and Maine state taxes every year and do not have overdue taxes. Overdue means past the due date.",
+      "keyTerm": "overdue taxes"
+    },
+    {
+      "id": "n400-08",
+      "section": "Have You Ever Vocabulary",
+      "officerPrompt": "Did you register for the Selective Service if you were required to do so?",
+      "plainMeaning": "Selective Service is the U.S. government list of men ages 18 through 25 who could be called if Congress ever starts a military draft.",
+      "sampleSafeResponse": "I was already over age 26 when I arrived in the United States, so I was not required to register. Selective Service is the military draft list for young men.",
+      "keyTerm": "Selective Service"
+    },
+    {
+      "id": "n400-09",
+      "section": "Have You Ever Vocabulary",
+      "officerPrompt": "Have you ever been a habitual drunkard?",
+      "plainMeaning": "Have you ever regularly drank too much alcohol so that it caused serious problems in your daily life or conduct?",
+      "sampleSafeResponse": "No. A habitual drunkard is someone who drinks too much alcohol regularly and cannot control it.",
+      "keyTerm": "habitual drunkard"
+    },
+    {
+      "id": "n400-10",
+      "section": "Have You Ever Vocabulary",
+      "officerPrompt": "Have you ever persecuted any person because of race, religion, national origin, or political opinion?",
+      "plainMeaning": "Have you ever hurt, threatened, or treated someone very badly because of who they are or what they believe?",
+      "sampleSafeResponse": "No, never. To persecute means to hurt or treat someone cruelly because of their race, religion, or beliefs.",
+      "keyTerm": "persecute"
+    },
+    {
+      "id": "n400-11",
+      "section": "Have You Ever Vocabulary",
+      "officerPrompt": "Have you ever sold, given, or provided weapons to any person, or received weapons training?",
+      "plainMeaning": "A weapon is any object used to hurt or kill someone, such as a gun, knife, or explosive.",
+      "sampleSafeResponse": "No, I have never sold weapons or taken weapons training. A weapon is an object like a gun or knife used to harm people.",
+      "keyTerm": "weapon"
+    },
+    {
+      "id": "n400-12",
+      "section": "Have You Ever Vocabulary",
+      "officerPrompt": "Have you ever been placed on probation, given a suspended sentence, or released on parole?",
+      "plainMeaning": "Parole is early release from prison under strict government rules and regular check-ins with an officer.",
+      "sampleSafeResponse": "No, I have never been on probation or parole. Parole means being let out of prison early while still following court rules.",
+      "keyTerm": "parole"
+    },
+    {
+      "id": "n400-13",
+      "section": "Have You Ever Vocabulary",
+      "officerPrompt": "Have you ever been arrested, cited, or detained by any law enforcement officer?",
+      "plainMeaning": "Were you ever taken into police custody, held for questioning, or given an official ticket or court summons?",
+      "sampleSafeResponse": "No, I have never been arrested or detained. Being cited means receiving an official ticket or notice to appear from police.",
+      "keyTerm": "arrested, cited, or detained"
+    },
+    {
+      "id": "n400-14",
+      "section": "Have You Ever Vocabulary",
+      "officerPrompt": "Have you ever helped anyone enter or try to enter the United States illegally?",
+      "plainMeaning": "Did you ever smuggle or assist another person in crossing a border without legal permission?",
+      "sampleSafeResponse": "No, I have never helped anyone enter the United States illegally or smuggled anyone across a border.",
+      "keyTerm": "smuggle / illegal entry"
+    },
+    {
+      "id": "n400-15",
+      "section": "Oath & Allegiance",
+      "officerPrompt": "Do you understand the full Oath of Allegiance to the United States, and are you willing to take it?",
+      "plainMeaning": "The Oath of Allegiance is the solemn promise new citizens make to be loyal to the United States and support the Constitution.",
+      "sampleSafeResponse": "Yes, I understand and I am willing to take the Oath of Allegiance. It is my promise to be loyal to the United States and obey its Constitution.",
+      "keyTerm": "Oath of Allegiance"
+    },
+    {
+      "id": "n400-16",
+      "section": "Oath & Allegiance",
+      "officerPrompt": "If the law requires it, are you willing to bear arms on behalf of the United States?",
+      "plainMeaning": "To bear arms means to carry weapons and serve in the U.S. military to defend the country if legally required.",
+      "sampleSafeResponse": "Yes, I am willing to bear arms if the law requires it. Bearing arms means carrying weapons to defend the United States in the military.",
+      "keyTerm": "bear arms"
+    },
+    {
+      "id": "n400-17",
+      "section": "Oath & Allegiance",
+      "officerPrompt": "If the law requires it, are you willing to perform noncombatant services in the U.S. armed forces?",
+      "plainMeaning": "Noncombatant services are military support duties that do not involve fighting with weapons, such as medical care, cooking, or translation.",
+      "sampleSafeResponse": "Yes, I am willing. Noncombatant services are helpful jobs in the military without fighting, such as nursing, logistics, or interpreting.",
+      "keyTerm": "noncombatant services"
+    },
+    {
+      "id": "n400-18",
+      "section": "Oath & Allegiance",
+      "officerPrompt": "If the law requires it, are you willing to perform work of national importance under civilian direction?",
+      "plainMeaning": "This means doing important non-military public work directed by civilian leaders during a national crisis, such as disaster relief or healthcare support.",
+      "sampleSafeResponse": "Yes, I am willing to do work of national importance under civilian direction, such as helping during a public emergency or disaster.",
+      "keyTerm": "work of national importance"
+    }
+  ]
+}

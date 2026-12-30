@@ -182,7 +182,7 @@ describe('Migration Lab map colour contrast', () => {
     const rows = [];
     let m;
     while ((m = rx.exec(src))) rows.push({ name: m[1], dark: m[2], light: m[3] });
-    expect(rows.length).toBe(17);
+    expect(rows.length).toBe(21);
 
     const bad = [];
     for (const r of rows) {

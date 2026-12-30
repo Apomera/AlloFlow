@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "scs-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "scs-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "scs-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "scs-visual-elements",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "scs-visual-clues-retell",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "scs-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "scs-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "scs-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "scs-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "scs-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "scs-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "scs-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,90 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-xof-74aaba06",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "characters",
+                  "x": 25,
+                  "y": 56,
+                  "label": "Story characters (WHO)",
+                  "description": "Characters are the people or animals who talk, feel, and act—like this child, fox, and owl.",
+                  "check": {
+                    "resourceRef": "scs-quiz",
+                    "itemKey": "story-character"
+                  },
+                  "explain": {
+                    "resourceRef": "scs-frames",
+                    "itemKey": "story-character"
+                  },
+                  "practice": {
+                    "question": "Which can be a character in a story about a walk?",
+                    "first": "A child who walks",
+                    "second": "The time of day",
+                    "correctIndex": 0,
+                    "hint": "Ask who is doing something."
+                  },
+                  "reading": {
+                    "resourceRef": "scs-reading",
+                    "cue": "A character is a person",
+                    "glossaryRef": "scs-glossary",
+                    "term": "Character"
+                  }
+                },
+                {
+                  "id": "meadow-setting",
+                  "x": 75,
+                  "y": 38,
+                  "label": "Sunny meadow setting",
+                  "description": "Setting shows WHERE and WHEN—here, a bright sunny meadow full of flowers during the day.",
+                  "check": {
+                    "resourceRef": "scs-quiz",
+                    "itemKey": "story-setting"
+                  },
+                  "explain": {
+                    "resourceRef": "scs-frames",
+                    "itemKey": "story-setting"
+                  },
+                  "practice": {
+                    "question": "Which clue tells where the story happens?",
+                    "first": "A smile on a face",
+                    "second": "Flowers in a meadow",
+                    "correctIndex": 1,
+                    "hint": "Look at the space around the characters."
+                  },
+                  "reading": {
+                    "resourceRef": "scs-reading",
+                    "cue": "The setting tells WHERE",
+                    "glossaryRef": "scs-glossary",
+                    "term": "Setting"
+                  }
+                },
+                {
+                  "id": "winter-setting",
+                  "x": 75,
+                  "y": 70,
+                  "label": "Snowy night setting",
+                  "description": "A cozy log cabin under a starry winter moon tells us both the place and nighttime.",
+                  "check": {
+                    "resourceRef": "scs-quiz",
+                    "itemKey": "story-setting"
+                  },
+                  "explain": {
+                    "resourceRef": "scs-frames",
+                    "itemKey": "story-setting"
+                  },
+                  "practice": {
+                    "question": "Which clue tells you it is night?",
+                    "first": "The logs in the cabin",
+                    "second": "The moon and stars",
+                    "correctIndex": 1,
+                    "hint": "Look up at the sky."
+                  }
+                }
               ]
             },
             {
@@ -246,6 +376,96 @@
                   "position": "top-right",
                   "anchorX": 83,
                   "anchorY": 35
+                }
+              ],
+              "explore": {
+                "imageHash": "img-oyv-c015363d",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "beginning",
+                  "x": 18,
+                  "y": 50,
+                  "label": "Beginning: cold problem",
+                  "description": "At the beginning, Pip steps out of his snowy den shivering because his red scarf is missing.",
+                  "check": {
+                    "resourceRef": "scs-quiz",
+                    "itemKey": "retell-order"
+                  },
+                  "explain": {
+                    "resourceRef": "scs-frames",
+                    "itemKey": "retell-order"
+                  },
+                  "practice": {
+                    "question": "Pip comes out of his den cold. Where does this part go?",
+                    "first": "At the end",
+                    "second": "At the start",
+                    "correctIndex": 1,
+                    "hint": "Has Pip found his scarf yet?"
+                  },
+                  "reading": {
+                    "resourceRef": "scs-reading",
+                    "cue": "what starts the adventure",
+                    "glossaryRef": "scs-glossary",
+                    "term": "Beginning"
+                  }
+                },
+                {
+                  "id": "middle",
+                  "x": 50,
+                  "y": 50,
+                  "label": "Middle: searching together",
+                  "description": "In the middle, Pip and his friend Owl search through the snowy pine trees to solve the problem.",
+                  "check": {
+                    "resourceRef": "scs-quiz",
+                    "itemKey": "key-details"
+                  },
+                  "explain": {
+                    "resourceRef": "scs-frames",
+                    "itemKey": "story-ending"
+                  },
+                  "practice": {
+                    "question": "Who helps Pip search?",
+                    "first": "Owl",
+                    "second": "The pine tree",
+                    "correctIndex": 0,
+                    "hint": "Look for the friend beside Pip."
+                  },
+                  "reading": {
+                    "resourceRef": "scs-reading",
+                    "cue": "Follow the big problem",
+                    "glossaryRef": "scs-glossary",
+                    "term": "Middle"
+                  }
+                },
+                {
+                  "id": "ending",
+                  "x": 82,
+                  "y": 50,
+                  "label": "Ending: scarf found!",
+                  "description": "At the ending, Pip wears his cozy red scarf and celebrates happily with Owl.",
+                  "check": {
+                    "resourceRef": "scs-quiz",
+                    "itemKey": "story-ending"
+                  },
+                  "explain": {
+                    "resourceRef": "scs-frames",
+                    "itemKey": "story-ending"
+                  },
+                  "practice": {
+                    "question": "How do we know Pip solved his problem?",
+                    "first": "He has his scarf on.",
+                    "second": "He is still looking.",
+                    "correctIndex": 0,
+                    "hint": "Look at Pip’s neck."
+                  },
+                  "reading": {
+                    "resourceRef": "scs-reading",
+                    "cue": "how the problem gets solved",
+                    "glossaryRef": "scs-glossary",
+                    "term": "Ending"
+                  }
                 }
               ]
             }
@@ -348,6 +568,56 @@
                   "anchorX": 50,
                   "anchorY": 77
                 }
+              ],
+              "explore": {
+                "imageHash": "img-pfb-db5802b9",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "rainy-joy",
+                  "x": 32,
+                  "y": 50,
+                  "label": "Rainy puddle clues",
+                  "description": "Gray rain clouds, a yellow raincoat, big smile, and splashing boots show joyful play in the rain.",
+                  "check": {
+                    "resourceRef": "scs-quiz",
+                    "itemKey": "picture-clues"
+                  },
+                  "explain": {
+                    "resourceRef": "scs-frames",
+                    "itemKey": "picture-clues"
+                  },
+                  "practice": {
+                    "question": "How does the child feel about splashing?",
+                    "first": "Upset",
+                    "second": "Happy",
+                    "correctIndex": 1,
+                    "hint": "Look closely at the smile."
+                  }
+                },
+                {
+                  "id": "rainbow-meadow",
+                  "x": 70,
+                  "y": 56,
+                  "label": "Sunny rainbow clues",
+                  "description": "The bright rainbow, blooming flowers, and wagging puppy show the storm cleared into a happy sunny day.",
+                  "check": {
+                    "resourceRef": "scs-quiz",
+                    "itemKey": "picture-clues"
+                  },
+                  "explain": {
+                    "resourceRef": "scs-frames",
+                    "itemKey": "picture-clues"
+                  },
+                  "practice": {
+                    "question": "Which clue suggests the storm has passed?",
+                    "first": "A bright rainbow",
+                    "second": "Dark storm clouds",
+                    "correctIndex": 0,
+                    "hint": "See the colors in the sky."
+                  }
+                }
               ]
             },
             {
@@ -379,6 +649,90 @@
                   "position": "top-right",
                   "anchorX": 83,
                   "anchorY": 28
+                }
+              ],
+              "explore": {
+                "imageHash": "img-hgb-f6164e06",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "retell-start",
+                  "x": 17,
+                  "y": 50,
+                  "label": "Name WHO and WHERE",
+                  "description": "Start your retell by introducing the main character and setting so your listener can picture it.",
+                  "check": {
+                    "resourceRef": "scs-quiz",
+                    "itemKey": "story-character"
+                  },
+                  "explain": {
+                    "resourceRef": "scs-frames",
+                    "itemKey": "story-character"
+                  },
+                  "practice": {
+                    "question": "What could you say first when you tell Pip’s story?",
+                    "first": "Meet Pip in the snow.",
+                    "second": "That is the end!",
+                    "correctIndex": 0,
+                    "hint": "Help someone meet the character."
+                  },
+                  "reading": {
+                    "resourceRef": "scs-reading",
+                    "cue": "the words and illustrations",
+                    "glossaryRef": "scs-glossary",
+                    "term": "Illustration"
+                  }
+                },
+                {
+                  "id": "retell-steps",
+                  "x": 50,
+                  "y": 50,
+                  "label": "Put events in order",
+                  "description": "Tell the beginning, middle, and ending in order instead of jumping straight to the finish.",
+                  "check": {
+                    "resourceRef": "scs-quiz",
+                    "itemKey": "retell-order"
+                  },
+                  "explain": {
+                    "resourceRef": "scs-frames",
+                    "itemKey": "story-ending"
+                  },
+                  "practice": {
+                    "question": "Tell the start. What comes next?",
+                    "first": "The ending",
+                    "second": "The middle",
+                    "correctIndex": 1,
+                    "hint": "Think of Pip searching before he finds his scarf."
+                  },
+                  "reading": {
+                    "resourceRef": "scs-reading",
+                    "cue": "Good readers retell",
+                    "glossaryRef": "scs-glossary",
+                    "term": "Retell"
+                  }
+                },
+                {
+                  "id": "retell-share",
+                  "x": 83,
+                  "y": 50,
+                  "label": "Share key details aloud",
+                  "description": "Use the big story pictures in your mind to share the important problem and how it ended.",
+                  "check": {
+                    "resourceRef": "scs-quiz",
+                    "itemKey": "key-details"
+                  },
+                  "explain": {
+                    "resourceRef": "scs-frames",
+                    "itemKey": "story-ending"
+                  },
+                  "practice": {
+                    "question": "Which part helps a friend understand Pip’s problem?",
+                    "first": "How many trees grew",
+                    "second": "What Pip lost",
+                    "correctIndex": 1,
+                    "hint": "What did Pip need to find?"
+                  }
                 }
               ]
             }
@@ -627,7 +981,15 @@
               "The tall wooden shelf"
             ],
             "correctAnswer": "The little brown bear",
-            "conceptLabel": "identifying story characters"
+            "conceptLabel": "identifying story characters",
+            "studyKey": "story-character",
+            "optionFeedback": [
+              "Yes! A character is WHO the story is about—here, the little brown bear looking for berries.",
+              "The sunny green forest tells WHERE the story happens, which is the setting, not the character.",
+              "The book cover holds the title on the outside, not who acts inside the story.",
+              "A wooden shelf holds books in the classroom—it is not a character in the story."
+            ],
+            "transferPrompt": "In a story about a tiny blue turtle swimming across a quiet pond, who is the character and what is the setting?"
           },
           {
             "type": "mcq",
@@ -639,7 +1001,15 @@
               "The shiny blue bucket"
             ],
             "correctAnswer": "A breezy beach in summer",
-            "conceptLabel": "identifying story setting where and when"
+            "conceptLabel": "identifying story setting where and when",
+            "studyKey": "story-setting",
+            "optionFeedback": [
+              "The two playful children are WHO the story is about—those are the characters.",
+              "A red shovel is a small prop in the picture, not where and when the whole story takes place.",
+              "Right! Setting tells WHERE (a breezy beach) and WHEN (in summer) the story happens.",
+              "A blue bucket is an object the kids use, not the place and time of the story."
+            ],
+            "transferPrompt": "Listen to this start: \"On a snowy winter morning, Maya built a fort in her backyard.\" What is the setting?"
           },
           {
             "type": "mcq",
@@ -651,7 +1021,15 @@
               "Only the middle picture on one page"
             ],
             "correctAnswer": "Beginning, then Middle, then Ending",
-            "conceptLabel": "retelling events in beginning-middle-ending sequence"
+            "conceptLabel": "retelling events in beginning-middle-ending sequence",
+            "studyKey": "retell-order",
+            "optionFeedback": [
+              "Starting with the ending first spoils the surprise and makes the story confusing to follow.",
+              "Spot on! Retelling Beginning → Middle → Ending helps your listener follow how the problem gets solved.",
+              "Covers only introduce the book—a retell tells the big events inside the story in order.",
+              "Telling only one middle page leaves out how the story started and how it ended."
+            ],
+            "transferPrompt": "If you tell your friend about brushing your teeth and going to bed, why should you tell the steps in order from first to last?"
           },
           {
             "type": "mcq",
@@ -663,7 +1041,15 @@
               "The puppy feels scared of the storm"
             ],
             "correctAnswer": "The puppy feels scared of the storm",
-            "conceptLabel": "using illustrations to understand characters and setting"
+            "conceptLabel": "using illustrations to understand characters and setting",
+            "studyKey": "picture-clues",
+            "optionFeedback": [
+              "Look closely at the picture clues: the puppy is under a bed during a storm, not in an ocean.",
+              "A thunderstorm and wide eyes do not match a calm sunny picnic.",
+              "Illustrations give huge clues about feelings—watch characters’ faces, eyes, and body positions!",
+              "Yes! Hiding under the bed with big wide eyes during thunder shows the puppy feels scared."
+            ],
+            "transferPrompt": "A picture book page shows a girl grinning wide with her arms stretched up while splashing in rain puddles. What feeling clue does the illustration show?"
           },
           {
             "type": "mcq",
@@ -675,7 +1061,15 @@
               "The Cover of the book"
             ],
             "correctAnswer": "The Ending of the story",
-            "conceptLabel": "identifying the story ending"
+            "conceptLabel": "identifying the story ending",
+            "studyKey": "story-ending",
+            "optionFeedback": [
+              "The beginning introduces the characters, setting, and problem—it is not where the celebration happens.",
+              "The middle is where the character tries ways to solve the problem, before it is fixed.",
+              "Yes! The ending is where the big problem is solved and the story wraps up happily.",
+              "The cover is the outside front of the book, not the last part of the story."
+            ],
+            "transferPrompt": "In Pip the Fox’s story, Pip searches the snowy woods with Owl in the middle. What happens at the ending to show the problem is solved?"
           },
           {
             "type": "mcq",
@@ -687,7 +1081,15 @@
               "How many wax crayons sit inside the art bin?"
             ],
             "correctAnswer": "What important thing happened with the problem?",
-            "conceptLabel": "asking and answering questions about key details"
+            "conceptLabel": "asking and answering questions about key details",
+            "studyKey": "key-details",
+            "optionFeedback": [
+              "The classroom rug is outside the book—a key detail comes from important events inside the story.",
+              "Exactly! Asking what happened with the character’s problem zooms straight into key details.",
+              "Watermelons and grocery bags have nothing to do with checking a story’s events.",
+              "Counting art crayons does not tell us anything about what happened in the story."
+            ],
+            "transferPrompt": "After listening to a picture book about a lost mitten, name one key detail you would include and one tiny unimportant detail you could skip."
           },
           {
             "type": "shortAnswer",
@@ -722,19 +1124,24 @@
         "mode": "list",
         "items": [
           {
-            "text": "The main character in this story is ____."
+            "text": "The main character in this story is ____.",
+            "studyKey": "story-character"
           },
           {
-            "text": "The story happens at ____ during ____ (setting)."
+            "text": "The story happens at ____ during ____ (setting).",
+            "studyKey": "story-setting"
           },
           {
-            "text": "In the beginning, ____."
+            "text": "In the beginning, ____.",
+            "studyKey": "retell-order"
           },
           {
-            "text": "In the middle, ____. Then at the ending, ____!"
+            "text": "In the middle, ____. Then at the ending, ____!",
+            "studyKey": "story-ending"
           },
           {
-            "text": "The illustration shows ____, which tells me ____."
+            "text": "The illustration shows ____, which tells me ____.",
+            "studyKey": "picture-clues"
           }
         ],
         "rubric": "| Skill | 1 — Getting Started | 3 — Growing Storyteller | 5 — Super Story Detective |\n|---|---|---|---|\n| Characters & Setting | Names 1 person or animal | Names character and setting with prompting | Clearly names WHO is in the story and WHERE/WHEN it happens |\n| Retell & Picture Clues | Shares 1 picture moment | Shares 2 parts of the story | Retells Beginning, Middle, and Ending in order using picture clues and key details |"

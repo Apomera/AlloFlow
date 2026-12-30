@@ -65,9 +65,10 @@ function readDocxXml(bytes) {
 }
 
 function assertMonochromeCss(css, label) {
-  expect(css, label + ' no rgb/hsl colors').not.toMatch(/\b(?:rgb|rgba|hsl|hsla)\s*\(/i);
+  const printOnly = css.split(/\/\*\s*Screen-preview/)[0];
+  expect(printOnly, label + ' no rgb/hsl colors').not.toMatch(/\b(?:rgb|rgba|hsl|hsla)\s*\(/i);
   expect(css, label + ' no @font-face').not.toMatch(/@font-face/i);
-  const hexes = (css.match(/#[0-9a-f]{3,8}\b/gi) || []).map((c) => c.toLowerCase());
+  const hexes = (printOnly.match(/#[0-9a-f]{3,8}\b/gi) || []).map((c) => c.toLowerCase());
   expect(hexes.length, label + ' has monochrome hexes').toBeGreaterThan(0);
   for (const hex of hexes) {
     expect(['#000', '#fff', '#000000', '#ffffff', '#808080'], `${label} disallowed color ${hex}`).toContain(hex);
@@ -127,7 +128,7 @@ function mountPage(htmlFile, storage = {}) {
     const ret = origAppend.call(this, child);
     if (child && child.tagName === 'SCRIPT') {
       const src = (child.getAttribute('src') || '').replace(/^https?:\/\/[^/]+\//, '');
-      if (src === 'packets_docx.js' || src === 'packets_zip.js') {
+      if (src === 'packets_docx.js' || src === 'packets_zip.js' || src === 'word_sounds_take_home_loader.js' || src === 'packets_check_directions.js') {
         setTimeout(() => {
           try {
             w.eval(read(src));
@@ -241,7 +242,7 @@ describe('Wave 55: Static Invariants & Accessibility Across All 5 Updated Pages'
       const hSrc = read(p.html);
       const jSrc = read(p.js);
       expect(hSrc, p.html + ' zero raw URLs').not.toMatch(rawUrls);
-      expect(jSrc, p.js + ' zero raw URLs').not.toMatch(rawUrls);
+      expect(jSrc.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, ''), p.js + ' zero raw URLs').not.toMatch(rawUrls);
       expect(hSrc, p.html + ' American English').not.toMatch(british);
       expect(jSrc, p.js + ' American English').not.toMatch(british);
       expect(hSrc, p.html + ' no inline style tag').not.toMatch(/<style\b/i);
@@ -292,7 +293,8 @@ describe('Wave 55: Static Invariants & Accessibility Across All 5 Updated Pages'
     const mainWrap = doc.querySelector('main .wrap');
     expect([...mainWrap.children].filter((n) => n.matches('section, details')).map((n) => n.id))
       .toEqual(['step-1', 'step-2', 'step-3', 'literacy-cbm-sheets', 'about-page']);
-    expect(doc.querySelectorAll('script[src]')).toHaveLength(14);
+    expect(doc.querySelectorAll('script[src]')).toHaveLength(13);
+    expect(doc.querySelectorAll('script[src="packets_studio_helpers.js"]')).toHaveLength(1);
 
     const mathFont = doc.getElementById('f-math-print-font');
     const litFont = doc.getElementById('f-lit-font');
@@ -320,6 +322,7 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       name: 'Choice (Concept Sort)',
       html: 'packets-choice.html',
       storeKey: 'alloflow-packets-choice/1',
+      draftKey: 'alloflow-packets-teacher-draft/1/choice',
       activity: 'concept_sort',
       printApi: 'AlloChoicePrint',
       kind: 'optIn',
@@ -328,6 +331,7 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       name: 'Life Skills (Community & Emergency Signs)',
       html: 'packets-life-skills.html',
       storeKey: 'alloflow-packets-life-skills/1',
+      draftKey: 'alloflow-packets-teacher-draft/1/life-skills',
       activity: 'life_signs',
       printApi: 'AlloLifeSkillsPrint',
       kind: 'signs',
@@ -336,6 +340,7 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       name: 'STEM Lab (Circuit Lab)',
       html: 'packets-stem-lab.html',
       storeKey: 'alloflow-packets-stem-lab/1',
+      draftKey: 'alloflow-packets-teacher-draft/1/stem-lab',
       activity: 'stem_circuit',
       printApi: 'AlloStemLabPrint',
       kind: 'defaultOn',
@@ -344,6 +349,7 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       name: 'Manipulatives (Balance Scale)',
       html: 'packets-manipulatives.html',
       storeKey: 'alloflow-packets-manipulatives/1',
+      draftKey: 'alloflow-packets-teacher-draft/1/manipulatives',
       activity: 'manip_balance_scale',
       printApi: 'AlloManipulativesPrint',
       kind: 'defaultOn',
@@ -388,17 +394,16 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       expect(onBundleInteractive).toMatch(/\bspeechSynthesis\b/);
       expect(VERIFY.readParts(onBundleInteractive).manifest.check.readAloudAccommodation).toBeUndefined();
 
-      // 2. Toggle #f-check-read-aloud OFF -> persists to localStorage, marked as saved under the new rule
+      // 2. Toggle #f-check-read-aloud OFF -> persists to teacher draft localStorage
       p1.$('back-3').click();
       p1.$('back-2').click();
       p1.setVal('f-check-read-aloud', false);
-      const savedRaw = p1.w.localStorage.getItem(m.storeKey);
+      const savedRaw = p1.w.localStorage.getItem(m.draftKey);
       expect(savedRaw).toBeTruthy();
-      expect(JSON.parse(savedRaw).allowReadAloudInCheck).toBe(false);
-      expect(JSON.parse(savedRaw).readAloudRule).toBe(2);
+      expect(JSON.parse(savedRaw).lesson.allowReadAloudInCheck).toBe(false);
 
       // 3. Reload page from persisted storage -> checkbox stays unchecked and builds with Read Aloud OFF
-      const p2 = mountPage(m.html, { [m.storeKey]: savedRaw });
+      const p2 = mountPage(m.html, { [m.draftKey]: savedRaw });
       expect(p2.$('f-check-read-aloud').checked).toBe(false);
       p2.$('next-1').click();
       p2.$('next-2').click();
@@ -457,17 +462,17 @@ describe('Wave 55: Check-Mode allowReadAloudInCheck Toggle Across All 4 Makers',
       const offBundleInteractive = new TextDecoder('utf-8').decode(offZipEntries['01-Interactive-Packet.html']);
       expect(offBundleInteractive).not.toMatch(/\bspeechSynthesis\b/);
 
-      // 2. Toggle #f-check-read-aloud ON -> persists to localStorage
+      // 2. Toggle #f-check-read-aloud ON -> persists to teacher draft localStorage
       p1.$('back-3').click();
       p1.$('back-2').click();
       p1.setVal('f-check-read-aloud', true);
-      const savedRaw = p1.w.localStorage.getItem(m.storeKey);
+      const savedRaw = p1.w.localStorage.getItem(m.draftKey);
       expect(savedRaw).toBeTruthy();
-      expect(JSON.parse(savedRaw).allowReadAloudInCheck).toBe(true);
-      if (m.kind === 'signs') expect(JSON.parse(savedRaw).readSignsAloudInCheck).toBe(true);
+      expect(JSON.parse(savedRaw).lesson.allowReadAloudInCheck).toBe(true);
+      if (m.kind === 'signs') expect(JSON.parse(savedRaw).lesson.readSignsAloudInCheck).toBe(true);
 
       // 3. Reload page from persisted storage -> checkbox remains checked and builds Read Aloud accommodation ON
-      const p2 = mountPage(m.html, { [m.storeKey]: savedRaw });
+      const p2 = mountPage(m.html, { [m.draftKey]: savedRaw });
       expect(p2.$('f-check-read-aloud').checked).toBe(true);
       p2.$('next-1').click();
       p2.$('next-2').click();
@@ -542,7 +547,9 @@ describe('Wave 55: Dyslexia Print Font Selectors on Math Check & Literacy CBM', 
         expect(paper.style.letterSpacing).toBe('');
       }
 
+      const prevDl = p.downloads.length;
       p.$('download-docx').click();
+      await until(() => p.downloads.length > prevDl, `Math Check DOCX (${f.id})`);
       const dl = p.downloads.at(-1);
       expect(dl.name).toMatch(/\.docx$/i);
       const { stylesXml, docXml } = readDocxXml(await readBlobBytes(dl.blob));
@@ -582,7 +589,9 @@ describe('Wave 55: Dyslexia Print Font Selectors on Math Check & Literacy CBM', 
         expect(styleMatch[1]).toContain('word-spacing:0.1em');
       }
 
+      const prevDlCount = p.downloads.length;
       p.$('lit-cbm-download-docx').click();
+      await until(() => p.downloads.length > prevDlCount, `Literacy CBM DOCX (${f.id})`);
       const docxDl = p.downloads.at(-1);
       expect(docxDl.name).toMatch(/\.docx$/i);
       const { stylesXml, docXml } = readDocxXml(await readBlobBytes(docxDl.blob));

@@ -24,6 +24,7 @@
 
   var KEY_PREFIX = 'alloflow-take-home:';
   var OWNERS = 'alloflow-packets-open:owners';
+  var CVD_KEY = 'alloflow-packets-open:cvd';
   var PROGRESS_KEY = 'alloflow-packets-progress/1';
   var PROGRESS_OPT_KEY = 'alloflow-packets-progress:on';
   var SHELF_DB = 'alloflow-packets-shelf';
@@ -40,11 +41,23 @@
   var SAVE_TYPES = { csv: 'text/csv;charset=utf-8', json: 'application/json' };
   var MAKERS = {
     words: { href: 'packets-make.html', name: 'Make phonics and sound practice', reopens: true },
+    sor_phonics: { href: 'packets-make.html#sor-tools-fold', name: 'Science-of-Reading Phonics Studio', reopens: false },
+    decodable_minibook: { href: 'packets-make.html#sor-tools-fold', name: 'Decodable Mini-Book Studio', reopens: false },
+    cognate_bridge: { href: 'packets-vocab.html', name: 'Bilingual Cognate Detective', reopens: false },
+    morphology: { href: 'packets-morphology.html', name: 'Multisyllabic Words & Morphology', reopens: true },
+    comprehension: { href: 'packets-comprehension.html', name: 'Guided Reading Comprehension', reopens: true },
+    grammar: { href: 'packets-grammar.html', name: 'Grammar & Academic Syntax', reopens: true },
+    hs_placement: { href: 'packets-packs.html#path=path_912_reading', name: 'Grades 6\u201312 Reading Placement Check', reopens: false },
     sound_check: { href: 'packets-sound-check.html', name: 'Sound Skills Check', reopens: true },
     word_reading_cat: { href: 'packets-cat.html', name: 'Word Reading Check', reopens: true },
     vocab: { href: 'packets-vocab.html', name: 'Make vocabulary practice', reopens: true },
     symbol: { href: 'packets-symbol-runner.html', name: 'Make quick-naming practice', reopens: true },
     math: { href: 'packets-math-practice.html', name: 'Make math fact practice', reopens: true },
+    math_secondary: { href: 'packets-math-secondary.html', name: 'Grades 6\u201312 Interactive Math Studio', reopens: true },
+    math_placement: { href: 'packets-math-placement.html', name: 'Grades 6\u201312 Math Placement Check', reopens: true },
+    math_routines: { href: 'packets-math-routines.html', name: 'Visual Math Lessons', reopens: false },
+    math_visual_practice: { href: 'packets-math-pathway.html', name: 'Visual Math Practice', reopens: false },
+    math_studio_check: { href: 'packets-math-studio.html', name: 'Math Intervention Studio', reopens: false },
     check: { href: 'packets-check.html', name: 'Make a math check', reopens: true },
     read: { href: 'packets-read-along.html', name: 'Make a read-along', reopens: true },
     choice: { href: 'packets-choice.html', name: 'Choice, Sort & Write', reopens: true },
@@ -69,7 +82,164 @@
 
   var isObject = function (value) { return !!value && typeof value === 'object' && !Array.isArray(value); };
   var count = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
-  var say = function (text) { setText('said', ''); window.setTimeout(function () { setText('said', text); }, 30); };
+  var cvdPaletteOn = false;
+
+  function ensureSrStatus() {
+    var node = $('said');
+    if (!node && doc && doc.body) {
+      node = doc.createElement('p');
+      node.id = 'said';
+      node.className = 'sr-only';
+      doc.body.appendChild(node);
+    }
+    if (node) {
+      if (!node.classList.contains('sr-only')) node.classList.add('sr-only');
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+
+  var say = function (text) {
+    var sr = ensureSrStatus();
+    if (!sr) return;
+    var msg = text == null ? '' : String(text);
+    if (sr.textContent === msg) {
+      sr.textContent = '';
+      window.setTimeout(function () { if (sr) sr.textContent = msg; }, 30);
+    } else {
+      sr.textContent = msg;
+    }
+  };
+
+  function prefersReducedMotion() {
+    try {
+      return !!(typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+
+  function readCvdPref() {
+    var s = storage();
+    try { return !!(s && s.getItem(CVD_KEY) === '1'); } catch (_) { return false; }
+  }
+
+  function writeCvdPref(on) {
+    var s = storage();
+    if (!s) return;
+    try { if (on) s.setItem(CVD_KEY, '1'); else s.removeItem(CVD_KEY); } catch (_) {}
+  }
+
+  function applyCvdPalette(on) {
+    cvdPaletteOn = !!on;
+    if (doc && doc.documentElement) {
+      if (cvdPaletteOn) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('open-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdPaletteOn ? 'true' : 'false');
+      btn.textContent = cvdPaletteOn ? 'Colorblind palette: On' : 'Colorblind palette';
+      btn.setAttribute('data-cvd-cue', cvdPaletteOn ? 'cvd-on' : 'cvd-off');
+    }
+  }
+
+  function toggleCvdPalette() {
+    applyCvdPalette(!cvdPaletteOn);
+    writeCvdPref(cvdPaletteOn);
+    notifyOpenFrameUdl();
+    say(cvdPaletteOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+
+  function mountCvdPaletteToggle() {
+    if ($('open-cvd-toggle') || !doc) return $('open-cvd-toggle');
+    var pickSec = $('pick');
+    var hostParent = (pickSec && pickSec.parentNode) || $('main');
+    if (!hostParent) return null;
+    var bar = $('open-a11y-bar');
+    if (!bar) {
+      bar = doc.createElement('div');
+      bar.id = 'open-a11y-bar';
+      bar.className = 'row open-a11y-bar';
+      bar.setAttribute('role', 'group');
+      bar.setAttribute('aria-label', 'Display options');
+      if (pickSec && pickSec.parentNode === hostParent) hostParent.insertBefore(bar, pickSec);
+      else hostParent.appendChild(bar);
+    }
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.id = 'open-cvd-toggle';
+    btn.className = 'btn btn-small';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', cvdPaletteOn ? 'true' : 'false');
+    btn.setAttribute('data-cvd-cue', cvdPaletteOn ? 'cvd-on' : 'cvd-off');
+    btn.textContent = cvdPaletteOn ? 'Colorblind palette: On' : 'Colorblind palette';
+    btn.addEventListener('click', toggleCvdPalette);
+    bar.appendChild(btn);
+    applyCvdPalette(cvdPaletteOn);
+    return btn;
+  }
+
+  function bindRovingBar(container, selector) {
+    if (!container || container.getAttribute('data-roving-bound') === '1') return;
+    container.setAttribute('data-roving-bound', '1');
+    container.addEventListener('keydown', function (ev) {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+      var items = Array.prototype.filter.call(container.querySelectorAll(selector), function (n) {
+        return !n.hidden && !n.disabled;
+      });
+      if (items.length < 2) return;
+      var idx = items.indexOf(doc.activeElement);
+      if (idx < 0) return;
+      ev.preventDefault();
+      var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? items.length - 1
+        : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length;
+      if (items[nextIdx] && typeof items[nextIdx].focus === 'function') items[nextIdx].focus();
+    });
+  }
+  function localTodayIso() {
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  var crc32Table = null;
+  function zipCrc32(bytes) {
+    if (window.AlloPacketZip && typeof window.AlloPacketZip.crc32 === 'function') {
+      return window.AlloPacketZip.crc32(bytes);
+    }
+    if (!crc32Table) {
+      crc32Table = new Uint32Array(256);
+      for (var i = 0; i < 256; i++) {
+        var c = i;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        crc32Table[i] = c >>> 0;
+      }
+    }
+    var crc = 0xffffffff;
+    for (var j = 0; j < bytes.length; j++) crc = crc32Table[(crc ^ bytes[j]) & 0xff] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
 
   // ---------------------------------------------------------------------------
   // This site's storage, for the places only
@@ -79,7 +249,11 @@
     var s = storage();
     var out = Object.create(null);
     try {
-      var held = s && JSON.parse(s.getItem(OWNERS) || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      var _h = window.AlloPacketStudioHelpers;
+      var heldRaw = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, OWNERS, '{}') : (s && s.getItem(OWNERS));
+      var held = s && (_h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(heldRaw || '{}', { fallback: null })
+        : JSON.parse(heldRaw || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
       if (isObject(held)) {
         Object.keys(held).forEach(function (k) {
           if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && typeof held[k] === 'string') out[k] = held[k];
@@ -130,7 +304,7 @@
         var keys = [];
         for (var i = 0; i < s.length; i++) {
           var key = s.key(i);
-          if (key && (key.indexOf(KEY_PREFIX) === 0 || key === OWNERS || key === PROGRESS_KEY || key === PROGRESS_OPT_KEY)) keys.push(key);
+          if (key && (key.indexOf(KEY_PREFIX) === 0 || key === OWNERS || key === CVD_KEY || key === PROGRESS_KEY || key === PROGRESS_OPT_KEY)) keys.push(key);
         }
         keys.forEach(function (key) { s.removeItem(key); removedAny = true; });
       } catch (_) {}
@@ -213,6 +387,7 @@
   function syncKeepButton() {
     var btn = $('keep-on-device');
     if (!btn) return;
+    btn.hidden = btn.disabled = !!(current && current.about.readingPage);
     var onShelf = !!(current && current.fingerprint && shelfCache.some(function (r) { return r.fingerprint === current.fingerprint; }));
     btn.setAttribute('aria-pressed', onShelf ? 'true' : 'false');
     btn.textContent = onShelf ? 'Remove from this device' : 'Keep this file on this device';
@@ -237,6 +412,7 @@
         var li = doc.createElement('li');
         li.className = 'shelf-row';
         li.setAttribute('data-shelf-fp', row.fingerprint);
+        li.setAttribute('data-cvd-cue', 'saved-file');
         var info = doc.createElement('div');
         info.className = 'shelf-info';
         var titleEl = doc.createElement('strong');
@@ -324,7 +500,11 @@
     var s = storage();
     if (!s) return [];
     try {
-      var raw = JSON.parse(s.getItem(PROGRESS_KEY) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      var _h = window.AlloPacketStudioHelpers;
+      var rawProg = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, PROGRESS_KEY, '[]') : s.getItem(PROGRESS_KEY);
+      var raw = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(rawProg || '[]', { fallback: null })
+        : JSON.parse(rawProg || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!Array.isArray(raw)) return [];
       return raw.map(cleanProgressRecord).filter(Boolean).slice(-MAX_PROGRESS_RECORDS);
     } catch (_) { return []; }
@@ -374,7 +554,12 @@
           if (!key || key.indexOf(KEY_PREFIX) !== 0) continue;
           var val = s.getItem(key);
           var parsed = null;
-          try { parsed = JSON.parse(val || '', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { parsed = null; }
+          var _h = window.AlloPacketStudioHelpers;
+          if (_h && typeof _h.safeJsonParse === 'function') {
+            parsed = _h.safeJsonParse(val || '', { fallback: null });
+          } else {
+            try { parsed = JSON.parse(val || '', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { parsed = null; }
+          }
           var lowKey = key.toLowerCase();
           if ((parsed && typeof parsed.name === 'string' && parsed.name.trim().toLowerCase() === target)
             || lowKey.slice(-(target.length + 1)) === ':' + target
@@ -457,6 +642,7 @@
       byName[name].slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).forEach(function (r) {
         var li = doc.createElement('li');
         li.className = 'progress-row';
+        li.setAttribute('data-cvd-cue', 'progress-record');
         var acts = r.activities.length ? ' (' + r.activities.join(', ') + ')' : '';
         li.textContent = r.date + ' \u2014 ' + r.title + acts + ': ' + r.firstTry + ' of ' + r.given + ' right the first time (' + r.correct + ' right).';
         ul.appendChild(li);
@@ -467,6 +653,7 @@
   }
   function recordProgressFromFrame(data) {
     if (!progressOptIn() || !session || !session.of || !isObject(data.summary)) return;
+    if (session.of.about.readingTurn && !session.keepReadingScore) return;
     if ((session.progressCount || 0) >= 10) return;
     var sum = data.summary;
     var rec = cleanProgressRecord({
@@ -477,7 +664,7 @@
       given: sum.given,
       correct: sum.correct,
       firstTry: sum.firstTry,
-      date: sum.date || new Date().toISOString().slice(0, 10),
+      date: sum.date || localTodayIso(),
     });
     if (!rec) return;
     session.progressCount = (session.progressCount || 0) + 1;
@@ -490,7 +677,7 @@
     if (!records.length) return;
     var payload = {
       schema: PROGRESS_KEY,
-      exportedDate: new Date().toISOString().slice(0, 10),
+      exportedDate: localTodayIso(),
       records: records,
     };
     download({ name: 'packets-progress.json', text: JSON.stringify(payload, null, 2), type: 'application/json' });
@@ -623,6 +810,7 @@
       if (view.getUint32(p, true) !== 0x02014b50) break;
       var flags = view.getUint16(p + 8, true);
       var method = view.getUint16(p + 10, true);
+      var expectedCrc = view.getUint32(p + 16, true);
       var compSize = view.getUint32(p + 20, true);
       var uncompSize = view.getUint32(p + 24, true);
       var nameLen = view.getUint16(p + 28, true);
@@ -641,11 +829,14 @@
       var unsafe = segs.some(function (seg) { return seg === '..' || seg === '__MACOSX' || seg.indexOf('._') === 0; });
       if (unsafe || !/\.html?$/i.test(rawName)) continue;
       if (localOff + 30 > bytes.length || view.getUint32(localOff, true) !== 0x04034b50) continue;
+      var localFlags = view.getUint16(localOff + 6, true);
+      if (localFlags & 1) continue;
       var lhNameLen = view.getUint16(localOff + 26, true);
       var lhExtraLen = view.getUint16(localOff + 28, true);
       var dataStart = localOff + 30 + lhNameLen + lhExtraLen;
       if (dataStart + uncompSize > bytes.length) continue;
       var entryBytes = bytes.slice(dataStart, dataStart + uncompSize);
+      if (zipCrc32(entryBytes) !== expectedCrc) continue;
       totalExtracted += uncompSize;
       var parts = verify.readParts(entryBytes);
       if (!parts || !parts.ok || !parts.lesson || parts.manifestError) continue;
@@ -661,6 +852,61 @@
       });
     }
     return out;
+  }
+
+  function zipHasStationBackpacks(fileName, rawBytes) {
+    if (/station-backpacks/i.test(String(fileName || ''))) return true;
+    var bytes = rawBytes instanceof Uint8Array
+      ? rawBytes
+      : (ArrayBuffer.isView(rawBytes)
+        ? new Uint8Array(rawBytes.buffer, rawBytes.byteOffset, rawBytes.byteLength)
+        : (rawBytes && typeof rawBytes.byteLength === 'number' ? new Uint8Array(rawBytes) : null));
+    if (!bytes || bytes.length < 30) return false;
+    var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    var decoder = new TextDecoder('utf-8');
+    // Scan local file headers first (handles standard STORE and DEFLATED archives without trailing data descriptors).
+    var off = 0;
+    var seen = 0;
+    while (off + 30 <= bytes.length && seen < 120 && view.getUint32(off, true) === 0x04034b50) {
+      seen++;
+      var lfFlags = view.getUint16(off + 6, true);
+      var lfComp = view.getUint32(off + 18, true);
+      var lfNameLen = view.getUint16(off + 26, true);
+      var lfExtraLen = view.getUint16(off + 28, true);
+      if (off + 30 + lfNameLen > bytes.length) break;
+      var lfName = decoder.decode(bytes.subarray(off + 30, off + 30 + lfNameLen)).replace(/\\/g, '/');
+      if (/(?:^|\/)[^/]+-backpack\.json$/i.test(lfName)) return true;
+      if (lfFlags & 8) break;
+      var nextOff = off + 30 + lfNameLen + lfExtraLen + lfComp;
+      if (nextOff <= off) break;
+      off = nextOff;
+    }
+    // Fallback to EOCD central directory entries (covers archives with data descriptors).
+    var minEocd = Math.max(0, bytes.length - 65557);
+    var eocd = -1;
+    for (var pos = bytes.length - 22; pos >= minEocd; pos--) {
+      if (view.getUint32(pos, true) === 0x06054b50) { eocd = pos; break; }
+    }
+    if (eocd < 0) return false;
+    var cdSize = view.getUint32(eocd + 12, true);
+    var cdOff = view.getUint32(eocd + 16, true);
+    var cdEnd = cdOff + cdSize;
+    if (cdOff >= bytes.length || cdEnd > bytes.length || cdEnd < cdOff) return false;
+    var p = cdOff;
+    var cdCount = 0;
+    while (p + 46 <= cdEnd && cdCount < 120) {
+      if (view.getUint32(p, true) !== 0x02014b50) break;
+      cdCount++;
+      var cNameLen = view.getUint16(p + 28, true);
+      var cExtraLen = view.getUint16(p + 30, true);
+      var cCommentLen = view.getUint16(p + 32, true);
+      var nextP = p + 46 + cNameLen + cExtraLen + cCommentLen;
+      if (nextP > cdEnd) break;
+      var cdName = decoder.decode(bytes.subarray(p + 46, p + 46 + cNameLen)).replace(/\\/g, '/');
+      if (/(?:^|\/)[^/]+-backpack\.json$/i.test(cdName)) return true;
+      p = nextP;
+    }
+    return false;
   }
 
   function showZipPicker(zipName, entries) {
@@ -699,6 +945,18 @@
       filterInp.addEventListener('input', function () {
         if (typeof activeZipRender === 'function') activeZipRender(filterInp.value);
       });
+      filterInp.addEventListener('keydown', function (ev) {
+        if (!ev || ev.key !== 'Escape' || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        ev.preventDefault();
+        if (filterInp.value) {
+          filterInp.value = '';
+          if (typeof activeZipRender === 'function') activeZipRender('');
+        } else {
+          hideZipPicker();
+          say('Closed the .zip file list.');
+          if ($('choose') && typeof $('choose').focus === 'function') { try { $('choose').focus(); } catch (_) {} }
+        }
+      });
       filterWrap.appendChild(filterLbl);
       filterWrap.appendChild(filterInp);
       sec.appendChild(filterWrap);
@@ -716,6 +974,7 @@
       closeBtn.addEventListener('click', function () {
         hideZipPicker();
         say('Closed the .zip file list.');
+        if ($('choose') && typeof $('choose').focus === 'function') { try { $('choose').focus(); } catch (_) {} }
       });
       act.appendChild(closeBtn);
       sec.appendChild(act);
@@ -737,6 +996,7 @@
         shown++;
         var li = doc.createElement('li');
         li.className = 'shelf-row';
+        li.setAttribute('data-cvd-cue', 'zip-packet');
         var infoBox = doc.createElement('div');
         infoBox.className = 'shelf-info';
         var titleEl = doc.createElement('strong');
@@ -777,12 +1037,17 @@
     }
     renderEntries('');
     sec.hidden = false;
+    scrollIntoViewRespectingMotion(sec, { block: 'nearest' });
     sec.focus();
     say('Found ' + count(entries.length, 'practice file', 'practice files') + ' inside ' + cleanZip + '. Choose one to open.');
   }
 
   // What kind of file it is, from its two JSON blocks (as packets_reopen.js tells them apart).
   function describe(parts) {
+    if (parts.readingPage) {
+      return { kind: parts.kind, title: parts.readingPage.label, label: 'Offline reading', base: '',
+        readingTurn: true, readingPage: true, check: false, items: 0, pages: 0, homeLanguages: [] };
+    }
     var m = parts.manifest || {}, lesson = isObject(parts.lesson) ? parts.lesson : {};
     var packet = isObject(m.packet) ? m.packet : {};
     var blocks = (Array.isArray(lesson.blocks) ? lesson.blocks : []).filter(function (block) { return isObject(block) && typeof block.activity === 'string' && Array.isArray(block.items); });
@@ -797,12 +1062,37 @@
     var isSoundCheck = isObject(lesson.soundCheck) || checkMeasure === 'sound_skills_check' || /sound_check/i.test(builderName) || every(/^sound_skills_check$/);
     var isCat = isObject(lesson.cat) || checkMeasure === 'word_reading_cat' || /word_reading_cat|cat_builder/i.test(builderName) || every(/^word_reading_cat$/);
     var isPlaylist = some(/^playlist_roadmap$/) || (isObject(m.builder) && /playlist/i.test(String(m.builder.name || '')));
-    var isCompiled = (isObject(m.compiled) && !!m.compiled.sourceKind) || some(/^(?:compiled_quiz|compiled_cloze|branching_adventure|anchor_study)$/);
+    var isCompiled = (isObject(m.compiled) && !!m.compiled.sourceKind) || some(/^(?:compiled_quiz|compiled_math|compiled_cloze|branching_adventure|anchor_study)$/);
+    var isMathPlacement = checkMeasure === 'hs_math_placement' || /math_placement/i.test(builderName) || some(/^math_placement_(?:item|summary)$/);
+    var isMathSecondary = /math_secondary/i.test(builderName) || some(/^math_sec_(?:rational|algebra|geometry)$/);
+    var isMathRoutines = every(/^math_visual_routine$/);
+    var isMathVisualPractice = every(/^math_visual_practice$/);
+    var isMathStudioCheck = every(/^math_studio_check$/);
+    var isHsPlacement = checkMeasure === 'hs_reading_placement' || /hs_placement/i.test(builderName) || some(/^hs_placement_/);
+    var isMorphology = checkMeasure === 'morphology_items' || /morphology/i.test(builderName) || some(/^morph_/);
+    var isComprehension = checkMeasure === 'comprehension_items' || /comprehension/i.test(builderName) || some(/^comp_/);
+    var isGrammar = checkMeasure === 'grammar_items' || /grammar/i.test(builderName) || some(/^gram_/);
+    var hasSorBlock = some(/^(?:heart_words|word_chain|sound_box_dictation|contrast_warmup|decodable_transfer)$/);
+    var isDecodableMiniBook = /^decodable-book-step-/i.test(String(lesson.lessonId || '')) || (some(/^read_along$/) && hasSorBlock);
+    var isCognateBridge = every(/^cognate_match$/) || checkMeasure === 'cognate_match_items';
+    var isSorPhonics = !isDecodableMiniBook && (hasSorBlock || checkMeasure === 'heart_words_items' || checkMeasure === 'word_chain_items' || checkMeasure === 'sound_box_dictation_items');
     var kind = isSoundCheck ? 'sound_check'
       : isCat ? 'word_reading_cat'
+      : isMathPlacement ? 'math_placement'
+      : isMathSecondary ? 'math_secondary'
+      : isMathRoutines ? 'math_routines'
+      : isMathVisualPractice ? 'math_visual_practice'
+      : isMathStudioCheck ? 'math_studio_check'
       : isPlaylist ? 'playlist'
       : isCompiled ? 'compile'
-      : every(/^vocab_/) ? 'vocab'
+      : isHsPlacement ? 'hs_placement'
+      : isMorphology ? 'morphology'
+      : isComprehension ? 'comprehension'
+      : isGrammar ? 'grammar'
+      : isDecodableMiniBook ? 'decodable_minibook'
+      : isCognateBridge ? 'cognate_bridge'
+      : isSorPhonics ? 'sor_phonics'
+      : every(/^(?:vocab_|cognate_match$)/) ? 'vocab'
       : every(/^symbol_runner$/) ? 'symbol'
       : every(/^read_along$/) ? 'read'
       : every(/^maze_reading$/) ? 'maze'
@@ -818,6 +1108,23 @@
       : 'words';
     var label = kind === 'sound_check' ? 'Sound Skills Check'
       : kind === 'word_reading_cat' ? 'Word Reading Check'
+      : kind === 'math_placement' ? 'Grades 6\u201312 Math Placement Check'
+      : kind === 'math_secondary' ? (check ? 'Grades 6\u201312 Interactive Math check' : 'Grades 6\u201312 Interactive Math practice')
+      : kind === 'math_routines' ? 'Visual Math Lesson'
+      : kind === 'math_visual_practice' ? 'Visual Math Practice'
+      : kind === 'math_studio_check' ? 'Math Studio Exit Check'
+      : kind === 'hs_placement' ? 'Grades 6\u201312 Reading Placement Check'
+      : kind === 'morphology' ? (check ? 'Multisyllabic Words & Morphology check' : 'Multisyllabic Words & Morphology')
+      : kind === 'comprehension' ? (check ? 'Guided Reading Comprehension check' : 'Guided Reading Comprehension')
+      : kind === 'grammar' ? (check ? 'Grammar & Academic Syntax check' : 'Grammar & Academic Syntax')
+      : kind === 'decodable_minibook' ? 'Decodable Mini-Book packet'
+      : kind === 'cognate_bridge' ? (check ? 'Bilingual Cognate check' : 'Bilingual Cognate practice')
+      : kind === 'sor_phonics' ? (
+        checkMeasure === 'heart_words_items' || every(/^heart_words$/) ? (check ? 'Heart Words check' : 'Heart Words practice')
+        : checkMeasure === 'word_chain_items' || every(/^word_chain$/) ? (check ? 'Word Chaining check' : 'Word Chaining practice')
+        : checkMeasure === 'sound_box_dictation_items' || every(/^sound_box_dictation$/) ? (check ? 'Sound-Box Dictation check' : 'Sound-Box Dictation practice')
+        : (check ? 'Science-of-Reading phonics check' : 'Science-of-Reading phonics practice')
+      )
       : kind === 'vocab' ? (check ? 'Vocabulary check' : 'Vocabulary practice')
       : kind === 'symbol' ? (check ? 'Symbol naming check' : 'Quick-naming practice')
       : kind === 'maze' ? (check ? 'CBM-Maze reading check' : 'CBM-Maze reading practice')
@@ -846,6 +1153,13 @@
       ? KEY_PREFIX + lesson.lessonId + ':' + lesson.revision : '';
     var base = named.indexOf(KEY_PREFIX) === 0 && named.length <= 300 ? named
       : (fallbackBase.length <= 300 ? fallbackBase : '');
+    var readingTurn = Array.isArray(m.stores) && m.stores.length === 1 && isObject(m.stores[0]) &&
+      m.stores[0].where === 'tab memory' && Array.isArray(m.saves) &&
+      m.saves.some(function (s) { return isObject(s) && /^alloflow-reading-pause\/[12]$/.test(s.format); });
+    // The track card is a summary, and weekly files include unscored
+    // activities. Show the same question or step count as the reading file.
+    var starter = some(/^hs_placement_item$/);
+    if (starter) items = blocks.reduce(function (n, b) { return n + (b.activity === 'hs_placement_item' ? b.items.length : 0); }, 0);
     var metaAbout = isObject(parts.about) ? parts.about : null;
     var rawLangs = [];
     if (metaAbout && Array.isArray(metaAbout.homeLanguages)) rawLangs = rawLangs.concat(metaAbout.homeLanguages);
@@ -942,7 +1256,7 @@
     // 2026-12-13 (Wave 22): Extract practice words for Practice Phonics/Vocab files so the teacher bar can launch
     // a 1-click Word-Card DI drill or live blending session without reopening the maker (never on Check files).
     var practiceWords = [];
-    if (!check && (kind === 'words' || kind === 'vocab')) {
+    if (!check && (kind === 'words' || kind === 'vocab' || kind === 'sor_phonics' || kind === 'decodable_minibook' || kind === 'cognate_bridge')) {
       var seenPw = Object.create(null);
       var addPw = function (raw) {
         var clean = String(raw || '').replace(/\s+/g, ' ').trim();
@@ -960,19 +1274,92 @@
     }
     // A read-along has pages to listen to, not questions.
     if (kind === 'read') return { kind: kind, label: label, check: false, isCheckMode: check, items: 0, pages: all.length, title: title, learner: learner, base: base, homeLanguages: homeLanguages, bilingualGlossaryCount: bilingualGlossaryCount, bilingualGlossaryLanguages: bilingualGlossaryLanguages, workedExampleCount: workedExampleCount, hintCount: hintCount, checkIntegrityClean: false, stationMode: stationMode, readAloudAccommodation: false, discontinueAfter3Errors: false, sealedQr: sealedQr, stageCount: 0, nonScored: false, studentMic: studentMic, practiceWords: [] };
-    return { kind: kind, label: label, check: check, isCheckMode: check, items: items, title: title, learner: learner, base: base, homeLanguages: homeLanguages, bilingualGlossaryCount: bilingualGlossaryCount, bilingualGlossaryLanguages: bilingualGlossaryLanguages, workedExampleCount: workedExampleCount, hintCount: hintCount, checkIntegrityClean: checkIntegrityClean, stationMode: stationMode, readAloudAccommodation: readAloudAccommodation, discontinueAfter3Errors: discontinueAfter3Errors, sealedQr: sealedQr, stageCount: stageCount, nonScored: nonScored, practiceWords: practiceWords };
+    return { kind: kind, label: label, check: check, isCheckMode: check, items: items,
+      readingTurn: readingTurn, readingSteps: readingTurn && !starter ? all.length : 0, title: title, learner: learner, base: base, homeLanguages: homeLanguages, bilingualGlossaryCount: bilingualGlossaryCount, bilingualGlossaryLanguages: bilingualGlossaryLanguages, workedExampleCount: workedExampleCount, hintCount: hintCount, checkIntegrityClean: checkIntegrityClean, stationMode: stationMode, readAloudAccommodation: readAloudAccommodation, discontinueAfter3Errors: discontinueAfter3Errors, sealedQr: sealedQr, stageCount: stageCount, nonScored: nonScored, studentMic: studentMic, practiceWords: practiceWords };
+  }
+
+  function ensureProblemActions() {
+    var box = $('problem');
+    if (!box) return null;
+    var wrap = $('problem-actions');
+    if (wrap) return wrap;
+    wrap = doc.createElement('p');
+    wrap.id = 'problem-actions';
+    wrap.className = 'actions';
+    wrap.hidden = true;
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.id = 'problem-handoff-btn';
+    btn.className = 'btn btn-primary';
+    btn.addEventListener('click', function () {
+      if (!pendingProblemFile) return;
+      var target = pendingProblemFile;
+      var fallbackUrl = target.href + (target.hash || '');
+      if (handoff && typeof handoff.redirect === 'function') {
+        handoff.redirect(target.file, target.href, target.hash).catch(function () { window.location.href = fallbackUrl; });
+      } else {
+        window.location.href = fallbackUrl;
+      }
+    });
+    var sep = doc.createTextNode(' ');
+    var alt = doc.createElement('a');
+    alt.id = 'problem-fallback-link';
+    alt.className = 'btn';
+    alt.href = 'packets-my-progress.html';
+    alt.textContent = 'Open My Progress';
+    alt.hidden = true;
+    alt.addEventListener('click', function (ev) {
+      if (!pendingProblemFile || !pendingProblemFile.fallbackHref || !pendingProblemFile.fallbackHash) return;
+      if (!handoff || typeof handoff.redirect !== 'function') return;
+      ev.preventDefault();
+      var target = pendingProblemFile;
+      var fbUrl = target.fallbackHref + (target.fallbackHash || '');
+      handoff.redirect(target.file, target.fallbackHref, target.fallbackHash).catch(function () { window.location.href = fbUrl; });
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(sep);
+    wrap.appendChild(alt);
+    box.appendChild(wrap);
+    return wrap;
   }
 
   function problem(line, link) {
     current = null;
     hideZipPicker();
-    pendingProblemFile = link && link.file ? { file: link.file, href: link.href, hash: link.hash } : null;
+    pendingProblemFile = link && link.file ? {
+      file: link.file,
+      href: link.href,
+      hash: link.hash,
+      fallbackHref: link.fallbackHref || '',
+      fallbackHash: link.fallbackHash || ''
+    } : null;
     show('found', false);
     show('drop', true);
     setText('problem-line', line);
-    show('problem-more', !!link);
-    if (link) { $('problem-link').setAttribute('href', link.href); $('problem-link').textContent = link.name; }
+    var hasButton = !!(link && link.buttonLabel);
+    var actionsWrap = $('problem-actions') || (hasButton ? ensureProblemActions() : null);
+    if (actionsWrap) {
+      actionsWrap.hidden = !hasButton;
+      if (hasButton) {
+        var btn = $('problem-handoff-btn');
+        if (btn) btn.textContent = link.buttonLabel;
+        var alt = $('problem-fallback-link');
+        if (alt) {
+          if (link.fallbackHref) {
+            alt.setAttribute('href', link.fallbackHref);
+            alt.textContent = link.fallbackName || 'Open My Progress';
+            alt.hidden = false;
+          } else {
+            alt.hidden = true;
+          }
+        }
+      }
+    }
+    show('problem-more', !!(link && !hasButton));
+    if (link && !hasButton) { $('problem-link').setAttribute('href', link.href); $('problem-link').textContent = link.name; }
     show('problem', true);
+    if ($('problem')) $('problem').setAttribute('data-cvd-cue', 'problem');
+    scrollIntoViewRespectingMotion($('problem'), { block: 'nearest' });
     $('problem').focus();
     say(line);
   }
@@ -1005,11 +1392,11 @@
 
   function choose(file) {
     if (!file || session) return;
+    var run = ++chooseRun;
     if (Number(file.size) > 60 * 1024 * 1024) {
       problem('This file is larger than 60 MB, so it is not a practice file.');
       return;
     }
-    var run = ++chooseRun;
     show('problem', false);
     show('change-note', false);
     hideZipPicker();
@@ -1020,6 +1407,40 @@
       if (parts.refused === 'too_big') { problem('This file is larger than 60 MB, so it is not a practice file.'); return null; }
       if (parts.refused === 'empty') { problem('This file is empty. Ask your teacher to send it again.'); return null; }
       if (parts.refused) { problem('This browser could not read the file.'); return null; }
+      if (parts.kind === 'pathway_backpack') {
+        var bpDomain = parts.backpackDomain || 'reading';
+        var bpWho = parts.learnerCode ? (' for ' + parts.learnerCode) : '';
+        var bpStep = parts.currentStep ? (' (Step ' + parts.currentStep + ')') : '';
+        var bpHref = 'packets-pathway.html';
+        var bpHash = '#import-backpack';
+        var bpBtn = 'Open in Guided Reading Pathway';
+        var bpDefaultName = 'reading-pathway-backpack.json';
+        var bpMsg = 'This is a Guided Reading Pathway backpack' + bpWho + bpStep + ', not a single practice file. Open it in Guided Reading Pathway to resume where you left off.';
+        if (bpDomain === 'math') {
+          bpHref = 'packets-math-pathway.html';
+          bpHash = '#import-backpack';
+          bpBtn = 'Open in Guided Math Pathway';
+          bpDefaultName = 'math-pathway-backpack.json';
+          bpMsg = 'This is a Guided Math Pathway backpack' + bpWho + bpStep + ', not a single practice file. Open it in Guided Math Pathway to resume where you left off.';
+        } else if (bpDomain === 'bundle') {
+          bpHref = 'packets-district-console.html';
+          bpHash = handoff && handoff.RESULTS_HASH ? handoff.RESULTS_HASH : '#import-results';
+          bpBtn = 'Open in Classroom Console';
+          bpDefaultName = 'kiosk-station-bundle.json';
+          var bpCountTxt = parts.backpackCount ? (' (' + count(parts.backpackCount, 'student', 'students') + ')') : '';
+          bpMsg = 'This is a shared station bundle' + bpCountTxt + ', not a single practice file. Open it in Classroom Console to review student progress.';
+        }
+        problem(bpMsg, {
+          href: bpHref,
+          hash: bpHash,
+          buttonLabel: bpBtn,
+          fallbackHref: 'packets-my-progress.html',
+          fallbackName: 'Open My Progress',
+          file: { name: String(file.name || bpDefaultName).slice(0, 160), bytes: bytes },
+        });
+        return null;
+      }
+      if (parts.why && (/^reading_/.test(parts.kind) || parts.kind === 'teacher_private')) { problem(parts.why); return null; }
       if (parts.kind === 'results') {
         problem('This is a results file, not a practice file. A teacher adds it up on Add up results.', {
           href: 'packets-results.html',
@@ -1035,10 +1456,23 @@
           showZipPicker(file.name, zipEntries);
           return null;
         }
+        var resHash = handoff && handoff.RESULTS_HASH ? handoff.RESULTS_HASH : '#import-results';
+        if (zipHasStationBackpacks(file.name, bytes)) {
+          problem('This .zip holds student station backpacks, not a single practice file. Open it in Classroom Console to import student progress, or open it on Add up results.', {
+            href: 'packets-district-console.html',
+            hash: resHash,
+            buttonLabel: 'Open in Classroom Console',
+            fallbackHref: 'packets-results.html',
+            fallbackHash: resHash,
+            fallbackName: 'Add up results',
+            file: { name: String(file.name || 'station-backpacks.zip').slice(0, 160), bytes: bytes },
+          });
+          return null;
+        }
         problem('This is a .zip folder, not a single practice file. Unzip it first and choose one .html file inside. If it holds student results, open it on Add up results.', {
           href: 'packets-results.html',
           name: 'Add up results',
-          hash: handoff && handoff.RESULTS_HASH ? handoff.RESULTS_HASH : '#import-results',
+          hash: resHash,
           file: { name: String(file.name || 'results.zip').slice(0, 160), bytes: bytes },
         });
         return null;
@@ -1046,6 +1480,22 @@
       if (!parts.ok) { problem('This is not a practice file or a check. Choose the .html file your teacher sent.'); return null; }
       var html = new TextDecoder('utf-8').decode(bytes);
       if (html.charCodeAt(0) === 0xFEFF) html = html.slice(1);
+      if (parts.readingPage) {
+        // These recognized self-contained players do their own downloads.
+        // Keep their files out of the shelf, lesson handoffs and score bridge.
+        if (!parts.readingPage.pinned) {
+          html = html.replace("script-src 'unsafe-inline'", "script-src 'sha256-" + parts.readingPage.script.base64 + "'");
+        }
+        var about = describe(parts);
+        current = { title: about.title, kind: about.kind, base: '', bridged: false, fingerprint: '', html: html, about: about };
+        drawFound();
+        return null;
+      }
+      var formats = parts.manifest && parts.manifest.saves;
+      if (Array.isArray(formats) && formats.some(function (s) { return s && /^alloflow-reading-pause\//.test(s.format); }) && !describe(parts).readingTurn) {
+        problem('This reading activity needs a compatible opener. Keep your files and ask your teacher for the current version.');
+        return null;
+      }
       return scriptIntact(html, bytes).then(function (intact) { return intact && parts.lesson && !parts.manifestError ? html : null; }).then(function (whole) {
         if (run !== chooseRun || session) return null;
         if (whole === null) { problem('This file is damaged, so it cannot run. Ask your teacher to send it again.'); return null; }
@@ -1069,9 +1519,12 @@
   function drawFound() {
     var about = current.about;
     setText('found-kind', about.label);
+    if ($('found')) $('found').setAttribute('data-cvd-cue', about.check ? 'check' : (about.readingPage ? 'reading' : 'practice'));
+    if ($('found-kind')) $('found-kind').setAttribute('data-cvd-cue', about.check ? 'check' : (about.readingPage ? 'reading' : 'practice'));
     setText('found-title', current.title);
     var line = [];
-    if (about.items) line.push(count(about.items, 'question', 'questions') + '.');
+    if (about.readingSteps) line.push(count(about.readingSteps, 'step', 'steps') + ' including practice.');
+    else if (about.items) line.push(count(about.items, 'question', 'questions') + '.');
     if (about.pages) line.push(count(about.pages, 'page', 'pages') + ' to listen to.');
     if (about.learner) line.push('Made for ' + about.learner + '.');
     if (about.stageCount) line.push(count(about.stageCount, 'stage', 'stages') + '.');
@@ -1107,11 +1560,11 @@
     drawPlace();
     syncKeepButton();
     setText('shelf-said', '');
-    show('older-note', !current.bridged);
+    show('older-note', !current.bridged && !about.readingPage);
     if ($('mic-note')) show('mic-note', !!(about && about.studentMic));
     var maker = MAKERS[current.kind];
     show('found-teacher', !!(maker && maker.reopens));
-    var SCRIPT_KINDS = { words: true, vocab: true, read: true, maze: true, symbol: true, choice: true, playlist: true, compile: true };
+    var SCRIPT_KINDS = { words: true, vocab: true, read: true, maze: true, symbol: true, choice: true, playlist: true, compile: true, morphology: true, comprehension: true, grammar: true };
     var canTeacherScript = !!(maker && maker.reopens && SCRIPT_KINDS[current.kind] && !about.check && !about.isCheckMode);
     if ($('open-teacher-script')) {
       $('open-teacher-script').hidden = !canTeacherScript;
@@ -1155,7 +1608,7 @@
         if (singleOpenPw.length) blendOpen.href = 'packets-make.html#rehearse=' + encodeURIComponent(singleOpenPw.join(',')) + '&teach=words';
       }
     }
-    var canPlaylist = current.kind !== 'playlist' && current.kind !== 'sound_check' && current.kind !== 'word_reading_cat' && current.kind !== 'other';
+    var canPlaylist = !about.readingPage && current.kind !== 'playlist' && current.kind !== 'sound_check' && current.kind !== 'word_reading_cat' && current.kind !== 'other';
     if ($('add-playlist')) {
       $('add-playlist').hidden = !canPlaylist;
       $('add-playlist').disabled = false;
@@ -1163,6 +1616,7 @@
     show('change-note', false);
     show('drop', false);
     show('found', true);
+    scrollIntoViewRespectingMotion($('found'), { block: 'nearest' });
     $('found').focus();
     say(about.label + ': ' + current.title + '. Press Start.');
   }
@@ -1222,8 +1676,17 @@
     return fallback;
   }
   function drawPlace() {
-    var keptMap = current && current.bridged ? keptFor(current) : Object.create(null);
-    var line = placeSummary(current, keptMap);
+    var readingTurn = current && current.about && current.about.readingTurn;
+    var keptMap = current && current.bridged && !readingTurn ? keptFor(current) : Object.create(null);
+    var line = readingTurn
+      ? 'This activity starts fresh. Save a private pause file before closing. To continue, open this activity, enter the same code and choose Continue from a pause file.'
+      : placeSummary(current, keptMap);
+    if (readingTurn && current.about.readingPage) {
+      line = current.kind === 'your_turn'
+        ? 'Save your work before closing. If you share an unfinished sample, your teacher can read it. To resume, reopen this task and choose Continue unfinished work.'
+        : 'Use Reading tools to save a private Continue file. Open the newest Continue HTML here to resume. Send only your finished results to your teacher.';
+    }
+    readingScoreOption();
     setText('place-line', line);
     show('place-line', !!line);
     syncForget();
@@ -1234,12 +1697,291 @@
   // ---------------------------------------------------------------------------
   // The data block goes in the head, before the file's own script runs. Every < in the JSON is written as its
   // escape (backslash, u003c), so the block can never be closed early.
-  function withSnapshot(html, items) {
+  function readingScoreOption() {
+    var box = $('reading-score');
+    if (!box) return;
+    box.checked = false;
+    show('reading-score-option', !!(current && current.about && current.about.readingTurn && !current.about.readingPage && progressOptIn()));
+  }
+  var OPEN_RTL = { ar: 1, fa: 1, ps: 1, ur: 1 };
+  // Compact 22-language (+ English) front-door localization for packets-open.html.
+  // [pickTitle, pickSub, chooseBtn, dropOver, startBtn, anotherBtn, closeBtn, shelfTitle, progressTitle]
+  var OPEN_I18N = {
+    en: ['Choose the file', 'The .html file your teacher sent (usually in Files or Downloads). It is read on this device only.', 'Choose a file', 'Drop the file to open it', 'Start', 'Choose another file', 'Close', 'Files on this device', 'My progress'],
+    es: ['Elige el archivo', 'El archivo .html que envi\u00f3 tu maestro (generalmente en Archivos o Descargas). Se lee solo en este dispositivo.', 'Elegir un archivo', 'Suelta el archivo para abrirlo', 'Comenzar', 'Elegir otro archivo', 'Cerrar', 'Archivos en este dispositivo', 'Mi progreso'],
+    pt: ['Escolha o arquivo', 'O arquivo .html que seu professor enviou (geralmente em Arquivos ou Downloads). Ele \u00e9 lido apenas neste dispositivo.', 'Escolher um arquivo', 'Solte o arquivo para abri-lo', 'Iniciar', 'Escolher outro arquivo', 'Fechar', 'Arquivos neste dispositivo', 'Meu progresso'],
+    fr: ['Choisir le fichier', 'Le fichier .html envoy\u00e9 par votre enseignant (souvent dans Fichiers ou T\u00e9l\u00e9chargements). Il est lu uniquement sur cet appareil.', 'Choisir un fichier', 'D\u00e9posez le fichier pour l\u2019ouvrir', 'Commencer', 'Choisir un autre fichier', 'Fermer', 'Fichiers sur cet appareil', 'Mes progr\u00e8s'],
+    ar: ['\u0627\u062e\u062a\u0631 \u0627\u0644\u0645\u0644\u0641', '\u0645\u0644\u0641 .html \u0627\u0644\u0630\u064a \u0623\u0631\u0633\u0644\u0647 \u0645\u0639\u0644\u0645\u0643 (\u0639\u0627\u062f\u0629\u064b \u0641\u064a \u0627\u0644\u0645\u0644\u0641\u0627\u062a \u0623\u0648 \u0627\u0644\u062a\u0646\u0632\u064a\u0644\u0627\u062a). \u064a\u064f\u0642\u0631\u0623 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632 \u0641\u0642\u0637.', '\u0627\u062e\u062a\u0631 \u0645\u0644\u0641\u064b\u0627', '\u0623\u0633\u0642\u0637 \u0627\u0644\u0645\u0644\u0641 \u0644\u0641\u062a\u062d\u0647', '\u0627\u0628\u062f\u0623', '\u0627\u062e\u062a\u0631 \u0645\u0644\u0641\u064b\u0627 \u0622\u062e\u0631', '\u0625\u063a\u0644\u0627\u0642', '\u0627\u0644\u0645\u0644\u0641\u0627\u062a \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632', '\u062a\u0642\u062f\u0645\u064a'],
+    vi: ['Ch\u1ecdn t\u1ec7p', 'T\u1ec7p .html m\u00e0 gi\u00e1o vi\u00ean g\u1eedi (th\u01b0\u1eddng trong T\u1ec7p ho\u1eb7c T\u1ea3i xu\u1ed1ng). T\u1ec7p ch\u1ec9 \u0111\u01b0\u1ee3c \u0111\u1ecdc tr\u00ean thi\u1ebft b\u1ecb n\u00e0y.', 'Ch\u1ecdn m\u1ed9t t\u1ec7p', 'Th\u1ea3 t\u1ec7p \u0111\u1ec3 m\u1edf', 'B\u1eaft \u0111\u1ea7u', 'Ch\u1ecdn t\u1ec7p kh\u00e1c', '\u0110\u00f3ng', 'T\u1ec7p tr\u00ean thi\u1ebft b\u1ecb n\u00e0y', 'Ti\u1ebfn b\u1ed9 c\u1ee7a t\u00f4i'],
+    zh: ['\u9009\u62e9\u6587\u4ef6', '\u8001\u5e08\u53d1\u9001\u7684 .html \u6587\u4ef6\uff08\u901a\u5e38\u5728\u201c\u6587\u4ef6\u201d\u6216\u201c\u4e0b\u8f7d\u201d\u4e2d\uff09\u3002\u4ec5\u5728\u6b64\u8bbe\u5907\u4e0a\u8bfb\u53d6\u3002', '\u9009\u62e9\u6587\u4ef6', '\u62d6\u653e\u6587\u4ef6\u4ee5\u6253\u5f00', '\u5f00\u59cb', '\u9009\u62e9\u5176\u4ed6\u6587\u4ef6', '\u5173\u95ed', '\u6b64\u8bbe\u5907\u4e0a\u7684\u6587\u4ef6', '\u6211\u7684\u8fdb\u5ea6'],
+    so: ['Dooro faylka', 'Faylka .html ee macallinkaagu soo diray (inta badan Faylasha ama Soo-dejinta). Waxaa lagu akhriyaa qalabkan oo keliya.', 'Dooro fayl', 'Ku rid faylka si aad u furto', 'Bilow', 'Dooro fayl kale', 'Xir', 'Faylasha qalabkan', 'Horumarkayga'],
+    ht: ['Chwazi fichye a', 'Fichye .html pwofes\u00e8 ou te voye a (an jeneral nan Fichye oswa Telechajman). Li li sou apar\u00e8y sa a s\u00e8lman.', 'Chwazi yon fichye', 'Lage fichye a pou louvri li', 'K\u00f2manse', 'Chwazi yon l\u00f2t fichye', 'F\u00e8men', 'Fichye sou apar\u00e8y sa a', 'Pwogr\u00e8 mwen'],
+    sw: ['Chagua faili', 'Faili ya .html uliyotumiwa na mwalimu (kawaida kwenye Faili au Vipakuliwa). Inasomwa kwenye kifaa hiki pekee.', 'Chagua faili', 'Dondosha faili ili kuifungua', 'Anza', 'Chagua faili nyingine', 'Funga', 'Faili kwenye kifaa hiki', 'Maendeleo yangu'],
+    fa: ['\u0641\u0627\u06cc\u0644 \u0631\u0627 \u0627\u0646\u062a\u062e\u0627\u0628 \u06a9\u0646\u06cc\u062f', '\u0641\u0627\u06cc\u0644 .html \u06a9\u0647 \u0645\u0639\u0644\u0645 \u0641\u0631\u0633\u062a\u0627\u062f\u0647 (\u0645\u0639\u0645\u0648\u0644\u0627\u064b \u062f\u0631 \u0641\u0627\u06cc\u0644\u200c\u0647\u0627 \u06cc\u0627 \u062f\u0627\u0646\u0644\u0648\u062f\u0647\u0627). \u0641\u0642\u0637 \u0631\u0648\u06cc \u0627\u06cc\u0646 \u062f\u0633\u062a\u06af\u0627\u0647 \u062e\u0648\u0627\u0646\u062f\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.', '\u0627\u0646\u062a\u062e\u0627\u0628 \u0641\u0627\u06cc\u0644', '\u0641\u0627\u06cc\u0644 \u0631\u0627 \u0628\u0631\u0627\u06cc \u0628\u0627\u0632 \u06a9\u0631\u062f\u0646 \u0631\u0647\u0627 \u06a9\u0646\u06cc\u062f', '\u0634\u0631\u0648\u0639', '\u0627\u0646\u062a\u062e\u0627\u0628 \u0641\u0627\u06cc\u0644 \u062f\u06cc\u06af\u0631', '\u0628\u0633\u062a\u0646', '\u0641\u0627\u06cc\u0644\u200c\u0647\u0627 \u062f\u0631 \u0627\u06cc\u0646 \u062f\u0633\u062a\u06af\u0627\u0647', '\u067e\u06cc\u0634\u0631\u0641\u062a \u0645\u0646'],
+    ln: ['Pona fisy\u00e9', 'Fisy\u00e9 .html oyo molakisi atindaki. Et\u00e1ngamaka kaka na apareyi oyo.', 'Pona fisy\u00e9 moko', 'Tya fisy\u00e9 awa mpo na kofungola', 'Banda', 'Pona fisy\u00e9 mosusu', 'Kanga', 'Bafisy\u00e9 na apareyi oyo', 'Bokoli na ngai'],
+    rw: ['Hitamo dosiye', 'Dosiye ya .html umwarimu yakwoherereje. Isomerwa kuri iki gikoresho gusa.', 'Hitamo dosiye', 'Shyiramo dosiye kugira ngo ifunguke', 'Tangira', 'Hitamo indi dosiye', 'Funga', 'Dosiye kuri iki gikoresho', 'Iterambere ryanjye'],
+    rn: ['Hitamwo dosiye', 'Dosiye ya .html umwigisha yakurungikiye. Isomerwa kuri iki gikoresho gusa.', 'Hitamwo dosiye', 'Shiramwo dosiye kugira uyugurure', 'Tangura', 'Hitamwo iyindi dosiye', 'Ugara', 'Dosiye kuri iki gikoresho', 'Iterambere ryanje'],
+    ps: ['\u0641\u0627\u064a\u0644 \u063a\u0648\u0631\u0647 \u06a9\u0693\u0626', '\u0647\u063a\u0647 .html \u0641\u0627\u064a\u0644 \u0686\u06d0 \u069a\u0648\u0648\u0646\u06a9\u064a \u0631\u0627\u0644\u06d0\u0696\u0644\u06cc. \u064a\u0648\u0627\u0632\u06d0 \u067e\u0647 \u062f\u06d0 \u0648\u0633\u064a\u0644\u0647 \u06a9\u06d0 \u0644\u0648\u0633\u062a\u0644 \u06a9\u06d0\u0696\u064a.', '\u0641\u0627\u064a\u0644 \u063a\u0648\u0631\u0647 \u06a9\u0693\u0626', '\u062f \u067e\u0631\u0627\u0646\u064a\u0633\u062a\u0644\u0648 \u0644\u067e\u0627\u0631\u0647 \u0641\u0627\u064a\u0644 \u062f\u0644\u062a\u0647 \u0648\u0627\u0686\u0648\u0626', '\u067e\u064a\u0644 \u06a9\u0693\u0626', '\u0628\u0644 \u0641\u0627\u064a\u0644 \u063a\u0648\u0631\u0647 \u06a9\u0693\u0626', '\u062a\u0693\u0644', '\u067e\u0647 \u062f\u06d0 \u0648\u0633\u064a\u0644\u0647 \u06a9\u06d0 \u0641\u0627\u064a\u0644\u0648\u0646\u0647', '\u0632\u0645\u0627 \u067e\u0631\u0645\u062e\u062a\u06ab'],
+    uk: ['\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u0444\u0430\u0439\u043b', '\u0424\u0430\u0439\u043b .html \u0432\u0456\u0434 \u0443\u0447\u0438\u0442\u0435\u043b\u044f (\u0437\u0430\u0437\u0432\u0438\u0447\u0430\u0439 \u0443 \u0424\u0430\u0439\u043b\u0430\u0445 \u0430\u0431\u043e \u0417\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0435\u043d\u043d\u044f\u0445). \u0427\u0438\u0442\u0430\u0454\u0442\u044c\u0441\u044f \u043b\u0438\u0448\u0435 \u043d\u0430 \u0446\u044c\u043e\u043c\u0443 \u043f\u0440\u0438\u0441\u0442\u0440\u043e\u0457.', '\u0412\u0438\u0431\u0440\u0430\u0442\u0438 \u0444\u0430\u0439\u043b', '\u041f\u0435\u0440\u0435\u0442\u044f\u0433\u043d\u0456\u0442\u044c \u0444\u0430\u0439\u043b, \u0449\u043e\u0431 \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u0438', '\u041f\u043e\u0447\u0430\u0442\u0438', '\u0412\u0438\u0431\u0440\u0430\u0442\u0438 \u0456\u043d\u0448\u0438\u0439 \u0444\u0430\u0439\u043b', '\u0417\u0430\u043a\u0440\u0438\u0442\u0438', '\u0424\u0430\u0439\u043b\u0438 \u043d\u0430 \u0446\u044c\u043e\u043c\u0443 \u043f\u0440\u0438\u0441\u0442\u0440\u043e\u0457', '\u041c\u0456\u0439 \u043f\u0440\u043e\u0433\u0440\u0435\u0441'],
+    ru: ['\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0444\u0430\u0439\u043b', '\u0424\u0430\u0439\u043b .html \u043e\u0442 \u0443\u0447\u0438\u0442\u0435\u043b\u044f (\u043e\u0431\u044b\u0447\u043d\u043e \u0432 \u0424\u0430\u0439\u043b\u0430\u0445 \u0438\u043b\u0438 \u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430\u0445). \u0427\u0438\u0442\u0430\u0435\u0442\u0441\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u043d\u0430 \u044d\u0442\u043e\u043c \u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u0435.', '\u0412\u044b\u0431\u0440\u0430\u0442\u044c \u0444\u0430\u0439\u043b', '\u041f\u0435\u0440\u0435\u0442\u0430\u0449\u0438\u0442\u0435 \u0444\u0430\u0439\u043b, \u0447\u0442\u043e\u0431\u044b \u043e\u0442\u043a\u0440\u044b\u0442\u044c', '\u041d\u0430\u0447\u0430\u0442\u044c', '\u0412\u044b\u0431\u0440\u0430\u0442\u044c \u0434\u0440\u0443\u0433\u043e\u0439 \u0444\u0430\u0439\u043b', '\u0417\u0430\u043a\u0440\u044b\u0442\u044c', '\u0424\u0430\u0439\u043b\u044b \u043d\u0430 \u044d\u0442\u043e\u043c \u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u0435', '\u041c\u043e\u0439 \u043f\u0440\u043e\u0433\u0440\u0435\u0441\u0441'],
+    hi: ['\u092b\u093c\u093e\u0907\u0932 \u091a\u0941\u0928\u0947\u0902', '\u0906\u092a\u0915\u0947 \u0936\u093f\u0915\u094d\u0937\u0915 \u0926\u094d\u0935\u093e\u0930\u093e \u092d\u0947\u091c\u0940 \u0917\u0908 .html \u092b\u093c\u093e\u0907\u0932\u0964 \u092f\u0939 \u0915\u0947\u0935\u0932 \u0907\u0938\u0940 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u092a\u0922\u093c\u0940 \u091c\u093e\u0924\u0940 \u0939\u0948\u0964', '\u092b\u093c\u093e\u0907\u0932 \u091a\u0941\u0928\u0947\u0902', '\u0916\u094b\u0932\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092b\u093c\u093e\u0907\u0932 \u092f\u0939\u093e\u0901 \u0921\u094d\u0930\u0949\u092a \u0915\u0930\u0947\u0902', '\u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902', '\u0926\u0942\u0938\u0930\u0940 \u092b\u093c\u093e\u0907\u0932 \u091a\u0941\u0928\u0947\u0902', '\u092c\u0902\u0926 \u0915\u0930\u0947\u0902', '\u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u092b\u093c\u093e\u0907\u0932\u0947\u0902', '\u092e\u0947\u0930\u0940 \u092a\u094d\u0930\u0917\u0924\u093f'],
+    bn: ['\u09ab\u09be\u0987\u09b2 \u09ac\u09be\u099b\u09c1\u09a8', '\u0986\u09aa\u09a8\u09be\u09b0 \u09b6\u09bf\u0995\u09cd\u09b7\u0995\u09c7\u09b0 \u09aa\u09be\u09a0\u09be\u09a8\u09cb .html \u09ab\u09be\u0987\u09b2\u0964 \u098f\u099f\u09bf \u09b6\u09c1\u09a7\u09c1 \u098f\u0987 \u09a1\u09bf\u09ad\u09be\u0987\u09b8\u09c7\u0987 \u09aa\u09dc\u09be \u09b9\u09df\u0964', '\u098f\u0995\u099f\u09bf \u09ab\u09be\u0987\u09b2 \u09ac\u09be\u099b\u09c1\u09a8', '\u0996\u09c1\u09b2\u09a4\u09c7 \u09ab\u09be\u0987\u09b2\u099f\u09bf \u098f\u0996\u09be\u09a8\u09c7 \u099b\u09be\u09dc\u09c1\u09a8', '\u09b6\u09c1\u09b0\u09c1 \u0995\u09b0\u09c1\u09a8', '\u0985\u09a8\u09cd\u09af \u09ab\u09be\u0987\u09b2 \u09ac\u09be\u099b\u09c1\u09a8', '\u09ac\u09a8\u09cd\u09a7 \u0995\u09b0\u09c1\u09a8', '\u098f\u0987 \u09a1\u09bf\u09ad\u09be\u0987\u09b8\u09c7\u09b0 \u09ab\u09be\u0987\u09b2', '\u0986\u09ae\u09be\u09b0 \u0985\u0997\u09cd\u09b0\u0997\u09a4\u09bf'],
+    ur: ['\u0641\u0627\u0626\u0644 \u0645\u0646\u062a\u062e\u0628 \u06a9\u0631\u06cc\u06ba', '\u0622\u067e \u06a9\u06d2 \u0627\u0633\u062a\u0627\u062f \u06a9\u06cc \u0628\u06be\u06cc\u062c\u06cc \u06c1\u0648\u0626\u06cc .html \u0641\u0627\u0626\u0644\u06d4 \u06cc\u06c1 \u0635\u0631\u0641 \u0627\u0633 \u0688\u06cc\u0648\u0627\u0626\u0633 \u067e\u0631 \u067e\u0691\u06be\u06cc \u062c\u0627\u062a\u06cc \u06c1\u06d2\u06d4', '\u0641\u0627\u0626\u0644 \u0645\u0646\u062a\u062e\u0628 \u06a9\u0631\u06cc\u06ba', '\u06a9\u06be\u0648\u0644\u0646\u06d2 \u06a9\u06d2 \u0644\u06cc\u06d2 \u0641\u0627\u0626\u0644 \u06cc\u06c1\u0627\u06ba \u0688\u0627\u0644\u06cc\u06ba', '\u0634\u0631\u0648\u0639 \u06a9\u0631\u06cc\u06ba', '\u062f\u0648\u0633\u0631\u06cc \u0641\u0627\u0626\u0644 \u0645\u0646\u062a\u062e\u0628 \u06a9\u0631\u06cc\u06ba', '\u0628\u0646\u062f \u06a9\u0631\u06cc\u06ba', '\u0627\u0633 \u0688\u06cc\u0648\u0627\u0626\u0633 \u067e\u0631 \u0641\u0627\u0626\u0644\u06cc\u06ba', '\u0645\u06cc\u0631\u06cc \u067e\u06cc\u0634 \u0631\u0641\u062a'],
+    ne: ['\u092b\u093e\u0907\u0932 \u091b\u093e\u0928\u094d\u0928\u0941\u0939\u094b\u0938\u094d', '\u0924\u092a\u093e\u0908\u0902\u0915\u094b \u0936\u093f\u0915\u094d\u0937\u0915\u0932\u0947 \u092a\u0920\u093e\u0909\u0928\u0941\u092d\u090f\u0915\u094b .html \u092b\u093e\u0907\u0932\u0964 \u092f\u094b \u092f\u0938 \u0909\u092a\u0915\u0930\u0923\u092e\u093e \u092e\u093e\u0924\u094d\u0930 \u092a\u0922\u093f\u0928\u094d\u091b\u0964', '\u092b\u093e\u0907\u0932 \u091b\u093e\u0928\u094d\u0928\u0941\u0939\u094b\u0938\u094d', '\u0916\u094b\u0932\u094d\u0928 \u092f\u0939\u093e\u0901 \u092b\u093e\u0907\u0932 \u0930\u093e\u0916\u094d\u0928\u0941\u0939\u094b\u0938\u094d', '\u0938\u0941\u0930\u0941 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d', '\u0905\u0930\u094d\u0915\u094b \u092b\u093e\u0907\u0932 \u091b\u093e\u0928\u094d\u0928\u0941\u0939\u094b\u0938\u094d', '\u092c\u0928\u094d\u0926 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d', '\u092f\u0938 \u0909\u092a\u0915\u0930\u0923\u0915\u093e \u092b\u093e\u0907\u0932\u0939\u0930\u0942', '\u092e\u0947\u0930\u094b \u092a\u094d\u0930\u0917\u0924\u093f'],
+    ko: ['\ud30c\uc77c \uc120\ud0dd', '\uc120\uc0dd\ub2d8\uc774 \ubcf4\ub0b8 .html \ud30c\uc77c(\ubcf4\ud1b5 \ud30c\uc77c \ub610\ub294 \ub2e4\uc6b4\ub85c\ub4dc \ud3f4\ub354). \uc774 \uae30\uae30\uc5d0\uc11c\ub9cc \uc77d\ud799\ub2c8\ub2e4.', '\ud30c\uc77c \uc120\ud0dd', '\ud30c\uc77c\uc744 \uc5ec\uae30\uc5d0 \ub193\uc544 \uc5ec\uc138\uc694', '\uc2dc\uc791', '\ub2e4\ub978 \ud30c\uc77c \uc120\ud0dd', '\ub2eb\uae30', '\uc774 \uae30\uae30\uc758 \ud30c\uc77c', '\ub098\uc758 \uc9c4\ud589 \uc0c1\ud669'],
+    tl: ['Pumili ng file', 'Ang .html file na ipinadala ng guro mo (karaniwang nasa Files o Downloads). Binabasa lamang sa device na ito.', 'Pumili ng file', 'Ihulog ang file upang buksan ito', 'Simulan', 'Pumili ng ibang file', 'Isara', 'Mga file sa device na ito', 'Aking progreso'],
+  };
+
+  function openLocalePack() {
+    var api = window.AlloPacketUdl;
+    var code = (api && typeof api.getLang === 'function') ? api.getLang() : 'en';
+    var key = Object.prototype.hasOwnProperty.call(OPEN_I18N, code) ? code : 'en';
+    var arr = OPEN_I18N[key];
+    return {
+      code: key,
+      rtl: !!OPEN_RTL[key],
+      pickTitle: arr[0],
+      pickSub: arr[1],
+      chooseBtn: arr[2],
+      dropOver: arr[3],
+      startBtn: arr[4],
+      anotherBtn: arr[5],
+      closeBtn: arr[6],
+      shelfTitle: arr[7],
+      progressTitle: arr[8],
+    };
+  }
+
+  function applyOpenLocale(force) {
+    var pack = openLocalePack();
+    if (!force && pack.code === 'en' && !doc.body.hasAttribute('data-open-localized')) return;
+    doc.body.setAttribute('data-open-localized', pack.code);
+    ['pick', 'found', 'shelf-section', 'progress-section'].forEach(function (id) {
+      var sec = $(id);
+      if (!sec) return;
+      if (pack.rtl) sec.setAttribute('dir', 'rtl');
+      else sec.removeAttribute('dir');
+    });
+    setText('pick-title', pack.pickTitle);
+    setText('pick-sub', pack.pickSub);
+    setText('choose', pack.chooseBtn);
+    setText('drop-over', pack.dropOver);
+    setText('start', pack.startBtn);
+    setText('another', pack.anotherBtn);
+    if ($('run-close') && !$('run-close').classList.contains('is-confirming')) {
+      setText('run-close', pack.closeBtn);
+    }
+    setText('shelf-title', pack.shelfTitle);
+    setText('progress-title', pack.progressTitle);
+  }
+
+  function buildUdlComfortCss(prefs) {
+    var hasUdl = !!(prefs && (prefs.large || prefs.spacing || prefs.warm || prefs.font || prefs.hc));
+    if (!hasUdl && !cvdPaletteOn) return '';
+    var rules = [];
+    if (prefs && prefs.large) rules.push('html{font-size:118%!important}');
+    if (prefs && prefs.spacing) rules.push('body{letter-spacing:0.06em!important;word-spacing:0.14em!important;line-height:1.75!important}svg{letter-spacing:normal!important;word-spacing:normal!important}');
+    if (prefs && prefs.font) rules.push('body{font-family:Verdana,"Trebuchet MS","Segoe UI",system-ui,sans-serif!important}');
+    if (prefs && prefs.hc) {
+      rules.push(':root{color-scheme:dark;--bg:#000;--surface:#000;--card:#000;--paper:#000;--soft:#000;--ink:#fff;--text:#fff;--muted:#fff;--line:#fbbf24;--line-strong:#fbbf24;--accent:#ff0;--accent-dark:#fde047;--accent-ink:#000;--on-accent:#000;--note:#000}body{background:#000!important;color:#fff!important}button,.btn,.lt-aa,.lt-slow,[data-name-mode]{background:#000!important;color:#fff!important;border:2px solid #ff0!important}input,select,textarea{background:#000!important;color:#fff!important;border-color:#ff0!important}button:focus-visible,.btn:focus-visible,.lt-aa:focus-visible,.lt-slow:focus-visible,[data-name-mode]:focus-visible{outline:3px solid #ff0!important;outline-offset:2px!important}.lt-slow[aria-pressed="true"],.lt-slow.is-on,button[aria-pressed="true"],.btn[aria-pressed="true"],.btn-primary,.primary{background:#ff0!important;color:#000!important;border-color:#ff0!important}');
+    } else if (prefs && prefs.warm) {
+      rules.push(':root{color-scheme:light;--bg:#fdf6ec;--surface:#fffaf5;--card:#fffaf5;--paper:#fffaf5;--ink:#432714;--text:#432714;--muted:#5c381c;--line:#d4b895;--line-strong:#9a7449;--accent:#7c2d12;--accent-dark:#5c1d0c;--accent-soft:#f7ebd9;--note:#f7ebd9}body{background:#fdf6ec!important;color:#432714!important}');
+    }
+    if (cvdPaletteOn) {
+      rules.push(':root[data-cvd-palette="okabe-ito"]{--accent:#0072B2;--accent-dark:#005282;--ok:#009E73;--warn:#E69F00;--err:#D55E00;--cvd-blue:#0072B2;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-orange:#E69F00;--cvd-purple:#CC79A7;--cvd-sky:#56B4E9}');
+    }
+    rules.push('@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}');
+    return rules.join('');
+  }
+
+  function withUdlComfort(html) {
+    var api = window.AlloPacketUdl;
+    var prefs = api && typeof api.getPrefs === 'function' ? api.getPrefs() : null;
+    var css = buildUdlComfortCss(prefs);
+    if (!css) return html;
+    var styleTag = '<style id="packet-udl-comfort">' + css + '</style>';
+    var str = String(html || '');
+    if (cvdPaletteOn && !/data-cvd-palette="okabe-ito"/i.test(str)) {
+      str = str.replace(/<html\b([^>]*)>/i, '<html$1 data-cvd-palette="okabe-ito">');
+    }
+    var at = str.search(/<\/head\s*>/i);
+    return at >= 0 ? str.slice(0, at) + styleTag + str.slice(at) : styleTag + str;
+  }
+
+  var runComfortButtons = null;
+  var runComfortSummary = null;
+  var runComfortApplyBtn = null;
+  var runComfortStatus = null;
+
+  function syncRunComfortBar() {
+    var api = window.AlloPacketUdl;
+    if (!api || !runComfortButtons) return;
+    var prefs = api.getPrefs ? api.getPrefs() : {};
+    var pack = api.getI18n ? api.getI18n() : null;
+    if (runComfortSummary && pack) runComfortSummary.textContent = pack.summary;
+    Object.keys(runComfortButtons).forEach(function (k) {
+      var btn = runComfortButtons[k];
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', prefs[k] ? 'true' : 'false');
+      if (pack && pack[k]) btn.textContent = pack[k];
+    });
+  }
+
+  function applyComfortToOpenFrame() {
+    if (!session || !session.frame || !session.of || !session.of.bridged || session.of.about.readingTurn) return;
+    session.frame.srcdoc = withSnapshot(session.of.html, keptFor(session.of), false, false);
+    if (runComfortApplyBtn) {
+      runComfortApplyBtn.hidden = true;
+      runComfortApplyBtn.classList.remove('is-pending');
+      runComfortApplyBtn.removeAttribute('data-pending');
+    }
+    if (runComfortStatus) {
+      runComfortStatus.textContent = '';
+      runComfortStatus.hidden = true;
+    }
+    var fold = $('run-comfort');
+    if (fold) fold.open = false;
+    note('Reading comfort applied.');
+  }
+
+  function notifyOpenFrameUdl() {
+    if (!session || !session.frame || !session.frame.contentWindow) return;
+    var api = window.AlloPacketUdl;
+    var prefs = api && typeof api.getPrefs === 'function' ? api.getPrefs() : {};
+    try {
+      session.frame.contentWindow.postMessage({
+        type: 'alloflow-udl-comfort',
+        css: buildUdlComfortCss(prefs),
+        prefs: prefs,
+        slow: !!prefs.slow,
+        playbackRate: prefs.slow ? 0.85 : 1,
+      }, '*');
+    } catch (_) {}
+    if (runComfortApplyBtn) {
+      var canRefresh = !!(session.of && session.of.bridged && !session.of.about.readingTurn);
+      runComfortApplyBtn.hidden = !canRefresh;
+      runComfortApplyBtn.classList.toggle('is-pending', canRefresh);
+      if (canRefresh) runComfortApplyBtn.setAttribute('data-pending', '1');
+      else runComfortApplyBtn.removeAttribute('data-pending');
+      if (runComfortStatus) {
+        if (canRefresh) {
+          runComfortStatus.textContent = 'Saved. Select "Apply inside file" to update the open activity.';
+          runComfortStatus.hidden = false;
+        } else {
+          runComfortStatus.textContent = '';
+          runComfortStatus.hidden = true;
+        }
+      }
+      if (canRefresh) note('Reading comfort saved. Select "Apply inside file" to update the open activity.');
+      else note('Reading comfort saved — applies next time you open a file.');
+    }
+  }
+
+  function mountRunComfortControls() {
+    var bar = doc.querySelector('#run .run-bar');
+    var closeBtn = $('run-close');
+    var api = window.AlloPacketUdl;
+    if (!bar || !closeBtn || !api || $('run-comfort')) return;
+    var pack = api.getI18n ? api.getI18n() : { summary: 'Reading comfort', large: 'Larger text', warm: 'Warm paper', hc: 'High contrast', slow: 'Slower voice' };
+    var fold = doc.createElement('details');
+    fold.id = 'run-comfort';
+    fold.className = 'run-comfort';
+    var sum = doc.createElement('summary');
+    sum.className = 'btn btn-small';
+    sum.textContent = pack.summary;
+    runComfortSummary = sum;
+    var pop = doc.createElement('div');
+    pop.className = 'run-comfort-pop';
+    pop.setAttribute('role', 'group');
+    pop.setAttribute('aria-label', pack.summary);
+    runComfortButtons = {};
+    ['large', 'spacing', 'warm', 'font', 'hc', 'slow'].forEach(function (key) {
+      var b = doc.createElement('button');
+      b.type = 'button';
+      b.className = 'btn btn-small udl-comfort-btn';
+      b.setAttribute('data-run-udl', key);
+      b.setAttribute('aria-pressed', 'false');
+      b.textContent = pack[key] || (key === 'slow' ? 'Slower voice' : key);
+      b.addEventListener('click', function () {
+        var cur = api.getPrefs ? api.getPrefs() : {};
+        api.setPref(key, !cur[key]);
+      });
+      runComfortButtons[key] = b;
+      pop.appendChild(b);
+    });
+    runComfortApplyBtn = doc.createElement('button');
+    runComfortApplyBtn.type = 'button';
+    runComfortApplyBtn.id = 'run-comfort-apply';
+    runComfortApplyBtn.className = 'btn btn-primary btn-small run-comfort-apply';
+    runComfortApplyBtn.textContent = 'Apply inside file';
+    runComfortApplyBtn.hidden = true;
+    runComfortApplyBtn.addEventListener('click', applyComfortToOpenFrame);
+    pop.appendChild(runComfortApplyBtn);
+    runComfortStatus = doc.createElement('span');
+    runComfortStatus.id = 'run-comfort-status';
+    runComfortStatus.className = 'hint run-comfort-status';
+    runComfortStatus.setAttribute('role', 'status');
+    runComfortStatus.setAttribute('aria-live', 'polite');
+    runComfortStatus.hidden = true;
+    pop.appendChild(runComfortStatus);
+    fold.append(sum, pop);
+    bar.insertBefore(fold, closeBtn);
+    syncRunComfortBar();
+  }
+
+  function mergeSlowToolInSnapshotItems(items, slowOn, fallbackKey) {
+    var out = Object.create(null);
+    var src = items && typeof items === 'object' ? items : {};
+    var keys = Object.keys(src);
+    keys.forEach(function (k) { out[k] = src[k]; });
+    if (!slowOn) {
+      keys.forEach(function (k) {
+        try {
+          var parsedOff = JSON.parse(out[k]);
+          if (parsedOff && typeof parsedOff === 'object' && !Array.isArray(parsedOff) && parsedOff.tools && typeof parsedOff.tools === 'object') {
+            var tOff = Object.assign({}, parsedOff.tools);
+            if (tOff.speed === 1 || tOff.speed === '1') tOff.speed = 0;
+            delete tOff.audioSpeed;
+            parsedOff.tools = tOff;
+            out[k] = JSON.stringify(parsedOff);
+          }
+        } catch (_) {}
+      });
+      return out;
+    }
+    if (keys.length) {
+      keys.forEach(function (k) {
+        try {
+          var parsed = JSON.parse(out[k]);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            var t = parsed.tools && typeof parsed.tools === 'object' ? Object.assign({}, parsed.tools) : {};
+            if (!t.speed) { t.speed = 1; t.audioSpeed = 1; }
+            parsed.tools = t;
+            out[k] = JSON.stringify(parsed);
+          }
+        } catch (_) {}
+      });
+    } else if (fallbackKey && typeof fallbackKey === 'string') {
+      out[fallbackKey] = JSON.stringify({ tools: { speed: 1, audioSpeed: 1 } });
+    }
+    return out;
+  }
+
+  function withSnapshot(html, items, readingTurn, keepScore) {
     var clean = String(html || '').replace(/<script\b[^>]*id="packet-store-snapshot"[^>]*>[\s\S]*?<\/script>/gi, '');
     var lt = new RegExp('<', 'g');
-    var block = '<script type="application/json" id="packet-store-snapshot">' + JSON.stringify({ kind: STORE_KIND, items: items }).replace(lt, '\\' + 'u003c') + '</script>';
+    var api = window.AlloPacketUdl;
+    var prefs = api && typeof api.getPrefs === 'function' ? api.getPrefs() : {};
+    var slowOn = !!prefs.slow;
+    var fallbackKey = (session && session.of && session.of.base) || (current && current.base) || '';
+    var snapItems = readingTurn ? {} : mergeSlowToolInSnapshotItems(items, slowOn, fallbackKey);
+    var contents = readingTurn
+      ? { kind: STORE_KIND, items: {}, readingTurn: true, keepReadingScore: !!keepScore, udlSlow: slowOn, playbackRate: slowOn ? 0.85 : 1 }
+      : { kind: STORE_KIND, items: snapItems, udlSlow: slowOn, playbackRate: slowOn ? 0.85 : 1 };
+    var block = '<script type="application/json" id="packet-store-snapshot">' + JSON.stringify(contents).replace(lt, '\\' + 'u003c') + '</script>';
     var at = clean.search(/<\/head\s*>/i);
-    return at >= 0 ? clean.slice(0, at) + block + clean.slice(at) : block + clean;
+    var out = at >= 0 ? clean.slice(0, at) + block + clean.slice(at) : block + clean;
+    return withUdlComfort(out);
   }
 
   function setBackgroundInert(on) {
@@ -1259,6 +2001,7 @@
   }
 
   var CLOSE_ASK = 'This file is not finished yet. Tap again to close.';
+  var READING_CLOSE_ASK = 'Save your pause file or results first. Tap again to close without saving.';
 
   function resetCloseConfirm() {
     if (session && session.confirmTimer) {
@@ -1268,11 +2011,11 @@
     if (session) session.confirmClose = false;
     var btn = $('run-close');
     if (btn) {
-      btn.textContent = 'Close';
+      btn.textContent = openLocalePack().closeBtn;
       btn.classList.remove('is-confirming');
     }
     var said = $('run-said');
-    if (said && said.textContent === CLOSE_ASK) said.textContent = '';
+    if (said && (said.textContent === CLOSE_ASK || said.textContent === READING_CLOSE_ASK)) said.textContent = '';
   }
 
   function requestClose() {
@@ -1284,8 +2027,19 @@
       btn.textContent = 'Tap again to close';
       btn.classList.add('is-confirming');
     }
-    note(CLOSE_ASK);
-    session.confirmTimer = window.setTimeout(resetCloseConfirm, 4000);
+    note(session.of && session.of.about && session.of.about.readingTurn ? READING_CLOSE_ASK : CLOSE_ASK);
+    session.confirmTimer = window.setTimeout(resetCloseConfirm, 12000);
+  }
+
+  function focusAfterStop() {
+    var candidates = [$('start'), $('choose'), doc.getElementById('main')];
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (!el || typeof el.focus !== 'function' || !el.isConnected) continue;
+      if (el.hidden) continue;
+      if (typeof el.closest === 'function' && el.closest('[hidden]')) continue;
+      try { el.focus(); return; } catch (_) {}
+    }
   }
 
   function start() {
@@ -1296,11 +2050,17 @@
     frame.setAttribute('sandbox', 'allow-scripts allow-downloads');
     frame.setAttribute('allow', 'autoplay; clipboard-write');
     session = { frame: frame, keys: Object.create(null), count: 0, lastSave: 0, file: null, warned: false, finished: false, confirmClose: false, confirmTimer: null, of: current };
-    frame.srcdoc = current.bridged ? withSnapshot(current.html, keptFor(current)) : current.html;
+    var readingTurn = !!current.about.readingTurn;
+    session.keepReadingScore = !!(readingTurn && !current.about.readingPage && $('reading-score') && $('reading-score').checked && progressOptIn());
+    if (readingTurn) readingScoreOption();
+    frame.srcdoc = current.bridged ? withSnapshot(current.html, readingTurn ? {} : keptFor(current), readingTurn, session.keepReadingScore) : withUdlComfort(current.html);
     setText('run-title', current.title);
     setText('run-said', '');
+    resetLiteTurnIn();
     show('run-again', false);
     show('run-share', false);
+    if (runComfortApplyBtn) runComfortApplyBtn.hidden = true;
+    if ($('run-comfort')) $('run-comfort').open = false;
     if ($('run-share')) $('run-share').classList.remove('btn-primary');
     resetCloseConfirm();
     $('run-host').appendChild(frame);
@@ -1308,7 +2068,15 @@
     show('run', true);
     doc.body.classList.add('is-running');
     try { window.history.pushState({ packetOpen: true }, ''); pushed = true; } catch (_) { pushed = false; }
-    frame.addEventListener('load', function () { try { frame.focus(); } catch (_) {} });
+    var closeBtn = $('run-close');
+    if (closeBtn && typeof closeBtn.focus === 'function') {
+      try { closeBtn.focus(); } catch (_) {}
+    }
+    frame.addEventListener('load', function () {
+      if (session && session.frame === frame) {
+        try { frame.focus(); } catch (_) {}
+      }
+    });
   }
 
   function stop(fromHistory) {
@@ -1326,8 +2094,22 @@
       try { window.history.back(); } catch (_) { pendingBack = Math.max(0, pendingBack - 1); }
     }
     pushed = false;
+    if (current && current.about.readingPage) {
+      clearReadingPage();
+      $('choose').focus();
+      return;
+    }
     drawPlace();
-    $('start').focus();
+    focusAfterStop();
+  }
+  function clearReadingPage() {
+    current = null;
+    $('file').value = '';
+    setText('run-title', '');
+    setText('found-title', '');
+    show('found', false);
+    show('drop', true);
+    say('This turn is closed. Choose your own reading file.');
   }
 
   function note(text) { setText('run-said', text); }
@@ -1337,6 +2119,23 @@
   // A change of place, from the file. Only a plain object, as JSON, under one of the file's own names.
   function keep(data) {
     var file = session.of, key = data.key, value = data.value;
+    if (file.about.readingTurn) {
+      // Do not read or overwrite any saved place, even for the same file.
+      // Drop the last result and retry controls when a new learner takes over.
+      if (data.clearReading === true && value === null) {
+        session.file = null;
+        session.finished = false;
+        session.lastSave = 0;
+        session.keepReadingScore = false;
+        resetCloseConfirm();
+        show('run-again', false);
+        show('run-share', false);
+        show('run-retry-turnin', false);
+        note('');
+        resetLiteTurnIn();
+      }
+      return;
+    }
     if (!ours(file, key) || !file.fingerprint) return;
     if (value !== null && (typeof value !== 'string' || value.length > MAX_VALUE)) return;
     var parsed = null;
@@ -1384,9 +2183,12 @@
     a.download = file.name;
     a.hidden = true;
     doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(function () { revokeDownloadUrl(url); }, 60000);
+    try {
+      a.click();
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      window.setTimeout(function () { revokeDownloadUrl(url); }, 60000);
+    }
   }
   function shareableFile(file) {
     if (!file || typeof window.File !== 'function' || !navigator || typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return null;
@@ -1428,7 +2230,7 @@
   }
 
   var liteTurnInConfig = null;
-  var liteTurnInSending = false;
+  var liteBatch = null;
   function updateLiteTurnInBanner(msg, showRetry) {
     var banner = $('lite-turnin-banner');
     if (!banner) return;
@@ -1436,6 +2238,14 @@
     if (!liteTurnInConfig) return;
     setText('lite-turnin-text', msg);
     show('lite-turnin-retry', !!showRetry);
+    show('run-retry-turnin', !!showRetry && !!session);
+  }
+  function resetLiteTurnIn() {
+    liteBatch = null;
+    if (!liteTurnInConfig) return;
+    var room = liteTurnInConfig.code;
+    updateLiteTurnInBanner('Live turn-in ready (Room ' + room + '). Finished results send automatically to this room. Keep your copy until your teacher confirms receipt.', false);
+    if (session) note('Finished results send to Room ' + room + '.');
   }
   function initLiteTurnIn() {
     var lite = window.AlloPacketMailboxLiteTurnIn;
@@ -1444,31 +2254,71 @@
     if (!parsed) return;
     liteTurnInConfig = parsed;
     try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
-    updateLiteTurnInBanner('Live turn-in ready (Room ' + parsed.code + '). Open your activity file below; finished work sends automatically to your teacher\'s device (encrypted, no Google login).', false);
+    resetLiteTurnIn();
   }
   function sendToLiteTurnIn(file) {
     var lite = window.AlloPacketMailboxLiteTurnIn;
-    if (!liteTurnInConfig || !lite || !file || liteTurnInSending) return;
-    liteTurnInSending = true;
-    updateLiteTurnInBanner('Sending encrypted results to Room ' + liteTurnInConfig.code + '…', false);
-    lite.sendStudentResult({
-      endpoint: liteTurnInConfig.endpoint,
-      code: liteTurnInConfig.code,
-      roomKey: liteTurnInConfig.roomKey,
-      file: file
-    }).then(function () {
-      liteTurnInSending = false;
-      updateLiteTurnInBanner('Sent to teacher (Room ' + liteTurnInConfig.code + ')! You can also keep a copy on this device if you want.', false);
-      note('Sent to teacher (Room ' + liteTurnInConfig.code + ').');
-    }, function (err) {
-      liteTurnInSending = false;
-      var msg = (err && err.message) ? err.message : 'Could not send to teacher right now.';
-      updateLiteTurnInBanner(msg + ' You can try sending again or save the file on this device.', true);
-    });
+    if (!liteTurnInConfig || !lite || !file) return;
+    if (!liteBatch) liteBatch = { config: liteTurnInConfig, pending: [], sending: false, last: null };
+    var batch = liteBatch;
+    var same = function (entry) { return entry && entry.file.name === file.name && entry.file.text === file.text; };
+    if (same(batch.last)) {
+      note('Already sent to Room ' + batch.config.code + '. Keep your copy.');
+      return;
+    }
+    if (!batch.pending.some(same)) {
+      // Keep a bounded in-memory queue, including a stable ID across retries.
+      if (file.text.length > 88 * 1024 || batch.pending.length >= 10) {
+        var msg = 'This file could not be queued for live turn-in. Save it on this device and give your teacher the copy.';
+        updateLiteTurnInBanner(msg, !batch.sending && batch.pending.length > 0);
+        note(msg);
+        return;
+      }
+      batch.pending.push({ file: file, id: '' });
+    }
+    flushLiteTurnIn(batch);
+  }
+
+  async function flushLiteTurnIn(batch) {
+    if (!batch || batch.sending || !batch.pending.length || batch !== liteBatch) return;
+    var lite = window.AlloPacketMailboxLiteTurnIn;
+    var cfg = batch.config;
+    var status = function (msg, retry) {
+      if (batch !== liteBatch) return;
+      updateLiteTurnInBanner(msg, retry);
+      if (session) note(msg);
+    };
+    batch.sending = true;
+    status('Sending results to Room ' + cfg.code + '…', false);
+    var failed = [];
+    var problem = '';
+    while (batch.pending.length && batch === liteBatch) {
+      var entry = batch.pending[0];
+      try {
+        if (!entry.id) entry.id = lite.generateSubmissionId();
+        var receipt = await lite.sendStudentResult({
+          endpoint: cfg.endpoint, code: cfg.code, roomKey: cfg.roomKey,
+          submissionId: entry.id, file: entry.file
+        });
+        if (!receipt || !receipt.ok) throw new Error('The room did not confirm this return.');
+        batch.last = entry;
+      } catch (err) {
+        failed.push(entry);
+        problem = (err && err.message) || 'Could not send the file right now.';
+      }
+      batch.pending.shift();
+    }
+    batch.pending = failed;
+    batch.sending = false;
+    if (failed.length) {
+      status(problem + ' ' + failed.length + ' still to send. Retry or give your teacher the saved file.', true);
+    } else {
+      status('Sent to Room ' + cfg.code + '. Keep your copy until your teacher confirms receipt.', false);
+    }
   }
 
   window.addEventListener('message', function (event) {
-    if (!session || event.source !== session.frame.contentWindow || event.origin !== 'null') return;
+    if (!session || session.of.about.readingPage || event.source !== session.frame.contentWindow || event.origin !== 'null') return;
     var data = event.data;
     if (!isObject(data)) return;
     if (data.kind === STORE_KIND) keep(data);
@@ -1486,17 +2336,38 @@
     var link = $('change-link');
     link.setAttribute('href', maker.href);
     link.textContent = 'Open ' + maker.name;
-    var tell = function (line) { setText('change-line', line); show('change-note', true); $('change-note').focus(); };
+    var tell = function (line) { setText('change-line', line); show('change-note', true); scrollIntoViewRespectingMotion($('change-note'), { block: 'nearest' }); $('change-note').focus(); };
     if (!maker.reopens) {
       tell(maker.name + ' cannot open a saved file yet. To change this one, make it again there.');
       return;
     }
-    if (!handoff) { tell('Open ' + maker.name + ', then press Open a file I made there and choose this file.'); return; }
+    var reopenHref = '';
+    if ((current.kind === 'math_secondary' || current.kind === 'math_placement') && window.AlloPacketReopen) {
+      try {
+        var rFn = current.kind === 'math_secondary' ? window.AlloPacketReopen.readMathSecondary : window.AlloPacketReopen.readMathPlacement;
+        if (typeof rFn === 'function') {
+          var rRes = rFn(current.bytes, { verify: verify });
+          if (rRes && rRes.ok && rRes.makerHref) reopenHref = rRes.makerHref;
+        }
+      } catch (_) {}
+    }
+    if (!handoff) {
+      if (reopenHref) {
+        window.location.href = reopenHref;
+        return;
+      }
+      tell('Open ' + maker.name + ', then press Open a file I made there and choose this file.');
+      return;
+    }
     var payload = { name: current.name, bytes: current.bytes };
     if (wantScript) payload.openScript = true;
     handoff.put(payload).then(function () {
-      window.location.href = maker.href + handoff.HASH;
+      window.location.href = reopenHref || (maker.href + handoff.HASH);
     }, function () {
+      if (reopenHref) {
+        window.location.href = reopenHref;
+        return;
+      }
       tell('This browser could not hand the file over. Open ' + maker.name + ', then press Open a file I made there and choose this file.');
     });
   }
@@ -1549,23 +2420,28 @@
     if (typeof window.showDirectoryPicker === 'function') {
       var chooseBtn = $('choose');
       if (chooseBtn && chooseBtn.parentElement && !$('choose-folder')) {
+        var folderRun = 0;
         var folderBtn = doc.createElement('button');
         folderBtn.type = 'button';
         folderBtn.id = 'choose-folder';
         folderBtn.className = 'btn';
         folderBtn.textContent = 'Open a folder';
         folderBtn.addEventListener('click', function () {
+          if (session || folderBtn.disabled) return;
+          var run = ++folderRun;
           var dirP;
           try { dirP = window.showDirectoryPicker({ mode: 'read' }); }
           catch (_) { say('Could not open that folder. Use Choose a file instead.'); return; }
+          folderBtn.disabled = true;
           Promise.resolve(dirP).then(async function (dir) {
+            if (run !== folderRun || session) return;
             var foundFiles = [];
             var walk = async function (handle, depth) {
-              if (!handle || depth > 3 || foundFiles.length >= 80) return;
+              if (run !== folderRun || session || !handle || depth > 3 || foundFiles.length >= 80) return;
               var iter = typeof handle.values === 'function' ? handle.values() : (typeof handle.entries === 'function' ? handle.entries() : null);
               if (!iter) return;
               for await (var entry of iter) {
-                if (foundFiles.length >= 80) break;
+                if (run !== folderRun || session || foundFiles.length >= 80) break;
                 var item = Array.isArray(entry) ? entry[1] : entry;
                 if (!item || !item.name || item.name.charAt(0) === '.') continue;
                 if (item.kind === 'file' && /\.html?$/i.test(item.name)) {
@@ -1576,18 +2452,21 @@
               }
             };
             await walk(dir, 0);
+            if (run !== folderRun || session) return;
             var packets = [];
             for (var i = 0; i < foundFiles.length; i++) {
+              if (run !== folderRun || session) return;
               try {
                 var f = foundFiles[i];
                 if (!f || Number(f.size) > 60 * 1024 * 1024) continue;
                 var buf = await readBytes(f);
                 var parts = verify.readParts(buf);
-                if (!parts || !parts.ok) continue;
+                if (!parts || !parts.ok || parts.readingPage) continue;
                 var info = describe(parts);
                 packets.push({ file: f, name: f.name, title: (info && info.title) || f.name, label: (info && info.label) || 'Practice file' });
               } catch (_) {}
             }
+            if (run !== folderRun || session) return;
             var sec = $('folder-section');
             if (!sec) {
               sec = doc.createElement('section');
@@ -1620,6 +2499,7 @@
             packets.forEach(function (pkt) {
               var li = doc.createElement('li');
               li.className = 'shelf-item';
+              li.setAttribute('data-cvd-cue', 'folder-packet');
               var infoBox = doc.createElement('div');
               infoBox.className = 'shelf-info';
               var titleEl = doc.createElement('strong');
@@ -1643,7 +2523,9 @@
             say('Found ' + count(packets.length, 'practice file', 'practice files') + ' in that folder.');
           }, function (err) {
             if (err && err.name === 'AbortError') return;
-            say('Could not open that folder. Use Choose a file instead.');
+            if (run === folderRun && !session) say('Could not open that folder. Use Choose a file instead.');
+          }).then(function () {
+            if (run === folderRun) folderBtn.disabled = false;
           });
         });
         chooseBtn.parentElement.appendChild(doc.createTextNode(' '));
@@ -1652,13 +2534,18 @@
     }
     if ($('keep-on-device')) {
       $('keep-on-device').addEventListener('click', function () {
-        if (!current || !current.fingerprint) return;
+        var keepBtn = $('keep-on-device');
+        if (!current || current.about.readingPage || !current.fingerprint || keepBtn.disabled) return;
+        keepBtn.disabled = true;
         var exists = shelfCache.some(function (r) { return r.fingerprint === current.fingerprint; });
         if (exists) {
           removeShelf(current.fingerprint).then(function () {
             setText('shelf-said', 'Removed from this device.');
-            drawShelf();
-          }, function () { setText('shelf-said', 'Could not update files on this device.'); });
+            return drawShelf();
+          }, function () {
+            setText('shelf-said', 'Could not update files on this device.');
+            syncKeepButton();
+          });
         } else {
           putShelf({
             fingerprint: current.fingerprint,
@@ -1670,9 +2557,10 @@
             savedAt: Date.now(),
           }).then(function () {
             setText('shelf-said', 'Kept on this device in Files on this device.');
-            drawShelf();
+            return drawShelf();
           }, function (err) {
             setText('shelf-said', (err && err.message) || 'Could not keep this file on this device.');
+            syncKeepButton();
           });
         }
       });
@@ -1680,6 +2568,7 @@
     if ($('progress-opt-in')) {
       $('progress-opt-in').addEventListener('change', function () {
         setProgressOptIn(this.checked);
+        readingScoreOption();
         drawProgress();
         syncForget();
         if (this.checked) {
@@ -1710,12 +2599,57 @@
       handoff.redirect(target.file, target.href, target.hash).catch(function () { window.location.href = target.href; });
     });
     doc.addEventListener('keydown', function (event) {
-      if (!session || !event || event.key !== 'Escape' || event.repeat || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (doc.activeElement !== session.frame) {
+      if (!event || event.repeat || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === 'Escape') {
+        var comfortFold = $('run-comfort');
+        if (session && comfortFold && comfortFold.open) {
+          event.preventDefault();
+          comfortFold.open = false;
+          var cSum = comfortFold.querySelector('summary');
+          if (cSum && typeof cSum.focus === 'function') cSum.focus();
+          say('Closed reading comfort options.');
+          return;
+        }
+        if (session) {
+          if (doc.activeElement !== session.frame) {
+            event.preventDefault();
+            requestClose();
+          }
+          return;
+        }
+        var zipSec = $('zip-picker');
+        if (zipSec && !zipSec.hidden) {
+          event.preventDefault();
+          hideZipPicker();
+          say('Closed the .zip file list.');
+          if ($('choose') && typeof $('choose').focus === 'function') { try { $('choose').focus(); } catch (_) {} }
+          return;
+        }
+        var chNote = $('change-note');
+        if (chNote && !chNote.hidden) {
+          event.preventDefault();
+          show('change-note', false);
+          say('Closed note.');
+          if ($('change') && typeof $('change').focus === 'function') { try { $('change').focus(); } catch (_) {} }
+          return;
+        }
+        var prob = $('problem');
+        if (prob && !prob.hidden) {
+          event.preventDefault();
+          show('problem', false);
+          say('Dismissed notice.');
+          if ($('choose') && typeof $('choose').focus === 'function') { try { $('choose').focus(); } catch (_) {} }
+        }
+        return;
+      }
+      if ((event.key === 'c' || event.key === 'C') && !session && !isEditableTarget(event.target)) {
         event.preventDefault();
-        requestClose();
+        toggleCvdPalette();
       }
     });
+    bindRovingBar(doc.querySelector('.found-more'), 'button');
+    bindRovingBar(doc.querySelector('.progress-actions'), 'button');
+    bindRovingBar(doc.querySelector('#run .run-bar'), 'button, summary');
     window.addEventListener('popstate', function () {
       if (pendingBack > 0) { pendingBack--; return; }
       if (session) stop(true);
@@ -1724,25 +2658,60 @@
       var banner = $('offline-net-banner');
       if (!banner) return;
       banner.hidden = !(typeof navigator !== 'undefined' && navigator.onLine === false);
+      banner.setAttribute('data-cvd-cue', banner.hidden ? 'online' : 'offline');
     }
     syncOfflineNetBanner();
     window.addEventListener('offline', syncOfflineNetBanner);
     window.addEventListener('online', syncOfflineNetBanner);
-    // 2026-12-12: Opt-in offline launcher Service Worker (packets-open-sw.js) strictly for packets-open.html shell files.
+    // 2026-12-28: Opt-in offline launcher Service Worker (unified packets-offline-sw.js; recognizes legacy packets-open-sw.js).
     // Never registered automatically; user chooses Save / Remove explicitly.
+    var shellCache = 'alloflow-packets-open-shell-v7';
     var offlineRow = $('offline-launcher-row');
     var offlineBtn = $('offline-launcher-btn');
     var swApi = typeof navigator !== 'undefined' && navigator.serviceWorker ? navigator.serviceWorker : null;
     var swSupported = !!(swApi && typeof swApi.register === 'function' && typeof swApi.getRegistration === 'function'
       && window.location && /^https?:$/.test(window.location.protocol));
+    var OPEN_SHELL_NAMES = ['packets-open.html', 'packets-open.css', 'packets-open.js', 'packets-page.js', 'packets.css', 'packets-mark.svg', 'packets_studio_helpers.js', 'packets_verify_core.js', 'packets_handoff.js'];
+    function swScriptMatches(worker) {
+      var u = String((worker && worker.scriptURL) || '');
+      return u.indexOf('packets-offline-sw.js') >= 0 || u.indexOf('packets-open-sw.js') >= 0;
+    }
+    function countCachedOpenShell() {
+      if (!window.caches || typeof window.caches.open !== 'function') return Promise.resolve(0);
+      var names = ['alloflow-packets-offline-v1', 'alloflow-packets-open-shell-v4', 'alloflow-packets-open-shell-v1'];
+      return Promise.all(names.map(function (cname) {
+        return window.caches.open(cname).then(function (cache) { return cache.keys(); }).then(function (keys) {
+          if (!Array.isArray(keys)) return 0;
+          var hits = 0;
+          for (var i = 0; i < keys.length; i++) {
+            var u = String((keys[i] && keys[i].url) || '');
+            for (var j = 0; j < OPEN_SHELL_NAMES.length; j++) {
+              if (u.slice(-OPEN_SHELL_NAMES[j].length) === OPEN_SHELL_NAMES[j]) { hits++; break; }
+            }
+          }
+          return hits;
+        }).catch(function () { return 0; });
+      })).then(function (counts) {
+        return Math.max.apply(null, counts);
+      }, function () { return 0; });
+    }
+    function requestOpenPackCache(reg) {
+      var target = (reg && (reg.active || reg.waiting || reg.installing)) || (swApi && swApi.controller);
+      if (target && typeof target.postMessage === 'function') {
+        try { target.postMessage({ type: 'CACHE_PACK', pack: 'open' }); } catch (_) {}
+      }
+      if (swApi && swApi.ready && typeof swApi.ready.then === 'function') {
+        swApi.ready.then(function (readyReg) {
+          if (readyReg && readyReg.active && typeof readyReg.active.postMessage === 'function') {
+            try { readyReg.active.postMessage({ type: 'CACHE_PACK', pack: 'open' }); } catch (_) {}
+          }
+        }).catch(function () {});
+      }
+    }
     function refreshOfflineCacheReadout() {
       if (!offlineBtn || offlineBtn.getAttribute('data-offline-ready') !== '1') return;
-      if (!window.caches || typeof window.caches.open !== 'function') return;
-      window.caches.open('alloflow-packets-open-shell-v1').then(function (cache) {
-        return cache.keys();
-      }).then(function (keys) {
+      countCachedOpenShell().then(function (n) {
         if (!offlineBtn || offlineBtn.getAttribute('data-offline-ready') !== '1') return;
-        var n = Array.isArray(keys) ? keys.length : 0;
         if (n > 0) {
           setText('offline-launcher-said', 'Ready offline on this browser (' + count(n, 'launcher file', 'launcher files') + ' cached \u2014 works without Wi-Fi; never caches student files).');
         }
@@ -1750,9 +2719,7 @@
     }
     function syncOfflineLauncher(reg) {
       if (!offlineRow || !offlineBtn) return;
-      var active = !!(reg && ((reg.active && String(reg.active.scriptURL || '').indexOf('packets-open-sw.js') >= 0)
-        || (reg.installing && String(reg.installing.scriptURL || '').indexOf('packets-open-sw.js') >= 0)
-        || (reg.waiting && String(reg.waiting.scriptURL || '').indexOf('packets-open-sw.js') >= 0)));
+      var active = !!(reg && (swScriptMatches(reg.active) || swScriptMatches(reg.installing) || swScriptMatches(reg.waiting)));
       offlineBtn.setAttribute('data-offline-ready', active ? '1' : '0');
       offlineBtn.textContent = active ? 'Remove offline launcher' : 'Save this launcher for offline use';
       setText('offline-launcher-said', active
@@ -1763,24 +2730,37 @@
         var pending = reg && (reg.installing || reg.waiting);
         if (pending && typeof pending.addEventListener === 'function') {
           pending.addEventListener('statechange', function () {
-            if (pending.state === 'installed' || pending.state === 'activated') refreshOfflineCacheReadout();
+            if (pending.state === 'installed' || pending.state === 'activated') {
+              requestOpenPackCache(reg);
+              refreshOfflineCacheReadout();
+            }
           });
         }
       }
     }
     if (swSupported && offlineRow && offlineBtn) {
       offlineRow.hidden = false;
-      swApi.getRegistration('./').then(syncOfflineLauncher, function () { syncOfflineLauncher(null); });
+      swApi.getRegistration('./').then(function (reg) {
+        if (reg && String(((reg.active || reg.waiting || reg.installing) && (reg.active || reg.waiting || reg.installing).scriptURL) || '').indexOf('packets-offline-sw.js') >= 0) {
+          return countCachedOpenShell().then(function (n) { syncOfflineLauncher(n > 0 ? reg : null); });
+        }
+        syncOfflineLauncher(reg);
+      }, function () { syncOfflineLauncher(null); });
       offlineBtn.addEventListener('click', function () {
         offlineBtn.disabled = true;
         var isReady = offlineBtn.getAttribute('data-offline-ready') === '1';
         if (isReady) {
           swApi.getRegistration('./').then(function (reg) {
             if (reg && reg.active) { try { reg.active.postMessage({ type: 'CLEAR_OPEN_CACHE' }); } catch (_) {} }
-            return reg ? reg.unregister() : false;
+            var url = String(((reg && reg.active && reg.active.scriptURL) || ''));
+            if (reg && url.indexOf('packets-open-sw.js') >= 0) return reg.unregister();
+            return false;
           }).then(function () {
             if (window.caches && typeof window.caches.delete === 'function') {
-              return window.caches.delete('alloflow-packets-open-shell-v1').catch(function () {});
+              return Promise.all([
+                window.caches.delete('alloflow-packets-open-shell-v4').catch(function () {}),
+                window.caches.delete('alloflow-packets-open-shell-v1').catch(function () {})
+              ]);
             }
           }).then(function () {
             offlineBtn.disabled = false;
@@ -1792,7 +2772,8 @@
           });
         } else {
           setText('offline-launcher-said', 'Saving this launcher for offline use\u2026');
-          swApi.register('packets-open-sw.js', { scope: './' }).then(function (reg) {
+          swApi.register('packets-offline-sw.js', { scope: './' }).then(function (reg) {
+            requestOpenPackCache(reg);
             offlineBtn.disabled = false;
             syncOfflineLauncher(reg);
           }, function () {
@@ -1871,13 +2852,23 @@
       $('choose').disabled = true;
       return;
     }
+    ensureSrStatus();
+    cvdPaletteOn = readCvdPref();
+    mountCvdPaletteToggle();
     wire();
+    mountRunComfortControls();
+    applyOpenLocale(false);
+    window.addEventListener('alloflow-udl-change', function () {
+      applyOpenLocale(true);
+      syncRunComfortBar();
+      notifyOpenFrameUdl();
+    });
     initLiteTurnIn();
-    if ($('lite-turnin-retry')) {
-      $('lite-turnin-retry').addEventListener('click', function () {
-        if (session && session.file) sendToLiteTurnIn(session.file);
+    ['lite-turnin-retry', 'run-retry-turnin'].forEach(function (id) {
+      if ($(id)) $(id).addEventListener('click', function () {
+        if (liteBatch && !liteBatch.sending) flushLiteTurnIn(liteBatch);
       });
-    }
+    });
     window.addEventListener('hashchange', initLiteTurnIn);
     syncForget();
     drawProgress();
@@ -1894,6 +2885,11 @@
       }, function () {});
     }
     window.addEventListener('pagehide', revokeAllDownloadUrls);
+    window.addEventListener('pagehide', function () {
+      ++chooseRun;
+      if (session && session.of.about.readingTurn) stop(true);
+      if (current && current.about.readingPage) clearReadingPage();
+    });
   }
   begin();
 })();

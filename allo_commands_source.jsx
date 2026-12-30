@@ -454,7 +454,119 @@ function runFindReadingCommand(c, params, t) {
 // Command contracts are shared by AlloBot plans and Demo Autopilot. They make
 // planning constraints explicit instead of asking the model to infer whether a
 // command is automatic, privacy-sensitive, terminal, or dependent on state.
+// Resource commands use the native review panels. Only parameters explicitly
+// mentioned in a request appear on the confirmation card. Omitted values
+// inherit the current resource or the teacher's usual generation settings.
+function _runResourceGeneration(ctx, method, options) {
+  return ctx.isTeacherMode !== false && (!ctx.commandAudience || ctx.commandAudience === 'teacher') && options && Object.keys(options).length ? ctx[method](options) : ctx[method]();
+}
+const _adjustmentField = (key, label, values) => ({
+  type: 'string', required: false, onlyWhenSet: true, maxLength: 30, values, labelKey: 'resource_nav.adjust.' + key, label
+});
+const _adjustReading = _adjustmentField('reading', 'Reading level',
+  ['simpler', 'more complex', 'Kindergarten', '1st Grade', '2nd Grade', '3rd Grade', '4th Grade', '5th Grade',
+    '6th Grade', '7th Grade', '8th Grade', '9th Grade', '10th Grade', '11th Grade', '12th Grade', 'College', 'Graduate Level']);
+const _requestGrade = _adjustmentField('reading', 'Reading level', _adjustReading.values.slice(2));
+const _adjustExamples = _adjustmentField('examples_label', 'Examples', ['show', 'hide']);
+const _adjustChartFields = {
+  detail: _adjustmentField('detail', 'Amount of detail', ['key points', 'brief', 'original', 'expanded', 'in depth']),
+  examples: _adjustExamples,
+  starters: _adjustmentField('starters_label', 'Sentence starters', ['add']),
+  misconceptions: _adjustmentField('mixups_label', 'Common misconceptions', ['add'])
+};
+const _adjustSortFields = {
+  support: _adjustmentField('sort_support', 'Sorting support', ['guided', 'supported', 'standard', 'challenging', 'advanced']),
+  cards: { type: 'integer', min: 2, max: 30, onlyWhenSet: true, labelKey: 'resource_nav.adjust.cards', label: 'Number of playable cards' },
+  pictures: _adjustmentField('cues_label', 'Picture cues', ['show', 'hide']),
+  examples: _adjustExamples,
+  hints: _adjustmentField('hints_label', 'Category hints', ['show', 'hide']),
+  reasons: _adjustmentField('reasons_label', 'Reasons for placements', ['require', 'optional'])
+};
+const _onOff = (key, name) => _adjustmentField(key, name, ['show', 'hide']);
+const _extra = (key, name) => _adjustmentField(key, name, ['add']);
+const _passageLevel = _adjustmentField('reading', 'Reading level', [..._adjustReading.values, 'slightly harder']);
+const _readingOptions = {
+  sentences: _adjustmentField('sentence_length', 'Sentence length', ['shorter']),
+  vocabulary: _adjustmentField('terms', 'Terms', ['explain', 'preserve']),
+  length: _adjustmentField('passage_length', 'Passage length', ['keep'])
+};
+const _questionOptions = {
+  thinking: _adjustmentField('thinking', 'Thinking skills', ['keep', 'recall', 'apply', 'reason']),
+  choices: { type: 'integer', min: 2, max: 4, onlyWhenSet: true, labelKey: 'resource_nav.adjust.choices', label: 'Number of choices' },
+  vocabulary: _extra('terms', 'Word help'), clue: _extra('clue', 'Question clues'),
+  distractors: _extra('distractors', 'Reword incorrect choices')
+};
+const _glossaryOptions = {
+  examples: _extra('examples_label', 'Examples'), analogy: _extra('analogy_label', 'Analogies'),
+  pronunciation: _extra('pronounce', 'Pronunciation and syllables')
+};
+const _writingOptions = {
+  support: _adjustmentField('support', 'Amount of writing support', ['full frames','partial frames','starters','independent'])
+};
+const _mathOptions = {
+  task: _adjustmentField('math_task', 'Math challenge', ['steps', 'reasoning', 'another method', 'original task']),
+  guidance: _adjustmentField('math_support', 'Practice support', ['starting cue', 'step by step', 'none'])
+};
+const _notesOptions = {
+  amount: _adjustmentField('blanks', 'Number of blanks', ['completed', 'half', 'every point']),
+  blanks: { type: 'integer', min: 1, max: 100, onlyWhenSet: true, labelKey: 'resource_nav.adjust.blanks', label: 'Number of blanks' },
+  bank: _onOff('bank_label', 'Word bank')
+};
+const _directionsOptions = {
+  pace: _adjustmentField('step_level', 'Instructional support', ['one step','short groups','original','concise','independent planning']),
+  actions: _onOff('action_label', 'Action words'), checkpoints: _onOff('checks_label', 'Self-checks'),
+  vocabulary: _extra('terms', 'Word help'), starters: _extra('response_label', 'Response starter')
+};
+const _faqOptions = {
+  depth: _adjustmentField('depth', 'Answer depth', ['quick answer','brief','original','detailed','deeper']),
+  examples: _extra('examples_label', 'Examples'), analogy: _extra('analogy_label', 'Analogy'),
+  vocabulary: _extra('terms', 'Word help'), misconceptions: _extra('mixups_label', 'Common misconceptions'),
+  followUp: _extra('follow_label', 'Follow-up question'), evidence: _onOff('source_label', 'Source support')
+};
+// Both a structured outline and saved guided notes use the same editor.
+const _resourceEditors = {
+  analysis: ['adjust_analysis','analysis_label','Adjust analyzed source text',_readingOptions],
+  simplified: ['adjust_simplified','adapted_label','Adjust adapted text',_readingOptions],
+  quiz: ['adjust_quiz','quiz','Adjust quiz',_questionOptions],
+  glossary: ['adjust_glossary','glossary','Adjust definitions',_glossaryOptions],
+  'sentence-frames': ['adjust_sentence_frames','frames','Adjust writing support',_writingOptions],
+  math: ['adjust_math','math','Adjust math practice',_mathOptions],
+  'note-taking': ['adjust_guided_notes','notes','Adjust guided notes',_notesOptions],
+  directions: ['adjust_directions','directions','Adjust directions',_directionsOptions],
+  faq: ['adjust_faq','faq','Adjust FAQ',_faqOptions]
+};
+const _editorFor = type => _resourceEditors[type === 'outline' ? 'note-taking' : type];
+const _allowsReading = type => !['sentence-frames','note-taking','outline'].includes(type);
+const _generateProfiles = {
+  generate_quiz: ['quiz',_questionOptions], generate_glossary: ['glossary',_glossaryOptions],
+  generate_sentence_frames: ['sentence-frames',_writingOptions], generate_faq: ['faq',_faqOptions],
+  generate_note_taking: ['note-taking', { ..._notesOptions, blanks: { ..._notesOptions.blanks, max: 12 }, amount: { ..._notesOptions.amount, values: ['half','every point'] } }], generate_math: ['math',_mathOptions]
+};
+const _adjustmentContract = (fields, generates) => ({
+  ...(generates ? { requires: ['source'], produces: [generates],
+    reason: 'Generate from the current source using only the stated options for this request. Preserve lesson defaults.' }
+    : { demoSafe: false, interaction: 'interactive', terminal: true,
+      reason: 'Open settings for the current teacher resource. The teacher reviews the preview and saves a separate copy.' }),
+  params: Object.keys(fields), paramSchema: fields
+});
+const _suggestGoal = _adjustmentField('goal_label','What would help?', ['access','guide','independence','extend']);
 const PLAN_CONTRACTS = Object.freeze({
+  suggest_resource_adjustments: _adjustmentContract({goal:_suggestGoal}),
+  suggest_lesson_adjustments: { ..._adjustmentContract({goal:_suggestGoal,
+    resources:{type:'string',maxLength:180,onlyWhenSet:true,resourceSelection:true,
+      labelKey:'resource_nav.adjust.resource_selection',label:'Resources to review'}}),
+    reason:'Review local suggestions for the selected resources and the reason for each.' },
+  ...Object.fromEntries(Object.entries(_resourceEditors).map(([type, [id, , , fields]]) => [id,
+    _adjustmentContract({ ...fields, ...(_allowsReading(type) ? { reading: fields === _readingOptions ? _passageLevel : _adjustReading } : {}) })
+  ])),
+  ...Object.fromEntries(Object.entries(_generateProfiles).map(([id, [type, fields]]) => [id,
+    _adjustmentContract({ ...fields, grade: _requestGrade }, type)
+  ])),
+  adjust_anchor_chart: _adjustmentContract({ ..._adjustChartFields, reading: _adjustReading,
+    vocabulary: _adjustmentField('terms', 'Terms', ['highlight']) }),
+  adjust_concept_sort: _adjustmentContract({ ..._adjustSortFields, reading: _adjustReading,
+    practice: _adjustmentField('practice_set', 'Practice set', ['new']) }),
+  open_resource_adjustments: _adjustmentContract({}),
   create_lesson: {
     demoSafe: false,
     interaction: 'guided',
@@ -505,10 +617,7 @@ const PLAN_CONTRACTS = Object.freeze({
   },
   open_test_prep_hub: { produces: ['testPrep'] },
   start_test_prep_hands_free: { requires: ['testPrep'], demoSafe: false },
-  generate_quiz: { requires: ['source'], produces: ['quiz'] },
-  generate_glossary: { requires: ['source'], produces: ['glossary'] },
-  generate_simplified: { requires: ['source'], produces: ['source'], params: ['grade'] },
-  generate_sentence_frames: { requires: ['source'], produces: ['sentence-frames'] },
+  generate_simplified: { ..._adjustmentContract(_readingOptions, 'source'), params: ['grade', ...Object.keys(_readingOptions)] },
   generate_analysis: { requires: ['source'], produces: ['analysis'] },
   generate_outline: { requires: ['source'], produces: ['outline'] },
   find_reading: { params: ['topic', 'grade', 'language', 'source', 'format', 'raw'] },
@@ -561,10 +670,9 @@ const PLAN_CONTRACTS = Object.freeze({
     reason: 'Changes an Adventure response-support setting.'
   },
   generate_applied_challenge: { requires: ['source'], produces: ['applied-challenge'] },
-  generate_note_taking: { requires: ["source"], produces: ["note-taking"] },
-  generate_anchor_chart: { requires: ["source"], produces: ["anchor-chart"] },
+  generate_anchor_chart: _adjustmentContract({ ..._adjustChartFields, grade: _requestGrade }, 'anchor-chart'),
   generate_memory_aid: { requires: ["source"], produces: ["memory-aid"] },
-  generate_concept_sort: { requires: ["source"], produces: ["concept-sort"] },
+  generate_concept_sort: _adjustmentContract({ ..._adjustSortFields, grade: _requestGrade, cards: { ..._adjustSortFields.cards, min: 4 } }, 'concept-sort'),
   start_memory_game: { requires: ["glossary"] },
   start_matching_game: { requires: ["glossary"] },
   start_bingo_game: { requires: ["glossary"] },
@@ -572,7 +680,6 @@ const PLAN_CONTRACTS = Object.freeze({
   start_word_scramble: { requires: ["glossary"] },
   filter_glossary: { requires: ["glossary"], params: ["tier"] },
   generate_source_text: { params: ["topic"], produces: ["source"] },
-  generate_faq: { requires: ["source"], produces: ["faq"] },
   generate_brainstorm: { requires: ["source"], produces: ["brainstorm"] },
   surprise_me_contextually: { demoSafe: false, interaction: 'interactive', reason: 'Chooses and runs one contextual AI-assisted next action.' },
   suggest_contextual_next_steps: { demoSafe: false, interaction: 'interactive', reason: 'Generates three contextual options for educator review.' },
@@ -752,7 +859,7 @@ function getCommandContract(commandOrId) {
     requires: Array.isArray(declared.requires) ? declared.requires.slice() : [],
     produces: Array.isArray(declared.produces) ? declared.produces.slice() : [],
     params: Array.isArray(declared.params) ? declared.params.slice() : [],
-    paramSchema: Object.fromEntries(Object.entries(declared.paramSchema || {}).map(([key, field]) => [key, { ...field, aliases: (field.aliases || []).slice() }])),
+    paramSchema: Object.fromEntries(Object.entries(declared.paramSchema || {}).map(([key, field]) => [key, { ...field, ...(field.values ? { values: field.values.slice() } : {}), aliases: (field.aliases || []).slice() }])),
     reason: declared.reason || ''
   };
 }
@@ -796,12 +903,23 @@ function validateCommandParams(commandOrId, params, ctx = {}) { if (ctx && typeo
     const label = tx(ctx, field.labelKey, field.label || key);
     if (value == null || value === '') {
       if (field.required) errors.push({ key, message: tx(ctx, 'cmd.param_required', '{field} is required.').replace('{field}', label) });
-    } else if ((field.type === 'integer' && (!Number.isInteger(value) || value < field.min)) ||
+    } else if ((field.type === 'integer' && (!Number.isInteger(value) || value < field.min || (field.max != null && value > field.max))) ||
+      (field.values && !field.values.includes(value)) ||
                (field.type === 'string' && (typeof value !== 'string' || !value.trim() || value.length > field.maxLength))) {
       errors.push({ key, message: tx(ctx, 'cmd.param_invalid', 'Enter a valid {field}.').replace('{field}', label) });
     }
   }
   const id = typeof commandOrId === 'string' ? commandOrId : commandOrId && commandOrId.id;
+  if (id === 'suggest_lesson_adjustments' && clean.resources != null &&
+      (typeof clean.resources !== 'string' || clean.resources.length > 180 || clean.resources.split(',').some(type=>!_suggestTypes.some(([key])=>key === type)))) {
+    errors.push({ key:'resources', message:tx(ctx,'resource_nav.adjust.no_suggestion','Open a saved teacher resource to see suggestions.') });
+  }
+  if (id === 'generate_simplified' && clean.grade && !_commandSummaryGrade(clean.grade)) {
+    errors.push({ key: 'grade', message: tx(ctx, 'analysis.choose_grade', 'Choose a grade') });
+  }
+  if (['adjust_guided_notes','generate_note_taking'].includes(id) && clean.amount && clean.blanks) {
+    errors.push({ key: 'blanks', message: tx(ctx, 'resource_nav.adjust.blank_conflict', 'Choose either an amount or an exact number of blanks.') });
+  }
   if (!errors.length && id === 'rebuild_lesson_step' && typeof ctx.blueprintStepList === 'function' &&
       !ctx.blueprintStepList().some(step => Number(step.position) === clean.step)) {
     errors.push({ key: 'step', message: tx(ctx, 'cmd.rebuild_lesson_step_missing', 'I could not find that step in the plan.') });
@@ -1057,6 +1175,7 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     { id: 'open_document_builder', opensPanel: 'exportPreview', icon: '📝', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_document_builder', 'Open the Document Builder'), aliases: ['document builder', 'builder', 'export preview', 'differentiate'], hint: t('cmd.open_document_builder_hint', 'Build and export differentiated documents'), run: (c) => { c.openExportPreview(); return t('cmd.open_document_builder_done', 'Document Builder opened.'); } },
     { id: 'open_wizard', icon: '🪄', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_wizard', 'Start the lesson wizard'), aliases: ['wizard', 'new lesson', 'create lesson', 'guided setup'], hint: t('cmd.open_wizard_hint', 'Step-by-step lesson creation'), run: (c) => { c.setShowWizard(true); return t('cmd.open_wizard_done', 'Lesson wizard started.'); } },
     { id: 'open_notebook', opensPanel: 'notebook', icon: '📓', roles: 'all', label: t('cmd.open_notebook', 'Open my notebook'), aliases: ['notebook', 'notes'], hint: t('cmd.open_notebook_hint', 'Saved notes and entries'), run: (c) => { c.setShowNotebook(true); return t('cmd.open_notebook_done', 'Notebook opened.'); } },
+    { id: 'open_keyboard_shortcuts', icon: '⌨️', roles: 'all', label: t('cmd.open_keyboard_shortcuts', 'Show keyboard shortcuts'), aliases: ['keyboard shortcuts', 'shortcuts', 'hotkeys', 'keybindings', 'cheat sheet', 'keys'], hint: t('cmd.open_keyboard_shortcuts_hint', 'View quick keys for workspace, reader, and activities (Ctrl/⌘ + /)'), run: () => { try { window.dispatchEvent(new CustomEvent('alloflow:open-keyboard-shortcuts')); } catch (_) {} return t('cmd.open_keyboard_shortcuts_done', 'Keyboard shortcuts opened.'); } },
     { id: 'open_translate', icon: '🌐', roles: ['teacher', 'parent', 'independent'], label: t('cmd.open_translate', 'Open translation'), aliases: ['translate', 'translation', 'language', 'translate to', 'translate into'], hint: t('cmd.open_translate_hint', 'Translate the current content'), run: (c) => { c.openTranslateModal(); return t('cmd.open_translate_done', 'Translation dialog opened.'); } },
     { id: 'open_class_session', opensPanel: 'sessionModal', icon: '👥', roles: 'teacher', label: t('cmd.open_class_session', 'Open class session'), aliases: ['class session', 'session', 'live class', 'class code'], hint: t('cmd.open_class_session_hint', 'Start or join a live class session'), run: (c) => { c.setShowSessionModal(true); return t('cmd.open_class_session_done', 'Class session dialog opened.'); } },
     { id: 'open_live_session_center', icon: '🎛️', roles: 'teacher', when: (c) => !!c.activeSessionCode && !!c.openLiveSessionCenter, label: t('cmd.open_live_session_center', 'Open Live Session Center'), aliases: ['live session center', 'live session', 'session center', 'classroom controls', 'live dock'], hint: t('cmd.open_live_session_center_hint', 'Polls, groups, Pictionary, and session controls'), run: (c) => { c.openLiveSessionCenter(); return t('cmd.open_live_session_center_done', 'Live Session Center opened.'); } },
@@ -1126,6 +1245,54 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     { id: 'edit_assignment_directions', icon: '\u{1F4CB}', roles: 'teacher', requiresCapabilities: ['assignmentDirectionsEditor'], label: t('cmd.edit_assignment_directions', 'Edit assignment directions'), aliases: ['edit directions', 'assignment directions editor', 'write directions', 'change assignment directions'], hint: t('cmd.edit_assignment_directions_hint', 'Open the directions and goals composer'), run: (c) => { c.editAssignmentDirections(); return t('cmd.edit_assignment_directions_done', 'Assignment directions editor opened.'); } },
     { id: 'open_assessment_builder', icon: '\u{1F9ED}', roles: 'teacher', requiresCapabilities: ['assessmentBuilder'], label: t('cmd.open_assessment_builder', 'Open Assessment Builder'), aliases: ['assessment builder', 'build assessment', 'make an assessment', 'assessment tools'], hint: t('cmd.open_assessment_builder_hint', 'Design an assessment and supporting activities'), run: (c) => { c.openAssessmentBuilder(); return t('cmd.open_assessment_builder_done', 'Assessment Builder opened.'); } },
     { id: 'open_udl_guide', icon: '\u267F', roles: ['teacher', 'parent', 'independent'], requiresCapabilities: ['udlGuide'], label: t('cmd.open_udl_guide', 'Open the UDL Guide'), aliases: ['udl guide', 'universal design guide', 'udl help', 'accessibility guide'], hint: t('cmd.open_udl_guide_hint', 'Review UDL supports for the current lesson'), run: (c) => { c.openUdlGuide(); return t('cmd.open_udl_guide_done', 'UDL Guide opened.'); } },
+    ...['resource','lesson'].map(scope => ({
+      id: 'suggest_' + scope + '_adjustments', icon: '✦', roles: 'teacher',
+      when: c => c.typedAdjustments && !c.generationBusy && (scope === 'resource'
+        ? !!c.adjustmentType && typeof c.openResourceAdjustments === 'function'
+        : !!c.canSuggestLesson && typeof c.startAdjustmentPlan === 'function'),
+      label: scope === 'resource' ? t('resource_nav.adjust.suggest','Suggest adjustments') :
+        t('resource_nav.adjust.lesson_suggest','Suggest adjustments across this lesson'),
+      aliases: scope === 'resource' ? ['suggest adjustments to this resource','what adjustments could help here'] :
+        ['suggest adjustments across resources','make this lesson more accessible','recommend lesson supports'],
+      hint: t('resource_nav.adjust.suggest_hint','Review suggestions and the reason for each. Choose what to preview.'),
+      run: (c, p = {}) => {
+        const goal = p.goal || 'access';
+        const ok = scope === 'resource' ? c.openResourceAdjustments(c.adjustmentType, {suggest:goal})
+          : c.startAdjustmentPlan(goal, [], p.resources ? p.resources.split(',') : []);
+        return ok ? t('resource_nav.adjust.review_local','Review the suggestions and choose what to preview. No resources have changed.')
+          : { ok:false, narration:t('resource_nav.adjust.no_suggestion','Open a saved teacher resource to see suggestions.') };
+      }
+    })),
+    ...Object.entries(_resourceEditors).map(([type, [id, key, label]]) => ({
+      id, icon: '✎', roles: 'teacher',
+      when: c => !c.generationBusy && typeof c.openResourceAdjustments === 'function' &&
+        (_editorFor(c.adjustmentType)?.[0] === id),
+      label: t('resource_nav.adjust.' + key, label),
+      aliases: [label, 'adjust this resource', 'open adjustments', 'make a differentiated copy'],
+      hint: t('resource_nav.adjust.command_hint', 'Review settings for a separate copy of the open resource.'),
+      run: (c, p) => _editorFor(c.adjustmentType)?.[0] === id && c.openResourceAdjustments(c.adjustmentType, p)
+        ? t('resource_nav.adjust.command_open', 'Review the settings and choose Preview changes. Nothing has been saved.')
+        : { ok: false, narration: t('resource_nav.adjust.command_stale', 'Open the resource in teacher view and try again.') }
+    })),
+    { id: 'generate_math', roles: 'teacher', icon: '∑', when: c => !!c.hasSourceOrAnalysis && typeof c.generateMathPractice === 'function',
+      label: t('resource_nav.adjust.math_generate', 'Make math practice'), aliases: ['generate math practice', 'create math problems'],
+      hint: t('resource_nav.adjust.math_generate_hint', 'Create practice problems from this lesson.'),
+      runAsync: (c, p) => Promise.resolve(c.generateMathPractice(p)).then(() => t('resource_nav.adjust.math_ready', 'Math practice ready.')) },
+    ...['anchor-chart', 'concept-sort', 'other'].map(type => ({
+      id: type === 'anchor-chart' ? 'adjust_anchor_chart' : type === 'concept-sort' ? 'adjust_concept_sort' : 'open_resource_adjustments',
+      icon: '✎', roles: 'teacher',
+      when: c => typeof c.openResourceAdjustments === 'function' && !c.generationBusy && !!c.adjustmentType &&
+        (type === 'other' ? !c.typedAdjustments && !['anchor-chart', 'concept-sort'].includes(c.adjustmentType) : c.adjustmentType === type),
+      label: type === 'anchor-chart' ? t('resource_nav.adjust.chart', 'Adjust anchor chart')
+        : type === 'concept-sort' ? t('resource_nav.adjust.sort', 'Adjust concept sort') : t('resource_nav.adjust.open_settings', 'Adjust this resource'),
+      aliases: type === 'anchor-chart' ? ['adjust this anchor chart', 'revise this chart', 'adapt anchor chart']
+        : type === 'concept-sort' ? ['adjust this concept sort', 'revise this sort', 'adjust card sort']
+        : ['open adjustments', 'adjust this resource', 'make a differentiated copy'],
+      hint: t('resource_nav.adjust.command_hint', 'Review settings for a separate copy of the open resource.'),
+      run: (c, params) => c.openResourceAdjustments(c.adjustmentType, params)
+        ? t('resource_nav.adjust.command_open', 'Review the settings and choose Preview changes. Nothing has been saved.')
+        : { ok: false, narration: t('resource_nav.adjust.command_stale', 'Open the resource in teacher view and try again.') }
+    })),
     { id: 'open_lesson_revision', icon: '✏', roles: 'teacher', when: c => !!c.canReviseLesson && typeof c.startLessonRevision === 'function',
       label: t('cmd.open_lesson_revision', 'Revise an existing lesson'),
       aliases: ['revise existing lesson', 'revise an existing lesson', 'edit existing lesson', 'edit an existing lesson', 'revise this lesson', 'revise my lesson', 'revise existing resources'],
@@ -1258,13 +1425,13 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
       c.setGlossaryFilterChoice(tier);
       return t("cmd.filter_glossary_done", "Glossary filter: ") + tier + ".";
     } },
-    { id: "generate_anchor_chart", icon: "\u{1F4CC}", roles: "teacher", when: (c) => !!c.hasSourceOrAnalysis && typeof c.generateAnchorChart === "function", label: t("cmd.generate_anchor_chart", "Make an anchor chart"), aliases: ["anchor chart", "class poster", "reference chart"], hint: t("cmd.generate_anchor_chart_hint", "Generate an anchor chart from the current content"), runAsync: (c) => Promise.resolve(c.generateAnchorChart()).then(() => t("cmd.generate_anchor_chart_ready", "Anchor chart ready.")) },
+    { id: "generate_anchor_chart", icon: "\u{1F4CC}", roles: "teacher", when: (c) => !!c.hasSourceOrAnalysis && typeof c.generateAnchorChart === "function", label: t("cmd.generate_anchor_chart", "Make an anchor chart"), aliases: ["anchor chart", "class poster", "reference chart"], hint: t("cmd.generate_anchor_chart_hint", "Generate an anchor chart from the current content"), runAsync: (c, p) => Promise.resolve(p && Object.keys(p).length ? c.generateAnchorChart(p) : c.generateAnchorChart()).then(() => t("cmd.generate_anchor_chart_ready", "Anchor chart ready.")) },
     { id: "generate_memory_aid", icon: "\u{1F9E0}", roles: "teacher", when: (c) => !!c.hasSourceOrAnalysis && typeof c.generateMemoryAid === "function", label: t("cmd.generate_memory_aid", "Make a memory aid"), aliases: ["memory aid", "mnemonic", "make a mnemonic", "study cue"], hint: t("cmd.generate_memory_aid_hint", "Generate a Memory Aid Studio resource from the current content"), runAsync: (c) => Promise.resolve(c.generateMemoryAid()).then(() => t("cmd.generate_memory_aid_ready", "Memory Aid Studio ready.")) },
     { id: "generate_applied_challenge", icon: "\u{1F3AF}", roles: "teacher", when: (c) => !!c.hasSourceOrAnalysis && typeof c.generateAppliedChallenge === "function", label: t("cmd.generate_applied_challenge", "Make an applied challenge"), aliases: ["applied challenge", "applied challenge studio", "real world challenge", "application task"], hint: t("cmd.generate_applied_challenge_hint", "Generate an Applied Challenge Studio resource from the current content"), runAsync: (c) => Promise.resolve(c.generateAppliedChallenge()).then(() => t("cmd.generate_applied_challenge_ready", "Applied Challenge Studio ready.")) },
     { id: "generate_brainstorm", icon: "\u{1F9E9}", roles: "teacher", when: (c) => !!c.hasSourceOrAnalysis && typeof c.generateBrainstorm === "function", label: t("cmd.generate_brainstorm", "Make a brainstorm web"), aliases: ["brainstorm", "idea web", "mind web", "concept web"], hint: t("cmd.generate_brainstorm_hint", "Generate a brainstorm organizer from the current content"), runAsync: (c) => Promise.resolve(c.generateBrainstorm()).then(() => t("cmd.generate_brainstorm_ready", "Brainstorm web ready.")) },
-    { id: "generate_concept_sort", icon: "\u{1F5C2}\uFE0F", roles: "teacher", when: (c) => !!c.hasSourceOrAnalysis && typeof c.generateConceptSort === "function", label: t("cmd.generate_concept_sort", "Make a concept sort"), aliases: ["concept sort", "card sort", "sorting activity"], hint: t("cmd.generate_concept_sort_hint", "Generate a concept-sorting activity from the current content"), runAsync: (c) => Promise.resolve(c.generateConceptSort()).then(() => t("cmd.generate_concept_sort_ready", "Concept sort ready.")) },
-    { id: "generate_faq", icon: "\u2753", roles: "teacher", when: (c) => !!c.hasSourceOrAnalysis && typeof c.generateFaq === "function", label: t("cmd.generate_faq", "Make an FAQ list"), aliases: ["faq", "frequently asked questions", "question list"], hint: t("cmd.generate_faq_hint", "Generate an FAQ list from the current content"), runAsync: (c) => Promise.resolve(c.generateFaq()).then(() => t("cmd.generate_faq_ready", "FAQ list ready.")) },
-    { id: "generate_note_taking", icon: "\u{1F4DD}", roles: "teacher", when: (c) => !!c.hasSourceOrAnalysis && typeof c.generateNoteTaking === "function", label: t("cmd.generate_note_taking", "Create a note-taking guide"), aliases: ["note taking", "guided notes", "notes template", "cornell notes"], hint: t("cmd.generate_note_taking_hint", "Generate a structured note-taking guide from the current content"), runAsync: (c) => Promise.resolve(c.generateNoteTaking()).then(() => t("cmd.generate_note_taking_ready", "Note-taking guide ready \u2014 it\u2019s in the output panel.")) },
+    { id: "generate_concept_sort", icon: "\u{1F5C2}\uFE0F", roles: "teacher", when: (c) => !!c.hasSourceOrAnalysis && typeof c.generateConceptSort === "function", label: t("cmd.generate_concept_sort", "Make a concept sort"), aliases: ["concept sort", "card sort", "sorting activity"], hint: t("cmd.generate_concept_sort_hint", "Generate a concept-sorting activity from the current content"), runAsync: (c, p) => Promise.resolve(p && Object.keys(p).length ? c.generateConceptSort(p) : c.generateConceptSort()).then(() => t("cmd.generate_concept_sort_ready", "Concept sort ready.")) },
+    { id: "generate_faq", icon: "\u2753", roles: "teacher", when: (c) => !!c.hasSourceOrAnalysis && typeof c.generateFaq === "function", label: t("cmd.generate_faq", "Make an FAQ list"), aliases: ["faq", "frequently asked questions", "question list"], hint: t("cmd.generate_faq_hint", "Generate an FAQ list from the current content"), runAsync: (c, p) => Promise.resolve(_runResourceGeneration(c, 'generateFaq', p)).then(() => t("cmd.generate_faq_ready", "FAQ list ready.")) },
+    { id: "generate_note_taking", icon: "\u{1F4DD}", roles: "teacher", when: (c) => !!c.hasSourceOrAnalysis && typeof c.generateNoteTaking === "function", label: t("cmd.generate_note_taking", "Create a note-taking guide"), aliases: ["note taking", "guided notes", "notes template", "cornell notes"], hint: t("cmd.generate_note_taking_hint", "Generate a structured note-taking guide from the current content"), runAsync: (c, p) => Promise.resolve(_runResourceGeneration(c, 'generateNoteTaking', p)).then(() => t("cmd.generate_note_taking_ready", "Note-taking guide ready \u2014 it\u2019s in the output panel.")) },
     { id: "generate_source_text", icon: "\u{1F4C4}", roles: "teacher", when: (c) => typeof c.generateSourceText === "function", label: t("cmd.generate_source_text", "Generate source text on a topic"), aliases: ["generate a source", "write a passage about", "make a reading about", "source text on"], hint: t("cmd.generate_source_text_hint", "Writes an original reading passage on your topic to build resources from"), pendingNarration: t("cmd.generate_source_text_working", "Writing a source passage..."), runAsync: (c, p) => Promise.resolve(c.generateSourceText(p && p.topic ? String(p.topic) : "")).then(() => t("cmd.generate_source_text_ready", "Source passage ready \u2014 you can now generate resources from it.")) },
     { id: 'surprise_me_contextually', icon: '🎲', roles: ['teacher', 'independent', 'parent'], when: (c) => !!c.contextualIdeaAvailable && typeof c.surpriseMeContextually === 'function', label: t('cmd.surprise_me_contextually', 'Surprise me with a useful next step'), aliases: ['surprise me', 'give me a surprise', 'choose a next step for me', 'pick something useful', 'do something useful here'], hint: t('cmd.surprise_me_contextually_hint', 'Chooses one sensible, low-risk next action from the current lesson context'), pendingNarration: t('cmd.surprise_me_contextually_working', 'Reading the current lesson context and choosing a useful next step...'), runAsync: (c) => Promise.resolve(c.surpriseMeContextually()) },
     { id: 'suggest_contextual_next_steps', icon: '\uD83D\uDCA1', roles: ['teacher', 'independent', 'parent'], when: (c) => !!c.contextualIdeaAvailable && typeof c.suggestContextualNextSteps === 'function', label: t('cmd.suggest_contextual_next_steps', 'Suggest 3 next steps'), aliases: ['suggest 3 next steps', 'suggest three next steps', 'give me three options', 'what should i do next', 'propose three next actions', 'three next steps'], hint: t('cmd.suggest_contextual_next_steps_hint', 'Offers three context-aware options without choosing or running one'), pendingNarration: t('cmd.suggest_contextual_next_steps_working', 'Reading the current lesson context and preparing three options...'), runAsync: (c) => Promise.resolve(c.suggestContextualNextSteps()) },
@@ -1328,6 +1495,67 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     { id: "toggle_quiz_answers", icon: "\u{1F511}", roles: "teacher", when: (c) => !!c.contentIsQuiz && typeof c.toggleQuizAnswers === "function", label: t("cmd.toggle_quiz_answers", "Show or hide quiz answers"), aliases: ["quiz answers", "show answers", "hide answers", "answer key"], hint: t("cmd.toggle_quiz_answers_hint", "Toggles the answer key on the current quiz (teacher only)"), run: (c) => {
       c.toggleQuizAnswers();
       return t("cmd.toggle_quiz_answers_done", "Quiz answer key toggled.");
+    } },
+    { id: "ws_pace_next", icon: "\u25B6\uFE0F", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-ws-presenter="true"] [data-present-next="true"], [data-ws-live-pace-next="true"]'), label: t("cmd.ws_pace_next", "Next Word Sounds item"), aliases: ["next word", "advance word", "next word sounds item", "siguiente palabra"], hint: t("cmd.ws_pace_next_hint", "Advance Word Sounds presentation or teacher-paced class to the next item"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-ws-presenter="true"] [data-present-next="true"], [data-ws-live-pace-next="true"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      if (btn.disabled || btn.getAttribute("aria-disabled") === "true") return t("cmd.ws_pace_next_end", "Already on the last word.");
+      btn.click();
+      return t("cmd.ws_pace_next_done", "Moved to the next word.");
+    } },
+    { id: "ws_pace_prev", icon: "\u25C0\uFE0F", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-ws-presenter="true"] [data-present-prev="true"], [data-ws-live-pace-prev="true"]'), label: t("cmd.ws_pace_prev", "Previous Word Sounds item"), aliases: ["previous word", "back a word", "previous word sounds item", "palabra anterior"], hint: t("cmd.ws_pace_prev_hint", "Return Word Sounds presentation or teacher-paced class to the previous item"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-ws-presenter="true"] [data-present-prev="true"], [data-ws-live-pace-prev="true"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      if (btn.disabled || btn.getAttribute("aria-disabled") === "true") return t("cmd.ws_pace_prev_start", "Already on the first word.");
+      btn.click();
+      return t("cmd.ws_pace_prev_done", "Moved to the previous word.");
+    } },
+    { id: "ws_pace_reveal", icon: "\u{1F441}\uFE0F", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-ws-presenter="true"] [data-present-reveal="true"], [data-ws-live-pace-reveal="true"]'), label: t("cmd.ws_pace_reveal", "Reveal Word Sounds answer"), aliases: ["reveal answer", "reveal word", "reveal together", "mostrar respuesta"], hint: t("cmd.ws_pace_reveal_hint", "Reveal the current Word Sounds answer on the board and synced student screens"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-ws-presenter="true"] [data-present-reveal="true"], [data-ws-live-pace-reveal="true"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      if (btn.disabled || btn.getAttribute("aria-disabled") === "true") return t("cmd.ws_pace_reveal_none", "No word answer is ready to reveal.");
+      btn.click();
+      return t("cmd.ws_pace_reveal_done", "Revealed the word answer.");
+    } },
+    { id: "ws_pace_toggle", icon: "\u{1F4E1}", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-ws-presenter="true"] [data-present-live-pace-toggle="true"], [data-ws-live-pace-toggle="true"]'), label: t("cmd.ws_pace_toggle", "Toggle teacher-paced Word Sounds"), aliases: ["pace class", "pace class with board", "pace class together", "teacher paced", "marcar el ritmo"], hint: t("cmd.ws_pace_toggle_hint", "Turn live teacher pacing on or off for connected Word Sounds students"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-ws-presenter="true"] [data-present-live-pace-toggle="true"], [data-ws-live-pace-toggle="true"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      const wasOn = btn.getAttribute("aria-pressed") === "true";
+      btn.click();
+      return wasOn
+        ? t("cmd.ws_pace_toggle_off", "Live class pacing stopped \u2014 students can work at their own pace.")
+        : t("cmd.ws_pace_toggle_on", "Live class pacing on \u2014 students follow your board.");
+    } },
+    { id: "ws_pace_release", icon: "\u{1F513}", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-ws-live-pace-stop="true"], [data-ws-presenter="true"] [data-present-live-pace-toggle="true"][aria-pressed="true"]'), label: t("cmd.ws_pace_release", "Release class to self-paced"), aliases: ["release pacing", "stop pacing", "own pace", "release to self paced", "soltar ritmo"], hint: t("cmd.ws_pace_release_hint", "Let connected Word Sounds students continue at their own pace"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-ws-live-pace-stop="true"], [data-ws-presenter="true"] [data-present-live-pace-toggle="true"][aria-pressed="true"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      btn.click();
+      return t("cmd.ws_pace_release_done", "Released the class to self-paced mode.");
+    } },
+    { id: "live_poll_toggle_projector", icon: "\u{1F4FA}", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-live-command-center] input[aria-keyshortcuts="Alt+P"]'), label: t("cmd.live_poll_toggle_projector", "Toggle anonymous projector view"), aliases: ["project anonymous view", "toggle anonymous view", "hide student names", "projector safe mode", "vista an\u00F3nima"], hint: t("cmd.live_poll_toggle_projector_hint", "Switch the Live Polling board between anonymous projection and full student names"), run: () => {
+      const input = typeof document !== "undefined" ? document.querySelector('[data-live-command-center] input[aria-keyshortcuts="Alt+P"]') : null;
+      if (!input) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      const nextChecked = !input.checked;
+      input.click();
+      return nextChecked
+        ? t("cmd.live_poll_projector_on", "Anonymous projector view on.")
+        : t("cmd.live_poll_projector_off", "Anonymous projector view off.");
+    } },
+    { id: "live_poll_toggle_lock", icon: "\u23F8\uFE0F", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-live-command-center] button[aria-keyshortcuts="Alt+L"]'), label: t("cmd.live_poll_toggle_lock", "Pause or resume live poll"), aliases: ["pause poll", "resume poll", "lock poll", "pause and review", "pausar encuesta"], hint: t("cmd.live_poll_toggle_lock_hint", "Pause or resume student submissions on the active live poll"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-live-command-center] button[aria-keyshortcuts="Alt+L"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      const wasLocked = btn.getAttribute("aria-pressed") === "true";
+      btn.click();
+      return wasLocked
+        ? t("cmd.live_poll_resumed", "Resumed collecting poll responses.")
+        : t("cmd.live_poll_paused", "Paused poll responses for review.");
+    } },
+    { id: "live_poll_share_results", icon: "\u{1F4CA}", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-live-command-center] button[aria-keyshortcuts="Alt+R"]'), label: t("cmd.live_poll_share_results", "Share anonymous poll results"), aliases: ["share poll results", "share anonymous results", "reveal word cloud", "compartir resultados"], hint: t("cmd.live_poll_share_results_hint", "Share anonymous poll results or reveal the approved word cloud to students"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-live-command-center] button[aria-keyshortcuts="Alt+R"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      if (btn.disabled || btn.getAttribute("aria-disabled") === "true") return t("cmd.live_poll_share_none", "No poll responses are ready to share yet.");
+      btn.click();
+      return t("cmd.live_poll_share_done", "Shared anonymous poll results with the class.");
     } },
     { id: "toggle_side_by_side", icon: "\u{1F4D1}", roles: "all", when: (c) => !!c.contentIsSimplified && (typeof c.compareWithOriginal === "function" || typeof c.toggleSideBySide === "function"), label: t("cmd.toggle_side_by_side", "Compare with the original"), aliases: ["side by side", "compare original", "original next to adapted"], hint: t("cmd.toggle_side_by_side_hint", "Shows the adapted text next to the original source"), run: (c) => {
       // An older command context has only toggleSideBySide, which switches the translation columns.
@@ -1549,10 +1777,10 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
     // their own audience, so roles:'teacher' hid these from the very people
     // the parent role branch pre-expands glossary + simplified for. The ctx
     // entries are plain handleGenerate calls with no role check.
-    { id: 'generate_quiz', icon: '📝', roles: ['teacher', 'parent', 'independent'], when: (c) => !!c.hasSourceOrAnalysis, label: t('cmd.generate_quiz', 'Make a quiz from this'), aliases: ['make a quiz', 'quiz me on this', 'create a quiz', 'comprehension questions', 'generate quiz'], hint: t('cmd.generate_quiz_hint', 'Generate a quiz from the current content'), run: (c) => { c.generateQuiz(); return t('cmd.generate_quiz_done', 'Generating a quiz from this content…'); }, runAsync: (c) => Promise.resolve(c.generateQuiz()).then(() => t('cmd.generate_quiz_ready', 'Quiz ready — it’s in the output panel.')) },
-    { id: 'generate_glossary', icon: '📖', roles: ['teacher', 'parent', 'independent'], when: (c) => !!c.hasSourceOrAnalysis, label: t('cmd.generate_glossary', 'Make a vocabulary glossary'), aliases: ['glossary', 'vocabulary', 'vocab', 'key terms', 'word list', 'glossary image style mode'], hint: t('cmd.generate_glossary_hint', 'Generate a glossary from the current content'), run: (c) => { c.generateGlossary(); return t('cmd.generate_glossary_done', 'Generating a glossary…'); }, runAsync: (c) => Promise.resolve(c.generateGlossary()).then(() => t('cmd.generate_glossary_ready', 'Glossary ready.')) },
-    { id: 'generate_simplified', icon: '📉', roles: ['teacher', 'parent', 'independent'], when: (c) => !!c.hasSourceOrAnalysis, label: t('cmd.generate_simplified', 'Adapt this text'), aliases: ['simplify', 'simplify this', 'make it easier', 'lower the reading level', 'leveled text', 'easier version', 'simplified instructional role'], hint: t('cmd.generate_simplified_hint', 'Generate a simpler reading level — say “to grade N” for a target'), run: (c, params) => { c.generateSimplified(params && params.grade ? { grade: params.grade } : {}); return t('cmd.generate_simplified_done', 'Generating a simpler version…'); }, runAsync: (c, params) => Promise.resolve(c.generateSimplified(params && params.grade ? { grade: params.grade } : {})).then(() => t('cmd.generate_simplified_ready', 'Simpler version ready.')) },
-    { id: 'generate_sentence_frames', icon: '🧩', roles: ['teacher', 'parent', 'independent'], when: (c) => !!c.hasSourceOrAnalysis, label: t('cmd.generate_sentence_frames', 'Make writing supports'), aliases: ['writing supports', 'writing scaffolds', 'sentence frames', 'sentence starters', 'scaffolds', 'language support'], hint: t('cmd.generate_sentence_frames_hint', 'Generate writing supports from the current content'), run: (c) => { c.generateSentenceFrames(); return t('cmd.generate_sentence_frames_done', 'Generating writing supports…'); }, runAsync: (c) => Promise.resolve(c.generateSentenceFrames()).then(() => t('cmd.generate_sentence_frames_ready', 'Writing supports ready.')) },
+    { id: 'generate_quiz', icon: '📝', roles: ['teacher', 'parent', 'independent'], when: (c) => !!c.hasSourceOrAnalysis, label: t('cmd.generate_quiz', 'Make a quiz from this'), aliases: ['make a quiz', 'quiz me on this', 'create a quiz', 'comprehension questions', 'generate quiz'], hint: t('cmd.generate_quiz_hint', 'Generate a quiz from the current content'), run: (c, p) => { _runResourceGeneration(c, 'generateQuiz', p); return t('cmd.generate_quiz_done', 'Generating a quiz from this content…'); }, runAsync: (c, p) => Promise.resolve(_runResourceGeneration(c, 'generateQuiz', p)).then(() => t('cmd.generate_quiz_ready', 'Quiz ready — it’s in the output panel.')) },
+    { id: 'generate_glossary', icon: '📖', roles: ['teacher', 'parent', 'independent'], when: (c) => !!c.hasSourceOrAnalysis, label: t('cmd.generate_glossary', 'Make a vocabulary glossary'), aliases: ['glossary', 'vocabulary', 'vocab', 'key terms', 'word list', 'glossary image style mode'], hint: t('cmd.generate_glossary_hint', 'Generate a glossary from the current content'), run: (c, p) => { _runResourceGeneration(c, 'generateGlossary', p); return t('cmd.generate_glossary_done', 'Generating a glossary…'); }, runAsync: (c, p) => Promise.resolve(_runResourceGeneration(c, 'generateGlossary', p)).then(() => t('cmd.generate_glossary_ready', 'Glossary ready.')) },
+    { id: 'generate_simplified', icon: '📉', roles: ['teacher', 'parent', 'independent'], when: (c) => !!c.hasSourceOrAnalysis, label: t('cmd.generate_simplified', 'Adapt this text'), aliases: ['simplify', 'simplify this', 'make it easier', 'lower the reading level', 'leveled text', 'easier version', 'simplified instructional role'], hint: t('cmd.generate_simplified_hint', 'Generate a simpler reading level — say “to grade N” for a target'), run: (c, params) => { c.generateSimplified(params || {}); return t('cmd.generate_simplified_done', 'Generating a simpler version…'); }, runAsync: (c, params) => Promise.resolve(c.generateSimplified(params || {})).then(() => t('cmd.generate_simplified_ready', 'Simpler version ready.')) },
+    { id: 'generate_sentence_frames', icon: '🧩', roles: ['teacher', 'parent', 'independent'], when: (c) => !!c.hasSourceOrAnalysis, label: t('cmd.generate_sentence_frames', 'Make writing supports'), aliases: ['writing supports', 'writing scaffolds', 'make sentence frames', 'sentence frames', 'sentence starters', 'scaffolds', 'language support'], hint: t('cmd.generate_sentence_frames_hint', 'Generate writing supports from the current content'), run: (c, p) => { _runResourceGeneration(c, 'generateSentenceFrames', p); return t('cmd.generate_sentence_frames_done', 'Generating writing supports…'); }, runAsync: (c, p) => Promise.resolve(_runResourceGeneration(c, 'generateSentenceFrames', p)).then(() => t('cmd.generate_sentence_frames_ready', 'Writing supports ready.')) },
     { id: 'generate_analysis', icon: '🔬', roles: ['teacher', 'parent', 'independent'], when: (c) => !!c.hasSourceOrAnalysis, label: t('cmd.generate_analysis', 'Analyze this source'), aliases: ['analyze', 'analysis', 'source analysis', 'analyze this'], hint: t('cmd.generate_analysis_hint', 'Run a source analysis on the current content'), run: (c) => { c.generateAnalysis(); return t('cmd.generate_analysis_done', 'Analyzing this source…'); }, runAsync: (c) => Promise.resolve(c.generateAnalysis()).then(() => t('cmd.generate_analysis_ready', 'Source analysis ready.')) },
     { id: 'submit_work', icon: '📨', roles: 'student', when: (c) => !c.isTeacherMode, label: t('cmd.submit_work', 'Submit my work'), aliases: ['submit', 'submit my work', 'hand it in', 'turn in'], hint: t('cmd.submit_work_hint', 'Send your work to your teacher'), run: (c) => { c.submitWork(); return t('cmd.submit_work_done', 'Opening the submit dialog…'); } },
     { id: 'open_assignment_directions', icon: '📋', roles: 'student', when: (c) => !!c.hasAssignmentDirections && !!c.openAssignmentDirections, label: t('directions.title', 'Open assignment directions'), aliases: ['assignment directions', 'read directions', 'show directions', 'what do i do', 'what am i supposed to do'], hint: t('directions.subtitle', 'Open the directions and goals for this assignment'), run: (c) => { c.openAssignmentDirections(); return 'Assignment directions opened.'; } },
@@ -1903,7 +2131,18 @@ function listMainVoiceEditableFields(context = {}) {
       });
     }
   }
-  if (generatedContent && generatedContent.id && generatedContent.type === 'math') {
+  const addMathWork = (index, value, setValue) => fields.push({
+    id: 'math-work-' + index,
+    label: (_alloS2T("cmd.ui.show_your_work_for_problem", "Show your work for problem") + " ") + (index + 1),
+    aliases: ['math response ' + (index + 1), 'problem ' + (index + 1), 'student work ' + (index + 1)],
+    value,
+    maxLength: 8000,
+    setValue
+  });
+  if (generatedContent?.type === 'math' && Array.isArray(context.mathWork)) {
+    // The mounted worksheet decides which fields can be edited.
+    for (const row of context.mathWork) addMathWork(row.index, row.value, row.setValue);
+  } else if (generatedContent && generatedContent.id && generatedContent.type === 'math') {
     const responses = studentResponses[generatedContent.id] || {};
     const problems = Array.isArray(generatedContent.data?.problems)
       ? generatedContent.data.problems
@@ -1933,17 +2172,15 @@ function listMainVoiceEditableFields(context = {}) {
       ].join('|');
       return 'problem-' + _cmdMathStableHash(seed) + '-' + idx;
     };
+    const usedKeys = new Set();
     problems.forEach((problem, index) => {
+      const baseKey = _cmdMathProblemKey(problem, index);
+      let problemKey = baseKey, collision = 0;
+      while (usedKeys.has(problemKey)) problemKey = baseKey + '-duplicate-' + index + '-' + (++collision);
+      usedKeys.add(problemKey);
       if (problem && problem.manipulativeResponse) return;
-      const problemKey = _cmdMathProblemKey(problem, index);
-      fields.push({
-        id: 'math-work-' + index,
-        label: (_alloS2T("cmd.ui.show_your_work_for_problem", "Show your work for problem") + " ") + (index + 1),
-        aliases: ['math response ' + (index + 1), 'problem ' + (index + 1), 'student work ' + (index + 1)],
-        value: responses[problemKey] != null ? responses[problemKey] : (responses[index] || ''),
-        maxLength: 8000,
-        setValue: (next) => handleStudentInput(generatedContent.id, problemKey, next)
-      });
+      addMathWork(index, responses[problemKey] ?? responses[index] ?? '',
+        next => handleStudentInput(generatedContent.id, problemKey, next));
     });
   }
   if (generatedContent && generatedContent.id && generatedContent.type === 'dbq') {
@@ -2063,7 +2300,7 @@ function listMainVoiceEditableFields(context = {}) {
   if (generatedContent && generatedContent.id && generatedContent.type === 'note-taking') {
     const noteData = generatedContent.data || {};
     const template = noteData.templateType || 'cornell-notes';
-    const addNoteField = (id, label, aliases, value, setValue, maxLength = 8000) => fields.push({
+    const addTemplateField = (id, label, aliases, value, setValue, maxLength = 8000) => fields.push({
       id: 'notes-' + id,
       label,
       aliases: Array.isArray(aliases) ? aliases : [],
@@ -2071,6 +2308,8 @@ function listMainVoiceEditableFields(context = {}) {
       maxLength,
       setValue
     });
+    // Teacher authoring only enables the inputs marked for template editing.
+    const addNoteField = context.learnerReadOnly ? () => {} : addTemplateField;
     const setNoteValue = (key, next) => handleNoteUpdate(key, next);
     const setListValue = (key, list, index, property, next, fallback) => {
       const updated = list.slice();
@@ -2089,29 +2328,29 @@ function listMainVoiceEditableFields(context = {}) {
       const cues = Array.isArray(noteData.cues) ? noteData.cues : [];
       const notes = Array.isArray(noteData.notes) ? noteData.notes : [];
       const rowCount = Math.max(cues.length, notes.length, 1);
-      addNoteField('cornell-title', t('a11y.cornell_title') || 'Cornell notes title', ['lesson title', 'notes title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
+      addTemplateField('cornell-title', t('a11y.cornell_title') || 'Cornell notes title', ['lesson title', 'notes title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
       Array.from({ length: rowCount }).forEach((unused, index) => {
-        addNoteField('cornell-cue-' + index, 'Cue ' + (index + 1), ['question cue ' + (index + 1)], (cues[index] || {}).text || '', (next) => setListValue('cues', cues, index, 'text', next, { text: '' }));
+        addTemplateField('cornell-cue-' + index, 'Cue ' + (index + 1), ['question cue ' + (index + 1)], (cues[index] || {}).text || '', (next) => setListValue('cues', cues, index, 'text', next, { text: '' }));
         addNoteField('cornell-note-' + index, 'Notes for row ' + (index + 1), ['Cornell note ' + (index + 1), 'note row ' + (index + 1)], (notes[index] || {}).text || '', (next) => setListValue('notes', notes, index, 'text', next, { text: '' }));
       });
       addNoteField('cornell-summary', t('a11y.cornell_summary') || 'Cornell summary', ['summary'], noteData.summary || '', (next) => setNoteValue('summary', next));
       addConnections();
     } else if (template === 'lab-report') {
-      addNoteField('lab-title', t('a11y.lab_report_title') || 'Lab report title', ['experiment title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
-      addNoteField('lab-question', t('a11y.research_question') || 'Research question', ['lab question'], noteData.question || '', (next) => setNoteValue('question', next));
+      addTemplateField('lab-title', t('a11y.lab_report_title') || 'Lab report title', ['experiment title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
+      addTemplateField('lab-question', t('a11y.research_question') || 'Research question', ['lab question'], noteData.question || '', (next) => setNoteValue('question', next));
       addNoteField('lab-hypothesis', t('a11y.hypothesis') || 'Hypothesis', ['lab hypothesis'], noteData.hypothesis || '', (next) => setNoteValue('hypothesis', next));
       const materials = Array.isArray(noteData.materials) ? noteData.materials : [];
-      materials.forEach((material, index) => addNoteField('lab-material-' + index, 'Material ' + (index + 1), ['lab material ' + (index + 1)], (material || {}).text || '', (next) => setListValue('materials', materials, index, 'text', next, { text: '' }), 2000));
+      materials.forEach((material, index) => addTemplateField('lab-material-' + index, 'Material ' + (index + 1), ['lab material ' + (index + 1)], (material || {}).text || '', (next) => setListValue('materials', materials, index, 'text', next, { text: '' }), 2000));
       const procedure = Array.isArray(noteData.procedure) ? noteData.procedure : [];
-      procedure.forEach((step, index) => addNoteField('lab-procedure-' + index, 'Procedure step ' + (index + 1), ['lab step ' + (index + 1)], (step || {}).text || '', (next) => setListValue('procedure', procedure, index, 'text', next, { text: '' })));
+      procedure.forEach((step, index) => addTemplateField('lab-procedure-' + index, 'Procedure step ' + (index + 1), ['lab step ' + (index + 1)], (step || {}).text || '', (next) => setListValue('procedure', procedure, index, 'text', next, { text: '' })));
       addNoteField('lab-observations', t('a11y.data_observations') || 'Data and observations', ['observations', 'lab data'], noteData.data || '', (next) => setNoteValue('data', next));
       addNoteField('lab-analysis', 'Analysis (Claim, Evidence, Reasoning)', ['CER analysis', 'lab analysis'], noteData.analysis || '', (next) => setNoteValue('analysis', next));
       addNoteField('lab-conclusion', 'Conclusion', ['lab conclusion'], noteData.conclusion || '', (next) => setNoteValue('conclusion', next));
       addConnections();
     } else if (template === 'reading-response') {
       const connection = noteData.connection || { type: 'text-to-self', text: '' };
-      addNoteField('reading-title', 'Reading title', ['title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
-      addNoteField('reading-author', 'Author', ['reading author'], noteData.author || '', (next) => setNoteValue('author', next), 2000);
+      addTemplateField('reading-title', 'Reading title', ['title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
+      addTemplateField('reading-author', 'Author', ['reading author'], noteData.author || '', (next) => setNoteValue('author', next), 2000);
       addNoteField('reading-pages', 'Pages or chapter', ['page range', 'chapter'], noteData.pageRange || '', (next) => setNoteValue('pageRange', next), 2000);
       addNoteField('reading-favorite-line', 'Favorite line or passage', ['favorite passage', 'quote'], noteData.favoriteLine || '', (next) => setNoteValue('favoriteLine', next));
       addNoteField('reading-thinking', 'What this made me think about', ['reading reflection', 'my thinking'], noteData.thinkings || '', (next) => setNoteValue('thinkings', next));
@@ -2120,25 +2359,25 @@ function listMainVoiceEditableFields(context = {}) {
     } else if (template === 'double-entry') {
       const entries = Array.isArray(noteData.entries) ? noteData.entries : [];
       const rowCount = Math.max(entries.length, 1);
-      addNoteField('double-title', 'Reading title', ['journal title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
-      addNoteField('double-author', 'Author', ['reading author'], noteData.author || '', (next) => setNoteValue('author', next), 2000);
-      addNoteField('double-pages', 'Pages or chapter', ['page range', 'chapter'], noteData.pageRange || '', (next) => setNoteValue('pageRange', next), 2000);
+      addTemplateField('double-title', 'Reading title', ['journal title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
+      addTemplateField('double-author', 'Author', ['reading author'], noteData.author || '', (next) => setNoteValue('author', next), 2000);
+      addTemplateField('double-pages', 'Pages or chapter', ['page range', 'chapter'], noteData.pageRange || '', (next) => setNoteValue('pageRange', next), 2000);
       Array.from({ length: rowCount }).forEach((unused, index) => {
-        addNoteField('double-quote-' + index, 'Quote ' + (index + 1), ['passage ' + (index + 1)], (entries[index] || {}).quote || '', (next) => setListValue('entries', entries, index, 'quote', next, { quote: '', response: '' }));
+        addTemplateField('double-quote-' + index, 'Quote ' + (index + 1), ['passage ' + (index + 1)], (entries[index] || {}).quote || '', (next) => setListValue('entries', entries, index, 'quote', next, { quote: '', response: '' }));
         addNoteField('double-response-' + index, 'Response ' + (index + 1), ['journal response ' + (index + 1)], (entries[index] || {}).response || '', (next) => setListValue('entries', entries, index, 'response', next, { quote: '', response: '' }));
       });
     } else if (template === 'guided-notes') {
       const blanks = Array.isArray(noteData.blanks) ? noteData.blanks : [];
-      addNoteField('guided-title', 'Lesson title', ['guided notes title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
+      addTemplateField('guided-title', 'Lesson title', ['guided notes title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
       blanks.forEach((blank, index) => addNoteField('guided-blank-' + index, 'Blank ' + (index + 1), ['guided note blank ' + (index + 1)], (blank || {}).studentAnswer || '', (next) => setListValue('blanks', blanks, index, 'studentAnswer', next, {}), 2000));
       addNoteField('guided-own-notes', 'My own notes', ['extra notes', 'guided notes response'], noteData.notesExtra || '', (next) => setNoteValue('notesExtra', next));
     } else if (template === 'q-and-a') {
       const pairs = Array.isArray(noteData.pairs) ? noteData.pairs : [];
       const rowCount = Math.max(pairs.length, 1);
-      addNoteField('qanda-title', 'Study set title', ['study notes title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
+      addTemplateField('qanda-title', 'Study set title', ['study notes title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
       Array.from({ length: rowCount }).forEach((unused, index) => {
-        addNoteField('qanda-question-' + index, 'Question ' + (index + 1), ['study question ' + (index + 1)], (pairs[index] || {}).question || '', (next) => setListValue('pairs', pairs, index, 'question', next, { question: '', answer: '' }));
-        addNoteField('qanda-answer-' + index, 'Answer ' + (index + 1), ['study answer ' + (index + 1)], (pairs[index] || {}).answer || '', (next) => setListValue('pairs', pairs, index, 'answer', next, { question: '', answer: '' }));
+        addTemplateField('qanda-question-' + index, 'Question ' + (index + 1), ['study question ' + (index + 1)], (pairs[index] || {}).question || '', (next) => setListValue('pairs', pairs, index, 'question', next, { question: '', answer: '' }));
+        addTemplateField('qanda-answer-' + index, 'Answer ' + (index + 1), ['study answer ' + (index + 1)], (pairs[index] || {}).answer || '', (next) => setListValue('pairs', pairs, index, 'answer', next, { question: '', answer: '' }));
       });
       addConnections();
     }
@@ -2186,7 +2425,7 @@ function listMainVoiceEditableFields(context = {}) {
       handleNoteUpdate('coachHint', '');
       handleNoteUpdate('feedback', null);
     };
-    visibleFields.forEach((phase) => fields.push({
+    if (!context.learnerReadOnly) visibleFields.forEach((phase) => fields.push({
       id: 'applied-challenge-' + phase.id,
       label: phase.label,
       aliases: phase.aliases,
@@ -2199,7 +2438,7 @@ function listMainVoiceEditableFields(context = {}) {
     const selfItems = _acStudio && _acStudio._testing && typeof _acStudio._testing.appliedChallengeSelfCheckItems === 'function'
       ? _acStudio._testing.appliedChallengeSelfCheckItems(challengeData.brief) : [];
     const criteriaCheck = challengeData.criteriaCheck && typeof challengeData.criteriaCheck === 'object' ? challengeData.criteriaCheck : {};
-    selfItems.forEach((item) => {
+    if (!context.learnerReadOnly) selfItems.forEach((item) => {
       const rowLabel = (item.kind === 'criterion' ? 'Criterion' : 'Constraint') + ' ' + (item.index + 1);
       fields.push({
         id: 'applied-challenge-selfcheck-' + item.key,
@@ -2416,7 +2655,7 @@ function createNamedFieldCommandAdapter(options = {}) {
       const hit = resolveVoiceEditableField(fields, params && params.field, getSelectedId(ctx));
       const field = hit.field;
       if (!field) return targetFailure(ctx, params && params.field);
-      const position = fields.indexOf(field) + 1;
+      const position = hit.index;
       if (commandId === NAMED_FIELD_COMMAND_IDS.select) {
         const selected = selectField(ctx, field.id);
         return selected === false ? 'That field is no longer available.' : 'Selected field ' + position + ', ' + field.label + '. Say dictate followed by your text, append followed by text, read selected field, or clear selected field.';
@@ -6769,6 +7008,50 @@ function createEducatorHubDialogAdapter(spec = {}) {
     const raw = getState() || {};
     return { isOpen: !!raw.isOpen, isTeacherOnly: !!raw.isTeacherOnly };
   };
+  // Keep existing spoken aliases, but route them through the actual hub when
+  // mounted. The dialog owns role filtering, recent tools and batch handling.
+  const cardIds = {
+    exportPreview: 'document', communityCatalog: 'community-catalog', symbolStudio: 'symbol-studio',
+    alloStudio: 'page-designer', videoStudio: 'video-studio', accessibilityLab: 'accessibility-lab',
+    whiteboard: 'whiteboard', mindMap: 'throughline', classAnalytics: 'assessment-center',
+    dynamicAssessment: 'dynamic-assessment', behaviorLens: 'behavior-lens', reportWriter: 'report-writer',
+    shareCollect: 'polls-signups', researchSuite: 'research-suite', adminHub: 'leadership-hub',
+    communicationsStudio: 'communications-studio',
+  };
+  const sharedActions = new Set([
+    'view-browse', 'view-routines', 'view-personal', 'routine-access', 'routine-visual',
+    'tool-lesson', 'tool-lumen', 'tool-document', 'tool-whiteboard', 'tool-page-designer',
+    'tool-video-studio', 'tool-symbol-studio', 'tool-allosheet', 'tool-pdf-accessibility',
+    'tool-accessibility-lab', 'tool-community-catalog',
+  ]);
+  const aliases = {
+    'view-browse': ['browse tools', 'explorar herramientas'],
+    'view-routines': ['guided routines', 'routines', 'rutinas guiadas', 'rutinas'],
+    'view-personal': ['my tools', 'mis herramientas'],
+    'routine-check': ['exit ticket', 'boleto de salida'],
+    'new-ticket': ['new exit ticket', 'nuevo boleto de salida'],
+    'tool-directions': ['lesson directions', 'instrucciones de la leccion'],
+    'tool-teaching-workspace': ['teaching workspace', 'espacio de ensenanza'],
+    'tool-teacher-dashboard': ['teacher dashboard', 'panel docente'],
+    'tool-family-bridge': ['family bridge', 'puente familiar'],
+  };
+  const phrase = raw => fold(raw).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+  const mountedHub = st => {
+    if (!st.isOpen || typeof document === 'undefined') return null;
+    const dialog = document.getElementById('educator-hub-dialog');
+    const hub = dialog && dialog.__alloEducatorTools;
+    if (!hub) return null;
+    if (dialog.closest('[inert],[aria-hidden="true"],[hidden]')) return { blocked: true, actions: [] };
+    return { close: hub.close, actions: hub.actions.filter(a => st.isTeacherOnly || sharedActions.has(a.id)) };
+  };
+  const spokenExamples = (hub, es) => {
+    if (hub.blocked) return [];
+    const examples = es ? ['listar herramientas', 'rutinas guiadas', 'mis herramientas', 'cerrar']
+      : ['list tools', 'guided routines', 'my tools', 'close'];
+    if (hub.actions.some(a => a.id === 'new-ticket')) examples.unshift(es ? 'nuevo boleto de salida' : 'open a new exit ticket');
+    else if (hub.actions.some(a => a.id === 'routine-check')) examples.unshift(es ? 'boleto de salida' : 'exit ticket');
+    return examples;
+  };
   return createLearnerCommandAdapter({
     id: spec.id || 'educator-hub-dialog',
     priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 115,
@@ -6783,6 +7066,8 @@ function createEducatorHubDialogAdapter(spec = {}) {
     ],
     help: (ctx) => {
       const st = stateOf();
+      const hub = mountedHub(st);
+      if (hub) return spokenExamples(hub, _isSpanishUi(ctx));
       if (_isSpanishUi(ctx)) {
         return st.isTeacherOnly
           ? ['listar herramientas', 'analítica de clase', 'laboratorio de accesibilidad', 'catálogo comunitario', 'cerrar']
@@ -6795,6 +7080,18 @@ function createEducatorHubDialogAdapter(spec = {}) {
     parse: (value) => {
       const raw = String(value || '').trim().slice(0, 220);
       const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, ' ').replace(/\s+/g, ' ').trim();
+      const hub = mountedHub(stateOf());
+      if (hub && !hub.blocked) {
+        const spoken = phrase(raw);
+        const name = spoken.replace(/^(?:open |launch |start |show |go to |abrir |mostrar )(?:a |an |the |el |la )?/, '');
+        const matches = name && hub.actions.filter(a => {
+          const label = phrase(a.label);
+          return label === spoken || label === name || aliases[a.id]?.includes(name);
+        });
+        if (matches && matches.length === 1) {
+          return { commandId: 'educator_hub_open_tool', params: { tool: matches[0].id }, confidence: 1 };
+        }
+      }
       if (!text) return null;
       if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|educator hub|hub)|list(?: (?:all|available))? (?:tools|studios)|listar herramientas|donde estoy)$/.test(text)) {
         return { commandId: 'educator_hub_describe', confidence: 1 };
@@ -6814,6 +7111,19 @@ function createEducatorHubDialogAdapter(spec = {}) {
       const st = stateOf();
       const es = _isSpanishUi(ctx);
       const visible = TOOLS.filter((item) => !item.teacherOnly || st.isTeacherOnly);
+      const hub = mountedHub(st);
+      const unavailable = { ok: false, narration: es ? 'Esa herramienta no está disponible.' : 'That tool is not available.' };
+      if (!st.isOpen || hub?.blocked) return unavailable;
+      if (hub && commandId === 'educator_hub_list_actions') {
+        return { ok: true, narration: (es ? 'Puedes decir ' : 'You can say ') + spokenExamples(hub, es).join(', ') + '.' };
+      }
+      if (hub && commandId === 'educator_hub_describe') {
+        const tools = hub.actions.filter(a => a.id.startsWith('tool-'));
+        const names = tools.slice(0, 5).map(a => a.label).join(', ');
+        return { ok: true, narration: es
+          ? 'Hay ' + tools.length + ' herramientas disponibles, como ' + names + '. Di el nombre de una herramienta, rutinas guiadas, mis herramientas o cerrar.'
+          : 'Educator Tools has ' + tools.length + ' tools, including ' + names + '. Say a tool name, guided routines, my tools or close.' };
+      }
       if (commandId === 'educator_hub_describe') {
         const names = visible.slice(0, 7).map((item) => es ? item.es : item.en).join(', ');
         return {
@@ -6829,7 +7139,17 @@ function createEducatorHubDialogAdapter(spec = {}) {
         return { ok: true, narration: (es ? 'Puedes decir: ' : 'You can say: ') + items.join(', ') + '.' };
       }
       if (commandId === 'educator_hub_open_tool') {
-        const target = TOOLS.find((item) => item.id === String(params && params.tool || ''));
+        const id = String(params && params.tool || '');
+        // Look up the action again after recognition. A role, dialog or
+        // selected routine may have changed while the command was pending.
+        if (hub && id !== 'stemLab') {
+          const key = Object.prototype.hasOwnProperty.call(cardIds, id) ? 'tool-' + cardIds[id] : id;
+          const action = hub.actions.find(a => a.id === key);
+          if (!action || action.run() === false) return unavailable;
+          if (key === 'new-ticket') return { ok: true, narration: es ? 'Abriendo un nuevo boleto de salida.' : 'Opening a new exit ticket.' };
+          return { ok: true, narration: (es ? 'Abriendo ' : 'Opening ') + action.label + '.' };
+        }
+        const target = TOOLS.find((item) => item.id === id);
         if (!target) return { ok: false, narration: es ? 'Esa herramienta no está disponible.' : 'That tool is not available.' };
         if (target.teacherOnly && !st.isTeacherOnly) {
           return {
@@ -6843,7 +7163,8 @@ function createEducatorHubDialogAdapter(spec = {}) {
         return { ok: true, narration: es ? `Abriendo ${target.es}.` : `Opening ${target.en}.` };
       }
       if (commandId === 'educator_hub_close') {
-        invoke('close', {});
+        if (hub) hub.close();
+        else invoke('close', {});
         return { ok: true, narration: es ? 'Centro para Educadores cerrado.' : 'Closed Educator Hub.' };
       }
       return { ok: false, narration: 'That Educator Hub action is not available.' };
@@ -7578,6 +7899,8 @@ const DIRECT_ACT_COMMAND_IDS = new Set([
   'voice_engine_whisper', 'voice_engine_webspeech', 'voice_engine_auto', 'open_voice_help', 'voice_last_heard',
   'open_hints_messages', 'open_xp_progress', 'open_app_info',
   'scroll_page_down', 'scroll_page_up', 'scroll_page_top', 'scroll_page_bottom',
+  'ws_pace_next', 'ws_pace_prev', 'ws_pace_reveal', 'ws_pace_toggle', 'ws_pace_release',
+  'live_poll_toggle_projector', 'live_poll_toggle_lock', 'live_poll_share_results',
 ]);
 function commandChangesScreen(command) {
   if (!command || !command.id) return false;
@@ -7630,7 +7953,7 @@ const _COMMAND_SUGGESTION_HANDLERS = Object.freeze({
   generate_source_text: 'generateSourceText', generate_quiz: 'generateQuiz', generate_glossary: 'generateGlossary',
   generate_simplified: 'generateSimplified', generate_sentence_frames: 'generateSentenceFrames',
   generate_analysis: 'generateAnalysis', generate_outline: 'generateOutline', generate_anchor_chart: 'generateAnchorChart',
-  generate_note_taking: 'generateNoteTaking', generate_memory_aid: 'generateMemoryAid', generate_applied_challenge: 'generateAppliedChallenge',
+  generate_note_taking: 'generateNoteTaking', generate_math: 'generateMathPractice', generate_memory_aid: 'generateMemoryAid', generate_applied_challenge: 'generateAppliedChallenge',
   generate_brainstorm: 'generateBrainstorm', generate_concept_sort: 'generateConceptSort',
   open_source_input: 'openSourceInput', open_source_generator: 'openSourceGenerator', open_source_url: 'openSourceUrl',
   open_udl_guide: 'openUdlGuide', jump_to_lesson_plan: 'jumpToLatestLessonPlan', open_history: 'openHistory',
@@ -7659,6 +7982,17 @@ function _suggestionText(ctx, key, fallback, limit) { if (ctx && typeof ctx.t ==
 }
 function _suggestionDescription(ctx, command) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   const source = !!(ctx.hasSourceText || ctx.hasSourceOrAnalysis);
+  if (command.id === 'suggest_lesson_adjustments' || command.id === 'suggest_resource_adjustments') {
+    return {
+      label: command.label,
+      reason: tx(ctx,'resource_nav.adjust.suggest_reason','I’ll explain how each change could support your goal.'),
+      effect: tx(ctx,'resource_nav.adjust.suggest_effect','You can edit the settings or skip a suggestion. You choose what to preview and save.')
+    };
+  }
+  if (/^adjust_/.test(command.id)) return {
+    label:command.label, reason:tx(ctx,'resource_nav.adjust.resource_reason','These settings apply only to the open resource.'),
+    effect:tx(ctx,'resource_nav.adjust.resource_effect','Review the changes and save a separate copy. Your original stays intact.')
+  };
   const descriptions = {
     create_lesson: source
       ? ['Build a lesson from this source', 'Source material is already available for guided lesson planning.', 'Opens the guided lesson flow using the current source. Choose a workflow and review its plan before generating resources.']
@@ -7786,6 +8120,7 @@ function getCommandSuggestions(ctx, rawText, matchedPreview) { if (ctx && typeof
   const commands = _suggestionCommands(ctx);
   const byId = new Map(commands.map(command => [command.id, command]));
   const matched = matchedPreview && byId.get(matchedPreview.commandId);
+  if (!matched && _resourceRequest(text, ctx.adjustmentType)?.edit) return [];
   // Destructive commands retain their existing, separate confirmation flow.
   if (matchedPreview && !matched) {
     const waitingForWork = ctx.generationBusy && _suggestionStartsWork(matchedPreview.commandId)
@@ -7808,6 +8143,9 @@ function getCommandSuggestions(ctx, rawText, matchedPreview) { if (ctx && typeof
     output.push({ commandId: id, ...description, params: checked.params });
   };
   const oneMatched = () => { if (matched) add(matched.id, matchedPreview.params || {}); return output; };
+  if (matched && (matched.id === 'suggest_lesson_adjustments' || matched.id === 'suggest_resource_adjustments')) return oneMatched();
+  if (matched && (Object.values(_resourceEditors).some(row => row[0] === matched.id) || matched.id === 'open_resource_adjustments' || matched.id === 'adjust_anchor_chart' ||
+    matched.id === 'adjust_concept_sort' || _resourceRequest(text)?.id === matched.id)) return oneMatched();
   // Explicit command accelerators, named tools/actions and parameterized resource
   // requests keep a single choice. Broad lesson wording is intentionally a family.
   if (stripExplicitCommandPrefix(text) || /\b(?:then|after that|and afterward)\b/i.test(text)) return oneMatched();
@@ -7867,6 +8205,336 @@ function getCommandSuggestions(ctx, rawText, matchedPreview) { if (ctx && typeof
   return output;
 }
 
+// Keep requests to revise an existing activity out of the fuzzy generation
+// lane, including when the teacher is looking at the wrong resource.
+// Local intent recognizes requests for advice, without sending the lesson
+// or deriving any characteristics of an individual learner. Explicitly named
+// resources constrain the selection even when another panel is open.
+const _suggestTypes = [
+  ['directions',/\bdirections\b|\binstrucciones\b|\bconsignes?\b|\binstru[cç][oõ]es\b|\banweisungen?\b|\bistruzioni\b|\binstrukcj[ea]\b|\bhướng dẫn\b|\bpanuto\b|\bkonsiy\b|инструкци|інструкці|说明|說明|説明|지시|안내|تعليمات/],
+  ['faq',/\b(?:faqs?|frequently asked questions|preguntas frecuentes|foire aux questions|questions? fr[eé]quentes?|perguntas frequentes|h[aä]ufige fragen|domande frequenti|cz[eę]ste pytania|câu hỏi thường gặp|mga madalas itanong|kesyon yo poze souvan)\b|частые вопросы|часті запитання|常见问题|常見問題|よくある質問|자주 묻는 질문|أسئلة شائعة|الأسئلة الشائعة/],
+  ['quiz',/\b(?:quiz(?:zes)?|cuestionarios?|questionnaires?|question[aá]rios?|quizze|verifiche|testy|bài kiểm tra|pagsusulit|kwiz)\b|квиз|тест|вікторин|测验|測驗|クイズ|퀴즈|اختبار/],
+  ['glossary',/\b(?:glossar(?:y|ies)|glosarios?|glossaires?|gloss[aá]rios?|glossare?|glossari|s[lł]ownicz(?:ek|ki)|glosaryo|glosè)\b|(?:^|\s)bảng thuật ngữ(?=$|[\s.,!?;:])|глоссари|глосарі|词汇表|詞彙表|用語集|용어집|مسرد/],
+  ['sentence-frames',/\b(?:writing supports?|sentence[- ]frames?|writing scaffolds?|apoyos? para la escritura|inicios? de oraciones|aides? [aà] la r[eé]daction|amorces? de phrases?|cadres? de phrases?|apoios? (?:para|de) escrita|frases?-modelo|schreibhilfen?|satzanf[aä]nge|supporti? per la scrittura|wsparcie pisania|hỗ trợ viết|gabay sa pagsulat|sipò pou ekri)\b|поддержка письма|підтримка письма|写作支架|寫作支架|ライティング支援|글쓰기 지원|دعم الكتابة/],
+  ['math',/\b(?:math(?:ematics)?|word problems?|matemáticas|math[eé]matiques?|probl[eè]mes? de math[eé]matiques?|matem[aá]tica|mathematik|matematyk[ai]|toán|matematika|matematik)\b|математик|数学|數學|算数|수학|رياضيات/],
+  ['note-taking',/\b(?:guided[- ]notes|note[- ]taking|apuntes guiados|notas guiadas|notes? guid[eé]es?|prise de notes?|anota[cç][oõ]es guiadas|notas orientadas|gef[uü]hrte notizen|appunti guidati|notatki z przewodnikiem|ghi chú có hướng dẫn|ginabayang tala|nòt gide)\b|опорн\w+ конспект|導讀筆記|导学笔记|ガイド付きノート|안내된 필기|ملاحظات (?:ال)?موجهة/],
+  ['outline',/\b(?:outlines?|esquemas?|plans? structur[eé]s?|esbo[cç]o|gliederung|scaletta|konspekt|dàn ý|balangkas)\b|(?:^|\s)plan structur[eé](?=$|[\s.,!?;:])|план|大纲|大綱|アウトライン|개요|مخطط/],
+  ['anchor-chart',/\b(?:anchor[- ]charts?|reference charts?|cartel(?:es)? de referencia|affiches? de r[eé]f[eé]rence|tableaux? d['’]ancrage|cartaz(?:es)? de refer[eê]ncia|merkhilfe|poster di riferimento|plakat referencyjny|bảng tham khảo|tsart ng sanggunian|tablo referans)\b|опорн\w+ схем|опорн\w+ таблиц|参考图|參考圖|アンカーチャート|참고 차트|لوح(?:ة|ات) (?:ال)?مرجعية/],
+  ['concept-sort',/\b(?:concept[- ]sorts?|card[- ]sorts?|clasificación de conceptos|tri de concepts?|classement de concepts?|classifica[cç][aã]o de conceitos|begriffssortierung|classificazione di concetti|phân loại khái niệm|pag-uuri ng konsepto|triye konsèp)\b|(?:^|\s)sortowani[ea] poj[eę][cć](?=$|[\s.,!?;:])|сортировк\w+ поняти|сортування понять|概念分类|概念分類|概念分類ゲーム|개념 분류|تصنيف المفاهيم/],
+  ['analysis',/\b(?:analy[sz]ed (?:source|text)|source analysis|source text|texto (?:fuente|analizado)|análisis del texto|analyse du texte|texte source|texto analisado|texto-fonte|quelltext|testo di partenza|tekst źródłowy|văn bản gốc|tekstong pinagmulan|tèks sous)\b|(?:^|\s)texte analys[eé](?=$|[\s.,!?;:])|исходн\w+ текст|вихідн\w+ текст|原文分析|分析文本|原文|원문 분석|تحليل النص|النص (?:المصدر|الأصلي|المحلل)/],
+  ['simplified',/\b(?:adapted text|adapted reading|leveled text|simplified text|texto adaptado|lectura adaptada|lecture adapt[eé]e|texto simplificado|leitura adaptada|angepasster text|vereinfachter text|testo adattato|tekst adaptowany|văn bản đơn giản hóa|inangkop na teksto|tèks adapte)\b|(?:^|\s)texte (?:adapt[eé]|simplifi[eé])(?=$|[\s.,!?;:])|адаптированн\w+ текст|адаптований текст|简化文本|簡化文本|適応テキスト|조절된 텍스트|النص (?:المكيف|المبسط)/]
+];
+const _suggestTypeMap = Object.fromEntries(_suggestTypes);
+const _directExtras = {
+  quiz: /\b(?:quiz questions|assessment questions)\b/,
+  glossary: /\b(?:vocabulary list|definitions?)\b/,
+  'sentence-frames': /\bsentence starters?\b/,
+  math: /\b(?:practice problems?|equations?|calculations?)\b/,
+  'note-taking': /\boutline\b|\besquemas?\b|(?:^|\s)plan structur[eé](?=$|[\s.,!?;:])|مخطط/,
+  analysis: /\boriginal (?:source|text|passage)\b/,
+  simplified: /\badapted passage\b/,
+};
+// Compact routing coverage for Waves 2-4 so all 63 AlloFlow language packs
+// recognize local "suggest adjustments" and lesson-scope requests without AI.
+const _moreLocalizedSuggest = new RegExp([
+  // Wave 2: South Asian & RTL (16)
+  'समायोजन\\s*सुझा|बदलाव\\s*सुझा', // hindi
+  'تجاویز\\s*دیں|تبدیلیاں\\s*تجویز|ترمیم\\s*تجویز', // urdu
+  'সমন্বয়ের\\s*পরামর্শ|সমন্বয়\\s*প্রস্তাব', // bengali
+  'ਸਮਾਯੋਜਨ\\s*ਸੁਝਾ|ਬਦਲਾਅ\\s*ਸੁਝਾ', // punjabi
+  'ગોઠવણો\\s*સૂચ|ફેરફારો\\s*સૂચ', // gujarati
+  'समायोजने\\s*सुच|बदल\\s*सुच', // marathi
+  'மாற்றங்களைப்?\\s*பரிந்துரை|சீரமைப்புகளைப்?\\s*பரிந்துரை', // tamil
+  'మార్పులను\\s*సూచించ|సవరణలను\\s*సూచించ', // telugu
+  'ಹೊಂದಾಣಿಕೆಗಳನ್ನು\\s*ಸೂಚಿ|ಬದಲಾವಣೆಗಳನ್ನು\\s*ಸೂಚಿ', // kannada
+  'മാറ്റങ്ങൾ\\s*നിർദ്ദേശി|ക്രമീകരണങ്ങൾ\\s*നിർദ്ദേശി', // malayalam
+  'समायोजनहरू\\s*सुझा|परिवर्तनहरू\\s*सुझा', // nepali
+  'تنظیمات\\s*را\\s*پیشنهاد|تغییرات\\s*پیشنهاد|پیشنهاد\\s*تنظیمات|پیشنهاد\\s*تغییرات', // farsi/dari
+  'سمونې\\s*وړاندیز|بدلونونه\\s*وړاندیز', // pashto
+  'הצע\\s*התאמות|הציעי\\s*התאמות|המלץ\\s*על\\s*התאמות', // hebrew
+  'แนะนำการปรับ|เสนอการปรับ', // thai
+  // Wave 3: European, SE Asian, Pacific & Classical (13)
+  'stel\\s+aanpassingen\\s+voor|suggereer\\s+aanpassingen', // dutch
+  'πρότεινε\\s+προσαρμογές|προτείνετε\\s+προσαρμογές', // greek
+  'sugerează\\s+ajustări|propune\\s+ajustări', // romanian
+  'düzenleme\\s+öner|uyarlama\\s+öner', // turkish
+  'sarankan\\s+penyesuaian|rekomendasikan\\s+penyesuaian', // indonesian
+  'ណែនាំការកែសម្រួល|ស្នើការកែសម្រួល', // khmer
+  'ແນະນຳການປັບປ່ຽນ|ສະເໜີການປັບປ່ຽນ', // lao
+  'ပြင်ဆင်မှုများ\\s*အကြံပြု', // burmese
+  'tawm\\s+tswv\\s+yim\\s+kho|qhia\\s+kev\\s+kho', // hmong
+  'ဟ့ၣ်ကူၣ်တၢ်ဘှီဘၣ်', // karen
+  'kōm̧m̧an\\s+elōñ\\s+kōm̧m̧an|kōjerbal\\s+kōm̧m̧an\\s+kapilōk', // marshallese
+  'accommodationes\\s+suggere|mutationes\\s+suggere', // latin
+  'sugestu\\s+alĝustigojn|proponu\\s+alĝustigojn', // esperanto
+  // Wave 4: African & Resettlement (14)
+  'soo\\s+jeedi\\s+isbeddelo|soo\\s+jeedi\\s+wax\\s+ka\\s+beddel', // somali
+  'pendekeza\\s+marekebisho', // swahili
+  'ማስተካከያዎችን\\s*ይጠቁሙ|ማስተካከያ\\s*ሀሳብ', // amharic
+  'ምትዕርራያት\\s*ሓብር|ለውጥታት\\s*ምኸር', // tigrinya
+  'ba\\s+da\\s+shawarar\\s+gyara', // hausa
+  'tụọ\\s+aro\\s+mgbanwe|nye\\s+aro\\s+nhazi', // igbo
+  'dábàá\\s+àtúnṣe|dabaa\\s+atunse', // yoruba
+  'saba\\s+impinduka|tanga\\s+ibitekerezo\\s+byo\\s+guhindura', // kinyarwanda
+  'saba\\s+amahinduka|tanga\\s+ivyiyumviro\\s+vyo\\s+guhindura', // kirundi
+  'pesa\\s+makanisi\\s+ya\\s+kobongisa', // lingala
+  'mi\\s+tam\\s+me\\s+yubo', // acholi
+  'so\\s+jeedi\\s+wax\\s+ka\\s+bedel', // maay_maay
+  'remhnak\\s+ruahnak\\s+pe|cawnnak\\s+remh\\s+ruahnak', // chin_falam
+  'remhnak\\s+ruahnak\\s+cheu|thlennak\\s+ruahnak\\s+pe' // chin_hakha
+].join('|'), 'iu');
+const _moreAcrossWords = new RegExp([
+  'पाठ|सबक|संसाधन','سبق|وسائل','পাঠ|উপকরণ','ਪਾਠ|ਸਰੋਤ','પાઠ|સાધનો','धडा|साधने','பாடம்|வளங்கள்','పాఠం|వనరులు','ಪಾಠ|ಸಂಪನ್ಮೂಲ','പാഠം|വിഭവങ്ങൾ','पाठ|स्रोत',
+  'درس|منابع','لوست|سرچینې','שיעור|משאבים','บทเรียน|ทรัพยากร',
+  'les|bronnen','μάθημα|πόρους','lecție|resurse','ders|kaynak','pelajaran|sumber','មេរៀន|ធនធាន','ບົດຮຽນ|ຊັບພະຍາກອນ','သင်ခန်းစာ|အရင်းအမြစ်','zaj\\s+lus|khoom','တၢ်မၤလိ','katak','lectio','leciono',
+  'cashar|agab','somo|nyenzo','ትምህርት|ሀብቶች','ትምህርቲ|ጸጋታት','darasi|kayayyaki','nkuzi|akụrụngwa','ẹ̀kọ́|ohun\\s+èlò','isomo|ibikoresho','icigwa|ibikoresho','liteya|biloko','pwony|jami','bayaar','cawnpiaknak','cawnnak'
+].join('|'), 'iu');
+function adjustmentRequest(raw, active) {
+  const text = String(raw || '').toLowerCase().trim()
+    .replace(/^[¿¡]+/, '')
+    .replace(/^(?:(?:allobot|please|can you|could you|would you|por favor|puedes|podr[ií]as|pode|poderia|s['’]il vous pla[iî]t|s['’]il te pla[iî]t|peux-tu|pouvez-vous|pourrais-tu|pourriez-vous|bitte|kannst du|könnten sie|per favore|puoi|potresti|prosz[eę]|czy możesz|пожалуйста|можешь|будь ласка|vui lòng|bạn có thể|pakisuyo|tanpri|من فضلك|لو سمحت|هل يمكنك|ممكن)[,\s؟?]+)+/u,'');
+  if (!text || text.length > 490 || /[\n;]|\b(?:then|after that|send|publish|assign|export|delete|do not suggest|don't suggest|universal settings)\b/.test(text)) return null;
+  const support = /\b(?:adjustments?|adjust|adapt(?:ations?)?|scaffold(?:ing|s)?|support|guidance|differentiat\w+|accessible|accessibility|struggling readers|easier to read|independen\w+|more challenging|deeper thinking|reading (?:effort|load)|reduce (?:the )?reading)\b/;
+  const advice = /^(?:suggest|recommend|propose|give me (?:some )?(?:suggestions|recommendations)|what (?:changes|adjustments|supports|would you|do you)|how (?:can|could|should|would) (?:i|we|you)|help me)\b/.test(text);
+  const terms = text.normalize('NFC').replace(/[\u0640\u064b-\u065f\u0670]/g,'');
+  const localized = /^(?:sugiere|recomienda|sugerir)\s+(?:ajustes|adaptaciones)\b|^(?:c[oó]mo\s+(?:puedo|podr[ií]a|podemos)\s+(?:hacer|adaptar|ajustar|apoyar))\b|^(?:sugg[eè]re|recommande|propose)\s+(?:des\s+)?(?:ajustements?|adaptations?)\b|^(?:comment\s+(?:puis-je|pouvons-nous|peut-on)\s+(?:rendre|adapter|ajuster|soutenir))\b|^(?:sugira|recomende)\s+(?:ajustes|adapta[cç][oõ]es)\b|^(?:schlage|empfiehl)\s+(?:anpassungen)\b|^(?:suggerisci|consiglia)\s+(?:adattamenti|aggiustamenti)\b|^(?:zaproponuj|zasugeruj)\s+(?:dostosowania|zmiany)\b|^(?:предложи|посоветуй|запропонуй)\s+(?:изменения|адаптац|зміни)|^(?:đề xuất|gợi ý)\s+(?:điều chỉnh)|^(?:magmungkahi ng|irekomenda ang)\s+(?:mga\s+)?(?:pag-aayos|pagsasaayos)|^(?:sijere|rekòmande)\s+(?:ajisteman|adaptasyon)|^(?:建议|建議|請建議|请建议).*(?:调整|調整)|調整を提案|조정을 제안|^(?:اقترح|اقتراح)\s+تعديلات|^كيف\s+(?:يمكنني|يمكننا)\s+(?:جعل|تعديل|تكييف|دعم)/.test(terms) || _moreLocalizedSuggest.test(terms);
+  const types = _suggestTypes.filter(([,pattern])=>pattern.test(terms)).map(([type])=>type);
+  // A named, unsupported activity should not open the current panel by accident.
+  if (!types.length && /\b(?:flash[- ]?cards?|timelines?|memory[- ]?aids?|applied[- ]?challenges?|cloze|word search|crosswords?|sequence builder|number line|matching game|tarjetas|línea de tiempo|ayudas? de memoria|desaf[ií]os? aplicados?|cartes? m[eé]moire|frises? chronologiques?|aides?-m[eé]moire|cart[oõ]es? de mem[oó]ria|linha do tempo|lernkarten|zeitstrahl|fiszki|oś czasu|thẻ ghi nhớ|dòng thời gian)\b|(?:^|\s)d[eé]fis? appliqu[eé]s?(?=$|[\s.,!?;:])|флеш[- ]?карт|лент\w+ времени|闪卡|閃卡|時間軸|时间轴|フラッシュカード|플래시카드|بطاقات المراجعة|الخط الزمني|وسائل التذكر|التحدي التطبيقي/.test(terms)) return null;
+  const across = /\b(?:lesson|resources|across|activities|materials|everything|lección|recursos|actividades|materiales|le[cç]on|ressources?|activit[eé]s?|li[cç][aã]o|aula|lektion|unterricht|lezione|risorse|lekcj[ai]|zasoby|bài học|tài nguyên|aralin|lesyon|resous)\b|урок|ресурс|课程|課程|授業|레슨|수업|الدرس|الموارد|الأنشطة/.test(terms) || _moreAcrossWords.test(terms) || types.length > 1;
+  // General requests for reading support already offer several creation actions.
+  // Open the adjustment review only for a stated scope or an explicit request.
+  if (!localized && !across && !types.length && !/\b(?:adjustments?|adaptations?)\b/.test(text) &&
+      !(active && /\b(?:this (?:one|resource|activity|material)|here)\b/.test(text))) return null;
+  if (!localized && !(advice && (support.test(text) || /\b(?:changes|improvements|modifications|suggestions|recommendations)\b/.test(text) && (across || types.length))) &&
+      !(across && /^(?:make|adapt|adjust|revise|differentiate|simplify)\b/.test(text) && /\b(?:more accessible|struggling readers|easier to read|more support|differentiate|more independent|more challenging|across)\b/.test(text))) return null;
+  const goal = /\b(?:without lowering|keep (?:the )?rigor|accessible|struggling readers|easier to read|reading (?:load|effort)|m[aá]s accesible|facilitar la lectura|plus accessible|faciliter la lecture|plus facile [aà] lire|mais acess[ií]vel|leichter zu lesen|zug[aä]nglicher|pi[uù] accessibile|bardziej dost[eę]pne|dễ đọc hơn|mas madaling basahin|pi aksesib)\b|доступн|проще читать|更易读|更易讀|読みやすく|읽기 쉽게|تيسير القراءة|أسهل للقراءة/.test(terms) ? 'access'
+    : /\b(?:independen\w+|less (?:help|support)|remove scaffolds|autonomía|independencia|autonomie|ind[eé]pendance|plus autonome|autonomia|selbst[aä]ndig|samodzieln\w+|tự lập|malaya|otonomi)\b|самостоятел|自主|独立|自立|자립|استقلالية/.test(terms) ? 'independence'
+    : /\b(?:more challenging|extend|challenge|deeper|deepen|advanced|higher.order|profundizar|más desafiante|approfondir|plus exigeant|plus complexe|mais desafiador|anspruchsvoller|pi[uù] impegnativo|trudniejsz\w+|thử thách hơn|mas mapanghamon|pi difisil)\b|сложн|глубже|更具挑战|更具挑戰|より難しく|심화|تعميق التفكير/.test(terms) ? 'extend'
+    : /\b(?:guidance|more (?:help|support)|step.by.step|scaffold\w+|additional support|más orientación|más apoyo|plus de guidage|plus d['’]aide|plus de soutien|mais apoio|mais orienta[cç][aã]o|mehr unterst[uü]tzung|pi[uù] supporto|wi[eę]cej wsparcia|thêm hỗ trợ|higit pang gabay|plis sipò)\b|(?:^|\s)[eé]tape par [eé]tape\b|больше поддержк|更多支持|更多指导|サポートを増やす|지원 추가|مزيد من التوجيه|مزيد من الدعم/.test(terms) ? 'guide' : 'access';
+  const single = !across && active && (!types.length || types.includes(active) || active === 'outline' && types[0] === 'note-taking');
+  return single ? { id:'suggest_resource_adjustments', params:{goal}, edit:true }
+    : { id:'suggest_lesson_adjustments', params:{goal,...(types.length ? { resources:types.join(',') } : {})},edit:true };
+}
+function detectAdjustmentRequest(text, ctx) {
+  if (!ctx?.typedAdjustments || ctx.generationBusy || !ctx.isTeacherMode || ctx.isIndependentMode || ctx.isParentMode || ctx.isStudentLinkMode) return null;
+  const request = _resourceRequest(text,ctx.adjustmentType);
+  if (!request?.edit || !Object.keys(request.params).length) return null;
+  return request;
+}
+
+// Resolve one teacher request into choices that exist in a native editor.
+// Never treat an unavailable edit as permission to generate a replacement.
+function _otherResourceRequest(text, active) {
+  if (!text || text.length > 390 || /\b(?:then|after that|followed by|whole lesson|across resources)\b|[;\n]|\band\s+(?:generate|create|open|send|share|publish)\b/.test(text)) return null;
+  const norm = text.normalize('NFC').replace(/[\u0640\u064b-\u065f\u0670]/g, '').replace(/^[¿¡]+/, '');
+  const matches = ['directions','faq','quiz','glossary','sentence-frames','math','note-taking','analysis','simplified']
+    .filter(type => _suggestTypeMap[type].test(norm) || (_directExtras[type] && _directExtras[type].test(norm)));
+  if (matches.length > 1) {
+    // “Sentence starter” and “definitions” can be a support, not a second resource.
+    if (matches.includes('directions') && matches.includes('sentence-frames') && /sentence starters?/.test(text)) matches.splice(matches.indexOf('sentence-frames'),1);
+    if (matches.includes('faq') && /\bdefinitions?\b/.test(text) && matches.includes('glossary')) matches.splice(matches.indexOf('glossary'),1);
+  }
+  const open = active === 'outline' ? 'note-taking' : active;
+  const type = matches[0] || open, editor = _editorFor(type);
+  if (!editor || matches.length > 1 || /^(?:how|where|why|what|show me|tell me|explain how|do not|don't|never)\b/.test(text)) return null;
+  const create = /^(?:create|generate|make|build|design|draft|crea|genera|diseña|cr[eé]e|g[eé]n[eè]re|con[cç]ois)\b|^(?:أنشئ|انشئ)(?=\s|$)/u.test(norm);
+  const editVerb = /^(?:adjust|adapt|revise|simplify|shorten|expand|change|differentiate|improve|reduce|increase|give|break|split|turn|reword|lower|raise|scaffold|fill|hide|remove|add|include|keep|use|provide|offer|show|explain|clarify|start|leave|highlight|ajusta|adapta|simplifica|acorta|ampl[ií]a|cambia|reduce|agrega|a[nñ]ade|incluye|haz|divide|explica|resalta|usa|utiliza|ajuste|adapte|simplifie|raccourcis|d[eé]veloppe|modifie|r[eé]duis|ajoute|inclus|rends|divise|explique|surligne|utilise|simplifique|encurte|adicione|destaque|torne|passe|vereinfache|k[uü]rze|erg[aä]nze|f[uü]ge|mache|markiere|semplifica|accorcia|aggiungi|rendi|evidenzia|upro[sś][cć]|skr[oó][cć]|dodaj|podkre[sś]l|l[aà]m|r[uú]t|th[eê]m|đơn giản|pasimplehin|idagdag|senplifye|ajoute)\b|^(?:عدل|بسط|اختصر|وسع|غير|أضف|اضف|اجعل|قسم|اشرح|أبرز|ابرز|استخدم|упрости|сократи|добавь|сделай|выдели|спрости|скороти|додай|зроби|виділи)(?=\s|$)|^(?:简化|簡化|缩短|縮短|添加|增加|突出|简明|簡明|シンプルに|追加|단순화|추가)/u.test(norm);
+  const referencesCurrent = /\b(?:this|these|my|our|current|existing|it|the same|a (?:new )?copy of|version of|este|esta|estos|estas|mi|mis|ce|cet|cette|ces|mon|ma|mes|notre|nos|esse|essa|dieser|diese|dieses|questo|questa|ten|ta|to|này|ito|sa a)\b|هذا|هذه|этот|эта|это|цей|ця|це|这|這|この|이/.test(norm) ||
+    /^make the (?:quiz|glossary|directions|faq|writing|math|notes|word problems)/.test(text);
+  if (!matches.length && (!open || !/\b(?:wording|reading (?:level|version)|word bank|blanks?|[a-z-]+ support|more challenging|thinking skills|shorter sentences?|preserv(?:e|ing)|less support|more support|fewer (?:answers|choices)|analog(?:y|ies)|examples?|one step|step.by.step|explain vocabulary|this resource)\b/.test(text))) return null;
+  if (!create && !editVerb) return null;
+  if (type === 'directions' && /^(?:change|edit|write) (?:assignment )?directions[.!?]?$/.test(text)) return null;
+  const newRequest = /^(?:create|generate|make|build|design|draft) (?:me )?(?:an? |some |new |another )/.test(text) &&
+    !/\b(?:copy|version) of\b/.test(text);
+  const edit = editVerb || (!newRequest && referencesCurrent) || !matches.length || type === 'analysis';
+  const generate = Object.entries(_generateProfiles).find(([,v]) => v[0] === type)?.[0] ||
+    (type === 'simplified' ? 'generate_simplified' : '');
+  if (!edit && !generate) return null;
+  const params = {};
+  const yes = (noun) => {
+    const re = '(?:' + noun + ')';
+    if (new RegExp("\\b(?:no|without|hide|remove|skip|avoid|(?:do not|don't) (?:add|include|give|show|use|explain)) (?:a |an |the |any |more |extra |short |existing |new |real.world )*" + re + "\\b").test(text)) return 'hide';
+    return new RegExp('\\b' + re + '\\b').test(text) ? 'show' : '';
+  };
+  const extra = (key, noun) => { if (yes(noun) === 'show') params[key] = 'add'; };
+  const toggle = (key, noun) => { const state = yes(noun); if (state) params[key] = state; };
+  const ordinal = 'kindergarten first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth'.split(' ');
+  const level = text.match(/\b(?:grade\s*([1-9]|1[0-2]|k)|([1-9]|1[0-2])(?:st|nd|rd|th)?[ -]grad(?:e|ers?)|(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)[ -]grad(?:e|ers?)|kindergarten)\b/);
+  const number = level && (level[3] ? ordinal.indexOf(level[3]) : Number(level[1] || level[2]) || 0);
+  if (_allowsReading(type) && level && number >= 0) params[edit ? 'reading' : 'grade'] = _adjustReading.values[number+2];
+  else if (_allowsReading(type) && edit && !/\b(?:keep|same|without changing) (?:the )?(?:reading (?:level|grade)|wording)\b/.test(text)) {
+    if (/\b(?:simplify|simpler|more accessible|plain language|easier (?:definitions?|wording|to read)|lower the reading level|simplifica|m[aá]s simples?|m[aá]s sencillos?|m[aá]s f[aá]cil de leer|simplifie|plus simples?|plus facile [aà] lire|simplifique|mais simples?|mais f[aá]cil de ler|vereinfache|einfacher|semplifica|pi[uù] semplice|upro[sś][cć]|prostszy|đơn giản|dễ hơn|pasimplehin|senplifye|pi senp)\b|بسط|أبسط|ابسط|أسهل للقراءة|упрости|проще|спрости|простіше|简化|簡化|简单|簡單|シンプル|単純|간단|단순화/.test(norm)) params.reading = 'simpler';
+    else if (/\b(?:more complex|increase the reading level|raise the reading level|m[aá]s complejo|plus complexe)\b|أكثر تعقيدا/.test(norm)) params.reading = 'more complex';
+    else if (['analysis','simplified'].includes(type) && /\b(?:harder|more challenging)\b/.test(text)) params.reading = 'slightly harder';
+  }
+  const n = text.match(/\b(\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:answer )?(?:choices?|options?|blanks?)\b/);
+  const count = n && (/^\d/.test(n[1]) ? +n[1] : 'zero one two three four five six seven eight nine ten eleven twelve'.split(' ').indexOf(n[1]));
+  const explain = '(?:word help|difficult (?:words?|vocabulary)|unfamiliar (?:words?|vocabulary)|vocabulary (?:help|support)|explain (?:the )?(?:vocabulary|terms|words))';
+  switch (type) {
+    case 'quiz':
+      if (n && !/blanks?/.test(n[0])) params.choices = count;
+      else if (/\b(?:reduce|fewer) (?:answer )?choices\b|\b(?:menos opciones|reducir (?:las )?opciones|moins de choix|r[eé]duire (?:les )?choix)\b|خيارات أقل|تقليل الخيارات/.test(norm)) params.choices = 3;
+      if (/\b(?:same (?:thinking|rigor|cognitive)|(?:without|do not|don't) (?:lowering|reducing|changing|change|lower|reduce)|keep (?:the )?(?:rigor|thinking|cognitive))\b/.test(text)) params.thinking = 'keep';
+      else if (/\b(?:recall|identify)\b/.test(text)) params.thinking = 'recall';
+      else if (/\b(?:apply|application)\b/.test(text)) params.thinking = 'apply';
+      else if (/\b(?:reasoning|analyze|analyse|higher.order)\b/.test(text)) params.thinking = 'reason';
+      extra('clue','clues?|hints?');
+      if (!params.clue && /\b(?:pistas?|indices?|dicas?|hinweise?|suggerimenti|podpowiedzi|gợi ý|pahiwatig|endis)\b|تلميح(?:ات)?|подсказк|підказк|提示|ヒント|힌트/.test(norm)) params.clue = 'add';
+      extra('vocabulary',explain);
+      if (/\b(?:reword|simplify|rewrite) (?:the )?(?:distractors|incorrect choices)\b/.test(text)) params.distractors = 'add';
+      break;
+    case 'faq':
+      if (/\b(?:quick|one.sentence|shortest|respuestas? r[aá]pidas?|r[eé]ponses? rapides?|respostas? r[aá]pidas?)\b|إجابة سريعة/.test(norm)) params.depth = 'quick answer';
+      else if (/\b(?:brief|shorten|shorter|concise|m[aá]s breves?|breves?|acorta|plus br[eè]ves?|raccourcis|encurte|kurz|k[uü]rze|brevi|accorcia|kr[oó]tszy|skr[oó][cć]|ngắn hơn)\b|مختصر|اختصر|короче|коротше|简短|簡短|短く|짧게/.test(norm)) params.depth = 'brief';
+      else if (/\b(?:deeper|in.depth|m[aá]s profundos?|plus approfondies?)\b|أعمق|اعمق/.test(norm)) params.depth = 'deeper';
+      else if (/\b(?:detail|detailed|expand|longer|m[aá]s detallados?|ampl[ií]a|plus d[eé]taill[eé]es?|d[eé]veloppe)\b|مفصل|وسع/.test(norm)) params.depth = 'detailed';
+      toggle('evidence','evidence|source support|supporting text');
+      extra('misconceptions','misconceptions?|mix.ups?'); extra('followUp','follow.up(?: questions?)?|thinking questions?');
+      extra('vocabulary',explain);
+      break;
+    case 'glossary':
+      extra('pronunciation','pronunciations?|syllables?');
+      if (!params.pronunciation && /\b(?:pronunciaci[oó]n|s[ií]labas|prononciation|syllabes|pron[uú]ncia|aussprache|pronuncia|wymowa|phát âm)\b|النطق|المقاطع|произношени|вимов|发音|發音|発音|발음/.test(norm)) params.pronunciation = 'add';
+      break;
+    case 'sentence-frames':
+      if (/\b(?:less support|short starters?|lighter|less scaffolding|fewer words|menos apoyo|inicios? cortos?|moins de soutien|amorces? courtes?)\b|دعم أقل/.test(norm)) params.support = 'starters';
+      else if (/\b(?:independent(?:ly)?|no (?:support|starters|frames)|without (?:support|starters|frames)|independiente|sin apoyo|autonome|sans soutien|sans aide)\b|بدون دعم|مستقل/.test(norm)) params.support = 'independent';
+      else if (/\b(?:partial|half|parcial|partiels?)\b|جزئي/.test(norm)) params.support = 'partial frames';
+      else if (/\b(?:more support|more help|full|stronger|more scaffolding|m[aá]s apoyo|marcos completos|plus de soutien|cadres? complets?)\b|دعم كامل|مزيد من الدعم/.test(norm)) params.support = 'full frames';
+      break;
+    case 'math':
+      if (/\b(?:break|split|smaller steps|pasos m[aá]s peque[nñ]os)\b|(?:^|\s)[eé]tapes? plus petites?\b|خطوات أصغر/.test(norm)) params.task = 'steps';
+      if (/\b(?:explain|justify|reasoning|razonamiento|justifica|raisonnement|justifie)\b|التفكير|اشرح السبب/.test(norm)) params.task = 'reasoning';
+      if (/\b(?:another|second|different) (?:way|method|strategy)\b|\b(?:otro m[eé]todo|autre m[eé]thode)\b|طريقة أخرى/.test(norm)) params.task = 'another method';
+      if (/\b(?:step.by.step|plan|guided steps|paso a paso)\b|(?:^|\s)[eé]tape par [eé]tape\b|خطوة بخطوة/.test(norm)) params.guidance = 'step by step';
+      else if (/\b(?:cue|hint|first step|getting started|pista inicial|pista|indice de d[eé]part|indice)\b|تلميح/.test(norm)) params.guidance = 'starting cue';
+      if (/\b(?:no|without|remove) (?:extra )?(?:cues?|hints?|prompts?|help|support)\b|\b(?:sin (?:pistas|apoyo)|sans (?:indices?|soutien|aide))\b|بدون تلميحات/.test(norm)) params.guidance = 'none';
+      break;
+    case 'note-taking':
+      toggle('bank','word bank');
+      if (!params.bank && /\b(?:banco de palabras|banque de mots|wortbank|banca delle parole|bank s[lł][oó]w|ngân hàng từ)\b|بنك الكلمات|банк слов|詞庫|词库|単語バンク|단어 은행/.test(norm)) params.bank = /\b(?:sin|oculta|quita)\s+banco de palabras\b|\b(?:sans|masque|retire)\s+(?:la\s+)?banque de mots\b|\b(?:sem|oculte)\s+(?:o\s+)?banco de palavras\b|\bohne\s+wortbank\b|\bsenza\s+banca\b|بدون بنك الكلمات|без банка слов|无词库|無詞庫/.test(norm) ? 'hide' : 'show';
+      if (/\b(?:half|la mitad)\b|(?:^|\s)la moiti[eé](?=$|[\s.,!?;:])|نصف/.test(norm)) params.amount = 'half';
+      else if (/\b(?:completed|fill (?:in )?all|no blanks|fully filled)\b/.test(text)) params.amount = 'completed';
+      else if (/\b(?:every point|each point|all blanks|blank in each)\b/.test(text)) params.amount = 'every point';
+      else if (n && /blanks?/.test(n[0])) params.blanks = count;
+      break;
+    case 'directions':
+      if (/\b(?:one (?:step|instruction)|step.by.step|guided|paso a paso|un paso a la vez|une [eé]tape [aà] la fois|passo a passo|schritt f[uü]r schritt|passo dopo passo|krok po kroku|từng bước)\b|(?:^|\s)[eé]tape par [eé]tape\b|خطوة بخطوة|шаг за шагом|крок за кроком|一步一步|逐步|一歩ずつ|단계별/.test(norm)) params.pace = 'one step';
+      else if (/\b(?:chunk|chunked|pairs|two steps|short groups|smaller groups|grupos cortos|petits groupes|groupes courts)\b|مجموعات قصيرة/.test(norm)) params.pace = 'short groups';
+      else if (/\b(?:concise|shorten|shorter|conciso|acorta|concises?|raccourcis)\b|مختصر|اختصر/.test(norm)) params.pace = 'concise';
+      else if (/\bindependent\b/.test(text)) params.pace = 'independent planning';
+      toggle('actions','action words?|action verbs?'); toggle('checkpoints','checkpoints?|self.checks?');
+      if (!params.actions && /\b(?:(?:verbos|palabras) de acci[oó]n|(?:verbes?|mots?) d['’]action)\b|أفعال/.test(norm)) params.actions = 'show';
+      if (!params.checkpoints && /\b(?:puntos de control|points? de (?:contr[oô]le|v[eé]rification))\b|نقاط تحقق/.test(norm)) params.checkpoints = 'show';
+      extra('starters','(?:response|sentence) starters?'); extra('vocabulary',explain);
+      break;
+    case 'analysis': case 'simplified':
+      if (/\b(?:shorter sentences?|short sentences?|split (?:long )?sentences|oraciones m[aá]s cortas|frases m[aá]s cortas|phrases? plus courtes?)\b|جمل أقصر|جمل اقصر/.test(norm)) params.sentences = 'shorter';
+      if (/\b(?:preserv(?:e|ing)|keep(?:ing)?|retain(?:ing)?)\b.*\b(?:terms?|vocabulary|key words)\b|\b(?:mantener|conservar|garder|pr[eé]server)\s+(?:el\s+|le\s+)?vocabulario|\b(?:conserver|garder|pr[eé]server)\s+(?:le\s+)?vocabulaire\b|حافظ على المصطلحات/.test(norm)) params.vocabulary = 'preserve';
+      else if (yes(explain) === 'show') params.vocabulary = 'explain';
+      if (/\b(?:same|similar|current|original) length\b|\bkeep (?:the )?length\b/.test(text)) params.length = 'keep';
+      break;
+  }
+  if (type === 'faq' || type === 'glossary') {
+    extra('examples', 'examples?|sample sentences?'); extra('analogy', 'analog(?:y|ies)|comparisons?');
+    if (!params.examples && /\b(?:ejemplos?|exemples?|exemplos?|beispiele?|esempi|przyk[lł]ady|halimbawa|egzanp)\b|(?:^|\s)ví dụ(?=$|[\s.,!?;:])|أمثلة|مثال|пример|приклад|例子|例|예시/.test(norm)) params.examples = 'add';
+    if (!params.analogy && /\b(?:analog[ií]as?|analogies?)\b|تشبيه/.test(norm)) params.analogy = 'add';
+  }
+  if (!edit && type === 'note-taking' && /\bguided[- ]notes\b/.test(text) && !params.amount && !params.blanks && !params.bank) {
+    params.amount = 'every point';
+  }
+  // Keep the ordinary generators, the direction composer and lesson planning
+  // untouched for requests that do not ask for an adjustment.
+  if (!Object.keys(params).length && (!edit || !matches.length || !/^(?:adjust|revise|differentiate|adapt)\b/.test(text))) return null;
+  return { id: edit ? editor[0] : generate, params, edit };
+}
+
+function _resourceRequest(raw, active) {
+  const advice = adjustmentRequest(raw, active);
+  if (advice) return advice;
+  let text = String(raw || '').trim().toLowerCase()
+    .replace(/^(?:(?:can|could|would) you\s+)?(?:please\s+)?(?:help me\s+)?/, '');
+  if (!/\b(?:anchor[- ]chart|concept[- ]sort|card[- ]sort|sorting activity)\b/.test(text)) {
+    text = text.replace(/\b(this|my|our|the current) chart\b/g, '$1 anchor chart')
+      .replace(/\b(this|my|our|the current) sort\b/g, '$1 concept sort');
+  }
+  const norm = text.normalize('NFC').replace(/[\u0640\u064b-\u065f\u0670]/g, '').replace(/^[¿¡]+/, '');
+  const chart = _suggestTypeMap['anchor-chart'].test(norm) || /\bclass posters?\b/.test(norm);
+  const sort = _suggestTypeMap['concept-sort'].test(norm) || /\bsorting activit(?:y|ies)\b/.test(norm);
+  if (!chart && !sort) return _otherResourceRequest(text, active);
+  if (chart === sort || text.length > 300 || /\b(?:then|after that|followed by)\b|\band\s+(?:generate|make|create|open|send|share|publish)\b/.test(text)) return null;
+  if (/^(?:show|give) (?:me )?(?:an?|the|this|my|our) (?:anchor chart|concept sort|card sort)\b/.test(text)) return null;
+  const edit = /^(?:adjust|adapt|change|revise|edit|simplify|shorten|expand|highlight|modify|improve|differentiate|update|reduce|increase|add|include|remove|hide|show|require|give|use|turn|ajusta|adapta|simplifica|acorta|ampl[ií]a|resalta|agrega|a[nñ]ade|cambia|haz|usa|ajuste|adapte|simplifie|raccourcis|d[eé]veloppe|surligne|ajoute|modifie|rends|utilise|simplifique|encurte|adicione|destaque|vereinfache|markiere|f[uü]ge|semplifica|evidenzia|aggiungi|dodaj|podkre[sś]l|th[eê]m|idagdag)\b|^(?:عدل|بسط|اختصر|وسع|أبرز|ابرز|أضف|اضف|اجعل|استخدم|выдели|добавь|упрости|виділи|додай|спрости)(?=\s|$)|^(?:添加|增加|高亮|突出|简化|簡化|追加|추가)/u.test(norm)
+    || /^(?:make|create|build|generate)\b.*\b(?:this|my|our|the current|the existing|a copy of|a version of)\s+(?:[a-z]+[ -]){0,3}(?:anchor[- ]chart|concept[- ]sort|card[- ]sort|reference chart|class poster|sorting activity)\b/.test(text)
+    || /^make the (?:anchor[- ]chart|concept[- ]sort|card[- ]sort|reference chart|class poster|sorting activity)\b/.test(text);
+  if (!edit && !/^(?:make|create|generate|build|design)\b/.test(text)) return null;
+  const id = (edit ? 'adjust_' : 'generate_') + (chart ? 'anchor_chart' : 'concept_sort');
+  const params = {};
+  const explicit = (word, yes = 'show', no = 'hide') => {
+    const noun = '(?:' + word + ')';
+    const negative = '(?:no|without|remove|hide|skip|turn off|(?:do not|don.t) (?:include|show|add|use|require))';
+    const qualifier = '(?:(?:a|the|any|all|existing|worked|picture|category)\\s+)*';
+    const list = '(?:(?:hints?|pictures?|images?|reasons?|explanations?|examples?|sentence starters?|category descriptions?)(?:,\\s*|\\s+(?:or|and)\\s+))*';
+    if (new RegExp('\\b' + negative + '\\s+' + qualifier + list + noun + '\\b').test(text)) return no;
+    if (new RegExp('\\b' + noun + '\\b').test(text)) return yes;
+  };
+  const grade = text.match(/\b(?:grade\s*([1-9]|1[0-2]|k)|([1-9]|1[0-2])(?:st|nd|rd|th)?[- ]grade|kindergarten)\b/);
+  if (grade) params[edit ? 'reading' : 'grade'] = _adjustReading.values[2 + (Number(grade[1] || grade[2]) || 0)];
+  else if (edit && /\b(?:simplify|simpler|easier to read|easier wording|simplifica|m[aá]s simples?|simplifie|plus simples?)\b|بسط|أبسط|ابسط/.test(norm)) params.reading = 'simpler';
+  else if (edit && /\bmore complex\b/.test(text)) params.reading = 'more complex';
+  const examples = explicit('(?:completed |worked )?examples?');
+  if (examples) params.examples = examples;
+  else if (/\b(?:ejemplos?|exemples?)\b|أمثلة|مثال/.test(norm)) params.examples = 'show';
+  if (chart) {
+    if (/\b(?:key points?|main points?|one point|puntos clave|points? cl[eé]s?)\b|النقاط الرئيسية/.test(norm)) params.detail = 'key points';
+    else if (/\b(?:brief|shorten|shorter|concise|less detail|m[aá]s breves?|acorta|plus br[eè]ves?|raccourcis)\b|مختصر|اختصر/.test(norm)) params.detail = 'brief';
+    else if (/\b(?:in[- ]depth|very detailed|m[aá]s profundos?|plus approfondies?)\b|أعمق|اعمق/.test(norm)) params.detail = 'in depth';
+    else if (/\b(?:expand|expanded|detailed|more detail(?:ed)?|longer|ampl[ií]a|d[eé]veloppe)\b|مفصل|وسع/.test(norm)) params.detail = 'expanded';
+    if (edit && (/\bhighlight\b.*\b(?:terms?|vocabulary|words?)\b/.test(text) || /\b(?:resalta|surligne|destaque|markiere|evidenzia|podkre[sś]l)\b.*\b(?:t[eé]rminos|vocabulario|palabras|termes?|vocabulaire|mots?|termos|vocabul[aá]rio|begriffe|w[oö]rter|termini|parole|terminy|s[lł]owa)\b|أبرز.*المصطلحات|ابرز.*المصطلحات|выдели.*термин|виділи.*термін|突出.*术语|高亮.*术语|突出.*術語/.test(norm)) && !/\b(?:no|do not|don.t|without) highlight/.test(text)) params.vocabulary = 'highlight';
+    if (explicit('sentence starters?') === 'show') params.starters = 'add';
+    if (explicit('(?:common )?(?:misconceptions?|mix[- ]?ups?)') === 'show') params.misconceptions = 'add';
+  } else {
+    const support = text.match(/\b(guided|supported|standard|challenging|advanced|independent)\b/);
+    if (support) params.support = support[1] === 'independent' ? 'advanced' : support[1];
+    else if (/\b(?:easier|more support|fewer cards|m[aá]s apoyo|menos tarjetas|plus de soutien|moins de cartes)\b|مزيد من الدعم|بطاقات أقل/.test(norm)) params.support = 'guided';
+    else if (/\b(?:harder|more cards|m[aá]s dif[ií]cil|m[aá]s tarjetas|plus difficile|plus de cartes)\b|أصعب|بطاقات أكثر/.test(norm)) params.support = 'challenging';
+    const count = text.match(/\b(\d{1,3}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -](?:playable |practice )?(?:cards?|items?)\b/);
+    if (count) params.cards = /^\d/.test(count[1]) ? Number(count[1]) : 'zero one two three four five six seven eight nine ten eleven twelve'.split(' ').indexOf(count[1]);
+    const pictures = explicit('pictures?|images?|visual cues?|picture cues?');
+    const hints = explicit('hints?|category descriptions?');
+    if (pictures) params.pictures = pictures;
+    if (hints) params.hints = hints;
+    else if (/\b(?:pistas?|indices?|dicas?|hinweise?|suggerimenti|podpowiedzi|gợi ý|pahiwatig|endis)\b|تلميح(?:ات)?|подсказк|підказк|提示|ヒント|힌트/.test(norm)) params.hints = 'show';
+    if (explicit('reasons?|reasoning|explanations?') === 'hide' || /\b(?:optional reasons?|reasons? optional|don.t require (?:a )?reason|do not require (?:a )?reason)\b/.test(text)) params.reasons = 'optional';
+    else if (/\b(?:reasons?|reasoning|justify|justify each|explain|explanations?)\b/.test(text)) params.reasons = 'require';
+    if (edit && /\b(?:new|different|alternative|another) (?:practice )?(?:set|cards)\b/.test(text)) params.practice = 'new';
+  }
+  return { id, params, edit };
+}
+
+
+// A planner can suggest an action, but it cannot supply unstated settings.
+// Scope any suggestion to one matching clause. A grade, count or difficulty
+// for a different step must not replace the resource's normal defaults.
+function _statedResourceOptions(text, id, proposed) {
+  if (id === 'suggest_lesson_adjustments' || id === 'suggest_resource_adjustments') {
+    const request = adjustmentRequest(text);
+    return request?.id === id ? request.params : {};
+  }
+  if (!/^(?:adjust|generate)_(?:anchor_chart|concept_sort)$/.test(id) && !_generateProfiles[id] &&
+      !Object.values(_resourceEditors).some(row => row[0] === id) && id !== 'generate_simplified') return proposed;
+  const clauses = String(text || '').split(/;|\n+|\b(?:and then|then|after that|followed by)\b|\band\s+(?=(?:generate|make|create|build|design|adjust|revise|open|send|share|publish)\b)/i);
+  const matches = clauses.map(clause => _resourceRequest(clause)).filter(request => request?.id === id);
+  if (matches.length !== 1) {
+    // Existing lesson plans can propose a bounded grade for the reading.
+    // Resource-specific preferences still require an explicit request.
+    if (id === 'generate_simplified' && _commandSummaryGrade(proposed?.grade)) return { grade: proposed.grade };
+    return {};
+  }
+  const stated = matches[0].params;
+  return Object.fromEntries(Object.entries(stated).filter(([key, value]) => value === proposed?.[key]));
+}
 async function routeUtterance(ctx, rawText, opts = {}) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   if (_isPrivateRecognitionText(rawText)) return _privateRecognitionResult(rawText);
   const text = String(rawText || '').trim();
@@ -7937,6 +8605,12 @@ async function routeUtterance(ctx, rawText, opts = {}) { if (ctx && typeof ctx.t
     if (opts.preview) return { handled: false, preview: true, commandId: cmd.id, label: cmd.label, params: safeParams, via, destructive: !!cmd.destructive, confirmation: cmd.destructive ? _commandConfirmationText(cmd, ctx, t) : '' };
     return executeCommand(ctx, cmd, safeParams, { confirmed: !!opts.confirmed, via });
   };
+  const resource = _resourceRequest(text, ctx?.adjustmentType);
+  if (resource) {
+    const command = commands.find(c => c.id === resource.id);
+    if (command) return _runCmd(command, 'grammar', resource.params, 1);
+    if (resource.edit) return null;
+  }
   for (const g of _grammars) {
     const m = text.match(g.re);
     if (m) {
@@ -7979,7 +8653,7 @@ async function routeUtterance(ctx, rawText, opts = {}) { if (ctx && typeof ctx.t
     if (j && j.commandId && typeof j.confidence === 'number' && j.confidence >= 0.7) {
       const cmd = commands.find((c) => c.id === j.commandId);
       if (opts.preview && cmd && _deferToPlanner(cmd, text)) return null;
-      if (cmd) return _runCmd(cmd, 'ai', _statedParamsOnly(text, j.params), j.confidence);
+      if (cmd) return _runCmd(cmd, 'ai', _statedResourceOptions(text, cmd.id, _statedParamsOnly(text, j.params)), j.confidence);
     }
   } catch (error) { if (error && error.name === 'AbortError') throw error; }
   return null;
@@ -8368,7 +9042,9 @@ function _cleanPlanParams(p) {
 // Ordinary chains stay compact, Demo Autopilot may use 16 steps, and complete
 // lesson-creation goals reuse the 24-step Agent Core CommandWorkflow horizon.
 // or null. Nothing here executes — the caller must confirm + runPlan.
-async function planUtterance(ctx, rawText, opts = {}) { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
+async function planUtterance(ctx, rawText, opts = {}) {
+  if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t;
+  if (_resourceRequest(rawText, ctx?.adjustmentType)?.edit) return null;
   if (_isPrivateRecognitionText(rawText)) return null;
   const text = String(rawText || '').trim();
   if (!text) return null;
@@ -8421,7 +9097,7 @@ async function planUtterance(ctx, rawText, opts = {}) { if (ctx && typeof ctx.t 
     if (steps.some((s) => !known.has(s.commandId))) return null;
     const cleanSteps = steps.map((s) => ({
       commandId: s.commandId,
-      params: _cleanPlanParams(s.params),
+      params: _statedResourceOptions(text, s.commandId, _cleanPlanParams(s.params)),
       why: typeof s.why === 'string' ? s.why.slice(0, 120) : ''
     }));
     const report = validatePlan(ctx, cleanSteps, {
@@ -8565,18 +9241,40 @@ function _deviceStorage() {
   }
   if (!window.__alloDeviceStoragePromise) {
     window.__alloDeviceStoragePromise = new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      if (typeof window.__alloConfigureTrustedScript !== "function") throw new Error("Trusted script delivery is unavailable.");
-      window.__alloConfigureTrustedScript(s, DEVICE_STORAGE_URL);
       // A script that neither loads nor errors would leave this promise
       // pending forever, and every awaiting caller with it. Always settle.
       var settled = false;
       var loadTimer = null;
       var finish = function (fn, arg) { if (settled) return; settled = true; if (loadTimer != null) { clearTimeout(loadTimer); loadTimer = null; } fn(arg); };
       loadTimer = setTimeout(function () { finish(reject, new Error("Device storage module timed out.")); }, 15000);
-      s.onload = function () { finish(resolve, window.alloDeviceStorage); };
-      s.onerror = function () { finish(reject, new Error("Device storage module failed to load.")); };
-      document.head.appendChild(s);
+      var loadFrom = function (url, allowFallback) {
+        var s = document.createElement("script");
+        try {
+          if (typeof window.__alloConfigureTrustedScript !== "function") throw new Error("Trusted script delivery is unavailable.");
+          window.__alloConfigureTrustedScript(s, url);
+        } catch (err) {
+          finish(reject, err);
+          return;
+        }
+        var retryOrReject = function (msg) {
+          if (allowFallback && typeof window.__alloTrustedScriptFallbackUrl === "function") {
+            var fb = window.__alloTrustedScriptFallbackUrl(DEVICE_STORAGE_URL);
+            if (fb && fb !== url) {
+              try { s.remove(); } catch (_) {}
+              loadFrom(fb, false);
+              return;
+            }
+          }
+          finish(reject, new Error(msg));
+        };
+        s.onload = function () {
+          if (window.alloDeviceStorage) finish(resolve, window.alloDeviceStorage);
+          else retryOrReject("Device storage module missing after load.");
+        };
+        s.onerror = function () { retryOrReject("Device storage module failed to load."); };
+        document.head.appendChild(s);
+      };
+      loadFrom(DEVICE_STORAGE_URL, true);
     });
     // A rejected load must not be cached forever: one bad network moment
     // would otherwise disable device storage for the whole session.
@@ -8683,6 +9381,9 @@ var modelCache = {
   // Kokoro's file set is decided by kokoro-js, not by us, so presence is
   // detected rather than enumerated. A cached voice .bin alone is not the model.
   hasKokoro: function () { return modelCache.hasUrlLike(['kokoro', '.onnx']); },
+  hasKokoroFast: async function () {
+    return (await modelCache.hasUrlLike(['runtime_assets/tts/', '.onnx'])) || (await modelCache.hasUrlLike(['heart_v2g_noint8', '.onnx']));
+  },
   // Approximate on-device size of the model cache, for the storage manager.
   cachedBytes: async function () {
     try {
@@ -9600,9 +10301,14 @@ function createVoiceLoop(getCtx, opts = {}) {
       // The bundled Kokoro checkpoint is English-only. For multilingual
       // hands-free replies use the browser's locale-aware speech voices.
       const replyLanguage = String(c && c.voiceLang || "en-US").toLowerCase();
-      if (/^en(?:-|$)/.test(replyLanguage) && window._kokoroTTS && window._kokoroTTS.ready && typeof window._kokoroTTS.speak === "function") {
-        const sel = c && c.selectedVoice;
-        const kv = typeof sel === "string" && /^(?:af_|am_|bf_|bm_)/.test(sel) ? sel : "af_heart";
+      const sel = c && c.selectedVoice;
+      const isFastSel = typeof sel === "string" && /^(?:af_|am_|bf_|bm_)[a-z0-9_]+_fast$/i.test(sel);
+      const useFastReply = isFastSel
+        ? !!(window._kokoroFastTTS && window._kokoroFastTTS.ready && typeof window._kokoroFastTTS.speak === "function")
+        : (!(window._kokoroTTS && window._kokoroTTS.ready) && !!(window._kokoroFastTTS && window._kokoroFastTTS.ready && typeof window._kokoroFastTTS.speak === "function"));
+      const localReplyEngine = useFastReply ? window._kokoroFastTTS : window._kokoroTTS;
+      if (/^en(?:-|$)/.test(replyLanguage) && localReplyEngine && localReplyEngine.ready && typeof localReplyEngine.speak === "function") {
+        const kv = useFastReply ? (isFastSel ? sel : "af_heart_fast") : (typeof sel === "string" && /^(?:af_|am_|bf_|bm_)/.test(sel) ? sel : "af_heart");
         if (replyAudio) { try { replyAudio.pause(); } catch (_) {} replyAudio = null; }
         const kokoroAttempt = ++attemptSerial;
         speaking = true;
@@ -9624,7 +10330,7 @@ function createVoiceLoop(getCtx, opts = {}) {
           }
           return speakWithBrowser();
         };
-        Promise.resolve(window._kokoroTTS.speak(text, kv, voiceRate)).then((url) => {
+        Promise.resolve(localReplyEngine.speak(text, kv, voiceRate)).then((url) => {
           kokoroFinished = true;
           if (speakSerial !== my) return; // superseded while synthesizing
           if (kokoroAttempt !== attemptSerial) return;
@@ -10713,7 +11419,7 @@ const CMD_GROUP = {
   toggle_dictation:'accessibility', toggle_socratic:'accessibility', zen_on:'accessibility', zen_off:'accessibility',
   switch_theme:'display', toggle_color_overlay:'display', toggle_animations:'display',
   pipeline_score:'pipeline', pipeline_issues:'pipeline', pipeline_downloads:'pipeline', pipeline_verification:'pipeline', translate_document:'pipeline',
-  app_tour:'help', pipeline_tour:'help', report_problem:'help',
+  app_tour:'help', pipeline_tour:'help', report_problem:'help', open_keyboard_shortcuts:'help',
   voice_start:'voice', voice_stop:'voice',
   open_stem_lab:'tools', open_stem_tool:'tools', open_storyforge:'tools', open_allohaven:'tools', open_behavior_lens:'tools', open_report_writer:'tools',
   open_symbol_studio:'tools', open_video_studio:'tools', open_cinematic_studio:'tools', open_allo_studio:'tools', open_it_coach:'tools',
@@ -10725,7 +11431,7 @@ const CMD_GROUP = {
   open_research_suite:'navigate', return_to_start:'navigate',
   launch_flashcards:'create', clear_my_answers:'create', clear_workspace:'create', undo_settings:'create', open_persona_chat:'navigate',
   pipeline_fix_again:'pipeline', pipeline_stop:'pipeline', pipeline_new_doc:'pipeline',
-  edit_assignment_directions:'create', open_assessment_builder:'create', open_udl_guide:'help', open_command_blueprints:'create', open_lesson_revision:'create', start_lesson_blueprint:'create', run_lesson_blueprint:'create', plan_full_pack:'create', generate_full_pack:'create', rebuild_lesson_step:'create', apply_lesson_template:'create', create_activity_rubric:'create', share_assignment:'create', preview_assignment_as_student:'navigate', resume_latest_work:'navigate',
+  edit_assignment_directions:'create', generate_math:'create', suggest_resource_adjustments:'create', suggest_lesson_adjustments:'create', ...Object.fromEntries(Object.values(_resourceEditors).map(([id]) => [id, 'create'])), open_assessment_builder:'create', open_udl_guide:'help', open_command_blueprints:'create', open_lesson_revision:'create', open_resource_adjustments:'create', adjust_anchor_chart:'create', adjust_concept_sort:'create', start_lesson_blueprint:'create', run_lesson_blueprint:'create', plan_full_pack:'create', generate_full_pack:'create', rebuild_lesson_step:'create', apply_lesson_template:'create', create_activity_rubric:'create', share_assignment:'create', preview_assignment_as_student:'navigate', resume_latest_work:'navigate',
   next_assignment_step:'navigate', read_assignment_directions:'accessibility', show_success_criteria:'navigate', send_teacher_signal:'live', review_teacher_feedback:'navigate',
   // These 27 were written with double-quoted keys, which the grouping gate's
   // regex did not match, so nothing ever noticed they had no group. Palette
@@ -10746,12 +11452,14 @@ const CMD_GROUP = {
   // W3 (C5): Math Fluency's palette entries. 'tools' rather than 'create',
   // because these open an existing instrument rather than generating a resource.
   open_math_fluency:'tools', open_fluency_maze:'tools', open_word_sounds:'tools',
+  ws_pace_next:'live', ws_pace_prev:'live', ws_pace_reveal:'live', ws_pace_toggle:'live', ws_pace_release:'live',
+  live_poll_toggle_projector:'live', live_poll_toggle_lock:'live', live_poll_share_results:'live',
 };
 const CMD_CONTEXT = {
   pipeline_score:['pipeline'], pipeline_issues:['pipeline'], pipeline_downloads:['pipeline'], pipeline_verification:['pipeline'], pipeline_tour:['pipeline'], translate_document:['pipeline'],
   open_project_save:['content'], open_document_builder:['educatorHub','content'], open_lesson_map:['educatorHub','content'], start_lesson_walkthrough:['content'], open_source_input:['sourceSetup'], open_source_url:['sourceSetup'], open_source_generator:['sourceSetup'], open_history:['content'], open_wizard:['educatorHub'], create_lesson:['educatorHub'], open_translate:['educatorHub','content'],
   open_class_session:['educatorHub','liveSession'], open_class_analytics:['educatorHub','behaviorLens'], open_share_collect:['educatorHub'],
-  open_live_session_center:['liveSession'], open_live_poll:['liveSession'], open_quick_check:['liveSession'], open_pictionary_host:['liveSession'], open_group_tools:['liveSession'], open_student_signal:['liveSession'], open_roster:['educatorHub'], open_project_settings:['educatorHub'],
+  open_live_session_center:['liveSession'], open_live_poll:['liveSession'], open_quick_check:['liveSession'], open_pictionary_host:['liveSession'], open_group_tools:['liveSession'], open_student_signal:['liveSession'], live_poll_toggle_projector:['liveSession'], live_poll_toggle_lock:['liveSession'], live_poll_share_results:['liveSession'], open_roster:['educatorHub'], open_project_settings:['educatorHub'],
   open_notebook:['learningHub'], toggle_socratic:['learningHub'],
   open_video_studio:['educatorHub','videoStudio'], open_cinematic_studio:['educatorHub','videoStudio','cinematicStudio'], open_allo_studio:['educatorHub','alloStudio'],
   open_open_groove:['learningHub','openGroove'], open_timeline_studio:['learningHub','timelineStudio'], open_lingua_practice:['learningHub','content','linguaPractice'], open_test_prep_hub:['learningHub','testPrepHub'], open_research_hub:['learningHub','content','researchHub'], open_lit_lab:['learningHub','litLab'], open_learning_web_explorer:['learningHub','content','learningWebExplorer'], open_mind_map:['educatorHub','content','mindMap'], open_poet_tree:['learningHub','poetTree'],
@@ -10766,7 +11474,7 @@ const CMD_CONTEXT = {
   stop_reading:['reading'], line_spacing_more:['reading'], line_spacing_less:['reading'], open_submission_inbox:['educatorHub'], generate_outline:['content'], export_pack:['content'],
   launch_flashcards:['content','learningHub'], clear_my_answers:['content'], clear_workspace:['content'], open_persona_chat:['content'],
   pipeline_fix_again:['pipeline'], pipeline_stop:['pipeline'], pipeline_new_doc:['pipeline'],
-  edit_assignment_directions:['content'], open_assessment_builder:['educatorHub','content'], open_udl_guide:['educatorHub','content'], open_command_blueprints:['educatorHub','content'], open_lesson_revision:['content'], start_lesson_blueprint:['educatorHub','content'], open_research_suite:['educatorHub'], run_lesson_blueprint:['content'], plan_full_pack:['content'], generate_full_pack:['content'], rebuild_lesson_step:['content'], apply_lesson_template:['content'], create_activity_rubric:['content'], share_assignment:['content'], preview_assignment_as_student:['content'], resume_latest_work:['content'],
+  edit_assignment_directions:['content'], generate_math:['content'], suggest_resource_adjustments:['content'], suggest_lesson_adjustments:['content'], ...Object.fromEntries(Object.values(_resourceEditors).map(([id]) => [id, ['content']])), open_assessment_builder:['educatorHub','content'], open_udl_guide:['educatorHub','content'], open_command_blueprints:['educatorHub','content'], open_lesson_revision:['content'], open_resource_adjustments:['content'], adjust_anchor_chart:['content'], adjust_concept_sort:['content'], start_lesson_blueprint:['educatorHub','content'], open_research_suite:['educatorHub'], run_lesson_blueprint:['content'], plan_full_pack:['content'], generate_full_pack:['content'], rebuild_lesson_step:['content'], apply_lesson_template:['content'], create_activity_rubric:['content'], share_assignment:['content'], preview_assignment_as_student:['content'], resume_latest_work:['content'],
   next_assignment_step:['content'], read_assignment_directions:['content','reading'], show_success_criteria:['content'], send_teacher_signal:['liveSession'], review_teacher_feedback:['content'],
 };
 const GROUP_ORDER = ['navigate','live','create','tools','accessibility','display','pipeline','help','voice'];
@@ -10868,9 +11576,47 @@ function _ensureAlloCommandsA11yCss() {
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-command-progress="true"] [role="progressbar"] > div { background-color: #ffff00 !important; }',
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-command-progress="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
     '@media (forced-colors: active) { [data-allo-command-palette="true"] .allo-docsuite { border: 1px solid CanvasText !important; } [data-allo-command-palette="true"] :focus-visible, [data-allo-command-progress="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
-    '@media (prefers-reduced-motion: reduce) { [data-allo-command-palette="true"], [data-allo-command-palette="true"] *, [data-allo-command-progress="true"], [data-allo-command-progress="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+    '@media (prefers-reduced-motion: reduce) { [data-allo-command-palette="true"], [data-allo-command-palette="true"] *, [data-allo-command-progress="true"], [data-allo-command-progress="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    '@media screen { html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-allo-command-progress="true"] :where(article, [data-allo-progress-pill]) { background-color: var(--allo-rt-surface, #faf5eb) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; color: var(--allo-rt-fg, #1f2937) !important; } html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-allo-command-progress="true"] button { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; border-color: var(--allo-rt-border, #94a3b8) !important; color: var(--allo-rt-fg, #1f2937) !important; } }',
+    '@media print { [data-allo-command-palette="true"], [data-allo-command-progress="true"] { display: none !important; } }',
+    '[data-acmd-end="4"]{inset-inline-end:1rem;}',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-allo-command-palette="true"],[data-allo-command-progress="true"]) button:is(:disabled,[aria-disabled="true"]) { background-color: #1e293b !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }',
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-allo-command-palette="true"],[data-allo-command-progress="true"]) button:is(:disabled,[aria-disabled="true"]), :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-allo-command-palette="true"],[data-allo-command-progress="true"]) button:is(:disabled,[aria-disabled="true"]):hover { background-color: #000000 !important; background-image: none !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }',
   ].join('\n');
   document.head.appendChild(style);
+}
+try { _ensureAlloCommandsA11yCss(); } catch (_) {}
+
+// Keep named STEAM shortcuts in the teacher palette only. A saved ID is a
+// reference into the current catalog, never a command or parameter to trust.
+function _paletteStemTools(ctx, commands) {
+  if (!ctx || ctx.isTeacherMode !== true || ctx.isStudentLinkMode || getCommandAudience(ctx) !== 'teacher'
+      || typeof ctx.openStemTool !== 'function') return [];
+  const launcher = commands.find((c) => c.id === 'open_stem_tool' && c.available !== false);
+  const tools = typeof window !== 'undefined' && window.ALLO_TOOL_INDEX?.tools;
+  if (!launcher || !Array.isArray(tools)) return [];
+  const rows = new Map();
+  for (const tool of tools) {
+    // Registrations with no catalog section are not browsing destinations.
+    if (!tool || typeof tool.section !== 'string' || !tool.section.trim() || typeof tool.label !== 'string' || !tool.label.trim()
+        || typeof tool.id !== 'string' || !/^[a-z][a-z0-9_-]*$/i.test(tool.id)) continue;
+    const id = _safeCommandId('open_stem_tool-' + tool.id.toLowerCase());
+    if (!id) continue;
+    rows.set(id, rows.has(id) ? null : {
+      id, paletteToolId: tool.id, icon: launcher.icon, label: tool.label.trim(), hint: launcher.label + ' · ' + tool.section
+    });
+  }
+  return Array.from(rows.values()).filter(Boolean);
+}
+
+function _namedPaletteTool(ctx, commands, query) {
+  const name = query.toLowerCase().trim().replace(/\s+/g, ' ').replace(/^open /, '');
+  if (name.length < 4) return null;
+  const tools = _paletteStemTools(ctx, commands);
+  const exact = tools.filter((tool) => tool.label.toLowerCase() === name);
+  if (exact.length) return exact.length === 1 ? exact[0] : null;
+  const leading = tools.filter((tool) => tool.label.toLowerCase().startsWith(name + ' '));
+  return leading.length === 1 ? leading[0] : null;
 }
 
 const AlloCommandPalette = ({ ctx }) => {
@@ -10903,6 +11649,10 @@ const AlloCommandPalette = ({ ctx }) => {
       const acts = _activeContexts(ctx);
       const ctxRank = (c) => ((CMD_CONTEXT[c.id] || []).some((x) => acts.indexOf(x) >= 0) ? 0 : 1);
       const scored = commands.map((c) => ({ c, s: scoreCommand(c, query) })).filter((x) => x.s > 0);
+      if (!scored.some(({ s }) => s === 100)) {
+        const tool = _namedPaletteTool(ctx, commands, query);
+        if (tool) scored.push({ c: tool, s: 90 });
+      }
       scored.sort((a, b) => (b.s - a.s) || (ctxRank(a.c) - ctxRank(b.c)));
       scored.slice(0, 12).forEach((x) => out.push({ kind: 'cmd', c: x.c }));
       return out;
@@ -10917,7 +11667,10 @@ const AlloCommandPalette = ({ ctx }) => {
         studentActions.forEach((command) => { promotedIds.add(command.id); out.push({ kind: 'cmd', c: command }); });
       }
     }
-    const favorites = favoriteCommandIds.map((id) => browseCommands.find((command) => command.id === id)).filter(Boolean);
+    const pinnedTools = favoriteCommandIds.concat(recentCommandIds).some((id) => id.startsWith('open_stem_tool-'))
+      ? _paletteStemTools(ctx, commands) : [];
+    const findSaved = (id) => browseCommands.find((c) => c.id === id) || pinnedTools.find((c) => c.id === id);
+    const favorites = favoriteCommandIds.map(findSaved).filter(Boolean);
     if (favorites.length) {
        out.push({ kind: 'header', label: t('palette.group.favorites', 'Favorites') });
       favorites.forEach((command) => { promotedIds.add(command.id); out.push({ kind: 'cmd', c: command }); });
@@ -10933,7 +11686,7 @@ const AlloCommandPalette = ({ ctx }) => {
         promoted.forEach((c) => out.push({ kind: 'cmd', c }));
       }
     }
-    const recent = recentCommandIds.map((id) => browseCommands.find((c) => c.id === id)).filter((c) => c && !promotedIds.has(c.id)).slice(0, COMMAND_RECENTS_LIMIT);
+    const recent = recentCommandIds.map(findSaved).filter((c) => c && !promotedIds.has(c.id)).slice(0, COMMAND_RECENTS_LIMIT);
     if (recent.length) {
       out.push({ kind: 'header', label: t('palette.group.recent', 'Recent') });
       recent.forEach((c) => { promotedIds.add(c.id); out.push({ kind: 'cmd', c }); });
@@ -11145,7 +11898,11 @@ const AlloCommandPalette = ({ ctx }) => {
     }
     if (cmd.destructive && (!confirming || confirming !== cmd.id)) { setConfirming(cmd.id); return; }
     setConfirming(null);
-    const result = executeCommand(ctx, cmd, {}, { confirmed: true, via: 'palette' });
+    const opts = { confirmed: true, via: 'palette' };
+    const stillListed = cmd.paletteToolId && _paletteStemTools(ctx, commands).some((tool) =>
+      tool.id === cmd.id && tool.paletteToolId === cmd.paletteToolId && tool.label === cmd.label);
+    const result = !cmd.paletteToolId ? executeCommand(ctx, cmd, {}, opts)
+      : stillListed ? executeCommand(ctx, 'open_stem_tool', { tool: cmd.paletteToolId }, opts) : null;
     if (!result || !result.handled || result.ok === false) {
       const failure = (result && result.narration) || t('cmd.failed', 'That command is no longer available here.');
       try { if (ctx && ctx.addToast) ctx.addToast(failure, 'error'); } catch (_) {}
@@ -11156,7 +11913,7 @@ const AlloCommandPalette = ({ ctx }) => {
     executedCommandRef.current = true;
     setOpen(false);
     if (result.narration) announce(result.narration, result.pending ? 'info' : 'success');
-  }, [ctx, confirming, announce, rememberCommand, t]);
+  }, [ctx, commands, confirming, announce, rememberCommand, t]);
 
   if (!open) return null;
   return (
@@ -11177,14 +11934,27 @@ const AlloCommandPalette = ({ ctx }) => {
             }}
             placeholder={getCommandAudience(ctx) === 'student' ? (t('student.actions_search') || 'Try “read directions”, “check my progress”, or “save my work”…') : t('palette.placeholder', 'Type a command — “bigger text”, “educator hub”, “read this page”…')}
             aria-label={t('palette.input_aria', 'Search commands')} role="combobox" aria-expanded={commandRowCount > 0} aria-autocomplete="list" aria-controls={commandRowCount > 0 ? 'allo-palette-list' : undefined} aria-describedby="allo-palette-status" aria-activedescendant={commandRowCount > 0 && selectedCommandId ? ('allo-cmd-' + selectedCommandId) : undefined}
-            className="min-w-0 flex-1 text-sm outline-none bg-transparent text-slate-800 placeholder:text-slate-500 rounded px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" />
+            className="min-w-0 flex-1 text-sm outline-none bg-transparent text-slate-800 placeholder:text-slate-600 rounded px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" />
           <button type="button" onClick={toggleSelectedFavorite} disabled={!selectedCommand || selectedCommand.available === false} aria-pressed={selectedIsFavorite}
              aria-label={(selectedIsFavorite ? t('palette.remove_selected_favorite', 'Remove selected command from favorites') : t('palette.pin_selected_favorite', 'Pin selected command to favorites')) + (selectedCommand ? ': ' + selectedCommand.label : '')}
              title={selectedIsFavorite ? t('palette.remove_favorite', 'Remove from favorites') : t('palette.pin_favorite', 'Pin to favorites')}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg text-amber-600 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600">
             <span aria-hidden="true">{selectedIsFavorite ? '★' : '☆'}</span>
           </button>
-           <kbd className="text-[10px] text-slate-500 border border-slate-300 rounded px-1.5 py-0.5">{t('palette.escape_key', 'Esc')}</kbd>
+           <kbd className="text-xs text-slate-600 border border-slate-300 rounded px-1.5 py-0.5">{t('palette.escape_key', 'Esc')}</kbd>
+          <button
+            type="button"
+            data-palette-open-shortcuts="true"
+            onClick={() => {
+              setOpen(false);
+              try { window.dispatchEvent(new CustomEvent('alloflow:open-keyboard-shortcuts')); } catch (_) {}
+            }}
+            aria-label={t('palette.shortcuts_aria', 'Open keyboard shortcuts (Ctrl/⌘ + /)')}
+            title={t('palette.shortcuts_aria', 'Open keyboard shortcuts (Ctrl/⌘ + /)')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-base text-indigo-700 hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          >
+            <span aria-hidden="true">⌨️</span>
+          </button>
           <button type="button" onClick={() => setOpen(false)} aria-label={t('palette.close', 'Close command palette')}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-xl leading-none text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
             <span aria-hidden="true">×</span>
@@ -11199,26 +11969,27 @@ const AlloCommandPalette = ({ ctx }) => {
           <ul id="allo-palette-list" role="listbox" aria-label={t('palette.list_aria', 'Matching commands')} className="max-h-[46vh] overflow-y-auto py-1">
             {rows.map((row, i) => (
             row.kind === 'header' ? (
-              <li key={'h-' + i} role="presentation" className="px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 select-none">{row.label}</li>
+              <li key={'h-' + i} role="presentation" className="px-4 pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-600 select-none">{row.label}</li>
             ) : (
               <li key={row.c.id} id={'allo-cmd-' + row.c.id} role="option" aria-selected={i === sel} aria-disabled={row.c.available === false}
                 onClick={() => runCmd(row.c)} onMouseEnter={() => { if (row.c.available !== false) setSel(i); }}
-                className={`min-h-11 w-full px-4 py-2.5 text-left flex items-center gap-3 ${row.c.available === false ? 'cursor-not-allowed bg-slate-50 opacity-75' : 'cursor-pointer'} ${i === sel ? 'bg-indigo-50' : ''}`}>
+                className={`min-h-11 w-full px-4 py-2.5 text-start flex items-center gap-3 ${row.c.available === false ? 'cursor-not-allowed bg-slate-50 opacity-75' : 'cursor-pointer'} ${i === sel ? 'bg-indigo-50' : ''}`}>
                   <span className="text-lg shrink-0" aria-hidden="true">{row.c.icon}</span>
                   <span className="flex-1 min-w-0">
                     <span className={`block text-sm font-bold ${i === sel ? 'text-indigo-900' : 'text-slate-800'}`}>{row.c.label}</span>
-                    <span className="block text-[11px] text-slate-600 truncate">{row.c.available === false ? row.c.unavailableReason : (confirming === row.c.id ? _commandConfirmationText(row.c, ctx, t) : row.c.hint)}</span>
+                    <span className="block text-xs text-slate-600 truncate">{row.c.available === false ? row.c.unavailableReason : (confirming === row.c.id ? _commandConfirmationText(row.c, ctx, t) : row.c.hint)}</span>
                   </span>
-                  {i === sel && <kbd className="text-[10px] text-indigo-600 border border-indigo-300 rounded px-1.5 py-0.5 shrink-0">↵</kbd>}
+                  {i === sel && <kbd className="text-xs text-indigo-600 border border-indigo-300 rounded px-1.5 py-0.5 shrink-0">↵</kbd>}
               </li>
             )
             ))}
           </ul>
         )}
-        <div className="px-4 py-2 border-t border-slate-200 text-[10px] text-slate-600 flex items-center gap-3">
+        <div className="px-4 py-2 border-t border-slate-200 text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <span><kbd className="border border-slate-300 rounded px-1">↑↓</kbd> {t('palette.nav', 'navigate')}</span>
           <span><kbd className="border border-slate-300 rounded px-1">↵</kbd> {t('palette.run', 'run')}</span>
-          <span className="ml-auto">{t('palette.footer', 'Every action is announced. Ctrl+K toggles.')}</span>
+          <span><kbd className="border border-slate-300 rounded px-1">Ctrl/⌘ /</kbd> {t('palette.shortcuts_btn', 'shortcuts')}</span>
+          <span className="ms-auto">{t('palette.footer', 'Every action is announced. Ctrl+K toggles.')}</span>
         </div>
       </div>
     </div>
@@ -11488,7 +12259,7 @@ const AlloCommandProgress = ({ ctx }) => {
         : `${primaryProg.currentIndex || Math.min(primaryProg.total, primaryProg.doneCount + 1)}/${primaryProg.total} · ${primaryProg.remainingCount} ${t('palette.progress_left', 'left')}${primaryProg.currentLabel ? ' · ' + primaryProg.currentLabel : ''}`)
       : (primary.label || primary.commandId);
     return (
-      <section data-allo-command-progress="true" data-allo-progress-minimized="true" aria-label={t('palette.command_progress', 'Command progress')} data-help-ignore="true" className="fixed bottom-16 right-4 z-[11900] flex flex-col items-end gap-1.5 no-print" style={progressDockStyle}>
+      <section data-allo-command-progress="true" data-allo-progress-minimized="true" aria-label={t('palette.command_progress', 'Command progress')} data-help-ignore="true" data-acmd-end="4" className="fixed bottom-16 end-4 z-[11900] flex flex-col items-end gap-1.5 no-print" style={progressDockStyle}>
         <span className="sr-only" data-allo-progress-live-status role="status" aria-live={primaryFailed ? 'assertive' : 'polite'} aria-atomic="true">{compactText}</span>
         <div data-allo-progress-pill="true"
           className={`overflow-hidden rounded-full border shadow-lg ${primaryFailed ? 'border-rose-300 bg-rose-50 text-rose-950' : primaryCancelled ? 'border-amber-300 bg-amber-50 text-amber-950' : primary.status === 'success' ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-indigo-300 bg-white/95 text-slate-900 backdrop-blur-sm'}`}>
@@ -11500,12 +12271,12 @@ const AlloCommandProgress = ({ ctx }) => {
               aria-expanded="false"
               onClick={() => { focusAfterToggleRef.current = true; setMinimized(false); }}
               aria-label={t('palette.expand_progress', 'Expand progress details') + ': ' + compactText}
-              className="flex min-h-10 items-center gap-2 rounded-full ps-2.5 pe-2 py-1 text-left hover:bg-indigo-50/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="flex min-h-11 items-center gap-2 rounded-full ps-2.5 pe-2 py-1 text-start hover:bg-indigo-50/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
             >
               <span className={`text-sm ${primaryPending ? 'animate-pulse motion-reduce:animate-none' : ''}`} aria-hidden="true">{primaryPending ? '⏳' : primaryFailed ? '⚠️' : primaryCancelled ? '⏹️' : '✅'}</span>
               <span className="max-w-[14rem] truncate text-xs font-bold">{compactText}</span>
-              {items.length > 1 && <span className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800">+{items.length - 1}</span>}
-              <span data-allo-progress-details-badge className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-800">
+              {items.length > 1 && <span className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-xs font-bold text-indigo-800">+{items.length - 1}</span>}
+              <span data-allo-progress-details-badge className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-800">
                 {t('palette.expand', 'Details')}
               </span>
             </button>
@@ -11514,7 +12285,7 @@ const AlloCommandProgress = ({ ctx }) => {
                 type="button"
                 onClick={() => dismiss(primary.progressKey)}
                 aria-label={t('palette.dismiss_progress', 'Dismiss progress for {label}').replace('{label}', primary.label || primary.commandId)}
-                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full text-sm font-bold hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-sm font-bold hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
               >
                 <span aria-hidden="true">×</span>
               </button>
@@ -11546,7 +12317,7 @@ const AlloCommandProgress = ({ ctx }) => {
            setMinimized(true);
          }
        }}
-       className="fixed bottom-16 right-4 z-[11900] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 no-print"
+       data-acmd-end="4" className="fixed bottom-16 end-4 z-[11900] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 no-print"
        style={progressDockStyle}
      >
       {items.map((item, idx) => {
@@ -11569,12 +12340,12 @@ const AlloCommandProgress = ({ ctx }) => {
                   <p className="text-xs font-bold truncate">{item.label || item.commandId}</p>
                   <div className="flex shrink-0 items-center gap-1.5">
                     {pending && formatElapsed(item.startedAt) && (
-                      <span data-allo-progress-elapsed aria-hidden="true" className="text-[10px] font-semibold tabular-nums opacity-75">
+                      <span data-allo-progress-elapsed aria-hidden="true" className="text-xs font-semibold tabular-nums opacity-75">
                         {formatElapsed(item.startedAt)}
                       </span>
                     )}
                     {prog && (
-                      <span data-allo-progress-counter className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${failed ? 'bg-rose-200/80 text-rose-950' : cancelled ? 'bg-amber-200/80 text-amber-950' : item.status === 'success' ? 'bg-emerald-200/80 text-emerald-950' : 'bg-indigo-100 text-indigo-900'}`}>
+                      <span data-allo-progress-counter className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${failed ? 'bg-rose-200/80 text-rose-950' : cancelled ? 'bg-amber-200/80 text-amber-950' : item.status === 'success' ? 'bg-emerald-200/80 text-emerald-950' : 'bg-indigo-100 text-indigo-900'}`}>
                         {!pending
                           ? (item.status === 'success'
                             ? `${prog.doneCount}/${prog.total} ${t('palette.progress_ready', 'ready')}`
@@ -11609,7 +12380,7 @@ const AlloCommandProgress = ({ ctx }) => {
                                 ? t('palette.row_failed', 'failed')
                                 : t('palette.row_queued', 'queued');
                           return (
-                            <span key={row.uiId} data-row-status={rowStatusKey} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${isRunning ? 'bg-indigo-600 text-white' : isDone ? 'bg-emerald-100 text-emerald-900' : isFail ? 'bg-rose-100 text-rose-900' : 'bg-slate-100 text-slate-600'}`}>
+                            <span key={row.uiId} data-row-status={rowStatusKey} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${isRunning ? 'bg-indigo-600 text-white' : isDone ? 'bg-emerald-100 text-emerald-900' : isFail ? 'bg-rose-100 text-rose-900' : 'bg-slate-100 text-slate-600'}`}>
                               <span aria-hidden="true">{isRunning ? '⏳' : isDone ? '✓' : isFail ? '!' : '○'}</span>
                               <span>{row.label}</span>
                               <span className="sr-only">{` (${rowStatusText})`}</span>
@@ -11685,7 +12456,7 @@ function createHostVoiceControls({
   setSelectedFont, handleToggleReadingRuler, handleToggleFocusMode, setIsLineFocusMode, setColorOverlay,
   handleSetShowTextSettingsToFalse, setPromptDialog, isStudyTimerRunning, studyTimeLeft, studyDuration,
   studyTaskLabel, setStudyDuration, setStudyTimeLeft, setIsStudyTimerRunning, setCustomTimerMinutes,
-  setStudyTaskLabel, handleSetShowStudyTimerModalToFalse, studentResponses, handleSelectNotebookEntry,
+  setStudyTaskLabel, handleSetShowStudyTimerModalToFalse, studentResponses, notebookVisibleEntriesRef, handleSelectNotebookEntry,
   setShowNotebook, sourceTopic, sourceLevel, sourceLength, sourceTone, isGeneratingSource, setSourceTopic,
   chooseSourceLevel, setSourceLength, setSourceTone, handleGenerateSource, setShowSourceGen,
   _saveAndCloseAudit, _discardAndCloseAudit, setShowCloseConfirm, setShowExportMenu, handleExportQTI,
@@ -12295,16 +13066,21 @@ function createHostVoiceControls({
     },
     notebook: {
       getState: () => {
+        // The mounted Notebook owns its sort order, filters and display titles.
+        const visible = notebookVisibleEntriesRef?.current;
+        if (Array.isArray(visible)) return { isOpen: !!showNotebook, entries: visible };
         const studio = typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.StudioResponse : null;
-        const entries = (Array.isArray(history) ? history : []).filter((item) => item && ['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(item.type)).map((item) => {
+        const identity = typeof window !== 'undefined' && window.AlloArtifactIdentity;
+        const entries = (Array.isArray(history) ? history : []).filter((item) => item && ['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(item.type)).map((original) => {
+          const item = identity?.responseResource?.(original) ?? original;
           if (!isTeacherMode) {
-            return studio && typeof studio.supports === 'function' && studio.supports(item.type) ? studio.project(item, studentResponses[item.id]?.studio) : null;
+            return studio && typeof studio.supports === 'function' && studio.supports(item.type) ? studio.project(item, studentResponses?.[item.id]?.studio) : null;
           }
           return item;
         }).filter(Boolean).map((item) => ({
           id: item.id,
           type: item.type,
-          title: String(item.title || item.name || getDefaultTitle(item.type) || item.type),
+          title: String(item.data?.title || item.title || item.name || getDefaultTitle(item.type) || item.type),
         }));
         return { isOpen: !!showNotebook, entries };
       },

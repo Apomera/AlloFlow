@@ -5,6 +5,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
@@ -130,7 +131,7 @@ describe('Wave 5A Tier 1: Theme, High Contrast, Forced Colors & Picture Mattes',
 
   it('5. Main app Break it Down chips remove hardcoded inline pastel colors & #475569 ink so app themes remap them cleanly', () => {
     const ws = read('word_sounds_module.js');
-    const segIdx = ws.indexOf('"data-seg-box": i');
+    const segIdx = indexOfOrThrow(ws, '"data-seg-box": i');
     expect(segIdx).toBeGreaterThan(0);
     const segSlice = ws.slice(segIdx, segIdx + 7000);
     expect(segSlice).not.toContain('backgroundColor: chip');

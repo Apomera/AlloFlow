@@ -93,6 +93,35 @@
             "label": "I explained an answer using lesson evidence",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "hd-reading"
+          },
+          {
+            "resourceRef": "hd-glossary"
+          },
+          {
+            "resourceRef": "hd-anchor"
+          },
+          {
+            "resourceRef": "hd-sort"
+          },
+          {
+            "resourceRef": "hd-frames"
+          },
+          {
+            "resourceRef": "hd-quiz"
+          },
+          {
+            "resourceRef": "hd-memory"
+          },
+          {
+            "resourceRef": "hd-faq"
+          },
+          {
+            "resourceRef": "hd-challenge"
+          }
         ]
       },
       "meta": "2nd Grade • Start Here"
@@ -126,7 +155,69 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square Grade 2 learning illustration. Clearly drawn 2D CARTOON, clean outlines, flat soft colors, simple shapes, minimal shading. No photorealism, realistic skin textures, 3D or painterly detail. No text, letters, numbers, labels, arrows, checkmarks, logos or watermark. Animals have natural anatomy, not human faces or clothes. Clear uncluttered composition readable at thumbnail size. Two distinct habitat views side by side: a pond with water plants and a visible fish; a dry sunny patch with sparse grass and a lizard beside a stone. Clear cartoon biology, no arrows or labels.",
               "caption": "Different places can meet different living needs. These are examples.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1ua3-001cd40b",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "life-in-the-pond",
+                  "label": "Life in the pond",
+                  "description": "The fish swims among water plants. The pond gives it space and water.",
+                  "x": 26,
+                  "y": 62,
+                  "check": {
+                    "resourceRef": "hd-quiz",
+                    "itemKey": "question-dc207ac43c"
+                  },
+                  "explain": {
+                    "resourceRef": "hd-frames",
+                    "itemKey": "frame-bfeca0d76e"
+                  },
+                  "reading": {
+                    "resourceRef": "hd-reading",
+                    "cue": "A pond may have water plants",
+                    "glossaryRef": "hd-glossary",
+                    "term": "Pond"
+                  },
+                  "practice": {
+                    "question": "Which part of the picture could this fish swim through?",
+                    "first": "The dry sand",
+                    "second": "The pond",
+                    "correctIndex": 1,
+                    "hint": "Find water deep enough to cover the fish."
+                  }
+                },
+                {
+                  "id": "life-on-land",
+                  "label": "Life on land",
+                  "description": "Find the lizard near the rock. Then look for plants in both places.",
+                  "x": 76,
+                  "y": 64,
+                  "check": {
+                    "resourceRef": "hd-quiz",
+                    "itemKey": "question-dc207ac43c"
+                  },
+                  "explain": {
+                    "resourceRef": "hd-frames",
+                    "itemKey": "frame-2cdb6ba944"
+                  },
+                  "reading": {
+                    "resourceRef": "hd-reading",
+                    "cue": "a dry patch of land",
+                    "glossaryRef": "hd-glossary",
+                    "term": "Habitat"
+                  },
+                  "practice": {
+                    "question": "What do both pictures show?",
+                    "first": "Fish",
+                    "second": "Plants",
+                    "correctIndex": 1,
+                    "hint": "Look at the edges of the pond and near the rocks. What grows there?"
+                  }
+                }
+              ]
             },
             {
               "id": "hd-lesson-2",
@@ -268,7 +359,69 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square Grade 2 learning illustration. Clearly drawn 2D CARTOON, clean outlines, flat soft colors, simple shapes, minimal shading. No photorealism, realistic skin textures, 3D or painterly detail. No text, letters, numbers, labels, arrows, checkmarks, logos or watermark. Animals have natural anatomy, not human faces or clothes. Clear uncluttered composition readable at thumbnail size. Two equal-sized observation photo-like cartoon scenes separated by white space. Left exactly FOUR identical ladybird beetles on a leaf; right exactly ONE ladybird, ONE snail, ONE butterfly and ONE earthworm on simple soil and a leaf. Four animals per scene, natural anatomy, no labels or numbers.",
               "caption": "Both scenes show four animals, but the right scene shows more kinds.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-w4v-929845d7",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "one-kind",
+                  "label": "One kind",
+                  "description": "Four ladybugs sit on a leaf. Count each bug, then count kinds.",
+                  "x": 23,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "hd-quiz",
+                    "itemKey": "question-d2d0b2be02"
+                  },
+                  "explain": {
+                    "resourceRef": "hd-frames",
+                    "itemKey": "frame-bfeca0d76e"
+                  },
+                  "reading": {
+                    "resourceRef": "hd-reading",
+                    "cue": "only one kind in your record",
+                    "glossaryRef": "hd-glossary",
+                    "term": "Animal"
+                  },
+                  "practice": {
+                    "question": "What would you record for this leaf?",
+                    "first": "Four bugs of one kind",
+                    "second": "Four kinds of bugs",
+                    "correctIndex": 0,
+                    "hint": "Count how many times you need a new animal name."
+                  }
+                },
+                {
+                  "id": "different-kinds",
+                  "label": "Different kinds",
+                  "description": "Look for a butterfly, a snail, a worm and a ladybug. This side shows more kinds of animals.",
+                  "x": 75,
+                  "y": 47,
+                  "check": {
+                    "resourceRef": "hd-quiz",
+                    "itemKey": "question-e991a810f3"
+                  },
+                  "explain": {
+                    "resourceRef": "hd-frames",
+                    "itemKey": "frame-2cdb6ba944"
+                  },
+                  "reading": {
+                    "resourceRef": "hd-reading",
+                    "cue": "Diversity means the variety",
+                    "glossaryRef": "hd-glossary",
+                    "term": "Diversity"
+                  },
+                  "practice": {
+                    "question": "Both sides have four animals. Which side shows more variety?",
+                    "first": "The side with the snail",
+                    "second": "The side with only ladybugs",
+                    "correctIndex": 0,
+                    "hint": "Try naming the different kinds on each side."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -360,7 +513,69 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square Grade 2 learning illustration. Clearly drawn 2D CARTOON, clean outlines, flat soft colors, simple shapes, minimal shading. No photorealism, realistic skin textures, 3D or painterly detail. No text, letters, numbers, labels, arrows, checkmarks, logos or watermark. Animals have natural anatomy, not human faces or clothes. Clear uncluttered composition readable at thumbnail size. A tan-skinned child with straight dark hair and a brown-skinned child with short curls observe two equal square ground frames in a garden from a path. Frames same area in same perspective, one grassy and one under a shrub. They hold blank notebooks. No clocks or number marks.",
               "caption": "Use the same search time and area. Record what you notice, then look again.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1u0v-b6310167",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "use-a-frame",
+                  "label": "Use a frame",
+                  "description": "The frame shows where to look. Use a space of the same size at the next spot.",
+                  "x": 48,
+                  "y": 59,
+                  "check": {
+                    "resourceRef": "hd-quiz",
+                    "itemKey": "question-8be7107643"
+                  },
+                  "explain": {
+                    "resourceRef": "hd-frames",
+                    "itemKey": "frame-93ecc95340"
+                  },
+                  "reading": {
+                    "resourceRef": "hd-reading",
+                    "cue": "same search time and area",
+                    "glossaryRef": "hd-glossary",
+                    "term": "Compare"
+                  },
+                  "practice": {
+                    "question": "Why use two frames of the same size?",
+                    "first": "To search equal amounts of ground",
+                    "second": "To attract the same animals",
+                    "correctIndex": 0,
+                    "hint": "The frames set the edges of the search. They do not choose what lives there."
+                  }
+                },
+                {
+                  "id": "record-with-care",
+                  "label": "Record with care",
+                  "description": "The children carry notebooks. They can draw the plants and animals they see.",
+                  "x": 30,
+                  "y": 33,
+                  "check": {
+                    "resourceRef": "hd-quiz",
+                    "itemKey": "question-8be7107643"
+                  },
+                  "explain": {
+                    "resourceRef": "hd-frames",
+                    "itemKey": "frame-93ecc95340"
+                  },
+                  "reading": {
+                    "resourceRef": "hd-reading",
+                    "cue": "We can draw what we find",
+                    "glossaryRef": "hd-glossary",
+                    "term": "Observe"
+                  },
+                  "practice": {
+                    "question": "How can they keep a record of a beetle?",
+                    "first": "Move it to the other frame.",
+                    "second": "Sketch it where it is.",
+                    "correctIndex": 1,
+                    "hint": "The picture can go in a notebook while the beetle stays at home."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -458,16 +673,20 @@
         "mode": "list",
         "items": [
           {
-            "text": "In this place, I found these kinds: ____."
+            "text": "In this place, I found these kinds: ____.",
+            "studyKey": "frame-bfeca0d76e"
           },
           {
-            "text": "Both places had ____. Only one showed ____."
+            "text": "Both places had ____. Only one showed ____.",
+            "studyKey": "frame-2cdb6ba944"
           },
           {
-            "text": "We looked for the same time. We noticed ____."
+            "text": "We looked for the same time. We noticed ____.",
+            "studyKey": "frame-93ecc95340"
           },
           {
-            "text": "Our search may have missed ____ because ____."
+            "text": "Our search may have missed ____ because ____.",
+            "studyKey": "frame-7ca045ae9c"
           }
         ],
         "rubric": "| Look for | Check |\n|---|---|\n| Names the idea | Uses a lesson word correctly |\n| Gives support | Points to an observation or worked example |"
@@ -491,7 +710,8 @@
               "A drawing of only wild plants"
             ],
             "correctAnswer": "A place that meets living needs",
-            "conceptLabel": "habitats and needs"
+            "conceptLabel": "habitats and needs",
+            "studyKey": "question-dc207ac43c"
           },
           {
             "type": "mcq",
@@ -503,7 +723,8 @@
               "The time of one short visit"
             ],
             "correctAnswer": "The variety of living things",
-            "conceptLabel": "compare evidence"
+            "conceptLabel": "compare evidence",
+            "studyKey": "question-e991a810f3"
           },
           {
             "type": "mcq",
@@ -515,7 +736,8 @@
               "Ten animals of one kind"
             ],
             "correctAnswer": "Ten animals of one kind",
-            "conceptLabel": "compare evidence"
+            "conceptLabel": "compare evidence",
+            "studyKey": "question-d2d0b2be02"
           },
           {
             "type": "mcq",
@@ -527,7 +749,8 @@
               "Move plants to the other place"
             ],
             "correctAnswer": "Use the same time and area",
-            "conceptLabel": "compare evidence"
+            "conceptLabel": "compare evidence",
+            "studyKey": "question-8be7107643"
           },
           {
             "type": "mcq",
@@ -539,7 +762,8 @@
               "Why no hidden animals exist"
             ],
             "correctAnswer": "What we noticed on that visit",
-            "conceptLabel": "habitats and needs"
+            "conceptLabel": "habitats and needs",
+            "studyKey": "question-48d55f36cb"
           },
           {
             "type": "shortAnswer",
@@ -732,7 +956,69 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square Grade 2 learning illustration. Clearly drawn 2D CARTOON, clean outlines, flat soft colors, simple shapes, minimal shading. No photorealism, realistic skin textures, 3D or painterly detail. No text, letters, numbers, labels, arrows, checkmarks, logos or watermark. Animals have natural anatomy, not human faces or clothes. Clear uncluttered composition readable at thumbnail size. A single dusk garden scene with an owl perched in a tree, a small moth in flight and shrubs partly concealing the ground. Dark blue twilight, readable simple silhouettes with some color, no moon face.",
               "caption": "Some animals are easier to notice at a different time. One short visit can miss them.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-11vn-4dca1751",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-night-visitor",
+                  "label": "A night visitor",
+                  "description": "An owl is on a branch at night. A daytime visit could miss it.",
+                  "x": 28,
+                  "y": 24,
+                  "check": {
+                    "resourceRef": "hd-quiz",
+                    "itemKey": "question-48d55f36cb"
+                  },
+                  "explain": {
+                    "resourceRef": "hd-frames",
+                    "itemKey": "frame-7ca045ae9c"
+                  },
+                  "reading": {
+                    "resourceRef": "hd-reading",
+                    "cue": "Some come out at night",
+                    "glossaryRef": "hd-glossary",
+                    "term": "Animal"
+                  },
+                  "practice": {
+                    "question": "You saw no owl at noon. What do you know?",
+                    "first": "No owl ever comes here.",
+                    "second": "You did not see one then.",
+                    "correctIndex": 1,
+                    "hint": "Think about the time shown by the Moon in the picture."
+                  }
+                },
+                {
+                  "id": "look-again",
+                  "label": "Look again",
+                  "description": "A small moth is in the sky. A quick look might miss a tiny animal.",
+                  "x": 76,
+                  "y": 46,
+                  "check": {
+                    "resourceRef": "hd-quiz",
+                    "itemKey": "question-48d55f36cb"
+                  },
+                  "explain": {
+                    "resourceRef": "hd-frames",
+                    "itemKey": "frame-7ca045ae9c"
+                  },
+                  "reading": {
+                    "resourceRef": "hd-reading",
+                    "cue": "One short visit can miss a lot",
+                    "glossaryRef": "hd-glossary",
+                    "term": "Observe"
+                  },
+                  "practice": {
+                    "question": "What could a second visit show?",
+                    "first": "A kind of animal missed on the first visit",
+                    "second": "Proof the first count was complete",
+                    "correctIndex": 0,
+                    "hint": "Think about how a moth can move in or out of view."
+                  }
+                }
+              ]
             },
             {
               "id": "hd-lesson-8",

@@ -1,0 +1,12 @@
+[
+ {
+  "label": "dedupe-color near line 4230",
+  "old": "  window.StemLab.registerTool('firstResponse', { color: 'rose',",
+  "new": "  window.StemLab.registerTool('firstResponse', {"
+ },
+ {
+  "label": "quick-launch-details near line 4916",
+  "old": "              coreTiles.map(function(ct) {\n                var isDone = !!modulesVisited[ct.id];\n                return h('button', { key: ct.id, type: 'button', className: 'firstresponse-quick-chip', 'data-visited': String(isDone), onClick: function() { openTile(ct); } },\n                  (isDone ? '✓ ' : '') + ct.label);\n              })",
+  "new": "              h('details', { 'data-firstresponse-quick-launch': 'true', style: { width: '100%' } },\n                h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: 12, fontWeight: 700, color: 'inherit' } }, __alloT('stem.firstresponse.quick_launch_core', 'Quick launch core modules') + ' (' + coreTiles.length + ')'),\n                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 } },\n                  coreTiles.map(function(ct) {\n                    var isDone = !!modulesVisited[ct.id];\n                    return h('button', { key: ct.id, type: 'button', className: 'firstresponse-quick-chip', 'data-visited': String(isDone), onClick: function() { openTile(ct); } },\n                      (isDone ? '✓ ' : '') + ct.label);\n                  })\n                )\n              )"
+ }
+]

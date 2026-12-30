@@ -25,6 +25,14 @@
     "quick_vg": "Vertical G Heatmap",
     "quick_vectors": "Toggle Physics Vectors",
     "quick_blueprint": "Blueprint Mode",
-    "quick_fit": "Fit Track View"
+    "quick_fit": "Fit Track View",
+    "sketch_caption": "Track sketch · View only",
+    "sketch_angle": "Angled view",
+    "sketch_top": "Top view",
+    "sketch_side": "Side view",
+    "sketch_unavailable": "3D could not start. You can inspect the track here and retry when graphics are available.",
+    "sketch_details": "Error details",
+    "physics_guide": "Physics guide",
+    "views_guide": "Quick views & guide"
   }
 }

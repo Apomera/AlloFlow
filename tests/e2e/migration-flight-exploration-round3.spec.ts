@@ -23,6 +23,8 @@ async function mount(page: Page, seed: Record<string, unknown> = {}) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await harness.mount(page, { migration: { tab: 'flight3d', flightPaused: true, ...seed } },
     'document.querySelector(".migration-flight-stage")?.getAttribute("data-flight-ready")==="true"');
+  // The notebook and the challenges sit in one closed fold under the scene.
+  await page.locator('[data-flight-lab]').evaluateAll(folds => folds.forEach(fold => { (fold as HTMLDetailsElement).open = true; }));
   expect(await harness.glScene(page)).toMatchObject({ hasScene: true });
   // The shared recorder stores the submitted scene. Observe the camera passed
   // into that scene's existing render hook without creating our own camera.
@@ -95,8 +97,8 @@ async function completeWindChallenge(page: Page) {
   await root.getByRole('textbox', { name: 'My prediction: which control will I change, and why?', exact: true }).fill('A tailwind will let this Monarch make forward ground progress.');
   await root.locator('[data-flight-challenge-action="load"]').click();
   await expect(page.getByRole('combobox', { name: '3D migration focus species', exact: true })).toHaveValue('monarch');
-  await expect(page.getByRole('slider', { name: /Along-route wind in meters per second/ })).toHaveValue('-15');
-  await page.getByRole('slider', { name: /Along-route wind in meters per second/ }).fill('4');
+  await expect(page.getByRole('slider', { name: /Wind along the route/ })).toHaveValue('-15');
+  await page.getByRole('slider', { name: /Wind along the route/ }).fill('4');
   await expect(root.locator('[data-flight-challenge-feedback]')).toHaveAttribute('data-model-condition', 'met');
   await root.getByRole('textbox', { name: 'My explanation: what numbers or route changes support my claim?', exact: true }).fill('With airspeed fixed, the following wind raises modeled ground speed from zero to 21 mph. Real butterflies also respond to gusts.');
   await root.locator('[data-flight-challenge-action="check"]').click();

@@ -85,7 +85,7 @@ describe('Wave 19 — Phase 6 Tracks A, B & C (CSP Print Controls, Builder UI Wi
     expect(hygieneGate).toContain("rule: 'UNSAFE_INLINE_PRINT_HANDLER'");
     const out = execFileSync(process.execPath, [resolve(ROOT, 'dev-tools/check_export_hygiene.cjs')], { encoding: 'utf8' });
     expect(out).toContain('0 hygiene violations');
-  }, 15000);
+  }, 120_000); // 2026-12-15: runs check_export_hygiene.cjs over the whole tree: ~10 s idle, 35-66 s on a busy machine.
 
   it('Track B: Document Builder forwards BrandProfile into Office exports and exposes Lesson Map Cover + Audio QR Bridge controls', () => {
     for (const rel of ['view_export_preview_source.jsx', 'view_export_preview_module.js']) {

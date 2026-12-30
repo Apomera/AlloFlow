@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — IRS Form 1040 — U.S. Individual Income Tax Return</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">IRS Form 1040 — U.S. Individual Income Tax Return</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">14 Headings</span>
+    <span class="stat-pill">8 Tables</span>
+    <span class="stat-pill">0 Described Graphics</span>
+    <span class="stat-pill">3 Links</span>
+    <span class="stat-pill">3 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> readable (3 lines)</span>
+    <span><strong>Remediated cues:</strong> 353 structured announcements (14 headings, 8 tables, 3 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Reported findings] Original public PDF before accessible HTML/PDF/UA-1 remediation (compare side-by-side against 00_ORIGINAL_SOURCE.pdf).</li>
+        <li>[Source text] Page 1: Form 1040 20 25 U.S. Individual Income Tax Return Department of the Treasury—Internal Revenue Service OMB No. 1545-0074 IRS Use Only</li>
+        <li>[Source text] Page 2: Form 1040 (2025) Page 2 Tax and Credits 11 b Amount from line 11a (adjusted gross income) . . . . . . . . . . . . . . . . 11b 12 a S</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge unverified">Accessible Semantic HTML (Unverified — Human Review Required)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (353)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (14)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (8)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (3)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (3)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 353 of 353</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="text">[Paragraph] Department of the Treasury — Internal Revenue Service</li>
+        <li data-kind="heading">[Heading Level 1] Form 1040 (2025) — U.S. Individual Income Tax Return</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="text">[Paragraph] Unsigned Automated Draft (Human Review Required): Structured reading-order HTML companion rebuilt faithfully from 00_ORIGINAL_SOURCE.pdf (Form 1040, T</li>
+        <li data-kind="heading">[Heading Level 2] Form Header &amp; Taxpayer Identification (Page 1)</li>
+        <li data-kind="text">[Paragraph] Form 1040 (2025): U.S. Individual Income Tax Return · Department of the Treasury — Internal Revenue Service · OMB No. 1545-0074 · IRS Use Only — Do no</li>
+        <li data-kind="text">[Paragraph] For the year Jan. 1–Dec. 31, 2025, or other tax year beginning [Month/Day], 2025, ending [Month/Day], 20[YY]. See separate instructions.</li>
+        <li data-kind="table">[Table &quot;Special Filing Status Indicators (Top of Form 1040, Page 1)&quot;: 6 rows, headers: Indicator | Entry Prompt | Filed pursuant to section 301.9100-2 | Combat zone | Deceased (Taxpayer) | Deceased (Spouse)]</li>
+        <li data-kind="table">[Table header] Indicator</li>
+        <li data-kind="table">[Table header] Entry Prompt</li>
+        <li data-kind="table">[Table header] Filed pursuant to section 301.9100-2</li>
+        <li data-kind="table">[Table cell] Checkbox</li>
+        <li data-kind="table">[Table header] Combat zone</li>
+        <li data-kind="table">[Table cell] Checkbox</li>
+        <li data-kind="table">[Table header] Deceased (Taxpayer)</li>
+        <li data-kind="table">[Table cell] Checkbox; Date (MM / DD / YYYY)</li>
+        <li data-kind="table">[Table header] Deceased (Spouse)</li>
+        <li data-kind="table">[Table cell] Checkbox; Date (MM / DD / YYYY)</li>
+        <li data-kind="table">[Table header] Other</li>
+        <li data-kind="table">[Table cell] Checkbox and explanation space</li>
+        <li data-kind="table">[Table &quot;Taxpayer, Spouse, Address &amp; Election Campaign Fields (Page 1)&quot;: 7 rows, headers: Field Group | Fields on Form 1040 | Taxpayer Identity | Joint Return Spouse Identity | Home Address | Foreign Address (if applicable)]</li>
+        <li data-kind="table">[Table header] Field Group</li>
+        <li data-kind="table">[Table header] Fields on Form 1040</li>
+        <li data-kind="table">[Table header] Taxpayer Identity</li>
+        <li data-kind="table">[Table cell] Your first name and middle initial; Last name; Your social security number</li>
+        <li data-kind="table">[Table header] Joint Return Spouse Identity</li>
+        <li data-kind="table">[Table cell] If joint return, spouse’s first name and middle initial; Last name; Spouse’s social security number</li>
+        <li data-kind="table">[Table header] Home Address</li>
+        <li data-kind="table">[Table cell] Home address (number and street; if you have a P.O. box, see instructions); Apt. no.; City, town, or post office (if you</li>
+        <li data-kind="table">[Table header] Foreign Address (if applicable)</li>
+        <li data-kind="table">[Table cell] Foreign country name; Foreign province/state/county; Foreign postal code</li>
+        <li data-kind="table">[Table header] U.S. Main Home Checkbox</li>
+        <li data-kind="table">[Table cell] Check here if your main home, and your spouse’s if filing a joint return, was in the U.S. for more than half of 2025.</li>
+        <li data-kind="table">[Table header] Presidential Election Campaign</li>
+        <li data-kind="table">[Table cell] Check here if you, or your spouse if filing jointly, want $3 to go to this fund. Checking a box below will not change yo</li>
+        <li data-kind="heading">[Heading Level 2] Filing Status &amp; Digital Assets (Page 1)</li>
+        <li data-kind="heading">[Heading Level 3] Filing Status (Check only one box)</li>
+        <li data-kind="list">[List item] Single</li>
+        <li data-kind="list">[List item] Married filing jointly (even if only one had income)</li>
+        <li data-kind="list">[List item] Married filing separately (MFS). Enter spouse’s SSN above and full name here.</li>
+        <li data-kind="list">[List item] Head of household (HOH)</li>
+        <li data-kind="list">[List item] Qualifying surviving spouse (QSS)</li>
+        <li data-kind="text">[Paragraph] If you checked the HOH or QSS box, enter the child’s name if the qualifying person is a child but not your dependent.</li>
+        <li data-kind="text">[Paragraph] If treating a nonresident alien or dual-status alien spouse as a U.S. resident for the entire tax year, check the box and enter their name (see instru</li>
+        <li data-kind="heading">[Heading Level 3] Digital Assets</li>
+        <li data-kind="text">[Paragraph] At any time during 2025, did you: (a) receive (as a reward, award, or payment for property or services); or (b) sell, exchange, or otherwise dispose o</li>
+        <li data-kind="heading">[Heading Level 2] Dependents (Page 1)</li>
+        <li data-kind="text">[Paragraph] See instructions. If more than four dependents, see instructions and check the box on the form.</li>
+        <li data-kind="table">[Table &quot;Dependents Information Grid — Columns for Dependents 1 through 4 (Page 1)&quot;: 8 rows, headers: Dependent Item | Dependent 1 | Dependent 2 | Dependent 3 | Dependent 4 | (1) First name]</li>
+        <li data-kind="table">[Table header] Dependent Item</li>
+        <li data-kind="table">[Table header] Dependent 1</li>
+        <li data-kind="table">[Table header] Dependent 2</li>
+        <li data-kind="table">[Table header] Dependent 3</li>
+        <li data-kind="table">[Table header] Dependent 4</li>
+        <li data-kind="table">[Table header] (1) First name</li>
+        <li data-kind="table">[Table cell] Text entry</li>
+        <li data-kind="table">[Table cell] Text entry</li>
+        <li data-kind="table">[Table cell] Text entry</li>
+        <li data-kind="table">[Table cell] Text entry</li>
+        <li data-kind="table">[Table header] (2) Last name</li>
+        <li data-kind="table">[Table cell] Text entry</li>
+        <li data-kind="table">[Table cell] Text entry</li>
+        <li data-kind="table">[Table cell] Text entry</li>
+        <li data-kind="table">[Table cell] Text entry</li>
+        <li data-kind="table">[Table header] (3) SSN</li>
+        <li data-kind="table">[Table cell] SSN entry</li>
+        <li data-kind="table">[Table cell] SSN entry</li>
+        <li data-kind="table">[Table cell] SSN entry</li>
+        <li data-kind="table">[Table cell] SSN entry</li>
+        <li data-kind="table">[Table header] (4) Relationship</li>
+        <li data-kind="table">[Table cell] Text entry</li>
+        <li data-kind="table">[Table cell] Text entry</li>
+        <li data-kind="table">[Table cell] Text entry</li>
+        <li data-kind="table">[Table cell] Text entry</li>
+        <li data-kind="table">[Table header] (5) Check if lived with you more than half of 2025</li>
+        <li data-kind="table">[Table cell] (a) Yes; (b) And in the U.S.</li>
+        <li data-kind="table">[Table cell] (a) Yes; (b) And in the U.S.</li>
+        <li data-kind="table">[Table cell] (a) Yes; (b) And in the U.S.</li>
+        <li data-kind="table">[Table cell] (a) Yes; (b) And in the U.S.</li>
+        <li data-kind="table">[Table header] (6) Check if</li>
+        <li data-kind="table">[Table cell] Full-time student; Permanently and totally disabled</li>
+        <li data-kind="table">[Table cell] Full-time student; Permanently and totally disabled</li>
+        <li data-kind="table">[Table cell] Full-time student; Permanently and totally disabled</li>
+        <li data-kind="table">[Table cell] Full-time student; Permanently and totally disabled</li>
+        <li data-kind="table">[Table header] (7) Credits</li>
+        <li data-kind="table">[Table cell] Child tax credit; Credit for other dependents</li>
+        <li data-kind="table">[Table cell] Child tax credit; Credit for other dependents</li>
+        <li data-kind="table">[Table cell] Child tax credit; Credit for other dependents</li>
+        <li data-kind="table">[Table cell] Child tax credit; Credit for other dependents</li>
+        <li data-kind="text">[Paragraph] MFS or HOH Separation Checkbox: Check if your filing status is MFS or HOH and you lived apart from your spouse for the last 6 months of 2025, or you a</li>
+        <li data-kind="heading">[Heading Level 2] Income — Lines 1a through 11a (Page 1)</li>
+        <li data-kind="text">[Paragraph] Attach Form(s) W-2 here. Also attach Forms W-2G and 1099-R if tax was withheld. If you did not get a Form W-2, see instructions. Attach Schedule B if </li>
+        <li data-kind="table">[Table &quot;Form 1040 Income Lines 1a through 11a (Page 1)&quot;: 32 rows, headers: Line | Description &amp; Instructions | Amount / Options | 1a | 1b | 1c]</li>
+        <li data-kind="table">[Table header] Line</li>
+        <li data-kind="table">[Table header] Description &amp; Instructions</li>
+        <li data-kind="table">[Table header] Amount / Options</li>
+        <li data-kind="table">[Table header] 1a</li>
+        <li data-kind="table">[Table cell] Total amount from Form(s) W-2, box 1 (see instructions)</li>
+        <li data-kind="table">[Table cell] Amount 1a</li>
+        <li data-kind="table">[Table header] 1b</li>
+        <li data-kind="table">[Table cell] Household employee wages not reported on Form(s) W-2</li>
+        <li data-kind="table">[Table cell] Amount 1b</li>
+        <li data-kind="table">[Table header] 1c</li>
+        <li data-kind="table">[Table cell] Tip income not reported on line 1a (see instructions)</li>
+        <li data-kind="table">[Table cell] Amount 1c</li>
+        <li data-kind="table">[Table header] 1d</li>
+        <li data-kind="table">[Table cell] Medicaid waiver payments not reported on Form(s) W-2 (see instructions)</li>
+        <li data-kind="table">[Table cell] Amount 1d</li>
+        <li data-kind="table">[Table header] 1e</li>
+        <li data-kind="table">[Table cell] Taxable dependent care benefits from Form 2441, line 26</li>
+        <li data-kind="table">[Table cell] Amount 1e</li>
+        <li data-kind="table">[Table header] 1f</li>
+        <li data-kind="table">[Table cell] Employer-provided adoption benefits from Form 8839, line 31</li>
+        <li data-kind="table">[Table cell] Amount 1f</li>
+        <li data-kind="table">[Table header] 1g</li>
+        <li data-kind="table">[Table cell] Wages from Form 8919, line 6</li>
+        <li data-kind="table">[Table cell] Amount 1g</li>
+        <li data-kind="table">[Table header] 1h</li>
+        <li data-kind="table">[Table cell] Other earned income (see instructions). Enter type and amount</li>
+        <li data-kind="table">[Table cell] Type &amp; Amount 1h</li>
+        <li data-kind="table">[Table header] 1i</li>
+        <li data-kind="table">[Table cell] Nontaxable combat pay election (see instructions)</li>
+        <li data-kind="table">[Table cell] Amount 1i (informational)</li>
+        <li data-kind="table">[Table header] 1z</li>
+        <li data-kind="table">[Table cell] Add lines 1a through 1h</li>
+        <li data-kind="table">[Table cell] Total 1z</li>
+        <li data-kind="table">[Table header] 2a</li>
+        <li data-kind="table">[Table cell] Tax-exempt interest (attach Schedule B if required)</li>
+        <li data-kind="table">[Table cell] Amount 2a</li>
+        <li data-kind="table">[Table header] 2b</li>
+        <li data-kind="table">[Table cell] Taxable interest</li>
+        <li data-kind="table">[Table cell] Amount 2b</li>
+        <li data-kind="table">[Table header] 3a</li>
+        <li data-kind="table">[Table cell] Qualified dividends</li>
+        <li data-kind="table">[Table cell] Amount 3a</li>
+        <li data-kind="table">[Table header] 3b</li>
+        <li data-kind="table">[Table cell] Ordinary dividends</li>
+        <li data-kind="table">[Table cell] Amount 3b</li>
+        <li data-kind="table">[Table header] 3c</li>
+        <li data-kind="table">[Table cell] Check if your child’s dividends are included in: (1) Line 3a; (2) Line 3b</li>
+        <li data-kind="table">[Table cell] Checkboxes 3c</li>
+        <li data-kind="table">[Table header] 4a</li>
+        <li data-kind="table">[Table cell] IRA distributions</li>
+        <li data-kind="table">[Table cell] Amount 4a</li>
+        <li data-kind="table">[Table header] 4b</li>
+        <li data-kind="table">[Table cell] Taxable amount of IRA distributions</li>
+        <li data-kind="table">[Table cell] Amount 4b</li>
+        <li data-kind="table">[Table header] 4c</li>
+        <li data-kind="table">[Table cell] Check if (see instructions): (1) Rollover; (2) QCD; (3) Other code box</li>
+        <li data-kind="table">[Table cell] Checkboxes 4c</li>
+        <li data-kind="table">[Table header] 5a</li>
+        <li data-kind="table">[Table cell] Pensions and annuities</li>
+        <li data-kind="table">[Table cell] Amount 5a</li>
+        <li data-kind="table">[Table header] 5b</li>
+        <li data-kind="table">[Table cell] Taxable amount of pensions and annuities</li>
+        <li data-kind="table">[Table cell] Amount 5b</li>
+        <li data-kind="table">[Table header] 5c</li>
+        <li data-kind="table">[Table cell] Check if (see instructions): (1) Rollover; (2) PSO; (3) Other code box</li>
+        <li data-kind="table">[Table cell] Checkboxes 5c</li>
+        <li data-kind="table">[Table header] 6a</li>
+        <li data-kind="table">[Table cell] Social security benefits</li>
+        <li data-kind="table">[Table cell] Amount 6a</li>
+        <li data-kind="table">[Table header] 6b</li>
+        <li data-kind="table">[Table cell] Taxable amount of social security benefits</li>
+        <li data-kind="table">[Table cell] Amount 6b</li>
+        <li data-kind="table">[Table header] 6c</li>
+        <li data-kind="table">[Table cell] If you elect to use the lump-sum election method, check here (see instructions)</li>
+        <li data-kind="table">[Table cell] Checkbox 6c</li>
+        <li data-kind="table">[Table header] 6d</li>
+        <li data-kind="table">[Table cell] If you are married filing separately and lived apart from your spouse the entire year (see instructions), check here</li>
+        <li data-kind="table">[Table cell] Checkbox 6d</li>
+        <li data-kind="table">[Table header] 7a</li>
+        <li data-kind="table">[Table cell] Capital gain or (loss). Attach Schedule D if required</li>
+        <li data-kind="table">[Table cell] Amount 7a</li>
+        <li data-kind="table">[Table header] 7b</li>
+        <li data-kind="table">[Table cell] Check if: Schedule D not required; Includes child’s capital gain or (loss)</li>
+        <li data-kind="table">[Table cell] Checkboxes 7b</li>
+        <li data-kind="table">[Table header] 8</li>
+        <li data-kind="table">[Table cell] Additional income from Schedule 1, line 10</li>
+        <li data-kind="table">[Table cell] Amount 8</li>
+        <li data-kind="table">[Table header] 9</li>
+        <li data-kind="table">[Table cell] Add lines 1z, 2b, 3b, 4b, 5b, 6b, 7a, and 8. This is your total income</li>
+        <li data-kind="table">[Table cell] Total 9</li>
+        <li data-kind="table">[Table header] 10</li>
+        <li data-kind="table">[Table cell] Adjustments to income from Schedule 1, line 26</li>
+        <li data-kind="table">[Table cell] Amount 10</li>
+        <li data-kind="table">[Table header] 11a</li>
+        <li data-kind="table">[Table cell] Subtract line 10 from line 9. This is your adjusted gross income</li>
+        <li data-kind="table">[Table cell] Adjusted Gross Income 11a</li>
+        <li data-kind="text">[Paragraph] For Disclosure, Privacy Act, and Paperwork Reduction Act Notice, see separate instructions. Cat. No. 11320B · Form 1040 (2025) Created 9/5/25.</li>
+        <li data-kind="heading">[Heading Level 2] Tax and Credits — Lines 11b through 24 (Page 2)</li>
+        <li data-kind="heading">[Heading Level 3] 2025 Standard Deduction Reference</li>
+        <li data-kind="list">[List item] Single or Married filing separately: $15,750</li>
+        <li data-kind="list">[List item] Married filing jointly or Qualifying surviving spouse: $31,500</li>
+        <li data-kind="list">[List item] Head of household: $23,625</li>
+        <li data-kind="list">[List item] If you checked a box on line 12a, 12b, 12c, or 12d, see instructions.</li>
+        <li data-kind="table">[Table &quot;Form 1040 Tax and Credits Lines 11b through 24 (Page 2)&quot;: 20 rows, headers: Line | Description &amp; Instructions | Amount / Options | 11b | 12a | 12b]</li>
+        <li data-kind="table">[Table header] Line</li>
+        <li data-kind="table">[Table header] Description &amp; Instructions</li>
+        <li data-kind="table">[Table header] Amount / Options</li>
+        <li data-kind="table">[Table header] 11b</li>
+        <li data-kind="table">[Table cell] Amount from line 11a (adjusted gross income)</li>
+        <li data-kind="table">[Table cell] Amount 11b</li>
+        <li data-kind="table">[Table header] 12a</li>
+        <li data-kind="table">[Table cell] Someone can claim: You as a dependent; Your spouse as a dependent</li>
+        <li data-kind="table">[Table cell] Checkboxes 12a</li>
+        <li data-kind="table">[Table header] 12b</li>
+        <li data-kind="table">[Table cell] Spouse itemizes on a separate return</li>
+        <li data-kind="table">[Table cell] Checkbox 12b</li>
+        <li data-kind="table">[Table header] 12c</li>
+        <li data-kind="table">[Table cell] You were a dual-status alien</li>
+        <li data-kind="table">[Table cell] Checkbox 12c</li>
+        <li data-kind="table">[Table header] 12d</li>
+        <li data-kind="table">[Table cell] Age/Blindness — You: Were born before January 2, 1961; Are blind. Spouse: Was born before January 2, 1961; Is blind</li>
+        <li data-kind="table">[Table cell] Checkboxes 12d</li>
+        <li data-kind="table">[Table header] 12e</li>
+        <li data-kind="table">[Table cell] Standard deduction or itemized deductions (from Schedule A)</li>
+        <li data-kind="table">[Table cell] Amount 12e</li>
+        <li data-kind="table">[Table header] 13a</li>
+        <li data-kind="table">[Table cell] Qualified business income deduction from Form 8995 or Form 8995-A</li>
+        <li data-kind="table">[Table cell] Amount 13a</li>
+        <li data-kind="table">[Table header] 13b</li>
+        <li data-kind="table">[Table cell] Additional deductions from Schedule 1-A, line 38</li>
+        <li data-kind="table">[Table cell] Amount 13b</li>
+        <li data-kind="table">[Table header] 14</li>
+        <li data-kind="table">[Table cell] Add lines 12e, 13a, and 13b</li>
+        <li data-kind="table">[Table cell] Total 14</li>
+        <li data-kind="table">[Table header] 15</li>
+        <li data-kind="table">[Table cell] Subtract line 14 from line 11b. If zero or less, enter -0-. This is your taxable income</li>
+        <li data-kind="table">[Table cell] Taxable Income 15</li>
+        <li data-kind="table">[Table header] 16</li>
+        <li data-kind="table">[Table cell] Tax (see instructions). Check if any from Form(s): (1) Form 8814; (2) Form 4972; (3) Other form box</li>
+        <li data-kind="table">[Table cell] Amount 16 &amp; Checkboxes</li>
+        <li data-kind="table">[Table header] 17</li>
+        <li data-kind="table">[Table cell] Amount from Schedule 2, line 3</li>
+        <li data-kind="table">[Table cell] Amount 17</li>
+        <li data-kind="table">[Table header] 18</li>
+        <li data-kind="table">[Table cell] Add lines 16 and 17</li>
+        <li data-kind="table">[Table cell] Total 18</li>
+        <li data-kind="table">[Table header] 19</li>
+        <li data-kind="table">[Table cell] Child tax credit or credit for other dependents from Schedule 8812</li>
+        <li data-kind="table">[Table cell] Amount 19</li>
+        <li data-kind="table">[Table header] 20</li>
+        <li data-kind="table">[Table cell] Amount from Schedule 3, line 8</li>
+        <li data-kind="table">[Table cell] Amount 20</li>
+        <li data-kind="table">[Table header] 21</li>
+        <li data-kind="table">[Table cell] Add lines 19 and 20</li>
+        <li data-kind="table">[Table cell] Total 21</li>
+        <li data-kind="table">[Table header] 22</li>
+        <li data-kind="table">[Table cell] Subtract line 21 from line 18. If zero or less, enter -0-</li>
+        <li data-kind="table">[Table cell] Amount 22</li>
+        <li data-kind="table">[Table header] 23</li>
+        <li data-kind="table">[Table cell] Other taxes, including self-employment tax, from Schedule 2, line 21</li>
+        <li data-kind="table">[Table cell] Amount 23</li>
+        <li data-kind="table">[Table header] 24</li>
+        <li data-kind="table">[Table cell] Add lines 22 and 23. This is your total tax</li>
+        <li data-kind="table">[Table cell] Total Tax 24</li>
+        <li data-kind="heading">[Heading Level 2] Payments and Refundable Credits — Lines 25a through 33 (Page 2)</li>
+        <li data-kind="text">[Paragraph] Note: If you have a qualifying child, you may need to attach Schedule EIC.</li>
+        <li data-kind="table">[Table &quot;Form 1040 Payments and Refundable Credits Lines 25a through 33 (Page 2)&quot;: 15 rows, headers: Line | Description &amp; Instructions | Amount / Options | 25a | 25b | 25c]</li>
+        <li data-kind="table">[Table header] Line</li>
+        <li data-kind="table">[Table header] Description &amp; Instructions</li>
+        <li data-kind="table">[Table header] Amount / Options</li>
+        <li data-kind="table">[Table header] 25a</li>
+        <li data-kind="table">[Table cell] Federal income tax withheld from Form(s) W-2</li>
+        <li data-kind="table">[Table cell] Amount 25a</li>
+        <li data-kind="table">[Table header] 25b</li>
+        <li data-kind="table">[Table cell] Federal income tax withheld from Form(s) 1099</li>
+        <li data-kind="table">[Table cell] Amount 25b</li>
+        <li data-kind="table">[Table header] 25c</li>
+        <li data-kind="table">[Table cell] Federal income tax withheld from other forms (see instructions)</li>
+        <li data-kind="table">[Table cell] Amount 25c</li>
+        <li data-kind="table">[Table header] 25d</li>
+        <li data-kind="table">[Table cell] Add lines 25a through 25c</li>
+        <li data-kind="table">[Table cell] Total 25d</li>
+        <li data-kind="table">[Table header] 26</li>
+        <li data-kind="table">[Table cell] 2025 estimated tax payments and amount applied from 2024 return. If you made estimated tax payments with your former spo</li>
+        <li data-kind="table">[Table cell] Amount 26 &amp; Former Spouse SSN</li>
+        <li data-kind="table">[Table header] 27a</li>
+        <li data-kind="table">[Table cell] Earned income credit (EIC)</li>
+        <li data-kind="table">[Table cell] Amount 27a</li>
+        <li data-kind="table">[Table header] 27b</li>
+        <li data-kind="table">[Table cell] Clergy filing Schedule SE (see instructions)</li>
+        <li data-kind="table">[Table cell] Checkbox 27b</li>
+        <li data-kind="table">[Table header] 27c</li>
+        <li data-kind="table">[Table cell] If you do not want to claim the EIC, check here</li>
+        <li data-kind="table">[Table cell] Checkbox 27c</li>
+        <li data-kind="table">[Table header] 28</li>
+        <li data-kind="table">[Table cell] Additional child tax credit (ACTC) from Schedule 8812. If you do not want to claim the ACTC, check here</li>
+        <li data-kind="table">[Table cell] Amount 28 &amp; Checkbox</li>
+        <li data-kind="table">[Table header] 29</li>
+        <li data-kind="table">[Table cell] American opportunity credit from Form 8863, line 8</li>
+        <li data-kind="table">[Table cell] Amount 29</li>
+        <li data-kind="table">[Table header] 30</li>
+        <li data-kind="table">[Table cell] Refundable adoption credit from Form 8839, line 13</li>
+        <li data-kind="table">[Table cell] Amount 30</li>
+        <li data-kind="table">[Table header] 31</li>
+        <li data-kind="table">[Table cell] Amount from Schedule 3, line 15</li>
+        <li data-kind="table">[Table cell] Amount 31</li>
+        <li data-kind="table">[Table header] 32</li>
+        <li data-kind="table">[Table cell] Add lines 27a, 28, 29, 30, and 31. These are your total other payments and refundable credits</li>
+        <li data-kind="table">[Table cell] Total 32</li>
+        <li data-kind="table">[Table header] 33</li>
+        <li data-kind="table">[Table cell] Add lines 25d, 26, and 32. These are your total payments</li>
+        <li data-kind="table">[Table cell] Total Payments 33</li>
+        <li data-kind="heading">[Heading Level 2] Refund &amp; Amount You Owe — Lines 34 through 38 (Page 2)</li>
+        <li data-kind="table">[Table &quot;Form 1040 Refund (Lines 34–36) and Amount You Owe (Lines 37–38) (Page 2)&quot;: 7 rows, headers: Line | Description &amp; Instructions | Amount / Options | 34 | 35a | 35b–35d]</li>
+        <li data-kind="table">[Table header] Line</li>
+        <li data-kind="table">[Table header] Description &amp; Instructions</li>
+        <li data-kind="table">[Table header] Amount / Options</li>
+        <li data-kind="table">[Table header] 34</li>
+        <li data-kind="table">[Table cell] If line 33 is more than line 24, subtract line 24 from line 33. This is the amount you overpaid</li>
+        <li data-kind="table">[Table cell] Overpayment 34</li>
+        <li data-kind="table">[Table header] 35a</li>
+        <li data-kind="table">[Table cell] Amount of line 34 you want refunded to you. If Form 8888 is attached, check the Form 8888 box</li>
+        <li data-kind="table">[Table cell] Refund Amount 35a</li>
+        <li data-kind="table">[Table header] 35b–35d</li>
+        <li data-kind="table">[Table cell] Direct deposit? See instructions. (b) Routing number; (c) Type: Checking or Savings; (d) Account number</li>
+        <li data-kind="table">[Table cell] Bank Direct Deposit Details</li>
+        <li data-kind="table">[Table header] 36</li>
+        <li data-kind="table">[Table cell] Amount of line 34 you want applied to your 2026 estimated tax</li>
+        <li data-kind="table">[Table cell] Amount 36</li>
+        <li data-kind="table">[Table header] 37</li>
+        <li data-kind="table">[Table cell] Subtract line 33 from line 24. This is the amount you owe. For details on how to pay, visit IRS Payments online or see i</li>
+        <li data-kind="link">[Link] IRS Payments online</li>
+        <li data-kind="table">[Table cell] Amount Owed 37</li>
+        <li data-kind="table">[Table header] 38</li>
+        <li data-kind="table">[Table cell] Estimated tax penalty (see instructions)</li>
+        <li data-kind="table">[Table cell] Amount 38</li>
+        <li data-kind="heading">[Heading Level 2] Third Party Designee, Signatures &amp; Paid Preparer Use Only (Page 2)</li>
+        <li data-kind="heading">[Heading Level 3] Third Party Designee</li>
+        <li data-kind="text">[Paragraph] Do you want to allow another person to discuss this return with the IRS? See instructions. Options: Yes (complete below) · No.</li>
+        <li data-kind="text">[Paragraph] Fields: Designee’s name; Phone no.; Personal identification number (PIN).</li>
+        <li data-kind="heading">[Heading Level 3] Sign Here</li>
+        <li data-kind="text">[Paragraph] Joint return? See instructions. Keep a copy for your records.</li>
+        <li data-kind="text">[Paragraph] Under penalties of perjury, I declare that I have examined this return and accompanying schedules and statements, and to the best of my knowledge and </li>
+        <li data-kind="table">[Table &quot;Taxpayer Signature and Paid Preparer Fields (Page 2)&quot;: 5 rows, headers: Role | Required Fields &amp; Prompts | Taxpayer | Spouse (Joint Return) | Taxpayer Contact | Paid Preparer Use Only]</li>
+        <li data-kind="table">[Table header] Role</li>
+        <li data-kind="table">[Table header] Required Fields &amp; Prompts</li>
+        <li data-kind="table">[Table header] Taxpayer</li>
+        <li data-kind="table">[Table cell] Your signature; Date; Your occupation; If the IRS sent you an Identity Protection PIN, enter it here (see inst.)</li>
+        <li data-kind="table">[Table header] Spouse (Joint Return)</li>
+        <li data-kind="table">[Table cell] Spouse’s signature (if a joint return, both must sign); Date; Spouse’s occupation; If the IRS sent your spouse an Identi</li>
+        <li data-kind="table">[Table header] Taxpayer Contact</li>
+        <li data-kind="table">[Table cell] Phone no.; Email address</li>
+        <li data-kind="table">[Table header] Paid Preparer Use Only</li>
+        <li data-kind="table">[Table cell] Preparer’s name; Preparer’s signature; Date; PTIN; Check if self-employed; Firm’s name; Phone no.; Firm’s address; Firm’</li>
+        <li data-kind="text">[Paragraph] Visit the IRS Form 1040 official instructions page for instructions and the latest information. Form 1040 (2025).</li>
+        <li data-kind="link">[Link] IRS Form 1040 official instructions page</li>
+        <li data-kind="landmark">[Landmark: Footer]</li>
+        <li data-kind="text">[Paragraph] Source file: 00_ORIGINAL_SOURCE.pdf (OMB No. 1545-0074, Cat. No. 11320B, Form 1040 [2025]). Automated checks never certify legal WCAG 2.2 AA or PDF/UA</li>
+        <li data-kind="link">[Link] 00_ORIGINAL_SOURCE.pdf</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

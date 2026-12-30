@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -109,8 +110,8 @@ function runCardAndWordSearchRuntime(env) {
   const marker = '// ── Glossary flash-card interactions';
   const next = '// ── Concept-sort tap-to-place interaction';
   const runtime = env.scripts.find(s => s.includes(marker));
-  const start = runtime.indexOf('(function()', runtime.indexOf(marker));
-  const end = runtime.indexOf(next, start);
+  const start = indexOfOrThrow(runtime, '(function()', { from: indexOfOrThrow(runtime, marker) });
+  const end = indexOfOrThrow(runtime, next, { from: start });
   expect(end).toBeGreaterThan(start);
   env.run(runtime.slice(start, end));
 }

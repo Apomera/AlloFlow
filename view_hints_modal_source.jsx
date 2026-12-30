@@ -41,6 +41,7 @@ function _ensureHintsModalA11yCss() {
     '[data-hints-modal="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #a16207; outline-offset: 2px; }',
     '@media (forced-colors: active) { [data-hints-modal="true"] [role="dialog"] { border: 1px solid CanvasText !important; } [data-hints-modal="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-hints-modal="true"], [data-hints-modal="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    '@media print { [data-hints-modal="true"], div.fixed:has(> [data-hints-modal="true"]) { display: none !important; } }',
     '@media screen {',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-hints-modal="true"] .allo-docsuite, [data-hints-modal="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; color: var(--allo-rt-fg, #432714) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-hints-modal="true"] :where(div,section,article,header,footer,li,span)[class*="bg-"]:not([role="button"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-600"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-700"]):not([class*="bg-emerald-700"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -114,6 +115,7 @@ function HintsModal({
   const hintsAiOff = !!(hintsAiDoor && (hintsAiDoor.disabled || hintsAiDoor.available === false));
   const hintsAiTitle = hintsAiOff ? (hintsAiDoor.title || (typeof t === 'function' && t('ai.setup_required')) || 'Set up AI to use this feature') : undefined;
   const dialogRef = React.useRef(null);
+  const pointerStartedInsideRef = React.useRef(false);
   const hintHistory = Array.isArray(rawHintHistory) ? rawHintHistory : [];
   const history = Array.isArray(rawHistory) ? rawHistory : [];
   const messages = Array.isArray(toastHistory) ? toastHistory : [];
@@ -229,9 +231,23 @@ function HintsModal({
       if (speakingHintsRef.current || spokeHintsSynthRef.current) stopHintsSpeech();
     };
   }, []);
+  const handleRovingHorizontalKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const isRtl = typeof document !== 'undefined' && ((document.documentElement && document.documentElement.dir === 'rtl') || (event.currentTarget && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl'));
+    const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== 'Home' && event.key !== 'End') return;
+    const items = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === 'Home') items[0].focus();
+    else if (event.key === 'End') items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
   const hintStatus = isGeneratingExtension
-    ? t('hints.synthesizing')
-    : `${t('hints.title')}: ${hintHistory.length}`;
+    ? (t('hints.synthesizing') || 'Synthesizing...')
+    : `${t('hints.title') || 'Hints'}: ${hintHistory.length}`;
   const ideasLabel = (t('hints.tab_ideas') || 'Ideas') + (hintHistory.length ? ` (${hintHistory.length})` : '');
   const messagesLabel = (t('hints.tab_messages') || 'Messages') + (messages.length ? ` (${messages.length})` : '');
   const extensionCount = hintHistory.filter((h) => h && h.isExtension).length;
@@ -253,7 +269,7 @@ function HintsModal({
     const seenNodes = new Set();
     for (let branch = dialog; branch && branch !== document.body && branch.parentElement; branch = branch.parentElement) {
       Array.from(branch.parentElement.children).forEach((sibling) => {
-        if (sibling === branch || seenNodes.has(sibling) || /^(?:SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (sibling === branch || seenNodes.has(sibling) || /^(?:SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]')) || (typeof sibling.querySelector === 'function' && sibling.querySelector('[data-allo-reading-settings]'))) return;
         seenNodes.add(sibling);
         backgroundState.push({
           node: sibling,
@@ -290,8 +306,10 @@ function HintsModal({
     const onKeyDown = (event) => {
       if (!dialog.isConnected || event.defaultPrevented || event.isComposing || event.keyCode === 229 || !isTopTrap()) return;
       if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
+      if (event.key === 'Escape' && document.querySelector('[data-allo-reading-settings]')) return;
+      try { if (event.key === 'Escape' && event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); handleSetShowHintsModalToFalse(); return; }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); if (speakingHintsRef.current) { stopHintsSpeech(); return; } handleSetShowHintsModalToFalse(); return; }
       if (event.key !== 'Tab') return;
       const focusable = getFocusable();
       if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
@@ -328,13 +346,19 @@ function HintsModal({
   }, [handleSetShowHintsModalToFalse]);
 
   return (
-    <div data-hints-modal="true" className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[260] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none" onClick={handleSetShowHintsModalToFalse} role="presentation">
-      <div ref={dialogRef} tabIndex={-1} data-help-key="hints_modal" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className="allo-docsuite bg-white rounded-2xl shadow-2xl max-w-2xl w-full flex flex-col max-h-[80vh] overflow-hidden relative" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="hints-modal-title">
+    <div
+      data-hints-modal="true"
+      className="no-print print:hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[260] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
+      onMouseDown={(e) => { pointerStartedInsideRef.current = e.target !== e.currentTarget; }}
+      onClick={(e) => { if (pointerStartedInsideRef.current) { pointerStartedInsideRef.current = false; return; } if (e.target === e.currentTarget) handleSetShowHintsModalToFalse(); }}
+      role="presentation"
+    >
+      <div ref={dialogRef} tabIndex={-1} data-help-key="hints_modal" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className="allo-docsuite bg-white rounded-2xl shadow-2xl max-w-2xl w-full flex flex-col max-h-[80vh] overflow-hidden relative text-start" onMouseDown={() => { pointerStartedInsideRef.current = true; }} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="hints-modal-title">
         <div className="bg-yellow-50 p-4 border-b border-yellow-100 flex flex-wrap justify-between items-center gap-2 shrink-0">
           <h3 id="hints-modal-title" className="font-bold text-lg text-yellow-800 flex items-center gap-2">
-            <Lightbulb size={20} className="fill-yellow-500 text-yellow-600" aria-hidden="true"/> {t('hints.title')}
+            <Lightbulb size={20} className="fill-yellow-500 text-yellow-600" aria-hidden="true"/> {t('hints.title') || 'Hints'}
           </h3>
-          <div className="flex items-center gap-1.5">
+          <div data-hints-header-actions="true" onKeyDown={handleRovingHorizontalKeyDown} className="flex items-center gap-1.5">
             {rsReady && (
               <button
                 type="button"
@@ -358,7 +382,7 @@ function HintsModal({
         {/* D4: hints and replayed toasts share one door. Two plain buttons, not a
             tab widget, so the arrow-key semantics of a real tablist are not implied. */}
         <div className="flex flex-wrap items-center justify-between shrink-0 gap-2 border-b border-yellow-100 bg-yellow-50/60 px-4 py-2">
-          <div role="group" data-help-key="hints_tab_switcher" aria-label={t('hints.sections_aria') || 'What AlloFlow has told you'} className="flex flex-wrap gap-2">
+          <div role="group" data-help-key="hints_tab_switcher" onKeyDown={handleRovingHorizontalKeyDown} aria-label={t('hints.sections_aria') || 'What AlloFlow has told you'} className="flex flex-wrap gap-2">
             <button type="button" aria-pressed={tab === 'hints'} onClick={() => setTab('hints')} className={tabButtonStyle('hints')}>{ideasLabel}</button>
             <button type="button" aria-pressed={tab === 'messages'} onClick={() => setTab('messages')} className={tabButtonStyle('messages')}>{messagesLabel}</button>
           </div>
@@ -399,7 +423,7 @@ function HintsModal({
               ) : (
                 <ul className="space-y-3">
                   {messages.slice().reverse().map((entry) => (
-                    <li key={entry.id} className={`rounded-xl border-l-4 p-3 shadow-sm ${
+                    <li key={entry.id} className={`rounded-xl border-s-4 p-3 shadow-sm ${
                       entry.type === 'error' ? 'border-red-400 bg-red-50' :
                       entry.type === 'warning' ? 'border-amber-400 bg-amber-50' :
                       entry.type === 'success' ? 'border-emerald-400 bg-emerald-50' :
@@ -452,12 +476,12 @@ function HintsModal({
           )}
           {hintHistory.length === 0 ? (
             <div className="text-center py-10 text-slate-600">
-              {bt(t('hints.empty_state'))}
+              {bt(t('hints.empty_state') || 'No hints yet.')}
             </div>
           ) : (
             <ul className="space-y-4">
               {hintHistory.map((hint) => (
-                <li key={hint.id} className={`p-4 rounded-xl border-l-4 shadow-sm ${hint.isExtension ? 'bg-purple-50 border-purple-400' : 'bg-white border-yellow-400'}`}>
+                <li key={hint.id} className={`p-4 rounded-xl border-s-4 shadow-sm ${hint.isExtension ? 'bg-purple-50 border-purple-400' : 'bg-white border-yellow-400'}`}>
                 <div className="flex justify-between items-start mb-2">
                   <span className={`text-xs font-bold uppercase tracking-wider ${hint.isExtension ? 'text-purple-700' : 'text-yellow-800'}`}>
                     {hint.tool}
@@ -477,16 +501,16 @@ function HintsModal({
                       onClick={() => handleSaveExtensionToHistory(hint)}
                       className="min-h-11 text-xs bg-purple-600 text-white px-3 py-1.5 rounded-lg font-bold hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-purple-600 transition-colors motion-reduce:transition-none flex items-center gap-1 shadow-sm"
                     >
-                      <Save size={12} aria-hidden="true"/> {t('hints.save_to_history')}
+                      <Save size={12} aria-hidden="true"/> {t('hints.save_to_history') || 'Save to history'}
                     </button>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleApplyHint(hint)}
                       className="min-h-11 text-xs bg-yellow-100 text-yellow-800 px-3 py-1.5 rounded-lg font-bold hover:bg-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-600 transition-colors motion-reduce:transition-none flex items-center gap-1"
-                      title={t('hints.apply_brainstorm_tooltip')}
+                      title={t('hints.apply_brainstorm_tooltip') || 'Apply hint'}
                     >
-                      <Lightbulb size={12} aria-hidden="true"/> {t('hints.apply_brainstorm')}
+                      <Lightbulb size={12} aria-hidden="true"/> {t('hints.apply_brainstorm') || 'Apply'}
                     </button>
                   )}
                 </div>
@@ -507,7 +531,7 @@ function HintsModal({
             data-help-key="hints_generate_extension"
           >
             {isGeneratingExtension ? <RefreshCw size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/> : <Sparkles size={16} className="text-yellow-400 fill-current" aria-hidden="true"/>}
-            {isGeneratingExtension ? t('hints.synthesizing') : t('hints.generate_extensions')}
+            {isGeneratingExtension ? (t('hints.synthesizing') || 'Synthesizing...') : (t('hints.generate_extensions') || 'Generate lesson ideas')}
           </button>
           {(hintsAiOff || history.length === 0) && (
             <p id="hints-generate-disabled-reason" className="mt-2 text-center text-xs font-medium text-slate-600">

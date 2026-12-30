@@ -152,9 +152,9 @@ describe('Study exact illustrative cycle positions', () => {
       expect(button.props['aria-describedby']).toBe(ui.node(node => node.props?.['data-migration-id'] === 'migration-study-cycle-help').props.id);
     }
     expect(ui.host.textContent).toContain('Predict how positions 3 and 7 will differ');
-    expect(ui.host.textContent).toContain('use Compare opposite position to switch between 3 and 7');
-    expect(ui.host.textContent).toContain('predict whether live dots will meet marked diamonds when you return to 3');
-    expect(ui.host.textContent).toContain('describe your evidence in the existing notes');
+    expect(ui.host.textContent).toContain('keep the view fixed and press Compare opposite position to see 7');
+    expect(ui.host.textContent).toContain('What changed, and what stayed the same?');
+    expect(ui.host.textContent).toContain('Write it in your note.');
     expect(ui.host.textContent).toContain('Write the position numbers in your note');
     ui.set({ flightShowWingtipPath: false }); expect(ui.positions()).toHaveLength(0);
     ui.set({ flightShowWingtipPath: true, flightCamera: 'chase' }); expect(ui.positions()).toHaveLength(0);

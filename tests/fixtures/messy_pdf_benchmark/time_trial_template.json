@@ -1,0 +1,33 @@
+{
+  "schema": "alloflow.messy_pdf_benchmark.time_trials.v1",
+  "manifestSchema": "alloflow.messy_pdf_benchmark.v1",
+  "status": "NO_HUMAN_TRIALS_RECORDED",
+  "policy": "Record only observed human operator timings from frozen SHA-256 inputs. Unrun commercial competitors MUST stay NOT_RUN_REQUIRES_LICENSE. Non-AlloFlow entries require licenseEvidence (trial/seat ID + tool version).",
+  "competitorStatus": {
+    "alloflow": "READY_FOR_TRIAL",
+    "equidox": "NOT_RUN_REQUIRES_LICENSE",
+    "commonlook": "NOT_RUN_REQUIRES_LICENSE",
+    "adobe_acrobat_pro": "NOT_RUN_REQUIRES_LICENSE"
+  },
+  "trialSchemaExample": {
+    "docId": "tbl-01",
+    "tool": "alloflow",
+    "toolVersion": "REPLACE_WITH_EXACT_VERSION",
+    "reviewerId": "REV-A",
+    "activeMinutes": null,
+    "wallClockMinutes": null,
+    "developerRescueRequired": null,
+    "rescueReason": "",
+    "licenseEvidence": "local-open-source-or-exact-commercial-seat-version",
+    "atTested": "NVDA + Firefox | VoiceOver + Safari",
+    "rubric": {
+      "readingOrder": null,
+      "tableHeaders": null,
+      "altText": null,
+      "acroFormLabels": null,
+      "kerningTextIntegrity": null
+    },
+    "notes": ""
+  },
+  "trials": []
+}

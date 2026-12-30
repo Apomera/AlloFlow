@@ -85,9 +85,9 @@ describe("Wave 12 Remote MCP hardening", () => {
     expect(container.destroy).toHaveBeenCalledTimes(2);
   });
 
-  it("reports accurate local companion tool count (47) and independent PDF/UA validation (true)", () => {
+  it("reports accurate local companion tool count (50) and independent PDF/UA validation (true)", () => {
     const caps = getRemoteCapabilities(basePilotEnv());
-    expect(caps.localCompanion.advertisedTools).toBe(47);
+    expect(caps.localCompanion.advertisedTools).toBe(50);
     expect(caps.remediationCoverage.independentPdfUaValidation).toBe(true);
   });
 

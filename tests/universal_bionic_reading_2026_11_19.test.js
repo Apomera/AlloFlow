@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -945,7 +946,7 @@ describe('Universal Bionic Reading runtime and resource views', () => {
     // (misc_components_source.jsx); the host installs it while the ruler is on.
     const miscSrc = fs.readFileSync(path.join(ROOT, 'misc_components_source.jsx'), 'utf8');
     const miscMod = fs.readFileSync(path.join(ROOT, 'misc_components_module.js'), 'utf8');
-    const rulerInput = miscSrc.slice(miscSrc.indexOf('function installReadingRulerInput(setRulerY, setRulerSuspended) {'));
+    const rulerInput = miscSrc.slice(indexOfOrThrow(miscSrc, 'function installReadingRulerInput(setRulerY, setRulerSuspended) {'));
     expect(rulerInput).toMatch(/if \(!event\.altKey \|\| event\.ctrlKey \|\| event\.metaKey \|\| event\.shiftKey\) return;\s*if \(event\.key !== 'ArrowUp' && event\.key !== 'ArrowDown'\) return;/);
     expect(miscMod).toMatch(/event\.key !== ["']ArrowUp["'] && event\.key !== ["']ArrowDown["']/);
     expect(miscMod).toContain('window.AlloModules.installReadingRulerInput = installReadingRulerInput;');

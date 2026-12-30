@@ -409,10 +409,10 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
         const showConns = conns.length > 0 && !(studyMode && recallMode === 'titles' && !isRevealed);
         if (!showConfToggle && !showLinkPrompt && !showConns) return null;
         return (
-            <div className="mt-2 pt-2 border-t border-slate-200/80 px-3 pb-2.5 space-y-1.5 text-left bg-slate-50/80 rounded-b-2xl">
+            <div className="mt-2 pt-2 border-t border-slate-200/80 px-3 pb-2.5 space-y-1.5 text-start bg-slate-50/80 rounded-b-2xl">
                 {showConns && (
                     <div data-kcm-connections={bi} className="flex flex-wrap items-center gap-1">
-                        <span className="text-[11px] font-bold text-slate-700">
+                        <span className="text-xs font-bold text-slate-700">
                             {_kcmT(t, 'concept_map.connects_to_label', 'Connects to')}:
                         </span>
                         {conns.map((c, ci) => {
@@ -420,7 +420,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                             return (
                                 <span
                                     key={`${c.targetIdx}-${ci}`}
-                                    className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-900"
+                                    className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-900"
                                 >
                                     <span aria-hidden="true">→</span>
                                     <span>{c.label ? `${c.label}: ${targetLabel}` : targetLabel}</span>
@@ -430,7 +430,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                     </div>
                 )}
                 {showLinkPrompt && (
-                    <p data-kcm-link-prompt={bi} className="text-[11px] italic text-slate-700 leading-snug">
+                    <p data-kcm-link-prompt={bi} className="text-xs italic text-slate-700 leading-snug">
                         {conns.length > 0
                             ? _kcmT(t, 'concept_map.explain_cross_link_prompt', 'Explain in your own words how this branch connects to the central idea and linked branches.')
                             : _kcmT(t, 'concept_map.explain_link_prompt', 'Explain in your own words how this branch connects to the central idea.')}
@@ -474,16 +474,16 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
             <div
                 data-kcm-masked-branch={bi}
                 data-kcm-recall-mode={recallMode}
-                className="rounded-2xl border-2 bg-white p-4 shadow-sm text-left space-y-2.5"
+                className="rounded-2xl border-2 bg-white p-4 shadow-sm text-start space-y-2.5"
                 style={{ borderColor: accent.border }}
             >
                 {isReverseTitleMode ? (
                     <>
-                        <div className="font-bold text-sm text-indigo-900 pr-6">
+                        <div className="font-bold text-sm text-indigo-900 pe-6">
                             {_kcmT(t, 'concept_map.hidden_branch_title', 'Identify this branch')}
                         </div>
                         {detailCount > 0 ? (
-                            <ul className="list-disc pl-4 space-y-1 text-xs text-slate-700">
+                            <ul className="list-disc ps-4 space-y-1 text-xs text-slate-700">
                                 {items.slice(0, 4).map((it, ii) => {
                                     const txt = _kcmSafeText(it).trim();
                                     return txt ? <li key={ii}>{txt}</li> : null;
@@ -502,7 +502,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                     </>
                 ) : (
                     <>
-                        <div className="font-bold text-sm text-slate-800 pr-6">{bTitle || `${branchWord} ${bi + 1}`}</div>
+                        <div className="font-bold text-sm text-slate-800 pe-6">{bTitle || `${branchWord} ${bi + 1}`}</div>
                         {detailCount > 0 && (
                             <p className="text-xs text-slate-700">
                                 {detailCount} {detailsWord}
@@ -695,7 +695,11 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                     :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) :focus-visible {
                         outline: 3px solid #ffff00 !important;
                         outline-offset: 2px !important;
-                    }
+                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]) { background-color: #1e293b !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }
+                    :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]), :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):hover { background-color: #000000 !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }
+                }
+                [data-kcm-end-neg="3"] { inset-inline-end: -0.75rem; }
+                [data-kcm-start-neg="3"] { inset-inline-start: -0.75rem; }
                 }
                 @media print {
                     .alloflow-concept-line-primary, .alloflow-concept-endpoint, .alloflow-concept-bubble {
@@ -714,8 +718,23 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
             {safeBranches.length >= 1 && (
                 <div data-kcm-toolbar className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2">
                     {safeBranches.length >= 2 ? (
-                        <div role="group" aria-label={_kcmT(t, 'concept_map.focus_branch_aria', 'Focus a branch')} className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-xs font-bold text-indigo-900 mr-1">{_kcmT(t, 'concept_map.focus_label', 'Focus')}:</span>
+                        <div data-kcm-focus-group="true" role="group" aria-label={_kcmT(t, 'concept_map.focus_branch_aria', 'Focus a branch')} onKeyDown={(e) => {
+                            if (e.defaultPrevented || _kcmIsImeOrModifier(e)) return;
+                            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                            const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+                            const cur = btns.indexOf(e.target);
+                            if (cur < 0 || btns.length < 2) return;
+                            let rtl = false;
+                            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                            let next = cur;
+                            if (e.key === 'Home') next = 0;
+                            else if (e.key === 'End') next = btns.length - 1;
+                            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+                            else next = (cur - 1 + btns.length) % btns.length;
+                            e.preventDefault();
+                            btns[next]?.focus();
+                        }} className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-xs font-bold text-indigo-900 me-1">{_kcmT(t, 'concept_map.focus_label', 'Focus')}:</span>
                             <button
                                 type="button"
                                 data-kcm-focus-all
@@ -780,6 +799,14 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                         </button>
                         {studyMode && (
                             <>
+                                <span
+                                    data-kcm-study-progress
+                                    role="status"
+                                    aria-live="polite"
+                                    className="inline-flex min-h-9 items-center rounded-full border border-indigo-200 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900"
+                                >
+                                    {`${revealedBranches.size}/${safeBranches.length} ${_kcmT(t, 'concept_map.revealed_short', 'revealed')}`}
+                                </span>
                                 <select
                                     data-kcm-recall-mode
                                     data-help-key="concept_map_recall_mode"
@@ -977,7 +1004,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                                 }}
                             >
                                 <div
-                                    className="absolute -top-3 -right-3 w-9 h-9 rounded-full text-white text-sm font-black flex items-center justify-center shadow-lg border-[3px] border-white z-20"
+                                    data-kcm-end-neg="3" className="absolute -top-3 -end-3 w-9 h-9 rounded-full text-white text-sm font-black flex items-center justify-center shadow-lg border-[3px] border-white z-20"
                                     style={{ backgroundColor: a.badge }}
                                     aria-hidden="true"
                                 >
@@ -1009,7 +1036,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                     <h3 className="font-black text-white text-base leading-tight relative z-10 drop-shadow-lg line-clamp-4 px-3">
                         {mainStr}
                     </h3>
-                    {mainEnStr && <p className="text-[11px] text-white mt-1.5 relative z-10 font-bold line-clamp-1 px-3">({mainEnStr})</p>}
+                    {mainEnStr && <p className="text-xs text-white mt-1.5 relative z-10 font-bold line-clamp-1 px-3">({mainEnStr})</p>}
                 </div>
             </div>
 
@@ -1050,7 +1077,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                                 }}
                             >
                                 <div
-                                    className="absolute -top-3 -left-3 w-9 h-9 rounded-full text-white text-sm font-black flex items-center justify-center shadow-lg border-[3px] border-white z-20"
+                                    data-kcm-start-neg="3" className="absolute -top-3 -start-3 w-9 h-9 rounded-full text-white text-sm font-black flex items-center justify-center shadow-lg border-[3px] border-white z-20"
                                     style={{ backgroundColor: a.badge }}
                                     aria-hidden="true"
                                 >
@@ -1069,7 +1096,14 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                 <details
                     data-kcm-outline-drawer
                     data-help-key="concept_map_linear_outline"
-                    className="mt-4 rounded-xl border border-slate-200 bg-white/95 px-4 py-2.5 text-left shadow-sm"
+                    onKeyDown={(e) => {
+                        if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || _kcmIsImeOrModifier(e)) return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        e.currentTarget.open = false;
+                        e.currentTarget.querySelector(':scope > summary')?.focus({ preventScroll: true });
+                    }}
+                    className="mt-4 rounded-xl border border-slate-200 bg-white/95 px-4 py-2.5 text-start shadow-sm"
                 >
                     <summary className="min-h-11 flex items-center justify-between gap-2 cursor-pointer text-xs font-bold text-indigo-900 select-none">
                         <span>{_kcmT(t, 'concept_map.linear_outline_toggle', 'Linear outline & connections')}</span>
@@ -1081,7 +1115,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                         <p className="font-bold text-indigo-950">
                             {`${_kcmT(t, 'concept_map.central_idea_label', 'Central idea')}: ${mainStr}${mainEnStr ? ` (${mainEnStr})` : ''}`}
                         </p>
-                        <ol className="space-y-2 list-decimal pl-5">
+                        <ol className="space-y-2 list-decimal ps-5">
                             {spine.filter((r) => r.type === 'branch').map((r, si) => {
                                 const bi = r.branchIdx >= 0 ? r.branchIdx : si;
                                 const b = safeBranches[bi];
@@ -1099,7 +1133,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                                             </p>
                                         ) : (
                                             items.length > 0 && (
-                                                <ul className="list-disc pl-4 space-y-0.5 text-slate-700">
+                                                <ul className="list-disc ps-4 space-y-0.5 text-slate-700">
                                                     {items.map((it, ii) => {
                                                         const txt = _kcmSafeText(it).trim();
                                                         return txt ? <li key={ii}>{txt}</li> : null;
@@ -1116,7 +1150,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                                 <p className="font-bold text-indigo-900">
                                     {_kcmT(t, 'concept_map.cross_links_heading', 'Cross-branch connections')}
                                 </p>
-                                <ul className="list-disc pl-4 space-y-0.5 text-slate-700">
+                                <ul className="list-disc ps-4 space-y-0.5 text-slate-700">
                                     {allCrossLinks.map((lnk, li) => (
                                         <li key={li}>
                                             {`${lnk.fromTitle || `${branchWord} ${lnk.fromIdx + 1}`} → ${lnk.label ? `${lnk.label}: ` : ''}${lnk.toTitle || `${branchWord} ${lnk.toIdx + 1}`}`}

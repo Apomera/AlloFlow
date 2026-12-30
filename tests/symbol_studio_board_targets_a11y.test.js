@@ -34,10 +34,14 @@ describe('Symbol Studio Board Builder target and action accessibility', () => {
     expect(board).not.toContain("'aria-label': '🔊'");
   });
 
-  it('gives all five corner cell actions at least 28px targets without overlap', () => {
-    expect(board.split("width: '28px', height: '28px'")).toHaveLength(6);
-    expect(board).toContain("top: 4, right: 36");
-    expect(board).toContain("top: 36, left: 4");
+  it('keeps secondary actions in the selected inspector with wrapping targets and no overlapping corner buttons', () => {
+    expect(board).toContain("className: 'ss-cell-actions', hidden: editingCellId !== word.id");
+    expect(source).toContain('.ss-board-editor [hidden]{display:none!important}');
+    expect(source).toContain('.ss-picture-actions,.ss-cell-actions{display:flex;flex-wrap:wrap');
+    expect(source).toMatch(/\.ss-board-editor \.ss-cell-actions button[^{}]*\{position:static!important;min-width:38px!important;min-height:38px!important/);
+    expect(board).toContain("className: 'ss-no-print ss-cell-main-actions'");
+    expect(board).toContain("'aria-expanded': editingCellId === word.id");
+    expect(source).toContain('.ss-cell-main-actions button{min-width:44px!important;min-height:42px!important');
   });
 
   it('keeps the deploy mirror identical', () => {

@@ -98,8 +98,9 @@ describe('Round 8 — Upgrade #38: Plain-English "What Was Found, Fixed & Why" s
   });
 
   it('wires source_pdf and source_verapdf_json into MCP generate_conformance_report', () => {
-    expect(MCP_SRC).toContain("source_pdf: { type: 'string'");
-    expect(MCP_SRC).toContain("source_verapdf_json: { type: 'string'");
+    const catalogSrc = fs.readFileSync(path.join(ROOT, 'desktop/mcp/mcp_tool_catalog.cjs'), 'utf8');
+    expect(catalogSrc).toContain("source_pdf: { type: 'string'");
+    expect(catalogSrc).toContain("source_verapdf_json: { type: 'string'");
     expect(MCP_SRC).toContain('_sourceBaseline ? { sourceBaseline: _sourceBaseline } : {}');
     expect(MCP_SRC).toContain('taggedPdfExportMode: audit.taggedPdfExportMode');
   });

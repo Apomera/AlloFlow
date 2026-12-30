@@ -211,8 +211,10 @@ test.describe('Titration Lab — burette parallax station on real WebGL', () => 
     expect(canvasHidden, 'the GL canvas should be aria-hidden').toBe('true');
 
     // The reading and its cause stay in the DOM regardless of what WebGL did.
-    await expect(page.locator('#wrap')).toContainText('BURETTE READS');
-    await expect(page.locator('#wrap')).toContainText('reads LOW by 0.167');
+    const final = page.getByText('Final burette reading', { exact: true });
+    await expect(final).toBeVisible();
+    await expect(final.locator('..')).toContainText('9.83 mL');
+    await expect(page.getByText(/Eye above the meniscus: this scale reading is low by 0\.167 mL/)).toBeVisible();
   });
 });
 
@@ -299,5 +301,236 @@ test.describe('Titration Lab — glassware bench on real WebGL', () => {
     await page.waitForTimeout(1000);
     const turned = await page.locator(SEL).screenshot();
     expect(Buffer.compare(home, turned), 'arrow keys did not orbit the bench').not.toBe(0);
+  });
+});
+
+test.describe('Titration Lab — live experiment', () => {
+  test.afterEach(async ({ page }) => { await harness.destroy(page); });
+  const rig = '#wrap canvas[data-titration-experiment-gl]';
+  const experiment = { titrationLab: { safetyChecked: true, labTab: 'titrate', presetId: 'sa_sb', volumeAdded: 24.9 } };
+
+  test('safety checks still gate the bench and remain reversible', async ({ page }) => {
+    await harness.mount(page, { titrationLab: {} }, undefined, { expectCanvas: false });
+    const gear = page.locator('button.titr-ppe');
+    const steps = page.locator('.titr-steps button');
+    await expect(gear).toHaveCount(4);
+    await expect(steps).toHaveCount(4);
+    await expect(steps.nth(1)).toBeDisabled();
+    for (let i = 0; i < 4; i++) {
+      const item = gear.nth(i);
+      await expect(item).toHaveAccessibleDescription(/.+/);
+      await expect(item.locator('.titr-ppe-mark')).toBeVisible();
+      await expect(item.locator('.titr-ppe-mark')).toBeEmpty();
+      await expect(item.locator('.titr-ppe-risk')).toBeVisible();
+      await item.press('Space');
+      await expect(item).toHaveAttribute('aria-pressed', 'true');
+      await expect(item.locator('.titr-ppe-mark')).toHaveText('✔');
+    }
+    await expect(steps.nth(1)).toBeEnabled();
+    await gear.last().press('Enter');
+    await expect(gear.last().locator('.titr-ppe-mark')).toBeEmpty();
+    await expect(gear.last().locator('.titr-ppe-risk')).toBeVisible();
+    await expect(steps.nth(1)).toBeDisabled();
+    await gear.last().click();
+    await steps.nth(1).click();
+    await expect(page.locator('#titration-safety-station-2')).toBeVisible();
+    await expect(steps.last()).toBeDisabled();
+    await expect(page.locator('[data-titration-instance="lab"]')).toHaveCount(0);
+  });
+
+  test('the phone map keeps its targets aligned and an unsuccessful drill offers both retry and entry', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 320, height: 840 });
+    await harness.mount(page, { titrationLab: { presetId: 'sa_sb' } }, undefined, { expectCanvas: false });
+    await page.addStyleTag({ content: '#wrap{display:block;width:100%;height:auto}' });
+    const steps = page.locator('.titr-steps button');
+    for (const item of await page.locator('.titr-ppe').all()) await item.press('Space');
+    await steps.nth(1).click();
+    const pins = page.locator('[data-scan-target]');
+    await expect(pins).toHaveCount(3);
+    // In contrast mode the host paints buttons on hover. A map target
+    // needs to leave the SVG beneath it visible in both states.
+    await page.addScriptTag({ url: '/app_styles_module.js' });
+    await page.evaluate(() => {
+      const w = window as any;
+      const styles = document.createElement('div');
+      document.body.prepend(styles);
+      const root = w.ReactDOM.createRoot(styles);
+      w.ReactDOM.flushSync(() => root.render(w.React.createElement(w.AlloModules.AppStyles.AppStyles)));
+      document.body.classList.add('theme-contrast');
+      document.getElementById('wrap')!.setAttribute('data-stem-tool-shell', 'titrationLab');
+    });
+    for (const width of [320, 390, 830]) {
+      await page.setViewportSize({ width, height: 840 });
+      const aligned = await pins.evaluateAll(buttons => buttons.every((btn, i) => {
+        const circle = btn.parentElement!.querySelectorAll('svg > g > circle')[i];
+        const pin = circle.getBoundingClientRect(), rect = btn.getBoundingClientRect();
+        return rect.width >= 44 && rect.height >= 44 && rect.left >= 0 && rect.right <= innerWidth &&
+          Math.abs(rect.left + rect.width / 2 - pin.left - pin.width / 2) < 1 &&
+          Math.abs(rect.top + rect.height / 2 - pin.top - pin.height / 2) < 1;
+      }));
+      expect(aligned, 'map targets at ' + width).toBe(true);
+    }
+    await page.setViewportSize({ width: 320, height: 840 });
+    for (const pin of await pins.all()) {
+      await expect(steps.nth(2)).toBeDisabled();
+      await pin.hover();
+      await expect(pin).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await pin.press('Enter');
+      await expect(pin).toHaveAttribute('aria-pressed', 'true');
+      await expect(pin).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    }
+    await steps.nth(2).click();
+    const cards = page.locator('#titration-safety-station-3 button[aria-pressed]');
+    await expect(cards).toHaveCount(2);
+    for (const card of await cards.all()) {
+      await expect(steps.last()).toBeDisabled();
+      await card.press('Space');
+    }
+    await steps.last().click();
+    const begin = page.locator('#titration-drill-begin');
+    const responses = page.getByRole('button', { name: /^Select response:/ });
+    await begin.click();
+    await responses.first().press('Enter');
+    await expect(page.getByRole('button', { name: /^Continue.*Titration Lab/ })).toBeEnabled();
+    await expect(page.getByRole('button', { name: /safety confirmed/i })).toHaveCount(0);
+    await expect(steps.last()).toContainText('↻');
+    await page.getByRole('button', { name: 'Retry drill' }).press('Enter');
+    await expect(begin).toBeFocused();
+    await begin.click();
+    await responses.nth(1).press('Enter');
+    await expect(steps.last()).toContainText('✔');
+    await page.getByRole('button', { name: /Enter lab.*safety confirmed/i }).press('Enter');
+    await expect(page.locator(rig)).toBeVisible();
+    expect(await page.evaluate(() => (window as any).__events.errors)).toEqual([]);
+  });
+
+  test('a phone can go straight from the apparatus to setup and back, keeping the live experiment', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await harness.mount(page, experiment, undefined, { expectCanvas: false });
+    await page.addStyleTag({ content: '#wrap{display:block;width:100%;height:auto}' });
+    const model = page.locator(rig);
+    const setup = page.locator('[data-titration-setup]');
+    const screen = page.locator('.titr-immersive-stage');
+    await expect(model).toBeAttached();
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect.poll(async () => {
+        const box = (await model.boundingBox())!;
+        return box.width >= 200 && box.y + box.height <= (await setup.boundingBox())!.y;
+      }).toBe(true);
+    }
+    await page.locator('.titr-setup-jump').press('Enter');
+    await expect(setup).toHaveJSProperty('open', true);
+    await expect(setup.locator('summary')).toBeFocused();
+    await setup.locator('summary').press('Space');
+    await page.getByRole('button', { name: 'View apparatus' }).press('Enter');
+    await expect(screen).toBeFocused();
+    await expect(model).toBeInViewport();
+    const live = await model.elementHandle();
+    const read = () => screen.evaluate(el => (el as any).__titrationViewer.debug());
+    await expect.poll(read).toMatchObject({ reading: 24.9, delivered: 24.9 });
+    await page.locator('[data-titration-investigation] summary').click();
+    await page.getByRole('button', { name: 'Start investigation', exact: true }).click();
+    await expect(page.getByRole('slider', { name: 'Titrant volume', exact: true })).toHaveValue('0');
+    // The bench suspends drawing while the student is reading instructions offscreen.
+    await reveal(page, rig);
+    await expect(model).toBeInViewport();
+    await expect.poll(read).toMatchObject({ reading: 0, delivered: 0 });
+    expect(await model.evaluate((canvas, original) => canvas === original, live)).toBe(true);
+    await expect(page.locator('[data-titration-investigation]')).not.toHaveAttribute('data-investigation-step', 'closed');
+    await live?.dispose();
+  });
+
+  test('a blocked renderer marks the diagram active and retry keeps the new volume and close-up', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: any[]) {
+        if (!(window as any).__allow3d && /webgl/.test(args[0])) return null;
+        return Reflect.apply(original, this, args);
+      } as typeof original;
+    });
+    await harness.mount(page, experiment, undefined, { expectCanvas: false });
+    await page.addStyleTag({ content: '#wrap{display:block;width:100%;height:auto}' });
+    const flat = page.getByRole('button', { name: '2D diagram', exact: true });
+    const retry = page.getByRole('button', { name: 'Retry 3D', exact: true });
+    const picture = page.locator('[data-titration-apparatus-diagram]');
+    await expect(picture).toBeVisible();
+    await expect(flat).toHaveAttribute('aria-pressed', 'true');
+    await expect(retry).toHaveAttribute('aria-pressed', 'false');
+    const flask = page.locator('[data-bench-view="flask"]');
+    const burette = page.locator('[data-bench-view="burette"]');
+    await expect(flask).toHaveAccessibleDescription(/Inspect the solution/);
+    await expect(burette).toHaveAccessibleDescription(/Read the scale/);
+    await flask.focus();
+    await expect(page.locator('.titr-view-hints span:visible')).toHaveText(/Inspect the solution/);
+    await expect(flask).toHaveAttribute('aria-pressed', 'false');
+    await flask.press('Enter');
+    await page.getByRole('button', { name: 'Add 0.1 milliliters of titrant', exact: true }).click();
+    await expect(page.getByRole('slider', { name: 'Titrant volume', exact: true })).toHaveValue('25');
+    await page.evaluate(() => { (window as any).__allow3d = true; });
+    await retry.click();
+    await expect(picture).toHaveCount(0);
+    await expect(flat).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('button', { name: '3D bench', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator(rig)).toBeAttached();
+    await reveal(page, rig);
+    const live = page.locator('.titr-immersive-stage');
+    await expect.poll(() => live.evaluate(el => (el as any).__titrationViewer.debug()))
+      .toMatchObject({ focus: 'flask', reading: 25, delivered: 25 });
+    expect(await page.evaluate(() => (window as any).__events.errors)).toEqual([]);
+  });
+
+  test('a saved reading agrees across views and survives starting an investigation', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await harness.mount(page, experiment, undefined, { expectCanvas: false });
+    await expect(page.locator(rig)).toBeAttached();
+    const read = () => page.locator('.titr-immersive-stage').evaluate(el => (el as any).__titrationViewer.debug());
+    await page.getByRole('button', { name: 'View apparatus' }).click();
+    await expect(page.locator('.titr-immersive-stage')).toBeFocused();
+    await expect.poll(read).toMatchObject({ focus: 'apparatus', reading: 24.9, delivered: 24.9 });
+    await page.getByRole('button', { name: 'Add 0.1 milliliters of titrant', exact: true }).click();
+    for (const focus of ['burette', 'flask', 'apparatus']) {
+      await page.locator('[data-bench-view="' + focus + '"]').click();
+      await reveal(page, rig);
+      await expect.poll(read).toMatchObject({ focus, reading: 25, delivered: 25 });
+    }
+    await page.getByRole('button', { name: 'Save reading', exact: true }).click();
+    const csv = page.locator('a[download="alloflow-titration-notebook.csv"]');
+    await expect(csv).toBeVisible();
+    const saved = await csv.getAttribute('href');
+    expect(decodeURIComponent(saved || '')).toContain('25');
+    await page.getByRole('button', { name: '2D diagram', exact: true }).click();
+    await expect(page.locator('[data-titration-apparatus-diagram]')).toBeVisible();
+    await expect(page.getByRole('slider', { name: 'Titrant volume', exact: true })).toHaveValue('25');
+    await page.locator('[data-titration-investigation] summary').click();
+    await page.getByRole('button', { name: 'Start investigation', exact: true }).click();
+    await expect(page.locator('[data-titration-investigation]')).not.toHaveAttribute('data-investigation-step', 'closed');
+    await expect(page.getByRole('slider', { name: 'Titrant volume', exact: true })).toHaveValue('0');
+    await expect(csv).toHaveAttribute('href', saved!);
+    await page.getByRole('button', { name: '3D bench', exact: true }).click();
+    await reveal(page, rig);
+    await expect.poll(read).toMatchObject({ reading: 0, delivered: 0 });
+    expect(await page.evaluate(() => (window as any).__events.errors)).toEqual([]);
+  });
+
+  test('the setup and guide open by keyboard and the challenge keeps its readouts private', async ({ page }) => {
+    await harness.mount(page, experiment, undefined, { expectCanvas: false });
+    const setup = page.locator('[data-titration-setup]');
+    await setup.locator('summary').press('Enter');
+    await expect(setup.getByRole('button', { name: /^Select titration preset/ })).toHaveCount(7);
+    await expect(setup.getByRole('button', { name: /^Select indicator/ })).toHaveCount(5);
+    await setup.getByRole('button', { name: /^Select titration preset: .*KMn/ }).click();
+    await expect(setup.getByRole('button', { name: /^Select indicator/ })).toHaveCount(0);
+    await expect(setup).toContainText('Self-indicating');
+    await page.locator('[data-titration-command] summary').press('Space');
+    await expect(page.getByRole('progressbar', { name: 'Progress toward equivalence volume' })).toBeVisible();
+    await page.locator('#titration-tab-challenge').click();
+    await expect(page.locator('#titration-tab-challenge')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('[data-titration-command], [data-titration-setup], [data-titration-immersive]')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).__events.errors)).toEqual([]);
   });
 });

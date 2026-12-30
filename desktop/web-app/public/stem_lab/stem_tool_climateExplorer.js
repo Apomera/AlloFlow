@@ -388,10 +388,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
       var o = opts && typeof opts === 'object' ? opts : {};
       var co2Ppm = Math.round(clampNum(o.co2Ppm, 427, 180, 1200));
       var ch4Ppb = Math.round(clampNum(o.ch4Ppb, 1923, 500, 3500));
+      var n2oPpb = Math.round(clampNum(o.n2oPpb, N2O_PREIND, 200, 500));
+      var aerosolBase = Math.round(clampNum(o.aerosolWm2, 0, -2.0, 0.0) * 100) / 100;
+      var coalPhaseoutUnmasking = o.coalPhaseoutUnmasking === true;
+      // Rapid coal-phaseout aerosol unmasking removes ~60% of sulfate cooling (up to +0.55 W/m² warming pulse)
+      var unmaskingDelta = coalPhaseoutUnmasking && aerosolBase < 0 ? Math.min(-aerosolBase, Math.round(Math.min(0.55, Math.abs(aerosolBase) * 0.60) * 100) / 100) : 0;
+      var dfAerosol = Math.round((aerosolBase + unmaskingDelta) * 100) / 100;
       var lambdaNet = Math.round(clampNum(o.lambdaNet, -1.24, -3.2, -0.6) * 100) / 100;
       var dfCo2 = CO2_MYHRE * Math.log(co2Ppm / CO2_PREIND);
       var dfCh4 = 0.036 * (Math.sqrt(ch4Ppb) - Math.sqrt(CH4_PREIND)) - (_ch4N2oOverlap(ch4Ppb, N2O_PREIND) - _ch4N2oOverlap(CH4_PREIND, N2O_PREIND));
-      var dfTotal = dfCo2 + dfCh4;
+      // IPCC Myhre/TAR N2O direct radiative forcing with CH4-N2O spectral overlap
+      var dfN2o = 0.12 * (Math.sqrt(n2oPpb) - Math.sqrt(N2O_PREIND)) - (_ch4N2oOverlap(CH4_PREIND, n2oPpb) - _ch4N2oOverlap(CH4_PREIND, N2O_PREIND));
+      var dfGhg = dfCo2 + dfCh4 + dfN2o;
+      var dfTotal = dfGhg + dfAerosol;
       var forcingPerDoubling = CO2_MYHRE * Math.LN2;
       var doublings = Math.log(co2Ppm / CO2_PREIND) / Math.LN2;
       var deltaTPlanck = -dfTotal / LAMBDA_PLANCK;
@@ -409,11 +418,18 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
       return {
         co2Ppm: co2Ppm,
         ch4Ppb: ch4Ppb,
+        n2oPpb: n2oPpb,
+        aerosolWm2: aerosolBase,
+        coalPhaseoutUnmasking: coalPhaseoutUnmasking,
+        aerosolUnmaskingWm2: Math.round(unmaskingDelta * 100) / 100,
+        dfAerosol: dfAerosol,
         lambdaNet: lambdaNet,
         lambdaPlanck: LAMBDA_PLANCK,
         feedbackLambda: Math.round(feedbackLambda * 100) / 100,
         dfCo2: Math.round(dfCo2 * 100) / 100,
         dfCh4: Math.round(dfCh4 * 100) / 100,
+        dfN2o: Math.round(dfN2o * 100) / 100,
+        dfGhg: Math.round(dfGhg * 100) / 100,
         dfTotal: Math.round(dfTotal * 100) / 100,
         forcingPerDoubling: Math.round(forcingPerDoubling * 100) / 100,
         doublings: Math.round(doublings * 100) / 100,
@@ -426,11 +442,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
     }
 
     var RADIATIVE_PRESETS = [
-      { id: 'preind', name: 'Pre-industrial', co2Ppm: 280, ch4Ppb: 722, lambdaNet: -1.24 },
-      { id: 'now2025', name: '2025 levels', co2Ppm: 427, ch4Ppb: 1923, lambdaNet: -1.24 },
-      { id: 'double2x', name: '2× CO₂ (IPCC ECS)', co2Ppm: 560, ch4Ppb: 722, lambdaNet: -1.24 },
-      { id: 'quad4x', name: '4× CO₂', co2Ppm: 1120, ch4Ppb: 722, lambdaNet: -1.24 },
-      { id: 'planckOnly', name: '2× CO₂ Planck-only', co2Ppm: 560, ch4Ppb: 722, lambdaNet: -3.2 }
+      { id: 'preind', name: 'Pre-industrial', co2Ppm: 280, ch4Ppb: 722, n2oPpb: 270, aerosolWm2: 0, coalPhaseoutUnmasking: false, lambdaNet: -1.24 },
+      { id: 'now2025', name: '2025 levels', co2Ppm: 427, ch4Ppb: 1923, n2oPpb: 337, aerosolWm2: -0.85, coalPhaseoutUnmasking: false, lambdaNet: -1.24 },
+      { id: 'aerosolUnmask', name: 'Coal phaseout unmasking', co2Ppm: 427, ch4Ppb: 1923, n2oPpb: 337, aerosolWm2: -0.85, coalPhaseoutUnmasking: true, lambdaNet: -1.24 },
+      { id: 'double2x', name: '2× CO₂ (IPCC ECS)', co2Ppm: 560, ch4Ppb: 722, n2oPpb: 270, aerosolWm2: 0, coalPhaseoutUnmasking: false, lambdaNet: -1.24 },
+      { id: 'quad4x', name: '4× CO₂', co2Ppm: 1120, ch4Ppb: 722, n2oPpb: 270, aerosolWm2: 0, coalPhaseoutUnmasking: false, lambdaNet: -1.24 },
+      { id: 'planckOnly', name: '2× CO₂ Planck-only', co2Ppm: 560, ch4Ppb: 722, n2oPpb: 270, aerosolWm2: 0, coalPhaseoutUnmasking: false, lambdaNet: -3.2 }
     ];
 
     var _rf2x = computeRadiativeForcing({ co2Ppm: 560, ch4Ppb: 722, lambdaNet: -1.24 });
@@ -497,6 +514,154 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
       return ALBEDO_WARM + (iceAlbedo - ALBEDO_WARM) / (1 + Math.exp((tempK - T_ICE_MID) / T_ICE_WIDTH));
     }
 
+    // RK4 2-Box Transient Ocean Thermal Inertia ODE (Held et al. 2010 / Geoffroy et al. 2013):
+    //   C_m * dT_s/dt = dF(t) + lambda * T_s - gamma * (T_s - T_d)
+    //   C_d * dT_d/dt = gamma * (T_s - T_d)
+    function simulateTwoBoxOcean(opts) {
+      var o = opts && typeof opts === 'object' ? opts : {};
+      var df2x = CO2_MYHRE * Math.LN2; // ~3.708 W/m^2
+      var deltaF = clampNum(o.deltaF, df2x, -10, 14);
+      var lambdaNet = clampNum(o.lambdaNet, -1.24, -3.2, -0.5);
+      var Cm = clampNum(o.Cm, 8.2, 2.0, 25.0);
+      var Cd = clampNum(o.Cd, 106.0, 20.0, 300.0);
+      var gamma = clampNum(o.gamma, 0.73, 0.1, 2.5);
+      var years = Math.round(clampNum(o.years, 150, 10, 400));
+      var mode = o.mode === 'ramp1pct' ? 'ramp1pct' : 'step';
+      var dt = 0.25;
+      var steps = Math.round(years / dt);
+
+      function forcingAt(yr, targetF, runMode) {
+        if (runMode === 'ramp1pct') {
+          // 1%/yr CO2 compounding reaches 2x at ~70 years: dF(t) = 5.35 * t * ln(1.01)
+          return CO2_MYHRE * yr * Math.log(1.01);
+        }
+        return targetF;
+      }
+
+      function runRK4(targetF, runMode, totalYears) {
+        var nSteps = Math.round(totalYears / dt);
+        var Ts = 0, Td = 0;
+        var out = [{ year: 0, ts: 0, td: 0, ohuWm2: 0, toaImbalance: Math.round(forcingAt(0, targetF, runMode) * 100) / 100 }];
+        var cumOhuJ = 0; // cumulative ocean heat uptake in Zettajoules (1e21 J)
+        var EARTH_AREA_M2 = 5.10072e14;
+        var SEC_PER_YR = 31557600;
+        var deriv = function(yr, ts, td) {
+          var f = forcingAt(yr, targetF, runMode);
+          var dTs = (f + lambdaNet * ts - gamma * (ts - td)) / Cm;
+          var dTd = (gamma * (ts - td)) / Cd;
+          return [dTs, dTd];
+        };
+        var tcrAt70 = null;
+        for (var i = 0; i < nSteps; i++) {
+          var t = i * dt;
+          var k1 = deriv(t, Ts, Td);
+          var k2 = deriv(t + 0.5 * dt, Ts + 0.5 * dt * k1[0], Td + 0.5 * dt * k1[1]);
+          var k3 = deriv(t + 0.5 * dt, Ts + 0.5 * dt * k2[0], Td + 0.5 * dt * k2[1]);
+          var k4 = deriv(t + dt, Ts + dt * k3[0], Td + dt * k3[1]);
+          Ts += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+          Td += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+          var yrNext = (i + 1) * dt;
+          var fNext = forcingAt(yrNext, targetF, runMode);
+          var ohu = gamma * (Ts - Td);
+          var toa = fNext + lambdaNet * Ts;
+          cumOhuJ += toa * EARTH_AREA_M2 * SEC_PER_YR * dt / 1e21;
+          if (runMode === 'ramp1pct' && Math.abs(yrNext - 70) < dt * 0.6) tcrAt70 = Ts;
+          if (Math.abs(yrNext - Math.round(yrNext)) < 1e-6 && (Math.round(yrNext) % 5 === 0 || Math.round(yrNext) === totalYears || Math.round(yrNext) === 70)) {
+            out.push({
+              year: Math.round(yrNext),
+              ts: Math.round(Ts * 1000) / 1000,
+              td: Math.round(Td * 1000) / 1000,
+              ohuWm2: Math.round(ohu * 1000) / 1000,
+              toaImbalance: Math.round(toa * 1000) / 1000
+            });
+          }
+        }
+        return { series: out, finalTs: Ts, finalTd: Td, tcrAt70: tcrAt70, cumOhuZJ: cumOhuJ };
+      }
+
+      var primary = runRK4(deltaF, mode, years);
+      var rampCheck = mode === 'ramp1pct' && years >= 70 ? primary : runRK4(df2x, 'ramp1pct', 70);
+      var ecs = -df2x / lambdaNet;
+      var tcr = rampCheck.tcrAt70 != null ? rampCheck.tcrAt70 : rampCheck.finalTs;
+      var eqAtDeltaF = -deltaF / lambdaNet;
+      var committedWarming = eqAtDeltaF - primary.finalTs;
+      var lastPt = primary.series[primary.series.length - 1];
+      return {
+        mode: mode,
+        deltaF: Math.round(deltaF * 100) / 100,
+        lambdaNet: Math.round(lambdaNet * 100) / 100,
+        Cm: Cm,
+        Cd: Cd,
+        gamma: gamma,
+        years: years,
+        ecs: Math.round(ecs * 100) / 100,
+        tcr: Math.round(tcr * 100) / 100,
+        tcrEcsRatio: Math.round((tcr / Math.max(0.01, ecs)) * 100) / 100,
+        finalTs: Math.round(primary.finalTs * 100) / 100,
+        finalTd: Math.round(primary.finalTd * 100) / 100,
+        eqAtDeltaF: Math.round(eqAtDeltaF * 100) / 100,
+        committedWarming: Math.round(committedWarming * 100) / 100,
+        oceanHeatUptakeWm2: lastPt ? lastPt.ohuWm2 : 0,
+        cumulativeOceanHeatZJ: Math.round(primary.cumOhuZJ),
+        series: primary.series
+      };
+    }
+
+    // Ice-albedo hysteresis loop integrated via RK4 across cooling & warming forcing ramps
+    function computeIceAlbedoHysteresis(opts) {
+      var o = opts && typeof opts === 'object' ? opts : {};
+      var solarPct = clampNum(o.solarPct, 100, 90, 110);
+      var iceAlbedo = clampNum(o.iceAlbedo, 0.60, 0.45, 0.75);
+      var sEff = SOLAR_CONST * (solarPct / 100);
+      var Cm = 8.2;
+      function relaxRK4(T0, dF) {
+        var T = T0;
+        var dt = 0.25;
+        var rhs = function(tk) {
+          var fin = (1 - albedoAt(tk, iceAlbedo)) * sEff / 4;
+          var fout = EMISSIVITY_EFF * SIGMA_SB * Math.pow(tk, 4) - dF;
+          return (fin - fout) / Cm;
+        };
+        for (var i = 0; i < 160; i++) {
+          var k1 = rhs(T);
+          var k2 = rhs(T + 0.5 * dt * k1);
+          var k3 = rhs(T + 0.5 * dt * k2);
+          var k4 = rhs(T + dt * k3);
+          T = Math.max(195, Math.min(340, T + (dt / 6) * (k1 + 2 * k2 + 2 * k3 + k4)));
+        }
+        return T;
+      }
+      var coolingPath = [];
+      var tCool = 290;
+      for (var fC = 10; fC >= -12; fC -= 1) {
+        tCool = relaxRK4(tCool, fC);
+        coolingPath.push({ deltaF: fC, tempK: Math.round(tCool * 10) / 10, tempC: Math.round((tCool - 273.15) * 10) / 10, albedo: Math.round(albedoAt(tCool, iceAlbedo) * 1000) / 1000 });
+      }
+      var warmingPath = [];
+      var tWarm = 232;
+      for (var fW = -12; fW <= 10; fW += 1) {
+        tWarm = relaxRK4(tWarm, fW);
+        warmingPath.push({ deltaF: fW, tempK: Math.round(tWarm * 10) / 10, tempC: Math.round((tWarm - 273.15) * 10) / 10, albedo: Math.round(albedoAt(tWarm, iceAlbedo) * 1000) / 1000 });
+      }
+      // Measure hysteresis width (max temperature gap between cooling & warming branches at identical deltaF)
+      var maxGapK = 0;
+      for (var k = 0; k < coolingPath.length; k++) {
+        var matchW = warmingPath[warmingPath.length - 1 - k];
+        if (matchW && matchW.deltaF === coolingPath[k].deltaF) {
+          var gap = Math.abs(coolingPath[k].tempK - matchW.tempK);
+          if (gap > maxGapK) maxGapK = gap;
+        }
+      }
+      return {
+        solarPct: solarPct,
+        iceAlbedo: iceAlbedo,
+        coolingPath: coolingPath,
+        warmingPath: warmingPath,
+        hasHysteresis: maxGapK > 5,
+        maxHysteresisGapK: Math.round(maxGapK * 10) / 10
+      };
+    }
+
     function computeEnergyBalance(opts) {
       var o = opts && typeof opts === 'object' ? opts : {};
       var deltaF = Math.round(clampNum(o.deltaF, 0, -10, 12) * 2) / 2;
@@ -553,6 +718,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
       var snowEq = equilibria.filter(function(e) { return e.branch === 'snowball'; })[0] || null;
       var saddleEq = equilibria.filter(function(e) { return e.branch === 'tipping_saddle'; })[0] || null;
       var regime = equilibria.length >= 3 ? 'bistable' : (warmEq ? 'warm_only' : 'snowball_only');
+      var transient = simulateTwoBoxOcean({
+        deltaF: deltaF !== 0 ? deltaF : (CO2_MYHRE * Math.LN2),
+        lambdaNet: clampNum(o.lambdaNet, -1.24, -3.2, -0.5),
+        years: clampNum(o.years, 150, 20, 300)
+      });
+      var hysteresis = computeIceAlbedoHysteresis({ solarPct: solarPct, iceAlbedo: iceAlbedo });
 
       return {
         deltaF: deltaF,
@@ -564,7 +735,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
         snowEq: snowEq,
         saddleEq: saddleEq,
         regime: regime,
-        samples: samples
+        samples: samples,
+        transient: transient,
+        hysteresis: hysteresis
       };
     }
 
@@ -741,6 +914,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
       ICE_ALBEDO_FORECASTS: ICE_ALBEDO_FORECASTS,
       computeRadiativeForcing: computeRadiativeForcing,
       albedoAt: albedoAt,
+      simulateTwoBoxOcean: simulateTwoBoxOcean,
+      computeIceAlbedoHysteresis: computeIceAlbedoHysteresis,
       computeEnergyBalance: computeEnergyBalance,
       computeCarbonBudgetTCRE: computeCarbonBudgetTCRE,
       offlineClimateCoach: offlineClimateCoach,
@@ -759,6 +934,57 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
     return _deepFreeze(api);
   })();
   try { window.__ClimateExplorerPure = __ClimateExplorerPure; } catch (_) {}
+
+  // ── Okabe-Ito Colorblind-Safe Control Bar (self-contained hook state; safe for direct tool.render calls) ──
+  function CeCvdControlBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var state = R.useState(!!props.initial);
+    var active = state[0];
+    var setActive = state[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('.ce-explorer-root')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var bands = [
+      { k: 'co2', txt: '\u25CF CO\u2082 Series (solid)', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'temp', txt: '\u25A0 Temp Anomaly (dashed)', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'b15', txt: '\u25B2 +1.5\u00B0C Safe Band', bg: '#009E73', fg: '#ffffff' },
+      { k: 'b20', txt: '\u25C6 +2.0\u00B0C Paris Limit', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'b30', txt: '\u2605 +3.0\u00B0C+ High Emissions', bg: '#CC79A7', fg: '#0f172a' }
+    ];
+    return el(R.Fragment, null,
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '8px 10px', borderRadius: 8, border: '1px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '8px 10px', borderRadius: 8, border: '1px solid ' + props.borderColor, background: props.raisedBg, color: props.textColor, fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + props.btnLabel),
+      active && el('div', {
+        'data-climate-cvd-legend': '1',
+        role: 'note',
+        'aria-label': props.legendAria,
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 6, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        bands.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
 
   // ── Lifecycle & Post-Commit Crisis Guard (returns null -> 0 SSR bytes; safe for direct tool.render calls) ──
   function CeLifecycleGuard(props) {
@@ -1068,6 +1294,129 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
 
   function pathwayClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
+  function ClimateGraphAccessBar(props) {
+    var R = props.React, el = R.createElement;
+    var primary = Array.isArray(props.primary) ? props.primary : [];
+    var secondary = Array.isArray(props.secondary) ? props.secondary : [];
+    var scopeId = String(props.scopeId || 'climate');
+    var pal = props.pal || {};
+    var stepState = R.useState(-1); var stepIdx = stepState[0], setStepIdx = stepState[1];
+    var openState = R.useState(false); var descOpen = openState[0], setDescOpen = openState[1];
+    var playState = R.useState(''); var playKey = playState[0], setPlayKey = playState[1];
+
+    R.useEffect(function () {
+      return function () {
+        try {
+          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          if (g && g.isPlaying && (g.isPlaying('ce-ga-' + scopeId + '-1') || g.isPlaying('ce-ga-' + scopeId + '-2')) && g.stop) g.stop();
+        } catch (_) {}
+      };
+    }, [scopeId]);
+
+    if (primary.length < 2) return null;
+    var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(primary, { name: props.primaryName || 'Climate series' })
+      : { text: props.summary || '', points: [] };
+    var fullDesc = (props.summary ? props.summary + ' ' : '') + (descObj && descObj.text ? descObj.text : '');
+    var explorePts = primary.map(function (p) {
+      return { x: p.x, y: p.y, kind: '', feature: p.label ? String(p.label) : '' };
+    });
+    var activePt = stepIdx >= 0 && stepIdx < explorePts.length ? explorePts[stepIdx] : null;
+    var activeLabel = activePt
+      ? ((activePt.feature ? activePt.feature + ': ' : '') + (ga && typeof ga.pointText === 'function' ? ga.pointText(activePt) : ('x=' + activePt.x + ', y=' + activePt.y)))
+      : 'Focus & use Left/Right arrows';
+
+    var mkStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? (pal.accent || '#0ea5e9') : (pal.raised || '#1e293b'),
+        color: on ? '#0f172a' : (pal.text || '#f8fafc'),
+        border: '1px solid ' + (pal.border || '#475569')
+      };
+    };
+
+    var togglePlay = function (tag, pts) {
+      var k = 'ce-ga-' + scopeId + '-' + tag;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function' || pts.length < 2) {
+        if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+        else if (props.announce) props.announce(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying(k)) {
+        if (ga.stop) ga.stop();
+        setPlayKey('');
+        return;
+      }
+      var plan = ga.sonifyPlan(pts, {});
+      if (plan) {
+        setPlayKey(tag);
+        var hd = ga.playPlan(plan, { key: k, onEnd: function () { setPlayKey(''); } });
+        if (!hd) setPlayKey('');
+      }
+    };
+
+    var onStepKey = function (e) {
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, { points: explorePts, index: stepIdx, announce: props.announce, onMove: function (idx) { setStepIdx(idx); } });
+        return;
+      }
+      if (!explorePts.length) return;
+      var next = stepIdx;
+      if (e.key === 'ArrowRight') next = Math.min(explorePts.length - 1, stepIdx + 1);
+      else if (e.key === 'ArrowLeft') next = stepIdx < 0 ? 0 : Math.max(0, stepIdx - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = explorePts.length - 1;
+      else return;
+      e.preventDefault();
+      setStepIdx(next);
+      if (props.announce) props.announce(explorePts[next].feature || ('x=' + explorePts[next].x + ', y=' + explorePts[next].y));
+    };
+
+    return el('div', {
+      'data-climate-graph-access': scopeId,
+      style: { marginTop: 10, padding: '8px 10px', borderRadius: 10, border: '1px solid ' + (pal.border || '#475569'), background: pal.panel || '#0f172a', display: 'flex', flexDirection: 'column', gap: 6 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
+        el('button', {
+          type: 'button', 'data-climate-ga-describe': scopeId, 'aria-expanded': descOpen ? 'true' : 'false',
+          style: mkStyle(descOpen),
+          onClick: function () {
+            var next = !descOpen;
+            setDescOpen(next);
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+            else if (props.announce) props.announce(fullDesc);
+            if (next && ga && typeof ga.speak === 'function') ga.speak(fullDesc, props.callTTS);
+          }
+        }, descOpen ? 'Hide graph summary' : ('Describe ' + (props.describeLabel || 'trajectory'))),
+        el('button', {
+          type: 'button', 'data-climate-ga-sonify': scopeId + '-primary', 'aria-pressed': playKey === '1' ? 'true' : 'false',
+          style: mkStyle(playKey === '1'),
+          onClick: function () { togglePlay('1', primary); }
+        }, playKey === '1' ? 'Stop audio' : ('Hear ' + (props.primaryBtnLabel || 'primary curve'))),
+        secondary.length >= 2 && el('button', {
+          type: 'button', 'data-climate-ga-sonify': scopeId + '-secondary', 'aria-pressed': playKey === '2' ? 'true' : 'false',
+          style: mkStyle(playKey === '2'),
+          onClick: function () { togglePlay('2', secondary); }
+        }, playKey === '2' ? 'Stop audio' : ('Hear ' + (props.secondaryBtnLabel || 'comparison curve'))),
+        el('button', {
+          type: 'button', 'data-climate-ga-step': scopeId, style: mkStyle(stepIdx >= 0),
+          onKeyDown: onStepKey,
+          onClick: function () {
+            if (!explorePts.length) return;
+            var next = (stepIdx + 1) % explorePts.length;
+            setStepIdx(next);
+            var p = explorePts[next];
+            var msg = (p.feature ? p.feature + ': ' : '') + (ga && typeof ga.pointText === 'function' ? ga.pointText(p) : ('x=' + p.x + ', y=' + p.y));
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(msg, props.announce);
+            else if (props.announce) props.announce(msg);
+          }
+        }, (props.stepLabel || 'Step points') + ' (' + (stepIdx >= 0 ? (stepIdx + 1) + '/' + explorePts.length : explorePts.length) + '): ' + activeLabel)
+      ),
+      descOpen ? el('p', { 'data-climate-ga-summary': scopeId, style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: pal.text || '#f8fafc' } }, fullDesc) : null
+    );
+  }
+
   function pathwayYearLabel(year) {
     var startYear = 2025 + (year - 1) * 5;
     return startYear + '-' + (startYear + 4);
@@ -1075,6 +1424,222 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
 
   if (!window.StemLab || !window.StemLab.registerTool) return;
 
+  function _ceMakeProceduralEarthTexture(T) {
+    if (typeof document === 'undefined') return null;
+    try {
+      var c = document.createElement('canvas');
+      c.width = 512; c.height = 256;
+      var g = c.getContext('2d');
+      if (!g) return null;
+      var og = g.createLinearGradient(0, 0, 0, 256);
+      og.addColorStop(0, '#1e3a5f'); og.addColorStop(0.2, '#0c4a6e');
+      og.addColorStop(0.5, '#0369a1'); og.addColorStop(0.8, '#0c4a6e'); og.addColorStop(1, '#1e3a5f');
+      g.fillStyle = og; g.fillRect(0, 0, 512, 256);
+      // Stylized continents fallback (Americas, Eurasia/Africa, Australia, Greenland)
+      var lands = [
+        [108, 72, 46, 36], [140, 146, 30, 48], [268, 66, 78, 34],
+        [278, 128, 36, 48], [358, 78, 56, 34], [404, 168, 34, 24], [190, 40, 24, 18]
+      ];
+      lands.forEach(function(l) {
+        g.fillStyle = '#2f7a4b';
+        g.beginPath(); g.ellipse(l[0], l[1], l[2], l[3], 0.15, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#5c9452';
+        g.beginPath(); g.ellipse(l[0] - 4, l[1] - 3, l[2] * 0.65, l[3] * 0.65, -0.1, 0, Math.PI * 2); g.fill();
+      });
+      // Polar ice caps
+      g.fillStyle = '#e2e8f0';
+      g.fillRect(0, 0, 512, 18);
+      g.fillRect(0, 236, 512, 20);
+      var tex = new T.CanvasTexture(c);
+      if (T.sRGBEncoding) tex.encoding = T.sRGBEncoding;
+      return tex;
+    } catch (e) { return null; }
+  }
+
+  var kcStudy = {
+      attr: 'data-keeling-3d', rot: { x: 16, y: -28 }, fov: 32, fitSlack: 1.18,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x030b1a, hc ? 0 : 0x0d213d);
+        var tempK = typeof m.tempK === 'number' && isFinite(m.tempK) ? m.tempK : 288.4;
+        var iceAlbedo = typeof m.iceAlbedo === 'number' && isFinite(m.iceAlbedo) ? m.iceAlbedo : 0.60;
+        var co2Ppm = typeof m.co2Ppm === 'number' && isFinite(m.co2Ppm) ? m.co2Ppm : 427;
+        var tempAnom = typeof m.tempAnom === 'number' && isFinite(m.tempAnom) ? m.tempAnom : 1.28;
+        var curAlbedo = __ClimateExplorerPure.albedoAt(tempK, iceAlbedo);
+        // Polar snowline sin(lat) threshold driven live by albedoAt(T): warm ~0.88, snowball ~0.05
+        var iceFrac = Math.max(0, Math.min(1, (curAlbedo - 0.30) / Math.max(0.05, iceAlbedo - 0.30)));
+        var snowlineSinLat = 0.90 - iceFrac * 0.85;
+        var warmNorm = Math.max(-1.0, Math.min(2.0, tempAnom / 2.5));
+        var ghgNorm = Math.max(0.0, Math.min(1.0, (co2Ppm - 280) / 560));
+
+        // 1. 3D Earth Globe with in-repo Blue Marble texture + procedural fallback & GLSL polar ice-cap + warming shader
+        var fallbackTex = _ceMakeProceduralEarthTexture(T);
+        var globeUniforms = {
+          uMap: { value: fallbackTex },
+          uHasMap: { value: fallbackTex ? 1.0 : 0.0 },
+          uSnowline: { value: snowlineSinLat },
+          uWarmNorm: { value: warmNorm },
+          uIceAlbedo: { value: curAlbedo },
+          uSunDir: { value: new T.Vector3(0.75, 0.32, 0.58).normalize() },
+          uHc: { value: hc ? 1.0 : 0.0 }
+        };
+        if (typeof T.TextureLoader === 'function' && typeof window !== 'undefined') {
+          try {
+            var loader = new T.TextureLoader();
+            var candidates = [
+              'stem_lab/assets/astronomy/earth-bluemarble-2k.png',
+              './stem_lab/assets/astronomy/earth-bluemarble-2k.png',
+              '/stem_lab/assets/astronomy/earth-bluemarble-2k.png'
+            ];
+            var tryLoad = function(idx) {
+              if (idx >= candidates.length) return;
+              loader.load(candidates[idx], function(loadedTex) {
+                if (T.sRGBEncoding) loadedTex.encoding = T.sRGBEncoding;
+                globeUniforms.uMap.value = loadedTex;
+                globeUniforms.uHasMap.value = 1.0;
+                S.dirty = true;
+              }, undefined, function() { tryLoad(idx + 1); });
+            };
+            tryLoad(0);
+          } catch (e) {}
+        }
+
+        var globeGeo = new T.SphereGeometry(1.18, 48, 36);
+        var globeMat = typeof T.ShaderMaterial === 'function' ? new T.ShaderMaterial({
+          uniforms: globeUniforms,
+          vertexShader: [
+            'varying vec2 vUv;',
+            'varying vec3 vNormalW;',
+            'varying vec3 vLocalPos;',
+            'void main() {',
+            '  vUv = uv;',
+            '  vLocalPos = normalize(position);',
+            '  vNormalW = normalize(mat3(modelMatrix) * normal);',
+            '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+            '}'
+          ].join('\n'),
+          fragmentShader: [
+            'uniform sampler2D uMap;',
+            'uniform float uHasMap;',
+            'uniform float uSnowline;',
+            'uniform float uWarmNorm;',
+            'uniform float uIceAlbedo;',
+            'uniform vec3 uSunDir;',
+            'uniform float uHc;',
+            'varying vec2 vUv;',
+            'varying vec3 vNormalW;',
+            'varying vec3 vLocalPos;',
+            'void main() {',
+            '  vec3 baseCol = uHasMap > 0.5 ? texture2D(uMap, vUv).rgb : vec3(0.11, 0.38, 0.62);',
+            '  float absLat = abs(vLocalPos.y);',
+            '  float iceEdge = smoothstep(uSnowline - 0.06, uSnowline + 0.05, absLat);',
+            '  vec3 iceCol = vec3(0.90, 0.95, 1.0);',
+            '  vec3 surf = mix(baseCol, iceCol, iceEdge);',
+            '  // Arctic-amplified surface warming anomaly tint',
+            '  float arcticAmp = 0.45 + 0.55 * absLat;',
+            '  vec3 warmTint = uWarmNorm >= 0.0 ? vec3(0.98, 0.42, 0.14) : vec3(0.24, 0.72, 0.98);',
+            '  surf = mix(surf, warmTint, clamp(abs(uWarmNorm) * 0.24 * arcticAmp, 0.0, 0.42));',
+            '  float ndl = max(dot(normalize(vNormalW), normalize(uSunDir)), 0.0);',
+            '  float hemi = 0.28 + 0.82 * ndl;',
+            '  vec3 viewDir = normalize(vec3(0.0, 0.15, 1.0));',
+            '  float fresnel = pow(1.0 - max(dot(normalize(vNormalW), viewDir), 0.0), 3.0);',
+            '  vec3 lit = surf * hemi + vec3(0.22, 0.58, 0.98) * fresnel * 0.34;',
+            '  if (uHc > 0.5) lit = mix(lit, iceEdge > 0.5 ? vec3(1.0) : vec3(0.0, 0.85, 1.0), 0.25);',
+            '  gl_FragColor = vec4(lit, 1.0);',
+            '}'
+          ].join('\n')
+        }) : new T.MeshStandardMaterial({ color: 0x1d6fa5, map: fallbackTex || null, roughness: 0.55 });
+        var globe = new T.Mesh(globeGeo, globeMat);
+        S.model.add(globe);
+
+        // 2. Translucent Greenhouse Radiative-Layer Atmosphere Shell (glow intensifies with CO2 forcing)
+        var atmoColor = hc ? 0xffff00 : (ghgNorm > 0.45 ? 0xf97316 : 0x38bdf8);
+        var atmoShell = new T.Mesh(
+          new T.SphereGeometry(1.36, 36, 24),
+          new T.MeshStandardMaterial({
+            color: atmoColor, emissive: atmoColor, emissiveIntensity: 0.24 + ghgNorm * 0.45,
+            transparent: true, opacity: 0.14 + ghgNorm * 0.16, roughness: 0.2, depthWrite: false, side: T.DoubleSide
+          })
+        );
+        S.model.add(atmoShell);
+
+        // 3. Animated Incoming Shortwave (SW golden solar) & Trapped/Outgoing Longwave IR (crimson/amber) Rays
+        var swRays = [];
+        var lwRays = [];
+        var swAngles = [-0.55, -0.22, 0.12, 0.46];
+        swAngles.forEach(function(ang, idx) {
+          var rayGeo = new T.CylinderGeometry(0.018, 0.018, 0.55, 8);
+          var rayMat = new T.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.85, roughness: 0.2 });
+          var mesh = new T.Mesh(rayGeo, rayMat);
+          mesh.rotation.z = Math.PI / 2 - ang * 0.35;
+          mesh.userData = { ang: ang, phase: idx * 0.25 };
+          S.model.add(mesh);
+          swRays.push(mesh);
+        });
+        for (var li = 0; li < 6; li++) {
+          var latA = -0.65 + (li / 5) * 1.3;
+          var lonA = 0.2 + li * 0.52;
+          var lwMesh = new T.Mesh(
+            new T.SphereGeometry(0.055, 10, 8),
+            new T.MeshStandardMaterial({
+              color: li % 2 === 0 ? 0xf97316 : 0xef4444,
+              emissive: li % 2 === 0 ? 0xf97316 : 0xef4444,
+              emissiveIntensity: 0.85, roughness: 0.2
+            })
+          );
+          lwMesh.userData = { lat: latA, lon: lonA, trapped: (li / 6) < (0.35 + ghgNorm * 0.55), phase: li / 6 };
+          S.model.add(lwMesh);
+          lwRays.push(lwMesh);
+        }
+
+        // 4. Equatorial CO2 Keeling ring around the globe for historical reference
+        var ring = new T.Mesh(
+          new T.TorusGeometry(1.56, 0.014, 8, 64),
+          new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.35, transparent: true, opacity: 0.55 })
+        );
+        ring.rotation.x = Math.PI / 2 + 0.22;
+        S.model.add(ring);
+
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lSw = mkLbl(T, 'Incoming SW · ' + Math.round((1 - curAlbedo) * 340) + ' W/m² abs.', { pos: [1.65, 0.92, 0.3], color: '#fef08a', border: '#facc15', height: 0.21, hc: hc });
+          var lLw = mkLbl(T, 'Trapped LW IR · ' + Math.round(co2Ppm) + ' ppm CO₂', { pos: [-1.45, 0.88, 0.45], color: '#fed7aa', border: '#f97316', height: 0.21, hc: hc });
+          var lIce = mkLbl(T, 'Albedo α = ' + curAlbedo.toFixed(2) + ' · ΔT ' + (tempAnom >= 0 ? '+' : '') + tempAnom.toFixed(2) + '°C', { pos: [0, -1.55, 0.35], color: '#bae6fd', border: '#38bdf8', height: 0.21, hc: hc });
+          [lSw, lLw, lIce].forEach(function(sp) { if (sp) S.model.add(sp); });
+        }
+
+        S.tick = function(now) {
+          var t = (now || 0) * 0.001;
+          globe.rotation.y = t * 0.14;
+          swRays.forEach(function(ray) {
+            var p = (t * 0.55 + ray.userData.phase) % 1;
+            var r = 2.35 - p * 1.10;
+            var a = ray.userData.ang;
+            ray.position.set(Math.cos(a) * r, Math.sin(a) * r * 0.85, 0.55 * (1 - p * 0.5));
+          });
+          lwRays.forEach(function(orb) {
+            var p = (t * 0.48 + orb.userData.phase) % 1;
+            var r = orb.userData.trapped
+              ? (1.20 + Math.sin(p * Math.PI) * 0.22)
+              : (1.20 + p * 0.95);
+            var lat = orb.userData.lat;
+            var lon = orb.userData.lon + t * 0.2;
+            orb.position.set(
+              Math.cos(lat) * Math.sin(lon) * r,
+              Math.sin(lat) * r,
+              Math.cos(lat) * Math.cos(lon) * r
+            );
+          });
+        };
+
+        S.target.set(0, 0, 0);
+        S.fitPts = [
+          new T.Vector3(-2.1, -1.7, -1.6), new T.Vector3(2.1, -1.7, 1.6),
+          new T.Vector3(-2.1, 1.7, 1.6), new T.Vector3(2.1, 1.7, -1.6)
+        ];
+      }
+    };
   window.StemLab.registerTool('climateExplorer', {
     _engine: __ClimateExplorerPure,
     icon: '\uD83C\uDF0D',
@@ -1560,6 +2125,49 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
       // project. This render callback is also used outside a React component,
       // so it must not introduce conditional hooks. The DOM marker prevents
       // duplicate same-tick requests and expires when the tool is unmounted.
+      var ceCvdSafe = !!d.ceCvdSafe;
+      var exportClimateSheetHtml = function() {
+        var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+        var cleanPct = Math.max(0, Math.min(100, 100 - (typeof rsFossil === 'number' ? rsFossil : 0)));
+        var carbonStr = (ct && ct.complete && typeof ct.total === 'number') ? ((ct.total / 1000).toFixed(1) + ' t CO2e/yr') : 'Not yet completed';
+        var metaRows = [
+          ['Active Lab Section', ceTabTitles[tab] || String(tab || 'carbon')],
+          ['Mauna Loa CO2 Baseline', KEELING_LATEST.ppm.toFixed(1) + ' ppm (' + KEELING_LATEST.y + ' annual avg)'],
+          ['Renewable Grid Share', cleanPct + '% clean energy'],
+          ['Estimated Footprint', carbonStr],
+          ['Palette Mode', ceCvdSafe ? 'Okabe-Ito Colorblind-Safe (pattern & symbol cues)' : 'Standard']
+        ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+        var bandRows = [
+          ['\u25B2 +1.5\u00B0C Target', 'Rapid net-zero pathway', 'Lowest heatwave and coral-loss risk'],
+          ['\u25C6 +2.0\u00B0C Paris Limit', 'Strong emissions cuts', 'Substantial sea-level and drought stress'],
+          ['\u25A0 +3.0\u00B0C Current Policy', 'Slow decarbonization', 'High compounding tipping-point risk'],
+          ['\u2605 +4.0\u00B0C High Emissions', 'Unabated fossil growth', 'Severe global ecosystem disruption']
+        ].map(function(r) { return '<tr><td><strong>' + esc(r[0]) + '</strong></td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Climate Explorer Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#065f46;margin:0 0 6px;}h2{color:#047857;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ecfdf5;}.box{border:1.5px solid #059669;border-radius:8px;padding:12px;background:#ecfdf5;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+          '<h1>AlloFlow Climate Explorer Lab Sheet</h1><p>Zero-PII printable offline science lab sheet \u00B7 Okabe-Ito warming bands and emissions series cues included.</p>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Warming Bands &amp; Emissions Pathways</h2><table><thead><tr><th>Warming Band</th><th>Pathway</th><th>System Impact</th></tr></thead><tbody>' + bandRows + '</tbody></table>' +
+          '<div class="box"><strong>Student Evidence Reflection</strong><p>1. How do cumulative CO\u2082 emissions relate to projected global warming under IPCC TCRE?<br>________________________________________________________________________</p>' +
+          '<p>2. Which two clean-energy or drawdown levers made the largest reduction in your model, and why?<br>________________________________________________________________________</p></div></body></html>';
+        try {
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            var u = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = u;
+            a.download = 'climate-explorer-lab-sheet.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+            if (typeof announceToSR === 'function') announceToSR(__alloT('stem.climateExplorer.sheet_exported_sr', 'Downloaded printable Climate Explorer Lab Sheet (.html).'));
+            if (typeof addToast === 'function') addToast(__alloT('stem.climateExplorer.sheet_exported_toast', 'Climate Lab Sheet (.html) downloaded'), 'success');
+          }
+        } catch (_) {}
+      };
       var exportButton = typeof document !== 'undefined' ? document.getElementById('ce-export') : null;
       var exportBusy = !!(exportButton && exportButton._ceCopyPending);
       var exportedReport = typeof d.exportedReport === 'string' ? d.exportedReport : '';
@@ -2729,8 +3337,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
               else{c.beginPath();c.arc(px,py,3,0,Math.PI*2);c.fill();}
             });
           }
-          drawPlot({top:54,min:300,max:440,ticks:[300,350,400,440],tickLabel:function(value){return String(value);},title:__alloT('stem.climateExplorer.keeling_chart_co2_title','Mauna Loa CO₂ (ppm)'),subtitle:__alloT('stem.climateExplorer.keeling_chart_sample','Selected historical sample'),data:KEELING_DATA,key:'ppm',color:'#60a5fa',dash:[]});
-          drawPlot({top:286,min:-0.2,max:1.4,ticks:[-0.2,0,0.5,1.0,1.4],tickLabel:function(value){return (value>0?'+':'')+value.toFixed(1);},title:__alloT('stem.climateExplorer.keeling_chart_temperature_title','Temperature anomaly (°C)'),subtitle:__alloT('stem.climateExplorer.keeling_chart_temperature_baseline','Baseline: 1951–1980'),data:GLOBAL_TEMP,key:'t',color:'#fbbf24',dash:[8,5],square:true});
+          drawPlot({top:54,min:300,max:440,ticks:[300,350,400,440],tickLabel:function(value){return String(value);},title:__alloT('stem.climateExplorer.keeling_chart_co2_title','Mauna Loa CO₂ (ppm)'),subtitle:__alloT('stem.climateExplorer.keeling_chart_sample','Selected historical sample'),data:KEELING_DATA,key:'ppm',color:ceCvdSafe?'#0072B2':'#60a5fa',dash:[]});
+          drawPlot({top:286,min:-0.2,max:1.4,ticks:[-0.2,0,0.5,1.0,1.4],tickLabel:function(value){return (value>0?'+':'')+value.toFixed(1);},title:__alloT('stem.climateExplorer.keeling_chart_temperature_title','Temperature anomaly (°C)'),subtitle:__alloT('stem.climateExplorer.keeling_chart_temperature_baseline','Baseline: 1951–1980'),data:GLOBAL_TEMP,key:'t',color:ceCvdSafe?'#D55E00':'#fbbf24',dash:[8,5],square:true});
           if(hasStudio&&!rm&&!hc&&!beaconRaf&&canvas.isConnected&&!(typeof document!=='undefined'&&document.hidden)){
             beaconRaf=requestAnimationFrame(function(){
               beaconRaf=0;
@@ -3442,6 +4050,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
             display: rf.lambdaNet.toFixed(2) + ' W/m\u00B2/K',
             ariaVal: tr('stem.climateExplorer.rf_lambda_val', '{v} watts per square meter per kelvin').replace('{v}', rf.lambdaNet.toFixed(2)),
             onChange: function(e) { setRf({ lambdaNet: Number(e.target.value) }); }
+          },
+          {
+            id: 'ce-rf-n2o',
+            label: 'Nitrous oxide N\u2082O (ppb)',
+            value: rf.n2oPpb, min: 200, max: 500, step: 2,
+            display: rf.n2oPpb + ' ppb',
+            ariaVal: rf.n2oPpb + ' parts per billion nitrous oxide',
+            onChange: function(e) { setRf({ n2oPpb: Number(e.target.value) }); }
+          },
+          {
+            id: 'ce-rf-aerosol',
+            label: 'Sulfate aerosol dimming (W/m\u00B2)',
+            value: rf.aerosolWm2, min: -1.6, max: 0.0, step: 0.05,
+            display: rf.aerosolWm2.toFixed(2) + ' W/m\u00B2',
+            ariaVal: rf.aerosolWm2.toFixed(2) + ' watts per square meter aerosol cooling',
+            onChange: function(e) { setRf({ aerosolWm2: Number(e.target.value) }); }
           }
         ];
 
@@ -3462,13 +4086,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
           },
             __ClimateExplorerPure.RADIATIVE_PRESETS.map(function(p) {
               var pc = __ClimateExplorerPure.computeRadiativeForcing(p);
-              var active = rf.co2Ppm === pc.co2Ppm && rf.ch4Ppb === pc.ch4Ppb && Math.abs(rf.lambdaNet - pc.lambdaNet) < 0.02;
+              var active = rf.co2Ppm === pc.co2Ppm && rf.ch4Ppb === pc.ch4Ppb && rf.n2oPpb === pc.n2oPpb && Math.abs(rf.aerosolWm2 - pc.aerosolWm2) < 0.02 && !!rf.coalPhaseoutUnmasking === !!pc.coalPhaseoutUnmasking && Math.abs(rf.lambdaNet - pc.lambdaNet) < 0.02;
               return el('button', {
                 key: p.id,
                 id: 'ce-rf-preset-' + p.id,
                 type: 'button',
                 'aria-pressed': active,
-                onClick: function() { setRf({ co2Ppm: pc.co2Ppm, ch4Ppb: pc.ch4Ppb, lambdaNet: pc.lambdaNet }); },
+                onClick: function() { setRf({ co2Ppm: pc.co2Ppm, ch4Ppb: pc.ch4Ppb, n2oPpb: pc.n2oPpb, aerosolWm2: pc.aerosolWm2, coalPhaseoutUnmasking: pc.coalPhaseoutUnmasking, lambdaNet: pc.lambdaNet }); },
                 style: {
                   minHeight: 44, padding: '8px 12px', borderRadius: 8, cursor: 'pointer',
                   fontSize: 12, fontWeight: 700,
@@ -3498,10 +4122,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
             })
           ),
 
+          el('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginBottom: 12, padding: '8px 12px', borderRadius: 8, background: pal.raised, border: '1px solid ' + pal.border } },
+            el('label', { htmlFor: 'ce-rf-unmask', style: { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, color: pal.text, cursor: 'pointer' } },
+              el('input', {
+                id: 'ce-rf-unmask', type: 'checkbox', checked: !!rf.coalPhaseoutUnmasking,
+                onChange: function(e) { setRf({ coalPhaseoutUnmasking: !!e.target.checked, aerosolWm2: rf.aerosolWm2 === 0 && e.target.checked ? -0.85 : rf.aerosolWm2 }); }
+              }),
+              'Simulate rapid coal-phaseout aerosol unmasking'
+            ),
+            el('span', { style: { fontSize: 12, color: pal.muted } },
+              'N\u2082O: ' + (rf.dfN2o >= 0 ? '+' : '') + rf.dfN2o.toFixed(2) + ' W/m\u00B2 \u2022 Net aerosols: ' + (rf.dfAerosol >= 0 ? '+' : '') + rf.dfAerosol.toFixed(2) + ' W/m\u00B2' + (rf.aerosolUnmaskingWm2 > 0 ? ' (unmasked +' + rf.aerosolUnmaskingWm2.toFixed(2) + ' W/m\u00B2)' : ''))
+          ),
+
           el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,140px),1fr))', gap: 8, marginBottom: 14 } },
             [
               { id: 'ce-rf-df-co2', title: tr('stem.climateExplorer.rf_metric_co2', '\u0394F CO\u2082'), val: (rf.dfCo2 >= 0 ? '+' : '') + rf.dfCo2.toFixed(2) + ' W/m\u00B2', sub: rf.doublings.toFixed(2) + ' doublings' },
-              { id: 'ce-rf-df-tot', title: tr('stem.climateExplorer.rf_metric_tot', '\u0394F Total (CO\u2082+CH\u2084)'), val: (rf.dfTotal >= 0 ? '+' : '') + rf.dfTotal.toFixed(2) + ' W/m\u00B2', sub: 'CH\u2084: ' + (rf.dfCh4 >= 0 ? '+' : '') + rf.dfCh4.toFixed(2) + ' W/m\u00B2' },
+              { id: 'ce-rf-df-tot', title: tr('stem.climateExplorer.rf_metric_tot', '\u0394F Total (CO\u2082+CH\u2084)'), val: (rf.dfTotal >= 0 ? '+' : '') + rf.dfTotal.toFixed(2) + ' W/m\u00B2', sub: 'CH\u2084: ' + (rf.dfCh4 >= 0 ? '+' : '') + rf.dfCh4.toFixed(2) + ' \u2022 N\u2082O: ' + (rf.dfN2o >= 0 ? '+' : '') + rf.dfN2o.toFixed(2) + ' \u2022 Aer: ' + (rf.dfAerosol >= 0 ? '+' : '') + rf.dfAerosol.toFixed(2) },
               { id: 'ce-rf-dt-eq', title: tr('stem.climateExplorer.rf_metric_dteq', 'Equilibrium \u0394T_eq'), val: (rf.deltaTEq >= 0 ? '+' : '') + rf.deltaTEq.toFixed(2) + '\u00B0C', sub: 'Planck-only: ' + (rf.deltaTPlanck >= 0 ? '+' : '') + rf.deltaTPlanck.toFixed(2) + '\u00B0C (' + rf.amplification.toFixed(2) + '\u00D7)' },
               { id: 'ce-rf-ecs', title: tr('stem.climateExplorer.rf_metric_ecs', 'ECS (per 2\u00D7 CO\u2082)'), val: rf.ecs.toFixed(2) + '\u00B0C', sub: '+' + rf.forcingPerDoubling.toFixed(2) + ' W/m\u00B2 / doubling' }
             ].map(function(m) {
@@ -3738,6 +4374,27 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
             })
           ),
 
+          eb.transient && el('div', {
+            id: 'ce-eb-twobox',
+            style: { padding: 12, borderRadius: 10, background: pal.raised, border: '1px solid ' + pal.border, marginBottom: 14 }
+          },
+            el('div', { style: { fontSize: 13, fontWeight: 800, color: pal.accent, marginBottom: 6 } }, '2-Box Transient Ocean Thermal Inertia (RK4 ODE: Mixed Layer + Deep Ocean)'),
+            el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,135px),1fr))', gap: 8 } },
+              [
+                { k: 'TCR (70-yr 1%/yr)', v: '+' + eb.transient.tcr.toFixed(2) + '\u00B0C', s: 'vs ECS +' + eb.transient.ecs.toFixed(2) + '\u00B0C (TCR/ECS ' + eb.transient.tcrEcsRatio.toFixed(2) + ')' },
+                { k: 'Ocean Heat Uptake', v: eb.transient.oceanHeatUptakeWm2.toFixed(2) + ' W/m\u00B2', s: 'Deep box: +' + eb.transient.finalTd.toFixed(2) + '\u00B0C (' + eb.transient.cumulativeOceanHeatZJ + ' ZJ)' },
+                { k: 'Committed Warming', v: (eb.transient.committedWarming >= 0 ? '+' : '') + eb.transient.committedWarming.toFixed(2) + '\u00B0C', s: 'Remaining lag to equilibrium' },
+                { k: 'Ice-Albedo Hysteresis', v: eb.hysteresis && eb.hysteresis.hasHysteresis ? (eb.hysteresis.maxHysteresisGapK.toFixed(1) + ' K loop') : 'Monostable', s: 'Cooling vs warming branch separation' }
+              ].map(function(card) {
+                return el('div', { key: card.k, style: { padding: 8, borderRadius: 8, background: pal.panel, border: '1px solid ' + pal.border } },
+                  el('div', { style: { fontSize: 12, fontWeight: 700, color: pal.muted } }, card.k),
+                  el('div', { style: { fontSize: 15, fontWeight: 900, fontFamily: 'monospace', color: pal.text, marginTop: 2 } }, card.v),
+                  el('div', { style: { fontSize: 12, color: pal.muted, marginTop: 2 } }, card.s)
+                );
+              })
+            )
+          ),
+
           el('h5', { style: { fontSize: 14, fontWeight: 800, margin: '0 0 8px', color: pal.accent } },
             tr('stem.climateExplorer.eb_part1_title', 'Part 1: Zero-Dimensional Ice-Albedo Energy Balance')),
           el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,180px),1fr))', gap: 10, marginBottom: 12 } },
@@ -3806,6 +4463,42 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
               ],
               eb.samples.map(function(pt) { return [pt.tempC.toFixed(1), pt.albedo.toFixed(2), pt.fIn.toFixed(1), pt.fOut.toFixed(1)]; })
             )
+          ),
+
+          eb.transient && el('div', {
+            id: 'ce-eb-twobox',
+            style: { padding: 12, borderRadius: 10, background: pal.raised, border: '1px solid ' + pal.border, marginBottom: 14 }
+          },
+            el('div', { style: { fontSize: 13, fontWeight: 800, color: pal.accent, marginBottom: 6 } }, '2-Box Transient Ocean Thermal Inertia (RK4 ODE: Mixed Layer + Deep Ocean)'),
+            el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,135px),1fr))', gap: 8 } },
+              [
+                { k: 'TCR (70-yr 1%/yr)', v: '+' + eb.transient.tcr.toFixed(2) + '\u00B0C', s: 'vs ECS +' + eb.transient.ecs.toFixed(2) + '\u00B0C (TCR/ECS ' + eb.transient.tcrEcsRatio.toFixed(2) + ')' },
+                { k: 'Ocean Heat Uptake', v: eb.transient.oceanHeatUptakeWm2.toFixed(2) + ' W/m\u00B2', s: 'Deep box: +' + eb.transient.finalTd.toFixed(2) + '\u00B0C (' + eb.transient.cumulativeOceanHeatZJ + ' ZJ)' },
+                { k: 'Committed Warming', v: (eb.transient.committedWarming >= 0 ? '+' : '') + eb.transient.committedWarming.toFixed(2) + '\u00B0C', s: 'Remaining lag to equilibrium' },
+                { k: 'Ice-Albedo Hysteresis', v: eb.hysteresis && eb.hysteresis.hasHysteresis ? (eb.hysteresis.maxHysteresisGapK.toFixed(1) + ' K loop') : 'Monostable', s: 'Cooling vs warming branch separation' }
+              ].map(function(card) {
+                return el('div', { key: card.k, style: { padding: 8, borderRadius: 8, background: pal.panel, border: '1px solid ' + pal.border } },
+                  el('div', { style: { fontSize: 12, fontWeight: 700, color: pal.muted } }, card.k),
+                  el('div', { style: { fontSize: 15, fontWeight: 900, fontFamily: 'monospace', color: pal.text, marginTop: 2 } }, card.v),
+                  el('div', { style: { fontSize: 12, color: pal.muted, marginTop: 2 } }, card.s)
+                );
+              })
+            ),
+            Array.isArray(eb.transient.series) && eb.transient.series.length >= 2 && el(ClimateGraphAccessBar, {
+              React: React,
+              scopeId: 'twobox',
+              pal: pal,
+              describeLabel: '2-box warming',
+              primaryName: '2-box surface warming trajectory (°C)',
+              primaryBtnLabel: 'surface warming',
+              secondaryBtnLabel: 'deep ocean warming',
+              stepLabel: 'Step years',
+              primary: eb.transient.series.filter(function(_, idx) { return idx % 5 === 0 || idx === eb.transient.series.length - 1; }).map(function(pt) { return { x: pt.year, y: pt.ts, label: 'Year ' + pt.year + ': surface +' + pt.ts.toFixed(2) + '°C, deep +' + pt.td.toFixed(2) + '°C' }; }),
+              secondary: eb.transient.series.filter(function(_, idx) { return idx % 5 === 0 || idx === eb.transient.series.length - 1; }).map(function(pt) { return { x: pt.year, y: pt.td, label: 'Year ' + pt.year + ': deep +' + pt.td.toFixed(2) + '°C' }; }),
+              summary: '2-box ocean ODE trajectory over ' + eb.transient.years + ' years: TCR +' + eb.transient.tcr.toFixed(2) + '°C, ECS +' + eb.transient.ecs.toFixed(2) + '°C, surface reaches +' + eb.transient.finalTs.toFixed(2) + '°C, deep ocean +' + eb.transient.finalTd.toFixed(2) + '°C.',
+              announce: ctx && ctx.announceToSR,
+              callTTS: ctx && ctx.callTTS
+            })
           ),
 
           el('h5', { style: { fontSize: 14, fontWeight: 800, margin: '0 0 8px', color: pal.accent } },
@@ -4159,6 +4852,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
       ];
       return el('div', {
         className: 'ce-explorer-root',
+        'data-climate-tool': '1',
+        'data-cvd-palette': ceCvdSafe ? 'okabe-ito' : 'standard',
         style: {
           background: ceBgLayers,
           backgroundRepeat: 'no-repeat, no-repeat, repeat, no-repeat',
@@ -4180,7 +4875,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
 
         // ── Header ──
         el('div', { id:'ce-header', style: { padding:'20px 24px 16px',background:quizColors.panel,color:quizColors.text,borderRadius:'16px 16px 0 0',borderBottom:'1px solid '+quizColors.border,display:'flex',alignItems:'center',gap:12,flexWrap:'wrap' } },
-          el('button', { type:'button',onClick: function() { setStemLabTool(null); }, 'aria-label': __alloT('stem.climateExplorer.back_to_stem_lab', 'Back to STEAM Lab'), style: { minWidth:44,minHeight:44,background:quizColors.raised,border:'1px solid '+quizColors.border,borderRadius:8,padding:'6px 10px',cursor:'pointer',color:quizColors.text,fontSize:16 } }, '\u2190'),
+          (!(ctx && ctx.hostOwnsBack) ? (el('button', { type:'button',onClick: function() { setStemLabTool(null); }, 'aria-label': __alloT('stem.climateExplorer.back_to_stem_lab', 'Back to STEAM Lab'), style: { minWidth:44,minHeight:44,background:quizColors.raised,border:'1px solid '+quizColors.border,borderRadius:8,padding:'6px 10px',cursor:'pointer',color:quizColors.text,fontSize:16 } }, '\u2190')) : null),
           el('div', { 'aria-hidden': 'true', style: { width: 54, height: 54, borderRadius: 14, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: quizColors.raised, border: '1.5px solid ' + quizColors.correct } },
             el('svg', { viewBox: '0 0 64 64', width: 44, height: 44, 'aria-hidden': 'true', focusable: 'false', style: { display: 'block' } },
               el('circle', { cx: 32, cy: 32, r: 22, fill: ctx.isContrast ? '#000000' : '#0369a1', stroke: ctx.isContrast ? '#ffff00' : '#38bdf8', strokeWidth: 2 }),
@@ -4200,6 +4895,30 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
             el('p', { style: { margin: 0, fontSize: 12, color: quizColors.muted, fontWeight: 600 } }, 'Understand \u2022 Calculate \u2022 Act')
           ),
           el('div', { style: { minWidth:0, maxWidth:'100%', marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
+            el(CeCvdControlBar, {
+              React: React,
+              initial: ceCvdSafe,
+              borderColor: quizColors.border,
+              raisedBg: quizColors.raised,
+              textColor: quizColors.text,
+              btnLabel: __alloT('stem.climateExplorer.cvd_palette_btn', 'Colorblind Palette'),
+              legendAria: __alloT('stem.climateExplorer.cvd_legend_aria', 'Okabe-Ito warming bands and emissions series key with pattern cues'),
+              onToggle: function(nextCvd) {
+                upd('ceCvdSafe', nextCvd);
+                if (typeof announceToSR === 'function') {
+                  announceToSR(nextCvd
+                    ? __alloT('stem.climateExplorer.cvd_on_sr', 'Okabe-Ito colorblind-safe warming bands and emissions pattern cues enabled.')
+                    : __alloT('stem.climateExplorer.cvd_off_sr', 'Standard climate color palette restored.'));
+                }
+              }
+            }),
+            el('button', {
+              type: 'button',
+              'data-climate-export': 'sheet',
+              'aria-label': __alloT('stem.climateExplorer.export_sheet_aria', 'Export Climate Explorer Lab Sheet as printable HTML'),
+              onClick: exportClimateSheetHtml,
+              style: { minHeight:44,padding:'8px 10px',borderRadius:8,border:'1px solid '+quizColors.border,background:quizColors.raised,color:quizColors.text,fontSize:12,fontWeight:700,cursor:'pointer' }
+            }, '\u2B07 ' + __alloT('stem.climateExplorer.export_sheet_btn', 'Export Lab Sheet (.html)')),
             el('button', { id:'ce-export',onClick:exportClimateReport,'data-ce-export-tab':tab,'aria-busy':exportBusy,'aria-disabled':exportBusy,'aria-controls':'ce-export-panel',title: __alloT('stem.climateExplorer.export_your_climate_report_to_clipboar', 'Export your climate report to clipboard'),
               type:'button',style: { minHeight:44,padding:'8px 10px',borderRadius:8,border:'1px solid '+quizColors.border,background:quizColors.raised,color:quizColors.text,fontSize:12,fontWeight:700,cursor:'pointer' } }, '\uD83D\uDCC4 Export'),
             el('button', { id:'ce-quiz-toggle', type:'button', onClick:toggleQuiz, 'aria-expanded':!!quizOpen, 'aria-controls':'ce-quiz-panel', style: { padding: '8px 12px', minHeight:44, borderRadius: 8, border: '1px solid '+quizColors.border, background:quizColors.raised, color:quizColors.text, '--ce-quiz-focus':quizColors.focus, fontSize: 12, fontWeight: 700, cursor: 'pointer' } }, '\uD83E\uDDE0 ' + __alloT('stem.climateExplorer.quiz_label','Quiz')),
@@ -5516,9 +6235,57 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
                 el('li',null,__alloT('stem.climateExplorer.keeling_co2_legend','Top plot: CO₂ in parts per million (ppm), a solid blue line with circles. One ppm means one CO₂ molecule per million molecules of dry air.')),
                 el('li',null,__alloT('stem.climateExplorer.keeling_temp_legend','Bottom plot: temperature difference in degrees Celsius (°C), a dashed amber line with squares. Zero is the 1951–1980 average, not a freezing point.')),
                 el('li',null,__alloT('stem.climateExplorer.keeling_connections','Markers are the stored observations. Lines connect selected years; they do not add measurements for the years in between.'))),
-              el('canvas',{id:'ce-keeling-chart',ref:attachKeelingChart,style:{display:'block',width:'100%',height:'448px',background:'#0f172a',borderRadius:8,forcedColorAdjust:'none'},role:'img',
-                'aria-label':__alloOneWord(__alloT('stem.climateExplorer.keeling_chart_accessible_label','Selected historical records, {firstYear} to {lastYear}. Mauna Loa CO2 changes from {firstCO2} to {lastCO2} ppm. Global temperature anomaly changes from {firstTemp} to {lastTemp} degrees Celsius relative to the 1951 to 1980 average. The two records use separate aligned plots.').replace('{firstYear}',KEELING_DATA[0].y).replace('{lastYear}',KEELING_DATA[KEELING_DATA.length-1].y).replace('{firstCO2}',KEELING_DATA[0].ppm.toFixed(1)).replace('{lastCO2}',KEELING_DATA[KEELING_DATA.length-1].ppm.toFixed(1)).replace('{firstTemp}','+'+GLOBAL_TEMP[0].t.toFixed(2)).replace('{lastTemp}','+'+GLOBAL_TEMP[GLOBAL_TEMP.length-1].t.toFixed(2))),
-                'aria-describedby':'ce-keeling-summary ce-keeling-legend'},__alloT('stem.climateExplorer.keeling_chart_fallback','Selected observations are provided in the data table.'))
+              (function() {
+                var kcCanvas2d = el('canvas',{id:'ce-keeling-chart',ref:attachKeelingChart,style:{display:'block',width:'100%',height:'448px',background:'#0f172a',borderRadius:8,forcedColorAdjust:'none'},role:'img',
+                  'aria-label':__alloOneWord(__alloT('stem.climateExplorer.keeling_chart_accessible_label','Selected historical records, {firstYear} to {lastYear}. Mauna Loa CO2 changes from {firstCO2} to {lastCO2} ppm. Global temperature anomaly changes from {firstTemp} to {lastTemp} degrees Celsius relative to the 1951 to 1980 average. The two records use separate aligned plots.').replace('{firstYear}',KEELING_DATA[0].y).replace('{lastYear}',KEELING_DATA[KEELING_DATA.length-1].y).replace('{firstCO2}',KEELING_DATA[0].ppm.toFixed(1)).replace('{lastCO2}',KEELING_DATA[KEELING_DATA.length-1].ppm.toFixed(1)).replace('{firstTemp}','+'+GLOBAL_TEMP[0].t.toFixed(2)).replace('{endTemp}','+'+GLOBAL_TEMP[GLOBAL_TEMP.length-1].t.toFixed(2)).replace('{lastTemp}','+'+GLOBAL_TEMP[GLOBAL_TEMP.length-1].t.toFixed(2))),
+                  'aria-describedby':'ce-keeling-summary ce-keeling-legend'},__alloT('stem.climateExplorer.keeling_chart_fallback','Selected observations are provided in the data table.'));
+                if (!window.StemLab || !window.StemLab.StudyStage) return kcCanvas2d;
+                var ceHc = !!(ctx && ctx.isContrast) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('theme-contrast'));
+                var co2Pts = KEELING_DATA.map(function(p) { return { y: p.y, v: p.ppm }; });
+                var tmpPts = GLOBAL_TEMP.map(function(p) { return { y: p.y, v: p.t }; });
+                var kcLeg = [
+                  { color: ceHc ? '#00ffff' : '#38bdf8', label: __alloT('stem.climateExplorer.study_leg_co2', 'Mauna Loa CO₂ (ppm)'), line: true },
+                  { color: ceHc ? '#ffff00' : '#f59e0b', label: __alloT('stem.climateExplorer.study_leg_temp', 'Temp anomaly (°C)'), line: true },
+                  { color: ceHc ? '#00ff00' : '#94a3b8', label: __alloT('stem.climateExplorer.study_leg_ref', '400 ppm / 0 °C refs'), line: true }
+                ];
+                var ceRfLive = __ClimateExplorerPure.computeRadiativeForcing(safeObj(_safeOwnGet(d, 'rfLab', null)));
+                var ceEbLive = __ClimateExplorerPure.computeEnergyBalance(safeObj(_safeOwnGet(d, 'ebLab', null)));
+                var globeTempK = ceEbLive.warmEq ? ceEbLive.warmEq.tempK : (ceEbLive.snowEq ? ceEbLive.snowEq.tempK : 288.4);
+                var kcCap = '3D Earth & Radiative-Layer Globe: live polar snowline from albedoAt(T), incoming SW rays, and trapped LW infrared (drag to orbit).';
+                var kcModel = {
+                  sig: 'kc-earth|' + ceRfLive.co2Ppm + '|' + Math.round(globeTempK * 10) + '|' + Math.round(ceEbLive.iceAlbedo * 100) + '|' + (ceHc ? 1 : 0),
+                  hc: ceHc, co2: co2Pts, temp: tmpPts,
+                  co2Ppm: ceRfLive.co2Ppm,
+                  tempK: globeTempK,
+                  iceAlbedo: ceEbLive.iceAlbedo,
+                  tempAnom: ceRfLive.deltaTEq
+                };
+                return el(window.StemLab.StudyStage, {
+                  React: React, t: function(k, fb) { return __alloT(k, fb); }, name: 'keeling', keepWidth: true, compareColumns: 420,
+                  cfg: kcStudy, height: 'clamp(240px,32vw,340px)', contrast: ceHc,
+                  editorLabel: __alloT('stem.climateExplorer.study_2d', '2D chart'),
+                  title: __alloT('stem.climateExplorer.study_views', 'Keeling curve views'),
+                  views: [
+                    { label: __alloT('stem.climateExplorer.study_3d', '3D CO₂ & temp'), description: kcCap, caption: kcCap, legend: kcLeg, model: kcModel },
+                    { label: __alloT('stem.climateExplorer.study_compare', 'Compare'), paired: true, description: kcCap, caption: kcCap, legend: kcLeg, model: kcModel }
+                  ]
+                }, kcCanvas2d);
+              })(),
+              el(ClimateGraphAccessBar, {
+                React: React,
+                scopeId: 'keeling',
+                pal: quizColors,
+                describeLabel: 'Keeling curve',
+                primaryName: 'Mauna Loa CO₂ Keeling Curve (ppm, 1958–2024)',
+                primaryBtnLabel: 'CO₂ curve',
+                secondaryBtnLabel: 'Temp anomaly',
+                stepLabel: 'Step years',
+                primary: KEELING_DATA.map(function(p) { return { x: p.y, y: p.ppm, label: p.y + ': ' + p.ppm.toFixed(1) + ' ppm CO₂' }; }),
+                secondary: GLOBAL_TEMP.map(function(p) { return { x: p.y, y: p.t, label: p.y + ': ' + (p.t >= 0 ? '+' : '') + p.t.toFixed(2) + '°C' }; }),
+                summary: 'Mauna Loa CO₂ rises from ' + KEELING_DATA[0].ppm.toFixed(1) + ' ppm in ' + KEELING_DATA[0].y + ' to ' + KEELING_DATA[KEELING_DATA.length - 1].ppm.toFixed(1) + ' ppm in ' + KEELING_DATA[KEELING_DATA.length - 1].y + ', alongside global surface temperature anomaly from +' + GLOBAL_TEMP[0].t.toFixed(2) + '°C to +' + GLOBAL_TEMP[GLOBAL_TEMP.length - 1].t.toFixed(2) + '°C.',
+                announce: ctx && ctx.announceToSR,
+                callTTS: ctx && ctx.callTTS
+              })
             ),
             (function() {
               var last = KEELING_DATA[KEELING_DATA.length - 1], prev = KEELING_DATA[KEELING_DATA.length - 2];
@@ -5580,18 +6347,21 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
               el('p',{style:{fontSize:14,lineHeight:1.65,margin:'0 0 12px'}},__alloT('stem.climateExplorer.keeling_reading_note','Both records rise over decades, but temperature also varies from year to year. For example, the sampled temperature falls between 2015 and 2018 while CO₂ rises. A short-term dip does not by itself establish a new climate trend.')),
               el('p',{style:{fontSize:14,lineHeight:1.65,margin:0}},__alloT('stem.climateExplorer.keeling_seasons_note','The famous monthly Keeling Curve has a seasonal cycle, influenced by plants taking up and releasing carbon. These selected annual values do not show that monthly cycle. Compare the long-term change here; use the linked NOAA monthly record to examine seasonality.'))),
             el('section',{'aria-labelledby':'ce-keeling-reference-title',style:{marginBottom:16}},
-              el('h4',{id:'ce-keeling-reference-title',style:{fontSize:16,fontWeight:800,margin:'0 0 10px'}},__alloT('stem.climateExplorer.keeling_reference_title','Put the concentrations in context')),
-              el('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(min(100%,230px),1fr))',gap:10}},KEELING_MILESTONES.map(function(m){return el('div',{key:m.ppm,style:{padding:14,borderRadius:10,background:quizColors.raised,border:'1px solid '+quizColors.border}},
-                el('p',{style:{fontSize:18,fontWeight:900,margin:'0 0 6px'}},m.ppm+' ppm'),
-                el('h5',{style:{fontSize:14,fontWeight:800,margin:'0 0 6px'}},m.label),
-                el('p',{style:{fontSize:14,lineHeight:1.65,color:quizColors.muted,margin:0}},m.note));}))),
+              el('details',{'data-climate-keeling-milestones':'true'},
+                el('summary',{style:{cursor:'pointer',fontSize:16,fontWeight:800,listStylePosition:'inside'}},el('span',{id:'ce-keeling-reference-title'},__alloT('stem.climateExplorer.keeling_reference_title','Put the concentrations in context'))),
+                el('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(min(100%,230px),1fr))',gap:10,marginTop:10}},KEELING_MILESTONES.map(function(m){return el('div',{key:m.ppm,style:{padding:14,borderRadius:10,background:quizColors.raised,border:'1px solid '+quizColors.border}},
+                  el('p',{style:{fontSize:18,fontWeight:900,margin:'0 0 6px'}},m.ppm+' ppm'),
+                  el('h5',{style:{fontSize:14,fontWeight:800,margin:'0 0 6px'}},m.label),
+                  el('p',{style:{fontSize:14,lineHeight:1.65,color:quizColors.muted,margin:0}},m.note));})))),
             el('section',{'aria-labelledby':'ce-keeling-sources-title',style:{padding:16,borderRadius:12,background:quizColors.panel,border:'1px solid '+quizColors.border}},
-              el('h4',{id:'ce-keeling-sources-title',style:{fontSize:16,fontWeight:800,margin:'0 0 8px'}},__alloT('stem.climateExplorer.keeling_sources_title','Evidence and source records')),
-              el('p',{style:{fontSize:14,lineHeight:1.65,margin:'0 0 12px'}},__alloT('stem.climateExplorer.keeling_evidence_note','CO₂ absorbs infrared energy and contributes to warming. Comparing these two lines shows their long-term changes; establishing the cause also uses greenhouse physics and other observations. The temperature baseline here is 1951–1980, so its values should not be read directly as warming above the pre-industrial period.')),
-              el('p',{style:{fontSize:14,lineHeight:1.65,margin:'0 0 12px'}},__alloT('stem.climateExplorer.keeling_source_note','The plotted values are a fixed, rounded educational sample of NOAA Mauna Loa CO₂ and NASA GISS temperature records through 2024. The source pages provide the complete records, methods, and later updates.')),
-              el('ul',{style:{paddingLeft:20,margin:0,fontSize:14,lineHeight:1.65}},
-                el('li',null,el('a',{id:'ce-keeling-noaa-source',href:'https://gml.noaa.gov/ccgg/trends/data.html',style:{color:quizColors.text,textDecoration:'underline',textUnderlineOffset:3,display:'inline-block',padding:'10px 0',minHeight:44}},__alloT('stem.climateExplorer.keeling_noaa_source','NOAA: monthly and annual Mauna Loa CO₂ records'))),
-                el('li',null,el('a',{id:'ce-keeling-nasa-source',href:'https://data.giss.nasa.gov/gistemp/',style:{color:quizColors.text,textDecoration:'underline',textUnderlineOffset:3,display:'inline-block',padding:'10px 0',minHeight:44}},__alloT('stem.climateExplorer.keeling_nasa_source','NASA GISS: surface temperature analysis'))))),
+              el('details',{'data-climate-keeling-sources':'true'},
+                el('summary',{style:{cursor:'pointer',fontSize:16,fontWeight:800,listStylePosition:'inside'}},el('span',{id:'ce-keeling-sources-title'},__alloT('stem.climateExplorer.keeling_sources_title','Evidence and source records'))),
+                el('div',{style:{marginTop:8}},
+                  el('p',{style:{fontSize:14,lineHeight:1.65,margin:'0 0 12px'}},__alloT('stem.climateExplorer.keeling_evidence_note','CO₂ absorbs infrared energy and contributes to warming. Comparing these two lines shows their long-term changes; establishing the cause also uses greenhouse physics and other observations. The temperature baseline here is 1951–1980, so its values should not be read directly as warming above the pre-industrial period.')),
+                  el('p',{style:{fontSize:14,lineHeight:1.65,margin:'0 0 12px'}},__alloT('stem.climateExplorer.keeling_source_note','The plotted values are a fixed, rounded educational sample of NOAA Mauna Loa CO₂ and NASA GISS temperature records through 2024. The source pages provide the complete records, methods, and later updates.')),
+                  el('ul',{style:{paddingLeft:20,margin:0,fontSize:14,lineHeight:1.65}},
+                    el('li',null,el('a',{id:'ce-keeling-noaa-source',href:'https://gml.noaa.gov/ccgg/trends/data.html',style:{color:quizColors.text,textDecoration:'underline',textUnderlineOffset:3,display:'inline-block',padding:'10px 0',minHeight:44}},__alloT('stem.climateExplorer.keeling_noaa_source','NOAA: monthly and annual Mauna Loa CO₂ records'))),
+                    el('li',null,el('a',{id:'ce-keeling-nasa-source',href:'https://data.giss.nasa.gov/gistemp/',style:{color:quizColors.text,textDecoration:'underline',textUnderlineOffset:3,display:'inline-block',padding:'10px 0',minHeight:44}},__alloT('stem.climateExplorer.keeling_nasa_source','NASA GISS: surface temperature analysis'))))))),
             renderRadiativeForcingLab(ceDark),
             renderOfflineClimateCoach('keeling', ceDark)
           ),

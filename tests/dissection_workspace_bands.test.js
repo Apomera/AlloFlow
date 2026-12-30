@@ -76,6 +76,7 @@ describe('dissection workspace bands', () => {
     // rather than sitting above the specimen chooser, layer rail and view bar.
     expect(source).toContain(`React.createElement("div", { className: "diss-primary-column" },
 
+                renderGuidedInvestigationCard(),
                 renderProcedureLearningCheckpoint(),
                 renderGuidedObservationCheck(),`);
 
@@ -137,32 +138,23 @@ describe('dissection workspace bands', () => {
 
   it.each(DISSECTION_PATHS)('keeps the explain-phase options the same length in %s', (filePath) => {
     // All six reflection questions used to put the correct answer last in length terms: it was
-    // the longest every time, by 19 to 35 characters. Reflection labels are plain strings with
-    // no interpolation, so the source length is the rendered length.
+    // the longest every time, by 19 to 35 characters. The questions are now built per specimen,
+    // so the finished sentences are measured, for every specimen and every action.
     const source = fs.readFileSync(filePath, 'utf8');
+    const start = source.indexOf('var DISSECTION_PLAN_WORDS = {');
+    const end = source.indexOf('function dissectionSentenceExcerpt', start);
+    expect(start).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(start);
+    const question = new Function(source.slice(start, end) + '; return dissectionPlanQuestion;')();
     const sets = [];
-    let from = 0;
-    for (;;) {
-      const at = source.indexOf("reflectionCorrectId: '", from);
-      if (at < 0) break;
-      from = at + 22;
-      const correctId = source.slice(from, source.indexOf("'", from));
-      const optAt = source.indexOf('reflectionOptions: [', from);
-      let i = source.indexOf('[', optAt) + 1;
-      let depth = 1;
-      let seg = '';
-      for (; i < source.length && depth > 0; i++) {
-        const c = source[i];
-        if (c === '[') depth++;
-        else if (c === ']') { depth--; if (!depth) break; }
-        seg += c;
+    for (const shape of ['frog', 'worm', 'pig', 'fish', 'crayfish', 'eye', 'heart']) {
+      for (const action of ['inspect', 'scalpel', 'scissors', 'forceps', 'pin', 'probe']) {
+        const built = question(shape, action, 0);
+        sets.push({ correctId: built.reflectionCorrectId, options: built.reflectionOptions.map((o) => ({ id: o.id, length: o.label.length })) });
       }
-      const options = [...seg.matchAll(/\{ id: '([a-z0-9-]+)', label: '([^']*)'/g)]
-        .map((m) => ({ id: m[1], length: m[2].length }));
-      if (options.length) sets.push({ correctId, options });
     }
 
-    expect(sets.length).toBeGreaterThanOrEqual(6);
+    expect(sets.length).toBe(42);
     let longestIsCorrect = 0;
     for (const set of sets) {
       const lengths = set.options.map((o) => o.length);
@@ -392,26 +384,15 @@ describe('dissection workspace bands', () => {
     expect(source).toContain('.diss-quiz-option:focus-visible');
   }, 60_000);
 
-  // 2026-09-04, visual pass on the specimen diagram. Each frog limb was three independent tapered
-  // shapes, every one filled AND stroked, so at every knee, ankle, elbow and wrist the outline of
-  // one ran across the face of the next and the outside of each bend showed a notch: the leg read
-  // as three flat facets rather than a limb.
-  it.each(DISSECTION_PATHS)('draws each frog limb as one smooth chain in %s', (filePath) => {
+  // Each limb is one tapered member from the shared brush, so no inner outline crosses a joint, and the
+  // helpers it replaced must be gone rather than left behind as dead code.
+  it.each(DISSECTION_PATHS)('draws whole limbs with the shared surface brush in %s', (filePath) => {
     const source = fs.readFileSync(filePath, 'utf8');
-    expect(source).toContain('function drawFrogLimbChain(points, radii, alpha)');
-    // Averaged vertex normals are what carry the outline through a joint without a corner.
-    expect(source).toContain('normals.push({ x: -ay / nl, y: ax / nl');
-    // One fill and one stroke for the whole chain, so no interior outline crosses the limb.
-    const at = source.indexOf('function drawFrogLimbChain');
-    const body = source.slice(at, source.indexOf('function drawFrogHindFoot', at));
-    expect(body.split('ctx.fill()').length - 1).toBe(1);
-    expect(body.split('ctx.stroke()').length - 1).toBe(1);
-    // The per-segment helper it replaced must be gone, not left behind as dead code.
-    expect(source).not.toContain('drawFrogLimbSegment');
-    // Hips and shoulders are capped in the torso pass so no seam or outline crosses the join.
-    expect(source).toContain('function drawFrogJointCap(jointX, jointY, capRadius)');
-    expect(source).toContain('drawFrogJointCap(cx + jointSide * W * 0.115');
-    expect(source).toContain('drawFrogJointCap(cx + jointSide * W * 0.145');
+    for (const painter of ['paintFrogSurface', 'paintFetalPigSurface', 'paintCrayfishSurface']) {
+      const at = source.indexOf('function ' + painter + '(b'), body = source.slice(at, source.indexOf('\n  }\n', at));
+      expect(at, painter).toBeGreaterThan(-1); expect(body, painter).toMatch(/b\.(member|tube|loop)\(/);
+    }
+    for (const old of ['drawFrogLimbSegment', 'drawFrogLimbChain', 'drawFrogJointCap', 'drawPigLimb', 'drawCraySegment', 'drawCrayWalkingLeg', 'drawCrayCheliped']) expect(source, old).not.toContain(old);
   }, 60_000);
 
   // The ventral view mirrors the specimen about cx = W/2. Three screen-fixed overlays were drawn
@@ -432,41 +413,6 @@ describe('dissection workspace bands', () => {
     // mirrored anchor, and are fitted to the card width instead of cut at a character count.
     expect(source).toContain('fillPanelText(fitTextToWidth(handoffTitle, handoffTextWidth)');
     expect(source).toContain("wrapTextToWidth(String(nextInfo.label || ''), handoffTextWidth, 2)");
-  }, 60_000);
-
-  // 2026-09-04: the same defect class as the frog limbs, in the other specimens.
-  // The pig's near-side legs are drawn after the torso so they read as the near side, which left
-  // each rounded limb end sitting ON the flank as a separate tube with its own dark outline.
-  it.each(DISSECTION_PATHS)('grows the pig near-side limbs out of the torso silhouette in %s', (filePath) => {
-    const source = fs.readFileSync(filePath, 'utf8');
-    const at = source.indexOf('// Near-side limbs show different flexion');
-    expect(at, 'near-side limbs').toBeGreaterThan(-1);
-    const block = source.slice(at, at + 1200);
-    // Clip to everything OUTSIDE the torso: the root hides behind the body wall.
-    expect(block).toContain('tracePigBody();');
-    expect(block).toContain('ctx.rect(0, 0, W, H);');
-    expect(block).toContain("ctx.clip('evenodd')");
-    // Both near-side limbs must be inside that clip, and it must be released after.
-    const clipAt = block.indexOf("ctx.clip('evenodd')");
-    const restoreAt = block.indexOf('ctx.restore();', clipAt);
-    expect(restoreAt).toBeGreaterThan(clipAt);
-    const clipped = block.slice(clipAt, restoreAt);
-    expect(clipped.split('drawPigLimb(').length - 1).toBe(2);
-  }, 60_000);
-
-  // The crayfish claw palm is sized from the canvas (W * 0.043) but the arm carrying it used fixed
-  // pixel radii, so at desktop width a heavy pincer hung off a hairline, and the proportion
-  // changed with canvas size.
-  it.each(DISSECTION_PATHS)('scales the crayfish cheliped arm with the canvas in %s', (filePath) => {
-    const source = fs.readFileSync(filePath, 'utf8');
-    const at = source.indexOf('function drawCrayCheliped(side)');
-    expect(at, 'cheliped').toBeGreaterThan(-1);
-    const block = source.slice(at, at + 900);
-    expect(block).not.toContain('elbowY, 5.5, 4.5');
-    expect(block).not.toContain('wristY, 4.2, 3.4');
-    const arms = block.split('drawCraySegment(').slice(1).map((part) => part.slice(0, part.indexOf(')')));
-    expect(arms.length).toBe(2);
-    for (const call of arms) expect(call, call).toContain('W * 0.0');
   }, 60_000);
 
   // 2026-09-04. The specimen transform mirrors x in the ventral view (specimenScale.x = -1) and
@@ -630,8 +576,8 @@ describe('dissection workspace bands', () => {
     expect(source).toContain('var clitellumRampIn = (t - 0.245) / 0.045;');
     expect(source).toContain('var clitellumRampOut = (0.435 - t) / 0.045;');
     expect(source).toContain('var clitellumExpansion = 1 + 0.16 * clitellumBlend * clitellumBlend * (3 - 2 * clitellumBlend);');
-    // The band itself must still be traced from the body frame, not as its own box.
-    expect(source).toContain('traceEarthwormBand(0.29, 0.39, 1.015);');
+    // The gland tissue must still sit on the body frame, not in its own box, and stay inside that plateau.
+    expect(source).toContain('tt = 0.285 + random() * 0.110, fr = frames[Math.round(tt * steps)]');
   }, 60_000);
 
   // 2026-09-05. The worst defect found in this review. Three specimens store the Skeleton
@@ -912,7 +858,7 @@ describe('dissection workspace bands', () => {
     expect(source).not.toContain('diss-canvas-status diss-canvas-equivalent diss-canvas-detail');
     // The moved text is the same text: these are its first and last clauses.
     expect(source).toContain("spec.name + ' virtual dissection. Specimen-specific procedure: '");
-    expect(source).toContain('Occluded structures remain available in the structure directory.');
+    expect(source).toContain('Hidden structures remain available in the structure directory.');
   }, 60_000);
 
   // 2026-09-06. Measured with a MutationObserver on all seven live regions while driving the
@@ -1069,9 +1015,8 @@ describe('dissection workspace bands', () => {
     // Directly under the canvas, ahead of the zoom controls that were between them.
     const zoom = withFeedback.querySelector('.diss-zoom-bar');
     expect(zoom, 'zoom bar').not.toBeNull();
-    expect(echo.parentElement).toBe(zoom.parentElement);
-    const order = Array.from(echo.parentElement.children);
-    expect(order.indexOf(echo)).toBeLessThan(order.indexOf(zoom));
+    expect(echo.previousElementSibling.querySelector('[data-diss-canvas]'), 'the canvas is right above it').not.toBeNull();
+    expect(echo.compareDocumentPosition(zoom) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Nothing to echo before the student has done anything.
     expect(render(filePath, {}).querySelector('[data-diss-gesture-echo]'), 'no echo without feedback').toBeNull();
   }, 60_000);

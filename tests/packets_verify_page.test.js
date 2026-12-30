@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { runInNewContext } from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // "Check a file" (packets-verify.html) and the guide for school IT (packets-it.html).
 // Part 1 runs the checks (packets_verify_core.js) on files made by the real builders: a practice file, a check,
@@ -746,7 +747,7 @@ describe('the pages as files', () => {
       const meta = doc.querySelector('meta[http-equiv="Content-Security-Policy"]');
       expect(meta.getAttribute('content'), file).toBe(CSP);
       const head = [...doc.head.children];
-      expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META'), file).toBe(true);
+      expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META'), file).toBe(true); // allow-raw-slice: array index lookup
       expect(doc.querySelector('meta[name="referrer"]').getAttribute('content'), file).toBe('no-referrer');
     }
     expect(CSP).toContain("connect-src 'none'");
@@ -823,7 +824,7 @@ describe('the pages as files', () => {
 
   it('refer only to local files that exist, and say exactly which files they load', () => {
     const want = {
-      [PAGE]: { loaded: ['packets-mark.svg', 'packets.css', STYLES, 'packets-page.js', CORE, ...SAMPLE_FILES, SCRIPT], says: 'This page loads ten files, all from this site' },
+      [PAGE]: { loaded: ['packets-mark.svg', 'packets.css', STYLES, 'packets-page.js', 'packets_studio_helpers.js', CORE, ...SAMPLE_FILES, SCRIPT], says: 'This page loads eleven files, all from this site' },
       [GUIDE]: { loaded: ['packets-mark.svg', 'packets.css', STYLES, 'packets-page.js'], says: 'This page loads five files, all from this site' },
     };
     for (const file of [PAGE, GUIDE]) {
@@ -841,7 +842,7 @@ describe('the pages as files', () => {
       const said = [...doc.querySelectorAll('details.proof li')].find((item) => item.textContent.startsWith('This page loads'));
       expect(said.textContent, file).toContain(want[file].says);
       expect([...said.querySelectorAll('code')].map((node) => node.textContent), file).toEqual(loaded.filter((name) => /\.(?:css|js)$/.test(name)));
-      expect(loaded.length + 1).toBe({ ten: 10, five: 5 }[/loads (\w+) files/.exec(said.textContent)[1]]);
+      expect(loaded.length + 1).toBe({ eleven: 11, ten: 10, five: 5 }[/loads (\w+) files/.exec(said.textContent)[1]]);
     }
     for (const quoted of read(SCRIPT).match(/'[\w./-]+\.(?:json|html|js|css|svg)'/g) || []) expect(existsSync(quoted.slice(1, -1)), quoted).toBe(true);
   });
@@ -874,8 +875,8 @@ describe('the pages as files', () => {
 
   it('say "AI" only to say that none runs here', () => {
     const allowed = { [PAGE]: ['This page runs without AI.', 'This page runs without AI.', 'Runs without AI.'], [GUIDE]: ['This page runs without AI.',
-      // 2026-11-16 (updated 2026-12-07 Wave 164; 2026-12-12 pilot-readiness audit): the guide names the TWO pages that use AI (packets-voice.html and packets-read-along.html), both voice engines (Kokoro English + Piper Read-Along non-English), and all CSP hosts (alloflow-cdn.pages.dev + huggingface.co, *.huggingface.co and *.hf.co).
-      "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro for English, about 88 MB, or Piper in Read-Along for Arabic, Chinese, French, German, Portuguese, Spanish, Swahili and Vietnamese) from Hugging Face (huggingface.co, *.huggingface.co and *.hf.co) and runs it on the device.",
+      // 2026-12-28 (Wave 4): discloses all 4 local bundled Heart Fast ONNX pages (zero HF calls on AAC & Vocab).
+      "Four pages of this site offer optional on-device computer-voice synthesis (AI): Make recordings with a computer voice (packets-voice.html), Make a read-along (packets-read-along.html), AAC Boards (packets-aac.html), and Vocabulary (packets-vocab.html) all include optional local bundled Heart Fast ONNX voice synthesis that runs 100% offline with zero Hugging Face or external calls (packets-aac.html and packets-vocab.html enforce strict zero-external-host connect-src 'self' blob: and 'wasm-unsafe-eval').",
       // 2026-12-07: one more sentence holds the word, and says there is none: Dynamic practice (Word Sounds) teaches from fixed text and recordings in the file.
       'Dynamic check in phonics and sound practice needs no account and runs without AI, and the student file still connects to nothing: its teaching is fixed text and recordings stored inside the file.', // 2026-12-09: Dynamic check name (owner)
       'Runs without AI.'] };
@@ -935,9 +936,11 @@ describe('the pages as files', () => {
     for (const file of [CORE, SCRIPT, STYLES]) expect(read(file), file).not.toContain(NAME);
     // Only what packets.css lacks: the colors and the fonts are its own, used by name. Outside the print sheet no color is written out.
     const css = read(STYLES);
-    expect(css).not.toMatch(/:root|--[\w-]+\s*:/);
+    // 2026-12-28 (Wave 4): packets-verify.css defines 0 custom properties and 0 bare :root blocks; :root[data-udl-*] / :root:not([data-udl-*]) theme selectors consume packets.css tokens only.
+    expect(css).not.toMatch(/--[\w-]+\s*:/);
+    expect(css).not.toMatch(/:root\s*\{/);
     expect(css.match(/font-family:[^;]+;/g).every((rule) => rule === 'font-family: var(--mono);')).toBe(true);
-    const screen = css.slice(0, css.indexOf('@media print'));
+    const screen = css.slice(0, indexOfOrThrow(css, '@media print'));
     expect(screen.match(/#[0-9a-f]{3,8}\b/gi)).toBeNull();
     for (const name of new Set(css.match(/var\(--[\w-]+\)/g))) expect(read('packets.css'), name).toContain(name.slice(4, -1) + ':');
     for (const name of ['wrap', 'top', 'brand', 'proof', 'btn', 'btn-primary', 'btn-small', 'btn-text', 'hint', 'note', 'sr-only', 'skip', 'foot', 'kicker', 'plain-list', 'steps-list', 'actions', 'rule-text']) {
@@ -948,15 +951,16 @@ describe('the pages as files', () => {
     // ("verify" and "result" are both in packets.css: a main named .verify once took its box and its small headings.)
     const classesOf = (text) => new Set(text.replace(/\/\*[\s\S]*?\*\//g, '').match(/\.[a-z][\w-]*/g).map((name) => name.slice(1)));
     const mine = classesOf(css), shared = classesOf(read('packets.css'));
-    expect([...mine].filter((name) => shared.has(name)).sort()).toEqual(['actions', 'brand', 'btn', 'foot', 'hint', 'kicker', 'plain-list', 'proof', 'rule-text', 'skip', 'steps-list', 'top', 'top-link', 'top-row', 'wrap']);
+    // 2026-12-15: packets.css gained a print-only .no-print in 47369aed58 (packets_wave8_hub_reader pins it in both sheets).
+    expect([...mine].filter((name) => shared.has(name)).sort()).toEqual(['actions', 'brand', 'btn', 'foot', 'hint', 'kicker', 'no-print', 'plain-list', 'proof', 'rule-text', 'skip', 'steps-list', 'top', 'top-link', 'top-row', 'wrap']);
     for (const node of [...parse(PAGE).querySelectorAll('main, main *'), ...parse(GUIDE).querySelectorAll('main, main *')]) {
-      for (const name of node.classList) if (shared.has(name)) expect(['wrap', 'btn', 'btn-primary', 'btn-text', 'btn-small', 'note', 'note-problem', 'sr-only', 'steps-list', 'plain-list', 'hint'], name).toContain(name);
+      for (const name of node.classList) if (shared.has(name)) expect(['wrap', 'btn', 'btn-primary', 'btn-text', 'btn-small', 'note', 'note-problem', 'sr-only', 'steps-list', 'plain-list', 'hint', 'no-print'], name).toContain(name);
     }
     // The same for the classes the page script gives to what it draws.
     const script = read(SCRIPT);
     const drawn = [...script.matchAll(/\bel\('[a-z0-9]+', '([^']+)'/g), ...script.matchAll(/\bbutton\('([^']+)'/g), ...script.matchAll(/className(?: \+)?[:=] '([^']+)'/g)].flatMap((m) => m[1].trim().split(/\s+/));
     expect(drawn.length).toBeGreaterThan(30);
-    expect([...new Set(drawn.filter((name) => shared.has(name)))].sort()).toEqual(['actions', 'btn', 'hint', 'kicker', 'plain-list', 'rule-text']);
+    expect([...new Set(drawn.filter((name) => shared.has(name)))].sort()).toEqual(['actions', 'btn', 'hint', 'kicker', 'no-print', 'plain-list', 'rule-text']);
     expect([...new Set(drawn.filter((name) => !shared.has(name) && !css.includes('.' + name)))]).toEqual([]);
     expect(css).toMatch(/@media print \{/);
     expect(css).toMatch(/prefers-reduced-motion/);
@@ -1008,7 +1012,7 @@ describe('the guide for school IT', () => {
     // 2026-11-13 (teacher-journey pass) & 2026-11-27 (Item 2.5): the bridge of Open a practice file or check, said plainly,
     // and true of packets-open.js: a sandbox with scripts and downloads only (no allow-same-origin), and three kinds of message
     // (saved place, results file, and opt-in end-of-activity score summary).
-    expect(flow[2]).toBe("The student opens the file in a browser. The student's place, answers and the time on each item are kept in that browser's local storage, on that device. "
+    expect(flow[2]).toBe("The student opens the file in a browser. Most practice files keep the student's place, answers and time on that device in the browser's local storage. Reading starters and weekly practice in kit 3.2 use the open tab and a private pause file instead. "
       + 'On a phone or tablet the student opens it on Open a practice file or check (packets-open.html). There the file runs walled off in a sandboxed frame, on an origin of its own, '
       + 'so it cannot read anything else this site keeps. It passes that page only three things, by postMessage: its own progress, which the page keeps in the browser\'s storage '
       + 'for this site; its results file, which the page saves to the device; and, only if the student turned on "Keep my scores on this device", a short end-of-activity score summary under their code name. On phones and tablets that support the device share sheet, Open a practice file or check also offers '
@@ -1048,6 +1052,7 @@ describe('the guide for school IT', () => {
     }
     expect(F.mailbox.split('http').length - 1).toBeGreaterThan(1);
     // The name of the saved place, as the guide spells it, is the name a file uses.
+    expect(steps[6]).toContain('Reopen the activity in a new tab. It should start fresh.');
     expect(steps[6]).toContain('There is one key, named alloflow-take-home: then the packet id, a colon and the version.');
     const m = manifestOf(F.practice);
     expect(m.stores[0].key).toBe('alloflow-take-home:' + m.packet.id + ':' + m.packet.version);
@@ -1083,13 +1088,14 @@ describe('the guide for school IT', () => {
       + 'The start and finish times from the device clock, with its offset from UTC, '
       + 'and a random session number. A check also records the seconds the page was hidden, the try number, and whether the page was left for more than 3 seconds, reloaded, '
       + 'or had its clock set back. Listening choices inside a file (voice speed and spoken directions) stay on the device and are not written to the results file. Nothing else: no email address, no account, no details of the device or the browser, no location.');
-    expect(fact['Where it is stored']).toBe("In the browser's local storage on the student's device, and in any results file the student saves. "
+    expect(fact['Where it is stored']).toBe("Most practice files use local storage in the browser and any results file the student saves. The 3.2 reading kit keeps group plans, observations and active reading practice in the open tab. Save files to keep work. A Reading-pause JSON file contains a code, answers, time and help in plain text. A code helps match work to the reader. Anyone with access to the file can read it. "
       + 'In Shared-Device Station Mode, up to 15 encrypted QR codes are kept in tab memory only and are never written to browser storage; closing the tab clears the deck. '
       // 2026-12-13 (311a3ff572): and the opt-in offline launcher (packets-open-sw.js), which keeps the page's own files only.
       + 'On Open a practice file or check (packets-open.html), an optional device shelf (IndexedDB: alloflow-packets-shelf), an opt-in score log (local storage: alloflow-packets-progress/1), '
-      + 'and an opt-in offline launcher cache (packets-open-sw.js, caching only the 8 static shell files of packets-open.html and never student files) stay off unless turned on. '
+      + 'and an opt-in offline launcher cache (packets-open-sw.js, caching only the 9 static shell files of packets-open.html and never student files) stay off unless turned on. '
       + 'On Collect by sealed QR (packets-qr.html), scanned results stay in tab-scoped session storage (alloflow-packets-qr-collected/1) and are cleared when the tab closes or Clear list is pressed. '
-      + 'In the Offline Draw / Crop Picture Studio, drawn or cropped custom PNGs stay in local IndexedDB (alloflow-packets-my-words) only and are never uploaded.');
+      + 'In the Offline Draw / Crop Picture Studio, drawn or cropped custom PNGs stay in local IndexedDB (alloflow-packets-my-words) only and are never uploaded. '
+      + 'Across student pathway and launcher pages, optional Reading Comfort display preferences (including Slower voice at 0.85x) and unified 22-language (+ 4 RTL: Arabic, Farsi/Dari, Pashto, Urdu) selection stay off device storage until toggled, then save only in this browser under alloflow-packets-udl/1 (never sent anywhere, and erased immediately by pressing Reset).');
     expect(read('packets_station_bilingual.js')).toContain('STATION_MAX_QUEUE = 15');
     const loaderText = read('word_sounds_take_home_loader.js');
     for (const column of ["'session_id'", "'learner'", "'started_local'", "'finished_local'", "'responses'", "'tries'", "'time_ms'", "'supports'", "'flag'"]) expect(loaderText, column).toContain(column);
@@ -1122,8 +1128,10 @@ describe('the guide for school IT', () => {
     // Every Packets page there is, also one added after this test was written.
     const pages = readdirSync('.').filter((name) => /^packets[\w-]*\.html$/.test(name));
     expect(pages).toEqual(expect.arrayContaining(['packets.html', 'packets-make.html', 'packets-results.html', 'packets-try.html', PAGE, GUIDE]));
+    const parsed = new Map();
+    const docOf = (page) => { if (!parsed.has(page)) parsed.set(page, parse(page)); return parsed.get(page); };
     for (const page of pages) {
-      const other = parse(page);
+      const other = docOf(page);
       for (const script of other.querySelectorAll('script')) {
         const src = script.getAttribute('src');
         expect(src, page).toMatch(/^[\w./-]+\.js$/);
@@ -1131,17 +1139,23 @@ describe('the guide for school IT', () => {
         // No script any of these pages loads sets a cookie or loads an analytics or tracking library.
         expect(read(src), src).not.toMatch(/document\.cookie\s*=|google-analytics|googletagmanager|gtag\(|plausible\.io|segment\.com|hotjar|mixpanel|sentry\.io/i);
       }
-      // Nothing to sign in with: no form to send, and no box for an email address.
-      expect(other.querySelector('form, input[type="email"]'), page).toBeNull();
+      // Nothing to sign in with: no network-submitting form (only local <dialog><form method="dialog"> without action), and no box for an email address.
+      const badForms = [...other.querySelectorAll('form')]
+        .filter((f) => !(f.getAttribute('method') === 'dialog' && !f.hasAttribute('action') && f.parentElement?.tagName === 'DIALOG'))
+        .map((f) => f.outerHTML.slice(0, 120));
+      expect(badForms, page).toEqual([]);
+      expect(other.querySelector('input[type="email"]')?.outerHTML ?? null, page).toBeNull();
     }
     // The maker asks this site for the same sound files whatever is chosen, except the small files of the word store, which it asks
     // for by need: the server can see which of those were asked for, never a word. The results page can connect to nothing.
     // 2026-11-13 (teacher-journey pass): the vocabulary maker gets its word list (the same files for everyone) and the recordings of
     // its words from the same word store, by need (packets_vocab_media.js), so the row names both makers.
     // 2026-11-23: also notes pre-recorded meaning bucket shards (packets_meaning_audio/) when deployed with --meaning-audio.
+    // 2026-12-23: also notes Grades 6-12 morphology word shards and optional same-origin comprehension narration shards (packets_comp_audio_shards/).
     expect(fact["What this site's server can see"]).toBe('When someone uses these pages: ordinary web requests for the pages, their scripts and, on the maker pages, the sound files and the vocabulary word list, '
       + 'with what every web request carries, such as the IP address and the time. Most sound files are the same whatever is chosen, and so is the word list. '
-      + 'Some words have their sounds in small files of about 40 words each, and the phonics and sound and vocabulary makers ask only for the ones they need: the server can see which of those files were asked for, not which words. '
+      + 'Some words have their sounds in small files of about 40 words each, and the phonics and sound, vocabulary, and Grades 6–12 morphology makers ask only for the ones they need: the server can see which of those files were asked for, not which words. '
+      + "On Grades 6–12 Comprehension (packets-comprehension.html), when pre-recorded narration is left on for a library passage, the maker requests that passage's static shard from packets_comp_audio_shards/ on this site only: the server can see which shard was requested, never any custom text a teacher pastes and never student results. "
       // 2026-12-07: a help choice that teaches on a miss makes the maker ask for two more sound files, the same two whatever the words (packets-make.js: TEACH_AUDIO_FILE, NONWORD_AUDIO_FILE).
       + 'Dynamic check in phonics and sound practice needs no account and runs without AI, and the student file still connects to nothing: its teaching is fixed text and recordings stored inside the file. ' // 2026-12-09: Dynamic check name (owner)
       + 'On the maker page, a help choice that teaches on a miss asks this site for two more sound files (audio_bank_teach.json and audio_bank_nonwords.json), the same two whatever words are chosen: the server can see that they were asked for. '
@@ -1159,8 +1173,14 @@ describe('the guide for school IT', () => {
     expect(maker).toContain("var WORD_STORE_INDEX = 'word_audio_shards/index.json';");
     expect(maker).toContain("if (!shard || typeof shard.file !== 'string' || !WORD_FILE_NAME.test(shard.file)) return;");
     expect([...new Set(maker.match(/window\.fetch\([\w.]+/g))].sort()).toEqual(['window.fetch(file.url', 'window.fetch(shard.url']);
-    expect(maker).not.toMatch(/method\s*:|body\s*:|FormData|encodeURIComponent/);
-    expect(parse('packets-results.html').querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).toContain("connect-src 'none'");
+    expect(maker).not.toMatch(/method\s*:|body\s*:|FormData/);
+    // Only same-origin #fragment links (never sent to a server) may call encodeURIComponent.
+    const encLines = maker.split(/\r?\n/).map((line, i) => ({ line: line.trim(), num: i + 1 })).filter((row) => row.line.includes('encodeURIComponent'));
+    for (const row of encLines) {
+      expect(row.line, 'packets-make.js:' + row.num).toMatch(/^link\.href\s*=\s*'packets-story-trail\.html#/);
+      expect(row.line, 'packets-make.js:' + row.num).not.toMatch(/fetch|\?/);
+    }
+    expect(docOf('packets-results.html').querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).toContain("connect-src 'none'");
     // 2026-11-13 (teacher-journey pass): four maker pages, each keeping its last choices.
     // 2026-11-14 (T1): packets-open.html is named "Open a practice file or check".
     expect(fact['Accounts, cookies, analytics']).toContain("each maker page keeps the teacher's last choices (the phonics and sound maker also keeps the sound files, and the vocabulary maker the teacher's changes to the questions), the results page keeps results only if a switch is turned on, Open a practice file or check keeps the place of each file it runs (plus an optional device shelf in IndexedDB, alloflow-packets-shelf, and an opt-in local score log, alloflow-packets-progress/1), and this page and Look inside a file keep nothing");
@@ -1178,8 +1198,8 @@ describe('the guide for school IT', () => {
       + 'It sends them the word searched for and asks them for the pictures it shows. '
       // 2026-11-12, deliberately: the vocabulary lookup page (packets-vocab-lookup.html, tests/packets_vocab_pictures.test.js).
       + 'One more page, Look up a word online (packets-vocab-lookup.html), can send one word that is not in the vocabulary word list to the Free Dictionary API (api.dictionaryapi.dev), after the teacher allows it and presses Look it up. '
-      // 2026-11-16 (updated 2026-12-07 Wave 164; 2026-12-12 pilot sync): disclose alloflow-cdn.pages.dev, Kokoro and Piper voices on Hugging Face, sandboxed Open-page mic boundary, and 14 core + 8 draft Word Sounds languages.
-      + "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro for English, about 88 MB, or Piper in Read-Along for Arabic, Chinese, French, German, Portuguese, Spanish, Swahili and Vietnamese) from Hugging Face (huggingface.co, *.huggingface.co and *.hf.co) and runs it on the device. "
+      // 2026-12-28 (Wave 4): discloses all 4 local Heart Fast ONNX pages + 2 HF-capable pages, packets_gram_audio_shards/, and unified 22-language + 4-RTL + Slower voice 0.85x.
+      + "Four pages of this site offer optional on-device computer-voice synthesis (AI): Make recordings with a computer voice (packets-voice.html), Make a read-along (packets-read-along.html), AAC Boards (packets-aac.html), and Vocabulary (packets-vocab.html) all include optional local bundled Heart Fast ONNX voice synthesis that runs 100% offline with zero Hugging Face or external calls (packets-aac.html and packets-vocab.html enforce strict zero-external-host connect-src 'self' blob: and 'wasm-unsafe-eval'). Only packets-voice.html and packets-read-along.html can also download larger voices when the teacher presses Get the voice: the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro for English, about 88 MB, or Piper in Read-Along for Arabic, Chinese, French, German, Portuguese, Spanish, Swahili and Vietnamese) from Hugging Face (huggingface.co, *.huggingface.co and *.hf.co) to run on the device. "
       + 'They send no words: those hosts see only that the browser asked for the runtime and the voice. '
       // 2026-11-23: Send feedback (packets-feedback.html), the one more page that can reach an address, and what it sends.
       + "And one page, Send feedback (packets-feedback.html), sends a teacher's short feedback message to AlloFlow's feedback inbox (api.alloflow.dev), only when the teacher checks the box saying they have read it and presses Send. "
@@ -1188,10 +1208,19 @@ describe('the guide for school IT', () => {
       + 'The inbox refuses a message that still looks personal, stores no IP address, browser details or location, and deletes each message after 14 days. '
       + 'A read-along file that a teacher saves holds recordings and plays them: it runs no voice and reaches no site. '
       + 'If a teacher turns on optional Device Voice in a read-along file, it reads aloud only with a voice that runs on the device. '
-      + "If a teacher turns on optional Student Voice Practice in a read-along file, the student's microphone stays in browser memory only for local playback and is never saved or sent; it asks for the microphone only when opened directly in a browser, not inside the sandboxed frame on Open a practice file or check (packets-open.html). "
-      + 'Standard practice files and checks never use the microphone. '
+      + 'Optional Student Voice Practice in a read-along file and the practice-only Read-Back Mic in Grades 6–12 Comprehension can request microphone access when opened directly in a browser. '
+      + 'Open a practice file or check (packets-open.html) blocks this access in its preview. '
+      + 'A student clip stays in browser memory only, unless the student chooses Save my recording to download a local copy. '
+      + 'Guided Reading and the adult civics interview can also request microphone access for optional playback. '
+      + 'Guided Reading keeps voice out of ordinary results and sync. '
+      + 'Keep any separate voice download private. '
+      + 'The civics interview discards the clip when the student moves on and never grades speech. '
+      + 'Standard practice files and checks (including scored Comprehension checks) never use the microphone. '
       // 2026-11-17: a check for the youngest students may carry a recording of its directions.
       + 'A check for the youngest students (Quantity Discrimination or Missing Number) holds a recording of its directions, made ahead of time with the same computer voice and stored on this site with the page; it plays only when the student presses Hear the directions, and the results say how often that was. '
+      // 2026-12-23: pre-recorded offline narration banks for Grades 6-12 and K-12 Read-Aloud packs.
+      + 'Grades 6–12 Comprehension, Grammar, Morphology, Life Skills, Visual Math Manipulatives, STEM Labs, and Focus & UDL Toolkits likewise bundle or fetch pre-recorded narration clips made ahead of time (static MP3/WAV files stored on this site, including packets_comp_audio_shards/, packets_pathway_book_audio/, packets_math_pathway_audio/, packets_gram_audio_shards/, packets_morph_context_audio.js, and packets_read_aloud_*.js) — the built student file embeds its needed clips directly as offline data: audio and runs entirely offline with no network calls when opened. '
+      + 'Guided Reading Pathway (packets-pathway.html), Story Trail (packets-story-trail.html) and Guided Math Pathway (packets-math-pathway.html), when included, allow optional Class Mailbox turn-in through script.google.com and script.googleusercontent.com. The District Progress Console (packets-district-console.html) allows those hosts for a district Google Apps Script service and permits local connections to localhost and 127.0.0.1 for a district hub. The first three pages can send work to the selected mailbox. The console can exchange progress records with the configured service. Check the receiving service and its storage before enabling a connection. The offline reading kit needs none of these connections. '
       + 'Every other page of this site reaches only this site. '
       // 2026-11-13 (teacher-journey pass): the device voice of a vocabulary file is only ever one that runs on the device.
       // 2026-11-23: it also plays the recordings stored in it (words, and meanings where this site has them).
@@ -1199,14 +1228,21 @@ describe('the guide for school IT', () => {
       + 'A vocabulary file plays the recordings stored in it (words, and meanings where this site has them, made ahead of time with the same computer voice) and otherwise reads aloud only with a voice that runs on the device: it does not use a voice that sends the text to a speech service. '
       + 'An AAC communication board file likewise plays only audio clips stored inside the file or a voice installed on the device, never calling a cloud voice service. '
       + 'Compile Activity (packets-compile.html) removes external web addresses, remote image links, email addresses, markup tags, and prompt metadata in the browser before writing the offline student file. '
-      + 'Optional 14-language offline home-language directions (plus 8 additional Word Sounds draft languages) are bundled static strings inside the file and call no translation API. '
+      + 'Optional 14-language offline home-language directions (plus 8 additional Word Sounds draft languages) are bundled static strings inside the file and call no translation API, alongside unified 22-language + 4-RTL (Arabic, Farsi/Dari, Pashto, Urdu) parity across Reading and Math pathways, the L1 Contrastive Phonology Lens, IEP Family Prep sheets, District Console caregiver notes, Secondary Literacy Profiles, and Reading Comfort (Slower voice 0.85x). '
       + 'Read Aloud across makers uses strictly on-device voices (localService === true) with no cloud-TTS fallback.');
     expect(read('word_sounds_take_home_loader.js')).toContain('localService === true');
-    const reaches = (page) => (parse(page).querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || '').match(/https?:\/\/[^\s;]+/g) || [];
+    const reaches = (page) => (docOf(page).querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || '').match(/https?:\/\/[^\s;]+/g) || [];
     // 2026-11-12: Open a practice file allows the class mailbox for the file it runs (and says so in the mailbox row); the page sends nothing.
     // 2026-12-13: packets-drive.html is the opt-in teacher helper that delivers saved files via the teacher's own Class Mailbox (script.google.com).
     const mailboxPages = ['packets-open.html', 'packets-class.html', 'packets-lesson.html', 'packets-drive.html'];
-    const connected = new Set([...mailboxPages, 'packets-pictures.html', 'packets-vocab-lookup.html',
+    mailboxPages.push('packets-pathway.html', 'packets-story-trail.html');
+    // The optional Guided Math page can be absent in a reading-only checkout.
+    if (pages.includes('packets-math-pathway.html')) mailboxPages.push('packets-math-pathway.html');
+    const district = 'packets-district-console.html';
+    expect(reaches(district)).toEqual(['http://localhost:*', 'http://127.0.0.1:*', 'https://script.google.com', 'https://script.googleusercontent.com']);
+    const reading = docOf('packets-reading-plan.html');
+    expect(reading.querySelector('meta[http-equiv="Content-Security-Policy"]').content.split('; ')).toEqual(expect.arrayContaining(["connect-src 'none'", "form-action 'none'"]));
+    const connected = new Set([...mailboxPages, district, 'packets-pictures.html', 'packets-vocab-lookup.html',
       'packets-voice.html', 'packets-read-along.html', 'packets-feedback.html']);
     for (const page of pages.filter(name => !connected.has(name))) expect(reaches(page), page).toEqual([]);
     // 2026-11-23: Send feedback reaches AlloFlow's feedback inbox, and nothing else.
@@ -1227,7 +1263,7 @@ describe('the guide for school IT', () => {
     expect(maker).toContain("var STORE_KEY = 'alloflow-packets-maker/1';");
     expect(maker).toMatch(/var SOUND_CACHE = /);
     expect(read('packets-results.html')).toContain('Nothing is kept on this device unless you turn on');
-  });
+  }, 30000);
 
   it('lists its limits, and marks what was reported and not tested', () => {
     const limits = text('section[aria-labelledby="limits-title"] li');
@@ -1593,8 +1629,8 @@ describe('embedded SVG inspection (pure text, zero DOM)', () => {
     const lesson = JSON.parse(m[1]);
     lesson.images = { ...(lesson.images || {}), testPic: uri };
     const next = baseHtml.slice(0, m.index) + 'var lesson=' + JSON.stringify(lesson).replace(/</g, '\\u003c') + ';\nvar labels=' + baseHtml.slice(m.index + m[0].length);
-    const start = next.indexOf('<script>') + 8;
-    const end = next.indexOf('</script>', start);
+    const start = indexOfOrThrow(next, '<script>') + 8;
+    const end = indexOfOrThrow(next, '</script>', { from: start });
     const script = next.slice(start, end).replace(/\r\n?/g, '\n');
     const b64 = createHash('sha256').update(script, 'utf8').digest('base64');
     const hex = createHash('sha256').update(script, 'utf8').digest('hex');

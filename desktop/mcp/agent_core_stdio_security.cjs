@@ -95,7 +95,7 @@ class BoundedOutput {
     }
     let bytes = Buffer.byteLength(line, 'utf8');
     if (bytes > this.limits.responseBytes) {
-      line = JSON.stringify({ jsonrpc: '2.0', id: message.id ?? null, error: { code: -32005, message: 'Response exceeds the local transport limit.' } }) + '\n';
+      line = JSON.stringify({ jsonrpc: '2.0', id: message && message.id !== undefined ? message.id : null, error: { code: -32005, message: 'Response exceeds the local transport limit.' } }) + '\n';
       bytes = Buffer.byteLength(line, 'utf8');
     }
     if (this.bytes + bytes > this.limits.outputBytes) { this.fail(); return; }

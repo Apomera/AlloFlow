@@ -193,7 +193,7 @@ describe('Phase 14 Wave 2 — Specialized suites resilience & AI gating', () => 
     expect(studio).toContain("Object.prototype.hasOwnProperty.call(out, op.actor) && typeof out[op.actor] === 'number'");
     expect(studio).toContain("JSON.parse(e.target.result, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })");
 
-    const bl = read('behavior_lens_module.js');
+    const bl = read('behavior_lens_module.js') + '\n' + read('behavior_lens_learning_module.js');
     expect(bl).toContain('const CONSENT_LOCKED_SECTIONS = Object.assign(Object.create(null), { rights: true });');
     expect(bl).toContain('osc.onended = () => { try { Promise.resolve(ctx.close?.()).catch(() => {}); } catch (_) {} };');
     expect(bl).toContain("if (typeof r !== 'string' || !r.trim()) return;");

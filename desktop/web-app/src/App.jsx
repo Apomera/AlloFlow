@@ -52,7 +52,7 @@ import { getFirestore, terminate as terminateFirestore, doc as _fbDoc, setDoc as
         '',
         'File read to the end: ' + yes(diag.evaluated) + '   App began rendering: ' + yes(diag.rendered),
         'Seconds since start: ' + Math.round((Date.now() - diag.started) / 1000),
-        'Host: ' + location.hostname + '   Canvas config: ' + yes(typeof __firebase_config !== 'undefined'),
+        'Host: ' + window.location.hostname + '   Canvas config: ' + yes(typeof __firebase_config !== 'undefined'),
         'React ' + (React && React.version) + '   ReactDOM.createRoot: ' + typeof (ReactDOM && ReactDOM.createRoot) + '   ReactDOM.render: ' + typeof (ReactDOM && ReactDOM.render),
         'Root element: ' + yes(document.getElementById('root')) + '   Browser: ' + navigator.userAgent,
         '',
@@ -872,6 +872,10 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   // Configurability permits a reviewed Canvas hot reload in the same window.
   Object.defineProperty(window, '__alloConfigureTrustedScript', {
     value: _alloConfigureTrustedBrowserScript, writable: false, configurable: true
+  });
+  Object.defineProperty(window, '__alloTrustedScriptFallbackUrl', {
+    value: (url) => (typeof _alloFallbackBrowserDeliveryUrl === 'function' ? _alloFallbackBrowserDeliveryUrl(url) : null),
+    writable: false, configurable: true
   });
   window.__alloLoadOptionalScript = _alloCreateOptionalBrowserLoader({
     document: document, setTimeout: window.setTimeout.bind(window), clearTimeout: window.clearTimeout.bind(window)
@@ -2402,7 +2406,8 @@ function _alloCreateBrowserDeliveryPolicy(inputManifest, options) {
 
   record(inputManifest, 'manifest');
   exactKeys(inputManifest, ['allowDesktopRemoteFallback', 'assets', 'fallbackCommit', 'releaseId', 'schemaVersion'], 'manifest');
-  if (inputManifest.schemaVersion !== 1 || typeof inputManifest.releaseId !== 'string' || !/^[a-f0-9]{64}$/.test(inputManifest.releaseId)) fail('unsupported or missing manifest');
+  var versioned = inputManifest.schemaVersion === 2;
+  if ((!versioned && inputManifest.schemaVersion !== 1) || typeof inputManifest.releaseId !== 'string' || !/^[a-f0-9]{64}$/.test(inputManifest.releaseId)) fail('unsupported or missing manifest');
   if (inputManifest.allowDesktopRemoteFallback !== false) fail('desktop remote fallback must be disabled');
   var commit = inputManifest.fallbackCommit;
   if (commit !== null && (typeof commit !== 'string' || !/^[a-f0-9]{40}$/.test(commit))) fail('fallback requires a full immutable commit');
@@ -2413,10 +2418,13 @@ function _alloCreateBrowserDeliveryPolicy(inputManifest, options) {
   names.forEach(function (name) {
     if (!validAsset(name)) fail('invalid asset path');
     var entry = record(inputAssets[name], 'asset');
-    exactKeys(entry, ['bytes', 'integrity'], 'asset');
+    exactKeys(entry, versioned ? ['bytes', 'integrity', 'versioned'] : ['bytes', 'integrity'], 'asset');
+    if (versioned && (typeof entry.versioned !== 'boolean' || (entry.versioned && !/^[A-Za-z0-9_-]+_module\.js$/.test(name)))) fail('invalid versioned asset');
     if (typeof entry.integrity !== 'string' || !/^sha384-[A-Za-z0-9+/]{64}$/.test(entry.integrity)) fail('invalid asset digest');
     if (!Number.isSafeInteger(entry.bytes) || entry.bytes <= 0 || entry.bytes > MAX_ASSET_BYTES) fail('invalid asset size');
-    assets[name] = Object.freeze({ integrity: entry.integrity, bytes: entry.bytes });
+    var path = versioned && entry.versioned
+      ? '/app/module-files/' + entry.integrity.slice(7).replace(/\+/g, '-').replace(/\//g, '_') + '/' + name : null;
+    assets[name] = Object.freeze({ integrity: entry.integrity, bytes: entry.bytes, path: path });
   });
   Object.freeze(assets);
 
@@ -2453,11 +2461,25 @@ function _alloCreateBrowserDeliveryPolicy(inputManifest, options) {
       if (commit && url.pathname.indexOf('/Apomera/AlloFlow/' + commit + '/') === 0) asset = url.pathname.slice(('/Apomera/AlloFlow/' + commit + '/').length);
     } else if (url.origin === 'https://cdn.jsdelivr.net') {
       if (commit && url.pathname.indexOf('/gh/Apomera/AlloFlow@' + commit + '/') === 0) asset = url.pathname.slice(('/gh/Apomera/AlloFlow@' + commit + '/').length);
+    } else if (url.origin === 'https://alloflow-cdn.pages.dev' && url.pathname.indexOf('/app/module-files/') === 0) {
+      asset = url.pathname.split('/').pop();
+      if (usesLocal || !owns(assets, asset) || assets[asset].path !== url.pathname) fail('unapproved versioned script');
     } else if (isLocal) asset = url.pathname.slice(localPath.length);
     else if (url.origin === 'https://alloflow-cdn.pages.dev') asset = url.pathname.slice(1);
     if (desktop && !isLocal) fail('desktop remote scripts are disabled');
     if (!validAsset(asset) || !owns(assets, asset)) fail('script is not in the reviewed manifest');
-    return { asset: asset, url: url.href };
+    // Companion URLs are relative to the logical source, even when the script
+    // itself is fetched from a directory named for its digest.
+    var assetUrl = assets[asset].path && url.pathname === assets[asset].path
+      ? url.origin + '/' + asset + url.search : url.href;
+    if (!usesLocal && url.origin === 'https://alloflow-cdn.pages.dev' && assets[asset].path) {
+      // The digest names the bytes across releases. Keep an explicit retry
+      // distinct, but never let a changing build stamp defeat cache reuse.
+      url.pathname = assets[asset].path;
+      var retry = url.searchParams.get('retry');
+      url.search = retry && /^\d+$/.test(retry) ? '?retry=' + retry : '';
+    }
+    return { asset: asset, url: url.href, assetUrl: assetUrl };
   };
 
   return Object.freeze({
@@ -2469,6 +2491,7 @@ function _alloCreateBrowserDeliveryPolicy(inputManifest, options) {
       script.integrity = assets[resolved.asset].integrity;
       script.crossOrigin = 'anonymous';
       script.referrerPolicy = 'no-referrer';
+      script.alloAssetUrl = resolved.assetUrl;
       script.src = resolved.url;
       return script;
     },
@@ -2501,17 +2524,37 @@ function _alloConfigureBrowserDeliveryScript(script, url) {
     usesLocalModuleAssets: usesLocal
   }).configureScript(script, candidate);
 }
+
+function _alloFallbackBrowserDeliveryUrl(url) {
+  'use strict';
+  if (typeof window === 'undefined' || !window.location) return null;
+  var location = window.location;
+  var href = String(location.href || '');
+  var baseUrl = /^https?:\/\//i.test(href) ? href : 'https://alloflow-cdn.pages.dev/';
+  var loopback = /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname || '');
+  var desktop = loopback && (location.pathname || '').indexOf('/app/') === 0;
+  var usesLocal = desktop || (loopback && location.port === '3000');
+  var candidate = usesLocal && typeof url === 'string'
+    ? url.replace(/^https:\/\/alloflow-cdn\.pages\.dev\//, './') : url;
+  try {
+    return _alloCreateBrowserDeliveryPolicy(_alloBrowserDeliveryManifest, {
+      baseUrl: baseUrl,
+      isDesktopBundledApp: desktop,
+      usesLocalModuleAssets: usesLocal
+    }).fallbackUrl(candidate);
+  } catch (_) { return null; }
+}
 const _alloBrowserDeliveryManifest = (() => {
-  const manifest = {"allowDesktopRemoteFallback":false,"assets":{"accessibility_evidence_module.js":{"bytes":43978,"integrity":"sha384-Z5UjCAulX/mt0dTX7Pujsg+o6oWMETvnsk45ve4Bm7LLyqCanvM9M3g7qi21lCIG"},"accessibility_lab_module.js":{"bytes":204433,"integrity":"sha384-7shFsI5UBx3Ahr2w4fnw4EmsAVgxxkaVYpUFfcG5Aa162Lr1UAcPRUUm6Bn2dV6W"},"adaptive_controller_module.js":{"bytes":30511,"integrity":"sha384-H8p3PfwPj3EuxaXYgEUSSHLZvJvgI3XrNJIoBAYUfnTGe58OCf/SBPVDkY9Db7iR"},"admin_hub_module.js":{"bytes":73483,"integrity":"sha384-i/QBQUOcoIyJcZgq8ygCvlkeTbulLJCXrsqOjz/L4WDCcJx0rj1oMm4oLFwRG5kN"},"adventure_handlers_module.js":{"bytes":201519,"integrity":"sha384-QNNVMr+FePFTwlS25JI9z8/DinFnPdR5AzG0zEi3Y3+ehiFGT71OFzSfvs2H61dy"},"adventure_module.js":{"bytes":175224,"integrity":"sha384-zoxMcvgiaJv4zjd9xnrlPoC1WBfogAJitQ4SYq5pU0F+qWdz9PJNMXJZG9W3ClrK"},"adventure_rubric_module.js":{"bytes":202567,"integrity":"sha384-XiZkubz40RM8SiQJELyy/ZHdCRp7bjpgLy5JpOJOpNPUtLD7p+ke9dMSGH//6US6"},"adventure_session_handlers_module.js":{"bytes":77141,"integrity":"sha384-ZZN2WsOGFgaEVF91cVpuVaVt0HhauiL3BBzzkxoUw1W4CZzUxsYn8tjTwiKlOMoJ"},"agent_core_blueprint_service_module.js":{"bytes":76942,"integrity":"sha384-UvqfRAiR+V+H+9RkDzHm4ma+wDcrlOKonbgz9iXFYC/xkKiBxpDTAREfkp/kLM94"},"agent_core_contracts_module.js":{"bytes":67548,"integrity":"sha384-dYlSkxSYXJGy9lr7ExS4rjgOznI8HjiDzXwHqQrIzdUwzWgZ1IftmvhOn7XdRCOO"},"agent_core_managed_asset_store_module.js":{"bytes":12843,"integrity":"sha384-gCRf7266sVjc3SCxQ1b5Z2QEIkGuJ6f8drlfspRjmY3vEPz+S93XMkElP/lZ8MeA"},"agent_core_media_planner_module.js":{"bytes":20423,"integrity":"sha384-qf4NyiAVfv1zmbwCLVEJKKCVQs575HDN5f/rvE3qpmygRqoFrUyrfiLwjqhGQgWG"},"agent_core_media_security_module.js":{"bytes":8808,"integrity":"sha384-V0ZrYOqiykjdmUnR+9xsfb8Sh6xfG50rSWhpFVOYiCYGHDF7sdshR9/4GRoODge2"},"agent_core_openai_media_adapter_module.js":{"bytes":17363,"integrity":"sha384-xW+XswZKH1hs0v6H6gg8NuYEMotubHzpdQ1POFBpNJUjlPZrASP2zwq0Ede8e2bZ"},"agent_core_openai_media_production_guard_module.js":{"bytes":18134,"integrity":"sha384-rco0IkuhCzObpndSkSsBU3MDx6ppXrmYhVISPN3AocLt/i0QaEIkNpx2K0c1fC12"},"agent_core_openai_media_runtime_module.js":{"bytes":4464,"integrity":"sha384-cgCqpe/+2KvuUp1tguq0NHuGfuZQ3jCIrVB56wkpy0EYYtHfwB0bwV2M8xY0Brs6"},"agent_core_pack_media_module.js":{"bytes":47984,"integrity":"sha384-OKNj7I3WDUm2K70siQJL2dK6Tqn+j8Ie891wDEoAfVP+bQm7TRbyBpOdbdW5BlDG"},"agent_core_pack_native_module.js":{"bytes":40479,"integrity":"sha384-/l9B0oP1dfkzyK8/ZWgX6Nb6yPrCjPmeffmyK5vQCWF2Rh21B0tPx3Y7TuCCpJwW"},"agent_core_resource_pack_module.js":{"bytes":109703,"integrity":"sha384-W3h57suLQJvjRvASgQVmBsXaord1bo4AD2nRAbmykiVITowZ2pPqMh5LnWm64Pox"},"agent_core_ui_adapter_module.js":{"bytes":10652,"integrity":"sha384-YAVxqp6UinKtXKABbtu5nm7ORzNdarkH0NXZO/RbXBHYXEBCkp7fvwxMQQGj7eWH"},"ai_backend_module.js":{"bytes":249696,"integrity":"sha384-SI4o7Oi5Q1wFDF3PSy+A2U8R0imTc3ZPe3aIdr2XpE73JsAn1BVsb3eWYQahVf14"},"allo_command_context_module.js":{"bytes":157521,"integrity":"sha384-IWo8y4qWeFjOXzawDI6RAjHFkWRh++ixa4PijYK7vozDr1XlucJH+ggkV8XqgnKU"},"allo_commands_module.js":{"bytes":736787,"integrity":"sha384-uQcvIYdbsgThCSCsuuVCIMph7hREO65YzZS6BGFCjs1K7rgZk/tMpAr8ttWNQo4n"},"allo_crypto_module.js":{"bytes":27156,"integrity":"sha384-FnRbRqp2MMRNtDk9oiE+5FASOLmQM6iKE+a+lrW5wsLQk6CBqO+11cfJrsGnfCFp"},"allo_data_module.js":{"bytes":205462,"integrity":"sha384-CpTs7/+95lMq5yPYmTj+9xswjFYVLJGN6s45G0Luc1PpRMc3KwMG/XCTa2TEgbvL"},"allo_device_storage_module.js":{"bytes":102625,"integrity":"sha384-ZUOjzUqaGTx9txOZPyUsgay4SwC0uwANFhhmWM7rYQM+rJ4E08G7+G8WhDWJx0Fl"},"allo_device_vault_module.js":{"bytes":54153,"integrity":"sha384-xxDu4ZS1gTtEsNqBdbtmpTHksmh8r1aaOewALXFahG35o6zLAbWrIs05CDYUfO9w"},"allo_mascots_module.js":{"bytes":89954,"integrity":"sha384-6ykij+SmGK9UCVxK5KKa48HN+NBtgLGg3rp6FPNfJqtJJPoW0iMsbhkLDjTLh6CQ"},"allo_provenance_module.js":{"bytes":93963,"integrity":"sha384-StSMazaOMrzkGm1rS/6kLjI0gUuyvAlsT+AsLmTnuk4w6o/EoZYOX8mKOTndHbXP"},"allo_quest_contract_module.js":{"bytes":12685,"integrity":"sha384-bQ/NpSS6w81zs72NQ4CeXXOnuKCSpCLwWQ34DutbaWjW2nyP39dgquckEvoIumKg"},"allo_recovery_vault_integration_module.js":{"bytes":6925,"integrity":"sha384-21RS8uVx4OQGcR9/w6x9i1BF/aPppTKmg/n1HtkewOhlZ4iX+Yj/GWW9WwmvR2wg"},"allo_sheet/allo_sheet.js":{"bytes":159591,"integrity":"sha384-QTXiieB00gaPLLCK4KTiErZPhW7Ws1PKDfBaMLtbcd5lhP2wCW7NNZOLqOyCmM8Y"},"allo_sheet/allo_sheet_adapter.js":{"bytes":14763,"integrity":"sha384-a4l+3UZ3E/qvFTx1wzWhzsRD1aLJdJI26wwv+9G7RXcTYRSoNajMd+17/MKAGt1K"},"allo_sheet/allo_sheet_analysis.js":{"bytes":21231,"integrity":"sha384-JtvgHlgW//zlAXvC5PLXVseqw89vWwqQRriQclch6UQWRCmVtplSN3821T3+iiIS"},"allo_sheet/allo_sheet_casebook.js":{"bytes":52552,"integrity":"sha384-SOWXBvQLwggcfQahTc9kJk2bwNE4zv1/ptXxe2KZ7/cNQjN0SCuRETenTvtcIzsI"},"allo_sheet/allo_sheet_casebook_ui.js":{"bytes":71157,"integrity":"sha384-O7pemRCXsF17Z7bJpBOXnDxS8mdtZOR+iw/hp8yF76XlI+Ne+boBnX6wWON6lxIu"},"allo_sheet/allo_sheet_workspace.js":{"bytes":29506,"integrity":"sha384-EQNfSaILnaFGprHBq9KBVI+Vfihy9luRdOdfglMcLqiszzW04U9PwwRnovdJi19P"},"allo_sheet/host_bridge.js":{"bytes":41110,"integrity":"sha384-eheLjRxvD3JCW6JFjEKr7mkNWAToO1+QyrBR0zgVQ2jrbLY01p38y0Obx1uJ3imD"},"allo_sheet/transfer_adapter.js":{"bytes":13701,"integrity":"sha384-Mdmwf/Z9TB1Q4jeh0vMQEseS4UAx1st9BKhIHkPiBSWsH/hZcXSNfxlDwvwV+91b"},"allo_vr_module.js":{"bytes":24731,"integrity":"sha384-+MnWrPBh3TsEYSEyOMU8+S6jih6SH6JsoNvm9RlBAGaP/EwdBAb7vpAfQkWcRBlO"},"allobot_module.js":{"bytes":431561,"integrity":"sha384-W6xOIYeHPygkvnzhlp5rttbz2Gn+B/oQTsT73qxwzHeAO87zwz7/l5kNtSn9l0eN"},"allohaven_module.js":{"bytes":1542800,"integrity":"sha384-mgPLXf3Grpq+nhzaJzHIsGClebDGQhFNaCSoQu+d8FMvngGw+O/YTWqpEdmbvgv5"},"alt_text_module.js":{"bytes":69253,"integrity":"sha384-GXklpqc+U0o2RblHsUE+wTKAvl2kepF+2kGcP6A33fHj3C6kOEIbu6QlMiC5tc3a"},"anchor_charts_module.js":{"bytes":147089,"integrity":"sha384-UZ2ZtXVI+WNnPALxkxZeItC7K0a9cP4m4JcYUsmfAuin+AS3XS2nc5qi4GMt/YS6"},"annotation_suite_module.js":{"bytes":211905,"integrity":"sha384-dbrAy9EwdmOA+FC81tZHXPJl+uQv/3D7QKOdeKXKIexJIVnb4tA6EqWXvYyP7EEH"},"app_styles_module.js":{"bytes":397146,"integrity":"sha384-9odyCUExP8z+NC0q7VTnnbAdBf/3l6Y4ace1RoIIxu6neNEIS/6cCkyT4UscdKEM"},"applied_challenge_module.js":{"bytes":369805,"integrity":"sha384-ZOe7gVHHkh+m38A5+QuqYDcDit2qqLEP3rhZ4X9y1oPYv0etTww9Df2g9JCbrFo2"},"arcade_mode_boss_encounter.js":{"bytes":151352,"integrity":"sha384-z4MFJzJdQKNYOMK7HVCQLXNeZ8uzjBbQWQ3GXPc5yIKxPpIQ4AqolYAEYzFv4S2F"},"arcade_mode_concept_atlas.js":{"bytes":109224,"integrity":"sha384-eVssq15kjlOe902SJkhIHxQaWXNpwL3xKy8k6eh0dh6N4d7CGw6gi0a7ctNyJXP0"},"arcade_mode_concept_pictionary.js":{"bytes":70443,"integrity":"sha384-BnRF5FtP7zya2aQ/81ekvwr6YyNsYrW3ub2WLVkeNpEuIv9Y7Ya3X8vRDBrwUEzZ"},"arcade_mode_modelun.js":{"bytes":478101,"integrity":"sha384-GJjRQAD84y2rFbAyJDqIrqoKvKFiNRL4NDpqAcV40+uPD/Y5hY2XY3lrwnZxcx7l"},"arcade_mode_realm_builder.js":{"bytes":176049,"integrity":"sha384-Vr+GuPXy/AlwObMuYjQfGelt5fZy552ah4jio44gGU1HhYecCS6HXNe2BfYr+ii4"},"arcade_mode_sage_launcher.js":{"bytes":12548,"integrity":"sha384-Ye08iro+sIrWouRZ1PZZzn1g+AwlUqJd2yRz2KkzoMYo6k457i5vnj3+SPGi82L7"},"audio_banks_module.js":{"bytes":27156,"integrity":"sha384-EnVfKpVsJyhoTNdwIoMB79UU3Lzm0A7Lp860aVtqJ1/pTzf+j7LZe9WFx9fX4ta8"},"audio_helpers_module.js":{"bytes":41475,"integrity":"sha384-1tHMvBXBMz9XaUnQwo+w+vi3pcgLLHOjiS003MTZMR4HQ8IPRmkeVFl4h8p5zjz4"},"audit_remediator_module.js":{"bytes":153243,"integrity":"sha384-DevgKzshYrqHWKpeSpE639l8e+KgNAFkbTayFo7YXOi/kNkJrlqWMcam64p719Bd"},"availability_poll_contract_module.js":{"bytes":15542,"integrity":"sha384-9Smp7HVmznj2K7Zngenit2ChWh4hr9N5SsLeCpw8Wb/zU6LtGFRUbEkhcy8VtGH4"},"behavior_lens_learning_module.js":{"bytes":196572,"integrity":"sha384-xnEw7nH1GR+TLElUptJWbAqWdEJdgOMJAquXEi/iR9GEEyfyihabzEn9H/XXdE7G"},"behavior_lens_module.js":{"bytes":2938687,"integrity":"sha384-0pQLqbOldld+xa2S6HuzDeDOq9xkjUx8nRLEqEB7iRJHj+2lueUdq7iBNbYlFnlX"},"behavior_lens_workspace_module.js":{"bytes":115114,"integrity":"sha384-sUt82X0LHUEo02bwImbDmnNf145+vQOueHha1sDWZl90GG8ElkHMcFIUXBD0fvNO"},"brand_profile_editor_module.js":{"bytes":76600,"integrity":"sha384-NP07hqR5QIr6LC7zvFbxj4FPM04a+VOnP6wJVEY+jefX0tU9PFGTYcOrqEbVKxWz"},"brand_profile_module.js":{"bytes":34068,"integrity":"sha384-JaNYl1Yb76k2qOH6Ar06EDYQ64nk5NjOKvy3aM/nHc9hhdZGyOWyPuXT6dBMx4lV"},"canvas_tips_module.js":{"bytes":3805,"integrity":"sha384-xF808rmnfQz7DULH8glsc/1shfHrW3X5kT2v8KpasiZucUp6Qx/ghdZ4JogjBdD5"},"catalog_module.js":{"bytes":348299,"integrity":"sha384-RES0YwfkPhF7NSqo4UMPWg3OqZuv2bu3LB9lR1cletRTclgA1iQOniAHir4IyXzW"},"cinematic_studio_module.js":{"bytes":133896,"integrity":"sha384-fl6hJq4fAUtexfYkFjoGJy1Ks9cTro51KO9uEsWNRiNMw2UXjlGccW6xGOq6FY3W"},"communications_studio_module.js":{"bytes":141028,"integrity":"sha384-rirWqw/6xaKQYZQInLVzUpQ8PG5tsMO0p2qNup/wttcR/uOYLQ2Ogqo17FVaNnnY"},"concept_graph_3d_module.js":{"bytes":130215,"integrity":"sha384-30qUNrDjFZufvtSEPF87FC5uyLsSf46QNpbiLFApiVOP+QXLgu2r2vyKQmkGLBOM"},"concept_graph_engine_module.js":{"bytes":104075,"integrity":"sha384-R4Jt8mxVEks8umJtkkX0WiByPUQgbmxLdU+dSwnb5VNryAGmpDiQ+kiHlHQyUCxt"},"concept_map_handlers_module.js":{"bytes":73266,"integrity":"sha384-kN/7rTSYR4f/rqZ7oLvU+2fY5JZtisXZha5Q9peadhCJBHhNVOTC265X3KCMibfD"},"concept_pictionary_module.js":{"bytes":277567,"integrity":"sha384-d8krbEfh24WCwbDU5Y1il+BMl2EWtbzJxVg0Vi+q5tC+6xaNgFSUS0NNrdrGDMB3"},"concept_quest_engine.js":{"bytes":67291,"integrity":"sha384-XRqw8/2x++85EXsB11WH2qa3PGgkySm3/Y3T2RaDEkk2H0Ol0PH7CPaD51QTlnaY"},"concept_quest_solo_module.js":{"bytes":286421,"integrity":"sha384-j7G/SiLVERKLItXgQ8VPySXkCe03zl4vHAGEEraCHk/DSchnn0K5Mg0qYgXZ7x4B"},"concept_quest_teacher_module.js":{"bytes":92494,"integrity":"sha384-wK9k8MJtKdvOfIlqTNeCAP6DfphNvzM2KJSKsAGwKGJDh0w6v5g1XUE6ak+5sAtC"},"connected_escape_room_module.js":{"bytes":307609,"integrity":"sha384-43YZQ4WhDOkbJk/jZ3dub1RJ7cJzPJcqS1RfnV6UR62WUNYFLqyiADAGz2dwNG2u"},"content_engine_module.js":{"bytes":309390,"integrity":"sha384-rTpowhpg62NdaZOWSPPcz/k7teWUmcYDcjPW2S3PakdtPW4rTw3cIKcpcgNour07"},"data_kernel_loader.js":{"bytes":20496,"integrity":"sha384-kAV6/rWQ5QS9oynSneOqY4KKaK+c2j6ldZ5zS6IOEGUUiwprzo9UiV8mIK/fyWgV"},"device_access_code_module.js":{"bytes":30636,"integrity":"sha384-smdeH7z5bzbtR5SNsiGfukNyFllYa9hBtgGTvEJgI5DnHtax7QZVU9IzXHPsJgvx"},"dictionary_loader.js":{"bytes":37156,"integrity":"sha384-/qtzktL1gWYYJ52yfa9pvdfXCE6Z88I29WG46Z1or+Trdg11BbuCcc4P/YxRa9cb"},"dispro_analyzer_module.js":{"bytes":97369,"integrity":"sha384-0LBBo5sPUnA4ENfnSCT6WuPQ8VefHQDvHP30WNDC8nJjubxGj6iKxEOR/4cN9E1J"},"doc_builder_renderer_module.js":{"bytes":54410,"integrity":"sha384-m8oAU/0/dJ99P1kTu0BeJyEHnFtkDQ/mFk8/+4lcp7wipi7iRxhRs/H5cslkLNAR"},"doc_pipeline_browser_module.js":{"bytes":3260409,"integrity":"sha384-xZbh4fJTMJAx8wz+capYwE7kJ8/EKyFtrcZaw3nLiSeP2fQEaUfEsFEMf+jB63g/"},"doc_pipeline_module.js":{"bytes":5677235,"integrity":"sha384-GamEapKBnhTnWIed1+S1idWcKPUdSFAdNoP32HLj2fqS1LHtcv2ZYnKfevMc5Uy3"},"document_exporters_module.js":{"bytes":266811,"integrity":"sha384-BHkXY0efZT3wC/mQzBmJWNy0jm72I58ROaoygMB07EXUEfWy5L12kAzTKVBhS1ml"},"document_narration_text_module.js":{"bytes":50584,"integrity":"sha384-hTbstIPxBiYVnGieeho+ON6OIIbAWgsUS7MtSSYpjPkjdMYbZbo1gEfT76+sA6QF"},"dynamic_assessment_module.js":{"bytes":1156581,"integrity":"sha384-hhNwtcGGwi/A8BVdrOGEvh3rzNAwPn5wQQFQsK951N3UJrDOH86+qMWet2ht3YOs"},"educator_evaluation_module.js":{"bytes":966343,"integrity":"sha384-3SVdiFE82QodeVCcLrXCYPsIlUwu+DdMUv31XCcY+c4whlg605TJ1U6MCGtvJzAe"},"error_reporter_module.js":{"bytes":147382,"integrity":"sha384-n1y3+REGalYfQmcRPl7W8CDcXeKIkKjnQj4N+b5hAuDAYU5mb8syz//1/eLgTfDR"},"escape_room_module.js":{"bytes":255648,"integrity":"sha384-l36I3W1SZAj1GKFQ1VpdV+qEvmH4i4rjRvsD8PqHsKxnfZYSSu9edvpenqqOAqaE"},"export_handlers_module.js":{"bytes":398572,"integrity":"sha384-/Ag95TT2iZfj6NSsZqxQ1rElvR1IsIHgdJC9mvaG/RrV3qGepEhmhEr34X5TtdRj"},"export_labels/am.js":{"bytes":21238,"integrity":"sha384-jXxiftc9W/mK1GcfVdLxAIbMALVDSt0dOF31zxDiuZGKr7RepG9bXGNlNUfM0XlC"},"export_labels/ar.js":{"bytes":20514,"integrity":"sha384-BdAewu7fTmmFzNhRGYxsof/4TxuK4I+Y5cvypCwhlk6+QrVehdn1uGWEc7nR/3IQ"},"export_labels/bn.js":{"bytes":26762,"integrity":"sha384-Kb95rSPqul9MHnJt29uQq+Mfw+r34NOR7idmsxy/8tlW9w7FoLawrM6CZzHF2FAG"},"export_labels/de.js":{"bytes":17355,"integrity":"sha384-cpygwdylBrEZOGNzag/FuMbFPMvRD0oJM0KxTifriMBHS7pgLH8xVw1eCQdKrumY"},"export_labels/el.js":{"bytes":23511,"integrity":"sha384-CDZQkI3VlUi8gyrcpze6HrYXB21DPZlGsXqCye+lD3yp3rD0Q//3ofn1ptYsYY76"},"export_labels/eo.js":{"bytes":16766,"integrity":"sha384-AygeqU+uc1F42Dvxnb5GH9ZA88oPve+2eMtXddwcE5nUjcNSH+vVCZyIxYHTUz2F"},"export_labels/es.js":{"bytes":17758,"integrity":"sha384-KbqRDXohaIEPSROyPJmEvbBL8m3TQD4Ea6vXK0vm+B1hUp0PkLU/oOiDhIeO+Nqn"},"export_labels/fa-AF.js":{"bytes":21352,"integrity":"sha384-R5/gINhO71WN2DY7M974YrYmy0bToAjPFxb6nod09BSTveKhoaTYtKQAcpM9bcKJ"},"export_labels/fa.js":{"bytes":21476,"integrity":"sha384-WtNVRqsHnfVxm3L1HIP8YeRymJqK7B6Deu6rTl5l42vqn5TVTZiI+2WFht7pF3iU"},"export_labels/fr.js":{"bytes":17564,"integrity":"sha384-VPb4ijvMocONCjTO7/wZIlDhzirOXqcH8B1lodf2i4TI+fSLu0euw/IZnl8/Jmrc"},"export_labels/gu.js":{"bytes":26637,"integrity":"sha384-ASEH5lM1zfcEsTLtbnSxNNMpCV9gSXNLWdYwZ+EZEO0Ji8Q6AwW7bHTR0g888B69"},"export_labels/ha.js":{"bytes":16601,"integrity":"sha384-9Ef4TyZhcNy17Flz6UgWC+wiYI0k/mA58C/vdzw/yWKP6uUHvMNyT2cjLDrtBEOy"},"export_labels/he.js":{"bytes":19668,"integrity":"sha384-bO8MI063XkNbIlMN93RkvlA4l34Rfrs6+IJca6v0FKmkkshahuukSWss1P9uMh3m"},"export_labels/hi.js":{"bytes":26154,"integrity":"sha384-xhVatwVRVQgzs95qxak+07xq4Mt7Ghf7uTX2pbJUMLLxfsqTEnJYti/ivQRV783b"},"export_labels/hmn.js":{"bytes":17790,"integrity":"sha384-CCvOUWGi64Z4u7t8mujro4VwxRUAvLjc9oEVkoQ9RaWuIcnQXJR2I8Vh/nW/NOZY"},"export_labels/ht.js":{"bytes":16296,"integrity":"sha384-CvyOQYmzOlFUtW1IX+2KlySr9HBrhg3jl9eFhXhyNUWf+2Us7zAVAMbJtnx9dytL"},"export_labels/id.js":{"bytes":16798,"integrity":"sha384-lz9UTOSgy8AGiapaXcJNH+Y+YgaYkwzjFK067ne8EM+8IGRuQRDLMJag47B8GsVh"},"export_labels/ig.js":{"bytes":17738,"integrity":"sha384-cUx4Hv7q9dZI9SZmbnGVteyOCezUx+ZBxqW7MP9cwc6d0zC2myIRCyuhATdpg4vd"},"export_labels/it.js":{"bytes":17306,"integrity":"sha384-g4VAb1YRKKwo4xZTfl530NAF9wmx5GYYev3Xvrk+eevK0/PSwg9+YtQSaOiKCn4B"},"export_labels/ja.js":{"bytes":19153,"integrity":"sha384-EKacZdkGIwpA1fPRkQ/04okJ88ebRbfHLIfYyahSjNviqP/0caDh68rtbSUqWOpn"},"export_labels/km.js":{"bytes":28871,"integrity":"sha384-sviLFTY728hMugRkoA5GXVawZRW9S3UyQMk8gSd4RHkkgSULWUm07S7S2t8F98FF"},"export_labels/kn.js":{"bytes":29631,"integrity":"sha384-5SBOxDyolHLPMZXHvp47VPwAcFLZ7MyGxdwsIfYKvyQ7i3H66/8wlOpTr+p7TL6D"},"export_labels/ko.js":{"bytes":16675,"integrity":"sha384-4I3WMoz8a6GArXnaeZPgTHiv40QOPY9EAFHX+7/WTRFzL7LcIqCtkmMz1UJHcXN7"},"export_labels/lo.js":{"bytes":27400,"integrity":"sha384-k+uIcBYppK6DKm8HuclnsiIbZpJvH5p5rnm/Hde3jDEPAxmGlFZcHlsAlNzgg8Ao"},"export_labels/ml.js":{"bytes":31950,"integrity":"sha384-OTbV32+faSE4DcX8zDvdB+cyZwU+370n3hMa8uxNINFyNRV0Z2JXq2od3FAVJcnO"},"export_labels/mn.js":{"bytes":22611,"integrity":"sha384-DSgb8KCvixRqIRKfJ2B77n6P0lAJQ5SeBdedcvVuzIc8+Yow/zSamacmYc1Bz891"},"export_labels/mr.js":{"bytes":27731,"integrity":"sha384-LKfFwx3dzmwGfYggU4XX2i9vw+q+DS2LIXKSgZjkr6IjMk4SXmyXgu3jmBln71Tb"},"export_labels/ms.js":{"bytes":16293,"integrity":"sha384-FpS3laj4pb5rvmiaiZx+vZVv2O/sLsDfWr+PWhrp0b10/exOB0a3nPzIwX2p7ZAq"},"export_labels/my.js":{"bytes":32166,"integrity":"sha384-wDc/3WIMPkDxAQeb+C7WZuBIA3hinJFd8UIQcBNcTqHlpEH3Q4ZQ+YUBQJUgQKoW"},"export_labels/ne.js":{"bytes":26012,"integrity":"sha384-hIAnyN+0RNPT861f9Mbhmpgdr2mMlfpDpHydPKplpuz31F1ZYigD98zGi69CruUV"},"export_labels/nl.js":{"bytes":17134,"integrity":"sha384-OXdbWA9AQzV+FnCxgJGpu6G1vOUlhwqzYcQEHc6uHIhsQTy1c48y147Ile0JljZw"},"export_labels/pa.js":{"bytes":25570,"integrity":"sha384-Zq5BicpKmJ40OGf471I/tTXp0S+ja4QxKUYVHMKAi46vSNawhfBih7ghjkWhf7jA"},"export_labels/pl.js":{"bytes":17598,"integrity":"sha384-lKEZtefzFJkuSUCwV1opV1XRKPtDRIItVSje/KIYb2/FSEzEk3W1wNZ9/D+itCfR"},"export_labels/ps.js":{"bytes":21135,"integrity":"sha384-MpyzmnPxBMGW9r03aDpQ9xNAMyqcQrqUUj5lEo0dkvPs+xp7Ln88Chtz19mHT9zO"},"export_labels/pt.js":{"bytes":17303,"integrity":"sha384-p81cEXjp/Zeh/v8EwsAab+/0JW4hirxQ4hwzCnI161g9RkC4GRpLjYJ3y/UF+hJN"},"export_labels/ru.js":{"bytes":23246,"integrity":"sha384-paWUHJUx4oVfbLhqoOzIvWCkoyl/88iQPERHTpcW9gvbMSG4Yrhlt3DLAroP2I0g"},"export_labels/rw.js":{"bytes":17617,"integrity":"sha384-qTJgTnEDAOngNDdOTFW2EVf20R8gwRQ2mzGgDh9cahVrbKCgfqM32R4cksEJnW2G"},"export_labels/so.js":{"bytes":17427,"integrity":"sha384-jruvXCqekWroO/ueDZEFS+Ug2WtpvmkB89nfNE5kfz71UVnyJ8kMaM6F6Xad2F0S"},"export_labels/sw.js":{"bytes":16945,"integrity":"sha384-J2CV5CfOleWqEK9vrylbkBJaFZqGsBJmxTUvKCIi13llsdUjiU0+yEIb/vtO4pyG"},"export_labels/ta.js":{"bytes":32256,"integrity":"sha384-V+F5dwWGdaFPV/ypqZwLKgfKPsBSy60m6GBijsJsbVUVmyuCbnJfWberSslHowsc"},"export_labels/th.js":{"bytes":27946,"integrity":"sha384-hLA65YrEvSNblH+7Fqi5NhVoUYDQGTZWqS5uFcfAk915EN9aGQbprGv1GaJw/Sw/"},"export_labels/ti.js":{"bytes":21159,"integrity":"sha384-ocErvuaE/SYqfgkEJSqnls3WoUqtKZHrW05MIf6VFSJ2w/sHx7Aa8xuf2aBP8wMA"},"export_labels/tl.js":{"bytes":17774,"integrity":"sha384-3j9AIhrGr9lFEt2bLKCpXEewBWqRn1crWeXsQLshNai/MsFojyUAGh+0cAcHgTLn"},"export_labels/tr.js":{"bytes":17310,"integrity":"sha384-0DA0HfF/ZKg55zlwayi7ALgzcQn88KntE2x372qVTmpptG1bJIgBQCvLSkE5rNuF"},"export_labels/uk.js":{"bytes":22371,"integrity":"sha384-+aZasEf7h+ua0P1IwI+iHIRLHPpU5qTLeiCE/pyH2X8zcRIZ5t+tZydRa9qPQlu2"},"export_labels/ur.js":{"bytes":21281,"integrity":"sha384-5ka84pJrIAGYWtP3FGt4Tw6BrCc8TkKb5zkkx5Lw13LEjJG/9CQ3Nx4wKOLBLOnn"},"export_labels/vi.js":{"bytes":19043,"integrity":"sha384-gJUQnKu6+0gGiwoc0mbUpTNjh8agfQ7LYTV83Ghh1PL9iivDOKxiVF3b1Gy/BRec"},"export_labels/yo.js":{"bytes":19763,"integrity":"sha384-ZmhDKuajUvvJSHc6T0KrYrF7dWwrfNUr2/aRbUwEb5jGmE8zg8ug3Odri5YDMpF+"},"export_labels/zh-TW.js":{"bytes":15780,"integrity":"sha384-s3n5V9534rqSYADW29XUREHR386RG/09fNWQh4l+e+OJMBplCoW7GlpimbFEXklL"},"export_labels/zh.js":{"bytes":15839,"integrity":"sha384-Xue2N45akxadtqahrtM0jrhhmY2UgL0UN/MTzNQVVhuovJjCjPRqPadC2IvAHDte"},"export_module.js":{"bytes":448372,"integrity":"sha384-PTmlmEc47bw+Ks3QkqLM6FAhAP56tv1IgP9ahIK/A+h4nh08iMEpjMUwm1+q65Tw"},"export_runtime_copy_module.js":{"bytes":673281,"integrity":"sha384-9caP3vQ4mrlMf1bi3lV+ROGgAOtK9FjQPtGlwxMzPbmDcvju8Hnr1AFDc8gn7hWp"},"family_announcements_module.js":{"bytes":72170,"integrity":"sha384-rInOj5AlrouykDEEyrcsDd7rXTHKrFpjtnJm7Tqn83Wr9gF6G5+iWE+df6cmEgeo"},"firestore_sync_module.js":{"bytes":67133,"integrity":"sha384-sFK6EqvMgtgFGZ63ciooW4NS0tsqqTmin7rhovQ0deh8nM7eDowcmxzA9yhVYDB8"},"fluency_module.js":{"bytes":87621,"integrity":"sha384-g5MsIPAGaf7nPttD0TDvuROArpOBG8vs9Rra9fUkZTbEdTIsR/SkoUeiMRsTpQ3K"},"games_module.js":{"bytes":669810,"integrity":"sha384-e7Rk0VCDvRFjglrW2A8VEf0txEe5FwKEMqpSGdGFpJT5s72N/R28Qu4xsSjsXgp6"},"gemini_api_module.js":{"bytes":113265,"integrity":"sha384-58qU9XZSnWU9gN11oFXCQX3GDqmKXUHkiz48jP5GPX1YoRK8BdlePyYZOMqrp0Ep"},"generate_dispatcher_module.js":{"bytes":894028,"integrity":"sha384-gQYuLHH8KSYNeG7J0HFlu/vZUZh+BdBnXD7pXnSoC2Ik+9AUyrU+qHvF1RZJMcRX"},"generation_helpers_module.js":{"bytes":354830,"integrity":"sha384-ee7jvS+IHRZoInnkwGLy3HGzNMUKIjsQX55PYvolh8LJl4pDP4l33rMYPKbmd0Lk"},"generation_matrix_module.js":{"bytes":83630,"integrity":"sha384-xqPz2v2TAjYmdt4Vj/LfdfWkqIf7mGszoZmOjTBgK3CsWJXZ7WJJ+XPzIHz9M+Ir"},"glb_library_module.js":{"bytes":21693,"integrity":"sha384-o7cyt/bewNurPFOCHT/etFh6CecLBfYJrzxE+7T1DXsKGGnCdCRl4JZnNFJSgsur"},"glossary_helpers_module.js":{"bytes":40969,"integrity":"sha384-MuAqq+pIsbEyf+K6WivcB0goNKzXJbGzHXKQ/0sqo62He3VPGB3W57Ljyn+OrrBg"},"guided_mode_config_module.js":{"bytes":34300,"integrity":"sha384-MpD6QYTkFJrJ78GYX9eA9uacf7U5kDX9/M/Hs+OazABzsOq7x6Sh7jz5hlTKmyVG"},"host_handlers_module.js":{"bytes":914557,"integrity":"sha384-IbYt5VEj0uYy1q01g0XEikY/TpMzbgfAwu2jQ1QZ6kKFFNSFYAmb1u1GLNVBMLo0"},"hub_plugin_loader_module.js":{"bytes":5105,"integrity":"sha384-5NFtQf0SxTfDJkZqzZW7JQZIFXmn3iFwKzMIIDqK/BSiCe+4dXfveGTAS2v4k2w1"},"identifier_redaction_module.js":{"bytes":39223,"integrity":"sha384-9sfr4J/5Q010qymchGXVUZTaMMNG+JyoTESxAzlIrsvVwwuFI7tHMZX2o1bqneCs"},"image_asset_editor_module.js":{"bytes":77815,"integrity":"sha384-mgV0fbDgY8w6cAWOogo7kSbJwKVx0zBlNWU0gGnpT2ws+FE5RWpJfrPzexAE5h4P"},"immersive_geometry/vendor/aframe.min.js":{"bytes":1390216,"integrity":"sha384-FCgwbPT8AL7U3MUCPDvP9Ff7bO6Fg4MzOm2iFrY2CarlENemNsnIhmuHJrRRplf1"},"immersive_reader_module.js":{"bytes":280832,"integrity":"sha384-STUNnoIeKAlAFkvZp5eP7UVW8oWqToIZi8CYrXM8AlkcEH3sqhadIrNtJkiH3ogz"},"instructional_context_module.js":{"bytes":104780,"integrity":"sha384-4/eYqs/tl7KfvflLgeHa07St7ZuPGdpxQIm0kBPMwp17tlIvh9Poar4Cl3GlT0FX"},"item_correction_module.js":{"bytes":26268,"integrity":"sha384-/dm1X1//lvnhJMT7Q7GM9LKIiWeB5LTjqPJcyFAans9FxP7rL0fn+iufQcrj+1/F"},"karaoke_audio_store_module.js":{"bytes":59108,"integrity":"sha384-ftj8ZinDKyLVfSIYdCJ62q1zQ8WfTZNzdO4SXt2og1szg5RrWAzGVdwXsBobNrl0"},"karaoke_encoder_module.js":{"bytes":1928,"integrity":"sha384-+4PQsnIQE8VkrqTJop/HhQx8wbvdgQ+8yB7pZxuWdjPUGWYxs9mVmycBYj/jEk3h"},"key_concept_map_module.js":{"bytes":58156,"integrity":"sha384-7XmnWPwifsvtl8KTZj6fEJO9FoCubTco+VHhhB5r2Mqj6KgSFCYjuTN9WmNcHyjn"},"kokoro_tts_loader.js":{"bytes":107887,"integrity":"sha384-oJGVjjBjpELU4MXI10LWnFr8sPf1vQm60oQrHO5gsb1b9RCzv+abQxeEtHLQooC8"},"label_positions_module.js":{"bytes":2432,"integrity":"sha384-SUOvmtI/hzYz9lCBd1u3tEDRYVmtEuxJDu8H/4Sl4XsvuX4F4h2C7ltbjTQUkDyu"},"lame.min.js":{"bytes":156478,"integrity":"sha384-I9syldtgxP74w4DixXFS7GzcOur2n0zS7CbW4VVMxnC1u+lulqj3PPhVyM84fNt+"},"landmark_module.js":{"bytes":7712,"integrity":"sha384-AV3U1iL4hxwlGFbwnQYBjCzfhH8GoaNwfZ/nweoqqMA6F96N7DdBQJ2lyxjLcW6R"},"language_matcher_module.js":{"bytes":20953,"integrity":"sha384-2UTNLael7QO9aWiu+jf+qVF89cVJBPLoeOplePfwiUwepjk2u9w5uXsjhpWdWilF"},"large_file_module.js":{"bytes":70057,"integrity":"sha384-FErDKkq+3+WNSw+uuI7mschhT29EoQzNarcjque/1799T+nNOFapm+kp6CVJ9aGU"},"learning_web_explorer_module.js":{"bytes":74577,"integrity":"sha384-wnxbfDySAoOwTuGVUGcsZfe2KPhM/BIUpiqub4klkLCMBzo+uPS9xq1SfM17KHKg"},"learning_web_registry_module.js":{"bytes":90436,"integrity":"sha384-ImzwddEcTLVlcOiKlXpESgUexYXQF7LKMX6RHj+YswRtcER+5Z1RwresdJnCbI4A"},"lesson_board_module.js":{"bytes":1444918,"integrity":"sha384-lIRthwoM8VcXZe4TRWcfL7bWiEzJqinKi0ZYe/ytVyRNcAi6tLoq2iO2j2cArgka"},"lesson_file_envelope_module.js":{"bytes":35961,"integrity":"sha384-tZP5rWpXhfAJ4UDe+E7bxvCzpIUb3kCbw5sSIKbM8M2PjbjG5KJktXCV74AfLe5+"},"lesson_file_handoff_module.js":{"bytes":15210,"integrity":"sha384-UPa+gt9ab4Q9+7h3z5C9iSkUKdKFectIiKeo3aBgwPh+P2vUx1KCBE9sWBrXdw1I"},"lesson_teaching_research_module.js":{"bytes":37528,"integrity":"sha384-f5tEvoEMKqu2nj1nXRhzVhjAlneQ3cCu/tPyo7YsgYhXiyS15GpCWFgfB68cQGKw"},"lesson_teaching_script_host_module.js":{"bytes":43662,"integrity":"sha384-050bDhhSKA5UsnVwxY2CoO/sZJBuDg5x09wrxPNt99h5Pa3UUhaJgETFDeB8OIQc"},"lesson_teaching_script_module.js":{"bytes":77035,"integrity":"sha384-jjodSkJojgNeafzrJ6uPhpLWtTdS9qZZPgnH/fDh62Zshd2dzYHgIh+mpQhzeb+K"},"lexical_graph_module.js":{"bytes":69898,"integrity":"sha384-xczxynB9bbpGLtHfCoR+NyTgZpeh+dPxRg6UXsiq/eGTJzuBwV9+K5Yr6/WCofmy"},"liblouis_braille_loader.js":{"bytes":19652,"integrity":"sha384-P3XeRetSXC9GSx7W/iDBF18pq6QgV6CUDwhbWinQZX2KN4D9AhyKG5WEOQsHgUDc"},"life_skills_outing/ai.js":{"bytes":20447,"integrity":"sha384-up24Z6dpNuEav+WVKdc1Oj2xTK7/ZfCGsKB0vjGqy0XnA2XSO6yqGbObC0c4UpCB"},"life_skills_outing/engine.js":{"bytes":36503,"integrity":"sha384-Tj0v59ubyxjkvo6ixbJDlHwCgWqmg1pwbpPD7Lv3313zOXJZAqcp5/2kHdiG4YqM"},"life_skills_outing/outing.js":{"bytes":202036,"integrity":"sha384-C2CLkI8PhHAgYpFcg9xpJqpmHWA8QQnF7lCUTnbkDTADasrGlN3PQIMLVuOuvd4g"},"lingua_practice_module.js":{"bytes":791829,"integrity":"sha384-k0V+rDpn5phDzyr1d6WOvUGnOzmozAX1aAhEzI9ZFkHgbkm0sTgkZBx6Bvr/LbVi"},"live_aac_module.js":{"bytes":131924,"integrity":"sha384-oKrSiN8tt9t26K9L0ItDiFOQcsdpJGO74ggwVqyob5PP+9dafKGPsBgncYynC1rl"},"live_polling_module.js":{"bytes":556589,"integrity":"sha384-GajSsGLplqJUQ2igjoq39lWjj+NykCqV3CJZe23o3ppkH5U5ITKphpWTswCDUe5b"},"live_session_routing_module.js":{"bytes":18825,"integrity":"sha384-k7MXKjAkyXaeNPfUGgKRnNuvhwi6jH7PW0PWDlycaHRIKPwUafQGins5/KASyKdt"},"live_share_module.js":{"bytes":458043,"integrity":"sha384-wB1cHtKX5qMZmKpjEc/fWCKG+X3UZpTkBBIXS7TwQKAYAtb9HiG+0nYYodUYjIZZ"},"mailbox_lite_codec_module.js":{"bytes":10211,"integrity":"sha384-tBBWr8tgAzZuzJI5MgN3gBt/qW5mPHxX4GjthwDtVLlmB/31Nt1xhc8nm69m0qHy"},"mailbox_live_module.js":{"bytes":47749,"integrity":"sha384-UnC5O2M3RH5/MX1Zw/XKmX9h6SZCRhtJbp/sVHgQYzvWM2SUC5ExexGEF1SfnsH7"},"mailbox_script_source_module.js":{"bytes":193189,"integrity":"sha384-Q/4cG2hBUV4TyhDMl/SndfeumGRQEx1Wr9o7g8BRnijDB/RArN2NRm1ksMp5QS83"},"mailbox_transport_module.js":{"bytes":2968,"integrity":"sha384-NR9+sn6rIowDSHLir4c3HFAJq1ZtS/nnAJ11ogtmMPH/SA6jjMiFoTwoBsxigaG3"},"maine_sld_practice_module.js":{"bytes":449719,"integrity":"sha384-auoJkkDsEnXL/l/CooZVoW2yHYps1sCl9iUBa2itHYbvLvW91E7Qu8kYgVcsOEYK"},"math_create_module.js":{"bytes":67992,"integrity":"sha384-Q+8VRVML3RxAJwATNl6bZ5cZyafflFrwNyxmG+MwAOUiKLyiC51Ha+fQlnLME+f0"},"math_fluency_module.js":{"bytes":720136,"integrity":"sha384-rowR1cL4LxxlUa/9VvRL8RhkP+kCozbJ+//Yzq5FYNNQYdbbRHu3znvx7g6udXUJ"},"math_helpers_module.js":{"bytes":83898,"integrity":"sha384-tE4Eg/u+rl0Mi7DCbVLulHcvi3rm3r2G7WNm4+k1yEkgOOAZET4RCHHRK8KrBlSS"},"math_manipulative_grader_module.js":{"bytes":32518,"integrity":"sha384-VtfKe+h6q+wW0sWkd6+nQYp3iNyLoCkl8GPzyjzKORmhkOV+DQr3wE4x0FQ23BNa"},"mathlive-assets/mathlive.min.js":{"bytes":843724,"integrity":"sha384-5IN6K0kiaz8MufrTGBvPCP3oDeMjmwe+DDTvuyQLNv6gc634FpKbQfllonjHJPmy"},"mathlive_loader.js":{"bytes":21560,"integrity":"sha384-oyAqjih8I5+eH6jz1GedPnLAN2unPLJ4z+YdoDOxFW6+4n9MD6/9jPYqAmvsGrhb"},"meeting_docs_module.js":{"bytes":111705,"integrity":"sha384-4rW23h0FIWcxo7QqscXmjaQ2CnhdDFfT1Z79qO+f/plqwgYtbyQLI31CZ1Sad06e"},"memory_aid_module.js":{"bytes":390470,"integrity":"sha384-Sil7gwNuOnOqu9AhlD8ROQ4e8vfpeV5z9H72jv/8bi7yc9COaPulbxk0mGJJe7cK"},"memory_palace_module.js":{"bytes":353905,"integrity":"sha384-UhU1x9BCBnBxhMgu9eyujQYJfk6aMn3mEvXS/FL52iNayEgP22/g8YYDEZDNJ384"},"mind_map_module.js":{"bytes":277557,"integrity":"sha384-RYF4rzqSW0V91Ixu5ERGg5gH5naqKLQkQkakunEfNvPODjAL1S7r0OFXgtIFNlyN"},"misc_components_module.js":{"bytes":190767,"integrity":"sha384-pMPJK8JiiuDqqCy6otx49Sn96g5qEm7GZBmmAeYUk9bDgeMLNrckbWTfickjPiP0"},"misc_handlers_module.js":{"bytes":164335,"integrity":"sha384-pw2KH4cHCmQaSVQFOAnW+Jjhy6zuHuuFH5Zmc0Q9QEWGBu3w8eN+ruUOBuWZY1SA"},"module_scope_extras_module.js":{"bytes":48368,"integrity":"sha384-WZnMqdR6J8nkybX14qltyW7yr/45EkaWcjlkossaiQOyRNEPscvdKa1bttSMPH9u"},"mtss_triage_module.js":{"bytes":85331,"integrity":"sha384-DY1A7m5Cbc5OlVjTLXNPUVG2WTEkcGbe9Ys4eYzZAK5jMSnMUahSxac4Nh+atz+W"},"music_studio/open_groove_audio.js":{"bytes":39587,"integrity":"sha384-zV23UZBbB8xhg7BxhnlJosizT8G1EnslEjrxkGfokklVi3L9GgV3pia64Armfz8o"},"music_studio/open_groove_core.js":{"bytes":348673,"integrity":"sha384-Zco5yW9j0cDUre1oTIkvMW70LE9rtutdeOWw+SKIpaKstWYCKWbxN8Alxiyf9ZE5"},"music_studio/open_groove_module.js":{"bytes":345872,"integrity":"sha384-vGSiXSjMiYEV6wgnhISkD78696QWW2SZmT+ARQHR83UkkB2PR/Gd5RGh+Y9d+TZ7"},"music_studio/open_groove_scheduler.js":{"bytes":19316,"integrity":"sha384-RTJwaN6+PUNgd3Q1U9qUmZcDHgiR5+BUL9txwD0Imy73n11NVYGslSOVfB2spM6V"},"note_taking_templates_module.js":{"bytes":217771,"integrity":"sha384-UKl0vzp+7uKScusMELgzjy885RYKdkLZlmn0x969ZrPSTR2kyE1BQ3bN4EJpruR+"},"onboarding_coach_module.js":{"bytes":90576,"integrity":"sha384-hoeBPwhE/P046yy3vmsIiOgDNx+VfWpSTFBSXSojJ0JLEqKOErheN18qfN389g+I"},"onboarding_helpers_module.js":{"bytes":82685,"integrity":"sha384-ccAsk4UZM1mhYHJUwTRsX2QFaNn0Gs6sEgWPc0bV8T5AvaWLBdnR+N8MnDba5YGu"},"own_sources_module.js":{"bytes":54075,"integrity":"sha384-1Gge6pJsPg6nctUAXHmhQo64ubMKLLIqnNkRVtBTCOiYRQiJgbdeTidDpTR5aJK5"},"packet_check_builder.js":{"bytes":99771,"integrity":"sha384-YskOkc9WziIYXVQBLqNIHB/09/qnm5UZaB7tZnBJozXV4pAzXylcQs98vnFlSPmz"},"packet_exports_module.js":{"bytes":13008,"integrity":"sha384-o4bt82LxGMtztXC6xTd49OlSW4L3W/iRMWr2q21C9UJzIdmQmFlMifXx5eRL4WsA"},"packets_audio_kit.js":{"bytes":13016,"integrity":"sha384-LsFCulFOaYBxqfsNl+8wZWatNRh2/3fOKEYjpU+Vyx9hiyHN6r6ZvmRRjfhwn8Mz"},"packets_check_directions.js":{"bytes":616125,"integrity":"sha384-uiXkseZQeuMMAV6LVc/g6wOyB5aOA+pWca18wvnP9wi7QSSf4XyNTarRo5GcNVfY"},"packets_results_reader.js":{"bytes":450220,"integrity":"sha384-2WAn8FuTJm/x0Fr0yc/s8hAVNbC4kPq9wiypVnSlRffqUHE2trKdPSx1MB1rsItq"},"packets_vocab_bank_en.js":{"bytes":17935,"integrity":"sha384-ozbE7/eQ9k/Zp2Xu50CqBcaJAmHSyGp7YYvNACAOL377oNXh1bixIxNytlDPQJdd"},"pd_core_module.js":{"bytes":99065,"integrity":"sha384-hLnoBgDr8N7WUdD+m7W4xBgZnWoyafqot+u2+rBQB9KETY3n6f3OoUoCrakvanxb"},"pdf_remediation_module.js":{"bytes":326257,"integrity":"sha384-YFF+WADbncQWKhXXP5CRTohH0PA7lugSjVdyw5Os9mg4rFI3ewgDIROamQaf2kSf"},"pdf_tagging_module.js":{"bytes":239638,"integrity":"sha384-ZvyQVBI3IjpRvdGoYvMC2Uj/POqWLYqyYh0fYABem6hk35a/kCyMRLR/tGtnxKJz"},"persona_rigor_module.js":{"bytes":100256,"integrity":"sha384-dBhyyhgPoCFrWLVZQ8bUFKZldr3RXn/uWQa2+A/gjJr7pHg+0b2NJrqjyEv3UuUI"},"persona_session_artifact_module.js":{"bytes":42060,"integrity":"sha384-4pM3qJ+s6nOQGA0E7hrlk3/is8A2Voc77q6USfhJhvMkFdT45h9GxcohgtpSOUX5"},"persona_ui_module.js":{"bytes":113277,"integrity":"sha384-UIx5Pd4GpO6DH+lX1DrtiQKeJ4ZGmhMSen2uakdxt4tSejWW1ivO0mwav65vhNhm"},"personas_module.js":{"bytes":224233,"integrity":"sha384-82TJbvsZOuxwef5j9TTTOR8DwFreJLVsrF4r4HyVHb0Twr89eBk/OQvo6t7UkoA3"},"phase_k_helpers_module.js":{"bytes":401359,"integrity":"sha384-RzWn9MlpAXhHCcT3naEv4+On4aJOVZdBZoX3ghz/71PJKKqX6/vNZpAHbfc6tGHm"},"phase_n_misc_helpers_module.js":{"bytes":86145,"integrity":"sha384-Enz+kwGHMEhG3RdxyN3f2n4FJ5NvkK2UfNe1qGXORpx61ypPKpwE3aL0GWapjJKk"},"phase_o_misc_handlers_module.js":{"bytes":190850,"integrity":"sha384-lZ0CjRCA4P0h6+m1aair4kZfNNMmAI2v3uazNeFfBUTjE7CaY2N1cF8Z49nzeL7s"},"phonics_g2p_loader.js":{"bytes":22310,"integrity":"sha384-LSEGiTM7EAWZiWVji4usTb5TR49qrr14ubckniATVYd0jJ9YwH0+155zjgFi9F6A"},"piper_tts_loader.js":{"bytes":50460,"integrity":"sha384-l+H4Wsa/0yNwouS3Bx5leYyRJGqjWw9Wkgi+wWpwg/yBoQzCg4l/M93Lr8q1dj9K"},"poet_tree_module.js":{"bytes":406861,"integrity":"sha384-/M4/skFE5c4ZIZLaJbOUmrPkD3IdCh4qOmI+M8MKpAhWxc4OmYSfYBlM9DJAgttm"},"prim3d_module.js":{"bytes":57475,"integrity":"sha384-UtluJCeUoiLiZ6RkiEsVjZEPhQPSdqemmuowiSb1ITW0q1hVI3ZTzcfxfxe6a4vr"},"printable_model_module.js":{"bytes":64816,"integrity":"sha384-onLYpi9mzEOYB7Noxv2UHCK/RXHgYS/BZeRuverNLsMLLNlcn7hlBX822qHq6o93"},"prompts_library_module.js":{"bytes":27156,"integrity":"sha384-U/9HseQpcdWfNJdJXC4lJSHwY8NjIRMq8t7s3BAztaSR70lu5fxeJBnKRccFNPWF"},"pure_helpers_module.js":{"bytes":35572,"integrity":"sha384-eivuwVEj/oKhxiFW15TkP7d/9OymqWWEEXd8VpNW5IiQHKqDs9TTSV1fjzUwSqVe"},"pyodide_runtime_module.js":{"bytes":79217,"integrity":"sha384-ZWAJcHnP1NwZlQiRq71BCoHtUlcKrSpe6bLg1SakfbWJjCkc15Gh/q8zz0z4nahC"},"qrcode.js":{"bytes":56694,"integrity":"sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k"},"question_board_contract_module.js":{"bytes":25845,"integrity":"sha384-4eBNuFg5+rzUiU7DmEBWX0YJaAq0zS/wBgYTQHgntWRCibblEbdvmeLjJHjnElAJ"},"question_board_transport_module.js":{"bytes":24310,"integrity":"sha384-TIWKj5K5xCqa5y+dGDmFCvg+o/hvF43AovYDT7RSUeQ5++52MylQMKu/PBqINZnD"},"question_board_view_module.js":{"bytes":50165,"integrity":"sha384-DEPpO07bnaKmr9iu1VPrPriwtGLM47OqA3oXwi8JjYtR8fXgX77wVUul4KQhHePK"},"quickstart_module.js":{"bytes":168277,"integrity":"sha384-qvgLNyHVQ2Wqf1Pzo+L4tCp8SMy62eo2HeJQlKh1MZCORsjRZVTTELY0Le61q3dK"},"quiz_ai_helpers.js":{"bytes":43407,"integrity":"sha384-ofrYC1vVQKgQU6bt+4pimt4rt3Wo0dOZ6JaL/DigXkLm6kxHG0ZWcy2wJd6Guuws"},"quiz_live_aggregators.js":{"bytes":153643,"integrity":"sha384-p8L7ZniKTTzh01zwpgK+9WDWtpt0ZOG+iCewsLsIOE+NMmN/FRL7CW48MZcqkQYY"},"quiz_mode_strategies.js":{"bytes":25249,"integrity":"sha384-RopzT7lnzN10iZkfmwjHsw6jsEHh1rmdhZC+p6cyH8so9s9CShPzD0OvIiMp4sbM"},"read_aloud_artifact_audio_module.js":{"bytes":32044,"integrity":"sha384-ux8oil6MxOG/gqgj2PskHPOTPFw68M394osWdQ8gUOiaZcRjlePl+Kg/J8jzSU7F"},"read_aloud_artifact_contract_module.js":{"bytes":40862,"integrity":"sha384-gcCwqexgpHLmnXOude1MnWhkBRK2ykPLEQBKQaZ0Bb/FQHsOuQS29+vA108157J/"},"read_aloud_audio_service_module.js":{"bytes":101238,"integrity":"sha384-B/h7KpP3+4wfxp7/ym7A7kIBANwYCrLaFAphfojuaC0tVjLYaZ3wwWWHrQjKRmgD"},"reading_library_module.js":{"bytes":330224,"integrity":"sha384-dfnXLRPKdv5oX43h0zqSE36/yo84RXrr1KKrlwzrShwMCMC3i6G2sStN9ORjSugU"},"reading_symbols_ext_en.js":{"bytes":168696,"integrity":"sha384-INSuBLA089qN+flDhOP9b67MYXNvdaBQ/ahsyHAi3CLv/Cj74GYLEZSA23AVtD1V"},"remediation_audio_module.js":{"bytes":8919,"integrity":"sha384-YEhb6PksHczu+vQrGfhe41NNNgnP7ZRa0ZE1RvAg4bB8thuAB/C0LyA0jtJCEaSA"},"report_writer_module.js":{"bytes":710990,"integrity":"sha384-R4NvDpk3c/IKfLapgNLT+ID7/F0SPyL1g1vuy9ElPVNomhJfCTHOSM1aVjF2f1Y5"},"research_hub_educator_module.js":{"bytes":121231,"integrity":"sha384-L0uC2NAxiq9otDpwXBGusHjL7ZXaAyPc2zHEnZx8UwOCRJUu/3w4g2e4qx85SpDB"},"research_hub_module.js":{"bytes":451050,"integrity":"sha384-PPYoK5A+Fu450MuYUw9zFawOmPn5PjhoRxZR0KIKMySxCqYX/kD78sQE58QWrGX6"},"research_lane_engineering_module.js":{"bytes":337399,"integrity":"sha384-56aKTXj2MQBUvokP/cePml4xMABsz69NbhQY5HqlZumE9N0s2fJXLnwUwX6LyRxM"},"research_lane_humanities_module.js":{"bytes":378510,"integrity":"sha384-yqMogev1GEnkUg7j4LAaRHkN3PdAleaa9UrFNMeiR60PPatwsyb+hmGgBpIgQgcY"},"research_lane_scientific_module.js":{"bytes":223135,"integrity":"sha384-ugyWo2OgEQ4MU+CFjI0mJT/K9GlJZNvRI0u/JhRbZ/wIoJ3s833D7KjVjJ7bqUsO"},"resource_content_fingerprint_module.js":{"bytes":2756,"integrity":"sha384-NrYY2jDOwXpkLJmMkL1p66/43GMOZj7KjxqCBbx/oZjBYsq1+XLiJZob3ZUf8Wxb"},"resource_read_aloud_module.js":{"bytes":46739,"integrity":"sha384-tZxYN7paPQ/mETiT5SBPsP+0u6LigNiqQkHI289fhkHs8eRsCS1oUfkn7GXBENpH"},"review_document_session_module.js":{"bytes":20425,"integrity":"sha384-LKWh93OqEyx16xZqgqf1xLPEmelwhPVfG8JYvDAZxCg8b6MGs3tqmT26/aMR4gaI"},"safety_checker_module.js":{"bytes":25548,"integrity":"sha384-CqQZdp4tl3SXVsUOQwM9419W/ZOeVdYH+bIKZmrtn8QZyovq6CGaprPhaqCRIF+x"},"school_rewards_module.js":{"bytes":139114,"integrity":"sha384-dr2WqQJlmOuENHlP2PwtQ6/iQ+925lV0NA8LocN4LP9Nv5B31+zyoVSK0TVo+2So"},"sd_turbo_loader.js":{"bytes":24781,"integrity":"sha384-kerK6W2fwHSp0uFlaPRO+5MJaijZ/SNhC3kM2uf1nqtLvlyNY7FteAYy5INVS6Ht"},"seating_chart_module.js":{"bytes":133657,"integrity":"sha384-UwUyfGDp9ZdKQJif9MyYz1C3F8wCu3ZXiBpCzMU1qzJaIuSRlX7Q9S/mpiLT/CQV"},"sel_hub/sel_hub_module.js":{"bytes":562292,"integrity":"sha384-oSlJ30NPNbjHIqLrZRz8Eyucyddb1EYmHQgVXt+yoUS+I0g9mkD+t5Ru0dO6824s"},"sel_hub/sel_safety_layer.js":{"bytes":78635,"integrity":"sha384-gblaQ6cLaiH6jKqWt8qhGawjS9Hv0n1TAYTxOmpxkLO+Bdjs6o4J0A/yuAAd6L6u"},"sel_hub/sel_standards_alignment.js":{"bytes":94340,"integrity":"sha384-DwCn7QdtAf7dixIxg2m5+WGJ/mzZhtxppuJxwaB/KeMol2W9FSHHHNgjxyps7Z/s"},"sel_hub/sel_tool_advocacy.js":{"bytes":1321469,"integrity":"sha384-Ge/CqYnXqxKnMrEDcNZedFlJl7hc7+e6mNyqdM5gPNfX1oYYqiYS22opw2d3fZZQ"},"sel_hub/sel_tool_anxietytoolkit.js":{"bytes":172220,"integrity":"sha384-gXPw23jNeCCumkVlnDVYAZE900uUafin4a/XBGtHy7k9wPjet9ghbYNlknUgO0mG"},"sel_hub/sel_tool_behavioralactivation.js":{"bytes":69831,"integrity":"sha384-dYkV7cg1iWOdFhDgSV6SJ7jgOfkfAc9EEm3DItFUGmuVLuHjwBCajiCvSjj5cIFI"},"sel_hub/sel_tool_bigfeelings.js":{"bytes":68240,"integrity":"sha384-Fa9z4w7Q/0BR+clnhTqzdV271XoZTJxZB0pqTtnL1DYySiwgbuPZeD81ps94fiGF"},"sel_hub/sel_tool_bodystory.js":{"bytes":71027,"integrity":"sha384-HUnWwPfaUyFmqqT9QNbZ7/NaRFjJ4YxSsrjLxqX2rM3YjnhlMcX51QAsTWVO9Rak"},"sel_hub/sel_tool_careconstellations.js":{"bytes":64462,"integrity":"sha384-dpfleppnP3LkxawQyQf8ASmOdWYDqIeygMQ05/0GEEhaBiZa4H6AjfrfMqXSpKzK"},"sel_hub/sel_tool_careercompass.js":{"bytes":76511,"integrity":"sha384-OuSpUqVbjdPe2B/ZvedlG9UjmrXI6N10bXj0EDuGg7uNfTKxp3IvO9IldrthrIX4"},"sel_hub/sel_tool_circlesofsupport.js":{"bytes":50978,"integrity":"sha384-I0TXHe93MrrCDK5zV2wGyUchW61H1tQfMevhDHqf/AdJNnnToFqAZsPb6dNEmCLH"},"sel_hub/sel_tool_civicaction.js":{"bytes":399356,"integrity":"sha384-xeVQJPWXsIv/3Zx4qtWaWUiMc4zXBOLGBLW/YHrjgkn8f4YfpqCRlXr1atdkWZ+O"},"sel_hub/sel_tool_community.js":{"bytes":211594,"integrity":"sha384-pX20PHAPjp98NhmD5PZRVi5ttBZp790ZW2ZJZyBoy9CND1Y2nhrARDP0JPSLa1Pl"},"sel_hub/sel_tool_compassion.js":{"bytes":155150,"integrity":"sha384-uRsUWz24P6W+Sw9WB8xFO5J8ryNYTMK6qdqHujQh4xWoNnzHEj53CSMQxKrihDuN"},"sel_hub/sel_tool_conflict.js":{"bytes":436693,"integrity":"sha384-vWmbFXhRTt6FnmsUGKnSBbGMAAIG7nlODPL++/AZmOivyRppv7bg6sn3e6NAAxBP"},"sel_hub/sel_tool_conflicttheater.js":{"bytes":274844,"integrity":"sha384-sczc0xNyuwv4kmFETJqfDTZ6fBA7H2A4v4JZL1n3r9bSiuylbX2+7swpnJvCNDbt"},"sel_hub/sel_tool_coping.js":{"bytes":1901606,"integrity":"sha384-cUWDAHZeXQ1fkCsHyLVLLdly4VH+yeomjmEPvr+nBdvgywk7I6WfJJ+SMa76UU0b"},"sel_hub/sel_tool_costbenefit.js":{"bytes":49804,"integrity":"sha384-ZNx6T4Ww14Nh+npfL24n1lbV/NS3MXn8o5S6LKUKPPdIRc6vPPz1fn8wZbsDoQ/2"},"sel_hub/sel_tool_crewprotocols.js":{"bytes":71134,"integrity":"sha384-SUtQLJSQ7VnmkBVtjZwwMylVOKGUsenMsFKc5BaZK8xte5QQs6GLMlaMsN/w5Rte"},"sel_hub/sel_tool_crisiscompanion.js":{"bytes":269473,"integrity":"sha384-iBnqZlkW/DfS6adoaz1Z9Ju0ea6LTw2+lX8JcLymr/E57CTxXKNKokOu5tMSwxHx"},"sel_hub/sel_tool_cultureexplorer.js":{"bytes":328998,"integrity":"sha384-Ikd2lB5YQWYFsZtJejxvQfss+nIsKBhSwEdK0nUZLjW/h+MQXZ9jWBaxXHNim6/V"},"sel_hub/sel_tool_dearman.js":{"bytes":75221,"integrity":"sha384-0DPaW0e0oUNi2XyN/VRU6B5/XI0Wo1DJfjwGOm3Zt6FlomY9InRw9z/DYDBWnV1W"},"sel_hub/sel_tool_decisions.js":{"bytes":391279,"integrity":"sha384-sXIWi0cfiyrBNgm64RS/mrIo2x1dHtSfmn5ovy+WIdhO7hl8Hb2aQgu4sj6ex+V5"},"sel_hub/sel_tool_digitalwellbeing.js":{"bytes":398340,"integrity":"sha384-tKYVMAtgjfKzjBlh5bNpvGgS4ahPJrZXkK/VNLA9wnv8epIzUweNnb0vii+XAvoZ"},"sel_hub/sel_tool_disabilityvoices.js":{"bytes":52544,"integrity":"sha384-9PVEokGyhv5Qj5mFzLUuJ8w120tCgHiOcI8Lpgi2EmjXOKelS5FoKxTQXoqGihVM"},"sel_hub/sel_tool_ecomap.js":{"bytes":65471,"integrity":"sha384-LHl0oZIA5iYofTvkcCsS4VbXnfcfuF6kiFRdP+iXoy5g+uILwqOx40reVilSmygA"},"sel_hub/sel_tool_emotions.js":{"bytes":1753344,"integrity":"sha384-Bjf5D5HzlW4BUgFRwLCOdyo5rO4XLedKZY7Mam5z5dYM9GrHhpc9IlIK5xy7lTr4"},"sel_hub/sel_tool_ethicalreasoning.js":{"bytes":338093,"integrity":"sha384-sBTTQUbWD/P4TJKReVTTPRj87Beq+wBL2eoegCZeLupMi5rNyNzwPPx6Vmdotw0e"},"sel_hub/sel_tool_execfunction.js":{"bytes":206542,"integrity":"sha384-v/NMMd+g+wW5mGeFm3bzBjlCICR9cInTMDmtCnUBmaX95i3SNq3FAXsRZEf9UmlG"},"sel_hub/sel_tool_friendship.js":{"bytes":189663,"integrity":"sha384-TdZhATkaePAfuZNi4COLoDEEyYgmNNOISOz0doI/Hk+ttEG7RO2Wg4tcMhPKHb0E"},"sel_hub/sel_tool_genogram.js":{"bytes":65479,"integrity":"sha384-lGSFkIaTlP5MpZVphfoCB5a0dW0bfz8YrlAKwJLzx6HXQsHmvRFatFtknR1GhhUM"},"sel_hub/sel_tool_goals.js":{"bytes":251415,"integrity":"sha384-eIzMizYz2HNEwY2wTsTAYysTinmip5iUp6XwFCaBdt9sCAaSxERESVEqQXkLk//J"},"sel_hub/sel_tool_griefloss.js":{"bytes":64044,"integrity":"sha384-C0ghsFbUG1A/Xw19UrYTMLEHDfVzSeiHtfjQIqzsnldo4ihftJ6kgDRhuBz7ibpJ"},"sel_hub/sel_tool_growthmindset.js":{"bytes":202284,"integrity":"sha384-Ba623S6HKoAnXO4XiZO/lMNEPacvccpY2tuEK0rd2uned81Xgr8s/KyzexXFrWeK"},"sel_hub/sel_tool_healthyrelationships.js":{"bytes":81677,"integrity":"sha384-VE0Hw5TYZjxgHapFH23MWpTE/c6wRw1oSzt5QAO8CVPHNeck8Gb0JxgXxhdw4ZD1"},"sel_hub/sel_tool_howl.js":{"bytes":1145316,"integrity":"sha384-w46Wv1QXmowWsXQpm6fgEoIxrfbQzK1BssmbfM8eMhmTf0E9UfN/sdF1P1kMFros"},"sel_hub/sel_tool_identitysupport.js":{"bytes":76204,"integrity":"sha384-jrrTxBi6dImwCyIfbkYi+YVs3oQ0blXlDT+jn1m3E2omBOM8Kx97noV7H2IdNKCy"},"sel_hub/sel_tool_journal.js":{"bytes":168986,"integrity":"sha384-zOuFf2jJjyYOz/MZRQGzH18aJ/wreFACqaq4mkkLz1aZKR9dzjCo67TLadgHJ/fN"},"sel_hub/sel_tool_landplace.js":{"bytes":55806,"integrity":"sha384-PlV7uD2QdkIMVRg+uWlaooaruFJrNYx256kWYqqOHkEW/uyaVp/Xgi6XDMSzClPF"},"sel_hub/sel_tool_maps.js":{"bytes":45914,"integrity":"sha384-HuwNHo66zeHJm4CQhPBLJtOj4pGODU5mvhxjbxmjyX8IfCSpVSXkpGOXZTLs21cJ"},"sel_hub/sel_tool_mindfulness.js":{"bytes":1674744,"integrity":"sha384-XEdJ3MC8dT+pY4chgg0YPmaUmaE4TEZznYxQsTjKuw+PDgpYiyW4wgqgA9SeIR4D"},"sel_hub/sel_tool_motivationalinterviewing.js":{"bytes":57631,"integrity":"sha384-0EvXcLyit9TpSDyxOY/+SRtL4aMgHBKqXunisYHiE9n7ZJo4h9Fy0EyqRmDfdled"},"sel_hub/sel_tool_onepageprofile.js":{"bytes":52428,"integrity":"sha384-KxugZw7KmMsP1653vPEpypekvKxOqe53PZoMcQNwGHgDruIe1yFIuZhYg5DlbpZd"},"sel_hub/sel_tool_orientations.js":{"bytes":67574,"integrity":"sha384-s0VP217BlWVw+aSk5gpcmW7hzjY0gwuFRGlQBZDkVkrVeObmVT0VPg0jidh9fsPw"},"sel_hub/sel_tool_path.js":{"bytes":46754,"integrity":"sha384-RBzQCMYVcPk8mZmm9nc7oGOAwyTDV5dgH6rGYOssAW+Hppm07oHUf6VQhxGcPJ0v"},"sel_hub/sel_tool_peersupport.js":{"bytes":187919,"integrity":"sha384-Uz4qipWFP0i6fxQVaS3U9jFGJcagjeTdOPMZTI2iU51GKl3Ml3oaNBt4rlZ9s5Is"},"sel_hub/sel_tool_perma.js":{"bytes":53529,"integrity":"sha384-GVYoY2sDcdRHjdhzuya/fxyI2FqJl6JdphvZSkQjgmcqnTU9HWarAkYgq37TB1r6"},"sel_hub/sel_tool_perspective.js":{"bytes":296166,"integrity":"sha384-QWI0xh95XQdsrcv2ILyy1yXH1Fq/J3zwZNIiomTBt1cNyiqv7NpHT6ZGBMZ2C8Bt"},"sel_hub/sel_tool_practicejourneys.js":{"bytes":148355,"integrity":"sha384-bg1nuqynFjB0c39V5wJiHT/2QRpHZ5uPVwzi6raLBVkistdr7G72pspqUZEZLtKa"},"sel_hub/sel_tool_quietquestions.js":{"bytes":44962,"integrity":"sha384-U5T3lZnZiJTFuzeO87eH5Ix8AhH2ZfInY5PMjN4qgjytOJUAow3fAZWwJOnMjLBz"},"sel_hub/sel_tool_restorativecircle.js":{"bytes":333282,"integrity":"sha384-6KSGK09W1/eIzy4H4vqPoy+4cD7RjalTcQacl+uEPy4WOti+szG9qGyE+R35SlQZ"},"sel_hub/sel_tool_safety.js":{"bytes":234578,"integrity":"sha384-N1ieGk0nWGY5HdAfbXjZW9Xpw7i1edyvNcsPaZT82xxn06VAibeiyI/lqxtxClGj"},"sel_hub/sel_tool_selfadvocacy.js":{"bytes":535287,"integrity":"sha384-jRhQI97HvQr+4rkvLIRCjS+6eeWzYs0zFZLNOYYDtECtE5NUtfPtlOktn0yo1YCJ"},"sel_hub/sel_tool_sensoryregulation.js":{"bytes":80489,"integrity":"sha384-6RjYoMSrsHITSCpZscH9m+uYgG0Z+kb2LNxiYErOLaIxsTZdUXKgagrg+yRLp/rY"},"sel_hub/sel_tool_sfbt.js":{"bytes":53486,"integrity":"sha384-imjVqJqQ69nb7BXrDGOlvoEiOk4REDK1l0LODfqWH9VDNyActb87UsKqRG8zFLc5"},"sel_hub/sel_tool_sleep.js":{"bytes":68044,"integrity":"sha384-XIwjuPQ08zf0fbjsaijhlQw1eUY/z1TEjJAeurjK9046uK8OM8M5JyHgYziTtdds"},"sel_hub/sel_tool_social.js":{"bytes":326971,"integrity":"sha384-DuAJP44cSfcdWpJ8F8TXvoupLU+qR+ujYdQcEjngjhqkWuqq8kWTQXJZdizoA3/w"},"sel_hub/sel_tool_sociallab.js":{"bytes":214218,"integrity":"sha384-NUHI4l6hxfX87JBxQ5Z9InxtTkcpYt4OuKbF16VXdigqAKaI4z8VYuhJpla2yRsk"},"sel_hub/sel_tool_somaticreset.js":{"bytes":189440,"integrity":"sha384-FTGykf8fSoCmIYNHWEYf2Xv1FDP2fqvyURtEdQpP+0WjmEimwfU3JgUWeyaiCLQn"},"sel_hub/sel_tool_sourcesofstrength.js":{"bytes":52041,"integrity":"sha384-m5yfCiNTSa63uqgHmHykjlH6U77nN+YFqElT8EBIhAmrl9P0vnV8irqRHfe8PXNs"},"sel_hub/sel_tool_strengths.js":{"bytes":240036,"integrity":"sha384-Y5nJ3CqNfHeTHJ8vDNzFq9a8CTI3mfMY8r3/t2tdKwP+8DQhNEL/30lM5Os+j4mV"},"sel_hub/sel_tool_stressbucket.js":{"bytes":157811,"integrity":"sha384-U7vPuDxsBhgZ/k/wfqbsSrLMa6nTdcZ9gK/cZRi0bYIHOtqZe0ii3CE8Nj1B51oq"},"sel_hub/sel_tool_substancepsychoed.js":{"bytes":82672,"integrity":"sha384-K1qfl1KUD//nz9+cNvZ/jZpjATgaC5y70MHZWN/pJf2G8QGFQ+231RoU2Onb8iSu"},"sel_hub/sel_tool_teamwork.js":{"bytes":268595,"integrity":"sha384-RcSKHaAG9Vkeblw24vetYJJIiJ6twSdVNbAP1SppEq42hEQ8dCHviPg6hzD74N5q"},"sel_hub/sel_tool_thoughtrecord.js":{"bytes":49551,"integrity":"sha384-hQdnaY6sZNJUH4pmHv6JND5WI6MxR9RXfLENDV2NGhGlx7DgOP7xZdFPjNPbRjI5"},"sel_hub/sel_tool_tipp.js":{"bytes":52096,"integrity":"sha384-bJlG28m1reTWCUTDBWDWtdWByPF1EJitrH/lfoGTYy5OBz6MeT1qU16HgNsldyGd"},"sel_hub/sel_tool_transitions.js":{"bytes":85746,"integrity":"sha384-xS8F1Ya7IMFXtH7PZ13GdUwQZ4N2C3VuPT/VIqLYRlMI43v5HI99W43RnV1XRknh"},"sel_hub/sel_tool_traumapsychoed.js":{"bytes":65913,"integrity":"sha384-N5Z6R8bZE6AjVtRIZljSsYipEi/wqlZnXNBLqx4svyHGDzNaYI0JEsrFuHOH+zUx"},"sel_hub/sel_tool_upstander.js":{"bytes":725399,"integrity":"sha384-aG3Vw9/3bO3Jfj8an7mkVOS3mPSErYCtjU1pvkibV7CMYXrEUk7LQXH1kNWMggNh"},"sel_hub/sel_tool_valuescommittedaction.js":{"bytes":63166,"integrity":"sha384-CbQO0bXYQzpMLb/qOQBbxxL59KlNkyJsL+PFVM4KI5ITC0RGDuUFgQt86uGdJNC1"},"sel_hub/sel_tool_viastrengths.js":{"bytes":52425,"integrity":"sha384-k+CqO+1hiwaK2X5/8T3bMD4cWfscaKWQ6OlEndBH8qwEvoDlvnnxSI9z0Wey8vrd"},"sel_hub/sel_tool_voicedetective.js":{"bytes":60766,"integrity":"sha384-ToQCKBVbCCbfSc0rlsD0dF+j0EF2qH0SchJfT23ilyBpqhEua6EJtViuK8bxYHH/"},"sel_hub/sel_tool_wheeloflife.js":{"bytes":60506,"integrity":"sha384-8WmwKa3cAzNy5oW2kMnt542/mlIplqWrcSkEEkmeHbV6rRHSuH82rJqaWTMBS8Z0"},"sel_hub/sel_tool_windowoftolerance.js":{"bytes":69031,"integrity":"sha384-SZRYBbp6T6ftvHybr69Byd/+aDeRmVkM3VpBWpRMTEXMRX7dI5NpImBfgF4NLWD/"},"sel_hub/sel_tool_zones.js":{"bytes":2051692,"integrity":"sha384-DG2GdHStDtewOjfd8ukIX07hMH5XZX1QtoB81TrZ4HWOvFjjugZc8Q7XNMOd8kfG"},"semantic_review_module.js":{"bytes":17506,"integrity":"sha384-HcBfHcVUpi7g2hLvvTmmw9sLWCi/xy/irWEokXatdEQSnGymkFdtAueVnw+tqPtE"},"sensitive_workspace_module.js":{"bytes":101846,"integrity":"sha384-KKgT97Nt/0VL+NHUWgTwT6E/ecZOQkVjPieYpEE5cSWYv5NEoGl+48uMhMJ5TzsH"},"session_transport_module.js":{"bytes":21323,"integrity":"sha384-OXsDzSOsYTrQ+w9sc7MPpvfM568x3REMBCvZBwy6QupDD0cvUL2wvHjMKqv97sWZ"},"shared_activity_module.js":{"bytes":177588,"integrity":"sha384-mHlqEq3Dw+51WqxHECFSYLunuta59Xd4h1wXjZ17XUrkO/9uA6OXOKV9nisug/Cj"},"signup_sheet_contract_module.js":{"bytes":16585,"integrity":"sha384-rqiislMOmjsBPluB3v6ejzUO67xk42nmCDYDSNe+rjFj8jKOLXpIPioKEWb3ZQ6T"},"socratic_rigor_module.js":{"bytes":59728,"integrity":"sha384-Bih94fGASY/rB1Q5xjid/9L7+8tvoZfCnkr1nCEh8Rd1FVBz830IAFuFQ1JNj8XT"},"sped_timelines_module.js":{"bytes":82631,"integrity":"sha384-QXl72DnFAD3E4mYix/tfO1pia1wiWsHP0TQYj+0IpkPRPdxiIb7N8nFOCHWlVhZg"},"speech_setup_module.js":{"bytes":151625,"integrity":"sha384-Rhk6zOxJf+8cBt84/cqqRWsQvG8jGEklL8Vh/Gx1HK3MHeKIggmJ+vMLJcSphxDA"},"sre-assets/sre.js":{"bytes":363235,"integrity":"sha384-RFEHlLg7RolVm5zsqvYvmFpV0NW1O62ov3t5grZyMEdgfyizSH9R2UuIcEFIme6q"},"sre-assets/temml.min.js":{"bytes":158208,"integrity":"sha384-ISVKFwYYJAOKPcfkYhBVHjUVYLIiuwCEo/+yfuDsetu3KNavSmw5JEelaaIEItLj"},"sre_loader.js":{"bytes":25287,"integrity":"sha384-urFvOx5n9CNC2kgzfXaP17sIG44TETOz/o6r/46KWleGL+jzhZYgtrcUlgvm61np"},"standards_context_module.js":{"bytes":14284,"integrity":"sha384-xVfT7UJtsMr2yP3VF6/QLIEa0wZIak1UV0KzQW0z0vPs4NY9ggasuR6ZxI5+2Qxq"},"standards_provider_module.js":{"bytes":58659,"integrity":"sha384-zzbbBLXjWnNePDjENQ+AiQroxTiYfdJaSfmWpQdgcxW82FrQDnECTIJzS3N0EPLZ"},"standards_snapshots/ccss-ela.js":{"bytes":4417585,"integrity":"sha384-nxcGdQNd1rn2dqfZ8BjLzuy3w/4aWvsJloOp3TYD50A9gwd95XbcmPQCg/hw0z3u"},"standards_snapshots/ccss-math.js":{"bytes":2606323,"integrity":"sha384-3Zv6fheYpIuvS4FS4WEMMWdYvuCJtuDWcrDa0S7sOc11C3EZTeKwEdptaxkCFCR8"},"standards_snapshots/ma-science-grade-5.js":{"bytes":51220,"integrity":"sha384-fUezAB5bb4o8iNLxgws3nPNqEmKaIEQaN3iVxXJmiIqVLN7abOwhXSYr4CLnddCc"},"stem_lab/archaeology_engine.js":{"bytes":14099,"integrity":"sha384-l2W+16MiG1WqN14BIh3Jix2XMvs3nvQ4EwVomKiODOitdGXoS2u++5vJM9xGvoX5"},"stem_lab/avian_feather_art.js":{"bytes":16435,"integrity":"sha384-vxyPBqEhj3s1rWCgF1Sdx6D4qIlHnDGJbclOazojZr9PYNPEJdUkVaQmQxmIGiQO"},"stem_lab/avian_woodland_birds.js":{"bytes":181451,"integrity":"sha384-A1TvpoPi+jq2I3unkbP8xanhDkqQuRjuBgu4P4Ol5ePLbwpOcezwDHKD8bBpsWLq"},"stem_lab/birdlab_3d_bird.js":{"bytes":94665,"integrity":"sha384-fSSbfIN+h57KIlM6HEe9nuCia1zX3MxkwhDCu16USHS7LeeBY33LkBiyEet+LZKm"},"stem_lab/birdlab_3d_engine.js":{"bytes":195428,"integrity":"sha384-5t5iHaUQm95pdUTmqGMytg0fkd8aQzgzwloYGWi8KrxEUO0MSvuRQRef1XjytNjd"},"stem_lab/birdlab_3d_habitat.js":{"bytes":193351,"integrity":"sha384-kNnL9buBiDe7+VL060fQBjwsAn70Qj4xVKdBrV1AFgXHKS9Su+TfD7b59xk9jdtL"},"stem_lab/birdlab_3d_mammals.js":{"bytes":69743,"integrity":"sha384-/ykYy/TF/oHyjlJIKM7eNN0KI67KWKbpL9785ak2VaHBihvYDaSD956qMBsIYGDu"},"stem_lab/birdlab_3d_wildlife.js":{"bytes":191434,"integrity":"sha384-QlpHBi14Fu4u+be7Pg/JX5cKiQIiRtLFTpVEgzlzISAvzgF4vXth6J/cSmgU4R5Q"},"stem_lab/blockly_runtime.bundle.js":{"bytes":724183,"integrity":"sha384-EdFrl9IdD1qndP2A+UAwFAcPFUbQa2bnXmfmwWTx0nBYvJGb+hspdK4/eUZiHWNo"},"stem_lab/geometry_print_package.js":{"bytes":10976,"integrity":"sha384-zaKAjt+w+824jUawAJJXY4L3jrMo8sBZ3KZFsaEndcolZ6UXi5qbIojcjrn5iP2s"},"stem_lab/kitchen_studio/kitchen_chemistry.js":{"bytes":12722,"integrity":"sha384-1ZGoxzXVWliTGavgNtj3vPJ3gyXIAzXr83eVNuxz446fL6ZIFakBp7M1FwiqHLlw"},"stem_lab/kitchen_studio/kitchen_chemistry_content.js":{"bytes":7965,"integrity":"sha384-YaJeWhxwQ7Rmgrt5s2Z+mfHBQqhZ3c9QbTA5fdFMrDXJU54mMSqQK1eoa5x2geEl"},"stem_lab/kitchen_studio/kitchen_studio.js":{"bytes":145632,"integrity":"sha384-T+9gLhLZapnzRaiD44WfcQ6iOUk4XgyLFhU3uFIJL5shbP161qDIzZ++lkltc+69"},"stem_lab/kitchen_studio/kitchen_studio_board_view.js":{"bytes":5248,"integrity":"sha384-rueuTgBys5LXxOx3Wi8SGJX6qkIKRAJoYpjC+W/pQftyqlDv/AUUiCQI653xHU0F"},"stem_lab/kitchen_studio/kitchen_studio_container_view.js":{"bytes":3979,"integrity":"sha384-0B37hvoIxod/74XLWWD4/BLxDzVRoEQpwWUHH6wP1yijtI+en1a0RdTyuavQJ2pj"},"stem_lab/kitchen_studio/kitchen_studio_discovery.js":{"bytes":5874,"integrity":"sha384-Jqs+yZB7DW7lT+uzDA4dlGmEZGqHK9gpKNIbfm/Lv0NVN3wzOumZEeGIb3QDTii5"},"stem_lab/kitchen_studio/kitchen_studio_drop_targets.js":{"bytes":10440,"integrity":"sha384-sL8eyVUYiYYoYs+8Rfxf6dUxHB7a8ZHMHjMkxTtNaG8UJs/Tk9yH5+7QZYJ0t821"},"stem_lab/kitchen_studio/kitchen_studio_engine.js":{"bytes":28640,"integrity":"sha384-LmK+n1Cf62jVptKLqEQY+/406D6x3odrKymeBjjYNv9RnkTqD8tX2gI8YK5J+4N2"},"stem_lab/kitchen_studio/kitchen_studio_feedback.js":{"bytes":6393,"integrity":"sha384-/V12YleQhQkA7uJp5bej5HLBbftUSFvghmgo6yDXK36cB4nTU4CFgXLw0QBz+vA0"},"stem_lab/kitchen_studio/kitchen_studio_gestures.js":{"bytes":9280,"integrity":"sha384-vbz4BrpY6ZCLysV/3s3VaZ7DudPzQ+2Yzl+6Y/lZaGHB7xLe6cSKY2CDQDqsj1+V"},"stem_lab/kitchen_studio/kitchen_studio_keyboard.js":{"bytes":7835,"integrity":"sha384-ACdcz8LR+z9IwhrNwirnVQOry0wvhZaFhhmNoSA9IKMLdzyKuEfvggReeUDOD4wU"},"stem_lab/kitchen_studio/kitchen_studio_knife_rock.js":{"bytes":493,"integrity":"sha384-Br5t+jo5+TeGMDrSyaOpUnJ8JfCE9nA9OldPuICp6cvwJuAidN4jSw9Z8fNkGdNS"},"stem_lab/kitchen_studio/kitchen_studio_lid.js":{"bytes":2980,"integrity":"sha384-Sybqz2cWZHCYJmXI46k1zDKaO3oryVl8vMRp2TSojoU/IApnDG6y/JWh7vIIMPA/"},"stem_lab/kitchen_studio/kitchen_studio_measure_view.js":{"bytes":7000,"integrity":"sha384-PHyqppV0NhM+2nv5UywtuuQRJIk51fw5hkp0HXyanUKAXAwYjMUOdhMwDUROf6xc"},"stem_lab/kitchen_studio/kitchen_studio_oven_door.js":{"bytes":2701,"integrity":"sha384-WNbw1GTjJ7SXBlzMNcIdbPF9hdbpqTOsiuFgedq11UZ5VpQZntlUWXIrv5oPWfOw"},"stem_lab/kitchen_studio/kitchen_studio_oven_view.js":{"bytes":4087,"integrity":"sha384-7v9LA5TbHnvjmRj0wb0p7cokIYXBdTXnRI+ux3Jv2Cr8cqx+MgdrH6LOpDtenEz5"},"stem_lab/kitchen_studio/kitchen_studio_pan_view.js":{"bytes":9192,"integrity":"sha384-KGl2IDuaBgqlUDBBOynCjC/WZMSNziTiPEujOOspPk9eNZu/2PxYEWMm4uaFYdGv"},"stem_lab/kitchen_studio/kitchen_studio_placement.js":{"bytes":1894,"integrity":"sha384-zupNpP0aTAKgnpJ5WKyuSgcPqAwfsoEul47bZllQaRLoJQQZV2MbW5wBsr4HVq7a"},"stem_lab/kitchen_studio/kitchen_studio_plating.js":{"bytes":1224,"integrity":"sha384-a09pAQSIqtm4zToxWMhUUlHG02YMt6WD974U2tKWmkEMjHzhN3MBZqrmiwQMC/1I"},"stem_lab/kitchen_studio/kitchen_studio_platter.js":{"bytes":1118,"integrity":"sha384-dzezrb8r6tQQ5XmoKl3khaLnRLVSwvvFozWwWuK/ABgH0WUbTO7PAMIWqC8VT0DB"},"stem_lab/kitchen_studio/kitchen_studio_pour.js":{"bytes":2672,"integrity":"sha384-t5Jq1oiHPFF6l/yq9AEpj2DztQLjgt3HoPhaUuIGaP+8HVyUpZp4R7PZdmKFKppc"},"stem_lab/kitchen_studio/kitchen_studio_pour_flow.js":{"bytes":516,"integrity":"sha384-CH+CsuI1wlVFkHm4VFlKYzym8pJNC4U2rBverjn/ywhQ3/EJ23yZIdc1Zg43nOPI"},"stem_lab/kitchen_studio/kitchen_studio_probe.js":{"bytes":955,"integrity":"sha384-e3ZRStEqhYwB2aRtpUcIMWCYZOkTVwoYi1di+c2rteaL+xSTI1Pam6LVfC6u/O8J"},"stem_lab/kitchen_studio/kitchen_studio_probe_depth.js":{"bytes":3686,"integrity":"sha384-OuvtDTOeHyiCQcYdtETV4dX5lt8DOD7Nm41U+7OmNYt3yg04k+5pOBoULXi5cUaW"},"stem_lab/kitchen_studio/kitchen_studio_probe_view.js":{"bytes":7066,"integrity":"sha384-c7tJD6L4YpGeKPv72PqKgNmvS821rm0nFgFv4+7A3StfGbfzjBoSj4cj+4+M/JKa"},"stem_lab/kitchen_studio/kitchen_studio_rub_guide.js":{"bytes":4809,"integrity":"sha384-j/mxse7oapKWBAHhP5/ksNMac4nyx+ha+gYbVI22OlMqY646lpSaZpgpkLr9tubM"},"stem_lab/kitchen_studio/kitchen_studio_service.js":{"bytes":6091,"integrity":"sha384-gVf4TXrtvjL8IIKSs5HEi58jvmZlyUeiIGFrF/TD6CmnBVJLPMrtHqKs49j+O5Nc"},"stem_lab/kitchen_studio/kitchen_studio_stir.js":{"bytes":2690,"integrity":"sha384-PieDU9qmMhCGpi5mKqb1HoogEcdk5po6HYSBqe6RoCNBhTYgo24aRlxrqlZRmJJ5"},"stem_lab/kitchen_studio/kitchen_studio_stir_contact.js":{"bytes":1623,"integrity":"sha384-BV5aqf3aI6xq0HwFFwMuAIRNn4+k7B39eFGCOXq1egzUpzEZfNwVvzh0mhhr6HMZ"},"stem_lab/kitchen_studio/kitchen_studio_storage.js":{"bytes":2227,"integrity":"sha384-oI8Pl9UzTiFdZdszF10OinJAGBWBch+56+kU68LiFPaMVYKdEUGUthZOA93SZT5k"},"stem_lab/kitchen_studio/kitchen_studio_touch.js":{"bytes":29940,"integrity":"sha384-LzBRXbT53StVu2ef72713HAQ1XukAreJFYb3WaSBVK31GEl3h/uZViNhywKYN9Fv"},"stem_lab/kitchen_studio/kitchen_studio_wash.js":{"bytes":3114,"integrity":"sha384-Ax+fDwFwPyp4LffiL5CzlsRPqomehEXzze5OHdzxDbQ4u12Ic109zRbeRnOqEoaU"},"stem_lab/kitchen_studio/recipe_lab.js":{"bytes":165415,"integrity":"sha384-N7S2t2BcovOOyckQVNOe/eZ51iD9Thj5UCK4Z9cjlFt415u2KjnnQAIU44Prl7v4"},"stem_lab/kitchen_studio/recipe_lab_avatar.js":{"bytes":472579,"integrity":"sha384-i4IAPF7ExQKbtQ9IJlb7rN9+72oxx+TQeBtmgyUzl3I//bFFD94SEu0BtXUecUT5"},"stem_lab/kitchen_studio/recipe_lab_avatar_catalog.js":{"bytes":13215,"integrity":"sha384-5/tXvcnJshR3P3y2PJVbEVNzP+FnDNNClP6ZIxPcIsWl6KA9LvjgeD2PELUWxsFL"},"stem_lab/kitchen_studio/recipe_lab_avatar_model.js":{"bytes":299555,"integrity":"sha384-inhVlZ9PZej+8dW4CVWAKbkXtsip2xc0DkQok5Ti3snCxijXM2+pK+4VOj6fwUcp"},"stem_lab/kitchen_studio/recipe_lab_avatar_motion.js":{"bytes":172506,"integrity":"sha384-UxyjKGf5dsTRiL6go+WEiDGSlr05H303P7w0MBbPmPWPEFPHpeJ1QamoeMVPoFD6"},"stem_lab/kitchen_studio/recipe_lab_avatar_mushrooms.js":{"bytes":10334,"integrity":"sha384-ySbvyAqQcnuD53L7N2TgNiTDl+DjGJCdx8TylU4tn5fFEyaNTe0MPwb5qq6T9DOo"},"stem_lab/kitchen_studio/recipe_lab_avatar_notebook.js":{"bytes":15981,"integrity":"sha384-slIlSiM4pFwb89B49I3BcQEtDMYZOpc9TuCkJ/6xQYSSkprlM38JReswWLaROew3"},"stem_lab/kitchen_studio/recipe_lab_avatar_sauce.js":{"bytes":10858,"integrity":"sha384-KtPKYvK8XoFDNubJo1LB/TWDc3fJC+R5NLN0ipnApPvJZvZ6h8gCQ87wYN2FlRDj"},"stem_lab/kitchen_studio/recipe_lab_avatar_tomatoes.js":{"bytes":7599,"integrity":"sha384-DtRECH+ZEpOq9RolfI/V8RI7UqFFxBuwDuqBUOssiQKM+xSDsR1VJ5XeFqF/Hrsz"},"stem_lab/kitchen_studio/recipe_lab_avatar_transfer.js":{"bytes":12806,"integrity":"sha384-m9LrCi8CeUVmN6FHaL36OGZs8TRgmv+IYZeJCIAXRgytckOU8rhJQEBtGRDh06yF"},"stem_lab/kitchen_studio/recipe_lab_burners.js":{"bytes":5296,"integrity":"sha384-XfyBeMTH9eeb0NS7QlUO5uXRixwMpYczKdIAC0rCdp7H8ML4wWPigjDW+AlqiZEK"},"stem_lab/kitchen_studio/recipe_lab_camera_controls.js":{"bytes":10125,"integrity":"sha384-xhZ59IJOLnzK9HlHz7EfkxeK+lRrDR8moZgG5f9GkIm92R7bDmP9WMn21ONO63cJ"},"stem_lab/kitchen_studio/recipe_lab_camera_fit.js":{"bytes":3030,"integrity":"sha384-8ZUIMM9qr8Rzmr3SQEzpdAV6qHF2I/l+EQIgB1D9e7eZ6aL+7umS0GuVl/ENJfGl"},"stem_lab/kitchen_studio/recipe_lab_camera_input.js":{"bytes":2278,"integrity":"sha384-1AfcGYp2n2dNLoI19v8jBBE+cYqt389Vw0Jpcgdizn/2e5nxqA4FVZ8THsh7YFSE"},"stem_lab/kitchen_studio/recipe_lab_clock.js":{"bytes":1608,"integrity":"sha384-CMkU7n5vXGbMn8uchqDGCRG7dkYzLMMYIAex9VTS4FuDvSZmV9sDBKtlbi5XvqbW"},"stem_lab/kitchen_studio/recipe_lab_compare.js":{"bytes":5432,"integrity":"sha384-Gk2+Nm/6GWtvPJx63/+XsADyNNLGX+IQyfqL39jUUSNhiFBupxuRQolPeohqFS20"},"stem_lab/kitchen_studio/recipe_lab_compare_ui.js":{"bytes":12213,"integrity":"sha384-quj1vdhaPabsZHl+Ue1piH4jJQKgibIpv2tNFWIyUj2s1Q93QPRAu7uYh2IWpMdu"},"stem_lab/kitchen_studio/recipe_lab_control_return.js":{"bytes":5405,"integrity":"sha384-BB67DfVcL7vMGyVUj3/KACfBUavMd3ytEzotde6siVSDgpvbGeHKpiXp0rDoMWSi"},"stem_lab/kitchen_studio/recipe_lab_cooking.js":{"bytes":11748,"integrity":"sha384-QdFVRyoh2pX33KQhaY9hUBqqfr9C8lsIb/rdlri6J2GSHCqs4pSuTiOCoHcjcrCE"},"stem_lab/kitchen_studio/recipe_lab_crushing.js":{"bytes":9476,"integrity":"sha384-qLtCwUkbIqZPZ5ADFQjGjnsXlBJSRxIm+ZeSUMlIK6yAKRgdi24kXrtbZiw09FM9"},"stem_lab/kitchen_studio/recipe_lab_cutting_bench.js":{"bytes":10278,"integrity":"sha384-A0GqV6hRwls5HM9yid/Nx98ASTT/4mas6oBsfJqvvOzqeeyabAmmc7T70Sxbb2D0"},"stem_lab/kitchen_studio/recipe_lab_dilution.js":{"bytes":4783,"integrity":"sha384-GfcGfw17gJCIZXyZSgq8Lz4V0oRsV0i/MtFzkqQb3E6xyfpxAKcLUI6CMG+VoF/y"},"stem_lab/kitchen_studio/recipe_lab_discovery.js":{"bytes":12453,"integrity":"sha384-kPw37WIwUg6bFc1+3SC3DNuBPu0APoWNo8EO2MkyOBsqWKuepQ/MWDdCQuRc56Tb"},"stem_lab/kitchen_studio/recipe_lab_dry_pasta.js":{"bytes":8116,"integrity":"sha384-/UzePVGf1lJkr6VGKsYPa4vmTz8M+0G7/QgERTQ944vhBiPBG0Tpk9ExBjRqM8WI"},"stem_lab/kitchen_studio/recipe_lab_drying.js":{"bytes":11637,"integrity":"sha384-Q0rFInUXcddluGYIXDQ371kyJW2yiiup6W/P5O/qftr50bRNCIH8PzE9ogu442Q0"},"stem_lab/kitchen_studio/recipe_lab_engine.js":{"bytes":101332,"integrity":"sha384-Z8f7sYBUuheBeffi4atZqOGuL1qUeH8ubpGRwxhl2YN4MBi5ODGTEt0oRaw0/YXN"},"stem_lab/kitchen_studio/recipe_lab_fold_studio.js":{"bytes":30004,"integrity":"sha384-+s38EdA1FimO9mjGFyjlJyCYif05kGnAfVqoNdYFlRyfmSr5KfBEy5hRQyoDkCVq"},"stem_lab/kitchen_studio/recipe_lab_folding.js":{"bytes":13295,"integrity":"sha384-QMQucm6wMBXPV+jAqjMukTWFYC/D1b9rDCksPMaUv1yhaRaBea+ogf9cy1QNDWdQ"},"stem_lab/kitchen_studio/recipe_lab_food.js":{"bytes":7451,"integrity":"sha384-6K1n9bRZVkTYFq0i9Dlm8WhUye5QTiqscTSEBltVIryPIbV1nsm6x6DeeuvuYLve"},"stem_lab/kitchen_studio/recipe_lab_fresh_water.js":{"bytes":6691,"integrity":"sha384-09d8lKywEaz7HeMoVC03lNX0Mjm2UdWeZ/TY+JZi0J6plZlx1MaR+u24NyJT7QuL"},"stem_lab/kitchen_studio/recipe_lab_garlic.js":{"bytes":8787,"integrity":"sha384-AXwMhDgvTxSFATBqI6dMFQElhB6fVVdJllPm+AmEH61wHBkK0ws6jIWlP5U9gJtw"},"stem_lab/kitchen_studio/recipe_lab_gesture_guide.js":{"bytes":14696,"integrity":"sha384-TrwCBGA5bAH1wAnUG2Lzy48BFKFLCqCHqefva9I7d1JYj86jQxXjGNIn+NU501IY"},"stem_lab/kitchen_studio/recipe_lab_handoff.js":{"bytes":8252,"integrity":"sha384-OS8qfsuVYklivMoI4CBbkQpA3u9pWpPHKeoobaX3ni8ChwIMJhub4KMs0VoOanPn"},"stem_lab/kitchen_studio/recipe_lab_hands.js":{"bytes":2105,"integrity":"sha384-9jsdyX1tNx+IaxtZgKbZHXHqJXECvqRWlc0OuRPH4eRMcIJqV4Gei+Sb3lg+RVn/"},"stem_lab/kitchen_studio/recipe_lab_hands_ui.js":{"bytes":17441,"integrity":"sha384-RoTYcpJrdjNwffUsvqC2Z26S55RiMIW4axw1G5bPfozMmlW5jrjoo9UIRaykdD0u"},"stem_lab/kitchen_studio/recipe_lab_handwashing.js":{"bytes":27440,"integrity":"sha384-p13lvKHpL6jwBLcfJwbtjWyuLvzxrNSvr98DVsKSs6IuYJS21sWR8ZQSWO/M1l5X"},"stem_lab/kitchen_studio/recipe_lab_heat.js":{"bytes":13685,"integrity":"sha384-kj9sbSktG/GkCrJlhWBRPlWJBO3PYhDc3YkGvN3XPLj2rHkP6W4jk+Wv/O0fKy70"},"stem_lab/kitchen_studio/recipe_lab_ingredients.js":{"bytes":19581,"integrity":"sha384-RcyhQo8YHCce50J9NQCGY+lI3HrpHg+frBluR+G8Kt4N74CwIZgxesNbdOF9QE39"},"stem_lab/kitchen_studio/recipe_lab_inspection.js":{"bytes":26933,"integrity":"sha384-Narq6dqLQ8J2lnxJTJZtzwK+gqFQ835ZZFwdDlNz2s/w9TLXbckIvtPLUscHnJ+t"},"stem_lab/kitchen_studio/recipe_lab_investigation.js":{"bytes":44172,"integrity":"sha384-qExhuvQg57xMgoUwvtuG+032ZeZCGM226mBJeY/jIY1+/I32PtrUrFLUifm2FfIE"},"stem_lab/kitchen_studio/recipe_lab_investigation_model.js":{"bytes":10786,"integrity":"sha384-VYaQbb7WCAST9DAA67zp6n/rF0tVWkogRqAifLHw7zWZEMCnHp8v1rim131+8b/b"},"stem_lab/kitchen_studio/recipe_lab_investigation_scene.js":{"bytes":17747,"integrity":"sha384-dWeL0Fpf8dPImzpfgRTdCnf79xngmK44r/x+b1ncze4tyjjIrKmiRWrTpAscW1ij"},"stem_lab/kitchen_studio/recipe_lab_jug.js":{"bytes":6707,"integrity":"sha384-QQmrpMACcmqHqARGJmUyox7T5rOkOze13zqseoWvp7adIm7NiVaw1f7ggW7iyVE4"},"stem_lab/kitchen_studio/recipe_lab_jug_studio.js":{"bytes":23096,"integrity":"sha384-z36lZ0dw8S+CWk+c8/tEvuykz1TQtUuxnz/e0nd4NmdqYHKR2opmzeEWTf5VgXN4"},"stem_lab/kitchen_studio/recipe_lab_ladle.js":{"bytes":9502,"integrity":"sha384-3dlufM22jOWzw840E55s47RusyGth6uhs4NIsSdCg++W/V5aGQx/yXNMtBX1YDfh"},"stem_lab/kitchen_studio/recipe_lab_lens.js":{"bytes":16714,"integrity":"sha384-MDnyR7DQTdgPU6I59BedcfizGPWK+X0rZ8XfcR5eFxf2z8Nr9yNWSVVMpQ4Cmwhg"},"stem_lab/kitchen_studio/recipe_lab_lens_scan.js":{"bytes":2882,"integrity":"sha384-HZn1lfcOajZmT0nkndbH634Sbr6YR0w983p13tu1xpBA9RXBnO5xfJcWbaU1LuhZ"},"stem_lab/kitchen_studio/recipe_lab_lid.js":{"bytes":16401,"integrity":"sha384-L6jYFwDa3MNAz8pfxjyjmfuOjG+nNE69nawUSLXJwCn55yF6rftE6WbrXVKhQml0"},"stem_lab/kitchen_studio/recipe_lab_motion_feedback.js":{"bytes":12042,"integrity":"sha384-Gn5iZdIRqD3KqFugEpEQ2OHIKIxHpwZYDFlWKmrcLjE2KI1WWNSo5Eu/oqTd5CNh"},"stem_lab/kitchen_studio/recipe_lab_movement_layout.js":{"bytes":1920,"integrity":"sha384-+/EXgweh9fJqj5hPKSVF6UgDmrR2mG61ORcmBRXOiir5JbFMLEj/lXJkbq6HGhRS"},"stem_lab/kitchen_studio/recipe_lab_movement_review.js":{"bytes":5253,"integrity":"sha384-IplWpi2oKlSZmPHBcvZPziaRawfCwuCQFQZAEQ9wDvyPC3z/rBGqQ7EIQk+Fxch1"},"stem_lab/kitchen_studio/recipe_lab_object_tools.js":{"bytes":7536,"integrity":"sha384-/6g4T6Ng/4QPCCoUOReUbez/yZFR++aExN37uHGeKgAWuUTnbp4vkGLYuYvEhMvD"},"stem_lab/kitchen_studio/recipe_lab_oil.js":{"bytes":6659,"integrity":"sha384-rCTPvYY4ybjthOiCQut/XZVF/X7592Tfs6ddWga7/y/J+3A0TjE5OnPJsoIwb7WF"},"stem_lab/kitchen_studio/recipe_lab_oil_studio.js":{"bytes":26678,"integrity":"sha384-qrfyUMbTrQpqU/H6q6oU6/EmLMhW0j4OHUVt9mW80GqEmDFjSogRUeadGg3vem/2"},"stem_lab/kitchen_studio/recipe_lab_one_shot_motion.js":{"bytes":2895,"integrity":"sha384-cpCbOZ4tCwgk6At8UMm/mCqmEaF6fZcmNToKsZx3KdP4RYnhjdsJgNipWFN5uAxy"},"stem_lab/kitchen_studio/recipe_lab_pan_carry.js":{"bytes":6157,"integrity":"sha384-IsqwGV1C9VOdSamB6IwaIG3U3AjosmhOqOmVIRI4VuMgsnPbkFP7cY8XB7sYByUA"},"stem_lab/kitchen_studio/recipe_lab_pan_choice.js":{"bytes":23908,"integrity":"sha384-vJcl4mQznrpCpY5wUarZhTKEWSUYv4mUnV5kvK6T+00CUXN8KZ1Hadenj8Nz4vBB"},"stem_lab/kitchen_studio/recipe_lab_pasta.js":{"bytes":9791,"integrity":"sha384-70t0I6yaYmiapVLSuJLYiyVbK5+vjWlyjH1lYhcLPcLtp0T4HsPAk2kECeK+XYGs"},"stem_lab/kitchen_studio/recipe_lab_plating.js":{"bytes":13829,"integrity":"sha384-/6CJpBgZgInta5nArb3tPvD5/YuE69Q2MLo0cmEzE6WFBvLzhVBzVM7SvFBcbgnL"},"stem_lab/kitchen_studio/recipe_lab_pot_drain.js":{"bytes":7705,"integrity":"sha384-52RLquV9I0nea5KXCTzO55wv29bGhtcp3FwgX4gZk6oTV7dEmUi0XbsCWa4Wv0C7"},"stem_lab/kitchen_studio/recipe_lab_pot_lab.js":{"bytes":18028,"integrity":"sha384-ltLtKIKgPj0qsRt59PC2qbxAgqlEj93ZrkMxhbdtUdnbVcFD7C4W1vbzUsiuhCzG"},"stem_lab/kitchen_studio/recipe_lab_quests.js":{"bytes":23389,"integrity":"sha384-zMJNslPHSej3RATlV6tay5s6RfX2g4xzYovMT150Vc+YEdrUmYDQMQaS42zDrb9y"},"stem_lab/kitchen_studio/recipe_lab_rinsing.js":{"bytes":26805,"integrity":"sha384-VB83HOsbE82boABUwIH8zbUvTPvh89i4C1gv8+fa7RG/7T1j94oan+4sZ4RpgoM1"},"stem_lab/kitchen_studio/recipe_lab_sample_studio.js":{"bytes":17869,"integrity":"sha384-F0gYf1MtLs3xQ/PywF+ou7WX9izI2e8oQuH/afUwH0XLNX3hr21BejL8UcO+F+QL"},"stem_lab/kitchen_studio/recipe_lab_sampling.js":{"bytes":7750,"integrity":"sha384-OoH29mh+Uf1xAZ4pWh17ZAOumL8Ks0fopapek70KZQXC8Wn58o6LqC1JGIDGDQIn"},"stem_lab/kitchen_studio/recipe_lab_sauce_changes.js":{"bytes":14027,"integrity":"sha384-XwRIGSpKQqdoM/U56aafQPtN6ll4G+lckZGHcsFceHRL8C0A8e24VJuM+9pd1tk0"},"stem_lab/kitchen_studio/recipe_lab_sauce_check.js":{"bytes":13503,"integrity":"sha384-jcL3AOJhERupHe2fvRA1S+raAH6MWq57bekHaS5k4UNcxzW4z5AzABWFo1AjX3PE"},"stem_lab/kitchen_studio/recipe_lab_sauce_chemistry.js":{"bytes":15433,"integrity":"sha384-gAAZAamOOGOkW9WIGI4rEfdk3KHAT54nrK0WI3LUHY/kYM+VsNf1S6TUfvzvFGsZ"},"stem_lab/kitchen_studio/recipe_lab_sauce_replay.js":{"bytes":46893,"integrity":"sha384-naElGISaMspPsXag+f1ewuVB+zerIEmOfh6+G5mN5XXxnssKz95zEVHQ5fct1Eeu"},"stem_lab/kitchen_studio/recipe_lab_scene.js":{"bytes":102122,"integrity":"sha384-STXlqhA9VanfkTVydIR2d9Vd5zUR/Z26pu9dpao5SLWspKQdC7hxjpEVXlZcgADb"},"stem_lab/kitchen_studio/recipe_lab_serving.js":{"bytes":22627,"integrity":"sha384-6F3NEN+8KgY38AQAAFr5OWOMpbgd4a77MajW1HqCFwNaFIuquLSNnN2akxobUiLg"},"stem_lab/kitchen_studio/recipe_lab_skillet.js":{"bytes":20961,"integrity":"sha384-dgRvmsi7mWczaMOibmUPAdm6YjEeemW/i/Hqn3y7vgmhCfrCyo6upZPHCAnnfmsf"},"stem_lab/kitchen_studio/recipe_lab_stir.js":{"bytes":762,"integrity":"sha384-afIVV1iOPNjh189T5KYCulRwfN5h5ClXJKtfiB9D26Ml8Lc1rwMY/j2l9wLYrO06"},"stem_lab/kitchen_studio/recipe_lab_target_hint.js":{"bytes":2565,"integrity":"sha384-S7zbUajcsPNuysyws6sC+0dlT8EhYGZt/sU5hgcSPXKLIK2w8ldTrjvT72t+Styq"},"stem_lab/kitchen_studio/recipe_lab_thermometer.js":{"bytes":16133,"integrity":"sha384-FPrECB846u5zB4y7BAE3u9aCFITzmmA2zz+VKVFz8VCJSmrnE8pgi9hLSUKv6UV+"},"stem_lab/kitchen_studio/recipe_lab_timer_winding.js":{"bytes":24168,"integrity":"sha384-UGHn8nkAEvx3HxNQHLKqie+izdIBMvpXxmkyvBY31zUrF3lslk1OrcSl5OjK8TAl"},"stem_lab/kitchen_studio/recipe_lab_tomato_press.js":{"bytes":11768,"integrity":"sha384-iUU+G+YsZYrjOlpSpHhGZxHbEvIxEOw9RfL4ZBnig5Cd9eu4b999te8bTEsybvt1"},"stem_lab/kitchen_studio/recipe_lab_tool_rack.js":{"bytes":12040,"integrity":"sha384-RphFad+EYDPjAawhy+178QSjiJN5cDn4n2H93a+GY04y+rm3Osl7ZvN52euGQEh8"},"stem_lab/kitchen_studio/recipe_lab_turning.js":{"bytes":5778,"integrity":"sha384-OAugE9uSTqcIjCJqAUWRFDGN/ZZoj75EbchIuTQZef4F46d5BLFH6BrKSVi+2Bek"},"stem_lab/kitchen_studio/recipe_lab_vessel_watch.js":{"bytes":7742,"integrity":"sha384-A4jGN3daF0m0WTQtlyy07u9RzjKsChq3deV82tq/6cBC9tLkJR+NCQ2OlD62+c6p"},"stem_lab/kitchen_studio/recipe_lab_vessel_watch_ui.js":{"bytes":9489,"integrity":"sha384-uJl5Q+7KrTGSM/3M8HRMKkLsnmOTqzZx/jPs19WHs2RvgJhUgEC5FMaMzqhoce+R"},"stem_lab/kitchen_studio/recipe_lab_visuals.js":{"bytes":8514,"integrity":"sha384-WyhBhWOv3AMKP+170UQabNh2WAUd6u4g+y/MIG+l1ovXYGaX/oBC6wJd4ManNJ2V"},"stem_lab/kitchen_studio/recipe_lab_water.js":{"bytes":23897,"integrity":"sha384-5MqD5emhgAWVZ9wtkS65T7I7OqwJvuh9dcqvIitgORJ3YQ0tcvp/0Y6Ad6taGBvv"},"stem_lab/kitchen_studio/recipe_lab_weighing.js":{"bytes":11343,"integrity":"sha384-4CejyrGqflhmQzc37FTfsNVn96qWDr9vIUrRG7MPVuTWNOQwgb93bl0Sr6QNSJbW"},"stem_lab/kitchen_studio/recipe_lab_workspace.js":{"bytes":35551,"integrity":"sha384-/rLVyBsklShRpow8W4j/4bGpZ2G7zZH4oN5tTLVrouwslhmztFuhTMXYIc/WOjvv"},"stem_lab/perception_gallery.js":{"bytes":46317,"integrity":"sha384-9A5tBJzghNpvW3/rzBmUudSjW+Gvk8XZIB7bHukBymOG6Uq7gX21Lop0d3vrBung"},"stem_lab/perception_gallery_scene.js":{"bytes":50058,"integrity":"sha384-23KAr3cCoHICzmYCUVtnj5SWOvgkjCssUbA/rafr0Cj9vkcqSX9YjC1U2xzg+DhC"},"stem_lab/perception_walk.js":{"bytes":312336,"integrity":"sha384-rYowibj6N1vCS2KwFayaN8dKxG3vTPeAVlWA4Ap/JLrXwwGv/4RP+rdlXS91DDHT"},"stem_lab/perception_walk_scene.js":{"bytes":177707,"integrity":"sha384-5ZbOuThiLrEFPakGpUvFCMwuXfa2cFZbrRKqglGflu7xYdyGjk8G+Go2l67iAz3Z"},"stem_lab/raptor_distance_evidence.js":{"bytes":7195,"integrity":"sha384-6kEkhfrje5odlQYv6LcKokErzb1dLSFaHH7Wgwjuq4K0Mu7jw3qgyequy6w7DgPH"},"stem_lab/raptor_distance_fieldwork.js":{"bytes":4749,"integrity":"sha384-R5KAh17BuBOxPCFFYSvR09ePDhg+CIbWgK18E2qX1kHVVYUcfMZApxyVQTpii1XX"},"stem_lab/raptor_distance_investigations.js":{"bytes":8408,"integrity":"sha384-P/8iJ5s5NQwqtXMluDY/drsAqulwcd6+296tyOCwQqh3i1hwTScYVH5GWRx5UOtH"},"stem_lab/raptor_distance_match.js":{"bytes":3898,"integrity":"sha384-ASvShOwYu9zJ1lAVk8Jag1VdfWM6mX8++x0IpCWFYMvEngPqrXCQRC6FO1o1v700"},"stem_lab/raptor_distance_model.js":{"bytes":6425,"integrity":"sha384-zAfboeDMQTAlPod9k2b7OA5q/WekxCFkdT0cv0OQ/3jPFtShh/Z6ss10nlchMMcp"},"stem_lab/raptor_distance_results.js":{"bytes":4375,"integrity":"sha384-z6/VShPbou3iu4+Wp06EJgIqK6EfWaq1KeyAM9WwJ6Al1ovVfTOlmlvc073bAGf5"},"stem_lab/raptor_distance_scene.js":{"bytes":41877,"integrity":"sha384-jI68hRNhWiFRF8cf7PK74BzdkA/yrzqRNcPFyZNp+Z+Fcycm3iLVwAySawB2TMrG"},"stem_lab/raptor_distance_signal.js":{"bytes":3732,"integrity":"sha384-uc4ztI6iNF/Un7vKYLlR1l+cQ6u8LrS1qPCdf7rfoB9a/ckYv9SZZMFOhv6LsNTl"},"stem_lab/raptor_distance_study.js":{"bytes":178094,"integrity":"sha384-qVABr64fRIQItL4CuTGb57Wr5J9OqCCfYymu4K+xrlSvM9eZF+F3IZDNDM6m1WVN"},"stem_lab/reef_3d_engine.js":{"bytes":85515,"integrity":"sha384-aTDmYOYicY2Mo+C9KzLrSpcb/o6KV3V1xFUzuh88rlwcWxrj33OiacSjruNbW/p7"},"stem_lab/reef_3d_explore.js":{"bytes":543822,"integrity":"sha384-voeVPQcTn0W2sEmogkW/N76OrObzMHLI+sDwXyejGWBUQJSb40xcfn+XpsB2Ytcc"},"stem_lab/reef_3d_habitat.js":{"bytes":149455,"integrity":"sha384-XUWa+gws3GeMedaShcgg7bUrOf5sAbyfgELmMdZmGbsqzS37wD/Lrpc+NHCRTPYm"},"stem_lab/reef_3d_species.js":{"bytes":806537,"integrity":"sha384-xq3495/WQ3ZLc/f/715sTx3USwRdYMOaCl2sVZs2NtFajgKzIobWUc/AXNxDwUaw"},"stem_lab/renewables_tycoon_engine.js":{"bytes":78217,"integrity":"sha384-qA8gknS5yhP6Wt1UPs+04zfeV5kOgnHuEfW19FjccuBqYXG9F+ID7tfkOEDtsDjd"},"stem_lab/renewables_tycoon_scene.js":{"bytes":100674,"integrity":"sha384-87sNlkUDuUJGD0EBIAw/3TFDZucswYzGtQwqo5f3ALZLJOE/7Cumhu8SMSwei56Z"},"stem_lab/renewables_tycoon_view.js":{"bytes":175050,"integrity":"sha384-bcA+SfYwPFc7Kog7CyEVDYDTtNjxn6avdS6bfiEZmuhBDGHrDomOh3DCU/MMtHS3"},"stem_lab/stem_data_cellatlas_muraro.js":{"bytes":65388,"integrity":"sha384-XzzFPVuLW01ROdWW6hS5ONT62GagQihv+NNSu1Aoqkiext6pR1Ia3byiKNIvyaim"},"stem_lab/stem_data_skyschool_geo.js":{"bytes":10856095,"integrity":"sha384-ecbVFFpeiZYMRdpbS6aG1mVd6zlzqBIgneDMBvo53wqzvLZ1GLYTfrQSqg0+cxyZ"},"stem_lab/stem_graph_access.js":{"bytes":102399,"integrity":"sha384-vi5PbwCRgmIQBfwrQtxZsvGkz7I+ScrLP02PF0gandHhIOEUoMcnSf9BviZnhTa3"},"stem_lab/stem_lab_module.js":{"bytes":839014,"integrity":"sha384-J/fM3G0ztK634AHz474gfKyElmVrF2Yaj/+76BmpzKoI8S0e39L2yaaHHBt8fHln"},"stem_lab/stem_lumen_documents.js":{"bytes":18872,"integrity":"sha384-NfMcLP9ULniCrtfuiksA32go6GH3q1wj2tlJ2LoHjzIZAvvTvSnz01BX0Grq3vuu"},"stem_lab/stem_lumen_evidence.js":{"bytes":52255,"integrity":"sha384-IXlDM4ROI8s/H3hpgUXC8ZB2Y+jXcMnS+u5EWay9jRMEv8wNiPwWsh4jQZud5JPa"},"stem_lab/stem_lumen_study.js":{"bytes":83829,"integrity":"sha384-qlDK3xalC3Sf4TuSta9wKvKD4cESMq/bYZPQhrTxQu1PT6jifPfRn1zSiXyAqZWY"},"stem_lab/stem_sim_assets.js":{"bytes":6129,"integrity":"sha384-FAlHE1v4u4L9PGv2JQvMKV0V2ZM8rFujXBNUdRTPXVBpoOVXwjfU0VCuNoKsxzkK"},"stem_lab/stem_sim_meadow.js":{"bytes":6762,"integrity":"sha384-h4u3vG+o9y0JlZtazNTlovx1vFL9Xza58FcMs4ssAMQJ99xzJ5RRtQkKUk4UG10d"},"stem_lab/stem_tool_a11yauditor.js":{"bytes":388232,"integrity":"sha384-UYVfjF6gdpxevqa232lFeeKcu5nBWqhR2IBKZVKyfMeum3FsvA6DxIqJ5NDuUyuE"},"stem_lab/stem_tool_accesslens.js":{"bytes":142327,"integrity":"sha384-EjkHnZnj4c8bzF4J3jDWdrwqwTD46fyOs0ymdmqZouL0hGkdaskPUtG+H/e/D2nj"},"stem_lab/stem_tool_algebracas.js":{"bytes":315001,"integrity":"sha384-OtdPZCO9JnpHiPRlH6e/CqosKn1NAJyckYa9QTjT4EtBAFrfzh/23mTJZK2deQfQ"},"stem_lab/stem_tool_allobotsage.js":{"bytes":498861,"integrity":"sha384-zmqD1WA6MV2+jGf4atKr/m4ISuuxxxBM50iYSJQOabUT2f1956mH7X/oY7LqKU84"},"stem_lab/stem_tool_alphafold.js":{"bytes":150974,"integrity":"sha384-zDw7ojMEJMMxP2ibofxGER0POs9ws7/aWpokMiTTqh9A0iRupJBmRAoxEgar55Fw"},"stem_lab/stem_tool_anatomy.js":{"bytes":2341707,"integrity":"sha384-9xTh92ljFrBjwm7oNdmV5tUfavCVezXiVY2Sim0Wm9Dv/yujhKSXVxkcxeqK3dB1"},"stem_lab/stem_tool_angles.js":{"bytes":869503,"integrity":"sha384-YYtTxepwLXnqzqVQV7Oy+ANayhcM7UL2mTpMZlEgZ1OgQHm/O+GkjrQ/PV2jYALN"},"stem_lab/stem_tool_applab.js":{"bytes":1273277,"integrity":"sha384-VGqqVWLk2kGf9uOIv6sWFwP2ETAEYZ8o9MM1DIfJjrMITnEBMVSljRB7zOoBbhzc"},"stem_lab/stem_tool_aquaculture.js":{"bytes":2507342,"integrity":"sha384-pDJJKOth6ekrW16+H8vGm/tKcZSohJvh8lYGkZeScYR725B+55VJYjztaxSBjspA"},"stem_lab/stem_tool_aquarium.js":{"bytes":2359728,"integrity":"sha384-6YJ+ydAl9W17t/dEORurWgaXqDn7Ayd5jLVYPsYewiqRuQXwdwHZ7CT3KdNjHjvG"},"stem_lab/stem_tool_arccity.js":{"bytes":391029,"integrity":"sha384-lHPHksYlmmManjiRHmGmgT/Hx0sigDk1HG9G2VOx6+XkPLBW5ncNadgo8yNXRy9N"},"stem_lab/stem_tool_archstudio.js":{"bytes":723981,"integrity":"sha384-P30BIO1JbfTCJT58sFkowdq1X+eWTdlhtc57k7CCBlvA/0X7u3hj/TdOtJsH6XJG"},"stem_lab/stem_tool_areamodel.js":{"bytes":488135,"integrity":"sha384-7hDXerMZ779yAO5RjczEqBkmb0lqBCYVbvz1EVGMPDkyCx0W9iu3qpWzxFb+e4pU"},"stem_lab/stem_tool_areaperimeter.js":{"bytes":452464,"integrity":"sha384-9qY6g6csnK/tYEUGf1K6OqNNzKMazpZVBdt+pljGSlvGwPMxQmJ0B3t8FTVpqxa3"},"stem_lab/stem_tool_arithmetic.js":{"bytes":575718,"integrity":"sha384-1Qmc7H6uBDtJ8scU2gJmBZ20fIDoR19e4d2ZGvLp+hwANd6E+rMrbsFqbqOkaGQD"},"stem_lab/stem_tool_artstudio.js":{"bytes":1497238,"integrity":"sha384-WZI2MEiSyAOPY2BLo+fNYH8KZtSbHPvXuyTc+JCfjZNWaOfI41kPMWgSGZ4Zh8rv"},"stem_lab/stem_tool_assessmentliteracy.js":{"bytes":2256715,"integrity":"sha384-bETF1YbOi3st8/vOQtq1nzI3y+AaGEiXU8Ft9+iTzxZybZp7a3FfuFqC36iWBOWR"},"stem_lab/stem_tool_astronomy.js":{"bytes":2112372,"integrity":"sha384-HShUoHNL2vup09NUgtUMieJ9nJxL1V4KX8dbVA/iYsSJQB+JgjiwHEgi22YY+Y9i"},"stem_lab/stem_tool_atctower.js":{"bytes":487035,"integrity":"sha384-9r0IFgbElAUZvdfIXG9bQbxiQLX+O0Yh1D7w620i1ZusOJTcJaSlynGqAk+/eyXB"},"stem_lab/stem_tool_autorepair.js":{"bytes":2090259,"integrity":"sha384-j1rmUPs9opPt8enzHu3wM6WGxdC5AZWnFQ0J0IcIPvdVlL4kAjArhkHff0SkGGjW"},"stem_lab/stem_tool_bakingscience.js":{"bytes":524262,"integrity":"sha384-ppUQxohx4zni/bou+BXLT1K2oVn6/Y38+lPAv1yzSHzf+TV2Mps4TEXj5DWi/ajk"},"stem_lab/stem_tool_beehive.js":{"bytes":4054604,"integrity":"sha384-23PoBPq6j0WClbm8cFfhDT/MZuRheq2lZwPiv0DwQbUFcitOtVwumoHfdN5qtKBA"},"stem_lab/stem_tool_behaviorlab.js":{"bytes":438528,"integrity":"sha384-Nt/EU904swcai1FWP53S4XZnbv/r1n8uurjWbpgjD/VCPaN5uEdGoXN7hubv/5L4"},"stem_lab/stem_tool_bikelab.js":{"bytes":598099,"integrity":"sha384-rRTVoXmNqehW+gTK5mFE5FliHlqMaFJtNU/rNHu3EYojahsupd2pbrSl3Vq6dgKc"},"stem_lab/stem_tool_birdlab.js":{"bytes":5777988,"integrity":"sha384-JZ0nhwxpDa3wrvtMz9MS7tlM7xJSsdnNT6APwDLUo6EHn0ibxWAa1GU8Ie1LrxUE"},"stem_lab/stem_tool_brainatlas.js":{"bytes":2287585,"integrity":"sha384-yS9B6sVqF3+p7zoPIUVEpqGaHpcc4/x/Z30C4dNBqWKbbt/v9IyRMMXKpIg59D+F"},"stem_lab/stem_tool_bridgelab.js":{"bytes":1229907,"integrity":"sha384-ABoHB8Fgg5f1fOIHn5+oFG56dW2Vv/3AbiERu/QXwnoshp8xWjYJAf2HRYYHXkLh"},"stem_lab/stem_tool_butterfly.js":{"bytes":755716,"integrity":"sha384-LjVEP2e5OouGEjgA2DMwlXBtKpdndbdU192dNcLw/Qh0+wPSRtkEn1rfC9WPkG47"},"stem_lab/stem_tool_calculus.js":{"bytes":713372,"integrity":"sha384-y0h5OMJNEZXMeuumDuhXR9SGHWsr3jvNOaSj+wR1EPevrZvaXhPVIU+Z7vgILd6Z"},"stem_lab/stem_tool_cell.js":{"bytes":2714301,"integrity":"sha384-86K36gSdBIE+AUoCflCMpx80Ux1fppDiSHPDptDTfbdKGHtyoTode0fRYH3X8tlt"},"stem_lab/stem_tool_cellatlas.js":{"bytes":339252,"integrity":"sha384-N5syI/SFEQzclOkSlEhOcsFuxetiOp6QKYiUwoX/A74DYbaH7FkgiudQMZ7vSqK1"},"stem_lab/stem_tool_cellular.js":{"bytes":599891,"integrity":"sha384-htmufGNq//QnOP3HNIVVDizXLZajbgJ9wMoXArZrVDmxih/VIEf8lGEjzFHLw9gS"},"stem_lab/stem_tool_cephalopodlab.js":{"bytes":2814973,"integrity":"sha384-Kl1LUx6eiYLiE1BT8657r0J++rloB7CL0umvjNGC2BeSb1ZaAQj3JtklTPqPD7/I"},"stem_lab/stem_tool_chembalance.js":{"bytes":953399,"integrity":"sha384-MJuexfFfUXuoh0YDahZ6wVXh0qE1CMe9cWMWRY6sTM83uzrCzU8dBI+lTg6b/hqh"},"stem_lab/stem_tool_circuit.js":{"bytes":2936863,"integrity":"sha384-+5RRKFlIKxefugXEE4hWjPE5/GNAEtgkD1hVM3YKWF2A2Btcm5RzYF11t7WsMDM3"},"stem_lab/stem_tool_circuitshelf.js":{"bytes":56963,"integrity":"sha384-HhoBTEEPqqvGQ9Z7hzsYF0uEpVcQmdACBtexJMrHTLYhvFZlwu8ogndMaIA2H2GZ"},"stem_lab/stem_tool_citylab.js":{"bytes":754938,"integrity":"sha384-wcScgNPyAdke6IEuTLeKgqyiuvRvDaYqgppA6byXehbADjYlBxitoFqHwevO5b7L"},"stem_lab/stem_tool_climateExplorer.js":{"bytes":735612,"integrity":"sha384-clcCsFDMCXqgNFGK1GFsnN9CobJRJy7ghDd0oj58545sjr+HrHfEqsNu+TxWRFiq"},"stem_lab/stem_tool_coasterlab.js":{"bytes":830146,"integrity":"sha384-95OYUENAYRt5VzjzYDI3xF0oPQXNXOv8mWpbUTbtPPNeSrgsZXf0gKhG7FsDjdKp"},"stem_lab/stem_tool_coding.js":{"bytes":495710,"integrity":"sha384-vLNAG5x1ZDGjEgk/Ex26SIkSFTnn3mZny8lCI1EC83aFkdSd60l0c4lVZ7Ti2yJn"},"stem_lab/stem_tool_companionplanting.js":{"bytes":1639375,"integrity":"sha384-lQ8njhOnnbZPeUAkJ9qvwtCnmbDFy5gvuZDoQ2e74ZKrUtyc04RCFyuzNFxiaXwz"},"stem_lab/stem_tool_consciousness.js":{"bytes":425935,"integrity":"sha384-gDWKhNL1q5zBw/B5nv3KlhrnB+d8VzdfoxMKAre8Ww2CooRZNqvBIf3pDodaPYwo"},"stem_lab/stem_tool_coordgrid.js":{"bytes":515039,"integrity":"sha384-OQJx6PrekkS0hfZC5eIbzHNgwPBcB6VqFaQTan9oFSDP3ynzfxphDbuDQ5awTBrO"},"stem_lab/stem_tool_coralreef.js":{"bytes":2566855,"integrity":"sha384-RQuf0PY1WZSweHskOOMRnv/nmtJSoE+T6Kzo2WEXR5DpS/mP0O50Beg9H1OCf50x"},"stem_lab/stem_tool_cyberdefense.js":{"bytes":784414,"integrity":"sha384-0c++CZD8EPgg0rNXbaktYpd8si4i/Rn/j/3mQPcvrSYBXk12yaOniMQNyN3+EhXf"},"stem_lab/stem_tool_datalab.js":{"bytes":326218,"integrity":"sha384-NC3rpM0mrr3Gcx8u1+MhhFY4FK2hNxgQVcHxVZowpQS9tNVwJEDZ8W7LipBhGO3o"},"stem_lab/stem_tool_dataplot.js":{"bytes":558629,"integrity":"sha384-8ytTqapc/jc49czyMGdnbnUk+POY9yx46MOTsFUtj4fosJLXJBCMYLnEslJuyV4Q"},"stem_lab/stem_tool_datastudio.js":{"bytes":410811,"integrity":"sha384-38I/Zzu+tpFSgzMQeAUsBiegwfGkpOqTAiBXD2pUkF8WxujmgsV6P82k2J3U4Rll"},"stem_lab/stem_tool_decomposer.js":{"bytes":488044,"integrity":"sha384-tV9tS7jsgbcbFcxj60mkOvIwpT/r6Df7AWWhk12z5FnYKs3ugAvRzQYztIlZPVy4"},"stem_lab/stem_tool_dinolab.js":{"bytes":2864729,"integrity":"sha384-xzjbhR4eZIUPC1PlkMjJfS/DK9FXaPhVXplNrjUjLDyTQ1CZkczmzZtmLzgHG//9"},"stem_lab/stem_tool_dissection.js":{"bytes":2762306,"integrity":"sha384-ke1P8SyJs/5DiKYzKPJagC7ILXeO6UjGQg6Jx6n3tTCupriZLMKADuucHoatULqb"},"stem_lab/stem_tool_dna.js":{"bytes":967324,"integrity":"sha384-9hIOjBQU4C/WXWwsGIOsekBOF6KKfpsm8KyPZ+7abiJsoiigaPkXVfXRVgu9ihqI"},"stem_lab/stem_tool_echolocation.js":{"bytes":488435,"integrity":"sha384-ThcNWMRxbrGdhM/pYiDQ93h+yZOD/U+UXHT4STK0Dt8uF7S42KD2ocxJcxBdqbEX"},"stem_lab/stem_tool_echotrainer.js":{"bytes":332180,"integrity":"sha384-1MfbAj0M7v81rGPp1VLWbv8qEKLwSyb6UH/xUKCZX2VtY70u9Ai0xIYMVCpWBrus"},"stem_lab/stem_tool_economicslab.js":{"bytes":817053,"integrity":"sha384-8yCUfyu1OiWX0SYJQRXnwmU7BqC6qscAd2gEq0ouk4UWZPbzOqOrkAsIYzgjInP6"},"stem_lab/stem_tool_ecosystem.js":{"bytes":1537821,"integrity":"sha384-kyI5dAEc2CHaW6YnK9O0kl/JBKaSO8zfELRlmrbLZoZ7iLx6++WT8zNlYENMRrdQ"},"stem_lab/stem_tool_eligibility.js":{"bytes":107480,"integrity":"sha384-WMBNkpPc+iKUpmFkA081m5gfgAY8gPEpbcBNt0zUwoYwI3TKt4dgf1mEF8RG/+dD"},"stem_lab/stem_tool_epidemic.js":{"bytes":647491,"integrity":"sha384-pOxonbU8wkBhH2xGbrVVlv47qxhAwq0mdCkCXj2y6Rjn4MNCM+HAHdFCMsz9PvAE"},"stem_lab/stem_tool_evolab.js":{"bytes":2501200,"integrity":"sha384-V0KD6LrB7w7AES5iSZT1XQuka3+MbE3xwHmuaBvBQrkBE+BesLn+vLXh9yfhkbYr"},"stem_lab/stem_tool_fieldjourneys.js":{"bytes":168224,"integrity":"sha384-9d+IN1TfNras5W3TLjt2keuMTWhlpCfu0Q1jdcjByGgTTqi1Z8JGRt1qhrxmfYuY"},"stem_lab/stem_tool_fireecology.js":{"bytes":848578,"integrity":"sha384-4wQUZQULrR2EjTPFwR9gyE7N+F8EFigUod8f6LtdYhNFOpp3f6gJzM9UC1MCpqwy"},"stem_lab/stem_tool_firstresponse.js":{"bytes":856438,"integrity":"sha384-kryVc50ZILnOGiS7fj+LxNUttThsGAWQnsrYn5Y+GoD4Fg6FzyFyqw9MXTcx5sEu"},"stem_lab/stem_tool_fisherlab.js":{"bytes":1916632,"integrity":"sha384-dflA/VXgVgr84UdOfgt2bGoEJMXQ18LMInMFuWZ4VAPJIVCJA1ZiXeTtgei3wnmi"},"stem_lab/stem_tool_flightsim.js":{"bytes":2769973,"integrity":"sha384-CqCbsfAPlDrfPOPicXnKgoZKVhmJ+8Mr95s/NKFrIDuTmIcExKzHYYCrKn1WXcsc"},"stem_lab/stem_tool_forge.js":{"bytes":180152,"integrity":"sha384-XE0W4g/17h4lQaTuw40mDHzYjFeerz2qIW4+JTjBfvl64VGyboCd9UoQT2ctNt0N"},"stem_lab/stem_tool_fractions.js":{"bytes":1055844,"integrity":"sha384-N+PkS0WX8T7zrU9/kEc/N5dt07f4X99Mh39tp2MC21toPDsbhiDjWVIkhJ9z0C7m"},"stem_lab/stem_tool_freeforms.js":{"bytes":136491,"integrity":"sha384-838vKjTCpUea59PIWTZNeA4iZAp5juI/9GrkA5xtVy5FAylNUxfGR7hABd+A0Xpz"},"stem_lab/stem_tool_funcgrapher.js":{"bytes":347267,"integrity":"sha384-jWAWBK5bLqXAZgxr32QFNp9oHHrukJYh9hKJ0gPYKw84NXwjGvseICeGpgUVD5S6"},"stem_lab/stem_tool_galaxy.js":{"bytes":1785197,"integrity":"sha384-TzDidZKDCOhcuzHMnRJym9QyagDkIctogfQiiwHi+rRLfcpD1r0wFUnpG4aBpml9"},"stem_lab/stem_tool_gamestudio.js":{"bytes":280355,"integrity":"sha384-qku34X1/O7KXOUZqfA1PTI7thobawSLhrLXij3iVzBv0hXbhLnIml3qWdkM79LWk"},"stem_lab/stem_tool_geo.js":{"bytes":551788,"integrity":"sha384-/DrWAm7ocXKP7C4ddLZMSVls6J782AD3vxCU3rkMesU9ia7XZGIvNfC+R4gHGVo7"},"stem_lab/stem_tool_geologyexplorer.js":{"bytes":1169231,"integrity":"sha384-PiwarK25TMRWOlRkgIXO4c57L/RnuJaCWq38diNRtEyEC376udkXosquGfcBoLKm"},"stem_lab/stem_tool_geometryworld.js":{"bytes":1621760,"integrity":"sha384-NAdTYtWtbEgUN3CZj1k49N1AiF8Z1bFzLin404Bz0f1C3o1uOm4pXwwVTOOE8hJn"},"stem_lab/stem_tool_geometryworld_builder.js":{"bytes":745007,"integrity":"sha384-o5zbkQD8b5yWlbddljCqodEVN9vJcewk1e7FqyRjySU1v2Zb3cRfn2vqHtZaW786"},"stem_lab/stem_tool_geosandbox.js":{"bytes":777234,"integrity":"sha384-k5GSEmsEJ7YBXT6uNLaJsoQNTXES3kUVdD/umz9788siYQrcvjZNaVoind3vBd3M"},"stem_lab/stem_tool_gisstudio.js":{"bytes":781473,"integrity":"sha384-msX21tY6+Qns/QjXbd23Lt03LJmVWBiX2WNdg9+/gbAkN+Qcl9hELdGmdbqjW3Xc"},"stem_lab/stem_tool_graphcalc.js":{"bytes":282355,"integrity":"sha384-nI6DMibnKAjN+7OyqiUs/SzyAi0/GcILIphZ6DRqCk2XJ7WVim/klLMoJER+Wlwo"},"stem_lab/stem_tool_heatlab.js":{"bytes":778084,"integrity":"sha384-CcXbIIOnsKMxGCW1hbXUMQC9PXL4FBFzzUgxp4Cq/tk/L2dikvnBRQ0Q+011tgcm"},"stem_lab/stem_tool_inequality.js":{"bytes":443620,"integrity":"sha384-KISKpuuhxVOUn4xZrtXtePDlbtcSdmaDQOteONUX7g3DaLmKh/C8uSuFP55Y9CI6"},"stem_lab/stem_tool_kitchenlab.js":{"bytes":762737,"integrity":"sha384-n1kbQUj8OfesL/g0SKXGBnOk4bwvRRiwmKDTDnx8HrcEihUzwV+8+BzVI3/jDeU1"},"stem_lab/stem_tool_lawnavigator.js":{"bytes":105393,"integrity":"sha384-iHDuO8IMkmHjCK+Ulz7/JnTGBycndI4aAjDII1+iAUWwUVDHUl275DMcmmJA40RI"},"stem_lab/stem_tool_learning_lab.js":{"bytes":2387055,"integrity":"sha384-Gz8v443JCNrFb4fe7FCIT5sXGHp0b1Ko/jHvNZeeyM13/Haf5t0BmXx1wrD/PwaK"},"stem_lab/stem_tool_lifeskills.js":{"bytes":2043831,"integrity":"sha384-IRgha8az4AjdbisaA20+Hw0VHSt3t9MjMHNGtCjchsa/HaNXzBOA8+fHTHyvmyV1"},"stem_lab/stem_tool_llm_literacy.js":{"bytes":804015,"integrity":"sha384-iVR+8q+d4Z5MBMrjc1Gz3Pfzb3HcTVpf156Gv8QXTyfA1+Syj/p36y6GLotFJf6h"},"stem_lab/stem_tool_logiclab.js":{"bytes":512864,"integrity":"sha384-US1kmHlhgkkdCrdYsY8ah0ypRjPrysMfrSOHLtYyxYyY4MahNQf79vdUOljrQYLM"},"stem_lab/stem_tool_lumen.js":{"bytes":343644,"integrity":"sha384-Xu6K5tHBlMPPR5g149iDiNFP2aoqQPnmQz7DyPm4wUAikeJ7iQXkNoqiEb6u2Nex"},"stem_lab/stem_tool_machinelab.js":{"bytes":1415279,"integrity":"sha384-O2vHx0Z4WNYcJqvPctRyvrW4BmCR+K7EnSIHoi6Y5yz8i1z/NEvCwQPzVx0uRw6g"},"stem_lab/stem_tool_magnetism.js":{"bytes":1384150,"integrity":"sha384-V0FZEL3bk7Fcg0CPDpu3QJ8ChaPsogJNeooOyxo6w/G4b/okoXsq0/SN0wKzbUsk"},"stem_lab/stem_tool_manipulatives.js":{"bytes":544262,"integrity":"sha384-GCGdobPDFZPs9fwguQouGlS6HJOwD7xekeqQ7EAdnUb1nJEovXrtsVQH1me45ieH"},"stem_lab/stem_tool_microbiology.js":{"bytes":1265779,"integrity":"sha384-69TwBJiGOxWAfL/94omQcV54qjAtmYhqKbkSOgqBJD0902T69FtYQgdgmqyLhxvL"},"stem_lab/stem_tool_migration.js":{"bytes":1194151,"integrity":"sha384-JP5oQlEXFoeTLejcUbUOZUkC7Kiv/wtoaGY2I4BCXk5/wJ1VbO2HFjloP5xVM2Ml"},"stem_lab/stem_tool_molecule.js":{"bytes":1088683,"integrity":"sha384-zZguQ2GGWZotj9KMCs2JwoNKRe/TMAM2s0AkPNn75JU9RhlIuJ/tU0DFoQ2A1Y2Z"},"stem_lab/stem_tool_moleculeshelf.js":{"bytes":58382,"integrity":"sha384-7y9qRDacniV3JNB63YiAeNbIAvzwMg2x0I8HyqmwyxjeKbr9ujLwyPIwF0p4SlAt"},"stem_lab/stem_tool_money.js":{"bytes":782772,"integrity":"sha384-bO3jG30F4nozECLd0Gyf9OE3iw5Kr0kcVyvGUqSkVx+Yc7e2GRCoMfNSmiAgYc4M"},"stem_lab/stem_tool_moonmission.js":{"bytes":1749048,"integrity":"sha384-Nyk93NOiInn3HQSCl7HJlxbRsPd9gZyDgFQuwHM38osEv6jjYL9Lw7Cayrh4ietG"},"stem_lab/stem_tool_multtable.js":{"bytes":488398,"integrity":"sha384-zardkMORzO3sUB1Y0ADqs1LM8cnthBmorT9nGn+1DTtUNPUG1LThAl2ow6KeIcRV"},"stem_lab/stem_tool_music.js":{"bytes":758321,"integrity":"sha384-Bcv12wImJr7QnrujHaERXnLcrDgiTfwWTuL8gYMrKZaalir0JMPMAWM43J7P/eu6"},"stem_lab/stem_tool_nuclearlab.js":{"bytes":810628,"integrity":"sha384-DoBSiDD/06zOlx68Vo4x7VJtBcEEefi5rSDAViW6Fbo44l56vL5xZVsXb9RA7kFO"},"stem_lab/stem_tool_numberline.js":{"bytes":714708,"integrity":"sha384-Ffry/DP1Ji0IguC1WUF2NlC7keNj+kV3VPGqmuv1FWSm1C83V3yEVPTep5b7VOPu"},"stem_lab/stem_tool_nutritionlab.js":{"bytes":2057698,"integrity":"sha384-DeAtniWlZlct79yFX6aJjh8aIBxR5cuJXEhkXICxbaLwsHik8+GuOhMrC6ydz+Ce"},"stem_lab/stem_tool_openbim.js":{"bytes":119999,"integrity":"sha384-47RrTWos+eWEyb3Ed3adWTTydGe5lZ5SihQ118ux9hfAg7QUn+r4Y6SidLuc6uhz"},"stem_lab/stem_tool_optics.js":{"bytes":2692334,"integrity":"sha384-dAkr3eow8ybLqKDOTCBJZAuHamVjoV1n/ND31z5gVMHUJpUFPGeJm6gIftRo5BsY"},"stem_lab/stem_tool_oratory.js":{"bytes":528751,"integrity":"sha384-N2D25MV5tw6pHCRy5Qb6xrprbuRyAwk1fQk6W8G6CC0BHbB6rmEaM1n1uxeAoy+X"},"stem_lab/stem_tool_organismid.js":{"bytes":133456,"integrity":"sha384-Ojv4QDeqGNw6KnmAWHeOj67vjLZS/AeAFq0v3muyWVwIeNRARP3XNXpvSezEStYD"},"stem_lab/stem_tool_papertrail.js":{"bytes":355674,"integrity":"sha384-h8s0GST9WGfZdLg86mUiXKmfEDsKAgCDLVC82VuQd9pxodqPr4NeOG3fnDzP24eY"},"stem_lab/stem_tool_parentinglab.js":{"bytes":141207,"integrity":"sha384-Jgx8UOuu/C5gNlOXMpwrq17TC4+OTe0+blu55MsSXJqmnwvcRDzcAJD3qVPnIDIX"},"stem_lab/stem_tool_particlelab3d.js":{"bytes":1129250,"integrity":"sha384-7Fb8ppD1oriBAwQqr6CyrTwhJeLI/AXNjHbaKa38ljFIWaDwvQiiTWrICvfo1t+E"},"stem_lab/stem_tool_perception.js":{"bytes":466086,"integrity":"sha384-PTv+9nZQ2vS9eoxXVjfOgXiqnPbLT+w5IAbdHXVyTCJTtSH3chCP9Hzmo/Z/6f/T"},"stem_lab/stem_tool_pets.js":{"bytes":1403915,"integrity":"sha384-xGxlgpCqn20WiMLv7qMiNisZ9656roLcMrlkjjn1GAffi04xCTqfch++SeYkYSrz"},"stem_lab/stem_tool_physics.js":{"bytes":981899,"integrity":"sha384-nY9mtE6Q7ZbQc1n9zuM71hbdXWKLQX7R6n22Z029GzVNCi7bgscCYzdPEuvu8vk+"},"stem_lab/stem_tool_platetectonics.js":{"bytes":3242559,"integrity":"sha384-fOqThmC3PX27pJ+zeQ9jJ5I7Qvl/NW7ztE1PlORX7KKoY7jGfw4mgYIN1xfiPRhd"},"stem_lab/stem_tool_playlab.js":{"bytes":489692,"integrity":"sha384-cyrx0DzjthJxS2EiGq0LHDeGNS6AQ1wGtNpAjOKNwkOlSVAB4oqlzVmB0PPdkiaB"},"stem_lab/stem_tool_printingpress.js":{"bytes":3155463,"integrity":"sha384-nFQZBtHvRo4oYGsuLWIgYFyXFzhPqQxtd+VPGaUMP8xId+G3gaywNx75EepOgA/1"},"stem_lab/stem_tool_printlab.js":{"bytes":350759,"integrity":"sha384-GDSewVp39M0paFsI2zmsOvM58gth785dD9pG74FN/nXA5Iv5QrwMP0s81OrOcTfh"},"stem_lab/stem_tool_probability.js":{"bytes":530918,"integrity":"sha384-1HhLNtHigkximDN8ZMPWZ1GVHnlTdzou0zWjm/8G6Ejw6F37XOXajsz969GzpOE4"},"stem_lab/stem_tool_punnett.js":{"bytes":489769,"integrity":"sha384-lLk8SlvWLH3FqrlQckYXpTNGjkXCyUKtfpYsXOQPoKDG7nkbZ7c8gjQFm/QnH5Pz"},"stem_lab/stem_tool_raptorhunt.js":{"bytes":5946893,"integrity":"sha384-wL4LuEt+OA5W/1u8goMx9SRl7eAS4xOGdKqLqTAUy1f5ghFsKfZ2jYRTYJsG3syr"},"stem_lab/stem_tool_ratios.js":{"bytes":598263,"integrity":"sha384-d1IOAj1Uxu6q3cNExy0+KD0q53BIF5BG3mkVZF/fbftPfuq9up1UH/rXvmRVoGGl"},"stem_lab/stem_tool_renewables.js":{"bytes":1779487,"integrity":"sha384-80bPqJG3URXLpxLzec8poz4yY5bCc/ATeb+UEeFUPZMCECCYIS76RZUhbP5D8ve1"},"stem_lab/stem_tool_roadready.js":{"bytes":3731784,"integrity":"sha384-tVnbRArgADg/8focCAt8WmwmdKLMJQiJIbG2ovG6jWr4W2y7EVW+t+5wD/aAVq8b"},"stem_lab/stem_tool_rocks.js":{"bytes":1865196,"integrity":"sha384-YiQWnXTKhcjlGBDhRank3unI/EQjgQ8B1BZituBl9yVQ1fVs9Yg1/E+L66kiaR5U"},"stem_lab/stem_tool_scaleexplorer.js":{"bytes":4548413,"integrity":"sha384-tFJcPttOKLfvWdRt8xiQ0rggiWHIrr1Pi2dLIUQdabsgIi2GyCE01nbkp3jnumCY"},"stem_lab/stem_tool_schoolbehaviortoolkit.js":{"bytes":556078,"integrity":"sha384-+qKDeLSBruZJtRDI+/0TJtpD6D8g+z2s0+TtxXNqQCTT2W5v3BUUdNwEjxurzodT"},"stem_lab/stem_tool_semiconductor.js":{"bytes":614607,"integrity":"sha384-195LPycfk32TFNK4vTfu9mMziyukCrYBpSsEg/2Vt4ZLieOB4xYpdXd3CbfRpZXg"},"stem_lab/stem_tool_simshelf.js":{"bytes":55821,"integrity":"sha384-qTKiD+fcXSxt4NsU0B4j1Z1cQTfoHAqGOAcY2IB5tLAYah6KK6stDU9DZjEz3viN"},"stem_lab/stem_tool_singing.js":{"bytes":922912,"integrity":"sha384-zrtCZrX8zuqoKea8CT5lZSFtOp5StGdcZEECa0UBcTr4ISEoxaWl5DETagE8EUbR"},"stem_lab/stem_tool_skatelab.js":{"bytes":855697,"integrity":"sha384-SqBlnnIbzxS0DOoOOrI/XiBwJlb9pV3/1wDGxpGD2HELbimG4yGtagUCgNyHu+hR"},"stem_lab/stem_tool_solarsystem.js":{"bytes":5534099,"integrity":"sha384-fz6otGJN+pSioNeyv6v6O3nHTYtts9s8Z3JUhg0rEmECCwxmOBBOtvbXvc3izhT6"},"stem_lab/stem_tool_sourcebook.js":{"bytes":845195,"integrity":"sha384-HRKMYdukHyYR7vqOVfjekYlkvX5ywygTtJ0Tpy+nqR6nxAXpk8MXw8SA7xNY9bf3"},"stem_lab/stem_tool_spacecolony.js":{"bytes":683755,"integrity":"sha384-RFMikWCgTrkfMLjya9nwdq2FiWQT4JiZOfMR/rqufX9WYysEj6twHFj+e5Z+C0qs"},"stem_lab/stem_tool_spaceexplorer.js":{"bytes":503747,"integrity":"sha384-2ogCUZu4WLHC3GI1sCTjVCgbNZSOzylS8t9RZN1bN56kZ0YhgrJE8Ki8tt7Ap7Wp"},"stem_lab/stem_tool_spacestation.js":{"bytes":3049929,"integrity":"sha384-RvUq31OL5D7iXqAgGvQDcMO+GYrOt8/dEQDUFmMhWbIJ9/TnlcwoF0yjpbcaa78Z"},"stem_lab/stem_tool_statslab.js":{"bytes":714964,"integrity":"sha384-cd5OggGtM0Yu8pK3e1EpF9BVV18ZP/WBo4r72KlpK9efJ9fJtOApVyQYIpfaPt2D"},"stem_lab/stem_tool_stewardship.js":{"bytes":353913,"integrity":"sha384-cqxyCE0CER2WXsJUKR3D+DW8AGLDfXWddD2kQ4v4AiKj/UeTwUIEMRRTJzSq5/pO"},"stem_lab/stem_tool_swimlab.js":{"bytes":521278,"integrity":"sha384-PIeqB5n///CpodWSlit11XaWxSsVVU4FP0DADKuHvOD2nGB333WddLSEMF+HqNzN"},"stem_lab/stem_tool_throwlab.js":{"bytes":734440,"integrity":"sha384-nryYMllcys4lyBEgmWDlkxN0OGE03OLeWhJpUZuKCt2aUqJPB1+Tir018pXjVXQn"},"stem_lab/stem_tool_timeline.js":{"bytes":103550,"integrity":"sha384-OxIX8uZiY/r9Jqjls2BlSDVsb9MHeSW0vzW1MT05TT31FwqriEAdHMkAJ3Zg8Yhk"},"stem_lab/stem_tool_timeschedule.js":{"bytes":150409,"integrity":"sha384-jYfv5W80seYJShJ9OltqfYVJW7cPDHXp0QUg6g78IQkxaoqpLPwCz48TjjSfb6CM"},"stem_lab/stem_tool_titration.js":{"bytes":938142,"integrity":"sha384-WBiN+Ie/p3FNmphl/TJFl6n3Zu2lXnK2FKRLbWfNwsKOehQk6o1h75xXZXfOlWD0"},"stem_lab/stem_tool_trajectorycomputing.js":{"bytes":342682,"integrity":"sha384-uFir4MCoORfPj0725qQEuXZFG5b675+Fezl242zlQVtOeU8GtY6YE7IX+UKtSTc3"},"stem_lab/stem_tool_treelab.js":{"bytes":1054325,"integrity":"sha384-dvWeTVEopBzbxWT/+ZgLWtoPD9TmWbaxq0oOvcFrQgIj7BpWygoHZpCZwZ983Yxw"},"stem_lab/stem_tool_typingpractice.js":{"bytes":1486653,"integrity":"sha384-q65Mc5a2Hy/UEaGWotMhPC8+78EW9d4t9vmR4vi8LuiVjTf8ePtMGJ1PguDan2qt"},"stem_lab/stem_tool_unitconvert.js":{"bytes":578228,"integrity":"sha384-a+VS0tb/4yH9Q0UX7OjC23Rpb0i99jBsFuHm0wxOgqJetxnWFBWDUGImDsAQqRk0"},"stem_lab/stem_tool_universe.js":{"bytes":1377626,"integrity":"sha384-6/K9V1yZcl62G5hhTQGW2IWz84hxxmS1xv9ZgK4LTRqgmcMeaz+Kz9zUIMhT/xF5"},"stem_lab/stem_tool_volume.js":{"bytes":462137,"integrity":"sha384-TBqXExRNBkoBvjjmH5Bs/Z3NbGlchDQLDQIXbDOCPJLM60KBuDWu7VLXBLXoJehW"},"stem_lab/stem_tool_watercycle.js":{"bytes":4125025,"integrity":"sha384-ryIMnaQIOp3e6Xf3Bs7AlaLjhGtPUSLCMyi4gWv3cqR+o3/F+XBFC43moa/SdZvz"},"stem_lab/stem_tool_wave.js":{"bytes":972891,"integrity":"sha384-XtCWXMYk1bO7JcdnFj/GsCNU4v4DzPtvAyaJRR0WTqRH53YUEyKa+iJe8VBb46V/"},"stem_lab/stem_tool_weathersystems.js":{"bytes":1426999,"integrity":"sha384-0rQAwNbt3+EMUf3duJLFNvjUoSw2tapEjclQ8Tmsf+6kDwgJyobqW2dX4GNvJXJ8"},"stem_lab/stem_tool_weldlab.js":{"bytes":3773354,"integrity":"sha384-AY8lYu66zAJ4xtNCDIfhjW6gsZNMr2pL2HIt8uAfZIZTZnekvWzbOkObzCmM2SZ3"},"stem_lab/stem_tool_wheelandfire.js":{"bytes":676328,"integrity":"sha384-2ksG4x7gJeL+ArpXSS7SJFHkdPwNUeQlCfmYdav9QEh/u2rte+7PZl40qf3IgjTL"},"stem_lab/stem_tool_worldbuilder.js":{"bytes":478125,"integrity":"sha384-MC8OSet4UNVemE06v87U0N/0iUEWL2y+4Ed0UeuB4JM635HNtD5XrtYfRGzW3lQH"},"stem_lab/stem_tool_zoomgallery.js":{"bytes":154933,"integrity":"sha384-Sl4AAqHnUkrYgzJjc1lHjE2cek+4Ls1c8+8NFo6qfx5GB6LzR6zh/EyPFYTZpn4l"},"stem_lab/universe_flight_scene.js":{"bytes":225430,"integrity":"sha384-pu0FQhcmrbENXTB6myAvBfCN/MWLZRIdu1e2JQhqXoiET6h3bEPPFQLD/+330Lez"},"stem_lab/water_worlds_kernel.js":{"bytes":37597,"integrity":"sha384-SkTmTWKte1XU+sit/y8wjPPLe+Pu/QwOgoWETdE0LTpPtl97ti0C3FSdo98ln5Jg"},"stem_lab/water_worlds_view.js":{"bytes":141236,"integrity":"sha384-RHqZMVlnOBKJtHxO4wB/W9IxJFO9Hj2Z6z3Vs4v4Mzti0pYGr+WY1htM6uFv7D0p"},"story_forge_module.js":{"bytes":853207,"integrity":"sha384-s9H21UsXXth5pXYLKVVLbiB/KBmSkQX24MztX64g5+YLxE8mvXviQPll6/cnnuIE"},"story_stage_module.js":{"bytes":225087,"integrity":"sha384-9MZFI5sjG6xzjJGi3BUyWg/IIxuEEBnONdKKAwzSYFvVDc5bo+jYjG4T2+eY9xMC"},"student_analytics_module.js":{"bytes":859809,"integrity":"sha384-fqEEbWRz7hfbW15ppMVBD4alXTWdDHmD8vy1RLViIx1nRaVkxGeWcMFv7pNfdfRN"},"student_interaction_module.js":{"bytes":112250,"integrity":"sha384-bE/RBMUfYvJYemBKCuV+X+IG0w9UBTn43aSJSQUgr+LQ3iP4moiXGJmLotWii0/k"},"studio_module.js":{"bytes":626591,"integrity":"sha384-Pk4nWVlFyv7GSmqSKyyQbT7fxHlqKqE21RMqCETpKBN/VbhApAdJz5KFHQtWUyhc"},"studio_response_module.js":{"bytes":55405,"integrity":"sha384-mD2Lg26pbwbsRNkFIBfEdQJv8uJrK6qT7/wRjcP8e3rZ7p4j8QkBQnDJQItZAftN"},"submission_crypto_module.js":{"bytes":138369,"integrity":"sha384-gYbk05r86xOWctxeh+orY+Hu4fq2shCJsj9rzSvP1GaoqYqoKY69oggjYz4kmzwn"},"survey_item_schema_module.js":{"bytes":20357,"integrity":"sha384-JLl08J3nS6SxCMk1HkbR89joC3RjPYOJENd2VkTsJqG+Rgz9EpW2JY74bVPQFwiQ"},"syllable_stress_en.js":{"bytes":29571,"integrity":"sha384-TGI7bN7LGsYFEG15vmZLBusrGzx9gsGul2UR87SDXcqJ37WbcwLZPRkyM9rLPT4v"},"syllable_table_en.js":{"bytes":689053,"integrity":"sha384-R5uvqDqPdYWfyrz6lnZe5qLx2mGVx3YPv5hk3I66Z6175W31m1eCsxYsqyK96pKQ"},"symbol_bank.js":{"bytes":28855,"integrity":"sha384-kzTuuyJfjNBUAJyjCSzpWv6zew27SriQHXiLIF3f7Zy2XxEXfBzD3ZXYHbEpVZx2"},"symbol_studio_module.js":{"bytes":1364344,"integrity":"sha384-KHsVu2F2omkHMNwfG8uXoltLka2boAe6cCIM+5Nt+HVbUKhMLKhKuhq7z/IVSUpN"},"teacher_module.js":{"bytes":1321966,"integrity":"sha384-d3xrNmwr5iMjgEChGc3vPvT/gtaQb2rxwWDarSrMxC2+jnhba4i6VoHWcTJGiGD1"},"teaching_workspace_core_module.js":{"bytes":56154,"integrity":"sha384-LSpDzzjRZJZIRZfSLyKgpooEI191w2fHW0omyKk6E9f+YfOtx4WfQvygBXXVmClR"},"test_prep_hub_module.js":{"bytes":2853222,"integrity":"sha384-zLhhaWcHN1RSHHnxpzLGBLNqMsH1RkDyxyhVoi41e71vfwFWhSJsE2USMVjHxclr"},"text_pipeline_helpers_module.js":{"bytes":119944,"integrity":"sha384-i/AOKwAO2bl2bCuFsLBu0wQZnXkUXFe2T53F3PFgDOO/9O857UIi0aqHsiydqE4x"},"text_utility_helpers_module.js":{"bytes":54909,"integrity":"sha384-cCAmKIDODlVYTe1MZRrtbw9Lg+UHqe6ChSOIr8qmcxJfQvHS/HYpZCh6cmRgeFgJ"},"timeline_revision_module.js":{"bytes":65233,"integrity":"sha384-lbCujwl/vmH4ho3phm1IEPeKMLUXp1uBRVV2zxlU2O2bkkkbUYYBwlq9RyKtvgzt"},"timeline_studio_module.js":{"bytes":68706,"integrity":"sha384-9OtZMSO9r5v29ZGrQ4TodfpDmYVsXX/C/XqTE16/Wxesc+937CwRFvq7N9xbpobk"},"tool_catalog_module.js":{"bytes":13542,"integrity":"sha384-bu020QIZA+6+eCgqZBcNWhsLHwpbDvyAs7mcGvlyQRMg7/bur2cr0TjFotA96NcQ"},"translate_loader.js":{"bytes":8743,"integrity":"sha384-NS2TTW9GeOn8K8B4kCcjHgV6jk/1qi6Gt1fJO08gtaqFXROxt4DwboPn+tvxO3cp"},"translation_feedback_module.js":{"bytes":30828,"integrity":"sha384-ilTWVU7ZcdTf/mdurVPMPhEIKgEhvlz7iHzwn1459Xynp975OnRWu/08e3beKGKW"},"tts_module.js":{"bytes":153939,"integrity":"sha384-6Rmtg5LgkTxtohNorsUcc4xgzEeG58azFR0F1P9LGRIh6GwrnqULGxjw7dLVl6Sf"},"tutorial_compiler_module.js":{"bytes":15311,"integrity":"sha384-HXAsZN4NaVbK3FNSLun4T0VUP/iyfPxGj4Q5VUhacg27Kr2oa1k9mcBXFSeOS4Dt"},"udl_chat_module.js":{"bytes":537487,"integrity":"sha384-RNA/EhL+GgKpLSu1AITP0XKy2Us4JK9igbusW91T9yiH3TDnHrQHMV239TNr/nBs"},"udl_walkthrough_module.js":{"bytes":134534,"integrity":"sha384-ZjeeM41/1EDGj7SNM7g1YCd3SuKfZ7Pn9bJFpKLwToD8GdkHnKXNI09KDy7qk9xg"},"ui_font_library_module.js":{"bytes":86645,"integrity":"sha384-g0Nr7pSrgcLBKkWr+h7meUzUtI6eWCYSUlwyT8XJz4nsRHMY5opyTtQshG5IlGuW"},"ui_language_selector_module.js":{"bytes":32504,"integrity":"sha384-K+M43+bd5ZzncbfvK4ZzrJeSFxPX3GN259Dv+spH4GVKAX073//hcsBlzXBEizHF"},"ui_modals_module.js":{"bytes":159201,"integrity":"sha384-fEIRTA+1jrk81/y8afmbcr/b5xqeG49K2C3lqlFoiZ4lnzPixyXZ7iopTAxVrD9p"},"ui_polish_module.js":{"bytes":11919,"integrity":"sha384-wrzQemdlEmkj46G268YaIzelAYOKuYz+e8HXWx0H2RoeaE+SfwDqbEbYObuwvX9a"},"ui_strings.js":{"bytes":19670092,"integrity":"sha384-ibCG9W6k34BWtuDf2z5/6Ampk4ofeokURhrHCHPU84K/QlxH57n86lJWum6fxs3a"},"ui_strings_core.js":{"bytes":4173865,"integrity":"sha384-EBt1VUlc7nYeTKQygYP6xs+HzMt/JqWNe7z7fL48TfJJl/xWrDQHvNjqXawO/+Ca"},"ui_strings_stem.js":{"bytes":14158256,"integrity":"sha384-IpqtV2hlQkbVGS7zcJCEaoKaRAMH7J9Sx3PnuHi0aeb3hUHnTiWwM0Qyj1l/Fd9E"},"utils_pure_module.js":{"bytes":153472,"integrity":"sha384-Z+B4LyPuovf+eoMInVebrdrEyrKhSjjIYrDZKx+vT5LZH33lo4t74ylSgC53mcKc"},"vendor/idb-keyval-6.2.0.umd.min.js":{"bytes":4585,"integrity":"sha384-We3ydKgdt5FHM0GwpVAj/OogYHFXpnv1111aG9z8raKMqgy3FcUhHs5hEj9Jtias"},"vendor/lz-string-1.4.4.min.js":{"bytes":4719,"integrity":"sha384-+pWnyi8LtZx+cgXfD2arWgUX7pHIaEL215cEPPk9WrsegNlgvDL9DNjaqsceQq6o"},"vendor/three-r128/GLTFLoader.js":{"bytes":96550,"integrity":"sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E"},"vendor/three-r128/OrbitControls.js":{"bytes":26375,"integrity":"sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf"},"vendor/three-r128/three.min.js":{"bytes":603445,"integrity":"sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu"},"verification_policy_module.js":{"bytes":18184,"integrity":"sha384-xk4FuXB4fGdUbr7nRz0SCwJ1HTyTrXrdDIpR1HeUPduU83YXHoBv2Cpm+cgJRZZH"},"video_studio_host_bridge_module.js":{"bytes":36537,"integrity":"sha384-pfV2dyCXPKorHys5N51vXKQ6h4NhlxUuy9RkwN+Ao+Crs/Y01g7BrCo/8HNuJebq"},"video_studio_module.js":{"bytes":349467,"integrity":"sha384-q1EZE+lWKMPCL+hGWLRRhLcglThnj9Bktw7FyZl42Z1OIyrcGUnBMAxS3Hn4X4SL"},"view_adventure_module.js":{"bytes":433335,"integrity":"sha384-TTWAi40Xa/R73t5akB/TwVC5bKWmJavp+Y82NDTBteq4ykuteA9Em5uiIaKfopwH"},"view_alignment_report_module.js":{"bytes":218943,"integrity":"sha384-kS+RwxmRSR4WeNvTPnEUKp1gVw3meixFFcCkHXHF+hcvc+xamY8dCudUXv9MYsmN"},"view_analysis_module.js":{"bytes":189258,"integrity":"sha384-QXqF/3I9DIivK9IyozYKECn4D+MtkIltwt4C1UA3ziFhvEWL+v7ph4wixBLG7uDq"},"view_assignment_center_module.js":{"bytes":86268,"integrity":"sha384-rzFO674FDFHyixNKFVP1duDnHAJBT38Y8q49ZFzQFGkwejgxRHcaXsoeGvcs7JU0"},"view_brainstorm_module.js":{"bytes":133516,"integrity":"sha384-iS3AHPJwVO57a6pOLzmHsOBAWt73R2BeBvBV6qtwxGKFbJP8+ECRm9+AylDN5PYF"},"view_canvas_recovery_dialog_module.js":{"bytes":121709,"integrity":"sha384-ElWFmmBU6UYWjl0X75XCMgKvoVgPSawr1Y/TF1yJLMwPwD2eq5NzDLW/PssGdq01"},"view_cloze_interaction_panel_module.js":{"bytes":51892,"integrity":"sha384-p/k2tatIWfYAZGO5J0MMqGw4bmu3xwcYpGn2xh0AYaq70NXfhA6XN0k9B97U6gXQ"},"view_cold_path_screens_module.js":{"bytes":89642,"integrity":"sha384-QMRzsJY34aWZuewOk9U+qLgCyIGIAMOxeRtsEyd6iKM5091zxzGHfmkEHUbsBAB1"},"view_cold_path_surfaces_module.js":{"bytes":67400,"integrity":"sha384-0R8KAyx4m2JMBsJCIPSDCxQNrVTE9qz8Syvii3xwJF0hEDzs9Fbj/KptPwwSJq1h"},"view_concept_sort_module.js":{"bytes":135076,"integrity":"sha384-sZbzzEp0Sv+62UMduS77Ixxr29aYXN7qgXy0f2rD1qsZpVw0ZDg3t6uQTmTWcS9R"},"view_confirm_dialog_module.js":{"bytes":22382,"integrity":"sha384-GeuQfQ7iohJ1hoVNB4RCEN4UXn2kiY1YCkvmJ1WSwKyg1jzWRLAjnz/Oxk7kuzfQ"},"view_dbq_module.js":{"bytes":266534,"integrity":"sha384-DfAm9GeW7QJXOftg8S11zldUpO4gclfVx2UT/IUVVGNwP7/RTzraiJN8Mq5e6KhZ"},"view_directions_composer_module.js":{"bytes":77485,"integrity":"sha384-Q0jCmAfsmbsKDZ2VChQZ/ayWiiiccv70MbDpRKGZTayA9adL/UbikBBHQS1RksrU"},"view_directions_result_module.js":{"bytes":73695,"integrity":"sha384-69SMkeeRNRFID3fD3rbFO6ieOlSGk5CGseolQOvQdJNJkCPr2ylKp5zLWM+otGUh"},"view_educator_hub_modal_module.js":{"bytes":148407,"integrity":"sha384-6qwJYxz0i8IjNo8Z8tMtX8FVvSTJC4RUfCdVils5cDryzKM32z31vWd5CsL1CDuI"},"view_end_session_preview_module.js":{"bytes":60340,"integrity":"sha384-Ca0Tv7ut22QmixvjN0I4c6859DQa5rc/j8McrR733sgMZKE8xB0TQVKSHMzA/blV"},"view_export_preview_module.js":{"bytes":1354228,"integrity":"sha384-TkBiFq0ihWUBlt60pHtI8wTxxK/e/OR2mfSi1ApGWhBtfVgaF6xpDcVsORKMTvt6"},"view_fab_stack_module.js":{"bytes":90578,"integrity":"sha384-76KYWOLb1iz3tRZYC42TZQHOZkghF5KxoEok708Dx5NPGPta26ry2zEykWGjKzCs"},"view_faq_module.js":{"bytes":123496,"integrity":"sha384-y9gn39Lf/mwTV333SCHAhmAZ7ZKfAkz8XQsDS2ChXn4V2BeX4BtAq0CYxF3wbpaX"},"view_full_pack_run_module.js":{"bytes":97066,"integrity":"sha384-w4kaWv1B8ZBqcDTOzGTKWPM/7ZiUlyfmtnIL9gxrtHcPrY7NrAdzEDUs6kcjPjNm"},"view_gemini_bridge_module.js":{"bytes":254953,"integrity":"sha384-VurN0cagZ5BvjBm3HbUCXiFX3OTo/m9wuedwCRuNQADSJer7Sw8k/9z6qx+dP4yP"},"view_global_level_up_module.js":{"bytes":20620,"integrity":"sha384-tvR+bccFG4uWQPfQYaveV2M/6VLU8HrlNL0eszomCUkXpQ2upLJQmrj5ZbhqPVrP"},"view_glossary_module.js":{"bytes":783776,"integrity":"sha384-aYQOYy91K1qqWVGGl9BcwbwcVmQkqXJcm4aaxtVb4gc9inlqfrWJqWYZwdVlGEDI"},"view_guided_mode_banner_module.js":{"bytes":396732,"integrity":"sha384-x4qEv/qycWgDnE5iAVFQ166Jgf7Ndju2Ob2IsvPZ17cyYxc15qqePGIjv1tOKUdA"},"view_header_module.js":{"bytes":268577,"integrity":"sha384-+Wa8EApvcvTpT8uziZL7pZTHZPtgYa5+cgk120DTUUw0S4Q3XXFz/iwZBYRHZdgQ"},"view_hints_modal_module.js":{"bytes":40567,"integrity":"sha384-ni1uA9IIw0+6vFQRaVyTa0NKFoSoNxVy98pSB4NsVUYAJPS5/VvkM7ZwO9nL+am9"},"view_history_panel_module.js":{"bytes":143946,"integrity":"sha384-F74Tn4kaQt+Jw1gILDbm/RSESwmkTOOXrcv0m28Fhk1o86Ujo7Cjwnr6M0uTqA6V"},"view_image_module.js":{"bytes":73129,"integrity":"sha384-pEvWaWixMl0TKCR1plQxYHYdQjNlMQz9v3vIG6NKt+fdJVLw05pBNPuMy332XMSK"},"view_info_modal_module.js":{"bytes":315764,"integrity":"sha384-To5kxYLt5YEKt0gjQfpGmHxA4npjCvdG2PyDrHsEU8RI5R3ZKd6rPrvm/0s6s7Fv"},"view_kokoro_offer_modal_module.js":{"bytes":20293,"integrity":"sha384-ZBEQBr5F6Vo/5tm1hBSSOSWhCdv+HZlpSQ8c4zfMcK8jvl2qo2SnFpTPTwus8UEo"},"view_launch_pad_module.js":{"bytes":128165,"integrity":"sha384-9duculOdpAZnyxkn1RM0eFmqVFiX5UWVSdh/dkl+kQeTz4+1/IV14HWhfNfhGSg1"},"view_learning_hub_modal_module.js":{"bytes":108620,"integrity":"sha384-dv8RkHEYHYLvw06+IvYGzUZzKxsmBEQ0KA+QrI6QxXUmCx8oxDgOZ/OoFJDP56Ii"},"view_lesson_map_module.js":{"bytes":736279,"integrity":"sha384-mVOa7+a+OWk+1hISAAZqvtkpTjO+RUZOHeMJshkirQwivtKxDYA23uQNFVuwT5DG"},"view_lesson_plan_module.js":{"bytes":164068,"integrity":"sha384-kGtdLHJZNg5wJdHjQYvkEWvsJKFJ61xODU/Ep/hQIR3EYCXM6WkbgLk2papp3XvH"},"view_lesson_teaching_script_module.js":{"bytes":200501,"integrity":"sha384-uSRJyy+N4oiGxBruPIR55CT6xlODxPdipqS7V07Ekgp4VCM8MpjF6fQunsu1jzGv"},"view_live_lesson_run_module.js":{"bytes":200529,"integrity":"sha384-QGWjvYByXM+CPXGNmEL/QwchcX0os+AlNaAgE7+VImjHDqNTtavkkY+rS3/uqeQg"},"view_live_session_dock_module.js":{"bytes":134890,"integrity":"sha384-aOcEdEQ7MwxKSiTwNmyjP1cvs+yeeTRu3+eKfCVhgJoVyrWb9cRQclQZHOAQO1hc"},"view_math_module.js":{"bytes":185828,"integrity":"sha384-ruuCdd1Il6aX4nenFJSrM9PeGhdubc7KUHejfzN32n7BWqRLRZu7AxZWKYifz8HX"},"view_misc_modals_module.js":{"bytes":312597,"integrity":"sha384-yEyZBwySeYqjISv6+zpDeL5ls5JJQoIDfON3+BHMa0b6NdckXFrVvLPctH3pqnZ2"},"view_misc_panels_module.js":{"bytes":421175,"integrity":"sha384-horWDNqnYtss/neV7xU8qeXYeGmarV/ZkSmBsjNFZxsgA7znm8JQkhPnETm2hkwq"},"view_outline_module.js":{"bytes":60377,"integrity":"sha384-+VJKvfPvO+04grLF+mhxDwtgspo0nWAimI7DoN9Rklks85B/TEpMXg3qdg3Cfyge"},"view_pdf_audit_module.js":{"bytes":2198301,"integrity":"sha384-k9EYAuc8c8AW0IEFuORePTov9xOoHomxbMKqGkoKx14PMpWl9cxIZjAgefwcbD4W"},"view_pdf_validator_module.js":{"bytes":53769,"integrity":"sha384-jakXBi3spl3SJbbHlR8v0PtuQsl4hUnBx/4lBvrckCGBv1l1Jgj1drouXXcutWD1"},"view_persona_chat_module.js":{"bytes":321288,"integrity":"sha384-0Gw7Vu5ZoDBLNsEEpsESkJ498LgR8piHy1jkwRDrmzSYXPtY0JiKAYY4ze1sY3xf"},"view_persona_workspace_module.js":{"bytes":58633,"integrity":"sha384-olviREIHVirc8i48ZzjqYtAZ6eTNZk0RtK7AJlKHa3p8jT1pAwYQ16RupXEqzLOR"},"view_project_settings_module.js":{"bytes":99038,"integrity":"sha384-jVge5eRGfoD2jEYsuYsqw+EyjWSWghA/D2g1XjQxjCuAmSFUKUZE0D+QjyIZ40Og"},"view_prompt_dialog_module.js":{"bytes":43017,"integrity":"sha384-zIoIcaeke3GEUN0ED0QWKH4Gvj1NsqbeoCthn8cNTXK6QgVOO4xwR1fTzlpKoxwQ"},"view_quiz_module.js":{"bytes":1213893,"integrity":"sha384-OmWkFltQadkIcFxZAgZ70LKdZIox3SanmcyxoSTnSdIWPtFsdtBUtSuam0PoS553"},"view_renderers_module.js":{"bytes":637867,"integrity":"sha384-D0AiP/UHzEbJafeiTNXLOfey1WNWozRPHXK8co53vutnlrK09gqdSPP8VC+yWiGM"},"view_resource_context_module.js":{"bytes":41769,"integrity":"sha384-A8xDqruWXs0/2EpXaObg2ykQ6rcDJWRf6W3CQBCltA93qZxVtlLv0DsylYPj4E3C"},"view_sentence_frames_module.js":{"bytes":151581,"integrity":"sha384-qlDubagHKch+efkvi2dx7y/pYdreRv8UzbrywCsuHhyr3nLE8PY7/1LTDw6I9B04"},"view_session_modal_module.js":{"bytes":89308,"integrity":"sha384-vDia5pM1X03SGn3EVax5jsGbo9DTS3FoTbzfnRoUW34vV3FCEa5eMq3WmFQHqVri"},"view_share_session_surfaces_module.js":{"bytes":184379,"integrity":"sha384-G9ser5hdkExFWFcD55MLIORkTl2kBCffdWe17Dkl+U6Uu8LvcGSj8NUvQbiRR6tL"},"view_sidebar_activities_module.js":{"bytes":49363,"integrity":"sha384-E5tyac54rfl+S5MDy+EQmZH47m3HfDiMEkNTiQ/ahBu0fjElDXvMX3DWyUWrU7LV"},"view_sidebar_panels_module.js":{"bytes":504992,"integrity":"sha384-w7iqlUrnORcVthH7hI8Buy2Vyl85jb2kX0iR5LL8OIkPuJqZEwJRtHbT9a0DgQab"},"view_sidebar_practice_module.js":{"bytes":93480,"integrity":"sha384-EZ70jnoaLsV6jI7M0mKhj0gbBwT2bS/MVv8F89lfxsR7SLSj67rxqQA5mhX6LevQ"},"view_sidebar_tabs_nav_module.js":{"bytes":26860,"integrity":"sha384-Q5WKaxRmEA+6LmChqwHVIXViwK1J3raXLKkOhG4Q45KZboBhXNu9Ef14562uXFwg"},"view_simplified_module.js":{"bytes":803159,"integrity":"sha384-4u3B4agX9/pIrKAI0npYsJmafTMODV6/7Th/xy7cCPbyF75St7h2dvM8PAIzkvio"},"view_socratic_chat_module.js":{"bytes":77378,"integrity":"sha384-Fq5jUlyRYJkhyqTJsJZakHPLAf2HCuruhQKlIuDHRUsAgCrnlBV/ksjVBLlhnGLn"},"view_spotlight_tour_module.js":{"bytes":80291,"integrity":"sha384-+Drzc5Q/si+T19gjNKBiS3N8OHFgeUxistIZu2uHKmefhcyycFR69DhUydSSXb9u"},"view_storybook_export_modal_module.js":{"bytes":32886,"integrity":"sha384-9s7PBNcEUK9M1Or5cF0O1t25j0nOBtmVrOKJHWnI5cxZf86s80ctv2TGFk+AGlqq"},"view_student_join_panel_module.js":{"bytes":34288,"integrity":"sha384-t9LRopdwNWPpLzSIhuKqZxXnBi7Pzl6pp1kFhTnw4w2tqGLMk5fBsCcCdMGqmV4e"},"view_student_save_adventure_module.js":{"bytes":46119,"integrity":"sha384-6qWetJf3oP6OTk5ScB0APfakHNSgRZuw3Qh0/Wl9IPSrnhlw9Y4A18zM1CVoAMLl"},"view_study_timer_modal_module.js":{"bytes":43898,"integrity":"sha384-MnV+cZLQZG2rvlIiiEQodKvPONI2STtnr3FEFOx4jpkD7k4fOVKMRPqf8/rlYKzD"},"view_submission_inbox_module.js":{"bytes":569404,"integrity":"sha384-IhH5alL8XZux7vMXH0cGQpcKVC8HN4+qOeCvxThafMEy80GkHb/P7Q/J3eQovS8k"},"view_teacher_history_tab_module.js":{"bytes":21370,"integrity":"sha384-+jB1JABdkxz6ux5bI4LuBZGFFmRdYcUGObsyQ4/cwbqRdnqUVSrvLRrnJcvHYyPB"},"view_teaching_workspace_module.js":{"bytes":104157,"integrity":"sha384-LxXCIuLXWnD5CiHMNTZyv5UXMy+UwvUelzrDrJVlv+eythQfrroiSMuKkF5EQAA+"},"view_timeline_module.js":{"bytes":144581,"integrity":"sha384-d2vlF0o4OEHYiG9NZbxeWogfeUT9SJKFALQfR+OOG5QCvlrHVQEe6LYggT+jSWou"},"view_udl_guide_button_module.js":{"bytes":9294,"integrity":"sha384-5JRvjml/37R5+Q0Vb7aE6bjxs8uRkYNJQs6tuD2pgUJmAiV+2DmSH++TSHg2D713"},"view_video_library_module.js":{"bytes":43352,"integrity":"sha384-yDUQZXFXmutYWOPabaD1O+KbKSObMTNn+QQy0dRTtf9b9eX55XnwQmtS6oSKoZRV"},"view_video_ref_player_module.js":{"bytes":54804,"integrity":"sha384-siJfN9/pXudtaHL4hUtR7YhxEnIQ8Te1QZTgPYpu2cvByC3DRFN8TjA/hCIK6s60"},"view_visual_supports_modal_module.js":{"bytes":88294,"integrity":"sha384-AWxcgd6ngkJFI/sorILk8jCLgRcP0KbDTW1wQQODwi2j5w5BZ1arDuutnW05IQJe"},"view_voice_commands_module.js":{"bytes":19505,"integrity":"sha384-37ImgN+C2v9iKbB5rNks794vKyCAssYPoZ6AcgDnEqXCEphcOlFDG0V4Sye6yh2r"},"view_word_sounds_preview_module.js":{"bytes":75106,"integrity":"sha384-Scn3xcnEYzByiydw2lbj6F9aDutcjEmawKR1RDT2VCqqiu/sOgqUVKfWHAYJvGCi"},"view_xp_modal_module.js":{"bytes":36174,"integrity":"sha384-l98qR92rKBmGmQ6a+f3QkdBcNm2tN5wXqiYkMNmKNCdj2itW3FFnO+f5P59tKnhV"},"visual_panel_module.js":{"bytes":225903,"integrity":"sha384-pkUeXrZCKMgRPPCM/hl0MgUQwysOKaA7cuEcFn3DSNWSQdZP/eZuBC+cKOWhhmEt"},"voice_config_module.js":{"bytes":8781,"integrity":"sha384-dQYdl6vbK1/oAoliLaqPA4yY5AU5SRosb7S2h3b+aBctQPi//EBgfZxuqyzvlOl0"},"voice_module.js":{"bytes":175994,"integrity":"sha384-k5awpcrZq3JxAkUsb3OZN6cfnrBk0PhZPHPe6RPy/M1LxXUMq6lYzS5ij4PEnyJ5"},"walkthrough_copilot_cdn_module.js":{"bytes":216105,"integrity":"sha384-5FibVddVZ49XfJSlmjZ0QwnvrNe0QRMEN7yZ910ZTs+2uxbaqEx6FSIQNzT5j4EP"},"walkthrough_copilot_module.js":{"bytes":45053,"integrity":"sha384-dX6bnM2lK6Z02UijWn/90wLySxXw0YskBXxVhE616VCphho/uQ9GR4KtMVQ+jMH0"},"walkthrough_script_source_module.js":{"bytes":22599,"integrity":"sha384-u7WSxOoAsrdO3rgqv7lY8/ds0WUGGmU+AYs4NsoorMu0WNjvnnKM+w0I0VgL1x6I"},"word_audio_shard_module.js":{"bytes":17924,"integrity":"sha384-EBPRNPjZBKteD8tyvg1G/iELBBfQ6Eaikziw+6r4Tl1gbtiOW0R84wjoOUGrzy9m"},"word_practice_module.js":{"bytes":1510108,"integrity":"sha384-HkZDFflEbukDq8pszFXuzGxMY8WbDR94vcZUTO9oLX82ujNTBdFf5UD9OyitxAY6"},"word_sounds_di_loader.js":{"bytes":272032,"integrity":"sha384-rKj6PDOdoNgapkcxlVqUtFFwQJK04MV1mv/eNQbIQF+xY7HdVPWOFdqBka1gUMUK"},"word_sounds_di_shared_loader.js":{"bytes":51783,"integrity":"sha384-Z5GH8El1HFzJcnHwIMDQeb1bBWnFdPu2pcJ7BzbgDAUZLH6Y4Exopd7Ysol7mLy2"},"word_sounds_module.js":{"bytes":1960193,"integrity":"sha384-7Yr6uQP7FbNz9xG0zaAQ1nNR5p+BgI8qPmsULLjomPnjcTP3qLANAb91SRznGpqH"},"word_sounds_phonemes_en.js":{"bytes":592748,"integrity":"sha384-cnlIi+ccyK0iQuSHt/F/NkgwlDSy/58PM3luAKzhyG67YDICJnQ9IqwhoFq1XBPn"},"word_sounds_pronunciations.js":{"bytes":1084443,"integrity":"sha384-AkB0ndyqKkEzkKLP7MxjkIoW2WRt8AwyMinbGW4lKF7KKUgQUOHshJgt1ZL7n9pK"},"word_sounds_setup_module.js":{"bytes":713156,"integrity":"sha384-HRyriq2DaWLQ+p8YUkVbiyIcmnfs6qC6uBWVrKB4wjWmvXpZc0LR3hc22d2V94Ab"},"word_sounds_setup_shared_module.js":{"bytes":447514,"integrity":"sha384-nTFK7nxxwDppwHbbrkERxk0YzO7Pjejc9sSb35nf//Yo83iG+jjJHn/6zAgMzfWP"},"word_sounds_shared_module.js":{"bytes":1166058,"integrity":"sha384-ToGh1B5VZtKdKlZlWtbLzMAI94gUYdQ4RarvDnJnzieCwXU1kCgEqik2ERqNdqP6"},"word_sounds_symbols_en.js":{"bytes":32173,"integrity":"sha384-AAFly9Qlte5xxgu1EMJdoGOlrL2ih4KhAsfx1bOBsdIMI6ibVu0sbEEpSA1XPq3R"},"word_sounds_take_home_loader.js":{"bytes":1461032,"integrity":"sha384-zUCLSiMEPrvCKd+D0kb5wT/HeGkNlLyVQzXoCaupg5RfVEDOsrk6OvP31cAhuQWx"},"word_timing_module.js":{"bytes":19467,"integrity":"sha384-gpPLJC0El7TumnIBTJmk/ORQPKO0cu9KxZDF80AKhYb6ocMP+uxXYSxgmBLhtS1D"}},"fallbackCommit":"e9d9c7cb2b19057ef4cbe480e76a724a09c6c522","releaseId":"8458adcf4fbc23368cae15789d18a05a2d7c4b20f6ed9ba1087db81071211dc2","schemaVersion":1};
+  const manifest = {"allowDesktopRemoteFallback":false,"assets":{"accessibility_evidence_module.js":{"bytes":43978,"integrity":"sha384-Z5UjCAulX/mt0dTX7Pujsg+o6oWMETvnsk45ve4Bm7LLyqCanvM9M3g7qi21lCIG"},"accessibility_lab_module.js":{"bytes":204570,"integrity":"sha384-s+hrS4oLlT/FnbcxxxtjGSnYx7MHdoubn6UTIxuSfJV+sMcW4thc2fY7oO2JyMoF"},"adaptive_controller_module.js":{"bytes":31344,"integrity":"sha384-ho6TtwpPcdMG6M4tGn4XeBnSQPmOvZQARKjdngmAYEjLQbVIyXvIIl9oipCcYcpm"},"admin_hub_module.js":{"bytes":77285,"integrity":"sha384-1pEojxr9FBei3Cv/NqeUYxaYEW9GzXIspjweyYxVnGYIhDm/5fTnJAIhs9VBts2b"},"adventure_handlers_module.js":{"bytes":201519,"integrity":"sha384-QNNVMr+FePFTwlS25JI9z8/DinFnPdR5AzG0zEi3Y3+ehiFGT71OFzSfvs2H61dy"},"adventure_module.js":{"bytes":179601,"integrity":"sha384-cQp5SeYnaTysBgAhQcdpUGs2q4nYRoCs4ve0dKAUGDLKNarsne+oNk0O8DIEKHEq"},"adventure_rubric_module.js":{"bytes":202567,"integrity":"sha384-XiZkubz40RM8SiQJELyy/ZHdCRp7bjpgLy5JpOJOpNPUtLD7p+ke9dMSGH//6US6"},"adventure_session_handlers_module.js":{"bytes":77141,"integrity":"sha384-ZZN2WsOGFgaEVF91cVpuVaVt0HhauiL3BBzzkxoUw1W4CZzUxsYn8tjTwiKlOMoJ"},"agent_core_blueprint_service_module.js":{"bytes":76942,"integrity":"sha384-UvqfRAiR+V+H+9RkDzHm4ma+wDcrlOKonbgz9iXFYC/xkKiBxpDTAREfkp/kLM94"},"agent_core_contracts_module.js":{"bytes":67548,"integrity":"sha384-dYlSkxSYXJGy9lr7ExS4rjgOznI8HjiDzXwHqQrIzdUwzWgZ1IftmvhOn7XdRCOO"},"agent_core_managed_asset_store_module.js":{"bytes":12843,"integrity":"sha384-gCRf7266sVjc3SCxQ1b5Z2QEIkGuJ6f8drlfspRjmY3vEPz+S93XMkElP/lZ8MeA"},"agent_core_media_planner_module.js":{"bytes":20423,"integrity":"sha384-qf4NyiAVfv1zmbwCLVEJKKCVQs575HDN5f/rvE3qpmygRqoFrUyrfiLwjqhGQgWG"},"agent_core_media_security_module.js":{"bytes":8808,"integrity":"sha384-V0ZrYOqiykjdmUnR+9xsfb8Sh6xfG50rSWhpFVOYiCYGHDF7sdshR9/4GRoODge2"},"agent_core_openai_media_adapter_module.js":{"bytes":17363,"integrity":"sha384-xW+XswZKH1hs0v6H6gg8NuYEMotubHzpdQ1POFBpNJUjlPZrASP2zwq0Ede8e2bZ"},"agent_core_openai_media_production_guard_module.js":{"bytes":18134,"integrity":"sha384-rco0IkuhCzObpndSkSsBU3MDx6ppXrmYhVISPN3AocLt/i0QaEIkNpx2K0c1fC12"},"agent_core_openai_media_runtime_module.js":{"bytes":4464,"integrity":"sha384-cgCqpe/+2KvuUp1tguq0NHuGfuZQ3jCIrVB56wkpy0EYYtHfwB0bwV2M8xY0Brs6"},"agent_core_pack_media_module.js":{"bytes":47984,"integrity":"sha384-OKNj7I3WDUm2K70siQJL2dK6Tqn+j8Ie891wDEoAfVP+bQm7TRbyBpOdbdW5BlDG"},"agent_core_pack_native_module.js":{"bytes":40765,"integrity":"sha384-thR0e7dL+ON/POe2MYydyUNa7g7LZadDps0mPuCb5p3g0QbA07uL7DwH8hjzNoGd"},"agent_core_resource_pack_module.js":{"bytes":111171,"integrity":"sha384-5giSwLppzcT6+2iiFTGNQl9F/Z5oqlJgHlW48dzD/koNZ43KtEWIehm1RZo1zdkl"},"agent_core_ui_adapter_module.js":{"bytes":10652,"integrity":"sha384-YAVxqp6UinKtXKABbtu5nm7ORzNdarkH0NXZO/RbXBHYXEBCkp7fvwxMQQGj7eWH"},"ai_backend_module.js":{"bytes":251240,"integrity":"sha384-MuFrAlMhzKsqTCDtIZHqKQmYcdsa21fwozBSN21krEqBo36ZpyfeycAvS6GUu82G"},"allo_command_context_module.js":{"bytes":161779,"integrity":"sha384-OR4RnteV89dbj/JGsjHiRnkUIDoIaHCwH4W/o9NfJONg4NyqW7EpnQ0pQGPM+ZLL"},"allo_commands_module.js":{"bytes":811329,"integrity":"sha384-XuCqU9/r2sX77dg4W8Bfs1WCdMXuEQUFOI9smmJ34Gqv+qKOEqsqbd3ZH/yDXC32"},"allo_crypto_module.js":{"bytes":27156,"integrity":"sha384-FnRbRqp2MMRNtDk9oiE+5FASOLmQM6iKE+a+lrW5wsLQk6CBqO+11cfJrsGnfCFp"},"allo_data_module.js":{"bytes":208200,"integrity":"sha384-SxbNXYATqO2b9DLMCveBav7kShmBsxy1JT/7cKT+nU/eJHPqDh0CbhANm6EHIWeV"},"allo_device_storage_module.js":{"bytes":102783,"integrity":"sha384-LSZMgjix4+wmLurYVBwp6obbRnZCxW9xJl7DPTfhHGSS1N+mgjd9CRG4VoAtj/nw"},"allo_device_vault_module.js":{"bytes":54153,"integrity":"sha384-xxDu4ZS1gTtEsNqBdbtmpTHksmh8r1aaOewALXFahG35o6zLAbWrIs05CDYUfO9w"},"allo_mascots_module.js":{"bytes":91809,"integrity":"sha384-uFqJBGdHI+br/V5IXJt7v98XmLbX4MSQoGfCzBpCTNENsIEp2T8jvV7a0XDP0zTE"},"allo_provenance_module.js":{"bytes":96113,"integrity":"sha384-+XOAlAS2vXDdOya/fUpfj0Z7cB0OiAVv3K7DWHL683Mr4pIBUmaFQjhDvzhEiM0/"},"allo_quest_contract_module.js":{"bytes":12685,"integrity":"sha384-bQ/NpSS6w81zs72NQ4CeXXOnuKCSpCLwWQ34DutbaWjW2nyP39dgquckEvoIumKg"},"allo_recovery_vault_integration_module.js":{"bytes":6925,"integrity":"sha384-21RS8uVx4OQGcR9/w6x9i1BF/aPppTKmg/n1HtkewOhlZ4iX+Yj/GWW9WwmvR2wg"},"allo_sheet/allo_sheet.js":{"bytes":159591,"integrity":"sha384-QTXiieB00gaPLLCK4KTiErZPhW7Ws1PKDfBaMLtbcd5lhP2wCW7NNZOLqOyCmM8Y"},"allo_sheet/allo_sheet_adapter.js":{"bytes":14763,"integrity":"sha384-a4l+3UZ3E/qvFTx1wzWhzsRD1aLJdJI26wwv+9G7RXcTYRSoNajMd+17/MKAGt1K"},"allo_sheet/allo_sheet_analysis.js":{"bytes":21231,"integrity":"sha384-JtvgHlgW//zlAXvC5PLXVseqw89vWwqQRriQclch6UQWRCmVtplSN3821T3+iiIS"},"allo_sheet/allo_sheet_casebook.js":{"bytes":52552,"integrity":"sha384-SOWXBvQLwggcfQahTc9kJk2bwNE4zv1/ptXxe2KZ7/cNQjN0SCuRETenTvtcIzsI"},"allo_sheet/allo_sheet_casebook_ui.js":{"bytes":71157,"integrity":"sha384-O7pemRCXsF17Z7bJpBOXnDxS8mdtZOR+iw/hp8yF76XlI+Ne+boBnX6wWON6lxIu"},"allo_sheet/allo_sheet_workspace.js":{"bytes":29506,"integrity":"sha384-EQNfSaILnaFGprHBq9KBVI+Vfihy9luRdOdfglMcLqiszzW04U9PwwRnovdJi19P"},"allo_sheet/host_bridge.js":{"bytes":41110,"integrity":"sha384-eheLjRxvD3JCW6JFjEKr7mkNWAToO1+QyrBR0zgVQ2jrbLY01p38y0Obx1uJ3imD"},"allo_sheet/transfer_adapter.js":{"bytes":13701,"integrity":"sha384-Mdmwf/Z9TB1Q4jeh0vMQEseS4UAx1st9BKhIHkPiBSWsH/hZcXSNfxlDwvwV+91b"},"allo_vr_module.js":{"bytes":24731,"integrity":"sha384-+MnWrPBh3TsEYSEyOMU8+S6jih6SH6JsoNvm9RlBAGaP/EwdBAb7vpAfQkWcRBlO"},"allobot_module.js":{"bytes":450466,"integrity":"sha384-w4Y4miCXFPdcqXvRTnqrhDN7hc4ZKU5039esox8M90YBL+9mgWB0MWYrC5bbXbFo"},"allohaven_module.js":{"bytes":1546496,"integrity":"sha384-9DX0hNuyiert7mxlZnHrqknyLuQRrzEopohSRmRDp+HW+OU/844wgKQYbGwiNNXp"},"allopedia_k3_articles.js":{"bytes":1040436,"integrity":"sha384-PScNMBaACk9SyPoGBWQlTybr129DXCe2yMFCam42/LrJ0gBTHnqeFjudlLtDRhmD"},"alt_text_module.js":{"bytes":69370,"integrity":"sha384-3ADjhHuUqlV3cwflr2WCwDMsar2ppx1f3xTTidh00KZCjqbWNDWUM/FZB2igNnZo"},"anchor_charts_module.js":{"bytes":153764,"integrity":"sha384-D8+7Mc0kJ1ZeUi2vPD5pYokhqbGa7KeTH+/K31AP2zJ+Co7gRWr9OdR0VrwNCLR8"},"annotation_suite_module.js":{"bytes":219314,"integrity":"sha384-FEu6wP0xgHJSH7aUV0AFl6KBPegzY2qYiDod0QCMhwdZJQG+l7gJbiOQ45gku3mx"},"app_styles_module.js":{"bytes":501607,"integrity":"sha384-IW7EPZlXww3204DGWMW9YGRWEcNGFfiovMSgntLexzqyGZZhd2B2L50T0Kx+Bi6T"},"applied_challenge_module.js":{"bytes":372683,"integrity":"sha384-xAbOD1Y5a8tkmUtIPo98/VvyaO/omWGH2ERN3PnFtVyPOzcdo2jErp4W+mR7Qy4+"},"arcade_mode_boss_encounter.js":{"bytes":151352,"integrity":"sha384-z4MFJzJdQKNYOMK7HVCQLXNeZ8uzjBbQWQ3GXPc5yIKxPpIQ4AqolYAEYzFv4S2F"},"arcade_mode_concept_atlas.js":{"bytes":109224,"integrity":"sha384-eVssq15kjlOe902SJkhIHxQaWXNpwL3xKy8k6eh0dh6N4d7CGw6gi0a7ctNyJXP0"},"arcade_mode_concept_pictionary.js":{"bytes":70443,"integrity":"sha384-BnRF5FtP7zya2aQ/81ekvwr6YyNsYrW3ub2WLVkeNpEuIv9Y7Ya3X8vRDBrwUEzZ"},"arcade_mode_modelun.js":{"bytes":478101,"integrity":"sha384-GJjRQAD84y2rFbAyJDqIrqoKvKFiNRL4NDpqAcV40+uPD/Y5hY2XY3lrwnZxcx7l"},"arcade_mode_realm_builder.js":{"bytes":176049,"integrity":"sha384-Vr+GuPXy/AlwObMuYjQfGelt5fZy552ah4jio44gGU1HhYecCS6HXNe2BfYr+ii4"},"arcade_mode_sage_launcher.js":{"bytes":12548,"integrity":"sha384-Ye08iro+sIrWouRZ1PZZzn1g+AwlUqJd2yRz2KkzoMYo6k457i5vnj3+SPGi82L7"},"audio_banks_module.js":{"bytes":27156,"integrity":"sha384-EnVfKpVsJyhoTNdwIoMB79UU3Lzm0A7Lp860aVtqJ1/pTzf+j7LZe9WFx9fX4ta8"},"audio_helpers_module.js":{"bytes":41475,"integrity":"sha384-1tHMvBXBMz9XaUnQwo+w+vi3pcgLLHOjiS003MTZMR4HQ8IPRmkeVFl4h8p5zjz4"},"audit_remediator_module.js":{"bytes":153243,"integrity":"sha384-DevgKzshYrqHWKpeSpE639l8e+KgNAFkbTayFo7YXOi/kNkJrlqWMcam64p719Bd"},"availability_poll_contract_module.js":{"bytes":15542,"integrity":"sha384-9Smp7HVmznj2K7Zngenit2ChWh4hr9N5SsLeCpw8Wb/zU6LtGFRUbEkhcy8VtGH4"},"behavior_lens_learning_module.js":{"bytes":276249,"integrity":"sha384-/eL8hvgFRuSEMYZuO56plz6yG1uv0tHxa2+xpXPQScA4AHorZCz9OAr2MhYwc331"},"behavior_lens_module.js":{"bytes":2974381,"integrity":"sha384-UFTk8uAiIpf+S83P8c+jv70zL4yQN2T/gGw+pbEOktvuEAKdnsmifTb90VM8x8jy"},"behavior_lens_workspace_module.js":{"bytes":115114,"integrity":"sha384-sUt82X0LHUEo02bwImbDmnNf145+vQOueHha1sDWZl90GG8ElkHMcFIUXBD0fvNO"},"brand_profile_editor_module.js":{"bytes":79326,"integrity":"sha384-bVSIOuKzKZhMtTYe+zVvNcnLvgpBOH0aiLqnQGA3Yr5TY/mcbN7r4VnapSMYqyFg"},"brand_profile_module.js":{"bytes":36127,"integrity":"sha384-sMFZST/i7XY21RntM80j+dxrlMFgP/0z3eMHlCfiKltmweUwFHnCsJznmUVRJg60"},"canvas_tips_module.js":{"bytes":3805,"integrity":"sha384-xF808rmnfQz7DULH8glsc/1shfHrW3X5kT2v8KpasiZucUp6Qx/ghdZ4JogjBdD5"},"catalog_module.js":{"bytes":353545,"integrity":"sha384-CreAp+ZxN9M0g9bhdU/vFJHU/g7xOOyuFtdcKz7mZ1TvgbPCMW59WKmOGZ0xcuEW"},"cinematic_studio_module.js":{"bytes":133984,"integrity":"sha384-cJbDzhF7G/GsT1ZcyMoK4cqMAr4R10CVRy8mdIxtu3oZHA06UOpQMumvuqsTpMiD"},"communications_studio_module.js":{"bytes":193822,"integrity":"sha384-FHOtUK2AgzZjWsldOBggR01aCkZxFJ8xDEj8ub/GkTRVM1pSzoCwv5yvWm07gslb"},"concept_graph_3d_module.js":{"bytes":130282,"integrity":"sha384-s01lsTi/xlAMc+Y/1MNd3CSgavNJLaJFkdDAFpiUSIIoLBA67SRzVQ9jcyhNiQIc"},"concept_graph_engine_module.js":{"bytes":104075,"integrity":"sha384-R4Jt8mxVEks8umJtkkX0WiByPUQgbmxLdU+dSwnb5VNryAGmpDiQ+kiHlHQyUCxt"},"concept_map_handlers_module.js":{"bytes":73266,"integrity":"sha384-kN/7rTSYR4f/rqZ7oLvU+2fY5JZtisXZha5Q9peadhCJBHhNVOTC265X3KCMibfD"},"concept_pictionary_module.js":{"bytes":279783,"integrity":"sha384-J9I2Xz/HgrDUxA8Xer++q67C2e5hfEr7epK5knZupXP680aNODaqsz9ENyOQClHQ"},"concept_quest_engine.js":{"bytes":67291,"integrity":"sha384-XRqw8/2x++85EXsB11WH2qa3PGgkySm3/Y3T2RaDEkk2H0Ol0PH7CPaD51QTlnaY"},"concept_quest_solo_module.js":{"bytes":293881,"integrity":"sha384-FPV5hzNKVVV+buS3qM30gkbP5BoSB8G2gYvwzT5uRnLk3Ksmq8OLijgz6g5SU0tJ"},"concept_quest_teacher_module.js":{"bytes":94411,"integrity":"sha384-O1uOl2NUGDL50OVCp4Y/COpVw+h3MkEHeac9W9fNURE39Ffsr6w9k2ODEV7wsnVV"},"connected_escape_room_module.js":{"bytes":310946,"integrity":"sha384-o3VLRHh7Sear0JMjhnGf9So7M+Mkd1z8RgU9y6LH/H/wS1OdEN6YNBfR3NbsBMR3"},"content_engine_module.js":{"bytes":315467,"integrity":"sha384-2EvbSAiAqPNZIOT/8sicdh13cDKOPnFTGGSmgMQftZ0Tkbn6NRFXp5mLA9To8SsM"},"data_kernel_loader.js":{"bytes":20496,"integrity":"sha384-kAV6/rWQ5QS9oynSneOqY4KKaK+c2j6ldZ5zS6IOEGUUiwprzo9UiV8mIK/fyWgV"},"device_access_code_module.js":{"bytes":30636,"integrity":"sha384-smdeH7z5bzbtR5SNsiGfukNyFllYa9hBtgGTvEJgI5DnHtax7QZVU9IzXHPsJgvx"},"dictionary_loader.js":{"bytes":37156,"integrity":"sha384-/qtzktL1gWYYJ52yfa9pvdfXCE6Z88I29WG46Z1or+Trdg11BbuCcc4P/YxRa9cb"},"dispro_analyzer_module.js":{"bytes":100100,"integrity":"sha384-WO8bZuF5NCcbIGkBxYTyKsFC/6wkpBSsfppjAkupEPzM7j/s0VXu5ng0HmQuIy6W"},"doc_builder_renderer_module.js":{"bytes":54410,"integrity":"sha384-m8oAU/0/dJ99P1kTu0BeJyEHnFtkDQ/mFk8/+4lcp7wipi7iRxhRs/H5cslkLNAR"},"doc_pipeline_browser_module.js":{"bytes":3413399,"integrity":"sha384-H5hw8Uw+8gOllA51eZh+pITQKo6pntPH7ZCCqLvTWD3t0COx9Bw2JIyqrXWFkOmU"},"doc_pipeline_module.js":{"bytes":5889232,"integrity":"sha384-fXJrlNBXPd/s378glSTO6uLGv4uyHck0/cL52iMDBHQS7GamZhp6IBco7KordNmE"},"document_exporters_module.js":{"bytes":277979,"integrity":"sha384-9qemdIUqJeOolGwc6Le4o9drLqHvTNG/vV1CQPk0HEc1YzqaFKEOmipsod0oFr2Z"},"document_narration_text_module.js":{"bytes":55260,"integrity":"sha384-GXWlZvla/o7rE27nT4zcFK1/hh5FMZ7kaxwRqQAShL94FBjkavCTPjQuGrzljXFY"},"dynamic_assessment_module.js":{"bytes":1204533,"integrity":"sha384-sETBzCQAI3AdPsxQRFxaqcFXpz3DsbUR5BOh20R2y7Aa3vp9q1iUFEga8PFDzqjc"},"educator_evaluation_module.js":{"bytes":967364,"integrity":"sha384-KHsQfeDyfaCJCWu/eQtu1wkl0UxIc0mGUgO/AfSC/Ho+WVsx6EGRZge7qeWazq7c"},"error_reporter_module.js":{"bytes":148931,"integrity":"sha384-YvKYa6sGjMFNR91hduToH3CLtXcOh0iOYQj2xpRJi6tIoZg55fDUox/BGA1OBa6+"},"escape_room_module.js":{"bytes":269523,"integrity":"sha384-cPp5e3tJry6/IDGYLj/Ik1PXlwmaOurAQH/ICkkzwfANdcnQjw4z84DaFX9Wssfd"},"export_handlers_module.js":{"bytes":423399,"integrity":"sha384-o+K55liuTjq/yyEHygG8nk3InAWqVS8ETNlwGZ6gaHogfbQLaz4kuNzLDMlTcgX4"},"export_labels/am.js":{"bytes":25360,"integrity":"sha384-SGL09xhOKBFGHkKXzCQnrg/3zIhrzAu9xX1Hs9Dp4PUE8Mx6NWUKo8DR4mvt4InQ"},"export_labels/ar.js":{"bytes":24047,"integrity":"sha384-XhJKO54SkDbYBE+uxkZ+pgfCBc3nGXNJTn88SpcTFSagy3r0dl+jB5iF7pwaBWyR"},"export_labels/bn.js":{"bytes":31741,"integrity":"sha384-OGTdGex+1jEgI2qwoBh5vYrF1QSM6QS0hrJcBqmYsHJhYVcMLTqv1pBh3LSy0+df"},"export_labels/de.js":{"bytes":20375,"integrity":"sha384-GXcpt7egziTJrP7cvgCrfMmh9Ay+QbYN/VCjTaMRB2EiK7j6RhYOW649WHskxCWJ"},"export_labels/el.js":{"bytes":27955,"integrity":"sha384-AKvXlQ3oIXYH/zpp7EzpbqgX/aVMYxn/1DDfJ4bkqX3ag0t46Fo1yB++hehe85yT"},"export_labels/eo.js":{"bytes":19528,"integrity":"sha384-J2aIprwJvPAf400u/R6uBg0MnTBBri3QvEuBeNujHXw8S5SOP0eKP9K6Id0LjvrI"},"export_labels/es.js":{"bytes":20658,"integrity":"sha384-rsFndwj/Zd/DnFdvsPn9kcT6LkwVHCAsUItYv9YW0RxB86qEYHPCZqMUfbQx/GMr"},"export_labels/fa-AF.js":{"bytes":25382,"integrity":"sha384-NxA0gO7RWKkqsCdhm6V/yudOnVfUGdEVaUdxzQ0WzAnJcnQhsEhRFh+r1vrT1HNL"},"export_labels/fa.js":{"bytes":25466,"integrity":"sha384-K3anHz3UZMyoAAJVshgVf6GgjZTKnMcQm5WUsxE/SisTVWFZJNdr0SFtRinmymsf"},"export_labels/fr.js":{"bytes":20618,"integrity":"sha384-ylVv0UmzxPmwbdV9RB1WzknsdYJgivwRTXwJH8d/1LfZAGZ0WKR6x0DbphQby87w"},"export_labels/gu.js":{"bytes":31387,"integrity":"sha384-2zHASyOicTyxIgg4Mk+NAryczvysvahs1livRsP2Lh6Hc/YLaxZ4hj4nMrFqhlGB"},"export_labels/ha.js":{"bytes":19443,"integrity":"sha384-fFJlxjHVbmP8J2u1ajCgu9k8dJSFziMxCAyBibFyvdSqQKlE7wRVm+vJ8SHE0JVQ"},"export_labels/he.js":{"bytes":22987,"integrity":"sha384-1YVlYBQY6mW9TXWbbAx24o26WIkF/itH4xK17MYkvXWjHSUdU+Y6qgEL9sOQUNdG"},"export_labels/hi.js":{"bytes":30973,"integrity":"sha384-T+Kng4zxtV174uTVF3fTVOAvpuSqeQ52jSD8CSIHGSHJtLRwywzxx3AooQcG1y5h"},"export_labels/hmn.js":{"bytes":20729,"integrity":"sha384-5IUeXUq5g76joeteNHLBAKtqpS7Ht/7y6nxzUQSNfzR/fwmYdqNkk8sFtsvTdPrk"},"export_labels/ht.js":{"bytes":18965,"integrity":"sha384-S5a5fa2Ai0QFsOfJwun2kQypkKEG0JecnPKRy4pj8K/ewxOhTct97LVhXSUvVtXB"},"export_labels/id.js":{"bytes":19750,"integrity":"sha384-NGH17bpQAY703nUGM0J+vrdhayU3t4PsQmd3Hsnlal/f0NLqVfFwZ/KIMTLkCQi7"},"export_labels/ig.js":{"bytes":20867,"integrity":"sha384-Ewx5Gj+fomhKk4oyCrnPR3DrM3bgIeON9izdUJ5oOahCjXCekD36Drs+hR+mT5mV"},"export_labels/it.js":{"bytes":20258,"integrity":"sha384-DUVwBBC5zzn2VAxOc8VwI3UioZilEC0AtrrpD6rrkKCyaGYqNwogKQtqm0UukiWP"},"export_labels/ja.js":{"bytes":22630,"integrity":"sha384-EV2WNN4mvolTqFPB/ggE0WOWwyKyG2Vz1FrWm2wA9PPRli6x3ZdsAcb6KCzIvghU"},"export_labels/km.js":{"bytes":34294,"integrity":"sha384-2HCmza8Pf7Gwrm6dyzo83sYlUojOiicAx1VjyIsEnMZ4Kh7dYvdk/7rzQ3BhqEqf"},"export_labels/kn.js":{"bytes":34897,"integrity":"sha384-1zcRaSUaglRWrTC2KUUMfPYHopWzrE7LzwKjaVg0ROUtZfxW5KIwkJ54tUEWXwbm"},"export_labels/ko.js":{"bytes":19711,"integrity":"sha384-DB2N7ahdZNMlWg5g4HVo+T3jnxel56QQOyVzyUbNQGavK7a/rBlj5+vWjTFr4YIg"},"export_labels/lo.js":{"bytes":32345,"integrity":"sha384-mpZjX074L2wNMj/asZIG3y9Ofa9mPqE3HsvRkUDpL8k8eidzgc6U5aDPddGoxBzV"},"export_labels/ml.js":{"bytes":37868,"integrity":"sha384-kGtvnbOB8rlapQwf69i+ZN/lBs/EM3xRWZIldY820GUB6aEg7kkhJDtPoao4YHzA"},"export_labels/mn.js":{"bytes":22611,"integrity":"sha384-DSgb8KCvixRqIRKfJ2B77n6P0lAJQ5SeBdedcvVuzIc8+Yow/zSamacmYc1Bz891"},"export_labels/mr.js":{"bytes":32719,"integrity":"sha384-PJautGIR547/SBL6WkQYEsANqriFZj1ci8VeLDZzbeJr0l74t331xvH0j/EtyU9O"},"export_labels/ms.js":{"bytes":16293,"integrity":"sha384-FpS3laj4pb5rvmiaiZx+vZVv2O/sLsDfWr+PWhrp0b10/exOB0a3nPzIwX2p7ZAq"},"export_labels/my.js":{"bytes":38438,"integrity":"sha384-MELH15+G3hpMfeby0fK6lGcrW/BLhn+irvqWE/jaElZe7yKdhU4Z3Wg1uy7O/3gE"},"export_labels/ne.js":{"bytes":31153,"integrity":"sha384-gFnR4lyPM9Ccom6KWrO5P053/8g7GnyR9vDYW55Rvl4dM5doMdpeLDEufLVg2+/I"},"export_labels/nl.js":{"bytes":19957,"integrity":"sha384-I1dAknE3+mp9aM20zRE/x+J4cTQjDsiC/WTCTwN8PsD9qvMcBx2fVueYSwEoYro7"},"export_labels/pa.js":{"bytes":30321,"integrity":"sha384-u4epkS46AiRDG6eRquppISoCv9QQZB74fxFpMv2PbYrDSppwJx2QipqggBQlsmYt"},"export_labels/pl.js":{"bytes":20585,"integrity":"sha384-VVO09uC0ezpzy1ArSLIOwpEEAisSznbZgRo/ZRhDNTquaGlYobGyfu7YwTh4+g/M"},"export_labels/ps.js":{"bytes":24832,"integrity":"sha384-Dlc51i/r20tJ9jWrTwmHRJm/l8I+dIg1pKd6/7Kc2On83L4fjGSazIuvUo8GpfMk"},"export_labels/pt.js":{"bytes":20159,"integrity":"sha384-jLoToBVlkoNyf7qG2TOp2c5o4yRX5KEmWwAFFbwQW6YOEUw7orGYIlNHLHObf3GJ"},"export_labels/ru.js":{"bytes":27269,"integrity":"sha384-gHEoiQRTDHRBlRKZlUoVi4mYjOJdfdXp5Op+DfbnU4xCYqC1ci9YRi+07zP9GYjP"},"export_labels/rw.js":{"bytes":20569,"integrity":"sha384-wjexV0ZZBKoWSeeQgK7BahaKxkIdz5Ot5HYE9aFivtsnIkbkZfxPNn4lCBiruE3t"},"export_labels/so.js":{"bytes":20341,"integrity":"sha384-Enu3QTR0IC4odeW/SHiu2SOx/BQEdzHYM5sloL2bHXzTQK37pgPZdXJgNa6iPE1n"},"export_labels/sw.js":{"bytes":19744,"integrity":"sha384-HVa7PaC4guMsdFh9CYdx1+jXRaB1IVSWwcLCwhSloAoe21nZfirH2KOjAMTL+mjS"},"export_labels/ta.js":{"bytes":38295,"integrity":"sha384-/VSSx8YtFQrsdKDduKMC45ltvjtFNP1VuKq/Koqt24bBuQ4Yg0Rc4lCNrK9SdU/k"},"export_labels/th.js":{"bytes":32972,"integrity":"sha384-9rDY8Uf2m8id/0Q3zZ4UO+ME1uXg34IhU1nf/ZONf5Ih5QrQwr/EnihfaMuoFrxb"},"export_labels/ti.js":{"bytes":25157,"integrity":"sha384-0gzGpogTuBULMF0Uj2AnHMVaxw//363EQKeGqY3b8IXZHdkb4r6VbcjnS8eNboAF"},"export_labels/tl.js":{"bytes":20855,"integrity":"sha384-mdzl19vsn0h0edPkGZmkwdHsQspHsnXDQ9E0W1lIaaNsN7tkpoXScIqhlfOzYYlu"},"export_labels/tr.js":{"bytes":20284,"integrity":"sha384-bUXlL8jwQaVkAHFc+9H891KPURy56uRH3bLoCgK4JSCJMmGEfXWsSBK9Im42zGWo"},"export_labels/uk.js":{"bytes":26514,"integrity":"sha384-jHOT/N6g86bpn8vbzleRG/+U52mRltVkavovNUhsMs7dvwZEB8HWlN993XNqgaX6"},"export_labels/ur.js":{"bytes":25123,"integrity":"sha384-DSws5qqfZZSqnyEkeObqyfIxveDtmKsoz+lHtPO40HwFswfTJW/1JH8CG9E+LXip"},"export_labels/vi.js":{"bytes":22271,"integrity":"sha384-wJlnc2X2j74seU0LtoBLB8yWfVyToXBM6G170scraDY4y4sSc1iypj/a0f2AkNPy"},"export_labels/yo.js":{"bytes":23344,"integrity":"sha384-7erh/3hseDIPr0iS/G0EzY2jmDGdEE4EklHohNx3u+HUsLtui704eagvkV4D3Dve"},"export_labels/zh-TW.js":{"bytes":18613,"integrity":"sha384-K/X0y+sBxNKQ+3c3l9MRQv4uljf6+xg2Oa6RbhaQjukJI7Yd7125BcaLgiLzKLfi"},"export_labels/zh.js":{"bytes":18595,"integrity":"sha384-/WU/3dkNQqLp6lxxZKepDsTXIAkEWT7Vq5biC4R1htw2C3TNWn/UoCLEXMOueslf"},"export_module.js":{"bytes":465005,"integrity":"sha384-QE2XDRBNhfUSbRk7xt+i9yll+FZzoJpsJjhIRtvDGiwHMXxCy94cx9WYV34P5AEI"},"export_runtime_copy_module.js":{"bytes":673281,"integrity":"sha384-9caP3vQ4mrlMf1bi3lV+ROGgAOtK9FjQPtGlwxMzPbmDcvju8Hnr1AFDc8gn7hWp"},"family_announcements_module.js":{"bytes":74450,"integrity":"sha384-cr1F+OdjwUjn8Rp1mWjQtwoUWYNyz8ZIRkP1g7bEmGtb/Yw+MIw31aBd+K7++9ZN"},"firestore_sync_module.js":{"bytes":67295,"integrity":"sha384-gBt3nihw6YaFh8xRllPAxeM1STJ5gEYiU0tcnYcX33kN5R5S7Zp7vU6SEhd2lElg"},"fluency_module.js":{"bytes":98907,"integrity":"sha384-0vC4UDP1P9a80JSmmpvFywAKs9VHmVzD93wq/0VDPa6aVKR9jT2Z9NzE/Qk1fSa+"},"games_module.js":{"bytes":715467,"integrity":"sha384-HzlxFE65UYCeC7X3xT9T8SfOM94b+hrkR8Es3QQkJnjyi6wtwImnR2WyUcoUF0PY"},"gemini_api_module.js":{"bytes":113544,"integrity":"sha384-+/WjS5HTGHqAoKmyTd0c6VVOGjtCoQeJxPnHCHsfGAUxUYWWMt36NdsomojAR7b8"},"generate_dispatcher_module.js":{"bytes":912056,"integrity":"sha384-b2uu+MS4nJS521I5kYQCJCzaI4J0hCkhXDMNA0osEx6AT85bhkLJkNlqVDygXxuG"},"generation_helpers_module.js":{"bytes":372224,"integrity":"sha384-UqPys0fn7UWLBcdpjE+BTlfRRyyJXSSHLvy04rF0PcjmGorXFqYx4pqcOjQMTcU8"},"generation_matrix_module.js":{"bytes":83630,"integrity":"sha384-xqPz2v2TAjYmdt4Vj/LfdfWkqIf7mGszoZmOjTBgK3CsWJXZ7WJJ+XPzIHz9M+Ir"},"glb_library_module.js":{"bytes":21693,"integrity":"sha384-o7cyt/bewNurPFOCHT/etFh6CecLBfYJrzxE+7T1DXsKGGnCdCRl4JZnNFJSgsur"},"glossary_helpers_module.js":{"bytes":47273,"integrity":"sha384-g4g4zCZudWzEYlRJ9ur0Wj76FgISEaq5Erg/FxZK7joiCEtJWAqARKVNgawS8f3W"},"guided_mode_config_module.js":{"bytes":34300,"integrity":"sha384-MpD6QYTkFJrJ78GYX9eA9uacf7U5kDX9/M/Hs+OazABzsOq7x6Sh7jz5hlTKmyVG"},"host_handlers_module.js":{"bytes":944346,"integrity":"sha384-rfwcgGEAcP98chktJfHWF4dZ8yTfTJBNI6PjtDcQN5vyJmf1J9wFcPjeucpdkC2M"},"hub_plugin_loader_module.js":{"bytes":5105,"integrity":"sha384-5NFtQf0SxTfDJkZqzZW7JQZIFXmn3iFwKzMIIDqK/BSiCe+4dXfveGTAS2v4k2w1"},"identifier_redaction_module.js":{"bytes":39391,"integrity":"sha384-bd18eiRu9kHn5FMBBZWelHJyGRcrvTTDeaC9cnqrW0UtrqXHvj7MizIN3Mberpbq"},"image_asset_editor_module.js":{"bytes":80589,"integrity":"sha384-TogeTysm93ut+AxoXgmzlL6O1K7rFsR2jkMDoJwezv0bvgF8Ax/gbkv/HdhRm4D3"},"immersive_geometry/vendor/aframe.min.js":{"bytes":1390216,"integrity":"sha384-FCgwbPT8AL7U3MUCPDvP9Ff7bO6Fg4MzOm2iFrY2CarlENemNsnIhmuHJrRRplf1"},"immersive_reader_module.js":{"bytes":285303,"integrity":"sha384-nAjyUrOTg0Dz/cTawVxx3X8XrazB8S8CoBNRZP9dKnc5nwkaniHB5djhetiJ73h0"},"instructional_context_module.js":{"bytes":104780,"integrity":"sha384-4/eYqs/tl7KfvflLgeHa07St7ZuPGdpxQIm0kBPMwp17tlIvh9Poar4Cl3GlT0FX"},"item_correction_module.js":{"bytes":28302,"integrity":"sha384-iEKBASf1Wkwbk8J2j32SR1AOJCtTeT9/IC4tP8WPlp9QuFoKxvraPvJuIq7/as6S"},"karaoke_audio_store_module.js":{"bytes":59108,"integrity":"sha384-ftj8ZinDKyLVfSIYdCJ62q1zQ8WfTZNzdO4SXt2og1szg5RrWAzGVdwXsBobNrl0"},"karaoke_encoder_module.js":{"bytes":1928,"integrity":"sha384-+4PQsnIQE8VkrqTJop/HhQx8wbvdgQ+8yB7pZxuWdjPUGWYxs9mVmycBYj/jEk3h"},"key_concept_map_module.js":{"bytes":61300,"integrity":"sha384-nOgqLqZvf+2mi9Z2bv48M6vsSQ1jXwMxPuQaRjqANLTX9E5BJ2rB2PMHPMvAN6TB"},"kokoro_fast_tts_loader.js":{"bytes":132763,"integrity":"sha384-4rsDHpABGGvJhcc71OY0fHhc7Dpak4l8nGTu2orbqFKxZOr+J4iqLwGYj1C60dy2"},"kokoro_tts_loader.js":{"bytes":107942,"integrity":"sha384-O4F8syb7VsNUAPV1p5FkWA/Z8GEXEE7ZjmMie1qBvG6RQohbnVE12V2+z+Yo6HTy"},"label_positions_module.js":{"bytes":2432,"integrity":"sha384-SUOvmtI/hzYz9lCBd1u3tEDRYVmtEuxJDu8H/4Sl4XsvuX4F4h2C7ltbjTQUkDyu"},"lame.min.js":{"bytes":156478,"integrity":"sha384-I9syldtgxP74w4DixXFS7GzcOur2n0zS7CbW4VVMxnC1u+lulqj3PPhVyM84fNt+"},"landmark_module.js":{"bytes":7712,"integrity":"sha384-AV3U1iL4hxwlGFbwnQYBjCzfhH8GoaNwfZ/nweoqqMA6F96N7DdBQJ2lyxjLcW6R"},"language_matcher_module.js":{"bytes":21637,"integrity":"sha384-2gNsAn0XMsXI9+DRHFNJbivlZgWC1BKzj/L/xVsqfmFKUTLoTn3YYnn4qWm2o5qm"},"large_file_module.js":{"bytes":72397,"integrity":"sha384-y6YeX7u1cYWJegeP6XE6JWWRvhVkAnzMkEv3n+bpTHPKXe44lJIewmwLgTYdPjJ9"},"learning_web_explorer_module.js":{"bytes":74644,"integrity":"sha384-BmBZsOkJyPyBZCbu1wTVXkXqL8wKFMSxc5voEa2gKOe8I3p/ZpuRGFKX90fD9HJ7"},"learning_web_registry_module.js":{"bytes":90436,"integrity":"sha384-ImzwddEcTLVlcOiKlXpESgUexYXQF7LKMX6RHj+YswRtcER+5Z1RwresdJnCbI4A"},"lesson_board_module.js":{"bytes":1447447,"integrity":"sha384-burc22DnXr3WuNJUwzD7cNaxCPUHoPLuXmdQiYs2Rh8svBHHYIThjN/Tp4bDHoYX"},"lesson_file_envelope_module.js":{"bytes":37762,"integrity":"sha384-MBZI1qtBuiIYNL0amonSMrvJx5h2g30Meh8tXrkRr3PDsaoagN4k4ToDUAVu3W/A"},"lesson_file_handoff_module.js":{"bytes":15210,"integrity":"sha384-UPa+gt9ab4Q9+7h3z5C9iSkUKdKFectIiKeo3aBgwPh+P2vUx1KCBE9sWBrXdw1I"},"lesson_teaching_research_module.js":{"bytes":37528,"integrity":"sha384-f5tEvoEMKqu2nj1nXRhzVhjAlneQ3cCu/tPyo7YsgYhXiyS15GpCWFgfB68cQGKw"},"lesson_teaching_script_host_module.js":{"bytes":43662,"integrity":"sha384-050bDhhSKA5UsnVwxY2CoO/sZJBuDg5x09wrxPNt99h5Pa3UUhaJgETFDeB8OIQc"},"lesson_teaching_script_module.js":{"bytes":77035,"integrity":"sha384-jjodSkJojgNeafzrJ6uPhpLWtTdS9qZZPgnH/fDh62Zshd2dzYHgIh+mpQhzeb+K"},"lexical_graph_module.js":{"bytes":69898,"integrity":"sha384-xczxynB9bbpGLtHfCoR+NyTgZpeh+dPxRg6UXsiq/eGTJzuBwV9+K5Yr6/WCofmy"},"liblouis_braille_loader.js":{"bytes":19652,"integrity":"sha384-P3XeRetSXC9GSx7W/iDBF18pq6QgV6CUDwhbWinQZX2KN4D9AhyKG5WEOQsHgUDc"},"life_skills_outing/ai.js":{"bytes":20447,"integrity":"sha384-up24Z6dpNuEav+WVKdc1Oj2xTK7/ZfCGsKB0vjGqy0XnA2XSO6yqGbObC0c4UpCB"},"life_skills_outing/engine.js":{"bytes":36503,"integrity":"sha384-Tj0v59ubyxjkvo6ixbJDlHwCgWqmg1pwbpPD7Lv3313zOXJZAqcp5/2kHdiG4YqM"},"life_skills_outing/outing.js":{"bytes":202036,"integrity":"sha384-C2CLkI8PhHAgYpFcg9xpJqpmHWA8QQnF7lCUTnbkDTADasrGlN3PQIMLVuOuvd4g"},"lingua_practice_module.js":{"bytes":793687,"integrity":"sha384-q+odCaSTzziDhD1hq9JWZYYoqoT0kQsMDmc81jmaZhZ3ciNm7oXrPyyT3nswEKq2"},"live_aac_module.js":{"bytes":175979,"integrity":"sha384-CgvjAxcSoKVg92WG7CH0ZnYS/puofYiB/iFAOBc7RrNRGYD35eA6ve7IPQ9iqAbU"},"live_polling_module.js":{"bytes":758234,"integrity":"sha384-Qp01MkJ7qDgYHG/HehH0ek1mylEk6kVnC3p2rbxrgnW3+oQKlTIwTgg8kHtYddHj"},"live_session_routing_module.js":{"bytes":18963,"integrity":"sha384-K2D8Dp8CNp/0/ij55s+jaHb5kXvLNk118b6Ciw7LSLZAgbTwps74HVt00NG9MO7b"},"live_share_module.js":{"bytes":468241,"integrity":"sha384-SZvHjM1utCXZUaXjbRlzJEOZ29IIujJ7NSLVmfFzm6enM1uGaUJW8RX24Ys2yA4z"},"mailbox_lite_codec_module.js":{"bytes":10211,"integrity":"sha384-tBBWr8tgAzZuzJI5MgN3gBt/qW5mPHxX4GjthwDtVLlmB/31Nt1xhc8nm69m0qHy"},"mailbox_live_module.js":{"bytes":53400,"integrity":"sha384-Kqm619tMsqZhtrET5ni6k5wiizu0OkhCpG492tw0U5lPjVKa1xIzNA+Qn/5lhmgl"},"mailbox_script_source_module.js":{"bytes":207250,"integrity":"sha384-tXWu4FcU4zUnzsWM4LViiUkEQUEn4r7qVW7Po7QSoykyf07DnaiGUMj5QDsEEF6R"},"mailbox_transport_module.js":{"bytes":3049,"integrity":"sha384-/HVvxmcmPMGlJAAW+S8g0yMw/u7yhA9K3nQg+R2T1vio2daSpIFoqeNJh79Z8my7"},"maine_sld_practice_module.js":{"bytes":451944,"integrity":"sha384-UCMiJ+syjMeEnLAuPm9XSZ4fV5DjRpYtrawt0jqlDZwRDLSsO94j3xxdeaMiT9Y3"},"math_create_module.js":{"bytes":68160,"integrity":"sha384-EzBAuS/A35PSG20Qc+hiOX6U9Q/13h0YZVFbUYg7bTqTh1b4WDfYz6Wui/e0uHvq"},"math_fluency_module.js":{"bytes":749087,"integrity":"sha384-6fCO1EGAf7VHgwRkNLsM4hSuzvL2Troq4YGuid9Qa2MpaIRL3gLjRAx7SXSOR2Jh"},"math_helpers_module.js":{"bytes":107958,"integrity":"sha384-cyTV4ZsNnnKvPEPS2HNI41Sxi51BK3hnaCzDG1h58cwlxfS9Y/uKooCM7AG1Y7Z1"},"math_manipulative_grader_module.js":{"bytes":61812,"integrity":"sha384-l6u9w5bl9UcihH55IzJMHJ0//6ozFfxR+4poDFk2Az3+PtBwbfQmMZTAnlIZVt1u"},"mathlive-assets/mathlive.min.js":{"bytes":843724,"integrity":"sha384-5IN6K0kiaz8MufrTGBvPCP3oDeMjmwe+DDTvuyQLNv6gc634FpKbQfllonjHJPmy"},"mathlive_loader.js":{"bytes":21560,"integrity":"sha384-oyAqjih8I5+eH6jz1GedPnLAN2unPLJ4z+YdoDOxFW6+4n9MD6/9jPYqAmvsGrhb"},"meeting_docs_module.js":{"bytes":118866,"integrity":"sha384-9BBu92ztGG3sOmlqAf2yH7AnFus/F+WUh4LZCsRJYnwOxDGh4PAYtcBVYhTVFijM"},"memory_aid_module.js":{"bytes":393591,"integrity":"sha384-Vq6qVJ6JB3KYAW6tWW3ClWGxpcUt/VBOa6vvxINUwneLvXuyWTJZmqkqleztbawj"},"memory_palace_module.js":{"bytes":353983,"integrity":"sha384-7AME9YQI1whCmwe0VlQqnbIJgocmNLlExEu7Zwe8+GfksPv+w6k7mmwgO58hkFXB"},"mind_map_module.js":{"bytes":277918,"integrity":"sha384-ohRIFyXIfkiTVx7rAVc63Hayc2PFAXIwCJ3/TlfNFHidcPJoxrW8KZ2YAqa4ceyF"},"misc_components_module.js":{"bytes":198966,"integrity":"sha384-Je2l8zDWh0swfqCtckWR11mqvO5qrq5qlzRQ3mbnTzga33/kHlo3794gGgymhvGh"},"misc_handlers_module.js":{"bytes":170256,"integrity":"sha384-RSgnQ+2C0alF4xWkxNS6GvSTAXSVEkp/enI1smBEvK7mQxtLtDTdD6o2J+WMuw5q"},"module_scope_extras_module.js":{"bytes":48368,"integrity":"sha384-WZnMqdR6J8nkybX14qltyW7yr/45EkaWcjlkossaiQOyRNEPscvdKa1bttSMPH9u"},"mtss_triage_module.js":{"bytes":87532,"integrity":"sha384-Jj0o6E1G2O6fbhIMyRSapyfXBB9v4y5PRt4dI2U61ObViPUyxnD7OGZUsRvi3Wf2"},"music_studio/open_groove_audio.js":{"bytes":39587,"integrity":"sha384-zV23UZBbB8xhg7BxhnlJosizT8G1EnslEjrxkGfokklVi3L9GgV3pia64Armfz8o"},"music_studio/open_groove_core.js":{"bytes":348673,"integrity":"sha384-Zco5yW9j0cDUre1oTIkvMW70LE9rtutdeOWw+SKIpaKstWYCKWbxN8Alxiyf9ZE5"},"music_studio/open_groove_module.js":{"bytes":345872,"integrity":"sha384-vGSiXSjMiYEV6wgnhISkD78696QWW2SZmT+ARQHR83UkkB2PR/Gd5RGh+Y9d+TZ7"},"music_studio/open_groove_scheduler.js":{"bytes":19316,"integrity":"sha384-RTJwaN6+PUNgd3Q1U9qUmZcDHgiR5+BUL9txwD0Imy73n11NVYGslSOVfB2spM6V"},"note_taking_templates_module.js":{"bytes":255888,"integrity":"sha384-ni6Vel8ztvq1OLk//a+PjLCv4svFTlAWuXe180iEt+0AjfAcE5lN2p0mnqea+Q9a"},"onboarding_coach_module.js":{"bytes":92372,"integrity":"sha384-nD1d+y56BfDE+Wd1gmQvCB5egSBd2U0z/O6K6ECAZ2rMjef4wDq9EGaqeJKhqHE9"},"onboarding_helpers_module.js":{"bytes":84486,"integrity":"sha384-cyt2OTmVeJCbopPsUa6b08ni7G8sWbzZAUCesc05j5GgfSoOVak5iJx3POp+/6I4"},"own_sources_module.js":{"bytes":59222,"integrity":"sha384-FuFI2p9a3/ABc2WEq0j8rAw0ZDUO1Ge7LLlqxl8iwSEXU+81OXqPD8FaZA5A08EN"},"packet_check_builder.js":{"bytes":116041,"integrity":"sha384-jnK1FkiTAzNn8gwUBW4dcdZOkmsJOlERhK7f2V3ouZ6qeyScqDOGlMCYyw5XPRDe"},"packet_exports_module.js":{"bytes":19067,"integrity":"sha384-S+AYsgQNS+vq2ybFGgTZhnHnkca7YU1IeZltexPN17dQHfuPang0jrC7IJb7rZHB"},"packets_audio_kit.js":{"bytes":13016,"integrity":"sha384-LsFCulFOaYBxqfsNl+8wZWatNRh2/3fOKEYjpU+Vyx9hiyHN6r6ZvmRRjfhwn8Mz"},"packets_check_directions.js":{"bytes":1100586,"integrity":"sha384-6lYDuNkdDDJje7BiN8xUM36ciYQKhZOxE01+EiGkooVan5lV0Tbe+PxrosVqhyZk"},"packets_results_reader.js":{"bytes":802577,"integrity":"sha384-y0A3mRtsyky4oFjpUr0/bepTA30xxe6w1G+9EsUO/3LlIRlkAlnfsbXwRWxTWeCn"},"packets_sel_scope_sequence.js":{"bytes":378246,"integrity":"sha384-qlMxCwSdObIW+Z+zrOxcz68lhP5/CaveLjA7Zl5kNNXvPzcA1VIa8b0piWMe6LFb"},"packets_story_trail_shard_loader.js":{"bytes":7233,"integrity":"sha384-T3pX+TJ08Gsaj3qkQlHGfVzI4ELh9bl5ePldUhZ16HeOiNIvvJtpjfewhGg9wPUs"},"packets_vocab_bank_en.js":{"bytes":18084,"integrity":"sha384-KwppWeXSNiqnAXkZ6MEIqvSK0uw3PglBKnt7szXQl1Jv9GlhOTfp4FyVYNDd8CtX"},"pd_core_module.js":{"bytes":99065,"integrity":"sha384-hLnoBgDr8N7WUdD+m7W4xBgZnWoyafqot+u2+rBQB9KETY3n6f3OoUoCrakvanxb"},"pdf_remediation_module.js":{"bytes":333512,"integrity":"sha384-N1/xBWWkDynoiw7swmO7zsSkyW2H9VxDuxAJFbu16CELqz+q6C3l3ffUXvw9+uku"},"pdf_tagging_module.js":{"bytes":239934,"integrity":"sha384-1sMy8fHwoiVdWlSxHrDzdrClIf3YHDbR3+bhY8NVkHqvSzAydZQX5KCAmSpZzhon"},"persona_rigor_module.js":{"bytes":100256,"integrity":"sha384-dBhyyhgPoCFrWLVZQ8bUFKZldr3RXn/uWQa2+A/gjJr7pHg+0b2NJrqjyEv3UuUI"},"persona_session_artifact_module.js":{"bytes":42060,"integrity":"sha384-4pM3qJ+s6nOQGA0E7hrlk3/is8A2Voc77q6USfhJhvMkFdT45h9GxcohgtpSOUX5"},"persona_ui_module.js":{"bytes":114287,"integrity":"sha384-40YM1XQpx7BTYDw6Bu+TJOOmqbmuWi+njICcslbl0Do0ggbmW7+K46oGSmy226Ds"},"personas_module.js":{"bytes":224233,"integrity":"sha384-82TJbvsZOuxwef5j9TTTOR8DwFreJLVsrF4r4HyVHb0Twr89eBk/OQvo6t7UkoA3"},"phase_k_helpers_module.js":{"bytes":409053,"integrity":"sha384-oZ3pmVY/1L4VNsj7juuON4VY53HHE5xMt0Dx9pZ+qWZPyK9vWrPzmFA2IBBSt3Bz"},"phase_n_misc_helpers_module.js":{"bytes":90035,"integrity":"sha384-ImJJ7MjWgj/zHhfm7li0kbqfICWO12ZuPZ95S5OWlTpZRPFWRms+PLam4/eNfAJ/"},"phase_o_misc_handlers_module.js":{"bytes":190850,"integrity":"sha384-lZ0CjRCA4P0h6+m1aair4kZfNNMmAI2v3uazNeFfBUTjE7CaY2N1cF8Z49nzeL7s"},"phonics_g2p_loader.js":{"bytes":22310,"integrity":"sha384-LSEGiTM7EAWZiWVji4usTb5TR49qrr14ubckniATVYd0jJ9YwH0+155zjgFi9F6A"},"piper_tts_loader.js":{"bytes":55872,"integrity":"sha384-4Xi3yFU2BZ/7MCCylZ1ndbatrm+sKOZo3HzZueJTuuxc8QCkQOXekB16IwibMlMa"},"poet_tree_module.js":{"bytes":411870,"integrity":"sha384-mzTlgtUY9Ggp/J7XrAb7U+xAZlxX1YQYyzxTdrkmlwad91Xd+aNQlsyP/AsOqIbH"},"prim3d_module.js":{"bytes":60466,"integrity":"sha384-4LDCK6UyYbKfV/ANKrZhfh8JA5AdrI7POnhC8kf6ENPuoShKkgOhv3bI0Jz+32eQ"},"printable_model_module.js":{"bytes":64816,"integrity":"sha384-onLYpi9mzEOYB7Noxv2UHCK/RXHgYS/BZeRuverNLsMLLNlcn7hlBX822qHq6o93"},"prompts_library_module.js":{"bytes":27156,"integrity":"sha384-U/9HseQpcdWfNJdJXC4lJSHwY8NjIRMq8t7s3BAztaSR70lu5fxeJBnKRccFNPWF"},"pure_helpers_module.js":{"bytes":35963,"integrity":"sha384-0vq4KU/Bbb/8YJOFXFkTnI/YLP5ZPq+NAINEaoMHVY3Obj8VHvQlH3pIlIZam2ow"},"pyodide_runtime_module.js":{"bytes":79217,"integrity":"sha384-ZWAJcHnP1NwZlQiRq71BCoHtUlcKrSpe6bLg1SakfbWJjCkc15Gh/q8zz0z4nahC"},"qrcode.js":{"bytes":56694,"integrity":"sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k"},"question_board_contract_module.js":{"bytes":25845,"integrity":"sha384-4eBNuFg5+rzUiU7DmEBWX0YJaAq0zS/wBgYTQHgntWRCibblEbdvmeLjJHjnElAJ"},"question_board_transport_module.js":{"bytes":24310,"integrity":"sha384-TIWKj5K5xCqa5y+dGDmFCvg+o/hvF43AovYDT7RSUeQ5++52MylQMKu/PBqINZnD"},"question_board_view_module.js":{"bytes":52114,"integrity":"sha384-1RlB8+3kIE1hMfEqPydneGxwJNhUfSwmu5vpmT5wB4lLljmCW9Iea865frc05IbT"},"quickstart_module.js":{"bytes":173336,"integrity":"sha384-tS0U3R9UrbBapERF33bRvtMK1HgrsHnZoiCqEp7wHNh1v1H7FX57fkN24N1sLWmt"},"quiz_ai_helpers.js":{"bytes":43407,"integrity":"sha384-ofrYC1vVQKgQU6bt+4pimt4rt3Wo0dOZ6JaL/DigXkLm6kxHG0ZWcy2wJd6Guuws"},"quiz_live_aggregators.js":{"bytes":160232,"integrity":"sha384-9WBULBXqnvouksdpRwYjnbUCFutnEnmGSQ17SsNMF6zCyMjBXA84HR/AzmpCk6qA"},"quiz_mode_strategies.js":{"bytes":25249,"integrity":"sha384-RopzT7lnzN10iZkfmwjHsw6jsEHh1rmdhZC+p6cyH8so9s9CShPzD0OvIiMp4sbM"},"read_aloud_artifact_audio_module.js":{"bytes":32044,"integrity":"sha384-ux8oil6MxOG/gqgj2PskHPOTPFw68M394osWdQ8gUOiaZcRjlePl+Kg/J8jzSU7F"},"read_aloud_artifact_contract_module.js":{"bytes":40862,"integrity":"sha384-gcCwqexgpHLmnXOude1MnWhkBRK2ykPLEQBKQaZ0Bb/FQHsOuQS29+vA108157J/"},"read_aloud_audio_service_module.js":{"bytes":101238,"integrity":"sha384-B/h7KpP3+4wfxp7/ym7A7kIBANwYCrLaFAphfojuaC0tVjLYaZ3wwWWHrQjKRmgD"},"reading_library_module.js":{"bytes":473624,"integrity":"sha384-DmXQHkRlWR2ME1oQSAcXuJwcyiLWatd+FMZhROE01woFhKx0RQ9O3oX3kWhdGqh5"},"reading_symbols_ext_en.js":{"bytes":173721,"integrity":"sha384-KDrHQeP9t1EGOsEZtZ/DvZyElXXQSKEEZUuVTu8k30Uzvll6qT7DuzjHfddd2DhG"},"remediation_audio_module.js":{"bytes":8919,"integrity":"sha384-YEhb6PksHczu+vQrGfhe41NNNgnP7ZRa0ZE1RvAg4bB8thuAB/C0LyA0jtJCEaSA"},"report_writer_module.js":{"bytes":720184,"integrity":"sha384-BnBy8/6Z5qdfLjwfloq8eL9xMY2+AMpI3GWhdOQrE9nLSgBHcuCvrM37EF/icli1"},"research_hub_educator_module.js":{"bytes":123397,"integrity":"sha384-TJs7BTHSH2mnAIuTI34kWzUsOusMOanMdyUBdwd5EF6yS0e6l5Y0eRrnZ8RkVGVI"},"research_hub_module.js":{"bytes":456664,"integrity":"sha384-PAIGC8msb7DQZ3xayed8gGQlBg6CgnJZ2YY7xMhlM5ayTXn6T+ohksn3FUPYuEFg"},"research_lane_engineering_module.js":{"bytes":340184,"integrity":"sha384-ZbIANP5b1vZgGUkThlzen+fUeSLwHWVRPvLAfBXz+H8nFaYnp6/t/dxVi3oWDxZF"},"research_lane_humanities_module.js":{"bytes":381920,"integrity":"sha384-GBIyrOV95MElf4TcpIDrjg+UnlsWGJApU3/dUyGZsYIZyfxT0zMDctj81ebyUotK"},"research_lane_scientific_module.js":{"bytes":225889,"integrity":"sha384-DckFtF5FOZsvFGslNK2j28TMvxVg3Ifzox6NrwMjUmnj/3CvVLIt1Qdix2wYFalx"},"resource_content_fingerprint_module.js":{"bytes":2756,"integrity":"sha384-NrYY2jDOwXpkLJmMkL1p66/43GMOZj7KjxqCBbx/oZjBYsq1+XLiJZob3ZUf8Wxb"},"resource_read_aloud_module.js":{"bytes":47716,"integrity":"sha384-ADYxiQU4rH8Gn8IzPhcwfA9kDAehcNSeb6vClHD5UHYvQg1+O6FOkLmbSUjkaLGV"},"review_document_session_module.js":{"bytes":20425,"integrity":"sha384-LKWh93OqEyx16xZqgqf1xLPEmelwhPVfG8JYvDAZxCg8b6MGs3tqmT26/aMR4gaI"},"safety_checker_module.js":{"bytes":25548,"integrity":"sha384-CqQZdp4tl3SXVsUOQwM9419W/ZOeVdYH+bIKZmrtn8QZyovq6CGaprPhaqCRIF+x"},"school_rewards_module.js":{"bytes":142735,"integrity":"sha384-UaFc1idLWsBZPd/M6XxVMekBRZeWAlZV5kXKlYICYpSP+eVTVZQukidj6ShqraQ8"},"sd_turbo_loader.js":{"bytes":24781,"integrity":"sha384-kerK6W2fwHSp0uFlaPRO+5MJaijZ/SNhC3kM2uf1nqtLvlyNY7FteAYy5INVS6Ht"},"seating_chart_module.js":{"bytes":144160,"integrity":"sha384-bRuDLQljY0w0n5A1jiKkWzZRllcU7Ym/HrUcg0N+ZcGtNCbfL9tHs2e5Xru3QZ2j"},"sel_hub/sel_hub_module.js":{"bytes":576926,"integrity":"sha384-D172j0aBRfxEz9ef5CxtwWSoYZ10NxZc6QN2a5qPZtoHZqPjPXFmQThTC+LQb7T4"},"sel_hub/sel_safety_layer.js":{"bytes":78847,"integrity":"sha384-It8UKpasZPpCjm/LzMRmSt/7Zf+ugxldViwWxWjCH/nZ0DIUMvjzShReltgdE4W5"},"sel_hub/sel_standards_alignment.js":{"bytes":94340,"integrity":"sha384-DwCn7QdtAf7dixIxg2m5+WGJ/mzZhtxppuJxwaB/KeMol2W9FSHHHNgjxyps7Z/s"},"sel_hub/sel_tool_advocacy.js":{"bytes":1324743,"integrity":"sha384-s0WOU7/802kEfgp4TqyqSvBmSA5ZhsagxfKGFAIHh0DkjeZDtEqvBCkR28PNDuCe"},"sel_hub/sel_tool_anxietytoolkit.js":{"bytes":174574,"integrity":"sha384-42KtJw7m+P0iZhSStM84zWLa6ZG9GFWMlVC3yigAkFlcblj2GuD+LtS+jJboSaUm"},"sel_hub/sel_tool_behavioralactivation.js":{"bytes":70588,"integrity":"sha384-GnLtXuDtVkJGa5pENpGeSvTYI2m1EHrCBIDthTTYnfQcUDOgJAqvQ+kDYEwm4z9G"},"sel_hub/sel_tool_bigfeelings.js":{"bytes":69013,"integrity":"sha384-qkQGfaTmnb+gZjdte4xWnFnUUWlPT/5Aa0unYsGTeDuflfeldeL/e/XU44SnUSXN"},"sel_hub/sel_tool_bodystory.js":{"bytes":71794,"integrity":"sha384-Z8Gny7J7Xi9g/9kmhBvcLpubq+JU5Zg8FmsdQalUDhlcjb2jbTIYJGlMeM+KofZl"},"sel_hub/sel_tool_careconstellations.js":{"bytes":65676,"integrity":"sha384-FwYkmgdUuuhua3/iqwRnaeKbAnEsFhC4gGvrgmL2VJaUe8VjkrMLh/7ryLTV2cuw"},"sel_hub/sel_tool_careercompass.js":{"bytes":172198,"integrity":"sha384-Jrb3uX/3n48tcHRaczoycN4Pws34er8u7DHE8P7cMg0PpBdhn5Y0DmkXijzuqyvc"},"sel_hub/sel_tool_circlesofsupport.js":{"bytes":51495,"integrity":"sha384-xjW5hg+JVU4XM4G5nLUtmKe9qkhgUAE7Xwm/MDx051+ED1Durf3zwlPjg3S6z3uD"},"sel_hub/sel_tool_civicaction.js":{"bytes":399870,"integrity":"sha384-HZSMV1CfDa/qV8UpC5vG1fzsv79MwyS+ecz0ltI3vlnLEWictZBNWpTW5qnmX7IZ"},"sel_hub/sel_tool_community.js":{"bytes":213989,"integrity":"sha384-nW2iDZFbnM/05rNfLshchWrZNbZj8fQCJP6ZGUMBIUm/rIOMmFHlKcQYqsxfZkS9"},"sel_hub/sel_tool_compassion.js":{"bytes":156663,"integrity":"sha384-lQUHAb5XhmSjkwh8opj27QzP9B+2niCBjAE6vVieoJ0wNyQPqVurwqu48YFGYsW4"},"sel_hub/sel_tool_conflict.js":{"bytes":437365,"integrity":"sha384-+oJyTcIrtfigSetIY3HYPQuUYnQulpOcli8IMNJ+PaFEkGSasxpTwp3Ub1aaG25O"},"sel_hub/sel_tool_conflicttheater.js":{"bytes":280122,"integrity":"sha384-eujG8VQTxvV8Csa8Pdfs6Wrri2oNd0pbfZF1IbA/MGegbSnRn8uTjmEYSh7umzPT"},"sel_hub/sel_tool_coping.js":{"bytes":1905221,"integrity":"sha384-r64bRcFpqywYhP7L4TnCx0w+Rwxa0DGSfjaXIfxEPnGYPAAlDNGVl7zNtdEQ3tF9"},"sel_hub/sel_tool_costbenefit.js":{"bytes":50630,"integrity":"sha384-iG0yzYWgpiiaO8eTdoXjY6fCaDlT4l/A8MN4N5zt0MxRpWOOWGBKf1s9aInwdDin"},"sel_hub/sel_tool_crewprotocols.js":{"bytes":71760,"integrity":"sha384-JdjSJF1UVux9RctyeBJSG3CSXPnsIUGIeCx+zSpEosFZlM7MYctZCPMqA/FsQYS2"},"sel_hub/sel_tool_crisiscompanion.js":{"bytes":269891,"integrity":"sha384-1Hhuk0E5+9yLHwprYoWsJ3sZ2FNSJi4osC0zQMM91xAnqHPbNA3iDcKorWBgfjT4"},"sel_hub/sel_tool_cultureexplorer.js":{"bytes":329499,"integrity":"sha384-5YKsIQ7jF5rIZ/sPk3+ulmXLHytrlRTFuhpLaXkvz3RVlo3uZG8M3cbIH7b6KPb0"},"sel_hub/sel_tool_dearman.js":{"bytes":76688,"integrity":"sha384-VU6IBZvZrvA07b4Puos2o1xrhJktCs1TDEw8A07rNy1mnSTjnRnPxxNfq0DdqVw8"},"sel_hub/sel_tool_decisions.js":{"bytes":391475,"integrity":"sha384-+9vfavHNr39XIjBfHQArvglHufBgzSeh19h9qAe076Boc6gMVIajYKDvLGazIZGJ"},"sel_hub/sel_tool_digitalwellbeing.js":{"bytes":400198,"integrity":"sha384-8rSHE1jL79EcIBJrrkGIComwab22OZ9PPQW0ZYFjJph34wDcSBaalU1dyXETpdmZ"},"sel_hub/sel_tool_disabilityvoices.js":{"bytes":52867,"integrity":"sha384-4j9e+mYLH0hHcA4ZiwZ6GgnAdzKDUjH04reIs39t9qPLiqii5bjCO4C48WSRIVL6"},"sel_hub/sel_tool_ecomap.js":{"bytes":66105,"integrity":"sha384-kH9NF1ZeGYSPj6RZOm8baLVHTstZ0MwWhFhzvs7DfWVNkMpU6DkgzfSqo1izLcBB"},"sel_hub/sel_tool_emotions.js":{"bytes":1753999,"integrity":"sha384-5BOlEWhgL5fL7c5NfL/lcN+bh/oyXLpbn6a8pwwxow4PgJ4FSvPmo0Q6xG0xR8Ht"},"sel_hub/sel_tool_ethicalreasoning.js":{"bytes":338599,"integrity":"sha384-Us3+TQX9CjNxV4UyetRrmMf3yuluw0GQIrjcF8wgADP8UyRkiblRM0Fv/z27tpgb"},"sel_hub/sel_tool_execfunction.js":{"bytes":208609,"integrity":"sha384-Fu+buyT2Y97VvF2dZm9hSZaXQMAMQP+2uwOieOMptojEJhNyQE8ATAMFkOMm6FRR"},"sel_hub/sel_tool_friendship.js":{"bytes":190936,"integrity":"sha384-pcWEZKNSP0Yg9c9xpooX9nRv9BOY3HrKarZ87ctMAoENB43h3LnaHFDEpxhGrhLR"},"sel_hub/sel_tool_genogram.js":{"bytes":66217,"integrity":"sha384-vQ7scG5iKjAPvUSr6Z+0NHpzp+7hcAgLlR6mFty4tnVxJZO5ANjhJWxkb8kMNtQv"},"sel_hub/sel_tool_goals.js":{"bytes":251611,"integrity":"sha384-Qq0BE0MKQGy/mp5l6BBb8wVR6fGqe/ZcaLd1NGlTBOhGLvKBcVC+FzMAYQXKYLbi"},"sel_hub/sel_tool_griefloss.js":{"bytes":64732,"integrity":"sha384-yE1Xtsil8tbZINUCcDma5T74wQ+qUuqMKNH9AbV6iTvxFm818dutGK8UvzEfDPn+"},"sel_hub/sel_tool_growthmindset.js":{"bytes":203253,"integrity":"sha384-1nMuNk7GHbGPHJR2YDAQ1A61cMxEDdm7Q8L0BTxm4m5CbDvpTAw5Qk5qe/57kTHQ"},"sel_hub/sel_tool_healthyrelationships.js":{"bytes":82288,"integrity":"sha384-71BONeltGiTN5owmomvpkDz58nAqF1VJV2/KxFbqLSV9MIaWvNSFlK1t91Wz0+16"},"sel_hub/sel_tool_howl.js":{"bytes":1147334,"integrity":"sha384-Gi6fFc5oH42Lb4u3jBUGRz4wm29V02yC4TJ52FZqRefpvt4+yLAzzwmuiA/4xp12"},"sel_hub/sel_tool_identitysupport.js":{"bytes":76634,"integrity":"sha384-ovAKg77A/J0E7gCYw6VCkaP2vFYClJzfbU7vuxqzGGtVJvi9neodWqgPVDt50K+w"},"sel_hub/sel_tool_journal.js":{"bytes":171004,"integrity":"sha384-2lhIZI9QxbEpgHG59ZhL57RqzP1fUNoBD9f1KDoEPyyNzMgoF/wR3949m+kN6dzb"},"sel_hub/sel_tool_landplace.js":{"bytes":56603,"integrity":"sha384-GQrS1nevcaon/rB5zBG5fDdyN9tqa8X3bmLH1cbHZSONm/4ap31HGhMpFsnPL43W"},"sel_hub/sel_tool_maps.js":{"bytes":46532,"integrity":"sha384-FHv3LhBcnj5yj7Bp+csJ7xOuTVyZzeaApVKYSTVs8hkdwaUbPLb9npc1NJmKGoB3"},"sel_hub/sel_tool_mindfulness.js":{"bytes":1677362,"integrity":"sha384-ZCL8wcxHC6/wJwY65wt6plsk+aLSZn/SUyz9GY4+MZCzD0A0i96N44wBq1MXuR6e"},"sel_hub/sel_tool_motivationalinterviewing.js":{"bytes":58238,"integrity":"sha384-KmLZQJuuobTN28+hK3XRAzD5PJll03JeycumJeVUKKpvQtOZ41i4G2VMd3R6mUab"},"sel_hub/sel_tool_onepageprofile.js":{"bytes":53284,"integrity":"sha384-DgrdhHYBDLh+lj2+5PVNKtgbYwuWrwcjyVKw5hF3oD46BT7Zfoi2WMjyTvFx/IT5"},"sel_hub/sel_tool_orientations.js":{"bytes":67955,"integrity":"sha384-uDoZWiiHys/2bY+HWD/ESfXN1nIeHzgHgTJTyeGeWbVGDk2JhzP4d3M/ziK+2m8e"},"sel_hub/sel_tool_path.js":{"bytes":47371,"integrity":"sha384-urWBQ3BHT7PQZw+/xOKySFOSDRsDdwXBeRzGXo6DI99eVhfz7x4ZyxZjwx7wJX+F"},"sel_hub/sel_tool_peersupport.js":{"bytes":189730,"integrity":"sha384-jdUaHCkk6QRgHpZA6s79R69yIRoWWEraY5xfxXcWKqHhRnMfn/5kUu3UcMYiihlS"},"sel_hub/sel_tool_perma.js":{"bytes":54095,"integrity":"sha384-KP/4aTni78a+9gwN3mcZOTdaaBz/JjhRtv4LvfSWgp0pmNeaKoAWZ3CwJzsQbONm"},"sel_hub/sel_tool_perspective.js":{"bytes":298542,"integrity":"sha384-cTmq95DZ77CfACPtVJf+akhEy4MtqHykcjS33gmoB7pFx2WXO8KOvRJcpPZ4gscm"},"sel_hub/sel_tool_practicejourneys.js":{"bytes":148468,"integrity":"sha384-KbZLdhKttz6peXXYmYMzgRU4vm28A2CWY6/gzRh9NeJPaaXctYgPedjtMLD5awwn"},"sel_hub/sel_tool_quietquestions.js":{"bytes":45676,"integrity":"sha384-1EKRWsImRgLIiX/PWBJaF3URbKMzlIXQPUqz4jn0yUSXCZCt0iUqiApFNyIgB5lR"},"sel_hub/sel_tool_restorativecircle.js":{"bytes":333380,"integrity":"sha384-Ex3poxx9d4VRJFWS/M6UO1uL+2c+wR5WKeFDx2Jn0TB5oM7EU1Nh/LI4Xufofr/5"},"sel_hub/sel_tool_safety.js":{"bytes":235000,"integrity":"sha384-ROR0SxBtrrTKPaM4CqOC+cOYwyfiTsQgMqJT/abmBRlIKGHscmolLDpnCCqriWMb"},"sel_hub/sel_tool_selfadvocacy.js":{"bytes":535886,"integrity":"sha384-5LOsdBzrKjE10j+C5ETFJfT37Q9TLf7Dj0n93Z1f8U2uyRIB3+ZlMh3xHtZz7pZq"},"sel_hub/sel_tool_sensoryregulation.js":{"bytes":81678,"integrity":"sha384-wJiGAbwXQ+wsbUfFbDANzrcYn5XJ/6KJPonLove0LLo+tSfvii7IFqR86yVlXENC"},"sel_hub/sel_tool_sfbt.js":{"bytes":54428,"integrity":"sha384-DRpSZuEVqQeJ9fskV+upZCH/AJOrXTa4WcxRw6OgqYbQHApOKjUdh9Vn0ltKSN29"},"sel_hub/sel_tool_sleep.js":{"bytes":68713,"integrity":"sha384-GZezJDH7vi1knWF5vvoVc2jjpWvQIoM2yETXhNhjC9Kv0tYKUOY9F/TTn998W3pz"},"sel_hub/sel_tool_social.js":{"bytes":326971,"integrity":"sha384-DuAJP44cSfcdWpJ8F8TXvoupLU+qR+ujYdQcEjngjhqkWuqq8kWTQXJZdizoA3/w"},"sel_hub/sel_tool_sociallab.js":{"bytes":214218,"integrity":"sha384-NUHI4l6hxfX87JBxQ5Z9InxtTkcpYt4OuKbF16VXdigqAKaI4z8VYuhJpla2yRsk"},"sel_hub/sel_tool_somaticreset.js":{"bytes":190145,"integrity":"sha384-Io86MqQrtgbnVecR6uOE7zENjD2ZaHhgid7wKu6yCF+C12YE3az+oJwwJGY21kJc"},"sel_hub/sel_tool_sourcesofstrength.js":{"bytes":52626,"integrity":"sha384-V8J+6UL3LB2KLqWUl5YupDAC18wpswhalFKXCYkvhHufkaIEsvGb8yCLgzv2xe9g"},"sel_hub/sel_tool_strengths.js":{"bytes":243585,"integrity":"sha384-/J8L1a51fJ7Vq8j7XDlCDZjW4Ybu4oCPDwVG3WLjJ/9Pqk3Dn//wCWYbPgVtjsj7"},"sel_hub/sel_tool_stressbucket.js":{"bytes":159304,"integrity":"sha384-tgM36WxLt075NRP9mE1brErIinK9+0v5WyNwWNALKSf4QbgjraF0lk8wMHhazhey"},"sel_hub/sel_tool_substancepsychoed.js":{"bytes":83205,"integrity":"sha384-EPlo5HwKZMdAQg0VPplrDE+2eafICnWVW60nl6eH0KcyOYc77Djal41rqX5eoZcD"},"sel_hub/sel_tool_teamwork.js":{"bytes":270318,"integrity":"sha384-CL0GYbPhAq13g30YYf/owtsenabW0rvGn1FWpqbt4/qKmX/3cNxWQ35qpEwqwKCo"},"sel_hub/sel_tool_thoughtrecord.js":{"bytes":50598,"integrity":"sha384-gBBem9Wucf/HbbwBdF5mJAbzh5HDlA+mRzGWAV3MIna8H4H9EaJDOUXMPqIRPR9S"},"sel_hub/sel_tool_tipp.js":{"bytes":52096,"integrity":"sha384-bJlG28m1reTWCUTDBWDWtdWByPF1EJitrH/lfoGTYy5OBz6MeT1qU16HgNsldyGd"},"sel_hub/sel_tool_transitions.js":{"bytes":86646,"integrity":"sha384-uGgVInXkGXf4szQ8dvZ481lWJZnwjoiN43K0s7ROeI2T8Up4lLbGt6L6tb0NH8uE"},"sel_hub/sel_tool_traumapsychoed.js":{"bytes":66240,"integrity":"sha384-IsF9cOVQGyH07wLsv73JiqRLcAuUihfpwNKuAV9x7CyjJHSU6yilSWH2J98wP142"},"sel_hub/sel_tool_upstander.js":{"bytes":726085,"integrity":"sha384-6XbxoOprfaaam6fTyybwQHbCVX0q0jXuGwvs4n5KqLflLXwhwA+OY/v2maEyn8SQ"},"sel_hub/sel_tool_valuescommittedaction.js":{"bytes":63916,"integrity":"sha384-Y0JS03uMzQi5ULr8KxWepuf/5S5N+N6+UcychVptS5l8V233h6cQ6v1JYVZKtOlH"},"sel_hub/sel_tool_viastrengths.js":{"bytes":53029,"integrity":"sha384-+dGpdWMAKFB5SVI2zoV1rM9Ih/tTex2SCYD846+7buFlVpnvDA7S+OeSikaHeezN"},"sel_hub/sel_tool_voicedetective.js":{"bytes":61280,"integrity":"sha384-+vPnH9yJ6HU/8PBgG3fyD7/wnlnlg3AjlsqgVSPO3TkBHKH8/bKgCp4X7vC/mrNL"},"sel_hub/sel_tool_wheeloflife.js":{"bytes":61473,"integrity":"sha384-2Z3CWYk0IczHo0XSk5HMOBfa04NEsJQAd1SN80I+DF8upAtZyKKOKN4HdRXz0pUz"},"sel_hub/sel_tool_windowoftolerance.js":{"bytes":70350,"integrity":"sha384-pzHJUse4G0w30xeojpByR0SlBQextZTbGDT/gagOrvlfmxfcjh0AfPJwp0dtv5kM"},"sel_hub/sel_tool_zones.js":{"bytes":2054312,"integrity":"sha384-5YkHNhqiUgL0R2lZgL1kqr19YVAg2rQ3PCGKt/bmOPC2216M2GbII8KND7MStKU+"},"semantic_review_module.js":{"bytes":17506,"integrity":"sha384-HcBfHcVUpi7g2hLvvTmmw9sLWCi/xy/irWEokXatdEQSnGymkFdtAueVnw+tqPtE"},"sensitive_workspace_module.js":{"bytes":107044,"integrity":"sha384-gGov6u209lzAkCJNGFsc52SL6weXujzRrCWj0NmLnB72O2Q9tNX5i5aJojHPxaJZ"},"session_transport_module.js":{"bytes":21323,"integrity":"sha384-OXsDzSOsYTrQ+w9sc7MPpvfM568x3REMBCvZBwy6QupDD0cvUL2wvHjMKqv97sWZ"},"shared_activity_module.js":{"bytes":178955,"integrity":"sha384-V5Vfk6c/yQ5YZ1xFEJPqL+cN++Ba67Jc7Ddg/FGqZraXSLc9wy95w5tvzsGLfI+W"},"signup_sheet_contract_module.js":{"bytes":16585,"integrity":"sha384-rqiislMOmjsBPluB3v6ejzUO67xk42nmCDYDSNe+rjFj8jKOLXpIPioKEWb3ZQ6T"},"socratic_rigor_module.js":{"bytes":59728,"integrity":"sha384-Bih94fGASY/rB1Q5xjid/9L7+8tvoZfCnkr1nCEh8Rd1FVBz830IAFuFQ1JNj8XT"},"sped_timelines_module.js":{"bytes":84840,"integrity":"sha384-hQtoWrIZ2p2UtS8mJk8gDODZyrm+AsmtS9AfI+KLKBA26jxi6zsKqtUixIscEhqL"},"speech_setup_module.js":{"bytes":152532,"integrity":"sha384-aG5I+Yio+pRw6HmQHyTY5ljzpNY5qH89S4b24R7Y8h8xOFdWFrCk9H9jdr+651HO"},"sre-assets/sre.js":{"bytes":362625,"integrity":"sha384-V6pm6tmsS6X3JRrqBMUp1aiYPpyJw3PJGy2mJEyN0cQ60kQaa0gO3v2xO8XPS8YB"},"sre-assets/temml.min.js":{"bytes":169123,"integrity":"sha384-rrgXoAeRkjyrFF8sChql+YEBo5IEpurNPomZGI9Wm2M2/ej1uTcA/K7oGIT4tae6"},"sre_loader.js":{"bytes":36922,"integrity":"sha384-slPv1ItBCSlr8Q1rX0T7eltIJh6gp7EcGMQ0rhabhNMUtS0gqaDCASc0cfWYUjHC"},"standards_context_module.js":{"bytes":14284,"integrity":"sha384-xVfT7UJtsMr2yP3VF6/QLIEa0wZIak1UV0KzQW0z0vPs4NY9ggasuR6ZxI5+2Qxq"},"standards_provider_module.js":{"bytes":58659,"integrity":"sha384-zzbbBLXjWnNePDjENQ+AiQroxTiYfdJaSfmWpQdgcxW82FrQDnECTIJzS3N0EPLZ"},"standards_snapshots/ccss-ela.js":{"bytes":4417585,"integrity":"sha384-nxcGdQNd1rn2dqfZ8BjLzuy3w/4aWvsJloOp3TYD50A9gwd95XbcmPQCg/hw0z3u"},"standards_snapshots/ccss-math.js":{"bytes":2606323,"integrity":"sha384-3Zv6fheYpIuvS4FS4WEMMWdYvuCJtuDWcrDa0S7sOc11C3EZTeKwEdptaxkCFCR8"},"standards_snapshots/ma-science-grade-5.js":{"bytes":51220,"integrity":"sha384-fUezAB5bb4o8iNLxgws3nPNqEmKaIEQaN3iVxXJmiIqVLN7abOwhXSYr4CLnddCc"},"stem_lab/archaeology_engine.js":{"bytes":14099,"integrity":"sha384-l2W+16MiG1WqN14BIh3Jix2XMvs3nvQ4EwVomKiODOitdGXoS2u++5vJM9xGvoX5"},"stem_lab/avian_feather_art.js":{"bytes":16435,"integrity":"sha384-vxyPBqEhj3s1rWCgF1Sdx6D4qIlHnDGJbclOazojZr9PYNPEJdUkVaQmQxmIGiQO"},"stem_lab/avian_woodland_birds.js":{"bytes":181451,"integrity":"sha384-A1TvpoPi+jq2I3unkbP8xanhDkqQuRjuBgu4P4Ol5ePLbwpOcezwDHKD8bBpsWLq"},"stem_lab/birdlab_3d_bird.js":{"bytes":94665,"integrity":"sha384-fSSbfIN+h57KIlM6HEe9nuCia1zX3MxkwhDCu16USHS7LeeBY33LkBiyEet+LZKm"},"stem_lab/birdlab_3d_engine.js":{"bytes":195785,"integrity":"sha384-fH5vjhLkINKP5a+36mDVG3RWIVtCLgQDBhV+SyAK5MSxYtXoxEh0ISNWWFleHLSb"},"stem_lab/birdlab_3d_habitat.js":{"bytes":193351,"integrity":"sha384-kNnL9buBiDe7+VL060fQBjwsAn70Qj4xVKdBrV1AFgXHKS9Su+TfD7b59xk9jdtL"},"stem_lab/birdlab_3d_mammals.js":{"bytes":69743,"integrity":"sha384-/ykYy/TF/oHyjlJIKM7eNN0KI67KWKbpL9785ak2VaHBihvYDaSD956qMBsIYGDu"},"stem_lab/birdlab_3d_wildlife.js":{"bytes":191434,"integrity":"sha384-QlpHBi14Fu4u+be7Pg/JX5cKiQIiRtLFTpVEgzlzISAvzgF4vXth6J/cSmgU4R5Q"},"stem_lab/blockly_runtime.bundle.js":{"bytes":724183,"integrity":"sha384-EdFrl9IdD1qndP2A+UAwFAcPFUbQa2bnXmfmwWTx0nBYvJGb+hspdK4/eUZiHWNo"},"stem_lab/geometry_print_package.js":{"bytes":20371,"integrity":"sha384-HR+phS5DQKymTMCB1TEJ4Aork4quXtryy9sxy/OLKnlmmqkbWg9e4Of0mL0wBrwR"},"stem_lab/kitchen_studio/kitchen_chemistry.js":{"bytes":12722,"integrity":"sha384-1ZGoxzXVWliTGavgNtj3vPJ3gyXIAzXr83eVNuxz446fL6ZIFakBp7M1FwiqHLlw"},"stem_lab/kitchen_studio/kitchen_chemistry_content.js":{"bytes":7965,"integrity":"sha384-YaJeWhxwQ7Rmgrt5s2Z+mfHBQqhZ3c9QbTA5fdFMrDXJU54mMSqQK1eoa5x2geEl"},"stem_lab/kitchen_studio/kitchen_studio.js":{"bytes":145632,"integrity":"sha384-T+9gLhLZapnzRaiD44WfcQ6iOUk4XgyLFhU3uFIJL5shbP161qDIzZ++lkltc+69"},"stem_lab/kitchen_studio/kitchen_studio_board_view.js":{"bytes":5248,"integrity":"sha384-rueuTgBys5LXxOx3Wi8SGJX6qkIKRAJoYpjC+W/pQftyqlDv/AUUiCQI653xHU0F"},"stem_lab/kitchen_studio/kitchen_studio_container_view.js":{"bytes":3979,"integrity":"sha384-0B37hvoIxod/74XLWWD4/BLxDzVRoEQpwWUHH6wP1yijtI+en1a0RdTyuavQJ2pj"},"stem_lab/kitchen_studio/kitchen_studio_discovery.js":{"bytes":5874,"integrity":"sha384-Jqs+yZB7DW7lT+uzDA4dlGmEZGqHK9gpKNIbfm/Lv0NVN3wzOumZEeGIb3QDTii5"},"stem_lab/kitchen_studio/kitchen_studio_drop_targets.js":{"bytes":10440,"integrity":"sha384-sL8eyVUYiYYoYs+8Rfxf6dUxHB7a8ZHMHjMkxTtNaG8UJs/Tk9yH5+7QZYJ0t821"},"stem_lab/kitchen_studio/kitchen_studio_engine.js":{"bytes":28640,"integrity":"sha384-LmK+n1Cf62jVptKLqEQY+/406D6x3odrKymeBjjYNv9RnkTqD8tX2gI8YK5J+4N2"},"stem_lab/kitchen_studio/kitchen_studio_feedback.js":{"bytes":6393,"integrity":"sha384-/V12YleQhQkA7uJp5bej5HLBbftUSFvghmgo6yDXK36cB4nTU4CFgXLw0QBz+vA0"},"stem_lab/kitchen_studio/kitchen_studio_gestures.js":{"bytes":9280,"integrity":"sha384-vbz4BrpY6ZCLysV/3s3VaZ7DudPzQ+2Yzl+6Y/lZaGHB7xLe6cSKY2CDQDqsj1+V"},"stem_lab/kitchen_studio/kitchen_studio_keyboard.js":{"bytes":7835,"integrity":"sha384-ACdcz8LR+z9IwhrNwirnVQOry0wvhZaFhhmNoSA9IKMLdzyKuEfvggReeUDOD4wU"},"stem_lab/kitchen_studio/kitchen_studio_knife_rock.js":{"bytes":493,"integrity":"sha384-Br5t+jo5+TeGMDrSyaOpUnJ8JfCE9nA9OldPuICp6cvwJuAidN4jSw9Z8fNkGdNS"},"stem_lab/kitchen_studio/kitchen_studio_lid.js":{"bytes":2980,"integrity":"sha384-Sybqz2cWZHCYJmXI46k1zDKaO3oryVl8vMRp2TSojoU/IApnDG6y/JWh7vIIMPA/"},"stem_lab/kitchen_studio/kitchen_studio_measure_view.js":{"bytes":7000,"integrity":"sha384-PHyqppV0NhM+2nv5UywtuuQRJIk51fw5hkp0HXyanUKAXAwYjMUOdhMwDUROf6xc"},"stem_lab/kitchen_studio/kitchen_studio_oven_door.js":{"bytes":2701,"integrity":"sha384-WNbw1GTjJ7SXBlzMNcIdbPF9hdbpqTOsiuFgedq11UZ5VpQZntlUWXIrv5oPWfOw"},"stem_lab/kitchen_studio/kitchen_studio_oven_view.js":{"bytes":4087,"integrity":"sha384-7v9LA5TbHnvjmRj0wb0p7cokIYXBdTXnRI+ux3Jv2Cr8cqx+MgdrH6LOpDtenEz5"},"stem_lab/kitchen_studio/kitchen_studio_pan_view.js":{"bytes":9192,"integrity":"sha384-KGl2IDuaBgqlUDBBOynCjC/WZMSNziTiPEujOOspPk9eNZu/2PxYEWMm4uaFYdGv"},"stem_lab/kitchen_studio/kitchen_studio_placement.js":{"bytes":1894,"integrity":"sha384-zupNpP0aTAKgnpJ5WKyuSgcPqAwfsoEul47bZllQaRLoJQQZV2MbW5wBsr4HVq7a"},"stem_lab/kitchen_studio/kitchen_studio_plating.js":{"bytes":1224,"integrity":"sha384-a09pAQSIqtm4zToxWMhUUlHG02YMt6WD974U2tKWmkEMjHzhN3MBZqrmiwQMC/1I"},"stem_lab/kitchen_studio/kitchen_studio_platter.js":{"bytes":1118,"integrity":"sha384-dzezrb8r6tQQ5XmoKl3khaLnRLVSwvvFozWwWuK/ABgH0WUbTO7PAMIWqC8VT0DB"},"stem_lab/kitchen_studio/kitchen_studio_pour.js":{"bytes":2672,"integrity":"sha384-t5Jq1oiHPFF6l/yq9AEpj2DztQLjgt3HoPhaUuIGaP+8HVyUpZp4R7PZdmKFKppc"},"stem_lab/kitchen_studio/kitchen_studio_pour_flow.js":{"bytes":516,"integrity":"sha384-CH+CsuI1wlVFkHm4VFlKYzym8pJNC4U2rBverjn/ywhQ3/EJ23yZIdc1Zg43nOPI"},"stem_lab/kitchen_studio/kitchen_studio_probe.js":{"bytes":955,"integrity":"sha384-e3ZRStEqhYwB2aRtpUcIMWCYZOkTVwoYi1di+c2rteaL+xSTI1Pam6LVfC6u/O8J"},"stem_lab/kitchen_studio/kitchen_studio_probe_depth.js":{"bytes":3686,"integrity":"sha384-OuvtDTOeHyiCQcYdtETV4dX5lt8DOD7Nm41U+7OmNYt3yg04k+5pOBoULXi5cUaW"},"stem_lab/kitchen_studio/kitchen_studio_probe_view.js":{"bytes":7066,"integrity":"sha384-c7tJD6L4YpGeKPv72PqKgNmvS821rm0nFgFv4+7A3StfGbfzjBoSj4cj+4+M/JKa"},"stem_lab/kitchen_studio/kitchen_studio_rub_guide.js":{"bytes":4809,"integrity":"sha384-j/mxse7oapKWBAHhP5/ksNMac4nyx+ha+gYbVI22OlMqY646lpSaZpgpkLr9tubM"},"stem_lab/kitchen_studio/kitchen_studio_service.js":{"bytes":6091,"integrity":"sha384-gVf4TXrtvjL8IIKSs5HEi58jvmZlyUeiIGFrF/TD6CmnBVJLPMrtHqKs49j+O5Nc"},"stem_lab/kitchen_studio/kitchen_studio_stir.js":{"bytes":2690,"integrity":"sha384-PieDU9qmMhCGpi5mKqb1HoogEcdk5po6HYSBqe6RoCNBhTYgo24aRlxrqlZRmJJ5"},"stem_lab/kitchen_studio/kitchen_studio_stir_contact.js":{"bytes":1623,"integrity":"sha384-BV5aqf3aI6xq0HwFFwMuAIRNn4+k7B39eFGCOXq1egzUpzEZfNwVvzh0mhhr6HMZ"},"stem_lab/kitchen_studio/kitchen_studio_storage.js":{"bytes":2227,"integrity":"sha384-oI8Pl9UzTiFdZdszF10OinJAGBWBch+56+kU68LiFPaMVYKdEUGUthZOA93SZT5k"},"stem_lab/kitchen_studio/kitchen_studio_touch.js":{"bytes":29940,"integrity":"sha384-LzBRXbT53StVu2ef72713HAQ1XukAreJFYb3WaSBVK31GEl3h/uZViNhywKYN9Fv"},"stem_lab/kitchen_studio/kitchen_studio_wash.js":{"bytes":3114,"integrity":"sha384-Ax+fDwFwPyp4LffiL5CzlsRPqomehEXzze5OHdzxDbQ4u12Ic109zRbeRnOqEoaU"},"stem_lab/kitchen_studio/recipe_lab.js":{"bytes":165415,"integrity":"sha384-N7S2t2BcovOOyckQVNOe/eZ51iD9Thj5UCK4Z9cjlFt415u2KjnnQAIU44Prl7v4"},"stem_lab/kitchen_studio/recipe_lab_avatar.js":{"bytes":472579,"integrity":"sha384-i4IAPF7ExQKbtQ9IJlb7rN9+72oxx+TQeBtmgyUzl3I//bFFD94SEu0BtXUecUT5"},"stem_lab/kitchen_studio/recipe_lab_avatar_catalog.js":{"bytes":13215,"integrity":"sha384-5/tXvcnJshR3P3y2PJVbEVNzP+FnDNNClP6ZIxPcIsWl6KA9LvjgeD2PELUWxsFL"},"stem_lab/kitchen_studio/recipe_lab_avatar_model.js":{"bytes":299555,"integrity":"sha384-inhVlZ9PZej+8dW4CVWAKbkXtsip2xc0DkQok5Ti3snCxijXM2+pK+4VOj6fwUcp"},"stem_lab/kitchen_studio/recipe_lab_avatar_motion.js":{"bytes":172506,"integrity":"sha384-UxyjKGf5dsTRiL6go+WEiDGSlr05H303P7w0MBbPmPWPEFPHpeJ1QamoeMVPoFD6"},"stem_lab/kitchen_studio/recipe_lab_avatar_mushrooms.js":{"bytes":10334,"integrity":"sha384-ySbvyAqQcnuD53L7N2TgNiTDl+DjGJCdx8TylU4tn5fFEyaNTe0MPwb5qq6T9DOo"},"stem_lab/kitchen_studio/recipe_lab_avatar_notebook.js":{"bytes":15981,"integrity":"sha384-slIlSiM4pFwb89B49I3BcQEtDMYZOpc9TuCkJ/6xQYSSkprlM38JReswWLaROew3"},"stem_lab/kitchen_studio/recipe_lab_avatar_sauce.js":{"bytes":10858,"integrity":"sha384-KtPKYvK8XoFDNubJo1LB/TWDc3fJC+R5NLN0ipnApPvJZvZ6h8gCQ87wYN2FlRDj"},"stem_lab/kitchen_studio/recipe_lab_avatar_tomatoes.js":{"bytes":7599,"integrity":"sha384-DtRECH+ZEpOq9RolfI/V8RI7UqFFxBuwDuqBUOssiQKM+xSDsR1VJ5XeFqF/Hrsz"},"stem_lab/kitchen_studio/recipe_lab_avatar_transfer.js":{"bytes":12806,"integrity":"sha384-m9LrCi8CeUVmN6FHaL36OGZs8TRgmv+IYZeJCIAXRgytckOU8rhJQEBtGRDh06yF"},"stem_lab/kitchen_studio/recipe_lab_burners.js":{"bytes":5296,"integrity":"sha384-XfyBeMTH9eeb0NS7QlUO5uXRixwMpYczKdIAC0rCdp7H8ML4wWPigjDW+AlqiZEK"},"stem_lab/kitchen_studio/recipe_lab_camera_controls.js":{"bytes":10125,"integrity":"sha384-xhZ59IJOLnzK9HlHz7EfkxeK+lRrDR8moZgG5f9GkIm92R7bDmP9WMn21ONO63cJ"},"stem_lab/kitchen_studio/recipe_lab_camera_fit.js":{"bytes":3030,"integrity":"sha384-8ZUIMM9qr8Rzmr3SQEzpdAV6qHF2I/l+EQIgB1D9e7eZ6aL+7umS0GuVl/ENJfGl"},"stem_lab/kitchen_studio/recipe_lab_camera_input.js":{"bytes":2278,"integrity":"sha384-1AfcGYp2n2dNLoI19v8jBBE+cYqt389Vw0Jpcgdizn/2e5nxqA4FVZ8THsh7YFSE"},"stem_lab/kitchen_studio/recipe_lab_clock.js":{"bytes":1608,"integrity":"sha384-CMkU7n5vXGbMn8uchqDGCRG7dkYzLMMYIAex9VTS4FuDvSZmV9sDBKtlbi5XvqbW"},"stem_lab/kitchen_studio/recipe_lab_compare.js":{"bytes":5432,"integrity":"sha384-Gk2+Nm/6GWtvPJx63/+XsADyNNLGX+IQyfqL39jUUSNhiFBupxuRQolPeohqFS20"},"stem_lab/kitchen_studio/recipe_lab_compare_ui.js":{"bytes":12213,"integrity":"sha384-quj1vdhaPabsZHl+Ue1piH4jJQKgibIpv2tNFWIyUj2s1Q93QPRAu7uYh2IWpMdu"},"stem_lab/kitchen_studio/recipe_lab_control_return.js":{"bytes":5405,"integrity":"sha384-BB67DfVcL7vMGyVUj3/KACfBUavMd3ytEzotde6siVSDgpvbGeHKpiXp0rDoMWSi"},"stem_lab/kitchen_studio/recipe_lab_cooking.js":{"bytes":11748,"integrity":"sha384-QdFVRyoh2pX33KQhaY9hUBqqfr9C8lsIb/rdlri6J2GSHCqs4pSuTiOCoHcjcrCE"},"stem_lab/kitchen_studio/recipe_lab_crushing.js":{"bytes":9476,"integrity":"sha384-qLtCwUkbIqZPZ5ADFQjGjnsXlBJSRxIm+ZeSUMlIK6yAKRgdi24kXrtbZiw09FM9"},"stem_lab/kitchen_studio/recipe_lab_cutting_bench.js":{"bytes":10278,"integrity":"sha384-A0GqV6hRwls5HM9yid/Nx98ASTT/4mas6oBsfJqvvOzqeeyabAmmc7T70Sxbb2D0"},"stem_lab/kitchen_studio/recipe_lab_dilution.js":{"bytes":4783,"integrity":"sha384-GfcGfw17gJCIZXyZSgq8Lz4V0oRsV0i/MtFzkqQb3E6xyfpxAKcLUI6CMG+VoF/y"},"stem_lab/kitchen_studio/recipe_lab_discovery.js":{"bytes":12453,"integrity":"sha384-kPw37WIwUg6bFc1+3SC3DNuBPu0APoWNo8EO2MkyOBsqWKuepQ/MWDdCQuRc56Tb"},"stem_lab/kitchen_studio/recipe_lab_dry_pasta.js":{"bytes":8116,"integrity":"sha384-/UzePVGf1lJkr6VGKsYPa4vmTz8M+0G7/QgERTQ944vhBiPBG0Tpk9ExBjRqM8WI"},"stem_lab/kitchen_studio/recipe_lab_drying.js":{"bytes":11637,"integrity":"sha384-Q0rFInUXcddluGYIXDQ371kyJW2yiiup6W/P5O/qftr50bRNCIH8PzE9ogu442Q0"},"stem_lab/kitchen_studio/recipe_lab_engine.js":{"bytes":101332,"integrity":"sha384-Z8f7sYBUuheBeffi4atZqOGuL1qUeH8ubpGRwxhl2YN4MBi5ODGTEt0oRaw0/YXN"},"stem_lab/kitchen_studio/recipe_lab_fold_studio.js":{"bytes":30004,"integrity":"sha384-+s38EdA1FimO9mjGFyjlJyCYif05kGnAfVqoNdYFlRyfmSr5KfBEy5hRQyoDkCVq"},"stem_lab/kitchen_studio/recipe_lab_folding.js":{"bytes":13295,"integrity":"sha384-QMQucm6wMBXPV+jAqjMukTWFYC/D1b9rDCksPMaUv1yhaRaBea+ogf9cy1QNDWdQ"},"stem_lab/kitchen_studio/recipe_lab_food.js":{"bytes":7451,"integrity":"sha384-6K1n9bRZVkTYFq0i9Dlm8WhUye5QTiqscTSEBltVIryPIbV1nsm6x6DeeuvuYLve"},"stem_lab/kitchen_studio/recipe_lab_fresh_water.js":{"bytes":6691,"integrity":"sha384-09d8lKywEaz7HeMoVC03lNX0Mjm2UdWeZ/TY+JZi0J6plZlx1MaR+u24NyJT7QuL"},"stem_lab/kitchen_studio/recipe_lab_garlic.js":{"bytes":8787,"integrity":"sha384-AXwMhDgvTxSFATBqI6dMFQElhB6fVVdJllPm+AmEH61wHBkK0ws6jIWlP5U9gJtw"},"stem_lab/kitchen_studio/recipe_lab_gesture_guide.js":{"bytes":14696,"integrity":"sha384-TrwCBGA5bAH1wAnUG2Lzy48BFKFLCqCHqefva9I7d1JYj86jQxXjGNIn+NU501IY"},"stem_lab/kitchen_studio/recipe_lab_handoff.js":{"bytes":8252,"integrity":"sha384-OS8qfsuVYklivMoI4CBbkQpA3u9pWpPHKeoobaX3ni8ChwIMJhub4KMs0VoOanPn"},"stem_lab/kitchen_studio/recipe_lab_hands.js":{"bytes":2105,"integrity":"sha384-9jsdyX1tNx+IaxtZgKbZHXHqJXECvqRWlc0OuRPH4eRMcIJqV4Gei+Sb3lg+RVn/"},"stem_lab/kitchen_studio/recipe_lab_hands_ui.js":{"bytes":17441,"integrity":"sha384-RoTYcpJrdjNwffUsvqC2Z26S55RiMIW4axw1G5bPfozMmlW5jrjoo9UIRaykdD0u"},"stem_lab/kitchen_studio/recipe_lab_handwashing.js":{"bytes":27440,"integrity":"sha384-p13lvKHpL6jwBLcfJwbtjWyuLvzxrNSvr98DVsKSs6IuYJS21sWR8ZQSWO/M1l5X"},"stem_lab/kitchen_studio/recipe_lab_heat.js":{"bytes":13685,"integrity":"sha384-kj9sbSktG/GkCrJlhWBRPlWJBO3PYhDc3YkGvN3XPLj2rHkP6W4jk+Wv/O0fKy70"},"stem_lab/kitchen_studio/recipe_lab_ingredients.js":{"bytes":19581,"integrity":"sha384-RcyhQo8YHCce50J9NQCGY+lI3HrpHg+frBluR+G8Kt4N74CwIZgxesNbdOF9QE39"},"stem_lab/kitchen_studio/recipe_lab_inspection.js":{"bytes":26933,"integrity":"sha384-Narq6dqLQ8J2lnxJTJZtzwK+gqFQ835ZZFwdDlNz2s/w9TLXbckIvtPLUscHnJ+t"},"stem_lab/kitchen_studio/recipe_lab_investigation.js":{"bytes":44172,"integrity":"sha384-qExhuvQg57xMgoUwvtuG+032ZeZCGM226mBJeY/jIY1+/I32PtrUrFLUifm2FfIE"},"stem_lab/kitchen_studio/recipe_lab_investigation_model.js":{"bytes":10786,"integrity":"sha384-VYaQbb7WCAST9DAA67zp6n/rF0tVWkogRqAifLHw7zWZEMCnHp8v1rim131+8b/b"},"stem_lab/kitchen_studio/recipe_lab_investigation_scene.js":{"bytes":17747,"integrity":"sha384-dWeL0Fpf8dPImzpfgRTdCnf79xngmK44r/x+b1ncze4tyjjIrKmiRWrTpAscW1ij"},"stem_lab/kitchen_studio/recipe_lab_jug.js":{"bytes":6707,"integrity":"sha384-QQmrpMACcmqHqARGJmUyox7T5rOkOze13zqseoWvp7adIm7NiVaw1f7ggW7iyVE4"},"stem_lab/kitchen_studio/recipe_lab_jug_studio.js":{"bytes":23096,"integrity":"sha384-z36lZ0dw8S+CWk+c8/tEvuykz1TQtUuxnz/e0nd4NmdqYHKR2opmzeEWTf5VgXN4"},"stem_lab/kitchen_studio/recipe_lab_ladle.js":{"bytes":9502,"integrity":"sha384-3dlufM22jOWzw840E55s47RusyGth6uhs4NIsSdCg++W/V5aGQx/yXNMtBX1YDfh"},"stem_lab/kitchen_studio/recipe_lab_lens.js":{"bytes":16714,"integrity":"sha384-MDnyR7DQTdgPU6I59BedcfizGPWK+X0rZ8XfcR5eFxf2z8Nr9yNWSVVMpQ4Cmwhg"},"stem_lab/kitchen_studio/recipe_lab_lens_scan.js":{"bytes":2882,"integrity":"sha384-HZn1lfcOajZmT0nkndbH634Sbr6YR0w983p13tu1xpBA9RXBnO5xfJcWbaU1LuhZ"},"stem_lab/kitchen_studio/recipe_lab_lid.js":{"bytes":16401,"integrity":"sha384-L6jYFwDa3MNAz8pfxjyjmfuOjG+nNE69nawUSLXJwCn55yF6rftE6WbrXVKhQml0"},"stem_lab/kitchen_studio/recipe_lab_motion_feedback.js":{"bytes":12042,"integrity":"sha384-Gn5iZdIRqD3KqFugEpEQ2OHIKIxHpwZYDFlWKmrcLjE2KI1WWNSo5Eu/oqTd5CNh"},"stem_lab/kitchen_studio/recipe_lab_movement_layout.js":{"bytes":1920,"integrity":"sha384-+/EXgweh9fJqj5hPKSVF6UgDmrR2mG61ORcmBRXOiir5JbFMLEj/lXJkbq6HGhRS"},"stem_lab/kitchen_studio/recipe_lab_movement_review.js":{"bytes":5253,"integrity":"sha384-IplWpi2oKlSZmPHBcvZPziaRawfCwuCQFQZAEQ9wDvyPC3z/rBGqQ7EIQk+Fxch1"},"stem_lab/kitchen_studio/recipe_lab_object_tools.js":{"bytes":7536,"integrity":"sha384-/6g4T6Ng/4QPCCoUOReUbez/yZFR++aExN37uHGeKgAWuUTnbp4vkGLYuYvEhMvD"},"stem_lab/kitchen_studio/recipe_lab_oil.js":{"bytes":6659,"integrity":"sha384-rCTPvYY4ybjthOiCQut/XZVF/X7592Tfs6ddWga7/y/J+3A0TjE5OnPJsoIwb7WF"},"stem_lab/kitchen_studio/recipe_lab_oil_studio.js":{"bytes":26678,"integrity":"sha384-qrfyUMbTrQpqU/H6q6oU6/EmLMhW0j4OHUVt9mW80GqEmDFjSogRUeadGg3vem/2"},"stem_lab/kitchen_studio/recipe_lab_one_shot_motion.js":{"bytes":2895,"integrity":"sha384-cpCbOZ4tCwgk6At8UMm/mCqmEaF6fZcmNToKsZx3KdP4RYnhjdsJgNipWFN5uAxy"},"stem_lab/kitchen_studio/recipe_lab_pan_carry.js":{"bytes":6157,"integrity":"sha384-IsqwGV1C9VOdSamB6IwaIG3U3AjosmhOqOmVIRI4VuMgsnPbkFP7cY8XB7sYByUA"},"stem_lab/kitchen_studio/recipe_lab_pan_choice.js":{"bytes":23908,"integrity":"sha384-vJcl4mQznrpCpY5wUarZhTKEWSUYv4mUnV5kvK6T+00CUXN8KZ1Hadenj8Nz4vBB"},"stem_lab/kitchen_studio/recipe_lab_pasta.js":{"bytes":9791,"integrity":"sha384-70t0I6yaYmiapVLSuJLYiyVbK5+vjWlyjH1lYhcLPcLtp0T4HsPAk2kECeK+XYGs"},"stem_lab/kitchen_studio/recipe_lab_plating.js":{"bytes":13829,"integrity":"sha384-/6CJpBgZgInta5nArb3tPvD5/YuE69Q2MLo0cmEzE6WFBvLzhVBzVM7SvFBcbgnL"},"stem_lab/kitchen_studio/recipe_lab_pot_drain.js":{"bytes":7705,"integrity":"sha384-52RLquV9I0nea5KXCTzO55wv29bGhtcp3FwgX4gZk6oTV7dEmUi0XbsCWa4Wv0C7"},"stem_lab/kitchen_studio/recipe_lab_pot_lab.js":{"bytes":18028,"integrity":"sha384-ltLtKIKgPj0qsRt59PC2qbxAgqlEj93ZrkMxhbdtUdnbVcFD7C4W1vbzUsiuhCzG"},"stem_lab/kitchen_studio/recipe_lab_quests.js":{"bytes":23389,"integrity":"sha384-zMJNslPHSej3RATlV6tay5s6RfX2g4xzYovMT150Vc+YEdrUmYDQMQaS42zDrb9y"},"stem_lab/kitchen_studio/recipe_lab_rinsing.js":{"bytes":26805,"integrity":"sha384-VB83HOsbE82boABUwIH8zbUvTPvh89i4C1gv8+fa7RG/7T1j94oan+4sZ4RpgoM1"},"stem_lab/kitchen_studio/recipe_lab_sample_studio.js":{"bytes":17869,"integrity":"sha384-F0gYf1MtLs3xQ/PywF+ou7WX9izI2e8oQuH/afUwH0XLNX3hr21BejL8UcO+F+QL"},"stem_lab/kitchen_studio/recipe_lab_sampling.js":{"bytes":7750,"integrity":"sha384-OoH29mh+Uf1xAZ4pWh17ZAOumL8Ks0fopapek70KZQXC8Wn58o6LqC1JGIDGDQIn"},"stem_lab/kitchen_studio/recipe_lab_sauce_changes.js":{"bytes":14027,"integrity":"sha384-XwRIGSpKQqdoM/U56aafQPtN6ll4G+lckZGHcsFceHRL8C0A8e24VJuM+9pd1tk0"},"stem_lab/kitchen_studio/recipe_lab_sauce_check.js":{"bytes":13503,"integrity":"sha384-jcL3AOJhERupHe2fvRA1S+raAH6MWq57bekHaS5k4UNcxzW4z5AzABWFo1AjX3PE"},"stem_lab/kitchen_studio/recipe_lab_sauce_chemistry.js":{"bytes":15433,"integrity":"sha384-gAAZAamOOGOkW9WIGI4rEfdk3KHAT54nrK0WI3LUHY/kYM+VsNf1S6TUfvzvFGsZ"},"stem_lab/kitchen_studio/recipe_lab_sauce_replay.js":{"bytes":46893,"integrity":"sha384-naElGISaMspPsXag+f1ewuVB+zerIEmOfh6+G5mN5XXxnssKz95zEVHQ5fct1Eeu"},"stem_lab/kitchen_studio/recipe_lab_scene.js":{"bytes":102122,"integrity":"sha384-STXlqhA9VanfkTVydIR2d9Vd5zUR/Z26pu9dpao5SLWspKQdC7hxjpEVXlZcgADb"},"stem_lab/kitchen_studio/recipe_lab_serving.js":{"bytes":22627,"integrity":"sha384-6F3NEN+8KgY38AQAAFr5OWOMpbgd4a77MajW1HqCFwNaFIuquLSNnN2akxobUiLg"},"stem_lab/kitchen_studio/recipe_lab_skillet.js":{"bytes":20961,"integrity":"sha384-dgRvmsi7mWczaMOibmUPAdm6YjEeemW/i/Hqn3y7vgmhCfrCyo6upZPHCAnnfmsf"},"stem_lab/kitchen_studio/recipe_lab_stir.js":{"bytes":762,"integrity":"sha384-afIVV1iOPNjh189T5KYCulRwfN5h5ClXJKtfiB9D26Ml8Lc1rwMY/j2l9wLYrO06"},"stem_lab/kitchen_studio/recipe_lab_target_hint.js":{"bytes":2565,"integrity":"sha384-S7zbUajcsPNuysyws6sC+0dlT8EhYGZt/sU5hgcSPXKLIK2w8ldTrjvT72t+Styq"},"stem_lab/kitchen_studio/recipe_lab_thermometer.js":{"bytes":16133,"integrity":"sha384-FPrECB846u5zB4y7BAE3u9aCFITzmmA2zz+VKVFz8VCJSmrnE8pgi9hLSUKv6UV+"},"stem_lab/kitchen_studio/recipe_lab_timer_winding.js":{"bytes":24168,"integrity":"sha384-UGHn8nkAEvx3HxNQHLKqie+izdIBMvpXxmkyvBY31zUrF3lslk1OrcSl5OjK8TAl"},"stem_lab/kitchen_studio/recipe_lab_tomato_press.js":{"bytes":11768,"integrity":"sha384-iUU+G+YsZYrjOlpSpHhGZxHbEvIxEOw9RfL4ZBnig5Cd9eu4b999te8bTEsybvt1"},"stem_lab/kitchen_studio/recipe_lab_tool_rack.js":{"bytes":12040,"integrity":"sha384-RphFad+EYDPjAawhy+178QSjiJN5cDn4n2H93a+GY04y+rm3Osl7ZvN52euGQEh8"},"stem_lab/kitchen_studio/recipe_lab_turning.js":{"bytes":5778,"integrity":"sha384-OAugE9uSTqcIjCJqAUWRFDGN/ZZoj75EbchIuTQZef4F46d5BLFH6BrKSVi+2Bek"},"stem_lab/kitchen_studio/recipe_lab_vessel_watch.js":{"bytes":7742,"integrity":"sha384-A4jGN3daF0m0WTQtlyy07u9RzjKsChq3deV82tq/6cBC9tLkJR+NCQ2OlD62+c6p"},"stem_lab/kitchen_studio/recipe_lab_vessel_watch_ui.js":{"bytes":9489,"integrity":"sha384-uJl5Q+7KrTGSM/3M8HRMKkLsnmOTqzZx/jPs19WHs2RvgJhUgEC5FMaMzqhoce+R"},"stem_lab/kitchen_studio/recipe_lab_visuals.js":{"bytes":8514,"integrity":"sha384-WyhBhWOv3AMKP+170UQabNh2WAUd6u4g+y/MIG+l1ovXYGaX/oBC6wJd4ManNJ2V"},"stem_lab/kitchen_studio/recipe_lab_water.js":{"bytes":23897,"integrity":"sha384-5MqD5emhgAWVZ9wtkS65T7I7OqwJvuh9dcqvIitgORJ3YQ0tcvp/0Y6Ad6taGBvv"},"stem_lab/kitchen_studio/recipe_lab_weighing.js":{"bytes":11343,"integrity":"sha384-4CejyrGqflhmQzc37FTfsNVn96qWDr9vIUrRG7MPVuTWNOQwgb93bl0Sr6QNSJbW"},"stem_lab/kitchen_studio/recipe_lab_workspace.js":{"bytes":35551,"integrity":"sha384-/rLVyBsklShRpow8W4j/4bGpZ2G7zZH4oN5tTLVrouwslhmztFuhTMXYIc/WOjvv"},"stem_lab/perception_gallery.js":{"bytes":47235,"integrity":"sha384-BVsgl923Ti07gFT+RndEM8xR/8gcd7++D/Gi8kz7DoInXIs1ZEeEvgShPvgmIOGg"},"stem_lab/perception_gallery_scene.js":{"bytes":50058,"integrity":"sha384-23KAr3cCoHICzmYCUVtnj5SWOvgkjCssUbA/rafr0Cj9vkcqSX9YjC1U2xzg+DhC"},"stem_lab/perception_walk.js":{"bytes":312336,"integrity":"sha384-rYowibj6N1vCS2KwFayaN8dKxG3vTPeAVlWA4Ap/JLrXwwGv/4RP+rdlXS91DDHT"},"stem_lab/perception_walk_scene.js":{"bytes":177707,"integrity":"sha384-5ZbOuThiLrEFPakGpUvFCMwuXfa2cFZbrRKqglGflu7xYdyGjk8G+Go2l67iAz3Z"},"stem_lab/raptor_distance_evidence.js":{"bytes":7195,"integrity":"sha384-6kEkhfrje5odlQYv6LcKokErzb1dLSFaHH7Wgwjuq4K0Mu7jw3qgyequy6w7DgPH"},"stem_lab/raptor_distance_fieldwork.js":{"bytes":4749,"integrity":"sha384-R5KAh17BuBOxPCFFYSvR09ePDhg+CIbWgK18E2qX1kHVVYUcfMZApxyVQTpii1XX"},"stem_lab/raptor_distance_investigations.js":{"bytes":8408,"integrity":"sha384-P/8iJ5s5NQwqtXMluDY/drsAqulwcd6+296tyOCwQqh3i1hwTScYVH5GWRx5UOtH"},"stem_lab/raptor_distance_match.js":{"bytes":3898,"integrity":"sha384-ASvShOwYu9zJ1lAVk8Jag1VdfWM6mX8++x0IpCWFYMvEngPqrXCQRC6FO1o1v700"},"stem_lab/raptor_distance_model.js":{"bytes":6425,"integrity":"sha384-zAfboeDMQTAlPod9k2b7OA5q/WekxCFkdT0cv0OQ/3jPFtShh/Z6ss10nlchMMcp"},"stem_lab/raptor_distance_results.js":{"bytes":4375,"integrity":"sha384-z6/VShPbou3iu4+Wp06EJgIqK6EfWaq1KeyAM9WwJ6Al1ovVfTOlmlvc073bAGf5"},"stem_lab/raptor_distance_scene.js":{"bytes":41877,"integrity":"sha384-jI68hRNhWiFRF8cf7PK74BzdkA/yrzqRNcPFyZNp+Z+Fcycm3iLVwAySawB2TMrG"},"stem_lab/raptor_distance_signal.js":{"bytes":3732,"integrity":"sha384-uc4ztI6iNF/Un7vKYLlR1l+cQ6u8LrS1qPCdf7rfoB9a/ckYv9SZZMFOhv6LsNTl"},"stem_lab/raptor_distance_study.js":{"bytes":178094,"integrity":"sha384-qVABr64fRIQItL4CuTGb57Wr5J9OqCCfYymu4K+xrlSvM9eZF+F3IZDNDM6m1WVN"},"stem_lab/reef_3d_engine.js":{"bytes":87899,"integrity":"sha384-0IdED31kfrJIw2iBuo3EQ/CVR4s/7iqGAU7Bx9JX5hVopxIt3VIUWb59P307SqBX"},"stem_lab/reef_3d_explore.js":{"bytes":713821,"integrity":"sha384-c9XwYQOVHSVtvoTfGqlEFgzWK/+uMcXmvRjKEbouvIoGmtstWwBsYIvk6jj++n6h"},"stem_lab/reef_3d_habitat.js":{"bytes":149455,"integrity":"sha384-XUWa+gws3GeMedaShcgg7bUrOf5sAbyfgELmMdZmGbsqzS37wD/Lrpc+NHCRTPYm"},"stem_lab/reef_3d_species.js":{"bytes":809353,"integrity":"sha384-2qHDPQFd9yS+bS+5POLEu2SbnZ12u1oSmjzmRfcKKzNu90oIPH8phYKkMGkbaamO"},"stem_lab/renewables_tycoon_engine.js":{"bytes":78326,"integrity":"sha384-IklcPwIdDwy8ba55k772fFeByB8pnB7Ukv/q8MYi8C6VKd0go8EKsObJ9OUqSRqe"},"stem_lab/renewables_tycoon_scene.js":{"bytes":100674,"integrity":"sha384-87sNlkUDuUJGD0EBIAw/3TFDZucswYzGtQwqo5f3ALZLJOE/7Cumhu8SMSwei56Z"},"stem_lab/renewables_tycoon_view.js":{"bytes":177874,"integrity":"sha384-MgLVrqpkCm6GSN1NWgvuKAXI2ISu9x5FWwwIEUfVG/kyCMkTlquMs7MP3UjqDjCR"},"stem_lab/stem_data_cellatlas_muraro.js":{"bytes":65388,"integrity":"sha384-XzzFPVuLW01ROdWW6hS5ONT62GagQihv+NNSu1Aoqkiext6pR1Ia3byiKNIvyaim"},"stem_lab/stem_data_skyschool_geo.js":{"bytes":10856095,"integrity":"sha384-ecbVFFpeiZYMRdpbS6aG1mVd6zlzqBIgneDMBvo53wqzvLZ1GLYTfrQSqg0+cxyZ"},"stem_lab/stem_graph_access.js":{"bytes":105786,"integrity":"sha384-Ekdrj/B/8pibFuITSZYe8/gQCFNg0HHQ9gg/+hDq37ZkxtrwDdthZG3a5FN3Xq+/"},"stem_lab/stem_lab_module.js":{"bytes":918026,"integrity":"sha384-SHpiLSsgVd7ZieP/zOTr3CL6d7nZ7xPoPQxs6Thb94HvYiJ7iXSMf80zXzTwGaO/"},"stem_lab/stem_lumen_documents.js":{"bytes":18872,"integrity":"sha384-NfMcLP9ULniCrtfuiksA32go6GH3q1wj2tlJ2LoHjzIZAvvTvSnz01BX0Grq3vuu"},"stem_lab/stem_lumen_evidence.js":{"bytes":52255,"integrity":"sha384-IXlDM4ROI8s/H3hpgUXC8ZB2Y+jXcMnS+u5EWay9jRMEv8wNiPwWsh4jQZud5JPa"},"stem_lab/stem_lumen_study.js":{"bytes":83829,"integrity":"sha384-qlDK3xalC3Sf4TuSta9wKvKD4cESMq/bYZPQhrTxQu1PT6jifPfRn1zSiXyAqZWY"},"stem_lab/stem_sim_assets.js":{"bytes":6129,"integrity":"sha384-FAlHE1v4u4L9PGv2JQvMKV0V2ZM8rFujXBNUdRTPXVBpoOVXwjfU0VCuNoKsxzkK"},"stem_lab/stem_sim_meadow.js":{"bytes":6762,"integrity":"sha384-h4u3vG+o9y0JlZtazNTlovx1vFL9Xza58FcMs4ssAMQJ99xzJ5RRtQkKUk4UG10d"},"stem_lab/stem_tool_a11yauditor.js":{"bytes":428043,"integrity":"sha384-qwFwRWTneNxWJ4Pwn5zbZwJpLcFNNCf1zFvExynZYDfv14k/R0SInO3EVacFQruE"},"stem_lab/stem_tool_accesslens.js":{"bytes":150059,"integrity":"sha384-2lVUHd5U+U8J8tbY8dp9fYGng6Ruh8DpCp6lKNkq6Dzr1yfI0yUtdgq88ZCEEflC"},"stem_lab/stem_tool_algebracas.js":{"bytes":367144,"integrity":"sha384-alHVGCguqV3BQVHKUJiTJv9qzikFc27VeT+dLaAiu+jTDMOfq4c3csfNzeTQ5W0y"},"stem_lab/stem_tool_allobotsage.js":{"bytes":550528,"integrity":"sha384-6WqFqH/vwbNRjtBOfA6xYlvXTXu8wtrOXREtyyeVdj+ze8H+YL3gv/zyKZAiGMMV"},"stem_lab/stem_tool_alphafold.js":{"bytes":213772,"integrity":"sha384-+nDApyKCaChduLQ6MwIIDA3JxdcS8+NYPzg4zUq8dL9OfRPI8idTQV1IShnV2XDy"},"stem_lab/stem_tool_anatomy.js":{"bytes":2382568,"integrity":"sha384-ng6jguWmMFb1hbdZiZigxsPaCiyVqnoFwBJ/1dTPbqxdcblEBx7Oi1RgAiVu1GET"},"stem_lab/stem_tool_angles.js":{"bytes":915768,"integrity":"sha384-NXMgUnlJEynhKAXW87ld5yFoGmkKJmXfOnfO6Ts58H7hGnT8iLOOJ6oNWGDR2HBN"},"stem_lab/stem_tool_applab.js":{"bytes":1280153,"integrity":"sha384-7EptP9fn8elfES/MXpAeDz3JOqsfNaI11XxaVIajhTNC4b9H1AkPqAkIlTg+XwOD"},"stem_lab/stem_tool_aquaculture.js":{"bytes":2149727,"integrity":"sha384-DmZNwQeO/ey7BEZ4lp9RprbLkuIjdHoQu4pjYG9QuLRkRtmv20nx/w/YBhsQQGr1"},"stem_lab/stem_tool_aquarium.js":{"bytes":2380035,"integrity":"sha384-o/vGasbHdgr8hSVZcNklCOd7CP+MKMsqgyRNmIrTtJOZMu47coAxObus3SS4xPVU"},"stem_lab/stem_tool_arccity.js":{"bytes":424922,"integrity":"sha384-FHNjjPQ6KF/tJ1GePsK5Sp2fL9VzC3UzYAIG/L9Dyfd7gE/bPjQrgj/lgGdHLZAT"},"stem_lab/stem_tool_archstudio.js":{"bytes":989419,"integrity":"sha384-aP/OtRKx6V9/fwP0AVthzpt+MgjjXcB40LX0kGIlmIaOJfnrtwOXFIR4iOAt7I+k"},"stem_lab/stem_tool_areamodel.js":{"bytes":594679,"integrity":"sha384-EaQ4csNyd/nJGN3xJxoeVf1yBLU3JylF/vQPu8MR/XnVtCv5GtcdLVuFV2hIL4nB"},"stem_lab/stem_tool_areaperimeter.js":{"bytes":490905,"integrity":"sha384-nANbQ/YjjZd+tHqd/gvCiilh2oRpnpfGrPhGsEc+CiA+NqDQnC9tWZ3v6Ej1+rRH"},"stem_lab/stem_tool_arithmetic.js":{"bytes":620024,"integrity":"sha384-DfQS78OvU/VvAx9XMqFDWLZEM90maCefjcRTGWVEh2okPvPuyGEBRtoY6V4HvAzV"},"stem_lab/stem_tool_artstudio.js":{"bytes":1508576,"integrity":"sha384-4BemcFywWeADHDf48I0yYsBPg8biM5Z7nATjmxlaC+xj0JYeLmau/N3sIn6zWj0p"},"stem_lab/stem_tool_assessmentliteracy.js":{"bytes":2294169,"integrity":"sha384-5Jd6b+PWNe8NAT2rR2J6PRMjWwDzlrt0a2Q1lrj7C/3qVBdWPiyO7XRja2KbbP5R"},"stem_lab/stem_tool_astronomy.js":{"bytes":2152555,"integrity":"sha384-2EzoAdxjvrhKWMkXO4OE5WkDYUQbd7InV3iTLV6TdYp9Y9uHcuXM2OUFBdqHw73w"},"stem_lab/stem_tool_atctower.js":{"bytes":510082,"integrity":"sha384-wWi5njpNHpzuI1gxy9gLfNhRvSq9WOF1cCD8TKs/pk0lobMLVLMw8xAWYetjxSx0"},"stem_lab/stem_tool_autorepair.js":{"bytes":2143470,"integrity":"sha384-ZlustCH3b1IGIph8zauQeFZ3w69Yh3+La0SDoGw/58NyF6VfbIekmK9NXAhwGRjj"},"stem_lab/stem_tool_bakingscience.js":{"bytes":579665,"integrity":"sha384-a10P65zaiCagJ5zcFwTDmNT1sfWiODsTnliABU2+Jx/REqniIihs2wViFQ762x0j"},"stem_lab/stem_tool_beehive.js":{"bytes":4239177,"integrity":"sha384-7I8S5u/cHzS2pn+b2eH0tbBqMqA96tokLXcdu9cjcKUr4EIL78zlTikxwzUPbJFm"},"stem_lab/stem_tool_behaviorlab.js":{"bytes":494537,"integrity":"sha384-RJJrwzYNsycmBZa/NxHEYMuK5A8D9HxH0+YxZ7y2oUJBkmypMpOnqssQPvEfN8vY"},"stem_lab/stem_tool_bikelab.js":{"bytes":635917,"integrity":"sha384-aIZd8TnsX4+NU9IBLUVafPO/zrXrXkFpbYEe9GkfvZwnMdnEvb0pxXVnDxbJgtCU"},"stem_lab/stem_tool_birdlab.js":{"bytes":5959402,"integrity":"sha384-ZJ+wp/487vY+bCLnl/LUguIaOEHToiPidMx3E6ESoGCqhlGUYdrx/26G9CnqrkCd"},"stem_lab/stem_tool_brainatlas.js":{"bytes":2946851,"integrity":"sha384-+jeqK+tJAuFpAybVY3cOrd6jGpiHjvNYZr8j0EU10IZk0m3T8HuJxblQrR5x02rE"},"stem_lab/stem_tool_bridgelab.js":{"bytes":1289525,"integrity":"sha384-c1uwQTIYQ035oGFt64INa4LXPHB8MEKL5R7sT+wHt4j3MdBX9WQfYk4+9Uhae3YX"},"stem_lab/stem_tool_butterfly.js":{"bytes":801654,"integrity":"sha384-ld17khgEzbaJs/9VTd2rsqFwCPN1bthXxm2IeFtePYtCmzFrxU7Orkvk4e2F99cX"},"stem_lab/stem_tool_calculus.js":{"bytes":747648,"integrity":"sha384-Mi3kSN7LTtOc+RYCLEHznCgNF6JubjssLBYyofd9B/NgHd+PWJoeyE7+uLS+C+qN"},"stem_lab/stem_tool_cell.js":{"bytes":2782833,"integrity":"sha384-UOpJMNHcLnSBlH2GcXiBbNjCgpL+oYZPuDW/5Q7S2YZOWeqFb92m/UnLATopBN30"},"stem_lab/stem_tool_cellatlas.js":{"bytes":367413,"integrity":"sha384-Hdo5emZvS62PKqVkhiF0wKz6m9RujXA27OPmExLAt0po5cXDolhqpn60raJbszIG"},"stem_lab/stem_tool_cellular.js":{"bytes":605171,"integrity":"sha384-VulAJLv8wUwalZRpAG9qq7QdHbOgvMYJQwKoV/1Y2lmI+UB0Z4Agg6K2xYfiHtWV"},"stem_lab/stem_tool_cephalopodlab.js":{"bytes":3516602,"integrity":"sha384-1vEL8GtF7g4eTOK8wieUQZAOdD5TSyTtzFGdY9qkko3v4e0qG7HoSL/tJGuNn3pN"},"stem_lab/stem_tool_chembalance.js":{"bytes":1006566,"integrity":"sha384-MSe4m6GZ9uupiZ+X+Opr5tdAnPrlRJ0Bue0hZ7UfjQisIDlxi/7Nckl0WapG3mKx"},"stem_lab/stem_tool_circuit.js":{"bytes":2958590,"integrity":"sha384-wzoIdEO6Tx8FtUXiCcMPaosEPMjRF43BFb803zL58dFeBoUYp1QJ0gzLnwP9XizY"},"stem_lab/stem_tool_circuitshelf.js":{"bytes":76142,"integrity":"sha384-fxlLrGWLniBCxZJ1AVGtNz2RCV5N3Nm52cQ8jJ4IJFIPTuq70y1dRYbLnibHYt0J"},"stem_lab/stem_tool_citylab.js":{"bytes":784845,"integrity":"sha384-YGl9Wlz6SOrwlt2r+kXprZtYpflvaSUhv8eSDAWT1PKOeOh9TnaIYXaFlsXLyPRL"},"stem_lab/stem_tool_climateExplorer.js":{"bytes":782860,"integrity":"sha384-ebr6rGXnYe7haIpjuvY6oamjgsKO4qfA9P5XY9jPXDvMzs2Q8sxvvAIG8HKD9AFs"},"stem_lab/stem_tool_coasterlab.js":{"bytes":1222848,"integrity":"sha384-GKLDPj/EzSo5REF8W+rakkf0x1XAraqju9xPhWgpeRasbND4Jptg/7zndmbmOCik"},"stem_lab/stem_tool_coding.js":{"bytes":521911,"integrity":"sha384-nxunKbKF8BmjGAXTousV9Bw/UUmX+yxa3XfxSyiPFQAsE/g88qoWofUx0QNhjUY0"},"stem_lab/stem_tool_companionplanting.js":{"bytes":1696649,"integrity":"sha384-/SBk7ppAcQKSVw13mgSSL6cFY65sXO/n0Mlp+rpnvdoII8I7Ljly+P4VS0Z7XjKf"},"stem_lab/stem_tool_consciousness.js":{"bytes":434006,"integrity":"sha384-WhUDko22ZG+X7G7+zZsEHvxF7ASAJRQjMz30OXwsOjludApToQONbf7F1C4y2aiI"},"stem_lab/stem_tool_coordgrid.js":{"bytes":544077,"integrity":"sha384-AE8Vc7YrF+jn5r0zIcyt7JRUvqs2lwzcMBLFFInpxCtaJYnFrMjUcHaYIfwJb5+3"},"stem_lab/stem_tool_coralreef.js":{"bytes":2976891,"integrity":"sha384-GeDgwPZv0AoNVejL5I4+/kFDfKsnYMGBSpmqckiddubbJJfH1quw7tbaXLrryanv"},"stem_lab/stem_tool_cyberdefense.js":{"bytes":799108,"integrity":"sha384-bXd5AjK2nCuKoe8Egwukc828mNEjGYqzvcZVdlQzOArr610PJvxpcNoABqmWVNkK"},"stem_lab/stem_tool_datalab.js":{"bytes":358448,"integrity":"sha384-0I3ctHyIZPUoeHXQ8gZeHkOFptK+iocY41qVsjPUVqyTxKEVwkftFjGwqL4dgJU7"},"stem_lab/stem_tool_dataplot.js":{"bytes":578381,"integrity":"sha384-vKr9ggVJnzIH75b+epRsDAnm0EvkU1F9GJhAQIuTzib2OToTnIqeOoQepzKQWQY4"},"stem_lab/stem_tool_datastudio.js":{"bytes":457270,"integrity":"sha384-wrUUr10Qg8Tn2/0UkDGVAjOm2QC7iuLFbQ8b426jJFPiRTocki9PG5AP9SU8gHN+"},"stem_lab/stem_tool_decomposer.js":{"bytes":538070,"integrity":"sha384-rOcmVUiOu8xcC+cI7NhPmmMaJpmQ/z4anPs9cSa2xQr5aqtyZ7lGjyMumy/OblGX"},"stem_lab/stem_tool_dinolab.js":{"bytes":3543012,"integrity":"sha384-Qlkb2KLwLHCe5KHDaR/B8Zugu+uIx5zStsdgtHQDZoHo9TZXoMUiekEmBY4AXRMJ"},"stem_lab/stem_tool_dissection.js":{"bytes":3397419,"integrity":"sha384-sdZuxty0yEidQSaedf9xd5grMgLU2y9JOa04g8AqSFWqj9sBm1wuPTuLq7KynAwm"},"stem_lab/stem_tool_dna.js":{"bytes":1027563,"integrity":"sha384-/AEqHHBe1GvR1HWgrd+VoDZNlnKQPcLGxr8ehYfWDvxoQbpeG8xvaxZ4ZkKG323D"},"stem_lab/stem_tool_echolocation.js":{"bytes":521599,"integrity":"sha384-LemUvzw5P9dimxFyd1R06PLKO1Nju68cGtQDafemFUmQuE7d5NHMXkV6tYouDQ3F"},"stem_lab/stem_tool_echotrainer.js":{"bytes":592912,"integrity":"sha384-bDbsWvP9B8loal3/CKUxhHghH86TBVaYKtHIzQc0dBO+NAMJb9AHrZZjbxjeTHUX"},"stem_lab/stem_tool_economicslab.js":{"bytes":860171,"integrity":"sha384-qsXheDlc+LoZQ8e0gzR2NvJ+y3+Lhy2U3Qmxz9E1bYyP3sqQ3gNPl2PwNgLBxnyl"},"stem_lab/stem_tool_ecosystem.js":{"bytes":1551054,"integrity":"sha384-Pa00tce25gCMhxMtXICUz5TpJdtnPHNLnzLYPQe5aWeWp3/vu1ZmWSLcqa5Wzpez"},"stem_lab/stem_tool_eligibility.js":{"bytes":148208,"integrity":"sha384-AL2lPukRTRqZ6l6VcJxVmUyv9f8mffhxlSmZ3rp5TynSmqIm/8jMNpUSDrhFy6t5"},"stem_lab/stem_tool_epidemic.js":{"bytes":688232,"integrity":"sha384-NBFxiOi6wamCKwV3wc+RL40wmDI/16Rtyo7yE6yiYBGUwQ3nSSGyljUUkuYdGxvB"},"stem_lab/stem_tool_evolab.js":{"bytes":2521468,"integrity":"sha384-EYuYXeHlY6sgxW5ijon8l/u3pR2siwwIMJobL8Qrm4aopeecgjyS9jH07hIq6sEt"},"stem_lab/stem_tool_fieldjourneys.js":{"bytes":217854,"integrity":"sha384-DiYkzSWg3nrjikHn/IYp8/hM7pU1Un3NtOIAo8kO8WLmennSzDrYpVSl3BI0kPYF"},"stem_lab/stem_tool_fireecology.js":{"bytes":912235,"integrity":"sha384-YE5+EonIlPi/vMAIgJNgXnvKl4HvMPth3TxPcQOsRtR0N4QDBoU2Y3YkHqOjlWpR"},"stem_lab/stem_tool_firstresponse.js":{"bytes":902497,"integrity":"sha384-Cpht/0V7S4BxUIN27Ynt2Y+3R9c/NOBgj4Gy7CcJp1gVJ4RcwXdtEtnl1NgrBrH2"},"stem_lab/stem_tool_fisherlab.js":{"bytes":1923561,"integrity":"sha384-dImw0KCHsRAFUTGLa1gaAR6VplzVexsNMiAtB88XLLRZO2ipH3FYVd55OnCSjoch"},"stem_lab/stem_tool_flightsim.js":{"bytes":2795687,"integrity":"sha384-mSV10xoHRWq9NUeaR45BacALnSukmG+jtpLAYzB4B3E+JqdxdOiQ+/wqtYWUpLNk"},"stem_lab/stem_tool_forge.js":{"bytes":211835,"integrity":"sha384-UlVazwuDotrKChrQrzq3x1sEXUeZ02+UTlz9XlL0h5cD4zKHBXAcRBKq2LkYf7Sn"},"stem_lab/stem_tool_fractions.js":{"bytes":1134796,"integrity":"sha384-NGdqn6Nm9czUWRp5cO8Jb4sQ6s0+IVmhcG56QuVC2repQ4LyzjqAkBFqMr293xiW"},"stem_lab/stem_tool_freeforms.js":{"bytes":180301,"integrity":"sha384-ENXScos14Y0Edwqbqe7dxVO3LAdofOHteOUzvIIX9uMmaaH3haapb0l/iEtFi2GM"},"stem_lab/stem_tool_funcgrapher.js":{"bytes":408481,"integrity":"sha384-3o244vGVjfRpgQ7NdihzYaJcM7k3cF/jGj1bOWVp5bF8Fv+wSZ+hqPIGv/Mk7s6B"},"stem_lab/stem_tool_galaxy.js":{"bytes":1795778,"integrity":"sha384-kjJccEL7e2PynI0mWNtXoPNKc/H3iGi81mknd3XyWt7QpSq002MTd0ioApqVJqv1"},"stem_lab/stem_tool_gamestudio.js":{"bytes":579463,"integrity":"sha384-kMuxtNvZp1GLvln2yHl8LyljkP2DiQmLxyFCT8JgMs7/PeC4URA9LdLZRzfAmXAV"},"stem_lab/stem_tool_geo.js":{"bytes":609894,"integrity":"sha384-QcNfkP8J4DWdgPtXR8vCJphM5SWFFbRSyDFVHvqKBaJ/RlerVSmHuVihsrS4jZNM"},"stem_lab/stem_tool_geologyexplorer.js":{"bytes":1863021,"integrity":"sha384-g+VD72nxddiPPpxiMm/eNbj/8fxg7K3WF9VMTPkMOUy4l6B7iK2EKX9wOEiFgc5z"},"stem_lab/stem_tool_geometryworld.js":{"bytes":2103899,"integrity":"sha384-UCebHlq+jcMTFiD0dKYySeDoJ4i2uQmorC+wJ/M24KkVpiiW1wxoqcYsf0wc9ShR"},"stem_lab/stem_tool_geometryworld_builder.js":{"bytes":792549,"integrity":"sha384-pSp1OvH197ROftjPuUfRxf6smc33h93qUe4cNgiObNau2wRLHO37zfx/x4aeyHTP"},"stem_lab/stem_tool_geosandbox.js":{"bytes":803077,"integrity":"sha384-pIWqlj5ZSGd/Ytlv205RFLAu3mU202yl60V3E1CYmjJxPWUdXKFpZrzcAPGiZ1Dw"},"stem_lab/stem_tool_gisstudio.js":{"bytes":811659,"integrity":"sha384-iSpVK1taOzNtiwN8wBg0vv5eUx6sLhzX8WZwxw1OowrJt8CbUBYAjdF9J1WIVlBj"},"stem_lab/stem_tool_graphcalc.js":{"bytes":317091,"integrity":"sha384-3EgAYBNEJVFC3CbdNbEdJmxnMFlpO/dgBLpdmYsxvjMwXtKJ8VjHfowuOSrVNpzp"},"stem_lab/stem_tool_heatlab.js":{"bytes":828410,"integrity":"sha384-U7d/q/X/XLYZPT3sj74fEhE1hW0wiD8KW/ndZVKLTGjX+VENs1ldSwD2fxRnpMGM"},"stem_lab/stem_tool_inequality.js":{"bytes":495043,"integrity":"sha384-jYDxHUQw5tdccNrR9QjqpziwUSUExJ2vSm3s0Ij+NyMww0DHT7JGq+rd7kvYeGEW"},"stem_lab/stem_tool_kitchenlab.js":{"bytes":796425,"integrity":"sha384-UBE8El+g0PaBANESzikUDCfZPWxj/aQsf9J5gQ3tCLo0/OzOQKazsqpfce9FE+wp"},"stem_lab/stem_tool_lawnavigator.js":{"bytes":153335,"integrity":"sha384-U97mmIPn0Pk4EIRkU7kSskDIc/REfsJlWLDKz4S1FobM1MQp3kB8nrpHE18PyFFm"},"stem_lab/stem_tool_learning_lab.js":{"bytes":2415993,"integrity":"sha384-ctaHHckCvHMtW1tZY31+kZSaf0XRhXdGMxwlOi6IPmARV7P8Df9U7On3XYbcCmsh"},"stem_lab/stem_tool_lifeskills.js":{"bytes":2056570,"integrity":"sha384-q/BlYVWZnb0Ev1dsGFOLn/XG9LRHWvafYGa9ZUu+tBz+sCmVhHJo6qTB2q2I+EXY"},"stem_lab/stem_tool_llm_literacy.js":{"bytes":826130,"integrity":"sha384-6NBKU6GtlsyGoU0OIHsHfEBZPJccmEukasQsbQIffftSioMJdSN054ZSNguL0JAg"},"stem_lab/stem_tool_logiclab.js":{"bytes":604093,"integrity":"sha384-emCME/hiOGp2GE4cvOjFHHcNxRSrh/zYXdUKoMRCMKO1PseB7a5IJhxWP1nKEPrR"},"stem_lab/stem_tool_lumen.js":{"bytes":358168,"integrity":"sha384-VRCGgZfwosvSmne4+DnBD7vbxW/jS/tjkRn6LvgfO8xu5uk+P3hTtJHXqY5DER8+"},"stem_lab/stem_tool_machinelab.js":{"bytes":1430307,"integrity":"sha384-sbmFtzCNlVyf4bFJbregsktP5ooV9OMWA3xbhMkKN7LG+kru2j6UY65w/GOikX6o"},"stem_lab/stem_tool_magnetism.js":{"bytes":1440341,"integrity":"sha384-OIYfWSpEqyinTzSownhU0mwW2t0LxIqlqCnQSRKno2fOkhOQw/XmXqTbBkC+WiF2"},"stem_lab/stem_tool_manipulatives.js":{"bytes":573177,"integrity":"sha384-fY3O8KuVTcnCFOHOnQj4T706sQI9d+P0197lrSEO9qPnWu2dCVlPHR7kw05uPHff"},"stem_lab/stem_tool_microbiology.js":{"bytes":1320506,"integrity":"sha384-vSSkICYt+rADAC9P+wxP9Q9/J7UpJqRh0aaq3wP+V4wwWSsjEfUtrN3Oc8Bg/JNP"},"stem_lab/stem_tool_migration.js":{"bytes":1505273,"integrity":"sha384-EttWEnTm0nkNFjV8Cw7Iw6IplQKF0+UWrSemHSDxZ8OXd3ootz8JzI0NWA0DKibS"},"stem_lab/stem_tool_molecule.js":{"bytes":1134718,"integrity":"sha384-5wnt2+nOKNEI+Pjb0sZP7VY2LXRMuDoglW+KNf51TtafzxHhl+tE6OliToPmESlk"},"stem_lab/stem_tool_moleculeshelf.js":{"bytes":75249,"integrity":"sha384-bUctDtu8JTbCjdvFZXca0i3qKUyN7icAGFZuwyz2Wo26L7OO1Z0izIN7Ssp72g5X"},"stem_lab/stem_tool_money.js":{"bytes":880847,"integrity":"sha384-Pd2RfMm7aQexKeh9fcVJblQ3NmQzBzxMz7ZIA0CAMPbZuGA8JrDBtFeHRJTvXopc"},"stem_lab/stem_tool_moonmission.js":{"bytes":1758739,"integrity":"sha384-Q+NnSZQ5ll7lD31XmJbX0rCSc15nhcDadq+7XctxLHSufkTd5n61B57ThvrAjBPz"},"stem_lab/stem_tool_multtable.js":{"bytes":596161,"integrity":"sha384-n0jVtiupXlywdbnNlHR2mC8PTXOVF4E6WaH1Gc9fHmhOXQXlJ618VhaBL2CTz4AU"},"stem_lab/stem_tool_music.js":{"bytes":805109,"integrity":"sha384-hvAgKl+Exb91gi886LYDgVSahsE16ocw4XpHiT9WhrT5JSecEbxFLDA2Nnozr+IH"},"stem_lab/stem_tool_nuclearlab.js":{"bytes":872026,"integrity":"sha384-rjnUIsY123BxVEkkQ0qIDdF/kV3mNGd79uk8YHg8P0C9438MHZNRjjwK0Ar+XFeD"},"stem_lab/stem_tool_numberline.js":{"bytes":807228,"integrity":"sha384-Rs6VZUliBhms+gz0/uVlSohGycUNI0dRL8JDVI5FlJXVFy7FsT39R0sPTzPZv+GU"},"stem_lab/stem_tool_nutritionlab.js":{"bytes":1835098,"integrity":"sha384-Zij5yDKbRUaUXwtujrK8KwZk1wzw70b7uq3pnSscqO4yZr/zJYs30VmS6LXAyep4"},"stem_lab/stem_tool_openbim.js":{"bytes":165750,"integrity":"sha384-GmIyDPARKr1Cbs8x3s/IyoJb/w45lVehgmwAvleH6s0h8skG+eC8MELkGC8VDp+i"},"stem_lab/stem_tool_optics.js":{"bytes":4237136,"integrity":"sha384-rAwQWEY4iMBVaLUo0nR+MH0E/JaoJflUv96xWvMOP0XnO2KhpuerJZ9dIccIRfep"},"stem_lab/stem_tool_oratory.js":{"bytes":553994,"integrity":"sha384-ixUqj8k2OvW1reWVlQW2pCXUSU9kxihaZUOdSEQmrCxHxt8XOyza6hPHJ7DHeCn0"},"stem_lab/stem_tool_organismid.js":{"bytes":421522,"integrity":"sha384-hhgIBCLER1iO9BCY/kzGSPhii5CqwLeJpoxblFPs8DcdKNLWtxUpbp1RmnKXY2kL"},"stem_lab/stem_tool_papertrail.js":{"bytes":404003,"integrity":"sha384-9nt143u5c6m31/yUdh1OltcZX6Qwp8LQwszxLUJXQ7FbZ0EypEAqdCxQ90Ggn9vR"},"stem_lab/stem_tool_parentinglab.js":{"bytes":168266,"integrity":"sha384-wz/CqrsLrZQpFsuZhhv36EIgzHGUNF62O/Uxf9SjjNz+aT1kBYxI6/rCqdocT+n9"},"stem_lab/stem_tool_particlelab3d.js":{"bytes":1485864,"integrity":"sha384-8lBPW2n2tlVJhw3H7dqjSFHkQi2ZGDK7Y6vdbm9XgN1iV+SzKbn8yZkP1Mh1X2j0"},"stem_lab/stem_tool_perception.js":{"bytes":492495,"integrity":"sha384-DoZ6MCaOsdJqQHfelngeaZCrap6NS+Z7YzJTISV4/P3Z1BrXimhAnTD9ohDOPzJe"},"stem_lab/stem_tool_pets.js":{"bytes":1434556,"integrity":"sha384-HDvgzkUC3YLjd9k0dBKorNa8t0r/rB2KQZ0o8E+f5VDNkZ3FcWz+cWSPftZuWQ/o"},"stem_lab/stem_tool_physics.js":{"bytes":1048155,"integrity":"sha384-Z2ERsBOewGFNZYa6T2lZSDFo9wznk/S7ey6q7EI9PW9Z95qTe4m6OIc/TsGbbhcM"},"stem_lab/stem_tool_platetectonics.js":{"bytes":3264887,"integrity":"sha384-slUlhBrAfiZNK4frWOvDn+DlSdADUcmjOpMLUN9HnJt9gvaRTYpDokFjpPiuTDqH"},"stem_lab/stem_tool_playlab.js":{"bytes":533187,"integrity":"sha384-Xvs9Ta8WoAPToiCyo/SXF/zEYFCyYCXNFXgKzC5FeAan0b2vEAJLPuecq4FctdgX"},"stem_lab/stem_tool_printingpress.js":{"bytes":3192061,"integrity":"sha384-vuhT6NvdeMOBcsWMZuynElthkWJ49vMZkk2eqPKxnMjRI6n5hVveWb5CEWo/zHpr"},"stem_lab/stem_tool_printlab.js":{"bytes":400174,"integrity":"sha384-Mm8Z0t82XaSY3fVN8CvUuTXt3s93NNCIHd7JBa9vzy58+FMswvXJZ4OU+UUxgPtq"},"stem_lab/stem_tool_probability.js":{"bytes":562836,"integrity":"sha384-6jRiORCHDdyuXSr6iD2q1FHVnXbo/tnN721jNu7eoOUrh42E8xGb35sLa0NIBb/Z"},"stem_lab/stem_tool_punnett.js":{"bytes":535713,"integrity":"sha384-1Pruy3rL4kCPDCLd8IXZPML8NkVIMP/SSGN+ulH5b1gd6j5JMwwfnJ4ZldyrHzk8"},"stem_lab/stem_tool_raptorhunt.js":{"bytes":6064197,"integrity":"sha384-Lsh2cftEwmV/3IjaBBUZLpA85egHpMa7nZPx90/5okdzfJ+6HClLcunHrmoZeFFV"},"stem_lab/stem_tool_ratios.js":{"bytes":709835,"integrity":"sha384-87wDfIfPDW1KoULgnn8LcYsziq73jE6DOnpttWwKRoAzjhPfrtx4bbD+I17Dw/9e"},"stem_lab/stem_tool_renewables.js":{"bytes":1791161,"integrity":"sha384-G79KYW7OXWLjRe65e7LBNkS+vPipOgwqQbzD6XgIYqhHrlNQrmL9V0VpXKyYswxj"},"stem_lab/stem_tool_roadready.js":{"bytes":3755720,"integrity":"sha384-ZrjzR0AK0McloOeRe4X/leryiY69RcLTeJVXh22OHU26RPd8/LACvPQYeo4sYD2u"},"stem_lab/stem_tool_rocks.js":{"bytes":1912040,"integrity":"sha384-AH9QqAnVUhzyEviSRmEdozIbgEbqgXFkqL+Ll9TxynXY9ilogr3VwBba75Iylxoq"},"stem_lab/stem_tool_scaleexplorer.js":{"bytes":4799118,"integrity":"sha384-02s1Jg0UslAxn8NPXukUqfvsVImB9u3Vtg+Vgg67/yDBSxoEzcjrR56xCMoZ/VxM"},"stem_lab/stem_tool_schoolbehaviortoolkit.js":{"bytes":602448,"integrity":"sha384-8FpSYsna32DLnfmPPfSPFac0IAkQY4yl2vvpgNnbbvEgzOIWtc8R1WnWmifbip9T"},"stem_lab/stem_tool_semiconductor.js":{"bytes":660642,"integrity":"sha384-SVct4u94/fpybhMhasyogylkJMfgMiBYqzroCzC7ANoApU+D8SgmumGsmItoQjDO"},"stem_lab/stem_tool_simshelf.js":{"bytes":82341,"integrity":"sha384-tbcKYUXLUXhHGhdgrOmykAbvbqq7XnB3TX2AlQ3bQQ6omkGe1CWtfRcCcAqW1fjW"},"stem_lab/stem_tool_singing.js":{"bytes":950091,"integrity":"sha384-yTK2QBLDwd0JHb6IxPROo7HOF3PwiJlJ4sphK3TU1dcuJPEm8xgvNE0tZHGgCXC2"},"stem_lab/stem_tool_skatelab.js":{"bytes":888137,"integrity":"sha384-jzstzs/nTiQxOZYmCgHiRqLhlHXYvZ0+9n9jpNm6YnTSBPwYGnOX5+3McW43l8tI"},"stem_lab/stem_tool_solarsystem.js":{"bytes":6111487,"integrity":"sha384-uYXryClO4kELdvO4TMYA4hE5gM5cVOjulRDXxKMP5VaEwpagV8gm3QD02rJQ2PaH"},"stem_lab/stem_tool_sourcebook.js":{"bytes":885935,"integrity":"sha384-+zj7pc+dkm7X1NaDvIcT45+cSfkPFqgvv14xnl+caaqNpx3jD71wK++yJ00NMoUq"},"stem_lab/stem_tool_spacecolony.js":{"bytes":697174,"integrity":"sha384-I1nflHod4Gp3ZBte41Aj5VX2eDkkwgM2YcSrDm4yOR2ZM2CXX95gfw/Sd81KkvNd"},"stem_lab/stem_tool_spaceexplorer.js":{"bytes":526405,"integrity":"sha384-cJTIW5cw4YkfWdHPgX7w/PS21uaPglddR3y7qckRGR8bDRAAzAXYBN95h3hJ5qSt"},"stem_lab/stem_tool_spacestation.js":{"bytes":3216977,"integrity":"sha384-9hqhtAq+Mz18AVG7RM2MWMc1G8O0O8KT+xZWiiTuW1U7h6zJzT3re94ygZA+4Pgf"},"stem_lab/stem_tool_statslab.js":{"bytes":744601,"integrity":"sha384-yC4ouBMWbN+tVDrGPWRY2krxiueSjhcGdwKK3FbjEejCH8vxdgIWD+AJ/nNtPDjK"},"stem_lab/stem_tool_stewardship.js":{"bytes":393993,"integrity":"sha384-cAqAC4KjBWcOoqzryOq9qewTpzhe6VM/cHYHnIEyomqTE0cUscTsfBl/+ZxeIrCG"},"stem_lab/stem_tool_swimlab.js":{"bytes":571333,"integrity":"sha384-otSvmCaolCd5L86AFhTZNPqmiEDm4CwAzuuRQ/uznnHWfl+WaUvkkwoMBHliENup"},"stem_lab/stem_tool_throwlab.js":{"bytes":748352,"integrity":"sha384-RGgjxn+jhcIYbczvxMoz8GlicF0iy8S6577EKN1XewuBaofyTTKJzyFdp+lnKZ+1"},"stem_lab/stem_tool_timeline.js":{"bytes":144681,"integrity":"sha384-Mr0ZleadyzEugtxWPVbmpPOkYQd97zo7/4Ai3g+ZwM5M742EB9aq355Pa1Rp4EyR"},"stem_lab/stem_tool_timeschedule.js":{"bytes":245448,"integrity":"sha384-yCed8tl08MOjSrvytv55sG5cMky3nsueShFSohVeX+/cMW5yNLASQZGpxeW+24uq"},"stem_lab/stem_tool_titration.js":{"bytes":973429,"integrity":"sha384-JbYNFz5hxM8yYMYknI+cFpcqQSUD4mYrF+ztnN+wCXDB9VgqcQ3ocmT4GlOmnyXu"},"stem_lab/stem_tool_trajectorycomputing.js":{"bytes":388813,"integrity":"sha384-klnfvPbiiNt4Tzz/EjakcJ3Be5fDI+Kce8VYXnAmeHstzZPv9nFzZ/cMKvb2Idf7"},"stem_lab/stem_tool_treelab.js":{"bytes":1062548,"integrity":"sha384-Z3Klh0lkpbAX0tJRM5FKCWHUip/pFmmXEa3FqLy+cVGdFb+Bv7SPB2xGGWYKUl9z"},"stem_lab/stem_tool_typingpractice.js":{"bytes":1936500,"integrity":"sha384-QqdHKi3Frhp4cyAOjqDTUHDvfaGnB7rdPaKQU64BQsCrDCts8aI/Bw9mE+o1DM3+"},"stem_lab/stem_tool_unitconvert.js":{"bytes":595621,"integrity":"sha384-ouOm2YBxLN8c/jgAxyaGnSwJOkE1SLkAU7UQ4w6Wji7q1Q/2baf8hKlDGWL0FvTQ"},"stem_lab/stem_tool_universe.js":{"bytes":1616516,"integrity":"sha384-B5bMBqVOHYgarT6wXIrp6Lsuxl+d1cWETvcTt721UrryC1FR1/pxF127if96HXp4"},"stem_lab/stem_tool_volume.js":{"bytes":512334,"integrity":"sha384-cwrTc8xYk9Hn1pU8RpVrv7uYniOzLsqzMMlmyHAXwmBhOVxYDQPXFd218Wr2eKH7"},"stem_lab/stem_tool_watercycle.js":{"bytes":4149585,"integrity":"sha384-ss7tn6KBByU7Ed//it8mrC3yveDtdPyYTt5ol2S0c/JBzlSshKl7FcOlB/gNmojk"},"stem_lab/stem_tool_wave.js":{"bytes":1026150,"integrity":"sha384-jTWf9u79gsse5g4hv9aauA1yw3wbMBvdBVCgllCSN3NEmZO6ghAanDBEXyC1E6fy"},"stem_lab/stem_tool_weathersystems.js":{"bytes":1480371,"integrity":"sha384-4Apv/F4wKnJYun4wpvN7TqLFjZuEfDT/U3em2kVrWNnAhbEOK0D7pboehvZ1O33r"},"stem_lab/stem_tool_weldlab.js":{"bytes":4028828,"integrity":"sha384-jgKIhsAOxHRinOpUTQo8wgw+9UvZSctScOost2whpxo0f5tDSJWCiNsELJ6aw96w"},"stem_lab/stem_tool_wheelandfire.js":{"bytes":742133,"integrity":"sha384-yPlaVGz4qn0x1xKTpAn0Y+FimFh9dSdb3CWCfQ3J+QdihamrxKYixEnmDxgGjOse"},"stem_lab/stem_tool_worldbuilder.js":{"bytes":564612,"integrity":"sha384-6M2lSqJvEyVMl6QsWmgv1NVc4IDIG5vuflM4NCA+MeewburXPcnZkFVoy7GBPzzn"},"stem_lab/stem_tool_zoomgallery.js":{"bytes":173337,"integrity":"sha384-yaA/VCpNE7RkxiHuAja4ad2xb5WCepaFMNcpclSTCBBgxEgYZqYhY6YP8zuGz6Bm"},"stem_lab/universe_flight_scene.js":{"bytes":228900,"integrity":"sha384-pfFvszmndqvM7D255Y2q4EDajZ5EgLs2PxjpMMwSghDJddEQzThnJ033oMr1+upd"},"stem_lab/water_worlds_kernel.js":{"bytes":37597,"integrity":"sha384-SkTmTWKte1XU+sit/y8wjPPLe+Pu/QwOgoWETdE0LTpPtl97ti0C3FSdo98ln5Jg"},"stem_lab/water_worlds_view.js":{"bytes":141330,"integrity":"sha384-AaRrxxP3QREmHzL2cbGt1jEC7HIxFubfpuVQXVcPkpfMZ06RfAuKLXndwKr8ZBHC"},"story_forge_module.js":{"bytes":861082,"integrity":"sha384-rnYikkp1AD3eK02qUTlg2pYlR+TSs4Awk0prRTMWVA19zZkGF1LOGCaOPfKda+OC"},"story_stage_module.js":{"bytes":229107,"integrity":"sha384-HITWh7Io1e3DQGmIObx0/xkYagdgAtlUDqeq+NOtrgAPxAPXkOh1guozJIQWniQr"},"student_analytics_module.js":{"bytes":927489,"integrity":"sha384-vBbUm/5uzW7i8DySEkDyCyrHeINR/N1gsPLhlSQGLsetFWyOHx0ps+McsxoG8yCV"},"student_interaction_module.js":{"bytes":115431,"integrity":"sha384-VdzhrRMKgqCu59ee+nqPsSkO9vqsW3qBmQjNwQMNAwprIuVqWxwMu4fSQIme0mT8"},"studio_module.js":{"bytes":627506,"integrity":"sha384-Y06wOmEHlgQp84nvdvcB/BvmizHSnm49VApJAaVFQxp9cdsZ8IxyIo4w/ayU1781"},"studio_response_module.js":{"bytes":60733,"integrity":"sha384-xqtVLx05GZ32Pgvm10iOjkvTng6gfhzZObE3dridNpeEgewoahAD3hNazoUvwRHN"},"submission_crypto_module.js":{"bytes":138369,"integrity":"sha384-gYbk05r86xOWctxeh+orY+Hu4fq2shCJsj9rzSvP1GaoqYqoKY69oggjYz4kmzwn"},"survey_item_schema_module.js":{"bytes":188234,"integrity":"sha384-+zs6SR1UbSlb+D+fQ2bsMuSUBHq/MaIHFkeku+PNPmxoAXk5LsAM16RTt+UwBF0Q"},"syllable_stress_en.js":{"bytes":29571,"integrity":"sha384-TGI7bN7LGsYFEG15vmZLBusrGzx9gsGul2UR87SDXcqJ37WbcwLZPRkyM9rLPT4v"},"syllable_table_en.js":{"bytes":689053,"integrity":"sha384-R5uvqDqPdYWfyrz6lnZe5qLx2mGVx3YPv5hk3I66Z6175W31m1eCsxYsqyK96pKQ"},"symbol_bank.js":{"bytes":29073,"integrity":"sha384-Qg3V+Wrvpaci3e1WyUOA2oP3gqd5hpsvw14ggtYW4ytbzYFdH38X/qn0XdRUi7bc"},"symbol_studio_module.js":{"bytes":2135441,"integrity":"sha384-U4MTdIsf01GBXK2KfUDIFj0aQUJOO7hVAxwbTvxD3ehImHsJYKMjqWdySgY4aWL5"},"teacher_module.js":{"bytes":1491542,"integrity":"sha384-UONCeTTDN3lXqLYJHBFPiLcvBK5wvSyyOsfC23rPAD9+WOIj/NSRuiSTI8ra1g0N"},"teaching_workspace_core_module.js":{"bytes":68882,"integrity":"sha384-Yof1mdvjjfeIztIbV+2kRjNh6Li/MV/p3AQMxdJLQJrDts9fI0hhl0rlp+I8ilAv"},"test_prep_hub_module.js":{"bytes":2897026,"integrity":"sha384-MA1pOjzv53yIAAgaCyiq/zadBOF4raftd+6RqJ3LFQkHA4RH4m3NZew0loCKjW8+"},"text_pipeline_helpers_module.js":{"bytes":119944,"integrity":"sha384-i/AOKwAO2bl2bCuFsLBu0wQZnXkUXFe2T53F3PFgDOO/9O857UIi0aqHsiydqE4x"},"text_utility_helpers_module.js":{"bytes":58398,"integrity":"sha384-fB4tVKCkblL6W83ucS7zfTv8fGhxR2SFka5CEDe3SfKisoEu/i8kcbN/YPlgWFV9"},"timeline_revision_module.js":{"bytes":65233,"integrity":"sha384-lbCujwl/vmH4ho3phm1IEPeKMLUXp1uBRVV2zxlU2O2bkkkbUYYBwlq9RyKtvgzt"},"timeline_studio_module.js":{"bytes":68773,"integrity":"sha384-pvbIT9Se8NSeZzHe1kJXWBxU5YkGMbuSW67giq4KXCng2USJtU+d+5Q+1x47nlzb"},"tool_catalog_module.js":{"bytes":13542,"integrity":"sha384-bu020QIZA+6+eCgqZBcNWhsLHwpbDvyAs7mcGvlyQRMg7/bur2cr0TjFotA96NcQ"},"translate_loader.js":{"bytes":8743,"integrity":"sha384-NS2TTW9GeOn8K8B4kCcjHgV6jk/1qi6Gt1fJO08gtaqFXROxt4DwboPn+tvxO3cp"},"translation_feedback_module.js":{"bytes":31007,"integrity":"sha384-FANNyT3q6/3F4Sv26i4os0Llkws2wGEFLLQGjz69X46Tt8hwACu3nZE6YyvHgsfU"},"tts_module.js":{"bytes":181710,"integrity":"sha384-u0QnJCq0z8JMYyn/3cbUwZ45jGYzfUK/gM3rLP5AjhaSQI44Rt7j/8RQvIM6jccL"},"tutorial_compiler_module.js":{"bytes":15311,"integrity":"sha384-HXAsZN4NaVbK3FNSLun4T0VUP/iyfPxGj4Q5VUhacg27Kr2oa1k9mcBXFSeOS4Dt"},"udl_chat_module.js":{"bytes":549510,"integrity":"sha384-5HKP7tK0MJA5AHZ98NRyyePnsvClwqZqHhL5YQWL6jywXHwwtFfQ1y/16Q8ef1gD"},"udl_walkthrough_module.js":{"bytes":138814,"integrity":"sha384-fQlbL9dxDpN0nje0gn5sXsq1LCKGeoXOe4cyiYO6lxjPgvyBqdbKJqOO8sE6r5/W"},"ui_font_library_module.js":{"bytes":90245,"integrity":"sha384-be2Ce7g6W1dITZpkRgMJmnDnGTjVcY/B4xKDJDdnfHv2sFUkWqZRuY1L1FvscM8L"},"ui_language_selector_module.js":{"bytes":35447,"integrity":"sha384-iRLEo0cjYDQ5DqC6mzQS1R0WadVO3U7q4KzPGZm4whRab1CMPUDvVYL/BQhXG4kU"},"ui_modals_module.js":{"bytes":166837,"integrity":"sha384-ImhhtQ9iHmonXlLdIufHVLWkZHoLLBZDXovxgPIdhq5n33kugsmC4MT+eqTnI0tc"},"ui_polish_module.js":{"bytes":11919,"integrity":"sha384-wrzQemdlEmkj46G268YaIzelAYOKuYz+e8HXWx0H2RoeaE+SfwDqbEbYObuwvX9a"},"ui_strings.js":{"bytes":23120945,"integrity":"sha384-7b98KJJTEQzGLqB16YKJs+RfLtSdOqGRPJRaYW/n8R4EgtVDE6+7sZqaT1EQRztH"},"ui_strings_core.js":{"bytes":4441345,"integrity":"sha384-P6r51k6DXrVetrWYZQi1KS5WaA6lmtciuLhUj3rH+EkzKiA1W2KVGiCU9q1b8pBL"},"ui_strings_stem.js":{"bytes":17064664,"integrity":"sha384-XoHxoS1Y+dUVO1e4ENE9k+BHK4tAHPyixZWiYROXRmjhwqgKWtyXi9C0UhMzhBLt"},"utils_pure_module.js":{"bytes":154315,"integrity":"sha384-fgHwlfPZhSzb2vrRJBdEHdEdvSqiv3EFAKlk67UEBbddHH/9nZtSxaPNDKalDvIL"},"vendor/idb-keyval-6.2.0.umd.min.js":{"bytes":4585,"integrity":"sha384-We3ydKgdt5FHM0GwpVAj/OogYHFXpnv1111aG9z8raKMqgy3FcUhHs5hEj9Jtias"},"vendor/lz-string-1.4.4.min.js":{"bytes":4719,"integrity":"sha384-+pWnyi8LtZx+cgXfD2arWgUX7pHIaEL215cEPPk9WrsegNlgvDL9DNjaqsceQq6o"},"vendor/three-r128/GLTFLoader.js":{"bytes":96550,"integrity":"sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E"},"vendor/three-r128/OrbitControls.js":{"bytes":26375,"integrity":"sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf"},"vendor/three-r128/three.min.js":{"bytes":603445,"integrity":"sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu"},"verification_policy_module.js":{"bytes":18184,"integrity":"sha384-xk4FuXB4fGdUbr7nRz0SCwJ1HTyTrXrdDIpR1HeUPduU83YXHoBv2Cpm+cgJRZZH"},"video_studio_host_bridge_module.js":{"bytes":40259,"integrity":"sha384-0lyx3+/6z3O4uZ3WPIRsJsa0Trclnhxo3rc+933iQZE3UrNxLRrbnfmSGPGFA0xs"},"video_studio_module.js":{"bytes":398111,"integrity":"sha384-ganzZ6oAnjg7lFRtAhqbON1gQ1GAsBbUw//zl/x8ciPjpG1TMXtoTcITahDpA/MP"},"view_adventure_module.js":{"bytes":474471,"integrity":"sha384-UcO3MNnFEx1ODYbrDhHZE50izNwok6w6B9Q2lUgCMtEJ5hHSel1kttyDMAVxdaDv"},"view_alignment_report_module.js":{"bytes":240198,"integrity":"sha384-35G3RYu3EJ2mRFSoygqN9YcqTgEtuW8nDKHAaYYQb4oWgHFOxkr70eHUkyOGmenc"},"view_analysis_module.js":{"bytes":226691,"integrity":"sha384-3EfzAREtFE0cYbVhVffhc2y569GRmuJS4sfSDwm1VJ6d6DhaZVzPlGmUFXuFtVpv"},"view_assignment_center_module.js":{"bytes":90932,"integrity":"sha384-cbNwXoctU45faJVooSlwhkRdrixgyoZLffZGTiIsOuL/wiudzIj3UQsaFp5t81fl"},"view_brainstorm_module.js":{"bytes":146631,"integrity":"sha384-8Enld/FXv8eLdtsG/1Eu8XiYtiHorAFLsvXvjtN8XpBcs/f4uXxZya2ku1rAlvdF"},"view_canvas_recovery_dialog_module.js":{"bytes":122832,"integrity":"sha384-dLDTTqEwClIJiW3eR4fVycyiRZMPn1F4WJPERG3dcwWvawV4lIHRp4JXuXb0JWoy"},"view_cloze_interaction_panel_module.js":{"bytes":60921,"integrity":"sha384-g9XaGuppaYKRqu3awNnsuQ9PiCMutWPtiyrPEBTjaeuwXky7TVpeRLVSprhKLYSg"},"view_cold_path_screens_module.js":{"bytes":94087,"integrity":"sha384-E+M0MdAuPL+PazZQGw3yGADNmOeP1bgCqxc1GEYvjrCCsSYgGtWwkyEH/hm1KkWT"},"view_cold_path_surfaces_module.js":{"bytes":71741,"integrity":"sha384-zuEMxH1F362fKs7hqQ6T+HTY7QftsKOf2KrVelTjy1u3cnmAgx3hyNdcu2RlDqNP"},"view_concept_sort_module.js":{"bytes":160764,"integrity":"sha384-r0XxFcsFqnVqccaF1QnzVE/dH1zNekZRE7SVsAR4MUdLcX+NFw4a3eKgBvol7loU"},"view_confirm_dialog_module.js":{"bytes":24162,"integrity":"sha384-3iS1ziMXVJbEbruBDXKQQRA5DnxlvO6EV5f66O/nMuozqPU+GcpT45DOxWeFgK3C"},"view_dbq_module.js":{"bytes":277147,"integrity":"sha384-AW9gooMEez9ZAbgYokdbkUzi+NLKlz1lk+EWQeKi3R6/mPu/vNld6l08DtQRD2Tk"},"view_directions_composer_module.js":{"bytes":121059,"integrity":"sha384-P5mGFCF+W802m0rn4Xesqi/LKjNMB/gJjcB0nqSOtgfhZT2x2M2ErksW63TPdWE0"},"view_directions_result_module.js":{"bytes":116433,"integrity":"sha384-ro/DKeOl8LMyLPbvTDjMF6JpYLPz9IOUsOZKkw2vgmGeNZcmZX7xETvmqv3PwPX5"},"view_educator_hub_modal_module.js":{"bytes":450859,"integrity":"sha384-TGch800f4CL4Bvqpq04Uc11m2fe9hqGffozXboYrbFdewwWpcoGXAcOXqvo0IW/e"},"view_end_session_preview_module.js":{"bytes":64753,"integrity":"sha384-KUA4tOsahUpNgYI6KxzuRgV0dW8TlBB4BDp6ERIMdUXY5il3jXqGX7PmSgytBafR"},"view_export_preview_module.js":{"bytes":1431056,"integrity":"sha384-BQpaZZYAm+n9MiwlXgiHv1tH4Ps0FcSAidI0Cy1nl6MOwUQSki7O8QrjRdMWqqT6"},"view_fab_stack_module.js":{"bytes":94688,"integrity":"sha384-yTwX+7rBraMbd/lyEhcIvGHNfo9BfgR6usxfRd/fxj3B2SrsF/lLTL0HUxtTDycG"},"view_faq_module.js":{"bytes":132526,"integrity":"sha384-SStk9xZI5bcTr6aIAxPuA8bqVHhgJAHcoCA6QZDyVn7BIVREV4/qYs7r3ZkEsUlm"},"view_full_pack_run_module.js":{"bytes":99479,"integrity":"sha384-ExAddKcFx69JmSPsHGMI8ZEUWs2qdhrvDFesY1I5yIz4PgwfkuYQs38To5mTCkKn"},"view_gemini_bridge_module.js":{"bytes":267646,"integrity":"sha384-Z5RlGEIlNsy8k7umk44UoqlUteTu3U4zL0zILbxo4ZsaCE2qgHDP/i/iHyClyzDu"},"view_global_level_up_module.js":{"bytes":22817,"integrity":"sha384-aPzXFTrPBHYl8yynroXIr1oz9Q3kCHwRI1A0VFqwqNrv5nYJkYfO1SQDq1A9u2cg"},"view_glossary_module.js":{"bytes":848086,"integrity":"sha384-gf6qjeOgBoBgSTgnmEVYgvDB8BqEXR8srXr037lKGZxYGorjFsAIkRj3+E0GJpJt"},"view_guided_mode_banner_module.js":{"bytes":397310,"integrity":"sha384-YuMfWbuogmFvU3iP68Wqpwkxu0YhTV31xlnGcCxjV7GHtVxXmEaDmEWWQvFUr/jX"},"view_header_module.js":{"bytes":339916,"integrity":"sha384-zT+DSgUl9fN1GXFqQ8irSSgWsaSFjkTIZiGLsru99f0aUDbVnMilxyTqR2pBS+kH"},"view_hints_modal_module.js":{"bytes":43230,"integrity":"sha384-ale+dV9hZKhsaIF/4DGLtjUAORIAZzgL4JzPpS/2sEUBtG3OvpYu1wpvlG73rhZB"},"view_history_panel_module.js":{"bytes":149093,"integrity":"sha384-HJPTRma63uZwOmJ1yYkqRUXujDhFtoa7bHu3RfHfISH92y8mq8YWPyCmILtb3a61"},"view_image_module.js":{"bytes":75936,"integrity":"sha384-OPcW07aGjbxYqesxzA3uMtQNau+xak1DVRftaZ/VlagcdhST/bz6kzktCwIlEXnf"},"view_info_modal_module.js":{"bytes":325753,"integrity":"sha384-IsF04HBpHzCtz56mBlkS4sb1yaQjCtPhT85mWZcbhnVzEEjrLOFPj9f6w3liE1xV"},"view_kokoro_offer_modal_module.js":{"bytes":24648,"integrity":"sha384-+nMnyfoR1LgWQ/bOI3lw5+ZaPZKwd8hmdSwLY+GrLoYUCjBh3QnH9gdtaIIMO8sA"},"view_launch_pad_module.js":{"bytes":132721,"integrity":"sha384-XViIVnp/GwvGNldr9uZFT9hwb5f1ucpkUJGycqt4Fy3u5qpNpfT3z2egapcnz1b/"},"view_learning_hub_modal_module.js":{"bytes":113930,"integrity":"sha384-9fIVkPJcByM32lBpfLWEPOrERo0edQ+ixxFlczk67b/12cieoOTM2dOpJD4K//ix"},"view_lesson_map_module.js":{"bytes":841210,"integrity":"sha384-UnmT2+rYNfhLc0QwkYjJPC/d1rnbY7eA6wZJY807JmEYScacs0aham0MRD0jvmjx"},"view_lesson_plan_module.js":{"bytes":182082,"integrity":"sha384-jCpwqDHScjkb8JHlJ8mdSO0C+82+PKK+0g8Ty6y6K7610BNpRDzfV7yiWZAhHE0A"},"view_lesson_teaching_script_module.js":{"bytes":214349,"integrity":"sha384-3zuPavWjIqfCEK/f2I/IV+oktPLYt7RDxNQfIITGPpyeqdx5UIbbeRqxeSXZN2s+"},"view_live_lesson_run_module.js":{"bytes":210300,"integrity":"sha384-RynXOlgCE8SOCJU0VqzXdBwg24K9c+1Kq99TenaZznsBg+4L4exYLU2joy67FFqu"},"view_live_session_dock_module.js":{"bytes":157097,"integrity":"sha384-oNAK/1xGBUDwThr8Mlowkfn1ndaBnaEkWtk/C3vkkg4zHMETpfOmEL2RXtaeWv27"},"view_math_module.js":{"bytes":256568,"integrity":"sha384-Eukx6p5GBL5jLb9rCyqs4fP/socUF/MC/yJPLfopGXq2/NA9sQU8w04FWO1vRtw9"},"view_misc_modals_module.js":{"bytes":340361,"integrity":"sha384-BY/W4qXd6LdCbIMsChXKY4cyE6x+PvOJbwI8RgnfBj7qxiKgEBwR9hLWwrOEjaYR"},"view_misc_panels_module.js":{"bytes":432242,"integrity":"sha384-LNIrslcrvZoWVJmT1nD6OY+yeyaDTvsDmAGy2q5UP9LNR/FzNjZRqibUeiuhv5LU"},"view_outline_module.js":{"bytes":69574,"integrity":"sha384-hwfBmpEYc+fL5fi8SwR5yy53Abt+F1O+g9EeLVC3LgR126b7ImoV7bqoSH+cXLsd"},"view_pdf_audit_module.js":{"bytes":2228889,"integrity":"sha384-V2ZArQOIVRKL7yu7aJ/B1Qu6VZWIadmBgzyz8/UrDRtKxBR4ALtxF9ZOjMeEualT"},"view_pdf_validator_module.js":{"bytes":57091,"integrity":"sha384-f7pbtCp4fH3ou3ueSbWejKmxhOQ2Kbj481BWsjqeTPxKAGXYeXtOyGvoSXfqFXLx"},"view_persona_chat_module.js":{"bytes":338318,"integrity":"sha384-VRztH+mNsa+ctUM/u0az02GQIcoR7PReIpdF/qN4quj15rCCrHmfRL9EvrI22eNG"},"view_persona_workspace_module.js":{"bytes":62721,"integrity":"sha384-tugfVIlf+rt6QfVtkdDfRAiT/Ce2wBz6OC147z2EWH0FbHjdZGn0p6Psp1IB/52C"},"view_project_settings_module.js":{"bytes":102107,"integrity":"sha384-0IiY0P8AZpTVSy86NbvDw7ry/7r8jSUnC9CJ9ZNYGEK/iWQvv4lVYHyWi2tKk1ka"},"view_prompt_dialog_module.js":{"bytes":46621,"integrity":"sha384-rJ9Ue5Xn7YRz3oL9uCQjZ4yaf4SuDqnDh2oIqRSWMWWkufVDUFDIpGI+hWiLkYbb"},"view_quiz_module.js":{"bytes":1298784,"integrity":"sha384-SpKcrjEnRRFtfu6aE375Ye5Th/3+6bKW1oiQAtKLZv6AP2AoF/++wL6lPVQw+YGo"},"view_renderers_module.js":{"bytes":643917,"integrity":"sha384-OLjMcJ1A44eQWw5+VWyucjPb/Sz8YLgHEzEIci93/dBE59ltAbpwUyMlnVq37o3i"},"view_resource_context_module.js":{"bytes":371680,"integrity":"sha384-/G8stvdiKTo+at61NO+oubW4lBmHdzlGAlIxp1jlpYYX/U4GTn6Crjs3pLFtiPBQ"},"view_sentence_frames_module.js":{"bytes":195536,"integrity":"sha384-lMo2FbsTo72KA7I0GkVp5FUPiNl1Yn4YxBlg857iOeRJgOjDM09BbdYPe+DPFpo0"},"view_session_modal_module.js":{"bytes":102106,"integrity":"sha384-LT6QVeuQeJAm4Q3b4CXZzbFI3Bc5RlaUOC+ICYP3XeodmeoAg5k3h4a/+5bJ8Hj4"},"view_share_session_surfaces_module.js":{"bytes":195329,"integrity":"sha384-JRpqBwi831hRCyLTBAca7s2ag1yhaiGWzJsyDoeI4PTWnATq2bPS+f5F48jj6XuX"},"view_sidebar_activities_module.js":{"bytes":56381,"integrity":"sha384-VKuuQhNV16v7hy0PN4hHnV/yat9TC2CgtfRWNvRdn3FlLq2rg/+GI+wSYkGphmns"},"view_sidebar_panels_module.js":{"bytes":526024,"integrity":"sha384-S/da5bH+VEY7VJx+QPAQuISS4zjfvE4YSbLmBuS3tqKtqHhJXZce/dvcDGcSemiQ"},"view_sidebar_practice_module.js":{"bytes":97524,"integrity":"sha384-WFfAuppOaM8ryvZvUHUsYANQwJEkBDF+1MQ6nlsB/mDCEv2yBiRpsavdKpSXuALn"},"view_sidebar_tabs_nav_module.js":{"bytes":27349,"integrity":"sha384-6zwKLlClDje2z6nV2VAvaPGL5Yek0UCglBpldgiktI7hBZkR3Z+SRndrBuSw85MX"},"view_simplified_module.js":{"bytes":871950,"integrity":"sha384-aRjPePreso61CTiNvc/PIZX9M16e8rkrLE7ULN1tARDVvDLr6jVfimW/l2d8kpqa"},"view_socratic_chat_module.js":{"bytes":92970,"integrity":"sha384-IEZM0bAO/FG5tnVeY0jtzQBsctf1oaMIHBuSEhOAH1WbhYOhL04KYZ7B0/XxhKX2"},"view_spotlight_tour_module.js":{"bytes":85259,"integrity":"sha384-+BC8zVzqkafneBtDOazuKK8bjzmYApmGx8V/mCFY/I4lEL0LPyOzDtD7MCIONHO/"},"view_storybook_export_modal_module.js":{"bytes":34420,"integrity":"sha384-JrOOGzPY0B4qiD5qZA8Hnjy3tzY3qMA+TeA9f0C7fnpqBZ0Z6j1YZOsVSMckeZow"},"view_student_join_panel_module.js":{"bytes":38734,"integrity":"sha384-e9lHBgWxcSO1fQ1GKi/Bj35Kz8LkUhWLzOEyQhPa1aOeMHuMrKUGAwp3mQVKXY5j"},"view_student_save_adventure_module.js":{"bytes":47731,"integrity":"sha384-5JdBrx1LMtD13S1nAoX/FuVLeO3eG79jbVmA+IVbRImsWcnr79kj/ljd3OoZnUEA"},"view_study_timer_modal_module.js":{"bytes":50165,"integrity":"sha384-gJ6A1kRR/qXffagCFH7aHkdq3sTzqsenTxO2/RQbHfSWXXHT0CFag9koUhR7uJLM"},"view_submission_inbox_module.js":{"bytes":625522,"integrity":"sha384-hSVnf/FyVxKcSJOvgja1an38IbBJD80XprxbkPhlED0BBOFzGPy2iERHJ8bDiXMs"},"view_teacher_history_tab_module.js":{"bytes":22828,"integrity":"sha384-BHHPbZJcebj7i7otIm7wGsn8RYqx41FZy3iRmNmWRmnoTj+qgC1M34nJvnvb5aDR"},"view_teaching_workspace_module.js":{"bytes":152593,"integrity":"sha384-x3aZRv06WX+wL7HHbk/avKoY+daGLmEKoVG8zBM7GtMvzkPLxIRBD8DUS7+3X7sv"},"view_timeline_module.js":{"bytes":165539,"integrity":"sha384-95FenMuThvvcrqDHSjH5jnUfsGF1SgUOiPbVtWTBtBkjC+CXCVb1r/aO2QLSFCBC"},"view_udl_guide_button_module.js":{"bytes":10139,"integrity":"sha384-3zKTer0TEKNiI4IXa47e6tI81Ewv2xSaCioh//WUiEnlIhsohYC7Z0SWeTzddJaT"},"view_video_library_module.js":{"bytes":47117,"integrity":"sha384-xvl+/J/OXChYF/xcObAyDhQu8lmee4XJuHL+7rLlQGTi+bxFLU6c3iTLZ9+/zY72"},"view_video_ref_player_module.js":{"bytes":58354,"integrity":"sha384-20SINttjm+zgCgaOqigkgBqreOl8cfjH90PNfVrReVQX+TKzpS2QYBTs67h5uQGM"},"view_visual_supports_modal_module.js":{"bytes":90438,"integrity":"sha384-/buGShQ4naZEeEsf2UJsxLqUpIR60MjIzPxL2ziSP2Zm4h9L7/rC5hQKFVxrrDn7"},"view_voice_commands_module.js":{"bytes":26702,"integrity":"sha384-fH5kiiivgq121UmXCCjGmwrv+3vf2wZ9TnyPfZAZtPYxTMA9CmISbwrFmW8sqJos"},"view_word_sounds_preview_module.js":{"bytes":79882,"integrity":"sha384-thwRYuEt0phafvHkzMH4ZMV7yAMFqBl196SiPY7e9t6JrVxvWokgt/S7C3WNRJRD"},"view_xp_modal_module.js":{"bytes":38373,"integrity":"sha384-DDSsXcD7bsmC60jPozugKvljL3wFH1nQkjIZ5nGZPyXRHrQx+Wc+qQmikmilqiwi"},"visual_panel_module.js":{"bytes":273694,"integrity":"sha384-h+WY503jB43IVRicEg0C5Kh685fTPqKobhOsQmjmjeDvz1XkIixM6VXkp4gs4/rM"},"voice_config_module.js":{"bytes":10022,"integrity":"sha384-zdbJtJD/wfBYiUaFedPJnFbybk4E4qzg4igxyMZLLAl4awivUAGYjIF9RDspE+1K"},"voice_module.js":{"bytes":175994,"integrity":"sha384-k5awpcrZq3JxAkUsb3OZN6cfnrBk0PhZPHPe6RPy/M1LxXUMq6lYzS5ij4PEnyJ5"},"walkthrough_copilot_cdn_module.js":{"bytes":219081,"integrity":"sha384-9UITl5b79uVLuitFPyNq12xCcLX8fkr8phxHAv/eEw5igqUU9BQVqT57OJ8n1dH+"},"walkthrough_copilot_module.js":{"bytes":45053,"integrity":"sha384-dX6bnM2lK6Z02UijWn/90wLySxXw0YskBXxVhE616VCphho/uQ9GR4KtMVQ+jMH0"},"walkthrough_script_source_module.js":{"bytes":22599,"integrity":"sha384-u7WSxOoAsrdO3rgqv7lY8/ds0WUGGmU+AYs4NsoorMu0WNjvnnKM+w0I0VgL1x6I"},"word_audio_shard_module.js":{"bytes":17924,"integrity":"sha384-EBPRNPjZBKteD8tyvg1G/iELBBfQ6Eaikziw+6r4Tl1gbtiOW0R84wjoOUGrzy9m"},"word_practice_module.js":{"bytes":1511389,"integrity":"sha384-KVyiUKNK6qGNn9Fc5HUIIz0FSzCs7SyCDP6lCKS7GdlbDPFl1qxutUIpwtxBgygd"},"word_sounds_di_loader.js":{"bytes":272072,"integrity":"sha384-sZxp4buMWJhyPwjKZUbLrwwpHlyi79ZrEtTOglOVTQQ83lW5CZi5mOza/mMJbKys"},"word_sounds_di_shared_loader.js":{"bytes":51783,"integrity":"sha384-Z5GH8El1HFzJcnHwIMDQeb1bBWnFdPu2pcJ7BzbgDAUZLH6Y4Exopd7Ysol7mLy2"},"word_sounds_module.js":{"bytes":2011729,"integrity":"sha384-X6XcYoKTLvUj1oZgkZZfjk9P0B0utsPYs5fZg0JSmCQXuRdJSTSXG/9hOE+dofhj"},"word_sounds_phonemes_en.js":{"bytes":592748,"integrity":"sha384-cnlIi+ccyK0iQuSHt/F/NkgwlDSy/58PM3luAKzhyG67YDICJnQ9IqwhoFq1XBPn"},"word_sounds_pronunciations.js":{"bytes":1084443,"integrity":"sha384-AkB0ndyqKkEzkKLP7MxjkIoW2WRt8AwyMinbGW4lKF7KKUgQUOHshJgt1ZL7n9pK"},"word_sounds_setup_module.js":{"bytes":716178,"integrity":"sha384-aWSKjJqbZnvNGgBKFru/5U0Tgnm49i2cEKmQZDJ211EqZkM8O+j59NlJspfr0SgF"},"word_sounds_setup_shared_module.js":{"bytes":450302,"integrity":"sha384-bTNX1sLD2Vr71BpmjRw8dITLKN8nSdymZNo7l8SrxOa9uQONF3kgWQcsdKW2u4us"},"word_sounds_shared_module.js":{"bytes":1205434,"integrity":"sha384-oC6bOlxXB+xozPyN31fDoArwWC7/P6H1qro8WsKLXMruPC8mf7GqSeMCJ8xAzKiD"},"word_sounds_symbols_en.js":{"bytes":32173,"integrity":"sha384-AAFly9Qlte5xxgu1EMJdoGOlrL2ih4KhAsfx1bOBsdIMI6ibVu0sbEEpSA1XPq3R"},"word_sounds_take_home_loader.js":{"bytes":1665833,"integrity":"sha384-vKg8wu3SuQwVr4i9nnG1QuVubZsZjuGeAR+L/CS7qs9gqaenYZCCUoFSOhkX9uOf"},"word_timing_module.js":{"bytes":19467,"integrity":"sha384-gpPLJC0El7TumnIBTJmk/ORQPKO0cu9KxZDF80AKhYb6ocMP+uxXYSxgmBLhtS1D"}},"fallbackCommit":"440e96f9fa5feb2a7e4fc611af681215c7b809ae","releaseId":"29d6e793f43446ced380dd92c0e774a7b591c4533a937da253ad2e25ec716bb6","schemaVersion":1};
   Object.keys(manifest.assets).forEach((name) => Object.freeze(manifest.assets[name]));
   Object.freeze(manifest.assets);
   return Object.freeze(manifest);
 })();
 // END ALLOFLOW_BROWSER_DELIVERY_POLICY
 
-const ALLO_MB_SCRIPT_VERSION = 36;
-const ALLO_MB_SCRIPT_SHA256 = 'cc4edac8d4c895dc2c02e1408feb7ac3d63c84d2bc6f6a330a684b960adca88f';
-const ALLO_MB_SCRIPT_BYTES = 188515;
+const ALLO_MB_SCRIPT_VERSION = 37;
+const ALLO_MB_SCRIPT_SHA256 = '58347dcf7d211349d9be68340ed183d9cc425246297d0666daaba0e2f63d9585';
+const ALLO_MB_SCRIPT_BYTES = 202998;
 const ALLO_MB_SCRIPT_FALLBACK_GZIP = '';
 const _alloValidateMailboxScriptSource = async (candidate) => {
     if (!candidate || typeof candidate.source !== 'string') return '';
@@ -2577,11 +2620,12 @@ async function _alloCheckClassroomMailbox(mbConfig) {
     if (!url || !mbConfig?.admin) return 'none';
     const hello = await _alloMailboxCall(url, { a: 'hello' }, 6000);
     if (!String(mbConfig.admin).startsWith('lite1_')) {
-      // Full 'auth' refreshes a Drive recovery file. Keep this check read-only.
+      // Older Full deployments write a Drive note on auth. This background
+      // check only reports reachability. Setup runs the authenticated test.
       return !hello.lite && Number(hello.v) >= 8 ? 'full' : 'failed';
     }
-    if (hello.lite !== true || hello.liteCrypto !== 1) return 'update';
-    if (!window.crypto?.subtle) return 'crypto';
+    if (hello.lite !== true || hello.liteCrypto !== 1 || !(Number(hello.v) >= 8)) return 'update';
+    if (!window.crypto?.subtle || typeof window.crypto.getRandomValues !== 'function') return 'crypto';
     const result = await _alloMailboxCall(url, { a: 'auth', admin: mbConfig.admin }, 6000);
     return result.admin === true ? 'lite' : 'auth';
 }
@@ -3576,9 +3620,13 @@ function _loadAlloQrLibrary() {
     window.__alloQrLibraryPromise = new Promise((resolve, reject) => {
         let preferLocal = true;
         try { preferLocal = !_alloShareHostIsNotStudentReachable(new URL(window.location.href)); } catch (_) {}
-        const sources = Array.from(new Set(preferLocal
-            ? ['./qrcode.js', 'https://alloflow-cdn.pages.dev/qrcode.js']
-            : ['https://alloflow-cdn.pages.dev/qrcode.js', './qrcode.js']));
+        const qrCdnUrl = 'https://alloflow-cdn.pages.dev/qrcode.js';
+        const qrPinnedFallback = typeof _alloFallbackBrowserDeliveryUrl === 'function'
+            ? _alloFallbackBrowserDeliveryUrl(qrCdnUrl)
+            : null;
+        const sources = Array.from(new Set((preferLocal
+            ? ['./qrcode.js', qrCdnUrl, qrPinnedFallback]
+            : [qrCdnUrl, qrPinnedFallback, './qrcode.js']).filter(Boolean)));
         let index = 0;
         const tryNext = () => {
             if (window.qrcode) { resolve(window.qrcode); return; }
@@ -3871,6 +3919,7 @@ function _installLocalTextBridgeFromStorage() {
         models: userConfig.models || (typeof window !== 'undefined' ? window.GEMINI_MODELS : undefined),
         ttsProvider: userConfig.ttsProvider || 'auto',
         imageProvider: userConfig.imageProvider || 'auto',
+        imageApiKey: userConfig.imageApiKey || '',
         localModelProfile: userConfig.localModelProfile,
         localFallback: userConfig.localFallback,
         fetchWithRetry: (...a) => fetchWithExponentialBackoff(...a), // late-bound (2026-08-16): the direct reference froze the boot STUB when this factory won the CDN race against UtilsPure — see the note at _upgradeGeminiAPI
@@ -4755,6 +4804,22 @@ const _alloReadShellDeepLinkTool = () => {
     const requested = params.get('tool') || params.get('stem_tool') || lastSegment;
     const normalized = String(requested || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
     if (!normalized) return null;
+    if (normalized === 'typingpractice' && window.location && window.location.hash) {
+      const hp = new URLSearchParams(String(window.location.hash).replace(/^#/, ''));
+      if (hp.get('hub') || hp.get('syncToken') || hp.get('token')) {
+        window.__alloTypingHubBoot = {
+          hub: hp.get('hub') || '',
+          syncToken: hp.get('syncToken') || hp.get('token') || '',
+          code: hp.get('student') || hp.get('code') || '',
+          classId: hp.get('classId') || '',
+          schoolId: hp.get('schoolId') || '',
+          hubMode: hp.get('hubMode') || hp.get('syncMode') || ''
+        };
+        if (window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      }
+    }
     if (normalized === 'mainesldpractice') return 'maineSldPractice';
     const map = (typeof _ALLO_STEM_DEEP_LINK_MAP === 'object' && _ALLO_STEM_DEEP_LINK_MAP) || {};
     // waterCycle stays resolvable even if the generated map is ever absent,
@@ -4786,6 +4851,25 @@ const _alloReadCatalogDeepLinkTab = () => {
   try {
     const val = new URLSearchParams(window.location.search || '').get('catalog');
     return val === 'submit' || val === 'browse' || val === 'pd' ? val : null;
+  } catch (_) { return null; }
+};
+const _ALLO_PPS_LAUNCH_TARGETS = Object.freeze({
+  'typing': 'typing',
+  'educator-hub': 'educator-hub',
+  'family-survey': 'family-survey',
+  'symbol-studio': 'symbol-studio',
+  'word-sounds': 'word-sounds',
+});
+const _alloReadPpsLaunchTarget = () => {
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    let raw = params.get('launch');
+    if (!raw && window.location && window.location.hash) {
+      const hashMatch = String(window.location.hash).replace(/^#/, '').match(/(?:^|&)launch=([a-z0-9_-]+)/i);
+      if (hashMatch) raw = hashMatch[1];
+    }
+    const normalized = String(raw || '').trim().toLowerCase();
+    return _ALLO_PPS_LAUNCH_TARGETS[normalized] || null;
   } catch (_) { return null; }
 };
 // ResizeObserver loop guard. The browser reports "ResizeObserver loop completed with
@@ -5087,15 +5171,15 @@ function _alloNormalizeDirectionsData(data) {
         // never resolve, which is exactly the failure mode that let the dead
         // 'wordScramble' chip ship. 'game' stays valid unbound for back-compat
         // (v1/v2 goals matched any resource of that type).
-        const objectives = Array.isArray(data.objectives)
+        let objectives = Array.isArray(data.objectives)
             ? data.objectives.filter(o => {
-                if (!o || typeof o !== 'object' || !o.id) return false;
+                if (!o || typeof o !== 'object' || !(typeof o.id === 'string' ? o.id.trim() : Number.isFinite(o.id))) return false;
                 if (typeof o.label !== 'string' || !o.label) return false;
                 if (!['xp', 'game', 'manual', 'visited', 'responded', 'completed', 'time'].includes(o.kind)) return false;
                 if (['visited', 'responded', 'completed', 'time'].includes(o.kind) && !o.resourceRef) return false;
                 if (o.kind === 'game' && !o.gameType) return false;
                 return true;
-            })
+            }).map(goal => typeof goal.id === 'number' ? { ...goal, id: String(goal.id) } : goal)
             : [];
         // softGate (Phase 2): a GENTLE nudge flag — suggests finishing goals before the rest
         // of the pack. Never blocks anything; hard gates are Phase 3, opt-in, with a recorded
@@ -5107,7 +5191,8 @@ function _alloNormalizeDirectionsData(data) {
                 if (!choice || typeof choice !== 'object') return null;
                 const resourceRef = typeof choice.resourceRef === 'string' ? choice.resourceRef.trim().slice(0, 120) : '';
                 const label = typeof choice.label === 'string' ? choice.label.trim().slice(0, 120) : '';
-                if (!resourceRef || !label || seenChoiceResources.has(resourceRef)) return null;
+                if (!resourceRef || !label || choice.resourceRef.trim().length > 120 || seenChoiceResources.has(resourceRef)
+                    || ['__proto__', 'constructor', 'prototype'].includes(resourceRef)) return null;
                 seenChoiceResources.add(resourceRef);
                 const icon = typeof choice.icon === 'string' ? choice.icon.trim().slice(0, 8) : '';
                 const description = typeof choice.description === 'string' ? choice.description.trim().slice(0, 240) : '';
@@ -5117,14 +5202,82 @@ function _alloNormalizeDirectionsData(data) {
         const choiceBoard = choiceBoardChoices.length >= 2
             ? {
                 enabled: true,
-                title: typeof choiceValue.title === 'string' && choiceValue.title.trim() ? choiceValue.title.trim().slice(0, 120) : (t('directions.choose_activity_default') || 'Choose an activity'),
-                prompt: typeof choiceValue.prompt === 'string' && choiceValue.prompt.trim() ? choiceValue.prompt.trim().slice(0, 240) : (t('directions.choice_board_default_prompt') || 'Pick one activity to work on first. You can return here and choose another later.'),
+                title: typeof choiceValue.title === 'string' && choiceValue.title.trim() ? choiceValue.title.trim().slice(0, 120) : ((typeof t === 'function' && t('directions.choose_activity_default')) || 'Choose an activity'),
+                prompt: typeof choiceValue.prompt === 'string' && choiceValue.prompt.trim() ? choiceValue.prompt.trim().slice(0, 240) : ((typeof t === 'function' && t('directions.choice_board_default_prompt')) || 'Pick one activity to work on first. You can return here and choose another later.'),
                 choices: choiceBoardChoices
             }
             : null;
-        return { body, objectives, softGate: data.softGate === true, ...(choiceBoard ? { choiceBoard } : {}) };
+        // Only authored rules change completion. Remapped cards own the references.
+        if (choiceBoard && ['one', 'count', 'all'].includes(choiceValue.rule)) {
+            const refs = choiceBoard.choices.map(c => c.resourceRef);
+            const rule = choiceValue.rule;
+            const count = rule === 'one' ? 1 : rule === 'all' ? refs.length : Number(choiceValue.requiredCount);
+            const required = Number.isInteger(count) && count >= 1 && count <= 6 ? count : 7;
+            choiceBoard.rule = rule;
+            choiceBoard.requiredCount = required;
+            const accessId = 'allo-board-access', explanationId = 'allo-board-explanation';
+            const authored = Array.isArray(data.objectives) ? data.objectives : [];
+            const previous = (id, kind) => authored.find(o => o && o.id === id && o.kind === kind && o.boardGoal === true);
+            const label = (text, fallback) => typeof text === 'string' && text.trim() ? text.trim().slice(0, 240) : fallback;
+            const opening = rule === 'one' ? 'Choose one activity' : rule === 'all' ? 'Complete all activities' : 'Choose any ' + required + ' activities';
+            const accessLabel = label(previous(accessId, 'choice')?.label, label(choiceValue.accessLabel, opening));
+            if (rule !== 'one' && !(typeof choiceValue.prompt === 'string' && choiceValue.prompt.trim())) choiceBoard.prompt = accessLabel;
+            const explanationLabel = label(previous(explanationId, 'manual')?.label, label(choiceValue.explanation, 'Show or explain what you learned and how you know.'));
+            objectives = objectives.filter(o => o.id !== accessId && o.id !== explanationId && !(o.kind === 'visited' && refs.includes(o.resourceRef)));
+            objectives.unshift(
+                { id: accessId, kind: 'choice', boardGoal: true, label: accessLabel, refs, required },
+                { id: explanationId, kind: 'manual', boardGoal: true, label: explanationLabel, responseModes: ['written', 'spoken', 'visual', 'paper'] }
+            );
+        } else {
+            objectives = objectives.filter(o => !(o.boardGoal === true && o.id === 'allo-board-explanation'));
+        }
+        const validRef = id => typeof id === 'string' && id.trim() && id.length <= 200 &&
+            !['__proto__','constructor','prototype'].includes(id);
+        const order = Array.isArray(data.resourceOrder) && !choiceBoard?.rule
+            ? [...new Set(data.resourceOrder.slice(0, 250).map(entry => entry?.resourceRef).filter(validRef))] : [];
+        // Some numbered tasks return to Directions or to an earlier worksheet.
+        // Keep the unique station list intact. The viewer resolves live links.
+        const intact = order.length && data.resourceOrder.length === order.length;
+        const revisits = intact ? data.resourceOrder.map((entry, i, rows) =>
+            i > 0 && validRef(entry.revisitBefore) && Number.isInteger(rows[i-1].instruction) &&
+            entry.instruction === rows[i-1].instruction + 2
+                ? entry.revisitBefore : null) : [];
+        const instructionLimit = order.length + revisits.filter(Boolean).length;
+        return { body, objectives, softGate: data.softGate === true, ...(choiceBoard ? { choiceBoard } : {}),
+            ...(order.length ? { resourceOrder: order.map((resourceRef, i) => {
+                // Author-supplied grouping only survives an intact sequence.
+                const instruction = intact && data.resourceOrder[i].instruction;
+                if (!Number.isInteger(instruction) || instruction < 1 || instruction > instructionLimit) return { resourceRef };
+                const row = { resourceRef, instruction };
+                if (revisits[i]) {
+                    row.revisitBefore = revisits[i];
+                    const focus = data.resourceOrder[i].revisitFocus;
+                    if (validRef(focus)) row.revisitFocus = focus;
+                }
+                return row;
+            }) } : {}) };
     }
     return { body: typeof data === 'string' ? data : '', objectives: [], softGate: false };
+}
+// Step 4 can revise the existing guide. Keep the public ID, instance and
+// original content together so a later save cannot replace another revision.
+function _alloGuideDraft(guide, instanceId, previous) {
+    if (previous && (previous.title || previous.body || previous.due || previous.dueAt ||
+        previous.incomingFollowUp || previous.parkedDraft || previous.objectives?.length ||
+        previous.choiceBoard || previous.resourceOrder?.length || previous.editingGuide)) return previous;
+    if (guide?.type !== 'directions' || !guide.id) return previous || {};
+    const data = _alloNormalizeDirectionsData(guide.data);
+    const due = /^\*\*Due:\*\* ([^\n]{1,80})\r?\n\r?\n/.exec(data.body);
+    const manual = data.objectives.filter(goal => !goal.boardGoal);
+    const board = data.choiceBoard;
+    const access = data.objectives.find(goal => goal.boardGoal && goal.kind === 'choice');
+    const explain = data.objectives.find(goal => goal.boardGoal && goal.kind === 'manual');
+    return { title: String(guide.title || ''), body: due ? data.body.slice(due[0].length) : data.body,
+        due: due?.[1]?.trim() || '', objectives:manual, softGate:data.softGate,
+        ...(data.resourceOrder ? { resourceOrder:data.resourceOrder } : {}),
+        ...(board ? { choiceBoard:{ ...board, ...(access ? { accessLabel:access.label } : {}),
+            ...(explain ? { explanation:explain.label } : {}) } } : {}),
+        editingGuide:{ id:guide.id, instanceId, before:JSON.stringify([guide.title,guide.data]) } };
 }
 // ── Goal capability registry (2026-07-27) — what a resource can actually PROVE ─
 // The composer used to offer a fixed chip row, which is how 'wordScramble' rotted
@@ -5172,6 +5325,46 @@ const _ALLO_GOAL_CAPABILITIES = {
     'dbq':             { responded: true },
     'quiz':            { completed: true }
 };
+// Use the actual response fields. A learner can request review for a draft
+// that still needs work. This never awards credit, sends it, or changes a score.
+function _alloWritingProgress(item, responses) {
+    const d = item?.data || {}, work = responses && typeof responses === 'object' ? responses : {};
+    const api = typeof window !== 'undefined' ? window.AlloModules : null;
+    const check = api?.SentenceFramesView?.helpers?.isNonEffort;
+    const own = key => Object.prototype.hasOwnProperty.call(work, key);
+    const rows = [];
+    let answered = 0, next = null;
+    const add = (key, text) => {
+        const val = own(key) ? work[key] : '';
+        const value = typeof val === 'string' || typeof val === 'number' ? String(val) : '';
+        const s = value.trim();
+        const started = s && (typeof check === 'function' ? !check(s) :
+            /[\p{L}\p{N}]/u.test(s) && !/^(?:idk|i\s+don'?t\s+know|none|n\/?a|skip|blank|not\s+sure|asdf|qwerty)$/i.test(s));
+        if (started) answered++;
+        else if (next === null) next = String(key);
+        rows.push([key, text, value]);
+    };
+    const paragraph = d.mode === 'paragraph' || (d.mode !== 'list' && !Array.isArray(d.items));
+    if (paragraph) {
+        // Matches scaffoldParagraphParts, including citations and Markdown links.
+        const parts = typeof d.text === 'string' ? d.text.split(/(\[(?!\s*\d+(?:\s*[,;-]\s*\d+)*\s*\])[^\]\n]*\](?!\())/) : [];
+        const legacy = !d.mode && own('paragraph-0');
+        for (let i = 1; i < parts.length; i += 2) add('paragraph-' + (legacy ? (i - 1) / 2 : i), parts[i]);
+    } else if (Array.isArray(d.items)) {
+        const legacy = !d.items.some(row => typeof row?.text === 'string');
+        d.items.forEach((row, i) => {
+            if (!row || row.selected === false || row.isSelected === false) return;
+            const text = typeof row.text === 'string' ? row.text : '';
+            if (text.trim() || legacy) add(i, text);
+        });
+    }
+    // Reuse the content version helper. Keep only a version marker in the
+    // response bag, never a second copy of the learner's text.
+    const version = answered && rows.length <= 2000 ? api?.ResourceContentFingerprint?.fingerprint?.(
+        ['writing-v1', paragraph ? d.text : 'list', rows]) || '' : '';
+    const ready = !!version && own('_writingReview') && work._writingReview?.version === version;
+    return { answered, total:rows.length, paragraph, next, version, ready };
+}
 // How many response fields a resource EXPECTS, and how many are filled. Derived
 // from the resource's own data — never by counting keys in the response bag,
 // because views stash UI state in there too (DBQ writes _dbqTab/_dbqActiveDoc
@@ -5184,16 +5377,22 @@ function _alloResponseProgress(item, responses) {
     const r = (responses && typeof responses === 'object') ? responses : {};
     const filled = (v) => v !== undefined && v !== null && String(v).trim().length > 0;
     if (item.type === 'sentence-frames') {
-        if (d.mode === 'list') {
-            const items = Array.isArray(d.items) ? d.items : [];
-            return { answered: items.filter((_, i) => filled(r[i])).length, total: items.length };
-        }
-        const matches = String(d.text || '').match(/\[.*?\]/g) || [];
-        return { answered: matches.filter((_, i) => filled(r['paragraph-' + i])).length, total: matches.length };
+        const { answered, total } = _alloWritingProgress(item, r);
+        return { answered, total };
     }
     if (item.type === 'math') {
-        const problems = Array.isArray(d.problems) ? d.problems : [];
-        return { answered: problems.filter((_, i) => filled(r[i])).length, total: problems.length };
+        // A draft is a response. Hint history, marker metadata, or an answer
+        // on another imported copy must never complete a problem.
+        const keys = typeof _alloMathProblemKeys === 'function'
+            ? _alloMathProblemKeys(item, item.id)
+            : (Array.isArray(d.problems) ? d.problems : []).map((p, i) => String(p?.id ?? p?.problemId ?? i));
+        const claimed = new Set(keys);
+        const own = key => Object.prototype.hasOwnProperty.call(r, key);
+        const answered = keys.filter((key, i) => {
+            const value = own(key) ? r[key] : (!claimed.has(String(i)) && own(i) ? r[i] : null);
+            return (typeof value === 'string' || typeof value === 'number') && filled(value);
+        }).length;
+        return { answered, total: keys.length };
     }
     if (item.type === 'dbq') {
         // The essay IS the deliverable; annotations and self-scores are scaffolding.
@@ -5242,8 +5441,32 @@ function _alloEvaluateObjectives(objectives, signals, progress) {
         if (!o || !o.id) return null;
         let done = false;
         let progressText = '';
+        if (o.kind === 'choice' && o.boardGoal === true) {
+            const refs = Array.from(new Set(Array.isArray(o.refs) ? o.refs : [])).slice(0, 6);
+            const required = Math.max(1, Number(o.required) || 1);
+            const allowed = Array.isArray(s.choiceResourceIds) ? new Set(s.choiceResourceIds) : null;
+            const present = refs.filter(ref => typeof ref === 'string' && (!allowed || allowed.has(ref)));
+            // Access is local to THIS assignment. In particular, older
+            // _visited flags from unrelated lessons cannot satisfy it.
+            const observed = present.filter(ref => Array.isArray(p.choiceAccess) && p.choiceAccess.includes(ref));
+            const paper = present.filter(ref => Array.isArray(p.paperChoices) && p.paperChoices.includes(ref));
+            const reported = present.filter(ref => Array.isArray(p.reportedChoices) && p.reportedChoices.includes(ref) && !observed.includes(ref));
+            const used = new Set([...observed, ...paper, ...reported]);
+            done = used.size >= required;
+            return { id: o.id, label: o.label, kind: o.kind, done, required, observed, paper, reported,
+                unavailable: present.length < required,
+                progressText: Math.min(required, used.size) + '/' + required, confirmed: observed.length >= required };
+        }
         if (o.kind === 'manual') {
             done = manual[o.id] === true;
+            if (o.boardGoal === true && o.id === 'allo-board-explanation') {
+                const response = p.boardResponse || {};
+                const mode = ['written', 'spoken', 'visual', 'paper'].includes(response.mode) ? response.mode : '';
+                const answer = mode === 'written' && typeof response.answer === 'string' ? response.answer.trim().slice(0, 1000) : '';
+                done = !!mode && response.shared === true && (mode !== 'written' || !!answer);
+                return { id: o.id, label: o.label, kind: o.kind, done, progressText: '', confirmed: false,
+                    response: { mode, answer, shared: done } };
+            }
         } else if (o.kind === 'xp') {
             // DELTA from the first-view baseline — lifetime XP must never auto-complete
             // "earn N XP tonight". No baseline yet (first render) → progress reads 0.
@@ -5272,7 +5495,9 @@ function _alloEvaluateObjectives(objectives, signals, progress) {
         } else if (o.kind === 'responded') {
             const item = (Array.isArray(s.resources) ? s.resources : []).find(it => it && it.id === o.resourceRef);
             const all = (s.studentResponses && typeof s.studentResponses === 'object') ? s.studentResponses : {};
-            const prog = _alloResponseProgress(item, all[o.resourceRef]);
+            const owner = item?.type === 'math' && typeof _alloResponseResource === 'function'
+                ? _alloResponseResource(item, all) : item;
+            const prog = _alloResponseProgress(owner, all[owner?.id ?? o.resourceRef]);
             if (prog && prog.total > 0) {
                 done = prog.answered >= prog.total;
                 progressText = prog.answered + '/' + prog.total;
@@ -5293,6 +5518,48 @@ function _alloEvaluateObjectives(objectives, signals, progress) {
         const confirmed = o.kind !== 'manual';
         return { id: o.id, label: o.label, kind: o.kind, done, progressText, confirmed };
     }).filter(Boolean);
+}
+// Run the same projection for a simulated path, independent of saved work.
+function _alloPreviewChoiceBoard(draft, progress, resources) {
+    const normalized = _alloNormalizeDirectionsData(draft);
+    const _alloObjectiveSignals = { choiceResourceIds: (resources || []).map(r => String(r.id)) };
+    const goals = _alloEvaluateObjectives(normalized.objectives, _alloObjectiveSignals, progress);
+    return { goals, total: goals.length, done: goals.filter(goal => goal.done).length };
+}
+function _alloUpdateBoardProgress(prev, id, board, action) {
+    if (!board?.rule || !id || !action || ['constructor', 'prototype', '__proto__'].includes(id)) return prev;
+    const cur = prev[id] || {};
+    const next = { ...cur };
+    if (action.type === 'open' || action.type === 'paper') {
+        const ids = board.items.map(item => item.resourceId);
+        if (!ids.includes(action.id)) return prev;
+        const key = action.type === 'open' ? 'choiceAccess' : 'paperChoices';
+        const selected = new Set(Array.isArray(cur[key]) ? cur[key] : []);
+        if (action.type === 'paper' && selected.has(action.id)) selected.delete(action.id);
+        else selected.add(action.id);
+        next[key] = ids.filter(ref => selected.has(ref));
+    } else if (action.type === 'share' || action.type === 'draft') {
+        if (action.type === 'draft' && cur.boardResponse?.shared) return prev;
+        const mode = action.mode;
+        if (!['written', 'spoken', 'visual', 'paper'].includes(mode)) return prev;
+        const answer = mode === 'written' && typeof action.answer === 'string' ? action.answer.trim().slice(0, 1000) : '';
+        if (mode === 'written' && !answer && action.type === 'share') return prev;
+        next.boardResponse = { mode, answer, shared: action.type === 'share' };
+    } else if (action.type === 'reopen') {
+        next.boardResponse = { ...cur.boardResponse, shared: false };
+    } else return prev;
+    return { ...prev, [id]: next };
+}
+function _alloBoardEvidence(normalized, evaluated) {
+    const access = evaluated.find(goal => goal.kind === 'choice');
+    if (!access || !normalized.choiceBoard) return null;
+    const explanation = evaluated.find(goal => goal.response);
+    const labels = ids => normalized.choiceBoard.choices.filter(c => ids.includes(c.resourceRef)).map(c => c.label.slice(0, 120));
+    return {
+        required: access.required, progress: access.progressText, observed: labels(access.observed),
+        paper: labels(access.paper), reported: labels(access.reported), unavailable: !!access.unavailable,
+        ...(explanation?.done ? { response: { mode: explanation.response.mode, answer: explanation.response.answer } } : {})
+    };
 }
 // ── Quest map station identity (2026-07-20) — ONE registry, per-type design ───
 // Every resource type gets its own silhouette + emblem + tint so the map reads
@@ -5389,13 +5656,21 @@ function _alloRecommendNextStations(mapItems, visitedMap, objectives, evaluated)
     // is not a goal at all — only an explicit `false` steers the recommendation.
     const openGoalFor = {};
     objs.forEach(o => {
+        if (o.kind === 'choice' && Array.isArray(o.refs) && doneById[o.id] === false) {
+            const result = evals.find(e => e && e.id === o.id);
+            const used = new Set([...(result?.observed || []), ...(result?.paper || []), ...(result?.reported || [])]);
+            o.refs.forEach(ref => { if (!used.has(ref)) openGoalFor[ref] = String(o.label || ''); });
+        }
         if (!o.resourceRef || doneById[o.id] !== false) return;
         if (!openGoalFor[o.resourceRef]) openGoalFor[o.resourceRef] = String(o.label || '');
     });
     const ranked = [];
     items.forEach((it, i) => {
         if (!it || !it.id) return;
-        const visited = !!vis[it.id];
+        const optional = objs.find(o => o.kind === 'choice' && Array.isArray(o.refs) && o.refs.includes(it.id));
+        const group = optional && evals.find(e => e && e.id === optional.id);
+        if (group?.done && !openGoalFor[it.id]) return;
+        const visited = group && !openGoalFor[it.id] ? !!(group.observed?.includes(it.id) || group.paper?.includes(it.id)) : !!vis[it.id];
         const goalLabel = openGoalFor[it.id] || '';
         let rank;
         if (!visited && goalLabel) rank = 0;
@@ -5892,6 +6167,47 @@ function _alloParsePreviewMarkdown(text) {
 }
 // END SHARED DIRECTIONS MARKDOWN
 
+// Only the learner's own manual checks and valid activity choices travel
+// with a student file. Device visits, XP and delivery receipts stay local.
+function _alloDirectionChecklists(rows, progress) {
+    if (!Array.isArray(rows) || !progress || typeof progress !== 'object' || Array.isArray(progress)) return {};
+    const ids = new Set(rows.map(row => row?.id));
+    const entries = [];
+    for (const row of rows) {
+        if (row?.type !== 'directions') continue;
+        const key = getArtifactResponseId(row);
+        if (!key || !Object.prototype.hasOwnProperty.call(progress, key)) continue;
+        const saved = progress[key];
+        if (!saved || typeof saved !== 'object' || Array.isArray(saved)) continue;
+        const data = _alloNormalizeDirectionsData(row.data);
+        const checks = saved.manual;
+        const manual = checks && typeof checks === 'object' && !Array.isArray(checks)
+            ? data.objectives.filter(goal => goal.kind === 'manual' && !goal.boardGoal && goal.id.length <= 200
+                && Object.prototype.hasOwnProperty.call(checks, goal.id) && checks[goal.id] === true).map(goal => [goal.id, true])
+            : [];
+        const choice = ids.has(saved.choice) && data.choiceBoard?.choices.some(item => item.resourceRef === saved.choice)
+            ? saved.choice : '';
+        const board = data.choiceBoard?.rule ? data.choiceBoard : null;
+        const allowedChoices = board ? board.choices.map(c => c.resourceRef).filter(id => ids.has(id)) : [];
+        const paperChoices = allowedChoices.filter(id => Array.isArray(saved.paperChoices) && saved.paperChoices.includes(id));
+        const response = board && saved.boardResponse;
+        const mode = ['written', 'spoken', 'visual', 'paper'].includes(response?.mode) ? response.mode : '';
+        const answer = mode === 'written' && typeof response?.answer === 'string' ? response.answer.trim().slice(0, 1000) : '';
+        const boardResponse = mode && response.shared === true && (mode !== 'written' || answer) ? { mode, answer, shared: true } : null;
+        // Imported checklists are self-reports. Never import claims of
+        // device-observed activity, including a forged choiceAccess array.
+        const reportedChoices = allowedChoices.filter(id => (Array.isArray(saved.choiceAccess) && saved.choiceAccess.includes(id))
+            || (Array.isArray(saved.reportedChoices) && saved.reportedChoices.includes(id)));
+        if (manual.length || choice || reportedChoices.length || paperChoices.length || boardResponse) entries.push([key, {
+            ...(reportedChoices.length ? { reportedChoices } : {}),
+            ...(paperChoices.length ? { paperChoices } : {}),
+            ...(boardResponse ? { boardResponse } : {}),
+            ...(manual.length ? { manual: Object.fromEntries(manual) } : {}),
+            ...(choice ? { choice } : {})
+        }]);
+    }
+    return Object.fromEntries(entries);
+}
 function _alloBuildDirectionsResultAdapter(options) {
     const input = options && typeof options === 'object' ? options : {};
     const clamp = (value, max) => String(value == null ? '' : value).trim().slice(0, max);
@@ -5903,11 +6219,10 @@ function _alloBuildDirectionsResultAdapter(options) {
     const historyItems = Array.isArray(input.history) ? input.history : [];
     const normalized = _alloNormalizeDirectionsData(item.data);
     const progressStore = input.progress && typeof input.progress === 'object' ? input.progress : {};
-    const directionProgress = progressStore[item.id] && typeof progressStore[item.id] === 'object'
-        ? progressStore[item.id]
+    const progressId = input.progressId ?? item.id;
+    const directionProgress = progressStore[progressId] && typeof progressStore[progressId] === 'object'
+        ? progressStore[progressId]
         : {};
-    const evaluated = _alloEvaluateObjectives(normalized.objectives, input.signals || {}, directionProgress)
-        .filter(Boolean);
     const visited = progressStore._visited && typeof progressStore._visited === 'object'
         ? progressStore._visited
         : {};
@@ -5927,6 +6242,20 @@ function _alloBuildDirectionsResultAdapter(options) {
     const stationRecords = studentResources
         .filter(resource => resource.type !== 'directions' || explicitChoiceIds.has(String(resource.id)));
     const stationById = new Map(stationRecords.map(resource => [String(resource.id), resource]));
+    // Respect an explicit teaching order without changing the collection
+    // or promoting reference pictures into required activities.
+    const order = (normalized.resourceOrder || []).map(link => link.resourceRef);
+    const seen = new Set(), repeated = new Set();
+    for (const row of stationRecords) {
+        const id = String(row.id);
+        if (seen.has(id)) repeated.add(id);
+        seen.add(id);
+    }
+    const orderedIds = order.filter(id => stationById.has(id) && stationById.get(id).type !== 'directions' && !repeated.has(id));
+    if (orderedIds.length) {
+        const position = new Map(orderedIds.map((id, i) => [id, i]));
+        stationRecords.sort((a,b) => (position.get(String(a.id)) ?? Infinity) - (position.get(String(b.id)) ?? Infinity));
+    }
     const stationViews = stationRecords.map(resource => {
         const style = _alloStationStyle(resource.type);
         const typeKey = 'directions.station_' + String(resource.type || '').replace(/-/g, '_');
@@ -5944,6 +6273,9 @@ function _alloBuildDirectionsResultAdapter(options) {
         };
     });
 
+    const _alloObjectiveSignals = { ...input.signals, choiceResourceIds: studentResources.map(r => String(r.id)) };
+    const evaluated = _alloEvaluateObjectives(normalized.objectives, _alloObjectiveSignals, directionProgress).filter(Boolean);
+    const access = evaluated.find(o => o.kind === 'choice');
     const goalById = new Map();
     const goalViews = evaluated.reduce((views, goal) => {
         const id = validId(goal.id);
@@ -5957,13 +6289,23 @@ function _alloBuildDirectionsResultAdapter(options) {
             kind: clamp(goal.kind, 20),
             done: goal.done === true,
             progressText: clamp(goal.progressText, 80),
+            ...(goal.response ? { response: goal.response } : {}),
+            ...(goal.kind === 'choice' ? { unavailable: goal.unavailable === true, confirmed: goal.confirmed } : {}),
             resourceRef: validId(sourceGoal.resourceRef),
+            ...(sourceGoal.kind === 'game' ? { gameType: clamp(sourceGoal.gameType, 40) } : {}),
             missing: goal.done !== true && !!sourceGoal.resourceRef && !stationById.has(validId(sourceGoal.resourceRef)),
         });
         return views;
     }, []);
 
-    const recommendation = _alloRecommendNextStations(stationRecords, visited, normalized.objectives, evaluated);
+    // Recommendations may target a linked goal outside the main sequence.
+    // Supplemental resources remain available from the map and Explore.
+    const recommendable = order.length ? new Set(orderedIds) : null;
+    if (recommendable) for (const goal of goalViews) {
+        if (!goal.done && !goal.missing && goal.resourceRef && !repeated.has(goal.resourceRef)) recommendable.add(goal.resourceRef);
+    }
+    const recommendation = _alloRecommendNextStations(recommendable
+        ? stationRecords.filter(row => recommendable.has(String(row.id))) : stationRecords, visited, normalized.objectives, evaluated);
     const recommendationView = {
         nextId: recommendation.next && stationById.has(String(recommendation.next.item.id))
             ? String(recommendation.next.item.id)
@@ -5995,6 +6337,8 @@ function _alloBuildDirectionsResultAdapter(options) {
             resourceId,
             label: boundedChoice.label,
             description: clamp(choice.description, 240),
+            ...(access ? { observed: access.observed.includes(resourceId), paper: access.paper.includes(resourceId),
+                reported: access.reported.includes(resourceId) } : {}),
             icon: clamp(choice.icon || style.icon, 8) || '\u2022',
             typeIcon: clamp(style.icon, 8) || '\u2022',
             typeLabel,
@@ -6007,6 +6351,8 @@ function _alloBuildDirectionsResultAdapter(options) {
         title: clamp(normalized.choiceBoard.title, 120),
         prompt: clamp(normalized.choiceBoard.prompt, 240),
         missingCount: Math.max(0, configuredChoices.length - choiceItems.length),
+        ...(access ? { rule: normalized.choiceBoard.rule, required: access.required, accessLabel: access.label,
+            accessProgress: access.progressText, unavailable: access.unavailable } : {}),
         selectedRef: selectedChoice ? selectedRef : '',
         selectedLabel: selectedChoice ? selectedChoice.label : '',
         items: choiceItems,
@@ -6031,6 +6377,7 @@ function _alloBuildDirectionsResultAdapter(options) {
             showQuestMap: input.showQuestMap === true,
             stationViews,
             goalViews,
+            ...(order.length ? { orderedIds } : {}),
             choiceBoardView,
             recommendationView,
         },
@@ -6865,7 +7212,7 @@ function _alloInstallCanvasMicGate(win, isCanvas) {
                     ? text('empty', 'There is no lesson work to save yet.')
                     : text('saved', 'Your work is saved on this device. After the reload, choose your saved workspace to continue.'))
                 : (reason === 'partial'
-                    ? text('partial', 'Your lesson history and settings are saved, but large media did not fit on this device and may be lost.')
+                    ? (result.missing || text('partial_work', 'Partly saved. Check what is missing from this copy before reloading.'))
                     : reason === 'student'
                         ? text('student', 'Work in this activity is not saved on this device. Finish or copy your answers before you turn on the microphone.')
                         : text('failed', 'Your work could not be saved on this device. Download or copy anything you need before you turn on the microphone.'));
@@ -7861,11 +8208,41 @@ async function _alloFetchStrings(urls, isValid, getKnownText) {
     }
     return null;
 }
-const _alloStringsSources = () => ({
-    base: (typeof window !== 'undefined' && window.__alloCdnBase) || 'https://alloflow-cdn.pages.dev/',
-    pin: (typeof window !== 'undefined' && window.__alloBuildStamp && window.__alloBuildStamp.hash) ? '?v=' + window.__alloBuildStamp.hash : '',
-    raw: 'https://raw.githubusercontent.com/Apomera/AlloFlow/main/',
-});
+// The installed desktop app ships these data files next to its shell. Its
+// loopback port can change. Keep a missing local file local, including retries.
+function _alloBundledStringsBase() {
+    if (typeof window === 'undefined') return '';
+    const loc = window.location;
+    if (loc && /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(loc.hostname || '') && (loc.pathname || '').startsWith('/app/')) return '/app/';
+    if (window.__alloOfflineOnly !== true) return '';
+    const configured = typeof window.__alloCdnBase === 'string' && window.__alloCdnBase.trim();
+    if (configured && loc && loc.href) {
+        try {
+            const url = new URL(configured, loc.href);
+            if (url.origin === loc.origin && /^https?:$/.test(url.protocol) && !url.username && !url.password) {
+                return url.pathname.endsWith('/') ? url.pathname : url.pathname + '/';
+            }
+        } catch (_) {}
+    }
+    return './';
+}
+// Staging and local classroom builds can carry new labels under an unchanged
+// CDN commit. Recheck a cached language pack when the source catalog changes.
+const _alloStringsRelease = () => {
+    const build = typeof window !== 'undefined' && window.__alloBuildStamp?.hash || '';
+    const published = typeof _alloBrowserDeliveryManifest !== 'undefined' && _alloBrowserDeliveryManifest?.assets?.['ui_strings.js']?.integrity;
+    return published ? [build, published.slice(7).replace(/[^a-z0-9]/gi, '').slice(0, 16)].filter(Boolean).join('-') : build;
+};
+const _alloStringsSources = () => {
+    const local = _alloBundledStringsBase();
+    const version = _alloStringsRelease();
+    const base = local || (typeof window !== 'undefined' && window.__alloCdnBase) || 'https://alloflow-cdn.pages.dev/';
+    return {
+        base: base.endsWith('/') ? base : base + '/',
+        pin: version ? '?v=' + version : '',
+        raw: local ? null : 'https://raw.githubusercontent.com/Apomera/AlloFlow/main/',
+    };
+};
 let _alloStemStringsLoad = null;
 let _alloStemStringsRequested = false;
 let _alloAllStemShardsRequested = false;
@@ -7895,7 +8272,7 @@ const _alloEnsureEnStemShard = (shardIdx) => {
         }
         const { base, pin, raw } = _alloStringsSources();
         const file = 'ui_strings_stem.p' + idx + '.js';
-        const got = await _alloFetchStrings([base + file + pin, raw + file], parsed => !!parsed && _alloPlainObject(parsed.stem), async () => knownText);
+        const got = await _alloFetchStrings([base + file + pin, raw && raw + file].filter(Boolean), parsed => !!parsed && _alloPlainObject(parsed.stem), async () => knownText);
         if (got) {
             if (!got.unchanged) {
                 _alloApplyStemStrings(got.parsed.stem, null, false);
@@ -7940,7 +8317,7 @@ const _alloEnsureStemStrings = (toolOrModule) => {
             try { const parsed = typeof cached === 'string' ? JSON.parse(cached) : null; if (parsed && _alloPlainObject(parsed.stem)) _alloApplyStemStrings(parsed.stem, cached, true); } catch (_) {}
         }
         const { base, pin, raw } = _alloStringsSources();
-        const got = await _alloFetchStrings([base + 'ui_strings_stem.js' + pin, raw + 'ui_strings_stem.js', base + 'ui_strings.js' + pin, raw + 'ui_strings.js'],
+        const got = await _alloFetchStrings([base + 'ui_strings_stem.js' + pin, raw && raw + 'ui_strings_stem.js', base + 'ui_strings.js' + pin, raw && raw + 'ui_strings.js'].filter(Boolean),
             parsed => !!parsed && _alloPlainObject(parsed.stem), async () => _alloStemStringsText);
         if (got && !got.unchanged) {
             const text = got.url.indexOf('ui_strings_stem.js') >= 0 ? got.text : JSON.stringify({ stem: got.parsed.stem });
@@ -7967,7 +8344,7 @@ const _alloEnsureStudioStrings = () => {
             try { const parsed = typeof cached === 'string' ? JSON.parse(cached) : null; if (_alloPlainObject(parsed) && Object.keys(parsed).length) _alloApplyStudioStrings(parsed, cached); } catch (_) {}
         }
         const { base, pin, raw } = _alloStringsSources();
-        const got = await _alloFetchStrings([base + 'ui_strings_studios.js' + pin, raw + 'ui_strings_studios.js'],
+        const got = await _alloFetchStrings([base + 'ui_strings_studios.js' + pin, raw && raw + 'ui_strings_studios.js'].filter(Boolean),
             parsed => _alloPlainObject(parsed) && Object.keys(parsed).length > 0, async () => _alloStudioStringsText);
         if (got && !got.unchanged) {
             _alloApplyStudioStrings(got.parsed, got.text);
@@ -7979,19 +8356,16 @@ const _alloEnsureStudioStrings = () => {
 };
 if (typeof window !== 'undefined') window.__alloEnsureStudioStrings = _alloEnsureStudioStrings;
 const _refreshRemoteStrings = async () => {
-    const stringsBase = (typeof window !== 'undefined' && window.__alloCdnBase) || 'https://alloflow-cdn.pages.dev/';
-    const stringsPin = (typeof window !== 'undefined' && window.__alloBuildStamp && window.__alloBuildStamp.hash) ? '?v=' + window.__alloBuildStamp.hash : '';
+    const { base: stringsBase, pin: stringsPin, raw } = _alloStringsSources();
     try {
-        const sources = _alloStringsSources();
-        // The core file first; the full file (which also carries `stem`) until the core is published.
         const got = await _alloFetchStrings([
             stringsBase + 'ui_strings_boot.js' + stringsPin,
-            sources.raw + 'ui_strings_boot.js',
+            raw && raw + 'ui_strings_boot.js',
             stringsBase + 'ui_strings_core.js' + stringsPin,
-            sources.raw + 'ui_strings_core.js',
+            raw && raw + 'ui_strings_core.js',
             stringsBase + 'ui_strings.js' + stringsPin,
-            'https://raw.githubusercontent.com/Apomera/AlloFlow/main/ui_strings.js'
-        ], _alloIsUiStrings, async () => { await _alloUiStringsCacheRead; return _alloUiStringsText; });
+            raw && raw + 'ui_strings.js'
+        ].filter(Boolean), _alloIsUiStrings, async () => { await _alloUiStringsCacheRead; return _alloUiStringsText; });
         if (got && got.unchanged) {
             console.log("[AlloFlow] UI_STRINGS unchanged since the cached copy");
         } else if (got) {
@@ -8019,8 +8393,8 @@ const _refreshRemoteStrings = async () => {
     try {
         const hsTextRaw = await _fetchFirstOkStringsText([
             stringsBase + 'help_strings.js' + stringsPin,
-            'https://raw.githubusercontent.com/Apomera/AlloFlow/main/help_strings.js'
-        ]);
+            raw && raw + 'help_strings.js'
+        ].filter(Boolean));
         if (hsTextRaw !== null) {
             const hsText = hsTextRaw.replace(/^\s*\/\/.*$/gm, '').trim();
             // Never evaluate fetched text: a compromised strings host would get code execution
@@ -8154,36 +8528,12 @@ function _translationAbortableDelay(ms, signal) {
 // A cached pack applied forever (TRANSLATION_VERSION never changes), so fixes never reached
 // returning users. Once per release, re-check the CDN copy in the background and replace the
 // cache only when it differs. Languages with no CDN pack (AI-built) are left alone.
-const _alloLanguagePackUrls = slug => {
-  const rawBase = (typeof window !== 'undefined' && typeof window.__alloCdnBase === 'string' && window.__alloCdnBase.trim())
-    ? window.__alloCdnBase.trim()
-    : '';
-  const base = rawBase ? (rawBase.endsWith('/') ? rawBase : rawBase + '/') : '';
-  const offlineOnly = typeof window !== 'undefined' && window.__alloOfflineOnly === true;
-  if (offlineOnly) {
-    return [(base || './') + 'lang/' + slug + '.js'];
-  }
-  const urls = [];
-  if (base) {
-    urls.push(base + 'lang/' + slug + '.js');
-  } else if (typeof window !== 'undefined' && window.location && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(String(window.location.hostname || ''))) {
-    urls.push('/lang/' + slug + '.js');
-  }
-  const cfUrl = 'https://alloflow-cdn.pages.dev/lang/' + slug + '.js';
-  if (!urls.includes(cfUrl)) urls.push(cfUrl);
-  const ghUrl = 'https://raw.githubusercontent.com/Apomera/AlloFlow/main/lang/' + slug + '.js';
-  if (!urls.includes(ghUrl)) urls.push(ghUrl);
-  return urls;
-};
-const ALLO_LANG_STEM_SHARD_COUNT = 12;
-const _alloLanguageStemShardIndexUrls = () => {
-  const suffix = 'lang/stem/shard_index.json';
-  const rawBase = (typeof window !== 'undefined' && typeof window.__alloCdnBase === 'string' && window.__alloCdnBase.trim())
-    ? window.__alloCdnBase.trim()
-    : '';
-  const base = rawBase ? (rawBase.endsWith('/') ? rawBase : rawBase + '/') : '';
-  const offlineOnly = typeof window !== 'undefined' && window.__alloOfflineOnly === true;
-  if (offlineOnly) return [(base || './') + suffix];
+const _alloLanguageResourceUrls = suffix => {
+  const local = typeof _alloBundledStringsBase === 'function' && _alloBundledStringsBase();
+  if (local) return [local + suffix];
+  const rawBase = (typeof window !== 'undefined' && typeof window.__alloCdnBase === 'string' && window.__alloCdnBase.trim()) || '';
+  const base = rawBase && (rawBase.endsWith('/') ? rawBase : rawBase + '/');
+  if (typeof window !== 'undefined' && window.__alloOfflineOnly === true) return [(base || './') + suffix];
   const urls = [];
   if (base) urls.push(base + suffix);
   else if (typeof window !== 'undefined' && window.location && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(String(window.location.hostname || ''))) urls.push('/' + suffix);
@@ -8193,6 +8543,9 @@ const _alloLanguageStemShardIndexUrls = () => {
   if (!urls.includes(ghUrl)) urls.push(ghUrl);
   return urls;
 };
+const _alloLanguagePackUrls = slug => _alloLanguageResourceUrls('lang/' + slug + '.js');
+const ALLO_LANG_STEM_SHARD_COUNT = 12;
+const _alloLanguageStemShardIndexUrls = () => _alloLanguageResourceUrls('lang/stem/shard_index.json');
 let _alloStemShardIndexCache = null;
 let _alloStemShardIndexPromise = null;
 function _alloNormalizeStemToolKey(toolOrModule) {
@@ -8205,10 +8558,35 @@ function _alloResolveStemShardIndices(toolOrModule, index) {
   const norm = _alloNormalizeStemToolKey(raw);
   const maxShard = Math.max(1, Number(index.shardCount) || ALLO_LANG_STEM_SHARD_COUNT);
   const out = new Set();
+  const fnv1a = (str) => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  };
+  const companionsMap = {
+    papertrail: ['paperTrail', 'papertrail'],
+    openbim: ['openbim'],
+    molecule: ['periodic', 'chem_balance'],
+    music: ['synth', 'synth_ui'],
+    musicsynth: ['music', 'synth', 'synth_ui'],
+    spacestation: ['iss'],
+  };
+  const companions = (norm && companionsMap[norm]) ? companionsMap[norm] : [];
+  const wantedNorms = new Set();
+  if (norm) wantedNorms.add(norm);
+  for (const c of companions) wantedNorms.add(_alloNormalizeStemToolKey(c));
   for (const [k, v] of Object.entries(index.tools)) {
     const n = Number(v);
     if (!(n >= 1 && n <= maxShard)) continue;
-    if (k === raw || (norm && _alloNormalizeStemToolKey(k) === norm)) out.add(n);
+    if (k === raw || wantedNorms.has(_alloNormalizeStemToolKey(k))) out.add(n);
+  }
+  for (const c of companions) {
+    if (!Object.prototype.hasOwnProperty.call(index.tools, c)) {
+      out.add((fnv1a(String(c)) % maxShard) + 1);
+    }
   }
   return out.size ? [...out].sort((a, b) => a - b) : null;
 }
@@ -8235,26 +8613,7 @@ async function _alloLoadLanguageStemShardIndex(fetchPack, signal) {
 }
 const _alloLanguageStemShardUrls = (slug, shardIdx) => {
   const idx = Math.max(1, Number(shardIdx) || 1);
-  const suffix = 'lang/stem/' + slug + '.p' + idx + '.js';
-  const rawBase = (typeof window !== 'undefined' && typeof window.__alloCdnBase === 'string' && window.__alloCdnBase.trim())
-    ? window.__alloCdnBase.trim()
-    : '';
-  const base = rawBase ? (rawBase.endsWith('/') ? rawBase : rawBase + '/') : '';
-  const offlineOnly = typeof window !== 'undefined' && window.__alloOfflineOnly === true;
-  if (offlineOnly) {
-    return [(base || './') + suffix];
-  }
-  const urls = [];
-  if (base) {
-    urls.push(base + suffix);
-  } else if (typeof window !== 'undefined' && window.location && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(String(window.location.hostname || ''))) {
-    urls.push('/' + suffix);
-  }
-  const cfUrl = 'https://alloflow-cdn.pages.dev/' + suffix;
-  if (!urls.includes(cfUrl)) urls.push(cfUrl);
-  const ghUrl = 'https://raw.githubusercontent.com/Apomera/AlloFlow/main/' + suffix;
-  if (!urls.includes(ghUrl)) urls.push(ghUrl);
-  return urls;
+  return _alloLanguageResourceUrls('lang/stem/' + slug + '.p' + idx + '.js');
 };
 async function _alloFetchLanguageStemShards(o) {
   const count = Math.max(1, Number(o && o.shardCount) || ALLO_LANG_STEM_SHARD_COUNT);
@@ -8933,7 +9292,7 @@ const useTranslation = (targetLanguage, apiKey) => {
       _translationThrowIfAborted(signal);
       return { slug: (matched && matched.slug) || raw, trusted: true };
     };
-    const packRelease = () => String((window.__alloBuildStamp && window.__alloBuildStamp.hash) || '');
+    const packRelease = () => typeof _alloStringsRelease === 'function' ? _alloStringsRelease() : String((window.__alloBuildStamp && window.__alloBuildStamp.hash) || '');
     const storageKey = `allo_lang_${targetLanguage}_${TRANSLATION_VERSION}`;
     let resolvedStemSlug = null;
     let stemIdbInitPromise = null;
@@ -9884,6 +10243,20 @@ const BotConfettiBurst = (props) => {
 };
 const AlloBot = React.memo(React.forwardRef((props, ref) => {
     const Ext = window.AlloModules && window.AlloModules.AlloBot;
+    // The lazy module can arrive after this memoized host's last prop change.
+    // Listen only until registration and recheck the render-to-effect gap.
+    const [, refresh] = React.useReducer(value => value + 1, 0);
+    React.useEffect(() => {
+        if (Ext) return;
+        const ready = () => {
+            if (!window.AlloModules?.AlloBot) return;
+            window.removeEventListener('alloflow:module-registry-changed', ready);
+            refresh();
+        };
+        window.addEventListener('alloflow:module-registry-changed', ready);
+        ready();
+        return () => window.removeEventListener('alloflow:module-registry-changed', ready);
+    }, [Ext]);
     if (Ext) return <Ext {...props} ref={ref} />;
     return null;
 }));
@@ -10583,6 +10956,11 @@ const ALLO_WORKSPACE_RECOVERY = (() => {
       knownOmissions.add(key);
       omittedAssets += 1;
       if (omittedAssetManifest.length < 500) omittedAssetManifest.push(entry);
+      else if (entry.kind === 'document-builder-draft') {
+        const replace = omittedAssetManifest.findIndex(item => item?.reason !== 'user-remove-media');
+        if (replace >= 0) omittedAssetManifest[replace] = entry;
+        else omittedAssetManifest[498] = entry;
+      }
       else if (entry.reason === 'user-remove-media'
           && !omittedAssetManifest.some(item => item?.reason === 'user-remove-media')) {
         omittedAssetManifest[499] = entry;
@@ -10690,6 +11068,49 @@ const ALLO_WORKSPACE_RECOVERY = (() => {
       workspace: { ...snapshot.workspace, builderDraft: null }
     };
   };
+  // A retry rebuilt from the live screen can contain assets that were missing
+  // in the previous saved copy. A retry from a restored copy may still lack them.
+  const reconcileOmissions = (snapshot) => {
+    const previous = normalizeOmissionManifest(snapshot?.omittedAssetManifest);
+    if (!previous.length) return snapshot;
+    const kept = previous.filter(item => {
+      if (item?.reason !== 'device-quota' && item?.reason !== 'session-only-url') return true;
+      const path = String(item.path || '');
+      if (!path.startsWith('snapshot.workspace.') || path.length > 2048) return true;
+      let field = snapshot;
+      for (const key of path.slice(9).replace(/\[(\d+)\]/g, '.$1').split('.')) {
+        if (!field || !Object.prototype.hasOwnProperty.call(field, key)) return true;
+        field = field[key];
+      }
+      return !(field && (typeof field === 'object' || (typeof field === 'string' && !/^blob:/i.test(field))));
+    });
+    if (kept.length === previous.length) return snapshot;
+    const count = Math.max(previous.length, Number(snapshot.omittedAssets) || 0) - previous.length + kept.length;
+    return { ...snapshot, omittedAssetManifest: kept, omittedAssets: count, assetPolicy: count > 0 ? 'text-only' : 'full' };
+  };
+  const missingFromCopy = (snapshot, translate) => {
+    const manifest = normalizeOmissionManifest(snapshot?.omittedAssetManifest);
+    const labels = (key, fallback) => {
+      const message = typeof translate === 'function' ? translate('storage.' + key) : '';
+      return message && message !== 'storage.' + key ? message : fallback;
+    };
+    const missing = new Set();
+    for (const item of manifest) {
+      if (item?.reason === 'user-remove-media') continue;
+      const kind = String(item?.kind || '');
+      if (kind === 'document-builder-draft') missing.add('builder');
+      else if (kind.startsWith('image/')) missing.add('images');
+      else if (kind.startsWith('audio/')) missing.add('audio');
+      else if (kind.startsWith('video/')) missing.add('video');
+      else if (kind === 'application/pdf') missing.add('pdf');
+      else missing.add('media');
+    }
+    if (Number(snapshot?.omittedAssets) > manifest.length && !manifest.every(item => item?.reason === 'user-remove-media')) missing.add('media');
+    if (!missing.size) return '';
+    const names = { builder: 'Builder draft', images: 'images', audio: 'audio', video: 'video', pdf: 'PDF', media: 'media or attachments' };
+    return labels('partly_saved', 'Partly saved') + ' · ' + labels('missing_from_copy', 'Missing from this copy') + ' — '
+      + Array.from(missing, key => labels('omitted_' + key, names[key])).join(', ');
+  };
   const saveWithQuotaFallback = async (snapshot, writer) => {
     if (typeof writer !== 'function') throw new TypeError('A recovery writer function is required.');
     try {
@@ -10751,7 +11172,7 @@ const ALLO_WORKSPACE_RECOVERY = (() => {
     POLICY_IDS, emptyStore, newId, isSupportedPayload, normalizePolicyId, chooseAutomaticPolicy,
     resolvePolicy, normalizeSnapshot, normalizeStore, upsert, remove, setPolicy, previewPolicyChange, setPinned,
     stripSessionOnlyAssets, stripLargeAssets, removeMedia, isQuotaError, dropBuilderDraftForQuota,
-    saveWithQuotaFallback, retentionStatus, summary, measureBytes, totalBytes
+    saveWithQuotaFallback, reconcileOmissions, missingFromCopy, retentionStatus, summary, measureBytes, totalBytes
   };
 })();
 // Teacher-facing size label for saved workspaces. Deliberately coarse: the
@@ -10773,7 +11194,7 @@ const ALLO_STORAGE_INVENTORY = (() => {
   ];
   const MAX_MANAGED_ENTRIES = 250;
   const MANAGED_KEY_PATTERNS = [
-    /^(?:allo|alloflow|prismflow)(?:[_:.-]|$)/i,
+    /^(?:(?:allo|alloflow|prismflow)(?:[_:.-]|$)|alloStudentProfiles$)/i,
     /^(?:udl|accessibility|eppp|stem)(?:[_:.-]|$)/i,
     /^(?:mun_notes:|openGroove(?:Draft|Theme)|sel_|symbol_studio|studio_autosave)/i,
     /^(?:pdf_(?:audit|remed|theme)|student_(?:work|progress|responses?)|adventure_(?:save|progress|images?)|fluency(?:[_:.-]|$)|persona(?:[_:.-]|$)|research(?:[_:.-]|$)|story[_-]?forge(?:[_:.-]|$)|blueprint(?:[_:.-]|$)|homework(?:[_:.-]|$)|submission(?:[_:.-]|$)|voice_(?:model|cache))/i
@@ -10785,9 +11206,9 @@ const ALLO_STORAGE_INVENTORY = (() => {
   const categoryForKey = (key) => {
     const value = String(key || '').toLowerCase();
     if (!isManagedKey(value)) return null;
-    if (/(?:cache|^allo_dict_|pdf_(?:audit|remed|theme)|allo_lang_|image|media|checkpoint|voice[_-]?model)/.test(value)) return 'reclaimable';
     if (/(?:draft|blueprint|homework|persona|chunk|research|storyforge|story_forge)/.test(value)) return 'drafts';
     if (/(?:progress|point|badge|student_work|adventure_save|fluency|mastery|submission|response)/.test(value)) return 'learning-progress';
+    if (/^(?:pdf_theme_cache|allo_image_cache_\d+|alloflow_(?:ui_strings|help_strings|corrupt)_cache)$/.test(value) || isDictionaryKey(value)) return 'reclaimable';
     if (/(?:config|pref|profile|unit|setting|roster|class|theme|language|connection)/.test(value)) return 'settings';
     return 'user-content';
   };
@@ -10823,17 +11244,24 @@ const ALLO_STORAGE_INVENTORY = (() => {
       byCategory[row.id].count += Math.max(0, Number(row.count) || 0);
       byCategory[row.id].approximateBytes += Math.max(0, Number(row.approximateBytes) || 0);
     });
-    return CATEGORIES.map(category => byCategory[category.id]).filter(category => category.count > 0);
+    const rows = CATEGORIES.map(category => byCategory[category.id]).filter(category => category.count > 0);
+    if (groups.some(group => group?.partial)) rows.partial = true;
+    return rows;
   };
   const collectLocalStorage = (storage) => {
     const entries = [];
+    let partial = !storage;
     try {
-      for (let index = 0; storage && index < storage.length && entries.length < MAX_MANAGED_ENTRIES; index++) {
+      for (let index = 0; storage && index < storage.length; index++) {
         const key = storage.key(index);
-        if (key && !isDictionaryKey(key) && isManagedKey(key)) entries.push({ key, value: storage.getItem(key) });
+        if (!key || isDictionaryKey(key) || !isManagedKey(key)) continue;
+        if (entries.length >= MAX_MANAGED_ENTRIES) { partial = true; break; }
+        entries.push({ key, value: storage.getItem(key) });
       }
-    } catch (_) {}
-    return summarizeEntries(entries);
+    } catch (_) { partial = true; }
+    const rows = summarizeEntries(entries);
+    if (partial) rows.partial = true;
+    return rows;
   };
   const DICTIONARY_PREFIX = 'allo_dict_';
   const MAX_DICTIONARY_ENTRIES = 2000;
@@ -10845,14 +11273,15 @@ const ALLO_STORAGE_INVENTORY = (() => {
         const key = storage.key(index);
         if (isDictionaryKey(key)) keys.push(key);
       }
-    } catch (_) {}
+    } catch (_) { keys.partial = true; }
     return keys;
   };
   const collectDictionaryCache = (storage) => {
     const keys = dictionaryKeys(storage);
     let approximateBytes = 0;
-    try { keys.slice(0, MAX_DICTIONARY_ENTRIES).forEach(key => { approximateBytes += measureValueBytes(storage.getItem(key)); }); } catch (_) {}
-    return { count: keys.length, approximateBytes };
+    let partial = keys.partial || keys.length > MAX_DICTIONARY_ENTRIES;
+    try { keys.slice(0, MAX_DICTIONARY_ENTRIES).forEach(key => { approximateBytes += measureValueBytes(storage.getItem(key)); }); } catch (_) { partial = true; }
+    return { count: keys.length, approximateBytes, ...(partial ? { partial: true } : {}) };
   };
   const clearDictionaryCache = (storage) => {
     let removed = 0;
@@ -10866,13 +11295,15 @@ const ALLO_STORAGE_INVENTORY = (() => {
       const entries = [];
       const managedKeys = (Array.isArray(keys) ? keys : [])
           .map(key => String(key))
-          .filter(isManagedKey)
-          .slice(0, MAX_MANAGED_ENTRIES);
-      for (const key of managedKeys) {
-        try { entries.push({ key: String(key), value: await api.get(key) }); } catch (_) {}
+          .filter(isManagedKey);
+      let partial = managedKeys.length > MAX_MANAGED_ENTRIES;
+      for (const key of managedKeys.slice(0, MAX_MANAGED_ENTRIES)) {
+        try { entries.push({ key: String(key), value: await api.get(key) }); } catch (_) { partial = true; }
       }
-      return summarizeEntries(entries);
-    } catch (_) { return []; }
+      const rows = summarizeEntries(entries);
+      if (partial) rows.partial = true;
+      return rows;
+    } catch (_) { return Object.assign([], { partial: true }); }
   };
   const collectOriginFacts = async (storageApi) => {
     const facts = { persisted: null, usage: null, quota: null };
@@ -11011,8 +11442,46 @@ const _alloCaptureCanvasSelAuthoringState = () => {
   return { stations, toolData, snapshots };
 };
 
-const _alloApplyCanvasSelAuthoringState = (candidate) => {
+// Recovery stores station authoring data, not a full student file. An open
+// tool may still hold the last file's answers in memory and in this tab.
+// Retire only those records, even when session storage is unavailable.
+const _alloClearCanvasSessionActivity = store => {
+  const slots = [
+    ['StudentArtifacts', 'student-artifacts', ['alloflow_student_artifacts'], []],
+    ['StudentProgressSummary', 'student-progress-summary', ['alloflow_student_progress_summary']],
+    ['SelEngagement', 'sel-engagement', ['alloflow_sel_streak', 'alloflow_sel_tool_usage']],
+    ['SelProgress', 'sel-progress', ['alloflow_sel_station_progress']],
+    ['BirdLab', 'birdlab', ['lifeList', 'badges', 'progress', 'rounds', 'evidence', 'reports', 'session', 'sessions',
+      'habitatStyle', 'fieldNotebook', 'fieldObsTimed', 'woodland3d'].map(key => 'birdLab.' + key + '.v1')],
+    ['PetsLab', 'petslab', ['petsLab.state.v1', 'petsLab.state.v2'], { _replace: true }],
+    ['OpticsLab', 'opticslab', ['opticsLab.state.v1']],
+    ['StatsLab', 'statslab', ['statsLab.state.v1']],
+    ['WeldLab', 'weldlab', ['weldLab.defectCatalog.v1', 'weldLab.badges.v1']],
+    ['RenewablesLab', 'renewableslab', ['renewablesLab.state.v1']],
+    ['FirstResponse', 'firstresponse', ['firstResponse.state.v1']],
+    ['ThrowLab', 'throwlab', ['throwlab.state.v1']],
+    ['PlayLab', 'playlab', ['playlab.state.v1']],
+    ['RoadReady', 'roadready', ['roadReady.permitMastery.v1', 'roadReady.permitStats.v1', 'roadReady.parkingBest.v1']],
+    ['AssessmentLiteracy', 'assessmentliteracy', ['assessmentLiteracy.state.v1']]
+  ];
+  for (const [name, , keys, empty = null] of slots) {
+    window['__alloflow' + name] = empty;
+    for (const key of keys) {
+      try { store?.removeItem(key); } catch (_) {}
+    }
+  }
+  if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+    for (const [, event] of slots) window.dispatchEvent(new CustomEvent('alloflow-' + event + '-restored'));
+  }
+};
+
+const _alloApplyCanvasSelAuthoringState = (candidate, learnerSession = false) => {
   if (typeof window === 'undefined') return;
+  const sessionOnly = learnerSession || window.__alloSharedDevice === true || !!window.__alloQrStudentMode
+      || window.__alloStudentView === true || window.__alloStudentMode === true;
+  let store;
+  try { store = sessionOnly ? window.sessionStorage : window.localStorage; } catch (_) {}
+  if (sessionOnly) _alloClearCanvasSessionActivity(store);
   const source = candidate && typeof candidate === 'object' && !Array.isArray(candidate) ? candidate : {};
   const stations = Array.isArray(source.stations) ? source.stations : [];
   const toolData = source.toolData && typeof source.toolData === 'object' && !Array.isArray(source.toolData) ? source.toolData : {};
@@ -11022,19 +11491,19 @@ const _alloApplyCanvasSelAuthoringState = (candidate) => {
   try {
     Object.keys(priorToolData).forEach(toolId => {
       const key = priorToolData[toolId]?._lsKey;
-      if (isSafeLegacyKey(key)) localStorage.removeItem(key);
+      if (isSafeLegacyKey(key)) store?.removeItem(key);
     });
   } catch (_) {}
   window.__alloflowSelStations = stations;
   window.__alloflowSelToolData = toolData;
   window.__alloflowSelSnapshots = snapshots;
-  try { localStorage.setItem('alloflow_sel_stations', JSON.stringify(stations)); } catch (_) {}
-  try { localStorage.setItem('alloflow_sel_snapshots', JSON.stringify(snapshots)); } catch (_) {}
+  try { store?.setItem('alloflow_sel_stations', JSON.stringify(stations)); } catch (_) {}
+  try { store?.setItem('alloflow_sel_snapshots', JSON.stringify(snapshots)); } catch (_) {}
   Object.keys(toolData).forEach(toolId => {
     try {
       const slot = toolData[toolId];
       const key = slot && slot._lsKey;
-      if (isSafeLegacyKey(key)) localStorage.setItem(key, JSON.stringify(slot._lsValue !== undefined ? slot._lsValue : slot));
+      if (isSafeLegacyKey(key)) store?.setItem(key, JSON.stringify(slot._lsValue !== undefined ? slot._lsValue : slot));
     } catch (_) {}
   });
   if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
@@ -11250,15 +11719,18 @@ const _alloLoadScriptGlobal = (url, readGlobal, options = {}) => {
 // even when nothing durable does.
 const ALLO_MB_CONFIG_NAMESPACE = 'mailbox_config';
 const ALLO_MB_CONFIG_KEY = 'session_mailbox';
+const ALLO_MB_PENDING_KEY = 'alloflow_mailbox_storage_pending';
+let alloMailboxWriteGeneration = 0;
+let alloMailboxStorageQueue = Promise.resolve();
 
 // Pure so it can be tested without a bridge or a browser.
 function alloMailboxConfigExportPayload(config, nowIso) {
-  if (!config || !config.url) return null;
+  if (!config || !config.url || !config.admin) return null;
   return {
-    v: 1,
-    kind: 'alloflow-session-mailbox',
+    version: 1,
+    kind: 'alloflow-mailbox-connection/1',
     url: String(config.url),
-    admin: String(config.admin || ''),
+    adminToken: String(config.admin),
     scriptVersion: Number(config.v) || 0,
     exportedAt: String(nowIso || '')
   };
@@ -11271,9 +11743,17 @@ function alloParseMailboxConfigImport(raw) {
   let parsed = raw;
   if (typeof parsed === 'string') { try { parsed = JSON.parse(parsed); } catch (_) { return null; } }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  if (parsed.kind != null && !['alloflow-session-mailbox', 'alloflow-mailbox-connection/1'].includes(parsed.kind)) return null;
+  if (parsed.kind === 'alloflow-mailbox-connection/1' && parsed.version !== 1) return null;
+  if (parsed.kind === 'alloflow-session-mailbox' && parsed.v !== 1) return null;
+  if (typeof parsed.url !== 'string' || (parsed.admin != null && parsed.adminToken != null && parsed.admin !== parsed.adminToken)) return null;
   const url = _alloCleanMailboxUrl(parsed.url);
   if (!url) return null;
-  const admin = String(parsed.admin || '').trim().slice(0, 200);
+  const rawAdmin = parsed.adminToken ?? parsed.admin ?? '';
+  if (typeof rawAdmin !== 'string') return null;
+  const admin = rawAdmin.trim();
+  if (admin && !/^[A-Za-z0-9_-]{24,96}$/.test(admin)) return null;
+  if (parsed.kind && !admin) return null;
   return { url, admin, v: Number(parsed.scriptVersion) || 0 };
 }
 
@@ -11281,51 +11761,85 @@ function alloParseMailboxConfigImport(raw) {
 // bridge hydrate below corrects it when it arrives.
 function alloReadMailboxConfigCache() {
   try {
+    const pending = localStorage.getItem(ALLO_MB_PENDING_KEY);
+    if (pending === 'clear') return null;
     const url = _alloCleanMailboxUrl(localStorage.getItem(ALLO_MB_URL_KEY) || '');
     const admin = localStorage.getItem(ALLO_MB_ADMIN_KEY) || '';
     const v = Number(localStorage.getItem(ALLO_MB_VERSION_KEY) || 0);
-    return url ? { url, admin, v } : null;
+    return url && admin ? { url, admin, v, remembered: true, saved: pending !== 'write' } : null;
   } catch (_) { return null; }
 }
 
 function alloWriteMailboxConfigCache(config) {
   try {
     if (!config || !config.url) {
+      localStorage.removeItem(ALLO_MB_LIVE_KEY);
       localStorage.removeItem(ALLO_MB_URL_KEY);
       localStorage.removeItem(ALLO_MB_ADMIN_KEY);
       localStorage.removeItem(ALLO_MB_VERSION_KEY);
-      return;
+      return true;
     }
+    localStorage.removeItem(ALLO_MB_ADMIN_KEY);
     localStorage.setItem(ALLO_MB_URL_KEY, config.url);
     localStorage.setItem(ALLO_MB_ADMIN_KEY, config.admin || '');
     localStorage.setItem(ALLO_MB_VERSION_KEY, String(Number(config.v) || 0));
-  } catch (_) {}
-}
-
-// Durable write. Never throws: a bridge in memory mode, or blocked behind a
-// gesture, must not stop a teacher configuring their mailbox.
-async function alloPersistMailboxConfig(config) {
-  alloWriteMailboxConfigCache(config);
-  try {
-    const deviceStorage = await _alloGetCanvasDeviceStorage();
-    if (!config || !config.url) {
-      await deviceStorage.remove(ALLO_MB_CONFIG_NAMESPACE, ALLO_MB_CONFIG_KEY);
-      return true;
-    }
-    await deviceStorage.set(ALLO_MB_CONFIG_NAMESPACE, ALLO_MB_CONFIG_KEY, JSON.stringify({
-      v: 1, url: config.url, admin: config.admin || '', scriptVersion: Number(config.v) || 0
-    }));
     return true;
   } catch (_) { return false; }
 }
 
+// Only refresh a Packets shortcut that already remembers this exact
+// connection. Never opt a new browser or a different deployment into saving.
+function alloUpdateRememberedPacketMailbox(previous, next) {
+  if (!previous?.url || !previous.admin) return true;
+  let ok = true;
+  for (const key of ['alloflow-packets-mailbox/1', 'alloflow-packets-mailbox-lite/1']) {
+    try {
+      const shortcut = JSON.parse(localStorage.getItem(key) || 'null');
+      if (shortcut?.url !== previous.url || shortcut.token !== previous.admin) continue;
+      if (!next) localStorage.removeItem(key);
+      else if (previous.url === next.url && previous.admin !== next.admin) {
+        localStorage.setItem(key, JSON.stringify({ v: 1, url: next.url, token: next.admin }));
+      }
+    } catch (_) { ok = false; }
+  }
+  return ok;
+}
+
+// Durable write. Never throws: a bridge in memory mode, or blocked behind a
+// gesture, must not stop a teacher configuring their mailbox.
+async function alloPersistMailboxConfig(config, previous = alloReadMailboxConfigCache()) {
+  const generation = ++alloMailboxWriteGeneration;
+  const clear = !config?.url;
+  // A failed or delayed bridge write must not restore an older token on reload.
+  try { localStorage.setItem(ALLO_MB_PENDING_KEY, clear ? 'clear' : 'write'); } catch (_) {}
+  const cached = alloWriteMailboxConfigCache(config);
+  const shortcuts = alloUpdateRememberedPacketMailbox(previous, config);
+  alloMailboxStorageQueue = alloMailboxStorageQueue.then(async () => {
+    try {
+      const deviceStorage = await _alloGetCanvasDeviceStorage();
+      const result = clear
+        ? await deviceStorage.remove(ALLO_MB_CONFIG_NAMESPACE, ALLO_MB_CONFIG_KEY, { queue: false })
+        : await deviceStorage.set(ALLO_MB_CONFIG_NAMESPACE, ALLO_MB_CONFIG_KEY, JSON.stringify(alloMailboxConfigExportPayload(config)), { queue: false });
+      if (result?.queued || result === false || deviceStorage.status?.()?.backend === 'memory') return false;
+      if (generation === alloMailboxWriteGeneration) {
+        if (!clear || cached) try { localStorage.removeItem(ALLO_MB_PENDING_KEY); } catch (_) {}
+      }
+      return !clear || (cached && shortcuts);
+    } catch (_) { return false; }
+  });
+  return alloMailboxStorageQueue;
+}
+
 // Durable read, used to correct the cache once the bridge is reachable.
 async function alloLoadMailboxConfigDurable() {
+  const generation = alloMailboxWriteGeneration;
+  try { if (localStorage.getItem(ALLO_MB_PENDING_KEY)) return null; } catch (_) {}
   try {
     const deviceStorage = await _alloGetCanvasDeviceStorage();
     const raw = await deviceStorage.get(ALLO_MB_CONFIG_NAMESPACE, ALLO_MB_CONFIG_KEY);
-    if (!raw) return null;
-    return alloParseMailboxConfigImport(raw);
+    if (!raw || generation !== alloMailboxWriteGeneration) return null;
+    const saved = alloParseMailboxConfigImport(raw);
+    return saved?.admin ? { ...saved, remembered: true } : null;
   } catch (_) { return null; }
 }
 
@@ -11340,7 +11854,7 @@ const _alloGetCanvasDeviceStorage = async () => {
     window.__alloDeviceStoragePromise = window.alloDeviceStorage
       ? Promise.resolve(window.alloDeviceStorage)
       : _alloLoadScriptGlobal(
-          'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=69e09b1f334a',
+          'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=14aafb285433',
           () => window.alloDeviceStorage,
           { label: 'Device storage module', timeoutMs: ALLO_STORAGE_SCRIPT_TIMEOUT_MS }
         );
@@ -11469,8 +11983,22 @@ const loadAlloMathRenderer = () => {
 };
 const MathSymbol = ({ text }) => {
     const source = String(text == null ? '' : text);
-    const [semanticMath, setSemanticMath] = React.useState(null);
-    const fallbackHtml = React.useMemo(() => processMathHTML(source), [source]);
+    const [rendered, setSemanticMath] = React.useState(null);
+    const semanticMath = rendered?.source === source ? rendered.html : null;
+    // A saved lesson can resume directly in Math before the idle queue
+    // reaches text formatting. React renders the source as plain text until
+    // either renderer is ready. Keep the existing field and focus in place.
+    const [, refreshFormatter] = React.useState(false);
+    const hasFormatter = typeof window.AlloModules?.TextPipelineHelpers?.processMathHTML === 'function';
+    const fallbackHtml = React.useMemo(() => hasFormatter ? processMathHTML(source) : null, [source, hasFormatter]);
+    React.useEffect(() => {
+        if (hasFormatter || !source.trim() || typeof window.__alloEnsureLazyModule !== 'function') return;
+        let active = true;
+        const name = 'TextPipelineHelpersModule';
+        Promise.resolve().then(() => window.__alloEnsureLazyModule(name, () => window.__alloPromoteModule?.(name), 'TextPipelineHelpers'))
+            .then(() => { if (active) refreshFormatter(true); }, () => {});
+        return () => { active = false; };
+    }, [source, hasFormatter]);
     const displayMode = /^\s*(?:\$\$|\\\[)/.test(source);
 
     React.useEffect(() => {
@@ -11482,7 +12010,7 @@ const MathSymbol = ({ text }) => {
             .then((mathml) => {
                 if (!active || !mathml) return;
                 const safe = typeof mathml === 'string' && /^<math[\s>]/i.test(mathml) && !/<(?:script|img|svg|iframe|object|embed|style|form|a)\b|\bon[a-z]+\s*=|(?:javascript|vbscript|data)\s*:/i.test(mathml);
-                if (safe) setSemanticMath(mathml);
+                if (safe) setSemanticMath({ source, html: mathml });
             })
             .catch(() => {});
         return () => { active = false; };
@@ -11495,8 +12023,8 @@ const MathSymbol = ({ text }) => {
             data-math-display={displayMode ? 'block' : 'inline'}
             // Both paths are safe: processMathHTML escapes source text, while
             // AlloMathRenderer uses Temml with trust disabled and rejects errors.
-            dangerouslySetInnerHTML={{ __html: semanticMath || fallbackHtml }}
-        />
+            dangerouslySetInnerHTML={semanticMath || fallbackHtml ? { __html: semanticMath || fallbackHtml } : undefined}
+        >{semanticMath || fallbackHtml ? null : source}</span>
     );
 };const MissionReportCard = React.memo((props) => {
     const Ext = window.AlloModules && window.AlloModules.MissionReportCard;
@@ -11641,6 +12169,12 @@ class ErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { hasError: false, error: null }; }
   static getDerivedStateFromError(error) { return { hasError: true, error }; }
   componentDidCatch(error, errorInfo) { console.error("ErrorBoundary caught an error:", error, errorInfo); }
+  componentDidUpdate(previous, previousState) {
+    // A kept reading and its original can share this boundary until Back.
+    if (previousState.hasError && this.state.hasError && previous.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, error: null });
+    }
+  }
   render() {
     if (this.state.hasError) {
       return React.createElement('div', { role: 'alert', className: 'p-4 bg-red-50 border border-red-200 rounded text-red-700 text-sm' },
@@ -12815,6 +13349,40 @@ const alloStableAssignmentId = (resources, fallbackTitle = '') => {
   return 'ASG-' + first.toString(36).padStart(7, '0') + second.toString(36).padStart(7, '0');
 };
 
+// Keep this association on the teacher's device, outside the student pack.
+const _alloMailboxReturnBinding = (resources, roster) => {
+  const classId = roster?.classId || roster?.submissionKey?.classId;
+  if (!classId || alloSafeRosterLearnerId(classId) !== classId
+      || (roster.submissionKey?.classId && roster.submissionKey.classId !== classId)) return null;
+  const key = alloSanitizeRosterSubmissionKey(roster.submissionKey, classId)?.publicJwk;
+  if (!key || !Array.isArray(resources) || !resources.length) return null;
+  const resourceIds = resources.map(item => item?.id);
+  if (resourceIds.some(id => typeof id !== 'string' || !id || id !== id.trim() || id.length > 160)
+      || new Set(resourceIds).size !== resourceIds.length) return null;
+  const publicKey = key.kty === 'AKP' ? key.pub : key.n + '.' + key.e;
+  return { classId, publicKey, resourceIds, assignmentId: alloStableAssignmentId(resources) };
+};
+const _alloMatchExportMailbox = (resources, classId, assignmentId, { rosterKey, recentQrShares, connection }) => {
+  if (connection?.driveVerified !== true || !connection.admin
+      || String(connection.admin).startsWith('lite1_') || !Array.isArray(recentQrShares)) return null;
+  const url = _alloCleanMailboxUrl(connection.url);
+  const current = _alloMailboxReturnBinding(resources, rosterKey);
+  if (!url || !current || classId !== current.classId || assignmentId !== current.assignmentId) return null;
+  let result = null;
+  for (const share of recentQrShares) {
+    const saved = share?.returnBinding;
+    if (!saved || saved.classId !== classId || saved.assignmentId !== assignmentId || saved.publicKey !== current.publicKey
+        || !Array.isArray(saved.resourceIds) || saved.resourceIds.length !== current.resourceIds.length
+        || !current.resourceIds.every((id, i) => id === saved.resourceIds[i]) || saved.packId !== share.packId
+        || !share.packSecret || share.revokedAt || typeof share.expiresAt !== 'string' || !(Date.parse(share.expiresAt) > Date.now())) continue;
+    const target = _alloResolveHostedShareMailbox(share);
+    if (!target || target.url !== url) continue;
+    if (result) return null;
+    result = { ...target, expiresAt: share.expiresAt };
+  }
+  return result;
+};
+
 // Live Adventure is a small presentation-state channel, not a second resource
 // pack. Keep it JSON-safe and bounded so a generated option with inline audio
 // cannot push either Firestore (1 MiB) or Class Mailbox (85 KiB) over its
@@ -13596,49 +14164,98 @@ window._upgradeSessionAssets = function () {
     hydrateSessionAssets = m.hydrateSessionAssets;
 };
 if (window.AlloModules && window.AlloModules.ModuleScopeExtras) window._upgradeSessionAssets();
-const useAudioRecorder = () => {
+const useAudioRecorder = (scope, onDiscard) => {
   const [isRecording, setIsRecording] = useState(false);
-  const mediaRecorderRef = useRef(null);
-  const chunksRef = useRef([]);
+  // Keep the recording, permission request and final file read under one owner.
+  // Returning to the same page later must not revive an earlier request.
+  const session = React.useMemo(() => ({ active: false, take: null }), [scope]);
+  const stopTracks = stream => stream?.getTracks().forEach(track => { try { track.stop(); } catch (_) {} });
+  const release = (take, result = null) => {
+    if (!take || session.take !== take) return;
+    session.take = null;
+    const { recorder, reader } = take;
+    if (recorder) {
+      recorder.onstop = recorder.ondataavailable = recorder.onerror = null;
+      try { if (recorder.state !== 'inactive') recorder.stop(); } catch (_) {}
+    }
+    stopTracks(take.stream);
+    if (reader) {
+      reader.onloadend = reader.onerror = reader.onabort = null;
+      try { if (reader.readyState === 1) reader.abort(); } catch (_) {}
+    }
+    take.chunks = [];
+    setIsRecording(false);
+    take.resolve?.(result);
+  };
+  const cancelRecording = () => {
+    release(session.take);
+    onDiscard?.();
+  };
+  React.useLayoutEffect(() => {
+    session.active = true;
+    window.addEventListener('pagehide', cancelRecording);
+    return () => {
+      session.active = false;
+      window.removeEventListener('pagehide', cancelRecording);
+      cancelRecording();
+    };
+  }, [session]);
   const startRecording = async () => {
+    if (scope == null || !session.active || session.take) return false;
+    const take = { chunks: [] };
+    session.take = take;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorderRef.current = new MediaRecorder(stream);
-      chunksRef.current = [];
-      mediaRecorderRef.current.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          chunksRef.current.push(event.data);
-        }
+      if (session.take !== take) { stopTracks(stream); return false; }
+      take.stream = stream;
+      const recorder = take.recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = event => {
+        if (session.take === take && event.data?.size) take.chunks.push(event.data);
       };
-      mediaRecorderRef.current.start();
+      recorder.onerror = () => { if (session.take === take) cancelRecording(); };
+      recorder.onstop = () => {
+        if (session.take !== take) return;
+        if (!take.resolve) { cancelRecording(); return; }
+        stopTracks(take.stream);
+        take.stream = null;
+        setIsRecording(false);
+        if (!take.chunks.length) { release(take); return; }
+        try {
+          const mimeType = recorder.mimeType || take.chunks[0].type || 'audio/webm';
+          const reader = take.reader = new FileReader();
+          reader.onerror = reader.onabort = () => release(take);
+          reader.onloadend = () => {
+            const base64 = typeof reader.result === 'string' ? reader.result.split(',')[1] : '';
+            release(take, base64 ? { base64, mimeType } : null);
+          };
+          reader.readAsDataURL(new Blob(take.chunks, { type: mimeType }));
+        } catch (_) { release(take); }
+      };
+      recorder.start();
       setIsRecording(true);
+      return true;
     } catch (err) {
+      if (session.take !== take) return false;
+      release(take);
       warnLog("Error accessing microphone:", err);
       if (window.AlloFlowUX) window.AlloFlowUX.toast(t('errors.microphone_access_denied'), 'error');
       else alert(t('errors.microphone_access_denied'));
+      return false;
     }
   };
   const stopRecording = () => {
-    return new Promise((resolve) => {
-      if (!mediaRecorderRef.current) return resolve(null);
-      mediaRecorderRef.current.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
-        const reader = new FileReader();
-        reader.readAsDataURL(blob);
-        reader.onloadend = () => {
-          const base64data = reader.result.split(',')[1];
-          resolve({
-            base64: base64data,
-            mimeType: 'audio/webm',
-          });
-        };
-        setIsRecording(false);
-        mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
-      };
-      mediaRecorderRef.current.stop();
-    });
+    const take = session.take;
+    if (!take) return Promise.resolve(null);
+    if (!take.recorder) { cancelRecording(); return Promise.resolve(null); }
+    if (!take.result) {
+      take.result = new Promise(resolve => {
+        take.resolve = resolve;
+        try { take.recorder.stop(); } catch (_) { release(take); }
+      });
+    }
+    return take.result;
   };
-  return { isRecording, startRecording, stopRecording };
+  return { isRecording, startRecording, stopRecording, cancelRecording };
 };
 // 4 fluency-assessment functions (calculateLocalFluencyMetrics,
 // calculateRunningRecordMetrics, getBenchmarkComparison, analyzeFluencyWithGemini)
@@ -13949,18 +14566,14 @@ const LearnerProgressView = React.memo((props) => {
 });
 
 const TeacherDashboard = React.memo((props) => {
-    const Ext = window.AlloModules && window.AlloModules.TeacherDashboard;
-    if (Ext) return <Ext {...props} />;
-    return (
-        <div role="presentation" className="fixed inset-0 z-[200] bg-slate-100 flex items-center justify-center animate-in motion-reduce:animate-none fade-in duration-300">
-            <div role="dialog" aria-modal="true" aria-label={t('dashboard.teacher_dashboard') || 'Teacher Dashboard'} className="bg-white rounded-2xl p-8 text-center max-w-md shadow-2xl border border-slate-400">
-                <div className="text-4xl mb-3" aria-hidden="true">📋</div>
-                <p role="status" className="text-lg font-bold text-slate-700">{t('common.loading_module', { name: t('dashboard.teacher_dashboard') || 'Teacher Dashboard' }) || 'Loading Teacher Dashboard...'}</p>
-                <p className="text-sm text-slate-600 mt-2">{t('common.cdn_loading_hint_short') || 'Module loading from CDN.'}</p>
-                {props.onClose && <button type="button" onClick={props.onClose} className="mt-4 px-4 py-2 bg-slate-200 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-300 transition-all">{t('common.close') || 'Close'}</button>}
-            </div>
-        </div>
-    );
+    const gradingReady = _alloUseOnDemandModule('QuizLiveAggregators', 'QuizLiveAggregators', true);
+    // An import can precede the scorer. Refresh memoized totals once it arrives
+    // without remounting the dashboard or changing learner and group identities.
+    const dashboardData = React.useMemo(() => !gradingReady && Array.isArray(props.dashboardData)
+        ? props.dashboardData.slice() : props.dashboardData, [props.dashboardData, gradingReady]);
+    return renderGatedView({ ...props, dashboardData }, 'TeacherDashboard', '📋',
+        t('dashboard.teacher_dashboard') || 'Teacher Dashboard',
+        { t, onClose: props.onClose, accessibleModal: true, modalZIndex: 200, hintVariant: 'short' });
 });
 const QuickStartWizard = React.memo((props) => (
     <CDNModuleGate
@@ -14287,6 +14900,22 @@ const getWordSoundsMasteryScopeKey = (learnerId, language) => {
   }
   return languageKey + ':' + (hash >>> 0).toString(36);
 };
+// Keep the active map in the original field for older readers. Only the
+// portable project's other languages can accompany it, never device scopes.
+const isWordSoundsLanguageKey = value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,34}$/.test(value);
+const getWordSoundsFileLanguages = (fileStore, activeKey, learnerId) => {
+  if (!fileStore) return {};
+  const masteryLanguage = activeKey.split(':')[0];
+  if (activeKey !== getWordSoundsMasteryScopeKey(learnerId, masteryLanguage)) return { phonemeMastery: {} };
+  const otherLanguageMastery = {};
+  for (const [key, map] of Object.entries(fileStore.scopes)) {
+    const language = key.split(':')[0];
+    if (key === activeKey || !isWordSoundsLanguageKey(language) ||
+        key !== getWordSoundsMasteryScopeKey(learnerId, language)) continue;
+    if (map && Object.keys(map).length) otherLanguageMastery[language] = map;
+  }
+  return Object.keys(otherLanguageMastery).length ? { masteryLanguage, otherLanguageMastery } : { masteryLanguage };
+};
 const getWordSoundsPortableAudioCoverage = (resource) => {
   if (!resource || resource.type !== 'word-sounds') return null;
   const words = Array.isArray(resource.wsPreloadedWords) && resource.wsPreloadedWords.length > 0
@@ -14602,24 +15231,219 @@ const ensureArtifactInstanceId = (artifact, usedIds) => {
   used.add(instanceId);
   return normalized;
 };
-const normalizeArtifactInstanceIds = (items) => {
+// A portable id can name several rows. Only the original owns its legacy answers.
+const _alloInstanceResponseId = item => getArtifactPublicId(item) + '::artifact:' + getArtifactInstanceId(item);
+const _alloLegacyResponseId = item => {
+  const id = _alloSafeArtifactField(item, 'id');
+  const key = _alloSafeArtifactField(item, '_learnerResponseId');
+  return key && getArtifactInstanceId(item) && key === _alloInstanceResponseId(item) ? key : id;
+};
+const _alloMathStableHash = text => {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+  return (hash >>> 0).toString(36);
+};
+// Math must agree with MathHelpers even before the lazy module loads. Answer,
+// annotation, export and submission keys include the first copy's instance.
+const _alloMathResourceKey = item => {
+  const text = (row, key, limit) => {
+    const value = _alloSafeArtifactField(row, key);
+    return typeof value === 'string' || typeof value === 'number' ? String(value).slice(0, limit) : '';
+  };
+  const data = _alloSafeArtifactField(item, 'data');
+  const seed = text(data, 'title', 2000) || text(data, 'problem', 2000) || text(item, 'timestamp', 2000) || 'math';
+  const id = text(item, 'id', 500).trim();
+  const base = !id ? 'legacy-math-' + _alloMathStableHash(seed)
+    : Object.prototype.hasOwnProperty.call(Object.prototype, id) ? 'math-resource-' + _alloMathStableHash(seed + '|' + id) : id;
+  const instance = getArtifactInstanceId(item);
+  return instance ? base + '::artifact:' + instance : base;
+};
+const getArtifactResponseId = item => {
+  const legacy = _alloLegacyResponseId(item);
+  if (_alloSafeArtifactField(item, 'type') !== 'math') return legacy;
+  const instance = getArtifactInstanceId(item);
+  if (!instance) return legacy;
+  // Report and submission resources may already have been projected.
+  if (typeof legacy === 'string' && legacy === item.id && legacy.endsWith('::artifact:' + instance)) return legacy;
+  return _alloMathResourceKey(item);
+};
+// MathView, Directions and older project imports must address the same
+// problems even before the lazy Math module is present.
+const _alloMathProblemKeys = (item, resource) => {
+  const data = item.data;
+  const rows = Array.isArray(data?.problems) ? data.problems.slice(0, 200)
+    : data?.problem != null || data?.question != null ? [{ question: data.problem ?? data.question,
+        answer: data.answer, taskType: data.taskType }] : [];
+  const problems = rows.filter(row => row && typeof row === 'object' && !Array.isArray(row));
+  const used = new Set();
+  return problems.map((row, index) => {
+    const raw = row.id ?? row.problemId;
+    const id = typeof raw === 'string' || typeof raw === 'number' ? String(raw).slice(0, 12000).trim() : '';
+    let base = id;
+    if (!id || Object.prototype.hasOwnProperty.call(Object.prototype, id)) {
+      const seed = id ? resource + '|' + id
+        : [resource, row.question || row.problem || '', row.answer || row.correct_answer || '', row.taskType || ''].join('|');
+      base = (id ? 'problem-id-' : 'problem-') + _alloMathStableHash(seed) + (id ? '' : '-' + index);
+    }
+    let name = base, collision = 0;
+    while (used.has(name)) name = base + '-duplicate-' + index + '-' + (++collision);
+    used.add(name);
+    return name;
+  });
+};
+// Keep a bounded account of practice, never an answer, key, score, hint
+// text or device timestamp. This also runs on a cold submission after load.
+const _alloMathPracticeFor = (work, key) => {
+  const rows = work?._mathPractice;
+  if (!rows || typeof rows !== 'object' || Array.isArray(rows)
+      || !Object.prototype.hasOwnProperty.call(rows, key)
+      || key === 'prototype' || Object.prototype.hasOwnProperty.call(Object.prototype, key)) return null;
+  const row = rows[key];
+  if (!row || typeof row !== 'object' || Array.isArray(row) || row.version !== 1) return null;
+  const { checks, checked, revised, hintsUsed, solutionViewed, credited } = row;
+  if (!Number.isInteger(checks) || checks < 0 || checks > 9999 || !Number.isInteger(hintsUsed)
+      || hintsUsed < 0 || hintsUsed > 3 || ![checked, revised, solutionViewed, credited].every(x => typeof x === 'boolean')
+      || (!checks && (checked || revised || solutionViewed || credited))) return null;
+  return { version: 1, checks, checked, revised, hintsUsed, solutionViewed, credited };
+};
+const _alloWithMathPractice = (work, key, event) => {
+  if (key === '_mathPractice' || key === 'prototype' || Object.prototype.hasOwnProperty.call(Object.prototype, key)
+      || !work || !Object.prototype.hasOwnProperty.call(work, key)
+      || !['string', 'number'].includes(typeof work[key]) || !event) return work;
+  const saved = _alloMathPracticeFor(work, key);
+  const filled = String(work[key]).trim() !== '';
+  const next = saved || { version: 1, checks: 0, checked: false, revised: false, hintsUsed: 0, solutionViewed: false, credited: false };
+  if (event.kind === 'check' && filled && String(work[key]) === event.work) {
+    next.checks = Math.min(9999, next.checks + 1);
+    next.checked = true;
+    next.credited ||= event.credited === true;
+    next.solutionViewed ||= event.solutionViewed === true;
+  } else if (event.kind === 'solution' && next.checked && !next.credited && !next.solutionViewed) {
+    next.solutionViewed = true;
+  } else if (event.kind === 'edit' || event.kind === 'retry') {
+    if (!next.checked && (event.kind === 'retry' || next.revised || !next.checks)
+        && !(filled && event.hintsUsed > next.hintsUsed)) return work;
+    next.checked = false;
+    if (next.checks && event.kind === 'edit') next.revised = true;
+  } else if (!(event.kind === 'hint' && filled && event.hintsUsed > next.hintsUsed)) return work;
+  if (Number.isInteger(event.hintsUsed)) next.hintsUsed = Math.max(next.hintsUsed, Math.min(3, event.hintsUsed));
+  const history = work._mathPractice;
+  if (history != null && (typeof history !== 'object' || Array.isArray(history))) return work;
+  return { ...work, _mathPractice: { ...history, [key]: next } };
+};
+// Older worksheets saved work under the portable id. Problems without an id
+// also used that id in their hash. Re-key both together before exposing work.
+const _alloMathWorkForHistory = (items, answers, keyFor) => {
+  if (!Array.isArray(items) || !answers || typeof answers !== 'object') return answers;
+  const owns = (obj, id) => Object.prototype.hasOwnProperty.call(obj, id);
+  let next = answers;
+  for (const item of items) {
+    if (item?.type !== 'math' || !getArtifactInstanceId(item) || !owns(answers, item.id)
+        || _alloLegacyResponseId(item) !== item.id) continue;
+    const key = keyFor?.(item) || _alloMathResourceKey(item);
+    if (!key || key === String(item.id)) continue;
+    if (next === answers) next = { ...answers };
+    const saved = answers[item.id];
+    delete next[item.id];
+    // An already migrated copy is authoritative, including deliberate clears.
+    if (owns(answers, key) || !saved || typeof saved !== 'object') continue;
+    if (Array.isArray(saved)) {
+      next[key] = saved; // Per-worksheet annotations use the same owner.
+      continue;
+    }
+    const work = { ...saved };
+    const keysFor = resource => _alloMathProblemKeys(item, resource);
+    const oldKeys = keysFor(String(item.id));
+    const claimed = new Set(oldKeys);
+    keysFor(key).forEach((current, index) => {
+      // A numeric problem id can also look like another row's old index.
+      const previous = owns(saved, oldKeys[index]) ? oldKeys[index] : !claimed.has(String(index)) ? String(index) : null;
+      if (previous === null || current === previous || owns(work, current) || !owns(saved, previous)) return;
+      work[current] = saved[previous];
+      delete work[previous];
+      for (const field of ['_mathLineWork', '_mathPractice']) {
+        const map = work[field];
+        if (!map || typeof map !== 'object' || Array.isArray(map) || !owns(map, previous) || owns(map, current)) continue;
+        work[field] = { ...map, [current]: map[previous] };
+        delete work[field][previous];
+      }
+    });
+    next[key] = work;
+  }
+  return next;
+};
+const _alloResponseResource = (item, responses) => {
+  let id = getArtifactResponseId(item);
+  if (item?.type === 'math' && responses && !Object.prototype.hasOwnProperty.call(responses, id)
+      && Object.prototype.hasOwnProperty.call(responses, item.id) && _alloLegacyResponseId(item) === item.id) {
+    // A teacher can review an unmodified older file without importing it first.
+    id = item.id;
+  }
+  return item && id !== item.id ? { ...item, id } : item;
+};
+const normalizeArtifactInstanceIds = (items, previous, copyForReport = false) => {
   try { if (!Array.isArray(items)) return items; }
   catch (_) { return []; }
   const length = _alloArtifactListLength(items);
   if (length < 0) return [];
-  const used = new Set();
+  const used = new Set(), legacyOwners = new Set();
+  const retained = previous ? new Set(previous) : null;
   // Always return a plain bounded array. This is the only reliable way to keep
   // proxy-supplied or own spoofed collection methods out of application state
   // without reading (and potentially invoking) those untrusted properties.
   const normalized = new Array(length);
   for (let index = 0; index < length; index += 1) {
-    let item;
-    try { item = items[index]; }
-    catch (_) { normalized[index] = null; continue; }
-    const next = ensureArtifactInstanceId(item, used);
-    normalized[index] = next;
+    try {
+      const row = items[index];
+      // Editing can attach IDs in place. Reading an older project for a report
+      // must leave the original rows and their response keys intact.
+      normalized[index] = copyForReport && row && typeof row === 'object' && !Array.isArray(row) ? { ...row } : row;
+    }
+    catch (_) { normalized[index] = null; }
+  }
+  // Reserve identities already in the workspace before a newly prepended copy.
+  const assign = index => {
+    const source = normalized[index];
+    let item = ensureArtifactInstanceId(source, used);
+    if (getArtifactInstanceId(item)) {
+      const id = getArtifactPublicId(item);
+      const rawId = _alloSafeArtifactField(item, 'id');
+      const pinned = _alloSafeArtifactField(source, '_learnerResponseId');
+      const scoped = (pinned && pinned === _alloInstanceResponseId(source)) || legacyOwners.has(id)
+        || !id || (typeof rawId === 'string' && /::artifact:artifact-[A-Za-z0-9_-]{8,128}$/.test(rawId))
+        || id === 'prototype' || Object.prototype.hasOwnProperty.call(Object.prototype, id);
+      if (!scoped) legacyOwners.add(id);
+      const key = scoped ? _alloInstanceResponseId(item) : undefined;
+      if (key !== pinned) {
+        try {
+          if (key) Object.defineProperty(item, '_learnerResponseId', { value: key, configurable: true, enumerable: true, writable: true });
+          else delete item._learnerResponseId;
+        } catch (_) {
+          try { item = { ...item, _learnerResponseId: key }; } catch (_) { item = null; }
+        }
+      }
+    }
+    normalized[index] = item;
+  };
+  if (retained) {
+    const added = [];
+    for (let i = 0; i < length; i++) {
+      if (retained.has(normalized[i])) assign(i);
+      else added.push(i);
+    }
+    for (const i of added) assign(i);
+  } else {
+    for (let i = 0; i < length; i++) assign(i);
   }
   return normalized;
+};
+// Some older tools numbered the first assignment 0. The answer store already
+// uses "0" for that key, but several views treat a falsy id as a missing row.
+// Keep numeric and string copies separate before exposing them to those views.
+const normalizeImportedHistory = items => {
+  const rows = normalizeArtifactInstanceIds(items);
+  if (!Array.isArray(rows)) return rows;
+  return rows.map(row => row?.id === 0 ? { ...row, id: '0' } : row);
 };
 const sameArtifactInstance = (left, right) => {
   if (!left || !right) return false;
@@ -14678,13 +15502,99 @@ const removeArtifactInstanceFromList = (items, instanceId, fallbackPublicId) => 
   }
   return next;
 };
+// A recovery snapshot owns its overlays, including intentional clears. Only
+// older snapshots without a map use the flat list on the saved page.
+const _alloCanvasAnnotations = (history, overlays, responses, legacyPage = null, flat = null) => {
+  const hasMap = !!overlays && typeof overlays === 'object' && !Array.isArray(overlays);
+  const byId = hasMap ? _alloMathWorkForHistory(history, overlays) : {};
+  const notes = [];
+  for (const row of history) {
+    const key = getArtifactResponseId(row);
+    if (key == null) continue;
+    if (Object.prototype.hasOwnProperty.call(byId, key) && Array.isArray(byId[key])) {
+      notes.push([key, byId[key]]);
+    } else if (!hasMap && row === legacyPage && Array.isArray(flat) && flat.length) {
+      notes.push([key, flat]);
+    } else if (Array.isArray(responses?.[key]?.annotations)) {
+      notes.push([key, responses[key].annotations.filter(note => note?.author === 'student').slice(0, 60)]);
+    }
+  }
+  return Object.fromEntries(notes);
+};
 if (typeof window !== 'undefined') {
   window.AlloArtifactIdentity = {
     INSTANCE_PROPERTY: ALLO_ARTIFACT_INSTANCE_ID_FIELD,
     getArtifactInstanceId,
     getArtifactPublicId,
+    getArtifactResponseId,
+    responseResource: _alloResponseResource,
+    mathWorkForHistory: _alloMathWorkForHistory,
+    mathProblemKeys: _alloMathProblemKeys,
+    mathPracticeFor: _alloMathPracticeFor,
+    mathResourceKey: _alloMathResourceKey,
+    legacyResponseId: _alloLegacyResponseId,
+    directionsForReview(data) { return _alloNormalizeDirectionsData(data); },
+    projectResponseHistory(items, responses) {
+      return normalizeArtifactInstanceIds(items, null, true).map(item => _alloResponseResource(item, responses));
+    },
+    // Device-wide records must never travel with a different learner's project.
+    learnerAssessmentRecords(source, nickname) {
+      const name = typeof nickname === 'string' ? nickname.trim() : '';
+      const named = !!name && !['__proto__', 'prototype', 'constructor'].includes(name);
+      const rows = list => Array.isArray(list) ? list.filter(r => r && typeof r === 'object' && !Array.isArray(r)) : [];
+      const own = (store, key) => named && store && Object.prototype.hasOwnProperty.call(store, key)
+        ? rows(store[key]) : [];
+      const agrees = r => (r.student == null || r.student === name) && (r.studentName == null || r.studentName === name);
+      const forName = store => {
+        const entries = own(store, name).filter(agrees);
+        return entries.length ? { [name]: entries } : {};
+      };
+      const surveys = source.surveyResponses;
+      const key = 'student_' + name;
+      const list = surveys == null || Array.isArray(surveys);
+      const answers = (list ? rows(surveys) : own(surveys, key)).filter(r => named && agrees(r)
+        && (!r.type || r.type === 'student') && (r.respondent === name || (!list && r.respondent == null)));
+      const records = {
+        probeHistory: forName(source.probeHistory),
+        interventionLogs: forName(source.interventionLogs),
+        externalCBMScores: forName(source.externalCBMScores),
+        surveyResponses: list ? answers : answers.length ? { [key]: answers } : {},
+        fidelityLog: rows(source.fidelityLog).filter(r => named && name !== 'Unknown' && r.student === name && agrees(r)),
+        sessionCounter: undefined
+      };
+      // Older project files can contain other learners' practice rows. A single
+      // legacy UID may be the file owner's only tag, even on a different device.
+      const ws = source.wordSoundsState;
+      if (ws && Array.isArray(ws.history)) {
+        const id = row => String(row?.learnerId ?? '').trim();
+        const tags = new Set(ws.history.map(id).filter(Boolean));
+        const uid = source.conceptMastery?.nickname === name ? source.conceptMastery.uid : null;
+        const matches = tag => named && (tag === name || (uid && tag === uid));
+        const identified = tags.size > 1 || [...tags].some(tag => matches(tag) || uid ||
+          [source.probeHistory, source.externalCBMScores, source.interventionLogs].some(store =>
+            store && Object.prototype.hasOwnProperty.call(store, tag)));
+        if (identified) {
+          const history = ws.history.filter(row => matches(id(row)));
+          if (history.length !== ws.history.length) {
+            records.wordSoundsState = {
+              history, families: ws.families, audioLibrary: ws.audioLibrary,
+              sessionScore: { correct: 0, total: 0, streak: 0 },
+              badges: [], dailyProgress: {}, confusionPatterns: {}, phonemeMastery: {}
+            };
+            const summary = source.studentProgressSummary;
+            if (summary?.academic) {
+              const academic = { ...summary.academic };
+              for (const field of Object.keys(academic)) if (field.startsWith('wordSounds')) delete academic[field];
+              records.studentProgressSummary = { ...summary, academic };
+            }
+          }
+        }
+      }
+      return records;
+    },
     ensureArtifactInstanceId,
     normalizeArtifactInstanceIds,
+    normalizeImportedHistory,
     sameArtifactInstance,
     findArtifactInstanceIndex,
     removeArtifactInstanceFromList,
@@ -14715,13 +15625,31 @@ const AlloFlowContent = () => {
   // closures. Built once per render; the handler set is created lazily per render.
   const __alloHostDeps = {
     nativeLanguageDefaultsVersion: 1,
+    get pendingOriginalReadRef() { return pendingOriginalReadRef; },
+    get followLessonReadingVersion() { return followLessonReadingVersion; },
+    get importedStudentProjectRef() { return importedStudentProjectRef; },
+    get startLearnerWorkspace() { return startLearnerWorkspace; },
+    get restoreProjectDirections() { return restoreProjectDirections; },
+    get normalizeImportedHistory() { return normalizeImportedHistory; },
+    get directionsProgress() { return directionsProgress; },
+    get setDirectionsProgress() { return setDirectionsProgress; },
+    get studentWorkActorRef() { return studentWorkActorRef; },
+    get hydratedAnnoIdsRef() { return hydratedAnnoIdsRef; },
+    get canvasAnnotations() { return _alloCanvasAnnotations; },
+    get setPersistedLessonDNAState() { return setPersistedLessonDNAState; },
+    get setSourceReplacement() { return setSourceReplacement; },
+    get setSourceCheckText() { return setSourceCheckText; },
+    get setSourceViewOpen() { return setSourceViewOpen; },
+    get setSourceProjectRevision() { return setSourceProjectRevision; },
+    get sourceStampSeenRef() { return sourceStampSeenRef; },
+    get ADVENTURE_INITIAL() { return ADVENTURE_INITIAL; },
     get appLanguage() { return currentUiLanguage; },
     get ORF_SCREENING_PASSAGES() { return window.ORF_SCREENING_PASSAGES; },
     get handleLoadProject() { return handleLoadProjectKeepMap; },
     get ALLOHAVEN_CLASSROOM_REWARD_REASONS() { return ALLOHAVEN_CLASSROOM_REWARD_REASONS; }, get ALLOHAVEN_CLASSROOM_REWARD_REASON_IDS() { return ALLOHAVEN_CLASSROOM_REWARD_REASON_IDS; }, get ALLOHAVEN_RECOGNITION_CAPS() { return ALLOHAVEN_RECOGNITION_CAPS; }, get ALLO_AAC_PACK_AUDIO_CHARS() { return ALLO_AAC_PACK_AUDIO_CHARS; },
     get ALLO_AAC_PACK_AUDIO_ITEM_CHARS() { return ALLO_AAC_PACK_AUDIO_ITEM_CHARS; }, get ALLO_AAC_PACK_IMAGE_CHARS() { return ALLO_AAC_PACK_IMAGE_CHARS; }, get ALLO_AAC_PACK_IMAGE_ITEM_CHARS() { return ALLO_AAC_PACK_IMAGE_ITEM_CHARS; }, get ALLO_ARTIFACT_INSTANCE_ID_FIELD() { return ALLO_ARTIFACT_INSTANCE_ID_FIELD; },
     get ALLO_BLUEPRINT_CAPABILITY_FINGERPRINT() { return ALLO_BLUEPRINT_CAPABILITY_FINGERPRINT; }, get ALLO_GENERATION_METRICS() { return ALLO_GENERATION_METRICS; }, get ALLO_MB_ADMIN_KEY() { return ALLO_MB_ADMIN_KEY; }, get ALLO_MB_LIVE_KEY() { return ALLO_MB_LIVE_KEY; },
-    get ALLO_MB_URL_KEY() { return ALLO_MB_URL_KEY; }, get ALLO_MB_VERSION_KEY() { return ALLO_MB_VERSION_KEY; }, get ALLO_PDF_REMEDIATION_CACHE() { return ALLO_PDF_REMEDIATION_CACHE; }, get ALLO_SCHOOL_REWARDS_PORTAL_URL_KEY() { return ALLO_SCHOOL_REWARDS_PORTAL_URL_KEY; },
+    get ALLO_MB_URL_KEY() { return ALLO_MB_URL_KEY; }, get ALLO_PDF_REMEDIATION_CACHE() { return ALLO_PDF_REMEDIATION_CACHE; }, get ALLO_SCHOOL_REWARDS_PORTAL_URL_KEY() { return ALLO_SCHOOL_REWARDS_PORTAL_URL_KEY; },
     get ALLO_STORAGE_INVENTORY() { return ALLO_STORAGE_INVENTORY; }, get ALLO_STORAGE_RETENTION_POLICY_KEY() { return ALLO_STORAGE_RETENTION_POLICY_KEY; }, get ALLO_WORKSPACE_RECOVERY() { return ALLO_WORKSPACE_RECOVERY; }, get ALLO_WORKSPACE_RECOVERY_KEY() { return ALLO_WORKSPACE_RECOVERY_KEY; },
     get ALLO_WORKSPACE_RECOVERY_NAMESPACE() { return ALLO_WORKSPACE_RECOVERY_NAMESPACE; }, get BUILDER_PROJECT_DRAFT_MAX_BYTES() { return BUILDER_PROJECT_DRAFT_MAX_BYTES; }, get BUILDER_PROJECT_DRAFT_MAX_STORED_BYTES() { return BUILDER_PROJECT_DRAFT_MAX_STORED_BYTES; }, get CS_GENERATED_ITEM_BUDGET() { return CS_GENERATED_ITEM_BUDGET; },
     get DEFAULT_EXPORT_CONFIG() { return DEFAULT_EXPORT_CONFIG; }, get DIGITAL_RUBRIC_CONSTRAINT() { return DIGITAL_RUBRIC_CONSTRAINT; }, get DOMException() { return DOMException; }, get DOM_TO_TOOL_ID_MAP() { return DOM_TO_TOOL_ID_MAP; },
@@ -14745,6 +15673,7 @@ const AlloFlowContent = () => {
     get _alloMiscHandlersDeps() { return _alloMiscHandlersDeps; }, get _alloNormalizeAlignmentGraphExportForHost() { return _alloNormalizeAlignmentGraphExportForHost; }, get _alloNormalizeDirectionsData() { return _alloNormalizeDirectionsData; }, get _alloNormalizePortableAacBoardPackage() { return _alloNormalizePortableAacBoardPackage; },
     get _alloNormalizeStudentProjectSettings() { return _alloNormalizeStudentProjectSettings; }, get _alloProvenanceApi() { return _alloProvenanceApi; }, get _alloQuickHash() { return _alloQuickHash; }, get _alloRandomToken() { return _alloRandomToken; },
     get _alloReadVisualSupportCollection() { return _alloReadVisualSupportCollection; }, get _alloReadingSourceChoice() { return _alloReadingSourceChoice; }, get _alloRefreshWorkStory() { return _alloRefreshWorkStory; }, get _alloRequestStemPlugin() { return _alloRequestStemPlugin; },
+    get _alloResolveExportMailboxTarget() { return _alloResolveExportMailboxTarget; },
     get _alloResolveHostedShareMailbox() { return _alloResolveHostedShareMailbox; }, get _alloRunActivityGeneration() { return _alloRunActivityGeneration; }, get _alloRunGenerate() { return _alloRunGenerate; }, get _alloSafeArtifactField() { return _alloSafeArtifactField; },
     get _alloSafeArtifactPublicIdValue() { return _alloSafeArtifactPublicIdValue; }, get _alloSerializeResourceForStudentPack() { return _alloSerializeResourceForStudentPack; }, get _alloSessionSyncTrace() { return _alloSessionSyncTrace; }, get _alloSplitPackChunks() { return _alloSplitPackChunks; },
     get _alloStampBrainstormDerivative() { return _alloStampBrainstormDerivative; }, get _alloStudentSafeResources() { return _alloStudentSafeResources; }, get _alloUpdateBrainstormActivity() { return _alloUpdateBrainstormActivity; }, get _alloWriteVisualSupportCollection() { return _alloWriteVisualSupportCollection; },
@@ -14805,7 +15734,8 @@ const AlloFlowContent = () => {
     get generateBingoCards() { return generateBingoCards; }, get generateFullPackHTML() { return generateFullPackHTML; }, get generateSessionCode() { return generateSessionCode; }, get generateUUID() { return generateUUID; },
     get generateVisualPlan() { return generateVisualPlan; }, get generatedContent() { return generatedContent; }, get generatedTerms() { return generatedTerms; }, get generationSourceChoiceContextRef() { return generationSourceChoiceContextRef; },
     get getAlloHavenSessionRecognitionTokens() { return getAlloHavenSessionRecognitionTokens; }, get getArtifactInstanceId() { return getArtifactInstanceId; }, get getArtifactPublicId() { return getArtifactPublicId; }, get getBilingualPromptInstruction() { return getBilingualPromptInstruction; },
-    get getBuilderExportableHistory() { return getBuilderExportableHistory; }, get getBuilderHistory() { return getBuilderHistory; }, get getBuilderSkippedResources() { return getBuilderSkippedResources; }, get getCanvasRecoveryVaultController() { return getCanvasRecoveryVaultController; },
+    get getArtifactResponseId() { return getArtifactResponseId; },
+    get getBuilderExportableHistory() { return () => _exportReturnRef.current.getBuilderExportableHistory(); }, get getBuilderHistory() { return getBuilderHistory; }, get getBuilderSkippedResources() { return getBuilderSkippedResources; }, get getCanvasRecoveryVaultController() { return getCanvasRecoveryVaultController; },
     get getDefaultTitle() { return getDefaultTitle; }, get getDoc() { return getDoc; }, get getEducatorAccessCodeApi() { return getEducatorAccessCodeApi; }, get getEndSessionSummaryApi() { return getEndSessionSummaryApi; },
     get getExportableHistory() { return getExportableHistory; }, get getFilteredHistory() { return getFilteredHistory; }, get getLiveOrganizerReadiness() { return getLiveOrganizerReadiness; }, get getLiveOrganizerResourceRevision() { return getLiveOrganizerResourceRevision; },
     get getMathResourceStateKey() { return getMathResourceStateKey; }, get getMathStoredProblemKeys() { return getMathStoredProblemKeys; }, get getPersonaVoiceOptions() { return getPersonaVoiceOptions; }, get getReadableContent() { return getReadableContent; },
@@ -14841,6 +15771,7 @@ const AlloFlowContent = () => {
     get liveResourceHydrationAttemptsRef() { return liveResourceHydrationAttemptsRef; }, get liveResourceHydrationRetryTimerRef() { return liveResourceHydrationRetryTimerRef; }, get liveSessionCommandStateRef() { return liveSessionCommandStateRef; }, get loadProjectFromJson() { return loadProjectFromJson; },
     get mapContainerRef() { return mapContainerRef; }, get markGuidedDeliveryEvidence() { return markGuidedDeliveryEvidence; }, get markGuidedStepDone() { return markGuidedStepDone; }, get markOrganizerLayoutEdited() { return markOrganizerLayoutEdited; },
     get mathActiveResourceKeyRef() { return mathActiveResourceKeyRef; }, get mathSelfGradeContextKey() { return mathSelfGradeContextKey; }, get mathSelfGradeSubmissionRef() { return mathSelfGradeSubmissionRef; }, get mathStudentAnswers() { return mathStudentAnswers; },
+    get mbRemember() { return mbRemember; },
     get mbAdminInput() { return mbAdminInput; }, get mbConfig() { return mbConfig; }, get mbDirectionsDraft() { return mbDirectionsDraft; }, get mbHostRequestGenerationRef() { return mbHostRequestGenerationRef; },
     get mbHostedAssignment() { return mbHostedAssignment; }, get mbLive() { return mbLive; }, get mbMode() { return mbMode; }, get mbNicknameRef() { return mbNicknameRef; },
     get mbPackItemsRef() { return mbPackItemsRef; }, get mbPeersRef() { return mbPeersRef; }, get mbPendingHostRequestRef() { return mbPendingHostRequestRef; }, get mbRoster() { return mbRoster; },
@@ -14865,7 +15796,7 @@ const AlloFlowContent = () => {
     get qrShareModal() { return qrShareModal; }, get queueCanvasRecoveryStorage() { return queueCanvasRecoveryStorage; }, get quickGroupGradeOptions() { return quickGroupGradeOptions; }, get quickGroupLanguageOptions() { return quickGroupLanguageOptions; },
     get quickRosterRef() { return quickRosterRef; }, get quizAnswerMatches() { return quizAnswerMatches; }, get quizGuestRef() { return quizGuestRef; }, get quizMergedAllResponses() { return quizMergedAllResponses; },
     get quizSelectedOption() { return quizSelectedOption; }, get readSavedFollowUpLiveSessionIdentity() { return readSavedFollowUpLiveSessionIdentity; }, get readUnlockedCanvasRecoveryVaultStore() { return readUnlockedCanvasRecoveryVaultStore; }, get readingLibraryIndexPromiseRef() { return readingLibraryIndexPromiseRef; },
-    get readingProfileScope() { return readingProfileScope; }, get recentQrShares() { return recentQrShares; }, get recognitionRef() { return recognitionRef; }, get recordGameCompletion() { return recordGameCompletion; },
+    get readingProfileScope() { return readingProfileScope; }, get recognitionRef() { return recognitionRef; }, get recordGameCompletion() { return recordGameCompletion; },
     get recordSourceProvenance() { return recordSourceProvenance; }, get refreshAlloModelStatus() { return refreshAlloModelStatus; }, get rehydrateVerificationHtmlBinding() { return rehydrateVerificationHtmlBinding; }, get removeArtifactInstanceFromList() { return removeArtifactInstanceFromList; },
     get reportBuilderResourceProblem() { return reportBuilderResourceProblem; }, get requestExportPreviewModules() { return requestExportPreviewModules; }, get requestPdfAuditModules() { return requestPdfAuditModules; }, get requestReadingSupportTransition() { return requestReadingSupportTransition; },
     get requestSessionManagementModule() { return requestSessionManagementModule; }, get requestWordSoundsAudioConfirmation() { return requestWordSoundsAudioConfirmation; }, get resetAllMathRuntimeState() { return resetAllMathRuntimeState; }, get resolveAiCapability() { return resolveAiCapability; },
@@ -15017,6 +15948,7 @@ const AlloFlowContent = () => {
     get urlSearchQuery() { return urlSearchQuery; }, get urlToFetch() { return urlToFetch; }, get useEmojis() { return useEmojis; }, get useLowQualityVisuals() { return useLowQualityVisuals; },
     get user() { return user; }, get validateDraftQuality() { return validateDraftQuality; }, get videoTranscriptSourceContext() { return videoTranscriptSourceContext; }, get visualCustomStyle() { return visualCustomStyle; },
     get visualStyle() { return visualStyle; }, get visualSupportsPayloadRef() { return visualSupportsPayloadRef; }, get voiceAudioRegistryRef() { return voiceAudioRegistryRef; }, get voiceCapTimeoutRef() { return voiceCapTimeoutRef; },
+    get voiceCaptureRef() { return voiceCaptureRef; },
     get voiceRecording() { return voiceRecording; }, get voiceSpeed() { return voiceSpeed; }, get voiceStartTimeRef() { return voiceStartTimeRef; }, get voiceTickRef() { return voiceTickRef; },
     get voiceVolume() { return voiceVolume; }, get walkthroughActive() { return walkthroughActive; }, get walkthroughAutoDelayRef() { return walkthroughAutoDelayRef; }, get walkthroughAutoPlay() { return walkthroughAutoPlay; },
     get walkthroughAutoPlayRef() { return walkthroughAutoPlayRef; }, get walkthroughAutoReadRef() { return walkthroughAutoReadRef; }, get walkthroughAutoTimerRef() { return walkthroughAutoTimerRef; }, get walkthroughHistoryRef() { return walkthroughHistoryRef; },
@@ -15028,12 +15960,46 @@ const AlloFlowContent = () => {
   // A click that lands before its module waits for it (promoted past the parked
   // queue) instead of throwing; a failed or timed-out wait says so, nothing changed.
   // [registry name, AlloModules key, soft]: a soft module that failed does not block.
-  const _alloAwaitModules = (mods, label, diagnosticId) => {
+  const _alloSetModuleWaitIndicator = (label, active) => {
+    try {
+      if (typeof document === 'undefined' || !document.body) return;
+      const w = window.__alloModuleWaitLabels || (window.__alloModuleWaitLabels = new Set());
+      if (active) w.add(label || 'this tool'); else w.delete(label || 'this tool');
+      let el = document.getElementById('allo-module-loading-pill');
+      if (!w.size) {
+        if (el) el.remove();
+        if (document.body.dataset.alloWaitCursor === '1') { document.body.style.cursor = ''; delete document.body.dataset.alloWaitCursor; }
+        return;
+      }
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'allo-module-loading-pill';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+        el.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#1e1b4b;color:#fff;font:600 13px/1.2 system-ui,sans-serif;box-shadow:0 10px 28px rgba(15,23,42,.35);pointer-events:none';
+        const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const spin = document.createElement('span');
+        spin.setAttribute('aria-hidden', 'true');
+        spin.style.cssText = 'width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;display:inline-block;' + (reduce ? '' : 'animation:spin 0.8s linear infinite');
+        const txt = document.createElement('span');
+        txt.id = 'allo-module-loading-pill-text';
+        el.appendChild(spin); el.appendChild(txt);
+        document.body.appendChild(el);
+      }
+      const txtEl = el.querySelector('#allo-module-loading-pill-text');
+      const current = Array.from(w)[w.size - 1];
+      if (txtEl) txtEl.textContent = t('toasts.getting_ready', { name: current }) || ('Loading ' + current + '…');
+      document.body.dataset.alloWaitCursor = '1';
+      document.body.style.cursor = 'progress';
+      return el.isConnected && !!txtEl?.textContent;
+    } catch (_) {}
+  };
+  const _alloAwaitModules = (mods, label, diagnosticId, { background = false } = {}) => {
     const settled = m => !!(window.AlloModules && window.AlloModules[m[1]]) || (m[2] && window.__alloModuleRegistry?.[m[0]]?.status === 'failed');
     const missing = mods.filter(m => !settled(m));
     if (!missing.length) return Promise.resolve();
     const waits = window.__alloModuleWaitToasts || (window.__alloModuleWaitToasts = {});
-    const done = () => { delete waits[label]; };
+    const done = () => { if (!background) { delete waits[label]; if (typeof _alloSetModuleWaitIndicator === 'function') _alloSetModuleWaitIndicator(label, false); } };
     const fail = error => {
       done();
       const message = 'Could not finish loading ' + label + '. Nothing was changed. Check the connection, then try again.';
@@ -15042,7 +16008,13 @@ const AlloFlowContent = () => {
     };
     const ensure = window.__alloEnsureLazyModule;
     if (typeof ensure !== 'function') return Promise.reject(new Error('Module loader unavailable')).catch(fail);
-    if (!waits[label]) { waits[label] = true; try { addToast(t('toasts.getting_ready', { name: label }) || ('Getting ' + label + ' ready…'), 'info'); } catch (_) {} }
+    // The live indicator is removed on completion. A second timed notice
+    // would still say "getting ready" after the editor had opened.
+    const loadingShown = !background && typeof _alloSetModuleWaitIndicator === 'function' && _alloSetModuleWaitIndicator(label, true);
+    if (!background && !loadingShown && !waits[label]) {
+      waits[label] = true;
+      try { addToast(t('toasts.getting_ready', { name: label }) || ('Getting ' + label + ' ready…'), 'info'); } catch (_) {}
+    }
     return Promise.all(missing.map(m => ensure(m[0], () => window.__alloPromoteModule && window.__alloPromoteModule(m[0]), m[1], diagnosticId)
       .catch(error => { if (!m[2]) throw error; }))).then(done, fail);
   };
@@ -15239,7 +16211,8 @@ const AlloFlowContent = () => {
                     ], "idbKeyval")
                 ]);
                 if (cancelled) return false;
-                await _alloAwaitModules([['UtilsPure', 'UtilsPure']], 'saved work storage');
+                // Startup runs automatically. Keep failures visible without a routine progress pop-up.
+                await _alloAwaitModules([['UtilsPure', 'UtilsPure']], 'saved work storage', undefined, { background: true });
                 if (cancelled) return false;
                 setLzLoaded(true);
                 setIsStorageDisabled(false);
@@ -15347,6 +16320,12 @@ const AlloFlowContent = () => {
     }
     return () => clearInterval(interval);
   }, [isStudyTimerRunning, studyTimeLeft]);
+  const [liveSessionTimer, setLiveSessionTimer] = useState(null);
+  const [liveTimerNow, setLiveTimerNow] = useState(() => Date.now());
+  const [dismissedLiveTimerEndsAt, setDismissedLiveTimerEndsAt] = useState(0);
+  const activeLiveTimerRef = useRef(null);
+  const chimedLiveTimerEndsAtRef = useRef(0);
+  const lastBroadcastTimerKeyRef = useRef('');
   const [showUDLGuide, setShowUDLGuide] = useState(false);
   const [isConversationMode, setIsConversationMode] = useState(false);
   const [udlInput, setUdlInput] = useState('');
@@ -15382,11 +16361,12 @@ const AlloFlowContent = () => {
   const isSystemAudioActiveRef = useRef(false);
   const lastAudioEndTimeRef = useRef(0);
   const playbackTimeoutRef = useRef(null);
-  const [selectedVoice, setSelectedVoice] = useState(() => {
+  const resolveSavedVoicePreference = () => {
       if (typeof window !== 'undefined') {
           if (_isCanvasEnv) {
               const saved = safeGetItem('allo_voice_preference');
               if (saved) {
+                  if (saved === 'browser') return saved;
                   if (AVAILABLE_VOICES.length === 0 && KOKORO_VOICES.length === 0) return saved;
                   // A Kokoro voice is ALWAYS valid: the engine is local and
                   // needs no backend or key (same reasoning as the desktop
@@ -15417,6 +16397,7 @@ const AlloFlowContent = () => {
           const isLocalBackend = !!(cfg?.backend && cfg.backend !== 'gemini');
           const saved = safeGetItem('allo_voice_preference');
           if (saved) {
+              if (saved === 'browser') return saved;
               if (AVAILABLE_VOICES.length === 0 && KOKORO_VOICES.length === 0) return saved;
               // A saved Kokoro voice is ALWAYS valid outside Canvas — the
               // engine is local and needs no backend or key (mirrors the
@@ -15425,6 +16406,8 @@ const AlloFlowContent = () => {
               if (_isDesktopBundledApp && isLocalBackend && saved === 'alloy') return 'af_heart';
               if (isLocalBackend) return saved; // Edge TTS voices are free-form
               if (AVAILABLE_VOICES.map(v => v.toLowerCase()).includes(saved.toLowerCase())) return saved;
+              if (KOKORO_VOICES.some(v => v.id === saved)) return saved;
+              if (AVAILABLE_VOICES.length === 0 || KOKORO_VOICES.length === 0) return saved;
               console.warn('[Voice] Saved voice "' + saved + '" is not a valid Gemini voice. Resetting to Kore.');
               safeSetItem('allo_voice_preference', 'Kore');
           }
@@ -15433,7 +16416,9 @@ const AlloFlowContent = () => {
           return 'Kore';
       }
       return 'Kore';
-  });
+  };
+  const userPickedVoiceRef = useRef(false);
+  const [selectedVoice, setSelectedVoice] = useState(resolveSavedVoicePreference);
   // Persist a DELIBERATE choice immediately. The effect below guards against a
   // transient default clobbering a stored preference, but it cannot tell that
   // case apart from a real pick, so a voice chosen before the catalogs load was
@@ -15441,6 +16426,7 @@ const AlloFlowContent = () => {
   // Going through here says "a human chose this", which the effect cannot know.
   const chooseVoice = useCallback((value) => {
       const next = typeof value === 'function' ? value(selectedVoice) : value;
+      userPickedVoiceRef.current = true;
       setSelectedVoice(next);
       try { if (next) safeSetItem('allo_voice_preference', next); } catch (_) {}
   }, [selectedVoice]);
@@ -15449,11 +16435,27 @@ const AlloFlowContent = () => {
       // catalogs have not loaded yet, a validator fallback can equal 'Kore'
       // while storage holds the user's real pick; writing here would make that
       // reset permanent instead of recoverable on the next load.
+      // Likewise on Canvas, before allo-prefs-hydrated completes, localStorage
+      // starts empty — writing the boot default would block hydration from
+      // restoring the saved voice and overwrite it on the next snapshot.
       const storedVoice = safeGetItem('allo_voice_preference');
       const catalogsReady = (AVAILABLE_VOICES.length > 0 || KOKORO_VOICES.length > 0);
+      if (_isCanvasEnv && !window.__alloPrefsHydrated && !userPickedVoiceRef.current) return;
       if (storedVoice && storedVoice !== selectedVoice && !catalogsReady) return;
       safeSetItem('allo_voice_preference', selectedVoice);
   }, [selectedVoice]);
+  useEffect(() => {
+      if (typeof window === 'undefined') return undefined;
+      const onPrefsHydrated = () => {
+          if (userPickedVoiceRef.current) return;
+          const saved = safeGetItem('allo_voice_preference');
+          if (!saved) return;
+          const restored = resolveSavedVoicePreference();
+          if (restored) setSelectedVoice(prev => (prev === restored ? prev : restored));
+      };
+      window.addEventListener('allo-prefs-hydrated', onPrefsHydrated);
+      return () => window.removeEventListener('allo-prefs-hydrated', onPrefsHydrated);
+  }, []);
   useEffect(() => {
     return () => {
         if (activeBlobUrlsRef.current.size > 0) {
@@ -15542,6 +16544,7 @@ const AlloFlowContent = () => {
   }, []);
   const [isTeacherMode, _setIsTeacherMode] = useState(true);
   const teacherModeRef = useRef(isTeacherMode); teacherModeRef.current = isTeacherMode;
+  const headerSessionRef = useRef(null); // Reading Focus temporarily unmounts HeaderBar.
   useEffect(() => {
       const context = () => ({ isCanvas: _isCanvasEnv, learner: !teacherModeRef.current || _alloHasAnyStudentEntry() });
       window.__alloSensitiveWorkspaceContext = context;
@@ -16462,6 +17465,10 @@ const AlloFlowContent = () => {
   const studentWorkHydrationGenerationRef = useRef(0);
   const studentWorkSessionRef = useRef(null);
   const studentWorkLatestRef = useRef(studentResponses);
+  // Project imports update state before any async role change completes.
+  // Their progress belongs to the portable file, not the device-wide caches.
+  const importedStudentProjectRef = useRef(false);
+  const resettingLearnerActivityRef = useRef(false);
   const studentWorkActorRef = useRef('');
   const studentWorkEligibleRef = useRef(false);
   const studentWorkResetRequestedRef = useRef(false);
@@ -16693,20 +17700,72 @@ const AlloFlowContent = () => {
   // amended): a student-facing delete is the same opt-out in another coat, and
   // it had already gone stale — it called setWorkStoryIncluded, which no longer
   // exists. Amendment and deletion run through the district under FERPA.
+  const activeResponseId = getArtifactResponseId(generatedContent);
+  const activeStudentResponses = activeResponseId === generatedContent?.id ? studentResponses
+      : { [generatedContent.id]: studentResponses[activeResponseId] };
+  // Older views call a React setter with a map indexed by the portable id.
+  const setActiveStudentResponses = useCallback(update => {
+      const id = generatedContent?.id;
+      if (id === activeResponseId) return setStudentResponses(update);
+      setStudentResponses(prev => {
+          const before = { [id]: prev[activeResponseId] };
+          const after = typeof update === 'function' ? update(before) : update;
+          if (before === after || before[id] === after?.[id]) return prev;
+          return { ...prev, [activeResponseId]: after[id] };
+      });
+  }, [generatedContent?.id, activeResponseId]);
   const handleStudentInput = (resourceId, questionKey, value) => {
-      _alloNoteStudentText(resourceId, questionKey, value);
-      setStudentResponses(prev => ({
-          ...prev,
-          [resourceId]: {
-              ...(prev[resourceId] || {}),
-              [questionKey]: value
+      const key = resourceId === generatedContent?.id ? activeResponseId : resourceId;
+      const mathWork = generatedContent?.type === 'math' && key === mathSelfGradeContextKey;
+      _alloNoteStudentText(key, questionKey, value);
+      setStudentResponses(prev => {
+          const current = mathWork ? _alloMathWorkForHistory([generatedContent], prev, () => key) : prev;
+          if (generatedContent?.type === 'sentence-frames' && key === activeResponseId && current[key]?._writingReview &&
+              current[key][questionKey] !== value && /^(?:paragraph-)?\d+$/.test(String(questionKey))) {
+              const { _writingReview, ...draft } = current[key];
+              return { ...current, [key]: { ...draft, [questionKey]: value } };
           }
-      }));
+          let work = { ...current[key], [questionKey]: value };
+          if (mathWork && work._mathLineWork && typeof work._mathLineWork === 'object'
+            && Object.prototype.hasOwnProperty.call(work._mathLineWork, questionKey)) {
+              work._mathLineWork = { ...work._mathLineWork };
+              delete work._mathLineWork[questionKey];
+              if (!Object.keys(work._mathLineWork).length) delete work._mathLineWork;
+          }
+          if (mathWork && current[key]?.[questionKey] !== value && !isTeacherMode && !effectiveMathSelfGradeMode
+              && !getMathStoredProblemKeys(generatedContent).some(id => id.trim() === '_mathPractice')) {
+              work = _alloWithMathPractice(work, questionKey, {
+                  kind: 'edit', hintsUsed: mathHintData[key]?.[questionKey]?.count
+              });
+          }
+          return { ...current, [key]: work };
+      });
   };
   const [mathCheckResults, setMathCheckResults] = useState({});
+  // Persist only the actions the student actually took. A late hint or
+  // delayed check cannot recreate a deleted problem or change another copy.
+  const mathPracticeDeps = (resourceId, questionKey) => {
+    if (!resourceId || resourceId !== mathSelfGradeContextKey || effectiveMathSelfGradeMode || isTeacherMode
+        || getMathStoredProblemKeys(generatedContent).some(key => key.trim() === '_mathPractice')) return {};
+    const read = responses => _alloMathWorkForHistory([generatedContent], responses, () => resourceId);
+    return {
+      practice: _alloMathPracticeFor(read(studentResponses)[resourceId], questionKey),
+      onPractice: (event, stillCurrent) => {
+        if (mathActiveResourceKeyRef.current !== resourceId) return;
+        setStudentResponses(prev => {
+          if (mathActiveResourceKeyRef.current !== resourceId || (stillCurrent && !stillCurrent())) return prev;
+          const current = read(prev), before = current[resourceId];
+          const work = _alloWithMathPractice(before, questionKey, event);
+          return work === before ? prev : { ...current, [resourceId]: work };
+        });
+      }
+    };
+  };
   const handleCheckMathWork = async (resourceId, problemIdx, question, correctAnswer, steps, studentWork) => {
     const _m = window.AlloModules && window.AlloModules.MathHelpers;
     if (_m && typeof _m.handleCheckMathWork === "function") return _m.handleCheckMathWork(resourceId, problemIdx, question, correctAnswer, steps, studentWork, {
+        ...mathPracticeDeps(resourceId, problemIdx),
+        inlineFeedback: true,
         mathCheckResults,
         mathHintData,
         setMathCheckResults,
@@ -16720,13 +17779,17 @@ const AlloFlowContent = () => {
     throw new Error("[handleCheckMathWork] MathHelpers module not loaded - reload the page");
   };
   const handleResetMathCheck = (resourceId, problemIdx) => {
+      mathPracticeDeps(resourceId, problemIdx).onPractice?.({ kind: 'retry' });
       setMathCheckResults(prev => {
-          const previousResult = prev[resourceId]?.[problemIdx] || {};
+          const previousResult = { ...prev[resourceId]?.[problemIdx] };
+          delete previousResult.nonEffort;
+          delete previousResult.capsApplied;
+          delete previousResult.fastPath;
           return {
               ...prev,
               [resourceId]: {
                   ...(prev[resourceId] || {}),
-                  [problemIdx]: { ...previousResult, checking: false, verdict: null, score: 0, feedback: '', checked: false }
+                  [problemIdx]: { ...previousResult, checking: false, verdict: null, score: 0, feedback: '', checked: false, xpEarned: 0 }
               }
           };
       });
@@ -16735,6 +17798,8 @@ const [mathHintData, setMathHintData] = useState({});
 const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer, steps) => {
   const _m = window.AlloModules && window.AlloModules.MathHelpers;
   if (_m && typeof _m.handleGetMathHint === "function") return _m.handleGetMathHint(resourceId, problemIdx, question, correctAnswer, steps, {
+      ...mathPracticeDeps(resourceId, problemIdx),
+      inlineFeedback: true,
       mathHintData,
       studentResponses,
       setMathHintData,
@@ -16827,7 +17892,14 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
   const [showReportWriter, setShowReportWriter] = useState(false);
   const [showCinematicStudio, setShowCinematicStudio] = useState(false);
   const [isSymbolStudioOpen, _setIsSymbolStudioOpenRaw] = useState(false);
-  const setIsSymbolStudioOpen = React.useCallback((v) => { if (v && window.__alloLazySymbolStudio) { try { window.__alloLazySymbolStudio(); } catch(_) {} } _setIsSymbolStudioOpenRaw(v); }, []);
+  const [symbolStudioInitialTab, setSymbolStudioInitialTab] = useState();
+  const setIsSymbolStudioOpen = React.useCallback((v, tab) => {
+    // An explicit task can choose the opening tab. Generic launches and
+    // dismissal clear that choice without touching the learner's draft.
+    setSymbolStudioInitialTab(v === true && ['schedule', 'quickboards', 'board'].includes(tab) ? tab : undefined);
+    if (v && window.__alloLazySymbolStudio) { try { window.__alloLazySymbolStudio(); } catch (_) {} }
+    _setIsSymbolStudioOpenRaw(v);
+  }, []);
   // Video Studio (2026-07-02): teacher screen-recorder/editor in a companion window (veraPDF popup pattern).
   const [isVideoStudioOpen, _setIsVideoStudioOpenRaw] = useState(false);
   const setIsVideoStudioOpen = React.useCallback((v) => { if (v && window.__alloLazyVideoStudio) { try { window.__alloLazyVideoStudio(); } catch(_) {} } _setIsVideoStudioOpenRaw(v); }, []);
@@ -16855,6 +17927,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     return () => { try { delete window.__alloOpenWordSoundsWorksheetInStudio; } catch (_) {} };
   }, [isAlloStudioOpen, setIsAlloStudioOpen]);
   const [isAlloHavenOpen, _setIsAlloHavenOpenRaw] = useState(false);
+  const [allohavenMode, setAllohavenMode] = useState('classic');
   // Lazy-load AlloHaven host module + arcade-mode plugins on first open.
   // The host module is the largest single file in the bundle (~1.1 MB), so
   // deferring it until the cozy-room is actually opened is a big cold-load win.
@@ -17166,7 +18239,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     // safety net for other components.
     if (window.__alloCdnBootstrapped) return;
     window.__alloCdnBootstrapped = true;
-    var pluginCdnVersion = 'e9d9c7cb2b19057ef4cbe480e76a724a09c6c522';
+    var pluginCdnVersion = '440e96f9fa5feb2a7e4fc611af681215c7b809ae';
     var isDesktopBundledApp = typeof window !== 'undefined'
       && /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname || '')
       && (window.location.pathname || '').startsWith('/app/');
@@ -17181,7 +18254,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     var usesLocalModuleAssets = isDesktopBundledApp || isLocalDevelopmentApp;
     var pluginCdnBase = usesLocalModuleAssets ? './' : 'https://alloflow-cdn.pages.dev/';
     // Large plugin data keeps one content-hash URL across deploys (build.js rewrites it).
-    var pluginContentPins = { 'stem_lab/stem_tool_raptorhunt.js': 'bd44ee4d', 'stem_lab/stem_tool_circuit.js': '6555ab5f', 'stem_lab/stem_tool_spacestation.js': '1bf98d2c', 'stem_lab/stem_tool_graphcalc.js': '7c95433d', 'stem_lab/stem_tool_funcgrapher.js': '697cc87a', 'stem_lab/stem_tool_coordgrid.js': 'c93e70d2', 'stem_lab/stem_tool_calculus.js': '68c83ae8', 'stem_lab/stem_tool_dataplot.js': '58696e84', 'stem_lab/stem_graph_access.js': '73e81c9e', 'stem_lab/stem_tool_platetectonics.js': '0b3a8211', 'stem_lab/stem_data_skyschool_geo.js': 'f168e90d', 'syllable_table_en.js': 'ac4ee99d', 'syllable_stress_en.js': '0265edac' };
+    var pluginContentPins = { 'stem_lab/stem_tool_typingpractice.js': '235adc63', 'stem_lab/stem_tool_raptorhunt.js': '0d313cda', 'stem_lab/stem_tool_circuit.js': '38fcdad9', 'stem_lab/stem_tool_spacestation.js': '9aff2c3d', 'stem_lab/stem_tool_graphcalc.js': '44a010e8', 'stem_lab/stem_tool_funcgrapher.js': 'e0c2e399', 'stem_lab/stem_tool_coordgrid.js': '5da62243', 'stem_lab/stem_tool_calculus.js': '4c88b1ba', 'stem_lab/stem_tool_dataplot.js': 'fd8af4f7', 'stem_lab/stem_graph_access.js': 'ab97a82d', 'stem_lab/stem_tool_platetectonics.js': '5d343360', 'stem_lab/stem_data_skyschool_geo.js': 'f168e90d', 'syllable_table_en.js': 'ac4ee99d', 'syllable_stress_en.js': '0265edac', 'stem_lab/stem_tool_anatomy.js': '1a05499c', 'stem_lab/stem_tool_birdlab.js': 'f495469b', 'stem_lab/stem_tool_logiclab.js': '00649f16', 'stem_lab/stem_tool_music.js': 'c7584143', 'stem_lab/stem_tool_timeschedule.js': 'c762ccb0', 'stem_lab/stem_tool_wave.js': '1c9847ab', 'stem_lab/stem_tool_timeline.js': '0fca1a6f', 'stem_lab/stem_tool_ecosystem.js': 'd0bb4e47', 'stem_lab/stem_tool_trajectorycomputing.js': '339e7c9a', 'stem_lab/stem_tool_artstudio.js': '2c90b3b9', 'stem_lab/stem_tool_bridgelab.js': 'ae7d970c', 'stem_lab/stem_tool_cell.js': 'd26c4dcc', 'stem_lab/stem_tool_fractions.js': 'aa2e7dc3', 'stem_lab/stem_tool_numberline.js': '80db2b6b', 'stem_lab/stem_tool_geosandbox.js': '8dd2e2cd', 'stem_lab/stem_tool_flightsim.js': '5cdb2c70', 'stem_lab/stem_tool_moonmission.js': 'fd4d702f', 'stem_lab/stem_tool_probability.js': '4a20885d', 'stem_lab/stem_tool_magnetism.js': '0cb95ab3', 'stem_lab/stem_tool_butterfly.js': '32e6e460', 'stem_lab/stem_tool_wheelandfire.js': '8521820b', 'stem_lab/stem_tool_autorepair.js': '53c1635a', 'stem_lab/stem_tool_astronomy.js': '7c6ec73e', 'stem_lab/stem_tool_watercycle.js': '2dc093f5', 'stem_lab/stem_tool_areamodel.js': '32c201ba', 'stem_lab/stem_tool_multtable.js': '0dc21b00', 'stem_lab/stem_tool_ratios.js': 'cbcc99ef', 'stem_lab/stem_tool_money.js': 'b8566d0f', 'stem_lab/stem_tool_manipulatives.js': 'a1073153', 'stem_lab/stem_tool_inequality.js': '0dcb2e83', 'stem_lab/stem_tool_scaleexplorer.js': '46bcdd39', 'stem_lab/stem_tool_organismid.js': 'fc6c85f1', 'stem_lab/stem_tool_universe.js': '4f313c56', 'stem_lab/stem_tool_beehive.js': '6e81e0cc', 'stem_lab/stem_tool_cephalopodlab.js': 'd9f1240c', 'stem_lab/stem_tool_gamestudio.js': 'ac21df70', 'stem_lab/stem_tool_solarsystem.js': 'd222e723', 'stem_lab/stem_tool_coasterlab.js': '3013a3ef', 'stem_lab/stem_tool_echotrainer.js': '75a61e38', 'stem_lab/stem_tool_weldlab.js': '14358e9e', 'stem_lab/stem_tool_geologyexplorer.js': '6ecaf46d', 'stem_lab/stem_tool_particlelab3d.js': '71e1709b', 'stem_lab/stem_tool_geometryworld.js': 'b7b618ba', 'stem_lab/stem_tool_geometryworld_builder.js': '5008e85a' , 'stem_lab/stem_tool_dinolab.js': 'a9efcffe', 'stem_lab/stem_tool_coralreef.js': '340516e4', 'stem_lab/stem_tool_dissection.js': '16649add', 'stem_lab/stem_tool_brainatlas.js': 'cbd1652e', 'stem_lab/stem_tool_optics.js': 'b41798d8', 'stem_lab/stem_tool_migration.js': '3cbffd95', 'stem_lab/reef_3d_explore.js': '73f8ecf1', 'stem_lab/reef_3d_species.js': '789cc800', 'stem_lab/stem_tool_aquaculture.js': '4b64e19e' };
     // The trusted host owns this policy; downloaded scripts cannot supply new hashes.
     const __alloBrowserDelivery = _alloCreateBrowserDeliveryPolicy(_alloBrowserDeliveryManifest, {
       baseUrl: _alloTrustedPageBase(window.location), usesLocalModuleAssets: usesLocalModuleAssets,
@@ -17311,7 +18384,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     const __alloDeferredModuleNames = Object.create(null);
     // On-demand modules skip the background queue; a panel's CDNModuleGate loads them
     // when it opens. ?prefetch=all (or localStorage alloflow_prefetch_all=1) prefetches all.
-    const __alloPrefetchAll = (() => { try { return /[?&]prefetch=all\b/.test(location.search) || localStorage.getItem('alloflow_prefetch_all') === '1'; } catch (_) { return false; } })();
+    const __alloPrefetchAll = (() => { try { return /[?&]prefetch=all\b/.test(window.location.search) || localStorage.getItem('alloflow_prefetch_all') === '1'; } catch (_) { return false; } })();
     const __alloIsStudentLinkBoot = !__alloPrefetchAll && (typeof _alloHasAnyStudentEntry === 'function' ? _alloHasAnyStudentEntry() : false);
     if (__alloIsStudentLinkBoot) {
       ['MailboxScriptSource', 'OnboardingCoach', 'OnboardingHelpers', 'AlloCommands', 'AlloCommandContext', 'HistoryPanel', 'ViewLaunchPadModule'].forEach((n) => __alloBootCriticalModules.delete(n));
@@ -17372,7 +18445,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     // AlloModules key -> load name, only where they differ
     const __alloModuleOwners = new Map(['AlignmentReport', 'LessonPlan', 'Dbq', 'WordSoundsPreview', 'Analysis', 'Glossary', 'Outline', 'Quiz', 'Faq', 'SentenceFrames', 'Brainstorm', 'Adventure', 'Image', 'Timeline', 'ConceptSort', 'Math']
       .map((name) => [name + 'View', 'View' + name + 'Module'])
-      .concat([['AnchorChartView', 'AnchorChartsModule'], ['MemoryAidView', 'MemoryAidModule'], ['AppliedChallengeView', 'AppliedChallengeModule'], ['StudioResponse', 'StudioResponseModule']]));
+      .concat([['BridgeSendModal', 'ViewGeminiBridgeModule'], ['TeacherDashboard', 'TeacherModule'], ['AnchorChartView', 'AnchorChartsModule'], ['MemoryAidView', 'MemoryAidModule'], ['AppliedChallengeView', 'AppliedChallengeModule'], ['StudioResponse', 'StudioResponseModule']]));
     // load name -> on-demand modules it reads; they start loading together with it.
     const __alloModuleDeps = new Map([
       ['DocPipelineModule', ['BrandProfile', 'PdfValidator', 'DocBuilderRenderer']],
@@ -17516,6 +18589,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
         try { __alloBrowserDelivery.configureScript(s2, fb); } catch (deliveryError) {
           clearModuleLoadWatchdog();
           cleanupModuleListener();
+          console.error('[CDN-FALLBACK-FAIL] ' + name + ' fallback rejected:', deliveryError && deliveryError.message || deliveryError);
           __alloSetModuleStatus(name, 'failed');
           return;
         }
@@ -17525,7 +18599,8 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
           clearModuleLoadWatchdog();
           cleanupModuleListener();
           var f2 = __alloModuleRegistered(name);
-          console.log('[CDN-FALLBACK] ' + name + ': ' + (f2 ? 'SUCCESS' : 'FAILED'));
+          if (f2) console.log('[CDN-FALLBACK] ' + name + ': SUCCESS');
+          else console.error('[CDN-FALLBACK-FAIL] ' + name + ' fallback loaded but did not register');
           __alloSetModuleStatus(name, f2 ? 'loaded' : 'failed');
         };
         s2.onerror = function() {
@@ -17542,10 +18617,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
         const found = __alloModuleRegistered(name);
         console.log('[CDN] ' + name + ' script executed. Registration: ' + (found ? 'SUCCESS' : 'FAILED'));
         if (!found) {
-          console.error('[CDN] ' + name + ' loaded but NOT registered, trying an approved immutable fallback');
+          var hasFb = Boolean(standalone || moduleFallbackUrl(originalUrl, url));
+          var logFn = hasFb ? (typeof console.warn === 'function' ? console.warn : console.log) : console.error;
+          logFn.call(console, '[CDN] ' + name + ' loaded but NOT registered' + (hasFb ? ', trying an approved immutable fallback' : ''));
           // A mirror is available only when its commit contains the exact approved bytes.
           tryFallback();
-          console.error('[CDN] window.AlloModules keys:', Object.keys(window.AlloModules || {}));
+          console.log('[CDN] window.AlloModules keys:', Object.keys(window.AlloModules || {}));
         } else {
           clearModuleLoadWatchdog();
           __alloSetModuleStatus(name, 'loaded');
@@ -17554,7 +18631,9 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       };
       s.onerror = (e) => {
         if (entry.loadGeneration !== loadGeneration) return;
-        console.error('[CDN-FAIL] ' + name + ' network error, trying an approved immutable fallback:', e);
+        var hasFb = Boolean(standalone || moduleFallbackUrl(originalUrl, url));
+        var logFn = hasFb ? (typeof console.warn === 'function' ? console.warn : console.log) : console.error;
+        logFn.call(console, '[CDN-FAIL] ' + name + (hasFb ? ' network error, trying an approved immutable fallback:' : ' network error (no approved fallback available):'), e);
         // Same fallback regex as the onload path above — recognizes both
         // Cloudflare Pages and legacy jsdelivr URLs.
         tryFallback();
@@ -17640,12 +18719,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     // string, sent the same way as a bug report (pre-filled Google Form). Rides
     // help-mode — when help-mode is on and a help string is opened, the help-click
     // handler calls window.AlloModules.TranslationFeedback.offerFor(...) (guarded).
-    loadModule('TranslationFeedback', 'https://alloflow-cdn.pages.dev/translation_feedback_module.js?v=82868353ac4d');
+    loadModule('TranslationFeedback', 'https://alloflow-cdn.pages.dev/translation_feedback_module.js?v=462616b6');
     // Item Correction: lets anyone using a Test Prep pack flag a specific question and suggest a
     // fix, sent the same way as a translation/bug report (worker → item_corrections/pending/, with
     // a pre-filled Google Form fallback). The Test Prep Hub renders a per-item "Suggest a
     // correction" button that calls window.AlloModules.ItemCorrection.openFor(...) (guarded).
-    loadModule('ItemCorrection', 'https://alloflow-cdn.pages.dev/item_correction_module.js?v=c06b8a1fdac4');
+    loadModule('ItemCorrection', 'https://alloflow-cdn.pages.dev/item_correction_module.js?v=6261fe64294d');
     // ── Canvas web-search transport ──
     // Gemini Canvas cannot use Google's google_search grounding tool (it 401s)
     // and has no backend of its own, so grounded features — Find standards,
@@ -17677,7 +18756,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
         existing.addEventListener('load', () => _upgradeAIBackend(), { once: true });
         return;
       }
-      const url = pluginCdnBase + 'ai_backend_module.js?v=007cfe65ba87';
+      const url = pluginCdnBase + 'ai_backend_module.js?v=b5688d54411e';
       const s = document.createElement('script');
       try { __alloBrowserDelivery.configureScript(s, url); } catch (deliveryError) {
         console.error('[CDN-INTEGRITY] AIBackend is not approved for this release');
@@ -17695,36 +18774,36 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       };
       document.head.appendChild(s);
     })();
-    loadModule('AlloData', 'https://alloflow-cdn.pages.dev/allo_data_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ToolCatalog', 'https://alloflow-cdn.pages.dev/tool_catalog_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('SubmissionCrypto', 'https://alloflow-cdn.pages.dev/submission_crypto_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AlloCrypto', 'https://alloflow-cdn.pages.dev/allo_crypto_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('LessonFileEnvelope', 'https://alloflow-cdn.pages.dev/lesson_file_envelope_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('LessonFileHandoff', 'https://alloflow-cdn.pages.dev/lesson_file_handoff_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('DeviceAccessCode', 'https://alloflow-cdn.pages.dev/device_access_code_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AlloDeviceVault', 'https://alloflow-cdn.pages.dev/allo_device_vault_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AlloRecoveryVaultIntegration', 'https://alloflow-cdn.pages.dev/allo_recovery_vault_integration_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    window.__alloLazySensitiveWorkspace = () => loadModule('SensitiveWorkspace', 'https://alloflow-cdn.pages.dev/sensitive_workspace_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('AlloData', 'https://alloflow-cdn.pages.dev/allo_data_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ToolCatalog', 'https://alloflow-cdn.pages.dev/tool_catalog_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('SubmissionCrypto', 'https://alloflow-cdn.pages.dev/submission_crypto_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AlloCrypto', 'https://alloflow-cdn.pages.dev/allo_crypto_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('LessonFileEnvelope', 'https://alloflow-cdn.pages.dev/lesson_file_envelope_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('LessonFileHandoff', 'https://alloflow-cdn.pages.dev/lesson_file_handoff_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('DeviceAccessCode', 'https://alloflow-cdn.pages.dev/device_access_code_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AlloDeviceVault', 'https://alloflow-cdn.pages.dev/allo_device_vault_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AlloRecoveryVaultIntegration', 'https://alloflow-cdn.pages.dev/allo_recovery_vault_integration_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    window.__alloLazySensitiveWorkspace = () => loadModule('SensitiveWorkspace', 'https://alloflow-cdn.pages.dev/sensitive_workspace_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     window.__alloLazySensitiveWorkspace();
     // Shared quest/goal vocabulary for directions goals, STEAM Lab and SEL Hub
     // quests. Tiny and dependency-free; every consumer degrades gracefully if it
     // has not landed yet, so load order is not load-bearing.
-    loadModule('AlloQuestContract', 'https://alloflow-cdn.pages.dev/allo_quest_contract_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('SubmissionInbox', 'https://alloflow-cdn.pages.dev/view_submission_inbox_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('FirestoreSync', 'https://alloflow-cdn.pages.dev/firestore_sync_module.js?v=63dc03f1');
-    loadModule('SafetyChecker', 'https://alloflow-cdn.pages.dev/safety_checker_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('Fluency', 'https://alloflow-cdn.pages.dev/fluency_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('LargeFileModule', 'https://alloflow-cdn.pages.dev/large_file_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('KeyConceptMapModule', 'https://alloflow-cdn.pages.dev/key_concept_map_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('UtilsPure', 'https://alloflow-cdn.pages.dev/utils_pure_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('GeminiAPI', 'https://alloflow-cdn.pages.dev/gemini_api_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('TTS', 'https://alloflow-cdn.pages.dev/tts_module.js?v=f8ebc9e3');
+    loadModule('AlloQuestContract', 'https://alloflow-cdn.pages.dev/allo_quest_contract_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('SubmissionInbox', 'https://alloflow-cdn.pages.dev/view_submission_inbox_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('FirestoreSync', 'https://alloflow-cdn.pages.dev/firestore_sync_module.js?v=f39edcd7');
+    loadModule('SafetyChecker', 'https://alloflow-cdn.pages.dev/safety_checker_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('Fluency', 'https://alloflow-cdn.pages.dev/fluency_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('LargeFileModule', 'https://alloflow-cdn.pages.dev/large_file_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('KeyConceptMapModule', 'https://alloflow-cdn.pages.dev/key_concept_map_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('UtilsPure', 'https://alloflow-cdn.pages.dev/utils_pure_module.js?v=19a23101');
+    loadModule('GeminiAPI', 'https://alloflow-cdn.pages.dev/gemini_api_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('TTS', 'https://alloflow-cdn.pages.dev/tts_module.js?v=588d92fa');
 
     loadModule('Personas', 'https://alloflow-cdn.pages.dev/personas_module.js?v=bb534c5e');
-    loadModule('Export', 'https://alloflow-cdn.pages.dev/export_module.js?v=ec46ded1');
-    loadModule('MiscComponents', 'https://alloflow-cdn.pages.dev/misc_components_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('RemediationAudio', 'https://alloflow-cdn.pages.dev/remediation_audio_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('StemLab', 'https://alloflow-cdn.pages.dev/stem_lab/stem_lab_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('Export', 'https://alloflow-cdn.pages.dev/export_module.js?v=907868d4');
+    loadModule('MiscComponents', 'https://alloflow-cdn.pages.dev/misc_components_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('RemediationAudio', 'https://alloflow-cdn.pages.dev/remediation_audio_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('StemLab', 'https://alloflow-cdn.pages.dev/stem_lab/stem_lab_module.js?v=7f4e6eb9');
     // Word Sounds is the largest CDN module in the app (~744KB) and was loaded
     // eagerly here for EVERY user at boot, including the majority who never open
     // it. It registers exactly one component, WordSoundsModal, and the only
@@ -17737,10 +18816,10 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     // The render site already has a "Loading Word Sounds..." fallback with a
     // Close escape, and the module registry re-renders the app when the load
     // lands, so the fallback resolves on its own.
-    window.__alloLazyWordSounds = () => { loadModule('WordSoundsModal', 'https://alloflow-cdn.pages.dev/word_sounds_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    loadModule('AlloSheetTransferAdapter', 'https://alloflow-cdn.pages.dev/allo_sheet/transfer_adapter.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('StudentAnalytics', 'https://alloflow-cdn.pages.dev/student_analytics_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AlloSheetHostBridge', 'https://alloflow-cdn.pages.dev/allo_sheet/host_bridge.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    window.__alloLazyWordSounds = () => { loadModule('WordSoundsModal', 'https://alloflow-cdn.pages.dev/word_sounds_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    loadModule('AlloSheetTransferAdapter', 'https://alloflow-cdn.pages.dev/allo_sheet/transfer_adapter.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('StudentAnalytics', 'https://alloflow-cdn.pages.dev/student_analytics_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AlloSheetHostBridge', 'https://alloflow-cdn.pages.dev/allo_sheet/host_bridge.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     window.__alloLazyBehaviorLens = (function() { var listening = false;
       const startBehaviorLens = function() {
         if (window.AlloModules && window.AlloModules.BehaviorLens) return true;
@@ -17748,7 +18827,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
           if (listening) { window.removeEventListener('alloflow:module-registry-changed', startBehaviorLens); listening = false; }
           var blEntry = __alloModuleRegistry.BehaviorLens;
           if (blEntry && blEntry.status === 'failed') window.__alloRetryModule('BehaviorLens');
-          else if (!blEntry || blEntry.status !== 'pending') loadModule('BehaviorLens', 'https://alloflow-cdn.pages.dev/behavior_lens_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+          else if (!blEntry || blEntry.status !== 'pending') loadModule('BehaviorLens', 'https://alloflow-cdn.pages.dev/behavior_lens_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
           return true;
         }
         var wsEntry = __alloModuleRegistry.BehaviorLensWorkspace;
@@ -17770,110 +18849,116 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
         if (!startBehaviorLens()) {
           if (!listening) { window.addEventListener('alloflow:module-registry-changed', startBehaviorLens); listening = true; }
           if (__alloModuleRegistry.BehaviorLens && __alloModuleRegistry.BehaviorLens.status === 'failed') __alloSetModuleStatus('BehaviorLens', 'idle');
-          if (!wsEntry || wsEntry.status !== 'pending') loadModule('BehaviorLensWorkspace', 'https://alloflow-cdn.pages.dev/behavior_lens_workspace_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+          if (!wsEntry || wsEntry.status !== 'pending') loadModule('BehaviorLensWorkspace', 'https://alloflow-cdn.pages.dev/behavior_lens_workspace_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
         }
       };
     })();
     if (window.__alloBehaviorLensRequested) window.__alloLazyBehaviorLens();
-    window.__alloLazyBehaviorLensLearning = () => { if (window.AlloModules && window.AlloModules.BehaviorLensLearning) return; loadModule('BehaviorLensLearning', 'https://alloflow-cdn.pages.dev/behavior_lens_learning_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyDirectionsComposer = () => { loadModule('DirectionsComposer', 'https://alloflow-cdn.pages.dev/view_directions_composer_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyPersonaWorkspace = () => { loadModule('PersonaWorkspace', 'https://alloflow-cdn.pages.dev/view_persona_workspace_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyReportWriter = () => { loadModule('ReportWriter', 'https://alloflow-cdn.pages.dev/report_writer_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    loadModule('CinematicStudio', 'https://alloflow-cdn.pages.dev/cinematic_studio_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('BrandProfile', 'https://alloflow-cdn.pages.dev/brand_profile_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    window.__alloLazyBehaviorLensLearning = () => { if (window.AlloModules && window.AlloModules.BehaviorLensLearning) return; loadModule('BehaviorLensLearning', 'https://alloflow-cdn.pages.dev/behavior_lens_learning_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyDirectionsComposer = () => { loadModule('DirectionsComposer', 'https://alloflow-cdn.pages.dev/view_directions_composer_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyPersonaWorkspace = () => { loadModule('PersonaWorkspace', 'https://alloflow-cdn.pages.dev/view_persona_workspace_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyReportWriter = () => { loadModule('ReportWriter', 'https://alloflow-cdn.pages.dev/report_writer_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    loadModule('CinematicStudio', 'https://alloflow-cdn.pages.dev/cinematic_studio_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('BrandProfile', 'https://alloflow-cdn.pages.dev/brand_profile_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     // Pyodide is ~10MB on first hit; load lazily so non–Report-Writer users
     // don't pay the cost at boot. Report Writer's generateReport() calls
     // window.__alloLazyPyodide() as soon as the user clicks Generate.
     window.__alloLazyPyodide = () => { loadModule('PyodideRuntime', 'https://alloflow-cdn.pages.dev/pyodide_runtime_module.js'); };
-    window.__alloLazySymbolStudio = () => { loadModule('SymbolStudio', 'https://alloflow-cdn.pages.dev/symbol_studio_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
+    window.__alloLazySymbolStudio = () => { loadModule('SymbolStudio', 'https://alloflow-cdn.pages.dev/symbol_studio_module.js?v=404d2408'); };
     window.__alloLazyVideoStudio = () => { loadModule('TutorialCompilerModule', 'https://alloflow-cdn.pages.dev/tutorial_compiler_module.js?v=64abf4a3'); loadModule('VideoStudio', 'https://alloflow-cdn.pages.dev/video_studio_module.js?v=20261207_w83'); };
-    window.__alloLazyAlloStudio = () => { loadModule('AlloStudio', 'https://alloflow-cdn.pages.dev/studio_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyAlloHaven = () => { loadModule('AlloHaven', 'https://alloflow-cdn.pages.dev/allohaven_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
+    window.__alloLazyAlloStudio = () => { loadModule('AlloStudio', 'https://alloflow-cdn.pages.dev/studio_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyAlloHaven = () => { loadModule('AlloHaven', 'https://alloflow-cdn.pages.dev/allohaven_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
     // Dynamic Assessment Studio (Phase A+B) — clinical tool, lazy-loaded.
     // School-psych workflow: pretest → AI-mediated or clinician-led mediation
     // → posttest with graduated prompt hierarchies + modifiability scoring.
-    window.__alloLazyDynamicAssessment = () => { loadModule('DynamicAssessment', 'https://alloflow-cdn.pages.dev/dynamic_assessment_module.js?v=9ad724a06bfd'); };
+    window.__alloLazyDynamicAssessment = () => { loadModule('DynamicAssessment', 'https://alloflow-cdn.pages.dev/dynamic_assessment_module.js?v=1c2dd91fae09'); };
     // Seating Chart (Ring 0+1, July 21 2026) — teacher-only roster tool,
     // lazy-loaded from the Roster panel's Seating Chart button.
-    window.__alloLazySeatingChart = () => { loadModule('SeatingChart', 'https://alloflow-cdn.pages.dev/seating_chart_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
+    window.__alloLazySeatingChart = () => { loadModule('SeatingChart', 'https://alloflow-cdn.pages.dev/seating_chart_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
     // UDL Walkthrough (Aug 3 2026) — admin/coach classroom-visit tool,
     // lazy-loaded from the Educator Hub card.
-    window.__alloLazyUdlWalkthrough = () => { loadModule('UdlWalkthrough', 'https://alloflow-cdn.pages.dev/udl_walkthrough_module.js?v=c08ad35d'); };
-    window.__alloLazyWalkthroughCopilot = () => { loadModule('WalkthroughCopilot', 'https://alloflow-cdn.pages.dev/walkthrough_copilot_cdn_module.js?v=0dd148ad'); };
-    window.__alloLazyCommunicationsStudio = () => { loadModule('CommunicationsStudio', 'https://alloflow-cdn.pages.dev/communications_studio_module.js?v=20261207_w86'); };
+    window.__alloLazyUdlWalkthrough = () => { loadModule('UdlWalkthrough', 'https://alloflow-cdn.pages.dev/udl_walkthrough_module.js?v=e3eea888'); };
+    window.__alloLazyWalkthroughCopilot = () => { loadModule('WalkthroughCopilot', 'https://alloflow-cdn.pages.dev/walkthrough_copilot_cdn_module.js?v=c0a500e9'); };
+    window.__alloLazyCommunicationsStudio = () => { loadModule('CommunicationsStudio', 'https://alloflow-cdn.pages.dev/communications_studio_module.js?v=5e11a28a'); };
     // Disproportionality Analyzer (Aug 3 2026) — admin equity metrics,
     // lazy-loaded from the Educator Hub card.
-    window.__alloLazyDisproAnalyzer = () => { loadModule('DisproAnalyzer', 'https://alloflow-cdn.pages.dev/dispro_analyzer_module.js?v=54e94f4c'); };
+    window.__alloLazyDisproAnalyzer = () => { loadModule('DisproAnalyzer', 'https://alloflow-cdn.pages.dev/dispro_analyzer_module.js?v=7c982828'); };
     // Leadership Hub (Aug 3 2026) — container shell for the admin suite;
     // Meeting Documentation is its third tool (needs callGemini).
-    window.__alloLazyAdminHub = () => { loadModule('AdminHub', 'https://alloflow-cdn.pages.dev/admin_hub_module.js?v=a3f9c0bc'); };
+    window.__alloLazyAdminHub = () => { loadModule('AdminHub', 'https://alloflow-cdn.pages.dev/admin_hub_module.js?v=9b9ae920'); };
     // Educator Growth & Evaluation (Aug 13 2026) — Act 13 workflow prototype.
-    window.__alloLazyEducatorEvaluation = () => { loadModule('EducatorEvaluation', 'https://alloflow-cdn.pages.dev/educator_evaluation_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazySchoolRewards = () => { loadModule('SchoolRewards', 'https://alloflow-cdn.pages.dev/school_rewards_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
+    window.__alloLazyEducatorEvaluation = () => { loadModule('EducatorEvaluation', 'https://alloflow-cdn.pages.dev/educator_evaluation_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazySchoolRewards = () => { loadModule('SchoolRewards', 'https://alloflow-cdn.pages.dev/school_rewards_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
     // Math Studio (Aug 17 2026) — the former STEM Lab Create tab, math-owned.
-    window.__alloLazyMathCreate = () => { loadModule('MathCreate', 'https://alloflow-cdn.pages.dev/math_create_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyMeetingDocs = () => { loadModule('MeetingDocs', 'https://alloflow-cdn.pages.dev/meeting_docs_module.js?v=789b9f4d'); };
+    window.__alloLazyMathCreate = () => { loadModule('MathCreate', 'https://alloflow-cdn.pages.dev/math_create_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyMeetingDocs = () => { loadModule('MeetingDocs', 'https://alloflow-cdn.pages.dev/meeting_docs_module.js?v=4c63716c'); };
     window.__alloLazySpedTimelines = () => { loadModule('SpedTimelines', 'https://alloflow-cdn.pages.dev/sped_timelines_module.js?v=20261207_w83'); };
-    window.__alloLazyDiagnosisEligibility = () => { loadModule('DiagnosisEligibility', 'https://alloflow-cdn.pages.dev/stem_lab/stem_tool_eligibility.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyMaineSldPractice = () => { loadModule('MaineSldPractice', 'https://alloflow-cdn.pages.dev/maine_sld_practice_module.js?v=8598bc77'); };
-    window.__alloLazyFamilyAnnouncements = () => { loadModule('FamilyAnnouncements', 'https://alloflow-cdn.pages.dev/family_announcements_module.js?v=ee1356fb'); };
+    window.__alloLazyDiagnosisEligibility = () => { loadModule('DiagnosisEligibility', 'https://alloflow-cdn.pages.dev/stem_lab/stem_tool_eligibility.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyMaineSldPractice = () => { loadModule('MaineSldPractice', 'https://alloflow-cdn.pages.dev/maine_sld_practice_module.js?v=0797df7b'); };
+    window.__alloLazyFamilyAnnouncements = () => { loadModule('FamilyAnnouncements', 'https://alloflow-cdn.pages.dev/family_announcements_module.js?v=59d73554'); };
     window.__alloLazyMtssTriage = () => { loadModule('MtssTriage', 'https://alloflow-cdn.pages.dev/mtss_triage_module.js?v=20261207_w83'); };
     // Voice infrastructure (Phase 3v) — shared dictation + audio surface.
     // Loaded after AlloHaven so it's available for arcade modes and for
     // the 7+ existing inline SpeechRecognition reimplementations to migrate
     // onto in subsequent commits.
-    loadModule('Voice', 'https://alloflow-cdn.pages.dev/voice_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('SelHub', 'https://alloflow-cdn.pages.dev/sel_hub/sel_hub_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('CommunityCatalog', 'https://alloflow-cdn.pages.dev/catalog_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    window.__alloLazyReadingLibrary = () => { loadModule('ReadingLibrary', 'https://alloflow-cdn.pages.dev/reading_library_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    if (window.__alloReadingLibraryRequested) window.__alloLazyReadingLibrary();
-    loadModule('AccessibilityEvidence', 'https://alloflow-cdn.pages.dev/accessibility_evidence_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AccessibilityLab', 'https://alloflow-cdn.pages.dev/accessibility_lab_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AuditRemediator', 'https://alloflow-cdn.pages.dev/audit_remediator_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('QuizModeStrategies', 'https://alloflow-cdn.pages.dev/quiz_mode_strategies.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('QuizAIHelpers', 'https://alloflow-cdn.pages.dev/quiz_ai_helpers.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('QuizLiveAggregators', 'https://alloflow-cdn.pages.dev/quiz_live_aggregators.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('GamesBundle', 'https://alloflow-cdn.pages.dev/games_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('QuickStartWizard', 'https://alloflow-cdn.pages.dev/quickstart_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    window.__alloLazyQuickStartWizard = function() {
-      loadModule('QuickStartWizard', 'https://alloflow-cdn.pages.dev/quickstart_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('Voice', 'https://alloflow-cdn.pages.dev/voice_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('SelHub', 'https://alloflow-cdn.pages.dev/sel_hub/sel_hub_module.js?v=e3df3d1f');
+    loadModule('CommunityCatalog', 'https://alloflow-cdn.pages.dev/catalog_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    window.__alloLazyAdvisory = () => {
+      if (!window.__alloRetryModule('Advisory')) loadModule('Advisory', 'https://alloflow-cdn.pages.dev/packets_sel_scope_sequence.js?v=e636b4d1');
     };
-    loadModule('AlloBot', 'https://alloflow-cdn.pages.dev/allobot_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('TeacherModule', 'https://alloflow-cdn.pages.dev/teacher_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    window.__alloLazyStoryForge = () => { loadModule('StoryForge', 'https://alloflow-cdn.pages.dev/story_forge_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyLitLab = () => { loadModule('LitLab', 'https://alloflow-cdn.pages.dev/story_stage_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyLearningWebExplorer = () => { loadModule('LearningWebExplorer', 'https://alloflow-cdn.pages.dev/learning_web_explorer_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyMindMap = () => { loadModule('MindMap', 'https://alloflow-cdn.pages.dev/mind_map_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyPoetTree = () => { loadModule('PoetTree', 'https://alloflow-cdn.pages.dev/poet_tree_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
+    window.__alloLazyAlloPediaK3 = () => {
+      if (!window.__alloRetryModule('AlloPediaK3')) loadModule('AlloPediaK3', 'https://alloflow-cdn.pages.dev/allopedia_k3_articles.js?v=e6ed6ce0');
+    };
+    window.__alloLazyReadingLibrary = () => { loadModule('ReadingLibrary', 'https://alloflow-cdn.pages.dev/reading_library_module.js?v=5476c872'); };
+    if (window.__alloReadingLibraryRequested) window.__alloLazyReadingLibrary();
+    loadModule('AccessibilityEvidence', 'https://alloflow-cdn.pages.dev/accessibility_evidence_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AccessibilityLab', 'https://alloflow-cdn.pages.dev/accessibility_lab_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AuditRemediator', 'https://alloflow-cdn.pages.dev/audit_remediator_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('QuizModeStrategies', 'https://alloflow-cdn.pages.dev/quiz_mode_strategies.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('QuizAIHelpers', 'https://alloflow-cdn.pages.dev/quiz_ai_helpers.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('QuizLiveAggregators', 'https://alloflow-cdn.pages.dev/quiz_live_aggregators.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('GamesBundle', 'https://alloflow-cdn.pages.dev/games_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('QuickStartWizard', 'https://alloflow-cdn.pages.dev/quickstart_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    window.__alloLazyQuickStartWizard = function() {
+      loadModule('QuickStartWizard', 'https://alloflow-cdn.pages.dev/quickstart_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    };
+    loadModule('AlloBot', 'https://alloflow-cdn.pages.dev/allobot_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('TeacherModule', 'https://alloflow-cdn.pages.dev/teacher_module.js?v=b0a8c296');
+    window.__alloLazyStoryForge = () => { loadModule('StoryForge', 'https://alloflow-cdn.pages.dev/story_forge_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyLitLab = () => { loadModule('LitLab', 'https://alloflow-cdn.pages.dev/story_stage_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyLearningWebExplorer = () => { loadModule('LearningWebExplorer', 'https://alloflow-cdn.pages.dev/learning_web_explorer_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyMindMap = () => { loadModule('MindMap', 'https://alloflow-cdn.pages.dev/mind_map_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyPoetTree = () => { loadModule('PoetTree', 'https://alloflow-cdn.pages.dev/poet_tree_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
 
     window.__alloLazyResearchHub = () => { loadModule('ResearchHub', 'https://alloflow-cdn.pages.dev/research_hub_module.js'); loadModule('ResearchLaneScientific', 'https://alloflow-cdn.pages.dev/research_lane_scientific_module.js'); loadModule('ResearchLaneEngineering', 'https://alloflow-cdn.pages.dev/research_lane_engineering_module.js'); loadModule('ResearchLaneHumanities', 'https://alloflow-cdn.pages.dev/research_lane_humanities_module.js'); loadModule('ResearchHubEducator', 'https://alloflow-cdn.pages.dev/research_hub_educator_module.js'); };
-    window.__alloLazyVisualPanel = () => { loadModule('VisualPanelModule', 'https://alloflow-cdn.pages.dev/visual_panel_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
+    window.__alloLazyVisualPanel = () => { loadModule('VisualPanelModule', 'https://alloflow-cdn.pages.dev/visual_panel_module.js?v=003dd09d'); };
     if (window.__alloVisualPanelRequested) window.__alloLazyVisualPanel();
-    loadModule('WordSoundsSetupModule', 'https://alloflow-cdn.pages.dev/word_sounds_setup_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AdventureModule', 'https://alloflow-cdn.pages.dev/adventure_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('StudentInteractionModule', 'https://alloflow-cdn.pages.dev/student_interaction_module.js?v=dad8266c');
-    window.__alloLazyMathFluency = () => { loadModule('MathFluency', 'https://alloflow-cdn.pages.dev/math_fluency_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    loadModule('UIModalsModule', 'https://alloflow-cdn.pages.dev/ui_modals_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('UIFontLibrary', 'https://alloflow-cdn.pages.dev/ui_font_library_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('VoiceConfig', 'https://alloflow-cdn.pages.dev/voice_config_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('WordSoundsSetupModule', 'https://alloflow-cdn.pages.dev/word_sounds_setup_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AdventureModule', 'https://alloflow-cdn.pages.dev/adventure_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('StudentInteractionModule', 'https://alloflow-cdn.pages.dev/student_interaction_module.js?v=8145364a');
+    window.__alloLazyMathFluency = () => { loadModule('MathFluency', 'https://alloflow-cdn.pages.dev/math_fluency_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    loadModule('UIModalsModule', 'https://alloflow-cdn.pages.dev/ui_modals_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('UIFontLibrary', 'https://alloflow-cdn.pages.dev/ui_font_library_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('VoiceConfig', 'https://alloflow-cdn.pages.dev/voice_config_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     window.__alloSpeechSetupHost = true;
-    window.__alloLazySpeechSetup = () => loadModule('SpeechSetup', 'https://alloflow-cdn.pages.dev/speech_setup_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('CanvasTips', 'https://alloflow-cdn.pages.dev/canvas_tips_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    window.__alloLazySpeechSetup = () => loadModule('SpeechSetup', 'https://alloflow-cdn.pages.dev/speech_setup_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('CanvasTips', 'https://alloflow-cdn.pages.dev/canvas_tips_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     // ── Lazy-loaded modal modules (May 12 2026) ──
     // Each modal is gated by a wrapped setter that fires its ensure-loader on
     // first true. Until that happens the script is not fetched, cutting ~9
     // requests off cold boot. The embedded loadModule(...) call still matches
     // build.js's URL rewriter regex, so hashes auto-update on deploy.
-    window.__alloLazyKokoroOfferModal = () => { loadModule('KokoroOfferModal', 'https://alloflow-cdn.pages.dev/view_kokoro_offer_modal_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
+    window.__alloLazyKokoroOfferModal = () => { loadModule('KokoroOfferModal', 'https://alloflow-cdn.pages.dev/view_kokoro_offer_modal_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
     // Process Provenance (Work Story). Stable label pin, like the storage
     // module: this file is not in build.js MODULES, so a hash pin would freeze.
     window.__alloLazyProvenance = () => { loadModule('Provenance', 'https://alloflow-cdn.pages.dev/allo_provenance_module.js?v=prov-p1'); };
     // ConfirmDialog stays eager — used by many widgets (delete unit, end session, clear edges, etc.).
-    loadModule('ConfirmDialog', 'https://alloflow-cdn.pages.dev/view_confirm_dialog_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('ConfirmDialog', 'https://alloflow-cdn.pages.dev/view_confirm_dialog_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     // PromptDialog (May 2026 polish pass): polished replacement for window.prompt(); shared by AlloFlowUX.
-    loadModule('PromptDialog', 'https://alloflow-cdn.pages.dev/view_prompt_dialog_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    window.__alloLazyHintsModal = () => { loadModule('HintsModal', 'https://alloflow-cdn.pages.dev/view_hints_modal_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyXPModal = () => { loadModule('XPModal', 'https://alloflow-cdn.pages.dev/view_xp_modal_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
+    loadModule('PromptDialog', 'https://alloflow-cdn.pages.dev/view_prompt_dialog_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    window.__alloLazyHintsModal = () => { loadModule('HintsModal', 'https://alloflow-cdn.pages.dev/view_hints_modal_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyXPModal = () => { loadModule('XPModal', 'https://alloflow-cdn.pages.dev/view_xp_modal_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
     // Large document features stay off the network until a workflow actually
     // needs them. These loaders deliberately have no permanent "requested"
     // latch: the registry owns deduplication and an exact failed-module retry.
@@ -17881,7 +18966,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       if (window.AlloModules && typeof window.AlloModules.createDocPipeline === 'function') return true;
       var entry = window.__alloModuleRegistry && window.__alloModuleRegistry.DocPipelineModule;
       if (entry && entry.status === 'failed' && typeof window.__alloRetryModule === 'function') return window.__alloRetryModule('DocPipelineModule');
-      loadModule('DocPipelineModule', 'https://alloflow-cdn.pages.dev/doc_pipeline_browser_module.js?v=7e1df16b');
+      loadModule('DocPipelineModule', 'https://alloflow-cdn.pages.dev/doc_pipeline_browser_module.js?v=5e180587');
       return true;
     };
     var __alloLazyEnsurePromises = window.__alloLazyEnsurePromises || (window.__alloLazyEnsurePromises = {});
@@ -17959,7 +19044,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazyWordPractice = function() {
       if (window.AlloModules?.WordPractice) return true;
       if (window.__alloModuleRegistry?.WordPractice?.status === 'failed' && typeof window.__alloRetryModule === 'function') return window.__alloRetryModule('WordPractice');
-      loadModule('WordPractice', 'https://alloflow-cdn.pages.dev/word_practice_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+      loadModule('WordPractice', 'https://alloflow-cdn.pages.dev/word_practice_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
       return true;
     };
     window.__alloOpenWordPractice = async function(options) {
@@ -17972,15 +19057,15 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     // Teaching-script research and editor load only when a teacher opens a plan.
     window.__alloLazyLessonTeachingScript = function() {
       const retry = name => window.__alloModuleRegistry?.[name]?.status === 'failed' && window.__alloRetryModule(name);
-      if (!window.AlloModules?.LessonTeachingScript && !retry('LessonTeachingScriptModule')) loadModule('LessonTeachingScriptModule', 'https://alloflow-cdn.pages.dev/lesson_teaching_script_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-      if (!window.AlloModules?.LessonTeachingScriptHost && !retry('LessonTeachingScriptHostModule')) loadModule('LessonTeachingScriptHostModule', 'https://alloflow-cdn.pages.dev/lesson_teaching_script_host_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-      if (!window.AlloModules?.LessonTeachingScriptView && !retry('ViewLessonTeachingScriptModule')) loadModule('ViewLessonTeachingScriptModule', 'https://alloflow-cdn.pages.dev/view_lesson_teaching_script_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+      if (!window.AlloModules?.LessonTeachingScript && !retry('LessonTeachingScriptModule')) loadModule('LessonTeachingScriptModule', 'https://alloflow-cdn.pages.dev/lesson_teaching_script_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+      if (!window.AlloModules?.LessonTeachingScriptHost && !retry('LessonTeachingScriptHostModule')) loadModule('LessonTeachingScriptHostModule', 'https://alloflow-cdn.pages.dev/lesson_teaching_script_host_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+      if (!window.AlloModules?.LessonTeachingScriptView && !retry('ViewLessonTeachingScriptModule')) loadModule('ViewLessonTeachingScriptModule', 'https://alloflow-cdn.pages.dev/view_lesson_teaching_script_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
       if (!window.AlloModules?.ResourceContentFingerprint && !retry('ResourceContentFingerprint')) loadModule('ResourceContentFingerprint', 'https://alloflow-cdn.pages.dev/resource_content_fingerprint_module.js');
     };
     window.__alloLazyLessonTeachingResearch = () => {
       if (window.AlloModules?.LessonTeachingResearch) return;
       if (window.__alloModuleRegistry?.LessonTeachingResearchModule?.status === 'failed') window.__alloRetryModule('LessonTeachingResearchModule');
-      else loadModule('LessonTeachingResearchModule', 'https://alloflow-cdn.pages.dev/lesson_teaching_research_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+      else loadModule('LessonTeachingResearchModule', 'https://alloflow-cdn.pages.dev/lesson_teaching_research_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     };
     window.__alloEnsureLessonTeachingScript = () => Promise.all([
       ['LessonTeachingScriptModule', 'LessonTeachingScript'],
@@ -17988,12 +19073,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       ['ViewLessonTeachingScriptModule', 'LessonTeachingScriptView'],
       ['ResourceContentFingerprint', 'ResourceContentFingerprint']
     ].map(([name, readyKey]) => window.__alloEnsureLazyModule(name, '__alloLazyLessonTeachingScript', readyKey)));
-    window.__alloLazyVoiceCommandsView = () => loadModule('VoiceCommandsView', 'https://alloflow-cdn.pages.dev/view_voice_commands_module.js?v=9266431b');
+    window.__alloLazyVoiceCommandsView = () => loadModule('VoiceCommandsView', 'https://alloflow-cdn.pages.dev/view_voice_commands_module.js?v=095df62d');
     window.__alloEnsureKaraokeEncoder = () => window.__alloEnsureLazyModule('KaraokeEncoder', () => {
       loadModule('KaraokeEncoder', 'https://alloflow-cdn.pages.dev/karaoke_encoder_module.js?v=78170bd0');
     }, 'KaraokeEncoder');
     window.__alloEnsureMailboxTransport = () => window.__alloEnsureLazyModule('MailboxTransport', () => {
-      loadModule('MailboxTransport', 'https://alloflow-cdn.pages.dev/mailbox_transport_module.js?v=a556aedd');
+      loadModule('MailboxTransport', 'https://alloflow-cdn.pages.dev/mailbox_transport_module.js?v=5f0ee654');
     }, 'MailboxTransport');
     window.__alloEnsureMailboxLiteCodec = () => window.__alloEnsureLazyModule('MailboxLiteCodec', () => {
       loadModule('MailboxLiteCodec', 'https://alloflow-cdn.pages.dev/mailbox_lite_codec_module.js?v=0052d18c');
@@ -18002,84 +19087,84 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       loadModule('HubPluginLoader', 'https://alloflow-cdn.pages.dev/hub_plugin_loader_module.js?v=47d706ae');
     }, 'HubPluginLoader');
     window.__alloEnsurePacketExports = () => window.__alloEnsureLazyModule('PacketExports', () => {
-      loadModule('PacketExports', 'https://alloflow-cdn.pages.dev/packet_exports_module.js?v=c7205d7c');
+      loadModule('PacketExports', 'https://alloflow-cdn.pages.dev/packet_exports_module.js?v=c8a598d5');
     }, 'PacketExports');
     window.__alloEnsureLiveSessionRouting = () => window.__alloEnsureLazyModule('LiveSessionRouting', () => {
-      loadModule('LiveSessionRouting', 'https://alloflow-cdn.pages.dev/live_session_routing_module.js?v=94b8d39f');
+      loadModule('LiveSessionRouting', 'https://alloflow-cdn.pages.dev/live_session_routing_module.js?v=db8a74ad');
     }, 'LiveSessionRouting');
     window.__alloEnsureMailboxLive = () => window.__alloEnsureLazyModule('MailboxLive', () => {
-      loadModule('MailboxLive', 'https://alloflow-cdn.pages.dev/mailbox_live_module.js?v=67b03ff0');
+      loadModule('MailboxLive', 'https://alloflow-cdn.pages.dev/mailbox_live_module.js?v=da095ec1');
     }, 'MailboxLive');
     window.__alloEnsurePdfTagging = () => window.__alloEnsureLazyModule('PdfTagging', () => {
-      loadModule('PdfTagging', 'https://alloflow-cdn.pages.dev/pdf_tagging_module.js?v=fb56d41e');
+      loadModule('PdfTagging', 'https://alloflow-cdn.pages.dev/pdf_tagging_module.js?v=3a02e5f3');
     }, 'PdfTagging');
     window.__alloEnsurePdfRemediation = () => window.__alloEnsureLazyModule('PdfRemediation', () => {
-      loadModule('PdfRemediation', 'https://alloflow-cdn.pages.dev/pdf_remediation_module.js?v=9d8a3dd4');
+      loadModule('PdfRemediation', 'https://alloflow-cdn.pages.dev/pdf_remediation_module.js?v=d5c90911');
     }, 'PdfRemediation');
     window.__alloEnsureDocPipeline = function() {
       return window.__alloEnsureLazyModule('DocPipelineModule', '__alloLazyDocPipeline', 'createDocPipeline');
     };
-    window.__alloLazyStorybookExportModal = () => { try { window.__alloLazyDocPipeline(); } catch (_) {} loadModule('StorybookExportModal', 'https://alloflow-cdn.pages.dev/view_storybook_export_modal_module.js?v=1cbbe008'); };
-    window.__alloLazyInfoModal = () => { loadModule('InfoModal', 'https://alloflow-cdn.pages.dev/view_info_modal_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyVideoLibrary = () => { loadModule('VideoLibrary', 'https://alloflow-cdn.pages.dev/view_video_library_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyVideoRefPlayer = () => { loadModule('VideoRefPlayer', 'https://alloflow-cdn.pages.dev/view_video_ref_player_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyEndSessionPreview = () => { loadModule('EndSessionPreview', 'https://alloflow-cdn.pages.dev/view_end_session_preview_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyAssignmentCenter = () => { loadModule('AssignmentCenter', 'https://alloflow-cdn.pages.dev/view_assignment_center_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyMailboxScriptSource = () => { loadModule('MailboxScriptSource', 'https://alloflow-cdn.pages.dev/mailbox_script_source_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyLiveSessionDockView = () => { loadModule('LiveSessionDockView', 'https://alloflow-cdn.pages.dev/view_live_session_dock_module.js?v=55392b95'); };
-    window.__alloLazyFullPackRunView = () => { loadModule('FullPackRunView', 'https://alloflow-cdn.pages.dev/view_full_pack_run_module.js?v=18769d73'); };
-    window.__alloLazyLessonMapView = () => { loadModule('LessonMapView', 'https://alloflow-cdn.pages.dev/view_lesson_map_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyLiveShareView = () => { loadModule('LiveShareView', 'https://alloflow-cdn.pages.dev/live_share_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyShareSessionSurfaces = () => { loadModule('ShareSessionSurfaces', 'https://alloflow-cdn.pages.dev/view_share_session_surfaces_module.js?v=e47f84ba'); };
-    window.__alloLazyCanvasRecoveryDialogView = () => { loadModule('CanvasRecoveryDialogView', 'https://alloflow-cdn.pages.dev/view_canvas_recovery_dialog_module.js?v=f1e4016d'); };
-    window.__alloLazyColdPathSurfaces = () => { loadModule('ColdPathSurfaces', 'https://alloflow-cdn.pages.dev/view_cold_path_surfaces_module.js?v=fe407e17'); };
-    window.__alloLazyResourceContext = () => { loadModule('ResourceContext', 'https://alloflow-cdn.pages.dev/view_resource_context_module.js?v=2d0ef8a7'); };
-    window.__alloLazyColdPathScreens = () => { loadModule('ColdPathScreens', 'https://alloflow-cdn.pages.dev/view_cold_path_screens_module.js?v=667db5c4'); };
-    window.__alloLazyVideoStudioHostBridgeView = () => { loadModule('VideoStudioHostBridgeView', 'https://alloflow-cdn.pages.dev/video_studio_host_bridge_module.js?v=9243ecef'); };
-    window.__alloLazyDirectionsResult = () => { loadModule('DirectionsResult', 'https://alloflow-cdn.pages.dev/view_directions_result_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazySessionModal = () => { loadModule('SessionModal', 'https://alloflow-cdn.pages.dev/view_session_modal_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); try { window.__alloLazyEndSessionPreview(); } catch (_) {} };
-    window.__alloLazyTeachingWorkspaceCore = () => { loadModule('TeachingWorkspaceCore', 'https://alloflow-cdn.pages.dev/teaching_workspace_core_module.js?v=400434f3'); };
-    window.__alloLazyTeachingWorkspaceView = () => { try { window.__alloLazyTeachingWorkspaceCore(); } catch (_) {} loadModule('TeachingWorkspaceView', 'https://alloflow-cdn.pages.dev/view_teaching_workspace_module.js?v=d95a7f4d'); };
+    window.__alloLazyStorybookExportModal = () => { try { window.__alloLazyDocPipeline(); } catch (_) {} loadModule('StorybookExportModal', 'https://alloflow-cdn.pages.dev/view_storybook_export_modal_module.js?v=810d099b'); };
+    window.__alloLazyInfoModal = () => { loadModule('InfoModal', 'https://alloflow-cdn.pages.dev/view_info_modal_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyVideoLibrary = () => { loadModule('VideoLibrary', 'https://alloflow-cdn.pages.dev/view_video_library_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyVideoRefPlayer = () => { loadModule('VideoRefPlayer', 'https://alloflow-cdn.pages.dev/view_video_ref_player_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyEndSessionPreview = () => { loadModule('EndSessionPreview', 'https://alloflow-cdn.pages.dev/view_end_session_preview_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyAssignmentCenter = () => { loadModule('AssignmentCenter', 'https://alloflow-cdn.pages.dev/view_assignment_center_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyMailboxScriptSource = () => { loadModule('MailboxScriptSource', 'https://alloflow-cdn.pages.dev/mailbox_script_source_module.js?v=0beddae9'); };
+    window.__alloLazyLiveSessionDockView = () => { loadModule('LiveSessionDockView', 'https://alloflow-cdn.pages.dev/view_live_session_dock_module.js?v=620d1340'); };
+    window.__alloLazyFullPackRunView = () => { loadModule('FullPackRunView', 'https://alloflow-cdn.pages.dev/view_full_pack_run_module.js?v=c595397a'); };
+    window.__alloLazyLessonMapView = () => { loadModule('LessonMapView', 'https://alloflow-cdn.pages.dev/view_lesson_map_module.js?v=54f113ea'); };
+    window.__alloLazyLiveShareView = () => { loadModule('LiveShareView', 'https://alloflow-cdn.pages.dev/live_share_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyShareSessionSurfaces = () => { loadModule('ShareSessionSurfaces', 'https://alloflow-cdn.pages.dev/view_share_session_surfaces_module.js?v=5e1719e7'); };
+    window.__alloLazyCanvasRecoveryDialogView = () => { loadModule('CanvasRecoveryDialogView', 'https://alloflow-cdn.pages.dev/view_canvas_recovery_dialog_module.js?v=447cc96a'); };
+    window.__alloLazyColdPathSurfaces = () => { loadModule('ColdPathSurfaces', 'https://alloflow-cdn.pages.dev/view_cold_path_surfaces_module.js?v=47c19c79'); };
+    window.__alloLazyResourceContext = () => { loadModule('ResourceContext', 'https://alloflow-cdn.pages.dev/view_resource_context_module.js?v=f0e98103'); };
+    window.__alloLazyColdPathScreens = () => { loadModule('ColdPathScreens', 'https://alloflow-cdn.pages.dev/view_cold_path_screens_module.js?v=ebbe3bf6'); };
+    window.__alloLazyVideoStudioHostBridgeView = () => { loadModule('VideoStudioHostBridgeView', 'https://alloflow-cdn.pages.dev/video_studio_host_bridge_module.js?v=7e764161'); };
+    window.__alloLazyDirectionsResult = () => { loadModule('DirectionsResult', 'https://alloflow-cdn.pages.dev/view_directions_result_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazySessionModal = () => { loadModule('SessionModal', 'https://alloflow-cdn.pages.dev/view_session_modal_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); try { window.__alloLazyEndSessionPreview(); } catch (_) {} };
+    window.__alloLazyTeachingWorkspaceCore = () => { loadModule('TeachingWorkspaceCore', 'https://alloflow-cdn.pages.dev/teaching_workspace_core_module.js?v=00daab36'); };
+    window.__alloLazyTeachingWorkspaceView = () => { try { window.__alloLazyTeachingWorkspaceCore(); } catch (_) {} loadModule('TeachingWorkspaceView', 'https://alloflow-cdn.pages.dev/view_teaching_workspace_module.js?v=eed56c11'); };
 
-    window.__alloLazySocraticChat = () => { loadModule('SocraticChat', 'https://alloflow-cdn.pages.dev/view_socratic_chat_module.js?v=85254e23'); };
-    window.__alloLazyGlobalLevelUpModal = () => { loadModule('GlobalLevelUpModal', 'https://alloflow-cdn.pages.dev/view_global_level_up_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    loadModule('HeaderBar', 'https://alloflow-cdn.pages.dev/view_header_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    window.__alloLazyGuidedModeBanner = () => { loadModule('GuidedModeBanner', 'https://alloflow-cdn.pages.dev/view_guided_mode_banner_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
+    window.__alloLazySocraticChat = () => { loadModule('SocraticChat', 'https://alloflow-cdn.pages.dev/view_socratic_chat_module.js?v=756586f1'); };
+    window.__alloLazyGlobalLevelUpModal = () => { loadModule('GlobalLevelUpModal', 'https://alloflow-cdn.pages.dev/view_global_level_up_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    loadModule('HeaderBar', 'https://alloflow-cdn.pages.dev/view_header_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    window.__alloLazyGuidedModeBanner = () => { loadModule('GuidedModeBanner', 'https://alloflow-cdn.pages.dev/view_guided_mode_banner_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
     if (window.__alloGuidedBannerRequested) window.__alloLazyGuidedModeBanner();
-    loadModule('LiveLessonRun', 'https://alloflow-cdn.pages.dev/view_live_lesson_run_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('LiveLessonRun', 'https://alloflow-cdn.pages.dev/view_live_lesson_run_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
 
-    loadModule('StudentJoinPanel', 'https://alloflow-cdn.pages.dev/view_student_join_panel_module.js?v=d62c6710');
-    loadModule('StudentSaveAdventurePanel', 'https://alloflow-cdn.pages.dev/view_student_save_adventure_module.js?v=594e2acf');
-    window.__alloEnsureSidebarTabsNav = () => { loadModule('SidebarTabsNav', 'https://alloflow-cdn.pages.dev/view_sidebar_tabs_nav_module.js?v=08b714e7'); };
+    loadModule('StudentJoinPanel', 'https://alloflow-cdn.pages.dev/view_student_join_panel_module.js?v=55362c89');
+    loadModule('StudentSaveAdventurePanel', 'https://alloflow-cdn.pages.dev/view_student_save_adventure_module.js?v=744585d6');
+    window.__alloEnsureSidebarTabsNav = () => { loadModule('SidebarTabsNav', 'https://alloflow-cdn.pages.dev/view_sidebar_tabs_nav_module.js?v=5d554d66'); };
     window.__alloEnsureSidebarTabsNav();
-    loadModule('UDLGuideButton', 'https://alloflow-cdn.pages.dev/view_udl_guide_button_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('TeacherHistoryTab', 'https://alloflow-cdn.pages.dev/view_teacher_history_tab_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('HistoryPanel', 'https://alloflow-cdn.pages.dev/view_history_panel_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('FabStack', 'https://alloflow-cdn.pages.dev/view_fab_stack_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    window.__alloLazyStudyTimerModal = () => { loadModule('StudyTimerModal', 'https://alloflow-cdn.pages.dev/view_study_timer_modal_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyEducatorHubModal = () => { loadModule('EducatorHubModal', 'https://alloflow-cdn.pages.dev/view_educator_hub_modal_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyBrandProfileEditor = () => { loadModule('BrandProfileEditor', 'https://alloflow-cdn.pages.dev/brand_profile_editor_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyVisualSupportsModal = () => { loadModule('VisualSupportsModal', 'https://alloflow-cdn.pages.dev/view_visual_supports_modal_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyLearningHubModal = () => { loadModule('LearningHubModal', 'https://alloflow-cdn.pages.dev/view_learning_hub_modal_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyOpenGrooveStudio = () => { loadModule('OpenGrooveCore', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_core.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); loadModule('OpenGrooveScheduler', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_scheduler.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); loadModule('OpenGrooveAudio', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_audio.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); loadModule('OpenGrooveStudio', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyTimelineStudio = () => { loadModule('TimelineStudio', 'https://alloflow-cdn.pages.dev/timeline_studio_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyLinguaPractice = () => { loadModule('LexicalGraph', 'https://alloflow-cdn.pages.dev/lexical_graph_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); loadModule('LinguaPractice', 'https://alloflow-cdn.pages.dev/lingua_practice_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    window.__alloLazyTestPrepHub = () => { loadModule('TestPrepHub', 'https://alloflow-cdn.pages.dev/test_prep_hub_module.js?v=aaf50ef5'); };
-    loadModule('ClozeInteractionPanel', 'https://alloflow-cdn.pages.dev/view_cloze_interaction_panel_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('LabelPositions', 'https://alloflow-cdn.pages.dev/label_positions_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('UILanguageSelector', 'https://alloflow-cdn.pages.dev/ui_language_selector_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('UDLGuideButton', 'https://alloflow-cdn.pages.dev/view_udl_guide_button_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('TeacherHistoryTab', 'https://alloflow-cdn.pages.dev/view_teacher_history_tab_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('HistoryPanel', 'https://alloflow-cdn.pages.dev/view_history_panel_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('FabStack', 'https://alloflow-cdn.pages.dev/view_fab_stack_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    window.__alloLazyStudyTimerModal = () => { loadModule('StudyTimerModal', 'https://alloflow-cdn.pages.dev/view_study_timer_modal_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyEducatorHubModal = () => { loadModule('EducatorHubModal', 'https://alloflow-cdn.pages.dev/view_educator_hub_modal_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyBrandProfileEditor = () => { loadModule('BrandProfileEditor', 'https://alloflow-cdn.pages.dev/brand_profile_editor_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyVisualSupportsModal = () => { loadModule('VisualSupportsModal', 'https://alloflow-cdn.pages.dev/view_visual_supports_modal_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyLearningHubModal = () => { loadModule('LearningHubModal', 'https://alloflow-cdn.pages.dev/view_learning_hub_modal_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyOpenGrooveStudio = () => { loadModule('OpenGrooveCore', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_core.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); loadModule('OpenGrooveScheduler', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_scheduler.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); loadModule('OpenGrooveAudio', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_audio.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); loadModule('OpenGrooveStudio', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyTimelineStudio = () => { loadModule('TimelineStudio', 'https://alloflow-cdn.pages.dev/timeline_studio_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyLinguaPractice = () => { loadModule('LexicalGraph', 'https://alloflow-cdn.pages.dev/lexical_graph_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); loadModule('LinguaPractice', 'https://alloflow-cdn.pages.dev/lingua_practice_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    window.__alloLazyTestPrepHub = () => { loadModule('TestPrepHub', 'https://alloflow-cdn.pages.dev/test_prep_hub_module.js?v=1c944a79'); };
+    loadModule('ClozeInteractionPanel', 'https://alloflow-cdn.pages.dev/view_cloze_interaction_panel_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('LabelPositions', 'https://alloflow-cdn.pages.dev/label_positions_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('UILanguageSelector', 'https://alloflow-cdn.pages.dev/ui_language_selector_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
 
     // Fuzzy-match user-typed language strings against known packs (typos, endonyms, variants)
     loadModule('LanguageMatcher', 'https://alloflow-cdn.pages.dev/language_matcher_module.js');
-    loadModule('AudioBanks', 'https://alloflow-cdn.pages.dev/audio_banks_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('VerificationPolicy', 'https://alloflow-cdn.pages.dev/verification_policy_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('DocBuilderRenderer', 'https://alloflow-cdn.pages.dev/doc_builder_renderer_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('AudioBanks', 'https://alloflow-cdn.pages.dev/audio_banks_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('VerificationPolicy', 'https://alloflow-cdn.pages.dev/verification_policy_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('DocBuilderRenderer', 'https://alloflow-cdn.pages.dev/doc_builder_renderer_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     // Office exports need document sanitization, but can skip the audit UI.
     window.__alloEnsureDocumentExporters = function() {
       return Promise.all([
         window.__alloEnsureDocPipeline(),
         window.__alloEnsureLazyModule('DocumentExportersModule', () => {
-          loadModule('DocumentExportersModule', 'https://alloflow-cdn.pages.dev/document_exporters_module.js?v=6cc3e36a');
+          loadModule('DocumentExportersModule', 'https://alloflow-cdn.pages.dev/document_exporters_module.js?v=e6786ce0');
         }, 'AccessibleOfficeExport').catch(() => window.__alloEnsurePdfAuditView())
       ]).then(() => window.AlloModules.AccessibleOfficeExport);
     };
@@ -18088,7 +19173,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       if (window.AlloModules && window.AlloModules.PdfAuditView) return true;
       var entry = window.__alloModuleRegistry && window.__alloModuleRegistry.PdfAuditView;
       if (entry && entry.status === 'failed' && typeof window.__alloRetryModule === 'function') return window.__alloRetryModule('PdfAuditView');
-      loadModule('PdfAuditView', 'https://alloflow-cdn.pages.dev/view_pdf_audit_module.js?v=46f9e86a');
+      loadModule('PdfAuditView', 'https://alloflow-cdn.pages.dev/view_pdf_audit_module.js?v=d85d5973');
       return true;
     };
     window.__alloEnsurePdfAuditView = function() {
@@ -18097,14 +19182,14 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
         window.__alloEnsureLazyModule('PdfAuditView', '__alloLazyPdfAuditView', 'PdfAuditView')
       ]).then(function(values) { return values[1]; });
     };
-    loadModule('SemanticReview', 'https://alloflow-cdn.pages.dev/semantic_review_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ReviewDocumentSession', 'https://alloflow-cdn.pages.dev/review_document_session_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('SemanticReview', 'https://alloflow-cdn.pages.dev/semantic_review_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ReviewDocumentSession', 'https://alloflow-cdn.pages.dev/review_document_session_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     window.__alloLazyExportPreviewView = function() {
       try { window.__alloLazyDocPipeline(); } catch (_) {}
       if (window.AlloModules && window.AlloModules.ExportPreviewView) return true;
       var entry = window.__alloModuleRegistry && window.__alloModuleRegistry.ExportPreviewView;
       if (entry && entry.status === 'failed' && typeof window.__alloRetryModule === 'function') return window.__alloRetryModule('ExportPreviewView');
-      loadModule('ExportPreviewView', 'https://alloflow-cdn.pages.dev/view_export_preview_module.js?v=7ea0a673');
+      loadModule('ExportPreviewView', 'https://alloflow-cdn.pages.dev/view_export_preview_module.js?v=476c77bb');
       return true;
     };
     window.__alloEnsureExportPreviewView = function() {
@@ -18113,30 +19198,30 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
         window.__alloEnsureLazyModule('ExportPreviewView', '__alloLazyExportPreviewView', 'ExportPreviewView')
       ]).then(function(values) { return values[1]; });
     };
-    loadModule('MiscModals', 'https://alloflow-cdn.pages.dev/view_misc_modals_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('MiscPanels', 'https://alloflow-cdn.pages.dev/view_misc_panels_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('MiscModals', 'https://alloflow-cdn.pages.dev/view_misc_modals_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('MiscPanels', 'https://alloflow-cdn.pages.dev/view_misc_panels_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     // The teacher's own imported documents, shared by the source generator,
     // its toggle, the Quick Start toggle and the import control. No
     // dependencies of its own: it reaches Lumen lazily, loading those STEM
     // plugins on demand when a teacher first imports outside STEM Lab.
-    loadModule('OwnSources', 'https://alloflow-cdn.pages.dev/own_sources_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AppStyles', 'https://alloflow-cdn.pages.dev/app_styles_module.js?v=2d912988');
-    loadModule('LiveAac', 'https://alloflow-cdn.pages.dev/live_aac_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('OwnSources', 'https://alloflow-cdn.pages.dev/own_sources_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AppStyles', 'https://alloflow-cdn.pages.dev/app_styles_module.js?v=e85ebc0d');
+    loadModule('LiveAac', 'https://alloflow-cdn.pages.dev/live_aac_module.js?v=01d4f183');
     window.__alloLazySharedActivity = function() {
       if (window.AlloModules?.SharedActivity?.SharedAssignmentActivityPanel) return true;
       const entry = window.__alloModuleRegistry?.SharedActivity;
       if (entry?.status === 'failed' && typeof window.__alloRetryModule === 'function') return window.__alloRetryModule('SharedActivity');
-      loadModule('SharedActivity', 'https://alloflow-cdn.pages.dev/shared_activity_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+      loadModule('SharedActivity', 'https://alloflow-cdn.pages.dev/shared_activity_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
       return true;
     };
     window.__alloLazySharedActivity();
-    loadModule('GuidedModeConfig', 'https://alloflow-cdn.pages.dev/guided_mode_config_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('UIPolish', 'https://alloflow-cdn.pages.dev/ui_polish_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    window.__alloEnsureSidebarPanels = () => { loadModule('SidebarPanels', 'https://alloflow-cdn.pages.dev/view_sidebar_panels_module.js?v=42721586'); };
-    window.__alloLazySidebarPractice = () => { loadModule('SidebarPractice', 'https://alloflow-cdn.pages.dev/view_sidebar_practice_module.js?v=82e2b0b6'); };
-    window.__alloLazySidebarActivities = () => { loadModule('SidebarActivities', 'https://alloflow-cdn.pages.dev/view_sidebar_activities_module.js?v=85126264'); };
+    loadModule('GuidedModeConfig', 'https://alloflow-cdn.pages.dev/guided_mode_config_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('UIPolish', 'https://alloflow-cdn.pages.dev/ui_polish_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    window.__alloEnsureSidebarPanels = () => { loadModule('SidebarPanels', 'https://alloflow-cdn.pages.dev/view_sidebar_panels_module.js?v=ee9f35ab'); };
+    window.__alloLazySidebarPractice = () => { loadModule('SidebarPractice', 'https://alloflow-cdn.pages.dev/view_sidebar_practice_module.js?v=2100b822'); };
+    window.__alloLazySidebarActivities = () => { loadModule('SidebarActivities', 'https://alloflow-cdn.pages.dev/view_sidebar_activities_module.js?v=6de069a5'); };
     window.__alloEnsureSidebarPanels();
-    loadModule('ModuleScopeExtras', 'https://alloflow-cdn.pages.dev/module_scope_extras_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('ModuleScopeExtras', 'https://alloflow-cdn.pages.dev/module_scope_extras_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     // ModuleScopeExtras exposes isRtlLang, getSpeechLangCode, ErrorBoundary, etc.
     // Current module builds invoke _upgradeModuleScopeExtras after registration.
     // Keep this short poll only for stale cached module copies that predate the
@@ -18157,12 +19242,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       }
       setTimeout(function () { awaitModuleScopeExtras(tries - 1); }, 100);
     })(50);
-    loadModule('ImmersiveReaderModule', 'https://alloflow-cdn.pages.dev/immersive_reader_module.js?v=363c4919');
-    loadModule('PersonaUIModule', 'https://alloflow-cdn.pages.dev/persona_ui_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('ImmersiveReaderModule', 'https://alloflow-cdn.pages.dev/immersive_reader_module.js?v=afda17db');
+    loadModule('PersonaUIModule', 'https://alloflow-cdn.pages.dev/persona_ui_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     loadModule('PdfValidator', 'https://alloflow-cdn.pages.dev/view_pdf_validator_module.js');
-    loadModule('ContentEngineModule', 'https://alloflow-cdn.pages.dev/content_engine_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('TimelineRevisionModule', 'https://alloflow-cdn.pages.dev/timeline_revision_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('PromptsLibraryModule', 'https://alloflow-cdn.pages.dev/prompts_library_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('ContentEngineModule', 'https://alloflow-cdn.pages.dev/content_engine_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('TimelineRevisionModule', 'https://alloflow-cdn.pages.dev/timeline_revision_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('PromptsLibraryModule', 'https://alloflow-cdn.pages.dev/prompts_library_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     // Capability index (dev-tools/build_tool_index.cjs): what each STEM tool
     // actually DOES, ~110 KB for 139 tools. The lesson-plan prompt ranks and
     // caps against this instead of dumping every tool name, and unlike
@@ -18187,25 +19272,25 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
           .catch(function () {});
       } catch (_) {}
     })();
-    loadModule('TextPipelineHelpersModule', 'https://alloflow-cdn.pages.dev/text_pipeline_helpers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AdaptiveControllerModule', 'https://alloflow-cdn.pages.dev/adaptive_controller_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('StandardsContext', 'https://alloflow-cdn.pages.dev/standards_context_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('InstructionalContext', 'https://alloflow-cdn.pages.dev/instructional_context_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('TextPipelineHelpersModule', 'https://alloflow-cdn.pages.dev/text_pipeline_helpers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AdaptiveControllerModule', 'https://alloflow-cdn.pages.dev/adaptive_controller_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('StandardsContext', 'https://alloflow-cdn.pages.dev/standards_context_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('InstructionalContext', 'https://alloflow-cdn.pages.dev/instructional_context_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     // FERPA boundary: Report Writer + Dynamic Assessment share one scrubber.
-    loadModule('IdentifierRedaction', 'https://alloflow-cdn.pages.dev/identifier_redaction_module.js?v=ab9aedfa8c3e');
-    loadModule('GenerationMatrix', 'https://alloflow-cdn.pages.dev/generation_matrix_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('IdentifierRedaction', 'https://alloflow-cdn.pages.dev/identifier_redaction_module.js?v=421cb25f679f');
+    loadModule('GenerationMatrix', 'https://alloflow-cdn.pages.dev/generation_matrix_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     loadModule('ResourceContentFingerprint', 'https://alloflow-cdn.pages.dev/resource_content_fingerprint_module.js');
-    loadModule('StandardsProvider', 'https://alloflow-cdn.pages.dev/standards_provider_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('StandardsProvider', 'https://alloflow-cdn.pages.dev/standards_provider_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     // Learning Web owns durable cross-view graph snapshots; domain modules keep
     // their richer standards, audit, unit, and lexical records. The engine is
     // eager here because the Alignment Map can render before Throughline opens.
-    loadModule('ConceptGraphEngine', 'https://alloflow-cdn.pages.dev/concept_graph_engine_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('LearningWebRegistry', 'https://alloflow-cdn.pages.dev/learning_web_registry_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('ConceptGraphEngine', 'https://alloflow-cdn.pages.dev/concept_graph_engine_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('LearningWebRegistry', 'https://alloflow-cdn.pages.dev/learning_web_registry_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     // Driving Questions Board. The contract carries the invariants both
     // transports enforce; the view module is inert until a surface mounts it.
-    loadModule('QuestionBoardContract', 'https://alloflow-cdn.pages.dev/question_board_contract_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('QuestionBoardView', 'https://alloflow-cdn.pages.dev/question_board_view_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('QuestionBoardTransport', 'https://alloflow-cdn.pages.dev/question_board_transport_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('QuestionBoardContract', 'https://alloflow-cdn.pages.dev/question_board_contract_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('QuestionBoardView', 'https://alloflow-cdn.pages.dev/question_board_view_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('QuestionBoardTransport', 'https://alloflow-cdn.pages.dev/question_board_transport_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
 
     // Reviewed local standards snapshots (Learning Commons v1.11.0, CC BY 4.0).
     // DELIBERATE enablement per LEARNING_COMMONS_SNAPSHOT_IMPORT.md: publishing a
@@ -18220,17 +19305,17 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       loadModule('StandardsSnapshotCcssEla', 'https://alloflow-cdn.pages.dev/standards_snapshots/ccss-ela.js?v=67801100d');
     };
     if (window.__alloStandardsSnapshotsRequested) window.__alloLazyStandardsSnapshots();
-    loadModule('AgentCoreContracts', 'https://alloflow-cdn.pages.dev/agent_core_contracts_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AgentCoreBlueprintService', 'https://alloflow-cdn.pages.dev/agent_core_blueprint_service_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AgentCoreUIAdapter', 'https://alloflow-cdn.pages.dev/agent_core_ui_adapter_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('UdlChatModule', 'https://alloflow-cdn.pages.dev/udl_chat_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AdventureRubric', 'https://alloflow-cdn.pages.dev/adventure_rubric_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('AgentCoreContracts', 'https://alloflow-cdn.pages.dev/agent_core_contracts_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AgentCoreBlueprintService', 'https://alloflow-cdn.pages.dev/agent_core_blueprint_service_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AgentCoreUIAdapter', 'https://alloflow-cdn.pages.dev/agent_core_ui_adapter_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('UdlChatModule', 'https://alloflow-cdn.pages.dev/udl_chat_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AdventureRubric', 'https://alloflow-cdn.pages.dev/adventure_rubric_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
 loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.js?v=13e4baff');
     loadModule('SocraticRigor', 'https://alloflow-cdn.pages.dev/socratic_rigor_module.js?v=f3bd6906');
-    loadModule('AdventureHandlersModule', 'https://alloflow-cdn.pages.dev/adventure_handlers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('GlossaryHelpersModule', 'https://alloflow-cdn.pages.dev/glossary_helpers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewRenderersModule', 'https://alloflow-cdn.pages.dev/view_renderers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AudioHelpersModule', 'https://alloflow-cdn.pages.dev/audio_helpers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('AdventureHandlersModule', 'https://alloflow-cdn.pages.dev/adventure_handlers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('GlossaryHelpersModule', 'https://alloflow-cdn.pages.dev/glossary_helpers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ViewRenderersModule', 'https://alloflow-cdn.pages.dev/view_renderers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AudioHelpersModule', 'https://alloflow-cdn.pages.dev/audio_helpers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     loadModule('KaraokeAudioStoreModule', 'https://alloflow-cdn.pages.dev/karaoke_audio_store_module.js?v=4e154b5f');
     // Word-by-word karaoke timing (deterministic envelope + valley snapping).
     loadModule('WordTimingModule', 'https://alloflow-cdn.pages.dev/word_timing_module.js?v=5e2218d6');
@@ -18240,66 +19325,66 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     loadModule('ReadAloudArtifactContractModule', 'https://alloflow-cdn.pages.dev/read_aloud_artifact_contract_module.js?v=18e108e3');
     loadModule('ReadAloudArtifactAudioModule', 'https://alloflow-cdn.pages.dev/read_aloud_artifact_audio_module.js?v=110b4019');
     loadModule('PersonaSessionArtifactModule', 'https://alloflow-cdn.pages.dev/persona_session_artifact_module.js?v=e2d20e66');
-    loadModule('GenerationHelpersModule', 'https://alloflow-cdn.pages.dev/generation_helpers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('GenerationHelpersModule', 'https://alloflow-cdn.pages.dev/generation_helpers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     // File selection must promote intake ahead of deferred background tools.
     // The registry handles in-flight deduplication and failed-load retries.
-    window.__alloLazyFileIntake = () => { loadModule('MiscHandlersModule', 'https://alloflow-cdn.pages.dev/misc_handlers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    loadModule('MiscHandlersModule', 'https://alloflow-cdn.pages.dev/misc_handlers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('PureHelpersModule', 'https://alloflow-cdn.pages.dev/pure_helpers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('MathHelpersModule', 'https://alloflow-cdn.pages.dev/math_helpers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('MathManipulativeGraderModule', 'https://alloflow-cdn.pages.dev/math_manipulative_grader_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('CmapHandlersModule', 'https://alloflow-cdn.pages.dev/concept_map_handlers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('GenDispatcherModule', 'https://alloflow-cdn.pages.dev/generate_dispatcher_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('PhaseKHelpersModule', 'https://alloflow-cdn.pages.dev/phase_k_helpers_module.js?v=b0f555f6');
-    loadModule('AdventureSessionHandlersModule', 'https://alloflow-cdn.pages.dev/adventure_session_handlers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('TextUtilityHelpersModule', 'https://alloflow-cdn.pages.dev/text_utility_helpers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewDbqModule', 'https://alloflow-cdn.pages.dev/view_dbq_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewTimelineModule', 'https://alloflow-cdn.pages.dev/view_timeline_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewGlossaryModule', 'https://alloflow-cdn.pages.dev/view_glossary_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewOutlineModule', 'https://alloflow-cdn.pages.dev/view_outline_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewFaqModule', 'https://alloflow-cdn.pages.dev/view_faq_module.js?v=f24da9dc');
-    loadModule('ViewSentenceFramesModule', 'https://alloflow-cdn.pages.dev/view_sentence_frames_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewBrainstormModule', 'https://alloflow-cdn.pages.dev/view_brainstorm_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewImageModule', 'https://alloflow-cdn.pages.dev/view_image_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewAnalysisModule', 'https://alloflow-cdn.pages.dev/view_analysis_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewQuizModule', 'https://alloflow-cdn.pages.dev/view_quiz_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    window.__alloLazySimplifiedView = () => { loadModule('ViewSimplifiedModule', 'https://alloflow-cdn.pages.dev/view_simplified_module.js?v=9d562c25'); };
+    window.__alloLazyFileIntake = () => { loadModule('MiscHandlersModule', 'https://alloflow-cdn.pages.dev/misc_handlers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    loadModule('MiscHandlersModule', 'https://alloflow-cdn.pages.dev/misc_handlers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('PureHelpersModule', 'https://alloflow-cdn.pages.dev/pure_helpers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('MathHelpersModule', 'https://alloflow-cdn.pages.dev/math_helpers_module.js?v=5f672f07');
+    loadModule('MathManipulativeGraderModule', 'https://alloflow-cdn.pages.dev/math_manipulative_grader_module.js?v=cb7faa46');
+    loadModule('CmapHandlersModule', 'https://alloflow-cdn.pages.dev/concept_map_handlers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('GenDispatcherModule', 'https://alloflow-cdn.pages.dev/generate_dispatcher_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('PhaseKHelpersModule', 'https://alloflow-cdn.pages.dev/phase_k_helpers_module.js?v=4fac12c0');
+    loadModule('AdventureSessionHandlersModule', 'https://alloflow-cdn.pages.dev/adventure_session_handlers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('TextUtilityHelpersModule', 'https://alloflow-cdn.pages.dev/text_utility_helpers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ViewDbqModule', 'https://alloflow-cdn.pages.dev/view_dbq_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ViewTimelineModule', 'https://alloflow-cdn.pages.dev/view_timeline_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ViewGlossaryModule', 'https://alloflow-cdn.pages.dev/view_glossary_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ViewOutlineModule', 'https://alloflow-cdn.pages.dev/view_outline_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ViewFaqModule', 'https://alloflow-cdn.pages.dev/view_faq_module.js?v=4a597c37');
+    loadModule('ViewSentenceFramesModule', 'https://alloflow-cdn.pages.dev/view_sentence_frames_module.js?v=2fa78358');
+    loadModule('ViewBrainstormModule', 'https://alloflow-cdn.pages.dev/view_brainstorm_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ViewImageModule', 'https://alloflow-cdn.pages.dev/view_image_module.js?v=c04a7482');
+    loadModule('ViewAnalysisModule', 'https://alloflow-cdn.pages.dev/view_analysis_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ViewQuizModule', 'https://alloflow-cdn.pages.dev/view_quiz_module.js?v=e26a0d67');
+    window.__alloLazySimplifiedView = () => { loadModule('ViewSimplifiedModule', 'https://alloflow-cdn.pages.dev/view_simplified_module.js?v=9d8c2ba9'); };
     if (window.__alloSimplifiedViewRequested) window.__alloLazySimplifiedView();
-    loadModule('ViewMathModule', 'https://alloflow-cdn.pages.dev/view_math_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewLessonPlanModule', 'https://alloflow-cdn.pages.dev/view_lesson_plan_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewAlignmentReportModule', 'https://alloflow-cdn.pages.dev/view_alignment_report_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewWordSoundsPreviewModule', 'https://alloflow-cdn.pages.dev/view_word_sounds_preview_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewGeminiBridgeModule', 'https://alloflow-cdn.pages.dev/view_gemini_bridge_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewConceptSortModule', 'https://alloflow-cdn.pages.dev/view_concept_sort_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    window.__alloLazyPersonaChat = () => { loadModule('ViewPersonaChatModule', 'https://alloflow-cdn.pages.dev/view_persona_chat_module.js?v=c09cf0fc'); };
+    loadModule('ViewMathModule', 'https://alloflow-cdn.pages.dev/view_math_module.js?v=3d9090a3');
+    loadModule('ViewLessonPlanModule', 'https://alloflow-cdn.pages.dev/view_lesson_plan_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ViewAlignmentReportModule', 'https://alloflow-cdn.pages.dev/view_alignment_report_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ViewWordSoundsPreviewModule', 'https://alloflow-cdn.pages.dev/view_word_sounds_preview_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ViewGeminiBridgeModule', 'https://alloflow-cdn.pages.dev/view_gemini_bridge_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ViewConceptSortModule', 'https://alloflow-cdn.pages.dev/view_concept_sort_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    window.__alloLazyPersonaChat = () => { loadModule('ViewPersonaChatModule', 'https://alloflow-cdn.pages.dev/view_persona_chat_module.js?v=027faccb'); };
     if (window.__alloPersonaChatRequested) window.__alloLazyPersonaChat();
-    loadModule('ViewSpotlightTourModule', 'https://alloflow-cdn.pages.dev/view_spotlight_tour_module.js?v=6224bdee');
-    loadModule('ViewProjectSettingsModule', 'https://alloflow-cdn.pages.dev/view_project_settings_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ViewLaunchPadModule', 'https://alloflow-cdn.pages.dev/view_launch_pad_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('ViewSpotlightTourModule', 'https://alloflow-cdn.pages.dev/view_spotlight_tour_module.js?v=a9ba042a');
+    loadModule('ViewProjectSettingsModule', 'https://alloflow-cdn.pages.dev/view_project_settings_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ViewLaunchPadModule', 'https://alloflow-cdn.pages.dev/view_launch_pad_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     loadModule('OnboardingCoach', 'https://alloflow-cdn.pages.dev/onboarding_coach_module.js');
-    loadModule('AlloCommands', 'https://alloflow-cdn.pages.dev/allo_commands_module.js?v=1ff2cf70');
-    loadModule('AlloCommandContext', 'https://alloflow-cdn.pages.dev/allo_command_context_module.js?v=9777fcfe');
-    loadModule('HostHandlers', 'https://alloflow-cdn.pages.dev/host_handlers_module.js?v=1825c929');
+    loadModule('AlloCommands', 'https://alloflow-cdn.pages.dev/allo_commands_module.js?v=640015de');
+    loadModule('AlloCommandContext', 'https://alloflow-cdn.pages.dev/allo_command_context_module.js?v=97f450f0');
+    loadModule('HostHandlers', 'https://alloflow-cdn.pages.dev/host_handlers_module.js?v=02dac3e6');
     loadModule('OnboardingHelpers', 'https://alloflow-cdn.pages.dev/onboarding_helpers_module.js');
-    loadModule('ViewAdventureModule', 'https://alloflow-cdn.pages.dev/view_adventure_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('PhaseNHelpersModule', 'https://alloflow-cdn.pages.dev/phase_n_misc_helpers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('PhaseOHandlersModule', 'https://alloflow-cdn.pages.dev/phase_o_misc_handlers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ExportHandlersModule', 'https://alloflow-cdn.pages.dev/export_handlers_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AnnotationSuiteModule', 'https://alloflow-cdn.pages.dev/annotation_suite_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('NoteTakingTemplatesModule', 'https://alloflow-cdn.pages.dev/note_taking_templates_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AnchorChartsModule', 'https://alloflow-cdn.pages.dev/anchor_charts_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ImageAssetEditorModule', 'https://alloflow-cdn.pages.dev/image_asset_editor_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AltTextModule', 'https://alloflow-cdn.pages.dev/alt_text_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ResourceReadAloudModule', 'https://alloflow-cdn.pages.dev/resource_read_aloud_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('StudioResponseModule', 'https://alloflow-cdn.pages.dev/studio_response_module.js?v=4ea94a8a');
-    loadModule('MemoryAidModule', 'https://alloflow-cdn.pages.dev/memory_aid_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('AppliedChallengeModule', 'https://alloflow-cdn.pages.dev/applied_challenge_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    window.__alloLazyLivePolling = () => { loadModule('LivePolling', 'https://alloflow-cdn.pages.dev/live_polling_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522'); };
-    loadModule('ConceptPictionaryModule', 'https://alloflow-cdn.pages.dev/concept_pictionary_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ConceptQuestEngineModule', 'https://alloflow-cdn.pages.dev/concept_quest_engine.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('ConceptQuestTeacherModule', 'https://alloflow-cdn.pages.dev/concept_quest_teacher_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    loadModule('EscapeRoomModule', 'https://alloflow-cdn.pages.dev/escape_room_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
-    window.__alloLazyConceptQuestSolo = () => loadModule('ConceptQuestSoloModule', 'https://alloflow-cdn.pages.dev/concept_quest_solo_module.js?v=e9d9c7cb2b19057ef4cbe480e76a724a09c6c522');
+    loadModule('ViewAdventureModule', 'https://alloflow-cdn.pages.dev/view_adventure_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('PhaseNHelpersModule', 'https://alloflow-cdn.pages.dev/phase_n_misc_helpers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('PhaseOHandlersModule', 'https://alloflow-cdn.pages.dev/phase_o_misc_handlers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ExportHandlersModule', 'https://alloflow-cdn.pages.dev/export_handlers_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AnnotationSuiteModule', 'https://alloflow-cdn.pages.dev/annotation_suite_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('NoteTakingTemplatesModule', 'https://alloflow-cdn.pages.dev/note_taking_templates_module.js?v=a7dd6a2d');
+    loadModule('AnchorChartsModule', 'https://alloflow-cdn.pages.dev/anchor_charts_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ImageAssetEditorModule', 'https://alloflow-cdn.pages.dev/image_asset_editor_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AltTextModule', 'https://alloflow-cdn.pages.dev/alt_text_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ResourceReadAloudModule', 'https://alloflow-cdn.pages.dev/resource_read_aloud_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('StudioResponseModule', 'https://alloflow-cdn.pages.dev/studio_response_module.js?v=22c0f73d');
+    loadModule('MemoryAidModule', 'https://alloflow-cdn.pages.dev/memory_aid_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('AppliedChallengeModule', 'https://alloflow-cdn.pages.dev/applied_challenge_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    window.__alloLazyLivePolling = () => { loadModule('LivePolling', 'https://alloflow-cdn.pages.dev/live_polling_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae'); };
+    loadModule('ConceptPictionaryModule', 'https://alloflow-cdn.pages.dev/concept_pictionary_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ConceptQuestEngineModule', 'https://alloflow-cdn.pages.dev/concept_quest_engine.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('ConceptQuestTeacherModule', 'https://alloflow-cdn.pages.dev/concept_quest_teacher_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    loadModule('EscapeRoomModule', 'https://alloflow-cdn.pages.dev/escape_room_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
+    window.__alloLazyConceptQuestSolo = () => loadModule('ConceptQuestSoloModule', 'https://alloflow-cdn.pages.dev/concept_quest_solo_module.js?v=440e96f9fa5feb2a7e4fc611af681215c7b809ae');
     window.__alloLazyConnectedEscape = () => loadModule('ConnectedEscapeRoomModule', 'https://alloflow-cdn.pages.dev/connected_escape_room_module.js?v=20261207_w87');
     window.__alloLazyConnectedEscape();
     window.__alloLazyLessonBoard = () => loadModule('LessonBoardModule', 'https://alloflow-cdn.pages.dev/lesson_board_module.js?v=20261207_w83');
@@ -18482,6 +19567,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
         'stem_lab/stem_tool_ratios.js',
         'stem_lab/stem_tool_areaperimeter.js',
         'stem_lab/stem_tool_timeschedule.js',
+        'stem_lab/stem_tool_timeline.js',
         'stem_lab/stem_tool_fractions.js', 'stem_lab/stem_tool_manipulatives.js', 'stem_lab/stem_tool_money.js',
         'stem_lab/stem_tool_coordgrid.js', 'stem_lab/stem_tool_angles.js', 'stem_lab/stem_tool_archstudio.js', 'stem_lab/stem_tool_openbim.js',
         'stem_lab/stem_tool_citylab.js',
@@ -18817,6 +19903,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
           rockCycle: 'stem_lab/stem_tool_rocks.js',
           stewardshipHub: 'stem_lab/stem_tool_stewardship.js',
           fieldJourneys: 'stem_lab/stem_tool_fieldjourneys.js',
+          timelineStudio: 'stem_lab/stem_tool_timeline.js',
           titrationLab: 'stem_lab/stem_tool_titration.js'
         };
 
@@ -19043,6 +20130,71 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
         setKokoroLoadState(null);
         return false;
       };
+      window.__loadKokoroFastTTS = async (onProgress, voiceId) => {
+        if (_isIOSCanvasEnv) {
+          const reason = 'Fast on-device voices are paused inside Gemini Canvas on iPhone or iPad to protect memory stability. Browser voice will be used instead.';
+          window.__kokoroFastTTSUnavailableReason = 'ios-canvas';
+          try { if (onProgress) onProgress({ stage: reason, pct: 0, unsupported: true, reason: 'ios-canvas' }); } catch (_) {}
+          return false;
+        }
+        const targetVoice = typeof voiceId === 'string' && voiceId ? voiceId : 'af_heart_fast';
+        if (window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(targetVoice))) return true;
+        let _fastCached = false;
+        try {
+          const _mc = window.AlloModules && window.AlloModules.AlloCommands && window.AlloModules.AlloCommands.modelCache;
+          if (_mc && typeof _mc.hasKokoroFast === 'function') _fastCached = await _mc.hasKokoroFast();
+        } catch (_) {}
+        const loadFastScript = (url, skipSri) => new Promise((resolve) => {
+          if (document.querySelector(`script[src="${url}"]`)) { resolve(true); return; }
+          const s = document.createElement('script');
+          if (!skipSri) {
+            try { __alloBrowserDelivery.configureScript(s, url); } catch (_) { resolve(false); return; }
+          } else {
+            s.src = url;
+            s.crossOrigin = 'anonymous';
+          }
+          s.async = true;
+          s.onload = () => resolve(true);
+          s.onerror = (e) => { console.warn('[TTS] Failed to load:', url, e); resolve(false); };
+          document.head.appendChild(s);
+        });
+        let fastLoaded = await loadFastScript(pluginCdnBase + 'kokoro_fast_tts_loader.js?v=' + pluginCdnVersion, false);
+        if ((!fastLoaded || !window._kokoroFastTTS) && typeof pluginCdnBase === 'string' && pluginCdnBase.indexOf('alloflow-cdn.pages.dev') !== -1) {
+          const ghFallbackUrl = 'https://apomera.github.io/AlloFlow/kokoro_fast_tts_loader.js?v=' + pluginCdnVersion;
+          try {
+            const fbScript = document.createElement('script');
+            const assetMeta = _alloBrowserDeliveryManifest && _alloBrowserDeliveryManifest.assets && _alloBrowserDeliveryManifest.assets['kokoro_fast_tts_loader.js'];
+            if (assetMeta && assetMeta.integrity) {
+              fbScript.src = ghFallbackUrl;
+              fbScript.integrity = assetMeta.integrity;
+              fbScript.crossOrigin = 'anonymous';
+              fbScript.async = true;
+              await new Promise((resolve) => {
+                fbScript.onload = () => resolve(true);
+                fbScript.onerror = () => resolve(false);
+                document.head.appendChild(fbScript);
+              });
+            }
+          } catch (_) {}
+        }
+        if (window._kokoroFastTTS) {
+          try {
+            const ok = await window._kokoroFastTTS.init((progress) => {
+              if (onProgress) onProgress(progress);
+              if (_fastCached && targetVoice === 'af_heart_fast') return;
+              setKokoroLoadState({ loading: true, download: true, stage: progress.stage || (t('voice_engine.downloading_fast_model') || 'Loading fast on-device voice'), pct: progress.pct });
+            }, targetVoice);
+            setKokoroLoadState(null);
+            return !!ok && !!window._kokoroFastTTS.ready;
+          } catch (e) {
+            console.warn('[TTS] Heart Fast init failed:', e?.message);
+            setKokoroLoadState(null);
+            return false;
+          }
+        }
+        setKokoroLoadState(null);
+        return false;
+      };
       window.__loadPiperTTS = async () => {
         if (window._piperTTS) return true;
         const s = document.createElement('script');
@@ -19216,7 +20368,6 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     return () => window.removeEventListener('allo-open-freeforms', onOpenFreeForms);
   }, []);
   const [assessmentBlocks, setAssessmentBlocks] = useState([]);
-  const [toolSnapshots, setToolSnapshots] = useState([]);
   const [showAssessmentBuilder, setShowAssessmentBuilder] = useState(false);
   const [stemLabCreateMode, setStemLabCreateMode] = useState('topic');
   const [numberLineRange, setNumberLineRange] = useState({ min: 0, max: 20 });
@@ -19291,6 +20442,12 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [isGeneratingReflectionPrompt, setIsGeneratingReflectionPrompt] = useState(false);
   const [reflectionFeedback, setReflectionFeedback] = useState(null);
   const [isFabExpanded, setIsFabExpanded] = useState(false);
+  const [lessonToolsSlot, setLessonToolsSlot] = useState(null);
+  const [lessonMapToolsSlot, setLessonMapToolsSlot] = useState(null);
+  // This ref is present only while the learner's practice window is open.
+  // Minimizing or closing it returns the tools and assistant to the workspace.
+  const [soundPracticeTools, setSoundPracticeTools] = useState(null);
+  const [lessonVoiceRow, setLessonVoiceRow] = useState(null);
   const [showVisualSupports, _setShowVisualSupportsRaw] = useState(false);
   const setShowVisualSupports = React.useCallback((v) => { if (v && window.__alloLazyVisualSupportsModal) { try { window.__alloLazyVisualSupportsModal(); } catch(_) {} } _setShowVisualSupportsRaw(v); }, []);
   const [vsTab, setVsTab] = useState('boards');
@@ -19380,7 +20537,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [selectedStudentId, setSelectedStudentId] = useState(null);
   const [globalPoints, setGlobalPoints] = useState(0);
   useEffect(() => {
-      if (!lzLoaded || _alloShouldSuppressLearnerDeviceStorage(isTeacherMode, showStudentEntry, null)) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       storageDB.set('allo_global_points', globalPoints);
   }, [globalPoints, lzLoaded, isTeacherMode, showStudentEntry]);
   const [completedActivities, setCompletedActivities] = useState(() => {
@@ -19402,10 +20559,11 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       return new Map();
   });
   useEffect(() => {
+      if (suppressActivityCache()) return;
       try { safeSetItem('allo_completed_activities', JSON.stringify(Array.from(completedActivities.entries()))); } catch(e) { warnLog('localStorage write failed', e); }
   }, [completedActivities]);
   useEffect(() => {
-      if (!lzLoaded || _alloShouldSuppressLearnerDeviceStorage(isTeacherMode, showStudentEntry, null)) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       storageDB.set('allo_point_history', pointHistory);
   }, [pointHistory, lzLoaded, isTeacherMode, showStudentEntry]);
   const [gameCompletions, setGameCompletions] = useState(() => {
@@ -19696,9 +20854,17 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       }
       return { version: 2, scopes: {} };
   });
-  const phonemeMastery = useMemo(() => phonemeMasteryStore.scopes?.[wordSoundsMasteryScopeKey] || {}, [phonemeMasteryStore, wordSoundsMasteryScopeKey]);
+  // An imported learner can have the same nickname or browser ID as a local
+  // profile. Switching language or starting a new drill must stay in the file.
+  const [fileMasteryStore, setFileMasteryStore] = useState(null);
+  const wordSoundsFileLanguages = useMemo(() =>
+    getWordSoundsFileLanguages(fileMasteryStore, wordSoundsMasteryScopeKey, user?.uid || studentNickname),
+    [fileMasteryStore, wordSoundsMasteryScopeKey, user?.uid, studentNickname]);
+  const activeMasteryStore = fileMasteryStore || phonemeMasteryStore;
+  const phonemeMastery = useMemo(() => activeMasteryStore.scopes?.[wordSoundsMasteryScopeKey] || {}, [activeMasteryStore, wordSoundsMasteryScopeKey]);
+  const updateMasteryStore = fileMasteryStore ? setFileMasteryStore : setPhonemeMasteryStore;
   const setPhonemeMastery = useCallback((nextValue) => {
-      setPhonemeMasteryStore(prevStore => {
+      updateMasteryStore(prevStore => {
           const store = prevStore && prevStore.version === 2
               ? prevStore
               : { version: 2, scopes: {} };
@@ -19713,7 +20879,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
               },
           };
       });
-  }, [wordSoundsMasteryScopeKey]);
+  }, [wordSoundsMasteryScopeKey, updateMasteryStore]);
   const [wordSoundsDailyProgress, setWordSoundsDailyProgress] = useState(() => {
       if (typeof window !== 'undefined') {
           try {
@@ -19752,38 +20918,40 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   });
   const sessionStartRef = useRef(Date.now());
   const currentResourceRef = useRef({ type: null, startTime: null });
+  const suppressActivityCache = () => importedStudentProjectRef.current || resettingLearnerActivityRef.current ||
+      _alloShouldSuppressLearnerDeviceStorage(isTeacherMode, showStudentEntry, activeSessionCode);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_game_completions', JSON.stringify(gameCompletions)); } catch(e) { warnLog('localStorage write failed', e); }
       try { safeSetItem('allo_label_challenge_results', JSON.stringify(labelChallengeResults)); } catch(e) { warnLog('localStorage write failed', e); }
       try { safeSetItem('allo_resource_completions_v1', JSON.stringify(resourceCompletions)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [gameCompletions, labelChallengeResults, resourceCompletions, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_escape_completions', JSON.stringify(escapeRoomCompletions)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [escapeRoomCompletions, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_fluency_assessments', JSON.stringify(fluencyAssessments)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [fluencyAssessments, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_flashcard_engagement', JSON.stringify(flashcardEngagement)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [flashcardEngagement, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_time_on_task', JSON.stringify(timeOnTask)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [timeOnTask, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_word_sounds_history', JSON.stringify(wordSoundsHistory)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [wordSoundsHistory, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_word_sounds_badges', JSON.stringify(wordSoundsBadges)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [wordSoundsBadges, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_phoneme_mastery_v2', JSON.stringify(phonemeMasteryStore)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [phonemeMasteryStore, lzLoaded]);
   // Concept mastery is DEVICE-LOCAL by design (FERPA posture): the per-concept
@@ -19798,6 +20966,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       } catch(e) { return { attempts: {} }; }
   });
   useEffect(() => {
+      if (suppressActivityCache()) return;
       try { safeSetItem('allo_concept_mastery', JSON.stringify(conceptMasteryLocal)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [conceptMasteryLocal]);
   // Teacher-side bank of mastery blocks imported from student project files
@@ -19810,13 +20979,16 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       try { safeSetItem('allo_imported_mastery', JSON.stringify(importedConceptMastery)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [importedConceptMastery]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_word_sounds_daily', JSON.stringify(wordSoundsDailyProgress)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [wordSoundsDailyProgress, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_word_sounds_confusion', JSON.stringify(wordSoundsConfusionPatterns)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [wordSoundsConfusionPatterns, lzLoaded]);
+  // Skip the reset's own writes when leaving a file. The next local edit
+  // may save normally once the activity effects above have finished.
+  useEffect(() => { resettingLearnerActivityRef.current = false; });
   const handleScoreUpdate = useCallback((currentScore, activityName = "General Activity", resourceId = null) => {
       if (currentScore <= 0) return 0;
       let pointsToAward = currentScore;
@@ -19831,7 +21003,9 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                   newMap.set(resourceId, newMaxScore);
                   return newMap;
               });
-              if (previousMax > 0 && pointsToAward > 0) {
+              // Every Cloze blank advances one running total. The reader
+              // confirms each answer and celebrates the completed passage.
+              if (previousMax > 0 && pointsToAward > 0 && activityName !== 'Cloze Activity') {
                   addToast(t('toasts.high_score', { score: pointsToAward }), "success");
                   try { window.dispatchEvent(new CustomEvent('alloflow:bot-celebrate', { detail: { kind: 'puff', confetti: true } })); } catch (_) {}
               }
@@ -20230,7 +21404,22 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [rosterBatchOpenRequest, setRosterBatchOpenRequest] = useState(0);
   const [rosterStorageError, setRosterStorageError] = useState('');
   const rosterStorageWarningRef = useRef(false);
-  const [isSubmissionInboxOpen, setIsSubmissionInboxOpen] = useState(false);
+  const [inboxRequest, setInboxRequest] = useState(null);
+  const canUseEducatorInbox = isTeacherMode && !isParentMode && !isIndependentMode;
+  const isSubmissionInboxOpen = canUseEducatorInbox && !!inboxRequest;
+  React.useEffect(() => {
+    if (!canUseEducatorInbox && inboxRequest) setInboxRequest(null);
+  }, [canUseEducatorInbox, inboxRequest]);
+  const setIsSubmissionInboxOpen = React.useCallback((open) => {
+    setInboxRequest(prev => (typeof open === 'function' ? open(!!prev) : open) ? { panel: 'inbox' } : null);
+  }, []);
+  const openEducatorInbox = React.useCallback((panel, rubricText) => {
+    if (!canUseEducatorInbox) return;
+    setInboxRequest({
+      panel: panel === 'gradebook' || panel === 'rubric' ? panel : 'inbox',
+      rubricText: panel === 'rubric' && typeof rubricText === 'string' ? rubricText : ''
+    });
+  }, [canUseEducatorInbox]);
   const [isSeatingChartOpen, setIsSeatingChartOpen] = useState(false);
   const [isUdlWalkthroughOpen, setIsUdlWalkthroughOpen] = useState(false);
   useEffect(() => {
@@ -20315,6 +21504,31 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   }, [rosterKey]);
   const [profiles, setProfiles] = useState([]);
   const [selectedProfileId, setSelectedProfileId] = useState('');
+  // Keep the tray in memory. Generators and tools share the same owner-scoped list.
+  const stemSnapshotSession = JSON.stringify([user?.uid, activeSessionAppId, activeSessionCode]);
+  const stemSnapshotOwner = JSON.stringify([isTeacherMode, isParentMode, isIndependentMode, selectedProfileId, studentNickname]);
+  const [stemSnapshots, setStemSnapshots] = useState(() => ({ session: stemSnapshotSession, generation: 0, lists: new Map() }));
+  const stemSnapshotGeneration = stemSnapshots.generation;
+  const toolSnapshots = (stemSnapshots.session === stemSnapshotSession && stemSnapshots.lists.get(stemSnapshotOwner)) || [];
+  useEffect(() => {
+    setStemSnapshots(prev => prev.session === stemSnapshotSession ? prev : {
+      session: stemSnapshotSession, generation: prev.generation + 1, lists: new Map()
+    });
+  }, [stemSnapshotSession]);
+  const setToolSnapshots = useCallback(update => {
+    setStemSnapshots(prev => {
+      // A delayed exercise from an earlier sign-in must stay expired if the same learner returns.
+      if (prev.session !== stemSnapshotSession || prev.generation !== stemSnapshotGeneration) return prev;
+      const items = prev.lists.get(stemSnapshotOwner) || [];
+      const next = typeof update === 'function' ? update(items) : update;
+      if (!Array.isArray(next) || next === items) return prev;
+      if (next.some(entry => !entry || typeof (entry.tool || entry.toolId) !== 'string')) return prev;
+      const lists = new Map(prev.lists);
+      if (next.length) lists.set(stemSnapshotOwner, next);
+      else lists.delete(stemSnapshotOwner);
+      return { ...prev, lists };
+    });
+  }, [stemSnapshotSession, stemSnapshotOwner, stemSnapshotGeneration]);
   studentWorkActorRef.current = JSON.stringify([selectedProfileId, isTeacherMode, showStudentEntry, activeSessionCode]);
   useEffect(() => { setStudentWorkLoadRevision(value => value + 1); }, [selectedProfileId]);
   const readingProfileScope = (isTeacherMode === false ? 'learner' : 'teacher') + '|' + (selectedProfileId ? 'profile:' + String(selectedProfileId) + '|' : '') + String(studentNickname || 'default');
@@ -20382,13 +21596,18 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const stickersMapRef = React.useRef({});
   const prevResourceIdRef = React.useRef(null);
   const hydratedAnnoIdsRef = React.useRef(new Set());
+  // A new project may reuse both the public and per-copy IDs of an old lesson.
+  const learnerWorkspaceScope = JSON.stringify([studentWorkHydrationGenerationRef.current, studentWorkActorRef.current, studentNickname]);
+  const resourceWorkScope = JSON.stringify([
+    learnerWorkspaceScope, generatedContent?.type, getArtifactInstanceId(generatedContent), activeResponseId
+  ]);
 
   // Sync the map with current stickers for the active resource ID
   React.useEffect(() => {
-      const currentId = generatedContent?.id || 'default';
+      const currentId = activeResponseId ?? 'default';
       if (prevResourceIdRef.current === currentId) {
           stickersMapRef.current[currentId] = stickers;
-          if (!isTeacherMode && currentId && currentId !== 'default') {
+          if (!isTeacherMode && currentId !== 'default') {
               hydratedAnnoIdsRef.current.add(currentId);
               const _m = window.AlloModules && window.AlloModules.AnnotationSuite;
               const persisted = _m && typeof _m.serializeForStudentPersistence === 'function'
@@ -20405,22 +21624,24 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
               });
           }
       }
-  }, [stickers, generatedContent?.id, isTeacherMode]);
+  }, [stickers, activeResponseId, isTeacherMode]);
 
   // Load stickers from the map when the active resource changes
   React.useEffect(() => {
-      const currentId = generatedContent?.id || 'default';
+      const currentId = activeResponseId ?? 'default';
       if (prevResourceIdRef.current !== currentId) {
           const fromMap = stickersMapRef.current[currentId];
-          const fromResponses = (!isTeacherMode && currentId && currentId !== 'default' && Array.isArray(studentResponses?.[currentId]?.annotations))
+          const fromResponses = (!isTeacherMode && currentId !== 'default' && Array.isArray(studentResponses?.[currentId]?.annotations))
               ? studentResponses[currentId].annotations
               : null;
-          const saved = (Array.isArray(fromMap) && fromMap.length > 0) ? fromMap : (fromResponses || fromMap || []);
+          // A saved empty overlay list is a deliberate clear, even if a
+          // previous response still contains the note.
+          const saved = Array.isArray(fromMap) ? fromMap : (fromResponses || []);
           stickersMapRef.current[currentId] = saved;
-          if (saved.length > 0) hydratedAnnoIdsRef.current.add(currentId);
+          if (saved.length > 0 || Array.isArray(fromMap)) hydratedAnnoIdsRef.current.add(currentId);
           setStickers(saved);
           prevResourceIdRef.current = currentId;
-      } else if (!isTeacherMode && currentId && currentId !== 'default' && !hydratedAnnoIdsRef.current.has(currentId)) {
+      } else if (!isTeacherMode && currentId !== 'default' && !hydratedAnnoIdsRef.current.has(currentId)) {
           const restored = studentResponses?.[currentId]?.annotations;
           if (Array.isArray(restored) && restored.length > 0) {
               hydratedAnnoIdsRef.current.add(currentId);
@@ -20428,7 +21649,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
               setStickers(restored);
           }
       }
-  }, [generatedContent?.id, isTeacherMode, studentResponses]);
+  }, [activeResponseId, isTeacherMode, studentResponses]);
   const [isStickerMode, setIsStickerMode] = useState(false);
   const [stickerType, setStickerType] = useState('star');
   // Phase 3a annotation suite extension: a single string-mode supersedes the
@@ -20482,8 +21703,25 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   // which would blow memory if every undo snapshot copied it. Keep a
   // session-scoped registry; snapshots store only the envelope; undo
   // re-attaches audio by id.
-  const voiceAudioRegistryRef = useRef({});
-  React.useEffect(() => {
+  const voiceAudioRegistryRef = useRef(Object.create(null));
+  const annotationUndoScopeRef = useRef(resourceWorkScope);
+  // Inspect the map before the passive persistence effect writes this render's
+  // list. Loading a page (including an empty one) is never an undoable edit.
+  React.useLayoutEffect(() => {
+    if (annotationUndoScopeRef.current !== resourceWorkScope) {
+      annotationUndoScopeRef.current = resourceWorkScope;
+      annotationUndoStackRef.current = [];
+      voiceAudioRegistryRef.current = Object.create(null);
+      isUndoingAnnotationRef.current = false;
+      annotationPrevStickersRef.current = stickers;
+      setAnnotationUndoCount(0);
+      return;
+    }
+    const resource = activeResponseId ?? 'default';
+    if (prevResourceIdRef.current !== resource || stickersMapRef.current[resource] === stickers) {
+      annotationPrevStickersRef.current = stickers;
+      return;
+    }
     if (annotationPrevStickersRef.current === stickers) return;
     if (isUndoingAnnotationRef.current) {
       isUndoingAnnotationRef.current = false;
@@ -20517,7 +21755,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       setAnnotationUndoCount(annotationUndoStackRef.current.length);
     }
     annotationPrevStickersRef.current = stickers;
-  }, [stickers]);
+  }, [stickers, resourceWorkScope, activeResponseId]);
   const handleAnnotationUndo = React.useCallback((...__a) => _alloHostHandlers().handleAnnotationUndo(...__a), [voiceRecording]);
   // (2026-07-02) Ctrl/Cmd+Z no longer binds annotation undo directly — the
   // global TEXT undo/redo system (search "_recordTextChange") owns Ctrl+Z /
@@ -20646,6 +21884,8 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       accuracy: fluencyResult.accuracy || fluencyResult.accuracyScore || 0,
       wcpm: hasScore ? rawWcpm : 0,
       itemsPerMin: hasScore ? rawWcpm : 0,
+      noScore: !hasScore,
+      recordId: fluencyResult.recordId || null,
       feedback: fluencyResult.feedback || '',
       timestamp: Date.now()
     };
@@ -20892,9 +22132,33 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     // below documents; localStorage mirrors the merged value inside the updater,
     // matching that effect's idiom.
     setProbeHistory(prev => {
-      const existing = prev[studentName] || [];
+      const existing = Array.isArray(prev[studentName]) ? prev[studentName] : [];
       const updated = { ...prev, [studentName]: [...existing, result] };
-      try { localStorage.setItem('alloflow_probe_history', JSON.stringify(updated)); } catch {}
+      try {
+        let saved = updated;
+        if (typeof isTeacherMode !== 'undefined' && !isTeacherMode) {
+          // A student project contains just one learner. Keep the rest of the
+          // device's assessment history out of memory and intact on disk.
+          const stored = JSON.parse(localStorage.getItem('alloflow_probe_history') || '{}');
+          if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return updated;
+          // An older copy can be missing newer measurements on this device.
+          // Match occurrences so repeated attempts survive repeated saves.
+          const local = Array.isArray(stored[studentName]) ? stored[studentName] : [];
+          const counts = new Map();
+          for (const row of local) {
+            const key = JSON.stringify(row);
+            counts.set(key, (counts.get(key) || 0) + 1);
+          }
+          const additions = updated[studentName].filter(row => {
+            const key = JSON.stringify(row);
+            if (!counts.get(key)) return true;
+            counts.set(key, counts.get(key) - 1);
+            return false;
+          });
+          saved = { ...stored, [studentName]: [...local, ...additions] };
+        }
+        localStorage.setItem('alloflow_probe_history', JSON.stringify(saved));
+      } catch {}
       return updated;
     });
   };
@@ -20964,10 +22228,29 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     try { return JSON.parse(localStorage.getItem('alloflow_external_cbm') || '{}'); } catch { return {}; }
   });
 
-  const { isRecording: isFluencyRecording, startRecording: startFluencyRecording, stopRecording: stopFluencyRecording } = useAudioRecorder();
-  // Voice-note recorder — second instance of the same hook so the fluency
-  // recorder and the annotation voice-note recorder don't share state.
-  const { isRecording: isVoiceRecording, startRecording: startVoiceRecording, stopRecording: stopVoiceRecording } = useAudioRecorder();
+  const recordingScope = JSON.stringify([resourceWorkScope, activeView]);
+  const fluencyOperationRef = useRef(null);
+  const { isRecording: isFluencyRecording, startRecording: startFluencyRecording, stopRecording: stopFluencyRecording } = useAudioRecorder(
+    isFluencyMode ? recordingScope : null, () => {
+      fluencyOperationRef.current = null;
+      setFluencyStatus(status => status === 'listening' || status === 'processing' ? 'idle' : status);
+    });
+  React.useLayoutEffect(() => {
+    setFluencyStatus('idle');
+    setFluencyResult(null);
+    setFluencyTranscript('');
+    setFluencyFeedback('');
+    setShowFluencyConfetti(false);
+  }, [resourceWorkScope]);
+  const voiceCaptureRef = useRef(null);
+  const { isRecording: isVoiceRecording, startRecording: startVoiceRecording, stopRecording: stopVoiceRecording,
+    cancelRecording: cancelVoiceRecording } = useAudioRecorder(recordingScope, () => {
+      voiceCaptureRef.current = null;
+      clearInterval(voiceTickRef.current);
+      clearTimeout(voiceCapTimeoutRef.current);
+      voiceTickRef.current = voiceCapTimeoutRef.current = null;
+      setVoiceRecording(null);
+    });
   const wordSoundsModalRef = useRef(null);
   const speakWord = React.useCallback((text, lang = 'en-US', speed = 1) => {
   return new Promise((resolve) => {
@@ -21084,13 +22367,31 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
           warnLog("Audio play error", e);
       }
   }, [soundEnabled]);
+  // Points are earned immediately. A level celebration must not cover the
+  // next spoken prompt or capture the key intended for a sound choice.
+  const [wordSoundsRecapVisible, setWordSoundsRecapVisible] = useState(false);
+  const pendingWordSoundsLevel = useRef(null);
+  const wordSoundsRewardRun = React.useMemo(() => isWordSoundsMode && !isProbeMode ? {} : null,
+    [isWordSoundsMode, isProbeMode, isTeacherMode, wordSoundsSessionConfig?.sessionId, wordSoundsSessionConfig?.learnerId,
+      generatedContent?._artifactInstanceId, generatedContent?.id, user?.uid, studentNickname]);
   useEffect(() => {
+      if (pendingWordSoundsLevel.current && pendingWordSoundsLevel.current !== wordSoundsRewardRun) {
+          // An unfinished celebration never follows a switch of lesson or learner.
+          prevGlobalLevelRef.current = globalLevel;
+      }
+      if (wordSoundsRewardRun && !wordSoundsRecapVisible && globalLevel > prevGlobalLevelRef.current) {
+          pendingWordSoundsLevel.current = wordSoundsRewardRun;
+          return;
+      }
+      pendingWordSoundsLevel.current = null;
       if (globalLevel > prevGlobalLevelRef.current) {
-          setShowGlobalLevelUp(true);
+          // Adventure opens its own level with true. For workspace points,
+          // keep the earned level and its progress together, even after a view change.
+          setShowGlobalLevelUp({ level: globalLevel, xp: currentLevelXP, xpToNextLevel: globalXPNext });
           playSound('correct');
       }
       prevGlobalLevelRef.current = globalLevel;
-  }, [globalLevel, playSound]);
+  }, [globalLevel, currentLevelXP, globalXPNext, playSound, wordSoundsRewardRun, wordSoundsRecapVisible]);
   const handleAddTeam = () => {
       if (gameTeams.length >= 6) return;
       const colors = ["bg-green-500", "bg-yellow-500", "bg-purple-500", "bg-pink-500"];
@@ -21211,7 +22512,31 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [complexityLevel, setComplexityLevel] = useState(5);
   const [interactionMode, setInteractionMode] = useState('read');
   const [clozeCompletedSet, setClozeCompletedSet] = useState(new Set());
-  const [clozeInstanceSet, setClozeInstanceSet] = useState(new Set());
+  // Blank IDs identify positions inside one passage. Two copies of the
+  // same text have identical positions. Read only this copy during render.
+  const [blanksByReading, setBlanksByReading] = useState(() => new Map());
+  const clozeText = generatedContent?.type === 'simplified' ? generatedContent.data : null;
+  const currentBlanks = blanksByReading.get(resourceWorkScope);
+  const clozeInstanceSet = React.useMemo(() =>
+    currentBlanks && currentBlanks.text === clozeText ? currentBlanks.solved : new Set(), [currentBlanks, clozeText]);
+  const setClozeInstanceSet = React.useCallback(update => {
+    setBlanksByReading(previous => {
+      const entry = previous.get(resourceWorkScope);
+      const prior = entry && entry.text === clozeText ? entry.solved : new Set();
+      const solved = typeof update === 'function' ? update(prior) : update;
+      if (solved === prior) return previous;
+      const next = new Map(previous);
+      if (solved?.size) next.set(resourceWorkScope, { text: clozeText, solved });
+      else next.delete(resourceWorkScope);
+      return next;
+    });
+  }, [resourceWorkScope, clozeText]);
+  React.useEffect(() => {
+    setBlanksByReading(previous => previous.size ? new Map() : previous);
+  }, [learnerWorkspaceScope]);
+  React.useEffect(() => {
+    setClozeCompletedSet(previous => previous.size ? new Set() : previous);
+  }, [resourceWorkScope]);
   const [revisionData, setRevisionData] = useState(null);
   const [customReviseInstruction, setCustomReviseInstruction] = useState('');
   const [isCustomReviseOpen, setIsCustomReviseOpen] = useState(false);
@@ -21462,8 +22787,16 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       feedback: null,
       draftCount: 1
   });
-  const [studentWorkInput, setStudentWorkInput] = useState('');
-  const [gradingResult, setGradingResult] = useState(null);
+  const [rubricReview, setRubricReview] = useState(null);
+  const reviewOwner = generatedContent?.type === 'sentence-frames'
+    ? JSON.stringify([getArtifactPublicId(generatedContent), getArtifactInstanceId(generatedContent)]) : null;
+  const currentReview = reviewOwner && rubricReview?.owner === reviewOwner ? rubricReview : null;
+  const studentWorkInput = currentReview?.text || '';
+  const setStudentWorkInput = text => setRubricReview({ owner: reviewOwner, text });
+  const gradingResult = currentReview && currentReview.rubric === generatedContent.data?.rubric
+    && currentReview.policy === generatedContent.data?.conventionsPolicy ? currentReview.result : null;
+  const setGradingResult = result => setRubricReview(prev => prev && prev.owner === reviewOwner && prev.text === studentWorkInput
+    ? { ...prev, result, rubric: generatedContent.data?.rubric, policy: generatedContent.data?.conventionsPolicy } : prev);
   const [isGrading, setIsGrading] = useState(false);
   const ADVENTURE_INITIAL = useMemo(() => ({
     history: [],
@@ -21897,33 +23230,6 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   useFocusTrap(saveModalRef, showSaveModal, () => setShowSaveModal(false));
   const cloudWarningModalRef = useRef(null);
   useFocusTrap(cloudWarningModalRef, showCloudWarning, () => setShowCloudWarning(false));
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const viewTitles = {
-      dashboard: isTeacherMode && !isIndependentMode && !isParentMode ? 'Teacher Dashboard' : 'My Progress',
-      glossary: 'Glossary',
-      simplified: 'Text Adaptation',
-      outline: 'Organizer',
-      quiz: 'Quiz',
-      flashcards: 'Flashcards',
-      timeline: 'Timeline',
-      analysis: 'Analysis',
-      sentence_frames: 'Sentence Frames',
-      dbq: 'Document-Based Question',
-      adventure: 'Adventure Mode',
-      concept_sort: 'Concept Sort',
-      lesson_plan: 'Lesson Plan',
-      anchor_chart: 'Anchor Chart',
-      reading_space: 'Reading Space'
-    };
-    const resTitle = generatedContent && typeof generatedContent.title === 'string' ? generatedContent.title.trim() : '';
-    const viewName = viewTitles[activeView] || '';
-    const parts = [];
-    if (resTitle) parts.push(resTitle.slice(0, 80));
-    else if (viewName) parts.push(viewName);
-    parts.push('AlloFlow');
-    document.title = parts.length > 1 ? parts.join(' — ') : (t('common.app_page_title') || 'AlloFlow | Adaptive UDL Platform');
-  }, [activeView, generatedContent, isTeacherMode, isIndependentMode, isParentMode]);
   const adventureConfirmModalRef = useRef(null);
   useFocusTrap(adventureConfirmModalRef, showAdventureConfirmation, () => setShowAdventureConfirmation(false));
 
@@ -21964,16 +23270,6 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       } catch (_) { return false; }
     };
   }, []);
-
-  // Announce activeView changes for screen-reader users. Skip the initial
-  // 'input' announcement on mount — only fire on real navigation.
-  const _viewAnnounceMounted = useRef(false);
-  React.useEffect(() => {
-    if (!_viewAnnounceMounted.current) { _viewAnnounceMounted.current = true; return; }
-    const label = (t && t('view_announcer.' + activeView)) || activeView;
-    const prefix = (t && t('view_announcer.loaded_prefix')) || 'View loaded:';
-    alloAnnounce(prefix + ' ' + label, 'polite');
-  }, [activeView, alloAnnounce, t]);
 
   // Announce major modal opens that previously rendered silently.
   React.useEffect(() => {
@@ -22059,7 +23355,20 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [showLiveDock, setShowLiveDock] = useState(false);
   const [showTeachingWorkspace, setShowTeachingWorkspace] = useState(false);
   const [teachingWorkspaceSequence, setTeachingWorkspaceSequence] = useState(null);
-  const [teachingWorkspaceDigitalSuggestions, setTeachingWorkspaceDigitalSuggestions] = useState([]);
+  const [teachingLaunch, setTeachingLaunch] = useState({});
+  const teachingCloseRef = useRef(null);
+  // A response returns to the step that opened the poll. Keep this handoff
+  // in memory, separate from the poll preset and the saved teaching sequence.
+  const [teachingWorkspaceIntake, setTeachingWorkspaceIntake] = useState(null);
+  const teachingPollReturnRef = useRef(null);
+  const currentTeachingIntake = activeSessionCode && teachingWorkspaceIntake?.session === activeSessionCode
+    ? teachingWorkspaceIntake : null;
+  useEffect(() => {
+    if (!currentTeachingIntake || (!showTeachingWorkspace && !showLivePollingPanel)) {
+      teachingPollReturnRef.current = null;
+      setTeachingWorkspaceIntake(null);
+    }
+  }, [currentTeachingIntake, showTeachingWorkspace, showLivePollingPanel]);
   const liveDockPanelRef = useRef(null);
   useFocusTrap(liveDockPanelRef, showLiveDock, () => setShowLiveDock(false));
   const [havenRewardReasonId, setHavenRewardReasonId] = useState('ready_to_learn');
@@ -22075,6 +23384,13 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   // Notify-confirm (§4.6): one prompt per tracked goal per session.
   const classGoalNotifiedRef = useRef({});
   const [livePollPreset, setLivePollPreset] = useState(null);
+  const closeLivePollAndResume = () => {
+    // A teacher may close the composer without selecting a response.
+    if (livePollPreset?.source === 'teaching-workspace' && currentTeachingIntake && teachingWorkspaceSequence) {
+      setShowTeachingWorkspace(true);
+    }
+    setShowLivePollingPanel(false); setLivePollPreset(prev => (prev && prev.source === 'adventure-free-response') ? prev : null);
+  };
   // Session-wide Q&A is an explicit, ephemeral opt-in. Question text and
   // votes stay in the Live Polling owner's peer-to-peer memory; this shell
   // state only decides whether that existing channel stays available while
@@ -22688,6 +24004,9 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       const storedLessonMapPref = (() => { try { return localStorage.getItem('alloflow_lesson_map_mode'); } catch (_) { return null; } })();
       const shouldStartInLessonMap = (role === 'teacher' && workspace !== 'full' && storedLessonMapPref !== 'off')
         || ((role === 'parent' || role === 'independent') && storedLessonMapPref !== 'off');
+      // The map already identifies the chosen role. Keep the announcement and history
+      // without covering the first action when someone comes straight from the Launch Pad.
+      const roleFeedback = { announceOnly: shouldStartInLessonMap && options?.fromLaunch === true && !options.resume };
       setIsSpecialistMode(role === 'specialist');
       setGuidedMode(role === 'teacher' && workspace === 'guided' && !shouldStartInLessonMap);
       setLessonMapMode(shouldStartInLessonMap);
@@ -22727,7 +24046,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
           setIsIndependentMode(false);
           setIsStudentLinkMode(false);
           if (!options?.resume) setExpandedTools(['source-input', 'adventure', 'glossary', 'simplified']);
-          addToast(t('toasts.mode_parent_enabled'), "success");
+          addToast(t('toasts.mode_parent_enabled'), "success", roleFeedback);
           setIsAdventureStoryMode(true);
           setShowWizard(false);
           if (!options?.resume) {
@@ -22745,14 +24064,14 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
           // and a value the learner already set is left alone.
           setGradeLevel(prev => (prev === '5th Grade' ? 'College' : prev));
           setSourceLevel(prev => (prev === '5th Grade' ? 'College' : prev));
-          addToast(t('toasts.mode_independent_enabled'), "success");
+          addToast(t('toasts.mode_independent_enabled'), "success", roleFeedback);
           setIsAdventureStoryMode(false);
       } else {
           setIsTeacherMode(true);
           setIsParentMode(false);
           setIsIndependentMode(false);
           setIsStudentLinkMode(false);
-          if (role !== 'specialist') addToast(t('toasts.mode_teacher_enabled'), "success");
+          if (role !== 'specialist') addToast(t('toasts.mode_teacher_enabled'), "success", roleFeedback);
           setIsAdventureStoryMode(false);
       }
       setHasSelectedRole(true);
@@ -22834,6 +24153,11 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       return { role: saved.role, workspace: workspace === 'guided' ? 'guided' : 'full' };
   };
   const [launchResume, setLaunchResume] = useState(readLaunchResume);
+  const [timelineJumpSlot, setTimelineJumpSlot] = useState(null);
+  const [newMapTeacher] = useState(() => {
+      if (launchResume?.role === 'teacher' || _guidedSaved) return false;
+      try { return !localStorage.getItem('alloflow_teacher_workspace') && localStorage.getItem('alloflow_lesson_map_mode') !== 'off'; } catch (_) { return true; }
+  });
   const [lessonMapMode, setLessonMapMode] = useState(false);
   const [lessonMapSurface, setLessonMapSurface] = useState('map');
   // The map's own builds (own) and project loads (quiet) keep the map; they open the viewer themselves when they want it.
@@ -23121,12 +24445,44 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
         return () => clearTimeout(_tourScrollTimer);
     }
   }, [runTour, tourStep, customTourSteps]);
+  // Organizers mount lazily. Keep Help inside the active dialog's tab
+  // order and leave its cards, answers and drop targets unobstructed.
+  const [boardHelpSlot, setBoardHelpSlot] = useState(null);
+  const boardHelpSelector = isConceptSortGame ? '[data-help-key="concept_sort_game"] [data-game-help-slot]'
+    : isTimelineGame ? '[data-organizer-game="timeline"] [data-game-help-slot]' : '';
+  React.useLayoutEffect(() => {
+    if (!boardHelpSelector || typeof document === 'undefined') return;
+    const findSlot = () => {
+      const target = document.querySelector(boardHelpSelector);
+      if (target) setBoardHelpSlot(target);
+      return target;
+    };
+    let observer;
+    if (!findSlot() && typeof MutationObserver === 'function') {
+      observer = new MutationObserver(() => { if (findSlot()) observer.disconnect(); });
+      observer.observe(document.body, {childList: true, subtree: true});
+    }
+    return () => { observer?.disconnect(); setBoardHelpSlot(null); };
+  }, [boardHelpSelector, activeView]);
+  React.useLayoutEffect(() => {
+    if (!isHelpMode || !boardHelpSlot) return;
+    // Help can open while a zoomed game header is scrolled to its last control.
+    const header = boardHelpSlot.closest('[data-game-header]');
+    if (header) header.scrollTop = 0;
+  }, [isHelpMode, boardHelpSlot]);
+  const placeBoardHelp = button => boardHelpSlot && boardHelpSelector
+    ? ReactDOM.createPortal(button, boardHelpSlot) : button;
+  const placeHelpBanner = banner => {
+    const header = boardHelpSlot?.closest('[data-game-header]');
+    return header && boardHelpSelector ? ReactDOM.createPortal(banner, header) : banner;
+  };
   const exitHelpBanner = (e) => {
     e.preventDefault();
     e.stopPropagation();
     setIsSpotlightMode(false);
     setSpotlightMessage('');
     handleToggleIsHelpMode();
+    boardHelpSlot?.querySelector('button')?.focus({preventScroll: true});
   };
   const _tourRuntime = window.AlloModules?.TourRuntime;
   const _pendingHelpTarget = useRef(null);
@@ -23236,11 +24592,15 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
         if (isSpotlightMode) { setIsSpotlightMode(false); }
         else { handleToggleIsHelpMode(); }
         e.preventDefault();
+        if (boardHelpSlot?.isConnected) {
+          e.stopPropagation();
+          boardHelpSlot.querySelector('button')?.focus({preventScroll: true});
+        }
       }
     };
     document.addEventListener('keydown', onHelpKeyDown, true);
     return () => document.removeEventListener('keydown', onHelpKeyDown, true);
-  }, [isHelpMode, isSpotlightMode, runTour]);
+  }, [isHelpMode, isSpotlightMode, runTour, boardHelpSlot]);
   useEffect(() => {
     if (isHelpMode && _tourRuntime) return _tourRuntime.installHelpStyles(theme);
   }, [isHelpMode, theme, _tourRuntime]);
@@ -23555,6 +24915,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       : aiSetupAction;
     const duration = baseDuration + readingDuration + (action ? 5000 : 0);
     const nextToast = { id, message: normalizedMessage, type, duration, action };
+    if (options?.announceOnly === true && type === 'success' && !action) nextToast.announceOnly = true;
     setToasts(prev => {
       const next = [...prev, nextToast];
       const removed = next.slice(0, Math.max(0, next.length - 3));
@@ -23823,7 +25184,8 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
         if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
           crypto.getRandomValues(bytes);
         } else {
-          for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+          addToast('Open the secure HTTPS app to create a private mailbox token.', 'error');
+          return;
         }
         let bin = '';
         for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
@@ -23931,7 +25293,6 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const handleSetIsUnitModalOpenToTrue = React.useCallback(() => setIsUnitModalOpen(true), []);
   const handleSetIsUnitModalOpenToFalse = React.useCallback(() => setIsUnitModalOpen(false), []);
   const handleSetMovingItemIdToNull = React.useCallback(() => setMovingItemId(null), []);
-  const handleSetIsZenModeToFalse = React.useCallback(() => setIsZenMode(false), []);
   const handleSetErrorToNull = React.useCallback(() => setError(null), []);
   const handleSetIsMemoryGameToTrue = React.useCallback(() => setIsMemoryGame(true), []);
   const handleSetIsCrosswordGameToTrue = React.useCallback(() => setIsCrosswordGame(true), []);
@@ -23948,10 +25309,9 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const handleSetIsSyntaxGameToTrue = React.useCallback(() => setIsSyntaxGame(true), []);
   const handleSetIsCustomReviseOpenToFalse = React.useCallback(() => setIsCustomReviseOpen(false), []);
   const handleSetIsEscapeTimerRunningToTrue = React.useCallback(() => setIsEscapeTimerRunning(true), []);
-  const handleSetGradingResultToNull = React.useCallback(() => setGradingResult(null), []);
+  const handleSetGradingResultToNull = React.useCallback(() => setRubricReview(prev => prev && { ...prev, result: null }), []);
   const handleSetShowLedgerToFalse = React.useCallback(() => setShowLedger(false), []);
   const handleSetShowLedgerToTrue = React.useCallback(() => setShowLedger(true), []);
-  const handleSetIsZenModeToTrue = React.useCallback(() => setIsZenMode(true), []);
   const handleSetShowNewGameSetupToTrue = React.useCallback(() => setShowNewGameSetup(true), []);
   const handleSetShowNewGameSetupToFalse = React.useCallback(() => setShowNewGameSetup(false), []);
   const handleSetShowStorybookExportModalToTrue = React.useCallback(() => setShowStorybookExportModal(true), []);
@@ -24049,8 +25409,12 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const handleHideBot = React.useCallback(() => {
       setIsBotVisible(false);
       try {
-          const back = document.querySelector('[data-help-key="header_bot_toggle"]') || document.querySelector('[data-compact-help-toggle]');
-          if (back && typeof back.focus === 'function') back.focus();
+          const canFocus = (el) => !!el && typeof el.focus === 'function' && !el.disabled
+              && !el.closest?.('[hidden], [inert], [aria-hidden="true"]')
+              && (typeof el.checkVisibility === 'function' ? el.checkVisibility() : typeof el.getClientRects === 'function' ? el.getClientRects().length > 0 : true);
+          const back = ['[data-help-key="header_bot_toggle"]', '[data-more-section="setup"]', '[data-compact-help-toggle]', '[data-help-key="header_settings_toggle"]']
+              .map((sel) => document.querySelector(sel)).find(canFocus);
+          if (back) back.focus();
       } catch (_) {}
   }, []);
   const handleToggleIsHelpMode = React.useCallback(() => { setIsHelpMode(prev => !prev); dismissHelpOnboarding(); }, []);
@@ -24109,31 +25473,8 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
         const instanceKey = helper.getMathResourceInstanceId(artifact, history);
         if (instanceKey) return String(instanceKey);
       }
-      if (typeof helper?.getMathResourceId === 'function') {
-        const sharedKey = helper.getMathResourceId(artifact);
-        if (sharedKey) return String(sharedKey);
-      }
     } catch (_) {}
-    const data = artifact?.data && typeof artifact.data === 'object' && !Array.isArray(artifact.data)
-      ? artifact.data
-      : {};
-    const seed = data.title || data.problem || artifact?.timestamp || 'math';
-    const supplied = typeof artifact?.id === 'string' || typeof artifact?.id === 'number'
-      ? String(artifact.id).trim()
-      : '';
-    const stableHash = value => {
-      const text = String(value == null ? '' : value);
-      let hash = 2166136261;
-      for (let index = 0; index < text.length; index += 1) {
-        hash ^= text.charCodeAt(index);
-        hash = Math.imul(hash, 16777619);
-      }
-      return (hash >>> 0).toString(36);
-    };
-    if (!supplied) return 'legacy-math-' + stableHash(seed);
-    return Object.prototype.hasOwnProperty.call(Object.prototype, supplied)
-      ? 'math-resource-' + stableHash(String(seed) + '|' + supplied)
-      : supplied;
+    return _alloMathResourceKey(artifact);
   };
   const mathActiveResourceKeyRef = useRef(null);
   const handleMathProblemEdit = (...__a) => _alloHostHandlers().handleMathProblemEdit(...__a);
@@ -24313,17 +25654,22 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   }, [wsPreloadedWords, generatedContent]);
   const prevWsPreloadedWordsLengthRef = useRef(0);
   useEffect(() => {
-      if (wsPreloadedWords.length > 0 && prevWsPreloadedWordsLengthRef.current === 0) {
-          if (activeView === 'word-sounds-generator') {
-              debugLog("🎯 Skipping auto-open — WordSoundsGenerator handles its own transition");
-          } else {
-              debugLog("🚀 Opening Word Sounds Studio for", wsPreloadedWords.length, "preloaded words");
-              setActiveView('word-sounds-generator');
-              setWordSoundsAutoReview(true);
-          }
-      }
+      const firstList = wsPreloadedWords.length > 0 && prevWsPreloadedWordsLengthRef.current === 0;
       prevWsPreloadedWordsLengthRef.current = wsPreloadedWords.length;
-  }, [wsPreloadedWords.length, activeView]);
+      // A delivered list belongs to the player or the prepared preview.
+      // Forget the floating setup tile on a role change or player launch.
+      if (!isTeacherMode || isWordSoundsMode || activeView === 'word-sounds') {
+          if (wsGeneratorMinimized) setWsGeneratorMinimized(false);
+          if (activeView === 'word-sounds-generator') {
+              setActiveView(isWordSoundsMode || generatedContent?.type === 'word-sounds' ? 'word-sounds' : 'input');
+          }
+          return;
+      }
+      if (firstList && activeView !== 'word-sounds-generator' && generatedContent?.type !== 'word-sounds') {
+          setActiveView('word-sounds-generator');
+          setWordSoundsAutoReview(true);
+      }
+  }, [wsPreloadedWords.length, activeView, isTeacherMode, isWordSoundsMode, wsGeneratorMinimized, generatedContent?.type]);
   const [connectingSourceId, setConnectingSourceId] = useState(null);
   const [mapAddInput, setMapAddInput] = useState('');
   const mapContainerRef = useRef(null);
@@ -24921,7 +26267,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       handleToggleIsMapLocked,
       setConceptMapNodes,
       handleConceptSpacePersist,
-      organizerLearnerWork: isTeacherMode ? null : (studentResponses[generatedContent?.id]?.organizerWork || null),
+      organizerLearnerWork: isTeacherMode ? null : (studentResponses[activeResponseId]?.organizerWork || null),
       t,
       sanitizeTruncatedCitations,
       warnLog,
@@ -24970,20 +26316,20 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       setFlashcardFeedback(null);
       setQuizSelectedOption(null);
   }, [isInteractiveFlashcards, isFlashcardQuizMode, flashcardIndex, generatedContent, flashcardMode, flashcardLang]);
-  useEffect(() => {
-      setClozeCompletedSet(new Set());
-      setClozeInstanceSet(new Set());
-  }, [generatedContent?.id]);
   const [isHistoryLoaded, setIsHistoryLoaded] = useState(false);
   const [history, _setHistory] = useState([]);
   const setHistory = useCallback((nextHistory) => {
       _setHistory(previous => {
           const candidate = typeof nextHistory === 'function' ? nextHistory(previous) : nextHistory;
+          if (typeof nextHistory === 'function' && previous.length) return normalizeArtifactInstanceIds(candidate, previous);
           return normalizeArtifactInstanceIds(candidate);
       });
   }, []);
   const [canvasRecoveryDecisionMade, setCanvasRecoveryDecisionMade] = useState(() => !isCanvas);
   const [shellDeepLinkTool, setShellDeepLinkTool] = useState(() => _alloReadShellDeepLinkTool());
+  const [ppsLaunchTarget] = useState(() => _alloReadPpsLaunchTarget());
+  const [ppsLaunchApplied, setPpsLaunchApplied] = useState(false);
+  const [showFamilySurveyDeepLink, setShowFamilySurveyDeepLink] = useState(false);
   // A lesson link reveals a preview, not a selected role or replacement workspace.
   // Explicit tool routes take precedence if both query parameters are present.
   const lessonDeepLinkActive = !!lessonDeepLinkSlug && !lessonDeepLinkDismissed && !shellDeepLinkTool;
@@ -25000,10 +26346,44 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   useEffect(() => {
       const body = typeof document !== 'undefined' ? document.body : null;
       if (!body) return undefined;
-      const concealWorkspace = !isAppReady || (!hasSelectedMode && !runTour && !shellDeepLinkTool && !lessonDeepLinkActive && !catalogDeepLinkActive && !isCommunityCatalogOpen && !lessonFileHandoffActive);
+      const concealWorkspace = !isAppReady || (!hasSelectedMode && !runTour && !shellDeepLinkTool && !ppsLaunchTarget && !lessonDeepLinkActive && !catalogDeepLinkActive && !isCommunityCatalogOpen && !lessonFileHandoffActive);
       body.classList.toggle('alloflow-workspace-concealed', concealWorkspace);
       return () => body.classList.remove('alloflow-workspace-concealed');
-  }, [isAppReady, hasSelectedMode, runTour, shellDeepLinkTool, lessonDeepLinkActive, catalogDeepLinkActive, isCommunityCatalogOpen, lessonFileHandoffActive]);
+  }, [isAppReady, hasSelectedMode, runTour, shellDeepLinkTool, ppsLaunchTarget, lessonDeepLinkActive, catalogDeepLinkActive, isCommunityCatalogOpen, lessonFileHandoffActive]);
+  useEffect(() => {
+      if (!ppsLaunchTarget || ppsLaunchApplied || !isAppReady || !isHistoryLoaded || !canvasRecoveryDecisionMade) return;
+      const isStudentEntry = typeof _alloHasAnyStudentEntry === 'function' ? _alloHasAnyStudentEntry() : false;
+      const teacherOnlyTarget = ppsLaunchTarget === 'educator-hub' || ppsLaunchTarget === 'family-survey';
+      if (teacherOnlyTarget && (isStudentEntry || isStudentLinkMode || !isTeacherMode)) {
+          setPpsLaunchApplied(true);
+          return;
+      }
+      setHasSelectedRole(true);
+      setHasSelectedMode(true);
+      setGuidedMode(false);
+      setShowWizard(false);
+      setShowStudentWelcome(false);
+      if (ppsLaunchTarget === 'typing') {
+          _alloRequestStemPlugin('typingPractice');
+          setStemLabTool('typingPractice');
+          setStemLabTab('explore');
+          setShowStemLab(true);
+      } else if (ppsLaunchTarget === 'educator-hub') {
+          setShowEducatorHub(true);
+      } else if (ppsLaunchTarget === 'family-survey') {
+          try { window.__alloInitialPollingTab = 'family-survey'; } catch (_) {}
+          try { if (typeof window.__alloLazyLivePolling === 'function') window.__alloLazyLivePolling(); } catch (_) {}
+          setShowLivePollingPanel(true);
+          setShowFamilySurveyDeepLink(true);
+      } else if (ppsLaunchTarget === 'symbol-studio') {
+          setIsSymbolStudioOpen(true);
+      } else if (ppsLaunchTarget === 'word-sounds') {
+          try { if (typeof window.__alloLazyWordSounds === 'function') window.__alloLazyWordSounds(); } catch (_) {}
+          setActiveView('word-sounds');
+          setIsWordSoundsMode(true);
+      }
+      setPpsLaunchApplied(true);
+  }, [ppsLaunchTarget, ppsLaunchApplied, isAppReady, isHistoryLoaded, canvasRecoveryDecisionMade, isStudentLinkMode, isTeacherMode]);
   const [shellDeepLinkApplied, setShellDeepLinkApplied] = useState(false);
   // Deep-link visitor banner (2026-08-16): a stranger arriving via /<tool-slug>
   // has zero context. One slim dismissible strip names the platform and offers
@@ -25752,6 +27132,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       if (!history) return null;
       return history.slice().reverse().find(h => h && h.type === 'lesson-plan');
   }, [history]);
+  const notebookVisibleEntriesRef = React.useRef(null);
   const notebookEntryCount = React.useMemo(() => {
       if (!history) return 0;
       return history.filter(h => h && ['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(h.type)).length;
@@ -25759,8 +27140,12 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const handleSelectNotebookEntry = React.useCallback((entry) => {
       if (!entry) return;
       if (!['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(entry.type)) return;
-      // The shelf displays learner projections; reopen the canonical template.
-      const canonical = history.find(item => item && String(item.id) === String(entry.id));
+      // Cards retain the instance. Voice commands carry only the displayed
+      // response key. Never fall back to a sibling with the same portable ID.
+      const instance = getArtifactInstanceId(entry);
+      const canonical = history.find(item => item?.type === entry.type && (instance
+          ? getArtifactInstanceId(item) === instance
+          : String(getArtifactResponseId(item)) === String(entry.id)));
       if (!canonical) return;
       setGeneratedContent(canonical);
       setActiveView(canonical.type);
@@ -26110,7 +27495,9 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
               });
               setWordSoundsActivity(initialActivity);
               setIsWordSoundsMode(true);
+              return 'player';
           }
+          return 'setup';
       } catch (e) { warnLog('word-sounds sync hydration failed', e); }
   };
   // Hydration safety net. Every route that opens the player is supposed to
@@ -26622,6 +28009,11 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     window.addEventListener('allo-firestore-sync-upgraded', onFirestoreSyncUpgraded);
     return () => window.removeEventListener('allo-firestore-sync-upgraded', onFirestoreSyncUpgraded);
   }, []);
+  // Teacher and student previews share the local workspace. Reloading it on
+  // a view toggle can replace unsaved edits with the previous disk snapshot.
+  const recoveryRole = useMemo(() => (
+    isCanvas || activeSessionCode || _alloHasAnyStudentEntry() || _alloMbBridgeActive() ? isTeacherMode : null
+  ), [activeSessionCode, lzLoaded, isStorageDisabled, isCanvas, isTeacherMode]);
   useEffect(() => {
     if (!lzLoaded) return;
     // Student entry is identified synchronously from the URL/window marker; role state starts as teacher.
@@ -26873,7 +28265,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     };
     loadLocalData();
     return cancelHydration;
-  }, [activeSessionCode, lzLoaded, isStorageDisabled, isCanvas, isTeacherMode]);
+  }, [activeSessionCode, lzLoaded, isStorageDisabled, isCanvas, recoveryRole]);
   const offlineHistoryWriteRef = useRef({ sequence: 0, chain: Promise.resolve() });
   const offlineProfileWriteRef = useRef({ sequence: 0, chain: Promise.resolve() });
   const offlineUnitWriteRef = useRef({ sequence: 0, chain: Promise.resolve() });
@@ -26976,7 +28368,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                 // Preserve explicit reading envelopes across local saves, including failed decodes.
                 const preserveReadingEnvelope = item.type === 'simplified' && item.dataEncoding === 'json-text/v1';
                 const serializedItem = {
-                    id: item.id || Date.now().toString(),
+                    id: item.id === 0 ? 0 : item.id || item._artifactInstanceId || Date.now().toString(),
                     unitId: item.unitId || null,
                     type: item.type || 'unknown',
                     title: item.title || '',
@@ -26984,6 +28376,8 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                     timestamp: item.timestamp || new Date(),
                     data: preserveReadingEnvelope && typeof parsedData === 'string' ? parsedData : JSON.stringify(parsedData) || "{}",
                 };
+                if (item._artifactInstanceId) serializedItem._artifactInstanceId = item._artifactInstanceId;
+                if (item._learnerResponseId) serializedItem._learnerResponseId = item._learnerResponseId;
                 if (preserveReadingEnvelope || (typeof parsedData === 'string' && (item.type === 'simplified' || item.dataEncoding === 'text/v1'))) serializedItem.dataEncoding = 'json-text/v1';
                 if (item.sourceSnapshot) serializedItem.sourceSnapshot = item.sourceSnapshot;
                 if (item.sourceInstructionalText) serializedItem.sourceInstructionalText = item.sourceInstructionalText;
@@ -27343,6 +28737,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       appId,
       apiKey,
       studentResponses,
+      getDirectionChecklists: rows => _alloDirectionChecklists(rows, fileDirections?.progress),
       studentReflections,
       socraticMessages,
       socraticInput,
@@ -27451,6 +28846,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       interventionLogs,
       isIndependentMode, isParentMode, isTeacherMode,
       phonemeMastery,
+      wordSoundsFileLanguages,
       pointHistory,
       probeHistory,
       saveFileName,
@@ -27557,6 +28953,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       personaConventionsPolicy,
       personaRigorLevel,
       personaChoiceCoachingMode,
+      fluencyOperationRef,
       startFluencyRecording,
       stopFluencyRecording,
   });
@@ -27616,6 +29013,9 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [sourceViewOpen, setSourceViewOpen] = useState(false);
   const [sourceCheckText, setSourceCheckText] = useState(null);
   const [sourceViewFocus, setSourceViewFocus] = useState(0);
+  // The sidebar should watch for new drafts only after a project opens.
+  // Its empty-to-draft effect would otherwise hide the restored resource.
+  const [sourceProjectRevision, setSourceProjectRevision] = useState(0);
   const sourceStampSeenRef = useRef(null);
   useEffect(() => { const api = window.AlloModules?.SidebarPanels?.SourceRecord; if (!isProcessing || !api || sourceStampSeenRef.seedRuns > 0) return; const box = document.activeElement; const typing = !!(box && box.matches && box.matches('textarea[data-allo-textundo="input"]')); setSourceRecord(record => api.autoUse(record, inputText, typing)); }, [isProcessing]);
   useEffect(() => { const api = window.AlloModules?.SidebarPanels?.SourceRecord; if (!api) return; if (!sourceStampSeenRef.current) { sourceStampSeenRef.current = new Set((history || []).map(item => item && item.id)); return; } const next = api.stamp(history, sourceRecord, sourceStampSeenRef.current); if (next === history) return; const stamped = new Map(next.filter((item, i) => item !== history[i]).map(item => [item.id, item.sourceVersion])); setHistory(current => (current || []).map(item => item && stamped.has(item.id) && typeof item.sourceVersion !== 'number' ? { ...item, sourceVersion: stamped.get(item.id) } : item)); }, [history]);
@@ -27718,9 +29118,11 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   };
   const [sourceTopic, setSourceTopic] = useState('');
   const openTeachingWorkspace = React.useCallback((opts = {}) => {
+    setTeachingWorkspaceIntake(null);
     try { if (window.__alloLazyTeachingWorkspaceView) window.__alloLazyTeachingWorkspaceView(); } catch (_) {}
-    const items = (Array.isArray(history) ? history : []).filter(item => item && item.id && !TEACHER_ONLY_TYPES.includes(item.type));
-    const glossaryItem = items.find(item => item.type === 'glossary') || null;
+    const items = _alloStudentSafeResources(getFilteredHistory());
+    const latest = items[items.length - 1];
+    const glossaryItem = items.slice().reverse().find(item => item.type === 'glossary' && (item === latest || (latest?.unitId && item.unitId === latest.unitId))) || null;
     const firstTermEntry = glossaryItem && glossaryItem.data && (glossaryItem.data.terms || glossaryItem.data.glossary || glossaryItem.data.items)?.[0];
     const targetTerm = String((firstTermEntry && (firstTermEntry.term || firstTermEntry.word)) || sourceTopic || 'Key Term').trim();
     const fp = (item) => {
@@ -27729,11 +29131,11 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     const steps = [];
     if (items.length) {
       steps.push({
-        stepId: 'step-observe-' + items[0].id,
-        title: items[0].title || getDefaultTitle(items[0].type) || 'Observe',
-        resourceId: items[0].id,
-        resourceType: items[0].type,
-        resourceFingerprint: fp(items[0]),
+        stepId: 'step-observe-' + latest.id,
+        title: latest.title || getDefaultTitle(latest.type) || 'Observe',
+        resourceId: latest.id,
+        resourceType: latest.type,
+        resourceFingerprint: fp(latest),
         publicPrompt: 'Observe this lesson material carefully. What stands out to you?',
         activity: { kind: 'observe', allowPaper: true, allowDigital: true },
       });
@@ -27757,35 +29159,44 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       publicPrompt: 'Compare the original definition and our class suggestion. How should we revise it together?',
       activity: { kind: 'compare-revise', targetTerm, allowPaper: true, allowDigital: true },
     });
-    const Core = window.AlloModules && window.AlloModules.TeachingWorkspaceCore;
-    const seqId = 'seq-' + (sourceTopic ? sourceTopic.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32) : 'lesson');
-    let savedSeq = null;
-    try {
-      const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
-      if (store && store[seqId]) savedSeq = store[seqId];
-    } catch (_) {}
-    const raw = (opts && opts.sequence) || savedSeq || {
-      id: seqId,
-      title: sourceTopic || (items[0] && items[0].title) || 'Collaborative Lesson',
-      lessonLanguage: leveledTextLanguage || 'en',
-      steps,
-    };
-    setTeachingWorkspaceSequence(Core && typeof Core.createTeachingSequence === 'function' ? Core.createTeachingSequence(raw) : raw);
+
+    const id = alloStableIdentityId('seq');
+    let guide = opts.guideId ? items.find(item => item.type === 'directions' && String(item.id) === opts.guideId)
+      : !opts.sequence && !opts.preview && latest?.type === 'directions' ? latest : null;
+    if (opts.guideId && !guide) {
+      addToast('These directions are no longer in this collection. Choose a current guide.', 'info');
+      return;
+    }
+    const language = getSpeechLangCode(leveledTextLanguage || 'English');
+    let raw = { ...opts.sequence, id };
+    if (guide || opts.preview) {
+      const data = _alloNormalizeDirectionsData(guide ? guide.data : opts.preview);
+      const board = data.choiceBoard;
+      if (!data.body.trim() || (board && board.choices.some(choice =>
+        !items.some(item => item.type !== 'directions' && String(item.id) === choice.resourceRef)))) {
+        addToast('Check the directions and linked activities before rehearsing.', 'info');
+        if (opts.guideId || opts.preview) return;
+        // A stale guide must not prevent a teacher from opening their saved lessons.
+        guide = null;
+      } else raw = { id, updatedAt: Date.now(), title: guide?.title || opts.preview?.title || t('directions.title') || 'Lesson Directions',
+        lessonLanguage: guide?.config?.language ? getSpeechLangCode(guide.config.language) : language,
+        resourceId: guide?.id || '', resourceFingerprint: guide ? fp(guide) : '',
+        directions: { body: data.body, objectives: data.objectives.map(goal => ({ label: goal.label })),
+          choiceBoard: board && { enabled: true, prompt: board.prompt, title: board.title,
+            choices: board.choices.map(({ label, description }) => ({ label, description })) } } };
+    }
+    if (!guide && !opts.preview && !opts.sequence) {
+      raw = { id, title: latest?.title || sourceTopic || 'Collaborative Lesson', lessonLanguage: language, steps };
+    }
+    if (opts.preview) setShowDirectionsComposer(false);
+    setTeachingLaunch({ key: id, preview: !!opts.preview, rehearse: !!(opts.preview || opts.guideId || opts.sequence) });
+    setTeachingWorkspaceSequence(raw);
     setShowTeachingWorkspace(true);
-  }, [history, sourceTopic, leveledTextLanguage]);
-  const saveTeachingSequence = React.useCallback((nextSeq) => {
-    if (!nextSeq || !nextSeq.id) return;
-    const Core = window.AlloModules && window.AlloModules.TeachingWorkspaceCore;
-    const clean = Core && typeof Core.sanitizeSequenceForStorage === 'function'
-      ? Core.sanitizeSequenceForStorage(nextSeq)
-      : nextSeq;
-    setTeachingWorkspaceSequence(clean);
-    try {
-      const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
-      store[clean.id] = clean;
-      localStorage.setItem('alloflow_teaching_sequences_v1', JSON.stringify(store));
-    } catch (_) {}
-  }, []);
+  }, [history, sourceTopic, leveledTextLanguage, activeUnitId, units, isTeacherMode, addToast, t]);
+  const closeTeachingWorkspace = () => {
+    setShowTeachingWorkspace(false);
+    if (teachingLaunch.preview) setShowDirectionsComposer(true);
+  };
   const [uploadedAudioSegments, setUploadedAudioSegments] = useState([]);
   const clearUploadedAudioSegments = useCallback(() => {
     setUploadedAudioSegments((prev) => (prev && prev.length ? [] : prev));
@@ -27979,18 +29390,25 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   // correct from the bridge, which is the durable copy (§11.1). On Canvas the
   // cache is usually EMPTY, so the hydrate below is the one that matters.
   const [mbConfig, setMbConfig] = useState(() => alloReadMailboxConfigCache());
+  const [mbRemember, setMbRemember] = useState(() => !!mbConfig?.remembered);
+  const mbHydrationDone = useRef(false);
   useEffect(() => {
       let cancelled = false;
+      if (mbHydrationDone.current || mbConfig?.latencyMs != null) { mbHydrationDone.current = true; return; }
       alloLoadMailboxConfigDurable().then((durable) => {
-          if (cancelled || !durable || !durable.url) return;
+          if (cancelled) return;
+          mbHydrationDone.current = true;
+          if (!durable?.url) return;
+          setMbRemember(true);
           setMbConfig((prev) => {
-              if (prev && prev.url === durable.url && prev.admin === durable.admin) return prev;
+              if (prev?.latencyMs != null) return prev;
+              if (prev && prev.url === durable.url && prev.admin === durable.admin && prev.v === durable.v) return prev;
               alloWriteMailboxConfigCache(durable);
               return durable;
           });
       });
       return () => { cancelled = true; };
-  }, []);
+  }, [mbConfig]);
 
   // Portability (spec §12). A FILE, not a QR: the payload carries the mailbox
   // admin token, a credential that never expires, and a QR is something anyone
@@ -27998,19 +29416,23 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const exportMailboxConfig = useCallback((...__a) => _alloHostHandlers().exportMailboxConfig(...__a), [mbConfig, addToast]);
 
   const importMailboxConfig = useCallback(async (file) => {
-      if (!file) return;
+      if (!file || mbSetupConnectPromiseRef.current) return;
       try {
+          if (file.size > 1024 * 1024) { addToast('Choose a mailbox connection JSON file under 1 MB.', 'error'); return; }
           const text = await file.text();
           const parsed = alloParseMailboxConfigImport(text);
           // Import is a trust boundary: the file may have been hand-edited, so
           // the URL goes through the same validator as manual entry.
           if (!parsed) { addToast(t('toasts.mailbox_invalid_setup_file') || 'That file is not a valid AlloFlow mailbox setup.', 'error'); return; }
-          await alloPersistMailboxConfig(parsed);
-          setMbConfig(parsed);
-          setMbStatus((t('mailbox.restored_file') || 'Mailbox setup restored from a file.'));
-          addToast(t('toasts.mailbox_restored') || 'Mailbox restored on this device.', 'success');
+          if (!parsed.admin) {
+              if (!mbConfig) setMbUrlInput(parsed.url);
+              addToast('This older file contains only an address. Enter the current private teacher token to connect.', 'warning');
+              return;
+          }
+          const verified = await _alloHostHandlers().connectMailboxForSetup(parsed);
+          if (verified) addToast('Mailbox connection verified.', 'success');
       } catch (error) { addToast('Could not read that file: ' + ((error && error.message) || 'unknown'), 'error'); }
-  }, [addToast]);
+  }, [addToast, mbConfig, mbRemember, mbUrlInput]);
   const qrShareMailbox = useMemo(() => {
       const target = _alloResolveHostedShareMailbox(qrShareModal);
       if (!target || !mbConfig?.admin || _alloCleanMailboxUrl(mbConfig.url) !== target.url) return null;
@@ -28130,9 +29552,17 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   // students actually DO; works plan-less). One-way snapshot: the teacher reviews and edits;
   // regenerating never clobbers an added resource. Provenance rides meta.derivedFrom.
   const [showDirectionsComposer, setShowDirectionsComposer] = useState(false);
+  const onRehearseDirections = isTeacherMode && !isParentMode && !isIndependentMode ? () => openTeachingWorkspace({
+    preview: { title: mbDirectionsDraft?.title, body: (mbDirectionsDraft?.due ? '**Due:** ' + mbDirectionsDraft.due + '\n\n' : '') + (mbDirectionsDraft?.body || ''),
+      objectives: mbDirectionsDraft?.objectives, choiceBoard: mbDirectionsDraft?.choiceBoard }
+  }) : undefined;
   const directionsPreviewHtml = useMemo(() => sanitizeHtml(_alloParsePreviewMarkdown((mbDirectionsDraft?.due ? '**Due:** ' + mbDirectionsDraft.due + '\n\n' : '') + (mbDirectionsDraft?.body || ''))), [mbDirectionsDraft?.body, mbDirectionsDraft?.due]);
   const [showDirectionsChoicePreview, setShowDirectionsChoicePreview] = useState(false);
   const [directionsChoiceOrigin, setDirectionsChoiceOrigin] = useState(null);
+  // A later independent visit to this resource must not inherit an old return link.
+  useEffect(() => {
+      if (directionsChoiceOrigin && directionsChoiceOrigin.resourceId !== activeResponseId) setDirectionsChoiceOrigin(null);
+  }, [activeResponseId, directionsChoiceOrigin]);
   useEffect(() => {
       if (!showDirectionsComposer) setShowDirectionsChoicePreview(false);
   }, [showDirectionsComposer]);
@@ -28143,12 +29573,33 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [directionsDeriving, setDirectionsDeriving] = useState(false);
   // Objectives Phase 1: per-directions progress { [dirId]: { startedAt, xpBaseline, manual: {objId:true}, celebrated } }.
   // Device-local (storageDB) — a formative guide, never a grade; Phase 2 syncs evidence at next join.
-  const [directionsProgress, setDirectionsProgress] = useState({});
+  const [deviceDirectionsProgress, setDeviceDirectionsProgress] = useState({});
+  const [fileDirections, setFileDirections] = useState(null);
+  const directionsProgress = fileDirections?.progress || deviceDirectionsProgress;
+  const directionsOwner = fileDirections?.owner;
+  // An imported project never reads or replaces the device's practice. A
+  // delayed update from a previous file cannot write to the newly opened one.
+  const setDirectionsProgress = useCallback(update => {
+      if (directionsOwner == null) return setDeviceDirectionsProgress(update);
+      setFileDirections(current => {
+          if (current?.owner !== directionsOwner) return current;
+          const next = typeof update === 'function' ? update(current.progress) : update;
+          return next === current.progress ? current : { ...current, progress: next };
+      });
+  }, [directionsOwner]);
   const _directionsProgressLoadedRef = useRef(false);
   // Phase 2: teacher-side homework check-ins (uid|directionsId -> evidence snapshot) and the
   // student-side once-per-resource soft-gate nudge tracker.
   const [mbHwEvidence, setMbHwEvidence] = useState({});
   const _softGateNudgedRef = useRef(new Set());
+  const restoreProjectDirections = (rows, checklists) => {
+      setFileDirections(checklists == null ? null : {
+          owner: workspaceReplacementGenerationRef.current,
+          progress: _alloDirectionChecklists(rows, checklists)
+      });
+      setDirectionsChoiceOrigin(null);
+      _softGateNudgedRef.current.clear();
+  };
   const [showQuestMap, setShowQuestMap] = useState(true); // the directions view's knowledge-web toggle
   // ONE signals object for every _alloEvaluateObjectives call site (2026-07-27).
   // Six callers previously hand-built `{ globalPoints, gameCompletions }`; adding
@@ -28163,6 +29614,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       resourceCompletions,
       studentResponses,
       resources: history,
+      choiceResourceIds: _alloStudentSafeResources(history).map(item => String(item.id)),
       resourceMinutes: (timeOnTask && typeof timeOnTask.byResource === 'object' && timeOnTask.byResource) ? timeOnTask.byResource : {},
       visited: (directionsProgress._visited && typeof directionsProgress._visited === 'object') ? directionsProgress._visited : {}
   }), [globalPoints, gameCompletions, resourceCompletions, studentResponses, history, timeOnTask, directionsProgress]);
@@ -28188,7 +29640,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       (async () => {
           try {
               const saved = await storageDB.get('allo_directions_progress_v1');
-              if (!cancelled && saved && typeof saved === 'object') setDirectionsProgress(saved);
+              if (!cancelled && saved && typeof saved === 'object') setDeviceDirectionsProgress(saved);
           } catch (_) {}
           if (!cancelled) _directionsProgressLoadedRef.current = true;
       })();
@@ -28196,31 +29648,30 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   }, []);
   useEffect(() => {
       if (!_directionsProgressLoadedRef.current) return; // never clobber storage with the initial {}
-      try { storageDB.set('allo_directions_progress_v1', directionsProgress); } catch (_) {}
-  }, [directionsProgress]);
+      try { storageDB.set('allo_directions_progress_v1', deviceDirectionsProgress); } catch (_) {}
+  }, [deviceDirectionsProgress]);
   const toggleManualObjective = useCallback((dirId, objId) => {
       if (!dirId || !objId) return;
       setDirectionsProgress(prev => {
           const cur = prev[dirId] || {};
-          const manual = { ...(cur.manual || {}) };
-          manual[objId] = !manual[objId];
+          const manual = { ...cur.manual, [objId]: cur.manual?.[objId] !== true };
           return { ...prev, [dirId]: { ...cur, manual } };
       });
-  }, []);
+  }, [setDirectionsProgress]);
   // Baseline capture on FIRST view of a directions checklist: XP objectives measure a
   // delta from here; game objectives only count completions after here.
   useEffect(() => {
       if (activeView !== 'directions' || !generatedContent || generatedContent.type !== 'directions' || !generatedContent.id) return;
-      const dirId = generatedContent.id;
+      const dirId = activeResponseId;
       setDirectionsProgress(prev => {
           if (prev[dirId] && prev[dirId].startedAt) return prev;
           return { ...prev, [dirId]: { ...(prev[dirId] || {}), startedAt: new Date().toISOString(), xpBaseline: (typeof globalPoints === 'number' ? globalPoints : 0) } };
       });
-  }, [activeView, generatedContent, globalPoints]);
+  }, [activeView, generatedContent, globalPoints, activeResponseId, setDirectionsProgress]);
   // Celebrate ONCE when every objective is done (confetti via the existing bot event).
   useEffect(() => {
       if (activeView !== 'directions' || !generatedContent || generatedContent.type !== 'directions' || !generatedContent.id) return;
-      const dirId = generatedContent.id;
+      const dirId = activeResponseId;
       const _dir = _alloNormalizeDirectionsData(generatedContent.data);
       if (!_dir.objectives.length) return;
       const _evald = _alloEvaluateObjectives(_dir.objectives, _alloObjectiveSignals, directionsProgress[dirId]);
@@ -28229,7 +29680,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       setDirectionsProgress(prev => ({ ...prev, [dirId]: { ...(prev[dirId] || {}), celebrated: true } }));
       try { window.dispatchEvent(new CustomEvent('alloflow:bot-celebrate', { detail: { kind: 'backflip', confetti: true } })); } catch (_) {}
       addToast(t('directions.all_done') || '🎉 Every goal complete — amazing work!', 'success');
-  }, [activeView, generatedContent, globalPoints, gameCompletions, directionsProgress, addToast, t]);
+  }, [activeView, generatedContent, activeResponseId, _alloObjectiveSignals, directionsProgress, setDirectionsProgress, addToast, t]);
   useEffect(() => {
       let cancelled = false;
       (async () => {
@@ -28255,11 +29706,12 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       try {
           const saved = JSON.parse(localStorage.getItem(ALLO_MB_LIVE_KEY) || 'null');
           const liveRecord = _alloNormalizeMailboxLiveRecord(saved);
-          if (liveRecord && String(mbConfig?.admin || '').startsWith('lite1_')) {
+          if (liveRecord) {
               const entry = _alloReadMailboxEntryParam('allo_mb', liveRecord.joinUrl);
-              if (entry?.lite !== 1 || entry.u !== mbConfig.url || entry.k !== liveRecord.secret || entry.c !== liveRecord.code) return null;
+              if (!entry || !mbConfig?.admin || entry.u !== mbConfig.url || entry.k !== liveRecord.secret || entry.c !== liveRecord.code) return null;
+              if ((entry.lite === 1) !== String(mbConfig.admin).startsWith('lite1_')) return null;
+              return liveRecord;
           }
-          if (liveRecord) return liveRecord;
           localStorage.removeItem(ALLO_MB_LIVE_KEY);
       } catch (_) {}
       return null;
@@ -28273,6 +29725,143 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [mbNow, setMbNow] = useState(0);
   const mbUpCursorRef = useRef(0);
   const mbPeersRef = useRef({});
+  const removedLiveStudentsRef = useRef(new Set());
+  const [p2pLiveRoomCode, setP2pLiveRoomCode] = useState('');
+  const [p2pExpandRequestId, setP2pExpandRequestId] = useState(0);
+  const [p2pLiveAdapter, setP2pLiveAdapter] = useState(null);
+  const handleP2pLiveRoomStateChange = useCallback((state) => {
+      setP2pLiveRoomCode(state?.isLive ? String(state.code || '') : '');
+  }, []);
+  const handleP2pLiveAdapterChange = useCallback((adapter) => {
+      setP2pLiveAdapter(adapter || null);
+  }, []);
+  const [liveAttentionPaused, setLiveAttentionPaused] = useState(false);
+  const liveAttentionPausedRef = useRef(false);
+  useEffect(() => { liveAttentionPausedRef.current = liveAttentionPaused; }, [liveAttentionPaused]);
+  const [liveAiRoomPaused, setLiveAiRoomPaused] = useState(false);
+  const liveAiRoomPausedRef = useRef(false);
+  useEffect(() => { liveAiRoomPausedRef.current = liveAiRoomPaused; }, [liveAiRoomPaused]);
+  const [liveAiRoomLog, setLiveAiRoomLog] = useState([]);
+  const [liveRoomLocked, setLiveRoomLocked] = useState(false);
+  const [liveHandChimeEnabled, setLiveHandChimeEnabled] = useState(() => {
+      try { return safeGetItem('alloflow_live_hand_chime') === '1'; } catch (_) { return false; }
+  });
+  const prevRaisedHandsRef = useRef(new Set());
+  const studentAdmittedSessionRef = useRef('');
+  useEffect(() => {
+      removedLiveStudentsRef.current.clear();
+      setLiveAttentionPaused(false);
+      setLiveAiRoomPaused(false);
+      setLiveAiRoomLog([]);
+      setLiveRoomLocked(false);
+      prevRaisedHandsRef.current.clear();
+      if (!activeSessionCode) studentAdmittedSessionRef.current = '';
+  }, [activeSessionCode]);
+  const handleToggleLiveAiRoomPaused = useCallback(() => {
+      if (!isTeacherMode || !activeSessionCode) return;
+      const next = !liveAiRoomPausedRef.current;
+      setLiveAiRoomPaused(next);
+      try {
+          if (db && typeof doc === 'function' && typeof updateDoc === 'function') {
+              updateDoc(doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode), { aiRoomPaused: next }).catch(() => {});
+          }
+      } catch (_) {}
+      try {
+          const msg = JSON.stringify({ kind: 'ai_room_pause', paused: next });
+          Object.values(mbPeersRef.current || {}).forEach(peer => {
+              if (peer?.dc && peer.dc.readyState === 'open') {
+                  try { peer.dc.send(msg); } catch (_) {}
+              }
+          });
+      } catch (_) {}
+      addToast(next
+          ? (t('toasts.ai_room_paused') || 'Student AI tutor paused for this session.')
+          : (t('toasts.ai_room_resumed') || 'Student AI tutor resumed for this session.'), 'info');
+  }, [isTeacherMode, activeSessionCode, activeSessionAppId, appId, addToast, t]);
+  const handleToggleLiveAttentionPause = useCallback(() => {
+      if (!isTeacherMode || !activeSessionCode) return;
+      const next = !liveAttentionPausedRef.current;
+      setLiveAttentionPaused(next);
+      try {
+          if (db && typeof doc === 'function' && typeof updateDoc === 'function') {
+              updateDoc(doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode), { attentionPaused: next }).catch(() => {});
+          }
+      } catch (_) {}
+      try {
+          const msg = JSON.stringify({ kind: 'attention_pause', paused: next });
+          Object.values(mbPeersRef.current || {}).forEach(peer => {
+              if (peer?.dc && peer.dc.readyState === 'open') {
+                  try { peer.dc.send(msg); } catch (_) {}
+              }
+          });
+      } catch (_) {}
+      addToast(next
+          ? (t('toasts.eyes_up_enabled') || 'Student screens paused (Eyes up).')
+          : (t('toasts.eyes_up_resumed') || 'Student screens resumed.'), 'info');
+  }, [isTeacherMode, activeSessionCode, activeSessionAppId, appId, addToast, t]);
+  const handleToggleLiveRoomLock = useCallback(() => {
+      if (!isTeacherMode || !activeSessionCode) return;
+      const next = !liveRoomLocked;
+      setLiveRoomLocked(next);
+      try {
+          if (db && typeof doc === 'function' && typeof updateDoc === 'function') {
+              updateDoc(doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode), { roomLocked: next }).catch(() => {});
+          }
+      } catch (_) {}
+      addToast(next
+          ? (t('toasts.room_locked') || 'Room locked — no new students can join.')
+          : (t('toasts.room_unlocked') || 'Room unlocked — new students can join again.'), 'info');
+  }, [isTeacherMode, activeSessionCode, liveRoomLocked, activeSessionAppId, appId, addToast, t]);
+  const handleToggleLiveHandChime = useCallback(() => {
+      setLiveHandChimeEnabled(prev => {
+          const next = !prev;
+          try { safeSetItem('alloflow_live_hand_chime', next ? '1' : '0'); } catch (_) {}
+          return next;
+      });
+  }, []);
+  useEffect(() => {
+      if (!isTeacherMode || !activeSessionCode) return;
+      const currentRaised = new Set();
+      Object.entries(mbRoster || {}).forEach(([uid, s]) => { if (s && s.hand) currentRaised.add(uid); });
+      Object.entries(sessionData?.roster || {}).forEach(([uid, s]) => { if (s && (s.hand || s.signal === 'hand' || s.signal === 'help')) currentRaised.add(uid); });
+      let hasNewHand = false;
+      currentRaised.forEach(uid => { if (!prevRaisedHandsRef.current.has(uid)) hasNewHand = true; });
+      prevRaisedHandsRef.current = currentRaised;
+      if (hasNewHand && liveHandChimeEnabled) {
+          try { if (typeof playSound === 'function') playSound('bell'); } catch (_) {}
+      }
+  }, [isTeacherMode, activeSessionCode, mbRoster, sessionData?.roster, liveHandChimeEnabled]);
+  const handleRemoveLiveStudent = useCallback(async (uid, mode = 'forget') => {
+      const cleanUid = String(uid || '').trim();
+      if (!cleanUid || !isTeacherMode) return;
+      const studentLabel = (mbRoster[cleanUid]?.name || sessionData?.roster?.[cleanUid]?.name || 'Student');
+      if (mode === 'remove') removedLiveStudentsRef.current.add(cleanUid);
+      const peer = mbPeersRef.current[cleanUid];
+      if (peer) {
+          if (mode === 'remove' && peer.dc && peer.dc.readyState === 'open') {
+              try { peer.dc.send(JSON.stringify({ kind: 'removed_from_session' })); } catch (_) {}
+          }
+          try { peer.dc?.close(); } catch (_) {}
+          try { peer.pc?.close(); } catch (_) {}
+          delete mbPeersRef.current[cleanUid];
+      }
+      setMbRoster(prev => {
+          if (!prev || !(cleanUid in prev)) return prev;
+          const next = { ...prev };
+          delete next[cleanUid];
+          return next;
+      });
+      if (activeSessionCode && db && typeof doc === 'function' && typeof updateDoc === 'function') {
+          try {
+              const patch = { [`roster.${cleanUid}`]: deleteField() };
+              if (mode === 'remove') patch[`removedUids.${cleanUid}`] = Date.now();
+              await updateDoc(doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode), patch);
+          } catch (err) { warnLog('Could not remove student from live session doc', err); }
+      }
+      addToast(mode === 'remove'
+          ? (t('toasts.student_removed_from_session', { name: studentLabel }) || `Removed ${studentLabel} from this live session.`)
+          : (t('toasts.student_forgotten_from_roster', { name: studentLabel }) || `Cleared ${studentLabel} from the roster.`), 'info');
+  }, [isTeacherMode, mbRoster, sessionData?.roster, activeSessionCode, activeSessionAppId, appId, addToast, t]);
   const [mbMode, setMbMode] = useState('sync');
   const mbSentPacksRef = useRef({});
   const mbPreparedImagesRef = useRef(new WeakMap());
@@ -28304,6 +29893,33 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   };
   const moduleAutoRetryRef = useRef(false);
   const [mbStudent, setMbStudent] = useState(null);
+  const handleStudentAiRoomTranscriptEvent = useCallback((evt) => {
+      if (isTeacherMode || !activeSessionCode || !evt || typeof evt !== 'object') return;
+      const safeEvt = {
+          id: String(evt.id || ('air-' + Date.now().toString(36))).slice(0, 64),
+          kind: evt.kind === 'safety-flag' ? 'safety-flag' : evt.kind === 'tutor-turn' ? 'tutor-turn' : 'student-turn',
+          studentCode: String(evt.studentCode || studentNickname || 'Student').trim().slice(0, 40) || 'Student',
+          preview: String(evt.preview || '').replace(/\s+/g, ' ').trim().slice(0, 180),
+          category: evt.category ? String(evt.category).slice(0, 48) : '',
+          severity: evt.severity ? String(evt.severity).slice(0, 24) : '',
+          timestamp: Number.isFinite(Number(evt.timestamp)) ? Number(evt.timestamp) : Date.now(),
+      };
+      if (!safeEvt.preview) return;
+      try {
+          const dc = mbRtcRef.current?.dc;
+          if (dc && dc.readyState === 'open') {
+              dc.send(JSON.stringify({ kind: 'ai_room_event', event: safeEvt }));
+              return;
+          }
+      } catch (_) {}
+      try {
+          const uid = String(mbStudent?.uid || user?.uid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48);
+          if (uid && db && typeof doc === 'function' && typeof updateDoc === 'function') {
+              const sessionRef = doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode);
+              updateDoc(sessionRef, { ['aiRoomEvents.' + uid + '.' + safeEvt.id]: safeEvt }).catch(() => {});
+          }
+      } catch (_) {}
+  }, [isTeacherMode, activeSessionCode, activeSessionAppId, appId, studentNickname, mbStudent?.uid, user?.uid]);
   const [mbHostedAssignment, setMbHostedAssignment] = useState(null);
   const [sharedHostedActivity, setSharedHostedActivity] = useState(null);
   const [showSharedHostedActivity, setShowSharedHostedActivity] = useState(false);
@@ -28330,7 +29946,8 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   };
   // Phase 2 return path (student side): when connected to a session, report homework-goal
   // progress for every directions item this device has STARTED — once per snapshot
-  // (re-sends only when doneCount changes; the marker persists in the progress map).
+  // Re-send on changes to the completion count or the shared evidence,
+  // including two different response modes with the same completion count.
   // Channel-first like presence; debounced so mid-game signal churn doesn't spam the mailbox.
   useEffect(() => {
       if (!mbStudent || isTeacherMode) return undefined;
@@ -28342,9 +29959,11 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
               ];
               const seen = new Set();
               for (const it of pool) {
-                  if (!it || it.type !== 'directions' || !it.id || seen.has(it.id)) continue;
-                  seen.add(it.id);
-                  const prog = directionsProgress[it.id];
+                  if (!it || it.type !== 'directions' || !it.id) continue;
+                  const dirId = getArtifactResponseId(it);
+                  if (seen.has(dirId)) continue;
+                  seen.add(dirId);
+                  const prog = directionsProgress[dirId];
                   if (!prog || !prog.startedAt) continue; // never started here — nothing honest to report
                   const norm = _alloNormalizeDirectionsData(it.data);
                   const chosen = norm.choiceBoard && prog.choice ? norm.choiceBoard.choices.find(c => c.resourceRef === prog.choice) : null;
@@ -28352,12 +29971,14 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                   const evald = _alloEvaluateObjectives(norm.objectives, _alloObjectiveSignals, prog);
                   const doneCount = evald.filter(o => o.done).length;
                   const sent = prog.evidenceSent || {};
-                  if (sent.code === mbStudent.code && sent.doneCount === doneCount && (sent.choice || '') === (chosen ? chosen.resourceRef : '')) continue;
+                  const boardEvidence = _alloBoardEvidence(norm, evald);
+                  const boardKey = boardEvidence ? JSON.stringify(boardEvidence) : '';
+                  if (sent.code === mbStudent.code && sent.doneCount === doneCount && (sent.choice || '') === (chosen ? chosen.resourceRef : '') && (sent.boardKey || '') === boardKey) continue;
                   const payload = {
                       kind: 'hw-evidence',
                       uid: mbStudent.uid,
                       name: (mbNicknameRef.current || 'Student'),
-                      directionsId: it.id,
+                      directionsId: dirId,
                       title: String(it.title || 'Homework').slice(0, 140),
                       doneCount,
                       total: evald.length,
@@ -28366,6 +29987,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                       // from the student's own checkbox. Both are formative; only one is
                       // the student's word, and the teacher panel should not blur them.
                       objectives: evald.map(o => ({ label: String(o.label).slice(0, 80), kind: o.kind, done: o.done, confirmed: !!o.confirmed })),
+                      ...(boardEvidence ? { boardEvidence } : {}),
                       ...(chosen ? { choice: { resourceId: chosen.resourceRef, label: String(chosen.label).slice(0, 120) } } : {}),
                       reportedAt: new Date().toISOString(),
                   };
@@ -28377,12 +29999,12 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                   if (!delivered) {
                       await _alloMailboxCallWithRetry(mbStudent.url, { a: 'send', uid: mbStudent.uid, pt: mbStudent.participant, c: mbStudent.code, from: mbStudent.uid, box: 'up', v: payload });
                   }
-                  setDirectionsProgress(prev => ({ ...prev, [it.id]: { ...(prev[it.id] || {}), evidenceSent: { code: mbStudent.code, doneCount, choice: chosen ? chosen.resourceRef : '' } } }));
+                  setDirectionsProgress(prev => ({ ...prev, [dirId]: { ...(prev[dirId] || {}), evidenceSent: { code: mbStudent.code, doneCount, choice: chosen ? chosen.resourceRef : '', boardKey } } }));
               }
           } catch (e) { warnLog('Homework evidence report failed (will retry on next change)', e); }
       }, 1500);
       return () => clearTimeout(timer);
-  }, [mbStudent, isTeacherMode, history, homeworkShelf, directionsProgress, globalPoints, gameCompletions]);
+  }, [mbStudent, isTeacherMode, history, homeworkShelf, directionsProgress, _alloObjectiveSignals, setDirectionsProgress]);
   const mbChunkStoreRef = useRef(null);
   const [mbResourceReceiveError, setMbResourceReceiveError] = useState(false);
   useEffect(() => {
@@ -28541,9 +30163,27 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
               if (!ready) return { ok: false, e: 'not-connected' };
               const hi = await _alloMailboxCallWithRetry(connection.url, { a: 'hello' });
               if (Number(hi && hi.v || 0) < 29) return { ok: false, e: 'update-needed', v: Number(hi && hi.v || 0) };
-              const list = await call({ a: 'listsubmissions', all: !!all, rescan: !!rescan });
               const skipSet = new Set(skip);
-              const todo = (list.items || []).filter(item => item && !skipSet.has(item.n));
+              const todo = [], visited = new Set();
+              let skipped = 0, complete = true, more = 0, before;
+              // Keep each import bounded. Already-imported rows must not strand
+              // the teacher on the newest page when "Include collected" is on.
+              do {
+                  const list = await call({ a: 'listsubmissions', all: !!all, rescan: !!rescan && !before, ...(before ? { before } : {}) });
+                  if (!Array.isArray(list.items) || list.items.length > 300) throw new Error('Invalid mailbox submission list.');
+                  if (list.complete === false) complete = false;
+                  more = Number(list.more) || 0;
+                  for (const item of list.items) {
+                      if (!item?.n || skipSet.has(item.n)) { skipped++; continue; }
+                      skipSet.add(item.n);
+                      if (todo.length >= 300) more++;
+                      else todo.push(item);
+                  }
+                  if (!more || todo.length >= 300) break;
+                  if (hi.submissionPages !== 1 || !list.next || visited.has(list.next) || visited.size >= 16) { complete = false; break; }
+                  visited.add(list.next);
+                  before = list.next;
+              } while (true);
               const files = [];
               const failed = [];
               for (let i = 0; i < todo.length; i++) {
@@ -28553,19 +30193,22 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                       let of = 1;
                       for (let part = 1; part <= of; part++) {
                           const r = await call({ a: 'getsubmission', n: todo[i].n, part });
-                          of = Math.max(1, Math.min(60, Number(r.of) || 1));
-                          text += String(r.data || '');
+                          if (r.n !== todo[i].n || r.part !== part || !Number.isInteger(r.of) || r.of < 1 || r.of > 60 ||
+                              (part !== 1 && r.of !== of) || typeof r.data !== 'string') throw new Error('Incomplete submission.');
+                          of = r.of;
+                          text += r.data;
+                          if (text.length > 8 * 1024 * 1024 || (part === of && text.length !== r.chars)) throw new Error('Incomplete submission.');
                       }
                       files.push({ name: todo[i].n, text, item: todo[i] });
                   } catch (e) { failed.push(todo[i].n); }
               }
-              return { ok: true, files, failed, more: Number(list.more) || 0, complete: list.complete !== false, skipped: (list.items || []).length - todo.length };
+              return { ok: true, files, failed, more, complete, skipped };
           },
           mark: async names => (names && names.length ? call({ a: 'marksubmissions', names: names.slice(0, 300) }) : { ok: true, marked: 0 }),
       };
       return () => { try { delete window.__alloMailboxSubmissions; } catch (_) {} };
   }, [mbConfig]);
-  const connectMailbox = useCallback(async (...__a) => _alloHostHandlers().connectMailbox(...__a), [mbUrlInput, mbAdminInput]);
+  const connectMailbox = useCallback(async (...__a) => _alloHostHandlers().connectMailbox(...__a), [mbUrlInput, mbAdminInput, mbRemember, mbConfig]);
   const rotateMailboxAdmin = useCallback(async (...__a) => _alloHostHandlers().rotateMailboxAdmin(...__a), [mbConfig]);
   const closeAllMailboxSessions = useCallback(async (...__a) => _alloHostHandlers().closeAllMailboxSessions(...__a), [mbConfig]);
   const startMailboxLiveSession = useCallback(async (...__a) => _alloHostHandlers().startMailboxLiveSession(...__a), [mbConfig, history, activeSessionAppId, user, studentAiPolicyForShare]);
@@ -28899,7 +30542,9 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
         liveAdventureSceneImageRef, _mbSendAdventureSceneImageToChannel, warnLog, _alloWaitIceComplete,
         _alloMailboxCallWithRetry, mbUpCursorRef, _alloMbRecvDocPs, _alloMailboxCall, setMbNow,
         _alloMbRecvDocsDelivered, setMbLive, ALLO_MB_LIVE_KEY, setMbStatus, t, _alloNextPollDelay,
-        _alloMbReadDelay, _alloMbSetNudgeSender, _mbCloseTeacherPeers,
+        _alloMbReadDelay, _alloMbSetNudgeSender, _mbCloseTeacherPeers, removedLiveStudentsRef,
+        getActiveLiveTimer: () => activeLiveTimerRef.current,
+        getAttentionPaused: () => liveAttentionPausedRef.current,
       });
   }, [mbLiveRuntime, mbLive, mbConfig, _mbCloseTeacherPeers]);
   useEffect(() => {
@@ -28951,21 +30596,30 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
           addToast(t('toasts.shared_activity_tools_loading') || 'Shared activity tools are still loading. Retry loading, then try again.', 'warning');
           return null;
       }
-      return api.buildAssignmentPackEncoded(options, {
+      const sentResources = [];
+      const built = await api.buildAssignmentPackEncoded(options, {
           resolveAssignmentResources,
           sharedAssignmentActivity,
           addToast,
           sourceTopic,
           generatedContent,
           homeworkExpiryDays,
-          serializeResourceForStudentPack: item => _alloSerializeResourceForStudentPack(item, 'qr'),
+          serializeResourceForStudentPack: item => {
+              const sent = _alloSerializeResourceForStudentPack(item, 'qr');
+              if (sent) sentResources.push({ id: sent.id });
+              return sent;
+          },
           stripUndefined,
           generateUUID,
           studentAiPolicyForShare,
           workStoryEnabled: studentProjectSettings.workStoryEnabled === true,
           encodeAlloPack: _alloEncodeAlloPack,
       });
+      if (!built || sentResources.length !== built.count) return built;
+      const returnBinding = _alloMailboxReturnBinding(sentResources, rosterKey);
+      return returnBinding ? { ...built, returnBinding } : built;
   }, [
+      rosterKey,
       generatedContent,
       homeworkExpiryDays,
       resolveAssignmentResources,
@@ -29090,7 +30744,10 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
           const hasSharedActivity = built.sharedActivities.length > 0;
           const hasSurvey = built.sharedActivities.some(activity => activity.type === 'survey');
           const requiredMailboxVersion = hasSurvey ? 13 : hasSharedActivity ? 11 : 9;
-          if (!connection?.url || !connection?.admin || Number(connection.v || 0) < requiredMailboxVersion) {
+          // Saved connection files and startup caches do not attest to the
+          // current deployment's Drive access. Verify it in this tab first.
+          const needsDriveTest = Number(connection?.v) >= 36 && connection.driveVerified !== true;
+          if (!connection?.url || !connection?.admin || Number(connection.v || 0) < requiredMailboxVersion || needsDriveTest) {
               mbPendingHostRequestRef.current = {
                   resourceIds: selectedResourceIds, generation,
                   options: { isCurrent: shareOptions.isCurrent, publish: shareOptions.publish, includeSharedActivity, aiPolicy: built.aiPolicy, preparedPack: built, researchMeta: hasSharedActivity ? researchMeta : null },
@@ -29102,7 +30759,9 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                   requiredMailboxVersion,
               });
               if (connection?.url) setMbUrlInput(connection.url);
-              addToast(connection?.url && connection?.admin
+              addToast(needsDriveTest
+                  ? (t('toasts.mailbox_verify_drive_then_share') || 'Your assignment is waiting. Use Connect and share to test Drive access before uploading.')
+                  : connection?.url && connection?.admin
                   ? (t('toasts.mailbox_update_script_then_share') || 'Update your Class Mailbox script, then use Connect and share to send the waiting assignment.')
                   : (t('toasts.assignment_ready_connect_mailbox') || 'Your assignment is ready. Connect and share from Class Mailbox setup, or cancel the pending share.'), 'info');
               setMbPanelOpen(true);
@@ -29130,6 +30789,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
               resourceCount: built.count, noQr: false, sizeChars: shareUrl.length,
               resourceTitles: built.resourceTitles, deliverySummary: built.deliverySummary,
               createdAt: built.createdAt, expiresAt: built.expiresAt,
+              ...(built.returnBinding ? { returnBinding: { ...built.returnBinding, packId: id } } : {}),
               packId: id, packSecret: secret, sharedActivity: built.sharedActivities[0] || null,
               researchMeta: hasSharedActivity ? researchMeta : null,
               sharedActivityEnabled: hasSharedActivity, aiPolicy: built.aiPolicy,
@@ -29198,7 +30858,13 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       setReceivedDeliveryResources, setHistory, setP2pAdventureBallot, _alloCollectResChunk,
       _alloDecodeAlloPack, liveAdventureSceneImageRef, setAdventureState, _alloFinishResChunk,
       setMbResourceReceiveError, get _alloMbBridgeState() { return _alloMbBridgeState; },
-      _alloMbStoreAndFire, mbStudentCursorRef,
+      _alloMbStoreAndFire, mbStudentCursorRef, setLiveSessionTimer, setLiveAttentionPaused,
+      onRemovedFromSession: () => {
+        try { if (activeSessionCode) { sessionStorage.removeItem('allo_mb_student_session_' + activeSessionCode); sessionStorage.removeItem('allo_live_student_work_' + activeSessionCode); } } catch (_) {}
+        addToast(t('toasts.removed_from_live_session') || 'Your teacher removed you from this live session.', 'warning');
+        setMbStudent(null);
+        leaveLiveSession();
+      },
     }, v);
   const applyMbDownPayload = useCallback(v => mbPayloadHandlerRef.current(v), []);
   const createHomeworkAssignmentLink = useCallback(async (resourceIds = null, deliveryOptions = {}) => {
@@ -29460,8 +31126,18 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     });
     requestPdfAuditModules();
   };
-  const requestExportPreviewModules = () => {
+  const builderCardRulesLoading = () => !window.AlloModules?.MemoryAid?.exportRules
+    && window.__alloModuleRegistry?.MemoryAidModule?.status === 'pending';
+  const requestExportPreviewModules = (items = history, mode = exportPreviewMode) => {
     try { if (typeof window.__alloLazyExportPreviewView === 'function') window.__alloLazyExportPreviewView(); } catch (_) {}
+    // A fast trip from a lesson to Export can outrun the background module queue.
+    try {
+      window.__alloPromoteModule?.('ExportHandlersModule');
+      if (mode !== 'slides' && exportConfig?.includeMemoryAid !== false && Array.isArray(items) && items.some(item => item?.type === 'memory-aid')) {
+        window.__alloPromoteModule?.('MemoryAidModule');
+        if (!showExportPreview && builderCardRulesLoading()) setWaitingForBuilderCards(true);
+      }
+    } catch (_) {}
   };
   const retryExportPreviewView = () => {
     ['DocPipelineModule', 'ExportPreviewView'].forEach((name) => {
@@ -30670,6 +32346,21 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [exportStylePrompt, setExportStylePrompt] = useState('');
   const [isGeneratingStyle, setIsGeneratingStyle] = useState(false);
   const [showExportPreview, setShowExportPreview] = useState(false);
+  // Keep the existing, cancellable loading screen for a short first-load race.
+  // Never regenerate a live draft when optional Memory Aid rules arrive late.
+  const [waitingForBuilderCards, setWaitingForBuilderCards] = useState(false);
+  React.useEffect(() => {
+    if (!waitingForBuilderCards) return;
+    const resume = () => setWaitingForBuilderCards(false);
+    if (!showExportPreview || !builderCardRulesLoading()) { resume(); return; }
+    const changed = () => { if (!builderCardRulesLoading()) resume(); };
+    window.addEventListener('alloflow:module-registry-changed', changed);
+    const timer = window.setTimeout(resume, 1800); // Fall back to the pipeline's unverified verdicts.
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('alloflow:module-registry-changed', changed);
+    };
+  }, [showExportPreview, waitingForBuilderCards]);
   const [builderWorkspaceMode, setBuilderWorkspaceMode] = useState('author');
   const _builderReviewSessionRef = useRef(null);
   // What the Document Builder renders: 'history' (generated content — the
@@ -30714,7 +32405,8 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     includeDirections: true,
     includeGeminiBridge: true,
     includeWordSounds: true,
-    includeStudentResponses: true,
+    // A new download starts blank. Including saved work is an explicit choice.
+    includeStudentResponses: false,
     includeTeacherKey: false,
     // Optional assignment deadline for offline submissions. Stored as an
     // explicit ISO instant plus IANA timezone by the document pipeline.
@@ -30756,9 +32448,9 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [exportAuditResult, setExportAuditResult] = useState(null);
   const [exportAuditLoading, setExportAuditLoading] = useState(false);
   const BUILT_IN_PRESETS = {
-    fullPack: { name: t('export.preset_full_pack') || 'Full Pack', emoji: '📦', config: { includeAnalysis: true, includeUdlAdvice: true, includeBrainstorm: true, includeLessonPlan: true, includeSimplified: true, includeOriginalReading: true, includeOutline: true, includeGlossary: true, includeQuiz: true, includeFaq: true, includeSentenceFrames: true, includeImage: true, includeMath: true, includeDbq: true, includeConceptSort: true, includeMemoryAid: true, includeAppliedChallenge: true, includeTimeline: true, includeNoteTaking: true, includeAnchorChart: true, includeDirections: true, includeGeminiBridge: true, includeWordSounds: true, includeStudentResponses: true, includeTeacherKey: true, includeAudioSource: false, includeAudioLeveled: false, fontSize: 16, useAppFont: false }, theme: 'professional', format: 'print' },
-    studentWorksheet: { name: t('export.preset_student_worksheet') || 'Student Worksheet', emoji: '📝', config: { includeAnalysis: false, includeUdlAdvice: false, includeBrainstorm: false, includeLessonPlan: false, includeSimplified: true, includeOriginalReading: true, includeOutline: true, includeGlossary: true, includeQuiz: true, includeFaq: false, includeSentenceFrames: true, includeImage: true, includeMath: true, includeDbq: false, includeConceptSort: true, includeMemoryAid: true, includeAppliedChallenge: true, includeTimeline: true, includeNoteTaking: true, includeAnchorChart: true, includeDirections: true, includeGeminiBridge: false, includeWordSounds: true, includeStudentResponses: true, includeTeacherKey: false, includeAudioSource: false, includeAudioLeveled: false, fontSize: 16, useAppFont: false, vennExportMode: 'activity' }, theme: 'colorful', format: 'worksheet' },
-    quizOnly: { name: t('export.preset_quiz_only') || 'Quiz Only', emoji: '❓', config: { includeAnalysis: false, includeUdlAdvice: false, includeBrainstorm: false, includeLessonPlan: false, includeSimplified: false, includeOriginalReading: false, includeOutline: false, includeGlossary: false, includeQuiz: true, includeFaq: false, includeSentenceFrames: false, includeImage: false, includeMath: false, includeDbq: false, includeConceptSort: false, includeMemoryAid: false, includeAppliedChallenge: false, includeTimeline: false, includeNoteTaking: false, includeAnchorChart: false, includeDirections: false, includeGeminiBridge: false, includeWordSounds: false, includeStudentResponses: true, includeTeacherKey: true, includeAudioSource: false, includeAudioLeveled: false, fontSize: 16, useAppFont: false }, theme: 'minimal', format: 'print' },
+    fullPack: { name: t('export.preset_full_pack') || 'Full Pack', emoji: '📦', config: { includeAnalysis: true, includeUdlAdvice: true, includeBrainstorm: true, includeLessonPlan: true, includeSimplified: true, includeOriginalReading: true, includeOutline: true, includeGlossary: true, includeQuiz: true, includeFaq: true, includeSentenceFrames: true, includeImage: true, includeMath: true, includeDbq: true, includeConceptSort: true, includeMemoryAid: true, includeAppliedChallenge: true, includeTimeline: true, includeNoteTaking: true, includeAnchorChart: true, includeDirections: true, includeGeminiBridge: true, includeWordSounds: true, includeStudentResponses: false, includeTeacherKey: true, includeAudioSource: false, includeAudioLeveled: false, fontSize: 16, useAppFont: false }, theme: 'professional', format: 'print' },
+    studentWorksheet: { name: t('export.preset_student_worksheet') || 'Student Worksheet', emoji: '📝', config: { includeAnalysis: false, includeUdlAdvice: false, includeBrainstorm: false, includeLessonPlan: false, includeSimplified: true, includeOriginalReading: true, includeOutline: true, includeGlossary: true, includeQuiz: true, includeFaq: false, includeSentenceFrames: true, includeImage: true, includeMath: true, includeDbq: false, includeConceptSort: true, includeMemoryAid: true, includeAppliedChallenge: true, includeTimeline: true, includeNoteTaking: true, includeAnchorChart: true, includeDirections: true, includeGeminiBridge: false, includeWordSounds: true, includeStudentResponses: false, includeTeacherKey: false, includeAudioSource: false, includeAudioLeveled: false, fontSize: 16, useAppFont: false, vennExportMode: 'activity' }, theme: 'colorful', format: 'worksheet' },
+    quizOnly: { name: t('export.preset_quiz_only') || 'Quiz Only', emoji: '❓', config: { includeAnalysis: false, includeUdlAdvice: false, includeBrainstorm: false, includeLessonPlan: false, includeSimplified: false, includeOriginalReading: false, includeOutline: false, includeGlossary: false, includeQuiz: true, includeFaq: false, includeSentenceFrames: false, includeImage: false, includeMath: false, includeDbq: false, includeConceptSort: false, includeMemoryAid: false, includeAppliedChallenge: false, includeTimeline: false, includeNoteTaking: false, includeAnchorChart: false, includeDirections: false, includeGeminiBridge: false, includeWordSounds: false, includeStudentResponses: false, includeTeacherKey: true, includeAudioSource: false, includeAudioLeveled: false, fontSize: 16, useAppFont: false }, theme: 'minimal', format: 'print' },
   };
   // Document Builder Tier 1.3 — preset schema versioning + migration.
   // Bump this when DEFAULT_EXPORT_CONFIG gains fields or any preset field's
@@ -30774,7 +32466,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     return {
       name: preset.name || 'Untitled',
       emoji: preset.emoji || '💾',
-      config: { ...DEFAULT_EXPORT_CONFIG, ...cfg },
+      config: { ...DEFAULT_EXPORT_CONFIG, ...cfg, includeStudentResponses: cfg.includeStudentResponses === true },
       theme: preset.theme || 'professional',
       format: preset.format || 'print',
       _schemaVersion: _EXPORT_PRESET_SCHEMA_VERSION,
@@ -30879,7 +32571,32 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   // Mutations identify the artifact, never whichever view happens to be open
   // when an asynchronous operation finishes. Updaters must be pure.
   const _resourceMutationStateRef = useRef({});
-  _resourceMutationStateRef.current = { history, generatedContent, inputText, isTeacherMode };
+  const [adjustmentPlan, setAdjustmentPlan] = useState(null);
+    const _resourceAdjustmentRef = useRef(null);
+  const pendingOriginalReadRef = useRef(null);
+  // A background pack refresh can normalize a language name and attach
+  // scaffolding metadata while the reader loads. Only a change of context or
+  // passage should cancel the teacher's click.
+  React.useLayoutEffect(() => () => { pendingOriginalReadRef.current = null; },
+    [inputText, activeUnitId, selectedReadingSourceId, activeView, generatedContent?.id,
+      generatedContent?._artifactInstanceId, isTeacherMode, lessonMapMode, lessonMapSurface,
+      selectedProfileId, user?.uid, sourceProjectRevision]);
+  const originalReadingHistoryRef = useRef(history);
+  React.useLayoutEffect(() => {
+    const prior = originalReadingHistoryRef.current;
+    originalReadingHistoryRef.current = history;
+    if (!pendingOriginalReadRef.current || prior === history) return;
+    const readings = rows => rows.filter(row => row?.type === 'analysis' || row?.type === 'simplified');
+    const before = readings(prior), after = readings(history);
+    const passage = item => item.type === 'analysis' ? item.data?.originalText : item.data;
+    if (before.length !== after.length || before.some((item, i) => {
+      const next = after[i];
+      return item.id !== next.id || item._artifactInstanceId !== next._artifactInstanceId ||
+        item.type !== next.type || (item.unitId || null) !== (next.unitId || null) ||
+        item.sourceSnapshot?.text !== next.sourceSnapshot?.text || passage(item) !== passage(next);
+    })) pendingOriginalReadRef.current = null;
+  }, [history]);
+  _resourceMutationStateRef.current = { history, generatedContent, inputText, isTeacherMode, gradingSession, studentWorkInput };
   const onUpdateResource = useCallback((resourceId, updater, options = {}) => {
     if (resourceId == null || typeof updater !== 'function') return false;
     const id = String(resourceId);
@@ -30927,8 +32644,8 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     onUpdateResource(resourceId, previous => {
       const nextValue = typeof value === 'function' ? value(previous.data ? previous.data[key] : undefined) : value;
       return { ...previous, data: { ...(previous.data || {}), [key]: nextValue } };
-    });
-  }, [generatedContent && generatedContent.id, generatedContent && generatedContent.type, onUpdateResource]);
+    }, { instanceId: generatedContent._artifactInstanceId || '' });
+  }, [generatedContent?.id, generatedContent?.type, generatedContent?._artifactInstanceId, onUpdateResource]);
   const [fillInTheBlank, setFillInTheBlank] = useState(false);
   const [creativeMode, setCreativeMode] = useState(false);
   const [noText, setNoText] = useState(true);
@@ -30961,7 +32678,11 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [visualLayoutMode, setVisualLayoutMode] = React.useState('auto');
   // useLowQualityVisuals moved UP to the top-level useState cluster (~L6596) so it is
   // initialized before the render-time useEffect deps arrays that read it (TDZ fix).
-  const [isDraftSaving, setIsDraftSaving] = useState(false);
+  const draftWriteRef = useRef({ sequence: 0 });
+  const [draftSaveStatus, setDraftSaveStatus] = useState('idle');
+  const [draftSaveAttempt, setDraftSaveAttempt] = useState(0);
+  const retryDraftSave = () => setDraftSaveAttempt(value => value + 1);
+  const isDraftSaving = draftSaveStatus === 'saving';
   // D5 (2026-08-16): the bottom-left status chip sat there forever once it settled on
   // "Saved on device". Aaron's rule: do not permanently cover the UI with something
   // that does not need to be permanent. The SETTLED states fade out after a few
@@ -30969,7 +32690,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   // disabled) never auto-hide, because those are the ones a teacher needs to see.
   // Each new save re-shows it briefly, so the confirmation is still there, it just
   // stops being furniture.
-  const _saveChipIsWarning = (isDraftSaving || pendingSync || ['saving', 'error', 'conflict'].includes(studentWorkStatus) || (isTeacherMode && isCloudSyncEnabled && ['syncing', 'error'].includes(cloudSyncStatus))) || (isStorageDisabled && !isCanvas);
+  const _saveChipIsWarning = (isDraftSaving || draftSaveStatus === 'error' || pendingSync || ['saving', 'error', 'conflict'].includes(studentWorkStatus) || (isTeacherMode && isCloudSyncEnabled && ['syncing', 'error'].includes(cloudSyncStatus))) || (isStorageDisabled && !isCanvas);
   const _saveChipText = (key, fallback) => { const value = t(key); return value && value !== key ? value : fallback; };
   const [saveChipHidden, setSaveChipHidden] = useState(false);
   useEffect(() => {
@@ -31571,17 +33292,32 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       if (!lzLoaded || isStorageDisabled || !gradePrefsLoadedRef.current || _alloShouldSuppressLearnerDeviceStorage(isTeacherMode, showStudentEntry, activeSessionCode)) return;
       const saveGrades = setTimeout(async () => {
           try { await storageDB.set('allo_grade_prefs', { gradeLevel, sourceLevel, chosen: gradeLevelChosen }); }
-          catch (e) { warnLog("Grade preference save failed", e); }
+          catch (_) { warnLog("Grade preference save failed"); }
       }, 1000);
       return () => clearTimeout(saveGrades);
   }, [gradeLevel, sourceLevel, gradeLevelChosen, lzLoaded, isStorageDisabled, isTeacherMode, showStudentEntry, activeSessionCode]);
   useEffect(() => {
-      if (!lzLoaded || _alloShouldSuppressLearnerDeviceStorage(isTeacherMode, showStudentEntry, activeSessionCode)) {
-          setIsDraftSaving(false);
+      const owner = draftWriteRef.current;
+      const sequence = ++owner.sequence;
+      const actor = studentWorkActorRef.current;
+      const generation = studentWorkHydrationGenerationRef.current;
+      const current = () => owner.sequence === sequence && studentWorkActorRef.current === actor
+          && studentWorkHydrationGenerationRef.current === generation
+          && !_alloShouldSuppressLearnerDeviceStorage(isTeacherMode, showStudentEntry, activeSessionCode);
+      if (!lzLoaded || isStorageDisabled || !draftHydratedRef.current || !current()) {
+          setDraftSaveStatus('idle');
           return;
       }
-      if (!draftHydratedRef.current && !isStorageDisabled) { setIsDraftSaving(false); return; }
-      const saveDraft = setTimeout(async () => {
+      // Serialize writes to this one device key. A superseded write must never
+      // acknowledge newer edits, another workspace, or a learner session.
+      const finish = verified => {
+          if (owner.sequence !== sequence) return;
+          if (!current()) { setDraftSaveStatus('idle'); return; }
+          setDraftSaveStatus(verified ? 'saved' : 'error');
+          if (!verified) warnLog('Draft autosave could not be verified');
+      };
+      const saveDraft = setTimeout(() => _alloQueueSequencedWrite(owner, sequence, async () => {
+          if (!current()) return finish(false);
           const draftData = {
               inputText,
               gradeLevel,
@@ -31597,14 +33333,15 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
               timestamp: new Date().toISOString()
           };
           try {
-              await storageDB.set('allo_draft_content', draftData);
-              setIsDraftSaving(false);
-          } catch (e) {
-              warnLog("Draft autosave failed", e);
+              const write = window.AlloModules?.UtilsPure?.writeVerifiedStorageSnapshot;
+              const receipt = await write?.(storageDB, 'allo_draft_content', draftData, current);
+              finish(receipt?.verified === true);
+          } catch (_) {
+              finish(false);
           }
-      }, 1000);
-      setIsDraftSaving(true);
-      return () => clearTimeout(saveDraft);
+      }), 1000);
+      setDraftSaveStatus('saving');
+      return () => { clearTimeout(saveDraft); owner.sequence += 1; };
   }, [
       inputText,
       gradeLevel,
@@ -31619,6 +33356,10 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       useEmojis,
       keepCitations,
       lzLoaded,
+      isStorageDisabled,
+      draftSaveAttempt,
+      currentUiLanguage,
+      selectedProfileId,
       isTeacherMode,
       showStudentEntry,
       activeSessionCode
@@ -31669,8 +33410,10 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
               try {
                   const parsed = await storageDB.get('allo_draft_content');
                   if (shouldStop()) return;
-                  if (parsed) {
-                      if (parsed.inputText) setInputText(parsed.inputText);
+                  if (parsed && !_resourceMutationStateRef.current?.inputText) {
+                      // The autosave also stores settings for an empty workspace.
+                      const hasDraftText = typeof parsed.inputText === 'string' && parsed.inputText.trim().length > 0;
+                      if (hasDraftText) setInputText(parsed.inputText);
                       if (parsed.gradeLevel) setGradeLevel(parsed.gradeLevel);
                       setOutputLanguagePreference(normalizeOutputLanguagePreference(parsed.outputLanguagePreference, parsed.leveledTextLanguage || 'English'));
                       if (typeof parsed.translationMode === 'string') setTranslationMode(parsed.translationMode);
@@ -31685,9 +33428,9 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                       }
                       if (parsed.useEmojis !== undefined) setUseEmojis(parsed.useEmojis);
                       if (parsed.keepCitations !== undefined) setKeepCitations(parsed.keepCitations);
-                      addToast(t('toasts.draft_restored'), "info");
+                      if (hasDraftText) addToast(t('toasts.draft_restored'), "info");
                   }
-              } catch (e) { warnLog("Draft Restoration Error", e); }
+              } catch (_) { warnLog("Draft restoration failed"); }
           }
           if (!gradePrefsLoadedRef.current) {
               try {
@@ -31699,11 +33442,16 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                       if (isGrade(prefs.sourceLevel)) setSourceLevel(prefs.sourceLevel);
                       if (prefs.chosen === true) setGradeLevelChosen(true);
                   }
-              } catch (e) { warnLog("Grade preference load error", e); }
+              } catch (_) { warnLog("Grade preference load failed"); }
               gradePrefsLoadedRef.current = true;
           }
       };
-      initLocalData().finally(() => { if (!cancelled) draftHydratedRef.current = true; });
+      initLocalData().finally(() => {
+          if (shouldStop() || draftHydratedRef.current) return;
+          draftHydratedRef.current = true;
+          // Text entered while the initial read was pending still needs a save.
+          if (_resourceMutationStateRef.current?.inputText) retryDraftSave();
+      });
       return () => { cancelled = true; };
   }, [lzLoaded, isStorageDisabled, isTeacherMode, showStudentEntry, activeSessionCode, studentWorkSaveAttempt, selectedProfileId]);
   // Reading Ruler input lifecycle: pointer, touch and keyboard focus share one position.
@@ -32028,7 +33776,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const lessonRevisionOwnershipRef = useRef(null);
   const lessonRevisionScope = [inputText, isTeacherMode, isStudentLinkMode, isParentMode, isIndependentMode, workspaceReplacementGenerationRef.current, canvasRecoveryCurrentIdRef.current];
   if (!lessonRevisionOwnershipRef.current || lessonRevisionScope.some((value, index) => value !== lessonRevisionOwnershipRef.current.scope[index])) lessonRevisionOwnershipRef.current = { scope: lessonRevisionScope, token: {} };
-  _resourceMutationStateRef.current.revisionContext = { ownershipToken: lessonRevisionOwnershipRef.current.token, workspaceGeneration: workspaceReplacementGenerationRef.current, recoveryId: canvasRecoveryCurrentIdRef.current, isStudentLinkMode, isParentMode, isIndependentMode, busy: !!(isProcessing || isGeneratingSource || isGeneratingPersona || isExtracting || isExecutingBlueprint || ['running', 'generating'].includes(fullPackRun?.status)) };
+  _resourceMutationStateRef.current.revisionContext = { activeUnitId, activeSession: !!activeSessionCode, ownershipToken: lessonRevisionOwnershipRef.current.token, workspaceGeneration: workspaceReplacementGenerationRef.current, recoveryId: canvasRecoveryCurrentIdRef.current, isStudentLinkMode, isParentMode, isIndependentMode, busy: !!(isProcessing || isGeneratingSource || isGeneratingPersona || isExtracting || isExecutingBlueprint || ['running', 'generating'].includes(fullPackRun?.status)) };
   const [fullPackAddType, setFullPackAddType] = useState('glossary');
   const [showCompletedFullPackRows, setShowCompletedFullPackRows] = useState(true);
   useEffect(() => { setShowCompletedFullPackRows(true); }, [fullPackRun?.runId]);
@@ -32595,7 +34343,159 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   // first-paint fallback).
   const [mainTopOffset, setMainTopOffset] = useState(80);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isZenMode, setIsZenMode] = useState(false);
+  // Give the passage and questions the available space without hiding live
+  // session controls. A learner's choice lasts for this visit only.
+  const [manualZenMode, setManualZenMode] = useState(false);
+  const [studentFocusDismissed, setStudentFocusDismissed] = useState(false);
+  const [studyVisit, setStudyVisit] = useState(null);
+  const [studyReady, setStudyReady] = useState(false);
+  // Private working notes belong to the current learner in this open file.
+  // Only text the learner inserts becomes part of a normal response.
+  const [lessonNotes, setLessonNotes] = useState(null);
+  const [lessonVisit, setLessonVisit] = useState(null);
+  const studyIdentity = getArtifactInstanceId(generatedContent) || activeResponseId;
+  const studyScope = JSON.stringify([learnerWorkspaceScope, isTeacherMode, isParentMode, selectedProfileId, activeSessionCode]);
+  const currentStudyVisit = studyVisit?.scope === studyScope && studyVisit?.destination === studyIdentity &&
+    studyVisit?.target.type === activeView ? studyVisit : null;
+  React.useEffect(() => {
+    if (studyVisit && !currentStudyVisit) setStudyVisit(null);
+  }, [studyVisit, currentStudyVisit]);
+  const currentLessonVisit = lessonVisit?.scope === studyScope && lessonVisit?.destination === studyIdentity &&
+    activeView === generatedContent?.type ? lessonVisit : null;
+  React.useEffect(() => {
+    if (lessonVisit && !currentLessonVisit) setLessonVisit(null);
+  }, [lessonVisit, currentLessonVisit]);
+  React.useLayoutEffect(() => {
+    setStudentFocusDismissed(false);
+  }, [isTeacherMode, isParentMode, selectedProfileId, studentNickname, user?.uid, activeSessionCode]);
+  const studentResourcePreview = !!(!isTeacherMode && !isParentMode && generatedContent &&
+    !showStudentEntry && !activeSessionCode && !liveShareStudentParams && !liveShareFollowTeacher &&
+    (isWide || workspacePane === 'preview' || isFullscreen));
+  const ordinaryLessonView = ['glossary', 'outline', 'faq', 'directions', 'analysis', 'anchor-chart', 'memory-aid', 'applied-challenge', 'note-taking', 'timeline', 'brainstorm', 'dbq', 'math'].includes(activeView);
+  // Use the same exit and accessibility positions throughout a lesson.
+  // Keep the existing standalone, timed, paced and graded assessment layout.
+  const practiceCheck = activeView === 'quiz' && generatedContent?.type === 'quiz' && generatedContent.data;
+  const checkOptions = practiceCheck?.deliverySettings;
+  const lessonPractice = !!(practiceCheck && !practiceCheck.answerKeysWithheld && !practiceCheck.assessmentMode &&
+    !generatedContent.config?.assessmentMode && !checkOptions?.quickCheckMode && !checkOptions?.timeLimitMinutes &&
+    checkOptions?.pacing !== 'one-at-a-time' && (checkOptions?.feedbackTiming === undefined || checkOptions.feedbackTiming === 'immediate'));
+  const inDirectedLesson = (ordinaryLessonView || lessonPractice) && Array.isArray(history) && history.some(item => item?.type === 'directions');
+  const studentTaskBar = studentResourcePreview && (activeView === 'sentence-frames' ||
+    activeView === 'concept-sort' || activeView === 'image' || inDirectedLesson);
+  const studentActivityFocus = studentResourcePreview && (activeView === 'simplified' || activeView === 'quiz' || studentTaskBar);
+  const isZenMode = manualZenMode || (studentActivityFocus && !studentFocusDismissed);
+
+  // The wide layout shows both panes but only one survives a reflow. Keep
+  // the activity selected before zoom or rotation hides the sidebar.
+  React.useLayoutEffect(() => {
+    if (isWide && studentActivityFocus && isZenMode) setWorkspacePane('preview');
+  }, [isWide, studentActivityFocus, isZenMode]);
+
+  // On short screens the lesson shell scrolls with its controls. A student
+  // moving on from a footer should start at the new activity. Edits to
+  // the current answer keep the same activity identity and scroll position.
+  const focusedActivityId = studentActivityFocus && isZenMode
+    ? getArtifactInstanceId(generatedContent) || generatedContent?.id
+    : null;
+  React.useLayoutEffect(() => {
+    const shell = contentAreaRef.current?.closest?.('[data-student-activity-shell]');
+    if (shell?.scrollTop) shell.scrollTop = 0;
+  }, [focusedActivityId, activeView]);
+  // Reserve room for controls and errors in ordinary student resources.
+  // Studios, live sessions and standalone game surfaces have their own controls.
+  const studentLessonActivity = studentResourcePreview && (studentActivityFocus ||
+    ordinaryLessonView);
+  // A student can open the next task before an earlier success times out.
+  // Retain the history, live announcements, actionable messages and failures.
+  const activityNoticeScope = studentLessonActivity
+    ? activeView + ':' + (getArtifactInstanceId(generatedContent) || generatedContent?.id || '') : '';
+  const lastActivityNotices = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const previous = lastActivityNotices.current;
+    lastActivityNotices.current = { scope:activityNoticeScope, ids:toasts.map(t=>t.id) };
+    if (!activityNoticeScope || !toasts.length) return;
+    // Moving quickly between resources can repeat the same teacher tip.
+    // Keep the newest copy unless one is already paused for reading. Take
+    // the snapshot before dismissing anything, since dismissal clears timers.
+    const timed = new Set(toastTimersRef.current.keys());
+    const simple = toast => (toast.type === 'success' || toast.type === 'info') && !toast.action && !toast.announceOnly;
+    toasts.forEach((toast,index) => {
+      if (!simple(toast) || !timed.has(toast.id)) return;
+      const old = toast.type === 'success' && previous && previous.scope !== activityNoticeScope && previous.ids.includes(toast.id);
+      const repeated = toasts.some((other,i) => (i > index || !timed.has(other.id)) && simple(other) &&
+        other.type === toast.type && other.message === toast.message);
+      if (old || repeated) dismissToast(toast.id);
+    });
+  }, [activityNoticeScope,toasts]);
+  const studentResourceBar = studentLessonActivity && !isZenMode && !isProcessing && !isGeneratingSource;
+  const lessonResourceBar = studentResourceBar || !!(isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer' && generatedContent &&
+    (!isZenMode || activeView === 'simplified') && !isProcessing && !isGeneratingSource && activeView !== 'adventure');
+  const isLessonMapPage = !!(isTeacherMode && lessonMapMode && lessonMapSurface === 'map' && !error);
+  const lessonMapVoiceSlot = !!(isLessonMapPage && !isZenMode && isBotVisible && !_remediationMode && !liveShareStudentParams);
+  // Keep active dictation visible even when the Map header has scrolled away.
+  const mapDictationActive = isDictationMode || dictationStatus?.state === 'starting' || dictationStatus?.state === 'transcribing';
+  const studentSoundPractice = !!(isWordSoundsMode && soundPracticeTools && !isTeacherMode && !isParentMode);
+  const readingToolsSlot = studentSoundPractice && !mapDictationActive ? soundPracticeTools
+    : lessonResourceBar || (studentTaskBar && isZenMode) ? lessonToolsSlot : isLessonMapPage && !mapDictationActive ? lessonMapToolsSlot : null;
+  // The Map, dashboard and launch pad can keep the previous resource in memory.
+  const launchPadVisible = !hasSelectedRole && hasSelectedMode && !liveShareStudentParams;
+  const pageLabel = activeView === 'dashboard'
+    ? isParentMode ? t('parent_mode.dashboard_title', 'Family Dashboard')
+      : isTeacherMode && !isIndependentMode ? t('dashboard.title', 'Teacher Grading Dashboard')
+      : t('common.progress', 'My Learning Progress')
+    : isLessonMapPage ? t('lesson_map.title', 'Lesson Map') : '';
+  // Reuse the visible heading in the header and the polite navigation message.
+  // A resource title can contain user text and belongs only in the tab title.
+  const activityHeading = activeView === 'glossary'
+    ? isTeacherMode && lessonMapMode ? t('lesson_map.box_teacher_glossary_title', 'Vocabulary & Visuals') : t('glossary.title', 'Glossary')
+    : activeView === 'simplified'
+      ? (!isTeacherMode || lessonMapMode) && !isCompareMode && generatedContent?.instructionalText?.form === 'same-text-supported'
+        ? t('share_collect.original_reading', 'Original reading')
+        : isTeacherMode && lessonMapMode
+          ? t('lesson_map.box_teacher_simplified_title', 'Adapted Reading')
+          : t('common.tool_simplified', 'Text Adaptation')
+      : activeView === 'quiz' ? t('lesson_map.box_teacher_quiz_title', 'Check Understanding') : '';
+  const lessonContextLabel = pageLabel || activityHeading;
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const viewTitles = {
+      glossary: 'Glossary',
+      simplified: 'Text Adaptation',
+      outline: 'Organizer',
+      quiz: 'Quiz',
+      flashcards: 'Flashcards',
+      timeline: 'Timeline',
+      analysis: 'Analysis',
+      'sentence-frames': 'Writing Supports',
+      dbq: 'Document-Based Question',
+      adventure: 'Adventure Mode',
+      'concept-sort': 'Concept Sort',
+      'lesson-plan': 'Lesson Plan',
+      'anchor-chart': 'Anchor Chart',
+      reading_space: 'Reading Space'
+    };
+    const resTitle = typeof generatedContent?.title === 'string' ? generatedContent.title.trim().slice(0, 80) : '';
+    const pageName = pageLabel || resTitle || viewTitles[activeView];
+    document.title = !launchPadVisible && pageName
+      ? pageName + ' — AlloFlow'
+      : t('common.app_page_title', 'AlloFlow | Adaptive UDL Platform');
+  }, [activeView, generatedContent, pageLabel, launchPadVisible, t]);
+  // Back can change surfaces without changing activeView. Stay silent on mount,
+  // while picking a role and when the same surface is rendered again.
+  const announcementLabel = launchPadVisible ? '' : lessonContextLabel || t('view_announcer.' + activeView)
+    || (activeView === 'input' ? t('tools.source', 'Source Material') : String(activeView || '').replace(/[-_]+/g, ' '));
+  const lastAnnouncedView = useRef(announcementLabel);
+  React.useEffect(() => {
+    if (lastAnnouncedView.current === announcementLabel) return;
+    lastAnnouncedView.current = announcementLabel;
+    if (announcementLabel) alloAnnounce(t('view_announcer.loaded_prefix', 'View loaded:') + ' ' + announcementLabel, 'polite');
+  }, [announcementLabel, alloAnnounce, t]);
+  const setIsZenMode = React.useCallback(enabled => {
+    if (studentActivityFocus) setStudentFocusDismissed(!enabled);
+    setManualZenMode(!!enabled && !studentActivityFocus);
+  }, [studentActivityFocus]);
+  const handleSetIsZenModeToFalse = React.useCallback(() => setIsZenMode(false), [setIsZenMode]);
+  const handleSetIsZenModeToTrue = React.useCallback(() => setIsZenMode(true), [setIsZenMode]);
   const [walkthroughActive, setWalkthroughActive] = useState(false);
   const [walkthroughIndex, setWalkthroughIndex] = useState(0);
   const [walkthroughAutoPlay, setWalkthroughAutoPlay] = useState(false);
@@ -32887,6 +34787,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   }, [gradeLevel]);
   useEffect(() => {
       const handleEsc = (e) => {
+          if (e.defaultPrevented) return;
           if (e.key === 'Escape') {
               if (quizSharedResults) {
                   setQuizSharedResults(null);
@@ -32916,7 +34817,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       };
       window.addEventListener('keydown', handleEsc);
       return () => window.removeEventListener('keydown', handleEsc);
-  }, [isZenMode, quizSharedResults, definitionData, phonicsData, isMemoryGame, isCrosswordGame, isMatchingGame, isTimelineGame, isConceptSortGame, isSyntaxGame, isReviewGame]);
+  }, [isZenMode, setIsZenMode, quizSharedResults, definitionData, phonicsData, isMemoryGame, isCrosswordGame, isMatchingGame, isTimelineGame, isConceptSortGame, isSyntaxGame, isReviewGame]);
   const handleImportProfiles = (...__a) => _alloHostHandlers().handleImportProfiles(...__a);
   const handleAddStandard = (...__a) => _alloHostHandlers().handleAddStandard(...__a);
   const handleRemoveStandard = (index) => {
@@ -33386,10 +35287,13 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       return helpers?.beginGlossaryTask(_alloGlossaryTaskDeps(), index, fields, channel);
   };
   const prevGlossaryResourceIdRef = React.useRef(null);
+  const prevGlossaryInstanceIdRef = React.useRef('');
   React.useEffect(() => {
-      const currentId = generatedContent?.id || null;
-      if (prevGlossaryResourceIdRef.current === currentId) return;
+      const currentId = generatedContent?.id ?? null;
+      const instanceId = generatedContent?._artifactInstanceId || '';
+      if (prevGlossaryResourceIdRef.current === currentId && prevGlossaryInstanceIdRef.current === instanceId) return;
       prevGlossaryResourceIdRef.current = currentId;
+      prevGlossaryInstanceIdRef.current = instanceId;
       glossaryDispatch({ type: 'GLOSS_RESET' });
       if (generatedContent?.type === 'glossary') {
           setIsInteractiveFlashcards(false);
@@ -33407,21 +35311,25 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
           setGameMode(null);
       }
       // A return visit should still show work that is running for this glossary.
-      const images = {}, etymologies = {};
+      const images = {}, etymologies = {}, examples = {};
       let adding = false;
       glossaryTaskRegistryRef.current.forEach(task => {
           if (task.finished || task.controller.signal.aborted) return;
-          if (task.resourceId === currentId && task.channel === 'image') images[task.entryKey] = true;
-          if (task.resourceId === currentId && task.channel === 'etymology') etymologies[task.entryKey] = true;
-          if (task.invocationId === currentId && task.channel.startsWith('add:')) adding = true;
+          if (task.resourceId === currentId && (task.resourceInstanceId || '') === instanceId) {
+              if (task.channel === 'image') images[task.entryKey] = true;
+              if (task.channel === 'etymology') etymologies[task.entryKey] = true;
+              if (task.channel === 'exampleSentence') examples[task.entryKey] = true;
+          }
+          if (task.invocationId === currentId && (task.invocationInstanceId || '') === instanceId && task.channel.startsWith('add:')) adding = true;
       });
       setIsGeneratingTermImage(images);
       setIsGeneratingEtymology(etymologies);
+      setIsGeneratingExampleSentence(examples);
       setIsAddingTerm(adding);
       setGlossarySearchTerm('');
       setIsRunningHealthCheck(false);
       setShowHealthCheckPanel(false);
-  }, [generatedContent?.id]);
+  }, [generatedContent?.id, generatedContent?._artifactInstanceId]);
   const isUnfilledBlankDraft = (item) => {
       if (!item || item.lessonPath?.seed?.kind !== 'blank') return false;
       const minimum = window.AlloModules?.GenDispatcher?.hasMinimumContent;
@@ -34623,6 +36531,7 @@ const parseTaggedContent = (text) => {
       _softGateNudgedRef,
       debugLog,
       directionsProgress,
+      getArtifactResponseId,
       history,
       hydrateWordSoundsFromSync,
       isTeacherMode,
@@ -34736,6 +36645,7 @@ const parseTaggedContent = (text) => {
   };
   window.__alloCallTTS = callTTS;
   window.__alloSelectedVoice = selectedVoice;
+  window.__alloSelectVoice = (nextVoice) => { if (typeof nextVoice === 'string' && nextVoice) setSelectedVoice(nextVoice); };
   // Reads consumed by AlloSpeechPlayer's `speak()` — kept in sync each render
   // (this whole block re-executes on state change). voiceSpeed is the existing
   // user-facing playback-speed setting; we mirror it as __alloPlaybackRate so
@@ -36475,6 +38385,10 @@ const parseTaggedContent = (text) => {
       integrityCoverage: cur.integrityCoverage,
       integrityWarning: cur.integrityWarning,
       fidelityNotes: cur.fidelityNotes || [],
+      // The measured PDF data stays in memory. After reopening, an edit
+      // requires a fresh comparison rather than trusting a different run.
+      sourceRelationScope: cur.sourceRelationScope ? { version: 1 } : null,
+      sourceCountBaseline: cur.sourceCountBaseline || null,
       fidelityLimited: cur.fidelityLimited || false,
       sourceText: cur.sourceText,
       finalText: cur.finalText,
@@ -37118,6 +39032,10 @@ const parseTaggedContent = (text) => {
   }, [pendingJoinCode, showStudentEntry, studentNickname, isTeacherMode]);
   const leaveLiveSession = React.useCallback(() => {
       if (isTeacherMode || !activeSessionCode) return;
+      try {
+          sessionStorage.removeItem('allo_mb_student_session_' + activeSessionCode);
+          sessionStorage.removeItem('allo_live_student_work_' + activeSessionCode);
+      } catch (_) {}
       try { if (sessionUnsubscribeRef.current) sessionUnsubscribeRef.current(); } catch (_) {}
       sessionUnsubscribeRef.current = null;
       setActiveSessionCode(null);
@@ -37133,6 +39051,119 @@ const parseTaggedContent = (text) => {
       _alloDisconnectStudentAi();
       addToast(t('toasts.live_session_left') || 'You left the live session. Your work stays open in this tab until you close or reload it.', 'info');
   }, [activeSessionCode, addToast, appId, isTeacherMode]);
+  const startFreshLiveStudent = React.useCallback(() => {
+      if (isTeacherMode || !activeSessionCode) return;
+      try {
+          sessionStorage.removeItem('allo_live_student_work_' + activeSessionCode);
+      } catch (_) {}
+      setStudentResponses({});
+      setStudentNickname('');
+      setShowStudentEntry(true);
+      addToast(t('toasts.student_started_fresh') || 'Cleared saved work for this session. Pick a codename to start fresh.', 'info');
+  }, [isTeacherMode, activeSessionCode, addToast, t]);
+  // Privacy-safe same-tab refresh resume for students in a live session:
+  // sessionStorage survives F5/pull-to-refresh so answers + nickname stay intact,
+  // and clears automatically when the tab closes on a shared Chromebook.
+  useEffect(() => {
+      if (isTeacherMode || !activeSessionCode) return;
+      try {
+          sessionStorage.setItem('allo_live_student_work_' + activeSessionCode, JSON.stringify({
+              nickname: studentNickname || '',
+              responses: studentResponses && typeof studentResponses === 'object' ? studentResponses : {},
+              savedAt: Date.now(),
+          }));
+      } catch (_) {}
+  }, [isTeacherMode, activeSessionCode, studentNickname, studentResponses]);
+  useEffect(() => {
+      if (isTeacherMode || !activeSessionCode || !sessionData?.removedUids) return;
+      const myUid = String(mbStudent?.uid || user?.uid || '');
+      if (myUid && sessionData.removedUids[myUid]) {
+          try {
+              sessionStorage.removeItem('allo_mb_student_session_' + activeSessionCode);
+              sessionStorage.removeItem('allo_live_student_work_' + activeSessionCode);
+          } catch (_) {}
+          addToast(t('toasts.removed_from_live_session') || 'Your teacher removed you from this live session.', 'warning');
+          setMbStudent(null);
+          leaveLiveSession();
+      }
+  }, [isTeacherMode, activeSessionCode, sessionData?.removedUids, mbStudent?.uid, user?.uid, leaveLiveSession, addToast, t]);
+  useEffect(() => {
+    if (!isTeacherMode || !activeSessionCode) { lastBroadcastTimerKeyRef.current = ''; activeLiveTimerRef.current = null; return; }
+    const timerPayload = (isStudyTimerRunning && studyTimeLeft > 0)
+      ? { endsAt: Date.now() + studyTimeLeft * 1000, label: String(studyTaskLabel || '').slice(0, 80), duration: Number(studyDuration) || 0, running: true }
+      : null;
+    const key = timerPayload ? `${activeSessionCode}|1|${timerPayload.duration}|${timerPayload.label}` : `${activeSessionCode}|0`;
+    if (lastBroadcastTimerKeyRef.current === key) return;
+    lastBroadcastTimerKeyRef.current = key;
+    activeLiveTimerRef.current = timerPayload;
+    try {
+      if (db && typeof doc === 'function' && typeof updateDoc === 'function') {
+        updateDoc(doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode), { liveTimer: timerPayload }).catch(() => {});
+      }
+    } catch (_) {}
+    try {
+      const msg = JSON.stringify({ kind: 'live_timer', timer: timerPayload });
+      Object.values(mbPeersRef.current || {}).forEach(peer => {
+        if (peer?.dc && peer.dc.readyState === 'open') {
+          try { peer.dc.send(msg); } catch (_) {}
+        }
+      });
+    } catch (_) {}
+  }, [isTeacherMode, activeSessionCode, activeSessionAppId, appId, isStudyTimerRunning, studyDuration, studyTaskLabel]);
+  useEffect(() => {
+    if (isTeacherMode || !activeSessionCode) { setLiveSessionTimer(null); return; }
+    if (sessionData && Object.prototype.hasOwnProperty.call(sessionData, 'liveTimer')) {
+      setLiveSessionTimer(sessionData.liveTimer || null);
+    }
+  }, [isTeacherMode, activeSessionCode, sessionData?.liveTimer]);
+  useEffect(() => {
+    if (isTeacherMode || !liveSessionTimer?.endsAt) return undefined;
+    setLiveTimerNow(Date.now());
+    const id = setInterval(() => {
+      const now = Date.now();
+      setLiveTimerNow(now);
+      if (now >= liveSessionTimer.endsAt && chimedLiveTimerEndsAtRef.current !== liveSessionTimer.endsAt) {
+        chimedLiveTimerEndsAtRef.current = liveSessionTimer.endsAt;
+        try { if (typeof playSound === 'function') playSound('bell'); } catch (_) {}
+      }
+      if (now - liveSessionTimer.endsAt >= 15000) {
+        setLiveSessionTimer(prev => (prev && prev.endsAt === liveSessionTimer.endsAt ? null : prev));
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [isTeacherMode, liveSessionTimer?.endsAt]);
+  useEffect(() => {
+      if (isTeacherMode || !activeSessionCode) return;
+      if (sessionData && Object.prototype.hasOwnProperty.call(sessionData, 'attentionPaused')) {
+          setLiveAttentionPaused(!!sessionData.attentionPaused);
+      }
+      if (sessionData && Object.prototype.hasOwnProperty.call(sessionData, 'aiRoomPaused')) {
+          setLiveAiRoomPaused(!!sessionData.aiRoomPaused);
+      }
+      const myUid = String(mbStudent?.uid || user?.uid || '');
+      if (myUid && sessionData?.roster?.[myUid]) {
+          studentAdmittedSessionRef.current = activeSessionCode;
+      } else if (sessionData?.roomLocked === true && studentAdmittedSessionRef.current !== activeSessionCode) {
+          addToast(t('toasts.room_locked_student') || 'This room is locked by your teacher.', 'warning');
+          setMbStudent(null);
+          leaveLiveSession();
+      }
+  }, [isTeacherMode, activeSessionCode, sessionData?.attentionPaused, sessionData?.aiRoomPaused, sessionData?.roomLocked, sessionData?.roster, mbStudent?.uid, user?.uid, leaveLiveSession, addToast, t]);
+  useEffect(() => {
+      if (!isTeacherMode || !activeSessionCode || !sessionData?.aiRoomEvents || typeof sessionData.aiRoomEvents !== 'object') return;
+      const incoming = [];
+      Object.values(sessionData.aiRoomEvents).forEach(bucket => {
+          if (!bucket || typeof bucket !== 'object') return;
+          Object.values(bucket).forEach(item => { if (item && typeof item === 'object' && item.id) incoming.push(item); });
+      });
+      if (!incoming.length) return;
+      setLiveAiRoomLog(prev => {
+          const map = new Map();
+          (Array.isArray(prev) ? prev : []).forEach(e => { if (e && e.id) map.set(e.id, e); });
+          incoming.forEach(e => { map.set(e.id, e); });
+          return Array.from(map.values()).sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0)).slice(-200);
+      });
+  }, [isTeacherMode, activeSessionCode, sessionData?.aiRoomEvents]);
   // Desktop LAN classroom auto-join: the School Box join page (served by
   // desktop/runtime/alloflow-desktop-runtime.cjs) seeds
   // localStorage.alloflow_live_session_config, then links the student to
@@ -37369,7 +39400,8 @@ const parseTaggedContent = (text) => {
     setShowExportPreview(v);
   };
   const NON_EXPORTABLE_TYPES = new Set(['adventure', 'persona', 'persona-reflection', 'persona-summary', 'storyforge-config', 'storyforge-submission', 'poettree-config', 'poettree-submission', 'litlab-config', 'litlab-submission', 'lingua-config', 'lingua-submission', 'math-fluency-probe', 'math-fluency-maze', 'explore-challenge', 'stem-assessment', 'video-ref', 'video-transcript', 'readingBook', 'readingSet', 'manipulative-resource', 'aac-board', 'socratic-checkin']);
-  const getExportableHistory = (items = history) => (Array.isArray(items) ? items : []).filter(item => item && !NON_EXPORTABLE_TYPES.has(item.type)).map(item => {
+  const getExportableHistory = (items = history) => (Array.isArray(items) ? items : []).filter(item => item && !NON_EXPORTABLE_TYPES.has(item.type)).map(original => {
+    const item = _alloResponseResource(original, studentResponses);
     const studio = window.AlloModules && window.AlloModules.StudioResponse;
     if (!isTeacherMode && ['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(item.type)) {
       return studio?.supports(item.type) ? (studio.projectForExport || studio.project)(item, studentResponses[item.id]?.studio) : null;
@@ -37425,12 +39457,14 @@ const parseTaggedContent = (text) => {
     const selectedDraft = draft?.source === 'history' && draft.historySignature === _getBuilderHistorySignature()
       && JSON.stringify(draft.resourceIds) === JSON.stringify(guidedPackageIds) ? draft.html : '';
     const fingerprint = _guidedModeConfig.guidedLinkFingerprint;
-    const readingState = items.map(item => [item.id, studentResponses?.[item.id],
-      item.id === generatedContent?.id ? stickers : stickersMapRef.current?.[item.id]]);
+    const readingState = items.map(item => {
+      const key = getArtifactResponseId(item);
+      return [key, studentResponses?.[key], key === activeResponseId ? stickers : stickersMapRef.current?.[key]];
+    });
     return fingerprint(JSON.stringify([guidedLessonScope, guidedPackageIds, _getBuilderHistorySignature(items), sourceTopic, readingState,
       exportConfig, exportTheme, customExportCSS, selectedFont, fingerprint(selectedDraft || '')]));
   }, [guidedMode, guidedLessonScope, guidedPackageIds, history, sourceTopic, exportConfig, exportTheme, customExportCSS, selectedFont,
-      _guidedModeConfig, showExportPreview, isTeacherMode, studentResponses, generatedContent?.id, stickers]);
+      _guidedModeConfig, showExportPreview, isTeacherMode, studentResponses, activeResponseId, stickers]);
   const _guidedDeliveryAdvanceRef = useRef('');
   useEffect(() => {
     if (!guidedMode || !guidedAutoAdvance || guidedStepError || guidedActiveSteps[guidedStep]?.id !== 'package-deliver') return;
@@ -37693,12 +39727,82 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       };
   }, []);
 
+  // A student file can be followed by an older lesson, a bare history array
+  // or a recovered workspace. Reset at the successful switch, before applying
+  // any sections the incoming file actually supplies.
+  const startLearnerWorkspace = (studentFile, nickname, sounds) => {
+      if (!studentFile && !importedStudentProjectRef.current) return false;
+      importedStudentProjectRef.current = studentFile;
+      resettingLearnerActivityRef.current = true;
+      setStudentProgressLog([]);
+      setStudentNickname('');
+      setStudentProjectSettings(previous => ({ ...previous, nickname: '' }));
+      setGameCompletions({});
+      setResourceCompletions({});
+      setLabelChallengeResults([]);
+      setEscapeRoomCompletions([]);
+      setSocraticMessages([]);
+      setConceptMasteryLocal({ attempts: {} });
+      setFluencyAssessments([]);
+      setFlashcardEngagement({});
+      setTimeOnTask({ totalSessionMinutes: 0, byResourceType: {}, byResource: {} });
+      setGlobalPoints(0);
+      setPointHistory([]);
+      setCompletedActivities(new Map());
+      setPasteEvents([]);
+      setAiSafetyFlags([]);
+      setFocusData({ focusedMs: 0, unfocusedMs: 0, currentStreak: 0, longestStreak: 0, lastVisibleTime: Date.now(), engagedMinutes: 0, idleMinutes: 0 });
+      setAdventureState(ADVENTURE_INITIAL);
+      setHasSavedAdventure(false);
+      setProbeHistory({});
+      setInterventionLogs({});
+      setExternalCBMScores({});
+      setSurveyResponses([]);
+      setFidelityLog([]);
+      setSessionCounter(0);
+      setWordSoundsHistory([]);
+      setWordSoundsBadges([]);
+      setWordSoundsDailyProgress({ date: new Date().toDateString(), completed: 0, goalMet: false });
+      setWordSoundsConfusionPatterns({});
+      pendingWordSoundsSessionConfigRef.current = null;
+      wsDispatch({ type: 'WS_RESET' });
+      const last = Array.isArray(sounds?.history) ? sounds.history[sounds.history.length - 1] : null;
+      const lang = isWordSoundsLanguageKey(sounds?.masteryLanguage) ? sounds.masteryLanguage
+          : typeof last?.language === 'string' && last.language.trim() ? last.language : 'en';
+      const learner = studentFile ? user?.uid || nickname : null;
+      const key = getWordSoundsMasteryScopeKey(learner, lang);
+      const saved = sounds?.phonemeMastery;
+      const mastery = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+      const scopes = { [key]: mastery };
+      const other = sounds?.otherLanguageMastery;
+      if (studentFile && other && typeof other === 'object' && !Array.isArray(other)) {
+          for (const [language, map] of Object.entries(other)) {
+              if (!isWordSoundsLanguageKey(language) || !map || typeof map !== 'object' || Array.isArray(map)) continue;
+              const otherKey = getWordSoundsMasteryScopeKey(learner, language);
+              if (otherKey !== key) scopes[otherKey] = map;
+          }
+      }
+      wsDispatch({ type: 'WS_SET', field: 'wordSoundsLanguage', value: lang });
+      wsDispatch({ type: 'WS_SET', field: 'wordSoundsMasteryScopeKey', value: key });
+      setFileMasteryStore(studentFile ? { version: 2, scopes } : null);
+      if (!studentFile && saved) {
+          setPhonemeMasteryStore(prev => ({ ...prev, scopes: { ...prev.scopes, [key]: mastery } }));
+      }
+      return true;
+  };
+
   const clearCanvasWorkspaceState = (options = {}) => {
       setPendingQrAssignmentResource(null);
       cancelActiveProjectLoad();
       cancelActiveFileIntakeOperations('canvas-workspace-clear');
       invalidateLocalDataHydration({ preserveStudentEntryLoad: options.preserveStudentEntryLoad === true });
       resetAllMathRuntimeState();
+      const leavingLearnerFile = startLearnerWorkspace(false);
+      restoreProjectDirections([], null);
+      if (!options.preserveStudentEntryLoad) setStudentNickname('');
+      stickersMapRef.current = {};
+      prevResourceIdRef.current = null;
+      hydratedAnnoIdsRef.current.clear();
       if (options.archivePlan === false) {
           try { wipeSharedStudentArtifacts(); } catch (_) {}
       }
@@ -37729,7 +39833,10 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       setBlueprintExecutionResult(null);
       setFullPackRun(null); // the pack's status board belongs to this workspace too; null drops its saved envelope
 
-      resetCanvasWorkspaceSettings();
+      // An early reset still needs to retire this learner's session if the
+      // optional settings handler has not loaded yet.
+      if (leavingLearnerFile && !_alloHostHandlersOptional()) _alloApplyCanvasSelAuthoringState(null, true);
+      else resetCanvasWorkspaceSettings({ learnerSession: leavingLearnerFile });
       setStudentResponses({});
       setStudentProgressLog([]);
       setStickers([]);
@@ -37740,13 +39847,14 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       setWordSoundsHistory([]);
       wsDispatch({ type: 'WS_RESET' });
       setWordSoundsBadges([]);
-      setPhonemeMastery({});
+      if (!leavingLearnerFile) setPhonemeMastery({});
       setWordSoundsDailyProgress({ date: new Date().toDateString(), completed: 0, goalMet: false });
       setWordSoundsConfusionPatterns({});
   };
 
   const hasMeaningfulWordSoundsWorkspace = () =>
-      [wordSoundsHistory, wordSoundsFamilies, wordSoundsAudioLibrary, wordSoundsBadges, phonemeMastery, wordSoundsConfusionPatterns]
+      [wordSoundsHistory, wordSoundsFamilies, wordSoundsAudioLibrary, wordSoundsBadges, phonemeMastery,
+          wordSoundsFileLanguages.otherLanguageMastery, wordSoundsConfusionPatterns]
           .some(value => value && typeof value === 'object' && Object.keys(value).length > 0)
       || Number(wordSoundsDailyProgress?.completed) > 0
       || wordSoundsDailyProgress?.goalMet === true
@@ -37755,6 +39863,13 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
   const buildCanvasWorkspaceSnapshot = async (workspaceId = canvasRecoveryCurrentIdRef.current) => {
 
       const existing = canvasRecoveryStoreRef.current.snapshots.find(item => item.id === workspaceId);
+      // Capture this page before an async builder export can yield to another
+      // project. A transition can still have the old page's stickers in state.
+      const stickersByResource = _alloCanvasAnnotations(history, stickersMapRef.current, studentResponses);
+      if (activeResponseId != null && prevResourceIdRef.current === activeResponseId && Array.isArray(stickers)) {
+          stickersByResource[activeResponseId] = stickers;
+      }
+      const importedStudent = importedStudentProjectRef.current;
       let builderDraft = null;
       try {
           if (typeof window !== 'undefined' && window.__alloBuilderEditedPack) builderDraft = await _getBuilderDraftForProject();
@@ -37776,7 +39891,8 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               units,
               profiles,
               selectedProfileId,
-              activeResourceId: generatedContent?.id || null,
+              activeResourceId: generatedContent?.id ?? null,
+              activeResourceInstanceId: getArtifactInstanceId(generatedContent) || null,
               activeView,
               selAuthoringState: _alloCaptureCanvasSelAuthoringState(),
               activeUnitId,
@@ -37831,7 +39947,9 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
                   studentProjectSettings: _alloNormalizeStudentProjectSettings(studentProjectSettings),
                   responses: studentResponses,
                   progressLog: studentProgressLog,
-                  stickers: Array.isArray(stickers) ? stickers : []
+                  stickersByResource,
+                  stickers: activeResponseId == null ? [] : (stickersByResource[activeResponseId] || []),
+                  ...(importedStudent ? { importedStudent: true, directionChecklists: _alloDirectionChecklists(history, fileDirections?.progress) } : {})
               },
               wordSoundsState: {
                   history: wordSoundsHistory,
@@ -37839,13 +39957,14 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
                   audioLibrary: wordSoundsAudioLibrary,
                   badges: wordSoundsBadges,
                   phonemeMastery,
+                  ...wordSoundsFileLanguages,
                   dailyProgress: wordSoundsDailyProgress,
                   confusionPatterns: wordSoundsConfusionPatterns,
                   sessionScore: wordSoundsScore
               }
           }
       };
-      const sessionSafeSnapshot = ALLO_WORKSPACE_RECOVERY.stripSessionOnlyAssets(snapshot);
+      const sessionSafeSnapshot = ALLO_WORKSPACE_RECOVERY.stripSessionOnlyAssets(ALLO_WORKSPACE_RECOVERY.reconcileOmissions(snapshot));
       if (existing?.assetPolicy === 'text-only'
           && existing.omittedAssetManifest?.some(item => item?.reason === 'user-remove-media')) {
           return ALLO_WORKSPACE_RECOVERY.stripLargeAssets(sessionSafeSnapshot, 'user-remove-media');
@@ -38045,8 +40164,8 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
           const check = () => {
               const saved = canvasRecoveryStoreRef.current.snapshots.find(item => item.id === canvasRecoveryCurrentIdRef.current);
               if (saved && Date.parse(saved.savedAt) >= startedAt) {
-                  const partial = Array.isArray(saved.omittedAssetManifest) && saved.omittedAssetManifest.some(item => item && item.reason === 'device-quota');
-                  resolve({ ok: true, reason: partial ? 'partial' : 'saved' });
+                  const missing = ALLO_WORKSPACE_RECOVERY.missingFromCopy(saved, t);
+                  resolve({ ok: true, reason: missing ? 'partial' : 'saved', missing });
                   return;
               }
               if (flush.failedAt >= startedAt) { resolve({ ok: false, reason: 'error' }); return; }
@@ -38169,9 +40288,6 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               canvasRecoveryStoreRef.current = result.nextStore;
               setCanvasRecoveryStore(result.nextStore);
               setCanvasRecoveryStoreAuthoritative(true);
-              if (result.degraded && canvasRecoveryCurrentIdRef.current === workspaceId) {
-                  addToast(t('toasts.workspace_saved_without_large_media') || 'Workspace saved as history and settings; large media or the Builder draft could not fit on this device.', 'warning');
-              }
               if (saveToken === canvasRecoverySaveTokenRef.current && canvasRecoveryCurrentIdRef.current === workspaceId) {
                   const saved = result.nextStore.snapshots.find(item => item.id === workspaceId);
                   if (!saved) {
@@ -38184,7 +40300,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
                   }
                   setLastSaved(new Date(saved.savedAt));
                   setCanvasRecoveryError('');
-                  setCanvasRecoverySaveStatus('saved');
+                  setCanvasRecoverySaveStatus(ALLO_WORKSPACE_RECOVERY.missingFromCopy(saved) ? 'partial' : 'saved');
               }
           } catch (error) {
               if (saveToken === canvasRecoverySaveTokenRef.current && canvasRecoveryCurrentIdRef.current === workspaceId) {
@@ -38203,7 +40319,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       };
   }, [
       isCanvas, canvasRecoveryDecisionMade, isHistoryLoaded, isStorageDisabled, activeSessionCode, isTeacherMode,
-      history, units, profiles, selectedProfileId, generatedContent?.id, activeView, activeUnitId, activeSidebarTab,
+      history, units, profiles, selectedProfileId, generatedContent?.id, resourceWorkScope, fileDirections, activeView, activeUnitId, activeSidebarTab,
       inputText, sourceTopic, sourceRecord, persistedLessonDNA, gradeLevel, differentiationRange, textFormat,
       leveledTextLength, studentInterests, leveledTextCustomInstructions, glossaryCustomInstructions,
       adventureCustomInstructions, personaCustomInstructions, personaRigorLevel, personaConventionsPolicy, personaChoiceCoachingMode, useEmojis, keepCitations, includeCharts,
@@ -38212,13 +40328,29 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       selectedOwnSourceIds, documentsOnly, useOwnSources, includeSourceCitations,
       fullPackTargetGroup, studentProjectSettings, guidedMode, guidedStep, guidedSelectedIds, guidedCompletedIds, guidedSkippedIds, guidedCreatedHistoryIds, guidedDeliveryEvidence, guidedPlanBrief, studentResponses,
       studentProgressLog, stickers, wordSoundsHistory, wordSoundsFamilies, wordSoundsAudioLibrary,
-      wordSoundsBadges, phonemeMastery, wordSoundsDailyProgress, wordSoundsConfusionPatterns,
+      wordSoundsBadges, phonemeMastery, wordSoundsFileLanguages, wordSoundsDailyProgress, wordSoundsConfusionPatterns,
       wordSoundsScore, canvasRecoveryRevision, canvasRecoveryVaultState.enabled, canvasRecoveryVaultState.locked
   ]);  const getSkippedResources = (items = history) => {
     const skipped = items.filter(item => item && NON_EXPORTABLE_TYPES.has(item.type));
     return skipped.map(item => item.title || getDefaultTitle(item.type, item));
   };
 
+  // Deferred exports must look up the active tab again at delivery time.
+  const _exportReturnRef = React.useRef(null);
+  _exportReturnRef.current = {
+    rosterKey, recentQrShares, getBuilderExportableHistory, sourceTopic, generatedContent,
+    connection: isTeacherMode && !isParentMode && !isIndependentMode && !mbBusy ? mbConfig : null,
+  };
+  const _alloResolveExportMailboxTarget = (resources, classId, assignmentId) =>
+    _alloMatchExportMailbox(resources, classId, assignmentId, _exportReturnRef.current);
+  const verifyBuilderReturn = root => {
+    const current = _exportReturnRef.current;
+    return window.AlloModules?.ExportHandlers?.verifySubmissionReturn?.(root, {
+      getExportableHistory: current.getBuilderExportableHistory, rosterKey: current.rosterKey,
+      sourceTopic: current.sourceTopic, generatedContent: current.generatedContent,
+      alloStableAssignmentId, _alloResolveExportMailboxTarget,
+    }) === true;
+  };
   const getExportPreviewHTML = () => {
     // Restore a manually edited history draft once per open session, but only
     // when the underlying generated history still has the exact same signature.
@@ -38226,7 +40358,19 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       _builderDraftRestoreRef.current = true;
       try {
         const draft = window.__alloBuilderEditedPack;
-        if (draft && draft.source === 'history' && draft.historySignature === _getBuilderHistorySignature() && JSON.stringify(draft.resourceIds ?? null) === JSON.stringify(builderResourceIds) && typeof draft.html === 'string' && /<body[\s>]/i.test(draft.html)) return draft.html;
+        if (draft && draft.source === 'history' && draft.historySignature === _getBuilderHistorySignature() && JSON.stringify(draft.resourceIds ?? null) === JSON.stringify(builderResourceIds) && typeof draft.html === 'string' && /<body[\s>]/i.test(draft.html)) {
+          if (!/alloflow-mailbox-target/i.test(draft.html)) return draft.html;
+          const root = new DOMParser().parseFromString(draft.html, 'text/html').documentElement;
+          if (!root.querySelector('#alloflow-mailbox-target')) return draft.html;
+          let verified = false;
+          try { verified = verifyBuilderReturn(root); } catch (_) {}
+          if (!verified) {
+            root.querySelectorAll('#alloflow-mailbox-target').forEach(node => node.remove());
+            const help = root.querySelector('#alloflow-save-cta [data-allo-file-description]');
+            if (help) help.textContent = help.getAttribute('data-allo-file-description');
+          }
+          return '<!DOCTYPE html>\n' + root.outerHTML;
+        }
       } catch (_) {}
     }
     // Remediation pathway (Expert mode): render the REMEDIATED document, not
@@ -38258,31 +40402,25 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
     // worksheet (paper) mode skips since kids hand in paper.
     const exportableResources = getBuilderExportableHistory();
     const offlineAssignmentId = alloStableAssignmentId(exportableResources, sourceTopic || generatedContent?.title || 'AlloFlow assignment');
-    const stableClassId = rosterKey?.classId || rosterKey?.submissionKey?.classId || '';
-    // Mailbox return leg (2026-08-23): when a non-expired hosted homework share
-    // exists, bake its pack capability into the encrypted export so the page's
-    // Save button can POST the submission to the teacher's Class Mailbox Drive
-    // folder (putsubmission's existing homework auth - no script change). The
-    // capability is the same unguessable id+k pair students already receive in
-    // the share QR; the page falls back to the encrypted file download whenever
-    // the POST fails, the share expired, or no capability was available.
-    const _hostedSubmitShare = (recentQrShares || []).filter(share => share?.type === 'assignment-pack-hosted'
-        && share.packId && share.packSecret && !share.revokedAt && _alloResolveHostedShareMailbox(share)
-        && (!share.expiresAt || Date.parse(share.expiresAt) > Date.now()))
-        .sort((a, b) => ((Date.parse(b?.createdAt || '') || 0) - (Date.parse(a?.createdAt || '') || 0)))[0] || null;
-    const _savedSubmitTarget = _alloResolveHostedShareMailbox(_hostedSubmitShare);
-    const _mailboxSubmitTarget = _savedSubmitTarget
-        ? { ..._savedSubmitTarget,
-            ...(_hostedSubmitShare.expiresAt ? { expiresAt: _hostedSubmitShare.expiresAt } : {}) }
-        : null;
-    const cfgBase = (!isWorksheet && rosterKey?.submissionKey?.publicJwk)
-      ? { ...exportConfig, classPublicJwk: rosterKey.submissionKey.publicJwk, classId: stableClassId, assignmentId: offlineAssignmentId,
-          ...(_mailboxSubmitTarget ? { mailboxSubmitTarget: _mailboxSubmitTarget } : {}) }
-      : { ...exportConfig, ...(stableClassId ? { classId: stableClassId } : {}), assignmentId: offlineAssignmentId };
+    const activeRoster = _exportReturnRef.current.rosterKey;
+    const stableClassId = activeRoster?.classId || activeRoster?.submissionKey?.classId || '';
+    const cfgBase = { ...exportConfig, assignmentId: offlineAssignmentId };
+    delete cfgBase.mailboxSubmitTarget;
+    delete cfgBase.classPublicJwk;
+    delete cfgBase.classId;
+    if (stableClassId) cfgBase.classId = stableClassId;
+    if (!isWorksheet && activeRoster?.submissionKey?.publicJwk) {
+      const key = alloSanitizeRosterSubmissionKey(activeRoster.submissionKey, stableClassId);
+      if (key) {
+        cfgBase.classPublicJwk = key.publicJwk;
+        const target = _alloResolveExportMailboxTarget(exportableResources, stableClassId, offlineAssignmentId);
+        if (target) cfgBase.mailboxSubmitTarget = target;
+      }
+    }
     // Teacher annotations ride the export: the page renders them and lets students add their own.
-    const activeResourceId = (generatedContent && generatedContent.id) || 'default';
+    const activeResourceId = activeResponseId ?? 'default';
     const annotationsByResource = { ...(stickersMapRef.current || {}) };
-    if (activeResourceId) annotationsByResource[activeResourceId] = Array.isArray(stickers) ? stickers : [];
+    annotationsByResource[activeResourceId] = Array.isArray(stickers) ? stickers : [];
     const cfgWithSubmissionKey = { ...cfgBase, annotations: [], annotationsByResource };
     return generateFullPackHTML(exportableResources, sourceTopic, isWorksheet, studentResponses, cfgWithSubmissionKey);
   };
@@ -38393,6 +40531,11 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
     cancelActiveFileIntakeOperations('workspace-clear');
     invalidateLocalDataHydration();
     resetAllMathRuntimeState();
+    restoreProjectDirections([], fileDirections ? {} : null);
+    stickersMapRef.current = {};
+    prevResourceIdRef.current = null;
+    hydratedAnnoIdsRef.current.clear();
+    setStickers([]);
     setHistory([]);
     setGeneratedContent(null);
     setActiveView('input');
@@ -38402,26 +40545,92 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
   // Lesson Map unit filter: clear only the listed resources; the caller offers the returned undo.
   const handleClearHistoryItems = (items) => {
     const list = Array.isArray(history) ? history : [];
-    const wanted = new Set((Array.isArray(items) ? items : []).filter(Boolean));
-    let hit = (item) => wanted.has(item);
-    if (!list.some(hit)) {
-      const ids = new Set(Array.from(wanted, w => w.id).filter(id => id != null));
-      hit = (item) => !!item && ids.has(item.id);
+    if (!Array.isArray(items) || !items.length) return { removed: 0 };
+    // A copied selection can refer to a single instance. An old id-only
+    // selection is safe only if exactly one row has that public id.
+    const members = new Set(list), byInstance = new Map(), unique = new Map();
+    for (const item of list) {
+      const instance = getArtifactInstanceId(item), id = getArtifactPublicId(item);
+      if (instance) byInstance.set(instance, item);
+      if (id) unique.set(id, unique.has(id) ? null : item);
     }
-    const removed = list.map((item, index) => ({ item, index })).filter(e => hit(e.item));
+    const resolve = item => {
+      if (members.has(item)) return item;
+      const instance = getArtifactInstanceId(item);
+      return instance ? byInstance.get(instance) : unique.get(getArtifactPublicId(item));
+    };
+    const gone = new Set(items.map(resolve).filter(Boolean));
+    const removed = list.map((item, index) => ({ item, index })).filter(e => gone.has(e.item));
     if (!removed.length) return { removed: 0 };
-    const gone = new Set(removed.map(e => e.item));
-    if (generatedContent && removed.some(e => e.item.id === generatedContent.id)) {
+    const active = resolve(generatedContent);
+    const generation = workspaceReplacementGenerationRef.current, actor = studentWorkActorRef.current;
+    const sameWorkspace = () => generation === workspaceReplacementGenerationRef.current && actor === studentWorkActorRef.current;
+
+    // Do not leave answers or marks for a subsequent import to claim. Keep
+    // only this unit's entries for Undo, migrating older worksheet keys first.
+    const rows = removed.map(e => e.item);
+    const keys = new Set(rows.map(getArtifactResponseId));
+    const save = (values, ids) => new Map([...ids].filter(key => Object.prototype.hasOwnProperty.call(values, key))
+      .map(key => [key, values[key]]));
+    const answers = save(_alloMathWorkForHistory(rows, studentResponses), keys);
+    const marks = save(_alloMathWorkForHistory(rows, stickersMapRef.current), keys);
+    const checklists = save(directionsProgress, rows.filter(row => row.type === 'directions').map(getArtifactResponseId));
+    for (const row of rows) {
+      if (row.type !== 'math') continue;
+      const legacy = _alloLegacyResponseId(row);
+      if (legacy != null) keys.add(legacy);
+      clearMathResourceState(getArtifactResponseId(row), row === active, getMathStoredProblemKeys(row));
+    }
+    const drop = (values, ids = keys) => {
+      const next = { ...values };
+      for (const key of ids) delete next[key];
+      return next;
+    };
+    setStudentResponses(drop);
+    if (checklists.size) setDirectionsProgress(prev => drop(prev, checklists.keys()));
+    stickersMapRef.current = drop(stickersMapRef.current);
+    for (const key of keys) hydratedAnnoIdsRef.current.delete(key);
+    if (rows.some(item => item.type === 'sentence-frames')) {
+      setGradingSession(prev => gone.has(resolve({ id: prev?.resourceId, _artifactInstanceId: prev?.instanceId }))
+        ? { isOpen: false, status: 'writing', draftText: '', previousDraft: '', feedback: null, draftCount: 1 } : prev);
+    }
+    if (gone.has(active)) {
       setGeneratedContent(null);
       setActiveView('input');
     }
     setHistory(prev => Array.isArray(prev) ? prev.filter(item => !gone.has(item)) : prev);
-    return { removed: removed.length, undo: () => setHistory(prev => {
-      if (!Array.isArray(prev)) return prev;
-      const next = [...prev];
-      removed.forEach(e => { if (!next.includes(e.item)) next.splice(Math.min(e.index, next.length), 0, e.item); });
-      return next;
-    }) };
+    return { removed: removed.length, undo: () => {
+      if (!sameWorkspace()) return;
+      const current = _resourceMutationStateRef.current.history;
+      const identity = item => getArtifactInstanceId(item) || item;
+      const present = new Set(current.map(identity));
+      const missing = removed.filter(e => !present.has(identity(e.item)));
+      if (!missing.length) return;
+      let restored = missing.map(e => e.item);
+      if (answers.size || marks.size || checklists.size) {
+        // Existing imports own their keys. Resolve the incoming rows first,
+        // so a restored answer follows its row even if its key has changed.
+        restored = normalizeArtifactInstanceIds([...current, ...restored.map(item => ({ ...item }))], current).slice(current.length);
+        const restore = (values, saved) => {
+          const next = { ...values };
+          restored.forEach((row, index) => {
+            const from = getArtifactResponseId(missing[index].item), to = getArtifactResponseId(row);
+            if (saved.has(from) && !Object.prototype.hasOwnProperty.call(next, to)) next[to] = saved.get(from);
+          });
+          return next;
+        };
+        if (answers.size) setStudentResponses(prev => restore(prev, answers));
+        if (marks.size) stickersMapRef.current = restore(stickersMapRef.current, marks);
+        if (checklists.size) setDirectionsProgress(prev => restore(prev, checklists));
+      }
+      setHistory(prev => {
+        const next = [...prev], seen = new Set(next.map(identity));
+        restored.forEach((item, i) => {
+          if (!seen.has(identity(item))) next.splice(Math.min(missing[i].index, next.length), 0, item);
+        });
+        return next;
+      });
+    } };
   };
   // The History panel's Clear empties the whole workspace with no undo, so it asks first (AlloBot's command confirms itself).
   const handleClearHistoryWithConfirm = () => setConfirmDialog({ message: t('history.clear_confirm') || 'Clear every resource from this workspace? This cannot be undone.', confirmText: t('history.clear') || 'Clear History', tone: 'danger', onConfirm: handleClearHistory });
@@ -38429,7 +40638,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
   const calculateStudentStats = (...__a) => _alloHostHandlers().calculateStudentStats(...__a);
   const isScaffoldComplete = React.useMemo(() => {
       if (!generatedContent || generatedContent.type !== 'sentence-frames' || !generatedContent?.data) return false;
-      const responses = studentResponses[generatedContent.id] || {};
+      const responses = studentResponses[activeResponseId] || {};
       const frames = window.AlloModules && window.AlloModules.SentenceFramesView;
       const isNonEffortVal = (v) => {
           const s = String(v == null ? '' : v).trim();
@@ -38460,9 +40669,95 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               return val.length > 0 && !isNonEffortVal(val);
           });
       }
-  }, [generatedContent, studentResponses]);
+  }, [generatedContent, activeResponseId, studentResponses]);
   const downloadSubmissionBackup = (...__a) => _alloHostHandlers().downloadSubmissionBackup(...__a);
   const handleSubmitAssignment = async (...__a) => _alloHostHandlers().handleSubmitAssignment(...__a);
+  // A review request travels with the draft. Delivery receipts stay in this
+  // learner's current workspace and apply only to the version actually sent.
+  const [writingReceipt, setWritingReceipt] = useState(null);
+  const writingScope = JSON.stringify([studyScope, mbStudent?.code, mbHostedAssignment?.id]);
+  const noteScope = !isTeacherMode && !isParentMode && !showStudentEntry && !activeSessionCode &&
+      !liveShareStudentParams && !liveShareFollowTeacher && !window.__alloAssessmentMode
+      ? JSON.stringify([writingScope, user?.uid, isIndependentMode]) : null;
+  React.useEffect(() => {
+      if (lessonNotes && lessonNotes.scope !== noteScope) setLessonNotes(null);
+  }, [lessonNotes, noteScope]);
+  const canReviewWriting = !isTeacherMode && !isParentMode && !isIndependentMode && !showStudentEntry &&
+      !activeSessionCode && !liveShareStudentParams && !liveShareFollowTeacher && !window.__alloAssessmentMode;
+  useEffect(() => {
+      if (writingReceipt && (writingReceipt.scope !== writingScope || !canReviewWriting)) setWritingReceipt(null);
+  }, [writingScope, canReviewWriting, writingReceipt]);
+  const reviewVersionsAvailable = _alloUseOnDemandModule('ResourceContentFingerprint', 'ResourceContentFingerprint',
+      (canReviewWriting && (activeView === 'sentence-frames' || showSubmitModal)) || (isTeacherMode && activeView === 'dashboard'));
+  // A student can submit without ever opening every activity. Load the student
+  // projections on review, then wait for them before collecting the actual file.
+  const needsStudio = showSubmitModal && history.some(item => ['note-taking','anchor-chart','memory-aid','applied-challenge'].includes(item?.type));
+  // Directions can only count discussions after the student projection is ready.
+  // Load that projector before the learner reaches the step, even on a fresh import.
+  const needsActivity = (showSubmitModal || activeView === 'directions' || !isTeacherMode) &&
+    history.some(item => item?.type === 'brainstorm');
+  _alloUseOnDemandModule('StudioResponse', 'StudioResponseModule', needsStudio);
+  _alloUseOnDemandModule('BrainstormView', 'ViewBrainstormModule', needsActivity);
+  const submissionRequest = useRef(null);
+  useEffect(() => {
+      if (!showSubmitModal) return;
+      const request = {};
+      submissionRequest.current = request;
+      return () => { if (submissionRequest.current === request) submissionRequest.current = null; };
+  }, [showSubmitModal, writingScope, history, studentResponses]);
+  const lessonWritingSummary = () => {
+      const result = [], seen = new Set();
+      for (const item of history) {
+          if (item?.type !== 'sentence-frames' || item.data?.assessmentMode || item.config?.assessmentMode) continue;
+          const id = getArtifactResponseId(item);
+          if (id == null || seen.has(id)) continue;
+          seen.add(id);
+          const row = _alloWritingProgress(item, studentResponses[id]);
+          if (row.total) result.push({ ...row, id, title:typeof item.title === 'string' ? item.title.slice(0,180) : '' });
+      }
+      return result;
+  };
+  const submitLessonWork = async (...args) => {
+      const request = submissionRequest.current;
+      const pending = [];
+      if (needsStudio && !window.AlloModules?.StudioResponse) pending.push(['StudioResponseModule','StudioResponse']);
+      if (needsActivity && !window.AlloModules?.BrainstormView) pending.push(['ViewBrainstormModule','BrainstormView']);
+      if (pending.length) {
+          try {
+              await Promise.all(pending.map(([name,key]) => window.__alloEnsureLazyModule(name, () => window.__alloPromoteModule?.(name), key)));
+          } catch (_) {}
+          if (pending.some(([,key]) => !window.AlloModules?.[key])) {
+              return { ok:false, retryable:true, error:t('toasts.submission_tools_still_loading') };
+          }
+      }
+      if (!request || request !== submissionRequest.current) return { ok:false, retryable:true };
+      const drafts = canReviewWriting ? lessonWritingSummary().filter(row => row.version) : [];
+      const result = await handleSubmitAssignment(...args);
+      if (drafts.length && result?.ok === true && ['mailbox','backup','download'].includes(result.delivery)) {
+          setWritingReceipt({ scope:writingScope, delivery:result.delivery,
+              versions:new Map(drafts.map(row => [row.id, row.version + ':' + row.ready])) });
+      }
+      return result;
+  };
+  const writingReview = (() => {
+      if (!canReviewWriting || activeView !== 'sentence-frames' || generatedContent?.type !== activeView ||
+          generatedContent.data?.assessmentMode || generatedContent.config?.assessmentMode || activeResponseId == null) return null;
+      const row = _alloWritingProgress(generatedContent, studentResponses[activeResponseId]);
+      const last = writingReceipt?.scope === writingScope && writingReceipt.versions.get(activeResponseId);
+      const delivery = last && last === row.version + ':' + row.ready ? writingReceipt.delivery : null;
+      const toggle = () => {
+          if (!row.version || delivery === 'mailbox') return;
+          setStudentResponses(prev => {
+              const work = prev[activeResponseId];
+              const current = _alloWritingProgress(generatedContent, work);
+              if (current.version !== row.version || current.ready !== row.ready) return prev;
+              const { _writingReview, ...rest } = work;
+              if (!row.ready) rest._writingReview = { version:row.version };
+              return { ...prev, [activeResponseId]: rest };
+          });
+      };
+      return { ...row, delivery, changed:!!last && !delivery, toggle, openSubmission:handleSetShowSubmitModalToTrue };
+  })();
   const projectSaveRequestRef = useRef(0);
   const projectSaveBusyRef = useRef(false);
   const projectSaveContextRef = useRef(null);
@@ -38788,6 +41083,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       if (moduleApi && typeof moduleApi.handleRestoreView === 'function') {
           const { preservePendingAssignment, ...restoreOptions } = options || {};
           const result = moduleApi.handleRestoreView(item, restoreOptions, _alloMiscHandlersDeps());
+          if (result !== false && typeof restoreOptions.onDirectionsOpen === 'function') restoreOptions.onDirectionsOpen();
           if (result !== false && lessonMapMode && !lessonMapNavRef.current.quiet) setLessonMapSurface('viewer');
           // Explicit rejection leaves waiting homework recoverable; undefined
           // remains the legacy success result of existing resource openers.
@@ -38843,6 +41139,12 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
   const handleOpenHistoryResource = async (item, options = {}) => {
       const context = historyOpenContextRef.current;
       if (!context) return false;
+      // During startup a saved row may still contain its serialized payload.
+      // Plain readings are ready immediately, including literal JSON prose.
+      const needsDecoder = row => (typeof row?.gameData === 'string' && !!row.gameData.trim()) || (
+          typeof row?.data === 'string' && row.dataEncoding !== 'text/v1'
+          && (row.dataEncoding === 'json-text/v1' || /^\s*[\[{"]/.test(row.data))
+      );
       const request = ++historyOpenRequestRef.current;
       const workspaceVersion = historyOpenWorkspaceVersionRef.current;
       if (options?.preservePendingAssignment !== true) pendingQrAssignmentOpenGenerationRef.current += 1;
@@ -38857,9 +41159,19 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       const finishOpen = (afterDraftConfirmation = false) => {
           if (!isCurrent()) return false;
           const current = historyOpenContextRef.current;
-          if (!afterDraftConfirmation && context !== current) return false;
-          const sameResource = (left, right) => left === right || !!left && !!right && !!left.id && left.id === right.id && left.type === right.type && left._artifactInstanceId === right._artifactInstanceId;
+          const sameResource = (left, right) => left === right || !!left && !!right && left.id != null && left.id === right.id && left.type === right.type && left._artifactInstanceId === right._artifactInstanceId;
           let target = item;
+          if (!afterDraftConfirmation && context !== current) {
+              // Only follow the exact startup replacement. Edits, deletions and
+              // navigation still cancel a pending open, even with duplicate ids.
+              const upgrade = bootHistoryHydrationRef.current;
+              if (!upgrade || context.values[1] !== upgrade.previous || current.values[1] !== upgrade.current
+                  || !context.values.every((value, index) => index === 1 || value === current.values[index])) return false;
+              const index = upgrade.previous.indexOf(item);
+              if (index < 0) return false;
+              target = upgrade.current[index];
+              if (!sameResource(item, target)) return false;
+          }
           if (afterDraftConfirmation) {
               const previousReading = context.values[2], currentReading = current.values[2];
               if (!sameResource(previousReading, currentReading) || previousReading?.data !== currentReading?.data) return false;
@@ -38878,6 +41190,11 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
                       return resume ? resume() : false;
                   });
               }
+              if (needsDecoder(target)) {
+                  const decoded = window.hydrateHistory([target])[0];
+                  if (!decoded) throw new Error('Could not decode saved resource');
+                  target = decoded;
+              }
               return current.restore(target, options);
           } catch (error) {
               return reportFailure(error);
@@ -38885,7 +41202,8 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       };
       setPendingHistoryResource(item);
       try {
-          await _alloAwaitModules(savedResourceOpenModules, 'saved resource');
+          const required = needsDecoder(item) ? [...savedResourceOpenModules, ['FirestoreSync', 'FirestoreSync']] : savedResourceOpenModules;
+          await _alloAwaitModules(required, 'saved resource');
           return finishOpen();
       } catch (error) {
           if (context !== historyOpenContextRef.current) return false;
@@ -39260,21 +41578,74 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
 
       (async () => {
           try {
-              const [joined, capability] = await Promise.all([
-                  _alloMailboxCallWithRetry(entry.u, { a: 'join', c: mbJoinCode, k: String(entry.k) }, 2, 600),
-                  _alloMailboxCall(entry.u, { a: 'hello' }, 4000).catch(() => null),
-              ]);
+              const mbSessionCacheKey = 'allo_mb_student_session_' + mbJoinCode;
+              let cachedIdentity = null;
+              try {
+                  const raw = sessionStorage.getItem(mbSessionCacheKey);
+                  const parsed = raw ? JSON.parse(raw) : null;
+                  if (parsed && parsed.url === entry.u && parsed.code === mbJoinCode && parsed.uid && parsed.pt) {
+                      cachedIdentity = parsed;
+                  }
+              } catch (_) {}
+              // Restore saved nickname & work from same-tab refresh (sessionStorage wipes on tab close).
+              try {
+                  const rawWork = sessionStorage.getItem('allo_live_student_work_' + mbJoinCode);
+                  const savedWork = rawWork ? JSON.parse(rawWork) : null;
+                  if (savedWork && typeof savedWork === 'object') {
+                      if (typeof savedWork.nickname === 'string' && savedWork.nickname.trim()) {
+                          setStudentNickname(prev => prev || savedWork.nickname.trim());
+                      }
+                      if (savedWork.responses && typeof savedWork.responses === 'object' && Object.keys(savedWork.responses).length > 0) {
+                          setStudentResponses(prev => ({ ...savedWork.responses, ...(prev || {}) }));
+                      }
+                  }
+              } catch (_) {}
+
+              const capability = await _alloMailboxCall(entry.u, { a: 'hello' }, 4000).catch(() => null);
               if (mbJoinCancelled) return;
-              if (!joined?.uid || !joined?.pt) throw new Error('Mailbox script must be updated to v7');
               window.__alloMailboxParticipantVersion = Number(capability?.v || 0);
-              const student = {
-                  url: entry.u,
-                  code: mbJoinCode,
-                  secret: String(entry.k),
-                  uid: String(joined.uid),
-                  liveOnly: String(joined.pt).startsWith('lp1_'),
-                  participant: String(joined.pt)
-              };
+
+              let student = null;
+              if (cachedIdentity) {
+                  try {
+                      const reuseProbe = await _alloMailboxCall(entry.u, {
+                          a: 'dget', c: mbJoinCode, uid: String(cachedIdentity.uid), pt: String(cachedIdentity.pt),
+                          ps: [{ p: 's' }]
+                      });
+                      const reuseSdoc = Array.isArray(reuseProbe?.docs) ? reuseProbe.docs.find(d => d && d.p === 's') : null;
+                      if (reuseSdoc && !reuseSdoc.missing) {
+                          student = {
+                              url: entry.u,
+                              code: mbJoinCode,
+                              secret: String(entry.k),
+                              uid: String(cachedIdentity.uid),
+                              liveOnly: String(cachedIdentity.pt).startsWith('lp1_'),
+                              participant: String(cachedIdentity.pt),
+                          };
+                      }
+                  } catch (_) {
+                      try { sessionStorage.removeItem(mbSessionCacheKey); } catch (_e) {}
+                  }
+              }
+              if (mbJoinCancelled) return;
+              if (!student) {
+                  const joined = await _alloMailboxCallWithRetry(entry.u, { a: 'join', c: mbJoinCode, k: String(entry.k) }, 2, 600);
+                  if (mbJoinCancelled) return;
+                  if (!joined?.uid || !joined?.pt) throw new Error('Mailbox script must be updated to v7');
+                  student = {
+                      url: entry.u,
+                      code: mbJoinCode,
+                      secret: String(entry.k),
+                      uid: String(joined.uid),
+                      liveOnly: String(joined.pt).startsWith('lp1_'),
+                      participant: String(joined.pt)
+                  };
+                  try {
+                      sessionStorage.setItem(mbSessionCacheKey, JSON.stringify({
+                          url: entry.u, code: mbJoinCode, uid: student.uid, pt: student.participant, liveOnly: student.liveOnly
+                      }));
+                  } catch (_) {}
+              }
               setMbStudent(student);
               setMbJoinStatus((t('mailbox.join_wait') || 'Waiting for your teacher to start the class session…'));
               _alloMbInstallBridge({
@@ -39514,31 +41885,32 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
   // surface the challenge's own label. Every other case ignores it, so callers
   // that have nothing but a type string stay correct.
   const getDefaultTitle = (type, resource) => {
+      // Blank resources can be created offline before the UI catalog has loaded.
       switch(type) {
-          case 'glossary': return t('glossary.title');
-          case 'simplified': return t('simplified.title');
-          case 'outline': return t('outline.title');
-          case 'image': return t('visuals.title');
+          case 'glossary': return t('glossary.title') || 'Glossary';
+          case 'simplified': return t('simplified.title') || 'Text Adaptation & Engagement';
+          case 'outline': return t('outline.title') || 'Visual Organizer';
+          case 'image': return t('visuals.title') || 'Lesson Images';
           case 'video-transcript': return t('common.video_transcript') || 'Video Transcript';
           case 'video-ref': return t('video_ref.default_title') || 'Video';
-          case 'quiz': return t('quiz.title');
-          case 'analysis': return t('analysis.title');
-          case 'udl-advice': return t('sidebar.ai_guide');
-          case 'faq': return t('faq.title');
+          case 'quiz': return t('quiz.title') || 'Assess';
+          case 'analysis': return t('analysis.title') || 'Analyzed source material';
+          case 'udl-advice': return t('sidebar.ai_guide') || 'AI Guide & Assistant';
+          case 'faq': return t('faq.title') || 'FAQ Generator';
           case 'directions': return t('directions.title') || 'Lesson Directions';
-          case 'brainstorm': return t('brainstorm.title');
-          case 'sentence-frames': return t('scaffolds.title');
-          case 'adventure': return t('adventure.title');
+          case 'brainstorm': return t('brainstorm.title') || 'Activities';
+          case 'sentence-frames': return t('scaffolds.title') || 'Writing Supports';
+          case 'adventure': return t('adventure.title') || 'Adventure Mode';
            case 'stem-assessment': return t('output.title_stem_assessment') || 'STEM Assessment';
           case 'explore-challenge': return `🎯 ${(resource && resource.label) || (t('output.title_explore_challenge') || 'Explore Challenge')}`;
-          case 'alignment-report': return t('alignment.title');
-          case 'timeline': return t('timeline.title');
-          case 'concept-sort': return t('concept_sort.title');
-          case 'math': return t('math.title');
+          case 'alignment-report': return t('alignment.title') || 'Lesson Audit';
+          case 'timeline': return t('timeline.title') || 'Sequence Builder';
+          case 'concept-sort': return t('concept_sort.title') || 'Concept Sort';
+          case 'math': return t('math.title') || 'STEAM Lab';
           case 'math-fluency-maze': return t('output.title_fluency_maze') || '🏰 Fluency Maze';
-          case 'lesson-plan': return t('lesson_plan.title');
-          case 'gemini-bridge': return t('sidebar.tool_bridge');
-          case 'persona': return t('persona.title');
+          case 'lesson-plan': return t('lesson_plan.title') || 'Lesson Plan';
+          case 'gemini-bridge': return t('sidebar.tool_bridge') || 'Gemini Bridge';
+          case 'persona': return t('persona.title') || 'Interview Mode';
           case 'word-sounds': return t('output.word_sounds_studio') || 'Word Sounds';
           case 'dbq': return '📜 ' + (t('common.dbq_title') || 'Document Analysis (DBQ)');
           case 'storyforge-config': return t('output.title_storyforge_config') || '📖 StoryForge Assignment';
@@ -40357,19 +42729,30 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
     };
   }, []);
   const _voiceEditableFieldSelectionRef = useRef('');
+  const voiceEditorRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    _voiceEditableFieldSelectionRef.current = '';
+  }, [activeResponseId, activeView, selectedProfileId, isTeacherMode]);
   // Field discovery belongs to AlloCommands; this adapter only publishes live host state and setters.
   const _listMainVoiceEditableFields = () => {
     const commandApi = window.AlloModules && window.AlloModules.AlloCommands;
     if (!commandApi || typeof commandApi.listMainVoiceEditableFields !== 'function') return [];
+    // Math and studio views own problem keys, projected answers, and edit permissions.
+    // Never use the authoring template while the selected learner view is loading.
+    const needsEditor = ['math', 'note-taking', 'applied-challenge'].includes(generatedContent?.type);
+    const editor = needsEditor && activeView === generatedContent.type && voiceEditorRef.current?.resource === generatedContent
+      ? voiceEditorRef.current : null;
     return commandApi.listMainVoiceEditableFields({
       activeSidebarTab,
       activeView,
-      generatedContent,
-      handleNoteUpdate,
+      generatedContent: needsEditor ? (editor?.shown || editor?.resource) : generatedContent,
+      handleNoteUpdate: editor?.handleNoteUpdate,
+      learnerReadOnly: editor?.learnerReadOnly,
+      mathWork: editor?.mathWork,
       handleStudentInput,
       inputText,
       isEditingScaffolds,
-      isTeacherMode,
+      isTeacherMode: editor?.learnerReadOnly ?? isTeacherMode,
       isGeneratingReflectionPrompt,
       isGradingReflection,
       isPersonaChatOpen,
@@ -40384,7 +42767,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       showNotebook,
       showSourceGen,
       showUrlInput,
-      studentResponses,
+      studentResponses: activeStudentResponses,
       t
     });
   };
@@ -40548,6 +42931,32 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       if (btn?.focus) btn.focus({ preventScroll: true });
     }, 120);
   };
+  // Open the same editor as Create. Never invoke Generate, change the
+  // source, or exit a guided lesson to satisfy a Hub search.
+  const adaptationView = showEducatorHub && isTeacherMode && !isParentMode && !isIndependentMode &&
+    !guidedMode && !runTour && !isZenMode && !lessonMapMode
+    ? window.AlloModules?.SidebarPanels?.GeneratorActionsView : null;
+  const openTextAdaptation = typeof adaptationView?.createToolCatalog === 'function' ? () => {
+    const catalog = adaptationView.createToolCatalog({
+      isParentMode, isIndependentMode, guidedMode, runTour, toolCatalogQuery, toolCatalogGroup,
+      selectedToolCatalogId, GUIDED_STEPS, GUIDED_TOUR_MAP, t,
+    });
+    if (!catalog.isToolCatalogItemVisible('simplified')) {
+      setToolCatalogQuery('');
+      setToolCatalogGroup('all');
+    }
+    setIsFullscreen(false);
+    setActiveSidebarTab('create');
+    setWorkspacePane('create');
+    ensureToolVisible('simplified');
+    selectToolFromCatalog('simplified');
+    requestAnimationFrame(() => {
+      const button = document.querySelector('#sidebar-create-panel #ui-tool-simplified [data-help-key="tool_simplified"]');
+      if (!button || button.closest('[hidden], [inert], [aria-hidden="true"]')) return;
+      button.focus({ preventScroll: true });
+      button.scrollIntoView({ block: 'start', inline: 'nearest' });
+    });
+  } : undefined;
   const _alloVoiceInputAvailable = () => {
     try {
       const voice = window.AlloFlowVoice;
@@ -40654,20 +43063,59 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
     }
   };
   const handleVoiceQuickCommand = (...__a) => _alloHostHandlers().handleVoiceQuickCommand(...__a);
+  // The assistant only opens the local teacher review. Resource text and
+  // results stay out of the command context and the conversation record.
+  const adjustmentAuthor = isTeacherMode && !isParentMode && !isIndependentMode && !isStudentLinkMode && !activeSessionCode && isHistoryLoaded;
+  const canSuggestLesson = adjustmentAuthor && !adjustmentPlan && history.some(row => row?.id &&
+    !row.isStudentWork && !row.config?.isStudentWork && !row.studentId && !row.submissionId &&
+    (['analysis','simplified','directions','faq','quiz','glossary','math','outline','anchor-chart','concept-sort','sentence-frames'].includes(row.type) ||
+     (row.type === 'note-taking' && row.data?.templateType === 'guided-notes')));
+  function startAdjustmentPlan(goal = 'access', ids = [], types = []) {
+    const live = _resourceMutationStateRef.current, scope = live.revisionContext;
+    if (!canSuggestLesson || !live.isTeacherMode || !scope || scope.busy || scope.activeSession || scope.isParentMode ||
+        scope.isIndependentMode || scope.isStudentLinkMode || !Array.isArray(ids) || !Array.isArray(types) ||
+        scope.activeUnitId !== activeUnitId || scope.ownershipToken !== lessonRevisionOwnershipRef.current.token) return false;
+    const visible = new Set(getFilteredHistory().filter(row=>!isUnfilledBlankDraft(row)).map(row=>String(row.id)));
+    const current = live.generatedContent;
+    const focus = current && visible.has(String(current.id)) && !ids.length ? current : null;
+    setAdjustmentPlan({ goal, ids:ids.slice(),types:types.slice(),visible, currentId:current?.id,
+      unit:focus ? String(focus.unitId || '') : undefined, activeUnitId, owner:scope.ownershipToken,
+      workspace:scope.workspaceGeneration, recovery:scope.recoveryId });
+    // The modal keeps the guide underneath so closing it restores any
+    // unfinished revision form. Only opening a new copy changes the view.
+    return true;
+  }
+  React.useEffect(()=>{
+    if (adjustmentPlan && (!adjustmentAuthor || adjustmentPlan.activeUnitId !== activeUnitId ||
+        adjustmentPlan.owner !== lessonRevisionOwnershipRef.current.token)) setAdjustmentPlan(null);
+  },[adjustmentPlan,adjustmentAuthor,activeUnitId,lessonRevisionOwnershipRef.current.token]);
   const _alloCmdCtx = () => {
     const build = window.AlloModules && window.AlloModules.AlloCommandContext;
     if (typeof build !== 'function') {
       try { if (window.__alloModuleRegistry && window.__alloModuleRegistry.AlloCommandContext && window.__alloModuleRegistry.AlloCommandContext.status === 'failed' && typeof window.__alloRetryModule === 'function') window.__alloRetryModule('AlloCommandContext'); } catch (_) {}
       return _alloCmdCtxRef.current || null;
     }
+    // The command menu reads the active checklist (otherwise the most recent
+    // one) under its portable ID. Only project that ID in the menu's copy.
+    const assignment = generatedContent?.type === 'directions' ? generatedContent
+      : history.slice().reverse().find(row => row?.type === 'directions' &&
+          (!row.config?.adjustedFromDirections || !history.some(item =>
+            item?.type === 'directions' && item.id === row.config.adjustedFromDirections && item.unitId === row.unitId)));
+    const checklistId = getArtifactResponseId(assignment);
+    const commandProgress = !assignment || checklistId === assignment.id ? directionsProgress
+      : { ...directionsProgress, [assignment.id]: directionsProgress[checklistId] };
     return build({
       history, canvasRecoveryCurrentIdRef,
-      getLessonRevisionResources, prepareLessonRevision, applyLessonRevision, undoLessonRevision, discardLessonRevision, openLessonRevisionPreview, GUIDED_TOUR_MAP, LIVE_SIGNAL_OPTIONS, READING_THEME_IDS, ReactDOM, _alloCmdCtx, _alloCmdCtxRef, _alloEducatorAccessCodeRequired, _alloEvaluateObjectives,
+      _resourceAdjustmentRef, canSuggestLesson, startAdjustmentPlan, ensureResourceAdjustments: async () => {
+        if (window.AlloModules?.ResourceContext?.adjustments) return;
+        window.__alloLazyResourceContext?.();
+        await _alloAwaitModules([['ResourceContext', 'ResourceContext']], 'resource adjustments');
+      }, getLessonRevisionResources, prepareLessonRevision, applyLessonRevision, undoLessonRevision, discardLessonRevision, openLessonRevisionPreview, GUIDED_TOUR_MAP, LIVE_SIGNAL_OPTIONS, READING_THEME_IDS, ReactDOM, _alloCmdCtx, _alloCmdCtxRef, _alloEducatorAccessCodeRequired, _alloEvaluateObjectives,
       _alloIsStudentSafeResource, _alloNormalizeDirectionsData, _alloObjectiveSignals, _alloRecommendNextStations, _alloRequestStemPlugin, _alloStudentSafeResources, _alloVoiceInputAvailable, _contextualSuggestionRef,
       _editMainVoiceEditableField, _helpLookup, _listMainVoiceEditableFields, _selectMainVoiceEditableField, _sendUdlToChat, _voiceConverseWaitersRef, _voiceEditableFieldSelectionRef, activeBlueprint,
       activeSessionAppId, activeSessionCode, activeSidebarTab, activeView, addToast, adventureFluencyEnabled, adventureFreeResponseEnabled, adventureState,
       adventureTypingPaceEnabled, alloBotRef, alloVoiceActive, alloVoiceSessionStatus, appId, callGeminiAudio, closeReadThisPage, colorOverlay,
-      createHomeworkAssignmentLink, currentUiLanguage, customTourSteps, db, directionsProgress, disableAnimations, dokLevel, executeRoleSelect,
+      createHomeworkAssignmentLink, currentUiLanguage, customTourSteps, db, directionsProgress: commandProgress, disableAnimations, dokLevel, executeRoleSelect,
       focusGuidedTarget, focusMode, fullPackRun, generatedContent, getDefaultTitle, getFilteredHistory, gradeLevel, guidedActiveSteps,
       guidedCompletedIds, guidedCreatedHistoryIds, guidedMode, guidedStep, handleApplyLessonTemplate, handleApproveFullPack, handleAutoFillToggle, handleClearHistory,
       handleCloseStudentEntry, handleCloseSubmitModal, handleCloudToggleClick, handleCopyBlueprintActionDiagnostics, handleExecuteBlueprint, handleExitGuidedMode, handleExport, handleGenerate, handleGenerateBrainstormRubric,
@@ -40782,7 +43230,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
     handleToggleFocusMode, setIsLineFocusMode, setColorOverlay, handleSetShowTextSettingsToFalse,
     setPromptDialog, isStudyTimerRunning, studyTimeLeft, studyDuration, studyTaskLabel, setStudyDuration,
     setStudyTimeLeft, setIsStudyTimerRunning, setCustomTimerMinutes, setStudyTaskLabel,
-    handleSetShowStudyTimerModalToFalse, studentResponses, handleSelectNotebookEntry, setShowNotebook,
+    handleSetShowStudyTimerModalToFalse, studentResponses, notebookVisibleEntriesRef, handleSelectNotebookEntry, setShowNotebook,
     sourceTopic, sourceLevel, sourceLength, sourceTone, isGeneratingSource, setSourceTopic,
     chooseSourceLevel, setSourceLength, setSourceTone, handleGenerateSource, setShowSourceGen,
     _saveAndCloseAudit, _discardAndCloseAudit, setShowCloseConfirm, setShowExportMenu, handleExportQTI,
@@ -42115,7 +44563,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         handleRemoveFrayerImage,
         addToast,
         handleConceptSpacePersist,
-        organizerLearnerWork: isTeacherMode ? null : (studentResponses[generatedContent?.id]?.organizerWork || null),
+        organizerLearnerWork: isTeacherMode ? null : (studentResponses[activeResponseId]?.organizerWork || null),
         callImagen: studentAiFeaturesHidden ? null : callImagen,
       });
     if (!_m) { try { window.__alloPromoteModule?.('ViewRenderersModule'); } catch (_) {} return null; }
@@ -42194,8 +44642,10 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
       : Object.keys(before.translations || {}).filter(key => String(before.translations[key] || '').trim() && !sources[key]);
     if (!langs.length) return result;
     const id = generatedContent.id;
+    const instanceId = generatedContent._artifactInstanceId || '';
     const stamp = resource => {
-      const item = resource && resource.id === id && Array.isArray(resource.data) ? resource.data[index] : null;
+      if (resource?.type !== 'glossary' || resource.id !== id || (resource._artifactInstanceId || '') !== instanceId) return resource;
+      const item = Array.isArray(resource.data) ? resource.data[index] : null;
       if (!item) return resource;
       const data = resource.data.slice();
       data[index] = { ...item, translationSource: { ...(item.translationSource || {}), ...Object.fromEntries(langs.map(key => [key, mark])) } };
@@ -42213,7 +44663,9 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
     if (!isTeacherMode || origin?.type !== 'glossary' || !Array.isArray(origin.data) || !term) return false;
     const makeId = window.AlloModules?.createGlossaryEntryId;
     const entry = { term, def: '', tier: 'Academic', entryId: typeof makeId === 'function' ? makeId() : 'entry-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
-    const add = resource => (resource && resource.id === origin.id && Array.isArray(resource.data) ? { ...resource, data: [...resource.data, entry] } : resource);
+    const add = resource => (resource?.type === 'glossary' && resource.id === origin.id
+      && (resource._artifactInstanceId || '') === (origin._artifactInstanceId || '') && Array.isArray(resource.data)
+      ? { ...resource, data: [...resource.data, entry] } : resource);
     setGeneratedContent(add);
     setHistory(prev => prev.map(add));
     return true;
@@ -42342,7 +44794,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           if (previous.type !== 'concept-sort' || !previous.data) return previous;
           const nextData = mutator(previous.data);
           return nextData === previous.data ? previous : { ...previous, data: nextData };
-      });
+      }, { instanceId: active._artifactInstanceId || '' });
   }, [onUpdateResource]);
   const csDeleteItem = useCallback((itemId) => {
       csInvalidateAsyncRun();
@@ -42510,14 +44962,12 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
       .trim();
     return clean;
   };
-  const handleNavigateResource = (...__a) => _alloHostHandlers().handleNavigateResource(...__a);
+  const handleNavigateResource = async (...__a) => _alloHostHandlers().handleNavigateResource(...__a);
   const handleContentClick = (...__a) => _alloHostHandlers().handleContentClick(...__a);
   const handleVoiceRecordingStop = async (...__a) => _alloHostHandlers().handleVoiceRecordingStop(...__a);
   // Imported take-home annotations force author='student' to stay distinct.
   const annotationDocumentIdentity = [
-    String(activeSessionCode || 'offline'),
-    generatedContent && generatedContent.type ? String(generatedContent.type) : '',
-    generatedContent && generatedContent.id != null ? String(generatedContent.id) : ''
+    resourceWorkScope, activeView
   ].join('|');
   const annotationLiveDocumentIdentityRef = useRef(annotationDocumentIdentity);
   annotationLiveDocumentIdentityRef.current = annotationDocumentIdentity;
@@ -42562,14 +45012,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
   };
   const handleAnnotationImportFile = (...__a) => _alloHostHandlers().handleAnnotationImportFile(...__a);
   const handleVoiceRecordingCancel = async () => {
-      if (!voiceRecording) return;
-      const placeholderId = voiceRecording.id;
-      if (voiceTickRef.current) { clearInterval(voiceTickRef.current); voiceTickRef.current = null; }
-      if (voiceCapTimeoutRef.current) { clearTimeout(voiceCapTimeoutRef.current); voiceCapTimeoutRef.current = null; }
-      setVoiceRecording(null);
-      // Stop the recorder + discard the result.
-      try { await stopVoiceRecording(); } catch (_) {}
-      setStickers(prev => prev.filter(a => a && a.id !== placeholderId));
+      cancelVoiceRecording();
   };
   // Clears native selection after highlight capture so the overlay shows cleanly.
   const handleContentMouseUp = (...__a) => _alloHostHandlers().handleContentMouseUp(...__a);
@@ -42612,18 +45055,38 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
   const onUndoAnalysisSourceEdit = (...__a) => { const h = _alloHostHandlers(); return typeof h.onUndoAnalysisSourceEdit === 'function' ? h.onUndoAnalysisSourceEdit(...__a) : { ok: false }; };
   // Global text undo/redo across 'input', 'analysis', and 'simplified' ([data-allo-textundo]);
   // bursts coalesce (0.9s idle / 4s max / >100-char jump); other inputs keep native undo.
+  const textUndoScope = learnerWorkspaceScope;
   const textUndoRef = useRef({ undo: [], redo: [], prevInput: null, applyingInput: false, lastKey: null, burstUntil: 0, burstStart: 0 });
+  // Keep Original commits from a layout effect in the current reader. Changing
+  // its React key mid-commit would show a new passage without saving the row.
+  // Share a key only for that transition, never for a later visit or import.
+  const [keptReading, setKeptReading] = React.useState(null);
+  const readingKeyFor = item => JSON.stringify([textUndoScope, item?.id, getArtifactInstanceId(item)]);
+  const readingKey = activeView === 'simplified' ? readingKeyFor(generatedContent) : null;
+  const readerBoundaryKey = keptReading && keptReading.version === readingKey ? keptReading.boundary : readingKey;
+  React.useEffect(() => {
+    if (keptReading && keptReading.version !== readingKey) setKeptReading(null);
+  }, [keptReading, readingKey]);
   const _textUndoLiveRef = useRef({});
-  React.useEffect(() => { _textUndoLiveRef.current = { inputText, history, generatedContent }; });
-  const _recordTextChange = (domain, id, prev, next) => {
+  React.useLayoutEffect(() => {
+    _textUndoLiveRef.current = { inputText, history, generatedContent };
+    // A loaded passage is the new baseline. Keep undo across resources inside
+    // one project, even when two readings share the same public ID.
+    const h = textUndoRef.current;
+    if (h.scope !== textUndoScope || h.resetForProject) {
+      textUndoRef.current = { scope: textUndoScope, undo: [], redo: [], prevInput: inputText,
+        applyingInput: false, lastKey: null, burstUntil: 0, burstStart: 0 };
+    }
+  });
+  const _recordTextChange = (domain, id, prev, next, instanceId = '') => {
     const h = textUndoRef.current;
     if (prev === next) return;
     const now = Date.now();
-    const key = domain + ':' + (id || '');
+    const key = JSON.stringify([domain, id, instanceId]);
     const bigJump = Math.abs(String(next == null ? '' : next).length - String(prev == null ? '' : prev).length) > 100;
     const sameBurst = key === h.lastKey && now < h.burstUntil && (now - h.burstStart) < 4000 && !bigJump;
     if (!sameBurst) {
-      h.undo.push({ domain, id, value: String(prev == null ? '' : prev) });
+      h.undo.push({ domain, id, instanceId, value: String(prev == null ? '' : prev) });
       h.redo.length = 0;
       h.burstStart = now;
       // Caps: 60 steps / ~8MB retained so giant pasted docs can't bloat memory.
@@ -42739,11 +45202,26 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
   const handleAutoGrade = async (...__a) => _alloHostHandlers().handleAutoGrade(...__a);
   const handleComplexityAdjustment = async (plan) => {
     const _m = window.AlloModules && window.AlloModules.GenerationHelpers;
-    const adaptationPlan = plan && (plan.preview || plan.apply || plan.options) ? plan : null;
+    const adaptationPlan = plan && (plan.preview || plan.apply || plan.options) ? { ...plan } : null;
     if (_m && typeof _m.handleComplexityAdjustment === "function") {
+      const undoHistory = textUndoRef.current;
+      if (readingKey && adaptationPlan?.apply && typeof plan.commit === 'function') {
+        adaptationPlan.commit = transaction => {
+          if (!transaction.keepOriginal) return plan.commit(transaction);
+          if (undoHistory !== textUndoRef.current || (plan.isCurrent && !plan.isCurrent())) return false;
+          const item = ensureArtifactInstanceId(transaction.item);
+          setKeptReading({ version: readingKeyFor(item), boundary: readerBoundaryKey });
+          return plan.commit({ ...transaction, item });
+        };
+      }
       const result = await _m.handleComplexityAdjustment({ ..._alloGenerationHelpersDeps(), adaptationPlan });
       // An applied rewrite is its own undo step; else Ctrl+Z skipped it and the edit before.
-      if (result?.status === 'applied' && result.newId === result.previousId && typeof result.previousData === 'string' && typeof result.data === 'string') { textUndoRef.current.lastKey = null; _recordTextChange('simplified', result.previousId, result.previousData, result.data); }
+      if (undoHistory === textUndoRef.current && generatedContent?.type === 'simplified'
+          && result?.status === 'applied' && result.newId === result.previousId
+          && typeof result.previousData === 'string' && typeof result.data === 'string') {
+        undoHistory.lastKey = null;
+        _recordTextChange('simplified', result.previousId, result.previousData, result.data, generatedContent._artifactInstanceId);
+      }
       return result;
     }
     if (!_m) return _alloAwaitModules([['GenerationHelpersModule', 'GenerationHelpers']], 'this tool').then(() => handleComplexityAdjustment(plan));
@@ -42829,10 +45307,114 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
     return Math.max(3, newLines, wrappedLines);
   };
   const filteredHistory = getFilteredHistory();
-  const currentResourceIndex = generatedContent ? filteredHistory.findIndex(h => h.id === generatedContent.id) : -1;
+  const currentResourceIndex = generatedContent
+      ? findArtifactInstanceIndex(filteredHistory, getArtifactInstanceId(generatedContent), generatedContent.id) : -1;
   const hasNextResource = currentResourceIndex !== -1 && currentResourceIndex < filteredHistory.length - 1;
   const hasPrevResource = currentResourceIndex > 0;
+  const singleStudentResource = studentActivityFocus && currentResourceIndex === 0 && !hasNextResource;
   const isSyncMode = !isTeacherMode && ((activeSessionCode && sessionData?.mode === 'sync') || liveShareFollowTeacher);
+  // The footer loads ResourceContext. Student jumps reuse the normal
+  // history opener, including its edit guard and success callback.
+  const allowStudy = studentResourcePreview && !isSyncMode && !walkthroughActive &&
+    !isProcessing && activeView === generatedContent.type && currentResourceIndex >= 0;
+  const directionsOrderIds = showDirectionsComposer && activeUnitId && activeUnitId !== 'all'
+    ? new Set(filteredHistory.map(item => String(item.id))) : null;
+  // Only an explicit return may restore the learner's chosen activity.
+  // A direct visit to the same item still starts without a return link.
+  const choiceGuide = allowStudy && directionsChoiceOrigin && directionsChoiceOrigin.resourceId === activeResponseId &&
+    filteredHistory.find(row => row.type === 'directions' && getArtifactResponseId(row) === directionsChoiceOrigin.directionId);
+  const choiceKey = row => JSON.stringify([row.type, String(row._artifactInstanceId || row.id)]);
+  const activeChoice = choiceGuide && { key:choiceKey(generatedContent), guide:choiceKey(choiceGuide), choice:directionsChoiceOrigin };
+  // Switching versions inside the reader keeps the same task. Reuse only
+  // the route, never a sentence offset from another version of the text.
+  const followLessonReadingVersion = row => {
+    if (!allowStudy || (!activeChoice && !currentLessonVisit) || generatedContent.type !== 'simplified' ||
+        row?.type !== 'simplified' || !filteredHistory.includes(row)) return;
+    const resourceId = getArtifactResponseId(row);
+    const api = window.AlloModules?.InstructionalContext;
+    if (resourceId === activeResponseId || !api?.sameReadingFamily?.(generatedContent, row)) return;
+    const text = api.getSourceSnapshot?.(generatedContent)?.text;
+    if (!text || text !== api.getSourceSnapshot(row)?.text) return;
+    if (activeChoice) setDirectionsChoiceOrigin(previous => previous === activeChoice.choice
+      ? { ...previous, resourceId } : previous);
+    if (currentLessonVisit) {
+      // The reader is remounted for a different artifact. Keep keyboard
+      // navigation on the switch the learner used, without a passage offset.
+      const button = typeof document !== 'undefined' && document.activeElement?.closest?.('#allo-resource [data-reading-version]');
+      const focus = button ? { readingVersion:button.dataset.readingVersion } : null;
+      setLessonVisit(previous => previous === currentLessonVisit
+        ? { ...previous, destination:getArtifactInstanceId(row) || resourceId, focus } : previous);
+    }
+  };
+  const restoreChoice = (entry, row) => {
+    if (entry && entry.key === choiceKey(row) && entry.choice.resourceId === getArtifactResponseId(row) &&
+        filteredHistory.some(item => item.type === 'directions' && choiceKey(item) === entry.guide &&
+          getArtifactResponseId(item) === entry.choice.directionId)) setDirectionsChoiceOrigin(entry.choice);
+  };
+  const lessonNavigation = allowStudy && filteredHistory.length > 1 ? {
+    visit: currentLessonVisit,
+    fromGuide: choiceGuide,
+    read: item => _alloBuildDirectionsResultAdapter({
+      item, history:filteredHistory, progress:directionsProgress, progressId:getArtifactResponseId(item),
+      signals:_alloObjectiveSignals, t
+    }).viewProps,
+    focusGoal: game => {
+      if (activeView === 'glossary' && game) setLessonVisit({
+        ...currentLessonVisit, scope:studyScope, destination:studyIdentity, focus:{ game }
+      });
+      else document.getElementById('allo-resource')?.focus();
+    },
+    open: (row, destination, purpose, guide) => {
+      if (!row || !filteredHistory.includes(row)) return;
+      handleRestoreView(row, {
+        focusStudyTarget:true, fromDirectionsTask:purpose !== 'explore',
+        onDirectionsOpen: () => {
+          // Opening a project directly on a resource bypasses handleRestoreView.
+          // Record that actual visit when the learner leaves via the navigator.
+          const seenId = String(generatedContent.id);
+          if (guide && generatedContent.type !== 'directions' && seenId && !['__proto__','prototype','constructor'].includes(seenId)) {
+            setDirectionsProgress(prev => prev?._visited?.[seenId] === true ? prev :
+              { ...prev, _visited: { ...prev?._visited, [seenId]:true } });
+          }
+          const identity = getArtifactInstanceId(row) || getArtifactResponseId(row);
+          // Follow only the two places retained by the navigator (for example
+          // a question and the reading opened to help answer it).
+          const priorChoices = currentLessonVisit?.directionReturns || [];
+          const directionReturns = [destination.origin?.key, destination.origin?.parent?.key]
+            .filter(Boolean)
+            .map(key => activeChoice?.key === key ? activeChoice : priorChoices.find(entry => entry.key === key))
+            .filter(entry => entry && entry.guide === destination.guide);
+          setLessonVisit({ ...destination, directionReturns, scope:studyScope, destination:identity });
+          if ((purpose === 'return' || purpose === 'explore') && currentLessonVisit?.origin?.key === destination.key) {
+            restoreChoice(priorChoices.find(entry => entry.key === destination.key && entry.guide === destination.guide), row);
+          }
+          setStudyVisit(destination.focus?.image ? { scope:studyScope, destination:identity,
+            target:destination.focus.image, returning:true } : null);
+          if (purpose === 'goal' && guide && row !== guide) setDirectionsChoiceOrigin({
+            directionId:getArtifactResponseId(guide), resourceId:getArtifactResponseId(row), label:row.title || ''
+          });
+        }
+      });
+    }
+  } : null;
+  const lessonStudy = allowStudy && studyReady ? window.AlloModules?.ResourceContext?.lessonStudyFor?.({
+    resource: generatedContent, history: filteredHistory, visit: currentStudyVisit, navigation: lessonNavigation,
+    hashImage: window.AlloModules?.AltText?.hashImage,
+    open: (destination, request) => {
+      if (!destination || !filteredHistory.includes(destination)) return;
+      handleRestoreView(destination, { focusStudyTarget: true, fromDirectionsTask: true, onDirectionsOpen: () => {
+        setStudyVisit({ ...request, directionReturn:request.origin ? activeChoice : null,
+          scope: studyScope, destination: getArtifactInstanceId(destination) || getArtifactResponseId(destination) });
+        if (request.returning) restoreChoice(currentStudyVisit?.directionReturn, destination);
+        if (currentLessonVisit?.guide || currentLessonVisit?.origin) setLessonVisit({ ...currentLessonVisit, focus:null,
+          destination:getArtifactInstanceId(destination) || getArtifactResponseId(destination) });
+      } });
+    }
+  }) : null;
+  const lessonEvidence = noteScope && allowStudy ? window.AlloModules?.ResourceContext?.lessonEvidenceFor?.({
+    resource:generatedContent, history:filteredHistory, scope:noteScope, notebook:lessonNotes,
+    update:setLessonNotes, study:lessonStudy, navigation:lessonNavigation
+  }) : null;
   const getChatThemeStyles = () => {
     const _m = window.AlloModules && window.AlloModules.ExportHandlers;
     if (_m && typeof _m.getChatThemeStyles === 'function') return _m.getChatThemeStyles({ theme, colorOverlay });
@@ -42935,12 +45517,55 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
   React.useEffect(() => {
     if (isAppReady && showReportWriter) window.__alloLazyReportWriter?.();
   }, [isAppReady, showReportWriter]);
+  // A tool launched from the hub outlives its launcher button. When its own
+  // dialog has no connected opener, restore the visible Educator Tools control.
+  const educatorToolVisible = !!(showReportWriter || showBehaviorLens || bridgeSendOpen || showTeachingWorkspace);
+  const hadEducatorTool = useRef(false);
+  useEffect(() => {
+    const returning = hadEducatorTool.current && !educatorToolVisible;
+    hadEducatorTool.current = educatorToolVisible;
+    if (!returning || !isTeacherMode || typeof requestAnimationFrame !== 'function') return undefined;
+    const frame = requestAnimationFrame(() => {
+      if (document.activeElement !== document.body || window.__alloFocusTrapStack?.length) return;
+      const visibleTrigger = selector => Array.from(document.querySelectorAll(selector))
+        .find(item => !item.disabled && item.getClientRects().length && !item.closest('[inert],[aria-hidden="true"]'));
+      const trigger = visibleTrigger('[data-help-key="header_educator_hub"]')
+        || visibleTrigger('[data-help-key="header_settings_toggle"]');
+      if (trigger) trigger.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [educatorToolVisible, isTeacherMode]);
   React.useEffect(() => {
     if (isAppReady && (mathMode === 'Fluency Probes' || mathMode === 'Fluency Maze' || activeView === 'math-fluency-probe' || activeView === 'math-fluency-maze')) window.__alloLazyMathFluency?.();
   }, [isAppReady, mathMode, activeView]);
   React.useEffect(() => {
     if (isAppReady && activeSessionCode) window.__alloLazyLivePolling?.();
   }, [isAppReady, activeSessionCode]);
+  // Author a new record from the open resource. The editor is mounted only
+  // in teacher preparation views, never inside an active assessment.
+  const adjustmentPanel = isTeacherMode && !isParentMode && !isIndependentMode && !isStudentLinkMode &&
+    !activeSessionCode && isHistoryLoaded && generatedContent?.id && generatedContent.type === activeView &&
+    (['quiz', 'glossary', 'sentence-frames', 'math', 'outline', 'anchor-chart', 'concept-sort', 'directions', 'faq'].includes(activeView) ||
+      (activeView === 'note-taking' && generatedContent.data?.templateType === 'guided-notes')) && !isUnfilledBlankDraft(generatedContent) ? (
+      <CDNModuleGate key={JSON.stringify([textUndoScope, workspaceReplacementGenerationRef.current, activeView,
+        generatedContent.id, getArtifactInstanceId(generatedContent), generatedContent.unitId])}
+        moduleKey="ResourceContext.ResourceAdjustment" loaderName="__alloLazyResourceContext" size="inline" displayName="Resource adjustments" t={t}>
+        {Panel => <Panel startAdjustmentPlan={canSuggestLesson ? startAdjustmentPlan : undefined} adjustmentRef={_resourceAdjustmentRef} splitSentences={splitTextToSentences} reveal={() => { if (!isWide) setWorkspacePane('preview'); }} teacher={isTeacherMode} resource={generatedContent} history={history} t={t} gradeLevel={gradeLevel}
+          language={getSavedResourceLanguage(generatedContent)} companionLanguage={getSavedCompanionLanguage(generatedContent)}
+          isProcessing={isProcessing} disabledAI={studentAiFeaturesHidden} ask={callGemini} cleanJson={cleanJson}
+          getCurrent={() => _resourceMutationStateRef.current} setHistory={setHistory} onOpen={handleOpenHistoryResource} />}
+      </CDNModuleGate>
+    ) : null;
+  const renderReadingOffer = isTeacherMode && !isParentMode && !isIndependentMode && !isStudentLinkMode && !activeSessionCode &&
+    isHistoryLoaded && generatedContent?.id && ['analysis','simplified'].includes(activeView) && generatedContent.type === activeView ?
+    props => <CDNModuleGate key={JSON.stringify([textUndoScope, workspaceReplacementGenerationRef.current, generatedContent.id, getArtifactInstanceId(generatedContent)])}
+        moduleKey="ResourceContext.ReadingAdjustmentOffer" loaderName="__alloLazyResourceContext" size="inline" displayName="Reading adjustments" t={t}>
+      {Offer => <Offer {...props} startAdjustmentPlan={canSuggestLesson ? startAdjustmentPlan : undefined} adjustmentRef={_resourceAdjustmentRef} resource={generatedContent} history={history} t={t} ask={callGemini} disabledAI={studentAiFeaturesHidden}
+        getCurrent={() => _resourceMutationStateRef.current} reveal={() => { if (!isWide) setWorkspacePane('preview'); }} />}
+    </CDNModuleGate> : undefined;
+  const _workspaceGap = isCanvas && isTeacherMode && canvasRecoveryDecisionMade && !canvasRecoveryVaultState.locked
+    ? ALLO_WORKSPACE_RECOVERY.missingFromCopy(canvasRecoveryStore?.snapshots?.find(item => item.id === canvasRecoveryCurrentIdRef.current), t)
+    : '';
   // Share one fresh adapter between command surfaces in this render.
   const _alloRenderCommandContext = isAppReady && window.AlloModules?.AlloCommands && window.AlloModules?.AlloCommandContext ? _alloCmdCtx() : null;
   return (
@@ -42948,6 +45573,11 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
     <RoleContext.Provider value={_roleCtx}>
     <ThemeContext.Provider value={_themeCtx}>
     <div className={`min-h-screen bg-slate-50 font-sans text-slate-800 flex flex-col theme-${theme} ${disableAnimations ? 'reduce-motion' : ''}`}
+      data-student-activity-shell={isZenMode && studentActivityFocus ? '' : undefined}
+      data-student-lesson-activity={studentLessonActivity ? activeView : undefined}
+      data-activity-notices-inline={studentLessonActivity || (isTeacherMode && lessonMapMode &&
+        (lessonMapSurface === 'map' || (lessonMapSurface === 'viewer' &&
+          (activeView === 'simplified' || activeView === 'quiz')))) ? '' : undefined}
       style={theme === 'dark'
         // Inline style so the themed page background ALWAYS beats the
         // bg-slate-50 utility in the cascade — any viewport area the panels
@@ -43029,6 +45659,32 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             {'✕'}
           </button>
         </div>
+      )}
+      {ppsLaunchTarget && (
+        <nav
+          aria-label="Return to PPS Toolkit"
+          data-pps-launch-return={ppsLaunchTarget}
+          style={{
+            position: 'fixed', bottom: '16px', left: '16px', zIndex: 10045,
+            display: 'inline-flex', alignItems: 'center'
+          }}
+        >
+          <a
+            href={(typeof window !== 'undefined' && /^\/app(\/|$)/i.test(window.location.pathname || '')) ? '../pps-launch.html' : './pps-launch.html'}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: '6px',
+              padding: '6px 12px', borderRadius: '9999px',
+              background: 'rgba(15, 44, 76, 0.94)', color: '#ffffff',
+              border: '1px solid rgba(158, 230, 223, 0.65)',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.22)',
+              fontFamily: 'system-ui, -apple-system, sans-serif',
+              fontSize: '13px', fontWeight: 700, textDecoration: 'none',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            {'\u2190 PPS Toolkit'}
+          </a>
+        </nav>
       )}
       {kokoroLoadState && kokoroLoadState.loading && (
         <div
@@ -43118,8 +45774,31 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         }}
       />
       )}
+      {adjustmentPlan && adjustmentAuthor && adjustmentPlan.owner === lessonRevisionOwnershipRef.current.token && (
+        <CDNModuleGate moduleKey="ResourceContext.LessonAdjustmentReview" loaderName="__alloLazyResourceContext"
+          size="inline" displayName="Lesson adjustments" t={t}>
+          {Review => <Review request={adjustmentPlan} history={history} setHistory={setHistory} t={t} gradeLevel={gradeLevel}
+            getCurrent={()=>_resourceMutationStateRef.current} onClose={()=>setAdjustmentPlan(null)}
+            onOpen={copy=>{ if (showUDLGuide) setShowUDLGuide(false); handleOpenHistoryResource(copy); }}
+            getLanguage={getSavedResourceLanguage} getCompanion={getSavedCompanionLanguage} splitSentences={splitTextToSentences}
+            ask={callGemini} cleanJson={cleanJson} disabledAI={studentAiFeaturesHidden}
+            ensure={type=>type === 'quiz' ? _alloAwaitModules([['ViewQuizModule','QuizView']], 'this tool')
+              : type === 'faq' ? _alloAwaitModules([['PureHelpersModule','PureHelpers']], 'FAQ')
+              : type === 'glossary' ? _alloAwaitModules([['ViewGlossaryModule','GlossaryView']], 'this tool') : undefined}
+            previewReading={async (source,request)=>{
+              if (studentAiFeaturesHidden || !request.isCurrent()) return;
+              await _alloAwaitModules([['GenerationHelpersModule','GenerationHelpers'],['InstructionalContext','InstructionalContext'],
+                ['TextPipelineHelpersModule','TextPipelineHelpers'],['HostHandlers','HostHandlers'],['PureHelpersModule','PureHelpers']], 'this tool');
+              if (!request.isCurrent()) return;
+              return window.AlloModules?.GenerationHelpers?.previewLessonReading?.(request, {
+                ..._alloGenerationHelpersDeps(), generatedContent:source, getCurrent:()=>_resourceMutationStateRef.current,
+                setIsProcessing:()=>{}, addToast:()=>{}
+              });
+            }} />}
+        </CDNModuleGate>
+      )}
       {showDirectionsComposer && (
-        <DirectionsComposerView ArrowRight={ArrowRight} ClipboardList={ClipboardList} Sparkles={Sparkles} X={X} _alloDirectionsGoalResources={_alloDirectionsGoalResources} _alloGoalOptionsForResource={_alloGoalOptionsForResource} _alloStationStyle={_alloStationStyle} _mbDirectionsChoiceDraftChoices={_mbDirectionsChoiceDraftChoices} _mbDirectionsChoicePreviewItems={_mbDirectionsChoicePreviewItems} _mbDirectionsChoiceReady={_mbDirectionsChoiceReady} _mbDirectionsChoiceStaleCount={_mbDirectionsChoiceStaleCount} addDirectionsToPack={addDirectionsToPack} deriveDirectionsDraft={deriveDirectionsDraft} directionsDeriving={directionsDeriving} generateUUID={generateUUID} mbDirectionsDraft={mbDirectionsDraft} directionsPreviewHtml={directionsPreviewHtml} directionsGoalEditorState={directionsGoalEditorState} setMbDirectionsDraft={setMbDirectionsDraft} setShowDirectionsChoicePreview={setShowDirectionsChoicePreview} setShowDirectionsComposer={setShowDirectionsComposer} showDirectionsChoicePreview={showDirectionsChoicePreview} t={t} />
+        <DirectionsComposerView onRehearseDirections={onRehearseDirections} ArrowRight={ArrowRight} ClipboardList={ClipboardList} Sparkles={Sparkles} X={X} directionsOrderIds={directionsOrderIds} _alloDirectionsGoalResources={_alloDirectionsGoalResources} _alloGoalOptionsForResource={_alloGoalOptionsForResource} _alloStationStyle={_alloStationStyle} _mbDirectionsChoiceDraftChoices={_mbDirectionsChoiceDraftChoices} _mbDirectionsChoicePreviewItems={_mbDirectionsChoicePreviewItems} _mbDirectionsChoiceReady={_mbDirectionsChoiceReady} _mbDirectionsChoiceStaleCount={_mbDirectionsChoiceStaleCount} addDirectionsToPack={addDirectionsToPack} deriveDirectionsDraft={deriveDirectionsDraft} directionsDeriving={directionsDeriving} generateUUID={generateUUID} mbDirectionsDraft={mbDirectionsDraft} directionsPreviewHtml={directionsPreviewHtml} directionsGoalEditorState={directionsGoalEditorState} setMbDirectionsDraft={setMbDirectionsDraft} setShowDirectionsChoicePreview={setShowDirectionsChoicePreview} setShowDirectionsComposer={setShowDirectionsComposer} showDirectionsChoicePreview={showDirectionsChoicePreview} _alloPreviewChoiceBoard={_alloPreviewChoiceBoard} t={t} />
       )}
       {homeworkShelf && Array.isArray(homeworkShelf.resources) && homeworkShelf.resources.length > 0 && !mbLive && !mbStudent && !activeSessionCode && !isTeacherMode && (
         <div role="region" aria-label={t('takehome.banner_label') || 'Saved homework'} className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[390] w-full max-w-md px-4">
@@ -43135,56 +45814,105 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           </div>
         </div>
       )}
-      {/* Top-centre toasts clear the measured header (mainTopOffset) and avoid Generate buttons, saved-device/homework banners, and lower-right tools. Match the slide-in direction. */}
-      <div
-        data-toast-region
-        className="fixed inset-x-4 z-[170] flex flex-col items-stretch gap-3 pointer-events-none sm:left-1/2 sm:right-auto sm:w-full sm:max-w-md sm:-translate-x-1/2"
-        style={{ top: `calc(${Math.max(0, mainTopOffset)}px + 0.75rem)` }}
-      >
-        {toasts.map(toast => (
-            <div
-                key={toast.id}
-                role={toast.type === 'error' ? 'alert' : 'status'}
-                aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
-                aria-atomic="true"
-                onPointerEnter={() => pauseToastDismiss(toast.id)}
-                onPointerLeave={(event) => { if (!event.currentTarget.contains(document.activeElement)) resumeToastDismiss(toast); }}
-                onFocus={() => pauseToastDismiss(toast.id)}
-                onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) resumeToastDismiss(toast); }}
-                className={`pointer-events-auto flex w-full items-start gap-3 rounded-xl border bg-white px-4 py-3 shadow-xl shadow-slate-900/10 transition-all animate-in slide-in-from-top-2 fade-in duration-300 motion-reduce:animate-none ${
-                    toast.type === 'success' ? 'border-emerald-200 text-emerald-900' :
-                    toast.type === 'error' ? 'border-red-200 text-red-900' :
-                    toast.type === 'warning' ? 'border-amber-200 text-amber-900' :
-                    'border-indigo-200 text-indigo-900'
-                }`}
-            >
-                {toast.type === 'success' ? <CheckCircle size={18} aria-hidden="true" className="text-green-500 shrink-0" /> :
-                 toast.type === 'error' ? <XCircle size={18} aria-hidden="true" className="text-red-500 shrink-0" /> :
-                 toast.type === 'warning' ? <AlertTriangle size={18} aria-hidden="true" className="text-amber-500 shrink-0" /> :
-                 <Info size={18} aria-hidden="true" className="text-indigo-500 shrink-0" />}
-                <span className="min-w-0 flex-1 text-sm font-semibold leading-relaxed">{toast.message}</span>
-                {toast.action && (
+      <div data-allo-notices>
+      {isAppReady && moduleLoadInfo.failed.length > 0 && (
+        <div data-allo-module-loading-pill="" role="status" aria-live="polite" className="pointer-events-auto fixed bottom-4 left-4 z-[139] no-print flex items-center gap-2 bg-slate-800/90 text-slate-100 rounded-full pl-3 pr-2 py-1.5 shadow-lg text-[11px] font-bold backdrop-blur-sm">
+          <button type="button" onClick={() => { try { window.__alloRetryFailedModules?.(); } catch (_) {} }} className="flex items-center gap-1 bg-rose-600 hover:bg-rose-700 text-white rounded-full px-2 py-0.5 transition-colors">
+            {moduleLoadInfo.failed.length} {t('mailbox.failed_retry') || 'failed — retry'}
+          </button>
+        </div>
+      )}
+        <div
+          data-toast-region
+          className="fixed inset-x-4 z-[170] flex flex-col items-stretch gap-3 pointer-events-none sm:left-1/2 sm:right-auto sm:w-full sm:max-w-md sm:-translate-x-1/2"
+          style={{ top: `calc(${Math.max(0, mainTopOffset)}px + 0.75rem)` }}
+        >
+          {toasts.map(toast => toast.announceOnly ? (
+              <span key={toast.id} role="status" aria-live="polite" aria-atomic="true" className="sr-only">{toast.message}</span>
+          ) : (
+              <div
+                  key={toast.id}
+                  role={toast.type === 'error' ? 'alert' : 'status'}
+                  aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
+                  aria-atomic="true"
+                  onPointerEnter={() => pauseToastDismiss(toast.id)}
+                  onPointerLeave={(event) => { if (!event.currentTarget.contains(document.activeElement)) resumeToastDismiss(toast); }}
+                  onFocus={() => pauseToastDismiss(toast.id)}
+                  onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) resumeToastDismiss(toast); }}
+                  className={`pointer-events-auto flex w-full items-start gap-3 rounded-xl border bg-white px-4 py-3 shadow-xl shadow-slate-900/10 transition-all animate-in slide-in-from-top-2 fade-in duration-300 motion-reduce:animate-none ${
+                      toast.type === 'success' ? 'border-emerald-200 text-emerald-900' :
+                      toast.type === 'error' ? 'border-red-200 text-red-900' :
+                      toast.type === 'warning' ? 'border-amber-200 text-amber-900' :
+                      'border-indigo-200 text-indigo-900'
+                  }`}
+              >
+                  {toast.type === 'success' ? <CheckCircle size={18} aria-hidden="true" className="text-green-500 shrink-0" /> :
+                   toast.type === 'error' ? <XCircle size={18} aria-hidden="true" className="text-red-500 shrink-0" /> :
+                   toast.type === 'warning' ? <AlertTriangle size={18} aria-hidden="true" className="text-amber-500 shrink-0" /> :
+                   <Info size={18} aria-hidden="true" className="text-indigo-500 shrink-0" />}
+                  <span className="min-w-0 flex-1 text-sm font-semibold leading-relaxed">{toast.message}</span>
+                  {toast.action && (
+                    <button
+                      type="button"
+                      data-help-ignore="true"
+                      data-toast-action
+                      onClick={() => { dismissToast(toast.id); toast.action.onClick(); }}
+                      className="-my-1 min-h-[44px] shrink-0 rounded-lg border border-current px-3 text-sm font-bold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    >
+                      {toast.action.label}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    data-help-ignore="true"
-                    data-toast-action
-                    onClick={() => { dismissToast(toast.id); toast.action.onClick(); }}
-                    className="-my-1 min-h-[44px] shrink-0 rounded-lg border border-current px-3 text-sm font-bold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    onClick={() => dismissToast(toast.id)}
+                    className="-me-1 -mt-1 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-current transition-colors hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    aria-label={t('common.dismiss') || 'Dismiss notification'}
+                    title={t('common.dismiss') || 'Dismiss'}
                   >
-                    {toast.action.label}
+                    <X size={16} aria-hidden="true" />
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => dismissToast(toast.id)}
-                  className="-me-1 -mt-1 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-current transition-colors hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500"
-                  aria-label={t('common.dismiss') || 'Dismiss notification'}
-                  title={t('common.dismiss') || 'Dismiss'}
-                >
-                  <X size={16} aria-hidden="true" />
-                </button>
-            </div>
-        ))}
+              </div>
+          ))}
+        </div>
+        {(!isCanvas || isCloudSyncEnabled) && !((saveChipHidden || pdfAuditResult || pdfAuditLoading || showExportPreview || (inputText && draftSaveStatus === 'idle')) && !_saveChipIsWarning) && (
+        <div role="status" aria-live="polite" aria-atomic="true" className="fixed bottom-4 left-4 z-[1000] pointer-events-none select-none bg-white max-w-[calc(100vw-2rem)] rounded-xl px-4 py-2 shadow-lg border border-slate-400 flex flex-wrap items-center gap-3 text-[11px] font-black uppercase tracking-widest transition-all duration-500" data-save-chip={_saveChipIsWarning ? 'attention' : 'confirmed'}>
+            {studentWorkStatus === 'conflict' ? (
+                 <span className="text-amber-900">{_saveChipText('status.work_conflict', 'Not saved — review conflicting changes above')}</span>
+            ) : studentWorkStatus === 'error' ? (
+                 <>
+                     <span className="text-red-700">{_saveChipText('status.work_save_failed', 'Save failed. Keep this page open.')}</span>
+                     <button type="button" onClick={retryStudentWorkSave} className="pointer-events-auto min-h-11 rounded-lg border border-red-700 px-3 py-2 text-red-800 focus-visible:ring-2 focus-visible:ring-red-700">{_saveChipText('studio_response.retry_save', 'Try saving again')}</button>
+                 </>
+            ) : draftSaveStatus === 'error' ? (
+                 <>
+                     <span className="text-red-700">{_saveChipText('status.work_save_failed', 'Save failed. Keep this page open.')}</span>
+                     <button type="button" onClick={retryDraftSave} className="pointer-events-auto min-h-11 rounded-lg border border-red-700 px-3 py-2 text-red-800 focus-visible:ring-2 focus-visible:ring-red-700">{_saveChipText('studio_response.retry_save', 'Try saving again')}</button>
+                 </>
+            ) : isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'error' ? (
+                 <span className="text-red-700">{_saveChipText('status.cloud_save_failed', 'Cloud sync failed. Your work is not confirmed in the cloud.')}</span>
+            ) : (isDraftSaving || pendingSync || studentWorkStatus === 'saving' || (isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'syncing')) ? (
+                 <>
+                     <span className="relative flex h-2.5 w-2.5">
+                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                       <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+                     </span>
+                     <span className="text-red-600 animate-pulse">{t('status.unsaved')}</span>
+                 </>
+            ) : isStorageDisabled && !isCanvas ? (
+                 <>
+                     <span className="w-2.5 h-2.5 rounded-full bg-red-400 shadow-[0_0_10px_rgba(248,113,113,0.6)]"></span>
+                     <span className="text-red-600">{t('status.storage_disabled')}</span>
+                 </>
+            ) : (
+                 <>
+                     <span className={`w-2.5 h-2.5 rounded-full shadow-[0_0_10px_rgba(34,197,94,0.6)] transition-all duration-500 ${isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'saved' ? 'bg-blue-500 shadow-blue-500/50' : 'bg-green-500'}`}></span>
+                     <span className={isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'saved' ? 'text-blue-700' : 'text-green-700'}>
+                         {isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'saved' ? t('status.cloud_saved') : t('status.saved_device')}
+                     </span>
+                 </>
+            )}
+        </div>
+        )}
       </div>
       {showRecentQrShares && <AssignmentCenterModal
         t={t}
@@ -43253,9 +45981,32 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         mailboxKind: mbConfig?.url && mbConfig?.admin ? (String(mbConfig.admin).startsWith('lite1_') ? 'lite' : 'full') : '',
         hasLesson: Array.isArray(history) && history.length > 0,
         checkMailbox: () => _alloCheckClassroomMailbox(mbConfig),
-        onOpenLiveShare: () => setShowLiveSharePanel(true),
+        onOpenLiveShare: () => {
+            if (activeSessionCode) {
+                addToast(t('toasts.live_session_already_active', { code: activeSessionCode }) || `You already have a live session running (Code: ${activeSessionCode}). End it before starting a separate Direct P2P room.`, 'info');
+                setShowLiveDock(true);
+                return;
+            }
+            setShowLiveSharePanel(true);
+        },
         onOpenShareLater: () => openExportPreview('print'),
-        setMbPanelOpen, setShowLiveLessonPrep, setShowSessionStartOptions, startClassSession, t
+        setMbPanelOpen: (open) => {
+            if (open && p2pLiveRoomCode) {
+                addToast(t('toasts.p2p_session_already_active', { code: p2pLiveRoomCode }) || `You already have a Direct P2P room running (Room: ${p2pLiveRoomCode}). End it before starting Class Mailbox.`, 'info');
+                setShowLiveSharePanel(true);
+                setP2pExpandRequestId(n => n + 1);
+                return;
+            }
+            setMbPanelOpen(open);
+        }, setShowLiveLessonPrep, setShowSessionStartOptions, startClassSession: () => {
+            if (p2pLiveRoomCode) {
+                addToast(t('toasts.p2p_session_already_active', { code: p2pLiveRoomCode }) || `You already have a Direct P2P room running (Room: ${p2pLiveRoomCode}). End it before starting another live session.`, 'info');
+                setShowLiveSharePanel(true);
+                setP2pExpandRequestId(n => n + 1);
+                return;
+            }
+            startClassSession();
+        }, t
         }}
       />
       )}
@@ -43270,7 +46021,12 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             onExportLessonFile: () => { setShowLiveSharePanel(false); openExportPreview('print'); },
             onOpenMailbox: () => { setShowLiveSharePanel(false); setMbPanelOpen(true); },
             onOpenGroupModal: activeSessionCode && !mbLive ? () => { setShowGroupModal(true); } : null,
-            onOpenLiveDock: activeSessionCode ? () => { setShowLiveDock(true); } : null,
+            onOpenLiveDock: (activeSessionCode || p2pLiveAdapter?.code) ? () => { setShowLiveDock(true); } : null,
+            hideMinimizedDock: !!showLiveDock,
+            unifiedDockMode: true,
+            onLiveRoomStateChange: handleP2pLiveRoomStateChange,
+            onLiveAdapterChange: handleP2pLiveAdapterChange,
+            expandRequestId: p2pExpandRequestId,
             addToast,
             t
           })}
@@ -43335,8 +46091,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         {...{
         ClipboardList, Copy, ExternalLink, Eye, EyeOff, FolderDown, Maximize, Printer,
         Sparkles, X, pendingMailboxShare, cancelPendingMailboxShare, closeMailboxSetup, addDirectionsToPack, alloPersistMailboxConfig, closeAllMailboxSessions, connectMailbox: connectMailboxForSetup, copyMailboxScriptSource, copyToClipboard,
-        deriveDirectionsDraft, directionsDeriving, exportMailboxConfig, importMailboxConfig, mailboxScriptState, mbAdminInput, mbBusy, mbConfig,
-        mbDirectionsDraft, mbHwEvidence, mbLive, mbMode, mbNow, mbQrSvg, mbQrError, mbResumable, mbRoster,
+        deriveDirectionsDraft, directionsDeriving, exportMailboxConfig, handleRemoveLiveStudent, importMailboxConfig, mailboxScriptState, mbAdminInput, mbBusy, mbConfig, mbRemember, setMbRemember,
+        mbDirectionsDraft, mbHwEvidence, setMbHwEvidence, mbLive, mbMode, mbNow, mbQrSvg, mbQrError, mbResumable, mbRoster,
         mbShowAdmin, mbStatus, mbUrlInput, openStudentQrPreview, printQrSheet, requestEndLiveSession, resumeMailboxLiveSession, retryMailboxScriptSource,
         rotateMailboxAdmin, sendPackHome, setMbAdminInput, setMbConfig, setMbDirectionsDraft, setMbMode, setMbPanelOpen, setMbResumable,
         setMbShowAdmin, setMbStatus, setMbUrlInput, setShowDirectionsComposer, setShowSessionModal, shareFullPackToMailbox, startMailboxLiveSession, t
@@ -43435,18 +46191,32 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         </>
       )}
       {mbStudent && !isTeacherMode && (
-        <button onClick={toggleMbHand} aria-pressed={mbHandUp} aria-label={mbHandUp ? (t('mailbox.lower_hand') || 'Lower hand') : (t('mailbox.raise_hand') || 'Raise hand')} title={mbHandUp ? (t('mailbox.lower_hand') || 'Lower hand') : (t('mailbox.raise_hand') || 'Raise hand')} className={`fixed bottom-24 right-4 z-[140] rounded-full shadow-lg p-3 text-xl border-2 transition-all no-print ${mbHandUp ? 'bg-amber-300 border-amber-500 scale-110' : 'bg-white border-slate-300 hover:border-amber-400'}`}>
+        <button onClick={toggleMbHand} aria-pressed={mbHandUp} aria-label={mbHandUp ? (t('mailbox.lower_hand') || 'Lower hand') : (t('mailbox.raise_hand') || 'Raise hand')} title={mbHandUp ? (t('mailbox.lower_hand') || 'Lower hand') : (t('mailbox.raise_hand') || 'Raise hand')} className={`fixed bottom-4 left-4 z-[140] rounded-full shadow-lg p-3 text-xl border-2 transition-all no-print ${mbHandUp ? 'bg-amber-300 border-amber-500 scale-110' : 'bg-white border-slate-300 hover:border-amber-400'}`}>
           ✋
         </button>
       )}
-      {isAppReady && moduleLoadInfo.failed.length > 0 && (
-        <div data-allo-module-loading-pill="" role="status" aria-live="polite" className="fixed bottom-4 left-4 z-[139] no-print flex items-center gap-2 bg-slate-800/90 text-slate-100 rounded-full pl-3 pr-2 py-1.5 shadow-lg text-[11px] font-bold backdrop-blur-sm">
-          <button onClick={() => { try { window.__alloRetryFailedModules?.(); } catch (_) {} }} className="flex items-center gap-1 bg-rose-600 hover:bg-rose-700 text-white rounded-full px-2 py-0.5 transition-colors">
-            {moduleLoadInfo.failed.length} {t('mailbox.failed_retry') || 'failed — retry'}
-          </button>
+      {!isTeacherMode && activeSessionCode && liveSessionTimer?.endsAt > 0 && dismissedLiveTimerEndsAt !== liveSessionTimer.endsAt && (() => {
+        const remainingSec = Math.max(0, Math.ceil((liveSessionTimer.endsAt - liveTimerNow) / 1000));
+        const urgent = remainingSec > 0 && remainingSec <= 30;
+        return (
+          <div role="timer" aria-live="off" data-student-live-timer="true" className={`fixed top-16 left-1/2 -translate-x-1/2 z-[140] no-print inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold shadow-md backdrop-blur-sm ${remainingSec === 0 ? 'border-emerald-400 bg-emerald-50/95 text-emerald-900' : urgent ? 'border-amber-400 bg-amber-50/95 text-amber-950' : 'border-indigo-300 bg-white/95 text-indigo-950'}`}>
+            <span aria-hidden="true">⏱️</span>
+            <span className="font-mono">{remainingSec === 0 ? (t('live_share.times_up') || "Time's up") : formatTime(remainingSec)}</span>
+            {liveSessionTimer.label ? <span className="max-w-[140px] truncate opacity-80">· {liveSessionTimer.label}</span> : null}
+            <button type="button" data-student-live-timer-dismiss="true" onClick={() => setDismissedLiveTimerEndsAt(liveSessionTimer.endsAt)} aria-label={t('live_share.dismiss_timer_aria') || 'Dismiss timer'} className="ml-0.5 rounded-full px-1 text-[11px] font-bold opacity-70 hover:opacity-100">✕</button>
+          </div>
+        );
+      })()}
+      {!isTeacherMode && activeSessionCode && liveAttentionPaused && (
+        <div role="alert" aria-live="assertive" data-student-eyes-up-overlay="true" className="fixed inset-0 z-[10060] flex items-center justify-center bg-slate-950/90 p-6 text-center text-white backdrop-blur-md no-print">
+          <div className="max-w-md rounded-3xl border border-amber-400/50 bg-slate-900/95 px-8 py-7 shadow-2xl">
+            <div className="mb-3 text-4xl" aria-hidden="true">👀</div>
+            <h2 className="text-xl font-black tracking-tight text-amber-300">{t('live_share.eyes_up_default') || 'Eyes up — teacher is speaking'}</h2>
+            <p className="mt-2 text-sm text-slate-300">{t('live_dock.eyes_up_student_note') || 'Your screen is paused while your teacher shares an update. Your work is safe.'}</p>
+          </div>
         </div>
       )}
-      {showSessionModal && activeSessionCode && <div ref={sessionModalRef}><SessionModal activeSessionAppId={activeSessionAppId} activeSessionCode={activeSessionCode} addToast={addToast} appId={appId} connectedStudentCount={mbLive ? Object.keys(mbRoster).length : Object.keys(sessionData?.roster || {}).length} copyToClipboard={copyToClipboard} db={db} deleteDoc={deleteDoc} doc={doc} handleSetShowGroupModalToTrue={handleSetShowGroupModalToTrue} handleSetShowSessionModalToFalse={handleSetShowSessionModalToFalse} isMailboxSession={!!mbLive} mailboxJoinUrl={mbLive?.joinUrl || ''} onOpenLiveDock={() => { setShowSessionModal(false); setShowLiveDock(true); }} onRequestEndSession={requestEndLiveSession} sessionData={sessionData} setActiveSessionCode={setActiveSessionCode} setConfirmDialog={setConfirmDialog} setSessionData={setSessionData} setShowSessionModal={setShowSessionModal} studentAiPolicy={studentAiPolicyForShare} t={t} toggleSessionMode={toggleSessionMode} warnLog={warnLog} /></div>}
+      {showSessionModal && activeSessionCode && <div ref={sessionModalRef}><SessionModal activeSessionAppId={activeSessionAppId} activeSessionCode={activeSessionCode} addToast={addToast} aiRoomLog={liveAiRoomLog} aiRoomPaused={liveAiRoomPaused} appId={appId} connectedStudentCount={mbLive ? Object.keys(mbRoster).length : Object.keys(sessionData?.roster || {}).length} copyToClipboard={copyToClipboard} db={db} deleteDoc={deleteDoc} doc={doc} handleSetShowGroupModalToTrue={handleSetShowGroupModalToTrue} handleSetShowSessionModalToFalse={handleSetShowSessionModalToFalse} isMailboxSession={!!mbLive} mailboxJoinUrl={mbLive?.joinUrl || ''} onOpenLiveDock={() => { setShowSessionModal(false); setShowLiveDock(true); }} onRequestEndSession={requestEndLiveSession} onToggleAiRoomPaused={handleToggleLiveAiRoomPaused} sessionData={sessionData} setActiveSessionCode={setActiveSessionCode} setConfirmDialog={setConfirmDialog} setSessionData={setSessionData} setShowSessionModal={setShowSessionModal} studentAiPolicy={studentAiPolicyForShare} t={t} toggleSessionMode={toggleSessionMode} warnLog={warnLog} /></div>}
       {endSessionPreview && <EndSessionPreview
         preview={endSessionPreview}
         t={t}
@@ -43509,7 +46279,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           </button>
         </div>
       )}
-      {!isZenMode && <HeaderBar tourRevealHeader={tourRevealHeader} tourResumeStep={tourResumeStep} isSpecialistMode={isSpecialistMode} liveShareRoomCode={liveShareStudentParams?.code || ''} setShowBehaviorLens={setShowBehaviorLens} APP_CONFIG={APP_CONFIG} toastHistoryCount={toastHistory.length} AnimatedNumber={AnimatedNumber} EDGE_TTS_VOICES={EDGE_TTS_VOICES} FONT_OPTIONS={FONT_OPTIONS} GEMINI_VOICES={GEMINI_VOICES} GlobalMuteButton={GlobalMuteButton} KOKORO_VOICES={KOKORO_VOICES} UiLanguageSelector={UiLanguageSelector} setConfirmDialog={setConfirmDialog} _isCanvasEnv={_isCanvasEnv} activeSessionCode={activeSessionCode} addToast={addToast} ai={ai} appId={appId} currentLevelXP={currentLevelXP} customExportCSS={customExportCSS} createHomeworkAssignmentLink={createHomeworkAssignmentLink} dismissHelpOnboarding={dismissHelpOnboarding} homeworkExpiryDays={homeworkExpiryDays} sharedAssignmentActivity={sharedAssignmentActivity} setSharedAssignmentActivity={setSharedAssignmentActivity} openRecentQrShares={() => setShowRecentQrShares(true)} recentQrShareCount={recentQrShares.length} setHomeworkExpiryDays={setHomeworkExpiryDays} focusNarrationEnabled={focusNarrationEnabled} generatedContent={generatedContent} globalLevel={globalLevel} globalProgress={globalProgress} globalXPNext={globalXPNext} handleCloudToggleClick={handleCloudToggleClick} handleExportIMS={handleExportIMS} handleExportQTI={handleExportQTI} handleRestoreView={handleRestoreView} handleSetActiveViewToDashboard={handleSetActiveViewToDashboard} handleSetIsJoinPopoverOpenToFalse={handleSetIsJoinPopoverOpenToFalse} handleSetIsTranslateModalOpenToTrue={handleSetIsTranslateModalOpenToTrue} handleSetShowExportMenuToFalse={handleSetShowExportMenuToFalse} handleSetShowHintsModalToTrue={handleSetShowHintsModalToTrue} handleSetShowInfoModalToTrue={handleSetShowInfoModalToTrue} handleSetShowSubmitModalToTrue={handleSetShowSubmitModalToTrue} handleSetShowTextSettingsToFalse={handleSetShowTextSettingsToFalse} handleSetShowVoiceSettingsToFalse={handleSetShowVoiceSettingsToFalse} handleSetShowXPModalToTrue={handleSetShowXPModalToTrue} handleToggleDisableAnimations={handleToggleDisableAnimations} handleToggleFocusMode={handleToggleFocusMode} handleToggleIsBotVisible={handleToggleIsBotVisible} handleToggleIsHelpMode={handleToggleIsHelpMode} handleToggleIsJoinPopoverOpen={handleToggleIsJoinPopoverOpen} handleToggleShowExportMenu={handleToggleShowExportMenu} hasConnectedRef={hasConnectedRef} hintHistory={hintHistory} isBotVisible={isBotVisible} isCloudSyncEnabled={isCloudSyncEnabled} isExtracting={isExtracting} isGeneratingSource={isGeneratingSource} isHelpMode={isHelpMode} isJoinPopoverOpen={isJoinPopoverOpen} isProcessing={isProcessing} isStudentLinkMode={isStudentLinkMode} isZenMode={isZenMode} joinAppIdInput={joinAppIdInput} joinClassSession={joinClassSession} joinCodeInput={joinCodeInput} currentUiLanguage={currentUiLanguage} selectedLanguages={selectedLanguages} languageToTTSCode={languageToTTSCode} latestLessonPlan={latestLessonPlan} leveledTextLanguage={leveledTextLanguage} notebookEntryCount={notebookEntryCount} setShowNotebook={setShowNotebook} openExportPreview={openExportPreview} onReturnToStart={handleReturnToStart} pptxLoaded={pptxLoaded} resetFontSize={resetFontSize} safeRemoveItem={safeRemoveItem} selectedVoice={selectedVoice} sessionData={sessionData} sessionUnsubscribeRef={sessionUnsubscribeRef} setActiveSessionCode={setActiveSessionCode} setHistory={setHistory} setIsGateOpen={setIsGateOpen} setJoinAppIdInput={setJoinAppIdInput} setJoinCodeInput={setJoinCodeInput} setPendingRole={setPendingRole} setRunTour={setRunTour} setGuidedMode={setGuidedMode} setGuidedStep={setGuidedStep} setGuidedSelectedIds={setGuidedSelectedIds} guidedStep={guidedStep} guidedMode={guidedMode} guidedSelectedIds={guidedSelectedIds} guidedCompletedIds={guidedCompletedIds} resetGuidedProgress={resetGuidedProgress} lessonMapMode={lessonMapMode && !_lmHiddenByDashboard} onToggleLessonMap={isTeacherMode ? handleToggleLessonMap : null} setSelectedVoice={chooseVoice} setSessionData={setSessionData} setShowAIBackendModal={setShowAIBackendModal} setBridgeSendOpen={setBridgeSendOpen} setShowClassAnalytics={setShowClassAnalytics} setShowEducatorHub={setShowEducatorHub} setShowExportMenu={setShowExportMenu} setShowLearningHub={setShowLearningHub} setShowReadThisPage={setShowReadThisPage} setShowSessionModal={setShowSessionModal} onOpenLiveDock={() => setShowLiveDock(true)} setShowTextSettings={setShowTextSettings} setShowVoiceSettings={setShowVoiceSettings} setShowWizard={setShowWizard} setSliderFontSize={setSliderFontSize} setSpotlightMessage={setSpotlightMessage} setTourStep={setTourStep} setVoiceSpeed={setVoiceSpeed} setVoiceVolume={setVoiceVolume} showExportMenu={showExportMenu} showHelpOnboarding={showHelpOnboarding} showReadThisPage={showReadThisPage} showTextSettings={showTextSettings} showVoiceSettings={showVoiceSettings} sliderFontSize={sliderFontSize} screenerSession={screenerSession} startClassSession={() => setShowSessionStartOptions(true)} studentAiPolicyForShare={studentAiPolicyForShare} liveStatus={!isTeacherMode && !activeSessionCode && ['assignment', 'assignment-pack', 'assignment-pack-hosted'].includes(window.__alloQrStudentMode?.type) ? { mode: 'homework', nickname: studentNickname, aiConfigured: studentAiConfigured, aiSetupAllowed: studentAiSetupAllowed, changeCodename: () => setShowStudentEntry(true) } : !isTeacherMode && activeSessionCode ? { nickname: studentNickname, aiConfigured: studentAiConfigured, aiSetupAllowed: studentAiSetupAllowed, connection: liveSessionConnectionState.status, hostState: liveHostConnectionState, retryConnection: retryLiveSessionConnection, leave: leaveLiveSession, changeCodename: () => setShowStudentEntry(true), signals: (user && user.uid) ? (() => {
+      {!isZenMode && <HeaderBar tourRevealHeader={tourRevealHeader} tourResumeStep={tourResumeStep} headerSessionRef={headerSessionRef} lessonMapVoiceSlot={lessonMapVoiceSlot} lessonContextLabel={lessonContextLabel} isSpecialistMode={isSpecialistMode} liveShareRoomCode={liveShareStudentParams?.code || ''} p2pLiveRoomCode={p2pLiveRoomCode} setShowBehaviorLens={setShowBehaviorLens} APP_CONFIG={APP_CONFIG} toastHistoryCount={toastHistory.length} AnimatedNumber={AnimatedNumber} EDGE_TTS_VOICES={EDGE_TTS_VOICES} FONT_OPTIONS={FONT_OPTIONS} GEMINI_VOICES={GEMINI_VOICES} GlobalMuteButton={GlobalMuteButton} KOKORO_VOICES={KOKORO_VOICES} UiLanguageSelector={UiLanguageSelector} setConfirmDialog={setConfirmDialog} _isCanvasEnv={_isCanvasEnv} activeSessionCode={activeSessionCode} addToast={addToast} ai={ai} appId={appId} currentLevelXP={currentLevelXP} customExportCSS={customExportCSS} createHomeworkAssignmentLink={createHomeworkAssignmentLink} dismissHelpOnboarding={dismissHelpOnboarding} homeworkExpiryDays={homeworkExpiryDays} sharedAssignmentActivity={sharedAssignmentActivity} setSharedAssignmentActivity={setSharedAssignmentActivity} openRecentQrShares={() => setShowRecentQrShares(true)} recentQrShareCount={recentQrShares.length} setHomeworkExpiryDays={setHomeworkExpiryDays} focusNarrationEnabled={focusNarrationEnabled} generatedContent={generatedContent} globalLevel={globalLevel} globalProgress={globalProgress} globalXPNext={globalXPNext} handleCloudToggleClick={handleCloudToggleClick} handleExportIMS={handleExportIMS} handleExportQTI={handleExportQTI} handleRestoreView={handleRestoreView} handleSetActiveViewToDashboard={handleSetActiveViewToDashboard} handleSetIsJoinPopoverOpenToFalse={handleSetIsJoinPopoverOpenToFalse} handleSetIsTranslateModalOpenToTrue={handleSetIsTranslateModalOpenToTrue} handleSetShowExportMenuToFalse={handleSetShowExportMenuToFalse} handleSetShowHintsModalToTrue={handleSetShowHintsModalToTrue} handleSetShowInfoModalToTrue={handleSetShowInfoModalToTrue} handleSetShowSubmitModalToTrue={handleSetShowSubmitModalToTrue} handleSetShowTextSettingsToFalse={handleSetShowTextSettingsToFalse} handleSetShowVoiceSettingsToFalse={handleSetShowVoiceSettingsToFalse} handleSetShowXPModalToTrue={handleSetShowXPModalToTrue} handleToggleDisableAnimations={handleToggleDisableAnimations} handleToggleFocusMode={handleToggleFocusMode} handleToggleIsBotVisible={handleToggleIsBotVisible} handleToggleIsHelpMode={handleToggleIsHelpMode} handleToggleIsJoinPopoverOpen={handleToggleIsJoinPopoverOpen} handleToggleShowExportMenu={handleToggleShowExportMenu} hasConnectedRef={hasConnectedRef} hintHistory={hintHistory} isBotVisible={isBotVisible} isCloudSyncEnabled={isCloudSyncEnabled} isExtracting={isExtracting} isGeneratingSource={isGeneratingSource} isHelpMode={isHelpMode} isJoinPopoverOpen={isJoinPopoverOpen} isProcessing={isProcessing} isStudentLinkMode={isStudentLinkMode} isZenMode={isZenMode} handleSetIsZenModeToTrue={handleSetIsZenModeToTrue} joinAppIdInput={joinAppIdInput} joinClassSession={joinClassSession} joinCodeInput={joinCodeInput} currentUiLanguage={currentUiLanguage} selectedLanguages={selectedLanguages} languageToTTSCode={languageToTTSCode} latestLessonPlan={latestLessonPlan} leveledTextLanguage={leveledTextLanguage} notebookEntryCount={notebookEntryCount} setShowNotebook={setShowNotebook} openExportPreview={openExportPreview} onReturnToStart={handleReturnToStart} pptxLoaded={pptxLoaded} resetFontSize={resetFontSize} safeRemoveItem={safeRemoveItem} selectedVoice={selectedVoice} sessionData={sessionData} sessionUnsubscribeRef={sessionUnsubscribeRef} setActiveSessionCode={setActiveSessionCode} setHistory={setHistory} setIsGateOpen={setIsGateOpen} setJoinAppIdInput={setJoinAppIdInput} setJoinCodeInput={setJoinCodeInput} setPendingRole={setPendingRole} setRunTour={setRunTour} setGuidedMode={setGuidedMode} setGuidedStep={setGuidedStep} setGuidedSelectedIds={setGuidedSelectedIds} guidedStep={guidedStep} guidedMode={guidedMode} guidedSelectedIds={guidedSelectedIds} guidedCompletedIds={guidedCompletedIds} resetGuidedProgress={resetGuidedProgress} lessonMapMode={lessonMapMode && !_lmHiddenByDashboard} onToggleLessonMap={isTeacherMode ? handleToggleLessonMap : null} setSelectedVoice={chooseVoice} setSessionData={setSessionData} setShowAIBackendModal={setShowAIBackendModal} setBridgeSendOpen={setBridgeSendOpen} setShowClassAnalytics={setShowClassAnalytics} setShowEducatorHub={setShowEducatorHub} setShowExportMenu={setShowExportMenu} setShowLearningHub={setShowLearningHub} setShowReadThisPage={setShowReadThisPage} setShowSessionModal={setShowSessionModal} onOpenLiveDock={() => { if (activeSessionCode || p2pLiveAdapter?.code) { setShowLiveDock(true); } else if (p2pLiveRoomCode) { setShowLiveSharePanel(true); setP2pExpandRequestId(n => n + 1); } }} setShowTextSettings={setShowTextSettings} setShowVoiceSettings={setShowVoiceSettings} setShowWizard={setShowWizard} setSliderFontSize={setSliderFontSize} setSpotlightMessage={setSpotlightMessage} setTourStep={setTourStep} setVoiceSpeed={setVoiceSpeed} setVoiceVolume={setVoiceVolume} showExportMenu={showExportMenu} showHelpOnboarding={showHelpOnboarding} showReadThisPage={showReadThisPage} showTextSettings={showTextSettings} showVoiceSettings={showVoiceSettings} sliderFontSize={sliderFontSize} screenerSession={screenerSession} startClassSession={() => setShowSessionStartOptions(true)} studentAiPolicyForShare={studentAiPolicyForShare} liveStatus={!isTeacherMode && !activeSessionCode && ['assignment', 'assignment-pack', 'assignment-pack-hosted'].includes(window.__alloQrStudentMode?.type) ? { mode: 'homework', nickname: studentNickname, aiConfigured: studentAiConfigured, aiSetupAllowed: studentAiSetupAllowed, changeCodename: () => setShowStudentEntry(true) } : !isTeacherMode && activeSessionCode ? { nickname: studentNickname, aiConfigured: studentAiConfigured, aiSetupAllowed: studentAiSetupAllowed, connection: liveSessionConnectionState.status, hostState: liveHostConnectionState, retryConnection: retryLiveSessionConnection, leave: leaveLiveSession, changeCodename: () => setShowStudentEntry(true), startFresh: startFreshLiveStudent, signals: (user && user.uid) ? (() => {
         // Help signals (student sender). Enum-only Tier-1 channel: writes
         // roster.{uid}.signal + signalAt via writeToSession; the teacher's Live
         // Session Center lists + clears them. No free text by design. Lived in
@@ -43526,6 +46296,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           privacyNote: t('live_signals.privacy_note') || 'Your teacher sees your codename with this signal. Nothing else is sent.',
         };
       })() : null } : null} t={t} voiceSpeed={voiceSpeed} voiceVolume={voiceVolume} />}
+      {lessonMapVoiceSlot && <div data-lesson-voice-row="map" className="no-print shrink-0 empty:hidden" ref={setLessonVoiceRow} />}
       {!isZenMode && isTeacherMode && !isIndependentMode && classroomAccommodationsPreset && classroomAccommodationsPreset.summaryText && (
         <div role="region" aria-label={t('classroom_supports.active_region_aria') || 'Active classroom behavior supports'} data-alloflow-classroom-supports="true" className="mx-auto max-w-6xl px-4 pt-2">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs text-emerald-950 shadow-sm">
@@ -43571,12 +46342,13 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         ? React.createElement(window.AlloModules.NotebookOverlay, {
             isOpen: true,
             onClose: () => setShowNotebook(false),
-            history: history.map(item => {
+            visibleEntriesRef: notebookVisibleEntriesRef,
+            history: history.map(original => {
+                if (!original || !['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(original.type)) return null;
+                const item = _alloResponseResource(original);
+                if (isTeacherMode) return item;
                 const studio = window.AlloModules?.StudioResponse;
-                if (!isTeacherMode && ['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(item.type)) {
-                    return studio?.supports(item.type) ? studio.project(item, studentResponses[item.id]?.studio) : null;
-                }
-                return item;
+                return studio?.supports(item.type) ? studio.project(item, studentResponses[item.id]?.studio) : null;
             }).filter(Boolean),
             onSelectEntry: handleSelectNotebookEntry,
             t,
@@ -43671,6 +46443,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
       })}
         {/* ── UDL Guide Modal — extracted to view_misc_modals_module.js (CDN) ── */}
         {(showUDLGuide && isTeacherMode) && window.AlloModules && window.AlloModules.UDLGuideModal && React.createElement(window.AlloModules.UDLGuideModal, {
+          onSuggestLessonAdjustments: (canSuggestLesson || adjustmentPlan) && !_resourceMutationStateRef.current.revisionContext.busy
+            ? () => startAdjustmentPlan('access') : undefined,
           canReviseLesson: !!(isTeacherMode && !isStudentLinkMode && (history.length || generatedContent)), InteractiveBlueprintCard, activeBlueprint, addToast, blueprintExecutionResult, setBlueprintExecutionResult, isExecutingBlueprint, handleStopBlueprintRun, handleRebuildBlueprintStep, handleDownloadBlueprintDiagnostics, handleCopyBlueprintDiagnostics, handleOpenGenerationErrorLog, getSafeGenerationFailureReason: _alloDiagnosticReason, handlePreviewBlueprintStep, blueprintPreview, closeBlueprintPreview, lessonTemplates, archivedPlans, handleRestoreArchivedPlan, handleDeleteArchivedPlan, archiveLivePlan, handleSaveLessonTemplate, handleApplyLessonTemplate, handleDeleteLessonTemplate, aiStandardQuery,
           aiStandardRegion, autoSendVoice, chatStyles, handleAutoFillToggle, handleBlueprintUIUpdate,
           handleExecuteBlueprint, handleFindStandards, handleSendUDLMessage, handleSetShowUDLGuideToFalse, handleToggleAutoSendVoice,
@@ -43701,6 +46475,18 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           </div>
         )}
       <SensitiveWorkspaceIndicator />
+      {_workspaceGap && (
+        <div data-workspace-save-gap="" className="no-print flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-y border-amber-400 bg-amber-50 px-3 py-1 text-sm font-semibold text-amber-950">
+          <span role="status" aria-live="polite">{_workspaceGap}{canvasRecoverySaveStatus === 'error' && (' · ' + _saveChipText('status.work_save_failed', 'Save failed. Keep this page open.'))}</span>
+          <button type="button" className="min-h-11 rounded-lg border border-current px-3 py-1 underline" disabled={canvasRecoverySaveStatus === 'saving'}
+            onClick={() => { canvasRecoveryImmediateSaveRef.current = true; setCanvasRecoveryRevision(value => value + 1); }}>
+            {_saveChipText('studio_response.retry_save', 'Try saving again')}
+          </button>
+          <button type="button" className="min-h-11 rounded-lg border border-current px-3 py-1 underline" onClick={openCanvasRecoveryManager}>
+            {_saveChipText('storage.review_saved_work', 'Review saved work')}
+          </button>
+        </div>
+      )}
       <main aria-label={t('common.main_content')}
         id="main-content"
         tabIndex={-1}
@@ -43719,6 +46505,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               currentLevelXP={currentLevelXP}
               globalXPNext={globalXPNext}
               history={history}
+              studentResponses={studentResponses}
               wordSoundsHistory={wordSoundsHistory}
               phonemeMastery={phonemeMastery}
               studentProgressLog={studentProgressLog}
@@ -43735,25 +46522,16 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               setRosterKey={setRosterKey}
               t={t}
               onClose={handleCloseDashboard}
-              onShareWithTeacher={() => {
+              onShareWithTeacher={({ quizzes, wordsPracticed, wordsAttempted, wordsCorrect, phonemesMastered, progressLog = [] }) => {
                   const report = {
                       type: 'parent_progress_share',
                       timestamp: new Date().toISOString(),
                       student: studentNickname || 'Learner',
                       xp: globalPoints,
                       level: globalLevel,
-                      quizzes: history.filter(h => h.type === 'quiz').length,
-                      wordsAttempted: wordSoundsHistory.length,
-                      wordsCorrect: wordSoundsHistory.filter(h => h.correct).length,
-                      phonemesMastered: Object.entries(phonemeMastery).filter(([_, v]) => {
-                          const independentAttempts = Number(v?.independentAttempts) || 0;
-                          const independentAccuracy = Number(v?.independentAccuracy);
-                          return independentAttempts >= 5 &&
-                              Number.isFinite(independentAccuracy) &&
-                              independentAccuracy >= 80;
-                      }).length,
-                      sessionCount: studentProgressLog.length,
-                      progressLog: studentProgressLog,
+                      quizzes, wordsPracticed, wordsAttempted, wordsCorrect, phonemesMastered,
+                      sessionCount: progressLog.length,
+                      progressLog,
                       focusData: {
                           engagedMinutes: focusData.engagedMinutes || 0,
                           idleMinutes: focusData.idleMinutes || 0,
@@ -43813,7 +46591,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             />,
             (readerLayerHost && readerLayerHost.isConnected) ? readerLayerHost : document.body
         )}
-        {!isWide && !isFullscreen && !isZenMode && !(isTeacherMode && lessonMapMode) && (
+        {!isWide && !isFullscreen && !isZenMode && !(isTeacherMode && lessonMapMode) && !isSyncMode && (
           <CDNModuleGate moduleKey="SidebarTabsNav.WorkspacePaneTabs" loaderName="__alloEnsureSidebarTabsNav" size="inline" displayName="Workspace views" t={t}>
             {WorkspacePaneTabs => <WorkspacePaneTabs {...{
               t, workspacePane, handleSetActiveSidebarTabToCreate, setWorkspacePane, isTeacherMode,
@@ -43876,6 +46654,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           {isTeacherMode && activeSidebarTab === 'create' && (
           <CDNModuleGate moduleKey="SidebarPanels.SourceInputShellView" loaderName="__alloEnsureSidebarPanels" size="inline" displayName="Source input" t={t}>
   {(View) => React.createElement(View, {
+    key: sourceProjectRevision,
     BookOpen, CheckSquare, ChevronDown, ChevronUp, ClipboardList, FileDown, FileText, Globe, Layout,
     Link, RefreshCw, Sparkles, Upload, X, activeView, addToast, aiStandardQuery, aiStandardRegion,
     attachVerificationHtmlProof, callGeminiVision, capturePdfDocumentIntakeEpoch,
@@ -44044,7 +46823,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                   handleSetIsProjectSettingsOpenToTrue, handleSetIsUnitModalOpenToFalse,
                   handleSetIsUnitModalOpenToTrue, handleSetMovingItemIdToNull, handleStartEdit,
                   handleToggleIsHistoryMaximized, history, initiateSaveStudentProject,
-                  initiateSaveTeacherProject, isCloudSyncEnabled, isCanvas, canvasRecoverySaveStatus,
+                  initiateSaveTeacherProject, isCloudSyncEnabled, isCanvas,
+                  canvasRecoverySaveStatus: _workspaceGap && canvasRecoverySaveStatus === 'saved' ? 'partial' : canvasRecoverySaveStatus,
                   openCanvasRecoveryManager, isHistoryMaximized, isSaveActionPulsing, isStorageDisabled,
                   isSyncMode, isUnitModalOpen, lastSaved, moveItem, movingItemId, newUnitName, pendingSync,
                   projectFileInputRef, sanitizeString, activeSelStation, setActiveSelStation, setActiveStation,
@@ -44109,13 +46889,25 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               }));
           })()}
           {isZenMode && !walkthroughActive && activeView !== 'simplified' && (
+            <div style={studentTaskBar ? undefined : {display:'contents'}} data-student-task-bar={studentTaskBar ? activeView : undefined}>
               <button
-                  type="button" aria-label={t('common.exit_focus')}
+                  type="button"
+                  data-zen-exit-btn="true"
+                  data-activity-exit-focus
+                  aria-label={t('common.exit_focus') || 'Exit focus mode'}
+                  aria-keyshortcuts="Escape Shift+F"
                 onClick={handleSetIsZenModeToFalse}
+                title={(t('common.exit_focus') || 'Exit focus mode') + ' (Esc)'}
                 className="self-end shrink-0 m-2 min-h-11 bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-full font-bold text-sm flex items-center gap-2 shadow-lg border border-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
               >
-                <Minimize size={14} /> {t('common.exit_focus')}
+                <Minimize size={14} aria-hidden="true" /> {studentTaskBar ? <>
+                  <span data-exit-full="">{t('common.exit_focus') || 'Exit focus'}</span>
+                  <span data-exit-compact="">{t('common.exit_full_short', 'Exit')}</span>
+                </> : <span>{t('common.exit_focus') || 'Exit focus'}</span>}
+                <kbd className="hidden sm:inline-block rounded bg-white/15 px-1.5 py-0.5 text-xs font-semibold text-white/90">Esc</kbd>
               </button>
+              {studentTaskBar && <span data-lesson-tools-slot="" ref={setLessonToolsSlot} />}
+            </div>
           )}
           {isSyncMode && (
             <div className="bg-indigo-600 text-white px-4 py-2 flex items-center justify-center gap-2 text-sm font-bold shadow-md z-50 animate-in slide-in-from-top-full relative">
@@ -44185,94 +46977,9 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                 </div>
             </div>
           )}
-          <div className={`px-4 sm:px-6 ${(isOutputHeaderCollapsed || (isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer')) ? 'py-1.5' : 'py-2 sm:py-4'} border-b border-slate-100 bg-slate-50/50 flex justify-between items-center shrink-0 transition-all ${isZenMode || activeView === 'adventure' || (isTeacherMode && lessonMapMode && lessonMapSurface === 'map') ? 'hidden' : ''} ${(isProcessing || isGeneratingSource) ? 'hidden md:flex' : ''}`}>
-            <div className="flex items-center gap-4 overflow-x-auto no-scrollbar">
-                <h2 id="alloflow-resource-heading" tabIndex={-1} className={`text-lg font-bold text-slate-700 flex items-center gap-2 truncate ${FONT_OPTIONS.find(f => f.id === selectedFont)?.cssClass || ''}`}>
-                {(isProcessing || isGeneratingSource) ? <><RefreshCw className="animate-spin text-indigo-600" size={20} /> {generationStep}</> :
-                (activeView === 'input' && !generatedContent && (String(inputText || '').trim() || sourceViewOpen)) ? <><FileText className="text-indigo-600" size={20} /> {t('source_view.title') || 'Your source'}</> :
-                activeView === 'analysis' ? <><Sparkles className="text-indigo-600" size={20} /> {t('analysis.title') || 'Source Analysis'}</> :
-                activeView === 'input' ? <><Sparkles className="text-indigo-600" size={20} /> {t('common.ready') || 'Ready'}</> :
-                activeView === 'glossary' ? <><Globe className="text-blue-600" size={20} /> {(isTeacherMode && lessonMapMode) ? (t('lesson_map.box_glossary') || 'Vocabulary & Visuals') : (t('glossary.title') || 'Glossary')}</> :
-                activeView === 'simplified' ? <><BookOpen className="text-green-600" size={20} /> {(isTeacherMode && lessonMapMode) ? (t('lesson_map.box_simplified') || 'Adapted Reading') : (t('common.tool_simplified') || 'Text Adaptation')}</> :
-                activeView === 'outline' ? <><Layout className="text-orange-600" size={20} /> {t('outline.title') || 'Organizer'}</> :
-                activeView === 'quiz' ? <><CheckSquare className="text-teal-600" size={20} /> {(isTeacherMode && lessonMapMode) ? (t('lesson_map.box_quiz') || 'Check Understanding') : (t('quiz.title') || 'Exit Ticket')}</> :
-                activeView === 'udl-advice' ? <><HelpCircle className="text-indigo-600" size={20} /> {t('udl_advice.title')}</> :
-                activeView === 'faq' ? <><FileQuestion className="text-cyan-600" size={20} /> {isTeacherMode ? (t('faq.title') || 'FAQs') : (t('faq.student_title') || 'FAQs')}</> :
-                activeView === 'brainstorm' ? <><Lightbulb className="text-yellow-600" size={20} /> {t('brainstorm.title') || 'Ideas'}</> :
-                activeView === 'sentence-frames' ? <><Quote className="text-rose-500" size={20} /> {t('scaffolds.title') || 'Scaffolds'}</> :
-                activeView === 'adventure' ? <><MapIcon className="text-purple-500" size={20} /> {t('adventure_title') || 'Adventure'}</> :
-                activeView === 'alignment-report' ? <><ShieldCheck className="text-emerald-600" size={20} /> {t('alignment.title') || 'Lesson Audit'}</> :
-                activeView === 'lesson-plan' ? <><ClipboardList className="text-cyan-600" size={20} /> {(m => m === 'study' ? t('common.study_guide') : m === 'family' ? (t('lesson_plan.family_guide_title') || t('common.family_guide') || 'Family Guide') : m === 'teacher' ? t('lesson_plan.title') : isIndependentMode ? t('common.study_guide') : (isParentMode ? (t('lesson_plan.family_guide_title') || t('common.family_guide') || 'Family Guide') : t('lesson_plan.title')))(generatedContent?.config?.generationInputs?.mode)}</> :
-                activeView === 'persona' ? <><History className="text-yellow-600" size={20} /> {t('persona.title')}</> :
-                activeView === 'concept-sort' ? <><Filter className="text-amber-600" size={20} /> {t('concept_sort.title')}</> :
-                activeView === 'timeline' ? <><ListOrdered className="text-rose-600" size={20} /> {t('timeline.title')}</> :
-                activeView === 'math' ? <><Calculator className="text-blue-600" size={20} /> {t('math.practice_title') || 'Math Practice'}</> :
-                activeView === 'image' ? <><ImageIcon className="text-purple-600" size={20} /> {t('visuals.title')}</> :
-                activeView === 'dbq' ? <><FileText className="text-amber-700" size={20} /> 📜 {t('common.dbq_title') || 'Document Analysis (DBQ)'}</> :
-                activeView === 'word-sounds' ? <><Sparkles className="text-violet-600" size={20} /> {isProbeMode ? (t('output.activity_probe', { activity: (probeActivity || '').charAt(0).toUpperCase() + (probeActivity || '').slice(1) }) || `${(probeActivity || '').charAt(0).toUpperCase() + (probeActivity || '').slice(1)} Probe`) : (t('output.word_sounds_studio') || 'Word Sounds')}</> :
-                activeView === 'word-sounds-generator' ? <><Sparkles className="text-violet-600" size={20} /> {t('output.word_sounds_studio') || 'Word Sounds'}</> :
-                activeView === 'gemini-bridge' ? <><Terminal className="text-slate-600" size={20} /> {t('common.gemini_bridge') || 'Gemini Bridge'}</> :
-                generatedContent?.type ? <><FileText className="text-slate-600" size={20} /> {getDefaultTitle(generatedContent.type)}</> :
-                <><ImageIcon className="text-purple-600" size={20} /> {t('visuals.title')}</>}
-                </h2>
-                {generatedContent && typeof generatedContent.sourceVersion === 'number' && sourceRecord && sourceRecord.inUse && generatedContent.sourceVersion < sourceRecord.inUse.version && !(generatedContent.type === 'analysis' && generatedContent.data?.originalText === sourceRecord.inUse.text) && (
-                  <span data-source-version-badge className="inline-flex shrink-0 flex-wrap items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 text-xs font-bold text-amber-900">
-                    {(() => { const label = t('source_view.made_from_version', { version: generatedContent.sourceVersion }); return label && label !== 'source_view.made_from_version' ? label : 'Made from version ' + generatedContent.sourceVersion + ' of your source'; })()}
-                    <button type="button" data-source-remake disabled={isProcessing || !aiCapability.text} title={_alloAiSetupDoorway('text', t).title || undefined} onClick={() => generatedContent.type === 'analysis' && window.AlloModules?.SidebarPanels?.SourceRecord?.sameSource?.(generatedContent.data?.originalText, sourceRecord.inUse.text) ? recheckSourceAnalysis(generatedContent, { replace: true, text: sourceRecord.inUse.text }) : handleGenerate(generatedContent.type)} className="min-h-11 underline disabled:opacity-60">{t('source_view.remake') || 'Remake from the current version'}</button>
-                  </span>
-                )}
-                {isTeacherMode && generatedContent && (
-                    <CDNModuleGate moduleKey="SidebarPanels.OutputAnnotationTools" loaderName="__alloEnsureSidebarPanels" size="inline" displayName="Annotations" t={t}>
-                      {(View) => React.createElement(View, {
-                        annotateOpen, annotationMode, setAnnotationMode, setAnnotateOpen, t, stickerType, noteColor,
-                        highlightColor, noteTemplate, drawColor, drawWidth, drawShape, isTeacherMode, setStickerType,
-                        setNoteColor, setHighlightColor, setNoteTemplate, setDrawColor, setDrawWidth, setDrawShape,
-                        clearStickers, annotationUndoCount, handleAnnotationUndo, stickers, setShowAnnotationSidebar,
-                        showAnnotationSidebar, generatedContent, activeView, setShowStemLab, setStemLabTab,
-                      })}
-                    </CDNModuleGate>
-                )}
-            </div>
-            <div className="flex items-center gap-2">
-                {isTeacherMode && generatedContent && (
-                    <button type="button" data-output-documents-toggle="" data-help-key="header_export" aria-haspopup="dialog" aria-expanded={!!showExportMenu} onClick={handleToggleShowExportMenu} className="p-1.5 rounded-md hover:bg-slate-200 text-slate-600 transition-colors flex items-center gap-1.5 text-xs font-bold" title={t('header.export_tooltip')} aria-label={t('header.documents_menu_aria') || 'Documents menu'}>
-                        <FileText size={18} aria-hidden="true" /><span className="hidden lg:inline">{t('header.nav_documents') || 'Documents'}</span>
-                    </button>
-                )}
-                {/* One control for more room: Maximize also compacts this bar (hidden in Lesson Map where no sidebar exists). */}
-                {!isZenMode && !(isTeacherMode && lessonMapMode) && (isTeacherMode || activeView !== 'simplified' || isFullscreen) && (
-                    <button
-                        type="button"
-                        onClick={() => { setIsOutputHeaderCollapsed(!isFullscreen); handleToggleIsFullscreen(); }}
-                        className="p-1.5 rounded-md hover:bg-slate-200 text-slate-600 transition-colors flex items-center gap-1.5 text-xs font-bold"
-                        title={isFullscreen ? t('common.restore_view') : t('common.maximize_view')}
-                        aria-label={isFullscreen ? t('common.restore_view') : t('common.maximize_view')}
-                    >
-                        {isFullscreen ? <Minimize size={18} aria-hidden="true" /> : <Maximize size={18} aria-hidden="true" />}
-                        <span className="hidden lg:inline">{isFullscreen ? t('common.restore_view') : t('common.maximize_view')}</span>
-                    </button>
-                )}
-            </div>
-          </div>
-          <div
-            ref={contentAreaRef}
-            id="allo-resource"
-            tabIndex={-1}
-            role="region"
-            aria-label={t('a11y.resource_region') || 'Current resource'}
-            onClick={handleContentClick}
-            onMouseUp={handleContentMouseUp}
-            data-reading-theme={readingTheme}
-            data-allo-anno-host="true"
-            className={`flex-grow ${isOutputHeaderCollapsed ? 'p-2 md:p-4' : 'p-4 md:p-8'} ${activeView === 'adventure' ? 'flex flex-col min-h-0 overflow-hidden' : 'overflow-y-auto'} relative custom-scrollbar transition-all ${readingTheme === 'default' ? 'bg-white' : ''} ${['default', 'dark', 'highContrast'].includes(readingTheme) ? '' : 'allo-rt-light'} ${FONT_OPTIONS.find(f => f.id === selectedFont)?.cssClass || ''} ${annotationMode === 'sticker' ? 'cursor-[url(https://cdn-icons-png.flaticon.com/32/166/166538.png),_pointer]' : ''} ${annotationMode === 'note' ? 'cursor-crosshair' : ''} ${annotationMode === 'highlight' ? 'cursor-text' : ''} ${annotationMode === 'voice' ? 'cursor-crosshair' : ''}`}
-            style={readingTheme !== 'default' ? {
-              backgroundColor: readingTheme === 'warm' ? '#fff1e6' : readingTheme === 'sepia' ? '#f3eadb' : readingTheme === 'blue' ? '#eef5fc' : readingTheme === 'green' ? '#eef7ec' : readingTheme === 'rose' ? '#fdf0f4' : readingTheme === 'dyslexia' ? '#fcf8e4' : readingTheme === 'dim' ? '#adb3bd' : readingTheme === 'dark' ? '#1a1a2e' : readingTheme === 'highContrast' ? '#000000' : undefined,
-              color: readingTheme === 'dark' ? '#e2e8f0' : readingTheme === 'highContrast' ? '#ffff00' : readingTheme === 'warm' ? '#432714' : readingTheme === 'sepia' ? '#2a1f13' : readingTheme === 'blue' ? '#16304b' : readingTheme === 'green' ? '#123f21' : readingTheme === 'rose' ? '#561530' : readingTheme === 'dyslexia' ? '#3f3b31' : readingTheme === 'dim' ? '#000000' : undefined,
-              transition: 'background-color 0.24s ease, color 0.24s ease',
-            } : { transition: 'background-color 0.24s ease, color 0.24s ease' }}
-          >
+          <div data-lesson-resource-bar={lessonResourceBar || undefined} data-lesson-map-bar={isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer' ? ((isZenMode && !lessonResourceBar) || activeView === 'adventure' ? 'map-only' : 'title') : undefined} data-lesson-full-page={lessonResourceBar && isZenMode || undefined} className={`px-4 sm:px-6 ${(isOutputHeaderCollapsed || (isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer')) ? 'py-1.5' : 'py-2 sm:py-4'} border-b border-slate-100 bg-slate-50/50 flex justify-between items-center shrink-0 transition-all ${(isZenMode && !lessonResourceBar) || activeView === 'adventure' || (isTeacherMode && lessonMapMode && lessonMapSurface === 'map') ? 'hidden' : ''} ${(isProcessing || isGeneratingSource) ? 'hidden md:flex' : ''}`}>
             {isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer' && window.AlloModules?.LessonMapRail && React.createElement(window.AlloModules.LessonMapRail, {
-                t,
+                t, resourceRef: contentAreaRef,
                 isParentMode,
                 isIndependentMode,
                 aiTextAvailable: !!(window.__alloResolveAiCapability && window.__alloResolveAiCapability().text),
@@ -44315,13 +47022,103 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     try { localStorage.setItem('alloflow_teacher_workspace', 'full'); } catch (_) {}
                 },
             })}
-            {directionsChoiceOrigin && activeView !== 'directions' && generatedContent?.id === directionsChoiceOrigin.resourceId && (() => {
-                const _directionOrigin = (Array.isArray(history) ? history : []).find(item => item && item.id === directionsChoiceOrigin.directionId);
+            <div data-lesson-map-title="" className="flex items-center gap-4 overflow-x-auto no-scrollbar">
+                <h2 id="alloflow-resource-heading" tabIndex={-1} className={`text-lg font-bold text-slate-700 flex items-center gap-2 truncate ${FONT_OPTIONS.find(f => f.id === selectedFont)?.cssClass || ''}`}>
+                {(isProcessing || isGeneratingSource) ? <><RefreshCw className="animate-spin text-indigo-600" size={20} /> {generationStep}</> :
+                (activeView === 'input' && !generatedContent && (String(inputText || '').trim() || sourceViewOpen)) ? <><FileText className="text-indigo-600" size={20} /> {t('source_view.title') || 'Your source'}</> :
+                activeView === 'analysis' ? <><Sparkles className="text-indigo-600" size={20} /> {t('analysis.title') || 'Source Analysis'}</> :
+                activeView === 'input' ? <><Sparkles className="text-indigo-600" size={20} /> {t('common.ready') || 'Ready'}</> :
+                activeView === 'glossary' ? <><Globe className="text-blue-600" size={20} /> {activityHeading}</> :
+                activeView === 'simplified' ? <><BookOpen className="text-green-600" size={20} /> {activityHeading}</> :
+                activeView === 'outline' ? <><Layout className="text-orange-600" size={20} /> {t('outline.title') || 'Organizer'}</> :
+                activeView === 'quiz' ? <><CheckSquare className="text-teal-600" size={20} /> {activityHeading}</> :
+                activeView === 'udl-advice' ? <><HelpCircle className="text-indigo-600" size={20} /> {t('udl_advice.title')}</> :
+                activeView === 'faq' ? <><FileQuestion className="text-cyan-600" size={20} /> {isTeacherMode ? (t('faq.title') || 'FAQs') : (t('faq.student_title') || 'FAQs')}</> :
+                activeView === 'brainstorm' ? <><Lightbulb className="text-yellow-600" size={20} /> {t('brainstorm.title') || 'Ideas'}</> :
+                activeView === 'sentence-frames' ? <><Quote className="text-rose-500" size={20} /> {t('scaffolds.title') || 'Scaffolds'}</> :
+                activeView === 'adventure' ? <><MapIcon className="text-purple-500" size={20} /> {t('adventure_title') || 'Adventure'}</> :
+                activeView === 'alignment-report' ? <><ShieldCheck className="text-emerald-600" size={20} /> {t('alignment.title') || 'Lesson Audit'}</> :
+                activeView === 'lesson-plan' ? <><ClipboardList className="text-cyan-600" size={20} /> {(m => m === 'study' ? t('common.study_guide') : m === 'family' ? (t('lesson_plan.family_guide_title') || t('common.family_guide') || 'Family Guide') : m === 'teacher' ? t('lesson_plan.title') : isIndependentMode ? t('common.study_guide') : (isParentMode ? (t('lesson_plan.family_guide_title') || t('common.family_guide') || 'Family Guide') : t('lesson_plan.title')))(generatedContent?.config?.generationInputs?.mode)}</> :
+                activeView === 'persona' ? <><History className="text-yellow-600" size={20} /> {t('persona.title')}</> :
+                activeView === 'concept-sort' ? <><Filter className="text-amber-600" size={20} /> {t('concept_sort.title')}</> :
+                activeView === 'timeline' ? <><ListOrdered className="text-rose-600" size={20} /> {t('timeline.title')}</> :
+                activeView === 'math' ? <><Calculator className="text-blue-600" size={20} /> {t('math.practice_title') || 'Math Practice'}</> :
+                activeView === 'image' ? <><ImageIcon className="text-purple-600" size={20} /> {t('visuals.title')}</> :
+                activeView === 'dbq' ? <><FileText className="text-amber-700" size={20} /> 📜 {t('common.dbq_title') || 'Document Analysis (DBQ)'}</> :
+                activeView === 'word-sounds' ? <><Sparkles className="text-violet-600" size={20} /> {isProbeMode ? (t('output.activity_probe', { activity: (probeActivity || '').charAt(0).toUpperCase() + (probeActivity || '').slice(1) }) || `${(probeActivity || '').charAt(0).toUpperCase() + (probeActivity || '').slice(1)} Probe`) : (t('output.word_sounds_studio') || 'Word Sounds')}</> :
+                activeView === 'word-sounds-generator' ? <><Sparkles className="text-violet-600" size={20} /> {t('output.word_sounds_studio') || 'Word Sounds'}</> :
+                activeView === 'gemini-bridge' ? <><Terminal className="text-slate-600" size={20} /> {t('common.gemini_bridge') || 'Gemini Bridge'}</> :
+                generatedContent?.type ? <><FileText className="text-slate-600" size={20} /> {getDefaultTitle(generatedContent.type)}</> :
+                <><ImageIcon className="text-purple-600" size={20} /> {t('visuals.title')}</>}
+                </h2>
+                {generatedContent && typeof generatedContent.sourceVersion === 'number' && sourceRecord && sourceRecord.inUse && generatedContent.sourceVersion < sourceRecord.inUse.version && !(generatedContent.type === 'analysis' && generatedContent.data?.originalText === sourceRecord.inUse.text) && (
+                  <span data-source-version-badge className="inline-flex shrink-0 flex-wrap items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 text-xs font-bold text-amber-900">
+                    {(() => { const label = t('source_view.made_from_version', { version: generatedContent.sourceVersion }); return label && label !== 'source_view.made_from_version' ? label : 'Made from version ' + generatedContent.sourceVersion + ' of your source'; })()}
+                    <button type="button" data-source-remake disabled={isProcessing || !aiCapability.text} title={_alloAiSetupDoorway('text', t).title || undefined} onClick={() => generatedContent.type === 'analysis' && window.AlloModules?.SidebarPanels?.SourceRecord?.sameSource?.(generatedContent.data?.originalText, sourceRecord.inUse.text) ? recheckSourceAnalysis(generatedContent, { replace: true, text: sourceRecord.inUse.text }) : handleGenerate(generatedContent.type)} className="min-h-11 underline disabled:opacity-60">{t('source_view.remake') || 'Remake from the current version'}</button>
+                  </span>
+                )}
+                {isTeacherMode && generatedContent && (
+                    <CDNModuleGate moduleKey="SidebarPanels.OutputAnnotationTools" loaderName="__alloEnsureSidebarPanels" size="inline" displayName="Annotations" t={t}>
+                      {(View) => React.createElement(View, {
+                        annotateOpen, annotationMode, setAnnotationMode, setAnnotateOpen, t, stickerType, noteColor,
+                        highlightColor, noteTemplate, drawColor, drawWidth, drawShape, isTeacherMode, setStickerType,
+                        setNoteColor, setHighlightColor, setNoteTemplate, setDrawColor, setDrawWidth, setDrawShape,
+                        clearStickers, annotationUndoCount, handleAnnotationUndo, stickers, setShowAnnotationSidebar,
+                        showAnnotationSidebar, generatedContent, activeView, setShowStemLab, setStemLabTab,
+                      })}
+                    </CDNModuleGate>
+                )}
+            </div>
+            <div className="flex items-center gap-2">
+                {lessonResourceBar && !isZenMode && <span data-lesson-tools-slot="" ref={setLessonToolsSlot} />}
+                {isTeacherMode && generatedContent && (
+                    <button type="button" data-output-documents-toggle="" data-help-key="header_export" aria-haspopup="dialog" aria-expanded={!!showExportMenu} onClick={handleToggleShowExportMenu} className="p-1.5 rounded-md hover:bg-slate-200 text-slate-600 transition-colors flex items-center gap-1.5 text-xs font-bold" title={t('header.export_tooltip')} aria-label={t('header.documents_menu_aria') || 'Documents menu'}>
+                        <FileText size={18} aria-hidden="true" /><span className="hidden lg:inline">{t('header.nav_documents') || 'Documents'}</span>
+                    </button>
+                )}
+                {lessonResourceBar && isBotVisible && !_remediationMode && !liveShareStudentParams && <span data-lesson-voice-slot="" aria-hidden="true" />}
+                {/* One control for more room: Maximize also compacts this bar (hidden in Lesson Map where no sidebar exists). */}
+                {!isZenMode && !(isTeacherMode && lessonMapMode) && (isTeacherMode || activeView !== 'simplified' || isFullscreen) && (
+                    <button
+                        type="button"
+                        onClick={() => { setIsOutputHeaderCollapsed(!isFullscreen); handleToggleIsFullscreen(); }}
+                        className="p-1.5 rounded-md hover:bg-slate-200 text-slate-600 transition-colors flex items-center gap-1.5 text-xs font-bold"
+                        title={isFullscreen ? t('common.restore_view') : t('common.maximize_view')}
+                        aria-label={isFullscreen ? t('common.restore_view') : t('common.maximize_view')}
+                    >
+                        {isFullscreen ? <Minimize size={18} aria-hidden="true" /> : <Maximize size={18} aria-hidden="true" />}
+                        <span className="hidden lg:inline">{isFullscreen ? t('common.restore_view') : t('common.maximize_view')}</span>
+                    </button>
+                )}
+            </div>
+          </div>
+          {activeView === 'timeline' && !isLessonMapPage && <div data-timeline-jump-slot="" className="no-print shrink-0 empty:hidden" ref={setTimelineJumpSlot} />}
+          {lessonResourceBar && <div data-lesson-voice-row="resource" className="no-print shrink-0 empty:hidden" ref={setLessonVoiceRow} />}
+          {isZenMode && studentActivityFocus && <div data-lesson-voice-row="activity" className="no-print shrink-0 empty:hidden" ref={setLessonVoiceRow} />}
+          <div
+            ref={contentAreaRef}
+            id="allo-resource"
+            tabIndex={-1}
+            role="region"
+            aria-label={t('a11y.resource_region') || 'Current resource'}
+            onClick={handleContentClick}
+            onMouseUp={handleContentMouseUp}
+            data-reading-theme={readingTheme}
+            data-allo-anno-host="true"
+            className={`flex-grow ${isOutputHeaderCollapsed ? 'p-2 md:p-4' : 'p-4 md:p-8'} ${activeView === 'adventure' ? 'flex flex-col min-h-0 overflow-hidden' : 'overflow-y-auto'} relative custom-scrollbar transition-all ${readingTheme === 'default' ? 'bg-white' : ''} ${['default', 'dark', 'highContrast'].includes(readingTheme) ? '' : 'allo-rt-light'} ${FONT_OPTIONS.find(f => f.id === selectedFont)?.cssClass || ''} ${annotationMode === 'sticker' ? 'cursor-[url(https://cdn-icons-png.flaticon.com/32/166/166538.png),_pointer]' : ''} ${annotationMode === 'note' ? 'cursor-crosshair' : ''} ${annotationMode === 'highlight' ? 'cursor-text' : ''} ${annotationMode === 'voice' ? 'cursor-crosshair' : ''}`}
+            style={readingTheme !== 'default' ? {
+              backgroundColor: readingTheme === 'warm' ? '#fff1e6' : readingTheme === 'sepia' ? '#f3eadb' : readingTheme === 'blue' ? '#eef5fc' : readingTheme === 'green' ? '#eef7ec' : readingTheme === 'rose' ? '#fdf0f4' : readingTheme === 'dyslexia' ? '#fcf8e4' : readingTheme === 'dim' ? '#adb3bd' : readingTheme === 'dark' ? '#1a1a2e' : readingTheme === 'highContrast' ? '#000000' : undefined,
+              color: readingTheme === 'dark' ? '#e2e8f0' : readingTheme === 'highContrast' ? '#ffff00' : readingTheme === 'warm' ? '#432714' : readingTheme === 'sepia' ? '#2a1f13' : readingTheme === 'blue' ? '#16304b' : readingTheme === 'green' ? '#123f21' : readingTheme === 'rose' ? '#561530' : readingTheme === 'dyslexia' ? '#3f3b31' : readingTheme === 'dim' ? '#000000' : undefined,
+              transition: 'background-color 0.24s ease, color 0.24s ease',
+            } : { transition: 'background-color 0.24s ease, color 0.24s ease' }}
+          >
+            {directionsChoiceOrigin && activeView !== 'directions' && activeResponseId === directionsChoiceOrigin.resourceId && (() => {
+                const _directionOrigin = (Array.isArray(history) ? history : []).find(item => item && getArtifactResponseId(item) === directionsChoiceOrigin.directionId);
                 if (!_directionOrigin) return null;
                 return (
-                    <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-900">
-                        <span className="font-semibold">{t('directions.you_chose', { label: directionsChoiceOrigin.label }) || ('You chose ' + directionsChoiceOrigin.label + '.')}</span>
-                        <button type="button" onClick={() => { setDirectionsChoiceOrigin(null); handleRestoreView(_directionOrigin); }} className="min-h-10 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{t('directions.back_to_directions') || 'Back to directions'}</button>
+                    <div data-directions-return="true" role="status" className="mb-4 flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-900">
+                        <span dir="auto" className="min-w-0 font-semibold" style={{ overflowWrap: 'anywhere' }}>{t('directions.you_chose', { label: directionsChoiceOrigin.label }) || ('You chose ' + directionsChoiceOrigin.label + '.')}</span>
+                        <button type="button" onClick={() => handleRestoreView(_directionOrigin, { onDirectionsOpen: () => setDirectionsChoiceOrigin(null) })} className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{t('directions.back_to_directions') || 'Back to directions'}</button>
                     </div>
                 );
             })()}
@@ -44361,6 +47158,11 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                   {(View) => {
                     const _lmLoopState = window.__alloVoiceLoop && typeof window.__alloVoiceLoop.getState === 'function' ? window.__alloVoiceLoop.getState() : null;
                     return React.createElement(View, {
+                      teacherGuide: !isParentMode && !isIndependentMode && !isSpecialistMode ? {
+                        firstVisit: newMapTeacher, quickStart: () => setShowWizard(true),
+                        share: () => setShowRecentQrShares(true), inbox: () => openEducatorInbox('inbox'),
+                        dashboard: handleSetActiveViewToDashboard, educator: () => setShowEducatorHub(true),
+                      } : null,
                       t, addToast, isTeacherMode, isParentMode, isIndependentMode,
                       aiTextAvailable: !!(window.__alloResolveAiCapability && window.__alloResolveAiCapability().text),
                       onOpenAiSettings: () => setShowAIBackendModal(true),
@@ -44406,6 +47208,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                       },
                       onClearBuiltResources: (items) => Array.isArray(items) ? handleClearHistoryItems(items) : handleClearHistory(),
                       resolvePacketsPageUrl,
+                      lessonOwnerKey: JSON.stringify([user?.uid, activeSessionAppId, activeSessionCode]),
                       onSendToReadAlongPacket: handleSendToReadAlongPacket,
                       onSaveLessonFile: () => initiateSaveTeacherProject({ scope: 'lesson' }),
                       onOpenSavedLesson: () => { projectFilePickerRef.current?.click(); },
@@ -44413,8 +47216,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                       onOpenReadingLibrary: () => setIsReadingLibraryOpen(true),
                       currentSourceVersion: sourceRecord?.inUse?.version || null,
                       activeSessionCode,
-                      onOpenDirectionsComposer: () => {
-                        setMbDirectionsDraft(prev => prev || {});
+                      onOpenDirectionsComposer: guide => {
+                        setMbDirectionsDraft(prev => _alloGuideDraft(guide, getArtifactInstanceId(guide), prev));
                         setShowDirectionsComposer(true);
                       },
                       units,
@@ -44443,6 +47246,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                       lastVoiceNarration,
                       voiceInterimText,
                       onVoiceQuickCommand: handleVoiceQuickCommand,
+                      setLessonMapToolsSlot,
                       onToggleVoiceAccess: async () => {
                         const c = _alloCmdCtx();
                         if (!c) return;
@@ -44525,7 +47329,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                   callGeminiVision, addToast, checkAccuracyWithSearch, setCheckAccuracyWithSearch, handleFormatText,
                   refineSourceSuggestion, openAnalysis: (item) => handleRestoreView(item), onRecheckAnalysis: isTeacherMode ? recheckSourceAnalysis : undefined, sourceCheckText, onSourceCheckChange: setSourceCheckText, activeUnitId,
                   aiTextAvailable: !!(window.__alloResolveAiCapability && window.__alloResolveAiCapability().text),
-                  isDraftSaving, isCanvas, focusRequest: sourceViewFocus, onShowResources: showSourceResources, setSourceTopic, handleSpeak, isPlaying, playingContentId,
+                  isDraftSaving, draftSaveStatus, retryDraftSave, isStorageDisabled, isCanvas, focusRequest: sourceViewFocus, onShowResources: showSourceResources, setSourceTopic, handleSpeak, isPlaying, playingContentId,
                   onSendToReadAlongPacket: handleSendToReadAlongPacket, uploadedAudioSegments, onClearUploadedAudioSegments: clearUploadedAudioSegments,
                 })}
               </CDNModuleGate>
@@ -44535,6 +47339,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                   FileText, _alloStudentExploring, isTeacherMode, isIndependentMode, isStudentLinkMode,
                   activeSessionCode, t, studentHomeworkLoadFailed, isParentMode, setShowLearningHub, Sparkles,
                   projectFilePickerRef, FolderOpen, guidedMode, setExpandedTools, openSourceView, isWide,
+                  sidebarHasPaste: isWide && !isFullscreen && !isZenMode && !lessonMapMode && activeSidebarTab === 'create'
+                    && expandedTools.includes('source-input') && !showSourceGen && !showUrlInput,
                   setIsReadingLibraryOpen, setActiveSidebarTab, setWorkspacePane, setShowUrlInput, disableAnimations,
                   setShowSourceGen, BookOpen, Search, history, setIsHistoryPulsing, History,
                 })}
@@ -44544,7 +47350,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               // early throw — a view rendering before its deferred module has drained — leaves every resource
               // the user opens next showing Component Error, and even the fallback's own advice to switch
               // views does nothing. A new key remounts the boundary, which clears the stale error.
-              <ErrorBoundary key={(generatedContent && generatedContent.id) + ':' + activeView} fallbackMessage={t('errors.content_viewer') || 'The content viewer encountered an error. Try regenerating the resource or switching views.'}>
+              <ErrorBoundary key={(readerBoundaryKey ?? generatedContent?.id) + ':' + activeView} fallbackMessage={t('errors.content_viewer') || 'The content viewer encountered an error. Try regenerating the resource or switching views.'} resetKey={readingKey}>
               {isTeacherMode && generatedContent && activeView !== 'adventure' && window.AlloModules?.ResourceImagesPanel && React.createElement(window.AlloModules.ResourceImagesPanel, {
                 key: 'images:' + getArtifactInstanceId(generatedContent) + ':' + generatedContent.id,
                 resource: generatedContent, instanceId: getArtifactInstanceId(generatedContent), disabled: isProcessing, t,
@@ -44603,6 +47409,17 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     onTranslatePassage: isTeacherMode ? (item, language) => translateResourceItem(item, language, { companionOnly: true }) : null,
                     onCheckSourceLevel: handleCheckLevel, isCheckingLevel, calculateReadability, currentAnalysisTargets: { grade: gradeLevel, dok: dokLevel },
                     onRecheckAnalysis: recheckSourceAnalysis,
+                    history, readingWorkspaceKey: textUndoScope, onOpenReadingArtifact: openReadingArtifact,
+                    renderReadingOffer,
+                    onPreviewAnalysisAdaptation: isTeacherMode ? async request => {
+                      if (studentAiFeaturesHidden || isProcessing || !request.isCurrent()) return;
+                      await _alloAwaitModules([['GenerationHelpersModule', 'GenerationHelpers'], ['InstructionalContext', 'InstructionalContext'],
+                        ['TextPipelineHelpersModule', 'TextPipelineHelpers'], ['HostHandlers', 'HostHandlers'], ['PureHelpersModule', 'PureHelpers']], 'this tool');
+                      if (!request.isCurrent()) return;
+                      return window.AlloModules?.GenerationHelpers?.previewAnalysisAdaptation?.(request, {
+                        ..._alloGenerationHelpersDeps(), getCurrent: () => _resourceMutationStateRef.current
+                      });
+                    } : undefined,
                     onGenerateFromIdea: (type, instructions) => {
                       const source = generatedContent?.data?.originalText;
                       if (!isTeacherMode || isProcessing || !source || !['brainstorm', 'quiz', 'outline', 'sentence-frames'].includes(type)) return;
@@ -44688,13 +47505,15 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                             audioCache: glossaryAudioCache,
                             glossaryTerms: generatedContent?.type === 'glossary' ? (generatedContent?.data || []) : (latestGlossary || []),
                             onClose: () => { setIsWordSoundsMode(false); setCurrentWordSoundsWord(null); setWordSoundsPhonemes(null); setWordSoundsFeedback(null); setWordSoundsActivity(null); setWordSoundsAutoReview(false); setActiveView('input'); },
-                            onBackToSetup: () => { setIsWordSoundsMode(false); setCurrentWordSoundsWord(null); setWordSoundsPhonemes(null); setWordSoundsFeedback(null); setWordSoundsActivity(null); setWordSoundsAutoReview(false); setActiveView('word-sounds-generator'); },
+                            onBackToSetup: isTeacherMode ? () => { setIsWordSoundsMode(false); setCurrentWordSoundsWord(null); setWordSoundsPhonemes(null); setWordSoundsFeedback(null); setWordSoundsActivity(null); setWordSoundsAutoReview(false); setActiveView('word-sounds-generator'); } : undefined,
                             wsPreloadedWords,
                             initialActivitySequence: wsActivitySequence,
-                            initialShowReviewPanel: wordSoundsAutoReview && !isProbeMode,
+                            initialShowReviewPanel: isTeacherMode && wordSoundsAutoReview && !isProbeMode,
                             setWsPreloadedWords: update => setWsPreloadedWords(update, { preserveSetupReviews: 'edits' }),
                             reviewAuthoringSession: wordSoundsSetupReviewSession,
                             wordSoundsActivity, setWordSoundsActivity,
+                            studentToolsRef: setSoundPracticeTools,
+                            onRequestStudentHelp: !runTour && !isHelpMode && !isZenMode && !showUDLGuide ? handleToggleIsHelpMode : null,
                             wordSoundsScore, setWordSoundsScore,
                             currentWordSoundsWord, setCurrentWordSoundsWord,
                             wordSoundsPhonemes, setWordSoundsPhonemes,
@@ -44702,6 +47521,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                             wordSoundsFeedback, setWordSoundsFeedback,
                             wordSoundsHistory, setWordSoundsHistory,
                             onScoreUpdate: handleWordSoundsScoreUpdate,
+                            onRecapVisibilityChange: setWordSoundsRecapVisible,
                             speakWord, callGemini, callTTS, callImagen, selectedVoice, t,
                             // Student QR devices play from the prepared pack only;
                             // the module nulls its AI seams when this is false.
@@ -44841,7 +47661,10 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     conflict: studentWorkConflict, status: studentWorkStatus, onResolve: resolveStudentWorkConflict, resource: generatedContent, t,
                 })}
                 {activeView === 'glossary' && window.AlloModules && window.AlloModules.GlossaryView && React.createElement(window.AlloModules.GlossaryView, {
-                    t, generatedContent, history, selectedLanguages, displayLanguages, setStudentResponses,
+                    lessonGoal:allowStudy ? currentLessonVisit?.focus : null,
+                    adjustmentPanel,
+                    t, generatedContent, history, selectedLanguages, displayLanguages, setStudentResponses: setActiveStudentResponses,
+                    studentResponses: activeStudentResponses,
                     leveledTextLanguage: getSavedResourceLanguage(generatedContent), outputLanguagePreference, nativeLanguageDefaultsVersion: 1, appLanguage: currentUiLanguage, currentUiLanguage, activeView,
                     isTeacherMode, gradeLevel, inputText,
                     // Reuse the simplified-view phonics handler + popup state so
@@ -44925,10 +47748,11 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                 {activeView === 'directions' && generatedContent?.type === 'directions' && (() => {
                     const adapter = _alloBuildDirectionsResultAdapter({
                         item: generatedContent,
-                        history,
+                        history: isTeacherMode ? history : filteredHistory,
                         progress: directionsProgress,
+                        progressId: activeResponseId,
                         signals: _alloObjectiveSignals,
-                        selectedChoiceRef: (directionsProgress[generatedContent.id] && directionsProgress[generatedContent.id].choice) || '',
+                        selectedChoiceRef: directionsProgress[activeResponseId]?.choice || '',
                         showQuestMap,
                         parseMarkdownToHTML: _alloParsePreviewMarkdown,
                         t,
@@ -44937,41 +47761,78 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                         const id = String(value == null ? '' : value).trim();
                         return id && id.length <= 200 ? id : '';
                     };
+                    const boardView = adapter.viewProps.choiceBoardView;
+                    const updateBoard = action => {
+                        if (!boardView?.rule) return;
+                        setDirectionsProgress(prev => _alloUpdateBoardProgress(prev, activeResponseId, boardView, action));
+                    };
+                    const openDirectionResource = (resource, selected) => {
+                        if (!resource) return;
+                        const resourceId = String(resource.id);
+                        const choice = adapter.choiceById.get(resourceId);
+                        const fromChoiceBoard = !!(boardView?.rule && choice);
+                        const { stationViews, goalViews, recommendationView } = adapter.viewProps;
+                        const station = stationViews.find(row => row.id === resourceId);
+                        if (!station && !choice) return handleRestoreView(resource);
+                        // A goal link or an invitation to continue in lesson order should
+                        // not immediately ask the learner to finish before opening it.
+                        const fromDirectionsTask = recommendationView.nextId === resourceId
+                            || (!boardView?.rule && stationViews.find(row => !row.visited)?.id === resourceId)
+                            || goalViews.some(goal => !goal.done && !goal.missing && goal.resourceRef === resourceId);
+                        handleRestoreView(resource, {
+                            fromChoiceBoard, fromDirectionsTask,
+                            onDirectionsOpen: () => {
+                                if (allowStudy) setLessonVisit({
+                                    scope:studyScope, destination:getArtifactInstanceId(resource) || getArtifactResponseId(resource),
+                                    guide:JSON.stringify([generatedContent.type, String(generatedContent._artifactInstanceId || generatedContent.id)])
+                                });
+                                if (fromChoiceBoard) updateBoard({ type: 'open', id: resourceId });
+                                if (selected) setDirectionsProgress(previous => ({ ...previous, [activeResponseId]: { ...(previous[activeResponseId] || {}), choice: resourceId } }));
+                                setDirectionsChoiceOrigin({
+                                    directionId: activeResponseId,
+                                    resourceId: getArtifactResponseId(resource),
+                                    label: choice?.label || station.title,
+                                });
+                            },
+                        });
+                    };
                     return <DirectionsResultView
+                        key={JSON.stringify([directionsOwner, activeResponseId])}
                         {...adapter.viewProps}
+                        adjustmentPanel={adjustmentPanel}
+                        directionGuide={generatedContent.data?.directionGuide}
                         loadFailed={moduleLoadInfo.failed.includes('DirectionsResult')}
                         onBack={() => setActiveView('input')}
                         onToggleMap={() => setShowQuestMap(value => !value)}
                         onTravel={(value) => {
                             const resource = adapter.stationById.get(resolveDirectionsId(value));
-                            if (resource) handleRestoreView(resource);
+                            openDirectionResource(resource, false);
+                        }}
+                        onPaperChoice={id => updateBoard({ type: 'paper', id })}
+                        onBoardResponse={response => {
+                            if (['draft', 'share', 'reopen'].includes(response?.type)) updateBoard(response);
                         }}
                         onChoose={(value) => {
                             const choice = adapter.choiceById.get(resolveDirectionsId(value));
-                            if (!choice) return;
-                            const resourceId = String(choice.resource.id);
-                            setDirectionsProgress(previous => ({ ...previous, [generatedContent.id]: { ...(previous[generatedContent.id] || {}), choice: resourceId } }));
-                            setDirectionsChoiceOrigin({
-                                directionId: generatedContent.id,
-                                resourceId,
-                                label: choice.label,
-                            });
-                            handleRestoreView(choice.resource);
+                            if (choice) openDirectionResource(choice.resource, true);
                         }}
                         onToggleManual={(value) => {
                             const goalId = resolveDirectionsId(value);
-                            if (goalId && adapter.goalById.has(goalId)) toggleManualObjective(generatedContent.id, goalId);
+                            const goal = adapter.goalById.get(goalId);
+                            if (goal?.kind === 'manual' && !goal.boardGoal) toggleManualObjective(activeResponseId, goalId);
                         }}
                     />;
                 })()}
                 {activeView === 'simplified' && React.createElement(LazySimplifiedView, {
-                    supportDraftSessionRef, setStudentResponses,
+                    supportDraftSessionRef, setStudentResponses: setActiveStudentResponses, lessonReading: lessonStudy?.reading, lessonEvidence,
                     onInstructionalRoleChange: handleReadingRoleChange, onSelectReadingSource: handleSelectReadingSource,
                     onGenerateReadingSupports: handleGenerateReadingSupports, onUpdateReadingSupports: handleUpdateReadingSupports, onReadOriginal: handleReadOriginal, onOpenReadingArtifact: openReadingArtifact, onCreateAdaptedCompanion: handleCreateAdaptedCompanion,
                     t, generatedContent, inputText, gradeLevel, leveledTextLanguage, outputLanguagePreference, nativeLanguageDefaultsVersion: 1, appLanguage: currentUiLanguage,
                     studentInterests, standardsInput, sourceTopic,
                     isTeacherMode, studentAiFeaturesHidden, isProcessing, isPlaying,
                     readingLearnerKey: isTeacherMode === false && !selectedProfileId && !studentNickname ? '' : readingProfileScope, readingLearnerSession: JSON.stringify([selectedProfileId || '', studentNickname || '', activeSessionCode || '', !!showStudentEntry]),
+                    readingWorkspaceKey: textUndoScope,
+                    isParentMode, inLessonMapViewer: isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer',
                     interactionMode, isCompareMode, isFluencyMode, isEditingLeveledText,
                     isImmersiveReaderActive, immersiveSettings, immersiveRulerY,
                     isFocusReaderActive, isChunkReaderActive, chunkReaderIdx,
@@ -44981,7 +47842,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     isLineFocusMode, setIsLineFocusMode, focusedParagraphIndex, isZenMode, onFocusViewChange: setIsZenMode,
                     definitionData, phonicsData, revisionData, selectionMenu,
                     isCustomReviseOpen, customReviseInstruction,
-                    latestGlossary, history, complexityLevel, saveOriginalOnAdjust,
+                    latestGlossary, history, complexityLevel, saveOriginalOnAdjust, renderReadingOffer,
                     playbackState, playingContentId, playbackRate, voiceSpeed, selectedVoice,
                     baseFontSize, selectedFont, focusMode, lineHeight, letterSpacing, readingTheme, theme,
                     isTeacherToolbarExpanded, downloadingContentId,
@@ -45021,6 +47882,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     ConfettiExplosion, ComplexityGauge, SourceReferencesPanel
                 })}
                 {activeView === 'outline' && window.AlloModules && window.AlloModules.OutlineView && React.createElement(window.AlloModules.OutlineView, {
+                    adjustmentPanel,
                     t, generatedContent, gradeLevel, leveledTextLanguage: getSavedResourceLanguage(generatedContent), outputLanguagePreference, nativeLanguageDefaultsVersion: 1, appLanguage: currentUiLanguage, standardsInput,
                     isTeacherMode, isProcessing: isProcessing || isMapLayoutProcessing,
                     isEditingOutline, isInteractiveMap, isInteractiveVenn, isVennPlaying,
@@ -45032,9 +47894,11 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     renderInteractiveMap, renderOutlineContent,
                     addToast, handleConceptSpacePersist,
                     handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, selectedVoice, voiceSpeed,
-                    organizerLearnerWork: isTeacherMode ? null : (studentResponses[generatedContent?.id]?.organizerWork || null)
+                    organizerLearnerWork: isTeacherMode ? null : (studentResponses[activeResponseId]?.organizerWork || null)
                 })}
                 {activeView === 'quiz' && window.AlloModules && window.AlloModules.QuizView && React.createElement(window.AlloModules.QuizView, {
+                    lessonStudy,
+                    adjustmentPanel,
                     t, user, isTeacherMode, isParentMode, isIndependentMode, studentProjectSettings,
                     onSafetyFlag: handleAiSafetyFlag,
                     // Merged session view: peer-to-peer quiz answers layered over
@@ -45049,16 +47913,17 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     // attempt receipt is namespaced by content hash, so directions
                     // goals cannot find it. This reports by resourceId instead.
                     onResourceComplete: recordResourceCompletion,
-                    learnerResponses: !isTeacherMode && !isParentMode ? (studentResponses[generatedContent?.id] || null) : null,
-                    learnerResponseScope: !isTeacherMode && !isParentMode ? (canvasRecoveryCurrentIdRef.current || '') : '',
-                    onRecordQuizResponses: ((workspaceId) => (resourceId, key, value) => {
+                    learnerResponses: !isTeacherMode && !isParentMode ? (studentResponses[activeResponseId] || null) : null,
+                    learnerResponseScope: !isTeacherMode && !isParentMode ? (activeResponseId !== generatedContent?.id ? JSON.stringify([canvasRecoveryCurrentIdRef.current, activeResponseId]) : canvasRecoveryCurrentIdRef.current || '') : '',
+                    onRecordQuizResponses: ((workspaceId, responseId) => (resourceId, key, value) => {
                         // A retiring quiz may flush a delayed draft on unmount.
                         // It must never write into another imported learner's work.
                         if (canvasRecoveryCurrentIdRef.current !== workspaceId) return;
+                        const id = responseId ?? resourceId;
                         setStudentResponses(prev => canvasRecoveryCurrentIdRef.current !== workspaceId ? prev : ({
-                            ...prev, [resourceId]: { ...(prev[resourceId] || {}), [key]: value }
+                            ...prev, [id]: { ...(prev[id] || {}), [key]: value }
                         }));
-                    })(canvasRecoveryCurrentIdRef.current),
+                    })(canvasRecoveryCurrentIdRef.current, activeResponseId),
                     onClose: handleSetActiveViewToDashboard,
                     isPresentationMode, isReviewGame, isEditingQuiz,
                     escapeRoomState, escapeTimeLeft, isEscapeTimerRunning,
@@ -45133,7 +47998,11 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                         </div>
                     </div>
                 )}
-                {activeView === 'faq' && window.AlloModules && window.AlloModules.FaqView && React.createElement(window.AlloModules.FaqView, {
+                {activeView === 'faq' && window.AlloModules && window.AlloModules.FaqView && (
+                  <CDNModuleGate moduleKey="PureHelpers" isOpen size="inline" hintVariant="none" displayName={generatedContent?.title || 'FAQ'} t={t}>
+                  {() => <CDNModuleGate moduleKey="PhaseNHelpers" isOpen size="inline" hintVariant="none" displayName={generatedContent?.title || 'FAQ'} t={t}>
+                  {() => React.createElement(window.AlloModules.FaqView, {
+                    adjustmentPanel,
                     t, generatedContent, isPlaying, playingContentId, voiceSpeed,
                     isTeacherMode, isEditingFaq, leveledTextLanguage: getSavedResourceLanguage(generatedContent), outputLanguagePreference, nativeLanguageDefaultsVersion: 1, appLanguage: currentUiLanguage, playbackState,
                     isGeneratingAudio, selectedVoice,
@@ -45142,12 +48011,18 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     setVoiceSpeed, setIsPlaying, setPlayingContentId,
                     handleToggleIsEditingFaq, handleFaqChange, handleSpeak,
                     getRows, splitTextToSentences, formatInteractiveText
-                })}
+                  })}
+                  </CDNModuleGate>}
+                  </CDNModuleGate>
+                )}
                 {activeView === 'sentence-frames' && window.AlloModules && window.AlloModules.SentenceFramesView && React.createElement(window.AlloModules.SentenceFramesView, {
+                    lessonStudy, lessonEvidence,
+                    adjustmentPanel,
                     onRetrySave: retryStudentWorkSave,
                     t, generatedContent, studentWorkStatus, isTeacherMode,
+                    writingReview,
                     isScaffoldComplete, isEditingScaffolds, gradingSession,
-                    studentResponses, isIndependentMode, isParentMode,
+                    key: activeResponseId, studentResponses: activeStudentResponses, isIndependentMode, isParentMode,
                     isGeneratingRubric, rubricZoom, gradingResult,
                     studentWorkInput, isGrading, leveledTextLanguage: getSavedResourceLanguage(generatedContent), outputLanguagePreference, nativeLanguageDefaultsVersion: 1, appLanguage: currentUiLanguage,
                     setGradingSession, setStudentWorkInput,
@@ -45164,7 +48039,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     isGeneratingGuide, isGeneratingBrainstormRubric, isGeneratingWorksheet, isGeneratingWorksheetCover,
                     handleToggleIsEditingBrainstorm, handleBrainstormChange,
                     handleGenerateGuide, handleGenerateBrainstormRubric, handleGenerateWorksheet, handleGenerateWorksheetCover,
-                    handleOpenActivityInStudio, getRows, renderFormattedText, studentResponses, handleStudentInput, studentWorkStatus, onRetrySave: retryStudentWorkSave,
+                    handleOpenActivityInStudio, getRows, renderFormattedText, key: activeResponseId, studentResponses: activeStudentResponses, handleStudentInput, studentWorkStatus, onRetrySave: retryStudentWorkSave,
                     handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, selectedVoice, voiceSpeed, effectiveLanguage: getSavedResourceLanguage(generatedContent)
                 })}
                 {adventureState.isReviewingCharacters && adventureState.characters.length > 0 && (
@@ -45239,22 +48114,24 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     ClimaxProgressBar, ConfettiExplosion, InventoryGrid
                 })}
                 {activeView === 'note-taking' && generatedContent?.type === 'note-taking' && React.createElement(NoteTakingHostView, {
-                    key: generatedContent.id + ':' + selectedProfileId + ':' + isTeacherMode,
+                    adjustmentPanel,
+                    voiceEditorRef,
+                    key: activeResponseId + ':' + selectedProfileId + ':' + isTeacherMode,
                     generatedContent, isTeacherMode, isProcessing,
-                    studentResponses, studentWorkStatus, studentWorkConflict, onResolveWorkConflict: resolveStudentWorkConflict, activeProfileId: selectedProfileId,
+                    studentResponses: activeStudentResponses, studentWorkStatus, studentWorkConflict, onResolveWorkConflict: resolveStudentWorkConflict, activeProfileId: selectedProfileId,
                     onResponseChange: (id, response) => handleStudentInput(id, 'studio', response),
                     onRetrySave: retryStudentWorkSave, allowRuntimeAi: !studentAiFeaturesHidden,
                     handleNoteUpdate, onUpdateResource, handleGenerate,
                     callGemini: studentAiFeaturesHidden ? null : callGemini,
                     onSafetyFlag: handleAiSafetyFlag,
-                    addToast, handleScoreUpdate, inputText, history, t,
+                    addToast, handleScoreUpdate, inputText, history, t, lessonEvidence,
                     handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, selectedVoice, voiceSpeed, effectiveLanguage: getSavedResourceLanguage(generatedContent),
                 })}
                 {activeView === 'anchor-chart' && generatedContent?.type === 'anchor-chart' && window.AlloModules?.AnchorChartView && window.AlloModules?.StudioResponse && React.createElement(window.AlloModules.StudioResponse.Boundary, {
-                    key: generatedContent.id + ':' + selectedProfileId + ':' + isTeacherMode,
-                    View: window.AlloModules.AnchorChartView, generatedContent, isTeacherMode, isProcessing,
+                    key: activeResponseId + ':' + selectedProfileId + ':' + isTeacherMode,
+                    View: window.AlloModules.AnchorChartView, generatedContent, isTeacherMode, isProcessing, adjustmentPanel,
                     startEditing: isTeacherMode && isUnfilledBlankDraft(generatedContent),
-                    studentResponses, studentWorkStatus, studentWorkConflict, onResolveWorkConflict: resolveStudentWorkConflict, activeProfileId: selectedProfileId,
+                    studentResponses: activeStudentResponses, studentWorkStatus, studentWorkConflict, onResolveWorkConflict: resolveStudentWorkConflict, activeProfileId: selectedProfileId,
                     onResponseChange: (id, response) => handleStudentInput(id, 'studio', response),
                     onRetrySave: retryStudentWorkSave, allowRuntimeAi: !studentAiFeaturesHidden,
                     handleNoteUpdate, onUpdateResource,
@@ -45270,8 +48147,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     addXp, addToast, t,
                 })}
                 {activeView === 'memory-aid' && window.AlloModules && window.AlloModules.MemoryAidView && window.AlloModules.StudioResponse && React.createElement(window.AlloModules.StudioResponse.Boundary, {
-                    key: generatedContent.id + ':' + selectedProfileId + ':' + isTeacherMode + ':' + (accessibilityReviewSession?.itemId === generatedContent.id ? 'a11y' : ''),
-                    View: window.AlloModules.MemoryAidView, studentResponses, studentWorkStatus, studentWorkConflict, onResolveWorkConflict: resolveStudentWorkConflict,
+                    key: activeResponseId + ':' + selectedProfileId + ':' + isTeacherMode + ':' + (accessibilityReviewSession?.itemId === generatedContent.id ? 'a11y' : ''),
+                    View: window.AlloModules.MemoryAidView, studentResponses: activeStudentResponses, studentWorkStatus, studentWorkConflict, onResolveWorkConflict: resolveStudentWorkConflict,
                     onSafetyFlag: handleAiSafetyFlag,
                     stopPlayback, voiceSpeed, voiceVolume,
                     onRetrySave: retryStudentWorkSave,
@@ -45291,8 +48168,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     onPrint: (item, options) => handlePrintResourceSheet(item, options || { worksheet: true, teacherKey: false }),
                 })}
                 {activeView === 'applied-challenge' && window.AlloModules && window.AlloModules.AppliedChallengeView && window.AlloModules.StudioResponse && React.createElement(window.AlloModules.StudioResponse.Boundary, {
-                    key: generatedContent.id + ':' + selectedProfileId + ':' + isTeacherMode + ':' + (accessibilityReviewSession?.itemId === generatedContent.id ? 'a11y' : ''),
-                    View: window.AlloModules.AppliedChallengeView, studentResponses, studentWorkStatus, studentWorkConflict,
+                    key: activeResponseId + ':' + selectedProfileId + ':' + isTeacherMode + ':' + (accessibilityReviewSession?.itemId === generatedContent.id ? 'a11y' : ''),
+                    View: window.AlloModules.AppliedChallengeView, voiceEditorRef, studentResponses: activeStudentResponses, studentWorkStatus, studentWorkConflict,
                     onSafetyFlag: handleAiSafetyFlag,
                     onResolveWorkConflict: resolveStudentWorkConflict, activeProfileId: selectedProfileId,
                     stopPlayback, voiceSpeed, voiceVolume,
@@ -45305,6 +48182,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     onPrint: (item, options) => handlePrintResourceSheet(item, options),
                 })}
                 {activeView === 'image' && window.AlloModules && window.AlloModules.ImageView && React.createElement(window.AlloModules.ImageView, {
+                    lessonStudy: lessonStudy && lessonEvidence ? { ...lessonStudy, evidence:lessonEvidence } : lessonStudy,
                     onUpdateResource,
                     t, leveledTextLanguage, outputLanguagePreference, nativeLanguageDefaultsVersion: 1, appLanguage: currentUiLanguage, fillInTheBlank, generatedContent,
                     singleImageOverride, isTeacherMode, imageRefinementInput, isProcessing,
@@ -45316,8 +48194,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     handleAnimatePanel, handleRegeneratePanelFrame, handleDeletePanelFrame,
                     handleDuplicatePanelFrame, handleReorderPanelFrame, handleSetPanelFps,
                     callGemini: studentAiFeaturesHidden ? null : callGemini, addToast, VisualPanelGrid,
-                    learnerAnnotations: isTeacherMode ? null : (studentResponses[generatedContent?.id]?.visualAnnotations || null),
-                    onLearnerAnnotationsChange: (id, annotations) => { if (id != null) setStudentResponses(prev => ({ ...prev, [id]: { ...(prev[id] || {}), visualAnnotations: annotations } })); }
+                    learnerAnnotations: isTeacherMode ? null : (studentResponses[activeResponseId]?.visualAnnotations || null),
+                    onLearnerAnnotationsChange: (id, annotations) => { if (id != null) setActiveStudentResponses(prev => ({ ...prev, [id]: { ...(prev[id] || {}), visualAnnotations: annotations } })); }
                 })}
                 {activeView === 'alignment-report' && isTeacherMode && (
                   (Array.isArray(generatedContent?.data?.reports) && generatedContent.data.reports.length > 0) ||
@@ -45361,6 +48239,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     },
                 })}
                 {activeView === 'timeline' && window.AlloModules && window.AlloModules.TimelineView && React.createElement(window.AlloModules.TimelineView, {
+                    placeTimelineJump: timelineJumpSlot ? node => ReactDOM.createPortal(node, timelineJumpSlot) : null,
+                    key: activeResponseId, studentResponses: activeStudentResponses, handleStudentInput,
                     t, generatedContent, isTeacherMode, isIndependentMode, leveledTextLanguage: getSavedResourceLanguage(generatedContent), outputLanguagePreference, nativeLanguageDefaultsVersion: 1, appLanguage: currentUiLanguage,
                     TIMELINE_MODE_DEFINITIONS,
                     dismissedVerifications, draggedTimelineIndex,
@@ -45378,6 +48258,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     ErrorBoundary, TimelineGame, playSound
                 })}
                 {activeView === 'concept-sort' && window.AlloModules && window.AlloModules.ConceptSortView && React.createElement(window.AlloModules.ConceptSortView, {
+                    adjustmentPanel,
                     t, isTeacherMode, isIndependentMode, generatedContent,
                     conceptSortImageScale, csEdit, csAddingCatId, csAddingText, csBusyId,
                     isConceptSortGame,
@@ -45390,7 +48271,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     conceptSortAutoRemoveWords, setConceptSortAutoRemoveWords,
                     closeConceptSort, handleGenerateConceptItem,
                     handleGameScoreUpdate, handleGameCompletion, handleExplainConceptSortItem,
-                    studentResponses, handleStudentInput,
+                    key: activeResponseId, studentResponses: activeStudentResponses, handleStudentInput,
                     handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, selectedVoice, voiceSpeed, effectiveLanguage: getSavedResourceLanguage(generatedContent),
                     playSound, ErrorBoundary, ConceptSortGame
                 })}
@@ -45514,14 +48395,34 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         }}
       />}
                 {activeView === 'math' && window.AlloModules && window.AlloModules.MathView && React.createElement(window.AlloModules.MathView, {
+                    adjustmentPanel,
                     t, generatedContent, isTeacherMode, isIndependentMode, isProcessing,
                     handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, voiceSpeed, effectiveLanguage: getSavedResourceLanguage(generatedContent),
                     mathResourceId: mathSelfGradeContextKey,
+                    voiceEditorRef,
                     showMathAnswers: effectiveShowMathAnswers,
                     mathSelfGradeMode: effectiveMathSelfGradeMode,
                     mathStudentAnswers: effectiveMathStudentAnswers,
                     mathEditInput, isMathEditingChat,
-                    mathHintData, mathCheckResults, mathSubject, studentResponses,
+                    mathHintData, mathCheckResults, mathSubject,
+                    onMathSolutionViewed: questionKey => mathPracticeDeps(mathSelfGradeContextKey, questionKey).onPractice?.({ kind: 'solution' }),
+                    onMathMarker: (questionKey, { parts, position, first, checked }) => {
+                      const key = mathSelfGradeContextKey;
+                      if (!key || mathActiveResourceKeyRef.current !== key || questionKey === '_mathLineWork') return;
+                      // One update saves the plain answer and the student's own
+                      // positions. Never save a target, verdict or worked solution.
+                      setStudentResponses(prev => {
+                        const current = _alloMathWorkForHistory([generatedContent], prev, () => key);
+                        const work = current[key] || {};
+                        return { ...current, [key]: {
+                          ...work, [questionKey]: position + '/' + parts,
+                          _mathLineWork: { ...work._mathLineWork, [questionKey]: { parts, position, first, checked } }
+                        } };
+                      });
+                    },
+                    studentResponses: { [mathSelfGradeContextKey]: _alloMathWorkForHistory(
+                      [generatedContent], studentResponses, () => mathSelfGradeContextKey
+                    )[mathSelfGradeContextKey] },
                     gridPoints, base10Value, numberLineMarkers, fractionPieces,
                     cubeDims, angleValue, labToolData, cubeBuilderMode, cubePositions,
                     setStemLabTool, setStemLabTab, setShowStemLab,
@@ -45582,9 +48483,10 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                 )}
                 {/* ── DBQ Interactive View ── */}
                 {activeView === 'dbq' && generatedContent?.data && window.AlloModules && window.AlloModules.DbqView && React.createElement(window.AlloModules.DbqView, {
-                    generatedContent, studentResponses, handleStudentInput, callGemini: studentAiFeaturesHidden ? null : callGemini, cleanJson,
-                    feedbackScopeKey: JSON.stringify([selectedProfileId || '', isTeacherMode, appId || '', activeSessionCode || '', studentNickname || '']),
-                    addToast, handleScoreUpdate, gradeLevel, standardsInput, t, isTeacherMode, callTTS, selectedVoice, voiceSpeed, handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, effectiveLanguage: getSavedResourceLanguage(generatedContent), onUpdateResource, onSafetyFlag: handleAiSafetyFlag
+                    key: activeResponseId, generatedContent, studentResponses: activeStudentResponses, handleStudentInput,
+                    addToast, handleScoreUpdate, gradeLevel, standardsInput, t, isTeacherMode, callGemini: studentAiFeaturesHidden ? null : callGemini, cleanJson,
+                    feedbackScopeKey: JSON.stringify([selectedProfileId || '', isTeacherMode, appId || '', activeSessionCode || '', studentNickname || '', activeResponseId]),
+                    callTTS, selectedVoice, voiceSpeed, handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, effectiveLanguage: getSavedResourceLanguage(generatedContent), onUpdateResource, onSafetyFlag: handleAiSafetyFlag
                 })}
                 {activeView === 'persona' && (
                     <PersonaWorkspaceView ErrorBoundary={ErrorBoundary} t={t} isProcessing={isProcessing} isGeneratingPersona={isGeneratingPersona} History={History} personaState={personaState} setPersonaState={setPersonaState} isTeacherMode={isTeacherMode} normalizePersonaResumeDays={normalizePersonaResumeDays} clearPersonaResumeSnapshots={clearPersonaResumeSnapshots} addToast={addToast} generatedContent={generatedContent} extractPersonaGroundingDisclosure={extractPersonaGroundingDisclosure} Sparkles={Sparkles} handleTogglePanelSelection={handleTogglePanelSelection} openPersonaTeacherEditor={openPersonaTeacherEditor} handleSelectPersona={handleSelectPersona} MessageCircleQuestion={MessageCircleQuestion} CheckCircle2={CheckCircle2} Plus={Plus} handleStartPanelChat={handleStartPanelChat} RefreshCw={RefreshCw} Users={Users} personaTeacherEditor={personaTeacherEditor} setPersonaTeacherEditor={setPersonaTeacherEditor} personaTeacherEditorRef={personaTeacherEditorRef} updatePersonaTeacherEditor={updatePersonaTeacherEditor} getPersonaVoiceOptions={getPersonaVoiceOptions} savePersonaTeacherEditor={savePersonaTeacherEditor} onBack={() => setActiveView('input')} />
@@ -45593,18 +48495,20 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               </ErrorBoundary>
             )}
           </div>
-          {activeView === 'simplified' && interactionMode === 'cloze' && latestGlossary.length > 0 && <ClozeInteractionPanel completedBlankCount={clozeInstanceSet.size} activityScope={JSON.stringify([generatedContent?.id,generatedContent?._artifactInstanceId,generatedContent?.data])} activeView={activeView} handleBankMouseDown={handleBankMouseDown} handleSetInteractionModeToRead={handleSetInteractionModeToRead} interactionMode={interactionMode} latestGlossary={latestGlossary} leveledTextLanguage={leveledTextLanguage} playSound={playSound} setClozeCompletedSet={setClozeCompletedSet} setClozeInstanceSet={setClozeInstanceSet} t={t} wordBankPosition={wordBankPosition} wordBankRef={wordBankRef} />}
-          {generatedContent && (
+          {!isLessonMapPage && activeView === 'simplified' && interactionMode === 'cloze' && latestGlossary.length > 0 && <ClozeInteractionPanel key={learnerWorkspaceScope} completedBlankCount={clozeInstanceSet.size} activityScope={JSON.stringify([generatedContent?.id,generatedContent?._artifactInstanceId,generatedContent?.data])} activeView={activeView} handleBankMouseDown={handleBankMouseDown} handleSetInteractionModeToRead={handleSetInteractionModeToRead} interactionMode={interactionMode} latestGlossary={latestGlossary} leveledTextLanguage={leveledTextLanguage} playSound={playSound} setClozeCompletedSet={setClozeCompletedSet} setClozeInstanceSet={setClozeInstanceSet} t={t} wordBankPosition={wordBankPosition} wordBankRef={wordBankRef} />}
+          {generatedContent && !isLessonMapPage && (
             <CDNModuleGate moduleKey="ResourceContext.ResourceClarityFooter" loaderName="__alloLazyResourceContext" size="inline" displayName="Resource navigation" t={t}
-              pendingControls={<>
+              pendingControls={singleStudentResource ? null : isSyncMode ? (
+                <span className="text-xs font-semibold text-emerald-700">{t('resource_nav.following_teacher') || "Following teacher's screen"}</span>
+              ) : (<>
                 <button type="button" className="min-h-11 px-2" disabled={!hasPrevResource || !!isSyncMode} onClick={() => handleNavigateResource('prev')}>{t('resource_nav.previous') || 'Previous resource'}</button>
                 <button type="button" className="min-h-11 px-2" disabled={!hasNextResource || !!isSyncMode} onClick={() => handleNavigateResource('next')}>{t('resource_nav.next') || 'Next resource'}</button>
-              </>}>
-              {Footer => React.createElement(Footer, {resource:generatedContent,history:filteredHistory,index:currentResourceIndex,teacher:isTeacherMode,sync:isSyncMode,hasPrev:hasPrevResource,hasNext:hasNextResource,onNavigate:handleNavigateResource,hideNavButtons:Boolean(isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer'),t,onUpdateResource,instanceId:getArtifactInstanceId(generatedContent),language:leveledTextLanguage})}
+              </>)}>
+              {Footer => React.createElement(Footer, {lessonNavigation,lessonStudy,onStudyReady:allowStudy && !studyReady ? setStudyReady : undefined,resource:generatedContent,history:filteredHistory,index:currentResourceIndex,teacher:isTeacherMode,sync:isSyncMode,hasPrev:hasPrevResource,hasNext:hasNextResource,onNavigate:handleNavigateResource,hideNavButtons:Boolean((isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer') || isSyncMode) || singleStudentResource,t,onUpdateResource,instanceId:getArtifactInstanceId(generatedContent),language:leveledTextLanguage})}
             </CDNModuleGate>
           )}
         </div>
-      {(activeView === 'word-sounds-generator' || wsGeneratorMinimized) && (
+      {isTeacherMode && !isWordSoundsMode && activeView !== 'word-sounds' && (activeView === 'word-sounds-generator' || wsGeneratorMinimized) && (
           <WordSoundsGenerator key={wordSoundsSetupReviewSession.key} syllableReviewSession={wordSoundsSetupReviewSession} isTeacherMode={isTeacherMode} isProbeMode={isProbeMode}
                currentUiLanguage={currentUiLanguage}
                initialCustomWords={wordSoundsInitialCustomWords}
@@ -45849,7 +48753,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           onOpenAlloSheet: (artifact) => openAlloSheet(artifact, 'fluency'),
           showFluencyConfetti, summarizeFluencyEvidence: window.summarizeFluencyEvidence, t, toggleFluencyRecording
       })}
-      {showGlobalLevelUp && <GlobalLevelUpModal AnimatedNumber={AnimatedNumber} ConfettiExplosion={ConfettiExplosion} adventureState={adventureState} handleSetShowGlobalLevelUpToFalse={handleSetShowGlobalLevelUpToFalse} t={t} />}
+      {showGlobalLevelUp && <GlobalLevelUpModal AnimatedNumber={AnimatedNumber} ConfettiExplosion={ConfettiExplosion} adventureState={showGlobalLevelUp === true ? adventureState : showGlobalLevelUp} handleSetShowGlobalLevelUpToFalse={handleSetShowGlobalLevelUpToFalse} t={t} />}
       {isTeacherMode && activeSessionCode && sessionData?.escapeRoomState?.mode === 'lesson-board' && sessionData.escapeRoomState.isActive && window.AlloModules?.LessonBoardHost && <window.AlloModules.LessonBoardHost sessionData={sessionData} activeSessionCode={activeSessionCode} appId={activeSessionAppId || appId} />}
       {isTeacherMode && activeSessionCode && sessionData?.escapeRoomState?.mode === 'connected-room' && sessionData.escapeRoomState.isActive && window.AlloModules?.ConnectedEscapeRoomHost && <window.AlloModules.ConnectedEscapeRoomHost sessionData={sessionData} activeSessionCode={activeSessionCode} appId={activeSessionAppId || appId} />}
       {escapeRoomState.showSettings && window.AlloModules && window.AlloModules.EscapeRoomDialogs && (
@@ -45876,16 +48780,16 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               liveBusy={!!(sessionData?.escapeRoomState?.isActive || sessionData?.quizState?.isActive)}
           />
       )}
-      {showSocraticChat && !isTeacherMode && !studentAiFeaturesHidden && studentProjectSettings.allowSocraticTutor && <SocraticChat alloBotRef={alloBotRef} chatStyles={chatStyles} dokLevel={dokLevel} handleSaveOfflineSocraticTakeaway={handleSaveOfflineSocraticTakeaway} handleSetShowSocraticChatToFalse={handleSetShowSocraticChatToFalse} handleSocraticSubmit={handleSocraticSubmit} handleSocraticTeachBackCheck={handleSocraticTeachBackCheck} handleToggleIsSocraticExpanded={handleToggleIsSocraticExpanded} handleToggleSocraticAutoRead={handleToggleSocraticAutoRead} handleToggleSocraticAutoSend={handleToggleSocraticAutoSend} isSocraticDictating={isSocraticDictating} isSocraticDragging={isSocraticDragging} isSocraticExpanded={isSocraticExpanded} isSocraticThinking={isSocraticThinking} recognitionRef={recognitionRef} renderFormattedText={renderFormattedText} setIsSocraticDictating={setIsSocraticDictating} setIsSocraticDragging={setIsSocraticDragging} setSocraticInput={setSocraticInput} socraticAutoRead={socraticAutoRead} socraticAutoSend={socraticAutoSend} socraticChatRef={socraticChatRef} socraticDragOffset={socraticDragOffset} socraticInput={socraticInput} socraticLivePos={socraticLivePos} socraticMessages={socraticMessages} socraticPosition={socraticPosition} socraticScrollRef={socraticScrollRef} socraticSourceText={(history.slice().reverse().find(h => h && h.type === 'analysis')?.data?.originalText) || inputText || ''} socraticTopic={sourceTopic || generatedContent?.title || ''} studentNickname={studentNickname} t={t} targetStandards={targetStandards} warnLog={warnLog} />}
+      {showSocraticChat && !isTeacherMode && !studentAiFeaturesHidden && studentProjectSettings.allowSocraticTutor && <SocraticChat alloBotRef={alloBotRef} chatStyles={chatStyles} dokLevel={dokLevel} handleSaveOfflineSocraticTakeaway={handleSaveOfflineSocraticTakeaway} handleSetShowSocraticChatToFalse={handleSetShowSocraticChatToFalse} handleSocraticSubmit={handleSocraticSubmit} handleSocraticTeachBackCheck={handleSocraticTeachBackCheck} handleToggleIsSocraticExpanded={handleToggleIsSocraticExpanded} handleToggleSocraticAutoRead={handleToggleSocraticAutoRead} handleToggleSocraticAutoSend={handleToggleSocraticAutoSend} isSocraticDictating={isSocraticDictating} isSocraticDragging={isSocraticDragging} isSocraticExpanded={isSocraticExpanded} isSocraticThinking={isSocraticThinking} onRoomTranscriptEvent={handleStudentAiRoomTranscriptEvent} recognitionRef={recognitionRef} renderFormattedText={renderFormattedText} roomAiPaused={liveAiRoomPaused} roomMonitorActive={!!activeSessionCode && studentAiPolicyForShare === 'student-byok'} setIsSocraticDictating={setIsSocraticDictating} setIsSocraticDragging={setIsSocraticDragging} setSocraticInput={setSocraticInput} socraticAutoRead={socraticAutoRead} socraticAutoSend={socraticAutoSend} socraticChatRef={socraticChatRef} socraticDragOffset={socraticDragOffset} socraticInput={socraticInput} socraticLivePos={socraticLivePos} socraticMessages={socraticMessages} socraticPosition={socraticPosition} socraticScrollRef={socraticScrollRef} socraticSourceText={(history.slice().reverse().find(h => h && h.type === 'analysis')?.data?.originalText) || inputText || ''} socraticTopic={sourceTopic || generatedContent?.title || ''} studentNickname={studentNickname} t={t} targetStandards={targetStandards} warnLog={warnLog} />}
       {isSocraticDragging && window.AlloModules?.SocraticChat?.DragLayer &&
         React.createElement(window.AlloModules.SocraticChat.DragLayer, {
           socraticDragOffset, socraticChatRef, socraticLivePos, setSocraticPosition, setIsSocraticDragging,
         })}
-      {!isZenMode && !showUDLGuide && (<>
+      {(!isZenMode || (studentTaskBar && !!readingToolsSlot)) && !showUDLGuide && (<>
       {/* 2026-06-12: pipeline + builder states added — the header help toggle
           is occluded by their z-[200] backdrops, so without these the "?" was
           unreachable exactly where 62 help anchors live. */}
-      {!runTour && isHelpMode && (
+      {!runTour && isHelpMode && placeHelpBanner(
         _tourRuntime?.HelpModeBanner ? (
           <_tourRuntime.HelpModeBanner {...{
             t, theme, setIsHelpMode, setSpotlightMessage, isTeacherMode, isIndependentMode,
@@ -45897,10 +48801,11 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             style={{ zIndex: 11045 }} onClick={exitHelpBanner}>{t('help_mode.exit_esc') || 'Exit (Esc)'}</button>
         )
       )}
-      {!runTour && !(pdfAuditResult || pdfAuditLoading) && (isHelpMode || (showWizard && hasSelectedRole && isTeacherMode && !isGateOpen) || isWordSoundsMode || isSyntaxGame || isMemoryGame || isCrosswordGame || isMatchingGame || isTimelineGame || isConceptSortGame || isReviewGame || escapeRoomState.isActive || isProjectSettingsOpen || showExportPreview) && (
+      {!runTour && !(pdfAuditResult || pdfAuditLoading) && !(showExportPreview && window.AlloModules?.ExportPreviewView) && (isHelpMode || (showWizard && hasSelectedRole && isTeacherMode && !isGateOpen) || (isWordSoundsMode && !studentSoundPractice) || isSyntaxGame || isMemoryGame || isCrosswordGame || isMatchingGame || isTimelineGame || isConceptSortGame || isReviewGame || escapeRoomState.isActive || isProjectSettingsOpen || showExportPreview) && placeBoardHelp(
       <button
         type="button"
         data-help-ignore="true"
+        aria-pressed={!!isHelpMode}
         onClick={(e) => { try { e.preventDefault(); e.stopPropagation(); } catch (_) {} handleToggleIsHelpMode(); }}
         aria-label={isHelpMode ? t('help_mode.deactivate') : t('help_mode.activate')}
         title={isHelpMode ? t('help_mode.deactivate') : t('help_mode.activate')}
@@ -45911,11 +48816,12 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         }`}
         style={{ fontSize: '16px', fontWeight: 900, lineHeight: 1 }}
       >
-        {isHelpMode ? <X size={18}/> : '?'}
+        {isHelpMode && !boardHelpSlot ? <X size={18}/> : '?'}
       </button>
       )}
       {(!isTeacherMode || !!generatedContent || !!String(inputText || '').trim() || isFabExpanded || isDictationMode || isStudyTimerRunning || readingRuler || focusMode || showVisualSupports) && (
-      <FabStack activeView={activeView} addToast={addToast} focusMode={focusMode} generatedContent={generatedContent} handleSetIsSyntaxGameToTrue={handleSetIsSyntaxGameToTrue} handleSetShowStudyTimerModalToTrue={handleSetShowStudyTimerModalToTrue} handleToggleFocusMode={handleToggleFocusMode} handleToggleIsFabExpanded={handleToggleIsFabExpanded} handleToggleReadingRuler={handleToggleReadingRuler} handleToggleShowSocraticChat={handleToggleShowSocraticChat} handleToggleVisualSupports={handleToggleVisualSupports} interactionMode={interactionMode} isCompareMode={isCompareMode} isDictationMode={isDictationMode} dictationStatus={dictationStatus} isFabExpanded={isFabExpanded} isFluencyMode={isFluencyMode} isLineFocusMode={isLineFocusMode} isStudyTimerRunning={isStudyTimerRunning} isTeacherMode={isTeacherMode} readingRuler={readingRuler} runTour={runTour} setFocusedParagraphIndex={setFocusedParagraphIndex} setInteractionMode={setInteractionMode} setIsCompareMode={setIsCompareMode} setIsDictationMode={setIsDictationMode} setIsFluencyMode={setIsFluencyMode} setIsLineFocusMode={setIsLineFocusMode} setRevisionData={setRevisionData} setSelectionMenu={setSelectionMenu} showSocraticChat={showSocraticChat} showVisualSupports={showVisualSupports} stopPlayback={stopPlayback} studentProjectSettings={studentProjectSettings} studentAiFeaturesHidden={studentAiFeaturesHidden} t={t} />
+      <FabStack placeLauncher={readingToolsSlot ? node => ReactDOM.createPortal(node, readingToolsSlot) : null}
+        activeView={activeView} addToast={addToast} focusMode={focusMode} generatedContent={generatedContent} handleSetIsSyntaxGameToTrue={handleSetIsSyntaxGameToTrue} handleSetShowStudyTimerModalToTrue={handleSetShowStudyTimerModalToTrue} handleToggleFocusMode={handleToggleFocusMode} handleToggleIsFabExpanded={handleToggleIsFabExpanded} handleToggleReadingRuler={handleToggleReadingRuler} handleToggleShowSocraticChat={handleToggleShowSocraticChat} handleToggleVisualSupports={handleToggleVisualSupports} interactionMode={interactionMode} isCompareMode={isCompareMode} isDictationMode={isDictationMode} dictationStatus={dictationStatus} isFabExpanded={isFabExpanded} isFluencyMode={isFluencyMode} isLineFocusMode={isLineFocusMode} isStudyTimerRunning={isStudyTimerRunning} isTeacherMode={isTeacherMode} readingRuler={readingRuler} runTour={runTour} setFocusedParagraphIndex={setFocusedParagraphIndex} setInteractionMode={setInteractionMode} setIsCompareMode={setIsCompareMode} setIsDictationMode={setIsDictationMode} setIsFluencyMode={setIsFluencyMode} setIsLineFocusMode={setIsLineFocusMode} setRevisionData={setRevisionData} setSelectionMenu={setSelectionMenu} showSocraticChat={showSocraticChat} showVisualSupports={showVisualSupports} stopPlayback={stopPlayback} studentProjectSettings={studentProjectSettings} studentAiFeaturesHidden={studentAiFeaturesHidden} t={t} />
       )}
       </>
       )}
@@ -45925,6 +48831,19 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
       {activeView === 'dashboard' && isTeacherMode && !isIndependentMode && !isParentMode && (<ErrorBoundary fallbackMessage="The teacher dashboard encountered an error. Please close and reopen.">
           <TeacherDashboard
               onClose={handleCloseDashboard}
+              writingProgressFor={reviewVersionsAvailable ? _alloWritingProgress : null}
+              onPlanQuizFollowUp={proposal => {
+                  const body = String(proposal?.body || '').trim().slice(0, 6000);
+                  if (!body) return false;
+                  const followUp = { title: String(proposal.title || 'Practice together').trim().slice(0, 140), body };
+                  // Receive only the teacher's learner-facing prose. Never
+                  // copy the private group or the dashboard record to a pack.
+                  setMbDirectionsDraft(prev => prev && (prev.title || prev.body || prev.due || prev.choiceBoard || prev.objectives?.length)
+                      ? { ...prev, incomingFollowUp: followUp } : followUp);
+                  handleCloseDashboard();
+                  setShowDirectionsComposer(true);
+                  return true;
+              }}
               dashboardData={dashboardData}
               setDashboardData={setDashboardData}
               addToast={addToast}
@@ -45967,26 +48886,43 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
       {/* Live Session Center: single teacher dock consolidating live activities */}
       {/* (poll / quick check / pictionary), guidance (pacing, groups, session) */}
       {/* and student help signals. Replaces the old per-feature floating buttons. */}
-      {isTeacherMode && activeSessionCode && (() => {
-        const dockSessionRef = doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode);
-        const rosterEntries = (sessionData && sessionData.roster) || {};
+      {isTeacherMode && (activeSessionCode || p2pLiveAdapter?.code) && (() => {
+        const isP2pUnifiedMode = !activeSessionCode && !!(p2pLiveAdapter && p2pLiveAdapter.code);
+        const dockSessionCode = activeSessionCode || p2pLiveAdapter?.code || '';
+        const dockSessionRef = activeSessionCode ? doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode) : null;
         const dockNow = Date.now();
+        const rosterEntries = isP2pUnifiedMode
+          ? Object.fromEntries((p2pLiveAdapter.peers || []).map(p => [p.peerId || p.id, {
+              name: p.codename || 'Student',
+              hand: !!p.handRaised,
+              signal: p.handRaised ? 'hand' : (p.needsMoreTime ? 'pace' : null),
+              signalAt: (p.handRaised || p.needsMoreTime) ? dockNow : 0,
+              viewingResourceId: p.currentResourceId || null,
+              lastSeen: p.lastSeen || dockNow,
+              rtc: !!p.verified,
+            }]))
+          : ((sessionData && sessionData.roster) || {});
+        const dockSessionData = isP2pUnifiedMode
+          ? { mode: p2pLiveAdapter.followTeacher ? 'sync' : 'async', roster: rosterEntries, attentionPaused: !!p2pLiveAdapter.attentionPaused, roomLocked: !!p2pLiveAdapter.roomLocked }
+          : sessionData;
+        const liveTransportLabel = isP2pUnifiedMode ? 'Direct P2P' : (mbLive ? 'Class Mailbox' : 'Firebase');
         const activeSignals = Object.keys(rosterEntries)
           .map(uid => ({ uid, entry: rosterEntries[uid] || {} }))
           .filter(({ entry }) => entry.signal && entry.signalAt && (dockNow - entry.signalAt) < LIVE_SIGNAL_FRESH_MS)
           .sort((a, b) => (b.entry.signalAt || 0) - (a.entry.signalAt || 0));
         const recentHavenRecognition = buildAlloHavenRecognitionAudit(rosterEntries, 8);
-        const liveOrganizer = sessionData?.interactiveOrganizer || null;
+        const liveOrganizer = dockSessionData?.interactiveOrganizer || null;
         const liveOrganizerSummary = summarizeLiveOrganizerProgress({ roster: rosterEntries, interactiveOrganizer: liveOrganizer });
         const retryableLiveOrganizerUids = getRetryableLiveOrganizerUids({ roster: rosterEntries, interactiveOrganizer: liveOrganizer });
         const signalMeta = (id) => LIVE_SIGNAL_OPTIONS.find(o => o.id === id) || { emoji: '✋', label: id };
         const clearSignal = (uid) => {
+          if (!dockSessionRef) return;
           writeToSession(dockSessionRef, { [`roster.${uid}.signal`]: null, [`roster.${uid}.signalAt`]: null }).catch(() => {});
         };
         const dockCardStyle = { display:'flex', alignItems:'center', gap:8, width:'100%', minHeight:44, textAlign:'left', padding:'0.5rem 0.6rem', borderRadius:8, border:'1px solid #e2e8f0', background:'white', cursor:'pointer', fontSize:'0.82rem', fontWeight:600, color:'#0f172a' };
         const dockGroupLabel = { fontSize:'0.68rem', fontWeight:800, textTransform:'uppercase', letterSpacing:'0.05em', color:'#64748b', margin:'0.6rem 0 0.3rem 0' };
         const dockRosterCount = Object.keys(rosterEntries).length;
-        const hideFloatingDockPill = isFabExpanded || showLiveDock || showTeachingWorkspace || showSessionModal || showLivePollingPanel || showPictionaryHost || showGroupModal || showLiveSharePanel;
+        const hideFloatingDockPill = isFabExpanded || showLiveDock || showTeachingWorkspace || showSessionModal || showLivePollingPanel || showPictionaryHost || showGroupModal || (showLiveSharePanel && !isP2pUnifiedMode);
         return (
           <>
             <button
@@ -46011,19 +48947,22 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         __alloOverlay={false}
         __alloOnClose={() => setShowLiveDock(false)}
         {...{
-        ALLOHAVEN_CLASSROOM_REWARD_REASONS, ALLOHAVEN_RECOGNITION_CAPS, CLASS_GOAL_TEMPLATES, LIVE_SIGNAL_FRESH_MS, TEACHER_ONLY_TYPES, _alloMbBridgeActive, _alloStudentSafeResources, activeSessionAppId, activeSessionCode,
+        ALLOHAVEN_CLASSROOM_REWARD_REASONS, ALLOHAVEN_RECOGNITION_CAPS, CLASS_GOAL_TEMPLATES, LIVE_SIGNAL_FRESH_MS, TEACHER_ONLY_TYPES, _alloMbBridgeActive, _alloStudentSafeResources, activeSessionAppId, activeSessionCode: dockSessionCode,
         activeSignals, activeUnitId, activeView, addToast, adventureState, broadcastInteractiveOrganizer, checklistMarks, classGoalDraft,
         classifyLiveRosterPresence, clearSignal, dockCardStyle, dockGroupLabel, dockNow, evaluateClassGoalProgress, formatTime, generatedContent,
         getAlloHavenSessionRecognitionTokens, getDefaultTitle, getFilteredHistory, getIconForType, getWordSoundsPortableAudioCoverage, handleAssignStudent, handleAwardClassGoal, handleAwardIndependentGoal, handleCreateGroup, handleDeleteGroup, handleRecognizeStudent,
-        handleRecognizeStudents, handleReleaseStudentResources, handleRestoreView, handleSetGroupResource, handleSetIsZenModeToTrue, handleSetShowGroupModalToTrue, handleSetShowStudyTimerModalToTrue, handleSetStudentResource,
-        handleSetStudentsResource, handleUpdateHavenRecognitionConfig, havenConfigBusy, havenRecognitionConfig, havenRewardAmount, havenRewardBusy, havenRewardDraftsRef, havenRewardReasonId,
+        handleRecognizeStudents, handleReleaseStudentResources, handleRemoveLiveStudent: isP2pUnifiedMode ? (uid => p2pLiveAdapter.removeStudent(uid)) : handleRemoveLiveStudent, handleRestoreView, handleSetGroupResource, handleSetIsZenModeToTrue, handleSetShowGroupModalToTrue, handleSetShowStudyTimerModalToTrue, handleSetStudentResource: isP2pUnifiedMode ? (uid => p2pLiveAdapter.pushCurrentResource(uid)) : handleSetStudentResource,
+        handleSetStudentsResource, handleToggleLiveAttentionPause: isP2pUnifiedMode ? p2pLiveAdapter.toggleAttentionPause : handleToggleLiveAttentionPause, handleToggleLiveHandChime: isP2pUnifiedMode ? p2pLiveAdapter.toggleHandChime : handleToggleLiveHandChime, handleToggleLiveRoomLock: isP2pUnifiedMode ? p2pLiveAdapter.toggleRoomLock : handleToggleLiveRoomLock, handleUpdateHavenRecognitionConfig, liveAttentionPaused: isP2pUnifiedMode ? p2pLiveAdapter.attentionPaused : liveAttentionPaused, liveHandChimeEnabled: isP2pUnifiedMode ? p2pLiveAdapter.handChime : liveHandChimeEnabled, liveRoomLocked: isP2pUnifiedMode ? p2pLiveAdapter.roomLocked : liveRoomLocked, liveTransportLabel,
+        onOpenCodeModal: isP2pUnifiedMode ? () => { p2pLiveAdapter.openProjectorQr(); setShowLiveSharePanel(true); } : undefined,
+        onOpenConnectionDrawer: isP2pUnifiedMode ? () => { p2pLiveAdapter.openConnectionDrawer(); setShowLiveSharePanel(true); setP2pExpandRequestId(n => n + 1); } : undefined,
+        havenConfigBusy, havenRecognitionConfig, havenRewardAmount, havenRewardBusy, havenRewardDraftsRef, havenRewardReasonId,
         havenRewardReceipt, history, interactiveOrganizerRetrying, interactiveOrganizerSync, isStudyTimerRunning, launchPreparedLiveInteraction, liveActivitySnapshots, liveAudioStatusNow,
         liveDockPanelRef, liveOrganizer, liveOrganizerSummary, livePresenterCuesByResourceId, liveSessionQaEnabled, normalizeClassGoal, normalizeClassGoals, normalizeLiveOrganizerProgress, onOpenLiveShare: () => { setShowLiveDock(false); setShowLiveSharePanel(true); },
         openChecklistGoalId, openLiveActivityDashboard, recentHavenRecognition, resolveClassGoalTeamUids, resolveLiveStudentResourceTarget, resolveWordSoundsAudioDeliveryState, retryInteractiveOrganizerStudents, retryableLiveOrganizerUids,
-        retryMailboxImagesForStudent, getPreparedMailboxResource: item => mbPreparedImagesRef.current.get(item)?.resource || null, mailboxImageVersion: Number(mbConfig?.v || 0), rosterEntries, rosterKey, sessionData, setActiveView, setChecklistMarks, setClassGoalDraft, setHavenRewardAmount, setHavenRewardReasonId,
+        retryMailboxImagesForStudent, getPreparedMailboxResource: item => mbPreparedImagesRef.current.get(item)?.resource || null, mailboxImageVersion: Number(mbConfig?.v || 0), rosterEntries, rosterKey, sessionData: dockSessionData, setActiveView, setChecklistMarks, setClassGoalDraft, setHavenRewardAmount, setHavenRewardReasonId,
         setIsWordSoundsMode, setLivePollPreset, setLiveSessionQaEnabled, setOpenChecklistGoalId, setPictionaryInitialMode, setPictionaryPreparedInteraction, setRosterKey, setShowHavenRewardAudit,
         setShowLiveDock, setShowLivePollingPanel, setShowPictionaryHost, setShowSessionModal, setWordSoundsAutoReview, showHavenRewardAudit, signalMeta, studyTimeLeft,
-        t, toggleSessionMode, units, updateLivePresenterCue, requestEndLiveSession, onOpenTeachingWorkspace: () => openTeachingWorkspace()
+        t, toggleSessionMode: isP2pUnifiedMode ? p2pLiveAdapter.toggleFollowTeacher : toggleSessionMode, units, updateLivePresenterCue, requestEndLiveSession: isP2pUnifiedMode ? () => { p2pLiveAdapter.endSession(); setShowLiveDock(false); setShowLiveSharePanel(false); } : requestEndLiveSession, onOpenTeachingWorkspace: () => openTeachingWorkspace()
         }}
       />
               </div>
@@ -46034,44 +48973,40 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
       {isTeacherMode && showTeachingWorkspace && teachingWorkspaceSequence && (
         <div
           role="presentation"
-          onMouseDown={(event) => { if (event.target === event.currentTarget) setShowTeachingWorkspace(false); }}
+          onMouseDown={(event) => { if (event.target === event.currentTarget) { event.preventDefault(); if (teachingCloseRef.current) teachingCloseRef.current(); else closeTeachingWorkspace(); } }}
           style={{position:'fixed',inset:0,zIndex:9998,display:'flex',alignItems:'center',justifyContent:'center',padding:'clamp(0.75rem, 3vh, 2rem)',background:'rgba(15,23,42,0.62)'}}
         >
           <div style={{width:'min(1200px, calc(100vw - 1.5rem))',maxHeight:'calc(100dvh - 1.5rem)',overflowY:'auto'}}>
-            <CDNModuleGate moduleKey="TeachingWorkspaceView" loaderName="__alloLazyTeachingWorkspaceView" displayName="Teaching Workspace" onClose={() => setShowTeachingWorkspace(false)} t={t}>
+            <CDNModuleGate moduleKey="TeachingWorkspaceCore" loaderName="__alloLazyTeachingWorkspaceCore" accessibleModal displayName="Teaching Workspace" onClose={closeTeachingWorkspace} t={t}>
+              {(core) => <CDNModuleGate moduleKey="TeachingWorkspaceView" loaderName="__alloLazyTeachingWorkspaceView" accessibleModal displayName="Teaching Workspace" onClose={closeTeachingWorkspace} t={t}>
               {(View) => React.createElement(View, {
-                React,
+                React, core, t, useDeviceLibrary: true, closeRequestRef: teachingCloseRef,
+                key: (activeSessionCode || 'rehearse') + '-' + teachingLaunch.key,
                 sequence: teachingWorkspaceSequence,
-                savedSequences: (() => {
-                  try {
-                    const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
-                    return Object.values(store || {}).filter(x => x && x.id && Array.isArray(x.steps));
-                  } catch (_) { return []; }
-                })(),
-                onSelectSequence: (seqId) => {
-                  try {
-                    const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
-                    if (store && store[seqId]) setTeachingWorkspaceSequence(store[seqId]);
-                  } catch (_) {}
+                returnToDirections: teachingLaunch.preview,
+                onSelectSequence: (seqId, lesson) => {
+                  if (!lesson || seqId !== lesson.id) return;
+                  setTeachingWorkspaceIntake(null);
+                  setTeachingLaunch(prev => ({ ...prev, key: generateUUID() }));
+                  setTeachingWorkspaceSequence(lesson);
                 },
-                onResetSequence: () => {
-                  try {
-                    const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
-                    if (teachingWorkspaceSequence && teachingWorkspaceSequence.id && store[teachingWorkspaceSequence.id]) {
-                      delete store[teachingWorkspaceSequence.id];
-                      localStorage.setItem('alloflow_teaching_sequences_v1', JSON.stringify(store));
-                    }
-                  } catch (_) {}
-                  openTeachingWorkspace();
-                },
-                resources: history,
-                digitalSuggestions: teachingWorkspaceDigitalSuggestions,
-                initialMode: activeSessionCode ? 'live' : 'rehearse',
-                onClose: () => setShowTeachingWorkspace(false),
+                onNewSequence: teachingLaunch.preview ? null : () => openTeachingWorkspace(),
+                resources: _alloStudentSafeResources(getFilteredHistory()),
+                digitalSuggestions: currentTeachingIntake?.items || [],
+                initialStepId: currentTeachingIntake?.stepId,
+                pollReturnRef: activeSessionCode ? teachingPollReturnRef : null,
+                initialMode: activeSessionCode && !teachingLaunch.rehearse ? 'live' : 'rehearse',
+                onClose: closeTeachingWorkspace,
                 onOpenResource: (res) => { if (!res) return; setShowTeachingWorkspace(false); handleRestoreView(res); },
-                onUpdateSequence: saveTeachingSequence,
-                onLaunchOpenResponse: activeSessionCode ? (step) => {
+                onUpdateSequence: setTeachingWorkspaceSequence,
+                onLaunchOpenResponse: activeSessionCode ? (step, retainedIds = []) => {
+                  setTeachingWorkspaceIntake({
+                    session: activeSessionCode,
+                    stepId: step.stepId,
+                    items: (currentTeachingIntake?.items || []).filter(item => retainedIds.includes(item.id)),
+                  });
                   setLivePollPreset({
+                    source: 'teaching-workspace',
                     type: 'freetext',
                     prompt: (step && step.publicPrompt) || 'Share your thinking in your own words.',
                     afterSubmitMode: 'wait',
@@ -46089,18 +49024,62 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                   addToast('Saved "' + (version.title || 'Class version') + '" to Class & Materials.', 'success');
                 },
               })}
+              </CDNModuleGate>}
             </CDNModuleGate>
           </div>
         </div>
       )}
       {isTeacherMode && activeSessionCode && showLivePollingPanel && !window.AlloModules?.LivePolling?.HostPanel &&
-        <CDNModuleGate loaderName="__alloLazyLivePolling" moduleKey="LivePolling.HostPanel" displayName="Live Polling" onClose={() => setShowLivePollingPanel(false)} t={t} />}
+        <CDNModuleGate loaderName="__alloLazyLivePolling" moduleKey="LivePolling.HostPanel" displayName="Live Polling" onClose={closeLivePollAndResume} t={t} />}
+      {isTeacherMode && !activeSessionCode && showLivePollingPanel && showFamilySurveyDeepLink && (
+        <CDNModuleGate
+          loaderName="__alloLazyLivePolling"
+          moduleKey="LivePolling.DistrictFamilySurveyPanel"
+          displayName="12-Language Family & Climate Survey"
+          isOpen
+          onClose={() => { setShowLivePollingPanel(false); setShowFamilySurveyDeepLink(false); }}
+          t={t}
+        >
+          {(SurveyPanel) => (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Multilingual Family & Climate Survey"
+              style={{
+                position: 'fixed', inset: 0, zIndex: 10040,
+                background: 'rgba(15, 23, 42, 0.72)', display: 'flex',
+                alignItems: 'center', justifyContent: 'center', padding: '16px'
+              }}
+            >
+              <div style={{
+                width: '100%', maxWidth: '980px', maxHeight: '90vh', overflowY: 'auto',
+                background: '#ffffff', color: '#0f172a', borderRadius: '14px',
+                border: '1px solid #cbd5e1', boxShadow: '0 20px 50px rgba(0, 0, 0, 0.35)',
+                padding: '20px'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '12px', paddingBottom: '10px', borderBottom: '1px solid #e2e8f0' }}>
+                  <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>Multilingual Family &amp; Climate Survey</h2>
+                  <button
+                    type="button"
+                    onClick={() => { setShowLivePollingPanel(false); setShowFamilySurveyDeepLink(false); }}
+                    aria-label="Close Multilingual Family & Climate Survey"
+                    style={{ padding: '6px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#f8fafc', color: '#0f172a', fontWeight: 700, cursor: 'pointer' }}
+                  >
+                    Close
+                  </button>
+                </div>
+                {React.createElement(SurveyPanel, { districtName: 'Portland Public Schools' })}
+              </div>
+            </div>
+          )}
+        </CDNModuleGate>
+      )}
       {isTeacherMode && activeSessionCode && window.AlloModules && window.AlloModules.LivePolling && window.AlloModules.LivePolling.HostPanel &&
         React.createElement(window.AlloModules.LivePolling.HostPanel, {
           key: 'live-poll-host:' + activeSessionCode,
           sessionCode: activeSessionCode,
           isOpen: showLivePollingPanel,
-          onClose: () => { setShowLivePollingPanel(false); setLivePollPreset(prev => (prev && prev.source === 'adventure-free-response') ? prev : null); },
+          onClose: closeLivePollAndResume,
           // One-tap presets from the Live Session Center (e.g. Quick Check /
           // Word Cloud / Feedback Response) seed the existing composer.
           initialPoll: livePollPreset,
@@ -46117,13 +49096,19 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           onSendToStudents: (uids, resourceId) => handleSetStudentsResource(uids, resourceId),
           onSendToGroup: (groupId, resourceId) => handleSetGroupResource(groupId, resourceId),
           onSendToTeachingWorkspace: (item) => {
-            if (!item || !item.text) return;
-            setTeachingWorkspaceDigitalSuggestions(prev => prev.concat([{
-              id: item.id || ('dig-' + Date.now().toString(36)),
-              text: String(item.text).trim(),
-            }]));
+            if (!item || !String(item.text || '').trim()) return;
+            const returning = livePollPreset?.source === 'teaching-workspace' && currentTeachingIntake && teachingWorkspaceSequence;
+            const id = item.id || ('dig-' + Date.now().toString(36));
+            const items = returning ? currentTeachingIntake.items.filter(previous => previous.id !== id) : [];
             setShowLivePollingPanel(false);
-            openTeachingWorkspace();
+            if (livePollPreset?.source === 'teaching-workspace') setLivePollPreset(null);
+            if (returning) setShowTeachingWorkspace(true);
+            else openTeachingWorkspace();
+            setTeachingWorkspaceIntake({
+              session: activeSessionCode,
+              stepId: returning ? currentTeachingIntake.stepId : '',
+              items: items.concat([{ id, text: String(item.text).trim().slice(0, 600) }]),
+            });
           },
           transportKind: (mbLive || _alloMbBridgeActive()) ? 'mailbox' : 'firebase',
           sessionStartedAt: (() => {
@@ -46277,10 +49262,14 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
       {/* Help signals moved into the header's Live popover (2026-09-14); see the
           liveStatus.signals prop on HeaderBar. */}
       {/* ── BridgeSendModal extracted to view_gemini_bridge_module.js (CDN) ── */}
-      {(bridgeSendOpen && isTeacherMode) && window.AlloModules && window.AlloModules.BridgeSendModal && React.createElement(window.AlloModules.BridgeSendModal, {
+      {bridgeSendOpen && isTeacherMode && <CDNModuleGate moduleKey="BridgeSendModal" accessibleModal modalZIndex={99999}
+          displayName={t('educator_hub.bridge_title', 'Family Bridge')} hintVariant="short" onClose={() => setBridgeSendOpen(false)} t={t}>
+        {BridgeSendModal => React.createElement(BridgeSendModal, {
+          key: bridgeSendOpen === 'conversation' ? 'family' : 'send',
+          conversationOnly: bridgeSendOpen === 'conversation',
           activeSessionAppId, activeSessionCode, addToast, appId, bridgeChatMessages, bridgeChatOpen,
           bridgeF2FCustomLangA, bridgeF2FCustomLangB, bridgeF2FLang, bridgeF2FListening, bridgeF2FTeacherLang,
-          bridgeF2FTranslating, bridgeHistory, bridgeHistoryOpen, bridgeOverrideGroups, bridgeSendOpen,
+          bridgeF2FTranslating, bridgeHistory, bridgeHistoryOpen, bridgeOverrideGroups, bridgeSendOpen: !!bridgeSendOpen,
           bridgeSending, callGemini, callGeminiImageEdit, db, deleteField,
           doc, generatedContent, gradeLevel, handleAudio: handleSpeak, isTeacherMode,
           leveledTextLanguage, outputLanguagePreference, nativeLanguageDefaultsVersion: 1, appLanguage: currentUiLanguage, rosterKey, setBridgeChatMessages, setBridgeChatOpen, setBridgeF2FCustomLangA,
@@ -46288,7 +49277,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           setBridgeHistory, setBridgeHistoryOpen, setBridgeMessage, setBridgeOverrideGroups, setBridgeSendOpen,
           setBridgeSending, setBridgeTermsSaved, t, theme, updateDoc,
           user, warnLog
-      })}
+        })}
+      </CDNModuleGate>}
       {/* ── BridgeMessageModal extracted to view_gemini_bridge_module.js (CDN) ── */}
       {(bridgeMessage) && window.AlloModules && window.AlloModules.BridgeMessageModal && React.createElement(window.AlloModules.BridgeMessageModal, {
           activeSessionAppId, activeSessionCode, addToast, bridgeActiveLanguage, bridgeKaraokeIndex,
@@ -46354,6 +49344,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         <CDNModuleGate moduleKey="SubmissionInbox.SubmissionInbox" isOpen onClose={() => setIsSubmissionInboxOpen(false)} icon="📥" displayName="Submission inbox" t={t}>{(C) => (
           <C
             isOpen={isSubmissionInboxOpen}
+            initialPanel={inboxRequest?.panel}
+            initialRubricText={inboxRequest?.rubricText}
             onClose={() => setIsSubmissionInboxOpen(false)}
             rosterKey={rosterKey}
             t={t}
@@ -46600,8 +49592,9 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
       <StudentSubmitModal
           isOpen={showSubmitModal}
           onClose={handleCloseSubmitModal}
-          onSubmit={handleSubmitAssignment}
-          history={history}
+          onSubmit={submitLessonWork}
+          writingSummary={showSubmitModal && canReviewWriting ? lessonWritingSummary() : null}
+          history={showSubmitModal && window.AlloModules?.HostHandlers ? _alloHostHandlers().getSubmissionResources?.() || history : history}
           currentNickname={studentNickname || studentProjectSettings.nickname}
           submissionMethod={!mbStudent?.liveOnly && (mbStudent || mbHostedAssignment) ? 'mailbox' : 'download'}
           submissionContext={mbStudent?.liveOnly ? 'standard-live' : mbStudent ? 'mailbox-live' : mbHostedAssignment ? 'mailbox-homework' : activeSessionCode ? 'standard-live' : 'file'}
@@ -46936,6 +49929,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               globalPoints={globalPoints}
               globalLevel={globalLevel}
               history={history}
+              studentResponses={studentResponses}
+              studentProgressLog={studentProgressLog}
               wordSoundsHistory={wordSoundsHistory}
               phonemeMastery={phonemeMastery}
               wordSoundsBadges={wordSoundsBadges}
@@ -47060,7 +50055,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           guidedMode, so a pathway picked before the recovery decision was silently
           undone by the restore that followed. Return users decide about saved work
           first, then choose a pathway. */}
-      {!isCommunityCatalogOpen && !catalogDeepLinkActive && isAppReady && canvasRecoveryDecisionMade && !hasSelectedMode && !shellDeepLinkTool && window.AlloModules && window.AlloModules.LaunchPadView && !lessonDeepLinkActive && !lessonFileHandoffActive && !runTour && React.createElement(window.AlloModules.LaunchPadView, {
+      {!isCommunityCatalogOpen && !catalogDeepLinkActive && isAppReady && canvasRecoveryDecisionMade && !hasSelectedMode && !shellDeepLinkTool && !ppsLaunchTarget && window.AlloModules && window.AlloModules.LaunchPadView && !lessonDeepLinkActive && !lessonFileHandoffActive && !runTour && React.createElement(window.AlloModules.LaunchPadView, {
           t, micBannerDismissed, _isCanvasEnv, micPermissionStatus, APP_CONFIG,
           requestMicPermission,
           enableVoiceAccess: enableGlobalVoiceAccess,
@@ -47129,10 +50124,15 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         </div>
       )}
       {isBotVisible && !_remediationMode && !liveShareStudentParams && (
-          <AlloBot
+          // Leave the live teacher channel intact. During individual listening
+          // practice the assistant's greeting and tips can mask the target word.
+          (!studentSoundPractice || !!activeSessionCode) && <AlloBot
             ref={alloBotRef}
-            canPlayIntro={canPlayBotIntro && isBotVisible && hasSelectedRole && !guidedMode && !lessonMapMode && !_alloGuideOnScreen && _alloHelpTipSettled}
-            suppressProactiveTips={!!(isTeacherMode && lessonMapMode && !showUDLGuide)}
+            lowerBehindModal={showLiveDock} lessonResourceBar={lessonResourceBar} lessonMapVoiceSlot={lessonMapVoiceSlot}
+            studentActivityShell={isZenMode && studentActivityFocus}
+            placeLessonControls={lessonVoiceRow ? controls => ReactDOM.createPortal(controls, lessonVoiceRow) : null}
+            canPlayIntro={canPlayBotIntro && isBotVisible && hasSelectedRole && !guidedMode && !lessonMapMode && !showLearningHub && !showStemLab && !studentLessonActivity && !_alloGuideOnScreen && _alloHelpTipSettled}
+            suppressProactiveTips={!!(showLearningHub || showStemLab || studentLessonActivity || (isTeacherMode && lessonMapMode && !showUDLGuide))}
             topic={sourceTopic || inputText || t('common.this_topic')}
             mood={isProcessing || isChatProcessing ? 'thinking' : 'idle'}
             generationType={isProcessing ? (alloGenerationType || activeView) : (isChatProcessing ? 'chat' : null)}
@@ -47186,43 +50186,13 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             onBotIntroSeen={handleBotIntroSeen}
           />
       )}
-      {(!isCanvas || isCloudSyncEnabled) && !((saveChipHidden || pdfAuditResult || pdfAuditLoading) && !_saveChipIsWarning) && (
-      <div role="status" aria-live="polite" aria-atomic="true" className="fixed bottom-4 left-4 z-[1000] pointer-events-none select-none bg-white max-w-[calc(100vw-2rem)] rounded-xl px-4 py-2 shadow-lg border border-slate-400 flex flex-wrap items-center gap-3 text-[11px] font-black uppercase tracking-widest transition-all duration-500">
-          {studentWorkStatus === 'conflict' ? (
-               <span className="text-amber-900">{_saveChipText('status.work_conflict', 'Not saved — review conflicting changes above')}</span>
-          ) : studentWorkStatus === 'error' ? (
-               <>
-                   <span className="text-red-700">{_saveChipText('status.work_save_failed', 'Save failed. Keep this page open.')}</span>
-                   <button type="button" onClick={retryStudentWorkSave} className="pointer-events-auto min-h-11 rounded-lg border border-red-700 px-3 py-2 text-red-800 focus-visible:ring-2 focus-visible:ring-red-700">{_saveChipText('studio_response.retry_save', 'Try saving again')}</button>
-               </>
-          ) : isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'error' ? (
-               <span className="text-red-700">{_saveChipText('status.cloud_save_failed', 'Cloud sync failed. Your work is not confirmed in the cloud.')}</span>
-          ) : (isDraftSaving || pendingSync || studentWorkStatus === 'saving' || (isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'syncing')) ? (
-               <>
-                   <span className="relative flex h-2.5 w-2.5">
-                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                     <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
-                   </span>
-                   <span className="text-red-600 animate-pulse">{t('status.unsaved')}</span>
-               </>
-          ) : isStorageDisabled && !isCanvas ? (
-               <>
-                   <span className="w-2.5 h-2.5 rounded-full bg-red-400 shadow-[0_0_10px_rgba(248,113,113,0.6)]"></span>
-                   <span className="text-red-600">{t('status.storage_disabled')}</span>
-               </>
-          ) : (
-               <>
-                   <span className={`w-2.5 h-2.5 rounded-full shadow-[0_0_10px_rgba(34,197,94,0.6)] transition-all duration-500 ${isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'saved' ? 'bg-blue-500 shadow-blue-500/50' : 'bg-green-500'}`}></span>
-                   <span className={isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'saved' ? 'text-blue-700' : 'text-green-700'}>
-                       {isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'saved' ? t('status.cloud_saved') : t('status.saved_device')}
-                   </span>
-</>
-          )}
-      </div>
-      )}
         {/* ── Export Preview & Customization Modal — extracted to view_export_preview_module.js (CDN) ── */}
-        {showExportPreview && window.AlloModules && window.AlloModules.ExportPreviewView && React.createElement(window.AlloModules.ExportPreviewView, {
+        {showExportPreview && !waitingForBuilderCards && window.AlloModules && window.AlloModules.ExportPreviewView && React.createElement(window.AlloModules.ExportPreviewView, {
           BUILT_IN_PRESETS, FONT_OPTIONS, STYLE_SEEDS, _ensureDiffLib, a11yInspectMode,
+          verifyBuilderReturn,
+          getDriveMailbox: () => mbBusy || !mbConfig?.driveVerified ? null : mbConfig,
+          onToggleBuilderHelp: isZenMode || showUDLGuide || runTour || pdfAuditResult || pdfAuditLoading ? null : handleToggleIsHelpMode,
+          builderHelpActive: isHelpMode,
           addToast, agentActivityLog, agentLogFullView, applyExportPreset, auditOutputAccessibility,
           customExportCSS, deleteExportPreset, diffLibReady, executeExportFromPreview, expertCommandInput,
           exportAuditLoading, exportAuditResult, exportConfig, exportPresets, exportPreviewMode,
@@ -47246,7 +50216,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             honored while view_export_preview_module.js loads, and a failed CDN load
             explains itself with a targeted Retry instead of rendering nothing.
             Re-renders arrive from the alloflow:module-registry-changed listener. */}
-        {showExportPreview && !(window.AlloModules && window.AlloModules.ExportPreviewView) && (() => {
+        {showExportPreview && (waitingForBuilderCards || !(window.AlloModules && window.AlloModules.ExportPreviewView)) && (() => {
           const _exportPreviewEntry = (window.__alloModuleRegistry && (window.__alloModuleRegistry.ExportPreviewView || window.__alloModuleRegistry.DocPipelineModule)) || null;
           const _exportPreviewFailed = !!(_exportPreviewEntry && _exportPreviewEntry.status === 'failed');
           return (
@@ -47478,9 +50448,18 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                   setShowStemLab, setStemLabTab, setStemLabTool
             })}
         </CDNModuleGate>
-        {showEducatorHub && isTeacherMode && <EducatorHubModal isTeacherMode={isTeacherMode} setShowRecentQrShares={setShowRecentQrShares} addToast={addToast} openSchoolRewards={handleOpenSchoolRewards} openCommunicationsStudio={() => { if (typeof window.__alloLazyCommunicationsStudio === 'function') { try { window.__alloLazyCommunicationsStudio(); } catch (_) {} } setIsCommunicationsStudioOpen(true); }} beginPdfDocumentIntake={startNewPdfAudit} handleFileUpload={handleFileUpload} isPdfDocumentIntakeCurrent={isPdfDocumentIntakeCurrent} setPdfBatchSummary={setPdfBatchSummary} openExportPreview={openExportPreview} pdfAuditResult={pdfAuditResult} pdfFixLoading={pdfFixLoading} pdfFixResult={pdfFixResult} setIsAccessibilityLabOpen={setIsAccessibilityLabOpen} setIsCommunityCatalogOpen={setIsCommunityCatalogOpen} setIsDynamicAssessmentOpen={setIsDynamicAssessmentOpen} setIsSymbolStudioOpen={setIsSymbolStudioOpen} setPdfAuditResult={setPdfAuditResult} setPdfBatchMode={setPdfBatchMode} setPdfBatchQueue={setPdfBatchQueue} setPendingPdfBase64={setPendingPdfBase64} setPendingPdfFile={setPendingPdfFile} setBridgeSendOpen={setBridgeSendOpen} setShowBehaviorLens={setShowBehaviorLens} openBehaviorLensPractice={() => { setBehaviorLensInitialMode('practice'); setShowBehaviorLens(true); }} setShowClassAnalytics={setShowClassAnalytics} setIsResearchSuiteOpen={setIsResearchSuiteOpen} setShowEducatorHub={setShowEducatorHub} setShowReportWriter={setShowReportWriter} setIsAdminHubOpen={(v) => { if (v && typeof window.__alloLazyAdminHub === 'function') { try { window.__alloLazyAdminHub(); } catch (_) {} } setIsAdminHubOpen(v); }} setShowCinematicStudio={setShowCinematicStudio} setIsVideoStudioOpen={setIsVideoStudioOpen} setIsAlloStudioOpen={setIsAlloStudioOpen} setShowBrandProfileEditor={setShowBrandProfileEditor} setShowStemLab={setShowStemLab} setShowMindMap={setShowMindMap} setStemLabTool={setStemLabTool} setLabToolData={setLabToolData} openWhiteboard={openWhiteboard} startLessonFlow={() => { try { setIsBotVisible(true); } catch (_) {} try { setShowUDLGuide(true); } catch (_) {} handleAutoFillToggle({ target: { checked: true } }); }} showEducatorHub={showEducatorHub} t={t} isParentMode={isParentMode} isIndependentMode={isIndependentMode} />}
+        {showEducatorHub && isTeacherMode && <EducatorHubModal isTeacherMode={isTeacherMode} setShowRecentQrShares={setShowRecentQrShares} addToast={addToast} openSchoolRewards={handleOpenSchoolRewards}
+          userRole={isSpecialistMode ? 'specialist' : ''} openTeachingWorkspace={openTeachingWorkspace} openTeacherDashboard={handleSetActiveViewToDashboard}
+          openFamilyConversation={() => setBridgeSendOpen('conversation')}
+          openSymbolStudioAt={tab => setIsSymbolStudioOpen(true, tab)}
+          openTextAdaptation={openTextAdaptation}
+          openSubmissionInbox={canUseEducatorInbox ? openEducatorInbox : undefined}
+          rehearsalGuides={isParentMode || isIndependentMode ? [] : _alloStudentSafeResources(getFilteredHistory()).filter(row => row.type === 'directions' && _alloNormalizeDirectionsData(row.data).body.trim())
+            .reverse().map(row => ({ id: String(row.id), title: row.title || t('directions.title') || 'Lesson Directions' }))}
+          openDirectionsComposer={() => { setMbDirectionsDraft(prev => prev || {}); setShowDirectionsComposer(true); }}
+          openCommunicationsStudio={() => { if (typeof window.__alloLazyCommunicationsStudio === 'function') { try { window.__alloLazyCommunicationsStudio(); } catch (_) {} } setIsCommunicationsStudioOpen(true); }} beginPdfDocumentIntake={startNewPdfAudit} handleFileUpload={handleFileUpload} isPdfDocumentIntakeCurrent={isPdfDocumentIntakeCurrent} setPdfBatchSummary={setPdfBatchSummary} openExportPreview={openExportPreview} pdfAuditResult={pdfAuditResult} pdfFixLoading={pdfFixLoading} pdfFixResult={pdfFixResult} setIsAccessibilityLabOpen={setIsAccessibilityLabOpen} setIsCommunityCatalogOpen={setIsCommunityCatalogOpen} setIsDynamicAssessmentOpen={setIsDynamicAssessmentOpen} setIsSymbolStudioOpen={setIsSymbolStudioOpen} setPdfAuditResult={setPdfAuditResult} setPdfBatchMode={setPdfBatchMode} setPdfBatchQueue={setPdfBatchQueue} setPendingPdfBase64={setPendingPdfBase64} setPendingPdfFile={setPendingPdfFile} setBridgeSendOpen={setBridgeSendOpen} setShowBehaviorLens={setShowBehaviorLens} openBehaviorLensPractice={() => { setBehaviorLensInitialMode('practice'); setShowBehaviorLens(true); }} setShowClassAnalytics={setShowClassAnalytics} setIsResearchSuiteOpen={setIsResearchSuiteOpen} setShowEducatorHub={setShowEducatorHub} setShowReportWriter={setShowReportWriter} setIsAdminHubOpen={(v) => { if (v && typeof window.__alloLazyAdminHub === 'function') { try { window.__alloLazyAdminHub(); } catch (_) {} } setIsAdminHubOpen(v); }} setShowCinematicStudio={setShowCinematicStudio} setIsVideoStudioOpen={setIsVideoStudioOpen} setIsAlloStudioOpen={setIsAlloStudioOpen} setShowBrandProfileEditor={setShowBrandProfileEditor} setShowStemLab={setShowStemLab} setShowMindMap={setShowMindMap} setStemLabTool={setStemLabTool} setLabToolData={setLabToolData} openWhiteboard={openWhiteboard} startLessonFlow={() => { try { setIsBotVisible(true); } catch (_) {} try { setShowUDLGuide(true); } catch (_) {} handleAutoFillToggle({ target: { checked: true } }); }} showEducatorHub={showEducatorHub} t={t} isParentMode={isParentMode} isIndependentMode={isIndependentMode} />}
         {showLearningHub && <LearningHubModal isTeacherMode={isTeacherMode} setBridgeSendOpen={setBridgeSendOpen} setIsAlloHavenOpen={setIsAlloHavenOpen} setIsLinguaPracticeOpen={setIsLinguaPracticeOpen} setIsOpenGrooveOpen={setIsOpenGrooveOpen} setIsTestPrepHubOpen={setIsTestPrepHubOpen} setIsTimelineStudioOpen={setIsTimelineStudioOpen} setIsReadingLibraryOpen={setIsReadingLibraryOpen} setSelHubTab={setSelHubTab} setShowLearningHub={setShowLearningHub} setShowLitLab={setShowLitLab} setShowLearningWebExplorer={setShowLearningWebExplorer} setShowPoetTree={setShowPoetTree} setShowResearchHub={setShowResearchHub} setShowSelHub={setShowSelHub} setShowStemLab={setShowStemLab} setStemLabTool={setStemLabTool} setLabToolData={setLabToolData} setShowStoryForge={setShowStoryForge} setStemLabTab={setStemLabTab} showLearningHub={showLearningHub} t={t} />}
-        <CDNModuleGate loaderName="__alloLazyReportWriter" moduleKey="ReportWriter" isOpen={showReportWriter && isTeacherMode && !isIndependentMode} onClose={() => setShowReportWriter(false)} icon="📝" displayName="Report Writer" t={t}>
+        <CDNModuleGate loaderName="__alloLazyReportWriter" moduleKey="ReportWriter" accessibleModal modalZIndex={9998} isOpen={showReportWriter && isTeacherMode && !isIndependentMode} onClose={() => setShowReportWriter(false)} icon="📝" displayName="Report Writer" t={t}>
             {(ReportWriter) => React.createElement(ReportWriter, {
                 onClose: () => setShowReportWriter(false),
                 callGemini: aiCapability.text ? callGemini : null,
@@ -47558,6 +50537,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         <CDNModuleGate moduleKey="SymbolStudio" isOpen={isSymbolStudioOpen} onClose={() => setIsSymbolStudioOpen(false)} icon="🪧" displayName="Symbol Studio" t={t}>
             {(SymbolStudio) => React.createElement(SymbolStudio, {
                 isOpen: true,
+                    initialTab: symbolStudioInitialTab,
                     onClose: () => setIsSymbolStudioOpen(false),
                     onSafetyFlag: handleAiSafetyFlag,
                     onCallImagen: (studentAiFeaturesHidden ? null : callImagen),
@@ -47585,10 +50565,33 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     user,
                     firestore: db,
                     appId,
-                    cloudSync: (user && db) ? {
-                        save: async (data) => {
-                            const ref = _fbDoc(db, 'artifacts', appId, 'users', user.uid, 'data', 'symbolStudio');
-                            await _fbSetDoc(ref, data, { merge: true });
+                    cloudSync: (user && user.uid && db && !_alloFirebaseIsPlaceholder && !user.__alloLanUser && !user.__alloMailboxUser) ? {
+                        account: user.uid,
+                        guest: !!user.isAnonymous,
+                        saveLearner: async (key, copy, expected) => {
+                            if (!copy.owner || key !== 'p_' + encodeURIComponent(copy.owner).replace(/\./g, '%2E') ||
+                                !copy.revision || JSON.parse(copy.body).owner !== copy.owner) throw new Error('Invalid learner');
+                            const directory = _fbDoc(db, 'artifacts', appId, 'users', user.uid, 'data', 'symbolStudio');
+                            const item = _fbDoc(db, 'artifacts', appId, 'users', user.uid, 'data', 'symbolStudio_' + key);
+                            await _fbRunTransaction(db, async tx => {
+                                const index = await tx.get(directory);
+                                const snap = await tx.get(item);
+                                const copies = (index.exists() && index.data().learnerCopies) || {};
+                                const record = snap.exists() ? snap.data() : null;
+                                const prior = copies[key];
+                                if ((prior ? prior.revision : null) !== expected || (prior && prior.owner !== copy.owner) ||
+                                    (record ? record.owner !== copy.owner || record.revision !== expected : prior && !prior.body)) {
+                                    throw new Error('Conflict');
+                                }
+                                const { owner, revision, codename, savedAt } = copy;
+                                tx.set(item, copy);
+                                // Retain other learners, including older inline copies, and the pre-directory backup.
+                                tx.set(directory, { learnerCopies: { ...copies, [key]: { owner, revision, codename, savedAt } } }, { mergeFields: ['learnerCopies'] });
+                            });
+                        },
+                        loadLearner: async key => {
+                            const snap = await _fbGetDoc(_fbDoc(db, 'artifacts', appId, 'users', user.uid, 'data', 'symbolStudio_' + key));
+                            return snap.exists() ? snap.data() : null;
                         },
                         load: async () => {
                             const ref = _fbDoc(db, 'artifacts', appId, 'users', user.uid, 'data', 'symbolStudio');
@@ -47612,7 +50615,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     } : null,
             })}
         </CDNModuleGate>
-        <CDNModuleGate moduleKey="AlloHaven" isOpen={isAlloHavenOpen} onClose={() => setIsAlloHavenOpen(false)} icon="🏡" displayName="AlloHaven" t={t}>
+        <CDNModuleGate moduleKey="AlloHaven" isOpen={isAlloHavenOpen && allohavenMode === 'classic'} onClose={() => setIsAlloHavenOpen(false)} icon="🏡" displayName="AlloHaven" t={t}>
             {(AlloHaven) => React.createElement(AlloHaven, {
                 isOpen: true,
                     onClose: () => setIsAlloHavenOpen(false),
@@ -47678,6 +50681,25 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     },
             })}
         </CDNModuleGate>
+        {isAlloHavenOpen && allohavenMode === 'classic' && (
+            <button
+                type="button"
+                data-allohaven-switch-cottage="1"
+                onClick={() => setAllohavenMode('cottage')}
+                style={{ bottom: 'calc(1rem + var(--alloflow-host-corner-clear, 0px))' }}
+                className="fixed left-4 z-[1001] bg-amber-100 hover:bg-amber-200 text-stone-900 px-3.5 py-2 rounded-full shadow-xl border-2 border-stone-700 text-xs font-bold flex items-center gap-1.5 transition-colors"
+            >
+                <span aria-hidden="true">🏠</span>
+                <span>Wordwright&apos;s Cottage (90s Trail)</span>
+            </button>
+        )}
+        <AlloWordwrightCottageModal
+            isOpen={isAlloHavenOpen && allohavenMode === 'cottage'}
+            onClose={() => setIsAlloHavenOpen(false)}
+            onSwitchClassic={() => setAllohavenMode('classic')}
+            studentNickname={studentNickname}
+            disableAnimations={disableAnimations}
+        />
         {/* Phase Z — Floating "Return to Dynamic Assessment" pill.
             Shown whenever the user is viewing a resource that DA generated
             (item.fromDA === true) AND DA is not already open. One click
@@ -48137,7 +51159,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     }
             })}
         </CDNModuleGate>
-        <CDNModuleGate loaderName="__alloLazyBehaviorLens" moduleKey="BehaviorLens" isOpen={showBehaviorLens && isTeacherMode && !isIndependentMode} onClose={() => { setShowBehaviorLens(false); setBehaviorLensInitialMode(null); }} icon="🔭" displayName="BehaviorLens" t={t}>
+        <CDNModuleGate loaderName="__alloLazyBehaviorLens" moduleKey="BehaviorLens" accessibleModal modalZIndex={9998} isOpen={showBehaviorLens && isTeacherMode && !isIndependentMode} onClose={() => { setShowBehaviorLens(false); setBehaviorLensInitialMode(null); }} icon="🔭" displayName="BehaviorLens" t={t}>
             {(BehaviorLens) => React.createElement(BehaviorLens, {
                 key: (isParentMode ? 'family' : 'staff') + '-' + (behaviorLensInitialMode || 'clinical'),
                 familyOnly: isParentMode,
@@ -48189,10 +51211,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
 //   3. This code runs when everything else is broken. No t(), no imports, no CDN module, no
 //      app state. Plain DOM, hardcoded English, every step in its own try/catch. A crash
 //      handler that can crash is not a crash handler.
-// Crash-screen "Clear cached data". Never removes clinical records or a legal hold:
-// the key prefixes are SensitiveWorkspace's own (BehaviorLens, Dynamic Assessment,
-// Report Writer), and the encrypted records live in the device store's
-// protected_clinical_records namespace, so that store is emptied around them.
+// Crash recovery only removes known replaceable caches. Never clear the origin
+// and try to write protected records back: the device may already be full.
 var ALLO_WIPE_KEEP_RE = /^(?:alloflow_last_crash|alloflow_educator_access_code_v1|alloflow_educator_access_backoff_v1|alloflow_ai_secrets_locked_v1|alloflow_retention_legal_hold_v1|behaviorLens_|bl_|allo_behaviorlens_|alloflow_dynamic_assessment_|alloflow_da_|allo_rw_|allo_educator_evaluation_|allo_sped_|allo_mtss_|allo_meetdocs_)/;
 function _alloWipeDeviceStoreKeepingClinical() {
   return new Promise(function (resolve) {
@@ -48210,7 +51230,7 @@ function _alloWipeDeviceStoreKeepingClinical() {
         cur.onsuccess = function () {
           var c = cur.result;
           if (!c) return;
-          if (!c.value || c.value.ns !== 'protected_clinical_records') c.delete();
+          if (c.value && c.value.ns === 'cache') c.delete();
           c.continue();
         };
       } catch (e) { done(); }
@@ -48218,28 +51238,19 @@ function _alloWipeDeviceStoreKeepingClinical() {
   });
 }
 function _alloWipeCachedDeviceData() {
-  var kept = [];
+  var caches = [];
   try {
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k && ALLO_WIPE_KEEP_RE.test(k)) kept.push([k, localStorage.getItem(k)]);
+      if (k && !ALLO_WIPE_KEEP_RE.test(k) && /^alloflow_(?:ui_strings|help_strings|corrupt)_cache$/.test(k)) caches.push(k);
     }
   } catch (e) {}
-  try { localStorage.clear(); } catch (e) {}
-  try {
-    for (var j = 0; j < kept.length; j++) {
-      if (kept[j][1] !== null) localStorage.setItem(kept[j][0], kept[j][1]);
-    }
-  } catch (e) {}
+  caches.forEach(function (key) { try { localStorage.removeItem(key); } catch (e) {} });
   try {
     return indexedDB.databases().then(function (dbs) {
-      return Promise.all((dbs || []).map(function (db) {
-        if (!db || !db.name) return null;
-        if (db.name === 'allo_device_storage') return _alloWipeDeviceStoreKeepingClinical();
-        return new Promise(function (resolve) {
-          try { var del = indexedDB.deleteDatabase(db.name); del.onsuccess = del.onerror = del.onblocked = function () { resolve(); }; } catch (e) { resolve(); }
-        });
-      }));
+      if ((dbs || []).some(function (db) { return db && db.name === 'allo_device_storage'; })) {
+        return _alloWipeDeviceStoreKeepingClinical();
+      }
     }).catch(function () {});
   } catch (e) { return Promise.resolve(); }
 }
@@ -48422,7 +51433,7 @@ class AlloFlowErrorBoundary extends React.Component {
         React.createElement("details", { style: { marginTop: "2rem", maxWidth: "460px", width: "100%", fontSize: "0.8rem", color: "#64748b" } },
           React.createElement("summary", { style: { cursor: "pointer" } }, _ebT('errors.crash_still_broken', 'Still broken after reloading?')),
           React.createElement("p", { style: { margin: "0.75rem 0", lineHeight: "1.6" } },
-            _ebT('errors.crash_clear_cache_explanation', 'Clearing cached data fixes crashes caused by corrupted local storage, but it signs you out and removes anything saved only on this device. BehaviorLens, Dynamic Assessment and Report Writer records are kept. Download the log first.')),
+            _ebT('errors.crash_replace_cache_hint', 'Clear replaceable app caches to try to fix the crash. Saved work, drafts, progress and settings stay on this device. Some labels may need a connection to reload.')),
           !this.state.confirmingWipe
             ? React.createElement("button", {
                 type: "button",
@@ -48433,7 +51444,7 @@ class AlloFlowErrorBoundary extends React.Component {
                 style: { marginTop: "0.75rem", padding: "0.85rem", borderRadius: "0.5rem", border: "1px solid #7f1d1d", background: "#1e1b24", color: "#fecaca" }
               },
                 React.createElement("p", { style: { margin: "0 0 0.65rem", lineHeight: "1.5" } },
-                  _ebT('errors.crash_confirm_clear_cache', 'Clear all locally cached AlloFlow data? Anything saved only on this device will be lost. This cannot be undone.')),
+                  _ebT('errors.crash_replace_cache_confirm', 'Clear replaceable app caches and restart? Your saved work will stay on this device.')),
                 (function () {
                   var accessApi = window.AlloModules && window.AlloModules.DeviceAccessCode;
                   var needsCode = !!(accessApi && typeof accessApi.isConfigured === 'function' && accessApi.isConfigured());
@@ -48696,14 +51707,19 @@ function DirectionsResultView(props) {
             t: props.t,
             title: props.title,
             bodyHtml: props.bodyHtml,
+            adjustmentPanel: props.adjustmentPanel,
+            directionGuide: props.directionGuide,
             showQuestMap: props.showQuestMap,
             stationViews: props.stationViews,
+            orderedIds: props.orderedIds,
             goalViews: props.goalViews,
             choiceBoardView: props.choiceBoardView,
             recommendationView: props.recommendationView,
             onToggleMap: props.onToggleMap,
             onTravel: props.onTravel,
             onChoose: props.onChoose,
+            onPaperChoice: props.onPaperChoice,
+            onBoardResponse: props.onBoardResponse,
             onToggleManual: props.onToggleManual,
         }}
     />;
@@ -48834,8 +51850,21 @@ function HistoryPanel(props) {
 // ── FabStack extracted to view_fab_stack_module.js (CDN) ──
 function FabStack(props) {
     var Real = window.AlloModules && window.AlloModules.FabStack && window.AlloModules.FabStack.FabStack;
-    if (Real && Real !== FabStack) return React.createElement(Real, props);
-    return null;
+    // Keep the background queue for ordinary use. A mounted lesson toolbar
+    // needs its tools even if continuous keyboard input keeps pausing that queue.
+    if (Real === FabStack || (!Real && !props.placeLauncher)) return null;
+    return renderGatedView(props, 'FabStack.FabStack', '', 'Reading tools', {
+        size: 'inline',
+        renderPending: (_loadingLabel, retry) => {
+            if (!retry || !props.placeLauncher) return null;
+            const name = props.t?.('student_tools.teacher_title', 'Reading tools') || 'Reading tools';
+            const label = retry.props.children + ' · ' + name;
+            return props.placeLauncher(React.cloneElement(retry, {
+                'aria-label': label, title: label, 'data-lesson-tools-retry': '',
+                className: 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-indigo-400 bg-indigo-50 text-xl text-indigo-900',
+            }, '↻'));
+        },
+    });
 }
 // ── StudyTimerModal extracted to view_study_timer_modal_module.js (CDN) ──
 function StudyTimerModal(props) {
@@ -48855,9 +51884,18 @@ function LearningHubModal(props) {
 }
 // ── ClozeInteractionPanel extracted to view_cloze_interaction_panel_module.js (CDN) ──
 function ClozeInteractionPanel(props) {
-    var Real = window.AlloModules && window.AlloModules.ClozeInteractionPanel && window.AlloModules.ClozeInteractionPanel.ClozeInteractionPanel;
-    if (Real && Real !== ClozeInteractionPanel) return React.createElement(Real, props);
-    return null;
+    // The reader can open before the deferred queue reaches this panel.
+    // Request it on entry and keep the passage usable during load or retry.
+    const label = typeof props.t === 'function' && props.t('simplified.word_bank');
+    return renderGatedView(props, 'ClozeInteractionPanel.ClozeInteractionPanel', '📖',
+        label && label !== 'simplified.word_bank' ? label : 'Word Bank', {
+            size: 'inline',
+            renderPending: (message, retry) => (
+                <div data-cloze-bank-loading="true" className="flex flex-wrap items-center justify-center gap-2 px-3 py-2 text-sm font-semibold">
+                    <span role="status">{message}</span>{retry}
+                </div>
+            )
+        });
 }
 // ── CanvasTips extracted to canvas_tips_module.js (CDN) ──
 var CANVAS_LOADING_TIPS = [];
@@ -48906,6 +51944,726 @@ function _alloWriteVisualSupportCollection(base, collection) {
     window.localStorage.setItem(base + '__' + profileId, JSON.stringify(Array.isArray(collection) ? collection : []));
     return true;
   } catch (_) { return false; }
+}
+
+function AlloWordwrightCottageModal({ isOpen, onClose, onSwitchClassic, studentNickname, disableAnimations }) {
+  const modalRef = useRef(null);
+  const hostRef = useRef(null);
+  const ctrlRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const prevFocusRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const studentNicknameRef = useRef(studentNickname);
+  studentNicknameRef.current = studentNickname;
+  const disableAnimationsRef = useRef(disableAnimations);
+  disableAnimationsRef.current = disableAnimations;
+  const [ready, setReady] = useState(() => Boolean(typeof window !== 'undefined' && window.AlloPacketStoryTrail));
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [exportSummary, setExportSummary] = useState('');
+
+  const MODAL_SHORT_STOPS = {
+    brook: 'Brook',
+    train: 'Express',
+    bridge: 'Mill Bridge',
+    crates: 'Dock',
+    garden: 'Orchard',
+    meadow: 'Meadow',
+    lantern: 'Lantern',
+    lighthouse: 'Lighthouse',
+  };
+
+  const formatModalUdlLabels = (du) => {
+    const labels = [];
+    if (!du || typeof du !== 'object') return labels;
+    if (du.largePrint) labels.push('Large print');
+    if (du.textSpacing) labels.push('Wide spacing');
+    if (du.slowAudio) labels.push('0.8\u00d7 pace');
+    if (du.calm) labels.push('Calm paper');
+    if (du.reducedMotion) labels.push('Less motion');
+    if (du.duskMode) labels.push('Warm dusk');
+    if (du.boardView) labels.push('Board view');
+    if (du.sound === false) labels.push('Quiet sound');
+    if (du.autoAsk === true) labels.push('Auto-read questions');
+    else if (du.autoAsk === false) labels.push('Manual question audio');
+    if (du.readAloud) labels.push('Read aloud');
+    return labels;
+  };
+
+  const formatModalListeningLabel = (api, ltId, customPassage, customPassages) => {
+    if (!ltId) return '';
+    if (ltId === 'read-all' || ltId === 'read-early' || ltId === 'read-growing' || ltId === 'read-fluent' || ltId === 'custom-all' || (typeof ltId === 'string' && ltId.indexOf('custom-read') === 0)) {
+      if (api && typeof api.listeningBundleLabel === 'function') {
+        const lbl = api.listeningBundleLabel(ltId, customPassage, customPassages);
+        if (lbl) return lbl;
+      }
+      const cList = Array.isArray(customPassages) && customPassages.length ? customPassages : (customPassage ? [customPassage] : []);
+      if (ltId === 'read-all') {
+        if (cList.length > 1) return 'All 9 animated passages + ' + cList.length + ' Custom';
+        return cList.length ? 'All 9 animated passages + custom' : 'All 9 animated passages';
+      }
+      if (ltId === 'read-early') return 'Early animated passages (3 \u00b7 Gr 1\u20132)';
+      if (ltId === 'read-growing') return 'Growing animated passages (3 \u00b7 Gr 3\u20135)';
+      if (ltId === 'read-fluent') return 'Fluent animated passages (3 \u00b7 Gr 4\u20136)';
+      if (ltId === 'custom-all') {
+        if (cList.length === 1) return 'Custom passage: ' + cList[0].title;
+        return cList.length > 1 ? ('All ' + cList.length + ' saved custom passages') : 'All saved custom passages';
+      }
+      if (ltId === 'custom-read') return (customPassage && customPassage.title) ? ('Custom passage: ' + customPassage.title) : 'Custom teacher passage';
+    }
+    if (api && typeof api.listeningTask === 'function') {
+      const lt = api.listeningTask(ltId);
+      if (lt && lt.title) return lt.title;
+    }
+    return '';
+  };
+
+  const buildModalExportSummary = (api, ctrl) => {
+    if (!api || !ctrl || typeof ctrl.getCurrentRun !== 'function') return '';
+    const curRun = ctrl.getCurrentRun();
+    const liveCfg = typeof ctrl.getCurrentConfig === 'function' ? ctrl.getCurrentConfig() : null;
+    const subj = (curRun && curRun.subject) || (liveCfg && liveCfg.subject) || 'phonics';
+    const count = (curRun && Array.isArray(curRun.words)) ? curRun.words.length : 0;
+    const subjLabel = subj === 'math' ? 'math facts' : (subj === 'vocab' ? 'vocabulary words' : 'phonics words');
+    const parts = [count + ' ' + subjLabel];
+    const stId = (curRun && curRun.visitor && curRun.visitor.id) || (liveCfg && liveCfg.story) || '';
+    if (stId && typeof api.storyTitle === 'function') {
+      const stT = api.storyTitle(stId);
+      if (stT) parts.push('Story: ' + stT);
+    }
+    const sbId = (liveCfg && liveCfg.soundBook) || '';
+    if (sbId) {
+      parts.push('Sound stories: ' + (sbId === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[sbId] && api.SOUND_STORIES[sbId].title) || sbId)));
+    }
+    const customPassage = (liveCfg && liveCfg.customPassage) || null;
+    const customPassages = (liveCfg && Array.isArray(liveCfg.customPassages) && liveCfg.customPassages.length) ? liveCfg.customPassages : undefined;
+    const ltId = (liveCfg && liveCfg.listening) || '';
+    const ltLabel = formatModalListeningLabel(api, ltId, customPassage, customPassages);
+    if (ltLabel) parts.push('Listening: ' + ltLabel);
+    if (customPassage && customPassage.title && ltId !== 'custom-read' && ltId !== 'custom-all') {
+      parts.push('Custom passage: ' + customPassage.title);
+    }
+    const hl = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    if (hl && api.HOME_ENCOURAGEMENT && api.HOME_ENCOURAGEMENT[hl]) {
+      parts.push('Home language: ' + hl);
+    }
+    if (curRun && Array.isArray(curRun.route) && curRun.route.length) {
+      const stopMap = (api && api.SCENE_SHORT_LABELS) || MODAL_SHORT_STOPS;
+      parts.push('Route: ' + curRun.route.map((id) => stopMap[id] || id).join(' \u2192 '));
+    }
+    if ((liveCfg && liveCfg.classicMechanics) || (curRun && curRun.classicMechanics)) {
+      parts.push('Classic multiple-choice');
+    }
+    const udlLabels = formatModalUdlLabels(typeof ctrl.getUdlPrefs === 'function' ? ctrl.getUdlPrefs() : null);
+    if (udlLabels.length) parts.push('Default supports: ' + udlLabels.join(', '));
+    return 'Next offline student file: ' + parts.join(' \u00b7 ') + '.';
+  };
+
+  useEffect(() => {
+    if (!isOpen) {
+      setNotice('');
+      setExportSummary('');
+      setLoadFailed(false);
+      return undefined;
+    }
+    if (typeof document === 'undefined') return undefined;
+    prevFocusRef.current = document.activeElement;
+    if (closeBtnRef.current && typeof closeBtnRef.current.focus === 'function') {
+      closeBtnRef.current.focus({ preventScroll: true });
+    }
+    const onKey = (ev) => {
+      if (ev.key === 'Tab' && modalRef.current && !(hostRef.current && hostRef.current.querySelector('dialog[open]'))) {
+        const focusables = Array.prototype.filter.call(
+          modalRef.current.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'),
+          (el) => el && !el.hidden && (el.offsetParent !== null || el.getClientRects().length > 0)
+        );
+        if (focusables.length) {
+          const first = focusables[0], last = focusables[focusables.length - 1];
+          if (ev.shiftKey && (document.activeElement === first || !modalRef.current.contains(document.activeElement))) {
+            ev.preventDefault(); last.focus();
+          } else if (!ev.shiftKey && (document.activeElement === last || !modalRef.current.contains(document.activeElement))) {
+            ev.preventDefault(); first.focus();
+          }
+        }
+        return;
+      }
+      if (ev.key !== 'Escape' || ev.defaultPrevented || typeof onCloseRef.current !== 'function') return;
+      if (hostRef.current && hostRef.current.querySelector('dialog[open], .st-sound-shelf[open], [data-st-journal], [data-st-album], .st-plaque')) return;
+      onCloseRef.current();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      const prev = prevFocusRef.current;
+      prevFocusRef.current = null;
+      if (prev && prev.isConnected && typeof prev.focus === 'function') {
+        try { prev.focus({ preventScroll: true }); } catch (_) {}
+      }
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return undefined;
+    if (typeof window !== 'undefined' && window.AlloPacketStoryTrail) {
+      setReady(true);
+      return undefined;
+    }
+    if (!document.querySelector('link[data-story-trail-css="1"]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = './packets-story-trail.css';
+      link.setAttribute('data-story-trail-css', '1');
+      if (document.head) document.head.appendChild(link);
+    }
+    if (document.head && !document.querySelector('script[data-story-trail-di="1"]')) {
+      const diScript = document.createElement('script');
+      diScript.src = './packets_di_example_builder.js';
+      diScript.async = false;
+      diScript.defer = true;
+      diScript.setAttribute('data-story-trail-di', '1');
+      document.head.appendChild(diScript);
+    }
+    let active = true;
+    const existing = document.querySelector('script[data-story-trail-engine="1"]');
+    if (existing) {
+      if (typeof window !== 'undefined' && window.AlloPacketStoryTrail) {
+        setReady(true);
+        return undefined;
+      }
+      const onLoad = () => { if (active) setReady(Boolean(typeof window !== 'undefined' && window.AlloPacketStoryTrail)); };
+      const onErr = () => { if (active) setLoadFailed(true); };
+      existing.addEventListener('load', onLoad, { once: true });
+      existing.addEventListener('error', onErr, { once: true });
+      return () => {
+        active = false;
+        existing.removeEventListener('load', onLoad);
+        existing.removeEventListener('error', onErr);
+      };
+    }
+    const script = document.createElement('script');
+    script.src = './packets_story_trail.js';
+    script.async = false;
+    script.defer = true;
+    script.setAttribute('data-story-trail-engine', '1');
+    script.addEventListener('load', () => { if (active) setReady(Boolean(typeof window !== 'undefined' && window.AlloPacketStoryTrail)); }, { once: true });
+    script.addEventListener('error', () => { if (active) setLoadFailed(true); }, { once: true });
+    if (document.head) document.head.appendChild(script);
+    else setLoadFailed(true);
+    return () => { active = false; };
+  }, [isOpen]);
+
+  const downloadFile = (filename, content, mime, okMsg, failMsg) => {
+    if (typeof document === 'undefined') return;
+    try {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+      setNotice(okMsg);
+    } catch (_) {
+      setNotice(failMsg);
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen || !ready || !hostRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail) return undefined;
+    const ctrl = window.AlloPacketStoryTrail.mountStoryTrail(hostRef.current, {
+      initialConfig: { learner: studentNicknameRef.current || 'Explorer' },
+      onExportResult: (res) => {
+        if (!res) return;
+        downloadFile('AlloFlow-story-trail-results.json', JSON.stringify(res, null, 2), 'application/json;charset=utf-8', 'Downloaded Story Trail results JSON.', 'Results download unavailable in this browser.');
+      },
+      onListeningChange: (id) => {
+        const api = window.AlloPacketStoryTrail;
+        const liveCfg = ctrlRef.current && typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+        if (ctrlRef.current) setExportSummary(buildModalExportSummary(api, ctrlRef.current));
+        if (id === 'read-all') {
+          setNotice('Added all 9 animated passages (Early + Growing + Fluent) to the next student file.');
+          return;
+        }
+        if (id === 'read-early') {
+          setNotice('Added Early animated passages (3 \u00b7 Gr 1\u20132) to the next student file.');
+          return;
+        }
+        if (id === 'read-growing') {
+          setNotice('Added Growing animated passages (3 \u00b7 Gr 3\u20135) to the next student file.');
+          return;
+        }
+        if (id === 'read-fluent') {
+          setNotice('Added Fluent animated passages (3 \u00b7 Gr 4\u20136) to the next student file.');
+          return;
+        }
+        if (id === 'custom-all') {
+          const cnt = (liveCfg && Array.isArray(liveCfg.customPassages) && liveCfg.customPassages.length) || 0;
+          setNotice(cnt ? ('Added all ' + cnt + ' saved custom passage(s) to the next student file.') : 'Added all saved custom passages to the next student file.');
+          return;
+        }
+        const label = formatModalListeningLabel(api, id, liveCfg && liveCfg.customPassage, liveCfg && liveCfg.customPassages);
+        setNotice(label ? 'Added \u201c' + label + '\u201d to the next student file.' : 'Removed the extra listening activity.');
+      },
+      onRunChange: () => {
+        if (ctrlRef.current) setExportSummary(buildModalExportSummary(window.AlloPacketStoryTrail, ctrlRef.current));
+      },
+      onUdlChange: () => {
+        if (ctrlRef.current) setExportSummary(buildModalExportSummary(window.AlloPacketStoryTrail, ctrlRef.current));
+      },
+      onSoundList: (words) => {
+        if (!ctrlRef.current || !Array.isArray(words) || !words.length) return;
+        const title = 'Sound bank \u00b7 ' + words.slice(0, 3).join(', ');
+        ctrlRef.current.updateConfig({ subject: 'phonics', words: words.join(', '), title });
+        setExportSummary(buildModalExportSummary(window.AlloPacketStoryTrail, ctrlRef.current));
+        setNotice('Applied "' + title + '" (' + words.length + ' phonics words).');
+        const go = hostRef.current && hostRef.current.querySelector('[data-st-action="start-trail"]');
+        if (go && typeof go.focus === 'function') go.focus({ preventScroll: true });
+      },
+    });
+    ctrlRef.current = ctrl;
+    setExportSummary(buildModalExportSummary(window.AlloPacketStoryTrail, ctrl));
+    if (disableAnimationsRef.current && hostRef.current) {
+      const rmBtn = hostRef.current.querySelector('[data-st-udl="reducedMotion"]');
+      if (rmBtn && rmBtn.getAttribute('aria-pressed') === 'false') rmBtn.click();
+    }
+    // Convert first unseen private teacher havenRewards inbox entry into a cozy cottage souvenir.
+    try {
+      const protoBlock = { __proto__: 1, constructor: 1, prototype: 1 };
+      const safeParse = (raw) => JSON.parse(raw, (k, v) => (protoBlock[k] ? undefined : v));
+      const inboxKey = typeof ALLOHAVEN_CLASSROOM_REWARD_INBOX_KEY === 'string'
+        ? ALLOHAVEN_CLASSROOM_REWARD_INBOX_KEY
+        : 'alloflow_allohaven_classroom_reward_inbox_v1';
+      const seenKey = 'alloflow-story-trail-rewards-seen/1';
+      const rawInbox = window.localStorage.getItem(inboxKey);
+      const rawSeen = window.localStorage.getItem(seenKey);
+      const inbox = rawInbox ? safeParse(rawInbox) : [];
+      const parsedSeen = rawSeen ? safeParse(rawSeen) : null;
+      const seen = Array.isArray(parsedSeen) ? parsedSeen : [];
+      if (Array.isArray(inbox)) {
+        const nextReward = inbox.find((it) => it && typeof it === 'object' && it.id && !seen.includes(String(it.id)));
+        if (nextReward) {
+          const rid = String(nextReward.id).slice(0, 80);
+          const lbl = String(nextReward.label || nextReward.reasonId || 'Teacher note').slice(0, 100);
+          const imported = ctrl.importResultJson({
+            kind: 'alloflow-take-home-result',
+            sessionId: rid,
+            lessonTitle: lbl,
+            items: [{ word: lbl }],
+          });
+          if (imported && imported.ok && imported.item) {
+            window.localStorage.setItem(seenKey, JSON.stringify([rid, ...seen].slice(0, 120)));
+            setNotice('Teacher note souvenir ready: ' + imported.item.name + ' (' + lbl + ')');
+          }
+        }
+      }
+    } catch (_) { /* ignore storage restrictions */ }
+    return () => {
+      try {
+        if (ctrl && typeof ctrl.destroy === 'function') ctrl.destroy();
+        else if (typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.stopKokoroVoice === 'function') window.AlloPacketStoryTrail.stopKokoroVoice(window);
+      } catch (_) {}
+      ctrlRef.current = null;
+    };
+  }, [isOpen, ready]);
+
+  useEffect(() => {
+    if (!isOpen || !ready || !hostRef.current || !disableAnimations) return;
+    const rmBtn = hostRef.current.querySelector('[data-st-udl="reducedMotion"]');
+    if (rmBtn && rmBtn.getAttribute('aria-pressed') === 'false') rmBtn.click();
+  }, [isOpen, ready, disableAnimations]);
+
+  if (!isOpen) return null;
+
+  const handleDownloadPostcard = () => {
+    if (!ctrlRef.current) return;
+    downloadFile('AlloFlow-cottage-postcard.html', ctrlRef.current.getPostcardHtml(), 'text/html;charset=utf-8', 'Downloaded cottage keepsake postcard.', 'Postcard download unavailable in this browser.');
+  };
+
+  const handleDownloadWorksheet = () => {
+    if (!ctrlRef.current || typeof ctrlRef.current.getWorksheetHtml !== 'function') return;
+    downloadFile('AlloFlow-trail-worksheet.html', ctrlRef.current.getWorksheetHtml(), 'text/html;charset=utf-8', 'Downloaded printable Trail Map & Cards worksheet.', 'Worksheet download unavailable in this browser.');
+  };
+
+  const handleDownloadPrep = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail) return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildTeacherPrepHtml !== 'function' || typeof ctrlRef.current.getCurrentRun !== 'function') return;
+    const curRun = ctrlRef.current.getCurrentRun();
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    let diagText = '';
+    if (typeof api.inspectRunScaffolds === 'function') {
+      const d = api.inspectRunScaffolds(curRun, window);
+      if (d && curRun) {
+        if (curRun.subject === 'math') {
+          const lineNote = d.mathLineCount ? ' (' + d.mathLineCount + ' open number line' + (d.mathLineCount === 1 ? '' : 's') + ')' : '';
+          const frameNote = d.mathFrameCount ? ' \u00b7 ' + d.mathFrameCount + ' frame/array/tray model' + (d.mathFrameCount === 1 ? '' : 's') : '';
+          const stratNote = d.mathStrategyOnlyCount ? ' \u00b7 ' + d.mathStrategyOnlyCount + ' larger fact' + (d.mathStrategyOnlyCount === 1 ? ' uses' : 's use') + ' strategy + worked example only' : '';
+          diagText = d.pictureCount + '/' + d.totalWords + ' facts have interactive ten-frames, open number lines, arrays or equal-group trays' + lineNote + frameNote + stratNote + '. All facts include a strategy and a worked example.';
+        } else {
+          const supports = [d.voiceCount + '/' + d.totalWords + ' words with audio'];
+          if (curRun.subject === 'vocab') {
+            if (d.vocabDefCount) supports.push(d.vocabDefCount + ' recorded meaning' + (d.vocabDefCount === 1 ? '' : 's'));
+            if (d.vocabFollowCount) supports.push(d.vocabFollowCount + ' word-by-word meaning' + (d.vocabFollowCount === 1 ? '' : 's'));
+            if (d.morphCount) supports.push(d.morphCount + ' word-parts audio clip' + (d.morphCount === 1 ? '' : 's'));
+          } else {
+            if (d.syllableCount) supports.push(d.syllableCount + ' word' + (d.syllableCount === 1 ? '' : 's') + ' with syllable scoops');
+            if (d.readBackCount) supports.push(d.readBackCount + ' follow-along line' + (d.readBackCount === 1 ? '' : 's'));
+            if (d.sentenceCount) supports.push(d.sentenceCount + ' recorded context sentence' + (d.sentenceCount === 1 ? '' : 's'));
+          }
+          diagText = supports.join(' \u00b7 ') + '.' + (d.spellingCount ? ' Add a definition for ' + d.spellingCount + ' spelling-only item' + (d.spellingCount === 1 ? '.' : 's.') : '');
+        }
+      }
+    }
+    downloadFile('AlloFlow-teacher-prep.html', api.buildTeacherPrepHtml(curRun, {
+      soundBook: (liveCfg && liveCfg.soundBook) || '',
+      listening: (liveCfg && liveCfg.listening) || '',
+      customPassage: (liveCfg && liveCfg.customPassage) || undefined,
+      diagText
+    }), 'text/html;charset=utf-8', 'Downloaded printable Teacher Prep & Answer Key.', 'Teacher prep download unavailable in this browser.');
+  };
+
+  const handleDownloadFamilyCard = () => {
+    if (!ctrlRef.current || typeof ctrlRef.current.getFamilyCardHtml !== 'function') return;
+    downloadFile('AlloFlow-family-card.html', ctrlRef.current.getFamilyCardHtml(), 'text/html;charset=utf-8', 'Downloaded printable Family At-Home Card.', 'Family card download unavailable in this browser.');
+  };
+
+  const handleDownloadWeekStrip = () => {
+    if (!ctrlRef.current || typeof ctrlRef.current.getWeekStripHtml !== 'function') return;
+    downloadFile('AlloFlow-week-strip.html', ctrlRef.current.getWeekStripHtml(), 'text/html;charset=utf-8', 'Downloaded printable 5-Day Week Strip.', 'Week strip download unavailable in this browser.');
+  };
+
+  const handleDownloadCertificate = () => {
+    if (!ctrlRef.current || typeof ctrlRef.current.getCertificateHtml !== 'function') return;
+    downloadFile('AlloFlow-trail-certificate.html', ctrlRef.current.getCertificateHtml(), 'text/html;charset=utf-8', 'Downloaded printable Trail Milestone Certificate.', 'Certificate download unavailable in this browser.');
+  };
+
+  const handleDownloadPassport = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildValleyPassportHtml !== 'function') return;
+    const state = typeof ctrlRef.current.getCottageState === 'function' ? ctrlRef.current.getCottageState() : null;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    downloadFile('AlloFlow-valley-passport.html', api.buildValleyPassportHtml(state, curRun, document), 'text/html;charset=utf-8', 'Downloaded printable Valley Explorer Passport.', 'Valley passport download unavailable in this browser.');
+  };
+
+  const handlePrintPassage = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const homeLang = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    const printOpts = homeLang ? { homeLang } : undefined;
+    const cpList = (liveCfg && Array.isArray(liveCfg.customPassages) && liveCfg.customPassages.length) ? liveCfg.customPassages : [];
+    const cp = (liveCfg && liveCfg.customPassage) || cpList[0] || null;
+    const rawId = String((liveCfg && liveCfg.listening) || '');
+    const direct = rawId && typeof api.listeningTask === 'function' ? api.listeningTask(rawId) : null;
+    if (direct && direct.kind === 'math' && typeof api.buildPrintableMathStoryHtml === 'function') {
+      const html = api.buildPrintableMathStoryHtml(direct, document, printOpts);
+      if (!html) return;
+      const slug = String(direct.title || direct.id || 'math').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'math';
+      downloadFile('AlloFlow-math-sheet-' + slug + '.html', html, 'text/html;charset=utf-8', 'Downloaded printable math story sheet (' + direct.title + ').', 'Math sheet download unavailable in this browser.');
+      return;
+    }
+    if (direct && direct.kind === 'sentence' && typeof api.buildPrintableSentenceHtml === 'function') {
+      const html = api.buildPrintableSentenceHtml(direct, document, printOpts);
+      if (!html) return;
+      const slug = String(direct.title || direct.id || 'sentence').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'sentence';
+      downloadFile('AlloFlow-sentence-sheet-' + slug + '.html', html, 'text/html;charset=utf-8', 'Downloaded printable sentence sheet (' + direct.title + ').', 'Sentence sheet download unavailable in this browser.');
+      return;
+    }
+    if (typeof api.buildPrintablePassageHtml !== 'function') return;
+    let task = null;
+    if ((rawId === 'custom-read' || rawId === 'custom-all' || (!rawId && cp)) && cp) {
+      task = typeof api.buildCustomPassageTask === 'function'
+        ? api.buildCustomPassageTask(cp)
+        : { id: 'custom-read', kind: 'read', title: cp.title || 'Class reading passage', data: { id: 'custom-read', title: cp.title || 'Class reading passage', picture: cp.scene || 'pond', band: 'custom', bandLabel: 'Custom', isCustom: true, sentences: Array.isArray(cp.sentences) && cp.sentences.length ? cp.sentences : [cp.text], questions: cp.question ? [[cp.answerLine || 0, cp.question, 'Look back at each sentence to find the clue.', 'Sentence ' + ((cp.answerLine || 0) + 1) + ' gives the key detail.']] : [], retell: 'Tell what happened in your own words.' } };
+    } else {
+      const mappedId = (rawId === 'read-all' || rawId === 'read-early') ? 'read1'
+        : (rawId === 'read-growing' ? 'read2'
+          : (rawId === 'read-fluent' ? 'read7' : rawId));
+      const cand = mappedId && typeof api.listeningTask === 'function' ? api.listeningTask(mappedId) : null;
+      task = (cand && cand.kind === 'read') ? cand : (typeof api.listeningTask === 'function' ? api.listeningTask('read1') : null);
+    }
+    if (!task) return;
+    const html = api.buildPrintablePassageHtml(task, document, printOpts);
+    if (!html) return;
+    const slug = String(task.title || task.id || 'passage').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'passage';
+    downloadFile('AlloFlow-passage-' + slug + '.html', html, 'text/html;charset=utf-8', 'Downloaded printable passage sheet (' + task.title + ').', 'Passage sheet download unavailable in this browser.');
+  };
+
+  const handlePrintAnthology = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildPrintableAnthologyHtml !== 'function') return;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const homeLang = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    const cpList = (liveCfg && Array.isArray(liveCfg.customPassages) && liveCfg.customPassages.length) ? liveCfg.customPassages : [];
+    const cp = (liveCfg && liveCfg.customPassage) || undefined;
+    const rawId = String((liveCfg && liveCfg.listening) || '');
+    const isBundle = rawId === 'read-all' || rawId === 'read-early' || rawId === 'read-growing' || rawId === 'read-fluent' || rawId === 'math-all' || rawId === 'math-combine' || rawId === 'math-change' || rawId === 'math-compare' || rawId === 'math-equal' || rawId === 'sentence-all' || (rawId === 'custom-all' && (cpList.length > 0 || Boolean(cp)));
+    const bundleId = isBundle ? rawId : 'read-all';
+    const packFn = typeof api.buildPrintableListeningPackHtml === 'function' ? api.buildPrintableListeningPackHtml : api.buildPrintableAnthologyHtml;
+    const html = packFn(bundleId, document, {
+      homeLang,
+      customPassage: cp,
+      customPassages: cpList.length ? cpList : undefined
+    });
+    if (!html) return;
+    const filePrefix = bundleId.indexOf('math-') === 0 ? 'AlloFlow-math-pack-' : (bundleId === 'sentence-all' ? 'AlloFlow-sentence-pack-' : 'AlloFlow-reading-pack-');
+    downloadFile(filePrefix + bundleId + '.html', html, 'text/html;charset=utf-8', 'Downloaded printable classroom pack (.html).', 'Classroom pack download unavailable in this browser.');
+  };
+
+  const handlePrintFlashcards = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildPrintableFlashcardsHtml !== 'function') return;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const homeLang = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    const html = api.buildPrintableFlashcardsHtml(curRun, document, { homeLang });
+    if (!html) return;
+    downloadFile('AlloFlow-study-flashcards.html', html, 'text/html;charset=utf-8', 'Downloaded printable cut-out flashcards (.html).', 'Flashcards download unavailable in this browser.');
+  };
+
+  const handlePrintBingo = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildPrintableBingoHtml !== 'function') return;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const homeLang = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    const html = api.buildPrintableBingoHtml(curRun, document, { homeLang });
+    if (!html) return;
+    downloadFile('AlloFlow-partner-bingo.html', html, 'text/html;charset=utf-8', 'Downloaded printable Partner Study Bingo (.html).', 'Partner Bingo download unavailable in this browser.');
+  };
+
+  const handlePrintWordSearch = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildPrintableWordSearchHtml !== 'function') return;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const homeLang = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    const html = api.buildPrintableWordSearchHtml(curRun, document, { homeLang });
+    if (!html) return;
+    downloadFile('AlloFlow-word-search.html', html, 'text/html;charset=utf-8', 'Downloaded printable Word Search (.html).', 'Word Search download unavailable in this browser.');
+  };
+
+  const handlePrintStationPack = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildPrintableStationPackHtml !== 'function') return;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const homeLang = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    const html = api.buildPrintableStationPackHtml(curRun, document, { homeLang });
+    if (!html) return;
+    downloadFile('AlloFlow-3in1-station-pack.html', html, 'text/html;charset=utf-8', 'Downloaded 3-in-1 Study Station Packet (.html).', '3-in-1 station pack download unavailable in this browser.');
+  };
+
+  const handleDownloadStandalone = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail) return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildStandaloneStoryTrailHtml !== 'function') return;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const cottageState = typeof ctrlRef.current.getCottageState === 'function' ? ctrlRef.current.getCottageState() : null;
+    const protoBlock = { __proto__: 1, constructor: 1, prototype: 1 };
+    let vocabWords = null;
+    if (curRun && curRun.subject === 'vocab' && Array.isArray(curRun.words) && curRun.words.length) {
+      const byWord = Object.create(null);
+      (Array.isArray(curRun.scenes) ? curRun.scenes : []).forEach((sc) => {
+        (sc && Array.isArray(sc.trials) ? sc.trials : []).forEach((tr) => {
+          if (!tr || !tr.word) return;
+          const k = String(tr.word).trim().toLowerCase();
+          if (!k || protoBlock[k] || byWord[k]) return;
+          if (!tr.spellingOnly && tr.vocabDef) byWord[k] = { word: tr.word, def: String(tr.vocabDef), blank: tr.vocabBlank ? String(tr.vocabBlank) : '' };
+        });
+      });
+      vocabWords = curRun.words.map((w) => {
+        const k = String(w || '').trim().toLowerCase();
+        const rec = k && !protoBlock[k] ? byWord[k] : null;
+        return rec ? rec.word + ' | ' + rec.def + (rec.blank ? ' | ' + rec.blank : '') : String(w || '');
+      }).filter(Boolean).join('\n') || null;
+    }
+    const cfg = {
+      subject: (curRun && curRun.subject) || 'phonics',
+      words: vocabWords || (curRun && curRun.words),
+      seed: (curRun && curRun.seedRaw) || 'wordwright-1',
+      title: (curRun && curRun.title) || "Wordwright's Cottage Trail",
+      learner: (curRun && curRun.learner) || studentNickname || 'Explorer',
+      homeLang: (curRun && curRun.homeLang) || '',
+      story: (curRun && curRun.visitor && curRun.visitor.id) || '',
+      listening: (liveCfg && liveCfg.listening) || '',
+      customPassage: (liveCfg && liveCfg.customPassage) || undefined,
+      customPassages: (liveCfg && Array.isArray(liveCfg.customPassages) && liveCfg.customPassages.length) ? liveCfg.customPassages : undefined,
+      soundBook: (liveCfg && liveCfg.soundBook) || '',
+      pictures: liveCfg && liveCfg.pictures,
+      audioClips: liveCfg && liveCfg.audioClips,
+      previousRoute: (cottageState && cottageState.lastRoute) || undefined,
+      defaultUdl: typeof ctrlRef.current.getUdlPrefs === 'function' ? ctrlRef.current.getUdlPrefs() : undefined,
+      stop1: (curRun && curRun.route && (curRun.route[0] === 'brook' || curRun.route[0] === 'train' || curRun.route[0] === 'bridge')) ? curRun.route[0] : '',
+      stop2: (curRun && curRun.route && (curRun.route[1] === 'crates' || curRun.route[1] === 'garden' || curRun.route[1] === 'meadow')) ? curRun.route[1] : '',
+      stop3: (curRun && curRun.route && (curRun.route[2] === 'lantern' || curRun.route[2] === 'lighthouse')) ? curRun.route[2] : '',
+      ...(((liveCfg && liveCfg.classicMechanics) || (curRun && curRun.classicMechanics)) ? { classicMechanics: true } : {}),
+    };
+    const exportNow = () => {
+      if (!ctrlRef.current) return;
+      try {
+        const html = api.buildStandaloneStoryTrailHtml(cfg);
+        const hasVoices = html.indexOf('window.AlloPacketStoryTrailVoices=') >= 0;
+        const udlLabels = formatModalUdlLabels(cfg.defaultUdl);
+        const supportSuffix = udlLabels.length ? (' \u00b7 defaults: ' + udlLabels.join(', ')) : '';
+        downloadFile('AlloFlow-story-trail-student.html', html, 'text/html;charset=utf-8', (hasVoices ? 'Downloaded 1-file Student Story Trail (with embedded Kokoro voices' : 'Downloaded 1-file Student Story Trail (.html') + supportSuffix + (hasVoices ? ').' : ').'), 'Standalone Story Trail export unavailable in this browser.');
+      } catch (_) {
+        setNotice('Standalone Story Trail export unavailable in this browser.');
+      }
+    };
+    if (typeof api.ensureKokoroVoices === 'function' && typeof document !== 'undefined') {
+      const need = typeof api.lessonRecordings === 'function' ? api.lessonRecordings(cfg) : null;
+      const p = need ? api.ensureKokoroVoices(document, window, need.words, need.sections) : api.ensureKokoroVoices(document, window);
+      p.then(exportNow, exportNow);
+    } else {
+      exportNow();
+    }
+  };
+
+  const handleDownloadBackup = () => {
+    if (!ctrlRef.current || typeof ctrlRef.current.exportBackupJson !== 'function') return;
+    downloadFile('AlloFlow-cottage-backup.json', ctrlRef.current.exportBackupJson(), 'application/json;charset=utf-8', 'Saved cottage backup JSON.', 'Backup download unavailable in this browser.');
+  };
+
+  const handleRestoreBackup = (ev) => {
+    const input = ev && ev.target;
+    const file = input && input.files && input.files[0];
+    if (!file || !ctrlRef.current || typeof ctrlRef.current.importBackupJson !== 'function') return;
+    if (file.size > 512 * 1024) {
+      setNotice('Backup file is over 512 KB. Choose a Cottage Backup (.json) file.');
+      input.value = '';
+      return;
+    }
+    const applyText = (txt) => {
+      if (!ctrlRef.current || typeof ctrlRef.current.importBackupJson !== 'function') return;
+      const res = ctrlRef.current.importBackupJson(txt);
+      if (res && res.ok) {
+        const placedCount = Object.keys((res.cottage && res.cottage.placed) || {}).length;
+        const memCount = (res.cottage && res.cottage.memories) ? Object.keys(res.cottage.memories).length : 0;
+        const dimCount = (res.cottage && Array.isArray(res.cottage.dimmedIds)) ? res.cottage.dimmedIds.length : 0;
+        const parts = [placedCount + ' placed piece(s)'];
+        if (memCount) parts.push(memCount + ' saved memor' + (memCount === 1 ? 'y' : 'ies'));
+        if (dimCount) parts.push(dimCount + ' dimmed light' + (dimCount === 1 ? '' : 's'));
+        setNotice('Restored cottage backup (Day ' + res.cottage.day + ', ' + parts.join(', ') + ').');
+      } else {
+        setNotice('Could not restore that file. Choose a valid Cottage Backup (.json) file.');
+      }
+      input.value = '';
+    };
+    if (typeof file.text === 'function') {
+      file.text().then(applyText, () => { setNotice('Could not read backup file.'); input.value = ''; });
+    } else if (typeof FileReader === 'function') {
+      const fr = new FileReader();
+      fr.onload = () => applyText(String(fr.result || ''));
+      fr.onerror = () => { setNotice('Could not read backup file.'); input.value = ''; };
+      fr.readAsText(file);
+    }
+  };
+
+  return (
+    <div
+      ref={modalRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="allohaven-cottage-modal-title"
+      data-allohaven-cottage-modal="1"
+      className="fixed inset-0 z-[1002] bg-stone-900/60 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    >
+      <div className="st-cottage-modal-card bg-amber-50 text-stone-900 border-2 border-stone-800 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto p-4 sm:p-5">
+        <div className="st-cottage-modal-head flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-stone-300">
+          <h2 id="allohaven-cottage-modal-title" className="font-bold text-base sm:text-lg m-0">Wordwright&apos;s Cottage (90s Trail)</h2>
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Story Trail printables and backups">
+            <button type="button" onClick={onSwitchClassic} className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold">
+              Switch to AlloHaven Classic
+            </button>
+            <button type="button" onClick={handleDownloadPostcard} disabled={!ready} className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+              Download Cottage Postcard (.html)
+            </button>
+            <button type="button" onClick={handleDownloadWorksheet} disabled={!ready} className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+              Print Trail Map &amp; Cards (.html)
+            </button>
+            <button type="button" onClick={handleDownloadFamilyCard} disabled={!ready} className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+              Print Family Card (.html)
+            </button>
+            <button type="button" onClick={handleDownloadWeekStrip} disabled={!ready} className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+              Print 5-Day Week Strip (.html)
+            </button>
+            <button type="button" onClick={handleDownloadCertificate} disabled={!ready} className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+              Print Certificate (.html)
+            </button>
+            <button type="button" onClick={handleDownloadPassport} disabled={!ready} data-st-valley-passport="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+              Print Valley Passport (.html)
+            </button>
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintablePassageHtml === 'function' ? (
+              <button type="button" onClick={handlePrintPassage} disabled={!ready} data-st-print-passage="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+                Print passage sheet (.html)
+              </button>
+            ) : null}
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintableAnthologyHtml === 'function' ? (
+              <button type="button" onClick={handlePrintAnthology} disabled={!ready} data-st-print-anthology="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+                Print reading pack (.html)
+              </button>
+            ) : null}
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintableFlashcardsHtml === 'function' ? (
+              <button type="button" onClick={handlePrintFlashcards} disabled={!ready} data-st-print-flashcards="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+                Print flashcards (.html)
+              </button>
+            ) : null}
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintableBingoHtml === 'function' ? (
+              <button type="button" onClick={handlePrintBingo} disabled={!ready} data-st-print-bingo="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+                Print partner Bingo (.html)
+              </button>
+            ) : null}
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintableWordSearchHtml === 'function' ? (
+              <button type="button" onClick={handlePrintWordSearch} disabled={!ready} data-st-print-wordsearch="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+                Print word search (.html)
+              </button>
+            ) : null}
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintableStationPackHtml === 'function' ? (
+              <button type="button" onClick={handlePrintStationPack} disabled={!ready} data-st-print-station-pack="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+                Print 3-in-1 station pack (.html)
+              </button>
+            ) : null}
+            <button type="button" onClick={handleDownloadPrep} disabled={!ready} className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+              Print Teacher Prep (.html)
+            </button>
+            <button type="button" onClick={handleDownloadStandalone} disabled={!ready} className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+              Download 1-file Student Story Trail (.html)
+            </button>
+            <button type="button" onClick={handleDownloadBackup} disabled={!ready} className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+              Save Cottage Backup (.json)
+            </button>
+            <label className={`px-3 py-1.5 rounded-lg border border-stone-600 bg-white text-xs font-semibold focus-within:outline focus-within:outline-2 focus-within:outline-blue-700 focus-within:outline-offset-2 ${ready ? 'hover:bg-stone-100 cursor-pointer' : 'opacity-50 pointer-events-none'}`}>
+              Restore Cottage Backup (.json)
+              <input type="file" accept=".json,application/json" data-allohaven-cottage-restore="1" disabled={!ready} className="sr-only" onChange={handleRestoreBackup} />
+            </label>
+            <button ref={closeBtnRef} type="button" onClick={onClose} className="px-3 py-1.5 rounded-lg border border-stone-800 bg-stone-800 hover:bg-stone-700 text-white text-xs font-semibold">
+              Close
+            </button>
+          </div>
+        </div>
+        {notice ? <p role="status" aria-live="polite" className="text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-300 rounded-lg px-3 py-2 mb-3">{notice}</p> : null}
+        {loadFailed ? <p role="alert" className="text-sm text-red-900 bg-red-50 border border-red-300 rounded-lg px-3 py-2 mb-3">Could not load the offline Story Trail engine (packets_story_trail.js).</p> : null}
+        <div ref={hostRef} />
+        {exportSummary ? <p className="text-xs text-stone-700 mt-2 mb-0" data-st-export-summary="1">{exportSummary}</p> : null}
+        <p className="text-xs text-stone-700 mt-3 mb-0" data-st-react-keys="1">
+          <strong>Keyboard shortcuts:</strong> 1–4 choose &middot; H hear a clue &middot; B blend &middot; S math model &middot; N next &middot; Esc close a panel &middot; Comfort bar: 0.8&times; pace, Wide spacing &amp; Warm dusk
+        </p>
+      </div>
+    </div>
+  );
 }
 
 function App() {

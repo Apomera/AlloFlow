@@ -117,7 +117,7 @@ describe('Saved trial prediction and evidence return path', () => {
     expect(document.getElementById(ui.returnButton().getAttribute('aria-controls'))).toBe(ui.host.querySelector('[data-experiment-pair-review]'));
     expect(document.getElementById(ui.returnButton().getAttribute('aria-describedby'))).toBe(ui.host.querySelector('[data-migration-id="migration-trial-evidence-help"]'));
     expect(getComputedStyle(ui.returnButton()).minHeight).toBe('44px');
-    expect(ui.context().textContent).toContain('Your prediction and explanation are ungraded.');
+    expect(ui.context().textContent).toContain('Nothing here is graded.');
     ui.click(ui.pair('close')); expect(ui.context()).toBeNull(); expect(ui.field()).toBe(evidence);
     expect(ui.host.querySelector("[data-migration-id=\"migration-experiment-explanation\"]")).toBe(explanation);
   });
@@ -137,13 +137,13 @@ describe('Saved trial prediction and evidence return path', () => {
     const ui = ready(); ui.set({ flightWind: 25, flightCamera: 'side', flightPaused: false }); ui.writes.length = 0;
     expect(ui.review().props['data-review-active']).toBe(''); expect(ui.context().textContent).toContain('Selected saved comparison: Trial 1');
     const authoredContext = ui.context().cloneNode(true);
-    authoredContext.querySelector('details p').remove();
+    authoredContext.querySelector('[data-trial-evidence-prediction] p').remove();
     // Historical metrics are explicitly labelled; this context must not claim that the live scene matches.
     expect(authoredContext.textContent).not.toMatch(/Showing saved/i);
     expect(authoredContext.querySelector('[data-evidence-summary-scope]').textContent).toBe('Change is saved trial minus saved baseline. Model values come from this recorded pair. The current scene may differ.');
     expect(authoredContext.querySelector('[data-evidence-metric="ground-speed"] [data-evidence-snapshot="baseline"] strong').textContent).toBe('31 mph');
     expect(authoredContext.querySelector('[data-evidence-metric="ground-speed"] [data-evidence-snapshot="trial"] strong').textContent).toBe('62 mph');
-    expect(ui.context().querySelector('details p').textContent).toBe('The wind will change modeled ground speed.');
+    expect(ui.context().querySelector('[data-trial-evidence-prediction] p').textContent).toBe('The wind will change modeled ground speed.');
     const before = unchanged(ui); ui.inspect(); expect(document.activeElement).toBe(baselineButton(ui)); expectUnchanged(ui, before);
   });
 
@@ -238,7 +238,7 @@ describe('Saved trial prediction and evidence return path', () => {
 
   it.each([['empty', ''], ['whitespace', '   '], ['long', 'A'.repeat(1000)]])('renders a %s recorded prediction safely', (_, prediction) => {
     const work = notebook([trial({ prediction })]), ui = ready({ flightInvestigation: work });
-    const paragraph = ui.context().querySelector('details p');
+    const paragraph = ui.context().querySelector('[data-trial-evidence-prediction] p');
     expect(paragraph.textContent).toBe(prediction.trim() ? prediction : 'No prediction was recorded with this trial.');
     expect(getComputedStyle(paragraph).overflowWrap).toBe('anywhere'); expect(ui.state.flightInvestigation).toBe(work);
     expect(ui.context().textContent).not.toContain('My current prediction.'); expect(ui.writes).toEqual([]);
@@ -246,17 +246,17 @@ describe('Saved trial prediction and evidence return path', () => {
 
   it('translates the reminder, navigation, fallback and ungraded scope without translating learner text', () => {
     const dictionary = { 'stem.migration.selected_saved_comparison': 'Comparaison enregistrée choisie',
-      'stem.migration.experiment_trial_word': 'Essai', 'stem.migration.experiment_formation': 'Formation locale',
+      'stem.migration.experiment_trial_word': 'Essai', 'stem.migration.fd_pattern': 'Formation locale',
       'stem.migration.experiment_prediction_saved': 'Prédiction au moment de l’enregistrement',
       'stem.migration.inspect_saved_comparison': 'Examiner la comparaison enregistrée',
-      'stem.migration.trial_evidence_scope': 'Comparez votre prédiction à vos observations. Votre explication n’est pas notée.' };
+      'stem.migration.fd_evidence_help': 'Comparez votre prédiction à vos observations. Votre explication n’est pas notée.' };
     const ui = ready({ flightInvestigation: notebook([trial({ variable: 'formation', prediction: 'My own unmodified prediction.' })]) },
       { ctxOverrides: { t: (key, fallback) => dictionary[key] || fallback } });
     expect(ui.context().textContent).toContain('Comparaison enregistrée choisie: Essai 1 · Formation locale');
     expect(ui.context().querySelector('summary').textContent).toBe(dictionary['stem.migration.experiment_prediction_saved']);
     expect(ui.returnButton().textContent).toBe(dictionary['stem.migration.inspect_saved_comparison']);
-    expect(ui.context().textContent).toContain(dictionary['stem.migration.trial_evidence_scope']);
-    expect(ui.context().querySelector('details p').textContent).toBe('My own unmodified prediction.'); ui.inspect();
+    expect(ui.context().textContent).toContain(dictionary['stem.migration.fd_evidence_help']);
+    expect(ui.context().querySelector('[data-trial-evidence-prediction] p').textContent).toBe('My own unmodified prediction.'); ui.inspect();
     expect(document.activeElement).toBe(baselineButton(ui)); expect(ui.writes).toEqual([]);
   });
 
@@ -264,7 +264,7 @@ describe('Saved trial prediction and evidence return path', () => {
     const work = notebook([null, trial({ baseline: null }), trial({ prediction: '', snapshot: snapshot({ wind: '8' }) })]);
     const ui = ready({ flightInvestigation: work });
     expect(ui.context().getAttribute('data-trial-evidence-context')).toBe('1');
-    expect(ui.context().querySelector('details p').textContent).toBe('No prediction was recorded with this trial.');
+    expect(ui.context().querySelector('[data-trial-evidence-prediction] p').textContent).toBe('No prediction was recorded with this trial.');
     expect(ui.state.flightInvestigation).toBe(work); expect(ui.context().textContent).not.toContain('My current prediction.');
   });
 

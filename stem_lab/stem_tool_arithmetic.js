@@ -2714,11 +2714,736 @@
     if (!document.getElementById('allo-arithmetic-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-arithmetic-a11y-css';
-      a11ySt.textContent = '[data-arithmetic-studio] :is(button,input,select,summary){touch-action:manipulation}[data-arithmetic-studio] :is(button,input,select,summary,[tabindex]):focus-visible{outline:2px solid #2563eb;outline-offset:2px}@media (forced-colors:active){[data-arithmetic-studio] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}';
+      a11ySt.textContent = '[data-arithmetic-studio] :is(button,input,select,summary){touch-action:manipulation}[data-arithmetic-studio] :is(button,input,select,summary,[tabindex]):focus-visible{outline:2px solid #2563eb;outline-offset:2px}@media (forced-colors:active){[data-arithmetic-studio] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-arithmetic-studio] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-arithmetic-studio] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}';
       document.head.appendChild(a11ySt);
     }
   })();
+  var ARITH_STUDY_CFG = {
+    attr: 'data-arith-blocks-3d', rot: { x: 38, y: -16 }, fov: 32, fitSlack: 1.18,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.58); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x0f2744);
+      var cols = m.cols || [], pcs = m.pieces || [];
+      if (!cols.length) return;
+      var W = Math.max(120, m.W || 240), H = Math.max(80, m.H || 140), u = m.unit || 6;
+      var sc = 4.4 / W;
+      var cx = W / 2, cz = H / 2;
+      var tw = W * sc, td = H * sc;
+      shade(0, -0.55, 0, Math.max(5.0, tw + 1.0), 3.0, 0.5);
+      var tray = new T.Mesh(new T.BoxGeometry(tw + 0.24, 0.14, td + 0.24), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.86 }));
+      tray.position.set(0, -0.07, 0); S.model.add(tray);
+      var colMat = new T.MeshStandardMaterial({ color: hc ? 0x0b0b0b : 0x16243d, roughness: 0.8 });
+      var rimMat = new T.MeshBasicMaterial({ color: hc ? 0xffff00 : 0x475569 });
+      var mkLbl = window.StemLab.makeStudyLabel;
+      cols.forEach(function (col) {
+        var cw = col.w * sc, ch = col.h * sc;
+        var px = (col.x + col.w / 2 - cx) * sc;
+        var pz = (col.y + col.h / 2 - cz) * sc;
+        var pad = new T.Mesh(new T.BoxGeometry(cw - 0.02, 0.04, ch - 0.02), colMat);
+        pad.position.set(px, 0.02, pz); S.model.add(pad);
+        var eGeo = new T.EdgesGeometry(new T.BoxGeometry(cw - 0.01, 0.045, ch - 0.01));
+        var eSeg = new T.LineSegments(eGeo, rimMat);
+        eSeg.position.set(px, 0.022, pz); S.model.add(eSeg);
+        if (mkLbl) {
+          var lbl = mkLbl(T, col.lbl, { pos: [px, 0.42, (col.y - cz) * sc - 0.16], color: '#f8fafc', border: hc ? '#ffff00' : '#38bdf8', height: 0.24, hc: hc });
+          if (lbl) S.model.add(lbl);
+        }
+      });
+      var cA = hc ? 0x00ffff : 0x0284c7;
+      var cB = hc ? 0xff4dff : 0x7c3aed;
+      var cN = hc ? 0xffff00 : 0xd97706;
+      var cMk = hc ? 0x00ff00 : 0xfb7185;
+      var matMap = {
+        a: new T.MeshStandardMaterial({ color: cA, emissive: cA, emissiveIntensity: hc ? 0.14 : 0.04, roughness: 0.65 }),
+        b: new T.MeshStandardMaterial({ color: cB, emissive: cB, emissiveIntensity: hc ? 0.14 : 0.05, roughness: 0.65 }),
+        'new': new T.MeshStandardMaterial({ color: cN, emissive: cN, emissiveIntensity: hc ? 0.18 : 0.08, roughness: 0.52 })
+      };
+      var edgeDark = new T.LineBasicMaterial({ color: hc ? 0x000000 : 0x0f172a });
+      var grooveMat = new T.LineBasicMaterial({ color: hc ? 0x000000 : 0x082f49 });
+      var mkMat = new T.MeshStandardMaterial({ color: cMk, emissive: cMk, emissiveIntensity: 0.72, roughness: 0.25 });
+      pcs.forEach(function (pc) {
+        var bw = Math.max(0.06, pc.w * sc * 0.94);
+        var bd = Math.max(0.06, pc.h * sc * 0.94);
+        var bh = pc.place === 0 ? Math.max(0.08, u * sc * 1.15) : (pc.place === 1 ? Math.max(0.09, u * sc * 1.18) : Math.max(0.1, u * sc * 1.12));
+        var px = (pc.x + pc.w / 2 - cx) * sc;
+        var pz = (pc.y + pc.h / 2 - cz) * sc;
+        var bGeo = new T.BoxGeometry(bw, bh, bd);
+        var mesh = new T.Mesh(bGeo, matMap[pc.src] || matMap.a);
+        mesh.position.set(px, 0.04 + bh / 2, pz);
+        S.model.add(mesh);
+        var out = new T.LineSegments(new T.EdgesGeometry(bGeo), edgeDark);
+        out.position.copy(mesh.position); S.model.add(out);
+        if (pc.place >= 1) {
+          var pts = [];
+          var yTop = 0.04 + bh + 0.004;
+          for (var gi = 1; gi < 10; gi++) {
+            var gz = pz - bd / 2 + (bd * gi) / 10;
+            pts.push(new T.Vector3(px - bw / 2, yTop, gz), new T.Vector3(px + bw / 2, yTop, gz));
+            if (pc.place === 2) {
+              var gx = px - bw / 2 + (bw * gi) / 10;
+              pts.push(new T.Vector3(gx, yTop, pz - bd / 2), new T.Vector3(gx, yTop, pz + bd / 2));
+            }
+          }
+          if (pts.length) {
+            var gGeo = new T.BufferGeometry().setFromPoints(pts);
+            S.model.add(new T.LineSegments(gGeo, grooveMat));
+          }
+        }
+        if (pc.marked) {
+          var halo = new T.Mesh(new T.BoxGeometry(bw + 0.045, 0.025, bd + 0.045), mkMat);
+          halo.position.set(px, 0.052, pz); S.model.add(halo);
+        }
+      });
+      S.target.set(0, 0.12, -0.08);
+      S.fitPts = [
+        new T.Vector3(-(tw / 2 + 0.28), -0.1, -(td / 2 + 0.45)),
+        new T.Vector3(tw / 2 + 0.28, -0.1, td / 2 + 0.28),
+        new T.Vector3(-(tw / 2 + 0.28), 0.72, td / 2 + 0.28),
+        new T.Vector3(tw / 2 + 0.28, 0.72, -(td / 2 + 0.45))
+      ];
+    }
+  };
+
+  // ── Wave 8: Place-Value Decomposition, Open Number-Line Strategy & ArithmeticVisualCanvas ──
+  function _a8ClampInt(v, lo, hi, fb) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n)) return fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+  function _a8NormOp(raw) {
+    var s = String(raw || 'add').toLowerCase();
+    if (s === 'sub' || s === 'subtract' || s === '-') return 'sub';
+    if (s === 'mul' || s === 'multiply' || s === '*' || s === 'x') return 'mul';
+    if (s === 'div' || s === 'divide' || s === '/') return 'div';
+    return 'add';
+  }
+  var _A8_PLACE_NAMES = ['ones', 'tens', 'hundreds', 'thousands', 'ten-thousands', 'hundred-thousands', 'millions'];
+
+  function _a8PlaceDecomposition(n) {
+    var v = Math.abs(Math.round(n));
+    var out = [];
+    var idx = 0;
+    if (v === 0) return [{ placeIndex: 0, placeName: 'ones', placeValue: 1, digit: 0, value: 0 }];
+    while (v > 0) {
+      var d = v % 10;
+      var pv = Math.pow(10, idx);
+      out.push({ placeIndex: idx, placeName: _A8_PLACE_NAMES[idx] || ('10^' + idx), placeValue: pv, digit: d, value: d * pv });
+      v = Math.floor(v / 10);
+      idx += 1;
+    }
+    return out;
+  }
+
+  /**
+   * Column-by-column base-10 decomposition tracking every carry/regroup or borrow step
+   * for add, sub, mul, and div (with quotient & remainder).
+   */
+  function computePlaceValueSteps(params) {
+    var p = (params && typeof params === 'object') ? params : {};
+    var op = _a8NormOp(p.op);
+    var a = _a8ClampInt(p.a, 0, 999999, 58);
+    var b = _a8ClampInt(p.b, 0, 999999, 27);
+    var steps = [];
+    var totalCarries = 0;
+    var totalBorrows = 0;
+
+    if (op === 'add') {
+      var da = digitsOf(a), db = digitsOf(b);
+      var cols = Math.max(da.length, db.length);
+      var carry = 0;
+      for (var i = 0; i < cols || carry > 0; i++) {
+        var digitA = da[i] || 0;
+        var digitB = db[i] || 0;
+        var rawSum = digitA + digitB + carry;
+        var resultDigit = rawSum % 10;
+        var carryOut = Math.floor(rawSum / 10);
+        if (carryOut > 0) totalCarries += 1;
+        var pv = Math.pow(10, i);
+        var pName = _A8_PLACE_NAMES[i] || ('10^' + i);
+        steps.push({
+          placeIndex: i,
+          placeName: pName,
+          placeValue: pv,
+          digitA: digitA,
+          digitB: digitB,
+          carryIn: carry,
+          rawSum: rawSum,
+          resultDigit: resultDigit,
+          carryOut: carryOut,
+          regrouped: carryOut > 0,
+          detail: pName + ': ' + digitA + ' + ' + digitB + (carry ? ' + ' + carry + ' carried' : '') + ' = ' + rawSum + (carryOut ? ' (write ' + resultDigit + ', regroup ' + carryOut + ' to next place)' : '')
+        });
+        carry = carryOut;
+      }
+      var sum = a + b;
+      return {
+        valid: true, op: 'add', a: a, b: b, result: sum, quotient: null, remainder: 0,
+        steps: steps, totalCarries: totalCarries, totalBorrows: 0, regroupCount: totalCarries,
+        placeValuesA: _a8PlaceDecomposition(a), placeValuesB: _a8PlaceDecomposition(b), placeValuesResult: _a8PlaceDecomposition(sum),
+        summary: a + ' + ' + b + ' = ' + sum + ' (' + totalCarries + ' regrouping step' + (totalCarries === 1 ? '' : 's') + ').'
+      };
+    }
+
+    if (op === 'sub') {
+      var isNegative = b > a;
+      var topVal = isNegative ? b : a;
+      var botVal = isNegative ? a : b;
+      var topD = digitsOf(topVal), botD = digitsOf(botVal);
+      var maxCols = Math.max(topD.length, botD.length);
+      var borrow = 0;
+      for (var si = 0; si < maxCols; si++) {
+        var origTop = topD[si] || 0;
+        var botDigit = botD[si] || 0;
+        var afterBorrowIn = origTop - borrow;
+        var borrowOut = 0;
+        if (afterBorrowIn < botDigit) {
+          afterBorrowIn += 10;
+          borrowOut = 1;
+          totalBorrows += 1;
+        }
+        var resDigit = afterBorrowIn - botDigit;
+        var pvS = Math.pow(10, si);
+        var pNameS = _A8_PLACE_NAMES[si] || ('10^' + si);
+        steps.push({
+          placeIndex: si,
+          placeName: pNameS,
+          placeValue: pvS,
+          digitA: origTop,
+          digitB: botDigit,
+          borrowIn: borrow,
+          effectiveA: afterBorrowIn,
+          borrowedFromNext: borrowOut > 0,
+          resultDigit: resDigit,
+          borrowOut: borrowOut,
+          regrouped: borrowOut > 0,
+          detail: pNameS + ': ' + afterBorrowIn + ' - ' + botDigit + ' = ' + resDigit + (borrowOut ? ' (borrowed 10 from next place)' : '')
+        });
+        borrow = borrowOut;
+      }
+      var diff = a - b;
+      return {
+        valid: true, op: 'sub', a: a, b: b, result: diff, isNegative: isNegative, quotient: null, remainder: 0,
+        steps: steps, totalCarries: 0, totalBorrows: totalBorrows, regroupCount: totalBorrows,
+        placeValuesA: _a8PlaceDecomposition(a), placeValuesB: _a8PlaceDecomposition(b), placeValuesResult: _a8PlaceDecomposition(Math.abs(diff)),
+        summary: a + ' - ' + b + ' = ' + diff + ' (' + totalBorrows + ' borrow step' + (totalBorrows === 1 ? '' : 's') + ').'
+      };
+    }
+
+    if (op === 'mul') {
+      var partsA = _a8PlaceDecomposition(a);
+      var partsB = _a8PlaceDecomposition(b);
+      var partialProducts = [];
+      for (var bi = 0; bi < partsB.length; bi++) {
+        var bPart = partsB[bi];
+        var rowCarries = 0;
+        var rowCarry = 0;
+        var rowPartials = [];
+        for (var ai = 0; ai < partsA.length; ai++) {
+          var aPart = partsA[ai];
+          var prod = aPart.value * bPart.value;
+          var digitProd = aPart.digit * bPart.digit + rowCarry;
+          rowCarry = Math.floor(digitProd / 10);
+          if (rowCarry > 0) { rowCarries += 1; totalCarries += 1; }
+          var pp = { aPart: aPart.value, bPart: bPart.value, value: prod, label: aPart.value + ' \u00D7 ' + bPart.value };
+          partialProducts.push(pp);
+          rowPartials.push(pp);
+        }
+        var rowSum = a * bPart.value;
+        steps.push({
+          placeIndex: bPart.placeIndex,
+          placeName: bPart.placeName,
+          placeValue: bPart.placeValue,
+          multiplierDigit: bPart.digit,
+          multiplierValue: bPart.value,
+          rowProduct: rowSum,
+          carries: rowCarries,
+          regrouped: rowCarries > 0,
+          partialProducts: rowPartials,
+          detail: a + ' \u00D7 ' + bPart.value + ' = ' + rowSum + ' (' + rowCarries + ' carry regroup' + (rowCarries === 1 ? '' : 's') + ')'
+        });
+      }
+      var product = a * b;
+      var partialSum = partialProducts.reduce(function (acc, item) { return acc + item.value; }, 0);
+      return {
+        valid: true, op: 'mul', a: a, b: b, result: product, quotient: null, remainder: 0,
+        steps: steps, partialProducts: partialProducts, partialSum: partialSum,
+        totalCarries: totalCarries, totalBorrows: 0, regroupCount: totalCarries,
+        placeValuesA: partsA, placeValuesB: partsB, placeValuesResult: _a8PlaceDecomposition(product),
+        summary: a + ' \u00D7 ' + b + ' = ' + product + ' from ' + partialProducts.length + ' place-value partial product(s).'
+      };
+    }
+
+    // Division: long-division place-value steps with quotient & remainder
+    if (b === 0) {
+      return {
+        valid: false, op: 'div', a: a, b: 0, result: null, quotient: null, remainder: null,
+        steps: [], totalCarries: 0, totalBorrows: 0, regroupCount: 0, error: 'Division by zero is undefined.',
+        summary: 'Cannot divide ' + a + ' by 0.'
+      };
+    }
+    var strA = String(a);
+    var running = 0;
+    var qDigits = [];
+    for (var di = 0; di < strA.length; di++) {
+      var bringDown = Number(strA[di]);
+      var placeIdx = strA.length - 1 - di;
+      var pvD = Math.pow(10, placeIdx);
+      var pNameD = _A8_PLACE_NAMES[placeIdx] || ('10^' + placeIdx);
+      var working = running * 10 + bringDown;
+      var qDigit = Math.floor(working / b);
+      var subAmt = qDigit * b;
+      var remAfter = working - subAmt;
+      var regroupToNext = remAfter > 0 && placeIdx > 0;
+      if (regroupToNext) totalBorrows += 1;
+      qDigits.push(qDigit);
+      steps.push({
+        placeIndex: placeIdx,
+        placeName: pNameD,
+        placeValue: pvD,
+        bringDownDigit: bringDown,
+        workingDividend: working,
+        quotientDigit: qDigit,
+        subtractAmount: subAmt,
+        remainderAfter: remAfter,
+        regrouped: regroupToNext,
+        detail: pNameD + ': ' + working + ' \u00F7 ' + b + ' = ' + qDigit + ' (subtract ' + subAmt + ', left ' + remAfter + ')'
+      });
+      running = remAfter;
+    }
+    var quotient = Math.floor(a / b);
+    var remainder = a % b;
+    return {
+      valid: true, op: 'div', a: a, b: b, result: quotient, quotient: quotient, remainder: remainder,
+      checkIdentity: quotient * b + remainder === a,
+      steps: steps, totalCarries: 0, totalBorrows: totalBorrows, regroupCount: totalBorrows,
+      placeValuesA: _a8PlaceDecomposition(a), placeValuesB: _a8PlaceDecomposition(b), placeValuesResult: _a8PlaceDecomposition(quotient),
+      summary: a + ' \u00F7 ' + b + ' = ' + quotient + (remainder > 0 ? (' R ' + remainder) : ' (exact)') + '.'
+    };
+  }
+
+  /**
+   * Open number-line friendly-number compensation hops to nearest 10/100
+   * reaching the exact sum or difference.
+   */
+  function computeOpenNumberLineStrategy(params) {
+    var p = (params && typeof params === 'object') ? params : {};
+    var op = _a8NormOp(p.op);
+    var a = _a8ClampInt(p.a, 0, 99999, 58);
+    var b = _a8ClampInt(p.b, 0, 99999, 27);
+
+    function makeHop(from, delta, kind) {
+      var to = from + delta;
+      return { from: from, to: to, delta: delta, kind: kind, label: (delta >= 0 ? '+' : '\u2212') + Math.abs(delta) };
+    }
+
+    if (op === 'sub') {
+      var targetSub = a - b;
+      // Bridge-to-friendly-10/100 hops downward
+      var bridgeSub = [];
+      var curS = a, remS = b;
+      var downTo10 = curS % 10;
+      if (downTo10 > 0 && downTo10 <= remS) {
+        bridgeSub.push(makeHop(curS, -downTo10, 'make-ten'));
+        curS -= downTo10; remS -= downTo10;
+      }
+      var downTo100 = curS % 100;
+      if (downTo100 > 0 && downTo100 <= remS && remS >= 20) {
+        bridgeSub.push(makeHop(curS, -downTo100, 'make-hundred'));
+        curS -= downTo100; remS -= downTo100;
+      }
+      if (remS >= 100) {
+        var hChunkS = Math.floor(remS / 100) * 100;
+        bridgeSub.push(makeHop(curS, -hChunkS, 'hundreds'));
+        curS -= hChunkS; remS -= hChunkS;
+      }
+      if (remS >= 10) {
+        var tChunkS = Math.floor(remS / 10) * 10;
+        bridgeSub.push(makeHop(curS, -tChunkS, 'tens'));
+        curS -= tChunkS; remS -= tChunkS;
+      }
+      if (remS > 0 || bridgeSub.length === 0) {
+        bridgeSub.push(makeHop(curS, -remS, 'ones'));
+        curS -= remS;
+      }
+
+      // Compensation strategy (overshoot to nearest 10/100, then add back)
+      var compSub = [];
+      var unitS = b >= 90 && (100 - (b % 100)) <= 12 ? 100 : 10;
+      var roundUpS = Math.ceil(b / unitS) * unitS;
+      var adjustS = roundUpS - b;
+      if (adjustS > 0 && b > 0) {
+        compSub.push(makeHop(a, -roundUpS, 'overshoot'));
+        compSub.push(makeHop(a - roundUpS, adjustS, 'compensate'));
+      } else {
+        compSub = bridgeSub.slice();
+      }
+      var useCompSub = adjustS > 0 && adjustS <= 3 && b >= 8;
+      var chosenSub = useCompSub ? compSub : bridgeSub;
+      var finalS = chosenSub.length ? chosenSub[chosenSub.length - 1].to : a;
+      var hopSumS = chosenSub.reduce(function (acc, hp) { return acc + hp.delta; }, 0);
+      return {
+        op: 'sub', a: a, b: b, start: a, target: targetSub, finalValue: finalS,
+        exactMatch: finalS === targetSub && hopSumS === -b,
+        hopSum: hopSumS, hops: chosenSub, bridgeHops: bridgeSub, compensationHops: compSub,
+        strategyName: useCompSub ? 'Friendly-number overshoot & compensate' : 'Bridge to nearest 10 / 100',
+        summary: 'Start at ' + a + ', hop ' + chosenSub.map(function (hp) { return hp.label; }).join(', ') + ' to land at ' + finalS + '.'
+      };
+    }
+
+    // Default 'add' (and equal-group skip hops if mul/div passed)
+    if (op === 'mul') {
+      var targetMul = a * b;
+      var mulHops = [];
+      var countM = Math.min(a, 12);
+      var curM = 0;
+      if (a <= 12) {
+        for (var mi = 0; mi < countM; mi++) { mulHops.push(makeHop(curM, b, 'group')); curM += b; }
+      } else {
+        var tensM = Math.floor(a / 10) * 10;
+        var onesM = a % 10;
+        mulHops.push(makeHop(0, tensM * b, 'tens'));
+        curM = tensM * b;
+        if (onesM > 0) { mulHops.push(makeHop(curM, onesM * b, 'ones')); curM += onesM * b; }
+      }
+      if (!mulHops.length) mulHops.push(makeHop(0, 0, 'ones'));
+      return {
+        op: 'mul', a: a, b: b, start: 0, target: targetMul, finalValue: curM,
+        exactMatch: curM === targetMul, hopSum: curM, hops: mulHops, bridgeHops: mulHops, compensationHops: mulHops,
+        strategyName: 'Equal-group skip hops',
+        summary: 'Skip-jump ' + a + ' groups of ' + b + ' to land at ' + curM + '.'
+      };
+    }
+
+    var targetAdd = a + b;
+    var bridgeAdd = [];
+    var cur = a, rem = b;
+    var to10 = (10 - (cur % 10)) % 10;
+    if (to10 > 0 && to10 <= rem) {
+      bridgeAdd.push(makeHop(cur, to10, 'make-ten'));
+      cur += to10; rem -= to10;
+    }
+    var to100 = (100 - (cur % 100)) % 100;
+    if (to100 > 0 && to100 <= rem && rem >= 20) {
+      bridgeAdd.push(makeHop(cur, to100, 'make-hundred'));
+      cur += to100; rem -= to100;
+    }
+    if (rem >= 100) {
+      var hChunk = Math.floor(rem / 100) * 100;
+      bridgeAdd.push(makeHop(cur, hChunk, 'hundreds'));
+      cur += hChunk; rem -= hChunk;
+    }
+    if (rem >= 10) {
+      var tChunk = Math.floor(rem / 10) * 10;
+      bridgeAdd.push(makeHop(cur, tChunk, 'tens'));
+      cur += tChunk; rem -= tChunk;
+    }
+    if (rem > 0 || bridgeAdd.length === 0) {
+      bridgeAdd.push(makeHop(cur, rem, 'ones'));
+      cur += rem;
+    }
+
+    var compAdd = [];
+    var unitA = b >= 90 && (100 - (b % 100)) <= 12 ? 100 : 10;
+    var roundUpA = Math.ceil(b / unitA) * unitA;
+    var adjustA = roundUpA - b;
+    if (adjustA > 0 && b > 0) {
+      compAdd.push(makeHop(a, roundUpA, 'overshoot'));
+      compAdd.push(makeHop(a + roundUpA, -adjustA, 'compensate'));
+    } else {
+      compAdd = bridgeAdd.slice();
+    }
+    var useComp = adjustA > 0 && adjustA <= 3 && b >= 8;
+    var chosen = useComp ? compAdd : bridgeAdd;
+    var finalVal = chosen.length ? chosen[chosen.length - 1].to : a;
+    var hopSum = chosen.reduce(function (acc, hp) { return acc + hp.delta; }, 0);
+    return {
+      op: 'add', a: a, b: b, start: a, target: targetAdd, finalValue: finalVal,
+      exactMatch: finalVal === targetAdd && hopSum === b,
+      hopSum: hopSum, hops: chosen, bridgeHops: bridgeAdd, compensationHops: compAdd,
+      strategyName: useComp ? 'Friendly-number overshoot & compensate' : 'Bridge to nearest 10 / 100',
+      summary: 'Start at ' + a + ', hop ' + chosen.map(function (hp) { return hp.label; }).join(', ') + ' to land at ' + finalVal + '.'
+    };
+  }
+
+  function ArithmeticVisualCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var t = (props && typeof props.t === 'function')
+      ? function (key, fb) { try { var v = props.t(key, fb); return (v == null || v === key || v === '') ? fb : v; } catch (_) { return fb; } }
+      : function (_key, fb) { return fb; };
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var revealTotal = !(props && props.revealTotal === false);
+    var propOp = _a8NormOp(props && props.op);
+    var propA = props && props.a != null ? _a8ClampInt(props.a, 0, 999, 158) : 158;
+    var propB = props && props.b != null ? _a8ClampInt(props.b, propOp === 'div' ? 1 : 0, 999, 67) : 67;
+
+    var stMode = useState(props && props.initialMode === 'numberline' ? 'numberline' : 'blocks');
+    var mode = stMode[0], setMode = stMode[1];
+    var stUseComp = useState(false);
+    var preferComp = stUseComp[0], setPreferComp = stUseComp[1];
+    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var canvasRef = useRef(null);
+    var wrapRef = useRef(null);
+
+    var pvSteps = computePlaceValueSteps({ a: propA, b: propB, op: propOp });
+    var lineOp = propOp === 'sub' ? 'sub' : 'add';
+    var linePlan = computeOpenNumberLineStrategy({ a: propA, b: propB, op: lineOp });
+    var activeHops = preferComp ? linePlan.compensationHops : linePlan.bridgeHops;
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
+        if (w >= 240) setCssWidth(Math.min(960, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(280, cssWidth);
+      var cssH = 256;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2d = null;
+      try { ctx2d = canvas.getContext('2d'); } catch (_) { ctx2d = null; }
+      if (!ctx2d || typeof ctx2d.fillRect !== 'function') return;
+      if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0f172a') : ((astPal && astPal.canvas) || '#ffffff'));
+      var cardBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#f8fafc');
+      var borderCol = isContrast ? '#fbbf24' : (isDark ? '#334155' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a');
+      var muted = isContrast ? '#fbbf24' : (isDark ? '#94a3b8' : '#475569');
+      var flatCol = isContrast ? '#fbbf24' : '#3b82f6';
+      var rodCol = isContrast ? '#00ff00' : '#10b981';
+      var cubeCol = isContrast ? '#00ffff' : '#f59e0b';
+      var regroupCol = isContrast ? '#ff66ff' : '#ec4899';
+
+      ctx2d.fillStyle = bg;
+      ctx2d.fillRect(0, 0, cssW, cssH);
+
+      if (mode === 'blocks') {
+        // Base-10 Blocks: Hundreds Flats, Tens Rods, Ones Cubes & Regrouping Bundles
+        var pad = 14;
+        var colW = Math.floor((cssW - pad * 4) / 3);
+        var colY = 34, colH = cssH - 68;
+        var aHund = Math.min(9, Math.floor((propA % 1000) / 100));
+        var aTens = Math.floor((propA % 100) / 10);
+        var aOnes = propA % 10;
+        var bHund = propOp === 'add' ? Math.min(9, Math.floor((propB % 1000) / 100)) : 0;
+        var bTens = propOp === 'add' ? Math.floor((propB % 100) / 10) : 0;
+        var bOnes = propOp === 'add' ? (propB % 10) : 0;
+
+        var cols = [
+          { title: 'Hundreds (100s)', countA: aHund, countB: bHund, kind: 'flat', color: flatCol, regroup: pvSteps.steps[2] && pvSteps.steps[2].regrouped },
+          { title: 'Tens (10s)', countA: aTens, countB: bTens, kind: 'rod', color: rodCol, regroup: pvSteps.steps[1] && pvSteps.steps[1].regrouped },
+          { title: 'Ones (1s)', countA: aOnes, countB: bOnes, kind: 'cube', color: cubeCol, regroup: pvSteps.steps[0] && pvSteps.steps[0].regrouped }
+        ];
+
+        ctx2d.fillStyle = ink;
+        ctx2d.font = 'bold 12px sans-serif';
+        ctx2d.fillText('Base-10 Blocks & Regrouping (' + propA + (propOp === 'add' ? ' + ' : propOp === 'sub' ? ' - ' : propOp === 'mul' ? ' x ' : ' / ') + propB + (revealTotal && pvSteps.valid ? ' = ' + pvSteps.result + (pvSteps.remainder ? ' R ' + pvSteps.remainder : '') : ' = ?') + ')', pad, 20);
+
+        for (var ci = 0; ci < cols.length; ci++) {
+          var col = cols[ci];
+          var cx = pad + ci * (colW + pad);
+          ctx2d.fillStyle = cardBg;
+          ctx2d.fillRect(cx, colY, colW, colH);
+          ctx2d.strokeStyle = col.regroup ? regroupCol : borderCol;
+          ctx2d.lineWidth = col.regroup ? 2.2 : 1.2;
+          ctx2d.strokeRect(cx, colY, colW, colH);
+
+          ctx2d.fillStyle = ink;
+          ctx2d.font = 'bold 11px sans-serif';
+          ctx2d.fillText(col.title, cx + 8, colY + 16);
+
+          var totalItems = Math.min(18, col.countA + col.countB);
+          for (var ii = 0; ii < totalItems; ii++) {
+            var isSecond = ii >= col.countA;
+            ctx2d.fillStyle = isSecond ? regroupCol : col.color;
+            if (col.kind === 'flat') {
+              var fx = cx + 10 + (ii % 3) * 34;
+              var fy = colY + 26 + Math.floor(ii / 3) * 34;
+              ctx2d.fillRect(fx, fy, 28, 28);
+              ctx2d.strokeStyle = bg;
+              ctx2d.lineWidth = 1;
+              ctx2d.strokeRect(fx, fy, 28, 28);
+            } else if (col.kind === 'rod') {
+              var rx = cx + 10 + (ii % 9) * 14;
+              var ry = colY + 26 + Math.floor(ii / 9) * 56;
+              ctx2d.fillRect(rx, ry, 9, 46);
+              ctx2d.strokeStyle = bg;
+              ctx2d.lineWidth = 0.8;
+              ctx2d.strokeRect(rx, ry, 9, 46);
+            } else {
+              var ux = cx + 10 + (ii % 6) * 18;
+              var uy = colY + 28 + Math.floor(ii / 6) * 20;
+              ctx2d.fillRect(ux, uy, 13, 13);
+              ctx2d.strokeStyle = bg;
+              ctx2d.lineWidth = 0.8;
+              ctx2d.strokeRect(ux, uy, 13, 13);
+            }
+          }
+          ctx2d.fillStyle = col.regroup ? regroupCol : muted;
+          ctx2d.font = 'bold 10.5px sans-serif';
+          ctx2d.fillText(
+            col.regroup ? 'Regroup 10 -> 1 next place' : ('Count: ' + col.countA + (col.countB ? ' + ' + col.countB : '')),
+            cx + 8,
+            colY + colH - 8
+          );
+        }
+        ctx2d.fillStyle = muted;
+        ctx2d.font = '11px sans-serif';
+        ctx2d.fillText('Regrouping steps detected: ' + pvSteps.regroupCount + '  |  Carries: ' + pvSteps.totalCarries + '  |  Borrows: ' + pvSteps.totalBorrows, pad, cssH - 10);
+      } else {
+        // Open Number-Line Jump Arches
+        var padL = 34, padR = 34;
+        var axisY = cssH - 58;
+        var lineW = Math.max(120, cssW - padL - padR);
+        var vals = [linePlan.start];
+        activeHops.forEach(function (hp) { vals.push(hp.from, hp.to); });
+        var minV = Math.min.apply(null, vals);
+        var maxV = Math.max.apply(null, vals);
+        var span = Math.max(10, maxV - minV);
+        var padVal = span * 0.12;
+        var loV = minV - padVal, hiV = maxV + padVal;
+        function xOf(v) { return padL + ((v - loV) / Math.max(1e-6, hiV - loV)) * lineW; }
+
+        ctx2d.fillStyle = ink;
+        ctx2d.font = 'bold 12px sans-serif';
+        ctx2d.fillText('Open Number Line: ' + (preferComp ? 'Overshoot & Compensate' : 'Bridge to Nearest 10 / 100'), padL, 22);
+
+        // Main axis
+        ctx2d.strokeStyle = ink;
+        ctx2d.lineWidth = 2.2;
+        ctx2d.beginPath();
+        ctx2d.moveTo(padL - 10, axisY);
+        ctx2d.lineTo(cssW - padR + 10, axisY);
+        ctx2d.stroke();
+
+        // Jump arches
+        activeHops.forEach(function (hp, idx) {
+          var x1 = xOf(hp.from), x2 = xOf(hp.to);
+          var midX = (x1 + x2) * 0.5;
+          var isBack = hp.delta < 0;
+          var archH = Math.min(96, 36 + Math.abs(x2 - x1) * 0.24 + (idx % 2) * 14);
+          var ctrlY = isBack && preferComp ? (axisY + 34) : (axisY - archH);
+          var hopCol = hp.kind === 'compensate' ? regroupCol : (hp.kind === 'make-ten' || hp.kind === 'make-hundred' ? rodCol : flatCol);
+          ctx2d.strokeStyle = hopCol;
+          ctx2d.lineWidth = 2.4;
+          ctx2d.beginPath();
+          ctx2d.moveTo(x1, axisY);
+          if (typeof ctx2d.quadraticCurveTo === 'function') {
+            ctx2d.quadraticCurveTo(midX, ctrlY, x2, axisY);
+          } else {
+            ctx2d.lineTo(midX, ctrlY);
+            ctx2d.lineTo(x2, axisY);
+          }
+          ctx2d.stroke();
+
+          // Landing dot & label
+          ctx2d.fillStyle = hopCol;
+          ctx2d.beginPath(); ctx2d.arc(x2, axisY, 4.5, 0, Math.PI * 2); ctx2d.fill();
+          ctx2d.font = 'bold 11px sans-serif';
+          ctx2d.fillText(hp.label, midX - 14, isBack && preferComp ? (axisY + 32) : (axisY - archH * 0.56 - 4));
+
+          var isLast = idx === activeHops.length - 1;
+          ctx2d.fillStyle = ink;
+          ctx2d.font = 'bold 11px sans-serif';
+          ctx2d.fillText(isLast && !revealTotal ? '?' : String(hp.to), x2 - 10, axisY + 18);
+        });
+
+        // Start marker
+        var sx0 = xOf(linePlan.start);
+        ctx2d.fillStyle = cubeCol;
+        ctx2d.beginPath(); ctx2d.arc(sx0, axisY, 5, 0, Math.PI * 2); ctx2d.fill();
+        ctx2d.fillStyle = ink;
+        ctx2d.font = 'bold 11px sans-serif';
+        ctx2d.fillText(String(linePlan.start), sx0 - 10, axisY + 18);
+
+        ctx2d.fillStyle = muted;
+        ctx2d.font = '11px sans-serif';
+        ctx2d.fillText('Hops: ' + activeHops.map(function (hp) { return hp.label; }).join(' -> '), padL, cssH - 12);
+      }
+    }, [cssWidth, mode, preferComp, propA, propB, propOp, isDark, isContrast, revealTotal]);
+
+    var panelBg = isContrast ? '#000000' : (isDark ? 'var(--allo-stem-card, #1e293b)' : '#ffffff');
+    var borderCol = isContrast ? '#fbbf24' : (isDark ? 'var(--allo-stem-border, #334155)' : '#cbd5e1');
+    var ink = isContrast ? '#ffffff' : (isDark ? 'var(--allo-stem-ink, #f8fafc)' : '#0f172a');
+    var muted = isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#475569');
+    var btnStyle = {
+      minHeight: 44, padding: '8px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#f1f5f9'), color: ink, border: '1px solid ' + borderCol
+    };
+    var btnActive = Object.assign({}, btnStyle, {
+      background: isContrast ? '#fbbf24' : '#2563eb', color: isContrast ? '#000000' : '#ffffff', border: '2px solid ' + (isContrast ? '#fbbf24' : '#60a5fa')
+    });
+
+    return h('section', {
+      'data-arithmetic-visual-canvas-panel': 'true',
+      'aria-labelledby': 'arith-visual-canvas-heading',
+      style: { padding: 14, borderRadius: 14, background: panelBg, color: ink, border: '1px solid ' + borderCol }
+    },
+      h('h3', { id: 'arith-visual-canvas-heading', style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: ink } },
+        t('stem.arithmetic.place_value_model', 'Place-value model') + ' \u00B7 ' + t('stem.arithmetic.link_numberline', 'Number Line: jump strategies')),
+      h('p', { id: 'arith-visual-canvas-summary', style: { margin: '0 0 10px', fontSize: 12, lineHeight: 1.5, color: muted } },
+        mode === 'blocks'
+          ? (t('stem.arithmetic.blocks_combine', 'Combine the blocks in matching places. One rod is the same as 10 ones.') + ' (' + propA + ', ' + propB + ' \u2192 ' + pvSteps.regroupCount + ')')
+          : (t('stem.arithmetic.mm_desc_compensation', 'Move an amount from one number to the other so one becomes a friendly ten or hundred. The total stays the same.') + ' ' + linePlan.start + ': ' + activeHops.map(function (hp) { return hp.label; }).join(', ') + ' \u2192 ' + (revealTotal ? String(linePlan.finalValue) : '?'))
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        h('button', { type: 'button', 'aria-pressed': mode === 'blocks' ? 'true' : 'false', 'data-arith-vis-mode': 'blocks', onClick: function () { setMode('blocks'); }, style: mode === 'blocks' ? btnActive : btnStyle }, t('stem.arithmetic.link_base10', 'Base-ten blocks: build numbers by place')),
+        h('button', { type: 'button', 'aria-pressed': mode === 'numberline' ? 'true' : 'false', 'data-arith-vis-mode': 'numberline', onClick: function () { setMode('numberline'); }, style: mode === 'numberline' ? btnActive : btnStyle }, t('stem.arithmetic.link_numberline', 'Number Line: jump strategies')),
+        mode === 'numberline' && h('button', { type: 'button', 'aria-pressed': preferComp ? 'true' : 'false', 'data-arith-vis-comp': 'true', onClick: function () { setPreferComp(!preferComp); }, style: preferComp ? btnActive : btnStyle }, t('stem.arithmetic.mm_compensation', 'Compensation'))
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10 } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': 'arith-visual-canvas-heading',
+          'aria-describedby': 'arith-visual-canvas-summary',
+          'data-arithmetic-visual-canvas': 'true',
+          style: { display: 'block', width: '100%', maxWidth: '100%', borderRadius: 10 }
+        })
+      )
+    );
+  }
+
+  var __alloArithmeticPureApi = Object.freeze({
+    computePlaceValueSteps: computePlaceValueSteps,
+    computeOpenNumberLineStrategy: computeOpenNumberLineStrategy,
+    ArithmeticVisualCanvas: ArithmeticVisualCanvas
+  });
+  if (typeof window !== 'undefined') {
+    try { window.__alloArithmeticPure = __alloArithmeticPureApi; } catch (_) {}
+  }
+
   window.StemLab.registerTool('arithmeticStudio', {
+    themeMode: 'native',
     icon: '➕',
     label: 'Arithmetic Strategy Studio',
     desc: 'Learn addition, subtraction, multiplication, and division through models, strategies, estimation, and mistake analysis.',
@@ -2745,11 +3470,14 @@
       questT = tr;
       var isDark = !!ctx.isDark;
       var isContrast = !!ctx.isContrast;
-      var bg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
-      var card = isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff');
-      var text = isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a');
-      var muted = isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#475569');
-      var border = isContrast ? '#fbbf24' : (isDark ? '#334155' : '#cbd5e1');
+      var _arithStemPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ('var(--allo-stem-surface, ' + ((_arithStemPal && _arithStemPal.surface) || '#0f172a') + ')') : ((_arithStemPal && _arithStemPal.bg) || '#f8fafc'));
+      var card = isContrast ? '#000000' : (isDark ? ((_arithStemPal && _arithStemPal.card) || '#1e293b') : ((_arithStemPal && _arithStemPal.card) || '#ffffff'));
+      var text = isContrast ? '#ffffff' : (isDark ? ((_arithStemPal && _arithStemPal.ink) || '#f8fafc') : ((_arithStemPal && _arithStemPal.ink) || '#0f172a'));
+      var muted = isContrast ? '#ffffff' : (isDark ? ((_arithStemPal && _arithStemPal.muted) || '#cbd5e1') : ((_arithStemPal && _arithStemPal.muted) || '#475569'));
+      var border = isContrast ? '#fbbf24' : (isDark ? ((_arithStemPal && _arithStemPal.border) || '#334155') : ((_arithStemPal && _arithStemPal.border) || '#cbd5e1'));
       var cardShadow = isContrast ? 'none' : (isDark ? '0 4px 16px rgba(2,6,23,0.34)' : '0 2px 10px rgba(15,23,42,0.06)');
       var isTeacher = ctx.isTeacherMode === true;
       var teacher = normalizeTeacher(d.teacher);
@@ -3819,8 +4547,7 @@
           legend.push(['b', fill(t('stem.arithmetic.blocks_legend_second', '{n} (second number)'), { n: right })]);
         }
         if (seen['new']) legend.push(['new', t('stem.arithmetic.blocks_legend_new', 'made by a trade')]);
-        return h('div', { 'data-block-mat': cfg.id || 'learn', 'data-block-step': mat.step, className: 'space-y-2' },
-          h('svg', { viewBox: '0 0 ' + mat.W + ' ' + mat.H, role: 'img', 'aria-label': label, style: { width: '100%', maxWidth: Math.min(520, Math.round(mat.W * 1.7)), display: 'block', margin: '0 auto' } },
+        var blockSvg = h('svg', { viewBox: '0 0 ' + mat.W + ' ' + mat.H, role: 'img', 'aria-label': label, style: { width: '100%', maxWidth: Math.min(520, Math.round(mat.W * 1.7)), display: 'block', margin: '0 auto' } },
             h('defs', null,
               h('pattern', { id: uid + '-hatch', width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
                 h('line', { x1: 1, y1: 0, x2: 1, y2: 4, stroke: svgLine, strokeWidth: 1.2, opacity: isContrast ? 1 : 0.5 }))),
@@ -3836,7 +4563,35 @@
             // One-time motion for the step just made; hidden at rest, in reduced motion and in high contrast.
             mat.ghosts.map(function (g, i) {
               return shape(g, 'g' + mat.step + '-' + i, { src: g.fade ? 'a' : 'new', ghost: true, className: g.fade ? 'arith-blk-gone' : 'arith-blk-ghost', style: g.fade ? undefined : { '--bx': g.dx + 'px', '--by': g.dy + 'px' } });
-            })),
+            }));
+        var blockVisual = blockSvg;
+        if (cfg.id !== 'errpic' && window.StemLab && window.StemLab.StudyStage) {
+          var hasMark = mat.pieces.some(function (pc) { return pc.marked; });
+          var bSig = [op, left, right, mat.step, mat.pieces.length, hasMark ? 1 : 0, isContrast ? 1 : 0].join('|');
+          var bModel = {
+            sig: bSig, hc: isContrast, W: mat.W, H: mat.H, unit: mat.unit,
+            cols: mat.cols.map(function (col) { return { place: col.place, count: col.count, x: col.x, y: col.y, w: col.w, h: col.h, lbl: placeCount(tr, col.place, col.count) }; }),
+            pieces: mat.pieces.map(function (pc) { return { place: pc.place, x: pc.x, y: pc.y, w: pc.w, h: pc.h, src: pc.src, marked: !!pc.marked }; })
+          };
+          var bLeg = [{ color: isContrast ? '#00ffff' : '#38bdf8', label: tr('stem.arithmetic.study_leg_a', 'First number') }];
+          if (op === 'add') bLeg.push({ color: isContrast ? '#ff4dff' : '#a78bfa', label: tr('stem.arithmetic.study_leg_b', 'Second number') });
+          if (seen['new']) bLeg.push({ color: isContrast ? '#ffff00' : '#fbbf24', label: tr('stem.arithmetic.study_leg_new', 'Made by a trade') });
+          if (hasMark) bLeg.push({ color: isContrast ? '#00ff00' : '#fb7185', label: tr('stem.arithmetic.study_leg_mark', 'Next move') });
+          blockVisual = h('div', { style: { width: '100%', minWidth: 0 } },
+            h(window.StemLab.StudyStage, {
+              React: React, t: tr, name: 'arithmetic', compareColumns: 400,
+              cfg: ARITH_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+              editorLabel: tr('stem.arithmetic.study_2d', '2D mat'),
+              title: tr('stem.arithmetic.study_views', 'Base-ten block views'),
+              views: [
+                { label: tr('stem.arithmetic.study_3d', '3D base-ten blocks'), description: label, caption: label, legend: bLeg, model: bModel },
+                { label: tr('stem.arithmetic.study_compare', 'Compare'), paired: true, description: label, caption: label, legend: bLeg, model: bModel }
+              ]
+            }, blockSvg)
+          );
+        }
+        return h('div', { 'data-block-mat': cfg.id || 'learn', 'data-block-step': mat.step, className: 'space-y-2' },
+          blockVisual,
           cfg.advance && h('p', { className: 'text-xs', 'data-block-tap-hint': true, style: { color: muted } }, t('stem.arithmetic.blocks_tap_marked', 'Tap the blocks with the dashed outline to make this move.')),
           legend.length > 0 && h('ul', { className: 'flex flex-wrap gap-x-4 gap-y-1 text-xs', 'data-block-legend': true, style: { listStyle: 'none', padding: 0, margin: 0, color: text } }, legend.map(function (item) {
             return h('li', { key: item[0], className: 'flex items-center gap-1' }, swatch(item[0]), item[1]);
@@ -4767,12 +5522,15 @@
       }
 
       function renderLinks() {
-        return h('nav', { className: 'rounded-xl p-3 flex flex-wrap items-center gap-2', 'aria-label': t('stem.arithmetic.related_tools', 'Related tools'), style: { background: card, border: '1px solid ' + border } },
-          h('span', { className: 'text-xs font-bold', style: { color: muted } }, t('stem.arithmetic.related_tools', 'Related tools')),
-          h('button', { type: 'button', 'data-arithmetic-link': 'multtable', onClick: function () { openTool('multtable'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_multtable', 'Multiplication Table: practise the facts')),
-          h('button', { type: 'button', 'data-arithmetic-link': 'areamodel', onClick: function () { openTool('areamodel'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_areamodel', 'Area Model: build products with tiles')),
-          h('button', { type: 'button', 'data-arithmetic-link': 'numberline', onClick: function () { openTool('numberline'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_numberline', 'Number Line: jump strategies')),
-          h('button', { type: 'button', 'data-arithmetic-link': 'base10', onClick: function () { openTool('base10'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_base10', 'Base-ten blocks: build numbers by place'))
+        return h('nav', { className: 'rounded-xl p-3', 'aria-label': t('stem.arithmetic.related_tools', 'Related tools'), style: { background: card, border: '1px solid ' + border } },
+          h('details', { 'data-arithmetic-related-tools': 'true', style: { width: '100%' } },
+            h('summary', { className: 'cursor-pointer text-xs font-bold', style: { color: text, padding: '10px 0', minHeight: 44, listStylePosition: 'inside' } }, t('stem.arithmetic.related_tools', 'Related tools') + ' (4)'),
+            h('div', { className: 'flex flex-wrap items-center gap-2 mt-2' },
+              h('button', { type: 'button', 'data-arithmetic-link': 'multtable', onClick: function () { openTool('multtable'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_multtable', 'Multiplication Table: practise the facts')),
+              h('button', { type: 'button', 'data-arithmetic-link': 'areamodel', onClick: function () { openTool('areamodel'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_areamodel', 'Area Model: build products with tiles')),
+              h('button', { type: 'button', 'data-arithmetic-link': 'numberline', onClick: function () { openTool('numberline'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_numberline', 'Number Line: jump strategies')),
+              h('button', { type: 'button', 'data-arithmetic-link': 'base10', onClick: function () { openTool('base10'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_base10', 'Base-ten blocks: build numbers by place'))
+            ))
         );
       }
 
@@ -4790,26 +5548,29 @@
         };
         var presets = starterSets[operation] || starterSets.add;
         return h(React.Fragment, null,
-          h('div', { className: 'rounded-xl p-2.5 flex flex-wrap items-center gap-2', style: { background: card, border: '1px solid ' + border, boxShadow: cardShadow } },
-            h('span', { className: 'text-xs font-extrabold uppercase tracking-wider', style: { color: muted } }, t('stem.arithmetic.starter_problems', 'Starter problems:')),
-            presets.map(function (pr) {
-              var active = a === pr.a && b === pr.b && aDraft == null && bDraft == null;
-              return h('button', {
-                key: pr.tag, type: 'button', 'aria-pressed': active,
-                onClick: function () {
-                  update({ a: pr.a, b: pr.b, aDraft: null, bDraft: null, learnPrediction: '', learnPredictionRemainder: '', learnPredictionSig: null, learnPredictionResult: null, learnRevealSig: null, exchangeStep: 0 });
-                },
-                style: presetChipStyle(active)
-              }, pr.tag);
-            })),
-          h('div', { className: 'grid sm:grid-cols-2 gap-3' },
+          // 2026-12-15: starters and inputs share one row on wide screens so the first trade stays above the 800 px fold.
+          h('div', { 'data-learn-setup': true, style: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 12 } },
+          h('details', { 'data-arithmetic-starters': 'true', className: 'rounded-xl p-2.5', style: { flex: '1 1 380px', background: card, border: '1px solid ' + border, boxShadow: cardShadow } },
+            h('summary', { className: 'cursor-pointer text-xs font-extrabold uppercase tracking-wider', style: { color: muted, padding: '6px 0', minHeight: 36, listStylePosition: 'inside' } }, t('stem.arithmetic.starter_problems', 'Starter problems:') + ' (' + presets.length + ')'),
+            h('div', { className: 'flex flex-wrap items-center gap-2 mt-2' },
+              presets.map(function (pr) {
+                var active = a === pr.a && b === pr.b && aDraft == null && bDraft == null;
+                return h('button', {
+                  key: pr.tag, type: 'button', 'aria-pressed': active,
+                  onClick: function () {
+                    update({ a: pr.a, b: pr.b, aDraft: null, bDraft: null, learnPrediction: '', learnPredictionRemainder: '', learnPredictionSig: null, learnPredictionResult: null, learnRevealSig: null, exchangeStep: 0 });
+                  },
+                  style: presetChipStyle(active)
+                }, pr.tag);
+              }))),
+          h('div', { className: 'grid sm:grid-cols-2 gap-3', style: { flex: '1 1 380px' } },
             h('label', { className: 'text-xs font-bold' }, t('stem.arithmetic.first_number', 'First number'),
               h('input', { type: 'number', min: 0, max: 99999, inputMode: 'numeric', value: aDraft != null ? aDraft : String(a), 'aria-invalid': aProblem ? 'true' : undefined, 'aria-describedby': aProblem ? 'arithmetic-a-note' : undefined, onChange: function (e) { onOperandInput('a', e.target.value); }, onBlur: onOperandBlur, className: 'mt-1 block w-full rounded-lg px-3 py-2 font-mono', style: inputStyle }),
               aProblem && h('span', { id: 'arithmetic-a-note', className: 'mt-1 block font-normal', style: { color: muted } }, aProblem)),
             h('label', { className: 'text-xs font-bold' }, operation === 'divide' ? t('stem.arithmetic.divisor', 'Divisor') : t('stem.arithmetic.second_number', 'Second number'),
               h('input', { type: 'number', min: bMin, max: 9999, inputMode: 'numeric', value: bDraft != null ? bDraft : String(b), 'aria-invalid': bProblem ? 'true' : undefined, 'aria-describedby': bProblem ? 'arithmetic-b-note' : undefined, onChange: function (e) { onOperandInput('b', e.target.value); }, onBlur: onOperandBlur, className: 'mt-1 block w-full rounded-lg px-3 py-2 font-mono', style: inputStyle }),
               bProblem && h('span', { id: 'arithmetic-b-note', className: 'mt-1 block font-normal', style: { color: muted } }, bProblem))
-          ),
+          )),
           operation === 'subtract' && h('p', { className: 'text-xs font-semibold', style: { color: muted } }, t('stem.arithmetic.this_whole_number_workspace_keeps_the_', 'This whole-number workspace keeps the second number at or below the first. Use an integer number line when a negative result is the learning goal.')),
           subtractInvalid && h('div', { role: 'status', 'data-subtract-invalid': true, className: 'rounded-xl p-3 text-sm space-y-2', style: { background: '#fef3c7', color: '#92400e', border: '1px solid #f59e0b' } },
             h('p', null, fill(t('stem.arithmetic.subtract_invalid', 'The first number ({a}) is smaller than the second ({b}). Whole-number subtraction here needs the first number to be at least as large. When you leave the box, the second number will be lowered to {a}.'), { a: a, b: b })),
@@ -4840,6 +5601,7 @@
                 renderReadAloud('learn', learnReadText, t('stem.arithmetic.read_strategy_aloud', 'Read strategy aloud'))
               ))),
           !subtractInvalid && showModel && renderBridge(operation, a, b),
+          !subtractInvalid && h(ArithmeticVisualCanvas, { React: React, t: tr, a: a, b: b, op: operation, isDark: isDark, isContrast: isContrast, revealTotal: learnTotalOpen }),
           !subtractInvalid && showSteps && h('ol', { className: 'space-y-2', 'aria-label': t('stem.arithmetic.strategy_steps', 'Strategy steps') }, customSteps.map(function (step, i) { return h('li', { key: i, className: 'rounded-xl p-3 text-sm flex gap-3', style: { background: card, border: '1px solid ' + border } }, h('span', { className: 'shrink-0 w-7 h-7 rounded-full flex items-center justify-center font-black', style: { background: themeAccent(opMeta), color: isContrast ? '#000000' : '#ffffff' } }, i + 1), h('span', null, step)); })),
           renderPlaceTable(a, b, operation),
           !subtractInvalid && h('div', { className: 'rounded-xl p-3 text-xs space-y-2', 'data-reasonableness': true, style: { background: themeSoft(opMeta), color: themeSoftText() } },
@@ -6758,7 +7520,54 @@
         ? { background: '#000000', color: '#fbbf24', border: '1px solid #fbbf24', borderRadius: 999, padding: '3px 9px', fontSize: 11, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }
         : { background: 'rgba(15,23,42,0.42)', color: '#f8fafc', border: '1px solid rgba(255,255,255,0.28)', borderRadius: 999, padding: '3px 9px', fontSize: 11, fontWeight: 800, fontVariantNumeric: 'tabular-nums' };
 
-      return h('section', { className: 'space-y-4 w-full max-w-6xl mx-auto p-2 sm:p-4', style: { background: bg, color: text, minWidth: 0 }, 'data-arithmetic-studio': 'true' },
+      var exportArithmeticSheetHtml = function () {
+        var esc = function (s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        };
+        var metaRows = [
+          ['Active Studio Section', String(tab || 'learn')],
+          ['Active Operation', String((opMeta && opMeta.label) || operation || 'add')],
+          ['Grade Band', String(bandLabel(tr, homeBand))],
+          ['Problems Solved', String(totalSolved || 0)],
+          ['Operations Practiced', String(opsMastered || 0) + ' / 4'],
+          ['Mistake Analyses Fixed', String(errorsMastered || 0)]
+        ].map(function (r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Arithmetic Strategy Studio Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#1e3a8a;margin:0 0 6px;}h2{color:#1d4ed8;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eff6ff;}.box{border:1.5px solid #2563eb;border-radius:8px;padding:12px;background:#eff6ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+          '<h1>AlloFlow Arithmetic Strategy Studio Lab Sheet</h1><p>Zero-PII printable offline mathematics lab sheet \u00B7 Place-value models, visual strategies, estimation checks, and error analysis.</p>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Visual Strategy Reference</h2><table><thead><tr><th>Operation</th><th>Place-Value / Visual Strategy</th></tr></thead><tbody>' +
+          '<tr><td><strong>Addition</strong></td><td>Decompose by place value (hundreds, tens, ones) or make friendly tens on an open number line.</td></tr>' +
+          '<tr><td><strong>Subtraction</strong></td><td>Count up to find distance or regroup one ten into ten ones using base-ten blocks.</td></tr>' +
+          '<tr><td><strong>Multiplication</strong></td><td>Break factors into partial products using an area model or distributive decomposition.</td></tr>' +
+          '<tr><td><strong>Division</strong></td><td>Subtract friendly partial quotients in chunks and verify with quotient \u00D7 divisor + remainder.</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Strategy Reflection</strong>' +
+          '<p>1. Estimate first, then solve one problem using a place-value model and explain why your answer is reasonable:<br>________________________________________________________________________</p>' +
+          '<p>2. Describe a common place-value mistake (such as misaligned regrouping) and how you catch it:<br>________________________________________________________________________</p></div>' +
+          '</body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-arithmetic-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          if (ctx && typeof ctx.announceToSR === 'function') ctx.announceToSR(tr('stem.arithmetic.sr_sheet_exported', 'Exported printable zero-PII Arithmetic Strategy Studio Lab Sheet (.html).'));
+          if (ctx && typeof ctx.addToast === 'function') ctx.addToast(tr('stem.arithmetic.toast_sheet_exported', 'Arithmetic Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+
+      return h('section', { className: 'space-y-4 w-full max-w-6xl mx-auto p-2 sm:p-4', style: { background: bg, color: text, minWidth: 0 }, 'data-arithmetic-studio': 'true', 'data-arithmetic-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light') },
         SpeechGuard && h(SpeechGuard, { stopTTS: ctx.stopTTS }),
         CrisisFx && h(CrisisFx, { active: crisisRes.action !== 'continue', field: crisisRes.field, profile: xpProfile, payload: crisisRes.payload, onFlag: ctx.onSafetyFlag }),
         h('header', {
@@ -6771,7 +7580,7 @@
         },
           h('div', { className: 'flex flex-wrap items-center justify-between gap-3', style: { minWidth: 0 } },
             h('div', { className: 'flex items-center gap-3', style: { minWidth: 0, flex: '1 1 200px' } },
-              ctx.icons && ctx.icons.ArrowLeft && h('button', { type: 'button', onClick: function () { if (typeof ctx.setStemLabTool === 'function') ctx.setStemLabTool(null); }, className: 'rounded-xl p-2', style: { minWidth: 44, minHeight: 44, background: isContrast ? '#000000' : 'rgba(15,23,42,0.45)', border: isContrast ? '1px solid #fbbf24' : '1px solid rgba(255,255,255,0.28)', color: isContrast ? '#fbbf24' : '#ffffff' }, 'aria-label': t('stem.arithmetic.back_to_stem_tools', 'Back to STEM tools') }, h(ctx.icons.ArrowLeft, { size: 18 })),
+              ctx.icons && ctx.icons.ArrowLeft && (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', onClick: function () { if (typeof ctx.setStemLabTool === 'function') ctx.setStemLabTool(null); }, className: 'rounded-xl p-2', style: { minWidth: 44, minHeight: 44, background: isContrast ? '#000000' : 'rgba(15,23,42,0.45)', border: isContrast ? '1px solid #fbbf24' : '1px solid rgba(255,255,255,0.28)', color: isContrast ? '#fbbf24' : '#ffffff' }, 'aria-label': t('stem.arithmetic.back_to_stem_tools', 'Back to STEM tools') }, h(ctx.icons.ArrowLeft, { size: 18 }))) : null),
               arithEmblem,
               h('div', { style: { minWidth: 0 } },
                 h('div', { className: 'flex flex-wrap items-center gap-1.5 mb-0.5' },
@@ -6782,7 +7591,14 @@
             h('div', { className: 'flex flex-wrap items-center gap-1.5', style: { minWidth: 0 } },
               h('span', { style: heroPillStyle }, fill(t('stem.arithmetic.telemetry_solved', '{n} solved'), { n: totalSolved })),
               h('span', { style: heroPillStyle }, fill(t('stem.arithmetic.telemetry_ops', '{n}/4 ops'), { n: opsMastered })),
-              errorsMastered > 0 && h('span', { style: heroPillStyle }, fill(t('stem.arithmetic.telemetry_errors', '{n} errors fixed'), { n: errorsMastered })))
+              errorsMastered > 0 && h('span', { style: heroPillStyle }, fill(t('stem.arithmetic.telemetry_errors', '{n} errors fixed'), { n: errorsMastered })),
+              h('button', {
+                type: 'button',
+                'data-arithmetic-export': 'sheet',
+                onClick: exportArithmeticSheetHtml,
+                'aria-label': tr('stem.arithmetic.export_lab_sheet_aria', 'Export printable zero-PII Arithmetic Strategy Studio Lab Sheet HTML'),
+                style: Object.assign({}, heroPillStyle, { minHeight: 44, padding: '6px 12px', cursor: 'pointer', background: isContrast ? '#000000' : 'rgba(15,23,42,0.56)', color: isContrast ? '#fbbf24' : '#ffffff', border: isContrast ? '2px solid #fbbf24' : '1px solid rgba(255,255,255,0.48)' })
+              }, '\uD83D\uDDA8\uFE0F ' + tr('stem.arithmetic.export_lab_sheet', 'Lab Sheet (.html)')))
           )
         ),
         renderTeacher(),

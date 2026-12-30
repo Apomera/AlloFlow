@@ -40,9 +40,21 @@ describe('phase terminators are squashed across the disc, not along it', () => {
       // 2026-11-23 the dial split in two: a top-down orbit (the Moon's far half always
       // dark, a plain half-disc with no terminator) and a "View from Earth" inset that
       // draws the lit shape, closed by the terminator arc. Run the shipped inset builder.
-      const top = source.split('\n').find((l) => l.includes("'M ' + moonX"));
-      expect(top, 'the top-down Moon half-shadow must exist').toBeTruthy();
-      expect(top).toContain("' A 9 9 0 0 1 ' + moonX");
+      // 2026-12-26 both Moons became shaded balls. The top-down one is always lit from the
+      // Sun's side; the inset is lit so that its bright share equals the stated percentage.
+      const dial = source.slice(source.indexOf("solarPicture(React, 'moon-phase'"), source.indexOf("'Looking down from above the north pole'"));
+      const top = dial.split('\n').find((l) => l.includes("{ kind: 'moon', x: moonX, y: moonY"));
+      expect(top, 'the top-down Moon must exist').toBeTruthy();
+      expect(top, 'sunlight comes from the left, where the Sun is drawn').toContain('light: [-0.999, 0, 0.05]');
+      const inset = dial.split('\n').find((l) => l.includes("{ kind: 'moon', x: obsCx, y: obsCy"));
+      // eslint-disable-next-line no-new-func
+      const light = new Function('rad', 'moonHemi', 'return ' + inset.match(/light: (\[.+\]) \}/)[1]);
+      for (const pos of [0, 45, 90, 180, 270, 330]) {
+        const rad = pos * Math.PI / 180, north = light(rad, 'north');
+        expect((1 + north[2]) / 2, `orbit ${pos}: lit share`).toBeCloseTo((1 - Math.cos(rad)) / 2, 6);
+        expect(light(rad, 'south')[0], 'the southern view is mirrored').toBeCloseTo(-north[0], 6);
+      }
+      expect(light(Math.PI / 4, 'north')[0], 'a waxing Moon is lit on the right, seen from the north').toBeGreaterThan(0);
       const start = source.indexOf('var illum = (1 - Math.cos(rad)) / 2;');
       expect(start, 'the observer-view phase builder must exist').toBeGreaterThan(-1);
       const end = source.indexOf('// Synodic lunar age', start);

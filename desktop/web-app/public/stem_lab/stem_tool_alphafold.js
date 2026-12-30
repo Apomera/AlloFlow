@@ -78,7 +78,7 @@
       '.af-viz-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;}',
       '.af-viz-label{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid rgba(125,211,252,.28);border-radius:999px;background:rgba(2,6,23,.82);color:#bae6fd;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}',
       '.af-viz-acc{color:#99f6e4;font:800 12px ui-monospace,SFMono-Regular,Menlo,monospace;}',
-      '.af-protein-viz svg{display:block;width:100%;height:auto;max-height:224px;}',
+      '.af-protein-viz > svg,.af-protein-viz [data-study-editor] svg{display:block;width:100%;height:auto;max-height:224px;}',
       '.af-viz-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,.14);}',
       '.af-viz-summary{color:#cbd5e1;font-size:13px;line-height:1.4;}',
       '.af-viz-note{color:#94a3b8;font-size:12px;font-weight:700;}',
@@ -218,7 +218,7 @@
       '.af-launcher[data-theme="light"] .af-route-card p{color:#334155;}',
       '.af-route-state{color:#cbd5e1;font-size:12px;font-weight:800;}',
       '.af-launcher[data-theme="light"] .af-route-state{color:#334155;}',
-      '.af-support-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:10px;}',
+      '.af-support-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(min(100%,260px),.8fr);gap:10px;}',
       '.af-details,.af-guardrail{border:1px solid #334155;border-radius:14px;background:#0f172a;color:#e2e8f0;}',
       '.af-launcher[data-theme="light"] .af-details{background:#ffffff;border-color:#cbd5e1;color:#0f172a;}',
       '.af-details summary{min-height:46px;padding:13px 15px;cursor:pointer;color:#f8fafc;font-size:13px;font-weight:850;}',
@@ -240,7 +240,7 @@
       '.af-credit{margin:0;padding:0 4px;color:#94a3b8;font-size:12px;line-height:1.5;}',
       '.af-launcher[data-theme="light"] .af-credit{color:#475569;}',
       '@media(max-width:760px){.af-confidence-atlas{grid-template-columns:1fr;}.af-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.af-route{grid-template-columns:repeat(2,minmax(0,1fr));}.af-support-grid{grid-template-columns:1fr;}.af-evidence-ladder,.af-note-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}',
-      '@media(max-width:520px){.af-launcher{padding:11px;}.af-evidence-ladder,.af-note-grid,.af-route{grid-template-columns:1fr;}.af-mission{padding:15px;border-radius:16px;}.af-mission-top{flex-direction:column;}.af-mission-copy{flex:0 0 auto;}.af-status{white-space:normal;}.af-metrics{grid-template-columns:1fr 1fr;}.af-primary,.af-sample-launch{width:100%;}.af-actions{align-items:stretch;}.af-action-note{width:100%;}}',
+      '@media(max-width:520px){.af-launcher{padding:11px;min-width:0;max-width:100%;}.af-launcher :is(h1,h2,h3,h4,p,span,button,a,label,summary,.af-eyebrow,.af-subject-pill,.af-preset-chip,.af-stage-tab,.af-status,.af-metric-label,.af-cross-chip){max-width:100%;overflow-wrap:anywhere;}.af-evidence-ladder,.af-note-grid,.af-route{grid-template-columns:minmax(0,1fr);}.af-mission{padding:15px;border-radius:16px;}.af-mission-top{flex-direction:column;}.af-mission-copy{flex:0 0 auto;max-width:100%;}.af-stage-tabs{display:flex;flex-wrap:wrap;max-width:100%;}.af-status{white-space:normal;flex:0 1 auto;max-width:100%;}.af-metrics{grid-template-columns:minmax(0,1fr);}.af-metric-value{white-space:normal;overflow-wrap:anywhere;}.af-primary,.af-sample-launch{width:100%;}.af-actions{align-items:stretch;}.af-action-note{width:100%;}}',
       '@media(prefers-reduced-motion:reduce){.af-primary,.af-fold-ribbon,.af-fold-segment,.af-route-progress-fill,.af-preset-chip,.af-stage-tab,.af-pae-cell,.af-confidence-row,.af-metric,.af-sample-launch{transition:none;}.af-primary:hover,.af-sample-launch:hover{transform:none;}.af-residue-node,.af-fold-spine,.af-hbond-arc,.af-ribbon-shimmer,.af-emb-shimmer,.af-fold-beacon,.af-bar-glint,.af-spectrum-sheen,.af-pae-diag,.af-pae-sheen,.af-pae-cell-active,.af-status-dot{animation:none!important;}}',
       '.theme-contrast .af-launcher,.af-launcher[data-theme="contrast"],.theme-contrast .af-mission,.af-launcher[data-theme="contrast"] .af-mission,.theme-contrast .af-section,.af-launcher[data-theme="contrast"] .af-section,.theme-contrast .af-route-card,.af-launcher[data-theme="contrast"] .af-route-card,.theme-contrast .af-details,.af-launcher[data-theme="contrast"] .af-details,.theme-contrast .af-guardrail,.af-launcher[data-theme="contrast"] .af-guardrail,.theme-contrast .af-protein-viz,.af-launcher[data-theme="contrast"] .af-protein-viz,.theme-contrast .af-confidence-key,.af-launcher[data-theme="contrast"] .af-confidence-key,.theme-contrast .af-metric,.af-launcher[data-theme="contrast"] .af-metric,.theme-contrast .af-stage-tabs,.af-launcher[data-theme="contrast"] .af-stage-tabs,.theme-contrast .af-preset-chip,.af-launcher[data-theme="contrast"] .af-preset-chip,.theme-contrast .af-status,.af-launcher[data-theme="contrast"] .af-status,.theme-contrast .af-alert,.af-launcher[data-theme="contrast"] .af-alert,.theme-contrast .af-note-field,.af-launcher[data-theme="contrast"] .af-note-field,.theme-contrast .af-note-card,.af-launcher[data-theme="contrast"] .af-note-card,.theme-contrast .af-evidence-step,.af-launcher[data-theme="contrast"] .af-evidence-step,.theme-contrast .af-support-card,.af-launcher[data-theme="contrast"] .af-support-card,.theme-contrast .af-confidence-row,.af-launcher[data-theme="contrast"] .af-confidence-row,.theme-contrast .af-stage-tab,.af-launcher[data-theme="contrast"] .af-stage-tab{background:#000000!important;color:#ffff00!important;border-color:#ffff00!important;box-shadow:none!important;}',
       '.theme-contrast .af-primary,.af-launcher[data-theme="contrast"] .af-primary,.theme-contrast .af-secondary,.af-launcher[data-theme="contrast"] .af-secondary,.theme-contrast .af-sample-launch,.af-launcher[data-theme="contrast"] .af-sample-launch,.theme-contrast .af-stage-tab[aria-selected="true"],.af-launcher[data-theme="contrast"] .af-stage-tab[aria-selected="true"],.theme-contrast .af-preset-chip[aria-pressed="true"],.af-launcher[data-theme="contrast"] .af-preset-chip[aria-pressed="true"]{background:#000000!important;color:#00ff00!important;border:2px solid #00ff00!important;}',
@@ -248,7 +248,7 @@
       '.theme-contrast .af-launcher :is(.af-fold-ribbon,.af-fold-segment,.af-residue-node),.af-launcher[data-theme="contrast"] :is(.af-fold-ribbon,.af-fold-segment,.af-residue-node){filter:none!important;}',
       '.theme-contrast .af-launcher :is(.af-fold-beacon,.af-ribbon-shimmer,.af-emb-shimmer,.af-bar-glint,.af-spectrum-sheen,.af-pae-sheen),.af-launcher[data-theme="contrast"] :is(.af-fold-beacon,.af-ribbon-shimmer,.af-emb-shimmer,.af-bar-glint,.af-spectrum-sheen,.af-pae-sheen){display:none!important;}',
       '.theme-contrast .af-launcher :is(.af-residue-node,.af-fold-spine,.af-hbond-arc,.af-pae-diag,.af-pae-cell-active,.af-status-dot),.af-launcher[data-theme="contrast"] :is(.af-residue-node,.af-fold-spine,.af-hbond-arc,.af-pae-diag,.af-pae-cell-active,.af-status-dot){animation:none!important;}',
-      '@media(forced-colors:active){.af-fold-ribbon,.af-fold-segment,.af-residue-node{filter:none!important;}.af-fold-beacon,.af-ribbon-shimmer,.af-emb-shimmer,.af-bar-glint,.af-spectrum-sheen,.af-pae-sheen{display:none!important;}.af-residue-node,.af-fold-spine,.af-hbond-arc,.af-pae-diag,.af-pae-cell-active,.af-status-dot{animation:none!important;}}'
+      '@media(forced-colors:active){.af-fold-ribbon,.af-fold-segment,.af-residue-node{filter:none!important;}.af-fold-beacon,.af-ribbon-shimmer,.af-emb-shimmer,.af-bar-glint,.af-spectrum-sheen,.af-pae-sheen{display:none!important;}.af-residue-node,.af-fold-spine,.af-hbond-arc,.af-pae-diag,.af-pae-cell-active,.af-status-dot{animation:none!important;}[data-stem-tool-shell="alphaFoldExplorer"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell="alphaFoldExplorer"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
     ].join('\n');
     if (document.head) document.head.appendChild(alphaFoldStyle);
   }
@@ -443,7 +443,740 @@
   function afPaeGroup(level) { return level === 1 ? 'intra' : (level === 4 ? 'inter' : 'boundary'); }
   window.__alloAlphaFoldPreview = { data: AF_PREVIEW_DATA, bandForScore: afBandForScore, bandPercents: afBandPercents, predictionBucket: afPredictionBucket, paeLevel: afPaeLevel, paeGroup: afPaeGroup };
 
+  // ── Wave 9: Protein Structure Confidence, Ramachandran (phi, psi) & PAE Matrix Pure Engine + Canvas2D ──
+  function _afClamp(v, lo, hi, fb) {
+    var n = (typeof v === 'number') ? v : Number(v);
+    if (typeof v === 'boolean' || v === null || v === '' || !isFinite(n)) return fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function _afWrapDeg(deg) {
+    var n = (typeof deg === 'number') ? deg : Number(deg);
+    if (!isFinite(n)) return 0;
+    var w = ((n + 180) % 360 + 360) % 360 - 180;
+    return w === -180 && n > 0 ? 180 : w;
+  }
+
+  function classifyRamachandran(phiDeg, psiDeg) {
+    var phi = _afWrapDeg(phiDeg);
+    var psi = _afWrapDeg(psiDeg);
+    // Core right-handed alpha-helix around (-63, -43)
+    if (phi >= -105 && phi <= -28 && psi >= -75 && psi <= -5) {
+      return { region: 'alpha-helix', label: 'Right-handed \u03B1-helix', favored: true, outlier: false, phi: phi, psi: psi };
+    }
+    // Core beta-sheet around (-120, +130), including upper-edge wrap near -180
+    if (phi >= -178 && phi <= -55 && (psi >= 80 || psi <= -165)) {
+      return { region: 'beta-sheet', label: '\u03B2-sheet', favored: true, outlier: false, phi: phi, psi: psi };
+    }
+    // Left-handed alpha-helix (Glycine-rich) around (+57, +47)
+    if (phi >= 28 && phi <= 102 && psi >= 8 && psi <= 80) {
+      return { region: 'left-handed-alpha', label: 'Left-handed \u03B1-helix', favored: true, outlier: false, phi: phi, psi: psi };
+    }
+    // Allowed connecting loop / bridge region
+    if (phi >= -165 && phi <= -35 && psi > -5 && psi < 80) {
+      return { region: 'allowed-loop', label: 'Allowed bridge / loop', favored: false, outlier: false, phi: phi, psi: psi };
+    }
+    // Steric-clash disallowed outlier
+    return { region: 'outlier', label: 'Steric-clash outlier', favored: false, outlier: true, phi: phi, psi: psi };
+  }
+
+  function _afBuildPreset(id) {
+    var residues = [];
+    var domains = [];
+    var i;
+    if (id === 'calmodulin') {
+      // 2-domain flexible linker: N-lobe EF-hand helices (0..10), flexible central linker (11..14), C-lobe EF-hand helices (15..25)
+      domains = [
+        { id: 'N-lobe', name: 'N-terminal EF-hand lobe', start: 0, end: 10, rigid: true },
+        { id: 'linker', name: 'Flexible central linker', start: 11, end: 14, rigid: false },
+        { id: 'C-lobe', name: 'C-terminal EF-hand lobe', start: 15, end: 25, rigid: true }
+      ];
+      for (i = 0; i < 26; i++) {
+        if (i <= 10) {
+          residues.push({ index: i + 1, plddt: 92 + (i % 4) * 1.6, phi: -64 + ((i % 3) - 1) * 7, psi: -42 + ((i % 4) - 1.5) * 6, domainId: 'N-lobe' });
+        } else if (i <= 14) {
+          residues.push({ index: i + 1, plddt: 56 + (i - 11) * 2.5, phi: -92 + (i - 11) * 14, psi: 28 + (i - 11) * 11, domainId: 'linker' });
+        } else {
+          residues.push({ index: i + 1, plddt: 91 + (i % 5) * 1.4, phi: -61 + ((i % 3) - 1) * 8, psi: -44 + ((i % 4) - 1.5) * 5, domainId: 'C-lobe' });
+        }
+      }
+      return { id: 'calmodulin', name: 'Calmodulin (2-domain flexible linker)', residues: residues, domains: domains };
+    }
+    if (id === 'idp') {
+      // Intrinsically Disordered Protein: majority pLDDT < 50, broad conformational ensemble + steric outliers
+      domains = [{ id: 'idr', name: 'Disordered ensemble', start: 0, end: 23, rigid: false }];
+      var idpAngles = [
+        [-115, 140], [-75, 22], [72, -88], [-145, 55], [115, -110], [-65, -35],
+        [58, 46], [-132, 128], [95, -45], [-85, 35], [130, -135], [-102, 62],
+        [15, -15], [-70, 145], [84, -96], [-120, 48], [62, 52], [-150, 118],
+        [105, -75], [-90, 18], [45, -120], [-110, 134], [122, -62], [-80, 42]
+      ];
+      for (i = 0; i < 24; i++) {
+        var score = (i === 6 || i === 16) ? 62 : (32 + ((i * 7) % 16));
+        residues.push({ index: i + 1, plddt: score, phi: idpAngles[i][0], psi: idpAngles[i][1], domainId: 'idr' });
+      }
+      return { id: 'idp', name: 'Intrinsically Disordered Protein', residues: residues, domains: domains };
+    }
+    // Default: Ubiquitin globular single rigid domain (mixed alpha-helix + beta-sheet + glycine left-handed turn)
+    domains = [{ id: 'ubq-core', name: 'Globular ubiquitin core', start: 0, end: 23, rigid: true }];
+    for (i = 0; i < 24; i++) {
+      var phi, psi, pl;
+      if (i < 8) {
+        phi = -122 + ((i % 4) - 1.5) * 10; psi = 132 + ((i % 3) - 1) * 11; pl = 94.5 + (i % 3) * 1.4;
+      } else if (i < 16) {
+        phi = -63 + ((i % 3) - 1) * 6; psi = -43 + ((i % 4) - 1.5) * 6; pl = 96.2 + (i % 2) * 1.5;
+      } else if (i === 16 || i === 17) {
+        phi = 58 + (i - 16) * 5; psi = 45 + (i - 16) * 4; pl = 86.0 + (i - 16) * 2.0;
+      } else {
+        phi = -118 + ((i % 3) - 1) * 12; psi = 126 + ((i % 3) - 1) * 10; pl = i >= 22 ? 82.0 : 93.8;
+      }
+      residues.push({ index: i + 1, plddt: pl, phi: phi, psi: psi, domainId: 'ubq-core' });
+    }
+    return { id: 'ubiquitin', name: 'Ubiquitin (globular)', residues: residues, domains: domains };
+  }
+
+  var ALPHAFOLD_PRESETS = Object.freeze({
+    ubiquitin: Object.freeze(_afBuildPreset('ubiquitin')),
+    calmodulin: Object.freeze(_afBuildPreset('calmodulin')),
+    idp: Object.freeze(_afBuildPreset('idp'))
+  });
+
+  function analyzeProteinStructureConfidence(input) {
+    var o = (input && typeof input === 'object') ? input : {};
+    var rawResidues = Array.isArray(o.residues) && o.residues.length ? o.residues : ALPHAFOLD_PRESETS.ubiquitin.residues;
+    var rawDomains = Array.isArray(o.domains) ? o.domains : null;
+
+    function domainForIndex(idx, res) {
+      if (res && typeof res.domainId === 'string' && res.domainId) return res.domainId;
+      if (rawDomains) {
+        for (var di = 0; di < rawDomains.length; di++) {
+          var dom = rawDomains[di];
+          if (dom && idx >= (Number(dom.start) || 0) && idx <= (Number(dom.end) || 0)) {
+            return String(dom.id || ('D' + (di + 1)));
+          }
+        }
+      }
+      return 'D1';
+    }
+
+    var bandCounts = { veryHigh: 0, confident: 0, low: 0, veryLow: 0 };
+    var ramaCounts = { alphaHelix: 0, betaSheet: 0, leftHandedAlpha: 0, allowedLoop: 0, outlier: 0 };
+    var outlierIndices = [];
+    var sumPlddt = 0;
+    var analyzed = [];
+
+    for (var i = 0; i < rawResidues.length; i++) {
+      var item = rawResidues[i] && typeof rawResidues[i] === 'object' ? rawResidues[i] : {};
+      var plddt = _afClamp(item.plddt, 0, 100, 75);
+      var band = afBandForScore(plddt);
+      if (band === 'very-high') bandCounts.veryHigh += 1;
+      else if (band === 'confident') bandCounts.confident += 1;
+      else if (band === 'low') bandCounts.low += 1;
+      else bandCounts.veryLow += 1;
+      sumPlddt += plddt;
+
+      var rama = classifyRamachandran(item.phi != null ? item.phi : -63, item.psi != null ? item.psi : -43);
+      if (rama.region === 'alpha-helix') ramaCounts.alphaHelix += 1;
+      else if (rama.region === 'beta-sheet') ramaCounts.betaSheet += 1;
+      else if (rama.region === 'left-handed-alpha') ramaCounts.leftHandedAlpha += 1;
+      else if (rama.region === 'allowed-loop') ramaCounts.allowedLoop += 1;
+      else {
+        ramaCounts.outlier += 1;
+        outlierIndices.push(i);
+      }
+
+      analyzed.push({
+        index: item.index != null ? Number(item.index) : (i + 1),
+        plddt: plddt,
+        plddtBand: band,
+        phi: rama.phi,
+        psi: rama.psi,
+        ramaRegion: rama.region,
+        ramaLabel: rama.label,
+        isFavored: rama.favored,
+        isOutlier: rama.outlier,
+        domainId: domainForIndex(i, item)
+      });
+    }
+
+    var n = analyzed.length;
+    var meanPlddt = n > 0 ? sumPlddt / n : 0;
+    var bandFractions = {
+      veryHigh: n > 0 ? bandCounts.veryHigh / n : 0,
+      confident: n > 0 ? bandCounts.confident / n : 0,
+      low: n > 0 ? bandCounts.low / n : 0,
+      veryLow: n > 0 ? bandCounts.veryLow / n : 0
+    };
+
+    var rigidByDomain = {};
+    if (rawDomains) {
+      for (var dIdx = 0; dIdx < rawDomains.length; dIdx++) {
+        var dm = rawDomains[dIdx];
+        if (dm && dm.id) rigidByDomain[String(dm.id)] = dm.rigid !== false;
+      }
+    }
+
+    // Build or normalize PAE matrix (Angstroms, [0, 31.75])
+    var matrix = [];
+    var intraSum = 0, intraN = 0, interSum = 0, interN = 0;
+    var hasInputPae = Array.isArray(o.pae) && o.pae.length === n && Array.isArray(o.pae[0]);
+    for (var r = 0; r < n; r++) {
+      var row = [];
+      var ra = analyzed[r];
+      var raRigid = (Object.prototype.hasOwnProperty.call(rigidByDomain, ra.domainId) ? rigidByDomain[ra.domainId] : true) && ra.plddt >= 70;
+      for (var c = 0; c < n; c++) {
+        var val;
+        if (hasInputPae) {
+          val = _afClamp(o.pae[r][c], 0, 31.75, 10);
+        } else if (r === c) {
+          val = ra.plddt >= 70 ? 0.8 : (ra.plddt >= 50 ? 3.2 : 6.5);
+        } else {
+          var rb = analyzed[c];
+          var rbRigid = (Object.prototype.hasOwnProperty.call(rigidByDomain, rb.domainId) ? rigidByDomain[rb.domainId] : true) && rb.plddt >= 70;
+          var sep = Math.abs(r - c) / Math.max(1, n - 1);
+          var sameDom = ra.domainId === rb.domainId;
+          if (!raRigid || !rbRigid) {
+            var lowConf = 1 - Math.min(ra.plddt, rb.plddt) / 100;
+            val = Math.min(31.75, 12.0 + 16.5 * lowConf + 4.0 * sep);
+          } else if (sameDom) {
+            var avgConf = (ra.plddt + rb.plddt) * 0.5;
+            val = Math.max(0.8, Math.min(6.0, 1.2 + (100 - avgConf) * 0.12 + 2.4 * sep));
+          } else {
+            // Two distinct rigid domains separated by linker/interface -> high inter-domain relative error
+            val = Math.min(31.75, 19.5 + 7.5 * sep);
+          }
+        }
+        val = Math.round(val * 100) / 100;
+        row.push(val);
+        if (r !== c) {
+          var same = ra.domainId === analyzed[c].domainId;
+          if (same) { intraSum += val; intraN += 1; }
+          else { interSum += val; interN += 1; }
+        }
+      }
+      matrix.push(row);
+    }
+
+    // Check PAE matrix symmetry RMSD
+    var symSq = 0, symN = 0;
+    for (var sr = 0; sr < n; sr++) {
+      for (var sc = sr + 1; sc < n; sc++) {
+        var diff = matrix[sr][sc] - matrix[sc][sr];
+        symSq += diff * diff;
+        symN += 1;
+      }
+    }
+    var symmetryRmsd = symN > 0 ? Math.sqrt(symSq / symN) : 0;
+    var meanIntraDomainPae = intraN > 0 ? intraSum / intraN : 0;
+    var meanInterDomainPae = interN > 0 ? interSum / interN : null;
+
+    var packingAssessment = bandFractions.veryLow >= 0.45
+      ? 'disordered'
+      : (meanInterDomainPae !== null && meanInterDomainPae > meanIntraDomainPae + 6
+        ? 'multi-domain-flexible'
+        : 'single-domain-rigid');
+
+    var favoredCount = ramaCounts.alphaHelix + ramaCounts.betaSheet + ramaCounts.leftHandedAlpha;
+
+    return {
+      residueCount: n,
+      meanPlddt: meanPlddt,
+      plddtBands: {
+        counts: bandCounts,
+        fractions: bandFractions,
+        percentages: {
+          veryHigh: Math.round(bandFractions.veryHigh * 100),
+          confident: Math.round(bandFractions.confident * 100),
+          low: Math.round(bandFractions.low * 100),
+          veryLow: Math.round(bandFractions.veryLow * 100)
+        }
+      },
+      disorderedFraction: bandFractions.veryLow,
+      ramachandran: {
+        counts: ramaCounts,
+        favoredPct: n > 0 ? (favoredCount / n) * 100 : 0,
+        outlierPct: n > 0 ? (ramaCounts.outlier / n) * 100 : 0,
+        outlierIndices: outlierIndices
+      },
+      pae: {
+        size: n,
+        matrix: matrix,
+        meanIntraDomainPae: meanIntraDomainPae,
+        meanInterDomainPae: meanInterDomainPae,
+        symmetryRmsd: symmetryRmsd,
+        packingAssessment: packingAssessment
+      },
+      residues: analyzed
+    };
+  }
+
+  function AlphaFoldPaeRamachandranCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'aframa';
+
+    var themeName = (props && props.isContrast) || (props && props.theme === 'contrast')
+      ? 'contrast'
+      : (((props && props.isDark) || (props && props.theme === 'dark')) ? 'dark' : 'light');
+    var isContrast = themeName === 'contrast';
+    var isDark = themeName === 'dark';
+    var announce = props && typeof props.announceToSR === 'function' ? props.announceToSR : null;
+
+    var stPreset = useState(props && props.initialPreset && ALPHAFOLD_PRESETS[props.initialPreset] ? props.initialPreset : 'ubiquitin');
+    var presetId = stPreset[0], setPresetId = stPreset[1];
+    var stSelIdx = useState(0), selIdx = stSelIdx[0], setSelIdx = stSelIdx[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonifying = useState(false), sonifying = stSonifying[0], setSonifying = stSonifying[1];
+    var stWidth = useState(680), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var preset = ALPHAFOLD_PRESETS[presetId] || ALPHAFOLD_PRESETS.ubiquitin;
+    var analysis = analyzeProteinStructureConfidence({ residues: preset.residues, domains: preset.domains });
+    var activeIdx = Math.max(0, Math.min(analysis.residueCount - 1, selIdx));
+    var activeRes = analysis.residues[activeIdx];
+
+    function selectPreset(nextId) {
+      if (!ALPHAFOLD_PRESETS[nextId]) return;
+      setPresetId(nextId);
+      setSelIdx(0);
+    }
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function plddtSamples() {
+      return analysis.residues.map(function (r) { return { x: r.index, y: Number(r.plddt.toFixed(1)) }; });
+    }
+
+    function handleDescribeGraph() {
+      var ga = getGraphAccess();
+      var samples = plddtSamples();
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, { name: preset.name + ' pLDDT confidence profile', xLabel: 'residue', yLabel: 'pLDDT' });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        text = preset.name + ': mean pLDDT ' + analysis.meanPlddt.toFixed(1) + ', Ramachandran favored ' + analysis.ramachandran.favoredPct.toFixed(0) + '%, steric outliers ' + analysis.ramachandran.counts.outlier + ', intra-domain PAE ' + analysis.pae.meanIntraDomainPae.toFixed(1) + ' A.';
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonifyGraph() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'alphafold-rama-pae';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(plddtSamples(), { duration: 2.0 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 680);
+        if (w >= 240) setCssWidth(Math.min(960, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(280, cssWidth);
+      var cssH = 292;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(themeName)
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#07111f') : ((astPal && astPal.canvas) || '#ffffff'));
+      var panelBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+      var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+      var muted = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var pad = 16;
+      var topY = 28;
+      var gap = 18;
+      var plotSide = Math.max(110, Math.min(cssH - topY - 38, Math.floor((cssW - pad * 2 - gap) / 2)));
+
+      // Left panel: Ramachandran (phi, psi) steric plot
+      var rx0 = pad + 20;
+      var ry0 = topY;
+      ctx2.fillStyle = panelBg;
+      ctx2.fillRect(rx0, ry0, plotSide, plotSide);
+
+      function mapPhi(deg) { return rx0 + ((deg + 180) / 360) * plotSide; }
+      function mapPsi(deg) { return ry0 + ((180 - deg) / 360) * plotSide; }
+
+      // Favored Ramachandran basins (beta-sheet, right-handed alpha, left-handed alpha)
+      var alphaFill = isContrast ? 'rgba(0,255,255,0.22)' : 'rgba(56,189,248,0.24)';
+      var betaFill = isContrast ? 'rgba(0,255,0,0.22)' : 'rgba(52,211,153,0.22)';
+      var leftFill = isContrast ? 'rgba(255,255,0,0.22)' : 'rgba(167,139,250,0.24)';
+      ctx2.fillStyle = betaFill;
+      ctx2.fillRect(mapPhi(-178), mapPsi(180), mapPhi(-55) - mapPhi(-178), mapPsi(80) - mapPsi(180));
+      ctx2.fillStyle = alphaFill;
+      ctx2.fillRect(mapPhi(-105), mapPsi(-5), mapPhi(-28) - mapPhi(-105), mapPsi(-75) - mapPsi(-5));
+      ctx2.fillStyle = leftFill;
+      ctx2.fillRect(mapPhi(28), mapPsi(80), mapPhi(102) - mapPhi(28), mapPsi(8) - mapPsi(80));
+
+      // Zero axes (phi = 0, psi = 0)
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1;
+      ctx2.beginPath();
+      ctx2.moveTo(mapPhi(0), ry0); ctx2.lineTo(mapPhi(0), ry0 + plotSide);
+      ctx2.moveTo(rx0, mapPsi(0)); ctx2.lineTo(rx0 + plotSide, mapPsi(0));
+      ctx2.stroke();
+      ctx2.strokeRect(rx0, ry0, plotSide, plotSide);
+
+      function bandHex(band) {
+        if (isContrast) return band === 'very-high' ? '#00ffff' : (band === 'confident' ? '#00ff00' : (band === 'low' ? '#ffff00' : '#ff4dff'));
+        if (band === 'very-high') return '#2563eb';
+        if (band === 'confident') return '#38bdf8';
+        if (band === 'low') return '#facc15';
+        return '#f97316';
+      }
+
+      // Plot residues on Ramachandran diagram
+      for (var ri = 0; ri < analysis.residues.length; ri++) {
+        var rItem = analysis.residues[ri];
+        var px = mapPhi(rItem.phi);
+        var py = mapPsi(rItem.psi);
+        ctx2.fillStyle = bandHex(rItem.plddtBand);
+        ctx2.beginPath();
+        ctx2.arc(px, py, ri === activeIdx ? 6 : 3.8, 0, Math.PI * 2);
+        ctx2.fill();
+        if (rItem.isOutlier || ri === activeIdx) {
+          ctx2.strokeStyle = ri === activeIdx ? ink : (isContrast ? '#ffff00' : '#ef4444');
+          ctx2.lineWidth = ri === activeIdx ? 2 : 1.4;
+          ctx2.stroke();
+        }
+      }
+
+      ctx2.fillStyle = ink;
+      ctx2.font = 'bold 12px sans-serif';
+      ctx2.fillText('Ramachandran (\u03C6, \u03C8) | Favored ' + analysis.ramachandran.favoredPct.toFixed(0) + '%', rx0, topY - 8);
+      ctx2.fillStyle = muted;
+      ctx2.font = '12px sans-serif';
+      ctx2.fillText('\u03C6 (-180\u00B0 to +180\u00B0) | Outliers: ' + analysis.ramachandran.counts.outlier, rx0, ry0 + plotSide + 18);
+
+      // Right panel: PAE Confidence Heatmap
+      var px0 = rx0 + plotSide + gap + 12;
+      var py0 = topY;
+      var n = analysis.pae.size;
+      var cell = plotSide / Math.max(1, n);
+      ctx2.fillStyle = panelBg;
+      ctx2.fillRect(px0, py0, plotSide, plotSide);
+
+      for (var mr = 0; mr < n; mr++) {
+        for (var mc = 0; mc < n; mc++) {
+          var err = analysis.pae.matrix[mr][mc];
+          var frac = Math.max(0, Math.min(1, err / 30));
+          if (isContrast) {
+            ctx2.fillStyle = err < 5 ? '#00ff00' : (err < 12 ? '#00ffff' : (err < 20 ? '#ffff00' : '#000000'));
+          } else {
+            var gR = Math.round(4 + frac * 238);
+            var gG = Math.round(120 + frac * 128);
+            var gB = Math.round(87 + frac * 160);
+            ctx2.fillStyle = 'rgb(' + gR + ',' + gG + ',' + gB + ')';
+          }
+          ctx2.fillRect(px0 + mc * cell, py0 + mr * cell, Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+
+      // Highlight selected residue row/column on PAE heatmap
+      ctx2.strokeStyle = isContrast ? '#ff4dff' : '#f97316';
+      ctx2.lineWidth = 1.6;
+      ctx2.strokeRect(px0, py0 + activeIdx * cell, plotSide, Math.max(2, cell));
+      ctx2.strokeRect(px0 + activeIdx * cell, py0, Math.max(2, cell), plotSide);
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1.2;
+      ctx2.strokeRect(px0, py0, plotSide, plotSide);
+
+      ctx2.fillStyle = ink;
+      ctx2.font = 'bold 12px sans-serif';
+      var interTxt = analysis.pae.meanInterDomainPae != null ? (' | Inter ' + analysis.pae.meanInterDomainPae.toFixed(1) + ' \u00C5') : '';
+      ctx2.fillText('PAE Heatmap | Intra ' + analysis.pae.meanIntraDomainPae.toFixed(1) + ' \u00C5' + interTxt, px0, topY - 8);
+      ctx2.fillStyle = muted;
+      ctx2.font = '12px sans-serif';
+      ctx2.fillText('Dark green = low error (<5 \u00C5) | Light = high (>20 \u00C5)', px0, py0 + plotSide + 18);
+    }, [cssWidth, presetId, activeIdx, themeName]);
+
+    var astPanel = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName)
+      : null;
+    var cardBg = isContrast ? '#000000' : (isDark ? ((astPanel && astPanel.panel) || '#0f172a') : '#ffffff');
+    var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+    var ink = isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a');
+    var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var btnCss = {
+      minHeight: 44, padding: '8px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? '#1e293b' : '#f1f5f9'), color: ink, border: '1px solid ' + borderCol
+    };
+    var btnOn = Object.assign({}, btnCss, {
+      background: isContrast ? '#00ff00' : '#0f766e', color: isContrast ? '#000000' : '#ffffff', border: '2px solid ' + (isContrast ? '#00ff00' : '#5eead4')
+    });
+
+    var headingId = uid + '-af-rama-heading';
+    var summaryId = uid + '-af-rama-summary';
+
+    return h('section', {
+      'data-alphafold-rama-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { padding: 16, borderRadius: 16, background: cardBg, color: ink, border: '1px solid ' + borderCol }
+    },
+      h('h3', { id: headingId, style: { margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: ink } }, 'Linked Ramachandran (\u03C6, \u03C8) Plot & PAE Confidence Heatmap'),
+      h('p', { id: summaryId, style: { margin: '0 0 10px', fontSize: 13, lineHeight: 1.5, color: muted } },
+        preset.name + ' \u2014 Mean pLDDT ' + analysis.meanPlddt.toFixed(1) + ' (Very high ' + analysis.plddtBands.percentages.veryHigh + '%, Disordered ' + analysis.plddtBands.percentages.veryLow + '%), favored ' + analysis.ramachandran.favoredPct.toFixed(0) + '%, steric outliers ' + analysis.ramachandran.counts.outlier + ', packing: ' + analysis.pae.packingAssessment + '.'
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        [
+          { id: 'ubiquitin', label: 'Ubiquitin globular' },
+          { id: 'calmodulin', label: 'Calmodulin 2-domain' },
+          { id: 'idp', label: 'Disordered IDP' }
+        ].map(function (item) {
+          var on = presetId === item.id;
+          return h('button', {
+            key: item.id,
+            type: 'button',
+            'aria-pressed': on ? 'true' : 'false',
+            'data-alphafold-rama-preset': item.id,
+            onClick: function () { selectPreset(item.id); },
+            style: on ? btnOn : btnCss
+          }, item.label);
+        }),
+        h('button', { type: 'button', 'data-alphafold-rama-describe': 'true', onClick: handleDescribeGraph, style: btnCss }, 'Describe pLDDT Profile'),
+        h('button', { type: 'button', 'aria-pressed': sonifying ? 'true' : 'false', 'data-alphafold-rama-sonify': 'true', onClick: handleSonifyGraph, style: sonifying ? btnOn : btnCss }, sonifying ? 'Stop Audio Graph' : 'Sonify Confidence')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10 } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-alphafold-rama-canvas': 'true',
+          style: { display: 'block', width: '100%', maxWidth: '100%', borderRadius: 10 }
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginTop: 10, alignItems: 'center' } },
+        h('div', null,
+          h('label', { htmlFor: uid + '-af-res-slider', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Inspect residue #' + (activeRes ? activeRes.index : 1) + ' of ' + analysis.residueCount),
+          h('input', { id: uid + '-af-res-slider', type: 'range', min: 0, max: Math.max(0, analysis.residueCount - 1), step: 1, value: activeIdx, onChange: function (e) { setSelIdx(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        activeRes ? h('p', { style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: muted } },
+          'Residue #' + activeRes.index + ' (' + activeRes.domainId + '): pLDDT ' + activeRes.plddt.toFixed(1) + ' (' + activeRes.plddtBand + '), \u03C6 = ' + activeRes.phi.toFixed(0) + '\u00B0, \u03C8 = ' + activeRes.psi.toFixed(0) + '\u00B0 \u2192 ' + activeRes.ramaLabel + '.'
+        ) : null
+      ),
+      descText ? h('p', { role: 'status', 'data-alphafold-rama-description': 'true', style: { margin: '10px 0 0', padding: 8, borderRadius: 8, fontSize: 12, border: '1px solid ' + borderCol, color: ink } }, descText) : null
+    );
+  }
+
+  var __alloAlphaFoldPureApi = Object.freeze({
+    ALPHAFOLD_PRESETS: ALPHAFOLD_PRESETS,
+    classifyRamachandran: classifyRamachandran,
+    analyzeProteinStructureConfidence: analyzeProteinStructureConfidence,
+    AlphaFoldPaeRamachandranCanvas: AlphaFoldPaeRamachandranCanvas
+  });
+  if (typeof window !== 'undefined') {
+    try { window.__alloAlphaFoldPure = __alloAlphaFoldPureApi; } catch (_) {}
+  }
+
+  var AF_RIBBON_STUDY_CFG = {
+    attr: 'data-alphafold-ribbon-3d', rot: { x: 22, y: -18 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var rev = !!m.revealed;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x061020, hc ? 0 : 0x172554);
+      shade(0, -0.58, 0, 6.2, 3.6, 0.5);
+      var deck = new T.Mesh(new T.BoxGeometry(5.2, 0.14, 1.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.84 }));
+      deck.position.set(0, -0.07, 0); S.model.add(deck);
+      var bars = Array.isArray(m.bars) ? m.bars : [];
+      var bandCols = hc
+        ? { 'very-high': 0x00ffff, confident: 0x00ff00, low: 0xffff00, 'very-low': 0xff4dff }
+        : { 'very-high': 0x2563eb, confident: 0x38bdf8, low: 0xfacc15, 'very-low': 0xf97316 };
+      var nBars = Math.max(1, bars.length);
+      var xAt = function (i) { return ((i + 0.5) / nBars - 0.5) * 4.6; };
+      var hAt = function (sc) { return 0.18 + Math.max(0, Math.min(100, sc)) / 100 * 1.48; };
+      // Translucent pLDDT 90 and 70 reference glass planes behind bars
+      if (rev) {
+        [90, 70].forEach(function (thr) {
+          var py = hAt(thr);
+          var wireCol = hc ? (thr === 90 ? 0x00ffff : 0xffff00) : (thr === 90 ? 0x60a5fa : 0x7dd3fc);
+          var pl = new T.Mesh(new T.BoxGeometry(4.8, 0.012, 0.56), new T.MeshStandardMaterial({ color: wireCol, emissive: wireCol, emissiveIntensity: 0.2, transparent: true, opacity: hc ? 0.35 : 0.16 }));
+          pl.position.set(0, py, -0.36); S.model.add(pl);
+        });
+      }
+      var ribbonPts = [];
+      bars.forEach(function (sc, i) {
+        var bx = xAt(i);
+        var band = afBandForScore(sc);
+        var on = !rev || m.band === 'all' || m.band === band;
+        var col = !rev ? (hc ? 0x999999 : 0x64748b) : (bandCols[band] || 0x38bdf8);
+        var bh = rev ? hAt(sc) : 0.48;
+        var bMat = new T.MeshStandardMaterial({
+          color: col, emissive: col, emissiveIntensity: !rev ? 0.08 : (on ? 0.24 : 0.05),
+          roughness: 0.32, transparent: !on, opacity: on ? 1 : 0.24
+        });
+        var box = new T.Mesh(new T.BoxGeometry(0.19, bh, 0.34), bMat);
+        box.position.set(bx, bh / 2, -0.36); S.model.add(box);
+        // Sculpted backbone fold path in front lane (z = +0.34)
+        var py = 0.52 + Math.sin(i * 0.92) * 0.28 + Math.cos(i * 0.44) * 0.12;
+        var pz = 0.34 + Math.cos(i * 0.85) * 0.18;
+        ribbonPts.push(new T.Vector3(bx, py, pz));
+      });
+      // Segmented 3D ribbon backbone colored per-bin (gray until predicted!)
+      for (var ri = 0; ri < ribbonPts.length - 1; ri++) {
+        var p0 = ribbonPts[ri], p1 = ribbonPts[ri + 1];
+        var mid = new T.Vector3((p0.x + p1.x) / 2, (p0.y + p1.y) / 2 + 0.04, (p0.z + p1.z) / 2);
+        var segBand = afBandForScore(bars[ri]);
+        var segOn = !rev || m.band === 'all' || m.band === segBand;
+        var segCol = !rev ? (hc ? 0x999999 : 0x64748b) : (bandCols[segBand] || 0x38bdf8);
+        var cv = new T.QuadraticBezierCurve3(p0, mid, p1);
+        S.model.add(new T.Mesh(
+          new T.TubeGeometry(cv, 8, 0.072, 10, false),
+          new T.MeshStandardMaterial({ color: segCol, emissive: segCol, emissiveIntensity: !rev ? 0.08 : (segOn ? 0.28 : 0.04), roughness: 0.28, transparent: !segOn, opacity: segOn ? 1 : 0.22 })
+        ));
+      }
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl && ribbonPts.length >= 2) {
+        var sP = ribbonPts[0], eP = ribbonPts[ribbonPts.length - 1];
+        var nSphere = new T.Mesh(new T.SphereGeometry(0.11, 14, 12), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xe2e8f0, emissive: hc ? 0x00ffff : 0x38bdf8, emissiveIntensity: 0.25 }));
+        nSphere.position.copy(sP); S.model.add(nSphere);
+        var cSphere = new T.Mesh(new T.SphereGeometry(0.11, 14, 12), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfbbf24, emissive: hc ? 0xffff00 : 0xf59e0b, emissiveIntensity: 0.25 }));
+        cSphere.position.copy(eP); S.model.add(cSphere);
+        var nl = mkLbl(T, 'N-term', { pos: [sP.x, sP.y + 0.34, sP.z], color: '#f8fafc', border: hc ? '#00ffff' : '#38bdf8', height: 0.16, hc: hc });
+        var cl = mkLbl(T, 'C-term', { pos: [eP.x, eP.y + 0.34, eP.z], color: '#fef3c7', border: hc ? '#ffff00' : '#f59e0b', height: 0.16, hc: hc });
+        if (nl) S.model.add(nl);
+        if (cl) S.model.add(cl);
+        if (rev) {
+          var l90 = mkLbl(T, '90', { pos: [2.62, hAt(90), -0.36], color: '#bfdbfe', border: hc ? '#00ffff' : '#60a5fa', height: 0.145, hc: hc });
+          var l70 = mkLbl(T, '70', { pos: [2.62, hAt(70), -0.36], color: '#bae6fd', border: hc ? '#ffff00' : '#38bdf8', height: 0.145, hc: hc });
+          if (l90) S.model.add(l90);
+          if (l70) S.model.add(l70);
+        }
+      }
+      S.target.set(0.05, 0.72, -0.05);
+      S.fitPts = [
+        new T.Vector3(-2.75, -0.25, -0.95),
+        new T.Vector3(2.92, -0.25, 0.85),
+        new T.Vector3(-2.75, 1.98, 0.85),
+        new T.Vector3(2.92, 1.98, -0.95)
+      ];
+    }
+  };
+
+  var AF_PAE_STUDY_CFG = {
+    attr: 'data-alphafold-pae-3d', rot: { x: 48, y: -28 }, fov: 34, fitSlack: 1.18,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.75); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var rev = !!m.revealed;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x050e1c, hc ? 0 : 0x064e3b);
+      shade(0, -0.45, 0, 5.4, 3.4, 0.5);
+      var plate = new T.Mesh(new T.BoxGeometry(3.15, 0.14, 3.15), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.88 }));
+      plate.position.set(0, -0.07, 0); S.model.add(plate);
+      var cols = hc ? { 1: 0x00ff00, 2: 0xffff00, 3: 0x00ffff, 4: 0xff4dff } : { 1: 0x047857, 2: 0x34d399, 3: 0xbbf7d0, 4: 0xe2e8f0 };
+      var pae = Array.isArray(m.pae) ? m.pae : [];
+      var step = 0.34;
+      pae.forEach(function (row, r) {
+        if (!Array.isArray(row)) return;
+        row.forEach(function (val, c) {
+          var lvl = afPaeLevel(val);
+          var reg = afPaeGroup(lvl);
+          var on = !rev || m.region === reg;
+          var picked = rev && m.picked && m.picked.r === r && m.picked.c === c;
+          var ph = rev ? (0.10 + Math.max(0, Math.min(32, Number(val) || 0)) / 32 * 1.38) : 0.10;
+          var col = !rev ? (hc ? 0x999999 : 0x64748b) : (picked ? 0xf97316 : (cols[lvl] || 0x34d399));
+          var box = new T.Mesh(
+            new T.BoxGeometry(0.295, ph, 0.295),
+            new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: !rev ? 0.06 : (picked ? 0.45 : (on ? 0.22 : 0.05)), roughness: 0.35 })
+          );
+          box.position.set((c - 3.5) * step, ph / 2, (r - 3.5) * step);
+          S.model.add(box);
+        });
+      });
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var xs = mkLbl(T, 'Scored residue →', { pos: [0, 0.08, 1.88], color: '#e2e8f0', border: hc ? '#00ffff' : '#34d399', height: 0.165, hc: hc });
+        var zs = mkLbl(T, 'Aligned residue', { pos: [-1.92, 0.24, 0], color: '#e2e8f0', border: hc ? '#ffff00' : '#38bdf8', height: 0.165, hc: hc });
+        var hi = mkLbl(T, rev ? 'Height = error (Å)' : 'Predict to reveal', { pos: [0, 1.62, -1.55], color: '#fef3c7', border: hc ? '#ffff00' : '#f59e0b', height: 0.165, hc: hc });
+        if (xs) S.model.add(xs);
+        if (zs) S.model.add(zs);
+        if (hi) S.model.add(hi);
+      }
+      S.target.set(0, 0.56, 0);
+      S.fitPts = [
+        new T.Vector3(-2.35, -0.18, -1.95),
+        new T.Vector3(2.05, -0.18, 2.08),
+        new T.Vector3(-2.35, 1.82, 2.08),
+        new T.Vector3(2.05, 1.82, -1.95)
+      ];
+    }
+  };
+
+  function AlphaFoldPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-alphafold-export': 'sheet',
+      className: p.className,
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: { minHeight: '44px' }
+    }, p.label);
+  }
+
   window.StemLab.registerTool('alphaFoldExplorer', {
+    themeMode: 'native',
     icon: '\u03b1',
     label: 'AlphaFold Explorer',
     desc: 'Look up public AlphaFold DB protein structures by UniProt/accession, view them in Mol*, import downloaded AlphaFold result files, prepare AlphaFold Server or AlphaFold 3 local-code JSON, and guide students through classroom presets, grade-leveled lessons, biology-context investigation briefs, LMS-ready assignment packets, learner-support scaffolds, confidence/PAE interpretation, accessible claim-evidence-limit reasoning, local claim review, rubric feedback, and no automatic submission.',
@@ -484,6 +1217,9 @@
       var _st = React.useState('idle'); var popupState = _st[0], setPopupState = _st[1];
       var _bandState = React.useState('all'); var confidenceBand = _bandState[0], setConfidenceBand = _bandState[1];
       var _stageState = React.useState('ribbon'); var stageView = _stageState[0], setStageView = _stageState[1];
+      var _cvdState = React.useState(false); var cvdSafe = _cvdState[0], setCvdSafe = _cvdState[1];
+      var _varCaseState = React.useState('hbb_e6v'); var variantCaseId = _varCaseState[0], setVariantCaseId = _varCaseState[1];
+      var _varQuizState = React.useState({}); var variantQuizPicks = _varQuizState[0], setVariantQuizPicks = _varQuizState[1];
       var _sampleState = React.useState('P69905'); var sampleAcc = _sampleState[0], setSampleAcc = _sampleState[1];
       var _paeState = React.useState('intra'); var paeRegion = _paeState[0], setPaeRegion = _paeState[1];
       var _paeCellState = React.useState(null); var paeCell = _paeCellState[0], setPaeCell = _paeCellState[1];
@@ -772,11 +1508,70 @@
         };
       }
       var confidenceBands = [
-        { id: 'very-high', color: '#1d4ed8', range: '>90', name: __alloT('stem.alphaFold.confidence_very_high', 'Very high'), detail: __alloT('stem.alphaFold.confidence_very_high_detail', 'The local backbone is predicted with very high confidence. Still compare it with experimental or biological evidence.') },
-        { id: 'confident', color: '#38bdf8', range: '70-90', name: __alloT('stem.alphaFold.confidence_confident', 'Confident'), detail: __alloT('stem.alphaFold.confidence_confident_detail', 'The local fold is generally reliable, though side chains and flexible boundaries may need closer inspection.') },
-        { id: 'low', color: '#facc15', range: '50-70', name: __alloT('stem.alphaFold.confidence_low', 'Low'), detail: __alloT('stem.alphaFold.confidence_low_detail', 'Treat this region cautiously. It may be flexible, disordered, or uncertain in this prediction.') },
-        { id: 'very-low', color: '#f97316', range: '<50', name: __alloT('stem.alphaFold.confidence_very_low', 'Very low'), detail: __alloT('stem.alphaFold.confidence_very_low_detail', 'This region should not be interpreted as a dependable structure without supporting evidence.') }
+        { id: 'very-high', color: cvdSafe ? '#0072B2' : '#1d4ed8', symbol: '\u25cf\u25cf\u25cf', range: '>90', name: __alloT('stem.alphaFold.confidence_very_high', 'Very high'), detail: __alloT('stem.alphaFold.confidence_very_high_detail', 'The local backbone is predicted with very high confidence. Still compare it with experimental or biological evidence.') },
+        { id: 'confident', color: cvdSafe ? '#56B4E9' : '#38bdf8', symbol: '\u25cf\u25cf', range: '70-90', name: __alloT('stem.alphaFold.confidence_confident', 'Confident'), detail: __alloT('stem.alphaFold.confidence_confident_detail', 'The local fold is generally reliable, though side chains and flexible boundaries may need closer inspection.') },
+        { id: 'low', color: cvdSafe ? '#F0E442' : '#facc15', symbol: '\u25b2', range: '50-70', name: __alloT('stem.alphaFold.confidence_low', 'Low'), detail: __alloT('stem.alphaFold.confidence_low_detail', 'Treat this region cautiously. It may be flexible, disordered, or uncertain in this prediction.') },
+        { id: 'very-low', color: cvdSafe ? '#D55E00' : '#f97316', symbol: '\u2715', range: '<50', name: __alloT('stem.alphaFold.confidence_very_low', 'Very low'), detail: __alloT('stem.alphaFold.confidence_very_low_detail', 'This region should not be interpreted as a dependable structure without supporting evidence.') }
       ];
+      var AF_VARIANT_CASES = [
+        {
+          id: 'hbb_e6v', label: 'HBB E6V (Surface)', protein: 'Hemoglobin \u03b2-chain', siteIdx: 2,
+          domain: 'N-terminal surface loop (residue 6)',
+          wt: [88, 93, 95, 96, 95, 94, 92, 90], mut: [87, 92, 93, 95, 94, 93, 91, 89],
+          summary: 'Minimal local pLDDT drop (\u0394 \u2248 -2). A single monomer still folds cleanly, yet replacing polar Glu with hydrophobic Val creates a sticky surface patch that drives polymer fibers in deoxy-HbS.',
+          caution: 'Key lesson: A high pLDDT score (>90) does NOT mean a variant is benign — AlphaFold monomer confidence does not capture every quaternary assembly or disease effect.',
+          question: 'Why does HBB E6V keep high monomer pLDDT even though it causes sickle-cell fiber formation?',
+          answer: 'surface',
+          options: [
+            { id: 'surface', label: 'The single chain still folds stably; the change alters surface-to-surface packing between tetramers.' },
+            { id: 'benign', label: 'High pLDDT proves the variant has no biological effect.' },
+            { id: 'disordered', label: 'Hemoglobin is mostly intrinsically disordered.' }
+          ]
+        },
+        {
+          id: 'tp53_r175h', label: 'TP53 R175H (Core)', protein: 'p53 DNA-binding domain', siteIdx: 4,
+          domain: 'Zn\u00b2\u207a-coordinating L2/L3 loop (residue 175)',
+          wt: [84, 89, 92, 94, 93, 91, 88, 82], mut: [82, 85, 84, 76, 67, 74, 81, 79],
+          summary: 'Noticeable local confidence dip around residue 175 (\u0394 \u2248 -26) where R175 helps stabilize the zinc-binding structural core.',
+          caution: 'Key lesson: Local \u0394pLDDT flags structural strain worth investigating, but clinical classification still requires experimental stability assays, population genetics, and clinical evidence.',
+          question: 'What is the safest scientific conclusion when a missense variant shows a local pLDDT dip in a buried core?',
+          answer: 'hypothesis',
+          options: [
+            { id: 'hypothesis', label: 'It supports a structural-destabilization hypothesis to test with wet-lab or clinical evidence.' },
+            { id: 'clinical', label: 'It replaces clinical variant guidelines by itself.' },
+            { id: 'none', label: 'Buried core residues never influence fold stability.' }
+          ]
+        },
+        {
+          id: 'brca1_c61g', label: 'BRCA1 C61G (RING)', protein: 'BRCA1 RING domain', siteIdx: 3,
+          domain: 'Zinc-finger cysteine ligand (residue 61)',
+          wt: [78, 86, 91, 92, 89, 84, 76, 68], mut: [76, 81, 74, 62, 71, 78, 73, 66],
+          summary: 'Replacing a conserved metal-coordinating cysteine with glycine removes a zinc-binding anchor (\u0394 \u2248 -30 locally), loosening the RING interface.',
+          caution: 'Key lesson: Standard monomer predictions omit bound metal ions (Zn\u00b2\u207a) and partner proteins (BARD1) unless modeled as a full complex.',
+          question: 'Which missing molecular partner matters most when interpreting a BRCA1 RING cysteine change?',
+          answer: 'zinc',
+          options: [
+            { id: 'zinc', label: 'Coordinated Zn\u00b2\u207a ions and its heterodimer partner BARD1.' },
+            { id: 'rna', label: 'Ribosomal RNA base-pairing.' },
+            { id: 'lipid', label: 'Transmembrane lipid bilayer thickness.' }
+          ]
+        },
+        {
+          id: 'ins_c7y', label: 'INS B:C7Y (Disulfide)', protein: 'Insulin B-chain', siteIdx: 5,
+          domain: 'Inter-chain disulfide bridge (Cys B7)',
+          wt: [62, 71, 79, 84, 86, 88, 82, 74], mut: [60, 68, 74, 72, 69, 61, 68, 66],
+          summary: 'Substituting bulky tyrosine for cysteine disrupts a key disulfide bond site (\u0394 \u2248 -27 locally), impairing proinsulin folding in the ER.',
+          caution: 'Key lesson: Cellular processing (signal cleavage, disulfide isomerases, ER quality control) shapes real hormone function beyond a static sequence fold.',
+          question: 'Why must insulin variants also be evaluated in light of cellular processing?',
+          answer: 'processing',
+          options: [
+            { id: 'processing', label: 'Mature insulin requires disulfide pairing and enzymatic cleavage of proinsulin in the cell.' },
+            { id: 'single', label: 'Insulin functions as an uncut single chain with no disulfide bonds.' },
+            { id: 'exact', label: 'pLDDT measures exact blood glucose lowering directly.' }
+          ]
+        }
+      ];
+      var activeVariantCase = AF_VARIANT_CASES.filter(function (vc) { return vc.id === variantCaseId; })[0] || AF_VARIANT_CASES[0];
       // Band meanings checked against the EMBL-EBI AlphaFold course: pLDDT "is a per-residue measure of local confidence";
       // "a pLDDT above 70 usually corresponds to a correct backbone prediction with misplacement of some side chains";
       // a disordered region "does not have any well-defined structure" and typically gives "a pLDDT below 50".
@@ -1222,6 +2017,12 @@
       }
       function barColorForScore(score) {
         var band = afBandForScore(score);
+        if (cvdSafe) {
+          if (band === 'very-high') return '#0072B2';
+          if (band === 'confident') return '#56B4E9';
+          if (band === 'low') return '#F0E442';
+          return '#D55E00';
+        }
         if (band === 'very-high') return '#1d4ed8';
         if (band === 'confident') return '#38bdf8';
         if (band === 'low') return '#facc15';
@@ -1231,7 +2032,11 @@
       function handleStageTabKeyDown(e) {
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') {
           e.preventDefault();
-          var next = e.key === 'Home' ? 'ribbon' : (e.key === 'End' ? 'pae' : (stageView === 'ribbon' ? 'pae' : 'ribbon'));
+          var order = ['ribbon', 'pae', 'variant'];
+          var curIdx = Math.max(0, order.indexOf(stageView));
+          var next = e.key === 'Home' ? order[0]
+            : (e.key === 'End' ? order[order.length - 1]
+              : order[(curIdx + (e.key === 'ArrowRight' ? 1 : -1) + order.length) % order.length]);
           setStageView(next);
           var btn = typeof document !== 'undefined' ? document.getElementById('af-stage-tab-' + next) : null;
           if (btn && typeof btn.focus === 'function') btn.focus();
@@ -1315,7 +2120,88 @@
                 'aria-controls': 'af-stage-panel',
                 onKeyDown: handleStageTabKeyDown,
                 onClick: function () { setStageView('pae'); }
-              }, __alloT('stem.alphaFold.tab_pae', 'PAE Error Matrix')))),
+              }, __alloT('stem.alphaFold.tab_pae', 'PAE Error Matrix')),
+              h('button', {
+                type: 'button', role: 'tab', id: 'af-stage-tab-variant',
+                className: 'af-stage-tab',
+                tabIndex: stageView === 'variant' ? 0 : -1,
+                'aria-selected': stageView === 'variant' ? 'true' : 'false',
+                'aria-controls': 'af-stage-panel',
+                onKeyDown: handleStageTabKeyDown,
+                onClick: function () { setStageView('variant'); }
+              }, __alloT('stem.alphaFold.tab_variant', 'Missense \u0394pLDDT Lab'))),
+            h('button', {
+              type: 'button',
+              className: 'af-preset-chip',
+              'data-alphafold-cvd': '1',
+              'aria-pressed': cvdSafe ? 'true' : 'false',
+              onClick: function () {
+                var nextCvd = !cvdSafe;
+                setCvdSafe(nextCvd);
+                if (announceToSR) announceToSR(nextCvd ? __alloT('stem.alphaFold.cvd_on_sr', 'Okabe-Ito colorblind-safe palette enabled.') : __alloT('stem.alphaFold.cvd_off_sr', 'Standard AlphaFold palette restored.'));
+              }
+            }, cvdSafe ? '\u2713 ' + __alloT('stem.alphaFold.cvd_btn', 'Colorblind palette') : __alloT('stem.alphaFold.cvd_btn', 'Colorblind palette')),
+            h(AlphaFoldPrintSheetBtn, {
+              React: React,
+              className: 'af-preset-chip',
+              ariaLabel: __alloT('stem.alphaFold.export_lab_sheet_aria', 'Export printable zero-PII AlphaFold Lab Sheet HTML'),
+              label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.alphaFold.export_lab_sheet', 'Lab Sheet (.html)'),
+              onExport: function () {
+                var esc = function (s) {
+                  return String(s == null ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                };
+                var vc = activeVariantCase || (AF_VARIANT_CASES && AF_VARIANT_CASES[0]) || { label: 'HBB E6V', protein: 'Beta-globin', domain: 'N-terminal helix', wt: [90], mut: [88], siteIdx: 0 };
+                var siteWt = Array.isArray(vc.wt) && vc.wt[vc.siteIdx] != null ? vc.wt[vc.siteIdx] : 0;
+                var siteMut = Array.isArray(vc.mut) && vc.mut[vc.siteIdx] != null ? vc.mut[vc.siteIdx] : 0;
+                var deltaPlddt = siteMut - siteWt;
+                var solvedVarCount = Object.keys(variantQuizPicks || {}).length;
+                var stageLabel = stageView === 'variant' ? 'Missense \u0394pLDDT Lab' : (stageView === 'pae' ? 'PAE Error Matrix' : 'pLDDT Ribbon');
+                var metaRows = [
+                  ['Active Protein Model', String((activeSample && activeSample.name) || 'Hemoglobin subunit alpha') + ' (' + String((activeSample && activeSample.accession) || 'P69905') + ')'],
+                  ['Active Stage View', stageLabel],
+                  ['Confidence Band Focus', String(confidenceBand || 'all')],
+                  ['Colorblind Palette', cvdSafe ? 'Okabe-Ito CVD-safe active' : 'Standard AlphaFold palette'],
+                  ['Confidence Prediction Status', previewPredictions && activeSample && previewPredictions[activeSample.accession] ? ('Recorded (' + String(previewPredictions[activeSample.accession]) + ')') : 'Not yet committed'],
+                  ['Missense Variant Case', String(vc.label) + ' \u00B7 ' + String(vc.protein) + ' (' + String(vc.domain) + ')'],
+                  ['Site \u0394pLDDT Finding', 'WT ' + String(siteWt) + ' \u2192 Mutant ' + String(siteMut) + ' (\u0394pLDDT ' + (deltaPlddt >= 0 ? '+' : '') + String(deltaPlddt) + ')'],
+                  ['Variant Checks Attempted', String(solvedVarCount) + ' / ' + String(AF_VARIANT_CASES ? AF_VARIANT_CASES.length : 3)]
+                ].map(function (r) {
+                  return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                }).join('');
+                var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                  '<meta name="referrer" content="no-referrer"><title>AlphaFold Explorer Lab Sheet</title>' +
+                  '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0f766e;margin:0 0 6px;}h2{color:#115e59;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0fdfa;width:36%;}.box{border:1.5px solid #0d9488;border-radius:8px;padding:12px;background:#f0fdfa;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                  '<h1>AlloFlow AlphaFold Explorer — Printable Lab Sheet</h1>' +
+                  '<p>Zero-PII offline printable structural biology worksheet \u00B7 pLDDT confidence, PAE relative domain error, and missense \u0394pLDDT interpretation.</p>' +
+                  '<div class="hdr"><span>Student: ________________________</span><span>Date: ______________</span><span>Class / Period: ____________</span></div>' +
+                  '<table><tbody>' + metaRows + '</tbody></table>' +
+                  '<h2>pLDDT Confidence Scale Reference</h2><table><thead><tr><th>Band</th><th>Score Range</th><th>Structural Meaning</th></tr></thead><tbody>' +
+                  '<tr><td><strong>Very High</strong></td><td>&gt; 90</td><td>Backbone and many side chains positioned with high confidence.</td></tr>' +
+                  '<tr><td><strong>Confident</strong></td><td>70\u201390</td><td>Good overall fold; local loops may flex.</td></tr>' +
+                  '<tr><td><strong>Low / Very Low</strong></td><td>&lt; 70</td><td>Possible flexible loop, disordered region, or missing binding partner.</td></tr></tbody></table>' +
+                  '<div class="box"><strong>Student Cautious CER Reflection</strong>' +
+                  '<p>1. Structure &amp; Confidence Evidence: What do the pLDDT ribbon and PAE matrix show about ' + esc((activeSample && activeSample.name) || 'your selected protein') + ', and what stays uncertain?<br>________________________________________________________________________<br>________________________________________________________________________</p>' +
+                  '<p>2. Missense \u0394pLDDT Boundary: Why is a small or large local \u0394pLDDT shift in ' + esc(vc.label) + ' a structural hypothesis rather than proof of clinical pathogenicity?<br>________________________________________________________________________<br>________________________________________________________________________</p></div>' +
+                  '<p class="note">Zero-PII printable worksheet. Offline strict-CSP HTML (no scripts, no external links, no student personal data).</p></body></html>';
+                try {
+                  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'alloflow-alphafold-lab-sheet.html';
+                  a.rel = 'noopener noreferrer';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                  var srMsg = __alloT('stem.alphaFold.sr_sheet_exported', 'Exported printable zero-PII AlphaFold Lab Sheet (.html).');
+                  if (typeof announceToSR === 'function') announceToSR(srMsg);
+                  if (ctx && typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.alphaFold.toast_sheet_exported', 'AlphaFold Lab Sheet (.html) downloaded'), 'success');
+                } catch (_) {}
+              }
+            })),
 
           h('div', { className: 'af-predict', role: 'group', 'aria-labelledby': 'af-predict-question' },
             h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
@@ -1361,9 +2247,74 @@
               h('span', { className: 'af-predict-mark', 'aria-hidden': 'true' }, activePrediction === activeSample.answer ? '✓' : '✗'), ' ',
               predictionResultText())),
 
-          h('div', { className: 'af-confidence-atlas', id: 'af-stage-panel', role: 'tabpanel', 'aria-labelledby': stageView === 'pae' ? 'af-stage-tab-pae' : 'af-stage-tab-ribbon' },
-            stageView === 'ribbon'
-              ? h('figure', { className: 'af-protein-viz', role: 'img', 'data-confidence-band': confidenceBand, 'aria-label': previewRevealed
+          h('div', { className: 'af-confidence-atlas', id: 'af-stage-panel', role: 'tabpanel', 'aria-labelledby': stageView === 'variant' ? 'af-stage-tab-variant' : (stageView === 'pae' ? 'af-stage-tab-pae' : 'af-stage-tab-ribbon') },
+            stageView === 'variant'
+              ? (function () {
+                  var vc = activeVariantCase;
+                  var pickedAns = variantQuizPicks[vc.id] || '';
+                  var rightAns = pickedAns === vc.answer;
+                  var wtColor = cvdSafe ? '#0072B2' : '#38bdf8';
+                  var mutColor = cvdSafe ? '#D55E00' : '#f97316';
+                  return h('figure', { className: 'af-protein-viz', role: 'group', 'data-alphafold-variant-lab': vc.id, 'aria-label': vc.label + ' wild-type vs missense local pLDDT comparison' },
+                    h('div', { className: 'af-viz-head' },
+                      h('span', { className: 'af-viz-label' }, __alloT('stem.alphaFold.variant_lab_label', 'Wild-Type vs. Missense \u0394pLDDT')),
+                      h('span', { className: 'af-viz-acc' }, vc.protein + ' \u00b7 ' + vc.domain)),
+                    h('div', { className: 'af-preset-strip', role: 'group', 'aria-label': 'Missense variant case studies', style: { marginBottom: '8px' } },
+                      AF_VARIANT_CASES.map(function (item) {
+                        var active = item.id === vc.id;
+                        return h('button', {
+                          key: item.id, type: 'button', className: 'af-preset-chip',
+                          'data-alphafold-variant-case': item.id,
+                          'aria-pressed': active ? 'true' : 'false',
+                          onClick: function () { setVariantCaseId(item.id); if (announceToSR) announceToSR('Loaded variant case ' + item.label); }
+                        }, item.label);
+                      })),
+                    h('svg', { viewBox: '0 0 540 165', role: 'img', 'aria-label': vc.label + ' wild-type versus missense pLDDT bar chart' },
+                      h('rect', { x: 4, y: 4, width: 532, height: 157, rx: 10, fill: afTheme === 'contrast' ? '#000000' : '#020617', stroke: afTheme === 'contrast' ? '#ffff00' : 'rgba(56,189,248,0.28)', strokeWidth: 1.2 }),
+                      [90, 70, 50].map(function (thr) {
+                        var ty = 136 - (thr * 1.1);
+                        return h('g', { key: thr },
+                          h('line', { x1: 42, y1: ty, x2: 520, y2: ty, stroke: afTheme === 'contrast' ? '#ffffff' : 'rgba(148,163,184,0.22)', strokeDasharray: '4 4' }),
+                          h('text', { x: 36, y: ty + 4, textAnchor: 'end', fill: afTheme === 'contrast' ? '#ffff00' : '#94a3b8', fontSize: 10 }, String(thr)));
+                      }),
+                      vc.wt.map(function (wScore, idx) {
+                        var mScore = vc.mut[idx];
+                        var delta = mScore - wScore;
+                        var gx = 58 + idx * 58;
+                        var wH = wScore * 1.1;
+                        var mH = mScore * 1.1;
+                        var isSite = idx === vc.siteIdx;
+                        return h('g', { key: idx },
+                          isSite && h('rect', { x: gx - 6, y: 12, width: 46, height: 132, rx: 6, fill: afTheme === 'contrast' ? 'rgba(255,255,0,0.14)' : 'rgba(250,204,21,0.12)', stroke: afTheme === 'contrast' ? '#ffff00' : '#facc15', strokeDasharray: '3 3' }),
+                          h('rect', { x: gx, y: 136 - wH, width: 15, height: wH, rx: 3, fill: afTheme === 'contrast' ? '#00ff00' : wtColor }),
+                          h('rect', { x: gx + 18, y: 136 - mH, width: 15, height: mH, rx: 3, fill: afTheme === 'contrast' ? '#ffff00' : mutColor }),
+                          h('text', { x: gx + 16, y: 151, textAnchor: 'middle', fill: isSite ? '#fde047' : '#cbd5e1', fontSize: 10, fontWeight: isSite ? 'bold' : 'normal' }, isSite ? ('\u2605' + (delta >= 0 ? '+' : '') + delta) : ('W' + (idx + 1))));
+                      }),
+                      h('text', { x: 52, y: 20, fill: afTheme === 'contrast' ? '#00ff00' : wtColor, fontSize: 11, fontWeight: 'bold' }, '\u25a0 Wild-Type pLDDT'),
+                      h('text', { x: 184, y: 20, fill: afTheme === 'contrast' ? '#ffff00' : mutColor, fontSize: 11, fontWeight: 'bold' }, '\u25a0 Variant pLDDT (\u2605 = mutation site)')),
+                    h('p', { className: 'af-viz-summary', style: { marginTop: '8px' } }, vc.summary),
+                    h('div', { className: 'af-confidence-caution', style: { marginTop: '6px' } }, vc.caution),
+                    h('div', { style: { marginTop: '8px' } },
+                      h('p', { style: { margin: '0 0 6px', fontSize: '12px', fontWeight: 800, color: '#f8fafc' } }, vc.question),
+                      h('div', { className: 'af-claim-grid', role: 'group', 'aria-label': 'Variant interpretation check' },
+                        vc.options.map(function (opt) {
+                          return h('button', {
+                            key: opt.id, type: 'button', className: 'af-claim-choice',
+                            'data-alphafold-variant-opt': opt.id,
+                            'aria-pressed': pickedAns === opt.id ? 'true' : 'false',
+                            onClick: function () {
+                              var nextP = Object.assign({}, variantQuizPicks);
+                              nextP[vc.id] = opt.id;
+                              setVariantQuizPicks(nextP);
+                              if (announceToSR) announceToSR(opt.id === vc.answer ? 'Strong scientific reasoning.' : 'Re-check the structural boundary note above.');
+                            }
+                          }, opt.label);
+                        })),
+                      pickedAns && h('div', { className: 'af-cross-feedback', role: 'status', 'data-correct': rightAns ? 'true' : 'false' },
+                        rightAns ? '\u2713 Exact scientific boundary! AlphaFold local confidence informs structural hypotheses without replacing functional or clinical evidence.' : '\u2717 Re-read the caution note: distinguish monomer backbone confidence from quaternary assembly, cofactors, and clinical proof.')));
+                })()
+              : stageView === 'ribbon'
+              ? h('figure', { className: 'af-protein-viz', role: 'group', 'data-confidence-band': confidenceBand, 'aria-label': previewRevealed
                 ? activeSample.name + ': ' + __alloT('stem.alphaFold.confidence_preview_aria_v2', 'drawn ribbon colored by AlphaFold DB pLDDT scores. Share of residues in each band:') + ' ' + confidenceBands.map(function (band) { return band.name + ' ' + activeSample.pcts[band.id]; }).join(', ') + '. ' + __alloT('stem.alphaFold.confidence_preview_shape_note', 'The shape is a drawing; the colors and bars come from the real prediction.')
                 : activeSample.name + ': ' + __alloT('stem.alphaFold.confidence_preview_hidden_aria', 'gray ribbon. Make your prediction to see the AlphaFold DB confidence colors.') },
                   h('div', { className: 'af-viz-head' },
@@ -1372,7 +2323,8 @@
                   h('div', { className: 'af-ribbon-row', 'aria-hidden': 'true' },
                     h('span', { className: 'af-ribbon-label af-ribbon-end' }, __alloT('stem.alphaFold.ribbon_nterm', 'N-term (start)')),
                     h('span', { className: 'af-ribbon-label af-ribbon-end' }, __alloT('stem.alphaFold.ribbon_cterm', 'C-term (end)'))),
-                  h('svg', { viewBox: '0 0 560 202', 'aria-hidden': 'true', focusable: 'false' },
+                  (function () {
+                    var afRibSvg = h('svg', { viewBox: '0 0 560 202', 'aria-hidden': 'true', focusable: 'false' },
                     h('defs', null,
                       h('radialGradient', { id: 'af-stage-glow', cx: '46%', cy: '38%', r: '58%' },
                         h('stop', { offset: '0%', stopColor: '#0c4a6e', stopOpacity: 0.42 }),
@@ -1473,7 +2425,34 @@
                       );
                     }),
                     afTheme !== 'contrast' && previewRevealed && h('g', { clipPath: 'url(#af-spectrum-clip)' },
-                      h('rect', { className: 'af-spectrum-sheen', x: 56, y: 158, width: 72, height: 39, fill: 'url(#af-sheen-grad)' }))),
+                      h('rect', { className: 'af-spectrum-sheen', x: 56, y: 158, width: 72, height: 39, fill: 'url(#af-sheen-grad)' })));
+                    if (!(window.StemLab && window.StemLab.StudyStage)) return afRibSvg;
+                    var afHc = afTheme === 'contrast';
+                    var afRibModel = {
+                      sig: [activeSample.accession, previewRevealed ? 1 : 0, confidenceBand, afHc ? 1 : 0].join('|'),
+                      hc: afHc, revealed: previewRevealed, band: confidenceBand, bars: activeSample.bars
+                    };
+                    var afRibCap = previewRevealed
+                      ? activeSample.name + ' · 18-bin AlphaFold DB pLDDT confidence towers & backbone tube (drag to orbit).'
+                      : 'Hidden gray model — make your prediction above to unlock real AlphaFold DB confidence colors and heights.';
+                    var afRibLeg = [
+                      { color: afHc ? '#00ffff' : '#2563eb', label: __alloT('stem.alphaFold.study_leg_vh', 'Very high (> 90)') },
+                      { color: afHc ? '#00ff00' : '#38bdf8', label: __alloT('stem.alphaFold.study_leg_conf', 'Confident (70–90)') },
+                      { color: afHc ? '#ffff00' : '#facc15', label: __alloT('stem.alphaFold.study_leg_low', 'Low (50–70)') },
+                      { color: afHc ? '#ff4dff' : '#f97316', label: __alloT('stem.alphaFold.study_leg_vlow', 'Very low (< 50)') }
+                    ];
+                    return h('div', { style: { width: '100%', minWidth: 0 } },
+                      h(window.StemLab.StudyStage, {
+                        React: React, t: __alloT, name: 'alphafold', compareColumns: 420,
+                        cfg: AF_RIBBON_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: afHc,
+                        editorLabel: __alloT('stem.alphaFold.study_2d', '2D chart'),
+                        title: __alloT('stem.alphaFold.study_views', 'AlphaFold confidence views'),
+                        views: [
+                          { label: __alloT('stem.alphaFold.study_3d_ribbon', '3D pLDDT towers'), description: afRibCap, caption: afRibCap, legend: afRibLeg, model: afRibModel },
+                          { label: __alloT('stem.alphaFold.study_compare', 'Compare'), paired: true, description: afRibCap, caption: afRibCap, legend: afRibLeg, model: afRibModel }
+                        ]
+                      }, afRibSvg));
+                  })(),
                   h('div', { className: 'af-ribbon-row af-ribbon-axis', 'aria-hidden': 'true' },
                     h('span', { className: 'af-ribbon-label' }, __alloT('stem.alphaFold.ribbon_axis_start', 'pLDDT bars: residue 1')),
                     h('span', { className: 'af-ribbon-label' }, __alloT('stem.alphaFold.ribbon_axis_end', 'residue') + ' ' + activeSample.residues)),
@@ -1487,7 +2466,8 @@
                     h('span', { className: 'af-viz-label', 'aria-hidden': 'true' }, __alloT('stem.alphaFold.pae_preview_label', 'Predicted Aligned Error (PAE)')),
                     h('span', { className: 'af-viz-acc' }, activeSample.name + ' · ' + activeSample.accession)),
                   h('div', { className: 'af-pae-layout' },
-                  h('svg', { className: 'af-pae-matrix', viewBox: '0 0 250 210', 'aria-hidden': 'true', focusable: 'false' },
+                  (function () {
+                    var afPaeSvg = h('svg', { className: 'af-pae-matrix', viewBox: '0 0 250 210', 'aria-hidden': 'true', focusable: 'false' },
                     h('defs', null,
                       h('linearGradient', { id: 'af-pae-scale', x1: '0', y1: '0', x2: '1', y2: '0' },
                         h('stop', { offset: '0%', stopColor: paeColorScale[1] }),
@@ -1534,7 +2514,34 @@
                       });
                     }),
                     // Diagonal guide: a stretch compared with itself
-                    h('line', { className: 'af-pae-diag', x1: 78, y1: 30, x2: 237, y2: 189, stroke: afTheme === 'contrast' ? '#ffffff' : 'rgba(255,255,255,0.38)', strokeWidth: 1.1, strokeDasharray: '3 3', pointerEvents: 'none' })),
+                    h('line', { className: 'af-pae-diag', x1: 78, y1: 30, x2: 237, y2: 189, stroke: afTheme === 'contrast' ? '#ffffff' : 'rgba(255,255,255,0.38)', strokeWidth: 1.1, strokeDasharray: '3 3', pointerEvents: 'none' }));
+                    if (!(window.StemLab && window.StemLab.StudyStage)) return afPaeSvg;
+                    var afPaeHc = afTheme === 'contrast';
+                    var pPicked = (previewRevealed && paeCell && paeCell.acc === activeSample.accession) ? { r: paeCell.r, c: paeCell.c } : null;
+                    var afPaeModel = {
+                      sig: [activeSample.accession, previewRevealed ? 1 : 0, paeRegion, pPicked ? pPicked.r + '_' + pPicked.c : '-', afPaeHc ? 1 : 0].join('|'),
+                      hc: afPaeHc, revealed: previewRevealed, region: paeRegion, picked: pPicked, pae: activeSample.pae
+                    };
+                    var afPaeCap = previewRevealed
+                      ? activeSample.name + ' · 8×8 PAE error terrain — dark green valleys are low error, tall ridges are flexible/uncertain (drag to orbit).'
+                      : 'Hidden flat gray grid — make your prediction above to unlock the 3D PAE error landscape.';
+                    var afPaeLeg = [
+                      { color: afPaeHc ? '#00ff00' : '#047857', label: __alloT('stem.alphaFold.study_leg_pae_lo', 'Low error (< 5 Å)') },
+                      { color: afPaeHc ? '#ffff00' : '#34d399', label: __alloT('stem.alphaFold.study_leg_pae_mid', 'Uncertain (5–20 Å)') },
+                      { color: afPaeHc ? '#ff4dff' : '#d4d4d4', label: __alloT('stem.alphaFold.study_leg_pae_hi', 'High error (20+ Å)') }
+                    ];
+                    return h('div', { style: { flex: '1 1 260px', minWidth: 0, width: '100%' } },
+                      h(window.StemLab.StudyStage, {
+                        React: React, t: __alloT, name: 'alphafold', compareColumns: 420,
+                        cfg: AF_PAE_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: afPaeHc,
+                        editorLabel: __alloT('stem.alphaFold.study_2d', '2D chart'),
+                        title: __alloT('stem.alphaFold.study_views', 'AlphaFold confidence views'),
+                        views: [
+                          { label: __alloT('stem.alphaFold.study_3d_pae', '3D PAE terrain'), description: afPaeCap, caption: afPaeCap, legend: afPaeLeg, model: afPaeModel },
+                          { label: __alloT('stem.alphaFold.study_compare', 'Compare'), paired: true, description: afPaeCap, caption: afPaeCap, legend: afPaeLeg, model: afPaeModel }
+                        ]
+                      }, afPaeSvg));
+                  })(),
                   // Legend in HTML so it stays readable on a phone (this tool's four teaching bins).
                   h('div', { className: 'af-pae-legend' },
                     h('p', { className: 'af-pae-legend-title' }, __alloT('stem.alphaFold.pae_legend_title', 'Expected position error (Å)')),
@@ -1627,6 +2634,8 @@
 
         renderCellAtlasBridge(),
 
+        h(AlphaFoldPaeRamachandranCanvas, { React: React, theme: afTheme, isDark: afTheme === 'dark', isContrast: afTheme === 'contrast', announceToSR: announceToSR }),
+
         popupState === 'blocked' && h('div', { className: 'af-alert', role: 'alert' },
           __alloT('stem.alphaFold.blocked_note', 'Pop-up blocked - allow pop-ups for this page and try again. '),
           h('a', {
@@ -1643,11 +2652,13 @@
             h('span', { className: 'af-route-state' }, completedRouteSteps + ' / 4')),
           h('div', { className: 'af-route-progress', 'aria-hidden': 'true' },
             h('div', { className: 'af-route-progress-fill', style: { width: (completedRouteSteps * 25) + '%' } })),
-          h('div', { className: 'af-route' },
-            routeCard('01', __alloT('stem.alphaFold.route_launch', 'Launch safely'), __alloT('stem.alphaFold.route_launch_body', 'Use a public, synthetic, or teacher-approved sample—never personal genetic data.'), openedCount > 0, __alloT('stem.alphaFold.route_launch_state', 'Start here')),
-            routeCard('02', __alloT('stem.alphaFold.route_inspect', 'Inspect the model'), __alloT('stem.alphaFold.route_inspect_body', 'Compare folds, domains, surfaces, pLDDT confidence, and PAE uncertainty.'), lookupCount > 0, __alloT('stem.alphaFold.route_inspect_state', 'Observe next')),
-            routeCard('03', __alloT('stem.alphaFold.route_explain', 'Explain cautiously'), __alloT('stem.alphaFold.route_explain_body', 'Connect one visible feature to evidence, uncertainty, and a useful next test.'), guidanceCount > 0, __alloT('stem.alphaFold.route_explain_state', 'Build a claim')),
-            routeCard('04', __alloT('stem.alphaFold.route_package', 'Package the evidence'), __alloT('stem.alphaFold.route_package_body', 'Save the completed cross-scale record as Markdown or JSON so another learner can audit the claim.'), packetRouteComplete, __alloT('stem.alphaFold.route_package_state', 'Record + export')))),
+          h('details', { 'data-alphafold-route': 'true', style: { marginTop: 8 } },
+            h('summary', { style: { cursor: 'pointer', fontSize: 12, fontWeight: 700, listStylePosition: 'inside' } }, __alloT('stem.alphaFold.route_title', 'Your investigation route') + ' (' + completedRouteSteps + ' / 4)'),
+            h('div', { className: 'af-route', style: { marginTop: 8 } },
+              routeCard('01', __alloT('stem.alphaFold.route_launch', 'Launch safely'), __alloT('stem.alphaFold.route_launch_body', 'Use a public, synthetic, or teacher-approved sample—never personal genetic data.'), openedCount > 0, __alloT('stem.alphaFold.route_launch_state', 'Start here')),
+              routeCard('02', __alloT('stem.alphaFold.route_inspect', 'Inspect the model'), __alloT('stem.alphaFold.route_inspect_body', 'Compare folds, domains, surfaces, pLDDT confidence, and PAE uncertainty.'), lookupCount > 0, __alloT('stem.alphaFold.route_inspect_state', 'Observe next')),
+              routeCard('03', __alloT('stem.alphaFold.route_explain', 'Explain cautiously'), __alloT('stem.alphaFold.route_explain_body', 'Connect one visible feature to evidence, uncertainty, and a useful next test.'), guidanceCount > 0, __alloT('stem.alphaFold.route_explain_state', 'Build a claim')),
+              routeCard('04', __alloT('stem.alphaFold.route_package', 'Package the evidence'), __alloT('stem.alphaFold.route_package_body', 'Save the completed cross-scale record as Markdown or JSON so another learner can audit the claim.'), packetRouteComplete, __alloT('stem.alphaFold.route_package_state', 'Record + export'))))),
 
         h('section', { className: 'af-support-grid', 'aria-label': __alloT('stem.alphaFold.support_label', 'Tutorial and classroom data guidance') },
           h('details', { className: 'af-details' },
@@ -1659,11 +2670,14 @@
               h('li', null, __alloT('stem.alphaFold.tutorial_3', 'Use cautious wording: the model suggests evidence, but it is not final proof by itself.')),
               h('li', null, __alloT('stem.alphaFold.tutorial_4', 'Only prepare JSON for public, synthetic, or teacher-approved classroom samples; the explorer does not automatically submit sequences.')))),
           h('aside', { className: 'af-guardrail', 'aria-labelledby': 'af-guardrail-heading' },
-            h('h3', { id: 'af-guardrail-heading' }, __alloT('stem.alphaFold.guardrail_title', 'Classroom data boundary')),
-            h('p', null, __alloT('stem.alphaFold.guardrail1', 'Do not enter sequences from yourself, classmates, family members, patients, private genetic tests, or medical reports.')),
-            h('p', null, aiOn
-              ? __alloT('stem.alphaFold.ai_on', 'AI guidance receives structure metadata, learner context, and student observations or claims—not full protein sequences.')
-              : __alloT('stem.alphaFold.ai_off', 'AI hints are off. The explorer still works with built-in inspection prompts.')))),
+            h('details', { 'data-alphafold-guardrail': 'true' },
+              h('summary', { style: { cursor: 'pointer', fontWeight: 800, listStylePosition: 'inside' } },
+                h('span', { id: 'af-guardrail-heading' }, __alloT('stem.alphaFold.guardrail_title', 'Classroom data boundary'))),
+              h('div', { style: { marginTop: 6 } },
+                h('p', null, __alloT('stem.alphaFold.guardrail1', 'Do not enter sequences from yourself, classmates, family members, patients, private genetic tests, or medical reports.')),
+                h('p', null, aiOn
+                  ? __alloT('stem.alphaFold.ai_on', 'AI guidance receives structure metadata, learner context, and student observations or claims—not full protein sequences.')
+                  : __alloT('stem.alphaFold.ai_off', 'AI hints are off. The explorer still works with built-in inspection prompts.')))))),
 
         // Credit checked 2026-11-24: alphafold.ebi.ac.uk "Developed by" Google DeepMind + EMBL-EBI; github.com/molstar/molstar
         // license "MIT"; EMBL-EBI AlphaFold course: AlphaFold Server is "available for non-commercial use".

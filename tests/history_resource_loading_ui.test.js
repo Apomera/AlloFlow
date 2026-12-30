@@ -20,9 +20,10 @@ beforeEach(() => {
 afterEach(() => { React.act(() => root.unmount()); host.remove(); });
 function props(overrides = {}) {
   const history = overrides.history || [A, B];
-  return { history, getFilteredHistory: () => history, getDefaultTitle: () => 'Untitled', getIconForType: () => () => null,
+  return { history, getFilteredHistory: () => history, getDefaultTitle: () => 'Untitled',
+    getIconForType: () => React.createElement('svg', { 'aria-hidden': true }),
     sanitizeString: value => String(value || ''), t: key => key.split('.').reduce((value, part) => value?.[part], bank) || key,
-    activeSidebarTab: 'history', activeStation: null, activeUnitId: null, units: [], editingId: null, movingItemId: null,
+    activeSidebarTab: 'history', activeStation: null, activeUnitId: 'all', units: [], editingId: null, movingItemId: null,
     newUnitName: '', isUnitModalOpen: false, isTeacherMode: true, isIndependentMode: false, isParentMode: false,
     isStorageDisabled: false, isCloudSyncEnabled: false, isHistoryMaximized: false, isSyncMode: false, pendingSync: false,
     projectFileInputRef: React.createRef(), handleRestoreView: vi.fn(), addToast: vi.fn(), ...overrides };
@@ -44,8 +45,13 @@ describe('History resource loading status', () => {
     click(row('Lesson B')); expect(p.handleRestoreView).toHaveBeenCalledOnce(); expect(p.handleRestoreView).toHaveBeenCalledWith(B);
   });
   it('distinguishes resources that have duplicate public ids', () => {
-    const second = { ...B, id: A.id }; render(props({ history: [A, second], pendingHistoryResource: A }));
+    const second = { ...B, id: A.id };
+    const p = props({ history: [A, second], pendingHistoryResource: A });
+    render(p);
+    expect(host.querySelector('[data-help-key="history_filter_unit_select"]')?.value).toBe('all');
     expect(row('Lesson A')?.getAttribute('aria-busy')).toBe('true'); expect(row('Lesson B')?.hasAttribute('aria-busy')).toBe(false);
+    click(row('Lesson B'));
+    expect(p.handleRestoreView).toHaveBeenCalledWith(second);
   });
   it('removes the pending status when the open finishes', () => {
     render(props({ pendingHistoryResource: A })); expect(row('Lesson A').querySelector('[role="status"]')).not.toBeNull();

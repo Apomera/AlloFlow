@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none';">
+  <title>CAHMPAS Technical Bulletin: Revised Benchmarks and Data Exclusion Rules</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 58rem; padding: 1.5rem 1.25rem 3rem; line-height: 1.65; overflow-wrap: break-word; word-wrap: break-word; }
+    a { color: #1e3a8a; text-underline-offset: 2px; }
+    a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #0b2545; outline-offset: 2px; }
+    nav.skip-nav { margin: 0; padding: 0; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; border-radius: 4px; }
+    .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+    .doc-header { border-bottom: 3px solid #103947; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+    .kicker { font-size: 0.85rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+    h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.6rem; }
+    .doc-meta, .doc-authors { font-size: 0.94rem; color: #334155; margin: 0.25rem 0; }
+    nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #103947; border-radius: 6px; padding: 0.9rem 1.15rem; margin: 1.25rem 0 1.6rem; }
+    nav.toc h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: #0b2545; border: none; padding: 0; }
+    nav.toc ol { margin: 0; padding-left: 1.35rem; columns: 2; column-gap: 2rem; }
+    nav.toc li { margin: 0.25rem 0; break-inside: avoid; }
+    @media (max-width: 40rem) { nav.toc ol { columns: 1; } }
+    main h2 { font-size: 1.32rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin: 1.85rem 0 0.7rem; }
+    main h3 { font-size: 1.1rem; color: #103947; margin: 1.35rem 0 0.5rem; }
+    p { margin: 0.65rem 0; }
+    ul { margin: 0.65rem 0; padding-left: 1.45rem; }
+    li { margin: 0.35rem 0; }
+    .table-wrap { margin: 1.25rem 0; max-width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    caption { text-align: left; font-weight: 700; color: #0b2545; margin-bottom: 0.45rem; font-size: 0.98rem; }
+    th, td { border: 1px solid #94a3b8; padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+    thead th { background: #f1f5f9; color: #0b2545; font-weight: 700; }
+    tbody th { background: #f8fafc; font-weight: 600; color: #111827; }
+    .table-note { font-size: 0.88rem; color: #334155; margin-top: 0.35rem; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #cbd5e1; font-size: 0.88rem; color: #334155; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+    @media (forced-colors: active) { a:focus-visible, [tabindex]:focus-visible { outline: 3px solid Highlight !important; } table, th, td, nav.toc { border-color: CanvasText; } }
+    @media print { @page { margin: 0.65in; } nav.skip-nav { display: none; } body { max-width: none; padding: 0; font-size: 10.5pt; } h1, h2, h3, caption { break-after: avoid; } tr { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+  <header class="doc-header">
+    <p class="kicker">Maine Rural Health Research Center · Flex Monitoring Team Policy Brief</p>
+    <h1>CAHMPAS Technical Bulletin: Revised Benchmarks and Data Exclusion Rules</h1>
+    <p class="doc-meta">Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, University of Southern Maine) · 10 pages · Full Verbatim Accessible Edition</p>
+  </header>
+  <nav id="doc-toc" class="toc" aria-label="Document outline">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#results-revised-cahmpas-benchmarks">Results: Revised Cahmpas Benchmarks</a></li>
+      <li><a href="#conclusion">Conclusion</a></li>
+      <li><a href="#acknowledgments">Acknowledgments</a></li>
+      <li><a href="#appendix-a-definitions-of-indicators-with-revise">APPENDIX A: Definitions of indicators with revised benchmarks</a></li>
+      <li><a href="#appendix-b-revised-data-exclusion-rules">APPENDIX B: Revised data exclusion rules</a></li>
+      <li><a href="#appendix-c">Appendix C:</a></li>
+      <li><a href="#june-2025">June 2025</a></li>
+    </ol>
+  </nav>
+  <main id="main-content">
+    <p>ADITYA R. PILLUTLA, KRISTIE W. THOMPSON, GEORGE H. PINK, AND KRISTIN L. REITER</p>
+    <h2 id="june-2025">June 2025</h2>
+    <h2 id="overview">Overview</h2>
+    <p>Since 2015, approved users have been able to explore financial performance data for Critical Access Hospitals (CAHs) using the Critical Access Hospital Measurement and Performance Assessment System (CAHMPAS). CAHMPAS is a free tool developed by the Flex Monitoring Team (FMT). It has three portals that allow CAH executives, State Flex Coordinators (SFCs), and Federal staff to analyze and compare CAH performance on financial, quality, and community-benefit measures. This technical bulletin summarizes recent updates to the financial portal in CAHMPAS: 1) The 12 existing benchmarks were reviewed and updated to reflect current operating conditions - nine were revised, three were unchanged, one was discontinued, and one new benchmark was added; and 2) The data exclusion rules used to calculate the indicators were revised to improve data quality. The revised benchmarks and data exclusion rules are effective in CAHMPAS as of May 1, 2025.</p>
+    <p>Summary of Revised Benchmarks</p>
+    <h3>Previous Revised</h3>
+    <p>Category Indicator benchmark benchmark Profitability Operating margin &gt; 2% &gt; 3% Total margin &gt; 3% &gt; 4% Cash flow margin &gt; 5% &gt; 7% Return on equity &gt; 4.5% &gt; 5.5% Liquidity Current ratio &gt; 2.3 None Days cash on hand &gt; 60 days &gt; 80 days Days in net accounts receivable &lt; 53 days &lt; 48 days Days in gross accounts receivable None &lt; 50 days Outpatient Hospital Medicare outpatient cost to charge &lt; 0.55 &lt; 0.50 Other Average age of plant &lt; 10 years &lt; 13 years</p>
+    <p>Summary of Revised Data Exclusion Rules</p>
+    <h3>Minimum value Maximum value</h3>
+    <p>Category Previous Revised Previous Revised Inpatient Medicare acute inpatient cost per day $800 $1,000 $10,000 $20,000 Labor Average salary per Full-time equivalent (FTE) $20,000 $20,000 $100,000 $120,000 All Numerator and / or denominator of $0 $1 multiple indicators</p>
+    <h2 id="introduction">Introduction</h2>
+    <p>CAHMPAS is a tool that lets CAHs explore their own financial performance and compare their performance to other CAHs. CAHMPAS includes benchmarks that can be used to compare performance against industry standards, and to help identify areas of concern or improvement. Medians change over time, but benchmarks provide a constant point of reference. Benchmarks for five indicators were developed by FMT in 20091 and benchmarks for seven other indicators were subsequently added to CAHMPAS.2</p>
+    <p>Since the benchmarks in CAHMPAS were developed, there have been many changes in reimbursement and the rural hospital financial operating environment. Market changes that happen over time have created a need to review and potentially revise the CAHMPAS benchmarks that SFCs and CAH executives use to assess financial performance and condition. In addition, data quality problems with Medicare Cost Reports are periodically discovered, and it is important to adjust data exclusion rules to ensure accuracy and face validity of CAHMPAS indicator values.</p>
+    <p>The purpose of this technical bulletin is to describe the outcome and process that was used for review and revision of the CAHMPAS benchmarks and data exclusion rules. The results of this study provide up-to-date benchmarks for CAHMPAS indicators and data quality improvements that will facilitate more informed diagnosis and treatment of financial problems by CAH executives and SFCs.</p>
+    <h2 id="method">Method</h2>
+    <p>The following methods were used for revision of the CAHMPAS benchmarks and data exclusion rules:</p>
+    <p>Literature review. Recently published literature pertaining to financial ratios and benchmarks for rural hospitals was reviewed and summarized to explore the continued relevance of existing indicators and benchmarks, and identify potential new indicators not included in CAHMPAS.</p>
+    <p>CAHMPAS information package. A comprehensive summary of each existing CAHMPAS indicator was created, including definition, Medicare Cost Report elements, interpretation, reporting issues, value restrictions, data exclusion, previous benchmark, ordinality, and a figure of the distribution of indicator values for all CAHs.</p>
+    <p>1GH Pink, GM Holmes, RE Thompson, and RT Slifkin. Financial Benchmarks for Critical Access Hospitals, Health Care Financing Review 30(3), Spring 2009, 55-69. <a href="https://cdr.lib.unc.edu/concern/articles/bg257n808">cdr.lib.unc.edu (bg257n808)</a>. 2KL Reiter, S Gurzenda, KW Thompson, GM Holmes, and GH Pink., Supporting Critical Access Hospital Operational and Financial Improvement Through the Medicare Rural Hospital Flexibility Program, Journal of Rural Health, April 2023. <a href="http://doi.org/10.1111/jrh.12762">DOI 10.1111/jrh.12762</a>.</p>
+    <p>Advisory group creation. Two advisory groups were created: a) a CFO advisory group to provide advice about use of CAHMPAS indicators and benchmarks in daily operation of a CAH, and b) a technical advisory group of consultants and accountants knowledgeable in CAH financial and operational issues, data, and reporting practices. Members of the two groups were:</p>
+    <h3>CFO Advisory Group</h3>
+    <p>Name Critical Access Hospital City State Daris Rosencrance Mahaska Health Oskaloosa IA Tony Rinaldi (retired) Fairview Great Barrington MA Bomi Bharucha Reeves Regional Health Pecos TX</p>
+    <p>Technical Advisory Group Name Title Organization Tommy Barnhart Technical assistance specialist NRHA Marty Dubas Partner Eide Bailly Eric Shell Board Chair Stroudwater Associates</p>
+    <p>Advisory group meetings. The CFO advisory group met in October 2024, and the technical advisory group in November 2024. A summary of the literature review and the CAHMPAS information package were distributed to advisory group members prior to the meetings. The meetings were characterized by extensive and thoughtful discussion and consensus about recommended changes to CAHMPAS benchmarks and data cleaning rules.</p>
+    <p>Data analysis. To assess the impact of the revised benchmarks, the percentage of CAHs that performed better than previous and revised benchmarks was calculated for each indicator with a revised benchmark. To assess the revised data exclusion rules, descriptive statistics of 2022 CAHMPAS indicators using revised data exclusion rules were calculated. The 2022 hospital data included Provider Relief Funds and other federal support distributed to hospitals to compensate for loss of revenue and increased expenses from the COVID-19 pandemic. The advisory groups were careful in their interpretation of the data, particularly the profitability indicators.3</p>
+    <p>Advisory groups review. A draft of the technical bulletin was circulated to CFO and technical advisory group members in January 2025 for review.</p>
+    <h2 id="results-revised-cahmpas-benchmarks">Results: Revised Cahmpas Benchmarks</h2>
+    <p>The CFO advisory group recommended higher benchmark values for two profitability indicators (cash flow margin and operating margin) and one liquidity indicator (days cash on hand) to better reflect the financial performance needed to sustain rural hospitals. The group also suggested exploration of labor productivity indicators for inclusion in CAHMPAS, particularly professional and provider expense to total physician expense.</p>
+    <p>3Pink GH, Gurzenda S, Holmes, GM. Rural Hospital Profitability during the Global COVID-19 Pandemic Requires Careful Interpretation. NC Rural Health Research Program. UNC Sheps Center. March 2022. FB 179. <a href="https://www.shepscenter.unc.edu/download/24314/?tmstv=1741892183">shepscenter.unc.edu (24314)</a>.</p>
+    <p>The technical advisory group recommended higher benchmark values for all four profitability indicators. Among liquidity indicators, the group recommended dropping the benchmark for current ratio, a higher benchmark value for days cash on hand, a lower benchmark value for days in net accounts receivable, and creation of a new benchmark for days in gross accounts receivable. Among outpatient indicators, a lower Hospital Medicare outpatient cost-to-charge benchmark value was recommended. Finally, the group recommended a higher benchmark value for average age of plant.</p>
+    <p>The technical advisory group also discussed the addition of potential new indicators identified in the literature review, and inclusion of labor productivity indicators as suggested by the CFO advisory group. The technical advisory group agreed with the value of labor productivity indicators, but they concluded that the Medicare Cost Report does not include data to produce valid and reliable values for such indicators.</p>
+    <p>Based on the recommendations of both advisory groups, a final set of benchmarks for CAHMPAS indicators was established. Table 1 shows the previous and revised benchmarks for all CAHMPAS indicators, and the rationale for change. Changes in benchmark values are shaded.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 1: Previous and revised CAHMPAS benchmarks*</caption>
+        <thead>
+          <tr>
+            <th scope="col">Previous</th>
+            <th scope="col">Revised</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Category / Indicator benchmark</th>
+            <td>benchmark Rationale</td>
+          </tr>
+          <tr>
+            <th scope="row">Profitability</th>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Operating margin 2%</th>
+            <td>3% Operating margin is critical to evaluating CAH financial performance. A value of 2% is too small to sustain hospital survival and growth, especially considering depreciation. However, 4% is too high because it is unachievable in many regions. An increase to 3% was deemed realistic for most rural hospitals.</td>
+          </tr>
+          <tr>
+            <th scope="row">Total margin 3%</th>
+            <td>4% Total margin improvement can be more difficult than other profitability indicators because the numerator is net income from all sources. An increase to 4% was deemed realistic for most rural hospitals.</td>
+          </tr>
+          <tr>
+            <th scope="row">Cash flow margin 5%</th>
+            <td>7% Cash flow margin should be more than the operating margin because it includes depreciation. A larger spread between the operating margin and cash flow margin recognizes the potential for more capital dollars.</td>
+          </tr>
+          <tr>
+            <th scope="row">Return on equity 4.5%</th>
+            <td>5.5% Return on equity improvement can be more difficult than other profitability indicators because the numerator is net income from all sources. An increase to 5.5% was deemed realistic for most rural hospitals.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 1: Previous and revised CAHMPAS benchmarks* cont.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Previous</th>
+            <th scope="col">Revised</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Category / Indicator benchmark</th>
+            <td>benchmark Rationale</td>
+          </tr>
+          <tr>
+            <th scope="row">Liquidity</th>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Current ratio 2.3 times</th>
+            <td>None Current ratio can have different meanings depending on the context in which it is used. A high current ratio could mean forgone investment in plant and equipment to drive additional growth, whereas a low current ratio could signify excess cash has been put into long-term investments, shielding interest income through board designated investments. For these reasons, the benchmark for current ratio was dropped.</td>
+          </tr>
+          <tr>
+            <th scope="row">Days cash on hand 60 days</th>
+            <td>80 days The benchmark for days cash on hand should be higher to allow for delayed reimbursements and payments (frequently tied to Medicare Advantage plans) that are common among CAHs. We increased it by 20 days, which is still well below the national median of 103 days.</td>
+          </tr>
+          <tr>
+            <th scope="row">Days in net accounts 53 days receivable</th>
+            <td>48 days 48 days is more appropriate for the current collection environment and is closer to the 2022 median.</td>
+          </tr>
+          <tr>
+            <th scope="row">Days in gross None accounts receivable</th>
+            <td>50 days The benchmark for Days in gross accounts receivable should be a little longer than Days in net accounts receivable because of the prevalence of old accounts in many CAHs.</td>
+          </tr>
+          <tr>
+            <th scope="row">Capital structure</th>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Equity financing 60%</th>
+            <td>60% Unchanged</td>
+          </tr>
+          <tr>
+            <th scope="row">Debt service 25% coverage</th>
+            <td>25% Unchanged</td>
+          </tr>
+          <tr>
+            <th scope="row">Outpatient</th>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Hospital Medicare 0.55 outpatient cost-to-charge</th>
+            <td>0.50 Values above 0.55 are mostly seen in small CAHs that do not have enough funds to cover their fixed costs. 0.50 is more realistic for most CAHs.</td>
+          </tr>
+          <tr>
+            <th scope="row">Other</th>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Average age of plant 10 years</th>
+            <td>13 years 10 years is too low and would only work for brand new facilities. 13 years is closer to the national median among all CAHs and is more realistic.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Table 2 shows the percentage of CAHs that performed better than the previous benchmarks and the percentage that performed better than the revised benchmarks by indicator. As expected, a smaller percentage of CAHs performed better than the revised benchmarks as compared to the previous benchmarks except in the case of average age of plant. However, the magnitude of the reductions is modest, and no large decline was observed for any indicator. The revised benchmarks are also consistent with the objective of the original research project that created the benchmarks when CAH CFOs were asked to identify “a high but attainable level of financial performance.”</p>
+    <div class="table-wrap">
+      <table>
+        <caption>TABLE 2: Percentage of CAHs that performed better than previous and revised benchmarks (2022 data)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Percent better than</th>
+            <th scope="col">Percent better than</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Category Indicator previous benchmark</th>
+            <td>revised benchmark</td>
+          </tr>
+          <tr>
+            <th scope="row">Profitability Total margin 54.0%</th>
+            <td>49.1%</td>
+          </tr>
+          <tr>
+            <th scope="row">Cash flow margin 55.1%</th>
+            <td>46.5%</td>
+          </tr>
+          <tr>
+            <th scope="row">Return on equity 56.1%</th>
+            <td>52.0%</td>
+          </tr>
+          <tr>
+            <th scope="row">Operating margin 47.5%</th>
+            <td>43.1%</td>
+          </tr>
+          <tr>
+            <th scope="row">Liquidity Current ratio 63.5%</th>
+            <td>-</td>
+          </tr>
+          <tr>
+            <th scope="row">Days cash on hand 64.4%</th>
+            <td>56.6%</td>
+          </tr>
+          <tr>
+            <th scope="row">Days in net accounts receivable 63.0%</th>
+            <td>52.1%</td>
+          </tr>
+          <tr>
+            <th scope="row">Days in gross accounts receivable -</th>
+            <td>51.7%</td>
+          </tr>
+          <tr>
+            <th scope="row">Outpatient Hospital Medicare outpatient cost to charge 75.7%</th>
+            <td>67.4%</td>
+          </tr>
+          <tr>
+            <th scope="row">Other Average age of plant 33.8%</th>
+            <td>53.4%</td>
+          </tr>
+          <tr>
+            <th scope="row">RESULTS: REVISED DATA EXCLUSION RULES</th>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">When a CAH compares its performance on a particular indicator to other CAHs, it is important for the range of values of all comparators to be credible. A highly unlikely outlier could confuse an analysis, skew summary statistics, and obscure visual displays of the indicator. For this reason, CAHMPAS indicator values are not reported if there are:</th>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">- Data entry errors. Medicare Cost Report rules require some elements to be within a range of values.</th>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">For example, depreciation expense must be ≥ $0. If a negative value is erroneously entered, this would result in a negative average age of plant, which does not make sense.</th>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">- Unlikely values. Some calculated indicator values may be outside a believable range: for example, a current ratio &gt; 1,000 is highly unlikely.</th>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">- Missing data. If one or more data elements are missing, the value of an indicator cannot be calculated.</th>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">- Division by zero. If the denominator of a ratio is zero, then an indicator value cannot be calculated.</th>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>CAHMPAS uses an array of data exclusion rules to produce indicator values within a credible range. This involves monitoring for data quality problems and periodic update of dollar figures that are subject to price changes. For this CAHMPAS update, the following changes were made:</p>
+    <p>Data quality problems. During a routine data quality check, we discovered cost reports with $1 as the value for several of the variables used for CAHMPAS indicators. For example, we found cost reports with current assets of $1 and current liabilities of $1. Under the old data exclusion rules of current assets and liabilities must each be &gt; $0, these values would have been used to calculate a current ratio equal to 1 ($1 / $1.) Actual values of $1 for these and other variables are highly unlikely. Therefore, the data exclusion rules were changed from must be &gt; $0 to must be &gt; $1 for relevant variables.</p>
+    <p>Price changes. Medicare acute inpatient cost per day and Average salary per full-time equivalent (FTE) are the only two CAHMPAS indicators that are stated in dollar amounts. In recent years, price changes have increased Medicare acute inpatient cost per day and Average salary per FTE, and the advisory groups noted it was important to adjust the data exclusion rules to reflect these price changes. Therefore, the range of recent indicator values was calculated, and the following changes were made:</p>
+    <h3>Minimum value Maximum value</h3>
+    <p>Category Previous Revised Previous Revised Inpatient Medicare acute inpatient cost per day $800 $1,000 $10,000 $20,000 Labor Average salary per FTE $20,000 $20,000 $100,000 $120,000 All Numerator and / or denominator of 0 1 multiple indicators</p>
+    <p>Appendix A details the revised data exclusion rules for CAHMPAS indicators. Appendix B shows the descriptive statistics of 2022 CAHMPAS indicators using revised data exclusion rules. We believe the range of indicator values after application of the revised data exclusion rules has face validity.</p>
+    <h2 id="conclusion">Conclusion</h2>
+    <p>The purpose of this technical bulletin is to describe the outcome and process that was used for revision of the CAHMPAS benchmarks and data exclusion rules. The revised benchmarks result in a smaller percentage of CAHs performing better than benchmark (except for average age of plant). However, the magnitude of the reductions was modest using 2022 data and no large decline for any indicator is expected in the future. Benchmarks are established to reflect high but attainable performance for CAHs; however, contextual factors may in some cases affect the ability of a CAH to reach the benchmark level of performance. The revised data exclusion rules result in a small increase in the number of hospitals with indicators not reported, but no significant change in indicator values is expected, and the benefits of accurate reporting outweigh the small loss of data.</p>
+    <p>The results of this study provide up-to-date benchmarks for CAHMPAS indicators and data quality improvements that will facilitate more informed diagnosis and treatment of financial problems by CAH executives and SFCs.</p>
+    <h2 id="acknowledgments">Acknowledgments</h2>
+    <p>The Flex Monitoring Team appreciates the time and effort contributed to this project by members of the CFO Advisory Group and the Technical Advisory Group.</p>
+    <h2 id="appendix-a-definitions-of-indicators-with-revise">APPENDIX A: Definitions of indicators with revised benchmarks</h2>
+    <h3>Category Indicator Definition Explanation</h3>
+    <p>Profitability Operating margin Net patient revenue + Other Measures the control of operating revenue – Total operating expenses relative to operating expenses revenue (net patient and other Net patient revenue + Other revenue). revenue</p>
+    <h3>Total margin Net income Measures the control of expenses</h3>
+    <p>Total revenue relative to revenues.</p>
+    <p>Cash flow margin Net income − Contributions, Measures the cash inflow per dollar investments, and appropriations + of revenue from providing patient Depreciation expense + Interest care services. expense Net patient revenue + Other income − Contributions, investments, and appropriations</p>
+    <h3>Return on equity Net income Measures the net income generated</h3>
+    <p>Net assets by equity investment (net assets).</p>
+    <h3>Liquidity Current ratio Current assets Measures the number of times</h3>
+    <p>Current liabilities short-term obligations can be paid using short-term assets.</p>
+    <p>Days cash on hand Cash + Temporary investments + Measures the number of days an Investments organization could operate if no cash (Total expenses − Depreciation)/ was collected or received. Days in period</p>
+    <p>Days in net accounts Net patient accounts receivable Measures the number of days that receivable (Net patient revenue / Days in it takes an organization, on average, period) to collect its receivables.</p>
+    <p>Days in gross accounts Gross patient accounts receivable Compared to Days Net Revenue receivable (Gross patient revenues / Days in in Accounts Receivable measures period) revenue cycle performance</p>
+    <p>Outpatient Hospital Medicare Hospital outpatient Medicare costs Measures the outpatient Medicare outpatient cost to * 100 costs per dollar of Medicare charge Hospital Medicare outpatient outpatient charges. charges</p>
+    <p>Other Average age of plant Accumulated depreciation Measures the average accounting Depreciation expense * (365/Days age in years of the fixed assets of in period) an organization.</p>
+    <h2 id="appendix-b-revised-data-exclusion-rules">APPENDIX B: Revised data exclusion rules</h2>
+    <p>Indicator Numerator Profitability Operating margin Total margin Cash flow margin Return on equity Liquidity Current ratio &gt;$1 Days cash on hand &gt;$1 Days in net accounts receivable &gt;$1 Days in gross accounts receivable &gt;$1 Capital structure Equity financing Debt service coverage Long-term debt to capitalization ≥$0 Inpatient Medicare inpatient payer mix &gt;$1 Medicare acute inpatient cost per day &gt;$1 Average daily census – acute &gt;0 Average daily census – swing ≥0 Outpatient Outpatient revenue to total revenue &gt;$1 Hospital Medicare outpatient payer mix &gt;$1 Hospital Medicare outpatient cost-to-charge &gt;$1 Labor FTEs per adjusted occupied bed &gt;1 Average salary per FTE &gt;$1 Salaries to net patient revenue &gt;$1 Growth 1-year change in operating revenue 3-year change in operating revenue 1-year change in operating expense 3-year change in operating expense Other Average age of plant &gt;$1 Patient deductions &gt;$1 Medicaid payer mix &gt;$1 Uncompensated care &gt;$1</p>
+    <p>Denominator Minimum Maximum</p>
+    <p>&gt;$1 -100% +100% &gt;$1 -100% +100% &gt;$1 -100% +100% &gt;$1 -100% +100%</p>
+    <p>&gt;$1 1,000 &gt;$1 1,000 &gt;$1 365 &gt;$1 365</p>
+    <p>&gt;$1 0% 100% &gt;$1 -1,000 +1,000 &gt;$1 100%</p>
+    <p>&gt;$1 100% &gt;$1 $1,000 $20,000 &gt;360 25 &gt;360 25</p>
+    <p>&gt;$1 100% &gt;$1 100% &gt;$1 2</p>
+    <p>&gt;1 30 &gt;1 $20,000 $120,000 &gt;$1 100%</p>
+    <p>&gt;$1 &gt;$1 &gt;$1 &gt;$1</p>
+    <p>&gt;$1 50 &gt;$1 100% &gt;$1 100% &gt;$1 100%</p>
+    <h2 id="appendix-c">Appendix C:</h2>
+    <p>Indicator Min Profitability Operating margin -83.54% Total margin -84.01% Cash flow margin -75.37% Return on equity -95.65% Liquidity Current ratio 0.05 Days cash on hand 0.002 Days in net accounts receivable 0.1 Days in gross accounts receivable 4.3 Capital structure Equity financing 0.00% Debt service coverage -953.6 Long-term debt to capitalization 0.00% Inpatient Medicare inpatient payer mix 1.98% Medicare acute inpatient cost per day $1,231 Average daily census – acute 0.003 Average daily census – swing 0.0 Outpatient Outpatient revenue to total revenue 5.65% Hospital Medicare outpatient payer mix 4.21% Hospital Medicare outpatient cost-to-charge 0.08 Labor FTEs per adjusted occupied bed 0.21 Average salary per FTE $24,420 Salaries to net patient revenue 3.26% Other Average age of plant 0.1 Patient deductions 0.22% Medicaid payer mix 0.00% Uncompensated care 0.004%</p>
+    <p>Descriptive statistics of 2022 CAHMPAS indicators using revised data exclusion rules</p>
+    <p>10% 50% 90% Max</p>
+    <p>-14.99% 1.35% 16.55% 86.32% -9.90% 3.85% 17.27% 75.58% -9.54% 6.17% 19.30% 79.64% -16.88% 5.94% 25.48% 99.49%</p>
+    <p>0.88 2.97 8.13 475.39 1.50 102.97 356.62 994.80 31.5 47.3 78.9 300.9 21.0 49.1 91.1 351.2</p>
+    <p>26.64% 66.65% 90.93% 100.00% -2.6 3.9 58.0 949.8 0.00% 17.77% 64.29% 100.00%</p>
+    <p>33.72% 58.75% 86.41% 100.00% $2,139 $3,575 $6,660 $19,784 0.41 2.14 8.04 21.95 0.19 1.45 5.45 21.07</p>
+    <p>66.56% 84.25% 92.63% 100.00% 15.23% 29.19% 48.09% 99.44% 0.24 0.42 0.70 1.88</p>
+    <p>2.54 4.98 11.73 29.78 $57,733 $76,340 $97,765 $119,612 31.18% 44.07% 59.34% 97.98%</p>
+    <p>4.3 12.4 23.0 49.3 23.60% 47.86% 68.21% 89.32% 5.72% 14.81% 27.31% 71.66% 1.04 2.85% 9.67% 51.17%</p>
+    <p>For more information on this report, please reach out to Kristin Reiter, <a href="mailto:reiter@email.unc.edu">reiter@email.unc.edu</a>. This report was completed by the Flex Monitoring Team with funding from the Federal Office of Rural Health Policy (FORHP), Health Resources and Services Administration (HRSA), U.S. Department of Health and Human Services (HHS), under PHS Grant No. U27RH01080. The information, conclusions and opinions expressed in this document are those of the authors and no endorsement by FORHP, HRSA, or HHS is intended or should be inferred.</p>
+  </main>
+  <footer>
+    <p><strong>Accessibility &amp; Review Notice:</strong> Full verbatim WCAG 2.2 AA accessible HTML edition extracted directly from the archived original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>). Automated structural checks complete; held unsigned pending independent human review.</p>
+  </footer>
+</body>
+</html>

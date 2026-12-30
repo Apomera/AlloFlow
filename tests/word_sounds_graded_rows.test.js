@@ -26,8 +26,10 @@ import { describe, it, expect, beforeAll, afterEach } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { loadAlloModule } from './setup.js';
 import { setupWordSounds } from './helpers/word_sounds_harness.js';
 import { studentProps, installCanvasStub } from './helpers/word_sounds_pack_fixture.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const MODULES_DIR = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -98,7 +100,8 @@ async function answerAndReadRow(seedHistory) {
 beforeAll(() => {
   React = require(resolve(MODULES_DIR, 'react'));
   ReactDOMClient = require(resolve(MODULES_DIR, 'react-dom/client'));
-  ({ act } = require(resolve(MODULES_DIR, 'react-dom/test-utils')));
+  act = React.act;
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   if (!global.requestAnimationFrame) global.requestAnimationFrame = () => 0;
   if (!global.cancelAnimationFrame) global.cancelAnimationFrame = () => {};
   installCanvasStub();
@@ -179,7 +182,7 @@ describe('history rows carry their own provenance', () => {
     // A child missing everything, who then does a tracing block, must still
     // get the scaffold offered — the tracing rows used to mask the miss rate.
     const src = readFileSync(resolve(process.cwd(), 'word_sounds_module.js'), 'utf8');
-    const idx = src.indexOf('const recentAccuracy');
+    const idx = indexOfOrThrow(src, 'const recentAccuracy');
     expect(idx, 'scaffold trigger not found').toBeGreaterThan(0);
     expect(src.slice(Math.max(0, idx - 400), idx))
       .toMatch(/\.filter\(wsIsGradedRow\)/);
@@ -194,17 +197,87 @@ describe('the teacher-facing accuracy uses the same rule', () => {
     const src = teacherSrc();
     expect(src, 'accuracy must be computed over graded rows')
       .toMatch(/const wsAccuracy = wsGradedTotal > 0/);
-    expect(src, '"Words Practiced" is a volume and keeps the full count')
-      .toMatch(/const wsTotal = wordSoundsHistory\.length;/);
+    expect(src, 'practice volume keeps the full item count')
+      .toMatch(/const wsTotal = wordSoundsHistory\.length \|\| wsGradedTotal;/);
     expect(src, 'graded filter must cover both the flag and the legacy activity id')
       .toMatch(/h\.practiceOnly !== true && h\.activity !== 'letter_tracing'/);
   });
 
-  it('reports first-try accuracy alongside the overall figure', () => {
-    const src = teacherSrc();
-    expect(src).toMatch(/wsFirstTryCorrect = wsGraded\.filter\(h => h\.correct && \(h\.attempts \|\| 1\) === 1\)/);
-    expect(src, 'both numbers should be visible — the gap is the signal')
-      .toMatch(/learner\.ws_first_try_accuracy/);
+  function familyReport(history, extra = {}) {
+    window.React = React;
+    window.AlloIcons = new Proxy({}, { get: () => () => null });
+    window.AlloLanguageContext = React.createContext({ t: key => key });
+    loadAlloModule('teacher_module.js');
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = ReactDOMClient.createRoot(host);
+    mounted.push({ host, root });
+    const props = {
+      isParentMode: true,
+      history: ['complete', 'unopened'].map(id => ({ id, type: 'quiz', data: { questions: [{}] } })),
+      studentResponses: { complete: { 0: 'yes' } },
+      wordSoundsHistory: history,
+      ...extra,
+    };
+    // Use the app's download handler up to the point where it creates the file.
+    const source = readFileSync('AlloFlowANTI.txt', 'utf8');
+    const start = indexOfOrThrow(source, 'onShareWithTeacher={', { from: indexOfOrThrow(source, '<LearnerProgressView') });
+    const end = indexOfOrThrow(source, 'const blob = new Blob', { from: start });
+    expect(start).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(start);
+    const handler = source.slice(start + 'onShareWithTeacher={'.length, end);
+    const context = {
+      studentNickname: 'Finch', globalPoints: 0, globalLevel: 1, phonemeMastery: {},
+      studentProgressLog: [], focusData: {}, getFocusRatio: () => null, pasteEvents: [], ...props
+    };
+    const download = new Function(...Object.keys(context), 'return ' + handler + 'return report; }')(...Object.values(context));
+    let report;
+    act(() => root.render(React.createElement(window.AlloModules.LearnerProgressView, {
+      ...props, onShareWithTeacher: data => { report = download(data); }
+    })));
+    act(() => host.querySelector('[data-help-key="learner_progress_share_teacher_btn"]').click());
+    return { host, report };
+  }
+
+  it('reports measured first tries, graded answers and items practiced separately on screen and in the device report', () => {
+    const timestamp = new Date().toISOString();
+    const history = [
+      { isCorrect: true }, { correct: true, firstTry: false, wrong: ['pin'] },
+      { correct: false, attempts: 1 }, { correct: true, activity: 'letter_tracing' }, { word: 'map' },
+    ].map(row => Object.freeze({ ...row, timestamp }));
+    const { host, report } = familyReport(history, {
+      rosterKey: { students: { Finch: 'a' }, progressHistory: { Finch: [{ timestamp }] } }
+    });
+    expect(host.textContent).toContain('Word Sounds Accuracy67%');
+    expect(host.textContent).toContain('Items practiced');
+    expect(host.textContent).not.toContain('Words Practiced');
+    expect(host.textContent).toContain('Right First Try0% (0/2)');
+    expect(host.textContent).toContain('67%Word Sounds Accuracy');
+    expect(host.querySelector('[data-testid="learner-progress-today-words"]').textContent).toContain('2/3');
+    expect(host.querySelector('[aria-pressed="false"]').textContent).toContain('Sessions (1)');
+    expect(report).toMatchObject({ quizzes: 1, wordsPracticed: 5, wordsAttempted: 3, wordsCorrect: 2 });
+  });
+
+  it('keeps measured zeroes without inventing first-try evidence or grading practice rows', () => {
+    const { host, report } = familyReport([{ isCorrect: false }, { correct: true, practiceOnly: true }]);
+    expect(host.textContent).toContain('Word Sounds Accuracy0%');
+    expect(host.textContent).not.toContain('Right First Try');
+    expect(report).toMatchObject({ wordsPracticed: 2, wordsAttempted: 1, wordsCorrect: 0 });
+  });
+
+  it('uses first-try evidence from the row and ignores empty records in a saved project', () => {
+    const { host, report } = familyReport([
+      null, { correct: true, wrong: [] }, { correct: true, attempts: 2 }, { correct: true, firstTry: true, wrong: ['hen'] },
+    ], { phonemeMastery: { sh: null }, gameCompletions: [null], pointHistory: [null], studentProgressLog: [null, null] });
+    expect(host.textContent).toContain('Right First Try33% (1/3)');
+    expect(report).toMatchObject({ wordsPracticed: 3, wordsAttempted: 3, wordsCorrect: 3, phonemesMastered: 0, sessionCount: 0 });
+  });
+
+  it('uses a saved session score only when there are no rows and no first-try data', () => {
+    const { host, report } = familyReport([], { wordSoundsScore: { correct: 0, total: 4 } });
+    expect(host.textContent).toContain('Word Sounds Accuracy0%');
+    expect(host.textContent).not.toContain('Right First Try');
+    expect(report).toMatchObject({ wordsPracticed: 4, wordsAttempted: 4, wordsCorrect: 0 });
   });
 
   it('the built module carries the change', () => {

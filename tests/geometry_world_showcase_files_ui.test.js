@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createHash, webcrypto } from 'node:crypto';
 import { File } from 'node:buffer';
@@ -202,7 +203,7 @@ const studio={showcaseActive:false,sandboxDockCollapsed:false};
 function giveBlocksExportGeometry(engine) {
   const three={},module={exports:three};new Function('exports','module',readFileSync('vendor/three-r128/three.min.js','utf8'))(three,module);
   const core=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');
-  const makeShape=new Function('window',core.slice(core.indexOf('  function createShapeGeometry('),core.indexOf('  // Format fractional volume for display'))+'\nreturn createShapeGeometry;')({THREE:three});
+  const makeShape=new Function('window',sliceBetween(core,'  function createShapeGeometry(','  // Format fractional volume for display')+'\nreturn createShapeGeometry;')({THREE:three});
   Object.entries(engine.blocks).forEach(([key,fixture])=>{
     const {gridPos,shape,rotation}=fixture.userData,mesh=new three.Mesh(makeShape(shape));mesh.position.set(gridPos.x,gridPos.y,gridPos.z);mesh.rotation.y=rotation*Math.PI/2;mesh.userData=fixture.userData;mesh.updateMatrixWorld(true);engine.blocks[key]=mesh;
   });
@@ -372,7 +373,7 @@ describe('package confirmation focus after the actual STEM child commit',()=>{
  let THREE,makeShape,hostEffect,modalEffect,bridgeFactory,setterFactory,createWorld,frames,nextFrame,liveApps=[];
  beforeAll(()=>{
   THREE={};new Function('exports','module',readFileSync('vendor/three-r128/three.min.js','utf8'))(THREE,{exports:THREE});
-  const core=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');makeShape=new Function('window',core.slice(core.indexOf('  function createShapeGeometry('),core.indexOf('  // Format fractional volume for display'))+'\nreturn createShapeGeometry;')({THREE});
+  const core=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');makeShape=new Function('window',sliceBetween(core,'  function createShapeGeometry(','  // Format fractional volume for display')+'\nreturn createShapeGeometry;')({THREE});
   const stem=readFileSync('stem_lab/stem_lab_module.js','utf8').replace(/\r\n/g,'\n'),focusStart=stem.indexOf('      var _previousStemToolRef = React.useRef(null);'),focusEnd=stem.indexOf('      React.useEffect(function () {\n        if (!stemLabTool) return;',focusStart),modalStart=stem.indexOf('      var _stemOpenerRef = React.useRef(null);'),bridgeStart=stem.indexOf('            if (!window.__stemPluginComponents) window.__stemPluginComponents = {};'),bridgeEnd=stem.indexOf('            // The deferred setState bridge',bridgeStart),setterStart=stem.indexOf('          var _renderingFlag = { current: false };'),setterEnd=stem.indexOf('          var _safeSetStemLabTab =',setterStart);
   for(const n of [focusStart,focusEnd,modalStart,bridgeStart,bridgeEnd,setterStart,setterEnd])expect(n).toBeGreaterThan(0);
   hostEffect=new Function('React','_stemDialogRef','stemLabTool',stem.slice(focusStart,focusEnd));modalEffect=new Function('React','_stemDialogRef',stem.slice(modalStart,focusStart));bridgeFactory=new Function('React','stemLabTool',stem.slice(bridgeStart,bridgeEnd)+'\nreturn window.__stemPluginComponents[stemLabTool];');setterFactory=new Function('setLabToolData','setStemLabTool',stem.slice(setterStart,setterEnd)+'\nreturn {flag:_renderingFlag,data:_safeSetLabToolData,tool:_safeSetStemLabTool};');
@@ -382,7 +383,7 @@ describe('package confirmation focus after the actual STEM child commit',()=>{
   vi.spyOn(window,'requestAnimationFrame').mockImplementation(callback=>{const id=nextFrame++;frames.set(id,callback);return id;});vi.spyOn(window,'cancelAnimationFrame').mockImplementation(id=>frames.delete(id));
   const lab=resetStemLab();lab.registerTool('geometryWorld',{aliases:[],render(ctx){return React.createElement('main',{id:'geoworld-fs-workspace'},React.createElement('div',{id:'geoworld-fs-wrap',tabIndex:0}));}});
   if(!document.getElementById('allo-geometryworld-builder-css')){const style=document.createElement('style');style.id='allo-geometryworld-builder-css';document.head.appendChild(style);}
-  new Function(source)();const api=lab.geometryWorldBuilderPure,transaction=readFileSync('tests/geometry_world_import_transaction.test.js','utf8'),helpers=transaction.slice(transaction.indexOf('const key='),transaction.indexOf('function snapshot('));createWorld=new Function('THREE','api','vi','makeShape',helpers+'\nreturn fixture;')(THREE,api,vi,makeShape);
+  new Function(source)();const api=lab.geometryWorldBuilderPure,transaction=readFileSync('tests/geometry_world_import_transaction.test.js','utf8'),helpers=sliceBetween(transaction,'const key=','function snapshot(');createWorld=new Function('THREE','api','vi','makeShape',helpers+'\nreturn fixture;')(THREE,api,vi,makeShape);
  });
  afterEach(()=>{for(const app of liveApps.splice(0))app.close();delete window.__stemPluginComponents;delete window.__alloPrintLabPackageEditSession;vi.clearAllTimers();});
  function frameRaw(){const next=frames.entries().next();if(next.done)return false;const[id,callback]=next.value;frames.delete(id);callback(0);return true;}

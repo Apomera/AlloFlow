@@ -90,7 +90,7 @@
      'The two equations appear with the first move. If you rearrange problems, the comparison follows the nearest earlier example.':
      'The comparison is saved. It appears only after a different worked example.';
    }
-   f('preview').innerHTML=SheetView.teachingExample(c,index);
+   setSafeDom(f('preview'),SheetView.teachingExample(c,index));
    f('note').textContent=[content.picture&&!c.pictureId?'No picture for these numbers.':'',
     c.onRequest?(c.cue?'Students can open the first move and solution separately.':'Students can open the solution.'):
      'The whole example is visible in digital HTML.',

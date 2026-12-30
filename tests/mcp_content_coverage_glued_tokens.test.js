@@ -130,6 +130,22 @@ describe('bullet glyphs and letter-spaced numbers',()=>{
     const r=cov('To-Do List: ✅ Buy school supplies ✅ Meet the teacher ★ Monday is the first day','<p>To-Do List: Buy school supplies. Meet the teacher. Monday is the first day.</p>');
     expect(words(r)).toMatchObject({'✅':2,'★':1});
   });
+  it('hexagon and diamond bullets the output draws as list items are bullets (FPPS business partners)',()=>{
+    const r=cov('⬡ IMPACT ($20,000+): bring big ideas ⬡ INSPIRE ($10,000): design and create ◆ ENRICH: spark creativity','<ul><li><h2>IMPACT ($20,000+)</h2><p>bring big ideas</p></li><li><h2>INSPIRE ($10,000)</h2><p>design and create</p></li><li><h2>ENRICH</h2><p>spark creativity</p></li></ul>');
+    expect(r.missingTokens,JSON.stringify(r.missingWords)).toBe(0);
+  });
+  it('a word the text layer split in two is the output\'s whole word beside the same neighbour',()=>{
+    expect(cov('those charged wit h governance regarding','<p>those charged with governance regarding</p>').missingTokens).toBe(0);
+    expect(cov('Director, Exempt Organiz ations Rulings','<p>Director, Exempt Organizations Rulings</p>').missingTokens).toBe(0);
+  });
+  it('split pieces stay missing when the output lacks the word or prints it elsewhere',()=>{
+    expect(words(cov('those charged wit h governance regarding','<p>those charged governance regarding</p>'))).toMatchObject({wit:1,h:1});
+    expect(words(cov('the wit h gave a talk on other things','<p>the gave a talk on other things. Also with.</p>'))).toMatchObject({wit:1,h:1});
+  });
+  it('hexagons with no list in the output are still missing',()=>{
+    const r=cov('⬡ IMPACT: bring big ideas ⬡ INSPIRE: design and create','<h2>IMPACT</h2><p>bring big ideas</p><h2>INSPIRE</h2><p>design and create</p>');
+    expect(words(r)).toMatchObject({'⬡':2});
+  });
   it('"# 4 9" is the output\'s "#49"; a different printed number keeps both digits missing',()=>{
     expect(cov('M.S.A.D. # 4 9 Parent Notifications','<h1>M.S.A.D. #49 Parent Notifications</h1>').missingTokens).toBe(0);
     expect(words(cov('M.S.A.D. # 4 9 Parent Notifications','<h1>M.S.A.D. #50 Parent Notifications</h1>'))).toMatchObject({4:1,9:1});

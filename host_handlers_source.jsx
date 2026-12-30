@@ -1,5 +1,45 @@
 var _alloW2PropT = null;
 const _HH_SAFE_JSON_REVIVER = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+function _ensureHostHandlersA11yCss() {
+  if (typeof document === 'undefined' || !document || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-host-handlers-a11y-css')) return;
+  const st = document.createElement('style');
+  st.id = 'allo-host-handlers-a11y-css';
+  st.textContent =
+    '.allo-guided-pointer-ring:focus-visible,[data-allo-host-focus]:focus-visible{outline:3px solid #4f46e5 !important;outline-offset:2px !important;}' +
+    '@media (prefers-reduced-motion: reduce){.allo-guided-pointer-ring,.allo-guided-pointer-label{animation:none !important;transition:none !important;}}' +
+    '@media (forced-colors: active){.allo-guided-pointer-ring{outline:3px solid Highlight !important;outline-offset:3px !important;}.allo-guided-pointer-label{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important;}.allo-guided-pointer-ring:focus-visible,[data-allo-host-focus]:focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important;}}';
+  document.head.appendChild(st);
+}
+_ensureHostHandlersA11yCss();
+function _announceHostHandlerStatus(message) {
+  const clean = String(message == null ? '' : message).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 240);
+  if (!clean) return '';
+  try {
+    if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') {
+      window.announceToSR(clean);
+    }
+  } catch (_) {}
+  try {
+    if (typeof document !== 'undefined' && document && document.body && typeof document.createElement === 'function') {
+      let region = document.getElementById('allo-host-handlers-status');
+      if (!region) {
+        region = document.createElement('div');
+        region.id = 'allo-host-handlers-status';
+        region.setAttribute('role', 'status');
+        region.setAttribute('aria-live', 'polite');
+        region.setAttribute('aria-atomic', 'true');
+        region.setAttribute('data-allo-host-handlers-status', 'true');
+        region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+        document.body.appendChild(region);
+      }
+      region.textContent = '';
+      region.textContent = clean;
+    }
+  } catch (_) {}
+  return clean;
+}
+if (typeof window !== 'undefined') window.__alloAnnounceHostStatus = _announceHostHandlerStatus;
 function _alloW2T(key, fallback, params) {
   var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
   var val = null;
@@ -146,6 +186,7 @@ function _alloPassageTranslationGlossaries(passage, history, targetLanguage, com
 }
 
 const _alloLessonRevisionSessions = new WeakMap();
+const _alloAnalysisUndoSessions = new WeakMap();
 
 function _alloRemapTranslatedResourceLinks(item, copyIds, cleanNewDirections = false) {
   const remap = value => {
@@ -184,6 +225,31 @@ const restoreOutputLanguageSettings = settings => {
         : source.outputLanguagePreference || (legacy === 'All Selected Languages' ? { mode: 'all-selected' } : { mode: 'language', language: legacy }));
     } else if (typeof __d.setLeveledTextLanguage === 'function') __d.setLeveledTextLanguage(legacy);
   };
+// Editors can receive a clone of a History row. A portable id alone is
+// ambiguous for repeated imports and must never be a fallback after deletion.
+const _writeHistoryCopy = (source, update) => {
+  if (!source) return;
+  const instance = source._artifactInstanceId;
+  __d.setHistory(rows => {
+    if (!Array.isArray(rows)) return rows;
+    let index = rows.indexOf(source);
+    if (index < 0) {
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || row.id !== source.id || row.type !== source.type) continue;
+        if (instance && row._artifactInstanceId !== instance) continue;
+        if (index >= 0) return rows;
+        index = i;
+      }
+    }
+    if (index < 0) return rows;
+    const next = typeof update === 'function' ? update(rows[index]) : update;
+    if (!next || next === rows[index]) return rows;
+    const result = rows.slice();
+    result[index] = next;
+    return result;
+  });
+};
 const _revisionLive = () => __d._resourceMutationStateRef && __d._resourceMutationStateRef.current;
 const _revisionResources = live => {
   const resources = Array.isArray(live && live.history) ? live.history.slice() : [];
@@ -808,8 +874,8 @@ const rehydrateHistoryWithImages = async (historyItems, localCache = []) => {
       return hydrated;
   };
 const handleLaunchORF = (grade, form) => {
-    const passages = typeof __d.ORF_SCREENING_PASSAGES !== 'undefined' && __d.ORF_SCREENING_PASSAGES[grade];
-    const passageRaw = passages ? passages[form] || passages['A'] : null;
+    const passages = __d.ORF_SCREENING_PASSAGES?.[grade];
+    const passageRaw = passages?.[form || 'A'];
     // psychometric_probes.json stores each form as an ARRAY holding one passage
     // OBJECT ({title, wordCount, text, ...}); the older inline format was a
     // bare string. Normalize both: assigning the raw value straight into
@@ -819,25 +885,27 @@ const handleLaunchORF = (grade, form) => {
     // the battery path and had missed it.
     const passageEntry = Array.isArray(passageRaw) ? passageRaw[0] : passageRaw;
     const passage = typeof passageEntry === 'string' ? passageEntry : (passageEntry && typeof passageEntry.text === 'string' ? passageEntry.text : null);
-    if (!passage) {
+    if (!passage?.trim()) {
       __d.addToast(__d.t('toasts.orf_passage_available_grade') + grade, 'warning');
       return;
     }
     __d.setProbeGradeLevel(grade);
     __d.setProbeActivity('orf');
-    __d.setMathProbeForm(form);
-    __d.setGeneratedContent(prev => ({
-      ...(prev || {}),
+    __d.setMathProbeForm(form || 'A');
+    __d.setGeneratedContent({
+      type: 'simplified',
+      data: passage,
+      config: {},
       id: 'orf-screening-' + Date.now(),
       text: passage,
-      title: 'ORF Screening Passage — Grade ' + grade + ' Form ' + form,
+      title: 'ORF Screening Passage — Grade ' + grade + ' Form ' + (form || 'A'),
       sourceText: passage,
       isScreeningORF: true
-    }));
+    });
     __d.setIsFluencyMode(true);
-    __d.setFluencyStatus('ready');
+    __d.setFluencyStatus('idle');
     __d.setFluencyResult(null);
-    __d.setActiveView('simplified_read_mode');
+    __d.setActiveView('simplified');
     __d.addToast(__d.t('toasts.orf_passage_loaded_press_record'), 'info');
   };
 const openPersonaTeacherEditor = (persona, index) => {
@@ -935,7 +1003,7 @@ const savePersonaTeacherEditor = () => {
           data: __d.generatedContent.data.map((candidate, index) => index === candidateIndex ? nextPersona : candidate)
       };
       __d.setGeneratedContent(nextResource);
-      __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? nextResource : item));
+      _writeHistoryCopy(__d.generatedContent, nextResource);
       // Candidate resources and the active interview hold separate object
       // snapshots. Keep active character data synchronized immediately.
       __d.setPersonaState(prev => ({
@@ -1141,9 +1209,20 @@ const handleImportAlignmentGraph = (payload) => {
       return true;
   };
 const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKey = null, viewResourceId = null) => {
+    const resourceId = viewResourceId != null
+      ? String(viewResourceId)
+      : __d.getMathResourceStateKey(__d.generatedContent);
+    // A delayed modal/keyboard callback must not edit (or clear state for) a
+    // resource that is no longer the committed math view.
+    if (__d.mathActiveResourceKeyRef.current !== resourceId) return;
+    const sourceIndex = window.AlloModules?.MathView?.helpers?.mathSourceIndex;
+    const useViewKeys = viewProblemKey != null && typeof sourceIndex === 'function';
+    const locate = artifact => useViewKeys ? sourceIndex(artifact, resourceId, pIdx, viewProblemKey) : pIdx;
+    const originalIndex = locate(__d.generatedContent);
+    if (originalIndex < 0) return;
     const existingData = __d.generatedContent?.data;
     const existingProblem = Array.isArray(existingData?.problems)
-      ? existingData.problems[pIdx]
+      ? existingData.problems[originalIndex]
       : pIdx === 0 && existingData && (existingData.problem != null || existingData.question != null)
         ? {
             question: existingData.problem ?? existingData.question,
@@ -1157,14 +1236,18 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
             _verification: existingData._verification
           }
         : null;
-    const resourceId = viewResourceId != null
-      ? String(viewResourceId)
-      : __d.getMathResourceStateKey(__d.generatedContent);
-    // A delayed modal/keyboard callback must not edit (or clear state for) a
-    // resource that is no longer the committed math view.
-    if (__d.mathActiveResourceKeyRef.current !== resourceId) return;
-    const matchesRequestedProblem = problem => viewProblemKey == null || (problem?.id == null && problem?.problemId == null) || String(problem.id ?? problem.problemId) === String(viewProblemKey);
+    const matchesRequestedProblem = problem => useViewKeys || viewProblemKey == null
+      || (problem?.id == null && problem?.problemId == null) || String(problem.id ?? problem.problemId) === String(viewProblemKey);
     if (!matchesRequestedProblem(existingProblem)) return;
+    // Hints are optional coaching, separate from both the key and the
+    // worked solution. Updating a prompt for help must leave the learner's
+    // draft, history, credits and teacher verification intact.
+    const hintOnly = field === 'step_hint';
+    const editableSteps = problem => Array.isArray(problem?.steps) ? problem.steps
+      : typeof problem?.steps === 'string' && problem.steps.trim() ? [problem.steps] : [];
+    if (hintOnly && (!__d.isTeacherMode || typeof value !== 'string' || value.length > 1000
+        || !Number.isInteger(stepIdx) || stepIdx < 0 || stepIdx >= 50
+        || !editableSteps(existingProblem)[stepIdx])) return;
     const reviewAcknowledgement = field === 'teacher_reviewed';
     const canAcknowledgeReview = problem => !!(__d.isTeacherMode && value === true
       && problem && typeof problem.question === 'string' && problem.question.trim()
@@ -1173,7 +1256,7 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
       && ['unsupported_verification', 'answer_needs_review'].includes(problem._verification?.reason));
     if (reviewAcknowledgement && !canAcknowledgeReview(existingProblem)) return;
     const problemKey = viewProblemKey ?? (existingProblem && (existingProblem.id ?? existingProblem.problemId));
-    if (resourceId && problemKey != null) {
+    if (!hintOnly && resourceId && problemKey != null) {
       const stableKey = String(problemKey);
       window.AlloModules?.MathHelpers?.invalidateMathProblemRequests?.(resourceId, stableKey);
       const removeNestedProblem = previous => {
@@ -1183,11 +1266,21 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
         const next = { ...previous };
         const nextResource = { ...resourceState };
         delete nextResource[stableKey];
+        for (const field of ['_mathLineWork', '_mathPractice']) {
+          const rows = nextResource[field];
+          if (!rows || typeof rows !== 'object' || !Object.prototype.hasOwnProperty.call(rows, stableKey)) continue;
+          nextResource[field] = { ...rows };
+          delete nextResource[field][stableKey];
+          if (!Object.keys(nextResource[field]).length) delete nextResource[field];
+        }
         if (Object.keys(nextResource).length) next[resourceId] = nextResource;
         else delete next[resourceId];
         return next;
       };
-      __d.setStudentResponses(removeNestedProblem);
+      const edited = __d.generatedContent;
+      __d.setStudentResponses(previous => removeNestedProblem(
+        window.AlloArtifactIdentity?.mathWorkForHistory?.([edited], previous, () => resourceId) ?? previous
+      ));
       __d.setMathCheckResults(removeNestedProblem);
       __d.setMathHintData(previous => {
         const next = { ...(previous || {}) };
@@ -1233,8 +1326,10 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
       // Contract-equivalent legacy path: pIdx === 0 && existingProblem ? [existingProblem] : null.
       // Deriving from each artifact keeps the active and history patches pure.
       if (!sourceProblems) return artifact;
+      const index = locate(artifact);
+      if (index < 0) return artifact;
       const updatedProblems = [...sourceProblems];
-      const currentProblem = updatedProblems[pIdx];
+      const currentProblem = updatedProblems[index];
       if (!currentProblem || typeof currentProblem !== 'object' || Array.isArray(currentProblem) || !matchesRequestedProblem(currentProblem)) return artifact;
       if (reviewAcknowledgement && JSON.stringify([currentProblem.question, currentProblem.answer, currentProblem.steps]) !== JSON.stringify([existingProblem.question, existingProblem.answer, existingProblem.steps])) return artifact;
       const problem = {
@@ -1242,7 +1337,17 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
         ...(currentProblem.id == null && currentProblem.problemId == null && viewProblemKey != null ? { id: String(viewProblemKey) } : {})
       };
       if (reviewAcknowledgement && !canAcknowledgeReview(currentProblem)) return artifact;
-      if (reviewAcknowledgement) {
+      if (hintOnly) {
+        if (currentProblem.question !== existingProblem.question || currentProblem.answer !== existingProblem.answer) return artifact;
+        const updatedSteps = [...editableSteps(problem)];
+        const original = updatedSteps[stepIdx];
+        if (!original || (typeof original !== 'string' && (typeof original !== 'object' || Array.isArray(original)))) return artifact;
+        const nextStep = typeof original === 'string' ? { explanation: original } : { ...original };
+        if (value) nextStep.hint = value;
+        else delete nextStep.hint;
+        updatedSteps[stepIdx] = nextStep;
+        problem.steps = updatedSteps;
+      } else if (reviewAcknowledgement) {
         problem._verification = { ...problem._verification, verified: false, reviewRequired: false, teacherReviewed: true, status: 'teacher_reviewed' };
       } else if (stepIdx !== null && field === 'step_explanation') {
         const updatedSteps = Array.isArray(problem.steps) ? [...problem.steps] : [];
@@ -1254,8 +1359,12 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
         problem.steps = updatedSteps;
       } else {
         problem[field] = value;
+        if (field === 'answer' && problem.manipulativeResponse) {
+          const updateLine = window.AlloModules?.MathView?.helpers?.mathEditedLine;
+          if (typeof updateLine === 'function') problem.manipulativeResponse = updateLine(problem.manipulativeResponse, value);
+        }
       }
-      if (!reviewAcknowledgement && problem._verification && typeof problem._verification === 'object' && !Array.isArray(problem._verification)) {
+      if (!hintOnly && !reviewAcknowledgement && problem._verification && typeof problem._verification === 'object' && !Array.isArray(problem._verification)) {
         // Review applies only to the exact content the teacher accepted.
         problem._verification = { ...problem._verification };
         delete problem._verification.teacherReviewed;
@@ -1268,7 +1377,7 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
           ? { ...checked._verification, edited: true }
           : { ...problem._verification, verified: false, edited: true, reviewRequired: true, reason: 'unsupported_verification', status: 'needs_review' };
       }
-      updatedProblems[pIdx] = problem;
+      updatedProblems[index] = problem;
       return {
         ...artifact,
         _mathResourceStateKey: resourceId,
@@ -1681,7 +1790,7 @@ const handleCreateChallenge = () => {
           edges: __d.conceptMapEdges
       };
       const updatedOriginal = { ...__d.generatedContent, data: currentLayoutData };
-      __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedOriginal : item));
+      _writeHistoryCopy(__d.generatedContent, updatedOriginal);
       __d.setGeneratedContent(updatedOriginal);
       const w = __d.mapContainerRef.current ? __d.mapContainerRef.current.offsetWidth : 800;
       const h = __d.mapContainerRef.current ? __d.mapContainerRef.current.offsetHeight : 600;
@@ -2909,8 +3018,9 @@ const handlePrintGame = (withAnswerKey) => {
       const grid = teacher => '<table class="puzzle-grid" dir="' + direction + '" aria-label="' + esc(__d.t('glossary.word_search_title')) + '"><tbody>' + __d.gameData.grid.map((row, r) => '<tr>' + row.map((char, c) => '<td' + (teacher && solutions.has(r + '-' + c) ? ' class="solution"' : '') + '><span>' + esc(char) + '</span></td>').join('') + '</tr>').join('') + '</tbody></table>';
       const words = '<ul class="word-list">' + (__d.gameData.words || []).map(word => '<li dir="auto">' + esc(word) + '</li>').join('') + '</ul>';
       const html = '<!doctype html><html lang="' + esc(document.documentElement.lang || 'en') + '" dir="' + direction + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + esc(__d.t('glossary.print_puzzle_title')) + '</title><style>' +
-          ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:12mm}*{box-sizing:border-box}body{font:12pt/1.4 Arial,sans-serif;margin:0;color:#000;background:#fff}h1,h2,h3{text-align:center}h1,h2{font-size:20pt;margin:0 0 12pt}h3{font-size:12pt;font-weight:normal}.student-version,.teacher-version{max-width:180mm;margin:0 auto}.teacher-version{break-before:page}.puzzle-grid{border-collapse:collapse;table-layout:fixed;width:100%;max-width:160mm;margin:12pt auto;break-inside:avoid}.puzzle-grid td{border:1px solid #777;text-align:center;padding:0;width:' + (100 / columns) + '%}.puzzle-grid td span{display:flex;align-items:center;justify-content:center;aspect-ratio:1;font:700 ' + Math.min(16, 360 / columns) + 'pt monospace}.solution span{outline:2px solid #000;outline-offset:-3px;border-radius:50%}.word-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8pt 18pt;padding:0;list-style:none}.word-list li{overflow-wrap:anywhere;max-width:100%}.name-line{display:flex;justify-content:space-between;font-size:11pt;margin-bottom:14pt}' +
+          ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:12mm}*{box-sizing:border-box}body{font:12pt/1.4 Arial,sans-serif;margin:0;color:#000;background:#fff}h1,h2,h3{text-align:center}h1,h2{font-size:20pt;margin:0 0 12pt}h3{font-size:12pt;font-weight:normal}.student-version,.teacher-version{max-width:180mm;margin:0 auto}.teacher-version{break-before:page}.puzzle-grid{border-collapse:collapse;table-layout:fixed;width:100%;max-width:160mm;margin:12pt auto;break-inside:avoid}.puzzle-grid td{border:1px solid #777;text-align:center;padding:0;width:' + (100 / columns) + '%}.puzzle-grid td span{display:flex;align-items:center;justify-content:center;aspect-ratio:1;font:700 ' + Math.min(16, 360 / columns) + 'pt monospace}.solution span{outline:2px solid #000;outline-offset:-3px;border-radius:50%}.word-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8pt 18pt;padding:0;list-style:none}.word-list li{overflow-wrap:anywhere;max-width:100%}.name-line{display:flex;justify-content:space-between;font-size:11pt;margin-bottom:14pt}:focus-visible{outline:3px solid #4f46e5;outline-offset:2px}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}@media (forced-colors: active){body,.puzzle-grid td{background:Canvas;color:CanvasText;border-color:CanvasText}:focus-visible{outline:3px solid Highlight !important}}' +
           '</style></head><body><main><section class="student-version"><h1>' + esc(__d.t('glossary.word_search_title')) + '</h1><div class="name-line"><span>' + esc(__d.t('matching.print_name')) + ': ____________________</span><span>' + esc(__d.t('matching.print_date')) + ': ______________</span></div>' + grid(false) + '<h3>' + esc(__d.t('glossary.word_search_find')) + '</h3>' + words + '</section>' + (includeKey ? '<section class="teacher-version"><h2>' + esc(__d.t('glossary.print_answer_key')) + '</h2><h3>' + esc(__d.t('glossary.print_teacher_copy')) + '</h3>' + grid(true) + words + '</section>' : '') + '</main></body></html>';
+      _announceHostHandlerStatus(includeKey ? 'Prepared printable word search with answer key.' : 'Prepared printable word search.');
       const downloadFallback = () => {
           try {
               const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -3985,26 +4095,42 @@ const _restoreBuilderDraftFromProject = async (candidate, loadedHistory, ownersh
       }
       return true;
     };
+    // An import can be superseded while a draft is being unpacked or
+    // just before its caller resumes. Publish only with the winning load.
+    const applyDraft = (draft, notify) => {
+      const commit = () => {
+        if (!restoreIsCurrent()) return;
+        window.__alloBuilderEditedPack = draft;
+        if (notify) notify();
+      };
+      if (typeof ownership?.deferCommit === 'function') ownership.deferCommit(commit);
+      else commit();
+    };
     try {
       if (!restoreIsCurrent()) return false;
-      window.__alloBuilderEditedPack = null;
-      if (candidate == null) return true;
+      if (candidate == null) {
+        applyDraft(null);
+        return true;
+      }
       const restoredSelection = __d.selectBuilderResources(loadedHistory, candidate.resourceIds ?? null);
-      if (!restoredSelection.ready) return false;
+      if (!restoredSelection.ready) {
+        applyDraft(null);
+        return false;
+      }
       const signature = __d._getBuilderHistorySignature(loadedHistory);
       const unpackedHtml = await __d._unpackBuilderProjectDraft(candidate, signature);
       if (!restoreIsCurrent()) return false;
       const cleanDraft = unpackedHtml ? __d._sanitizeBuilderProjectDraft(unpackedHtml, signature) : null;
       if (!cleanDraft) {
-        __d.addToast(__d.t('toasts.builder_draft_skipped') || 'A saved Document Builder draft was not restored because it was stale or unsafe.', 'info');
+        applyDraft(null, () => __d.addToast(__d.t('toasts.builder_draft_skipped') || 'A saved Document Builder draft was not restored because it was stale or unsafe.', 'info'));
         return false;
       }
-      window.__alloBuilderEditedPack = { ...cleanDraft, at: Date.now(), resourceIds: restoredSelection.ids, restoredFromProject: true, storedVersion: candidate.version };
-      __d.addToast(__d.t('toasts.builder_draft_restored') || 'Document Builder edits were restored with this project.', 'success');
+      applyDraft({ ...cleanDraft, at: Date.now(), resourceIds: restoredSelection.ids, restoredFromProject: true, storedVersion: candidate.version },
+        () => __d.addToast(__d.t('toasts.builder_draft_restored') || 'Document Builder edits were restored with this project.', 'success'));
       return true;
     } catch (_) {
       if (!restoreIsCurrent()) return false;
-      try { window.__alloBuilderEditedPack = null; } catch (_) {}
+      try { applyDraft(null); } catch (_) {}
       return false;
     }
   };
@@ -4030,7 +4156,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
   };
 };
 
-const resetCanvasWorkspaceSettings = () => {
+const resetCanvasWorkspaceSettings = ({ restoring = false, learnerSession = false } = {}) => {
       __d.setGradeLevel('5th Grade');
       __d.setDifferentiationRange('None');
       __d.setTextFormat('Standard Text');
@@ -4095,7 +4221,8 @@ const resetCanvasWorkspaceSettings = () => {
       __d.setSourceCustomInstructions('');
       __d.setResourceCount('Auto');
       __d.setFullPackTargetGroup('none');
-      __d._alloApplyCanvasSelAuthoringState(null);
+      // Restore writes once, after the incoming workspace identifies its owner.
+      if (!restoring) __d._alloApplyCanvasSelAuthoringState(null, learnerSession);
       __d.setSelectedProfileId('');
   };
 const restoreCanvasWorkspaceSnapshot = async (candidate) => {
@@ -4131,8 +4258,9 @@ const restoreCanvasWorkspaceSnapshot = async (candidate) => {
       try {
           const workspace = snapshot.workspace;
           __d.resetAllMathRuntimeState();
-          resetCanvasWorkspaceSettings();
-          const restoredHistory = __d.hydrateHistory(workspace.history);
+          resetCanvasWorkspaceSettings({ restoring: true });
+          const hydrated = __d.hydrateHistory(workspace.history);
+          const restoredHistory = (__d.normalizeImportedHistory || __d.normalizeArtifactInstanceIds)?.(hydrated) ?? hydrated;
           __d.setHistory(restoredHistory);
           __d.setUnits(Array.isArray(workspace.units) ? workspace.units : []);
           const restoredProfiles = Array.isArray(workspace.profiles) ? workspace.profiles : [];
@@ -4195,29 +4323,44 @@ const restoreCanvasWorkspaceSnapshot = async (candidate) => {
           __d.setGuidedDeliveryEvidence(normalizedGuided.deliveryEvidence);
           __d.setGuidedPlanBrief(normalizedGuided.planBrief);
           const projectState = workspace.projectState || {};
-          __d.setStudentResponses(projectState.responses && typeof projectState.responses === 'object' ? projectState.responses : {});
-          __d.setStudentProjectSettings(__d._alloNormalizeStudentProjectSettings(projectState.studentProjectSettings));
-          __d._alloApplyCanvasSelAuthoringState(workspace.selAuthoringState);
+          const work = projectState.responses && typeof projectState.responses === 'object' ? projectState.responses : {};
+          const responses = window.AlloArtifactIdentity?.mathWorkForHistory?.(restoredHistory, work, __d.getMathResourceStateKey) ?? work;
+          const savedPage = restoredHistory[__d.findArtifactInstanceIndex(restoredHistory, workspace.activeResourceInstanceId, workspace.activeResourceId)];
+          const activeItem = savedPage || (!workspace.activeResourceInstanceId && restoredHistory[restoredHistory.length - 1]) || null;
+          // Older workspaces have no importedStudent flag. Use the same
+          // student-view fallback as opening a lesson file in this session.
+          const importedStudent = projectState.importedStudent === true || (__d.isTeacherMode === false &&
+              (__d.isStudentLinkMode === true || __d.importedStudentProjectRef?.current === true));
+          const projectSettings = __d._alloNormalizeStudentProjectSettings(projectState.studentProjectSettings);
+          const resetActivity = __d.startLearnerWorkspace?.(importedStudent, projectSettings.nickname, workspace.wordSoundsState);
+          __d.importedStudentProjectRef.current = importedStudent;
+          __d.restoreProjectDirections(restoredHistory, importedStudent ? projectState.directionChecklists || {} : null);
+          __d.stickersMapRef.current = __d.canvasAnnotations(restoredHistory, projectState.stickersByResource, responses, savedPage, projectState.stickers);
+          __d.hydratedAnnoIdsRef.current.clear();
+          __d.prevResourceIdRef.current = null;
+          __d.setStudentResponses(responses);
+          __d.setStudentProjectSettings(projectSettings);
+          __d.setStudentNickname(projectSettings.nickname);
+          __d._alloApplyCanvasSelAuthoringState(workspace.selAuthoringState, resetActivity);
           __d.setStudentProgressLog(Array.isArray(projectState.progressLog) ? projectState.progressLog : []);
-          __d.setStickers(Array.isArray(projectState.stickers) ? projectState.stickers : []);
+          __d.setStickers([]);
+          __d.setGeneratedContent(null);
+          __d.setActiveView('input');
           const wordSounds = workspace.wordSoundsState || {};
           __d.setWordSoundsHistory(Array.isArray(wordSounds.history) ? wordSounds.history : []);
           __d.setWordSoundsFamilies(wordSounds.families && typeof wordSounds.families === 'object' ? wordSounds.families : {});
           __d.setWordSoundsAudioLibrary(wordSounds.audioLibrary && typeof wordSounds.audioLibrary === 'object' ? wordSounds.audioLibrary : {});
           __d.setWordSoundsBadges(Array.isArray(wordSounds.badges) ? wordSounds.badges : []);
-          __d.setPhonemeMastery(wordSounds.phonemeMastery && typeof wordSounds.phonemeMastery === 'object' ? wordSounds.phonemeMastery : {});
+          if (!resetActivity) __d.setPhonemeMastery(wordSounds.phonemeMastery && typeof wordSounds.phonemeMastery === 'object' ? wordSounds.phonemeMastery : {});
           __d.setWordSoundsDailyProgress(wordSounds.dailyProgress && typeof wordSounds.dailyProgress === 'object' ? wordSounds.dailyProgress : { date: new Date().toDateString(), completed: 0, goalMet: false });
           __d.setWordSoundsConfusionPatterns(wordSounds.confusionPatterns && typeof wordSounds.confusionPatterns === 'object' ? wordSounds.confusionPatterns : {});
           __d.setWordSoundsScore(wordSounds.sessionScore && typeof wordSounds.sessionScore === 'object' ? wordSounds.sessionScore : { correct: 0, total: 0, streak: 0 });
           await _restoreBuilderDraftFromProject(workspace.builderDraft || null, restoredHistory, { isCurrent: isCurrentRestore });
           if (!isCurrentRestore()) return false;
-          __d.setActiveUnitId(workspace.activeUnitId !== undefined ? workspace.activeUnitId : 'all');
+          const unit = workspace.activeUnitId;
+          __d.setActiveUnitId(unit === 'uncategorized' || (unit != null && Array.isArray(workspace.units)
+              && workspace.units.some(entry => entry?.id === unit)) ? unit : 'all');
           __d.setActiveSidebarTab(typeof workspace.activeSidebarTab === 'string' ? workspace.activeSidebarTab : 'create');
-          const activeItem = restoredHistory.find(item => item.id === workspace.activeResourceId)
-              || restoredHistory[restoredHistory.length - 1]
-              || null;
-          __d.setGeneratedContent(null);
-          __d.setActiveView('input');
           if (activeItem && workspace.activeView !== 'input') {
               const savedView = typeof workspace.activeView === 'string' ? workspace.activeView : activeItem.type;
               setTimeout(() => {
@@ -4554,7 +4697,12 @@ const _hhConfirmAction = async (message, opts = {}) => {
               })));
           } catch (_) { return false; }
       }
-      return typeof window !== 'undefined' && typeof window.confirm === 'function' ? Boolean(window.confirm(message)) : false;
+      if (typeof window !== 'undefined' && typeof window.confirm === 'function' && !__d.isCanvas) {
+          try { return Boolean(window.confirm(message)); } catch (_) { return false; }
+      }
+      try { __d.addToast?.(message, 'warning'); } catch (_) {}
+      try { window.alloAnnounce?.(message); } catch (_) {}
+      return false;
   };
 const disableCanvasRecoveryVault = async () => {
       if (!__d.canvasRecoveryVaultForm.currentPassword) {
@@ -4709,11 +4857,11 @@ const setStorageRetentionPolicy = async (policyId) => {
       ].filter(Boolean).join(' and ');
       if (removalSummary) {
           const confirmMsg = (_alloW2T("host_handlers.ui.switching_to", "Switching to") + " ") + policy.id + (" " + _alloW2T("host_handlers.ui.will_remove", "will remove") + " ") + removalSummary + (" " + _alloW2T("host_handlers.ui.from_this_device_export_anything_important", "from this device. Export anything important first. Continue?"));
-          const confirmed = typeof window !== 'undefined'
-              ? (window.AlloFlowUX && typeof window.AlloFlowUX.confirm === 'function'
-                  ? await window.AlloFlowUX.confirm(confirmMsg, { title: _alloW2T("host_handlers.ui.change_retention_title", "Change device retention?"), confirmText: _alloW2T("host_handlers.ui.continue", "Continue"), danger: true })
-                  : (typeof window.confirm === 'function' ? window.confirm(confirmMsg) : false))
-              : false;
+          const confirmed = await _hhConfirmAction(confirmMsg, {
+              title: _alloW2T("host_handlers.ui.change_retention_title", "Change device retention?"),
+              confirmText: _alloW2T("host_handlers.ui.continue", "Continue"),
+              tone: 'danger',
+          });
           if (!confirmed) return;
       }
       __d.canvasRecoveryMutationInProgressRef.current = true;
@@ -5147,11 +5295,11 @@ const handleExport = async (mode = 'html', options = {}) => {
         auditOutputAccessibility: __d.auditOutputAccessibility, runAxeAudit: __d.runAxeAudit,
         alloBotRef: __d.alloBotRef, warnLog: __d.warnLog,
         safeDownloadBlob: __d.safeDownloadBlob,
-        rosterKey: __d.rosterKey, recentQrShares: __d.recentQrShares,
+        get rosterKey() { return __d.quickRosterRef ? __d.quickRosterRef.current : __d.rosterKey; },
         stickers: __d.stickers, stickersMapRef: __d.stickersMapRef,
         generatedContent: __d.generatedContent,
         alloStableAssignmentId: __d.alloStableAssignmentId,
-        _alloResolveHostedShareMailbox: __d._alloResolveHostedShareMailbox,
+        _alloResolveExportMailboxTarget: __d._alloResolveExportMailboxTarget,
         ...(lessonExport ? {
           sourceTopic: lessonExport.topic,
           history: [lessonExport.resource],
@@ -5165,7 +5313,16 @@ const handleExport = async (mode = 'html', options = {}) => {
     __d.addToast && __d.addToast(__d.t('toasts.export_tools_still_loading_try'), 'error');
   };
 const calculateStudentStats = () => {
-      const quizzesTaken = __d.history.filter(h => h.type === 'quiz').length;
+      const quizzesTaken = __d.history.filter(item => {
+          if (item?.type !== 'quiz') return false;
+          const work = __d.studentResponses?.[__d.getArtifactResponseId?.(item) ?? item.id];
+          if (!work) return false;
+          const attempt = window.AlloModules?.QuizLiveAggregators?.savedQuizAttempt?.(item.data, work);
+          if (attempt) return attempt.hasWork;
+          const snapshot = work.assessmentSubmitted || work.assessmentDraft;
+          if (Array.isArray(snapshot?.items)) return snapshot.items.some(row => row?.answered || row?.hasResponse);
+          return Array.isArray(item.data?.questions) && item.data.questions.some((_, i) => work[i] != null && String(work[i]).trim());
+      }).length;
       // Notebook activity rollup (added when note-taking + anchor-chart
       // shipped May 2026 — counts surface on teacher dashboard).
       const noteTakingEntries = __d.history.filter(h => h.type === 'note-taking');
@@ -5197,7 +5354,7 @@ const calculateStudentStats = () => {
           pasteEventResponseCount,
       };
   };
-const handleSubmitAssignment = async (confirmedName, summaryStats) => {
+const getSubmissionResources = () => {
       // Whitelist of student-authored or student-engaged resource types that
       // should ride the submission. Teacher-only analysis/configuration stays
       // out. Full mailboxes upload this same portable JSON directly to the
@@ -5214,7 +5371,12 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
           // Activities ride only as the student projection (no answer keys or facilitation notes).
           'brainstorm',
       ];
-      const filteredContent = __d.history.filter(item => item && relevantTypes.includes(item.type));
+      // Submission readers join content to responses by id. Project history
+      // keeps the portable ids, including duplicates.
+      const filteredContent = __d.history.filter(item => item && relevantTypes.includes(item.type)).map(item => {
+          const key = item.type === 'math' ? __d.getMathResourceStateKey?.(item) : __d.getArtifactResponseId?.(item);
+          return key != null && key !== item.id ? { ...item, id: key } : item;
+      });
       // Ensure the latest active or resumed adventure state always rides in the submission.
       if (__d.adventureState && Number(__d.adventureState.turnCount) > 0) {
           const latestAdvIdx = (() => {
@@ -5250,6 +5412,10 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
           if (!brainstormView || typeof brainstormView.projectStudentActivityResource !== 'function') return null;
           try { return brainstormView.projectStudentActivityResource(item) || null; } catch (_) { return null; }
       };
+      return filteredContent.map(item => item.type === 'brainstorm' ? projectActivity(item) : item).filter(Boolean);
+};
+const handleSubmitAssignment = async (confirmedName, summaryStats) => {
+      const filteredContent = getSubmissionResources();
       const studioApi = window.AlloModules && window.AlloModules.StudioResponse;
       const needsStudioResponse = filteredContent.some(item => ['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(item.type));
       if (needsStudioResponse && (!studioApi || ['supports', 'toSubmission', 'toResponseEntries'].some(name => typeof studioApi[name] !== 'function'))) {
@@ -5257,28 +5423,87 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
           return { ok: false, retryable: true, reason: 'studio-tools-not-ready' };
       }
       const cleanContent = __d.sanitizeSubmissionData(filteredContent.filter(item => !['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(item.type) || studioApi).map(item =>
-          item.type === 'brainstorm' ? projectActivity(item)
-          : studioApi && studioApi.supports(item.type) ? studioApi.toSubmission(item, __d.studentResponses[item.id]?.studio) : item
+          studioApi && studioApi.supports(item.type) ? studioApi.toSubmission(item, __d.studentResponses[item.id]?.studio) : item
       ).filter(Boolean));
       // Both response aliases use the same bounded adapter; raw images and private
       // practice must not bypass the content boundary through the autosave lane.
-      const submissionResponses = Object.fromEntries(Object.entries(__d.studentResponses).map(([id, answers]) => {
-          if (!answers || typeof answers !== 'object' || !('studio' in answers)) return [id, answers];
-          const { studio, ...rest } = answers;
-          return [id, rest];
-      }));
+      const submittedIds = new Set(cleanContent.filter(item => item?.id != null).map(item => String(item.id)));
+      const work = window.AlloArtifactIdentity?.mathWorkForHistory?.(__d.history, __d.studentResponses, __d.getMathResourceStateKey) ?? __d.studentResponses;
       const annoApi = window.AlloModules && window.AlloModules.AnnotationSuite;
       const serializeAnnos = list => (annoApi && typeof annoApi.serializeForStudentPersistence === 'function')
           ? annoApi.serializeForStudentPersistence(list)
           : (Array.isArray(list) ? list.filter(a => a && a.author === 'student').slice(0, 60) : []);
-      const annoSources = { ...(__d.stickersMapRef?.current || {}) };
-      if (__d.generatedContent?.id && Array.isArray(__d.stickers)) annoSources[__d.generatedContent.id] = __d.stickers;
+      // A request for draft feedback is metadata. Keep it out of the answer
+      // text, item totals, and Inbox grade rows. Never include a local receipt.
+      const writingReviews = [];
+      const writingIds = new Set(cleanContent.filter(item => item?.type === 'sentence-frames').map(item => String(item.id)));
+      const mathById = new Map(cleanContent.filter(item => item?.type === 'math').map(item => [String(item.id), item]));
+      const practiceChecks = Object.create(null);
+      const submissionResponses = Object.fromEntries(Object.entries(work || {}).filter(([id]) => submittedIds.has(id)).map(([id, answers]) => {
+          if (!answers || typeof answers !== 'object') return [id, answers];
+          const { studio, annotations, ...rest } = answers;
+          if (writingIds.has(id) && Object.prototype.hasOwnProperty.call(rest, '_writingReview')) {
+              const version = rest._writingReview?.version;
+              if (typeof version === 'string' && /^af1:[0-9a-f]{16}$/.test(version)) {
+                  writingReviews.push({ resourceId:id, version });
+              }
+              delete rest._writingReview;
+          }
+          // A marker is one answer. Give teacher review the learner's two
+          // positions separately, without promoting client results to grades.
+          // A plain string at this key can be an older teacher-authored id.
+          if (mathById.has(id) && rest._mathLineWork && typeof rest._mathLineWork === 'object') {
+              const markers = rest._mathLineWork;
+              delete rest._mathLineWork;
+              if (!Array.isArray(markers)) for (const key of Object.keys(markers).slice(0, 200)) {
+                  if (!Object.prototype.hasOwnProperty.call(rest, key)
+                      || Object.prototype.hasOwnProperty.call(Object.prototype, key) || key === 'prototype') continue;
+                  const record = markers[key];
+                  if (!record || typeof record !== 'object' || Array.isArray(record)) continue;
+                  const { parts, position, first, checked } = record;
+                  const inRange = n => Number.isInteger(n) && n >= 0 && n <= parts;
+                  if (!Number.isInteger(parts) || parts < 2 || parts > 24 || !inRange(position) || !inRange(first)
+                      || typeof checked !== 'boolean' || rest[key] !== position + '/' + parts) continue;
+                  const label = checked ? 'math.line_history' : 'math.line_draft';
+                  const fallback = checked ? 'First marker {first}. Latest marker {current}.' : 'First marker {first}. Unchecked draft {current}.';
+                  const values = { first: first + '/' + parts, current: position + '/' + parts };
+                  const localized = __d.t?.(label, values);
+                  const feedback = (typeof localized === 'string' && localized && localized !== label ? localized : fallback)
+                      .replace(/\{first\}/g, values.first).replace(/\{current\}/g, values.current);
+                  if (!practiceChecks[id]) practiceChecks[id] = Object.create(null);
+                  practiceChecks[id][key] = { marker: { parts, position, first, checked }, feedback };
+              }
+          }
+          if (mathById.has(id) && Object.prototype.hasOwnProperty.call(rest, '_mathPractice')) {
+              // The project keeps an XP guard. A teacher receives only counts
+              // and support flags, never local credit, states or free text.
+              const api = window.AlloArtifactIdentity;
+              const keys = api?.mathProblemKeys?.(mathById.get(id), id) || [];
+              if (!keys.includes('_mathPractice') || typeof rest._mathPractice === 'object') delete rest._mathPractice;
+              for (const key of keys) {
+                  if (key === '_mathPractice' || practiceChecks[id]?.[key] || !Object.prototype.hasOwnProperty.call(rest, key)
+                      || !['string', 'number'].includes(typeof rest[key]) || !String(rest[key]).trim()) continue;
+                  const row = api?.mathPracticeFor?.(answers, key);
+                  if (!row || (!row.checks && !row.hintsUsed)) continue;
+                  if (!practiceChecks[id]) practiceChecks[id] = Object.create(null);
+                  const { checks, checked, revised, hintsUsed, solutionViewed } = row;
+                  practiceChecks[id][key] = { practice: { checks, checked, revised }, hintsUsed, solutionViewed };
+              }
+          }
+          const notes = serializeAnnos(annotations);
+          if (notes.length) rest.annotations = notes;
+          return [id, rest];
+      }));
+      const stickerMap = __d.stickersMapRef?.current || {};
+      const annoSources = { ...(window.AlloArtifactIdentity?.mathWorkForHistory?.(__d.history, stickerMap) ?? stickerMap) };
+      const activeKey = __d.getArtifactResponseId?.(__d.generatedContent) ?? __d.generatedContent?.id;
+      if (activeKey != null && Array.isArray(__d.stickers)) annoSources[activeKey] = __d.stickers;
       Object.entries(annoSources).forEach(([resId, list]) => {
-          if (!resId || resId === 'default' || !Array.isArray(list) || list.length === 0) return;
+          if (!submittedIds.has(resId) || !Array.isArray(list)) return;
           const persisted = serializeAnnos(list);
-          if (!persisted.length) return;
           const prevEntry = (submissionResponses[resId] && typeof submissionResponses[resId] === 'object') ? submissionResponses[resId] : {};
-          if (!Array.isArray(prevEntry.annotations) || prevEntry.annotations.length < persisted.length) {
+          // An edited or cleared list supersedes the autosaved overlay, even when shorter.
+          if (persisted.length || Array.isArray(prevEntry.annotations)) {
               submissionResponses[resId] = { ...prevEntry, annotations: persisted };
           }
       });
@@ -5305,6 +5530,8 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
           content: cleanContent,
           answers: submissionResponses,
           responses: submissionResponses,
+          ...(writingReviews.length ? { writingReviews } : {}),
+          ...(Object.keys(practiceChecks).length ? { mathCheckResults: practiceChecks } : {}),
           gameCompletions: __d.gameCompletions,
       };
       // Work Story rides whenever the TEACHER enabled it for this assignment
@@ -5461,7 +5688,7 @@ const handleDuplicateResource = () => {
       return;
     }
     const newId = Date.now().toString() + Math.random().toString(36).substr(2, 9);
-    const { [__d.ALLO_ARTIFACT_INSTANCE_ID_FIELD]: _discardedInstanceId, ...detachedCopy } = contentCopy;
+    const { [__d.ALLO_ARTIFACT_INSTANCE_ID_FIELD]: _discardedInstanceId, _learnerResponseId: _discardedResponseId, ...detachedCopy } = contentCopy;
     const usedInstanceIds = new Set((Array.isArray(__d.history) ? __d.history : []).map(__d.getArtifactInstanceId).filter(Boolean));
     const contentType = __d._alloSafeArtifactPublicIdValue(__d._alloSafeArtifactField(contentCopy, 'type'));
     const rawContentTitle = __d._alloSafeArtifactField(contentCopy, 'title');
@@ -5481,18 +5708,26 @@ const handleDuplicateResource = () => {
     __d.setGeneratedContent(newItem); __d.setWordSoundsCustomTerms(__d.generatedTerms); __d.setWsPreloadedWords(__d.generatedTerms);
     __d.addToast(__d.t('toasts.resource_duplicated'), "success");
   };
+const _sameWorkspace = () => {
+    const workspace = __d.canvasRecoveryCurrentIdRef?.current;
+    const generation = __d.workspaceReplacementGenerationRef?.current;
+    return () => __d.canvasRecoveryCurrentIdRef?.current === workspace && __d.workspaceReplacementGenerationRef?.current === generation;
+};
 const handleDeleteHistoryItem = (e, id, itemRef = null) => {
     try { if (e && typeof e.stopPropagation === 'function') e.stopPropagation(); } catch (_) {}
     const safePublicId = __d._alloSafeArtifactPublicIdValue(id);
     const requestedInstanceId = __d.getArtifactInstanceId(itemRef);
+    const liveRows = __d._resourceMutationStateRef?.current?.history;
+    if (requestedInstanceId && liveRows && liveRows !== __d.history && __d.findArtifactInstanceIndex(liveRows, requestedInstanceId, safePublicId) < 0) return;
     const referencedIndex = __d.findArtifactInstanceIndex(__d.history, requestedInstanceId, safePublicId);
     let deletedArtifact = null;
     try { if (referencedIndex >= 0) deletedArtifact = __d.history[referencedIndex] || null; } catch (_) {}
     const deletedArtifactType = __d._alloSafeArtifactPublicIdValue(__d._alloSafeArtifactField(deletedArtifact, 'type'));
     const generatedArtifactType = __d._alloSafeArtifactPublicIdValue(__d._alloSafeArtifactField(__d.generatedContent, 'type'));
-    const mathStateResourceId = deletedArtifact
+    if (!deletedArtifact) return;
+    const mathStateResourceId = deletedArtifactType === 'math'
       ? __d.getMathResourceStateKey(deletedArtifact)
-      : safePublicId;
+      : (__d.getArtifactResponseId?.(deletedArtifact) ?? safePublicId);
     const deletingActiveResource = !!__d.generatedContent && !!deletedArtifact && (
       __d.sameArtifactInstance(__d.generatedContent, deletedArtifact)
       || (generatedArtifactType === 'math'
@@ -5500,7 +5735,43 @@ const handleDeleteHistoryItem = (e, id, itemRef = null) => {
         && __d.getMathResourceStateKey(__d.generatedContent) === mathStateResourceId)
       || (!requestedInstanceId && !itemRef && __d.getArtifactPublicId(__d.generatedContent) === safePublicId)
     );
+    // Migrate old worksheet keys before taking the Undo copy. Only saved
+    // responses belong to the worksheet. Temporary self-grading stays cleared.
+    const responses = __d.studentWorkLatestRef?.current ?? __d.studentResponses;
+    const owned = deletedArtifactType === 'math'
+      ? window.AlloArtifactIdentity?.mathWorkForHistory?.([deletedArtifact], responses, __d.getMathResourceStateKey) ?? responses
+      : responses;
+    const work = owned?.[mathStateResourceId];
+    const stillHere = _sameWorkspace();
+    const actor = __d.studentWorkActorRef?.current;
+    // Older device snapshots can still have an answer under the owner's public id.
+    const responseId = deletedArtifactType === 'math' ? window.AlloArtifactIdentity?.legacyResponseId?.(deletedArtifact) : null;
+    const marks = __d.stickersMapRef?.current;
+    const annotations = marks && Object.prototype.hasOwnProperty.call(marks, mathStateResourceId)
+      ? marks[mathStateResourceId] : responseId != null ? marks?.[responseId] : null;
+    const checklist = deletedArtifactType === 'directions' && __d.directionsProgress?.[mathStateResourceId];
+    if (checklist) __d.setDirectionsProgress(prev => {
+      const next = { ...prev };
+      delete next[mathStateResourceId];
+      return next;
+    });
+    __d.hydratedAnnoIdsRef?.current.delete(mathStateResourceId);
+    if (deletedArtifactType === 'math' && responseId != null && responseId !== mathStateResourceId) {
+      __d.hydratedAnnoIdsRef?.current.delete(responseId);
+      if (__d.stickersMapRef?.current) delete __d.stickersMapRef.current[responseId];
+      __d.setStudentResponses(previous => {
+        if (!Object.prototype.hasOwnProperty.call(previous, responseId)) return previous;
+        const next = { ...previous };
+        delete next[responseId];
+        return next;
+      });
+    }
     __d.clearMathResourceState(mathStateResourceId, deletingActiveResource, __d.getMathStoredProblemKeys(deletedArtifact));
+    if (deletedArtifactType === 'sentence-frames') {
+      __d.setGradingSession?.(prev => _scaffoldSessionMatches(prev, deletedArtifact)
+        ? { isOpen: false, status: 'writing', draftText: '', previousDraft: '', feedback: null, draftCount: 1 } : prev);
+    }
+    if (__d.stickersMapRef?.current) delete __d.stickersMapRef.current[mathStateResourceId];
     __d.setHistory(prev => {
       if (!Array.isArray(prev)) return prev;
       if (requestedInstanceId) {
@@ -5538,14 +5809,32 @@ const handleDeleteHistoryItem = (e, id, itemRef = null) => {
         __d.addToast(__d.t('directions.delete_ref_notice', { titles }), 'warning');
       }
     } catch (_) {}
-    // Undo (2026-11-18): the resource goes back where it was. Math answers in progress on it stay cleared.
+    // Undo puts the resource and its saved work back where they were.
     if (deletedArtifact && typeof __d.addToast === 'function') {
       const deletedTitle = String(__d._alloSafeArtifactField(deletedArtifact, 'title') || deletedArtifactType || 'resource').slice(0, 60);
       __d.addToast((__d.t('toasts.deleted') || 'Deleted "') + deletedTitle + '"', 'info', { action: { label: __d.t('common.undo') || 'Undo', onClick: () => {
+        if (!stillHere() || actor !== __d.studentWorkActorRef?.current) return;
+        const rows = __d._resourceMutationStateRef?.current?.history;
+        if (rows?.some(item => __d.sameArtifactInstance(item, deletedArtifact))) return;
+        let restored = deletedArtifact;
+        // A new import can claim the old public id between Delete and Undo.
+        // Resolve ownership before restoring answers so they follow the row.
+        if (rows && __d.normalizeArtifactInstanceIds) {
+          restored = __d.normalizeArtifactInstanceIds([...rows, { ...deletedArtifact }], rows)[rows.length];
+          if (!restored) return;
+        }
+        const key = __d.getArtifactResponseId?.(restored) ?? mathStateResourceId;
+        const restore = value => prev => Object.prototype.hasOwnProperty.call(prev, key)
+          ? prev : { ...prev, [key]: value };
+        if (work) __d.setStudentResponses(restore(work));
+        if (checklist) __d.setDirectionsProgress(restore(checklist));
+        if (Array.isArray(annotations) && annotations.length && __d.stickersMapRef?.current) {
+          __d.stickersMapRef.current = restore(annotations)(__d.stickersMapRef.current);
+        }
         __d.setHistory(prev => {
           if (!Array.isArray(prev) || prev.some(it => it && __d.sameArtifactInstance(it, deletedArtifact))) return prev;
           const next = [...prev];
-          next.splice(Math.min(Math.max(referencedIndex, 0), next.length), 0, deletedArtifact);
+          next.splice(Math.min(Math.max(referencedIndex, 0), next.length), 0, restored);
           return next;
         });
       } } });
@@ -6106,11 +6395,11 @@ const handleRestoreImage = async (options) => {
     // Commit to the resource that asked, and only if nothing replaced its picture meanwhile.
     const commit = (makeData) => {
         const updater = item => (!item?.data || item.data.prompt !== startData.prompt || item.data.visualPlan !== startData.visualPlan || item.data.imageUrl !== startData.imageUrl) ? item : { ...item, data: makeData(item.data) };
-        if (typeof __d.onUpdateResource === 'function') return __d.onUpdateResource(resourceId, updater);
+        if (typeof __d.onUpdateResource === 'function') return __d.onUpdateResource(resourceId, updater, { instanceId: resource._artifactInstanceId || '' });
         const next = updater(resource);
         if (next === resource) return false;
         __d.setGeneratedContent(next);
-        __d.setHistory(prev => prev.map(item => item.id === resourceId ? next : item));
+        _writeHistoryCopy(resource, next);
         return true;
     };
     __d.setIsProcessing(true);
@@ -6178,7 +6467,7 @@ const handleGenerateFrayerImage = async (refinementInstruction = '') => {
       if (newImage) {
         const updatedContent = { ...__d.generatedContent, data: { ...data, frayerExampleImage: newImage } };
         __d.setGeneratedContent(updatedContent);
-        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+        _writeHistoryCopy(__d.generatedContent, updatedContent);
         __d.addToast(existingImage ? (__d.t('visuals.actions.icon_refined') || 'Image refined') : _alloW2T("host_handlers.ui.frayer_image_generated", "Frayer image generated"), 'success');
       } else {
         __d.addToast(__d.t('visuals.actions.refinement_failed') || 'Image generation failed', 'error');
@@ -6361,12 +6650,15 @@ const handleQuizChange = (qIndex, field, value, optIndex = null, isEn = false) =
              updatedQuestion.options_en = newOptsEn;
         } else {
              const oldOptionValue = updatedQuestion.options[optIndex];
-             const isCorrectAnswer = oldOptionValue === updatedQuestion.correctAnswer;
+             // An empty choice and an unset key are both '' in a new assessment.
+             const isCorrectAnswer = oldOptionValue === updatedQuestion.correctAnswer && String(oldOptionValue ?? '').trim() !== '';
              const newOpts = [...updatedQuestion.options];
              newOpts[optIndex] = value;
              updatedQuestion.options = newOpts;
-             if (isCorrectAnswer) {
-                 updatedQuestion.correctAnswer = value;
+             const cleared = !String(value ?? '').trim();
+             if (isCorrectAnswer) updatedQuestion.correctAnswer = cleared ? '' : value;
+             if (cleared && Number.isInteger(updatedQuestion.correctIndex) && (isCorrectAnswer || updatedQuestion.correctIndex === optIndex)) {
+                 updatedQuestion.correctIndex = null;
              }
         }
     } else if (field === 'correctAnswer') {
@@ -6414,7 +6706,7 @@ const handleQuizChange = (qIndex, field, value, optIndex = null, isEn = false) =
     newData.questions = newQuestions;
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? { ...item, data: newData } : item));
+    _writeHistoryCopy(__d.generatedContent, item => ({ ...item, data: newData }));
   };
 const handleQuizQuestionAction = async (qIndex, action, payload = null, guard = null) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'quiz' || !__d.generatedContent.data) return;
@@ -6497,7 +6789,11 @@ const handleQuizQuestionAction = async (qIndex, action, payload = null, guard = 
     } else if (action === 'patch' && newQuestions[index]) {
         const previousQuestion = newQuestions[index];
         const patch = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
-        const updatedQuestion = { ...previousQuestion, ...patch, factCheck: null, keyCheck: null };
+        // A follow-up task does not change the question or verified answer.
+        // Keep any dispute in force while the teacher writes practice guidance.
+        const fields = Object.keys(patch);
+        const practiceOnly = fields.length > 0 && fields.every(field => field === 'transferPrompt' || field === 'transferCriteria');
+        const updatedQuestion = { ...previousQuestion, ...patch, ...(practiceOnly ? {} : { factCheck: null, keyCheck: null }) };
         const feedbackContentChanged = ['question', 'options', 'correctAnswer', 'correctAnswers', 'correctIndex', 'type', 'itemType'].some(field =>
             Object.prototype.hasOwnProperty.call(patch, field) && JSON.stringify(previousQuestion[field]) !== JSON.stringify(updatedQuestion[field]));
         // A teacher can supply reviewed replacement feedback in this same edit.
@@ -6550,7 +6846,7 @@ const handleQuizQuestionAction = async (qIndex, action, payload = null, guard = 
     }
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? { ...item, data: newData } : item));
+    _writeHistoryCopy(__d.generatedContent, item => ({ ...item, data: newData }));
   };
 const _selectQuizFactCheckSource = (rawSource, qItem, maxChars = 60000) => {
       const clean = typeof rawSource === 'string' ? rawSource.trim() : '';
@@ -7180,7 +7476,7 @@ const handleRemoveFromMapList = (index) => {
     }
     const updatedContent = { ...__d.generatedContent, data: synchronizedData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
     __d.addToast(__d.t('toasts.concept_removed'), "info");
   };
 const handleOutlineChange = (branchIndex, field, value, itemIndex = null, isEn = false) => {
@@ -7258,7 +7554,7 @@ const handleOutlineChange = (branchIndex, field, value, itemIndex = null, isEn =
     }
     const updatedContent = { ...__d.generatedContent, data: synchronizedData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 // A newly made image gets a drafted description with it, as at first generation: read from the
 // image when vision AI is usable, otherwise written from the term. Best effort; {} leaves it blank.
@@ -7438,30 +7734,29 @@ const handleContentClick = (e) => {
               templateContent: __d.noteTemplate || undefined,
           });
       } else if (__d.annotationMode === 'voice' && _m.createVoicePlaceholder) {
-          // Voice flow: drop a pending placeholder, then start recording.
-          // The RecordingOverlay renders in its place until audio attaches.
-          if (__d.isVoiceRecording || __d.voiceRecording) return; // already recording
+          // The recorder can still be waiting for permission or finishing a file read.
+          if (__d.isVoiceRecording || __d.voiceRecording || __d.voiceCaptureRef.current) return;
           next = _m.createVoicePlaceholder(__d.contentAreaRef.current, e, {
               isTeacher: __d.isTeacherMode,
               authorName: authorName,
           });
           if (!next) return;
-          __d.setStickers(prev => [...prev, next]);
-          // Fire async — startVoiceRecording returns a promise but we
-          // don't await; the recorder's permission prompt is non-blocking
-          // from our perspective.
+          // A placeholder belongs to the capture, never to saved work or Undo.
+          const capture = { note: next };
+          __d.voiceCaptureRef.current = capture;
           (async function () {
-              await __d.startVoiceRecording();
+              const started = await __d.startVoiceRecording();
+              if (__d.voiceCaptureRef.current !== capture) return;
+              if (!started) { __d.voiceCaptureRef.current = null; return; }
               __d.voiceStartTimeRef.current = Date.now();
               __d.setVoiceRecording({ id: next.id, x: next.x, y: next.y, elapsedSec: 0 });
-              // Tick every 250ms to update elapsed display.
               __d.voiceTickRef.current = setInterval(function () {
+                  if (__d.voiceCaptureRef.current !== capture) return;
                   const sec = (Date.now() - __d.voiceStartTimeRef.current) / 1000;
-                  __d.setVoiceRecording(prev => prev ? Object.assign({}, prev, { elapsedSec: sec }) : null);
+                  __d.setVoiceRecording(prev => prev?.id === next.id ? { ...prev, elapsedSec: sec } : prev);
               }, 250);
-              // Auto-stop at the max cap.
               __d.voiceCapTimeoutRef.current = setTimeout(function () {
-                  handleVoiceRecordingStop();
+                  if (__d.voiceCaptureRef.current === capture) handleVoiceRecordingStop();
               }, ((_m.VOICE_MAX_SECONDS || 60) * 1000) + 100);
           })();
           __d.playSound('click');
@@ -7472,35 +7767,34 @@ const handleContentClick = (e) => {
       __d.playSound('click');
   };
 const handleVoiceRecordingStop = async () => {
-      if (!__d.voiceRecording) return;
-      const placeholderId = __d.voiceRecording.id;
-      const elapsedSec = __d.voiceRecording.elapsedSec || 0;
-      if (__d.voiceTickRef.current) { clearInterval(__d.voiceTickRef.current); __d.voiceTickRef.current = null; }
-      if (__d.voiceCapTimeoutRef.current) { clearTimeout(__d.voiceCapTimeoutRef.current); __d.voiceCapTimeoutRef.current = null; }
+      const capture = __d.voiceCaptureRef.current;
+      if (!capture || capture.stopping) return;
+      capture.stopping = true;
+      const elapsedSec = Math.max(0, (Date.now() - __d.voiceStartTimeRef.current) / 1000);
+      clearInterval(__d.voiceTickRef.current);
+      clearTimeout(__d.voiceCapTimeoutRef.current);
+      __d.voiceTickRef.current = __d.voiceCapTimeoutRef.current = null;
       __d.setVoiceRecording(null);
       try {
           const result = await __d.stopVoiceRecording();
-          const _m = window.AlloModules && window.AlloModules.AnnotationSuite;
-          if (!_m || !_m.attachAudioToVoiceNote) return;
-          const payload = result
-              ? { audioBase64: result.base64, mimeType: result.mimeType || 'audio/webm', durationSec: elapsedSec }
-              : null;
-          if (!payload || !payload.audioBase64) {
-              // Recording failed — remove the placeholder.
-              __d.setStickers(prev => prev.filter(a => a && a.id !== placeholderId));
-              __d.addToast && __d.addToast(__d.t('toasts.voice_recording_failed_audio_captured'), 'error');
+          if (__d.voiceCaptureRef.current !== capture) return;
+          const suite = window.AlloModules?.AnnotationSuite;
+          if (!result?.base64 || !suite?.attachAudioToVoiceNote) {
+              __d.addToast?.(__d.t('toasts.voice_recording_failed_audio_captured'), 'error');
               return;
           }
-          const next = _m.attachAudioToVoiceNote(__d.stickers, placeholderId, payload);
-          if (next && next.error === 'too-large') {
-              __d.setStickers(next.list);
-              __d.addToast && __d.addToast(__d.t('toasts.voice_note_too_long_save'), 'warning');
+          const attached = suite.attachAudioToVoiceNote([capture.note], capture.note.id, {
+              audioBase64: result.base64, mimeType: result.mimeType || 'audio/webm', durationSec: elapsedSec
+          });
+          if (attached?.error === 'too-large') {
+              __d.addToast?.(__d.t('toasts.voice_note_too_long_save'), 'warning');
               return;
           }
-          __d.setStickers(next);
+          if (attached?.[0]) __d.setStickers(prev => [...prev, attached[0]]);
       } catch (err) {
-          __d.warnLog && __d.warnLog('[Voice] stop failed:', err);
-          __d.setStickers(prev => prev.filter(a => a && a.id !== placeholderId));
+          __d.warnLog?.('[Voice] stop failed:', err);
+      } finally {
+          if (__d.voiceCaptureRef.current === capture) __d.voiceCaptureRef.current = null;
       }
   };
 const handleAnnotationImportFile = (e) => {
@@ -7599,10 +7893,30 @@ const analysisForSourceText = (item, text) => {
     const { levelCheck, alignmentCheck, ...rest } = item;
     return { ...rest, data, updatedAt: new Date().toISOString(), targetGradeLevel: evidence.targetGrade, instructionalText: evidence.instructionalText };
 };
+// The host creates new handlers on every render. Keep correction history on
+// the owning workspace for its lifetime, with a separate stack for each report.
+const _analysisUndoTarget = resourceId => {
+    const owner = __d._resourceMutationStateRef;
+    const state = owner?.current;
+    if (!state) return {};
+    const matches = item => item?.type === 'analysis' && String(item.id) === String(resourceId);
+    const active = matches(__d.generatedContent) ? __d.generatedContent : state.generatedContent;
+    const instance = matches(active) ? active._artifactInstanceId : '';
+    const rows = (state.history || []).filter(item => matches(item) && (!instance || item._artifactInstanceId === instance));
+    const resource = rows.length ? (rows.length === 1 ? rows[0] : null)
+      : (matches(state.generatedContent) && (!instance || state.generatedContent._artifactInstanceId === instance) ? state.generatedContent : null);
+    if (!resource) return {};
+    const generation = __d.workspaceReplacementGenerationRef?.current;
+    const workspace = __d.canvasRecoveryCurrentIdRef?.current;
+    let session = _alloAnalysisUndoSessions.get(owner);
+    if (!session || session.generation !== generation || session.workspace !== workspace) {
+      session = { generation, workspace, stacks: new Map() };
+      _alloAnalysisUndoSessions.set(owner, session);
+    }
+    return { resource, stacks: session.stacks, key: JSON.stringify([String(resourceId), resource._artifactInstanceId || '']) };
+};
 const onCorrectAnalysisText = (resourceId, expectedOriginalText, correctedText, fixedNotes) => {
-    const state = __d._resourceMutationStateRef.current;
-    const resource = state.history.find(item => item && String(item.id) === String(resourceId))
-      || (String(state.generatedContent?.id) === String(resourceId) ? state.generatedContent : null);
+    const { resource, stacks, key } = _analysisUndoTarget(resourceId);
     if (!resource || resource.type !== 'analysis' || resource.data?.originalText !== expectedOriginalText) return false;
     const selectedNotes = new Set(Array.isArray(fixedNotes) ? fixedNotes : []);
     const accepted = __d.onUpdateResource(resourceId, previous => {
@@ -7618,49 +7932,45 @@ const onCorrectAnalysisText = (resourceId, expectedOriginalText, correctedText, 
       delete next.levelCheck;
       delete next.alignmentCheck;
       return next;
-    });
+    }, { instanceId: resource._artifactInstanceId || '' });
     if (accepted) {
-      __d._recordTextChange('analysis', resourceId, expectedOriginalText, correctedText);
+      __d._recordTextChange('analysis', resourceId, expectedOriginalText, correctedText, resource._artifactInstanceId || '');
       __d.setInputText(previous => previous === expectedOriginalText ? correctedText : previous);
       // Keep the report as it was, so the analysis view can offer one Undo for this change.
       // Session memory only: nothing is added to the saved or shared resource.
-      const key = String(resourceId);
-      const stack = (_analysisSourceUndo.get(key) || []).concat([{ previousText: expectedOriginalText, correctedText, before: resource }]);
-      _analysisSourceUndo.set(key, stack.slice(-10));
-      if (_analysisSourceUndo.size > 20) {
-        const oldestKey = _analysisSourceUndo.keys().next().value;
-        if (oldestKey !== undefined) _analysisSourceUndo.delete(oldestKey);
+      const stack = (stacks.get(key) || []).concat([{ previousText: expectedOriginalText, correctedText, before: resource }]);
+      stacks.set(key, stack.slice(-10));
+      if (stacks.size > 20) {
+        const oldestKey = stacks.keys().next().value;
+        if (oldestKey !== undefined) stacks.delete(oldestKey);
       }
     }
     return accepted;
   };
-const _analysisSourceUndo = new Map();
 // The change the analysis view can undo: only while the report still shows that corrected wording.
 const getAnalysisSourceUndo = (resourceId, currentText) => {
-    const stack = _analysisSourceUndo.get(String(resourceId));
+    const { stacks, key } = _analysisUndoTarget(resourceId);
+    const stack = stacks?.get(key);
     const top = stack && stack[stack.length - 1];
     return top && top.correctedText === currentText ? { previousText: top.previousText } : null;
   };
 const onUndoAnalysisSourceEdit = (resourceId) => {
-    const key = String(resourceId);
-    const stack = _analysisSourceUndo.get(key);
+    const { resource, stacks, key } = _analysisUndoTarget(resourceId);
+    const stack = stacks?.get(key);
     const top = stack && stack[stack.length - 1];
     if (!top) return { ok: false };
-    const state = __d._resourceMutationStateRef.current;
-    const resource = state.history.find(item => item && String(item.id) === key)
-      || (String(state.generatedContent?.id) === key ? state.generatedContent : null);
-    if (!resource || resource.data?.originalText !== top.correctedText) { _analysisSourceUndo.delete(key); return { ok: false }; }
+    if (!resource || resource.data?.originalText !== top.correctedText) { stacks.delete(key); return { ok: false }; }
     const before = top.before;
     const accepted = __d.onUpdateResource(resourceId, previous => {
       if (previous.data?.originalText !== top.correctedText) return previous;
       const next = { ...previous, data: before.data };
       for (const field of ['targetGradeLevel', 'instructionalText', 'levelCheck', 'alignmentCheck']) { if (field in before) next[field] = before[field]; else delete next[field]; }
       return next;
-    });
+    }, { instanceId: resource._artifactInstanceId || '' });
     if (!accepted) return { ok: false };
     stack.pop();
-    if (!stack.length) _analysisSourceUndo.delete(key);
-    __d._recordTextChange('analysis', resourceId, top.correctedText, top.previousText);
+    if (!stack.length) stacks.delete(key);
+    __d._recordTextChange('analysis', resourceId, top.correctedText, top.previousText, resource._artifactInstanceId || '');
     // The source box goes back too, unless the teacher has changed it since.
     const sourceRestored = __d.inputText === top.correctedText;
     __d.setInputText(previous => previous === top.correctedText ? top.previousText : previous);
@@ -7745,8 +8055,8 @@ const handleSaveGeneratedArtifact = (payload) => {
       : (nextActivity.derivatives && nextActivity.derivatives.worksheet) || {};
     const nextRevision = nextMeta.contentHash || nextMeta.sourceRevision || String(nextMeta.version || 0);
     const updatedContent = { ...source, data: source.data.map((item, itemIndex) => itemIndex === index ? nextActivity : item) };
-    __d.setHistory(prev => prev.map(item => item && item.id === parentId ? updatedContent : item));
-    __d.setGeneratedContent(prev => prev && prev.id === parentId ? updatedContent : prev);
+    _writeHistoryCopy(source, updatedContent);
+    __d.setGeneratedContent(prev => prev && prev.id === parentId && prev._artifactInstanceId === source._artifactInstanceId ? updatedContent : prev);
     __d.addToast((tr => tr('host.toast.worksheet_saved_back_to_activities', 'Worksheet saved back to Activities.'))(typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : (_, f) => f), 'success');
     return { ok: true, sourceRevision: String(nextRevision), version: nextMeta.version || 0 };
   };
@@ -7754,6 +8064,7 @@ const handleGenerateRubric = async () => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'sentence-frames') return;
     if (!__d.isTeacherMode) return;
     const rubricResourceId = __d.generatedContent.id;
+    const instanceId = __d.generatedContent._artifactInstanceId || '';
     const scaffoldKey = data => JSON.stringify(data ? [data.mode, data.text, data.items, data.rubric] : null);
     const requestedKey = scaffoldKey(__d.generatedContent.data);
     __d.setIsGeneratingRubric(true);
@@ -7767,7 +8078,7 @@ const handleGenerateRubric = async () => {
             Target Audience: ${__d.gradeLevel} students.
             Activity Type: ${__d.generatedContent?.data.mode === 'list' ? 'Writing using Sentence Starters' : 'Paragraph Completion'}
             Source Topic: "${__d.sourceTopic || "General"}",
-            Writing Scaffolds provided to student:
+            Writing supports provided to student:
             ${__d.generatedContent?.data.mode === 'list'
                 ? __d.generatedContent?.data.items.map(i => i.text).join('\n')
                 : __d.generatedContent?.data.text
@@ -7785,7 +8096,7 @@ const handleGenerateRubric = async () => {
         if (!rubricText) throw new Error('Empty rubric');
         // Bound to the requesting scaffold; discarded if that scaffold changed meanwhile.
         const applied = __d.onUpdateResource(rubricResourceId, previous => previous && previous.type === 'sentence-frames' && scaffoldKey(previous.data) === requestedKey
-            ? { ...previous, data: { ...previous.data, rubric: rubricText } } : previous);
+            ? { ...previous, data: { ...previous.data, rubric: rubricText } } : previous, { instanceId });
         if (!applied) {
             __d.addToast(__d.t('scaffolds.rubric_stale'), "warning");
             return;
@@ -7866,12 +8177,23 @@ const reconcileAutoGradeScores = (data, opts = {}) => {
       return res;
 };
 const handleAutoGrade = async () => {
-      if (!__d.studentWorkInput.trim() || !__d.generatedContent?.data?.rubric) return;
-      if (_hhAutoGradeIsNonEffort(__d.studentWorkInput)) {
+      const requested = __d.generatedContent;
+      const work = __d.studentWorkInput;
+      if (__d.isTeacherMode === false || !work?.trim() || !requested?.data?.rubric) return;
+      const stillCurrent = () => {
+          const live = __d._resourceMutationStateRef?.current;
+          if (!live) return true;
+          const current = live.generatedContent;
+          return live.isTeacherMode !== false && current && current.type === requested.type && current.id === requested.id
+              && current._artifactInstanceId === requested._artifactInstanceId
+              && current.data?.rubric === requested.data.rubric && current.data?.conventionsPolicy === requested.data.conventionsPolicy
+              && (!('studentWorkInput' in live) || live.studentWorkInput === work);
+      };
+      if (_hhAutoGradeIsNonEffort(work)) {
           if (typeof __d.addToast === 'function') __d.addToast('Please paste a real student response first.', "error");
           return;
       }
-      const validation = typeof __d.validateDraftQuality === 'function' ? __d.validateDraftQuality(__d.studentWorkInput) : { isValid: true };
+      const validation = typeof __d.validateDraftQuality === 'function' ? __d.validateDraftQuality(work) : { isValid: true };
       if (!validation.isValid) {
           __d.addToast(validation.error, "error");
           return;
@@ -7920,7 +8242,7 @@ const handleAutoGrade = async () => {
             The Rubric:
             ${_hhFenceUntrusted('UNTRUSTED_RUBRIC', __d.generatedContent?.data.rubric || '', 12000)}
             Student Work:
-            ${_hhFenceUntrusted('UNTRUSTED_STUDENT_WORK', __d.studentWorkInput || '', 20000)}
+            ${_hhFenceUntrusted('UNTRUSTED_STUDENT_WORK', work, 20000)}
             Task:
             1. Evaluate the work against each criterion in the rubric.
             2. Assign a numeric X/Y score for each criterion.
@@ -7939,6 +8261,7 @@ const handleAutoGrade = async () => {
             }
           `;
           const result = await __d.callGemini(prompt, true);
+          if (!stillCurrent()) return;
           let data = null;
           try { data = JSON.parse(__d.cleanJson(result), _HH_SAFE_JSON_REVIVER); } catch (_) {}
           const isText = v => (typeof v === 'string' && v.trim() !== '') || (typeof v === 'number' && isFinite(v));
@@ -7951,7 +8274,7 @@ const handleAutoGrade = async () => {
               __d.addToast(__d.t('scaffolds.grading_failed'), "error");
               return;
           }
-          const reconciled = reconcileAutoGradeScores(data, { studentWork: __d.studentWorkInput, sourceText: lessonSourceText });
+          const reconciled = reconcileAutoGradeScores(data, { studentWork: work, sourceText: lessonSourceText });
           __d.setGradingResult(reconciled);
           __d.addToast(__d.t('scaffolds.grading_complete'), "success");
           if (__d.isBotVisible && __d.alloBotRef.current) {
@@ -7959,6 +8282,7 @@ const handleAutoGrade = async () => {
               __d.alloBotRef.current.speak(speakText);
           }
       } catch (e) {
+          if (!stillCurrent()) return;
           __d.warnLog("Unhandled error:", e);
           __d.setError(__d.t('scaffolds.grading_error'));
           __d.addToast(__d.t('scaffolds.grading_failed'), "error");
@@ -8113,7 +8437,7 @@ const _alloRunActivityGeneration = async ({ prompt, jsonMode = false, parse }) =
 // with one object; flatten it to the learner's written fields.
 const _alloStudioResponseTexts = (resourceId, value) => {
       const studioApi = window.AlloModules && window.AlloModules.StudioResponse;
-      const resource = (Array.isArray(__d.history) ? __d.history : []).find(item => item && item.id === resourceId);
+      const resource = (Array.isArray(__d.history) ? __d.history : []).find(item => item && String(__d.getArtifactResponseId?.(item) ?? item.id) === String(resourceId));
       try {
           if (!studioApi || !resource || !studioApi.supports(resource.type)) return null;
           return studioApi.toResponseEntries(resource, value) || null;
@@ -8328,6 +8652,20 @@ const saveStemArtworkAsVisualSupport = () => {
     if (__d.addToastRef.current) __d.addToastRef.current('Visual support saved: ' + label, 'success');
   };
 const handleGameCompletion = (gameType, data) => {
+    // A vocabulary check can cover part of the set or revisit earlier
+    // answers. Only the first response to every item finishes Directions.
+    // Vocabulary retries never belong to a live diagram's progress receipt.
+    const round = (gameType === 'matching' || gameType === 'wordScramble') && data?.roundProgress;
+    if (round) {
+        if (!round.id || !Number.isInteger(round.total) || round.total < 1 || round.attempted !== round.total) return;
+        const counts = gameType === 'matching'
+            ? { correctMatches: round.correct, totalPairs: round.total }
+            : { correctCount: round.correct, totalItems: round.total };
+        __d.recordGameCompletion(__d.generatedContent?.id, gameType, {
+            ...counts, score: round.points, isPerfect: round.firstIndependent === round.total, roundProgress: round
+        });
+        return;
+    }
     __d.recordGameCompletion(__d.generatedContent?.id, gameType, data);
     const remoteOrganizer = __d.sessionData?.interactiveOrganizer;
     if (!__d.isTeacherMode && __d.activeSessionCode && __d.user?.uid && remoteOrganizer?.activityId
@@ -9277,7 +9615,7 @@ const handleExitChallenge = () => {
               newData.edges = edgesToRestore;
               const updatedContent = { ...__d.generatedContent, data: newData };
               __d.setGeneratedContent(updatedContent);
-              __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+              _writeHistoryCopy(__d.generatedContent, updatedContent);
           }
           __d.addToast(__d.t('concept_map.notifications.challenge_ended'), "success");
       } });
@@ -9536,97 +9874,130 @@ const openHomeworkShelf = () => {
       if (first) __d.setPendingQrAssignmentResource(first);
       __d.addToast(__d.t('takehome.loaded', { title: shelf.title || 'saved pack' }) || ('Homework loaded: ' + (shelf.title || 'saved pack')), 'success');
   };
-const connectMailbox = async () => {
-      const execUrl = __d._alloCleanMailboxUrl(__d.mbUrlInput || __d.mbConfig?.url || '');
+const connectMailbox = async (candidate) => {
+      const restoring = !!(candidate && typeof candidate.url === 'string');
+      const execUrl = __d._alloCleanMailboxUrl(restoring ? candidate.url : (__d.mbUrlInput || __d.mbConfig?.url || ''));
       if (!execUrl) {
-          __d.setMbStatus((__d.t?.('mailbox.invalid_web_app') || 'That does not look like an Apps Script web app URL (it should end in /exec on script.google.com).'));
+          __d.setMbStatus(__d.t?.('mailbox.invalid_web_app') || 'Enter the Apps Script web app address ending in /exec.');
           return;
       }
       __d.setMbBusy(true);
-      __d.setMbStatus((__d.t?.('mailbox.testing_connection') || 'Testing mailbox…'));
-      let connectedConfig = null;
+      __d.setMbStatus(__d.t?.('mailbox.testing_connection') || 'Testing mailbox…');
       try {
           const t0 = Date.now();
-          const mbHello = await __d._alloMailboxCall(execUrl, { a: 'hello' });
-          const isLiteDeployment = mbHello?.lite === true;
-          const pasted = String(__d.mbAdminInput || '').trim()
-              || ((__d.mbConfig && __d._alloCleanMailboxUrl(__d.mbConfig.url || '') === execUrl && String(__d.mbConfig.admin || '').trim()) || '');
-          let stored = '';
-          let storedUrl = '';
-          try { stored = localStorage.getItem(__d.ALLO_MB_ADMIN_KEY) || ''; } catch (_) {}
-          try { storedUrl = __d._alloCleanMailboxUrl(localStorage.getItem(__d.ALLO_MB_URL_KEY) || ''); } catch (_) {}
-          let admin = '';
-          let freshlyClaimed = false;
-          if (pasted) {
-              const pastedIsLite = pasted.startsWith('lite1_');
-              if (isLiteDeployment && !pastedIsLite) {
-                  __d.setMbStatus((__d.t?.('mailbox.lite_token_mismatch') || 'That URL is a Mailbox Lite deployment, which requires a private lite1_ admin token. Copy the Mailbox Lite script or paste your lite1_ token above.'));
-                  __d.setMbBusy(false);
-                  return;
-              }
-              if (!isLiteDeployment && pastedIsLite) {
-                  __d.setMbStatus((__d.t?.('mailbox.full_token_mismatch') || 'That lite1_ token belongs to Mailbox Lite, but this URL is a Full Class Mailbox. Switch to Full mailbox or paste your Mailbox Lite /exec URL.'));
-                  __d.setMbBusy(false);
-                  return;
-              }
-              const check = await __d._alloMailboxCall(execUrl, { a: 'auth', admin: pasted });
-              if (!check.admin) {
-                  __d.setMbStatus(isLiteDeployment
-                      ? (__d.t?.('mailbox.lite_invalid_token') || 'That lite1_ admin token was not accepted by this Mailbox Lite deployment. Paste the token from your Lite Code.gs, or delete "admin" in Project Settings → Script properties and redeploy with a fresh Lite script.')
-                      : (__d.t?.('mailbox.invalid_token') || 'That admin token was not accepted by this mailbox. Double-check it, or reset it in the Apps Script editor (Project Settings → Script properties → delete "admin").'));
-                  __d.setMbBusy(false);
-                  return;
-              }
-              admin = pasted;
-          } else if (stored && storedUrl && storedUrl === execUrl && stored.startsWith('lite1_') === isLiteDeployment) {
-              const check = await __d._alloMailboxCall(execUrl, { a: 'auth', admin: stored });
-              if (check.admin) admin = stored;
+          const hello = await __d._alloMailboxCall(execUrl, { a: 'hello' });
+          const lite = hello?.lite === true;
+          const v = Number(hello?.v) || 0;
+          if (!Number.isSafeInteger(v) || v < 8) {
+              __d.setMbStatus('The address did not report a supported Class Mailbox version. Update the script and redeploy.');
+              return;
           }
-          if (!admin) {
-              if (isLiteDeployment) {
-                  __d.setMbStatus((__d.t?.('mailbox.lite_token_required') || 'Mailbox Lite cannot be claimed over the web. Paste your private lite1_ admin token above (or copy the Lite script again, redeploy it, and delete any old "admin" entry in Project Settings → Script properties).'));
-                  __d.setMbBusy(false);
-                  return;
-              }
+          const remember = __d.mbRemember === true;
+          let admin = String(restoring ? candidate.admin || '' : __d.mbAdminInput || '').trim();
+          // A file must authenticate on its own. Never combine an imported URL
+          // with another mailbox's private token.
+          if (!restoring && !admin && __d.mbConfig?.url === execUrl) admin = __d.mbConfig.admin || '';
+          if (!restoring && !admin && remember) {
               try {
-                  const claimed = await __d._alloMailboxCall(execUrl, { a: 'claim' });
-                  admin = String(claimed.admin || '');
-                  freshlyClaimed = true;
-              } catch (claimErr) {
-                  if (String(claimErr?.code || '').includes('claimed')) {
-                      __d.setMbStatus((__d.t?.('mailbox.already_claimed') || 'This mailbox is already claimed. Paste its admin token above (shown when it was first connected), or reset it in the Apps Script editor: Project Settings → Script properties → delete "admin".'));
-                      __d.setMbBusy(false);
-                      return;
-                  }
-                  throw claimErr;
-              }
+                  const savedUrl = __d._alloCleanMailboxUrl(localStorage.getItem(__d.ALLO_MB_URL_KEY) || '');
+                  if (savedUrl === execUrl) admin = localStorage.getItem(__d.ALLO_MB_ADMIN_KEY) || '';
+              } catch (_) {}
           }
-          try {
-              __d.alloPersistMailboxConfig({ url: execUrl, admin, v: Number(mbHello && mbHello.v) || 0 });
-              localStorage.setItem(__d.ALLO_MB_URL_KEY, execUrl);
-              if (admin) localStorage.setItem(__d.ALLO_MB_ADMIN_KEY, admin);
-              localStorage.setItem(__d.ALLO_MB_VERSION_KEY, String(Number(mbHello && mbHello.v) || 0));
-          } catch (_) {}
+          if (admin && lite !== admin.startsWith('lite1_')) {
+              __d.setMbStatus(lite
+                  ? (__d.t?.('mailbox.lite_token_mismatch') || 'That URL is a Mailbox Lite deployment. Use its private lite1_ admin token.')
+                  : (__d.t?.('mailbox.full_token_mismatch') || 'That lite1_ token belongs to Mailbox Lite. This URL is a Full Class Mailbox.'));
+              return;
+          }
+          if (lite && __d.mbPendingHostRequestRef?.current) {
+              __d.setMbStatus('This assignment needs a Full Class Mailbox with Drive storage. Your pending assignment is still here.');
+              return;
+          }
+          if (!admin && (restoring || lite || v >= 28)) {
+              __d.setMbStatus(lite
+                  ? 'Mailbox Lite cannot be claimed over the web. Use the current lite1_ token from Script properties or the original Lite Code.gs if this is a new project.'
+                  : 'Enter your private teacher token. For a new unconfigured project, run setupMailboxOwner in the Apps Script editor, then copy admin from Script properties.');
+              return;
+          }
+          if (lite && hello.liteCrypto !== 1) {
+              __d.setMbStatus('Update this Mailbox Lite deployment before connecting. Encrypted live sessions require the current Lite script.');
+              return;
+          }
+          if (lite && (!window.crypto?.subtle || typeof window.crypto.getRandomValues !== 'function')) {
+              __d.setMbStatus('Mailbox Lite needs Web Crypto. Open the secure HTTPS app in a supported browser.');
+              return;
+          }
+          if (admin) {
+              const check = await __d._alloMailboxCall(execUrl, { a: 'auth', admin });
+              if (check.admin !== true) {
+                  __d.setMbStatus(lite
+                      ? 'That token was rejected. Copy the current admin from Script properties. Use Lite Code.gs only if you have never rotated it.'
+                      : 'That token was rejected. Check admin in Script properties. Run setupMailboxOwner if the project has no token.');
+                  return;
+              }
+          } else {
+              // Only pre-owner-setup deployments support this legacy action.
+              const claimed = await __d._alloMailboxCall(execUrl, { a: 'claim' });
+              admin = String(claimed.admin || '');
+              if (!admin) return null;
+          }
+          let driveVerified = false, forms = false;
+          if (!lite && hello.driveCheck === 1) {
+              __d.setMbStatus('Teacher token accepted. Testing a temporary file in the private Drive folder…');
+              const result = await __d._alloMailboxCall(execUrl, { a: 'checkdrive', admin });
+              driveVerified = result?.drive === true;
+              forms = result?.forms === true;
+              if (!driveVerified) {
+                  __d.setMbStatus('Teacher token accepted. Drive access could not be verified. Run testMailboxDrive from Apps Script.');
+                  return;
+              }
+          } else if (!lite && (v >= 36 || __d.mbPendingHostRequestRef?.current)) {
+              __d.setMbStatus('Update the Full script and manifest in the same project to test Drive before hosting work.');
+              return;
+          }
+          const config = { url: execUrl, admin, v };
+          let saved = false;
+          if (remember) {
+              try { saved = await __d.alloPersistMailboxConfig(config); } catch (_) {}
+          }
+          const verifiedConfig = { ...config, latencyMs: Date.now() - t0, driveVerified, forms, remembered: remember, saved: !!saved };
           __d.setMbAdminInput('');
-          const verifiedConfig = { url: execUrl, admin, v: Number(mbHello && mbHello.v) || 0, latencyMs: Date.now() - t0 };
+          __d.setMbShowAdmin?.(false);
+          __d.setMbUrlInput?.(execUrl);
           __d.setMbConfig(verifiedConfig);
-          __d.setMbStatus(mbHello?.lite ? (__d.t?.('mailbox.lite_connected') || 'Mailbox Lite connected for live sessions.') : __d.t?.(freshlyClaimed ? 'mailbox.claimed_success' : 'mailbox.connected_success', { ms: Date.now() - t0 }) || 'Connected — round-trip ' + (Date.now() - t0) + 'ms.' + (freshlyClaimed ? ' SAVE YOUR ADMIN TOKEN (shown below): you will paste it to reconnect from a new device or a fresh Canvas.' : ' Ready for live sessions and hosted homework QR.'));
-          // Server-side resume: ask the mailbox for any still-open sessions
-          // this admin owns. Works in Canvas where local storage does not.
-          if (admin && !__d.mbLive) {
+          const status = lite ? 'Mailbox Lite connected. Teacher token and encrypted live sessions verified.'
+              : driveVerified ? 'Full mailbox connected. Teacher token and Drive storage verified.' + (forms ? ' Forms authorized.' : ' Optional Forms access is off.')
+              : 'Teacher token accepted. Update the Full script to verify Drive storage.';
+          __d.setMbStatus(status + (!remember ? ' This connection lasts for this tab only.' : !saved
+              ? ' Device storage could not be confirmed. Save a private connection file before leaving.' : ' Saved on this device.'));
+          if (!__d.mbLive) {
+              __d.setMbResumable([]);
               try {
                   const mine = await __d._alloMailboxCall(execUrl, { a: 'mysessions', admin });
                   const open = Array.isArray(mine.sessions) ? mine.sessions.filter(s => s && s.c && s.k) : [];
                   if (open.length) __d.setMbResumable(open);
               } catch (resumeErr) { __d.warnLog('mysessions query failed', resumeErr?.message); }
           }
-          connectedConfig = verifiedConfig;
+          return verifiedConfig;
       } catch (e) {
-          __d.warnLog('Mailbox connect failed', e);
-          __d.setMbStatus(__d.t?.('mailbox.reach_failed', { error: e?.message || e }) || 'Could not reach the mailbox (' + (e?.message || e) + '). Check the /exec URL and that the deployment access is set to "Anyone".');
+          __d.warnLog('Mailbox connect failed', e?.code || 'connection-failed');
+          const code = String(e?.code || '').replace(/^allo\/mailbox-/, '');
+          const driveHelp = {
+              'drive-migration': 'Add mailbox_folder_id in Script properties using the existing private folder ID. If this is an empty mailbox, run startNewMailboxFolder.',
+              'drive-folder': 'Check that the saved folder is private, owned by the deploying teacher and available to this script.',
+              'drive-disabled': 'Ask school IT to check Drive API access for the Apps Script project.',
+              'drive-cleanup': 'A temporary alloflow-check file may remain. Check the folder permissions before trying again.',
+              'drive-full': 'Free up Drive storage before accepting work.',
+              'drive-busy': 'Drive is busy. Try the test again shortly.'
+          };
+          __d.setMbStatus(code.startsWith('drive-')
+              ? 'Teacher token accepted. Drive check failed. ' + (driveHelp[code] || 'Check the Full manifest and Drive permissions, then run testMailboxDrive in the editor.')
+              : code.includes('claimed') ? 'Use the current admin token in Script properties.'
+              : 'Connection check failed. Verify the /exec address, network and school-approved web app access. Try again.');
+          return null;
+      } finally {
+          __d.setMbBusy(false);
       }
-      __d.setMbBusy(false);
-      return connectedConfig?.admin ? connectedConfig : null;
   };
 const rotateMailboxAdmin = async () => {
       if (!__d.mbConfig?.url || !__d.mbConfig?.admin) return;
@@ -9635,10 +10006,16 @@ const rotateMailboxAdmin = async () => {
           const rotated = await __d._alloMailboxCall(__d.mbConfig.url, { a: 'rotateadmin', admin: __d.mbConfig.admin });
           const admin = String(rotated.admin || '');
           if (!admin) throw new Error((__d.t?.('mailbox.rotation_empty') || 'rotation returned no token'));
-          try { localStorage.setItem(__d.ALLO_MB_ADMIN_KEY, admin); } catch (_) {}
-          __d.setMbConfig(prev => prev ? { ...prev, admin } : prev);
+          const current = __d.mbConfig;
+          const remember = current.remembered === true;
+          let saved = false;
+          if (remember) {
+              try { saved = await __d.alloPersistMailboxConfig({ url: current.url, admin, v: current.v }, current); } catch (_) {}
+          }
+          __d.setMbConfig(prev => prev && prev.url === current.url ? { ...prev, admin, saved: !!saved } : prev);
           __d.setMbShowAdmin(true);
-          __d.setMbStatus((__d.t?.('mailbox.rotation_done') || 'Admin token rotated. Save the new token; the old one no longer works.'));
+          __d.setMbStatus('Teacher token rotated. Replace your private backup. The old token no longer works.' +
+              (remember && !saved ? ' Device storage could not be confirmed. Save the new connection file now.' : ''));
       } catch (e) {
           const active = String(e?.code || '').includes('sessions-active');
           __d.setMbStatus(active
@@ -9653,7 +10030,8 @@ const closeAllMailboxSessions = async () => {
       // silently return false from confirm(), leaving a dead button.
       const confirmed = await new Promise(resolve => __d.setConfirmDialog({
           title: (__d.t?.('mailbox.close_title') || 'Close all mailbox sessions?'),
-          message: (__d.t?.('mailbox.close_prompt') || 'Close every live session remembered by this mailbox? Students will be disconnected.'),
+          message: (__d.t?.('mailbox.close_prompt') || 'Close every live session remembered by this mailbox? Students will be disconnected.')
+              + ' ' + (__d.t?.('mailbox.close_all_packets') || 'Save outstanding Packets returns first. Closing all sessions also ends temporary Packets rooms.'),
           confirmText: (__d.t?.('mailbox.close_confirm') || 'Close all sessions'),
           tone: 'danger',
           onConfirm: () => resolve(true),
@@ -9733,7 +10111,7 @@ const startMailboxLiveSession = async () => {
           __d.setMbMode('sync');
           __d.setMbRoster({});
           const liveRecord = { code, secret, joinUrl, aiPolicy: __d.studentAiPolicyForShare, savedAt: new Date().toISOString() };
-          try { localStorage.setItem(__d.ALLO_MB_LIVE_KEY, JSON.stringify(liveRecord)); } catch (_) {}
+          if (__d.mbConfig.remembered !== false) try { localStorage.setItem(__d.ALLO_MB_LIVE_KEY, JSON.stringify(liveRecord)); } catch (_) {}
           __d.setMbLive(liveRecord);
           __d.setMbStatus('');
       } catch (e) {
@@ -9779,7 +10157,7 @@ const resumeMailboxLiveSession = async (session) => {
           __d.warnLog('Mailbox resume: session doc reattach failed (legacy pack flow still runs):', reattachErr?.message);
       }
       const liveRecord = { code, secret, joinUrl, aiPolicy: __d.studentAiPolicyForShare, savedAt: new Date().toISOString() };
-      try { localStorage.setItem(__d.ALLO_MB_LIVE_KEY, JSON.stringify(liveRecord)); } catch (_) {}
+      if (__d.mbConfig.remembered !== false) try { localStorage.setItem(__d.ALLO_MB_LIVE_KEY, JSON.stringify(liveRecord)); } catch (_) {}
       __d.setMbLive(liveRecord);
       __d.setMbStatus(__d.t?.('mailbox.resumed_code', { code }) || 'Resumed session ' + code + '. Students are still connected.');
   };
@@ -9863,8 +10241,12 @@ const shareFullPackToMailbox = async (resourceIds = null) => {
       __d.addToast((_alloW2T("host_handlers.ui.shared", "Shared") + " ") + shared + (" " + _alloW2T("host_handlers.ui.of", "of") + " ") + candidates.length + (" " + _alloW2T("host_handlers.ui.resources_with_the_class", "resources with the class.")), shared ? 'success' : 'error');
       __d.setMbBusy(false);
   };
-const addDirectionsToPack = () => {
+const addDirectionsToPack = (intent) => {
       const d = __d.mbDirectionsDraft || {};
+      if (d.incomingFollowUp) {
+          __d.addToast('Choose how to use the practice question before adding these directions.', 'info');
+          return;
+      }
       const title = String(d.title || '').trim().slice(0, 140) || (__d.t('directions.title') || 'Lesson Directions');
       const body = String(d.body || '').trim();
       if (!body) { __d.addToast(__d.t('takehome.directions_empty') || 'Write the directions first — students see them as the front page of the assignment.', 'info'); return; }
@@ -9883,72 +10265,113 @@ const addDirectionsToPack = () => {
       }
       // Objectives Phase 1: structured data only when goals exist — a plain string
       // otherwise, so v2 items and every legacy reader stay byte-compatible.
-      const _normalizedDir = __d._alloNormalizeDirectionsData({ body: md, objectives: d.objectives, softGate: d.softGate, choiceBoard: d.choiceBoard });
+      const resourceOrder = !d.choiceBoard?.enabled && Array.isArray(d.resourceOrder) ? d.resourceOrder : [];
+      const _normalizedDir = __d._alloNormalizeDirectionsData({ body: md, objectives: d.objectives, softGate: d.softGate, choiceBoard: d.choiceBoard, resourceOrder });
+      if (resourceOrder.length) {
+          const ids = __d._alloDirectionsGoalResources.filter(row => row && row.type !== 'directions').map(row => String(row.id));
+          const available = __d.activeUnitId && __d.activeUnitId !== 'all' && typeof __d.getFilteredHistory === 'function'
+              ? new Set(__d.getFilteredHistory().map(row => String(row.id))) : null;
+          const active = new Set(), duplicate = new Set();
+          for (const id of ids) {
+              if (active.has(id)) duplicate.add(id);
+              active.add(id);
+          }
+          if (_normalizedDir.resourceOrder?.length !== resourceOrder.length ||
+              _normalizedDir.resourceOrder.some(({resourceRef}) => duplicate.has(resourceRef) || !active.has(resourceRef) ||
+                  (available && !available.has(resourceRef)))) {
+              __d.addToast(__d.t('directions.order_missing') || 'Remove unavailable or repeated steps, or use collection order before saving.', 'info');
+              return;
+          }
+      }
+      if (d.choiceBoard?.enabled && (!_normalizedDir.choiceBoard || _normalizedDir.choiceBoard.choices.length !== _choiceDrafts.length
+          || (_normalizedDir.choiceBoard.requiredCount || 0) > _normalizedDir.choiceBoard.choices.length
+          || (d.choiceBoard.rule && !_normalizedDir.choiceBoard.rule))) {
+          __d.addToast('Choose distinct, available cards and a number that students can complete.', 'info');
+          return;
+      }
       const _objectives = _normalizedDir.objectives;
-      const _dirData = (_objectives.length || _normalizedDir.choiceBoard)
-          ? { body: md, ...(_objectives.length ? { objectives: _objectives } : {}), ...(d.softGate ? { softGate: true } : {}), ...(_normalizedDir.choiceBoard ? { choiceBoard: _normalizedDir.choiceBoard } : {}) }
+      const _dirData = (_objectives.length || _normalizedDir.choiceBoard || _normalizedDir.resourceOrder)
+          ? { body: md, ...(_objectives.length ? { objectives: _objectives } : {}), ...(d.softGate ? { softGate: true } : {}),
+              ...(_normalizedDir.choiceBoard ? { choiceBoard: _normalizedDir.choiceBoard } : {}),
+              ...(_normalizedDir.resourceOrder ? { resourceOrder: _normalizedDir.resourceOrder } : {}) }
           : md;
-      const item = { id: __d.generateUUID(), type: 'directions', title, timestamp: new Date().toISOString(), data: _dirData, ...(d.derivedFrom ? { meta: { derivedFrom: d.derivedFrom } } : {}) };
-      __d.setHistory(prev => [...(Array.isArray(prev) ? prev : []), item]);
+      const edit = intent === 'update-guide' ? d.editingGuide : null;
+      if (intent === 'update-guide') {
+          // Reuse the same version-aware resource updater as the teacher editor.
+          // Existing goals, translations and unit metadata stay on that resource.
+          const matches = row => row?.type === 'directions' && row.id === edit.id &&
+              (!edit.instanceId || __d.getArtifactInstanceId?.(row) === edit.instanceId);
+          const revise = row => {
+              if (!matches(row) || JSON.stringify([row.title,row.data]) !== edit.before) return row;
+              let original = row.data;
+              if (typeof original === 'string' && original.startsWith('{')) {
+                  try { original = JSON.parse(original); } catch (_) { original = null; }
+              }
+              let data = _dirData;
+              if (original && typeof original === 'object' && !Array.isArray(original)) {
+                  const { body, objectives, softGate, choiceBoard, resourceOrder, ...rest } = original;
+                  if (Object.prototype.hasOwnProperty.call(rest, 'title')) rest.title = title;
+                  data = { ...rest, ...(typeof _dirData === 'string' ? { body:_dirData } : _dirData) };
+              }
+              return { ...row, title, data };
+          };
+          if (!edit || !__d.isTeacherMode || !Array.isArray(__d.history) || __d.history.filter(matches).length !== 1 ||
+              !__d.onUpdateResource?.(edit.id, revise, { instanceId:edit.instanceId })) {
+              __d.addToast(__d.t('directions.order_conflict') || 'This guide has changed or is no longer available. Save your draft as a new guide.', 'info');
+              return;
+          }
+      } else {
+          const unitId = __d.activeUnitId;
+          const item = { id: __d.generateUUID(), type: 'directions', title, timestamp: new Date().toISOString(), data: _dirData, ...(d.derivedFrom ? { meta: { derivedFrom: d.derivedFrom } } : {}) };
+          if (resourceOrder.length && unitId && unitId !== 'all' && unitId !== 'uncategorized') item.unitId = unitId;
+          __d.setHistory(prev => [...(Array.isArray(prev) ? prev : []), item]);
+      }
       if (__d.guidedMode) {
           __d.markGuidedDeliveryEvidence('directionsSaved');
           if (__d.guidedActiveSteps[__d.guidedStep]?.id === 'directions') __d.markGuidedStepDone('directions');
       }
-      __d.setMbDirectionsDraft(null);
+      // A hidden board stays only in the editor, even across this save.
+      __d.setMbDirectionsDraft(d.parkedDraft || (d.choiceBoard?.enabled === false ? { choiceBoard: d.choiceBoard } : null));
       __d.setShowDirectionsComposer(false);
-      __d.addToast(__d.t('takehome.directions_added') || 'Directions added to the class pack — they sync to students automatically.', 'success');
+      __d.addToast(edit ? (__d.t('directions.order_updated') || 'Guide updated.') :
+          (__d.t('takehome.directions_added') || 'Directions added to the class pack — they sync to students automatically.'), 'success');
    };
+// Context widening (Aaron 2026-07-19): each STUDENT-SAFE resource contributes a short
+// plain-text excerpt (tags stripped, ~250 chars, ~6k total budget) so drafts can say
+// what the activities actually contain — teacher-only items still contribute NOTHING.
+const _excerptOf = (it) => { try { const txt = String(typeof it.data === 'string' ? it.data : (it.data ? JSON.stringify(it.data) : '')).replace(/<[^>]+>/g, ' ').replace(/[{}"\[\]]/g, ' ').replace(/\s+/g, ' ').trim(); return txt.slice(0, 250); } catch (_) { return ''; } };
 const deriveDirectionsDraft = async (ids = null) => {
-      if (__d.directionsDeriving) return;
-      __d.setDirectionsDeriving(true);
-      try {
-          const plan = _scopePackCandidates(__d.history, ids).slice().reverse().find(h => h && h.type === 'lesson-plan');
-          const planText = plan ? String(typeof plan.data === 'string' ? plan.data : JSON.stringify(plan.data || '')).slice(0, 8000) : '';
-          const packItems = _scopePackCandidates(__d._alloStudentSafeResources(__d.history).filter(h => h.type !== 'directions'), ids);
-          // Context widening (Aaron 2026-07-19): each STUDENT-SAFE resource contributes a short
-          // plain-text excerpt (tags stripped, ~250 chars, ~6k total budget) so drafts can say
-          // what the activities actually contain — teacher-only items still contribute NOTHING.
-          const _excerptOf = (it) => {
-              try {
-                  let txt = typeof it.data === 'string' ? it.data : (it.data ? JSON.stringify(it.data) : '');
-                  txt = String(txt).replace(/<[^>]+>/g, ' ').replace(/[{}"\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
-                  return txt.slice(0, 250);
-              } catch (_) { return ''; }
-          };
-          let _excerptBudget = 6000;
-          const manifest = packItems.map(it => {
-              const _ex = _excerptBudget > 0 ? _excerptOf(it) : '';
-              _excerptBudget -= _ex.length;
-              return '- ' + String(it.title || it.type).slice(0, 120) + ' (' + it.type + ')' + (_ex ? ' — ' + _ex : '');
-          }).join('\n');
-          if (!planText && !manifest) {
-              __d.addToast(__d.t('takehome.derive_nothing') || 'Nothing to draft from yet — generate a lesson plan or add resources first.', 'info');
-              __d.setDirectionsDeriving(false);
-              return;
-          }
-          const prompt = 'You write short, warm, student-facing assignment directions for a K-12 class.\n' +
-              'Write directions for students working through the resources below' + (planText ? ", guided by the teacher's lesson plan" : '') + '.\n' +
-              'RULES: Speak directly to the student ("you"). Short imperative steps in the order the resources should be used. Reference ONLY the student resources listed. 120 words max. Plain markdown: one intro paragraph, a numbered list with each step on its own line, and one encouraging closer. Put a blank line between the intro, the list, and the closer. Never run the numbered steps together in one paragraph. No headings.\n' +
-              'PRIVACY: Never mention accommodations, IEPs, disabilities, reading levels, groupings, or why any student might get different work.\n' +
-              (manifest ? '\nSTUDENT RESOURCES:\n' + manifest + '\n' : '') +
-              (planText ? '\nTEACHER LESSON PLAN (context only — never quote it or surface teacher-only details):\n"""\n' + planText + '\n"""\n' : '') +
-              '\nReturn ONLY the directions markdown.';
-          const out = await __d.callGemini(prompt);
-          const body = String(out || '').trim();
-          if (!body) throw new Error('The draft came back empty.');
-          __d.setMbDirectionsDraft(prev => ({
-              ...(prev || {}),
-              body,
-              title: (prev && prev.title) || (__d.t('directions.title') || 'Lesson Directions'),
-              derivedFrom: plan ? plan.id : 'pack-manifest',
-          }));
-          __d.addToast(__d.t('takehome.derive_done') || 'Draft ready — review and edit before adding. You know your students; the AI does not.', 'success');
-      } catch (e) {
-          __d.warnLog('Directions draft failed', e);
-          __d.addToast((__d.t('takehome.derive_failed') || 'Drafting failed — write the directions manually, or try again: ') + (e?.message || e), 'error');
-      }
-      __d.setDirectionsDeriving(false);
-  };
+  if (__d.directionsDeriving) return;
+  __d.setDirectionsDeriving(true);
+  try {
+    const plan = _scopePackCandidates(__d.history, ids).slice().reverse().find(h => h && h.type === 'lesson-plan');
+    const planText = plan ? String(typeof plan.data === 'string' ? plan.data : JSON.stringify(plan.data || '')).slice(0, 8000) : '';
+    const candidates = _scopePackCandidates(__d._alloStudentSafeResources(__d.history).filter(h => h.type !== 'directions'), ids);
+    const order = __d.mbDirectionsDraft?.resourceOrder;
+    const customOrder = !__d.mbDirectionsDraft?.choiceBoard?.enabled && Array.isArray(order) && order.length > 0;
+    const packItems = customOrder ? order.map(entry => { const matches = candidates.filter(row => String(row.id) === entry?.resourceRef); return matches.length === 1 ? matches[0] : null; }).filter(Boolean) : candidates;
+    if (customOrder && (packItems.length !== order.length || order.length > 250 || new Set(order.map(e => e?.resourceRef)).size !== order.length)) { __d.addToast(__d.t('directions.order_missing') || 'Remove unavailable or repeated steps, or use collection order before saving.', 'info'); return; }
+    let _excerptBudget = 6000;
+    const manifest = packItems.map(it => { const _ex = _excerptBudget > 0 ? _excerptOf(it).slice(0, _excerptBudget) : ''; _excerptBudget -= _ex.length; return '- ' + String(it.title || it.type).slice(0, 120) + ' (' + it.type + ')' + (_ex ? ' — ' + _ex : ''); }).join('\n');
+    if (!planText && !manifest) { __d.addToast(__d.t('takehome.derive_nothing') || 'Nothing to draft from yet — generate a lesson plan or add resources first.', 'info'); return; }
+    const prompt = 'You write short, warm, student-facing assignment directions for a K-12 class.\n' + 'Write directions for students working through the resources below' + (planText ? ", guided by the teacher's lesson plan" : '') + '.\n' + 'RULES: Speak directly to the student ("you"). Short imperative steps in the order the resources should be used. Reference ONLY the student resources listed. 120 words max. Plain markdown: one intro paragraph, a numbered list with each step on its own line, and one encouraging closer. Put a blank line between the intro, the list, and the closer. Never run the numbered steps together in one paragraph. No headings.\n' + 'PRIVACY: Never mention accommodations, IEPs, disabilities, reading levels, groupings, or why any student might get different work.\n' + (customOrder ? 'Follow the exact order of the listed student resources. Do not add extra steps.\n' : '') + (manifest ? '\nSTUDENT RESOURCES:\n' + manifest + '\n' : '') + (planText ? '\nTEACHER LESSON PLAN (context only — never quote it or surface teacher-only details):\n"""\n' + planText + '\n"""\n' : '') + '\nReturn ONLY the directions markdown.';
+    const out = await __d.callGemini(prompt);
+    const body = String(out || '').trim();
+    if (!body) throw new Error('The draft came back empty.');
+    __d.setMbDirectionsDraft(prev => ({
+      ...(prev || {}),
+      body,
+      title: (prev && prev.title) || (__d.t('directions.title') || 'Lesson Directions'),
+      derivedFrom: plan ? plan.id : 'pack-manifest',
+    }));
+    __d.addToast(__d.t('takehome.derive_done') || 'Draft ready — review and edit before adding. You know your students; the AI does not.', 'success');
+  } catch (e) {
+    __d.warnLog('Directions draft failed', e);
+    __d.addToast((__d.t('takehome.derive_failed') || 'Drafting failed — write the directions manually, or try again: ') + (e?.message || e), 'error');
+  } finally {
+    __d.setDirectionsDeriving(false);
+  }
+};
 const sendPackHome = async (resourceIds = null) => {
       if (!__d.mbLive || !__d.mbConfig?.url) return;
       const candidates = _scopePackCandidates(__d._alloStudentSafeResources(__d.history), resourceIds);
@@ -10052,7 +10475,8 @@ const printQrSheet = (svg, heading, detail, modeLabel, fallbackCode = '') => {
       const rawLang = String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') || 'en';
       const isRtl = document.documentElement.dir === 'rtl';
       const cleanCode = String(fallbackCode || '').replace(/[^A-Z0-9-]/gi, '');
-      const html = `<!doctype html><html lang="${escapeHtml(rawLang)}"${isRtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapeHtml(heading)}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:Arial,sans-serif;background:#ffffff;color:#172033;text-align:center;padding:40px}h1{font-size:28px;margin:0 0 8px}.detail{font-size:18px;font-weight:700;margin-bottom:8px}.mode{font-weight:700;color:#6d28d9;margin-bottom:24px}.qr{width:360px;height:360px;margin:0 auto 24px}.qr svg{width:100%;height:100%}.code{font:900 52px/1.1 monospace;letter-spacing:.18em;margin:12px 0}.note{font-size:15px;color:#475569;margin-top:18px}@media print{body{padding:20px}}</style></head><body><main><h1>${escapeHtml(heading)}</h1><div class="detail">${escapeHtml(detail)}</div><div class="mode">${escapeHtml(modeLabel)}</div><div class="qr">${sanitizeSvgGraph(safeSvg)}</div>${cleanCode ? '<div>Fallback class code</div><div class="code">' + escapeHtml(cleanCode) + '</div>' : ''}<div class="note">Scan with a phone or tablet camera. If scanning is unavailable, ask the teacher for the link${cleanCode ? ' or class code' : ''}.</div></main></body></html>`;
+      const html = `<!doctype html><html lang="${escapeHtml(rawLang)}"${isRtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapeHtml(heading)}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:Arial,sans-serif;background:#ffffff;color:#172033;text-align:center;padding:40px}h1{font-size:28px;margin:0 0 8px}.detail{font-size:18px;font-weight:700;margin-bottom:8px}.mode{font-weight:700;color:#6d28d9;margin-bottom:24px}.qr{width:360px;height:360px;margin:0 auto 24px}.qr svg{width:100%;height:100%}.code{font:900 52px/1.1 monospace;letter-spacing:.18em;margin:12px 0}.note{font-size:15px;color:#475569;margin-top:18px}:focus-visible{outline:3px solid #4f46e5;outline-offset:2px}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}@media (forced-colors: active){body{background:Canvas;color:CanvasText}:focus-visible{outline:3px solid Highlight !important}}@media print{body{padding:20px}}</style></head><body><main><h1>${escapeHtml(heading)}</h1><div class="detail">${escapeHtml(detail)}</div><div class="mode">${escapeHtml(modeLabel)}</div><div class="qr">${sanitizeSvgGraph(safeSvg)}</div>${cleanCode ? '<div>Fallback class code</div><div class="code">' + escapeHtml(cleanCode) + '</div>' : ''}<div class="note">Scan with a phone or tablet camera. If scanning is unavailable, ask the teacher for the link${cleanCode ? ' or class code' : ''}.</div></main></body></html>`;
+      _announceHostHandlerStatus('Prepared printable QR sheet for ' + heading + '.');
       const downloadQrFallback = () => {
           try {
               const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -10075,7 +10499,7 @@ const printQrSheet = (svg, heading, detail, modeLabel, fallbackCode = '') => {
       try { popup.opener = null; } catch (_) {}
       try {
           if (typeof popup.document.open === 'function') popup.document.open();
-          popup.document.write(`<!doctype html><html lang="${escapeHtml(rawLang)}"${isRtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapeHtml(heading)}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:Arial,sans-serif;background:#ffffff;color:#172033;text-align:center;padding:40px}h1{font-size:28px;margin:0 0 8px}.detail{font-size:18px;font-weight:700;margin-bottom:8px}.mode{font-weight:700;color:#6d28d9;margin-bottom:24px}.qr{width:360px;height:360px;margin:0 auto 24px}.qr svg{width:100%;height:100%}.code{font:900 52px/1.1 monospace;letter-spacing:.18em;margin:12px 0}.note{font-size:15px;color:#475569;margin-top:18px}@media print{body{padding:20px}}</style></head><body><main><h1>${escapeHtml(heading)}</h1><div class="detail">${escapeHtml(detail)}</div><div class="mode">${escapeHtml(modeLabel)}</div><div class="qr">${sanitizeSvgGraph(safeSvg)}</div>${cleanCode ? '<div>Fallback class code</div><div class="code">' + escapeHtml(cleanCode) + '</div>' : ''}<div class="note">Scan with a phone or tablet camera. If scanning is unavailable, ask the teacher for the link${cleanCode ? ' or class code' : ''}.</div></main></body></html>`);
+          popup.document.write(html);
           popup.document.close();
           setTimeout(() => { try { popup.focus(); popup.print(); } catch (_) {} }, 250);
       } catch (_) {
@@ -10613,7 +11037,7 @@ const handleUpdateVisualLabel = (panelIdx, labelIdx, newText) => {
           data: { ...__d.generatedContent?.data, visualPlan: updatedPlan }
       };
       __d.setGeneratedContent(updatedContent);
-      __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+      _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const ensureSymbolBank = async () => {
       if (typeof window === 'undefined') return null;
@@ -10728,7 +11152,7 @@ const handlePreGenerateWordPictures = async ({ words, passageText, language, onP
           const updated = { ...__d.generatedContent, preparedWordImages: nextPrepared };
           __d.setGeneratedContent(updated);
           if (typeof __d.setHistory === 'function') {
-              __d.setHistory(prev => Array.isArray(prev) ? prev.map(item => item && item.id === resourceId ? updated : item) : prev);
+              _writeHistoryCopy(__d.generatedContent, updated);
           }
       }
       return { ok: !signal?.aborted, reason: signal?.aborted ? 'cancelled' : '', added, offlineCovered, alreadyPrepared, remaining: Math.max(0, needAi.length - added), total: candidates.length };
@@ -11085,7 +11509,7 @@ const openExportPreview = (mode = 'print', resourceIds = null) => {
     if (!selection.ready || (resourceIds !== null && !__d.getExportableHistory(selection.items).length)) return __d.reportBuilderResourceProblem();
     __d.setBuilderResourceIds(selection.ids);
     if (restoredDraft?.restoredFromProject) restoredDraft.restoredFromProject = false;
-    __d.requestExportPreviewModules();
+    __d.requestExportPreviewModules(selection.items, mode);
     __d.ensureExportLibraries();
     try { __d._builderOpenerElRef.current = document.activeElement; } catch (_) {}
     __d._builderDraftRestoreRef.current = false;
@@ -11335,16 +11759,11 @@ const exportCanvasRecoverySnapshot = async (candidate) => {
       if (!snapshot) return;
       if (__d.canvasRecoveryVaultState.enabled) {
           const confirmMessage = (__d.t('storage.export_a_readable_copy_this_file') || 'Export a readable copy? This file will not be encrypted, even though the device recovery workspace is protected.');
-          const confirmed = typeof __d.setConfirmDialog === 'function'
-              ? await new Promise(resolve => __d.setConfirmDialog({
-                  title: 'Export unencrypted copy?',
-                  message: confirmMessage,
-                  confirmText: 'Export copy',
-                  tone: 'warning',
-                  onConfirm: () => resolve(true),
-                  onCancel: () => resolve(false),
-              }))
-              : (typeof window !== 'undefined' && typeof window.confirm === 'function' ? window.confirm(confirmMessage) : false);
+          const confirmed = await _hhConfirmAction(confirmMessage, {
+              title: 'Export unencrypted copy?',
+              confirmText: 'Export copy',
+              tone: 'warning',
+          });
           if (!confirmed) return;
       }
       const project = {
@@ -11370,22 +11789,24 @@ const exportCanvasRecoverySnapshot = async (candidate) => {
           __d.addToast && __d.addToast('Could not export this recovery copy. Try again.', 'error');
       }
   };
-const executeExportFromPreview = async () => {
+const executeExportFromPreview = async (options = {}) => {
     if (__d.exportPreviewSource === 'history' && !__d.selectBuilderResources(__d.history, __d.builderResourceIds).ready) return __d.reportBuilderResourceProblem();
     __d._removeBuilderCropUi(); // the module serializes the live iframe — crop chrome must not ride along
     const _m = window.AlloModules && window.AlloModules.ExportHandlers;
     if (_m && typeof _m.executeExportFromPreview === 'function') {
       return _m.executeExportFromPreview({
+        builderViewFilter: options?.builderViewFilter,
+        builderSnapshot: options?.builderSnapshot,
         _docPipeline: __d._docPipeline, addToast: __d.addToast, t: __d.t,
         exportPreviewMode: __d.exportPreviewMode, exportPreviewRef: __d.exportPreviewRef,
         generateFullPackHTML: __d.generateFullPackHTML, getExportableHistory: __d.getBuilderExportableHistory, getSkippedResources: __d.getBuilderSkippedResources,
         sourceTopic: __d.sourceTopic, studentResponses: __d.studentResponses, exportConfig: __d.exportConfig, history: __d.getBuilderHistory(),
         callTTS: __d.callTTS, selectedVoice: __d.selectedVoice,
-        rosterKey: __d.rosterKey, recentQrShares: __d.recentQrShares,
+        get rosterKey() { return __d.quickRosterRef ? __d.quickRosterRef.current : __d.rosterKey; },
         stickers: __d.stickers, stickersMapRef: __d.stickersMapRef,
         generatedContent: __d.generatedContent,
         alloStableAssignmentId: __d.alloStableAssignmentId,
-        _alloResolveHostedShareMailbox: __d._alloResolveHostedShareMailbox,
+        _alloResolveExportMailboxTarget: __d._alloResolveExportMailboxTarget,
         setShowExportPreview: __d.setShowExportPreviewWrapped, handleExportSlides: (options = {}) => __d.handleExportSlides({ ...options, history: __d.getBuilderHistory() })
       });
     }
@@ -11608,11 +12029,12 @@ const handleQuizBulkOptionChange = (updates) => {
         if (!q || !Array.isArray(q.options)) return;
         const updatedQuestion = { ...q };
         const oldVal = updatedQuestion.options[u.optIdx];
-        const wasCorrect = oldVal === updatedQuestion.correctAnswer;
+        const wasCorrect = oldVal === updatedQuestion.correctAnswer && String(oldVal ?? '').trim() !== '';
         const newOpts = [...updatedQuestion.options];
         newOpts[u.optIdx] = u.newText;
         updatedQuestion.options = newOpts;
         if (wasCorrect) updatedQuestion.correctAnswer = u.newText;
+        if (oldVal !== u.newText) updatedQuestion.optionFeedback = [];
         updatedQuestion.factCheck = null;
         updatedQuestion.keyCheck = null;
         newQuestions[u.qIdx] = updatedQuestion;
@@ -11620,7 +12042,7 @@ const handleQuizBulkOptionChange = (updates) => {
     newData.questions = newQuestions;
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? { ...item, data: newData } : item));
+    _writeHistoryCopy(__d.generatedContent, item => ({ ...item, data: newData }));
   };
 const handleQuizImageRefine = (qIndex, target, optIndex, newDataUrl) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'quiz') return;
@@ -11663,7 +12085,7 @@ const handleQuizImageRefine = (qIndex, target, optIndex, newDataUrl) => {
     newData.questions = newQuestions;
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? { ...item, data: newData } : item));
+    _writeHistoryCopy(__d.generatedContent, item => ({ ...item, data: newData }));
   };
 const handleUpdateQuestionRoutingRules = (rulesByQ) => {
     if (!rulesByQ || typeof rulesByQ !== 'object') return;
@@ -11690,7 +12112,7 @@ const handleUpdateQuestionRoutingRules = (rulesByQ) => {
       if (!changed) return prev;
       const nextData = Object.assign({}, prev.data, { questions: nextQuestions });
       // Mirror to history so the saveHistory debounce picks it up.
-      __d.setHistory(h => h.map(item => item.id === prev.id ? Object.assign({}, item, { data: nextData }) : item));
+      _writeHistoryCopy(prev, item => ({ ...item, data: nextData }));
       return Object.assign({}, prev, { data: nextData });
     });
   };
@@ -11944,7 +12366,7 @@ const handleAddToMapList = (text) => {
     }
     const updatedContent = { ...__d.generatedContent, data: synchronizedData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
     __d.setMapAddInput('');
     __d.addToast(__d.t('toasts.concept_added', { text }) || `Added concept: ${text}`, "success");
   };
@@ -11966,7 +12388,7 @@ const handleTimelineChange = (index, field, value, isEn = false) => {
             : { ...data, progressionLabel: String(value || '') };
         const updatedContent = { ...__d.generatedContent, data: newData };
         __d.setGeneratedContent(updatedContent);
-        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+        _writeHistoryCopy(__d.generatedContent, updatedContent);
         return;
     }
     if (index === null && field === 'deliverySettings') {
@@ -11975,7 +12397,7 @@ const handleTimelineChange = (index, field, value, isEn = false) => {
         const newData = isArrayShape ? { items: data, deliverySettings: nextSettings } : { ...data, deliverySettings: nextSettings };
         const updatedContent = { ...__d.generatedContent, data: newData };
         __d.setGeneratedContent(updatedContent);
-        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+        _writeHistoryCopy(__d.generatedContent, updatedContent);
         return;
     }
     if (index === null && field === 'orderRule') {
@@ -11987,7 +12409,7 @@ const handleTimelineChange = (index, field, value, isEn = false) => {
         if (!ruledData || ruledData === data) return;
         const updatedContent = { ...__d.generatedContent, data: ruledData };
         __d.setGeneratedContent(updatedContent);
-        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+        _writeHistoryCopy(__d.generatedContent, updatedContent);
         return;
     }
     const currentItems = isArrayShape ? data : (data?.items || []);
@@ -12011,7 +12433,7 @@ const handleTimelineChange = (index, field, value, isEn = false) => {
     const newData = _timelineManualReconcile(isArrayShape ? newItems : { ...data, items: newItems }, { changed: textChanged ? [index] : [] });
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const handleTimelineDragOver = (e, index) => {
     e.preventDefault();
@@ -12048,7 +12470,7 @@ const handleTimelineMove = (fromIndex, toIndex) => {
     const newData = _timelineManualReconcile(isArrayShape ? renumberedItems : { ...data, items: renumberedItems }, { moved: _timelineMovedRange(fromIndex, toIndex) });
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
     __d.setDraggedTimelineIndex(null);
     __d.addToast(__d.t('timeline.moved_position', { position: toIndex + 1 }) || `Moved timeline item to position ${toIndex + 1}.`, 'info');
   };
@@ -12068,7 +12490,7 @@ const handleAddTimelineStep = () => {
     const newData = _timelineManualReconcile(isArrayShape ? newItems : { ...data, items: newItems }, {});
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
     setTimeout(() => {
         try {
             const rows = document.querySelectorAll('[data-timeline-row]');
@@ -12098,7 +12520,7 @@ const handleLessonPlanChange = (field, value, index = null) => {
               return { ...previous, data: { ...data, [field]: items } };
           }
           return { ...previous, data: { ...data, [field]: typeof value === 'function' ? value(data[field]) : value } };
-      });
+      }, { instanceId: __d.generatedContent._artifactInstanceId || '' });
   };
 const handleQuizOptionClick = (e, option, onAdvance) => {
       e.stopPropagation();
@@ -12487,7 +12909,10 @@ const handleExplainConceptSortItem = async (item, correctCategory, chosenCategor
 const handleNavigateResource = (direction) => {
       const filtered = __d.getFilteredHistory();
       if (!__d.generatedContent || filtered.length === 0) return;
-      const currentIndex = filtered.findIndex(item => item.id === __d.generatedContent.id);
+      const current = __d.generatedContent;
+      const instanceId = __d.getArtifactInstanceId?.(current) ?? current._artifactInstanceId;
+      const currentIndex = __d.findArtifactInstanceIndex?.(filtered, instanceId, current.id)
+          ?? filtered.findIndex(item => instanceId ? item._artifactInstanceId === instanceId : item.id === current.id);
       if (currentIndex === -1) return;
       const newIndex = direction === 'next' ? currentIndex + 1 : currentIndex - 1;
       if (newIndex >= 0 && newIndex < filtered.length) {
@@ -12531,16 +12956,21 @@ const handleNavigateResource = (direction) => {
 let _guidedPointerCleanup = null;
 const _showGuidedPointer = (target, label, reduceMotion) => {
   if (!target || typeof document === 'undefined') return;
+  _ensureHostHandlersA11yCss();
   if (_guidedPointerCleanup) _guidedPointerCleanup();
   if (!document.getElementById('allo-guided-pointer-style')) {
     const style = document.createElement('style');
     style.id = 'allo-guided-pointer-style';
     style.textContent = '.allo-guided-pointer-ring{outline:3px solid #f59e0b!important;outline-offset:3px!important;border-radius:10px}'
+      + '.allo-guided-pointer-ring:focus-visible{outline:3px solid #4f46e5!important;outline-offset:3px!important}'
       + '@media (prefers-reduced-motion:no-preference){.allo-guided-pointer-ring{animation:alloGuidedPulse 1s ease-in-out 3}}'
+      + '@media (prefers-reduced-motion: reduce){.allo-guided-pointer-ring,.allo-guided-pointer-label{animation:none!important;transition:none!important}}'
+      + '@media (forced-colors: active){.allo-guided-pointer-ring{outline:3px solid Highlight!important}.allo-guided-pointer-label{background:Canvas!important;color:CanvasText!important;border:2px solid CanvasText!important}}'
       + '@keyframes alloGuidedPulse{50%{outline-color:#fde68a;outline-offset:6px}}'
       + '.allo-guided-pointer-label{position:fixed;z-index:2147483000;pointer-events:none;background:#1e1b4b;color:#fff;font:700 13px/1.2 system-ui,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);border:2px solid #f59e0b}';
     document.head.appendChild(style);
   }
+  _announceHostHandlerStatus('Guided highlight: ' + label);
   const tag = document.createElement('div');
   tag.className = 'allo-guided-pointer-label';
   tag.setAttribute('aria-hidden', 'true');
@@ -12587,7 +13017,7 @@ const handleAnalysisTextChange = (value) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'analysis') return;
     const previousAnalysisText = (__d.generatedContent.data && __d.generatedContent.data.originalText) || '';
     if (value === previousAnalysisText) return;
-    __d._recordTextChange('analysis', __d.generatedContent.id, previousAnalysisText, value);
+    __d._recordTextChange('analysis', __d.generatedContent.id, previousAnalysisText, value, __d.generatedContent._artifactInstanceId);
     _followAnalysisInSourceBox(previousAnalysisText, value);
     const evidence = __d._getFreshTextComplexityEvidence(__d.generatedContent, value);
     const newData = {
@@ -12605,7 +13035,7 @@ const handleAnalysisTextChange = (value) => {
     if (updatedContent.levelCheck) delete updatedContent.levelCheck;
     if (updatedContent.alignmentCheck) delete updatedContent.alignmentCheck;
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const _applyTextDomain = (entry) => {
     if (entry.domain === 'input') {
@@ -12636,8 +13066,8 @@ const _applyTextDomain = (entry) => {
       if (updated.alignmentCheck) delete updated.alignmentCheck;
       return updated;
     };
-    __d.setHistory(prev => prev.map(item => (item && item.id === entry.id && item.type === entry.domain) ? patch(item) : item));
-    __d.setGeneratedContent(prev => (prev && prev.id === entry.id && prev.type === entry.domain) ? patch(prev) : prev);
+    _writeHistoryCopy({ id: entry.id, type: entry.domain, _artifactInstanceId: entry.instanceId }, patch);
+    __d.setGeneratedContent(prev => _textEntryMatches(entry, prev) ? patch(prev) : prev);
   };
 const _shiftTextStack = (from, to, verb) => {
     const h = __d.textUndoRef.current;
@@ -12646,7 +13076,7 @@ const _shiftTextStack = (from, to, verb) => {
       const cur = __d._readTextDomain(entry);
       if (!cur.ok) continue;                       // artifact was deleted — skip to the next step
       if (cur.value === entry.value) continue;     // no-op step — keep walking
-      to.push({ domain: entry.domain, id: entry.id, value: cur.value });
+      to.push({ ...entry, value: cur.value });
       h.lastKey = null; h.burstUntil = 0;          // an undo/redo always ends the typing burst
       _applyTextDomain(entry);
       const label = __d._textDomainLabel(entry.domain);
@@ -12666,7 +13096,7 @@ const handleBrainstormChange = (index, field, value) => {
       newData.push(value && typeof value === 'object' ? value : { kind: 'idea', title: 'New Activity', description: '', connection: '' });
       const updatedContent = { ...__d.generatedContent, data: newData };
       __d.setGeneratedContent(updatedContent);
-      __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+      _writeHistoryCopy(__d.generatedContent, updatedContent);
       return;
     }
     if (field === 'remove-card') {
@@ -12674,7 +13104,7 @@ const handleBrainstormChange = (index, field, value) => {
         newData.splice(index, 1);
         const updatedContent = { ...__d.generatedContent, data: newData };
         __d.setGeneratedContent(updatedContent);
-        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+        _writeHistoryCopy(__d.generatedContent, updatedContent);
       }
       return;
     }
@@ -12687,7 +13117,7 @@ const handleBrainstormChange = (index, field, value) => {
       : next;
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const handleOpenActivityInStudio = (index) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'brainstorm' || !__d.generatedContent.data || !__d.generatedContent.data[index]) return;
@@ -12744,7 +13174,7 @@ const handleAnalyzePOS = () => {
     const parsedData = __d.parseTaggedContent(textToAnalyze);
     const updatedContent = { ...__d.generatedContent, immersiveData: parsedData, immersiveSource: String(__d.generatedContent.data || ''), posEnriched: false };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
     __d.setIsImmersiveReaderActive(true);
   };
 const _canUseScaffoldAi = () => {
@@ -12804,13 +13234,21 @@ const _isScaffoldContributionNonEffort = (deltaText) => {
      const meaningful = tokens.filter(w => w.length >= 2 && !filler.has(w));
      return meaningful.length === 0;
   };
+const _scaffoldSessionMatches = (session, item) => !!session && !!item && session.resourceId != null
+    && String(session.resourceId) === String(item.id) && (!session.instanceId || session.instanceId === item._artifactInstanceId);
+const _scaffoldStillPresent = resource => {
+    const state = __d._resourceMutationStateRef?.current;
+    if (!state || !resource?._artifactInstanceId) return true;
+    const matches = item => item?.type === 'sentence-frames' && item._artifactInstanceId === resource._artifactInstanceId;
+    return matches(state.generatedContent) || state.history?.some(matches);
+};
 const launchGradingSession = () => {
      if (!_canUseScaffoldAi()) {
          if (typeof __d.addToast === 'function') __d.addToast(_scaffoldTr('scaffolds.feedback_ai_unavailable', 'AI draft feedback is currently unavailable.'), 'info');
          return;
      }
      let initialText = '';
-     const responses = __d.studentResponses[__d.generatedContent?.id] || {};
+     const responses = __d.studentResponses[__d.getArtifactResponseId?.(__d.generatedContent) ?? __d.generatedContent?.id] || {};
      if (__d.generatedContent?.type === 'sentence-frames' && __d.generatedContent?.data) {
          if (__d.generatedContent?.data.mode === 'list') {
              initialText = (__d.generatedContent?.data.items || [])
@@ -12835,7 +13273,7 @@ const launchGradingSession = () => {
      const resourceId = __d.generatedContent?.id ?? null;
      const current = __d.gradingSession;
      // Re-launching an open check on the same scaffold must not wipe the draft in progress.
-     if (current && current.isOpen && resourceId != null && String(current.resourceId) === String(resourceId) && current.status !== 'mastery') return;
+     if (current?.isOpen && _scaffoldSessionMatches(current, __d.generatedContent) && current.status !== 'mastery') return;
      __d.setGradingSession({
         isOpen: true,
         status: 'writing',
@@ -12844,23 +13282,36 @@ const launchGradingSession = () => {
         feedback: null,
         draftCount: 1,
         resourceId,
+        instanceId: __d.generatedContent?._artifactInstanceId || '',
         sessionId: Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
      });
   };
 const submitGradingSession = async () => {
     const session = __d.gradingSession;
-    if (!session || !session.draftText) return;
+    if (!session || !session.draftText || session.status === 'grading') return;
     if (!_canUseScaffoldAi()) {
         if (typeof __d.addToast === 'function') __d.addToast(_scaffoldTr('scaffolds.feedback_ai_unavailable', 'AI draft feedback is currently unavailable.'), 'info');
         return;
     }
     const resourceId = session.resourceId != null ? session.resourceId : (__d.generatedContent?.id ?? null);
-    const isSameSession = prev => !!prev && prev.sessionId === session.sessionId && String(prev.resourceId) === String(session.resourceId);
+    const isSameSession = prev => !!prev && prev.sessionId === session.sessionId
+        && String(prev.resourceId) === String(session.resourceId) && prev.instanceId === session.instanceId;
     const state = (__d._resourceMutationStateRef && __d._resourceMutationStateRef.current) || {};
-    const resource = (Array.isArray(state.history) ? state.history : []).find(item => item && String(item.id) === String(resourceId))
-        || [state.generatedContent, __d.generatedContent].find(item => item && String(item.id) === String(resourceId));
+    const target = { resourceId, instanceId: session.instanceId };
+    const matches = item => item?.type === 'sentence-frames' && _scaffoldSessionMatches(target, item);
+    const resource = (Array.isArray(state.history) ? state.history : []).find(matches)
+        || [state.generatedContent, __d.generatedContent].find(matches);
+    if (session.instanceId && !resource) return;
+    const stillHere = _sameWorkspace();
+    const responseId = __d.getArtifactResponseId?.(resource) ?? resourceId;
     const submittedDraft = session.status === 'revision' ? (Number(session.draftCount) || 1) + 1 : (Number(session.draftCount) || 1);
     const draftText = session.draftText;
+    const stillCurrent = () => {
+        const current = __d._resourceMutationStateRef?.current;
+        const live = current && 'gradingSession' in current ? current.gradingSession : __d.gradingSession;
+        return stillHere() && _scaffoldStillPresent(resource) && isSameSession(live) && live.isOpen !== false && live.draftText === draftText;
+    };
+    if (!stillCurrent()) return;
     const resumeStatus = session.status === 'revision' ? 'revision' : 'writing';
     // Pass-0 bare-frame-echo & non-effort gate: strip teacher-authored scaffold text
     // so untouched frames or "idk"/"asdf" blanks never consume AI calls or earn Mastery XP.
@@ -12891,10 +13342,11 @@ const submitGradingSession = async () => {
         // A revision is graded beside the draft it revises, so "improved" can be checked.
         const previousDraft = session.status === 'revision' ? String(session.previousDraft || '') : '';
         const result = await __d.handleMasteryGrading(draftText, rubric, topic, { draftCount: submittedDraft, previousDraft });
+        if (!stillCurrent()) return;
         const mastered = result.status === 'mastery' || result.status === 'supported_criteria_met';
         let xpAwarded = null;
         if (mastered && resourceId != null) {
-            const awarded = __d.handleScoreUpdate(100, "Supported Draft", resourceId);
+            const awarded = __d.handleScoreUpdate(100, "Supported Draft", responseId);
             xpAwarded = typeof awarded === 'number' ? awarded : null;
         }
         if (resourceId != null && typeof __d.setStudentResponses === 'function') {
@@ -12908,8 +13360,8 @@ const submitGradingSession = async () => {
             };
             __d.setStudentResponses(prev => {
                 const safePrev = (prev && typeof prev === 'object') ? prev : {};
-                const curBucket = (safePrev[resourceId] && typeof safePrev[resourceId] === 'object') ? safePrev[resourceId] : {};
-                return { ...safePrev, [resourceId]: { ...curBucket, __masteryDraft: masteryRecord } };
+                const curBucket = (safePrev[responseId] && typeof safePrev[responseId] === 'object') ? safePrev[responseId] : {};
+                return { ...safePrev, [responseId]: { ...curBucket, __masteryDraft: masteryRecord } };
             });
         }
         __d.setGradingSession(prev => isSameSession(prev) ? {
@@ -12929,6 +13381,7 @@ const submitGradingSession = async () => {
             __d.addToast(__d.t('toasts.feedback_revisions'), "info");
         }
     } catch (e) {
+        if (!stillCurrent()) return;
         __d.warnLog("Unhandled error:", e);
         __d.addToast((e && e.message) || _scaffoldTr('scaffolds.grading_failed', 'Grading failed.'), "error");
         __d.setGradingSession(prev => isSameSession(prev) ? { ...prev, status: resumeStatus } : prev);
@@ -12972,7 +13425,7 @@ const _alloUpdateBrainstormActivity = (index, updater) => {
       const nextActivity = typeof updater === 'function' ? updater(activity, previous) : activity;
       if (!nextActivity || nextActivity === activity) return previous;
       const updatedContent = { ...previous, data: previous.data.map((item, itemIndex) => itemIndex === index ? nextActivity : item) };
-      __d.setHistory(prev => prev.map(item => item.id === previous.id ? updatedContent : item));
+      _writeHistoryCopy(previous, updatedContent);
       return updatedContent;
     });
   };
@@ -13006,11 +13459,17 @@ const _alloCheckpointSupports = () => {
       return Array.from(seen).filter(k => allowed.indexOf(k) >= 0).sort();
   };
 const handleResetScaffolds = () => {
-      if (!__d.generatedContent?.id) return;
+      const resource = __d.generatedContent;
+      const id = __d.getArtifactResponseId?.(resource) ?? resource?.id;
+      if (id == null) return;
+      const stillHere = _sameWorkspace();
       __d.setConfirmDialog({ message: __d.t('scaffolds.reset_confirm') || 'Reset all answers?', onConfirm: () => {
+          if (!stillHere() || !_scaffoldStillPresent(resource)) return;
+          __d.setGradingSession(prev => _scaffoldSessionMatches(prev, resource)
+              ? { isOpen: false, status: 'writing', draftText: '', previousDraft: '', feedback: null, draftCount: 1 } : prev);
           __d.setStudentResponses(prev => {
               const newState = { ...prev };
-              delete newState[__d.generatedContent.id];
+              delete newState[id];
               return newState;
           });
           __d.addToast(__d.t('scaffolds.answers_cleared'), "info");
@@ -13053,10 +13512,20 @@ const recordGameCompletion = (resourceId, gameType, data) => {
           completedAt: new Date().toISOString(),
           ...data
       };
-      __d.setGameCompletions(prev => ({
-          ...prev,
-          [gameType]: [...(prev[gameType] || []), entry]
-      }));
+      const round = (gameType === 'matching' || gameType === 'wordScramble') && data?.roundProgress;
+      __d.setGameCompletions(prev => {
+          const entries = Array.isArray(prev[gameType]) ? prev[gameType] : [];
+          // A second check updates the original result. Moving completedAt
+          // would let yesterday's activity satisfy a new assignment.
+          const index = round?.id ? entries.findIndex(old =>
+              old?.resourceId === entry.resourceId && old?.roundProgress?.id === round.id) : -1;
+          if (index < 0) return { ...prev, [gameType]: [...entries, entry] };
+          if (entries[index].roundProgress.checks >= round.checks) return prev;
+          const revised = entries.slice();
+          revised[index] = { ...entry, completedAt: entries[index].completedAt };
+          return { ...prev, [gameType]: revised };
+      });
+      if ((round && !round.finishedNow) || /Attempt$/.test(gameType)) return;
       try {
           const winOnlyGames = new Set(['bingo', 'crossword', 'memory']);
           const isPerfect = (data && data.isPerfect === true) || winOnlyGames.has(gameType);
@@ -13379,8 +13848,100 @@ const evaluateMathExpression = (expr) => {
       if (!expr || typeof expr !== 'string') return null;
       const sanitized = expr.replace(/[^0-9+\-*/().%^ ]/g, '');
       if (!sanitized.trim()) return null;
-      const jsExpr = sanitized.replace(/\^/g, '**');
-      const result = Function('"use strict"; return (' + jsExpr + ')')();
+      const tokens = [];
+      let i = 0;
+      while (i < sanitized.length) {
+        const ch = sanitized[i];
+        if (ch === ' ') { i += 1; continue; }
+        if ((ch >= '0' && ch <= '9') || ch === '.') {
+          let num = '';
+          let dots = 0;
+          while (i < sanitized.length && ((sanitized[i] >= '0' && sanitized[i] <= '9') || sanitized[i] === '.')) {
+            if (sanitized[i] === '.') dots += 1;
+            num += sanitized[i];
+            i += 1;
+          }
+          if (dots > 1 || num === '.') return null;
+          const val = Number(num);
+          if (!isFinite(val)) return null;
+          tokens.push({ t: 'num', v: val });
+        } else if (ch === '*' && sanitized[i + 1] === '*') {
+          tokens.push({ t: 'op', v: '^' });
+          i += 2;
+        } else if ('+-*/%^()'.indexOf(ch) >= 0) {
+          tokens.push({ t: ch === '(' || ch === ')' ? ch : 'op', v: ch });
+          i += 1;
+        } else {
+          return null;
+        }
+        if (tokens.length > 256) return null;
+      }
+      if (!tokens.length) return null;
+      let pos = 0;
+      let depth = 0;
+      const peek = () => tokens[pos] || null;
+      const parseExpr = () => {
+        let left = parseTerm();
+        while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+          const op = tokens[pos++].v;
+          const right = parseTerm();
+          left = op === '+' ? left + right : left - right;
+        }
+        return left;
+      };
+      const parseTerm = () => {
+        let left = parseUnary();
+        while (peek() && peek().t === 'op' && (peek().v === '*' || peek().v === '/' || peek().v === '%')) {
+          const op = tokens[pos++].v;
+          const right = parseUnary();
+          if (op === '*') left *= right;
+          else if (op === '/') left /= right;
+          else left %= right;
+        }
+        return left;
+      };
+      const parseUnary = () => {
+        if (++depth > 64) throw new Error('depth');
+        try {
+          if (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+            const op = tokens[pos++].v;
+            const v = parseUnary();
+            return op === '-' ? -v : +v;
+          }
+          return parsePower();
+        } finally {
+          depth -= 1;
+        }
+      };
+      const parsePower = () => {
+        const base = parsePrimary();
+        if (peek() && peek().t === 'op' && peek().v === '^') {
+          pos += 1;
+          const exp = parseUnary();
+          return Math.pow(base, exp);
+        }
+        return base;
+      };
+      const parsePrimary = () => {
+        const tok = peek();
+        if (!tok) throw new Error('eof');
+        if (tok.t === 'num') { pos += 1; return tok.v; }
+        if (tok.t === '(') {
+          pos += 1;
+          if (++depth > 64) throw new Error('depth');
+          try {
+            const val = parseExpr();
+            if (!peek() || peek().t !== ')') throw new Error('paren');
+            pos += 1;
+            return val;
+          } finally {
+            depth -= 1;
+          }
+        }
+        throw new Error('token');
+      };
+      const result = parseExpr();
+      if (pos !== tokens.length) return null;
       return typeof result === 'number' && isFinite(result) ? Math.round(result * 10000) / 10000 : null;
     } catch { return null; }
   };
@@ -13639,11 +14200,11 @@ const loadProjectFromText = async (rawText, name, loadOptions) => {
       return { success: false, error: errMsg };
     }
   };
-const loadProjectFromJson = async (parsed) => {
+const loadProjectFromJson = async (parsed, successMessage) => {
     try {
       const jsonString = JSON.stringify(parsed);
       const fileName = (parsed && parsed.title ? parsed.title : 'community-lesson') + '.json';
-      return await loadProjectFromText(jsonString, fileName);
+      return await loadProjectFromText(jsonString, fileName, typeof successMessage === 'string' ? { successMessage } : undefined);
     } catch (err) {
       __d.addToast && __d.addToast(__d.t('toasts.failed_load_lesson') + (err && err.message), 'error');
       return { success: false };
@@ -13736,7 +14297,7 @@ const handleRemoveFrayerImage = () => {
     const { frayerExampleImage, ...rest } = data;
     const updatedContent = { ...__d.generatedContent, data: rest };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
     __d.addToast(__d.t('toasts.frayer_image_removed'), 'info');
   };
 const handleReflectionChange = (rIndex, value, isEn = false) => {
@@ -13754,7 +14315,7 @@ const handleReflectionChange = (rIndex, value, isEn = false) => {
     newData.reflections = newReflections;
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const handleCopyBlueprintDiagnostics = async () => {
     const diagnostic = __d.buildSanitizedBlueprintDiagnostic();
@@ -13817,7 +14378,7 @@ const handleLockTimelineMode = (nextMode) => {
         if (nextMode === 'auto') {
             const updated = { ...__d.generatedContent, data: { ...data, autoDetected: true } };
             __d.setGeneratedContent(updated);
-            __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updated : item));
+            _writeHistoryCopy(__d.generatedContent, updated);
             __d.setTimelineMode('auto');
             __d.addToast(__d.t('timeline.mode_auto_unlocked') || 'Sequence type set to Auto-detect.', 'info');
             return;
@@ -13831,7 +14392,7 @@ const handleLockTimelineMode = (nextMode) => {
         }
         const updated = { ...__d.generatedContent, data: nextData };
         __d.setGeneratedContent(updated);
-        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updated : item));
+        _writeHistoryCopy(__d.generatedContent, updated);
         __d.setTimelineMode(nextMode);
         const lbl = nextDef?.label || nextMode;
         __d.addToast(__d.t('timeline.mode_updated', { mode: lbl }) || `Sequence type: ${lbl}`, 'success');
@@ -13841,7 +14402,7 @@ const handleLockTimelineMode = (nextMode) => {
     const unlocking = data.autoDetected === false;
     const updated = { ...__d.generatedContent, data: { ...data, autoDetected: unlocking } };
     __d.setGeneratedContent(updated);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updated : item));
+    _writeHistoryCopy(__d.generatedContent, updated);
     __d.setTimelineMode(unlocking ? 'auto' : data.mode);
     const lbl = __d.TIMELINE_MODE_DEFINITIONS[data.mode]?.label || data.mode;
     __d.addToast(unlocking ? (__d.t('timeline.mode_auto_unlocked') || 'Sequence type unlocked (Auto-detect).') : (__d.t('timeline.mode_locked', { mode: lbl }) || `Mode set: ${lbl}`), unlocking ? 'info' : 'success');
@@ -13856,7 +14417,7 @@ const handleDeleteTimelineStep = (index) => {
     const newData = _timelineManualReconcile(isArrayShape ? newItems : { ...data, items: newItems }, {});
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const handleConceptSpacePersist = (arrangement, key = 'conceptSpace', resourceId) => {
       const active = __d.generatedContent;
@@ -13865,9 +14426,10 @@ const handleConceptSpacePersist = (arrangement, key = 'conceptSpace', resourceId
       const storeKey = (key === 'conceptSpaceLive' || key === 'memoryPalace' || key === 'conceptArt' || key === 'constellation') ? key : 'conceptSpace';
       // Learner work (including a teacher previewing as a student) never edits the teacher's resource.
       if (!__d.isTeacherMode) {
+        const responseId = active && String(active.id) === id ? (__d.getArtifactResponseId?.(active) ?? id) : id;
         __d.setStudentResponses(prev => {
-          const own = (prev && prev[id]) || {};
-          return { ...prev, [id]: { ...own, organizerWork: { ...(own.organizerWork || {}), [storeKey]: arrangement || null } } };
+          const own = (prev && prev[responseId]) || {};
+          return { ...prev, [responseId]: { ...own, organizerWork: { ...(own.organizerWork || {}), [storeKey]: arrangement || null } } };
         });
         return;
       }
@@ -13876,7 +14438,7 @@ const handleConceptSpacePersist = (arrangement, key = 'conceptSpace', resourceId
         const newData = { ...item.data };
         if (arrangement) newData[storeKey] = arrangement; else delete newData[storeKey];
         return { ...item, data: newData };
-      });
+      }, { instanceId: active && String(active.id) === id ? active._artifactInstanceId || '' : '' });
   };
 const launchInteractiveFlashcards = (mode = 'standard') => {
       __d.setFlashcardMode(mode);
@@ -13913,6 +14475,14 @@ const handleGlossaryChange = (index, field, value, lang = null) => {
             ...(updatedItem.etymologyByLang && typeof updatedItem.etymologyByLang === 'object' && !Array.isArray(updatedItem.etymologyByLang) ? updatedItem.etymologyByLang : {}),
             [lang]: value
         };
+    } else if (field === 'exampleByLang' && lang) {
+        const nextEx = {
+            ...(updatedItem.exampleByLang && typeof updatedItem.exampleByLang === 'object' && !Array.isArray(updatedItem.exampleByLang) ? updatedItem.exampleByLang : {})
+        };
+        if (value === undefined || value === '') delete nextEx[lang];
+        else nextEx[lang] = value;
+        if (Object.keys(nextEx).length > 0) updatedItem.exampleByLang = nextEx;
+        else delete updatedItem.exampleByLang;
     } else if (lang) {
         updatedItem.translations = {
             ...updatedItem.translations,
@@ -13953,7 +14523,7 @@ const handleGlossaryChange = (index, field, value, lang = null) => {
     newData[index] = updatedItem;
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const handleGlossarySelectionChange = (index) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'glossary') return;
@@ -13966,7 +14536,7 @@ const handleGlossarySelectionChange = (index) => {
       : { ...newData[index], isSelected: next };
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const handleGlossarySelectAll = (e) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'glossary') return;
@@ -13978,7 +14548,7 @@ const handleGlossarySelectAll = (e) => {
     ));
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 // Deletion receipts restore only the removed entry or media fields. Replaying a
 // resource snapshot here would silently discard edits made after the deletion.
@@ -14148,10 +14718,23 @@ const handleContentMouseUp = () => {
       try { sel.removeAllRanges(); } catch (_) {}
       __d.playSound('click');
   };
+// Both requests can finish after an edit, a switch between identical copies,
+// or a new project that reuses the previous resource IDs.
+const _readingRequestGuard = () => {
+    const source = __d.generatedContent;
+    const workspace = __d.workspaceReplacementGenerationRef?.current;
+    const edits = __d.textUndoRef?.current;
+    return () => {
+      const live = _revisionLive();
+      return workspace === __d.workspaceReplacementGenerationRef?.current
+        && edits === __d.textUndoRef?.current && source === (live ? live.generatedContent : __d.generatedContent);
+    };
+};
 const handleCheckAlignment = async () => {
     const api = __d.getSimplifiedRigorApi();
     if (!api) return;
     return api.checkAlignment({
+      isCurrent: _readingRequestGuard(),
       generatedContent: __d.generatedContent, gradeLevel: __d.gradeLevel, leveledTextLanguage: __d.leveledTextLanguage, outputLanguagePreference: __d.outputLanguagePreference, nativeLanguageDefaultsVersion: __d.nativeLanguageDefaultsVersion || 0, appLanguage: __d.appLanguage || __d.currentUiLanguage, activeResolvedStandardsContext: __d.activeResolvedStandardsContext,
       standardsInput: __d.standardsInput, targetStandards: __d.targetStandards, alloBotRef: __d.alloBotRef, t: __d.t, addToast: __d.addToast, setIsCheckingAlignment: __d.setIsCheckingAlignment,
       callGemini: __d.callGemini, cleanJson: __d.cleanJson, setGeneratedContent: __d.setGeneratedContent, setHistory: __d.setHistory, speak: __d.speak, warnLog: __d.warnLog, setError: __d.setError
@@ -14161,6 +14744,7 @@ const handleRegenerateWithRigor = async () => {
     const api = __d.getSimplifiedRigorApi();
     if (!api) return;
     return api.regenerateWithRigor({
+      isCurrent: _readingRequestGuard(),
       generatedContent: __d.generatedContent, setIsProcessing: __d.setIsProcessing, splitReferencesFromBody: __d.splitReferencesFromBody, extractSourceTextForProcessing: __d.extractSourceTextForProcessing,
       activeResolvedStandardsContext: __d.activeResolvedStandardsContext, standardsInput: __d.standardsInput, targetStandards: __d.targetStandards, gradeLevel: __d.gradeLevel,
       leveledTextLanguage: __d.leveledTextLanguage, outputLanguagePreference: __d.outputLanguagePreference, nativeLanguageDefaultsVersion: __d.nativeLanguageDefaultsVersion || 0, appLanguage: __d.appLanguage || __d.currentUiLanguage, translationTargetChoices: __d.translationTargetChoices, currentUiLanguage: __d.currentUiLanguage, selectedLanguages: __d.selectedLanguages,
@@ -14169,40 +14753,62 @@ const handleRegenerateWithRigor = async () => {
       addToast: __d.addToast, t: __d.t, warnLog: __d.warnLog, setError: __d.setError
     });
   };
+const _textEntryMatches = (entry, item) => item && item.id === entry.id && item.type === entry.domain
+    && (!entry.instanceId || item._artifactInstanceId === entry.instanceId);
 const _readTextDomain = (entry) => {
     const live = __d._textUndoLiveRef.current;
     if (entry.domain === 'input') return { ok: true, value: live.inputText || '' };
-    const item = (live.history || []).find(it => it && it.id === entry.id && it.type === entry.domain);
-    if (!item) return { ok: false };
+    const matches = (live.history || []).filter(item => _textEntryMatches(entry, item));
+    if (matches.length !== 1) return { ok: false };
+    const item = matches[0];
     if (entry.domain === 'analysis') return { ok: true, value: (item.data && item.data.originalText) || '' };
     return { ok: true, value: typeof item.data === 'string' ? item.data : '' };
   };
-const handleScaffoldChange = (index, field, value, isEn = false) => {
-    if (!__d.generatedContent || __d.generatedContent.type !== 'sentence-frames') return;
-    const newData = { ...__d.generatedContent?.data };
-    if (newData.mode === 'list') {
-        const newItems = [...newData.items];
-        const updatedItem = { ...newItems[index] };
-        if (isEn) {
-            updatedItem.text_en = value;
-        } else {
-            updatedItem.text = value;
-        }
-        newItems[index] = updatedItem;
-        newData.items = newItems;
-    }
-    const updatedContent = { ...__d.generatedContent, data: newData };
-    __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+const updateScaffoldData = change => {
+    const resource = __d.generatedContent;
+    if (resource?.type !== 'sentence-frames') return;
+    return __d.onUpdateResource(resource.id, previous => {
+        if (previous.type !== 'sentence-frames') return previous;
+        const data = change(previous.data || {});
+        return data === previous.data ? previous : { ...previous, data };
+    }, { instanceId: resource._artifactInstanceId || '' });
   };
-const handleScaffoldTextChange = (field, value) => {
-     if (!__d.generatedContent || __d.generatedContent.type !== 'sentence-frames') return;
-     const newData = { ...__d.generatedContent?.data };
-     newData[field] = value;
-     const updatedContent = { ...__d.generatedContent, data: newData };
-     __d.setGeneratedContent(updatedContent);
-     __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
-  }
+const handleScaffoldChange = (index, field, value, isEn = false) => {
+    updateScaffoldData(data => {
+        if (data.mode !== 'list' || !Array.isArray(data.items) || !data.items[index]) return data;
+        const items = data.items.slice();
+        items[index] = { ...items[index], [isEn || field === 'text_en' ? 'text_en' : 'text']: value };
+        return { ...data, items };
+    });
+  };
+const handleScaffoldTextChange = (field, value, options) => {
+    const removed = field === 'items' ? options?.removedIndex : undefined;
+    const applied = updateScaffoldData(data => {
+        if (removed != null) {
+            if (data.mode !== 'list' || !Array.isArray(data.items) || !Array.isArray(value)
+                || data.items.length !== value.length + 1 || !Number.isInteger(removed) || removed < 0 || removed >= data.items.length) return data;
+            return { ...data, items: data.items.filter((_, i) => i !== removed) };
+        }
+        const next = { ...data, [field]: value };
+        if (field === 'mode' && value === 'paragraph' && typeof next.text !== 'string') next.text = '';
+        if (field === 'mode' && value === 'list' && !Array.isArray(next.items)) next.items = [];
+        return next;
+    });
+    if (!applied || removed == null || typeof __d.setStudentResponses !== 'function') return;
+    // List answers use prompt positions. Shift only those keys, leaving blank
+    // rows blank and preserving paragraph answers and saved draft metadata.
+    const id = __d.getArtifactResponseId?.(__d.generatedContent) ?? __d.generatedContent.id;
+    __d.setStudentResponses(previous => {
+        const answers = previous?.[id];
+        if (!answers || typeof answers !== 'object') return previous;
+        const next = { ...answers };
+        for (let i = removed; i <= value.length; i++) {
+            if (i < value.length && Object.prototype.hasOwnProperty.call(answers, i + 1)) next[i] = answers[i + 1];
+            else delete next[i];
+        }
+        return { ...previous, [id]: next };
+    });
+  };
 const setWordSoundsTtsSpeed = value => {
     const resource = __d.latestWordSoundsResourceRef.current;
     // Decline a control callback from the player that a newer delivery replaced.
@@ -14280,14 +14886,15 @@ const refineSourceSuggestion = async (instruction, text) => {
       __d.setGenerationStep('');
     }
   };
-const connectMailboxForSetup = () => {
+const connectMailboxForSetup = (candidate) => {
       if (__d.mbSetupConnectPromiseRef.current) return __d.mbSetupConnectPromiseRef.current;
       const request = __d.mbPendingHostRequestRef.current;
       const generation = __d.mbHostRequestGenerationRef.current;
       const attempt = (async () => {
           try {
-              const connected = await __d.connectMailbox();
-              if (connected?.url && connected?.admin && request
+              const connected = candidate?.url && typeof candidate.admin === 'string'
+                  ? await __d.connectMailbox(candidate) : await __d.connectMailbox();
+              if (connected?.url && connected?.admin && request && !connected.admin.startsWith('lite1_') && connected.driveVerified === true
                   && generation === __d.mbHostRequestGenerationRef.current
                   && __d.mbPendingHostRequestRef.current === request && __d.hostPackOnMailboxRef.current) {
                   await __d.hostPackOnMailboxRef.current(request.resourceIds, {
@@ -14524,6 +15131,7 @@ const handleLoadProject = (e, loadOptions) => {
     // Each import owns its captured response map until its lifecycle succeeds.
     // Project files must restore work independently of this browser's autosave.
     let importedResponses = null;
+    let importedChecklists = null;
     const captureImportedResponses = (rawData) => {
       const responses = rawData && Object.prototype.hasOwnProperty.call(rawData, 'responses') ? rawData.responses : {};
       const isRecord = value => !!value && typeof value === 'object' && !Array.isArray(value)
@@ -14547,6 +15155,7 @@ const handleLoadProject = (e, loadOptions) => {
     try { return _m.handleLoadProject(e, {
         preserveMode: !!(loadOptions && loadOptions.preserveMode),
         fromHandoff: !!(loadOptions && loadOptions.fromHandoff),
+        successMessage: loadOptions?.successMessage,
         restoreBuilderDraft: __d._restoreBuilderDraftFromProject,
         setStudentProgressLog: __d.setStudentProgressLog,
         setGuidedStep: __d.setGuidedStep,
@@ -14585,6 +15194,11 @@ const handleLoadProject = (e, loadOptions) => {
         setEnableFactionResources: __d.setEnableFactionResources,
         setFactionResourceMode: __d.setFactionResourceMode,
         setStudentNickname: __d.setStudentNickname,
+        initialAdventure: __d.ADVENTURE_INITIAL,
+        importedStudentProjectRef: __d.importedStudentProjectRef,
+        startLearnerWorkspace: __d.startLearnerWorkspace,
+        studentFileView: __d.isTeacherMode === false &&
+            (__d.isStudentLinkMode === true || __d.importedStudentProjectRef?.current === true),
         setAdventureState: __d.setAdventureState,
         setHasSavedAdventure: __d.setHasSavedAdventure,
         setGameCompletions: __d.setGameCompletions,
@@ -14605,6 +15219,15 @@ const handleLoadProject = (e, loadOptions) => {
         setSelectedLanguages: __d.setSelectedLanguages,
         setExportConfig: __d.setExportConfig,
         setPersistedLessonDNA: __d.setPersistedLessonDNA,
+        restoreProjectSource: lessonDNA => {
+            // Replacing the open source does not erase saved teacher preferences.
+            __d.setPersistedLessonDNAState(lessonDNA);
+            __d.setSourceRecord(null);
+            __d.setSourceReplacement(null);
+            __d.setSourceCheckText(null);
+            __d.setSourceViewOpen(false);
+            __d.setSourceProjectRevision?.(revision => revision + 1);
+        },
         setFluencyAssessments: __d.setFluencyAssessments,
         setFlashcardEngagement: __d.setFlashcardEngagement,
         setTimeOnTask: __d.setTimeOnTask,
@@ -14618,7 +15241,39 @@ const handleLoadProject = (e, loadOptions) => {
         setSessionCounter: __d.setSessionCounter,
         setExternalCBMScores: __d.setExternalCBMScores,
         setResearchMode: __d.setResearchMode,
-        setHistory: __d.setHistory,
+        setHistory: rows => {
+            // Only hydrated rows know which copy owns the old id. Resolve that
+            // before the post-import math reset restores this file's work.
+            const migrate = window.AlloArtifactIdentity?.mathWorkForHistory;
+            // A public id with no owner in this file could otherwise be claimed
+            // by an unrelated worksheet imported later.
+            const included = __d.importedStudentProjectRef?.current
+                ? new Set(rows.filter(row => row != null).map(row => String(__d.getArtifactResponseId?.(row) ?? row.id))) : null;
+            const forProject = map => {
+                const migrated = migrate?.(rows, map, __d.getMathResourceStateKey) ?? map;
+                if (!included || !migrated) return migrated;
+                return Object.fromEntries(Object.entries(migrated).filter(([key]) => included.has(key)));
+            };
+            importedResponses = forProject(importedResponses);
+            __d.hydratedAnnoIdsRef?.current.clear();
+            if (__d.stickersMapRef?.current) {
+                const byResource = forProject(__d.stickersMapRef.current);
+                // Some files only stored annotations on the response. An explicit
+                // overlay list (including an empty one) always wins.
+                for (const row of rows) {
+                    const id = __d.getArtifactResponseId?.(row) ?? row?.id;
+                    if (id == null || Object.prototype.hasOwnProperty.call(byResource, id)) continue;
+                    const notes = importedResponses?.[id]?.annotations;
+                    if (Array.isArray(notes)) byResource[id] = notes.filter(a => a?.author === 'student').slice(0, 60);
+                }
+                __d.stickersMapRef.current = byResource;
+            }
+            __d.restoreProjectDirections?.(rows, importedChecklists);
+            // A previous project's unit filter can hide the entire incoming
+            // history. Reset it only when the replacement has been accepted.
+            __d.setActiveUnitId?.('all');
+            __d.setHistory(rows);
+        },
         setSourceTopic: __d.setSourceTopic,
         setGeneratedContent: __d.setGeneratedContent,
         setActiveView: __d.setActiveView,
@@ -14630,7 +15285,8 @@ const handleLoadProject = (e, loadOptions) => {
         addToast: __d.addToast,
         warnLog: __d.warnLog,
         hydrateHistory: __d.hydrateHistory,
-        normalizeArtifactInstanceIds: __d.normalizeArtifactInstanceIds,
+        normalizeArtifactInstanceIds: __d.normalizeImportedHistory || __d.normalizeArtifactInstanceIds,
+        getArtifactResponseId: __d.getArtifactResponseId,
         setStickers: __d.setStickers,
         stickersMapRef: __d.stickersMapRef,
         prevResourceIdRef: __d.prevResourceIdRef,
@@ -14648,6 +15304,7 @@ const handleLoadProject = (e, loadOptions) => {
             }
             // Reject malformed work before replacing any current workspace state.
             importedResponses = captureImportedResponses(rawData);
+            importedChecklists = rawData.mode === 'student' ? rawData.directionChecklists || {} : null;
             __d.setPendingQrAssignmentResource(null);
             __d.invalidateLocalDataHydration();
             __d.canvasRecoveryImportPreviousIdRef.current = __d.canvasRecoveryCurrentIdRef.current;
@@ -14666,6 +15323,11 @@ const handleLoadProject = (e, loadOptions) => {
         onProjectLoadComplete: ({ success }) => {
             if (success) {
                 __d.resetAllMathRuntimeState();
+                // A draft can finish after the workspace generation changed.
+                // Rebase undo on the text actually committed by this import.
+                if (__d.textUndoRef?.current) __d.textUndoRef.current.resetForProject = true;
+                // Imported resources were not generated from the prior source.
+                if (__d.sourceStampSeenRef) __d.sourceStampSeenRef.current = null;
                 if (importedResponses !== null) {
                     // The math reset also clears shared learner work, so restore
                     // only after it. A new lesson replaces rather than merges.
@@ -14808,9 +15470,15 @@ const handleCopyBlueprintActionDiagnostics = async diagnosticId => {
   };
 const handleGenerate = (...args) => {
     const sourceScope = __d.generationSourceChoiceContextRef.current;
+    // Opening an empty editor does not run a generator. Name the tool being loaded.
+    let loadingLabel = 'the generator';
+    if (args[4]?.seed?.kind === 'blank') {
+      loadingLabel = args[0] === 'quiz' ? _alloW2T('quiz.ui.assessment', 'Assessment')
+        : __d.getDefaultTitle?.(args[0]) || _alloW2T('common.resource', 'Resource');
+    }
     return __d._alloAwaitModules([['GenDispatcherModule', 'GenDispatcher']].concat(
       ['TextPipelineHelpers', 'TextUtilityHelpers', 'PhaseKHelpers', 'PromptsLibrary', 'GenerationHelpers', 'CmapHandlers', 'MiscHandlers', 'PureHelpers'].map(k => [k + 'Module', k, true])
-    ), 'the generator').then(() => {
+    ), loadingLabel).then(() => {
       const interactive = !args[2] && (args[5] !== false || (args[0] === 'memory-aid' && args[4]?.memoryAidPreviewOnly));
       const now = __d.generationSourceChoiceContextRef.current;
       const ids = list => (Array.isArray(list) ? list : []).map(item => item && item.id).join('\n');
@@ -14830,7 +15498,8 @@ const handleSubmitOrganizerReflection = async (reflection) => {
       revision: Math.max(1, Math.min(10000, Number(reflection.revision) || 1)), submittedAt: Date.now(),
       fields: (Array.isArray(reflection.fields) ? reflection.fields : []).slice(0, 6).map(field => ({ id: String(field.id || '').slice(0, 40), label: String(field.label || '').slice(0, 120), text: String(field.text || '').slice(0, 2000) })) };
     if (!safe.fields.some(field => field.text.trim())) return { ok: false, message: 'Add your own response before submitting.' };
-    __d.setStudentResponses(previous => ({ ...previous, [resource.id]: { ...previous[resource.id], organizerReflection: safe } }));
+    const responseId = __d.getArtifactResponseId?.(resource) ?? resource.id;
+    __d.setStudentResponses(previous => ({ ...previous, [responseId]: { ...previous[responseId], organizerReflection: safe } }));
     if (!__d.activeSessionCode) return { ok: true, message: 'Reflection saved in your work on this device. It has not been sent to a teacher.' };
     const submission = { kind: 'alloflow-student-submission', schemaVersion: 2, studentName: __d.studentNickname || 'Learner', nickname: __d.studentNickname || 'Learner',
       submissionDate: new Date().toISOString(), timestamp: new Date().toISOString(), docTitle: String(resource.title || resource.data?.main || 'Organizer reflection'),
@@ -14904,7 +15573,8 @@ const handleMoveGlossaryItem = (index, delta) => {
     if (!entry || !Number.isInteger(delta) || index + delta < 0 || index + delta >= origin.data.length) return false;
     const id = entry.entryId || entry.glossaryEntryId || entry.id;
     const move = resource => {
-      const at = resource && resource.id === origin.id && Array.isArray(resource.data)
+      const at = resource?.type === 'glossary' && resource.id === origin.id
+        && (resource._artifactInstanceId || '') === (origin._artifactInstanceId || '') && Array.isArray(resource.data)
         ? resource.data.findIndex(item => item === entry || (id != null && item && (item.entryId || item.glossaryEntryId || item.id) === id)) : -1;
       if (at < 0 || at + delta < 0 || at + delta >= resource.data.length) return resource;
       const data = resource.data.slice();
@@ -14912,7 +15582,7 @@ const handleMoveGlossaryItem = (index, delta) => {
       return { ...resource, data };
     };
     __d.setGeneratedContent(move);
-    __d.setHistory(prev => prev.map(move));
+    _writeHistoryCopy(origin, move);
     return true;
   };
 const handleMoveAllToUnit = (itemInstanceIds, targetUnitId) => {
@@ -14932,7 +15602,7 @@ const handleSimplifiedTextChange = (value) => {
     if (__d.supportDraftSessionRef.current?.blocked()) return __d.requestReadingSupportTransition(() => handleSimplifiedTextChange(value));
     if (!__d.generatedContent || __d.generatedContent.type !== 'simplified') return;
     if (__d.generatedContent.instructionalText?.form === 'same-text-supported') { __d.addToast((tr => tr('host.toast.the_original_stays_unchanged_create_an_adapt', 'The original stays unchanged. Create an adapted companion to change its wording.'))(typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : (_, f) => f), 'info'); return; }
-    __d._recordTextChange('simplified', __d.generatedContent.id, typeof __d.generatedContent.data === 'string' ? __d.generatedContent.data : '', value);
+    __d._recordTextChange('simplified', __d.generatedContent.id, typeof __d.generatedContent.data === 'string' ? __d.generatedContent.data : '', value, __d.generatedContent._artifactInstanceId);
     const changedId = __d.generatedContent.id, changedInstance = __d.getArtifactInstanceId(__d.generatedContent);
     const changeLiveText = item => item && item.id === changedId && (!changedInstance || __d._alloArtifactMatchesInstanceId(item, changedInstance)) ? __d._applySimplifiedTextMutation(item, value) : item;
     __d.setGeneratedContent(current => changeLiveText(current));
@@ -14963,11 +15633,33 @@ const openReadingArtifact = (item, compare = false) => {
     // A support save may still be queued in this React batch. Preserve that
     // latest artifact when changing its reader layout instead of restoring a captured copy.
     __d.setGeneratedContent(previous => previous?.id === item.id && previous?._artifactInstanceId === item._artifactInstanceId && previous?.type === item.type ? previous : item); __d.setActiveView('simplified');
+    if (typeof __d.followLessonReadingVersion === 'function') __d.followLessonReadingVersion(item);
   };
 const handleReadOriginal = (selected = null, options = null) => {
     if (__d.supportDraftSessionRef.current?.blocked()) return __d.requestReadingSupportTransition(() => handleReadOriginal(selected, options));
     const api = window.AlloModules?.InstructionalContext;
+    if (!api && __d.pendingOriginalReadRef && typeof __d._alloAwaitModules === 'function') {
+      const pending = __d.pendingOriginalReadRef;
+      if (pending.current?.selected === selected && pending.current?.language === options?.language) return pending.current.promise;
+      const request = { selected, language: options?.language };
+      pending.current = request;
+      request.promise = __d._alloAwaitModules([['InstructionalContext', 'InstructionalContext']], _alloW2T('host_handlers.ui.reading_tools', 'reading tools')).then(() => {
+        if (pending.current !== request) return false;
+        pending.current = null;
+        if (!window.AlloModules?.InstructionalContext) return false;
+        return handleReadOriginal(selected, options);
+      }, () => {
+        if (pending.current === request) pending.current = null;
+        return false;
+      });
+      return request.promise;
+    }
     if (!api?.createSourceSnapshot || !api?.createSupportedReading || !api?.resolveReadingSource) { __d.addToast((tr => tr('host.toast.reading_tools_are_still_loading_try_again_in', 'Reading tools are still loading. Try again in a moment.'))(typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : (_, f) => f), 'info'); return; }
+    const showReading = item => {
+      openReadingArtifact(item);
+      options?.onOpened?.();
+      return true;
+    };
     let sourceItem = selected, resolved = null;
     if (!sourceItem) {
       resolved = api.resolveReadingSource({ items: __d.history, sourceArtifactId: __d._alloReadingSourceChoice(), inputText: __d.inputText, unitId: __d.activeUnitId, language: __d.leveledTextLanguage });
@@ -14996,17 +15688,17 @@ const handleReadOriginal = (selected = null, options = null) => {
     const versionText = versionLanguage ? sourceItem.data?.sourceTranslations?.[versionLanguage] : null;
     if (typeof versionText === 'string' && versionText.trim()) {
       const known = __d.history.find(item => item?.type === 'simplified' && item.translationSourceId === sourceItem.id && item.config?.language === versionLanguage && item.data === versionText && api.getSourceSnapshot(item)?.text === snapshot.text);
-      if (known) return openReadingArtifact(known);
+      if (known) return showReading(known);
       const base = api.createSupportedReading(snapshot, { id: 'version-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), title: (sourceItem.title || __d.sourceTopic || 'Source text') + ' — ' + versionLanguage + ' with supports', config: { grade: sourceItem.config?.grade || __d.gradeLevel }, sourceInstructionalText: sourceProfile, sourceFamilyId: familyId, unitId });
       const versionProfile = { ...base.instructionalText, form: 'adapted', role: 'supplemental', designationSource: 'workflow-default', complexity: { ...base.instructionalText.complexity, language: versionLanguage, measuredGrade: null, method: '', status: 'stale' } };
       const link = { translationOf: sourceItem.id, translationSourceId: sourceItem.id, translationSourceLanguage: snapshot.language };
       const version = { ...base, ...link, data: versionText, instructionalText: versionProfile, config: { ...base.config, ...link, language: versionLanguage, instructionalText: versionProfile }, timestamp: new Date() };
       __d.setHistory(previous => [...previous, version]);
-      return openReadingArtifact(version);
+      return showReading(version);
     }
     const item = existing || api.createSupportedReading(snapshot, { id: 'original-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), title: (sourceItem?.title || __d.sourceTopic || 'Source text') + ' — Original with supports', config: { grade: sourceItem?.config?.grade || __d.gradeLevel, language: snapshot.language }, sourceInstructionalText: sourceProfile, sourceFamilyId: familyId, unitId });
     if (!existing) { item.timestamp = new Date(); __d.setHistory(previous => [...previous, item]); }
-    openReadingArtifact(item);
+    return showReading(item);
   };
 const handleUpdateReadingSupports = (item, action) => {
     const contract = window.AlloModules?.InstructionalContext;
@@ -15586,6 +16278,9 @@ const handleImportCatalogLesson = async (lesson) => {
       __d.setHasSelectedMode(true);
       __d.setHasSelectedRole(true);
     }
+    if (result && result.success === true) {
+      _announceHostHandlerStatus('Lesson imported successfully.');
+    }
     return result;
   };
 const getWalkthroughVoiceState = () => {
@@ -15613,18 +16308,27 @@ const handleVoiceBuildProgress = (info) => {
       totalCount: Number(info.totalCount) || 0,
       currentTitle: String(info.nextBoxTitle || info.boxTitle || ''),
     });
-    if (!window.__alloVoiceLoop || typeof window.__alloVoiceLoop.announceProgress !== 'function') return;
+    if (!window.__alloVoiceLoop || typeof window.__alloVoiceLoop.announceProgress !== 'function') {
+      if (info.boxTitle) _announceHostHandlerStatus(info.boxTitle + ' is ready.');
+      return;
+    }
     if (__d.walkthroughActive && info.completedCount > 1) {
-      window.__alloVoiceLoop.announceProgress(`${info.boxTitle} is ready and added to your preview.`);
+      const msg = `${info.boxTitle} is ready and added to your preview.`;
+      _announceHostHandlerStatus(msg);
+      window.__alloVoiceLoop.announceProgress(msg);
     } else if (info.completedCount === 1 && info.totalCount > 1) {
-      window.__alloVoiceLoop.announceProgress(`${info.boxTitle} is ready — building ${info.nextBoxTitle || 'the next resource'} now. Say preview now to hear it while I finish.`);
+      const msg = `${info.boxTitle} is ready — building ${info.nextBoxTitle || 'the next resource'} now. Say preview now to hear it while I finish.`;
+      _announceHostHandlerStatus(msg);
+      window.__alloVoiceLoop.announceProgress(msg);
     }
   };
 const handleVoiceBuildComplete = (summary) => {
     __d.setLessonMapPackProgress(null);
     if (!summary || !Array.isArray(summary.done) || !summary.done.length) return;
+    const msg = `Your ${summary.done.length}-resource lesson is ready: ${summary.titles.join(', ')}. Say walk me through it, read this, or back to lesson map.`;
+    _announceHostHandlerStatus(msg);
     if (!window.__alloVoiceLoop || typeof window.__alloVoiceLoop.announceProgress !== 'function') return;
-    window.__alloVoiceLoop.announceProgress(`Your ${summary.done.length}-resource lesson is ready: ${summary.titles.join(', ')}. Say walk me through it, read this, or back to lesson map.`);
+    window.__alloVoiceLoop.announceProgress(msg);
   };
 const handleVoiceQuickCommand = (phrase) => {
     const text = String(phrase || '').trim();
@@ -15639,5 +16343,5 @@ const handleVoiceQuickCommand = (phrase) => {
       Promise.resolve(ac.routeUtterance(c, text, { channel: 'ui' })).catch(() => {});
     }
   };
-  return { analysisForSourceText, getLessonRevisionResources, prepareLessonRevision, applyLessonRevision, undoLessonRevision, discardLessonRevision, openLessonRevisionPreview, getTranslationBatchItems, onUpdateResource, focusGuidedTarget, handleGenerateGuide, handleGenerateBrainstormRubric, _alloGenerateCheckpoints, _alloRecordCheckpoint, returnToReadingPassage, rehydrateHistoryWithImages, handleLaunchORF, openPersonaTeacherEditor, savePersonaTeacherEditor, _alloAlignmentGraphExportForContext, _alloPersistCurrentAlignmentGraph, handleConfirmAlignmentAttribution, handleExportAlignmentGraph, handleImportAlignmentGraph, handleMathProblemEdit, submitMathSelfGrade, parseFlowChartData, sanitizeConceptMapEdges, lockConceptMapEvaluation, evaluateMapWithAI, handleCheckChallengeRouter, handleCreateChallenge, requestEndLiveSession, sendEndSessionEvidenceCohort, completeLiveSessionEnd, resolveSavedFollowUpLiveDeliverySnapshot, sendSavedFollowUpPlanToLiveSession, startNewPdfAudit, restoreCachedPdfRemediation, commitOrRevertPdfFix, _playReadThisPageText, _runReadThisPage, readAllMediaDescriptions, handlePreviewBlueprintStep, handleLoadProfile, handleSyncRosterToSession, calculateReadability, handleTranslateAction, detectWorkflowIntent, getWorkflowContext, applyWorkflowModification, _ensureVisualGenerationApi, handlePrintGame, handleAiUrlSearch, handleFileUpload, cleanSourceMetaCommentary, handleRegeneratePanelFrame, handleDeletePanelFrame, handleReorderPanelFrame, createTeachingScriptAudio, handleSavePrivatePersonaSession, handleRecognizeStudent, handleRecognizeStudents, handleSubmitLiveAnswer, handleSetGroupResource, handleSetStudentResource, handleSetStudentsResource, handleReleaseStudentResources, handleStartLiveSession, getGroupDifferentiationContext, _invalidateBuilderRemediationVerification, _restoreBuilderDraftFromProject, resetCanvasWorkspaceSettings, restoreCanvasWorkspaceSnapshot, refreshStorageManagerInventory, commitCanvasRecoveryVaultEnable, confirmCanvasRecoveryCode, recoverCanvasRecoveryVault, lockCanvasRecoveryVault, disableCanvasRecoveryVault, importCanvasRecoveryVaultBackup, eraseAllCanvasRecoveryVault, setStorageRetentionPolicy, setCanvasRecoverySnapshotPinned, removeCanvasRecoverySnapshotMedia, approveAndRetryCanvasRecoveryStorage, retryCanvasRecoveryStorage, eraseCanvasRecoverySnapshot, handleCanvasRecoveryImport, handleExport, calculateStudentStats, handleSubmitAssignment, _alloFollowResourceLive, handleOpenLearningWebResource, handleDuplicateResource, handleDeleteHistoryItem, handleGenerateExtensionGuide, handleGenerateProgression, handleActivateNextLesson, handleGenerateLessonIdeas, handleAutoFillToggle, handleBroadcastOptions, handleUseItem, handleRestoreImage, handleGenerateFrayerImage, handleRefineGlossaryImage, handleGenerateWorksheet, handleGenerateWorksheetCover, handleQuizChange, handleQuizQuestionAction, handleFactCheck, restoreIntentSnapshot, performHighlight, enableGlobalVoiceAccess, handleGenerateReflectionPrompt, processPersonaTtsQueue, saveUDLAdvice, applyDetailedAutoConfig, handleRemoveFromMapList, handleOutlineChange, handleGenerateTermImage, _getFreshTextComplexityEvidence, handleContentClick, handleVoiceRecordingStop, handleAnnotationImportFile, onCorrectAnalysisText, getAnalysisSourceUndo, onUndoAnalysisSourceEdit, handleAiRefineSource, handleSaveGeneratedArtifact, handleGenerateRubric, reconcileAutoGradeScores, handleAutoGrade, mergeCloudAndLocal, applyGuidedPlanToRemaining, handleCompleteGuidedMode, _alloRunActivityGeneration, _alloNoteStudentText, _alloCheckpointArtifact, applyAppUpdate, handleStemArtworkUse, saveStemArtworkAsVisualSupport, handleGameCompletion, handleAnnotationUndo, playAacSpeech, handleLaunchMathProbe, deleteStudentRecords, mergeStudentRecords, requestWordSoundsAudioConfirmation, setPersonaAutoReadSafely, launchPreparedLiveInteraction, highlightElement, handleRegisterLearningWebGraph, handleRegisterUnitPathGraph, handleUnregisterUnitPathGraph, openAdventureActionVote, handleImportResearchJSON, handleOpenPrincipalEvaluationFromSettings, handleOpenSchoolRewardsPortal, handleSaveSchoolRewardsPortalUrl, handleToggleShowExportMenu, clearMathResourceState, broadcastInteractiveOrganizer, retryInteractiveOrganizerStudents, handleNodeClick, handleCheckChallenge, handleExitChallenge, downloadKokoroModel, saveFluencyReview, handleWordSoundsPreparedAudioRetry, exportMailboxConfig, suggestPollTimes, extendAssignmentCenterShare, duplicateAssignmentCenterShare, openHomeworkShelf, connectMailbox, rotateMailboxAdmin, closeAllMailboxSessions, startMailboxLiveSession, resumeMailboxLiveSession, describeSavedFollowUpLiveFailure, pushResourceToMailbox, shareFullPackToMailbox, addDirectionsToPack, deriveDirectionsDraft, sendPackHome, savePortableAacResourceToHistory, printQrSheet, revokeHomeworkAssignment, patchAssignmentCenterActivity, patchAssignmentCenterSurveyItem, _ensurePdfLib, openCachedPdfRemediation, resumeReadThisPage, handleApplyLessonTemplate, archiveLivePlan, handleRestoreArchivedPlan, handleApplyRosterGroup, handleImportProfiles, verifyMathProblems, getTeachingScriptController, fetchReplacementSuggestion, generateDynamicBridge, generatePixelArtItem, toggleLetterSelection, handleUrlFetch, applyGlobalCitations, handleAnimatePanel, handleDuplicatePanelFrame, handleUpdateVisualLabel, ensureSymbolBank, handlePreGenerateWordPictures, handleFetchWordImage, _legacyResolveReadAloudAudio, deriveVerificationState, handlePrintResourceSheet, handleUpdateHavenRecognitionConfig, _bumpClassGoalMet, handleAwardClassGoal, openExportPreview, _decodeBuilderDraftPayload, syncCanvasRecoveryVaultState, enableCanvasRecoveryVault, unlockCanvasRecoveryVault, changeCanvasRecoveryVaultPassword, rotateCanvasRecoveryKey, removeCanvasRecoveryKey, saveEducatorAccessCode, removeEducatorAccessCode, exportCanvasRecoverySnapshot, executeExportFromPreview, sanitizeSubmissionData, formatLessonDNA, saveAdventureFluencyResult, handleShopPurchase, toggleDemocracyMode, moveItem, handleQuizBulkOptionChange, handleQuizImageRefine, handleUpdateQuestionRoutingRules, captureIntentSnapshot, _editMainVoiceEditableField, handleReturnToStart, saveFullChat, buildSanitizedBlueprintDiagnostic, _copySanitizedDiagnostic, handleTranscriptSourceAction, handleDownloadFullPackDiagnostics, handleAddToMapList, handleTimelineChange, handleTimelineDragOver, handleTimelineMove, handleAddTimelineStep, handleLessonPlanChange, handleQuizOptionClick, handleGenerateConceptItem, csRegenerateItem, csAddItem, csRegenerateItemImage, csRefineItemImage, csUploadItemImage, handleExplainConceptSortItem, handleNavigateResource, handleAnalysisTextChange, _applyTextDomain, _shiftTextStack, handleBrainstormChange, handleOpenActivityInStudio, handleAnalyzePOS, launchGradingSession, submitGradingSession, handlePresentationOptionClick, _alloUpdateBrainstormActivity, _alloStampBrainstormDerivative, _alloActivityRetryable, _alloCheckpointSupports, handleResetScaffolds, openReadingStudy, ensureReadingLibraryIndex, recordGameCompletion, closeOrganizerPreview, openLiveActivityDashboard, retryLiveSessionResources, handleToggleAllTools, _alloAlignmentExportFromRegistryEntry, toggleOverlay, submitExploreScore, handleAddManualNode, handleResetLayout, handleRetryChallenge, handleWordSoundsPreparedAudioStatus, exportAssignmentCenterCsv, downloadHomeworkShelfJson, getEndSessionSummaryApi, readSavedFollowUpLiveSessionIdentity, sharePortableAacResource, addAssignmentCenterSurveyItem, setRangeRejected, saveExportPreset, deleteExportPreset, applyExportPreset, _beginReadThisPageVoiceSpeech, handleSaveProfile, handleAddStandard, handleOpenWordSounds, evaluateMathExpression, handleGenerateBingo, handleSelectMainSearchOption, ensureTitleHeading, _updatePanelInPlan, handleSetPanelFps, _getContentEngine, handleCreateGroup, handleDeleteGroup, handleToggleInteractive, _readBuilderDraftStreamBounded, publishCanvasRecoveryVaultLockedState, downloadCanvasRecoveryCode, exportCanvasRecoveryVaultBackup, getEducatorAccessCodeApi, refreshEducatorAccessState, requestCanvasRecoveryErase, downloadSubmissionBackup, loadProjectFromText, loadProjectFromJson, handleBotFinishedSpeaking, handleStartSequel, handleRetryAdventureTurn, handleAdventureCrashRecovery, handleRemoveFrayerImage, handleReflectionChange, handleCopyBlueprintDiagnostics, handleDownloadBlueprintDiagnostics, handleRemoveFullPackPlanResource, handleCopyFullPackDiagnostics, handleLockTimelineMode, handleDeleteTimelineStep, handleConceptSpacePersist, launchInteractiveFlashcards, handleGlossaryChange, handleGlossarySelectionChange, handleGlossarySelectAll, handleDeleteGlossaryItem, handleDeleteTermImage, _applySimplifiedTextMutation, handleContentMouseUp, handleCheckAlignment, handleRegenerateWithRigor, _readTextDomain, handleScaffoldChange, handleScaffoldTextChange, setWordSoundsTtsSpeed, clearAllStudentRecords, chooseLaunchRole, refineSourceSuggestion, connectMailboxForSetup, openStudentQrPreview, handleQuickAddRosterGroup, handleCheckSeedFacts, runGlossaryHealthCheck, handleUpdateVisualPanel, prepareReadAloudArtifactAudio, startFreshCanvasWorkspace, executeSaveFile, handleLoadProject, handleStartAdventure, createGuidedHomeworkShare, onGenerateUnitLesson, handleCopyBlueprintActionDiagnostics, handleGenerate, handleSubmitOrganizerReflection, handleRetryGlossaryTranslation, handleMoveGlossaryItem, handleMoveAllToUnit, handleSimplifiedTextChange, handleReadingRoleChange, openReadingArtifact, handleReadOriginal, handleUpdateReadingSupports, handleGenerateReadingSupports, handleSubmitP2pAdventureProposal, handleLaunchP2pAdventureBallot, scheduleWalkthroughAutoAdvance, _formatWalkthroughNarration, moveWalkthroughStep, invokeWalkthroughVoiceAction, clearClassroomAccommodationsPreset, handleUpdateVennItem, mintWhiteboardToken, handleSubmitP2pAdventureBallotVote, handleApplyP2pAdventureAction, _getPersonaArtifactRuntime, handleSetGroupLanguage, _defaultTeacherSaveFileName, _selectTeacherSaveOption, handleImportCatalogLesson, getWalkthroughVoiceState, handleVoiceBuildProgress, handleVoiceBuildComplete, handleVoiceQuickCommand };
+  return { getSubmissionResources, analysisForSourceText, getLessonRevisionResources, prepareLessonRevision, applyLessonRevision, undoLessonRevision, discardLessonRevision, openLessonRevisionPreview, getTranslationBatchItems, onUpdateResource, focusGuidedTarget, handleGenerateGuide, handleGenerateBrainstormRubric, _alloGenerateCheckpoints, _alloRecordCheckpoint, returnToReadingPassage, rehydrateHistoryWithImages, handleLaunchORF, openPersonaTeacherEditor, savePersonaTeacherEditor, _alloAlignmentGraphExportForContext, _alloPersistCurrentAlignmentGraph, handleConfirmAlignmentAttribution, handleExportAlignmentGraph, handleImportAlignmentGraph, handleMathProblemEdit, submitMathSelfGrade, parseFlowChartData, sanitizeConceptMapEdges, lockConceptMapEvaluation, evaluateMapWithAI, handleCheckChallengeRouter, handleCreateChallenge, requestEndLiveSession, sendEndSessionEvidenceCohort, completeLiveSessionEnd, resolveSavedFollowUpLiveDeliverySnapshot, sendSavedFollowUpPlanToLiveSession, startNewPdfAudit, restoreCachedPdfRemediation, commitOrRevertPdfFix, _playReadThisPageText, _runReadThisPage, readAllMediaDescriptions, handlePreviewBlueprintStep, handleLoadProfile, handleSyncRosterToSession, calculateReadability, handleTranslateAction, detectWorkflowIntent, getWorkflowContext, applyWorkflowModification, _ensureVisualGenerationApi, handlePrintGame, handleAiUrlSearch, handleFileUpload, cleanSourceMetaCommentary, handleRegeneratePanelFrame, handleDeletePanelFrame, handleReorderPanelFrame, createTeachingScriptAudio, handleSavePrivatePersonaSession, handleRecognizeStudent, handleRecognizeStudents, handleSubmitLiveAnswer, handleSetGroupResource, handleSetStudentResource, handleSetStudentsResource, handleReleaseStudentResources, handleStartLiveSession, getGroupDifferentiationContext, _invalidateBuilderRemediationVerification, _restoreBuilderDraftFromProject, resetCanvasWorkspaceSettings, restoreCanvasWorkspaceSnapshot, refreshStorageManagerInventory, commitCanvasRecoveryVaultEnable, confirmCanvasRecoveryCode, recoverCanvasRecoveryVault, lockCanvasRecoveryVault, disableCanvasRecoveryVault, importCanvasRecoveryVaultBackup, eraseAllCanvasRecoveryVault, setStorageRetentionPolicy, setCanvasRecoverySnapshotPinned, removeCanvasRecoverySnapshotMedia, approveAndRetryCanvasRecoveryStorage, retryCanvasRecoveryStorage, eraseCanvasRecoverySnapshot, handleCanvasRecoveryImport, handleExport, calculateStudentStats, handleSubmitAssignment, _alloFollowResourceLive, handleOpenLearningWebResource, handleDuplicateResource, handleDeleteHistoryItem, handleGenerateExtensionGuide, handleGenerateProgression, handleActivateNextLesson, handleGenerateLessonIdeas, handleAutoFillToggle, handleBroadcastOptions, handleUseItem, handleRestoreImage, handleGenerateFrayerImage, handleRefineGlossaryImage, handleGenerateWorksheet, handleGenerateWorksheetCover, handleQuizChange, handleQuizQuestionAction, handleFactCheck, restoreIntentSnapshot, performHighlight, enableGlobalVoiceAccess, handleGenerateReflectionPrompt, processPersonaTtsQueue, saveUDLAdvice, applyDetailedAutoConfig, handleRemoveFromMapList, handleOutlineChange, handleGenerateTermImage, _getFreshTextComplexityEvidence, handleContentClick, handleVoiceRecordingStop, handleAnnotationImportFile, onCorrectAnalysisText, getAnalysisSourceUndo, onUndoAnalysisSourceEdit, handleAiRefineSource, handleSaveGeneratedArtifact, handleGenerateRubric, reconcileAutoGradeScores, handleAutoGrade, mergeCloudAndLocal, applyGuidedPlanToRemaining, handleCompleteGuidedMode, _alloRunActivityGeneration, _alloNoteStudentText, _alloCheckpointArtifact, applyAppUpdate, handleStemArtworkUse, saveStemArtworkAsVisualSupport, handleGameCompletion, handleAnnotationUndo, playAacSpeech, handleLaunchMathProbe, deleteStudentRecords, mergeStudentRecords, requestWordSoundsAudioConfirmation, setPersonaAutoReadSafely, launchPreparedLiveInteraction, highlightElement, handleRegisterLearningWebGraph, handleRegisterUnitPathGraph, handleUnregisterUnitPathGraph, openAdventureActionVote, handleImportResearchJSON, handleOpenPrincipalEvaluationFromSettings, handleOpenSchoolRewardsPortal, handleSaveSchoolRewardsPortalUrl, handleToggleShowExportMenu, clearMathResourceState, broadcastInteractiveOrganizer, retryInteractiveOrganizerStudents, handleNodeClick, handleCheckChallenge, handleExitChallenge, downloadKokoroModel, saveFluencyReview, handleWordSoundsPreparedAudioRetry, exportMailboxConfig, suggestPollTimes, extendAssignmentCenterShare, duplicateAssignmentCenterShare, openHomeworkShelf, connectMailbox, rotateMailboxAdmin, closeAllMailboxSessions, startMailboxLiveSession, resumeMailboxLiveSession, describeSavedFollowUpLiveFailure, pushResourceToMailbox, shareFullPackToMailbox, addDirectionsToPack, deriveDirectionsDraft, sendPackHome, savePortableAacResourceToHistory, printQrSheet, revokeHomeworkAssignment, patchAssignmentCenterActivity, patchAssignmentCenterSurveyItem, _ensurePdfLib, openCachedPdfRemediation, resumeReadThisPage, handleApplyLessonTemplate, archiveLivePlan, handleRestoreArchivedPlan, handleApplyRosterGroup, handleImportProfiles, verifyMathProblems, getTeachingScriptController, fetchReplacementSuggestion, generateDynamicBridge, generatePixelArtItem, toggleLetterSelection, handleUrlFetch, applyGlobalCitations, handleAnimatePanel, handleDuplicatePanelFrame, handleUpdateVisualLabel, ensureSymbolBank, handlePreGenerateWordPictures, handleFetchWordImage, _legacyResolveReadAloudAudio, deriveVerificationState, handlePrintResourceSheet, handleUpdateHavenRecognitionConfig, _bumpClassGoalMet, handleAwardClassGoal, openExportPreview, _decodeBuilderDraftPayload, syncCanvasRecoveryVaultState, enableCanvasRecoveryVault, unlockCanvasRecoveryVault, changeCanvasRecoveryVaultPassword, rotateCanvasRecoveryKey, removeCanvasRecoveryKey, saveEducatorAccessCode, removeEducatorAccessCode, exportCanvasRecoverySnapshot, executeExportFromPreview, sanitizeSubmissionData, formatLessonDNA, saveAdventureFluencyResult, handleShopPurchase, toggleDemocracyMode, moveItem, handleQuizBulkOptionChange, handleQuizImageRefine, handleUpdateQuestionRoutingRules, captureIntentSnapshot, _editMainVoiceEditableField, handleReturnToStart, saveFullChat, buildSanitizedBlueprintDiagnostic, _copySanitizedDiagnostic, handleTranscriptSourceAction, handleDownloadFullPackDiagnostics, handleAddToMapList, handleTimelineChange, handleTimelineDragOver, handleTimelineMove, handleAddTimelineStep, handleLessonPlanChange, handleQuizOptionClick, handleGenerateConceptItem, csRegenerateItem, csAddItem, csRegenerateItemImage, csRefineItemImage, csUploadItemImage, handleExplainConceptSortItem, handleNavigateResource, handleAnalysisTextChange, _applyTextDomain, _shiftTextStack, handleBrainstormChange, handleOpenActivityInStudio, handleAnalyzePOS, launchGradingSession, submitGradingSession, handlePresentationOptionClick, _alloUpdateBrainstormActivity, _alloStampBrainstormDerivative, _alloActivityRetryable, _alloCheckpointSupports, handleResetScaffolds, openReadingStudy, ensureReadingLibraryIndex, recordGameCompletion, closeOrganizerPreview, openLiveActivityDashboard, retryLiveSessionResources, handleToggleAllTools, _alloAlignmentExportFromRegistryEntry, toggleOverlay, submitExploreScore, handleAddManualNode, handleResetLayout, handleRetryChallenge, handleWordSoundsPreparedAudioStatus, exportAssignmentCenterCsv, downloadHomeworkShelfJson, getEndSessionSummaryApi, readSavedFollowUpLiveSessionIdentity, sharePortableAacResource, addAssignmentCenterSurveyItem, setRangeRejected, saveExportPreset, deleteExportPreset, applyExportPreset, _beginReadThisPageVoiceSpeech, handleSaveProfile, handleAddStandard, handleOpenWordSounds, evaluateMathExpression, handleGenerateBingo, handleSelectMainSearchOption, ensureTitleHeading, _updatePanelInPlan, handleSetPanelFps, _getContentEngine, handleCreateGroup, handleDeleteGroup, handleToggleInteractive, _readBuilderDraftStreamBounded, publishCanvasRecoveryVaultLockedState, downloadCanvasRecoveryCode, exportCanvasRecoveryVaultBackup, getEducatorAccessCodeApi, refreshEducatorAccessState, requestCanvasRecoveryErase, downloadSubmissionBackup, loadProjectFromText, loadProjectFromJson, handleBotFinishedSpeaking, handleStartSequel, handleRetryAdventureTurn, handleAdventureCrashRecovery, handleRemoveFrayerImage, handleReflectionChange, handleCopyBlueprintDiagnostics, handleDownloadBlueprintDiagnostics, handleRemoveFullPackPlanResource, handleCopyFullPackDiagnostics, handleLockTimelineMode, handleDeleteTimelineStep, handleConceptSpacePersist, launchInteractiveFlashcards, handleGlossaryChange, handleGlossarySelectionChange, handleGlossarySelectAll, handleDeleteGlossaryItem, handleDeleteTermImage, _applySimplifiedTextMutation, handleContentMouseUp, handleCheckAlignment, handleRegenerateWithRigor, _readTextDomain, handleScaffoldChange, handleScaffoldTextChange, setWordSoundsTtsSpeed, clearAllStudentRecords, chooseLaunchRole, refineSourceSuggestion, connectMailboxForSetup, openStudentQrPreview, handleQuickAddRosterGroup, handleCheckSeedFacts, runGlossaryHealthCheck, handleUpdateVisualPanel, prepareReadAloudArtifactAudio, startFreshCanvasWorkspace, executeSaveFile, handleLoadProject, handleStartAdventure, createGuidedHomeworkShare, onGenerateUnitLesson, handleCopyBlueprintActionDiagnostics, handleGenerate, handleSubmitOrganizerReflection, handleRetryGlossaryTranslation, handleMoveGlossaryItem, handleMoveAllToUnit, handleSimplifiedTextChange, handleReadingRoleChange, openReadingArtifact, handleReadOriginal, handleUpdateReadingSupports, handleGenerateReadingSupports, handleSubmitP2pAdventureProposal, handleLaunchP2pAdventureBallot, scheduleWalkthroughAutoAdvance, _formatWalkthroughNarration, moveWalkthroughStep, invokeWalkthroughVoiceAction, clearClassroomAccommodationsPreset, handleUpdateVennItem, mintWhiteboardToken, handleSubmitP2pAdventureBallotVote, handleApplyP2pAdventureAction, _getPersonaArtifactRuntime, handleSetGroupLanguage, _defaultTeacherSaveFileName, _selectTeacherSaveOption, handleImportCatalogLesson, getWalkthroughVoiceState, handleVoiceBuildProgress, handleVoiceBuildComplete, handleVoiceQuickCommand };
 }

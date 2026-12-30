@@ -46,7 +46,7 @@ describe('the header costs less space by default', () => {
     const phoneRules = phone.split('@media')[0];
     expect(phoneRules).toContain('.allo-premium-context-line { position: absolute; width: 1px; height: 1px;');
     expect(phoneRules.includes('.allo-premium-pii-row { position: absolute'), 'privacy reminder stays visible').toBe(false);
-    expect(SRC).toContain('allo-premium-context-line text-[11px]');
+    expect(SRC).toContain('allo-premium-context-line text-xs');
     expect(SRC).toContain('allo-premium-pii-row mt-1');
     expect(MODULE.includes('.allo-premium-appbar { min-height: 56px; }'), 'module rebuilt from source').toBe(true);
   });
@@ -90,7 +90,7 @@ describe('collapsing is explicit and remembered', () => {
 describe('what collapsing may and may not hide', () => {
   it('keeps the one-time brand copy in the expanded surface', () => {
     expect(SRC).toMatch(/\{!headerCollapsed && \([\s\S]{0,600}header\.tagline/);
-    const expandedMetadata = SRC.slice(indexOfOrThrow(SRC, ") : <div className=\"flex flex-wrap items-center gap-2 mt-2\">", { file: 'view_header_source.jsx', label: 'expanded metadata row' }));
+    const expandedMetadata = SRC.slice(indexOfOrThrow(SRC, ") : <div className=\"allo-expanded-legal flex flex-wrap items-center gap-2 mt-2\">", { file: 'view_header_source.jsx', label: 'expanded metadata row' }));
     expect(expandedMetadata).toContain("t('header.rights')");
     expect(SRC).toContain('{compactRoleLabel}');
     expect(SRC).toContain('{compactContextLabel}');

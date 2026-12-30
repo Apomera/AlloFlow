@@ -4,6 +4,7 @@
 // test rules (window.RocksTellApart), and the property table is tucked into
 // one "Comparison desk" disclosure.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -16,8 +17,8 @@ const mounts = [];
 
 // The catalogue literals, read from the source with a fallback-only t().
 function literal(marker) {
-  const i = SRC.indexOf(marker);
-  let j = SRC.indexOf('[', i), d = 0;
+  const i = indexOfOrThrow(SRC, marker);
+  let j = indexOfOrThrow(SRC, '[', { from: i }), d = 0;
   for (let k = j; k < SRC.length; k++) {
     const c = SRC[k];
     if (c === "'" || c === '"') { const q = c; k++; while (SRC[k] !== q) { if (SRC[k] === '\\') k++; k++; } continue; }

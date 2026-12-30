@@ -47,6 +47,13 @@ async function mountWave(page: Page, gradeLevel = '8th Grade') {
   }, gradeLevel);
 }
 
+async function openDisclosure(page: import('@playwright/test').Page, selector: string) {
+  const details = page.locator(selector);
+  if (!(await details.evaluate((el) => (el as HTMLDetailsElement).open))) {
+    await details.locator('> summary').click();
+  }
+}
+
 test('UDL workspace bar, medium presets, Two-Medium Reflection & Supersonic Mach cone', async ({ page }) => {
   await mountWave(page, '8th Grade');
 
@@ -60,6 +67,7 @@ test('UDL workspace bar, medium presets, Two-Medium Reflection & Supersonic Mach
   await expect(page.locator('[data-wave-coach-banner]')).toContainText('Coach (9-12)');
 
   // Select Water physical medium preset (1482 m/s) and verify live telemetry + Read Aloud TTS
+  await openDisclosure(page, 'details[data-wave-media-presets="true"]');
   await page.locator('[data-wave-medium="water"]').click();
   await expect.poll(() => page.evaluate(() => (window as any).__toolData.wave.waveSpeed)).toBe(1482);
   await page.locator('[data-wave-tts-btn]').click();
@@ -123,6 +131,7 @@ test('Experiment Log, Data Studio scatter plot handoff, CER live insert & Cross-
 
   // Log Trial 1 in Air (343 m/s), switch to Helium (1007 m/s) and Log Trial 2
   await page.locator('[data-wave-log-trial]').click();
+  await openDisclosure(page, 'details[data-wave-media-presets="true"]');
   await page.locator('[data-wave-medium="helium"]').click();
   await page.locator('[data-wave-log-trial]').click();
 
@@ -372,6 +381,7 @@ test('Wave 6 standing Mersenne bench, N-slit grating, pulse collision, harmonic 
   await stringBench.locator('[data-wave-string-preset="violin_a4"]').click();
   await expect(page.locator('[data-wave-mersenne-readout]')).toContainText('v = 200.0 m/s');
   await expect(page.locator('[data-wave-canvas]')).toHaveAttribute('data-speed', '1');
+  await openDisclosure(page, 'details[data-wave-media-presets="true"]');
   await page.locator('[data-wave-medium="water"]').click();
   const afterWater = await page.evaluate(() => (window as any).__toolData.wave);
   expect(afterWater.stringMechanics).toBe(false);
@@ -437,6 +447,7 @@ test('Wave 7: Fresnel Brewster TM polarization, relativistic Doppler spectrograp
   await page.locator('[data-wave-mode="standing"]').click();
   await page.locator('[data-wave-standing-to-spectrum="true"]').click();
   await expect(page.locator('[data-wave-pluck-sculptor="true"]')).toBeVisible();
+  await openDisclosure(page, 'details[data-wave-pluck-sculptor="true"]');
   await page.locator('[data-wave-pluck-preset="center"]').click();
   const afterPluck = await page.evaluate(() => (window as any).__toolData.wave);
   expect(afterPluck.pluckPosition).toBe(0.5);

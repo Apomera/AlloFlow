@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -18,7 +19,7 @@ let RR;
 const halfUp = (s) => Math.ceil(s * 2 - 1e-9) / 2;
 const ite = (mph, gradePct = 0) => 1.0 + (1.47 * mph) / (2 * (10 + 32.2 * gradePct / 100));
 const yellowExpected = (mph, gradePct = 0) => Math.max(3, Math.min(6, halfUp(ite(mph, gradePct))));
-const cut = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a + 1); if (a < 0 || b < 0) throw new Error('cannot find ' + from); return src.slice(a, b); };
+const cut = (from, to) => sliceBetween(src, from, to);
 
 beforeAll(() => {
   resetStemLab();

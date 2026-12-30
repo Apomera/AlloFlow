@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -65,13 +66,13 @@ describe('Round 12 (Waves 42-44) hardening regressions', () => {
     expect(ctx.participantCanPatchSession({ 'escapeRoomState.teamProgress.Red': { step: 2 } }, 'u1', { escapeRoomState: { mode: 'escape-room', isActive: true } })).toBe(true);
 
     // deliveryFolder fails closed on lock timeout (no unlocked fallback createFolder)
-    const deliveryBody = src.slice(src.indexOf('function deliveryFolder()'), src.indexOf('function safeFileName('));
+    const deliveryBody = sliceBetween(src, 'function deliveryFolder()', 'function safeFileName(');
     expect(deliveryBody).toContain('if (!lock.tryLock(5000))');
     expect(deliveryBody).toContain("throw new Error('Delivery folder initialization is busy");
     expect(deliveryBody.match(/createFolder\(/g)?.length).toBe(1);
 
     // packFolder uses LockService
-    const packBody = src.slice(src.indexOf('function packFolder()'), src.indexOf('function saveTokenNote('));
+    const packBody = sliceBetween(src, 'function packFolder()', 'function saveTokenNote(');
     expect(packBody).toContain('LockService.getScriptLock');
     expect(packBody).toContain('lock.releaseLock()');
 
@@ -109,7 +110,7 @@ describe('Round 12 (Waves 42-44) hardening regressions', () => {
 
     // educator_evaluation_share: verifyShareHelper acquires eeWithLock_
     const eesSrc = read('apps_script/educator_evaluation_share/Code.gs');
-    const verifyBlock = eesSrc.slice(eesSrc.indexOf('function verifyShareHelper()'));
+    const verifyBlock = eesSrc.slice(indexOfOrThrow(eesSrc, 'function verifyShareHelper()'));
     expect(verifyBlock).toContain('eeWithLock_(function () { return eeRootFolder_(); })');
 
     // walkthrough_records: fixed bucket rate limit + editor revocation & verification

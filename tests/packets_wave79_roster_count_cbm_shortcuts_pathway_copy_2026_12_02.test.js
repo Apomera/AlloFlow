@@ -160,10 +160,10 @@ describe('Wave 79 Task 2: Literacy CBM Examiner Keyboard Shortcuts & Legend', ()
 });
 
 describe('Wave 79 Task 3: Starter Pack Library Copy Pathway List', () => {
-  it('renders Copy pathway list on all 4 K-12 scope cards and copies a clean numbered pack summary', async () => {
+  it('renders Copy pathway list on all four general and two reading cards and copies a clean numbered pack summary', async () => {
     const { w, d, copied } = mountPage('packets-packs.html');
     const copyBtns = [...d.querySelectorAll('#pathway-grid [data-pathway-copy]')];
-    expect(copyBtns.map((b) => b.getAttribute('data-pathway-copy'))).toEqual(['K-2', '3-5', '6-8', '9-12']);
+    expect(copyBtns.map((b) => b.getAttribute('data-pathway-copy'))).toEqual(['K-2', '3-5', '6-8', '9-12', '6-8', '9-12']);
 
     const k2Btn = d.querySelector('#pathway-grid [data-pathway-copy="K-2"]');
     const k2Packs = w.AlloPacketStarterPacks.filterPacks({ subject: 'All', gradeBand: 'K-2', features: [], query: '' });
@@ -177,5 +177,19 @@ describe('Wave 79 Task 3: Starter Pack Library Copy Pathway List', () => {
     expect(copied[0]).toContain('Student files stay grade-label free and run offline with zero AI.');
     expect(k2Btn.textContent).toBe('Copied');
     expect(d.getElementById('pack-action-status').textContent).toContain(`(${k2Packs.length} starter packs)`);
+    const c = w.AlloPacketStarterPacks;
+    for (const [i, units] of [c.MS_READING_UNITS, c.HS_READING_UNITS].entries()) {
+      const card = copyBtns[4 + i].closest('article');
+      copyBtns[4 + i].click();
+      await until(() => copied.length === i + 2);
+      const summary = copied.at(-1);
+      expect(summary).toContain('(37 starter packs)');
+      expect(summary).toContain(c.HS_READING_PLACEMENT.title);
+      expect(summary).not.toContain('One-Step Equations Balance Scale');
+      for (const unit of units) expect(summary).toContain(unit.title);
+      card.querySelector('[data-apply-pathway]').click();
+      expect(d.getElementById('hs-reading-pathway').getAttribute('data-reading-band-active')).toBe(i ? '9-12' : '6-8');
+      expect(d.activeElement.id).toBe('hs-reading-title');
+    }
   });
 });

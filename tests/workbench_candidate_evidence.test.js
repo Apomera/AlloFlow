@@ -3,14 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 const require = createRequire(import.meta.url);
 const Review = require('../remediation_review_helpers.js');
 const pipeline = fs.readFileSync(path.resolve('doc_pipeline_source.jsx'), 'utf8').replace(/\r\n/g, '\n');
 const view = fs.readFileSync(path.resolve('view_pdf_audit_source.jsx'), 'utf8').replace(/\r\n/g, '\n');
 function arrow(name) {
-  const a = pipeline.indexOf('const ' + name + ' = '), b = pipeline.indexOf('\n  };', a);
-  if (a < 0 || b < 0) throw new Error('Missing Workbench function: ' + name);
-  return pipeline.slice(a, b + '\n  };'.length);
+  return sliceBetween(pipeline, 'const ' + name + ' = ', '\n  };', { file: 'doc_pipeline_source.jsx', label: name, includeEnd: true });
 }
 const functions = arrow('runAutonomousRemediation') + '\n' + arrow('processExpertCommand');
 const ORIGINAL = '<html lang="en"><body><h1>Worksheet</h1><p>Preserved source content.</p></body></html>';
@@ -104,18 +103,14 @@ describe('Workbench local fallback candidate evidence', () => {
   });
 });
 // Execute the real JSX event-handler body; injected services stand in for React and transport.
-const workbenchAt = view.indexOf('{/* Expert Workbench — Advanced Remediation Command Bar');
-const bodyAt = view.indexOf('onSubmit={async (e) => {', workbenchAt) + 'onSubmit={async (e) => {'.length;
-const bodyEnd = view.indexOf('\n                        }}>', bodyAt);
-if (workbenchAt < 0 || bodyAt < 24 || bodyEnd < 0) throw new Error('Missing Workbench submit handler');
+const workbenchAt = indexOfOrThrow(view, '{/* Expert Workbench — Advanced Remediation Command Bar', { file: 'view_pdf_audit_source.jsx' });
+const bodyStart = 'onSubmit={async (e) => {';
+const bodyAt = indexOfOrThrow(view, bodyStart, { from: workbenchAt, file: 'view_pdf_audit_source.jsx' }) + bodyStart.length;
+const bodyEnd = indexOfOrThrow(view, '\n                        }}>', { from: bodyAt, file: 'view_pdf_audit_source.jsx' });
 const viewBody = view.slice(bodyAt, bodyEnd);
 // The handler words its toasts through the view's own `__t` (a closure over the host `t` and the
 // module's _pdfSafeT): the real pair is cut from the same source and put in scope.
-const viewCut = (from, to, after = 0) => {
-  const a = view.indexOf(from, after), b = a < 0 ? -1 : view.indexOf(to, a + from.length);
-  if (a < 0 || b < 0) throw new Error('view_pdf_audit_source.jsx: anchor not found: ' + (a < 0 ? from : to));
-  return view.slice(a, b);
-};
+const viewCut = (from, to, after = 0) => sliceBetween(view.slice(after), from, to, { file: 'view_pdf_audit_source.jsx' });
 const viewAt = view.indexOf('function PdfAuditView(props) {');
 if (viewAt < 0 || viewAt > workbenchAt) throw new Error('PdfAuditView not found before the Workbench');
 const viewT = viewCut('function _pdfSafeT(tFn, key, english, params) {', '\nfunction ') + '\n' +
@@ -226,7 +221,7 @@ describe('Workbench contrast command, AbortSignal cancellation, tool preservatio
       const _alloAxeWeightedScore = audit => audit.score;
       const runDeterministicWcagFixes = html => html;
       const _headingOutlineIssue = () => ({ missingH1: false, skip: false });
-      ${pipeline.slice(pipeline.indexOf('  var _miniAuditLastAxe = null;'), pipeline.indexOf('  const rebuildTableWithAI = async'))}
+      ${sliceBetween(pipeline, '  var _miniAuditLastAxe = null;', '  const rebuildTableWithAI = async', { file: 'doc_pipeline_source.jsx', label: 'mini-audit helpers' })}
       ${functions}
       return { processExpertCommand };
     `)(

@@ -195,10 +195,10 @@ describe('Other Resources Polish — Wave 91 (ExportHandlers, AnalysisView, Visu
     applyA11yInspector({ exportPreviewRef: { current: { contentDocument: document } }, enabled: false });
   });
 
-  it('view_analysis_module.js: 4-way parity, AST 36/36 typed buttons, live mount WCAG CSS, keyboard guard, and 0 axe violations', async () => {
+  it('view_analysis_module.js: mirror parity, typed buttons, live mount WCAG CSS, keyboard guard, and 0 axe violations', async () => {
     assertFourWayParity('view_analysis_module.js');
     const ast = auditModuleAst('view_analysis_module.js');
-    expect(ast.reactBtnTotal).toBe(38); // +1 (21b28ef641), +1 (fec534c0da), all typed
+    expect(ast.reactBtnTotal).toBe(45); // Includes comparison modes and retry in the reading preview.
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
 

@@ -205,7 +205,7 @@
     "ws_gen_minimize": "Minimize the generator to continue other work.",
     "ws_gen_review_btn": "Review and finalize the generated word list before starting.",
     "scaffolds_type": "Select scaffold type: Sentence Starters, Paragraph Frames, or both.",
-    "scaffolds_custom_instructions": "Add specific requirements for the writing scaffolds (e.g., 'Include transition words').",
+    "scaffolds_custom_instructions": "Add specific requirements for the writing supports (e.g., 'Include transition words').",
     "math_panel": "The Math Helper panel for generating and solving problems.",
     "math_input": "Enter a math problem or equation to solve step-by-step.",
     "math_generate_button": "Generate practice problems based on the topic and difficulty.",

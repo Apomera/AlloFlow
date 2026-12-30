@@ -162,7 +162,11 @@ async function landmarks(page: Page) {
         const wrapped = (coordinate % 64 + 64) % 64, lower = Math.floor(wrapped), weight = wrapped - lower;
         return new THREE.Vector3().fromArray(expected[index][lower]).lerp(new THREE.Vector3().fromArray(expected[index][(lower + 1) % 64]), weight);
       };
-      const coordinate = phase / (Math.PI * 2) * 64 + 2;
+      // The tool looks 2 to 8 samples ahead, in half steps, and shows the first
+      // arrow with clear space around it. Its place must still lie on our curve.
+      const cue = direction.userData.anchorPhase, start = phase / (Math.PI * 2) * 64;
+      const advance = typeof cue === 'number' ? Math.round((((cue / (Math.PI * 2) * 64 - start) % 64 + 64) % 64) * 2) / 2 : null;
+      const coordinate = start + (advance === null ? 2 : advance);
       const expectedAnchor = interpolate(coordinate);
       const tangent = interpolate(coordinate + 0.5).sub(interpolate(coordinate - 0.5)).normalize();
       const worldTangent = tangent.clone().transformDirection(bird.matrixWorld);
@@ -200,7 +204,7 @@ async function landmarks(page: Page) {
         direction: { uuid: direction.uuid, visible: visible(direction), position: position.toArray(),
           geometry: direction.geometry.uuid, material: direction.material.uuid, bounds: bounds(direction),
           actualScreenDirection: actualScreenDirection.map(value => value / length), userData: JSON.parse(JSON.stringify(direction.userData)),
-          expectedAnchor: expectedAnchor.toArray(), anchorError: position.distanceTo(expectedAnchor),
+          expectedAnchor: expectedAnchor.toArray(), anchorError: position.distanceTo(expectedAnchor), advance,
           expectedScreenDirection: expectedScreen.map(value => value / expectedLength), expectedVisible: visibilityLength >= 0.08 },
         point: { geometry: point.geometry.uuid, material: point.material.uuid, position: point.position.toArray() },
         source: { name: sources[index].node.name, rim: sources[index].rim, vertices: sources[index].vertices.count },
@@ -233,8 +237,11 @@ function expectLandmarks(state: any, requireFit = true) {
       expect(instance.bounds.heightPx).toBeGreaterThan(3); expect(instance.bounds.heightPx).toBeLessThan(20);
       expect(instance.bounds.widthPx / instance.bounds.heightPx).toBeCloseTo(1, 1);
     }
-    expect(side.direction.visible).toBe(side.direction.expectedVisible);
+    // A cramped view hides the arrow, and then it has no place on the path.
+    if (!side.direction.visible) expect(side.direction.advance).toBeNull();
     if (side.direction.visible) {
+      expect(side.direction.expectedVisible).toBe(true);
+      expect(side.direction.advance).toBeGreaterThanOrEqual(2); expect(side.direction.advance).toBeLessThanOrEqual(8);
       if (requireFit) expect(side.direction.bounds.inView).toBe(true);
       expect(side.direction.anchorError).toBeLessThan(0.00001);
       side.direction.actualScreenDirection.forEach((value: number, index: number) => expect(value).toBeCloseTo(side.direction.expectedScreenDirection[index], 4));
@@ -249,6 +256,7 @@ test('Migration hollow wingtip landmarks reconstruct actual articulation for all
   test.setTimeout(270_000);
   await page.setViewportSize({ width: 1440, height: 1000 }); await mount(page, observationSeed());
   const before = await saved(page), initial = await landmarks(page); expectLandmarks(initial);
+  expect(initial.sides.map((side: any) => side.direction.visible)).toContain(true);
   const steps = [];
   for (let index = 0; index < 8; index++) {
     await keyboardClick(page, page.getByRole('button', { name: 'Step wingbeat', exact: true }));
@@ -326,8 +334,8 @@ test('Migration Describe wing motion opens the existing correct draft with nativ
   await page.setViewportSize({ width: 1440, height: 1000 }); await mount(page, { ...observationSeed(), flightPaused: false });
   const before = await saved(page), button = page.getByRole('button', { name: 'Describe wing motion', exact: true });
   await expect(button).toHaveAttribute('data-study-action', 'describe-wing-motion');
-  await expect(button).toHaveAttribute('aria-controls', 'migration-study-observation-note');
-  await expect(button).toHaveAttribute('aria-describedby', 'migration-wing-motion-note-help');
+  await expect(button).toHaveAttribute('aria-controls', /^migration-study-observation-note(-|$)/);
+  await expect(button).toHaveAttribute('aria-describedby', /^migration-wing-motion-note-help(-|$)/);
   await expect(page.locator("[data-migration-id=\"migration-wing-motion-note-help\"]")).toContainText('Primary feathers');
   await keyboardClick(page, button);
   const input = page.getByRole('textbox', { name: 'My observation', exact: true });

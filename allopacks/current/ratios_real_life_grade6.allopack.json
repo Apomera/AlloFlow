@@ -99,6 +99,40 @@
             "label": "I compared two real product sizes at home and found the better buy",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "rt-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "rt-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "rt-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "rt-math",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "rt-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "rt-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "rt-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "rt-challenge",
+            "instruction": 8
+          }
         ]
       },
       "meta": "6th Grade • 3 goals • real-world challenge"
@@ -133,7 +167,61 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square text-free educational AlloPack artwork. Matte gouache still life. Two plain blank cereal cartons side by side, a smaller teal box and a larger coral box, each with a simple grain-bowl illustration but no writing. No prices or claim about actual contents. Warm ivory background, large legible central composition. Avoid photorealism, people, letters, numbers, watermark, labels and decorative clutter.",
               "caption": "Different carton sizes do not establish which costs less per ounce. Use the stated lesson amounts and prices; the artwork is not a scale measurement or an advertisement.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-qmn-252fb475",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "compare-one-ounce",
+                  "label": "Compare one ounce",
+                  "description": "The smaller box holds 12 ounces for $3.60 in this example. Divide the price among the ounces to find one share.",
+                  "x": 27,
+                  "y": 57,
+                  "check": {
+                    "resourceRef": "rt-quiz",
+                    "itemKey": "question-3bc1ff9fab"
+                  },
+                  "reading": {
+                    "resourceRef": "rt-reading",
+                    "cue": "price-to-mass ratio",
+                    "glossaryRef": "rt-glossary",
+                    "term": "Unit rate"
+                  },
+                  "practice": {
+                    "question": "Which gives the price for one ounce in cents?",
+                    "first": "360 divided by 12",
+                    "second": "12 divided by 360",
+                    "correctIndex": 0,
+                    "hint": "Put the cents first when you want cents per ounce."
+                  }
+                },
+                {
+                  "id": "a-taller-box",
+                  "label": "A taller box",
+                  "description": "The larger package holds more cereal. You need the price and mass of both boxes to compare their unit prices.",
+                  "x": 64,
+                  "y": 41,
+                  "check": {
+                    "resourceRef": "rt-quiz",
+                    "itemKey": "question-1522b5c306"
+                  },
+                  "reading": {
+                    "resourceRef": "rt-reading",
+                    "cue": "budget, quality and waste",
+                    "glossaryRef": "rt-glossary",
+                    "term": "Compare"
+                  },
+                  "practice": {
+                    "question": "What else could change your choice if the boxes cost the same per ounce?",
+                    "first": "How much cereal you can use",
+                    "second": "How tall the picture looks",
+                    "correctIndex": 0,
+                    "hint": "Imagine part of a box going stale before you finish it."
+                  }
+                }
+              ]
             },
             {
               "id": "rtx-lesson-2",
@@ -146,7 +234,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: A teal bar represents 2 units; a coral bar below represents 3 units on the same scale.",
               "caption": "Top to bottom: 2:3. Both bars in this picture use the same unit length; separate cards may use different display scales. Small divisions are one unit; a partial last division can represent a fraction. This is equivalent to 2:3.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-427-fbe109bf",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "read-in-order",
+                  "label": "Read in order",
+                  "description": "The top strip has two units. The lower strip has three.",
+                  "x": 32,
+                  "y": 35,
+                  "check": {
+                    "resourceRef": "rt-quiz",
+                    "itemKey": "question-5bb59b6ddd"
+                  },
+                  "reading": {
+                    "resourceRef": "rt-reading",
+                    "cue": "in a stated order",
+                    "glossaryRef": "rt-glossary",
+                    "term": "Ratio"
+                  },
+                  "practice": {
+                    "question": "What is the ratio of lower units to upper units?",
+                    "first": "2 to 3",
+                    "second": "3 to 2",
+                    "correctIndex": 1,
+                    "hint": "Read the requested order again and count the lower strip first."
+                  }
+                },
+                {
+                  "id": "parts-and-total",
+                  "label": "Parts and total",
+                  "description": "Together, both strips have five equal units. Two units are in the upper strip.",
+                  "x": 66,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "rt-quiz",
+                    "itemKey": "question-5bb59b6ddd"
+                  },
+                  "reading": {
+                    "resourceRef": "rt-reading",
+                    "cue": "two fifths of the total",
+                    "glossaryRef": "rt-glossary",
+                    "term": "Quantity"
+                  },
+                  "practice": {
+                    "question": "Which fraction of all five units is in the lower strip?",
+                    "first": "3/5",
+                    "second": "3/2",
+                    "correctIndex": 0,
+                    "hint": "Count both strips before choosing the denominator."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -282,7 +424,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: A teal bar represents 4 units; a coral bar below represents 6 units on the same scale.",
               "caption": "Top to bottom: 4:6. Both bars in this picture use the same unit length; separate cards may use different display scales. Small divisions are one unit; a partial last division can represent a fraction. This is equivalent to 2:3.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-4gz-243a41a7",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "four-equal-units",
+                  "label": "Four equal units",
+                  "description": "The original two units have been doubled to four. Each of the original three lower units must double too.",
+                  "x": 38,
+                  "y": 35,
+                  "check": {
+                    "resourceRef": "rt-quiz",
+                    "itemKey": "question-5bb59b6ddd"
+                  },
+                  "reading": {
+                    "resourceRef": "rt-reading",
+                    "cue": "Scaling both amounts",
+                    "glossaryRef": "rt-glossary",
+                    "term": "Equivalent"
+                  },
+                  "practice": {
+                    "question": "How many units should be in the lower strip now?",
+                    "first": "6",
+                    "second": "5",
+                    "correctIndex": 0,
+                    "hint": "Check whether you doubled both parts or added two to both."
+                  }
+                },
+                {
+                  "id": "equivalent-groups",
+                  "label": "Equivalent groups",
+                  "description": "The lower strip has six units. Pair it with the four units above and divide both counts by two.",
+                  "x": 74,
+                  "y": 60,
+                  "check": {
+                    "resourceRef": "rt-quiz",
+                    "itemKey": "question-5bb59b6ddd"
+                  },
+                  "reading": {
+                    "resourceRef": "rt-reading",
+                    "cue": "same nonzero factor",
+                    "glossaryRef": "rt-glossary",
+                    "term": "Proportion"
+                  },
+                  "practice": {
+                    "question": "Which pair is one half-sized copy of this ratio?",
+                    "first": "2 to 6",
+                    "second": "2 to 3",
+                    "correctIndex": 1,
+                    "hint": "Make two equal groups in both rows and count a single group."
+                  }
+                }
+              ]
             },
             {
               "id": "rtx-lesson-4",
@@ -400,7 +596,61 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square text-free educational AlloPack artwork. Matte gouache still life. Two identical cups containing pale flour on the left, three identical cups containing white milk on the right. Five cups total, separated and fully visible. No measurement markings. Warm ivory background, large legible central composition. Avoid photorealism, people, letters, numbers, watermark, labels and decorative clutter.",
               "caption": "Two flour containers and three milk containers cue the order flour to milk. These are illustrations, not calibrated measures: the flour is mounded, so do not infer an exact volume ratio by measuring the picture. Use the lesson quantities for calculations.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-arz-e4dfcc70",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "two-cups-of-flour",
+                  "label": "Two cups of flour",
+                  "description": "The first two cups contain flour. The other three contain milk in the example.",
+                  "x": 20,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "rt-quiz",
+                    "itemKey": "question-a5efdee250"
+                  },
+                  "reading": {
+                    "resourceRef": "rt-reading",
+                    "cue": "flour to milk",
+                    "glossaryRef": "rt-glossary",
+                    "term": "Scale"
+                  },
+                  "practice": {
+                    "question": "If a batch uses six cups of flour at this ratio, how many cups of milk are needed?",
+                    "first": "7 cups",
+                    "second": "9 cups",
+                    "correctIndex": 1,
+                    "hint": "Find the factor from two cups to six cups, then use it on three."
+                  }
+                },
+                {
+                  "id": "measure-before-mixing",
+                  "label": "Measure before mixing",
+                  "description": "The picture compares five separate cups of ingredients. Mixing can change the volume.",
+                  "x": 72,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "rt-quiz",
+                    "itemKey": "question-a5efdee250"
+                  },
+                  "reading": {
+                    "resourceRef": "rt-reading",
+                    "cue": "final mixed volume",
+                    "glossaryRef": "rt-glossary",
+                    "term": "Quantity"
+                  },
+                  "practice": {
+                    "question": "What does this picture let you determine?",
+                    "first": "The exact final volume after mixing",
+                    "second": "The ratio measured before mixing",
+                    "correctIndex": 1,
+                    "hint": "Check whether the illustration measures a finished mixture."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -601,11 +851,13 @@
             "steps": [
               {
                 "explanation": "A unit rate means the cost for exactly one ounce, so divide the price by the ounces.",
-                "latex": ""
+                "latex": "",
+                "hint": "What price would go next to a single ounce on a shelf tag?"
               },
               {
                 "explanation": "3.60 divided by 12 equals 0.30.",
-                "latex": ""
+                "latex": "",
+                "hint": "Divide the full price by the number of ounces. Multiply your rate back by the box size to check."
               },
               {
                 "explanation": "So the unit rate is $0.30 per ounce.",
@@ -620,11 +872,13 @@
             "steps": [
               {
                 "explanation": "Find the unit rate for the big box: 5.76 divided by 18 equals 0.32.",
-                "latex": ""
+                "latex": "",
+                "hint": "Make both price tags refer to the same amount of cereal."
               },
               {
                 "explanation": "Compare to the small box's rate of 0.30 per ounce.",
-                "latex": ""
+                "latex": "",
+                "hint": "Find the cost of one ounce for each box. Which price would cost less for the same amount?"
               },
               {
                 "explanation": "$0.30 is less than $0.32, so the smaller box has the lower price per ounce.",
@@ -639,11 +893,13 @@
             "steps": [
               {
                 "explanation": "The ratio of flour to milk is 2:3 and must stay the same.",
-                "latex": ""
+                "latex": "",
+                "hint": "Write flour and milk side by side for the original batch."
               },
               {
                 "explanation": "6 cups of flour is 3 times the original 2 cups, so multiply BOTH parts by 3.",
-                "latex": ""
+                "latex": "",
+                "hint": "How many batches fit the new amount of flour? Scale the milk by that same factor."
               },
               {
                 "explanation": "3 cups of milk times 3 equals 9 cups.",
@@ -658,11 +914,13 @@
             "steps": [
               {
                 "explanation": "Speed is a unit rate: distance for exactly one hour.",
-                "latex": ""
+                "latex": "",
+                "hint": "Imagine dividing the trip into equal time intervals. Label the total distance."
               },
               {
                 "explanation": "Divide 150 miles by 3 hours.",
-                "latex": ""
+                "latex": "",
+                "hint": "Share the miles evenly among the hours. How would you label the distance for one hour?"
               },
               {
                 "explanation": "The result is 50 miles per hour.",
@@ -677,11 +935,13 @@
             "steps": [
               {
                 "explanation": "Every inch on the map stands for 50 real miles.",
-                "latex": ""
+                "latex": "",
+                "hint": "Think of each whole inch as a group of real miles."
               },
               {
                 "explanation": "Multiply 3.5 inches by 50 miles per inch.",
-                "latex": ""
+                "latex": "",
+                "hint": "Split the map length into whole inches and a part of an inch. Scale both parts and combine the distances."
               },
               {
                 "explanation": "3.5 times 50 equals 175 miles.",
@@ -696,11 +956,13 @@
             "steps": [
               {
                 "explanation": "Totals cannot be compared directly because the players played different numbers of games.",
-                "latex": ""
+                "latex": "",
+                "hint": "The players have played different numbers of games. How can you compare them fairly?"
               },
               {
                 "explanation": "First player: 48 divided by 6 equals 8 points per game.",
-                "latex": ""
+                "latex": "",
+                "hint": "Find the points per game separately for each player. Label each rate with the player it belongs to."
               },
               {
                 "explanation": "Second player: 65 divided by 10 equals 6.5 points per game, so the first player has the better rate.",
@@ -846,7 +1108,8 @@
               "$32.00 per apple"
             ],
             "correctAnswer": "$0.50 per apple",
-            "conceptLabel": "computing unit rate"
+            "conceptLabel": "computing unit rate",
+            "studyKey": "question-3bc1ff9fab"
           },
           {
             "type": "mcq",
@@ -858,7 +1121,8 @@
               "12:16"
             ],
             "correctAnswer": "10:15",
-            "conceptLabel": "equivalent ratios"
+            "conceptLabel": "equivalent ratios",
+            "studyKey": "question-5bb59b6ddd"
           },
           {
             "type": "mcq",
@@ -870,7 +1134,8 @@
               "2 cups"
             ],
             "correctAnswer": "2 cups",
-            "conceptLabel": "scaling ratios"
+            "conceptLabel": "scaling ratios",
+            "studyKey": "question-a5efdee250"
           },
           {
             "type": "mcq",
@@ -882,7 +1147,8 @@
               "You cannot compare bottles of different sizes"
             ],
             "correctAnswer": "The 10-oz bottle, at $0.25 per ounce versus $0.27",
-            "conceptLabel": "best buy comparison"
+            "conceptLabel": "best buy comparison",
+            "studyKey": "question-1522b5c306"
           },
           {
             "type": "shortAnswer",

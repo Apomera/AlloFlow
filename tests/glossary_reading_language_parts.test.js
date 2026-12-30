@@ -2,11 +2,15 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const babel = require('@babel/core');
 const { glossaryMediaProps } = require('./helpers/glossary_media_fixture.cjs');
 const cleanups = [];
+// Match the host's answer for both definitions and translated term/definition pairs.
+const flashcardCorrectAnswer = new Function(sliceBetween(readFileSync('AlloFlowANTI.txt', 'utf8'),
+  'const FLASHCARD_NO_ANSWER', 'window.flashcardCorrectAnswer = flashcardCorrectAnswer;') + '\nreturn flashcardCorrectAnswer;')();
 let View;
 let lib;
 beforeAll(() => {
@@ -42,7 +46,7 @@ function mount(data, overrides = {}, resource = {}) {
     generatedContent: { id: 'language-parts', type: 'glossary', baseLanguage: 'French', data, ...resource },
     filteredGlossaryData: data.map((item, index) => ({ ...item, _originalIdx: index })),
     displayLanguages: ['Arabic'], selectedLanguages: ['Arabic'], currentUiLanguage: 'Spanish',
-    ErrorBoundary: ({ children }) => children, ...overrides,
+    ErrorBoundary: ({ children }) => children, flashcardCorrectAnswer, ...overrides,
   });
   const render = patch => act(() => root.render(React.createElement(View, { ...props, ...patch })));
   render();
@@ -325,7 +329,7 @@ describe('localized language display names preserve saved identities', () => {
 describe('interactive card content language of parts', () => {
   it('follows CSS direction for card-progress arrows and leaves modified shortcuts alone', () => {
     const { container } = mount([row, { ...row, entryId: 'second' }, { ...row, entryId: 'third' }], { isInteractiveFlashcards: true });
-    const progress = container.querySelector('[role="dialog"] [role="group"][aria-label="common.progress"]');
+    const progress = container.querySelector('[role="dialog"] [role="group"][aria-label="Progress"]');
     progress.style.direction = 'rtl';
     const dots = [...progress.querySelectorAll('button')];
     act(() => dots[0].focus());
@@ -401,9 +405,10 @@ describe('interactive card content language of parts', () => {
   it('tags quiz prompts and distractors by the actual displayed field, including ambiguous same-text answers', () => {
     const data = [
       { ...row, termLanguage: 'Hebrew', definitionLanguage: 'French' },
-      { ...row, entryId: 'spanish', def: 'Comida.', definitionLanguage: 'Spanish' },
-      { ...row, entryId: 'same-answer-en', def: 'Shared answer', definitionLanguage: 'English' },
-      { ...row, entryId: 'same-answer-fr', def: 'Shared answer', definitionLanguage: 'French' },
+      // These distractors belong to different prompts. Another sense of Pain is not a fair choice.
+      { ...row, entryId: 'spanish', term: 'Repas', def: 'Comida.', definitionLanguage: 'Spanish' },
+      { ...row, entryId: 'same-answer-en', term: 'Share', def: 'Shared answer', definitionLanguage: 'English' },
+      { ...row, entryId: 'same-answer-fr', term: 'Partage', def: 'Shared answer', definitionLanguage: 'French' },
     ];
     const { container } = mount(data, { isInteractiveFlashcards: true, isFlashcardQuizMode: true, isFlashcardFlipped: true, flashcardOptions: ['Un aliment.', 'Comida.', 'Shared answer'] });
     const back = container.querySelector('[data-flashcard-face="back"]');

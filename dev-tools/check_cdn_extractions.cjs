@@ -108,6 +108,40 @@ function fixture(desktop) {
 
 // Compile the real host gates and their prop lists, substituting only the
 // surrounding component state. Missing props should fail in the browser.
+// Extract destructured parameter names from an object-literal prop body, handling
+// inline computed values like `sidebarHasPaste: isWide && !isFullscreen`.
+function paramNamesFromObjectBody(body) {
+  const acorn = require('acorn');
+  const ast = acorn.parse('({' + body + '})', { ecmaVersion: 'latest' });
+  const obj = ast.body[0].expression;
+  const names = new Set();
+  const collectRefs = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'Identifier') { names.add(node.name); return; }
+    if (node.type === 'MemberExpression' || node.type === 'OptionalMemberExpression') {
+      collectRefs(node.object);
+      if (node.computed) collectRefs(node.property);
+      return;
+    }
+    for (const key of Object.keys(node)) {
+      if (key === 'loc' || key === 'start' || key === 'end' || key === 'range') continue;
+      const val = node[key];
+      if (Array.isArray(val)) val.forEach(collectRefs);
+      else if (val && typeof val === 'object') collectRefs(val);
+    }
+  };
+  for (const prop of obj.properties || []) {
+    if (prop.type === 'Property' && prop.shorthand && prop.key && prop.key.type === 'Identifier') {
+      names.add(prop.key.name);
+    } else if (prop.type === 'Property') {
+      collectRefs(prop.value);
+    } else if (prop.type === 'SpreadElement') {
+      collectRefs(prop.argument);
+    }
+  }
+  return Array.from(names).join(', ');
+}
+
 function workspaceFixture() {
   const code = [section('function _alloWatchModuleChanges(', '// NOTE_TAKING_HOST_READINESS_START')];
   for (const view of modules.SidebarPanels.slice(1)) {
@@ -115,7 +149,7 @@ function workspaceFixture() {
     const jsx = section('<CDNModuleGate moduleKey="SidebarPanels.' + view + '"', end) + end;
     const props = jsx.match(/React\.createElement\(View, \{([^}]+)\}/);
     assert(props, 'Review host prop list for ' + view);
-    code.push('window.' + view + ' = ({' + props[1] + '}) => (' + jsx + ');');
+    code.push('window.' + view + ' = ({' + paramNamesFromObjectBody(props[1]) + '}) => (' + jsx + ');');
   }
   return transformSync(code.join('\n'), { loader: 'jsx', format: 'iife' }).code;
 }

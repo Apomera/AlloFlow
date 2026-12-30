@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; font-src 'self' data:; media-src 'self' data: blob:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; font-src 'self' data:; media-src 'self' data: blob: https://alloflow-cdn.pages.dev; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#4f46e5">
     <title>AlloFlow | Free, Open-Source Tools for Differentiated Instruction</title>
@@ -56,7 +56,7 @@
         "https://github.com/Apomera/AlloFlow",
         "https://www.youtube.com/@AlloFlow"
       ],
-      "softwareVersion": "1.38",
+      "softwareVersion": "1.47",
       "license": "https://www.gnu.org/licenses/agpl-3.0.html",
       "isAccessibleForFree": true,
       "offers": {
@@ -103,7 +103,7 @@
                 <i data-lucide="layers" style="width:28px;height:28px"></i>
                 AlloFlow
                 <span
-                    style="font-size:0.7rem;font-weight:700;color:#334155;background:#f1f5f9;padding:2px 8px;border-radius:4px;border:1px solid #e2e8f0;margin-left:4px"><span data-release-version>v1.38</span></span>
+                    style="font-size:0.7rem;font-weight:700;color:#334155;background:#f1f5f9;padding:2px 8px;border-radius:4px;border:1px solid #e2e8f0;margin-left:4px"><span data-release-version>v1.47</span></span>
             </a>
             <div class="nav-links" data-site-nav="primary">
                 <a href="tools.html">Find a Tool</a>
@@ -177,8 +177,8 @@
                     <a href="launch.html" class="btn-primary" style="text-decoration:none"><i data-lucide="rocket" aria-hidden="true" style="width:18px;height:18px"></i> Launch AlloFlow</a>
                     <a href="try.html" class="btn-secondary">Try it in 60 seconds</a>
                 </div>
-                <p class="explore-links"><a href="https://alloflow.dev/app/?example=photosynthesis">See a finished lesson in the app</a><a href="#starting-point">Find my starting point</a><a href="for-districts.html">For schools &amp; districts</a><a href="classrooms.html">Classroom gallery</a><a href="es.html" lang="es" hreflang="es">Español</a></p>
-                <p class="hero-path-note"><a href="packets.html"><strong>Quick Practice &amp; Checks →</strong></a> Make practice files for word sounds, math facts or vocabulary. No account needed.</p>
+                <p class="explore-links"><a href="https://alloflow.dev/app/?example=photosynthesis">See a finished lesson in the app</a><a href="#homeEntryPaths">Find my starting point</a><a href="for-districts.html">For schools &amp; districts</a><a href="classrooms.html">Classroom gallery</a><a href="es.html" lang="es" hreflang="es">Español</a></p>
+                <p class="hero-path-note"><a href="packets.html"><strong>Quick Practice &amp; Checks →</strong></a> Offline K–12 Guided Reading (Steps 1–16), Guided Math (Steps 1–20), Visual Math Manipulatives, Story Trail, Word Sounds, 67 starter packs, and single-file checks in 22 home languages (+ 4 RTL) with 4-theme Reading Comfort, Slower Voice (0.85x), and optional zero-Drive Mailbox Lite. Zero student AI, no accounts.</p>
                 <p class="promo-cost-note">Optional AI services, hosting and support can cost money. <a href="ways-to-use.html">Compare ways to use AlloFlow</a>.</p>
             </div>
             <figure class="hero-shot">
@@ -194,9 +194,9 @@
                 <span class="home-page-nav-label">Explore this page</span>
                 <ul>
                     <li><a href="#classroom-example">Classroom example</a></li>
+                    <li><a href="#homeEntryPaths">Start here</a></li>
                     <li><a href="#whats-inside">What&rsquo;s inside</a></li>
                     <li><a href="#tutorials">Watch tutorials</a></li>
-                    <li><a href="#home-tool-finder">Find a tool</a></li>
                     <li><a href="#pricing">Access &amp; costs</a></li>
                     <li><a href="#privacy">Data privacy</a></li>
                 </ul>
@@ -285,26 +285,55 @@
             </div>
         </section>
 
-        <section id="whats-inside" class="home-inside" aria-labelledby="inside-heading" tabindex="-1">
-            <div class="home-inside-inner">
-                <p class="promo-kicker">Beyond one reading</p>
-                <h2 id="inside-heading">See what else is inside</h2>
-                <p class="home-inside-lede">The same project includes interactive science labs, phonics practice and communication supports. Each picture shows the real tool.</p>
-                <ul class="home-inside-grid">
-                    <li><a href="tool-water-cycle.html"><img src="assets/examples/stem-water-cycle.jpg" width="960" height="497" loading="lazy" decoding="async" alt="Water Cycle Lab showing a landscape with labels for evaporation, condensation, precipitation, collection and infiltration."><span class="home-inside-tag">Science lab</span><strong>Water Cycle Lab</strong><span class="home-inside-desc">Watch evaporation, condensation, precipitation and collection in a live model.</span></a></li>
-                    <li><a href="tool-city-lab.html"><img src="assets/examples/stem-city-lab.jpg" width="960" height="561" loading="lazy" decoding="async" alt="City Planning Lab showing a small 3D town with houses, roads, a river and open parcels."><span class="home-inside-tag">3D lab</span><strong>City Planning Lab</strong><span class="home-inside-desc">Build a town in 3D, then compare heat and flood views.</span></a></li>
-                    <li><a href="tool-solar-system.html"><img src="assets/examples/stem-solar-system.jpg" width="960" height="543" loading="lazy" decoding="async" alt="Solar System Explorer showing labeled planets orbiting the Sun in 3D."><span class="home-inside-tag">3D lab</span><strong>Solar System Explorer</strong><span class="home-inside-desc">Orbit the planets in 3D and change the speed of time.</span></a></li>
-                    <li><a href="packets-make.html"><img src="media/demos/alloflow-word-sounds-gameplay.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Word Sounds practice asking which word the learner heard, with six listen-and-choose options."><span class="home-inside-tag">Phonics</span><strong>Word Sounds</strong><span class="home-inside-desc">Blend, listen and choose. Practice files open offline.</span></a></li>
-                    <li><a href="accessibility_demo.html#demo-board"><img src="assets/examples/board-view.jpg" width="912" height="702" loading="lazy" decoding="async" alt="Core vocabulary communication board with symbols such as more, stop, go, want, help, yes and no."><span class="home-inside-tag">Communication</span><strong>Symbol boards</strong><span class="home-inside-desc">Build a message with symbols by touch, keyboard or switch.</span></a></li>
-                    <li class="home-inside-more"><strong>There is much more</strong><span class="home-inside-desc">Search every lab and classroom tool by subject, need or whether it uses AI.</span><a class="btn-primary" href="tools.html">Find a tool</a><a href="remediation.html">Make documents accessible &rarr;</a></li>
-                </ul>
+        <section id="homeEntryPaths" tabindex="-1" class="home-entry-section" aria-labelledby="home-entry-heading">
+            <div class="home-entry-inner">
+                <div class="home-entry-heading">
+                    <div><p class="promo-kicker" style="color:#99f6e4">Start here</p><h2 id="home-entry-heading">What would help your class today?</h2></div>
+                    <p>Pick one activity to try with tomorrow’s lesson.</p>
+                </div>
+                <div class="home-entry-grid">
+                    <a class="home-entry-card" href="library.html"><span class="home-entry-number">1</span><h3>Prepare a lesson</h3><p>Preview a ready-made lesson. Keep the parts that fit your class and check the details before teaching.</p><span class="home-entry-link">Browse lessons →</span></a>
+                    <a class="home-entry-card" href="tools.html"><span class="home-entry-number">2</span><h3>Support different learners</h3><p>Find read-aloud tools, visual supports and ways to respond with words or pictures.</p><span class="home-entry-link">Find a tool →</span></a>
+                    <a class="home-entry-card" href="packets.html"><span class="home-entry-number">3</span><h3>Practice and check understanding</h3><p>Build a short vocabulary or math check that students can open offline without AI.</p><span class="home-entry-link">Make a practice file →</span></a>
+                    <a class="home-entry-card" href="for-districts.html#student-ai"><span class="home-entry-number">4</span><h3>Explore safely</h3><p>See when students interact with AI and where their work goes. Take home a family guide.</p><span class="home-entry-link">Check your options →</span></a>
+                </div>
             </div>
         </section>
 
+        <!-- AlloFlow Packets introduction. -->
+        <section id="homePackets" class="section" aria-labelledby="home-packets-heading" style="padding:26px 24px;background:#f8fafc;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0">
+            <div class="section-inner" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px">
+                <div>
+                    <h2 id="home-packets-heading" style="font-size:1.35rem;color:#0f172a;margin-bottom:4px">Quick Practice &amp; Checks (AlloFlow Packets)</h2>
+                    <p style="color:#475569;line-height:1.55">Offline K–12 Guided Reading (Steps 1–16, including Reading Studio), Guided Math (Steps 1–20), Story Trail, 67 starter packs, 14 live teaching studios, and single-file practice/checks with unified 22-language (+ 4 RTL: ar, fa, ps, ur) Reading Comfort across 60/60 4-theme surfaces (Light, Dark, Warm Paper, High Contrast + Slower Voice 0.85x). Optional local bundled Heart Fast ONNX narration runs offline on 4 pages (zero Hugging Face calls on AAC &amp; Vocab); student files run without AI or accounts.</p>
+                </div>
+                <a class="btn-secondary" href="packets.html" style="padding:10px 18px;font-size:1rem;min-height:44px;color:#1e293b;border-color:#64748b">Open AlloFlow Packets</a>
+            </div>
+        </section>
+
+        <section id="home-tool-finder" tabindex="-1" class="home-tool-finder-section" aria-labelledby="home-tool-finder-heading">
+            <div class="section-inner home-tool-finder-layout">
+                <div class="home-tool-finder-copy">
+                    <h2 id="home-tool-finder-heading">Or search for a tool</h2>
+                    <p>Search by classroom goal, subject, or feature. Results explain whether a tool needs source material or AI before you enter AlloFlow.</p>
+                    <div class="home-tool-finder-note"><strong>What to bring</strong><span>Each tool tells you whether you can start right away or need a reading first. <a href="https://alloflow-cdn.pages.dev/water-cycle">Follow a droplet through the water cycle →</a></span></div>
+                </div>
+                <div>
+                    <form id="homeToolFinder" class="home-tool-form" role="search" aria-label="Find an AlloFlow tool" action="tools.html" method="get">
+                        <label class="sr-only" for="homeToolSearch">Search AlloFlow tools</label>
+                        <input id="homeToolSearch" name="q" type="search" placeholder="Try photosynthesis, WCAG, phonics, or quiz from an article" autocomplete="off">
+                        <button type="submit">See all results</button>
+                    </form>
+                    <div id="homeToolResults" class="home-tool-results" aria-live="polite"></div>
+                    <noscript><p class="tool-noscript-note">The search form opens the full catalog. With JavaScript off, every catalog entry remains visible and can be searched with your browser’s Find command.</p></noscript>
+                    <a class="home-tool-all-link" href="tools.html">Browse the full tool finder →</a>
+                </div>
+            </div>
+        </section>
         <section id="starting-point" class="role-picker" aria-labelledby="role-heading" tabindex="-1">
             <div class="home-example-inner">
                 <div class="role-heading">
-                    <h2 id="role-heading">Find your starting point</h2>
+                    <h2 id="role-heading">Or start from your role</h2>
                     <label hidden>Choose your role
                         <select id="role-choice">
                             <option value="0">Classroom teacher</option>
@@ -324,7 +353,7 @@
                         <p>Choose four words from a reading. Let students draw or explain how those ideas connect.</p>
                         <ul><li><a href="library.html">Lesson library</a></li><li><a href="packets-vocab.html">Vocabulary practice</a></li><li><a href="https://alloflow-cdn.pages.dev/water-cycle">Water Cycle Lab</a></li></ul>
                     </div>
-                    <a class="role-preview" href="media/demos/alloflow-lesson-map.mp4" data-tutorial="1">
+                    <a class="role-preview" href="https://alloflow-cdn.pages.dev/media/demos/alloflow-lesson-map.mp4" data-tutorial="1">
                         <img loading="lazy" width="480" height="270" src="media/demos/alloflow-lesson-map.jpg" alt="">
                         <span>▶ Lesson Map · Captioned demo</span>
                     </a>
@@ -336,7 +365,7 @@
                         <p>Compare the original text with a shorter version. Test a response method with the learner before choosing one.</p>
                         <ul><li><a href="features.html#aac">Communication boards</a></li><li><a href="packets-read-along.html">Read-along practice</a></li><li><a href="remediation.html">Document accessibility</a></li></ul>
                     </div>
-                    <a class="role-preview" href="media/demos/alloflow-accessibility.mp4" data-tutorial="3">
+                    <a class="role-preview" href="https://alloflow-cdn.pages.dev/media/demos/alloflow-accessibility.mp4" data-tutorial="3">
                         <img loading="lazy" width="480" height="270" src="media/demos/alloflow-accessibility.jpg" alt="">
                         <span>▶ Reading supports · Captioned demo</span>
                     </a>
@@ -348,7 +377,7 @@
                         <p>Build a short practice set, listen together and ask which sound changed between two words.</p>
                         <ul><li><a href="packets-make.html">Word Sounds practice</a></li><li><a href="packets-sound-check.html">Sound checks</a></li><li><a href="packets-read-along.html">Read-along practice</a></li></ul>
                     </div>
-                    <a class="role-preview" href="media/demos/alloflow-word-sounds-gameplay.mp4" data-tutorial="4">
+                    <a class="role-preview" href="https://alloflow-cdn.pages.dev/media/demos/alloflow-word-sounds-gameplay.mp4" data-tutorial="4">
                         <img loading="lazy" width="480" height="270" src="media/demos/alloflow-word-sounds-gameplay.jpg" alt="">
                         <span>▶ Word Sounds · Captioned demo</span>
                     </a>
@@ -360,7 +389,7 @@
                         <p>Read about a puddle in English and Spanish. Invite an explanation in either language, then revisit the science terms.</p>
                         <ul><li><a href="#bilingual-reading">Bilingual sample</a></li><li><a href="packets-vocab.html">Vocabulary practice</a></li><li><a href="guide/worked-multilingual-vignette.html">Multilingual lesson example</a></li></ul>
                     </div>
-                    <a class="role-preview" href="media/demos/alloflow-accessibility.mp4" data-tutorial="3">
+                    <a class="role-preview" href="https://alloflow-cdn.pages.dev/media/demos/alloflow-accessibility.mp4" data-tutorial="3">
                         <img loading="lazy" width="480" height="270" src="media/demos/alloflow-accessibility.jpg" alt="">
                         <span>▶ Side-by-side reading · Captioned demo</span>
                     </a>
@@ -372,7 +401,7 @@
                         <p>Open a teacher-provided file. Take turns reading or drawing what happens to a drop of water.</p>
                         <ul><li><a href="families.html">Family guide</a></li><li><a href="students.html">Student guide</a></li><li><a href="packets.html">Practice files</a></li></ul>
                     </div>
-                    <a class="role-preview" href="media/demos/alloflow-offline-packets.mp4" data-tutorial="2">
+                    <a class="role-preview" href="https://alloflow-cdn.pages.dev/media/demos/alloflow-offline-packets.mp4" data-tutorial="2">
                         <img loading="lazy" width="480" height="270" src="media/demos/alloflow-offline-packets.jpg" alt="">
                         <span>▶ Offline practice · Captioned demo</span>
                     </a>
@@ -384,7 +413,7 @@
                         <p>Pick one classroom need. Agree how to compare teacher time, student access and work samples before expanding.</p>
                         <ul><li><a href="pilot.html">Pilot checklist</a></li><li><a href="calculator.html">Cost planner</a></li><li><a href="advocacy.html">Pilot kit</a></li></ul>
                     </div>
-                    <a class="role-preview" href="media/demos/alloflow-full-workflow.mp4" data-tutorial="0">
+                    <a class="role-preview" href="https://alloflow-cdn.pages.dev/media/demos/alloflow-full-workflow.mp4" data-tutorial="0">
                         <img loading="lazy" width="480" height="270" src="media/demos/alloflow-full-workflow.jpg" alt="">
                         <span>▶ Classroom walkthrough · Captioned demo</span>
                     </a>
@@ -396,13 +425,30 @@
                         <p>Use a fictional example to check storage, connections and deletion on an actual school device.</p>
                         <ul><li><a href="trust.html">Trust center</a></li><li><a href="privacy-architecture.html">Network and storage review</a></li><li><a href="packets-it.html">Offline practice for IT</a></li></ul>
                     </div>
-                    <a class="role-preview" href="media/demos/alloflow-offline-packets.mp4" data-tutorial="2">
+                    <a class="role-preview" href="https://alloflow-cdn.pages.dev/media/demos/alloflow-offline-packets.mp4" data-tutorial="2">
                         <img loading="lazy" width="480" height="270" src="media/demos/alloflow-offline-packets.jpg" alt="">
                         <span>▶ Offline files and results · Captioned demo</span>
                     </a>
                 </article>
             </div>
         </section>
+
+        <section id="whats-inside" class="home-inside" aria-labelledby="inside-heading" tabindex="-1">
+            <div class="home-inside-inner">
+                <p class="promo-kicker">Beyond one reading</p>
+                <h2 id="inside-heading">See what else is inside</h2>
+                <p class="home-inside-lede">The same project includes interactive science labs, phonics practice and communication supports. Each picture shows the real tool.</p>
+                <ul class="home-inside-grid">
+                    <li><a href="tool-water-cycle.html"><img src="assets/examples/stem-water-cycle.jpg" width="960" height="497" loading="lazy" decoding="async" alt="Water Cycle Lab showing a landscape with labels for evaporation, condensation, precipitation, collection and infiltration."><span class="home-inside-tag">Science lab</span><strong>Water Cycle Lab</strong><span class="home-inside-desc">Watch evaporation, condensation, precipitation and collection in a live model.</span></a></li>
+                    <li><a href="tool-city-lab.html"><img src="assets/examples/stem-city-lab.jpg" width="960" height="561" loading="lazy" decoding="async" alt="City Planning Lab showing a small 3D town with houses, roads, a river and open parcels."><span class="home-inside-tag">3D lab</span><strong>City Planning Lab</strong><span class="home-inside-desc">Build a town in 3D, then compare heat and flood views.</span></a></li>
+                    <li><a href="tool-solar-system.html"><img src="assets/examples/stem-solar-system.jpg" width="960" height="543" loading="lazy" decoding="async" alt="Solar System Explorer showing labeled planets orbiting the Sun in 3D."><span class="home-inside-tag">3D lab</span><strong>Solar System Explorer</strong><span class="home-inside-desc">Orbit the planets in 3D and change the speed of time.</span></a></li>
+                    <li><a href="packets-make.html"><img src="media/demos/alloflow-word-sounds-gameplay.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Word Sounds practice asking which word the learner heard, with six listen-and-choose options."><span class="home-inside-tag">Phonics</span><strong>Word Sounds</strong><span class="home-inside-desc">Blend, listen and choose. Practice files open offline.</span></a></li>
+                    <li><a href="accessibility_demo.html#demo-board"><img src="assets/examples/board-view.jpg" width="912" height="702" loading="lazy" decoding="async" alt="Core vocabulary communication board with symbols such as more, stop, go, want, help, yes and no."><span class="home-inside-tag">Communication</span><strong>Symbol boards</strong><span class="home-inside-desc">Build a message with symbols by touch, keyboard or switch.</span></a></li>
+                    <li class="home-inside-more"><strong>There is much more</strong><span class="home-inside-desc">Search every lab and classroom tool by subject, need or whether it uses AI.</span><a class="btn-primary" href="tools.html">Find a tool</a><a href="remediation.html">Make documents accessible &rarr;</a></li>
+                </ul>
+            </div>
+        </section>
+
         <section id="homePrinciples" class="home-principles-band" aria-labelledby="home-principles-heading">
             <div class="home-principles-inner">
                 <div class="home-principles-head">
@@ -472,51 +518,8 @@
             </div>
             <p class="home-watch-more">More overviews for teachers, families, and multilingual learners are on the <a href="https://www.youtube.com/@AlloFlow" target="_blank" rel="noopener noreferrer">AlloFlow YouTube channel</a>. Prefer slides? <a href="tour.html">Open the illustrated tour</a>.</p>
         </div>
-        <section id="homeEntryPaths" class="home-entry-section" aria-labelledby="home-entry-heading">
-            <div class="home-entry-inner">
-                <div class="home-entry-heading">
-                    <div><p class="promo-kicker" style="color:#99f6e4">Start here</p><h2 id="home-entry-heading">What would help your class today?</h2></div>
-                    <p>Pick one activity to try with tomorrow’s lesson.</p>
-                </div>
-                <div class="home-entry-grid">
-                    <a class="home-entry-card" href="library.html"><span class="home-entry-number">1</span><h3>Prepare a lesson</h3><p>Preview a ready-made lesson. Keep the parts that fit your class and check the details before teaching.</p><span class="home-entry-link">Browse lessons →</span></a>
-                    <a class="home-entry-card" href="tools.html"><span class="home-entry-number">2</span><h3>Support different learners</h3><p>Find read-aloud tools, visual supports and ways to respond with words or pictures.</p><span class="home-entry-link">Find a tool →</span></a>
-                    <a class="home-entry-card" href="packets.html"><span class="home-entry-number">3</span><h3>Practice and check understanding</h3><p>Build a short vocabulary or math check that students can open offline without AI.</p><span class="home-entry-link">Make a practice file →</span></a>
-                    <a class="home-entry-card" href="for-districts.html#student-ai"><span class="home-entry-number">4</span><h3>Explore safely</h3><p>See when students interact with AI and where their work goes. Take home a family guide.</p><span class="home-entry-link">Check your options →</span></a>
-                </div>
-            </div>
-        </section>
 
-        <!-- AlloFlow Packets introduction. -->
-        <section id="homePackets" class="section" aria-labelledby="home-packets-heading" style="padding:26px 24px;background:#f8fafc;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0">
-            <div class="section-inner" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px">
-                <div>
-                    <h2 id="home-packets-heading" style="font-size:1.35rem;color:#0f172a;margin-bottom:4px">Quick Practice &amp; Checks</h2>
-                    <p style="color:#475569;line-height:1.55">Just need a practice file or a short progress check? AlloFlow Packets makes them in your browser. Runs without AI. No account.</p>
-                </div>
-                <a class="btn-secondary" href="packets.html" style="padding:10px 18px;font-size:1rem;min-height:44px;color:#1e293b;border-color:#64748b">Open AlloFlow Packets</a>
-            </div>
-        </section>
 
-        <section id="home-tool-finder" tabindex="-1" class="home-tool-finder-section" aria-labelledby="home-tool-finder-heading">
-            <div class="section-inner home-tool-finder-layout">
-                <div class="home-tool-finder-copy">
-                    <h2 id="home-tool-finder-heading">Start with the tool you need</h2>
-                    <p>Search by classroom goal, subject, or feature. Results explain whether a tool needs source material or AI before you enter AlloFlow.</p>
-                    <div class="home-tool-finder-note"><strong>What to bring</strong><span>Each tool tells you whether you can start right away or need a reading first. <a href="https://alloflow-cdn.pages.dev/water-cycle">Follow a droplet through the water cycle →</a></span></div>
-                </div>
-                <div>
-                    <form id="homeToolFinder" class="home-tool-form" role="search" aria-label="Find an AlloFlow tool" action="tools.html" method="get">
-                        <label class="sr-only" for="homeToolSearch">Search AlloFlow tools</label>
-                        <input id="homeToolSearch" name="q" type="search" placeholder="Try photosynthesis, WCAG, phonics, or quiz from an article" autocomplete="off">
-                        <button type="submit">See all results</button>
-                    </form>
-                    <div id="homeToolResults" class="home-tool-results" aria-live="polite"></div>
-                    <noscript><p class="tool-noscript-note">The search form opens the full catalog. With JavaScript off, every catalog entry remains visible and can be searched with your browser’s Find command.</p></noscript>
-                    <a class="home-tool-all-link" href="tools.html">Browse the full tool finder →</a>
-                </div>
-            </div>
-        </section>
 
         <section id="homeRemediation" class="home-remediation-section" aria-labelledby="home-remediation-heading">
             <div class="home-remediation-layout">
@@ -739,7 +742,7 @@
         // `chrome` is the fake address-bar caption on the player frame.
         const TUTORIALS = [
             {
-                mp4: 'media/demos/alloflow-full-workflow.mp4',
+                mp4: 'https://alloflow-cdn.pages.dev/media/demos/alloflow-full-workflow.mp4',
                 vtt: 'media/demos/alloflow-full-workflow.vtt',
                 poster: 'media/demos/alloflow-full-workflow.jpg',
                 tab: 'Full Workflow',
@@ -751,7 +754,7 @@
                 icon: 'sparkles'
             },
             {
-                mp4: 'media/demos/alloflow-lesson-map.mp4',
+                mp4: 'https://alloflow-cdn.pages.dev/media/demos/alloflow-lesson-map.mp4',
                 vtt: 'media/demos/alloflow-lesson-map.vtt',
                 poster: 'media/demos/alloflow-lesson-map.jpg',
                 tab: 'Lesson Map',
@@ -763,7 +766,7 @@
                 icon: 'map'
             },
             {
-                mp4: 'media/demos/alloflow-offline-packets.mp4',
+                mp4: 'https://alloflow-cdn.pages.dev/media/demos/alloflow-offline-packets.mp4',
                 vtt: 'media/demos/alloflow-offline-packets.vtt',
                 poster: 'media/demos/alloflow-offline-packets.jpg',
                 tab: 'Offline Packets',
@@ -775,7 +778,7 @@
                 icon: 'file-text'
             },
             {
-                mp4: 'media/demos/alloflow-accessibility.mp4',
+                mp4: 'https://alloflow-cdn.pages.dev/media/demos/alloflow-accessibility.mp4',
                 vtt: 'media/demos/alloflow-accessibility.vtt',
                 poster: 'media/demos/alloflow-accessibility.jpg',
                 tab: 'Accessibility',
@@ -787,7 +790,7 @@
                 icon: 'accessibility'
             },
             {
-                mp4: 'media/demos/alloflow-word-sounds-gameplay.mp4',
+                mp4: 'https://alloflow-cdn.pages.dev/media/demos/alloflow-word-sounds-gameplay.mp4',
                 vtt: 'media/demos/alloflow-word-sounds-gameplay.vtt',
                 poster: 'media/demos/alloflow-word-sounds-gameplay.jpg',
                 tab: 'Word Sounds',

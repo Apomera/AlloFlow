@@ -194,7 +194,9 @@ function makeBank(lessons){
   }
   for(const p of l.paths||[])for(const c of p.cards)seen.add(c.q);
  }
- for(const {id,title} of [...lessons,{id:'count',title:'Count on by one'}]){
+ for(const l of [...lessons,{id:'count',title:'Count on by one'}]){
+  const {id,title}=l;
+  if(!contexts[id]){skills[id]=require('./skill_adapter.cjs').adaptedMixSkill(l,seen);continue}
   const [values,short,stories,returning,hint,ask]=contexts[id];
   const op=operators[id];
   const sets=[[],[],[]];

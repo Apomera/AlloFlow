@@ -263,7 +263,10 @@ describe('Wave 6: Notebook & Glossary Review Cards + Full Portfolio & Triage Exp
     }));
 
     expect(el.querySelector('[data-testid="teacher-glossary-review"]')?.textContent).toContain('Glossary (2 terms)');
-    expect(el.querySelector('[data-testid="teacher-glossary-review"]')?.textContent).toContain('Mastered: 1/2 (50%)');
+    const progress = el.querySelector('[data-glossary-review-summary]').textContent;
+    expect(progress).toContain('Older marks · 1 mastered (50%)');
+    expect(progress).toContain('Terms checked 0/2');
+    expect(progress).not.toContain('Correct on latest check');
     expect(el.querySelector('[data-testid="teacher-glossary-review"]')?.textContent).toContain('Bilingual: Spanish');
     expect(el.querySelector('[data-testid="teacher-glossary-override-banner"]')?.textContent).toContain('Great bilingual transfer.');
 
@@ -271,6 +274,8 @@ describe('Wave 6: Notebook & Glossary Review Cards + Full Portfolio & Triage Exp
     expect(cap.downloads.length).toBe(1);
     expect(cap.blobs[0].content).toContain("default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';");
     expect(cap.blobs[0].content).toContain('Photosynthesis');
+    expect(cap.blobs[0].content).toContain('Older marks · 1 mastered (50%)');
+    expect(cap.blobs[0].content).toContain('No quiz check yet');
   });
 
   it('expands Cross-Tool Triage for incomplete Notebooks & Applied Challenges and builds Master Portfolio + Class Triage HTML', () => {

@@ -59,7 +59,7 @@
   "fingerprints": {
     "selection": "796d90d0c26e71169497e3867bf8f9eb5575d33106aa156a8f5a41bb35e768e7",
     "composition": "86336c1c190009dfd3972a1da6411f805cdff04d9dae028e968adf052408da0a",
-    "protectedContent": "c4aeee4e0afe404e25c200efadbb37a03fd69203f4fc81713f0a147c847e68d6"
+    "protectedContent": "5b2e3223d0438c0ca215d86e5c68d2dfa10901925c5405fc92c609fc2132e935"
   },
   "summary": {
     "selectedItems": 420,
@@ -97,7 +97,7 @@
       "id": "eppp-b006-lifespan-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "65dfa3c54445462b0f1f46a026e49a8165bb16a3269bc2328f5f12aacf433dc8",
+      "protectedFingerprint": "26233dc661d540947da7f2e542370eac3bc468ef98844e7c8d0121e733a7304f",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -196,7 +196,7 @@
       "id": "eppp-b008-cognitive-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "199d86e799bd0eac4f690f1f46741c50177205f77c837b628e72b7d30c05c48a",
+      "protectedFingerprint": "2f2c9e12e157480f78a5c06523cda99617f5413385e47816fd8b60dc8aade1bf",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -207,7 +207,7 @@
       "id": "eppp-b008-intervention-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "d3c622f8dab728777638a969d73087a2eeb5b57ccf2c70db6de5239d9f15e47f",
+      "protectedFingerprint": "da2ce12e3d1fa978dc7932f96f2dbb3044b3f3b265870d3a471d6316f37b9330",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -218,7 +218,7 @@
       "id": "eppp-b008-lifespan-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "434d2a50206070b3677c2a298077c0f25d7ec6bfab4c305ecfefd805761ec221",
+      "protectedFingerprint": "b3b91c3b42aca8c9e45abe071916a80b84ec1fc270795be3572ba979c39c512f",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -240,7 +240,7 @@
       "id": "eppp-b009-assessment-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "b43e2c7bfe68c6a9e4f85e7d131fba59e84142e5e3f1f1b224f326a40fe007b7",
+      "protectedFingerprint": "5ba2eac6e0e9be9e6f8bbd4c16cd6e888cd571a6a491d52d8371da63fd84326c",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -317,7 +317,7 @@
       "id": "eppp-b010-assessment-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "0f52bac2158a604a52c6c4acbbd0b7c97899caf2b0b9b523ea99b28d1019f41c",
+      "protectedFingerprint": "5fa8e10c9bcbc87bde2691739b0e8b507657750b4162a8a5023aee96933bdaf2",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -416,7 +416,7 @@
       "id": "eppp-b011-cognitive-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "44a097755a07d9e21042be2065736616a8a6174a5a757e07dbbe1aa00d101d79",
+      "protectedFingerprint": "79f6423938c3f958dd89e30eef4efc3a565bc220b45dfe774aa9582fe6aff1b7",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -438,7 +438,7 @@
       "id": "eppp-b011-lifespan-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "153277f2fe1739961ae86fbf97d35753b26c6301b7aa2cab5b2f94d2150a8bfe",
+      "protectedFingerprint": "730975309e3131fbff44860d580727db27afb94dc07c68025e725eced126e6b4",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -537,7 +537,7 @@
       "id": "eppp-b012-lifespan-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "dfd6c407c202ae25dd505fb1c81c4fa14d56325e066cf12a4b10dba6e713ee43",
+      "protectedFingerprint": "c55b3bb85fc2192cf07bde16b3cfb341b2cee9483809be62c56ef21713d286fb",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -548,7 +548,7 @@
       "id": "eppp-b012-professional-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "52d59f0bcbd508bcce9acb49c193495264207ea0328d6386657b4bb53ae26de7",
+      "protectedFingerprint": "ba2962debd77ba80b3d9c7437ccb92e28061fe5b15255568ff99d303a4b17512",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -581,7 +581,7 @@
       "id": "eppp-b013-assessment-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "b593b9d95c0ad3dbce1b75853cb964d5954f1f74f27283fa86b821684b83a146",
+      "protectedFingerprint": "b2f83b31e018913b560b6fd88cfab9247092e98894c7bd930f8136465be4c1e2",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -592,7 +592,7 @@
       "id": "eppp-b013-cognitive-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "524e69d654b24cfc1273cec20668e1b0bd628825d817ad386ce15b601ad1b2f0",
+      "protectedFingerprint": "5b381629e33cc70235118902e36de0108961bbd7c1838415de5a3fd548a76ba1",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -625,7 +625,7 @@
       "id": "eppp-b013-professional-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "b1a84498f5fe52407382e37cd0b45d151c0dc66b8cf06cdf950cf7646bff362c",
+      "protectedFingerprint": "9631daacac961620e980c033ee092a647f1026af6b083193d4388dcc3d278174",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -691,7 +691,7 @@
       "id": "eppp-b014-cognitive-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "4e17bf800d27e3e098b12758e61c027138b1f1c489c40fabc454b68533f1a55e",
+      "protectedFingerprint": "d0035b6c2593b274f4c419fc15639a7ce02c40463dfbb572021ba21fcdbe8ea3",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -713,7 +713,7 @@
       "id": "eppp-b014-professional-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "fe914e91ce9ea47aba790c92d25c6ee2f1c876d0c948b6e260408b0c4b5762c1",
+      "protectedFingerprint": "2bb7f2238f93e03d14540c444eb1c34594681e5693f8cea7eba95af157764da3",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -757,7 +757,7 @@
       "id": "eppp-b014-social-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "141030beb696e19e08df3f878f5a13ea255270ff73560c61505323b2bc3e288e",
+      "protectedFingerprint": "f9124fc4923a45144717257328dbb5c6ff37b2422aa14dc29c6f52403586785d",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -768,7 +768,7 @@
       "id": "eppp-b015-assessment-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "73745e3e9ac0becd7d947704868afb8abbbaa664fe3d282b157d9d55ab73217a",
+      "protectedFingerprint": "06456b799c259353fbeb587850461617ed8ed2ce24b7033f5ba89263999c05c7",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -801,7 +801,7 @@
       "id": "eppp-b015-cognitive-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "75369eb212ef389b2f3b7b2bbb6b9eba8e99e2df7ec23643228be99ae7018374",
+      "protectedFingerprint": "238cd933e6a36f1e463441d4287e31e1f288c6246c5b3e4f65bed1d1329df0ec",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -823,7 +823,7 @@
       "id": "eppp-b015-intervention-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "11aa1523e411e8dd9985922d8281703a95fafb3cff82b0f39ef900e25f481ebf",
+      "protectedFingerprint": "db2f080fd25f76c2a263e7da1faeac3c16fc745c34f695ad94925996089820eb",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -834,7 +834,7 @@
       "id": "eppp-b015-lifespan-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "cfaa9c7b5fc860fa6dfa86848a445186a09d84420614cd51c07b5d003beb9537",
+      "protectedFingerprint": "e3df982ac4ce5315a68c2366ba32251f18bf28b6b92f206d8e53f9d7e7c5ce69",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -878,7 +878,7 @@
       "id": "eppp-b015-social-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "2a96a5880057530ddd67abef3b35f48e6ad3bcf2601dcfec45ff2af70c948ef8",
+      "protectedFingerprint": "038bc30bf9cdd62ac6b551138a7d077c233ee4cbb10e2516e9720631c2e05227",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -889,7 +889,7 @@
       "id": "eppp-b016-assessment-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "463e26a69c9d1748f7354f816385e301d2a42a2bd6c85dd5c4c4aee8da7fffe9",
+      "protectedFingerprint": "ab21f28ccdc4ed98802ce0297f38b02146878797ff7b3facfad335a42fa70ab3",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -911,7 +911,7 @@
       "id": "eppp-b016-biological-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "cd014c37164309190f7c1e81184e6fe311b6a8f621f9dfd7d1f2acd989a6112d",
+      "protectedFingerprint": "c70847a79df1e1ffc0a0a2c88eaad9e8708b1d539352dfd1a90a3fab78b6c7a3",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -955,7 +955,7 @@
       "id": "eppp-b016-lifespan-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "f80b05ebee8d40a326c57fbbd7efafe14ebb21ca30c1f716d0df246707404edf",
+      "protectedFingerprint": "594808106a99641af13595da9ef07bcfda3248de4c8e7cbe61a312d590baeea0",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -977,7 +977,7 @@
       "id": "eppp-b016-social-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "33104764ef24072a0573af07f43a2f2240a4990f83c55fc2c22d84feac4fa616",
+      "protectedFingerprint": "7c003c03d11262af181cbdecfd7401324351f99cd8ad827ccbcec210af3ec1c7",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -999,7 +999,7 @@
       "id": "eppp-b017-assessment-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "7eea803652bf9583325e5117c2010a1a78f20414b2e6ce81d14ce4bfc36494fe",
+      "protectedFingerprint": "3356c2984cc7d0d9d8a945f85e2fbf53d2c93c63f10c16ebad65a1556b35b82b",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -1010,7 +1010,7 @@
       "id": "eppp-b017-assessment-3",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "4e7401ff157b63f7087cc18c7feeba919a035ba888fb6697daf5387b1c1169b1",
+      "protectedFingerprint": "003388a2e82b5424c78c39c6f4f4614aae4d345069963c865af0639c681c6e5d",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -1032,7 +1032,7 @@
       "id": "eppp-b017-intervention-3",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "445c62417788dc6ad17224fc775ccc715e0a636fcbc99832781a4af08591c3a0",
+      "protectedFingerprint": "1c613d026a03308bfd449022786926c55e0378b988ad23ee86efbebfd48b92e1",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -1076,7 +1076,7 @@
       "id": "eppp-b018-assessment-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "7d74f4aa3ac20baa8655726ff2297eb133ae83e98bb0f38524d9e3f311e25b35",
+      "protectedFingerprint": "42b6e5a3e158cdd9a389cf75d7328af81654fd8c764a30df32e719a7c4f7987b",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -1109,7 +1109,7 @@
       "id": "eppp-b018-intervention-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "47e6e557a810e0b17f8582e688403abc4e3a14958dcf2c6a11aa0d4517f90575",
+      "protectedFingerprint": "e5a035e0e2431ecef3f425d2d2beca9758d443191a252bdc19eaed1b3e74fb98",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -1252,7 +1252,7 @@
       "id": "eppp-b020-assessment-3",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "1ad596308dde3b232485b02e44065c406b9dd40aca16b0056bcc8ae12eadd01a",
+      "protectedFingerprint": "a229440adc2779c06ea0fed5ccb6c9f939071cff63d1a50e69b247343ed5936a",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -1296,7 +1296,7 @@
       "id": "eppp-b020-intervention-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "e0ca44fb6d20d145446607da3fb03675b40f57ff4182bdbaf600d8a7349980d0",
+      "protectedFingerprint": "1416018efbef00272fce522abaf3cf932949627873662f112e2d1db4e0ce843f",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -1417,7 +1417,7 @@
       "id": "eppp-b021-intervention-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "4728f57269f275b1c6a9fde8cbc9cdcb5f9dc5f71602d1ab40d9f42bb9ecb381",
+      "protectedFingerprint": "63040070e79ce3362a6b30ef428c261c61c4fa5f1c12e144dc83a180c5dadcbe",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -1483,7 +1483,7 @@
       "id": "eppp-b021-social-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "ef56b02e46894d4b4c552cfd40832d99b967ec5f5120be75d96edee85eb80627",
+      "protectedFingerprint": "8fd83b04c6a5891a4f190e39258d0a937865283818ff45c88886df594995cccc",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -1494,7 +1494,7 @@
       "id": "eppp-b022-assessment-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "55c7a666a7bcb1c5871ffed21a5444abb90ae40b78c1fdd6f5b81cca7e72c605",
+      "protectedFingerprint": "c246d25e7c4d39b6cf360e8c95f81ed1a42f1f62be13d81f933fd39ed2b346fd",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -1516,7 +1516,7 @@
       "id": "eppp-b022-cognitive-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "ff1312846e9a0864a2a83977ea95d9ff16ba69df5eba2535167d57296484b90f",
+      "protectedFingerprint": "109229d47dba94adae4506865148810baeeb74d56095d737431e24d8c4d71f6c",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -1648,7 +1648,7 @@
       "id": "eppp-b022-social-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "6237c95c26ee9066e1ecac82987be5a2044dfc1e91c295c05fe9302b21245ff4",
+      "protectedFingerprint": "11f5aaccaa8f5dd695b0878df32ba24e5c859025e2b139a67973a9c7673f10af",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -1736,7 +1736,7 @@
       "id": "eppp-b023-lifespan-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "00bbfe737d8eb8c51c40ce8e7ce1eee504191ff1ac7693dfbaee05a7628fe7ed",
+      "protectedFingerprint": "be894e84f8ea63287712fab49a5cd583d00ddce1ecdc52bb2585b4a6834b1622",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -1879,7 +1879,7 @@
       "id": "eppp-b024-professional-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "b7001d200a3d820161849b16012db65c9c24c529e31b19cb3c316afe1dda5b68",
+      "protectedFingerprint": "d12bc18f58fd6d00dd58642989ce23c5b66a16b1a930a0528c752b3989d6e240",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -1901,7 +1901,7 @@
       "id": "eppp-b025-assessment-4",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "1f7d6d6e656aae8582fec9e275d4cbd01361e07b0ea6f747358a31701ed5999b",
+      "protectedFingerprint": "9f20b35ffc71cb433a7ed01a1a72ae05b8d76607cb98be1aeb62fe56a358b0bc",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -1912,7 +1912,7 @@
       "id": "eppp-b025-assessment-5",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "8d9c633043fc3536c3adc58848430db9086c3e20e58cc3b767e89b93dcc01b80",
+      "protectedFingerprint": "5e434a499e2a5040f6e68256180ca9e66bfcaf7e6b008276770d920bf049da16",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -1945,7 +1945,7 @@
       "id": "eppp-b025-intervention-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "0bb724ec0807516f3d8964a8809128c5928acd137e7fa6ef35c47019a1000fba",
+      "protectedFingerprint": "3f901b8fa3c3f9e33bd1ff4c561fc5ec334da3761857455936e357ea19669994",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -2099,7 +2099,7 @@
       "id": "eppp-b026-cognitive-3",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "7b2fd17c1b0179c3d655fc46298588ba1f5f03e81e7b7ede9b2fc1e19da7e31a",
+      "protectedFingerprint": "6806e81f8ff7392b65cbbcd7eb552ef142b1709d2c7820ffbb57f4f75554cfde",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -2121,7 +2121,7 @@
       "id": "eppp-b026-intervention-4",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "a92aa483d5128d11859d3d9883469be6bfc07dcb708261e8d3f89bc55316a257",
+      "protectedFingerprint": "c187e612147642b3ab77514e46d1cfc2a2ce55bcae6d5dd2bbc79aa6f6484b47",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -2132,7 +2132,7 @@
       "id": "eppp-b026-lifespan-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "55f1667d0b37222588393bbdbcaa0588aab246dedda42d35c5c2cd69aca3fa9e",
+      "protectedFingerprint": "09731dd504ec54e2065335e634ec7ade1ce09ab98b28b8344197b587e430f0d6",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -2143,7 +2143,7 @@
       "id": "eppp-b026-lifespan-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "d29183f4b40fbfdeb6dc0af44372fc916c663fcfaccdd6fc44fe0474bd597d46",
+      "protectedFingerprint": "1f7754389982898f56830b1a722b58dd2fa93739d22498eb905a734212a780bc",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -2176,7 +2176,7 @@
       "id": "eppp-b026-social-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "9f09c85059b966b14cd423025680290aff7d2cc1eff72e9d4ef639ed9eb4a936",
+      "protectedFingerprint": "37032d677fb649033e7bb2b4b81f1b092dd3c4451d49702da552baa5af9b488f",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -2187,7 +2187,7 @@
       "id": "eppp-b027-assessment-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "1b35753ffbf8e0af6291a4611e1a61ccfc6cc9839f51ef8da4caa4539701a36f",
+      "protectedFingerprint": "9ea2c47aab4a175e4c61116eeb4249f711b33eabbc8daff13e619afba6a30099",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -2209,7 +2209,7 @@
       "id": "eppp-b027-assessment-4",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "5b1e273f516234ed2a81731f0a6fc1e2c3aac6599a0332975076cadc11c329d8",
+      "protectedFingerprint": "62bbb26cef7df482a23341e6a3235e1dfd9a0c6290f8d1c3998991ba32d12032",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -2308,7 +2308,7 @@
       "id": "eppp-b027-professional-3",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "357726042696b72bda658d2a835f7fa0de8ee8f16be5d052190616297fe8642d",
+      "protectedFingerprint": "8b5b28588d5fa8c78b17e1065b3036b9c8fbde0abb7485eca4f695df431c46de",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -2319,7 +2319,7 @@
       "id": "eppp-b027-social-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "88131558e700602501b06e34737cdc129ac91224e2a59798a4c9454a3f08745a",
+      "protectedFingerprint": "5d51804c47ff1d12ad9a237d513a1bf02f480c025b4d1277c28d3d30253dc11d",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -2341,7 +2341,7 @@
       "id": "eppp-b028-assessment-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "7970ef13f96e7372bf68706290d5f63502d04a3c26d243cb3e7796e49c80dd83",
+      "protectedFingerprint": "2cf3e11a00732b9ea74092db9ee2a2a8d15a856588710c7cffa99109b21e2a86",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -2462,7 +2462,7 @@
       "id": "eppp-b028-professional-2",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "9905ec405bdc4046fe848329f36c1c84a2da8d6dcf978d54f9f6257d506cc317",
+      "protectedFingerprint": "0285825c886ce5a64f707502a3d6abdeeef2d588eb95d92e0f0b1445570457e6",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -2484,7 +2484,7 @@
       "id": "eppp-b028-social-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "197477bff523bef73c10f01342abe9f0a746d0b41291f38a7e429c41f066dd7d",
+      "protectedFingerprint": "c28fd7976baebec48c5ad9344903ba560476df20402c274569c011332c9d188c",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -2495,7 +2495,7 @@
       "id": "eppp-migrated-lifespan-1",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "73ae65cd6310b1a819ec6f055f1d04ecbae0553e8a3e8e577fa31573ed2ba921",
+      "protectedFingerprint": "c532f22909275fcecd106de4fdcc11f2ba17de88518adb90ff3178fb27c2c07d",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -2539,7 +2539,7 @@
       "id": "eppp-v2-assessment-007",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "20d89dec7273c209801f1ae2027c29fac95ef20999b5da66b1a5caf3476f2c84",
+      "protectedFingerprint": "72153bad8634a670dac6e325a21ad077316a2e2b096f1a022e285c1e1899706d",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -2594,7 +2594,7 @@
       "id": "eppp-v2-assessment-019",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "51a259b961bf8a5e11369d01dba01d91446bad05a2b8d7a706c2f0dd0fd64b5e",
+      "protectedFingerprint": "6ad0f18cdc98ecadfba07558a82b2fd7053eed3f6a81ec64c49b931d65b0e83e",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "rationale-grounded-option-contrast-draft",
@@ -2638,7 +2638,7 @@
       "id": "eppp-v2-assessment-025",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "73acf8be3865ae86c8c5f241283a1b70cba5c5aaedf07c926c4796088dce5552",
+      "protectedFingerprint": "396d9e5e9e797c3df00f358e40fb1233baf61ce9e678bfdae5696e65860c5f8a",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -2660,7 +2660,7 @@
       "id": "eppp-v2-assessment-031",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "e0f84d8ac7af5c1fdf8cbf1501ad76ba8c3480272e69a25b6103be6ed93fa047",
+      "protectedFingerprint": "aba911b26260d8c306ffd566956f886d7f2900879dc5fcaad1b06260e286a2d5",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -2671,7 +2671,7 @@
       "id": "eppp-v2-assessment-033",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "0ed459f6e6b750c24904b0d6cd9d45573dee1c54b2b0eb7c6a323151a293d9ea",
+      "protectedFingerprint": "487089c47333ac31410f592ebf477e640bd948e3badd3d6cd291ea5438183b59",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -2682,7 +2682,7 @@
       "id": "eppp-v2-assessment-034",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "8cbd9001ea2a729d713002054b27f7a81ea117be42ed75851e106a844bd1fef6",
+      "protectedFingerprint": "4adf43bfba5d435d7090a974c36ba7b5173fb5e6a27391120f94a7b586f1e435",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -2715,7 +2715,7 @@
       "id": "eppp-v2-assessment-048",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "c419b186affee0b318b3bd9a1dba675208677a9e9d2658511986d5be8e4d4dda",
+      "protectedFingerprint": "470aaf53071ebbce98794c4ecd61df8744ea7a7b25197ff2f68650ce22f4f1ec",
       "modes": {
         "1": "source-reviewed-legacy-reason-expanded",
         "2": "rationale-grounded-option-contrast-draft",
@@ -2748,7 +2748,7 @@
       "id": "eppp-v2-biological-001",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "b38a338b795c5404047d074b3b6294f5ce0cf3d22a9c9401a2a1cc07ca3aa86a",
+      "protectedFingerprint": "4866691e15edb87f4966a125f02bdc54144c2ebd7c6c8717249aa9394d99d5de",
       "modes": {
         "1": "source-reviewed-legacy-reason-expanded",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -2814,7 +2814,7 @@
       "id": "eppp-v2-biological-018",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "5b5627d17f4ea6d40ec0554369c40defd4a8217615e18d9cc39967bb822997db",
+      "protectedFingerprint": "0668cdae59e0ff17e7d9e2ad2ef6d881a8a837795661642c820e3d27f1de3857",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -2836,7 +2836,7 @@
       "id": "eppp-v2-biological-030",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "8ae0d4be13afed9b7ea9a08613832e1d20dd91d712f07a2874713742d7a71f89",
+      "protectedFingerprint": "b0835f07ef58527d47bd5ec874e74c069f6b29e33599e5ce3a9e7d956c671383",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -2858,7 +2858,7 @@
       "id": "eppp-v2-biological-035",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "500ee6fddb0de5d4b39f58ca07f6c5c242a8cd142223f4f7c95ebec2d67877f4",
+      "protectedFingerprint": "d53da57e82d1b38c793d96b68b91302c129dbe16dd97564f4aaf145319bfaa0e",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -2869,7 +2869,7 @@
       "id": "eppp-v2-biological-036",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "3aa5ff405fd3df073bcf6f6d9ffba0ee319dd9c1e461f20b075e2c2e3bbc1386",
+      "protectedFingerprint": "3e329330fc57a73bf13749025740578ba133fec9e7bd6b14c4ca5c7d5445989f",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -2891,7 +2891,7 @@
       "id": "eppp-v2-biological-046",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "2a9143979a8bac70bcfbff97b3deec4a125119c7c4fad4f35427793c64a1923d",
+      "protectedFingerprint": "5bd777063fc425124b5101147186ae8dccee31af8db054a2eb485e59ffd0b18d",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "2": "rationale-grounded-option-contrast-draft",
@@ -2979,7 +2979,7 @@
       "id": "eppp-v2-cognitive-affective-019",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "a4a99558fcf65362c55c9371a137210c383120158886c7ad3bb37fbcdd13ddda",
+      "protectedFingerprint": "bea66ba0ff3fa6a29b9ae65412d142f30f45249d193a36f469710f621357b2dc",
       "modes": {
         "1": "source-reviewed-legacy-reason-expanded",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -3034,7 +3034,7 @@
       "id": "eppp-v2-cognitive-affective-034",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "0df72c8251dd784ffa1234f48ebfc744200cfc3d1e3408810a76aabbf485cecf",
+      "protectedFingerprint": "0a5c531d6724f946a4cda7f52371be80c2defb9d05bcb5c07421b39505dc71ad",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3045,7 +3045,7 @@
       "id": "eppp-v2-cognitive-affective-044",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "3420a78741e45bf4bdcc77e656d51998a959fa8b197bfeeb109390660e7de602",
+      "protectedFingerprint": "1742ac2495db080039e23d166ef90373d73f9a4eb062178a7f999cb1ab03c080",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -3056,7 +3056,7 @@
       "id": "eppp-v2-cognitive-affective-048",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "d5ed10cef9dd60decc49d27829b29d84b023862cb624b2fe7db9bdb9c69f1b2a",
+      "protectedFingerprint": "d696cb1b8a3b1425459c0dc00bac5d3a536e30664006d3217ec9a4f3cc6f811b",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -3067,7 +3067,7 @@
       "id": "eppp-v2-cognitive-affective-049",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "b8f89774ddcfcfb39334d8059e34d6da9464ec7ad8a5a52c1383e732fd6b3fe6",
+      "protectedFingerprint": "bb2d814eb19398ba3713560a9a2b77af9488fc697761792525e6974ffaf6b384",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3089,7 +3089,7 @@
       "id": "eppp-v2-cognitive-affective-058",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "ae3bb11b6a9c361997f2e0d6237125c34219cc4fa9b1d8a174bc32d7cd827c2a",
+      "protectedFingerprint": "507ce6154b64f68628a5a28d9e48dcaa00f8f66f6ffb35b76c2ef8fb3e8a83b8",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3100,7 +3100,7 @@
       "id": "eppp-v2-intervention-007",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "c05c9512429deeb74d3979c7fc748afdd12d63dd178f42788eeb1b55e2183085",
+      "protectedFingerprint": "59df4d542dc68a63451ebc45ad6ba81943ab950cf0dfde5de4ecd6a68f6697b1",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -3122,7 +3122,7 @@
       "id": "eppp-v2-intervention-010",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "c41b403d54954b0f671a17e256c3095e36893c52cb9d5fbb855f381173fbbab3",
+      "protectedFingerprint": "1adccfdbfbbe333f76f6dfe007110659a4a5e30bf3b57f492453e92f25894b1e",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3144,7 +3144,7 @@
       "id": "eppp-v2-intervention-014",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "dcacd33e9840c3c9a020c108e9524e878637e275f9ba7cb25451819ebaff820d",
+      "protectedFingerprint": "796e35b46f158056c8473500d5e216f580a76c43248c704ab1bef15a4974a900",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3166,7 +3166,7 @@
       "id": "eppp-v2-intervention-016",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "604e5197a489b9e666a37828ea939dbbab7580013a40dccd383115c55ebf4d3c",
+      "protectedFingerprint": "9b5a575a887da48a3338627abdcfc87b90a67ccacc82b53e790404d1f6f06536",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -3177,7 +3177,7 @@
       "id": "eppp-v2-intervention-017",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "9c882ea549a44746bf1aa8584ccbceb321b7bd9e9d6dc7f277b8a671c2885f21",
+      "protectedFingerprint": "c638192b71aa476e1651fd6aefda46dde9f848cf37d77dc1f1d4bfdccbc1c61e",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3188,7 +3188,7 @@
       "id": "eppp-v2-intervention-023",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "348a26e99e5223b76f8d2ebe24a29982ad534b53e589cd53af76e4e343ee55fd",
+      "protectedFingerprint": "d98ed302b9bad1e67c2e7b7f817e55637bf4015436e64cb05ddb48205a59fa0e",
       "modes": {
         "1": "source-reviewed-legacy-reason-expanded",
         "2": "rationale-grounded-option-contrast-draft",
@@ -3210,7 +3210,7 @@
       "id": "eppp-v2-intervention-036",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "af935e8feac6c6e4fb1d8c22da4b95ebdba2c7edbcbeb1fc439bd542caa5a043",
+      "protectedFingerprint": "54f3e2b3abbcdbda44ac1fdb766716f23833f84cb9dcaf569611da6d486fdbf6",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -3221,7 +3221,7 @@
       "id": "eppp-v2-intervention-037",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "fb42a326d95ed6ae728e620fbae44c401661e9815814459d5019bcb80591f719",
+      "protectedFingerprint": "a694e618583008e4741d12f2f33418c0b2c9c74583acdbe2959f94861bfb3056",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3243,7 +3243,7 @@
       "id": "eppp-v2-intervention-039",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "34fbd75cf3c605fc45d3723cc981632b3c39d0700c1ebdae3690b1ec967877ee",
+      "protectedFingerprint": "bb92cab013d648cf3896aa7a14599aeff806d126ad26da53063b4d27a1e03679",
       "modes": {
         "1": "source-reviewed-legacy-reason-expanded",
         "2": "rationale-grounded-option-contrast-draft",
@@ -3276,7 +3276,7 @@
       "id": "eppp-v2-intervention-043",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "f6466df5fc6751147ee90692f9ee4f99da560f95038b1f97a11cceca7b8e8c15",
+      "protectedFingerprint": "ee79b67e9a7e287f99602261c1d98ee6e7c9291bd4175e9d2e15bae3b03ade8c",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -3331,7 +3331,7 @@
       "id": "eppp-v2-intervention-064",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "a39de614f18cacbebebfd48a8100e37abb9c7abb7fdd32b05b381cc78fdef89e",
+      "protectedFingerprint": "791162106720f0f65db698b6d3588e004e35700810e4086f73a8647c1c26e55a",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -3353,7 +3353,7 @@
       "id": "eppp-v2-lifespan-008",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "4677f8932b6cf8758ac2519cc420a3f583da3579bb9c1f79f8169bed6bee41f8",
+      "protectedFingerprint": "88bcdea27271cae844aeb71a5d1237fcfae09e6265575dd0fa8069230361f6e3",
       "modes": {
         "1": "source-reviewed-legacy-reason-expanded",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -3364,7 +3364,7 @@
       "id": "eppp-v2-lifespan-010",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "04a67ec8c060544fbf1d353a61031e9bd5d5eb084e8b891e8c140ffca8541b17",
+      "protectedFingerprint": "8520ac3dfc8b50a2a22561221bfd95b2137fe1a2ce228eae1c175401b7ebdc08",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3474,7 +3474,7 @@
       "id": "eppp-v2-lifespan-023",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "79e4d4a9f7d8121605b0a0ade07c896e81df14bfab634af0af580d7e9eae98a1",
+      "protectedFingerprint": "e0188ef168154d4f8e70f5490a6cca4ae1531ebd2f61f528945fc81775b32956",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -3496,7 +3496,7 @@
       "id": "eppp-v2-lifespan-025",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "b6dcf1aaf873465e05df24472eadfe0f23e1ed3ed15160472d551ad08e3a7e60",
+      "protectedFingerprint": "e39666cea0041d1b3136664d0ef5d43765a14f95bdee529d3b08aac1ff2ef147",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -3518,7 +3518,7 @@
       "id": "eppp-v2-lifespan-042",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "8a3a8390cb76a0151b07ab9a960996009fc6053834682a5ccc3f3396fa152939",
+      "protectedFingerprint": "913aeb44ac4cb03dcac53155aeaa79ce3a36d14aa88b2fb26277a5b9130b9a29",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3540,7 +3540,7 @@
       "id": "eppp-v2-lifespan-052",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "1d365d7302f40e93905fd61af74a98a99b21dbd5864129a383c9224d956cdacc",
+      "protectedFingerprint": "15cac7eb1173b1650833456ac4b93cb81ede642887476becce8a1e2de531f00d",
       "modes": {
         "1": "source-reviewed-legacy-reason-expanded",
         "2": "rationale-grounded-option-contrast-draft",
@@ -3551,7 +3551,7 @@
       "id": "eppp-v2-professional-007",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "26bb27726ec035d98a0ffba0f837cb62d482a32e8c777c95b97d5b381677f3e0",
+      "protectedFingerprint": "13933ba8aecef9e5b275d83a92d6c88e49454b27399226b9b747df9d949a2290",
       "modes": {
         "1": "source-reviewed-legacy-reason-expanded",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -3573,7 +3573,7 @@
       "id": "eppp-v2-professional-015",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "5d19ce6b5184e344f28e36a47c9b429e572fc93a6dfc06d81dee3645613ab8f2",
+      "protectedFingerprint": "9903518cec394a1b763fcf12e31ab3f5a54ad571b2e97844feb3a376a41b6e8b",
       "modes": {
         "1": "source-reviewed-legacy-reason-expanded",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -3683,7 +3683,7 @@
       "id": "eppp-v2-professional-059",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "0a29fd715a814956b845f8b0fe9d0dfe9e864edeaa32020c5a784b99ab8d9a25",
+      "protectedFingerprint": "83ab19900efe4ca6a4ce707f027840b065c34e6fe08a86a73b189c097cc56e68",
       "modes": {
         "1": "source-reviewed-legacy-reason-expanded",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -3694,7 +3694,7 @@
       "id": "eppp-v2-professional-060",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "df33de73d618bcb6a0b21d189bfa03dbbfc972c0a3bb270ac8b1db7624bb3c99",
+      "protectedFingerprint": "badef49c09ea1a053c7d310b7841e955c44cfb7506f6141d944f42310d98b17c",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -3705,7 +3705,7 @@
       "id": "eppp-v2-professional-061",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "f7c2dead029974ac77328222a3602a7c33c18ee9221c9b390ddbaa9cbedf0465",
+      "protectedFingerprint": "449d0afede77a3a6ae5ac2850e2969c5ae8b63874bd834bd44c96ee839f56f3d",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3716,7 +3716,7 @@
       "id": "eppp-v2-professional-065",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "d94fa1cca6891a1b5b7a32946a977477a53cff0460c70e245bef8fbe5d324d5a",
+      "protectedFingerprint": "f74e27eac5bdcf78e259e213270c5346581852ea29a0d43a3abc3b6b6c4aba50",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3760,7 +3760,7 @@
       "id": "eppp-v2-professional-078",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "b695eb53e2192cbdf25b82619a0f67b802cfcd39b2de1771f82ddb600fe7f71e",
+      "protectedFingerprint": "97fc42f65b1fa2aedb6ff3c4de4ce8ebc451d487a6a8768591dfeb34bcc4c92c",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -3804,7 +3804,7 @@
       "id": "eppp-v2-research-016",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "452c1bf305c16bd9fd20f3ef9cc7885a207d768c6f71aec16738ac3cd013d3de",
+      "protectedFingerprint": "b16742b0a9f906c8b82a7b7a17555ebe7fca09cc46e5354bb433233cb4ea96ad",
       "modes": {
         "1": "source-reviewed-legacy-reason-expanded",
         "2": "rationale-grounded-option-contrast-draft",
@@ -3892,7 +3892,7 @@
       "id": "eppp-v2-social-cultural-016",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "6ae5c060475f0034b33cdf968077e37378914e82ed56ec82e21aba2bc9387175",
+      "protectedFingerprint": "d872db99c78fbd5131142e3b7e5e82a6f3dd1ace877a4de80ce5a37cfc174c6a",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3925,7 +3925,7 @@
       "id": "eppp-v2-social-cultural-020",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "0fc61f1c95822833ed7cb7c2b82d1e80b87b29f37b2c13722d2c9f894d987a3d",
+      "protectedFingerprint": "f4194b9beead73948460858516938c29c7c98ee494dccdbf107704859ff4677e",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "rationale-grounded-option-contrast-draft",
@@ -3947,7 +3947,7 @@
       "id": "eppp-v2-social-cultural-028",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "da29088a9725b59df062259073785972028935408d12f9ee58b8a4786e536941",
+      "protectedFingerprint": "cb1b1e7566904006dea654341a515ea0bc740c562f396f7037cab2e28969e620",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3969,7 +3969,7 @@
       "id": "eppp-v2-social-cultural-033",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "ad63d0ce3e30bca66aed749e9219cece257c2a43ecf455e7a9fe22461c388de4",
+      "protectedFingerprint": "1b275c72444078e15eec499d1c227a9fa65d83b28ff774f86d97585c6e267067",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -3980,7 +3980,7 @@
       "id": "eppp-v2-social-cultural-034",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "9c2becf755a7425742b05de8f1a5c4ab25030c509227f849fcc0db3176bed00f",
+      "protectedFingerprint": "113593522dd93b5e30ea0b51a4e2e9129d1ecec9e601584da8811cdd2e44a492",
       "modes": {
         "1": "source-reviewed-legacy-reason-expanded",
         "2": "source-reviewed-legacy-reason-expanded",
@@ -3991,7 +3991,7 @@
       "id": "eppp-v2-social-cultural-037",
       "family": "triple-insufficient",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "d2191966013e92b1c94d0a7c3d2099969875b4089572ac49f923d97523852e81",
+      "protectedFingerprint": "f97aeab531ddac54283876002c87918592f51ee237c5815c6ee2c3d3dc8ba1fb",
       "modes": {
         "0": "source-reviewed-legacy-reason-expanded",
         "1": "source-reviewed-legacy-reason-expanded",
@@ -4024,7 +4024,7 @@
       "id": "eppp-v3-assessment-017",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "e266f77ad0a28ef16efa983878bfe61cac40129aba8bef4302e9d8d9a028f653",
+      "protectedFingerprint": "f2f3464dc0e67db14317d9e8e428ce9eb194f517747b58a2520f21a3e422e292",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4046,7 +4046,7 @@
       "id": "eppp-v3-assessment-034",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "73915493df62cf78e0199a696783c4774dfa97c7b60110002dccdbb6a86599d7",
+      "protectedFingerprint": "7f550045ecdbf24afb3b93afeafe513ef74da866a05ed63fdec63a247de69dcf",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4079,7 +4079,7 @@
       "id": "eppp-v3-assessment-059",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "51932d012ee4b10bafb221a7b2207a6fc100846669d031a9af6da80b36116811",
+      "protectedFingerprint": "d2da89b24d8c153e2e7d5664fe00f6aa62edac53f88f2fd2de4c29dda2a005b2",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -4112,7 +4112,7 @@
       "id": "eppp-v3-biological-045",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "66ead209a6c63d394a02ba3cb5b877c6ec83d6aed93d41b070b6ce1ef53a6296",
+      "protectedFingerprint": "505b623d280ae1813cf9f3593c1a0c85e05c4dc62d6a87f52d9f0fb0daf0df53",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -4178,7 +4178,7 @@
       "id": "eppp-v3-cognitive-affective-027",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "4f1808ded640d19c82e28c11677fc2d1be831516738caa7b62addab85154206f",
+      "protectedFingerprint": "19e34c578218d3c9d672ff830ad149c6d185263b61e9e9a7c4162bec1f5471b2",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4189,7 +4189,7 @@
       "id": "eppp-v3-cognitive-affective-028",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "34d9d48ba039a287566302df8fd05de742677f4187d1f607c8c8af740098d3f1",
+      "protectedFingerprint": "8e98b06180888b58a4b358c079a8362ff1304cb0db38f591075e7313c777c6cd",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4211,7 +4211,7 @@
       "id": "eppp-v3-cognitive-affective-035",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "3c2ac14033692e1662cda7b4ca575cc82e12d38ad5e8117401281fcf5af93214",
+      "protectedFingerprint": "a15712433cea72f001c4db39e531d2f01cb878e8f785ae2646526b3113eacf57",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4233,7 +4233,7 @@
       "id": "eppp-v3-cognitive-affective-042",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "5467325ca928052b94ba028affe9e9d6ccc5d48a8c5b8eab1473f0f9c54fc9c8",
+      "protectedFingerprint": "6ab3f62a130df255b9800f58b084f55d04384113c70c915f6ebffe523b3ecb85",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -4255,7 +4255,7 @@
       "id": "eppp-v3-intervention-011",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "458181a82fdef8b6e117a1d55e9f82624ea2910fcfb4b9035858c8041417ecfd",
+      "protectedFingerprint": "77941436125f067c28c50bf857550b4c679739171c902803bde6cd25aadec6e0",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -4277,7 +4277,7 @@
       "id": "eppp-v3-intervention-021",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "2df1f5c0e3f27c3fe9529597a7802ca61b261ce39f5e68bc8586b779b84900fa",
+      "protectedFingerprint": "8bf6cb4ca8aa44ce8ebf1b3b7993d7722476aa2ec5e3e535b072b9cd7652f892",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4299,7 +4299,7 @@
       "id": "eppp-v3-intervention-032",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "4f0c9765ccc6b9466f96451f6ac89a0f14eb34d6a534e473c9b6b87a0a3d5c39",
+      "protectedFingerprint": "1dc6d18259adf62eae113d351ef8f73a5915f30f32dd8c01b8ad6a6d06faf1f2",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4310,7 +4310,7 @@
       "id": "eppp-v3-intervention-041",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "1a5a538c6cbd7a76796d62d2011f9cb11fe261c86873eeda704c6d8c8a0a48b7",
+      "protectedFingerprint": "22cd0949e4cd3895d61e57520432e05e93d76d6d7adb120e27a1743526bdcc9a",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -4332,7 +4332,7 @@
       "id": "eppp-v3-lifespan-003",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "04420b3668a8b0f113b02e51e4a373fd06a891649fa52135e060aa41ebf575ce",
+      "protectedFingerprint": "5cabfba1194bcdf7c1195592a99dd92d740ed645342bfe97d0cca4f9bb14c429",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -4343,7 +4343,7 @@
       "id": "eppp-v3-lifespan-004",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "9b8ea59285617ce13be04ed06ee65f887d50f4f507a36ddb66745c083f185226",
+      "protectedFingerprint": "ae0965f38401c140bf32fbef12f03605e553bf32cb27823e3d6ee0784b014ebb",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -4354,7 +4354,7 @@
       "id": "eppp-v3-lifespan-011",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "80d06cdb0278d1e6519342046c9e80a23b7e4fd197f213a619a0365971eeca0a",
+      "protectedFingerprint": "a0cd1b9a78faa76b5cbbb5a0c971319077c2b9843d1e4a952470d0c35441ed8a",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -4365,7 +4365,7 @@
       "id": "eppp-v3-lifespan-014",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "8f8e1775ab6d142b5bb0481c774790ed622378e70bf964c3c0ee216b7691daad",
+      "protectedFingerprint": "c3824a3ea5f6c524c3a8c7f708e76e35ccf3e73b17f6eca54b8a1000eec3c248",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4420,7 +4420,7 @@
       "id": "eppp-v3-professional-024",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "e5f839a995206e6164f446456ffe94d0e3b3173df34a11f7ae1b5856451a4a3f",
+      "protectedFingerprint": "c62c7e96c5dc793628db272243e7203ba4fecca11c6250084987bc4edf97e089",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4453,7 +4453,7 @@
       "id": "eppp-v3-professional-044",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "a0db4197e06eb8d3742ba246c48eb6743c750ca8b618ae7557f63be20e17bbf6",
+      "protectedFingerprint": "8102cb21fdafa3356c849323c9393cc8a2a2dd71464e470be4e4dda824d4b514",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4464,7 +4464,7 @@
       "id": "eppp-v3-professional-047",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "bac3ee9934dfb51b0621bac8ac6eaa29ce7c2dbb2659759d7e29843169b9b3b9",
+      "protectedFingerprint": "112e0126f4e9432c177af8dbd8bbe923f2cbe74481f366d19d5c0eb28c8fe28d",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4508,7 +4508,7 @@
       "id": "eppp-v3-research-011",
       "family": "triple-ceg",
       "expectedAnswerIndex": 0,
-      "protectedFingerprint": "69383d063bbc857056d11582c0f0c9ffffbead36bd44f234b0b9db127234ee0b",
+      "protectedFingerprint": "0f57520001e2edeb0599a6ccdd57a4086c254c8a784e0a44ce490adfeb12a453",
       "modes": {
         "1": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -4574,7 +4574,7 @@
       "id": "eppp-v3-social-cultural-003",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "2f8aba91416545969b888686653c2369de5c16fa020ec9f8d5b899db291858c1",
+      "protectedFingerprint": "19f518de7caead8a6e5f8d23d8e3aa47aa72908b0ae58f076fce3254d7251565",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -4585,7 +4585,7 @@
       "id": "eppp-v3-social-cultural-011",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "80c6e2a3cc5f2d8b73456eb7ed1472bec0ed58cbe677981acba9342f11feb641",
+      "protectedFingerprint": "4fd0e0b14b1541c1f04ead1d9a4de82d21f580c96dcbe9f723021d23f9d63ef9",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -4596,7 +4596,7 @@
       "id": "eppp-v3-social-cultural-022",
       "family": "triple-ceg",
       "expectedAnswerIndex": 1,
-      "protectedFingerprint": "7ba0fb0c7a368cabe30714b39a7c80e4a7e1aa00b6a569c6f682470bbc8b2ce6",
+      "protectedFingerprint": "d3b509e377aadcdf2d1a561ae1008eff3f9f472672e98a41d682ceea6c030294",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "2": "rationale-grounded-option-contrast-draft",
@@ -4607,7 +4607,7 @@
       "id": "eppp-v3-social-cultural-023",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "9b5803fe3ccfc04803ce1e112b851cbaff6f33cb3a5ae8b50abce48a345595be",
+      "protectedFingerprint": "1aad1592f9094538e3dd5abb96c2a2bd7745ca3adeffce72f4c8d431a78e5f5f",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4618,7 +4618,7 @@
       "id": "eppp-v3-social-cultural-030",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "96a798bb9bd1c2902216b5b187a4ab32bea4a5aae9077232ab49450ca7b34ebc",
+      "protectedFingerprint": "455426a5397c47cbc830bc9c71610697906cf4cf28c351f9478e8eddb01d20d9",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4662,7 +4662,7 @@
       "id": "eppp-v3-social-cultural-038",
       "family": "triple-ceg",
       "expectedAnswerIndex": 3,
-      "protectedFingerprint": "d6b908c7397367dcd12a045e8e5ecf834dc34cb67c8c722f8a542df4e212a94a",
+      "protectedFingerprint": "8bd03d285d74dd29134f34a8e93b6bee23175f14373284a05a1cda3884703325",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",
@@ -4673,7 +4673,7 @@
       "id": "eppp-v3-social-cultural-041",
       "family": "triple-ceg",
       "expectedAnswerIndex": 2,
-      "protectedFingerprint": "8f436e244cfdc54da3ab5c872d4c6ce84a2ac9bc0a371cb375adda61fc12405c",
+      "protectedFingerprint": "d7d7332d666712009e3aa3f28d2662bd0eb81cfb77ed672ae427bc3fab309d90",
       "modes": {
         "0": "rationale-grounded-option-contrast-draft",
         "1": "rationale-grounded-option-contrast-draft",

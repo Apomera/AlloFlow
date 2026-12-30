@@ -262,6 +262,6 @@ describe('Saved flight challenge inspection', () => {
   it('routes action, state, and explanation labels through the translation function', async () => {
     const ui = fixture({}, { ctx: { t: (key, fallback) => 'translated ' + fallback } });
     expect(ui.button().textContent).toBe('translated Inspect saved attempt'); ui.inspect(); await ui.frame();
-    expect(ui.back().textContent).toBe('translated Return to this reflection'); expect(ui.strip().textContent).toContain('translated Recorded conditions restored');
+    expect(ui.back().textContent).toBe('translated Return to this reflection'); expect(ui.strip().textContent).toContain('translated The saved flight is set up again');
   });
 });

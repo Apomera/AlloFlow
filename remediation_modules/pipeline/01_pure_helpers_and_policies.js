@@ -245,8 +245,15 @@ function _alloAutoFixPassHasCompleteEvidence(fixMeta, beforeAudit, afterAudit) {
 // "[text](url)" for links. Neither is printed text. Counted as source, image descriptions read as
 // "missing words" and URL fragments ("%202020") as "changed numbers" (2026-10-25 keyless runs:
 // 31 of 31 missing tokens were an image description). Mirrored in remediation_narration_plan.cjs.
+// Table cell pipes, divider rows and paired emphasis marks are layout too: left in, "| **$317,030** | | In Kind" read as
+// a plain amount while the HTML table reads "$317,030 In Kind" (PEF annual report scan, 2026-12-15). A lone
+// asterisk (a footnote mark) stays. Pipes and dividers: same rule as the coverage gate.
 function _alloStripOcrMarkup(text) {
   return String(text || '')
+    .replace(/^[ \t]*\|?[ \t]*:?-{3,}:?(?:[ \t]*\|[ \t]*:?-{3,}:?)*[ \t]*\|?[ \t]*$/gm, ' ')
+    .replace(/\|/g, ' ')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/(^|[^\p{L}\p{N}*])\*([^*\s][^*\n]*?)\*(?![\p{L}\p{N}*])/gu, '$1$2')
     .replace(/\[Image:[^\]\n]*\]/gi, ' ')
     .replace(/\[([^\]\n]*)\]\((?:[^()\s]|\([^()\s]*\))*\)/g, '$1');
 }
@@ -1285,7 +1292,7 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
     var NS = PDFLibNS || (typeof window !== 'undefined' && window.PDFLib) || null;
     if (!pdfDoc || !NS || !NS.PDFName) return null;
     var nm = function (s) { return NS.PDFName.of(s); };
-    var counts = { openAction: 0, javascript: 0, launch: 0, embeddedFiles: 0, additionalActions: 0, otherActions: 0, multimedia: 0, externalLinks: 0, allowedFormatting: 0 };
+    var counts = { openAction: 0, javascript: 0, launch: 0, embeddedFiles: 0, additionalActions: 0, otherActions: 0, multimedia: 0, externalLinks: 0, allowedFormatting: 0, inertPageMetadata: 0 };
     // (2026-10-25, Aaron; proposal PROPOSAL_form_formatter_allowlist.md) Acrobat's own field formatters
     // reformat what is typed into ONE field and reach nothing else; most district fillable forms carry
     // them, and counting them as /AA active content meant no form ever got a tagged PDF. Allowed only
@@ -1376,6 +1383,36 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
       } else {
         counts.otherActions++;
       }
+    };
+    // A /Next chain of only /GoTo and http(s)/mailto/tel /URI actions is navigation, the same as a plain link
+    // (FPPS grant guidelines: "Link to final report form" = /GoTo page 1 + /Next /URI https://...). Else: other action.
+    var _isNavUri = function (act, resolveFn) {
+      var u = act.get(nm('URI'));
+      var t = _decodePdfUri(u ? resolveFn(u) : null);
+      return typeof t === 'string' && !/[\u0000-\u001F\u007F]/.test(t) && /^(https?|mailto|tel):/i.test(t.trim());
+    };
+    var _countNext = function (owner, resolveFn) {
+      var raw = owner.get(nm('Next'));
+      if (!raw) return;
+      var queue = [raw], seen = [], navUris = [];
+      for (var guard = 0; queue.length; guard++) {
+        var a = resolveFn(queue.shift());
+        if (guard > 16 || !a || seen.indexOf(a) >= 0) { counts.otherActions++; return; }
+        seen.push(a);
+        if (_isArrayObject(a)) {
+          var n;
+          try { n = _arraySize(a); } catch (_) { counts.otherActions++; return; }
+          if (n > 16) { counts.otherActions++; return; }
+          for (var qi = 0; qi < n; qi++) { try { queue.push(_arrayGet(a, qi)); } catch (_) { counts.otherActions++; return; } }
+          continue;
+        }
+        if (typeof a.get !== 'function') { counts.otherActions++; return; }
+        var s = String((a.get(nm('S')) ? resolveFn(a.get(nm('S'))) : '') || '');
+        if (s === '/URI' && _isNavUri(a, resolveFn)) navUris.push(a);
+        else if (s !== '/GoTo') { counts.otherActions++; return; }
+        if (a.get(nm('Next'))) queue.push(a.get(nm('Next')));
+      }
+      counts.externalLinks += navUris.length;
     };
     var catalog = pdfDoc.catalog;
     if (catalog.get(nm('AA'))) counts.additionalActions++;
@@ -1526,7 +1563,7 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
       else if (sType === '/URI') _classifyUriAction(action, resolveFn, fail);
       else if (sType && sType !== '/GoTo') counts.otherActions++;
       else if (!sType && !allowStructureAttribute && !action.get(nm('Next'))) fail();
-      if (action.get(nm('Next'))) counts.otherActions++;
+      _countNext(action, resolveFn);
     };
     var _scanActionEntries = function (owner, resolveFn, fail, allowStructureAttribute) {
       var aaRaw = owner.get(nm('AA'));
@@ -1689,13 +1726,48 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
     // Widget annotations are usually the same dictionaries as the form fields
     // walked below; remembering them keeps each action classified once.
     var _seenAnnotations = (typeof WeakSet === 'function') ? new WeakSet() : null;
+    // (2026-12-16, Aaron) Adobe Scan puts a tiny "pageEntities.json" on each page's /AF (scan language, OCR flag; FPPS
+    // IRS letter). JSON is data a viewer never runs. Inert only when EVERY entry is a plain file spec naming a .json
+    // file whose embedded streams are typed application/json, at most 4 KB, and parse as a JSON object. Page /AF only.
+    var _afText = function (v) { var t = _jsText(_resolve(v)); return typeof t === 'string' ? t : (v && typeof v.asString === 'function' ? v.asString() : null); };
+    var _afIsInertPageMetadata = function (af) {
+      if (!_isArrayObject(af)) return false;
+      var n; try { n = _arraySize(af); } catch (_) { return false; }
+      if (!n || n > 8) return false;
+      for (var ai = 0; ai < n; ai++) {
+        var spec = _resolve(_arrayGet(af, ai));
+        if (!spec || typeof spec.get !== 'function' || typeof spec.keys !== 'function') return false;
+        var sk = spec.keys().map(function (k) { return String(k).replace(/^\//, ''); });
+        if (sk.some(function (k) { return ['Type', 'F', 'UF', 'EF', 'AFRelationship', 'Desc'].indexOf(k) === -1; })) return false;
+        if (!spec.get(nm('F')) && !spec.get(nm('UF'))) return false;
+        if (!['F', 'UF'].every(function (k) { var v = spec.get(nm(k)); if (!v) return true; var t = _afText(v); return typeof t === 'string' && /^[^\\/:]{1,64}\.json$/i.test(t.trim()); })) return false;
+        var ef = _resolve(spec.get(nm('EF')));
+        if (!ef || typeof ef.get !== 'function' || typeof ef.keys !== 'function') return false;
+        var ek = ef.keys().map(function (k) { return String(k).replace(/^\//, ''); });
+        if (!ek.length || ek.some(function (k) { return k !== 'F' && k !== 'UF'; })) return false;
+        for (var ei = 0; ei < ek.length; ei++) {
+          var st = _resolve(ef.get(nm(ek[ei])));
+          var sd = st && st.dict && typeof st.dict.get === 'function' ? st.dict : null;
+          if (!sd || !/^\/application(?:\/|#2F)json$/i.test(String(sd.get(nm('Subtype')) || ''))) return false;
+          var filter = sd.get(nm('Filter')), bytes = null;
+          try {
+            if (!filter) bytes = typeof st.getContents === 'function' ? st.getContents() : st.contents;
+            else if (String(filter) === '/FlateDecode' && typeof NS.decodePDFRawStream === 'function') bytes = NS.decodePDFRawStream(st).decode();
+          } catch (_) { return false; }
+          if (!bytes || typeof bytes.length !== 'number' || bytes.length > 4096) return false;
+          var parsed; try { parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); } catch (_) { return false; }
+          if (!parsed || typeof parsed !== 'object') return false;
+        }
+      }
+      return true;
+    };
     var pages = pdfDoc.getPages ? pdfDoc.getPages() : [];
     for (var pi = 0; pi < pages.length; pi++) {
       var pg = pages[pi];
       try {
         if (pg.node.get(nm('AA'))) counts.additionalActions++;
         var pageAssociatedFiles = _resolve(pg.node.get(nm('AF')));
-        if (pageAssociatedFiles) counts.embeddedFiles++;
+        if (pageAssociatedFiles) { if (_afIsInertPageMetadata(pageAssociatedFiles)) counts.inertPageMetadata++; else counts.embeddedFiles++; }
         var pageResources = pg.node.get(nm('Resources'));
         if (!pageResources && typeof pg.node.getInheritableAttribute === 'function') {
           pageResources = pg.node.getInheritableAttribute(nm('Resources'));
@@ -1735,7 +1807,7 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
               else if (sType === '/Launch') counts.launch++;
               else if (sType === '/URI') _classifyUriAction(act, _resolveResource, _resourceFail);
               else if (sType && sType !== '/GoTo') counts.otherActions++;
-              if (act.get(nm('Next'))) counts.otherActions++;
+              _countNext(act, _resolveResource);
             }
           }
         }
@@ -1989,7 +2061,8 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
       any: findings.length > 0,
       findings: findings,
       externalLinks: counts.externalLinks,
-      allowedFormattingScripts: counts.allowedFormatting // disclosed, not active content
+      allowedFormattingScripts: counts.allowedFormatting, // disclosed, not active content
+      inertPageMetadataFiles: counts.inertPageMetadata // Adobe Scan page JSON; disclosed, not active content
     };
     return _sc;
   } catch (_) { return null; }
@@ -3316,7 +3389,7 @@ var _alloLooseBox = function (img) {
 // save/restore and form XObjects; on a page that flips its y axis first (the MSAD 52 newsletter)
 // the banner cropped from y=408 instead of 89 and later crops were paired one slot off.
 // pdf.js applies `transform` as current x M; an image fills the unit square of the current matrix.
-var _alloImageRectsFromOpList = function (fnArray, argsArray, OPS, viewportTransform) {
+var _alloImageRectsFromOpList = function (fnArray, argsArray, OPS, viewportTransform, includeInline) {
   var mul = function (m, n) {
     return [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3],
       m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
@@ -3331,7 +3404,8 @@ var _alloImageRectsFromOpList = function (fnArray, argsArray, OPS, viewportTrans
     else if (fn === OPS.transform) { var t = six(args); if (t) ctm = mul(ctm, t); }
     else if (OPS.paintFormXObjectBegin !== undefined && fn === OPS.paintFormXObjectBegin) { stack.push(ctm); var fm = six(args && args[0]); if (fm) ctm = mul(ctm, fm); }
     else if (OPS.paintFormXObjectEnd !== undefined && fn === OPS.paintFormXObjectEnd) { if (stack.length) ctm = stack.pop(); }
-    else if (fn === OPS.paintImageXObject || (OPS.paintJpegXObject !== undefined && fn === OPS.paintJpegXObject)) {
+    else if (fn === OPS.paintImageXObject || (OPS.paintJpegXObject !== undefined && fn === OPS.paintJpegXObject) ||
+          (includeInline && OPS.paintInlineImageXObject !== undefined && fn === OPS.paintInlineImageXObject)) {
       var m = mul(vt, ctm);
       var xs = [m[4], m[0] + m[4], m[2] + m[4], m[0] + m[2] + m[4]];
       var ys = [m[5], m[1] + m[5], m[3] + m[5], m[1] + m[3] + m[5]];
@@ -4430,7 +4504,8 @@ var _extractNumericTokens = function (text) {
     if (/^\d{4}\s*[\u2010-\u2015-]\s*\d{2,4}(?!\d)/.test(after)) return full;
     if (hasRtl && /^\d+(?:\s*[\u2010-\u2015-]\s*\d+)?(?:\s+[\u0590-\u08FF]|\s*$)/.test(after)) return full;
     return before + '0.';
-  }).match(/\d[\d,]*(?:\.\d+)?/g) || [];
+  // A run never ends on a comma: "$66,000, roughly" is 66000, not 66 + 000 (2026-12-16).
+  }).match(/\d(?:[\d,]*\d)?(?:\.\d+)?/g) || [];
   var counts = new Map();
   var _add = function (norm) {
     // Canonicalize numerically-equal decimal forms so equivalent re-formats don't false-flag as a drop:
@@ -5231,6 +5306,7 @@ var _alloLatexToSpeakable = function (raw) {
       s = s.replace(re, ' ' + phraseMap[cmd] + ' ');
   });
   // Strip remaining LaTeX bookkeeping: backslashes, braces, &, \\
+  s = s.replace(/\\?%/g, ' percent ');
   s = s.replace(/\\\\/g, ', ');
   s = s.replace(/[{}\\]/g, ' ');
   s = s.replace(/&/g, ' ');
@@ -5972,6 +6048,9 @@ var _alloReadingNotation = function (s) {
     .replace(/[\u2044\u2215]/g, '/')
     .replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
     .replace(/(\p{Nd})\s*([:/])\s*(?=\p{Nd})/gu, '$1$2')
+    // A spaced em dash after a word sets off an amount ("Teacher Grants Program — $35,000"), never a minus;
+    // so does a spaced en dash before a currency sign (FPPS FY19 report, 2026-12-16).
+    .replace(/(\p{L}[.)]?)[ \t]+(?:\u2014[ \t]+(?=\p{Sc}?\p{Nd})|\u2013[ \t]+(?=\p{Sc}\p{Nd}))/gu, '$1 ')
     .replace(/[\u2010-\u2015\u2212]/g, '-')
     .replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠')
     .replace(/(^|[^\p{L}\p{Nd}_.,\u066b\u066c])([.,\u066b])(?=\p{Nd})/gu, function (full, before, point, offset, str) {
@@ -6171,7 +6250,11 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
   var scan = function (text, sequence) {
     var s = _alloReadingNotation(text)
       .replace(/(?:https?:\/\/|www\.|mailto:|tel:)\S+/gi, ' ')
-      .replace(/([<>≤≥≠])\s+(?=[+±-]?\p{Sc}?\p{Nd})/gu, '$1');
+      .replace(/([<>≤≥≠])\s+(?=[+±-]?\p{Sc}?\p{Nd})/gu, '$1')
+      // A letter-spaced (tracked) axis label "$ 2 , 0 0 0 , 0 0 0" is one reading, $2,000,000, not "$2".
+      .replace(/(^|[^\p{L}\p{Nd},.])(\p{Sc}?) ?(\p{Nd}(?: \p{Nd}){0,2}(?: , \p{Nd} \p{Nd} \p{Nd})+)(?! ?[,.]? ?\p{Nd})(?!\p{L})/gu, function (full, pre, cur, num) {
+        return pre + cur + num.replace(/ /g, '');
+      });
     // For operands known to participate in subtraction (e.g. "5−3" vs "5 - 3"),
     // collapse spaces after '-' so spaced and unspaced subtraction agree without
     // turning ordinary spaced ranges ("Pages 1 - 5") into negative numbers.
@@ -6181,9 +6264,11 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
       });
     }
     var signs = new Map(), labels = new Map(), rightLabels = new Map(), previousEnd = 0, prevValue = null;
+    // A unit never reaches across a blank line: a page number "1" then "In ..." on the next page is not 1 inch (2026-12-16).
+    // Nor is a unit letter then ".letter" one: "$24,999 L.L. Bean" is not litres (2026-12-16).
     // Capture ISO dates (YYYY-MM-DD), scientific notation (1.5e-5, 1.5×10^-5), bare °,
     // and expanded STEM/US units alongside signed numbers/prices/percentages.
-    var re = /\b\d{4}-\d{2}-\d{2}\b|[<>≤≥≠]?[+±-]?\p{Sc}?\p{Nd}+(?:[.,:\/\u066b\u066c]\p{Nd}+)*(?:(?:e[+-]?\d+|×\s*10\^?[+-]?\d+))?(?:\s*(?:°\s*[cfk]|°|[%\u066a]|\p{Sc}(?!\s*[+±\p{Nd}-])|(?:kg|mg|µg|ug|km|cm|mm|µm|um|nm|ml|ms|µs|us|ns|mph|kph|lbs?|oz|ft|yd|mi|in|hz|khz|mhz|ghz|mol|mmol|kv|mv|ma|kw|mw|kj|mj|kpa|mpa|pa|atm|ph|min|hrs?|sec|Ω|g|m|l)\b)|(?:[vawjns])\b)?/gu;
+    var re = /\b\d{4}-\d{2}-\d{2}\b|[<>≤≥≠]?[+±-]?\p{Sc}?\p{Nd}+(?:[.,:\/\u066b\u066c]\p{Nd}+)*(?:(?:e[+-]?\d+|×\s*10\^?[+-]?\d+))?(?:(?:[^\S\n]*\n)?[^\S\n]*(?:°\s*[cfk]|°|[%\u066a]|\p{Sc}(?!\s*[+±\p{Nd}-])|(?:kg|mg|µg|ug|km|cm|mm|µm|um|nm|ml|ms|µs|us|ns|mph|kph|lbs?|oz|ft|yd|mi|in|hz|khz|mhz|ghz|mol|mmol|kv|mv|ma|kw|mw|kj|mj|kpa|mpa|pa|atm|ph|min|hrs?|sec|Ω|g|m|l)\b(?!\.\p{L}))|(?:[vawjns])\b(?!\.\p{L}))?/gu;
     var match;
     while ((match = re.exec(s))) {
       var start = match.index, raw = match[0], before = s[start - 1] || '';
@@ -6295,7 +6380,8 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
       // Value-before-label infographic lists (e.g. "48.13% White\n30.48% Black") reformatted into
       // label-before-value accessible tables ("White | 48.13%") or kept as value-before-label cards
       // ("6244 Students" followed by another stat) preserve the exact pairing.
-      if (a.rightLabels.get(label) === next || b.rightLabels.get(label) === value) return;
+      var mirrorSwap = a.rightLabels.get(label) === next && b.rightLabels.get(label) === value;
+      if (!mirrorSwap && (a.rightLabels.get(label) === next || b.rightLabels.get(label) === value)) return;
       if (a.rightLabels.get(label) && a.rightLabels.get(label) === b.rightLabels.get(label)) return;
       noteChange(value, next);
     }
@@ -6323,6 +6409,12 @@ var _numericFidelityLosses = function (srcText, outText, outputHtml, readingText
   src.forEach(function (cnt, val) { if ((out.get(val) || 0) < cnt) lost.push(val); });
   if (typeof _alloChangedMeasurements === 'function') {
     var changed = _alloChangedMeasurements(srcText, reading, comparisons, context);
+    // A table stored column by column reads differently in its printed rows (pages[].rowText from the extractor).
+    // A reading the output keeps in either order is not a change; a changed figure differs in both.
+    if (changed.length && Array.isArray(pages) && pages.some(function (p) { return p && typeof p.rowText === 'string'; })) {
+      var inRows = _alloChangedMeasurements(pages.map(function (p) { return p && (typeof p.rowText === 'string' ? p.rowText : p.text) || ''; }).join('\n\n'), reading, null, context);
+      changed = changed.filter(function (v) { return inRows.indexOf(v) !== -1; });
+    }
     if (changed.length) {
       // A single changed "47%" or "-15" can also trigger the old unsigned
       // inventory. Prefer the complete reading, but keep distinct occurrences.
@@ -6638,9 +6730,17 @@ function _reattachSourceLinks(html, srcLinks) {
   const _esc = (u) => String(u).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   // Longest text first: a link whose words contain a shorter link's words must claim
   // them before the shorter one can.
-  const links = srcLinks
-    .filter((l) => l && typeof l.text === 'string' && typeof l.url === 'string' && l.text.trim().length >= 3 && /^(https?:|mailto:)/i.test(l.url))
-    .slice()
+  // Equal labels can point at different forms. Never assign them by traversal
+  // order, even when one of those destinations already occurs elsewhere.
+  const candidates = srcLinks.filter((l) => l && typeof l.text === 'string' && typeof l.url === 'string' &&
+    l.text.trim().length >= 3 && /^(?:https?:\/\/[^/\s]|mailto:[^?\s]+@)/i.test(l.url) && !/[\u0000-\u001f\u007f]/.test(l.url));
+  const labelKey = l => l.text.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+  const destinations = new Map();
+  for (const l of candidates) {
+    const key = labelKey(l);
+    destinations.set(key, destinations.has(key) && destinations.get(key) !== l.url ? null : l.url);
+  }
+  const links = candidates.filter(l => destinations.get(labelKey(l)))
     .sort((a, b) => b.text.length - a.text.length);
   if (links.length === 0) return { html, count: 0 };
 
@@ -6656,10 +6756,13 @@ function _reattachSourceLinks(html, srcLinks) {
   // got the bullying-report link although "complete this form" already carried it).
   // (2026-10-28) Compared normalized: pdf.js reports "http://www.webelements.com/" for the PDF's
   // "http://www.webelements.com", so the author's own link went uncounted and a duplicate was added (USGS).
-  const _urlKey = (u) => String(u).replace(/&amp;/g, '&').trim().replace(/^([a-z][a-z0-9+.-]*:\/\/[^/?#]*)/i, (s) => s.toLowerCase()).replace(/\/+$/, '');
+  const _urlKey = (u) => {
+    const value = String(u).replace(/&amp;/g, '&').trim();
+    try { return new URL(value).href; } catch (_) { return value; }
+  };
   const _existing = new Map();
-  html.replace(/<a\b[^>]*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (m0, dq, sq) => {
-    const u = _urlKey(dq != null ? dq : sq);
+  html.replace(/<a\b[^>]*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s'"<>]+))/gi, (m0, dq, sq, bare) => {
+    const u = _urlKey(dq ?? sq ?? bare);
     _existing.set(u, (_existing.get(u) || 0) + 1);
     return m0;
   });
@@ -6679,6 +6782,12 @@ function _reattachSourceLinks(html, srcLinks) {
   const hidden = [];
   const VOID_TAG = /^(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/;
   const RAW_SKIP_TAG = /^(?:script|style|textarea|title|noscript)$/;
+  const SKIP_TAG = /^(?:script|style|textarea|title|noscript|svg|math|button|option|select|label|template|pre|code|samp|kbd|summary|datalist)$/;
+  function unavailable(tag) {
+    if (/\s(?:hidden|inert)(?=\s|=|\/?>)|\s(?:aria-hidden|data-content-recovery|data-source-preserved-block)\s*=\s*["']?\s*true\b|\srole\s*=\s*["']?(?:button|link|textbox)\b/i.test(tag)) return true;
+    const attr = tag.match(/\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))/i);
+    return !!attr && /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|content-visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?%?)\s*(?:!important\s*)?(?:;|$)/i.test(attr[1] ?? attr[2] ?? attr[3]);
+  }
   const _tagTokenRe = /<!--[\s\S]*?-->|<\/?[a-zA-Z][a-zA-Z0-9:-]*(?:[^>"']|"[^"]*"|'[^']*')*>/g;
   const _lowerHtml = html.toLowerCase();
   let out = '';
@@ -6710,12 +6819,12 @@ function _reattachSourceLinks(html, srcLinks) {
         }
       }
       if (name === 'a' && !selfClosing) anchorDepth = closing ? Math.max(0, anchorDepth - 1) : anchorDepth + 1;
-      else if ((name === 'style' || name === 'script' || name === 'title' || name === 'button' || name === 'textarea' || name === 'option' || name === 'select' || name === 'noscript' || name === 'svg' || name === 'math') && !selfClosing) skipDepth = closing ? Math.max(0, skipDepth - 1) : skipDepth + 1;
+      else if (SKIP_TAG.test(name) && !selfClosing) skipDepth = closing ? Math.max(0, skipDepth - 1) : skipDepth + 1;
       if (!selfClosing && !VOID_TAG.test(name)) {
         const top = hidden[hidden.length - 1];
         if (closing) { if (top && top.name === name && --top.depth === 0) hidden.pop(); }
         else if (top && top.name === name) top.depth++;
-        else if (/\saria-hidden\s*=\s*["']?true["']?/i.test(tag)) hidden.push({ name, depth: 1 });
+        else if (unavailable(tag)) hidden.push({ name, depth: 1 });
       }
     }
     out += tag;
@@ -8215,6 +8324,17 @@ function _alloOrderTextItems(items, opts) {
         LS.medianFill >= 0.8 && LS.itemsPerLine <= 2.5 && RS.itemsPerLine <= 4.5 &&
         LS.medianChars >= 18 && RS.medianChars >= 18;
     };
+    // A "gutter" that most right-side lines start within 3pt of the end of a left-side line on the same baseline is
+    // one line split into text objects at a clip edge (FPPS stock-gift letter, a Quartz export: "...Foundation for P" |
+    // "ortland Public Schools!"), not two columns. Read column-major, every line came out in halves.
+    var abutsAcross = function (lSide, rSide) {
+      var ends = Object.create(null), starts = Object.create(null), kA;
+      for (var iA = 0; iA < lSide.length; iA++) { kA = Math.round(_y(lSide[iA]) / 3); var e = _x(lSide[iA]) + _w(lSide[iA]); if (!(kA in ends) || e > ends[kA]) ends[kA] = e; }
+      for (var iB = 0; iB < rSide.length; iB++) { kA = Math.round(_y(rSide[iB]) / 3); var s0 = _x(rSide[iB]); if (!(kA in starts) || s0 < starts[kA]) starts[kA] = s0; }
+      var lines = 0, abut = 0;
+      for (kA in starts) { lines++; if (kA in ends && starts[kA] - ends[kA] < 3) abut++; }
+      return lines >= 3 && abut / lines >= 0.6;
+    };
     var accepted = null, left = null, right = null;
     // ORDER OF CANDIDATES. Widest-first over every eligible channel, which is
     // what this has always done. Two richer policies were measured against the
@@ -8249,6 +8369,7 @@ function _alloOrderTextItems(items, opts) {
       for (var i4 = 0; i4 < arr.length; i4++) { (( _x(arr[i4]) + _w(arr[i4]) / 2 ) < cand.xCut ? cl : cr2).push(arr[i4]); }
       // Balance guard: a stray margin note isn't a column.
       if (cl.length < 5 || cr2.length < 5 || cl.length / cr2.length > 8 || cr2.length / cl.length > 8) { _t('d' + depth + ' veto=balance l=' + cl.length + ' r=' + cr2.length); continue; }
+      if (abutsAcross(cl, cr2)) { _t('d' + depth + ' veto=abutting xCut=' + Math.round(cand.xCut)); continue; }
       if (!notATable(cl, cr2, cand.xCut)) { _t('d' + depth + ' veto=table xCut=' + Math.round(cand.xCut)); continue; }
       accepted = cand; left = cl; right = cr2;
       break;
@@ -8343,6 +8464,29 @@ function _alloJoinOrderedTextItems(items, rtl) {
     prev = it;
   }
   return out;
+}
+
+// A page's text in printed row order: top to bottom, each line left to right (2026-12-16). A text layer may store a
+// table column by column (all row labels, then each year's amounts); a faithful accessible table follows the rows, so
+// the numeric reading check also reads the source this way (_numericFidelityLosses). Upright left-to-right text only.
+function _alloRowOrderText(items) {
+  var its = [];
+  for (var i = 0; i < (items || []).length; i++) {
+    var it = items[i], t = it && it.transform;
+    if (!it || typeof it.str !== 'string' || !it.str.trim() || !Array.isArray(t) || !isFinite(t[4]) || !isFinite(t[5])) continue;
+    if (Math.abs(t[1]) + Math.abs(t[2]) > 0.01 * (Math.abs(t[0]) + Math.abs(t[3]))) return '';
+    its.push(it);
+  }
+  its.sort(function (a, b) { return (b.transform[5] - a.transform[5]) || (a.transform[4] - b.transform[4]); });
+  var lines = [];
+  its.forEach(function (it) {
+    var h = Math.max(4, Math.abs(it.transform[3]) || it.height || 10), ln = lines[lines.length - 1];
+    if (ln && Math.abs(ln.y - it.transform[5]) <= Math.min(ln.h, h) * 0.5) ln.items.push(it);
+    else lines.push({ y: it.transform[5], h: h, items: [it] });
+  });
+  return lines.map(function (ln) {
+    return _alloJoinOrderedTextItems(ln.items.sort(function (a, b) { return a.transform[4] - b.transform[4]; }), false).replace(/[ \t]+/g, ' ').trim();
+  }).filter(Boolean).join('\n');
 }
 
 // ── RTL ligature order repair (lam-alef, 2026-10-17) ───────────────────────────
@@ -9970,12 +10114,16 @@ function precedingHeadingLevel(html, blockHtml) {
 // — they are best-practice rules, not WCAG-tagged — so this is the honest backstop). Returns
 // { missingH1, skip } for a document. Used post-apply to WARN when a heading edit left an outline problem.
 function _headingOutlineIssue(html) {
-  var out = { missingH1: false, skip: false };
+  var out = { missingH1: false, skip: false, noHeadings: false };
   if (typeof DOMParser === 'undefined') return out;
   try {
     var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
     var hs = doc.body ? doc.body.querySelectorAll('h1,h2,h3,h4,h5,h6') : [];
-    if (!hs.length) return out;
+    if (!hs.length) {
+      var bodyText = doc.body ? String(doc.body.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      if (bodyText.length > 0) out.noHeadings = true;
+      return out;
+    }
     var hasH1 = false, prev = 0;
     for (var i = 0; i < hs.length; i++) { var lv = parseInt(hs[i].tagName.charAt(1), 10); if (lv === 1) hasH1 = true; if (prev && lv > prev + 1) out.skip = true; prev = lv; }
     if (!hasH1) out.missingH1 = true;
@@ -10380,10 +10528,125 @@ function _detectRefusalText(html) {
   return pm ? pm[0] : null;
 }
 
+// Retain geometry independently of the model's inventory. A paint is not
+// evidence of a meaningful figure. Masks, tiny marks and page-sized scans
+// do not become missing-picture findings. No raw PDF stream is exported.
+function _alloPdfVisualPage(list, ops, view, page) {
+  var out = { page: page, paints: 0, regions: [], limited: false };
+  if (!list || !Array.isArray(list.fnArray) || !view || !(view[2] > view[0]) || !(view[3] > view[1])) return null;
+  var width = view[2] - view[0], height = view[3] - view[1];
+  var images = [ops.paintImageXObject, ops.paintJpegXObject, ops.paintInlineImageXObject].filter(Number.isFinite);
+  var batched = [ops.paintImageXObjectRepeat, ops.paintInlineImageXObjectGroup].filter(Number.isFinite);
+  for (var i = 0; i < list.fnArray.length; i++) {
+    if (images.indexOf(list.fnArray[i]) >= 0) out.paints++;
+    if (batched.indexOf(list.fnArray[i]) >= 0) out.limited = true;
+  }
+  if (!out.paints) return out;
+  if (out.paints > 1000) { out.limited = true; return out; }
+  var rects = _alloImageRectsFromOpList(list.fnArray, list.argsArray, ops, null, true);
+  var seen = new Set();
+  for (var j = 0; j < rects.length; j++) {
+    var r = rects[j], left = Math.max(view[0], r.x), right = Math.min(view[2], r.x + r.w);
+    var top = Math.min(view[3], r.y + r.h), bottom = Math.max(view[1], r.y);
+    var w = right - left, h = top - bottom;
+    if (!(w >= 18 && h >= 18 && w * h >= 1400 && w * h < width * height * 0.8)) continue;
+    var id = [left, bottom, right, top].map(Math.round).join(',');
+    if (seen.has(id)) continue;
+    seen.add(id);
+    if (out.regions.length >= 100) { out.limited = true; break; }
+    out.regions.push({
+      box: [(left - view[0]) / width, (view[3] - top) / height, (right - view[0]) / width, (view[3] - bottom) / height],
+      bounds: [left, bottom, right, top]
+    });
+  }
+  return out;
+}
+
+// Use tags or a fully ruled rectangular grid. A single full-width
+// footer may follow the rows. Keep the original reading for sideways
+// text, other columns alongside the table or unaccounted source content.
+function _alloPdfTableReading(entry, data, items, visual, joinLines, marked) {
+  if (!entry || !data || data.caption || !Array.isArray(data.rows)) return null;
+  var xs = entry.geometry?.x, ys = entry.geometry?.y, rows = data.rows;
+  if (rows.length !== entry.rows || entry.cells > 5000 || rows.length < 3 ||
+      rows.some(function (row, i) {
+        if (i === rows.length - 1 && row.cells.length === 1 && row.cells[0].colspan === entry.cols) return false;
+        return row.cells.length !== entry.cols || row.cells.some(function (c) { return c.colspan > 1; });
+      })) return null;
+  var high = -Infinity, low = Infinity, tagged = null;
+  if (xs && ys) { high = ys[entry.rows]; low = ys[0]; }
+  else {
+    if (!entry.markedIds?.size || !Array.isArray(marked)) return null;
+    tagged = new Set();
+    var open = [];
+    for (var token of marked) {
+      if (!token) continue;
+      if (token.type === 'beginMarkedContentProps' || token.type === 'beginMarkedContent') open.push(token.id || null);
+      else if (token.type === 'endMarkedContent') open.pop();
+      else if (token.str && token.str.trim() && token.transform && open.some(id => id && entry.markedIds.has(id))) {
+        var v = token.transform[5] + (token.height || 0) / 3;
+        high = Math.max(high, v); low = Math.min(low, v);
+        tagged.add(token);
+      }
+    }
+    if (!tagged.size || high <= low) return null;
+  }
+  var before = [], inside = [], after = [];
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i], m = it && it.transform;
+    if (!it || !String(it.str || '').trim()) continue;
+    if (!m || !Number.isFinite(m[5]) || !Number.isFinite(m[4]) || it.dir === 'rtl' || Math.abs(m[1]) + Math.abs(m[2]) > 0.01) return null;
+    var y = m[5] + (it.height || 0) / 3;
+    if (y > high) before.push(it);
+    else if (y < low) after.push(it);
+    else if (tagged ? !tagged.has(it) : m[4] < xs[0] - 3 || m[4] + (it.width || 0) > xs[entry.cols] + 3) return null;
+    else inside.push(it.str);
+  }
+  var lines = rows.map(function (row) {
+    return row.cells.map(function (c) { return c.text; }).join('\t');
+  });
+  var chars = function (text) { return text.replace(/\s/g, '').split('').sort().join(''); };
+  var measured = inside.join('');
+  if (!measured || measured.length > 60000 || chars(measured) !== chars(lines.join(''))) return null;
+  var head = joinLines(before, false), tail = joinLines(after, false);
+  if (visual && xs && ys) visual.regions.forEach(function (r) {
+    var b = r.bounds;
+    for (var y = 0; y < entry.rows; y++) {
+      if (b[1] < ys[y] - 1 || b[3] > ys[y + 1] + 1) continue;
+      for (var x = 0; x < entry.cols; x++) {
+        if (b[0] < xs[x] - 1 || b[2] > xs[x + 1] + 1) continue;
+        var row = entry.rows - y, cell = rows[row - 1].cells[x];
+        // The last line can be a single spanning footer. A picture there
+        // has no unambiguous column and must not invalidate earlier rows.
+        if (!cell || cell.colspan > 1) return;
+        r.cell = { page: visual.page, row: row, column: x + 1, rows: entry.rows, columns: entry.cols, onlyImage: !cell.text.trim() };
+        return;
+      }
+    }
+  });
+  return [head, lines.join('\n'), tail].filter(Boolean).join('\n\n');
+}
+
+function _alloVisualSummary(records, first, last) {
+  var pages = [], cells = [], candidates = 0, paints = 0, measured = 0, limited = false;
+  for (var rec of records || []) {
+    if (!rec || !(rec.page >= first && rec.page <= last) || !Array.isArray(rec.regions)) continue;
+    measured++;
+    paints += rec.paints || 0;
+    limited = limited || rec.limited;
+    if (rec.regions.length) pages.push(rec.page);
+    candidates += rec.regions.length;
+    for (var r of rec.regions) {
+      if (r.cell && cells.length < 100) cells.push(Object.assign({}, r.cell));
+    }
+  }
+  return { pages: pages, cells: cells, candidates: candidates, paints: paints, measured: measured, limited: !!limited };
+}
+
 // (2026-11-06, keyless complaint4 + childfind5) The born-digital table baseline: the author's tags, else ruled grids with text in them.
 // Tables a PDF page really shows, measured from its drawing and text. Returns [{ rows, cols, cells }].
 // With wantGrid each also carries `grid` (its cell text, for the table rebuild) or null when the geometry cannot place the text.
-function _alloRuledTablesOnPage(fnArray, argsArray, OPS, textItems, pageWidth, wantGrid) {
+function _alloRuledTablesOnPage(fnArray, argsArray, OPS, textItems, pageWidth, wantGrid, wantGeometry) {
   var segs = [], pending = [], ctm = [1, 0, 0, 1, 0, 0], stack = [];
   var mul = function (a, b) { return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]; };
   var pt = function (x, y) { return [ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5]]; };
@@ -10485,10 +10748,192 @@ function _alloRuledTablesOnPage(fnArray, argsArray, OPS, textItems, pageWidth, w
         grid.push({ cells: cellsOut });
       }
       entry.grid = sure ? grid : null;
+      if (sure && wantGeometry) entry.geometry = { x: xs, y: ys };
     }
     out.push(entry);
   });
   return out;
+}
+// (2026-12-15) Text in a PDF's text layer that its page never shows. Two kinds held real documents: an Acrobat "whiteout"
+// edit paints an opaque box over a form's old label and types the new one on top (field-trip form: each label read twice),
+// and a Google Docs export leaves a stray copy filled white on the white page (agenda: a sentence and "sks" read twice).
+// Walks pdf.js's operator list in paint order and returns one record per glyph, { u, hidden }, or null for a shape it
+// does not read. Conservative: a glyph is hidden only when a later opaque rectangle (inside a rectangular clip) covers its
+// core, or when it is filled white with nothing but white painted under it before. Text render mode 3 (a scan's OCR layer) is
+// the page's real text and never counts.
+function _alloPaintedGlyphs(fnArray, argsArray, OPS) {
+  if (!Array.isArray(fnArray) || !argsArray || !OPS) return null;
+  var mul = function (a, b) { return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]; };
+  var at = function (m, x, y) { return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; };
+  var boxOf = function (m, x0, y0, x1, y1) {
+    var p = [at(m, x0, y0), at(m, x1, y0), at(m, x0, y1), at(m, x1, y1)];
+    return [Math.min(p[0][0], p[1][0], p[2][0], p[3][0]), Math.min(p[0][1], p[1][1], p[2][1], p[3][1]), Math.max(p[0][0], p[1][0], p[2][0], p[3][0]), Math.max(p[0][1], p[1][1], p[2][1], p[3][1])];
+  };
+  var upright = function (m) { return Math.abs(m[1]) < 1e-6 && Math.abs(m[2]) < 1e-6; };
+  var meet = function (a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; };
+  var holds = function (a, b) { return a[0] <= b[0] && a[1] <= b[1] && a[2] >= b[2] && a[3] >= b[3]; };
+  var cut = function (a, b) { return b ? [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])] : a; };
+  var rgb = function (a) {
+    if (!a) return null;
+    if (typeof a[0] === 'string' && /^#[0-9a-f]{6}$/i.test(a[0])) { var h = parseInt(a[0].slice(1), 16); return [h >> 16 & 255, h >> 8 & 255, h & 255]; }
+    if (a.length >= 3 && typeof a[0] === 'number') return [a[0], a[1], a[2]];
+    return null;
+  };
+  var op = function (n) { return OPS[n] != null ? OPS[n] : -999; };
+  var FILLS = {}; ['fill', 'eoFill', 'fillStroke', 'eoFillStroke', 'closeFillStroke', 'closeEOFillStroke'].forEach(function (n) { if (OPS[n] != null) FILLS[OPS[n]] = true; });
+  var IMGS = {}; ['paintImageXObject', 'paintJpegXObject', 'paintInlineImageXObject', 'paintImageMaskXObject', 'paintImageXObjectRepeat', 'paintImageMaskXObjectRepeat', 'paintImageMaskXObjectGroup', 'paintSolidColorImageMask', 'paintInlineImageXObjectGroup', 'shadingFill'].forEach(function (n) { if (OPS[n] != null) IMGS[OPS[n]] = true; });
+  // gs: graphics state that save/restore carries, text state included (PDF keeps Tf, Tc, Tw, Tz, TL, Ts, Tr in it).
+  var gs = { ctm: [1, 0, 0, 1, 0, 0], fill: [0, 0, 0], known: true, alpha: 1, plain: true, clip: null, clipExact: true, size: 0, cs: 0, ws: 0, hs: 1, rise: 0, lead: 0, mode: 0 };
+  var stack = [], tm = [1, 0, 0, 1, 0, 0], tx = 0, ty = 0, lx = 0, ly = 0, group = 0;
+  var glyphs = [], paints = [], path = null;
+  for (var i = 0; i < fnArray.length; i++) {
+    var f = fnArray[i], a = argsArray[i] || [];
+    if (f === op('save')) stack.push(Object.assign({}, gs));
+    else if (f === op('restore')) { if (stack.length) gs = stack.pop(); }
+    else if (f === op('transform')) { if (a.length === 6) gs.ctm = mul(gs.ctm, a); }
+    else if (f === op('paintFormXObjectBegin')) { stack.push(Object.assign({}, gs)); if (Array.isArray(a[0]) && a[0].length === 6) gs.ctm = mul(gs.ctm, a[0]); }
+    else if (f === op('paintFormXObjectEnd')) { if (stack.length) gs = stack.pop(); }
+    else if (f === op('beginGroup')) group++;
+    else if (f === op('endGroup')) group = Math.max(0, group - 1);
+    else if (f === op('setFillRGBColor') || f === op('setFillGray') || f === op('setFillCMYKColor')) {
+      var c = rgb(a);
+      if (f === op('setFillGray') && typeof a[0] === 'number') c = [a[0] * 255, a[0] * 255, a[0] * 255];
+      if (f === op('setFillCMYKColor')) c = a.length === 4 ? [255 * (1 - a[0]) * (1 - a[3]), 255 * (1 - a[1]) * (1 - a[3]), 255 * (1 - a[2]) * (1 - a[3])] : null;
+      gs.fill = c; gs.known = !!c;
+    }
+    else if (f === op('setFillColor') || f === op('setFillColorN') || f === op('setFillColorSpace')) { gs.known = false; }
+    else if (f === op('setGState')) {
+      (a[0] || []).forEach(function (kv) {
+        if (!kv) return;
+        if (kv[0] === 'ca') gs.alpha = Number(kv[1]);
+        else if (kv[0] === 'BM') gs.plain = !kv[1] || kv[1] === 'source-over' || kv[1] === 'Normal';
+        else if (kv[0] === 'SMask') { if (kv[1]) gs.plain = false; }
+        else if (kv[0] === 'Font' && Array.isArray(kv[1])) gs.size = Number(kv[1][1]) || gs.size;
+      });
+    }
+    else if (f === op('beginText')) { tm = [1, 0, 0, 1, 0, 0]; tx = ty = lx = ly = 0; }
+    else if (f === op('setTextMatrix')) { var m6 = Array.isArray(a[0]) ? a[0] : a; if (m6.length === 6) { tm = m6.slice(); tx = ty = lx = ly = 0; } }
+    else if (f === op('moveText')) { lx += a[0] || 0; ly += a[1] || 0; tx = lx; ty = ly; }
+    else if (f === op('setLeadingMoveText')) { gs.lead = a[1] || 0; lx += a[0] || 0; ly += a[1] || 0; tx = lx; ty = ly; }
+    else if (f === op('nextLine')) { ly += gs.lead; tx = lx; ty = ly; }
+    else if (f === op('setLeading')) gs.lead = -(a[0] || 0);
+    else if (f === op('setFont')) gs.size = Number(a[1]) || 0;
+    else if (f === op('setCharSpacing')) gs.cs = Number(a[0]) || 0;
+    else if (f === op('setWordSpacing')) gs.ws = Number(a[0]) || 0;
+    else if (f === op('setHScale')) gs.hs = (Number(a[0]) || 100) / 100;
+    else if (f === op('setTextRise')) gs.rise = Number(a[0]) || 0;
+    else if (f === op('setTextRenderingMode')) gs.mode = Number(a[0]) || 0;
+    else if (f === op('showText')) {
+      var fs = Math.abs(gs.size), dir = gs.size < 0 ? -1 : 1, adv = 0, m = mul(gs.ctm, tm);
+      var shows = gs.mode !== 3 && gs.mode !== 7;
+      var white = (gs.mode === 0 || gs.mode === 4) && gs.known && gs.fill && gs.fill[0] >= 247 && gs.fill[1] >= 247 && gs.fill[2] >= 247 && gs.alpha >= 0.99 && gs.plain && !group;
+      var clear = (gs.mode === 0 || gs.mode === 4) && gs.alpha <= 0.02 && !group;
+      (a[0] || []).forEach(function (g) {
+        if (typeof g === 'number') { adv -= g * fs / 1000; return; }
+        if (!g) return;
+        var w = (Number(g.width) || 0) * fs / 1000 + (g.isSpace ? gs.ws : 0) + gs.cs;
+        var x0 = tx + adv * gs.hs * dir, x1 = tx + (adv + w) * gs.hs * dir, yb = ty + gs.rise;
+        // The core of the glyph: baseline to x-height, the middle 80% of its width. What must be covered to hide it.
+        var inset = Math.abs(x1 - x0) * 0.1;
+        glyphs.push({ i: i, u: String(g.unicode || ''), shows: shows, white: white, clear: clear, box: boxOf(m, Math.min(x0, x1) + inset, yb + fs * 0.05, Math.max(x0, x1) - inset, yb + fs * 0.5) });
+        adv += w;
+      });
+      tx += adv * gs.hs * dir;
+    }
+    else if (f === op('constructPath')) {
+      if (!Array.isArray(a[0]) || !a[1]) return null; // another pdf.js path format: not read
+      var cs = a[1], k = 0, rects = [], other = false, pts = [];
+      for (var j = 0; j < a[0].length; j++) {
+        var cmd = a[0][j];
+        if (cmd === op('rectangle')) { var r = [cs[k], cs[k + 1], cs[k] + cs[k + 2], cs[k + 1] + cs[k + 3]]; k += 4; rects.push(boxOf(gs.ctm, Math.min(r[0], r[2]), Math.min(r[1], r[3]), Math.max(r[0], r[2]), Math.max(r[1], r[3]))); }
+        else if (cmd === op('moveTo') || cmd === op('lineTo')) { pts.push(at(gs.ctm, cs[k], cs[k + 1])); k += 2; other = true; }
+        else if (cmd === op('curveTo')) { pts.push(at(gs.ctm, cs[k + 4], cs[k + 5])); k += 6; other = true; }
+        else if (cmd === op('curveTo2') || cmd === op('curveTo3')) { pts.push(at(gs.ctm, cs[k + 2], cs[k + 3])); k += 4; other = true; }
+        else if (cmd === op('closePath')) { /* no operands */ }
+        else return null;
+      }
+      var all = rects.slice();
+      if (pts.length) all.push([Math.min.apply(null, pts.map(function (q) { return q[0]; })), Math.min.apply(null, pts.map(function (q) { return q[1]; })), Math.max.apply(null, pts.map(function (q) { return q[0]; })), Math.max.apply(null, pts.map(function (q) { return q[1]; }))]);
+      path = { rects: rects, all: all, exact: !other && upright(gs.ctm) };
+    }
+    else if (f === op('clip') || f === op('eoClip')) {
+      if (path && path.all.length) {
+        var bb = path.all.reduce(function (u, b) { return [Math.min(u[0], b[0]), Math.min(u[1], b[1]), Math.max(u[2], b[2]), Math.max(u[3], b[3])]; });
+        gs.clip = cut(bb, gs.clip);
+        if (!(path.exact && path.rects.length === 1)) gs.clipExact = false;
+      }
+    }
+    else if (FILLS[f]) {
+      if (path) path.all.forEach(function (b, n) {
+        var cover = path.exact && n < path.rects.length && gs.known && gs.alpha >= 0.99 && gs.plain && !group && gs.clipExact;
+        var isWhite = gs.known && gs.fill && gs.fill[0] >= 247 && gs.fill[1] >= 247 && gs.fill[2] >= 247;
+        paints.push({ i: i, box: cut(b, gs.clip), cover: cover, white: isWhite && gs.plain && gs.alpha >= 0.99 });
+      });
+      path = null;
+    }
+    else if (f === op('endPath') || f === op('stroke') || f === op('closeStroke')) path = null;
+    else if (IMGS[f]) { paints.push({ i: i, box: cut(boxOf(gs.ctm, 0, 0, 1, 1), gs.clip), cover: false, white: false }); }
+  }
+  return glyphs.map(function (g) {
+    var hidden = false;
+    if (g.shows && /\S/.test(g.u)) {
+      if (g.clear) hidden = true;
+      if (!hidden && g.white) hidden = !paints.some(function (p) { return p.i < g.i && !p.white && meet(p.box, g.box); });
+      if (!hidden) hidden = paints.some(function (p) { return p.i > g.i && p.cover && holds(p.box, g.box); });
+    }
+    return { u: g.u, hidden: hidden };
+  });
+}
+// Removes what _alloPaintedGlyphs found hidden from pdf.js text items (string items, in content order). pdf.js builds the
+// items from the same glyphs in the same order, so each item is found as the next run of glyph characters (whitespace
+// and compatibility forms aside); an item not found that way is kept whole. Returns { items, hiddenChars }.
+function _alloDropHiddenTextItems(items, glyphs) {
+  var list = items || [];
+  if (!Array.isArray(glyphs) || !glyphs.some(function (g) { return g.hidden; })) return { items: list, hiddenChars: 0 };
+  var gc = [], gh = [];
+  glyphs.forEach(function (g) {
+    var n = String(g.u).normalize('NFKC').replace(/\s+/g, '');
+    for (var ch of n) { gc.push(ch); gh.push(g.hidden); }
+  });
+  var gs = gc.join(''), offs = [], o = 0;
+  gc.forEach(function (ch) { offs.push(o); o += ch.length; });
+  var at = {}; offs.forEach(function (v, x) { at[v] = x; });
+  var p = 0, dropped = 0, out = [];
+  list.forEach(function (it) {
+    if (!it || typeof it.str !== 'string' || !/\S/.test(it.str)) { out.push(it); return; }
+    var owner = [], key = '';
+    var chars = Array.from(it.str);
+    chars.forEach(function (ch, x) { var n = ch.normalize('NFKC').replace(/\s+/g, ''); for (var c of n) { owner.push(x); key += c; } });
+    var from = offs[p] != null ? offs[p] : gs.length;
+    var found = key ? gs.indexOf(key, from) : -1;
+    // Near the last match, or it is some other copy of the words (an item an earlier filter took out is a short gap).
+    if (found < 0 || at[found] == null || found - from > 400 + key.length) { out.push(it); return; }
+    var g0 = at[found], hid = chars.map(function () { return true; });
+    var seen = chars.map(function () { return false; });
+    var gi = g0;
+    for (var c of key) { seen[owner[gi - g0]] = true; if (!gh[gi]) hid[owner[gi - g0]] = false; gi++; }
+    p = gi;
+    var kept = chars.filter(function (ch, x) { return !(seen[x] && hid[x]); }).join('');
+    var n = chars.length - Array.from(kept).length;
+    if (!n) { out.push(it); return; }
+    dropped += chars.filter(function (ch, x) { return seen[x] && hid[x] && /\S/.test(ch); }).length;
+    if (!/\S/.test(kept)) return;
+    out.push(Object.assign({}, it, { str: kept.replace(/ {2,}/g, ' ') }));
+  });
+  return { items: out, hiddenChars: dropped };
+}
+// (2026-12-15) Word's PDF export of Calibri maps some ligature glyphs to Latin capitals: "staƯ" (staff), "oƯset", and as
+// widely reported "informaƟon", "seƩings", "draŌ". A capital right after a lowercase letter is not real spelling in the
+// languages that use these letters (Vietnamese writes "HƯỚNG" or "hướng"), so only that position is read back.
+function _alloRepairMismappedLigatures(text) {
+  var map = { 'Ư': 'ff', 'Ɵ': 'ti', 'Ʃ': 'tt', 'Ō': 'ft' }, fixed = 0;
+  var out = String(text || ''), before = -1;
+  // Again while it finds more: a repaired glyph is lowercase, so the next one in "aƩƟ" qualifies only then.
+  for (var n = 0; n < 3 && fixed !== before; n++) {
+    before = fixed;
+    out = out.replace(/(\p{Ll})([ƯƟƩŌ])(?=\p{Ll}|[ƯƟƩŌ]|[^\p{L}]|$)/gu, function (m, a, g) { fixed++; return a + map[g]; });
+  }
+  return { text: out, fixed: fixed };
 }
 // Text per marked-content id, from getTextContent({ includeMarkedContent: true }).
 function _alloTextByMarkedId(items) {
@@ -10503,17 +10948,18 @@ function _alloTextByMarkedId(items) {
   return out;
 }
 // Tables the author tagged on this page: a Table with 2+ rows and 2+ cells in a row. With textById each carries `grid`.
-function _alloTaggedTablesOnPage(tree, textById) {
-  var out = [];
+function _alloTaggedTablesOnPage(tree, textById, wantIds) {
+  var out = [], ids;
   var cellText = function (n) {
     var s = '';
-    var read = function (m) { if (!m) return; if (m.type === 'content') { s += (textById[m.id] || '') + ' '; return; } (m.children || []).forEach(read); };
+    var read = function (m) { if (!m) return; if (m.type === 'content') { if (ids && m.id) ids.add(m.id); s += (textById[m.id] || '') + ' '; return; } (m.children || []).forEach(read); };
     read(n);
     return s.replace(/\s+/g, ' ').trim();
   };
   var walk = function (n) {
     if (!n || typeof n !== 'object') return;
     if (n.role === 'Table') {
+      ids = wantIds ? new Set() : null;
       var rows = 0, cells = 0, widest = 0, grid = [];
       var inTable = function (m) {
         if (!m || typeof m !== 'object') return;
@@ -10528,7 +10974,7 @@ function _alloTaggedTablesOnPage(tree, textById) {
         (m.children || []).forEach(inTable);
       };
       (n.children || []).forEach(inTable);
-      if (rows >= 2 && widest >= 2) { var entry = { rows: rows, cols: widest, cells: cells }; if (textById) entry.grid = grid; out.push(entry); }
+      if (rows >= 2 && widest >= 2) { var entry = { rows: rows, cols: widest, cells: cells }; if (textById) entry.grid = grid; if (ids) entry.markedIds = ids; out.push(entry); }
       return;
     }
     (n.children || []).forEach(walk);
@@ -10686,6 +11132,533 @@ function _alloRebuildFlattenedTables(html, tables) {
   return result;
 }
 
+// Counts cannot detect two links or two timetable entries trading places.
+// Keep the original destinations and cells local to the run. A JSON round trip
+// deliberately loses the lookup key's identity, never turning lost data into a pass.
+var _alloSourceRelationships = (function () {
+  const measured = new WeakMap();
+  const MAX_CELLS = 50000, MAX_LINKS = 4096, MAX_EXAMPLES = 8;
+  const space = value => String(value == null ? '' : value).normalize('NFC')
+    .replace(/[\u00ad\u200b]/g, '').replace(/\s+/gu, ' ').trim();
+  const name = value => space(value).toLowerCase();
+  const data = value => space(value).replace(/\u2212(?=\s*\d)/g, '-')
+    .replace(/^([+-]?\d+)\.0+$/, '$1').replace(/^([+-]?\d+\.\d*?[1-9])0+$/, '$1');
+  const entities = value => value.replace(/&(?:amp|#38|#x26);/gi, '&').replace(/&nbsp;/gi, ' ')
+    .replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'");
+  const title = s => entities(s.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/__([^_]+)__/g, '$1'));
+  // Numeric URL credit intentionally tolerates variants. A link someone must
+  // actually follow needs the protocol, case-sensitive path, query and fragment.
+  function target(raw) {
+    const s = String(raw || '').trim();
+    if (!s || s.length > 8192 || /[\u0000-\u001f\u007f]/.test(s)) return '';
+    if (/^https?:\/\/[^/\s]/i.test(s)) {
+      try { return new URL(s).href; } catch (_) { return ''; }
+    }
+    if (/^mailto:[^\s?]+@[^\s?]+/i.test(s)) {
+      return s.replace(/^mailto:([^?@]+)@([^?]+)/i, (_, user, host) => 'mailto:' + user + '@' + host.toLowerCase());
+    }
+    if (/^tel:\+?[\d(). -]*\d[\d(). -]*(?:;.*)?$/i.test(s)) {
+      return s.replace(/^tel:([^;]+)/i, (_, digits) => 'tel:' + digits.replace(/[(). -]/g, ''));
+    }
+    return '';
+  }
+  function capture(win, source, range, digest, workbookTables) {
+    // A workbook provides cell addresses, values and link destinations together.
+    // Keep the measured rows local to this run. Markdown remains the fallback on reload.
+    if (Array.isArray(workbookTables) && workbookTables.length) {
+      const grids = [], pairs = [];
+      let cells = 0, limited = false;
+      for (const grid of workbookTables) {
+        const rows = [];
+        for (const row of grid.rows) {
+          cells += row.cells.length;
+          if (cells > MAX_CELLS || grids.length >= 500) { limited = true; break; }
+          const values = [];
+          for (const cell of row.cells) {
+            if (cell.href) pairs.push({ text: cell.text, url: cell.href });
+            if (pairs.length > MAX_LINKS) { limited = true; break; }
+            if (cell.colspan > 1 || cell.rowspan > 1) return null; // use the preserved rectangular Markdown
+            values.push(String(cell.text ?? ''));
+          }
+          if (limited) break;
+          rows.push(values);
+        }
+        if (limited) break;
+        grids.push({ rows });
+      }
+      const scope = Object.freeze({ version: 1, links: new Set(pairs.map(l => target(l.url))).size, tables: grids.length });
+      measured.set(scope, { source, digest, pairs, grids, limited, workbook: true, counts: { links: scope.links } });
+      return scope;
+    }
+    if (!win) return null;
+    const first = Math.max(1, Number(range && range[0]) || 1);
+    const last = Number(range && range[1]) || Infinity;
+    const inRange = p => p >= first && p <= last;
+    const slice = first !== 1 || last !== Infinity;
+    const pairs = [], grids = [];
+    const targets = win.__alloSourceLinkTargets;
+    let limited = !!targets?.limited, scannedCells = 0;
+    const add = (records, labeled) => {
+      if (!Array.isArray(records)) return;
+      for (const entry of records) {
+        if (!entry || !target(entry.url)) continue;
+        const page = Object.keys(entry.byPage || {}).map(Number).find(p => inRange(p) && entry.byPage[p] > 0);
+        if (!page && (slice || entry.byPage)) continue;
+        pairs.push({ text: labeled ? entry.text : '', url: entry.url, page });
+        if (pairs.length > MAX_LINKS * 2) { limited = true; break; }
+      }
+    };
+    // Use source traversal order for locators, never the repair pass's longest-label order.
+    add(targets?.destinations, false);
+    add(targets?.labels || win.__alloSourceLinks, true);
+    if (Array.isArray(win.__alloSourceTableGrids)) {
+      for (const t of win.__alloSourceTableGrids) {
+        if (!t || !inRange(t.page) || !Array.isArray(t.grid?.rows)) continue;
+        const rows = t.grid.rows;
+        scannedCells += rows.reduce((n, r) => n + (r?.cells?.length || 0), 0);
+        if (scannedCells > MAX_CELLS || grids.length >= 500) { limited = true; break; }
+        if (rows.some(r => !Array.isArray(r?.cells) || r.cells.some(c => !c || c.colspan > 1 || c.rowspan > 1))) continue;
+        grids.push({ page: t.page, rows: rows.map(r => r.cells.map(c => String(c.text ?? ''))) });
+      }
+    }
+    const visuals = Array.isArray(win.__alloSourceVisuals) ? _alloVisualSummary(win.__alloSourceVisuals, first, last) : null;
+    if (!pairs.length && !grids.length && !limited && !visuals?.candidates && (slice || !win.__alloSourceTables)) return null;
+    const scope = Object.freeze({ version: 1, links: new Set(pairs.map(l => target(l.url))).size, tables: grids.length });
+    const counts = { links: scope.links };
+    if (visuals?.candidates) counts.visuals = visuals;
+    if (!slice && win.__alloSourceTables) {
+      const { tables, cells, pages } = win.__alloSourceTables;
+      counts.tables = { tables, cells, pages: Array.isArray(pages) ? pages.slice() : [] };
+    }
+    if (!slice && win.__alloSourceFormFields) {
+      const { fields, withAccessibleName } = win.__alloSourceFormFields;
+      counts.formFields = { fields, withAccessibleName };
+    }
+    measured.set(scope, { source, digest, pairs, grids, limited, counts });
+    return scope;
+  }
+
+  // A later run can replace the extraction globals. A bound result must never
+  // inherit that next document's counts, even when its own lookup has expired.
+  function countsFor(src, counts) {
+    if (!counts.sourceRelationScope) return counts;
+    const snapshot = measured.get(counts.sourceRelationScope);
+    const own = snapshot && snapshot.source === src && snapshot.digest === counts.documentDigest;
+    return { sourceRelationScope: counts.sourceRelationScope, documentDigest: counts.documentDigest,
+      ...(own ? snapshot.counts : {}) };
+  }
+
+  // Read the inline link and pipe-table subset emitted by the Office, sheet
+  // and OCR extractors. Ignore illustrative code, images and local navigation.
+  function readSource(src, snapshot, projectText) {
+    const links = new Map(), labels = new Map(), tables = [];
+    let projected = src;
+    let cells = 0, limited = false;
+    function link(text, url, page) {
+      const key = target(url), label = name(text);
+      if (!key) return;
+      if (!links.has(key)) {
+        if (links.size >= MAX_LINKS) { limited = true; return; }
+        links.set(key, { link: links.size + 1, page });
+      }
+      if (!label) return;
+      if (labels.size >= MAX_LINKS && !labels.has(label)) { limited = true; return; }
+      if (!labels.has(label)) labels.set(label, key);
+      else if (labels.get(label) !== key) labels.set(label, null);
+    }
+    function table(rows, page) {
+      if (rows.length < 2 || rows[0].length < 2) return;
+      const head = rows[0].map(name), body = rows.slice(1);
+      cells += rows.length * head.length;
+      if (cells > MAX_CELLS || tables.length >= 500) { limited = true; return; }
+      // No guessed row keys, inferred spans or positions in a multi-row header.
+      if (head.slice(1).some(s => !s) || new Set(head).size !== head.length ||
+          body.some(r => r.length !== head.length || !name(r[0])) ||
+          new Set(body.map(r => name(r[0]))).size !== body.length) return;
+      tables.push({ head, body, page, table: tables.length + 1 });
+    }
+    if (snapshot) {
+      if (snapshot.limited) limited = true;
+      for (const l of snapshot.pairs) link(l.text, l.url, l.page);
+      for (const t of snapshot.grids) table(t.rows, t.page);
+    }
+    if (!snapshot?.workbook && (src.includes('](') || src.includes('|'))) {
+      const row = line => line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '')
+        .split(/(?<!\\)\|/).map(c => title(c.trim().replace(/\\\|/g, '|')));
+      const lines = src.split(/\r?\n/);
+      let fence = '', prev = '', rows = null, start = 0;
+      let sheetIndex = null;
+      const finish = () => {
+        if (rows && rows.length >= 2 && rows[0].length >= 2 && rows.every(r => r.length === rows[0].length)) {
+          if (projectText) {
+            lines[start] = rows[0].join(' ');
+            lines[start + 1] = '';
+            for (let i = 1; i < rows.length; i++) lines[start + 1 + i] = rows[i].join(' ');
+            // convertXlsxToMarkdownTables emits sheet headings and a separate
+            // index for links already printed as cell labels. Only discount
+            // an exact index, keeping all actions in the destination check.
+            if (start >= 2 && lines[start - 1] === '' && /^## \S/.test(lines[start - 2])) {
+              lines[start - 2] = lines[start - 2].slice(3);
+              if (start === 4 && lines[1] === '' && /^# \S/.test(lines[0])) lines[0] = lines[0].slice(2);
+              const at = start + rows.length + 2;
+              if (lines[at - 1] === '' && lines[at]?.startsWith('Links: [')) {
+                sheetIndex = { at, labels: new Set(rows.flat().map(space)) };
+              }
+            }
+          }
+          table(rows);
+        }
+        rows = null;
+      };
+      const markdownLink = /\x60+[^\x60]*\x60+|(!?)\[([^\]\n]{1,512})\]\(\s*(<[^<>\n]{1,8192}>|(?:[^()\s]|\([^()\s]*\))+)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
+      for (let i = 0; i < lines.length; i++) {
+        const raw = lines[i];
+        if (limited) break;
+        const marker = raw.match(/^\s*(\x60{3,}|~{3,})/);
+        if (marker) {
+          if (!fence) fence = marker[1];
+          else if (marker[1].startsWith(fence)) fence = '';
+          finish(); prev = ''; continue;
+        }
+        if (fence) continue;
+        const indexed = sheetIndex?.at === i ? [] : null;
+        const line = raw.replace(markdownLink, (all, image, text, href, at) => {
+          if (image || !href || raw[at - 1] === '\\') return all;
+          const label = title(text), url = entities(href.replace(/^<|>$/g, ''));
+          if (!name(label) || !target(url)) return all;
+          link(label, url);
+          if (indexed && sheetIndex.labels.has(space(label))) indexed.push(all);
+          return label;
+        });
+        if (projectText) lines[i] = indexed?.length && raw === 'Links: ' + indexed.join(', ') ? '' : line;
+        if (line.includes('|') && !line.includes('\x60')) {
+          if (rows) {
+            const next = row(line);
+            if (next.length === rows[0].length) rows.push(next);
+            else finish();
+            if (rows && rows.length * rows[0].length > MAX_CELLS) limited = true;
+          } else if (prev.includes('|') && /^[\s|:-]+$/.test(line)) {
+            const divider = row(line), head = row(prev);
+            if (head.length === divider.length && divider.every(c => /^:?-{3,}:?$/.test(c))) {
+              rows = [head];
+              start = i - 1;
+            }
+          }
+        } else finish();
+        prev = line.includes('\x60') ? '' : line;
+      }
+      finish();
+      if (projectText && !limited) projected = lines.join('\n');
+    }
+    return { links, labels, tables, limited, projected };
+  }
+
+  // Layout syntax and working destinations have their own checks. Compare
+  // readable characters with readable characters in both integrity passes.
+  function coverageText(value) {
+    const src = String(value || '');
+    if (!src.includes('](') && !src.includes('|')) return src;
+    try { return readSource(src, null, true).projected; } catch (_) { return src; }
+  }
+
+  function readable(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const body = doc.body;
+    if (!body) throw Error('No document body');
+    for (const node of [doc.documentElement, body, ...body.querySelectorAll('script,style,template,noscript,[hidden],[inert],[aria-hidden],[style],[data-source-preserved-block],[data-content-recovery]')]) {
+      const style = node.style;
+      if (!node.matches('script,style,template,noscript,[hidden],[inert],[data-source-preserved-block="true"],[data-content-recovery="true"]')
+          && name(node.getAttribute('aria-hidden')) !== 'true' && name(style?.display) !== 'none'
+          && !/^(hidden|collapse)$/i.test(style?.visibility) && name(style?.getPropertyValue('content-visibility')) !== 'hidden'
+          && !(style?.opacity && Number(style.opacity) === 0)) continue;
+      if (node === doc.documentElement || node === body) { body.textContent = ''; break; }
+      // Keep a cell's physical position so hiding one value cannot shift the next.
+      if (node.matches('td,th')) node.textContent = '';
+      else node.remove();
+    }
+    return body;
+  }
+
+  // textContent alone glues words across hard breaks and paragraph edges.
+  function words(node) {
+    if (!node || (node.nodeType !== 1 && node.nodeType !== 3)) return '';
+    if (!node.childElementCount) return node.textContent || '';
+    let text = '';
+    for (const child of node.childNodes) {
+      const block = /^(?:BR|P|DIV|LI|DT|DD|H[1-6]|BLOCKQUOTE|SECTION|ARTICLE|HEADER|FOOTER|ADDRESS|HR)$/.test(child.nodeName);
+      text += block ? ' ' + words(child) + ' ' : words(child);
+    }
+    return text;
+  }
+
+  function checkLinks(source, body, issue) {
+    if (!source.links.size) return;
+    const found = new Set(), wrong = new Set();
+    const anchors = body.querySelectorAll('a[href]');
+    if (anchors.length > MAX_LINKS * 2) throw Error('Link limit');
+    for (const a of anchors) {
+      const key = target(a.getAttribute('href'));
+      const names = [name(words(a)), name(a.getAttribute('aria-label'))];
+      const ids = space(a.getAttribute('aria-labelledby'));
+      if (ids) names.push(name(ids.split(' ').map(id => words(body.ownerDocument.getElementById(id))).join(' ')));
+      if (!names[0]) names.push(name(Array.from(a.querySelectorAll('img[alt]'), n => n.alt).join(' ')));
+      if (!names.some(Boolean)) continue;
+      if (key) found.add(key);
+      for (const text of names) {
+        const expected = source.labels.get(text);
+        if (expected && expected !== key) wrong.add(expected);
+      }
+    }
+    for (const [key, pos] of source.links) {
+      if (wrong.has(key) || !found.has(key)) issue('linkDestination', {
+        ...pos, reason: wrong.has(key) ? 'wrong-target' : 'missing-target',
+      });
+    }
+  }
+
+  function checkTables(source, body, issue) {
+    if (!source.tables.length) return;
+    const output = [];
+    let cells = 0, budget = MAX_CELLS * 20;
+    for (const table of body.querySelectorAll('table')) {
+      if (table.querySelector('table')) continue;
+      const rows = Array.from(table.rows, tr => Array.from(tr.cells));
+      if (rows.length < 2 || rows[0].length < 2) continue;
+      cells += rows.reduce((n, r) => n + r.length, 0);
+      if (cells > MAX_CELLS * 2 || output.length >= 500) throw Error('Table limit');
+      if (rows.some(r => r.some(c => c.rowSpan !== 1 || c.colSpan !== 1))) continue;
+      const head = rows.shift();
+      const columns = new Map(head.map((c, i) => [name(words(c)), i]));
+      if (columns.size !== head.length) continue;
+      output.push({ head, rows, columns });
+    }
+    let incomplete = false;
+    const matched = new Set();
+    for (const src of source.tables) {
+      // Match by labels, never by the physical order of the tables, rows or columns.
+      // A document may have multiple schedules with the same headings.
+      let best = 0, match = null, tied = false, reused = false;
+      const pos = { table: src.table, page: src.page };
+      for (const t of output) {
+        budget -= src.head.length;
+        if (budget < 0) throw Error('Table comparison limit');
+        const order = src.head.map(key => t.columns.get(key));
+        if (order[0] == null || order.every((n, i) => !i || n == null)) continue;
+        budget -= t.rows.length + src.body.length;
+        if (budget < 0) throw Error('Table comparison limit');
+        const byName = new Map();
+        for (const row of t.rows) {
+          const key = name(words(row[order[0]]));
+          if (key) byName.set(key, byName.has(key) ? null : row);
+        }
+        const overlap = src.body.reduce((n, row) => n + Number(byName.has(name(row[0]))), 0);
+        if (!overlap) continue;
+        // One intact schedule cannot prove that another copy is intact.
+        if (matched.has(t)) { reused = true; continue; }
+        let score = overlap / Math.max(src.body.length, byName.size) *
+          order.filter(x => x != null).length / Math.max(src.head.length, t.head.length);
+        // Two schedules can share both headings and students. Resolve a tie
+        // only with an exact reading, never with a guess about physical order.
+        if (score === 1) {
+          budget -= src.body.length * order.length;
+          if (budget < 0) throw Error('Table comparison limit');
+          const exact = src.body.every(row => {
+            const actual = byName.get(name(row[0]));
+            return actual && order.every((col, i) => !i || (actual[col] && data(words(actual[col])) === data(row[i])));
+          });
+          if (exact) score++;
+        }
+        if (score === best) tied = true;
+        if (score > best) { best = score; match = { t, order, byName }; tied = false; }
+      }
+      // A ruled PDF region is an inference. Its absence belongs to the
+      // existing tablesFlattened caution. Explicit source tables are stronger.
+      if (!match) {
+        if (reused) incomplete = true;
+        else if (!src.page) {
+          if (!body.querySelector('table')) issue('tableAssociation', { ...pos, row: 1, column: 1, reason: 'missing-table' });
+          else incomplete = true;
+        }
+        continue;
+      }
+      if (tied && best < 2) { incomplete = true; continue; }
+      const { t, order, byName } = match;
+      matched.add(t);
+      const columnIds = new Map(t.head.map((th, index) => [th.id, index]).filter(([id]) => id));
+      const rowIds = new Map(t.rows.map(row => [row[order[0]]?.id, row]).filter(([id]) => id));
+      for (let c = 1; c < order.length; c++) {
+        if (order[c] == null) issue('tableAssociation', { ...pos, row: 1, column: c + 1, reason: 'missing-column' });
+      }
+      src.body.forEach((expected, i) => {
+        const actual = byName.get(name(expected[0]));
+        const at = { ...pos, row: i + 2 };
+        if (!actual) {
+          issue('tableAssociation', { ...at, column: 1, reason: actual === null ? 'duplicate-row' : 'missing-row' });
+          return;
+        }
+        for (let c = 1; c < order.length; c++) {
+          if (order[c] == null) continue;
+          const cell = actual[order[c]];
+          const ids = space(cell?.getAttribute('headers')).split(' ');
+          const misdirected = ids.some(id => id &&
+            ((!columnIds.has(id) && !rowIds.has(id)) || (columnIds.has(id) && columnIds.get(id) !== order[c]) ||
+             (rowIds.has(id) && rowIds.get(id) !== actual)));
+          if (misdirected || !cell || data(words(cell)) !== data(expected[c])) {
+            issue('tableAssociation', { ...at, column: c + 1, reason: misdirected ? 'wrong-header' : 'changed-cell' });
+          }
+        }
+      });
+    }
+    return incomplete;
+  }
+  function check(src, html, counts) {
+    const scope = counts?.sourceRelationScope;
+    const incomplete = () => [{ kind: 'sourceCheckIncomplete',
+      msg: 'The original links or table cells could not be checked against this version. Reopen the source and compare the working links and table entries before sharing.' }];
+    if (!scope && !src.includes('](') && !src.includes('|')) return [];
+    try {
+      const snapshot = scope && measured.get(scope);
+      if (scope && (!snapshot || snapshot.source !== src || snapshot.digest !== counts.documentDigest)) return incomplete();
+      const source = readSource(src, snapshot);
+      if (source.limited) return incomplete();
+      if (!source.links.size && !source.tables.length) return [];
+      const body = readable(html);
+      const notes = new Map();
+      function issue(kind, location) {
+        if (!notes.has(kind)) notes.set(kind, { kind, count: 0, evidence: [] });
+        const note = notes.get(kind);
+        note.count++;
+        if (note.evidence.length < MAX_EXAMPLES) note.evidence.push(location);
+      }
+      checkLinks(source, body, issue);
+      const unmatched = checkTables(source, body, issue);
+      for (const note of notes.values()) {
+        const first = note.evidence[0], page = first.page ? ' on page ' + first.page : '';
+        if (note.kind === 'linkDestination') {
+          note.msg = 'Check source link ' + first.link + page + '. ' +
+            (first.reason === 'wrong-target' ? 'Its label points to a different destination.' : 'Its destination is missing from the readable links.') +
+            ' Compare the link name and address with the original.';
+        } else if (first.reason === 'missing-table') {
+          note.msg = 'Source table ' + first.table + ' has no readable table in this version. Check its row and column headings before sharing.';
+        } else {
+          note.msg = 'Check source table ' + first.table + page + ', row ' + first.row + ', column ' + first.column +
+            '. Compare the entry and its row and column headings with the original. Count the heading row as row 1.';
+        }
+        if (note.count > 1) note.msg += ' ' + note.count + ' items need checking.';
+      }
+      return Array.from(notes.values()).concat(unmatched ? incomplete() : []);
+    } catch (_) { return incomplete(); }
+  }
+  return { capture, check, coverageText, countsFor, target };
+})();
+
+// Original-layout tagging must keep each web, email and telephone action in
+// its printed rectangle. Compare by page and position, not annotation order.
+// All addresses and PDF object handles remain local to this invocation.
+var _alloPdfLinkActions = (function () {
+  function read(doc, PDFName, stage) {
+    const key = n => PDFName.of(n);
+    const get = (obj, n) => obj?.lookup?.(key(n));
+    const bindings = new Map(), names = new Map(), links = [];
+    let inspected = 0;
+    const pages = doc.getPages();
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i], annots = get(page.node, 'Annots');
+      if (!annots) continue;
+      const count = annots.size();
+      inspected += count;
+      if (inspected > 100000) throw Error('Annotation limit');
+      for (let j = 0; j < count; j++) {
+        const annotation = annots.lookup(j);
+        if (String(get(annotation, 'Subtype')) !== '/Link') continue;
+        const action = get(annotation, 'A');
+        if (String(get(action, 'S')) !== '/URI') continue;
+        const url = _alloSourceRelationships.target(get(action, 'URI')?.decodeText?.());
+        if (!url) continue;
+        const rect = get(annotation, 'Rect');
+        if (rect?.size() !== 4) throw Error('Missing link position');
+        const coords = [0, 1, 2, 3].map(k => rect.lookup(k)?.asNumber?.());
+        if (!coords.every(Number.isFinite)) throw Error('Invalid link position');
+        const slot = JSON.stringify([i, ...coords, url]);
+        bindings.set(slot, (bindings.get(slot) || 0) + 1);
+        if (stage !== 'source') links.push({ annotation, page: page.ref, slot });
+      }
+    }
+    if (!links.length) return { bindings, names };
+    // This writer emits a flat ParentTree. A matching object elsewhere in the
+    // PDF cannot stand in for a Link reachable from the saved reading tree.
+    const root = get(doc.catalog, 'StructTreeRoot');
+    const nums = get(get(root, 'ParentTree'), 'Nums');
+    if (!nums || nums.size() % 2) throw Error('Missing ParentTree');
+    const parents = new Map(), tracked = new Set(), objects = new Map();
+    for (let i = 0; i < nums.size(); i += 2) {
+      const parent = nums.lookup(i)?.asNumber?.();
+      if (!Number.isSafeInteger(parent) || parent < 0 || parents.has(parent)) throw Error('Ambiguous ParentTree');
+      parents.set(parent, nums.get(i + 1));
+    }
+    for (const { annotation, page, slot } of links) {
+      const ref = parents.get(get(annotation, 'StructParent')?.asNumber?.());
+      const node = ref && doc.context.lookup(ref);
+      const contents = get(annotation, 'Contents')?.decodeText?.(), alt = get(node, 'Alt')?.decodeText?.();
+      if (!contents?.trim() || !alt?.trim() || String(get(node, 'S')) !== '/Link' ||
+          String(node.get(key('Pg'))) !== String(page)) throw Error('Unlabeled link');
+      // Wrapped annotations may legitimately have distinct Contents and
+      // share one Link/Alt. Preserve both by position, including duplicates.
+      const speech = JSON.stringify([slot, contents, alt]);
+      names.set(speech, (names.get(speech) || 0) + 1);
+      if (stage === 'built') continue;
+      tracked.add(String(ref));
+      // A link wrapped onto two lines can own several annotation objects.
+      if (!objects.has(node)) {
+        const children = get(node, 'K');
+        const entries = new Set();
+        for (const kid of children?.asArray?.() || [children]) {
+          const child = doc.context.lookup(kid);
+          if (String(get(child, 'Type')) === '/OBJR' && String(child.get(key('Pg'))) === String(page)) {
+            entries.add(get(child, 'Obj'));
+          }
+        }
+        objects.set(node, entries);
+      }
+      if (!objects.get(node).has(annotation)) throw Error('Misdirected link reference');
+    }
+    if (stage === 'built') return { bindings, names };
+    const reached = collectTaggedTreeReferenceOrder(doc.context, doc.catalog.get(key('StructTreeRoot')), PDFName, tracked);
+    if (reached.length !== tracked.size || new Set(reached).size !== tracked.size) throw Error('Unreachable link');
+    return { bindings, names };
+  }
+  function capture(doc, PDFName) {
+    try { return read(doc, PDFName, 'source').bindings; } catch (_) { return null; }
+  }
+  function captureNames(expected, doc, PDFName, signed) {
+    if (signed || !expected?.size) return null;
+    try { return read(doc, PDFName, 'built').names; } catch (_) { return null; }
+  }
+  function compare(expected, intendedNames, doc, PDFName, signed) {
+    const rule = 'Source link destinations and positions survived save';
+    try {
+      if (!expected) throw Error('Baseline unavailable');
+      const { bindings: actual, names } = read(doc, PDFName, signed ? 'source' : 'saved');
+      if (!expected.size && !actual.size) return null;
+      if (actual.size !== expected.size) throw Error('Count mismatch');
+      let count = 0;
+      for (const [slot, n] of expected) {
+        if (actual.get(slot) !== n) throw Error('Action changed');
+        count += n;
+      }
+      if (!signed) {
+        if (!intendedNames || names.size !== intendedNames.size) throw Error('Link name count changed');
+        for (const [speech, n] of intendedNames) if (names.get(speech) !== n) throw Error('Link name changed');
+      }
+      return { rule, status: 'pass', detail: count + ' external link annotation(s) checked' +
+        (signed ? '. Link tagging was skipped for a signed source.' : ', with matching names in the saved reading tree.') };
+    } catch (_) {
+      return { rule, status: 'fail', detail: 'A link destination, position, name or connection to the saved reading tree could not be verified.' };
+    }
+  }
+  return { capture, captureNames, compare };
+})();
+
 // _computeStructuralFidelityNotes: compares the SOURCE text (markdown from extraction) against the
 // remediated output HTML for dropped hyperlinks (#4), collapsed/lost tables (#3), and leaked
 // refusal text (#2). Returns an array of { kind, msg }. Heuristic + conservative (slack before it
@@ -10705,7 +11678,21 @@ function _computeStructuralFidelityNotes(srcText, outHtml, srcCounts) {
   const notes = [];
   const _src = String(srcText || '');
   const _out = String(outHtml || '');
-  const _counts = srcCounts || {};
+  // The import notice also survives older projects and re-fix rounds that only retain source text.
+  if (srcCounts?.workbookPartial || _src.trimEnd().endsWith('> This workbook was only partially extracted. Review the missing content in the original before sharing.')) {
+    notes.push({ kind: 'sourceCheckIncomplete', msg: 'This workbook was only partially extracted. Review the missing content in the original before sharing.' });
+  }
+  const _counts = typeof _alloSourceRelationships === 'undefined' ? (srcCounts || {})
+    : _alloSourceRelationships.countsFor(_src, srcCounts || {});
+  if (typeof _alloSourceRelationships !== 'undefined') {
+    notes.push(..._alloSourceRelationships.check(_src, _out, _counts));
+  }
+    // Inert parsing keeps off-site resources and scripts out of the comparison.
+    const _review = typeof window !== 'undefined' && window.AlloModules?.RemediationReview;
+    if (_review?.inspectReadingLayout && typeof DOMParser !== 'undefined') {
+      const _parsed = new DOMParser().parseFromString(_out, 'text/html');
+      notes.push(..._review.inspectReadingLayout(_parsed.body || _parsed, _counts.visuals).notes);
+    }
   // (#4) Links — source links vs output <a href>. Preference order: a measured structural count,
   // then markdown source links [text](url) (excluding ![images]).
   const _measuredLinks = Number(_counts.links);
@@ -10892,21 +11879,23 @@ function _alloLayoutCheckSummary(axeAudit) {
   var num = function (v) { return (typeof v === 'number' && isFinite(v) && v > 0) ? Math.round(v) : 0; };
   var state = function (o) { return (o && o.passed === true) ? true : (o && o.passed === false) ? false : null; };
   var over = num(w.reflow320 && w.reflow320.overflowPx);
-  var clipped = num(w.textSpacing && w.textSpacing.clippedCount) || 1;
+  var clipped = num(w.textSpacing && w.textSpacing.clippedCount);
   var small = num(w.targetSize && w.targetSize.undersizedCount) || 1;
   var rows = [
     { key: 'reflow', criterion: '1.4.10', name: 'Reflow at a 320px width', passed: state(w.reflow320),
-      detail: state(w.reflow320) === false ? 'scrolls sideways: ' + over + 'px too wide' : 'no sideways scrolling' },
+      detail: state(w.reflow320) === false ? (over ? 'scrolls sideways: ' + over + 'px too wide' : 'check for sideways scrolling') : 'no sideways scrolling' },
     { key: 'textSpacing', criterion: '1.4.12', name: 'Text spacing', passed: state(w.textSpacing),
-      detail: state(w.textSpacing) === false ? clipped + ' element' + (clipped === 1 ? ' cuts' : 's cut') + ' off text when letter and line spacing are increased' : 'no text cut off when letter and line spacing are increased' },
+      detail: state(w.textSpacing) === false ? (clipped ? clipped + ' element' + (clipped === 1 ? ' cuts' : 's cut') + ' off text when letter and line spacing are increased' : 'check for text cut off under increased spacing') : 'no text cut off when letter and line spacing are increased' },
     { key: 'targetSize', criterion: '2.5.8', name: 'Target size', passed: state(w.targetSize),
       detail: state(w.targetSize) === false ? small + ' button' + (small === 1 ? ' or link is' : 's or links are') + ' smaller than 24 by 24 pixels' : 'no button or link smaller than 24 by 24 pixels' }
   ];
   var failed = rows.filter(function (row) { return row.passed === false; });
   if (!failed.length && rows.some(function (row) { return row.passed === null; })) return { status: 'not-run', reason: 'incomplete-result', failed: [], rows: [], line: null };
-  var said = { reflow: 'it scrolls sideways at a 320px width (' + over + 'px too wide)', textSpacing: rows[1].detail, targetSize: rows[2].detail };
+  var said = { reflow: over ? 'it scrolls sideways at a 320px width (' + over + 'px too wide)' : 'check for sideways scrolling at a 320px width', textSpacing: rows[1].detail, targetSize: rows[2].detail };
   return {
     status: failed.length ? 'failed' : 'passed',
+    // A failed probe with a measurement is evidence about this HTML rendition.
+    requiresHtmlReview: (state(w.reflow320) === false && over > 0) || (state(w.textSpacing) === false && clipped > 0),
     failed: failed.map(function (row) { return row.key; }),
     rows: rows,
     line: failed.length
@@ -10999,7 +11988,8 @@ function _alloDistributionVerdict(r, opts) {
     }[_expertReason];
     // (2026-10-27) The generic content-fidelity line only when no specific line below says what to check:
     // child-find's only concern was reading order, and "possible loss or changed values" claimed a loss.
-    var _specificFidelity = !!(kinds.sourceReadingOrder || kinds.numeric || kinds.refusal || kinds.tables || (cov != null && cov < 90));
+    var _specificFidelity = !!(kinds.sourceReadingOrder || kinds.numeric || kinds.refusal || kinds.tables ||
+      kinds.linkDestination || kinds.tableAssociation || kinds.sourceCheckIncomplete || (cov != null && cov < 90));
     if (!(_expertReason === 'content-fidelity' && _specificFidelity)) review.push(_reasonText || String(_expertReason || 'this run was flagged for expert review'));
   }
   // L5 (audit 2026-07-26): integrityCoverage is a CHARACTER-COUNT ratio. It says nothing about
@@ -11012,6 +12002,12 @@ function _alloDistributionVerdict(r, opts) {
   if (kinds.numeric) review.push('numbers may have changed between source and output — verify scores, dates, and percentages before anyone reads this');
   if (kinds.refusal) review.push('AI meta/refusal text leaked into the output — it should not ship; re-run the remediation');
   if (kinds.tables) review.push('one or more tables may have been collapsed or lost — check the Diff');
+  if (kinds.tableLayout) review.push('a table has blank headers and scattered values. Compare the labels with the source chart or schedule');
+  if (kinds.wordSpacing) review.push('words may have run together. Check spacing and column order before narration or translation');
+  if (kinds.imageRowLabels) review.push('a table may have lost its image-only row labels. Restore product or category names next to their values');
+  if (kinds.linkDestination) review.push('a source link is missing or leads somewhere different. Compare each link name and destination with the original');
+  if (kinds.tableAssociation) review.push('a table entry may be missing or paired with the wrong heading. Check the flagged rows and columns against the source');
+  if (kinds.sourceCheckIncomplete) review.push('the source links or table entries could not be checked. Reopen the original and verify this version');
   // 2026-10-16: placeholder names the automated checkers pass ("Button", "Field 3"), merged into
   // the audit by the name check. Named here so the teacher knows exactly what to fix.
   var _nameScan = (r.verificationAudit && Array.isArray(r.verificationAudit.issues))
@@ -11042,7 +12038,10 @@ function _alloDistributionVerdict(r, opts) {
   // (2026-12-10) A layout probe that still fails on the finished page is named, so the reviewer is told.
   // Guarded because several tests evaluate this function on its own, without the helper beside it.
   var _layoutChecks = (typeof _alloLayoutCheckSummary === 'function') ? _alloLayoutCheckSummary(r.axeAudit) : null;
-  if (_layoutChecks && _layoutChecks.line) cautions.push(_layoutChecks.line);
+  if (_layoutChecks && _layoutChecks.line) {
+    if (_layoutChecks.requiresHtmlReview && !(opts && opts.forTaggedPdf)) review.push('Check the HTML because ' + _layoutChecks.line);
+    else cautions.push(_layoutChecks.line);
+  }
   if (kinds.placement) cautions.push('some source content is present but out of reading order (gathered in the "Preserved source content" box)');
   if (kinds.sourceReadingOrderRegrouped) cautions.push('the passages are arranged in a different order from the source, but each one reads in its original order (usual when a two-column form is regrouped by section) — skim the order once');
   if (kinds.links) cautions.push('some hyperlinks from the source may have been dropped — check the Diff');
@@ -11050,8 +12049,12 @@ function _alloDistributionVerdict(r, opts) {
   if (kinds.addedLinkText) cautions.push('some links are named with words the original does not print — check that the added words are right');
   if (kinds.addedCaptionText) cautions.push('some table captions use wording the original does not print — check that each describes its table correctly');
   if (kinds.formFields) cautions.push('the source was a fillable form and this HTML version cannot be typed into — anyone who needs to fill it in should use a fillable PDF');
+  if (kinds.wordControls) cautions.push('the Word file has form controls. Confirm that people who need to enter information have a working fillable version');
   if (kinds.ocrVisionAlignment) cautions.push('some words the scan\'s text recognition misread were corrected from a second reading — spot-check them against the original');
   if (kinds.imageNotReproduced) cautions.push('a picture could not be taken from the page and a written description stands in — check it against the original');
+  if (kinds.sourcePictures) cautions.push('the PDF has more image regions than this copy. Compare the pictures and any equivalent text with the original');
+  if (kinds.unlabeledRowImage) cautions.push('check the image in the first column for a missing row label');
+  if (kinds.readingLayoutLimit) cautions.push('this long document needs a manual check of the remaining tables and word spacing');
   if (kinds.tablesFlattened) cautions.push('the original shows some information in tables and this version does not keep them as tables — check that each label still goes with its value');
   if (kinds.tablesRebuilt) cautions.push('some tables came out as plain text and were rebuilt from the original — glance at each one\'s header row');
   if (kinds.folioLeak) cautions.push('a stray page number may appear inline in the text — search and delete it');
@@ -11092,7 +12095,8 @@ function _alloDistributionVerdict(r, opts) {
 // keeps the PDF withheld.
 var _ALLO_CHECKER_REVIEW_REASON = /^(?:equal-access-(?:potential|manual|review-findings)|axe-incomplete):\d+$/;
 function _alloTaggedPdfReleaseGate(r, opts) {
-  var verdict = _alloDistributionVerdict(r, opts);
+  // Browser viewport and spacing measurements cannot establish a PDF layout failure.
+  var verdict = _alloDistributionVerdict(r, Object.assign({}, opts, { forTaggedPdf: true }));
   if (!verdict) return { ok: false, code: 'distribution_verdict_unavailable' };
   if (verdict.inProgress) return { ok: false, code: 'distribution_in_progress' };
   // Fail closed when a source PDF active-content scan is carried on the record
@@ -12550,11 +13554,13 @@ var _ALLO_RUN_CONTEXT_DEFAULTS = Object.freeze({
   __lastImageDroppedByAi: 'array',
   __alloSourceLinkCount: 'zero',
   __alloSourceLinks: 'null',
+  __alloSourceLinkTargets: 'null',
   __alloSourceFormFields: 'null',
   __alloExtractedFormFieldSummary: 'null',
   __alloProofreadCorrections: 'array',
   __alloSourceTables: 'null',
   __alloSourceTableGrids: 'null',
+  __alloSourceVisuals: 'null',
   __alloDetectedFolios: 'array',
   __alloPageFurniture: 'null',
   __alloFigureText: 'null',
@@ -12586,11 +13592,13 @@ var _ALLO_RUN_CONTEXT_REDACTED_KEYS = Object.freeze({
   __alloPageFurniture: 1,
   __alloStrippedEdgeLines: 1,
   __alloSourceLinks: 1,
+  __alloSourceLinkTargets: 1,
   __alloSourceFormFields: 1,
   __alloExtractedFormFieldSummary: 1,
   __alloProofreadCorrections: 1,
   __alloSourceTables: 1,
   __alloSourceTableGrids: 1,
+  __alloSourceVisuals: 1,
   __lastVisionStripTrail: 1,
   __lastOcrDisagreements: 1,
   __alloOcrDupeCollapses: 1,

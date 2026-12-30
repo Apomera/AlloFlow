@@ -344,6 +344,7 @@ const createTTS = (deps) => {
     const _externalTtsOwners = () => {
         const owners = [];
         try { const ai = getAi && getAi(); if (ai) owners.push(ai); } catch (_) {}
+        try { if (window._kokoroFastTTS) owners.push(window._kokoroFastTTS); } catch (_) {}
         try { if (window._kokoroTTS) owners.push(window._kokoroTTS); } catch (_) {}
         try { if (window._piperTTS) owners.push(window._piperTTS); } catch (_) {}
         return owners;
@@ -756,21 +757,137 @@ const createTTS = (deps) => {
     // had already drifted: the short chains lacked the Dr./Mr./decimal-point
     // pronunciation rules the Canvas chain applies.
     const KOKORO_VOICE_PREFIX = /^(af_|am_|bf_|bm_)/i;
-    const cleanTextForLocalTTS = (raw) => String(raw == null ? '' : raw)
-        .replace(/^\s*\d+\.\s+/gm, '')
-        .replace(/^\s*[-*\u2022]\s+/gm, '')
-        .replace(/\be\.g\.\s/gi, 'for example ')
-        .replace(/\bi\.e\.\s/gi, 'that is ')
-        .replace(/\betc\.\s/gi, 'etcetera ')
-        .replace(/\bvs\.\s/gi, 'versus ')
-        .replace(/\bDr\.\s/gi, 'Doctor ')
-        .replace(/\bMr\.\s/gi, 'Mister ')
-        .replace(/\bMs\.\s/gi, 'Miss ')
-        .replace(/\bSt\.\s/gi, 'Saint ')
-        .replace(/(\d)\.\s+(\d)/g, '$1 point $2')
-        .replace(/\n{2,}/g, '. ')
-        .replace(/\n/g, ', ')
-        .replace(/\s{2,}/g, ' ').trim();
+    const FAST_KOKORO_VOICE_ID = 'af_heart_fast';
+    const _isFastKokoroVoice = (voice) => /^(?:af_|am_|bf_|bm_)[a-z0-9_]+_fast$/i.test(String(voice || '').trim());
+    const _resolveFastKokoroVoice = (voice) => (_isFastKokoroVoice(voice) ? String(voice).trim().toLowerCase() : FAST_KOKORO_VOICE_ID);
+    // Choice B (default): keep Gemini Cloud first in Canvas when quota is healthy;
+    // route to Heart Fast (~2.3 MB on-device) when explicitly selected, on 429/quota
+    // fallback, offline/keyless/local-TTS, or Student AI-Off (when already saved).
+    // Flip to `true` (Choice A) to route English Auto to Heart Fast first everywhere.
+    const PREFER_FAST_LOCAL_ENGLISH_IN_AUTO = false;
+    const cleanTextForLocalTTS = (raw, lang) => {
+        let s = String(raw == null ? '' : raw)
+            .replace(/\u00A0/g, ' ')
+            .replace(/^\s*#{1,6}\s+/gm, '')
+            .replace(/^\s*\d+\.\s+/gm, '')
+            .replace(/^\s*[-*\u2022\u25AA\u25B8]\s+/gm, '')
+            .replace(/\*\*([^*\n]+?)\*\*/g, '$1')
+            .replace(/__([^_\n]+?)__/g, '$1')
+            .replace(/(^|[\s([{"'\u201C\u2018])\*([^\s*][^*\n]*?[^\s*]|\S)\*(?=[\s.,!?;:)\]}"'\u201D\u2019]|$)/g, '$1$2')
+            .replace(/\x60([^\x60\n]+?)\x60/g, '$1')
+            .replace(/\s*[\u2022\u25AA\u25B8]\s*/g, ', ')
+            .replace(/\n{2,}/g, '. ')
+            .replace(/\n/g, ', ');
+
+        const isEnglish = !lang || /^en(?:[-_]|$)/i.test(String(lang).trim());
+        if (isEnglish) {
+            const SUB_DIGITS = {
+                '\u2080': '0', '\u2081': '1', '\u2082': '2', '\u2083': '3', '\u2084': '4',
+                '\u2085': '5', '\u2086': '6', '\u2087': '7', '\u2088': '8', '\u2089': '9',
+            };
+            s = s.replace(/[\u2080-\u2089]/g, (ch) => SUB_DIGITS[ch] || ch);
+            s = s
+                .replace(/\be\.g\.\s/gi, 'for example ')
+                .replace(/\bi\.e\.\s/gi, 'that is ')
+                .replace(/\betc\.\s/gi, 'etcetera ')
+                .replace(/\bvs\.\s/gi, 'versus ')
+                .replace(/\bDr\.\s/gi, 'Doctor ')
+                .replace(/\bMr\.\s/gi, 'Mister ')
+                .replace(/\bMrs\.\s/gi, 'Missus ')
+                .replace(/\bMs\.\s/gi, 'Miss ')
+                .replace(/\bSt\.\s/gi, 'Saint ')
+                .replace(/(\d)\.\s+(\d)/g, '$1 point $2')
+                .replace(/\bCO2\b/g, 'C O 2')
+                .replace(/\bH2O2\b/g, 'H 2 O 2')
+                .replace(/\bH2O\b/g, 'H 2 O')
+                .replace(/\bO2\b/g, 'O 2')
+                .replace(/\bO3\b/g, 'O 3')
+                .replace(/\bN2\b/g, 'N 2')
+                .replace(/\bCH4\b/g, 'C H 4')
+                .replace(/\bSO2\b/g, 'S O 2')
+                .replace(/\bNO2\b/g, 'N O 2');
+
+            // Clock times & ratios
+            s = s.replace(/(?<![:\d])([01]?\d|2[0-3]):([0-5]\d)(?![:\d])(\s*(?:a\.?m\.?|p\.?m\.?)\b)?/gi, (match, hrStr, minStr, mer) => {
+                const hr = parseInt(hrStr, 10);
+                const min = parseInt(minStr, 10);
+                const suffix = mer || '';
+                if (min === 0) return suffix ? (hr + suffix) : (hr + " o'clock");
+                if (min < 10) return hr + ' oh ' + min + suffix;
+                return hr + ' ' + min + suffix;
+            });
+            s = s.replace(/(?<![:\d])(\d{1,3}):(\d{1,3})(?![:\d])/g, '$1 to $2');
+
+            // Temperatures & angles
+            s = s.replace(/([-\u2212])?(\d+(?:\.\d+)?)\s*\u00B0\s*([CF])\b/g, (match, sign, num, unit) => {
+                const prefix = sign ? 'minus ' : '';
+                const deg = (num === '1' || num === '1.0') ? 'degree' : 'degrees';
+                const scale = unit === 'C' ? 'Celsius' : 'Fahrenheit';
+                return prefix + num + ' ' + deg + ' ' + scale;
+            });
+            s = s.replace(/([-\u2212])?(\d+(?:\.\d+)?)\s*\u00B0/g, (match, sign, num) => {
+                const prefix = sign ? 'minus ' : '';
+                const deg = (num === '1' || num === '1.0') ? 'degree' : 'degrees';
+                return prefix + num + ' ' + deg;
+            });
+            s = s.replace(/\u00B0/g, ' degrees ');
+
+            // Exponents & ranges
+            s = s.replace(/([A-Za-z0-9)\]])\s*(?:\u00B2|\^2(?![\d]))/g, '$1 squared');
+            s = s.replace(/([A-Za-z0-9)\]])\s*(?:\u00B3|\^3(?![\d]))/g, '$1 cubed');
+            s = s.replace(/([A-Za-z0-9)\]])\^(\d+)/g, '$1 to the power of $2');
+            s = s.replace(/\b((?:1\d|20)\d{2})\s*[-\u2013\u2014]\s*((?:1\d|20)\d{2})\b/g, '$1 to $2');
+            s = s.replace(/\b(pages?|chapters?|lines?|grades?|questions?|problems?|items?|steps?)\s+(\d+)\s*[-\u2013\u2014]\s*(\d+)\b/gi, '$1 $2 to $3');
+
+            // Mixed, proper, and improper K-12 fractions
+            const FRAC_NUM = {
+                1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five',
+                6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten',
+                11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen', 15: 'fifteen',
+                16: 'sixteen', 17: 'seventeen', 18: 'eighteen', 19: 'nineteen', 20: 'twenty',
+            };
+            const FRAC_DEN = {
+                2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['fourth', 'fourths'],
+                5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'],
+                8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'], 10: ['tenth', 'tenths'],
+                12: ['twelfth', 'twelfths'], 16: ['sixteenth', 'sixteenths'], 100: ['hundredth', 'hundredths'],
+            };
+            const fmtFrac = (num, den) => (FRAC_NUM[num] && FRAC_DEN[den]) ? (FRAC_NUM[num] + ' ' + (num === 1 ? FRAC_DEN[den][0] : FRAC_DEN[den][1])) : null;
+            s = s.replace(/(?<![\/\d])(\d+)\s+(\d{1,2})\/(\d{1,3})(?![\/\d])/g, (match, wholeStr, numStr, denStr) => {
+                const num = parseInt(numStr, 10), den = parseInt(denStr, 10);
+                if (num >= den) return match;
+                const frac = fmtFrac(num, den);
+                return frac ? (wholeStr + ' and ' + frac) : match;
+            });
+            s = s.replace(/(?<![\/\d])(\d{1,2})\/(\d{1,3})(?![\/\d])/g, (match, numStr, denStr) => {
+                const frac = fmtFrac(parseInt(numStr, 10), parseInt(denStr, 10));
+                return frac || match;
+            });
+
+            // Math symbols & operators
+            s = s.replace(/\s*\u2260\s*/g, ' does not equal ');
+            s = s.replace(/\s*\u2264\s*/g, ' is less than or equal to ');
+            s = s.replace(/\s*\u2265\s*/g, ' is greater than or equal to ');
+            s = s.replace(/\s*\u2248\s*/g, ' is approximately ');
+            s = s.replace(/\u00B1\s*(\d+(?:\.\d+)?)/g, ' plus or minus $1');
+            s = s.replace(/\s*\u00B1\s*/g, ' plus or minus ');
+            s = s.replace(/\u221A\s*([A-Za-z0-9(]+)/g, ' the square root of $1');
+            s = s.replace(/\u221A/g, ' square root of ');
+            s = s.replace(/\u03C0/g, ' pi ');
+            s = s.replace(/\s*\u00D7\s*/g, ' times ');
+            s = s.replace(/(\d)\s*\*\s*(\d)/g, '$1 times $2');
+            s = s.replace(/\s*\u00F7\s*/g, ' divided by ');
+            s = s.replace(/(\d)\s*<\s*(?=[A-Za-z0-9(\[-])|([A-Za-z0-9)\]])\s*<\s*(?=\d)|([A-Za-z0-9)\]])\s+<\s+(?=[A-Za-z0-9(\[-])/g, (m, a, b, c) => (a || b || c) + ' is less than ');
+            s = s.replace(/(\d)\s*>\s*(?=[A-Za-z0-9(\[-])|([A-Za-z0-9)\]])\s*>\s*(?=\d)|([A-Za-z0-9)\]])\s+>\s+(?=[A-Za-z0-9(\[-])/g, (m, a, b, c) => (a || b || c) + ' is greater than ');
+            s = s.replace(/([A-Za-z0-9)\]])\s*\u2212\s*(?=[A-Za-z0-9(\[])/g, '$1 minus ');
+            s = s.replace(/\u2212\s*(\d+(?:\.\d+)?)/g, 'minus $1');
+            s = s.replace(/(\d)\s+-\s+(?=[A-Za-z0-9(\[])|([A-Za-z0-9)\]])\s+-\s+(?=\d)/g, (m, a, b) => (a || b) + ' minus ');
+            s = s.replace(/([A-Za-z0-9)\]])\s*=\s*(?=[A-Za-z0-9(\[-])/g, '$1 equals ');
+            s = s.replace(/([A-Za-z0-9)\]])\s+\+\s+(?=[A-Za-z0-9(\[])/g, '$1 plus ');
+            s = s.replace(/\b(is|was|are|were)\s+([A-Za-z0-9.]+)\s+is\s+(less|greater|approximately)\b/gi, '$1 $2 $3');
+        }
+        return s.replace(/\s{2,}/g, ' ').trim();
+    };
     const _isUsEnglishSpeechProfile = (profile) => {
         if (!profile) return false;
         const base = String(profile.baseLanguage || '').trim();
@@ -824,26 +941,50 @@ const createTTS = (deps) => {
     // returned untouched, so the worst case is exactly today's behaviour.
     const DELIMITED_MATH_SEGMENT_RE = /\$\$([^$]{1,400}?)\$\$|\\\[([\s\S]{1,400}?)\\\]|\\\(([\s\S]{1,300}?)\\\)|\$([^$\n]{1,200}?)\$/g;
     const MATHML_SEGMENT_RE = /<math\b[\s\S]{1,12000}?<\/math>/gi;
-    // Currency guard: "$5 and $10" pairs into a bogus segment. Only treat a
-    // delimited segment as math when it carries a LaTeX command, a super/subscript,
-    // or a short equation. Actual MathML elements are always eligible.
+    // High-confidence undelimited plain-text math (equations with an operator + '=',
+    // or fraction arithmetic like "1/2 + 3/4"). Tight boundaries avoid dates ("12/17/2026"),
+    // grade bands ("K-12"), hyphenated words ("3-step"), prose slashes ("and/or"), and URLs.
+    const UNDELIMITED_EQUATION_RE = /(?:^|[\s(])((?:\d+(?:\.\d+)?[a-zA-Z]|[a-zA-Z]|\d+(?:\/\d+)?)\s*[+\-×÷*]\s*(?:\d+(?:\.\d+)?[a-zA-Z]|[a-zA-Z]|\d+(?:\/\d+)?)\s*=\s*-?(?:\d+(?:\.\d+)?[a-zA-Z]|[a-zA-Z]|\d+(?:\/\d+)?)|[a-zA-Z]\s*=\s*-?(?:\d+(?:\.\d+)?[a-zA-Z]|\d+)\s*[+\-×÷*]\s*(?:\d+(?:\.\d+)?[a-zA-Z]|[a-zA-Z]|\d+))(?=[\s.,;:!?)]|$)/g;
+    const UNDELIMITED_FRACTION_OP_RE = /(?:^|[\s(])(\d+\/\d+\s+[+\-×÷*]\s+\d+\/\d+(?:\s*=\s*\d+\/\d+)?)(?=[\s.,;:!?)]|$)/g;
+    // Currency guard: "$5 and $10" or "$12.50 - $4.00" pairs into a bogus segment.
+    // Accept delimited math carrying a LaTeX command, super/subscript, short '=',
+    // or a short binary expression with no 3+ letter prose words.
     const _mathLooksReal = (content) => /\\[a-zA-Z]+|[\^_]/.test(content)
-        || (/=/.test(content) && content.length <= 80);
+        || (/=/.test(content) && content.length <= 80)
+        || (content.length <= 40 && !/[a-zA-Z]{3,}/.test(content) && /(?:[0-9a-zA-Z)\]])\s*[+\-*/<>≤≥≠×÷]\s*(?:[0-9a-zA-Z(\[])/.test(content));
+    const _insideHtmlTag = (src, pos) => {
+        const lt = src.lastIndexOf('<', pos);
+        if (lt === -1) return false;
+        const gt = src.lastIndexOf('>', pos);
+        return lt > gt;
+    };
     const _collectMathSpeechJobs = (src) => {
         const jobs = [];
         DELIMITED_MATH_SEGMENT_RE.lastIndex = 0;
         let match;
         while ((match = DELIMITED_MATH_SEGMENT_RE.exec(src))) {
             const body = (match[1] || match[2] || match[3] || match[4] || '').trim();
-            if (body && _mathLooksReal(body)) jobs.push({ raw: match[0], body, off: match.index, end: match.index + match[0].length });
+            if (body && _mathLooksReal(body)) jobs.push({ raw: match[0], body, off: match.index, end: match.index + match[0].length, priority: 2 });
             if (match[0] === '') DELIMITED_MATH_SEGMENT_RE.lastIndex += 1;
         }
         MATHML_SEGMENT_RE.lastIndex = 0;
         while ((match = MATHML_SEGMENT_RE.exec(src))) {
-            jobs.push({ raw: match[0], body: match[0], off: match.index, end: match.index + match[0].length });
+            jobs.push({ raw: match[0], body: match[0], off: match.index, end: match.index + match[0].length, priority: 3 });
             if (match[0] === '') MATHML_SEGMENT_RE.lastIndex += 1;
         }
-        jobs.sort((a, b) => a.off - b.off || b.end - a.end);
+        for (const re of [UNDELIMITED_EQUATION_RE, UNDELIMITED_FRACTION_OP_RE]) {
+            re.lastIndex = 0;
+            while ((match = re.exec(src))) {
+                const expr = (match[1] || '').trim();
+                if (!expr) continue;
+                const exprOff = match.index + match[0].indexOf(expr);
+                if (!_insideHtmlTag(src, exprOff)) {
+                    jobs.push({ raw: expr, body: expr, off: exprOff, end: exprOff + expr.length, priority: 1 });
+                }
+                if (match[0] === '') re.lastIndex += 1;
+            }
+        }
+        jobs.sort((a, b) => a.off - b.off || (b.priority - a.priority) || (b.end - a.end));
         const nonOverlapping = [];
         let coveredUntil = -1;
         jobs.forEach((job) => {
@@ -945,6 +1086,57 @@ let piperLoadPromise = null;
     // never pull 88MB unasked). hasKokoro() is the exact distinction: it reads
     // the model cache and fetches nothing. Desktop keeps its existing licence
     // to fetch, since that build ships expecting the local voice.
+    let kokoroFastLoadPromise = null;
+    const kokoroFastModelOnDevice = async () => {
+        try {
+            if (window._kokoroFastTTS && window._kokoroFastTTS.ready) return true;
+            const mc = window.AlloModules && window.AlloModules.AlloCommands && window.AlloModules.AlloCommands.modelCache;
+            if (!mc || typeof mc.hasKokoroFast !== 'function') return false;
+            return !!(await mc.hasKokoroFast());
+        } catch (_) { return false; }
+    };
+    const ensureKokoroFastTts = async (timeoutMs, signal, allowDownload, voiceId, allowStudentExplicitLoad = false) => {
+        try {
+            const throwIfCancelled = () => {
+                if (!signal?.aborted) return;
+                const error = new Error('TTS request aborted');
+                error.name = 'AbortError';
+                throw error;
+            };
+            throwIfCancelled();
+            const targetVoice = _resolveFastKokoroVoice(voiceId);
+            if (window._kokoroFastTTS && window._kokoroFastTTS.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(targetVoice))) {
+                return window._kokoroFastTTS;
+            }
+            if (typeof window.__loadKokoroFastTTS !== 'function') {
+                return (window._kokoroFastTTS && window._kokoroFastTTS.ready) ? window._kokoroFastTTS : null;
+            }
+            const onDevice = await kokoroFastModelOnDevice();
+            throwIfCancelled();
+            const canFetch = allowDownload === true && (!_studentCloudTtsOff() || allowStudentExplicitLoad === true);
+            if (!onDevice && !canFetch && (!window._isDesktopBundledApp || _studentCloudTtsOff())) {
+                _ttsTrace('calltts:kokoro-fast-not-on-device', null);
+                return null;
+            }
+            if (!kokoroFastLoadPromise) {
+                window.__kokoroFastTTSDownloading = true;
+                kokoroFastLoadPromise = Promise.resolve(window.__loadKokoroFastTTS(null, targetVoice))
+                    .then(() => (window._kokoroFastTTS && window._kokoroFastTTS.ready ? window._kokoroFastTTS : null))
+                    .catch((error) => {
+                        console.warn('[TTS] Heart Fast loader failed:', _ttsDiagnosticCode(error));
+                        return null;
+                    })
+                    .finally(() => { kokoroFastLoadPromise = null; window.__kokoroFastTTSDownloading = false; });
+            }
+            const budget = Number.isFinite(timeoutMs) ? timeoutMs : 35000;
+            const engine = await awaitTtsHardDeadline(kokoroFastLoadPromise, budget, null, 'Heart Fast voice preparation timed out', signal);
+            return engine || null;
+        } catch (error) {
+            if (error?.name === 'AbortError') throw error;
+            console.warn('[TTS] ensureKokoroFastTts failed:', _ttsDiagnosticCode(error));
+            return null;
+        }
+    };
     let kokoroLoadPromise = null;
     const kokoroModelOnDevice = async () => {
         try {
@@ -1052,7 +1244,7 @@ let piperLoadPromise = null;
 
     // Verified non-English languages shipped in piper_tts_loader.js PATH_MAP.
     const _PIPER_SUPPORTED_NON_EN = new Set([
-        'ar', 'ca', 'cs', 'da', 'de', 'el', 'es', 'fi', 'fr', 'hu', 'is', 'it',
+        'ar', 'ca', 'cs', 'da', 'de', 'el', 'es', 'fa', 'fi', 'fr', 'hu', 'is', 'it',
         'ka', 'kk', 'ne', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'sr', 'sv', 'sw',
         'tr', 'uk', 'vi', 'zh'
     ]);
@@ -1092,16 +1284,19 @@ let piperLoadPromise = null;
         } catch (_) { return false; }
     };
 
-    // Student AI off: read with an on-device engine only when it is already
-    // here. English uses Kokoro when the learner picked a Kokoro voice and the
-    // model is loaded or saved on this device (waking a saved model is not a
-    // download). Other languages use Piper only when that language's model is
-    // already loaded or saved on this device in OPFS (never starts a download).
-    // Anything else returns null: the device voice reads.
-    const _studentOnDeviceVoice = async (fn, text, voiceName, speed, languageValue, signal, streaming, word, allowWordShard = word) => {
+    // Student AI off: read with an on-device engine without sending anything
+    // to cloud Gemini. English checks the 32K Word-Shard Bank first, then
+    // Kokoro Fast (~2.3 MB, already loaded/cached or explicitly requested via
+    // allowLocalNeuralLoad), then already-saved full Kokoro when a Kokoro voice
+    // is chosen (never auto-downloading the ~88 MB full model). Non-English
+    // uses Piper when already loaded/stored in OPFS, or on explicit
+    // allowLocalNeuralLoad for supported languages. Anything else returns null:
+    // the device voice reads.
+    const _studentOnDeviceVoice = async (fn, text, voiceName, speed, languageValue, signal, streaming, word, allowWordShard = word, extraOpts = null) => {
         const voice = String(voiceName || '').trim();
         const provider = String((getAiUserConfig() || {}).ttsProvider || 'auto');
-        if (!voice || voice.toLowerCase() === 'browser' || provider === 'off' || provider === 'browser') return null;
+        if (voice.toLowerCase() === 'browser' || provider === 'off' || provider === 'browser') return null;
+        const allowLocalNeuralLoad = !!(extraOpts && extraOpts.allowLocalNeuralLoad === true);
         const note = (route) => {
             _ttsTrace(fn + ':' + route, { chars: String(text || '').length });
             try { window.__ttsLastRoute = { at: Date.now(), fn: fn, voice: voice, route: route, detail: 'studentAiDisabled' }; } catch (_) {}
@@ -1129,14 +1324,35 @@ let piperLoadPromise = null;
                         }
                     }
                 }
-                if ((word === true || allowWordShard === true) && (speed == null || Number(speed) === 1) && (!KOKORO_VOICE_PREFIX.test(voice) || voice.toLowerCase() === 'af_heart')) {
+                if ((word === true || allowWordShard === true) && (speed == null || Number(speed) === 1) && (!KOKORO_VOICE_PREFIX.test(voice) || voice.toLowerCase() === 'af_heart' || voice.toLowerCase() === 'af_heart_fast')) {
                     const shardUrl = await _tryWordShardAudio(localText, profile, 'af_heart', signal);
                     if (shardUrl) {
                         note('student-on-device-word-shard');
                         return shardUrl;
                     }
                 }
-                if (!KOKORO_VOICE_PREFIX.test(voice)) return null;
+                const isKokoroVoice = KOKORO_VOICE_PREFIX.test(voice);
+                const isFastVoice = _isFastKokoroVoice(voice);
+                const fastVoiceAllowed = isFastVoice
+                    || (!(window._kokoroTTS && window._kokoroTTS.ready && isKokoroVoice)
+                        && (window._kokoroFastTTS?.ready
+                            || await kokoroFastModelOnDevice()
+                            || (allowLocalNeuralLoad && typeof window.__loadKokoroFastTTS === 'function')));
+                if (fastVoiceAllowed) {
+                    const targetFastVoice = _resolveFastKokoroVoice(voice);
+                    let fastEngine = window._kokoroFastTTS;
+                    const fastVoiceReady = !!(fastEngine && fastEngine.ready && (typeof fastEngine.isVoiceReady !== 'function' || fastEngine.isVoiceReady(targetFastVoice)));
+                    if (!fastVoiceReady && typeof window.__loadKokoroFastTTS === 'function' && (allowLocalNeuralLoad || await kokoroFastModelOnDevice())) {
+                        fastEngine = await ensureKokoroFastTts(undefined, signal, allowLocalNeuralLoad, targetFastVoice, allowLocalNeuralLoad);
+                    }
+                    if (fastEngine && fastEngine.ready) {
+                        const speakFn = streaming && typeof fastEngine.speakStreaming === 'function' ? fastEngine.speakStreaming : fastEngine.speak;
+                        const url = await speakFn.call(fastEngine, localText, targetFastVoice, speed, word === true ? { signal, word: true } : { signal });
+                        if (url) { note('student-on-device-kokoro-fast'); return url; }
+                    }
+                    if (isFastVoice) return null;
+                }
+                if (!isKokoroVoice) return null;
                 if (!(window._kokoroTTS && window._kokoroTTS.ready)) {
                     if (typeof window.__loadKokoroTTS !== 'function' || !(await kokoroModelOnDevice())) return null;
                     await ensureKokoroTts(undefined, signal);
@@ -1152,10 +1368,12 @@ let piperLoadPromise = null;
             if (!piper && typeof window.__loadPiperTTS === 'function') {
                 piper = await ensurePiperTts();
             }
-            if (!piper || typeof piper.isLanguageReady !== 'function') return null;
-            const piperReady = piper.isLanguageReady(lang)
+            if (!piper || typeof piper.speak !== 'function') return null;
+            const piperReady = (typeof piper.isLanguageReady === 'function' && piper.isLanguageReady(lang))
                 || (typeof piper.isLanguageStored === 'function' && await piper.isLanguageStored(lang));
-            if (!piperReady) return null;
+            const piperAllowedToLoad = allowLocalNeuralLoad
+                && (typeof piper.supportsLanguage === 'function' ? piper.supportsLanguage(lang) : _piperSupportsNonEn(lang));
+            if (!piperReady && !piperAllowedToLoad) return null;
             const url = await piper.speak(localText, lang, speed, { signal });
             if (url) note('student-on-device-piper');
             return url || null;
@@ -1186,7 +1404,7 @@ let piperLoadPromise = null;
         if (_studentCloudTtsOff()) {
             const studentOpts = (maxRetriesOrOpts && typeof maxRetriesOrOpts === 'object') ? maxRetriesOrOpts : {};
             const studentVoice = _resolveRequestedVoice(voiceName);
-            const onDeviceUrl = await _studentOnDeviceVoice('calltts', text, studentVoice, speed, languageArg || studentOpts.language, studentOpts.signal || null, false, studentOpts.word === true, _isWordShardEligible(text, studentOpts));
+            const onDeviceUrl = await _studentOnDeviceVoice('calltts', text, studentVoice, speed, languageArg || studentOpts.language, studentOpts.signal || null, false, studentOpts.word === true, _isWordShardEligible(text, studentOpts), studentOpts);
             return onDeviceUrl || _studentDeviceVoiceRoute('calltts', studentVoice, text);
         }
         const _geminiModel = GEMINI_MODELS?.tts;
@@ -1310,6 +1528,17 @@ let piperLoadPromise = null;
                             _resolutionProfile('local', 'kokoro-word-shard', null, 'af_heart', 1));
                     }
                 }
+                if (_isFastKokoroVoice(voiceName)) {
+                    const targetFastVoice = _resolveFastKokoroVoice(voiceName);
+                    if (!window._kokoroFastTTS?.ready || (typeof window._kokoroFastTTS.isVoiceReady === 'function' && !window._kokoroFastTTS.isVoiceReady(targetFastVoice))) {
+                        await ensureKokoroFastTts(undefined, _signal, true, targetFastVoice);
+                    }
+                    if (!window._kokoroFastTTS?.ready) return null;
+                    const fastUrl = await window._kokoroFastTTS.speak(cleanTextForLocalTTS(text), targetFastVoice, speed, _kokoroWordOpts({ signal: _signal, force: _forceRefresh }));
+                    if (!fastUrl) return null;
+                    return _emitResolvedProfile(fastUrl,
+                        _resolutionProfile('local', 'kokoro-fast-browser', null, targetFastVoice, 1));
+                }
                 if (!window._kokoroTTS?.ready) await ensureKokoroTts(undefined, _signal);
                 if (!window._kokoroTTS?.ready) return null;
                 const localUrl = await window._kokoroTTS.speak(cleanTextForLocalTTS(text), voiceName, speed, _kokoroWordOpts({ signal: _signal, force: _forceRefresh }));
@@ -1322,21 +1551,116 @@ let piperLoadPromise = null;
                 return null;
             }
         }
+        // Local-neural-first fast path (e.g. Typing Lab word-on-space & Listen first):
+        // English: 32K Word-Shard Bank (0 ms) -> Kokoro Fast (~2.3 MB) -> ready Kokoro.
+        // Non-English: Piper WASM (already ready/stored, or on-demand when allowLocalNeuralLoad === true).
+        // Respects ttsProvider === 'off'/'browser' and voice === 'browser' (checked above),
+        // and never triggers an unasked 88 MB full-Kokoro download.
+        if (_callOpts.preferLocalNeural === true) {
+            const _allowLocalNeuralLoad = _callOpts.allowLocalNeuralLoad === true;
+            const _preferLocalText = cleanTextForLocalTTS(text);
+            if (_preferLocalText.trim()) {
+                if (_isEnglish) {
+                    if (_isWordShardEligible(_preferLocalText, _callOpts) && (speed == null || Number(speed) === 1) && !_forceRefresh) {
+                        const _preferShardUrl = await _tryWordShardAudio(_preferLocalText, _speechProfile, 'af_heart', _signal);
+                        if (_preferShardUrl) {
+                            _ttsTrace('calltts:prefer-local-word-shard-ok', { voice: 'af_heart' });
+                            return _emitResolvedProfile(
+                                _preferShardUrl,
+                                _resolutionProfile('local', 'kokoro-word-shard', null, 'af_heart', 1)
+                            );
+                        }
+                    }
+                    try {
+                        const _preferFastVoice = _resolveFastKokoroVoice(voiceName);
+                        const _preferFastReadyNow = !!(window._kokoroFastTTS && window._kokoroFastTTS.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(_preferFastVoice)));
+                        let _preferFastEngine = _preferFastReadyNow ? window._kokoroFastTTS : null;
+                        if (!_preferFastEngine && typeof window.__loadKokoroFastTTS === 'function' && (_allowLocalNeuralLoad || await kokoroFastModelOnDevice() || window._isDesktopBundledApp)) {
+                            _preferFastEngine = await ensureKokoroFastTts(undefined, _signal, _allowLocalNeuralLoad, _preferFastVoice, _allowLocalNeuralLoad);
+                        }
+                        if (_preferFastEngine && _preferFastEngine.ready) {
+                            const _preferFastOpts = _signal ? { signal: _signal, force: _forceRefresh } : (_forceRefresh ? { force: true } : undefined);
+                            const _preferFastUrl = await _preferFastEngine.speak(_preferLocalText, _preferFastVoice, speed, _kokoroWordOpts(_preferFastOpts));
+                            if (_preferFastUrl) {
+                                _ttsTrace('calltts:prefer-local-kokoro-fast-ok', { voice: _preferFastVoice });
+                                return _emitResolvedProfile(
+                                    _preferFastUrl,
+                                    _resolutionProfile('local', 'kokoro-fast-browser', null, _preferFastVoice, 1)
+                                );
+                            }
+                        }
+                    } catch (preferFastErr) {
+                        if (_isAbortError(preferFastErr)) throw preferFastErr;
+                        _ttsTrace('calltts:prefer-local-kokoro-fast-fail', { error: _ttsDiagnosticCode(preferFastErr) });
+                    }
+                    try {
+                        if (window._kokoroTTS && window._kokoroTTS.ready) {
+                            const _preferKokoroVoice = KOKORO_VOICE_PREFIX.test(String(voiceName || '')) ? voiceName : 'af_heart';
+                            const _preferKokoroOpts = _signal ? { signal: _signal, force: _forceRefresh } : (_forceRefresh ? { force: true } : undefined);
+                            const _preferKokoroUrl = await window._kokoroTTS.speak(_preferLocalText, _preferKokoroVoice, speed, _kokoroWordOpts(_preferKokoroOpts));
+                            if (_preferKokoroUrl) {
+                                _ttsTrace('calltts:prefer-local-kokoro-ok', { voice: _preferKokoroVoice });
+                                return _emitResolvedProfile(
+                                    _preferKokoroUrl,
+                                    _resolutionProfile('local', 'kokoro-browser', null, _resolvedKokoroVoice(_preferKokoroVoice), 1)
+                                );
+                            }
+                        }
+                    } catch (preferKokoroErr) {
+                        if (_isAbortError(preferKokoroErr)) throw preferKokoroErr;
+                        _ttsTrace('calltts:prefer-local-kokoro-fail', { error: _ttsDiagnosticCode(preferKokoroErr) });
+                    }
+                } else {
+                    try {
+                        const _preferPiperLang = String(languageToTTSCode(_language) || '').split('-')[0].toLowerCase();
+                        if (_piperSupportsNonEn(_preferPiperLang)) {
+                            const _preferPiper = window._piperTTS || (typeof window.__loadPiperTTS === 'function' ? await ensurePiperTts() : null);
+                            if (_preferPiper && typeof _preferPiper.speak === 'function') {
+                                const _preferPiperReady = (typeof _preferPiper.isLanguageReady === 'function' && _preferPiper.isLanguageReady(_preferPiperLang))
+                                    || (typeof _preferPiper.isLanguageStored === 'function' && await _preferPiper.isLanguageStored(_preferPiperLang));
+                                const _preferPiperCanLoad = _allowLocalNeuralLoad && (typeof _preferPiper.supportsLanguage === 'function' ? _preferPiper.supportsLanguage(_preferPiperLang) : true);
+                                if (_preferPiperReady || _preferPiperCanLoad) {
+                                    const _preferPiperUrl = await _preferPiper.speak(_preferLocalText, _preferPiperLang, speed, { signal: _signal, force: _forceRefresh });
+                                    if (_preferPiperUrl) {
+                                        _ttsTrace('calltts:prefer-local-piper-ok', { lang: _preferPiperLang });
+                                        return _emitResolvedProfile(
+                                            _preferPiperUrl,
+                                            _resolutionProfile('local', 'piper-browser', null, _resolvedPiperVoice(_preferPiperLang), 1, {
+                                                languageCode: _preferPiperLang
+                                            })
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                    } catch (preferPiperErr) {
+                        if (_isAbortError(preferPiperErr)) throw preferPiperErr;
+                        _ttsTrace('calltts:prefer-local-piper-fail', { error: _ttsDiagnosticCode(preferPiperErr) });
+                    }
+                }
+            }
+        }
         // Canvas: Gemini TTS (primary, expressive, multilingual) → Kokoro/Piper (offline fallback)
         if (_isCanvasEnv && _earlyTtsProvider !== 'local') {
             // Hoisted so the end-of-branch diagnostics trace can report the
             // last Gemini failure even though attempts run in a nested block.
             var canvasLastErr = null;
             var _kokoroVoicePrefix = /^(af_|am_|bf_|bm_)/i;
+            var _isFastVoice = _isFastKokoroVoice(voiceName);
             var _isKokoroVoice = typeof voiceName === 'string' && _kokoroVoicePrefix.test(voiceName);
             if (_isKokoroVoice && !_isEnglish) {
                 const _geminiVoice = _resolveGeminiVoice(voiceName);
                 console.log('[TTS] Kokoro voice "' + voiceName + '" cannot pronounce ' + _language + ' — switching to Gemini "' + _geminiVoice + '" for this call');
                 voiceName = _geminiVoice;
                 _isKokoroVoice = false;
+                _isFastVoice = false;
+            }
+            if (!_isKokoroVoice && _isEnglish && PREFER_FAST_LOCAL_ENGLISH_IN_AUTO && !_preferOfflineNonEnglishPiper(languageToTTSCode(_language), _requestedVoice)) {
+                _isFastVoice = true;
+                _isKokoroVoice = true;
             }
             if (_isKokoroVoice) {
-                console.log('[Canvas TTS] Kokoro voice selected (' + voiceName + ') — skipping Gemini, using Kokoro directly');
+                console.log('[Canvas TTS] ' + (_isFastVoice ? 'Heart Fast' : 'Kokoro') + ' voice selected (' + voiceName + ') — skipping Gemini, using on-device voice directly');
             }
             const _canvasPreferPiper = _preferOfflineNonEnglishPiper(languageToTTSCode(_language), _requestedVoice);
             if (_canvasPreferPiper) {
@@ -1517,15 +1841,15 @@ let piperLoadPromise = null;
                 _ttsTrace('calltts:rate-limit-cooldown', { untilMs: Math.max(0, state.rateLimitedUntil - Date.now()) });
                 window.__ttsGeminiQuotaFailed = true;
             }
-            // Fallback: Kokoro (English) or Piper (multilingual) — works offline
-            if (!window._kokoroTTS?.ready && !window.__kokoroTTSDownloading) {
+            // Fallback: Heart Fast (~2.3 MB) / Kokoro (English) or Piper (multilingual) — works offline
+            if (!window._kokoroFastTTS?.ready && !window._kokoroTTS?.ready && !window.__kokoroTTSDownloading && !window.__kokoroFastTTSDownloading) {
               if (!window.__kokoroOfferShown && !window.__kokoroOfferDeclined && (window.__ttsGeminiQuotaFailed || window.__ttsGeminiAuthFailed)) {
                 window.__kokoroOfferShown = true;
                 if (setShowKokoroOfferModal) setShowKokoroOfferModal(true);
               }
             }
-            const localTtsText = cleanTextForLocalTTS(text);
             const ttsLang = languageToTTSCode(_language);
+            const localTtsText = cleanTextForLocalTTS(text, ttsLang);
             if (!window._piperTTS && (ttsLang !== 'en' || _canvasPreferPiper)) {
                 await ensurePiperTts();
             }
@@ -1577,8 +1901,34 @@ let piperLoadPromise = null;
                             );
                         }
                     }
-                    if (!_kokoroLockedOut && (!window._kokoroTTS || !window._kokoroTTS.ready)) await ensureKokoroTts(undefined, _signal);
-                    if (!_kokoroLockedOut && window._kokoroTTS && window._kokoroTTS.ready) {
+                    if (!_kokoroLockedOut && (_isFastVoice || (!_isKokoroVoice && (window._kokoroFastTTS?.ready || await kokoroFastModelOnDevice())))) {
+                        try {
+                            const targetFastVoice = _resolveFastKokoroVoice(voiceName);
+                            if (!window._kokoroFastTTS?.ready || (typeof window._kokoroFastTTS.isVoiceReady === 'function' && !window._kokoroFastTTS.isVoiceReady(targetFastVoice))) {
+                                await ensureKokoroFastTts(undefined, _signal, _isFastVoice, targetFastVoice);
+                            }
+                            if (window._kokoroFastTTS && window._kokoroFastTTS.ready) {
+                                const fastOpts = _signal ? { signal: _signal, force: _forceRefresh } : (_forceRefresh ? { force: true } : undefined);
+                                const fastUrl = await window._kokoroFastTTS.speak(localTtsText, targetFastVoice, speed, _kokoroWordOpts(fastOpts));
+                                if (fastUrl) {
+                                    _ttsTrace('calltts:kokoro-fast-ok', { voice: targetFastVoice, explicit: !!_isFastVoice });
+                                    if (_isKokoroVoice && _kokoroLock && !_kokoroLock.engine) _kokoroLock.engine = 'kokoro';
+                                    return _emitResolvedProfile(
+                                        fastUrl,
+                                        _resolutionProfile('local', 'kokoro-fast-browser', null, targetFastVoice, 1, {
+                                            fallbackFrom: _isFastVoice ? null : 'gemini'
+                                        })
+                                    );
+                                }
+                            }
+                        } catch (fastErr) {
+                            if (_isAbortError(fastErr)) throw fastErr;
+                            console.warn('[Canvas TTS] Heart Fast failed — checking full Kokoro/fallback:', _ttsDiagnosticCode(fastErr));
+                            _ttsTrace('calltts:kokoro-fast-fail', { error: _ttsDiagnosticCode(fastErr) });
+                        }
+                    }
+                    if (!_kokoroLockedOut && !_isFastVoice && (!window._kokoroTTS || !window._kokoroTTS.ready)) await ensureKokoroTts(undefined, _signal);
+                    if (!_kokoroLockedOut && !_isFastVoice && window._kokoroTTS && window._kokoroTTS.ready) {
                         // callTTS promises one COMPLETE playable URL. The streaming
                         // API returns only its first chunk and requires chainPlay,
                         // which karaoke and most read-aloud callers do not use.
@@ -1663,7 +2013,7 @@ let piperLoadPromise = null;
                 }
             } else {
                 try {
-                    if (window._piperTTS && window._piperTTS.supportsLanguage(ttsLang)) {
+                    if (window._piperTTS && window._piperTTS.supportsLanguage?.(ttsLang)) {
                         const url = await window._piperTTS.speak(localTtsText, ttsLang, speed, { signal: _signal, force: _forceRefresh });
                         if (url) {
                             _ttsTrace('calltts:piper-fallback-ok', { lang: ttsLang });
@@ -1731,7 +2081,7 @@ let piperLoadPromise = null;
                 const piper = window._piperTTS || await ensurePiperTts();
                 const piperLanguage = languageToTTSCode(_language);
                 if (piper?.supportsLanguage?.(piperLanguage)) {
-                    const piperUrl = await piper.speak(cleanTextForLocalTTS(text), piperLanguage, speed, { signal: _signal, force: _forceRefresh });
+                    const piperUrl = await piper.speak(cleanTextForLocalTTS(text, piperLanguage), piperLanguage, speed, { signal: _signal, force: _forceRefresh });
                     if (piperUrl) {
                         _routeNote('piper', 'local Piper voice selected: ' + piperLanguage);
                         return _emitResolvedProfile(
@@ -1747,10 +2097,12 @@ let piperLoadPromise = null;
                 _routeNote('piper-failed', _ttsDiagnosticCode(error));
             }
         }
+        var _kokoroFastSelected = _isFastKokoroVoice(voiceName);
         var _kokoroPreferred = typeof voiceName === 'string' && KOKORO_VOICE_PREFIX.test(voiceName);
         var _localTtsChosen = (_provTtsEarly === 'local' || (_provTtsEarly === 'auto' && _provIsLocalAI)) && typeof voiceName === 'string' && voiceName !== 'browser';
         var _kokoroKeyless = !_isCanvasEnv && !_cloudKeyUsable() && !_providerHandlesTts && typeof voiceName === 'string' && voiceName !== 'browser';
-        if ((_kokoroPreferred || _localTtsChosen || _kokoroKeyless) && _isEnglish && !(_kokoroLock && _kokoroLock.engine === 'fallback') && _isWordShardEligible(text, _callOpts) && (speed == null || Number(speed) === 1) && !_forceRefresh) {
+        var _autoFastEnglish = PREFER_FAST_LOCAL_ENGLISH_IN_AUTO && _isEnglish && !_providerHandlesTts && typeof voiceName === 'string' && voiceName !== 'browser';
+        if ((_kokoroPreferred || _localTtsChosen || _kokoroKeyless || _autoFastEnglish) && _isEnglish && !(_kokoroLock && _kokoroLock.engine === 'fallback') && _isWordShardEligible(text, _callOpts) && (speed == null || Number(speed) === 1) && !_forceRefresh) {
             const _targetKokoroVoice = _kokoroPreferred ? voiceName : 'af_heart';
             const _shardUrl = await _tryWordShardAudio(text, _speechProfile, _targetKokoroVoice, _signal);
             if (_shardUrl) {
@@ -1762,7 +2114,7 @@ let piperLoadPromise = null;
                 );
             }
         }
-        if (_kokoroPreferred || _localTtsChosen || _kokoroKeyless) {
+        if (_kokoroPreferred || _localTtsChosen || _kokoroKeyless || _autoFastEnglish) {
             if (!_isEnglish) {
                 console.log('[TTS] Kokoro voice "' + voiceName + '" cannot pronounce ' + _language + ' — deferring to cloud voices for this call');
                 _routeNote('kokoro-skip', 'non-English content: ' + _language);
@@ -1771,6 +2123,31 @@ let piperLoadPromise = null;
                 // The passage began on another voice; switching mid-passage is worse than waiting.
                 _routeNote('kokoro-locked', 'passage started on a fallback voice');
                 _kokoroDeferredToGemini = true;
+            } else if (_kokoroFastSelected || (!_kokoroPreferred && (window._kokoroFastTTS?.ready || await kokoroFastModelOnDevice() || (_autoFastEnglish && typeof window.__loadKokoroFastTTS === 'function')))) {
+                try {
+                    const targetFastVoice = _resolveFastKokoroVoice(voiceName);
+                    const fastReadyNow = !!(window._kokoroFastTTS && window._kokoroFastTTS.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(targetFastVoice)));
+                    const fastEngine = fastReadyNow
+                        ? window._kokoroFastTTS
+                        : await ensureKokoroFastTts(undefined, _signal, _kokoroFastSelected || _autoFastEnglish, targetFastVoice);
+                    if (fastEngine && fastEngine.ready) {
+                        const fastUrl = await fastEngine.speak(cleanTextForLocalTTS(text), targetFastVoice, speed, _kokoroWordOpts({ signal: _signal, force: _forceRefresh }));
+                        if (fastUrl) {
+                            _routeNote('kokoro-fast', _kokoroFastSelected ? 'fast on-device voice selected' : 'keyless/local fast reroute');
+                            if (_kokoroLock && !_kokoroLock.engine) _kokoroLock.engine = 'kokoro';
+                            return _emitResolvedProfile(
+                                fastUrl,
+                                _resolutionProfile('local', 'kokoro-fast-browser', null, targetFastVoice, 1)
+                            );
+                        }
+                    }
+                    _routeNote('kokoro-fast-empty', 'heart-fast returned no audio');
+                    _kokoroDeferredToGemini = true;
+                } catch (e) {
+                    if (_isAbortError(e)) { throw e; }
+                    console.warn('[TTS] Heart Fast engine failed — deferring to provider/cloud voices:', _ttsDiagnosticCode(e));
+                    _kokoroDeferredToGemini = true;
+                }
             } else if (window._kokoroTTS && window._kokoroTTS.ready) {
                 try {
                     // Generic callTTS callers consume a single URL, so return a
@@ -1849,7 +2226,7 @@ let piperLoadPromise = null;
                 const piper = window._piperTTS || await ensurePiperTts();
                 const piperLanguage = languageToTTSCode(_language);
                 if (piper?.supportsLanguage?.(piperLanguage)) {
-                    const piperUrl = await piper.speak(cleanTextForLocalTTS(text), piperLanguage, speed, { signal: _signal, force: _forceRefresh });
+                    const piperUrl = await piper.speak(cleanTextForLocalTTS(text, piperLanguage), piperLanguage, speed, { signal: _signal, force: _forceRefresh });
                     if (piperUrl) {
                         _routeNote('piper', 'local multilingual fallback: ' + piperLanguage);
                         return _emitResolvedProfile(
@@ -1917,6 +2294,15 @@ let piperLoadPromise = null;
                     if (shardUrl) return _emitResolvedProfile(shardUrl, _resolutionProfile('local', 'kokoro-word-shard', null, 'af_heart', 1, { fallbackFrom: 'gemini' }));
                 }
                 try {
+                    if (window._kokoroFastTTS?.ready || await kokoroFastModelOnDevice()) {
+                        if (!window._kokoroFastTTS?.ready) await ensureKokoroFastTts(undefined, _signal, false);
+                        if (window._kokoroFastTTS?.ready) {
+                            const fastUrl = await window._kokoroFastTTS.speak(cleanTextForLocalTTS(text), FAST_KOKORO_VOICE_ID, speed, _kokoroWordOpts({ signal: _signal, force: _forceRefresh }));
+                            if (fastUrl) return _emitResolvedProfile(fastUrl, _resolutionProfile('local', 'kokoro-fast-browser', null, FAST_KOKORO_VOICE_ID, 1, { fallbackFrom: 'gemini' }));
+                        }
+                    }
+                } catch (error) { if (_isAbortError(error)) throw error; }
+                try {
                     if (!window._kokoroTTS?.ready) await ensureKokoroTts(undefined, _signal);
                     if (window._kokoroTTS?.ready) {
                         const url = await window._kokoroTTS.speak(cleanTextForLocalTTS(text), localVoice, speed, _kokoroWordOpts({ signal: _signal, force: _forceRefresh }));
@@ -1929,7 +2315,7 @@ let piperLoadPromise = null;
                 const piperLast = window._piperTTS || await ensurePiperTts();
                 const piperLastLanguage = languageToTTSCode(_language);
                 if (piperLast?.supportsLanguage?.(piperLastLanguage)) {
-                    const piperLastUrl = await piperLast.speak(cleanTextForLocalTTS(text), piperLastLanguage, speed, { signal: _signal, force: _forceRefresh });
+                    const piperLastUrl = await piperLast.speak(cleanTextForLocalTTS(text, piperLastLanguage), piperLastLanguage, speed, { signal: _signal, force: _forceRefresh });
                     if (piperLastUrl) {
                         _routeNote('piper', 'cloud voice declined; local multilingual voice served ' + piperLastLanguage);
                         return _emitResolvedProfile(
@@ -2052,7 +2438,7 @@ let piperLoadPromise = null;
         if (_studentCloudTtsOff()) {
             const studentOpts = (maxRetries && typeof maxRetries === 'object') ? maxRetries : {};
             const studentVoice = _resolveRequestedVoice(voiceName);
-            const onDeviceUrl = await _studentOnDeviceVoice('callttsdirect', text, studentVoice, speed, studentOpts.language, studentOpts.signal || null, true);
+            const onDeviceUrl = await _studentOnDeviceVoice('callttsdirect', text, studentVoice, speed, studentOpts.language, studentOpts.signal || null, true, studentOpts.word === true, _isWordShardEligible(text, studentOpts), studentOpts);
             return onDeviceUrl || _studentDeviceVoiceRoute('callttsdirect', studentVoice, text);
         }
         var _directOpts = (maxRetries && typeof maxRetries === 'object') ? maxRetries : {};
@@ -2083,7 +2469,7 @@ let piperLoadPromise = null;
             if (_preferOfflineNonEnglishPiper(piperLanguage, voiceName)) {
                 try {
                     const piper = window._piperTTS || await ensurePiperTts();
-                    const url = await piper?.speak?.(cleanTextForLocalTTS(text), piperLanguage, speed, { signal: _directSignal });
+                    const url = await piper?.speak?.(cleanTextForLocalTTS(text, piperLanguage), piperLanguage, speed, { signal: _directSignal });
                     if (url) return url;
                 } catch (error) {
                     if (_isDirectAbortError(error)) throw error;
@@ -2167,7 +2553,7 @@ let piperLoadPromise = null;
             if (!window._piperTTS && (ttsLang !== 'en' || _directPreferPiper)) {
                 await ensurePiperTts();
             }
-            const cleanedText = cleanTextForLocalTTS(text);
+            const cleanedText = cleanTextForLocalTTS(text, ttsLang);
             if (ttsLang === 'en') {
                 if (_directPreferPiper) {
                     try {
@@ -2178,12 +2564,27 @@ let piperLoadPromise = null;
                     } catch (e) { if (_isDirectAbortError(e)) throw e; console.warn('[callTTSDirect] Piper en opt-in failed:', _ttsDiagnosticCode(e)); }
                 }
                 try {
+                    const directFastSelected = _isFastKokoroVoice(voiceName);
+                    if (directFastSelected || window._kokoroFastTTS?.ready || await kokoroFastModelOnDevice()) {
+                        const targetFastVoice = _resolveFastKokoroVoice(voiceName);
+                        if (!window._kokoroFastTTS?.ready || (typeof window._kokoroFastTTS.isVoiceReady === 'function' && !window._kokoroFastTTS.isVoiceReady(targetFastVoice))) {
+                            await ensureKokoroFastTts(undefined, _directSignal, directFastSelected, targetFastVoice);
+                        }
+                        if (window._kokoroFastTTS && window._kokoroFastTTS.ready) {
+                            const url = await window._kokoroFastTTS.speakStreaming(cleanedText, targetFastVoice, speed, { signal: _directSignal });
+                            if (url) return url;
+                        }
+                    }
+                } catch (e) { if (_isDirectAbortError(e)) throw e; console.warn('[callTTSDirect] Heart Fast failed:', _ttsDiagnosticCode(e)); }
+                try {
                     // Same lazy wake as callTTS: an on-device model should serve
                     // bot lines too instead of losing them to the browser voice.
-                    if (!window._kokoroTTS || !window._kokoroTTS.ready) await ensureKokoroTts(undefined, _directSignal);
-                    if (window._kokoroTTS && window._kokoroTTS.ready) {
-                        const url = await window._kokoroTTS.speakStreaming(cleanedText, voiceName, speed, { signal: _directSignal });
-                        if (url) return url;
+                    if (!_isFastKokoroVoice(voiceName)) {
+                        if (!window._kokoroTTS || !window._kokoroTTS.ready) await ensureKokoroTts(undefined, _directSignal);
+                        if (window._kokoroTTS && window._kokoroTTS.ready) {
+                            const url = await window._kokoroTTS.speakStreaming(cleanedText, voiceName, speed, { signal: _directSignal });
+                            if (url) return url;
+                        }
                     }
                 } catch (e) { if (_isDirectAbortError(e)) throw e; console.warn('[callTTSDirect] Kokoro failed:', _ttsDiagnosticCode(e)); }
                 try {
@@ -2194,7 +2595,7 @@ let piperLoadPromise = null;
                 } catch (e) { if (_isDirectAbortError(e)) throw e; console.warn('[callTTSDirect] Piper en fallback failed:', _ttsDiagnosticCode(e)); }
             } else {
                 try {
-                    if (window._piperTTS && window._piperTTS.supportsLanguage(ttsLang)) {
+                    if (window._piperTTS && window._piperTTS.supportsLanguage?.(ttsLang)) {
                         const url = await window._piperTTS.speak(cleanedText, ttsLang, speed, { signal: _directSignal });
                         if (url) return url;
                     }
@@ -2219,7 +2620,25 @@ let piperLoadPromise = null;
             || (!_isCanvasEnv && !_cloudKeyUsable() && !_botProviderHandles && typeof voiceName === 'string' && voiceName !== 'browser');
         if (_botKokoroEligible) {
             const botKokoroLang = languageToTTSCode(_directLanguage);
-            if (botKokoroLang === 'en' && ((window._kokoroTTS && window._kokoroTTS.ready) || await ensureKokoroTts(undefined, _directSignal))) {
+            const botFastSelected = _isFastKokoroVoice(voiceName);
+            if (botKokoroLang === 'en' && (botFastSelected || (!KOKORO_VOICE_PREFIX.test(voiceName) && (window._kokoroFastTTS?.ready || await kokoroFastModelOnDevice())))) {
+                try {
+                    const targetFastVoice = _resolveFastKokoroVoice(voiceName);
+                    const fastBotReady = !!(window._kokoroFastTTS && window._kokoroFastTTS.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(targetFastVoice)));
+                    const fastBotEngine = fastBotReady
+                        ? window._kokoroFastTTS
+                        : await ensureKokoroFastTts(undefined, _directSignal, botFastSelected, targetFastVoice);
+                    if (fastBotEngine && fastBotEngine.ready) {
+                        const fastBotUrl = await fastBotEngine.speakStreaming(cleanTextForLocalTTS(text), targetFastVoice, speed, { signal: _directSignal });
+                        if (fastBotUrl) { _routeNoteBot('kokoro-fast'); return fastBotUrl; }
+                    }
+                } catch (e) {
+                    if (_isDirectAbortError(e)) throw e;
+                    console.warn('[callTTSDirect] Heart Fast engine failed - deferring to provider/cloud:', _ttsDiagnosticCode(e));
+                    _routeNoteBot('kokoro-fast-failed', _ttsDiagnosticCode(e));
+                }
+            }
+            if (botKokoroLang === 'en' && !botFastSelected && ((window._kokoroTTS && window._kokoroTTS.ready) || await ensureKokoroTts(undefined, _directSignal))) {
                 try {
                     const kokoroBotUrl = await window._kokoroTTS.speakStreaming(cleanTextForLocalTTS(text), voiceName, speed, { signal: _directSignal });
                     if (kokoroBotUrl) { _routeNoteBot('kokoro'); return kokoroBotUrl; }
@@ -2472,7 +2891,7 @@ let piperLoadPromise = null;
         // If an on-device engine is already loaded, fall back to it cleanly instead of failing.
         try {
             const _fallbackLangCode = typeof languageToTTSCode === 'function' ? languageToTTSCode(_directSpeechProfile.baseLanguage) : 'en';
-            const _fallbackText = cleanTextForLocalTTS(text);
+            const _fallbackText = cleanTextForLocalTTS(text, _fallbackLangCode);
             if (_fallbackLangCode === 'en' && typeof window !== 'undefined' && window._kokoroTTS?.ready && !_directSignal?.aborted) {
                 const kokoroUrl = await window._kokoroTTS.speak(_fallbackText, voiceName, speed, { signal: _directSignal });
                 if (kokoroUrl) return kokoroUrl;

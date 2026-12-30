@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const host = readFileSync('AlloFlowANTI.txt', 'utf8');
-const start = host.indexOf('  const withPdfRepairMonitor =');
-const end = host.indexOf('  useEffect(', start);
+const start = indexOfOrThrow(host, '  const withPdfRepairMonitor =');
+const end = indexOfOrThrow(host, '  useEffect(', { from: start });
 const createBridge = new Function('window', host.slice(start, end) + '\nreturn withPdfRepairMonitor;');
 const register = new Function('window', readFileSync('remediation_modules/pipeline/07_pdf_repair_monitor.js', 'utf8'));
 const cleanup = [];

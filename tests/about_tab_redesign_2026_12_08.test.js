@@ -3,6 +3,7 @@
 // link, the at-a-glance counts come from the generated catalogs, and every
 // string the tab shows is registered (a missing key shows raw in the app).
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -89,8 +90,8 @@ describe('About tab redesign', () => {
     ]);
     // Counts come from the generated Atlas catalog, not hand-typed numbers.
     const src = readFileSync('view_info_modal_source.jsx', 'utf8');
-    const at = src.indexOf('const ATLAS_HUBS = ');
-    const hubs = JSON.parse(src.slice(at + 'const ATLAS_HUBS = '.length, src.indexOf(';\nconst ATLAS_STEAM_DIRECT_LINKS', at)));
+    const at = indexOfOrThrow(src, 'const ATLAS_HUBS = ');
+    const hubs = JSON.parse(src.slice(at + 'const ATLAS_HUBS = '.length, indexOfOrThrow(src, ';\nconst ATLAS_STEAM_DIRECT_LINKS', { from: at })));
     const total = (id) => String(hubs.find((hub) => hub.id === id).total);
     expect(panel.querySelector('[data-about-glance="steam"]').textContent).toContain(total('steam'));
     expect(panel.querySelector('[data-about-glance="sel"]').textContent).toContain(total('sel'));

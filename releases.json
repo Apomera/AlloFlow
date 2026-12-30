@@ -1,5 +1,68 @@
 [
   {
+    "id": "rel_20261229T161834Z_v1_47",
+    "version": "1.47",
+    "canvas_url": "https://share.gemini.google/C4YuchpnPn5h",
+    "released": "2026-12-29T16:18:34.756Z",
+    "notes": "Consolidated multi-agent release: Packets Waves 1-9 (22-language RTL, UDL bar, audio shards, HS Math RTI), STEM Packets & 154-tool WCAG/i18n hardening, MCPB Phase 4, and export security parity"
+  },
+  {
+    "id": "rel_20261226T145458Z_v1_46",
+    "version": "1.46",
+    "canvas_url": "https://share.gemini.google/XWlsGw8qx7up",
+    "released": "2026-12-26T14:54:58.486Z",
+    "notes": "Multi-agent integration: District Hub & Mailbox Lite, Guided Math/Reading Pathways, Story Trail Cottage Phase 8-18, MCPB v0.19 & XLSX parity, STEM i18n, and XSS/contrast/quiz hardening"
+  },
+  {
+    "id": "rel_20261224T234443Z_v1_45",
+    "version": "1.45",
+    "canvas_url": "https://share.gemini.google/79eOhmijL4Tt",
+    "released": "2026-12-24T23:44:43.831Z",
+    "notes": "Write with AI length expansion, dual-home Heart Fast TTS, header polish, and Glossary/Reader/Quiz/ConceptMap/Notebook UX"
+  },
+  {
+    "id": "rel_20261224T174550Z_v1_44",
+    "version": "1.44",
+    "canvas_url": "https://share.gemini.google/tB5n7M7pvnV6",
+    "released": "2026-12-24T17:45:50.622Z",
+    "notes": "Guided Reading Pathway V3, Heart Fast on-device voices, Story Trail Listen-First & District Console"
+  },
+  {
+    "id": "rel_20261223T170144Z_v1_43",
+    "version": "1.43",
+    "canvas_url": "https://share.gemini.google/YghFrYmz0xfR",
+    "released": "2026-12-23T17:01:44.354Z",
+    "notes": "Heart Fast ONNX on-device voice (~2.3 MB), STEM Phases 68-94 (25 languages, 320px/360px/200% Dynamic Type, print & i18n), Packets Grades 6-12 & Vertex Kore TTS upgrades, calm UX, and CDN deploy @0a8acdeef1"
+  },
+  {
+    "id": "rel_20261219T035205Z_v1_42",
+    "version": "1.42",
+    "canvas_url": "https://share.gemini.google/dmlrHSHWREyA",
+    "released": "2026-12-19T03:52:05.376Z",
+    "notes": "MCP Matterhorn/bundle/sanitizer/chunking upgrades, updated remediation docs & whitepaper, USM 314-doc review kits, Packets & STEM updates, and 3-host parity"
+  },
+  {
+    "id": "rel_20261218T001933Z_v1_41",
+    "version": "1.41",
+    "canvas_url": "https://share.gemini.google/Sm8mPz2LiZSg",
+    "released": "2026-12-18T00:19:33.047Z",
+    "notes": "Unify Live Dashboard across P2P/Mailbox/Firebase, add Eyes Up/Lock Room/Hand Chime, fix Mailbox Lite refresh resume, student removal, teacher-led UI, mobile Raise Hand, and synced timer"
+  },
+  {
+    "id": "rel_20261217T212944Z_v1_40",
+    "version": "1.40",
+    "canvas_url": "https://share.gemini.google/0hjdI4idSITO",
+    "released": "2026-12-17T21:29:44.361Z",
+    "notes": "Fix teleprompter punctuation, currency-vs-math parsing, Universe fullscreen, Canvas TTS mute/diagnostics, voice persistence, and app language menu"
+  },
+  {
+    "id": "rel_20261216T223625Z_v1_39",
+    "version": "1.39",
+    "canvas_url": "https://share.gemini.google/4pwHyH68qBQ8",
+    "released": "2026-12-16T22:36:25.780Z",
+    "notes": "Updated the AlloFlow launch link for Gemini Canvas."
+  },
+  {
     "id": "rel_20261214T221415Z_v1_38",
     "version": "1.38",
     "canvas_url": "https://share.gemini.google/GY66MpND8n7H",

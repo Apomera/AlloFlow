@@ -5,11 +5,12 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const src = fs.readFileSync('sel_hub/sel_hub_module.js', 'utf8').replace(/\r\n/g, '\n');
-const a = src.indexOf('function _selRenderMarkdown(React, md) {');
+const a = indexOfOrThrow(src, 'function _selRenderMarkdown(React, md) {');
 const end = 'return blocks;\n    }';
-const fn = src.slice(a, src.indexOf(end, a) + end.length);
+const fn = src.slice(a, indexOfOrThrow(src, end, { from: a }) + end.length);
 
 function render(md) {
   const script = `${fn}

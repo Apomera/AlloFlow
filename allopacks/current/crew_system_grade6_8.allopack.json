@@ -97,6 +97,45 @@
             "label": "I planned or tried a manageable routine with needed supports and honestly recorded what was observed or not recorded",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cs-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "cs-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "cs-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "cs-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "cs-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "cs-frames",
+            "instruction": 7,
+            "revisitBefore": "cs-directions"
+          },
+          {
+            "resourceRef": "cs-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "cs-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "cs-faq",
+            "instruction": 10
+          }
         ]
       },
       "meta": "6th-8th Grade • Crew slot • 3 goals"
@@ -148,6 +187,40 @@
                   "position": "bottom-right",
                   "anchorX": 80,
                   "anchorY": 82
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1aqf-1d5ce403",
+                "aspectRatio": 1.7751479289940828
+              },
+              "explorePoints": [
+                {
+                  "id": "scattered-reminders",
+                  "label": "Scattered reminders",
+                  "description": "A loose page and sticky notes can end up in different places. Marcus needs a reliable way to find a due date later.",
+                  "x": 45,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "cs-quiz",
+                    "itemKey": "question-39885dcb36"
+                  },
+                  "explain": {
+                    "resourceRef": "cs-frames",
+                    "itemKey": "frame-17a79e7ce7"
+                  },
+                  "reading": {
+                    "resourceRef": "cs-reading",
+                    "cue": "on sticky notes",
+                    "glossaryRef": "cs-glossary",
+                    "term": "Willpower"
+                  },
+                  "practice": {
+                    "question": "What would make it easier to find his science task tomorrow?",
+                    "first": "Write each detail on a separate note.",
+                    "second": "Keep the task and date together.",
+                    "correctIndex": 1,
+                    "hint": "Imagine looking up the whole assignment with just one place to check."
+                  }
                 }
               ]
             }
@@ -381,6 +454,68 @@
                   "anchorX": 75,
                   "anchorY": 53
                 }
+              ],
+              "explore": {
+                "imageHash": "img-120v-34d159b0",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "one-place-for-details",
+                  "label": "One place for details",
+                  "description": "Marcus chooses the notes app because it is already open. Someone else could use a paper planner.",
+                  "x": 74,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "cs-quiz",
+                    "itemKey": "question-9e449ba53c"
+                  },
+                  "explain": {
+                    "resourceRef": "cs-frames",
+                    "itemKey": "frame-d479a96433"
+                  },
+                  "reading": {
+                    "resourceRef": "cs-reading",
+                    "cue": "Marcus picks the notes app",
+                    "glossaryRef": "cs-glossary",
+                    "term": "Capture"
+                  },
+                  "practice": {
+                    "question": "Which entry would be useful when he checks what is due?",
+                    "first": "“Science diagram, Friday”",
+                    "second": "“Remember science”",
+                    "correctIndex": 0,
+                    "hint": "Look for the task and the date together."
+                  }
+                },
+                {
+                  "id": "plan-a-backup",
+                  "label": "Plan a backup",
+                  "description": "A notebook could be a backup on a day the laptop is unavailable. Decide how to bring those notes back to the usual spot.",
+                  "x": 68,
+                  "y": 86,
+                  "check": {
+                    "resourceRef": "cs-quiz",
+                    "itemKey": "question-1f428845f3"
+                  },
+                  "explain": {
+                    "resourceRef": "cs-frames",
+                    "itemKey": "frame-44199065d2"
+                  },
+                  "reading": {
+                    "resourceRef": "cs-reading",
+                    "cue": "Use an accessible backup",
+                    "glossaryRef": "cs-glossary",
+                    "term": "System"
+                  },
+                  "practice": {
+                    "question": "Which step keeps a backup from becoming a second scattered list?",
+                    "first": "Move the tasks into the app later.",
+                    "second": "Leave each new task on its own note.",
+                    "correctIndex": 0,
+                    "hint": "Think about where the learner will look during the next check."
+                  }
+                }
               ]
             }
           ]
@@ -527,7 +662,8 @@
               "An app that reminds you when things are due"
             ],
             "correctAnswer": "A small set of steps you do the same way every time",
-            "conceptLabel": "what a system is"
+            "conceptLabel": "what a system is",
+            "studyKey": "question-1f428845f3"
           },
           {
             "type": "mcq",
@@ -539,7 +675,8 @@
               "Because using willpower means you did not plan ahead"
             ],
             "correctAnswer": "Because external steps and supports cut what you must remember",
-            "conceptLabel": "external supports and changing conditions"
+            "conceptLabel": "external supports and changing conditions",
+            "studyKey": "question-39885dcb36"
           },
           {
             "type": "mcq",
@@ -551,7 +688,8 @@
               "His routine changed, and he had his notebook each day"
             ],
             "correctAnswer": "His routine changed, and he had his notebook each day",
-            "conceptLabel": "observed routine and preparedness"
+            "conceptLabel": "observed routine and preparedness",
+            "studyKey": "question-9e449ba53c"
           },
           {
             "type": "mcq",
@@ -563,7 +701,8 @@
               "The work was finished the day it was assigned"
             ],
             "correctAnswer": "The work got the kind of attention it needed",
-            "conceptLabel": "thoughtful work"
+            "conceptLabel": "thoughtful work",
+            "studyKey": "question-44dc66e9f9"
           },
           {
             "type": "mcq",
@@ -575,7 +714,8 @@
               "Switch to a totally new system at the start of each week"
             ],
             "correctAnswer": "Fix the system by checking which part of it failed",
-            "conceptLabel": "fix the system"
+            "conceptLabel": "fix the system",
+            "studyKey": "question-f64979a679"
           },
           {
             "type": "shortAnswer",
@@ -601,22 +741,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "My capture spot is ____. Every assignment goes there when ____."
+            "text": "My capture spot is ____. Every assignment goes there when ____.",
+            "studyKey": "frame-d479a96433"
           },
           {
-            "text": "My launch check happens at ____. I look at ____ and pack ____."
+            "text": "My launch check happens at ____. I look at ____ and pack ____.",
+            "studyKey": "frame-475118a427"
           },
           {
-            "text": "My weekly reset is on ____ for ____ minutes. I look for ____."
+            "text": "My weekly reset is on ____ for ____ minutes. I look for ____.",
+            "studyKey": "frame-8c7094babd"
           },
           {
-            "text": "The part most likely to break is ____, because ____."
+            "text": "The part most likely to break is ____, because ____.",
+            "studyKey": "frame-17a79e7ce7"
           },
           {
-            "text": "When it breaks, I will ____ instead of ____."
+            "text": "When it breaks, I will ____ instead of ____.",
+            "studyKey": "frame-44199065d2"
           },
           {
-            "text": "This system helps me take responsibility because ____."
+            "text": "This system helps me take responsibility because ____.",
+            "studyKey": "frame-bc78845243"
           }
         ],
         "rubric": "| Criteria | 1 - Starting | 3 - Getting There | 5 - Crew Ready |\n|---|---|---|---|\n| One capture spot | Several places or memory | One place named | One place named, with when it gets used |\n| Launch check | None | A time named | A time, what to look at, and what to pack |\n| Fixable | No plan for breaking | Names the weak part | Names the weak part and the fix |\n"
@@ -693,6 +839,68 @@
                   "position": "top-right",
                   "anchorX": 68,
                   "anchorY": 60
+                }
+              ],
+              "explore": {
+                "imageHash": "img-19qv-63d96e40",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "check-tomorrow",
+                  "label": "Check tomorrow",
+                  "description": "Before leaving, Marcus checks the list to see which materials he will need.",
+                  "x": 28,
+                  "y": 62,
+                  "check": {
+                    "resourceRef": "cs-quiz",
+                    "itemKey": "question-9e449ba53c"
+                  },
+                  "explain": {
+                    "resourceRef": "cs-frames",
+                    "itemKey": "frame-475118a427"
+                  },
+                  "reading": {
+                    "resourceRef": "cs-reading",
+                    "cue": "open the notes, look at tomorrow",
+                    "glossaryRef": "cs-glossary",
+                    "term": "Launch"
+                  },
+                  "practice": {
+                    "question": "The list says science lab tomorrow. What comes next in a launch check?",
+                    "first": "Pack the science notebook.",
+                    "second": "Mark the lab as finished.",
+                    "correctIndex": 0,
+                    "hint": "This is a check for tomorrow's materials. What will he need to bring?"
+                  }
+                },
+                {
+                  "id": "attach-a-reminder",
+                  "label": "Attach a reminder",
+                  "description": "The bag can serve as a cue. Marcus could place a reminder where he sees it as he packs.",
+                  "x": 69,
+                  "y": 69,
+                  "check": {
+                    "resourceRef": "cs-quiz",
+                    "itemKey": "question-f64979a679"
+                  },
+                  "explain": {
+                    "resourceRef": "cs-frames",
+                    "itemKey": "frame-44199065d2"
+                  },
+                  "reading": {
+                    "resourceRef": "cs-reading",
+                    "cue": "reduce what you need to remember",
+                    "glossaryRef": "cs-glossary",
+                    "term": "Habit"
+                  },
+                  "practice": {
+                    "question": "What could help if the launch check keeps slipping his mind?",
+                    "first": "Promise to remember without a cue.",
+                    "second": "Put a checklist by the bag.",
+                    "correctIndex": 1,
+                    "hint": "Look for something in the environment that can prompt the check at the right moment."
+                  }
                 }
               ]
             }
@@ -816,7 +1024,70 @@
               "altSource": "vision",
               "altHash": "img-usn-a5dab72c",
               "decorative": false,
-              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response."
+              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response.",
+              "type": "image",
+              "explore": {
+                "imageHash": "img-usn-a5dab72c",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "look-across-the-week",
+                  "label": "Look across the week",
+                  "description": "A weekly view makes room to divide a project into steps. One step might be checking the draft against the assignment.",
+                  "x": 71,
+                  "y": 35,
+                  "check": {
+                    "resourceRef": "cs-quiz",
+                    "itemKey": "question-44dc66e9f9"
+                  },
+                  "explain": {
+                    "resourceRef": "cs-frames",
+                    "itemKey": "frame-8c7094babd"
+                  },
+                  "reading": {
+                    "resourceRef": "cs-reading",
+                    "cue": "notice the big things, and split them",
+                    "glossaryRef": "cs-glossary",
+                    "term": "Reset"
+                  },
+                  "practice": {
+                    "question": "Which plan leaves an opportunity to improve the draft?",
+                    "first": "Write it all at the deadline.",
+                    "second": "Draft Tuesday and review Thursday.",
+                    "correctIndex": 1,
+                    "hint": "Find time in the plan to compare the work with what the task asks for."
+                  }
+                },
+                {
+                  "id": "test-the-routine",
+                  "label": "Test the routine",
+                  "description": "The notebook in the bag is one visible result to track. Marcus can count how often he has it when class starts.",
+                  "x": 23,
+                  "y": 47,
+                  "check": {
+                    "resourceRef": "cs-quiz",
+                    "itemKey": "question-9e449ba53c"
+                  },
+                  "explain": {
+                    "resourceRef": "cs-frames",
+                    "itemKey": "frame-bc78845243"
+                  },
+                  "reading": {
+                    "resourceRef": "cs-reading",
+                    "cue": "By the third week",
+                    "glossaryRef": "cs-glossary",
+                    "term": "Prepared"
+                  },
+                  "practice": {
+                    "question": "What does Marcus's third week actually show?",
+                    "first": "He had the notebook every day that week.",
+                    "second": "Everyone would succeed with his exact routine.",
+                    "correctIndex": 0,
+                    "hint": "Keep the conclusion about the person and days in the record."
+                  }
+                }
+              ]
             },
             {
               "id": "cs-memory-visual-reference-2",

@@ -409,10 +409,10 @@ describe('the maker page', () => {
     const srcs = [...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'));
     expect(srcs).toContain('packets_vocab_media.js');
     expect(srcs.indexOf('packets_vocab_media.js')).toBeLessThan(srcs.indexOf('packets-maze.js'));
-    // merge 2026-11-29: 12, with packets_check_directions.js (bundle 0011, Hear the directions on a Maze check).
-    expect(srcs).toHaveLength(12);
-    expect(doc.getElementById('file-count').textContent).toBe('seventeen');
-    expect(doc.querySelector('.proof-body').textContent).toContain('three stylesheets, twelve scripts, and the icon');
+    // 2026-12-21: 13, adding packets_studio_helpers.js.
+    expect(srcs).toHaveLength(13);
+    expect(doc.getElementById('file-count').textContent).toBe('eighteen');
+    expect(doc.querySelector('.proof-body').textContent).toContain('three stylesheets, thirteen scripts, and the icon');
     for (const s of srcs) expect(fs.existsSync(path.join(ROOT, s)), s).toBe(true);
   });
 

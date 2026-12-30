@@ -60,7 +60,7 @@ describe('GitHub Pages promotion publication', () => {
         });
         try {
             const result = publicationInventory();
-            expect(result.errors.some(error => error.includes('above the 900000000-byte budget'))).toBe(true);
+            expect(result.errors.some(error => error.includes(`above the ${BUDGET_BYTES}-byte budget`))).toBe(true);
         } finally { spy.mockRestore(); }
     }, 180000);
 

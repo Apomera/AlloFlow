@@ -26,6 +26,19 @@ const TARGETED = {
   dinolab: ' .dinolab-survey-layer:is([style*="background: rgb(156, 114, 68)"]){color:#000!important}',
   kitchenlab: '> span[style^="opacity: 1;"]{text-decoration:underline!important',
 };
+const unwrapMediaScreen = (raw) => {
+  const s = String(raw || '').trim();
+  if (!s.startsWith('@media screen{')) return s;
+  let depth = 0;
+  for (let i = '@media screen'.length; i < s.length; i++) {
+    if (s[i] === '{') depth++;
+    else if (s[i] === '}') {
+      depth--;
+      if (depth === 0) return i === s.length - 1 ? s.slice('@media screen{'.length, -1).trim() : s;
+    }
+  }
+  return s;
+};
 const blockCss = (tool) => {
   const file = fs.existsSync(path.join(DIR, `stem_tool_${tool}.js`)) ? path.join(DIR, `stem_tool_${tool}.js`) : path.join(DIR, `public_stem_tool_${tool}.js`);
   const m = /st\.id = 'allo-[\w]+-hc-css';\s*st\.textContent = ("(?:[^"\\]|\\.)*");/.exec(fs.readFileSync(file, 'utf8'));
@@ -49,7 +62,7 @@ describe('STEM high-contrast theme scope', () => {
       const m = /st\.id = 'allo-([\w]+)-hc-css';\s*st\.textContent = ("(?:[^"\\]|\\.)*");/.exec(src);
       expect(m, `${tool}: no allo-${tool}-hc-css block`).not.toBeNull();
       expect(m[1]).toBe(tool);
-      const css = JSON.parse(m[2]);
+      const css = unwrapMediaScreen(JSON.parse(m[2]));
       const scope = `.theme-contrast [data-stem-tool-shell="${id}"]`;
       const rules = css.split('}').filter(Boolean);
       expect(rules.length).toBeGreaterThan(0);
@@ -76,7 +89,7 @@ describe('STEM hand-written high-contrast blocks stay scoped', () => {
       expect(m, `${tool}: no allo-${tool}-hc-css block`).not.toBeNull();
       expect(m[1]).toBe(tool);
       const scope = `.theme-contrast [data-stem-tool-shell="${id}"]`;
-      const rules = JSON.parse(m[2]).split('}').map((r) => r.trim()).filter(Boolean);
+      const rules = unwrapMediaScreen(JSON.parse(m[2])).split('}').map((r) => r.trim()).filter(Boolean);
       expect(rules.length).toBeGreaterThan(0);
       const stray = rules.flatMap((r) => selectors(r.slice(0, r.indexOf('{')))).filter((s) => !s.startsWith(scope));
       expect(stray, `${tool}: selectors outside ${scope}`).toEqual([]);

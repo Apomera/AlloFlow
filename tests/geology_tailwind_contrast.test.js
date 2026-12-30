@@ -86,7 +86,7 @@ function inheritedText(el) {
 const ownText = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim();
 const hasOwnText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
 
-const SCENES = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision'];
+const SCENES = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision', 'formations'];
 const MODES = ['explore', 'investigate', 'assess'];
 
 let cfg;

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync('view_renderers_source.jsx', 'utf8');
@@ -13,8 +14,8 @@ describe('Venn editor control semantics', () => {
   it('uses native, item-specific Add and Remove controls for all three regions', () => {
     // 2026-12-14: 15ca477574 renders the three regions from one column list (vennSetupCols.map), so each
     // control is written once and the region title comes from the column.
-    const setup = source.slice(source.indexOf('const vennSetupCols = ['), source.indexOf('{colItems.length === 0 &&'));
-    const columns = setup.slice(0, setup.indexOf('];'));
+    const setup = sliceBetween(source, 'const vennSetupCols = [', '{colItems.length === 0 &&');
+    const columns = setup.slice(0, indexOfOrThrow(setup, '];'));
     expect([...columns.matchAll(/key: '(\w+)',\s*title: ([^\n]+),\n/g)].map(m => [m[1], m[2]])).toEqual([
       ['setA', 'setA.title'],
       ['shared', 'shared.title || _alloW2T("renderers.ui.shared", "Shared")'],

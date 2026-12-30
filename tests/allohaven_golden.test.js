@@ -24,6 +24,125 @@ beforeAll(() => {
   if (!M || !M.computeTenureStats) throw new Error('AlloHavenInternals seam not present');
 });
 
+describe('AlloHaven saved progress', () => {
+  const mount = () => {
+    const React = window.React;
+    const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const show = (isOpen = true) => React.act(() => root.render(React.createElement(window.AlloModules.AlloHaven, { isOpen, onClose: () => {}, disableAnimations: true })));
+    show();
+    return {
+      show,
+      button: () => host.querySelector('[aria-label^="Open my saved progress summary"]'),
+      modal: () => host.querySelector('[aria-label="My progress summary"]'),
+      close() { React.act(() => root.unmount()); host.remove(); },
+    };
+  };
+  const summary = count => ({
+    overview: { totalActivities: 37 },
+    academic: { quizAverage: 0, quizCount: count, wordSoundsAccuracy: 0, wordSoundsWords: 5,
+      wordSoundsGradedAttempts: count, fluencyWCPM: 0, fluencyAssessments: count },
+    gameplay: { labelChallengeAverage: 0, labelChallengeAttempts: count },
+  });
+  const switchFile = next => window.React.act(() => {
+    window.__alloflowStudentProgressSummary = next;
+    window.dispatchEvent(new CustomEvent('alloflow-student-progress-summary-restored'));
+  });
+  beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    vi.stubGlobal('__alloStudentView', true);
+    vi.stubGlobal('__alloflowStudentProgressSummary', summary(1));
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+  it.each([false, true])('keeps focus in the print preview and releases it on close (portal %s)', async portal => {
+    vi.stubGlobal('ReactDOM', portal ? require(resolve('desktop/web-app/node_modules/react-dom')) : undefined);
+    sessionStorage.setItem('alloflow_allohaven_v1', JSON.stringify({
+      activeModal: 'print-options', onboardingSeen: true, generateContext: { returnTo: 'clinical-review' },
+    }));
+    const overflow = document.body.style.overflow;
+    const view = mount();
+    const preview = () => document.querySelector('[aria-label="Print preview"]');
+    const open = async () => {
+      const button = [...document.querySelectorAll('[aria-label="Print options"] button')].find(b => b.textContent.includes('Preview'));
+      window.React.act(() => button.click());
+      await settle();
+    };
+    const settle = () => window.React.act(async () => { await new Promise(resolve => setTimeout(resolve, 5)); });
+    const key = (name, shiftKey = false) => window.React.act(() => {
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: name, shiftKey, bubbles: true, cancelable: true }));
+    });
+    try {
+      const packet = document.querySelector('.ah-print-packet');
+      await open();
+      const close = preview().querySelector('[aria-label="Close preview"]');
+      expect(document.activeElement).toBe(preview());
+      expect(document.body.style.overflow).toBe('hidden');
+      close.focus();
+      view.show();
+      await settle();
+      expect(document.activeElement).toBe(close);
+      key('Tab');
+      expect(document.activeElement).toBe(preview().querySelector('button'));
+      key('Tab', true);
+      expect(document.activeElement).toBe(close);
+      key('Escape');
+      expect(preview()).toBeNull();
+      expect(document.querySelector('.ah-print-packet')).toBe(packet);
+      expect(document.body.style.overflow).toBe(overflow);
+      expect(document.activeElement.getAttribute('aria-label')).toBe('Print this packet (pick sections)');
+      window.React.act(() => document.activeElement.click());
+      await open();
+      view.show(false);
+      expect(document.body.style.overflow).toBe(overflow);
+      view.show();
+      expect(preview()).toBeNull();
+    } finally { view.close(); }
+  });
+  it('distinguishes four measured zeroes from a file with no graded attempts', () => {
+    const view = mount();
+    try {
+      window.React.act(() => view.button().click());
+      expect(view.modal().textContent.match(/0%/g)).toHaveLength(3);
+      expect(view.modal().textContent).toContain('0 WCPM');
+      switchFile(summary(0));
+      expect(view.modal().textContent).not.toMatch(/0%|0 WCPM/);
+      expect(view.modal().textContent.match(/N\/A/g)).toHaveLength(4);
+    } finally { view.close(); }
+  });
+  it.each(['__alloStudentMode', '__alloSharedDevice', '__alloDeviceVault'])('keeps the personal-device summary out of %s sessions', flag => {
+    vi.stubGlobal('__alloStudentView', false);
+    vi.stubGlobal('__alloflowStudentProgressSummary', undefined);
+    vi.stubGlobal(flag, flag === '__alloDeviceVault' ? { isSharedDevice: () => true } : true);
+    localStorage.setItem('alloflow_student_progress_summary', JSON.stringify(summary(1)));
+    sessionStorage.setItem('alloflow_student_progress_summary', JSON.stringify({ overview: { totalActivities: 5 } }));
+    const view = mount();
+    try {
+      expect(view.button().getAttribute('aria-label')).toContain('5 activities');
+      expect(JSON.parse(localStorage.getItem('alloflow_student_progress_summary')).overview.totalActivities).toBe(37);
+    } finally { view.close(); }
+  });
+  it('clears the previous project on handoff even if cached copies still exist', () => {
+    const view = mount();
+    try {
+      window.React.act(() => view.button().click());
+      expect(view.modal().textContent).toContain('37');
+      sessionStorage.setItem('alloflow_student_progress_summary', JSON.stringify(summary(1)));
+      switchFile(null);
+      expect.soft(view.button()).toBeNull();
+      expect.soft(view.modal()?.textContent || '').not.toContain('37');
+    } finally { view.close(); }
+    sessionStorage.setItem('alloflow_allohaven_v1', JSON.stringify({ studentProgressSummary: summary(1) }));
+    const next = mount();
+    try { expect(next.button()).toBeNull(); } finally { next.close(); }
+  });
+});
+
 describe('computeSkillLevel — thresholds [0,3,8,15,25,40,60,90,130,180]', () => {
   it('count 0 → level 0, next threshold 3, 0%', () => {
     expect(M.computeSkillLevel(0)).toMatchObject({ level: 0, current: 0, nextThreshold: 3, pct: 0, atMax: false });

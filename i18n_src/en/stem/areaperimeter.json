@@ -1185,6 +1185,13 @@
     "listen_prompt": "Listen",
     "subject_badge": "Mathematics · Geometry & Measurement",
     "copy_summary": "Copy study summary",
-    "download_summary": "Download .txt"
+    "download_summary": "Download .txt",
+    "study_2d": "2D grid",
+    "study_3d": "3D tiles & fence",
+    "study_compare": "Compare",
+    "study_views": "Area and perimeter views",
+    "study_leg_tile": "Counted area tile",
+    "study_leg_grid": "Uncounted square",
+    "study_leg_fence": "Perimeter fence"
   }
 }

@@ -87,6 +87,7 @@ describe('Directions Result safe view extraction', () => {
       'bodyHtml',
       'showQuestMap',
       'stationViews',
+      'orderedIds',
       'goalViews',
       'choiceBoardView',
       'recommendationView',
@@ -94,6 +95,8 @@ describe('Directions Result safe view extraction', () => {
       'onTravel',
       'onChoose',
       'onToggleManual',
+      'onBoardResponse',
+      'onPaperChoice',
     ]) expect(source).toContain(prop);
 
     expect(source).toContain('onTravel(station.id)');
@@ -127,8 +130,19 @@ describe('Directions Result safe view extraction', () => {
     ]) {
       expect(executable, forbiddenIdentifier).not.toMatch(new RegExp(`\\b${forbiddenIdentifier}\\b`));
     }
-    // setTimeout is the browser timer that releases the checklist download, not a state setter.
-    expect(executable).not.toMatch(/\bset(?!Timeout\b)[A-Z][A-Za-z0-9_]*\b/);
+    // The form draft and focus card position are local to separate components.
+    // Neither component receives a host setter or shares the other’s local state.
+    const start = executable.indexOf('function DirectionsStepGuide(');
+    const editor = executable.slice(executable.indexOf('function DirectionsBoardResponse('), start);
+    const guide = executable.slice(start, executable.indexOf('function DirectionsResultView('));
+    expect(editor).toContain('const [mode, setMode] = React.useState(');
+    expect(editor).toContain('const [answer, setAnswer] = React.useState(');
+    expect(guide).toContain('function DirectionsStepGuide({ html, guide, tr })');
+    expect(guide).toContain('const [index, setIndex] = React.useState(0)');
+    expect(guide).not.toMatch(/\b(?:onToggleManual|onBoardResponse|onChoose|onTravel)\b/);
+    const outside = executable.replace(editor, editor.replace(/\b(?:setAnswer|setMode)\b/g, ''))
+      .replace(guide, guide.replace(/\bsetIndex\b/g, ''));
+    expect(outside).not.toMatch(/\bset(?!Timeout\b)[A-Z][A-Za-z0-9_]*\b/);
     expect(executable).not.toMatch(/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|loadModule)\b/);
   });
 
@@ -145,6 +159,7 @@ describe('Directions Result safe view extraction', () => {
       expect(shell, file).not.toContain('const _mapW = Math.max(340');
       expect(shell, file).not.toContain("<g key={it.id} onClick={() => _travelTo(it)}");
       expect(shell, file).toContain('_alloStudentSafeResources(historyItems)');
+      expect(shell, file).toContain('orderedIds: props.orderedIds');
       expect(shell, file).toContain('_alloEvaluateObjectives(normalized.objectives');
       expect(shell, file).toContain('sanitizeHtml(String(parsedBody || \'\'))');
       expect(shell, file).toContain("storageDB.get('allo_directions_progress_v1')");
@@ -161,12 +176,14 @@ describe('Directions Result safe view extraction', () => {
     expect(seamEnd).toBeGreaterThan(seamStart);
     expect(seam).toContain('_alloBuildDirectionsResultAdapter({');
     expect(seam).toContain('{...adapter.viewProps}');
-    for (const callback of ['onToggleMap', 'onTravel', 'onChoose', 'onToggleManual']) {
+    for (const callback of ['onToggleMap', 'onTravel', 'onChoose', 'onToggleManual', 'onPaperChoice', 'onBoardResponse']) {
       expect(seam).toContain(callback);
     }
     expect(seam).toContain('stationById.get(resolveDirectionsId(value))');
     expect(seam).toContain('choiceById.get(resolveDirectionsId(value))');
-    expect(seam).toContain('goalById.has(goalId)');
+    expect(seam).toContain('const goal = adapter.goalById.get(goalId)');
+    expect(seam).toContain("goal?.kind === 'manual' && !goal.boardGoal");
+    expect(seam).toContain('_alloUpdateBoardProgress(');
     expect(seam).not.toMatch(/\b(?:history|directionsProgress|generatedContent|setShowQuestMap|setDirectionsChoiceSelection)=\{/);
   });
 

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src 'self' https:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Side-by-Side Viewer — USM &amp; University of Maine System Companion Kit</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;padding:1.5rem;background:#f8fafc;color:#0f172a;line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#0f2942;color:#fff;padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem}
+  a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;margin:1rem 0}
+  select,button{padding:0.45rem 0.7rem;border:1px solid #64748b;border-radius:7px;background:#fff;color:#0f172a;font-size:0.9rem;cursor:pointer;max-width:100%}
+  select{min-width:0}
+  button[aria-pressed="true"]{background:#0f2942;color:#fff;border-color:#0f2942}
+  .meta-strip{display:flex;flex-wrap:wrap;gap:0.4rem 0.75rem;align-items:center;margin:0 0 0.75rem;padding:0.55rem 0.85rem;background:#fff;border:1px solid #cbd5e1;border-radius:8px;font-size:0.84rem;color:#334155}
+  .meta-pill{display:inline-block;padding:0.12rem 0.5rem;border-radius:999px;background:#f1f5f9;color:#1e293b;font-weight:600;border:1px solid #cbd5e1}
+  .meta-pill.warn{background:#fef3c7;color:#78350f;border-color:#d97706}
+  .meta-dl{display:inline-flex;align-items:center;padding:0.14rem 0.55rem;border-radius:999px;background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe;font-weight:600;text-decoration:none;font-size:0.82rem}
+  .meta-dl:hover{background:#e0e7ff}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;min-height:560px}
+  .pane-head{display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;margin-bottom:0.35rem}
+  @media(max-width:900px){.split{grid-template-columns:1fr}}
+  iframe{width:100%;height:560px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.82rem;font-weight:700}
+  .badge.pass{background:#dcfce7;color:#166534}
+  .badge.fail{background:#fee2e2;color:#991b1b}
+  .badge.unverified{background:#fef3c7;color:#78350f;border:1px solid #d97706}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.badge,.meta-strip,.meta-pill,.meta-dl,iframe{border:1px solid CanvasText}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid Highlight}}
+  @media print{.skip-nav,.skip-link,.toolbar button{display:none!important}body{background:#fff;padding:0}}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+<main id="main-content">
+  <p><a href="index.html">&larr; Back to USM &amp; University of Maine System Companion Kit Pilot Hub</a></p>
+  <h1>Side-by-Side &amp; Full Screen-Reader Viewer — USM &amp; University of Maine System Companion Kit</h1>
+  <div class="toolbar">
+    <label for="docSel"><strong>Document:</strong></label>
+    <select id="docSel"></select>
+    <button type="button" id="prevDocBtn" aria-label="Previous document">&larr; Prev</button>
+    <button type="button" id="nextDocBtn" aria-label="Next document">Next &rarr;</button>
+    <button type="button" id="modeHtml" aria-pressed="true">Accessible HTML</button>
+    <button type="button" id="modePdf" aria-pressed="false">Tagged PDF/UA</button>
+    <button type="button" id="modeSr" aria-pressed="false" hidden>Screen-Reader Transcript</button>
+    <span id="scoreBadge" class="badge unverified" hidden></span>
+    <span id="status" role="status" aria-live="polite">Loading showcase_summary.json...</span>
+  </div>
+  <div id="docMetaStrip" class="meta-strip" hidden aria-label="Selected document verification details"></div>
+  <p style="margin:0 0 0.75rem;font-size:0.86rem;color:#475569">Note: HTML preview frames disable embedded scripts for security while PDF frames render with your browser&rsquo;s built-in PDF viewer; use <strong>Open directly</strong> to test interactive controls such as low-vision reading toolbars.</p>
+  <div class="split">
+    <div>
+      <div class="pane-head"><strong>Original Document</strong><a id="leftOpen" href="#" hidden target="_blank" rel="noopener">Open directly</a></div>
+      <iframe id="leftFrame" title="Original document preview"></iframe>
+    </div>
+    <div>
+      <div class="pane-head"><strong>Remediated Preview</strong><a id="rightOpen" href="#" hidden target="_blank" rel="noopener">Open directly</a></div>
+      <iframe id="rightFrame" title="Remediated accessible document preview" sandbox="allow-same-origin allow-downloads"></iframe>
+    </div>
+  </div>
+</main>
+<script id="showcase-data" type="application/json">{"schema":"alloflow.showcase_portal.v1","generatedAt":"2026-12-27T03:29:35.685Z","orgName":"USM \u0026 University of Maine System Companion Kit","totalDocs":4,"verifiedAfterCount":4,"unverifiedAfterCount":0,"validatorResultsCount":4,"zeroFailureCount":4,"humanReviewedCount":0,"needsReviewCount":4,"totalOrigFailed":1137,"totalPassed":157769,"totalFailed":0,"formatCounts":{"html":4,"pdf":4,"largePrint":4,"brf":4,"epub":4,"docx":4,"markdown":4,"audio":0,"beforeAfter":4,"report":4},"results":[{"id":"ums_ict_accessibility_terms","title":"University of Maine System - Information and Communications Technology Accessibility Policy: Terms \u0026 Definitions","category":"Higher Education (USM / UMS)","pages":2,"origFailedChecks":10,"newFailedChecks":0,"newPassedChecks":16887,"pdfUaProfile":"PDF/UA-2","axeViolations":0,"humanReviewed":false,"needsReview":true,"lang":"en","hasMathMl":false,"localOriginal":"remediated_documents/ums_ict_accessibility_terms/01_ORIGINAL_UMS-IT-Accessibility-Policy-Terms-and-Definitions.pdf","relHtml":"remediated_documents/ums_ict_accessibility_terms/03_ACCESSIBLE_WEB_VERSION.html","relPdf":"remediated_documents/ums_ict_accessibility_terms/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf","relLargePrint":"remediated_documents/ums_ict_accessibility_terms/06_LARGE_PRINT_18PT.html","relBeforeAfter":"remediated_documents/ums_ict_accessibility_terms/07_BEFORE_AFTER_TRANSCRIPT.html","relBrf":"remediated_documents/ums_ict_accessibility_terms/08_BRAILLE_GRADE1.brf","relMarkdown":"remediated_documents/ums_ict_accessibility_terms/09_MARKDOWN.md","relReport":"remediated_documents/ums_ict_accessibility_terms/05_ACCESSIBILITY_CHECK_REPORT.html","relEpub":"remediated_documents/ums_ict_accessibility_terms/10_EBOOK_EPUB3.epub","relDocx":"remediated_documents/ums_ict_accessibility_terms/11_WORD_EDITION.docx","relAudio":"","sourceUrl":"","stage1Fails":0,"stage1Warns":1},{"id":"usm_bio109_syllabus","title":"University of Southern Maine - BIO 109: Biological Principles III Course Syllabus (Fall 2022)","category":"Higher Education (USM / UMS)","pages":10,"origFailedChecks":11,"newFailedChecks":0,"newPassedChecks":93509,"pdfUaProfile":"PDF/UA-2","axeViolations":0,"humanReviewed":false,"needsReview":true,"lang":"en","hasMathMl":false,"localOriginal":"remediated_documents/usm_bio109_syllabus/01_ORIGINAL_USM-BIO-109-Syllabus-F22.pdf","relHtml":"remediated_documents/usm_bio109_syllabus/03_ACCESSIBLE_WEB_VERSION.html","relPdf":"remediated_documents/usm_bio109_syllabus/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf","relLargePrint":"remediated_documents/usm_bio109_syllabus/06_LARGE_PRINT_18PT.html","relBeforeAfter":"remediated_documents/usm_bio109_syllabus/07_BEFORE_AFTER_TRANSCRIPT.html","relBrf":"remediated_documents/usm_bio109_syllabus/08_BRAILLE_GRADE1.brf","relMarkdown":"remediated_documents/usm_bio109_syllabus/09_MARKDOWN.md","relReport":"remediated_documents/usm_bio109_syllabus/05_ACCESSIBILITY_CHECK_REPORT.html","relEpub":"remediated_documents/usm_bio109_syllabus/10_EBOOK_EPUB3.epub","relDocx":"remediated_documents/usm_bio109_syllabus/11_WORD_EDITION.docx","relAudio":"","sourceUrl":"","stage1Fails":0,"stage1Warns":0},{"id":"usm_disability_provider_form","title":"University of Southern Maine Disability Services Center - Documentation Provider Form (Academic and Housing Accommodations, July 2023)","category":"Higher Education (USM / UMS)","pages":3,"origFailedChecks":48,"newFailedChecks":0,"newPassedChecks":28377,"pdfUaProfile":"PDF/UA-2","axeViolations":0,"humanReviewed":false,"needsReview":true,"lang":"en","hasMathMl":false,"livePdfWidgets":118,"localOriginal":"remediated_documents/usm_disability_provider_form/01_ORIGINAL_USM-Documentation-Provider-Form-July-2023.pdf","relHtml":"remediated_documents/usm_disability_provider_form/03_ACCESSIBLE_WEB_VERSION.html","relPdf":"remediated_documents/usm_disability_provider_form/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf","relLargePrint":"remediated_documents/usm_disability_provider_form/06_LARGE_PRINT_18PT.html","relBeforeAfter":"remediated_documents/usm_disability_provider_form/07_BEFORE_AFTER_TRANSCRIPT.html","relBrf":"remediated_documents/usm_disability_provider_form/08_BRAILLE_GRADE1.brf","relMarkdown":"remediated_documents/usm_disability_provider_form/09_MARKDOWN.md","relReport":"remediated_documents/usm_disability_provider_form/05_ACCESSIBILITY_CHECK_REPORT.html","relEpub":"remediated_documents/usm_disability_provider_form/10_EBOOK_EPUB3.epub","relDocx":"remediated_documents/usm_disability_provider_form/11_WORD_EDITION.docx","relAudio":"","sourceUrl":"","stage1Fails":0,"stage1Warns":1},{"id":"usm_spanish_early_college","title":"University of Southern Maine - Early College \u0026 Concurrent Enrollment Summary Sheet (Spanish)","category":"Higher Education (USM / UMS)","pages":3,"origFailedChecks":1068,"newFailedChecks":0,"newPassedChecks":18996,"pdfUaProfile":"PDF/UA-2","axeViolations":0,"humanReviewed":false,"needsReview":true,"lang":"es","hasMathMl":false,"localOriginal":"remediated_documents/usm_spanish_early_college/01_ORIGINAL_USM-SPANISH-EarlyCollegesummarysheet.pdf","relHtml":"remediated_documents/usm_spanish_early_college/03_ACCESSIBLE_WEB_VERSION.html","relPdf":"remediated_documents/usm_spanish_early_college/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf","relLargePrint":"remediated_documents/usm_spanish_early_college/06_LARGE_PRINT_18PT.html","relBeforeAfter":"remediated_documents/usm_spanish_early_college/07_BEFORE_AFTER_TRANSCRIPT.html","relBrf":"remediated_documents/usm_spanish_early_college/08_BRAILLE_GRADE1.brf","relMarkdown":"remediated_documents/usm_spanish_early_college/09_MARKDOWN.md","relReport":"remediated_documents/usm_spanish_early_college/05_ACCESSIBILITY_CHECK_REPORT.html","relEpub":"remediated_documents/usm_spanish_early_college/10_EBOOK_EPUB3.epub","relDocx":"remediated_documents/usm_spanish_early_college/11_WORD_EDITION.docx","relAudio":"","sourceUrl":"","stage1Fails":0,"stage1Warns":0}]}</script>
+<script>
+function safeSrc(raw) {
+  var s = String(raw || '').trim();
+  if (!s || /[\x00-\x1f\x7f]/.test(s)) return 'about:blank';
+  var d = s;
+  for (var i = 0; i < 2; i++) {
+    try { var n = decodeURIComponent(d); if (n === d) break; d = n; } catch (_) { return 'about:blank'; }
+  }
+  if (/[\x00-\x1f\x7f]/.test(d)) return 'about:blank';
+  var compact = s.replace(/\s+/g, '');
+  var compactDec = d.replace(/\s+/g, '');
+  if (/^https:\/\//i.test(compact)) {
+    return /(?:^|[/\\])\.\.(?:[/\\]|$)/.test(d) ? 'about:blank' : s;
+  }
+  if (
+    /^[a-z][a-z0-9+.-]*:/i.test(compact) ||
+    /^[a-z][a-z0-9+.-]*:/i.test(compactDec) ||
+    compact.indexOf('//') === 0 ||
+    compactDec.indexOf('//') === 0 ||
+    /^[/\\]/.test(s) ||
+    /^[/\\]/.test(d) ||
+    /(?:^|[/\\])\.\.(?:[/\\]|$)/.test(s) ||
+    /(?:^|[/\\])\.\.(?:[/\\]|$)/.test(d)
+  ) return 'about:blank';
+  var pPart = s, qPart = '', hPart = '';
+  var hi = pPart.lastIndexOf('#');
+  if (hi !== -1) {
+    var bh = pPart.slice(0, hi), ah = pPart.slice(hi + 1);
+    var isFrag = hi === 0 || (ah.indexOf('/') === -1 && ah.indexOf('?') === -1 && !/\.[a-z0-9]{2,5}$/i.test(ah) && (/\.[a-z0-9]{1,8}(?:\?[^#]*)?$/i.test(bh) || bh.slice(-1) === '/'));
+    if (isFrag) { hPart = pPart.slice(hi); pPart = bh; }
+  }
+  var qi = pPart.lastIndexOf('?');
+  if (qi !== -1 && pPart.slice(qi + 1).indexOf('/') === -1) { qPart = pPart.slice(qi); pPart = pPart.slice(0, qi); }
+  return pPart.split('/').map(function (seg) {
+    return seg.replace(/%(?![0-9A-Fa-f]{2})|[^A-Za-z0-9\-._~!$&'()*+,;=:@%]/g, function (ch) { return encodeURIComponent(ch); });
+  }).join('/') + qPart + hPart;
+}
+function isPdfUrl(u) {
+  return typeof u === 'string' && u !== 'about:blank' && /\.pdf(?:[?#]|$)/i.test(u);
+}
+function applyFrameTarget(frameEl, openEl, target) {
+  if (!frameEl) return;
+  if (isPdfUrl(target)) {
+    frameEl.removeAttribute('sandbox');
+  } else {
+    frameEl.setAttribute('sandbox', 'allow-same-origin allow-downloads');
+  }
+  frameEl.src = target;
+  if (openEl) {
+    openEl.hidden = (target === 'about:blank');
+    openEl.href = target;
+  }
+}
+function loadShowcaseSummary() {
+  var inlineEl = document.getElementById('showcase-data');
+  var fallback = null;
+  if (inlineEl && inlineEl.textContent) {
+    try { fallback = JSON.parse(inlineEl.textContent, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
+  }
+  if (window.location && window.location.protocol === 'file:' && fallback) {
+    return Promise.resolve(fallback);
+  }
+  return fetch('showcase_summary.json').then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).catch(function () {
+    if (fallback) return fallback;
+    throw new Error('Could not load showcase_summary.json');
+  });
+}
+loadShowcaseSummary().then(function (d) {
+  var docs = d.results || [];
+  var sel = document.getElementById('docSel');
+  var prevBtn = document.getElementById('prevDocBtn');
+  var nextBtn = document.getElementById('nextDocBtn');
+  var btnHtml = document.getElementById('modeHtml');
+  var btnPdf = document.getElementById('modePdf');
+  var btnSr = document.getElementById('modeSr');
+  var badge = document.getElementById('scoreBadge');
+  var metaStrip = document.getElementById('docMetaStrip');
+  var mode = 'html';
+  document.getElementById('status').textContent = d.totalDocs + ' documents loaded for side-by-side comparison.';
+  docs.forEach(function (item) {
+    var opt = document.createElement('option');
+    opt.value = item.id;
+    opt.textContent = item.title || item.id;
+    sel.appendChild(opt);
+  });
+  function setMode(next) {
+    mode = next;
+    btnHtml.setAttribute('aria-pressed', mode === 'html' ? 'true' : 'false');
+    btnPdf.setAttribute('aria-pressed', mode === 'pdf' ? 'true' : 'false');
+    btnSr.setAttribute('aria-pressed', mode === 'sr' ? 'true' : 'false');
+    show(sel.value);
+  }
+  function syncCompareUrl(id) {
+    try {
+      if (!window.URLSearchParams || !window.history || !window.history.replaceState || window.location.protocol === 'file:') return;
+      var p = new URLSearchParams(window.location.search);
+      if (id) p.set('doc', id); else p.delete('doc');
+      if (mode && mode !== 'html') p.set('mode', mode); else p.delete('mode');
+      var qs = p.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+    } catch (_) {}
+  }
+  function renderDocMeta(cur) {
+    if (!metaStrip) return;
+    while (metaStrip.firstChild) metaStrip.removeChild(metaStrip.firstChild);
+    var pills = [];
+    if (typeof cur.pages === 'number' && isFinite(cur.pages) && cur.pages > 0) pills.push([cur.pages + (cur.pages === 1 ? ' page' : ' pages'), false]);
+    if (cur.pdfUaProfile) pills.push([String(cur.pdfUaProfile), false]);
+    if (typeof cur.axeViolations === 'number' && isFinite(cur.axeViolations)) pills.push(['axe: ' + cur.axeViolations, cur.axeViolations > 0]);
+    if (typeof cur.overflow320Px === 'number' && isFinite(cur.overflow320Px)) pills.push([cur.overflow320Px <= 0 ? '320px reflow: 0px' : ('320px reflow: +' + cur.overflow320Px + 'px'), cur.overflow320Px > 0]);
+    if (typeof cur.stage1Fails === 'number' && cur.stage1Fails > 0) pills.push(['Stage 1 QA: ' + cur.stage1Fails + ' fail(s)', true]);
+    if (typeof cur.stage2Fails === 'number' && cur.stage2Fails > 0) pills.push(['Stage 2 QA: ' + cur.stage2Fails + ' fail(s)', true]);
+    if (cur.sourceFidelity && (cur.sourceFidelity.htmlMatched === false || cur.sourceFidelity.pdfMatched === false)) pills.push(['Source fidelity review needed', true]);
+    if (cur.sourceCoverageNote) pills.push([String(cur.sourceCoverageNote), true]);
+    pills.forEach(function (pair) {
+      var sp = document.createElement('span');
+      sp.className = 'meta-pill' + (pair[1] ? ' warn' : '');
+      sp.textContent = pair[0];
+      metaStrip.appendChild(sp);
+    });
+    var dlFormats = [
+      [cur.relEpub, 'Download EPUB 3', 'EPUB 3'],
+      [cur.relDocx, 'Download Word (.docx)', 'Word (.docx)'],
+    ];
+    dlFormats.forEach(function (entry) {
+      var safeHref = safeSrc(entry[0]);
+      if (!safeHref || safeHref === 'about:blank') return;
+      var dl = document.createElement('a');
+      dl.className = 'meta-dl';
+      dl.href = safeHref;
+      dl.setAttribute('download', '');
+      dl.textContent = entry[1];
+      dl.setAttribute('aria-label', entry[1] + ' for ' + String(cur.title || cur.id || 'selected document'));
+      metaStrip.appendChild(dl);
+    });
+    var reqLink = document.createElement('a');
+    reqLink.href = 'REQUEST_ACCESSIBLE_COPY.html?doc=' + encodeURIComponent(String(cur.title || cur.id || ''));
+    reqLink.textContent = 'Request alternate format';
+    reqLink.style.marginInlineStart = 'auto';
+    reqLink.style.fontWeight = '600';
+    metaStrip.appendChild(reqLink);
+    metaStrip.hidden = false;
+  }
+  function show(id, skipUrl) {
+    var curIdx = docs.findIndex(function (x) { return x.id === id; });
+    if (curIdx < 0) curIdx = 0;
+    var cur = docs[curIdx];
+    if (!cur) return;
+    sel.value = cur.id;
+    if (prevBtn) prevBtn.disabled = (docs.length <= 1);
+    if (nextBtn) nextBtn.disabled = (docs.length <= 1);
+    btnSr.hidden = !cur.relBeforeAfter;
+    if (mode === 'sr' && !cur.relBeforeAfter) {
+      mode = 'html';
+      btnHtml.setAttribute('aria-pressed', 'true');
+      btnPdf.setAttribute('aria-pressed', 'false');
+      btnSr.setAttribute('aria-pressed', 'false');
+    }
+    var leftTarget = safeSrc(cur.localOriginal || cur.sourceUrl);
+    applyFrameTarget(document.getElementById('leftFrame'), document.getElementById('leftOpen'), leftTarget);
+    var rightTarget = safeSrc(mode === 'sr' ? cur.relBeforeAfter : (mode === 'pdf' ? (cur.relPdf || cur.relHtml) : (cur.relHtml || cur.relPdf)));
+    applyFrameTarget(document.getElementById('rightFrame'), document.getElementById('rightOpen'), rightTarget);
+    if (cur.origFailedChecks != null || cur.newPassedChecks != null || cur.newFailedChecks != null) {
+      var hasFailNum = typeof cur.newFailedChecks === 'number' && isFinite(cur.newFailedChecks) && cur.newFailedChecks >= 0;
+      var hasPassNum = typeof cur.newPassedChecks === 'number' && isFinite(cur.newPassedChecks) && cur.newPassedChecks >= 0;
+      badge.className = 'badge ' + (!hasFailNum ? 'unverified' : (cur.newFailedChecks > 0 ? 'fail' : 'pass'));
+      badge.hidden = false;
+      badge.textContent = (cur.origFailedChecks != null ? (cur.origFailedChecks + ' baseline fails -> ') : '')
+        + (hasFailNum ? cur.newFailedChecks + ' failed' : 'unverified failed count')
+        + (hasPassNum ? ' / ' + cur.newPassedChecks + ' passed' : '')
+        + (cur.humanReviewed === true ? ' · Human review recorded' : ' · Human review pending')
+        + (cur.humanReviewed === true && cur.needsReview ? ' · Further review needed' : '');
+    } else {
+      badge.hidden = true;
+    }
+    renderDocMeta(cur);
+    if (!skipUrl) syncCompareUrl(cur.id);
+  }
+  btnHtml.addEventListener('click', function () { setMode('html'); });
+  btnPdf.addEventListener('click', function () { setMode('pdf'); });
+  btnSr.addEventListener('click', function () { setMode('sr'); });
+  sel.addEventListener('change', function () { show(sel.value); });
+  if (prevBtn) prevBtn.addEventListener('click', function () {
+    if (!docs.length) return;
+    var i = docs.findIndex(function (x) { return x.id === sel.value; });
+    var nextIdx = (i <= 0 ? docs.length - 1 : i - 1);
+    show(docs[nextIdx].id);
+  });
+  if (nextBtn) nextBtn.addEventListener('click', function () {
+    if (!docs.length) return;
+    var i = docs.findIndex(function (x) { return x.id === sel.value; });
+    var nextIdx = (i < 0 || i >= docs.length - 1 ? 0 : i + 1);
+    show(docs[nextIdx].id);
+  });
+  var initParams = new URLSearchParams(location.search);
+  var initMode = initParams.get('mode');
+  if (initMode === 'pdf' || initMode === 'sr') {
+    mode = initMode;
+    btnHtml.setAttribute('aria-pressed', 'false');
+    btnPdf.setAttribute('aria-pressed', mode === 'pdf' ? 'true' : 'false');
+    btnSr.setAttribute('aria-pressed', mode === 'sr' ? 'true' : 'false');
+  }
+  show(initParams.get('doc'), true);
+}).catch(function () {
+  var st = document.getElementById('status');
+  if (st) st.textContent = 'Unable to load document catalog.';
+});
+</script>
+</body>
+</html>

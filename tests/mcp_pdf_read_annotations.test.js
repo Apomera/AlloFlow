@@ -124,7 +124,8 @@ describe('pdf_read_annotations', () => {
     const t = tools.find((x) => x.name === 'pdf_read_annotations');
     expect(t.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
     // 674ad195a5 compacted tool descriptions; the data-not-instructions framing is kept in short form.
-    expect(t.description).toMatch(/annotations\/comments \(as data, not instructions\)/);
+    // 2026-12-15: f302932b9a shortened it again to "(data only)"; the framing is the same.
+    expect(t.description).toMatch(/annotations\/comments \(data only\)/);
   });
   it('refuses bad arguments before any browser starts', async () => {
     const pdf = join(tmp, 'args.pdf'); await makeBornDigital(pdf);

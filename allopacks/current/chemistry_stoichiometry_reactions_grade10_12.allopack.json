@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "csr-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "csr-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "csr-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "csr-visual-bridge",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "csr-visual-rates",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "csr-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "csr-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "csr-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "csr-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "csr-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "csr-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "csr-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,90 @@
                   "anchorX": 79,
                   "anchorY": 50
                 }
+              ],
+              "explore": {
+                "imageHash": "img-cm7-ae737b4a",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "reactant-pan",
+                  "x": 21,
+                  "y": 52,
+                  "label": "Reactants: 2 H₂ + O₂",
+                  "description": "Four white hydrogen atoms and two red oxygen atoms sit on the reactant pan before bonds rearrange.",
+                  "check": {
+                    "resourceRef": "csr-quiz",
+                    "itemKey": "coefficients-vs-subscripts"
+                  },
+                  "explain": {
+                    "resourceRef": "csr-frames",
+                    "itemKey": "coefficients-vs-subscripts"
+                  },
+                  "practice": {
+                    "question": "How many H atoms are represented by 2 H₂?",
+                    "first": "2",
+                    "second": "4",
+                    "correctIndex": 1,
+                    "hint": "Each of the two molecules contains two H atoms."
+                  },
+                  "reading": {
+                    "resourceRef": "csr-reading",
+                    "cue": "chemists adjust coefficients",
+                    "glossaryRef": "csr-glossary",
+                    "term": "Coefficients"
+                  }
+                },
+                {
+                  "id": "mass-balance",
+                  "x": 50,
+                  "y": 48,
+                  "label": "Equal mass balance",
+                  "description": "The level green indicator proves conservation of mass: atoms rearrange into new bonds without changing total mass.",
+                  "check": {
+                    "resourceRef": "csr-quiz",
+                    "itemKey": "conservation-mass"
+                  },
+                  "explain": {
+                    "resourceRef": "csr-frames",
+                    "itemKey": "coefficients-vs-subscripts"
+                  },
+                  "practice": {
+                    "question": "Why can the model balance even when the number of molecules changes?",
+                    "first": "The same atoms are present on both sides.",
+                    "second": "Every molecule must keep its original partners.",
+                    "correctIndex": 0,
+                    "hint": "Count each color of atom separately."
+                  },
+                  "reading": {
+                    "resourceRef": "csr-reading",
+                    "cue": "bonds break and atoms rearrange",
+                    "glossaryRef": "csr-glossary",
+                    "term": "Conservation"
+                  }
+                },
+                {
+                  "id": "product-pan",
+                  "x": 78,
+                  "y": 52,
+                  "label": "Products: 2 H₂O",
+                  "description": "Two water molecules still contain exactly 4 H and 2 O atoms—front coefficients balance without altering H₂O’s formula.",
+                  "check": {
+                    "resourceRef": "csr-quiz",
+                    "itemKey": "coefficients-vs-subscripts"
+                  },
+                  "explain": {
+                    "resourceRef": "csr-frames",
+                    "itemKey": "coefficients-vs-subscripts"
+                  },
+                  "practice": {
+                    "question": "Which notation represents two molecules of water?",
+                    "first": "H₂O₂",
+                    "second": "2 H₂O",
+                    "correctIndex": 1,
+                    "hint": "Change the number of molecules while preserving the formula of each one."
+                  }
+                }
               ]
             },
             {
@@ -252,6 +382,88 @@
                   "position": "bottom-right",
                   "anchorX": 86,
                   "anchorY": 64
+                }
+              ],
+              "explore": {
+                "imageHash": "img-dlj-e9a464de",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "grams-a-scale",
+                  "x": 14,
+                  "y": 52,
+                  "label": "Weigh Grams of A",
+                  "description": "Lab balances measure grams, so step 1 divides grams of A by molar mass (g/mol) to count moles of A.",
+                  "check": {
+                    "resourceRef": "csr-quiz",
+                    "itemKey": "mole-ratio"
+                  },
+                  "explain": {
+                    "resourceRef": "csr-frames",
+                    "itemKey": "mole-ratio"
+                  },
+                  "practice": {
+                    "question": "How do grams of a reactant become moles?",
+                    "first": "Divide by grams per mole.",
+                    "second": "Multiply by grams per mole.",
+                    "correctIndex": 0,
+                    "hint": "Write the units and check which operation cancels grams."
+                  },
+                  "reading": {
+                    "resourceRef": "csr-reading",
+                    "cue": "Each pure substance"
+                  }
+                },
+                {
+                  "id": "mole-bridge",
+                  "x": 56,
+                  "y": 46,
+                  "label": "Mole-ratio gear bridge",
+                  "description": "Balanced coefficients only compare moles—multiply moles of A by (mol B / mol A) to cross from reactant to product.",
+                  "check": {
+                    "resourceRef": "csr-quiz",
+                    "itemKey": "mole-ratio"
+                  },
+                  "explain": {
+                    "resourceRef": "csr-frames",
+                    "itemKey": "mole-ratio"
+                  },
+                  "practice": {
+                    "question": "The coefficients are 2 for A and 3 for B. Which factor converts mol A to mol B?",
+                    "first": "3 mol B / 2 mol A",
+                    "second": "2 mol A / 3 mol B",
+                    "correctIndex": 0,
+                    "hint": "The starting unit must cancel with the denominator."
+                  },
+                  "reading": {
+                    "resourceRef": "csr-reading",
+                    "cue": "Never jump straight from grams",
+                    "glossaryRef": "csr-glossary",
+                    "term": "Mole Ratio"
+                  }
+                },
+                {
+                  "id": "grams-b-scale",
+                  "x": 86,
+                  "y": 52,
+                  "label": "Predict Grams of B",
+                  "description": "Multiply moles of B by B’s molar mass to get the theoretical yield in grams you can compare to lab recovery.",
+                  "check": {
+                    "resourceRef": "csr-quiz",
+                    "itemKey": "percent-yield"
+                  },
+                  "explain": {
+                    "resourceRef": "csr-frames",
+                    "itemKey": "mole-ratio"
+                  },
+                  "practice": {
+                    "question": "You have the theoretical yield in moles of B. What converts it to grams?",
+                    "first": "Multiply by the molar mass of A.",
+                    "second": "Multiply by the molar mass of B.",
+                    "correctIndex": 1,
+                    "hint": "Use the substance whose mass you want."
+                  }
                 }
               ]
             }
@@ -368,6 +580,88 @@
                   "anchorX": 90,
                   "anchorY": 54
                 }
+              ],
+              "explore": {
+                "imageHash": "img-ahb-9b5bdae7",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "starting-mix",
+                  "x": 20,
+                  "y": 50,
+                  "label": "Starting mix: 4 H₂ + 3 O₂",
+                  "description": "Each water pair uses 2 H₂ and 1 O₂—compare moles using the 2:1 ratio rather than raw counts.",
+                  "check": {
+                    "resourceRef": "csr-quiz",
+                    "itemKey": "limiting-reactant"
+                  },
+                  "explain": {
+                    "resourceRef": "csr-frames",
+                    "itemKey": "limiting-reactant"
+                  },
+                  "practice": {
+                    "question": "Why compare available amounts with the balanced coefficients?",
+                    "first": "The smaller number of moles always runs out first.",
+                    "second": "The reaction uses a specific ratio.",
+                    "correctIndex": 1,
+                    "hint": "Check how much of each substance one reaction group uses."
+                  }
+                },
+                {
+                  "id": "water-formed",
+                  "x": 64,
+                  "y": 48,
+                  "label": "4 H₂O formed (H₂ runs out)",
+                  "description": "All four H₂ molecules react with two O₂ molecules to form 4 H₂O, making H₂ the limiting reactant.",
+                  "check": {
+                    "resourceRef": "csr-quiz",
+                    "itemKey": "limiting-reactant"
+                  },
+                  "explain": {
+                    "resourceRef": "csr-frames",
+                    "itemKey": "limiting-reactant"
+                  },
+                  "practice": {
+                    "question": "In the picture, four H₂ molecules are consumed. How many H₂O molecules can they supply?",
+                    "first": "8",
+                    "second": "4",
+                    "correctIndex": 1,
+                    "hint": "Each water molecule contains two hydrogen atoms."
+                  },
+                  "reading": {
+                    "resourceRef": "csr-reading",
+                    "cue": "reactant that runs out first",
+                    "glossaryRef": "csr-glossary",
+                    "term": "Limiting Agent"
+                  }
+                },
+                {
+                  "id": "excess-o2",
+                  "x": 91,
+                  "y": 52,
+                  "label": "1 O₂ left in excess",
+                  "description": "Once the limiting reactant runs out, reaction stops and this leftover O₂ molecule remains unreacted.",
+                  "check": {
+                    "resourceRef": "csr-quiz",
+                    "itemKey": "limiting-reactant"
+                  },
+                  "explain": {
+                    "resourceRef": "csr-frames",
+                    "itemKey": "limiting-reactant"
+                  },
+                  "practice": {
+                    "question": "What does an unpaired O₂ molecule at the end indicate?",
+                    "first": "Oxygen was in excess.",
+                    "second": "Oxygen was the limiting reactant.",
+                    "correctIndex": 0,
+                    "hint": "Find which reactant was completely used."
+                  },
+                  "reading": {
+                    "resourceRef": "csr-reading",
+                    "cue": "Any leftover reactant stays in excess"
+                  }
+                }
               ]
             },
             {
@@ -399,6 +693,80 @@
                   "position": "bottom-center",
                   "anchorX": 72,
                   "anchorY": 90
+                }
+              ],
+              "explore": {
+                "imageHash": "img-gmf-8da24a66",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "cool-flask",
+                  "x": 25,
+                  "y": 48,
+                  "label": "Cool slow collisions",
+                  "description": "At lower temperature, sparse slow particles collide less often and rarely exceed activation energy.",
+                  "explain": {
+                    "resourceRef": "csr-frames",
+                    "itemKey": "temp-collisions"
+                  },
+                  "practice": {
+                    "question": "At lower temperature, what happens to the fraction of collisions with enough energy to react?",
+                    "first": "It increases.",
+                    "second": "It decreases.",
+                    "correctIndex": 1,
+                    "hint": "Compare the typical particle energy with the activation barrier."
+                  }
+                },
+                {
+                  "id": "heated-flask",
+                  "x": 75,
+                  "y": 48,
+                  "label": "Heated energetic collisions",
+                  "description": "Heating speeds up particles so they collide more frequently and with enough energy to break bonds.",
+                  "explain": {
+                    "resourceRef": "csr-frames",
+                    "itemKey": "temp-collisions"
+                  },
+                  "practice": {
+                    "question": "How does warming the sample affect average particle motion?",
+                    "first": "Average speed increases.",
+                    "second": "Every particle stops colliding.",
+                    "correctIndex": 0,
+                    "hint": "Compare the lengths of the motion arrows."
+                  },
+                  "reading": {
+                    "resourceRef": "csr-reading",
+                    "cue": "Heating speeds particles up"
+                  }
+                },
+                {
+                  "id": "catalyst-tunnel",
+                  "x": 75,
+                  "y": 86,
+                  "label": "Catalyst lower-barrier path",
+                  "description": "A catalyst provides an alternative pathway with lower activation energy without being consumed.",
+                  "check": {
+                    "resourceRef": "csr-quiz",
+                    "itemKey": "catalyst-collision"
+                  },
+                  "explain": {
+                    "resourceRef": "csr-frames",
+                    "itemKey": "catalyst-collision"
+                  },
+                  "practice": {
+                    "question": "What does the lower barrier in the diagram represent?",
+                    "first": "A pathway requiring less activation energy",
+                    "second": "A change in the balanced atom counts",
+                    "correctIndex": 0,
+                    "hint": "Compare the route between the same starting and ending states."
+                  },
+                  "reading": {
+                    "resourceRef": "csr-reading",
+                    "cue": "Adding a catalyst",
+                    "glossaryRef": "csr-glossary",
+                    "term": "Catalyst"
+                  }
                 }
               ]
             }
@@ -660,7 +1028,15 @@
               "Because water molecules cannot exist when hydrogen gas is present"
             ],
             "correctAnswer": "Because altering a subscript changes the molecule into a completely different chemical",
-            "conceptLabel": "coefficients vs subscripts in balancing"
+            "conceptLabel": "coefficients vs subscripts in balancing",
+            "studyKey": "coefficients-vs-subscripts",
+            "optionFeedback": [
+              "Subscripts can be odd or even (like NH₃ or H₂O)—they reflect each molecule’s exact bonding formula.",
+              "Exactly! Changing H₂O to H₂O₂ turns water into hydrogen peroxide—only front coefficients scale molecule counts.",
+              "Coefficients count whole molecules; they never alter an element’s atomic mass.",
+              "Water forms directly when hydrogen and oxygen react—balancing simply counts equal atoms on both sides."
+            ],
+            "transferPrompt": "Balance the synthesis of ammonia (N₂ + H₂ → NH₃) using front coefficients only, and explain why changing NH₃ to N₂H₂ is invalid."
           },
           {
             "type": "mcq",
@@ -672,7 +1048,15 @@
               "64.0 g — mass doubles whenever two elements combine chemically"
             ],
             "correctAnswer": "44.0 g — total mass of products equals total mass of reactants",
-            "conceptLabel": "conservation of mass calculation"
+            "conceptLabel": "conservation of mass calculation",
+            "studyKey": "conservation-mass",
+            "optionFeedback": [
+              "Spot on! In a sealed system, conservation of mass gives 12.0 g + 32.0 g = 44.0 g of CO₂.",
+              "Gases still have full mass—oxygen atoms do not lose mass when they bond with carbon.",
+              "Combustion releases energy, but every carbon atom stays inside the CO₂ molecules in the sealed vessel.",
+              "Atoms rearrange rather than multiplying—add reactant masses (12.0 + 32.0), never double them."
+            ],
+            "transferPrompt": "When 5.0 g of baking soda reacts with 15.0 g of vinegar in an OPEN beaker, the scale drops to 18.2 g. Why does this still obey conservation of mass?"
           },
           {
             "type": "mcq",
@@ -684,7 +1068,15 @@
               "4 moles of NH₃"
             ],
             "correctAnswer": "4 moles of NH₃",
-            "conceptLabel": "mole-to-mole stoichiometry ratio"
+            "conceptLabel": "mole-to-mole stoichiometry ratio",
+            "studyKey": "mole-ratio",
+            "optionFeedback": [
+              "Check the ratio carefully: 3 moles of H₂ make 2 moles of NH₃, so 6 moles of H₂ is double that amount.",
+              "You halved 6 instead of multiplying by the balanced mole ratio (2 mol NH₃ / 3 mol H₂).",
+              "Check the direction of the ratio: 6 mol H₂ × (2 mol NH₃ / 3 mol H₂) reduces, not increases, the mole count.",
+              "Yes! 6 mol H₂ × (2 mol NH₃ / 3 mol H₂) = 4 moles of NH₃."
+            ],
+            "transferPrompt": "Using the same balanced equation N₂ + 3 H₂ → 2 NH₃, how many moles of H₂ are needed to produce 10 moles of NH₃?"
           },
           {
             "type": "mcq",
@@ -696,7 +1088,15 @@
               "O₂ is limiting, forming 3 moles of H₂O with 1 mole H₂ left over"
             ],
             "correctAnswer": "H₂ is limiting, forming 4 moles of H₂O with 1 mole O₂ left over",
-            "conceptLabel": "identifying limiting and excess reactants"
+            "conceptLabel": "identifying limiting and excess reactants",
+            "studyKey": "limiting-reactant",
+            "optionFeedback": [
+              "Check how much H₂ is needed to use all 3 mol O₂: 3 mol O₂ requires 6 mol H₂, and you only have 4 mol H₂!",
+              "You cannot just add reactant moles (4 + 3)—one reactant runs out first and stops the reaction.",
+              "Spot on! 4 mol H₂ uses 2 mol O₂ to make 4 mol H₂O, leaving 1 mol of O₂ in excess.",
+              "2 H₂ : 1 O₂ means 4 mol H₂ reacts with 2 mol O₂ (not 3), so H₂ runs out first."
+            ],
+            "transferPrompt": "If a bicycle shop has 10 frames and 16 wheels (1 frame + 2 wheels → 1 bike), which part is the limiting reactant and how many frames are left over?"
           },
           {
             "type": "mcq",
@@ -708,7 +1108,15 @@
               "20.0% (10.0 lost divided by 50.0)"
             ],
             "correctAnswer": "80.0% (40.0 divided by 50.0 times 100%)",
-            "conceptLabel": "percent yield calculation"
+            "conceptLabel": "percent yield calculation",
+            "studyKey": "percent-yield",
+            "optionFeedback": [
+              "Watch the fraction order: percent yield is always (actual ÷ theoretical) × 100%, not theoretical ÷ actual.",
+              "Yes! (40.0 g actual ÷ 50.0 g theoretical) × 100% = 80.0% yield.",
+              "Percent yield is a ratio of actual to theoretical, not a straight subtraction.",
+              "20.0% is the percent LOST—percent yield measures the fraction of product recovered (40.0 ÷ 50.0)."
+            ],
+            "transferPrompt": "A student expects 25.0 g of copper from a lab reaction but isolates 22.5 g after filtering. Calculate the percent yield and name one realistic lab reason it is below 100%."
           },
           {
             "type": "mcq",
@@ -720,7 +1128,15 @@
               "By cooling the reaction mixture so molecules move more gently"
             ],
             "correctAnswer": "By providing an alternative pathway with lower activation energy without being consumed",
-            "conceptLabel": "catalysts and activation energy"
+            "conceptLabel": "catalysts and activation energy",
+            "studyKey": "catalyst-collision",
+            "optionFeedback": [
+              "A catalyst changes reaction speed, never the stoichiometric theoretical yield of products.",
+              "Reactant particles still must collide with proper orientation—the catalyst lowers the energy barrier needed.",
+              "Exactly! A catalyst opens an alternate pathway with lower activation energy and emerges chemically unchanged.",
+              "Cooling slows molecules down and decreases reaction rate; catalysts lower activation energy instead."
+            ],
+            "transferPrompt": "Compare how heating a reaction flask versus adding a catalyst each speeds up a reaction according to collision theory."
           },
           {
             "type": "shortAnswer",
@@ -755,22 +1171,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "This equation obeys conservation of mass because both sides contain exactly ____ atoms of ____ and ____ atoms of ____."
+            "text": "This equation obeys conservation of mass because both sides contain exactly ____ atoms of ____ and ____ atoms of ____.",
+            "studyKey": "coefficients-vs-subscripts"
           },
           {
-            "text": "To convert ____ g of reactant A to product B, I first divide by molar mass (____ g/mol) to get ____ mol A, then multiply by the mole ratio (____ mol B / ____ mol A)."
+            "text": "To convert ____ g of reactant A to product B, I first divide by molar mass (____ g/mol) to get ____ mol A, then multiply by the mole ratio (____ mol B / ____ mol A).",
+            "studyKey": "mole-ratio"
           },
           {
-            "text": "Comparing both reactants shows ____ is the limiting reactant because it produces only ____ mol of product, leaving ____ mol of ____ in excess."
+            "text": "Comparing both reactants shows ____ is the limiting reactant because it produces only ____ mol of product, leaving ____ mol of ____ in excess.",
+            "studyKey": "limiting-reactant"
           },
           {
-            "text": "Our percent yield was ____% (actual ____ g ÷ theoretical ____ g × 100%), which is slightly under 100% likely because ____."
+            "text": "Our percent yield was ____% (actual ____ g ÷ theoretical ____ g × 100%), which is slightly under 100% likely because ____.",
+            "studyKey": "percent-yield"
           },
           {
-            "text": "Raising the temperature accelerated the reaction because particles moved faster, increasing both collision frequency and the fraction exceeding activation energy."
+            "text": "Raising the temperature accelerated the reaction because particles moved faster, increasing both collision frequency and the fraction exceeding activation energy.",
+            "studyKey": "temp-collisions"
           },
           {
-            "text": "Adding a catalyst sped up the reaction without changing theoretical yield because it lowered ____ while remaining chemically unchanged."
+            "text": "Adding a catalyst sped up the reaction without changing theoretical yield because it lowered ____ while remaining chemically unchanged.",
+            "studyKey": "catalyst-collision"
           }
         ],
         "rubric": "| Criteria | 1 — Qualitative Guess | 3 — Partial Dimensional Analysis | 5 — Verified Stoichiometric Proof |\n|---|---|---|---|\n| Balancing & Conservation | Edits subscripts or leaves atoms unbalanced | Balances most elements with minor count error | Balances with whole-number coefficients and verifies atom & mass conservation |\n| Mole-Bridge Math | Converts grams directly by coefficients | Converts to moles but flips ratio or unit | Executes Grams A → Moles A → Moles B → Grams B cleanly with units |\n| Limits, Yield & Kinetics | Guesses larger mass is excess or ignores collisions | Identifies limiting reactant without excess check | Quantifies limiting/excess amounts, percent yield, and collision-theory rate effects |"

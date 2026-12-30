@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "sca-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "sca-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "sca-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "sca-visual-circle",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "sca-visual-space",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "sca-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "sca-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "sca-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "sca-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "sca-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "sca-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "sca-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,64 @@
                   "anchorX": 78,
                   "anchorY": 79
                 }
+              ],
+              "explore": {
+                "imageHash": "img-11zz-43eaf9e9",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "choose-a-hello",
+                  "label": "Choose a hello",
+                  "description": "Two classmates greet each other. A wave can say hello from a little way away.",
+                  "x": 19,
+                  "y": 48,
+                  "explain": {
+                    "resourceRef": "sca-frames",
+                    "itemKey": "frame-b772bd2059"
+                  },
+                  "reading": {
+                    "resourceRef": "sca-reading",
+                    "cue": "wave, smile",
+                    "glossaryRef": "sca-glossary",
+                    "term": "Morning Meeting"
+                  },
+                  "practice": {
+                    "question": "Which hello can you give without touching?",
+                    "first": "An elbow bump",
+                    "second": "A wave",
+                    "correctIndex": 1,
+                    "hint": "Look for a greeting you can give across the rug."
+                  }
+                },
+                {
+                  "id": "listen-your-way",
+                  "label": "Listen your way",
+                  "description": "A child holds a star on the rug. Hands can be busy while ears listen.",
+                  "x": 51,
+                  "y": 66,
+                  "check": {
+                    "resourceRef": "sca-quiz",
+                    "itemKey": "question-18ae1d4e64"
+                  },
+                  "explain": {
+                    "resourceRef": "sca-frames",
+                    "itemKey": "frame-9b34ed7e41"
+                  },
+                  "reading": {
+                    "resourceRef": "sca-reading",
+                    "cue": "quiet fidget",
+                    "glossaryRef": "sca-glossary",
+                    "term": "Listening"
+                  },
+                  "practice": {
+                    "question": "Can you listen while you hold a quiet toy?",
+                    "first": "No, your hands must be empty.",
+                    "second": "Yes, if it helps you focus.",
+                    "correctIndex": 1,
+                    "hint": "Think of ways to let a friend finish talking."
+                  }
+                }
               ]
             },
             {
@@ -246,6 +350,68 @@
                   "position": "top-right",
                   "anchorX": 83,
                   "anchorY": 78
+                }
+              ],
+              "explore": {
+                "imageHash": "img-184v-540168cb",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "share-the-tools",
+                  "label": "Share the tools",
+                  "description": "Friends at the table have one cup of art tools. They can make a plan for turns.",
+                  "x": 53,
+                  "y": 60,
+                  "check": {
+                    "resourceRef": "sca-quiz",
+                    "itemKey": "question-928e58850b"
+                  },
+                  "explain": {
+                    "resourceRef": "sca-frames",
+                    "itemKey": "frame-cd92000017"
+                  },
+                  "reading": {
+                    "resourceRef": "sca-reading",
+                    "cue": "Use kind words",
+                    "glossaryRef": "sca-glossary",
+                    "term": "Taking Turns"
+                  },
+                  "practice": {
+                    "question": "What could you say if a friend has the color you need?",
+                    "first": "Can I use it after you?",
+                    "second": "Can I keep it all day?",
+                    "correctIndex": 0,
+                    "hint": "Look for an idea that gives both friends time."
+                  }
+                },
+                {
+                  "id": "care-for-the-room",
+                  "label": "Care for the room",
+                  "description": "The child can put the blocks in their box. This helps everyone find them again.",
+                  "x": 87,
+                  "y": 71,
+                  "check": {
+                    "resourceRef": "sca-quiz",
+                    "itemKey": "question-de74d9184f"
+                  },
+                  "explain": {
+                    "resourceRef": "sca-frames",
+                    "itemKey": "frame-babb14aff6"
+                  },
+                  "reading": {
+                    "resourceRef": "sca-reading",
+                    "cue": "Put blocks, books",
+                    "glossaryRef": "sca-glossary",
+                    "term": "Agreement"
+                  },
+                  "practice": {
+                    "question": "Which plan helps the next builder?",
+                    "first": "Put the blocks together in the box.",
+                    "second": "Hide each block in a new place.",
+                    "correctIndex": 0,
+                    "hint": "Think where a friend will look for blocks tomorrow."
+                  }
                 }
               ]
             }
@@ -348,6 +514,68 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-zt3-8aee7c84",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "space-bubbles",
+                  "label": "Space bubbles",
+                  "description": "Two children can wave while leaving room between them.",
+                  "x": 25,
+                  "y": 54,
+                  "check": {
+                    "resourceRef": "sca-quiz",
+                    "itemKey": "question-19dd84e983"
+                  },
+                  "explain": {
+                    "resourceRef": "sca-frames",
+                    "itemKey": "frame-67742d2c35"
+                  },
+                  "reading": {
+                    "resourceRef": "sca-reading",
+                    "cue": "space bubble around",
+                    "glossaryRef": "sca-glossary",
+                    "term": "Safe Hands"
+                  },
+                  "practice": {
+                    "question": "A friend wants more space. What could you do?",
+                    "first": "Take a step back.",
+                    "second": "Move even closer.",
+                    "correctIndex": 0,
+                    "hint": "Look for the gap between the two blue bubbles."
+                  }
+                },
+                {
+                  "id": "ask-first",
+                  "label": "Ask first",
+                  "description": "The two pink bubbles are close. Each friend can say how much space feels good.",
+                  "x": 77,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "sca-quiz",
+                    "itemKey": "question-19dd84e983"
+                  },
+                  "explain": {
+                    "resourceRef": "sca-frames",
+                    "itemKey": "frame-9b34ed7e41"
+                  },
+                  "reading": {
+                    "resourceRef": "sca-reading",
+                    "cue": "ask before a hug",
+                    "glossaryRef": "sca-glossary",
+                    "term": "Respect"
+                  },
+                  "practice": {
+                    "question": "What could you do before a high-five?",
+                    "first": "Touch first and ask later.",
+                    "second": "Ask and wait for a yes.",
+                    "correctIndex": 1,
+                    "hint": "Each person gets to choose about touch."
+                  }
+                }
               ]
             },
             {
@@ -379,6 +607,68 @@
                   "position": "top-right",
                   "anchorX": 84,
                   "anchorY": 70
+                }
+              ],
+              "explore": {
+                "imageHash": "img-152n-e0efb59d",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "spot-a-classmate",
+                  "label": "Spot a classmate",
+                  "description": "One child watches near the edge of the building area. You can offer a choice.",
+                  "x": 26,
+                  "y": 54,
+                  "check": {
+                    "resourceRef": "sca-quiz",
+                    "itemKey": "question-927f5f2318"
+                  },
+                  "explain": {
+                    "resourceRef": "sca-frames",
+                    "itemKey": "frame-05153dd639"
+                  },
+                  "reading": {
+                    "resourceRef": "sca-reading",
+                    "cue": "edge of play",
+                    "glossaryRef": "sca-glossary",
+                    "term": "Include"
+                  },
+                  "practice": {
+                    "question": "Which words welcome a new builder?",
+                    "first": "Want to help us build?",
+                    "second": "Do you have to stand there?",
+                    "correctIndex": 0,
+                    "hint": "Pick a question that makes room for a friend."
+                  }
+                },
+                {
+                  "id": "build-together",
+                  "label": "Build together",
+                  "description": "Now more children can reach the blocks. Look for a way each person can join.",
+                  "x": 81,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "sca-quiz",
+                    "itemKey": "question-927f5f2318"
+                  },
+                  "explain": {
+                    "resourceRef": "sca-frames",
+                    "itemKey": "frame-05153dd639"
+                  },
+                  "reading": {
+                    "resourceRef": "sca-reading",
+                    "cue": "our whole class makes",
+                    "glossaryRef": "sca-glossary",
+                    "term": "Agreement"
+                  },
+                  "practice": {
+                    "question": "What can help everyone build?",
+                    "first": "Keep the blocks with just one child.",
+                    "second": "Leave blocks where all can reach.",
+                    "correctIndex": 1,
+                    "hint": "Imagine where the next child could add a block."
+                  }
                 }
               ]
             }
@@ -632,7 +922,8 @@
               "So students never have to clean up shared crayons or blocks"
             ],
             "correctAnswer": "So everyone knows the promises that keep our class safe and fair",
-            "conceptLabel": "purpose of agreements"
+            "conceptLabel": "purpose of agreements",
+            "studyKey": "question-de74d9184f"
           },
           {
             "type": "mcq",
@@ -644,7 +935,8 @@
               "Push the other painter gently out of their personal space bubble"
             ],
             "correctAnswer": "Set a short timer so one paints first and then they swap turns",
-            "conceptLabel": "taking turns fairly"
+            "conceptLabel": "taking turns fairly",
+            "studyKey": "question-928e58850b"
           },
           {
             "type": "mcq",
@@ -656,7 +948,8 @@
               "Keep staring down at the floor and pretend nobody is there"
             ],
             "correctAnswer": "Wave warmly, scoot over, and ask if they want to add blocks",
-            "conceptLabel": "including others"
+            "conceptLabel": "including others",
+            "studyKey": "question-927f5f2318"
           },
           {
             "type": "mcq",
@@ -668,7 +961,8 @@
               "Hold up a calm hand and politely ask for a little space"
             ],
             "correctAnswer": "Hold up a calm hand and politely ask for a little space",
-            "conceptLabel": "personal space boundaries"
+            "conceptLabel": "personal space boundaries",
+            "studyKey": "question-19dd84e983"
           },
           {
             "type": "mcq",
@@ -692,7 +986,8 @@
               "Yes, because Sam is interrupting the speaker to show the ball"
             ],
             "correctAnswer": "Yes, different brains focus in different calm ways while listening",
-            "conceptLabel": "inclusive listening styles"
+            "conceptLabel": "inclusive listening styles",
+            "studyKey": "question-18ae1d4e64"
           },
           {
             "type": "shortAnswer",
@@ -727,22 +1022,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Good morning, ____! Would you like a wave, a smile, or an elbow bump?"
+            "text": "Good morning, ____! Would you like a wave, a smile, or an elbow bump?",
+            "studyKey": "frame-b772bd2059"
           },
           {
-            "text": "May I have a turn with ____ when you are finished?"
+            "text": "May I have a turn with ____ when you are finished?",
+            "studyKey": "frame-cd92000017"
           },
           {
-            "text": "Excuse me, I need a little more personal space right now, please."
+            "text": "Excuse me, I need a little more personal space right now, please.",
+            "studyKey": "frame-67742d2c35"
           },
           {
-            "text": "Would you like to join our ____? We can make room for you!"
+            "text": "Would you like to join our ____? We can make room for you!",
+            "studyKey": "frame-05153dd639"
           },
           {
-            "text": "I showed respect to our classroom space today when I ____."
+            "text": "I showed respect to our classroom space today when I ____.",
+            "studyKey": "frame-babb14aff6"
           },
           {
-            "text": "One promise that helps me feel safe at school is ____."
+            "text": "One promise that helps me feel safe at school is ____.",
+            "studyKey": "frame-9b34ed7e41"
           }
         ],
         "rubric": "| Skill | 1 — Getting Started | 3 — Growing Community Member | 5 — Kindness Leader |\n|---|---|---|---|\n| Respect & Space | Needs reminders about safe hands or voice level | Uses safe hands and space bubbles with occasional cues | Respects personal space, asks before touch, and uses polite words when crowded |\n| Taking Turns & Listening | Calls out or grabs materials | Waits for turns and listens calmly during circle time | Shares materials fairly, listens respectfully, and honors different focus styles |\n| Inclusion | Plays only with one buddy | Welcomes a friend when an adult suggests it | Notices classmates on the edge and proactively invites them into play |"

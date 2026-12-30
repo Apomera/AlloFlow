@@ -4,8 +4,13 @@
 const fs = require('fs');
 const path = require('path');
 
+// 2026-12-15: the seed is the fresh 5622 core, not the shipped 5622 file, whose diagram, glossary
+// and other study layers are K-6's own. Each band gets its layers from its own sources later, in
+// apply_learning_library_study_tools_polish.cjs (learning_library_diagrams/, _glossaries/ ...).
+const { buildSeedLibrary } = require('./build_plt_k6_5622_learning_library.cjs');
+const { expectedReferenceSets } = require('./plt_learning_library_integrity.cjs');
+
 const root = path.resolve(__dirname, '..');
-const seedPath = path.join(root, 'test_prep', 'plt_k6_5622_learning_library.json');
 const inventory = {
   chapters: 12,
   sections: 48,
@@ -74,16 +79,28 @@ function assertLibrary(library, config) {
     pattern.lastIndex = 0;
     if (pattern.test(text)) throw new Error(`${config.outputName}: forbidden grade-band wording remains (${pattern})`);
   }
+  if (library.diagrams?.length || library.glossary) throw new Error(`${config.outputName}: K-6 study layers must not be transformed into this library`);
+  // 2026-12-15: count rule shared with plt_learning_library_integrity.cjs (was a fixed 223).
   const referenceSets = countReferenceSets(library);
   const officialReferenceSets = countOfficialReferenceSets(library, config.officialSource);
-  if (referenceSets !== 223 || officialReferenceSets !== referenceSets) {
-    throw new Error(`${config.outputName}: expected official ${config.code} source in all 223 reference sets; found ${officialReferenceSets}/${referenceSets}`);
+  const expected = expectedReferenceSets(library);
+  if (referenceSets !== expected || officialReferenceSets !== referenceSets) {
+    throw new Error(`${config.outputName}: expected official ${config.code} source in all ${expected} reference sets; found ${officialReferenceSets}/${referenceSets}`);
   }
+  return referenceSets;
+}
+
+// 2026-12-15: `--out <dir>` writes one copy there instead of test_prep/ and its public mirror.
+function outputDirs() {
+  const index = process.argv.indexOf('--out');
+  if (index < 0) return [path.join(root, 'test_prep'), path.join(root, 'desktop/web-app', 'public', 'test_prep')];
+  const dir = process.argv[index + 1];
+  if (!dir || dir.startsWith('--')) throw new Error('--out needs a directory');
+  return [path.resolve(dir)];
 }
 
 function build(config) {
-  if (!fs.existsSync(seedPath)) throw new Error('Build the PLT K-6 seed library first.');
-  const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+  const seed = buildSeedLibrary();
   const library = transformStrings(seed, value => normalizeSeedString(value, config));
 
   library.generatedAt = new Date().toISOString();
@@ -112,12 +129,16 @@ function build(config) {
   library.summary.constructedResponseWorkshops = library.constructedResponseWorkshops.length;
   library.summary.sourceReviewedConstructedResponseWorkshops = library.constructedResponseWorkshops.length;
 
-  assertLibrary(library, config);
-  for (const output of [path.join(root, 'test_prep'), path.join(root, 'desktop/web-app', 'public', 'test_prep')]) {
+  const referenceSets = assertLibrary(library, config);
+  // 2026-12-15: lead with the identity stamp_learning_library_identity.cjs binds, in the shipped
+  // key order; the stamp then only drops generatedAt and a rebuild keeps the reviewed bytes.
+  const pack = JSON.parse(fs.readFileSync(path.join(root, 'test_prep', config.outputName.replace('_learning_library.json', '_pack.json')), 'utf8'));
+  const released = { visibility: pack.visibility || 'public', version: pack.version, ...library };
+  for (const output of outputDirs()) {
     fs.mkdirSync(output, { recursive: true });
-    fs.writeFileSync(path.join(output, config.outputName), `${JSON.stringify(library, null, 2)}\n`);
+    fs.writeFileSync(path.join(output, config.outputName), `${JSON.stringify(released, null, 2)}\n`);
   }
-  console.log(`Built ${config.title}: 12 chapters, 48 sections, 60 checks, 75 flashcards, 20 memory aids, 8 case workshops; 223/223 reference sets cite the official ${config.code} companion.`);
+  console.log(`Built ${config.title}: 12 chapters, 48 sections, 60 checks, 75 flashcards, 20 memory aids, 8 case workshops; ${referenceSets}/${referenceSets} reference sets cite the official ${config.code} companion.`);
 }
 
 module.exports = { build };

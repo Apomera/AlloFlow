@@ -19,6 +19,74 @@ function override(q, response, status = 'correct') {
   return { status, ts: 130, responseFingerprint: aggs.assessmentResponseFingerprint(q, response) };
 }
 
+describe('saved quiz scoring uses the live gradebook', () => {
+  const entry = (q, answer, number = 1) => ({
+    number, type: q.type, answered: answer != null, hasResponse: answer != null,
+    questionSignature: aggs.assessmentItemSignature(q), answer
+  });
+  const gradeSaved = (questions, items, settings = {}) => aggs.evaluateSavedQuiz({ questions, ...settings },
+    { assessmentSubmitted: { items, status: 'submitted' } });
+
+  it('counts objective answers only and ignores any file-supplied grade', () => {
+    const poll = { ...question, type: 'opinion-mcq' }, written = { type: 'short-answer', question: 'Explain.' };
+    const items = [entry(question, { optionIdx: 1, score: 100, status: 'correct' }), entry(poll, { optionIdx: 0 }, 2),
+      entry(written, { text: 'Thinking' }, 3), entry(question, { idk: true }, 4)];
+    expect(gradeSaved([question, poll, written, question], items)).toMatchObject({
+      totalPossible: 1, totalCorrect: 0, totalIdk: 1, scorePercent: 0, hasWork: true,
+    });
+    expect(gradeSaved([poll], [entry(poll, { optionIdx: 0 })])).toMatchObject({ hasWork: true, scorePercent: null });
+    expect(gradeSaved([question], [items[0]], { answerKeysWithheld: true }).scorePercent).toBeNull();
+  });
+
+  it('charges submitted omissions but keeps draft blanks and unopened work unscored', () => {
+    const data = { questions: [question, question] };
+    const items = [entry(question, null, 2), entry(question, { optionIdx: 0 })];
+    expect(gradeSaved(data.questions, items)).toMatchObject({ totalPossible: 2, scorePercent: 50, submitted: true });
+    expect(aggs.evaluateSavedQuiz(data, { assessmentDraft: { items } })).toMatchObject({ totalPossible: 1, scorePercent: 100, submitted: false });
+    expect(aggs.evaluateSavedQuiz(data, {})).toMatchObject({ hasWork: false, scorePercent: null });
+    expect(aggs.evaluateSavedQuiz(data, { assessmentDraft: { items: [entry(question, null), items[0]] } })).toMatchObject({ hasWork: false, scorePercent: null });
+  });
+
+  it('uses only the latest attempt and never fills blank rows from legacy answers', () => {
+    const items = [entry(question, { optionIdx: 1 })];
+    const work = { 0: '2', assessmentSubmitted: { startedAt: 10, recordedAt: 99, items },
+      assessmentDraft: { startedAt: 20, recordedAt: 25, items: [entry(question, null)] } };
+    const data = { questions: [question] };
+    expect(aggs.evaluateSavedQuiz(data, work)).toMatchObject({ hasWork: false, scorePercent: null, submitted: false });
+    work.assessmentSubmitted.startedAt = 20;
+    expect(aggs.evaluateSavedQuiz(data, work)).toMatchObject({ hasWork: true, scorePercent: 0, submitted: true });
+  });
+
+  it('respects question versions, explicit row numbers, malformed layouts and partial credit', () => {
+    const original = entry(question, { optionIdx: 0 });
+    expect(gradeSaved([{ ...question, question: 'Different' }], [original]).scorePercent).toBeNull();
+    expect(gradeSaved([question, question], [original]).scorePercent).toBeNull();
+    expect(gradeSaved([question, question], [original, original]).scorePercent).toBeNull();
+    const multi = { type: 'multi-select', options: ['2', '4', '5'], correctIndices: [0, 1], correctAnswers: ['2', '4'] };
+    const row = gradeSaved([multi, question], [entry(question, { optionIdx: 0 }, 2), entry(multi, { selectedIndices: [0] })],
+      { scoringPolicy: { partialCredit: true } });
+    expect(row).toMatchObject({ scorePercent: 75, totalEarned: 1.5, totalCorrect: 1 });
+    expect(row.byQuestion[0].status).toBe('partially-correct');
+  });
+
+  it('preserves numeric labels, zero-based numbers, and early free-text files', () => {
+    const numeric = { ...question, options: ['1', '2', '3'] };
+    const data = { questions: [numeric, { correctAnswer: 'Four' }] };
+    expect(aggs.evaluateSavedQuiz(data, { 0: '2', 1: ' FOUR ' }).scorePercent).toBe(100);
+    expect(aggs.evaluateSavedQuiz(data, { 0: 2 }).scorePercent).toBe(0);
+    expect(aggs.evaluateSavedQuiz(data, { 0: 1 }).scorePercent).toBe(100);
+    expect(aggs.evaluateSavedQuiz({ questions: [{ type: 'mcq', correctAnswer: 'Four' }] }, { 0: 'four' }).scorePercent).toBe(100);
+  });
+
+  it('does not turn a display-only record into an omission or an empty object into work', () => {
+    const data = { questions: [question] };
+    const shown = { assessmentSubmitted: { items: [{ hasResponse: true, answer: null, response: 'Red' }] } };
+    expect(aggs.evaluateSavedQuiz(data, shown)).toMatchObject({ hasWork: true, scorePercent: null });
+    const blank = { assessmentDraft: { items: [{ answered: false, hasResponse: false, answer: {} }] } };
+    expect(aggs.evaluateSavedQuiz(data, blank)).toMatchObject({ hasWork: false, scorePercent: null });
+  });
+});
+
 describe('teacher overrides belong to the reviewed response', () => {
   it('applies a bound judgment while ignoring timestamp and confidence updates', () => {
     const response = packet(question, { optionIdx: 1 });

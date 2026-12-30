@@ -126,7 +126,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var style = document.createElement('style');
     style.id = 'birdlab-3d-ui-css';
     style.textContent = [
-      '.birdlab-3d { min-height:100vh; background:#f2f1e9; color:#26392e; font-family:ui-sans-serif,system-ui,sans-serif; padding:24px clamp(14px,3vw,38px) 32px; }',
+      '.birdlab-3d { min-height:100vh; min-height:100dvh; background:#f2f1e9; color:#26392e; font-family:ui-sans-serif,system-ui,sans-serif; padding:24px clamp(14px,3vw,38px) 32px; }',
       '.birdlab-3d *, .birdlab-3d-entry * { box-sizing:border-box; }',
       '.birdlab-3d-inner { max-width:1420px; margin:auto; container-name:birdlab-observatory; container-type:inline-size; }',
       '.birdlab-3d-topbar { display:flex; gap:12px; align-items:center; justify-content:space-between; margin-bottom:20px; }',
@@ -164,6 +164,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.birdlab-3d-loading h2 { font-family:Georgia,serif; font-weight:400; font-size:26px; margin:0; }',
       '.birdlab-3d-loading p { max-width:400px; margin:0; color:#d8e1cc; font-size:14px; line-height:1.6; }',
       '.birdlab-3d-side { display:grid; gap:14px; }',
+      '.birdlab-3d-side > [data-birdlab-resident-inspection] { order:-1; }',
       '.birdlab-3d-card { padding:18px; border:1px solid #c7d0be; border-radius:12px; background:#fbfbf5; }',
       '.birdlab-3d-card h2 { font-family:Georgia,serif; font-weight:400; font-size:23px; margin:8px 0 3px; line-height:1.1; }',
       '.birdlab-3d-card p { margin:8px 0 0; color:#576751; font-size:12px; line-height:1.65; }',
@@ -222,9 +223,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.birdlab-3d-phase-note { border-left:2px solid #a27436; padding-left:10px; }',
       '.birdlab-3d-mode { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 16px; }',
       '.birdlab-3d-binocular-mask { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:.94; }',
-      '.birdlab-3d-reticle { position:absolute; left:50%; top:50%; width:14px; height:14px; border:1px solid #fff9; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }',
-      '.birdlab-3d-reticle[data-focus="steady"] { width:24px; height:24px; border-color:#f3dfa2; box-shadow:0 0 0 3px #26392e70; }',
-      '.birdlab-3d-reticle[data-focus="identified"] { width:24px; height:24px; border:2px solid #e2f0bd; box-shadow:0 0 0 3px #26392e70; }',
+      '.birdlab-3d-reticle { position:absolute; left:50%; top:50%; width:14px; height:14px; border:1px solid #fff9; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; display:grid; place-items:center; }',
+      '.birdlab-3d-reticle[data-focus="steady"] { width:34px; height:34px; border-color:transparent; box-shadow:0 0 0 2px #26392e70; }',
+      '.birdlab-3d-reticle[data-focus="identified"] { width:36px; height:36px; border-color:transparent; box-shadow:0 0 0 3px #26392e88; }',
+      '.birdlab-3d-reticle svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }',
+      '.birdlab-3d-reticle-dot { width:4px; height:4px; border-radius:50%; background:#fffbe8; box-shadow:0 0 0 1px #172c26; }',
+      '.birdlab-3d-observation[data-identified="true"] { border-color:#2c513d; box-shadow:0 0 0 2px #9bc9a8; }',
+      '@media(forced-colors:active) { .birdlab-3d-reticle[data-focus="steady"], .birdlab-3d-reticle[data-focus="identified"] { border:2px solid Highlight; box-shadow:none; } .birdlab-3d-reticle svg circle:last-child { stroke:Highlight; } }',
       '.birdlab-3d-focus-meter { margin:14px 0 12px; }',
       '.birdlab-3d-focus-meter label { display:flex; justify-content:space-between; gap:10px; font-size:11px; color:#53694f; }',
       '.birdlab-3d-focus-meter progress { display:block; width:100%; height:7px; margin-top:7px; accent-color:#496b44; border:0; border-radius:6px; overflow:hidden; background:#e1e7d9; }',
@@ -254,14 +259,257 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.birdlab-3d-entry button { border:1px solid #44684c; background:#33563f; color:#fffbed; padding:10px 15px; border-radius:7px; min-height:44px; font-size:12px; font-weight:700; cursor:pointer; }',
       '@media(max-width:900px) { .birdlab-3d-layout { grid-template-columns:minmax(0,1fr); } .birdlab-3d-side { grid-template-columns:repeat(3,minmax(0,1fr)); } .birdlab-3d-card { padding:14px; } .birdlab-3d-canvas { height:clamp(360px,57vh,600px); } }',
       '@media(max-width:600px) { .birdlab-3d { padding-top:14px; } .birdlab-3d-topbar { gap:8px; margin-bottom:16px; } .birdlab-3d-topbar .birdlab-3d-eyebrow { display:none; } .birdlab-3d-side { grid-template-columns:1fr; } .birdlab-3d-intro { margin-bottom:16px; font-size:13px; } .birdlab-3d-controls { gap:7px; } .birdlab-3d-controls button, .birdlab-3d-controls select { padding:8px 10px; } .birdlab-3d-canvas { height:430px; } .birdlab-3d-entry span { display:block; font-size:11px; } }',
+      `
+      .birdlab-3d .birdlab-3d-topbar{margin-bottom:10px;}
+      .bl-flight-titlebar,.bl-flight-desk{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;}
+      .bl-flight-titlebar .birdlab-3d-heading{margin:0;scroll-margin-top:80px;font-size:clamp(26px,3.2cqi,37px);}
+      .bl-flight-titlebar .birdlab-3d-goals{font-size:13px;margin:0;}
+      .bl-flight-titlebar .birdlab-3d-goals[open]{flex-basis:100%;}
+      .bl-flight-titlebar .birdlab-3d-intro{font-size:14px;margin:4px 0 9px;}
+      .bl-flight-desk{margin:12px 0;gap:8px;justify-content:flex-start;}
+      .bl-flight-desk .birdlab-3d-mode{margin:0;}
+      .bl-flight-desk .birdlab-3d-primary{margin-left:auto;}
+      .bl-flight-desk .bl-launch-trial{background:#ffe4a3;color:#19362d;border-color:#a98c4b;}
+      .bl-flight-desk .bl-launch-trial[aria-expanded=true]{background:#153e3a;color:#fffdf2;}
+      .bl-flight-strip{margin:0 0 10px;min-width:0;}
+      .bl-flight-strip .birdlab-3d-moments{margin:0;grid-template-columns:repeat(4,minmax(0,1fr));}
+      .bl-flight-strip .birdlab-3d-moments button{position:relative;font-size:14px;min-height:44px;padding:8px 5px;overflow-wrap:anywhere;}
+      .bl-flight-strip .birdlab-3d-moments button[data-flight-needed=true]{box-shadow:inset 0 -4px #dc952a;border-color:#815108;}
+      .bl-flight-note{font:500 14px/1.4 system-ui,sans-serif;color:#29463c;margin:7px 0 0;}
+      .bl-flight-test:not([hidden]){display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.14fr);gap:14px;margin-bottom:10px;padding:16px;color:#f7f8ef;background:linear-gradient(135deg,#123d36,#0c2a32);border:1px solid #376156;border-radius:14px;scroll-margin-top:12px;overflow-wrap:anywhere;}
+      .bl-flight-test[hidden]{display:none;}
+      .bl-flight-test h2{margin:6px 0 8px;color:#fffef1;font:500 clamp(21px,2.6cqi,28px)/1.15 Georgia,serif;letter-spacing:-.02em;}
+      .bl-flight-test .birdlab-3d-eyebrow{color:#ffdf93;font-size:12px;}
+      .bl-flight-test p{font:500 14px/1.45 system-ui,sans-serif;margin:5px 0;color:#deefe9;}
+      .bl-flight-test p strong{font-weight:750;color:#fff8d9;}
+      .bl-flight-answers{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+      .bl-flight-test button{font-size:14px;line-height:1.3;font-weight:650;min-height:44px;padding:7px 9px;text-align:center;flex:1 1 78px;}
+      .bl-flight-results{align-self:center;}
+      .bl-flight-results button{flex-basis:145px;text-align:left;}
+      .bl-flight-test [data-reconsider=true]{background:#ffe3b1;border-color:#e3b35a;color:#643c0a;}
+      .bl-flight-test [data-flight-evidence]:focus-visible,.bl-flight-test button:focus-visible,.birdlab-3d .bl-flight-test:focus-visible{outline:3px solid #fdd46e;outline-offset:2px;}
+      .bl-flight-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+      .bl-measurement{display:flex;flex-direction:column;padding:9px 11px;gap:2px;background:#0c2428;border:1px dashed #a0c6b9;border-radius:9px;color:#cce6dc;font:600 13px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;}
+      .bl-measurement[data-recorded=true]{border-style:solid;color:#f2fbed;}
+      .bl-measurement strong{color:#ffdf93;font-size:15px;font-weight:800;}
+      .bl-measure-scale{display:block;width:100%;height:5px;margin:4px 0;border-radius:5px;background:#47645f;}
+      .bl-measure-scale i{display:block;background:#ffda80;height:100%;border-radius:inherit;}
+      .bl-flight-log{grid-column:1/-1;border-top:1px solid #67988a;margin-top:2px;}
+      .bl-flight-log summary{display:list-item;width:fit-content;min-height:44px;padding:11px 0 8px;color:#fce6a5;font:720 14px/1.45 system-ui,sans-serif;cursor:pointer;}
+      .bl-flight-log summary:focus-visible{outline:3px solid #fdd46e;outline-offset:3px;}
+      .bl-flight-log ol{list-style:none;display:grid;padding:0;margin:12px 0;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));}
+      .bl-flight-log li{padding:11px;background:#0a2026;border:1px solid #83a59c;border-radius:12px;font:650 14px/1.4 system-ui,sans-serif;}
+      .bl-flight-log li strong{color:#fff3b7;}
+      .bl-flight-log-pair{display:grid;gap:5px;margin:8px 0;}
+      .bl-flight-log-pair span{padding:6px 8px;background:#1c3f43;color:#f9fff4;border-radius:6px;font-variant-numeric:tabular-nums;}
+      .bl-flight-feedback{border-left:3px solid #ffda80;padding-left:10px;}
+      @container birdlab-observatory (max-width:775px) {
+        .bl-flight-test:not([hidden]){grid-template-columns:minmax(0,1fr);padding:12px;gap:6px;}
+        .bl-flight-question p,.bl-flight-results p{font-size:13px;}
+        .bl-flight-desk .birdlab-3d-mode{gap:5px;}
+        .bl-flight-desk button{font-size:13px;padding:8px;}
+        .bl-flight-desk .birdlab-3d-primary{min-width:89px;}
+        .bl-flight-desk .bl-launch-trial{flex-grow:1;}
+        .bl-flight-titlebar{gap:2px;}
+        .bl-flight-desk{margin:5px 0 9px;}
+        .bl-flight-strip .birdlab-3d-moments{gap:4px;}
+        .bl-flight-strip .birdlab-3d-moments button{font-size:13px;padding:6px 2px;}
+        .bl-flight-note{font-size:13px;}
+        .bl-flight-test button{font-size:13px;}
+      }
+      @container birdlab-observatory (max-width:355px){
+        .bl-flight-desk .birdlab-3d-mode{width:100%;}
+        .bl-flight-desk .birdlab-3d-mode button{flex:1;}
+        .bl-flight-desk .birdlab-3d-primary{margin:0;flex:1 1 auto;}
+        .bl-flight-strip .birdlab-3d-moments button{font-size:12px;}
+      }
+      `,
       '@container birdlab-observatory (max-width:900px) { .birdlab-3d-layout { grid-template-columns:minmax(0,1fr); } .birdlab-3d-side { grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); } }',
       "@media (forced-colors:none) and (prefers-contrast:no-preference) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { box-sizing:border-box; max-width:calc(100% - 32px); padding:8px 10px; border:1px solid #91a68a; border-radius:7px; background:#142b24eb; color:#fffced; text-shadow:none; line-height:1.5; overflow-wrap:anywhere; } .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) strong { line-height:1.2; } }",
       "@media (forced-colors:none) and (prefers-contrast:no-preference) { .birdlab-3d .birdlab-3d-side .birdlab-3d-card { border-color:#91a388; background:#fcfcf4; } .birdlab-3d .birdlab-3d-side .birdlab-3d-eyebrow { font-size:11px; line-height:1.45; letter-spacing:.11em; color:#476148; } .birdlab-3d .birdlab-3d-side .birdlab-3d-card p { font-size:13px; line-height:1.65; color:#435843; } .birdlab-3d .birdlab-3d-readouts > div { min-width:0; border-top:1px solid #cbd6c4; padding-top:8px; } .birdlab-3d .birdlab-3d-readouts dt { font-size:12px; line-height:1.4; font-weight:650; min-height:2.8em; margin-bottom:4px; color:#4d6349; } .birdlab-3d .birdlab-3d-readouts dd { font-size:20px; line-height:1.3; font-weight:600; overflow-wrap:anywhere; color:#203d2c; } .birdlab-3d .birdlab-3d-readouts dd small { display:inline-block; font-size:11px; line-height:1.5; font-weight:500; margin-inline-start:.1em; color:#52664f; } .birdlab-3d .birdlab-3d-live { font-size:13px; line-height:1.4; border-color:#91a68a; } .birdlab-3d .birdlab-3d-live > span { min-width:0; overflow-wrap:anywhere; font-weight:600; } .birdlab-3d .birdlab-3d-live small { max-width:45%; flex-shrink:0; white-space:normal; overflow-wrap:anywhere; font-size:11px; line-height:1.4; font-weight:650; padding:2px 5px; border:1px solid #92a28c; border-radius:4px; background:#294335; color:#f2eed9; } .birdlab-3d .birdlab-3d-phase-note { padding:8px 10px; border-left-width:3px; border-left-color:#947540; border-radius:0 6px 6px 0; background:#f0f1e3; color:#344932; font-weight:600; line-height:1.6; } }",
       '@media(forced-colors:active) { .birdlab-3d, .birdlab-3d-card, .birdlab-3d-entry { background:Canvas; color:CanvasText; border-color:CanvasText; } .birdlab-3d button, .birdlab-3d-entry button { border:1px solid ButtonText; background:ButtonFace; color:ButtonText; } .birdlab-3d button[aria-pressed="true"] { outline:2px solid Highlight; } }',
-      "@media (forced-colors:active), (prefers-contrast:more) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { box-sizing:border-box; max-width:calc(100% - 32px); padding:8px 10px; border:1px solid; border-radius:7px; text-shadow:none; line-height:1.5; overflow-wrap:anywhere; } .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) strong { line-height:1.2; } }@media (forced-colors:none) and (prefers-contrast:more) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { background:#142b24; color:#fffced; border-color:#e1efd6; } .birdlab-3d .birdlab-3d-live { background:#142b24; color:#fffced; border-color:#e1efd6; } .birdlab-3d .birdlab-3d-live small { color:#fffced; } }@media (forced-colors:active) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { background:Canvas; color:CanvasText; border-color:CanvasText; } .birdlab-3d .birdlab-3d-live { background:Canvas; color:CanvasText; border-color:CanvasText; } .birdlab-3d .birdlab-3d-live small { color:CanvasText; } }"
+      "@media (forced-colors:active), (prefers-contrast:more) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { box-sizing:border-box; max-width:calc(100% - 32px); padding:8px 10px; border:1px solid; border-radius:7px; text-shadow:none; line-height:1.5; overflow-wrap:anywhere; } .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) strong { line-height:1.2; } }@media (forced-colors:none) and (prefers-contrast:more) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { background:#142b24; color:#fffced; border-color:#e1efd6; } .birdlab-3d .birdlab-3d-live { background:#142b24; color:#fffced; border-color:#e1efd6; } .birdlab-3d .birdlab-3d-live small { color:#fffced; } }@media (forced-colors:active) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { background:Canvas; color:CanvasText; border-color:CanvasText; } .birdlab-3d .birdlab-3d-live { background:Canvas; color:CanvasText; border-color:CanvasText; } .birdlab-3d .birdlab-3d-live small { color:CanvasText; } }",
+      '.birdlab-inspector-drawer { border:1px solid #cbd5e1; border-radius:14px; background:#ffffff; box-shadow:0 1px 2px rgba(15,23,42,0.05); overflow:hidden; }',
+      '.birdlab-inspector-drawer > summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; min-height:44px; padding:10px 14px; cursor:pointer; font-size:13px; font-weight:800; color:#1e293b; background:#f8fafc; user-select:none; }',
+      '.birdlab-inspector-drawer > summary::-webkit-details-marker { display:none; }',
+      '.birdlab-inspector-drawer > summary::after { content:"▾"; font-size:13px; color:#475569; margin-left:auto; transition:transform 140ms ease; }',
+      '.birdlab-inspector-drawer[open] > summary { border-bottom:1px solid #e2e8f0; background:#f1f5f9; }',
+      '.birdlab-inspector-drawer[open] > summary::after { transform:rotate(180deg); }',
+      '.birdlab-inspector-drawer > summary:focus-visible { outline:3px solid #0284c7; outline-offset:-3px; }',
+      '.birdlab-inspector-drawer-body { padding:12px; display:flex; flex-direction:column; gap:12px; }',
+      '.birdlab-inspector-drawer--dark { border-color:#334155; background:#1e293b; color:#e2e8f0; }',
+      '.birdlab-inspector-drawer--dark > summary { background:#1e293b; color:#f1f5f9; }',
+      '.birdlab-inspector-drawer--dark > summary::after { color:#94a3b8; }',
+      '.birdlab-inspector-drawer--dark[open] > summary { border-bottom-color:#334155; background:#0f172a; }',
+      '.birdlab-hidpi-strip { display:flex; flex-direction:column; gap:6px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:14px; background:#ffffff; box-shadow:0 1px 2px rgba(15,23,42,0.05); }',
+      '.birdlab-hidpi-canvas { display:block; width:100%; height:44px; border-radius:8px; }',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset] .birdlab-3d-canvas{height:clamp(214px,calc(var(--bl-3d-room) - 136px),420px);}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset] .birdlab-3d-scene-caption{top:10px;left:10px;padding:6px 8px;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset] .birdlab-3d-scene-caption strong{font-size:18px;margin-top:2px;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset] .birdlab-3d-live{bottom:8px;left:8px;right:8px;padding:7px 10px;font-size:12px;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset] .birdlab-3d-timeline{margin-top:8px;padding:8px 12px 4px;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset][data-birdlab-3d-mode="free"] .birdlab-3d-layout>section{display:flex;flex-direction:column;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset][data-birdlab-3d-mode="free"] .birdlab-3d-stage{order:-2;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset][data-birdlab-3d-mode="free"] .birdlab-3d-walk-controls{order:-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 0 2px;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset][data-birdlab-3d-mode="free"] .birdlab-3d-walk-controls button{min-width:0;min-height:44px;width:100%;}',
+      '.birdlab-3d-id-jump{width:100%;min-height:44px;margin-top:6px;padding:9px 14px;border:1px solid #2c513d;border-radius:9px;background:#2c513d;color:#fffdf1;font:700 13px/1.3 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;}',
+      '.birdlab-3d-id-jump:hover{background:#203f2e;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset][data-birdlab-3d-mode="free"] .birdlab-3d-id-jump{order:-1;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset][data-birdlab-3d-mode="guided"] .birdlab-3d-layout>section{display:flex;flex-direction:column;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset][data-birdlab-3d-mode="guided"] .bl-flight-strip{order:-4;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset][data-birdlab-3d-mode="guided"] .birdlab-3d-stage{order:-3;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset][data-birdlab-3d-mode="guided"] :is(.birdlab-3d-wingbeat,.birdlab-course-study,.birdlab-surface-ruler){order:-2;margin-top:8px;padding:12px;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset][data-birdlab-3d-mode="guided"] .birdlab-3d-study-key{order:-1;margin-top:8px;padding:10px 12px;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset][data-birdlab-3d-mode="guided"] .birdlab-3d-timeline{order:-1;}',
+      '[data-birdlab-3d-shell][data-birdlab-3d-inset][data-birdlab-3d-mode="guided"] .birdlab-3d-layout>section:has(>.birdlab-3d-wingbeat,>.birdlab-course-study,>.birdlab-surface-ruler) .birdlab-3d-canvas{height:clamp(196px,calc(var(--bl-3d-room) - 220px),320px);}'
     ].join('\n');
     document.head.appendChild(style);
   })();
+
+  // Shared HiDPI Canvas2D & ResizeObserver hygiene helper (clamped DPR <= 2.5).
+  var BIRDLAB_MAX_DPR = 2.5;
+  function birdLabClampDpr(rawDpr) {
+    var candidate = rawDpr;
+    if (candidate == null && typeof window !== 'undefined') candidate = window.devicePixelRatio;
+    var numeric = Number(candidate);
+    if (!Number.isFinite(numeric) || numeric <= 0) return 1;
+    return Math.max(1, Math.min(BIRDLAB_MAX_DPR, numeric));
+  }
+  function birdLabSyncCanvasHiDpi(canvas, cssWidth, cssHeight, dprOverride) {
+    var dpr = birdLabClampDpr(dprOverride);
+    var width = Math.max(1, Math.round(Number(cssWidth) || (canvas && canvas.clientWidth) || 320));
+    var height = Math.max(1, Math.round(Number(cssHeight) || (canvas && canvas.clientHeight) || 44));
+    var backingWidth = Math.max(1, Math.round(width * dpr));
+    var backingHeight = Math.max(1, Math.round(height * dpr));
+    var ctx = null;
+    if (canvas) {
+      if (canvas.width !== backingWidth) canvas.width = backingWidth;
+      if (canvas.height !== backingHeight) canvas.height = backingHeight;
+      if (canvas.setAttribute) {
+        canvas.setAttribute('data-birdlab-dpr', String(dpr));
+        canvas.setAttribute('data-birdlab-css-size', width + 'x' + height);
+      }
+      if (typeof canvas.getContext === 'function') {
+        try {
+          ctx = canvas.getContext('2d');
+          if (ctx && typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } catch (ignore) { ctx = null; }
+      }
+    }
+    return { width: width, height: height, backingWidth: backingWidth, backingHeight: backingHeight, dpr: dpr, ctx: ctx };
+  }
+  function birdLabBindCrispCanvas(canvas, drawFn, opts) {
+    if (!canvas) return function() {};
+    var options = opts || {};
+    var host = options.container || canvas.parentElement || canvas;
+    var fallbackHeight = Number(options.height) || 44;
+    var fallbackWidth = Number(options.width) || 320;
+    function renderNow() {
+      var rect = host && typeof host.getBoundingClientRect === 'function' ? host.getBoundingClientRect() : null;
+      var cssW = (rect && rect.width > 0) ? rect.width : (canvas.clientWidth || fallbackWidth);
+      var cssH = (options.fixedHeight ? fallbackHeight : ((rect && rect.height > 0) ? rect.height : (canvas.clientHeight || fallbackHeight)));
+      var metrics = birdLabSyncCanvasHiDpi(canvas, cssW, cssH, options.dpr);
+      if (typeof drawFn === 'function' && metrics.ctx) {
+        try { drawFn(metrics.ctx, metrics); } catch (ignore) {}
+      }
+      return metrics;
+    }
+    renderNow();
+    var ro = null;
+    if (typeof ResizeObserver === 'function' && host) {
+      ro = new ResizeObserver(function() { renderNow(); });
+      ro.observe(host);
+    } else if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('resize', renderNow);
+    }
+    return function disposeCrispCanvas() {
+      if (ro && typeof ro.disconnect === 'function') ro.disconnect();
+      else if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('resize', renderNow);
+    };
+  }
+  if (typeof window !== 'undefined') {
+    window.__alloBirdLabHiDpi = {
+      MAX_DPR: BIRDLAB_MAX_DPR,
+      clampDpr: birdLabClampDpr,
+      syncCanvasHiDpi: birdLabSyncCanvasHiDpi,
+      bindCrispCanvas: birdLabBindCrispCanvas
+    };
+  }
+
+  // Module-scope HiDPI Canvas2D habitat telemetry strip (avoids remounts on host re-renders).
+  function BirdLabSightingCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var canvasRef = React.useRef(null);
+    var foundCount = Number(props.foundCount) || 0;
+    var totalBirds = Math.max(1, Number(props.totalBirds) || 1);
+    var progressPct = Math.max(0, Math.min(100, Math.round((foundCount / totalBirds) * 100)));
+    var habitatName = String(props.habitatName || 'Habitat');
+    var conditionLabel = String(props.conditionLabel || 'Daylight');
+    var lensLabel = String(props.lensLabel || 'Wide sweep');
+    var focusPct = Math.max(0, Math.min(100, Number(props.focusPct) || 0));
+    var visibleCount = Number(props.visibleCount) || 0;
+
+    React.useEffect(function() {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      return birdLabBindCrispCanvas(canvas, function(ctx, m) {
+        var w = m.width, hh = m.height;
+        ctx.clearRect(0, 0, w, hh);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, w, hh);
+        // Subtle horizon grid lines
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(10, Math.round(hh * 0.56) + 0.5);
+        ctx.lineTo(w - 10, Math.round(hh * 0.56) + 0.5);
+        ctx.stroke();
+        // Species coverage segmented bar
+        var barX = 12, barY = 24, barW = Math.max(60, w - 24), barH = 10;
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(barX, barY, barW, barH);
+        var fillW = Math.round(barW * (foundCount / totalBirds));
+        ctx.fillStyle = foundCount >= totalBirds ? '#10b981' : '#38bdf8';
+        ctx.fillRect(barX, barY, fillW, barH);
+        // Active focus lock overlay
+        if (focusPct > 0) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(barX, barY + barH - 3, Math.round(barW * (focusPct / 100)), 3);
+        }
+        // Individual species pips
+        var step = barW / totalBirds;
+        for (var i = 0; i < totalBirds; i++) {
+          var cx = barX + step * (i + 0.5);
+          ctx.beginPath();
+          ctx.arc(cx, barY + barH / 2, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = i < foundCount ? '#ecfdf5' : '#64748b';
+          ctx.fill();
+        }
+        // Crisp HiDPI summary typography
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+        ctx.fillText(habitatName + ' · ' + foundCount + '/' + totalBirds + ' species (' + progressPct + '%)', 12, 16);
+        var rightLabel = visibleCount + ' in view · ' + lensLabel;
+        var textW = typeof ctx.measureText === 'function' ? ctx.measureText(rightLabel).width : 120;
+        if (w - textW - 14 > 210) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText(rightLabel, w - textW - 12, 16);
+        }
+      }, { fixedHeight: true, height: 44 });
+    }, [foundCount, totalBirds, progressPct, habitatName, conditionLabel, lensLabel, focusPct, visibleCount]);
+
+    return h('div', { className: 'birdlab-hidpi-strip', 'data-birdlab-telemetry-strip': 'true' },
+      h('canvas', {
+        ref: canvasRef,
+        className: 'birdlab-hidpi-canvas',
+        'data-birdlab-hidpi-canvas': 'true',
+        'data-birdlab-dpr': String(birdLabClampDpr()),
+        role: 'img',
+        'aria-label': habitatName + ' ' + foundCount + '/' + totalBirds + ' (' + progressPct + '%) · ' + conditionLabel + ' · ' + lensLabel
+      })
+    );
+  }
 
   // Module scope keeps the renderer and its GPU resources alive when the
   // host persists toolData. Only leaving this view tears the scene down.
@@ -318,6 +566,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var errorPair = React.useState(''), error = errorPair[0], setError = errorPair[1];
     var retryPair = React.useState(0), retry = retryPair[0], setRetry = retryPair[1];
     var liveState = React.useRef(state); liveState.current = state;
+    var shellRef = React.useRef(null);
     // Woodland sounds: off until chosen, so no audio context exists before a gesture.
     var soundPair = React.useState(false), soundOn = soundPair[0], setSoundOn = soundPair[1];
     var heardPair = React.useState(null), heard = heardPair[0], setHeard = heardPair[1];
@@ -397,6 +646,31 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       });
     }
     var soundRef = React.useRef(null);
+    var stageRef = React.useRef(null);
+    React.useEffect(function() {
+      var stage = stageRef.current;
+      if (!stage) return;
+      function syncStageHiDpi() {
+        var rawDpr = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+        var clampedDpr = (typeof window !== 'undefined' && window.__alloBirdLabHiDpi && typeof window.__alloBirdLabHiDpi.clampDpr === 'function')
+          ? window.__alloBirdLabHiDpi.clampDpr(rawDpr)
+          : Math.max(1, Math.min(2.5, Number.isFinite(rawDpr) && rawDpr > 0 ? rawDpr : 1));
+        if (stage.setAttribute) stage.setAttribute('data-birdlab-dpr', String(clampedDpr));
+        if (controllerRef.current && typeof controllerRef.current.resize === 'function') {
+          try { controllerRef.current.resize(); } catch (ignore) {}
+        }
+      }
+      syncStageHiDpi();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(syncStageHiDpi);
+        ro.observe(stage);
+        return function() { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('resize', syncStageHiDpi);
+        return function() { window.removeEventListener('resize', syncStageHiDpi); };
+      }
+    }, [retry]);
     function toggleSound() {
       if (soundOn) { setSoundOn(false); setHeard(null); if (soundRef.current) try { soundRef.current.ctx.suspend(); } catch (e) {} return; }
       if (_birdIsGlobalMuted()) return;
@@ -493,8 +767,82 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }, [retry, qualityPref]);
     // Reopen in the mode the student last chose; first visits start in Guided study.
     React.useEffect(function() { if (state.ready && woodlandRef.current.lastMode === 'free' && liveState.current.mode !== 'free') command('setMode', 'free'); }, [state.ready]);
+    // Measure usable height in the embedded app scroll region so the 3D stage
+    // and primary timeline/walk controls remain above any fixed direct-link notice.
     React.useEffect(function() {
-      if (titleRef.current) titleRef.current.focus({preventScroll:true});
+      var shell = shellRef.current;
+      if (!shell || typeof window === 'undefined') return;
+      var disposed = false, task = null, resizeObserver = null, noteObserver = null;
+      var observedViewport = null, observedNote = null;
+      function findNote() {
+        var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+        return link && link.parentElement;
+      }
+      function updateRoom() {
+        if (disposed || !shell) return;
+        var viewport = shell.closest('[data-stem-scroll-region]');
+        if (!viewport) {
+          if (shell.style.getPropertyValue('--bl-3d-room') !== '') shell.style.removeProperty('--bl-3d-room');
+          if (shell.hasAttribute('data-birdlab-3d-inset')) shell.removeAttribute('data-birdlab-3d-inset');
+          return;
+        }
+        if (resizeObserver && viewport !== observedViewport) {
+          observedViewport = viewport;
+          resizeObserver.observe(viewport);
+        }
+        var width = shell.clientWidth;
+        var bounds = viewport.getBoundingClientRect();
+        var bottom = Math.min(window.innerHeight, bounds.bottom);
+        var noteEl = (observedNote && observedNote.isConnected) ? observedNote : findNote();
+        if (noteEl && noteEl.isConnected) {
+          if (resizeObserver && noteEl !== observedNote) {
+            observedNote = noteEl;
+            resizeObserver.observe(noteEl);
+            if (typeof MutationObserver !== 'undefined' && noteEl.parentElement) {
+              if (noteObserver) noteObserver.disconnect();
+              noteObserver = new MutationObserver(function() {
+                if (disposed || (observedNote && observedNote.isConnected)) return;
+                noteObserver.disconnect();
+                noteObserver = null;
+                scheduleUpdate();
+              });
+              noteObserver.observe(noteEl.parentElement, { childList: true });
+            }
+          }
+          var note = noteEl.getBoundingClientRect();
+          if (note.width && note.height && note.top > bounds.top) bottom = Math.min(bottom, note.top);
+        }
+        var room = Math.max(0, Math.floor(bottom - Math.max(0, bounds.top) - 8));
+        var inset = width > 0 && width < 628 && room > 0 && room < 760;
+        var size = inset ? room + 'px' : '';
+        if (shell.style.getPropertyValue('--bl-3d-room') !== size) shell.style.setProperty('--bl-3d-room', size);
+        if (shell.hasAttribute('data-birdlab-3d-inset') !== inset) shell.toggleAttribute('data-birdlab-3d-inset', inset);
+      }
+      function scheduleUpdate() {
+        if (disposed || task !== null) return;
+        task = window.setTimeout(function() { task = null; updateRoom(); }, 0);
+      }
+      window.addEventListener('resize', scheduleUpdate);
+      if (typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(scheduleUpdate);
+        resizeObserver.observe(shell);
+      }
+      updateRoom();
+      return function() {
+        disposed = true;
+        window.removeEventListener('resize', scheduleUpdate);
+        if (resizeObserver) resizeObserver.disconnect();
+        if (noteObserver) noteObserver.disconnect();
+        if (task !== null) window.clearTimeout(task);
+        shell.style.removeProperty('--bl-3d-room');
+        shell.removeAttribute('data-birdlab-3d-inset');
+      };
+    }, []);
+    React.useEffect(function() {
+      if (titleRef.current) {
+        titleRef.current.focus({preventScroll:true});
+        if (titleRef.current.scrollIntoView) titleRef.current.scrollIntoView({block:'start'});
+      }
       var preference = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
       if (!preference) return;
       function updateMotion(event) {
@@ -581,6 +929,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       if(named.length)lines.push('',t('stem.birdlab.w3d_named_from_three_choices', 'Named from three choices: ')+named.length+', '+named.filter(function(id){return idState[id].firstTry;}).length+t('stem.birdlab.w3d_on_the_first_try', ' on the first try'));
       lines.push('',t('stem.birdlab.w3d_ethogram', 'Ethogram (')+Object.keys(ethogram).length+t('stem.birdlab.w3d_of', ' of ')+ETHOGRAM.length+t('stem.birdlab.w3d_behaviors_2', ' behaviors)'));ETHOGRAM.forEach(function(entry){var seen=ethogram[entry.id];if(seen)lines.push('- '+entry.label+': '+seen.species+', '+seen.behavior);});
       var predicted=Object.keys(predictions);if(predicted.length){lines.push('',t('stem.birdlab.w3d_predictions', 'Predictions'));predicted.forEach(function(id){lines.push('- '+(PREDICTION_LABELS[id]||id)+': '+predictions[id]);});}
+      if (savedStudies) {
+        lines.push('',studyHeading());
+        studyLog().forEach(function(row){
+          lines.push('',row.question,row.prediction,row.first,row.second,row.check,row.conclusion,row.why);
+        });
+        lines.push('',studyReflection());
+      }
       try{var blob=new Blob([lines.join('\n')+'\n'],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='birdlab-field-notes.txt';document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}catch(ignore){}}
     function printCerReport(){
       var esc=function(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
@@ -600,13 +955,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         '<h2>2. Seasonal Species Presence Matrix</h2><table><tbody>'+seasonRows+'</tbody></table>'+
         '<h2>3. Ethogram &amp; Weather Comparison ('+Object.keys(ethogram).length+' of '+ETHOGRAM.length+' logged)</h2><table><thead><tr><th>Behavior Category</th><th>Documented Example</th><th>Clear ('+nClear+')</th><th>Rain/Snow ('+nWet+')</th></tr></thead><tbody>'+ethoRows+'</tbody></table>'+
         (predItems?'<h2>4. Predictions Made Before Observing</h2><ul style="font-size:12px">'+predItems+'</ul>':'')+
+        (savedStudies ? '<h2>'+esc(studyHeading())+'</h2>' + studyLog().map(function(row) {
+          return '<section style="break-inside:avoid;margin-bottom:12px"><strong>'+esc(row.question)+'</strong><br>'+
+            [row.prediction,row.first,row.second,row.check,row.conclusion,row.why].map(esc).join('<br>') + '</section>';
+        }).join('')+'<div class="cer-box"><strong>'+esc(studyReflection())+'</strong></div>' : '')+
         '<h2>Claim — Evidence — Reasoning (CER) Reflection</h2>'+
         '<div class="cer-box"><strong>Claim (What pattern did you discover about woodland bird behavior, diet, or seasonal presence?)</strong></div>'+
         '<div class="cer-box"><strong>Evidence (Cite at least two specific sightings, ethogram percentages, or seasonal observations from tables 1–3 above.)</strong></div>'+
         '<div class="cer-box"><strong>Reasoning (Explain why these structures, behaviors, or seasonal shifts help the species survive in this habitat — NGSS 4-LS1-1 / MS-LS2-1.)</strong></div>'+
         '</body></html>';
       try{var win=window.open('','_blank');if(win){try{win.opener=null;}catch(_){}win.document.open();win.document.write(html);win.document.close();if(window.StemLab&&typeof window.StemLab.bindSafePrintControls==='function')window.StemLab.bindSafePrintControls(win);else{var pb=win.document.querySelector('[data-allo-print="1"]');if(pb)pb.addEventListener('click',function(){try{win.print();}catch(_){}});}return;}}catch(ignore){}
-      try{var b=new Blob([html],{type:'text/html;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='birdlab-cer-report.html';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},1000);}catch(ignore){}
+      try{var b=new Blob([html],{type:'text/html;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='birdlab-cer-report.html';var _okD=false;try{document.body.appendChild(a);a.click();_okD=true;}finally{if(a.parentNode)a.parentNode.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(u);}catch(_){}},_okD?1000:0);}}catch(ignore){}
     }
     function distanceLabel(value) { return isFinite(Number(value)) ? Number(value).toFixed(1)+t('stem.birdlab.w3d_m_away', ' m away') : t('stem.birdlab.w3d_distance_unavailable', 'Distance unavailable'); }
     function visitTime(value) { var seconds=Math.max(0,Math.floor(Number(value)||0)); return Math.floor(seconds/60)+':'+('0'+seconds%60).slice(-2); }
@@ -692,7 +1051,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('button',{type:'button','data-resident-comparison-pin':'true',disabled:disabled,style:{minHeight:44,fontSize:13,padding:'10px 12px'},onClick:function(){command('pinResidentShape');}},pin?t('stem.birdlab.w3d_replace_saved_shape', 'Replace saved shape'):t('stem.birdlab.w3d_save_this_shape', 'Save this shape')),
             h('button',{type:'button','data-resident-comparison-clear':'true',disabled:disabled||!pin,style:{minHeight:44,fontSize:13,padding:'10px 12px'},onClick:function(event){var target=event.currentTarget.closest('[data-resident-comparison-panel]').querySelector('[data-resident-comparison-pin]');command('clearResidentShape');if(target)target.focus();}},t('stem.birdlab.w3d_clear_saved_shape', 'Clear saved shape')),
             pin&&(!comparison.matching||!inspection.active)?h('button',{type:'button','data-resident-comparison-return':'true',disabled:disabled,style:{minHeight:44,fontSize:13,padding:'10px 12px'},onClick:function(event){var target=event.currentTarget.closest('[data-resident-comparison-panel]').querySelector('[data-resident-comparison-pin]');command('setCamera',pin.species,{camera:pin.species});command('setResidentPart',pin.part);if(target)target.focus();}},t('stem.birdlab.w3d_return_to_saved_part', 'Return to saved part')):null),
-          h('label',{htmlFor:'birdlab-resident-ghost-show',style:{display:'flex',alignItems:'center',gap:10,minHeight:44,marginTop:10,fontSize:13}},h('input',{id:'birdlab-resident-ghost-show','data-resident-comparison-toggle':'true',type:'checkbox',disabled:disabled||!pin,checked:!!comparison.enabled,style:{width:20,height:20,flex:'0 0 20px',accentColor:'#b9f8ff'},onChange:function(event){command('setResidentFrozenSurface',event.target.checked);}}),h('span',null,t('stem.birdlab.w3d_show_saved_shape', 'Show saved shape'))),
+          h('label',{htmlFor:'birdlab-resident-ghost-show',style:{display:'flex',alignItems:'center',gap:10,minHeight:44,marginTop:10,fontSize:13}},h('input',{id:'birdlab-resident-ghost-show','data-resident-comparison-toggle':'true',type:'checkbox',disabled:disabled||!pin,checked:!!comparison.enabled,style:{width:24,height:24,flex:'0 0 24px',accentColor:'#b9f8ff'},onChange:function(event){command('setResidentFrozenSurface',event.target.checked);}}),h('span',null,t('stem.birdlab.w3d_show_saved_shape', 'Show saved shape'))),
           h('label',{htmlFor:'birdlab-resident-ghost-opacity',style:{display:'block',fontSize:13,lineHeight:1.7,marginTop:4}},t('stem.birdlab.w3d_saved_shape_opacity', 'Saved shape opacity · '),h('output',{'data-resident-comparison-opacity-value':'true',htmlFor:'birdlab-resident-ghost-opacity'},Math.round(comparison.opacity*100)+'%'),h('input',{id:'birdlab-resident-ghost-opacity','data-resident-comparison-opacity':'true',type:'range',min:0,max:70,step:1,disabled:disabled||!pin,value:Math.round(comparison.opacity*100),'aria-valuetext':t('stem.birdlab.w3d_saved_shape_opacity','Saved shape opacity · ')+Math.round(comparison.opacity*100)+'%',style:{display:'block',width:'100%',minHeight:44,accentColor:'#b9f8ff',touchAction:'pan-y'},onChange:function(event){command('setResidentFrozenOpacity',Number(event.target.value)/100);}})),
           h('p',{'data-resident-comparison-status':'true',role:'status','aria-live':'polite','aria-atomic':'true',style:{fontSize:13,lineHeight:1.7,margin:'8px 0',color:'#eff8ee'}},comparisonStatus),
           h('p',{style:{fontSize:12,lineHeight:1.7,margin:'8px 0 0',color:'#d5ece1'}},t('stem.birdlab.w3d_cyan_marks_the_saved_pose_aligned_with_this_bird_choose', 'Cyan marks the saved pose, aligned with this bird. Choose another behavior moment to compare. The overlay follows the bird through the woodland; covered surfaces remain hidden.'))),
@@ -709,6 +1068,182 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       {label:t('stem.birdlab.w3d_landing', 'Landing'), time:36.8, active:/land|approach/.test(phase), note:t('stem.birdlab.w3d_the_wings_lift_the_tail_fans_and_the_feet_reach_forward', 'The wings lift, the tail fans, and the feet reach forward toward the perch.')}
     ];
     var activeMoment = moments.filter(function(moment) { return moment.active; })[0] || moments[0];
+    // The two comparisons are independent of playback rate. Only an explicit
+    // visit to a requested moment captures a measurement from the engine.
+    var trialPair = React.useState({open:false, index:0, readings:{}, prediction:null, response:null, history:{}});
+    var trial = trialPair[0], setTrial = trialPair[1], trialPanel = React.useRef(null);
+    var trialTitle = t('stem.birdlab.flight_test', 'Test a prediction');
+    var tasks = [
+      { metric:'wingbeat', unit:'Hz', from:1, to:2,
+        ask:t('stem.birdlab.flight_rate_ask', 'When does the hawk beat its wings more often?'),
+        unitNote:t('stem.birdlab.flight_rate_note', 'Hertz (Hz) counts complete wingbeats per second.'),
+        evidence:t('stem.birdlab.flight_rate_evidence', 'At the glide sample, is the hawk still moving forward?'),
+        answers:[t('stem.birdlab.flight_rate_a', 'No, zero wingbeats means zero speed.'),
+          t('stem.birdlab.flight_rate_b', 'Yes, its flight speed is above zero.')], correct:1,
+        retry:t('stem.birdlab.flight_rate_retry', 'Check the glide speed in m/s. A wingbeat count measures a different motion.'),
+        why:t('stem.birdlab.flight_rate_why', 'The hawk is gliding. Air still flows over the spread wings between bouts of flapping.') },
+      { metric:'airspeed', unit:'m/s', from:1, to:2,
+        ask:t('stem.birdlab.flight_speed_ask', 'At which sample is the hawk moving faster?'),
+        unitNote:t('stem.birdlab.flight_speed_note', 'Compare flight speed in meters per second. Changing playback speed only changes how you watch.'),
+        evidence:t('stem.birdlab.flight_speed_evidence', 'Which conclusion can two speed readings support?'),
+        answers:[t('stem.birdlab.flight_speed_a', 'The hawk is faster at 14 s than at 4.2 s in this flight.'),
+          t('stem.birdlab.flight_speed_b', 'Every hawk is always faster when gliding.')], correct:0,
+        retry:t('stem.birdlab.flight_speed_retry', 'We sampled two instants from one model flight. Can that tell us about all hawks?'),
+        why:t('stem.birdlab.flight_speed_why', 'The readings describe only this flight. To test a general claim, observe many flights in different conditions.') },
+      { metric:'altitude', unit:'m', from:1, to:3,
+        ask:t('stem.birdlab.flight_height_ask', 'Which sample puts the hawk farther above the ground?'),
+        unitNote:t('stem.birdlab.flight_height_note', 'Height is the vertical distance to the terrain directly below the bird.'),
+        evidence:t('stem.birdlab.flight_height_evidence', 'What would you also need to compare height above sea level?'),
+        answers:[t('stem.birdlab.flight_height_a', 'The number of wingbeats since takeoff.'),
+          t('stem.birdlab.flight_height_b', 'The elevation of the ground under each position.')], correct:1,
+        retry:t('stem.birdlab.flight_height_retry', 'Imagine the hawk flying over a hill without climbing. The ground gets closer as it rises.'),
+        why:t('stem.birdlab.flight_height_why', 'Add ground elevation to height above ground for each position. The model shows clearance and makes no claim about sea level.') }
+    ];
+    var task = tasks[trial.index], a = trial.readings[task.from], b = trial.readings[task.to];
+    var stripRef = React.useRef(null);
+    var trialPhase = !trial.open ? '' : trial.prediction === null ? 'predict' : !a || !b ? 'collect' : trial.response === task.correct ? 'report' : 'reason';
+    React.useEffect(function(){
+      // A choice removes the button that accepted it. Continue keyboard
+      // navigation from the next action, even when the readings are above it.
+      var strip = stripRef.current, panel = trialPanel.current;
+      if (!trialPhase || !strip || !panel) return;
+      var target = trialPhase === 'collect' ? strip.querySelector('[data-flight-needed=true]') :
+        trialPhase === 'reason' ? panel.querySelector('[data-flight-evidence]') :
+        trialPhase === 'report' ? panel.querySelector('[data-flight-next]') : panel;
+      if (target) {
+        target.focus({preventScroll:true});
+        if (target.scrollIntoView) target.scrollIntoView({block:'nearest',inline:'nearest'});
+      }
+    }, [trial.index,trialPhase]);
+    function updateTrial(changes) {
+      setTrial(function(old){return Object.assign({},old,changes);});
+    }
+    function toggleTrial() {
+      if (!trial.open) {
+        if (!state.paused) command('setPaused',true,{paused:true});
+        if (watchingNeighbor) command('setCamera','orbit',{camera:'orbit'});
+        updateTrial({open:true});
+      } else updateTrial({open:false});
+    }
+    function visitFlightMoment(i) {
+      var time = moments[i].time;
+      studyHawk(time);
+      if (!trial.open || trial.prediction === null || (i !== task.from && i !== task.to)) return;
+      var engine = controllerRef.current;
+      if (!engine || typeof engine.getState !== 'function') return;
+      var sample = engine.getState();
+      if (!sample || sample.mode !== 'guided' || !sample.paused || Math.abs(sample.time - time) > .001 ||
+          !Number.isFinite(sample[task.metric]) || !Number.isFinite(sample.airspeed)) return;
+      var capture = {value:sample[task.metric].toFixed(1), speed:sample.airspeed.toFixed(1)};
+      setTrial(function(old){return Object.assign({},old,{readings:Object.assign({},old.readings,{[i]:capture})});});
+    }
+    // Store raw model samples, never translated labels. A replay replaces that
+    // investigation only after the learner has interpreted its measurements.
+    var savedStudies = Object.keys(trial.history).length;
+    function recordResponse(index) {
+      if (index !== task.correct) { updateTrial({response:index}); return; }
+      var history = Object.assign({},trial.history);
+      history[task.metric] = {prediction:trial.prediction, first:a, second:b};
+      updateTrial({response:index,history:history});
+    }
+    function studyLog() {
+      var out = [];
+      tasks.forEach(function(study) {
+        var entry = trial.history[study.metric];
+        if (!entry) return;
+        var earlier = moments[study.from], later = moments[study.to];
+        var choices = [earlier.label,t('stem.birdlab.flight_equal', 'The same'),later.label];
+        function evidence(moment,reading) {
+          return moment.label + ' · ' + moment.time + ' s · ' + reading.value + ' ' + study.unit +
+            (study.metric === 'wingbeat' ? ' · ' + t('stem.birdlab.w3d_flight_speed', 'Flight speed') + ' ' + reading.speed + ' m/s' : '');
+        }
+        out.push({ id:study.metric, question:study.ask,
+          prediction:t('stem.birdlab.flight_guess', 'Your prediction') + ' · ' + choices[entry.prediction],
+          first:evidence(earlier,entry.first), second:evidence(later,entry.second),
+          check:study.evidence, conclusion:study.answers[study.correct], why:study.why });
+      });
+      return out;
+    }
+    function studyHeading() { return t('stem.birdlab.flight_record', 'Hawk flight observations'); }
+    function studyReflection() {
+      return t('stem.birdlab.flight_reflect', 'Use both readings to support or revise your prediction. What would you measure on a second flight?');
+    }
+    function reviewStudies() {
+      return h('details',{key:trial.index,className:'bl-flight-log','data-flight-log':savedStudies},
+        h('summary',null,studyHeading(),' · ',h('bdi',{dir:'ltr'},savedStudies,' / ',tasks.length)),
+        h('p',null,t('stem.birdlab.flight_visit_log', 'The latest completed study for each question stays in these notes during your visit. Download a copy before leaving.')),
+        h('ol',null,studyLog().map(function(row) {
+          return h('li',{key:row.id},
+            h('strong',null,row.question),
+            h('p',null,row.prediction),
+            h('div',{className:'bl-flight-log-pair'},h('span',null,row.first),h('span',null,row.second)),
+            h('p',null,row.why));
+        })),
+        h('p',null,studyReflection()),
+        h('button',{type:'button','data-flight-download':true,onClick:downloadFieldNotes},t('stem.birdlab.w3d_download_field_notes_txt', 'Download field notes (.txt)')));
+    }
+    function showFlightTest() {
+      if (!trial.open) return h('div',{id:'bl-flight-test',hidden:true});
+      var haveBoth = !!(a && b), passed = trial.response === task.correct;
+      var same = t('stem.birdlab.flight_equal', 'The same');
+      var choices = [moments[task.from].label,same,moments[task.to].label];
+      var higher = haveBoth ? Number(a.value) > Number(b.value) ? 0 : Number(a.value) < Number(b.value) ? 2 : 1 : -1;
+      var observed = choices[higher];
+      function trialChoice(label, index, prediction) {
+        return h('button',{key:index,type:'button',disabled:disabled,'data-flight-decision':(prediction ? 'predict-' : 'answer-') + index,
+          'aria-label':prediction ? t('stem.birdlab.flight_guess', 'Your prediction') + ' · ' + label : undefined,
+          'data-reconsider':!prediction && trial.response === index,
+          onClick:function(){if (prediction) updateTrial({prediction:index}); else recordResponse(index);}},label);
+      }
+      function sample(i) {
+        var reading = trial.readings[i], moment = moments[i];
+        var scale = haveBoth ? Math.max(Number(a.value),Number(b.value)) : 0;
+        return h('div',{className:'bl-measurement','data-flight-sample':i,'data-recorded':!!reading},
+          h('span',null,moment.label,' · ',moment.time,' s'),
+          h('strong',null,reading ? reading.value + ' ' + task.unit : t('stem.birdlab.flight_empty', 'Not sampled')),
+          scale > 0 && h('span',{className:'bl-measure-scale','aria-hidden':true},h('i',{style:{width:(Number(reading.value)/scale * 100)+'%'}})),
+          reading && task.metric === 'wingbeat' && h('span',null, t('stem.birdlab.w3d_flight_speed', 'Flight speed'),' ',reading.speed,' m/s'));
+      }
+      return h('section',{className:'bl-flight-test',id:'bl-flight-test',ref:trialPanel,tabIndex:-1,
+        'data-flight-test':task.metric,'aria-labelledby':'bl-flight-question'},
+        h('div',{className:'bl-flight-question'},
+          h('div',{className:'birdlab-3d-eyebrow'},t('stem.birdlab.flight_experiment', 'Flight study'),' ',h('bdi',{dir:'ltr'},trial.index+1,' / ',tasks.length)),
+          h('h2',{id:'bl-flight-question'},task.ask),
+          h('p',null,task.unitNote),
+          trial.prediction === null ? h('div',{className:'bl-flight-answers'},choices.map(function(label,i){return trialChoice(label,i,true);})) :
+            h('p',null,h('strong',null,t('stem.birdlab.flight_guess', 'Your prediction')),' · ',choices[trial.prediction])),
+        h('div',{className:'bl-flight-results'},
+          h('div',{role:'status','aria-live':'polite','aria-atomic':true},
+            trial.prediction === null ? h('p',null,t('stem.birdlab.flight_first', 'Make a prediction, then choose two moments to collect readings. Your prediction is ungraded.')) :
+              h('div',null,
+                h('div',{className:'bl-flight-data'},sample(task.from),sample(task.to)),
+                !haveBoth ? h('p',null,t('stem.birdlab.flight_visit', 'Choose the marked moments below to pause and measure.')) :
+                  h('p',null,h('strong',null,trial.prediction === higher ? t('stem.birdlab.flight_match', 'Prediction supported') : t('stem.birdlab.flight_revise', 'Model result')),
+                    ' · ',observed),
+                trial.response !== null && h('p',{className:'bl-flight-feedback'},passed ? task.why : task.retry))),
+          haveBoth && !passed && h('div',null,
+            h('p',{'data-flight-evidence':true,tabIndex:-1},h('strong',null,task.evidence)),
+            h('div',{className:'bl-flight-answers'},task.answers.map(function(label,i){return trialChoice(label,i,false);}))),
+          passed && h('button',{type:'button','data-flight-next':true,onClick:function() {
+            updateTrial({index:(trial.index+1)%tasks.length,readings:{},prediction:null,response:null});
+            }},trial.index < tasks.length-1 ? t('stem.birdlab.flight_another', 'Next prediction →') : t('stem.birdlab.flight_start_again', 'All three complete · Start again'))),
+        savedStudies > 0 && reviewStudies());
+    }
+    function flightStrip() {
+      return h('div',{className:'bl-flight-strip',ref:stripRef},
+        showFlightTest(),
+        h('div',{className:'birdlab-3d-moments',role:'group','aria-label':t('stem.birdlab.a11y_study_a_flight_moment', 'Study a flight moment')},
+          moments.map(function(moment,i) {
+            var target = trial.open && trial.prediction !== null && (task.from === i || task.to === i);
+            return h('button',{type:'button',key:i,disabled:disabled,'data-hawk-moment':i,
+              'aria-pressed':String(moment.active && !watchingNeighbor),'data-flight-needed':target && !trial.readings[i],
+              onClick:function(){visitFlightMoment(i);}},
+              target && h('span',{'aria-hidden':true},trial.readings[i] ? '✓ ' : '◇ '),moment.label);
+          })),
+        h('p',{className:'bl-flight-note'},watchingNeighbor ?
+          t('stem.birdlab.flight_focus_back', 'Choose a moment to return to the hawk.') :
+          h('span',null,h('strong',null,activeMoment.label),' · ',activeMoment.note)));
+    }
     var wingStudy=state.wingbeatStudy;
     var wingStudyName=wingStudy?({top:'Top of the stroke',bottom:'Bottom of the stroke',downstroke:t('stem.birdlab.w3d_downstroke', 'Downstroke'),upstroke:t('stem.birdlab.w3d_upstroke', 'Upstroke')})[wingStudy.stroke]:'';
     function renderSurfaceRuler(){
@@ -795,7 +1330,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('p',null,t('stem.birdlab.w3d_pin_a_then_move_through_the_flight_to_choose_b_compare_the', 'Pin A, then move through the flight to choose B. Compare the same positions in the woodland, from above, and along the height profile. The gold interval follows the course between them.')),
         h('div',{className:'birdlab-course-legend'},[['#57ded1',t('stem.birdlab.w3d_full_authored_course', 'Full authored course')],['#ffce79',t('stem.birdlab.w3d_pinned_a_interval', 'Pinned A + interval')],['#f2fff4',t('stem.birdlab.w3d_selected_b', 'Selected B')],['#cead7a',t('stem.birdlab.w3d_terrain_height', 'Terrain height')]].map(function(item){return h('span',{key:item[1],style:{'--course-color':item[0]}},item[1]);})),
         h('div',{className:'birdlab-course-charts'},chart('plan'),chart('profile')),
-        h('label',{htmlFor:'birdlab-course-time'},t('stem.birdlab.w3d_selected_station_b', 'Selected station B'),h('output',{htmlFor:'birdlab-course-time'},selected.t.toFixed(2)+' / 44 s')),
+        h('label',{htmlFor:'birdlab-course-time'},t('stem.birdlab.w3d_selected_station_b', 'Selected station B'),h('output',{htmlFor:'birdlab-course-time',dir:'ltr'},selected.t.toFixed(2)+' / 44 s')),
         h('input',{id:'birdlab-course-time',type:'range',min:0,max:44,step:.05,value:selected.t,'aria-valuetext':selected.t.toFixed(2)+t('stem.birdlab.w3d_seconds', ' seconds; ')+(selected.position[1]-selected.ground).toFixed(1)+t('stem.birdlab.w3d_meters_vertically_above_terrain', ' meters vertically above terrain'),onChange:function(event){seek(Number(event.target.value));}}),
         h('div',{className:'birdlab-course-actions'},h('button',{type:'button','data-course-pin':'true',onClick:function(){command('pinCourseStation');}},pinned?t('stem.birdlab.w3d_replace_a_with_b', 'Replace A with B'):t('stem.birdlab.w3d_pin_b_as_a', 'Pin B as A')),h('button',{type:'button',disabled:!pinned,onClick:function(){seek(pinned.t);}},t('stem.birdlab.w3d_return_to_a', 'Return to A')),h('button',{type:'button','data-course-clear':'true',disabled:!pinned,onClick:function(){command('clearCourseStation');}},t('stem.birdlab.w3d_clear_a', 'Clear A')),h('button',{type:'button',onClick:function(){command('setCamera','wide');}},t('stem.birdlab.w3d_see_whole_course', 'See whole course'))),
         h('div',{className:'birdlab-course-values'},metric(t('stem.birdlab.w3d_a_pinned_model_time', 'A · pinned model time'),pinned?pinned.t.toFixed(2)+' s':t('stem.birdlab.w3d_choose_a_position', 'Choose a position'),'a-time'),metric(t('stem.birdlab.w3d_b_model_world_height', 'B · model world height'),selected.position[1].toFixed(1)+' m','b-height'),metric(t('stem.birdlab.w3d_b_vertical_terrain_clearance', 'B · vertical terrain clearance'),(selected.position[1]-selected.ground).toFixed(1)+' m','b-clearance')),
@@ -876,7 +1411,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('div',{className:'birdlab-3d-eyebrow'},t('stem.birdlab.w3d_camera_workbench_distance_field_of_view', 'CAMERA WORKBENCH / DISTANCE + FIELD OF VIEW')),h('h2',{id:'birdlab-perspective-title'},t('stem.birdlab.w3d_move_the_camera_change_the_view', 'Move the camera. Change the view.')),
         h('p',null,t('stem.birdlab.w3d_move_through_the_woodland_with_distance_or_widen_the_view', 'Move through the woodland with Distance, or widen the view with vertical field of view. Watch the hawk and background respond. The gold virtual ruler is 0.5 world unit tall at the focus plane.')),
         control('distance',t('stem.birdlab.w3d_camera_distance_from_focus', 'Camera distance from focus'),study.distance,study.distanceBounds,t('stem.birdlab.w3d_units', ' units'),'setPerspectiveDistance'),control('fov',t('stem.birdlab.w3d_vertical_field_of_view', 'Vertical field of view'),study.fov,study.fovBounds,'°','setPerspectiveFov'),
-        h('label',{htmlFor:'birdlab-perspective-link',style:{display:'flex',gap:10,alignItems:'center',justifyContent:'flex-start',flexWrap:'nowrap'}},h('input',{id:'birdlab-perspective-link',type:'checkbox',style:{width:20,height:20,flex:'0 0 20px'},checked:study.linked,onChange:function(event){command('setPerspectiveLinked',event.target.checked);}}),h('span',null,t('stem.birdlab.w3d_link_distance_and_field_of_view_preserve_focus_plane_scale', 'Link distance and field of view · preserve focus-plane scale'))),
+        h('label',{htmlFor:'birdlab-perspective-link',style:{display:'flex',gap:10,alignItems:'center',justifyContent:'flex-start',flexWrap:'nowrap'}},h('input',{id:'birdlab-perspective-link',type:'checkbox',style:{width:24,height:24,flex:'0 0 24px'},checked:study.linked,onChange:function(event){command('setPerspectiveLinked',event.target.checked);}}),h('span',null,t('stem.birdlab.w3d_link_distance_and_field_of_view_preserve_focus_plane_scale', 'Link distance and field of view · preserve focus-plane scale'))),
         h('p',null,study.linked?t('stem.birdlab.w3d_linked_the_ruler_keeps_the_same_fraction_of_image_height_as', 'Linked: the ruler keeps the same fraction of image height as you move. Slider limits show the exact distance and lens combinations available. Unlock to explore beyond that linked range.'):t('stem.birdlab.w3d_try_changing_each_control_on_its_own_then_link_them_and', 'Try changing each control on its own. Then link them and move the camera: the focus plane keeps its scale while the surrounding woodland changes perspective.')),
         h('div',{className:'birdlab-course-values'},h('div',null,t('stem.birdlab.w3d_camera_distance', 'Camera distance'),h('strong',{'data-perspective-value':'distance'},study.distance.toFixed(2)+t('stem.birdlab.w3d_units', ' units'))),h('div',null,t('stem.birdlab.w3d_vertical_field_of_view', 'Vertical field of view'),h('strong',{'data-perspective-value':'fov'},study.fov.toFixed(1)+'°')),h('div',null,t('stem.birdlab.w3d_ruler_fraction_of_image_height', 'Ruler · fraction of image height'),h('strong',null,(100*study.ruler.fraction).toFixed(1)+'%'))),
         h('div',{className:'birdlab-course-legend'},h('span',{style:{'--course-color':gold}},t('stem.birdlab.w3d_gold_current_optics', 'Gold · current optics')),h('span',{style:{'--course-color':mint}},t('stem.birdlab.w3d_mint_dashed_pinned_optics', 'Mint dashed · pinned optics'))),
@@ -917,14 +1452,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('p',null,t('stem.birdlab.w3d_choose_part_of_the_actual_3d_hawk_frame_it_then_orbit_its', 'Choose part of the actual 3D hawk, frame it, then orbit its surface. The gold wire box follows that region’s current mesh geometry. The Flight timeline selects a different pose.')),
         h('div',{className:'birdlab-course-actions',role:'group','aria-label':t("stem.birdlab.a11y_hawk_model_regions", "Hawk model regions")},Object.keys(anatomyLabels).map(function(part){return h('button',{key:part,type:'button','data-anatomy-part':part,'aria-pressed':String(study.part===part),onClick:function(){command('setAnatomyPart',part);}},anatomyLabels[part]);})),
         h('p',{'data-anatomy-prompt':'true'},prompts[study.part]),
-        h('label',{htmlFor:'birdlab-anatomy-isolate',style:{display:'flex',gap:10,alignItems:'center',justifyContent:'flex-start',flexWrap:'nowrap',minHeight:44}},h('input',{id:'birdlab-anatomy-isolate',type:'checkbox',style:{width:20,height:20,flex:'0 0 20px'},checked:study.isolate,onChange:function(event){command('setAnatomyIsolate',event.target.checked);}}),h('span',null,t('stem.birdlab.w3d_isolate_selected_hawk_region_hide_other_hawk_meshes', 'Isolate selected hawk region · hide other hawk meshes'))),
+        h('label',{htmlFor:'birdlab-anatomy-isolate',style:{display:'flex',gap:10,alignItems:'center',justifyContent:'flex-start',flexWrap:'nowrap',minHeight:44}},h('input',{id:'birdlab-anatomy-isolate',type:'checkbox',style:{width:24,height:24,flex:'0 0 24px'},checked:study.isolate,onChange:function(event){command('setAnatomyIsolate',event.target.checked);}}),h('span',null,t('stem.birdlab.w3d_isolate_selected_hawk_region_hide_other_hawk_meshes', 'Isolate selected hawk region · hide other hawk meshes'))),
         h('div',{className:'birdlab-course-actions'},h('button',{type:'button','data-anatomy-frame':'true',onClick:function(){command('frameAnatomyPart');}},matching?t('stem.birdlab.w3d_frame_both_shapes', 'Frame both shapes'):t('stem.birdlab.w3d_frame_selected_region', 'Frame selected region')),h('span',{style:{fontSize:12}},study.isolate?t('stem.birdlab.w3d_isolated_model_region', 'Isolated model region'):t('stem.birdlab.w3d_shown_in_context', 'Shown in context'))),
         h('div',{'data-anatomy-comparison':'true',style:{padding:14,margin:'14px 0',border:'1px solid #789a8a',borderRadius:12,background:'#e6eee0'}},
           h('h3',{style:{margin:'0 0 8px',fontSize:17}},t('stem.birdlab.w3d_hold_a_shape_change_the_pose', 'Hold a shape. Change the pose.')),
           h('div',{className:'birdlab-course-actions'},h('button',{type:'button','data-anatomy-pin':'true',onClick:function(){command('pinAnatomyShape');}},pin?t('stem.birdlab.w3d_replace_frozen_shape', 'Replace frozen shape'):t('stem.birdlab.w3d_pin_this_shape', 'Pin this shape')),h('button',{type:'button','data-anatomy-clear':'true',disabled:!pin,onClick:function(event){var target=event.currentTarget.closest('section').querySelector('[data-anatomy-pin]');command('clearAnatomyShape');if(target)target.focus();}},t('stem.birdlab.w3d_clear_frozen_shape', 'Clear frozen shape')),pin&&!matching?h('button',{type:'button','data-anatomy-return':'true',onClick:function(event){var target=event.currentTarget.closest('section').querySelector('[data-anatomy-part="'+pin.part+'"]');command('setAnatomyPart',pin.part);if(target)target.focus();}},t('stem.birdlab.w3d_return_to', 'Return to ')+anatomyLabels[pin.part].toLowerCase()):null),
           h('p',{'data-anatomy-pin-status':'true',role:'status','aria-live':'polite'},pin?t('stem.birdlab.w3d_pinned_3', 'Pinned ')+anatomyLabels[pin.part].toLowerCase()+t('stem.birdlab.w3d_at', ' at ')+(pin.time%44).toFixed(1)+t('stem.birdlab.w3d_s_of_the_flight_cycle', ' s of the flight cycle. ')+(matching?t('stem.birdlab.w3d_the_blue_dashed_box_holds_its_saved_body_frame_bounds_gold', 'The blue dashed box holds its saved body-frame bounds; gold follows the current pose.'):t('stem.birdlab.w3d_choose_that_region_to_compare_its_frozen_bounds_stay_saved', 'Choose that region to compare. Its frozen bounds stay saved.')):t('stem.birdlab.w3d_pin_a_region_at_one_flight_moment_then_choose_another_pose', 'Pin a region at one flight moment, then choose another pose below. The pin keeps its region and bounds while the current model changes.')),
           h('div',{'data-anatomy-frozen-controls':'true',style:{padding:14,margin:'14px 0',border:'1px solid #91bac0',borderRadius:10,background:'#153d3c',color:'#eff8ee'}},
-            h('label',{htmlFor:'birdlab-anatomy-frozen-show',style:{display:'flex',alignItems:'center',gap:10,minHeight:44,flexWrap:'nowrap'}},h('input',{id:'birdlab-anatomy-frozen-show','data-anatomy-frozen-toggle':'true',type:'checkbox',disabled:!matching,checked:!!(study.frozenSurface&&study.frozenSurface.enabled),style:{width:20,height:20,flex:'0 0 20px'},onChange:function(event){command('setAnatomyFrozenSurface',event.target.checked);}}),h('span',null,t('stem.birdlab.w3d_show_frozen_surface_in_3d', 'Show frozen surface in 3D'))),
+            h('label',{htmlFor:'birdlab-anatomy-frozen-show',style:{display:'flex',alignItems:'center',gap:10,minHeight:44,flexWrap:'nowrap'}},h('input',{id:'birdlab-anatomy-frozen-show','data-anatomy-frozen-toggle':'true',type:'checkbox',disabled:!matching,checked:!!(study.frozenSurface&&study.frozenSurface.enabled),style:{width:24,height:24,flex:'0 0 24px'},onChange:function(event){command('setAnatomyFrozenSurface',event.target.checked);}}),h('span',null,t('stem.birdlab.w3d_show_frozen_surface_in_3d', 'Show frozen surface in 3D'))),
             h('p',{'data-anatomy-frozen-status':'true',style:{margin:'6px 0',fontSize:12,lineHeight:1.7}},!pin?t('stem.birdlab.w3d_pin_this_shape_to_save_its_visible_surface_triangles', 'Pin this shape to save its visible surface triangles.'):!matching?t('stem.birdlab.w3d_return_to_the_pinned_region_to_compare_its_frozen_surface', 'Return to the pinned region to compare its frozen surface.'):study.frozenSurface&&study.frozenSurface.enabled?t('stem.birdlab.w3d_cyan_surface_and_bright_creases_hold_the_pinned_pose_the', 'Cyan surface and bright creases hold the pinned pose. The textured model shows the current pose.'):t('stem.birdlab.w3d_show_the_saved_surface_choose_another_pose_then_orbit_to', 'Show the saved surface, choose another pose, then orbit to compare the feather layers.')),
             study.frozenSurface&&study.frozenSurface.enabled?h('label',{htmlFor:'birdlab-anatomy-frozen-opacity',style:{display:'block',fontSize:12,lineHeight:1.7}},t('stem.birdlab.w3d_frozen_surface_opacity', 'Frozen surface opacity · ')+Math.round(study.frozenSurface.opacity*100)+'%',h('input',{id:'birdlab-anatomy-frozen-opacity','data-anatomy-frozen-opacity':'true',type:'range',min:0,max:70,step:1,disabled:!matching,value:Math.round(study.frozenSurface.opacity*100),'aria-valuetext':t('stem.birdlab.w3d_frozen_surface_opacity','Frozen surface opacity · ')+Math.round(study.frozenSurface.opacity*100)+'%',style:{display:'block',width:'100%',minHeight:44,accentColor:'#a2ebf3',touchAction:'pan-y'},onChange:function(event){command('setAnatomyFrozenOpacity',Number(event.target.value)/100);}})):null,
             h('p',{style:{margin:'6px 0 0',fontSize:12,lineHeight:1.7}},t('stem.birdlab.w3d_the_saved_surface_turns_and_travels_with_the_current_body', 'The saved surface turns and travels with the current body. It is a pose comparison, not a second bird or a past flight location. Depth hides covered surfaces; opacity changes only this cyan display.'))),
@@ -1042,32 +1577,42 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         state.lighting==='dawn'?h('p',{className:'birdlab-3d-hint','data-birdlab-dawn-chorus':'true'},t('stem.birdlab.w3d_dawn_chorus_many_songbirds_call_and_sing_most_around', 'Dawn chorus: many songbirds call and sing most around sunrise, so calls come about twice as often now.')):null,
         h('p',{className:'birdlab-3d-hint'},t('stem.birdlab.w3d_synthesized_outlines_of_each_species_song_or_call_not', 'Synthesized outlines of each species’ song or call, not recordings. A ruffed grouse “drums” with its wings, a low sound felt as much as heard.')));
     }
-    return h('main', {className:'birdlab-3d', 'data-birdlab-3d-shell':'true', 'data-birdlab-3d-mode':free?'free':'guided', 'data-birdlab-3d-ready':String(state.ready && !error), 'data-birdlab-3d-paused':String(state.paused), 'data-birdlab-3d-phase':phase},
+    return h('main', {ref:shellRef, className:'birdlab-3d', 'data-birdlab-3d-shell':'true', 'data-birdlab-3d-mode':free?'free':'guided', 'data-birdlab-3d-ready':String(state.ready && !error), 'data-birdlab-3d-paused':String(state.paused), 'data-birdlab-3d-phase':phase},
       h('div', {className:'birdlab-3d-inner'},
         h('nav', {className:'birdlab-3d-topbar', 'aria-label':t('stem.birdlab.a11y_birdlab_navigation', 'BirdLab navigation')},
           h('button', {type:'button', onClick:props.onBack}, t('stem.birdlab.w3d_back_to_2d_habitats', '← Back to 2D habitats')),
           h('span', {className:'birdlab-3d-eyebrow'}, t('stem.birdlab.w3d_birdlab_living_woodland', 'BirdLab / Living woodland')),
           h('button', {type:'button', onClick:props.onMenu}, t('stem.birdlab.w3d_birdlab_menu', 'BirdLab menu'))),
-        h('div', {className:'birdlab-3d-eyebrow'}, t('stem.birdlab.w3d_an_observation_in_three_dimensions', 'An observation in three dimensions')),
+        h('div',{className:'bl-flight-titlebar'},
         h('h1', {className:'birdlab-3d-heading', ref:titleRef, tabIndex:-1}, t('stem.birdlab.w3d_woodland_flight_observatory', 'Woodland flight observatory')),
-        h('p', {className:'birdlab-3d-intro'}, t('stem.birdlab.w3d_study_a_wingbeat_or_walk_into_the_woodland_with_binoculars', 'Study a wingbeat, or walk into the woodland with binoculars. Meet sixteen woodland bird species, and watch an Eastern gray squirrel forage in Free roam.')),
         h('details',{className:'birdlab-3d-goals','data-birdlab-learning-goals':'true'},h('summary',null,t('stem.birdlab.w3d_learning_goals_and_standards', 'Learning goals and standards')),
+        h('p', {className:'birdlab-3d-intro'}, t('stem.birdlab.w3d_study_a_wingbeat_or_walk_into_the_woodland_with_binoculars', 'Study a wingbeat, or walk into the woodland with binoculars. Meet sixteen woodland bird species, and watch an Eastern gray squirrel forage in Free roam.')),
           h('ul',null,
             h('li',null,t('stem.birdlab.w3d_identify_woodland_birds_by_field_marks_shape_and_behavior', 'Identify woodland birds by field marks, shape and behavior, and record the evidence in a field notebook. '),h('small',null,t('stem.birdlab.w3d_ngss_4_ls1_1_structures_that_support_survival_and_behavior', 'NGSS 4-LS1-1: structures that support survival and behavior.'))),
             h('li',null,t('stem.birdlab.w3d_predict_then_observe_how_weather_and_seasons_change_what', 'Predict, then observe, how weather and seasons change what birds do and which birds are present. '),h('small',null,t('stem.birdlab.w3d_ngss_3_ls4_3_in_a_habitat_some_organisms_survive_well_some', 'NGSS 3-LS4-3: in a habitat, some organisms survive well, some less well, some not at all.'))),
             h('li',null,t('stem.birdlab.w3d_explain_how_alarm_calls_and_mobbing_help_a_group_of_birds', 'Explain how alarm calls and mobbing help a group of birds survive a hawk. '),h('small',null,t('stem.birdlab.w3d_ngss_3_ls2_1_groups_help_members_survive', 'NGSS 3-LS2-1: groups help members survive.'))),
             h('li',null,t('stem.birdlab.w3d_use_the_feeding_study_to_connect_the_food_supply_with_which', 'Use the feeding study to connect the food supply with which birds feed where. '),h('small',null,t('stem.birdlab.w3d_ngss_ms_ls2_1_effects_of_resource_availability_on_organisms', 'NGSS MS-LS2-1: effects of resource availability on organisms.'))))),
+        ),
+        h('div',{className:'bl-flight-desk'},
         h('div',{className:'birdlab-3d-mode',role:'group','aria-label':t('stem.birdlab.a11y_observation_mode', 'Observation mode')},[{id:'guided',label:t('stem.birdlab.w3d_guided_study', 'Guided study')},{id:'free',label:t('stem.birdlab.w3d_free_roam', 'Free roam')}].map(function(choice){return h('button',{key:choice.id,type:'button',disabled:disabled,'aria-pressed':String((state.mode||'guided')===choice.id),onClick:function(){command('setMode',choice.id);saveWoodland(function(w){return w.lastMode===choice.id?w:Object.assign({},w,{lastMode:choice.id});});}},choice.label);})),
+              h('button', {type:'button', className:'birdlab-3d-primary', disabled:disabled, onClick:togglePause}, free?(state.paused?t('stem.birdlab.w3d_resume_woodland', 'Resume woodland'):t('stem.birdlab.w3d_pause_woodland', 'Pause woodland')):state.paused ? t('stem.birdlab.w3d_play_flight', 'Play flight') : t('stem.birdlab.w3d_pause_flight', 'Pause flight')),
+          !free && h('button',{type:'button',className:'bl-launch-trial',disabled:disabled,'aria-expanded':trial.open,
+            'aria-controls':'bl-flight-test',onClick:toggleTrial},trial.open ? t('stem.birdlab.flight_close', 'Close prediction') : trialTitle)),
         h('div', {className:'birdlab-3d-layout'},
           h('section', {'aria-label':t('stem.birdlab.a11y_interactive_3d_woodland', 'Interactive 3D woodland')},
-            h('div', {className:'birdlab-3d-stage'},
+            !free && flightStrip(),
+            h('div', {ref:stageRef, className:'birdlab-3d-stage', 'data-birdlab-3d-stage':'true'},
               watchingNeighbor?h('a',{className:'birdlab-3d-skip',href:'#birdlab-resident-inspection-title','data-resident-skip':''},t('stem.birdlab.w3d_skip_to_field_mark_controls', 'Skip to field-mark controls')):null,
               h('canvas', {key:retry, ref:canvasRef, className:'birdlab-3d-canvas', 'data-birdlab-3d-canvas':'true','data-scene-picking':String(!!state.canSelectBird),'data-surface-ruler':String(!!state.surfaceRuler), tabIndex:disabled ? -1 : 0, role:'img', 'aria-label':state.residentInspection&&state.residentInspection.exploration&&state.residentInspection.exploration.active?t('stem.birdlab.w3d_paused_resident_studio_tap_a_visible_field_mark_or_aim_the', 'Paused resident studio. Tap a visible field mark, or aim the center crosshair and press Enter. Drag or use arrows to orbit, plus and minus to zoom. Escape ends touch exploration.')+(residentSceneDescription?' '+residentSceneDescription:''):residentSceneDescription?residentSceneDescription:free?t('stem.birdlab.w3d_first_person_woodland_explorer_move_with_w_a_s_d_drag_or', 'First-person woodland explorer. Move with W A S D, drag or use arrow keys to look, press B for binoculars, and C to crouch.'):state.surfaceRuler?t('stem.birdlab.w3d_paused_three_dimensional_woodland_with_a_surface_ruler_tap', 'Paused three-dimensional woodland with a surface ruler. Tap ') + (state.surfaceMeasurement&&state.surfaceMeasurement.mode==='angle'?t('stem.birdlab.w3d_count_three', 'three'):t('stem.birdlab.w3d_count_two', 'two')) + t('stem.birdlab.w3d_visible_bird_surfaces_or_aim_the_center_crosshair_and_press', ' visible bird surfaces, or aim the center crosshair and press Enter to place each point. Arrow keys orbit, plus and minus zoom. Backspace undoes a point; Escape closes the ruler.'):t('stem.birdlab.w3d_three_dimensional', 'Three-dimensional ') + species.name.toLowerCase() + t('stem.birdlab.w3d_in_a_woodland_clearing_click_or_tap_a_bird_to_follow_it', ' in a woodland clearing. Click or tap a bird to follow it; Enter selects a bird at the center when study tools are closed.'), 'aria-describedby':'birdlab-3d-camera-help', onKeyDown:function(event) { if (event.code === 'Space' && !disabled) { event.preventDefault(); togglePause(); } }}, t('stem.birdlab.w3d_a_hawk_flies_above_a_clearing_shared_by_a_robin_chickadee', 'A hawk flies above a clearing shared by a robin, chickadee, mourning dove, ruffed grouse, blue jay, northern cardinal, dark-eyed junco, tufted titmouse, eastern towhee, American goldfinch, eastern bluebird, and white-throated sparrow. The observation panel describes their behavior.')),
               state.surfaceRuler?h('div',{'aria-hidden':'true','data-surface-crosshair':'true',style:{position:'absolute',left:'50%',top:'50%',width:20,height:20,transform:'translate(-50%,-50%)',border:'2px solid #fff2c7',borderRadius:'50%',boxShadow:'0 0 0 1px #183d35',pointerEvents:'none',zIndex:4}},h('span',{style:{position:'absolute',left:7,top:7,width:2,height:2,background:'#fff2c7'}})):null,
               renderPerspectiveRuler(),
               renderAnatomyGuide(),renderResidentPickGuide(),
               free&&state.binoculars?h('svg',{className:'birdlab-3d-binocular-mask',viewBox:'0 0 1000 600',preserveAspectRatio:'none','aria-hidden':'true'},h('defs',null,h('mask',{id:'birdlab-binocular-lenses'},h('rect',{width:1000,height:600,fill:'white'}),h('ellipse',{cx:360,cy:290,rx:305,ry:255,fill:'black'}),h('ellipse',{cx:640,cy:290,rx:305,ry:255,fill:'black'}))),h('rect',{width:1000,height:600,fill:'#091a14',mask:'url(#birdlab-binocular-lenses)'})):null,
-              free?h('div',{className:'birdlab-3d-reticle','aria-hidden':'true','data-focus':identified?'identified':subject?'steady':'searching'}):null,
+              free?h('div',{className:'birdlab-3d-reticle','aria-hidden':'true','data-focus':identified?'identified':subject?'steady':'searching','data-focus-pct':String(Math.round(focusProgress*100))},
+                (subject||identified)?h('svg',{viewBox:'0 0 36 36'},
+                  h('circle',{cx:18,cy:18,r:15,fill:'none',stroke:'rgba(20,43,36,.72)',strokeWidth:3.5}),
+                  h('circle',{cx:18,cy:18,r:15,fill:'none',stroke:identified?'#b7f5cf':'#f3dfa2',strokeWidth:3.5,strokeLinecap:'round',strokeDasharray:String((2*Math.PI*15).toFixed(2)),strokeDashoffset:String(((2*Math.PI*15)*(1-(identified?1:focusProgress))).toFixed(2))})):null,
+                (subject||identified)?h('span',{className:'birdlab-3d-reticle-dot'}):null):null,
               h('div', {className:'birdlab-3d-scene-caption', 'aria-hidden':'true','data-resident-scene-caption':'true',style:state.residentInspection&&state.residentInspection.studio&&state.residentInspection.studio.active?{background:'#102d39',padding:'10px 12px',borderRadius:10,border:'1px solid #7ca89e',maxWidth:'calc(100% - 32px)',lineHeight:1.5}:undefined}, state.residentInspection&&state.residentInspection.studio&&state.residentInspection.studio.active?t('stem.birdlab.w3d_resident_studio', 'Resident studio · ')+(state.residentInspection.studio.rendering==='silhouette'?t('stem.birdlab.w3d_silhouette_shape_only_2', 'silhouette · shape only'):state.residentInspection.studio.light==='side'?t('stem.birdlab.w3d_side_relief_2', 'side relief'):t('stem.birdlab.w3d_soft_detail_2', 'soft detail')):t('stem.birdlab.w3d_temperate_woodland', 'Temperate woodland'), h('strong', null, free?(state.binoculars?t('stem.birdlab.w3d_through_your_binoculars', 'Through your binoculars'):state.crouching?t('stem.birdlab.w3d_crouched_in_the_clearing', 'Crouched in the clearing'):t('stem.birdlab.w3d_on_foot_in_the_clearing', 'On foot in the clearing')):state.anatomyInvestigation?anatomyLabels[state.anatomyInvestigation.part]:watchingNeighbor ? species.name : t('stem.birdlab.w3d_a_hawk_s_flight', 'A hawk’s flight'))),
               state.ready && !error ? h('div', {className:'birdlab-3d-live'}, h('span', {role:'status', 'aria-live':'polite', 'aria-atomic':'true', 'data-birdlab-3d-behavior':'true'}, free?t('stem.birdlab.w3d_free_observation_wildlife_chooses_its_own_movements', 'Free observation · wildlife chooses its own movements'):wingStudy?t('stem.birdlab.w3d_wingbeat_study', 'Wingbeat study · ')+wingStudyName:observation), h('small', null, state.paused ? t('stem.birdlab.w3d_paused_2', 'PAUSED') : free?Math.floor(state.time||0)+t('stem.birdlab.w3d_s_exploring', ' s · EXPLORING'):t('stem.birdlab.w3d_live', 'LIVE · ') + state.speed + '×')) : null,
               (!state.ready || error) ? h('div', {className:'birdlab-3d-loading', role:error ? 'alert' : 'status'},
@@ -1077,14 +1622,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 error ? h('div', {style:{display:'flex', gap:8, flexWrap:'wrap', justifyContent:'center'}}, h('button', {type:'button', onClick:function() { setRetry(function(value) { return value + 1; }); }}, t('stem.birdlab.w3d_retry_3d', 'Retry 3D')), h('button', {type:'button', onClick:props.onBack}, t('stem.birdlab.w3d_return_to_2d_habitats', 'Return to 2D habitats'))) : null) : null),
             renderSurfaceRuler(),
             !free?h('div', {className:'birdlab-3d-timeline'},
-              h('div', {className:'birdlab-3d-timeline-label'}, h('label', {htmlFor:'birdlab-3d-timeline'}, t('stem.birdlab.w3d_flight_timeline', 'Flight timeline')), h('output', {htmlFor:'birdlab-3d-timeline', 'aria-hidden':'true'}, cycleTime.toFixed(1) + ' / 44 s')),
+              h('div', {className:'birdlab-3d-timeline-label'}, h('label', {htmlFor:'birdlab-3d-timeline'}, t('stem.birdlab.w3d_flight_timeline', 'Flight timeline')), h('output', {htmlFor:'birdlab-3d-timeline', dir:'ltr', 'aria-hidden':'true'}, cycleTime.toFixed(1) + ' / 44 s')),
               h('input', {id:'birdlab-3d-timeline', type:'range', min:0, max:44, step:0.1, value:cycleTime, disabled:disabled, 'aria-valuetext':cycleTime.toFixed(1) + t('stem.birdlab.w3d_seconds_of_44_seconds', ' seconds of 44 seconds; ') + observation, 'aria-describedby':'birdlab-3d-timeline-help', onChange:function(event) { seek(Number(event.target.value)); }}),
               h('p', {id:'birdlab-3d-timeline-help', className:'birdlab-3d-hint'}, state.repeatFlights ? t('stem.birdlab.w3d_drag_to_stop_repeating_and_pause_at_any_moment_you_can', 'Drag to stop repeating and pause at any moment. You can still move around the bird.') : t('stem.birdlab.w3d_drag_to_pause_at_any_moment_you_can_still_move_around_the', 'Drag to pause at any moment. You can still move around the bird.'))):null,
             !free&&!watchingNeighbor&&state.studyOverlay?h('div',{className:'birdlab-3d-study-key','data-birdlab-3d-study-key':'true'},
               h('p',null,h('strong',null,t('stem.birdlab.w3d_read_the_flight_in_space', 'Read the flight in space')),t('stem.birdlab.w3d_gold_marks_the_route_traveled_turquoise_shows_the_full', 'Gold marks the route traveled; turquoise shows the full illustrative course. The ring follows the hawk and a dashed line drops to the ground. The arrow shows travel direction, not a force.')),
               h('button',{type:'button',disabled:disabled,onClick:function(){command('setCamera','wide',{camera:'wide'});}},t('stem.birdlab.w3d_see_whole_route', 'See whole route'))):null,
             h('div', {className:'birdlab-3d-controls', role:'group', 'aria-label':t('stem.birdlab.a11y_flight_playback', 'Flight playback')},
-              h('button', {type:'button', className:'birdlab-3d-primary', disabled:disabled, onClick:togglePause}, free?(state.paused?t('stem.birdlab.w3d_resume_woodland', 'Resume woodland'):t('stem.birdlab.w3d_pause_woodland', 'Pause woodland')):state.paused ? t('stem.birdlab.w3d_play_flight', 'Play flight') : t('stem.birdlab.w3d_pause_flight', 'Pause flight')),
               !free?h('button',{type:'button',disabled:disabled||(!state.surfaceRuler&&!state.canMeasureSurfaces),'aria-pressed':String(!!state.surfaceRuler),'aria-controls':state.surfaceRuler?'birdlab-surface-ruler':undefined,'data-birdlab-surface-toggle':'true',onClick:function(){command('setSurfaceRuler',!state.surfaceRuler);}},state.surfaceRuler?t('stem.birdlab.w3d_close_surface_ruler', 'Close surface ruler'):t('stem.birdlab.w3d_measure_visible_surfaces', 'Measure visible surfaces')):null,
               !free&&!watchingNeighbor?h('button',{type:'button',disabled:disabled,'aria-pressed':String(!!state.studyOverlay),'data-birdlab-3d-study-toggle':'true',onClick:function(){command('setStudyOverlay',!state.studyOverlay);}},t('stem.birdlab.w3d_flight_study_overlay', 'Flight study overlay')):null,
               !free&&!watchingNeighbor?h('button',{type:'button',disabled:disabled,'aria-pressed':String(!!state.courseLens),'aria-controls':state.courseStudy?'birdlab-course-title':undefined,'data-birdlab-course-toggle':'true',onClick:function(){command('setCourseLens',!state.courseLens);}},state.courseLens?t('stem.birdlab.w3d_close_course_comparison', 'Close course comparison'):t('stem.birdlab.w3d_compare_course_positions', 'Compare course positions')):null,
@@ -1123,19 +1667,30 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('p',{'data-birdlab-wingbeat-reading':'true'},h('strong',null,wingStudyName),' · ',((wingStudy.end-wingStudy.start)*1000).toFixed(0),t('stem.birdlab.w3d_ms_for_this_modeled_cycle', ' ms for this modeled cycle.')),
                   h('label',{htmlFor:'birdlab-wingbeat-phase'},t('stem.birdlab.w3d_wingbeat_phase', 'Wingbeat phase'),h('output',{htmlFor:'birdlab-wingbeat-phase'},Math.round(wingStudy.progress*100)+'%')),
                   h('input',{id:'birdlab-wingbeat-phase',type:'range',min:0,max:1000,step:1,value:Math.round(wingStudy.progress*1000),'aria-valuetext':Math.round(wingStudy.progress*100)+t('stem.birdlab.w3d_percent_2', ' percent; ')+wingStudyName,onChange:function(event){command('seekWingbeat',Number(event.target.value)/1000);}}),
-                  h('div',{className:'birdlab-3d-wingbeat-presets'},[{value:0,label:t('stem.birdlab.w3d_top', 'Top')},{value:.21,label:t('stem.birdlab.w3d_downstroke', 'Downstroke')},{value:.42,label:t('stem.birdlab.w3d_bottom', 'Bottom')},{value:.71,label:t('stem.birdlab.w3d_upstroke', 'Upstroke')}].map(function(item){return h('button',{key:item.label,type:'button','data-birdlab-wingbeat-preset':item.value,'aria-pressed':String(Math.abs(wingStudy.progress-item.value)<.00001),onClick:function(){command('seekWingbeat',item.value);}},item.label);})),
+                  h('div',{className:'birdlab-3d-wingbeat-presets'},
+                    h('details',{'data-birdlab-wingbeat-presets-details':'true',style:{gridColumn:'1 / -1',width:'100%'}},
+                      h('summary',{style:{cursor:'pointer',listStylePosition:'inside',fontSize:12,fontWeight:700,color:'inherit'}},t('stem.birdlab.w3d_wingbeat_phase','Wingbeat phase')+' (4)'),
+                      h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,96px),1fr))',gap:6,marginTop:6}},
+                        [{value:0,label:t('stem.birdlab.w3d_top', 'Top')},{value:.21,label:t('stem.birdlab.w3d_downstroke', 'Downstroke')},{value:.42,label:t('stem.birdlab.w3d_bottom', 'Bottom')},{value:.71,label:t('stem.birdlab.w3d_upstroke', 'Upstroke')}].map(function(item){return h('button',{key:item.label,type:'button','data-birdlab-wingbeat-preset':item.value,'aria-pressed':String(Math.abs(wingStudy.progress-item.value)<.00001),onClick:function(){command('seekWingbeat',item.value);}},item.label);})))),
                   h('p',{className:'birdlab-3d-hint'},t('stem.birdlab.w3d_the_dial_tracks_the_animation_phase_not_force_or_a_measured', 'The dial tracks the animation phase, not force or a measured animal. The model gives the downstroke 42% of the cycle; the wrist and feather tips reverse later.')),
                   h('button',{type:'button','data-birdlab-wingtip-toggle':'true','aria-pressed':String(!!state.wingtipPaths),onClick:function(){command('setWingtipPaths',!state.wingtipPaths);}},state.wingtipPaths?t('stem.birdlab.w3d_hide_wingtip_paths', 'Hide wingtip paths'):t('stem.birdlab.w3d_trace_the_wingtips', 'Trace the wingtips')),
                   state.wingtipPaths?h('div',{'data-birdlab-wingtip-key':'true',className:'birdlab-3d-study-key'},
                     h('p',null,h('strong',null,t('stem.birdlab.w3d_two_tips_one_captured_cycle', 'Two tips, one captured cycle')),t('stem.birdlab.w3d_gold_follows_the_left_outer_primary_turquoise_follows_the', 'Gold follows the left outer primary; turquoise follows the right. The dots mark the tips at the selected phase. Orbit the bird and scrub the dial to explore their sweep.')),
                     h('p',{className:'birdlab-3d-hint'},t('stem.birdlab.w3d_paths_show_this_model_relative_to_its_body_with_whole_bird', 'Paths show this model relative to its body, with whole-bird travel and turning removed. They join 65 sampled poses; they are not airflow, force arrows, or measured animal tracks.'))):null,
                   h('button',{type:'button',onClick:function(){command('closeWingbeat');if(wingInspectRef.current)wingInspectRef.current.focus({preventScroll:true});}},t('stem.birdlab.w3d_keep_this_pose_and_close', 'Keep this pose and close')))),renderWingtipProjections()):null,
-            !free&&!watchingNeighbor&&!wingStudy&&!state.canInspectWingbeat?h('p',{className:'birdlab-3d-hint'},t('stem.birdlab.w3d_choose_takeoff_below_to_inspect_a_complete_powered_wingbeat', 'Choose Takeoff below to inspect a complete powered wingbeat. Glides and folded-wing transitions have no full cycle to capture.')):null,
+            !free&&!watchingNeighbor&&!wingStudy&&!state.canInspectWingbeat?h('p',{className:'birdlab-3d-hint'},t('stem.birdlab.flight_cycle_tip', 'Choose Takeoff to inspect a complete powered wingbeat. Glides and folded-wing transitions have no full cycle to capture.')):null,
             free?h('div',{className:'birdlab-3d-walk-controls',role:'group','aria-label':t('stem.birdlab.a11y_walk_through_the_woodland', 'Walk through the woodland')},[{id:'forward',label:t('stem.birdlab.w3d_walk_forward', 'Walk forward'),glyph:'↑'},{id:'left',label:t('stem.birdlab.w3d_step_left', 'Step left'),glyph:'←'},{id:'back',label:t('stem.birdlab.w3d_walk_backward', 'Walk backward'),glyph:'↓'},{id:'right',label:t('stem.birdlab.w3d_step_right', 'Step right'),glyph:'→'}].map(function(direction){return h('button',{key:direction.id,type:'button',disabled:disabled||state.paused,'aria-label':direction.label,onPointerDown:function(event){event.preventDefault();try{event.currentTarget.setPointerCapture(event.pointerId);}catch(ignore){}movement(direction.id,true);},onPointerUp:function(){movement(direction.id,false);},onPointerCancel:function(){movement(direction.id,false);},onLostPointerCapture:function(){movement(direction.id,false);},onBlur:function(){movement(direction.id,false);},onClick:function(event){if(event.detail===0)command('stepMove',direction.id);}},direction.glyph);})):null,
+            free&&identified&&!recorded?h('button',{type:'button',className:'birdlab-3d-id-jump','data-birdlab-free-id-jump':needsName?'name':'record',onClick:function(){
+              var card = shellRef.current && shellRef.current.querySelector('.birdlab-3d-observation');
+              if (!card) return;
+              if (card.scrollIntoView) card.scrollIntoView({ behavior: reduced.current ? 'auto' : 'smooth', block: 'nearest' });
+              var target = card.querySelector(needsName ? '[data-birdlab-id-choice]:not(:disabled)' : 'button:not(:disabled)');
+              if (target && target.focus) target.focus({ preventScroll: true });
+            }}, (needsName ? t('stem.birdlab.w3d_which_bird_is_this', 'Which bird is this?') : t('stem.birdlab.w3d_record_sighting', 'Record sighting')) + ' ↓'):null,
             h('p', {id:'birdlab-3d-camera-help', className:'birdlab-3d-hint','data-birdlab-scene-pick-help':'true'}, free?t('stem.birdlab.w3d_click_the_woodland_then_w_a_s_d_to_walk_drag_or_use_arrow', 'Click the woodland, then W A S D to walk. Drag or use arrow keys to look. B raises binoculars; C lowers your viewpoint so you can move quietly. Hold the arrow buttons to walk on touch screens. Keep an animal near the center of your binoculars to identify it. Space pauses; Escape releases locked mouse look. Returning to Guided study restores your place.'):(state.surfaceRuler?t('stem.birdlab.w3d_surface_ruler_tap', 'Surface ruler: tap ') + (state.surfaceMeasurement&&state.surfaceMeasurement.mode==='angle'?t('stem.birdlab.w3d_count_three', 'three'):t('stem.birdlab.w3d_count_two', 'two')) + t('stem.birdlab.w3d_visible_bird_surfaces_or_aim_the_crosshair_and_press_enter', ' visible bird surfaces, or aim the crosshair and press Enter. Backspace undoes a point; Escape closes. '):state.canSelectBird?t('stem.birdlab.w3d_click_or_tap_a_bird_to_follow_it_enter_selects_a_bird_at', 'Click or tap a bird to follow it. Enter selects a bird at the center; the Woodland neighbors buttons offer the same choices. Solid ground, trunks, wood and rocks block selection; foliage is not tested as a solid wall. '):t('stem.birdlab.w3d_close_the_active_study_tools_to_select_birds_directly', 'Close the active study tools to select birds directly. '))+t('stem.birdlab.w3d_drag_to_look_around_scroll_to_zoom_focus_the_scene_and_use', 'Drag to look around · scroll to zoom · focus the scene and use arrow keys to orbit, + / − to zoom, Space to pause.')),
             reduced.current ? h('p', {className:'birdlab-3d-hint'}, t('stem.birdlab.w3d_reduced_motion_is_on_the_scene_starts_still_choose', 'Reduced motion is on. The scene starts still; choose ')+(free?t('stem.birdlab.w3d_resume_woodland', 'Resume woodland'):t('stem.birdlab.w3d_play_flight', 'Play flight'))+t('stem.birdlab.w3d_when_you_are_ready', ' when you are ready.')) : null),
           h('aside', {className:'birdlab-3d-side', 'aria-label':free?t('stem.birdlab.w3d_woodland_fieldwork', 'Woodland fieldwork'):t('stem.birdlab.w3d_flight_observation', 'Flight observation')},
-            free?h('section',{className:'birdlab-3d-card birdlab-3d-observation','aria-labelledby':'birdlab-3d-observation-title'},
+            free?h('section',{className:'birdlab-3d-card birdlab-3d-observation','data-identified':String(!!identified),'aria-labelledby':'birdlab-3d-observation-title'},
               h('div',{className:'birdlab-3d-eyebrow'},identified?(subject.category==='mammal'?t('stem.birdlab.w3d_woodland_mammal', 'Woodland mammal'):t('stem.birdlab.w3d_woodland_bird', 'Woodland bird')):t('stem.birdlab.w3d_through_the_lens', 'Through the lens')),
               h('h2',{id:'birdlab-3d-observation-title'},identified?(needsName?t('stem.birdlab.w3d_which_bird_is_this', 'Which bird is this?'):subject.name):subject?t('stem.birdlab.w3d_wildlife_in_view', 'Wildlife in view'):t('stem.birdlab.w3d_watch_the_woodland', 'Watch the woodland')),
               h('span',{className:'birdlab-3d-sr-only',role:'status','aria-live':'polite','aria-atomic':'true','data-birdlab-3d-identification':'true'},identified?(recorded?subject.name+t('stem.birdlab.w3d_is_in_your_field_notebook', ' is in your field notebook.'):needsName?t('stem.birdlab.w3d_bird_in_focus_choose_its_name_from_three_choices', 'Bird in focus. Choose its name from three choices.'):subject.name+t('stem.birdlab.w3d_identified_ready_to_record', ' identified. Ready to record.')):''),
@@ -1177,8 +1732,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               sightings.length?h('p',{className:'birdlab-3d-hint','data-birdlab-conditions-hint':'true'},t('stem.birdlab.w3d_each_entry_notes_the_light_and_weather_as_field_checklists', 'Each entry notes the light and weather, as field checklists do: bird activity changes with both.')):null,
               h('p',{className:'birdlab-3d-hint'},t('stem.birdlab.w3d_one_entry_per_species_notes_stay_here_while_you_switch', 'One entry per species. Notes stay here while you switch views during this visit.')),
               h('div',{style:{display:'flex',gap:6,flexWrap:'wrap'}},
-                h('button',{type:'button','data-birdlab-download-notes':'true',disabled:!sightings.length&&!Object.keys(ethogram).length,onClick:downloadFieldNotes},t('stem.birdlab.w3d_download_field_notes_txt', 'Download field notes (.txt)')),
-                h('button',{type:'button','data-birdlab-print-cer':'true',disabled:!sightings.length&&!Object.keys(ethogram).length&&!Object.keys(woodland.list||{}).length,onClick:printCerReport},'🖨 Print / Save CER Report'))):null,
+                h('button',{type:'button','data-birdlab-download-notes':'true',disabled:!sightings.length&&!Object.keys(ethogram).length&&!savedStudies,onClick:downloadFieldNotes},t('stem.birdlab.w3d_download_field_notes_txt', 'Download field notes (.txt)')),
+                h('button',{type:'button','data-birdlab-print-cer':'true',disabled:!sightings.length&&!Object.keys(ethogram).length&&!Object.keys(woodland.list||{}).length&&!savedStudies,onClick:printCerReport},'🖨 Print / Save CER Report'))):null,
             renderFeedingStudy(),
             free?renderBehaviorCounts():null,
             free?renderSeasonSurvey():null,
@@ -1198,7 +1753,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               season==='winter'?predictFirst('tracks',t('stem.birdlab.w3d_how_will_a_hopping_bird_s_tracks_look_different_from_a', 'How will a hopping bird\'s tracks look different from a walking bird\'s?'),[t('stem.birdlab.w3d_they_will_look_the_same', 'They will look the same'),t('stem.birdlab.w3d_one_line_of_alternating_prints', 'One line of alternating prints'),t('stem.birdlab.w3d_pairs_of_prints_side_by_side', 'Pairs of prints side by side')],h('p',{className:'birdlab-3d-hint','data-birdlab-tracks-note':'true'},t('stem.birdlab.w3d_look_for_tracks_in_the_snow_birds_that_hop_such_as_juncos', 'Look for tracks in the snow. Birds that hop, such as juncos, sparrows and cardinals, leave prints in side-by-side pairs. Birds that walk, such as mourning doves and ruffed grouse, leave a line of alternating prints. Old tracks soften, and falling snow fills them in. The snow under pines stays thin, because the boughs catch it.'))):null,
               !free?h('div', {className:'birdlab-3d-eyebrow birdlab-3d-lighting-label'}, t('stem.birdlab.w3d_woodland_neighbors', 'Woodland neighbors')):null, !free?h('div', {className:'birdlab-3d-lighting-buttons', role:'group', 'aria-label':t('stem.birdlab.a11y_observe_woodland_birds', 'Observe woodland birds')}, presentResidents.map(function(other) { return h('button', {key:other.id,type:'button',disabled:disabled,'data-birdlab-resident-camera':other.id,'aria-pressed':String(state.camera===other.id),onClick:function(){command('setCamera',other.id,{camera:other.id});}},other.label); })):null,
               h('div', {className:'birdlab-3d-eyebrow birdlab-3d-lighting-label'}, 'Graphics quality'),
-              h('div', {className:'birdlab-3d-lighting-buttons', role:'group', 'aria-label':'3D graphics quality', 'data-birdlab-quality-group':qualityPref},
+              h('div', {className:'birdlab-3d-lighting-buttons', role:'group', 'aria-label':t('stem.birdlab.a11y_3d_graphics_quality', '3D graphics quality'), 'data-birdlab-quality-group':qualityPref},
                 [{value:'auto', label:'Auto'}, {value:'high', label:'Standard'}, {value:'low', label:'Light (Chromebook)'}].map(function(qOpt) {
                   return h('button', {
                     key:qOpt.value, type:'button', 'data-birdlab-quality':qOpt.value, 'aria-pressed':String(qualityPref === qOpt.value),
@@ -1217,8 +1772,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('p',{style:{fontSize:10}},t('stem.birdlab.w3d_illustrative_behavior_sequence_choose_a_moment_to_pause', 'Illustrative behavior sequence. Choose a moment to pause, then orbit to study the feathers.'))) : null,
             !free&&state.camera==='blueJay'?h('section',{className:'birdlab-3d-card'},h('div',{className:'birdlab-3d-eyebrow'},t('stem.birdlab.w3d_observe_the_blue_jay', 'Observe the blue jay')),h('div',{className:'birdlab-3d-moments',role:'group','aria-label':t('stem.birdlab.a11y_study_woodland_bird_behavior', 'Study woodland bird behavior')},[{label:t('stem.birdlab.w3d_walking', 'Walking'),time:7.2},{label:t('stem.birdlab.w3d_foraging', 'Foraging'),time:10.8},{label:t('stem.birdlab.w3d_takeoff', 'Takeoff'),time:15.2},{label:t('stem.birdlab.w3d_flight', 'Flight'),time:15.9},{label:t('stem.birdlab.w3d_landing', 'Landing'),time:16.65}].map(function(moment){return h('button',{key:moment.label,type:'button',disabled:disabled,onClick:function(){seek(moment.time);}},moment.label);})),h('p',null,t('stem.birdlab.w3d_pause_a_moment_to_examine_the_crest_wing_bars_and_tail', 'Pause a moment to examine the crest, wing bars, and tail.'))):null,
             !free&&state.camera==='northernCardinal'?h('section',{className:'birdlab-3d-card'},h('div',{className:'birdlab-3d-eyebrow'},t('stem.birdlab.w3d_observe_the_cardinal', 'Observe the cardinal')),h('div',{className:'birdlab-3d-moments',role:'group','aria-label':t('stem.birdlab.a11y_study_woodland_bird_behavior', 'Study woodland bird behavior')},[{label:t('stem.birdlab.w3d_hopping', 'Hopping'),time:4.7},{label:t('stem.birdlab.w3d_foraging', 'Foraging'),time:8.5},{label:t('stem.birdlab.w3d_takeoff', 'Takeoff'),time:13.15},{label:t('stem.birdlab.w3d_flight', 'Flight'),time:13.6},{label:t('stem.birdlab.w3d_landing', 'Landing'),time:14.1}].map(function(moment){return h('button',{key:moment.label,type:'button',disabled:disabled,onClick:function(){seek(moment.time);}},moment.label);})),h('p',null,t('stem.birdlab.w3d_pause_to_inspect_the_heavy_bill_overlapping_red_feathers', 'Pause to inspect the heavy bill, overlapping red feathers, and two-foot landing between hops.'))):null,
-            !free&&songbirdMoments[state.camera]?h('section',{className:'birdlab-3d-card','data-birdlab-resident-study':state.camera},h('div',{className:'birdlab-3d-eyebrow'},songbirdMoments[state.camera].title),h('div',{className:'birdlab-3d-moments',role:'group','aria-label':t('stem.birdlab.a11y_study_woodland_bird_behavior', 'Study woodland bird behavior')},songbirdMoments[state.camera].moments.map(function(moment){return h('button',{key:moment[0],type:'button',disabled:disabled,'data-birdlab-resident-moment':moment[0].toLowerCase(),onClick:function(){seek(moment[1]);}},moment[0]);})),h('p',null,songbirdMoments[state.camera].note),addedResidentSpecies[state.camera]?h('p',{className:'birdlab-3d-hint'},t('stem.birdlab.w3d_choose_a_moment_to_pause_then_orbit_the_model_these_short', 'Choose a moment to pause, then orbit the model. These short ground movements and flights are authored poses, not measured species behavior.')):null):null,
-            !free?h('section', {className:'birdlab-3d-card'}, h('div', {className:'birdlab-3d-eyebrow'}, t('stem.birdlab.w3d_study_the_hawk', 'Study the hawk')), h('div', {className:'birdlab-3d-moments', role:'group', 'aria-label':t('stem.birdlab.a11y_study_a_flight_moment', 'Study a flight moment')}, moments.map(function(moment) { return h('button', {key:moment.label, type:'button', disabled:disabled, 'aria-pressed':String(moment.active && !watchingNeighbor), onClick:function() { studyHawk(moment.time); }}, moment.label); })), h('p', {className:'birdlab-3d-phase-note'}, activeMoment.note), h('p', {style:{fontSize:10}}, t('stem.birdlab.w3d_choose_a_moment_to_pause_and_inspect_the_hawk_s_posture', 'Choose a moment to pause and inspect the hawk’s posture.'))):null))));
+            !free&&songbirdMoments[state.camera]?h('section',{className:'birdlab-3d-card','data-birdlab-resident-study':state.camera},h('div',{className:'birdlab-3d-eyebrow'},songbirdMoments[state.camera].title),h('div',{className:'birdlab-3d-moments',role:'group','aria-label':t('stem.birdlab.a11y_study_woodland_bird_behavior', 'Study woodland bird behavior')},songbirdMoments[state.camera].moments.map(function(moment){return h('button',{key:moment[0],type:'button',disabled:disabled,'data-birdlab-resident-moment':moment[0].toLowerCase(),onClick:function(){seek(moment[1]);}},moment[0]);})),h('p',null,songbirdMoments[state.camera].note),addedResidentSpecies[state.camera]?h('p',{className:'birdlab-3d-hint'},t('stem.birdlab.w3d_choose_a_moment_to_pause_then_orbit_the_model_these_short', 'Choose a moment to pause, then orbit the model. These short ground movements and flights are authored poses, not measured species behavior.')):null):null))));
   }
 
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
@@ -1227,7 +1781,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-birdlab-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-birdlab-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"birdLab\"] :is(.birdlab-3d,.birdlab-3d button,.birdlab-3d select,.birdlab-3d button:hover:not(:disabled),.birdlab-3d-skip,.birdlab-3d-study-key,.birdlab-3d-card,.birdlab-3d-timeline,.birdlab-wingtip-projections,.birdlab-course-values>div,.birdlab-3d-entry,.birdlab-habitat-style-picker button,.birdlab-metric,.birdlab-observation-slot,.birdlab-scene-hud,.birdlab-scene-hud--condition,.birdlab-scene-hud--assignment,.birdlab-scene-hud--complete,.birdlab-observation-slot--focus,.birdlab-observation-slot--hint,.birdlab-observation-slot-icon,.birdlab-observation-progress,.birdlab-observation-progress > div,.birdlab-shell,.birdlab-ispy,.birdlab-hero-action,.birdlab-hero-action:hover,.birdlab-field-station,.birdlab-primary-actions button:nth-child(2),.birdlab-metric-grid,.birdlab-shell > [role=\"note\"],.birdlab-shell > button,.birdlab-shell > button > div:last-child,.birdlab-shell > [aria-live=\"polite\"],.birdlab-shell #birdlab-module-search,.birdlab-search-topics button,.birdlab-module-card,.birdlab-module-heading > div > span:first-child,.birdlab-module-heading > div > span:last-child,.birdlab-module-card--core,.birdlab-module-plate,.birdlab-module-card--core .birdlab-module-heading > div > span:first-child,.birdlab-habitat-picker [role=\"tab\"],.birdlab-control-deck > section,.birdlab-control-deck [data-birdlab-binocular-hold],.birdlab-habitat-navigator,.birdlab-control-deck select,.birdlab-progress-fill,.birdlab-habitat-brief,.birdlab-atlas-tabs button,.birdlab-atlas-scene-wrap,.birdlab-atlas-caption,.birdlab-atlas-pin[aria-pressed=\"true\"],.birdlab-atlas-map-note,.birdlab-atlas-residents button,.birdlab-atlas-residents button[aria-pressed=\"true\"],.birdlab-discovery-route,.birdlab-fieldmarks,.birdlab-fieldmarks-species button,.birdlab-fieldmark-modes button,.birdlab-fieldmark-modes button[aria-pressed=\"true\"],.birdlab-fieldmarks-detail > div:first-child,.birdlab-fieldmark-welcome,.birdlab-fieldmark-practice,.birdlab-fieldmark-observation-steps span,.birdlab-practice-progress span,.birdlab-practice-clue,.birdlab-practice-answers button,.birdlab-practice-answers button:hover,.birdlab-practice-answers [data-answer-state=\"matched\"],.birdlab-practice-answers [data-answer-state=\"revealed\"],.birdlab-practice-answers [data-answer-state=\"retry\"],.birdlab-practice-insight,.birdlab-practice-reveal,.birdlab-practice-results > div,.birdlab-equipment-page,.birdlab-equipment-intro,.birdlab-equipment-readouts > div,.birdlab-equipment-panel,.birdlab-equipment-presets button,.birdlab-equipment-feedback,.birdlab-photo-sample,.birdlab-pair-specimen,.birdlab-pair-controls select,.birdlab-pair-guide,.birdlab-thermo-steps button,.birdlab-dawn-singers button,.birdlab-dawn-singers button[aria-pressed=\"true\"],.birdlab-dawn-observation,.birdlab-flight-picker button,.birdlab-flight-legend i,.birdlab-flight-legend span:last-child i,.birdlab-flight-compare-controls,.birdlab-flight-compare-controls button,.birdlab-flight-compare-controls select,.birdlab-flight-rhythm,.birdlab-lift-explorer button,.birdlab-wl-motion-button,.birdlab-lift-explorer button:hover,.birdlab-wl-motion-button:hover,.birdlab-lift-chart):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] :is(.birdlab-3d-wingbeat,.birdlab-course-study,.birdlab-field-station,.birdlab-progress-fill,.birdlab-observation-rail,.birdlab-atlas-specimen,.birdlab-fieldmarks-plate,.birdlab-fieldmark-welcome):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(255, 251, 235)\"],[style*=\"gradient(\"][style*=\"rgb(236, 253, 245)\"],[style*=\"gradient(\"][style*=\"rgb(254, 243, 199)\"],[style*=\"gradient(\"][style*=\"rgb(209, 250, 229)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] :is(.birdlab-3d,.birdlab-3d button,.birdlab-3d select,.birdlab-3d-skip,.birdlab-3d-eyebrow,.birdlab-3d-intro,.birdlab-3d-study-key,.birdlab-3d-study-key strong,.birdlab-3d-wingbeat,.birdlab-3d-card p,.birdlab-3d-readouts dt,.birdlab-3d-readouts dd,.birdlab-3d-readouts dd small,.birdlab-3d-controls label,.birdlab-3d-timeline-label,.birdlab-wingtip-projections,.birdlab-wingtip-projection-actions span,.birdlab-3d-hint,.birdlab-3d-focus-meter label,.birdlab-3d-notebook small,.birdlab-3d-resident-status small,.birdlab-course-study,.birdlab-course-values strong,.birdlab-3d-entry,.birdlab-habitat-style-picker > span,.birdlab-habitat-style-picker button,.birdlab-shell,.birdlab-kicker,.birdlab-field-title,.birdlab-field-copy p,.birdlab-metric strong,.birdlab-metric span,.birdlab-observation-slot,.birdlab-scene-hud,.birdlab-scene-hud span,.birdlab-observation-slot span,.birdlab-ispy,.birdlab-hero-action,.birdlab-primary-actions button:nth-child(2),.birdlab-shell #birdlab-module-search,.birdlab-search-topics button,.birdlab-module-heading,.birdlab-module-heading > div > span:last-child,.birdlab-module-heading h2,.birdlab-module-heading p,.birdlab-module-copy p,.birdlab-module-copy li,.birdlab-habitat-picker > div:first-child,.birdlab-habitat-picker [role=\"tab\"],.birdlab-habitat-navigator,.birdlab-habitat-navigator strong,.birdlab-control-deck select,.birdlab-atlas-heading h2,.birdlab-atlas-heading p,.birdlab-atlas-number,.birdlab-atlas-tabs button,.birdlab-atlas-caption,.birdlab-atlas-compass,.birdlab-atlas-pin[aria-pressed=\"true\"],.birdlab-atlas-map-note,.birdlab-atlas-specimen h3,.birdlab-atlas-specimen em,.birdlab-atlas-clue,.birdlab-atlas-clue strong,.birdlab-atlas-residents button,.birdlab-atlas-residents button[aria-pressed=\"true\"],.birdlab-atlas-launch p,.birdlab-atlas-launch p strong,.birdlab-discovery-route,.birdlab-discovery-route small,.birdlab-discovery-route strong,.birdlab-fieldmarks,.birdlab-fieldmarks-species button,.birdlab-fieldmark-modes button,.birdlab-practice-kicker,.birdlab-fieldmark-welcome h2,.birdlab-fieldmark-practice h2,.birdlab-fieldmark-welcome p,.birdlab-fieldmark-observation-steps span,.birdlab-practice-count,.birdlab-practice-clue,.birdlab-practice-intro,.birdlab-practice-answers button,.birdlab-practice-answers [data-answer-state=\"revealed\"],.birdlab-practice-answers [data-answer-state=\"retry\"],.birdlab-practice-feedback,.birdlab-practice-feedback[data-outcome=\"matched\"],.birdlab-practice-feedback[data-outcome=\"revealed\"],.birdlab-practice-feedback[data-outcome=\"retry\"],.birdlab-practice-insight strong,.birdlab-practice-insight p,.birdlab-practice-reveal,.birdlab-practice-results dt,.birdlab-practice-results dd,.birdlab-practice-note,.birdlab-equipment-page,.birdlab-equipment-page > div:first-child h1,.birdlab-equipment-page > p,.birdlab-equipment-kicker,.birdlab-equipment-intro h2,.birdlab-equipment-intro p,.birdlab-equipment-readouts dt,.birdlab-equipment-readouts dd,.birdlab-equipment-control label,.birdlab-equipment-control output,.birdlab-equipment-presets button,.birdlab-equipment-pupil strong,.birdlab-equipment-pupil p,.birdlab-equipment-note,.birdlab-equipment-note a,.birdlab-equipment-check,.birdlab-equipment-feedback,.birdlab-equipment-feedback strong,.birdlab-photo-strip h3,.birdlab-photo-sample figcaption,.birdlab-photo-sample strong,.birdlab-pair-specimen figcaption,.birdlab-pair-specimen figcaption strong,.birdlab-pair-controls select,.birdlab-pair-guide,.birdlab-pair-guide h3,.birdlab-thermo-steps button,.birdlab-dawn-singers button,.birdlab-dawn-singers small,.birdlab-dawn-observation,.birdlab-flight-picker button,.birdlab-flight-picker button span,.birdlab-flight-reading strong,.birdlab-flight-reading p,.birdlab-flight-reading .birdlab-flight-reading-label,.birdlab-flight-compare-controls button,.birdlab-flight-compare-controls label,.birdlab-flight-compare-controls select,.birdlab-flight-rhythm h3,.birdlab-flight-rhythm p,.birdlab-flight-rhythm-row strong,.birdlab-flight-rhythm-key,.birdlab-lift-explorer button,.birdlab-wl-motion-button){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] .enc-root{--enc-bg:#000!important;--enc-nav:#000!important;--enc-card:#000!important;--enc-card2:#000!important;--enc-ink:#ffff00!important;--enc-muted:#ffff00!important;--enc-line:#ffff00!important;--enc-acc:#00ff00!important;--enc-acc-ink:#000!important;--enc-soft:#000!important;--enc-ok-bg:#000!important;--enc-ok-ink:#00ff00!important;--enc-ok-bd:#00ff00!important;--enc-bad-bg:#000!important;--enc-bad-ink:#ff6b6b!important;--enc-bad-bd:#ff6b6b!important;--enc-sz-hi:#00ff00!important;background:#000!important;color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] :is(.enc-card,.enc-chip,.enc-btn,.enc-navbtn,.enc-search,.enc-fact,.enc-select){background:#000!important;color:#ffff00!important;border-color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] .enc-chip[aria-pressed=\"true\"]{background:#00ff00!important;color:#000!important;border-color:#00ff00!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] [style]:is([style^=\"color: rgb(30, 41, 59)\"],[style*=\"; color: rgb(30, 41, 59)\"],[style^=\"color: rgb(64, 91, 69)\"],[style*=\"; color: rgb(64, 91, 69)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(30, 41, 59)\"],[style*=\"; color: rgb(30, 41, 59)\"],[style^=\"color: rgb(64, 91, 69)\"],[style*=\"; color: rgb(64, 91, 69)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"birdLab\"] :is(.birdlab-3d,.birdlab-3d button,.birdlab-3d select,.birdlab-3d button:hover:not(:disabled),.birdlab-3d-skip,.birdlab-3d-study-key,.birdlab-3d-card,.birdlab-3d-phase-note,.birdlab-3d-timeline,.birdlab-wingtip-projections,.birdlab-course-values>div,.birdlab-3d-entry,.birdlab-habitat-style-picker button,.birdlab-metric,.birdlab-observation-slot,.birdlab-scene-hud,.birdlab-scene-hud--condition,.birdlab-scene-hud--assignment,.birdlab-scene-hud--complete,.birdlab-observation-slot--focus,.birdlab-observation-slot--hint,.birdlab-observation-slot-icon,.birdlab-observation-progress,.birdlab-observation-progress > div,.birdlab-shell,.birdlab-ispy,.birdlab-hero-action,.birdlab-hero-action:hover,.birdlab-field-station,.birdlab-primary-actions button:nth-child(2),.birdlab-metric-grid,.birdlab-shell > [role=\"note\"],.birdlab-shell > button,.birdlab-shell > button > div:last-child,.birdlab-shell > [aria-live=\"polite\"],.birdlab-shell #birdlab-module-search,.birdlab-search-topics button,.birdlab-module-card,.birdlab-module-heading > div > span:first-child,.birdlab-module-heading > div > span:last-child,.birdlab-module-card--core,.birdlab-module-plate,.birdlab-module-card--core .birdlab-module-heading > div > span:first-child,.birdlab-habitat-picker [role=\"tab\"],.birdlab-control-deck > section,.birdlab-control-deck [data-birdlab-binocular-hold],.birdlab-habitat-navigator,.birdlab-control-deck select,.birdlab-progress-fill,.birdlab-habitat-brief,.birdlab-atlas-tabs button,.birdlab-atlas-scene-wrap,.birdlab-atlas-caption,.birdlab-atlas-pin[aria-pressed=\"true\"],.birdlab-atlas-map-note,.birdlab-atlas-residents button,.birdlab-atlas-residents button[aria-pressed=\"true\"],.birdlab-discovery-route,.birdlab-fieldmarks,.birdlab-fieldmarks-species button,.birdlab-fieldmark-modes button,.birdlab-fieldmark-modes button[aria-pressed=\"true\"],.birdlab-fieldmarks-detail > div:first-child,.birdlab-fieldmark-welcome,.birdlab-fieldmark-practice,.birdlab-fieldmark-observation-steps span,.birdlab-practice-progress span,.birdlab-practice-clue,.birdlab-practice-answers button,.birdlab-practice-answers button:hover,.birdlab-practice-answers [data-answer-state=\"matched\"],.birdlab-practice-answers [data-answer-state=\"revealed\"],.birdlab-practice-answers [data-answer-state=\"retry\"],.birdlab-practice-insight,.birdlab-practice-reveal,.birdlab-practice-results > div,.birdlab-equipment-page,.birdlab-equipment-intro,.birdlab-equipment-readouts > div,.birdlab-equipment-panel,.birdlab-equipment-presets button,.birdlab-equipment-feedback,.birdlab-photo-sample,.birdlab-pair-specimen,.birdlab-pair-controls select,.birdlab-pair-guide,.birdlab-thermo-steps button,.birdlab-dawn-singers button,.birdlab-dawn-singers button[aria-pressed=\"true\"],.birdlab-dawn-observation,.birdlab-flight-picker button,.birdlab-flight-legend i,.birdlab-flight-legend span:last-child i,.birdlab-flight-compare-controls,.birdlab-flight-compare-controls button,.birdlab-flight-compare-controls select,.birdlab-flight-rhythm,.birdlab-lift-explorer button,.birdlab-wl-motion-button,.birdlab-lift-explorer button:hover,.birdlab-wl-motion-button:hover,.birdlab-lift-chart):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] :is(.birdlab-3d-wingbeat,.birdlab-course-study,.birdlab-field-station,.birdlab-progress-fill,.birdlab-observation-rail,.birdlab-atlas-specimen,.birdlab-fieldmarks-plate,.birdlab-fieldmark-welcome):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(255, 251, 235)\"],[style*=\"gradient(\"][style*=\"rgb(236, 253, 245)\"],[style*=\"gradient(\"][style*=\"rgb(254, 243, 199)\"],[style*=\"gradient(\"][style*=\"rgb(209, 250, 229)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] :is(.birdlab-3d,.birdlab-3d button,.birdlab-3d select,.birdlab-3d-skip,.birdlab-3d-eyebrow,.birdlab-3d-intro,.birdlab-3d-study-key,.birdlab-3d-study-key strong,.birdlab-3d-wingbeat,.birdlab-3d-card p,.birdlab-3d-readouts dt,.birdlab-3d-readouts dd,.birdlab-3d-readouts dd small,.birdlab-3d-controls label,.birdlab-3d-timeline-label,.birdlab-wingtip-projections,.birdlab-wingtip-projection-actions span,.birdlab-3d-hint,.birdlab-3d-focus-meter label,.birdlab-3d-notebook small,.birdlab-3d-resident-status small,.birdlab-course-study,.birdlab-course-values strong,.birdlab-3d-entry,.birdlab-habitat-style-picker > span,.birdlab-habitat-style-picker button,.birdlab-shell,.birdlab-kicker,.birdlab-field-title,.birdlab-field-copy p,.birdlab-metric strong,.birdlab-metric span,.birdlab-observation-slot,.birdlab-scene-hud,.birdlab-scene-hud span,.birdlab-observation-slot span,.birdlab-ispy,.birdlab-hero-action,.birdlab-primary-actions button:nth-child(2),.birdlab-shell #birdlab-module-search,.birdlab-search-topics button,.birdlab-module-heading,.birdlab-module-heading > div > span:last-child,.birdlab-module-heading h2,.birdlab-module-heading p,.birdlab-module-copy p,.birdlab-module-copy li,.birdlab-habitat-picker > div:first-child,.birdlab-habitat-picker [role=\"tab\"],.birdlab-habitat-navigator,.birdlab-habitat-navigator strong,.birdlab-control-deck select,.birdlab-atlas-heading h2,.birdlab-atlas-heading p,.birdlab-atlas-number,.birdlab-atlas-tabs button,.birdlab-atlas-caption,.birdlab-atlas-compass,.birdlab-atlas-pin[aria-pressed=\"true\"],.birdlab-atlas-map-note,.birdlab-atlas-specimen h3,.birdlab-atlas-specimen em,.birdlab-atlas-clue,.birdlab-atlas-clue strong,.birdlab-atlas-residents button,.birdlab-atlas-residents button[aria-pressed=\"true\"],.birdlab-atlas-launch p,.birdlab-atlas-launch p strong,.birdlab-discovery-route,.birdlab-discovery-route small,.birdlab-discovery-route strong,.birdlab-fieldmarks,.birdlab-fieldmarks-species button,.birdlab-fieldmark-modes button,.birdlab-practice-kicker,.birdlab-fieldmark-welcome h2,.birdlab-fieldmark-practice h2,.birdlab-fieldmark-welcome p,.birdlab-fieldmark-observation-steps span,.birdlab-practice-count,.birdlab-practice-clue,.birdlab-practice-intro,.birdlab-practice-answers button,.birdlab-practice-answers [data-answer-state=\"revealed\"],.birdlab-practice-answers [data-answer-state=\"retry\"],.birdlab-practice-feedback,.birdlab-practice-feedback[data-outcome=\"matched\"],.birdlab-practice-feedback[data-outcome=\"revealed\"],.birdlab-practice-feedback[data-outcome=\"retry\"],.birdlab-practice-insight strong,.birdlab-practice-insight p,.birdlab-practice-reveal,.birdlab-practice-results dt,.birdlab-practice-results dd,.birdlab-practice-note,.birdlab-equipment-page,.birdlab-equipment-page > div:first-child h1,.birdlab-equipment-page > p,.birdlab-equipment-kicker,.birdlab-equipment-intro h2,.birdlab-equipment-intro p,.birdlab-equipment-readouts dt,.birdlab-equipment-readouts dd,.birdlab-equipment-control label,.birdlab-equipment-control output,.birdlab-equipment-presets button,.birdlab-equipment-pupil strong,.birdlab-equipment-pupil p,.birdlab-equipment-note,.birdlab-equipment-note a,.birdlab-equipment-check,.birdlab-equipment-feedback,.birdlab-equipment-feedback strong,.birdlab-photo-strip h3,.birdlab-photo-sample figcaption,.birdlab-photo-sample strong,.birdlab-pair-specimen figcaption,.birdlab-pair-specimen figcaption strong,.birdlab-pair-controls select,.birdlab-pair-guide,.birdlab-pair-guide h3,.birdlab-thermo-steps button,.birdlab-dawn-singers button,.birdlab-dawn-singers small,.birdlab-dawn-observation,.birdlab-flight-picker button,.birdlab-flight-picker button span,.birdlab-flight-reading strong,.birdlab-flight-reading p,.birdlab-flight-reading .birdlab-flight-reading-label,.birdlab-flight-compare-controls button,.birdlab-flight-compare-controls label,.birdlab-flight-compare-controls select,.birdlab-flight-rhythm h3,.birdlab-flight-rhythm p,.birdlab-flight-rhythm-row strong,.birdlab-flight-rhythm-key,.birdlab-lift-explorer button,.birdlab-wl-motion-button){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] .enc-root{--enc-bg:#000!important;--enc-nav:#000!important;--enc-card:#000!important;--enc-card2:#000!important;--enc-ink:#ffff00!important;--enc-muted:#ffff00!important;--enc-line:#ffff00!important;--enc-acc:#00ff00!important;--enc-acc-ink:#000!important;--enc-soft:#000!important;--enc-ok-bg:#000!important;--enc-ok-ink:#00ff00!important;--enc-ok-bd:#00ff00!important;--enc-bad-bg:#000!important;--enc-bad-ink:#ff6b6b!important;--enc-bad-bd:#ff6b6b!important;--enc-sz-hi:#00ff00!important;background:#000!important;color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] :is(.enc-card,.enc-chip,.enc-btn,.enc-navbtn,.enc-search,.enc-fact,.enc-select){background:#000!important;color:#ffff00!important;border-color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] .enc-chip[aria-pressed=\"true\"]{background:#00ff00!important;color:#000!important;border-color:#00ff00!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] [style]:is([style^=\"color: rgb(30, 41, 59)\"],[style*=\"; color: rgb(30, 41, 59)\"],[style^=\"color: rgb(64, 91, 69)\"],[style*=\"; color: rgb(64, 91, 69)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(30, 41, 59)\"],[style*=\"; color: rgb(30, 41, 59)\"],[style^=\"color: rgb(64, 91, 69)\"],[style*=\"; color: rgb(64, 91, 69)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"birdLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
+    st.textContent += '@media print{.birdlab-telemetry-svg text{fill:#0f172a!important}}';
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -1989,7 +2544,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '  background: linear-gradient(180deg, rgba(16, 185, 129, 0.0), rgba(5, 150, 105, 0.2));',
       '  pointer-events: none;',
       '}',
-      '.birdlab-field-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr); gap: 18px; padding: 20px; align-items: stretch; }',
+      '.birdlab-field-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(min(100%,260px), 0.85fr); gap: 18px; padding: 20px; align-items: stretch; }',
       '.birdlab-field-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; }',
       '.birdlab-kicker { font-size: 10px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: #047857; }',
       '.birdlab-field-title { margin-top: 3px; font-size: clamp(1.35rem, 2.2vw, 2.05rem); line-height: 1.05; font-weight: 900; color: #0f172a; }',
@@ -2135,21 +2690,301 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ".birdlab-shell { padding: clamp(14px, 3vw, 32px); max-width: 1200px; }",
       ".birdlab-shell *, .birdlab-ispy * { box-sizing: border-box; }",
       ".birdlab-shell button:focus-visible, .birdlab-ispy button:focus-visible, .birdlab-shell input:focus-visible, .birdlab-ispy select:focus-visible { outline: 3px solid #b36e21; outline-offset: 3px; }",
-      ".birdlab-hero { min-height: 330px; border-radius: 24px; box-shadow: 0 16px 40px #173a2520; isolation: isolate; }",
-      ".birdlab-hero > svg { width: 100%; height: 330px !important; object-fit: cover; }",
-      ".birdlab-hero::after { content: \"\"; position: absolute; inset: 0; background: linear-gradient(90deg, #102e2bef 0%, #173d34db 38%, #1c403349 73%, #183a3129); pointer-events: none; z-index: 0; }",
-      ".birdlab-hero-copy { z-index: 2; padding: 32px 38px; align-items: flex-start; }",
-      ".birdlab-hero-copy > div:not(.birdlab-hero-eyebrow) { max-width: 60%; text-shadow: none !important; }",
-      ".birdlab-hero-copy h1 { font-family: Georgia, \"Times New Roman\", serif; font-size: clamp(38px, 5vw, 62px); line-height: 1.08; font-weight: 500; letter-spacing: -.045em; color: #fffdf2; }",
-      ".birdlab-hero-copy p { max-width: 370px; font-size: 15px; line-height: 1.65; font-weight: 400; color: #e2ead9; margin-top: 14px; }",
-      ".birdlab-hero-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #d9dfbb; margin-bottom: 16px; }",
-      ".birdlab-hero-action { pointer-events: auto; display: inline-flex; align-items: center; gap: 28px; min-height: 44px; margin-top: 22px; padding: 11px 18px; border: 1px solid #e7cf83; border-radius: 9px; background: #f1dfa7; color: #193c30; font-weight: 750; font-size: 13px; box-shadow: 0 3px 12px #071c2133; transition: background 160ms ease, transform 160ms ease; }",
-      ".birdlab-hero-action:hover { background: #fff0bd; transform: translateY(-2px); }",
-      ".birdlab-hero-action span { font-size: 21px; line-height: 1; }",
-      ".birdlab-hero-specimen { position: absolute; z-index: 1; right: 4%; top: 14px; width: 29%; text-align: center; color: #fffbe8; pointer-events: none; }",
-      ".birdlab-hero-specimen svg { display: block; width: 100%; height: 170px; filter: drop-shadow(0 10px 9px #15292245); }",
-      ".birdlab-hero-specimen span { display: block; font-size: 11px; font-weight: 650; letter-spacing: .08em; }",
-      ".birdlab-hero-specimen em { display: block; margin-top: 4px; color: #dde4c9; font-family: Georgia, serif; font-size: 12px; }",
+      `
+      .birdlab-shell {container-type:inline-size;}
+      .birdlab-shell .birdlab-hero{position:relative;overflow:hidden;display:grid;align-items:center;min-height:340px;border-radius:21px;box-shadow:0 12px 26px #1d392512;isolation:isolate;margin-bottom:14px;}
+      .birdlab-hero>svg{position:absolute;inset:0;width:100%;height:100%!important;z-index:-2;}
+      .birdlab-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(95deg,#092e29 0%,#103c33f2 24%,#163e33e6 41%,#183e322b 58%,transparent 75%);pointer-events:none;z-index:-1;}
+      .birdlab-shell .birdlab-hero-copy{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:36px 0 36px 38px;max-width:48%;pointer-events:auto;z-index:2;}
+      [dir=rtl] .birdlab-shell .birdlab-hero-copy{justify-self:end;}
+      .birdlab-shell .birdlab-hero-copy>div:not(.birdlab-hero-eyebrow){max-width:100%;text-shadow:none!important;}
+      .birdlab-hero-copy h1{font:500 clamp(48px,6.6vw,78px)/1 Georgia,serif;letter-spacing:-.055em;color:#fffbee;margin:0;}
+      .birdlab-hero-copy p{font:400 16px/1.55 ui-sans-serif,system-ui;color:#e9f0e1;margin:14px 0 0;max-width:380px;}
+      .birdlab-hero-eyebrow{font:700 11px/1.5 ui-sans-serif,system-ui;letter-spacing:.19em;text-transform:uppercase;color:#f4d596;margin-bottom:13px;}
+      .birdlab-hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;}
+      .birdlab-hero-actions button{display:flex;align-items:center;justify-content:center;gap:12px;min-height:46px;margin:0;padding:11px 18px;border:1px solid #b6d4bc;border-radius:9px;background:#153f37;color:#fffef5;font-size:14px;font-weight:700;}
+      .birdlab-hero-actions button.birdlab-hero-action{background:#ffdc92;color:#173228;border-color:#ffdc92;}
+      .birdlab-hero-actions button:hover{background:#315d51;}
+      .birdlab-hero-actions button.birdlab-hero-action:hover{background:#ffecbd;}
+      .birdlab-hero-actions [aria-hidden]{font-size:19px;line-height:1;}
+      .birdlab-shell .birdlab-hero-specimen{display:block;position:absolute;right:0;top:0;bottom:0;width:53%;opacity:1;pointer-events:none;}
+      .birdlab-hero-specimen svg{display:block;width:100%;height:100%;overflow:visible;}
+      .birdlab-hero-caption{position:absolute;left:52%;bottom:18px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#fffbee;font:600 13px/1.4 system-ui;background:#0d2c27e8;border-radius:8px;padding:7px 11px;max-width:calc(48% - 175px);}
+      .birdlab-hero-caption em{color:#f9deb0;font:italic 14px/1.15 Georgia,serif;}
+      .birdlab-shell .birdlab-atmosphere-toggle{min-height:44px;font-size:12px;border-color:#adc4b1;bottom:14px;right:16px;}
+      .birdlab-shell .birdlab-hero button:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 4px #112720;}
+      @keyframes bl-head-turn{0%,17%,29%,69%,100%{transform:rotate(0)}20%,25%{transform:rotate(7deg)}74%,80%{transform:rotate(-8deg)}}
+      @keyframes bl-breathe{0%,100%{transform:scale(1)}52%{transform:scale(1.014,1.009)}}
+      @keyframes bl-blink{0%,42%,45%,100%{transform:scaleY(1)}43.5%{transform:scaleY(.06)}}
+      @keyframes bl-tail-tip{0%,12%,37%,100%{transform:rotate(0)}16%,22%{transform:rotate(-5deg)}}
+      @media(prefers-reduced-motion:no-preference){
+        .birdlab-hero-specimen .bl-plate-head{transform-origin:170px 98px;animation:bl-head-turn 9.4s ease infinite;}
+        .birdlab-hero-specimen .bl-plate-breast{transform-origin:222px 170px;animation:bl-breathe 2.4s ease-in-out infinite;}
+        .birdlab-hero-specimen .bl-plate-eye{transform-origin:141px 71px;animation:bl-blink 6.4s linear infinite;}
+        .birdlab-hero-specimen .bl-plate-tail{transform-origin:270px 163px;animation:bl-tail-tip 6.4s ease infinite;}
+      }
+      .birdlab-stations{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-bottom:16px;border:1px solid #becfbd;border-radius:14px;background:#fffef9;color:#183c2e;padding:13px 16px;}
+      .birdlab-log-track{flex:1 1 187px;min-width:0;}
+      .birdlab-log-track>div:first-child{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-bottom:7px;}
+      .birdlab-log-track>div+div{background:#e3eade;border-radius:5px;height:7px;overflow:hidden;}
+      .birdlab-log-track i{display:block;background:#26704d;height:100%;border-radius:inherit;}
+      .birdlab-stops{display:flex;gap:6px;flex-wrap:wrap;}
+      .birdlab-stops button,.birdlab-catalog summary{border:1px solid #afc3b1;background:#f1f6ed;color:#214935;font:650 13px/1.4 system-ui;border-radius:8px;padding:9px 11px;min-height:44px;}
+      .birdlab-stops button:hover,.birdlab-catalog summary:hover{background:#dfecdc;border-color:#416850;}
+      .birdlab-catalog{margin:12px 0;}
+      .birdlab-catalog summary{cursor:pointer;font-size:15px;padding:13px 16px;}
+      .birdlab-catalog summary:focus-visible{outline:3px solid #935310;outline-offset:2px;}
+      .birdlab-catalog .birdlab-menu-grid{margin:12px 0 24px;}
+      .birdlab-shell .birdlab-module-finder{scroll-margin-top:18px;}
+      .birdlab-shell .birdlab-module-finder input{min-height:46px;}
+      @container(max-width:1030px){.birdlab-stops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;}.birdlab-hero-caption em{display:none;}}
+      @container(max-width:795px){
+        .birdlab-shell .birdlab-hero{min-height:0;}
+        .birdlab-shell .birdlab-hero-copy{max-width:45%;padding:24px 0 24px 22px;}
+        .birdlab-shell .birdlab-hero-copy p{font-size:14px;}
+        .birdlab-hero-actions button{padding:9px 12px;}
+        .birdlab-hero-specimen svg{overflow:hidden;}
+        .birdlab-hero-caption{left:auto;right:160px;bottom:18px;max-width:165px;font-size:12px;}
+      }
+      @container(max-width:665px){
+        .birdlab-shell .birdlab-hero{display:flex;flex-direction:column;align-items:stretch;}
+        .birdlab-hero>svg{top:auto;bottom:0;height:275px!important;}
+        .birdlab-hero::after{background:linear-gradient(180deg,#102e2b calc(100% - 273px),#103a32ea calc(100% - 222px),transparent calc(100% - 136px));}
+        .birdlab-shell .birdlab-hero-copy{padding:22px 20px 0;max-width:100%;width:100%;}
+        .birdlab-hero-copy h1{font-size:48px;}
+        .birdlab-hero-eyebrow{margin-bottom:7px;}
+        .birdlab-shell .birdlab-hero-copy p{max-width:100%;line-height:1.45;margin-top:9px;}
+        .birdlab-hero-actions{width:100%;margin-top:14px;gap:7px;}
+        .birdlab-hero-actions button{flex:1 1 110px;padding:9px 6px;gap:6px;font-size:13px;}
+        .birdlab-shell .birdlab-hero-specimen{position:relative;width:100%;height:222px;margin-top:-6px;}
+        .birdlab-hero-caption{left:12px;bottom:10px;right:auto;max-width:calc(100% - 155px);padding:5px;}
+        .birdlab-shell .birdlab-atmosphere-toggle{right:10px;bottom:6px;font-size:11px;}
+        .birdlab-stations{padding:11px;gap:10px;}
+        .birdlab-stops{grid-template-columns:repeat(2,minmax(0,1fr));}
+        .birdlab-stops button{padding:8px 5px;}
+      }
+      .birdlab-stations[data-contrast=true],.birdlab-stations[data-contrast=true] button{background:#000;color:#ff0;border:2px solid #ff0;}
+      @media(forced-colors:active){.birdlab-shell .birdlab-hero-copy{background:Canvas;color:CanvasText;}.birdlab-hero-specimen svg{forced-color-adjust:none;}.birdlab-log-track>div+div{border:1px solid CanvasText;}.birdlab-log-track i{background:Highlight;}}
+      `,
+      `
+      /* Leave the last control reachable under the optional direct-link notice,
+         including when the notice moves up for a voice download. */
+      body:has([role=complementary] > a[href="/app/"]) [data-stem-scroll-region]:has([data-stem-tool-shell="birdLab"]){
+        padding-block-end:max(120px,7.5rem)!important;scroll-padding-block-end:max(120px,7.5rem);
+      }
+      .bl-det{--paper:#fffef7;--ink:#183f34;--rule:#b7caba;--mist:#edf2e7;--jade:#204e40;--dim:#486253;--lit:#ffdd90;
+        box-sizing:border-box;container-type:inline-size;max-width:1170px;margin:auto;padding:clamp(10px,2vw,26px);background:#f4f3eb;color:var(--ink);font:400 15px/1.5 ui-sans-serif,system-ui,sans-serif;overflow-wrap:anywhere;}
+      .bl-det *{box-sizing:border-box;min-width:0;}
+      .bl-det :is(h1,h2,h3,p){margin:0;color:inherit;}
+      .bl-det h1,.bl-det h2,.bl-det h3{font:500 clamp(25px,3cqi,36px)/1.16 Georgia,serif;letter-spacing:-.025em;}
+      .bl-det h3{font-size:21px;}
+      .bl-det p{font-size:15px;line-height:1.55;}
+      .bl-det button,.bl-det summary{font-size:14px;font-weight:650;line-height:1.35;min-height:44px;cursor:pointer;color:var(--ink);}
+      .bl-det button{border:1px solid var(--rule);border-radius:9px;background:var(--paper);padding:10px 14px;}
+      .bl-det button[aria-pressed=true],.bl-det button.bl-det-primary{background:var(--jade);border-color:var(--jade);color:#fff;}
+      .bl-det button:disabled{cursor:default;opacity:1;background:var(--mist);border-style:dashed;}
+      .bl-det button:enabled:hover{border-color:var(--jade);box-shadow:0 2px 0 var(--jade);}
+      .bl-det :is(button,input,summary):focus-visible{outline:3px solid #ad5d11;outline-offset:3px;}
+      .bl-det :focus:not(:focus-visible),.bl-det [tabindex="-1"]:focus{outline:none;}
+      .bl-det-top{scroll-margin-top:80px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;}
+      .bl-det-top span{margin-left:auto;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;}
+      .bl-det nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:17px 0;}
+      .bl-det nav button{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:center;align-items:center;padding:10px 6px;}
+      .bl-det nav span{font:500 12px/1.5 ui-monospace,monospace;}
+      .bl-det-stage{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);background:var(--paper);border-radius:18px;border:1px solid var(--rule);overflow:hidden;}
+      .bl-det-scene{background:#788976;position:relative;overflow:hidden;isolation:isolate;height:clamp(282px,34cqi,381px);display:grid;place-items:center;}
+      .bl-det-scene>.birdlab-habitat-thumb{position:absolute;inset:-1%;height:102%;width:102%;filter:blur(2px) saturate(.86);z-index:-2;}
+      .bl-det-scene:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,transparent 15%,#15332f33 64%,#10251ed9);}
+      .bl-det-glass{width:min(81%,clamp(242px,29cqi,334px));aspect-ratio:1;background:radial-gradient(circle at 36% 38%,#fffffb 15%,#f8f4da 66%,#c6d3b7);border:7px solid #142e2b;box-shadow:0 0 0 2px #93a991,0 0 0 5px #16362f,0 8px 28px #11261e80,inset 0 0 20px #655d393d;border-radius:50%;overflow:hidden;position:relative;}
+      .bl-det-specimen,.bl-det-ruler{position:absolute;inset:0;width:100%;height:100%;}
+      .bl-det-specimen[data-bl-plate-view=whole],.bl-det-specimen[data-bl-plate-view=habit]{inset:9%;width:82%;height:82%;}
+      .bl-det-specimen{filter:drop-shadow(0 4px 4px #53392026);}
+      .bl-det-labtag{position:absolute;bottom:12px;left:14px;background:#132f29ed;color:#fff9e9;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:700;}
+      .bl-det-lenses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:14px;}
+      .bl-det-lenses button{font-size:13px;padding:8px 4px;}
+      .bl-det-lenses button[aria-pressed=true] span{color:var(--lit);}
+      .bl-det-caption{margin:0 14px 14px;background:var(--mist);padding:14px 16px;border-radius:10px;line-height:1.5;display:grid;gap:3px;}
+      .bl-det-caption strong,.bl-det-eyebrow,.bl-det-pages small{color:var(--dim);font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.09em;}
+      .bl-det-caption small{font-size:13px;color:var(--dim);font-weight:650;}
+      .bl-det-guide{display:flex;flex-direction:column;gap:12px;justify-content:center;padding:clamp(18px,2.4cqi,36px);border-inline-start:1px solid var(--rule);}
+      .bl-det-guide h2{scroll-margin:88px 0;}
+      .bl-det-options{display:grid;gap:8px;margin-top:10px;}
+      .bl-det-options button{display:flex;gap:12px;align-items:center;text-align:start;min-height:58px;padding:12px;}
+      .bl-det-options button:enabled{border-color:#769582;}
+      .bl-det-options button span:first-of-type{flex:1;}
+      .bl-det-options button span span{display:block;color:var(--dim);font-size:13px;font-weight:450;margin-top:3px;line-height:1.4;}
+      .bl-det-options strong{font-size:15px;}
+      .bl-det-options button[data-revisit=true]{background:#fff3db;border-color:#a77622;}
+      .bl-det-thumb{width:56px;height:56px;flex-shrink:0;}
+      .bl-det-revise:not(:empty){color:#6a3905;background:#fff0d3;padding:12px;border-radius:8px;font-size:14px;line-height:1.55;}
+      .bl-det-revise:empty{display:none;}
+      .bl-det-expert{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px;cursor:pointer;}
+      .bl-det-expert input{width:19px;height:19px;accent-color:var(--jade);flex-shrink:0;}
+      .bl-det-compare{padding:clamp(16px,2.4cqi,32px);background:var(--mist);display:flex;flex-direction:column;gap:18px;justify-content:center;}
+      .bl-det-pair,.bl-det-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+      .bl-det-pair>div,.bl-det-pages article{background:var(--paper);padding:14px;border:1px solid var(--rule);border-radius:12px;}
+      .bl-det-bird{display:block;width:100%;height:clamp(95px,16cqi,190px);margin-bottom:10px;}
+      .bl-det-pair p,.bl-det-pages p{color:var(--dim);font-size:14px;margin-top:8px;}
+      .bl-det-verdict{display:grid;gap:15px;}
+      .bl-det-book{display:grid;gap:14px;background:var(--paper);border-radius:14px;border:1px solid var(--rule);padding:clamp(16px,2.4cqi,32px);}
+      .bl-det-mastery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+      .bl-det-mastery button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:7px 4px;font-size:12px;}
+      .bl-det-mastery button[data-complete=true]{background:#e3f1e8;border-color:var(--jade);color:var(--ink);}
+      .bl-det-mastery button[aria-current=page]{box-shadow:inset 0 -3px var(--jade);}
+      .bl-det-mastery span{font:600 11px/1.3 ui-monospace,monospace;}
+      .bl-det[data-contrast=true] .bl-det-mastery button[data-complete=true]{background:#132a1d;border-color:#ff0;color:#fff;}
+      @container(max-width:520px){.bl-det-mastery{grid-template-columns:repeat(2,minmax(0,1fr));}}
+      .bl-det-pages{grid-template-columns:repeat(4,minmax(0,1fr));}
+      .bl-det-pages small{font-size:11px;display:block;margin-top:12px;}
+      .bl-det-book summary{padding:12px 0;}
+      .bl-det-book pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;}
+      .bl-det-actions,.bl-det-footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+      .bl-det-footer{margin-top:14px;gap:15px;justify-content:space-between;}
+      .bl-det-footer>div{flex:1 1 400px;}
+      .bl-det-footer p{font-size:13px;line-height:1.6;color:var(--dim);}
+      .birdlab-ispy .birdlab-observatory{container:bird-field / inline-size;padding-top:12px;color:#16382e;}
+      .birdlab-ispy .birdlab-backbar{background:linear-gradient(110deg,#123e35,#17444a)!important;min-height:56px;padding-block:7px;}
+      .birdlab-hero-copy h1,.birdlab-ispy .birdlab-backbar h1{scroll-margin-top:50px;}
+      .birdlab-ispy .birdlab-habitat-picker>div:first-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+      .birdlab-ispy .birdlab-habitat-picker [role=tab]{min-height:46px;padding:6px;white-space:normal;line-height:1.25;min-width:0;overflow-wrap:anywhere;}
+      .birdlab-ispy .birdlab-habitat-picker [role=tab]>span:nth-child(2){font-size:12px;}
+      .birdlab-ispy .birdlab-habitat-picker [role=tablist]{margin:0;overflow:visible;padding:0;grid-template-columns:repeat(5,minmax(0,1fr));}
+      .bl-det .bl-det-plumage{display:block;font:italic 600 13px/1.4 system-ui,sans-serif;color:inherit;margin:2px 0 4px;}
+      .bl-det .bl-det-pages article{display:flex;flex-direction:column;align-items:stretch;gap:3px;}
+      .bl-det-pages article small{flex:1;}
+      .bl-det .bl-det-pages button{background:#204c40;color:#fff;margin-top:9px;}
+      .bl-det button.bl-det-call{margin-top:8px;width:100%;background:var(--paper);color:var(--ink);border-color:var(--jade);}
+      .bl-det button.bl-det-call[aria-pressed=true]{background:var(--jade);color:#fff;}
+      .bl-det[data-contrast=true] button.bl-det-call{background:#000;color:#fff;border-color:#ff0;}
+      .bl-det[data-contrast=true] button.bl-det-call[aria-pressed=true]{background:#ff0;color:#000;}
+      .bl-det .bl-det-last{background:#fcf4d9;color:#304d3b;border-radius:12px;padding:0 12px;margin:10px 0;}
+      .bl-det-last summary{font-weight:700;min-height:44px;cursor:pointer;padding:10px 0;}
+      .bl-det-last pre{font:14px/1.55 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;padding-bottom:12px;}
+      .bl-scout-discovery[data-bl-transfer]{background:#fff4d3;border-color:#cbac57;}
+      .birdlab-ispy .bl-scout{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:#143b35;color:white;font:500 14px/1.4 system-ui,sans-serif;}
+      .bl-active-target{font:700 14px/1.4 system-ui,sans-serif;margin-bottom:5px;color:#ccfff0;}
+      #birdlab-field-instructions strong{font-weight:720;color:#ffdf99;font-size:15px;}
+      #birdlab-field-instructions p,.bl-scout-discovery p{margin:2px 0 0;}
+      #birdlab-field-keys{font-size:13px;color:#c8e8dc;}
+      .bl-scout-switch{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:5px;align-items:stretch;}
+      .bl-scout button,.bl-scout-discovery button,.bl-field-options button,.bl-scout-top{display:inline-flex;justify-content:center;align-items:center;min-height:44px;min-width:44px;padding:8px 12px;border-radius:9px;border:1px solid #849b8e;font:700 14px/1.3 system-ui,sans-serif;color:#14382e;background:#fffef7;overflow-wrap:anywhere;text-align:center;}
+      .bl-scout button{background:#224f48;border-color:#89b8a8;color:#fff;min-height:46px;}
+      .bl-scout button.bl-scout-hints,.bl-scout button[aria-pressed=true]{background:#f9e8b6;border-color:#f7da8d;color:#1f382e;}
+      .bl-scout button:disabled{background:#163632;color:#c6dfd3;border-style:dashed;opacity:1;}
+      .bl-scout-switch button:not([aria-pressed]){font:700 24px/1 system-ui,sans-serif;width:46px;}
+      .bl-scout button:enabled:hover{border-color:#ffe69f;box-shadow:0 0 0 1px #ffe69f;}
+      .birdlab-ispy :is(.bl-scout button,.bl-field-options button,.birdlab-habitat-picker button,.bl-scout-discovery button,.bl-scout-top):focus-visible{outline:3px solid #ffe279;outline-offset:1px;box-shadow:0 0 0 5px #27453b;}
+      .birdlab-observatory .bl-scout+.birdlab-scene-card{margin-top:10px;}
+      .birdlab-ispy .birdlab-scene-card{scroll-margin:18px 0;}
+      .birdlab-ispy .birdlab-bird-btn:focus-visible{outline:3px solid #fff5ae;outline-offset:2px;box-shadow:0 0 0 7px #103d48;}
+      .birdlab-ispy .bl-field-options{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;border-block:1px solid #bdc8b5;padding:10px 0;}
+      .birdlab-ispy .bl-field-options .birdlab-habitat-style-picker{margin:0 auto 0 0;padding:0;border:none;min-width:0;gap:8px;flex-wrap:wrap;font-size:14px;}
+      .bl-field-options button[data-birdlab-open-3d],.bl-scout-discovery button{color:white;background:#215444;min-height:46px;}
+      .bl-field-options button:hover,.bl-scout-discovery button:hover,.bl-scout-top:hover{box-shadow:0 0 0 2px #257258;}
+      .bl-scout-discovery{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#ecf3e4;border:1px solid #b3c6ae;padding:14px;border-radius:12px;font:500 15px/1.45 system-ui,sans-serif;color:#19372e;}
+      .bl-scout-discovery>div{flex:1 1 360px;}
+      .birdlab-ispy .bl-field-reveal{border-color:#60816e;border-radius:17px;border-width:1px;}
+      .birdlab-ispy .bl-field-reveal>div:first-child{background:linear-gradient(140deg,#e5efdb,#fcf5d7);padding:14px 18px;}
+      .bl-field-reveal #birdlab-revealed-species-title{font-family:Georgia,serif;letter-spacing:-.018em;font-weight:500;font-size:29px;scroll-margin-top:115px;}
+      .bl-field-reveal .bl-field-stamp{display:block;color:#1f5138;font:750 12px/1.35 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;}
+      .birdlab-ispy .bl-scout-top{margin-left:auto;}
+      .birdlab-ispy .bl-field-guide-title,#birdlab-binocular-hold-select{scroll-margin-top:48px;}
+      .birdlab-ispy .birdlab-control-deck button,.birdlab-ispy .birdlab-control-deck select{min-height:44px;}
+      @container bird-field (max-width:830px){
+        .birdlab-ispy .bl-scout{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:9px 10px;}
+        #birdlab-field-instructions{grid-column:1/-1;}
+        .birdlab-ispy .bl-scout-switch button{width:auto;min-height:44px;padding:5px;}
+        .birdlab-ispy .bl-scout button{font-size:13px;}
+        .birdlab-ispy .bl-scout-switch button:not([aria-pressed]){font-size:21px;}
+        .birdlab-ispy .bl-field-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+        .birdlab-ispy .bl-field-options .birdlab-habitat-style-picker{grid-column:1/-1;justify-content:space-between;width:100%;}
+        .birdlab-ispy .bl-field-options button{font-size:13px;padding:7px;min-height:44px;white-space:normal;}
+        .birdlab-ispy .birdlab-habitat-picker [role=tablist]{display:flex;flex-wrap:wrap;gap:5px;}
+        .birdlab-ispy .birdlab-habitat-picker [role=tab]{flex:1 1 29%;min-height:44px;padding:5px;gap:5px;}
+        .birdlab-ispy .birdlab-control-deck{grid-template-columns:minmax(0,1fr);}
+        .bl-field-reveal #birdlab-revealed-species-title{font-size:24px;}
+        .bl-scout-discovery{padding:12px;font-size:14px;}
+      }
+      @container bird-field (max-width:470px){
+        .birdlab-ispy .birdlab-habitat-picker [role=tab]>span:first-child{display:none;}
+        .birdlab-ispy .birdlab-habitat-picker [role=tab]{font-size:13px;gap:2px 5px;flex-wrap:wrap;white-space:normal;}
+        .birdlab-ispy .birdlab-habitat-picker [role=tab]>span:nth-child(2){font-size:11px;}
+        .birdlab-ispy .bl-scout{font-size:13px;line-height:1.35;gap:7px;}
+        .bl-scout-switch{grid-template-columns:44px minmax(0,1fr) 44px;}
+        .birdlab-ispy .bl-scout button{min-height:44px;padding:5px;}
+        #birdlab-field-instructions strong{font-size:14px;}
+        #birdlab-field-keys{font-size:12px;}
+        .birdlab-ispy .bl-field-reveal>div:first-child{padding:12px;}
+        .birdlab-ispy .bl-field-reveal>div:first-child>div.relative{gap:12px;}
+      }
+      @container bird-field (max-width:318px){
+        .birdlab-ispy .bl-scout{grid-template-columns:minmax(0,1fr);}
+        .birdlab-ispy .bl-field-options{grid-template-columns:1fr 1fr;}
+        .bl-field-options button[data-birdlab-open-3d]{grid-column:1/-1;}
+      }
+      .bl-det-collect{display:grid;gap:10px;}
+      .bl-det-collect button{display:flex;text-align:start;align-items:center;gap:12px;min-height:72px;padding:12px;}
+      .bl-det-collect button[data-seen=true]{background:var(--mist);border-color:var(--jade);}
+      .bl-det-collect button>span:first-child{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;border-radius:50%;color:white;background:var(--jade);font:700 13px ui-monospace,monospace;}
+      .bl-det-collect small{display:block;color:var(--dim);font-weight:500;font-size:14px;margin-top:4px;}
+      .bl-det-zoom{align-self:center;}
+      .bl-det-bird[data-bl-plate-view]:not([data-bl-plate-view=whole]){border-radius:50%;background:#fbf6e1;overflow:hidden;border:2px solid var(--jade);box-shadow:0 0 0 3px #d9ebe0;}
+      .bl-det-pair strong{display:block;line-height:1.4;}
+      .bl-det-pair .bl-det-emphasis{color:var(--ink);font-weight:650;background:#edf5ef;padding:6px 8px;border-radius:7px;border-inline-start:3px solid var(--jade);}
+      .bl-det-pair>[data-bl-solved="true"][data-bl-pair-role="target"]{border-color:var(--jade);box-shadow:0 0 0 2px #9bc9a8;}
+      .bl-det[data-contrast=true] .bl-det-pair .bl-det-emphasis{background:#1c2b24;color:#fff;border-inline-start-color:#ff0;}
+      .bl-det[data-contrast=true] .bl-det-pair>[data-bl-solved="true"][data-bl-pair-role="target"]{border-color:#ff0;box-shadow:0 0 0 2px #ff0;}
+      .bl-det[data-contrast=true] .bl-det-collect button>span:first-child{background:#ff0;color:#000;}
+      .bl-det[data-contrast=true] .bl-det-revise:not(:empty){background:#000;color:#ff0;border:2px solid #ff0;}
+      .bl-det[data-contrast=true] button[data-revisit=true]{background:#302a0c;color:white;}
+      @container(max-width:795px){
+        .bl-det-collect{gap:7px;}
+        .bl-det-collect button{min-height:58px;padding:9px;}
+        .bl-det-collect small{font-size:13px;}
+        .bl-det-compare{gap:10px;padding:14px;}
+        .bl-det-guide{padding:14px;}
+        .bl-det-guide h2{font-size:24px;}
+        .bl-det-pair .bl-det-bird{max-height:125px;}
+        .bl-det-options button{min-height:50px;padding:9px;}
+        .bl-det-options{margin-top:4px;gap:7px;}
+        .bl-det-revise{scroll-margin-bottom:12px;}
+      }
+      @container(max-width:795px){
+        .bl-det-stage{grid-template-columns:1fr;}
+        .bl-det-guide{border-inline-start:0;border-top:1px solid var(--rule);gap:9px;}
+        .bl-det-lenses{padding:10px;}
+        .bl-det-caption{padding:10px 12px;margin:0 10px 10px;font-size:14px;}
+        .bl-det-pages{grid-template-columns:repeat(2,minmax(0,1fr));}
+      }
+      @container(max-width:510px){
+        .bl-det-top{gap:7px;}.bl-det-top span{font-size:12px;}
+        .bl-det nav{display:flex;flex-wrap:wrap;margin:12px 0;gap:5px;}
+        .bl-det nav button{flex:1 1 29%;font-size:13px;gap:4px;padding:6px 3px;}
+        .bl-det nav span{font-size:11px;}
+        .bl-det-scene{height:236px;}.bl-det-glass{width:min(80%,203px);}
+        .bl-det-labtag{padding:4px;font-size:10px;bottom:5px;left:6px;}
+        .bl-det-lenses{gap:5px;padding:9px;}
+        .bl-det-lenses button{font-size:12px;padding:6px 2px;}
+        .bl-det-pair>div,.bl-det-pages article{padding:10px;font-size:14px;}
+        .bl-det-pair p,.bl-det-pages p{font-size:13px;}
+        .bl-det-actions button{width:100%;}
+      }
+      @container(max-width:335px){
+        .bl-det-lenses{grid-template-columns:repeat(2,minmax(0,1fr));}
+        .bl-det-top h1{order:2;width:100%;}
+        .bl-det-options button{padding:9px;gap:8px;}
+        .bl-det-thumb{width:40px;height:40px;}
+        .bl-det-pages{grid-template-columns:1fr;}
+      }
+      .bl-det[data-contrast=true]{--paper:#000;--ink:#fff;--dim:#fff;--rule:#ff0;--jade:#000;--mist:#111;background:#000;}
+      .bl-det[data-contrast=true] button{color:#ff0;border-color:#ff0;}
+      .bl-det[data-contrast=true] button:is([aria-pressed=true],.bl-det-primary,[data-revisit=true]){background:#ff0;color:#000;}
+      .bl-det[data-contrast=true] svg:not(.bl-det-ruler):not(.birdlab-habitat-thumb){background:#fff;}
+      @media(forced-colors:active){
+        .bl-det :is(.bl-det-glass,.bl-det-thumb,.bl-det-bird){forced-color-adjust:none;background:#fff;}
+        .bl-det button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-5px;}
+      }
+      `,
       ".birdlab-field-station { background: #fffef8; border: 1px solid #d2d9c9; border-radius: 16px; box-shadow: 0 4px 16px #203a2207; }",
       ".birdlab-field-station::before { display: none; }",
       ".birdlab-field-inner { padding: 24px; gap: 28px; grid-template-columns: minmax(0, 1.4fr) minmax(250px, 1fr); }",
@@ -2230,7 +3065,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ".birdlab-navigator-lenses svg { display:block; width:100%; max-width:64px; height:33px; margin:0 auto 5px; }",
       ".birdlab-control-deck select { background: #fffef8; color: #294630; border: 1px solid #829471; }",
       ".birdlab-mission-header { border: 1px solid #39533e; border-radius: 16px; background: #284c39; color: #fffdf3; box-shadow: none; }",
-      ".birdlab-mission-inner { padding: 24px; grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr); gap: 24px; }",
+      ".birdlab-mission-inner { padding: 24px; grid-template-columns: minmax(0, 1fr) minmax(min(100%,300px), 1fr); gap: 24px; }",
       ".birdlab-mission-title { font-family: Georgia, serif; font-weight: 500; font-size: 27px; line-height: 1.15; color: #fffbea; }",
       ".birdlab-mission-header .birdlab-kicker { color: #cfdebb; }",
       ".birdlab-mission-header p { color: #dae4ce; font-size: 12px; }",
@@ -2242,8 +3077,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       ".birdlab-progress-fill { background: #d6ce88; }",
       ".birdlab-habitat-brief { background: #e9efdf; border: 1px solid #bdcdb0; box-shadow: none; }",
       "@media (max-width: 850px) { .birdlab-field-inner, .birdlab-mission-inner { grid-template-columns: 1fr; gap: 18px; } .birdlab-metric-grid { grid-template-columns: repeat(4, minmax(0,1fr)); } .birdlab-metric:nth-child(n) { border: 0; border-right: 1px solid #dce2d1; padding: 13px 10px; } .birdlab-metric:last-child { border: 0; } .birdlab-habitat-picker [role=\"tablist\"] { display: flex; flex-wrap: nowrap; overflow-x: auto; padding: 3px 3px 7px; margin: -3px; } .birdlab-habitat-picker [role=\"tab\"] { flex-shrink: 0; padding: 7px 10px; } }",
-      "@media (max-width: 640px) { .birdlab-hero { min-height: 310px; border-radius: 16px; } .birdlab-hero > svg { height: 310px !important; } .birdlab-hero-copy { padding: 26px 22px; } .birdlab-hero-copy > div:not(.birdlab-hero-eyebrow) { max-width: 76%; } .birdlab-hero-copy h1 { font-size: 39px; } .birdlab-hero-copy p { font-size: 12px; line-height: 1.6; max-width: 235px; } .birdlab-hero-eyebrow { font-size: 9px; margin-bottom: 12px; } .birdlab-hero-specimen { right: 2%; top: 8%; width: 38%; opacity: .42; z-index: 0; } .birdlab-hero-specimen span, .birdlab-hero-specimen em { display: none; } .birdlab-hero-action { margin-top: 18px; } .birdlab-field-inner { padding: 20px; } .birdlab-metric-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .birdlab-metric:nth-child(n) { border: 0; padding: 13px; } .birdlab-metric:nth-child(odd) { border-right: 1px solid #dce2d1; } .birdlab-metric:nth-child(-n+2) { border-bottom: 1px solid #dce2d1; } .birdlab-observatory { padding: 14px 12px 28px; } .birdlab-backbar { padding: 12px; gap: 9px; } .birdlab-backbar h1 { font-size: 13px; } .birdlab-backbar > span { display: none; } .birdlab-control-deck { grid-template-columns: 1fr; } .birdlab-control-deck > section { padding: 13px; } .birdlab-observation-rail { grid-template-columns: 1fr; gap: 6px; } .birdlab-observation-slot, .birdlab-scene-hud { min-height: 48px; } .birdlab-mission-inner { padding: 18px; } .birdlab-mission-title { font-size: 24px; } .birdlab-status-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }",
+      "@media (max-width: 640px) { .birdlab-field-inner { padding: 20px; } .birdlab-metric-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .birdlab-metric:nth-child(n) { border: 0; padding: 13px; } .birdlab-metric:nth-child(odd) { border-right: 1px solid #dce2d1; } .birdlab-metric:nth-child(-n+2) { border-bottom: 1px solid #dce2d1; } .birdlab-observatory { padding: 14px 12px 28px; } .birdlab-backbar { padding: 12px; gap: 9px; } .birdlab-backbar h1 { font-size: 13px; } .birdlab-backbar > span { display: none; } .birdlab-control-deck { grid-template-columns: 1fr; } .birdlab-control-deck > section { padding: 13px; } .birdlab-observation-rail { grid-template-columns: 1fr; gap: 6px; } .birdlab-observation-slot, .birdlab-scene-hud { min-height: 48px; } .birdlab-mission-inner { padding: 18px; } .birdlab-mission-title { font-size: 24px; } .birdlab-status-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }",
       "@media (prefers-reduced-motion: reduce) { .birdlab-hero-action, .birdlab-card-lift { transition: none; } .birdlab-hero-action:hover, .birdlab-card-lift:hover, .birdlab-card-lift:focus-visible { transform: none; } }",
+      "@media screen and (max-width: 360px) { .birdlab-hero-copy { left: 8px; right: 8px; max-width: calc(100% - 16px); padding: 16px 12px; box-sizing: border-box; } .birdlab-hero-copy > div:not(.birdlab-hero-eyebrow) { max-width: 100%; } .birdlab-hero-action { max-width: 100%; white-space: normal; overflow-wrap: anywhere; padding: 8px 12px; } }",
       "@media (forced-colors: active) { .birdlab-shell, .birdlab-ispy, .birdlab-hero, .birdlab-field-station, .birdlab-module-card, .birdlab-mission-header, .birdlab-backbar { background: Canvas; color: CanvasText; border-color: CanvasText; } .birdlab-hero::after { display: none; } .birdlab-hero-copy { background: Canvas; width: 70%; } .birdlab-hero-copy h1, .birdlab-hero-copy p, .birdlab-hero-eyebrow { color: CanvasText; } .birdlab-hero-action, .birdlab-search-topics button, .birdlab-habitat-picker [role=\"tab\"] { border: 1px solid ButtonText; background: ButtonFace; color: ButtonText; } .birdlab-search-topics button[aria-pressed=\"true\"], .birdlab-habitat-picker [aria-selected=\"true\"] { outline: 2px solid Highlight; } }"
     ].join('\n');
     document.head.appendChild(st);
@@ -2391,7 +3227,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (document.getElementById('birdlab-equipment-workbench-css')) return;
     var style = document.createElement('style'); style.id = 'birdlab-equipment-workbench-css';
     style.textContent = [
-      '.birdlab-equipment-page { background:#f5f4ed; color:#243b32; min-height:100vh; }',
+      '.birdlab-equipment-page { background:#f5f4ed; color:#243b32; min-height:100vh; min-height:100dvh; }',
       '.birdlab-equipment-page *, .birdlab-equipment-page *::before { box-sizing:border-box; }',
       '.birdlab-equipment-page button:focus-visible,.birdlab-equipment-page input:focus-visible,.birdlab-equipment-page select:focus-visible { outline:3px solid #ac6928; outline-offset:3px; }',
       '.birdlab-equipment-page > div:first-child h1 { font:400 clamp(26px,3vw,35px)/1.18 Georgia,serif; color:#294532; }',
@@ -3786,7 +4622,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     '.enc-more{display:flex;justify-content:center;margin:16px 0 0}',
     '.enc-empty{padding:18px;border:1px dashed var(--enc-line);border-radius:12px;color:var(--enc-muted)}',
     '.enc-bar-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}',
-    '.enc-hero{display:grid;grid-template-columns:minmax(260px,5fr) 6fr;gap:18px;align-items:start;background:var(--enc-card);border:1px solid var(--enc-line);border-radius:16px;padding:14px;box-shadow:var(--enc-shadow)}',
+    '.enc-hero{display:grid;grid-template-columns:minmax(min(100%,260px),5fr) 6fr;gap:18px;align-items:start;background:var(--enc-card);border:1px solid var(--enc-line);border-radius:16px;padding:14px;box-shadow:var(--enc-shadow)}',
     '.enc-hero-art svg{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:12px}',
     '.enc-kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--enc-muted)}',
     '.enc-name{font-size:30px;line-height:1.1;font-weight:850;letter-spacing:-.02em;margin:4px 0 2px}',
@@ -4150,6 +4986,514 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     {"id":"redwingBlackbird","name":"Red-winged Blackbird","sci":"Agelaius phoeniceus","family":"Icteridae","group":"Blackbirds & orioles","length":"6.7–9.1 in","wingspan":"12.2–15.8 in","weight":"1.1–2.7 oz","lengthCm":22,"wingspanCm":35,"massG":50,"lifespan":"Usually a few years in the wild; banded birds have lived more than 15 years.","blurb":"The first flash of red on a cattail in March means winter is losing. Male redwings guard marsh territories with song, a flared red shoulder patch and the nerve to dive at hawks and people.","identify":[["Red and yellow shoulder","The male's red shoulder patch (epaulet), edged with yellow, is flared in display and tucked away when he is calm."],["Glossy black male","Black body with a slight sheen and a sharply pointed gray-black bill."],["Streaked female","Heavily streaked dark brown and buff with a pale eyebrow and often a peachy throat, looking like a big sparrow."],["Pointed bill","Long, sharply pointed bill, unlike the short cone of a sparrow."],["Young male","Looks like a streaked female but has black patches and orange-red edges on the shoulder."]],"lookalikes":[["Brown-headed Cowbird","The male cowbird has a brown head and no red shoulder, and the female is plain gray-brown, not streaked."],["Song Sparrow","Much smaller, with a short cone-shaped bill and a streaked breast with a central spot; a female redwing is bigger with a long pointed bill."]],"voice":"The male's song is a gurgling, ringing “konk-la-reeee,” with a trilled last note, sung from a cattail or fence post. Calls include a sharp “chek,” a ringing “chee” and a harsh “check” in alarm. Females give a rattling chatter. All of these help defend territory and warn of danger.","habitat":"Cattail marshes, wet meadows, pond edges and roadside ditches for nesting; in migration and winter also farm fields, pastures and open country. It is flexible and also nests in hayfields and shrubs near water.","range":"Breeds across most of North America from Alaska and Canada to Mexico and Central America, and in parts of the Caribbean. Northern birds migrate south to the southern United States and Mexico, where they join huge mixed roosts.","diet":"Insects, spiders and seeds. In the breeding season it eats many aquatic insects such as dragonflies, damselflies and caddisflies, plus beetles and caterpillars. In fall and winter it eats weed seeds, grain and sunflower seeds. It pries open plant stems and seed heads with its sharp bill and visits feeders for cracked corn.","foods":["insects","weed seeds","waste grain","sunflower seeds"],"nesting":{"site":"Woven among cattail or reed stems, or in shrubs or grass, usually 1–6 ft above water or ground.","nest":"A deep cup of cattail leaves, grass and mud woven around upright stems and lined with fine grass; the female builds it in about 3–6 days.","eggs":"Usually 3–4 pale blue-green eggs with dark brown or black scrawls and spots.","incubation":"About 11–13 days, by the female.","young":"Leave the nest at about 10–11 days. The female feeds them, and males sometimes help."},"behavior":"Redwings are fiercely territorial. Males arrive weeks before females, sing from the tallest reeds and flash their red shoulders; in a classic 1970s experiment, males with blackened epaulets lost territory more often. A good marsh territory may hold several females, but DNA tests show that many broods are fathered by more than one male. Males attack crows, hawks and even people near nests. In fall they gather in huge flocks with grackles, cowbirds and starlings.","migration":"Short- to medium-distance migrant. Males return to Maine in late February and March, among the first signs of spring, with females following weeks later. Most leave in September to November, though a few overwinter near the coast. In winter, huge roosts gather in the southern United States.","status":{"iucn":"LC","trend":"stable","text":"Very abundant, with an estimated hundred million or more birds, and not at risk as a species. Counts show a slow decline in some regions, mainly through loss of marshes. Redwings sometimes damage crops such as sunflower and corn, which leads to conflicts with farmers. Protecting wetlands helps."},"maine":{"season":"Breeder statewide; a few overwinter","months":"112333333321","text":"Common statewide in cattail marshes, wet fields and pond edges from March to October, with males returning first. A few winter near the southern coast and feeders. Listen for the “konk-la-ree” near any marsh in April and May."},"wow":["A male can flare the red patch or tuck it away under his shoulder feathers, using it as a signal to rivals.","The Red-winged Blackbird is among the most abundant birds in North America, with winter roosts of mixed blackbirds numbering in the millions.","DNA studies show that many redwing nests contain chicks fathered by several different males, even though one male guards the territory."],"nameNote":"The name describes the male's red shoulder patch, the epaulet (a shoulder ornament on a uniform). Agelaius comes from a Greek word for “belonging to a flock,” which suits these gregarious birds, and phoeniceus is Latin for “crimson” or “purple-red.”","tryThis":"In April or May, visit a marsh edge or roadside pond and watch a male redwing. Count how many times he flares his red shoulders in five minutes and note what triggers it, such as a rival, a hawk or a passerby. Stay far from nests; males defend them boldly.","zones":{"breeding":["ak","boreal-ca","intermountain","plains","midwest","northeast"],"resident":["pnw","ca-pacific","southwest","mid-atlantic","southeast","gulf","mexico","central-am","caribbean"],"winter":[],"passage":[]},"plate":{"a":"passerine","hab":"marsh","len":1.1,"bh":1,"hd":0.95,"tl":1.15,"tailTip":"sq","bill":"pointy","bl":1,"rot":34,"c":{"back":"#1b1b1d","under":"#1b1b1d","wing":"#17171a","tail":"#17171a","patch":"#d1362a","patch2":"#efc65a","bill":"#2a2a2a","dark":"#111","light":"#f6f4ee"},"line":0.1,"m":["epaulet"]}}
   ];
 
+
+  function birdlabPineHorizon(h) {
+    // Two irregular wooded ridges, with openings to the sunlit water.
+    var pine = 'M-1 0 L-1 -10 -19 -6 -13 -12 -20 -11 -9 -22 -16 -19 -12 -24 -18 -23 -7 -34 -14 -31 -8 -39 -11 -38 -5 -44 -9 -42 -4 -51 -6 -50 0 -66 4 -48 3 -50 9 -42 5 -43 12 -35 7 -36 16 -27 9 -30 17 -21 11 -23 21 -12 13 -14 19 -8 2 -10 2 0Z';
+    return h('g', null,
+      h('defs', null, h('path', { id: 'bl-station-pine', d: pine })),
+      h('path', { d: 'M0 124 Q125 74 238 125 T378 115 Q434 79 473 108 T553 129 Q646 83 737 108 L810 78 V190H0Z', fill: '#688986', opacity: .65 }),
+      h('path', { d: 'M0 130 Q231 80 360 120 T555 144 Q611 130 669 140 Q755 98 823 115 V175H0Z', fill: '#426c69', opacity: .7 }),
+      h('path', { d: 'M0 159 L800 153 800 240H0Z', fill: '#8eb2a2' }),
+      h('path', { d: 'M383 165 H621 M440 171 H595 M370 182 H490 M483 198 H530 M497 181 H574 M558 185 H684 M613 201 H704', stroke: '#f8d897', opacity: .75, strokeWidth: 1.6 }),
+      [0, 1].map(function(layer) {
+        var near = layer === 1, start = near ? 214 : 158;
+        var ridge = near ? 'M-10 244 L-10 ' + start : 'M-10 160 L-10 ' + start;
+        var trees = Array.from({length: near ? 39 : 81}, function(_,i) {
+          var x = i * (near ? 22 : 10) + Math.sin(i * 39) * 5;
+          var wave = 20 * Math.sin(.013 * x + 1.3);
+          var y = start + (near ? wave * 1.5 : wave * .5);
+          ridge += ' L' + x.toFixed(1) + ' ' + (y - 2).toFixed(1);
+          var height = (near ? .95 : .39) * (1 + .48 * Math.sin(i * 44.24)) * (x > 385 && x < 635 ? .48 : 1);
+          return h('use', { key: i, href: '#bl-station-pine', transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + (.84 * height).toFixed(2) + ' ' + height.toFixed(2) + ')' });
+        });
+        return h('g', { key: layer, fill: near ? '#173c35' : '#29544e', opacity: near ? 1 : .75 }, trees,
+          h('path', { d:ridge + (near ? ' L820 245 Z' : ' L820 177 Q607 164 451 174 Q245 162 -10 181Z') }));
+      }),
+      h('path', { d: 'M0 224 Q208 152 358 212 T650 225 Q706 189 802 188V242H0Z', fill: '#0d2c27' }));
+  }
+
+  // A separate large-format plate keeps the tiny moving field sprites lightweight.
+  function birdlabChickadeePlate(h, scope, isolated) {
+    var ink = '#26323a', soft = '#fff7df';
+    function paint(key) { return 'url(#' + scope + '-' + key + ')'; }
+    function wash(key, colors, radial) {
+      return h(radial ? 'radialGradient' : 'linearGradient', Object.assign({ id: scope + '-' + key },
+        radial ? { cx: '.24', cy: '.28', r: '.77' } : { x1: '.25', x2: '.58', y1: '0', y2: '1' }),
+        colors.map(function(c, i) { return h('stop', { key: i, offset: i / (colors.length - 1), stopColor: c }); }));
+    }
+    function line(d, stroke, width, opacity) {
+      return h('path', { d: d, stroke: stroke, strokeWidth: width, opacity: opacity, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' });
+    }
+    function plume(d, fill, opacity) { return h('path', { d: d, fill: fill, opacity: opacity }); }
+    function foot(x, y, lean) {
+      return h('g', { transform: 'translate(' + x + ' ' + y + ')' },
+        line('M' + lean + ' -31 L9 -21 0 0 M10 -22 Q4 -6 2 0', '#343941', 4),
+        line('M8 -20 L.5 -2', '#a7a69f', 1.35),
+        line('M5 -16 l4 1 M4 -13 l4 1 M3 -10 l4 1 M2 -7 l4 1', '#323436', .85),
+        [0, 1, 2].map(function(n) {
+          return h('g', { key: n, transform: 'translate(' + (n * 3.8) + ' ' + (n * .7) + ') scale(' + (1 - n * .16) + ',1)' },
+            line('M0 0 Q-19 -7 -16 6 Q-15 10 -11 11', '#252c32', 2.5),
+            line('M0 -1 Q-14 -7 -16 1', '#bdbaa8', .9));
+        }),
+        line('M2 -1 Q15 -9 18 -1 L17 4', '#24272f', 2.8));
+    }
+    return h('g', { 'data-birdlab-plate': 'chickadee' },
+      h('defs', null,
+        wash('cap', ['#43515a', '#1a232b', '#0f141a', '#263338'], true),
+        wash('cheek', ['#fffef2', '#fff9e3', '#e0dfd4', '#b1bab6'], true),
+        wash('buff', ['#fff9eb', '#efe0c7', '#e7b681', '#ab7950', '#786652'], true),
+        wash('mantle', ['#aab7bd', '#78878e', '#4a5359']),
+        wash('vane', ['#7e8b94', '#475660', '#263541']),
+        wash('eye', ['#938269', '#322a25', '#141718'], true),
+        wash('limb', ['#be9563', '#86613c', '#503723', '#302820'])),
+      h('g', { className: 'bl-plate-tail' },
+        plume('M258 151 Q317 167 443 215 Q445 222 439 225 L428 225 Q428 229 422 231 L402 227 398 229 Q353 215 267 180 Z', paint('vane')),
+        plume('M278 170 Q384 213 428 225 L414 226 Q336 198 279 179', '#1d2731'),
+        line('M295 181 Q374 209 426 224 M307 179 Q389 204 439 219 M316 199 L395 227', '#b2b9af', 1.5),
+        line('M286 162 Q369 187 440 215', '#f6e9ca', 2)),
+      !isolated && h('g',null,
+      plume('M-95 317 Q56 244 170 224 Q231 218 264 208 C340 191 390 200 502 167 L515 214 Q469 212 413 215 Q376 216 328 227 Q260 230 206 240 Q92 253 -95 322Z', paint('limb')),
+      plume('M315 210 Q372 188 410 132 L418 136 Q376 187 372 207Z M399 172 L438 155 443 157 384 194 Z', '#614933'),
+      line('M20 268 Q140 220 236 221 L270 213 Q352 194 420 196 M394 160 L408 142 M323 219 Q434 198 450 200', '#dab476', 2.4, .84),
+      line('M92 256 l28 -8 10 -6 23 -3 M229 232 l37 -8 12 1 42 -10 M393 202 l32 -2 32 -7 M472 198 l-32 12', '#211e1e', 3, .68),
+      h('ellipse', { cx: 214, cy: 221, rx: 49, ry: 5.4, transform: 'rotate(-9 214 221)', fill: '#251e1c', opacity: .68 })),
+      foot(224, 217, -9), foot(194, 221, -11),
+      h('g', { className: 'bl-plate-breast' },
+        plume('M143 86 C183 53 225 75 259 101 Q283 120 301 153 L321 178 L297 176 Q274 197 250 197 L254 200 L240 199 L232 203 L225 201 Q195 213 165 196 L157 194 L161 193 C129 179 108 136 130 105 Z', paint('buff')),
+        plume('M130 99 Q145 90 187 108 C155 131 153 158 184 199 Q158 190 147 172 L149 180 Q118 159 123 114 Z', paint('cheek')),
+        plume('M166 72 Q225 55 276 112 L299 147 263 138 Q228 113 186 121 Z', paint('mantle')),
+        [0, 1, 2, 3, 4, 5].map(function(i) {
+          return h('g', { key: i, transform: 'translate(' + (i * 11 + 149) + ' ' + (144 + Math.sin(i * .48) * 21) + ') rotate(' + (14 - 5 * i) + ')' },
+            line('M0 0 q2 12 16 17 M5 1 q2 8 13 12 M-1 11 q5 12 17 16', soft, 1.6, .42),
+            line('M-1 6 q3 8 10 11 M2 19 l9 7', '#916245', 1, .26));
+        })),
+      h('g', { className: 'bl-plate-wing' },
+        plume('M180 115 Q206 81 252 101 C272 107 289 139 342 179 Q323 195 262 172 Q233 174 198 142Z', paint('vane')),
+        [0, 1, 2, 3, 4, 5, 6].map(function(n) {
+          var x = 251 - 8.5 * n, y = 109 + n * 4.1, dx = 94 - n * 4, dy = 68 - n * 6.3;
+          return h('g', { key: n, transform: 'translate(' + x + ' ' + y + ')' },
+            h('path', { d: 'M0 0 Q29 11 ' + dx + ' ' + dy + ' q-8 5 -19 0 Q26 44 0 0', fill: n < 3 ? '#334350' : '#536371', stroke: '#d8d9cb', strokeWidth: 1.6 }),
+            line('M14 13 Q44 39 ' + (dx - 10) + ' ' + (dy - 2), '#95a1a0', .95, .75));
+        }),
+        plume('M175 116 C181 83 235 80 265 111 Q277 124 287 144 Q264 140 251 140 Q226 149 195 134Z', paint('mantle')),
+        [0, 1, 2, 3, 4, 5].map(function(i) {
+          return h('g', { key: i, transform: 'translate(' + (187 + i * 12.6) + ' ' + (109 - Math.sin(i * .65) * 5) + ') rotate(' + (i * 2 - 7) + ')' },
+            plume('M0 0 Q18 -5 43 26 Q21 33 0 0', paint('vane')),
+            line('M17 19 Q29 29 44 26 L39 21', '#f9efd6', 2.8),
+            line('M8 3 L29 21', '#a6b1b0', 1.2));
+        }),
+        plume('M174 110 Q184 80 222 83 Q250 84 267 118 Q249 114 239 117 L241 120 226 115 228 119 211 113 212 117 192 112Z', paint('mantle')),
+        line('M187 98 q12 -10 29 -8 M198 99 q14 -6 24 0 M214 105 q19 -6 37 3 M223 92 q13 0 24 11', '#d6daca', 1.3, .56)),
+      h('g', { className: 'bl-plate-head' },
+        plume('M111 79 C114 48 140 35 172 43 Q202 50 209 83 L215 98 205 93 C193 116 170 124 135 115 Q110 108 111 79', paint('cheek')),
+        plume('M109 83 Q113 56 128 48 C148 34 181 36 197 54 Q207 62 213 78 L216 76 216 82 220 80 228 92 Q197 78 173 80 Q152 81 128 90 L110 90Z', paint('cap')),
+        plume('M110 89 Q121 106 153 108 L170 109 Q162 125 147 131 L142 135 142 132 136 137 136 134 131 138 129 131 124 133 Q119 117 110 89', paint('cap')),
+        line('M122 60 Q137 38 171 42 M149 47 Q165 44 181 51 M174 47 l15 9 M184 55 l10 9', '#afc8cf', 1.4, .32),
+        line('M127 96 Q143 87 174 86 M147 92 L188 88 M169 96 l29 -6 M151 101 L172 99', '#fffef1', 1.9, .73),
+        plume('M115 79 L130 86 Q111 95 84 90 Q96 83 115 79', '#20272d'),
+        plume('M85 90 L122 88 112 95 Q99 95 85 90', '#485157'),
+        line('M88 89 Q99 84 111 83', '#bec7c6', 1),
+        h('g', { className: 'bl-plate-eye' },
+          h('circle', { cx: 141, cy: 71, r: 8.1, fill: paint('eye'), stroke: '#141a1f', strokeWidth: 1.7 }),
+          h('circle', { cx: 141, cy: 71, r: 5.8, fill: '#05090b' }),
+          line('M137 77 Q141 80 146 76', '#c6c5ae', 1.2),
+          h('circle', { cx: 138.6, cy: 68.4, r: 2.1, fill: 'white' }),
+          h('circle', { cx: 143, cy: 71, r: .85, fill: '#cee0e9' }))),
+      !isolated && [[389, 168, -26], [405, 143, -63], [426, 158, -5], [475, 190, -32], [42, 257, -132]].map(function(a, i) {
+        return h('g', { key: i, transform: 'translate(' + a[0] + ' ' + a[1] + ') rotate(' + a[2] + ')' },
+          line('M0 0 Q38 -8 85 3', '#694c2d', 2.4),
+          [0, 1, 2, 3, 4, 5, 6].map(function(n) {
+            return h('g', { key: n, transform: 'translate(' + (n * 10) + ' ' + (n * n * .32 - 2 * n) + ') rotate(' + (n * 4) + ')' },
+              line('M0 0 Q7 -15 22 -24 M7 1 l25 -19 M11 0 Q19 11 43 14 M5 0 l21 16', i % 2 ? '#294d36' : '#143d30', 2.4),
+              line('M5 0 l22 -14 M1 0 l13 -22 M4 1 l33 9 M9 0 l25 2', i % 2 ? '#79944f' : '#416e47', 1.7),
+              line('M5 -2 L21 -22 M13 2 L37 5', '#c7c77a', 1.1, .8));
+          }));
+      }));
+  }
+
+  // Large field-guide studies share a scale with the small location markers,
+  // but can be magnified without enlarging the simplified moving sprites.
+  // Each SVG slot has its own paint servers so two comparisons can coexist.
+  function birdlabStudyPlate(h, key, slot) {
+    var scope = 'bl-study-' + slot + '-' + key;
+    var ink = '#1b242b', light = '#fff9e7', dark = '#111b25';
+    function p(d, color, opacity, edge, width) {
+      return h('path',{d:d,fill:color,opacity:opacity,stroke:edge,strokeWidth:width,strokeLinejoin:'round'});
+    }
+    function line(d, color, width, opacity) {
+      return h('path',{d:d,stroke:color,strokeWidth:width,fill:'none',strokeLinecap:'round',strokeLinejoin:'round',opacity:opacity});
+    }
+    function ellipse(x,y,a,b,color) { return h('ellipse',{cx:x,cy:y,rx:a,ry:b,fill:color}); }
+    function many(n, draw) { return Array.from({length:n},function(_,i){return h('g',{key:i},draw(i));}); }
+    function at(x,y,angle,scale,children) {
+      return h('g',{transform:'translate(' + x + ' ' + y + ') rotate(' + angle + ') scale(' + scale + ')'},children);
+    }
+    function wash(name,colors,radial) {
+      return h(radial ? 'radialGradient' : 'linearGradient',Object.assign({id:scope+'-'+name},
+        radial ? {cx:'.28',cy:'.18',r:'.86'} : {x1:'.22',y1:'0',x2:'.6',y2:'1'}),
+        colors.map(function(c,i){return h('stop',{key:i,offset:i/(colors.length-1),stopColor:c});}));
+    }
+    function tone(name) { return 'url(#' + scope + '-' + name + ')'; }
+    function eye(x,y,r,iris,ring) {
+      return at(x,y,0,r/6,h('g',null,
+        ellipse(0,0,7.6,7.3,ring || '#504036'),ellipse(0,0,6.5,6.5,dark),
+        ellipse(.05,0,5.9,5.9,iris || '#714d28'),ellipse(-.6,-.4,4.3,4.45,'#050a0d'),
+        line('M-4 4 Q0 7 4 4',light,.78,.72),ellipse(-2.2,-2.5,1.7,1.5,'#fff'),ellipse(1.6,-.8,.7,.7,'#d8e9e7')));
+    }
+    function claws(x,y,angle,scale,color) {
+      return at(x,y,angle,scale,h('g',null,
+        line('M-4 -32 L5 -20 0 0 M3 -19 L-1 -2',dark,4.5),
+        line('M-3 -32 L5 -20 0 0',color,2.8),
+        line('M2 -17 l4 1 M1 -12 l4 1 M0 -7 l4 1',dark,.8),
+        many(3,function(i){return at(i * 2.5, i * .8, i * 4, 1 - .15*i,h('g',null,
+          line('M2 0 Q-17 -6 -20 3 Q-19 9 -16 9 M2 0 Q17 -5 17 4 L16 7',ink,2.8),
+          line('M0 0 Q-14 -4 -18 2 M2 0 Q15 -4 16 2',color,1.7)));})));
+    }
+    // Folded primaries, secondaries and coverts are separate layers. The
+    // feather edges and the bands have different rhythms in each species.
+    function wing(x,y,angle,scale,base,shadow,edge,bars) {
+      return at(x,y,angle,scale,h('g',null,
+        p('M0 17 Q32 -10 77 9 Q111 23 160 73 Q142 81 99 71 Q37 64 0 17',shadow),
+        many(7,function(i){
+          var end = 92 - i*4, lift = 54 - i*5.7;
+          return at(69-i*7,19+i*2.6,0,1,h('g',null,
+            p('M0 1 Q28 18 ' + end + ' ' + lift + ' q-13 6 -33 -1 Q6 25 0 1', i<3 ? shadow : base,1,edge,1.25),
+            line('M12 11 Q27 22 ' + (end-10) + ' ' + (lift-1),edge,.9,.58)));
+        }),
+        p('M0 18 C5 -6 41 -5 71 9 Q100 24 119 51 Q98 45 85 48 Q41 51 13 34Z',base),
+        many(6,function(i){return at(12+i*12,15+Math.pow(i-1,2)*.45,0,1,h('g',null,
+          p('M0 1 Q25 -5 47 28 Q25 34 0 1',shadow,.64),
+          line('M12 15 Q27 32 46 28 L39 21',edge,bars ? 3.6 : 1.4,.94),
+          line('M6 5 Q14 8 28 20',edge,.9,.66)));}),
+        p('M-1 18 Q19 -19 68 7 Q76 13 91 27 Q79 22 75 24 L78 27 55 22 58 25 41 21 44 25 33 23 32 25 11 21Z',base),
+        line('M10 12 Q32 -3 52 8 M22 12 Q39 6 57 14 M40 17 Q61 14 73 20',light,1.25,.42),
+        bars && line('M24 20 Q58 17 91 29 M43 37 Q81 35 109 45',bars,4.4,.92)));
+    }
+    function tail(x,y,angle,len,color,edge,bands) {
+      return h('g',{transform:'translate(' + x + ' ' + y + ') rotate(' + angle + ') scale(' + len/110 + ' 1)'},
+        p('M-24 -10 Q38 -10 110 -8 L110 2 Q101 10 93 9 L89 13 66 12 -16 13Z',color,1,ink,.9),
+        line('M-7 -7 L107 -5 M-4 1 L106 2 M-6 7 L92 9',edge,1.55,.85),
+        line('M29 4 L97 6 M55 -2 L101 -1',ink,1.25,.52),
+        bands && many(4,function(i){return p('M'+(16+i*24)+' -9 l9 1 -4 20 -9 0 Z',bands,.88);}));
+    }
+    function bodyTexture(x,y,angle,color) {
+      return at(x,y,angle,1,many(6,function(i){
+        return at(i*10,Math.sin(i*.49)*16,11-i*5,.9,h('g',null,
+          line('M-1 1 q4 9 12 13 M0 8 q6 10 12 12 M6 2 l9 9',color,1.3,.4),
+          line('M-1 11 Q2 20 12 24',ink,.8,.2)));
+      }));
+    }
+    function bill(x,y,angle,length,height,color,base) {
+      return h('g',{transform:'translate(' + x + ' ' + y + ') rotate(' + angle + ') scale(' + length/35 + ' ' + height/19 + ')'},
+        p('M4 -8 Q-16 -7 -35 2 Q-16 9 1 12 L8 3Z',base || ink,1,ink,.85),
+        p('M5 -9 Q-15 -8 -35 2 L7 1Z',color,1,ink,.7),
+        line('M-29 1 L4 2',ink,1.3),line('M-23 -1 Q-10 -6 -1 -6',light,1.1,.74),
+        ellipse(-3.3,-3.8,2.45,1.1,'#211b17'));
+    }
+    var slate = tone('slate'), black = tone('black'), white = tone('white'), gold = tone('gold');
+    function draw() {
+      if (key === 'chickadee') return h('g',{transform:'translate(-54 -17) scale(.77)'}, birdlabChickadeePlate(h,scope+'-blackcap',true));
+      var red = key === 'cardinal', finch = key === 'houseFinch', jay = key === 'bluejay';
+      var robin = key === 'robin', vireo = key === 'vireo', blackbird = key === 'redwingBlackbird';
+      var junco = key === 'junco', towhee = key === 'towhee';
+      if (red || finch || jay || robin || vireo || blackbird || junco || towhee) {
+        // Palette order is crown, throat, belly, mantle, flight feathers,
+        // feather margins and tail. Distinct head and flank shapes follow.
+        var colors = {
+          cardinal:['#e93727','#f03d24','#a31c24','#c3302b','#7d252e','#f07441','#b62028'],
+          bluejay:['#3c76b3','#f6f5e6','#ebece4','#4383be','#1f4679','#a4d9ee','#4376b4'],
+          houseFinch:['#d43c3d','#de4b49','#f4e3c4','#8e6752','#553d35','#d6b597','#674839'],
+          robin:['#2b3034','#dc6c31','#cd592d','#6b6962','#414445','#9b9c91','#373d42'],
+          vireo:['#7a817a','#fffbe2','#e7ecd4','#7c8a48','#495731','#b8c685','#606d33'],
+          redwingBlackbird:['#222c32','#242e35','#141822','#242f39','#0d151f','#485467','#1c2736'],
+          junco:['#4a5661','#596573','#faf8e8','#5f6970','#34404d','#9ba4a8','#44505c'],
+          towhee:['#16202a','#181e24','#ad4a24','#28323b','#10171d','#5b6970','#202930']
+        }[key];
+        var longTail = red || jay || towhee;
+        var steep = red || robin || jay, shoulder = steep ? 61 : 56;
+        var cap = colors[0], neck = colors[1], back = colors[3], shade = colors[4], edge = colors[5];
+        var conical = finch || towhee || red || junco;
+        var legColor = red || finch || junco || vireo ? '#c89577' : '#807d69';
+        return h('g',null,
+          tail(173,125,steep ? 33 : vireo ? 13 : 23,longTail ? 146 : vireo ? 86 : 109,colors[6],junco || towhee ? light : edge,jay ? '#1a344d' : null),
+          jay && p('M281 184 l17 10 -13 16 -14 -10Z',light),
+          claws(100,steep ? 181 : 174,6,steep ? 1.24 : 1.08,legColor),claws(143,steep ? 180 : 174,-9,steep ? 1.15 : 1.04,legColor),
+          p('M57 47 Q109 39 154 73 Q189 98 220 142 Q198 150 183 147 L189 151 161 152 Q113 168 74 146 C40 127 39 84 57 47',tone('body'),1,ink,1),
+          p('M51 58 Q85 65 98 78 C74 103 77 138 114 156 Q67 151 54 121 Q40 93 51 58',neck),
+          p('M73 45 Q141 44 185 105 L199 122 135 107 75 80Z',back),
+          (junco || towhee || finch || robin) && p(towhee ?
+            'M48 89 Q43 143 98 154 L127 156 Q84 130 91 106Z' : finch ?
+              'M48 97 Q51 132 85 148 Q125 164 165 150 L125 124 89 112 65 112Z' : junco ?
+                'M48 104 Q63 124 105 109 L142 119 174 148 Q123 167 78 147 Q52 133 48 104' :
+                'M110 154 Q151 170 192 146 L178 133 164 129Z',white),
+          bodyTexture(60,108,8,light),
+          finch && many(5,function(row) {
+            return many(4,function(i) {
+              return at(64+row*14+i*5+Math.sin(row*4+i)*2,105+i*9+Math.sin(row*.5)*6,-23+row*2+i*4,.58+((row+i*3)%4)*.1,
+                p('M0 0 Q5 6 2 15 Q-3 7 0 0','#7b4d35',.87));
+            });
+          }),
+          wing(89,shoulder,steep ? 7 : -1,vireo || finch ? .87 : .96,back,shade,edge,jay ? light : towhee ? '#f2f1df' : finch ? '#c8a583' : null),
+          jay && h('g',null,
+            many(6,function(i) {return at(152+i*10,92+i*6,24,1,p('M0 -5 L5 -5 1 19 -5 19Z','#16283f',.9));}),
+            line('M155 116 L199 136 M175 134 L217 153',light,4)),
+          blackbird && h('g',null,
+            p('M87 78 Q100 52 132 58 Q147 61 156 75 Q130 75 120 91 Q106 93 87 78','#f4b826'),
+            p('M85 76 C91 59 113 50 135 59 L146 64 Q121 65 110 83 L99 82Z','#eb3421'),
+            line('M94 69 Q103 59 130 61','#ff7850',2.4)),
+          p('M37 59 C35 36 45 19 64 17 Q96 13 107 41 L119 61 110 57 117 68 Q100 75 84 83 L70 95 51 91 Q40 82 37 59',cap,1,cap,1),
+          (jay || red) && p('M37 56 Q37 30 64 17 Q81 9 94 -11 L94 3 101 -1 Q97 8 97 12 L105 7 Q91 27 115 48 L126 57 108 53 113 60 102 57Z',cap),
+          (red || jay) && line('M60 23 Q80 19 90 1 M75 21 L94 4 M85 21 L96 11',light,1.25,.55),
+          red && h('g',null,
+            p('M32 54 Q45 36 63 35 Q81 37 78 59 Q61 68 73 91 L65 87 64 96 54 90 55 96 Q36 84 32 54',black),
+            line('M44 79 Q50 84 56 86 M58 78 l3 6',slate,1.2)),
+          jay && h('g',null,
+            p('M39 64 Q52 45 76 39 L100 41 Q100 75 91 93 L63 101 Q41 81 39 64',white),
+            p('M46 72 Q60 83 81 76 L99 53 96 36 105 43 Q123 73 91 91 Q59 105 46 72 M37 51 Q67 42 90 48 L69 55 46 58Z',black),
+            p('M59 54 L83 51 Q77 66 53 68',white),
+            line('M67 62 l13 -5 M72 64 l11 -5','#9ab2c6',1.6)),
+          robin && h('g',null,
+            p('M44 70 Q59 63 76 75 L66 94 49 99Z',white),
+            line('M44 74 l10 13 M51 73 l12 12 M58 73 l9 8 M50 89 l6 6 M63 88 l-2 6',ink,2.8),
+            line('M48 40 Q57 32 67 38 M50 52 Q55 60 65 55 M70 42 l1 5',light,3.1)),
+          vireo && h('g',null,
+            p('M37 50 Q63 41 102 44 L116 64 105 60 109 68 Q80 91 67 100 L48 91Z',white),
+            p('M38 39 Q59 19 104 37 L110 47 Q77 41 39 47Z',light),
+            line('M40 38 Q55 21 102 35 M38 51 Q62 43 103 48',ink,3.3),
+            line('M76 56 L101 54 M72 61 l22 -3','#b8bfa3',1.5)),
+          finch && h('g',null,
+            p('M35 51 Q41 39 54 40 Q62 44 90 41 L99 62 79 69 57 61Z','#8e4337'),
+            p('M39 63 Q62 54 83 67 L91 76 104 78 75 103 46 96Z','#c93837'),
+            line('M51 33 l21 -5 M48 38 Q65 34 88 39 M56 64 l13 3 M51 76 l19 9','#fa8b68',2.4)),
+          line('M41 37 Q51 13 84 22 M57 26 Q70 21 87 29 M83 32 l14 6',light,1.35,.34),
+          line('M82 61 l11 -4 M76 68 l12 -6 M63 74 l12 -5',light,1.1,.38),
+          eye(59,46,vireo ? 6.3 : 6.7,towhee || vireo ? '#da3826' : '#614530',red || towhee ? '#111c20' : ink),
+          bill(38,57,conical ? -4 : -6,red ? 30 : junco || finch ? 24 : vireo ? 26 : 38,red ? 33 : finch ? 27 : junco ? 19 : towhee ? 21 : vireo ? 11 : 15,
+            red ? '#ff7638' : junco ? '#efb29f' : robin ? '#eeaa21' : finch ? '#a27b69' : '#394446',
+            red ? '#c43a20' : junco ? '#d39088' : robin ? '#d68d1d' : finch ? '#7e5645' : ink));
+      }
+      if (key === 'nuthatch') {
+        return h('g',null,
+          tail(190,99,-17,78,'#435567','#a5b7c0'),
+          claws(117,145,-4,.98,'#8d8b84'),claws(152,141,-7,.95,'#8d8b84'),
+          p('M61 79 Q90 38 167 54 L231 89 Q202 115 159 123 C121 139 68 120 61 79',white,1,ink,.85),
+          p('M147 113 Q181 103 229 94 Q199 118 158 125 L150 122 144 125Z','#b46c3c'),
+          p('M76 60 C118 22 184 43 223 78 L232 91 Q153 92 100 80Z',slate),
+          wing(91,56,-11,.91,'#758ca5','#33485d','#c3ced3',null),
+          p('M53 71 Q64 32 110 52 L131 81 Q111 78 102 105 L84 108 Q53 103 53 71',white),
+          p('M51 74 Q52 45 80 40 Q114 34 134 60 L139 70 Q115 53 99 56 Q81 57 63 72Z',black),
+          line('M63 54 Q79 39 107 47 M81 48 L99 49','#8e9dac',1.5),
+          line('M79 78 l21 -9 M84 84 l18 -8 M66 89 l11 6 M100 91 l9 -4',light,2),
+          line('M88 105 Q116 119 143 115 M123 119 l15 1',ink,1,.35),
+          eye(75,67,6,'#6d5540'),bill(56,77,-15,57,13,'#43545c','#999a92'));
+      }
+      if (key === 'pileated') {
+        return h('g',null,
+          tail(188,212,55,107,black,'#87929a'),
+          p('M67 72 Q100 48 131 77 Q125 94 146 110 Q194 128 199 185 L221 249 Q141 236 118 198 Q101 172 111 144 Q120 112 67 91Z',black),
+          p('M72 80 Q137 89 140 123 Q129 157 115 163 Q123 112 83 96Z',white),
+          p('M132 111 Q157 116 173 136 L170 158 143 158 133 145Z',black),
+          wing(136,131,34,.93,'#34414b','#121b23','#63707b',null),
+          p('M65 81 Q62 56 84 46 Q118 31 148 79 L141 98 Q120 84 109 90 L88 98 66 91Z',black),
+          p('M65 69 Q66 37 141 13 L176 -1 166 15 176 10 161 32 165 32 Q151 53 142 62 L121 51 Q88 44 65 69', '#d32423'),
+          line('M76 53 Q96 35 148 18 M88 50 Q123 28 153 21 M139 37 l22 -14','#ff8053',2),
+          p('M67 64 Q89 48 125 64 L114 73 90 66 80 75Z M64 83 Q88 77 122 86 L131 109 103 94 83 98Z',light),
+          p('M66 80 Q84 70 111 82 L105 88 79 84 67 90Z','#d32624'),
+          eye(90,69,6.8,'#e5c979',ink),bill(66,77,-1,73,20,'#69767b','#b8b5a5'),
+          line('M139 174 L110 186 92 186 M151 200 L116 209 96 209','#838886',6),
+          many(2,function(i){return at(93,186+23*i,83,.85,h('g',null,
+            line('M0 0 Q-16 -5 -23 5 M0 0 Q-9 2 -14 9 M0 0 Q25 -9 24 3 M0 0 Q10 -3 17 6',ink,3)));}));
+      }
+      if (key === 'kingfisher') {
+        return h('g',null,
+          tail(188,150,28,89,'#4a6880','#92a7ac','#213a53'),
+          claws(130,194,-10,.76,'#71695c'),claws(155,195,-8,.78,'#71695c'),
+          p('M83 74 Q128 62 172 96 Q201 112 216 162 L225 171 Q146 198 104 167 Q73 146 83 74',white,1,ink,.9),
+          p('M84 78 Q139 52 185 101 Q196 117 199 142 L162 140 152 91 81 97Z',slate),
+          p('M83 106 Q123 123 148 98 L171 129 Q128 155 84 129Z','#476981'),
+          p('M82 88 Q113 83 156 72 L165 103 Q120 116 82 100Z',white),
+          wing(131,96,12,.88,'#577a95','#27465f','#a4b8c4',null),
+          many(6,function(i){return ellipse(163+i*8,132+i*4,2.7,1.5,light);}),
+          p('M72 60 L68 38 76 43 76 27 85 32 82 19 97 25 104 10 110 21 124 10 123 24 145 12 140 24 158 17 153 31 171 28 158 42 177 50 152 55 172 68 150 67 154 82 Q130 91 95 83 L77 88Z',slate),
+          p('M72 55 Q113 34 143 62 L158 71 114 86 91 82Z','#32536a'),
+          line('M91 43 l33 -12 M102 42 L146 30 M119 47 l29 -8 M130 52 l26 -4','#a6c0c9',2),
+          p('M80 72 Q102 74 122 84 L111 100 84 97Z M86 51 l13 -2 -5 6Z',light),
+          eye(101,62,6.4,'#674a34',ink),bill(76,68,0,83,20,'#253032','#374348'));
+      }
+      if (key === 'raven') {
+        return h('g',null,
+          p('M174 125 L285 167 309 194 270 186 162 149Z',black),
+          line('M185 139 L300 190 M223 153 L282 172 M212 155 L269 181','#4b5d69',1.2),
+          claws(102,183,-6,1.24,'#515c62'),claws(139,182,0,1.2,'#515c62'),
+          p('M55 56 Q103 49 165 81 L222 148 Q154 174 113 157 Q73 149 66 116 L57 122 58 104 47 113 50 93 40 99 46 75Z',black),
+          wing(95,67,7,1.06,'#303d50','#111b2a','#58617b',null),
+          p('M116 85 Q160 72 199 120 Q162 98 116 85','#657198',.42),
+          p('M44 58 Q46 25 79 24 Q106 21 122 57 L137 82 121 78 129 88 101 85 80 110 72 95 56 109Z',black),
+          many(7,function(i){return at(49+i*6,72+i*2,-6-i*3,1,h('g',null,
+            p('M0 0 Q-5 19 5 34 Q10 16 6 5',i%2 ? '#1d2834' : '#16232d'),
+            line('M2 6 Q0 15 4 28',i%2 ? '#536279' : '#314659',1.6)));}),
+          line('M58 37 Q74 24 97 33 M72 37 Q93 31 105 48 M93 47 l16 8 M92 65 l20 4','#85969f',1.4,.68),
+          p('M55 52 Q12 40 -11 68 L-13 75 -6 70 Q23 84 55 73 L60 61Z','#17232c',1,ink,1),
+          p('M-9 68 Q18 51 47 54 L43 61 Q17 58 -9 68','#657281'),
+          line('M-10 70 Q17 64 49 66','#859199',1.55),
+          line('M38 57 l16 -4 M34 60 l19 -3 M39 63 l16 -3',ink,3),
+          eye(68,55,6.9,'#657383','#0a151b'));
+      }
+      if (key === 'coopershawk' || key === 'baldEagle') {
+        var eagle = key === 'baldEagle', mantle = eagle ? '#584038' : '#60748a';
+        return h('g',null,
+          eagle ? h('g',null,
+            p('M172 165 Q210 180 284 219 Q274 242 245 249 L172 207Z',white,1,'#a5aba4',1),
+            line('M186 187 l83 47 M182 194 l71 50 M204 190 l71 38','#a6a098',1.4)) :
+            h('g',null,
+              p('M170 155 L200 148 321 297 Q312 318 292 323 L169 191Z','#81919a',1,ink,1.2),
+              many(4,function(i) {return at(213+i*23,203+i*27,-41,1,p('M-22 0 Q0 7 22 0 L21 14 Q0 23 -22 15Z','#263542'));}),
+              line('M305 311 L190 169 M200 167 L314 304 M295 316 L191 195','#acb9be',1.35),
+              line('M319 297 Q310 315 293 320',light,5)),
+          claws(107,224,1,eagle ? 1.85 : 1.43,'#eaad2d'),claws(152,224,-3,eagle ? 1.72 : 1.36,'#edae28'),
+          p('M63 74 Q110 43 169 91 Q216 133 218 188 L195 187 212 205 Q183 203 161 199 L145 205 133 202 117 203 Q63 166 60 107Z',eagle ? '#493830' : white,1,ink,1),
+          p('M88 70 Q133 39 192 112 L212 163 166 135 107 110Z',mantle),
+          !eagle && many(12,function(i) {
+            var x = 64 + (i>5 ? (i-5)*5.8 : 0);
+            return at(x,92+i*8,0,1,h('g',null,
+              p('M0 0 Q25 9 57 2 L67 6 Q31 13 4 4Z',i%3 ? '#af653b' : '#934d32'),
+              line('M12 4 l5 3 M31 5 l6 3 M44 5 l4 2','#f8e6ca',2.5)));
+          }),
+          wing(110,89,18,eagle ? 1.03 : .96,mantle,eagle ? '#291f21' : '#30404d',eagle ? '#9a7658' : '#94a4af',null),
+          eagle && many(6,function(i){
+            return at(68+i*7,120+i*6,-4,1,line('M0 0 q4 19 12 22 M9 6 l8 10','#bd9476',1.7,.48));
+          }),
+          p(eagle ? 'M46 52 Q44 24 84 23 Q123 17 135 56 L153 80 137 76 142 91 129 84 132 99 119 91 113 106 102 99 93 110 89 102 72 112 70 99 57 104 51 81 40 72Z' :
+            'M50 61 Q44 31 73 25 Q113 19 124 47 L123 66 110 75 118 88 98 80 81 93 62 83 56 72Z',white,1,'#a5a89f',.7),
+          !eagle && h('g',null,
+            p('M48 49 Q56 17 93 22 Q118 22 133 50 L136 60 111 53 93 44 67 47Z',black),
+            p('M57 50 L107 41 126 66 113 64 116 77 99 73 99 81 78 70Z',slate),
+            line('M88 56 l20 3 M87 60 l16 7 M70 75 l9 4',light,1.3)),
+          eagle && line('M67 85 l4 14 M76 82 l5 18 M92 76 l9 17 M101 70 l14 14 M113 62 l20 13','#b4b7a9',1.55),
+          at(49,60,0,eagle ? 1 : .69,h('g',null,
+            p('M4 -8 Q-30 -15 -38 7 Q-42 21 -34 25 L-26 16 Q-2 20 14 5Z',eagle ? gold : '#34404b',1,ink,1),
+            p('M7 -7 Q-4 -14 -12 0 L-10 9 4 4 14 5Z',gold),
+            line('M-34 17 Q-27 7 -12 9 L9 4','#6d4924',1.6),
+            ellipse(-5,0,3,1.6,'#664422'))),
+          eye(69,53,7.4,eagle ? '#f7d762' : '#d04b2a',ink),
+          p('M44 46 Q65 45 86 39 Q75 51 51 51Z',eagle ? '#e4ddc4' : '#293441'),
+          line('M45 47 Q67 47 85 38',eagle ? '#fff9ed' : '#8ea5aa',1.5));
+      }
+      if (key === 'puffin') {
+        return h('g',null,
+          tail(158,166,41,68,ink,'#596168'),
+          many(2,function(i){return at(94+i*36,209,0,1,h('g',null,
+            p('M-3 -34 L11 -27 13 0 Q3 14 -33 8 L-25 3 -37 1 -16 -3 -24 -6 -1 -10Z','#e87923',1,'#833a17',1.5),
+            line('M6 -4 L-31 1 M8 -4 L-26 8 M5 -29 L6 -7','#a9451e',2)));}),
+          p('M53 77 Q42 37 89 27 Q137 18 145 74 Q156 91 179 121 L196 194 165 192 Q130 216 90 187 Q44 160 53 77',black,1,ink,1),
+          p('M55 91 Q87 118 138 90 Q115 147 166 191 C102 221 31 168 55 91',white),
+          wing(127,87,31,.89,'#293543','#0e151f','#52616a',null),
+          p('M46 67 C64 35 95 28 120 50 Q143 74 96 90 L76 94 63 86Z',white),
+          p('M51 73 Q70 72 98 84 L71 88Z','#afb5af'),
+          p('M52 52 Q68 66 57 100 L48 110 Q12 110 6 84 Q13 64 52 52',gold,1,'#813125',1.1),
+          p('M43 57 Q46 84 54 90 L43 98 37 92 31 63Z','#415b65'),
+          p('M30 64 Q28 82 37 101 L21 106 5 87 Q8 75 30 64Z','#e8471b'),
+          line('M21 71 Q18 84 25 94 M31 65 Q27 82 38 101 M44 59 Q44 74 53 86','#ffc14b',2.8),
+          line('M5 86 Q28 89 65 78','#7d3120',1.9),
+          ellipse(59,82,9,7,'#ffd049'),
+          p('M69 53 L76 48 91 69 80 65 71 74Z','#38424a'),
+          eye(77,60,5.8,'#853e29','#ba3821'),line('M72 51 L75 48 84 56','#202531',2.6));
+      }
+      if (key === 'herringGull') {
+        return h('g',null,
+          many(2,function(i){return at(117+i*32,198,0,1,h('g',null,
+            line('M-5 -69 L6 -37 0 0',ink,6.5),line('M-5 -69 L6 -37 0 0','#d29888',4.7),
+            ellipse(6,-37,4,5,'#b7756e'),
+            p('M-3 -3 L4 -3 6 4 -29 7 -21 2 -32 1 L-23 -3Z','#d99382',1,'#915550',.8)));}),
+          tail(210,114,9,82,white,'#bbc2c0'),
+          p('M63 52 C60 13 105 16 116 42 Q126 61 141 66 C215 61 246 94 258 111 L235 120 Q193 140 137 149 Q83 150 69 115 Q62 98 68 67Z',white,1,'#879698',1.2),
+          p('M128 65 Q173 56 225 82 L271 107 Q196 115 129 95Z',slate),
+          wing(120,72,-14,1.13,'#a3b0b9','#657782','#dde3dc','#fffdf3'),
+          p('M236 90 Q272 88 313 103 Q280 116 246 109 L257 104Z',black),
+          many(5,function(i){return ellipse(262+10*i,106-Math.sin(i*2)*2-i*.7,4-i*.3,2.5,light);}),
+          bodyTexture(80,102,5,light),
+          p('M64 51 Q59 25 86 24 Q119 21 125 64 L133 69 100 83 74 70Z',white),
+          p('M67 46 Q34 42 9 51 L5 66 13 60 27 65 65 58 73 53Z',gold,1,'#7e5220',1),
+          line('M7 59 Q31 54 70 54','#755326',1.4),
+          ellipse(49,49,4.7,1.3,'#795120'),ellipse(22,60,5.3,4.6,'#cd3918'),
+          eye(88,46,6.7,'#fee49c','#bf7129'));
+      }
+      if (key === 'greatBlueHeron') {
+        return h('g',null,
+          many(2,function(i){return at(171+31*i,320,0,1,h('g',null,
+            line('M-7 -147 L3 -78 -2 0 M-2 0 L-38 3 M-2 0 L-27 12 M-2 0 l21 3 M-2 0 l-26 -3','#413f36',5.5),
+            line('M-8 -141 L2 -78 -3 0 M-2 0 l-35 3 M-2 0 l-21 9','#ad9f65',2.4),
+            ellipse(3,-78,4.8,6,'#857f5b')));}),
+          p('M96 20 C151 17 163 52 117 97 C99 117 149 118 159 138 L143 176 Q105 172 83 128 C64 95 102 81 112 59 Q117 46 94 45Z','#b0a492',1,'#766e61',1.2),
+          p('M102 35 C164 42 79 86 94 115 Q104 145 134 151 L111 152 Q69 125 84 94 Q120 50 99 48Z',white),
+          line('M109 52 Q108 67 96 77 M91 84 l-7 11 M83 106 l3 8 M90 120 l8 11',ink,2.4),
+          p('M99 131 Q139 90 210 114 Q244 123 274 170 L243 174 Q217 201 142 192 C117 187 102 167 99 131',slate),
+          p('M100 125 Q109 151 136 160 L158 184 143 184 145 198 130 185 120 196 120 178 Q99 161 100 125','#c9ccc8'),
+          p('M117 131 Q143 122 156 130 L149 161 118 149Z','#714434'),
+          wing(125,118,-1,1.08,'#718da3','#394d64','#adc1cd',null),
+          line('M142 123 Q209 135 250 164 M137 119 Q197 128 246 152 M151 116 Q216 128 259 163','#bdc9d1',2),
+          p('M71 31 Q83 3 114 13 Q134 14 147 39 Q129 43 110 44 L96 50 75 45Z',white,1,'#88918b',.9),
+          p('M94 22 Q123 2 157 28 Q170 38 196 33 Q167 47 145 36 Q199 62 223 45 Q201 69 151 46 L130 34 105 32Z',black),
+          p('M79 30 L-16 43 76 45 92 35Z',gold,1,'#775126',.85),
+          line('M-12 43 L86 37','#895926',1),
+          ellipse(64,35,6,1.2,'#9c7429'),eye(99,29,5,'#f1cd51'));
+      }
+      if (key === 'mallard' || key === 'eider') {
+        var eider = key === 'eider';
+        return h('g',null,
+          tail(220,106,-16,71,eider ? ink : white,eider ? '#526171' : '#a5b0b6'),
+          p('M53 88 Q86 60 118 69 Q143 85 184 76 Q226 66 272 103 Q249 153 152 153 Q69 159 53 124 Q44 107 53 88',
+            eider ? black : '#b9b4a8',1,ink,1),
+          p('M61 70 Q133 65 170 74 C150 93 128 128 166 152 Q72 157 51 124 Q39 100 61 70',
+            eider ? white : '#7d3826'),
+          p('M51 102 Q58 142 126 150 Q90 154 65 135Z',eider ? '#ccaa91' : '#512825'),
+          bodyTexture(64,107,-4,eider ? '#d3ad93' : '#c78c61'),
+          eider && p('M105 60 Q151 80 189 74 Q231 73 270 103 Q196 120 148 94 L98 94Z',white),
+          !eider && h('g',null,
+            p('M200 91 Q233 83 275 100 Q268 138 217 140Z',black),
+            line('M254 99 C285 99 277 76 268 87 Q272 84 284 87',ink,4),
+            p('M59 77 L64 62 109 50 127 78 Q84 96 59 77',light)),
+          wing(122,78,-13,.95,eider ? '#efeedd' : '#898277',eider ? '#b8b7ac' : '#4a4b50',eider ? '#faffff' : '#c8c7bc',null),
+          eider ? p('M185 118 L242 110 266 113 207 126Z',black) :
+            h('g',null,p('M165 113 Q214 113 246 108 L249 119 194 128Z','#3e4f9c'),
+              line('M165 112 L245 108 M194 128 L249 119',light,2.7)),
+          eider ? h('g',null,
+            p('M48 56 Q87 7 115 22 Q124 25 128 48 L138 85 Q89 95 65 75Z',white,1,'#9ca6a3',1),
+            p('M41 60 Q88 10 111 20 Q125 21 126 44 L112 47 92 44 80 53 67 49Z',black),
+            p('M100 48 Q114 40 128 45 L132 70 109 63Z','#a0bf98'),
+            p('M7 80 L73 36 Q63 53 64 61 L81 67 Q35 71 15 86Z','#a7a662',1,'#67632f',1.1),
+            line('M12 81 Q46 67 73 66','#68603e',1.8),
+            line('M16 77 L64 46','#e5d290',1.5),ellipse(51,59,5,1.7,'#5f5e47'),
+            eye(88,42,5.3,'#604e33',ink)) :
+          h('g',null,
+            h('defs',null,wash('green',['#658449','#14745d','#0b4645','#112c31'],true)),
+            p('M51 54 Q43 12 81 14 Q123 8 116 54 L126 72 Q94 89 59 74Z',tone('green')),
+            p('M54 63 Q93 83 113 57 L123 71 Q83 90 60 73Z','#0a2a34'),
+            line('M61 26 Q78 15 100 23 M68 30 Q91 21 106 34 M70 57 l22 -4 M84 62 l19 -6','#afd773',1.6,.6),
+            p('M55 44 Q61 56 67 61 C45 61 16 80 3 65 Q-2 58 12 58 Q29 58 55 44',gold,1,'#775922',1),
+            line('M5 64 Q22 70 62 59','#976320',1.4),
+            ellipse(45,54,4.5,1.5,'#764521'),ellipse(6,63,5,3.7,ink),eye(75,41,6.7,'#7c5739',ink)));
+      }
+      return null;
+    }
+    var body = {
+      cardinal:['#ff6340','#e63220','#8e2127'], bluejay:['#faf6de','#e8e8d9','#879eaa'],
+      robin:['#f59d4f','#db6b2d','#984525'], houseFinch:['#dd4436','#f1c48d','#b59a7d'],
+      redwingBlackbird:['#455866','#21303a','#12161e'], vireo:['#fffcef','#f1efd4','#bdc495'],
+      junco:['#879098','#596774','#45505e'], towhee:['#e58c42','#be5d2b','#803824']
+    }[key];
+    var figure = draw();
+    if (!figure) return BIRDS[key].svg(h);
+    return h('g',{'data-birdlab-study':key},
+      h('defs',null,
+        wash('black',['#455360','#222c36','#0e1821','#10161e'],true),
+        wash('slate',['#c1d5df','#849fb2','#50687c','#384d61']),
+        wash('white',['#fffef3','#f3efde','#d4d9d0','#acb9b6'],true),
+        wash('gold',['#ffe28a','#efb032','#cb7029','#8b4425']),
+        body && wash('body',body,true)),
+      h('g',{transform:'scale(.1)'},figure));
+  }
 
   var BIRDS = {
     chickadee: {
@@ -5355,6 +6699,42 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     );
   }
 
+  // Compound leaf and needle shapes keep the illustrated canopy inexpensive.
+  // All foreground detail stays outside the moving observation targets.
+  function birdlabCanopyFringe(h) {
+    var branches = [[68,0,22,1.36],[103,16,9,1.09],[198,-8,45,.72],[236,-10,18,.93],
+      [308,-14,70,.48],[884,2,162,1.3],[786,-10,143,.88],[879,118,171,.84],[844,83,172,.56]];
+    return h('g',{'aria-hidden':true,'data-birdlab-tree-detail':'canopy-edge'},branches.map(function(b,i) {
+      var cast = i>4, top = i%3 ? '#5f8b4c' : '#9daa4c', shade = i%3 ? '#1d4938' : '#405e34';
+      var outlines = '', veins = '', sheen = '';
+      for (var n=0; n<15; n++) {
+        var t = (n+2)/17, x = Math.round(104*t), y = Math.round(t*(14-17*t));
+        var dx = Math.round(23-t*10), dy = Math.round((n%2?1:-1)*(22-t*8));
+        var side = n%2 ? 1 : -1;
+        outlines += 'M'+x+' '+y+'q'+(dx-8)+' '+side+' '+dx+' '+dy+'q-15 '+(-side*3)+' '+(-dx)+' '+(-dy)+'Z';
+        sheen += 'M'+x+' '+y+'q'+(dx-8)+' '+side+' '+dx+' '+dy+'L'+x+' '+y+'Z';
+        veins += 'M'+x+' '+y+'l'+dx+' '+dy;
+      }
+      return h('g',{key:i,transform:'translate('+b[0]+' '+b[1]+') rotate('+b[2]+') scale('+b[3]+')'},
+        h('path',{d:'M-44 -27 Q-15 -2 19 2 Q60 7 106 -4 Q42 14 -11 2 L-47 -13Z',fill:'#473f2a'}),
+        h('path',{d:outlines,fill:shade}), h('path',{d:sheen,fill:top,opacity:cast ? .52 : .8}),
+        h('path',{d:veins,stroke:'#e0df93',strokeWidth:.66,opacity:.45,fill:'none'}));
+    }));
+  }
+  function birdlabFirGrove(h) {
+    var stands = [[132,342,36,65],[160,343,47,98],[186,348,28,52],
+      [288,344,26,58],[385,348,53,110],[422,353,32,63],[437,355,39,77],
+      [552,346,28,49],[575,346,42,83],[675,347,32,63],[697,351,51,108],[732,358,30,75]];
+    var grove = '', trunks = '';
+    stands.forEach(function(tree) {
+      grove += birdlabFirPath(tree[0],tree[1],tree[2],tree[3]);
+      trunks += 'M' + tree[0] + ' ' + (tree[1]-tree[3]*.3) + 'V402';
+    });
+    return h('g',{'data-birdlab-tree-detail':'fir-grove',opacity:.74},
+      h('path',{d:trunks,stroke:'#486856',strokeWidth:2.4,fill:'none'}),
+      h('path',{d:grove,fill:'#427161'}));
+  }
+
   var HABITATS = {
     forest: {
       id: 'forest',
@@ -5387,8 +6767,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       if (z === 0) {
         return h('g', null,
           birdlabWoodlandRidge(h, 'far-woods', 352, 28, '#96ac92', .4),
-          birdlabWoodlandRidge(h, 'middle-woods', 377, 34, '#789473', 2.3),
-          birdlabWoodlandRidge(h, 'near-woods', 414, 33, '#647e5b', 4.1),
+          birdlabFirGrove(h),
+          birdlabWoodlandRidge(h, 'middle-woods', 377, 34, '#598664', 2.3),
+          birdlabWoodlandRidge(h, 'near-woods', 414, 33, '#3d6851', 4.1),
           h('path', { d:'M0 377Q172 362 322 382T642 378T900 373',fill:'none',stroke:'#bfd0a7',strokeWidth:8,opacity:.08 }),
           [28,194,249,468,532,666,865].map(function(x,i) { return h('path',{ key:'distant-bole-'+i, d:'M'+x+' 441l'+((i%2?1:-1)*3)+' -85m-1 43l-11 -18m12 3l8 -13',fill:'none',stroke:'#536952',strokeWidth:i%2?1.2:1.7,opacity:.36}); })
         );
@@ -5452,6 +6833,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Big foreground tree on left
           birdlabTrunk(h, 55, 96, 500, 52, '#423827', .7),
           birdlabCanopy(h, 29, 82, 143, 163, '#355536', '#527349', '#273f2e', 1, 9, 2.6),
+          birdlabCanopyFringe(h),
           // Forest floor / leaf litter
           h('path', { d: 'M0 440Q74 432 143 438T309 435T485 438T679 432T900 430L900 500L0 500Z', fill: 'url(#' + terrainPaint + '-earth)' }),
           birdlabGroundTexture(h, 'forest'),
@@ -6207,7 +7589,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // Scene realism is data-driven so every habitat keeps the same inexpensive
   // SVG composition model while receiving its own light, depth, and weather.
   var HABITAT_SCENE_PALETTES = {
-    forest:   { skyTop: '#729daa', skyBottom: '#dce4c9', sun: '#fff1bd', sunX: 165, sunY: 78, horizon: 340, cloudOpacity: 0.14, earthTop: '#a89567', earthBottom: '#65583e', waterTop: '#9fbab0', waterBottom: '#33585a' },
+    forest:   { skyTop: '#458da3', skyBottom: '#edeec8', sun: '#fff1bd', sunX: 205, sunY: 85, horizon: 340, cloudOpacity: 0.14, earthTop: '#b49a61', earthBottom: '#655239', waterTop: '#9fbab0', waterBottom: '#33585a' },
     marsh:    { skyTop: '#86b3bf', skyBottom: '#e6e4c5', sun: '#fff0bd', sunX: 720, sunY: 92, horizon: 338, cloudOpacity: 0.18, earthTop: '#9caa75', earthBottom: '#56694b', waterTop: '#8daea5', waterBottom: '#355e62' },
     backyard: { skyTop: '#80b0c5', skyBottom: '#eae1c5', sun: '#ffe9b9', sunX: 150, sunY: 82, horizon: 320, cloudOpacity: 0.16, earthTop: '#9cb57b', earthBottom: '#58794b', waterTop: '#a3bcc0', waterBottom: '#527f80' },
     coast:    { skyTop: '#7099b3', skyBottom: '#dbe6e4', sun: '#faeac8', sunX: 675, sunY: 86, horizon: 242, cloudOpacity: 0.28, earthTop: '#9c9488', earthBottom: '#655e58', waterTop: '#88aebb', waterBottom: '#254f67' },
@@ -6671,8 +8053,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return h('g', { key: prefix + '-backdrop', 'aria-hidden': 'true', 'data-birdlab-habitat-depth': 'backdrop', style: { pointerEvents: 'none' } },
       h('rect', { x: 0, y: 0, width: width, height: height, fill: 'url(#' + prefix + '-sky)' }),
       h('g', { className: 'birdlab-habitat-sun' },
-        h('circle', { cx: palette.sunX, cy: palette.sunY, r: 112, fill: 'url(#' + prefix + '-sun)', opacity: .18 }),
-        h('circle', { cx: palette.sunX, cy: palette.sunY, r: 7, fill: 'url(#' + prefix + '-sun-disk)', opacity: .36 })
+        h('circle', { cx: palette.sunX, cy: palette.sunY, r: habitatKey === 'forest' ? 180 : 130, fill: 'url(#' + prefix + '-sun)', opacity: habitatKey === 'forest' ? .73 : .35 }),
+        h('circle', { cx: palette.sunX, cy: palette.sunY, r: habitatKey === 'forest' ? 23 : 16, fill: 'url(#' + prefix + '-sun-disk)', opacity: .84 })
       ),
       h('path', { d: 'M0 ' + (palette.horizon - 52) + ' Q225 ' + (palette.horizon - 76) + ' 450 ' + (palette.horizon - 48) + ' T900 ' + (palette.horizon - 50) + ' L900 ' + palette.horizon + ' L0 ' + palette.horizon + 'Z', fill: palette.skyBottom, opacity: .1 }),
       h('rect', { x: 0, y: 0, width: width, height: height, fill: 'url(#' + prefix + '-depth)', opacity: 0.74 })
@@ -6996,8 +8378,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('p',null,'Open circles show the length sum immediately before a drop; filled circles show its value at that day after the drop. Vertical joins mark an instantaneous discontinuity, not intermediate states. The earliest lowest index is '+result.minimum.value.toFixed(2)+' at day '+result.minimum.day+'. Completion is day '+result.completion+'. Neither is a measure of flight performance.'));
     }
     return h('section',{className:'birdlab-molt-study','data-birdlab-molt-study':'true','data-molt-day':day,'data-molt-selected':slot,'aria-labelledby':'birdlab-molt-title'},h('style',null,css),h('style',null,".birdlab-molt-study{overflow-wrap:anywhere}.birdlab-molt-study :is(button,input,select,summary,a):focus-visible{outline:3px solid #875012!important;outline-offset:3px;box-shadow:none!important}.birdlab-molt-study :is(button,select),.birdlab-molt-study input[type=range]{min-width:44px;min-height:44px}.birdlab-molt-values dt{line-height:1.6}.birdlab-molt-values dd{margin:0}.birdlab-molt-data{margin:14px 0;padding:12px;border:1px solid #8d9572;border-radius:10px;background:#fffdf2}.birdlab-molt-data summary{min-height:44px;padding:10px 0;font-weight:750;cursor:pointer}.birdlab-molt-data table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.6}.birdlab-molt-data caption{text-align:left;padding:12px 0}.birdlab-molt-data th,.birdlab-molt-data td{text-align:left;padding:10px 5px;border-bottom:1px solid #9a9b78;overflow-wrap:anywhere}.birdlab-molt-data td+td{border-left:1px dashed #9a9b78}.birdlab-molt-data button{padding:8px}[data-molt-data] th:first-child{width:46%}[data-molt-slot-data] th:first-child{width:25%}.birdlab-molt-cell-note{display:block;margin-top:6px}.birdlab-molt-status:not(:empty){padding:12px;border-left:3px solid #875012;background:#fffdf2}.birdlab-molt-study svg,.birdlab-molt-study svg *{animation:none!important;transition:none!important}.birdlab-molt-contrast-key{display:none}@container birdlabMolt(max-width:430px){.birdlab-molt-data{padding:8px}}@media(forced-colors:active){.birdlab-molt-study,.birdlab-molt-study *{color:CanvasText!important;border-color:CanvasText!important}.birdlab-molt-condition,.birdlab-molt-data,.birdlab-molt-status:not(:empty){background:Canvas!important;color:CanvasText!important}.birdlab-molt-study :is(button,input,select,summary,a):focus-visible{outline-color:Highlight!important}.birdlab-molt-study button,.birdlab-molt-study select{background:ButtonFace!important;color:ButtonText!important}.birdlab-molt-study button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}.birdlab-molt-contrast-key{display:block}.birdlab-molt-legend span::before{display:none}.birdlab-molt-study svg{forced-color-adjust:none;background:Canvas}.birdlab-molt-study svg text{fill:CanvasText!important}.birdlab-molt-study svg [stroke]:not([stroke=none]){stroke:CanvasText!important;stroke-opacity:1}.birdlab-molt-study svg rect{fill:Canvas!important;fill-opacity:1}.birdlab-molt-study [data-molt-stage=old] [data-molt-feather]{fill:Canvas!important}.birdlab-molt-study [data-molt-stage=new] [data-molt-feather]{fill:CanvasText!important}.birdlab-molt-study [data-molt-stage=new] [data-molt-shaft]{stroke:Canvas!important}.birdlab-molt-study [data-molt-interval]{stroke:CanvasText;stroke-width:1}.birdlab-molt-study [data-molt-interval$=':new']{fill:CanvasText!important}.birdlab-molt-study [data-molt-cursor]{stroke:Highlight!important}.birdlab-molt-study [data-molt-jump=before]{fill:Canvas!important;stroke:CanvasText!important}.birdlab-molt-study [data-molt-jump=after]{fill:CanvasText!important;stroke:Canvas!important}.birdlab-molt-study [data-molt-index-point]{fill:Highlight!important;stroke:Canvas!important}@media(forced-colors:active){[data-molt-condition=current] [data-molt-stage=growing] [data-molt-feather],[data-molt-condition=current] [data-molt-interval$=':growing']{fill:url(#birdlab-molt-hatch-current)!important}}@media(forced-colors:active){[data-molt-condition=pinned] [data-molt-stage=growing] [data-molt-feather],[data-molt-condition=pinned] [data-molt-interval$=':growing']{fill:url(#birdlab-molt-hatch-pinned)!important}}"),h('div',{className:'birdlab-molt-kicker'},'MOLT STUDIO / REPLACEMENT + OVERLAP'),h('h2',{id:'birdlab-molt-title'},'One feather at a time?'),h('p',null,'Growing an individual feather and deciding when several replacements overlap are different questions. Explore a six-slot authored schedule. Every old slot starts at relative length 1, drops instantly at its scheduled day, and regrows linearly to 1.'),
-      h('div',{className:'birdlab-molt-controls'},field('gap','Spacing between consecutive drops'),field('growth','Regrowth window per slot'),h('label',{className:'birdlab-molt-field',htmlFor:'birdlab-molt-slot'},h('span',null,'Inspect the same slot in both conditions'),h('select',{id:'birdlab-molt-slot','aria-describedby':'birdlab-molt-help',value:slot,onChange:function(event){inspectSlot(Number(event.target.value));}},Array.from({length:6},function(_,index){return h('option',{key:index,value:index},'Invented slot '+(index+1));})))),
-      h('label',{className:'birdlab-molt-day',htmlFor:'birdlab-molt-day'},h('span',null,__alloT("stem.birdlab.a11y_inspect_one_day_across_every_view", 'Inspect one day across every view'),h('strong',null,'Day '+day+' / 60')),h('input',{id:'birdlab-molt-day','aria-label':__alloT("stem.birdlab.a11y_inspect_one_day_across_every_view", 'Inspect one day across every view'),'aria-valuetext':__alloAriaFill(__alloT('stem.birdlab.a11y_authored_day_of_60', 'Authored day {day} of 60'), { day: day }),'aria-describedby':'birdlab-molt-help',type:'range',min:0,max:60,step:.5,value:day,onChange:function(event){setDay(Math.max(0,Math.min(60,Math.round(Number(event.target.value)*2)/2)));}})),
+      h('details',{className:'birdlab-inspector-drawer','data-birdlab-inspector-drawer':'molt-sliders',open:true},
+        h('summary',{style:{minHeight:44}},'Molt Schedule & Day Inspector Sliders (3)'),
+        h('div',{className:'birdlab-inspector-drawer-body'},
+          h('div',{className:'birdlab-molt-controls'},field('gap','Spacing between consecutive drops'),field('growth','Regrowth window per slot'),h('label',{className:'birdlab-molt-field',htmlFor:'birdlab-molt-slot'},h('span',null,'Inspect the same slot in both conditions'),h('select',{id:'birdlab-molt-slot','aria-describedby':'birdlab-molt-help',value:slot,onChange:function(event){inspectSlot(Number(event.target.value));}},Array.from({length:6},function(_,index){return h('option',{key:index,value:index},'Invented slot '+(index+1));})))),
+          h('label',{className:'birdlab-molt-day',htmlFor:'birdlab-molt-day'},h('span',null,__alloT("stem.birdlab.a11y_inspect_one_day_across_every_view", 'Inspect one day across every view'),h('strong',null,'Day '+day+' / 60')),h('input',{id:'birdlab-molt-day','aria-label':__alloT("stem.birdlab.a11y_inspect_one_day_across_every_view", 'Inspect one day across every view'),'aria-valuetext':__alloAriaFill(__alloT('stem.birdlab.a11y_authored_day_of_60', 'Authored day {day} of 60'), { day: day }),'aria-describedby':'birdlab-molt-help',type:'range',min:0,max:60,step:.5,value:day,onChange:function(event){setDay(Math.max(0,Math.min(60,Math.round(Number(event.target.value)*2)/2)));}})))),
       h('div',{className:'birdlab-molt-actions'},h('button',{type:'button','data-molt-pin':'true',onClick:function(){setPinned(Object.assign({},model));report('Schedule frozen.',model,day,slot,model);}},pinned?'Replace frozen schedule':'Pin this schedule'),h('button',{type:'button','data-molt-reset':'true',onClick:function(){setModel(Object.assign({},defaults));setAnswer(null);report('Current schedule reset.',defaults,day,slot,pinned);}},'Reset current schedule'),pinned?h('button',{type:'button','data-molt-clear':'true',onClick:function(){setPinned(null);setNotice('Frozen schedule cleared.');var button=document.querySelector('[data-molt-pin]');if(button)button.focus();}},'Clear frozen schedule'):null,h('button',{type:'button','data-molt-inspect':'minimum',onClick:function(){inspectDay(summary(model).minimum.day);}},'Inspect lowest current length sum'),h('button',{type:'button','data-molt-inspect':'completion',onClick:function(){inspectDay(summary(model).completion);}},'Inspect current completion')),
       h('p',{id:'birdlab-molt-help'},'Use the range for half-day steps, the slot table to choose a slot, or the event buttons to inspect its current drop and completion. Day and slot are shared inspectors. They change neither schedule. Reset preserves both inspectors and the pin. The six-slot count and first drop at day 4 are fixed teaching choices.'),
       h('div',{className:'birdlab-molt-actions'},h('button',{type:'button','data-molt-at-drop':'',onClick:function(){inspectDay(start(model,slot));}},'At current slot drop'),h('button',{type:'button','data-molt-at-new':'',onClick:function(){inspectDay(start(model,slot)+model.growth);}},'At current slot completion'),h('button',{type:'button','data-molt-read':'',onClick:function(){report('Measurements read.',model,day,slot,pinned);}},'Read current measurements'),pinned?h('button',{type:'button','data-molt-restore':'',onClick:function(){setModel(Object.assign({},pinned));report('Frozen schedule restored; day and slot preserved.',pinned,day,slot,pinned);}},'Restore frozen schedule'):null),
@@ -7068,8 +8453,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('p',null,'Shared rate limit = max(Kcurrent, Kfrozen) × 1 concentration unit, covering every Δc from −1 to +1 for both geometries. It changes with geometry or the pin, not with the inspector or Δc. Zero net transfer does not mean molecules stop moving. This is a steady profile, not a time simulation.'));
     }
     return h('section',{className:'birdlab-shell-study','data-birdlab-shell-study':'true','data-shell-position':position,'data-shell-scale':scale,'aria-labelledby':'birdlab-shell-title'},h('style',null,css),h('style',null,".birdlab-shell-study{overflow-wrap:anywhere}.birdlab-shell-study :is(button,input,summary,a):focus-visible{outline:3px solid #875012!important;outline-offset:3px;box-shadow:none!important}.birdlab-shell-study input[type=range]{min-height:44px}.birdlab-shell-study button{min-width:44px}.birdlab-shell-values dt{line-height:1.6}.birdlab-shell-values dd{margin:0}.birdlab-shell-data{margin:14px 0;padding:12px;border:1px solid #8d9572;border-radius:10px;background:#fffdf2}.birdlab-shell-data summary{min-height:44px;padding:10px 0;font-weight:750;cursor:pointer}.birdlab-shell-data table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.6}.birdlab-shell-data th:first-child{width:46%}.birdlab-shell-data caption{text-align:left;padding:12px 0}.birdlab-shell-data th,.birdlab-shell-data td{text-align:left;padding:10px 5px;border-bottom:1px solid #9a9b78;overflow-wrap:anywhere}.birdlab-shell-data td+td{border-left:1px dashed #9a9b78}.birdlab-shell-data button{padding:8px}.birdlab-shell-status:not(:empty){padding:12px;border-left:3px solid #875012;background:#fffdf2}.birdlab-shell-study svg,.birdlab-shell-study svg *{animation:none!important;transition:none!important}@container birdlabShell(max-width:430px){.birdlab-shell-data{padding:8px}}@media(forced-colors:active){.birdlab-shell-study,.birdlab-shell-study *{color:CanvasText!important;border-color:CanvasText!important}.birdlab-shell-condition,.birdlab-shell-data,.birdlab-shell-status:not(:empty){background:Canvas!important;color:CanvasText!important}.birdlab-shell-study :is(button,input,summary,a):focus-visible{outline-color:Highlight!important}.birdlab-shell-study button{background:ButtonFace!important;color:ButtonText!important}.birdlab-shell-study button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}.birdlab-shell-study svg{forced-color-adjust:none;background:Canvas}.birdlab-shell-study svg text{fill:CanvasText!important}.birdlab-shell-study svg [stroke]{stroke:CanvasText!important}.birdlab-shell-study svg rect,.birdlab-shell-study svg circle{fill:Canvas!important;fill-opacity:1!important}.birdlab-shell-study svg [data-shell-pore]{fill:CanvasText!important}.birdlab-shell-study svg [data-shell-pore]+text{fill:Canvas!important}.birdlab-shell-study svg [data-shell-cursor],.birdlab-shell-study svg [data-shell-pore-cursor]{stroke:Highlight!important}.birdlab-shell-study svg [data-shell-sample]{fill:Highlight!important;stroke:Canvas!important}.birdlab-shell-study svg [data-shell-rate-bar]{fill:CanvasText!important}}"),h('div',{className:'birdlab-shell-kicker'},'SHELL STUDIO / PORES + DIFFUSION'),h('h2',{id:'birdlab-shell-title'},'A shell is not sealed.'),h('p',null,'An eggshell can exchange gases through microscopic pathways. Explore a deliberately simpler barrier: identical straight cylindrical pores, one generic diffusing substance, and fixed concentrations at its two ends. Change geometry separately from the concentration difference.'),
-      h('div',{className:'birdlab-shell-controls'},field('count','Number of ideal pores',''),field('radius','Radius of each pore',' length units'),field('length','Pore path length',' length units'),field('gradient','Concentration difference Δc',' amount/volume')),
-      h('label',{className:'birdlab-shell-position',htmlFor:'birdlab-shell-position'},h('span',null,__alloT("stem.birdlab.a11y_inspect_one_physical_distance_in_both_conditions", 'Inspect one physical distance in both conditions'),h('strong',null,'x = '+position+' / 6 length units')),h('input',{id:'birdlab-shell-position','aria-label':__alloT("stem.birdlab.a11y_inspect_one_physical_distance_in_both_conditions", 'Inspect one physical distance in both conditions'),'aria-describedby':'birdlab-shell-help','aria-valuetext':(position<=model.length ? __alloAriaFill(__alloT('stem.birdlab.a11y_length_units_from_the_left_end_inside_the_current', '{position} length units from the left end; inside the current pore'), { position: position }) : __alloAriaFill(__alloT('stem.birdlab.a11y_length_units_from_the_left_end_outside_the_current', '{position} length units from the left end; outside the current pore'), { position: position })),type:'range',min:0,max:6,step:.1,value:position,onChange:function(event){setPosition(Number(event.target.value));}})),
+      h('details',{className:'birdlab-inspector-drawer','data-birdlab-inspector-drawer':'shell-sliders',open:true},
+        h('summary',{style:{minHeight:44}},'Pore Geometry & Distance Sliders (5)'),
+        h('div',{className:'birdlab-inspector-drawer-body'},
+          h('div',{className:'birdlab-shell-controls'},field('count','Number of ideal pores',''),field('radius','Radius of each pore',' length units'),field('length','Pore path length',' length units'),field('gradient','Concentration difference Δc',' amount/volume')),
+          h('label',{className:'birdlab-shell-position',htmlFor:'birdlab-shell-position'},h('span',null,__alloT("stem.birdlab.a11y_inspect_one_physical_distance_in_both_conditions", 'Inspect one physical distance in both conditions'),h('strong',null,'x = '+position+' / 6 length units')),h('input',{id:'birdlab-shell-position','aria-label':__alloT("stem.birdlab.a11y_inspect_one_physical_distance_in_both_conditions", 'Inspect one physical distance in both conditions'),'aria-describedby':'birdlab-shell-help','aria-valuetext':(position<=model.length ? __alloAriaFill(__alloT('stem.birdlab.a11y_length_units_from_the_left_end_inside_the_current', '{position} length units from the left end; inside the current pore'), { position: position }) : __alloAriaFill(__alloT('stem.birdlab.a11y_length_units_from_the_left_end_outside_the_current', '{position} length units from the left end; outside the current pore'), { position: position })),type:'range',min:0,max:6,step:.1,value:position,onChange:function(event){setPosition(Number(event.target.value));}})))),
       h('p',{id:'birdlab-shell-help'},'Use the range for tenths of a length unit, or the concentration table for whole distances. Δc means left concentration minus right concentration, not the spatial slope: cleft = (1 + Δc)/2 and cright = (1 − Δc)/2. Their mean stays 0.5. The pink cursor is a distance from the left end, shared across both conditions. It may lie outside a shorter pore; it changes neither physical settings nor rates.'),
       h('div',{className:'birdlab-shell-actions'},h('button',{type:'button','data-shell-pin':'true',onClick:function(){setPinned(Object.assign({},model));report('Barrier frozen.',model,position,model);}},pinned?'Replace frozen barrier':'Pin this barrier'),h('button',{type:'button','data-shell-reset':'true',onClick:function(){setModel(Object.assign({},defaults));setAnswer(null);report('Current barrier reset.',defaults,position,pinned);}},'Reset current barrier'),pinned?h('button',{type:'button','data-shell-clear':'true',onClick:function(){setPinned(null);setNotice('Frozen barrier cleared.');var button=document.querySelector('[data-shell-pin]');if(button)button.focus();}},'Clear frozen barrier'):null),
       h('div',{className:'birdlab-shell-actions'},h('button',{type:'button','data-shell-read':'',onClick:function(){report('Measurements read.',model,position,pinned);}},'Read current measurements'),pinned?h('button',{type:'button','data-shell-restore':'',onClick:function(){setModel(Object.assign({},pinned));report('Frozen barrier restored; inspected distance preserved.',pinned,position,pinned);}},'Restore frozen barrier'):null),
@@ -8040,7 +9428,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('input',{id:id,type:'range',min:min,max:max,step:step,value:value,'aria-valuetext':label+': '+value+(unit||''),onChange:function(event){changeValue(Number(event.target.value));}}));
     }
     return h('section',{className:'birdlab-sound-study','data-birdlab-sound-study':'true','data-playing':playing?'true':'false','data-sound-time':time.toFixed(3),'data-audio-state':audio},
-      h('style',null,'.birdlab-sound-study{container-type:inline-size;container-name:birdlabSound;background:#f7f4e9;color:#163f43;border:1px solid #a6bdb2;border-radius:20px;padding:20px;margin:0 0 24px;font:14px/1.55 system-ui,sans-serif}.birdlab-sound-study *{box-sizing:border-box}.birdlab-sound-study h2{font-size:clamp(23px,3vw,34px);line-height:1.12;font-weight:900;margin:7px 0 10px}.birdlab-sound-study h3{font-size:18px;line-height:1.25;font-weight:850;margin:0 0 10px}.birdlab-sound-study p{margin:9px 0}.birdlab-sound-eyebrow{font-size:11px;letter-spacing:.15em;font-weight:900}.birdlab-sound-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);gap:18px;margin-top:20px}.birdlab-sound-layout>*{min-width:0}.birdlab-sound-traces,.birdlab-sound-spectrum{margin:0 0 14px;border:1px solid #6f9698;border-radius:14px;background:#153b43;color:#e4efeb;overflow:hidden}.birdlab-sound-traces>figcaption,.birdlab-sound-spectrum>figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 15px;padding:12px 15px;border-bottom:1px solid #52757a;font-weight:850}.birdlab-sound-traces>figcaption span,.birdlab-sound-spectrum>figcaption span{font-size:12px;font-weight:500}.birdlab-sound-wave-row{padding:12px 10px 6px;border-bottom:1px solid #426870}.birdlab-sound-row-title{display:flex;justify-content:space-between;gap:8px;padding:0 7px;font-size:13px}.birdlab-sound-row-title span{font-size:11px;color:#cbdedb}.birdlab-sound-study svg{display:block;width:100%;height:auto;overflow:hidden}.birdlab-sound-time-axis{display:flex;justify-content:space-between;margin:0 5.4%;font-size:11px;color:#d5e6e1}.birdlab-sound-readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}.birdlab-sound-readings>div{border:1px solid #6b9195;border-radius:8px;padding:8px}.birdlab-sound-readings span{display:block;font-size:11px}.birdlab-sound-readings strong{font:800 17px/1.6 ui-monospace,monospace}.birdlab-sound-traces>p,.birdlab-sound-spectrum>p{font-size:12px;margin:0;padding:0 14px 12px}.birdlab-sound-spectrum>svg{padding:8px}.birdlab-sound-controls{display:grid;align-content:start;gap:12px}.birdlab-sound-card{border:1px solid #b5c9b5;background:#edf1e4;border-radius:12px;padding:15px}.birdlab-sound-slider{border:1px solid #b5c9b5;border-radius:10px;padding:11px 12px;background:#fffdf5;margin-top:9px}.birdlab-sound-slider label{display:flex;justify-content:space-between;gap:8px;font-size:13px}.birdlab-sound-slider input{display:block;width:100%;margin:13px 0 3px;accent-color:#34665a;min-height:24px}.birdlab-sound-buttons{display:flex;flex-wrap:wrap;gap:7px}.birdlab-sound-study button{min-height:40px;padding:8px 12px;border:1px solid #8da994;border-radius:9px;background:#fffdf5;color:#163f43;font:800 12px/1.4 system-ui;cursor:pointer}.birdlab-sound-study button[aria-pressed=true],.birdlab-sound-study button[data-primary]{background:#325b4d;color:#fffdf0;border-color:#325b4d}.birdlab-sound-study button:focus-visible,.birdlab-sound-study input:focus-visible,.birdlab-sound-study a:focus-visible{outline:3px solid #a54d26;outline-offset:3px}.birdlab-sound-note{font-size:12px}.birdlab-sound-audio-status{font-size:12px;min-height:19px}.birdlab-sound-comparison{margin-top:20px}.birdlab-sound-comparison>header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.birdlab-sound-evidence{margin-top:15px;border:1px solid #d3bb80;border-radius:12px;padding:16px;background:#fff7e5}.birdlab-sound-feedback{border-left:3px solid #8c6237;padding:9px 12px;margin-top:10px;font-size:13px}.birdlab-sound-model{border-top:1px solid #b5c9b5;margin-top:18px;padding-top:10px;font-size:12px}.birdlab-sound-model a{text-decoration:underline;color:#24514e}@container birdlabSound (max-width:820px){.birdlab-sound-layout{grid-template-columns:minmax(0,1fr)}}@container birdlabSound (max-width:430px){.birdlab-sound-study{padding:14px}.birdlab-sound-readings{gap:5px;padding:9px}.birdlab-sound-readings>div{padding:7px 5px}.birdlab-sound-readings strong{font-size:15px}.birdlab-sound-traces>figcaption{display:grid}.birdlab-sound-slider{padding:10px}.birdlab-sound-card{padding:12px}}@media(forced-colors:active){.birdlab-sound-study svg path,.birdlab-sound-study svg line{stroke:CanvasText}.birdlab-sound-study svg circle{fill:CanvasText}}'),
+      h('style',null,'.birdlab-sound-study{container-type:inline-size;container-name:birdlabSound;background:#f7f4e9;color:#163f43;border:1px solid #a6bdb2;border-radius:20px;padding:20px;margin:0 0 24px;font:14px/1.55 system-ui,sans-serif}.birdlab-sound-study *{box-sizing:border-box}.birdlab-sound-study h2{font-size:clamp(23px,3vw,34px);line-height:1.12;font-weight:900;margin:7px 0 10px}.birdlab-sound-study h3{font-size:18px;line-height:1.25;font-weight:850;margin:0 0 10px}.birdlab-sound-study p{margin:9px 0}.birdlab-sound-eyebrow{font-size:11px;letter-spacing:.15em;font-weight:900}.birdlab-sound-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(min(100%,300px),.8fr);gap:18px;margin-top:20px}.birdlab-sound-layout>*{min-width:0}.birdlab-sound-traces,.birdlab-sound-spectrum{margin:0 0 14px;border:1px solid #6f9698;border-radius:14px;background:#153b43;color:#e4efeb;overflow:hidden}.birdlab-sound-traces>figcaption,.birdlab-sound-spectrum>figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 15px;padding:12px 15px;border-bottom:1px solid #52757a;font-weight:850}.birdlab-sound-traces>figcaption span,.birdlab-sound-spectrum>figcaption span{font-size:12px;font-weight:500}.birdlab-sound-wave-row{padding:12px 10px 6px;border-bottom:1px solid #426870}.birdlab-sound-row-title{display:flex;justify-content:space-between;gap:8px;padding:0 7px;font-size:13px}.birdlab-sound-row-title span{font-size:11px;color:#cbdedb}.birdlab-sound-study svg{display:block;width:100%;height:auto;overflow:hidden}.birdlab-sound-time-axis{display:flex;justify-content:space-between;margin:0 5.4%;font-size:11px;color:#d5e6e1}.birdlab-sound-readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}.birdlab-sound-readings>div{border:1px solid #6b9195;border-radius:8px;padding:8px}.birdlab-sound-readings span{display:block;font-size:11px}.birdlab-sound-readings strong{font:800 17px/1.6 ui-monospace,monospace}.birdlab-sound-traces>p,.birdlab-sound-spectrum>p{font-size:12px;margin:0;padding:0 14px 12px}.birdlab-sound-spectrum>svg{padding:8px}.birdlab-sound-controls{display:grid;align-content:start;gap:12px}.birdlab-sound-card{border:1px solid #b5c9b5;background:#edf1e4;border-radius:12px;padding:15px}.birdlab-sound-slider{border:1px solid #b5c9b5;border-radius:10px;padding:11px 12px;background:#fffdf5;margin-top:9px}.birdlab-sound-slider label{display:flex;justify-content:space-between;gap:8px;font-size:13px}.birdlab-sound-slider input{display:block;width:100%;margin:13px 0 3px;accent-color:#34665a;min-height:24px}.birdlab-sound-buttons{display:flex;flex-wrap:wrap;gap:7px}.birdlab-sound-study button{min-height:40px;padding:8px 12px;border:1px solid #8da994;border-radius:9px;background:#fffdf5;color:#163f43;font:800 12px/1.4 system-ui;cursor:pointer}.birdlab-sound-study button[aria-pressed=true],.birdlab-sound-study button[data-primary]{background:#325b4d;color:#fffdf0;border-color:#325b4d}.birdlab-sound-study button:focus-visible,.birdlab-sound-study input:focus-visible,.birdlab-sound-study a:focus-visible{outline:3px solid #a54d26;outline-offset:3px}.birdlab-sound-note{font-size:12px}.birdlab-sound-audio-status{font-size:12px;min-height:19px}.birdlab-sound-comparison{margin-top:20px}.birdlab-sound-comparison>header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.birdlab-sound-evidence{margin-top:15px;border:1px solid #d3bb80;border-radius:12px;padding:16px;background:#fff7e5}.birdlab-sound-feedback{border-left:3px solid #8c6237;padding:9px 12px;margin-top:10px;font-size:13px}.birdlab-sound-model{border-top:1px solid #b5c9b5;margin-top:18px;padding-top:10px;font-size:12px}.birdlab-sound-model a{text-decoration:underline;color:#24514e}@container birdlabSound (max-width:820px){.birdlab-sound-layout{grid-template-columns:minmax(0,1fr)}}@container birdlabSound (max-width:430px){.birdlab-sound-study{padding:14px}.birdlab-sound-readings{gap:5px;padding:9px}.birdlab-sound-readings>div{padding:7px 5px}.birdlab-sound-readings strong{font-size:15px}.birdlab-sound-traces>figcaption{display:grid}.birdlab-sound-slider{padding:10px}.birdlab-sound-card{padding:12px}}@media(forced-colors:active){.birdlab-sound-study svg path,.birdlab-sound-study svg line{stroke:CanvasText}.birdlab-sound-study svg circle{fill:CanvasText}}'),
       h('div',{className:'birdlab-sound-eyebrow'},'SIGNAL STUDIO / TWO SOURCES, ONE OBSERVATION'),
       h('h2',null,'Two sources. One signal.'),
       h('p',null,'Songbirds can control sound sources on the two sides of the syrinx. Explore a simpler question here: what happens when two ideal sine signals add? Keep the sources separate, then follow their sum.'),
@@ -8201,7 +9589,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return h('section', { className:'birdlab-toe-study', 'data-birdlab-toe-study':'', 'data-toe-kind':kind, 'data-toe-curl':curl.toFixed(3), 'data-playing':String(playing), 'aria-labelledby':'birdlab-toe-title' },
       h('style', null,
         '.birdlab-toe-study{container-type:inline-size;margin:0 0 20px;border:1px solid #a4b7a4;border-radius:18px;background:#f7f9f1;color:#25483e;overflow:hidden}.birdlab-toe-study *{box-sizing:border-box}.birdlab-toe-head{padding:20px 22px 15px}.birdlab-toe-kicker{font-size:11px;letter-spacing:.13em;font-weight:850;color:#4f6b53}.birdlab-toe-head h2{font-size:25px;line-height:1.2;margin:7px 0;font-weight:850}.birdlab-toe-head p{font-size:13px;line-height:1.55;margin:0;max-width:75ch}' +
-        '.birdlab-toe-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:18px;padding:0 20px 20px}.birdlab-toe-grid>*{min-width:0}.birdlab-toe-stage{border:1px solid #45675a;border-radius:12px;overflow:hidden;background:#173b3e}.birdlab-toe-stage-label{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:11px 14px;font-size:11px;font-weight:800;letter-spacing:.05em;color:#e6eedb}.birdlab-toe-stage svg,.birdlab-toe-detail svg,.birdlab-toe-comparison svg{display:block;width:100%;height:auto}.birdlab-toe-detail{margin-top:13px;border:1px solid #b4c5b1;border-radius:12px;overflow:hidden}.birdlab-toe-note{font-size:12px;line-height:1.55;margin:9px 0;color:#47614f}.birdlab-toe-controls{display:flex;flex-direction:column;gap:13px}.birdlab-toe-study button{font:inherit;font-size:12px;font-weight:750;line-height:1.3;min-height:44px;min-width:44px;max-width:100%;padding:9px 11px;border:1px solid #9bb29c;border-radius:8px;background:#fff;color:#294d3e;cursor:pointer}.birdlab-toe-study button:hover{background:#e3eeda}.birdlab-toe-study button[aria-pressed=true],.birdlab-toe-study .birdlab-toe-primary{background:#2d5946;border-color:#2d5946;color:#fff}.birdlab-toe-study button:focus-visible,.birdlab-toe-study input:focus-visible,.birdlab-toe-study summary:focus-visible{outline:3px solid #74460e;outline-offset:3px}.birdlab-toe-buttons{display:flex;gap:7px;flex-wrap:wrap}.birdlab-toe-control{padding:12px;border:1px solid #b8c9b1;border-radius:10px;background:white}.birdlab-toe-control label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px;font-size:13px;font-weight:750}.birdlab-toe-control output{font-variant-numeric:tabular-nums;color:#375d44}.birdlab-toe-control input{width:100%;min-height:44px;display:block;accent-color:#34634c;margin:12px 0 5px}.birdlab-toe-control small{display:block;font-size:11px;line-height:1.5;color:#48634f}.birdlab-toe-reading{background:#e6efdf;border:1px solid #b4c8a7;border-radius:11px;padding:13px}.birdlab-toe-reading strong{display:block;font-size:20px;line-height:1.25;margin-bottom:6px}.birdlab-toe-reading p{font-size:12px;line-height:1.5;margin:0}.birdlab-toe-evidence{padding:14px;border:1px solid #cbbb94;border-radius:11px;background:#fff8e8}.birdlab-toe-evidence h3{font-size:14px;font-weight:800;margin:0 0 7px}.birdlab-toe-evidence p{font-size:12px;line-height:1.55;margin:0 0 10px}.birdlab-toe-feedback{font-size:12px;line-height:1.55;margin-top:10px;color:#4f472f}.birdlab-toe-comparison{border:1px dashed #668d82;border-radius:12px;overflow:hidden;background:#edf3e8}.birdlab-toe-comparison header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:11px;font-size:12px;font-weight:800}.birdlab-toe-frozen-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center}.birdlab-toe-study a{color:#245e4b;text-decoration:underline}.birdlab-toe-model{padding:14px 20px 18px;border-top:1px solid #c6d2b9;font-size:12px;line-height:1.6}.birdlab-toe-model p{margin:0 0 8px}.birdlab-toe-model p:last-child{margin-bottom:0}@container(max-width:680px){.birdlab-toe-grid{grid-template-columns:1fr;padding:0 12px 16px;gap:15px}.birdlab-toe-head{padding:17px 15px 14px}.birdlab-toe-head h2{font-size:23px}.birdlab-toe-model{padding:13px 15px 16px}}'),
+        '.birdlab-toe-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(min(100%,280px),1fr);gap:18px;padding:0 20px 20px}.birdlab-toe-grid>*{min-width:0}.birdlab-toe-stage{border:1px solid #45675a;border-radius:12px;overflow:hidden;background:#173b3e}.birdlab-toe-stage-label{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:11px 14px;font-size:11px;font-weight:800;letter-spacing:.05em;color:#e6eedb}.birdlab-toe-stage svg,.birdlab-toe-detail svg,.birdlab-toe-comparison svg{display:block;width:100%;height:auto}.birdlab-toe-detail{margin-top:13px;border:1px solid #b4c5b1;border-radius:12px;overflow:hidden}.birdlab-toe-note{font-size:12px;line-height:1.55;margin:9px 0;color:#47614f}.birdlab-toe-controls{display:flex;flex-direction:column;gap:13px}.birdlab-toe-study button{font:inherit;font-size:12px;font-weight:750;line-height:1.3;min-height:44px;min-width:44px;max-width:100%;padding:9px 11px;border:1px solid #9bb29c;border-radius:8px;background:#fff;color:#294d3e;cursor:pointer}.birdlab-toe-study button:hover{background:#e3eeda}.birdlab-toe-study button[aria-pressed=true],.birdlab-toe-study .birdlab-toe-primary{background:#2d5946;border-color:#2d5946;color:#fff}.birdlab-toe-study button:focus-visible,.birdlab-toe-study input:focus-visible,.birdlab-toe-study summary:focus-visible{outline:3px solid #74460e;outline-offset:3px}.birdlab-toe-buttons{display:flex;gap:7px;flex-wrap:wrap}.birdlab-toe-control{padding:12px;border:1px solid #b8c9b1;border-radius:10px;background:white}.birdlab-toe-control label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px;font-size:13px;font-weight:750}.birdlab-toe-control output{font-variant-numeric:tabular-nums;color:#375d44}.birdlab-toe-control input{width:100%;min-height:44px;display:block;accent-color:#34634c;margin:12px 0 5px}.birdlab-toe-control small{display:block;font-size:11px;line-height:1.5;color:#48634f}.birdlab-toe-reading{background:#e6efdf;border:1px solid #b4c8a7;border-radius:11px;padding:13px}.birdlab-toe-reading strong{display:block;font-size:20px;line-height:1.25;margin-bottom:6px}.birdlab-toe-reading p{font-size:12px;line-height:1.5;margin:0}.birdlab-toe-evidence{padding:14px;border:1px solid #cbbb94;border-radius:11px;background:#fff8e8}.birdlab-toe-evidence h3{font-size:14px;font-weight:800;margin:0 0 7px}.birdlab-toe-evidence p{font-size:12px;line-height:1.55;margin:0 0 10px}.birdlab-toe-feedback{font-size:12px;line-height:1.55;margin-top:10px;color:#4f472f}.birdlab-toe-comparison{border:1px dashed #668d82;border-radius:12px;overflow:hidden;background:#edf3e8}.birdlab-toe-comparison header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:11px;font-size:12px;font-weight:800}.birdlab-toe-frozen-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center}.birdlab-toe-study a{color:#245e4b;text-decoration:underline}.birdlab-toe-model{padding:14px 20px 18px;border-top:1px solid #c6d2b9;font-size:12px;line-height:1.6}.birdlab-toe-model p{margin:0 0 8px}.birdlab-toe-model p:last-child{margin-bottom:0}@container(max-width:680px){.birdlab-toe-grid{grid-template-columns:1fr;padding:0 12px 16px;gap:15px}.birdlab-toe-head{padding:17px 15px 14px}.birdlab-toe-head h2{font-size:23px}.birdlab-toe-model{padding:13px 15px 16px}}'),
       h('style', null, '.birdlab-toe-comparison{container-type:inline-size}.birdlab-toe-study button:disabled{opacity:.55;cursor:default}.birdlab-toe-data{background:#e6efdf;border:1px solid #9bb29c;border-radius:10px;padding:12px}.birdlab-toe-data summary{min-height:44px;padding:10px 2px;cursor:pointer;font-size:13px;font-weight:750;line-height:1.5}.birdlab-toe-data table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:12px;font-size:12px;line-height:1.6}.birdlab-toe-data caption{text-align:left;margin-bottom:8px}.birdlab-toe-data th,.birdlab-toe-data td{padding:9px 5px;border:1px solid #829e82;text-align:left;overflow-wrap:anywhere}.birdlab-toe-data thead{background:#2d5946;color:white}.birdlab-toe-data dl{margin:12px 0 0;font-size:12px;line-height:1.6}.birdlab-toe-data dt{font-weight:800;margin-top:10px}.birdlab-toe-data dd{margin:4px 0 0}.birdlab-toe-status{padding:12px;border-left:3px solid #34634c;background:#e6efdf;font-size:12px;line-height:1.6;margin:0}.birdlab-toe-motion-note{font-size:12px;line-height:1.6;margin:0}@container(max-width:440px){.birdlab-toe-frozen-grid{grid-template-columns:1fr}}@media(forced-colors:active){.birdlab-toe-study svg rect{fill:Canvas;stroke:CanvasText}.birdlab-toe-study svg path{stroke:CanvasText}.birdlab-toe-study svg path:not([fill=none]){fill:Canvas}.birdlab-toe-study svg circle{stroke:CanvasText;fill:Canvas}.birdlab-toe-study svg text{fill:CanvasText}.birdlab-toe-study [data-toe-selected=true] path{stroke:Highlight}.birdlab-toe-study [data-toe-selected=true] text{fill:Highlight}.birdlab-toe-study [data-toe-slice-path]{stroke:Highlight}.birdlab-toe-study button:focus-visible,.birdlab-toe-study input:focus-visible,.birdlab-toe-study summary:focus-visible{outline-color:Highlight}}'),
       h('header', { className:'birdlab-toe-head' }, h('span', { className:'birdlab-toe-kicker' }, 'ANATOMY STUDIO / FOUR TOES, DIFFERENT DIRECTIONS'),
         h('h2', { id:'birdlab-toe-title' }, 'Turn a toe. Change the arrangement.'),
@@ -9044,8 +10432,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function renderHabitatAmbient(h, habitatKey, zone) {
     if (zone === 'mid' && habitatKey === 'forest') {
       return h('g', { key: 'ambient-forest-mid', 'aria-hidden': 'true', 'data-birdlab-ambient': 'forest-light', style: { pointerEvents: 'none' } },
-        h('path', { className: 'birdlab-ambient-motion birdlab-dapple-flicker', d: 'M105 35 L225 35 L405 455 L300 455 Z', fill: '#fff7cc', opacity: 0.11 }),
-        h('path', { className: 'birdlab-ambient-motion birdlab-dapple-flicker', d: 'M250 20 L320 20 L520 430 L455 430 Z', fill: '#fff7cc', opacity: 0.08, style: { animationDelay: '-4s' } }),
+        h('defs',null,
+          h('radialGradient',{id:'bl-forest-scatter'},
+            h('stop',{offset:0,stopColor:'#fff6bd',stopOpacity:.88}),
+            h('stop',{offset:.47,stopColor:'#ffecab',stopOpacity:.6}),
+            h('stop',{offset:1,stopColor:'#fff4bd',stopOpacity:0}))),
+        [[163,64,77,352,-25],[232,134,29,387,-23],[281,99,54,401,-24],[343,103,11,375,-24],[383,168,24,422,-24]].map(function(v,i) {
+          return h('ellipse',{key:i,className:'birdlab-ambient-motion birdlab-dapple-flicker',cx:v[0],cy:v[1],rx:v[2],ry:v[3],
+            transform:'rotate('+v[4]+' '+v[0]+' '+v[1]+')',fill:'url(#bl-forest-scatter)',opacity:i%2 ? .17 : .26,style:{animationDelay:(-1.3*i)+'s'}});
+        }),
         h('g', { className: 'birdlab-forest-dust-static', opacity: 0.28 },
           [[248,188],[324,260],[610,218],[684,326],[430,350],[130,300]].map(function(mote, index) {
             return h('circle', { key: 'forest-mote-' + index, cx: mote[0], cy: mote[1], r: index % 2 ? 1.2 : 1.7, fill: '#fff7cc', opacity: 0.34 });
@@ -12932,7 +14327,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return h('section',{'data-birdlab-trackway-study':'','data-trackway-available':String(present),className:'birdlab-trackway-study','aria-labelledby':'birdlab-trackway-title'},
       h('style',null,
         '.birdlab-trackway-study{container-type:inline-size;margin-top:18px;border:1px solid #b5a57b;border-radius:14px;background:#fffaf0;color:#3d402e;overflow:hidden}.birdlab-trackway-study *{box-sizing:border-box}.birdlab-trackway-head{padding:17px 17px 10px}.birdlab-trackway-head small{font-size:11px;font-weight:800;letter-spacing:.12em;color:#6d5a39}.birdlab-trackway-head h3{font-size:23px;line-height:1.25;font-weight:850;margin:7px 0}.birdlab-trackway-head p{font-size:13px;line-height:1.65;margin:6px 0}.birdlab-trackway-controls{padding:0 16px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.birdlab-trackway-field{display:block;border:1px solid #bfc4a8;border-radius:10px;padding:12px;background:#f8f8ec;font-size:12px;line-height:1.5;min-width:0}.birdlab-trackway-field>span{display:flex;justify-content:space-between;gap:10px;font-weight:750}.birdlab-trackway-field input{display:block;width:100%;accent-color:#4b6954;margin:14px 0 4px}.birdlab-trackway-field output{font-variant-numeric:tabular-nums;white-space:nowrap}.birdlab-trackway-inspector{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 16px 14px;font-size:13px}.birdlab-trackway-inspector select{min-height:40px;padding:9px;border:1px solid #a9b99c;border-radius:8px;background:#fff;color:#354530;font:inherit}.birdlab-trackway-study button{min-height:40px;border:1px solid #b2a887;background:#fffcef;border-radius:8px;font:inherit;font-size:12px;font-weight:750;line-height:1.4;padding:9px 12px;color:#3b4c33;cursor:pointer;max-width:100%}.birdlab-trackway-study button:hover{background:#edeed9}.birdlab-trackway-study button:disabled{opacity:.55;cursor:default}.birdlab-trackway-study button[aria-pressed=true]{background:#3d6653;color:#fff;border-color:#3d6653}.birdlab-trackway-study :is(button,input,select):focus-visible{outline:3px solid #985921;outline-offset:3px}.birdlab-trackway-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}.birdlab-trackway-comparison{padding:14px 16px;background:#edf0df;border-top:1px solid #bbc2a3;border-bottom:1px solid #bbc2a3;font-size:12px;line-height:1.6}.birdlab-trackway-comparison .birdlab-trackway-actions{padding:10px 0 0}.birdlab-trackway-conditions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:12px;padding:14px}.birdlab-trackway-condition{min-width:0;margin:0;background:#f3ead6;border:1px solid #b7a17a;border-radius:12px;overflow:hidden}.birdlab-trackway-condition figcaption{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;padding:12px 13px;background:#5b543c;color:#fff9e8;font-size:12px;line-height:1.5}.birdlab-trackway-condition svg{display:block;width:100%;height:auto}.birdlab-trackway-condition text{font-family:inherit}.birdlab-trackway-legend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px 12px;font-size:11px;line-height:1.5}.birdlab-trackway-legend span{display:flex;align-items:center;gap:6px}.birdlab-trackway-legend i{display:inline-block;width:18px;height:3px}.birdlab-trackway-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px 10px}.birdlab-trackway-readings>div{padding:10px;background:#fffaeb;border:1px solid #c4b797;border-radius:8px}.birdlab-trackway-readings span{display:block;font-size:11px;line-height:1.5}.birdlab-trackway-readings strong{display:block;font-size:19px;line-height:1.4;font-variant-numeric:tabular-nums}.birdlab-trackway-detail{font-size:12px;line-height:1.6;margin:5px 12px 12px}.birdlab-trackway-unavailable{margin:0 16px 14px;padding:12px;background:#f0eddf;border:1px dashed #9e997c;border-radius:9px;font-size:13px;line-height:1.6}.birdlab-trackway-source{padding:13px 16px;border-top:1px solid #b6b797;background:#f2f2e5;font-size:12px;line-height:1.65}.birdlab-trackway-source summary{cursor:pointer;font-weight:800}.birdlab-trackway-source p{margin:8px 0}.birdlab-trackway-source a{color:#2e5f64;text-decoration:underline}.birdlab-trackway-feedback{padding:12px 16px;background:#e6edda;font-size:12px;line-height:1.65}@container(max-width:650px){.birdlab-trackway-controls{grid-template-columns:1fr}.birdlab-trackway-condition text{font-size:27px}}@container(max-width:430px){.birdlab-trackway-head{padding:15px 13px 10px}.birdlab-trackway-controls,.birdlab-trackway-inspector,.birdlab-trackway-actions{padding-left:12px;padding-right:12px}.birdlab-trackway-conditions{padding:10px}.birdlab-trackway-condition text{font-size:32px}.birdlab-trackway-readings{grid-template-columns:1fr}.birdlab-trackway-comparison{padding:12px}.birdlab-trackway-head h3{font-size:21px}}'),
-      h('style',null,".birdlab-tracks-view{container-type:inline-size;padding:clamp(8px,2.5vw,16px)}@container(max-width:560px){.birdlab-tracks-view .birdlab-tracks-card{padding:8px}.birdlab-tracks-card [data-track-figure]{padding:6px}.birdlab-trackway-study .birdlab-trackway-data{margin:0 8px 14px;padding:8px}}.birdlab-trackway-study{overflow-wrap:anywhere}.birdlab-trackway-study svg,.birdlab-trackway-study svg *{animation:none!important;transition:none!important}.birdlab-trackway-study :is(button,input,select,summary,a):focus-visible{outline:3px solid #875012!important;outline-offset:3px;box-shadow:none!important}.birdlab-trackway-study button,.birdlab-trackway-study input[type=range],.birdlab-trackway-study select{min-height:44px;min-width:44px}.birdlab-trackway-field>span{flex-wrap:wrap}.birdlab-trackway-inspector>label:last-child{min-height:44px;display:flex;align-items:center;gap:8px}.birdlab-trackway-inspector input[type=checkbox]{width:20px;height:20px}.birdlab-trackway-study button[aria-disabled=true]{opacity:.55;cursor:default}.birdlab-trackway-readings{margin:0}.birdlab-trackway-readings dt{font-size:11px;line-height:1.5}.birdlab-trackway-readings dd{margin:0}.birdlab-trackway-readings>div{min-width:0}.birdlab-trackway-help{margin:0 16px 14px;font-size:12px;line-height:1.7}.birdlab-trackway-status:not(:empty){margin:0 16px 14px;padding:12px;border-left:3px solid #875012;background:#edf0df;font-size:13px;line-height:1.7}.birdlab-trackway-data{margin:0 16px 16px;padding:12px;border:1px solid #8c8167;border-radius:10px;background:#fffcef}.birdlab-trackway-data summary,.birdlab-trackway-source summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:750}.birdlab-trackway-data table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.6}.birdlab-trackway-data caption{text-align:left;padding:12px 0}.birdlab-trackway-data th,.birdlab-trackway-data td{text-align:left;padding:10px 5px;border-bottom:1px solid #b7a17a;overflow-wrap:anywhere}.birdlab-trackway-data td+td{border-left:1px dashed #8c8167}@media(forced-colors:active){.birdlab-trackway-study,.birdlab-trackway-study *{color:CanvasText!important;border-color:CanvasText!important;box-shadow:none!important}.birdlab-trackway-study,.birdlab-trackway-study :is(header,div,p,figure,figcaption,details,label){background:Canvas!important}.birdlab-trackway-study button,.birdlab-trackway-study select{color:ButtonText!important;background:ButtonFace!important}.birdlab-trackway-study button[aria-pressed=true]{border:3px solid Highlight!important}.birdlab-trackway-study :is(button,input,select,summary,a):focus-visible{outline-color:Highlight!important}.birdlab-trackway-study svg{background:Canvas;forced-color-adjust:none}.birdlab-trackway-study svg text{fill:CanvasText!important}.birdlab-trackway-study svg :is(rect,circle,ellipse,path,polygon){fill:Canvas;stroke:CanvasText}.birdlab-trackway-study svg [fill=none]{fill:none}.birdlab-trackway-study svg line{stroke:CanvasText}.birdlab-trackway-study [data-trackway-facing]{stroke:Highlight;stroke-width:4}.birdlab-trackway-study [data-trackway-contact][data-selected=true]>circle{stroke:Highlight;stroke-width:3}.birdlab-trackway-study [data-trackway-measure]{stroke:CanvasText;stroke-width:4}.birdlab-trackway-legend i{background:none!important;border-top:3px solid CanvasText}.birdlab-trackway-legend span:nth-child(3) i{border-top-style:dashed}}"),
+      h('style',null,".birdlab-tracks-view{container-type:inline-size;padding:clamp(8px,2.5vw,16px)}@container(max-width:560px){.birdlab-tracks-view .birdlab-tracks-card{padding:8px}.birdlab-tracks-card [data-track-figure]{padding:6px}.birdlab-trackway-study .birdlab-trackway-data{margin:0 8px 14px;padding:8px}}.birdlab-trackway-study{overflow-wrap:anywhere}.birdlab-trackway-study svg,.birdlab-trackway-study svg *{animation:none!important;transition:none!important}.birdlab-trackway-study :is(button,input,select,summary,a):focus-visible{outline:3px solid #875012!important;outline-offset:3px;box-shadow:none!important}.birdlab-trackway-study button,.birdlab-trackway-study input[type=range],.birdlab-trackway-study select{min-height:44px;min-width:44px}.birdlab-trackway-field>span{flex-wrap:wrap}.birdlab-trackway-inspector>label:last-child{min-height:44px;display:flex;align-items:center;gap:8px}.birdlab-trackway-inspector input[type=checkbox]{width:24px;height:24px;flex-shrink:0}.birdlab-trackway-study button[aria-disabled=true]{opacity:.55;cursor:default}.birdlab-trackway-readings{margin:0}.birdlab-trackway-readings dt{font-size:11px;line-height:1.5}.birdlab-trackway-readings dd{margin:0}.birdlab-trackway-readings>div{min-width:0}.birdlab-trackway-help{margin:0 16px 14px;font-size:12px;line-height:1.7}.birdlab-trackway-status:not(:empty){margin:0 16px 14px;padding:12px;border-left:3px solid #875012;background:#edf0df;font-size:13px;line-height:1.7}.birdlab-trackway-data{margin:0 16px 16px;padding:12px;border:1px solid #8c8167;border-radius:10px;background:#fffcef}.birdlab-trackway-data summary,.birdlab-trackway-source summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:750}.birdlab-trackway-data table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.6}.birdlab-trackway-data caption{text-align:left;padding:12px 0}.birdlab-trackway-data th,.birdlab-trackway-data td{text-align:left;padding:10px 5px;border-bottom:1px solid #b7a17a;overflow-wrap:anywhere}.birdlab-trackway-data td+td{border-left:1px dashed #8c8167}@media(forced-colors:active){.birdlab-trackway-study,.birdlab-trackway-study *{color:CanvasText!important;border-color:CanvasText!important;box-shadow:none!important}.birdlab-trackway-study,.birdlab-trackway-study :is(header,div,p,figure,figcaption,details,label){background:Canvas!important}.birdlab-trackway-study button,.birdlab-trackway-study select{color:ButtonText!important;background:ButtonFace!important}.birdlab-trackway-study button[aria-pressed=true]{border:3px solid Highlight!important}.birdlab-trackway-study :is(button,input,select,summary,a):focus-visible{outline-color:Highlight!important}.birdlab-trackway-study svg{background:Canvas;forced-color-adjust:none}.birdlab-trackway-study svg text{fill:CanvasText!important}.birdlab-trackway-study svg :is(rect,circle,ellipse,path,polygon){fill:Canvas;stroke:CanvasText}.birdlab-trackway-study svg [fill=none]{fill:none}.birdlab-trackway-study svg line{stroke:CanvasText}.birdlab-trackway-study [data-trackway-facing]{stroke:Highlight;stroke-width:4}.birdlab-trackway-study [data-trackway-contact][data-selected=true]>circle{stroke:Highlight;stroke-width:3}.birdlab-trackway-study [data-trackway-measure]{stroke:CanvasText;stroke-width:4}.birdlab-trackway-legend i{background:none!important;border-top:3px solid CanvasText}.birdlab-trackway-legend span:nth-child(3) i{border-top-style:dashed}}"),
       h('header',{className:'birdlab-trackway-head'},h('small',null,'TRACKWAY GEOMETRY / FOUR AUTHORED CONTACTS'),h('h3',{id:'birdlab-trackway-title'},'Read the gaps between prints.'),h('p',null,'Separate forward spacing, same-foot stride, and diagonal distance. Change one feature of the constructed trail; inspect a contact and compare frozen conditions. These are drawing ratios, not a measured gait.'),h('p',null,props.directionNote)),
       h('div',{className:'birdlab-trackway-controls'},range('step','Forward step spacing',.75,3,.25,' L'),range('gauge','Heel-center track gauge',0,1.5,.25,' L'),range('toe','Toe-out from forward',-30,30,5,'')),
       h('div',{className:'birdlab-trackway-inspector'},h('label',{htmlFor:'birdlab-trackway-contact'},'Inspect the same contact'),h('select',{id:'birdlab-trackway-contact',value:contact,'aria-describedby':'birdlab-trackway-help',onChange:function(e){inspect(Number(e.target.value));}},[0,1,2,3].map(function(i){return h('option',{key:i,value:i},'Contact '+(i+1)+' · '+side(i));})),h('label',null,h('input',{type:'checkbox',checked:guides,'data-trackway-guides':'',onChange:function(e){setGuides(e.target.checked);setNotice(e.target.checked?'Measurement guides shown.':'Measurement guides hidden. Measurements remain available.');}}),' Show measurement guides')),
@@ -18072,11 +19467,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }
     function control(key,label,min,max,step){var id='birdlab-heat-'+key;return h('label',{className:'birdlab-heat-control',htmlFor:id},h('span',null,label,h('output',{htmlFor:id,'aria-hidden':'true'},n(model[key])+' W/K')),h('input',{id:id,'aria-label':label,'aria-valuetext':__alloAriaFill(__alloT('stem.birdlab.a11y_watts_per_kelvin', '{value1} watts per kelvin'), { value1: n(model[key]) }),type:'range',min:min,max:max,step:step,value:model[key],onChange:function(e){edit(key,Number(e.target.value));}}));}
     return h('section',{'data-birdlab-heat-study':'','data-heat-position':position,className:'birdlab-heat-study'+(pin?' birdlab-heat-has-pin':''),'aria-labelledby':'birdlab-heat-title'},
-      h('style',null,'.birdlab-heat-study{container-type:inline-size;margin:16px 0 22px;border:1px solid #a7b4a3;border-radius:14px;background:#e9eee2;color:#35564c;overflow:hidden}.birdlab-heat-study *{box-sizing:border-box}.birdlab-heat-head{padding:17px 16px 12px}.birdlab-heat-head small{font-size:11px;letter-spacing:.1em;font-weight:800}.birdlab-heat-head h2{font-size:26px;line-height:1.2;font-weight:850;margin:6px 0 10px}.birdlab-heat-head p{font-size:13px;line-height:1.65;margin:6px 0}.birdlab-heat-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:12px;padding:0 13px 14px}.birdlab-heat-conditions{display:grid;gap:12px;min-width:0}.birdlab-heat-condition{margin:0;border:1px solid #a4b6a3;border-radius:11px;overflow:hidden;background:#faf6e9;min-width:0}.birdlab-heat-condition figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;padding:11px 12px;background:#355e51;color:#fff8e2;font-size:12px;line-height:1.55}.birdlab-heat-condition svg{display:block;width:100%;height:auto;overflow:visible}.birdlab-heat-condition text{font-family:inherit}.birdlab-heat-caption{margin:10px 12px;font-size:12px;line-height:1.65}.birdlab-heat-legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:9px 12px;font-size:12px;font-weight:750;border-top:1px solid #c5c9b1}.birdlab-heat-readings{padding:5px 11px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.birdlab-heat-readings>div{padding:10px 9px;border:1px solid #bdc3a5;border-radius:8px;background:#f0ecda;min-width:0}.birdlab-heat-readings span{display:block;font-size:11px;line-height:1.5}.birdlab-heat-readings strong{display:block;font-size:17px;line-height:1.4;margin-top:4px;font-variant-numeric:tabular-nums}.birdlab-heat-controls{min-width:0;display:flex;flex-direction:column;gap:11px;align-self:start}.birdlab-heat-panel{min-width:0;padding:12px;border:1px solid #a7b8a5;border-radius:10px;background:#dde8db}.birdlab-heat-panel h3{font-size:14px;font-weight:800;margin:0 0 10px}.birdlab-heat-panel p,.birdlab-heat-question p,.birdlab-heat-notes p{font-size:12px;line-height:1.65;margin:7px 0}.birdlab-heat-control{display:block;font-size:12px;line-height:1.6;margin:0 0 12px}.birdlab-heat-control>span{display:flex;gap:6px;justify-content:space-between;font-weight:750}.birdlab-heat-control output{white-space:nowrap}.birdlab-heat-control input{display:block;width:100%;min-height:44px;margin:6px 0 0;accent-color:#4d725b}.birdlab-heat-actions{display:flex;flex-wrap:wrap;gap:7px}.birdlab-heat-study button{font:inherit;font-size:12px;font-weight:750;line-height:1.4;min-height:44px;min-width:44px;max-width:100%;padding:9px 11px;border:1px solid #96a88b;border-radius:8px;color:#355b4c;background:#fff7df;cursor:pointer}.birdlab-heat-study button:hover{background:#d2dfcc}.birdlab-heat-study button:disabled{opacity:.55;cursor:default}.birdlab-heat-study button[aria-pressed=true]{color:#fff7df;background:#3b6755}.birdlab-heat-study :is(button,input,[role=slider]):focus-visible{outline:3px solid #9d5e2d;outline-offset:3px}.birdlab-heat-question,.birdlab-heat-notes{padding:13px 15px;border-top:1px solid #bdc7af;background:#e8eddb}.birdlab-heat-feedback{padding-top:8px;font-size:12px;line-height:1.65}.birdlab-heat-notes{font-size:12px;line-height:1.65}.birdlab-heat-notes summary{font-weight:800;cursor:pointer}.birdlab-heat-notes a{color:#245d65;text-decoration:underline}.birdlab-heat-has-pin .birdlab-heat-layout{grid-template-columns:1fr}.birdlab-heat-has-pin .birdlab-heat-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.birdlab-heat-has-pin .birdlab-heat-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}@container(max-width:700px){.birdlab-heat-layout,.birdlab-heat-has-pin .birdlab-heat-conditions,.birdlab-heat-has-pin .birdlab-heat-controls{grid-template-columns:1fr}.birdlab-heat-controls{display:grid}.birdlab-heat-condition text{font-size:26px}}@container(max-width:430px){.birdlab-heat-head{padding:15px 12px 10px}.birdlab-heat-head h2{font-size:24px}.birdlab-heat-layout{padding:0 9px 12px}.birdlab-heat-readings{grid-template-columns:1fr}}'),
+      h('style',null,'.birdlab-heat-study{container-type:inline-size;margin:16px 0 22px;border:1px solid #a7b4a3;border-radius:14px;background:#e9eee2;color:#35564c;overflow:hidden}.birdlab-heat-study *{box-sizing:border-box}.birdlab-heat-head{padding:17px 16px 12px}.birdlab-heat-head small{font-size:11px;letter-spacing:.1em;font-weight:800}.birdlab-heat-head h2{font-size:26px;line-height:1.2;font-weight:850;margin:6px 0 10px}.birdlab-heat-head p{font-size:13px;line-height:1.65;margin:6px 0}.birdlab-heat-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(min(100%,260px),.75fr);gap:12px;padding:0 13px 14px}.birdlab-heat-conditions{display:grid;gap:12px;min-width:0}.birdlab-heat-condition{margin:0;border:1px solid #a4b6a3;border-radius:11px;overflow:hidden;background:#faf6e9;min-width:0}.birdlab-heat-condition figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;padding:11px 12px;background:#355e51;color:#fff8e2;font-size:12px;line-height:1.55}.birdlab-heat-condition svg{display:block;width:100%;height:auto;overflow:visible}.birdlab-heat-condition text{font-family:inherit}.birdlab-heat-caption{margin:10px 12px;font-size:12px;line-height:1.65}.birdlab-heat-legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:9px 12px;font-size:12px;font-weight:750;border-top:1px solid #c5c9b1}.birdlab-heat-readings{padding:5px 11px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.birdlab-heat-readings>div{padding:10px 9px;border:1px solid #bdc3a5;border-radius:8px;background:#f0ecda;min-width:0}.birdlab-heat-readings span{display:block;font-size:11px;line-height:1.5}.birdlab-heat-readings strong{display:block;font-size:17px;line-height:1.4;margin-top:4px;font-variant-numeric:tabular-nums}.birdlab-heat-controls{min-width:0;display:flex;flex-direction:column;gap:11px;align-self:start}.birdlab-heat-panel{min-width:0;padding:12px;border:1px solid #a7b8a5;border-radius:10px;background:#dde8db}.birdlab-heat-panel h3{font-size:14px;font-weight:800;margin:0 0 10px}.birdlab-heat-panel p,.birdlab-heat-question p,.birdlab-heat-notes p{font-size:12px;line-height:1.65;margin:7px 0}.birdlab-heat-control{display:block;font-size:12px;line-height:1.6;margin:0 0 12px}.birdlab-heat-control>span{display:flex;gap:6px;justify-content:space-between;font-weight:750}.birdlab-heat-control output{white-space:nowrap}.birdlab-heat-control input{display:block;width:100%;min-height:44px;margin:6px 0 0;accent-color:#4d725b}.birdlab-heat-actions{display:flex;flex-wrap:wrap;gap:7px}.birdlab-heat-study button{font:inherit;font-size:12px;font-weight:750;line-height:1.4;min-height:44px;min-width:44px;max-width:100%;padding:9px 11px;border:1px solid #96a88b;border-radius:8px;color:#355b4c;background:#fff7df;cursor:pointer}.birdlab-heat-study button:hover{background:#d2dfcc}.birdlab-heat-study button:disabled{opacity:.55;cursor:default}.birdlab-heat-study button[aria-pressed=true]{color:#fff7df;background:#3b6755}.birdlab-heat-study :is(button,input,[role=slider]):focus-visible{outline:3px solid #9d5e2d;outline-offset:3px}.birdlab-heat-question,.birdlab-heat-notes{padding:13px 15px;border-top:1px solid #bdc7af;background:#e8eddb}.birdlab-heat-feedback{padding-top:8px;font-size:12px;line-height:1.65}.birdlab-heat-notes{font-size:12px;line-height:1.65}.birdlab-heat-notes summary{font-weight:800;cursor:pointer}.birdlab-heat-notes a{color:#245d65;text-decoration:underline}.birdlab-heat-has-pin .birdlab-heat-layout{grid-template-columns:1fr}.birdlab-heat-has-pin .birdlab-heat-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.birdlab-heat-has-pin .birdlab-heat-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}@container(max-width:700px){.birdlab-heat-layout,.birdlab-heat-has-pin .birdlab-heat-conditions,.birdlab-heat-has-pin .birdlab-heat-controls{grid-template-columns:1fr}.birdlab-heat-controls{display:grid}.birdlab-heat-condition text{font-size:26px}}@container(max-width:430px){.birdlab-heat-head{padding:15px 12px 10px}.birdlab-heat-head h2{font-size:24px}.birdlab-heat-layout{padding:0 9px 12px}.birdlab-heat-readings{grid-template-columns:1fr}}'),
       h('style',null,".birdlab-heat-study{overflow-wrap:anywhere}.birdlab-heat-study :is(button,input,summary,a,[role=slider]):focus-visible{outline:3px solid #875012!important;outline-offset:3px;box-shadow:none!important}.birdlab-heat-study button[aria-disabled=true]{opacity:.55;cursor:default}.birdlab-heat-control>span{flex-wrap:wrap}.birdlab-heat-readings{margin:0}.birdlab-heat-readings dt{font-size:11px;line-height:1.5}.birdlab-heat-readings dd{margin:0}.birdlab-heat-data{margin:0 13px 14px;padding:12px;border:1px solid #929774;border-radius:10px;background:#faf6e9}.birdlab-heat-data summary,.birdlab-heat-notes summary{min-height:44px;padding:10px 0;font-weight:750;cursor:pointer}.birdlab-heat-data table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.6}.birdlab-heat-data caption{text-align:left;padding:12px 0;line-height:1.6}.birdlab-heat-data th,.birdlab-heat-data td{padding:10px 5px;text-align:left;border-bottom:1px solid #9a9b78;overflow-wrap:anywhere}.birdlab-heat-data td+td{border-left:1px dashed #9a9b78}.birdlab-heat-data th:first-child{width:38%}.birdlab-heat-data button{padding:8px}.birdlab-heat-cell-note{display:block;margin-top:6px}.birdlab-heat-extra-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 13px 14px}.birdlab-heat-notice{margin:0}.birdlab-heat-notice:not(:empty){margin:0 13px 14px;padding:12px;border-left:3px solid #875012;background:#faf6e9;font-size:13px;line-height:1.7}.birdlab-heat-color-note{margin:0 13px 14px;font-size:12px;line-height:1.7}.birdlab-heat-study svg,.birdlab-heat-study svg *{animation:none!important;transition:none!important}@container (max-width:430px){.birdlab-heat-data{margin:0 9px 12px;padding:8px}[data-heat-samples] th:first-child{width:25%}}@media(forced-colors:active){.birdlab-heat-study,.birdlab-heat-study *{color:CanvasText!important;border-color:CanvasText!important}.birdlab-heat-study,.birdlab-heat-condition,.birdlab-heat-condition figcaption,.birdlab-heat-panel,.birdlab-heat-readings>div,.birdlab-heat-question,.birdlab-heat-notes,.birdlab-heat-data,.birdlab-heat-notice:not(:empty){background:Canvas!important}.birdlab-heat-study button{background:ButtonFace!important;color:ButtonText!important}.birdlab-heat-study button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}.birdlab-heat-study :is(button,input,summary,a,[role=slider]):focus-visible{outline-color:Highlight!important}.birdlab-heat-study svg{forced-color-adjust:none;background:Canvas}.birdlab-heat-study svg rect{fill:Canvas!important}.birdlab-heat-study svg text{fill:CanvasText!important}.birdlab-heat-study svg [stroke]{stroke:CanvasText!important}.birdlab-heat-study svg [data-heat-strip]{fill:CanvasText!important;fill-opacity:var(--heat-level)}.birdlab-heat-study [data-heat-channels] svg,.birdlab-heat-study [data-heat-channels]>path{fill:Canvas!important}.birdlab-heat-study svg [data-heat-direction]{stroke:CanvasText!important;filter:drop-shadow(1px 0 0 Canvas) drop-shadow(-1px 0 0 Canvas) drop-shadow(0 1px 0 Canvas) drop-shadow(0 -1px 0 Canvas)}.birdlab-heat-study svg [data-heat-channel-point]{fill:Canvas!important;stroke:Highlight!important}.birdlab-heat-study svg [data-heat-channel-probe],.birdlab-heat-study svg [data-heat-probe-line],.birdlab-heat-study svg [data-heat-gap-probe]{stroke:Highlight!important}.birdlab-heat-study svg [data-heat-hot-point]{fill:Canvas!important;stroke:CanvasText!important}.birdlab-heat-study svg [data-heat-cold-point]{fill:CanvasText!important;stroke:Canvas!important}.birdlab-heat-study svg [data-heat-grip]{fill:Canvas!important;stroke:Highlight!important}.birdlab-heat-study [data-heat-graph=current] [data-heat-gap-area]{fill:url(#birdlab-heat-gap-current)!important;opacity:1}.birdlab-heat-study [data-heat-graph=pinned] [data-heat-gap-area]{fill:url(#birdlab-heat-gap-pinned)!important;opacity:1}}"),
       h('header',{className:'birdlab-heat-head'},h('small',null,'THERMOREGULATION CONTEXT / HEAT EXCHANGE STUDIO'),h('h2',{id:'birdlab-heat-title'},'Opposite directions. A warmer return.'),h('p',null,'Compare two ideal streams exchanging heat through a wall. Drag the purple position probe: channel colors, local heat transfer and temperature profiles stay linked. Freeze the complete exchanger, then change one condition.'),h('p',null,'The streams are a physical teaching model, not a bird’s vessels. Their fixed inlet temperatures of 40°C and 5°C are authored examples; moving the probe inspects space, not time.')),
       h('div',{className:'birdlab-heat-layout'},h('div',{className:'birdlab-heat-conditions'},figure(model,'current'),pin?figure(pin,'pinned'):null),h('div',{className:'birdlab-heat-controls'},
-        h('div',{className:'birdlab-heat-panel'},h('h3',null,'Build an ideal exchanger'),control('conductance','Total conductance UA',0,8,.25),control('capacity','Each stream’s capacity rate C',1,4,.25),h('div',{className:'birdlab-heat-actions',role:'group','aria-label':__alloT("stem.birdlab.a11y_choose_stream_arrangement", "Choose stream arrangement")},h('button',{type:'button','data-heat-flow-button':'counter','aria-pressed':model.flow==='counter',onClick:function(){edit('flow','counter','Opposite flow selected.');}},'Opposite flow'),h('button',{type:'button','data-heat-flow-button':'parallel','aria-pressed':model.flow==='parallel',onClick:function(){edit('flow','parallel','Matching flow selected.');}},'Matching flow')),h('p',null,'Capacity rate means mass flow rate × specific heat, in W/K. The two rates are always equal. UA includes the entire wall; its conductance is distributed uniformly along x.')),
+        h('details',{className:'birdlab-inspector-drawer','data-birdlab-inspector-drawer':'heat-sliders',open:true},
+          h('summary',{style:{minHeight:44}},'Exchanger Conductance & Capacity Sliders'),
+          h('div',{className:'birdlab-heat-panel'},h('h3',null,'Build an ideal exchanger'),control('conductance','Total conductance UA',0,8,.25),control('capacity','Each stream’s capacity rate C',1,4,.25),h('div',{className:'birdlab-heat-actions',role:'group','aria-label':__alloT("stem.birdlab.a11y_choose_stream_arrangement", "Choose stream arrangement")},h('button',{type:'button','data-heat-flow-button':'counter','aria-pressed':model.flow==='counter',onClick:function(){edit('flow','counter','Opposite flow selected.');}},'Opposite flow'),h('button',{type:'button','data-heat-flow-button':'parallel','aria-pressed':model.flow==='parallel',onClick:function(){edit('flow','parallel','Matching flow selected.');}},'Matching flow')),h('p',null,'Capacity rate means mass flow rate × specific heat, in W/K. The two rates are always equal. UA includes the entire wall; its conductance is distributed uniformly along x.'))),
         h('div',{className:'birdlab-heat-panel'},h('h3',null,'Inspect the same position'),h('label',{className:'birdlab-heat-control',htmlFor:'birdlab-heat-position'},h('span',null,__alloT("stem.birdlab.a11y_spatial_fraction_x", 'Spatial fraction x'),h('output',{htmlFor:'birdlab-heat-position','aria-hidden':'true'},n(position))),h('input',{id:'birdlab-heat-position','aria-label':__alloT("stem.birdlab.a11y_spatial_fraction_x", 'Spatial fraction x'),'aria-valuetext':n(position)+' of exchanger length','aria-describedby':'birdlab-heat-help',type:'range',min:0,max:1,step:.01,value:position,onChange:function(e){inspect(Number(e.target.value));}})),h('div',{className:'birdlab-heat-actions'},h('button',{type:'button','data-heat-nudge':'back','aria-disabled':String(position<=0),onClick:function(){if(position>0)selectPosition(position-.01);}},'← 0.01 x'),h('button',{type:'button','data-heat-nudge':'next','aria-disabled':String(position>=1),onClick:function(){if(position<1)selectPosition(position+.01);}},'0.01 x →')),h('p',{id:'birdlab-heat-help'},'Drag the graph handle horizontally. Arrow keys change x by 0.01, Page Up/Down by 0.10; Home/End select bounds. Escape or an interrupted drag restores the starting position. The range, step buttons and sample table give the same control. x increases along hot flow; the counterflow cold inlet is at x = 1.')),
         h('div',{className:'birdlab-heat-panel'},h('h3',null,'Keep a complete comparison'),h('div',{className:'birdlab-heat-actions'},h('button',{type:'button','data-heat-pin':'',onClick:function(){setPin(Object.assign({},model));report('Complete exchanger frozen.',model,position,model);}},pin?'Replace frozen exchanger':'Freeze exchanger'),h('button',{type:'button','data-heat-reset':'',onClick:function(){setModel(Object.assign({},initial));setAnswer(null);report('Exchanger reset; shared position preserved.',initial,position,pin);}},'Reset exchanger'),h('button',{type:'button','data-heat-clear':'',disabled:!pin,onClick:function(e){var input=e.currentTarget.closest('[data-birdlab-heat-study]').querySelector('#birdlab-heat-position');if(input)input.focus();setPin(null);setNotice('Frozen exchanger cleared. Current settings and shared position are unchanged.');}},'Clear frozen exchanger')),h('p',null,'Each experiment first restores conductance, both capacity rates and arrangement from the frozen exchanger. Spatial position stays shared.'),h('div',{className:'birdlab-heat-actions'},h('button',{type:'button','data-heat-experiment':'conductance',disabled:!pin||pin.conductance>4,onClick:function(){experiment('conductance');}},'Double conductance'),h('button',{type:'button','data-heat-experiment':'capacity',disabled:!pin||pin.capacity>2,onClick:function(){experiment('capacity');}},'Double capacity rates'),h('button',{type:'button','data-heat-experiment':'flow',disabled:!pin,onClick:function(){experiment('flow');}},'Reverse cold flow'))))),
       h('div',{className:'birdlab-heat-extra-actions'},h('button',{type:'button','data-heat-read':'',onClick:function(){report('Measurements read.',model,position,pin);}},'Read current measurements'),pin?h('button',{type:'button','data-heat-restore':'',onClick:function(){setModel(Object.assign({},pin));report('Frozen exchanger restored; shared position preserved.',pin,position,pin);}},'Restore frozen exchanger'):null),
@@ -18143,11 +19540,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }
     function control(key,label,min,max,step,unit,places){var id='birdlab-float-'+key;return h('label',{className:'birdlab-float-control',htmlFor:id},h('span',null,label,h('output',{htmlFor:id,'aria-hidden':'true'},n(model[key],places)+' '+unit)),h('input',{id:id,type:'range','aria-label':label,'aria-valuetext':n(model[key],places)+' '+({mass:'kilograms',width:'metres',height:'metres',density:'kilograms per cubic metre'}[key]),min:min,max:max,step:step,value:model[key],onChange:function(e){edit(key,Number(e.target.value));}}));}
     return h('section',{'data-birdlab-float-study':'','data-float-draft':draft,className:'birdlab-float-study'+(pin?' birdlab-float-has-pin':''),'aria-labelledby':'birdlab-float-title'},
-      h('style',null,'.birdlab-float-study{container-type:inline-size;margin:16px 0 22px;background:#edf0e2;border:1px solid #9bb4a2;border-radius:14px;overflow:hidden;color:#31574d}.birdlab-float-study *{box-sizing:border-box}.birdlab-float-head{padding:17px 16px 12px}.birdlab-float-head small{font-size:11px;letter-spacing:.1em;font-weight:800}.birdlab-float-head h2{font-size:26px;line-height:1.2;font-weight:850;margin:6px 0 10px}.birdlab-float-head p{font-size:13px;line-height:1.65;margin:6px 0}.birdlab-float-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:12px;padding:0 13px 14px}.birdlab-float-conditions{display:grid;gap:12px;min-width:0}.birdlab-float-condition{margin:0;background:#faf7e7;border:1px solid #a2b9ae;border-radius:11px;overflow:hidden;min-width:0}.birdlab-float-condition figcaption{display:flex;gap:5px 12px;flex-wrap:wrap;justify-content:space-between;padding:11px 12px;background:#355f54;color:#fff8dd;font-size:12px;line-height:1.55}.birdlab-float-condition svg{display:block;width:100%;height:auto;overflow:visible}.birdlab-float-condition text{font-family:inherit}.birdlab-float-caption{font-size:12px;line-height:1.65;margin:10px 12px}.birdlab-float-legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:9px 12px;font-size:12px;font-weight:750;border-top:1px solid #c3c6ac}.birdlab-float-readings{padding:5px 11px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.birdlab-float-readings>div{padding:10px 9px;border:1px solid #bdc3a5;background:#f2efdb;border-radius:8px;min-width:0}.birdlab-float-readings span{display:block;font-size:11px;line-height:1.5}.birdlab-float-readings strong{display:block;font-size:17px;line-height:1.4;margin-top:4px;font-variant-numeric:tabular-nums}.birdlab-float-controls{min-width:0;display:flex;flex-direction:column;gap:11px;align-self:start}.birdlab-float-panel{min-width:0;padding:12px;background:#dfe9db;border:1px solid #a4b9a7;border-radius:10px}.birdlab-float-panel h3{font-size:14px;font-weight:800;margin:0 0 10px}.birdlab-float-panel p,.birdlab-float-question p,.birdlab-float-notes p{font-size:12px;line-height:1.65;margin:7px 0}.birdlab-float-control{display:block;font-size:12px;line-height:1.6;margin:0 0 12px}.birdlab-float-control>span{display:flex;gap:6px;justify-content:space-between;font-weight:750}.birdlab-float-control output{white-space:nowrap}.birdlab-float-control input{display:block;width:100%;min-height:44px;margin:6px 0 0;accent-color:#356b61}.birdlab-float-actions{display:flex;flex-wrap:wrap;gap:7px}.birdlab-float-study button{font:inherit;font-size:12px;font-weight:750;line-height:1.4;min-height:44px;min-width:44px;max-width:100%;padding:9px 11px;color:#315951;background:#fff8df;border:1px solid #92a88c;border-radius:8px;cursor:pointer}.birdlab-float-study button:hover{background:#d1e1d0}.birdlab-float-study button:disabled{opacity:.55;cursor:default}.birdlab-float-study button[aria-pressed=true]{background:#35695c;color:#fff8df}.birdlab-float-study :is(button,input,[role=slider]):focus-visible{outline:3px solid #9c5a28;outline-offset:3px}.birdlab-float-question,.birdlab-float-notes{padding:13px 15px;border-top:1px solid #bdc6ac;background:#e9eddb}.birdlab-float-feedback{padding-top:8px;font-size:12px;line-height:1.65}.birdlab-float-notes{font-size:12px;line-height:1.65}.birdlab-float-notes summary{font-weight:800;cursor:pointer}.birdlab-float-notes a{color:#235e67;text-decoration:underline}.birdlab-float-has-pin .birdlab-float-layout{grid-template-columns:1fr}.birdlab-float-has-pin .birdlab-float-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.birdlab-float-has-pin .birdlab-float-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}@container(max-width:700px){.birdlab-float-layout,.birdlab-float-has-pin .birdlab-float-conditions,.birdlab-float-has-pin .birdlab-float-controls{grid-template-columns:1fr}.birdlab-float-controls{display:grid}.birdlab-float-condition text{font-size:26px}}@container(max-width:430px){.birdlab-float-head{padding:15px 12px 10px}.birdlab-float-head h2{font-size:24px}.birdlab-float-layout{padding:0 9px 12px}.birdlab-float-readings{grid-template-columns:1fr}}'),
+      h('style',null,'.birdlab-float-study{container-type:inline-size;margin:16px 0 22px;background:#edf0e2;border:1px solid #9bb4a2;border-radius:14px;overflow:hidden;color:#31574d}.birdlab-float-study *{box-sizing:border-box}.birdlab-float-head{padding:17px 16px 12px}.birdlab-float-head small{font-size:11px;letter-spacing:.1em;font-weight:800}.birdlab-float-head h2{font-size:26px;line-height:1.2;font-weight:850;margin:6px 0 10px}.birdlab-float-head p{font-size:13px;line-height:1.65;margin:6px 0}.birdlab-float-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(min(100%,260px),.75fr);gap:12px;padding:0 13px 14px}.birdlab-float-conditions{display:grid;gap:12px;min-width:0}.birdlab-float-condition{margin:0;background:#faf7e7;border:1px solid #a2b9ae;border-radius:11px;overflow:hidden;min-width:0}.birdlab-float-condition figcaption{display:flex;gap:5px 12px;flex-wrap:wrap;justify-content:space-between;padding:11px 12px;background:#355f54;color:#fff8dd;font-size:12px;line-height:1.55}.birdlab-float-condition svg{display:block;width:100%;height:auto;overflow:visible}.birdlab-float-condition text{font-family:inherit}.birdlab-float-caption{font-size:12px;line-height:1.65;margin:10px 12px}.birdlab-float-legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:9px 12px;font-size:12px;font-weight:750;border-top:1px solid #c3c6ac}.birdlab-float-readings{padding:5px 11px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.birdlab-float-readings>div{padding:10px 9px;border:1px solid #bdc3a5;background:#f2efdb;border-radius:8px;min-width:0}.birdlab-float-readings span{display:block;font-size:11px;line-height:1.5}.birdlab-float-readings strong{display:block;font-size:17px;line-height:1.4;margin-top:4px;font-variant-numeric:tabular-nums}.birdlab-float-controls{min-width:0;display:flex;flex-direction:column;gap:11px;align-self:start}.birdlab-float-panel{min-width:0;padding:12px;background:#dfe9db;border:1px solid #a4b9a7;border-radius:10px}.birdlab-float-panel h3{font-size:14px;font-weight:800;margin:0 0 10px}.birdlab-float-panel p,.birdlab-float-question p,.birdlab-float-notes p{font-size:12px;line-height:1.65;margin:7px 0}.birdlab-float-control{display:block;font-size:12px;line-height:1.6;margin:0 0 12px}.birdlab-float-control>span{display:flex;gap:6px;justify-content:space-between;font-weight:750}.birdlab-float-control output{white-space:nowrap}.birdlab-float-control input{display:block;width:100%;min-height:44px;margin:6px 0 0;accent-color:#356b61}.birdlab-float-actions{display:flex;flex-wrap:wrap;gap:7px}.birdlab-float-study button{font:inherit;font-size:12px;font-weight:750;line-height:1.4;min-height:44px;min-width:44px;max-width:100%;padding:9px 11px;color:#315951;background:#fff8df;border:1px solid #92a88c;border-radius:8px;cursor:pointer}.birdlab-float-study button:hover{background:#d1e1d0}.birdlab-float-study button:disabled{opacity:.55;cursor:default}.birdlab-float-study button[aria-pressed=true]{background:#35695c;color:#fff8df}.birdlab-float-study :is(button,input,[role=slider]):focus-visible{outline:3px solid #9c5a28;outline-offset:3px}.birdlab-float-question,.birdlab-float-notes{padding:13px 15px;border-top:1px solid #bdc6ac;background:#e9eddb}.birdlab-float-feedback{padding-top:8px;font-size:12px;line-height:1.65}.birdlab-float-notes{font-size:12px;line-height:1.65}.birdlab-float-notes summary{font-weight:800;cursor:pointer}.birdlab-float-notes a{color:#235e67;text-decoration:underline}.birdlab-float-has-pin .birdlab-float-layout{grid-template-columns:1fr}.birdlab-float-has-pin .birdlab-float-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.birdlab-float-has-pin .birdlab-float-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}@container(max-width:700px){.birdlab-float-layout,.birdlab-float-has-pin .birdlab-float-conditions,.birdlab-float-has-pin .birdlab-float-controls{grid-template-columns:1fr}.birdlab-float-controls{display:grid}.birdlab-float-condition text{font-size:26px}}@container(max-width:430px){.birdlab-float-head{padding:15px 12px 10px}.birdlab-float-head h2{font-size:24px}.birdlab-float-layout{padding:0 9px 12px}.birdlab-float-readings{grid-template-columns:1fr}}'),
       h('style',null,".birdlab-float-study{overflow-wrap:anywhere}.birdlab-float-study :is(button,input,summary,a,[role=slider]):focus-visible{outline:3px solid #875012!important;outline-offset:3px;box-shadow:none!important}.birdlab-float-study [data-float-nudge]{opacity:1!important;transition:none!important}.birdlab-float-study button[aria-disabled=true]{border-style:dashed;cursor:default}.birdlab-float-control>span{flex-wrap:wrap}.birdlab-float-readings{margin:0}.birdlab-float-readings dt{font-size:11px;line-height:1.5}.birdlab-float-readings dd{margin:0}.birdlab-float-data{margin:0 13px 14px;padding:12px;border:1px solid #929774;border-radius:10px;background:#faf7e7}.birdlab-float-data summary,.birdlab-float-notes summary{min-height:44px;padding:10px 0;font-weight:750;cursor:pointer}.birdlab-float-data table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.6}.birdlab-float-data caption{text-align:left;padding:12px 0;line-height:1.6}.birdlab-float-data th,.birdlab-float-data td{padding:10px 5px;text-align:left;border-bottom:1px solid #9a9b78;overflow-wrap:anywhere}.birdlab-float-data td+td{border-left:1px dashed #9a9b78}.birdlab-float-data th:first-child{width:38%}.birdlab-float-data td span{display:block}.birdlab-float-data button{padding:8px 3px}.birdlab-float-extra-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 13px 14px}.birdlab-float-notice{margin:0}.birdlab-float-notice:not(:empty){margin:0 13px 14px;padding:12px;border-left:3px solid #875012;background:#faf7e7;font-size:13px;line-height:1.7}.birdlab-float-color-note{margin:0 13px 14px;font-size:12px;line-height:1.7}.birdlab-float-study svg,.birdlab-float-study svg *{animation:none!important;transition:none!important}@container(max-width:430px){.birdlab-float-data{margin:0 9px 12px;padding:8px}[data-float-samples] th:first-child{width:25%}}@media(forced-colors:active){.birdlab-float-study,.birdlab-float-study *{color:CanvasText!important;border-color:CanvasText!important}.birdlab-float-study,.birdlab-float-condition,.birdlab-float-condition figcaption,.birdlab-float-panel,.birdlab-float-readings>div,.birdlab-float-question,.birdlab-float-notes,.birdlab-float-data,.birdlab-float-notice:not(:empty){background:Canvas!important}.birdlab-float-study button{background:ButtonFace!important;color:ButtonText!important}.birdlab-float-study button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}.birdlab-float-study :is(button,input,summary,a,[role=slider]):focus-visible{outline-color:Highlight!important}.birdlab-float-study svg{forced-color-adjust:none;background:Canvas}.birdlab-float-study svg rect:not([fill=none]){fill:Canvas!important}.birdlab-float-study svg text{fill:CanvasText!important}.birdlab-float-study svg [stroke]{stroke:CanvasText!important}.birdlab-float-study [data-float-cutaway]>path:not([stroke]){fill:Canvas!important}.birdlab-float-study svg rect[data-float-displaced=current]{fill:url(#birdlab-float-wet-current)!important;opacity:1}.birdlab-float-study svg rect[data-float-displaced=pinned]{fill:url(#birdlab-float-wet-pinned)!important;opacity:1}.birdlab-float-study svg circle:not([data-float-hit]){fill:Canvas!important}.birdlab-float-study svg [data-float-probe-line],.birdlab-float-study svg [data-float-draft-line],.birdlab-float-study svg [data-float-grip]{stroke:Highlight!important}.birdlab-float-study [data-float-equilibrium]{stroke-width:4!important}.birdlab-float-study svg circle[data-float-support-point]{fill:CanvasText!important;stroke:Canvas!important}}"),
       h('header',{className:'birdlab-float-head'},h('small',null,'WATERFOWL CONTEXT / A MODEL OF FLOATING'),h('h2',{id:'birdlab-float-title'},'How much fluid makes a balance?'),h('p',null,'Explore buoyancy with a sealed rectangular shape. Move the purple draft probe: the cutaway shows displaced fluid while the graph compares its weight with the shape’s weight. Freeze every physical condition, then change one input.'),h('p',null,'The inspection depth is imposed, not animated motion. This ideal prism is not a duck body; the species plates below remain a separate identification activity.')),
       h('div',{className:'birdlab-float-layout'},h('div',{className:'birdlab-float-conditions'},figure(model,'current'),pin?figure(pin,'pinned'):null),h('div',{className:'birdlab-float-controls'},
-        h('div',{className:'birdlab-float-panel'},h('h3',null,'Build a sealed shape'),control('mass','Shape mass',.5,8,.25,'kg',2),control('width','Shape width',.1,.3,.025,'m',3),control('height','Shape height',.05,.15,.025,'m',3),control('density','Fluid density',800,1200,25,'kg/m³',0),h('p',null,'Length stays 0.200 m. Mass and dimensions are independent inputs; the entire shape remains watertight and rigid.')),
+        h('details',{className:'birdlab-inspector-drawer','data-birdlab-inspector-drawer':'float-sliders',open:true},
+          h('summary',{style:{minHeight:44}},'Shape Mass, Geometry & Fluid Sliders (4)'),
+          h('div',{className:'birdlab-float-panel'},h('h3',null,'Build a sealed shape'),control('mass','Shape mass',.5,8,.25,'kg',2),control('width','Shape width',.1,.3,.025,'m',3),control('height','Shape height',.05,.15,.025,'m',3),control('density','Fluid density',800,1200,25,'kg/m³',0),h('p',null,'Length stays 0.200 m. Mass and dimensions are independent inputs; the entire shape remains watertight and rigid.'))),
         h('div',{className:'birdlab-float-panel'},h('h3',null,'Inspect the same draft'),h('label',{className:'birdlab-float-control',htmlFor:'birdlab-float-draft'},h('span',null,__alloT("stem.birdlab.a11y_imposed_draft_d", 'Imposed draft d'),h('output',{htmlFor:'birdlab-float-draft','aria-hidden':'true'},n(draft,3)+' m')),h('input',{id:'birdlab-float-draft','aria-label':__alloT("stem.birdlab.a11y_imposed_draft_d", 'Imposed draft d'),'aria-valuetext':n(draft,3)+' metres','aria-describedby':'birdlab-float-help',type:'range',min:0,max:.2,step:.005,value:draft,onChange:function(e){inspect(Number(e.target.value));}})),h('div',{className:'birdlab-float-actions'},h('button',{type:'button','data-float-nudge':'back','aria-disabled':draft<=0,onClick:function(){if(draft>0)selectDraft(draft-.005);}},'← 0.005 m'),h('button',{type:'button','data-float-nudge':'next','aria-disabled':draft>=.2,onClick:function(){if(draft<.2)selectDraft(draft+.005);}},'0.005 m →')),h('p',{id:'birdlab-float-help'},'Drag the graph handle horizontally. Arrow keys change draft by 0.005 m, Page Up/Down by 0.025 m; Home/End select bounds. Escape or an interrupted drag restores the starting draft. The range, step buttons and sample table give the same control. Draft measures from the water surface to the shape’s bottom.')),
         h('div',{className:'birdlab-float-panel'},h('h3',null,'Keep a complete comparison'),h('div',{className:'birdlab-float-actions'},h('button',{type:'button','data-float-pin':'',onClick:function(){setPin(Object.assign({},model));report('Shape and fluid frozen.',model,draft,model);}},pin?'Replace frozen condition':'Freeze shape + fluid'),h('button',{type:'button','data-float-reset':'',onClick:function(){setModel(Object.assign({},initial));setAnswer(null);report('Shape and fluid reset; shared draft preserved.',initial,draft,pin);}},'Reset shape + fluid'),h('button',{type:'button','data-float-clear':'',disabled:!pin,onClick:function(e){var input=e.currentTarget.closest('[data-birdlab-float-study]').querySelector('#birdlab-float-draft');if(input)input.focus();setPin(null);setNotice('Frozen condition cleared. Current shape, fluid and shared draft are unchanged.');}},'Clear frozen condition')),h('p',null,'Each experiment first restores mass, width, height and density from the frozen condition. The inspection draft remains shared.'),h('div',{className:'birdlab-float-actions'},h('button',{type:'button','data-float-experiment':'mass',disabled:!pin||pin.mass>4,onClick:function(){experiment('mass');}},'Double mass'),h('button',{type:'button','data-float-experiment':'width',disabled:!pin||pin.width>.15,onClick:function(){experiment('width');}},'Double width'),h('button',{type:'button','data-float-experiment':'density',disabled:!pin||pin.density>1000,onClick:function(){experiment('density');}},'Density +200 kg/m³'))))),
       h('div',{className:'birdlab-float-extra-actions'},h('button',{type:'button','data-float-read':'',onClick:function(){report('Measurements read.',model,draft,pin);}},'Read current measurements'),pin?h('button',{type:'button','data-float-restore':'',onClick:function(){setModel(Object.assign({},pin));setAnswer(null);report('Frozen shape and fluid restored; shared draft preserved.',pin,draft,pin);}},'Restore frozen shape + fluid'):null),
@@ -18225,7 +19624,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }
     function control(key,label,min,max,step){var id='birdlab-tide-'+key;return h('label',{className:'birdlab-tide-control',htmlFor:id},h('span',null,label,h('output',{htmlFor:id,'aria-hidden':'true'},number(model[key])+' L')),h('input',{id:id,type:'range','aria-label':label,'aria-valuetext':__alloAriaFill(__alloT('stem.birdlab.a11y_length_units', '{value1} length units'), { value1: number(model[key]) }),'aria-describedby':key==='level'?'birdlab-tide-handle-help':undefined,min:min,max:max,step:step,value:model[key],onChange:function(event){edit(key,Number(event.target.value));}}));}
     return h('section',{'data-birdlab-tide-study':'',className:'birdlab-tide-study'+(pin?' birdlab-tide-has-pin':''),'aria-labelledby':'birdlab-tide-title'},
-      h('style',null,'.birdlab-tide-study{container-type:inline-size;margin:15px 0 20px;border:1px solid #9eae9c;border-radius:14px;overflow:hidden;background:#f7f3e4;color:#354d43}.birdlab-tide-study *{box-sizing:border-box}.birdlab-tide-head{padding:17px 16px 10px}.birdlab-tide-head small{font-size:11px;letter-spacing:.1em;font-weight:800}.birdlab-tide-head h2{font-size:25px;font-weight:850;line-height:1.25;margin:6px 0}.birdlab-tide-head p{font-size:13px;line-height:1.65;margin:7px 0}.birdlab-tide-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:13px;padding:0 14px 14px}.birdlab-tide-conditions{display:grid;gap:12px;min-width:0}.birdlab-tide-condition{margin:0;min-width:0;border:1px solid #a6b399;overflow:hidden;border-radius:11px;background:#f7f1dc}.birdlab-tide-condition figcaption{display:flex;flex-wrap:wrap;gap:5px 10px;padding:11px 12px;background:#435e52;color:#fff9e7;font-size:12px;line-height:1.6;justify-content:space-between}.birdlab-tide-condition svg{width:100%;height:auto;display:block}.birdlab-tide-condition text{font-family:inherit}.birdlab-tide-caption{font-size:12px;line-height:1.65;margin:10px 12px}.birdlab-tide-readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0 11px 10px}.birdlab-tide-readings>div{padding:10px 8px;border:1px solid #afbb9e;border-radius:8px;background:#fffae9;min-width:0}.birdlab-tide-readings span{display:block;font-size:11px;line-height:1.5}.birdlab-tide-readings strong{display:block;font-size:17px;line-height:1.5;margin-top:4px}.birdlab-tide-probe{padding:0 12px 11px;font-size:12px;line-height:1.65}.birdlab-tide-probe p{margin:6px 0}.birdlab-tide-controls{min-width:0;display:flex;flex-direction:column;gap:11px;align-self:start}.birdlab-tide-panel{min-width:0;border:1px solid #afbc9e;border-radius:10px;padding:12px;background:#eaf0dd}.birdlab-tide-panel h3{font-size:14px;font-weight:800;margin:0 0 9px}.birdlab-tide-panel p,.birdlab-tide-help{font-size:12px;line-height:1.65;margin:6px 0}.birdlab-tide-control{display:block;font-size:12px;line-height:1.6;margin:0 0 12px}.birdlab-tide-control:last-child{margin-bottom:0}.birdlab-tide-control>span{display:flex;gap:6px;justify-content:space-between;font-weight:750}.birdlab-tide-control output{white-space:nowrap;font-variant-numeric:tabular-nums}.birdlab-tide-control input{display:block;width:100%;accent-color:#3f726c;margin:12px 0 3px}.birdlab-tide-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.birdlab-tide-study button{font:inherit;font-size:12px;font-weight:750;line-height:1.45;min-height:44px;min-width:44px;max-width:100%;padding:9px 11px;border:1px solid #9aab91;border-radius:8px;background:#fffae9;color:#355948;cursor:pointer}.birdlab-tide-study button:hover{background:#dce9ce}.birdlab-tide-study button:disabled{opacity:.55;cursor:default}.birdlab-tide-study button[aria-pressed=true]{background:#3e6c58;color:#fff9e7}.birdlab-tide-study :is(input,button,[role=button]):focus-visible{outline:3px solid #a45e25;outline-offset:3px}.birdlab-tide-has-pin .birdlab-tide-layout{grid-template-columns:1fr}.birdlab-tide-has-pin .birdlab-tide-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.birdlab-tide-has-pin .birdlab-tide-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.birdlab-tide-question,.birdlab-tide-notes{padding:13px 15px;border-top:1px solid #b8c4a9;font-size:12px;line-height:1.65;background:#edf0de}.birdlab-tide-question p,.birdlab-tide-notes p{margin:7px 0}.birdlab-tide-feedback{padding:10px 0 0}.birdlab-tide-notes summary{font-weight:800;cursor:pointer}.birdlab-tide-notes a{color:#295e64;text-decoration:underline}@container(max-width:700px){.birdlab-tide-layout,.birdlab-tide-has-pin .birdlab-tide-conditions,.birdlab-tide-has-pin .birdlab-tide-controls{grid-template-columns:1fr}.birdlab-tide-controls{display:grid}.birdlab-tide-condition text{font-size:27px}}@container(max-width:430px){.birdlab-tide-head{padding:15px 12px 9px}.birdlab-tide-head h2{font-size:23px}.birdlab-tide-layout{padding:0 9px 12px}.birdlab-tide-condition text{font-size:28px}.birdlab-tide-readings{grid-template-columns:1fr}.birdlab-tide-panel{padding:11px}}'),
+      h('style',null,'.birdlab-tide-study{container-type:inline-size;margin:15px 0 20px;border:1px solid #9eae9c;border-radius:14px;overflow:hidden;background:#f7f3e4;color:#354d43}.birdlab-tide-study *{box-sizing:border-box}.birdlab-tide-head{padding:17px 16px 10px}.birdlab-tide-head small{font-size:11px;letter-spacing:.1em;font-weight:800}.birdlab-tide-head h2{font-size:25px;font-weight:850;line-height:1.25;margin:6px 0}.birdlab-tide-head p{font-size:13px;line-height:1.65;margin:7px 0}.birdlab-tide-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(min(100%,260px),.8fr);gap:13px;padding:0 14px 14px}.birdlab-tide-conditions{display:grid;gap:12px;min-width:0}.birdlab-tide-condition{margin:0;min-width:0;border:1px solid #a6b399;overflow:hidden;border-radius:11px;background:#f7f1dc}.birdlab-tide-condition figcaption{display:flex;flex-wrap:wrap;gap:5px 10px;padding:11px 12px;background:#435e52;color:#fff9e7;font-size:12px;line-height:1.6;justify-content:space-between}.birdlab-tide-condition svg{width:100%;height:auto;display:block}.birdlab-tide-condition text{font-family:inherit}.birdlab-tide-caption{font-size:12px;line-height:1.65;margin:10px 12px}.birdlab-tide-readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0 11px 10px}.birdlab-tide-readings>div{padding:10px 8px;border:1px solid #afbb9e;border-radius:8px;background:#fffae9;min-width:0}.birdlab-tide-readings span{display:block;font-size:11px;line-height:1.5}.birdlab-tide-readings strong{display:block;font-size:17px;line-height:1.5;margin-top:4px}.birdlab-tide-probe{padding:0 12px 11px;font-size:12px;line-height:1.65}.birdlab-tide-probe p{margin:6px 0}.birdlab-tide-controls{min-width:0;display:flex;flex-direction:column;gap:11px;align-self:start}.birdlab-tide-panel{min-width:0;border:1px solid #afbc9e;border-radius:10px;padding:12px;background:#eaf0dd}.birdlab-tide-panel h3{font-size:14px;font-weight:800;margin:0 0 9px}.birdlab-tide-panel p,.birdlab-tide-help{font-size:12px;line-height:1.65;margin:6px 0}.birdlab-tide-control{display:block;font-size:12px;line-height:1.6;margin:0 0 12px}.birdlab-tide-control:last-child{margin-bottom:0}.birdlab-tide-control>span{display:flex;gap:6px;justify-content:space-between;font-weight:750}.birdlab-tide-control output{white-space:nowrap;font-variant-numeric:tabular-nums}.birdlab-tide-control input{display:block;width:100%;accent-color:#3f726c;margin:12px 0 3px}.birdlab-tide-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.birdlab-tide-study button{font:inherit;font-size:12px;font-weight:750;line-height:1.45;min-height:44px;min-width:44px;max-width:100%;padding:9px 11px;border:1px solid #9aab91;border-radius:8px;background:#fffae9;color:#355948;cursor:pointer}.birdlab-tide-study button:hover{background:#dce9ce}.birdlab-tide-study button:disabled{opacity:.55;cursor:default}.birdlab-tide-study button[aria-pressed=true]{background:#3e6c58;color:#fff9e7}.birdlab-tide-study :is(input,button,[role=button]):focus-visible{outline:3px solid #a45e25;outline-offset:3px}.birdlab-tide-has-pin .birdlab-tide-layout{grid-template-columns:1fr}.birdlab-tide-has-pin .birdlab-tide-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.birdlab-tide-has-pin .birdlab-tide-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.birdlab-tide-question,.birdlab-tide-notes{padding:13px 15px;border-top:1px solid #b8c4a9;font-size:12px;line-height:1.65;background:#edf0de}.birdlab-tide-question p,.birdlab-tide-notes p{margin:7px 0}.birdlab-tide-feedback{padding:10px 0 0}.birdlab-tide-notes summary{font-weight:800;cursor:pointer}.birdlab-tide-notes a{color:#295e64;text-decoration:underline}@container(max-width:700px){.birdlab-tide-layout,.birdlab-tide-has-pin .birdlab-tide-conditions,.birdlab-tide-has-pin .birdlab-tide-controls{grid-template-columns:1fr}.birdlab-tide-controls{display:grid}.birdlab-tide-condition text{font-size:27px}}@container(max-width:430px){.birdlab-tide-head{padding:15px 12px 9px}.birdlab-tide-head h2{font-size:23px}.birdlab-tide-layout{padding:0 9px 12px}.birdlab-tide-condition text{font-size:28px}.birdlab-tide-readings{grid-template-columns:1fr}.birdlab-tide-panel{padding:11px}}'),
       h('style',null,".birdlab-tide-study{overflow-wrap:anywhere}.birdlab-tide-study :is(button,input,summary,a,[role=slider]):focus-visible{outline:3px solid #875012!important;outline-offset:3px;box-shadow:none!important}.birdlab-tide-study [data-tide-nudge]{opacity:1!important;transition:none!important}.birdlab-tide-study button[aria-disabled=true]{border-style:dashed;cursor:default}.birdlab-tide-control input{min-height:44px;min-width:44px}.birdlab-tide-control>span{flex-wrap:wrap}.birdlab-tide-readings{margin:0}.birdlab-tide-readings dt{font-size:11px;line-height:1.5}.birdlab-tide-readings dd{margin:0}.birdlab-tide-data{margin:0 13px 14px;padding:12px;border:1px solid #929774;border-radius:10px;background:#fffae9}.birdlab-tide-data summary,.birdlab-tide-notes summary{min-height:44px;padding:10px 0;font-weight:750;cursor:pointer}.birdlab-tide-data table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.6}.birdlab-tide-data caption{text-align:left;padding:12px 0;line-height:1.6}.birdlab-tide-data th,.birdlab-tide-data td{padding:10px 5px;text-align:left;border-bottom:1px solid #9a9b78;overflow-wrap:anywhere;vertical-align:top}.birdlab-tide-data td+td{border-left:1px dashed #9a9b78}.birdlab-tide-data th:first-child{width:38%}.birdlab-tide-data td span{display:block}.birdlab-tide-data button{padding:8px 3px}.birdlab-tide-extra-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 13px 14px}.birdlab-tide-notice{margin:0}.birdlab-tide-notice:not(:empty){margin:0 13px 14px;padding:12px;border-left:3px solid #875012;background:#fffae9;font-size:13px;line-height:1.7}.birdlab-tide-color-note{margin:0 13px 14px;font-size:12px;line-height:1.7}.birdlab-tide-study svg,.birdlab-tide-study svg *{animation:none!important;transition:none!important}@container(max-width:430px){.birdlab-tide-data{margin:0 9px 12px;padding:8px}[data-tide-samples] th:first-child{width:25%}}@media(forced-colors:active){.birdlab-tide-study,.birdlab-tide-study *{color:CanvasText!important;border-color:CanvasText!important}.birdlab-tide-study,.birdlab-tide-condition,.birdlab-tide-condition figcaption,.birdlab-tide-panel,.birdlab-tide-readings>div,.birdlab-tide-question,.birdlab-tide-notes,.birdlab-tide-data,.birdlab-tide-notice:not(:empty){background:Canvas!important}.birdlab-tide-study button{background:ButtonFace!important;color:ButtonText!important}.birdlab-tide-study button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}.birdlab-tide-study :is(button,input,summary,a,[role=slider]):focus-visible{outline-color:Highlight!important}.birdlab-tide-study svg{forced-color-adjust:none;background:Canvas!important}.birdlab-tide-study svg rect:not([fill=none]){fill:Canvas!important}.birdlab-tide-study svg text{fill:CanvasText!important}.birdlab-tide-study svg [stroke]{stroke:CanvasText!important}.birdlab-tide-study [data-tide-section]>path:not([stroke]){fill:Canvas!important}.birdlab-tide-study svg g[aria-hidden=true]{display:none}.birdlab-tide-study svg [data-tide-sediment]{fill:Canvas!important}.birdlab-tide-study svg [data-tide-water=current],.birdlab-tide-study svg rect[data-tide-band='current:wet']{fill:url(#birdlab-tide-wet-current)!important;opacity:1}.birdlab-tide-study svg [data-tide-water=pinned],.birdlab-tide-study svg rect[data-tide-band='pinned:wet']{fill:url(#birdlab-tide-wet-pinned)!important;opacity:1}.birdlab-tide-study svg rect[data-tide-band='current:at']{fill:url(#birdlab-tide-at-current)!important}.birdlab-tide-study svg rect[data-tide-band='pinned:at']{fill:url(#birdlab-tide-at-pinned)!important}.birdlab-tide-study svg rect[data-tide-band='current:dry']{fill:url(#birdlab-tide-dry-current)!important}.birdlab-tide-study svg rect[data-tide-band='pinned:dry']{fill:url(#birdlab-tide-dry-pinned)!important}.birdlab-tide-study svg [data-tide-grip],.birdlab-tide-study svg [data-tide-probe-point],.birdlab-tide-study svg [data-tide-contact] circle,.birdlab-tide-study [data-tide-strip]>circle{fill:Canvas!important;stroke:CanvasText!important}.birdlab-tide-study svg [data-tide-level-guide],.birdlab-tide-study svg [data-tide-probe-line],.birdlab-tide-study svg [data-tide-strip-probe],.birdlab-tide-study svg [data-tide-gap]{stroke:Highlight!important}}"),
       h('header',{className:'birdlab-tide-head'},h('small',null,'SHOREBIRD CONTEXT / EXPOSURE GEOMETRY'),h('h2',{id:'birdlab-tide-title'},'A small rise. A different shoreline.'),h('p',null,'Drag the blue water-level handle and purple transect probe. Watch a horizontal terrace meet the water all at once; freeze the complete beach and level to compare one exact change.'),h('p',null,'This invented 10 L transect uses arbitrary length units. Explore the geometry of an authored beach; exposure alone does not determine feeding habitat quality. The shorebird icon is decorative.')),
       h('div',{className:'birdlab-tide-layout'},h('div',{className:'birdlab-tide-conditions'},figure(model,'current'),pin?figure(pin,'pinned'):null),
@@ -18311,7 +19710,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     function control(key,label,min,max,step,unit){var id='birdlab-wave-'+key;return h('label',{className:'birdlab-wave-control',htmlFor:id},h('span',null,label,h('output',{htmlFor:id,'aria-hidden':'true'},n(model[key])+' '+unit)),h('input',{id:id,type:'range','aria-label':label,'aria-valuetext':n(model[key])+ ' '+unit,'aria-describedby':'birdlab-wave-handle-help',min:min,max:max,step:step,value:model[key],onChange:function(e){edit(key,Number(e.target.value));}}));}
     function shared(kind,label,value,min,max,step,unit){var id='birdlab-wave-'+kind;return h('label',{className:'birdlab-wave-control',htmlFor:id},h('span',null,label,h('output',{htmlFor:id,'aria-hidden':'true'},n(value)+' '+unit)),h('input',{id:id,type:'range','aria-label':label,'aria-valuetext':n(value)+ ' '+unit,'aria-describedby':'birdlab-wave-handle-help',min:min,max:max,step:step,value:value,onChange:function(e){inspect(kind,Number(e.target.value));}}));}
     return h('section',{'data-birdlab-wave-study':'','data-wave-time':time,'data-wave-station':station,'data-wave-playing':String(playing),className:'birdlab-wave-study'+(pin?' birdlab-wave-has-pin':''),'aria-labelledby':'birdlab-wave-title'},
-      h('style',null,'.birdlab-wave-study{container-type:inline-size;margin:16px 0 22px;background:#eef1e7;border:1px solid #9ab7b1;border-radius:14px;overflow:hidden;color:#294f55}.birdlab-wave-study *{box-sizing:border-box}.birdlab-wave-head{padding:17px 16px 12px}.birdlab-wave-head small{font-size:11px;letter-spacing:.1em;font-weight:800}.birdlab-wave-head h2{font-size:26px;line-height:1.2;font-weight:850;margin:6px 0 10px}.birdlab-wave-head p{font-size:13px;line-height:1.65;margin:6px 0}.birdlab-wave-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:12px;padding:0 13px 14px}.birdlab-wave-conditions{display:grid;gap:12px;min-width:0}.birdlab-wave-condition{margin:0;background:#faf7e7;border:1px solid #a2b9ae;border-radius:11px;overflow:hidden;min-width:0}.birdlab-wave-condition figcaption{display:flex;gap:5px 12px;flex-wrap:wrap;justify-content:space-between;padding:11px 12px;background:#335d63;color:#fff8dd;font-size:12px;line-height:1.55}.birdlab-wave-condition svg{display:block;width:100%;height:auto;overflow:visible}.birdlab-wave-condition text{font-family:inherit}.birdlab-wave-caption{font-size:12px;line-height:1.65;margin:10px 12px}.birdlab-wave-readings{padding:10px 11px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.birdlab-wave-readings>div{padding:10px 9px;border:1px solid #bdc3a5;background:#f2efdb;border-radius:8px;min-width:0}.birdlab-wave-readings dt{display:block;font-size:11px;line-height:1.5}.birdlab-wave-readings dd{margin:0;display:block;font-size:17px;line-height:1.4;margin-top:4px;font-variant-numeric:tabular-nums}.birdlab-wave-controls{min-width:0;display:flex;flex-direction:column;gap:11px;align-self:start}.birdlab-wave-panel{min-width:0;padding:12px;background:#e0ebe0;border:1px solid #a4b9a7;border-radius:10px}.birdlab-wave-panel h3{font-size:14px;font-weight:800;margin:0 0 10px}.birdlab-wave-panel p,.birdlab-wave-question p,.birdlab-wave-notes p{font-size:12px;line-height:1.65;margin:7px 0}.birdlab-wave-control{display:block;font-size:12px;line-height:1.6;margin:0 0 12px}.birdlab-wave-control>span{display:flex;gap:6px;justify-content:space-between;font-weight:750}.birdlab-wave-control output{white-space:nowrap}.birdlab-wave-control input{display:block;width:100%;min-height:44px;margin:6px 0 0;accent-color:#356b6d}.birdlab-wave-actions{display:flex;flex-wrap:wrap;gap:7px}.birdlab-wave-study button{font:inherit;font-size:12px;font-weight:750;line-height:1.4;min-height:44px;min-width:44px;max-width:100%;padding:9px 11px;color:#315951;background:#fff8df;border:1px solid #92a88c;border-radius:8px;cursor:pointer}.birdlab-wave-study button:hover{background:#d1e1d0}.birdlab-wave-study button:disabled{opacity:.55;cursor:default}.birdlab-wave-study button[aria-pressed=true]{background:#35695c;color:#fff8df}.birdlab-wave-study :is(button,input,[role=slider]):focus-visible{outline:3px solid #9c5a28;outline-offset:3px}.birdlab-wave-question,.birdlab-wave-notes{padding:13px 15px;border-top:1px solid #bdc6ac;background:#e9eddb}.birdlab-wave-feedback{padding-top:8px;font-size:12px;line-height:1.65}.birdlab-wave-notes{font-size:12px;line-height:1.65}.birdlab-wave-notes summary{font-weight:800;cursor:pointer}.birdlab-wave-notes a{color:#235e67;text-decoration:underline}.birdlab-wave-has-pin .birdlab-wave-layout{grid-template-columns:1fr}.birdlab-wave-has-pin .birdlab-wave-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.birdlab-wave-has-pin .birdlab-wave-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}@container(max-width:700px){.birdlab-wave-layout,.birdlab-wave-has-pin .birdlab-wave-conditions,.birdlab-wave-has-pin .birdlab-wave-controls{grid-template-columns:1fr}.birdlab-wave-controls{display:grid}.birdlab-wave-condition text{font-size:25px}}@container(max-width:430px){.birdlab-wave-head{padding:15px 12px 10px}.birdlab-wave-head h2{font-size:24px}.birdlab-wave-layout{padding:0 9px 12px}.birdlab-wave-condition text{font-size:26px}.birdlab-wave-readings{grid-template-columns:1fr}}.birdlab-wave-study button[aria-disabled=true]{opacity:1;cursor:default;border-style:dashed;transition:none}.birdlab-wave-study button:disabled{opacity:1;border-style:dashed}.birdlab-wave-study button,.birdlab-wave-study summary{overflow-wrap:anywhere}.birdlab-wave-study summary{min-height:44px;padding:10px 4px;cursor:pointer}.birdlab-wave-study summary:focus-visible{outline:3px solid #74431d;outline-offset:3px}.birdlab-wave-study :is(button,input,[role=slider]):focus-visible{outline-color:#74431d}.birdlab-wave-readings{margin:0}.birdlab-wave-control>span{flex-wrap:wrap}.birdlab-wave-notice{margin:12px 16px;font-size:13px;line-height:1.65;min-height:1.65em}.birdlab-wave-data{margin:12px 13px;padding:8px 10px;border:1px solid #728f86;border-radius:10px;background:#faf7e7;font-size:13px;line-height:1.6;min-width:0}.birdlab-wave-data table{width:100%;table-layout:fixed;border-collapse:collapse}.birdlab-wave-data caption{text-align:left;margin:8px 0 12px}.birdlab-wave-data :is(th,td){padding:10px 5px;text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid #a2b9ae}.birdlab-wave-data th{font-weight:750}.birdlab-wave-data[data-wave-data] th:first-child{width:42%}.birdlab-wave-data td span{display:block}.birdlab-wave-data button{width:100%}@media(forced-colors:active){.birdlab-wave-study,.birdlab-wave-study :is(header,figure,figcaption,details,.birdlab-wave-panel,.birdlab-wave-question,.birdlab-wave-readings>div){background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}.birdlab-wave-study :is(svg){background:Canvas!important;forced-color-adjust:none}.birdlab-wave-study svg :is(text){fill:CanvasText!important}.birdlab-wave-study svg :is(line,path,polyline,circle){stroke:CanvasText!important;opacity:1!important}.birdlab-wave-study svg rect{fill:Canvas!important}.birdlab-wave-study svg path:not([fill=none]){fill:Canvas!important}.birdlab-wave-study svg [aria-hidden=true],.birdlab-wave-study svg [data-wave-decoration]{display:none}.birdlab-wave-study svg [data-wave-water]{fill:Canvas!important;stroke:none!important;opacity:1}.birdlab-wave-study svg [data-wave-profile],.birdlab-wave-study svg [data-wave-time-profile]{stroke-width:4!important}.birdlab-wave-study svg [data-wave-position-guide]{stroke:Highlight!important;stroke-dasharray:none!important}.birdlab-wave-study svg [data-wave-start-guide],.birdlab-wave-study svg [data-wave-time-guide]{stroke:CanvasText!important;stroke-dasharray:4 7!important}.birdlab-wave-study svg [data-wave-observer-point],.birdlab-wave-study svg [data-wave-trace-point],.birdlab-wave-study svg [data-wave-grip]{fill:Canvas!important;stroke:Highlight!important}.birdlab-wave-study svg [data-wave-hit]{fill:transparent!important;stroke:none!important}.birdlab-wave-study :is(button,input,summary,[role=slider]):focus-visible{outline-color:Highlight!important}.birdlab-wave-study button[aria-pressed=true]{border:3px solid Highlight!important}}'),
+      h('style',null,'.birdlab-wave-study{container-type:inline-size;margin:16px 0 22px;background:#eef1e7;border:1px solid #9ab7b1;border-radius:14px;overflow:hidden;color:#294f55}.birdlab-wave-study *{box-sizing:border-box}.birdlab-wave-head{padding:17px 16px 12px}.birdlab-wave-head small{font-size:11px;letter-spacing:.1em;font-weight:800}.birdlab-wave-head h2{font-size:26px;line-height:1.2;font-weight:850;margin:6px 0 10px}.birdlab-wave-head p{font-size:13px;line-height:1.65;margin:6px 0}.birdlab-wave-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(min(100%,260px),.75fr);gap:12px;padding:0 13px 14px}.birdlab-wave-conditions{display:grid;gap:12px;min-width:0}.birdlab-wave-condition{margin:0;background:#faf7e7;border:1px solid #a2b9ae;border-radius:11px;overflow:hidden;min-width:0}.birdlab-wave-condition figcaption{display:flex;gap:5px 12px;flex-wrap:wrap;justify-content:space-between;padding:11px 12px;background:#335d63;color:#fff8dd;font-size:12px;line-height:1.55}.birdlab-wave-condition svg{display:block;width:100%;height:auto;overflow:visible}.birdlab-wave-condition text{font-family:inherit}.birdlab-wave-caption{font-size:12px;line-height:1.65;margin:10px 12px}.birdlab-wave-readings{padding:10px 11px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.birdlab-wave-readings>div{padding:10px 9px;border:1px solid #bdc3a5;background:#f2efdb;border-radius:8px;min-width:0}.birdlab-wave-readings dt{display:block;font-size:11px;line-height:1.5}.birdlab-wave-readings dd{margin:0;display:block;font-size:17px;line-height:1.4;margin-top:4px;font-variant-numeric:tabular-nums}.birdlab-wave-controls{min-width:0;display:flex;flex-direction:column;gap:11px;align-self:start}.birdlab-wave-panel{min-width:0;padding:12px;background:#e0ebe0;border:1px solid #a4b9a7;border-radius:10px}.birdlab-wave-panel h3{font-size:14px;font-weight:800;margin:0 0 10px}.birdlab-wave-panel p,.birdlab-wave-question p,.birdlab-wave-notes p{font-size:12px;line-height:1.65;margin:7px 0}.birdlab-wave-control{display:block;font-size:12px;line-height:1.6;margin:0 0 12px}.birdlab-wave-control>span{display:flex;gap:6px;justify-content:space-between;font-weight:750}.birdlab-wave-control output{white-space:nowrap}.birdlab-wave-control input{display:block;width:100%;min-height:44px;margin:6px 0 0;accent-color:#356b6d}.birdlab-wave-actions{display:flex;flex-wrap:wrap;gap:7px}.birdlab-wave-study button{font:inherit;font-size:12px;font-weight:750;line-height:1.4;min-height:44px;min-width:44px;max-width:100%;padding:9px 11px;color:#315951;background:#fff8df;border:1px solid #92a88c;border-radius:8px;cursor:pointer}.birdlab-wave-study button:hover{background:#d1e1d0}.birdlab-wave-study button:disabled{opacity:.55;cursor:default}.birdlab-wave-study button[aria-pressed=true]{background:#35695c;color:#fff8df}.birdlab-wave-study :is(button,input,[role=slider]):focus-visible{outline:3px solid #9c5a28;outline-offset:3px}.birdlab-wave-question,.birdlab-wave-notes{padding:13px 15px;border-top:1px solid #bdc6ac;background:#e9eddb}.birdlab-wave-feedback{padding-top:8px;font-size:12px;line-height:1.65}.birdlab-wave-notes{font-size:12px;line-height:1.65}.birdlab-wave-notes summary{font-weight:800;cursor:pointer}.birdlab-wave-notes a{color:#235e67;text-decoration:underline}.birdlab-wave-has-pin .birdlab-wave-layout{grid-template-columns:1fr}.birdlab-wave-has-pin .birdlab-wave-conditions{grid-template-columns:repeat(2,minmax(0,1fr))}.birdlab-wave-has-pin .birdlab-wave-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}@container(max-width:700px){.birdlab-wave-layout,.birdlab-wave-has-pin .birdlab-wave-conditions,.birdlab-wave-has-pin .birdlab-wave-controls{grid-template-columns:1fr}.birdlab-wave-controls{display:grid}.birdlab-wave-condition text{font-size:25px}}@container(max-width:430px){.birdlab-wave-head{padding:15px 12px 10px}.birdlab-wave-head h2{font-size:24px}.birdlab-wave-layout{padding:0 9px 12px}.birdlab-wave-condition text{font-size:26px}.birdlab-wave-readings{grid-template-columns:1fr}}.birdlab-wave-study button[aria-disabled=true]{opacity:1;cursor:default;border-style:dashed;transition:none}.birdlab-wave-study button:disabled{opacity:1;border-style:dashed}.birdlab-wave-study button,.birdlab-wave-study summary{overflow-wrap:anywhere}.birdlab-wave-study summary{min-height:44px;padding:10px 4px;cursor:pointer}.birdlab-wave-study summary:focus-visible{outline:3px solid #74431d;outline-offset:3px}.birdlab-wave-study :is(button,input,[role=slider]):focus-visible{outline-color:#74431d}.birdlab-wave-readings{margin:0}.birdlab-wave-control>span{flex-wrap:wrap}.birdlab-wave-notice{margin:12px 16px;font-size:13px;line-height:1.65;min-height:1.65em}.birdlab-wave-data{margin:12px 13px;padding:8px 10px;border:1px solid #728f86;border-radius:10px;background:#faf7e7;font-size:13px;line-height:1.6;min-width:0}.birdlab-wave-data table{width:100%;table-layout:fixed;border-collapse:collapse}.birdlab-wave-data caption{text-align:left;margin:8px 0 12px}.birdlab-wave-data :is(th,td){padding:10px 5px;text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid #a2b9ae}.birdlab-wave-data th{font-weight:750}.birdlab-wave-data[data-wave-data] th:first-child{width:42%}.birdlab-wave-data td span{display:block}.birdlab-wave-data button{width:100%}@media(forced-colors:active){.birdlab-wave-study,.birdlab-wave-study :is(header,figure,figcaption,details,.birdlab-wave-panel,.birdlab-wave-question,.birdlab-wave-readings>div){background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}.birdlab-wave-study :is(svg){background:Canvas!important;forced-color-adjust:none}.birdlab-wave-study svg :is(text){fill:CanvasText!important}.birdlab-wave-study svg :is(line,path,polyline,circle){stroke:CanvasText!important;opacity:1!important}.birdlab-wave-study svg rect{fill:Canvas!important}.birdlab-wave-study svg path:not([fill=none]){fill:Canvas!important}.birdlab-wave-study svg [aria-hidden=true],.birdlab-wave-study svg [data-wave-decoration]{display:none}.birdlab-wave-study svg [data-wave-water]{fill:Canvas!important;stroke:none!important;opacity:1}.birdlab-wave-study svg [data-wave-profile],.birdlab-wave-study svg [data-wave-time-profile]{stroke-width:4!important}.birdlab-wave-study svg [data-wave-position-guide]{stroke:Highlight!important;stroke-dasharray:none!important}.birdlab-wave-study svg [data-wave-start-guide],.birdlab-wave-study svg [data-wave-time-guide]{stroke:CanvasText!important;stroke-dasharray:4 7!important}.birdlab-wave-study svg [data-wave-observer-point],.birdlab-wave-study svg [data-wave-trace-point],.birdlab-wave-study svg [data-wave-grip]{fill:Canvas!important;stroke:Highlight!important}.birdlab-wave-study svg [data-wave-hit]{fill:transparent!important;stroke:none!important}.birdlab-wave-study :is(button,input,summary,[role=slider]):focus-visible{outline-color:Highlight!important}.birdlab-wave-study button[aria-pressed=true]{border:3px solid Highlight!important}}'),
       h('header',{className:'birdlab-wave-head'},h('small',null,'SEABIRD CONTEXT / RELATIVE MOTION'),h('h2',{id:'birdlab-wave-title'},'One sea. A different encounter.'),h('p',null,'Scrub a traveling wave and inspect the height along a moving point’s path. Freeze the complete wave and motion, then change one condition while both views share time and starting station.'),h('p',null,'This invented wave uses arbitrary length L and time T. It demonstrates a mathematical traveling shape, not a flight path or a prediction of ocean conditions. The seabird silhouettes are decorative.')),
       h('div',{className:'birdlab-wave-layout'},h('div',{className:'birdlab-wave-conditions'},figure(model,'current'),pin?figure(pin,'pinned'):null),h('div',{className:'birdlab-wave-controls'},
         h('div',{className:'birdlab-wave-panel'},h('h3',null,'Prescribe a wave + motion'),control('amplitude','Wave amplitude A',.5,2,.25,'L'),control('wavelength','Wavelength λ',4,16,.5,'L'),control('crest','Crest speed c →',.5,1.5,.25,'L/T'),control('observer','Observer speed v',-1.5,1.5,.25,'L/T'),h('p',null,'Negative v moves left; positive v moves right. c stays positive. Changing λ or c changes the wave period; they are independent teaching inputs.')),
@@ -19065,7 +20464,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h('style', null,
         '.birdlab-section-study{container-type:inline-size;border:1px solid #99b0ba;border-radius:18px;background:#f6faf8;overflow:hidden;margin:0 0 20px;color:#183c40}' +
         '.birdlab-section-study *{box-sizing:border-box}.birdlab-section-head{padding:20px 22px 14px}.birdlab-section-kicker{font-size:11px;font-weight:800;letter-spacing:.13em;color:#416970}.birdlab-section-head h2{font-size:24px;line-height:1.2;margin:6px 0 8px;font-weight:850}.birdlab-section-head p{font-size:13px;line-height:1.6;margin:0;max-width:76ch}' +
-        '.birdlab-section-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:18px;padding:0 20px 20px}.birdlab-section-grid>*{min-width:0}.birdlab-section-stage{border:1px solid #385762;border-radius:13px;overflow:hidden;background:#132e37}.birdlab-section-stage svg{display:block;width:100%;height:auto}.birdlab-section-stage text{font-family:inherit}.birdlab-section-stage-label{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 14px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#d8eee8;border-bottom:1px solid #34515a}' +
+        '.birdlab-section-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(min(100%,280px),1fr);gap:18px;padding:0 20px 20px}.birdlab-section-grid>*{min-width:0}.birdlab-section-stage{border:1px solid #385762;border-radius:13px;overflow:hidden;background:#132e37}.birdlab-section-stage svg{display:block;width:100%;height:auto}.birdlab-section-stage text{font-family:inherit}.birdlab-section-stage-label{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 14px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#d8eee8;border-bottom:1px solid #34515a}' +
         '.birdlab-section-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:10px 0;font-size:12px}.birdlab-section-legend span{display:flex;align-items:center;gap:6px}.birdlab-section-legend i{width:18px;height:3px;background:#9d5c15}.birdlab-section-legend .air{background:#00776e}.birdlab-section-legend .reference{background:repeating-linear-gradient(90deg,#566573 0 5px,transparent 5px 8px)}' +
         '.birdlab-section-note{font-size:12px;line-height:1.55;margin:8px 0;color:#405a60}.birdlab-section-controls{display:flex;flex-direction:column;gap:13px}.birdlab-section-range{display:block;border:1px solid #c4d4d2;border-radius:10px;background:white;padding:12px}.birdlab-section-range span{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:750}.birdlab-section-range output{font-variant-numeric:tabular-nums;color:#214a50}.birdlab-section-range input{width:100%;accent-color:#236b65;display:block;margin:12px 0 3px}.birdlab-section-range small{display:block;font-size:11px;line-height:1.5;color:#486169}' +
         '.birdlab-section-presets{display:flex;flex-wrap:wrap;gap:7px}.birdlab-section-study button{font:inherit;font-size:12px;font-weight:750;line-height:1.3;min-height:38px;border-radius:8px;border:1px solid #a7bcb9;padding:9px 11px;background:#fff;color:#264c50;cursor:pointer;max-width:100%}.birdlab-section-study button:hover{background:#e1efea}.birdlab-section-study button:disabled{opacity:.55;cursor:default}.birdlab-section-study button[aria-pressed=true],.birdlab-section-study button.birdlab-section-primary{background:#235b55;border-color:#235b55;color:#fff}.birdlab-section-study button:focus-visible,.birdlab-section-study input:focus-visible{outline:3px solid #975414;outline-offset:3px}' +
@@ -22884,7 +24283,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     emerald: ['#d1fae5', '#6ee7b7', '#047857', '#064e3b'],
     teal:    ['#ccfbf1', '#5eead4', '#0f766e', '#134e4a']
   };
-  function birdLabCompactBackBar(h, title, onMenu, menuLabel, isContrast) {
+  function birdLabCompactBackBar(h, title, onMenu, menuLabel, isContrast, backTitle) {
     return h('div', {
       className: 'birdlab-backbar flex flex-wrap items-center gap-3 rounded-2xl p-3.5 mb-4 shadow',
       style: isContrast
@@ -22894,7 +24293,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h('button', {
         type: 'button',
         onClick: onMenu,
-        title: 'Back to BirdLab menu',
+        title: backTitle,
         className: 'px-3.5 py-2 rounded-xl font-bold text-sm transition-colors motion-reduce:transition-none active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300',
         style: isContrast
           ? { minHeight: 44, minWidth: 44, backgroundColor: '#000000', color: '#ffff00', border: '2px solid #ffff00' }
@@ -23024,7 +24423,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }
 
     return h('div', { className: 'p-4 max-w-5xl mx-auto' },
-      birdLabCompactBackBar(h, icon + ' ' + title, props.onMenu, __alloT('stem.birdlab.menu_32', '← Menu'), isContrast),
+      birdLabCompactBackBar(h, icon + ' ' + title, props.onMenu, __alloT('stem.birdlab.menu_32', '← Menu'), isContrast, __alloT('stem.birdlab.a11y_back_to_birdlab_menu', 'Back to BirdLab menu')),
       h('p', { className: 'text-sm text-slate-700 italic mb-3' }, items.length + ' species in this group.'),
       items.length >= 3 && h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': title + ' mode' },
         h('button', {
@@ -23221,7 +24620,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var __alloFill = function (template, values) { return String(template).replace(/{([A-Za-z0-9_]+)}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; }); };
     var isContrast = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
     return h('div', { className: 'p-4 max-w-5xl mx-auto' },
-      birdLabCompactBackBar(h, __alloT('stem.birdlab.bird_reproduction_deep_2', '🥚 Bird Reproduction Deep'), props.onMenu, __alloT('stem.birdlab.menu_31', '← Menu'), isContrast),
+      birdLabCompactBackBar(h, __alloT('stem.birdlab.bird_reproduction_deep_2', '🥚 Bird Reproduction Deep'), props.onMenu, __alloT('stem.birdlab.menu_31', '← Menu'), isContrast, __alloT('stem.birdlab.a11y_back_to_birdlab_menu', 'Back to BirdLab menu')),
       h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.how_birds_make_eggs_brood_them_hatch_c', 'How birds make eggs, brood them, hatch chicks, raise young. The biology of bird reproduction.')),
       h(BirdlabShellDiffusionStudy, {translateStudy:__alloT, React: React }),
       h('div', { className: 'space-y-3' },
@@ -23247,12 +24646,68 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         })));
   }
 
-  window.StemLab.registerTool('birdLab', { color: 'sky',
+  // ── Okabe-Ito Colorblind-Safe Plumage, Song & Habitat Cues Bar ──
+  function BirdLabCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('.birdlab-shell')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'wood', txt: '\u25CF Woodland Habitat [WOD]', bg: '#009E73', fg: '#ffffff' },
+      { k: 'wet', txt: '\u25B2 Wetland / Shore [WET]', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'mead', txt: '\u25A0 Meadow / Field [MDW]', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'plum', txt: '\u25C6 Warm Plumage / Crown [PLM]', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'song', txt: '\u266A Song Pitch / Cadence [SNG]', bg: '#56B4E9', fg: '#0f172a' },
+      { k: 'rapt', txt: '\u2605 Raptor / Irruptive [RPT]', bg: '#CC79A7', fg: '#0f172a' }
+    ];
+    return el('div', {
+      className: 'cvd-bar birdlab-cvd-bar',
+      'data-birdlab-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '0 0 12px', padding: '8px 12px', borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1' }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: '#ffffff', color: '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      active && el('div', {
+        'data-birdlab-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito plumage, song, and habitat badge cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
+  window.StemLab.registerTool('birdLab', {
     category: 'science',
     color: 'emerald',
     name: 'BirdLab — I-Spy Ornithology',
     icon: '🐦',
-    desc: 'Interactive bird-spotting and species ID for adolescents. Layered habitat scenes with animated birds whose movement signatures double as field marks. Pairs with Cornell Lab\'s free Merlin Bird ID app for real photos and audio. Maine-relevant without being Maine-only.',
+    desc: 'Bird Lab explores field marks and flight. Solve 20 Bird Detective cases across five habitats, compare similar birds, then find them in I-Spy. Test predictions about hawk wingbeats in the 3D Observatory. Record sightings in a Life List or explore bird calls, migration and citizen science.',
     render: function(ctx) {
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       // Fills {value1}-style placeholders, so a translation can reorder them.
@@ -23548,12 +25003,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           _lastBirdSnapRef.current = sig;
           var snap = {
             id: 'birdlab-summary',
+            tool: 'birdLab',
+            label: 'BirdLab Field Summary · ' + xpNow + ' XP',
+            data: { view: 'lifeList' },
             toolId: 'birdLab',
             toolName: 'BirdLab',
             title: 'BirdLab Field Summary',
             summary: 'Core Life List: ' + llCount + '/20 · 3D Woodland species: ' + wlList + ' · Ethogram: ' + ethoCount + '/8 · Field notebook entries: ' + nbCount + ' · ' + xpNow + ' XP',
             ts: Date.now()
           };
+          snap.timestamp = snap.ts;
           ctx.setToolSnapshots(function (prev) {
             var arr = Array.isArray(prev) ? prev : [];
             return arr.filter(function (item) { return !item || item.id !== 'birdlab-summary'; }).concat([snap]);
@@ -23614,6 +25073,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var BADGE_IDS = ['ispy','fieldMarks','beakFeet','calls','habitatMatch','maineBirds','migration','citizenScience','conservation','fieldObs','photoId','compare','lifeList'];
       var BIRD_VIEW_SR_LABELS = {
         ispy: 'I-Spy Bird Spotter',
+        detective: 'Bird Detective',
         observatory3d: '3D Flight Observatory',
         fieldMarks: 'Field Marks Trainer',
         beakFeet: 'Beak and Feet Lab',
@@ -23633,7 +25093,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         quizBank: 'Bird Quiz Bank',
         wingHunt: 'Wing Loading Lab'
       };
+      var birdDestination = useRef(null), birdHeading = useRef(null);
+      // A request to practise in the matching habitat lasts for one field visit.
+      // It is separate from daily assignments, field scores and the life list.
+      var fieldPracticeRequest = useRef(null);
+      useEffect(function() {
+        if (birdDestination.current !== view) return;
+        birdDestination.current = null;
+        var heading = birdHeading.current;
+        if (heading && typeof heading.focus === 'function') {
+          heading.focus({preventScroll:true});
+          if (heading.scrollIntoView) heading.scrollIntoView({block:'start',inline:'nearest'});
+        }
+      }, [view]);
       var goto = function(v) {
+        birdDestination.current = v;
         setView(v);
         upd('view', v);
         if (BADGE_IDS.indexOf(v) !== -1) {
@@ -23656,7 +25130,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var compact = !!props.compact;
         var backBtnProps = {
           type: 'button',
-          onClick: props.onMenu || function() { setView('menu'); upd('view', 'menu'); },
+          onClick: props.onMenu || function() { goto('menu'); },
           title: __alloT('stem.birdlab.back_to_birdlab_menu', 'Back to BirdLab menu'),
           className: 'px-3.5 py-2 rounded-xl font-bold text-sm transition-colors motion-reduce:transition-none active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300',
           style: isContrast
@@ -23672,7 +25146,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         },
           h('button', backBtnProps, props.menuLabel || __alloT('stem.birdlab.menu', '← Menu')),
           props.icon ? h('span', { className: 'text-3xl', 'aria-hidden': 'true' }, props.icon) : null,
-          h('h1', { className: 'text-xl font-black flex-1 min-w-0 tracking-tight', style: { color: '#ffffff' } }, props.title)
+          h('h1', { ref:birdHeading, tabIndex:-1, className: 'text-xl font-black flex-1 min-w-0 tracking-tight', style: { color: '#ffffff' } }, props.title)
         );
       }
 
@@ -23934,6 +25408,542 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // ─────────────────────────────────────────────────────
       // MAIN MENU
       // ─────────────────────────────────────────────────────
+      // Keep canonical species records stable for the encyclopedia and saved
+      // sightings. Only the name shown or read to the learner depends on locale.
+      function fieldBirdName(key) {
+        switch (key) {
+          case 'chickadee': return __alloT('stem.birdlab.det_name_chickadee', 'Black-capped Chickadee');
+          case 'nuthatch': return __alloT('stem.birdlab.det_name_nuthatch', 'White-breasted Nuthatch');
+          case 'pileated': return __alloT('stem.birdlab.det_name_pileated', 'Pileated Woodpecker');
+          case 'vireo': return __alloT('stem.birdlab.det_name_vireo', 'Red-eyed Vireo');
+          case 'robin': return __alloT('stem.birdlab.det_name_robin', 'American Robin');
+          case 'coopershawk': return __alloT('stem.birdlab.det_name_coopershawk', 'Cooper\'s Hawk');
+          case 'towhee': return __alloT('stem.birdlab.det_name_towhee', 'Eastern Towhee');
+          case 'greatBlueHeron': return __alloT('stem.birdlab.det_name_greatblueheron', 'Great Blue Heron');
+          case 'redwingBlackbird': return __alloT('stem.birdlab.det_name_redwingblackbird', 'Red-winged Blackbird');
+          case 'mallard': return __alloT('stem.birdlab.det_name_mallard', 'Mallard');
+          case 'kingfisher': return __alloT('stem.birdlab.det_name_kingfisher', 'Belted Kingfisher');
+          case 'cardinal': return __alloT('stem.birdlab.det_name_cardinal', 'Northern Cardinal');
+          case 'bluejay': return __alloT('stem.birdlab.det_name_bluejay', 'Blue Jay');
+          case 'houseFinch': return __alloT('stem.birdlab.det_name_housefinch', 'House Finch');
+          case 'puffin': return __alloT('stem.birdlab.det_name_puffin', 'Atlantic Puffin');
+          case 'herringGull': return __alloT('stem.birdlab.det_name_herringgull', 'Herring Gull');
+          case 'eider': return __alloT('stem.birdlab.det_name_eider', 'Common Eider');
+          case 'baldEagle': return __alloT('stem.birdlab.det_name_baldeagle', 'Bald Eagle');
+          case 'junco': return __alloT('stem.birdlab.det_name_junco', 'Dark-eyed Junco');
+          case 'raven': return __alloT('stem.birdlab.det_name_raven', 'Common Raven');
+          default: return BIRDS[key] ? BIRDS[key].name : '';
+        }
+      }
+
+      // Each plate is paired with a plausible alternative in the same habitat.
+      // Crops use the field-guide drawing coordinates, independent of the viewport.
+      function BirdDetective() {
+        var routes = {
+          forest: ['chickadee','nuthatch','vireo','pileated'],
+          marsh: ['kingfisher','greatBlueHeron','mallard','redwingBlackbird'],
+          backyard: ['cardinal','bluejay','houseFinch','robin'],
+          coast: ['puffin','eider','herringGull','baldEagle'],
+          mountain: ['junco','towhee','raven','coopershawk']
+        };
+        var notes = {
+          chickadee: { other:'nuthatch', mark:'head', crop:[5.8,4.9,14.5,12.9,8.4,17.5],
+            claimHead:__alloT('stem.birdlab.det_chickadee_claim_head', 'A dark patch directly under the bill.'),
+            head:__alloT('stem.birdlab.det_chickadee_head', 'A short bill and a black bib below white cheeks.'),
+            body:__alloT('stem.birdlab.det_chickadee_body', 'Warm tan sides and a gray wing with pale edges.'),
+            habit:__alloT('stem.birdlab.det_chickadee_habit', 'Bobs on a branch and makes quick trips for seeds.'),
+            shared:__alloT('stem.birdlab.det_chickadee_shared', 'A dark cap over a pale face.') },
+          nuthatch: { other:'chickadee', mark:'head', crop:[6.3,7.3,16.8,16.5,8,22],
+            claimHead:__alloT('stem.birdlab.det_nuthatch_claim_head', 'A long, straight bill above a clean white throat.'),
+            head:__alloT('stem.birdlab.det_nuthatch_head', 'A thin, pointed bill and a white throat without a bib.'),
+            body:__alloT('stem.birdlab.det_nuthatch_body', 'A blue-gray back and a short tail angled up.'),
+            habit:__alloT('stem.birdlab.det_nuthatch_habit', 'Creeps headfirst down the trunk.'),
+            shared:__alloT('stem.birdlab.det_nuthatch_shared', 'A dark cap over a pale face.') },
+          vireo: { other:'chickadee', mark:'head', crop:[5.5,5.35,13.8,13.5,10.3,17.7],
+            claimHead:__alloT('stem.birdlab.det_vireo_claim_head', 'A light eyebrow between two dark lines.'),
+            head:__alloT('stem.birdlab.det_vireo_head', 'A pale eyebrow with a dark line through the eye.'),
+            body:__alloT('stem.birdlab.det_vireo_body', 'An olive back above pale underparts.'),
+            habit:__alloT('stem.birdlab.det_vireo_habit', 'Moves among leafy branches high in the canopy.'),
+            shared:__alloT('stem.birdlab.det_vireo_shared', 'A small body with pale underparts.') },
+          pileated: { other:'nuthatch', mark:'head', crop:[8.4,5.4,20.5,14.5,15.4,21],
+            claimHead:__alloT('stem.birdlab.det_pileated_claim_head', 'A red peak rising from the head.'),
+            head:__alloT('stem.birdlab.det_pileated_head', 'A pointed red crest above a long chisel-shaped bill.'),
+            body:__alloT('stem.birdlab.det_pileated_body', 'Bold white neck stripes against a mostly black body.'),
+            habit:__alloT('stem.birdlab.det_pileated_habit', 'Braces against a trunk and drums on the wood.'),
+            shared:__alloT('stem.birdlab.det_pileated_shared', 'A habit of exploring tree trunks.') },
+          kingfisher: { other:'greatBlueHeron', mark:'head', crop:[7.7,5.8,19.6,14,12.1,17],
+            claimHead:__alloT('stem.birdlab.det_kingfisher_claim_head', 'An uneven blue-gray crest.'),
+            claimBody:__alloT('stem.birdlab.det_kingfisher_claim_body', 'A blue-gray band across a white chest.'),
+            head:__alloT('stem.birdlab.det_kingfisher_head', 'A shaggy blue-gray crest and a thick straight bill.'),
+            body:__alloT('stem.birdlab.det_kingfisher_body', 'A compact body with a white collar and blue-gray chest band.'),
+            habit:__alloT('stem.birdlab.det_kingfisher_habit', 'Hovers above water before diving for fish.'),
+            shared:__alloT('stem.birdlab.det_kingfisher_shared', 'A pointed bill suited to catching fish.') },
+          greatBlueHeron: { other:'kingfisher', mark:'body', crop:[8.8,4.3,23,15.7,16.9,33.8],
+            claimHead:__alloT('stem.birdlab.det_greatBlueHeron_claim_head', 'A yellow spear-like bill.'),
+            claimBody:__alloT('stem.birdlab.det_greatBlueHeron_claim_body', 'Legs almost as long as the body.'),
+            head:__alloT('stem.birdlab.det_greatBlueHeron_head', 'A long yellow bill with a sharp tip and a dark head plume.'),
+            body:__alloT('stem.birdlab.det_greatBlueHeron_body', 'A long, S-shaped neck and very long legs.'),
+            habit:__alloT('stem.birdlab.det_greatBlueHeron_habit', 'Waits in shallow water, then strikes with its bill.'),
+            shared:__alloT('stem.birdlab.det_greatBlueHeron_shared', 'A habit of hunting fish near water.') },
+          mallard: { other:'greatBlueHeron', mark:'head', crop:[6,4.8,15.2,14.1,10.4,20.3],
+            claimHead:__alloT('stem.birdlab.det_mallard_claim_head', 'A broad bill beneath green feathers.'),
+            head:__alloT('stem.birdlab.det_mallard_head', 'A glossy green head and flat yellow bill.'),
+            body:__alloT('stem.birdlab.det_mallard_body', 'A narrow white neck ring above a chestnut breast.'),
+            habit:__alloT('stem.birdlab.det_mallard_habit', 'Paddles and tips forward to feed at the surface.'),
+            shared:__alloT('stem.birdlab.det_mallard_shared', 'A yellow bill.') },
+          redwingBlackbird: { other:'kingfisher', mark:'body', crop:[5.4,5.8,13.9,13,8.2,14.1],
+            claimBody:__alloT('stem.birdlab.det_redwingBlackbird_claim_body', 'A flash of red and yellow at the shoulder.'),
+            head:__alloT('stem.birdlab.det_redwingBlackbird_head', 'A smooth dark head and a tapered bill.'),
+            body:__alloT('stem.birdlab.det_redwingBlackbird_body', 'A bright shoulder patch with a yellow edge on a black wing.'),
+            habit:__alloT('stem.birdlab.det_redwingBlackbird_habit', 'Perches on a cattail and shows its shoulder patch.'),
+            shared:__alloT('stem.birdlab.det_redwingBlackbird_shared', 'A place at the edge of a marsh.') },
+          cardinal: { other:'houseFinch', mark:'head', crop:[6.5,4.3,14.4,15,12,20],
+            claimHead:__alloT('stem.birdlab.det_cardinal_claim_head', 'Dark feathers framing an orange bill.'),
+            claimBody:__alloT('stem.birdlab.det_cardinal_claim_body', 'Red extending all the way down the tail.'),
+            head:__alloT('stem.birdlab.det_cardinal_head', 'A sharp crest and a black mask around a thick orange bill.'),
+            body:__alloT('stem.birdlab.det_cardinal_body', 'Red feathers from the breast to the long tail.'),
+            habit:__alloT('stem.birdlab.det_cardinal_habit', 'Pauses on a shrub branch beside the fence.'),
+            shared:__alloT('stem.birdlab.det_cardinal_shared', 'Red feathers on the head and chest.') },
+          bluejay: { other:'cardinal', mark:'body', crop:[6,4.7,14.9,13,10.6,18.5],
+            claimBody:__alloT('stem.birdlab.det_bluejay_claim_body', 'Dark bands on blue flight feathers.'),
+            head:__alloT('stem.birdlab.det_bluejay_head', 'A blue crest, white face and dark line across the eye.'),
+            body:__alloT('stem.birdlab.det_bluejay_body', 'A dark necklace, pale belly and barred blue wing.'),
+            habit:__alloT('stem.birdlab.det_bluejay_habit', 'Calls from a rail and carries food away.'),
+            shared:__alloT('stem.birdlab.det_bluejay_shared', 'A pointed crest.') },
+          houseFinch: { other:'cardinal', mark:'body', crop:[6.2,5.1,13.3,11.8,11.9,14.6],
+            claimHead:__alloT('stem.birdlab.det_houseFinch_claim_head', 'A round head with no crest.'),
+            claimBody:__alloT('stem.birdlab.det_houseFinch_claim_body', 'Dark streaks running down the belly.'),
+            head:__alloT('stem.birdlab.det_houseFinch_head', 'A rounded red crown and a short cone-shaped bill.'),
+            body:__alloT('stem.birdlab.det_houseFinch_body', 'A reddish chest above brown streaks on a pale belly.'),
+            habit:__alloT('stem.birdlab.det_houseFinch_habit', 'Cracks seeds at the feeder.'),
+            shared:__alloT('stem.birdlab.det_houseFinch_shared', 'A thick bill for opening seeds.') },
+          robin: { other:'houseFinch', mark:'body', crop:[5.2,5.3,14.4,11.5,11.8,17],
+            claimBody:__alloT('stem.birdlab.det_robin_claim_body', 'An unbroken patch of orange across the breast.'),
+            head:__alloT('stem.birdlab.det_robin_head', 'A broken white ring around the eye and a slender yellow bill.'),
+            body:__alloT('stem.birdlab.det_robin_body', 'An orange breast without streaks below a gray-brown back.'),
+            habit:__alloT('stem.birdlab.det_robin_habit', 'Hops on the lawn, then pauses with its head tilted.'),
+            shared:__alloT('stem.birdlab.det_robin_shared', 'A warm-colored chest.') },
+          puffin: { other:'eider', mark:'head', crop:[6.8,6.4,16,12.4,14.3,18],
+            claimHead:__alloT('stem.birdlab.det_puffin_claim_head', 'A tall bill divided into several colors.'),
+            head:__alloT('stem.birdlab.det_puffin_head', 'A very deep, triangular bill with bright bands of color.'),
+            body:__alloT('stem.birdlab.det_puffin_body', 'A short, stocky body with a black back and a white belly.'),
+            habit:__alloT('stem.birdlab.det_puffin_habit', 'Takes short steps across a rocky ledge.'),
+            shared:__alloT('stem.birdlab.det_puffin_shared', 'A bold black-and-white pattern.') },
+          eider: { other:'puffin', mark:'head', crop:[6.2,5.2,15.2,15.4,10.7,21.3],
+            claimHead:__alloT('stem.birdlab.det_eider_claim_head', 'A long, low slope from forehead to bill.'),
+            head:__alloT('stem.birdlab.det_eider_head', 'A long wedge-shaped bill that slopes straight into the forehead.'),
+            body:__alloT('stem.birdlab.det_eider_body', 'A pale back above a broad black belly.'),
+            habit:__alloT('stem.birdlab.det_eider_habit', 'Floats close to other sea ducks in a group called a raft.'),
+            shared:__alloT('stem.birdlab.det_eider_shared', 'A bold black-and-white pattern.') },
+          herringGull: { other:'baldEagle', mark:'body', crop:[6.6,5.3,15.3,20.8,10,23.5],
+            claimBody:__alloT('stem.birdlab.det_herringGull_claim_body', 'Black tips with white dots on a pale wing.'),
+            head:__alloT('stem.birdlab.det_herringGull_head', 'A sturdy yellow bill with a small red spot near the tip.'),
+            body:__alloT('stem.birdlab.det_herringGull_body', 'A pale gray back and dark wingtips with white spots.'),
+            habit:__alloT('stem.birdlab.det_herringGull_habit', 'Glides along the shore and scans for food.'),
+            shared:__alloT('stem.birdlab.det_herringGull_shared', 'A white head and yellow bill.') },
+          baldEagle: { other:'herringGull', mark:'body', crop:[7.5,6.6,16.5,16.6,16.9,26.7],
+            claimBody:__alloT('stem.birdlab.det_baldEagle_claim_body', 'White tail feathers behind dark wings.'),
+            head:__alloT('stem.birdlab.det_baldEagle_head', 'A large hooked bill and a white head.'),
+            body:__alloT('stem.birdlab.det_baldEagle_body', 'A dark brown body with contrasting white tail feathers.'),
+            habit:__alloT('stem.birdlab.det_baldEagle_habit', 'Watches the water from a high snag before launching.'),
+            shared:__alloT('stem.birdlab.det_baldEagle_shared', 'A white head and yellow bill.') },
+          junco: { other:'towhee', mark:'head', crop:[6,5.3,13,11,11.8,14.7],
+            claimHead:__alloT('stem.birdlab.det_junco_claim_head', 'A light pink bill against a dark face.'),
+            claimBody:__alloT('stem.birdlab.det_junco_claim_body', 'A gray chest that meets a white belly.'),
+            head:__alloT('stem.birdlab.det_junco_head', 'A pale pink bill set against a slate-gray hood.'),
+            body:__alloT('stem.birdlab.det_junco_body', 'A sharply divided gray chest and white belly.'),
+            habit:__alloT('stem.birdlab.det_junco_habit', 'Hops along bare ground and flicks its tail.'),
+            shared:__alloT('stem.birdlab.det_junco_shared', 'A dark hood and white belly.') },
+          towhee: { other:'junco', mark:'body', crop:[5.2,5.3,13.6,10.7,11.8,16],
+            claimHead:__alloT('stem.birdlab.det_towhee_claim_head', 'A dark bill against a dark face.'),
+            claimBody:__alloT('stem.birdlab.det_towhee_claim_body', 'Orange-brown sides below the wings.'),
+            head:__alloT('stem.birdlab.det_towhee_head', 'A dark bill and bright eye in a black hood.'),
+            body:__alloT('stem.birdlab.det_towhee_body', 'Rusty sides framing a white belly.'),
+            habit:__alloT('stem.birdlab.det_towhee_habit', 'Scratches backward through leaves with both feet.'),
+            shared:__alloT('stem.birdlab.det_towhee_shared', 'A habit of looking for food on the ground.') },
+          raven: { other:'coopershawk', mark:'head', crop:[4.6,6.6,16.4,14.6,11.8,21.4],
+            claimHead:__alloT('stem.birdlab.det_raven_claim_head', 'A bulky bill and pointed throat feathers.'),
+            claimBody:__alloT('stem.birdlab.det_raven_claim_body', 'All-dark underparts without bars.'),
+            head:__alloT('stem.birdlab.det_raven_head', 'A heavy black bill above a shaggy throat.'),
+            body:__alloT('stem.birdlab.det_raven_body', 'Black feathers across the back, wings and belly.'),
+            habit:__alloT('stem.birdlab.det_raven_habit', 'Soars over the ridge with broad wings spread.'),
+            shared:__alloT('stem.birdlab.det_raven_shared', 'Dark wings seen above the ridge.') },
+          coopershawk: { other:'raven', mark:'body', crop:[7.5,5.55,14.8,17.7,19.7,32.6],
+            claimHead:__alloT('stem.birdlab.det_coopershawk_claim_head', 'A hooked tip and a dark cap.'),
+            claimBody:__alloT('stem.birdlab.det_coopershawk_claim_body', 'Rust-colored lines across the chest.'),
+            head:__alloT('stem.birdlab.det_coopershawk_head', 'A small hooked bill and a dark cap above a bright eye.'),
+            body:__alloT('stem.birdlab.det_coopershawk_body', 'Fine bars across the chest and a long banded tail.'),
+            habit:__alloT('stem.birdlab.det_coopershawk_habit', 'Alternates quick flaps with short glides.'),
+            shared:__alloT('stem.birdlab.det_coopershawk_shared', 'A habit of flying above the treetops.') }
+        };
+        var habitats = Object.keys(routes);
+        // Describe the plumage actually drawn. A single plate cannot represent
+        // all sexes or ages. Offer a second field cue after the student reasons.
+        var male = __alloT('stem.birdlab.det_male', 'Adult male');
+        var adult = __alloT('stem.birdlab.det_adult', 'Adult');
+        var breeding = __alloT('stem.birdlab.det_breeding', 'Breeding adult');
+        var breedingMale = __alloT('stem.birdlab.det_breeding_male', 'Breeding male');
+        var plumage = {
+          vireo:[adult, __alloT('stem.birdlab.det_vireo_stage', 'Young birds have dark eyes. Which two stripes would you look for if you could not see the eye color?')],
+          pileated:[male, __alloT('stem.birdlab.det_pileated_stage', 'Females also have a red crest. Look below the eye. The male has a red stripe there too.')],
+          kingfisher:[male, __alloT('stem.birdlab.det_kingfisher_stage', 'A female has a rusty band below the blue one. Which features of the head would still help you?')],
+          mallard:[breedingMale, __alloT('stem.birdlab.det_mallard_stage', 'A male can turn brown after breeding. Think about the shape of the bill and the way it feeds.')],
+          redwingBlackbird:[male, __alloT('stem.birdlab.det_redwing_stage', 'A female is brown with many streaks. What could you learn by watching the reeds and listening?')],
+          cardinal:[male, __alloT('stem.birdlab.det_cardinal_stage', 'The female is mostly tan. Trace the crest and the bill. Both are useful clues in either sex.')],
+          houseFinch:[male, __alloT('stem.birdlab.det_houseFinch_stage', 'Females lack the red plumage. Look for the heavy streaks on the belly and the shape of the bill.')],
+          puffin:[breeding, __alloT('stem.birdlab.det_puffin_stage', 'The face is grayer and the bill less colorful outside the breeding season. What else would you look for?')],
+          eider:[breedingMale, __alloT('stem.birdlab.det_eider_stage', 'Females are brown. Follow the sloping line from the forehead to the bill. Would that outline help at a distance?')],
+          herringGull:[breeding, __alloT('stem.birdlab.det_gull_stage', 'Young gulls can be mottled brown. Why would a guide need pictures of several ages?')],
+          baldEagle:[adult, __alloT('stem.birdlab.det_eagle_stage', 'Young Bald Eagles have dark heads and tails. Look at the heavy hooked bill. How does it differ from the gull’s bill?')],
+          towhee:[male, __alloT('stem.birdlab.det_towhee_stage', 'The female has brown feathers where this male has black. Look for the rusty sides and the white belly.')],
+          coopershawk:[adult, __alloT('stem.birdlab.det_coopers_stage', 'Young birds have vertical brown streaks instead of these horizontal bars. Trace the shape of the tail too.')]
+        };
+        function plumageLabel(k) {
+          return plumage[k] && h('span',{className:'bl-det-plumage'},plumage[k][0]);
+        }
+        var areas = [
+          { id:'head', label:__alloT('stem.birdlab.det_head', 'Head & bill') },
+          { id:'body', label:__alloT('stem.birdlab.det_body', 'Body & wings') },
+          { id:'habit', label:__alloT('stem.birdlab.det_habit', 'Behavior') }
+        ];
+        function newTurn(input, target) {
+          var prior = input && input.key === target ? input : {};
+          var options = areas.map(function(a){return a.id;});
+          var clues = options.filter(function(id){return Array.isArray(prior.clues) && prior.clues.indexOf(id) >= 0;});
+          var identified = clues.length >= 2 && prior.identified === true;
+          var compared = !identified && clues.length >= 2 && Object.prototype.hasOwnProperty.call(notes,prior.compared) ? prior.compared : null;
+          var choice = identified && ['other','shared'].indexOf(prior.choice) >= 0 ? prior.choice : null;
+          return {key:target, clues:clues, lens:options.indexOf(prior.lens) >= 0 ? prior.lens : 'whole',
+            identified:identified, solved:identified && prior.solved === true, compared:compared, choice:choice,
+            missedId:prior.missedId === true, missedEvidence:prior.missedEvidence === true, zoom:prior.zoom === true };
+        }
+        var saved = d.blDetective || {};
+        var local = useState(function() {
+          var active = habitats.indexOf(saved.habitat) >= 0 ? saved.habitat : habitats.indexOf(d.activeHabitat) >= 0 ? d.activeHabitat : 'forest';
+          var chapters = {};
+          habitats.forEach(function(id) {
+            var chapter = saved.chapters && saved.chapters[id];
+            var completed = [], order = routes[id];
+            if (chapter && Array.isArray(chapter.order) && chapter.order.length === order.length &&
+                order.every(function(k) { return chapter.order.indexOf(k) >= 0; })) {
+              order = chapter.order;
+              if (Array.isArray(chapter.book)) chapter.book.slice(0, order.length).forEach(function(entry, i) {
+                if (i === completed.length && entry && entry.key === order[i]) completed.push(entry);
+              });
+            }
+            var prior = chapter && Array.isArray(chapter.previous) && chapter.previous.length === order.length &&
+              order.every(function(key) { return chapter.previous.some(function(entry) { return entry && entry.key === key; }); }) ? chapter.previous : null;
+            chapters[id] = { order:order, book:completed, previous:prior, seed:chapter && Number.isInteger(chapter.seed) ? Math.abs(chapter.seed % 6) : 0,
+              turn:newTurn(chapter && chapter.turn,order[completed.length]) };
+          });
+          return { habitat:active, chapters:chapters, expert:saved.expert === true };
+        });
+        var state = local[0], habitat = state.habitat, chapter = state.chapters[habitat], book = chapter.book;
+        var turn = chapter.turn, revision = useRef(null);
+        var heading = useRef(null), prompt = useRef(null);
+        var focusNext = useRef('heading');
+        var callPlay = useState(null), playingCall = callPlay[0], setPlayingCall = callPlay[1];
+        useEffect(function() { _birdStopActiveTone(); setPlayingCall(null); }, [habitat, book.length]);
+        useEffect(function() { return function() { _birdStopActiveTone(); }; }, []);
+        function detectiveCall(k) {
+          if (typeof FAMOUS_CALLS === 'undefined' || !Array.isArray(FAMOUS_CALLS)) return null;
+          var enNames = {
+            chickadee:'Black-capped Chickadee', nuthatch:'White-breasted Nuthatch', pileated:'Pileated Woodpecker', vireo:'Red-eyed Vireo',
+            robin:'American Robin', cardinal:'Northern Cardinal', bluejay:'Blue Jay', houseFinch:'House Finch',
+            kingfisher:'Belted Kingfisher', greatBlueHeron:'Great Blue Heron', mallard:'Mallard', redwingBlackbird:'Red-winged Blackbird',
+            puffin:'Atlantic Puffin', eider:'Common Eider', herringGull:'Herring Gull', baldEagle:'Bald Eagle',
+            junco:'Dark-eyed Junco', towhee:'Eastern Towhee', raven:'Common Raven', coopershawk:"Cooper's Hawk"
+          };
+          var rawName = String(enNames[k] || fieldBirdName(k) || '').toLowerCase();
+          if (!rawName) return null;
+          for (var ci = 0; ci < FAMOUS_CALLS.length; ci++) {
+            if (String(FAMOUS_CALLS[ci].species || '').toLowerCase() === rawName) return FAMOUS_CALLS[ci];
+          }
+          return null;
+        }
+        function callButton(k) {
+          var callObj = detectiveCall(k);
+          if (!callObj) return null;
+          var active = playingCall === k;
+          return h('button', {
+            type:'button',
+            className:'bl-det-call',
+            'data-bl-call':k,
+            'aria-pressed':String(active),
+            onClick:function() {
+              if (active) { _birdStopActiveTone(); setPlayingCall(null); return; }
+              _birdStopActiveTone();
+              setPlayingCall(k);
+              playToneSketch(callObj, function() { setPlayingCall(function(prev) { return prev === k ? null : prev; }); });
+            }
+          }, active ? '⏹ ' + __alloT('stem.birdlab.stop_call', 'Stop call') : '♪ ' + __alloT('stem.birdlab.play_call', 'Hear call'));
+        }
+        function filed(id) { var c = state.chapters[id]; return c.previous ? c.previous.length : c.book.length; }
+        var count = habitats.reduce(function(sum, id) { return sum + filed(id); }, 0);
+        var key = chapter.order[book.length], question = notes[key], other = question && question.other;
+        var done = !key, proof = turn.identified, solved = turn.solved;
+        var labels = habitats.map(function(id) { return __alloT('stem.birdlab.atlas_habitat_' + id, HABITATS[id].name); });
+        var name = labels[habitats.indexOf(habitat)];
+        var phase = done ? 'book' : solved ? 'solved' : proof ? 'evidence' : 'identify';
+        var index = book.length, seed = chapter.seed + 7 * index + 11 * habitats.indexOf(habitat);
+        var trio = done ? [] : [key, other, chapter.order.filter(function(k) { return k !== key && k !== other; })[seed % 2]];
+        var enough = turn.clues.length >= 2;
+        var mark = question && question.mark;
+        var text = function(template, values) { return __alloFill(template, values); };
+        var score = book.filter(function(row) { return row.firstId && row.firstEvidence; }).length;
+        var nextHabitat = habitats.slice(habitats.indexOf(habitat) + 1).concat(habitats.slice(0, habitats.indexOf(habitat))).find(function(id) { return filed(id) < routes[id].length; });
+
+        useEffect(function() {
+          var node = focusNext.current === 'heading' ? heading.current : focusNext.current === 'prompt' ? prompt.current : null;
+          focusNext.current = null;
+          if (!node) return;
+          node.focus({ preventScroll:true });
+          if (node.scrollIntoView) node.scrollIntoView({ block:node === heading.current ? 'start' : 'nearest' });
+        }, [habitat, index, phase, chapter.seed]);
+
+        useEffect(function() {
+          if ((turn.compared || turn.choice) && !focusNext.current && revision.current && revision.current.scrollIntoView)
+            revision.current.scrollIntoView({block:'nearest'});
+        },[turn.compared,turn.choice]);
+
+        function updateCase(patch) {
+          var updated = Object.assign({},chapter,{turn:Object.assign({},turn,patch)});
+          save(Object.assign({},state,{chapters:Object.assign({},state.chapters,{[habitat]:updated})}));
+        }
+        function save(next) { local[1](next); upd('blDetective', next); }
+        function openChapter(id, patch) {
+          var next = Object.assign({}, state, { habitat:id });
+          if (patch) {
+            var chapterNext = Object.assign({}, state.chapters[id], patch);
+            chapterNext.turn = newTurn(null,chapterNext.order[chapterNext.book.length]);
+            next.chapters = Object.assign({}, state.chapters, { [id]:chapterNext });
+          }
+          focusNext.current = 'heading';
+          save(next);
+        }
+        function observe(lens) {
+          var clues = turn.clues;
+          if (lens !== 'whole' && clues.indexOf(lens) < 0) clues = clues.concat(lens);
+          updateCase({ lens:lens, clues:clues });
+        }
+        function identify(k) {
+          if (!enough || proof || done) return;
+          if (k !== key) {
+            updateCase({ missedId:true, compared:k });
+            return;
+          }
+          focusNext.current = 'prompt';
+          updateCase({ identified:true, lens:'whole', compared:null });
+        }
+        function compare(id) {
+          if (!proof || solved || done) return;
+          if (id !== 'distinct') {
+            updateCase({ missedEvidence:true, choice:id });
+            return;
+          }
+          focusNext.current = 'prompt';
+          updateCase({ solved:true, choice:null });
+        }
+        function record() {
+          if (!solved || done) return;
+          openChapter(habitat, { book:book.concat({ key:key, firstId:!turn.missedId, firstEvidence:!turn.missedEvidence, expert:state.expert }) });
+        }
+        function replay() {
+          // Review revised decisions first. Rotate the order even after a clean pass.
+          var revised = book.filter(function(e) { return !(e.firstId && e.firstEvidence); });
+          var clean = book.filter(function(e) { return e.firstId && e.firstEvidence; });
+          var order = revised.concat(clean).map(function(e) { return e.key; });
+          if (!revised.length || !clean.length) order.push(order.shift());
+          openChapter(habitat, { seed:(chapter.seed + 1) % 6, order:order, book:[], previous:book });
+        }
+        function arrange(items, n) {
+          var group = n % 2 ? items.slice().reverse() : items.slice();
+          return group.slice(n % 3).concat(group.slice(0, n % 3));
+        }
+        function plate(k, lens, style) {
+          var bbox = notes[k].crop, start = lens === 'head' ? 0 : 3, w = bbox[start + 2];
+          var close = lens === 'head' || lens === 'body';
+          var box = [bbox[start] - w / 2, bbox[start + 1] - w / 2, w, w].join(' ');
+          return h('svg', { key:k + lens, className:style, 'data-bl-plate-view':lens, 'aria-hidden':'true', focusable:'false',
+            ref:close ? null : fitBirdArt, viewBox:close ? box : '0 0 38 38' }, birdlabStudyPlate(h,k,style));
+        }
+        function trait(k) { return notes[k][mark]; }
+        function claim(k) { return notes[k][mark === 'head' ? 'claimHead' : 'claimBody']; }
+        function verdict(r) {
+          return r.firstId && r.firstEvidence ? __alloT('stem.birdlab.det_first', 'Both on first try')
+            : !r.firstId && !r.firstEvidence ? __alloT('stem.birdlab.det_recheck_both', 'Revised ID and evidence')
+            : r.firstId ? __alloT('stem.birdlab.det_recheck_evidence', 'Revised evidence') : __alloT('stem.birdlab.det_recheck_id', 'Revised ID');
+        }
+        function logText(entries) {
+          return [__alloT('stem.birdlab.det_report', 'Bird Detective · practice record'), name,
+            __alloT('stem.birdlab.det_limit', 'These illustrations show one plumage per species. Age, sex and season can change how a bird looks.'),
+            ''].concat((entries || book).map(function(row) {
+              var fact = notes[row.key];
+              return fieldBirdName(row.key) + ' — ' + verdict(row) + '\n' + fact[fact.mark] + '\n' +
+                fieldBirdName(fact.other) + ' — ' + notes[fact.other][fact.mark] + '\n' +
+                (plumage[row.key] ? plumage[row.key].join(' · ') + '\n' : '');
+            })).join('\n');
+        }
+        function downloadLog() {
+          var url = URL.createObjectURL(new Blob([logText(done ? book : chapter.previous)], { type:'text/plain;charset=utf-8' }));
+          var link = document.createElement('a');
+          link.href = url; link.download = 'bird-detective-' + habitat + '.txt'; link.click();
+          setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+        }
+
+        function scope() {
+          var current = areas.find(function(a) { return a.id === turn.lens; });
+          return h('div', { className:'bl-det-observe' },
+            h('div', { className:'bl-det-scene', 'data-bl-lens':turn.lens },
+              renderHabitatThumb(h, habitat, '100%', { 'data-birdlab-thumb-scope':'detective' }),
+              h('div', { className:'bl-det-glass' },
+                plate(key, turn.lens, 'bl-det-specimen'),
+                h('svg', { viewBox:'0 0 240 240', className:'bl-det-ruler', 'aria-hidden':true, focusable:'false', fill:'none', stroke:'#203b34' },
+                  h('circle', { cx:120, cy:120, r:116, strokeWidth:1, opacity:.32 }),
+                  Array.from({length:36}, function(_,i) { return h('path', { key:i, d:'M120 4 V' + (i % 9 ? i % 3 ? 7 : 11 : 18), strokeWidth:i % 9 ? 1 : 1.6, transform:'rotate(' + (i * 10) + ' 120 120)' }); }))),
+              h('span', { className:'bl-det-labtag', 'aria-hidden':true }, name + ' / 0' + (index + 1))),
+            h('div', { className:'bl-det-lenses', role:'group', 'aria-label':__alloT('stem.birdlab.det_look', 'Inspect the mystery bird') },
+              [{ id:'whole', label:__alloT('stem.birdlab.det_whole', 'Full view') }].concat(areas).map(function(a) {
+                var logged = turn.clues.indexOf(a.id) >= 0;
+                return h('button', { key:a.id, type:'button', 'data-bl-observe':a.id, 'aria-pressed':turn.lens === a.id,
+                  onClick:function() { observe(a.id); } },
+                  logged && h('span', { 'aria-hidden':'true' }, '✓ '), a.label, logged && h('span', {className:'sr-only'}, ' ' + __alloT('stem.birdlab.det_collected', 'observed')));
+              })),
+            h('div', { className:'bl-det-caption', role:'status', 'aria-atomic':true },
+              h('strong', null, current ? current.label : __alloT('stem.birdlab.det_fieldnote', 'Field notes')),
+              h('span', null, current ? question[current.id] : turn.clues.length ? turn.clues.map(function(id){return question[id];}).join(' ') : __alloT('stem.birdlab.det_observe', 'Choose two different clues to unlock the field guide.')),
+              !proof && h('small', null, enough ? __alloT('stem.birdlab.det_ready', 'Ready to identify') :
+                text(__alloT('stem.birdlab.det_clues', '{n} of 2 clues collected'), { n:turn.clues.length }))));
+        }
+        function observationGuide() {
+          return h('div',{className:'bl-det-collect'},
+            h('p', null, __alloT('stem.birdlab.det_how', 'Inspect two clues. Look at a body part, then check a second feature or a behavior.')),
+            areas.map(function(a,i) {
+              var seen = turn.clues.indexOf(a.id) >= 0;
+              var prompts = [
+                __alloT('stem.birdlab.det_prompt_head', 'Look for a cap, stripe or unusual bill.'),
+                __alloT('stem.birdlab.det_prompt_body', 'Look for bars, spots or a color boundary.'),
+                __alloT('stem.birdlab.det_prompt_habit', 'Think about where and how it moves.')
+              ];
+              return h('button',{key:a.id,type:'button',onClick:function(){observe(a.id);},'data-seen':seen,
+                'aria-label':(seen ? __alloT('stem.birdlab.det_review_mark', 'Review') : __alloT('stem.birdlab.det_inspect', 'Inspect')) + ' ' + a.label},
+                h('span',{'aria-hidden':true},seen ? '✓' : '0' + (i + 1)),
+                h('span',null,h('strong',null,a.label),h('small',null,seen ? question[a.id] : prompts[i])));
+            }));
+        }
+        function guide() {
+          return h('div', { className:'bl-det-guide' },
+            h('div', {className:'bl-det-eyebrow'}, __alloT('stem.birdlab.det_step_1', '01  /  Identify')),
+            h('h2', { tabIndex:-1, ref:prompt }, __alloT('stem.birdlab.det_which', 'Which bird is in the scope?')),
+            enough ? h('p', null, __alloT('stem.birdlab.det_choose', 'Use both clues to make your identification.')) : observationGuide(),
+            enough && h('div', { className:'bl-det-options' }, arrange(trio, seed + 1).map(function(k) {
+              return h('button', { key:k, type:'button', 'data-bl-id':k, 'data-revisit':turn.compared === k ? 'true' : undefined, onClick:function() { identify(k); } },
+                !state.expert && plate(k, 'whole', 'bl-det-thumb'),
+                h('span', null, h('strong', null, fieldBirdName(k)), !state.expert && h('span', null, notes[k].head)),
+                h('span', { 'aria-hidden':'true' }, turn.compared === k ? '↺' : '→'));
+            })),
+            feedback(),
+            h('label', {className:'bl-det-expert'},
+              h('input', { type:'checkbox', checked:state.expert, onChange:function(e) { save(Object.assign({}, state, {expert:e.target.checked})); } }),
+              __alloT('stem.birdlab.det_expert', 'Challenge me with names only')));
+        }
+        function feedback() {
+          var msg = turn.choice === 'shared'
+            ? __alloT('stem.birdlab.det_shared', 'Both birds fit that clue. Look for a difference that rules one out.')
+            : turn.choice === 'other'
+              ? text(__alloT('stem.birdlab.det_opposite', 'That feature belongs to the {name}. Check the two drawings again.'), { name:fieldBirdName(other) })
+              : turn.compared ? text(__alloT('stem.birdlab.det_different', 'Check the head again. Here is what to look for on the {species}. {detail}'),
+                {species:fieldBirdName(turn.compared), detail:notes[turn.compared].head}) : null;
+          return h('div', { ref:revision, role:'status', 'aria-atomic':true, className:'bl-det-revise' }, msg);
+        }
+        function comparison() {
+          return h('div', { className:'bl-det-compare' },
+            h('div', {className:'bl-det-eyebrow'}, __alloT('stem.birdlab.det_pair', 'Field guide comparison')),
+            h('div', {className:'bl-det-pair'}, [key, other].map(function(k) {
+              return h('div', {key:k, 'data-bl-pair-role':k === key ? 'target' : 'lookalike', 'data-bl-zoom':String(!!turn.zoom), 'data-bl-solved':String(!!solved)}, plate(k, turn.zoom ? mark : 'whole', 'bl-det-bird'),
+                h('strong', null, fieldBirdName(k)), plumageLabel(k), h('p', {className:turn.zoom ? 'bl-det-emphasis' : ''},trait(k)),
+                !turn.zoom && h('p', null, notes[k][mark === 'head' ? 'body' : 'head']),
+                callButton(k));
+            })),
+            h('button',{type:'button',className:'bl-det-zoom', 'aria-pressed':!!turn.zoom, 'data-bl-compare':mark, onClick:function(){updateCase({zoom:!turn.zoom});}},
+              turn.zoom ? __alloT('stem.birdlab.det_show_both', 'Show both whole birds') : mark === 'head' ? __alloT('stem.birdlab.det_larger_heads', 'Compare heads & bills up close') : __alloT('stem.birdlab.det_larger_bodies', 'Compare bodies & wings up close')),
+            solved ? h('p', null, h('strong', null, __alloT('stem.birdlab.det_both', 'Shared clue')), ' · ', question.shared) : h('p', null, __alloT('stem.birdlab.det_compare', 'Compare the same part on both birds. A clue that fits both cannot settle the ID.')));
+        }
+        function reasoning() {
+          var options = arrange([{ id:'other', label:claim(other) }, { id:'shared', label:question.shared }, { id:'distinct', label:claim(key) }], seed + 2);
+          return h('div', { className:'bl-det-guide' },
+            h('div', {className:'bl-det-eyebrow'}, __alloT('stem.birdlab.det_step_2', '02  /  Explain')),
+            h('h2', { tabIndex:-1, ref:prompt }, solved ? __alloT('stem.birdlab.det_solved', 'You found the difference!') :
+              text(__alloT('stem.birdlab.det_right', 'You identified the {bird}!'), {bird:fieldBirdName(key)})),
+            solved ? h('div', { className:'bl-det-verdict' },
+              h('p', null, h('strong', null, fieldBirdName(key) + ' · '), trait(key)),
+              h('p', null, h('strong', null, fieldBirdName(other) + ' · '), trait(other)),
+              h('p', null, plumage[key] ? plumage[key][1] : __alloT('stem.birdlab.det_transfer', 'In the field, check a second mark before deciding. Lighting and posture can hide a clue.')),
+              h('button', {type:'button', className:'bl-det-primary', 'data-bl-file':'true', onClick:record},
+                index === 3 ? __alloT('stem.birdlab.det_finish', 'File note & review habitat') : __alloT('stem.birdlab.det_next', 'File note & find the next bird'), ' →'))
+              : h('div', null,
+                h('p', null, text(__alloT('stem.birdlab.det_why', 'Which clue distinguishes this {target} from the {other}?'), { target:fieldBirdName(key), other:fieldBirdName(other) })),
+                h('div', {className:'bl-det-options'}, options.map(function(item) {
+                  return h('button', { type:'button', key:item.id, 'data-bl-reason':item.id, 'data-revisit':turn.choice === item.id ? 'true' : undefined, onClick:function() { compare(item.id); } }, item.label);
+                })), feedback()));
+        }
+        function tryInField(k) {
+          fieldPracticeRequest.current = { key:k, habitat:habitat };
+          upd('activeHabitat',habitat);
+          goto('ispy');
+        }
+        function review() {
+          return h('section', { className:'bl-det-book' },
+            h('div', { className:'bl-det-eyebrow' }, count === 20 ? __alloT('stem.birdlab.det_all', 'All five habitats complete') : name),
+            h('h2', null, text(__alloT('stem.birdlab.det_book', '{name} field notes'), {name:name})),
+            h('p', { role:'status' }, text(__alloT('stem.birdlab.det_score', 'You identified all four birds and explained each choice. You got both parts on the first try for {score} of 4.'), {score:score})),
+            h('div', { className:'bl-det-mastery', 'data-bl-mastery-strip':'true', role:'group', 'aria-label':__alloT('stem.birdlab.det_habitats', 'Practice habitats') }, habitats.map(function(id, i) {
+              var n = filed(id), ok = n === 4;
+              return h('button', { key:id, type:'button', 'data-bl-mastery':id, 'data-complete':String(ok), 'aria-current':id === habitat ? 'page' : undefined, onClick:function() { if (habitat !== id) openChapter(id); } },
+                h('strong', null, (ok ? '✓ ' : '') + labels[i]),
+                h('span', { dir:'ltr' }, n + ' / 4'));
+            })),
+            h('div', {className:'bl-det-pages'}, book.map(function(entry) {
+              var item = notes[entry.key];
+              return h('article', { key:entry.key }, plate(entry.key, 'whole', 'bl-det-bird'),
+                h('h3', null, fieldBirdName(entry.key)), plumageLabel(entry.key),
+                h('p', null, item[item.mark]),
+                h('small', null, verdict(entry)),
+                callButton(entry.key),
+                h('button',{ type:'button', 'data-bl-find':entry.key, onClick:function(){tryInField(entry.key);},
+                  'aria-label':text(__alloT('stem.birdlab.det_locate','Look for {name} in I-Spy'), {name:fieldBirdName(entry.key)}) },
+                  __alloT('stem.birdlab.det_field_test','Find in I-Spy'), ' ↗'));
+            })),
+            h('p', null, __alloT('stem.birdlab.det_prompt', 'Try a field test. Can you find one of these birds in I-Spy and describe a different feature?')),
+            h('div', {className:'bl-det-actions'},
+              nextHabitat && h('button', {type:'button', className:'bl-det-primary', 'data-bl-next':nextHabitat, onClick:function() { openChapter(nextHabitat); } },
+                text(__alloT('stem.birdlab.det_visit', 'Next habitat · {name}'), {name:labels[habitats.indexOf(nextHabitat)]}) + ' →'),
+              h('button', {type:'button', 'data-bl-replay':'true', onClick:replay}, __alloT('stem.birdlab.det_retry', 'Replay this habitat')),
+              h('button', {type:'button', onClick:downloadLog}, __alloT('stem.birdlab.det_download', 'Save notes (.txt)'))),
+            h('details', null, h('summary', null, __alloT('stem.birdlab.det_record', 'Read practice record')), h('pre', null, logText())));
+        }
+        return h('div', { className:'bl-det', 'data-bl-detective':phase, 'data-contrast':String(!!isContrast) },
+          h('div', { className:'bl-det-top', ref:heading, tabIndex:-1 },
+            h('button', {type:'button', onClick:function() { goto('menu'); }}, '← ', __alloT('stem.birdlab.det_home', 'Bird Lab')),
+            h('h1', null, __alloT('stem.birdlab.det_title', 'Bird Detective')),
+            h('span', null, text(__alloT('stem.birdlab.det_count', '{n} / 20 filed'), {n:count}))),
+          h('nav', { 'aria-label':__alloT('stem.birdlab.det_habitats', 'Practice habitats') }, habitats.map(function(id, i) {
+            return h('button', {key:id, type:'button', 'data-bl-trail':id, 'aria-pressed':id === habitat, onClick:function() { if (habitat !== id) openChapter(id); } },
+              labels[i], h('span', {dir:'ltr'}, filed(id) + ' / 4'));
+          })),
+          !done && chapter.previous && h('details',{className:'bl-det-last','data-bl-previous':true},
+            h('summary',null,text(__alloT('stem.birdlab.det_previous','Replay · {n} of 4 · See the previous record'),{n:index+1})),
+            h('button',{type:'button',onClick:downloadLog},__alloT('stem.birdlab.det_download','Save notes (.txt)')),
+            h('pre',null,logText(chapter.previous))),
+          done ? review() : h('div', { className:'bl-det-stage' }, proof ? comparison() : scope(), proof ? reasoning() : guide()),
+          h('div', { className:'bl-det-footer' },
+            h('div', null,
+              h('p', null, __alloT('stem.birdlab.det_limit', 'These illustrations show one plumage per species. Age, sex and season can change how a bird looks.')),
+              h('p', null, __alloT('stem.birdlab.det_practice', 'You can switch habitats and resume a case in this session. Practice stays separate from your life list.'))),
+            h('button', { type:'button', 'data-bl-field':habitat, onClick:function() { upd('activeHabitat', habitat); goto('ispy'); } },
+              text(__alloT('stem.birdlab.det_try', 'I-Spy · {habitat}'), {habitat:name}) + ' ↗')));
+      }
+
       function MainMenu() {
         var menuSearchState = useState('');
         var menuQuery = menuSearchState[0], setMenuQuery = menuSearchState[1];
@@ -23943,8 +25953,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var atlasHabitatId = atlasState[0], setAtlasHabitatId = atlasState[1];
         var atlasResidentState = useState(0);
         var atlasResidentIndex = atlasResidentState[0], setAtlasResidentIndex = atlasResidentState[1];
+        var atlasCallState = useState(null), atlasCallPlaying = atlasCallState[0], setAtlasCallPlaying = atlasCallState[1];
+        useEffect(function() { _birdStopActiveTone(); setAtlasCallPlaying(null); }, [atlasHabitatId, atlasResidentIndex]);
+        useEffect(function() { return function() { _birdStopActiveTone(); }; }, []);
         var atmosphereState = useState(true);
-        var atmosphereOn = atmosphereState[0], setAtmosphereOn = atmosphereState[1];
+        var motionPreference = useState(effectiveReduceMotion);
+        useEffect(function(){
+          var query = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+          if (!query || !query.addEventListener) return;
+          function sync() { motionPreference[1](query.matches); }
+          sync();
+          query.addEventListener('change',sync);
+          return function(){query.removeEventListener('change',sync);};
+        },[]);
+        var stillMenu = !!ctx.reduceMotion || motionPreference[0];
+        var atmosphereOn = !stillMenu && atmosphereState[0], setAtmosphereOn = atmosphereState[1];
         var atlasTabsRef = useRef(null);
         var atlasResidents = {
           forest: ['chickadee', 'nuthatch', 'pileated'],
@@ -23974,8 +25997,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var tab = atlasTabsRef.current && atlasTabsRef.current.querySelector('[data-birdlab-atlas-tab="' + ids[next] + '"]');
           if (tab) tab.focus();
         }
-        function atlasPortrait(key, className) {
-          return h('svg', { key:key, className:className, viewBox:'0 0 40 40', 'data-bird-art-fit':'true', ref:function(el) { fitBirdArt(el); }, 'aria-hidden':'true', focusable:'false' }, BIRDS[key].svg(h));
+        function atlasPortrait(key, className, slot) {
+          return h('svg', { key:key, className:className, viewBox:'0 0 40 40', 'data-bird-art-fit':'true', ref:function(el) { fitBirdArt(el); }, 'aria-hidden':'true', focusable:'false' }, birdlabStudyPlate(h,key,slot || className || 'station'));
         }
         var bigCards = [
           {
@@ -24006,6 +26029,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
         ];
         var miniCards = [
+          {
+            id:'detective', title:__alloT('stem.birdlab.det_title', 'Bird Detective'), icon:'🔎',
+            subtitle:__alloT('stem.birdlab.det_subtitle', 'Five habitats, twenty mystery birds'),
+            desc:__alloT('stem.birdlab.det_description', 'Compare field marks through a scope, identify each bird and test your evidence against a lookalike.'),
+            color:'from-emerald-700 to-green-700', ring:'ring-emerald-500/40', ready:true
+          },
           {
             id: 'observatory3d', title: __alloT('stem.birdlab.atlas_3d', '3D Flight Observatory'), icon: '🦅',
             subtitle: 'A hawk in a living woodland',
@@ -25000,14 +27029,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var totalCount = _coreBadgeIds.length;
         var allDone = visitedCount === totalCount;
         var menuLifeList = (d.blLifeList && typeof d.blLifeList === 'object') ? d.blLifeList : {};
-        var menuLiferCount = Object.keys(menuLifeList).length;
+        var speciesTotal = Object.keys(BIRDS).length;
+        var menuLiferCount = Object.keys(BIRDS).filter(function(key) { return !!menuLifeList[key]; }).length;
+        var lifePct = Math.round(100 * menuLiferCount / speciesTotal);
+        var catalogRef = useRef(null);
+        function focusCatalog() {
+          var field = catalogRef.current;
+          if (!field) return;
+          field.focus({ preventScroll:true });
+          if (field.scrollIntoView) field.scrollIntoView({ block:'start' });
+        }
         var menuRank = birdLabRankForXp(d.blXp || 0);
         var menuHabitatIds = Object.keys(HABITATS);
         var menuHabitatBirds = menuHabitatIds.reduce(function(sum, hid) {
           return sum + ((HABITATS[hid] && HABITATS[hid].birds) ? HABITATS[hid].birds.length : 0);
         }, 0);
         var MENU_TRACK_IDS = {
-          explore: ['ispy', 'observatory3d', 'fieldObs', 'photoId', 'citizenScience', 'optics'],
+          explore: ['ispy', 'detective', 'observatory3d', 'fieldObs', 'photoId', 'citizenScience', 'optics'],
           trainers: ['fieldMarks', 'calls', 'voiceTypes', 'agesex', 'behaviorGloss', 'silhouetteQuiz', 'dichotomous', 'habitatMatch', 'quizBank', 'colorId', 'shapediff'],
           science: ['beakFeet', 'wingHunt', 'migration', 'feeder', 'flightPatterns', 'thermo', 'dawnChorus', 'featherAnatomy', 'nestGallery', 'eggGallery', 'plumage', 'tracksSign', 'conservation', 'recovery', 'researchTech', 'hawkData', 'ecoServices', 'windEnergy', 'irruptions', 'intelligence', 'diseases', 'springArr', 'extinct', 'birdFriendly', 'nightBird', 'urban', 'cbc', 'wingTypes', 'footTypes', 'physiology', 'evolution', 'climateBirds'],
           species: ['encyclopedia', 'encCompare', 'compare', 'maineBirds', 'owls', 'raptors', 'warblers', 'waterfowl', 'shorebirds', 'seabirds', 'sparrows', 'thrushes', 'woodpeckers', 'finches', 'blackbirds', 'hummswift', 'flyvireo', 'gullId', 'duckId', 'confusing', 'backyard30', 'iconic', 'endangered']
@@ -25068,7 +27106,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 : h('svg', { viewBox: '0 0 300 112', width: '100%', height: '100%', 'aria-hidden': 'true', focusable: 'false' },
                     h('path', { d: 'M0 84H300 M36 0V112 M264 0V112', stroke: '#b8c7a6', strokeWidth: .6, strokeDasharray: '3 5', fill: 'none' }),
                     h('circle', { cx: 150, cy: 56, r: 42, stroke: '#bac9aa', fill: '#f5f6ed', strokeWidth: .8 }),
-                    h('g', { transform: c.id === 'fieldMarks' ? 'translate(126, 18) scale(2.4)' : 'translate(118, 24) scale(2.2)' }, (c.id === 'fieldMarks' ? BIRDS.chickadee : BIRDS.mallard).svg(h)),
+                    h('g', { transform: c.id === 'fieldMarks' ? 'translate(126, 18) scale(2.4)' : 'translate(118, 24) scale(2.2)' }, birdlabStudyPlate(h,c.id === 'fieldMarks' ? 'chickadee' : 'mallard','menu-'+c.id)),
                     c.id === 'fieldMarks' && h('path', { d: 'M154 31H217L228 22 M159 60H213L227 75 M143 77H90L77 89', stroke: '#708461', strokeWidth: .8, fill: 'none' })
                   )
             ),
@@ -25111,7 +27149,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           : (__month >= 8 && __month <= 10)
           ? 'Fall migration — hawks and waterfowl are passing through.'
           : 'Winter — feeder birds, irruptive owls, and resilient year-round residents.';
-        return h('div', { className: 'birdlab-shell p-6 max-w-6xl mx-auto', 'data-birdlab-menu': 'true', 'data-birdlab-atmosphere':atmosphereOn ? 'moving' : 'still' },
+        return h('div', { className: 'birdlab-shell p-6 max-w-6xl mx-auto', 'data-birdlab-tool': 'true', 'data-birdlab-menu': 'true', 'data-cvd-palette': (d && d._cvdPalette) ? 'okabe-ito' : 'standard', 'data-birdlab-atmosphere':atmosphereOn ? 'moving' : 'still' },
           // ── Hero: layered SVG scene with title overlay ──
           h('div', { className: 'birdlab-hero mb-6 rounded-3xl overflow-hidden shadow-lg relative', style: { background: '#102e2b' } },
             h('svg', {
@@ -25122,62 +27160,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               preserveAspectRatio: 'xMidYMax slice',
               style: { display: 'block', height: 'auto', minHeight: 220 }
             },
-              // Gradients
               h('defs', null,
-                h('linearGradient', { id: 'bl-hero-sky', x1: 0, y1: 0, x2: 0, y2: 1 },
-                  h('stop', { offset: '0%', stopColor: '#3b6e9c' }),
-                  h('stop', { offset: '40%', stopColor: '#7ec8f5' }),
-                  h('stop', { offset: '85%', stopColor: '#fde6c3' }),
-                  h('stop', { offset: '100%', stopColor: '#f59e0b' })
-                ),
-                h('radialGradient', { id: 'bl-hero-sun', cx: '50%', cy: '50%', r: '50%' },
-                  h('stop', { offset: '0%', stopColor: '#fff7d6', stopOpacity: 1 }),
-                  h('stop', { offset: '40%', stopColor: '#fde68a', stopOpacity: 0.8 }),
-                  h('stop', { offset: '100%', stopColor: '#fde68a', stopOpacity: 0 })
-                )
-              ),
-              // Sky
-              h('rect', { x: 0, y: 0, width: '100%', height: '100%', fill: 'url(#bl-hero-sky)' }),
-              // Sun
-              h('circle', { cx: 660, cy: 95, r: 72, fill: 'url(#bl-hero-sun)' }),
-              h('circle', { className: 'birdlab-hero-sun-glow', cx: 660, cy: 95, r: 72, fill: 'url(#bl-hero-sun)', opacity: 0.55 }),
-              h('circle', { cx: 660, cy: 95, r: 26, fill: '#fff5c2', opacity: 0.95, style: { filter: 'drop-shadow(0 0 14px rgba(253,230,138,0.85))' } }),
-              h('g', { className: 'birdlab-hero-clouds', fill: '#ffffff' },
-                h('path', { d: birdlabCloudPath(40, 118, 150, 20, 5, 0.6), opacity: 0.55 }),
-                h('path', { d: birdlabCloudPath(560, 150, 120, 16, 4, 2.1), opacity: 0.45 }),
-                h('path', { d: birdlabCloudPath(300, 132, 90, 12, 3, 1.3), opacity: 0.35 })
-              ),
-              // Distant ridge
-              h('path', { d: 'M 0 180 L 80 160 L 160 175 L 240 150 L 340 170 L 420 145 L 520 170 L 620 155 L 720 175 L 800 160 L 800 200 L 0 200 Z',
-                fill: '#516e7d', opacity: 0.55 }),
-              // Mid ridge
-              h('path', { d: 'M 0 200 L 70 185 L 170 205 L 270 180 L 380 205 L 490 190 L 600 210 L 720 195 L 800 200 L 800 220 L 0 220 Z',
-                fill: '#3a5266', opacity: 0.75 }),
-              // Pine silhouettes — denser cluster across bottom
-              (function() {
-                var pines = [];
-                var xs = [10, 32, 55, 78, 102, 128, 155, 185, 215, 245, 275, 305, 335, 368, 402, 438, 475, 512, 550, 585, 620, 655, 690, 720, 752, 782];
-                var hs = [38, 50, 42, 56, 44, 60, 38, 52, 64, 46, 40, 56, 48, 42, 58, 50, 44, 62, 48, 40, 56, 50, 44, 60, 48, 52];
-                xs.forEach(function(x, i) {
-                  var hgt = hs[i % hs.length];
-                  var baseY = 218;
-                  pines.push(h('path', { key: 'hp' + i,
-                    d: 'M ' + x + ' ' + baseY + ' L ' + (x - 10) + ' ' + (baseY - hgt * 0.4) +
-                       ' L ' + (x - 5) + ' ' + (baseY - hgt * 0.4) + ' L ' + (x - 8) + ' ' + (baseY - hgt * 0.7) +
-                       ' L ' + (x - 4) + ' ' + (baseY - hgt * 0.7) + ' L ' + x + ' ' + (baseY - hgt) +
-                       ' L ' + (x + 4) + ' ' + (baseY - hgt * 0.7) + ' L ' + (x + 8) + ' ' + (baseY - hgt * 0.7) +
-                       ' L ' + (x + 5) + ' ' + (baseY - hgt * 0.4) + ' L ' + (x + 10) + ' ' + (baseY - hgt * 0.4) + ' Z',
-                    fill: '#1f2f29', opacity: 0.95 }));
-                });
-                return pines;
-              })(),
-              // Foreground ground band
-              h('rect', { x: 0, y: 218, width: '100%', height: 22, fill: '#142420' }),
+                h('linearGradient', { id:'bl-hero-sky', x1:0, y1:0, x2:0, y2:1 },
+                  h('stop', { offset:0, stopColor:'#779f9f' }), h('stop', { offset:.4, stopColor:'#f8cc8c' }),
+                  h('stop', { offset:.67, stopColor:'#ffe4a9' }), h('stop', { offset:1, stopColor:'#29615a' })),
+                h('radialGradient', { id:'bl-hero-sun', gradientUnits:'userSpaceOnUse', cx:521, cy:98, r:119 },
+                  h('stop', { offset:0, stopColor:'#fff7b9' }), h('stop', { offset:1, stopColor:'#ffc677', stopOpacity:0 }))),
+              h('rect', { width:'100%', height:'100%', fill:'url(#bl-hero-sky)' }),
+              h('rect', { className:'birdlab-hero-sun-glow', width:'100%', height:'100%', fill:'url(#bl-hero-sun)' }),
+              h('circle', { cx:521, cy:98, r:49, fill:'#fff3bf', opacity:.93 }),
+              h('g', { className:'birdlab-hero-clouds', fill:'#fff9d7', opacity:.4 },
+                h('path', { d:'M247 77 Q382 66 521 80 Q430 82 247 77 M378 90 Q452 84 495 90 L401 93Z M540 45 Q689 26 804 36 L779 48 623 54 Z' })),
+              birdlabPineHorizon(h),
               // Flying birds that actually fly: each crosses the sky on its own
               // speed and height (nearer = larger, faster, darker) and beats its
               // wings with a flap-flap-glide rhythm. Positions are the resting
               // pose, so reduced motion shows the same composition, still.
-              h('g', { 'data-birdlab-hero-flock': 'true' },
+              h('g', { 'data-birdlab-hero-flock': 'true', transform: 'translate(214 24) scale(.46)' },
                 [
                   { x: 360, y: 50, s: 1.25, dur: 34, delay: -6, flap: 0.9, o: 0.92 },
                   { x: 150, y: 64, s: 1.0, dur: 40, delay: -24, flap: 1.05, o: 0.85 },
@@ -25198,7 +27197,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               ),
               // V-formation (Canada geese, high and slow), drifting as one skein.
-              h('g', { transform: 'translate(420 30)', opacity: 0.7 },
+              h('g', { transform: 'translate(407 32) scale(.7)', opacity: 0.66 },
                 h('g', { className: 'birdlab-hero-skein' },
                   [[0, 0, 1], [-8, 8, 0.8], [28, 8, 0.8], [-16, 16, 0.6], [36, 16, 0.6], [-24, 24, 0.5]].map(function(g, gi) {
                     return h('g', { key: 'goose' + gi, transform: 'translate(' + g[0] + ' ' + g[1] + ')' },
@@ -25211,7 +27210,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               // A singing song sparrow on the tallest pine: head up, throat
               // pulsing. Birders find singers by the perch as much as the song.
-              h('g', { transform: 'translate(512 158)', 'data-birdlab-hero-singer': 'true' },
+              h('g', { transform: 'translate(355 173) scale(.72)', 'data-birdlab-hero-singer': 'true' },
                 h('g', { className: 'birdlab-hero-singer' },
                   h('ellipse', { cx: 0, cy: -4, rx: 4.6, ry: 3.4, fill: '#1f2f29' }),
                   h('circle', { cx: 3.4, cy: -7.6, r: 2.3, fill: '#1f2f29' }),
@@ -25226,111 +27225,46 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            // Title overlay (positioned over the SVG)
-            h('div', { className: 'birdlab-hero-copy absolute inset-0 flex flex-col justify-center pointer-events-none px-8' },
-              h('div', { className: 'birdlab-hero-eyebrow' }, __alloT('stem.birdlab.field_station', 'Field station') + ' / ' + __alloT('stem.birdlab.ornithology', 'Ornithology')),
-              h('div', { style: { textShadow: '0 2px 8px rgba(0,0,0,0.55), 0 0 24px rgba(0,0,0,0.35)' } },
-                h('h1', { className: 'text-3xl sm:text-4xl md:text-6xl font-black text-white tracking-tight leading-none' }, __alloT('stem.birdlab.birdlab', '🪶 BirdLab')),
-                h('p', { className: 'text-base md:text-lg text-amber-50 mt-2 max-w-2xl font-semibold' },
-                  __alloT('stem.birdlab.i_spy_ornithology_real_movement_real_f', 'I-Spy ornithology. Real movement, real field marks, real Cornell Lab science.'))
-              ),
-              h('button', { type: 'button', className: 'birdlab-hero-action', onClick: function() { goto('ispy'); } },
-                __alloT('stem.birdlab.start_i_spy', 'Start I-Spy'), h('span', { 'aria-hidden': 'true' }, '↗'))
-            ),
-            h('div', { className: 'birdlab-hero-specimen', 'aria-hidden': 'true' },
-              h('svg', { viewBox: '-12 -16 64 62', focusable: 'false', 'aria-hidden': 'true' },
-                h('circle', { cx: 19, cy: 13, r: 24, fill: '#e8edcc', opacity: .12 }),
-                h('circle', { cx: 19, cy: 13, r: 29, fill: 'none', stroke: '#f5eccd', strokeWidth: .12, opacity: .5 }),
-                h('path', { d: 'M-10 30 Q8 27 26 28 Q36 30 49 23 M25 28 Q31 24 34 18', fill: 'none', stroke: '#b7a782', strokeWidth: 1.1, strokeLinecap: 'round' }),
-                h('g', { transform: 'translate(1,2)' }, BIRDS.chickadee.svg(h))
-              ),
-              h('span', null, BIRDS.chickadee.name),
-              h('em', null, BIRDS.chickadee.sciName)
-            ),
-            h('button', { type:'button', className:'birdlab-atmosphere-toggle', 'aria-pressed':!atmosphereOn, onClick:function() { setAtmosphereOn(!atmosphereOn); } },
-              atmosphereOn ? __alloT('stem.birdlab.pause_ambient_motion', 'Pause ambient motion') : __alloT('stem.birdlab.play_ambient_motion', 'Play ambient motion'))
+            h('div', { className:'birdlab-hero-copy' },
+              h('div', { className:'birdlab-hero-eyebrow' }, __alloT('stem.birdlab.field_station', 'Field station') + ' / ' + __alloT('stem.birdlab.ornithology', 'Ornithology')),
+              h('h1', {ref:birdHeading,tabIndex:-1}, __alloT('stem.birdlab.field_title', 'Bird Lab')),
+              h('p', null, __alloT('stem.birdlab.field_intro', 'Can you tell two birds apart by their markings? Practice with a mystery bird or take your binoculars into the field.')),
+              h('div', { className:'birdlab-hero-actions' },
+                h('button', { type:'button', className:'birdlab-hero-action', onClick:function() { goto('ispy'); } },
+                  __alloT('stem.birdlab.start_i_spy', 'Start I-Spy'), h('span', { 'aria-hidden':true }, '↗')),
+                h('button', { type:'button', 'data-bl-detective-launch':'menu', onClick:function() { goto('detective'); } },
+                  __alloT('stem.birdlab.det_title', 'Bird Detective')))),
+            h('div', { className:'birdlab-hero-specimen', 'aria-hidden':'true' },
+              h('svg', { viewBox:'0 0 500 310', preserveAspectRatio:'xMaxYMid meet', 'aria-hidden':'true', focusable:'false' }, birdlabChickadeePlate(h, 'bl-hero'))),
+            h('div', { className:'birdlab-hero-caption' }, fieldBirdName('chickadee'), h('em', null, BIRDS.chickadee.sciName)),
+            h('button', { type:'button', className:'birdlab-atmosphere-toggle', disabled:stillMenu, onClick:function() { setAtmosphereOn(!atmosphereOn); } },
+              stillMenu ? __alloT('stem.birdlab.field_reduced_motion','Reduced motion') : atmosphereOn ? __alloT('stem.birdlab.pause_ambient_motion', 'Pause ambient motion') : __alloT('stem.birdlab.play_ambient_motion', 'Play ambient motion'))
           ),
-          // ── Field Station Telemetry Workbench & Quick-Jump Stations ──
-          (function() {
-            var totalBirdsCount = Object.keys(BIRDS || {}).length || 1;
-            var lifeCount = Object.keys(menuLifeList || {}).filter(function(k) { return !!menuLifeList[k]; }).length;
-            var lifePct = Math.min(100, Math.round((lifeCount / totalBirdsCount) * 100));
-            var fieldXpVal = Math.max(0, Math.floor(Number(d.blXp) || 0));
-            var birdPresetsLocked = !!(ctx.quizMode || ctx.teacherLock || d._teacherLocked);
-            var birdQuickStops = [
-              { id: 'ispy', label: '🔭 I-Spy Habitat' },
-              { id: 'observatory3d', label: '🌲 3D Observatory' },
-              { id: 'lifeList', label: '📖 Life List' },
-              { id: 'fieldMarks', label: '🪶 Field Marks' },
-              { id: 'calls', label: '🎵 Bird Calls' },
-              { id: 'flightPatterns', label: '🧭 Flight Patterns' }
-            ];
-            return h('section', {
-              'data-birdlab-telemetry-bar': 'true',
-              'aria-label': __alloT('stem.birdlab.field_station_telemetry', 'Field station telemetry and quick jump stations'),
-              className: 'mb-6 rounded-2xl p-4 flex flex-col gap-3',
-              style: isContrast
-                ? { backgroundColor: '#000000', color: '#ffffff', border: '2px solid #ffff00' }
-                : {
-                    backgroundColor: '#0f2924',
-                    backgroundImage: 'linear-gradient(125deg, #0b2220 0%, #113832 55%, #0c2e45 100%)',
-                    color: '#ffffff',
-                    border: '1px solid rgba(110,231,183,0.38)',
-                    boxShadow: '0 10px 26px -12px rgba(15, 23, 42, 0.38)'
-                  }
-            },
-              h('div', { className: 'flex flex-wrap items-center gap-3', style: { minWidth: 0 } },
-                // Bespoke inline SVG Ornithology Binoculars & Wing Emblem
-                h('svg', { width: 42, height: 42, viewBox: '0 0 48 48', 'aria-hidden': 'true', focusable: 'false', style: { flexShrink: 0 } },
-                  h('rect', { x: 2, y: 2, width: 44, height: 44, rx: 12, fill: isContrast ? '#000000' : '#081b19', stroke: isContrast ? '#ffff00' : '#34d399', strokeWidth: 1.6 }),
-                  h('circle', { cx: 17, cy: 26, r: 7.5, fill: 'none', stroke: isContrast ? '#00ffff' : '#38bdf8', strokeWidth: 2 }),
-                  h('circle', { cx: 31, cy: 26, r: 7.5, fill: 'none', stroke: isContrast ? '#00ffff' : '#38bdf8', strokeWidth: 2 }),
-                  h('line', { x1: 24, y1: 23, x2: 24, y2: 29, stroke: isContrast ? '#ffff00' : '#fde68a', strokeWidth: 2 }),
-                  h('path', { d: 'M12 14 Q18 8 24 14 Q30 8 36 14', fill: 'none', stroke: isContrast ? '#ffff00' : '#fbbf24', strokeWidth: 2.2, strokeLinecap: 'round' })
-                ),
-                h('div', { className: 'flex-1 min-w-0' },
-                  h('div', { className: 'flex flex-wrap items-center gap-2' },
-                    h('span', {
-                      className: 'rounded-full px-2.5 py-0.5 text-[0.6875rem] font-extrabold uppercase tracking-wider',
-                      style: { backgroundColor: isContrast ? '#000000' : 'rgba(16,185,129,0.28)', color: isContrast ? '#ffff00' : '#a7f3d0', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(167,243,208,0.45)') }
-                    }, __alloT('stem.birdlab.ornithology_badge', 'Avian Ecology · Field Station')),
-                    h('span', {
-                      className: 'rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums',
-                      style: { backgroundColor: isContrast ? '#000000' : 'rgba(15,23,42,0.72)', color: isContrast ? '#00ffff' : '#fde68a', border: '1px solid ' + (isContrast ? '#00ffff' : 'rgba(253,230,138,0.38)') }
-                    }, __alloT('stem.birdlab.life_list_pill', 'Life List: ') + lifeCount + ' / ' + totalBirdsCount),
-                    h('span', {
-                      className: 'rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums',
-                      style: { backgroundColor: isContrast ? '#000000' : 'rgba(15,23,42,0.72)', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.28)') }
-                    }, fieldXpVal + ' XP · ' + menuHabitatIds.length + ' Habitats')
-                  )
-                )
-              ),
-              h('svg', {
-                viewBox: '0 0 640 40',
-                className: 'w-full h-auto block',
-                role: 'img',
-                'aria-label': 'Life list discovery progress: ' + lifeCount + ' of ' + totalBirdsCount + ' species recorded (' + lifePct + ' percent)'
-              },
-                h('text', { x: 10, y: 15, fill: isContrast ? '#ffff00' : '#a7f3d0', fontSize: 11, fontWeight: 700 }, 'SPECIES DISCOVERY TRACK'),
-                h('text', { x: 630, y: 15, textAnchor: 'end', fill: '#ffffff', fontSize: 11, fontWeight: 700 }, lifePct + '% (' + lifeCount + '/' + totalBirdsCount + ')'),
-                h('rect', { x: 10, y: 23, width: 620, height: 10, rx: 5, fill: '#1e293b', stroke: isContrast ? '#ffffff' : '#475569', strokeWidth: 1 }),
-                lifePct > 0 && h('rect', { x: 10, y: 23, width: Math.max(8, Math.round((lifePct / 100) * 620)), height: 10, rx: 5, fill: isContrast ? '#ffff00' : '#34d399' })
-              ),
-              !birdPresetsLocked && h('div', { className: 'flex flex-wrap items-center gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.quick_field_stations', 'Quick-launch field stations') },
-                birdQuickStops.map(function(stop) {
-                  return h('button', {
-                    key: stop.id,
-                    type: 'button',
-                    onClick: function() { goto(stop.id); },
-                    className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300',
-                    style: isContrast
-                      ? { backgroundColor: '#000000', color: '#ffff00', border: '1px solid #ffff00' }
-                      : { backgroundColor: 'rgba(15,23,42,0.72)', color: '#ffffff', border: '1px solid rgba(167,243,208,0.35)' }
-                  }, stop.label);
-                })
-              )
-            );
-          })(),
+          h(BirdLabCvdBar, {
+            React: React,
+            initial: !!(d && d._cvdPalette),
+            onToggle: function(next) {
+              if (typeof ctx.update === 'function') ctx.update('_cvdPalette', next);
+              if (typeof ctx.announceToSR === 'function') {
+                ctx.announceToSR(next
+                  ? 'Okabe-Ito colorblind-safe plumage, song, and habitat badge cues enabled.'
+                  : 'Standard BirdLab palette restored.');
+              }
+            }
+          }),
+          h('section', { 'data-birdlab-telemetry-bar':'true', className:'birdlab-stations', 'data-contrast':String(!!isContrast),
+            'aria-label':__alloT('stem.birdlab.field_station_telemetry', 'Field station telemetry and quick jump stations') },
+            h('div', { className:'birdlab-log-track' },
+              h('div', null,
+                h('span', null, __alloT('stem.birdlab.life_list_pill', 'Life List: '), h('bdi', {dir:'ltr'}, menuLiferCount + ' / ' + speciesTotal)),
+                h('span', null, menuRank.xp + ' XP')),
+              h('div', { role:'img', 'aria-label':__alloT('stem.birdlab.a11y_life_list_progress', 'Life list discovery progress: {count} of {total} species recorded ({pct} percent)').replace('{count}', menuLiferCount).replace('{total}', speciesTotal).replace('{pct}', lifePct) },
+                h('i', { style:{ width:lifePct + '%' } }))),
+            !(ctx.quizMode || ctx.teacherLock || d._teacherLocked) && h('div', { className:'birdlab-stops', role:'group', 'aria-label':__alloT('stem.birdlab.quick_field_stations', 'Quick-launch field stations') },
+              h('button', { type:'button', onClick:function() { goto('observatory3d'); } }, __alloT('stem.birdlab.det_observatory', '3D Observatory')),
+              h('button', { type:'button', onClick:function() { goto('calls'); } }, __alloT('stem.birdlab.det_calls', 'Bird calls')),
+              h('button', { type:'button', onClick:function() { goto('flightPatterns'); } }, __alloT('stem.birdlab.det_patterns', 'Flight patterns')),
+              h('button', { type:'button', onClick:function() { focusCatalog(); } }, __alloT('stem.birdlab.det_browse', 'Find a module') + ' ↓'))),
           // Previewing a habitat connects the catalog to a place and a purpose.
           // The entry action persists the destination before mounting I-Spy.
           h('section', { className:'birdlab-field-station birdlab-atlas mb-6', 'data-birdlab-field-station':'true', 'data-birdlab-atlas':atlasHabitatId, 'aria-labelledby':'birdlab-atlas-title' },
@@ -25353,7 +27287,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', { className:'birdlab-atlas-compass', 'aria-hidden':'true' }, 'N'),
                   atlasSpeciesKeys.map(function(key,index) {
                     var placement = atlasHabitat.birds.filter(function(bird) { return bird.species === key; })[0];
-                    return h('button', { key:atlasHabitatId + key, type:'button', className:'birdlab-atlas-pin', style:{left:(Math.max(8,Math.min(90,placement.x / 9))) + '%',top:(Math.max(23,Math.min(85,placement.y / 5))) + '%'}, 'data-birdlab-atlas-pin':key, 'aria-label':__alloFill(__alloT('stem.birdlab.atlas_preview_bird', 'Preview {value1}'), {value1:BIRDS[key].name}), 'aria-pressed':index === atlasResidentIndex, 'aria-controls':'birdlab-atlas-specimen', onClick:function() { setAtlasResidentIndex(index); } }, '0' + (index + 1));
+                    return h('button', { key:atlasHabitatId + key, type:'button', className:'birdlab-atlas-pin', style:{left:(Math.max(8,Math.min(90,placement.x / 9))) + '%',top:(Math.max(23,Math.min(85,placement.y / 5))) + '%'}, 'data-birdlab-atlas-pin':key, 'aria-label':__alloFill(__alloT('stem.birdlab.atlas_preview_bird', 'Preview {value1}'), {value1:fieldBirdName(key)}), 'aria-pressed':index === atlasResidentIndex, 'aria-controls':'birdlab-atlas-specimen', onClick:function() { setAtlasResidentIndex(index); } }, '0' + (index + 1));
                   })),
                 h('div', { className:'birdlab-atlas-map-note' },
                   h('span', null, __alloT('stem.birdlab.atlas_tap_markers', 'Select a numbered marker to meet a bird.')),
@@ -25361,11 +27295,35 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { id:'birdlab-atlas-specimen', className:'birdlab-atlas-specimen', 'data-birdlab-atlas-specimen':atlasSpeciesKey },
                 h('div', { className:'birdlab-kicker' }, __alloT('stem.birdlab.atlas_resident', 'MEET A RESIDENT') + ' / 0' + (atlasResidentIndex + 1)),
                 atlasPortrait(atlasSpeciesKey, 'birdlab-atlas-portrait'),
-                h('h3', { 'aria-live':'polite', 'aria-atomic':'true' }, atlasBird.name),
+                h('h3', { 'aria-live':'polite', 'aria-atomic':'true' }, fieldBirdName(atlasSpeciesKey)),
                 h('em', null, atlasBird.sciName),
                 h('p', { className:'birdlab-atlas-clue' }, h('strong', null, __alloT('stem.birdlab.atlas_watch_for', 'Watch for')), atlasPlacement.hint),
+                (function() {
+                  if (typeof FAMOUS_CALLS === 'undefined' || !Array.isArray(FAMOUS_CALLS) || !atlasBird || !atlasBird.name) return null;
+                  var targetName = String(atlasBird.name).toLowerCase();
+                  var callObj = null;
+                  for (var ci = 0; ci < FAMOUS_CALLS.length; ci++) {
+                    if (String(FAMOUS_CALLS[ci].species || '').toLowerCase() === targetName) { callObj = FAMOUS_CALLS[ci]; break; }
+                  }
+                  if (!callObj) return null;
+                  var active = atlasCallPlaying === atlasSpeciesKey;
+                  return h('button', {
+                    type: 'button',
+                    'data-bl-atlas-call': atlasSpeciesKey,
+                    'aria-pressed': String(active),
+                    style: isContrast
+                      ? { marginTop: 10, minHeight: 44, padding: '8px 14px', borderRadius: 9, border: '2px solid #ffff00', background: active ? '#ffff00' : '#000000', color: active ? '#000000' : '#ffffff', fontWeight: 700, fontSize: 13, cursor: 'pointer', width: '100%' }
+                      : { marginTop: 10, minHeight: 44, padding: '8px 14px', borderRadius: 9, border: '1px solid #284e3a', background: active ? '#284e3a' : '#fffdf4', color: active ? '#fffbe8' : '#1f3e2d', fontWeight: 700, fontSize: 13, cursor: 'pointer', width: '100%' },
+                    onClick: function() {
+                      if (active) { _birdStopActiveTone(); setAtlasCallPlaying(null); return; }
+                      _birdStopActiveTone();
+                      setAtlasCallPlaying(atlasSpeciesKey);
+                      playToneSketch(callObj, function() { setAtlasCallPlaying(function(prev) { return prev === atlasSpeciesKey ? null : prev; }); });
+                    }
+                  }, active ? '⏹ ' + __alloT('stem.birdlab.stop_call', 'Stop call') : '♪ ' + __alloT('stem.birdlab.play_call', 'Hear call'));
+                })(),
                 h('div', { className:'birdlab-atlas-residents', role:'group', 'aria-label':__alloT('stem.birdlab.atlas_resident_choices', 'Featured residents') },
-                  atlasSpeciesKeys.map(function(key,index) { return h('button', { key:key, type:'button', 'aria-label':BIRDS[key].name, 'aria-pressed':index === atlasResidentIndex, 'aria-controls':'birdlab-atlas-specimen', onClick:function() { setAtlasResidentIndex(index); } }, h('span', { 'aria-hidden':'true' }, '0' + (index + 1)), atlasPortrait(key,'')); })))),
+                  atlasSpeciesKeys.map(function(key,index) { return h('button', { key:key, type:'button', 'aria-label':fieldBirdName(key), 'aria-pressed':index === atlasResidentIndex, 'aria-controls':'birdlab-atlas-specimen', onClick:function() { setAtlasResidentIndex(index); } }, h('span', { 'aria-hidden':'true' }, '0' + (index + 1)), atlasPortrait(key,'','atlas-chooser')); })))),
             h('div', { className:'birdlab-atlas-launch' },
               h('p', null,
                 h('strong', null, __alloFill(__alloT('stem.birdlab.atlas_progress', '{value1} of {value2} species in your life list'), {value1:atlasUniqueSpecies.filter(function(key) { return !!menuLifeList[key]; }).length,value2:atlasUniqueSpecies.length})),
@@ -25455,7 +27413,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }
                 },
                   h('svg', { 'data-bird-art-fit': 'true', ref: function(el) { fitBirdArt(el); }, viewBox: '0 0 30 30', 'aria-hidden': 'true', focusable: 'false', style: { width: 50, height: 50 } },
-                    h('g', { transform: 'translate(2, 2)' }, __sp.svg(h))
+                    h('g', { transform: 'translate(2, 2)' }, birdlabStudyPlate(h,__todaysBird.speciesKey,'today'))
                   )
                 ),
                 // Name + status
@@ -25516,11 +27474,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { background: 'linear-gradient(110deg, #ecfdf5 0%, #d1fae5 50%, #fef3c7 100%)' }
             },
               h('div', { className: 'p-4 flex items-center gap-4 flex-wrap' },
-                h('div', { className: 'flex-shrink-0 text-center', style: { minWidth: 86 } },
-                  h('div', { className: 'text-3xl font-black text-emerald-800 leading-none tracking-tight' }, spottedCount + ' / ' + allKeys.length),
-                  h('div', { className: 'text-[0.625rem] uppercase tracking-widest text-slate-700 font-bold mt-1' }, __alloT('stem.birdlab.life_list', 'Life List'))
+                h('div', { className: 'min-w-0 max-w-full text-center break-words', style: { minWidth: 86 } },
+                  h('div', { className: 'text-3xl font-black text-emerald-800 leading-none tracking-tight', dir:'ltr' }, spottedCount + ' / ' + allKeys.length),
+                  h('div', { className: 'text-[0.625rem] uppercase tracking-widest text-slate-700 font-bold mt-1 whitespace-normal break-words' }, __alloT('stem.birdlab.life_list', 'Life List'))
                 ),
-                h('div', { className: 'flex-1 min-w-0' },
+                h('div', { className: 'min-w-0', style: { flex: '1 1 160px' } },
                   h('div', { className: 'flex items-center gap-2 mb-1' },
                     h('span', { 'aria-hidden': true, className: 'text-xl' }, '📔'),
                     h('h3', { className: 'text-base font-black text-slate-800' }, __alloT('stem.birdlab.your_personal_birder_log', 'Your personal birder log'))
@@ -25544,7 +27502,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             );
           })(),
-          h('section', { className: 'mb-6', 'aria-labelledby': 'birdlab-module-finder-title' },
+          h('section', { className: 'birdlab-module-finder mb-6', 'aria-labelledby': 'birdlab-module-finder-title' },
             h('div', { className: 'flex items-end gap-3 flex-wrap' },
               h('div', { className: 'flex-1 min-w-[220px]' },
                 h('label', { id: 'birdlab-module-finder-title', htmlFor: 'birdlab-module-search', className: 'block text-sm font-black text-slate-800 mb-1' + onHostInk },
@@ -25552,6 +27510,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { className: 'relative' },
                   h('input', {
                     id: 'birdlab-module-search',
+                    ref: catalogRef,
+                    onKeyDown:function(event) {
+                      if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.altKey || event.metaKey) return;
+                      if (event.key === 'Escape' && menuQuery) { event.preventDefault(); setMenuQuery(''); }
+                      if (event.key === 'Enter' && normalizedMenuQuery) {
+                        var match = visibleBigCards[0] || visibleMiniCards[0];
+                        if (match && match.ready) { event.preventDefault(); goto(match.id); }
+                      }
+                    },
                     type: 'search',
                     value: menuQuery,
                     onChange: function(e) { setMenuQuery(e.target.value); },
@@ -25563,7 +27530,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }),
                   menuQuery && h('button', {
                     type: 'button',
-                    onClick: function() { setMenuQuery(''); },
+                    onClick: function() { setMenuQuery(''); focusCatalog(); },
                     'aria-label': __alloT('stem.birdlab.clear_module_search', 'Clear module search'),
                     className: 'absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded flex items-center justify-center text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 ring-emerald-500/40'
                   }, '×')
@@ -25589,7 +27556,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', {
               className: 'mt-3 flex flex-wrap gap-2',
               role: 'group',
-              'aria-label': 'Learning tracks',
+              'aria-label': __alloT('stem.birdlab.a11y_learning_tracks', "Learning tracks"),
               'data-birdlab-tracks': 'true'
             },
               [
@@ -25651,28 +27618,40 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               visibleBigCards.map(function(c) { return renderCard(c, true); })
             ),
             visibleMiniCards.length > 0 && h('div', { className: 'text-xs font-bold uppercase tracking-widest text-slate-700 mb-2 px-1' + onHostInk }, __alloT('stem.birdlab.quick_labs', 'Quick Labs')),
-            visibleMiniCards.length > 0 && h('div', { className: 'birdlab-menu-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4' },
-              visibleMiniCards.map(function(c) { return renderCard(c, false); })
-            ),
+            !normalizedMenuQuery && menuTrack === 'core'
+              ? [
+                  ['explore', __alloT('stem.birdlab.det_field', 'Field & 3D')],
+                  ['trainers', __alloT('stem.birdlab.det_trainers', 'ID trainers')],
+                  ['science', __alloT('stem.birdlab.det_science', 'Science & physics')],
+                  ['species', __alloT('stem.birdlab.det_species', 'Species & families')]
+                ].map(function(track) {
+                  var cards = visibleMiniCards.filter(function(c) { return getCardTrack(c.id) === track[0]; });
+                  return cards.length ? h('details', { key:track[0], className:'birdlab-catalog', open:track[0] === 'explore' },
+                    h('summary', null, track[1] + ' (' + cards.length + ')'),
+                    h('div', { className:'birdlab-menu-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4' },
+                      cards.map(function(c) { return renderCard(c, false); }))) : null;
+                })
+              : visibleMiniCards.length > 0 && h('div', { className:'birdlab-menu-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4' },
+                  visibleMiniCards.map(function(c) { return renderCard(c, false); })),
             !normalizedMenuQuery && menuTrack === 'core' && trackCounts.library > 0 && h('div', {
               className: 'mt-6 rounded-2xl border-2 p-4 flex items-center justify-between flex-wrap gap-3',
               style: isContrast
                 ? { backgroundColor: '#000000', color: '#ffff00', borderColor: '#ffff00' }
                 : { backgroundColor: '#f8fafc', color: '#0f172a', borderColor: '#94a3b8' }
             },
-              h('div', { className: 'min-w-0 flex-1' },
-                h('div', { className: 'text-sm font-black' }, '📚 Field Reference Library (' + trackCounts.library + ' guides)'),
-                h('p', { className: 'text-xs mt-0.5', style: { color: isContrast ? '#ffff00' : '#334155' } }, 'Seasonal calendars, ethics, gear, history, citizen-science guides, and birding stories — always searchable above or openable here.')
+              h('div', { className: 'min-w-0', style: { flex: '1 1 18rem', overflowWrap:'anywhere' } },
+                h('div', { className: 'text-sm font-black' }, '📚 ' + __alloFill(__alloT('stem.birdlab.station_library', 'Field Reference Library ({n} guides)'), { n:trackCounts.library })),
+                h('p', { className: 'text-xs mt-0.5', style: { color: isContrast ? '#ffff00' : '#334155' } }, __alloT('stem.birdlab.station_guides', 'Find seasonal calendars, field ethics, gear guides, history and birding stories here or in search.'))
               ),
               h('button', {
                 type: 'button',
                 'data-birdlab-open-library': 'true',
-                onClick: function() { setMenuTrack('library'); announce('Showing Field Reference Library'); },
+                onClick: function() { setMenuTrack('library'); focusCatalog(); announce(__alloT('stem.birdlab.station_opened','Showing Field Reference Library')); },
                 className: 'px-4 py-2 rounded-xl text-xs font-bold border-2 transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 ring-emerald-500/40',
                 style: isContrast
                   ? { minHeight: 44, backgroundColor: '#000000', color: '#ffff00', borderColor: '#ffff00' }
                   : { minHeight: 44, backgroundColor: '#065f46', color: '#ffffff', borderColor: '#064e3b' }
-              }, 'Browse Reference Library →')
+              }, __alloT('stem.birdlab.station_browse', 'Browse Reference Library') + ' →')
             ),
             visibleMenuCount === 0 && h('div', { className: 'py-10 text-center border-y border-slate-200', role: 'status' },
               h('div', { className: 'font-black text-slate-800' }, __alloT('stem.birdlab.no_matching_modules', 'No matching modules')),
@@ -26092,6 +28071,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return false;
         }
         var revealHeadingRef = useRef(null);
+        var revealCallState = useState(null), revealCallPlaying = revealCallState[0], setRevealCallPlaying = revealCallState[1];
+        useEffect(function() { _birdStopActiveTone(); setRevealCallPlaying(null); }, [habitatId, picked && picked.name]);
+        useEffect(function() { return function() { _birdStopActiveTone(); }; }, []);
+        var fieldGuideRef = useRef(null), binocularSettingsRef = useRef(null);
+        var practiceState = useState(function(){return fieldPracticeRequest.current;});
+        var fieldNoteInput = useRef(null);
+        useEffect(function(){fieldPracticeRequest.current=null;},[]);
         var habitatSceneRef = useRef(null);
         var foundByHabitat_state = useState(d.foundByHabitat || {});
         var foundByHabitat = foundByHabitat_state[0], setFoundByHabitat = foundByHabitat_state[1];
@@ -26395,19 +28381,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
 
         function fallbackCopyFieldReport(reportText) {
+          var prevFocus = typeof document !== 'undefined' ? document.activeElement : null;
+          var copyArea = null;
           try {
             if (typeof document === 'undefined') return finishFieldReportCopy(false);
-            var copyArea = document.createElement('textarea');
+            copyArea = document.createElement('textarea');
             copyArea.value = reportText;
             copyArea.setAttribute('readonly', '');
             copyArea.style.position = 'fixed';
+            copyArea.style.left = '-9999px';
+            copyArea.style.top = '0';
             copyArea.style.opacity = '0';
             document.body.appendChild(copyArea);
             copyArea.select();
             var copied = document.execCommand('copy');
-            document.body.removeChild(copyArea);
             finishFieldReportCopy(!!copied);
-          } catch (copyError) { finishFieldReportCopy(false); }
+          } catch (copyError) { finishFieldReportCopy(false); } finally {
+            if (copyArea && copyArea.parentNode) { try { copyArea.parentNode.removeChild(copyArea); } catch (_) {} }
+            if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+          }
         }
 
         function copyHabitatFieldReport() {
@@ -26443,6 +28435,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
 
         function continueHabitatScanning() {
+          if (practiceMatch) practiceState[1](null);
+          setLiferCelebration(null);
           setPicked(null);
           if (sceneSweep && shouldAdvanceSceneSweep()) {
             var nextSweepId = nextSceneSweepLensId(sceneLens);
@@ -26945,6 +28939,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ? birdLabVisualQa.assignmentComplete
           : !!xpLedger[assignmentKey];
         var assignmentSearchState = assignmentComplete ? 'complete' : (assignmentSearchActive ? 'active' : 'free');
+        var practiceKey = practiceState[0] && practiceState[0].habitat === habitatId &&
+          habitatSpecies.some(function(b){return b.species === practiceState[0].key;}) ? practiceState[0].key : null;
+        var practiceMatch = practiceKey && pickedSpeciesKey === practiceKey;
         var assignmentBehaviorId = sceneBirdBehaviorScript(assignmentBird, habitatId);
         var assignmentMotionName = sceneBirdMotionName(assignmentBird, habitatId);
         var assignmentMovementCue = ({
@@ -27071,6 +29068,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (sceneLens !== 'wide') setSceneLens(sceneLensForBird(bird));
           var hintStamp = Date.now();
           setHintActive({ species: bird.species, ts: hintStamp });
+          // Direct and assignment location hints share one pulse and return
+          // focus to the scene. Text clues stay beside the button that read them.
+          focusBirdLabRefSoon(habitatSceneRef);
           chirpHint();
           if (options.announceLocation !== false) announce(__alloFill(__alloT('stem.birdlab.sr_location_clue', 'Location clue: {value1}'), { value1: bird.hint }));
           setTimeout(function() {
@@ -27120,7 +29120,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           announce(next ? 'Hint mode on. Buttons now reveal a hint instead of identifying.' : 'Accessibility mode on. Buttons identify birds directly. Unlimited use.');
         }
 
+        function changeHabitatTab(event) {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
+          var k = event.key, dir = k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : k === 'ArrowRight' || k === 'ArrowDown' ? 1 : 0;
+          if (!dir && k !== 'Home' && k !== 'End') return;
+          event.preventDefault();
+          var count = allHabitatIds.length;
+          var index = k === 'Home' ? 0 : k === 'End' ? count - 1 : (allHabitatIds.indexOf(habitatId) + dir + count) % count;
+          var tab = event.currentTarget.querySelectorAll('[role=tab]')[index];
+          if (tab) { tab.focus({preventScroll:true}); if (allHabitatIds[index] !== habitatId) switchHabitat(allHabitatIds[index]); }
+        }
+        function jumpToFieldTool(ref) {
+          var control = ref.current;
+          if (!control) return;
+          var fold = control.closest && control.closest('details');
+          if (fold) fold.open = true;
+          control.focus({preventScroll:true});
+          if (control.scrollIntoView) control.scrollIntoView({block:'start'});
+        }
         function switchHabitat(newId) {
+          if (newId !== habitatId) practiceState[1](null);
+          setLiferCelebration(null);
           cancelBinocularFocus('New habitat selected. Begin a fresh scan.');
           requireFreshBinocularAcquisition();
           binocularTrackRef.current.cooldowns = {};
@@ -27418,7 +29438,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             awardFieldXp('lifer:' + bird.species, 12, 'New lifer: ' + species.name);
             // Surface the celebration UI for ~3.2s, then auto-clear.
             setLiferCelebration({ species: species, habitatId: habitatId, at: Date.now() });
-            try { setTimeout(function () { setLiferCelebration(null); }, 3200); } catch (e) {}
+            // The marker lives inside this field record so it never covers a moving target.
             announce(__alloFill(__alloT('stem.birdlab.sr_new_lifer_added_to_your_life_list', 'New lifer! {value1} added to your life list.'), { value1: species.name }));
           } else {
             announce(__alloFill(__alloT('stem.birdlab.sr_identified', 'Identified: {value1}'), { value1: species.name }));
@@ -27558,6 +29578,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           else delete binocularSubjectRefs.current[subjectId];
         }
         function updateBinocularReticle(event, activate) {
+          stopFocusedObservation();
           var shell = habitatSceneRef.current;
           if (!shell || !event) return;
           var rect = shell.getBoundingClientRect();
@@ -27603,6 +29624,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           });
         }
         function cancelBinocularFocus(message) {
+          if (binocularPointerRef.current.keyboardNode) requireFreshBinocularAcquisition();
           var track = binocularTrackRef.current;
           var hadTarget = !!track.id;
           track.id = null;
@@ -27619,6 +29641,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           });
         }
         function requireFreshBinocularAcquisition() {
+          binocularPointerRef.current.keyboardNode = null;
           // Completing one subject cannot cascade into a nearby overlapping one.
           // Mouse users move again; touch users make a fresh press.
           binocularPointerRef.current.active = false;
@@ -27637,6 +29660,40 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               return { targetId: previous.targetId, progress: previous.progress, message: previous.message, feedback: null };
             });
           }, 2600);
+        }
+        // Assistive activations follow only the focused, visible animal. The
+        // same acquisition clock, cooldowns and scoring apply to every input.
+        function stopFocusedObservation() {
+          if (!binocularPointerRef.current.keyboardNode) return;
+          cancelBinocularFocus(__alloT('stem.birdlab.focus_cancelled', 'Observation stopped. Keep focus on an animal to watch it.'));
+        }
+        function startFocusedObservation(event) {
+          var node = event.currentTarget;
+          if (event.detail !== 0 || event.nativeEvent && event.nativeEvent.pointerType || node.disabled ||
+              node.getAttribute('data-birdlab-presence') !== 'visible') return false;
+          var pointer = binocularPointerRef.current;
+          if (pointer.active && pointer.keyboardNode === node) return true;
+          if (binocularTrackRef.current.id) cancelBinocularFocus();
+          node.focus({preventScroll:true});
+          if (node !== document.activeElement) return false;
+          if (node.scrollIntoView) node.scrollIntoView({block:'nearest',inline:'nearest'});
+          pointer.keyboardNode = node;
+          pointer.pointerType = 'keyboard';
+          pointer.down = false;
+          pointer.active = true;
+          setBinocularActive(true);
+          return true;
+        }
+        function followFocusedObservation(pointer, bounds) {
+          var shell = habitatSceneRef.current;
+          if (!shell) return;
+          var rect = shell.getBoundingClientRect();
+          pointer.clientX = bounds.left + bounds.width / 2;
+          pointer.clientY = bounds.top + bounds.height / 2;
+          if (binocularReticleRef.current) {
+            binocularReticleRef.current.style.left = (pointer.clientX - rect.left) + 'px';
+            binocularReticleRef.current.style.top = (pointer.clientY - rect.top) + 'px';
+          }
         }
         function onScenePointerEnter(event) {
           if ((event.pointerType || 'mouse') !== 'touch') updateBinocularReticle(event, true);
@@ -27660,6 +29717,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
         }
         function onScenePointerLeave() {
+          if (binocularPointerRef.current.keyboardNode) return;
           binocularPointerRef.current.active = false;
           binocularPointerRef.current.down = false;
           setBinocularActive(false);
@@ -27711,13 +29769,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var candidate = null;
             var candidateDistance = Infinity;
             if (pointer.active) {
+              if (pointer.keyboardNode && (pointer.keyboardNode !== document.activeElement || !pointer.keyboardNode.isConnected ||
+                  pointer.keyboardNode.disabled || pointer.keyboardNode.getAttribute('data-birdlab-presence') !== 'visible')) {
+                stopFocusedObservation();
+                return;
+              }
               Object.keys(binocularSubjectRefs.current).forEach(function(subjectId) {
                 var node = binocularSubjectRefs.current[subjectId];
+                if (pointer.keyboardNode && pointer.keyboardNode !== node) return;
                 if (!node || node.getAttribute('data-birdlab-presence') !== 'visible') return;
                 if (node.getAttribute('data-birdlab-found') === 'true') return;
                 if ((track.cooldowns[subjectId] || 0) > now) return;
                 var bounds = node.getBoundingClientRect();
                 if (!bounds.width || !bounds.height) return;
+                if (pointer.keyboardNode) followFocusedObservation(pointer,bounds);
                 var dx = pointer.clientX - (bounds.left + bounds.width / 2);
                 var dy = pointer.clientY - (bounds.top + bounds.height / 2);
                 var distance = Math.sqrt(dx * dx + dy * dy);
@@ -27911,10 +29976,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             );
           });
         }
+        var inspectorSummary = useMemo(function() {
+          return {
+            controls: 'Field Conditions, Scene Lens & Hold Controls — ' + conditionConfig.label + ' · ' + activeSceneLens.label + ' · ' + (ISPY_DWELL_MS / 1000).toFixed(1) + 's hold',
+            progress: 'Field Log, Passport & Expedition — ' + foundCount + '/' + totalBirds + ' found · ' + fieldXp + ' XP · ' + passportDocumentedCount + '/' + allHabitatIds.length + ' documented',
+            reports: 'Field Session, Evidence Mastery & Habitat Report — ' + fieldReportPct + '% compiled'
+          };
+        }, [conditionConfig.label, activeSceneLens.label, ISPY_DWELL_MS, foundCount, totalBirds, fieldXp, passportDocumentedCount, allHabitatIds.length, fieldReportPct]);
         return h('div', { className: 'birdlab-ispy min-h-screen bg-slate-50', 'data-birdlab-ispy': 'true' },
           h(BackBar, { icon: '🔍', title: __alloFill(__alloT('stem.birdlab.a11y_i_spy_bird_spotter', 'I-Spy Bird Spotter — {name}'), { name: habitat.name }) }),
           fieldReportCelebration && h('div', {
-            className: 'fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/35 px-4 pointer-events-none',
+            className: 'fixed inset-0 z-[260] flex items-center justify-center bg-slate-950/35 px-4 pointer-events-none',
             'data-birdlab-report-celebration': 'true'
           },
             h('div', { className: 'relative w-full max-w-lg overflow-hidden rounded-3xl border-4 border-white bg-gradient-to-br from-violet-800 via-fuchsia-700 to-amber-600 p-1 shadow-2xl pointer-events-auto' },
@@ -27986,26 +30058,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             )
           ),
-          // ── Lifer celebration overlay (one-shot, 3.2s, prefers-reduced-motion-aware via existing CSS) ──
-          liferCelebration && h('div', {
-            role: 'status',
-            'aria-live': 'assertive',
-            className: 'fixed top-20 left-1/2 z-50 -translate-x-1/2 pointer-events-none',
-            style: { animation: 'birdlab-lifer-rise 3.2s ease-out forwards' }
-          },
-            h('div', { className: 'bg-gradient-to-r from-amber-700 via-orange-700 to-rose-600 text-white px-6 py-4 rounded-2xl shadow-2xl border-4 border-white flex items-center gap-3' },
-              h('span', { className: 'text-3xl', 'aria-hidden': 'true' }, '🎉'),
-              h('div', null,
-                h('div', { className: 'text-[0.625rem] font-black uppercase tracking-widest opacity-90' }, __alloT('stem.birdlab.new_lifer', 'New lifer')),
-                h('div', { className: 'text-lg font-black leading-tight tracking-tight' }, liferCelebration.species.name),
-                h('div', { className: 'text-xs opacity-95 italic' }, 'Added to your life list (' + (Object.keys(d.blLifeList || {}).length) + ' / ' + totalSpecies + ')')
-              )
-            )
-          ),
           h('div', { className: 'birdlab-observatory p-4 max-w-6xl mx-auto space-y-4' },
-            h('div', {className:'birdlab-3d-entry'},
-              h('div', null, h('strong', null, 'A new point of view'), h('span', null, 'Explore a hawk’s flight in a three-dimensional woodland.')),
-              h('button', {type:'button', 'data-birdlab-open-3d':'ispy', onClick:function() { goto('observatory3d'); }}, 'Open 3D simulator ↗')),
             // ── Scene first ──
             // The habitat scene is what this module IS, and it used to render
             // below the mission header, status grid, passport and expedition
@@ -28016,7 +30069,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // order and focus order stay in step.
             h('div', { className: 'birdlab-habitat-picker bg-white rounded-2xl border-2 border-slate-300 shadow p-3' },
               h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700 mb-2' }, __alloT('stem.birdlab.pick_a_habitat', 'Pick a habitat')),
-              h('div', { 'role': 'tablist', 'aria-label': __alloT('stem.birdlab.i_spy_habitats', 'I-Spy habitats'), className: 'flex flex-wrap gap-2' },
+              h('div', { 'role': 'tablist', onKeyDown:changeHabitatTab, 'aria-label': __alloT('stem.birdlab.i_spy_habitats', 'I-Spy habitats'), className: 'flex flex-wrap gap-2' },
                 allHabitatIds.map(function(hid) {
                   var hab = HABITATS[hid];
                   var sel = (habitatId === hid);
@@ -28028,6 +30081,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     key: hid,
                     role: 'tab',
                     'aria-selected': sel ? 'true' : 'false',
+                    tabIndex:sel ? 0 : -1, 'aria-controls':'bl-field-scene',
                     onClick: function() { switchHabitat(hid); },
                     className: 'px-3 py-2 rounded-xl border-2 font-bold text-sm transition focus:outline-none focus:ring-2 ring-emerald-500/40 ' +
                       (sel ? 'bg-emerald-700 text-white border-emerald-800 shadow' : 'bg-white text-slate-800 border-slate-300 hover:border-emerald-500')
@@ -28050,25 +30104,43 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               )
             ),
-            h('div', { className: 'birdlab-habitat-style-picker', 'data-birdlab-style-controls': 'true' },
-              h('span', null, 'Habitat style'),
-              h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_habitat_style', 'Habitat style') },
-                ['illustrated', 'photographic'].map(function(styleKey) {
-                  return h('button', { key: styleKey, type: 'button', role: 'radio', 'aria-checked': habitatStyle === styleKey ? 'true' : 'false',
-                    tabIndex: habitatStyle === styleKey ? 0 : -1, 'data-birdlab-style-option': styleKey,
-                    onClick: function() { switchHabitatStyle(styleKey); },
-                    onKeyDown: function(event) {
-                      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(event.key) === -1) return;
-                      event.preventDefault();
-                      var nextStyle = event.key === 'Home' ? 'illustrated' : event.key === 'End' ? 'photographic' : styleKey === 'illustrated' ? 'photographic' : 'illustrated';
-                      switchHabitatStyle(nextStyle);
-                      var nextButton = event.currentTarget.parentElement.querySelector('[data-birdlab-style-option="' + nextStyle + '"]');
-                      if (nextButton) nextButton.focus();
-                    }
-                  }, styleKey === 'illustrated' ? 'Illustrated' : 'Photographic');
-                })
-              )
-            ),
+            h('div', {className:'bl-scout', 'data-birdlab-scan-tools':true},
+              h('div',{id:'birdlab-field-instructions'},
+                assignmentSearchActive && !assignmentComplete && h('div',{className:'bl-active-target'},'◎ ',assignmentSpecies.name,
+                  assignmentClueStageDefinition && ' · ' + assignmentClueStageDefinition.text),
+                practiceKey && h('div',{className:'bl-active-target','data-bl-practice':practiceKey},
+                  __alloFill(__alloT('stem.birdlab.det_quest','Field test · Find {name} and notice a second feature.'),{name:fieldBirdName(practiceKey)})),
+                h('strong',{'aria-live':'polite','aria-atomic':true},activeSceneLens.label,' · ',
+                  __alloFill(__alloT('stem.birdlab.scout_found', '{n} of {total} species found'),{n:foundCount,total:totalBirds})),
+                h('p',null,__alloFill(__alloT('stem.birdlab.scout_dwell', 'Keep the ring on a bird for {time} s. On touchscreens, drag just below it.'),
+                  {time:(ISPY_DWELL_MS / 1000).toFixed(1)})),
+                h('p',{id:'birdlab-field-keys'},__alloT('stem.birdlab.scout_keys', 'Tab to an animal. Press Enter to focus or Escape to stop.'))),
+              h('div', { className:'bl-scout-switch' },
+                  h('button', {
+                    type: 'button',
+                    onClick: function() { stepSceneLens(-1); },
+                    'aria-label': __alloT('stem.birdlab.a11y_previous_scene_lens', 'Previous scene lens'),
+                    'aria-keyshortcuts': 'ArrowLeft',
+                    title: __alloT('stem.birdlab.previous_scene_lens','Previous scene lens')
+                  }, '\u2190'),
+                  h('button', {
+                    type: 'button',
+                    onClick: toggleSceneMotion,
+                    disabled: prefersReducedMotion,
+                    'aria-pressed': sceneMotion && !prefersReducedMotion ? 'true' : 'false',
+                    'aria-label': prefersReducedMotion ? __alloT('stem.birdlab.a11y_scene_motion_disabled_by_reduced_motion_preference', 'Scene motion disabled by reduced-motion preference') : (sceneMotion ? __alloT('stem.birdlab.a11y_pause_scene_motion', 'Pause scene motion') : __alloT('stem.birdlab.a11y_play_scene_motion', 'Play scene motion')),
+                    title: prefersReducedMotion ? __alloT('stem.birdlab.a11y_reduced_motion_is_enabled_in_your_device_settings', 'Reduced motion is enabled in your device settings') : undefined
+                  }, prefersReducedMotion ? '\u25A0 Reduced motion' : (sceneMotion ? '\u23F8 Motion on' : '\u25B6 Motion paused')),
+                  h('button', {
+                    type: 'button',
+                    onClick: function() { stepSceneLens(1); },
+                    'aria-label': __alloT('stem.birdlab.a11y_next_scene_lens', 'Next scene lens'),
+                    'aria-keyshortcuts': 'ArrowRight',
+                    title: __alloT('stem.birdlab.next_scene_lens','Next scene lens')
+                  }, '\u2192')
+                ),
+              h('button',{type:'button',className:'bl-scout-hints',onClick:function(){jumpToFieldTool(fieldGuideRef);}},
+                hintMode ? __alloT('stem.birdlab.scout_hints', 'Hints & IDs') : __alloT('stem.birdlab.scout_access', 'Direct IDs'))),
             // The habitat scene
             h('div', {
               ref: habitatSceneRef,
@@ -28076,10 +30148,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               role: 'region',
               'aria-label': __alloFill(__alloT('stem.birdlab.a11y_interactive_habitat_scene', 'Interactive {value1} habitat scene'), { value1: habitat.name }),
               className: 'birdlab-scene-card relative bg-white rounded-2xl border-2 border-slate-300 shadow-lg overflow-hidden focus:outline-none focus:ring-4 ring-sky-500/40 ' + (sceneActive ? '' : 'birdlab-scene--motion-off') + (binocularUi.targetId ? ' birdlab-scene--acquiring' : '') + (binocularActive ? ' birdlab-scene--binocular-active' : ''),
-              'data-birdlab-scene-shell': 'true',
+              'data-birdlab-scene-shell': 'true', id:'bl-field-scene',
               'data-birdlab-condition': fieldCondition,
               'data-birdlab-scene-lens': activeSceneLens.id,
               'data-birdlab-lifecycle-ms': sceneLifecycleClock == null ? 'static' : sceneLifecycleClock,
+              'aria-describedby':'birdlab-field-instructions',
+              onBlurCapture:stopFocusedObservation,
+              onKeyDown:function(event) {
+                if (event.key === 'Escape' && binocularPointerRef.current.keyboardNode) {
+                  event.preventDefault(); event.stopPropagation(); stopFocusedObservation();
+                  return;
+                }
+                if (event.altKey || event.ctrlKey || event.metaKey) return;
+                if (event.key === 'ArrowLeft') { event.preventDefault(); stepSceneLens(-1); }
+                else if (event.key === 'ArrowRight') { event.preventDefault(); stepSceneLens(1); }
+              },
               onPointerEnter: onScenePointerEnter,
               onPointerMove: onScenePointerMove,
               onPointerDown: onScenePointerDown,
@@ -28327,10 +30410,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             type: 'button',
                             disabled: !position.trackable,
                             tabIndex: position.trackable ? 0 : -1,
+                            'aria-describedby':'birdlab-field-keys',
                             onFocus: function() { setKeyboardFocusTarget(subjectId); },
                             onBlur: function() { setKeyboardFocusTarget(function(current) { return current === subjectId ? null : current; }); },
                             onClick: function(event) {
                               if (isFound && !targetObservationRequired) handleBirdClick(b, 'spotted');
+                              else if (startFocusedObservation(event)) return;
                               else {
                                 if (event && event.preventDefault) event.preventDefault();
                                 announce(targetObservationRequired
@@ -28350,11 +30435,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             'data-birdlab-assignment-target': targetObservationRequired ? 'true' : undefined,
                             'data-birdlab-appearance-cycles': b.appearanceEveryCycles || 1,
                             'aria-label': targetObservationRequired
-                              ? 'Target Search bird in ' + areaDesc + '. Hold binocular focus to confirm the ' + sp.name + '.'
-                              : (isFound ? 'Identified: ' + sp.name + '. Click to review.' : 'Moving bird in ' + areaDesc + ': ' + b.hint + '. Hold binocular focus to identify.'),
+                              ? __alloT('stem.birdlab.a11y_target_search_bird_hold', 'Target Search bird in {area}. Hold binocular focus to confirm the {name}.').replace('{area}', areaDesc).replace('{name}', sp.name)
+                              : (isFound ? __alloT('stem.birdlab.a11y_identified_click_review', 'Identified: {name}. Click to review.').replace('{name}', sp.name) : __alloT('stem.birdlab.a11y_moving_bird_hold', 'Moving bird in {area}: {hint}. Hold binocular focus to identify.').replace('{area}', areaDesc).replace('{hint}', b.hint)),
                             className: 'birdlab-bird-btn',
                             style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }
-                          }, isFound && !targetObservationRequired && h('span', { 'aria-hidden': true, style: { position: 'absolute', top: '-4px', right: '-4px', background: '#047857', color: '#fff', fontSize: '10px', fontWeight: 800, borderRadius: '999px', padding: '2px 5px' } }, '✓'))
+                          }, isFound && !targetObservationRequired && h('span', { 'aria-hidden': true, style: { position: 'absolute', top: '-4px', right: '-4px', background: '#047857', color: '#fff', fontSize: '0.75rem', fontWeight: 800, borderRadius: '999px', padding: '2px 5px' } }, '✓'))
                         )
                       )
                     );
@@ -28375,9 +30460,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             type: 'button',
                             disabled: !position.trackable,
                             tabIndex: position.trackable ? 0 : -1,
+                            'aria-describedby':'birdlab-field-keys',
                             onFocus: function() { setKeyboardFocusTarget(subjectId); },
                             onBlur: function() { setKeyboardFocusTarget(function(current) { return current === subjectId ? null : current; }); },
-                            onClick: function(event) { if (event && event.preventDefault) event.preventDefault(); announce(__alloT('stem.birdlab.sr_hold_the_binoculars_steady_to_check_this_animal', 'Hold the binoculars steady to check this animal.')); },
+                            onClick: function(event) { if (event && event.preventDefault) event.preventDefault(); if (startFocusedObservation(event)) return; announce(__alloT('stem.birdlab.sr_hold_the_binoculars_steady_to_check_this_animal', 'Hold the binoculars steady to check this animal.')); },
                             'data-birdlab-kind': 'distractor',
                             'data-birdlab-index': animalIndex,
                             'data-birdlab-presence': position.phase,
@@ -28452,12 +30538,293 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'birdlab-scene-hud birdlab-scene-hud--assignment ' + (assignmentComplete ? 'birdlab-scene-hud--complete' : ''), 'data-birdlab-rail-slot': 'assignment', 'data-birdlab-target-search-state': assignmentSearchState, 'data-birdlab-target-species': assignmentSearchState === 'free' ? undefined : assignmentBird.species, 'aria-hidden': 'true' },
                 h('span', { className: 'birdlab-observation-slot-icon' }, assignmentComplete ? '✓' : (assignmentSearchActive ? '🎯' : '🔭')),
                 h('div', null,
-                  h('strong', null, assignmentComplete ? 'Target complete' : (assignmentSearchActive ? 'Target: ' + assignmentSpecies.name : 'Free discovery')),
+                  h('strong', null, practiceKey && assignmentSearchState === 'free' ? __alloT('stem.birdlab.det_title', 'Bird Detective') + ' · ' + fieldBirdName(practiceKey) : assignmentComplete ? 'Target complete' : (assignmentSearchActive ? 'Target: ' + assignmentSpecies.name : 'Free discovery')),
+                  practiceKey && assignmentSearchState === 'free' ? h('span', null, practiceMatch ?
+                    __alloT('stem.birdlab.det_observed', 'Compare your record with the illustration.') : __alloT('stem.birdlab.det_recall','Which feature will you look for first?')) :
                   h('span', null, assignmentComplete ? 'Excellent field work' : (assignmentSearchActive ? 'Other sightings still count' : 'Observe any bird that catches your attention'))
                 )
               )
             ),
-            h('div', { className: 'birdlab-control-deck' },
+            // Info panel for picked bird
+            picked && h('div', { className: 'bl-field-reveal bg-white rounded-2xl border-2 border-emerald-400 shadow-lg overflow-hidden', 'data-birdlab-sighting':pickedSpeciesKey },
+              // ── Discovery scene (sun rays + sparkles around the bird) ──
+              h('div', { className: 'relative bg-gradient-to-br from-emerald-100 via-amber-50 to-sky-100 px-5 pt-5 pb-4 border-b-2 border-emerald-300 overflow-hidden' },
+                // Sun-ray burst behind the bird
+                h('svg', {
+                  'aria-hidden': 'true',
+                  style: { position: 'absolute', top: '50%', left: '60px', transform: 'translate(-50%, -50%)', width: 200, height: 200, opacity: 0.55, pointerEvents: 'none' },
+                  viewBox: '-100 -100 200 200'
+                },
+                  h('defs', null,
+                    h('radialGradient', { id: 'discoGlow' },
+                      h('stop', { offset: '0%', stopColor: '#fffbeb', stopOpacity: '0.95' }),
+                      h('stop', { offset: '60%', stopColor: '#fef3c7', stopOpacity: '0.4' }),
+                      h('stop', { offset: '100%', stopColor: '#fde68a', stopOpacity: '0' })
+                    )
+                  ),
+                  h('circle', { cx: 0, cy: 0, r: 90, fill: 'url(#discoGlow)' }),
+                  // Sun rays
+                  Array.from({length: 12}, function(_, i) {
+                    var ang = (i * 30) * Math.PI / 180;
+                    var x1 = Math.cos(ang) * 28, y1 = Math.sin(ang) * 28;
+                    var x2 = Math.cos(ang) * 80, y2 = Math.sin(ang) * 80;
+                    return h('line', { key: 'ry' + i,
+                      x1: x1, y1: y1, x2: x2, y2: y2,
+                      stroke: '#fbbf24', strokeWidth: i % 2 === 0 ? 2.5 : 1.5,
+                      strokeLinecap: 'round', opacity: 0.7 });
+                  })
+                ),
+                // Sparkles scattered
+                [{x:30,y:14},{x:90,y:18},{x:140,y:42},{x:160,y:78},{x:96,y:98}].map(function(s, i) {
+                  return h('div', { key: 'sp' + i, 'aria-hidden': 'true',
+                    style: {
+                      position: 'absolute', left: s.x, top: s.y, width: 8, height: 8,
+                      background: '#fbbf24',
+                      clipPath: 'polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%)',
+                      opacity: 0.85
+                    }
+                  });
+                }),
+                // Bird + name row (in front of all the decoration)
+                h('div', { className: 'relative flex items-start gap-4 flex-wrap', style: { zIndex: 1 } },
+                  // Bird in white-backed circle with green ring
+                  h('div', {
+                    className: 'flex-shrink-0',
+                    style: {
+                      width: 96, height: 96, borderRadius: '50%',
+                      background: 'rgba(255,255,255,0.95)',
+                      border: '3px solid #10b981',
+                      boxShadow: '0 0 0 4px rgba(16,185,129,0.18), 0 6px 14px rgba(0,0,0,0.12)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center'
+                    }
+                  },
+                    h('svg', { 'data-bird-art-fit': 'true', ref: function(el) { fitBirdArt(el); }, viewBox: '0 0 30 30', style: { width: '76px', height: '76px' }, role: 'img', 'aria-label': __alloFill(__alloT('stem.birdlab.a11y_name_illustration', '{name} illustration'), { name: (pickedSpeciesKey ? fieldBirdName(pickedSpeciesKey) : picked.name) }) },
+                      h('g', { transform: 'translate(2, 2)' }, pickedSpeciesKey ? birdlabStudyPlate(h,pickedSpeciesKey,'ispy-record') : picked.svg(h))
+                    )
+                  ),
+                  h('div', { className: 'flex-1 min-w-0', style: { paddingTop: 8 } },
+                    h('div',{className:'bl-field-stamp'}, liferCelebration && liferCelebration.species === picked && liferCelebration.habitatId === habitatId
+                      ? h('span', null, '★ ', __alloT('stem.birdlab.new_lifer', 'New lifer'), ' · ', __alloT('stem.birdlab.scout_life_list', 'Life list'), ' ', h('bdi', {dir:'ltr'}, Object.keys(d.blLifeList || {}).length + ' / ' + totalSpecies))
+                      : __alloT('stem.birdlab.identified', '✓ Identified')),
+                    h('h2', {
+                      ref: revealHeadingRef,
+                      tabIndex: -1,
+                      id: 'birdlab-revealed-species-title',
+                      className: 'text-2xl font-black text-slate-800 tracking-tight',
+                      style: { textShadow: '0 1px 0 rgba(255,255,255,0.85)', lineHeight: 1.1 }
+                    }, (pickedSpeciesKey ? fieldBirdName(pickedSpeciesKey) : picked.name)),
+                    h('div', {
+                      className: 'text-sm italic text-slate-700',
+                      style: { textShadow: '0 1px 0 rgba(255,255,255,0.7)' }
+                    }, picked.sciName + ' · ' + picked.size),
+                    h('div', { className: 'mt-1 flex flex-wrap gap-1.5' },
+                      h('span', { className: 'inline-block px-2 py-0.5 rounded-full text-[0.625rem] font-bold bg-emerald-200 text-emerald-900 border border-emerald-400' },
+                        '🐾 ' + (picked.movement || '').replace(/-/g, ' ')),
+                      h('span', { className: 'inline-block px-2 py-0.5 rounded-full text-[0.625rem] font-bold bg-sky-200 text-sky-900 border border-sky-400' },
+                        '📍 ' + foundCount + '/' + totalBirds + ' in this habitat'),
+                      // Find-source tag — spotted in the scene gets a star, hinted gets the lightbulb
+                      (function() {
+                        var src = foundVia[habitatId + ':' + (function() {
+                          // Look up species id by name (picked is the species object, not the placement)
+                          for (var k in BIRDS) { if (BIRDS[k] === picked) return k; }
+                          return '';
+                        })()];
+                        if (src === 'spotted') {
+                          return h('span', { className: 'inline-block px-2 py-0.5 rounded-full text-[0.625rem] font-bold bg-amber-200 text-amber-900 border border-amber-500',
+                            title: __alloT('stem.birdlab.you_spotted_this_one_in_the_scene_with', 'You spotted this one in the scene without using a hint button.') },
+                            __alloT('stem.birdlab.spotted', '🌟 Spotted!'));
+                        }
+                        if (src === 'hinted') {
+                          return h('span', { className: 'inline-block px-2 py-0.5 rounded-full text-[0.625rem] font-bold bg-slate-200 text-slate-700 border border-slate-400',
+                            title: __alloT('stem.birdlab.identified_via_the_keyboard_alternativ', 'Identified via the keyboard-alternative button in accessibility mode.') },
+                            __alloT('stem.birdlab.hinted', '💡 Hinted'));
+                        }
+                        return null;
+                      })()
+                    ),
+                    (function() {
+                      if (typeof FAMOUS_CALLS === 'undefined' || !Array.isArray(FAMOUS_CALLS) || !picked || !picked.name) return null;
+                      var targetName = String(picked.name).toLowerCase();
+                      var callObj = null;
+                      for (var ci = 0; ci < FAMOUS_CALLS.length; ci++) {
+                        if (String(FAMOUS_CALLS[ci].species || '').toLowerCase() === targetName) { callObj = FAMOUS_CALLS[ci]; break; }
+                      }
+                      if (!callObj) return null;
+                      var active = revealCallPlaying === picked.name;
+                      return h('button', {
+                        type: 'button',
+                        'data-bl-reveal-call': pickedSpeciesKey || picked.name,
+                        'aria-pressed': String(active),
+                        style: isContrast
+                          ? { marginTop: 8, minHeight: 44, padding: '8px 14px', borderRadius: 9, border: '2px solid #ffff00', background: active ? '#ffff00' : '#000000', color: active ? '#000000' : '#ffffff', fontWeight: 700, fontSize: 13, cursor: 'pointer' }
+                          : { marginTop: 8, minHeight: 44, padding: '8px 14px', borderRadius: 9, border: '1px solid #204e40', background: active ? '#204e40' : '#fffef7', color: active ? '#fff' : '#183f34', fontWeight: 700, fontSize: 13, cursor: 'pointer' },
+                        onClick: function() {
+                          if (active) { _birdStopActiveTone(); setRevealCallPlaying(null); return; }
+                          _birdStopActiveTone();
+                          setRevealCallPlaying(picked.name);
+                          playToneSketch(callObj, function() { setRevealCallPlaying(function(prev) { return prev === picked.name ? null : prev; }); });
+                        }
+                      }, active ? '⏹ ' + __alloT('stem.birdlab.stop_call', 'Stop call') : '♪ ' + __alloT('stem.birdlab.play_call', 'Hear call'));
+                    })()
+                  )
+                )
+              ),
+              // ── Body content (info grid) ──
+              h('div', { className: 'p-5 space-y-3' },
+                practiceMatch && h('div',{className:'bl-scout-discovery', 'data-bl-transfer':practiceKey},
+                  h('div',null,h('strong',null,__alloT('stem.birdlab.det_transfer_title','From the notebook to the field')),
+                    h('p',null,__alloT('stem.birdlab.det_new_mark','Which mark matches the illustration? Add one thing you noticed about the bird or its surroundings.'))),
+                  h('button',{type:'button',onClick:function(){jumpToFieldTool(fieldNoteInput);},'data-bl-write':true},
+                    __alloT('stem.birdlab.det_write','Write a field note'))),
+                h('div',{className:'bl-scout-discovery'},
+                  h('div', null,
+                    h('strong',null,__alloT('stem.birdlab.scout_compare', 'What helped you identify it?')),
+                    h('p',null,TARGET_SEARCH_FIELD_MARK_CLUES[pickedSpeciesKey] || picked.habitat)),
+                  h('button',{type:'button','data-bl-return-scan':true,onClick:continueHabitatScanning},
+                    __alloT('stem.birdlab.scout_return', 'Back to the scene'), ' ↑')),
+                h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-slate-800' },
+                  h('div', null, h('strong', null, __alloT('stem.birdlab.habitat', '🌲 Habitat: ')), picked.habitat),
+                  h('div', null, h('strong', null, __alloT('stem.birdlab.maine', '📍 Maine: ')), picked.mainePresence),
+                  h('div', { className: 'md:col-span-2' }, h('strong', null, __alloT('stem.birdlab.call', '🎶 Call: ')), picked.callDescription),
+                  h('div', { className: 'md:col-span-2' }, h('strong', null, __alloT('stem.birdlab.did_you_know', '✨ Did you know: ')), picked.funFact)
+                ),
+                h('section', {
+                  className: 'rounded-xl border-2 p-3 transition-colors motion-reduce:transition-none ' + (pickedEvidenceCount >= 2 ? 'bg-emerald-50 border-emerald-400' : 'bg-amber-50 border-amber-300'),
+                  'aria-labelledby': 'birdlab-field-evidence-title'
+                },
+                  h('div', { className: 'flex items-start justify-between gap-3 mb-2' },
+                    h('div', null,
+                      h('h3', { id: 'birdlab-field-evidence-title', className: 'text-sm font-black text-slate-900' }, '\uD83D\uDD0E Field evidence'),
+                      h('p', { className: 'text-xs text-slate-700 mt-0.5' }, 'Mark at least two cues that supported your identification.')
+                    ),
+                    h('span', { role: 'note',
+                      className: 'flex-shrink-0 rounded-full px-2.5 py-1 text-[0.6875rem] font-black ' + (pickedEvidenceCount >= 2 ? 'bg-emerald-700 text-white' : 'bg-white text-amber-900 border border-amber-300'),
+                      'aria-label': __alloFill(__alloT('stem.birdlab.a11y_of_2_required_evidence_cues_logged', '{pickedEvidenceCount} of 2 required evidence cues logged'), { pickedEvidenceCount: pickedEvidenceCount })
+                    }, h('bdi', {dir:'ltr'}, Math.min(pickedEvidenceCount, 2) + ' / 2 cues'))
+                  ),
+                  h('div', { className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
+                    FIELD_EVIDENCE.map(function(evidence) {
+                      var selected = !!pickedEvidenceCues[evidence.id];
+                      return h('button', {
+                        key: evidence.id,
+                        type: 'button',
+                        onClick: function() { toggleFieldEvidence(evidence.id); },
+                        'aria-pressed': selected ? 'true' : 'false',
+                        title: evidence.note,
+                        className: 'min-h-[58px] rounded-lg border-2 px-2 py-2 text-left transition focus:outline-none focus:ring-4 ring-emerald-500/25 ' +
+                          (selected ? 'bg-emerald-700 border-emerald-800 text-white shadow-md' : 'bg-white border-slate-300 text-slate-800 hover:border-emerald-500 hover:bg-emerald-50')
+                      },
+                        h('span', { className: 'block text-base leading-none mb-1', 'aria-hidden': 'true' }, evidence.icon),
+                        h('span', { className: 'block text-[0.6875rem] font-black leading-tight' }, evidence.label)
+                      );
+                    })
+                  ),
+                  pickedEvidenceCount >= 2 && h('div', { className: 'mt-2 text-xs font-bold text-emerald-900', role: 'status' },
+                    '\u2713 Evidence-backed identification complete \u00B7 +10 field XP earned once per species')
+                ),
+                h('section', {
+                  className: 'rounded-xl border-2 border-amber-300 bg-amber-50 p-3 shadow-inner',
+                  style: { backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(59,130,246,0.10) 28px)' },
+                  'aria-labelledby': 'birdlab-field-note-title'
+                },
+                  h('div', { className: 'flex items-start justify-between gap-3 mb-2' },
+                    h('div', null,
+                      h('h3', { id: 'birdlab-field-note-title', className: 'text-sm font-black text-slate-900' }, '\uD83D\uDCD3 Field journal note'),
+                      h('p', { className: 'text-xs text-slate-700 mt-0.5' }, 'Record what you noticed in your own words. Notes save automatically.')
+                    ),
+                    h('span', {
+                      className: 'flex-shrink-0 rounded-full px-2 py-1 text-[0.625rem] font-black ' + (pickedNoteRewarded ? 'bg-emerald-700 text-white' : 'bg-white text-amber-900 border border-amber-300')
+                    }, pickedNoteRewarded ? '\u2713 +8 XP' : '+8 XP at 20 chars')
+                  ),
+                  h('label', { htmlFor: 'birdlab-field-note-input', className: 'sr-only' }, 'Observation note for ' + picked.name),
+                  h('textarea', {
+                    ref: fieldNoteInput, id: 'birdlab-field-note-input',
+                    value: pickedEvidenceNote,
+                    maxLength: 240,
+                    rows: 3,
+                    onChange: function(event) { updateFieldNote(event.target.value); },
+                    placeholder: __alloT('stem.birdlab.example_it_moved_headfirst_down_the_trunk_an','Example: It moved headfirst down the trunk and made a short nasal call...'),
+                    className: 'w-full resize-y rounded-lg border-2 border-amber-300 bg-white/90 px-3 py-2 text-sm leading-7 text-slate-900 shadow-sm focus:outline-none focus:ring-4 ring-amber-400/30 focus:border-amber-500',
+                    'aria-describedby': 'birdlab-field-note-help'
+                  }),
+                  h('div', { id: 'birdlab-field-note-help', className: 'mt-1.5 flex items-center justify-between gap-3 text-[0.625rem] font-bold text-slate-600' },
+                    h('span', null, pickedEvidenceNote.length + '/240 characters'),
+                    h('span', { className: pickedNoteQualified ? 'text-emerald-800' : 'text-amber-800' },
+                      pickedNoteQualified ? '\u2713 Meaningful field note logged' : Math.max(0, 20 - pickedEvidenceNote.trim().length) + ' more characters for reflection XP')
+                  )
+                ),
+                h('div', { className: 'p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-slate-800' },
+                  h('strong', { className: 'text-blue-900' }, __alloT('stem.birdlab.want_to_hear_it', 'Want to hear it? ')),
+                  __alloT('stem.birdlab.open_the_free', 'Open the free '),
+                  h('strong', { className: 'font-mono' }, __alloT('stem.birdlab.merlin_bird_id_2', 'Merlin Bird ID')),
+                  __alloT('stem.birdlab.app_cornell_lab_and_search', ' app (Cornell Lab) and search "'),
+                  picked.name,
+                  __alloT('stem.birdlab.they_have_professional_recordings', '" — they have professional recordings.')),
+                // Deep-link cluster — verify or read more on real ID resources
+                h('div', { role: 'group', className: 'flex flex-wrap items-center gap-2 rounded-xl border-2 border-slate-200 bg-slate-50 p-2', 'aria-label': __alloT('stem.birdlab.a11y_field_record_navigation', 'Field record navigation') },
+                  h('button', {
+                    type: 'button',
+                    onClick: continueHabitatScanning,
+                    className: 'flex-1 min-w-[140px] rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-xs font-black text-slate-800 hover:border-emerald-500 hover:bg-emerald-50 focus:outline-none focus:ring-4 ring-emerald-500/25'
+                  }, '\uD83D\uDC40 Continue scanning'),
+                  fieldReviewQueue.length > 0 && h('button', {
+                    type: 'button',
+                    onClick: openNextFieldRecord,
+                    className: 'flex-1 min-w-[160px] rounded-lg border-2 border-indigo-600 bg-indigo-700 px-3 py-2 text-xs font-black text-white shadow-sm hover:bg-indigo-800 focus:outline-none focus:ring-4 ring-indigo-500/30',
+                    'aria-label': __alloFill(__alloT('stem.birdlab.a11y_open_the_next_unfinished_bird_record', '{fieldReviewLabel}. Open the next unfinished bird record.'), { fieldReviewLabel: fieldReviewLabel })
+                  }, '\uD83D\uDCCB ' + fieldReviewLabel)
+                ),
+                h('div', { className: 'p-3 bg-white border-2 border-emerald-300 rounded-lg' },
+                  h('div', { className: 'text-[0.625rem] font-bold uppercase tracking-wider text-emerald-800 mb-1.5' }, __alloT('stem.birdlab.open_in_real_world_resources', '🔗 Open in real-world resources')),
+                  birdLinkButtons(picked.name, picked.sciName, { size: 'xs' })
+                )
+              )
+            ),
+            h('div', {className:'bl-field-options'},
+              h('div', { className: 'birdlab-habitat-style-picker', 'data-birdlab-style-controls': 'true' },
+              h('span', null, 'Habitat style'),
+              h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_habitat_style', 'Habitat style') },
+                ['illustrated', 'photographic'].map(function(styleKey) {
+                  return h('button', { key: styleKey, type: 'button', role: 'radio', 'aria-checked': habitatStyle === styleKey ? 'true' : 'false',
+                    tabIndex: habitatStyle === styleKey ? 0 : -1, 'data-birdlab-style-option': styleKey,
+                    onClick: function() { switchHabitatStyle(styleKey); },
+                    onKeyDown: function(event) {
+                      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(event.key) === -1) return;
+                      event.preventDefault();
+                      var nextStyle = event.key === 'Home' ? 'illustrated' : event.key === 'End' ? 'photographic' : styleKey === 'illustrated' ? 'photographic' : 'illustrated';
+                      switchHabitatStyle(nextStyle);
+                      var nextButton = event.currentTarget.parentElement.querySelector('[data-birdlab-style-option="' + nextStyle + '"]');
+                      if (nextButton) nextButton.focus();
+                    }
+                  }, styleKey === 'illustrated' ? 'Illustrated' : 'Photographic');
+                })
+              )
+            ),
+              h('button', {type:'button', onClick:function() { jumpToFieldTool(binocularSettingsRef); }},
+                __alloT('stem.birdlab.scout_duration', 'Adjust hold time')),
+              h('button', {type:'button', 'data-bl-detective-launch':'field', onClick:function() {
+                upd('blDetective', Object.assign({},d.blDetective || {},{habitat:habitatId}));
+                goto('detective');
+              }},
+                __alloT('stem.birdlab.det_title', 'Bird Detective')),
+              h('button', {type:'button', 'data-birdlab-open-3d':'ispy', onClick:function() { goto('observatory3d'); }},
+                __alloT('stem.birdlab.scout_3d', 'Open 3D simulator ↗'))),
+            h(BirdLabSightingCanvas, {
+              React: React,
+              foundCount: foundCount,
+              totalBirds: totalBirds,
+              habitatName: habitat.name,
+              conditionLabel: conditionConfig.label,
+              lensLabel: activeSceneLens.label,
+              focusPct: binocularUi.progress,
+              visibleCount: visibleSceneBirdCount
+            }),
+            h('details', { className: 'birdlab-inspector-drawer', 'data-birdlab-inspector-drawer': 'habitat-controls' },
+              h('summary', { style: { minHeight: 44 } },
+                h('span', null, '🎛 ' + inspectorSummary.controls)
+              ),
+              h('div', { className: 'birdlab-inspector-drawer-body' },
+                h('div', { className: 'birdlab-control-deck' },
             h('section', { className: 'rounded-2xl border-2 border-slate-300 bg-white p-3 shadow-sm', 'aria-label': __alloT('stem.birdlab.a11y_field_conditions', 'Field conditions') },
               h('div', { className: 'flex items-center justify-between gap-3 flex-wrap' },
                 h('div', { className: 'min-w-[220px] flex-1' },
@@ -28488,31 +30855,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { className: 'min-w-[220px] flex-1' },
                   h('div', { className: 'text-[0.625rem] font-black uppercase tracking-widest text-slate-600' }, '\uD83D\uDD2D Scene lens'),
                   h('div', { className: 'text-xs text-slate-700 mt-1' }, activeSceneLens.note + ' ' + visibleSceneBirdCount + '/' + totalBirds + ' bird species in view. Hold steady for ' + (ISPY_DWELL_MS / 1000).toFixed(1) + ' seconds to identify.')
-                ),
-                h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                  h('button', {
-                    type: 'button',
-                    onClick: function() { stepSceneLens(-1); },
-                    'aria-label': __alloT('stem.birdlab.a11y_previous_scene_lens', 'Previous scene lens'),
-                    title: __alloT('stem.birdlab.previous_scene_lens','Previous scene lens'),
-                    className: 'h-10 w-10 rounded-xl border-2 border-slate-300 bg-white text-lg font-black text-slate-800 transition hover:border-sky-500 focus:outline-none focus:ring-4 ring-sky-500/30'
-                  }, '\u2190'),
-                  h('button', {
-                    type: 'button',
-                    onClick: toggleSceneMotion,
-                    disabled: prefersReducedMotion,
-                    'aria-pressed': sceneMotion && !prefersReducedMotion ? 'true' : 'false',
-                    'aria-label': prefersReducedMotion ? __alloT('stem.birdlab.a11y_scene_motion_disabled_by_reduced_motion_preference', 'Scene motion disabled by reduced-motion preference') : (sceneMotion ? __alloT('stem.birdlab.a11y_pause_scene_motion', 'Pause scene motion') : __alloT('stem.birdlab.a11y_play_scene_motion', 'Play scene motion')),
-                    title: prefersReducedMotion ? __alloT('stem.birdlab.a11y_reduced_motion_is_enabled_in_your_device_settings', 'Reduced motion is enabled in your device settings') : undefined,
-                    className: 'px-3 py-2 rounded-xl border-2 text-xs font-black transition focus:outline-none focus:ring-4 ring-sky-500/30 ' + (sceneMotion ? 'bg-sky-100 text-sky-900 border-sky-400 hover:bg-sky-200' : 'bg-slate-900 text-white border-slate-900 hover:bg-slate-700')
-                  }, prefersReducedMotion ? '\u25A0 Reduced motion' : (sceneMotion ? '\u23F8 Motion on' : '\u25B6 Motion paused')),
-                  h('button', {
-                    type: 'button',
-                    onClick: function() { stepSceneLens(1); },
-                    'aria-label': __alloT('stem.birdlab.a11y_next_scene_lens', 'Next scene lens'),
-                    title: __alloT('stem.birdlab.next_scene_lens','Next scene lens'),
-                    className: 'h-10 w-10 rounded-xl border-2 border-slate-300 bg-white text-lg font-black text-slate-800 transition hover:border-sky-500 focus:outline-none focus:ring-4 ring-sky-500/30'
-                  }, '\u2192')
                 )
               ),
               h('div', {
@@ -28525,7 +30867,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('div', { id: 'birdlab-binocular-hold-help', className: 'text-[0.6875rem] text-slate-700 mt-0.5' }, 'Motor-access preference only. Identification difficulty, XP, and medals stay unchanged.')
                   ),
                   h('select', {
-                    id: 'birdlab-binocular-hold-select',
+                    id: 'birdlab-binocular-hold-select', ref:binocularSettingsRef,
                     value: binocularHoldMode,
                     onChange: function(event) { changeBinocularHoldMode(event.target.value); },
                     'aria-describedby': 'birdlab-binocular-hold-help',
@@ -28594,6 +30936,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               )
             ),
+            )
+              )
             ),
             h('section', { className: 'birdlab-mission-header', 'data-birdlab-mission': 'true' },
               h('div', { className: 'birdlab-mission-inner' },
@@ -28637,7 +30981,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            // ── Challenge of the Day ──
+            // ── Challenge of the Day & Field Log Drawer ──
+            h('details', { className: 'birdlab-inspector-drawer', 'data-birdlab-inspector-drawer': 'field-log-progress' },
+              h('summary', { style: { minHeight: 44 } },
+                h('span', null, '📓 ' + inspectorSummary.progress)
+              ),
+              h('div', { className: 'birdlab-inspector-drawer-body' },
             h('div', { className: 'rounded-2xl border-2 shadow-sm overflow-hidden ' +
               (dailyComplete ? 'border-emerald-400 bg-gradient-to-r from-emerald-50 to-emerald-100' : 'border-indigo-300 bg-gradient-to-r from-indigo-50 via-fuchsia-50 to-amber-50')
             },
@@ -28717,8 +31066,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             onClick: revealNextAssignmentClue,
                             className: 'rounded-lg border-2 px-3 py-2 text-xs font-black focus:outline-none focus:ring-4 ring-amber-500/25 ' + (hintsLeft > 0 && assignmentNextClue && assignmentClueRevealedIds.length < HINT_BUDGET ? 'border-amber-700 bg-white text-amber-900 hover:bg-amber-100' : 'border-slate-300 bg-slate-100 text-slate-600 cursor-not-allowed'),
                             'aria-label': assignmentNextClue && hintsLeft > 0 && assignmentClueRevealedIds.length < HINT_BUDGET
-                              ? 'Reveal ' + assignmentNextClue.label.toLowerCase() + ' clue ' + (assignmentClueRevealedIds.length + 1) + ' of ' + assignmentClueLadderIds.length + '. ' + hintsLeft + ' hints remain.'
-                              : 'No more Target Search clues are available.'
+                              ? __alloT('stem.birdlab.a11y_reveal_clue_progress', 'Reveal {label} clue {n} of {total}. {left} hints remain.').replace('{label}', assignmentNextClue.label.toLowerCase()).replace('{n}', assignmentClueRevealedIds.length + 1).replace('{total}', assignmentClueLadderIds.length).replace('{left}', hintsLeft)
+                              : __alloT('stem.birdlab.a11y_no_more_target_search_clues', 'No more Target Search clues are available.')
                           }, assignmentNextClue && hintsLeft > 0 && assignmentClueRevealedIds.length < HINT_BUDGET
                             ? '💡 Reveal ' + assignmentNextClue.label.toLowerCase() + ' clue (' + hintsLeft + ')'
                             : 'No more clues'),
@@ -28911,6 +31260,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               ),
               h('p', { className: 'mt-2 text-[0.625rem] font-semibold text-slate-600' }, expeditionComplete ? 'Route complete. The next route refreshes with tomorrow\'s field assignment.' : 'Each stop counts when you open its habitat scene. Complete all three for +25 field XP.' )
+            )
+              )
             ),
             // Habitat description + find counter + streak meter
             h('div', { className: 'birdlab-habitat-brief bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 flex items-start justify-between gap-4 flex-wrap' },
@@ -28944,6 +31295,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     (spotStreak >= 5 ? 'bg-amber-100 border-amber-400'
                       : spotStreak >= 3 ? 'bg-orange-100 border-orange-400'
                       : 'bg-white border-slate-300'),
+                  role: 'group',
                   'aria-label': __alloFill(__alloT('stem.birdlab.a11y_spotter_streak_in_a_row_personal_best', 'Spotter streak: {value1} in a row. Personal best {value2}.'), { value1: spotStreak, value2: bestStreak })},
                   h('div', { className: 'text-xl font-black tracking-tight ' + (spotStreak >= 5 ? 'text-amber-700' : spotStreak >= 3 ? 'text-orange-700' : 'text-slate-700'),
                     'aria-hidden': 'true'
@@ -28965,219 +31317,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, foundCount >= totalBirds ? '\u21BB Start next round' : '\u21BA Restart round')
               )
             ),
-            // Info panel for picked bird
-            picked && h('div', { className: 'bg-white rounded-2xl border-2 border-emerald-400 shadow-lg overflow-hidden', 'aria-live': 'polite' },
-              // ── Discovery scene (sun rays + sparkles around the bird) ──
-              h('div', { className: 'relative bg-gradient-to-br from-emerald-100 via-amber-50 to-sky-100 px-5 pt-5 pb-4 border-b-2 border-emerald-300 overflow-hidden' },
-                // Sun-ray burst behind the bird
-                h('svg', {
-                  'aria-hidden': 'true',
-                  style: { position: 'absolute', top: '50%', left: '60px', transform: 'translate(-50%, -50%)', width: 200, height: 200, opacity: 0.55, pointerEvents: 'none' },
-                  viewBox: '-100 -100 200 200'
-                },
-                  h('defs', null,
-                    h('radialGradient', { id: 'discoGlow' },
-                      h('stop', { offset: '0%', stopColor: '#fffbeb', stopOpacity: '0.95' }),
-                      h('stop', { offset: '60%', stopColor: '#fef3c7', stopOpacity: '0.4' }),
-                      h('stop', { offset: '100%', stopColor: '#fde68a', stopOpacity: '0' })
-                    )
-                  ),
-                  h('circle', { cx: 0, cy: 0, r: 90, fill: 'url(#discoGlow)' }),
-                  // Sun rays
-                  Array.from({length: 12}, function(_, i) {
-                    var ang = (i * 30) * Math.PI / 180;
-                    var x1 = Math.cos(ang) * 28, y1 = Math.sin(ang) * 28;
-                    var x2 = Math.cos(ang) * 80, y2 = Math.sin(ang) * 80;
-                    return h('line', { key: 'ry' + i,
-                      x1: x1, y1: y1, x2: x2, y2: y2,
-                      stroke: '#fbbf24', strokeWidth: i % 2 === 0 ? 2.5 : 1.5,
-                      strokeLinecap: 'round', opacity: 0.7 });
-                  })
-                ),
-                // Sparkles scattered
-                [{x:30,y:14},{x:90,y:18},{x:140,y:42},{x:160,y:78},{x:96,y:98}].map(function(s, i) {
-                  return h('div', { key: 'sp' + i, 'aria-hidden': 'true',
-                    style: {
-                      position: 'absolute', left: s.x, top: s.y, width: 8, height: 8,
-                      background: '#fbbf24',
-                      clipPath: 'polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%)',
-                      opacity: 0.85
-                    }
-                  });
-                }),
-                // "✓ IDENTIFIED" stamp top-right
-                h('div', {
-                  style: {
-                    position: 'absolute', top: 12, right: 12,
-                    background: '#065f46', color: '#a7f3d0',
-                    padding: '5px 14px', borderRadius: 999,
-                    border: '2px solid #10b981',
-                    fontSize: 11, fontWeight: 900, letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.2)'
-                  }
-                }, __alloT('stem.birdlab.identified', '✓ Identified')),
-                // Bird + name row (in front of all the decoration)
-                h('div', { className: 'relative flex items-start gap-4 flex-wrap', style: { zIndex: 1 } },
-                  // Bird in white-backed circle with green ring
-                  h('div', {
-                    className: 'flex-shrink-0',
-                    style: {
-                      width: 96, height: 96, borderRadius: '50%',
-                      background: 'rgba(255,255,255,0.95)',
-                      border: '3px solid #10b981',
-                      boxShadow: '0 0 0 4px rgba(16,185,129,0.18), 0 6px 14px rgba(0,0,0,0.12)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center'
-                    }
-                  },
-                    h('svg', { 'data-bird-art-fit': 'true', ref: function(el) { fitBirdArt(el); }, viewBox: '0 0 30 30', style: { width: '76px', height: '76px' }, role: 'img', 'aria-label': __alloFill(__alloT('stem.birdlab.a11y_name_illustration', '{name} illustration'), { name: picked.name }) },
-                      h('g', { transform: 'translate(2, 2)' }, picked.svg(h))
-                    )
-                  ),
-                  h('div', { className: 'flex-1 min-w-0', style: { paddingTop: 8 } },
-                    h('h2', {
-                      ref: revealHeadingRef,
-                      tabIndex: -1,
-                      id: 'birdlab-revealed-species-title',
-                      className: 'text-2xl font-black text-slate-800 tracking-tight',
-                      style: { textShadow: '0 1px 0 rgba(255,255,255,0.85)', lineHeight: 1.1 }
-                    }, picked.name),
-                    h('div', {
-                      className: 'text-sm italic text-slate-700',
-                      style: { textShadow: '0 1px 0 rgba(255,255,255,0.7)' }
-                    }, picked.sciName + ' · ' + picked.size),
-                    h('div', { className: 'mt-1 flex flex-wrap gap-1.5' },
-                      h('span', { className: 'inline-block px-2 py-0.5 rounded-full text-[0.625rem] font-bold bg-emerald-200 text-emerald-900 border border-emerald-400' },
-                        '🐾 ' + (picked.movement || '').replace(/-/g, ' ')),
-                      h('span', { className: 'inline-block px-2 py-0.5 rounded-full text-[0.625rem] font-bold bg-sky-200 text-sky-900 border border-sky-400' },
-                        '📍 ' + foundCount + '/' + totalBirds + ' in this habitat'),
-                      // Find-source tag — spotted in the scene gets a star, hinted gets the lightbulb
-                      (function() {
-                        var src = foundVia[habitatId + ':' + (function() {
-                          // Look up species id by name (picked is the species object, not the placement)
-                          for (var k in BIRDS) { if (BIRDS[k] === picked) return k; }
-                          return '';
-                        })()];
-                        if (src === 'spotted') {
-                          return h('span', { className: 'inline-block px-2 py-0.5 rounded-full text-[0.625rem] font-bold bg-amber-200 text-amber-900 border border-amber-500',
-                            title: __alloT('stem.birdlab.you_spotted_this_one_in_the_scene_with', 'You spotted this one in the scene without using a hint button.') },
-                            __alloT('stem.birdlab.spotted', '🌟 Spotted!'));
-                        }
-                        if (src === 'hinted') {
-                          return h('span', { className: 'inline-block px-2 py-0.5 rounded-full text-[0.625rem] font-bold bg-slate-200 text-slate-700 border border-slate-400',
-                            title: __alloT('stem.birdlab.identified_via_the_keyboard_alternativ', 'Identified via the keyboard-alternative button in accessibility mode.') },
-                            __alloT('stem.birdlab.hinted', '💡 Hinted'));
-                        }
-                        return null;
-                      })()
-                    )
-                  )
-                )
-              ),
-              // ── Body content (info grid) ──
-              h('div', { className: 'p-5 space-y-3' },
-                h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-slate-800' },
-                  h('div', null, h('strong', null, __alloT('stem.birdlab.habitat', '🌲 Habitat: ')), picked.habitat),
-                  h('div', null, h('strong', null, __alloT('stem.birdlab.maine', '📍 Maine: ')), picked.mainePresence),
-                  h('div', { className: 'md:col-span-2' }, h('strong', null, __alloT('stem.birdlab.call', '🎶 Call: ')), picked.callDescription),
-                  h('div', { className: 'md:col-span-2' }, h('strong', null, __alloT('stem.birdlab.did_you_know', '✨ Did you know: ')), picked.funFact)
-                ),
-                h('section', {
-                  className: 'rounded-xl border-2 p-3 transition-colors motion-reduce:transition-none ' + (pickedEvidenceCount >= 2 ? 'bg-emerald-50 border-emerald-400' : 'bg-amber-50 border-amber-300'),
-                  'aria-labelledby': 'birdlab-field-evidence-title'
-                },
-                  h('div', { className: 'flex items-start justify-between gap-3 mb-2' },
-                    h('div', null,
-                      h('h3', { id: 'birdlab-field-evidence-title', className: 'text-sm font-black text-slate-900' }, '\uD83D\uDD0E Field evidence'),
-                      h('p', { className: 'text-xs text-slate-700 mt-0.5' }, 'Mark at least two cues that supported your identification.')
-                    ),
-                    h('span', { role: 'note',
-                      className: 'flex-shrink-0 rounded-full px-2.5 py-1 text-[0.6875rem] font-black ' + (pickedEvidenceCount >= 2 ? 'bg-emerald-700 text-white' : 'bg-white text-amber-900 border border-amber-300'),
-                      'aria-label': __alloFill(__alloT('stem.birdlab.a11y_of_2_required_evidence_cues_logged', '{pickedEvidenceCount} of 2 required evidence cues logged'), { pickedEvidenceCount: pickedEvidenceCount })
-                    }, Math.min(pickedEvidenceCount, 2) + ' / 2 cues')
-                  ),
-                  h('div', { className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
-                    FIELD_EVIDENCE.map(function(evidence) {
-                      var selected = !!pickedEvidenceCues[evidence.id];
-                      return h('button', {
-                        key: evidence.id,
-                        type: 'button',
-                        onClick: function() { toggleFieldEvidence(evidence.id); },
-                        'aria-pressed': selected ? 'true' : 'false',
-                        title: evidence.note,
-                        className: 'min-h-[58px] rounded-lg border-2 px-2 py-2 text-left transition focus:outline-none focus:ring-4 ring-emerald-500/25 ' +
-                          (selected ? 'bg-emerald-700 border-emerald-800 text-white shadow-md' : 'bg-white border-slate-300 text-slate-800 hover:border-emerald-500 hover:bg-emerald-50')
-                      },
-                        h('span', { className: 'block text-base leading-none mb-1', 'aria-hidden': 'true' }, evidence.icon),
-                        h('span', { className: 'block text-[0.6875rem] font-black leading-tight' }, evidence.label)
-                      );
-                    })
-                  ),
-                  pickedEvidenceCount >= 2 && h('div', { className: 'mt-2 text-xs font-bold text-emerald-900', role: 'status' },
-                    '\u2713 Evidence-backed identification complete \u00B7 +10 field XP earned once per species')
-                ),
-                h('section', {
-                  className: 'rounded-xl border-2 border-amber-300 bg-amber-50 p-3 shadow-inner',
-                  style: { backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(59,130,246,0.10) 28px)' },
-                  'aria-labelledby': 'birdlab-field-note-title'
-                },
-                  h('div', { className: 'flex items-start justify-between gap-3 mb-2' },
-                    h('div', null,
-                      h('h3', { id: 'birdlab-field-note-title', className: 'text-sm font-black text-slate-900' }, '\uD83D\uDCD3 Field journal note'),
-                      h('p', { className: 'text-xs text-slate-700 mt-0.5' }, 'Record what you noticed in your own words. Notes save automatically.')
-                    ),
-                    h('span', {
-                      className: 'flex-shrink-0 rounded-full px-2 py-1 text-[0.625rem] font-black ' + (pickedNoteRewarded ? 'bg-emerald-700 text-white' : 'bg-white text-amber-900 border border-amber-300')
-                    }, pickedNoteRewarded ? '\u2713 +8 XP' : '+8 XP at 20 chars')
-                  ),
-                  h('label', { htmlFor: 'birdlab-field-note-input', className: 'sr-only' }, 'Observation note for ' + picked.name),
-                  h('textarea', {
-                    id: 'birdlab-field-note-input',
-                    value: pickedEvidenceNote,
-                    maxLength: 240,
-                    rows: 3,
-                    onChange: function(event) { updateFieldNote(event.target.value); },
-                    placeholder: __alloT('stem.birdlab.example_it_moved_headfirst_down_the_trunk_an','Example: It moved headfirst down the trunk and made a short nasal call...'),
-                    className: 'w-full resize-y rounded-lg border-2 border-amber-300 bg-white/90 px-3 py-2 text-sm leading-7 text-slate-900 shadow-sm focus:outline-none focus:ring-4 ring-amber-400/30 focus:border-amber-500',
-                    'aria-describedby': 'birdlab-field-note-help'
-                  }),
-                  h('div', { id: 'birdlab-field-note-help', className: 'mt-1.5 flex items-center justify-between gap-3 text-[0.625rem] font-bold text-slate-600' },
-                    h('span', null, pickedEvidenceNote.length + '/240 characters'),
-                    h('span', { className: pickedNoteQualified ? 'text-emerald-800' : 'text-amber-800' },
-                      pickedNoteQualified ? '\u2713 Meaningful field note logged' : Math.max(0, 20 - pickedEvidenceNote.trim().length) + ' more characters for reflection XP')
-                  )
-                ),
-                h('div', { className: 'p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-slate-800' },
-                  h('strong', { className: 'text-blue-900' }, __alloT('stem.birdlab.want_to_hear_it', 'Want to hear it? ')),
-                  __alloT('stem.birdlab.open_the_free', 'Open the free '),
-                  h('strong', { className: 'font-mono' }, __alloT('stem.birdlab.merlin_bird_id_2', 'Merlin Bird ID')),
-                  __alloT('stem.birdlab.app_cornell_lab_and_search', ' app (Cornell Lab) and search "'),
-                  picked.name,
-                  __alloT('stem.birdlab.they_have_professional_recordings', '" — they have professional recordings.')),
-                // Deep-link cluster — verify or read more on real ID resources
-                h('div', { role: 'group', className: 'flex flex-wrap items-center gap-2 rounded-xl border-2 border-slate-200 bg-slate-50 p-2', 'aria-label': __alloT('stem.birdlab.a11y_field_record_navigation', 'Field record navigation') },
-                  h('button', {
-                    type: 'button',
-                    onClick: continueHabitatScanning,
-                    className: 'flex-1 min-w-[140px] rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-xs font-black text-slate-800 hover:border-emerald-500 hover:bg-emerald-50 focus:outline-none focus:ring-4 ring-emerald-500/25'
-                  }, '\uD83D\uDC40 Continue scanning'),
-                  fieldReviewQueue.length > 0 && h('button', {
-                    type: 'button',
-                    onClick: openNextFieldRecord,
-                    className: 'flex-1 min-w-[160px] rounded-lg border-2 border-indigo-600 bg-indigo-700 px-3 py-2 text-xs font-black text-white shadow-sm hover:bg-indigo-800 focus:outline-none focus:ring-4 ring-indigo-500/30',
-                    'aria-label': __alloFill(__alloT('stem.birdlab.a11y_open_the_next_unfinished_bird_record', '{fieldReviewLabel}. Open the next unfinished bird record.'), { fieldReviewLabel: fieldReviewLabel })
-                  }, '\uD83D\uDCCB ' + fieldReviewLabel)
-                ),
-                h('div', { className: 'p-3 bg-white border-2 border-emerald-300 rounded-lg' },
-                  h('div', { className: 'text-[0.625rem] font-bold uppercase tracking-wider text-emerald-800 mb-1.5' }, __alloT('stem.birdlab.open_in_real_world_resources', '🔗 Open in real-world resources')),
-                  birdLinkButtons(picked.name, picked.sciName, { size: 'xs' })
-                )
-              )
-            ),
             // Birds in this scene — hint mode by default, accessibility toggle for direct ID
             h('div', { className: 'birdlab-bird-list bg-white rounded-2xl border-2 border-slate-300 shadow p-4' },
               h('div', { className: 'flex items-center justify-between mb-3 flex-wrap gap-2' },
-                h('h3', { className: 'text-sm font-bold uppercase tracking-wider text-slate-700' },
+                h('h3', { ref:fieldGuideRef, tabIndex:-1, className: 'bl-field-guide-title text-sm font-bold uppercase tracking-wider text-slate-700' },
                   __alloT('stem.birdlab.birds_in_this_scene', 'Birds in this scene'),
                   hintMode
                     ? h('span', { className: 'ml-2 text-[0.625rem] font-mono text-amber-700 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full normal-case tracking-normal' },
@@ -29185,6 +31328,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     : h('span', { className: 'ml-2 text-[0.625rem] font-mono text-blue-700 bg-blue-100 border border-blue-300 px-2 py-0.5 rounded-full normal-case tracking-normal' },
                         __alloT('stem.birdlab.accessibility_mode', '♿ Accessibility mode'))
                 ),
+                h('button',{type:'button',className:'bl-scout-top',onClick:function(){jumpToFieldTool(habitatSceneRef);}},__alloT('stem.birdlab.scout_return', 'Back to the scene'),' ↑'),
                 h('button', { type: 'button',
                   onClick: toggleHintMode,
                   'aria-pressed': hintMode ? 'false' : 'true',
@@ -29252,6 +31396,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'aria-label': fieldActionCta + '. ' + fieldActionDescription
                 }, fieldActionCta)
               ),
+              h('details', { className: 'birdlab-inspector-drawer mb-3', 'data-birdlab-inspector-drawer': 'field-report-progress' },
+                h('summary', { style: { minHeight: 44 } },
+                  h('span', null, '📋 ' + inspectorSummary.reports)
+                ),
+                h('div', { className: 'birdlab-inspector-drawer-body' },
               h('section', {
                 className: 'mb-3 rounded-xl border-2 p-3 shadow-sm ' + (!sessionStarted ? 'border-indigo-300 bg-gradient-to-r from-indigo-50 to-sky-50' : sessionComplete ? 'border-emerald-400 bg-gradient-to-r from-emerald-50 to-teal-50' : 'border-indigo-400 bg-gradient-to-r from-indigo-50 via-white to-violet-50'),
                 'aria-label': __alloT('stem.birdlab.a11y_adaptive_field_session', 'Adaptive field session'),
@@ -29406,6 +31555,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 h('p', { className: 'mt-2 text-[0.6875rem] font-bold ' + (fieldReportComplete ? 'text-violet-900' : 'text-slate-700') },
                   fieldReportComplete ? 'Field report complete. This habitat is fully documented.' : fieldReportPct + '% compiled \u00B7 keep working through the guided review queue.')
+              )
+                )
               ),
               h('div', { className: 'mb-3 rounded-xl border-2 border-slate-200 bg-slate-50 p-3' },
                 h('div', { className: 'flex items-center justify-between gap-2 mb-2' },
@@ -29458,10 +31609,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       } else handleBirdClick(b, 'hinted'); // accessibility direct-identify
                     },
                     'aria-label': isFound && !targetObservationRequired
-                      ? sp.name + ' — found. Click to review.'
+                      ? __alloT('stem.birdlab.a11y_bird_found_click_review', '{name} — found. Click to review.').replace('{name}', sp.name)
                       : (hintMode
-                          ? 'Reveal hint for ' + sp.name + (targetObservationRequired ? ', the active Target Search bird' : '') + (btnDisabled ? ' (no hints remaining)' : '')
-                          : 'Identify ' + sp.name + (targetObservationRequired ? ', the active Target Search bird,' : '') + ' directly'),
+                          ? __alloT('stem.birdlab.a11y_reveal_hint_for_bird', 'Reveal hint for {name}{active}{empty}').replace('{name}', sp.name).replace('{active}', targetObservationRequired ? __alloT('stem.birdlab.a11y_active_target_search_suffix', ', the active Target Search bird') : '').replace('{empty}', btnDisabled ? __alloT('stem.birdlab.a11y_no_hints_remaining_suffix', ' (no hints remaining)') : '')
+                          : __alloT('stem.birdlab.a11y_identify_bird_directly', 'Identify {name}{active} directly').replace('{name}', sp.name).replace('{active}', targetObservationRequired ? __alloT('stem.birdlab.a11y_active_target_search_comma_suffix', ', the active Target Search bird,') : '')),
                     className: 'text-left p-2 rounded-lg border-2 transition focus:outline-none focus:ring-2 ring-emerald-500/40 ' +
                       (isFound && !targetObservationRequired
                         ? 'bg-emerald-50 border-emerald-400'
@@ -30416,7 +32567,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 __alloT('stem.birdlab.a_bird_s_bill_tells_you_what_it_eats_i', 'A bird\'s bill tells you what it eats. Its feet tell you where it lives. Look at any bird and you can read its lifestyle from those two parts alone — without ever seeing it eat or move. This module shows the common bill shapes and foot patterns, and which species in BirdLab\'s habitats use each.'))
             ),
             // Mode tabs: Explore reference vs Interactive Adaptation Match Quiz
-            h('div', { role: 'tablist', 'aria-label': 'Beak and Feet Lab modes', className: 'flex flex-wrap gap-2' },
+            h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_beak_and_feet_lab_modes', "Beak and Feet Lab modes"), className: 'flex flex-wrap gap-2' },
               h('button', {
                 type: 'button', role: 'tab', 'data-bf-tab': 'explore',
                 'aria-selected': bfMode === 'explore' ? 'true' : 'false',
@@ -30477,8 +32628,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       : 'Look at this unlabeled foot anatomy. What lifestyle is it adapted for?'),
                   h('div', { className: 'flex items-center justify-center bg-amber-50/70 border-2 border-amber-200 rounded-xl p-4 mx-auto', style: { maxWidth: 320, minHeight: 140 } },
                     curQuizItem.kind === 'beak'
-                      ? h('svg', { viewBox: '0 0 35 20', role: 'img', 'aria-label': 'Unlabeled bird bill shape diagram', style: { width: 210, height: 120, maxWidth: '100%' } }, curQuizItem.svg(h))
-                      : h('svg', { viewBox: '0 0 40 40', role: 'img', 'aria-label': 'Unlabeled bird foot anatomy diagram', style: { width: 124, height: 124, maxWidth: '100%' } }, curQuizItem.svg(h))
+                      ? h('svg', { viewBox: '0 0 35 20', role: 'img', 'aria-label': __alloT('stem.birdlab.a11y_unlabeled_bird_bill_shape_diagram', "Unlabeled bird bill shape diagram"), style: { width: 210, height: 120, maxWidth: '100%' } }, curQuizItem.svg(h))
+                      : h('svg', { viewBox: '0 0 40 40', role: 'img', 'aria-label': __alloT('stem.birdlab.a11y_unlabeled_bird_foot_anatomy_diagram', "Unlabeled bird foot anatomy diagram"), style: { width: 124, height: 124, maxWidth: '100%' } }, curQuizItem.svg(h))
                   )
                 ),
                 h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2.5' },
@@ -31337,7 +33488,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     (mode === 'compare' ? 'bg-violet-700 text-white border-violet-800 shadow' : 'bg-white text-slate-800 border-slate-300 hover:border-violet-500')
                 }, '⇄ Compare Two Calls')
               ),
-              h('div', { className: 'flex items-center gap-1.5', role: 'group', 'aria-label': 'Playback speed', 'data-birdlab-call-speed': String(playbackRate) },
+              h('div', { className: 'flex items-center gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_playback_speed', "Playback speed"), 'data-birdlab-call-speed': String(playbackRate) },
                 h('span', { className: 'text-xs font-bold text-slate-700' }, 'Speed:'),
                 [1, 0.75].map(function(sp) {
                   var on = playbackRate === sp;
@@ -31569,7 +33720,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('div', { className: 'flex flex-wrap gap-1' },
                       results.map(function(r, i) {
                         return h('div', { key: i,
-                          title: 'Q' + (i + 1) + ': ' + r.species + (r.correct ? ' ✓' : ' (you said: ' + (r.picked || 'no answer') + ')'),
+                          title: __alloT(r.correct ? 'stem.birdlab.a11y_quiz_review_correct_title' : 'stem.birdlab.a11y_quiz_review_wrong_title', r.correct ? 'Q{n}: {species} ✓' : 'Q{n}: {species} (you said: {picked})').replace('{n}', i + 1).replace('{species}', r.species).replace('{picked}', r.picked || __alloT('stem.birdlab.a11y_no_answer', 'no answer')),
                           style: {
                             width: 14, height: 14, borderRadius: 3,
                             background: r.correct ? '#10b981' : '#f43f5e',
@@ -33105,11 +35256,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('button', { type: 'button', onClick: function() { setIdx(idx + 1); setAnswered(null); },
             className: 'transition-colors motion-reduce:transition-none w-full p-3 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold active:scale-[0.97]' }, __alloT('stem.birdlab.next_silhouette', 'Next silhouette →')));
       }
-      // Life List: a portrait instead of the tiny generic icon, and a way into the full entry.
-      function lifeListThumb(sp, isSpotted, fallback) {
-        var e = encFind(sp.name), spec = e ? Object.assign({}, e.plate || { a: 'passerine' }, { id: e.id, name: e.name }) : null;
-        return h('div', { 'aria-hidden': 'true', className: 'flex-shrink-0', style: { width: 96, height: 72, borderRadius: 12, overflow: 'hidden', background: '#e2e8f0', border: '2px solid ' + (isSpotted ? '#10b981' : '#cbd5e1'), filter: isSpotted ? 'none' : 'grayscale(100%) opacity(0.55)' } },
-          spec ? ENC_P.plate(spec, { id: e.id + 'll', decorative: true, tall: !!spec.tall, style: { width: '100%', height: '100%', display: 'block' } }) : fallback());
+      // Keep the same field marks from Detective in the personal list.
+      // The wider almanac uses its own illustrations for the other species.
+      function lifeListThumb(key, isSpotted) {
+        return h('div', { 'aria-hidden': 'true', className: 'flex-shrink-0', style: {
+          width: 78, height: 78, padding: 4, borderRadius: 14, overflow: 'hidden',
+          background: isSpotted ? 'linear-gradient(155deg,#fff9df 15%,#d4ecdf 84%)' : '#edf1f4',
+          border: '2px solid ' + (isSpotted ? '#10b981' : '#cbd5e1')
+        } }, h('svg', { key: key, 'data-bird-art': key, 'data-bird-art-fit': 'true',
+          ref: fitBirdArt, viewBox: '0 0 40 40', focusable: 'false', style: {
+            width: '100%', height: '100%', display: 'block',
+            filter: isSpotted ? 'none' : 'grayscale(100%) opacity(0.7)'
+          }
+        }, birdlabStudyPlate(h, key, 'life')));
       }
       function lifeListEntryLink(name) {
         var e = encFind(name);
@@ -33415,7 +35574,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   },
                     h('div', { className: 'flex items-start gap-2 mb-2' },
                       sp ? h('svg', { 'data-bird-art-fit': 'true', ref: function(el) { fitBirdArt(el); }, viewBox: '0 0 30 30', style: { width: '36px', height: '36px', flexShrink: 0 }, role: 'img', 'aria-label': b.name },
-                        h('g', { transform: 'translate(2, 2)' }, sp.svg(h))
+                        h('g', { transform: 'translate(2, 2)' }, birdlabStudyPlate(h,b.speciesKey,'maine-index'))
                       ) : (encFind(b.name) ? h('span', { 'aria-hidden': 'true', style: { display: 'block', width: 56, flexShrink: 0 } }, encPlate(h, ENC_P, encFind(b.name), { decorative: true, uid: 'm' })) : h('span', { className: 'text-2xl flex-shrink-0', 'aria-hidden': true }, '🐦')),
                       h('div', { className: 'flex-1 min-w-0' },
                         h('div', { className: 'text-sm font-black text-slate-800' }, b.name),
@@ -33615,7 +35774,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         }
                       },
                         h('svg', { 'data-bird-art-fit': 'true', ref: function(el) { fitBirdArt(el); }, viewBox: '0 0 30 30', style: { width: '60px', height: '60px' }, role: 'img', 'aria-label': picked.name },
-                          h('g', { transform: 'translate(2, 2)' }, BIRDS[picked.speciesKey].svg(h))
+                          h('g', { transform: 'translate(2, 2)' }, birdlabStudyPlate(h,picked.speciesKey,'maine-record'))
                         )
                       ),
                       h('div', { style: { flex: 1, minWidth: 200 } },
@@ -34437,7 +36596,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     )
                   ),
                   // Species picker
-                  h('div', { role: 'radiogroup', 'aria-label': 'Choose a migrating species', className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
+                  h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_choose_a_migrating_species', "Choose a migrating species"), className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
                     SIM_MIGRATORS.map(function(m) {
                       var on = m.id === simSp;
                       return h('button', {
@@ -34487,7 +36646,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('div', { className: 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5' },
                       h('div', { className: 'text-xs font-bold text-slate-800' }, '🏙️ City Night Lighting (Lights Out)'),
-                      h('div', { role: 'radiogroup', 'aria-label': 'City night lighting', className: 'flex flex-wrap gap-1.5' },
+                      h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_city_night_lighting', "City night lighting"), className: 'flex flex-wrap gap-1.5' },
                         [
                           { id: 'bright', label: '💡 Bright cities' },
                           { id: 'partial', label: '🌆 Partial dim' },
@@ -34506,7 +36665,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('div', { className: 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5' },
                       h('div', { className: 'text-xs font-bold text-slate-800' }, '🌬️ Migration Wind & Weather'),
-                      h('div', { role: 'radiogroup', 'aria-label': 'Migration wind conditions', className: 'flex flex-wrap gap-1.5' },
+                      h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_migration_wind_conditions', "Migration wind conditions"), className: 'flex flex-wrap gap-1.5' },
                         [
                           { id: 'headwind', label: '⛈️ Headwind / storm' },
                           { id: 'calm', label: '🌤️ Calm' },
@@ -34525,7 +36684,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('div', { className: 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5' },
                       h('div', { className: 'text-xs font-bold text-slate-800' }, '🌡️ Spring Food-Peak Timing (Climate)'),
-                      h('div', { role: 'radiogroup', 'aria-label': 'Spring phenology match', className: 'flex flex-wrap gap-1.5' },
+                      h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_spring_phenology_match', "Spring phenology match"), className: 'flex flex-wrap gap-1.5' },
                         [
                           { id: 0, label: '✓ Synced (0 wk)' },
                           { id: 1, label: '⚠ 1 wk mismatch' },
@@ -34550,7 +36709,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('svg', {
                         viewBox: '0 0 500 180', width: '100%', style: { display: 'block' },
                         role: 'img',
-                        'aria-label': sp.name + ' modeled energy reserve: Staging ' + leg0 + '%, Crossing ' + leg1 + '%, Stopover ' + leg2 + '%, Arrival ' + leg3 + '%. Survival estimate ' + survivalPct + '%.'
+                        'aria-label': __alloT('stem.birdlab.a11y_energy_reserve_aria', '{name} modeled energy reserve: Staging {leg0}%, Crossing {leg1}%, Stopover {leg2}%, Arrival {leg3}%. Survival estimate {surv}%.').replace('{name}', sp.name).replace('{leg0}', leg0).replace('{leg1}', leg1).replace('{leg2}', leg2).replace('{leg3}', leg3).replace('{surv}', survivalPct)
                       },
                         h('defs', null,
                           h('linearGradient', { id: 'migEnergyFill', x1: '0', y1: '0', x2: '0', y2: '1' },
@@ -34737,7 +36896,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '<p><strong>My first concrete step this week:</strong> ______________________________________________________</p></body></html>';
           try {
             var w = window.open('', '_blank', 'width=820,height=680');
-            if (w && w.document) { w.document.open(); w.document.write(docHtml); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_) {} }, 150); return; }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(docHtml); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_) {} }, 150); return; }
           } catch (_) {}
           try { window.print(); } catch (_) {}
         }
@@ -35270,7 +37429,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { className: 'flex items-center justify-between gap-3 flex-wrap' },
                     h('div', null,
                       h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700 mb-1' }, '1. Choose Your Action Scale'),
-                      h('div', { role: 'radiogroup', 'aria-label': 'Conservation action scale', className: 'flex flex-wrap gap-1.5' },
+                      h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_conservation_action_scale', "Conservation action scale"), className: 'flex flex-wrap gap-1.5' },
                         [
                           { id: 'home', label: '🏡 Home / Yard (1×)' },
                           { id: 'school', label: '🏫 School Campus (4× reach)' },
@@ -35293,7 +37452,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', { className: 'text-[0.6875rem] font-bold text-slate-700' }, impactTier + ' (' + scaleMult + '× community multiplier)')
                     )
                   ),
-                  h('div', { className: 'h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300', role: 'progressbar', 'aria-label': 'Conservation threat coverage', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': coveragePct },
+                  h('div', { className: 'h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300', role: 'progressbar', 'aria-label': __alloT('stem.birdlab.a11y_conservation_threat_coverage', "Conservation threat coverage"), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': coveragePct },
                     h('div', { className: 'h-full bg-emerald-600 transition-all motion-reduce:transition-none', style: { width: coveragePct + '%' } })
                   )
                 ),
@@ -36041,8 +38200,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   a.href = url;
                   a.download = 'birdlab-biodiversity-' + new Date().toISOString().slice(0, 10) + '.csv';
                   document.body.appendChild(a);
-                  a.click();
-                  setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+                  var _okD = false; try { a.click(); _okD = true; } finally { setTimeout(function() { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {} try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 100 : 0); }
                   announce('Exported biodiversity tally as CSV');
                 } catch (_) {}
               }
@@ -36062,7 +38220,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   '<div class="cer"><strong>Claim–Evidence–Reasoning Prompt (NGSS HS-LS2-2):</strong><p>1. Compare your site\'s Species Richness (S) and Evenness (J\'). What does this reveal about habitat diversity?</p><p style="height:44px;border-bottom:1px dashed #94a3b8;"></p><p>2. Predict how adding native shrubs or reducing window collisions would change H\' next season:</p><p style="height:44px;border-bottom:1px dashed #94a3b8;"></p></div></body></html>';
                 try {
                   var w = window.open('', '_blank', 'width=860,height=720');
-                  if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_) {} }, 150); return; }
+                  if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_) {} }, 150); return; }
                 } catch (_) {}
                 try { window.print(); } catch (_) {}
               }
@@ -36131,7 +38289,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('input', {
                         id: 'bio-add-species', type: 'text', value: bioNewSp,
                         onChange: function(e) { setBioNewSp(e.target.value); },
-                        placeholder: 'e.g., Northern Cardinal, Yellow Warbler...',
+                        placeholder: __alloT('stem.birdlab.a11y_placeholder_bio_add_species', 'e.g., Northern Cardinal, Yellow Warbler...'),
                         className: 'w-full px-3 py-1.5 rounded-lg border-2 border-slate-500 text-sm text-slate-900 bg-white'
                       })
                     ),
@@ -36164,8 +38322,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           )
                         ),
                         h('div', { className: 'flex items-center gap-1' },
-                          h('button', { type: 'button', 'aria-label': 'Decrease count for ' + r.name, onClick: function() { adjustBioCount(r.id, -1); }, className: 'px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 text-xs font-black hover:bg-slate-200' }, '−'),
-                          h('button', { type: 'button', 'aria-label': 'Increase count for ' + r.name, onClick: function() { adjustBioCount(r.id, 1); }, className: 'px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 text-xs font-black hover:bg-slate-200' }, '+')
+                          h('button', { type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_decrease_count_for', 'Decrease count for {name}').replace('{name}', r.name), onClick: function() { adjustBioCount(r.id, -1); }, className: 'px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 text-xs font-black hover:bg-slate-200' }, '−'),
+                          h('button', { type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_increase_count_for', 'Increase count for {name}').replace('{name}', r.name), onClick: function() { adjustBioCount(r.id, 1); }, className: 'px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 text-xs font-black hover:bg-slate-200' }, '+')
                         )
                       );
                     })
@@ -36617,7 +38775,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }).slice(0, 24)
             : quickOutdoorIds.map(function(id) { return encFind(id); }).filter(Boolean);
           return h('div', { className: 'min-h-screen bg-slate-50', 'data-fo-outdoor-picker': 'true' },
-            h(BackBar, { icon: '🌿', title: 'Log Real Outdoor Sighting' }),
+            h(BackBar, { icon: '🌿', title: __alloT('stem.birdlab.a11y_log_real_outdoor_sighting', "Log Real Outdoor Sighting") }),
             h('div', { className: 'p-6 max-w-3xl mx-auto space-y-4' },
               h('div', { className: 'bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex items-start justify-between gap-3 flex-wrap' },
                 h('div', { className: 'flex-1 min-w-0' },
@@ -36638,7 +38796,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'data-fo-outdoor-search': 'true',
                   value: outdoorQuery,
                   onChange: function(e) { setOutdoorQuery(e.target.value); },
-                  placeholder: 'Type a bird name, scientific name, or group (e.g., cardinal, warbler, hawk)...',
+                  placeholder: __alloT('stem.birdlab.a11y_placeholder_outdoor_search', 'Type a bird name, scientific name, or group (e.g., cardinal, warbler, hawk)...'),
                   className: 'w-full p-2.5 rounded-xl border-2 border-emerald-300 text-sm text-slate-900 focus:outline-none focus:border-emerald-600'
                 }),
                 h('div', { className: 'text-xs text-slate-600 font-semibold' },
@@ -36673,7 +38831,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'data-fo-outdoor-custom': 'true',
                     value: outdoorCustom,
                     onChange: function(e) { setOutdoorCustom(e.target.value); },
-                    placeholder: 'e.g., Unidentified Buteo hawk, European Starling...',
+                    placeholder: __alloT('stem.birdlab.a11y_placeholder_outdoor_custom', 'e.g., Unidentified Buteo hawk, European Starling...'),
                     className: 'flex-1 min-w-[200px] p-2 rounded-lg border-2 border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-emerald-500'
                   }),
                   h('button', {
@@ -37571,11 +39729,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               a.href = url;
               a.download = 'birdlab-field-notebook-' + stamp + '.csv';
               document.body.appendChild(a);
-              a.click();
-              setTimeout(function() {
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-              }, 100);
+              var _okD = false; try { a.click(); _okD = true; } finally { setTimeout(function() { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {} try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 100 : 0); }
               announce(__alloFill(__alloT('stem.birdlab.sr_notebook_exported_as_csv_entries', 'Notebook exported as CSV — {value1} entries'), { value1: notebook.length }));
             } catch (err) {
               announce(__alloT('stem.birdlab.sr_csv_export_failed_try_printing_instead', 'CSV export failed — try printing instead'));
@@ -37591,8 +39745,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               a.href = url;
               a.download = 'birdlab-field-notebook-' + stamp + '.json';
               document.body.appendChild(a);
-              a.click();
-              setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+              var _okD = false; try { a.click(); _okD = true; } finally { setTimeout(function() { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {} try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 100 : 0); }
               announce(__alloT('stem.birdlab.sr_notebook_exported_as_json', 'Notebook exported as JSON'));
             } catch (err) {
               announce(__alloT('stem.birdlab.sr_json_export_failed', 'JSON export failed'));
@@ -37703,13 +39856,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('input', {
                     type: 'search',
                     'data-fo-nb-search': 'true',
-                    'aria-label': 'Search field notebook entries',
+                    'aria-label': __alloT('stem.birdlab.a11y_search_field_notebook_entries', "Search field notebook entries"),
                     value: nbQuery,
                     onChange: function(e) { setNbQuery(e.target.value); },
-                    placeholder: 'Search species, location, notes, or reflection...',
+                    placeholder: __alloT('stem.birdlab.a11y_placeholder_nb_search', 'Search species, location, notes, or reflection...'),
                     className: 'flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border-2 border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-teal-500'
                   }),
-                  h('div', { role: 'group', 'aria-label': 'Filter observations by source', className: 'flex flex-wrap gap-1' },
+                  h('div', { role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_filter_observations_by_source', "Filter observations by source"), className: 'flex flex-wrap gap-1' },
                     [
                       { id: 'all', label: 'All' },
                       { id: 'sim', label: '🔭 Field Sim' },
@@ -38737,8 +40890,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('button', {
                 type: 'button',
                 onClick: function() { pickPair(rightKey, leftKey); },
-                'aria-label': 'Swap left and right species',
-                title: 'Swap left and right species',
+                'aria-label': __alloT('stem.birdlab.a11y_swap_left_and_right_species', "Swap left and right species"),
+                title: __alloT('stem.birdlab.a11y_swap_left_and_right_species', "Swap left and right species"),
                 className: 'px-3 py-2.5 rounded-xl bg-white border-2 border-slate-300 text-slate-800 text-xs font-bold hover:border-teal-500 transition'
               }, '⇄ Swap'),
               h('div', null,
@@ -38965,8 +41118,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             a.href = url;
             a.download = 'birdlab-life-list-' + fileSuffix + '-' + stamp + '.csv';
             document.body.appendChild(a);
-            a.click();
-            setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+            var _okD = false; try { a.click(); _okD = true; } finally { setTimeout(function() { try { if (a.parentNode) a.parentNode.removeChild(a); } catch (_) {} try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 100 : 0); }
             announce('Life list exported as CSV');
           } catch (_) {
             announce('CSV export unavailable — try Print Checklist instead');
@@ -39002,7 +41154,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=920,height=740');
-            if (w && w.document) {
+            if (w && w.document) { try { w.opener = null; } catch (_) {}
               w.document.open();
               w.document.write(htmlDoc);
               w.document.close();
@@ -39033,10 +41185,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               (isSpotted ? 'bg-white border-emerald-300 shadow-sm' : 'bg-slate-50 border-slate-300 border-dashed')
           },
             // Species portrait (greyed out until spotted)
-            lifeListThumb(sp, isSpotted, function() { return h('svg', { 'data-bird-art-fit': 'true', ref: function(el) { fitBirdArt(el); }, 'aria-hidden': 'true', viewBox: '0 0 30 30', style: { width: 44, height: 44 } }, h('g', { transform: 'translate(2, 2)' }, sp.svg(h))); }),
+            lifeListThumb(k, isSpotted),
             h('div', { className: 'flex-1 min-w-0' },
               h('div', { className: 'flex items-baseline gap-2 flex-wrap' },
-                h('h3', { className: 'text-sm font-black ' + (isSpotted ? 'text-slate-800' : 'text-slate-600') }, sp.name),
+                h('h3', { className: 'text-sm font-black ' + (isSpotted ? 'text-slate-800' : 'text-slate-600') }, fieldBirdName(k)),
                 isSpotted
                   ? h('span', { className: 'text-[0.625rem] font-mono text-emerald-700' }, '✓ ' + fmtDate(entry.firstSeen))
                   : h('span', { className: 'text-[0.625rem] font-mono uppercase tracking-wider', style: { color: '#475569' } }, __alloT('stem.birdlab.not_yet_spotted', 'Not yet spotted'))
@@ -39090,7 +41242,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'p-4 max-w-4xl mx-auto space-y-4' },
             // View mode toggle + Export / Print controls
             h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-              h('div', { role: 'tablist', 'aria-label': 'Life list scope', className: 'flex flex-wrap gap-2', 'data-lifelist-tabs': 'true' },
+              h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_life_list_scope', "Life list scope"), className: 'flex flex-wrap gap-2', 'data-lifelist-tabs': 'true' },
                 h('button', {
                   type: 'button', role: 'tab', 'aria-selected': llTab === 'core' ? 'true' : 'false',
                   'data-lifelist-tab': 'core',
@@ -39197,14 +41349,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     type: 'search',
                     value: almanacQuery,
                     onChange: function(e) { setAlmanacQuery(e.target.value); },
-                    placeholder: 'Filter 177 species by name or group...',
-                    'aria-label': 'Filter almanac species',
+                    placeholder: __alloT('stem.birdlab.a11y_placeholder_almanac_filter', 'Filter 177 species by name or group...'),
+                    'aria-label': __alloT('stem.birdlab.a11y_filter_almanac_species', "Filter almanac species"),
                     className: 'flex-1 min-w-[200px] px-3 py-2 rounded-lg border-2 border-teal-600 bg-white text-sm text-slate-900'
                   }),
                   h('select', {
                     value: almanacGroup,
                     onChange: function(e) { setAlmanacGroup(e.target.value); },
-                    'aria-label': 'Filter almanac by bird group',
+                    'aria-label': __alloT('stem.birdlab.a11y_filter_almanac_by_bird_group', "Filter almanac by bird group"),
                     className: 'px-3 py-2 rounded-lg border-2 border-teal-600 bg-white text-sm font-bold text-slate-900'
                   },
                     h('option', { value: 'all' }, 'All groups (' + BIRD_ENC.length + ')'),
@@ -39271,7 +41423,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-6xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.nest_gallery_maine_breeding_birds', '🪺 Nest Gallery — Maine Breeding Birds'), menuLabel: __alloT('stem.birdlab.menu_2', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.click_any_species_to_see_its_nest_stru', 'Click any species to see its nest structure, dimensions, materials, eggs, and story. 19 Maine breeding species and their nests.')),
-          h('div', { role: 'group', 'aria-label': 'Filter nests by architecture', className: 'flex flex-wrap gap-1.5 mb-3', 'data-nest-filters': 'true' },
+          h('div', { role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_filter_nests_by_architecture', "Filter nests by architecture"), className: 'flex flex-wrap gap-1.5 mb-3', 'data-nest-filters': 'true' },
             [
               { id: 'all', label: 'All (' + nestCounts.all + ')' },
               { id: 'cup', label: 'Cup / Woven (' + nestCounts.cup + ')' },
@@ -39432,7 +41584,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-6xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.egg_gallery_maine_bird_eggs_to_scale', '🥚 Egg Gallery — Maine Bird Eggs to Scale'), menuLabel: __alloT('stem.birdlab.menu_3', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.eggs_shown_to_relative_scale_click_any', 'Eggs shown to relative scale. Click any egg to read its species story.')),
-          h('div', { role: 'tablist', 'aria-label': 'Egg Gallery modes', className: 'flex flex-wrap gap-2 mb-3' },
+          h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_egg_gallery_modes', "Egg Gallery modes"), className: 'flex flex-wrap gap-2 mb-3' },
             h('button', {
               type: 'button', role: 'tab', 'data-egg-tab': 'browse', 'aria-selected': eggMode === 'browse' ? 'true' : 'false',
               onClick: function() { setEggMode('browse'); },
@@ -39610,7 +41762,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.feather_anatomy_interactive_lab', '🪶 Feather Anatomy Interactive Lab'), menuLabel: __alloT('stem.birdlab.menu_4', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.click_any_labeled_part_of_the_feather_', 'Click any labeled part of the feather to learn its name and function. Feathers are the most complex skin structures of any vertebrate.')),
-          h('div', { role: 'tablist', 'aria-label': 'Feather Anatomy modes', className: 'flex flex-wrap gap-2 mb-4' },
+          h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_feather_anatomy_modes', "Feather Anatomy modes"), className: 'flex flex-wrap gap-2 mb-4' },
             h('button', {
               type: 'button', role: 'tab', 'data-feather-tab': 'explore', 'aria-selected': fMode === 'explore' ? 'true' : 'false',
               onClick: function() { setFMode('explore'); },
@@ -39638,7 +41790,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // unreachable without a pointer, so the content did not exist.
                     role: 'button', tabIndex: 0,
                     'aria-pressed': active ? 'true' : 'false',
-                    'aria-label': fMode === 'quiz' ? ('Structure #' + (i + 1)) : p.label,
+                    'aria-label': fMode === 'quiz' ? __alloT('stem.birdlab.a11y_structure_number', 'Structure #{n}').replace('{n}', i + 1) : p.label,
                     'data-feather-part': p.id,
                     onKeyDown: function(pid) { return function(ev) {
                       if (ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') return;
@@ -40194,7 +42346,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'birdlab-tracks-view p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.tracks_sign_reading_bird_evidence', '👣 Tracks + Sign — Reading Bird Evidence'), menuLabel: __alloT('stem.birdlab.menu_7', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.tracking_reading_sign_reveals_birds_yo', 'Tracking + reading sign reveals birds you never see. Footprints, droppings, feeding evidence, pellets — each tells a story.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Tracks and Sign mode' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_tracks_and_sign_mode', "Tracks and Sign mode") },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': trMode === 'browse' ? 'true' : 'false',
               'data-track-tab': 'browse',
@@ -40491,7 +42643,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', null,
                 h('div', { className: 'birdlab-equipment-view' },
                   h('div', { className: 'birdlab-equipment-view-label' }, h('span', null, __alloT('stem.birdlab.flight_lab_track', 'BODY ROUTE')), h('strong', null, names[kind])),
-                  h('svg', { viewBox: '0 0 640 340', role: 'img', 'aria-label': __alloFill(__alloT('stem.birdlab.flight_lab_scene_label', '{value1} body route, with a separate changing wing posture. An illustrative sequence, not measured motion.'), { value1: names[kind] })+(comparing?' Comparison B: '+names[otherKind]+', at the same sequence percentage.':'') },
+                  h('svg', { viewBox: '0 0 640 340', role: 'img', 'aria-label': __alloFill(__alloT('stem.birdlab.flight_lab_scene_label', '{value1} body route, with a separate changing wing posture. An illustrative sequence, not measured motion.'), { value1: names[kind] })+(comparing?__alloT('stem.birdlab.a11y_flight_comparison_b_suffix', ' Comparison B: {name}, at the same sequence percentage.').replace('{name}', names[otherKind]):'') },
                     h('defs', null, h('linearGradient', { id: 'birdlab-flight-study-sky', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: '0%', stopColor: '#284e49' }), h('stop', { offset: '100%', stopColor: '#779889' }))),
                     h('rect', { width: 640, height: 340, fill: 'url(#birdlab-flight-study-sky)' }),
                     h('circle', { cx: 537, cy: 59, r: 31, fill: '#c1c89a', opacity: .45 }),
@@ -40615,7 +42767,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.maine_owls_deep_dive_2', '🦉 Maine Owls Deep Dive'), menuLabel: __alloT('stem.birdlab.menu_9', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Maine\'s ' + OWL_PROFILES.length + ' owl species — year-round residents, winter visitors, breeders, secretive specialists.'),
-          h('div', { role: 'tablist', 'aria-label': 'Maine Owls modes', className: 'flex flex-wrap gap-2 mb-3' },
+          h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_maine_owls_modes', "Maine Owls modes"), className: 'flex flex-wrap gap-2 mb-3' },
             h('button', {
               type: 'button', role: 'tab', 'data-owl-tab': 'browse', 'aria-selected': owlMode === 'browse' ? 'true' : 'false',
               onClick: function() { _birdStopActiveTone(); setOwlPlaying(false); setOwlMode('browse'); },
@@ -40781,7 +42933,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.maine_raptors_deep_dive_2', '🦅 Maine Raptors Deep Dive'), menuLabel: __alloT('stem.birdlab.menu_10', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Hawks, eagles, falcons, harriers, vultures — Maine\'s ' + RAPTOR_PROFILES.length + ' birds-of-prey species. Each with hunting + breeding + conservation profile.'),
-          h('div', { role: 'tablist', 'aria-label': 'Maine Raptors modes', className: 'flex flex-wrap gap-2 mb-3' },
+          h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_maine_raptors_modes', "Maine Raptors modes"), className: 'flex flex-wrap gap-2 mb-3' },
             h('button', {
               type: 'button', role: 'tab', 'data-raptor-tab': 'browse', 'aria-selected': rapMode === 'browse' ? 'true' : 'false',
               onClick: function() { setRapMode('browse'); },
@@ -40982,7 +43134,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.maine_warblers_deep_dive_2', '🌈 Maine Warblers Deep Dive'), menuLabel: __alloT('stem.birdlab.menu_11', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Warblers — the hardest ID family for new birders. ' + WARBLER_PROFILES.length + ' species seen in Maine, nearly all of them breeders. Each tiny, fast-moving, and seasonal. Master them and you\'ve made it.'),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Maine Warblers mode' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_maine_warblers_mode', "Maine Warblers mode") },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': wbMode === 'browse' ? 'true' : 'false',
               'data-warbler-tab': 'browse',
@@ -41189,15 +43341,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', null, h('dt', null, __alloT('stem.birdlab.optics_lab_angle', 'Model field angle')), h('dd', null, (angle * 180 / Math.PI).toFixed(1), h('small', null, '°')))),
                 h('p', { className: 'birdlab-equipment-note' }, __alloT('stem.birdlab.optics_lab_assumption', 'Illustration: same subject distance and a fixed 60° apparent field. Real binoculars have different fields of view. Changing the objective here changes the exit pupil, not the scene brightness.'))),
               h('div', { className: 'birdlab-equipment-panel' },
-                h('div', { className: 'birdlab-equipment-presets', role: 'group', 'aria-label': __alloT('stem.birdlab.optics_lab_presets', 'Binocular examples') }, [[7, 35], [8, 42], [10, 42]].map(function(pair) {
-                  return h('button', { key: pair[0], type: 'button', 'aria-pressed': mag === pair[0] && objective === pair[1], onClick: function() { setMag(pair[0]); setObjective(pair[1]); } }, pair[0] + ' × ' + pair[1]);
-                })),
-                h('div', { className: 'birdlab-equipment-control' },
-                  h('label', { htmlFor: 'birdlab-optics-mag' }, __alloT('stem.birdlab.optics_lab_magnification', 'Magnification'), h('output', { htmlFor: 'birdlab-optics-mag' }, mag + '×')),
-                  h('input', { id: 'birdlab-optics-mag', type: 'range', min: 4, max: 12, step: 1, value: mag, 'aria-valuetext': mag + '×', onChange: function(e) { setMag(Number(e.target.value)); } })),
-                h('div', { className: 'birdlab-equipment-control' },
-                  h('label', { htmlFor: 'birdlab-optics-objective' }, __alloT('stem.birdlab.optics_lab_objective', 'Front lens diameter'), h('output', { htmlFor: 'birdlab-optics-objective' }, objective + ' mm')),
-                  h('input', { id: 'birdlab-optics-objective', type: 'range', min: 20, max: 50, step: 1, value: objective, 'aria-valuetext': __alloFill(__alloT('stem.birdlab.a11y_value_mm', '{value} mm'), { value: objective }), onChange: function(e) { setObjective(Number(e.target.value)); } })),
+                h('div', { className: 'birdlab-equipment-presets', role: 'group', 'aria-label': __alloT('stem.birdlab.optics_lab_presets', 'Binocular examples') },
+                  h('details', { 'data-birdlab-optics-presets-details': 'true', style: { width: '100%' } },
+                    h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: 12, fontWeight: 700, color: 'inherit' } }, __alloT('stem.birdlab.optics_lab_presets', 'Binocular examples') + ' (3)'),
+                    h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 6 } },
+                      [[7, 35], [8, 42], [10, 42]].map(function(pair) {
+                        return h('button', { key: pair[0], type: 'button', 'aria-pressed': mag === pair[0] && objective === pair[1], onClick: function() { setMag(pair[0]); setObjective(pair[1]); } }, pair[0] + ' × ' + pair[1]);
+                      })))),
+                h('details', { className: 'birdlab-inspector-drawer', 'data-birdlab-inspector-drawer': 'optics-sliders', open: true, style: { marginBottom: 14 } },
+                  h('summary', { style: { minHeight: 44 } }, 'Magnification & Front Lens Sliders (' + mag + '×' + objective + ')'),
+                  h('div', { className: 'birdlab-inspector-drawer-body' },
+                    h('div', { className: 'birdlab-equipment-control' },
+                      h('label', { htmlFor: 'birdlab-optics-mag' }, __alloT('stem.birdlab.optics_lab_magnification', 'Magnification'), h('output', { htmlFor: 'birdlab-optics-mag' }, mag + '×')),
+                      h('input', { id: 'birdlab-optics-mag', type: 'range', min: 4, max: 12, step: 1, value: mag, 'aria-valuetext': mag + '×', onChange: function(e) { setMag(Number(e.target.value)); } })),
+                    h('div', { className: 'birdlab-equipment-control', style: { marginBottom: 0 } },
+                      h('label', { htmlFor: 'birdlab-optics-objective' }, __alloT('stem.birdlab.optics_lab_objective', 'Front lens diameter'), h('output', { htmlFor: 'birdlab-optics-objective' }, objective + ' mm')),
+                      h('input', { id: 'birdlab-optics-objective', type: 'range', min: 20, max: 50, step: 1, value: objective, 'aria-valuetext': __alloFill(__alloT('stem.birdlab.a11y_value_mm', '{value} mm'), { value: objective }), onChange: function(e) { setObjective(Number(e.target.value)); } })))),
                 h('div', { className: 'birdlab-equipment-pupil' },
                   h('svg', { viewBox: '0 0 100 100', role: 'img', 'aria-label': __alloFill(__alloT('stem.birdlab.optics_lab_pupil_diagram', 'The gold exit pupil is {value1} millimeters across. The dark outlined example eye pupil is {value2} millimeters across.'), { value1: exitPupil.toFixed(2), value2: pupil }) },
                     h('rect', { width: 100, height: 100, rx: 50, fill: '#e4ead7' }),
@@ -41208,8 +43367,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('p', null, objective + ' ÷ ' + mag + ' = ' + exitPupil.toFixed(2) + ' mm'),
                     h('p', null, __alloT('stem.birdlab.optics_lab_pupil_key', 'Gold: light beam · dashed outline: example eye pupil')))),
                 h('div', { className: 'birdlab-equipment-presets', role: 'group', 'aria-label': __alloT('stem.birdlab.optics_lab_eye_examples', 'Example eye pupil') },
-                  h('button', { type: 'button', 'aria-pressed': pupil === 3, onClick: function() { setPupil(3); } }, __alloT('stem.birdlab.optics_lab_daylight', 'Daylight · 3 mm')),
-                  h('button', { type: 'button', 'aria-pressed': pupil === 6, onClick: function() { setPupil(6); } }, __alloT('stem.birdlab.optics_lab_lowlight', 'Low light · 6 mm'))),
+                  h('details', { 'data-birdlab-optics-eye-details': 'true', style: { width: '100%' } },
+                    h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: 12, fontWeight: 700, color: 'inherit' } }, __alloT('stem.birdlab.optics_lab_eye_examples', 'Example eye pupil') + ' (2)'),
+                    h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 6 } },
+                      h('button', { type: 'button', 'aria-pressed': pupil === 3, onClick: function() { setPupil(3); } }, __alloT('stem.birdlab.optics_lab_daylight', 'Daylight · 3 mm')),
+                      h('button', { type: 'button', 'aria-pressed': pupil === 6, onClick: function() { setPupil(6); } }, __alloT('stem.birdlab.optics_lab_lowlight', 'Low light · 6 mm'))))),
                 h('p', { className: 'birdlab-equipment-note' }, __alloT('stem.birdlab.optics_lab_pupil_note', 'When the beam is smaller than your eye pupil, less of the pupil receives light. A larger beam can help in dim light; light outside the eye pupil is unused. These are example pupil sizes, which vary with the person and light. Coatings and optical quality also matter.')),
                 h('p', { className: 'birdlab-equipment-note' }, h('a', { href: 'https://imaging.nikon.com/sport-optics/guide/binoculars/basic/basic_05/', target: '_blank', rel: 'noopener noreferrer' }, __alloT('stem.birdlab.optics_lab_source_pupil', 'Nikon: exit pupil')), ' · ', h('a', { href: 'https://imaging.nikon.com/sport-optics/guide/binoculars/basic/basic_08/', target: '_blank', rel: 'noopener noreferrer' }, __alloT('stem.birdlab.optics_lab_source_field', 'Nikon: field of view')))))),
           h(BirdlabPupilAlignmentStudy,{React:React,configuration:{magnification:mag,objective:objective,pupil:pupil},onConfiguration:function(next){setMag(next.magnification);setObjective(next.objective);setPupil(next.pupil);}}),
@@ -41346,7 +43508,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.maine_waterfowl_deep_dive', '🦆 Maine Waterfowl Deep Dive'), menuLabel: __alloT('stem.birdlab.menu_16', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Maine\'s ' + WATERFOWL.length + ' waterfowl species — dabblers, divers, mergansers, sea ducks, geese, swans.'),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Maine Waterfowl mode' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_maine_waterfowl_mode', "Maine Waterfowl mode") },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': wfMode === 'browse' ? 'true' : 'false',
               'data-waterfowl-tab': 'browse',
@@ -41513,7 +43675,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.maine_shorebirds_deep_dive', '🦴 Maine Shorebirds Deep Dive'), menuLabel: __alloT('stem.birdlab.menu_17', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Maine\'s ' + SHOREBIRDS.length + ' shorebird species — plovers, sandpipers, yellowlegs, snipe. Mostly migrants; some breeders.'),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Maine Shorebirds mode' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_maine_shorebirds_mode', "Maine Shorebirds mode") },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': sbMode === 'browse' ? 'true' : 'false',
               'data-shorebird-tab': 'browse',
@@ -41662,7 +43824,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.gulf_of_maine_seabirds_deep_dive', '🌊 Gulf of Maine Seabirds Deep Dive'), menuLabel: __alloT('stem.birdlab.menu_18', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.gulf_of_maine_seabirds_alcids_puffin_r', 'Gulf of Maine seabirds — alcids (puffin/razorbill/murre/guillemot), pelagic species, terns.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Gulf of Maine Seabirds mode' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_gulf_of_maine_seabirds_mode', "Gulf of Maine Seabirds mode") },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': seaMode === 'browse' ? 'true' : 'false',
               'data-seabird-tab': 'browse',
@@ -41910,7 +44072,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   WING3D_PARTS.map(function(part){return h('button',{key:part.id,type:'button','data-wing-select':part.id,'aria-pressed':wingPart===part.id?'true':'false',onClick:function(){setWingPart(part.id);}},wingPartInfo[part.id][0]);}),
                   h('button',{type:'button','data-wing-select':'all','aria-pressed':wingPart===null?'true':'false',onClick:function(){setWingPart(null);setWingIsolate(false);WING3D.returnToScene({immediate:true});}},'Whole model')),
                 h('label',{htmlFor:'birdlab-wing-isolate',style:{display:'flex',gap:10,alignItems:'flex-start',minHeight:44,fontSize:13,lineHeight:1.5,color:'#214956',margin:'10px 0'}},
-                  h('input',{id:'birdlab-wing-isolate',type:'checkbox','data-wing-isolate':'',checked:wingIsolate,disabled:w3dStatus!=='ready'||!wingPart,onChange:function(event){setWingIsolate(event.target.checked);},style:{width:20,height:20,flex:'0 0 20px',margin:'2px 0',accentColor:'#1b6570'}}),
+                  h('input',{id:'birdlab-wing-isolate',type:'checkbox','data-wing-isolate':'',checked:wingIsolate,disabled:w3dStatus!=='ready'||!wingPart,onChange:function(event){setWingIsolate(event.target.checked);},style:{width:24,height:24,flex:'0 0 24px',margin:'2px 0',accentColor:'#1b6570'}}),
                   h('span',null,'Show only selected region',h('small',{'data-wing-isolate-help':'',style:{display:'block',fontSize:12,lineHeight:1.5,marginTop:3}},wingPart?'Hide the other construction regions to see this shape on its own. Camera, spacing and shape stay unchanged.':'Choose a region, then inspect it on its own.'))),
                 h('label',{className:'wing-construction-separation',htmlFor:'birdlab-wing-separation'},
                   h('span',null,'Separate construction',h('output',{htmlFor:'birdlab-wing-separation'},wingGap+'%')),
@@ -42082,8 +44244,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-physiology-' + ath.id + '.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Avian Physiology CSV');
         }
@@ -42103,7 +44264,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Physiology CER report');
         }
@@ -42115,7 +44276,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE AVIAN METABOLIC ATHLETE & ALLOMETRIC SCALING LAB ──
           h('section', {
             'data-physiology-lab': 'true',
-            'aria-label': 'Interactive Avian Metabolic Athlete and Energy Scaling Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_avian_metabolic_athlete_and_energy_scaling_l', "Interactive Avian Metabolic Athlete and Energy Scaling Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-rose-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -42137,7 +44298,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Select avian athlete' },
+            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_avian_athlete', "Select avian athlete") },
               PHYS_ATHLETES.map(function(a) {
                 var active = a.id === ath.id;
                 return h('button', {
@@ -42151,7 +44312,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-3' },
                 h('div', null,
                   h('div', { className: 'text-xs font-bold text-slate-800 mb-1.5' }, 'Physiological State:'),
-                  h('div', { className: 'grid grid-cols-2 gap-1.5', role: 'group', 'aria-label': 'Activity state' },
+                  h('div', { className: 'grid grid-cols-2 gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_activity_state', "Activity state") },
                     PHYS_STATES.map(function(st) {
                       var active = pAct === st.id;
                       return h('button', {
@@ -42169,7 +44330,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'phys-temp-slider', type: 'range', min: -20, max: 30, step: 5, value: pTempC,
-                    'aria-valuetext': (pTempC < 0 ? 'minus ' + Math.abs(pTempC) : pTempC) + ' degrees Celsius',
+                    'aria-valuetext': __alloT(pTempC < 0 ? 'stem.birdlab.a11y_minus_degrees_c_vt' : 'stem.birdlab.a11y_degrees_c_vt', pTempC < 0 ? 'minus {n} degrees Celsius' : '{n} degrees Celsius').replace('{n}', pTempC < 0 ? Math.abs(pTempC) : pTempC),
                     onChange: function(e) { setPTempC(Number(e.target.value)); },
                     className: 'w-full accent-rose-700'
                   })
@@ -42312,7 +44473,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Evolution Cladogram CER report');
         }
@@ -42323,7 +44484,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE DINOSAUR-TO-BIRD CLADOGRAM & TRAIT LAB ──
           h('section', {
             'data-evolution-lab': 'true',
-            'aria-label': 'Interactive Dinosaur-to-Bird Cladogram and Trait Explorer',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_dinosaur_to_bird_cladogram_and_trait_explore', "Interactive Dinosaur-to-Bird Cladogram and Trait Explorer"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-amber-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -42333,7 +44494,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('h2', { className: 'text-xl font-black text-stone-900 tracking-tight' }, 'Dinosaur-to-Bird Cladogram & Shared-Trait Explorer'),
                 h('p', { className: 'text-xs text-slate-700 mt-1' }, 'Click any derived trait below to light up every lineage that shares it — proving birds nested right inside Theropoda — or test yourself with the Fossil Trait Detective quiz.')
               ),
-              h('div', { className: 'flex flex-wrap gap-2', role: 'tablist', 'aria-label': 'Evolution lab mode' },
+              h('div', { className: 'flex flex-wrap gap-2', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_evolution_lab_mode', "Evolution lab mode") },
                 h('button', {
                   type: 'button', role: 'tab', 'aria-selected': evoTab === 'cladogram' ? 'true' : 'false',
                   'data-evo-tab': 'cladogram',
@@ -42350,7 +44511,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             evoTab === 'cladogram' && h('div', { className: 'space-y-4' },
               // Trait filter buttons
-              h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'Highlight evolutionary trait on cladogram' },
+              h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_highlight_evolutionary_trait_on_cladogram', "Highlight evolutionary trait on cladogram") },
                 EVO_TRAITS.map(function(tr) {
                   var active = tr.id === curTrait.id;
                   return h('button', {
@@ -42369,7 +44530,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('svg', {
                   viewBox: '0 0 600 185', className: 'w-full h-auto',
                   role: 'img',
-                  'aria-label': 'Cladogram from Early Theropods to Modern Maine Birds highlighting ' + curTrait.label + ' across ' + cladesWithTrait.length + ' of 6 lineages.'
+                  'aria-label': __alloT('stem.birdlab.a11y_cladogram_aria', 'Cladogram from Early Theropods to Modern Maine Birds highlighting {trait} across {n} of 6 lineages.').replace('{trait}', curTrait.label).replace('{n}', cladesWithTrait.length)
                 },
                   // Main diagonal evolutionary spine
                   h('line', { x1: 42, y1: 158, x2: 550, y2: 36, stroke: '#78716c', strokeWidth: 3.5, strokeLinecap: 'round' }),
@@ -42390,7 +44551,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   })
                 ),
                 // Keyboard-accessible clade selector buttons
-                h('div', { className: 'flex flex-wrap gap-1.5 mt-2', role: 'group', 'aria-label': 'Inspect lineage node' },
+                h('div', { className: 'flex flex-wrap gap-1.5 mt-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_inspect_lineage_node', "Inspect lineage node") },
                   EVO_CLADES.map(function(cl) {
                     var hasTr = cl.traits.indexOf(curTrait.id) !== -1;
                     var active = cl.id === curClade.id;
@@ -42533,7 +44694,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.gull_id_maine_s_hardest_group', '🐦 Gull ID — Maine\'s Hardest Group'), menuLabel: __alloT('stem.birdlab.menu_25', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.7_maine_gull_species_birders_consider_', '7 Maine gull species. Birders consider gulls among hardest ID — multiple plumages over 3–4 years.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Maine Gull ID mode' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_maine_gull_id_mode', "Maine Gull ID mode") },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': gMode === 'browse' ? 'true' : 'false',
               'data-gull-tab': 'browse',
@@ -42711,8 +44872,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-winter-irruption-forecast.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Winter Irruption Forecast CSV');
         }
@@ -42735,7 +44895,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Irruption Forecast CER report');
         }
@@ -42746,7 +44906,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE BOREAL SEED-CROP & WINTER FINCH IRRUPTION FORECASTER ──
           h('section', {
             'data-irruption-lab': 'true',
-            'aria-label': 'Interactive Boreal Seed-Crop and Maine Winter Irruption Forecaster',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_boreal_seed_crop_and_maine_winter_irruption', "Interactive Boreal Seed-Crop and Maine Winter Irruption Forecaster"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-indigo-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -42755,7 +44915,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h2', { className: 'text-xl font-black text-indigo-950 tracking-tight' }, 'Maine Winter Finch & Snowy Owl Irruption Forecaster'),
               h('p', { className: 'text-xs text-slate-700 mt-1' }, 'Modeled after the annual Winter Finch Forecast: adjust northern Quebec/Ontario cone, birch, and berry crops — plus Arctic lemming cycles — to predict which northern visitors will flood Maine this winter.')
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Load winter irruption preset' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_load_winter_irruption_preset', "Load winter irruption preset") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Presets:'),
               [
                 { id: 'super', label: '🔥 Super-Flight Winter (2020–21)' },
@@ -42792,7 +44952,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }),
                 h('div', { className: 'pt-2 border-t border-indigo-200' },
                   h('div', { className: 'text-xs font-bold text-slate-800 mb-1.5' }, '🦉 Arctic Tundra Lemming Cycle (Snowy Owl Driver):'),
-                  h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Arctic lemming cycle' },
+                  h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_arctic_lemming_cycle', "Arctic lemming cycle") },
                     h('button', {
                       type: 'button', 'data-irr-lemming': 'boom', 'aria-pressed': irrLemming === 'boom' ? 'true' : 'false',
                       onClick: function() { setIrrLemming('boom'); bridgeHostXp('irruption-forecast-lab', 20, 'Forecasted Maine Winter Finch & Snowy Owl Irruption'); },
@@ -42833,7 +44993,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         ),
                         h('div', { className: 'text-[0.625rem] text-slate-700 truncate' }, sp.driver + ' — ' + sp.tip)
                       ),
-                      sEnc && h('button', { type: 'button', 'aria-label': 'Open ' + sp.name + ' in Encyclopedia', onClick: function() { openEncyclopedia(sEnc.id); }, className: 'px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[0.6875rem] font-bold shrink-0' }, '📚')
+                      sEnc && h('button', { type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_open_in_encyclopedia', 'Open {name} in Encyclopedia').replace('{name}', sp.name), onClick: function() { openEncyclopedia(sEnc.id); }, className: 'px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[0.6875rem] font-bold shrink-0' }, '📚')
                     );
                   })
                 )
@@ -42946,8 +45106,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-maine-endangered-triage.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Maine Endangered Species Triage CSV');
         }
@@ -42970,7 +45129,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Endangered Species Triage CER proposal');
         }
@@ -42981,7 +45140,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE MAINE ENDANGERED SPECIES TRIAGE & GRANT ALLOCATOR ──
           h('section', {
             'data-endangered-lab': 'true',
-            'aria-label': 'Interactive Maine Endangered Bird Recovery Budget Simulator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_maine_endangered_bird_recovery_budget_simula', "Interactive Maine Endangered Bird Recovery Budget Simulator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-rose-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -43002,7 +45161,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Conservation budget strategy presets' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_conservation_budget_strategy_presets', "Conservation budget strategy presets") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Strategies:'),
               h('button', { type: 'button', 'data-end-preset': 'balanced', onClick: function() { applyTriagePreset('balanced'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950' }, '⚖️ Balanced ($20k each)'),
               h('button', { type: 'button', 'data-end-preset': 'coastal', onClick: function() { applyTriagePreset('coastal'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-950' }, '🌊 Emergency Coastal Triage'),
@@ -43033,20 +45192,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('div', { className: 'flex items-center gap-1.5 shrink-0' },
                     h('button', {
-                      type: 'button', 'aria-label': 'Decrease funding for ' + o.prog.species,
+                      type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_decrease_funding_for', 'Decrease funding for {name}').replace('{name}', o.prog.species),
                       'data-end-dec': o.prog.id, disabled: o.tokens <= 0,
                       onClick: function() { adjustAlloc(o.prog.id, -1); },
                       className: 'px-2.5 py-1 rounded-lg border text-xs font-black ' + (o.tokens <= 0 ? 'bg-slate-200 border-slate-300 text-slate-700 cursor-not-allowed' : 'bg-white border-slate-300 text-slate-900 hover:bg-slate-100')
                     }, '−'),
                     h('span', { className: 'w-12 text-center font-mono text-xs font-black text-rose-950' }, '$' + (o.tokens * 10) + 'k'),
                     h('button', {
-                      type: 'button', 'aria-label': 'Increase funding for ' + o.prog.species,
+                      type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_increase_funding_for', 'Increase funding for {name}').replace('{name}', o.prog.species),
                       'data-end-inc': o.prog.id, disabled: o.tokens >= 4 || remTokens <= 0,
                       onClick: function() { adjustAlloc(o.prog.id, 1); },
                       className: 'px-2.5 py-1 rounded-lg text-xs font-black ' + (o.tokens >= 4 || remTokens <= 0 ? 'bg-slate-200 border border-slate-300 text-slate-700 cursor-not-allowed' : 'bg-rose-700 hover:bg-rose-800 text-white')
                     }, '+'),
                     sEnc && h('button', {
-                      type: 'button', 'aria-label': 'Open ' + o.prog.species + ' in Encyclopedia',
+                      type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_open_in_encyclopedia', 'Open {name} in Encyclopedia').replace('{name}', o.prog.species),
                       onClick: function() { openEncyclopedia(sEnc.id); },
                       className: 'px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold'
                     }, '📚')
@@ -43184,12 +45343,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE DABBLER VS. DIVER CLASSIFIER & HYDRODYNAMICS LAB ──
           h('section', {
             'data-duck-id-lab': 'true',
-            'aria-label': 'Interactive Dabbler vs Diver Classifier and Foraging Physics Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_dabbler_vs_diver_classifier_and_foraging_phy', "Interactive Dabbler vs Diver Classifier and Foraging Physics Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-sky-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
             h('div', { className: 'flex flex-wrap gap-2 items-center justify-between' },
-              h('div', { className: 'flex flex-wrap gap-2', role: 'tablist', 'aria-label': 'Duck ID Lab Mode' },
+              h('div', { className: 'flex flex-wrap gap-2', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_duck_id_lab_mode', "Duck ID Lab Mode") },
                 h('button', {
                   type: 'button', role: 'tab', 'aria-selected': dkTab === 'quiz' ? 'true' : 'false',
                   'data-duck-tab': 'quiz',
@@ -43261,14 +45420,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('label', { htmlFor: 'duck-depth-slider', className: 'block text-xs font-extrabold text-slate-800' }, 'Water Depth: ' + dkDepth + ' ft' + (dkDepth <= 4 ? ' (Shallow Marsh)' : dkDepth <= 18 ? ' (Inland Lake / River)' : ' (Deep Gulf of Maine)')),
                   h('input', {
                     id: 'duck-depth-slider', type: 'range', min: 1, max: 60, step: 1, value: dkDepth,
-                    'aria-valuetext': dkDepth + ' feet',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_feet_vt', '{n} feet').replace('{n}', dkDepth),
                     onChange: function(e) { setDkDepth(Number(e.target.value)); },
                     className: 'w-full accent-sky-700'
                   })
                 ),
                 h('div', { className: 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2' },
                   h('div', { className: 'text-xs font-extrabold text-slate-800' }, 'Takeoff Runway Clearance:'),
-                  h('div', { className: 'flex gap-2', role: 'group', 'aria-label': 'Takeoff runway clearance' },
+                  h('div', { className: 'flex gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_takeoff_runway_clearance', "Takeoff runway clearance") },
                     [['tight', '🌿 Tight Brushy Pool'], ['open', '🌊 Open Lake / Ocean Runway']].map(function(pair) {
                       var active = dkRunway === pair[0];
                       return h('button', {
@@ -43376,6 +45535,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         };
       }
       if (view === 'observatory3d') return h(Birdlab3DObservatory, {React:React, t:__alloT, reduceMotion:effectiveReduceMotion, onBack:function() { goto('ispy'); }, onMenu:function() { goto('menu'); }, onOpenSpecies:function(id3d) { openEncyclopedia(BIRDLAB_3D_TO_ENC[id3d] || 'redTail'); }, onCompareSpecies:function(id3d, lookId3d) { var encA = encFind(BIRDLAB_3D_TO_ENC[id3d] || 'redTail'); var encB = lookId3d ? encFind(BIRDLAB_3D_TO_ENC[lookId3d]) : null; if (encA) openCompare(encA, encB); }, progress:birdLab3DProgress()});
+      if (view === 'detective') return h(stableType('BirdDetective', BirdDetective));
       if (view === 'ispy') return h(stableType('ISpyHabitat', ISpyHabitat));
       if (view === 'fieldMarks') return h(stableType('FieldMarksTrainer', FieldMarksTrainer));
       if (view === 'beakFeet') return h(stableType('BeakFeetLab', BeakFeetLab));
@@ -43686,7 +45846,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('div', { className: 'p-4 space-y-4' },
               h('div', { className: 'flex flex-wrap gap-2 items-center justify-between' },
-                h('div', { role: 'radiogroup', 'aria-label': 'Maine warming scenario', className: 'flex flex-wrap gap-1.5' },
+                h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_maine_warming_scenario', "Maine warming scenario"), className: 'flex flex-wrap gap-1.5' },
                   CLIMATE_SCENARIOS.map(function(sc) {
                     var on = scenario === sc.val;
                     return h('button', {
@@ -43698,7 +45858,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }, sc.label);
                   })
                 ),
-                h('div', { role: 'group', 'aria-label': 'Filter indicator species by ecosystem', className: 'flex flex-wrap gap-1' },
+                h('div', { role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_filter_indicator_species_by_ecosystem', "Filter indicator species by ecosystem"), className: 'flex flex-wrap gap-1' },
                   [
                     { id: 'all', label: 'All (6)' },
                     { id: 'coast', label: '🌊 Coast' },
@@ -43916,7 +46076,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Season selector
               h('div', null,
                 h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5' }, '1. Season'),
-                h('div', { role: 'radiogroup', 'aria-label': 'Backyard season', className: 'flex flex-wrap gap-1.5' },
+                h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_backyard_season', "Backyard season"), className: 'flex flex-wrap gap-1.5' },
                   FEEDER_SEASONS.map(function(s) {
                     var on = fSeason === s.id;
                     return h('button', {
@@ -44294,7 +46454,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-3xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.dichotomous_key_walk_through_id', '🔑 Dichotomous Key — Walk Through ID'), menuLabel: __alloT('stem.birdlab.menu_41', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.step_by_step_bird_identification_answe', 'Step-by-step bird identification. Answer questions about the bird you saw + reach a likely species ID.')),
-          h('div', { role: 'tablist', 'aria-label': 'Dichotomous key mode', className: 'flex flex-wrap gap-2 mb-4', 'data-dk-modes': 'true' },
+          h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_dichotomous_key_mode', "Dichotomous key mode"), className: 'flex flex-wrap gap-2 mb-4', 'data-dk-modes': 'true' },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': dkMode === 'free' ? 'true' : 'false',
               'data-dk-mode': 'free',
@@ -44326,7 +46486,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           // Live Decision Trail breadcrumb
-          history.length > 0 && h('div', { className: 'mb-3 flex flex-wrap items-center gap-1.5', 'data-dk-trail': 'true', 'aria-label': 'Decision trail' },
+          history.length > 0 && h('div', { className: 'mb-3 flex flex-wrap items-center gap-1.5', 'data-dk-trail': 'true', 'aria-label': __alloT('stem.birdlab.a11y_decision_trail', "Decision trail") },
             h('button', { type: 'button', onClick: function() {
               var prev = history.slice(0, -1);
               var prevStep = history[history.length - 1].nodeId || 'start';
@@ -44338,7 +46498,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 key: idx,
                 type: 'button',
                 onClick: function() { setHistory(history.slice(0, idx)); setStep(entry.nodeId); },
-                title: 'Jump back to step ' + (idx + 1),
+                title: __alloT('stem.birdlab.a11y_jump_back_to_step', 'Jump back to step {n}').replace('{n}', idx + 1),
                 className: 'px-2.5 py-1 rounded-full bg-violet-100 text-violet-900 border border-violet-300 text-xs font-semibold hover:bg-violet-200'
               }, (idx + 1) + '. ' + entry.choiceLabel);
             })
@@ -44661,7 +46821,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.aging_sexing_birds_2', '🎂 Aging + Sexing Birds'), menuLabel: __alloT('stem.birdlab.menu_45', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.8_topics_on_aging_sexing_songbirds_rap', '8 topics on aging + sexing — songbirds, raptors, gulls, waterfowl. The skills experienced birders use.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Aging and Sexing mode', 'data-agesex-lab': 'true' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_aging_and_sexing_mode', "Aging and Sexing mode"), 'data-agesex-lab': 'true' },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': asTab === 'browse' ? 'true' : 'false',
               'data-agesex-tab': 'browse',
@@ -44677,7 +46837,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           asTab === 'quiz' && qItem && h('section', {
             'data-agesex-quiz': 'true',
-            'aria-label': 'Aging and Sexing Plumage Detective Quiz',
+            'aria-label': __alloT('stem.birdlab.a11y_aging_and_sexing_plumage_detective_quiz', "Aging and Sexing Plumage Detective Quiz"),
             className: 'bg-white rounded-2xl shadow-lg border-2 border-amber-300 p-5 space-y-4 mb-5',
             style: { color: '#0f172a' }
           },
@@ -44856,7 +47016,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.bird_shape_size_quick_reference_2', '📐 Bird Shape + Size Quick Reference'), menuLabel: __alloT('stem.birdlab.menu_46', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.8_morphological_features_for_id_at_a_g_2', '8 morphological features for ID at a glance — bill length + shape, wing shape, tail length + shape, body size + shape, leg length.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Bird Shape Reference Mode', 'data-shapediff-lab': 'true' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_bird_shape_reference_mode', "Bird Shape Reference Mode"), 'data-shapediff-lab': 'true' },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': sdTab === 'browse' ? 'true' : 'false',
               'data-shapediff-tab': 'browse',
@@ -44872,7 +47032,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           sdTab === 'quiz' && qShape && h('section', {
             'data-shapediff-quiz': 'true',
-            'aria-label': 'Morphology Shape to Function Detective Quiz',
+            'aria-label': __alloT('stem.birdlab.a11y_morphology_shape_to_function_detective_quiz', "Morphology Shape to Function Detective Quiz"),
             className: 'bg-white rounded-2xl shadow-lg border-2 border-sky-300 p-5 space-y-4 mb-5',
             style: { color: '#0f172a' }
           },
@@ -45107,8 +47267,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-extinction-vortex-sim.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Extinction Vortex Simulation CSV');
         }
@@ -45133,7 +47292,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Extinction Lessons CER report');
         }
@@ -45159,7 +47318,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE EXTINCTION VORTEX & CONSERVATION SAFEGUARDS SIMULATOR ──
           h('section', {
             'data-extinct-lab': 'true',
-            'aria-label': 'Interactive Extinction Vortex and Conservation Safeguards Simulator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_extinction_vortex_and_conservation_safeguard', "Interactive Extinction Vortex and Conservation Safeguards Simulator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-stone-400 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -45177,7 +47336,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, '📚 Living Parallel: ' + curCase.modernParallel)
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Select historical extinction case study' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_historical_extinction_case_study', "Select historical extinction case study") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Case Study:'),
               Object.keys(EXT_CASES).map(function(cid) {
                 var c = EXT_CASES[cid];
@@ -45190,7 +47349,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, c.name + ' (' + c.extinctYear + ')');
               })
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Conservation history presets and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_conservation_history_presets_and_exports', "Conservation history presets and exports") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Scenarios:'),
               h('button', { type: 'button', 'data-ext-preset': 'historical', onClick: function() { applyExtPreset('historical'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-950' }, '⚠️ 1800s Unregulated'),
               h('button', { type: 'button', 'data-ext-preset': 'mbta', onClick: function() { applyExtPreset('mbta'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950' }, '📜 Hunting Ban Only (MBTA)'),
@@ -45240,7 +47399,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 364 166', className: 'w-full h-auto rounded-xl',
                   style: { background: '#0f172a' },
                   role: 'img',
-                  'aria-label': '50-year extinction vortex comparison for ' + curCase.name + ': historical trajectory drops to 0 percent while protected trajectory ends at ' + endPct + ' percent.'
+                  'aria-label': __alloT('stem.birdlab.a11y_extinction_vortex_aria', '50-year extinction vortex comparison for {name}: historical trajectory drops to 0 percent while protected trajectory ends at {pct} percent.').replace('{name}', curCase.name).replace('{pct}', endPct)
                 },
                   [20, 58, 97, 136].map(function(gy, gi) {
                     var val = Math.round(115 - gi * 38.3);
@@ -45594,8 +47753,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-maine-cbc-50yr-trend.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Maine 50-year CBC Effort Normalization CSV');
         }
@@ -45615,7 +47773,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable CBC Effort-Normalization CER report');
         }
@@ -45633,7 +47791,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE CBC 15-MILE CIRCLE EFFORT-NORMALIZATION & 50-YEAR TREND LAB ──
           h('section', {
             'data-cbc-lab': 'true',
-            'aria-label': 'Interactive Christmas Bird Count Effort Normalization and 50-Year Maine Trend Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_christmas_bird_count_effort_normalization_an', "Interactive Christmas Bird Count Effort Normalization and 50-Year Maine Trend Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-emerald-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -45651,7 +47809,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, '📚 ' + spObj.name)
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Choose Maine CBC indicator species' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_choose_maine_cbc_indicator_species', "Choose Maine CBC indicator species") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Species:'),
               Object.keys(CBC_SPECIES).map(function(sid) {
                 var sp = CBC_SPECIES[sid];
@@ -45663,7 +47821,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, sp.name);
               })
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Normalization mode and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_normalization_mode_and_exports', "Normalization mode and exports") },
               h('button', {
                 type: 'button', 'data-cbc-mode': 'normalized', 'aria-pressed': cbcMode === 'normalized' ? 'true' : 'false',
                 onClick: function() { setCbcMode('normalized'); markCbcXp(); },
@@ -45686,14 +47844,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'Your 15-Mile Circle Effort: ' + cbcHrs + ' party-hours' + (cbcHrs <= 25 ? ' (Small Rural Circle)' : cbcHrs <= 80 ? ' (Midsize Maine Circle)' : ' (Large Coastal/City Circle)')),
                   h('input', {
                     id: 'cbc-hours-slider', type: 'range', min: 10, max: 140, step: 5, value: cbcHrs,
-                    'aria-valuetext': cbcHrs + ' party-hours',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_party_hours_vt', '{n} party-hours').replace('{n}', cbcHrs),
                     onChange: function(e) { setCbcHrs(Number(e.target.value)); markCbcXp(); },
                     className: 'w-full accent-emerald-700'
                   })
                 ),
                 h('div', null,
                   h('div', { className: 'text-xs font-extrabold text-slate-800 mb-1.5' }, 'Count-Day Winter Weather Visibility:'),
-                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'CBC count-day weather' },
+                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_cbc_count_day_weather', "CBC count-day weather") },
                     [['clear', '☀️ Clear Calm (100%)'], ['snow', '🌨️ Light Snow (72%)'], ['blizzard', '💨 Blizzard (42%)']].map(function(pair) {
                       var active = cbcWx === pair[0];
                       return h('button', {
@@ -45731,7 +47889,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 364 166', className: 'w-full h-auto rounded-xl',
                   style: { background: '#0f172a' },
                   role: 'img',
-                  'aria-label': '50-year Maine Christmas Bird Count trend chart for ' + spObj.name + ' in ' + cbcMode + ' mode showing ' + displayedTrendPct + ' percent change from 1975 to 2025.'
+                  'aria-label': __alloT('stem.birdlab.a11y_cbc_trend_aria', '50-year Maine Christmas Bird Count trend chart for {name} in {mode} mode showing {pct} percent change from 1975 to 2025.').replace('{name}', spObj.name).replace('{mode}', cbcMode).replace('{pct}', displayedTrendPct)
                 },
                   [24, 61, 98, 136].map(function(gy) {
                     return h('line', { key: gy, x1: 42, y1: gy, x2: 346, y2: gy, stroke: '#1e293b', strokeWidth: 1 });
@@ -45897,8 +48055,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-hawkwatch-' + site.id + '.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Hawkwatch forecast CSV');
         }
@@ -45918,7 +48075,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Hawkwatch CER report');
         }
@@ -45935,7 +48092,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE WIND-DRIFT & THERMAL HAWKWATCH LAB ──
           h('section', {
             'data-hawkwatch-lab': 'true',
-            'aria-label': 'Interactive Maine Hawkwatch Wind-Drift and Thermal Simulator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_maine_hawkwatch_wind_drift_and_thermal_simul', "Interactive Maine Hawkwatch Wind-Drift and Thermal Simulator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-orange-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -45944,7 +48101,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h2', { className: 'text-xl font-black text-orange-950 tracking-tight' }, 'Maine Hawkwatch Wind-Drift & Kettle Forecaster'),
               h('p', { className: 'text-xs text-slate-700 mt-1' }, 'Test how wind direction, wind speed, cumulus thermals, and passing cold fronts steer migrating raptors over Cadillac Mountain (fall) and Bradbury Mountain (spring).')
             ),
-            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Select Maine Hawkwatch site' },
+            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_maine_hawkwatch_site', "Select Maine Hawkwatch site") },
               ['cadillac', 'bradbury'].map(function(sid) {
                 var st = HW_SITES[sid];
                 var active = hwSiteId === sid;
@@ -45960,7 +48117,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'p-4 rounded-xl bg-orange-50/70 border border-orange-200 space-y-3' },
                 h('div', null,
                   h('div', { className: 'text-xs font-bold text-slate-800 mb-1.5' }, 'Wind Coming FROM (meteorological direction):'),
-                  h('div', { className: 'grid grid-cols-4 gap-1.5', role: 'group', 'aria-label': 'Wind direction' },
+                  h('div', { className: 'grid grid-cols-4 gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_wind_direction', "Wind direction") },
                     HW_DIRS.map(function(dir) {
                       var active = hwDir === dir.id;
                       return h('button', {
@@ -45978,14 +48135,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'hw-wind-speed', type: 'range', min: 0, max: 35, step: 1, value: hwSpeed,
-                    'aria-valuetext': hwSpeed + ' miles per hour',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_mph_vt', '{n} miles per hour').replace('{n}', hwSpeed),
                     onChange: function(e) { setHwSpeed(Number(e.target.value)); },
                     className: 'w-full accent-orange-700'
                   })
                 ),
                 h('div', null,
                   h('div', { className: 'text-xs font-bold text-slate-800 mb-1.5' }, 'Sky & Thermal Lift:'),
-                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'Sky and thermal conditions' },
+                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_sky_and_thermal_conditions', "Sky and thermal conditions") },
                     [
                       { id: 'cumulus', label: '☀️ Cumulus Thermals' },
                       { id: 'partly', label: '⛅ Partly Cloudy' },
@@ -46012,7 +48169,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('svg', {
                     viewBox: '0 0 220 220', width: 176, height: 176, style: { flexShrink: 0 },
                     role: 'img',
-                    'aria-label': 'Flight vector diagram: hawk heading ' + site.hawkHeading + ' degrees plus wind from ' + hwDir + ' at ' + hwSpeed + ' mph gives ground track ' + groundBearing + ' degrees at ' + groundSpeed + ' mph.'
+                    'aria-label': __alloT('stem.birdlab.a11y_flight_vector_aria', 'Flight vector diagram: hawk heading {heading} degrees plus wind from {dir} at {speed} mph gives ground track {bearing} degrees at {gspeed} mph.').replace('{heading}', site.hawkHeading).replace('{dir}', hwDir).replace('{speed}', hwSpeed).replace('{bearing}', groundBearing).replace('{gspeed}', groundSpeed)
                   },
                     h('circle', { cx: cx, cy: cy, r: 92, fill: '#f8fafc', stroke: '#cbd5e1', strokeWidth: 1.5 }),
                     // Stylized Maine coast diagonal (SW to NE)
@@ -46180,8 +48337,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-urban-acoustics-corridor.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Urban Acoustics & Corridor CSV');
         }
@@ -46200,7 +48356,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Urban Acoustics CER report');
         }
@@ -46213,7 +48369,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE URBAN ACOUSTIC MASKING & CITY GREEN-CORRIDOR SIMULATOR ──
           h('section', {
             'data-urban-ecology-lab': 'true',
-            'aria-label': 'Interactive Urban Acoustic Masking and City Bird Corridor Simulator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_urban_acoustic_masking_and_city_bird_corrido', "Interactive Urban Acoustic Masking and City Bird Corridor Simulator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-sky-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -46234,7 +48390,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Urban ecology presets and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_urban_ecology_presets_and_exports', "Urban ecology presets and exports") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Scenarios:'),
               h('button', { type: 'button', 'data-urban-preset': 'concrete', onClick: function() { applyUrbPreset('concrete'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-950' }, '🚗 Concrete Arterial (78 dB)'),
               h('button', { type: 'button', 'data-urban-preset': 'downtown', onClick: function() { applyUrbPreset('downtown'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950' }, '🏙 Downtown River Edge'),
@@ -46243,12 +48399,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('button', { type: 'button', 'data-urban-print': 'true', onClick: printUrbReport, className: 'px-3 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold' }, '🖨 CER Report')
             ),
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4 items-start' },
-              h('div', { className: 'space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200' },
+              h('details', { className: 'birdlab-inspector-drawer', 'data-birdlab-inspector-drawer': 'urban-sliders', open: true },
+                h('summary', { style: { minHeight: 44 } }, 'Noise, Canopy & Mitigation Controls (' + uNoise + ' dB · ' + uCanopy + '% canopy)'),
+                h('div', { className: 'space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200' },
                 h('div', null,
                   h('label', { htmlFor: 'urban-noise-slider', className: 'block text-xs font-extrabold text-slate-800 mb-1' }, 'Ambient City Traffic Noise: ' + uNoise + ' dB' + (uNoise >= 72 ? ' (Heavy Arterial)' : uNoise >= 58 ? ' (Moderate Street)' : ' (Quiet Park)')),
                   h('input', {
                     id: 'urban-noise-slider', type: 'range', min: 40, max: 80, step: 2, value: uNoise,
-                    'aria-valuetext': uNoise + ' decibels',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_decibels_vt', '{n} decibels').replace('{n}', uNoise),
                     onChange: function(e) { setUNoise(Number(e.target.value)); markUrbXp(); },
                     className: 'w-full accent-sky-700'
                   })
@@ -46289,12 +48447,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', { className: 'flex items-center gap-1 shrink-0' },
                         h('button', {
                           type: 'button', 'data-urban-play': vs.voice.id,
-                          'aria-label': 'Hear ' + vs.voice.species + ' frequency sketch',
+                          'aria-label': __alloT('stem.birdlab.a11y_hear_frequency_sketch', 'Hear {name} frequency sketch').replace('{name}', vs.voice.species),
                           onClick: function() { playUrbanVoice(vs.voice); },
                           className: 'px-2 py-1 rounded text-[0.6875rem] font-bold text-white ' + (uPlaying === vs.voice.id ? 'bg-rose-700' : 'bg-sky-800 hover:bg-sky-900')
                         }, uPlaying === vs.voice.id ? '■' : '▶'),
                         spEnc && h('button', {
-                          type: 'button', 'aria-label': 'Open ' + vs.voice.species + ' in Encyclopedia',
+                          type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_open_in_encyclopedia', 'Open {name} in Encyclopedia').replace('{name}', vs.voice.species),
                           onClick: function() { openEncyclopedia(spEnc.id); },
                           className: 'px-2 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[0.6875rem] font-bold'
                         }, '📚')
@@ -46302,6 +48460,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     );
                   })
                 )
+              )
               ),
               h('div', { className: 'space-y-3' },
                 h('div', { className: 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-center', 'data-urban-grade': uGrade.code, style: { background: uGrade.bg, color: uGrade.fg } },
@@ -46310,7 +48469,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 364 170', className: 'w-full h-auto rounded-xl',
                   style: { background: '#0f172a' },
                   role: 'img',
-                  'aria-label': 'Urban frequency masking spectrogram at ' + uNoise + ' decibels showing low-frequency traffic wall up to ' + noiseCeilingKhz.toFixed(1) + ' kilohertz and ' + audibleCount + ' of 4 bird vocal bands audible.'
+                  'aria-label': __alloT('stem.birdlab.a11y_urban_masking_aria', 'Urban frequency masking spectrogram at {db} decibels showing low-frequency traffic wall up to {khz} kilohertz and {n} of 4 bird vocal bands audible.').replace('{db}', uNoise).replace('{khz}', noiseCeilingKhz.toFixed(1)).replace('{n}', audibleCount)
                 },
                   [0, 2, 4, 6].map(function(khz) {
                     var gy = yKhz(khz);
@@ -46502,7 +48661,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Avian Cognition CER report');
         }
@@ -46513,7 +48672,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE AVIAN COGNITION & CHICKADEE CACHING LAB ──
           h('section', {
             'data-cognition-lab': 'true',
-            'aria-label': 'Interactive Avian Cognition and Spatial Caching Memory Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_avian_cognition_and_spatial_caching_memory_l', "Interactive Avian Cognition and Spatial Caching Memory Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-purple-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -46523,7 +48682,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('h2', { className: 'text-xl font-black text-purple-950 tracking-tight' }, 'Chickadee Spatial Memory & Maine Raven Cognition Lab'),
                 h('p', { className: 'text-xs text-slate-700 mt-1' }, 'Test your own spatial caching memory against a winter Black-capped Chickadee (~30% autumn hippocampus growth!), then explore Bernd Heinrich\'s classic Maine Common Raven insight experiments.')
               ),
-              h('div', { className: 'flex flex-wrap gap-2', role: 'tablist', 'aria-label': 'Avian cognition lab mode' },
+              h('div', { className: 'flex flex-wrap gap-2', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_avian_cognition_lab_mode', "Avian cognition lab mode") },
                 h('button', {
                   type: 'button', role: 'tab', 'aria-selected': cogTab === 'caching' ? 'true' : 'false',
                   'data-cog-tab': 'caching',
@@ -46547,7 +48706,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       : cogPhase === 'retrieve' ? '❄️ Winter: Find Your Seeds (' + searchesLeft + ' searches left)'
                         : '🎯 Winter Result: Found ' + foundCount + ' / ' + cogCount + ' (' + accuracyPct + '%)'
                   ),
-                  h('div', { className: 'flex gap-1', role: 'group', 'aria-label': 'Caching difficulty' },
+                  h('div', { className: 'flex gap-1', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_caching_difficulty', "Caching difficulty") },
                     [4, 6, 8].map(function(cnt) {
                       return h('button', {
                         key: cnt, type: 'button', 'data-cog-diff': String(cnt), 'aria-pressed': cogCount === cnt ? 'true' : 'false',
@@ -46573,7 +48732,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       'data-cog-branch': String(idx),
                       'data-cog-has-seed': hasSeed ? 'true' : 'false',
                       disabled: cogPhase !== 'retrieve' || clicked,
-                      'aria-label': 'Spruce branch ' + (idx + 1) + (showSeed ? ': cached seed' : showMiss ? ': empty crevice' : ': inspect crevice'),
+                      'aria-label': __alloT(showSeed ? 'stem.birdlab.a11y_spruce_branch_seed' : showMiss ? 'stem.birdlab.a11y_spruce_branch_empty' : 'stem.birdlab.a11y_spruce_branch_inspect', showSeed ? 'Spruce branch {n}: cached seed' : showMiss ? 'Spruce branch {n}: empty crevice' : 'Spruce branch {n}: inspect crevice').replace('{n}', idx + 1),
                       onClick: function() { inspectBranch(idx); },
                       className: 'h-12 rounded-xl border-2 text-xs font-extrabold flex flex-col items-center justify-center transition ' + bgCls
                     },
@@ -46740,8 +48899,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-ecosystem-services-' + curParcel.id + '.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Ecosystem Services CSV');
         }
@@ -46761,7 +48919,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Ecosystem Services CER report');
         }
@@ -46772,7 +48930,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE ECOSYSTEM SERVICES & NATIVE FOOD-WEB CALCULATOR ──
           h('section', {
             'data-ecoservices-lab': 'true',
-            'aria-label': 'Interactive Avian Ecosystem Services Calculator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_avian_ecosystem_services_calculator', "Interactive Avian Ecosystem Services Calculator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-emerald-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -46781,7 +48939,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h2', { className: 'text-xl font-black text-emerald-950 tracking-tight' }, 'Maine Landscape Bird Services & Native Food-Web Calculator'),
               h('p', { className: 'text-xs text-slate-700 mt-1' }, 'One pair of chickadees feeds ~6,000–9,000 caterpillars per brood (Narango, Tallamy & Marra 2018). Adjust parcel size, native-plant cover, and land care to quantify the free ecological work birds perform.')
             ),
-            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Select Maine landscape preset' },
+            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_maine_landscape_preset', "Select Maine landscape preset") },
               ECO_PARCELS.map(function(p) {
                 var active = p.id === curParcel.id;
                 return h('button', {
@@ -46800,7 +48958,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'eco-acres-slider', type: 'range', min: 5, max: 500, step: 5, value: ecoAcres,
-                    'aria-valuetext': ecoAcres + ' acres',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_acres_vt', '{n} acres').replace('{n}', ecoAcres),
                     onChange: function(e) { setEcoAcres(Number(e.target.value)); bridgeHostXp('ecoservices-lab', 20, 'Modeled Avian Ecosystem Services'); },
                     className: 'w-full accent-emerald-700'
                   })
@@ -47007,9 +49165,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             a.href = url;
             a.download = 'birdlab-biomagnification-' + curChain.id + '.csv';
             document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Biomagnification CSV data');
         }
@@ -47033,7 +49189,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Biomagnification CER report');
         }
@@ -47044,7 +49200,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE BIOMAGNIFICATION & RAPTOR RECOVERY SIMULATOR ──
           h('section', {
             'data-biomagnification-lab': 'true',
-            'aria-label': 'Interactive Trophic Biomagnification and Raptor Recovery Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_trophic_biomagnification_and_raptor_recovery', "Interactive Trophic Biomagnification and Raptor Recovery Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-emerald-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -47072,7 +49228,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             // Food chain selector + Policy presets
-            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Select Maine raptor food chain' },
+            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_maine_raptor_food_chain', "Select Maine raptor food chain") },
               BIOMAG_CHAINS.map(function(ch) {
                 var active = ch.id === curChain.id;
                 return h('button', {
@@ -47082,7 +49238,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, '🦅 ' + ch.species + ' (' + ch.levels.length + ' levels)');
               })
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Load historical policy scenario' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_load_historical_policy_scenario', "Load historical policy scenario") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Policy Presets:'),
               BIOMAG_PRESETS.map(function(p) {
                 return h('button', {
@@ -47096,7 +49252,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4' },
               // Left: Controls + SVG Trophic Pyramid
               h('div', { className: 'space-y-3' },
-                h('div', { className: 'p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3' },
+                h('details', { className: 'birdlab-inspector-drawer', 'data-birdlab-inspector-drawer': 'biomag-sliders', open: true },
+                  h('summary', { style: { minHeight: 44 } }, 'Residue & Trophic Magnification Sliders (' + fmtPpm(bmBase) + ' ppm · ' + bmFactor + '×/step)'),
+                  h('div', { className: 'p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3' },
                   h('div', null,
                     h('div', { className: 'flex items-center justify-between text-xs font-bold text-slate-800 mb-1' },
                       h('label', { htmlFor: 'biomag-base-ppm' }, 'Level 1 Producer Residue (ppm)'),
@@ -47104,7 +49262,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('input', {
                       id: 'biomag-base-ppm', type: 'range', min: 0, max: 0.12, step: 0.001, value: bmBase,
-                      'aria-valuetext': fmtPpm(bmBase) + ' parts per million',
+                      'aria-valuetext': __alloT('stem.birdlab.a11y_ppm_vt', '{n} parts per million').replace('{n}', fmtPpm(bmBase)),
                       onChange: function(e) { setBmBase(Number(e.target.value)); bridgeHostXp('biomagnification-lab', 20, 'Modeled Raptor Biomagnification & Recovery'); },
                       className: 'w-full accent-emerald-700'
                     })
@@ -47116,7 +49274,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('input', {
                       id: 'biomag-factor', type: 'range', min: 3, max: 12, step: 1, value: bmFactor,
-                      'aria-valuetext': bmFactor + ' times per step, ' + totalMult.toLocaleString() + ' times in total',
+                      'aria-valuetext': __alloT('stem.birdlab.a11y_biomagnification_mult_vt', '{step} times per step, {total} times in total').replace('{step}', bmFactor).replace('{total}', totalMult.toLocaleString()),
                       onChange: function(e) { setBmFactor(Number(e.target.value)); bridgeHostXp('biomagnification-lab', 20, 'Modeled Raptor Biomagnification & Recovery'); },
                       className: 'w-full accent-emerald-700'
                     })
@@ -47125,7 +49283,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('input', { id: 'biomag-lead-free', type: 'checkbox', checked: bmLeadFree, onChange: function(e) { setBmLeadFree(e.target.checked); }, className: 'accent-emerald-700' }),
                     'Lead-free fishing tackle & nest-site buffer zones (Maine protection)'
                   )
-                ),
+                )),
                 // Trophic Biomagnification Bars (log-scaled visual width)
                 h('div', { className: 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2' },
                   h('div', { className: 'text-xs font-extrabold text-slate-900' }, 'Trophic Concentration Ladder (log-scaled width)'),
@@ -47190,7 +49348,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       viewBox: '0 0 300 132',
                       className: 'w-full h-auto',
                       role: 'img',
-                      'aria-label': '20-year population trajectory for ' + curChain.species + ' from ' + curChain.startPairs + ' to ' + endPairs + ' breeding pairs.'
+                      'aria-label': __alloT('stem.birdlab.a11y_raptor_trajectory_aria', '20-year population trajectory for {name} from {start} to {end} breeding pairs.').replace('{name}', curChain.species).replace('{start}', curChain.startPairs).replace('{end}', endPairs)
                     },
                       h('line', { x1: 36, y1: 22, x2: 36, y2: 114, stroke: '#94a3b8', strokeWidth: 1.5 }),
                       h('line', { x1: 36, y1: 114, x2: 286, y2: 114, stroke: '#94a3b8', strokeWidth: 1.5 }),
@@ -47308,8 +49466,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-wind-siting-' + zone.id + '.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Wind Energy Siting CSV');
         }
@@ -47329,7 +49486,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Wind Energy Siting CER report');
         }
@@ -47340,7 +49497,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE BIRD-SAFE WIND SITING & CLIMATE TRADE-OFF LAB ──
           h('section', {
             'data-wind-siting-lab': 'true',
-            'aria-label': 'Interactive Bird-Safe Wind Energy Siting Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_bird_safe_wind_energy_siting_lab', "Interactive Bird-Safe Wind Energy Siting Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-sky-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -47349,7 +49506,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h2', { className: 'text-xl font-black text-sky-950 tracking-tight' }, 'Maine Bird-Safe Wind Siting & Mitigation Simulator'),
               h('p', { className: 'text-xs text-slate-700 mt-1' }, 'Design a Maine wind array that maximizes carbon-free power while protecting eagles, seabirds, and nocturnal warblers using real wildlife-engineering mitigations.')
             ),
-            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Select Maine wind siting zone' },
+            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_maine_wind_siting_zone', "Select Maine wind siting zone") },
               WIND_ZONES.map(function(z) {
                 var active = z.id === zone.id;
                 return h('button', {
@@ -47368,7 +49525,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'wind-turbines-slider', type: 'range', min: 5, max: 60, step: 5, value: wTurbines,
-                    'aria-valuetext': wTurbines + ' turbines',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_turbines_vt', '{n} turbines').replace('{n}', wTurbines),
                     onChange: function(e) { setWTurbines(Number(e.target.value)); },
                     className: 'w-full accent-sky-700'
                   })
@@ -47610,9 +49767,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             a.href = url;
             a.download = 'birdlab-mark-recapture-' + curStation.id + '.csv';
             document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Mark-Recapture CSV data');
         }
@@ -47636,7 +49791,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Mark-Recapture CER report');
         }
@@ -47647,7 +49802,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE MARK-RECAPTURE BIRD BANDING POPULATION LAB ──
           h('section', {
             'data-mark-recapture-lab': 'true',
-            'aria-label': 'Interactive Bird Banding Mark-Recapture Population Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_bird_banding_mark_recapture_population_lab', "Interactive Bird Banding Mark-Recapture Population Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-violet-300 p-5 mb-6 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -47675,7 +49830,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             // Station selector
-            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Select Maine banding station' },
+            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_maine_banding_station', "Select Maine banding station") },
               MR_STATIONS.map(function(st) {
                 var active = st.id === curStation.id;
                 return h('button', {
@@ -47699,7 +49854,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'mr-slider-m', type: 'range', min: 10, max: 60, step: 1, value: mrM,
-                    'aria-valuetext': mrM + ' birds',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_birds_vt', '{n} birds').replace('{n}', mrM),
                     onChange: function(e) { setMrM(Number(e.target.value)); },
                     className: 'w-full accent-violet-700'
                   })
@@ -47711,7 +49866,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'mr-slider-c', type: 'range', min: 10, max: 60, step: 1, value: mrC,
-                    'aria-valuetext': mrC + ' birds',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_birds_vt', '{n} birds').replace('{n}', mrC),
                     onChange: function(e) { setMrC(Number(e.target.value)); },
                     className: 'w-full accent-violet-700'
                   })
@@ -47772,7 +49927,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       viewBox: '0 0 288 ' + svgH,
                       className: 'w-full h-auto',
                       role: 'img',
-                      'aria-label': 'Day 2 recapture tray: ' + latestTrial.R + ' banded birds and ' + (latestTrial.C - latestTrial.R) + ' unbanded birds out of ' + latestTrial.C + ' captured.'
+                      'aria-label': __alloT('stem.birdlab.a11y_recapture_tray_aria', 'Day 2 recapture tray: {banded} banded birds and {unbanded} unbanded birds out of {total} captured.').replace('{banded}', latestTrial.R).replace('{unbanded}', latestTrial.C - latestTrial.R).replace('{total}', latestTrial.C)
                     },
                       Array.from({ length: latestTrial.C }, function(_, i) {
                         var isRecap = i < latestTrial.R;
@@ -47828,14 +49983,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('table', { className: 'w-full text-xs border-collapse' },
                 h('thead', null,
                   h('tr', { className: 'bg-slate-100 text-slate-800' },
-                    h('th', { className: 'p-2 text-left border border-slate-200' }, 'Trial'),
-                    h('th', { className: 'p-2 text-right border border-slate-200' }, 'M'),
-                    h('th', { className: 'p-2 text-right border border-slate-200' }, 'C'),
-                    h('th', { className: 'p-2 text-right border border-slate-200' }, 'R'),
-                    h('th', { className: 'p-2 text-right border border-slate-200' }, 'Lincoln–Petersen'),
-                    h('th', { className: 'p-2 text-right border border-slate-200' }, 'Chapman'),
-                    h('th', { className: 'p-2 text-left border border-slate-200' }, '95% CI'),
-                    h('th', { className: 'p-2 text-left border border-slate-200' }, 'Violations')
+                    h('th', { scope: 'col', className: 'p-2 text-left border border-slate-200' }, 'Trial'),
+                    h('th', { scope: 'col', className: 'p-2 text-right border border-slate-200' }, 'M'),
+                    h('th', { scope: 'col', className: 'p-2 text-right border border-slate-200' }, 'C'),
+                    h('th', { scope: 'col', className: 'p-2 text-right border border-slate-200' }, 'R'),
+                    h('th', { scope: 'col', className: 'p-2 text-right border border-slate-200' }, 'Lincoln–Petersen'),
+                    h('th', { scope: 'col', className: 'p-2 text-right border border-slate-200' }, 'Chapman'),
+                    h('th', { scope: 'col', className: 'p-2 text-left border border-slate-200' }, '95% CI'),
+                    h('th', { scope: 'col', className: 'p-2 text-left border border-slate-200' }, 'Violations')
                   )
                 ),
                 h('tbody', null,
@@ -48162,7 +50317,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               '✓ Mastered ' + masteredCount + ' / ' + QUIZ_BANK.length + (reviewCount > 0 ? ' · ↻ Review ' + reviewCount : ''))
           ),
           // Topic filter pills + Review-only toggle
-          h('div', { className: 'flex flex-wrap gap-1.5 mb-3', role: 'group', 'aria-label': 'Filter questions by topic', 'data-quizbank-topics': 'true' },
+          h('div', { className: 'flex flex-wrap gap-1.5 mb-3', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_filter_questions_by_topic', "Filter questions by topic"), 'data-quizbank-topics': 'true' },
             ['All'].concat(topics).map(function(tp) {
               var on = activeTopic === tp && !reviewOnly;
               return h('button', {
@@ -48523,7 +50678,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.birds_by_color_visual_id', '🎨 Birds By Color — Visual ID'), menuLabel: __alloT('stem.birdlab.menu_82', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.7_color_groups_maine_birds_with_each_c', '7 color groups + Maine birds with each. Color is one of the first cues but never the only one.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Birds By Color mode', 'data-color-lab': 'true' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_birds_by_color_mode', "Birds By Color mode"), 'data-color-lab': 'true' },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': cbTab === 'browse' ? 'true' : 'false',
               'data-color-tab': 'browse',
@@ -48539,7 +50694,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           cbTab === 'quiz' && qItem && h('section', {
             'data-color-quiz': 'true',
-            'aria-label': 'Color and Field-Mark Quick-ID Quiz',
+            'aria-label': __alloT('stem.birdlab.a11y_color_and_field_mark_quick_id_quiz', "Color and Field-Mark Quick-ID Quiz"),
             className: 'bg-white rounded-2xl shadow-lg border-2 border-orange-300 p-5 space-y-4 mb-5',
             style: { color: '#0f172a' }
           },
@@ -48735,7 +50890,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.bird_behavior_glossary', '🧠 Bird Behavior Glossary'), menuLabel: __alloT('stem.birdlab.menu_83', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.25_behavior_terms_birders_use_mobbing_', '25 behavior terms birders use — mobbing, caching, lekking, philopatry, anting, mantling + more.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Bird Behavior Glossary Mode', 'data-behavior-gloss-lab': 'true' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_bird_behavior_glossary_mode', "Bird Behavior Glossary Mode"), 'data-behavior-gloss-lab': 'true' },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': bgTab === 'browse' ? 'true' : 'false',
               'data-bg-tab': 'browse',
@@ -48751,7 +50906,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           bgTab === 'quiz' && qEtho && h('section', {
             'data-bg-quiz': 'true',
-            'aria-label': 'Avian Ethology and Posture Detective Quiz',
+            'aria-label': __alloT('stem.birdlab.a11y_avian_ethology_and_posture_detective_quiz', "Avian Ethology and Posture Detective Quiz"),
             className: 'bg-white rounded-2xl shadow-lg border-2 border-violet-300 p-5 space-y-4 mb-5',
             style: { color: '#0f172a' }
           },
@@ -48935,8 +51090,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-bird-safe-yard-audit.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Bird-Safe Yard Audit CSV');
         }
@@ -48956,7 +51110,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Bird-Safe Yard Audit CER report');
         }
@@ -48967,7 +51121,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE WINDOW-COLLISION ENGINEERING & BIRD-SAFE YARD AUDIT ──
           h('section', {
             'data-bird-friendly-lab': 'true',
-            'aria-label': 'Interactive Window Collision Engineering and Bird-Safe Yard Audit',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_window_collision_engineering_and_bird_safe_y', "Interactive Window Collision Engineering and Bird-Safe Yard Audit"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-emerald-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -48988,7 +51142,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Yard audit presets and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_yard_audit_presets_and_exports', "Yard audit presets and exports") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Presets:'),
               h('button', { type: 'button', 'data-bf-preset': 'bare', onClick: function() { applyBfPreset('bare'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-950' }, '⚠️ Bare Glass + Lawn'),
               h('button', { type: 'button', 'data-bf-preset': 'myth', onClick: function() { applyBfPreset('myth'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950' }, '🦅 2 Hawk Decals (Myth)'),
@@ -49000,7 +51154,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200' },
                 h('div', null,
                   h('div', { className: 'text-xs font-extrabold text-slate-800 mb-1.5' }, '1. Window Glass Treatment (Exterior Surface):'),
-                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'Window glass treatment' },
+                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_window_glass_treatment', "Window glass treatment") },
                     [['bare', 'Bare Reflective Glass'], ['hawks', '1–2 Hawk Decals'], ['rule2x2', '2"×2" Grid / BirdSavers']].map(function(pair) {
                       var active = bfWin === pair[0];
                       return h('button', {
@@ -49014,7 +51168,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 h('div', null,
                   h('div', { className: 'text-xs font-extrabold text-slate-800 mb-1.5' }, '2. Feeder Distance from Nearest Window:'),
-                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'Feeder distance from glass' },
+                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_feeder_distance_from_glass', "Feeder distance from glass") },
                     [['danger', '5–25 ft (Strike Zone)'], ['close', '< 3 ft (Low Momentum)'], ['far', '> 30 ft (Safe Buffer)']].map(function(pair) {
                       var active = bfDist === pair[0];
                       return h('button', {
@@ -49055,7 +51209,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 320 175', className: 'w-full h-auto rounded-xl',
                   style: { background: '#0f172a' },
                   role: 'img',
-                  'aria-label': 'Window collision blueprint showing ' + (bfWin === 'rule2x2' ? '2 by 2 inch exterior marker grid reducing strike hazard to ' : bfWin === 'hawks' ? 'two scattered hawk decals leaving wide strike gaps with hazard at ' : 'bare reflective glass reflecting sky and trees with hazard at ') + winRiskPct + ' percent.'
+                  'aria-label': __alloT(bfWin === 'rule2x2' ? 'stem.birdlab.a11y_window_blueprint_rule2x2' : bfWin === 'hawks' ? 'stem.birdlab.a11y_window_blueprint_hawks' : 'stem.birdlab.a11y_window_blueprint_bare', bfWin === 'rule2x2' ? 'Window collision blueprint showing 2 by 2 inch exterior marker grid reducing strike hazard to {pct} percent.' : bfWin === 'hawks' ? 'Window collision blueprint showing two scattered hawk decals leaving wide strike gaps with hazard at {pct} percent.' : 'Window collision blueprint showing bare reflective glass reflecting sky and trees with hazard at {pct} percent.').replace('{pct}', winRiskPct)
                 },
                   h('rect', { x: 24, y: 22, width: 176, height: 120, rx: 6, fill: '#1e3a5f', stroke: '#94a3b8', strokeWidth: 3 }),
                   // Reflected sky + Maine spruce silhouette inside window pane
@@ -49185,8 +51339,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-maine-spring-phenology.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Maine Spring Phenology CSV');
         }
@@ -49209,7 +51362,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Spring Phenology CER report');
         }
@@ -49230,7 +51383,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE MAINE SPRING PHENOLOGY & ARRIVAL-WAVE SIMULATOR ──
           h('section', {
             'data-spring-phenology-lab': 'true',
-            'aria-label': 'Interactive Maine Spring Phenology and Migration Mismatch Simulator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_maine_spring_phenology_and_migration_mismatc', "Interactive Maine Spring Phenology and Migration Mismatch Simulator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-emerald-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -49251,7 +51404,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Spring phenology presets and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_spring_phenology_presets_and_exports', "Spring phenology presets and exports") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Scenarios:'),
               h('button', { type: 'button', 'data-pheno-preset': 'cold', onClick: function() { applyPhenoPreset('cold'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-950' }, '❄️ 1970s Cold Spring'),
               h('button', { type: 'button', 'data-pheno-preset': 'normal', onClick: function() { applyPhenoPreset('normal'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950' }, '🌱 Historical Normal'),
@@ -49266,14 +51419,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'Maine Spring Temperature Anomaly: ' + (spTemp >= 0 ? '+' : '') + spTemp.toFixed(1) + '°C'),
                   h('input', {
                     id: 'spring-temp-slider', type: 'range', min: -3, max: 4, step: 0.5, value: spTemp,
-                    'aria-valuetext': (spTemp > 0 ? 'plus ' : spTemp < 0 ? 'minus ' : '') + Math.abs(spTemp).toFixed(1) + ' degrees Celsius',
+                    'aria-valuetext': __alloT(spTemp > 0 ? 'stem.birdlab.a11y_plus_degrees_c_vt' : spTemp < 0 ? 'stem.birdlab.a11y_minus_degrees_c_vt' : 'stem.birdlab.a11y_degrees_c_vt', spTemp > 0 ? 'plus {n} degrees Celsius' : spTemp < 0 ? 'minus {n} degrees Celsius' : '{n} degrees Celsius').replace('{n}', Math.abs(spTemp).toFixed(1)),
                     onChange: function(e) { setSpTemp(Number(e.target.value)); markPhenoXp(); },
                     className: 'w-full accent-emerald-700'
                   })
                 ),
                 h('div', null,
                   h('div', { className: 'text-xs font-extrabold text-slate-800 mb-1.5' }, 'Nocturnal Spring Migration Wind Nights:'),
-                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'Migration wind nights' },
+                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_migration_wind_nights', "Migration wind nights") },
                     [['headwind', '💨 North Headwinds (+4d delay)'], ['normal', '⚖️ Average Winds'], ['surge', '🚀 Warm SW Tailwinds (−4d)']].map(function(pair) {
                       var active = spWind === pair[0];
                       return h('button', {
@@ -49297,7 +51450,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', { className: 'flex items-center gap-1.5 shrink-0' },
                         h('span', { className: 'font-mono font-black text-emerald-950', 'data-pheno-arrival': r.bird.id + ':' + r.arrDay }, r.label),
                         bEnc && h('button', {
-                          type: 'button', 'aria-label': 'Open ' + r.bird.species + ' in Encyclopedia',
+                          type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_open_in_encyclopedia', 'Open {name} in Encyclopedia').replace('{name}', r.bird.species),
                           onClick: function() { openEncyclopedia(bEnc.id); },
                           className: 'px-2 py-0.5 rounded bg-teal-700 hover:bg-teal-800 text-white text-[0.6875rem] font-bold'
                         }, '📚')
@@ -49314,7 +51467,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 364 172', className: 'w-full h-auto rounded-xl',
                   style: { background: '#0f172a' },
                   role: 'img',
-                  'aria-label': 'Maine spring arrival phenology chart showing caterpillar peak on ' + dayToLabel(catPeakDay) + ' and Blackpoll Warbler arrival on ' + birdResults[3].label
+                  'aria-label': __alloT('stem.birdlab.a11y_spring_phenology_chart_aria', 'Maine spring arrival phenology chart showing caterpillar peak on {peak} and Blackpoll Warbler arrival on {warbler}').replace('{peak}', dayToLabel(catPeakDay)).replace('{warbler}', birdResults[3].label)
                 },
                   [[1, 'Mar 1'], [32, 'Apr 1'], [62, 'May 1'], [93, 'Jun 1']].map(function(mk) {
                     var mx = xForDay(mk[0]);
@@ -49352,7 +51505,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             months: [__alloT('stem.birdlab.sa_mar', 'MAR'), __alloT('stem.birdlab.sa_apr', 'APR'), __alloT('stem.birdlab.sa_may', 'MAY')],
             note: __alloT('stem.birdlab.sa_note', 'Sorted by arrival, not alphabetically, so the wave is visible: a thin early trickle of blackbirds and robins, then a broad pile-up in mid May when most insect-eaters arrive at once. Bars show the window each species is expected in, not a single date — arrival shifts with the season and with the weather.')
           }),
-          h('div', { className: 'flex flex-wrap gap-1.5 mb-2.5 items-center', role: 'group', 'aria-label': 'Filter Maine spring arrivals table by month' },
+          h('div', { className: 'flex flex-wrap gap-1.5 mb-2.5 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_filter_maine_spring_arrivals_table_by_month', "Filter Maine spring arrivals table by month") },
             h('span', { className: 'text-xs font-extrabold text-slate-700 mr-1' }, 'Filter arrival wave:'),
             [['all', 'All (' + SPRING_ARRIVALS.length + ')'], ['march', 'Early March'], ['april', 'April Wave'], ['may', 'Mid-May Peak']].map(function(pair) {
               var active = spFilter === pair[0];
@@ -49378,7 +51531,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', { className: 'flex items-center gap-1.5 flex-wrap' },
                         h('span', null, s.species),
                         sEnc && h('button', {
-                          type: 'button', 'aria-label': 'Open ' + s.species + ' in Encyclopedia',
+                          type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_open_in_encyclopedia', 'Open {name} in Encyclopedia').replace('{name}', s.species),
                           onClick: function() { openEncyclopedia(sEnc.id); },
                           className: 'px-1.5 py-0.5 rounded bg-teal-700 hover:bg-teal-800 text-white text-[0.6875rem] font-bold'
                         }, '📚')
@@ -49490,8 +51643,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-maine-nocturnal-radar.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported Maine Nocturnal Radar CSV');
         }
@@ -49511,7 +51663,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Nocturnal Radar CER report');
         }
@@ -49525,7 +51677,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE NOCTURNAL MIGRATION RADAR (NEXRAD) & FLIGHT-CALL LAB ──
           h('section', {
             'data-night-radar-lab': 'true',
-            'aria-label': 'Interactive Maine Nocturnal Migration Radar and Flight-Call Bioacoustics Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_maine_nocturnal_migration_radar_and_flight_c', "Interactive Maine Nocturnal Migration Radar and Flight-Call Bioacoustics Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-indigo-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -49546,7 +51698,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Nocturnal radar presets and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_nocturnal_radar_presets_and_exports', "Nocturnal radar presets and exports") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Nights:'),
               h('button', { type: 'button', 'data-night-preset': 'peak', onClick: function() { applyNightPreset('peak'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950' }, '🌌 Peak Sept NW Flight (Dark Sky)'),
               h('button', { type: 'button', 'data-night-preset': 'skyglow', onClick: function() { applyNightPreset('skyglow'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-950' }, '💡 Low-Cloud Bright City Trap'),
@@ -49556,7 +51708,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4 items-start' },
               h('div', { className: 'space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200' },
-                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': 'Migration season' },
+                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_migration_season', "Migration season") },
                   h('span', { className: 'text-xs font-extrabold text-slate-800 mr-1' }, 'Season:'),
                   [['spring', '🌱 Spring (Northbound)'], ['fall', '🍂 Fall (Southbound)']].map(function(pair) {
                     var active = nrSeason === pair[0];
@@ -49567,7 +51719,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }, pair[1]);
                   })
                 ),
-                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': 'Aloft wind direction' },
+                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_aloft_wind_direction', "Aloft wind direction") },
                   h('span', { className: 'text-xs font-extrabold text-slate-800 mr-1' }, 'Wind:'),
                   [['tail', '🚀 Tailwind'], ['calm', '⚖️ Light/Calm'], ['head', '🛑 Headwind']].map(function(pair) {
                     var active = nrWind === pair[0];
@@ -49578,7 +51730,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }, pair[1]);
                   })
                 ),
-                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': 'Sky and ceiling condition' },
+                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_sky_and_ceiling_condition', "Sky and ceiling condition") },
                   h('span', { className: 'text-xs font-extrabold text-slate-800 mr-1' }, 'Sky:'),
                   [['clear', '✨ Clear'], ['overcast', '☁️ Low Overcast'], ['rain', '🌧️ Rain/Fog']].map(function(pair) {
                     var active = nrSky === pair[0];
@@ -49589,7 +51741,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }, pair[1]);
                   })
                 ),
-                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': 'City skyglow lighting' },
+                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_city_skyglow_lighting', "City skyglow lighting") },
                   h('span', { className: 'text-xs font-extrabold text-slate-800 mr-1' }, 'City Lights:'),
                   [['bright', '💡 Bright Skyline'], ['dark', '🌑 Lights Out Maine']].map(function(pair) {
                     var active = nrLights === pair[0];
@@ -49613,12 +51765,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', { className: 'flex items-center gap-1 shrink-0' },
                         h('button', {
                           type: 'button', 'data-night-play': nc.id,
-                          'aria-label': 'Hear ' + nc.species + ' nocturnal voice',
+                          'aria-label': __alloT('stem.birdlab.a11y_hear_nocturnal_voice', 'Hear {name} nocturnal voice').replace('{name}', nc.species),
                           onClick: function() { playNightCall(nc); },
                           className: 'px-2 py-1 rounded text-[0.6875rem] font-bold text-white ' + (nrPlaying === nc.id ? 'bg-rose-700' : 'bg-indigo-800 hover:bg-indigo-900')
                         }, nrPlaying === nc.id ? '■' : '▶'),
                         spEnc && h('button', {
-                          type: 'button', 'aria-label': 'Open ' + nc.species + ' in Encyclopedia',
+                          type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_open_in_encyclopedia', 'Open {name} in Encyclopedia').replace('{name}', nc.species),
                           onClick: function() { openEncyclopedia(spEnc.id); },
                           className: 'px-2 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[0.6875rem] font-bold'
                         }, '📚')
@@ -49634,7 +51786,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 320 190', className: 'w-full h-auto rounded-xl',
                   style: { background: '#020617' },
                   role: 'img',
-                  'aria-label': 'Simulated KGYX Gray Maine NEXRAD radar scope showing ' + (birdsAloft / 1000000).toFixed(2) + ' million birds aloft at ' + dbz + ' dBZ with ' + lightRisk + ' city skyglow risk.'
+                  'aria-label': __alloT('stem.birdlab.a11y_nexrad_radar_aria', 'Simulated KGYX Gray Maine NEXRAD radar scope showing {millions} million birds aloft at {dbz} dBZ with {risk} city skyglow risk.').replace('{millions}', (birdsAloft / 1000000).toFixed(2)).replace('{dbz}', dbz).replace('{risk}', lightRisk)
                 },
                   // Concentric NEXRAD range rings
                   [24, 48, 72].map(function(rr) {
@@ -49839,8 +51991,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var url = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = url; a.download = 'birdlab-avian-epidemiology-sir.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            var _okD = false; try { document.body.appendChild(a); a.click(); _okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, _okD ? 1000 : 0); }
           } catch (_e) {}
           announce('Exported 30-day Avian SIR Epidemiology CSV');
         }
@@ -49868,7 +52019,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '</body></html>';
           try {
             var w = window.open('', '_blank', 'width=880,height=720');
-            if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
+            if (w && w.document) { try { w.opener = null; } catch (_) {} w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function() { try { w.print(); } catch (_p) {} }, 200); }
           } catch (_e) {}
           announce('Opened printable Avian Epidemiology CER report');
         }
@@ -49887,7 +52038,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE AVIAN EPIDEMIOLOGY & FEEDER OUTBREAK SIMULATOR (SIR / Re) ──
           h('section', {
             'data-epidemiology-lab': 'true',
-            'aria-label': 'Interactive Avian Epidemiology and Feeder Outbreak SIR Simulator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_avian_epidemiology_and_feeder_outbreak_sir_s', "Interactive Avian Epidemiology and Feeder Outbreak SIR Simulator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-rose-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -49905,7 +52056,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, '📚 ' + pInfo.focal)
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Choose Maine avian pathogen scenario' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_choose_maine_avian_pathogen_scenario', "Choose Maine avian pathogen scenario") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Pathogen:'),
               Object.keys(EPI_PATHOGENS).map(function(pid) {
                 var p = EPI_PATHOGENS[pid];
@@ -49918,7 +52069,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, p.shortName + ' (R₀ ' + p.baseR0 + ')');
               })
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Biosecurity presets and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_biosecurity_presets_and_exports', "Biosecurity presets and exports") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Presets:'),
               h('button', { type: 'button', 'data-epi-preset': 'unmitigated', onClick: function() { applyEpiPreset('unmitigated'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-950' }, '⚠️ Crowded Uncleaned'),
               h('button', { type: 'button', 'data-epi-preset': 'bleach', onClick: function() { applyEpiPreset('bleach'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950' }, '🧼 Weekly Bleach Only'),
@@ -49930,7 +52081,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200' },
                 h('div', null,
                   h('div', { className: 'text-xs font-extrabold text-slate-800 mb-1.5' }, 'Flock / Feeder Density (contact rate β):'),
-                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'Flock crowding level' },
+                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_flock_crowding_level', "Flock crowding level") },
                     [['low', 'Low (0.65×)'], ['med', 'Medium (1.0×)'], ['high', 'High Crowding (1.35×)']].map(function(pair) {
                       var active = epCrowd === pair[0];
                       return h('button', {
@@ -49984,7 +52135,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 364 166', className: 'w-full h-auto rounded-xl',
                   style: { background: '#0f172a' },
                   role: 'img',
-                  'aria-label': '30-day SIR outbreak simulation for ' + pInfo.shortName + ': Effective Re ' + rEff.toFixed(2) + ', peak active infection ' + sirSeries.peakPct + ' percent, ' + sirSeries.protectedPct + ' percent protected at day 30.'
+                  'aria-label': __alloT('stem.birdlab.a11y_sir_outbreak_aria', '30-day SIR outbreak simulation for {name}: Effective Re {reff}, peak active infection {peak} percent, {prot} percent protected at day 30.').replace('{name}', pInfo.shortName).replace('{reff}', rEff.toFixed(2)).replace('{peak}', sirSeries.peakPct).replace('{prot}', sirSeries.protectedPct)
                 },
                   [20, 49, 78, 107, 136].map(function(gy, gi) {
                     var pct = 100 - gi * 25;
@@ -50185,7 +52336,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             viewBox: '0 0 240 66', className: 'w-full h-auto rounded-lg',
             style: { background: '#0f172a', maxWidth: 280 },
             role: 'img',
-            'aria-label': (hideLabel ? 'Mystery bird voice spectrogram contour' : typeName + ' voice spectrogram contour') + ' (' + sk.band + ')'
+            'aria-label': (hideLabel ? __alloT('stem.birdlab.a11y_mystery_spectrogram_aria', 'Mystery bird voice spectrogram contour ({band})') : __alloT('stem.birdlab.a11y_type_spectrogram_aria', '{type} voice spectrogram contour ({band})').replace('{type}', typeName)).replace('{band}', sk.band)
           },
             [14, 30, 46].map(function(gy) { return h('line', { key: gy, x1: 8, y1: gy, x2: 232, y2: gy, stroke: '#1e293b', strokeWidth: 1 }); }),
             sk.notes.map(function(n, ni) {
@@ -50229,7 +52380,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.bird_voice_types_categorize_sounds', '🎵 Bird Voice Types — Categorize Sounds'), menuLabel: __alloT('stem.birdlab.menu_99', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.12_categories_of_bird_sounds_whistled_', '12 categories of bird sounds — whistled, buzzed, repeated phrase, jumble, trill, mournful, liquid, insect-like, mechanical, cackle, caw, hoot.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Bird Voice Types mode', 'data-voice-types-lab': 'true' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_bird_voice_types_mode', "Bird Voice Types mode"), 'data-voice-types-lab': 'true' },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': vtTab === 'explore' ? 'true' : 'false',
               'data-voice-tab': 'explore',
@@ -50491,11 +52642,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: 17, color: '#f8fafc', fontWeight: 900 } }, value),
             sub ? h('div', { style: { fontSize: 11, color: muted } }, sub) : null);
         };
-        var sliders = [
-          { k: 'massG', id: 'wh-mass', l: __alloT('stem.birdlab.wl_mass', 'Body mass'), r: W.RANGE.mass, v: iq.massG, txt: W.fmtMass(iq.massG), log: true },
-          { k: 'areaCm2', id: 'wh-area', l: __alloT('stem.birdlab.wl_area', 'Wing area (both wings + the body between)'), r: W.RANGE.area, v: iq.areaCm2, txt: W.fmtArea(iq.areaCm2), log: true },
-          { k: 'ar', id: 'wh-ar', l: __alloT('stem.birdlab.wl_ar', 'Aspect ratio (span² ÷ area)'), r: W.RANGE.ar, v: iq.ar, txt: iq.ar.toFixed(1), log: false }
-        ];
+        var sliders = useMemo(function() {
+          return [
+            { k: 'massG', id: 'wh-mass', l: __alloT('stem.birdlab.wl_mass', 'Body mass'), r: W.RANGE.mass, v: iq.massG, txt: W.fmtMass(iq.massG), log: true },
+            { k: 'areaCm2', id: 'wh-area', l: __alloT('stem.birdlab.wl_area', 'Wing area (both wings + the body between)'), r: W.RANGE.area, v: iq.areaCm2, txt: W.fmtArea(iq.areaCm2), log: true },
+            { k: 'ar', id: 'wh-ar', l: __alloT('stem.birdlab.wl_ar', 'Aspect ratio (span² ÷ area)'), r: W.RANGE.ar, v: iq.ar, txt: iq.ar.toFixed(1), log: false }
+          ];
+        }, [iq.massG, iq.areaCm2, iq.ar]);
         var present = W.FLY.concat(['custom']).filter(function(f) { return log.some(function(e) { return (e.fly || 'custom') === f; }); });
         var liftCurrent={name:bird?bird.name:'Your design',massKg:massKg,areaM2:areaM2,ar:iq.ar};
         var liftModels=[{key:'current',label:'A · Current design',model:liftCurrent,color:'#63dbc4'}];
@@ -50591,19 +52744,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               __alloT('stem.birdlab.wl_too_wide', 'Wider than any living bird: the longest wings measured, a Wandering Albatross\'s, span about 3.6 m.')) : null,
             h('p', { style: { fontSize: 11, color: muted, margin: '0 0 12px 0', lineHeight: 1.45 } },
               __alloT('stem.birdlab.wl_threshold_note', 'Model lift threshold: the speed where lift capacity equals weight under the assumed air density (1.225 kg/m³) and maximum lift coefficient (1.6). This is not a measured minimum flight speed or a model of flapping.')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 12 } },
-              sliders.map(function(s) {
-                var pos = s.log ? W.toPos(s.v, s.r) : s.v;
-                return h('div', { key: s.k },
-                  h('label', { htmlFor: s.id, style: { display: 'block', fontSize: 12, fontWeight: 700, color: '#cbd5e1', marginBottom: 4 } },
-                    s.l + ': ', h('span', { style: { color: '#67e8f9', fontFamily: 'monospace' } }, s.txt)),
-                  h('input', { id: s.id, type: 'range', min: s.log ? 0 : s.r[0], max: s.log ? 1000 : s.r[1], step: s.log ? 1 : 0.1, value: pos, 'aria-valuetext': s.txt,
-                    onChange: function(e) {
-                      var raw = parseFloat(e.target.value), p = { pick: null };
-                      p[s.k] = s.log ? W.fromPos(raw, s.r) : raw;
-                      setIQ(p);
-                    }, style: { width: '100%' } }));
-              })),
+            h('details', { className: 'birdlab-inspector-drawer birdlab-inspector-drawer--dark', 'data-birdlab-inspector-drawer': 'wing-sliders', open: true, style: { marginBottom: 12 } },
+              h('summary', { style: { minHeight: 44 } }, 'Wing Mass, Area & Aspect Ratio Sliders (3)'),
+              h('div', { className: 'birdlab-inspector-drawer-body' },
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 } },
+                  sliders.map(function(s) {
+                    var pos = s.log ? W.toPos(s.v, s.r) : s.v;
+                    return h('div', { key: s.k },
+                      h('label', { htmlFor: s.id, style: { display: 'block', fontSize: 12, fontWeight: 700, color: '#cbd5e1', marginBottom: 4 } },
+                        s.l + ': ', h('span', { style: { color: '#67e8f9', fontFamily: 'monospace' } }, s.txt)),
+                      h('input', { id: s.id, type: 'range', min: s.log ? 0 : s.r[0], max: s.log ? 1000 : s.r[1], step: s.log ? 1 : 0.1, value: pos, 'aria-valuetext': s.txt,
+                        onChange: function(e) {
+                          var raw = parseFloat(e.target.value), p = { pick: null };
+                          p[s.k] = s.log ? W.fromPos(raw, s.r) : raw;
+                          setIQ(p);
+                        }, style: { width: '100%' } }));
+                  })))),
             liftExplorer(),
             h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 } },
               h('button', { type: 'button', onClick: logThis, 'data-wl-log': 'true',

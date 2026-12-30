@@ -1,3 +1,12 @@
+function _ensureUiModalsA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-ui-modals-a11y-css')) return;
+  var st = document.createElement('style');
+  st.id = 'allo-ui-modals-a11y-css';
+  st.textContent = "[data-ui-modals-surface] :where(button,summary,input,select,textarea,a,[role=\"button\"],[role=\"tab\"]){touch-action:manipulation}[data-um-end=\"4\"]{inset-inline-end:1rem}:is(.theme-dark,[data-reading-theme=\"dark\"]) [data-ui-modals-surface] :focus-visible{outline:2px solid #818cf8 !important;outline-offset:2px !important}:is(.theme-dark,[data-reading-theme=\"dark\"]) [data-ui-modals-surface] button:is(:disabled,[aria-disabled=\"true\"]){background-color:#1e293b !important;color:#cbd5e1 !important;border:2px dashed #64748b !important;opacity:1 !important;cursor:not-allowed !important;box-shadow:none !important}:is(.theme-dark,[data-reading-theme=\"dark\"]) [data-ui-modals-surface] button:is(:disabled,[aria-disabled=\"true\"]) *{color:#cbd5e1 !important}:is(.theme-dark,[data-reading-theme=\"dark\"]) [data-ui-modals-surface] :where(input,select,textarea):disabled{background-color:#1e293b !important;color:#cbd5e1 !important;border-color:#64748b !important;opacity:1 !important}:is(.theme-dark,[data-reading-theme=\"dark\"]) [data-ui-modals-surface] :where(input,textarea)::placeholder{color:#94a3b8 !important}:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] button:is(:disabled,[aria-disabled=\"true\"]),:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] button:is(:disabled,[aria-disabled=\"true\"]):hover{background-color:#000000 !important;background-image:none !important;color:#e2e8f0 !important;border:2px dashed #94a3b8 !important;opacity:1 !important;cursor:not-allowed !important;box-shadow:none !important}:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] button:is(:disabled,[aria-disabled=\"true\"]) *,:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] button:is(:disabled,[aria-disabled=\"true\"]):hover *{color:#e2e8f0 !important}:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] button:hover:not(:disabled):not([aria-disabled=\"true\"]){background-color:#00ff00 !important;background-image:none !important;color:#000000 !important}:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] button:hover:not(:disabled):not([aria-disabled=\"true\"]) *{color:#000000 !important}:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] :where(input,textarea)::placeholder{color:#cbd5e1 !important}@media print{[data-allo-ui-modal],[data-ui-modals-surface]{display:none !important}}";
+  document.head.appendChild(st);
+}
+try { _ensureUiModalsA11yCss(); } catch (_) {}
 // ui_modals_source.jsx — StudentQuizOverlay, TeacherGate, RoleSelectionModal, StudentEntryModal, StudentWelcomeModal
 // Extracted from AlloFlowANTI.txt for CDN modularization
 
@@ -125,6 +134,11 @@ var UI_MODAL_A11Y_STYLES = `
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+  }
+  @media print {
+    [data-allo-ui-modal] {
+      display: none !important;
     }
   }
   [data-allo-ui-modal="role-selection"] {
@@ -498,7 +512,7 @@ const LiveAdvancedQuizResponse = React.memo(({
           });
       }
   };
-  const sharedButtonClass = 'min-h-11 rounded-xl border px-4 py-3 text-left text-sm font-bold transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60';
+  const sharedButtonClass = 'min-h-11 rounded-xl border px-4 py-3 text-start text-sm font-bold transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60';
   const submitButtonClass = 'min-h-11 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-black text-white shadow-lg hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50';
 
   if (questionType === 'fill-blank' || questionType === 'short-answer' || questionType === 'self-explanation') {
@@ -523,7 +537,7 @@ const LiveAdvancedQuizResponse = React.memo(({
           sendAnswer({ text, status });
       };
       return (
-          <div className="mt-8 w-full max-w-3xl rounded-3xl border border-white/20 bg-white/10 p-5 text-left shadow-xl" data-live-response-type={questionType}>
+          <div className="mt-8 w-full max-w-3xl rounded-3xl border border-white/20 bg-white/10 p-5 text-start shadow-xl" data-live-response-type={questionType}>
               {crisisAlert && (
                   <p role="alert" className="mb-3 rounded-xl border border-amber-300 bg-amber-950/90 px-4 py-3 text-sm font-semibold text-amber-100">
                       {crisisAlert}
@@ -611,7 +625,7 @@ const LiveAdvancedQuizResponse = React.memo(({
           sendAnswer({ text: rawText + (unit ? ' ' + unit : ''), numericValue, unit, valueCorrect, unitCorrect, status, score });
       };
       return (
-          <div className="mt-8 w-full max-w-3xl rounded-3xl border border-white/20 bg-white/10 p-5 text-left shadow-xl" data-live-response-type={questionType}>
+          <div className="mt-8 w-full max-w-3xl rounded-3xl border border-white/20 bg-white/10 p-5 text-start shadow-xl" data-live-response-type={questionType}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                   <label className="block text-sm font-bold text-white">
                       {(t('quiz.live_student.numeric_answer') || 'Numeric answer')}
@@ -685,7 +699,7 @@ const LiveAdvancedQuizResponse = React.memo(({
                               onClick={() => toggle(index)}
                               className={`${sharedButtonClass} ${active ? 'border-yellow-300 bg-yellow-300 text-indigo-950 ring-4 ring-yellow-200/30' : 'border-white/30 bg-white text-slate-900 hover:border-indigo-300'}`}
                           >
-                              <span aria-hidden="true" className="mr-2">{active ? '✓' : '□'}</span>{liveQuizMd().inline(option)}
+                              <span aria-hidden="true" className="me-2">{active ? '✓' : '□'}</span>{liveQuizMd().inline(option)}
                           </button>
                       );
                   })}
@@ -729,13 +743,13 @@ const LiveAdvancedQuizResponse = React.memo(({
                       onClick={() => patchDraft({ [field]: index })}
                       className={`${sharedButtonClass} ${selectedIndex === index ? 'border-yellow-300 bg-yellow-300 text-indigo-950' : 'border-white/30 bg-white text-slate-900'}`}
                   >
-                      {selectedIndex === index && <span aria-hidden="true" className="mr-1.5">✓</span>}{String.fromCharCode(65 + index)}. {liveQuizMd().inline(option)}
+                      {selectedIndex === index && <span aria-hidden="true" className="me-1.5">✓</span>}{String.fromCharCode(65 + index)}. {liveQuizMd().inline(option)}
                   </button>
               ))}
           </div>
       );
       return (
-          <div className="mt-8 w-full max-w-4xl space-y-5 rounded-3xl border border-white/20 bg-white/10 p-5 text-left shadow-xl" data-live-response-type={questionType}>
+          <div className="mt-8 w-full max-w-4xl space-y-5 rounded-3xl border border-white/20 bg-white/10 p-5 text-start shadow-xl" data-live-response-type={questionType}>
               <fieldset>
                   <legend className="mb-2 text-sm font-black text-white">{(t('quiz.live_student.part1') || 'Part 1 — Choose the best answer')}</legend>
                   {renderChoiceGrid(answerOptions, draft.answerIdx, 'answerIdx', true)}
@@ -819,7 +833,7 @@ const LiveAdvancedQuizResponse = React.memo(({
           sendAnswer({ verifyAnswer: draft.verifyAnswer, clickedIdx: draft.clickedIdx, orderAnswer: orderAnswer.slice(), principleAnswer, score: rawScore, status });
       };
       return (
-          <div className="mt-8 w-full max-w-4xl rounded-3xl border border-white/20 bg-white/10 p-5 text-left shadow-xl" data-live-response-type={questionType}>
+          <div className="mt-8 w-full max-w-4xl rounded-3xl border border-white/20 bg-white/10 p-5 text-start shadow-xl" data-live-response-type={questionType}>
               <ol className="space-y-2">
                   {displayedItems.map((item, index) => (
                       <li key={index}>
@@ -911,7 +925,7 @@ const LiveAdvancedQuizResponse = React.memo(({
           sendAnswer({ clickedPairIdx: draft.clickedPairIdx, partnerAnswer, score, status });
       };
       return (
-          <div className="mt-8 w-full max-w-4xl rounded-3xl border border-white/20 bg-white/10 p-5 text-left shadow-xl" data-live-response-type={questionType}>
+          <div className="mt-8 w-full max-w-4xl rounded-3xl border border-white/20 bg-white/10 p-5 text-start shadow-xl" data-live-response-type={questionType}>
               {crisisAlert && (
                   <p role="alert" className="mb-3 rounded-xl border border-amber-300 bg-amber-950/90 px-4 py-3 text-sm font-semibold text-amber-100">
                       {crisisAlert}
@@ -928,7 +942,7 @@ const LiveAdvancedQuizResponse = React.memo(({
                           onClick={() => choosePair(index)}
                           className={`${sharedButtonClass} grid w-full grid-cols-2 gap-4 ${draft.clickedPairIdx === index ? 'border-yellow-300 bg-yellow-300 text-indigo-950' : 'border-white/30 bg-white text-slate-900'}`}
                       >
-                          <span>{draft.clickedPairIdx === index && <span aria-hidden="true" className="mr-1.5">✓</span>}{liveQuizMd().inline(pair.left)}</span><span><span aria-hidden="true">↔ </span>{liveQuizMd().inline(pair.right)}</span>
+                          <span>{draft.clickedPairIdx === index && <span aria-hidden="true" className="me-1.5">✓</span>}{liveQuizMd().inline(pair.left)}</span><span><span aria-hidden="true">↔ </span>{liveQuizMd().inline(pair.right)}</span>
                       </button>
                   ))}
               </div>
@@ -1244,7 +1258,7 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
           <button
               type="button"
               onClick={() => setIsLocallyDismissed(false)}
-              className="fixed bottom-4 right-4 z-[1000] min-h-11 rounded-xl bg-indigo-700 px-4 py-3 font-bold text-white shadow-2xl"
+              data-um-end="4" className="fixed bottom-4 end-4 z-[1000] min-h-11 rounded-xl bg-indigo-700 px-4 py-3 font-bold text-white shadow-2xl"
               data-allo-ui-modal="student-quiz-return"
           >
               {(t('quiz.live_student.return_to_quiz') || 'Return to live quiz')}
@@ -1290,12 +1304,26 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
     <div
         ref={quizRef}
         className={`fixed inset-0 z-[1000] ${styles.bg} flex flex-col animate-in slide-in-from-bottom duration-500 text-white font-sans motion-reduce:animate-none motion-reduce:transition-none`}
-        role="dialog"
+        data-ui-modals-surface="live-quiz" role="dialog"
         aria-modal="true"
         aria-labelledby="student-quiz-title"
         aria-describedby="student-quiz-question"
         data-allo-ui-modal="student-quiz"
         data-help-key="quiz_student_overlay"
+        onKeyDown={(e) => {
+            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
+            if (e.key !== 'Escape') return;
+            try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) { e.stopPropagation(); return; } } catch (_) {}
+            const openDetails = e.target && typeof e.target.closest === 'function' ? e.target.closest('details[open]') : null;
+            if (openDetails && e.currentTarget.contains(openDetails)) {
+                e.preventDefault();
+                e.stopPropagation();
+                openDetails.open = false;
+                const sum = openDetails.querySelector(':scope > summary');
+                if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+            }
+        }}
     >
         <style>{UI_MODAL_A11Y_STYLES}</style>
         {submitError && (
@@ -1303,7 +1331,7 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                 {submitError}
             </p>
         )}
-        <div ref={headerRef} style={botReserve ? { paddingRight: botReserve } : undefined} className="p-4 flex flex-wrap gap-3 justify-between items-start bg-black/20 backdrop-blur-md border-b border-white/10 shrink-0">
+        <div ref={headerRef} style={botReserve ? { paddingInlineEnd: botReserve } : undefined} className="p-4 flex flex-wrap gap-3 justify-between items-start bg-black/20 backdrop-blur-md border-b border-white/10 shrink-0">
             {/* A floor, so a narrow header wraps instead of crushing the title. */}
             <div className="min-w-0 flex-1" style={{ minWidth: '9rem' }}>
                 <h2 id="student-quiz-title" className={`font-black text-lg sm:text-xl uppercase tracking-wide ${styles.accent} flex items-center gap-2 drop-shadow-md`} data-help-key="quiz_student_mode_header">
@@ -1315,13 +1343,13 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                     })()}</span>
                 </h2>
                 {teamColor && (
-                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded uppercase mt-2 inline-block shadow-sm ${getTeamBadgeColor(teamColor)}`}>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded uppercase mt-2 inline-block shadow-sm ${getTeamBadgeColor(teamColor)}`}>
                         {t('quiz.team_label', { color: teamColor })}
                     </span>
                 )}
             </div>
              <div className="flex flex-col items-end">
-                <span className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">{t('quiz.question_label')}</span>
+                <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">{t('quiz.question_label')}</span>
                 <span className="text-3xl font-mono font-black text-white leading-none">
                     {receiptQuestionIndex + 1} <span className="text-lg text-white/80">/ {generatedContent?.data?.questions?.length || 0}</span>
                 </span>
@@ -1359,7 +1387,7 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
             );
         })()}
         <div className="flex-grow min-h-0 flex flex-col items-center justify-start p-4 sm:p-6 text-center overflow-y-auto">
-            {battleEnded && <section aria-label={(t('quiz.live_student.battle_result') || 'Battle result')} className="mb-5 w-full max-w-3xl shrink-0 rounded-2xl border border-indigo-300 bg-indigo-950 p-5 text-left">
+            {battleEnded && <section aria-label={(t('quiz.live_student.battle_result') || 'Battle result')} className="mb-5 w-full max-w-3xl shrink-0 rounded-2xl border border-indigo-300 bg-indigo-950 p-5 text-start">
                 <h3 className="text-2xl font-black text-white"><span role="status" aria-live="polite">{phase === 'boss-defeated' ? (t('quiz.live_student.class_victory') || 'Class victory!') : phase === 'battle-complete' ? (t('quiz.live_student.battle_complete') || 'Battle complete') : (t('quiz.live_student.regroup') || 'A chance to regroup')}</span></h3>
                 <p className="mt-2 text-sm leading-relaxed text-indigo-100">{bossStats?.endReason === 'no-scored-items' ? (t('quiz.live_student.end_no_scored') || 'These questions were for discussion or teacher review. No battle score was assigned.') : bossStats?.endReason === 'questions-complete' ? (t('quiz.live_student.end_questions_complete') || 'All questions are complete. The result compares the percentage of health remaining; ties favor the class.') : phase === 'boss-defeated' ? (t('quiz.live_student.end_victory') || 'Your class defeated the monster together.') : (t('quiz.live_student.end_regroup') || 'Use the explanation below to plan your next attempt together.')}</p>
                 <p className="mt-2 text-sm text-indigo-100">{(t('quiz.live_student.end_review_last') || 'Review the last question below. Your teacher can restart the battle.')}</p>
@@ -1436,7 +1464,7 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                              </div>
                          )}
                          {bossGmEventText && <p role="status" aria-live="polite" className="mt-2 rounded-lg border border-amber-400/40 bg-amber-950/70 p-2 text-center text-xs font-bold text-amber-100"><span aria-hidden="true">🎲 </span>{t('concept_quest.boss_teacher_gm', { event: bossGmEventText })}</p>}
-                         {isRevealed && bossStats.roundFeedback && <details className="mt-2 rounded-lg bg-slate-800 p-2 text-left text-xs text-slate-200"><summary className="min-h-11 flex items-center cursor-pointer font-bold">{bossStats.roundFeedback.scoringPaused ? (t('quiz.live_student.battle_scoring_paused') || 'Battle scoring paused') : t('concept_quest.boss_round_recap', { accuracy: bossStats.roundFeedback.accuracy })}</summary>{bossStats.roundFeedback.explanation ? <div className="mt-1">{liveQuizMd().block(bossStats.roundFeedback.explanation)}</div> : <p className="mt-1">{t('concept_quest.boss_discuss_evidence')}</p>}</details>}
+                         {isRevealed && bossStats.roundFeedback && <details className="mt-2 rounded-lg bg-slate-800 p-2 text-start text-xs text-slate-200"><summary className="min-h-11 flex items-center cursor-pointer font-bold">{bossStats.roundFeedback.scoringPaused ? (t('quiz.live_student.battle_scoring_paused') || 'Battle scoring paused') : t('concept_quest.boss_round_recap', { accuracy: bossStats.roundFeedback.accuracy })}</summary>{bossStats.roundFeedback.explanation ? <div className="mt-1">{liveQuizMd().block(bossStats.roundFeedback.explanation)}</div> : <p className="mt-1">{t('concept_quest.boss_discuss_evidence')}</p>}</details>}
                      </div>
                 </div>
                 );
@@ -1445,7 +1473,7 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                 <section
                     aria-label={(t('quiz.live_student.team_scoreboard_aria') || 'Team scoreboard')}
                     data-live-team-scoreboard="true"
-                    className="mb-5 w-full max-w-2xl shrink-0 rounded-2xl border border-white/15 bg-black/30 p-3 text-left shadow-lg"
+                    className="mb-5 w-full max-w-2xl shrink-0 rounded-2xl border border-white/15 bg-black/30 p-3 text-start shadow-lg"
                 >
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {['Red', 'Blue', 'Green', 'Yellow'].map((team) => {
@@ -1458,10 +1486,10 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                                     data-live-team-card={team}
                                     className={`rounded-xl px-3 py-2 text-center ${getTeamBadgeColor(team)} ${isMine ? 'ring-2 ring-white shadow-md' : 'opacity-90'}`}
                                 >
-                                    <div className="text-[11px] font-black uppercase tracking-wider">{t(`quiz.teams.${team.toLowerCase()}`)}</div>
+                                    <div className="text-xs font-black uppercase tracking-wider">{t(`quiz.teams.${team.toLowerCase()}`)}</div>
                                     <div className="text-base font-mono font-black">{fillLiveCopy(t('quiz.live_student.team_points', { points: score }) || '{points} pts', { points: score })}</div>
                                     {isRevealed && roundPts > 0 && (
-                                        <div className="mt-0.5 text-[11px] font-bold">{fillLiveCopy(t('quiz.live_student.team_round_gain', { points: roundPts }) || '+{points} this round', { points: roundPts })}</div>
+                                        <div className="mt-0.5 text-xs font-bold">{fillLiveCopy(t('quiz.live_student.team_round_gain', { points: roundPts }) || '+{points} this round', { points: roundPts })}</div>
                                     )}
                                 </div>
                             );
@@ -1541,7 +1569,7 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                     );
                   })}
                 </div>
-                <p className="mt-4 text-center text-[11px] md:text-xs text-white/80 italic">
+                <p className="mt-4 text-center text-xs text-white/80 italic">
                   {t('quiz.no_right_answer') || 'There are no right or wrong answers here.'}
                 </p>
               </div>
@@ -1621,7 +1649,7 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                                 `}>
                                     {letter}
                                 </div>
-                                <div className="flex flex-col items-start gap-1 text-left leading-tight">
+                                <div className="flex flex-col items-start gap-1 text-start leading-tight">
                                     <span>{liveQuizMd().inline(option)}</span>
                                     {showTranslated && currentQuestion?.options_en?.[idx] && (
                                         <span className="text-xs opacity-60 font-normal italic">
@@ -1631,18 +1659,18 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                                 </div>
                             </div>
                             {isSelected && !isRevealed && (
-                                <div className="absolute top-2 right-2 text-indigo-900 animate-in motion-reduce:animate-none zoom-in duration-300" aria-hidden="true">
+                                <div className="absolute top-2 end-2 text-indigo-900 animate-in motion-reduce:animate-none zoom-in duration-300" aria-hidden="true">
                                     <CheckCircle2 size={24} aria-hidden="true" className="fill-white"/>
                                 </div>
                             )}
                             {isRevealed && !isUnscoredLiveQuestion && idx === correctAnswerIndex && (
-                                <div data-option-reveal-state="correct" className="absolute top-2 right-2 text-white animate-in motion-reduce:animate-none zoom-in duration-300">
+                                <div data-option-reveal-state="correct" className="absolute top-2 end-2 text-white animate-in motion-reduce:animate-none zoom-in duration-300">
                                     <CheckCircle2 size={24} aria-hidden="true" />
                                     {deliveryStatus !== 'receipt' && <span className="sr-only">{t('quiz.live_student.response_correct') || 'Correct response.'}</span>}
                                 </div>
                             )}
                              {isRevealed && !isUnscoredLiveQuestion && isSelected && idx !== correctAnswerIndex && (
-                                <div data-option-reveal-state="incorrect" className="absolute top-2 right-2 text-white animate-in motion-reduce:animate-none zoom-in duration-300">
+                                <div data-option-reveal-state="incorrect" className="absolute top-2 end-2 text-white animate-in motion-reduce:animate-none zoom-in duration-300">
                                     <XCircle size={24} aria-hidden="true" />
                                     {deliveryStatus !== 'receipt' && <span className="sr-only">{t('quiz.live_student.response_incorrect') || 'This response needs another look.'}</span>}
                                 </div>
@@ -1654,7 +1682,7 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
             )}
             {phase === 'answering' && hasAnswered && confidenceEnabled && (
                 <fieldset
-                    className="mt-6 w-full max-w-2xl rounded-2xl border border-cyan-300/50 bg-cyan-950/60 px-5 py-4 text-left shadow-xl"
+                    className="mt-6 w-full max-w-2xl rounded-2xl border border-cyan-300/50 bg-cyan-950/60 px-5 py-4 text-start shadow-xl"
                     data-live-confidence-policy="true"
                 >
                     <legend className="px-2 text-sm font-black text-white">{(t('quiz.live_student.confidence_legend') || 'How sure were you?')}</legend>
@@ -1675,11 +1703,11 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                                         : 'border-white/30 bg-white text-slate-900 hover:border-cyan-300'
                                 }`}
                             >
-                                <span aria-hidden="true" className="mr-1.5">{selectedConfidence === value ? '✓' : '○'}</span>{label}
+                                <span aria-hidden="true" className="me-1.5">{selectedConfidence === value ? '✓' : '○'}</span>{label}
                             </button>
                         ))}
                     </div>
-                    <p className="mt-2 text-[11px] text-cyan-100">{(t('quiz.live_student.confidence_help') || 'This helps your teacher spot secure knowledge and misconceptions. It never changes correctness or points.')}</p>
+                    <p className="mt-2 text-xs text-cyan-100">{(t('quiz.live_student.confidence_help') || 'This helps your teacher spot secure knowledge and misconceptions. It never changes correctness or points.')}</p>
                     {selectedConfidence && (
                         <p role="status" aria-live="polite" className="mt-1.5 text-xs font-bold text-cyan-100">
                             {(t('quiz.live_student.confidence_saved') || 'Confidence saved.')}
@@ -1769,7 +1797,7 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                         </div>
                     </div>
                 )}
-                {isRevealed && !isUnscoredLiveQuestion && <section aria-label={(t('quiz.live_student.answer_review') || 'Answer review')} data-quiz-answer-review="true" className="w-full max-w-2xl rounded-xl border border-indigo-300 bg-indigo-950 p-4 text-left text-indigo-100">
+                {isRevealed && !isUnscoredLiveQuestion && <section aria-label={(t('quiz.live_student.answer_review') || 'Answer review')} data-quiz-answer-review="true" className="w-full max-w-2xl rounded-xl border border-indigo-300 bg-indigo-950 p-4 text-start text-indigo-100">
                     <h3 className="font-bold text-white">{(t('quiz.live_student.review_answer') || 'Review the answer')}</h3>
                     {isDisputedKey ? (
                         <p className="mt-2 text-sm">{(t('quiz.live_student.disputed_key_review') || 'Your teacher is reviewing this answer key.')}</p>
@@ -1781,8 +1809,8 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                     )}
                 </section>}
                 {isRevealed && hasAnswered && deliveryStatus !== 'receipt' && !isUnscoredLiveQuestion && !isAdvancedLiveQuestion && liveExplanation && (
-                             <div className="bg-white/95 backdrop-blur-xl text-slate-800 p-6 rounded-3xl border border-white/20 shadow-2xl w-full max-w-2xl text-left relative overflow-hidden" data-quiz-explanation="true">
-                                 <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+                             <div className="bg-white/95 backdrop-blur-xl text-slate-800 p-6 rounded-3xl border border-white/20 shadow-2xl w-full max-w-2xl text-start relative overflow-hidden" data-quiz-explanation="true">
+                                 <div className="absolute top-0 start-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
                                  <h4 className="text-xs font-black text-indigo-700 uppercase tracking-widest mb-3 flex items-center gap-2 border-b border-slate-100 pb-2">
                                      <Sparkles size={14} aria-hidden="true" className="fill-yellow-400 text-yellow-500"/> {(t('quiz.live_student.explanation') || 'Explanation')}
                                  </h4>
@@ -1800,7 +1828,7 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
                              </div>
                 )}
                 {isRevealed && quizState.classExplainer && typeof quizState.classExplainer === 'object' && typeof quizState.classExplainer.text === 'string' && quizState.classExplainer.text.trim() && (
-                    <section data-live-class-explainer="true" aria-label={(t('quiz.live_student.teacher_note_heading') || 'Teacher note for the class')} className="w-full max-w-2xl rounded-2xl border border-amber-300/60 bg-amber-950/80 p-4 text-left text-amber-50 shadow-lg">
+                    <section data-live-class-explainer="true" aria-label={(t('quiz.live_student.teacher_note_heading') || 'Teacher note for the class')} className="w-full max-w-2xl rounded-2xl border border-amber-300/60 bg-amber-950/80 p-4 text-start text-amber-50 shadow-lg">
                         <h4 className="text-xs font-black uppercase tracking-widest text-amber-200 mb-1.5">
                             {(t('quiz.live_student.teacher_note_heading') || 'Teacher note for the class')}
                         </h4>
@@ -1897,7 +1925,8 @@ const TeacherGate = React.memo(({ isOpen, onClose, onUnlock }) => {
     }
   };
   return (
-    <div ref={gateRef} className="fixed inset-0 z-[1000] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4 animate-in fade-in duration-300 motion-reduce:animate-none" role="dialog" aria-modal="true" aria-labelledby="teacher-gate-title" aria-describedby="teacher-gate-helper" data-allo-ui-modal="teacher-gate" data-help-key="teacher_gate_modal">
+    <div ref={gateRef} data-ui-modals-surface="gate" className="fixed inset-0 z-[1000] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4 animate-in fade-in duration-300 motion-reduce:animate-none" role="dialog" aria-modal="true" aria-labelledby="teacher-gate-title" aria-describedby="teacher-gate-helper" data-allo-ui-modal="teacher-gate" data-help-key="teacher_gate_modal"
+      onKeyDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) { e.stopPropagation(); return; } if (e.key === 'Escape' && e.target && typeof e.target.matches === 'function') { try { if (e.target.matches('select:open')) e.stopPropagation(); } catch (_) {} } }}>
       <style>{UI_MODAL_A11Y_STYLES}</style>
       <div className="my-auto max-h-[calc(100vh-2rem)] overflow-y-auto bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-sm w-full text-center border-4 border-indigo-100 relative transform transition-all animate-in zoom-in-95 motion-reduce:animate-none motion-reduce:transition-none">
 
@@ -1965,7 +1994,7 @@ const TeacherGate = React.memo(({ isOpen, onClose, onUnlock }) => {
         <button
             type="button"
             onClick={closeGate}
-            className="absolute top-4 right-4 min-h-11 min-w-11 inline-flex items-center justify-center text-slate-700 hover:text-slate-900 transition-colors motion-reduce:transition-none p-2 rounded-full hover:bg-slate-100"
+            data-um-end="4" className="absolute top-4 end-4 min-h-11 min-w-11 inline-flex items-center justify-center text-slate-700 hover:text-slate-900 transition-colors motion-reduce:transition-none p-2 rounded-full hover:bg-slate-100"
             style={{ minHeight: '44px', minWidth: '44px' }}
             aria-label={t('common.cancel') || 'Cancel'}
             data-alloflow-close-on-escape="true"
@@ -1977,6 +2006,31 @@ const TeacherGate = React.memo(({ isOpen, onClose, onUnlock }) => {
   );
 });
 
+var _uimRovingHorizontal = function(event) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  var isRtl = typeof document !== 'undefined' && ((document.documentElement && document.documentElement.dir === 'rtl') || (event.currentTarget && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl'));
+  var nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+  var prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+  if (event.key !== nextKey && event.key !== prevKey && event.key !== 'Home' && event.key !== 'End') return;
+  var items = Array.prototype.slice.call(event.currentTarget.querySelectorAll('button:not([disabled])'));
+  var idx = items.indexOf(document.activeElement);
+  if (items.length < 2 || idx === -1) return;
+  event.preventDefault();
+  if (event.key === 'Home') items[0].focus();
+  else if (event.key === 'End') items[items.length - 1].focus();
+  else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+};
+var _uimRovingVertical = function(event) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Home' && event.key !== 'End') return;
+  var items = Array.prototype.slice.call(event.currentTarget.querySelectorAll('button:not([disabled])'));
+  var idx = items.indexOf(document.activeElement);
+  if (items.length < 2 || idx === -1) return;
+  event.preventDefault();
+  if (event.key === 'Home') items[0].focus();
+  else if (event.key === 'End') items[items.length - 1].focus();
+  else items[(idx + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+};
 const RoleSelectionModal = React.memo(({ onSelect, onGateRequired, onStartVoiceAccess }) => {
   const { t } = _useLang();
   const roleRef = useRef(null);
@@ -2026,7 +2080,7 @@ const RoleSelectionModal = React.memo(({ onSelect, onGateRequired, onStartVoiceA
   // wizard is the only role chooser and never reopens after selection.
   const lastRole = (() => { try { return localStorage.getItem('alloflow_last_role'); } catch (_) { return null; } })();
   const lastTimeBadge = (role) => lastRole === role ? (
-    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 rounded-full px-2 py-0.5">
+    <span className="text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 rounded-full px-2 py-0.5">
       {t('roles.last_time') || 'Last time'}
     </span>
   ) : null;
@@ -2133,7 +2187,7 @@ const RoleSelectionModal = React.memo(({ onSelect, onGateRequired, onStartVoiceA
   return (
   <div
     ref={roleRef}
-    className="fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-md overflow-y-auto py-4 sm:py-8 px-4 animate-in fade-in duration-300 motion-reduce:animate-none"
+    data-ui-modals-surface="role-select" className="fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-md overflow-y-auto py-4 sm:py-8 px-4 animate-in fade-in duration-300 motion-reduce:animate-none"
     role="dialog"
     aria-modal="true"
     aria-labelledby="role-selection-title"
@@ -2153,11 +2207,11 @@ const RoleSelectionModal = React.memo(({ onSelect, onGateRequired, onStartVoiceA
       </div>
       <h2 id="role-selection-title" className="text-3xl font-black text-slate-800 mb-2 tracking-tight">{roleCopy('roles.title', 'Welcome to AlloFlow')}</h2>
       <p id="role-selection-description" className="text-slate-600 mb-8 font-medium">{roleCopy('roles.subtitle', 'How will you be using the app today?')}</p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div data-role-selection-grid="true" onKeyDown={_uimRovingHorizontal} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <button
             type="button"
             onClick={(event) => handleRoleClick('student', event)}
-            className="flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-teal-400 hover:bg-teal-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none"
+            className="flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-teal-400 hover:bg-teal-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 motion-reduce:transform-none focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none"
             data-help-key="role_student"
         >
             <div className="bg-teal-100 text-teal-700 p-4 rounded-full group-hover:scale-110 transition-transform motion-reduce:transition-none motion-reduce:transform-none group-hover:rotate-12" aria-hidden="true">
@@ -2170,7 +2224,7 @@ const RoleSelectionModal = React.memo(({ onSelect, onGateRequired, onStartVoiceA
         <button
             type="button"
             onClick={(event) => handleRoleClick('teacher', event)}
-            className="flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-indigo-400 hover:bg-indigo-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none"
+            className="flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-indigo-400 hover:bg-indigo-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 motion-reduce:transform-none focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none"
             data-help-key="role_teacher"
         >
             <div className="bg-indigo-100 text-indigo-700 p-4 rounded-full group-hover:scale-110 transition-transform motion-reduce:transition-none motion-reduce:transform-none group-hover:-rotate-12" aria-hidden="true">
@@ -2183,7 +2237,7 @@ const RoleSelectionModal = React.memo(({ onSelect, onGateRequired, onStartVoiceA
         <button
             type="button"
             onClick={(event) => handleRoleClick('parent', event)}
-            className="flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-orange-400 hover:bg-orange-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none"
+            className="flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-orange-400 hover:bg-orange-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 motion-reduce:transform-none focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none"
             data-help-key="role_parent"
         >
             <div className="bg-orange-100 text-orange-800 p-4 rounded-full group-hover:scale-110 transition-transform motion-reduce:transition-none motion-reduce:transform-none group-hover:rotate-12" aria-hidden="true">
@@ -2196,7 +2250,7 @@ const RoleSelectionModal = React.memo(({ onSelect, onGateRequired, onStartVoiceA
         <button
             type="button"
             onClick={(event) => handleRoleClick('independent', event)}
-            className="flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-cyan-400 hover:bg-cyan-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 focus:ring-4 focus:ring-cyan-500 focus:ring-offset-2 focus:outline-none"
+            className="flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-cyan-400 hover:bg-cyan-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 motion-reduce:transform-none focus:ring-4 focus:ring-cyan-500 focus:ring-offset-2 focus:outline-none"
             data-help-key="role_independent"
         >
             <div className="bg-cyan-100 text-cyan-800 p-4 rounded-full group-hover:scale-110 transition-transform motion-reduce:transition-none motion-reduce:transform-none group-hover:rotate-12" aria-hidden="true">
@@ -2208,7 +2262,7 @@ const RoleSelectionModal = React.memo(({ onSelect, onGateRequired, onStartVoiceA
         </button>
       </div>
       <div className="border-t border-slate-100 pt-4">
-          <p className="text-[11px] text-slate-600 uppercase tracking-widest font-bold mb-2">{usesGlobalVoiceAccess ? roleCopy('roles.voice_access_setup', 'Voice Access') : roleCopy('roles.mic_setup', 'Optional Setup')}</p>
+          <p className="text-xs text-slate-600 uppercase tracking-widest font-bold mb-2">{usesGlobalVoiceAccess ? roleCopy('roles.voice_access_setup', 'Voice Access') : roleCopy('roles.mic_setup', 'Optional Setup')}</p>
           <button
             type="button"
             onClick={handleMicCheck}
@@ -2233,7 +2287,7 @@ const RoleSelectionModal = React.memo(({ onSelect, onGateRequired, onStartVoiceA
               {micStatus === 'idle' ? '' : micStatusText}
           </p>
           {micStatus === 'idle' && (
-              <p id="role-mic-tip" className="text-[11px] text-slate-600 mt-2">
+              <p id="role-mic-tip" className="text-xs text-slate-600 mt-2">
                   {usesGlobalVoiceAccess
                     ? roleCopy('roles.voice_access_tip', 'Your browser or operating system may ask for microphone activation once. After permission, continuous voice command listening starts. Voice Access is optional; touch, pointer, and keyboard remain available.')
                     : roleCopy('roles.mic_tip', 'Recommended: Click above to prevent interruptions later.')}
@@ -2372,7 +2426,7 @@ const StudentEntryModal = React.memo(({ isOpen, onClose, onConfirm }) => {
   return (
     <div
         ref={entryRef}
-        className="fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4 animate-in fade-in duration-300 motion-reduce:animate-none"
+        data-ui-modals-surface="login" className="fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4 animate-in fade-in duration-300 motion-reduce:animate-none"
         role="dialog"
         aria-modal="true"
         aria-labelledby="student-entry-title"
@@ -2380,11 +2434,17 @@ const StudentEntryModal = React.memo(({ isOpen, onClose, onConfirm }) => {
         data-allo-ui-modal="student-entry"
     >
       <style>{UI_MODAL_A11Y_STYLES}</style>
-      <div className="my-auto max-h-[calc(100vh-2rem)] overflow-y-auto bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md w-full text-center border-4 border-indigo-100 transform transition-all animate-in zoom-in-95 duration-300 motion-reduce:animate-none motion-reduce:transition-none relative">
+      <div
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && e.target && typeof e.target.matches === 'function') {
+            try { if (e.target.matches('select:open')) e.stopPropagation(); } catch (_) {}
+          }
+        }}
+        className="my-auto max-h-[calc(100vh-2rem)] overflow-y-auto bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md w-full text-center border-4 border-indigo-100 transform transition-all animate-in zoom-in-95 duration-300 motion-reduce:animate-none motion-reduce:transition-none relative">
         <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none"
+            data-um-end="4" className="absolute top-4 end-4 min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none"
             style={{ minHeight: '44px', minWidth: '44px' }}
             aria-label={t('common.close') || 'Close'}
             data-alloflow-close-on-escape="true"
@@ -2395,7 +2455,7 @@ const StudentEntryModal = React.memo(({ isOpen, onClose, onConfirm }) => {
         <p id="student-entry-description" className="text-slate-600 mb-6 font-medium">{entryFresh('modals.student_entry_pick', 'modals.student_entry_sub', 'Enter your Class Codename or Nickname to begin.', 'Choose two words to make your codename.')}</p>
         <div className="bg-indigo-50 p-4 rounded-xl border border-indigo-100 mb-6">
             <div className="grid grid-cols-1 gap-3 mb-4 sm:grid-cols-2">
-                <label className="text-left text-xs font-bold text-indigo-900">
+                <label className="text-start text-xs font-bold text-indigo-900">
                     <span className="mb-1 block">{t('modals.entry.select_adjective') || 'Select adjective'}</span>
                     <select
                         value={selectedAdj}
@@ -2410,7 +2470,7 @@ const StudentEntryModal = React.memo(({ isOpen, onClose, onConfirm }) => {
                         ))}
                     </select>
                 </label>
-                <label className="text-left text-xs font-bold text-indigo-900">
+                <label className="text-start text-xs font-bold text-indigo-900">
                     <span className="mb-1 block">{t('modals.entry.select_animal') || 'Select animal'}</span>
                     <select
                         value={selectedAnimal}
@@ -2446,12 +2506,12 @@ const StudentEntryModal = React.memo(({ isOpen, onClose, onConfirm }) => {
         <p className="text-xs text-slate-700 font-bold flex items-center justify-center gap-1 mb-6">
             <ShieldCheck aria-hidden="true" size={12} className="text-green-600"/> {t('entry.warning') || 'Private codename — never enter your real name.'}
         </p>
-        <div className="flex flex-col gap-3">
+        <div data-student-entry-actions="true" onKeyDown={_uimRovingVertical} className="flex flex-col gap-3">
             <button
                 type="button"
                 onClick={() => handleConfirm('new')}
                 disabled={!selectedAdj || !selectedAnimal}
-                className="w-full min-h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all motion-reduce:transition-none active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full min-h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all motion-reduce:transition-none active:scale-95 motion-reduce:transform-none flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 data-help-key="entry_start_new"
             >
                 <Sparkles aria-hidden="true" size={18} className="text-yellow-400 fill-current" /> {entryFresh('entry.start_plain', 'entry.start', 'Start New Adventure', 'Start')}
@@ -2460,7 +2520,7 @@ const StudentEntryModal = React.memo(({ isOpen, onClose, onConfirm }) => {
                 type="button"
                 onClick={() => handleConfirm('load')}
                 disabled={!selectedAdj || !selectedAnimal}
-                className="w-full min-h-11 bg-white border-2 border-slate-300 text-slate-700 hover:border-indigo-400 hover:text-indigo-700 font-bold py-2.5 rounded-xl transition-all motion-reduce:transition-none active:scale-95 flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full min-h-11 bg-white border-2 border-slate-300 text-slate-700 hover:border-indigo-400 hover:text-indigo-700 font-bold py-2.5 rounded-xl transition-all motion-reduce:transition-none active:scale-95 motion-reduce:transform-none flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 data-help-key="entry_load_exist"
             >
                 <Upload aria-hidden="true" size={16} /> {t('entry.load') || 'Load Saved Work'}
@@ -2481,19 +2541,20 @@ const StudentWelcomeModal = React.memo(({ isOpen, onClose, onUpload }) => {
   return (
     <div
         ref={welcomeRef}
-        className="fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4 animate-in fade-in duration-300 motion-reduce:animate-none"
+        data-ui-modals-surface="info" className="fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4 animate-in fade-in duration-300 motion-reduce:animate-none"
         role="dialog"
         aria-modal="true"
         aria-labelledby="student-welcome-title"
         aria-describedby="student-welcome-description"
         data-allo-ui-modal="student-welcome"
+        onKeyDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) { e.stopPropagation(); return; } if (e.key === 'Escape' && e.target && typeof e.target.matches === 'function') { try { if (e.target.matches('select:open')) e.stopPropagation(); } catch (_) {} } }}
     >
       <style>{UI_MODAL_A11Y_STYLES}</style>
       <div className="my-auto max-h-[calc(100vh-2rem)] overflow-y-auto bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md w-full text-center border-4 border-teal-100 transform transition-all animate-in zoom-in-95 duration-300 motion-reduce:animate-none motion-reduce:transition-none relative">
         <button
             type="button"
             onClick={safeOnClose}
-            className="absolute top-4 right-4 min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none"
+            data-um-end="4" className="absolute top-4 end-4 min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none"
             style={{ minHeight: '44px', minWidth: '44px' }}
             aria-label={t('welcome.close_aria') || 'Close welcome dialog'}
             data-alloflow-close-on-escape="true"
@@ -2507,7 +2568,7 @@ const StudentWelcomeModal = React.memo(({ isOpen, onClose, onUpload }) => {
         </div>
         <h2 id="student-welcome-title" className="text-2xl font-black text-slate-800 mb-2">{t('modals.student_welcome') || 'Welcome Back!'}</h2>
         <p id="student-welcome-description" className="text-slate-600 mb-8 font-medium">{t('welcome.prompt') || 'Load a saved project file or jump right in.'}</p>
-        <div className="space-y-3">
+        <div data-student-welcome-actions="true" onKeyDown={_uimRovingVertical} className="space-y-3">
             <button
                 type="button"
                 data-autofocus="true"
@@ -2523,7 +2584,7 @@ const StudentWelcomeModal = React.memo(({ isOpen, onClose, onUpload }) => {
             <button
                 type="button"
                 onClick={safeOnClose}
-                className="w-full min-h-11 p-3 rounded-xl text-slate-700 font-bold hover:bg-slate-100 transition-colors motion-reduce:transition-none active:scale-95"
+                className="w-full min-h-11 p-3 rounded-xl text-slate-700 font-bold hover:bg-slate-100 transition-colors motion-reduce:transition-none active:scale-95 motion-reduce:transform-none"
                 data-help-key="welcome_skip_btn"
             >
                 {t('welcome.skip') || 'Start Fresh'}

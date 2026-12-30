@@ -36,6 +36,7 @@ function _ensureQuickStartA11yCss() {
     '[data-quickstart-wizard="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input,select,textarea){background:var(--allo-rt-bg,#fff)!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#94a3b8)!important;}' +
     '@media (forced-colors: active){[data-quickstart-wizard="true"] .allo-docsuite{border:2px solid CanvasText!important;}[data-quickstart-wizard="true"] button:focus-visible,[data-quickstart-wizard="true"] a:focus-visible,[data-quickstart-wizard="true"] input:focus-visible,[data-quickstart-wizard="true"] select:focus-visible,[data-quickstart-wizard="true"] textarea:focus-visible,[data-quickstart-wizard="true"] summary:focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important;}}' +
     '@media (prefers-reduced-motion: reduce){[data-quickstart-wizard="true"],[data-quickstart-wizard="true"] *,[data-quickstart-wizard="true"] *::before,[data-quickstart-wizard="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}' +
+    '@media print{[data-quickstart-wizard="true"]{display:none !important;}}' +
     '@media screen{' +
     '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] .allo-docsuite{background:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important;}' +
     '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] :where(div,section,aside,header,footer,details,summary,p,span,label)[class*="bg-"]:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-teal-7"]):not([class*="bg-green-7"]):not([class*="bg-emerald-7"]){background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important;}' +
@@ -56,6 +57,12 @@ function _ensureQuickStartA11yCss() {
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-blue-6"],[class*="bg-blue-7"],[class*="bg-teal-7"],[class*="bg-green-7"],[class*="bg-emerald-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important;}' +
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-blue-6"],[class*="bg-blue-7"],[class*="bg-teal-7"],[class*="bg-green-7"],[class*="bg-emerald-7"]) *{color:#000000!important;}' +
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] :where(input,select,textarea){background:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important;}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quickstart-wizard="true"] button:is(:disabled,[aria-disabled="true"]){background-color:#1e293b!important;color:#cbd5e1!important;border:2px dashed #64748b!important;opacity:1!important;cursor:not-allowed!important;}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quickstart-wizard="true"] button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:is(:disabled,[aria-disabled="true"]),:is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:is(:disabled,[aria-disabled="true"]):hover{background-color:#000000!important;background-image:none!important;color:#e2e8f0!important;border:2px dashed #94a3b8!important;opacity:1!important;cursor:not-allowed!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:is(:disabled,[aria-disabled="true"]) *,:is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:is(:disabled,[aria-disabled="true"]):hover *{color:#e2e8f0!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#00ff00!important;background-image:none!important;color:#000000!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000!important;}' +
     '}';
   document.head.appendChild(st);
 }
@@ -307,7 +314,7 @@ function StorybookPicker(props) {
       }, wt('wizard.storybook_reset_filters', 'Reset filters')) : null
     ),
     matches.length === 0 ? e('p', { className: 'text-sm text-slate-600 italic' }, wt('wizard.storybook_none', 'No resources match - try different filters.')) : null,
-    e('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[46vh] overflow-y-auto pr-1' },
+    e('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[46vh] overflow-y-auto pe-1' },
       matches.map(function (b) {
         return e('button', {
           type: 'button',
@@ -389,6 +396,29 @@ const useQuickStartDialogFocus = (ref, isOpen, onEscape) => {
       if (event.key === 'Escape') {
         if (_qsIsImeComposing(event)) return;
         if (_qsHasModifier(event)) return;
+        try { if (event.target?.matches?.('select:open')) return; } catch (_) {}
+        const activeSpeechBtn = dialog.querySelector('[data-quickstart-listen="true"][aria-pressed="true"]');
+        if (activeSpeechBtn) {
+          event.preventDefault();
+          event.stopPropagation();
+          activeSpeechBtn.click();
+          return;
+        }
+        const openDetails = event.target?.closest?.('details[open]');
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          openDetails.querySelector(':scope > summary')?.focus({ preventScroll: true });
+          return;
+        }
+        const helpCloseBtn = dialog.querySelector('[data-quickstart-help-close="true"]');
+        if (helpCloseBtn) {
+          event.preventDefault();
+          event.stopPropagation();
+          helpCloseBtn.click();
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         escapeRef.current();
@@ -1214,21 +1244,41 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
       });
   };
   const grades = [
-      { label: t('grades_short.k'), value: 'Kindergarten' },
-      { label: t('grades_short.g1'), value: '1st Grade' },
-      { label: t('grades_short.g2'), value: '2nd Grade' },
-      { label: t('grades_short.g3'), value: '3rd Grade' },
-      { label: t('grades_short.g4'), value: '4th Grade' },
-      { label: t('grades_short.g5'), value: '5th Grade' },
-      { label: t('grades_short.g6'), value: '6th Grade' },
-      { label: t('grades_short.g7'), value: '7th Grade' },
-      { label: t('grades_short.g8'), value: '8th Grade' },
-      { label: t('grades_short.g9'), value: '9th Grade' },
-      { label: t('grades_short.g10'), value: '10th Grade' },
-      { label: t('grades_short.g11'), value: '11th Grade' },
-      { label: t('grades_short.g12'), value: '12th Grade' },
-      { label: t('grades_short.college'), value: 'College' },
+      { label: t('grades_short.k') || 'K', value: 'Kindergarten' },
+      { label: t('grades_short.g1') || '1st', value: '1st Grade' },
+      { label: t('grades_short.g2') || '2nd', value: '2nd Grade' },
+      { label: t('grades_short.g3') || '3rd', value: '3rd Grade' },
+      { label: t('grades_short.g4') || '4th', value: '4th Grade' },
+      { label: t('grades_short.g5') || '5th', value: '5th Grade' },
+      { label: t('grades_short.g6') || '6th', value: '6th Grade' },
+      { label: t('grades_short.g7') || '7th', value: '7th Grade' },
+      { label: t('grades_short.g8') || '8th', value: '8th Grade' },
+      { label: t('grades_short.g9') || '9th', value: '9th Grade' },
+      { label: t('grades_short.g10') || '10th', value: '10th Grade' },
+      { label: t('grades_short.g11') || '11th', value: '11th Grade' },
+      { label: t('grades_short.g12') || '12th', value: '12th Grade' },
+      { label: t('grades_short.college') || 'College', value: 'College' },
   ];
+  const handleQsRovingKeyDown = (e, cols) => {
+    if (e.defaultPrevented || _qsIsImeComposing(e) || _qsHasModifier(e)) return;
+    const isGrid = typeof cols === 'number' && cols > 1;
+    const keys = isGrid ? ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'] : ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+    if (!keys.includes(e.key)) return;
+    const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && b.getAttribute('aria-hidden') !== 'true' && !b.closest('[hidden], [inert]'));
+    const cur = btns.indexOf(e.target);
+    if (cur < 0 || btns.length < 2) return;
+    let rtl = false;
+    try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+    let nextIdx = cur;
+    if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = btns.length - 1;
+    else if (isGrid && e.key === 'ArrowDown') nextIdx = Math.min(btns.length - 1, cur + cols);
+    else if (isGrid && e.key === 'ArrowUp') nextIdx = Math.max(0, cur - cols);
+    else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+    else nextIdx = (cur - 1 + btns.length) % btns.length;
+    e.preventDefault();
+    btns[nextIdx]?.focus();
+  };
   return (
     <div
         ref={wizardRef}
@@ -1253,32 +1303,32 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                       ))}
                   </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div data-quickstart-header-actions="true" onKeyDown={e => handleQsRovingKeyDown(e)} className="flex items-center gap-2">
                   <button type="button"
-                      aria-label={t('common.skip')}
+                      aria-label={t('common.skip') || 'Skip'}
                     data-help-ignore="true"
                     onClick={handleSkip}
                     className="inline-flex min-h-6 items-center px-1 text-xs font-bold text-slate-600 hover:text-indigo-600 transition-colors motion-reduce:transition-none uppercase tracking-wider"
                   >
-                    {t('common.skip')}
+                    {t('common.skip') || 'Skip'}
                   </button>
                   {canOpenQsReadingSettings && (
-                    <button type="button" data-quickstart-reading-settings="true" data-help-key="quickstart_reading_settings" aria-haspopup="dialog" onClick={openQsReadingSettings} aria-label={wt('reading_settings.title', 'Reading settings')} title={wt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none">Aa</button>
+                    <button type="button" data-quickstart-reading-settings="true" data-help-key="quickstart_reading_settings" aria-haspopup="dialog" onClick={openQsReadingSettings} aria-label={wt('reading_settings.title', 'Reading settings')} title={wt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none"><span aria-hidden="true">Aa</span></button>
                   )}
                   <button type="button" data-quickstart-listen="true" data-help-key="quickstart_listen" aria-pressed={qsSpeaking} onClick={toggleQsSpeech} className={`min-h-11 inline-flex items-center justify-center rounded-lg border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${qsSpeaking ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}>{qsSpeaking ? wt('common.stop', 'Stop') : wt('common.listen', 'Listen')}</button>
-                  <button type="button" data-help-ignore="true" onClick={handleClose} className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:bg-slate-100 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none" aria-label={t('common.close_wizard')}><X size={24} aria-hidden="true"/></button>
+                  <button type="button" data-help-ignore="true" onClick={handleClose} className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:bg-slate-100 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none" aria-label={t('common.close_wizard') || 'Close Quick Start'}><X size={24} aria-hidden="true"/></button>
               </div>
           </div>
           {isHelpMode && wizardStepHelp[step] && (
-            <div className="mx-8 mt-4 mb-0 p-4 bg-indigo-50 border border-indigo-200 rounded-xl animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200">
+            <div data-quickstart-help-banner="true" className="mx-8 mt-4 mb-0 p-4 bg-indigo-50 border border-indigo-200 rounded-xl animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200">
               <div className="flex items-start gap-3">
-                <HelpCircle size={18} className="text-indigo-700 mt-0.5 shrink-0" />
+                <HelpCircle size={18} className="text-indigo-700 mt-0.5 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-bold text-sm text-indigo-800">{wizardStepHelp[step].title}</p>
                   <p className="text-xs text-indigo-700 mt-1 leading-relaxed">{bt(wizardStepHelp[step].text)}</p>
-                  <p className="text-xs text-indigo-700 mt-2 italic">💡 {wt('wizard.help_click_element', 'Click any element below for a detailed explanation')}</p>
+                  <p className="text-xs text-indigo-700 mt-2 italic"><span aria-hidden="true">💡 </span>{wt('wizard.help_click_element', 'Click any element below for a detailed explanation')}</p>
                 </div>
-                <button type="button" aria-label={t('common.close')} onClick={() => setIsHelpMode(false)} className="text-indigo-700 hover:text-indigo-900 shrink-0 min-w-6 min-h-6 inline-flex items-center justify-center"><X size={14}/></button>
+                <button type="button" data-quickstart-help-close="true" aria-label={t('common.close') || 'Close'} onClick={() => setIsHelpMode(false)} className="text-indigo-700 hover:text-indigo-900 shrink-0 min-w-6 min-h-6 inline-flex items-center justify-center"><X size={14} aria-hidden="true"/></button>
               </div>
             </div>
           )}
@@ -1288,7 +1338,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                       <div>
                           <div id="quickstart-grade-label" className="block text-lg font-bold text-slate-700 mb-3">{t('wizard.global_context')}</div>
                           <p className="text-slate-600 mb-4 text-sm">{bt(t('wizard.grade_helper'))}</p>
-                          <div role="group" aria-labelledby="quickstart-grade-label" className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                          <div data-quickstart-grade-grid="true" role="group" aria-labelledby="quickstart-grade-label" onKeyDown={e => handleQsRovingKeyDown(e, (typeof window !== 'undefined' && window.innerWidth < 640) ? 2 : 4)} className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                               {grades.map((g) => (
                                   <button type="button"
                                     key={g.value}
@@ -1310,24 +1360,24 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                           <p className="text-slate-600 mb-4 text-sm">{bt(t('wizard.learning_goal_desc'))}</p>
                           <div className="flex flex-col sm:flex-row gap-2">
                               {!isIndependentMode && (
-                              <input dir="auto" aria-label={t('common.enter_region')}
+                              <input dir="auto" aria-label={t('common.enter_region') || 'State or region'}
                                   type="text"
                                   value={region}
                                   onChange={(e) => setRegion(e.target.value)}
                                   data-help-key="wizard_region_input"
-                                  placeholder={t('standards.region_placeholder')}
+                                  placeholder={t('standards.region_placeholder') || 'State or region'}
                                   className="w-full sm:w-1/3 text-base p-3 border-2 border-indigo-100 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 transition-all motion-reduce:transition-none"
                               />
                               )}
                               <div className="flex-grow flex gap-2">
-                                  <input dir="auto" aria-label={t('common.enter_learning_goal')}
+                                  <input dir="auto" aria-label={t('common.enter_learning_goal') || 'Learning goal or topic'}
                                     type="text"
                                     value={learningGoal}
                                     onChange={(e) => setLearningGoal(e.target.value)}
                                     onKeyDown={(e) => { if (e.key === 'Enter' && !_qsIsImeComposing(e) && !_qsHasModifier(e) && !isSearching && !aiOff && learningGoal.trim()) handleGoalSearch(); }}
                                     className="w-full text-base p-3 border-2 border-indigo-100 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 transition-all motion-reduce:transition-none"
                                     data-help-key="wizard_growth_goal_input"
-                                    placeholder={isIndependentMode ? t('wizard.independent_learning_goal') : t('wizard.learning_goal_placeholder')}
+                                    placeholder={isIndependentMode ? (t('wizard.independent_learning_goal') || 'What would you like to learn?') : (t('wizard.learning_goal_placeholder') || 'Enter a learning goal or topic')}
                                   />
                                   <button type="button"
                                     data-help-key="wizard_find_standard_btn"
@@ -1337,7 +1387,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                     className="min-h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 rounded-xl shadow-md transition-all motion-reduce:transition-none flex items-center gap-2 disabled:opacity-50 shrink-0"
                                   >
                                     {isSearching ? <RefreshCw size={20} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/> : <Search size={20} aria-hidden="true"/>}
-                                    {t('wizard.find_button')}
+                                    {t('wizard.find_button') || 'Find'}
                                   </button>
                               </div>
                           </div>
@@ -1351,7 +1401,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                   IEP, so the distinction has to be visible at the point of
                                   selection — not just in a toast that has already faded. */}
                               {suggestedStandards.some(std => std && std.webVerified === false) && (
-                                  <p role="status" className="flex items-start gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+                                  <p role="status" className="flex items-start gap-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
                                       <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
                                       <span>{t('wizard.standards_unverified_notice')}</span>
                                   </p>
@@ -1366,7 +1416,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                             data-help-key="wizard_standard_select"
                                             aria-pressed={isSelected}
                                             onClick={() => toggleStandard(val)}
-                                            className={`w-full text-left p-3 rounded-xl border-2 cursor-pointer transition-all motion-reduce:transition-none mb-2 ${isSelected ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
+                                            className={`w-full text-start p-3 rounded-xl border-2 cursor-pointer transition-all motion-reduce:transition-none mb-2 ${isSelected ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
                                           >
                                               <div className="flex items-start gap-3">
                                                   <div aria-hidden="true" className={`w-5 h-5 rounded flex items-center justify-center border ${isSelected ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300 bg-white'}`}>
@@ -1878,7 +1928,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                             {!isIndependentMode && (
                                             <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                             <span className="text-xs text-slate-600">{t('standards.mode_label') || 'Selection mode'}</span>
-                                            <div role="group" aria-labelledby="quickstart-standard-mode-label" className="flex self-start bg-white rounded-md border border-slate-400 p-0.5 shadow-sm sm:self-auto">
+                                            <div data-quickstart-std-mode="true" role="group" aria-labelledby="quickstart-standard-mode-label" onKeyDown={e => handleQsRovingKeyDown(e)} className="flex self-start bg-white rounded-md border border-slate-400 p-0.5 shadow-sm sm:self-auto">
                                                 <button type="button"
                                                     data-help-key="wizard_std_mode_ai"
                                                     aria-pressed={standardMode === 'ai'}
@@ -1949,7 +1999,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                                                     {!isIndependentMode && (
                                                                         <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-1 rounded border border-indigo-100">{std.code}</span>
                                                                     )}
-                                                                    <span className="text-xs text-slate-600 uppercase ml-auto">{std.framework}</span>
+                                                                    <span className="text-xs text-slate-600 uppercase ms-auto">{std.framework}</span>
                                                                 </span>
                                                                 <span className="block text-xs text-slate-600 leading-snug line-clamp-2 group-hover:text-indigo-900">
                                                                     {std.description}
@@ -2057,7 +2107,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                               className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500 border-gray-300 cursor-pointer"
                                           />
                                           <label htmlFor="wiz-verify" className="text-sm font-bold text-slate-700 cursor-pointer flex items-center gap-2">
-                                              <ShieldCheck size={16} className="text-purple-500"/> {t('wizard.verify_facts')}
+                                              <ShieldCheck size={16} className="text-purple-700"/> {t('wizard.verify_facts')}
                                           </label>
                                       </div>
                                       {(localData.useOwnSources || (wizSourcesLoaded && wizOwnSourceList.length > 0)) && (
@@ -2072,13 +2122,13 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                                   className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500 border-gray-300 cursor-pointer"
                                               />
                                               <label htmlFor="wiz-own-sources" className="text-sm font-bold text-slate-700 cursor-pointer flex items-center gap-2">
-                                                  <FileText size={16} className="text-purple-500" aria-hidden="true"/> {t('input.use_my_sources')}
+                                                  <FileText size={16} className="text-purple-700" aria-hidden="true"/> {t('input.use_my_sources')}
                                                   {wizOwnSourceCount !== null && <span className="font-normal text-slate-600">({wizOwnSourceCount})</span>}
                                               </label>
                                           </div>
                                           {localData.useOwnSources && (
                                             <div className="ms-6 space-y-1">
-                                              <label className="flex min-h-9 items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                                              <label className="flex min-h-11 items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
                                                 <input id="wiz-documents-only" type="checkbox" checked={!!localData.documentsOnly} disabled={wizImporting}
                                                   onChange={(e) => setLocalData(prev => ({ ...prev, documentsOnly: e.target.checked, verification: e.target.checked ? false : prev.verification }))} />
                                                 {wt('input.documents_only', 'Documents only (quoted excerpts)')}
@@ -2099,7 +2149,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                               htmlFor="wiz-own-sources-import"
                                               className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-slate-700 cursor-pointer select-none rounded focus-within:ring-2 focus-within:ring-purple-500"
                                           >
-                                              <Upload size={16} className="text-purple-500" aria-hidden="true"/>
+                                              <Upload size={16} className="text-purple-700" aria-hidden="true"/>
                                               {wizImporting ? t('input.my_sources_importing') : t('input.my_sources_add')}
                                           </label>
                                           <input
@@ -2244,7 +2294,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                       {localData.sourceMode === 'file' && (
                           <div className="text-center py-8">
                               <div className="inline-block p-6 bg-indigo-50 rounded-full mb-4 border-2 border-indigo-100">
-                                  <Upload size={48} className="text-indigo-500"/>
+                                  <Upload size={48} className="text-indigo-700"/>
                               </div>
                               <h3 className="text-xl font-bold text-slate-700 mb-2">{t('wizard.upload_title')}</h3>
                               <p className="text-slate-600 mb-8 max-w-xs mx-auto text-sm">
@@ -2456,7 +2506,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                 disabled={wizImporting || (localData.sourceMode === 'generate' && (aiOff || (localData.documentsOnly && (!wizOwnSourceCount || wizSourceLoading || !!wizSourceReadError))))}
                                 className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 flex items-center gap-2 disabled:opacity-50"
                               >
-                                {t('common.finish')} <CheckCircle2 size={18} />
+                                {t('common.finish') || 'Finish'} <CheckCircle2 size={18} aria-hidden="true" />
                               </button>
                               )}
                           </div>
@@ -2469,24 +2519,24 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
               <div className="p-6 border-t border-slate-100 bg-slate-50 flex justify-between items-center shrink-0">
                   {step > 1 ? (
                       <button type="button"
-                          aria-label={t('common.back')}
+                          aria-label={t('common.back') || 'Back'}
                         onClick={() => setStep(s => s - 1)}
                         disabled={wizImporting}
                         className="min-h-11 text-slate-600 hover:text-slate-900 font-bold text-sm px-4 py-2 flex items-center gap-2 transition-colors motion-reduce:transition-none"
                       >
-                        <ArrowDown className="rotate-90" size={16}/> {t('common.back')}
+                        <ArrowDown className="rotate-90" size={16} aria-hidden="true"/> {t('common.back') || 'Back'}
                       </button>
                   ) : (
                       <div></div>
                   )}
                   {step === 1 && (
-                      <button type="button" aria-label={t('common.next')}
+                      <button type="button" aria-label={t('common.next') || 'Next'}
                         data-help-key="wizard_next_grade_btn"
                         onClick={handleNext}
                         disabled={!localData.grade}
                         className="bg-indigo-600 hover:bg-indigo-700 text-white text-lg font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-indigo-500/30 transition-all motion-reduce:transition-none flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 motion-reduce:active:scale-100"
                       >
-                        {t('common.next')} <ArrowRight size={20} />
+                        {t('common.next') || 'Next'} <ArrowRight size={20} aria-hidden="true" />
                       </button>
                   )}
               </div>

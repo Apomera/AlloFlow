@@ -143,6 +143,7 @@ describe('the class dashboard', () => {
     const view = await mount(Dashboard, dashboardProps());
     await act(async () => { view.host.querySelector('#teacher-dashboard-tab-insights').click(); });
     await act(async () => { view.host.querySelector('[data-help-key="dashboard_export_pdf_btn"]').click(); });
+    await act(async () => { view.host.querySelector('[data-report-pdf]').click(); });
     await act(async () => { await new Promise(r => setTimeout(r, 5)); });
     expect(captured, 'the report was handed to jsPDF').toBeTruthy();
     expect(captured.querySelector('[data-injected]')).toBeNull();

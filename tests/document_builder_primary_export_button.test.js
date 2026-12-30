@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { presentCopies } from './helpers/build_mirrors.js';
@@ -46,7 +47,13 @@ describe('Document Builder primary export button', () => {
   });
 
   it('keeps the action and every format inside the Export menu, with its Escape handling', () => {
-    expect(menu.startsWith('<details id="builder-export-menu" className="builder-header-menu" onKeyDownCapture={handleBuilderMenuEscape}>')).toBe(true);
+    const opening = menu.slice(0, menu.indexOf('<summary'));
+    expect(opening.startsWith('<details id="builder-export-menu" className="builder-header-menu"')).toBe(true);
+    expect(opening).toContain('onKeyDownCapture={handleBuilderMenuEscape}');
+    expect(opening).toContain('if (e.currentTarget.open) refreshCopyCounts()');
+    expect(menu).toContain('data-builder-recipient');
+    expect(menu).toContain('data-builder-purpose');
+    expect(menu).toContain('id="builder-copy-summary" role="status"');
     expect(menu).toContain('<button type="button" data-help-key="doc_builder_export_action" onClick={runExportFromPreview}');
     expect(menu).toContain('{exportActionBusy ? builderText("export_preview.ui.preparing_export_2", "Preparing export...") : exportActionLabel}</button>');
     for (const format of [
@@ -64,11 +71,17 @@ describe('Document Builder primary export button', () => {
     const end = source.indexOf('const exportActionDisabled = ', start);
     expect(start).toBeGreaterThan(-1);
     expect(end).toBeGreaterThan(start);
-    const expression = source.slice(start, end);
+    const helper = indexOfOrThrow(source, 'function _builderSafeT(');
+    const helperEnd = indexOfOrThrow(source, '\n}', { from: helper }) + 2;
+    const adapter = indexOfOrThrow(source, 'const builderText = ');
+    const expression = source.slice(helper, helperEnd) + '\n' +
+      source.slice(adapter, indexOfOrThrow(source, '\n', { from: adapter })) + '\n' + source.slice(start, end);
     const label = (mode, pptxLoaded = true, t = () => '') =>
       new Function('exportPreviewMode', 'pptxLoaded', 't', expression + '\nreturn exportActionLabel;')(mode, pptxLoaded, t);
     expect(label('print')).toBe('Print / Save as PDF');
-    expect(label('worksheet')).toBe('Print / Save as PDF');
+    expect(label('worksheet')).toBe('Print / Save as PDF (Worksheet)');
+    expect(label('worksheet', true, key => key)).toBe('Print / Save as PDF (Worksheet)');
+    expect(label('worksheet', true, key => '[' + key + ']')).toBe('[export_preview.action_print_pdf] ([export_preview.ui.format_worksheet])');
     expect(label('html')).toBe('Download HTML');
     expect(label('slides')).toBe('Export Slides');
     expect(label('slides', false)).toBe('Loading...');
@@ -77,17 +90,17 @@ describe('Document Builder primary export button', () => {
     expect(label('slides', true, (key) => '[' + key + ']')).toBe('[export_preview.action_export_slides]');
     // The label keys are read in one place only.
     for (const key of ['action_print_pdf', 'action_download_html', 'action_export_slides']) {
-      expect(source.split("t('export_preview." + key + "')").length - 1, key).toBe(1);
+      expect(expression.split("builderText('export_preview." + key + "'").length - 1, key).toBe(1);
     }
-    const disabled = source.slice(end, source.indexOf('\n', end));
+    const disabled = source.slice(end, indexOfOrThrow(source, '\n', { from: end }));
     expect(disabled).toContain("exportActionBusy || !!altExportBusy || (exportPreviewMode === 'slides' && !pptxLoaded)");
   });
 
   it('shows the button only where the header has room (1024px and wider)', () => {
     const cssStart = source.indexOf('const _BUILDER_RESPONSIVE_LAYOUT_CSS = `');
-    const css = source.slice(cssStart, source.indexOf('`;', cssStart));
+    const css = source.slice(cssStart, indexOfOrThrow(source, '`;', { from: cssStart }));
     expect(css).toContain('.allo-docsuite .builder-export-primary { display:none; }');
-    const wide = css.slice(css.indexOf('@media(min-width:1024px) {'));
+    const wide = css.slice(indexOfOrThrow(css, '@media(min-width:1024px) {'));
     expect(wide.indexOf('.allo-docsuite .builder-export-primary { display:inline-flex;')).toBeGreaterThan(-1);
     // Below 1024px the header is unchanged: the Export trigger is still the filled primary.
     expect(menu).toContain('<summary className="min-h-9 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 cursor-pointer list-none">');

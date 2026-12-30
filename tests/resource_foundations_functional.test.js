@@ -53,12 +53,12 @@ describe('paragraph scaffold handoffs use persisted blank identities', () => {
     // 2026-11-17: the launcher first asks _canUseScaffoldAi (a teacher always may) and words its notice with _scaffoldTr;
     // both are module-private helpers of host_handlers_source.jsx, read here in host spelling.
     const helpers = hostHandlerBody('_canUseScaffoldAi') + '\n' + hostHandlerBody('_scaffoldTr') + '\n';
-    const run = new Function('window','generatedContent','studentResponses','setGradingSession','gradingSession','isTeacherMode','callGemini','t','addToast',helpers+source.slice(start,end)+'\nreturn launchGradingSession;')(window,paragraph,{'frame-1':answers},value=>session=value,null,true,null,k=>k,()=>{});
+    const run = new Function('window','generatedContent','studentResponses','setGradingSession','gradingSession','isTeacherMode','callGemini','t','addToast','getArtifactResponseId',helpers+source.slice(start,end)+'\nreturn launchGradingSession;')(window,paragraph,{'frame-1':answers},value=>session=value,null,true,null,k=>k,()=>{},item=>item?.id);
     run(); expect(session.draftText).toBe('The cause is rain and the effect is flooding.');
   });
   it('reports failed saving truthfully and makes retry available', () => {
     const retry = vi.fn(); mount(Frames, frameProps({studentWorkStatus:'error',onRetrySave:retry}));
-    const status = host.querySelector('[role=status]');
+    const status = [...host.querySelectorAll('[role=status]')].find(el => !el.hasAttribute('data-scaffolds-progress') && !el.classList.contains('sr-only'));
     expect(status.textContent).toContain('could not be saved');
     expect(status.textContent).not.toContain('Saved');
     act(()=>status.querySelector('button').click()); expect(retry).toHaveBeenCalledOnce();

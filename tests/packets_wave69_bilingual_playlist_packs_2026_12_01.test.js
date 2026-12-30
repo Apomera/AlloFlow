@@ -98,11 +98,12 @@ describe('Wave 69 — 10-Language Bilingual Parity (including Somali, Haitian Cr
       dom.window.close();
     }
 
-    // 2026-12-09: + Lingala, Kinyarwanda, Kirundi, Pashto (their student-screen packs are in SC_BI_PACKS / CAT_BI_PACKS).
-    expect(SC.HOME_LANGUAGES.map((l) => l.code)).toEqual([...ALL_10, 'ln', 'rw', 'rn', 'ps']);
-    expect(CAT.HOME_LANGUAGES.map((l) => l.code)).toEqual([...ALL_10, 'ln', 'rw', 'rn', 'ps']);
-    expect(SC.HOME_LANGUAGES.filter((l) => l.dir === 'rtl').map((l) => l.code)).toEqual(['ar', 'fa', 'ps']);
-    expect(CAT.HOME_LANGUAGES.filter((l) => l.dir === 'rtl').map((l) => l.code)).toEqual(['ar', 'fa', 'ps']);
+    // 2026-12-28 (Wave 4): expanded to all 22 non-English home languages + 4 RTL (ar, fa, ps, ur).
+    const ALL_22 = [...ALL_10, 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
+    expect(SC.HOME_LANGUAGES.map((l) => l.code)).toEqual(ALL_22);
+    expect(CAT.HOME_LANGUAGES.map((l) => l.code)).toEqual(ALL_22);
+    expect(SC.HOME_LANGUAGES.filter((l) => l.dir === 'rtl').map((l) => l.code)).toEqual(['ar', 'fa', 'ps', 'ur']);
+    expect(CAT.HOME_LANGUAGES.filter((l) => l.dir === 'rtl').map((l) => l.code)).toEqual(['ar', 'fa', 'ps', 'ur']);
 
     const scOffline = SC.buildOfflineHtml({ form: 'A', homeLang: 'fa', loader: TH });
     expect(scOffline.html).toContain('فارسی / دری');

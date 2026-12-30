@@ -193,11 +193,11 @@
 
             <article class="paper">
                 <header class="paper-header">
-                    <p class="promo-kicker">Technical white paper · public draft 1.0</p>
+                    <p class="promo-kicker">Technical white paper · revision 1.2</p>
                     <h1 id="paper-title" tabindex="-1">Evidence-aware document accessibility remediation in AlloFlow</h1>
                     <p class="paper-subtitle">Architecture, standards context, privacy boundaries, delivery paths, and
                         the limits of automated assurance.</p>
-                    <p class="paper-meta">Prepared August 13, 2026 · AlloFlow open-source project · This paper is
+                    <p class="paper-meta">Updated December 18, 2026 (originally prepared August 13, 2026) · AlloFlow open-source project · This paper is
                         technical information, not legal advice or a conformance certification.</p>
                 </header>
 
@@ -275,45 +275,67 @@
                     <p><em>This section describes the pipeline at decision level. Reviewers who want the mechanisms
                         stated precisely, including the keep-best loop, the verifier stack, and the no-egress
                         configuration, should continue to <a href="#appendix-engineering">Appendix A</a>.</em></p>
-                    <div class="paper-flow" role="region" aria-label="Remediation pipeline stages">PDF / DOCX / PPTX
+                    <div class="paper-flow" role="region" aria-label="Remediation pipeline stages">PDF / DOCX / PPTX / XLSX / Image / Public Google Doc URL
         ↓
-source assessment + text/layout extraction + OCR when needed
+source assessment + active-content object-graph scan + chunk planning (16+ pp) + OCR when needed
         ↓
-semantic HTML rebuild
+semantic HTML rebuild (scoped tables, WCAG H43 complex-table IDs, split-table merging)
         ↓
 deterministic repair → AI-diagnosed surgical repair → complex rewrite only when needed
         ↓
-fresh rubric review + axe-core + IBM Equal Access on exact HTML bytes
+fresh rubric review + axe-core + IBM Equal Access + numeric/wording fidelity on exact HTML bytes
         ↓
 bounded keep-best loop with plateau stop and regression rollback
         ↓
-reviewable HTML + evidence report + native tagged PDF
+reviewable HTML (+ optional low-vision toolbar, Before/After transcript, multi-format bundle) + native tagged PDF (PDF/UA-1 or PDF/UA-2)
         ↓
-internal PDF preflight + optional local veraPDF PDF/UA-1 validation
+internal PDF preflight + 11-checkpoint PAC 2024 / Matterhorn tag-tree audit + optional local veraPDF (PDF/UA-1 &amp; PDF/UA-2) / EPUBCheck / DAISY Ace
         ↓
-human source comparison and usability review</div>
-                    <h3>4.1 Assessment and extraction</h3>
+human source comparison and assistive-technology review</div>
+                    <h3>4.1 Assessment, active-content scanning, and chunked extraction</h3>
                     <p>The pipeline begins by identifying the source format, page characteristics, text availability,
                         images, links, and likely reading-order or structure risks. Text-native pages are extracted
-                        directly. Image-based pages can be routed through OCR. Extraction remains an evidence source,
-                        not an authority: recovered tokens and order must be compared with the source.</p>
-                    <h3>4.2 Semantic rebuild</h3>
+                        directly; image-based pages can be routed through OCR. For PDFs longer than 15 pages, the
+                        local connector emits a balanced <code>chunkPlan</code> (tightening chunk sizes for
+                        equation-dense documents, merging short orphan tails, and snapping to section boundaries) so
+                        multi-section HTML can be stitched back together with automatic split-table merging across
+                        chunk boundaries. Before delivering an original-layout PDF, an indirect object-graph scanner
+                        inspects for active content; an opt-in sanitizer can strip benign InDesign/Acrobat viewer
+                        triggers (<code>/OpenAction</code>, <code>/AA</code>, <code>/JavaScript</code>,
+                        <code>/Screen</code>) into a separate working copy without mutating the source while continuing
+                        to fail closed on high-risk structures (<code>/Launch</code>, <code>/SubmitForm</code>,
+                        <code>/ImportData</code>, <code>/EmbeddedFiles</code>, <code>/RichMedia</code>,
+                        <code>/GoToE</code>). Extraction remains an evidence source, not an authority: recovered tokens,
+                        signed values, and reading order must be compared with the source.</p>
+                    <h3>4.2 Semantic rebuild and complex tables</h3>
                     <p>The primary intermediate representation is semantic HTML. This creates an inspectable structure
                         for headings, paragraphs, lists, tables, figures, links, language, navigation, and accessible
-                        names. Deterministic fixes are preferred because they are reproducible. More invasive
-                        AI-supported repair is used for defects that require diagnosis or rewriting.</p>
+                        names. Simple data tables receive explicit <code>scope</code> attributes; complex tables with
+                        multi-row headers or spanning cells (<code>colspan</code> / <code>rowspan</code>) are resolved
+                        through a 2D occupancy grid that emits WCAG 1.3.1 Technique H43 <code>id</code> and
+                        <code>headers</code> associations in HTML and carries them into the exported PDF tag tree
+                        (<code>StructTreeRoot /IDTree</code>, <code>/TH /Scope</code>, <code>/TH /ID</code>, and
+                        <code>/TD /Headers</code>). Deterministic fixes are preferred because they are reproducible;
+                        more invasive AI-supported repair is reserved for defects that require diagnosis or rewriting.</p>
                     <h3>4.3 Bounded improvement</h3>
                     <p>Verification results feed a keep-best loop. The process can apply a candidate repair, re-run
                         evidence, keep an improvement, revert a regression, and stop when the results plateau. This is
                         safer than an unbounded “self-healing” claim because every iteration is conditional on fresh
                         evidence.</p>
-                    <h3>4.4 Output and PDF validation</h3>
-                    <p>The application can produce accessible HTML, an audit/evidence report, and native tagged PDF for
-                        PDF inputs. Office, image, and text-family inputs (markdown, plain text, CSV/TSV, and
-                        spreadsheets) in the local connector produce accessible HTML rather than pretending
-                        that a generic HTML-to-PDF step reconstructs an editable Office source. Editable and alternate
-                        exports include DOCX, ODT, EPUB 3, DAISY 3, and uncontracted Grade-1 BRF, each with its own
-                        disclosed validation boundary.</p>
+                    <h3>4.4 Output, PDF/UA-1 &amp; PDF/UA-2 modes, and multi-format bundles</h3>
+                    <p>The pipeline produces accessible HTML, a source-bound evidence report, and native tagged PDF
+                        outputs in either <code>original_layout</code> mode (preserving the visual pages, embedding
+                        offline substitute fonts, and applying an incremental Matterhorn tag-tree post-pass) or
+                        <code>clean_rebuild</code> mode (Chromium HarfBuzz/BiDi + MathML re-typesetting, 16:9
+                        slide-deck preservation, and optional AcroForm widget overlays for flat forms), targeting
+                        either PDF/UA-1 (ISO 14289-1) or PDF/UA-2 (ISO 14289-2:2024). Office, image, and text-family
+                        inputs (markdown, plain text, CSV/TSV, spreadsheets, and public Google Docs/Sheets/Slides/Drive
+                        links) produce accessible HTML rather than pretending that generic conversion reconstructs an
+                        editable Office source. Editable and alternate exports include DOCX, ODT, EPUB 3, DAISY 3,
+                        uncontracted Grade-1 BRF, Before/After screen-reader transcripts, optional local Kokoro/Piper
+                        (or opt-in Gemini) neural narration with synchronized read-along EPUB, and one-shot
+                        multi-format accessible bundles with SHA-256 manifests and turnkey organization review portals,
+                        each with its own disclosed validation boundary.</p>
                 </section>
 
                 <section id="evidence" aria-labelledby="evidence-heading">
@@ -328,12 +350,20 @@ human source comparison and usability review</div>
                         verification to the exact HTML output and, in the portable workflow, binds the repair plan to a
                         SHA-256 digest of the source. Stamped reports and verification worksheets are intended to make
                         stale or altered evidence detectable.</p>
-                    <h3>5.3 PDF evidence</h3>
-                    <p>A tagged PDF and a browser-accessible HTML rendering are different artifacts. PDF output receives
-                        an internal structural preflight. When local Java and veraPDF are available, the final PDF bytes
-                        can receive independent PDF/UA-1 validation. A veraPDF pass evaluates the rules in its profile;
-                        it does not prove that every description is meaningful or every reading-order choice matches
-                        author intent.</p>
+                    <h3>5.3 PDF and EPUB evidence</h3>
+                    <p>A tagged PDF and a browser-accessible HTML rendering are different artifacts. Every PDF output
+                        receives both internal structural preflight and Stage 1B offline PAC 2024 / Matterhorn tag-tree
+                        inspection across 11 structural checkpoints (catalog <code>/Lang</code>, XMP PDF/UA
+                        identification, <code>DisplayDocTitle</code>, <code>/MarkInfo /Marked true</code>,
+                        <code>/Tabs /S</code> page tab order, <code>/TH /Scope</code> and complex-table
+                        <code>StructTreeRoot /IDTree</code> + <code>/TD /Headers</code>, <code>/Figure</code> alternate
+                        text, link <code>/Contents</code> and <code>/F 4</code> Print flags, heading hierarchy, and
+                        multi-page <code>/Outlines</code> bookmarks). When local Java and veraPDF are available, the
+                        final PDF bytes also receive independent PDF/UA-1 (ISO 14289-1) or PDF/UA-2 (ISO 14289-2)
+                        validation. Generated EPUB 3 packages can be validated locally with W3C EPUBCheck 5.3.0 and
+                        DAISY Ace 1.4.6. Passing these checks evaluates only their machine-checkable rules; it does not
+                        prove that every description is meaningful or every reading-order choice matches author
+                        intent.</p>
                     <h3>5.4 Human review</h3>
                     <p>A qualified reviewer still compares the source and output; checks reading order, tables,
                         equations, forms, and image descriptions; tests keyboard and assistive-technology use where
@@ -355,18 +385,26 @@ human source comparison and usability review</div>
                         receipt. A fresh-context second reader or human reviewer verifies the result. Source files are never overwritten; automatic rebuild is blocked for interactive forms, signed documents, certificates, and legal records.</p>
                     <p>The neutral Skill is the ordinary direct-use package. The OpenAI package supports the publisher and submission flow, while the Claude Code wrapper supports that plugin environment. They are versioned, checksum-listed assets in the portable-v0.2.9 GitHub Release, not the Claude Desktop MCP connector. Baseline scripts require Python 3.9 or newer; tagged PDF needs local Node, Playwright, and Chromium capability; PDF/UA validation needs a separate local Java and veraPDF setup.</p>
                     <h3>6.3 Local MCP connector</h3>
-                    <p>The local MCP source exposes 31 tools for remediation, auditing, extraction, redaction, form
-                        conversion, validation, and alternate-format work. It includes a companion Skill that teaches a
-                        compatible client how to use the connector. The connector runs as local standard input/output;
+                    <p>The local MCP connector exposes 50 tools for remediation, auditing, extraction, redaction,
+                        active-content sanitization, form conversion, PDF/UA-1 &amp; PDF/UA-2 validation,
+                        Before/After transcripts, multi-format accessible bundles, narration, and turnkey batch review
+                        hubs (with optional <code>ALLOFLOW_MCP_TOOLSETS</code> filtering, live
+                        <code>resources/subscribe</code> job updates, <code>sampling/createMessage</code> keyless
+                        model turns, and <code>elicitation/create</code> confirmation gates). It includes a canonical
+                        companion Skill and a universal setup launcher (<code>npx -y alloflow-remediation-mcp setup</code>)
+                        for Claude Desktop, Antigravity, Codex CLI, Claude Code, Cursor, Gemini CLI, and VS Code. The
+                        connector runs as local standard input/output (plus an optional local bearer-token HTTP mode);
                         offline document tools keep document data local. Setup and some export helpers can download
                         public dependencies without intentionally sending document content; credential checking sends
-                        only the key. Gemini-dependent operations may send the full selected document or derived
-                        content using the user's configured key.</p>
-                    <p>A public MCPB binary is now published as a versioned GitHub Release. Each release is built in
-                        CI from a tagged commit and must pass parity tests and artifact verification before
-                        publication; it ships with a SHA-256 checksum record, a CycloneDX SBOM, and a GitHub
-                        build-provenance attestation binding the downloadable bytes to the workflow that produced
-                        them.</p>
+                        only the key. Keyless agent-bridge remediation routes prompts and page images through the user's
+                        MCP host model, while direct Gemini remediation or opt-in Gemini TTS sends document content
+                        only when configured with the user's own key.</p>
+                    <p>Versioned MCPB binaries (currently <code>mcpb-v0.13.8</code>) are published as GitHub Releases
+                        and indexed on the official MCP Registry as <code>io.github.Apomera/alloflow-remediation</code>.
+                        Each release is built in CI from a tagged commit and must pass parity tests, dependency audits,
+                        and clean-room artifact verification before publication; it ships with a SHA-256 checksum
+                        record, a CycloneDX SBOM, offline Standard-14 substitute fonts, and a GitHub build-provenance
+                        attestation binding the downloadable bytes to the workflow that produced them.</p>
                     <h3>6.4 Institution-owned remote pilot architecture</h3>
                     <p>The repository also contains a fail-closed remote MCP design using institution-owned Cloudflare
                         infrastructure for OAuth, opaque identifiers, private storage, durable workflows, isolated
@@ -382,7 +420,16 @@ human source comparison and usability review</div>
                         <li><strong>Portable Skill:</strong> the attachment is processed by the chosen host agent under
                             its terms and settings. Bundled scripts make no document request to AlloFlow, Cloudflare, a
                             remote MCP, another model API, or telemetry.</li>
-                        <li><strong>Local MCP:</strong> offline document tools keep document data local. Some setup and export helpers fetch public dependencies without intentionally sending document content; credential checking sends only the key. Gemini-dependent operations may send the full selected document or derived content using the user's key. Local job metadata can persist for up to 30 days.</li>
+                        <li><strong>Local MCP:</strong> offline document tools keep document data local, and default
+                            audio narration (<code>narration_provider: "auto"</code>) runs locally via Kokoro or Piper.
+                            Some setup and export helpers fetch public dependencies without intentionally sending
+                            document content; credential checking sends only the key. Public Google
+                            Docs/Sheets/Slides/Drive intake (<code>google_url</code>) fetches only unauthenticated
+                            public URLs from trusted Google hosts with redirect and size bounds. Agent-bridge
+                            remediation passes prompts and page images through the MCP host's model; direct Gemini
+                            remediation and opt-in Gemini TTS (<code>narration_provider: "gemini"</code>) send derived
+                            content only when explicitly requested with the user's key. Local job metadata and clip
+                            caches persist on disk until cleared (job records up to 30 days).</li>
                         <li><strong>Cloudflare-hosted browser app:</strong> Cloudflare Pages delivers static application
                             assets. Ordinary web configuration, including a configured provider key, is stored in that
                             browser's unencrypted local storage; shared or student devices should be avoided and keys removed after use. AI requests go to the selected provider. Cloudflare Pages is not the remediation document service.</li>
@@ -411,6 +458,18 @@ human source comparison and usability review</div>
                         exposed seven authoring discrepancies and they were corrected. These examples illustrate why
                         the verification loop matters: a useful evaluator must be able to block or revise output, not
                         merely produce a positive score.</p>
+                    <h3>8.3 Public-sector batch stress testing (December 2026)</h3>
+                    <p>In December 2026, the local MCP pipeline was exercised at scale against publicly posted Maine
+                        K&ndash;12 school-district, education-foundation, and public-university documents (spanning
+                        hundreds of real-world PDFs across strategic plans, multilingual family notices, financial
+                        reports, board policies, program handbooks, and institutional guides, using zero student
+                        records or private files). Running real public-sector layouts at volume exposed failure modes
+                        rarely seen in synthetic fixtures&mdash;including clip-split single lines misread as two
+                        columns, letter-spaced chart axes, look-alike OCR glyphs, em dashes parsed as minus signs,
+                        multi-page split tables, complex spanning-header grids, and benign Adobe InDesign viewer
+                        triggers&mdash;each of which was converted into deterministic checks, repairs, and automated
+                        regression tests. These batch packages serve as inspectable engineering records and human
+                        review queues, not statistical accuracy guarantees or compliance certifications.</p>
                 </section>
 
                 <section id="limitations" aria-labelledby="limitations-heading">
@@ -418,15 +477,22 @@ human source comparison and usability review</div>
                     <ul>
                         <li>Automated output is not a legal opinion, accessibility certification, or substitute for an
                             organization's conformance evaluation.</li>
-                        <li>A zero-finding axe or Equal Access run covers only the rules and rendered state tested.</li>
+                        <li>A zero-finding axe, Equal Access, Matterhorn tag-tree, or veraPDF run covers only the
+                            machine-checkable rules and rendered state tested.</li>
                         <li>AI review can be inconsistent and must be corroborated by deterministic checks and people.</li>
-                        <li>OCR can misrecognize characters, order, mathematical notation, or language.</li>
-                        <li>Alternative-text quality, source fidelity, and reading-order intent require human judgment.</li>
-                        <li>EPUB checking is structural and is not an epubcheck result.</li>
-                        <li>DAISY output is not currently backed by a contracted DAISY validator.</li>
+                        <li>OCR can misrecognize characters, order, mathematical notation, or language; right-to-left
+                            scripts (such as Arabic) require native-reader verification of reading order and letter
+                            shaping.</li>
+                        <li>Alternative-text quality, dense symbolic equations, multi-series scientific plots, source
+                            fidelity, and reading-order intent require human judgment.</li>
+                        <li>EPUB validation in the local MCP connector uses bundled W3C EPUBCheck 5.3.0 (requiring
+                            local Java) and DAISY Ace 1.4.6 (requiring local Node and Chromium) when available;
+                            browser-only exports and environments without those runtimes fall back to structural checks
+                            and report validators as unavailable rather than passing.</li>
+                        <li>DAISY 3 output is not currently backed by a contracted DAISY validator.</li>
                         <li>BRF output is uncontracted Grade 1 and requires qualified review; Grade 2 UEB is not claimed.</li>
-                        <li>AI-assisted runs depend on the operator's own provider key and quota. Under provider
-                            rate limiting, a run can apply and verify repairs yet still fail to produce a final
+                        <li>AI-assisted runs depend on the operator's own provider key, host model, and quota. Under
+                            provider rate limiting, a run can apply and verify repairs yet still fail to produce a final
                             whole-document score.</li>
                         <li>The remote institutional MCP is code for a pilot architecture, not a live public service.</li>
                     </ul>
@@ -456,14 +522,17 @@ human source comparison and usability review</div>
                         is for the reviewer who wants to know how the machine actually works, and it is written to
                         the same rule as the rest of this paper: no claim without a mechanism behind it.</p>
 
-                    <h3 id="appendix-verifiers-heading">A.1 The verifier stack, and why there are three</h3>
+                    <h3 id="appendix-verifiers-heading">A.1 The verifier stack, and why multiple engines matter</h3>
                     <p>Every candidate output is scored by independent checkers with different failure models:
                         <strong>axe-core</strong> and <strong>IBM Equal Access</strong> run against the exact HTML
-                        bytes that would ship (never a simplified copy), and <strong>veraPDF</strong> validates the
-                        tagged PDF against PDF/UA-1 as a separate, locally runnable step. Three verifiers matter
-                        because each has blind spots: rule engines disagree at the margins, and a repair that
-                        satisfies one can regress another. The loop below therefore scores against the verifiers
-                        jointly rather than optimizing any single number.</p>
+                        bytes that would ship (never a simplified copy), an offline 11-checkpoint <strong>PAC 2024 /
+                        Matterhorn tag-tree auditor</strong> inspects the exported PDF structure tree directly
+                        (Stage 1B inside comprehensive QA), and <strong>veraPDF</strong> validates the tagged PDF
+                        against PDF/UA-1 (ISO 14289-1) or PDF/UA-2 (ISO 14289-2) as a separate, locally runnable step
+                        (with bundled <strong>EPUBCheck 5.3.0</strong> and <strong>DAISY Ace 1.4.6</strong> covering
+                        EPUB 3 packages). Multiple verifiers matter because each has blind spots: rule engines disagree
+                        at the margins, and a repair that satisfies one can regress another. The loop below therefore
+                        scores against the verifiers jointly rather than optimizing any single number.</p>
 
                     <h3 id="appendix-loop-heading">A.2 The keep-best loop, precisely</h3>
                     <p>The improvement loop maintains a <em>best-so-far</em> record: the best HTML bytes seen and
@@ -512,14 +581,16 @@ human source comparison and usability review</div>
                         local models diagnose less reliably than frontier cloud models, so the deterministic tier
                         carries more of the load and the human review pass matters more.</p>
 
-                    <h3 id="appendix-delivery-heading">A.6 The portable implementations</h3>
-                    <p>The same pipeline design ships in portable form for teams that live in other tools: a
-                        Claude Code plugin, an OpenAI-compatible plugin, and an agent skill (v0.2.9 at this
-                        writing, downloadable from this site). These share the rubric, the tiered-repair
-                        philosophy, and the evidence model with the in-app pipeline; they exist because the
-                        district staff member who remediates documents all day often works in an editor or an
-                        agent environment, not in a browser tab. Each portable build discloses its own validation
-                        boundary the same way section 6 does for export formats.</p>
+                    <h3 id="appendix-delivery-heading">A.6 The local MCP and portable implementations</h3>
+                    <p>The same pipeline design ships for teams working in desktop editors and agent environments: the
+                        50-tool local MCP connector (published as an attested MCPB release, currently
+                        <code>mcpb-v0.13.8</code>, and indexed on the official MCP Registry) plus a lighter Portable
+                        Agent Skill (v0.2.9, with Claude Code and OpenAI wrappers, downloadable from this site) for
+                        web-only chats. These share the rubric, the tiered-repair philosophy, and the evidence model
+                        with the in-app pipeline; they exist because the district staff member who remediates documents
+                        all day often works in an editor or an agent environment, not in a browser tab. Each delivery
+                        path discloses its own validation and privacy boundary the same way section 6 does for export
+                        formats.</p>
 
                     <h3 id="appendix-honesty-heading">A.7 What this appendix deliberately does not claim</h3>
                     <p>No fixed success percentage is quoted for the AI repair tiers, because the honest number

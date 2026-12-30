@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="alloflow-mailbox-domain" content="">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Wordwright's Cottage &amp; Story Trail</title>
+<meta name="description" content="A calm, deterministic 90s-style story trail and cozy cottage practice mode. Zero AI, offline in one browser tab, no accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-story-trail.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_teacher_drafts.js" defer></script>
+<script src="packets_di_example_builder.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_mailbox_lite_turnin.js" defer></script>
+<script src="packets_story_trail.js" defer></script>
+<script src="packets_story_trail_shard_loader.js" defer></script>
+<script src="qrcode.js" defer></script>
+<script src="packets_story_pathway.js" defer></script>
+<script src="packets-story-trail.js" defer></script>
+</head>
+<body class="st-page">
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+                                                                    <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+                                                                    <a href="packets-pathway.html">Guided Reading Pathway</a>
+                                                                    <a href="packets-make.html">Phonics &amp; Sounds</a>
+                                                                    <a href="packets-sound-check.html">Sound Skills Check</a>
+                                                                    <a href="packets-cat.html">Word Reading Check</a>
+                                                                    <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+                                                                    <a href="packets-symbol-runner.html">Quick Naming</a>
+                                                                    <a href="packets-maze.html">Maze Reading</a>
+                                                                    <a href="packets-comprehension.html">Guided Comprehension</a>
+                                                                    <a href="packets-read-along.html">Read-Along</a>
+                                                                    <a href="packets-chain-teach.html">Teach Word Chaining</a>
+                                                                    <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+                                                                    <a href="packets-story-trail.html" aria-current="page">Wordwright&#39;s Cottage (Story Trail)</a>
+                                                                    <a href="packets-reading-plan.html">Reading plans</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+                                                                    <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+                                                                    <a href="packets-vocab.html">Vocabulary</a>
+                                                                    <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+                                                                    <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+                                                                    <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+                                                                    <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+                                                                    <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+                                                                    <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+                                                                    <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+                                                                    <a href="packets-typing.html">Accessible Typing Practice</a>
+                                                                    <a href="packets-present-export.html">Present &amp; print</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+                                                                    <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+                                                                    <a href="packets-math-pathway.html">Guided Math Pathway</a>
+                                                                    <a href="packets-math-practice.html">Math Fact Practice</a>
+                                                                    <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+                                                                    <a href="packets-math-routines.html">Visual Math Lessons</a>
+                                                                    <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+                                                                    <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+                                                                    <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+                                                                    <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+                                                                    <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+                                                                    <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+                                                                    <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+                                                                    <a href="packets-coord-teach.html">Coordinate Plane &amp; Linear Studio</a>
+                                                                    <a href="packets-ratio-teach.html">Ratios &amp; Double Number Line Studio</a>
+                                                                    <a href="packets-geom-teach.html">Geometry, Angles &amp; Volume Studio</a>
+                                                                    <a href="packets-data-teach.html">Data, Statistics &amp; Probability Studio</a>
+                                                                    <a href="packets-check.html">Math Check</a>
+                                                                    <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+                                                                    <a href="packets-math-studio.html">Math Intervention Studio</a>
+                                                                    <a href="packets-math-placement.html">6–12 Math Placement</a>
+                                                                    <a href="packets-math-secondary.html">Secondary Math Studio (6–12)</a>
+                                                                    <a href="packets-stem-suite.html">10-Lab NGSS STEM Suite Hub</a>
+                                                                    <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
+                                                                    <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
+                                                                    <a href="packets-stats.html">Statistics &amp; Data Lab</a>
+                                                                    <a href="packets-calculus.html">Calculus &amp; Riemann Sums Lab</a>
+                                                                    <a href="packets-optics.html">Optics &amp; Wave Physics Lab</a>
+                                                                    <a href="packets-magnetism.html">Magnetism &amp; Electromagnetism Lab</a>
+                                                                    <a href="packets-physics.html">Physics Mechanics &amp; Projectile Lab</a>
+                                                                    <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
+                                                                    <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
+                                                                    <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
+                                                                    <a href="packets-stem-lab.html">STEM Quick Checks</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+                                                                    <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+                                                                    <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+                                                                    <a href="packets-aac.html">AAC Boards</a>
+                                                                    <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+                                                                    <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+                                                                    <a href="packets-class.html">Make for my class</a>
+                                                                    <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+                                                                    <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+                                                                    <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+                                                                    <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+                                                                    <a href="packets-packs.html">Starter Pack Library</a>
+                                                                    <a href="packets-playlist.html">Unit Playlists</a>
+                                                                    <a href="packets-open.html">Open a practice file</a>
+                                                                    <a href="packets-compile.html">Bring In from AlloFlow</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+                                                                    <span class="top-menu-label" id="top-menu-g6">Results</span>
+                                                                    <a href="packets-results.html">Add up results</a>
+                                                                    <a href="packets-my-progress.html">My Reading &amp; Math Progress (Students)</a>
+                                                                    <a href="packets-district-console.html">District Progress Console</a>
+                                                                    <a href="packets-district-setup.html">District Setup</a>
+                                                                    <a href="packets-rti.html">RTI studies and local norms</a>
+                                                                    <a href="packets-qr.html">Collect results by QR code</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+                                                                    <span class="top-menu-label" id="top-menu-g7">Zero-AI District &amp; Pilot Suite</span>
+                                                                    <a href="packets-typing.html">Accessible Typing Practice (K–12)</a>
+                                                                    <a href="packets-stem-suite.html">10-Lab NGSS STEM Hub (Grades 6–12)</a>
+                                                                    <a href="packets-projector.html">Classroom Projector Launch Wall</a>
+                                                                    <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+                                                                    <a href="packets-pilot-kit.html">6-Week District Pilot-in-a-Box</a>
+                                                                    <a href="packets-vpat.html">WCAG 2.1 AA VPAT &amp; IT Brief</a>
+                                                                  </div>
+                                                                                                                                </nav>
+    </details>
+    <a class="top-link" href="packets.html">Make a file</a>
+  </div>
+<details class="proof">
+  <summary class="wrap">
+    <span class="proof-line">This page runs without AI. No account. Everything stays in this browser on this device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap proof-body">
+    <ul>
+      <li>This page is a Practice-mode prototype. It is not a timed check or screening tool.</li>
+      <li>Nothing is sent anywhere by default. The browser enforces <code>connect-src 'self'</code> for local word-audio shards, and allows optional encrypted turn-in to your teacher&#39;s Google Mailbox Lite (<code>script.google.com</code>) only if you explicitly load a teacher turn-in link and press Turn in. Exported standalone student files enforce <code>connect-src 'none'</code>.</li>
+      <li>Your cottage progress (placed pieces, words crafted with them, and day number) is kept only in this browser's local storage under <code>alloflow-story-trail-cottage/1</code>, reading/comfort toggles are kept under <code>alloflow-story-trail-udl/1</code>, and optional saved teacher trails (without student code names) are kept under <code>alloflow-story-trail-teacher-library/1</code>. All three sync safely across open tabs in this browser (cottage sync waits until any active trail returns home).</li>
+      <li>Printable HTML exports (station QR posters, 5-day QR strips, batch QR packets, teacher prep sheets, family cards, postcards, worksheets, trail milestone certificates, and the quick-start card) include zero scripts, zero trackers, <code>connect-src 'none'</code>, <code>no-referrer</code>, high-contrast borders, and zero student code names.</li>
+      <li>This page initially loads fourteen files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-story-trail.css</code>), ten scripts (<code>packets-page.js</code>, <code>packets_teacher_drafts.js</code>, <code>packets_di_example_builder.js</code>, <code>packets_handoff.js</code>, <code>packets_mailbox_lite_turnin.js</code>, <code>packets_story_trail.js</code>, <code>packets_story_trail_shard_loader.js</code>, <code>qrcode.js</code>, <code>packets_story_pathway.js</code>, <code>packets-story-trail.js</code>) and the icon in the browser tab. When you listen or export a student file, the page opens the local recording bank (<code>packets_story_trail_kokoro_bank.js</code>). Additional local files provide sound guides, teaching examples, storybooks and readback clips (<code>packets_story_trail_sounds.js</code>, <code>packets_story_trail_examples.js</code>, <code>packets_story_trail_listening.js</code>, <code>packets_story_trail_books.js</code> and <code>packets_story_trail_readback.js</code>) along with Mina’s narration (<code>packets_story_trail_harbor.js</code>) or another neighbor’s story and the selected subject’s questions (for example, <code>packets_story_trail_bram.js</code> and <code>packets_story_trail_bram_math.js</code>) and word recordings (<code>packets_story_trail_words_delta.js</code> plus matching shards from <code>word_audio_shards/</code>). The student file has its lesson audio built in. There are no external fonts or trackers.</li>
+      <li>There are no cookies and nothing to sign in to.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <div class="st-intro">
+      <div>
+        <h1>Wordwright's Cottage &amp; Story Trail</h1>
+        <noscript><p class="note note-problem">Turn on JavaScript to play Wordwright's Cottage &amp; Story Trail offline in this browser.</p></noscript>
+        <p class="lead">Practice words or math at three stops, or open Storybooks to read, listen and retell.</p>
+      </div>
+      <a href="#st-teacher-setup" id="st-open-setup">Teacher setup</a>
+    </div>
+
+    <div id="st-lite-bar" class="st-lite-bar" data-st-lite-bar="1" hidden>
+      <span id="st-lite-bar-text" class="st-lite-bar-text" role="status" aria-live="polite"></span>
+      <span class="st-lite-bar-actions">
+        <button type="button" id="st-lite-turnin-btn" class="btn btn-small btn-primary">Turn in trail results</button>
+        <button type="button" id="st-lite-clear-btn" class="btn btn-small">Disconnect</button>
+      </span>
+    </div>
+
+    <div id="st-app" aria-label="Wordwright's Cottage interactive practice trail"></div>
+
+    <details id="st-teacher-setup" class="st-teacher-fold">
+      <summary>Teacher setup, presets &amp; keepsake exports</summary>
+      <p class="st-setup-guide">Pick a ready-made word or math list, preview how students play, then share a link or download an offline file. Everything stays on this device with zero accounts.</p>
+
+      <section class="st-setup-step" aria-labelledby="st-step-1-heading">
+        <div class="st-setup-step-head">
+          <span class="st-setup-step-num" aria-hidden="true">1</span>
+          <h2 id="st-step-1-heading">Pick what students practice</h2>
+        </div>
+        <p class="st-field-help">Start with a popular lesson below, search all 57 ready-made lists, or type your own words or math facts.</p>
+
+        <div class="st-quick-starters" role="group" aria-label="Popular starter lists">
+          <button type="button" class="btn btn-small" data-st-quick-preset="cvc" aria-pressed="false">Short vowels (cat, sun)</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="digraphs" aria-pressed="true">Two letters, one sound (sh, ch)</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="silentE" aria-pressed="false">Silent-e words (cap, cape)</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="vowelTeams" aria-pressed="false">Long vowel teams (ai, ee, oa)</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="scienceVocab" aria-pressed="false">Science words &amp; meanings</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="make10" aria-pressed="false">Add to 10 (6 + 4)</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="timesTables" aria-pressed="false">Times tables (×3, ×4, ×6)</button>
+          <button type="button" class="btn btn-small" data-st-quick-preset="division" aria-pressed="false">Division facts (12 ÷ 3)</button>
+        </div>
+
+        <div class="st-finder">
+          <label for="st-find-preset">Search all starter lists</label>
+          <input type="search" id="st-find-preset" placeholder="Try silent e, division, blends, or a lesson word" autocomplete="off">
+          <button class="btn btn-small" type="button" id="st-show-all">Show all</button>
+          <span class="hint" id="st-found" role="status"></span>
+        </div>
+
+        <details id="st-all-starters" class="st-setup-fold">
+          <summary>Browse all starter lists by skill</summary>
+          <div class="st-preset-row" role="group" aria-label="Starter trail presets">
+            <div class="st-preset-group" role="group" aria-label="Learning to blend">
+              <strong>Early reading &amp; blending</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="cvc">Short vowels (cat, sun)</button>
+                <button type="button" class="btn btn-small" data-st-preset="blends">Starting blends (plan, frog)</button>
+                <button type="button" class="btn btn-small" data-st-preset="blendMinimalPairs">Short vowels vs. blends (pot, spot)</button>
+                <button type="button" class="btn btn-small" data-st-preset="digraphs">Two letters, one sound (sh, ch)</button>
+                <button type="button" class="btn btn-small" data-st-preset="sameRime">Rhymes with matching endings</button>
+                <button type="button" class="btn btn-small" data-st-preset="mixedRime">Rhymes with different spellings</button>
+                <button type="button" class="btn btn-small" data-st-preset="trigraphs">Three-letter endings (tch, dge)</button>
+                <button type="button" class="btn btn-small" data-st-preset="quietLetters">Silent letters (kn, wr, mb)</button>
+                <button type="button" class="btn btn-small" data-st-preset="twoTh">Two sounds of th (thin, this)</button>
+                <button type="button" class="btn btn-small" data-st-preset="twoSounds">Two sounds in x and qu</button>
+              </div>
+            </div>
+            <div class="st-preset-group" role="group" aria-label="Sound stories">
+              <strong>Sound stories (change a sound)</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="pupBook">A wet pup · Short vowels</button>
+                <button type="button" class="btn btn-small" data-st-preset="kiteBook">The kite hunt · Final sounds</button>
+                <button type="button" class="btn btn-small" data-st-preset="chickBook">The chick on the rock · Find sh</button>
+                <button type="button" class="btn btn-small" data-st-preset="stageBook">Shadow play · Long vowel teams</button>
+                <button type="button" class="btn btn-small" data-st-preset="trainBook">The last train home · Build a blend</button>
+                <button type="button" class="btn btn-small" data-st-preset="bayBook">Sail across the bay · Take out a sound</button>
+                <button type="button" class="btn btn-small" data-st-preset="campBook">A peep in the dark · Ending blends</button>
+                <button type="button" class="btn btn-small" data-st-preset="paradeBook">The moon parade · One and more</button>
+              </div>
+            </div>
+            <div class="st-preset-group" role="group" aria-label="Vowels and spelling">
+              <strong>Vowels and spelling patterns</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="silentE">Silent-e words (cap, cape)</button>
+                <button type="button" class="btn btn-small" data-st-preset="vowelTeams">Long vowel teams (ai, ee, oa)</button>
+                <button type="button" class="btn btn-small" data-st-preset="rControlled">Bossy-r vowels (ar, er, ir, or)</button>
+                <button type="button" class="btn btn-small" data-st-preset="diphthongs">Vowel pairs (oi, ou, ow)</button>
+                <button type="button" class="btn btn-small" data-st-preset="twoOo">Two sounds of oo (moon, book)</button>
+                <button type="button" class="btn btn-small" data-st-preset="twoOw">Two sounds of ow (snow, cow)</button>
+                <button type="button" class="btn btn-small" data-st-preset="threeEa">Three sounds of ea (leaf, bread, great)</button>
+                <button type="button" class="btn btn-small" data-st-preset="softC">Two sounds of c (cat, city)</button>
+                <button type="button" class="btn btn-small" data-st-preset="softG">Two sounds of g (gate, giant)</button>
+              </div>
+            </div>
+            <div class="st-preset-group" role="group" aria-label="Longer words and endings">
+              <strong>Longer words and endings</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="multisyllabic">Longer words (2–3 syllables, Gr 3–5)</button>
+                <button type="button" class="btn btn-small" data-st-preset="compound">Compound words (rainbow, sunset)</button>
+                <button type="button" class="btn btn-small" data-st-preset="compoundMore">Everyday compound words</button>
+                <button type="button" class="btn btn-small" data-st-preset="twoSyllableEveryday">Two-syllable everyday words</button>
+                <button type="button" class="btn btn-small" data-st-preset="past">Three sounds of -ed</button>
+                <button type="button" class="btn btn-small" data-st-preset="addingIng">Spelling changes with -ing</button>
+                <button type="button" class="btn btn-small" data-st-preset="verbPairs">Action word pairs (-ed and -ing)</button>
+                <button type="button" class="btn btn-small" data-st-preset="plural">Plural endings (-s and -es)</button>
+              </div>
+            </div>
+            <div class="st-preset-group" role="group" aria-label="Words that sound alike">
+              <strong>Words that sound alike</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="numberPairs">Sound-alike words: counting</button>
+                <button type="button" class="btn btn-small" data-st-preset="naturePairs">Sound-alike words: outdoors</button>
+                <button type="button" class="btn btn-small" data-st-preset="actionPairs">Sound-alike words: actions</button>
+              </div>
+            </div>
+            <div class="st-preset-group" role="group" aria-label="Vocabulary and word parts">
+              <strong>Word meanings and word parts</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="scienceVocab">Science words &amp; meanings (Gr 3–5)</button>
+                <button type="button" class="btn btn-small" data-st-preset="academicVocab">Classroom &amp; reading words (Gr 3–5)</button>
+                <button type="button" class="btn btn-small" data-st-preset="academicThinking">Thinking with evidence</button>
+                <button type="button" class="btn btn-small" data-st-preset="morphology">Word parts (prefixes &amp; suffixes)</button>
+                <button type="button" class="btn btn-small" data-st-preset="wordRoots">Roots and longer words</button>
+                <button type="button" class="btn btn-small" data-st-preset="communityVocab">Community &amp; Landforms</button>
+                <button type="button" class="btn btn-small" data-st-preset="mathVocab">Math words &amp; meanings</button>
+                <button type="button" class="btn btn-small" data-st-preset="teamworkVocab">Teamwork &amp; Character</button>
+              </div>
+            </div>
+            <div class="st-preset-group" role="group" aria-label="Math facts">
+              <strong>Math facts</strong>
+              <div class="st-preset-options">
+                <button type="button" class="btn btn-small" data-st-preset="make10">Add to 10 (6 + 4)</button>
+                <button type="button" class="btn btn-small" data-st-preset="doubles">Doubles &amp; near-doubles</button>
+                <button type="button" class="btn btn-small" data-st-preset="sub20">Subtract within 20</button>
+                <button type="button" class="btn btn-small" data-st-preset="factFamilies20">Fact families (add &amp; subtract within 20)</button>
+                <button type="button" class="btn btn-small" data-st-preset="openLineBridge">Bridge to 20 (number line)</button>
+                <button type="button" class="btn btn-small" data-st-preset="skipCountMult">Skip-count multiply (×2, ×5, ×10)</button>
+                <button type="button" class="btn btn-small" data-st-preset="timesTables">Times tables (×3, ×4, ×6)</button>
+                <button type="button" class="btn btn-small" data-st-preset="times789">Times tables (×7, ×8, ×9)</button>
+                <button type="button" class="btn btn-small" data-st-preset="division">Division facts (12 ÷ 3)</button>
+                <button type="button" class="btn btn-small" data-st-preset="divisionBig">Larger division (27–40)</button>
+                <button type="button" class="btn btn-small" data-st-preset="multDivInverse">Multiply &amp; divide pairs</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="st-teacher-grid">
+          <label for="st-subject">Practice type
+            <select id="st-subject">
+              <option value="phonics">Reading &amp; spelling words</option>
+              <option value="vocab">Word meanings (vocabulary)</option>
+              <option value="math">Math</option>
+            </select>
+            <span class="st-field-help">Sets how clues, audio, and visual models work at each stop.</span>
+          </label>
+        </div>
+
+        <label for="st-words"><strong>Words or math facts</strong> <span id="st-words-count" aria-live="polite" class="hint"></span></label>
+        <p class="st-field-help">Use a starter above, or type up to 24 words or math facts separated by commas or new lines. For a fraction trail, use only proper fractions such as 1/2, 2/3 and 3/4 with denominators up to 8. For a clock trail, enter only times on the hour or half hour, such as 2:00, 6:30 and 12:00.</p>
+        <p class="hint" id="st-vocab-help" hidden>For a new word, add a meaning and a sentence with a blank. Put each entry on its own line, like <code>coast | land next to the sea | Waves break along the ___.</code> A word without a known meaning gets a spelling clue.</p>
+        <textarea id="st-words" class="st-words-input" rows="3" aria-describedby="st-vocab-help">ship, chip, chin, shin, shop, chop, chat, shut</textarea>
+        <div id="st-adventure-editor"></div>
+      </section>
+
+      <section class="st-setup-step" aria-labelledby="st-step-2-heading">
+        <div class="st-setup-step-head">
+          <span class="st-setup-step-num" aria-hidden="true">2</span>
+          <h2 id="st-step-2-heading">Preview &amp; share with students</h2>
+        </div>
+        <p class="st-setup-guide"><strong>Preview here</strong> updates the trail above &middot; <strong>Station link or QR</strong> opens this lesson on classroom tablets &middot; <strong>Offline student file</strong> saves one file with built-in audio (no internet needed).</p>
+        <div class="btn-row st-teacher-actions" role="group" aria-label="Build and share">
+          <button type="button" id="st-apply-config" class="btn btn-primary">Apply &amp; preview trail</button>
+          <button type="button" id="st-copy-link" class="btn">Copy station link</button>
+          <button type="button" id="st-show-qr" class="btn" aria-expanded="false" aria-controls="st-qr-panel">Show station QR</button>
+          <button type="button" id="st-export-student-html" class="btn btn-primary">Download offline student trail</button>
+        </div>
+        <p id="st-export-summary" class="hint st-export-summary" data-st-export-summary="1"></p>
+        <div id="st-qr-panel" class="st-qr-panel" hidden role="region" aria-label="Station link QR code"></div>
+      </section>
+
+      <details id="st-setup-customize" class="st-setup-fold">
+        <summary><span class="st-setup-step-num" aria-hidden="true">3</span> Customize story, valley pathway &amp; extras (optional)</summary>
+        <p class="st-field-help">Leave any setting on Auto for a fresh daily mix, or pin exact choices for your class.</p>
+        <div class="st-teacher-grid">
+          <label for="st-title">Lesson title
+            <input id="st-title" type="text" maxlength="64" value="Digraphs sh / ch">
+            <span class="st-field-help">Shown at the top of the student screen and printouts.</span>
+          </label>
+          <label for="st-seed">Mix code
+            <input id="st-seed" type="text" maxlength="40" value="digraphs-1">
+            <span class="st-field-help">The same code gives every student the exact same question order and choices.</span>
+          </label>
+          <label for="st-learner">Cottage code (optional)
+            <input id="st-learner" type="text" maxlength="40" value="Explorer">
+            <span class="st-field-help">Shown on screen only — never printed on paper or saved.</span>
+          </label>
+          <label for="st-story">Village neighbor &amp; story
+            <select id="st-story">
+              <option value="">Auto — choose by mix code</option>
+            </select>
+            <span class="st-field-help">Pick which friend asks for help, or leave on Auto.</span>
+          </label>
+          <label for="st-route">Valley stops (3-stop pathway)
+            <select id="st-route">
+              <option value="">Auto — varied pathways each day</option>
+              <optgroup label="Classic Lantern Trails">
+                <option value="brook-crates">Brook &rarr; Dock &rarr; Lantern</option>
+                <option value="train-crates">Express (Blend) &rarr; Dock &rarr; Lantern</option>
+                <option value="brook-garden">Brook &rarr; Orchard &rarr; Lantern</option>
+                <option value="train-garden">Express (Blend) &rarr; Orchard &rarr; Lantern</option>
+              </optgroup>
+              <optgroup label="New Scenic &amp; Starlight Pathways">
+                <option value="bridge-crates-lantern">Mill Bridge &rarr; Dock &rarr; Lantern</option>
+                <option value="bridge-garden-lantern">Mill Bridge &rarr; Orchard &rarr; Lantern</option>
+                <option value="bridge-meadow-lantern">Mill Bridge &rarr; Meadow &rarr; Lantern</option>
+                <option value="brook-meadow-lantern">Brook &rarr; Meadow &rarr; Lantern</option>
+                <option value="train-meadow-lantern">Express (Blend) &rarr; Meadow &rarr; Lantern</option>
+                <option value="brook-crates-lighthouse">Brook &rarr; Dock &rarr; Lighthouse</option>
+                <option value="train-crates-lighthouse">Express (Blend) &rarr; Dock &rarr; Lighthouse</option>
+                <option value="bridge-crates-lighthouse">Mill Bridge &rarr; Dock &rarr; Lighthouse</option>
+                <option value="brook-garden-lighthouse">Brook &rarr; Orchard &rarr; Lighthouse</option>
+                <option value="train-garden-lighthouse">Express (Blend) &rarr; Orchard &rarr; Lighthouse</option>
+                <option value="bridge-garden-lighthouse">Mill Bridge &rarr; Orchard &rarr; Lighthouse</option>
+                <option value="brook-meadow-lighthouse">Brook &rarr; Meadow &rarr; Lighthouse</option>
+                <option value="train-meadow-lighthouse">Express (Blend) &rarr; Meadow &rarr; Lighthouse</option>
+                <option value="bridge-meadow-lighthouse">Mill Bridge &rarr; Meadow &rarr; Lighthouse</option>
+              </optgroup>
+            </select>
+            <span class="st-field-help">Choose which 3 valley places students visit, or leave on Auto to vary each day.</span>
+          </label>
+          <label for="st-home-lang">Home-language encouragement
+            <select id="st-home-lang">
+              <option value="">English only</option>
+              <option value="es">Español (Spanish)</option>
+              <option value="pt">Português (Portuguese)</option>
+              <option value="fr">Français (French)</option>
+              <option value="ar">العربية (Arabic)</option>
+              <option value="vi">Tiếng Việt (Vietnamese)</option>
+              <option value="zh">中文 (Chinese)</option>
+              <option value="so">Soomaali (Somali)</option>
+              <option value="ht">Kreyòl Ayisyen (Haitian Creole)</option>
+              <option value="sw">Kiswahili (Swahili)</option>
+              <option value="fa">فارسی / دری (Farsi / Dari)</option>
+              <option value="ln">Lingála (Lingala)</option>
+              <option value="rw">Ikinyarwanda (Kinyarwanda)</option>
+              <option value="rn">Ikirundi (Kirundi)</option>
+              <option value="ps">پښتو (Pashto)</option>
+              <option value="uk">Українська (Ukrainian)</option>
+              <option value="ru">Русский (Russian)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="bn">বাংলা (Bengali)</option>
+              <option value="ur">اردو (Urdu)</option>
+              <option value="ne">नेपाली (Nepali)</option>
+              <option value="ko">한국어 (Korean)</option>
+              <option value="tl">Tagalog (Tagalog / Filipino)</option>
+            </select>
+            <span class="st-field-help">Adds warm greetings and praise in a family language alongside English.</span>
+          </label>
+          <label for="st-sound-book">Extra sound-change stories
+            <select id="st-sound-book" aria-describedby="st-sound-book-hint">
+              <option value="">No extra book</option>
+              <option value="all">All eight sound stories</option>
+            </select>
+            <span class="st-field-help" id="st-sound-book-hint">Short picture books where readers change one sound to change the picture and pick an ending.</span>
+          </label>
+          <label for="st-listening">Listening passage or mini-activity (63 options)
+            <select id="st-listening">
+              <option value="">None (trail only)</option>
+              <option value="read-all">All 30 animated passages (Early + Growing + Fluent)</option>
+              <option value="read-early">Early animated passages (10 · Gr 1–2)</option>
+              <option value="read-growing">Growing animated passages (10 · Gr 3–5)</option>
+              <option value="read-fluent">Fluent animated passages (10 · Gr 4–6)</option>
+              <option value="math-all">All 18 math stories (Combine, Change, Compare, Equal groups, Two-step)</option>
+              <option value="math-combine">Combine math stories (3 stories)</option>
+              <option value="math-change">Change math stories (3 stories)</option>
+              <option value="math-compare">Compare math stories (3 stories)</option>
+              <option value="math-equal">Equal-groups math stories (3 stories)</option>
+              <option value="math-multistep">Two-step math stories (6 stories)</option>
+              <option value="sentence-all">All 15 sentence builders (because, but, so, although, evidence…)</option>
+              <option value="sentence-evidence">Cause, contrast &amp; evidence sentences (6 builders)</option>
+            </select>
+            <span class="st-field-help">Pick all 30 animated passages, an Early (Gr 1–2), Growing (Gr 3–5), or Fluent (Gr 4–6) set, any single story, or add your own passage below.</span>
+          </label>
+          <label for="st-default-rate">Default voice speed
+            <select id="st-default-rate">
+              <option value="1">1.0× Normal</option>
+              <option value="0.8">0.8× Slow</option>
+              <option value="0.75">0.75× Very slow</option>
+              <option value="1.15">1.15× Brisk</option>
+            </select>
+            <span class="st-field-help">Pre-sets the narration speed for preview, station links, and downloaded student files.</span>
+          </label>
+          <label for="st-default-font">Default reading font
+            <select id="st-default-font">
+              <option value="sans">Clean Sans</option>
+              <option value="serif">Story Serif</option>
+              <option value="friendly">Open Friendly (wide letters)</option>
+            </select>
+            <span class="st-field-help">Pre-sets the local reading font (zero external fonts) for students on any device.</span>
+          </label>
+        </div>
+        <details class="st-custom-passage-fold" id="st-custom-passage-fold">
+          <summary>Optional: Add your own animated reading passage</summary>
+          <p class="st-field-help">Keep it free of student names. Each sentence gets its own animation beat and read-aloud.</p>
+          <div class="st-custom-passage-grid">
+            <label for="st-custom-title">Passage title
+              <input id="st-custom-title" type="text" maxlength="60" placeholder="e.g. Rain on the porch">
+            </label>
+            <label for="st-custom-scene">Animated scene
+              <select id="st-custom-scene">
+                <option value="pond">Pond &amp; frog</option>
+                <option value="bee">Meadow &amp; bee</option>
+                <option value="ice">Mountain glacier</option>
+                <option value="seed">Sprouting seed</option>
+                <option value="firefly">Firefly night</option>
+                <option value="tidepool">Coastal tide pool</option>
+                <option value="beaver">Forest stream &amp; beaver</option>
+                <option value="watercycle">Cloud &amp; water cycle</option>
+                <option value="owl">Pine woods &amp; owl</option>
+                <option value="redhen">Farm pond &amp; red hen</option>
+                <option value="pinetrail">Pine trail &amp; frog</option>
+                <option value="kite">Lake &amp; kite</option>
+                <option value="rainbay">Boat bay in the rain</option>
+                <option value="lighthouse">Harbor lighthouse</option>
+                <option value="observatory">Observatory at sunset</option>
+                <option value="trailcrew">Mountain trail crew</option>
+                <option value="cityblocks">City street trees</option>
+                <option value="alewife">River fish run</option>
+                <option value="treerings">Tree ring archive</option>
+                <option value="oysterreef">Oyster reef shoreline</option>
+                <option value="sunnymat">Sunny mat &amp; cat</option>
+                <option value="treasuremap">Treasure map &amp; pond</option>
+                <option value="shipshop">Ship shop &amp; dock</option>
+                <option value="quietroom">Quiet classroom</option>
+                <option value="library">Town libraries</option>
+                <option value="skatepark">Building a skate park</option>
+                <option value="foodtruck">Busy food truck</option>
+                <option value="goalkeeper">Keeper on the field</option>
+                <option value="gamelevel">Making a game level</option>
+                <option value="firstrun">First race training</option>
+              </select>
+            </label>
+          </div>
+          <div class="st-custom-scene-pills" id="st-custom-scene-pills" role="group" aria-label="Choose animated backdrop scene">
+            <button type="button" class="st-route-pill" data-st-custom-scene="pond" aria-pressed="true">Pond &amp; frog</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="bee" aria-pressed="false">Meadow &amp; bee</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="ice" aria-pressed="false">Mountain glacier</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="seed" aria-pressed="false">Sprouting seed</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="firefly" aria-pressed="false">Firefly night</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="tidepool" aria-pressed="false">Coastal tide pool</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="beaver" aria-pressed="false">Forest stream &amp; beaver</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="watercycle" aria-pressed="false">Cloud &amp; water cycle</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="owl" aria-pressed="false">Pine woods &amp; owl</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="redhen" aria-pressed="false">Farm pond &amp; red hen</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="pinetrail" aria-pressed="false">Pine trail &amp; frog</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="kite" aria-pressed="false">Lake &amp; kite</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="rainbay" aria-pressed="false">Boat bay in the rain</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="lighthouse" aria-pressed="false">Harbor lighthouse</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="observatory" aria-pressed="false">Observatory at sunset</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="trailcrew" aria-pressed="false">Mountain trail crew</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="cityblocks" aria-pressed="false">City street trees</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="alewife" aria-pressed="false">River fish run</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="treerings" aria-pressed="false">Tree ring archive</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="oysterreef" aria-pressed="false">Oyster reef shoreline</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="sunnymat" aria-pressed="false">Sunny mat &amp; cat</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="treasuremap" aria-pressed="false">Treasure map &amp; pond</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="shipshop" aria-pressed="false">Ship shop &amp; dock</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="quietroom" aria-pressed="false">Quiet classroom</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="library" aria-pressed="false">Town libraries</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="skatepark" aria-pressed="false">Building a skate park</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="foodtruck" aria-pressed="false">Busy food truck</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="goalkeeper" aria-pressed="false">Keeper on the field</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="gamelevel" aria-pressed="false">Making a game level</button>
+            <button type="button" class="st-route-pill" data-st-custom-scene="firstrun" aria-pressed="false">First race training</button>
+          </div>
+          <div id="st-custom-scene-preview" data-st-custom-scene-preview="1"></div>
+          <label for="st-custom-text"><strong>Passage text (1–6 short sentences)</strong> <span id="st-custom-count" class="hint" aria-live="polite"></span></label>
+          <textarea id="st-custom-text" class="st-words-input" rows="3" maxlength="700" placeholder="Type 1 to 6 short sentences. Example: Warm rain taps the porch roof. A green frog hops by the steps."></textarea>
+          <div class="st-custom-question-row">
+            <label for="st-custom-question">Optional comprehension question
+              <input id="st-custom-question" type="text" maxlength="140" placeholder="Optional: e.g. Which sentence tells what changed first?">
+            </label>
+            <label for="st-custom-answer-line">Answer sentence
+              <select id="st-custom-answer-line">
+                <option value="0">Sentence 1</option>
+                <option value="1">Sentence 2</option>
+                <option value="2">Sentence 3</option>
+                <option value="3">Sentence 4</option>
+                <option value="4">Sentence 5</option>
+                <option value="5">Sentence 6</option>
+              </select>
+            </label>
+          </div>
+          <div class="btn-row st-teacher-actions">
+            <button type="button" id="st-custom-audio-record" class="btn btn-small" data-st-custom-audio-record="1">Record local read-aloud (optional)</button>
+            <label class="btn btn-small st-file-label">Attach local audio (.mp3/.wav)<input type="file" id="st-custom-audio-file" class="st-sr-only" accept="audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4"></label>
+            <button type="button" id="st-custom-audio-clear" class="btn btn-small" hidden>Remove audio</button>
+            <button type="button" id="st-clear-custom-passage" class="btn btn-small">Clear custom passage</button>
+          </div>
+          <p id="st-custom-audio-status" class="hint" role="status" aria-live="polite"></p>
+          <div class="st-custom-lib-bar" id="st-custom-lib-bar" data-st-custom-lib="1">
+            <div class="st-custom-lib-head">
+              <strong>Saved custom passages (up to 5)</strong>
+              <div class="st-custom-lib-actions" role="group" aria-label="Saved custom passage library actions">
+                <button type="button" id="st-save-custom-lib" class="btn btn-small btn-primary">Save to library</button>
+                <button type="button" id="st-bundle-custom-all" class="btn btn-small" data-st-bundle-custom-all="1" disabled>Bundle all saved custom passages</button>
+                <button type="button" id="st-export-custom-lib" class="btn btn-small" disabled>Export library (.json)</button>
+                <label class="btn btn-small st-file-label">Import (.json)<input type="file" id="st-import-custom-lib" class="st-sr-only" accept=".json,application/json"></label>
+              </div>
+            </div>
+            <ul id="st-custom-lib-list" class="st-custom-lib-list" aria-label="Saved custom reading passages"></ul>
+            <p id="st-custom-lib-status" class="hint" role="status" aria-live="polite"></p>
+          </div>
+        </details>
+        <div class="btn-row st-teacher-actions">
+          <button type="button" id="st-new-seed" class="btn btn-small">Shuffle new mix</button>
+          <button type="button" id="st-print-passage-btn" class="btn btn-small" data-st-print-passage="1">Print passage sheet (.html)</button>
+          <button type="button" id="st-print-zine-btn" class="btn btn-small" data-st-print-zine="1">Print pocket mini-book (.html)</button>
+          <button type="button" id="st-print-anthology-btn" class="st-btn st-print-anthology-btn" data-st-print-anthology="1" hidden>Print reading pack (.html)</button>
+        </div>
+        <div class="st-route-composer" id="st-route-composer" data-st-route-composer="1" role="group" aria-label="Visual pathway composer">
+          <div class="st-route-slot-row" role="group" aria-label="Pathway mode">
+            <span class="st-route-slot-label">Pathway</span>
+            <button type="button" class="st-route-pill" data-st-route-auto="1" aria-pressed="true">Auto-vary</button>
+          </div>
+          <div class="st-route-slot-row" role="group" aria-label="Stop 1 landmark">
+            <span class="st-route-slot-label">Stop 1</span>
+            <button type="button" class="st-route-pill" data-st-route-slot="1" data-st-route-stop="brook" aria-pressed="false">Brook</button>
+            <button type="button" class="st-route-pill" data-st-route-slot="1" data-st-route-stop="train" aria-pressed="false">Express</button>
+            <button type="button" class="st-route-pill" data-st-route-slot="1" data-st-route-stop="bridge" aria-pressed="false">Mill Bridge</button>
+          </div>
+          <div class="st-route-slot-row" role="group" aria-label="Stop 2 landmark">
+            <span class="st-route-slot-label">Stop 2</span>
+            <button type="button" class="st-route-pill" data-st-route-slot="2" data-st-route-stop="crates" aria-pressed="false">Dock</button>
+            <button type="button" class="st-route-pill" data-st-route-slot="2" data-st-route-stop="garden" aria-pressed="false">Orchard</button>
+            <button type="button" class="st-route-pill" data-st-route-slot="2" data-st-route-stop="meadow" aria-pressed="false">Meadow</button>
+          </div>
+          <div class="st-route-slot-row" role="group" aria-label="Stop 3 landmark">
+            <span class="st-route-slot-label">Stop 3</span>
+            <button type="button" class="st-route-pill" data-st-route-slot="3" data-st-route-stop="lantern" aria-pressed="false">Lantern</button>
+            <button type="button" class="st-route-pill" data-st-route-slot="3" data-st-route-stop="lighthouse" aria-pressed="false">Lighthouse</button>
+          </div>
+        </div>
+        <label class="st-classic-mech-toggle" for="st-classic-mechanics"><input type="checkbox" id="st-classic-mechanics"> Classic multiple-choice on Mill Bridge, Meadow &amp; Lighthouse</label>
+        <p class="st-field-help">Mill Bridge, Meadow, and Lighthouse include hands-on plank building and pattern games. Check this to use simple 4-button choices everywhere.</p>
+      </details>
+
+      <details id="st-setup-printables" class="st-setup-fold">
+        <summary><span class="st-setup-step-num" aria-hidden="true">4</span> Printables, saved library &amp; backups (optional)</summary>
+        <div class="st-paper-options" role="group" aria-label="Printable activities">
+          <strong>Print on paper</strong>
+          <p class="st-field-help">Each button saves a clean, zero-script page ready to print on Letter or A4 paper — no student names included.</p>
+          <div class="st-paper-row">
+            <select id="st-paper-choice" aria-label="Choose printable materials">
+              <option value="story">This story with retelling cards · 2 pages</option>
+              <option value="stories">All six readers with retelling cards · 12 pages</option>
+              <optgroup id="st-print-sound-stories" label="Choose an ending &amp; change a sound">
+                <option value="pencil-all">All eight sound stories · 16 pages</option>
+              </optgroup>
+              <option value="lesson">Sound cards for these words</option>
+              <option value="sounds">All 46 illustrated sound cards · 6 pages</option>
+            </select>
+            <button type="button" id="st-export-paper" class="btn">Save selection</button>
+            <button type="button" id="st-export-worksheet" class="btn">Trail map &amp; cards</button>
+            <button type="button" id="st-export-flashcards" class="btn">Cut-out flashcards</button>
+            <button type="button" id="st-export-bingo" class="btn">Partner Bingo</button>
+            <button type="button" id="st-export-wordsearch" class="btn">Word search</button>
+            <button type="button" id="st-export-station-pack" class="btn">3-in-1 station pack</button>
+            <button type="button" id="st-export-family-card" class="btn">Family at-home card</button>
+            <button type="button" id="st-export-bilingual-note" class="btn" data-st-export-bilingual-note="1">Bilingual EN/ES family note</button>
+            <button type="button" id="st-export-week-strip" class="btn">5-day week strip</button>
+            <button type="button" id="st-export-postcard" class="btn">Cottage postcard</button>
+            <button type="button" id="st-export-passport" class="btn">Valley passport</button>
+            <button type="button" id="st-export-certificate" class="btn">Certificate</button>
+            <button type="button" id="st-export-quickstart" class="btn">Quick-start card</button>
+          </div>
+          <p class="st-field-help"><strong>What each sheet is for:</strong> Trail map &amp; cards (desk practice) · Cut-out flashcards (fold-and-quiz deck) · Partner Bingo (2 shuffled 3×3 boards + caller clues) · Word search (10×10 puzzle + clues &amp; key) · 3-in-1 station pack (Flashcards + Bingo + Word search in one 3-page packet) · Family card (home practice) · 5-day strip (weekly plan) · Cottage postcard &amp; Valley passport (progress keepsakes) · Certificate (celebrate effort) · Quick-start card (desk cheat sheet).</p>
+        </div>
+
+        <details id="st-preview-stops" class="st-preview-fold">
+          <summary>Teaching plan and answer key for all 3 stops</summary>
+          <p class="st-field-help">See every question, answer choice, and read-aloud teaching model for this lesson, or save a 1-page printable prep sheet.</p>
+          <div id="st-preview-body"></div>
+          <div class="btn-row"><button type="button" id="st-export-prep" class="btn btn-small">Save printable prep sheet (.html)</button></div>
+        </details>
+
+        <details class="st-preview-fold" id="st-saved-trails">
+          <summary>My saved trails <span id="st-saved-count" class="hint"></span></summary>
+          <p class="hint">Saved only in this browser on this device (up to 20 trails). Student code names are never saved or exported.</p>
+          <div class="btn-row st-saved-toolbar">
+            <button type="button" class="btn btn-small btn-primary" id="st-save-trail">Save current trail</button>
+            <button type="button" class="btn btn-small" id="st-export-library">Export library (.json)</button>
+            <button type="button" class="btn btn-small" id="st-export-qr-packet">Print all QR posters (.html)</button>
+            <label class="btn btn-small st-file-label">Import library (.json)<input type="file" id="st-import-library" class="st-sr-only" accept=".json,application/json"></label>
+          </div>
+          <div class="st-saved-filters" id="st-saved-filters" role="group" aria-label="Filter saved trails by subject" hidden>
+            <button type="button" class="btn btn-small" data-st-saved-subj="all" aria-pressed="true">All</button>
+            <button type="button" class="btn btn-small" data-st-saved-subj="phonics" aria-pressed="false">Phonics</button>
+            <button type="button" class="btn btn-small" data-st-saved-subj="vocab" aria-pressed="false">Vocab</button>
+            <button type="button" class="btn btn-small" data-st-saved-subj="math" aria-pressed="false">Math</button>
+          </div>
+          <input type="search" id="st-saved-search" class="st-saved-search" placeholder="Filter saved trails…" aria-label="Filter saved trails" hidden>
+          <ul id="st-saved-list" class="st-saved-list" aria-label="Saved teacher trails"></ul>
+          <p class="hint" id="st-saved-status" role="status" aria-live="polite"></p>
+        </details>
+
+        <details class="st-preview-fold" id="st-voice-options">
+          <summary>Use your own word recordings</summary>
+          <p class="hint">Choose a word and attach its pronunciation. Your clips stay in this tab and travel with the downloaded student file. Station links omit audio. Choosing another starter list clears your clips.</p>
+          <div class="st-clip-row">
+            <label>Lesson word
+              <select id="st-clip-word"></select>
+            </label>
+            <label>Short recording (up to 2 MB)
+              <input type="file" id="st-clip-input" accept="audio/mpeg,audio/wav,audio/ogg,audio/webm,.mp3,.wav,.ogg,.webm">
+            </label>
+            <button type="button" class="btn btn-small" id="st-clip-play">Listen</button>
+            <button type="button" class="btn btn-small" id="st-clip-remove">Remove recording</button>
+          </div>
+          <p class="hint" id="st-clip-note" role="status" aria-live="polite"></p>
+        </details>
+
+        <details class="st-preview-fold" id="st-backups-fold">
+          <summary>Results &amp; device backups</summary>
+          <p class="st-field-help">Save a student's completed practice results, or save or move cottage progress between devices using a small backup file (.json).</p>
+          <div class="btn-row st-teacher-actions" role="group" aria-label="Results and backups">
+            <button type="button" id="st-export-result" class="btn" disabled>Save results (.json)</button>
+            <button type="button" id="st-export-backup" class="btn">Save cottage backup (.json)</button>
+            <button type="button" id="st-reset-cottage" class="btn">Reset cottage</button>
+          </div>
+          <div class="st-import-row">
+            <label for="st-import-result"><strong>Import a Packet result file (.json) to craft a souvenir:</strong></label>
+            <input id="st-import-result" type="file" accept=".json,application/json">
+          </div>
+          <div class="st-import-row">
+            <label for="st-import-backup"><strong>Move or restore cottage progress from another device (.json):</strong></label>
+            <input id="st-import-backup" type="file" accept=".json,application/json">
+          </div>
+          <div class="st-import-row" id="st-class-rollup-box" data-st-class-rollup="1">
+            <label for="st-rollup-backups"><strong>Offline Class Progress Rollup (select 1–35 zero-PII cottage backups .json):</strong></label>
+            <input id="st-rollup-backups" type="file" multiple accept=".json,application/json">
+            <div class="btn-row st-teacher-actions">
+              <button type="button" id="st-export-rollup" class="btn btn-small" data-st-export-rollup="1" disabled>Print small-group plan (.html)</button>
+            </div>
+            <div id="st-rollup-summary" class="hint" role="status" aria-live="polite"></div>
+          </div>
+          <div id="st-mailbox-panel" class="st-mailbox-panel" data-st-mailbox-panel="1">
+            <h3>Turn in to Class Mailbox / Mailbox Lite (Optional)</h3>
+            <p class="st-field-help">Connect a teacher&#39;s Google Mailbox Lite room link (<code>#lite-turnin=…</code>) or Full Google Class Mailbox link (<code>#mb=…</code> / <code>#mailbox=full</code>) to send finished trail results from this device. Nothing connects until you load a link and press Turn in.</p>
+            <div class="st-mailbox-row">
+              <label for="st-mailbox-input">Teacher Class Mailbox / Mailbox Lite link</label>
+              <input id="st-mailbox-input" type="text" autocomplete="off" spellcheck="false" placeholder="Paste #lite-turnin=…, #mb=…, or #mailbox=… link">
+              <button type="button" id="st-mailbox-connect" class="btn btn-small">Use link</button>
+              <button type="button" id="st-mailbox-send" class="btn btn-small btn-primary" disabled>Turn in trail results</button>
+              <button type="button" id="st-mailbox-disconnect" class="btn btn-small" hidden>Clear link</button>
+            </div>
+            <p id="st-mailbox-status" class="hint" role="status" aria-live="polite"></p>
+          </div>
+        </details>
+      </details>
+
+      <p class="hint st-teacher-keys"><strong>Keyboard shortcuts</strong> &nbsp; <b>1–4</b> choose · <b>H</b> hear a clue · <b>R</b> read aloud · <b>B</b> blend · <b>S</b> math model · <b>N</b> next · <b>←→</b> shelves · <b>Esc</b> close a panel</p>
+      <p id="st-teacher-status" role="status" aria-live="polite" class="hint st-teacher-status"></p>
+    </details>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-story-trail">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

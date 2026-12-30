@@ -30,11 +30,36 @@ function probeHttpTransport(entry, env, manifestVersion) {
     const timer = setTimeout(() => finish(new Error('Extracted artifact did not start its HTTP transport: ' + stderr.slice(-800))), DEFAULT_RPC_TIMEOUT_MS);
     const post = (port, body, auth, extraHeaders = {}) => new Promise((res, rej) => {
       const data = JSON.stringify(body);
+      const MAX_PROBE_BYTES = 4 * 1024 * 1024;
       const req = http.request({ host: '127.0.0.1', port, path: '/mcp', method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(auth ? { Authorization: 'Bearer ' + auth } : {}), ...extraHeaders } }, (r) => {
         let text = '';
-        r.on('data', (chunk) => { text += chunk; });
-        r.on('end', () => res({ status: r.statusCode, headers: r.headers || {}, body: text && /json/.test(String(r.headers['content-type'])) ? JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null }));
+        let bytes = 0;
+        let overflow = false;
+        r.setEncoding('utf8');
+        r.on('data', (chunk) => {
+          if (overflow) return;
+          bytes += Buffer.byteLength(chunk, 'utf8');
+          if (bytes > MAX_PROBE_BYTES) {
+            overflow = true;
+            req.destroy(new Error('HTTP probe response exceeded 4 MiB'));
+            return;
+          }
+          text += chunk;
+        });
+        r.on('end', () => {
+          if (overflow) return;
+          let parsedBody = null;
+          if (text && /json/.test(String(r.headers['content-type']))) {
+            try {
+              parsedBody = JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+            } catch (err) {
+              return rej(new Error('HTTP probe returned invalid JSON: ' + err.message));
+            }
+          }
+          res({ status: r.statusCode, headers: r.headers || {}, body: parsedBody });
+        });
       });
+      req.setTimeout(15000, () => req.destroy(new Error('HTTP probe request timed out')));
       req.on('error', rej);
       req.end(data);
     });
@@ -68,6 +93,21 @@ const DEFAULT_RPC_TIMEOUT_MS = 60000;
 const canonicalJson = value => Array.isArray(value) ? value.map(canonicalJson)
   : value && typeof value === 'object'
     ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonicalJson(value[key])])) : value;
+
+const MAX_ARTIFACT_FILE_BYTES = 128 * 1024 * 1024;
+
+function readRegularFileBounded(filePath, maxBytes, encoding) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile()) throw new Error('not a bounded regular file');
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || (maxBytes && st.size > maxBytes)) throw new Error('not a bounded regular file');
+    return encoding ? fs.readFileSync(fd, encoding) : fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
 
 function verifyPackagedEpubRuntime(extraction, options = {}) {
   const harness = path.resolve(__dirname, '../../dev-tools/security/test-mcp-runtime-dependencies.cjs');
@@ -118,15 +158,15 @@ function assertSourceParity(manifest) {
   return { version: sourceManifest.version, tools: sourceNames };
 }
 
-function assertRuntimeManifest(extraction, expected = JSON.parse(fs.readFileSync(path.join(__dirname, 'runtime', 'package.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })) {
+function assertRuntimeManifest(extraction, expected = JSON.parse(readRegularFileBounded(path.join(__dirname, 'runtime', 'package.json'), 256 * 1024, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })) {
   const file = path.join(fs.realpathSync(extraction), 'package.json');
+  let raw;
   try {
-    const stat = fs.lstatSync(file);
-    if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 256 * 1024) throw new Error('not a bounded regular file');
+    raw = readRegularFileBounded(file, 256 * 1024, 'utf8');
   } catch (error) {
     throw new Error('Artifact runtime manifest is missing or unsafe: ' + error.message);
   }
-  const actual = JSON.parse(fs.readFileSync(file, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+  const actual = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   if (!actual || typeof actual !== 'object' || Array.isArray(actual)) throw new Error('Artifact runtime manifest must be an object');
   for (const field of ['dependencies', 'overrides', 'engines']) {
     if (JSON.stringify(canonicalJson(actual[field])) !== JSON.stringify(canonicalJson(expected[field]))) {
@@ -136,11 +176,13 @@ function assertRuntimeManifest(extraction, expected = JSON.parse(fs.readFileSync
   return { passed: true };
 }
 
-function assertSourceBytes(extraction, sourceFiles, { requirePlaywright = false } = {}) {
+function assertSourceBytes(extraction, sourceFiles, { requirePlaywright = false, corePdf = false } = {}) {
   // Lean diagnostic bundles deliberately omit the runtime. Distribution checks
   // require it even if an incomplete archive also omitted its root package.json.
   const includeRuntime = requirePlaywright || fs.existsSync(path.join(extraction, 'package.json'));
-  if (sourceFiles === undefined) sourceFiles = require('./build_mcpb.cjs').getBundleSourceFiles({ includeRuntime });
+  const wasDefaultMap = sourceFiles === undefined;
+  const Builder = require('./build_mcpb.cjs');
+  if (wasDefaultMap) sourceFiles = Builder.getBundleSourceFiles({ includeRuntime, corePdf });
   if (!sourceFiles || typeof sourceFiles !== 'object' || Array.isArray(sourceFiles)
       || Object.keys(sourceFiles).length === 0) throw new Error('Bundle source-file map is missing or invalid');
   const root = fs.realpathSync(extraction);
@@ -166,14 +208,64 @@ function assertSourceBytes(extraction, sourceFiles, { requirePlaywright = false 
     } catch (error) {
       throw new Error('Artifact source file is missing or unsafe: ' + relativePath + ' (' + error.message + ')');
     }
-    if (fs.statSync(artifactPath).size !== fs.statSync(sourcePath).size) {
+    let artifactBytes;
+    let sourceBytes;
+    try {
+      artifactBytes = readRegularFileBounded(artifactPath, MAX_ARTIFACT_FILE_BYTES);
+    } catch (error) {
+      throw new Error('Artifact source file is missing or unsafe: ' + relativePath + ' (' + error.message + ')');
+    }
+    sourceBytes = readRegularFileBounded(sourcePath, MAX_ARTIFACT_FILE_BYTES);
+    if (artifactBytes.length !== sourceBytes.length) {
       throw new Error('Artifact source bytes differ from current source: ' + relativePath);
     }
-    const hash = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-    if (hash(artifactPath) !== hash(sourcePath)) throw new Error('Artifact source bytes differ from current source: ' + relativePath);
+    const hashBytes = buf => crypto.createHash('sha256').update(buf).digest('hex');
+    if (hashBytes(artifactBytes) !== hashBytes(sourceBytes)) throw new Error('Artifact source bytes differ from current source: ' + relativePath);
     checkedFiles++;
   }
+  if (wasDefaultMap) {
+    const safeParse = (filePath) => JSON.parse(readRegularFileBounded(filePath, 4 * 1024 * 1024, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const artifactManifestPath = path.join(root, 'server', 'vendor', 'manifest.json');
+    if (!fs.existsSync(artifactManifestPath) || fs.lstatSync(artifactManifestPath).isSymbolicLink()) {
+      throw new Error('Artifact vendor manifest is missing or a symbolic link');
+    }
+    const expectedManifest = Builder.computeExpectedStagedVendorManifest({ corePdf });
+    if (JSON.stringify(canonicalJson(safeParse(artifactManifestPath))) !== JSON.stringify(canonicalJson(expectedManifest))) {
+      throw new Error('Artifact vendor manifest does not match expected staged manifest');
+    }
+    for (const entry of expectedManifest.files) {
+      if (!entry || typeof entry.assetsAlias !== 'string') continue;
+      const dupPath = path.join(root, 'server', 'vendor', ...entry.path.split('/'));
+      if (fs.existsSync(dupPath)) {
+        throw new Error('Artifact vendor asset was not deduplicated: server/vendor/' + entry.path);
+      }
+      const aliasTarget = path.join(root, 'assets', ...entry.assetsAlias.split('/'));
+      let buf;
+      try {
+        buf = readRegularFileBounded(aliasTarget, MAX_ARTIFACT_FILE_BYTES);
+      } catch (_) {
+        throw new Error('Artifact vendor assetsAlias target is missing or unsafe: assets/' + entry.assetsAlias);
+      }
+      const sha = crypto.createHash('sha256').update(buf).digest('hex');
+      if (buf.length !== entry.bytes || sha !== entry.sha256) {
+        throw new Error('Artifact vendor assetsAlias target hash mismatch: assets/' + entry.assetsAlias);
+      }
+    }
+    checkedFiles++;
+  }
+  if (corePdf) {
+    if (fs.existsSync(path.join(root, 'server', 'vendor', 'epubcheck'))) {
+      throw new Error('Core PDF artifact unexpectedly includes server/vendor/epubcheck');
+    }
+    if (fs.existsSync(path.join(root, 'assets', 'verapdf'))) {
+      throw new Error('Core PDF artifact unexpectedly includes assets/verapdf');
+    }
+  }
   if (includeRuntime) assertRuntimeManifest(extraction);
+  const verapdfPath = path.join(root, 'assets', 'verapdf', 'verapdf-cli.jar');
+  if (requirePlaywright || fs.existsSync(verapdfPath)) {
+    Builder.assertVerapdfCliIntegrity(path.join(root, 'assets'));
+  }
   return { checkedFiles };
 }
 
@@ -199,7 +291,9 @@ function assertSafeMcpbEntries(bundle) {
   if (entries.length > 10000) throw new Error('MCPB archive exceeds entry limit.');
   for (const entry of entries) {
     const norm = entry.replace(/\\/g, '/');
-    if (norm.startsWith('/') || /^[A-Za-z]:/.test(norm) || norm.includes('\0') || norm.split('/').some(seg => seg === '..')) {
+    const segments = norm.split('/').filter((seg, idx, arr) => !(idx === arr.length - 1 && seg === ''));
+    if (norm.startsWith('/') || /^[A-Za-z]:/.test(norm) || /[\x00-\x1f\x7f:]/.test(norm)
+      || segments.some(seg => seg === '..' || /[. ]$/.test(seg) || /^(?:con|prn|aux|nul|clock\$|com[0-9¹²³]|lpt[0-9¹²³])(?:\.|$)/i.test(seg))) {
       throw new Error('MCPB archive contains an unsafe entry path: ' + entry);
     }
   }
@@ -215,7 +309,7 @@ function assertSafeMcpbEntries(bundle) {
     throw new Error('Could not inspect MCPB archive entry modes before extraction.');
   }
   for (const line of String(verbose.stdout || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean)) {
-    if (/^[lhcbps]/i.test(line) || /\s->\s/.test(line)) {
+    if (/^[lhcbps][rwxst-]{9}\b/.test(line) || (/^[-dlhcbps][rwxst-]{9}\b/.test(line) && /\s->\s/.test(line))) {
       throw new Error('MCPB archive contains a disallowed symlink or special entry.');
     }
   }
@@ -256,7 +350,10 @@ function rpcClient(proc, defaultTimeoutMs = DEFAULT_RPC_TIMEOUT_MS) {
   let stderr = '';
   const pending = new Map();
   proc.stderr.setEncoding('utf8');
-  proc.stderr.on('data', (chunk) => { stderr += chunk; });
+  proc.stderr.on('data', (chunk) => {
+    stderr += chunk;
+    if (stderr.length > 65536) stderr = stderr.slice(-65536);
+  });
   proc.stdout.setEncoding('utf8');
   proc.stdout.on('data', (chunk) => {
     buffer += chunk;
@@ -293,12 +390,13 @@ async function verifyArtifact(bundlePath = DEFAULT_BUNDLE, options = {}) {
   let proc;
   try {
     extractArchive(bundle, extraction);
-    const manifest = JSON.parse(fs.readFileSync(path.join(extraction, 'manifest.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const manifest = JSON.parse(readRegularFileBounded(path.join(extraction, 'manifest.json'), 2 * 1024 * 1024, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (manifest.manifest_version !== '0.4') throw new Error('Unexpected manifest version: ' + manifest.manifest_version);
     const manifestNames = validatedToolNames(manifest.tools, 'Artifact manifest');
     if (options.assertSourceParity !== false) {
       assertSourceParity(manifest);
       assertSourceBytes(extraction, undefined, options);
+      if (options.onVerifiedFiles) options.onVerifiedFiles(extraction);
     }
     if (!manifest.server || typeof manifest.server.entry_point !== 'string' || !manifest.server.entry_point.trim()) {
       throw new Error('Artifact manifest is missing server.entry_point');
@@ -385,11 +483,12 @@ async function verifyArtifact(bundlePath = DEFAULT_BUNDLE, options = {}) {
 async function main() {
   const args = process.argv.slice(2);
   const requirePlaywright = args.includes('--require-playwright');
+  const corePdf = args.includes('--core-pdf');
   const allowSourceDrift = args.includes('--allow-source-drift');
-  const bundle = args.find((arg) => arg !== '--require-playwright' && arg !== '--allow-source-drift') || DEFAULT_BUNDLE;
-  const result = await verifyArtifact(bundle, { requirePlaywright, assertSourceParity: !allowSourceDrift });
+  const bundle = args.find((arg) => arg !== '--require-playwright' && arg !== '--core-pdf' && arg !== '--allow-source-drift') || DEFAULT_BUNDLE;
+  const result = await verifyArtifact(bundle, { requirePlaywright, corePdf, assertSourceParity: !allowSourceDrift });
   process.stdout.write('MCPB ARTIFACT: PASS (v' + result.version + ', ' + result.tools + ' tools, ' + result.skills + ' skill, ' + result.prompts + ' prompt, ' + result.vendorFiles + ' hashed vendor files, ' + (result.httpTransport ? 'HTTP transport probed, ' : '') + result.bytes + ' bytes)\n');
 }
 
-module.exports = { extractArchive, verifyArtifact, verifyPackagedEpubRuntime, validatedToolNames, assertSourceParity, assertSourceBytes, assertRuntimeManifest, DEFAULT_BUNDLE, DEFAULT_RPC_TIMEOUT_MS };
+module.exports = { extractArchive, rpcClient, verifyArtifact, verifyPackagedEpubRuntime, validatedToolNames, assertSourceParity, assertSourceBytes, assertRuntimeManifest, DEFAULT_BUNDLE, DEFAULT_RPC_TIMEOUT_MS };
 if (require.main === module) main().catch((error) => { console.error('[verify-mcpb] ERROR: ' + error.stack); process.exitCode = 1; });

@@ -33,8 +33,9 @@ async function measure(quality) {
       const T = Object.assign({}, THREE, { WebGLRenderer: function (o) {
         renderer = new THREE.WebGLRenderer(o);
         const render = renderer.render.bind(renderer);
-        // Read the frame back in the same task that drew it.
-        renderer.render = (sc, cam) => { scene = sc; camera = cam; render(sc, cam); if (grab) { const gl = renderer.getContext(); const px = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4); gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, px); grab({ px, w: gl.drawingBufferWidth, h: gl.drawingBufferHeight }); grab = null; } };
+        // Read the finished frame back in the same task that drew it. On the high tier the reef is drawn into a
+        // picture first and the glow passes follow, so only a pass that goes to the screen counts, and only the reef's own scene.
+        renderer.render = (sc, cam) => { if (sc.getObjectByName('reef-explore-floor')) { scene = sc; camera = cam; } render(sc, cam); if (grab && renderer.getRenderTarget() === null) { const gl = renderer.getContext(); const px = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4); gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, px); grab({ px, w: gl.drawingBufferWidth, h: gl.drawingBufferHeight }); grab = null; } };
         return renderer;
       } });
       const site = { seed: 4401, depthM: 8, health: { coralCover: 0.55, bleaching: 0, algae: 0.05 }, restoration: null,

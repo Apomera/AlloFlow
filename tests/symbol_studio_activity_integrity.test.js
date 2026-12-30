@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -27,10 +28,11 @@ function extractedScope(entries=[]){
     t:x=>x,addToast:()=>{},document:{createElement:()=>({click(){}}),body:{appendChild(){},removeChild(){}}},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},setTimeout,
     Blob:class{constructor(parts){scope.csv=parts.join('');}}
   };
+  scope.progress=api.studioProgress({owner:'a',sessions:scope.usageLog.a.sessions});
   scope.getFamiliarityScore=label=>api.symbolPracticeScore(api.symbolFamiliarityEntry(scope.familiarity,label));
   vm.createContext(scope);
   // exportGardenCSV writes every cell through the module-level csvCell (formula-guard + quoting); run the real one-line definition first.
-  const cellAt=source.indexOf('  var csvCell = function (s) {');expect(cellAt).toBeGreaterThan(-1);vm.runInContext(source.slice(cellAt,source.indexOf(String.fromCharCode(10),cellAt)),scope);
+  const cellAt=source.indexOf('  var csvCell = function (s) {');expect(cellAt).toBeGreaterThan(-1);vm.runInContext(source.slice(cellAt,indexOfOrThrow(source,String.fromCharCode(10),{from:cellAt})),scope);
   // 2026-12-14: 311a3ff572 routes the Garden toasts through the module-level __alloT (fallback text + {param} fill); run the real definition too.
   const trAt=source.indexOf('  var __alloT = function (key, fallback, params) {'),trEnd=source.indexOf('\n  };',trAt);expect(trAt).toBeGreaterThan(-1);expect(trEnd).toBeGreaterThan(trAt);vm.runInContext(source.slice(trAt,trEnd+5),scope);
   for(const [start,end] of [['    function computeWordBank() {','    var generateGardenStory ='],['    function gardenSuggestions(word) {','    function renderGrowthCelebrations() {'],['    function exportGardenCSV(bank) {','    // ── Quick Boards tab']]){
@@ -54,15 +56,18 @@ describe('Review-aware automatic reuse',()=>{
   it('keeps the approved image and asset reference together in Garden reuse actions',()=>{
     const scope=extractedScope(),boards=[],sequences=[],toasts=[];
     scope.gallery=[{id:'flagged',label:'Café',image:'flagged-image',isPreferred:true,reviewStatus:'needs_changes'},{id:'approved',label:'Café',image:'approved-image',reviewStatus:'approved'}];
-    Object.assign(scope,{uid:()=> 'new',setTab:()=>{},setBoardWords:fn=>boards.splice(0,boards.length,...fn(boards)),setSchedItems:fn=>sequences.splice(0,sequences.length,...fn(sequences)),setSchedNowId:()=>{},setSchedTitle:()=>{},addToast:message=>toasts.push(message)});
+    const history=[];
+    Object.assign(scope,{pushBoardUndo:()=>history.push(boards.slice()),uid:()=> 'new',setTab:()=>{},setBoardWords:fn=>boards.splice(0,boards.length,...fn(boards)),setSchedItems:fn=>sequences.splice(0,sequences.length,...fn(sequences)),setSchedNowId:()=>{},setSchedTitle:()=>{},addToast:message=>toasts.push(message)});
     const word={key:'café',displayLabel:'Café',category:'noun',contextTypes:['gallery'],image:'flagged-image',aacUses:1,growth:'seed'};
     const actions=scope.gardenSuggestions(word);actions[0].action();actions[1].action();
+    expect(history).toEqual([[]]);
     for(const item of [boards[0],sequences[0]])expect(item).toMatchObject({image:'approved-image',assetId:'approved'});
     expect(toasts.every(t=>!t.includes('to review'))).toBe(true);
     boards[0].label='Cafe\u0301';sequences[0].label='Cafe\u0301';actions[0].action();actions[1].action();
     expect(boards).toHaveLength(1);expect(sequences).toHaveLength(1);
     scope.gallery=[scope.gallery[0]];scope.gardenSuggestions({...word,key:'tea',displayLabel:'Café'})[1].action();
-    expect(toasts.at(-1)).toContain('1 marked needs changes');
+    expect(toasts.at(-1)).toContain('Added as text');
+    expect(sequences.at(-1)).toMatchObject({image:null,assetId:null});
   });
   it('keeps preferred variants within their review tier and summarizes fallbacks',()=>{
     const a={id:'a',label:'Water',image,reviewStatus:'approved'},b={...a,id:'b',isPreferred:true};
@@ -104,12 +109,14 @@ describe('Shared AAC activity metrics',()=>{
   it('reports plain activity counts and unknown lengths for saved legacy sessions',async()=>{
     set('alloAACUsage__a',{a:{sessions:[{date:new Date().toISOString(),entries:[{label:'Café'},{label:'Cafe\u0301'},{label:'__UTTERANCE__'},{label:'__UTTERANCE__',length:2}]}]}});
     await mount('garden');
-    expect(host.textContent).toContain('1 unique tapped labels / 2 symbol taps · 2 speech requests');
+    await click('Toggle AAC Usage Analytics details');
+    expect(host.textContent).toContain('Different labels 1 · Selections 2 · Speech requests 2');
+    expect(host.textContent).toContain('Unmeasured messages 1');
     let html='';vi.spyOn(window,'open').mockReturnValue({document:{write:value=>{html=value;},close(){}},print(){}});
     await click('Print practice report');
-    expect(html).toContain('1 unique tapped labels across 2 symbol taps; 2 speech requests.');
-    expect(html).toContain('Mean symbols per message: 2.00 (1 recorded lengths).');
-    expect(html).toContain('1 legacy message lengths unknown.');expect(html).not.toContain('(Rich)');
+    expect(html).toContain('Different labels 1 · Selections 2 · Speech requests 2');
+    expect(html).toContain('Mean symbols per message 2.00 (1 measured)');
+    expect(html).toContain('Unmeasured messages 1');expect(html).not.toContain('(Rich)');
   });
 });
 
@@ -125,7 +132,11 @@ describe('Canonical Unicode activity and spelling',()=>{
   it.each([['Café','Cafe\u0301'],['가','\u1100\u1161'],['Å','A\u030a']])('aggregates equivalent %s encodings', (a,b)=>{
     expect(api.symbolActivityKey(a)).toBe(api.symbolActivityKey(b));
     const scope=extractedScope([{label:a},{label:b}]);scope.gallery=[{id:'one',label:a,image},{id:'two',label:b,image}];scope.familiarity={[a.toLowerCase()]:{taps:2},[b.toLowerCase()]:{taps:3}};
-    const bank=scope.computeWordBank();expect(bank).toHaveLength(1);expect(bank[0]).toMatchObject({taps:5,aacUses:2});
+    scope.preparedVocabulary=api.preparedStudioWords({owner:'a',gallery:scope.gallery});
+    const bank=scope.computeWordBank();expect(bank).toHaveLength(1);
+    expect(api.symbolFamiliarityEntry(scope.familiarity,a).taps).toBe(5);
+    // Only the two actual selections contribute to activity. Familiarity includes older undated data.
+    expect(bank[0]).toMatchObject({aacUses:2,activity:2});
   });
   it('preserves meaningful spelling distinctions',()=>{
     for(const [a,b] of [['café','cafe'],['का','क'],['re-sign','resign'],['Ａ','A']])expect(api.symbolActivityKey(a)).not.toBe(api.symbolActivityKey(b));

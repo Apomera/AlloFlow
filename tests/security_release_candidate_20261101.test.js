@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const ROOT = process.env.ALLOFLOW_CANDIDATE_ROOT || path.resolve('.');
@@ -258,6 +260,45 @@ describe('standalone preflight and post-publish live CDN evaluators', () => {
     expect(liveVerify.evaluateVeraPdfJar(200, 'application/octet-stream', Buffer.from('not-a-jar')).ok).toBe(false);
   });
 });
+describe('release evidence and the blocking verification status', () => {
+  const workflow = name => YAML.parse(fs.readFileSync(path.join(ROOT, '.github/workflows', name), 'utf8'));
+  const { jobs } = workflow('verify.yml');
+  const summary = jobs.verification;
+  const required = Object.entries(jobs).filter(([, job]) => job['continue-on-error'] !== true);
+  it('includes every blocking job in the summary and checks the individual matrix shards separately', () => {
+    expect(summary.if).toBe('${{ always() }}');
+    expect([...summary.needs].sort()).toEqual(required.map(([id]) => id).filter(id => id !== 'verification').sort());
+    const names = required.flatMap(([id, job]) => id === 'unit'
+      ? job.strategy.matrix.shard.map(n => job.name.replace('${{ matrix.shard }}', String(n)))
+      : [job.name]);
+    expect([...gate.REQUIRED['verify.yml']].sort()).toEqual(names.sort());
+    const safeguards = workflow('security-safeguards.yml');
+    expect(safeguards.on.push.branches).toEqual(expect.arrayContaining(['staging', 'main']));
+    expect([...gate.REQUIRED['security-safeguards.yml']].sort()).toEqual(Object.values(safeguards.jobs).map(job => job.name).sort());
+  });
+  it('runs the checkout-free summary against synthetic CI results and fails closed', () => {
+    expect(summary.steps).toHaveLength(1);
+    const [step] = summary.steps;
+    expect(step.env.CHECKS).toBe('${{ toJSON(needs) }}');
+    expect(step.shell).toBe('node {0}');
+    const run = checks => spawnSync(process.execPath, ['-e', step.run], {
+      windowsHide: true, timeout: 4000, env: { CHECKS: JSON.stringify(checks) },
+    }).status;
+    const green = Object.fromEntries(summary.needs.map(id => [id, { result: 'success' }]));
+    expect(run(green)).toBe(0);
+    for (const result of ['failure', 'skipped', 'cancelled', undefined]) {
+      expect(run({ ...green, unit: { result } })).toBe(1);
+    }
+    delete green.security;
+    expect(run(green)).toBe(1);
+  });
+  it.each(['security', 'packets-gate', 'verification'])('requires exact-SHA evidence for %s even if the run is green', id => {
+    const f = fixture();
+    const entry = f.jobs[100].jobs.find(job => job.name === jobs[id].name);
+    entry.conclusion = 'skipped';
+    expect(() => gate.collectChecks({ root: f.root, sha: SHA }, f.deps)).toThrow('required job did not pass: ' + entry.name);
+  });
+});
 describe('producer and publication integration, inspected without running deploy_verified_candidate.sh', () => {
   it('admits only a no-source sign-only job following successful final-byte checks', () => {
     const text = fs.readFileSync(path.join(ROOT, '.github/workflows/release-candidate.yml'), 'utf8'), workflow = YAML.parse(text);
@@ -286,7 +327,7 @@ describe('producer and publication integration, inspected without running deploy
     expect(source).not.toMatch(/git (?:commit|push)|node build\.js|npm run build|npx/);
     expect(source).not.toMatch(/firebase deploy|ALLOFLOW_FIREBASE_PROJECT/);
     expect(source.match(/wrangler pages deploy/g)).toHaveLength(1);
-    const publisher = source.indexOf('  wrangler pages deploy'), verify = source.indexOf('"$RELEASE_GATE" verified-source');
+    const publisher = indexOfOrThrow(source, '  wrangler pages deploy'), verify = indexOfOrThrow(source, '"$RELEASE_GATE" verified-source');
     expect(verify).toBeGreaterThan(source.indexOf('"$RELEASE_GATE" stage'));
     expect(verify).toBeGreaterThan(source.indexOf('cd "$VERIFIED_STAGE/payload/site"'));
     expect(publisher).toBeGreaterThan(verify);

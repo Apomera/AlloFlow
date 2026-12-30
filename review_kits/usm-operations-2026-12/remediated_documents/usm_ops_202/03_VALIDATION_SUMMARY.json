@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_202",
+  "title": "University of Maine System Guidelines for Tenure and Promotion Review Letters",
+  "office": "University of Maine System Academic Affairs / Faculty Governance",
+  "pages": 3,
+  "sourceUrl": "https://www.maine.edu/students/wp-content/uploads/sites/26/2019/12/GuidelinesforTenureandPromotionReviewLetters-1.pdf",
+  "source_url": "https://www.maine.edu/students/wp-content/uploads/sites/26/2019/12/GuidelinesforTenureandPromotionReviewLetters-1.pdf",
+  "baseline_failed": 32,
+  "rebuild_failed": 0,
+  "rebuild_passed": 12015,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-19T01:03:46.835Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 9037,
+    "failedChecks": 32,
+    "passedRules": 1717,
+    "failedRules": 10
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 12015,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 32,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 32,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

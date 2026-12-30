@@ -12,8 +12,56 @@
     spelling_bee: { guided: null, medium: null },
     vocab_meaning: { guided: 2, easy: 3, medium: 4 },
     math_ccc: { medium: null, all: null },
-    math_rehearsal: { guided: null, medium: null, all: null }
+    math_rehearsal: { guided: null, medium: null, all: null },
+    math_comp_practice: { guided: null, medium: null, all: null },
+    missing_number: { guided: null, medium: null, all: null },
+    math_visual_routine: { guided: null, medium: null, all: null },
+    math_secondary: { guided: null, medium: null, all: null },
+    manip_base_ten: { guided: null, medium: null, all: null },
+    manip_fraction_bars: { guided: null, medium: null, all: null },
+    manip_number_line: { guided: null, medium: null, all: null },
+    manip_balance_scale: { guided: null, medium: null, all: null },
+    manip_clock: { guided: null, medium: null, all: null },
+    manip_area_model: { guided: null, medium: null, all: null },
+    morphology: { guided: 2, easy: 3, medium: 4, stretch: 5 },
+    grammar: { guided: 2, easy: 3, medium: 4 },
+    comprehension: { guided: 2, easy: 3, medium: 4 },
+    maze: { guided: 3, easy: 3, medium: 3, stretch: 3 }
   };
+  const SECONDARY_PRESETS = Object.freeze([
+    Object.freeze({
+      id: 'morphology',
+      label: 'Multisyllabic Words & Morphology',
+      gradeBand: '6-12',
+      href: 'packets-morphology.html',
+      defaultDifficulty: 'medium',
+      description: 'Peel prefixes, roots, and suffixes, match morpheme meanings, and transfer multisyllabic words in context.'
+    }),
+    Object.freeze({
+      id: 'grammar',
+      label: 'Grammar & Academic Syntax',
+      gradeBand: '6-12',
+      href: 'packets-grammar.html',
+      defaultDifficulty: 'medium',
+      description: 'Build complex clauses, spot academic syntax structures, and edit short paragraphs.'
+    }),
+    Object.freeze({
+      id: 'comprehension',
+      label: 'Guided Comprehension',
+      gradeBand: '6-12',
+      href: 'packets-comprehension.html',
+      defaultDifficulty: 'medium',
+      description: 'Read grade 6–12 passages with evidence-spotlight checks, text-structure organizers, and strategy reflections.'
+    }),
+    Object.freeze({
+      id: 'maze',
+      label: 'Maze Reading (3-Min Check)',
+      gradeBand: '6-12',
+      href: 'packets-maze.html',
+      defaultDifficulty: 'medium',
+      description: 'Choose the best contextual word among 3 options inside a connected grade 6–12 passage.'
+    })
+  ]);
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   function levels(focus) {
     return has(rules, focus) ? Object.keys(rules[focus]) : [];
@@ -58,12 +106,52 @@
         : level === 'all'
           ? 'Incremental rehearsal emphasizing independent retrieval across mixed new and already-known facts.'
           : 'Incremental rehearsal mixing new facts with already-known facts (study + interleaved retrieval).';
+      case 'math_comp_practice': return level === 'guided'
+        ? 'Untimed multi-digit and secondary computation practice with immediate feedback and step retry support (example: 48 + 37 = ___).'
+        : level === 'all'
+          ? 'Independent multi-digit and secondary computation challenge with immediate feedback (example: 24 × 13 = ___).'
+          : 'Standard multi-digit and secondary computation practice with immediate feedback (example: 48 + 37 = ___).';
+      case 'missing_number': return level === 'guided'
+        ? 'Solve guided missing-number equations with the blank in the second operand position (example: 7 + __ = 12).'
+        : level === 'all'
+          ? 'Solve mixed missing-number and inverse-operation equations in any position (example: __ − 6 = 8).'
+          : 'Solve missing-number and pre-algebra equations across operations (example: __ + 8 = 14).';
+      case 'math_visual_routine': return level === 'guided'
+        ? 'Visual math lesson with a worked visual model and guided step cues before independent tries.'
+        : level === 'all'
+          ? 'Retrieval-first visual math lesson: try each step independently before opening visual model cues.'
+          : 'Standard visual math lesson with visual model cues on tricky steps and delayed return.';
+      case 'math_secondary': return level === 'guided'
+        ? 'Foundational Bridge track for Grades 6\u201312 math with worked step models and step-down rescue support.'
+        : level === 'all'
+          ? 'Stretch & Mastery track for Grades 6\u201312 math with multi-step independent problems across 3 strands.'
+          : 'Core Builder track for Grades 6\u201312 math across rational operations, linear algebra, and geometry/data.';
+      case 'manip_base_ten':
+      case 'manip_fraction_bars':
+      case 'manip_number_line':
+      case 'manip_balance_scale':
+      case 'manip_clock':
+      case 'manip_area_model':
+        return level === 'guided'
+          ? 'Interactive visual math model with numeric labels shown while solving (scaffolded).'
+          : level === 'all'
+            ? 'Interactive visual math model with numeric labels kept hidden until finished (independent mastery).'
+            : 'Interactive visual math model with anti-spoiler labels revealed after checking each item.';
       case 'read_along': return 'Read the full passage at your own pace with sentence highlighting.';
       case 'syllable_counting': return 'Count the syllables in each word (example: sunset → 2 beats).';
+      case 'morphology': return 'Peel prefixes, roots, and suffixes and match morpheme meanings among up to ' + n + ' choices (Grades 6–12 word study).';
+      case 'grammar': return 'Build academic clauses and choose the strongest sentence edit among up to ' + n + ' choices (Grades 6–12 syntax).';
+      case 'comprehension': return 'Answer text-evidence and strategy questions among up to ' + n + ' choices after reading a Grades 6–12 passage.';
+      case 'maze': return level === 'guided'
+        ? 'Complete contextual 3-choice Maze items untimed with strategy prompts (Grades 6–12 reading comprehension).'
+        : 'Complete contextual 3-choice Maze items across a connected Grades 6–12 passage (3-minute comprehension check).';
       default: return '';
     }
   }
-  const api = { levels, effective, describe, limit };
+  function getSecondaryPresets() {
+    return SECONDARY_PRESETS.slice();
+  }
+  const api = { levels, effective, describe, limit, SECONDARY_PRESETS, getSecondaryPresets };
   if (root) root.AlloPacketClassLevels = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : null);

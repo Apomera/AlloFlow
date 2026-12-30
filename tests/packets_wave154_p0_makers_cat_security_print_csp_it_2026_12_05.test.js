@@ -11,6 +11,7 @@ import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
 import { openMaker } from './helpers/packets_maker_page.js';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(process.cwd());
@@ -135,8 +136,8 @@ describe('Wave 154: P0 Makers, Adaptive CAT Resume, Check Security, Print/DOCX, 
   it('Workstream A1: Maze Classroom Bundle succeeds in Check & Practice modes, Examiner Directions use state.timeMin + silent Check + CBM-Maze formula, and Check bilingual intro uses CHECK_INTROS', async () => {
     // 1. All 10 languages in packets_station_bilingual.js expose distinct Check-mode intros
     const langs = Object.keys(SB.LANGUAGES);
-    // 2026-12-09: 14 with the Lingala, Kinyarwanda, Kirundi and Pashto written packs (ln rw rn ps), each with its own Check intro.
-    expect(langs.length).toBe(14);
+    // 2026-12-28 (Wave 4): all 22 non-English home languages promoted into SB.LANGUAGES, each with its own Check intro.
+    expect(langs.length).toBe(22);
     expect(SB.CHECK_INTROS).toBeTruthy();
     for (const lc of langs) {
       expect(typeof SB.CHECK_INTROS[lc]).toBe('string');
@@ -391,7 +392,7 @@ describe('Wave 154: P0 Makers, Adaptive CAT Resume, Check Security, Print/DOCX, 
     expect(editedHtml).toContain('station-bar');
 
     // Source invariant for applyItemEdits (Sealed QR wrapLoader + options parity)
-    const editFn = makeSrc.slice(makeSrc.indexOf('function applyItemEdits('), makeSrc.indexOf('function drawItemEditor('));
+    const editFn = makeSrc.slice(indexOfOrThrow(makeSrc, 'function applyItemEdits('), indexOfOrThrow(makeSrc, 'function drawItemEditor('));
     expect(editFn).toContain('autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader');
     expect(editFn).toContain('editBuildOpts.bilingualGlossary = editGloss');
     expect(editFn).toContain('if (state.includeAttribution === false) editBuildOpts.includeAttribution = false');
@@ -881,8 +882,8 @@ describe('Wave 154: P0 Makers, Adaptive CAT Resume, Check Security, Print/DOCX, 
 
     const aboutHtml = read('packets-about.html');
     expect(aboutHtml).toContain('Send feedback');
-    // 2026-12-12: About page updated to include Make for my class and RTI studies and local norms.
-    expect(aboutHtml).toContain('2026-12-12');
+    // 2026-12-18: About page updated with Story Trail.
+    expect(aboutHtml).toContain('2026-12-18');
 
     // 2. Full Packets site plan and all per-page subset plans
     const fullPlan = SITE_BUILD.plan();

@@ -473,7 +473,7 @@ function AllobotCommandOptions({ options, requestId, tx, disabled, styles, onCho
         type: "button",
         disabled: disabled || !requestId,
         "aria-describedby": descriptionId,
-        className: "w-full min-w-0 px-3 py-2 rounded-lg text-sm font-bold text-left whitespace-normal break-words disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 " + (index === 0 ? styles.button : styles.secondaryButton),
+        className: "w-full min-w-0 px-3 py-2 rounded-lg text-sm font-bold text-start whitespace-normal break-words disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 " + (index === 0 ? styles.button : styles.secondaryButton),
         style: { minHeight: 44, overflowWrap: "anywhere", outlineOffset: 3 },
         onClick: () => onChoose({ action: "command-option", requestId, commandId: option.commandId })
       },
@@ -527,7 +527,7 @@ function AllobotCommandClarification({ clarification, requestId, tx, disabled, s
       key: choice.id,
       type: "button",
       disabled: disabled || !requestId,
-      className: "block w-full px-3 py-2 rounded-lg text-sm font-bold text-left whitespace-normal break-words disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 " + styles.secondaryButton,
+      className: "block w-full px-3 py-2 rounded-lg text-sm font-bold text-start whitespace-normal break-words disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 " + styles.secondaryButton,
       style: { minHeight: 44, overflowWrap: "anywhere", outlineOffset: 3 },
       onClick: () => onChoose({ action: "command-clarify", requestId, choiceId: choice.id })
     },
@@ -557,7 +557,7 @@ function AllobotCommandCompletion({ completion, operationId, tx, disabled, style
         type: "button",
         disabled: disabled || !bound,
         "aria-describedby": effect ? descriptionId : void 0,
-        className: "block w-full min-w-0 px-3 py-2 rounded-lg text-sm font-bold text-left whitespace-normal break-words disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 " + styles.secondaryButton,
+        className: "block w-full min-w-0 px-3 py-2 rounded-lg text-sm font-bold text-start whitespace-normal break-words disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 " + styles.secondaryButton,
         style: { minHeight: 44, overflowWrap: "anywhere", outlineOffset: 3 },
         onClick: () => onChoose({ action: "command-complete", requestId: operationId, commandId: action.commandId })
       },
@@ -682,6 +682,18 @@ function AllobotLessonRevision({ revision, operationId, tx, disabled, styles, on
       }
     )),
     revision.followupText && /* @__PURE__ */ React.createElement("div", { className: "text-xs" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold" }, tx("chat_guide.revision_kept_followup", "Kept follow-up")), /* @__PURE__ */ React.createElement("p", { className: "whitespace-pre-wrap break-words", style: { overflowWrap: "anywhere" } }, revision.followupText)),
+    revision.canSuggestLesson && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg border p-2" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: button,
+        style: { minHeight: 44 },
+        disabled: blocked || !selection.length,
+        "data-revision-suggestions": true,
+        onClick: () => choose("suggest", { resourceIds: selection })
+      },
+      tx("resource_nav.adjust.suggest_selection", "Suggest adjustments for selected resources")
+    ), /* @__PURE__ */ React.createElement("p", { className: `mt-1 text-xs ${styles.subText}` }, tx("resource_nav.adjust.local_scope", "Review suggestions locally and save separate copies. No written request is needed."))),
     /* @__PURE__ */ React.createElement("p", { className: `text-xs ${styles.subText}` }, tx("chat_guide.revision_ai_scope", "Prepare revision sends the editable fields of your selected material and this request to your configured AI provider.")),
     /* @__PURE__ */ React.createElement("button", { type: "submit", disabled: blocked || !selection.length || !instruction.trim(), style: { minHeight: 44 }, className: button }, tx("chat_guide.revision_prepare", "Prepare revision"))
   ), busy && /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-sm" }, revision.mode === "preparing" ? tx("chat_guide.revision_preparing", "Preparing proposed edits\u2026") : revision.mode === "refining" ? tx("chat_guide.revision_refining", "Refining the current proposal\u2026") : revision.mode === "questioning" ? tx("chat_guide.revision_questioning", "Answering about this proposal\u2026") : revision.mode === "undoing" ? tx("chat_guide.revision_undoing", "Restoring the earlier content\u2026") : tx("chat_guide.revision_applying", "Applying reviewed edits\u2026")), reviewing && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs" }, tx("chat_guide.revision_review_hint", "Compare each proposed change. Your lesson stays unchanged until you choose Apply edits.")), (revision.warnings || []).map((warning, index) => /* @__PURE__ */ React.createElement("p", { key: index, className: "text-xs font-semibold break-words", style: { overflowWrap: "anywhere" } }, warningText(warning))), /* @__PURE__ */ React.createElement("ol", { className: "space-y-3", "aria-label": tx("chat_guide.revision_changes", "Proposed changes") }, (revision.changes || []).map((change, index) => /* @__PURE__ */ React.createElement("li", { key: index, className: "min-w-0 rounded-lg border p-2 space-y-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold break-words", style: { overflowWrap: "anywhere" } }, index + 1, ". ", change.resourceTitle || resources.find((item) => item.id === change.resourceId)?.title || tx("chat_guide.revision_resource", "Resource"), ": ", humanLabel(change.label || tx("chat_guide.revision_content", "Content"))), /* @__PURE__ */ React.createElement("details", { open: true, className: "min-w-0 text-xs" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-semibold", style: { minHeight: 24 } }, tx("chat_guide.revision_compare", "Before and after")), /* @__PURE__ */ React.createElement("p", { className: "mt-2 font-semibold" }, tx("chat_guide.revision_before", "Before")), /* @__PURE__ */ React.createElement("pre", { className: "mt-1 whitespace-pre-wrap break-words font-sans", style: { overflowWrap: "anywhere" } }, display(change.before)), /* @__PURE__ */ React.createElement("p", { className: "mt-2 font-semibold" }, tx("chat_guide.revision_after", "After")), /* @__PURE__ */ React.createElement("pre", { className: "mt-1 whitespace-pre-wrap break-words font-sans", style: { overflowWrap: "anywhere" } }, display(change.after)))))), revision.answer && /* @__PURE__ */ React.createElement("section", { className: "rounded-lg border p-2 text-sm", "aria-label": tx("chat_guide.revision_answer", "Answer about the proposal") }, /* @__PURE__ */ React.createElement("h4", { className: "font-semibold mb-1" }, tx("chat_guide.revision_answer", "Answer about the proposal")), /* @__PURE__ */ React.createElement("p", { className: "whitespace-pre-wrap break-words", style: { overflowWrap: "anywhere" } }, revision.answer), /* @__PURE__ */ React.createElement("p", { className: `text-xs mt-2 ${styles.subText}` }, tx("chat_guide.revision_answer_unchanged", "This answer does not change the proposal or the lesson."))), revision.needsFollowupChoice && /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": tx("chat_guide.revision_followup_choose", "Choose how to handle the follow-up"), className: "space-y-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs whitespace-pre-wrap break-words" }, revision.followupText), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: blocked, style: { minHeight: 44 }, className: button, onClick: () => choose("followup-choice", { mode: "refine" }) }, tx("chat_guide.revision_refine", "Refine proposal")), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: blocked, style: { minHeight: 44 }, className: button, onClick: () => choose("followup-choice", { mode: "question" }) }, tx("chat_guide.revision_ask", "Ask about proposal"))), !revision.needsFollowupChoice && /* @__PURE__ */ React.createElement("form", { className: "space-y-2 rounded-lg border p-2", "aria-label": tx("chat_guide.revision_followup_form", "Follow up on the proposed edits"), onSubmit: (event) => event.preventDefault() }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-semibold" }, tx("chat_guide.revision_followup_label", "Refine these edits or ask a question"), /* @__PURE__ */ React.createElement(
@@ -761,10 +773,73 @@ function AllobotLessonRevision({ revision, operationId, tx, disabled, styles, on
   ));
 }
 function AlloCommandFields({ fields, params, tx, disabled, styles, onApply, onDirty = () => {
-} }) {
+}, edited = true }) {
   const [values, setValues] = React.useState(() => ({ ...params }));
   React.useEffect(() => () => onDirty(false), []);
-  const entries = Object.entries(fields || {});
+  const commandOption = (key, value) => {
+    const ids = {
+      "key points": "key_points",
+      brief: "brief",
+      original: "original_detail",
+      expanded: "explain_more",
+      "in depth": "in_depth",
+      guided: "guided",
+      supported: "supported",
+      standard: "standard",
+      challenging: "challenging",
+      advanced: "advanced",
+      highlight: "highlight",
+      require: "require_label",
+      optional: "optional_label",
+      show: "show_label",
+      hide: "hide_label",
+      add: "add_label",
+      new: "new_label",
+      keep: key === "length" ? "keep_length" : "keep",
+      explain: "step_words",
+      preserve: "preserve_terms",
+      recall: "recall",
+      apply: "apply",
+      reason: "reason",
+      "full frames": "strong",
+      "partial frames": "moderate",
+      starters: "light",
+      independent: "independent",
+      steps: "split",
+      reasoning: "explain",
+      "another method": "another",
+      "original task": "task_none",
+      "starting cue": "start",
+      "step by step": "plan",
+      none: "cue_none",
+      completed: "complete",
+      half: "half",
+      "one step": "one_step",
+      "short groups": "chunks",
+      concise: "concise",
+      "independent planning": "independent_steps",
+      "quick answer": "quick",
+      detailed: "detailed",
+      deeper: "deeper",
+      access: "access_goal",
+      guide: "guide_goal",
+      independence: "independent_goal",
+      extend: "deeper_goal"
+    };
+    if (value === "shorter") return tx("simplified.adapt_shorter", "Shorter sentences");
+    if (value === "every point") return tx("resource_nav.adjust.every", "Blank in each");
+    if (value === "original" && key !== "detail") return tx("simplified.reader_original", "Original");
+    const fallback = value.charAt(0).toUpperCase() + value.slice(1);
+    if (key === "grade" || key === "reading") {
+      if (value === "simpler") return tx("simplified.simpler_setting", "Simpler");
+      if (value === "more complex") return tx("simplified.complex_setting", "More complex");
+      if (value === "slightly harder") return tx("resource_nav.adjust.slight_up", "Slightly more challenging");
+      const code = value === "Kindergarten" ? "k" : value === "College" ? "college" : value === "Graduate Level" ? "grad" : "g" + parseInt(value, 10);
+      return tx("input.level_options." + code, fallback);
+    }
+    return ids[value] ? tx("resource_nav.adjust." + ids[value], fallback) : fallback;
+  };
+  const entries = Object.entries(fields || {}).filter(([key, field]) => !field.onlyWhenSet || params?.[key] != null);
   if (!entries.length) return null;
   return /* @__PURE__ */ React.createElement(
     "form",
@@ -777,13 +852,43 @@ function AlloCommandFields({ fields, params, tx, disabled, styles, onApply, onDi
         });
       }
     },
-    entries.map(([key, field]) => /* @__PURE__ */ React.createElement("label", { key, className: "block text-xs" }, /* @__PURE__ */ React.createElement("span", { className: "block mb-1 font-medium" }, tx(field.labelKey || "cmd.param_" + key, field.label || key), field.required && /* @__PURE__ */ React.createElement("span", { className: `ml-1 font-normal ${styles.subText}` }, " ", tx("common.required_marker", "(required)"))), /* @__PURE__ */ React.createElement(
+    entries.map(([key, field]) => field.resourceSelection ? /* @__PURE__ */ React.createElement("div", { key, className: "text-xs", "data-adjust-command-scope": true }, /* @__PURE__ */ React.createElement("span", { className: "font-semibold" }, tx("resource_nav.adjust.resource_selection", "Resources to review")), /* @__PURE__ */ React.createElement("ul", { className: "list-inside list-disc" }, String(params[key] || "").split(",").map((type) => {
+      const labels = {
+        directions: ["directions_name", "Clear Directions"],
+        faq: ["faq_name", "FAQ"],
+        quiz: ["quiz_name", "Quiz"],
+        glossary: ["glossary_name", "Glossary"],
+        "sentence-frames": ["frames_name", "Writing supports"],
+        math: ["math_name", "Math practice"],
+        "note-taking": ["notes_name", "Guided Notes"],
+        outline: ["outline_name", "Outline"],
+        "anchor-chart": ["chart_name", "Anchor chart"],
+        "concept-sort": ["sort_name", "Concept sort"]
+      };
+      const label = type === "analysis" ? tx("common.analysis", "Analyzed Source Text") : type === "simplified" ? tx("common.adapted_text", "Adapted Text") : Object.hasOwn(labels, type) ? tx("resource_nav.adjust." + labels[type][0], labels[type][1]) : "";
+      return label ? /* @__PURE__ */ React.createElement("li", { key: type }, label) : null;
+    }))) : /* @__PURE__ */ React.createElement("label", { key, className: "block text-xs" }, /* @__PURE__ */ React.createElement("span", { className: "block mb-1 font-medium" }, tx(field.labelKey || "cmd.param_" + key, field.label || key), field.required && /* @__PURE__ */ React.createElement("span", { className: `ms-1 font-normal ${styles.subText}` }, " ", tx("common.required_marker", "(required)"))), Array.isArray(field.values) ? /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        name: key,
+        value: values[key] || "",
+        disabled,
+        onChange: (event) => {
+          onDirty(true);
+          setValues((previous) => ({ ...previous, [key]: event.target.value }));
+        },
+        className: `w-full min-w-0 rounded border p-2 ${styles.input}`
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "" }, tx("resource_nav.adjust.as_is", "Keep as is")),
+      field.values.map((value) => /* @__PURE__ */ React.createElement("option", { key: value, value }, commandOption(key, value)))
+    ) : /* @__PURE__ */ React.createElement(
       "input",
       {
         name: key,
         type: field.type === "integer" ? "number" : "text",
         step: field.type === "integer" ? 1 : void 0,
         min: field.min,
+        max: field.max,
         maxLength: field.maxLength || 200,
         required: !!field.required,
         disabled,
@@ -796,7 +901,7 @@ function AlloCommandFields({ fields, params, tx, disabled, styles, onApply, onDi
         className: `w-full min-w-0 rounded border p-2 ${styles.input}`
       }
     ))),
-    /* @__PURE__ */ React.createElement("button", { type: "submit", disabled, className: `px-3 py-1.5 rounded-lg text-xs font-bold ${styles.secondaryButton}` }, tx("chat_guide.apply_fields", "Apply details"))
+    (edited || entries.some(([, field]) => !field.onlyWhenSet)) && /* @__PURE__ */ React.createElement("button", { type: "submit", disabled, className: `px-3 py-1.5 rounded-lg text-xs font-bold ${styles.secondaryButton}` }, tx("chat_guide.apply_fields", "Apply details"))
   );
 }
 function _ensureMiscModalsA11yCss() {
@@ -809,10 +914,10 @@ function _ensureMiscModalsA11yCss() {
   const HC = ':is(.theme-contrast,[data-reading-theme="highContrast"])';
   const R = '[data-misc-modal="true"]';
   const SOLID_EX = ':not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-indigo-9"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-purple-6"]):not([class*="bg-purple-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-teal-7"]):not([class*="bg-cyan-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-rose-6"]):not([class*="bg-rose-7"]):not([class*="bg-amber-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-violet-6"]):not([class*="from-violet-7"]):not([class*="from-purple-6"]):not([class*="from-purple-7"]):not([class*="from-slate-8"]):not([class*="from-slate-9"])';
-  style.textContent = R + " button," + R + " a," + R + " summary," + R + ' [role="menuitem"],' + R + ' [role="button"],' + R + " input," + R + " select," + R + " textarea{touch-action:manipulation}" + R + " :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors: active){" + R + " :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){" + R + "," + R + " *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}@media screen{" + /* Reading themes (warm, cream, sage, sky, dim) */
-  RT + " " + R + "{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}" + RT + " " + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]' + SOLID_EX + "{background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}" + RT + " " + R + ' :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]){color:var(--allo-rt-fg,#1f2937)!important}' + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]){background-color:#4338ca!important;color:#ffffff!important}' + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) *{color:#ffffff!important}' + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) button{background-color:rgba(15,23,42,0.38)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,0.4)!important}' + RT + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]){background-color:#047857!important;color:#ffffff!important}' + RT + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]) *{color:#ffffff!important}' + RT + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' + RT + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' + RT + " " + R + ' :where(button[class*="bg-"]' + SOLID_EX + "){background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}" + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) button{background-color:rgba(15,23,42,0.38)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,0.4)!important}' + RT + " " + R + " :where(input,select,textarea){background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#94a3b8)!important}" + RT + " " + R + " :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#475569)!important;opacity:1!important}" + RT + " " + R + " kbd{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border:1px solid var(--allo-rt-border,#94a3b8)!important}" + RT + " " + R + " a{color:var(--allo-rt-fg,#1f2937)!important}" + /* Dark mode */
-  DK + " " + R + "{background-color:#0f172a!important;color:#f1f5f9!important;border-color:#334155!important}" + DK + " " + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]' + SOLID_EX + "{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#334155!important}" + DK + " " + R + ' :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white){color:#e2e8f0!important}' + DK + " " + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"],[class*="from-violet-6"],[class*="from-violet-7"]){background-color:#3730a3!important;color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"],[class*="from-violet-6"],[class*="from-violet-7"]) *{color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]){background-color:#047857!important;color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]) *{color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' + DK + " " + R + " button" + SOLID_EX + "{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}" + DK + " " + R + " :where(input,select,textarea){background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}" + DK + " " + R + " :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}" + DK + " " + R + " kbd{background-color:#0f172a!important;color:#f8fafc!important;border:1px solid #64748b!important}" + DK + " " + R + " a{color:#93c5fd!important}" + DK + " " + R + " :focus-visible{outline:2px solid #93c5fd!important;outline-offset:2px!important}" + /* High Contrast */
-  HC + " " + R + "{background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}" + HC + " " + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]{background-color:#000000!important;background-image:none!important;color:#ffffff!important;border-color:#ffff00!important}' + HC + " " + R + " :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,div){color:#ffffff!important}" + HC + " " + R + " a{color:#ffff00!important;text-decoration:underline!important}" + HC + " " + R + " button{background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}" + HC + " " + R + " button *{color:#ffff00!important}" + HC + " " + R + ' button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' + HC + " " + R + ' button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]) *{color:#000000!important}' + HC + " " + R + " :where(input,select,textarea){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}" + HC + " " + R + " :where(input,textarea)::placeholder{color:#e2e8f0!important;opacity:1!important}" + HC + " " + R + " :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}}";
+  style.textContent = R + " button," + R + " a," + R + " summary," + R + ' [role="menuitem"],' + R + ' [role="button"],' + R + " input," + R + " select," + R + " textarea{touch-action:manipulation}" + R + " [data-misc-modal-close]{inset-inline-end:0.75rem}" + R + '[data-udl-guide-dock]{inset-inline-end:1rem}#udl-guide-panel[data-guide-action]>:first-child{position:sticky;top:0;z-index:2}#udl-guide-panel[data-guide-action]>[role="log"]{flex:1 0 auto;max-height:10rem}#udl-guide-panel[data-guide-action]>[data-testid="allobot-active-work"]{overflow:visible;max-height:none!important;flex:none!important}#udl-guide-panel[data-guide-action] :is(button,select,input){min-height:44px}@media (max-width:640px){#udl-guide-panel[aria-labelledby="udl-guide-title"]{top:max(.5rem,env(safe-area-inset-top))!important;bottom:max(.5rem,env(safe-area-inset-bottom))!important}#udl-guide-panel[aria-labelledby="udl-guide-title"]>:first-child{padding:.5rem;gap:.25rem;flex-wrap:wrap}#udl-guide-panel #udl-guide-title{font-size:.875rem;line-height:1.2;min-width:0}#udl-guide-panel[data-guide-action]>[data-testid="allobot-active-work"]{padding:.5rem}}' + R + ' [data-help-key="ai_backend_guided_back_btn"]:dir(rtl)>span:first-child{display:inline-block;transform:scaleX(-1)}' + R + " :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors: active){" + R + " :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){" + R + "," + R + " *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}@media print{" + R + ",div.fixed:has(>" + R + "){display:none !important}}@media screen{" + /* Reading themes (warm, cream, sage, sky, dim) */
+  RT + " " + R + "{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}" + RT + " " + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]' + SOLID_EX + "{background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}" + RT + " " + R + ' :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]){color:var(--allo-rt-fg,#1f2937)!important}' + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]){background-color:#4338ca!important;color:#ffffff!important}' + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) *{color:#ffffff!important}' + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) button{background-color:rgba(15,23,42,0.38)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,0.4)!important}' + RT + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]){background-color:#047857!important;color:#ffffff!important}' + RT + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]) *{color:#ffffff!important}' + RT + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' + RT + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' + RT + " " + R + ' :where(button[class*="bg-"]' + SOLID_EX + "){background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}" + RT + " " + R + " :where(input,select,textarea){background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#94a3b8)!important}" + RT + " " + R + " :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#475569)!important;opacity:1!important}" + RT + " " + R + " kbd{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border:1px solid var(--allo-rt-border,#94a3b8)!important}" + RT + " " + R + " a{color:var(--allo-rt-fg,#1f2937)!important}" + /* Dark mode */
+  DK + " " + R + "{background-color:#0f172a!important;color:#f1f5f9!important;border-color:#334155!important}" + DK + " " + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]' + SOLID_EX + "{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#334155!important}" + DK + " " + R + ' :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white){color:#e2e8f0!important}' + DK + " " + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"],[class*="from-violet-6"],[class*="from-violet-7"]){background-color:#3730a3!important;color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"],[class*="from-violet-6"],[class*="from-violet-7"]) *{color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]){background-color:#047857!important;color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]) *{color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' + DK + " " + R + " button:not(:disabled)" + SOLID_EX + "{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}" + DK + " " + R + " button:disabled{background-color:#0f172a!important;border:1px dashed #64748b!important;color:#94a3b8!important;opacity:1!important}" + DK + " " + R + " button:disabled *{color:#94a3b8!important}" + DK + " " + R + " :where(input,select,textarea){background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}" + DK + " " + R + " :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}" + DK + " " + R + " kbd{background-color:#0f172a!important;color:#f8fafc!important;border:1px solid #64748b!important}" + DK + " " + R + " a{color:#93c5fd!important}" + DK + " " + R + " :focus-visible{outline:2px solid #93c5fd!important;outline-offset:2px!important}" + /* High Contrast */
+  HC + " " + R + "{background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}" + HC + " " + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]{background-color:#000000!important;background-image:none!important;color:#ffffff!important;border-color:#ffff00!important}' + HC + " " + R + " :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,div){color:#ffffff!important}" + HC + " " + R + " a{color:#ffff00!important;text-decoration:underline!important}" + HC + " " + R + " button:not(:disabled){background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}" + HC + " " + R + " button:not(:disabled) *{color:#ffff00!important}" + HC + " " + R + " button:hover:not(:disabled){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}" + HC + " " + R + " button:hover:not(:disabled) *{color:#000000!important}" + HC + " " + R + ' button:not(:disabled):is([aria-pressed="true"],[aria-current="page"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' + HC + " " + R + ' button:not(:disabled):is([aria-pressed="true"],[aria-current="page"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#000000!important}' + HC + " " + R + " button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}" + HC + " " + R + " button:disabled *{color:#cbd5e1!important}" + HC + " " + R + " :where(input,select,textarea){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}" + HC + " " + R + " :where(input,textarea)::placeholder{color:#e2e8f0!important;opacity:1!important}" + HC + " " + R + " :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}}";
   document.head.appendChild(style);
 }
 try {
@@ -890,7 +995,7 @@ function UDLGuideModal(props) {
     aiStandardQuery: _rawAiStandardQuery,
     aiStandardRegion,
     autoSendVoice,
-    chatStyles,
+    chatStyles: suppliedChatStyles,
     handleAutoFillToggle,
     handleBlueprintUIUpdate,
     handleExecuteBlueprint,
@@ -927,25 +1032,54 @@ function UDLGuideModal(props) {
     setUdlStandardGrade,
     showStemLab,
     showUDLGuide,
-    suggestedStandards,
+    suggestedStandards: _rawSuggestedStandards,
     alloVoiceActive,
     voiceAvailable,
     onToggleVoiceAgent,
-    t,
+    t: _rawT,
     theme,
     udlInput: _rawUdlInput,
     udlInputRef,
-    udlMessages,
+    udlMessages: _rawUdlMessages,
     udlScrollRef,
     udlStandardFramework,
     udlStandardGrade
   } = props;
-  const safeUdlMessages = Array.isArray(udlMessages) ? udlMessages : [];
+  const _udlGuideFallbacks = {
+    "common.close": "Close",
+    "standards.region_framework_placeholder": "Region or framework",
+    "standards.search_button_title": "Search standards",
+    "standards.consult_btn_title": "Consult standards",
+    "wizard.independent_learning_goal": "Independent learning goal",
+    "wizard.skill_search_placeholder": "Search skills or standards"
+  };
+  const t = (key, ...rest) => {
+    const res = typeof _rawT === "function" ? _rawT(key, ...rest) : "";
+    if (typeof res === "string" && res.trim() && res !== key) return res;
+    return Object.prototype.hasOwnProperty.call(_udlGuideFallbacks, key) ? _udlGuideFallbacks[key] : typeof res === "string" ? res : "";
+  };
+  const udlMessages = Array.isArray(_rawUdlMessages) ? _rawUdlMessages : [];
+  const suggestedStandards = Array.isArray(_rawSuggestedStandards) ? _rawSuggestedStandards : [];
+  const chatStyles = suppliedChatStyles?.container ? suppliedChatStyles : {
+    container: "bg-white border border-slate-300 shadow-2xl",
+    header: "bg-indigo-700 text-white",
+    body: "bg-slate-50",
+    userBubble: "bg-indigo-700 text-white",
+    modelBubble: "bg-white text-slate-800 border border-slate-300",
+    inputArea: "bg-white border-t border-slate-300",
+    input: "bg-white border-slate-400 text-slate-900",
+    button: "bg-indigo-700 text-white hover:bg-indigo-800",
+    secondaryButton: "bg-white border border-slate-400 text-slate-700 hover:bg-slate-100",
+    text: "text-slate-800",
+    subText: "text-slate-600",
+    ...suppliedChatStyles
+  };
+  const safeUdlMessages = udlMessages;
   const udlInput = typeof _rawUdlInput === "string" ? _rawUdlInput : "";
   const safeUdlInput = udlInput;
   const aiStandardQuery = typeof _rawAiStandardQuery === "string" ? _rawAiStandardQuery : "";
   const safeAiStandardQuery = aiStandardQuery;
-  const safeSuggestedStandards = Array.isArray(suggestedStandards) ? suggestedStandards : [];
+  const safeSuggestedStandards = suggestedStandards;
   const [udlCrisisBanner, setUdlCrisisBanner] = React.useState("");
   const sendUdlMessageSafe = React.useCallback((...args) => {
     const payload = args[0];
@@ -1010,10 +1144,24 @@ function UDLGuideModal(props) {
     });
     (focusable()[0] || overlay).focus();
     const onKey = (ev) => {
+      if (ev.target && typeof ev.target.closest === "function" && ev.target.closest("[data-allo-reading-settings]")) return;
       if (ev.defaultPrevented) return;
       if (!isTopTrap()) return;
       if (ev.key === "Escape" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
         if (ev.isComposing || ev.nativeEvent?.isComposing || ev.keyCode === 229) return;
+        try {
+          if (ev.target && typeof ev.target.matches === "function" && ev.target.matches("select:open")) return;
+        } catch (_) {
+        }
+        const openDetails = ev.target && typeof ev.target.closest === "function" ? ev.target.closest("details[open]") : null;
+        if (openDetails && overlay.contains(openDetails)) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+          return;
+        }
         ev.preventDefault();
         ev.stopPropagation();
         closePreviewRef.current();
@@ -1058,11 +1206,25 @@ function UDLGuideModal(props) {
     const previousFocus = typeof document !== "undefined" ? document.activeElement : null;
     const onKey = (ev) => {
       if (ev.key !== "Escape") return;
+      if (ev.target && typeof ev.target.closest === "function" && ev.target.closest("[data-allo-reading-settings]")) return;
       if (ev.isComposing || ev.nativeEvent?.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      try {
+        if (ev.target && typeof ev.target.matches === "function" && ev.target.matches("select:open")) return;
+      } catch (_) {
+      }
       if (ev.defaultPrevented) return;
       if (Array.isArray(window.__alloFocusTrapStack) && window.__alloFocusTrapStack.length > 0) return;
       const root = guideRef.current;
       if (root && root.querySelector('[data-testid="bp-preview-overlay"]')) return;
+      const openDetails = ev.target && typeof ev.target.closest === "function" ? ev.target.closest("details[open]") : null;
+      if (openDetails && root && root.contains(openDetails)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openDetails.open = false;
+        const sum = openDetails.querySelector(":scope > summary");
+        if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+        return;
+      }
       ev.preventDefault();
       closeGuideRef.current();
     };
@@ -1123,7 +1285,16 @@ function UDLGuideModal(props) {
   const commandOptions = activeOperation?.operationKind === "command" && Array.isArray(activeOperation.commandOptions) ? activeOperation.commandOptions.filter((option, index, options) => option && typeof option.commandId === "string" && option.commandId.trim() && typeof option.label === "string" && option.label.trim() && options.findIndex((candidate) => candidate?.commandId === option.commandId) === index).slice(0, 5) : [];
   const commandCompletion = activeOperation?.operationKind === "command" && activeOperation.operationStatus === "success" ? activeOperation.commandCompletion : null;
   const hasCommandCompletion = !!activeOperation?.operationId && commandCompletion?.requestId === activeOperation.operationId && _allobotCompletionActions(commandCompletion).length > 0;
-  const isChoosingCommand = !!activeOperation && activeOperation.operationKind === "command" && (activeOperation.operationStatus === "review" && (commandOptions.length > 0 || !!activeOperation.commandClarification) || activeOperation.operationStatus === "pending" && !!activeOperation.commandProgress || ["error", "failed"].includes(activeOperation.operationStatus) && !!activeOperation.operationId && activeOperation.commandRecovery?.requestId === activeOperation.operationId && (activeOperation.commandRecovery.canRetry === true || activeOperation.commandRecovery.canCopyDiagnostics === true) || hasCommandCompletion) || activeOperation?.operationKind === "lesson-revision";
+  const reviewingAction = activeOperation?.operationKind === "command" && activeOperation.operationStatus === "review" && !!activeOperation.commandReview;
+  React.useEffect(() => {
+    if (!reviewingAction || isCollapsed || !showUDLGuide) return;
+    const panel = guideRef.current;
+    const card = panel?.querySelector('[data-testid="allobot-active-work"]');
+    if (!card || panel.scrollHeight <= panel.clientHeight) return;
+    const top = panel.firstElementChild?.offsetHeight || 0;
+    panel.scrollTop += card.getBoundingClientRect().top - panel.getBoundingClientRect().top - top;
+  }, [reviewingAction, activeOperation?.operationId, isCollapsed, showUDLGuide]);
+  const isChoosingCommand = reviewingAction || !!activeOperation && activeOperation.operationKind === "command" && (activeOperation.operationStatus === "review" && (commandOptions.length > 0 || !!activeOperation.commandClarification) || activeOperation.operationStatus === "pending" && !!activeOperation.commandProgress || ["error", "failed"].includes(activeOperation.operationStatus) && !!activeOperation.operationId && activeOperation.commandRecovery?.requestId === activeOperation.operationId && (activeOperation.commandRecovery.canRetry === true || activeOperation.commandRecovery.canCopyDiagnostics === true) || hasCommandCompletion) || activeOperation?.operationKind === "lesson-revision";
   if (!showUDLGuide) return null;
   if (isCollapsed) {
     return /* @__PURE__ */ React.createElement(
@@ -1135,27 +1306,28 @@ function UDLGuideModal(props) {
         "aria-labelledby": "udl-guide-title-collapsed",
         "data-misc-modal": "true",
         style: { zIndex: showStemLab ? 10490 : void 0, bottom: "calc(1rem + var(--alloflow-host-corner-clear, 0px))" },
-        className: `allo-docsuite fixed z-[100] right-4 rounded-2xl shadow-lg overflow-hidden ${chatStyles.container}`
+        "data-udl-guide-dock": true,
+        className: `no-print print:hidden allo-docsuite fixed z-[100] end-4 rounded-2xl shadow-lg overflow-hidden ${chatStyles.container}`
       },
       /* @__PURE__ */ React.createElement("div", { className: `px-3 py-2 flex items-center gap-2 ${chatStyles.header}` }, /* @__PURE__ */ React.createElement(HelpCircle, { size: 16, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("h2", { id: "udl-guide-title-collapsed", className: "font-bold text-sm" }, tx("chat_guide.header", "AI Guide & Assistant")), isChatProcessing && /* @__PURE__ */ React.createElement(RefreshCw, { size: 12, className: "motion-safe:animate-spin", "aria-hidden": "true" }), isChatProcessing && /* @__PURE__ */ React.createElement("span", { className: "sr-only", role: "status" }, t("bot.mood_thinking")), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           onClick: () => setIsCollapsed(false),
-          className: "inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors ml-1",
+          className: "inline-flex items-center justify-center min-w-11 min-h-11 hover:bg-white/20 p-2 rounded transition-colors motion-reduce:transition-none ms-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90",
           title: t("chat_guide.restore") || "Restore chat",
           "aria-label": t("chat_guide.restore") || "Restore chat"
         },
-        /* @__PURE__ */ React.createElement(Maximize, { size: 16 })
+        /* @__PURE__ */ React.createElement(Maximize, { size: 16, "aria-hidden": "true" })
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           onClick: closeGuide,
-          className: "inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors",
+          className: "inline-flex items-center justify-center min-w-11 min-h-11 hover:bg-white/20 p-2 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90",
           "aria-label": t("common.close")
         },
-        /* @__PURE__ */ React.createElement(X, { size: 16 })
+        /* @__PURE__ */ React.createElement(X, { size: 16, "aria-hidden": "true" })
       ))
     );
   }
@@ -1167,8 +1339,10 @@ function UDLGuideModal(props) {
       role: "dialog",
       "aria-labelledby": "udl-guide-title",
       "data-misc-modal": "true",
-      style: { zIndex: showStemLab ? 10490 : void 0, maxWidth: isUDLGuideExpanded ? void 0 : "calc(100vw - 2rem)", bottom: "calc(1rem + var(--alloflow-host-corner-clear, 0px))" },
-      className: `allo-docsuite fixed z-[100] rounded-2xl flex flex-col motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-right-5 duration-300 overflow-hidden transition-all ${isUDLGuideExpanded ? "inset-4 top-24" : "top-24 right-4 w-96"} ${isSpotlightMode ? "opacity-20 hover:opacity-100 pointer-events-none hover:pointer-events-auto" : "opacity-100"} ${chatStyles.container}`
+      "data-guide-action": reviewingAction || void 0,
+      style: { zIndex: showStemLab ? 10490 : 10005, maxWidth: isUDLGuideExpanded ? void 0 : "calc(100vw - 2rem)", top: "clamp(1rem, 8vh, 96px)", bottom: "calc(min(1rem, 16px) + var(--alloflow-host-corner-clear, 0px))" },
+      "data-udl-guide-dock": isUDLGuideExpanded ? void 0 : "",
+      className: `no-print print:hidden allo-docsuite fixed z-[100] rounded-2xl flex flex-col motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-right-5 duration-300 overflow-y-auto overflow-x-hidden transition-all ${isUDLGuideExpanded ? "inset-4 top-24" : "top-24 end-4 w-96"} ${isSpotlightMode ? "opacity-20 hover:opacity-100 pointer-events-none hover:pointer-events-auto" : "opacity-100"} ${chatStyles.container}`
     },
     /* @__PURE__ */ React.createElement("div", { className: `p-4 flex justify-between items-center shrink-0 ${chatStyles.header}` }, /* @__PURE__ */ React.createElement("h2", { id: "udl-guide-title", className: "flex items-center gap-2 font-bold text-base" }, /* @__PURE__ */ React.createElement(HelpCircle, { size: 18, "aria-hidden": "true" }), " ", tx("chat_guide.header", "AI Guide & Assistant")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
       "button",
@@ -1198,10 +1372,10 @@ function UDLGuideModal(props) {
             setUdlMessages((prev) => [...prev, { role: "model", text: t("chat_guide.talk_hint") || "Listening for app commands. You can also ask a question or describe a multi-step request; proposed actions appear in a plan card you review before anything runs. Try \u201Copen the learning hub\u201D, \u201Cread this page\u201D, or \u201Cwhere is the export button?\u201D Say \u201Cpause listening\u201D to pause or \u201Cstop listening\u201D to finish. Privacy note: this uses your selected recognition engine. On-device Whisper keeps recognition audio on this device; a browser speech service may send command audio to its provider; Gemini cloud transcription sends each completed spoken turn to Gemini only when you explicitly select it." }]);
           }
         },
-        className: `hover:bg-white/20 px-2 py-1.5 min-h-[24px] rounded transition-colors mr-1 flex items-center gap-1 text-xs font-bold border ${alloVoiceActive ? voicePaused ? "bg-amber-400 text-indigo-900 border-amber-500" : "bg-red-600 text-white border-red-400 motion-safe:animate-pulse" : "border-white/40"}`,
+        className: `hover:bg-white/20 px-2.5 py-2 min-h-11 rounded transition-colors motion-reduce:transition-none me-1 flex items-center gap-1 text-xs font-bold border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 ${alloVoiceActive ? voicePaused ? "bg-amber-400 text-indigo-900 border-amber-500" : "bg-red-600 text-white border-red-400 motion-safe:animate-pulse" : "border-white/40"}`,
         title: alloVoiceActive ? voicePaused ? tx("chat_guide.talk_stop_paused_tooltip", "Stop the paused AlloBot voice session") : tx("chat_guide.talk_stop_tooltip", "Stop AlloBot command listening") : tx("chat_guide.talk_start_tooltip", "Start AlloBot command listening")
       },
-      /* @__PURE__ */ React.createElement(Headphones, { size: 12 }),
+      /* @__PURE__ */ React.createElement(Headphones, { size: 12, "aria-hidden": "true" }),
       " ",
       alloVoiceActive ? voicePaused ? tx("chat_guide.talk_paused", "Paused") : t("chat_guide.talk_on") || "Listening" : t("chat_guide.talk") || "Talk"
     ), alloVoiceActive && /* @__PURE__ */ React.createElement(
@@ -1221,7 +1395,7 @@ function UDLGuideModal(props) {
             setVoicePaused(true);
           }
         },
-        className: `hover:bg-white/20 px-2 py-1.5 min-h-[24px] rounded transition-colors mr-1 flex items-center gap-1 text-xs font-bold border ${voicePaused ? "bg-amber-400 text-indigo-900 border-amber-500" : "border-white/40"}`,
+        className: `hover:bg-white/20 px-2.5 py-2 min-h-11 rounded transition-colors motion-reduce:transition-none me-1 flex items-center gap-1 text-xs font-bold border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 ${voicePaused ? "bg-amber-400 text-indigo-900 border-amber-500" : "border-white/40"}`,
         title: voicePaused ? tx("chat_guide.resume_tooltip", "Resume AlloBot command listening") : tx("chat_guide.pause_tooltip", "Pause AlloBot command listening and release its microphone session")
       },
       voicePaused ? tx("chat_guide.resume", "Resume") : tx("chat_guide.pause", "Pause")
@@ -1235,10 +1409,10 @@ function UDLGuideModal(props) {
         "aria-expanded": chatMenuOpen ? "true" : "false",
         "aria-label": tx("chat_guide.more_actions", "More chat options"),
         onClick: () => setChatMenuOpen((v) => !v),
-        className: "inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors mr-1",
+        className: "inline-flex items-center justify-center min-w-11 min-h-11 hover:bg-white/20 p-2 rounded transition-colors motion-reduce:transition-none me-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90",
         title: tx("chat_guide.more_actions", "More chat options")
       },
-      /* @__PURE__ */ React.createElement(ChevronDown, { size: 18 })
+      /* @__PURE__ */ React.createElement(ChevronDown, { size: 18, "aria-hidden": "true" })
     ), chatMenuOpen && /* @__PURE__ */ React.createElement(
       "div",
       {
@@ -1254,7 +1428,7 @@ function UDLGuideModal(props) {
           const next = ev.key === "Home" ? 0 : ev.key === "End" ? items.length - 1 : ev.key === "ArrowDown" ? (at + 1) % items.length : (at - 1 + items.length) % items.length;
           items[next].focus();
         },
-        className: "absolute right-0 z-50 mt-1 w-60 rounded-xl border border-slate-200 bg-white p-1 text-slate-800 shadow-xl"
+        className: "absolute end-0 z-50 mt-1 w-60 rounded-xl border border-slate-200 bg-white p-1 text-slate-800 shadow-xl"
       },
       /* @__PURE__ */ React.createElement(
         "button",
@@ -1266,10 +1440,24 @@ function UDLGuideModal(props) {
             handleToggleIsShowMeMode();
             setChatMenuOpen(false);
           },
-          className: "flex w-full min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-left text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+          className: "flex w-full min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-start text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
         },
         /* @__PURE__ */ React.createElement(Eye, { size: 14, className: "mt-0.5 shrink-0", "aria-hidden": "true" }),
         /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, tx("chat_guide.show_me", "Point things out on screen")), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, isShowMeMode ? tx("common.on", "On") : tx("common.off", "Off"), " \u2014 ", tx("chat_guide.show_me_desc", "Asking \u201Cwhere is\u2026\u201D always points, with or without this.")))
+      ),
+      props.onSuggestLessonAdjustments && !isChoosingCommand && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          role: "menuitem",
+          type: "button",
+          disabled: isChatProcessing,
+          onClick: () => {
+            setChatMenuOpen(false);
+            props.onSuggestLessonAdjustments();
+          },
+          className: "flex w-full min-h-11 items-center rounded-lg px-2 py-2 text-start text-xs font-bold hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-40"
+        },
+        tx("resource_nav.adjust.lesson_suggest", "Suggest adjustments across this lesson")
       ),
       props.canReviseLesson === true && /* @__PURE__ */ React.createElement(
         "button",
@@ -1282,7 +1470,7 @@ function UDLGuideModal(props) {
             handleSendUDLMessage({ action: "lesson-revision-start" });
             setChatMenuOpen(false);
           },
-          className: "flex w-full items-start gap-2 rounded-lg px-2 py-2 text-left text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-40",
+          className: "flex w-full items-start gap-2 rounded-lg px-2 py-2 text-start text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-40",
           style: { minHeight: 44 }
         },
         /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, tx("chat_guide.revision_title", "Revise existing lesson"))
@@ -1296,7 +1484,7 @@ function UDLGuideModal(props) {
             saveFullChat();
             setChatMenuOpen(false);
           },
-          className: "flex w-full min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-left text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+          className: "flex w-full min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-start text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
         },
         /* @__PURE__ */ React.createElement(Save, { size: 14, className: "mt-0.5 shrink-0", "aria-hidden": "true" }),
         /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, tx("chat_guide.save_chat", "Save this chat"))
@@ -1308,7 +1496,7 @@ function UDLGuideModal(props) {
         "aria-label": isUDLGuideExpanded ? t("common.minimize") || "Minimize" : t("common.maximize") || "Maximize",
         "data-help-key": "chat_expand",
         onClick: handleToggleIsUDLGuideExpanded,
-        className: "inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90",
+        className: "inline-flex items-center justify-center min-w-11 min-h-11 hover:bg-white/20 p-2 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90",
         title: isUDLGuideExpanded ? t("common.minimize") || "Minimize" : t("common.maximize") || "Maximize"
       },
       isUDLGuideExpanded ? /* @__PURE__ */ React.createElement(Minimize, { size: 18, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Maximize, { size: 18, "aria-hidden": "true" })
@@ -1318,12 +1506,12 @@ function UDLGuideModal(props) {
         type: "button",
         "data-help-key": "chat_collapse",
         onClick: () => setIsCollapsed(true),
-        className: "inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90",
+        className: "inline-flex items-center justify-center min-w-11 min-h-11 hover:bg-white/20 p-2 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90",
         title: t("chat_guide.collapse") || "Collapse to a bar (keeps the conversation)",
         "aria-label": t("chat_guide.collapse") || "Collapse to a bar (keeps the conversation)"
       },
       /* @__PURE__ */ React.createElement(ChevronDown, { size: 18, "aria-hidden": "true" })
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "chat_close", onClick: closeGuide, className: "inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 18, "aria-hidden": "true" })))),
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "chat_close", onClick: closeGuide, className: "inline-flex items-center justify-center min-w-11 min-h-11 hover:bg-white/20 p-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 18, "aria-hidden": "true" })))),
     revisionOwnsComposer ? /* @__PURE__ */ React.createElement("section", { className: `rounded-lg border p-2 text-xs ${chatStyles.body}`, "data-testid": "lesson-revision-context", "aria-label": tx("chat_guide.revision_chat_context", "Proposal follow-up context") }, /* @__PURE__ */ React.createElement("p", null, tx("chat_guide.revision_chat_context_help", "Questions and refinement about this proposal include the selected authored fields, proposed edits, and recent questions and answers in this revision. They do not use your ordinary chat context choices.")), /* @__PURE__ */ React.createElement("p", { className: `mt-1 ${chatStyles.subText}` }, tx("chat_guide.revision_other_chat_context", "Unrelated questions and app commands still use their ordinary settings. Your ordinary chat context choice is unchanged."))) : /* @__PURE__ */ React.createElement(AllobotContextControls, { messages: udlMessages, busy: isChatProcessing, setInput: setUdlInput, clearChat: () => {
       setUdlMessages([]);
       setUdlInput("");
@@ -1340,7 +1528,7 @@ function UDLGuideModal(props) {
         className: `flex-1 min-h-0 p-4 overflow-y-auto space-y-4 custom-scrollbar ${chatStyles.body}`,
         ref: udlScrollRef
       },
-      udlMessages.map((msg, idx) => /* @__PURE__ */ React.createElement("div", { key: idx, className: `flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}` }, (!msg.type || msg.type === "choices" && msg.operationKind) && /* @__PURE__ */ React.createElement("div", { className: `max-w-[85%] p-3 rounded-xl text-sm shadow-sm ${msg.role === "user" ? `${chatStyles.userBubble} rounded-br-none` : `${chatStyles.modelBubble} rounded-bl-none`}` }, renderFormattedText(msg.text), msg.role === "model" && /* @__PURE__ */ React.createElement(AllobotEvidenceCard, { evidence: msg.evidence, tx, renderFormattedText })), msg.type === "blueprint" && /* @__PURE__ */ React.createElement("div", { className: `max-w-[92%] p-3 rounded-xl text-sm ${chatStyles.modelBubble}`, "data-testid": "blueprint-history" }, renderFormattedText(msg.text || tx("chat_guide.lesson_shared", "A lesson plan was added to this conversation.")), msg.blueprintSummary && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs" }, Array.isArray(msg.blueprintSummary) ? msg.blueprintSummary.join(" \u2192 ") : msg.blueprintSummary)), msg.type === "safety-pause" && /* @__PURE__ */ React.createElement(
+      udlMessages.map((msg, idx) => reviewingAction && msg === activeOperation ? null : /* @__PURE__ */ React.createElement("div", { key: idx, className: `flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}` }, (!msg.type || msg.type === "choices" && msg.operationKind) && /* @__PURE__ */ React.createElement("div", { className: `max-w-[85%] p-3 rounded-xl text-sm shadow-sm ${msg.role === "user" ? `${chatStyles.userBubble} rounded-br-none` : `${chatStyles.modelBubble} rounded-bl-none`}` }, renderFormattedText(msg.text), msg.role === "model" && /* @__PURE__ */ React.createElement(AllobotEvidenceCard, { evidence: msg.evidence, tx, renderFormattedText })), msg.type === "blueprint" && /* @__PURE__ */ React.createElement("div", { className: `max-w-[92%] p-3 rounded-xl text-sm ${chatStyles.modelBubble}`, "data-testid": "blueprint-history" }, renderFormattedText(msg.text || tx("chat_guide.lesson_shared", "A lesson plan was added to this conversation.")), msg.blueprintSummary && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs" }, Array.isArray(msg.blueprintSummary) ? msg.blueprintSummary.join(" \u2192 ") : msg.blueprintSummary)), msg.type === "safety-pause" && /* @__PURE__ */ React.createElement(
         "div",
         {
           role: "alert",
@@ -1396,10 +1584,10 @@ function UDLGuideModal(props) {
           "data-testid": "bp-template-apply",
           "data-help-key": "blueprint_template_apply_btn",
           onClick: () => handleApplyLessonTemplate(tpl.id),
-          className: `flex-grow text-left text-xs px-2 py-1.5 rounded border transition-colors ${chatStyles.secondaryButton}`
+          className: `flex-grow text-start text-xs px-2 py-1.5 rounded border transition-colors ${chatStyles.secondaryButton}`
         },
         /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, tpl.name),
-        /* @__PURE__ */ React.createElement("span", { className: "opacity-70 ml-2" }, (() => {
+        /* @__PURE__ */ React.createElement("span", { className: "opacity-70 ms-2" }, (() => {
           const _n = Array.isArray(tpl.resourcePlan) ? tpl.resourcePlan.length : 0;
           const _word = _n === 1 ? t("blueprint.template_step_count_one") || "step" : t("blueprint.template_step_count") || "steps";
           return _n + " " + _word;
@@ -1433,10 +1621,10 @@ function UDLGuideModal(props) {
           "data-testid": "bp-archive-restore",
           "data-help-key": "blueprint_archive_restore_btn",
           onClick: () => handleRestoreArchivedPlan(rec.id),
-          className: `flex-grow text-left text-xs px-2 py-1.5 rounded border transition-colors ${chatStyles.secondaryButton}`
+          className: `flex-grow text-start text-xs px-2 py-1.5 rounded border transition-colors ${chatStyles.secondaryButton}`
         },
         /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, rec.name),
-        /* @__PURE__ */ React.createElement("span", { className: "opacity-70 ml-2" }, rec.stats ? `${rec.stats.landed}/${rec.stats.total} ${t("blueprint.archive_landed") || "landed"}` : "", rec.savedAt ? ` \xB7 ${String(rec.savedAt).slice(0, 10)}` : "")
+        /* @__PURE__ */ React.createElement("span", { className: "opacity-70 ms-2" }, rec.stats ? `${rec.stats.landed}/${rec.stats.total} ${t("blueprint.archive_landed") || "landed"}` : "", rec.savedAt ? ` \xB7 ${String(rec.savedAt).slice(0, 10)}` : "")
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -1534,6 +1722,7 @@ function UDLGuideModal(props) {
           key: activeOperation.operationId + ":" + JSON.stringify(activeOperation.commandReview.params),
           fields: activeOperation.commandReview.fields,
           params: activeOperation.commandReview.params,
+          edited: hasUnappliedFields,
           onDirty: (dirty) => markFieldsDirty(activeOperation.operationId, dirty),
           tx,
           disabled: isChatProcessing,
@@ -1591,7 +1780,7 @@ function UDLGuideModal(props) {
           key: index,
           type: "button",
           disabled: choice.disabled || activeOperation.operationKind === "command" && !activeOperation.operationId || isChatProcessing && choice.value !== "__allo_plan_stop" || hasUnappliedFields && ["__allo_do", "__allo_plan_run"].includes(choice.value),
-          className: `px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-40 ${chatStyles.button}`,
+          className: `px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-40 ${choice.value === "__allo_skip" ? chatStyles.secondaryButton : chatStyles.button}`,
           onClick: () => handleSendUDLMessage(activeOperation.operationKind === "command" ? { action: "command-choice", requestId: activeOperation.operationId, value: choice.value } : choice.value)
         },
         choice.label
@@ -1720,7 +1909,7 @@ function UDLGuideModal(props) {
           setStandardsInput(`${std.code}: ${std.description}`);
           addToast(t("toasts.applied_standard", { code: std.code }), "success");
         },
-        className: `w-full text-left p-2 min-h-[24px] transition-colors group flex flex-col gap-1 ${theme === "dark" ? "hover:bg-indigo-900/50" : theme === "contrast" ? "hover:bg-yellow-900" : "hover:bg-green-50"}`
+        className: `w-full text-start p-2 min-h-[24px] transition-colors group flex flex-col gap-1 ${theme === "dark" ? "hover:bg-indigo-900/50" : theme === "contrast" ? "hover:bg-yellow-900" : "hover:bg-green-50"}`
       },
       /* @__PURE__ */ React.createElement("span", { className: "flex justify-between items-start gap-1" }, /* @__PURE__ */ React.createElement("span", { className: `text-xs font-bold px-1 rounded border ${theme === "dark" ? "bg-indigo-900 text-indigo-200 border-indigo-700" : theme === "contrast" ? "bg-black text-yellow-400 border-yellow-400" : "bg-indigo-50 text-indigo-700 border-indigo-100"}` }, std.code), /* @__PURE__ */ React.createElement("span", { className: `text-xs uppercase ml-auto ${chatStyles.subText}` }, std.framework)),
       /* @__PURE__ */ React.createElement("span", { className: `block text-xs leading-snug line-clamp-2 ${chatStyles.text}` }, std.description)
@@ -1785,7 +1974,18 @@ function UDLGuideModal(props) {
         id: "udl-autofill-check",
         "data-help-key": "chat_autofill"
       }
-    ), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 text-xs" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udl-autofill-check", className: "cursor-pointer font-semibold" }, tx("chat_guide.plan_lesson_mode", "Help me build a lesson")), /* @__PURE__ */ React.createElement("p", { id: "udl-lesson-mode-help", className: `mt-1 ${chatStyles.subText}` }, tx("chat_guide.plan_lesson_mode_help", "Uses lesson settings and recent discussion to draft a plan for your review.")))), props.canReviseLesson === true && /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 text-xs" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udl-autofill-check", className: "cursor-pointer font-semibold" }, tx("chat_guide.plan_lesson_mode", "Help me build a lesson")), /* @__PURE__ */ React.createElement("p", { id: "udl-lesson-mode-help", className: `mt-1 ${chatStyles.subText}` }, tx("chat_guide.plan_lesson_mode_help", "Uses lesson settings and recent discussion to draft a plan for your review.")))), props.onSuggestLessonAdjustments && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-lesson-adjustment-start": true,
+        disabled: isChatProcessing,
+        className: `w-full min-h-11 px-3 py-2 mb-2 rounded-lg text-xs font-bold whitespace-normal disabled:opacity-40 ${chatStyles.secondaryButton}`,
+        onClick: props.onSuggestLessonAdjustments
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2726 "),
+      tx("resource_nav.adjust.lesson_suggest", "Suggest adjustments across this lesson")
+    ), props.canReviseLesson === true && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -2367,7 +2567,7 @@ function ModelDiagnosticsSection(props) {
     compatSeconds(row.ms),
     compatNote(row)
   ].join(" | ")).join("\n");
-  return /* @__PURE__ */ React.createElement("div", { className: "pt-3 border-t-2 border-violet-50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 p-1.5 rounded-lg" }, /* @__PURE__ */ React.createElement(Cpu, { size: 14, className: "text-indigo-600" })), /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-black text-slate-700 uppercase tracking-wider" }, t("model_diag.header") || "AI Model Diagnostics")), /* @__PURE__ */ React.createElement("div", { className: "mb-3 bg-violet-50/60 border border-violet-200 rounded-lg p-2.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" }, "\u26FD ", t("model_diag.usage_header") || "Your Gemini usage (this session)"), _sessionCallTotal === 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, t("model_diag.usage_none") || "No AI calls yet this session.") : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, _sessionCallTotal), " ", t("model_diag.usage_calls") || "AI call(s):", " ", _sessionTotals.map((pair, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "font-mono" }, pair[0], " \xD7", pair[1], i < _sessionTotals.length - 1 ? " \xB7 " : ""))), _quotaHits.length > 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-red-700 font-bold mt-1" }, "\u{1F6D1} ", t("model_diag.quota_hit") || "Quota limit (HTTP 429) hit this session", " \u2014 ", new Date(_quotaHits[_quotaHits.length - 1].at).toLocaleTimeString(), " (", _quotaHits[_quotaHits.length - 1].model, "). ", t("model_diag.quota_hit_advice") || "If retries keep failing, the daily quota is spent \u2014 free-tier quotas reset around midnight Pacific.") : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-green-700 mt-1" }, "\u2713 ", t("model_diag.quota_ok") || "No quota errors this session."), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("model_diag.usage_caveat") || "Honest limits of this meter: Google does not let apps see your remaining balance, so this counts AlloFlow\u2019s own calls and resets when the page reloads. A 429 error is the only definitive \u201Cquota reached\u201D signal \u2014 when one happens, a red banner appears at the top of the app (dismissable) and it\u2019s recorded here.")), /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("model_diag.served_header") || "Models actually used this session"), usageEntries.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-2.5 rounded-lg border border-slate-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, t("model_diag.no_calls_yet") || "No AI calls completed yet this session. Run an audit, generate text, or use any AI feature to populate.")) : /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-lg border border-slate-100 overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "text-xs w-full" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", { className: "bg-slate-100 text-slate-700" }, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, t("model_diag.col_requested") || "Requested"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, t("model_diag.col_served") || "Served by Google"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-right p-1.5 font-bold" }, t("model_diag.col_count") || "Calls"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-right p-1.5 font-bold" }, t("model_diag.col_last") || "Last"))), /* @__PURE__ */ React.createElement("tbody", null, usageEntries.map((entry, i) => /* @__PURE__ */ React.createElement("tr", { key: i, className: entry.divergent ? "bg-amber-50 border-t border-amber-200" : "border-t border-slate-200" }, /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-mono text-slate-700" }, entry.requested), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-mono text-slate-700" }, entry.served || /* @__PURE__ */ React.createElement("span", { className: "italic text-slate-600" }, t("model_diag.unreported") || "(unreported)"), entry.divergent && /* @__PURE__ */ React.createElement("span", { className: "ml-1 text-amber-700 font-bold", title: t("model_diag.divergent_tooltip") || "Google routed this request to a different model" }, "\u21C4")), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-right text-slate-700 font-bold" }, entry.count), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-right text-slate-600" }, formatRelativeTime(entry.lastSeen))))))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1 italic" }, t("model_diag.served_hint") || "\u21C4 marks a row where Google served a different model than the one requested (silent reroute by the API).")), /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, t("model_diag.catalog_header") || "Available models for your API key"), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "pt-3 border-t-2 border-violet-50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 p-1.5 rounded-lg" }, /* @__PURE__ */ React.createElement(Cpu, { size: 14, className: "text-indigo-600" })), /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-black text-slate-700 uppercase tracking-wider" }, t("model_diag.header") || "AI Model Diagnostics")), /* @__PURE__ */ React.createElement("div", { className: "mb-3 bg-violet-50/60 border border-violet-200 rounded-lg p-2.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" }, "\u26FD ", t("model_diag.usage_header") || "Your Gemini usage (this session)"), _sessionCallTotal === 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, t("model_diag.usage_none") || "No AI calls yet this session.") : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, _sessionCallTotal), " ", t("model_diag.usage_calls") || "AI call(s):", " ", _sessionTotals.map((pair, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "font-mono" }, pair[0], " \xD7", pair[1], i < _sessionTotals.length - 1 ? " \xB7 " : ""))), _quotaHits.length > 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-red-700 font-bold mt-1" }, "\u{1F6D1} ", t("model_diag.quota_hit") || "Quota limit (HTTP 429) hit this session", " \u2014 ", new Date(_quotaHits[_quotaHits.length - 1].at).toLocaleTimeString(), " (", _quotaHits[_quotaHits.length - 1].model, "). ", t("model_diag.quota_hit_advice") || "If retries keep failing, the daily quota is spent \u2014 free-tier quotas reset around midnight Pacific.") : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-green-700 mt-1" }, "\u2713 ", t("model_diag.quota_ok") || "No quota errors this session."), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("model_diag.usage_caveat") || "Honest limits of this meter: Google does not let apps see your remaining balance, so this counts AlloFlow\u2019s own calls and resets when the page reloads. A 429 error is the only definitive \u201Cquota reached\u201D signal \u2014 when one happens, a red banner appears at the top of the app (dismissable) and it\u2019s recorded here.")), /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("model_diag.served_header") || "Models actually used this session"), usageEntries.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-2.5 rounded-lg border border-slate-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, t("model_diag.no_calls_yet") || "No AI calls completed yet this session. Run an audit, generate text, or use any AI feature to populate.")) : /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-lg border border-slate-100 overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "text-xs w-full" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", { className: "bg-slate-100 text-slate-700" }, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-start p-1.5 font-bold" }, t("model_diag.col_requested") || "Requested"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-start p-1.5 font-bold" }, t("model_diag.col_served") || "Served by Google"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-end p-1.5 font-bold" }, t("model_diag.col_count") || "Calls"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-end p-1.5 font-bold" }, t("model_diag.col_last") || "Last"))), /* @__PURE__ */ React.createElement("tbody", null, usageEntries.map((entry, i) => /* @__PURE__ */ React.createElement("tr", { key: i, className: entry.divergent ? "bg-amber-50 border-t border-amber-200" : "border-t border-slate-200" }, /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-mono text-slate-700" }, entry.requested), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-mono text-slate-700" }, entry.served || /* @__PURE__ */ React.createElement("span", { className: "italic text-slate-600" }, t("model_diag.unreported") || "(unreported)"), entry.divergent && /* @__PURE__ */ React.createElement("span", { className: "ms-1 text-amber-700 font-bold", title: t("model_diag.divergent_tooltip") || "Google routed this request to a different model" }, "\u21C4")), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-end text-slate-700 font-bold" }, entry.count), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-end text-slate-600" }, formatRelativeTime(entry.lastSeen))))))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1 italic" }, t("model_diag.served_hint") || "\u21C4 marks a row where Google served a different model than the one requested (silent reroute by the API).")), /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, t("model_diag.catalog_header") || "Available models for your API key"), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2376,7 +2576,7 @@ function ModelDiagnosticsSection(props) {
       className: "text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded hover:bg-indigo-200 disabled:opacity-50 active:scale-95"
     },
     catalogLoading ? t("model_diag.loading") || "\u23F3 Loading..." : (catalogFetched ? "\u21BB " : "\u2193 ") + (t("model_diag.refresh") || "Fetch catalog")
-  )), catalogError && /* @__PURE__ */ React.createElement("div", { className: "bg-red-50 p-2 rounded-lg border border-red-100 mb-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-red-700 font-medium" }, "\u26A0 ", catalogError)), catalog.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-lg border border-slate-100 max-h-40 overflow-y-auto" }, /* @__PURE__ */ React.createElement("table", { className: "text-xs w-full" }, /* @__PURE__ */ React.createElement("thead", { className: "sticky top-0 bg-slate-100" }, /* @__PURE__ */ React.createElement("tr", { className: "text-slate-700" }, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1 font-bold" }, t("model_diag.col_id") || "Model"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1 font-bold" }, t("model_diag.col_display") || "Name"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-right p-1 font-bold", title: t("model_diag.col_in_tt") || "Input token limit" }, t("model_diag.col_in") || "In tok"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-right p-1 font-bold", title: t("model_diag.col_out_tt") || "Output token limit" }, t("model_diag.col_out") || "Out tok"))), /* @__PURE__ */ React.createElement("tbody", null, catalog.map((m, i) => /* @__PURE__ */ React.createElement("tr", { key: i, className: "border-t border-slate-200" }, /* @__PURE__ */ React.createElement("td", { className: "p-1 font-mono text-slate-700" }, m.id), /* @__PURE__ */ React.createElement("td", { className: "p-1 text-slate-700" }, m.displayName), /* @__PURE__ */ React.createElement("td", { className: "p-1 text-right text-slate-600" }, m.inputTokenLimit ? m.inputTokenLimit.toLocaleString() : "\u2014"), /* @__PURE__ */ React.createElement("td", { className: "p-1 text-right text-slate-600" }, m.outputTokenLimit ? m.outputTokenLimit.toLocaleString() : "\u2014")))))), !catalogFetched && !catalogError && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, t("model_diag.click_to_load") || 'Click "Fetch catalog" to query Google for the list of models your key can access.')), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, t("model_diag.map_header") || "Current model map (what the app requests)"), Object.keys(storedOverrides).length > 0 && /* @__PURE__ */ React.createElement(
+  )), catalogError && /* @__PURE__ */ React.createElement("div", { className: "bg-red-50 p-2 rounded-lg border border-red-100 mb-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-red-700 font-medium" }, "\u26A0 ", catalogError)), catalog.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-lg border border-slate-100 max-h-40 overflow-y-auto" }, /* @__PURE__ */ React.createElement("table", { className: "text-xs w-full" }, /* @__PURE__ */ React.createElement("thead", { className: "sticky top-0 bg-slate-100" }, /* @__PURE__ */ React.createElement("tr", { className: "text-slate-700" }, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-start p-1 font-bold" }, t("model_diag.col_id") || "Model"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-start p-1 font-bold" }, t("model_diag.col_display") || "Name"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-end p-1 font-bold", title: t("model_diag.col_in_tt") || "Input token limit" }, t("model_diag.col_in") || "In tok"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-end p-1 font-bold", title: t("model_diag.col_out_tt") || "Output token limit" }, t("model_diag.col_out") || "Out tok"))), /* @__PURE__ */ React.createElement("tbody", null, catalog.map((m, i) => /* @__PURE__ */ React.createElement("tr", { key: i, className: "border-t border-slate-200" }, /* @__PURE__ */ React.createElement("td", { className: "p-1 font-mono text-slate-700" }, m.id), /* @__PURE__ */ React.createElement("td", { className: "p-1 text-slate-700" }, m.displayName), /* @__PURE__ */ React.createElement("td", { className: "p-1 text-end text-slate-600" }, m.inputTokenLimit ? m.inputTokenLimit.toLocaleString() : "\u2014"), /* @__PURE__ */ React.createElement("td", { className: "p-1 text-end text-slate-600" }, m.outputTokenLimit ? m.outputTokenLimit.toLocaleString() : "\u2014")))))), !catalogFetched && !catalogError && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, t("model_diag.click_to_load") || 'Click "Fetch catalog" to query Google for the list of models your key can access.')), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, t("model_diag.map_header") || "Current model map (what the app requests)"), Object.keys(storedOverrides).length > 0 && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2422,7 +2622,7 @@ function ModelDiagnosticsSection(props) {
       spellCheck: false,
       className: "mt-0.5 w-full p-1 text-xs border border-slate-300 rounded bg-white font-mono text-slate-700"
     }
-  )), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", className: "text-xs font-medium " + (compatRunning || !compatVerdict ? "text-slate-700" : compatVerdict.tone === "good" ? "text-green-700" : compatVerdict.tone === "bad" ? "text-red-700" : "text-amber-800") }, compatRunning ? _alloS2T("model_diag.compat_progress", "Running check {current} of {total}...", { current: compatRows.length + 1, total: compatTotal || "\u2026" }) : compatVerdict ? compatVerdict.text : ""), compatError && /* @__PURE__ */ React.createElement("div", { className: "bg-red-50 p-2 rounded-lg border border-red-100 mt-1.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-red-700 font-medium" }, "\u26A0 ", compatError)), compatRows.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-lg border border-slate-100 overflow-x-auto mt-1.5" }, /* @__PURE__ */ React.createElement("table", { className: "text-xs w-full" }, /* @__PURE__ */ React.createElement("caption", { className: "sr-only" }, _alloS2T("model_diag.compat_caption", "Compatibility check results")), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", { className: "bg-slate-100 text-slate-700" }, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_check", "Check")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_asked", "Model asked for")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_http", "HTTP")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, t("model_diag.col_served") || "Served by Google"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-right p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_thinking", "Thinking tokens")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-right p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_time", "Time")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_result", "Result")))), /* @__PURE__ */ React.createElement("tbody", null, compatRows.map((row, i) => /* @__PURE__ */ React.createElement("tr", { key: i, className: "border-t border-slate-200 align-top" }, /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-slate-700 whitespace-nowrap" }, compatCheckLabel(row)), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-mono text-slate-700" }, row.model), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-bold " + (row.status === 200 ? "text-green-700" : row.status == null ? "text-slate-600" : "text-red-700") }, row.status == null ? "\u2014" : row.status), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-mono text-slate-700" }, row.served || "\u2014"), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-right text-slate-700" }, row.thoughtTokens == null ? "\u2014" : row.thoughtTokens.toLocaleString()), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-right text-slate-600 whitespace-nowrap" }, compatSeconds(row.ms)), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-slate-700" }, compatNote(row))))))), compatRows.length > 0 && !compatRunning && /* @__PURE__ */ React.createElement("label", { className: "block text-xs text-slate-700 mt-1.5", htmlFor: "ai-model-compat-text" }, _alloS2T("model_diag.compat_text_label", "Results as text, for copying"), /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", className: "text-xs font-medium " + (compatRunning || !compatVerdict ? "text-slate-700" : compatVerdict.tone === "good" ? "text-green-700" : compatVerdict.tone === "bad" ? "text-red-700" : "text-amber-800") }, compatRunning ? _alloS2T("model_diag.compat_progress", "Running check {current} of {total}...", { current: compatRows.length + 1, total: compatTotal || "\u2026" }) : compatVerdict ? compatVerdict.text : ""), compatError && /* @__PURE__ */ React.createElement("div", { className: "bg-red-50 p-2 rounded-lg border border-red-100 mt-1.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-red-700 font-medium" }, "\u26A0 ", compatError)), compatRows.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-lg border border-slate-100 overflow-x-auto mt-1.5" }, /* @__PURE__ */ React.createElement("table", { className: "text-xs w-full" }, /* @__PURE__ */ React.createElement("caption", { className: "sr-only" }, _alloS2T("model_diag.compat_caption", "Compatibility check results")), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", { className: "bg-slate-100 text-slate-700" }, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-start p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_check", "Check")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-start p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_asked", "Model asked for")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-start p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_http", "HTTP")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-start p-1.5 font-bold" }, t("model_diag.col_served") || "Served by Google"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-end p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_thinking", "Thinking tokens")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-end p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_time", "Time")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-start p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_result", "Result")))), /* @__PURE__ */ React.createElement("tbody", null, compatRows.map((row, i) => /* @__PURE__ */ React.createElement("tr", { key: i, className: "border-t border-slate-200 align-top" }, /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-slate-700 whitespace-nowrap" }, compatCheckLabel(row)), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-mono text-slate-700" }, row.model), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-bold " + (row.status === 200 ? "text-green-700" : row.status == null ? "text-slate-600" : "text-red-700") }, row.status == null ? "\u2014" : row.status), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-mono text-slate-700" }, row.served || "\u2014"), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-end text-slate-700" }, row.thoughtTokens == null ? "\u2014" : row.thoughtTokens.toLocaleString()), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-end text-slate-600 whitespace-nowrap" }, compatSeconds(row.ms)), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-slate-700" }, compatNote(row))))))), compatRows.length > 0 && !compatRunning && /* @__PURE__ */ React.createElement("label", { className: "block text-xs text-slate-700 mt-1.5", htmlFor: "ai-model-compat-text" }, _alloS2T("model_diag.compat_text_label", "Results as text, for copying"), /* @__PURE__ */ React.createElement(
     "textarea",
     {
       id: "ai-model-compat-text",
@@ -2534,10 +2734,24 @@ function AIBackendModalBody(props) {
   const [confirmForgetKey, setConfirmForgetKey] = React.useState(false);
   const [confirmForgetCloudKey, setConfirmForgetCloudKey] = React.useState(false);
   const handleAIBackendDialogKeyDown = (event) => {
+    if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
     const trapStack = window.__alloFocusTrapStack;
     if (Array.isArray(trapStack) && trapStack.length > 0 && aiBackendTrapRef.current && trapStack[trapStack.length - 1] !== aiBackendTrapRef.current) return;
     if (event.key === "Escape" && !event.ctrlKey && !event.metaKey && !event.altKey) {
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      try {
+        if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+      } catch (_) {
+      }
+      const openDetails = event.target && typeof event.target.closest === "function" ? event.target.closest("details[open]") : null;
+      if (openDetails && aiBackendDialogRef.current && aiBackendDialogRef.current.contains(openDetails)) {
+        event.preventDefault();
+        event.stopPropagation();
+        openDetails.open = false;
+        const sum = openDetails.querySelector(":scope > summary");
+        if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       setShowAIBackendModal(false);
@@ -2806,7 +3020,7 @@ function AIBackendModalBody(props) {
       btn = document.createElement("button");
       btn.type = "button";
       btn.setAttribute("data-sd-strip-btn", "1");
-      btn.className = "ml-2 px-2.5 py-1 rounded-lg bg-violet-600 text-white text-xs font-bold hover:bg-violet-700";
+      btn.className = "ms-2 px-2.5 py-1 rounded-lg bg-violet-600 text-white text-xs font-bold hover:bg-violet-700";
       btn.hidden = true;
       strip.appendChild(btn);
     }
@@ -2818,7 +3032,7 @@ function AIBackendModalBody(props) {
     };
     const SD_SLATE = "text-xs font-bold mt-2 text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200";
     const SD_GREEN = "text-xs font-bold mt-2 text-green-800 bg-green-50 p-2.5 rounded-xl border border-green-100";
-    const SD_AMBER = "text-xs font-bold mt-2 text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
+    const SD_AMBER = "text-xs font-bold mt-2 text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
     strip.style.display = "";
     if (window._sdTurbo?.ready) {
       setLine(t("ai_backend.sd_ready") || "Ready. Images generate on this computer when cloud image AI is unavailable.", SD_GREEN);
@@ -2894,7 +3108,7 @@ function AIBackendModalBody(props) {
       startBtn.type = "button";
       startBtn.setAttribute("data-engine-strip-start", "1");
       startBtn.textContent = t("ai_backend.engine_start_btn") || "Start engine";
-      startBtn.className = "ml-2 px-2.5 py-1 rounded-lg bg-violet-600 text-white text-xs font-bold hover:bg-violet-700";
+      startBtn.className = "ms-2 px-2.5 py-1 rounded-lg bg-violet-600 text-white text-xs font-bold hover:bg-violet-700";
       startBtn.onclick = async () => {
         startBtn.disabled = true;
         try {
@@ -2909,7 +3123,7 @@ function AIBackendModalBody(props) {
       if (stripText.textContent !== line) stripText.textContent = line;
       if (strip.className !== cls) strip.className = cls;
     };
-    const AMBER = "text-xs font-bold mt-2 text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
+    const AMBER = "text-xs font-bold mt-2 text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
     if (!(typeof window !== "undefined" && window._isDesktopBundledApp)) {
       setLine(
         t("ai_backend.engine_desktop_only") || "The Built-in Engine runs inside AlloFlow Desktop. Install the desktop app to use local AI on this computer \u2014 no account or key needed.",
@@ -2995,7 +3209,7 @@ function AIBackendModalBody(props) {
       const status = document.getElementById("ai-backend-status");
       if (status) {
         status.textContent = t("ai_backend.preset_applied") || "Preset applied. Test connection to discover models, then reload to apply.";
-        status.className = "text-xs font-bold mt-2 text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
+        status.className = "text-xs font-bold mt-2 text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
       }
     }
     setConfigRevision((revision) => revision + 1);
@@ -3169,14 +3383,14 @@ function AIBackendModalBody(props) {
   const guidedBackBtn = (target) => /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "ai_backend_guided_back_btn", onClick: () => {
     setGuidedReady(false);
     setGuidedView(target);
-  }, className: "min-h-11 inline-flex items-center gap-1 px-2 -ml-2 rounded-lg text-xs font-bold text-slate-700 hover:text-violet-700 hover:bg-violet-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25C0"), /* @__PURE__ */ React.createElement("span", null, t("ai_backend.guided_back") || "Back"));
+  }, className: "min-h-11 inline-flex items-center gap-1 px-2 -ms-2 rounded-lg text-xs font-bold text-slate-700 hover:text-violet-700 hover:bg-violet-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25C0"), /* @__PURE__ */ React.createElement("span", null, t("ai_backend.guided_back") || "Back"));
   const guidedCard = (keyProps, onClick, emoji, title, badge, body, req) => /* @__PURE__ */ React.createElement(
     "button",
     {
       ...keyProps,
       type: "button",
       onClick,
-      className: "w-full min-h-11 text-left border-2 border-slate-200 rounded-2xl p-4 hover:border-violet-400 hover:bg-violet-50/40 transition-all active:scale-[0.99] motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-1"
+      className: "w-full min-h-11 text-start border-2 border-slate-200 rounded-2xl p-4 hover:border-violet-400 hover:bg-violet-50/40 transition-all active:scale-[0.99] motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-1"
     },
     /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, emoji), /* @__PURE__ */ React.createElement("span", { className: "font-black text-sm text-slate-800" }, title), badge && /* @__PURE__ */ React.createElement("span", { className: "ml-auto text-xs font-black uppercase tracking-wider bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full" }, badge)),
     /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600 mt-1 leading-relaxed" }, body),
@@ -3184,7 +3398,7 @@ function AIBackendModalBody(props) {
   );
   const renderGuidedStep = () => {
     const cfg = readAIBackendConfig();
-    if (guidedView === "gemini") return /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, guidedStepHeading(t("ai_backend.guided_gemini_kicker") || "Step 2 of 2 \xB7 Google Gemini"), /* @__PURE__ */ React.createElement("ol", { className: "list-decimal ml-5 space-y-1.5 text-xs text-slate-700 leading-relaxed" }, /* @__PURE__ */ React.createElement("li", null, /* @__PURE__ */ React.createElement("a", { href: "https://aistudio.google.com/apikey", target: "_blank", rel: "noopener noreferrer", className: "font-bold text-violet-700 underline" }, t("ai_backend.guided_gemini_step1") || "Open Google AI Studio \u2197")), /* @__PURE__ */ React.createElement("li", null, t("ai_backend.guided_gemini_step2_adult") || "Sign in with your own adult Google account."), /* @__PURE__ */ React.createElement("li", null, t("ai_backend.guided_gemini_step3") || 'Press "Create API key" and copy it.'), /* @__PURE__ */ React.createElement("li", null, t("ai_backend.guided_gemini_step4") || "Paste the key below.")), /* @__PURE__ */ React.createElement("div", { className: "mt-3 rounded-xl border-2 border-amber-200 bg-amber-50/70 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-black uppercase tracking-wider text-amber-800" }, t("ai_backend.gemini_images_kicker") || "Text yes, pictures no"), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-amber-900" }, t("ai_backend.gemini_images_note") || "The free Google API tier does not include image generation. Every text tool works: lessons, questions, translation, levelling, glossaries. The tools that DRAW something will not, on a free key."), /* @__PURE__ */ React.createElement("p", { className: "mt-1.5 text-xs leading-relaxed text-amber-900" }, t("ai_backend.gemini_images_fix") || "For pictures, run AlloFlow in Gemini Canvas instead, or enable billing on this key. Neither is needed for anything else.")), renderApiKeyField(t("ai_backend.guided_gemini_key_label") || "Your Gemini API key", " "), /* @__PURE__ */ React.createElement("label", { className: "mt-3 flex items-start gap-2.5 rounded-xl border-2 border-violet-200 bg-violet-50/60 p-3 cursor-pointer" }, /* @__PURE__ */ React.createElement(
+    if (guidedView === "gemini") return /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, guidedStepHeading(t("ai_backend.guided_gemini_kicker") || "Step 2 of 2 \xB7 Google Gemini"), /* @__PURE__ */ React.createElement("ol", { className: "list-decimal ms-5 space-y-1.5 text-xs text-slate-700 leading-relaxed" }, /* @__PURE__ */ React.createElement("li", null, /* @__PURE__ */ React.createElement("a", { href: "https://aistudio.google.com/apikey", target: "_blank", rel: "noopener noreferrer", className: "font-bold text-violet-700 underline" }, t("ai_backend.guided_gemini_step1") || "Open Google AI Studio \u2197")), /* @__PURE__ */ React.createElement("li", null, t("ai_backend.guided_gemini_step2_adult") || "Sign in with your own adult Google account."), /* @__PURE__ */ React.createElement("li", null, t("ai_backend.guided_gemini_step3") || 'Press "Create API key" and copy it.'), /* @__PURE__ */ React.createElement("li", null, t("ai_backend.guided_gemini_step4") || "Paste the key below.")), /* @__PURE__ */ React.createElement("div", { className: "mt-3 rounded-xl border-2 border-amber-200 bg-amber-50/70 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-black uppercase tracking-wider text-amber-800" }, t("ai_backend.gemini_images_kicker") || "Text yes, pictures no"), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-amber-900" }, t("ai_backend.gemini_images_note") || "The free Google API tier does not include image generation. Every text tool works: lessons, questions, translation, levelling, glossaries. The tools that DRAW something will not, on a free key."), /* @__PURE__ */ React.createElement("p", { className: "mt-1.5 text-xs leading-relaxed text-amber-900" }, t("ai_backend.gemini_images_fix") || "For pictures, run AlloFlow in Gemini Canvas instead, or enable billing on this key. Neither is needed for anything else.")), renderApiKeyField(t("ai_backend.guided_gemini_key_label") || "Your Gemini API key", " "), /* @__PURE__ */ React.createElement("label", { className: "mt-3 flex items-start gap-2.5 rounded-xl border-2 border-violet-200 bg-violet-50/60 p-3 cursor-pointer" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "checkbox",
@@ -3208,14 +3422,14 @@ function AIBackendModalBody(props) {
           setGuidedReady(false);
           setGuidedView("connect-detail:" + app.id);
         },
-        className: "text-left border-2 border-slate-200 rounded-xl p-3 hover:border-violet-400 hover:bg-violet-50/40 transition-all active:scale-[0.99] motion-reduce:transition-none motion-reduce:transform-none"
+        className: "min-h-11 text-start border-2 border-slate-200 rounded-xl p-3 hover:border-violet-400 hover:bg-violet-50/40 transition-all active:scale-[0.99] motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700"
       },
       /* @__PURE__ */ React.createElement("span", { className: "block font-black text-xs text-slate-800" }, app.title),
       /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600 mt-0.5" }, app.body)
     ))), guidedBackBtn("choose"));
     if (guidedView.startsWith("connect-detail:")) {
       const app = GUIDED_CONNECT_APPS.find((a) => a.id === guidedView.slice("connect-detail:".length)) || GUIDED_CONNECT_APPS[3];
-      return /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, guidedStepHeading((t("ai_backend.guided_connect_detail_kicker") || "Step 3 of 3 \xB7 Connect") + " " + app.title), /* @__PURE__ */ React.createElement("ol", { className: "list-decimal ml-5 space-y-1.5 text-xs text-slate-700 leading-relaxed" }, app.steps.map((step, i) => /* @__PURE__ */ React.createElement("li", { key: i }, app.link && i === 0 ? /* @__PURE__ */ React.createElement("a", { href: app.link, target: "_blank", rel: "noopener noreferrer", className: "font-bold text-violet-700 underline" }, step, " \u2197") : step))), renderUrlField(), renderApiKeyField(t("ai_backend.guided_connect_key_label") || "API key", t("ai_backend.guided_connect_key_hint") || "(only if your server needs one)"), guidedBackBtn("connect"));
+      return /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, guidedStepHeading((t("ai_backend.guided_connect_detail_kicker") || "Step 3 of 3 \xB7 Connect") + " " + app.title), /* @__PURE__ */ React.createElement("ol", { className: "list-decimal ms-5 space-y-1.5 text-xs text-slate-700 leading-relaxed" }, app.steps.map((step, i) => /* @__PURE__ */ React.createElement("li", { key: i }, app.link && i === 0 ? /* @__PURE__ */ React.createElement("a", { href: app.link, target: "_blank", rel: "noopener noreferrer", className: "font-bold text-violet-700 underline" }, step, " \u2197") : step))), renderUrlField(), renderApiKeyField(t("ai_backend.guided_connect_key_label") || "API key", t("ai_backend.guided_connect_key_hint") || "(only if your server needs one)"), guidedBackBtn("connect"));
     }
     const currentBackend = cfg.backend || "gemini";
     const connected = Boolean(cfg.validation && cfg.validation.ok);
@@ -3295,6 +3509,10 @@ function AIBackendModalBody(props) {
         style: { zIndex: aiBackendOverlayZ },
         className: "fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-300",
         onMouseDown: (e) => {
+          if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) {
+            aiBackendBackdropDownRef.current = false;
+            return;
+          }
           aiBackendBackdropDownRef.current = e.target === e.currentTarget;
         },
         onClick: (e) => {
@@ -3303,7 +3521,7 @@ function AIBackendModalBody(props) {
           if (e.target === e.currentTarget && allow) setShowAIBackendModal(false);
         }
       },
-      /* @__PURE__ */ React.createElement("div", { ref: aiBackendDialogRef, "data-help-key": "ai_backend_modal_panel", "data-student-ai-blocked": "true", "data-misc-modal": "true", className: "bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 max-h-[90vh] overflow-y-auto", role: "dialog", "aria-modal": "true", "aria-labelledby": "ai-backend-title", tabIndex: -1, onKeyDown: handleAIBackendDialogKeyDown, onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowAIBackendModal(false), className: "absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-4 text-violet-900" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-100 p-2 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Unplug, { size: 20, className: "text-violet-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h3", { id: "ai-backend-title", className: "font-black text-lg" }, t("ai_backend.student_blocked_title") || "AI settings are managed by your teacher")), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed text-slate-700" }, t("ai_backend.student_blocked_body") || "AI settings and API keys are turned off for this student session. You can continue using all offline and teacher-prepared learning activities."))
+      /* @__PURE__ */ React.createElement("div", { ref: aiBackendDialogRef, "data-help-key": "ai_backend_modal_panel", "data-student-ai-blocked": "true", "data-misc-modal": "true", className: "bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 max-h-[90vh] overflow-y-auto", role: "dialog", "aria-modal": "true", "aria-labelledby": "ai-backend-title", tabIndex: -1, onKeyDown: handleAIBackendDialogKeyDown, onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-misc-modal-close": true, onClick: () => setShowAIBackendModal(false), className: "absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-4 text-violet-900" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-100 p-2 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Unplug, { size: 20, className: "text-violet-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h3", { id: "ai-backend-title", className: "font-black text-lg" }, t("ai_backend.student_blocked_title") || "AI settings are managed by your teacher")), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed text-slate-700" }, t("ai_backend.student_blocked_body") || "AI settings and API keys are turned off for this student session. You can continue using all offline and teacher-prepared learning activities."))
     );
   }
   const initialKeyLockStatus = keyLockStatus();
@@ -3316,6 +3534,10 @@ function AIBackendModalBody(props) {
         style: { zIndex: aiBackendOverlayZ },
         className: "fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-300",
         onMouseDown: (e) => {
+          if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) {
+            aiBackendBackdropDownRef.current = false;
+            return;
+          }
           aiBackendBackdropDownRef.current = e.target === e.currentTarget;
         },
         onClick: (e) => {
@@ -3324,7 +3546,7 @@ function AIBackendModalBody(props) {
           if (e.target === e.currentTarget && allow) setShowAIBackendModal(false);
         }
       },
-      /* @__PURE__ */ React.createElement("div", { ref: aiBackendDialogRef, "data-help-key": "ai_backend_modal_panel", "data-student-ai-setup": "false", "data-misc-modal": "true", className: "bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto", role: "dialog", "aria-modal": "true", "aria-labelledby": "ai-backend-title", tabIndex: -1, onKeyDown: handleAIBackendDialogKeyDown, onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowAIBackendModal(false), className: "absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-4 text-violet-900" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-100 p-2 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Unplug, { size: 20, className: "text-violet-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h3", { id: "ai-backend-title", className: "font-black text-lg" }, t("ai_backend.key_lock_locked_title") || "Saved AI key is locked")), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed text-slate-700" }, t("ai_backend.key_lock_locked_body") || "Enter your educator access code to use or change the AI key saved on this device."), /* @__PURE__ */ React.createElement("label", { htmlFor: "ai-backend-key-unlock-code", className: "mt-4 block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("ai_backend.key_lock_code_label") || "Educator access code"), /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { ref: aiBackendDialogRef, "data-help-key": "ai_backend_modal_panel", "data-student-ai-setup": "false", "data-misc-modal": "true", className: "bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto", role: "dialog", "aria-modal": "true", "aria-labelledby": "ai-backend-title", tabIndex: -1, onKeyDown: handleAIBackendDialogKeyDown, onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-misc-modal-close": true, onClick: () => setShowAIBackendModal(false), className: "absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-4 text-violet-900" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-100 p-2 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Unplug, { size: 20, className: "text-violet-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h3", { id: "ai-backend-title", className: "font-black text-lg" }, t("ai_backend.key_lock_locked_title") || "Saved AI key is locked")), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed text-slate-700" }, t("ai_backend.key_lock_locked_body") || "Enter your educator access code to use or change the AI key saved on this device."), /* @__PURE__ */ React.createElement("label", { htmlFor: "ai-backend-key-unlock-code", className: "mt-4 block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("ai_backend.key_lock_code_label") || "Educator access code"), /* @__PURE__ */ React.createElement(
         "input",
         {
           id: "ai-backend-key-unlock-code",
@@ -3381,6 +3603,10 @@ function AIBackendModalBody(props) {
       style: { zIndex: aiBackendOverlayZ },
       className: "fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-300",
       onMouseDown: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) {
+          aiBackendBackdropDownRef.current = false;
+          return;
+        }
         aiBackendBackdropDownRef.current = e.target === e.currentTarget;
       },
       onClick: (e) => {
@@ -3399,7 +3625,7 @@ function AIBackendModalBody(props) {
               [data-student-ai-setup="true"] #ai-backend-device-storage-section {
                 display: none !important;
               }
-            `), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowAIBackendModal(false), className: "absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-6 text-violet-900" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-100 p-2 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Unplug, { size: 20, className: "text-violet-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h3", { id: "ai-backend-title", className: "font-black text-lg" }, isStudentAiSetup ? t("ai_backend.personal_title") || "Connect Personal AI" : t("sidebar.ai_setup_name") || "AI setup")), /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, isStudentAiSetup && /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950" }, /* @__PURE__ */ React.createElement("p", { className: "font-black" }, t("ai_backend.personal_session_title") || "Personal AI for this session"), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, t("ai_backend.personal_storage_notice") || "Use only your own provider account. Your credential is stored only in this browser tab and transmitted only to the provider you choose; it is never placed in the QR, Class Mailbox, or student submission."), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, t("ai_backend.personal_privacy_notice") || "Your prompts and activity content are sent directly to the provider you choose and may create charges. Follow your school or district rules, do not include private student information, and use a restricted, low-budget key. Avoid shared devices.")), !advancedOpen && !isStudentAiSetup && renderGuidedStep(), !advancedOpen && !isStudentAiSetup && /* @__PURE__ */ React.createElement("section", { id: "ai-backend-guided-storage-shortcut", className: "rounded-xl border border-cyan-200 bg-cyan-50 p-3", "aria-labelledby": "ai-backend-guided-storage-title" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: "ai-backend-guided-storage-title", className: "text-xs font-black text-cyan-950" }, t("canvas_settings.local_storage_title") || "Saved work on this device"), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-cyan-900" }, t("canvas_settings.local_storage_hint") || "Open your saved resource packs to restore, pin, export, or erase them. Also shows space used and the offline voice models such as Whisper and Kokoro.")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "ai_backend_guided_storage_btn", onClick: openDeviceStorageManager, className: "min-h-11 shrink-0 rounded-xl border-2 border-cyan-600 bg-white px-4 py-2 text-sm font-black text-cyan-900 hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-2" }, t("canvas_settings.local_storage_btn") || "Open saved work"))), advancedOpen && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("ai_backend.provider_label") || "Provider"), /* @__PURE__ */ React.createElement(
+            `), /* @__PURE__ */ React.createElement("button", { type: "button", "data-misc-modal-close": true, onClick: () => setShowAIBackendModal(false), className: "absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-6 text-violet-900" }, /* @__PURE__ */ React.createElement("div", { className: "bg-violet-100 p-2 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Unplug, { size: 20, className: "text-violet-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h3", { id: "ai-backend-title", className: "font-black text-lg" }, isStudentAiSetup ? t("ai_backend.personal_title") || "Connect Personal AI" : t("sidebar.ai_setup_name") || "AI setup")), /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, isStudentAiSetup && /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950" }, /* @__PURE__ */ React.createElement("p", { className: "font-black" }, t("ai_backend.personal_session_title") || "Personal AI for this session"), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, t("ai_backend.personal_storage_notice") || "Use only your own provider account. Your credential is stored only in this browser tab and transmitted only to the provider you choose; it is never placed in the QR, Class Mailbox, or student submission."), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, t("ai_backend.personal_privacy_notice") || "Your prompts and activity content are sent directly to the provider you choose and may create charges. Follow your school or district rules, do not include private student information, and use a restricted, low-budget key. Avoid shared devices.")), !advancedOpen && !isStudentAiSetup && renderGuidedStep(), !advancedOpen && !isStudentAiSetup && /* @__PURE__ */ React.createElement("section", { id: "ai-backend-guided-storage-shortcut", className: "rounded-xl border border-cyan-200 bg-cyan-50 p-3", "aria-labelledby": "ai-backend-guided-storage-title" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: "ai-backend-guided-storage-title", className: "text-xs font-black text-cyan-950" }, t("canvas_settings.local_storage_title") || "Saved work on this device"), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-cyan-900" }, t("canvas_settings.local_storage_hint") || "Open your saved resource packs to restore, pin, export, or erase them. Also shows space used and the offline voice models such as Whisper and Kokoro.")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "ai_backend_guided_storage_btn", onClick: openDeviceStorageManager, className: "min-h-11 shrink-0 rounded-xl border-2 border-cyan-600 bg-white px-4 py-2 text-sm font-black text-cyan-900 hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-2" }, t("canvas_settings.local_storage_btn") || "Open saved work"))), advancedOpen && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("ai_backend.provider_label") || "Provider"), /* @__PURE__ */ React.createElement(
       "select",
       {
         "data-help-key": "ai_backend_provider_select",
@@ -3573,7 +3799,7 @@ function AIBackendModalBody(props) {
           if (ig) ig.value = "auto";
           if (s) {
             s.textContent = isStudentAiSetup ? _alloS2T("misc_modals.ui.disconnected_the_session_key_was_erased", "Disconnected. The session key was erased.") : _alloS2T("misc_modals.ui.reset_to_defaults_reload_page_to", "\u{1F504} Reset to defaults \u2014 reload page to apply");
-            s.className = "text-xs font-bold mt-2 text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
+            s.className = "text-xs font-bold mt-2 text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
           }
         },
         className: "min-h-11 bg-slate-200 text-slate-800 px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-300 transition-all motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 focus-visible:ring-offset-2"
@@ -3675,7 +3901,7 @@ function AIBackendModalBody(props) {
             probeBtn.textContent = _alloS2T("misc_modals.ui.run_local_model_check", "Run local model check");
           }
         },
-        className: "min-h-9 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-60"
+        className: "min-h-11 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-60"
       },
       _alloS2T("misc_modals.ui.run_local_model_check", "Run local model check")
     )), /* @__PURE__ */ React.createElement("p", { id: "ai-backend-local-probe-result", role: "status", "aria-live": "polite", className: "text-xs text-indigo-900 leading-relaxed" }, (() => {
@@ -3723,7 +3949,7 @@ function AIBackendModalBody(props) {
       /* @__PURE__ */ React.createElement("option", { value: "local" }, _alloS2T("misc_modals.ui.local_tts_kokoro_edge_tts_cascade", "\u{1F5A5}\uFE0F Local TTS (Kokoro \u2192 Edge TTS cascade)")),
       /* @__PURE__ */ React.createElement("option", { value: "browser" }, _alloS2T("misc_modals.ui.browser_built_in_speechsynthesis", "\u{1F310} Browser Built-in (speechSynthesis)")),
       /* @__PURE__ */ React.createElement("option", { value: "off" }, _alloS2T("misc_modals.ui.off_disable_narration", "\u{1F507} Off (disable narration)"))
-    ), /* @__PURE__ */ React.createElement("div", { className: "mt-2 bg-emerald-50 p-2 rounded-lg border border-emerald-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-emerald-800 font-medium leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", null, _alloS2T("misc_modals.ui.auto", "Auto:")), " ", _alloS2T("misc_modals.ui.gemini_voices_for_cloud_backends_edge", "Gemini voices for cloud backends, Edge TTS voices for local backends. Narrator voice selection is in the header bar (\u{1F3A7} button).")), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-emerald-800 mt-1" }, /* @__PURE__ */ React.createElement("strong", null, t("ai_backend.local_cascade_label") || "Local cascade:"), " ", _alloS2T("misc_modals.ui.kokoro_8880_8_langs_edge_tts", "Kokoro (:8880, 8 langs) \u2192 Edge TTS (:5500, 40+ langs) \u2192 Browser fallback")))), /* @__PURE__ */ React.createElement("div", { className: "pt-3 border-t-2 border-violet-50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-amber-100 p-1.5 rounded-lg", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(ImageIcon, { size: 14, className: "text-amber-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-black text-slate-700 uppercase tracking-wider" }, t("ai_backend.image_generation_header") || "Image Generation")), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { className: "mt-2 bg-emerald-50 p-2 rounded-lg border border-emerald-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-emerald-800 font-medium leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", null, _alloS2T("misc_modals.ui.auto", "Auto:")), " ", _alloS2T("misc_modals.ui.gemini_voices_for_cloud_backends_edge", "Gemini voices for cloud backends, Edge TTS voices for local backends. Narrator voice selection is in the header bar (\u{1F3A7} button).")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-emerald-800 mt-1" }, /* @__PURE__ */ React.createElement("strong", null, t("ai_backend.local_cascade_label") || "Local cascade:"), " ", _alloS2T("misc_modals.ui.kokoro_8880_8_langs_edge_tts", "Kokoro (:8880, 8 langs) \u2192 Edge TTS (:5500, 40+ langs) \u2192 Browser fallback")))), /* @__PURE__ */ React.createElement("div", { className: "pt-3 border-t-2 border-violet-50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-amber-100 p-1.5 rounded-lg", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(ImageIcon, { size: 14, className: "text-amber-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-black text-slate-700 uppercase tracking-wider" }, t("ai_backend.image_generation_header") || "Image Generation")), /* @__PURE__ */ React.createElement(
       "select",
       {
         "aria-label": t("ai_backend.image_provider_aria") || "Image generation provider",
@@ -3739,9 +3965,24 @@ function AIBackendModalBody(props) {
       /* @__PURE__ */ React.createElement("option", { value: "sd-local" }, _alloS2T("misc_modals.ui.sd_turbo_this_computer_no_account", "\u{1F3EB} SD-Turbo (this computer \u2014 no account)")),
       /* @__PURE__ */ React.createElement("option", { value: "sana" }, _alloS2T("misc_modals.ui.sana_sprint_local_gpu_token_required", "\u{1F3A8} SANA-Sprint (Local GPU \u2014 token required)")),
       /* @__PURE__ */ React.createElement("option", { value: "imagen" }, _alloS2T("misc_modals.ui.imagen_4_0_google_cloud", "\u{1F3A8} Imagen 4.0 (Google Cloud)")),
+      /* @__PURE__ */ React.createElement("option", { value: "openai" }, _alloS2T("misc_modals.ui.openai_images_api_key", "\u{1F3A8} OpenAI (gpt-image-1 \u2014 API key)")),
       /* @__PURE__ */ React.createElement("option", { value: "flux" }, _alloS2T("misc_modals.ui.flux_local_port_7860", "\u{1F5BC}\uFE0F FLUX (Local \u2014 port 7860)")),
       /* @__PURE__ */ React.createElement("option", { value: "off" }, _alloS2T("misc_modals.ui.off_disable_image_generation", "\u{1F6AB} Off (disable image generation)"))
-    ), /* @__PURE__ */ React.createElement("div", { className: "mt-2 bg-amber-50 p-2 rounded-lg border border-amber-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-amber-900 font-medium leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", null, _alloS2T("misc_modals.ui.imagen", "Imagen:")), " ", _alloS2T("misc_modals.ui.google_cloud_requires_blaze_plan_high", "Google Cloud (requires Blaze plan). High quality, fast.")), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-amber-800 mt-1" }, /* @__PURE__ */ React.createElement("strong", null, _alloS2T("misc_modals.ui.sana_sprint_flux", "SANA-Sprint / FLUX:")), " ", _alloS2T("misc_modals.ui.self_hosted_local_gpu_image_servers", "Self-hosted local GPU image servers (managed in Desktop Command Center or at localhost:7860). No cloud dependency.")))), !isStudentAiSetup && !diagnosticsBlocked && /* @__PURE__ */ React.createElement(AllobotSearchSettings, { t }), !isStudentAiSetup && !diagnosticsBlocked && /* @__PURE__ */ React.createElement(ModelDiagnosticsSection, { t, _isCanvasEnv, GEMINI_MODELS }), !isStudentAiSetup && !diagnosticsBlocked && /* @__PURE__ */ React.createElement(PlatformDiagnosticsSection, { t, onCloseModal: () => {
+    ), /* @__PURE__ */ React.createElement("div", { className: "mt-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "ai-backend-image-apikey", className: "block text-xs font-bold text-slate-600 mb-1" }, _alloS2T("misc_modals.ui.separate_image_api_key_optional", "Separate Image API Key (optional \u2014 e.g. Claude text + Gemini or OpenAI images)")), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        id: "ai-backend-image-apikey",
+        type: "password",
+        autoComplete: "off",
+        defaultValue: readAIBackendConfig().imageApiKey || "",
+        placeholder: _alloS2T("misc_modals.ui.separate_image_api_key_placeholder", "Leave blank to reuse your main API key"),
+        onChange: (e) => {
+          const current = readAIBackendConfig();
+          writeAIBackendConfig({ ...current, imageApiKey: e.target.value.trim() }, { preserveValidation: true });
+        },
+        className: "w-full min-h-11 px-2.5 py-1.5 border-2 border-slate-200 rounded-xl focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 outline-none text-xs font-mono text-slate-700 bg-white"
+      }
+    )), /* @__PURE__ */ React.createElement("div", { className: "mt-2 bg-amber-50 p-2 rounded-lg border border-amber-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-amber-900 font-medium leading-relaxed" }, /* @__PURE__ */ React.createElement("strong", null, _alloS2T("misc_modals.ui.imagen", "Imagen:")), " ", _alloS2T("misc_modals.ui.google_cloud_requires_blaze_plan_high", "Google Cloud (requires Blaze plan). High quality, fast.")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-amber-800 mt-1" }, /* @__PURE__ */ React.createElement("strong", null, _alloS2T("misc_modals.ui.sana_sprint_flux", "SANA-Sprint / FLUX:")), " ", _alloS2T("misc_modals.ui.self_hosted_local_gpu_image_servers", "Self-hosted local GPU image servers (managed in Desktop Command Center or at localhost:7860). No cloud dependency.")))), !isStudentAiSetup && !diagnosticsBlocked && /* @__PURE__ */ React.createElement(AllobotSearchSettings, { t }), !isStudentAiSetup && !diagnosticsBlocked && /* @__PURE__ */ React.createElement(ModelDiagnosticsSection, { t, _isCanvasEnv, GEMINI_MODELS }), !isStudentAiSetup && !diagnosticsBlocked && /* @__PURE__ */ React.createElement(PlatformDiagnosticsSection, { t, onCloseModal: () => {
       if (typeof setShowAIBackendModal === "function") setShowAIBackendModal(false);
     } }), /* @__PURE__ */ React.createElement("div", { id: "ai-backend-device-storage-section", className: "border-t border-slate-100 pt-4" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("canvas_settings.device_storage_label") || "Device Storage"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 mb-2" }, t("canvas_settings.device_storage_hint") || "Work and settings are saved on this device only \u2014 nothing goes to a server. Review, export, or erase what is stored here."), /* @__PURE__ */ React.createElement(
       "button",
@@ -3798,6 +4039,197 @@ function AIBackendModalBody(props) {
     )))
   );
 }
+function KeyboardShortcutsModal({ isOpen, onClose, theme = "light", activeView = "", t }) {
+  const dialogRef = React.useRef(null);
+  const closeBtnRef = React.useRef(null);
+  const prevFocusRef = React.useRef(null);
+  const tx = (key, fallback) => {
+    try {
+      const val = typeof t === "function" ? t(key) : "";
+      return typeof val === "string" && val.trim() && val !== key ? val : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  };
+  React.useEffect(() => {
+    if (!isOpen) return void 0;
+    prevFocusRef.current = document.activeElement;
+    const raf = requestAnimationFrame(() => {
+      try {
+        closeBtnRef.current?.focus();
+      } catch (_) {
+      }
+    });
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof onClose === "function") onClose();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(dialogRef.current.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter((el) => !el.disabled && el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("keydown", onKeyDown, true);
+      const prev = prevFocusRef.current;
+      if (prev && prev.isConnected && typeof prev.focus === "function") {
+        try {
+          prev.focus();
+        } catch (_) {
+        }
+      }
+    };
+  }, [isOpen, onClose]);
+  if (!isOpen) return null;
+  const isContrast = theme === "contrast" || theme === "highContrast";
+  const isDark = theme === "dark";
+  const panelCls = isContrast ? "bg-black text-yellow-300 border-2 border-yellow-400" : isDark ? "bg-slate-900 text-slate-100 border border-slate-700" : "bg-white text-slate-900 border border-slate-200";
+  const headerCls = isContrast ? "border-b-2 border-yellow-400" : isDark ? "border-b border-slate-800" : "border-b border-slate-200";
+  const cardCls = isContrast ? "bg-black border border-yellow-400/70" : isDark ? "bg-slate-800/70 border border-slate-700" : "bg-slate-50 border border-slate-200";
+  const headingCls = isContrast ? "text-yellow-400" : isDark ? "text-indigo-300" : "text-indigo-800";
+  const descCls = isContrast ? "text-white" : isDark ? "text-slate-200" : "text-slate-700";
+  const kbdCls = isContrast ? "bg-black text-yellow-300 border border-yellow-400" : isDark ? "bg-slate-950 text-slate-100 border border-slate-600" : "bg-white text-slate-800 border border-slate-300 shadow-sm";
+  const viewContextMap = {
+    simplified: {
+      id: "simplified",
+      title: tx("shortcuts.context_reader", "In this view \u2014 Adapted Text & Reader"),
+      items: [
+        { keys: "Space", desc: tx("shortcuts.play_pause", "Play or pause read-aloud") },
+        { keys: "\u2190 / \u2192", desc: tx("shortcuts.prev_next_sentence", "Previous or next sentence") },
+        { keys: "Home / End", desc: tx("shortcuts.start_end", "Jump to first or last sentence") },
+        { keys: "Shift + F", desc: tx("shortcuts.focus_mode", "Toggle Focus Mode") }
+      ]
+    },
+    glossary: {
+      id: "glossary",
+      title: tx("shortcuts.context_glossary", "In this view \u2014 Glossary & Flashcards"),
+      items: [
+        { keys: "Space", desc: tx("shortcuts.flip_card", "Flip flashcard") },
+        { keys: "\u2190 / \u2192", desc: tx("shortcuts.prev_next_card", "Previous or next flashcard") },
+        { keys: "A / P", desc: tx("shortcuts.play_card_audio", "Play flashcard audio") },
+        { keys: "G / 1 \xB7 R / 2", desc: tx("shortcuts.mark_card", "Mark card Got it (G/1) or Review again (R/2)") }
+      ]
+    },
+    dbq: {
+      id: "dbq",
+      title: tx("shortcuts.context_dbq", "In this view \u2014 DBQ Packet"),
+      items: [
+        { keys: "Alt + 1\u20134", desc: tx("shortcuts.dbq_tabs", "Jump directly to Docs, Corroborate, Essay, or Rubric") },
+        { keys: "\u2190 / \u2192", desc: tx("shortcuts.tablist_arrows", "Move across DBQ section tabs") }
+      ]
+    },
+    quiz: {
+      id: "quiz",
+      title: tx("shortcuts.context_quiz", "In this view \u2014 Quiz & Assessment"),
+      items: [
+        { keys: "Tab / Shift+Tab", desc: tx("shortcuts.quiz_nav", "Move between questions, flag toggles, and Next unanswered") },
+        { keys: "Space / Enter", desc: tx("shortcuts.quiz_select", "Select an answer choice or check response") }
+      ]
+    },
+    "concept-sort": {
+      id: "concept-sort",
+      title: tx("shortcuts.context_sort", "In this view \u2014 Concept Sort"),
+      items: [
+        { keys: "Enter / Space", desc: tx("shortcuts.select_sort_card", "Pick up or drop a Concept Sort card") },
+        { keys: "Esc", desc: tx("shortcuts.cancel_sort_pick", "Cancel picking up a card") }
+      ]
+    },
+    math: {
+      id: "math",
+      title: tx("shortcuts.context_math", "In this view \u2014 Math Practice"),
+      items: [
+        { keys: "Enter", desc: tx("shortcuts.math_check", "Submit or check the current math step") },
+        { keys: "Tab", desc: tx("shortcuts.math_nav", "Move across problem stepper pills and Next unanswered") }
+      ]
+    }
+  };
+  const contextGroup = activeView && viewContextMap[activeView] ? viewContextMap[activeView] : null;
+  const contextCardCls = isContrast ? "bg-black border-2 border-yellow-400" : isDark ? "bg-indigo-950/70 border-2 border-indigo-400" : "bg-indigo-50 border-2 border-indigo-300";
+  const groups = [
+    {
+      title: tx("shortcuts.group_workspace", "Workspace & Navigation"),
+      items: [
+        { keys: "Ctrl / \u2318 + K", desc: tx("shortcuts.quick_jump", "Open Quick Jump / Command Palette") },
+        { keys: "Ctrl / \u2318 + /", desc: tx("shortcuts.open_modal", "Open or close Keyboard Shortcuts") },
+        { keys: "?", desc: tx("shortcuts.help_mode", 'Toggle Help Mode ("What does this do?")') },
+        { keys: "Esc", desc: tx("shortcuts.escape", "Close dialog or exit Focus Mode") }
+      ]
+    },
+    {
+      title: tx("shortcuts.group_reader", "Immersive Reader & Audio"),
+      items: [
+        { keys: "Space", desc: tx("shortcuts.play_pause", "Play or pause read-aloud") },
+        { keys: "\u2190 / \u2192", desc: tx("shortcuts.prev_next_sentence", "Previous or next sentence") },
+        { keys: "Home / End", desc: tx("shortcuts.start_end", "Jump to first or last sentence") },
+        { keys: "Esc", desc: tx("shortcuts.exit_reader", "Exit Immersive Reader") }
+      ]
+    },
+    {
+      title: tx("shortcuts.group_activities", "Flashcards & Activities"),
+      items: [
+        { keys: "Space", desc: tx("shortcuts.flip_card", "Flip flashcard") },
+        { keys: "\u2190 / \u2192", desc: tx("shortcuts.prev_next_card", "Previous or next flashcard") },
+        { keys: "A / P", desc: tx("shortcuts.play_card_audio", "Play flashcard audio") },
+        { keys: "G / 1 \xB7 R / 2", desc: tx("shortcuts.mark_card", "Mark card Got it (G/1) or Review again (R/2)") },
+        { keys: "Enter", desc: tx("shortcuts.select_sort_card", "Pick up or drop a Concept Sort card") }
+      ]
+    },
+    {
+      title: tx("shortcuts.group_builder", "Document Builder"),
+      items: [
+        { keys: "Alt + Q", desc: tx("shortcuts.builder_toolbar", "Focus the live preview editing toolbar") },
+        { keys: "Esc", desc: tx("shortcuts.builder_close", "Close preview or formatting popover") }
+      ]
+    }
+  ];
+  return /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      className: "no-print print:hidden fixed inset-0 z-[280] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4",
+      onClick: (e) => {
+        if (e.target === e.currentTarget && typeof onClose === "function") onClose();
+      }
+    },
+    /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        ref: dialogRef,
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-labelledby": "allo-keyboard-shortcuts-title",
+        "data-keyboard-shortcuts-modal": "true",
+        className: `w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden ${panelCls}`
+      },
+      /* @__PURE__ */ React.createElement("div", { className: `flex items-center justify-between gap-3 px-5 py-4 ${headerCls}` }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "allo-keyboard-shortcuts-title", className: "text-lg font-black" }, tx("shortcuts.title", "Keyboard Shortcuts")), /* @__PURE__ */ React.createElement("p", { className: `text-xs mt-0.5 ${descCls}` }, tx("shortcuts.subtitle", "Quick keys for navigating AlloFlow, reading aloud, and practicing."))), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          ref: closeBtnRef,
+          type: "button",
+          "data-keyboard-shortcuts-close": "true",
+          onClick: onClose,
+          "aria-label": tx("common.close", "Close"),
+          className: `min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl px-3 font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${isContrast ? "border-2 border-yellow-400 text-yellow-300 hover:bg-yellow-400/20" : isDark ? "border border-slate-700 text-slate-200 hover:bg-slate-800" : "border border-slate-200 text-slate-700 hover:bg-slate-100"}`
+        },
+        /* @__PURE__ */ React.createElement(X, { size: 18, "aria-hidden": "true" })
+      )),
+      /* @__PURE__ */ React.createElement("div", { className: "overflow-y-auto p-5 grid grid-cols-1 sm:grid-cols-2 gap-4" }, contextGroup && /* @__PURE__ */ React.createElement("section", { "data-shortcuts-context-group": contextGroup.id, className: `sm:col-span-2 rounded-xl p-3.5 ${contextCardCls}` }, /* @__PURE__ */ React.createElement("h3", { className: `text-xs font-black uppercase tracking-wider mb-2.5 ${headingCls}` }, contextGroup.title), /* @__PURE__ */ React.createElement("dl", { className: "grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2" }, contextGroup.items.map((item) => /* @__PURE__ */ React.createElement("div", { key: item.keys + item.desc, className: "flex items-center justify-between gap-2 text-xs" }, /* @__PURE__ */ React.createElement("dt", { className: `leading-snug ${descCls}` }, item.desc), /* @__PURE__ */ React.createElement("dd", { className: "shrink-0" }, /* @__PURE__ */ React.createElement("kbd", { className: `inline-block rounded-md px-2 py-0.5 font-mono text-xs font-bold whitespace-nowrap ${kbdCls}` }, item.keys)))))), groups.map((group) => /* @__PURE__ */ React.createElement("section", { key: group.title, className: `rounded-xl p-3.5 ${cardCls}` }, /* @__PURE__ */ React.createElement("h3", { className: `text-xs font-black uppercase tracking-wider mb-2.5 ${headingCls}` }, group.title), /* @__PURE__ */ React.createElement("dl", { className: "space-y-2" }, group.items.map((item) => /* @__PURE__ */ React.createElement("div", { key: item.keys + item.desc, className: "flex items-center justify-between gap-2 text-xs" }, /* @__PURE__ */ React.createElement("dt", { className: `leading-snug ${descCls}` }, item.desc), /* @__PURE__ */ React.createElement("dd", { className: "shrink-0" }, /* @__PURE__ */ React.createElement("kbd", { className: `inline-block rounded-md px-2 py-0.5 font-mono text-xs font-bold whitespace-nowrap ${kbdCls}` }, item.keys))))))))
+    )
+  );
+}
 window.AlloModules = window.AlloModules || {};
 // GroupSessionModal + PdfDiffViewer live in view_misc_panels_module.js; this module only owns
 // UDLGuideModal + AIBackendModal. Registering the other two from here resolves them to null
@@ -3808,6 +4240,7 @@ window.AlloModules.AllobotSearchSettings = AllobotSearchSettings;
 window.AlloModules.AllobotEvidenceCard = AllobotEvidenceCard;
 window.AlloModules.UDLGuideModal = (typeof UDLGuideModal !== 'undefined') ? UDLGuideModal : null;
 window.AlloModules.AIBackendModal = (typeof AIBackendModal !== 'undefined') ? AIBackendModal : null;
+window.AlloModules.KeyboardShortcutsModal = (typeof KeyboardShortcutsModal !== 'undefined') ? KeyboardShortcutsModal : null;
 window.AlloModules.ModelDiagnosticsSection = (typeof ModelDiagnosticsSection !== 'undefined') ? ModelDiagnosticsSection : null;
 window.AlloModules.PlatformDiagnosticsSection = (typeof PlatformDiagnosticsSection !== 'undefined') ? PlatformDiagnosticsSection : null;
 window.AlloModules.ViewMiscModalsModule = true;

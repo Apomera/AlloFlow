@@ -272,7 +272,7 @@
   function hydrateCustomPacksFromIndexedDB() {
     if (typeof localStorage === 'undefined' || typeof indexedDB === 'undefined') return Promise.resolve(0);
     var metas = [];
-    try { metas = JSON.parse(localStorage.getItem('alloSymbolCustomPacksMeta') || '[]'); } catch (_) { metas = []; }
+    try { metas = JSON.parse(localStorage.getItem('alloSymbolCustomPacksMeta') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { metas = []; }
     if (!Array.isArray(metas) || !metas.length) return Promise.resolve(0);
     return new Promise(function (resolve) {
       try {
@@ -295,7 +295,7 @@
               g.onsuccess = function () {
                 try {
                   var raw = g.result;
-                  var map = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                  var map = typeof raw === 'string' ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : raw;
                   if (map && typeof map === 'object') { registerCustomPack(meta, map); loadedCount += 1; }
                 } catch (_) {}
                 if (--pending === 0) { db.close(); resolve(loadedCount); }

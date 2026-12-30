@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 31, debrief lane (db31), item 1. In a 60 s residential drive the live alerts were three
 // rolling stops (-20 each), one vehicle collision (-25) and two fender benders (-10 each), but the
@@ -140,8 +141,8 @@ describe('Road Ready db31: every place that takes safety points records a drive 
 describe('Road Ready db31: the live collision check records the crash and the following gap', () => {
   let makeChecker;
   beforeAll(() => {
-    const start = src.indexOf('        var checkCollisions = function');
-    const end = src.indexOf('        var threeReady =', start);
+    const start = indexOfOrThrow(src, '        var checkCollisions = function');
+    const end = indexOfOrThrow(src, '        var threeReady =', { from: start });
     makeChecker = new Function('scope', 'with (scope) { ' + src.slice(start, end) + '\nreturn checkCollisions; }');
   });
   function fixture(gap, leadSpeed) {

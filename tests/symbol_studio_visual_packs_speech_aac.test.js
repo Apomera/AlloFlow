@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import { setupSymbolStudio } from './helpers/symbol_studio_harness.js';
 
 const root = process.cwd();
 const sourcePath = path.join(root, 'symbol_studio_module.js');
@@ -15,18 +16,15 @@ function section(startMarker, endMarker) {
 }
 
 function createVisualPackHelpers() {
-  const helperSource = section('function uniqueStringIds(values)', '// Load profiles with migration');
-  let nextId = 0;
-  // Exercise the real share contract with the test DOM for SVG sanitization.
-  return new Function(
-    'window',
-    'uid',
-    `${helperSource}\nreturn { uniqueStringIds, normalizeVisualPack, buildVisualPackEnvelope, portablePackImage };`,
-  )(window, () => `test-id-${++nextId}`);
+  setupSymbolStudio();
+  return window.AlloModules.SymbolStudioInternals;
 }
 
 function createMovePackHarness({ books, savedBoards = [], savedSchedules = [], gallery = [] }) {
-  const { uniqueStringIds, normalizeVisualPack } = createVisualPackHelpers();
+  const { normalizeVisualPack } = createVisualPackHelpers();
+  // Only the private deduplication helper needs to be extracted for this callback.
+  const uniqueStringIds = new Function(section('function uniqueStringIds(values)', 'function normalizeVisualPack(pack)') +
+    '\nreturn uniqueStringIds;')();
   const state = { persisted: null, rendered: null };
   const callbackSource = section('var movePackItem = useCallback', 'var toggleBoardInBook = useCallback');
   const movePackItem = new Function(
@@ -407,7 +405,7 @@ describe('Symbol Studio Visual Pack contracts', () => {
 
 describe('Symbol Studio saved speech contracts', () => {
   const speechLayer = section('function stableSpeechHash(value)', 'var activeId = useBoardId || scanBoardId;');
-  const resolver = section('function resolveBoardSpeech(board, cell, text, options)', 'function fallbackBrowserSpeech(text, onDone)');
+  const resolver = section('function resolveBoardSpeech(board, cell, text, options)', 'function fallbackBrowserSpeech(');
   const profile = section('function currentBoardSpeechProfile(board)', 'function boardSpeechTarget(board, cell, spokenText, segmentOverride)');
   const target = section('function boardSpeechTarget(board, cell, spokenText, segmentOverride)', 'function phraseSegmentId(text)');
 
@@ -477,12 +475,16 @@ describe('Symbol Studio interactive AAC contracts', () => {
   });
 
   it('shares the saved-speech resolver across tapping, phrases, preparation, and scanning', () => {
+    const playback = section('function playStudentChoice(', 'function currentVoiceIssue(');
+    expect(playback).toContain('return playResolvedBoardSpeech(board, cell, words,');
+    expect(playback).toContain("outcome === 'played'");
     expect(useMode).toContain('var allUseCells = collectBoardSpeechCells(useBoard)');
-    expect(useMode).toContain('return playResolvedBoardSpeech(useBoard, cell, vocalLabelForCell(cell)');
-    expect(useMode).toContain('playResolvedBoardSpeech(useBoard, phraseCell, phrase');
+    expect(useMode).toContain('return playStudentChoice(useBoard, cell, vocalLabelForCell(cell)');
+    expect(useMode).toContain('playStudentChoice(useBoard, phraseCell, phrase');
     expect(useMode).toContain('prepareBoardSpeech(useBoard)');
     expect(scanMode).toContain('collectBoardSpeechCells(scanBoard)');
-    expect(scanMode).toContain('playResolvedBoardSpeech(scanBoard, cell, vocalLabelForCell(cell)');
+    expect(scanMode).toContain('playStudentChoice(scanBoard, cell, vocalLabelForCell(cell)');
+    expect(scanMode).toContain("playStudentChoice(scanBoard, { _speechPageId: 'phrases'");
   });
 
   it('supports speak-and-compose, compose-only, and speak-only interaction without stale predictions', () => {
@@ -509,7 +511,12 @@ describe('Symbol Studio interactive AAC contracts', () => {
     expect(useLifecycle).toContain('if (opener && opener.focus && document.contains(opener)) opener.focus()');
     expect(scanMode).toContain("role: 'dialog'");
     expect(scanMode).toContain("'aria-describedby': 'ss-scan-help'");
-    expect(scanMode).toContain("if (ev.code === 'Escape') { ev.preventDefault(); ev.stopPropagation(); exitScan(); return; }");
+    const escape = section('var handleScanKeyDown = function (ev)', "if (ev.key === 'Tab')");
+    expect(escape).toContain("if (ev.code === 'Escape')");
+    expect(escape).toContain('ev.preventDefault(); ev.stopPropagation();');
+    expect(escape).toContain('if (scanPanel) returnFromPanel();');
+    expect(escape).toContain('dismissStudentMessage();');
+    expect(escape).toMatch(/else exitScan\(\);\s*return;/);
     expect(scanMode).toContain("if (ev.target !== ev.currentTarget) return;");
   });
 });

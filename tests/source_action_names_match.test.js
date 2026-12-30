@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { presentCopies } from './helpers/build_mirrors.js';
@@ -35,7 +36,8 @@ describe('the five source actions share one name everywhere', () => {
     expect(cards).toContain("label: t('input.reading_catalog') || 'Reading catalog'");
     expect(cards).toContain("label: t('input.actions.write_with_ai') || 'Write with AI'");
     // The big button names its action; the panel title above it already says Source Material.
-    expect(cards).toContain("{t('sidebar.source_paste_or_type') || 'Paste or type your own text'}\n          </button>");
+    const paste = cards.match(/<button\s+type="button"\s+data-help-key="empty_workspace_paste_text"[\s\S]*?<\/button>/);
+    expect(paste?.[0]).toMatch(/\{t\('sidebar\.source_paste_or_type'\) \|\| 'Paste or type your own text'\}\s*<\/button>/);
     for (const old of ["'Find a resource online'", "'Generate from a topic'", "'Open reading catalog'"]) {
       expect(cards, old).not.toContain(`|| ${old},`);
       expect(anti, old).not.toContain(`|| ${old},`);
@@ -60,7 +62,7 @@ describe('the five source actions share one name everywhere', () => {
   it('the new names are registered in all four string files and ship in the built modules', () => {
     for (const file of COPIES('ui_strings.js')) {
       const raw = read(file);
-      const strings = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+      const strings = JSON.parse(raw.slice(indexOfOrThrow(raw, '{'), raw.lastIndexOf('}') + 1));
       expect(strings.input.find_online, file).toBe('Find online');
       expect(strings.input.reading_catalog, file).toBe('Reading catalog');
       expect(strings.sidebar.source_ways_in_hint_named, file).toContain('Find online, Reading catalog');

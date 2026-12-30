@@ -68,7 +68,7 @@ window.StemLab = window.StemLab || {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-statslab-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-statslab-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"statsLab\"] :is(.statslab-tool-shell,[data-stem-theme=\"contrast\"] .statslab-tool-shell [role=\"tab\"][aria-selected=\"true\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] [style]:is([style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] :is(.statslab-tool-shell,.statslab-tool-shell [aria-label=\"Back to STEM tools\"],[data-stem-theme=\"contrast\"] .statslab-tool-shell [role=\"tab\"][aria-selected=\"true\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] [style]:is([style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(99, 102, 241)\"],[style*=\"; color: rgb(99, 102, 241)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(99, 102, 241)\"],[style*=\"; color: rgb(99, 102, 241)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(239, 68, 68)\"],[style*=\"background-color: rgb(239, 68, 68)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"statsLab\"] :is(.statslab-tool-shell,[data-stem-theme=\"contrast\"] .statslab-tool-shell [role=\"tab\"][aria-selected=\"true\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] [style]:is([style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] :is(.statslab-tool-shell,.statslab-tool-shell [aria-label=\"Back to STEM tools\"],[data-stem-theme=\"contrast\"] .statslab-tool-shell [role=\"tab\"][aria-selected=\"true\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] [style]:is([style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(99, 102, 241)\"],[style*=\"; color: rgb(99, 102, 241)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"],[style^=\"color: rgb(99, 102, 241)\"],[style*=\"; color: rgb(99, 102, 241)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(239, 68, 68)\"],[style*=\"background-color: rgb(239, 68, 68)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"statsLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -97,18 +97,19 @@ window.StemLab = window.StemLab || {
     st.textContent = [
       '.statslab-tool-shell{--allo-stem-canvas:#fff;--allo-stem-panel:#f8fafc;--allo-stem-panel-deeper:#f1f5f9;--allo-stem-text:#0f172a;--allo-stem-text-soft:#475569;--allo-stem-border:#64748b;--sl-surface:#fff;--sl-panel:#f8fafc;--sl-text:#0f172a;--sl-muted:#475569;--sl-border:#64748b;--sl-heading:#3730a3;--sl-accent:#4338ca;--sl-accent-soft:rgba(67,56,202,.10);--sl-accent-border:#6366f1;--sl-purple:#6d28d9;--sl-purple-soft:rgba(109,40,217,.10);--sl-info:#075985;--sl-info-soft:rgba(7,89,133,.10);--sl-positive:#166534;--sl-positive-soft:rgba(22,101,52,.10);--sl-warning:#92400e;--sl-warning-soft:rgba(146,64,14,.10);--sl-danger:#b91c1c;--sl-danger-soft:rgba(185,28,28,.10);--sl-teal:#0f766e;--sl-teal-soft:rgba(15,118,110,.10);--sl-focus:#4338ca;--sl-chart-bg:#fff;--sl-chart-axis:#475569;--sl-chart-grid:#64748b;--sl-chart-label:#334155;--sl-chart-primary:#4338ca;--sl-chart-secondary:#047857;--sl-chart-warning:#a16207;--sl-chart-danger:#b91c1c;--sl-chart-point-stroke:#fff;color:var(--sl-text);background:var(--sl-surface);border-radius:16px;color-scheme:light;}',
       '[data-stem-theme="dark"] .statslab-tool-shell{--allo-stem-canvas:#0f172a;--allo-stem-panel:#1e293b;--allo-stem-panel-deeper:#020617;--allo-stem-text:#f8fafc;--allo-stem-text-soft:#cbd5e1;--allo-stem-border:#94a3b8;--sl-surface:#0f172a;--sl-panel:#1e293b;--sl-text:#f8fafc;--sl-muted:#cbd5e1;--sl-border:#94a3b8;--sl-heading:#c7d2fe;--sl-accent:#a5b4fc;--sl-accent-soft:rgba(129,140,248,.16);--sl-accent-border:#818cf8;--sl-purple:#d8b4fe;--sl-purple-soft:rgba(216,180,254,.14);--sl-info:#7dd3fc;--sl-info-soft:rgba(125,211,252,.12);--sl-positive:#86efac;--sl-positive-soft:rgba(134,239,172,.12);--sl-warning:#fde68a;--sl-warning-soft:rgba(253,230,138,.12);--sl-danger:#fca5a5;--sl-danger-soft:rgba(252,165,165,.12);--sl-teal:#5eead4;--sl-teal-soft:rgba(94,234,212,.12);--sl-focus:#fbbf24;--sl-chart-bg:#0f172a;--sl-chart-axis:#cbd5e1;--sl-chart-grid:#64748b;--sl-chart-label:#e2e8f0;--sl-chart-primary:#a5b4fc;--sl-chart-secondary:#6ee7b7;--sl-chart-warning:#fde68a;--sl-chart-danger:#fca5a5;--sl-chart-point-stroke:#0f172a;color-scheme:dark;}',
-      '[data-stem-theme="contrast"] .statslab-tool-shell{--allo-stem-canvas:#000;--allo-stem-panel:#000;--allo-stem-panel-deeper:#000;--allo-stem-text:#fff;--allo-stem-text-soft:#fff;--allo-stem-border:#ff0;--sl-surface:#000;--sl-panel:#000;--sl-text:#fff;--sl-muted:#fff;--sl-border:#ff0;--sl-heading:#fff;--sl-accent:#ff0;--sl-accent-soft:#000;--sl-accent-border:#ff0;--sl-purple:#ff0;--sl-purple-soft:#000;--sl-info:#0ff;--sl-info-soft:#000;--sl-positive:#0f0;--sl-positive-soft:#000;--sl-warning:#ff0;--sl-warning-soft:#000;--sl-danger:#ff8080;--sl-danger-soft:#000;--sl-teal:#0ff;--sl-teal-soft:#000;--sl-focus:#0ff;--sl-chart-bg:#000;--sl-chart-axis:#fff;--sl-chart-grid:#fff;--sl-chart-label:#fff;--sl-chart-primary:#ff0;--sl-chart-secondary:#0ff;--sl-chart-warning:#ff0;--sl-chart-danger:#ff8080;--sl-chart-point-stroke:#000;color-scheme:dark;}',
+      '@media screen{[data-stem-theme="contrast"] .statslab-tool-shell{--allo-stem-canvas:#000;--allo-stem-panel:#000;--allo-stem-panel-deeper:#000;--allo-stem-text:#fff;--allo-stem-text-soft:#fff;--allo-stem-border:#ff0;--sl-surface:#000;--sl-panel:#000;--sl-text:#fff;--sl-muted:#fff;--sl-border:#ff0;--sl-heading:#fff;--sl-accent:#ff0;--sl-accent-soft:#000;--sl-accent-border:#ff0;--sl-purple:#ff0;--sl-purple-soft:#000;--sl-info:#0ff;--sl-info-soft:#000;--sl-positive:#0f0;--sl-positive-soft:#000;--sl-warning:#ff0;--sl-warning-soft:#000;--sl-danger:#ff8080;--sl-danger-soft:#000;--sl-teal:#0ff;--sl-teal-soft:#000;--sl-focus:#0ff;--sl-chart-bg:#000;--sl-chart-axis:#fff;--sl-chart-grid:#fff;--sl-chart-label:#fff;--sl-chart-primary:#ff0;--sl-chart-secondary:#0ff;--sl-chart-warning:#ff0;--sl-chart-danger:#ff8080;--sl-chart-point-stroke:#000;color-scheme:dark;}}',
       '.statslab-tool-shell{--sl-badge-muted:#cbd5e1;--sl-badge-warning:#fbbf24;--sl-badge-medium:#fb923c;--sl-badge-positive:#86efac;--sl-badge-danger:#fca5a5;--sl-on-badge:#0b1220;}',
-      '[data-stem-theme="contrast"] .statslab-tool-shell{--sl-badge-muted:#fff;--sl-badge-warning:#ff0;--sl-badge-medium:#ff0;--sl-badge-positive:#0f0;--sl-badge-danger:#ff8080;--sl-on-badge:#000;}',
+      '@media screen{[data-stem-theme="contrast"] .statslab-tool-shell{--sl-badge-muted:#fff;--sl-badge-warning:#ff0;--sl-badge-medium:#ff0;--sl-badge-positive:#0f0;--sl-badge-danger:#ff8080;--sl-on-badge:#000;}}',
+      '@media screen{[data-stem-theme="contrast"] .statslab-tool-shell span[style*="--sl-on-badge"]{background:#000!important;color:#ff0!important;border:1px solid #ff0!important;}}',
       '.statslab-tool-shell :is(input,select,textarea)::placeholder{color:var(--sl-muted);opacity:1;}',
       '.statslab-tool-shell :is(input,select,textarea){border-color:var(--sl-border)!important;}',
-      '[data-stem-theme="contrast"] .statslab-tool-shell button{background-color:#000!important;background-image:none!important;color:#0f0!important;border-color:#ff0!important;}',
-      '[data-stem-theme="contrast"] .statslab-tool-shell :is(input,select,textarea){background:#000!important;color:#fff!important;border:2px solid #ff0!important;}',
+      '@media screen{[data-stem-theme="contrast"] .statslab-tool-shell button{background-color:#000!important;background-image:none!important;color:#0f0!important;border-color:#ff0!important;}}',
+      '@media screen{[data-stem-theme="contrast"] .statslab-tool-shell :is(input,select,textarea){background:#000!important;color:#fff!important;border:2px solid #ff0!important;}}',
       '.statslab-tool-shell svg{max-width:100%;height:auto;}',
       '.statslab-tool-shell [aria-label="Back to STEM tools"]{border-color:var(--sl-accent-border)!important;background:var(--sl-accent-soft)!important;color:var(--sl-heading)!important;}',
       '.statslab-tool-shell :is(h1,h2,h3,h4){text-wrap:balance;}',
       '.statslab-tool-shell [role="tab"]{forced-color-adjust:auto;}',
-      '[data-stem-theme="contrast"] .statslab-tool-shell [role="tab"][aria-selected="true"]{color:#000!important;background:#ff0!important;border-color:#ff0!important;}',
+      '@media screen{[data-stem-theme="contrast"] .statslab-tool-shell [role="tab"][aria-selected="true"]{color:#000!important;background:#ff0!important;border-color:#ff0!important;}}',
       '.statslab-tool-shell [data-sl-focusable]:focus-visible{outline-color:var(--sl-focus)!important;}',
       '@media (prefers-contrast:more){.statslab-tool-shell{--sl-border:currentColor;}.statslab-tool-shell svg{outline:1px solid var(--sl-border);}}',
       '@media (forced-colors:active){.statslab-tool-shell{forced-color-adjust:auto;}.statslab-tool-shell svg{border:1px solid CanvasText;}}'
@@ -134,10 +135,10 @@ window.StemLab = window.StemLab || {
       '.sl-starter-chip:hover{background:var(--sl-accent-soft);border-color:var(--sl-accent)}',
       '.sl-starter-chip[aria-pressed="true"]{background:linear-gradient(135deg,#4338ca,#3730a3);border-color:#312e81;color:#ffffff}',
       '[data-stem-theme="dark"] .sl-hero-bar{box-shadow:0 12px 28px rgba(2,6,23,.32)}',
-      '[data-stem-theme="contrast"] .sl-hero-bar,[data-stem-theme="contrast"] .sl-starter-bar{background:#000!important;border:2px solid #ff0!important;box-shadow:none!important}',
-      '[data-stem-theme="contrast"] .sl-hero-badge,[data-stem-theme="contrast"] .sl-telemetry-pill{background:#000!important;border:1px solid #ff0!important;color:#ff0!important}',
-      '[data-stem-theme="contrast"] .sl-telemetry-pill strong{color:#0f0!important}',
-      '[data-stem-theme="contrast"] .sl-starter-chip[aria-pressed="true"]{background:#ff0!important;color:#000!important;border:2px solid #ff0!important}'
+      '@media screen{[data-stem-theme="contrast"] .sl-hero-bar,[data-stem-theme="contrast"] .sl-starter-bar{background:#000!important;border:2px solid #ff0!important;box-shadow:none!important}}',
+      '@media screen{[data-stem-theme="contrast"] .sl-hero-badge,[data-stem-theme="contrast"] .sl-telemetry-pill{background:#000!important;border:1px solid #ff0!important;color:#ff0!important}}',
+      '@media screen{[data-stem-theme="contrast"] .sl-telemetry-pill strong{color:#0f0!important}}',
+      '@media screen{[data-stem-theme="contrast"] .sl-starter-chip[aria-pressed="true"]{background:#ff0!important;color:#000!important;border:2px solid #ff0!important}}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -202,7 +203,18 @@ window.StemLab = window.StemLab || {
         setTimeout(function() { clearInterval(t); resolve(!!window.jStat); }, 5000);
       });
     }
-    if (typeof window !== 'undefined' && window._isDesktopBundledApp === true) return Promise.resolve(false);
+    if (typeof window !== 'undefined') {
+      if (window._isDesktopBundledApp === true || window.ALLO_PACKETS_ZERO_AI === true || window.__alloStudentAiDisabled === true || (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.mode === 'standalone-zero-ai')) {
+        return Promise.resolve(false);
+      }
+      try {
+        var cspMeta = document.querySelector && document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+        var cspContent = cspMeta ? String(cspMeta.getAttribute('content') || '') : '';
+        if (cspContent && /script-src\b[^;]*'self'/i.test(cspContent) && !/cdn\.jsdelivr\.net/i.test(cspContent)) {
+          return Promise.resolve(false);
+        }
+      } catch (_) {}
+    }
     return new Promise(function(resolve) {
       var s = document.createElement('script');
       s.id = 'jstat-cdn';
@@ -269,12 +281,14 @@ window.StemLab = window.StemLab || {
   function skewness(arr) {
     var x = _clean(arr); if (x.length < 3) return NaN;
     var m = mean(x), sd = stdDev(x), n = x.length, s = 0;
+    if (!_isNum(sd) || sd === 0) return NaN;
     for (var i = 0; i < n; i++) s += Math.pow((x[i] - m) / sd, 3);
     return (n / ((n - 1) * (n - 2))) * s;
   }
   function kurtosis(arr) {
     var x = _clean(arr); if (x.length < 4) return NaN;
     var m = mean(x), sd = stdDev(x), n = x.length, s = 0;
+    if (!_isNum(sd) || sd === 0) return NaN;
     for (var i = 0; i < n; i++) s += Math.pow((x[i] - m) / sd, 4);
     return (n * (n + 1) / ((n - 1) * (n - 2) * (n - 3))) * s - (3 * (n - 1) * (n - 1)) / ((n - 2) * (n - 3));
   }
@@ -300,31 +314,77 @@ window.StemLab = window.StemLab || {
   //   jStat.normal.cdf(z, 0, 1) — standard normal
   // ──────────────────────────────────────────────────────────────────
 
-  // p-value helpers (jStat must be loaded)
-  function _pTwoTailedT(t, df) {
-    if (!window.jStat) return NaN;
-    return 2 * (1 - window.jStat.studentt.cdf(Math.abs(t), df));
+  // Pure-JS exact distribution helpers (offline/desktop native; zero CDN dependency)
+  function _stdNormalInv(p) {
+    if (typeof p !== 'number' || isNaN(p) || p < 0 || p > 1) return NaN;
+    if (p === 0) return -Infinity;
+    if (p === 1) return Infinity;
+    if (p === 0.5) return 0;
+    if (p < 0.5) return -_stdNormalInv(1 - p);
+    // Acklam rational approximation (|rel. error| < 1.2e-9)
+    if (p > 0.97575) {
+      var qt = Math.sqrt(-2 * Math.log(1 - p));
+      return -(((((-7.784894002430293e-03 * qt - 3.223964580411365e-01) * qt - 2.400758277161838e+00) * qt - 2.549732539343734e+00) * qt + 4.374664141464968e+00) * qt + 2.938163982698783e+00)
+        / ((((7.784695709041462e-03 * qt + 3.224671290700398e-01) * qt + 2.445134137142996e+00) * qt + 3.754408661907416e+00) * qt + 1);
+    }
+    var a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239];
+    var b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+    var q = p - 0.5;
+    var r = q * q;
+    return q * (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5])
+      / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
   }
-  function _pOneTailedT(t, df) {
-    if (!window.jStat) return NaN;
-    return 1 - window.jStat.studentt.cdf(Math.abs(t), df);
+  function _zCrit(alpha) {
+    var a = alpha == null ? 0.05 : alpha;
+    if (!(a > 0 && a < 1)) return NaN;
+    return _stdNormalInv(1 - a / 2);
+  }
+  function _studentTCdf(t, df) {
+    if (typeof t !== 'number' || isNaN(t) || !(df > 0)) return NaN;
+    if (!isFinite(t)) return t > 0 ? 1 : 0;
+    var halfTwoTail = 0.5 * _ibeta(df / (df + t * t), df / 2, 0.5);
+    var cdf = t >= 0 ? 1 - halfTwoTail : halfTwoTail;
+    return Math.max(0, Math.min(1, cdf));
+  }
+  function _pTwoTailedT(t, df) {
+    if (typeof t !== 'number' || isNaN(t) || !(df > 0)) return NaN;
+    if (!isFinite(t)) return 0;
+    return Math.max(0, Math.min(1, _ibeta(df / (df + t * t), df / 2, 0.5)));
+  }
+  // Directional one-tailed t-test p-value:
+  //   tail = 'greater' | 'right' (default): P(T >= t) = 1 - CDF(t)
+  //   tail = 'less'    | 'left'           : P(T <= t) = CDF(t)
+  // Opposite-sign t yields 1 - p (never takes Math.abs(t)).
+  function _pOneTailedT(t, df, tail) {
+    if (typeof t !== 'number' || isNaN(t) || !(df > 0)) return NaN;
+    var cdf = _studentTCdf(t, df);
+    if (tail === 'less' || tail === 'left') return Math.max(0, Math.min(1, cdf));
+    return Math.max(0, Math.min(1, 1 - cdf));
   }
   function _pF(F, df1, df2) {
-    if (!window.jStat) return NaN;
-    return 1 - window.jStat.centralF.cdf(F, df1, df2);
+    if (typeof F !== 'number' || isNaN(F) || !(df1 > 0) || !(df2 > 0)) return NaN;
+    if (F <= 0) return 1;
+    if (!isFinite(F)) return 0;
+    return Math.max(0, Math.min(1, _ibeta(df2 / (df2 + df1 * F), df2 / 2, df1 / 2)));
   }
   function _pChiSq(x, df) {
-    if (!window.jStat) return NaN;
-    return 1 - window.jStat.chisquare.cdf(x, df);
+    if (typeof x !== 'number' || isNaN(x) || !(df > 0)) return NaN;
+    if (x <= 0) return 1;
+    if (!isFinite(x)) return 0;
+    return Math.max(0, Math.min(1, 1 - _gammaP(df / 2, x / 2)));
   }
   function _tCrit(df, alpha) {
-    if (!window.jStat) return NaN;
-    return window.jStat.studentt.inv(1 - alpha / 2, df);
+    var a = alpha == null ? 0.05 : alpha;
+    if (!(df > 0) || !(a > 0 && a < 1)) return NaN;
+    return _quantileUp(function(x) {
+      return 1 - 0.5 * _ibeta(df / (df + x * x), df / 2, 0.5);
+    }, 1 - a / 2);
   }
 
   // ── One-sample t-test ──
   // H0: μ = mu0
-  function ttest_oneSample(arr, mu0) {
+  function ttest_oneSample(arr, mu0, opts) {
+    opts = opts || {};
     var x = _clean(arr); var n = x.length;
     if (n < 2) return { error: 'Need at least 2 data points.' };
     var m = mean(x), sd = stdDev(x);
@@ -332,14 +392,20 @@ window.StemLab = window.StemLab || {
     var se = sd / Math.sqrt(n);
     var t = (m - mu0) / se;
     var df = n - 1;
+    var isDir = opts.tail === 'greater' || opts.tail === 'right' || opts.tail === 'less' || opts.tail === 'left';
+    var dirTail = isDir ? opts.tail : 'greater';
     var p2 = _pTwoTailedT(t, df);
-    var p1 = _pOneTailedT(t, df);
+    var p1Greater = _pOneTailedT(t, df, 'greater');
+    var p1Less = _pOneTailedT(t, df, 'less');
+    var p1 = (dirTail === 'less' || dirTail === 'left') ? p1Less : p1Greater;
     var d = (m - mu0) / sd; // Cohen's d
     var crit = _tCrit(df, 0.05);
     return {
       test: 'One-sample t-test',
+      tail: isDir ? dirTail : 'two',
       n: n, mean: m, mu0: mu0, sd: sd, se: se, t: t, df: df,
-      p: p2, pTwoTailed: p2, pOneTailed: p1,
+      p: isDir ? p1 : p2, pTwoTailed: p2, pOneTailed: p1,
+      pOneTailedGreater: p1Greater, pOneTailedLess: p1Less,
       cohensD: d,
       ci95: [m - crit * se, m + crit * se],
       formula: 't = (M - μ₀) / (s / √n)',
@@ -348,7 +414,8 @@ window.StemLab = window.StemLab || {
   }
 
   // ── Paired t-test ──
-  function ttest_paired(a, b) {
+  function ttest_paired(a, b, opts) {
+    opts = opts || {};
     var paired = _pairedRows(a, b);
     if (paired.error) return { error: paired.error };
     var diffs = paired.differences;
@@ -359,13 +426,20 @@ window.StemLab = window.StemLab || {
     var se = sd / Math.sqrt(n);
     var t = md / se;
     var df = n - 1;
+    var isDir = opts.tail === 'greater' || opts.tail === 'right' || opts.tail === 'less' || opts.tail === 'left';
+    var dirTail = isDir ? opts.tail : 'greater';
     var p2 = _pTwoTailedT(t, df);
+    var p1Greater = _pOneTailedT(t, df, 'greater');
+    var p1Less = _pOneTailedT(t, df, 'less');
+    var p1 = (dirTail === 'less' || dirTail === 'left') ? p1Less : p1Greater;
     var d = md / sd; // Cohen's d for paired (within)
     var crit = _tCrit(df, 0.05);
     return {
       test: 'Paired-samples t-test',
+      tail: isDir ? dirTail : 'two',
       n: n, meanDiff: md, sd: sd, se: se, t: t, df: df,
-      p: p2, pTwoTailed: p2, pOneTailed: _pOneTailedT(t, df),
+      p: isDir ? p1 : p2, pTwoTailed: p2, pOneTailed: p1,
+      pOneTailedGreater: p1Greater, pOneTailedLess: p1Less,
       cohensD: d,
       ci95: [md - crit * se, md + crit * se],
       groupAMean: mean(paired.a), groupBMean: mean(paired.b),
@@ -399,7 +473,12 @@ window.StemLab = window.StemLab || {
            (Math.pow(v1 / n1, 2) / (n1 - 1) + Math.pow(v2 / n2, 2) / (n2 - 1));
     }
     if (!_isNum(se) || se === 0) return { error: 'The groups have no variability, so the independent t statistic is undefined.' };
+    var isDir = opts.tail === 'greater' || opts.tail === 'right' || opts.tail === 'less' || opts.tail === 'left';
+    var dirTail = isDir ? opts.tail : 'greater';
     var p2 = _pTwoTailedT(t, df);
+    var p1Greater = _pOneTailedT(t, df, 'greater');
+    var p1Less = _pOneTailedT(t, df, 'less');
+    var p1 = (dirTail === 'less' || dirTail === 'left') ? p1Less : p1Greater;
     // Cohen's d (pooled SD)
     var pooledSD = Math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2));
     var d = (m1 - m2) / pooledSD;
@@ -407,9 +486,11 @@ window.StemLab = window.StemLab || {
     return {
       test: opts.welch === false ? "Independent t-test (pooled)" : "Independent t-test (Welch's)",
       welch: opts.welch !== false,
+      tail: isDir ? dirTail : 'two',
       n1: n1, n2: n2, mean1: m1, mean2: m2, sd1: s1, sd2: s2,
       meanDiff: m1 - m2, se: se, t: t, df: df,
-      p: p2, pTwoTailed: p2, pOneTailed: _pOneTailedT(t, df),
+      p: isDir ? p1 : p2, pTwoTailed: p2, pOneTailed: p1,
+      pOneTailedGreater: p1Greater, pOneTailedLess: p1Less,
       cohensD: d,
       ci95: [(m1 - m2) - crit * se, (m1 - m2) + crit * se],
       formula: opts.welch === false
@@ -575,16 +656,18 @@ window.StemLab = window.StemLab || {
     if (ssTot === 0) return { error: 'Regression is undefined when the outcome has no variability.' };
     var rSq = 1 - ssRes / ssTot;
     var adjRSq = 1 - (1 - rSq) * (n - 1) / (n - 2);
-    // SE of slope
-    var seRes = Math.sqrt(ssRes / (n - 2));
-    var seSlope = seRes / Math.sqrt(denom);
-    var t = slope / seSlope;
+    // SE of slope (guard perfect linear fit where ssRes === 0 / seSlope === 0)
     var df = n - 2;
-    var p = _pTwoTailedT(t, df);
+    var seRes = Math.sqrt(Math.max(0, ssRes) / df);
+    var seSlope = seRes / Math.sqrt(denom);
+    var perfectFit = seSlope === 0 || ssRes <= 1e-15 * ssTot;
+    var t = perfectFit ? (slope === 0 ? 0 : (slope > 0 ? Infinity : -Infinity)) : (slope / seSlope);
+    var p = perfectFit ? (slope === 0 ? 1 : 0) : _pTwoTailedT(t, df);
     var crit = _tCrit(df, 0.05);
     // Overall F
-    var F = (rSq / 1) / ((1 - rSq) / df);
-    var pF = _pF(F, 1, df);
+    var F = perfectFit ? (slope === 0 ? 0 : Infinity) : ((rSq / 1) / ((1 - rSq) / df));
+    var pF = perfectFit ? (slope === 0 ? 1 : 0) : _pF(F, 1, df);
+    var ci95Slope = (perfectFit || !_isNum(crit)) ? [slope, slope] : [slope - crit * seSlope, slope + crit * seSlope];
     return {
       test: 'Linear regression',
       n: n, slope: slope, intercept: intercept,
@@ -592,7 +675,8 @@ window.StemLab = window.StemLab || {
       t: t, df: df, p: p,
       F: F, pF: pF,
       rSquared: rSq, adjRSquared: adjRSq,
-      ci95Slope: [slope - crit * seSlope, slope + crit * seSlope],
+      perfectFit: perfectFit,
+      ci95Slope: ci95Slope,
       equation: 'ŷ = ' + slope.toFixed(3) + 'x + ' + intercept.toFixed(3),
       formula: 'b = Σ(xᵢ - x̄)(yᵢ - ȳ) / Σ(xᵢ - x̄)²',
       formulaPlugged: 'b = ' + num.toFixed(2) + ' / ' + denom.toFixed(2),
@@ -861,9 +945,9 @@ window.StemLab = window.StemLab || {
   // TIER B — Research methods extensions
   // ──────────────────────────────────────────────────────────────────
 
-  // ── Two-way ANOVA (between-subjects, balanced design) ──
+  // ── Two-way ANOVA (between-subjects: balanced orthogonal SS + unbalanced Type-III SS) ──
   // data = { matrix: [[cell_A1B1, cell_A1B2, ...], [cell_A2B1, ...]], factorAName, factorBName }
-  // Each cell is an array of values.
+  // Each cell is an array of values. Self-contained (only needs _clean, mean, _pF in scope).
   function anova_twoWay(matrix, factorAName, factorBName) {
     if (!matrix || matrix.length < 2 || !matrix[0] || matrix[0].length < 2) {
       return { error: 'Need at least a 2×2 design.' };
@@ -872,11 +956,15 @@ window.StemLab = window.StemLab || {
     var grandSum = 0, grandN = 0;
     var rowSums = new Array(rows).fill(0), rowNs = new Array(rows).fill(0);
     var colSums = new Array(cols).fill(0), colNs = new Array(cols).fill(0);
-    var cellMeans = [], cellNs = [];
+    var cellMeans = [], cellNs = [], cellVals = [];
     for (var i = 0; i < rows; i++) {
-      cellMeans[i] = []; cellNs[i] = [];
+      if (!matrix[i] || matrix[i].length !== cols) {
+        return { error: 'Two-way ANOVA table must be rectangular (every row needs the same number of columns).' };
+      }
+      cellMeans[i] = []; cellNs[i] = []; cellVals[i] = [];
       for (var j = 0; j < cols; j++) {
         var cell = _clean(matrix[i][j] || []);
+        cellVals[i][j] = cell;
         var cm = cell.length ? mean(cell) : NaN;
         cellMeans[i][j] = cm; cellNs[i][j] = cell.length;
         for (var k = 0; k < cell.length; k++) {
@@ -887,51 +975,149 @@ window.StemLab = window.StemLab || {
       }
     }
     if (grandN === 0) return { error: 'No data.' };
-    var grandMean = grandSum / grandN;
-    // SS calculations
-    var ssA = 0;  // factor A (rows) main effect
-    for (var i2 = 0; i2 < rows; i2++) {
-      if (rowNs[i2] > 0) ssA += rowNs[i2] * Math.pow(rowSums[i2] / rowNs[i2] - grandMean, 2);
-    }
-    var ssB = 0;  // factor B (cols) main effect
-    for (var j2 = 0; j2 < cols; j2++) {
-      if (colNs[j2] > 0) ssB += colNs[j2] * Math.pow(colSums[j2] / colNs[j2] - grandMean, 2);
-    }
-    var ssWithin = 0, ssAB = 0;
-    for (var i3 = 0; i3 < rows; i3++) {
-      for (var j3 = 0; j3 < cols; j3++) {
-        var cell3 = _clean(matrix[i3][j3] || []);
-        var cm3 = cellMeans[i3][j3];
-        if (!isFinite(cm3)) continue;
-        var rowMean = rowSums[i3] / rowNs[i3];
-        var colMean = colSums[j3] / colNs[j3];
-        ssAB += cell3.length * Math.pow(cm3 - rowMean - colMean + grandMean, 2);
-        cell3.forEach(function(v) { ssWithin += (v - cm3) * (v - cm3); });
+    var firstN = cellNs[0][0], isBalanced = true;
+    for (var ci = 0; ci < rows; ci++) {
+      for (var cj = 0; cj < cols; cj++) {
+        if (cellNs[ci][cj] < 1) return { error: 'Every cell in a two-way ANOVA needs at least 1 observation.' };
+        if (cellNs[ci][cj] !== firstN) isBalanced = false;
       }
     }
-    var ssTotal = ssA + ssB + ssAB + ssWithin;
     var dfA = rows - 1, dfB = cols - 1, dfAB = dfA * dfB, dfW = grandN - rows * cols;
-    if (dfW <= 0) return { error: 'Not enough data per cell (need >1 observation in each cell).' };
-    var msA = ssA / dfA, msB = ssB / dfB, msAB = ssAB / dfAB, msW = ssWithin / dfW;
+    if (dfW <= 0) return { error: 'Not enough data per cell (need >1 observation in at least one cell).' };
+    var grandMean = grandSum / grandN;
+    var ssWithin = 0, ssTotalObs = 0;
+    for (var wi = 0; wi < rows; wi++) {
+      for (var wj = 0; wj < cols; wj++) {
+        var cv = cellVals[wi][wj], cMean = cellMeans[wi][wj];
+        for (var wk = 0; wk < cv.length; wk++) {
+          ssWithin += (cv[wk] - cMean) * (cv[wk] - cMean);
+          ssTotalObs += (cv[wk] - grandMean) * (cv[wk] - grandMean);
+        }
+      }
+    }
+    var msW = ssWithin / dfW;
+    if (msW <= 0 || ssWithin <= 1e-12 * Math.max(1, ssTotalObs)) {
+      return { error: 'Zero within-cell variance — F statistics are undefined.' };
+    }
+    var ssA = 0, ssB = 0, ssAB = 0, ssTotal = ssTotalObs;
+    if (isBalanced) {
+      for (var i2 = 0; i2 < rows; i2++) {
+        ssA += rowNs[i2] * Math.pow(rowSums[i2] / rowNs[i2] - grandMean, 2);
+      }
+      for (var j2 = 0; j2 < cols; j2++) {
+        ssB += colNs[j2] * Math.pow(colSums[j2] / colNs[j2] - grandMean, 2);
+      }
+      for (var i3 = 0; i3 < rows; i3++) {
+        for (var j3 = 0; j3 < cols; j3++) {
+          var rowMean = rowSums[i3] / rowNs[i3];
+          var colMean = colSums[j3] / colNs[j3];
+          ssAB += cellNs[i3][j3] * Math.pow(cellMeans[i3][j3] - rowMean - colMean + grandMean, 2);
+        }
+      }
+      ssTotal = ssA + ssB + ssAB + ssWithin;
+    } else {
+      // Exact Type-III (marginal) Sums of Squares via effect-coded cell-means OLS:
+      // SS_III(S) = beta_S' * [((X'X)^-1)_{S,S}]^-1 * beta_S
+      var _invLocal = function(m) {
+        var n = m.length, aug = [];
+        for (var r = 0; r < n; r++) {
+          aug[r] = m[r].slice();
+          for (var c = 0; c < n; c++) aug[r].push(r === c ? 1 : 0);
+        }
+        for (var col = 0; col < n; col++) {
+          var pivRow = col;
+          for (var r2 = col + 1; r2 < n; r2++) {
+            if (Math.abs(aug[r2][col]) > Math.abs(aug[pivRow][col])) pivRow = r2;
+          }
+          if (Math.abs(aug[pivRow][col]) < 1e-12) return null;
+          var tmp = aug[col]; aug[col] = aug[pivRow]; aug[pivRow] = tmp;
+          var piv = aug[col][col];
+          for (var c2 = 0; c2 < 2 * n; c2++) aug[col][c2] /= piv;
+          for (var r3 = 0; r3 < n; r3++) {
+            if (r3 === col) continue;
+            var f = aug[r3][col];
+            for (var c3 = 0; c3 < 2 * n; c3++) aug[r3][c3] -= f * aug[col][c3];
+          }
+        }
+        var out = [];
+        for (var r4 = 0; r4 < n; r4++) out[r4] = aug[r4].slice(n);
+        return out;
+      };
+      var pDim = rows * cols;
+      var XtX = [], Xty = [];
+      for (var p0 = 0; p0 < pDim; p0++) {
+        XtX[p0] = new Array(pDim).fill(0);
+        Xty[p0] = 0;
+      }
+      for (var ri = 0; ri < rows; ri++) {
+        for (var cj2 = 0; cj2 < cols; cj2++) {
+          var aCode = [];
+          for (var ar = 0; ar < dfA; ar++) aCode.push(ri === rows - 1 ? -1 : (ri === ar ? 1 : 0));
+          var bCode = [];
+          for (var bc = 0; bc < dfB; bc++) bCode.push(cj2 === cols - 1 ? -1 : (cj2 === bc ? 1 : 0));
+          var xRow = [1].concat(aCode, bCode);
+          for (var ar2 = 0; ar2 < dfA; ar2++) {
+            for (var bc2 = 0; bc2 < dfB; bc2++) xRow.push(aCode[ar2] * bCode[bc2]);
+          }
+          var nCell = cellNs[ri][cj2], sumCell = nCell * cellMeans[ri][cj2];
+          for (var u = 0; u < pDim; u++) {
+            Xty[u] += xRow[u] * sumCell;
+            for (var v = 0; v < pDim; v++) XtX[u][v] += nCell * xRow[u] * xRow[v];
+          }
+        }
+      }
+      var C = _invLocal(XtX);
+      if (!C) return { error: 'Two-way ANOVA design matrix is singular.' };
+      var beta = new Array(pDim).fill(0);
+      for (var u2 = 0; u2 < pDim; u2++) {
+        for (var v2 = 0; v2 < pDim; v2++) beta[u2] += C[u2][v2] * Xty[v2];
+      }
+      var _quadType3 = function(startIdx, len) {
+        var subC = [], subB = [];
+        for (var a1 = 0; a1 < len; a1++) {
+          subB.push(beta[startIdx + a1]);
+          subC[a1] = [];
+          for (var a2 = 0; a2 < len; a2++) subC[a1][a2] = C[startIdx + a1][startIdx + a2];
+        }
+        var invSub = _invLocal(subC);
+        if (!invSub) return NaN;
+        var qVal = 0;
+        for (var q1 = 0; q1 < len; q1++) {
+          for (var q2 = 0; q2 < len; q2++) qVal += subB[q1] * invSub[q1][q2] * subB[q2];
+        }
+        return Math.max(0, qVal);
+      };
+      ssA = _quadType3(1, dfA);
+      ssB = _quadType3(1 + dfA, dfB);
+      ssAB = _quadType3(1 + dfA + dfB, dfAB);
+    }
+    var msA = ssA / dfA, msB = ssB / dfB, msAB = ssAB / dfAB;
     var fA = msA / msW, fB = msB / msW, fAB = msAB / msW;
     var pA = _pF(fA, dfA, dfW), pB = _pF(fB, dfB, dfW), pAB = _pF(fAB, dfAB, dfW);
     return {
       test: 'Two-way ANOVA',
       factorA: factorAName || 'Factor A', factorB: factorBName || 'Factor B',
       n: grandN, rows: rows, cols: cols,
+      balanced: isBalanced, unbalanced: !isBalanced,
+      ssMethod: isBalanced ? 'balanced' : 'Type III',
+      designNote: isBalanced ? null : 'Unbalanced cell sizes detected — computed Type-III (marginal) sums of squares (non-orthogonal, so SS_A + SS_B + SS_AB + SS_within need not equal SS_total).',
       ssA: ssA, ssB: ssB, ssAB: ssAB, ssWithin: ssWithin, ssTotal: ssTotal,
       dfA: dfA, dfB: dfB, dfAB: dfAB, dfWithin: dfW,
       msA: msA, msB: msB, msAB: msAB, msWithin: msW,
       fA: fA, fB: fB, fAB: fAB,
       pA: pA, pB: pB, pAB: pAB,
-      etaSqA: ssA / ssTotal, etaSqB: ssB / ssTotal, etaSqAB: ssAB / ssTotal,
-      partialEtaSqA: ssA / (ssA + ssWithin),
-      partialEtaSqB: ssB / (ssB + ssWithin),
-      partialEtaSqAB: ssAB / (ssAB + ssWithin),
+      etaSqA: ssTotal > 0 ? ssA / ssTotal : 0,
+      etaSqB: ssTotal > 0 ? ssB / ssTotal : 0,
+      etaSqAB: ssTotal > 0 ? ssAB / ssTotal : 0,
+      partialEtaSqA: (ssA + ssWithin) > 0 ? ssA / (ssA + ssWithin) : 0,
+      partialEtaSqB: (ssB + ssWithin) > 0 ? ssB / (ssB + ssWithin) : 0,
+      partialEtaSqAB: (ssAB + ssWithin) > 0 ? ssAB / (ssAB + ssWithin) : 0,
       cellMeans: cellMeans, cellNs: cellNs,
       // Composite p (the "main" verdict — interaction takes precedence)
       p: pAB,
-      formula: 'Variance partitioned: SS_total = SS_A + SS_B + SS_AB + SS_within'
+      formula: isBalanced
+        ? 'Variance partitioned: SS_total = SS_A + SS_B + SS_AB + SS_within'
+        : 'Type-III (marginal) SS via effect-coded OLS (unbalanced cell sizes)'
     };
   }
 
@@ -1112,30 +1298,85 @@ window.StemLab = window.StemLab || {
     return inv;
   }
 
+  // Tie-sum helper: Σ(t_k³ - t_k) over tied value groups
+  function _tieCubeSum(arr) {
+    var sorted = arr.slice().sort(function(a, b) { return a - b; });
+    var sumT = 0, i = 0;
+    while (i < sorted.length) {
+      var j = i + 1;
+      while (j < sorted.length && sorted[j] === sorted[i]) j++;
+      var cnt = j - i;
+      if (cnt > 1) sumT += cnt * cnt * cnt - cnt;
+      i = j;
+    }
+    return sumT;
+  }
+
+  // Exact two-tailed Mann-Whitney U p-value for untied small samples (n1, n2 <= 10)
+  function _mannWhitneyExactP(n1, n2, U) {
+    var N = n1 + n2, maxU = n1 * n2;
+    var dp = [];
+    for (var k = 0; k <= n1; k++) dp.push(new Array(maxU + 1).fill(0));
+    dp[0][0] = 1;
+    for (var item = 0; item < N; item++) {
+      var kMax = Math.min(item + 1, n1);
+      for (var k2 = kMax; k2 >= 1; k2--) {
+        var add = item - (k2 - 1);
+        var prevRow = dp[k2 - 1], curRow = dp[k2];
+        for (var u = maxU; u >= add; u--) {
+          if (prevRow[u - add]) curRow[u] += prevRow[u - add];
+        }
+      }
+    }
+    var total = 0, tailCount = 0, uCut = Math.floor(U + 1e-9);
+    for (var u2 = 0; u2 <= maxU; u2++) {
+      total += dp[n1][u2];
+      if (u2 <= uCut || u2 >= maxU - uCut) tailCount += dp[n1][u2];
+    }
+    return total > 0 ? Math.min(1, tailCount / total) : 1;
+  }
+
   // ── Mann-Whitney U test (independent samples, non-parametric) ──
   function mannWhitneyU(a, b) {
     var x = _clean(a), y = _clean(b);
     if (x.length < 2 || y.length < 2) return { error: 'Each group needs ≥2 values.' };
-    var n1 = x.length, n2 = y.length;
+    var n1 = x.length, n2 = y.length, N = n1 + n2;
     var combined = x.concat(y);
     var ranks = _ranks(combined);
+    var tieSum = _tieCubeSum(combined);
+    var tieFactor = N > 1 ? Math.max(0, 1 - tieSum / (N * N * N - N)) : 1;
     var R1 = 0;
     for (var i = 0; i < n1; i++) R1 += ranks[i];
     var U1 = R1 - n1 * (n1 + 1) / 2;
     var U2 = n1 * n2 - U1;
     var U = Math.min(U1, U2);
-    // Normal approximation (good for n > 8)
     var meanU = n1 * n2 / 2;
-    var sdU = Math.sqrt(n1 * n2 * (n1 + n2 + 1) / 12);
-    var z = (U - meanU) / sdU;
-    var p = window.jStat ? 2 * (1 - window.jStat.normal.cdf(Math.abs(z), 0, 1)) : NaN;
+    var varU = (n1 * n2 * (N + 1) / 12) * tieFactor;
+    var sdU = varU > 0 ? Math.sqrt(varU) : 0;
+    // Continuity-corrected z-score
+    var diffU = Math.abs(U - meanU);
+    var zMag = sdU > 0 ? Math.max(0, diffU - 0.5) / sdU : 0;
+    var z = U <= meanU ? -zMag : zMag;
+    var usedExact = false;
+    var p;
+    if (sdU === 0) {
+      p = 1;
+    } else if (n1 <= 10 && n2 <= 10 && tieSum === 0) {
+      p = _mannWhitneyExactP(n1, n2, U);
+      usedExact = true;
+    } else {
+      p = Math.max(0, Math.min(1, 2 * (1 - _stdNormalCdf(zMag))));
+    }
     var rRankBiserial = 1 - (2 * U) / (n1 * n2);  // Cliff's delta-style effect size
     return {
       test: 'Mann-Whitney U test',
       n1: n1, n2: n2, U: U, U1: U1, U2: U2,
       z: z, p: p,
+      exact: usedExact,
+      tieCorrection: tieFactor,
+      hasTies: tieSum > 0,
       rankBiserial: rRankBiserial,
-      formula: 'U = R₁ - n₁(n₁+1)/2;  z = (U - μ_U) / σ_U'
+      formula: 'U = R₁ - n₁(n₁+1)/2;  z = (|U - μ_U| - 0.5) / σ_U (tie-corrected)'
     };
   }
 
@@ -1146,8 +1387,10 @@ window.StemLab = window.StemLab || {
     var diffs = paired.differences.filter(function(d) { return d !== 0; });
     var n = diffs.length;
     if (diffs.length < 2) return { error: 'Need ≥2 non-zero paired differences.' };
-    n = diffs.length;
-    var absRanks = _ranks(diffs.map(Math.abs));
+    var absDiffs = diffs.map(Math.abs);
+    var absRanks = _ranks(absDiffs);
+    var tieSum = _tieCubeSum(absDiffs);
+    var tieFactor = n > 1 ? Math.max(0, 1 - tieSum / (n * n * n - n)) : 1;
     var Wplus = 0, Wminus = 0;
     for (var i2 = 0; i2 < n; i2++) {
       if (diffs[i2] > 0) Wplus += absRanks[i2];
@@ -1155,16 +1398,43 @@ window.StemLab = window.StemLab || {
     }
     var W = Math.min(Wplus, Wminus);
     var meanW = n * (n + 1) / 4;
-    var sdW = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24);
-    var z = (W - meanW) / sdW;
-    var p = window.jStat ? 2 * (1 - window.jStat.normal.cdf(Math.abs(z), 0, 1)) : NaN;
+    var varW = n * (n + 1) * (2 * n + 1) / 24 - tieSum / 48;
+    var sdW = varW > 0 ? Math.sqrt(varW) : 0;
+    var diffW = Math.abs(W - meanW);
+    var zMag = sdW > 0 ? Math.max(0, diffW - 0.5) / sdW : 0;
+    var z = W <= meanW ? -zMag : zMag;
+    var usedExact = false;
+    var p;
+    if (sdW === 0) {
+      p = 1;
+    } else if (n <= 10) {
+      // Exact two-tailed permutation over all 2^n sign assignments (handles ties cleanly)
+      var totalRankSum = n * (n + 1) / 2;
+      var totalMasks = 1 << n;
+      var extreme = 0;
+      for (var mask = 0; mask < totalMasks; mask++) {
+        var wp = 0;
+        for (var bit = 0; bit < n; bit++) {
+          if (mask & (1 << bit)) wp += absRanks[bit];
+        }
+        var wMin = Math.min(wp, totalRankSum - wp);
+        if (wMin <= W + 1e-9) extreme++;
+      }
+      p = Math.min(1, extreme / totalMasks);
+      usedExact = true;
+    } else {
+      p = Math.max(0, Math.min(1, 2 * (1 - _stdNormalCdf(zMag))));
+    }
     var rRankBiserial = (Wplus - Wminus) / (n * (n + 1) / 2);
     return {
       test: 'Wilcoxon signed-rank test',
       n: n, W: W, Wplus: Wplus, Wminus: Wminus,
       z: z, p: p,
+      exact: usedExact,
+      tieCorrection: tieFactor,
+      hasTies: tieSum > 0,
       rankBiserial: rRankBiserial,
-      formula: 'W = min(W₊, W₋);  z = (W - μ_W) / σ_W'
+      formula: 'W = min(W₊, W₋);  z = (|W - μ_W| - 0.5) / σ_W (tie-corrected)'
     };
   }
 
@@ -1177,28 +1447,80 @@ window.StemLab = window.StemLab || {
     cleaned.forEach(function(g) { combined = combined.concat(g); });
     var N = combined.length;
     var ranks = _ranks(combined);
+    var tieSum = _tieCubeSum(combined);
+    var tieFactor = N > 1 ? Math.max(0, 1 - tieSum / (N * N * N - N)) : 1;
     var groupRankSums = [];
+    var groupNs = cleaned.map(function(g) { return g.length; });
     var idx = 0;
     for (var i = 0; i < k; i++) {
       var sumR = 0;
       for (var j = 0; j < cleaned[i].length; j++) sumR += ranks[idx++];
       groupRankSums.push(sumR);
     }
-    var H = 0;
-    for (var i2 = 0; i2 < k; i2++) {
-      H += (groupRankSums[i2] * groupRankSums[i2]) / cleaned[i2].length;
-    }
-    H = (12 / (N * (N + 1))) * H - 3 * (N + 1);
     var df = k - 1;
-    var p = _pChiSq(H, df);
+    var Hraw = 0;
+    for (var i2 = 0; i2 < k; i2++) {
+      Hraw += (groupRankSums[i2] * groupRankSums[i2]) / groupNs[i2];
+    }
+    Hraw = (12 / (N * (N + 1))) * Hraw - 3 * (N + 1);
+    var H = tieFactor > 0 ? Math.max(0, Hraw / tieFactor) : 0;
+    var usedExact = false;
+    var p;
+    if (tieFactor <= 0) {
+      p = 1;
+    } else {
+      // Exact small-n permutation when N <= 10 and multinomial partitions <= 5000
+      var totalPerms = 1;
+      var remN = N;
+      for (var gi = 0; gi < k; gi++) {
+        var gn = groupNs[gi];
+        for (var m = 1; m <= gn; m++) {
+          totalPerms = totalPerms * (remN - m + 1) / m;
+        }
+        remN -= gn;
+      }
+      if (N <= 10 && totalPerms <= 5000) {
+        var extremeH = 0, totalH = 0;
+        var curSums = new Array(k).fill(0);
+        var remCap = groupNs.slice();
+        var recKW = function(pos) {
+          if (pos === N) {
+            totalH++;
+            var hVal = 0;
+            for (var g2 = 0; g2 < k; g2++) hVal += (curSums[g2] * curSums[g2]) / groupNs[g2];
+            hVal = ((12 / (N * (N + 1))) * hVal - 3 * (N + 1)) / tieFactor;
+            if (hVal >= H - 1e-9) extremeH++;
+            return;
+          }
+          var rk = ranks[pos];
+          for (var g3 = 0; g3 < k; g3++) {
+            if (remCap[g3] > 0) {
+              remCap[g3]--;
+              curSums[g3] += rk;
+              recKW(pos + 1);
+              curSums[g3] -= rk;
+              remCap[g3]++;
+            }
+          }
+        };
+        recKW(0);
+        p = totalH > 0 ? Math.min(1, extremeH / totalH) : _pChiSq(H, df);
+        usedExact = true;
+      } else {
+        p = _pChiSq(H, df);
+      }
+    }
     var etaSqH = N > k ? (H - k + 1) / (N - k) : 0;  // approximate η²H
     return {
       test: 'Kruskal-Wallis H test',
-      k: k, N: N, H: H, df: df, p: p,
+      k: k, N: N, H: H, Hraw: Hraw, df: df, p: p,
+      exact: usedExact,
+      tieCorrection: tieFactor,
+      hasTies: tieSum > 0,
       etaSquaredH: Math.max(0, etaSqH),
-      groupNs: cleaned.map(function(g) { return g.length; }),
+      groupNs: groupNs,
       groupRankSums: groupRankSums,
-      formula: 'H = [12 / (N(N+1))] · Σ(Rᵢ²/nᵢ) - 3(N+1)'
+      formula: 'H = ([12 / (N(N+1))] · Σ(Rᵢ²/nᵢ) - 3(N+1)) / [1 - Σ(t³-t)/(N³-N)]'
     };
   }
 
@@ -1246,7 +1568,6 @@ window.StemLab = window.StemLab || {
     return { error: 'Specify what to solve for: solve=n, solve=power, or solve=d.' };
   }
   function powerCorrelation(opts) {
-    if (!window.jStat) return { error: 'jStat library required.' };
     opts = opts || {};
     var r = Number(opts.r), alpha = opts.alpha == null ? 0.05 : Number(opts.alpha);
     var power = opts.power == null ? 0.8 : Number(opts.power);
@@ -1257,10 +1578,10 @@ window.StemLab = window.StemLab || {
       }
       var bad = _powerInputError(Math.abs(r), alpha, power);
       if (bad) return { error: bad };
-      // Fisher z transform
+      // Fisher z transform (offline-native via exact pure-JS _stdNormalInv)
       var zr = 0.5 * Math.log((1 + r) / (1 - r));
-      var zAlpha = window.jStat.normal.inv(1 - alpha / 2, 0, 1);
-      var zBeta = window.jStat.normal.inv(power, 0, 1);
+      var zAlpha = _stdNormalInv(1 - alpha / 2);
+      var zBeta = _stdNormalInv(power);
       var n_req = Math.ceil(Math.pow((zAlpha + zBeta) / zr, 2) + 3);
       if (!isFinite(n_req) || n_req < 4) return { error: 'Unable to compute sample size for these parameters.' };
       return { n: n_req, r: r, alpha: alpha, power: power };
@@ -1465,12 +1786,11 @@ window.StemLab = window.StemLab || {
   function ciMean(arr, level) {
     var x = _clean(arr);
     if (x.length < 2) return { error: 'Need ≥2 values.' };
-    if (!window.jStat) return { error: 'jStat library required for CIs.' };
     level = level || 0.95;
     var alpha = 1 - level;
     var n = x.length, m = mean(x), sd = stdDev(x), se = sd / Math.sqrt(n);
     var df = n - 1;
-    var crit = window.jStat.studentt.inv(1 - alpha / 2, df);
+    var crit = _tCrit(df, alpha);
     return { n: n, mean: m, sd: sd, se: se, df: df, level: level, ci: [m - crit * se, m + crit * se] };
   }
 
@@ -2800,14 +3120,28 @@ window.StemLab = window.StemLab || {
     sensitivityData: _sensitivityData,
     ttestOneSample: ttest_oneSample,
     ttestPaired: ttest_paired,
+    ttestIndependent: ttest_independent,
+    anovaOneWay: anova_oneWay,
+    anovaTwoWay: anova_twoWay,
+    anovaRepeatedMeasures: anova_repeatedMeasures,
     pearson: pearson,
     linearRegression: linearRegression,
+    mannWhitneyU: mannWhitneyU,
     wilcoxonSignedRank: wilcoxonSignedRank,
+    kruskalWallis: kruskalWallis,
+    ciMean: ciMean,
     powerANOVA: powerANOVA,
     powerChiSquare: powerChiSquare,
     powerTTest: powerTTest_independent,
+    powerCorrelation: powerCorrelation,
     powerNoncentralT: _powerNoncentralT,
     nctCdf: _nctCdf,
+    pTwoTailedT: _pTwoTailedT,
+    pOneTailedT: _pOneTailedT,
+    pF: _pF,
+    pChiSq: _pChiSq,
+    tCrit: _tCrit,
+    zCrit: _zCrit,
     tCritOffline: _tCritOffline,
     tTwoTailedPOffline: _tTwoTailedPOffline,
     bootstrapCI: bootstrapCI,
@@ -2835,12 +3169,96 @@ window.StemLab = window.StemLab || {
   });
   window.__StatsLabCore = __statsLabEngine;
 
+  var slStudy = {
+      attr: 'data-statslab-3d', rot: { x: 20, y: -22 }, fov: 32, fitSlack: 1.2,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071224, hc ? 0 : 0x16294a);
+        shade(0, -1.15, 0, 4.4, 3.0, 0.5);
+        var x0m = m.xMin, x1m = m.xMax, xs = Math.max(0.1, x1m - x0m);
+        var xMap = function(xv) { return ((xv - x0m) / xs - 0.5) * 5.8; };
+        var yScale = 5.2;
+        var yBase = -1.05;
+        var base = new T.Mesh(new T.BoxGeometry(6.2, 0.08, 2.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0e223a, roughness: 0.88 }));
+        base.position.set(0, yBase - 0.04, 0); S.model.add(base);
+        var pdf = function(x, mu) { var z = x - mu; return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI); };
+        var drawBell = function(mu, zOff, inHex, outHex, rimHex) {
+          var n = 80, inV = [], outV = [], crest = [];
+          for (var i = 0; i < n; i++) {
+            var xa = x0m + (i / n) * xs, xb = x0m + ((i + 1) / n) * xs, xm = (xa + xb) / 2;
+            var ya = yBase + pdf(xa, mu) * yScale, yb = yBase + pdf(xb, mu) * yScale;
+            var pa = xMap(xa), pb = xMap(xb);
+            var isOut = Math.abs(xm) >= m.crit;
+            var arr = isOut ? outV : inV;
+            arr.push(pa, yBase, zOff, pb, yBase, zOff, pb, yb, zOff, pa, yBase, zOff, pb, yb, zOff, pa, ya, zOff);
+            crest.push(new T.Vector3(pa, ya, zOff));
+            if (i === n - 1) crest.push(new T.Vector3(pb, yb, zOff));
+          }
+          [[inV, inHex, 0.50], [outV, outHex, 0.72]].forEach(function(pair) {
+            if (!pair[0].length) return;
+            var gBuf = new T.BufferGeometry(); gBuf.setAttribute('position', new T.Float32BufferAttribute(pair[0], 3)); gBuf.computeVertexNormals();
+            S.model.add(new T.Mesh(gBuf, new T.MeshStandardMaterial({ color: pair[1], emissive: pair[1], emissiveIntensity: 0.25, transparent: true, opacity: hc ? 0.78 : pair[2], side: T.DoubleSide, depthWrite: false })));
+          });
+          if (T.TubeGeometry && T.CatmullRomCurve3) {
+            S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(crest), 64, 0.042, 8, false), new T.MeshStandardMaterial({ color: rimHex, emissive: rimHex, emissiveIntensity: 0.45, roughness: 0.25 })));
+          }
+        };
+        // H0 behind (z = -0.56): slate-indigo inside, crimson α/2 tails outside ±crit
+        drawBell(0, -0.56, hc ? 0x888888 : 0x64748b, hc ? 0xff4444 : 0xef4444, hc ? 0xffffff : 0xcbd5e1);
+        // H1 in front (z = +0.56): sky-blue β inside, emerald Power outside ±crit
+        drawBell(m.ncp, 0.56, hc ? 0x00ffff : 0x3b82f6, hc ? 0x00ff00 : 0x10b981, hc ? 0xffff00 : 0xfbbf24);
+        // Translucent vertical critical cutoff glass walls at ±crit
+        if (m.critIn) {
+          [-m.crit, m.crit].forEach(function(cv) {
+            var wall = new T.Mesh(new T.BoxGeometry(0.035, 2.35, 1.95), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf59e0b, emissive: hc ? 0x444400 : 0xb45309, emissiveIntensity: 0.32, transparent: true, opacity: hc ? 0.48 : 0.26, depthWrite: false }));
+            wall.position.set(xMap(cv), yBase + 1.18, 0); S.model.add(wall);
+          });
+        }
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lH0 = mkLbl(T, 'H₀ (null)', { pos: [xMap(0), yBase + 2.38, -0.56], color: '#e2e8f0', border: '#94a3b8', height: 0.23, hc: hc });
+          var lH1 = mkLbl(T, 'H₁ · Power ' + (m.power * 100).toFixed(0) + '%', { pos: [xMap(Math.min(x1m - 0.8, Math.max(x0m + 0.8, m.ncp))), yBase + 2.38, 0.56], color: '#a7f3d0', border: '#10b981', height: 0.23, hc: hc });
+          if (lH0) S.model.add(lH0); if (lH1) S.model.add(lH1);
+          if (m.critIn) {
+            var lC = mkLbl(T, '+crit ' + m.crit.toFixed(2), { pos: [xMap(m.crit), yBase + 1.95, 1.15], color: '#fde68a', border: '#f59e0b', height: 0.2, hc: hc });
+            if (lC) S.model.add(lC);
+          }
+        }
+        S.target.set(0, 0.08, 0);
+        S.fitPts = [
+          new T.Vector3(-3.2, -1.2, -1.35), new T.Vector3(3.2, -1.2, 1.35),
+          new T.Vector3(-3.1, 1.62, 1.3), new T.Vector3(3.1, 1.62, -1.3)
+        ];
+      }
+    };
+  function StatsLabPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-statslab-export': 'sheet',
+      'data-sl-focusable': 'true',
+      className: p.className,
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: p.style
+    }, p.label);
+  }
+
   window.StemLab.registerTool('statsLab', {
     icon: '\uD83D\uDCF6',
     label: 'Statistics Lab',
     desc: 'Inferential statistics: t-tests, ANOVA, correlation, regression, chi-square, non-parametric, power analysis. AP Psych / AP Bio focus. Transparent computation, plain-English results, APA write-ups, AI interpretation grader.',
     color: 'indigo',
     category: 'math',
+    themeMode: 'native',
     _engine: __statsLabEngine,
     questHooks: [
       { id: 'sl_first_test', label: 'Run your first hypothesis test', icon: '📊',
@@ -3343,21 +3761,37 @@ window.StemLab = window.StemLab || {
         });
       }
 
-      // jStat preload — fire once on mount so first test is instant
+      // jStat preload — optional enhancement for Tukey HSD; core inferential math is 100% pure-JS offline-native
       React.useEffect(function() {
         _ensureJStat();
       }, []);
+
+      // Responsive SVG container observer (ResizeObserver tracks [data-sl-fig] widths cleanly)
+      var _slRootRef = React.useRef(null);
+      React.useEffect(function() {
+        var rootEl = _slRootRef.current;
+        if (!rootEl || typeof ResizeObserver !== 'function') return;
+        var ro = new ResizeObserver(function(entries) {
+          for (var ei = 0; ei < entries.length; ei++) {
+            var target = entries[ei].target;
+            var rect = entries[ei].contentRect;
+            if (!target || !rect) continue;
+            var w = Math.round(rect.width);
+            if (w > 0) target.setAttribute('data-sl-width', String(w));
+          }
+        });
+        ro.observe(rootEl);
+        var figs = rootEl.querySelectorAll ? rootEl.querySelectorAll('[data-sl-fig]') : [];
+        for (var fi = 0; fi < figs.length; fi++) ro.observe(figs[fi]);
+        return function() { ro.disconnect(); };
+      }, [d.mode, d.selectedTest, d.lastTestType, d.powerLabView]);
 
       // ── Run a test ──
       // excludeOutliers: when true, strip 1.5×IQR outliers from the relevant
       // arrays before running. Used by the "Re-run minus outliers" button.
       function runTest(testType, excludeOutliers) {
-        return _ensureJStat().then(function(ok) {
+        return _ensureJStat().then(function() {
           if (!_mountedRef.current) return;
-          if (!ok) {
-            if (addToast) addToast(t('stem.statslab.toast_jstat_load_failed', 'Stats library failed to load — check connection.'), 'error');
-            return;
-          }
           var result = null;
           // Sensitivity analyses remove only observations used by this test.
           // Paired and repeated-measures designs always remove complete rows.
@@ -3687,6 +4121,7 @@ window.StemLab = window.StemLab || {
       };
       var isReduceMotion = _slReducedMotion();
       return h('div', {
+        ref: _slRootRef,
         className: 'statslab-tool-shell',
         'data-reduce-motion': isReduceMotion ? 'true' : undefined,
         style: {
@@ -3725,7 +4160,62 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'sl-hero-pills', 'aria-label': __alloT('stem.statslab.hero_telemetry_aria', 'Active analysis telemetry') },
             h('span', { className: 'sl-telemetry-pill' }, __alloT('stem.statslab.pill_stage', 'Stage'), ' ', h('strong', null, analysisStage + '/4')),
             h('span', { className: 'sl-telemetry-pill' }, __alloT('stem.statslab.pill_alpha', 'α'), ' ', h('strong', null, '0.05')),
-            h('span', { className: 'sl-telemetry-pill' }, __alloT('stem.statslab.pill_runs', 'Tests'), ' ', h('strong', null, String((typeof d.testsRun === 'number' && isFinite(d.testsRun)) ? d.testsRun : 0)))
+            h('span', { className: 'sl-telemetry-pill' }, __alloT('stem.statslab.pill_runs', 'Tests'), ' ', h('strong', null, String((typeof d.testsRun === 'number' && isFinite(d.testsRun)) ? d.testsRun : 0))),
+            h(StatsLabPrintSheetBtn, {
+              React: React,
+              className: 'sl-telemetry-pill',
+              ariaLabel: __alloT('stem.statslab.export_lab_sheet_aria', 'Export printable zero-PII Statistics Lab Sheet HTML'),
+              label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.statslab.export_lab_sheet', 'Lab Sheet (.html)'),
+              style: { minHeight: 44, cursor: 'pointer', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 5 },
+              onExport: function() {
+                var esc = function(s) {
+                  return String(s == null ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                };
+                var runs = (typeof d.testsRun === 'number' && isFinite(d.testsRun)) ? d.testsRun : 0;
+                var lr = d.lastResult && typeof d.lastResult === 'object' ? d.lastResult : null;
+                var lastSummary = lr
+                  ? ('Test: ' + String(d.lastTestType || d.selectedTest || 'Analysis') + (typeof lr.p === 'number' && isFinite(lr.p) ? (' \u00B7 p = ' + lr.p.toFixed(4)) : '') + (typeof lr.stat === 'number' && isFinite(lr.stat) ? (' \u00B7 stat = ' + lr.stat.toFixed(3)) : ''))
+                  : 'No test run recorded yet';
+                var metaRows = [
+                  ['Active Workspace Mode', String(d.mode || 'home')],
+                  ['Evidence Stage', String(analysisStage) + ' / 4'],
+                  ['Selected Statistical Test', String(d.selectedTest || 'Not selected yet')],
+                  ['Sample Dataset', String(d.sampleId || 'Custom / none')],
+                  ['Significance Threshold (\u03B1)', String((d.powerInputs && d.powerInputs.alpha) || 0.05)],
+                  ['Hypothesis Tests Run', String(runs)],
+                  ['Latest Numeric Output', lastSummary]
+                ].map(function(r) {
+                  return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                }).join('');
+                var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                  '<meta name="referrer" content="no-referrer"><title>Statistics Lab Sheet</title>' +
+                  '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#3730a3;margin:0 0 6px;}h2{color:#312e81;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;width:36%;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                  '<h1>AlloFlow Statistics Lab — Printable Lab Sheet</h1>' +
+                  '<p>Zero-PII offline printable inferential statistics worksheet \u00B7 Hypothesis testing, p-values, effect size, confidence intervals, and APA write-ups.</p>' +
+                  '<div class="hdr"><span>Student: ________________________</span><span>Date: ______________</span><span>Class / Period: ____________</span></div>' +
+                  '<table><tbody>' + metaRows + '</tbody></table>' +
+                  '<div class="box"><strong>Student Statistical Reasoning &amp; APA Reflection</strong>' +
+                  '<p>1. State your null (H\u2080) and alternative (H\u2081) hypotheses and check the key assumptions (independence, normality/sample size, variance):<br>________________________________________________________________________<br>________________________________________________________________________</p>' +
+                  '<p>2. Interpret both statistical significance (p vs. \u03B1) and practical significance (effect size / confidence interval) in plain context:<br>________________________________________________________________________<br>________________________________________________________________________</p></div>' +
+                  '<p class="note">Zero-PII printable worksheet. Offline strict-CSP HTML (no scripts, no external links, no student personal data).</p></body></html>';
+                try {
+                  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'alloflow-statslab-lab-sheet.html';
+                  a.rel = 'noopener noreferrer';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                  if (ctx && typeof ctx.announceToSR === 'function') ctx.announceToSR(__alloT('stem.statslab.sr_sheet_exported', 'Exported printable zero-PII Statistics Lab Sheet (.html).'));
+                  if (typeof addToast === 'function') addToast(__alloT('stem.statslab.toast_sheet_exported', 'Statistics Lab Sheet (.html) downloaded'), 'success');
+                } catch (_) {}
+              }
+            })
           )
         ),
 
@@ -3733,7 +4223,7 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'absolute -right-6 -top-8 text-8xl opacity-[0.06]', 'aria-hidden': 'true' }, '📊'),
           h('div', { className: 'relative grid gap-4 lg:grid-cols-[1.15fr_.85fr]' },
             h('div', { style: { minWidth: 0 } },
-              h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.15em] text-indigo-300' }, 'Research analysis command · Stage ' + analysisStage + '/4'),
+              h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.15em] text-indigo-300', style: { color: '#c7d2fe' } }, 'Research analysis command · Stage ' + analysisStage + '/4'),
               h('h2', { id: 'statslab-command-title', className: 'mt-2 text-xl sm:text-2xl font-black text-white' }, analysisMission.icon + ' ' + analysisMission.title),
               h('p', { className: 'mt-1 text-xs sm:text-sm text-slate-300 leading-relaxed' }, analysisMission.detail),
               h('div', { className: 'mt-4 grid grid-cols-3 gap-2', 'aria-label': __alloSLT('stem.statslab.a11y_statistics_workflow_status', 'Statistics workflow status') },
@@ -3741,7 +4231,7 @@ window.StemLab = window.StemLab || {
               )
             ),
             h('aside', { className: 'rounded-xl border border-cyan-500/20 bg-black/20 p-4', 'aria-label': __alloSLT('stem.statslab.a11y_statistics_evidence_route', 'Statistics evidence route') },
-              h('div', { className: 'flex items-center justify-between gap-3' }, h('span', { className: 'text-[0.625rem] font-black uppercase tracking-wide text-cyan-300' }, 'Evidence route'), h('span', { className: 'text-lg font-black text-white' }, analysisStage + '/4')),
+              h('div', { className: 'flex items-center justify-between gap-3' }, h('span', { className: 'text-[0.625rem] font-black uppercase tracking-wide text-cyan-300', style: { color: '#67e8f9' } }, 'Evidence route'), h('span', { className: 'text-lg font-black text-white' }, analysisStage + '/4')),
               h('svg', { viewBox: '0 0 260 66', width: '100%', style: { display: 'block', marginTop: 8, height: 'auto' }, 'aria-hidden': 'true', focusable: 'false' },
                 _slRich() && h('defs', null,
                   h('linearGradient', { id: 'sl-mini-bell', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
@@ -4018,7 +4508,7 @@ window.StemLab = window.StemLab || {
             // The two curves behind the number: alpha, beta and power as areas that move with the sliders.
             // (This panel is dark in every theme, so the words under the picture use the panel's light text color.)
             h('div', { 'data-statslab-inquiry-picture': 'curves', style: { '--sl-text': '#e8f0f5', marginBottom: 12 } },
-              _renderTypeErrorViz(iq.effect, iq.alpha, iq.nGroup, h, { id: 'iq' })
+              _renderTypeErrorViz(iq.effect, iq.alpha, iq.nGroup, h, { id: 'iq', React: React, isContrast: !!(ctx && ctx.isContrast) })
             ),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12, marginBottom: 10 } },
               h('label', null,
@@ -4083,7 +4573,7 @@ window.StemLab = window.StemLab || {
                   }, __alloT('stem.statslab.clear_evidence', 'Clear evidence'))
                 )
               ),
-              inquiryLog.length > 0 && h('div', { role: 'list', 'aria-label': __alloT('stem.statslab.logged_power_designs', 'Logged power-design evidence'), style: { maxHeight: 110, overflow: 'auto', padding: 7, borderRadius: 6, background: '#020617', border: '1px solid #1e293b', marginTop: 8, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.45 } },
+              inquiryLog.length > 0 && h('div', { role: 'list', tabIndex: 0, 'aria-label': __alloT('stem.statslab.logged_power_designs', 'Logged power-design evidence'), style: { maxHeight: 110, overflow: 'auto', padding: 7, borderRadius: 6, background: '#020617', border: '1px solid #1e293b', marginTop: 8, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.45 } },
                 inquiryLog.slice(-6).map(function(entry, index) {
                   var entryEffect = designValue(entry, 'effect');
                   var entryAlpha = designValue(entry, 'alpha');
@@ -4625,16 +5115,20 @@ window.StemLab = window.StemLab || {
           })
         )
       ),
-      // Multi-group data
-      h('div', {
+      // Multi-group data (progressive disclosure)
+      h('details', {
+        'data-statslab-multigroup': 'true',
         style: {
           background: 'rgba(99,102,241,0.05)',
           border: '1px solid rgba(99,102,241,0.30)',
           borderRadius: 10, padding: 14, marginBottom: 12
         }
       },
-        h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 8 } }, 'Multi-group data (ANOVA, Kruskal-Wallis)'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 8 } },
+        h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)' } },
+          h('span', null, '📊 Multi-group data (ANOVA, Kruskal-Wallis) · ' + t2.groups.length + ' groups'),
+          h('span', { style: { fontSize: 11, opacity: 0.85 } }, '▾')
+        ),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 8, marginTop: 10 } },
           t2.groups.map(function(g, gi) {
             return h('div', { key: gi },
               h('input', {
@@ -4684,16 +5178,20 @@ window.StemLab = window.StemLab || {
           }, '− Remove last group')
         )
       ),
-      // One-column for one-sample t
-      h('div', {
+      // One-column for one-sample t (progressive disclosure)
+      h('details', {
+        'data-statslab-onecol': 'true',
         style: {
           background: 'rgba(99,102,241,0.05)',
           border: '1px solid rgba(99,102,241,0.30)',
           borderRadius: 10, padding: 14
         }
       },
-        h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 8 } }, 'Single-column data (one-sample t-test)'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 200px', gap: 10 } },
+        h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)' } },
+          h('span', null, '📊 Single-column data (one-sample t-test) · n=' + d.oneColData.values.length + ', μ₀=' + d.oneColData.mu0),
+          h('span', { style: { fontSize: 11, opacity: 0.85 } }, '▾')
+        ),
+        h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 200px', gap: 10, marginTop: 10 } },
           h('textarea', {
             value: _numListText(d.oneColData.valuesText, d.oneColData.values),
             onChange: function(e) {
@@ -4720,15 +5218,20 @@ window.StemLab = window.StemLab || {
           )
         )
       ),
-      // Chi-square: goodness-of-fit (observed + expected counts)
-      h('div', {
+      // Chi-square: goodness-of-fit (observed + expected counts, progressive disclosure)
+      h('details', {
+        'data-statslab-chigof': 'true',
         style: {
           background: 'rgba(99,102,241,0.05)',
           border: '1px solid rgba(99,102,241,0.30)',
           borderRadius: 10, padding: 14, marginTop: 12
         }
       },
-        h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 8 } }, 'Chi-square goodness-of-fit (observed + expected counts)'),
+        h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)' } },
+          h('span', null, '📊 Chi-square goodness-of-fit (observed + expected counts)'),
+          h('span', { style: { fontSize: 11, opacity: 0.85 } }, '▾')
+        ),
+        h('div', { style: { marginTop: 10 } },
         h('p', { style: { margin: '0 0 8px', fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5 } },
           'Enter category labels and counts. Expected counts can be raw numbers OR proportions that sum to 1 (we\'ll auto-scale).'
         ),
@@ -4814,6 +5317,7 @@ window.StemLab = window.StemLab || {
             style: { width: 64, padding: 6, background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--sl-warning)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, fontSize: 11, fontWeight: 700, boxSizing: 'border-box' }
           }),
           h('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloSLT('stem.statslab.gof_estimated_params_hint', 'Use 1 for Hardy-Weinberg, where the allele frequency comes from the same sample; 0 when the expected proportions are fixed in advance.'))
+        )
         )
       ),
       // Chi-square: contingency table (independence)
@@ -4986,7 +5490,7 @@ window.StemLab = window.StemLab || {
           }, '+ Add row')
         ),
         // The grid
-        h('div', { style: { overflowX: 'auto', maxHeight: 360, overflowY: 'auto' } },
+        h('div', { tabIndex: 0, style: { overflowX: 'auto', maxHeight: 360, overflowY: 'auto' } },
           h('table', {
             style: { borderCollapse: 'collapse', fontSize: 11 },
             'aria-label': __alloSLT('stem.statslab.a11y_multiple_regression_data_editor', 'Multiple regression data editor')
@@ -5374,7 +5878,7 @@ window.StemLab = window.StemLab || {
         )
       ),
       // Concept cards
-      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 } },
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: 10 } },
         conceptStats.map(function (cs) {
           var pct = cs.questions.length > 0 ? Math.round((cs.doneCount / cs.questions.length) * 100) : 0;
           var statusLabel = cs.doneCount === 0 ? 'Untouched'
@@ -6595,21 +7099,7 @@ window.StemLab = window.StemLab || {
     return z < 0 ? 1 - p : p;
   }
   function _normalInv(p) {
-    if (window.jStat) return window.jStat.normal.inv(p, 0, 1);
-    // Acklam rational fallback (central region + upper tail, |rel. error| < 1.2e-9)
-    if (p < 0.5) return -_normalInv(1 - p);
-    if (p >= 1) return Infinity;
-    if (p > 0.97575) {
-      var qt = Math.sqrt(-2 * Math.log(1 - p));
-      return -(((((-7.784894002430293e-03 * qt - 3.223964580411365e-01) * qt - 2.400758277161838e+00) * qt - 2.549732539343734e+00) * qt + 4.374664141464968e+00) * qt + 2.938163982698783e+00)
-        / ((((7.784695709041462e-03 * qt + 3.224671290700398e-01) * qt + 2.445134137142996e+00) * qt + 3.754408661907416e+00) * qt + 1);
-    }
-    var a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239];
-    var b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
-    var q = p - 0.5;
-    var r = q * q;
-    return q * (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5])
-              / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+    return _stdNormalInv(p);
   }
 
   function _statsInquiryPowerModel(effect, alpha, nPerGroup) {
@@ -6743,8 +7233,8 @@ window.StemLab = window.StemLab || {
     var swPower = sw([h('rect', { key: 'c', x: 1, y: 1, width: 20, height: 14, fill: 'var(--sl-chart-secondary)', opacity: 0.78 })]);
     var swCut = h('svg', { width: 26, height: 12, viewBox: '0 0 26 12', focusable: 'false' },
       [h('rect', { key: 'bg', x: 0, y: 0, width: 26, height: 12, rx: 2, fill: 'var(--sl-chart-bg)' })].concat([1, 10, 19].map(function(xs) { return h('line', { key: xs, x1: xs, y1: 6, x2: xs + 6, y2: 6, stroke: 'var(--sl-chart-warning)', strokeWidth: 3 }); })));
-    return h('div', { 'data-sl-fig': 'power-curves', 'data-sl-power': String(g.power), 'data-sl-power-areas': [g.areas.alpha, g.areas.beta, g.areas.power].join(','), style: { minWidth: 0, display: 'flex', flexWrap: 'wrap', gap: '6px 16px', alignItems: 'flex-start' } },
-      h('div', { style: { flex: '1 1 300px', minWidth: 0, maxWidth: 460 } }, h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slChartStyle({ background: 'var(--sl-chart-bg)' }) },
+    var slReact = opts.React || (typeof window !== 'undefined' && window.React);
+    var slSvg2d = h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slChartStyle({ background: 'var(--sl-chart-bg)' }) },
         _slOverlayDefs(h, id),
         // β (Type II): under H₁ between the cutoffs (the test keeps H₀ although the effect is real)
         h('path', { 'data-sl-region': 'beta', d: both(g.regions.beta), fill: 'var(--sl-chart-primary)', opacity: 0.78 }),
@@ -6772,7 +7262,32 @@ window.StemLab = window.StemLab || {
             h('line', { x1: g.sx(tv), y1: base, x2: g.sx(tv), y2: base + 5, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
             h('text', { x: Math.max(half + 2, Math.min(W - half - 2, g.sx(tv))), y: base + 19, textAnchor: 'middle', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, lab));
         })
-      )),
+      );
+    var slMainView = slSvg2d;
+    if (slReact && typeof window !== 'undefined' && window.StemLab && window.StemLab.StudyStage) {
+      var slHc = !!(opts.isContrast) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('theme-contrast'));
+      var slSig = [id, g.ncp.toFixed(2), g.crit.toFixed(2), g.alpha.toFixed(3), g.power.toFixed(3), slHc ? 1 : 0].join('|');
+      var slCap = 'H₀ (back) vs H₁ (front) at α = ' + g.alpha.toFixed(3) + ', β = ' + g.beta.toFixed(3) + ', Power = ' + (g.power * 100).toFixed(1) + '% (drag to orbit).';
+      var slLeg = [
+        { color: slHc ? '#ff4444' : '#ef4444', label: __alloSLT('stem.statslab.study_leg_alpha', 'α (Type I false alarm)') },
+        { color: slHc ? '#00ffff' : '#3b82f6', label: __alloSLT('stem.statslab.study_leg_beta', 'β (Type II miss)') },
+        { color: slHc ? '#00ff00' : '#10b981', label: __alloSLT('stem.statslab.study_leg_power', 'Power (1 − β)') },
+        { color: slHc ? '#ffff00' : '#f59e0b', label: __alloSLT('stem.statslab.study_leg_crit', '±crit cutoff walls'), line: true }
+      ];
+      var slModel = { sig: slSig, hc: slHc, ncp: g.ncp, crit: g.crit, critIn: g.critIn, xMin: g.xMin, xMax: g.xMax, power: g.power };
+      slMainView = h(window.StemLab.StudyStage, {
+        React: slReact, t: function(k, fb) { return __alloSLT(k, fb); }, name: 'statslab', keepWidth: true, compareColumns: 380,
+        cfg: slStudy, height: 'clamp(220px,30vw,310px)', contrast: slHc,
+        editorLabel: __alloSLT('stem.statslab.study_2d', '2D curves'),
+        title: __alloSLT('stem.statslab.study_views', 'Power distribution views'),
+        views: [
+          { label: __alloSLT('stem.statslab.study_3d', '3D H₀ / H₁ bells'), description: slCap, caption: slCap, legend: slLeg, model: slModel },
+          { label: __alloSLT('stem.statslab.study_compare', 'Compare'), paired: true, description: slCap, caption: slCap, legend: slLeg, model: slModel }
+        ]
+      }, slSvg2d);
+    }
+    return h('div', { 'data-sl-fig': 'power-curves', 'data-sl-power': String(g.power), 'data-sl-power-areas': [g.areas.alpha, g.areas.beta, g.areas.power].join(','), style: { minWidth: 0, display: 'flex', flexWrap: 'wrap', gap: '6px 16px', alignItems: 'flex-start' } },
+      h('div', { style: { flex: '1 1 300px', minWidth: 0, maxWidth: slMainView === slSvg2d ? 460 : '100%' } }, slMainView),
       h('div', { style: { flex: '1 1 260px', minWidth: 0, maxWidth: 460 } },
       h('ul', { style: { listStyle: 'none', margin: '2px 0 0', padding: 0 } },
         _slLegendRow(h, 'la', swAlpha, alphaTxt + __alloSLT('stem.statslab.viz2_power_legend_alpha', ': the H₀ curve past the cutoffs, α/2 in each tail. A false alarm.')),
@@ -7425,16 +7940,9 @@ window.StemLab = window.StemLab || {
       chiSquare: "Cohen's w (small=.10, medium=.30, large=.50)"
     };
     var es_label = _safeGet(esLabelMap, p.test) || "Effect size";
-    // The t-test, ANOVA and chi-square sizes are computed here (exact, offline).
-    // Only the correlation calculator still needs jStat, so only it waits for the CDN.
+    // All power calculators (t-test, ANOVA, chi-square, and correlation) run offline natively.
     function runPower() {
-      if (p.test !== 'pearson') { computePower(); return; }
-      _ensureJStat().then(function(ok) {
-        if (ok) { computePower(); return; }
-        var msg = __alloSLT('stem.statslab.power_err_needs_jstat', 'The correlation calculator needs the jStat statistics library, which could not be loaded. Check the internet connection and try again. The t-test, ANOVA and chi-square calculators work offline.');
-        if (addToast) addToast(msg, 'error');
-        upd({ powerInputs: Object.assign({}, p, { _lastResult: { error: msg } }) });
-      });
+      computePower();
     }
     function computePower() {
       var result = null;
@@ -7954,7 +8462,6 @@ window.StemLab = window.StemLab || {
   function _renderQQPlot(values, label, h, opts) {
     opts = opts || {};
     if (_clean(values).length < 4) return _slNeed(h, '(need ≥4 values for Q-Q plot)');
-    if (!window.jStat) return _slNeed(h, '(loading distribution lib…)');
     var m = _slQQModel(values);
     if (!m) return null;
     var W = SL_FIG_W, H = 256, top = 30, base = H - 50, pr = 14;
@@ -8132,7 +8639,26 @@ window.StemLab = window.StemLab || {
           ? _slFill('stem.statslab.viz2_scatter_fit', 'Dashed line: the best-fit line, {fit}.', { fit: eq + '  (r=' + m.r.toFixed(2) + ', r²=' + (m.r * m.r).toFixed(2) + ')' })
           : __alloSLT('stem.statslab.viz2_scatter_line', 'Dashed line: the best-fit line.')) : '',
         stems.length ? ' ' + __alloSLT('stem.statslab.viz2_scatter_stems', 'Thin dotted lines: how far each dot is from the line.') : '',
-        m.n > 400 ? ' ' + __alloSLT('stem.statslab.viz2_scatter_capped', 'Showing the first 400 dots; the line uses every pair.') : '')
+        m.n > 400 ? ' ' + __alloSLT('stem.statslab.viz2_scatter_capped', 'Showing the first 400 dots; the line uses every pair.') : ''),
+      (function() {
+        var ga = (typeof window !== 'undefined') && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess);
+        if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function' || !m.hasFit) return null;
+        return h('div', { style: { marginTop: 6 } },
+          h('button', {
+            type: 'button',
+            'data-sl-focusable': 'true',
+            'data-sl-graph-access': 'scatter-sonify',
+            onClick: function() {
+              try {
+                var samples = ga.sample(function(xv) { return m.intercept + m.slope * xv; }, m.xMin, m.xMax, 60);
+                var plan = ga.sonifyPlan(samples, { xmin: m.xMin, xmax: m.xMax, ymin: m.yMin, ymax: m.yMax });
+                if (plan) ga.playPlan(plan);
+              } catch (e) {}
+            },
+            style: { padding: '4px 10px', minHeight: 28, fontSize: 11, fontWeight: 700, borderRadius: 6, border: '1px solid var(--sl-border)', background: 'var(--sl-panel)', color: 'var(--sl-text)', cursor: 'pointer' }
+          }, '🔊 Hear regression trend')
+        );
+      })()
     );
   }
 
@@ -10702,9 +11228,15 @@ window.StemLab = window.StemLab || {
     sum: sum, mean: mean, median: median, mode: mode, variance: variance, stdDev: stdDev,
     quantile: quantile, quartiles: quartiles, iqr: iqr, range: range,
     skewness: skewness, kurtosis: kurtosis, summary: summary,
+    _pTwoTailedT: _pTwoTailedT, _pOneTailedT: _pOneTailedT, _pF: _pF, _pChiSq: _pChiSq,
+    _tCrit: _tCrit, _zCrit: _zCrit, _stdNormalCdf: _stdNormalCdf, _stdNormalInv: _stdNormalInv,
     ttest_oneSample: ttest_oneSample, ttest_paired: ttest_paired, ttest_independent: ttest_independent,
-    anova_oneWay: anova_oneWay, pearson: pearson, spearman: spearman, linearRegression: linearRegression,
+    anova_oneWay: anova_oneWay, anova_twoWay: anova_twoWay, anova_repeatedMeasures: anova_repeatedMeasures,
+    pearson: pearson, spearman: spearman, linearRegression: linearRegression, multipleRegression: multipleRegression,
     chiSquareGoodnessOfFit: chiSquareGoodnessOfFit, chiSquareIndependence: chiSquareIndependence,
+    mannWhitneyU: mannWhitneyU, wilcoxonSignedRank: wilcoxonSignedRank, kruskalWallis: kruskalWallis,
+    powerTTest_independent: powerTTest_independent, powerCorrelation: powerCorrelation,
+    powerChiSquare: powerChiSquare, powerANOVA: powerANOVA, ciMean: ciMean,
     effectSizeLabel: effectSizeLabel, assumptionChecks: assumptionChecks,
     plainEnglish: plainEnglish, apaWriteup: apaWriteup,
     _ensureJStat: _ensureJStat,

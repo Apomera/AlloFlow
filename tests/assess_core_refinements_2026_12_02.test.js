@@ -6,6 +6,7 @@
 //   4. 2x2 metacognitive calibration (fragile mastery, jump links, Concept Study Focus, saved reflections)
 //   5. Presentation keyboard modal guard, stale-async explainer guards, TTS helper, and WCAG AA polish
 import { beforeAll, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
@@ -106,7 +107,7 @@ describe('Core Assess source & compiled module invariants', () => {
     expect(viewQuizSource).toContain('q.explanation || q.rationale');
     expect(viewQuizSource).toContain('_quizIsAnswerKeyDisputed(q)');
     // Released keys restore explanation across all item types
-    const releaseIdx = viewQuizSource.indexOf('function _quizApplyReleasedKeys');
+    const releaseIdx = indexOfOrThrow(viewQuizSource, 'function _quizApplyReleasedKeys');
     const releaseBlock = viewQuizSource.slice(releaseIdx, releaseIdx + 2500);
     expect(releaseBlock).toContain('next.explanation = entry.explanation');
   });

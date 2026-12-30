@@ -93,8 +93,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (browser) await browser.close();
-  if (server) await new Promise((r) => server.close(r));
-});
+  // Idle keep-alive sockets would hold close() open past the hook limit.
+  if (server) { server.closeAllConnections?.(); await new Promise((r) => server.close(r)); }
+}, 30000);
 
 async function auditLane(apps) {
   const ctx = await browser.newContext({ bypassCSP: true, viewport: { width: 1280, height: 900 } });

@@ -15,7 +15,7 @@ beforeEach(resetStemLab);
 
 describe('specific explanations throughout the teaching diagrams',()=>{
  it('covers every selectable teaching topic with distinct complete content and resolved sources',()=>{
-  expect(topics).toHaveLength(167);
+  expect(topics).toHaveLength(188);
   expect(Object.keys(profiles).sort()).toEqual(topics.map(r=>r.id).sort());
   const unique=new Set();
   for(const {id}of topics){

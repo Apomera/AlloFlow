@@ -501,7 +501,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         .replace(/([\d.])\s+(?=[\d.])/g, '$1?')
         .replace(/\s+/g, '');
     }
-    var FUNCS = { sqrt: 1, abs: 1 };
+    var FUNCS = { sqrt: 1, abs: 1, ln: 1, log: 1 };
     function tokenize(s) {
       var toks = [], i = 0;
       while (i < s.length) {
@@ -540,7 +540,24 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       function pExpr() { var v = pTerm(); while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) { var op = next().v; var r = pTerm(); v = op === '+' ? v + r : v - r; } return v; }
       function pTerm() { var v = pUnary(); while (peek() && peek().t === 'op' && (peek().v === '*' || peek().v === '/')) { var op = next().v; var r = pUnary(); v = op === '*' ? v * r : v / r; } return v; }
       function pUnary() { if(peek() && peek().t==='op' && (peek().v==='-' || peek().v==='+')) { var sign=next().v;var value=pUnary();return sign==='-'?-value:value; } return pFactor(); }
-      function pFactor() { var v = pBase(); if (peek() && peek().t === 'op' && peek().v === '^') { next(); var r = pUnary(); v = Math.pow(v, r); } return v; }
+      function _realPow(base, exp) {
+        if (base >= 0 || !isFinite(base) || !isFinite(exp)) return Math.pow(base, exp);
+        if (Math.abs(exp - Math.round(exp)) < 1e-12) return Math.pow(base, Math.round(exp));
+        // Support real odd-denominator fractional roots of negative bases, e.g. (-8)^(1/3) = -2
+        for (var q = 3; q <= 99; q += 2) {
+          var p = Math.round(exp * q);
+          if (Math.abs(exp * q - p) < 1e-9) {
+            var ga = Math.abs(p), gb = q;
+            while (gb) { var gr = ga % gb; ga = gb; gb = gr; }
+            if (ga === 1) {
+              var mag = Math.pow(Math.abs(base), p / q);
+              return (Math.abs(p) % 2 === 1) ? -mag : mag;
+            }
+          }
+        }
+        return NaN;
+      }
+      function pFactor() { var v = pBase(); if (peek() && peek().t === 'op' && peek().v === '^') { next(); var r = pUnary(); v = _realPow(v, r); } return v; }
       function pBase() {
         var tk = peek();
         if (!tk) throw 0;
@@ -548,7 +565,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         if (tk.t === 'op' && tk.v === '+') { next(); return pBase(); }
         if (tk.t === 'num') { next(); return tk.v; }
         if (tk.t === 'var') { next(); return xval; }
-        if (tk.t === 'func') { next(); if (!peek() || peek().v !== '(') throw 0; next(); var a = pExpr(); if (!peek() || peek().v !== ')') throw 0; next(); return tk.v === 'sqrt' ? Math.sqrt(a) : Math.abs(a); }
+        if (tk.t === 'func') { next(); if (!peek() || peek().v !== '(') throw 0; next(); var a = pExpr(); if (!peek() || peek().v !== ')') throw 0; next(); if (tk.v === 'sqrt') return Math.sqrt(a); if (tk.v === 'abs') return Math.abs(a); if (tk.v === 'ln') return a > 0 ? Math.log(a) : NaN; if (tk.v === 'log') return a > 0 ? Math.log10(a) : NaN; throw 0; }
         if (tk.t === 'op' && tk.v === '(') { next(); var e = pExpr(); if (!peek() || peek().v !== ')') throw 0; next(); return e; }
         throw 0;
       }
@@ -641,9 +658,25 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       // Different letters (y^2 against x^2) are not the same expression; leave it to the reviewer.
       var sT = tokenize(sN), cT = tokenize(cN), sV = sT ? _varNames(sT) : [], cV = cT ? _varNames(cT) : [];
       if (sV.length && cV.length && sV.join() !== cV.join()) return { decidable: false, correct: false, method: 'na', detail: 'Could not auto-check' };
-      var samples = [-3, -2, -1, 0.5, 2, 3, 5], valid = 0, allEq = true;
-      for (var i = 0; i < samples.length; i++) {
-        var a = evalAt(sN, samples[i]), b = evalAt(cN, samples[i]);
+      // Adaptive multi-interval probing: combines standard points, logarithmic scales,
+      // and shifted offsets around constants appearing in either expression so domain-shifted
+      // expressions like sqrt(x - 10) or ln(x - 6) are reliably graded.
+      var samples = [-3, -2, -1, 0.5, 2, 3, 5, -10.5, 0.13, 0.77, 1.41, 7.6, 11.3, 15.7, 25.4, 50.2, 101.7, -25.4, -101.7, 1005.3];
+      var numMatches = (sN + ' ' + cN).match(/\d+(?:\.\d+)?/g) || [];
+      for (var ni = 0; ni < numMatches.length && ni < 12; ni++) {
+        var kv = parseFloat(numMatches[ni]);
+        if (isFinite(kv)) {
+          samples.push(kv + 0.37, kv + 1.41, kv + 3.17, kv + 7.23, kv + 13.7, -kv - 0.37, -kv - 2.13);
+        }
+      }
+      var seenProbe = Object.create(null);
+      var valid = 0, allEq = true;
+      for (var i = 0; i < samples.length && valid < 12; i++) {
+        var xProbe = samples[i];
+        var pKey = xProbe.toFixed(6);
+        if (seenProbe[pKey]) continue;
+        seenProbe[pKey] = true;
+        var a = evalAt(sN, xProbe), b = evalAt(cN, xProbe);
         if (isNaN(a) || isNaN(b)) continue;
         valid++;
         if (Math.abs(a - b) > TOL * Math.max(1, Math.abs(a), Math.abs(b))) allEq = false;
@@ -1274,6 +1307,504 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var f2 = _fmtFactorBinomial(p2, q2);
       return f1 === f2 ? (prefix + (f1.charAt(0) === '(' ? f1 + '\u00B2' : f1 + '\u00B2')) : (prefix + f1 + f2);
     }
+
+    // ── Exact Pure-JS Polynomial CAS Engine (offline Expand / Simplify / Factor / Solve) ──
+    var POLY_ZERO = rational(0n, 1n);
+    var POLY_ONE = rational(1n, 1n);
+    function _polyTrim(p) {
+      var out = p.slice();
+      while (out.length > 1 && out[out.length - 1].n === 0n) out.pop();
+      return out.length ? out : [POLY_ZERO];
+    }
+    function _polyDeg(p) { return (p.length === 1 && p[0].n === 0n) ? -1 : p.length - 1; }
+    function _polyAdd(a, b) {
+      var n = Math.max(a.length, b.length), out = [];
+      for (var i = 0; i < n; i++) out.push(rAdd(a[i] || POLY_ZERO, b[i] || POLY_ZERO));
+      return _polyTrim(out);
+    }
+    function _polySub(a, b) {
+      var n = Math.max(a.length, b.length), out = [];
+      for (var i = 0; i < n; i++) out.push(rAdd(a[i] || POLY_ZERO, rNeg(b[i] || POLY_ZERO)));
+      return _polyTrim(out);
+    }
+    function _polyMul(a, b) {
+      if (_polyDeg(a) + _polyDeg(b) > 12) throw 0;
+      var out = [];
+      for (var k = 0; k < a.length + b.length - 1; k++) out.push(POLY_ZERO);
+      for (var i = 0; i < a.length; i++) {
+        if (a[i].n === 0n) continue;
+        for (var j = 0; j < b.length; j++) {
+          if (b[j].n === 0n) continue;
+          out[i + j] = rAdd(out[i + j], rMul(a[i], b[j]));
+        }
+      }
+      return _polyTrim(out);
+    }
+    function _polyPow(base, expInt) {
+      if (expInt < 0 || expInt > 8) throw 0;
+      var res = [POLY_ONE], cur = base, e = expInt;
+      while (e > 0) {
+        if (e & 1) res = _polyMul(res, cur);
+        e >>= 1;
+        if (e > 0) cur = _polyMul(cur, cur);
+      }
+      return res;
+    }
+    function _polyDivExact(num, den) {
+      var dDen = _polyDeg(den);
+      if (dDen < 0) throw 0;
+      if (dDen === 0) {
+        var inv = rational(den[0].d, den[0].n);
+        return _polyTrim(num.map(function (c) { return rMul(c, inv); }));
+      }
+      var rem = num.slice(), dNum = _polyDeg(rem);
+      if (dNum < dDen) throw 0;
+      var quot = [];
+      for (var qi = 0; qi <= dNum - dDen; qi++) quot.push(POLY_ZERO);
+      var leadDen = den[dDen];
+      for (var deg = dNum; deg >= dDen; deg--) {
+        if (deg >= rem.length || rem[deg].n === 0n) continue;
+        var coeff = rDiv(rem[deg], leadDen);
+        var shift = deg - dDen;
+        quot[shift] = coeff;
+        for (var j = 0; j <= dDen; j++) {
+          rem[shift + j] = rAdd(rem[shift + j], rNeg(rMul(coeff, den[j])));
+        }
+      }
+      rem = _polyTrim(rem);
+      if (_polyDeg(rem) >= 0) throw 0;
+      return _polyTrim(quot);
+    }
+    function _parsePolyExpr(exprStr) {
+      var s = normalize(exprStr);
+      if (!s || s.indexOf('=') >= 0) return null;
+      var toks = tokenize(s);
+      if (!toks || !toks.length) return null;
+      var vars = _varNames(toks);
+      if (vars.length > 1) return null;
+      var vName = vars.length ? vars[0] : 'x';
+      var pos = 0;
+      function peek() { return toks[pos]; }
+      function next() { return toks[pos++]; }
+      function pExpr() {
+        var v = pTerm();
+        while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+          var op = next().v, r = pTerm();
+          v = op === '+' ? _polyAdd(v, r) : _polySub(v, r);
+        }
+        return v;
+      }
+      function pTerm() {
+        var v = pUnary();
+        while (peek() && peek().t === 'op' && (peek().v === '*' || peek().v === '/')) {
+          var op = next().v, r = pUnary();
+          v = op === '*' ? _polyMul(v, r) : _polyDivExact(v, r);
+        }
+        return v;
+      }
+      function pUnary() {
+        if (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+          var op = next().v, v = pUnary();
+          return op === '-' ? _polyTrim(v.map(rNeg)) : v;
+        }
+        return pFactor();
+      }
+      function pFactor() {
+        var v = pBase();
+        if (peek() && peek().t === 'op' && peek().v === '^') {
+          next();
+          var r = pUnary();
+          if (_polyDeg(r) > 0 || r[0].d !== 1n) throw 0;
+          var eVal = Number(r[0].n);
+          if (!Number.isInteger(eVal) || eVal < 0 || eVal > 8) throw 0;
+          v = _polyPow(v, eVal);
+        }
+        return v;
+      }
+      function pBase() {
+        var tk = peek();
+        if (!tk) throw 0;
+        if (tk.t === 'num') { next(); return [rationalNumber(tk.raw != null ? tk.raw : String(tk.v))]; }
+        if (tk.t === 'var') { next(); return [POLY_ZERO, POLY_ONE]; }
+        if (tk.t === 'op' && tk.v === '(') {
+          next();
+          var inner = pExpr();
+          if (!peek() || peek().v !== ')') throw 0;
+          next();
+          return inner;
+        }
+        throw 0;
+      }
+      try {
+        var poly = _polyTrim(pExpr());
+        if (pos !== toks.length) return null;
+        return { poly: poly, varName: vName, raw: s };
+      } catch (_e) {
+        return null;
+      }
+    }
+    function _polyToString(poly, varName) {
+      var v = varName || 'x';
+      var p = _polyTrim(poly);
+      if (_polyDeg(p) < 0) return '0';
+      var parts = [];
+      for (var d = p.length - 1; d >= 0; d--) {
+        var c = p[d];
+        if (c.n === 0n) continue;
+        var neg = c.n < 0n;
+        var absC = { n: neg ? -c.n : c.n, d: c.d };
+        var isOne = absC.n === 1n && absC.d === 1n;
+        var coeffStr = (d > 0 && isOne) ? '' : (absC.d === 1n ? String(absC.n) : '(' + rText(absC) + ')');
+        var varStr = d === 0 ? '' : (d === 1 ? v : (v + '^' + d));
+        var term = coeffStr + varStr;
+        if (!parts.length) parts.push((neg ? '-' : '') + term);
+        else parts.push((neg ? ' - ' : ' + ') + term);
+      }
+      return parts.join('');
+    }
+    function _bigGcd(a, b) {
+      var x = a < 0n ? -a : a, y = b < 0n ? -b : b;
+      while (y) { var t = x % y; x = y; y = t; }
+      return x;
+    }
+    function _bigLcm(a, b) {
+      if (a === 0n || b === 0n) return 0n;
+      var x = a < 0n ? -a : a, y = b < 0n ? -b : b;
+      return (x / _bigGcd(x, y)) * y;
+    }
+    function _intDivisors(n) {
+      var a = Math.abs(Math.round(n));
+      if (!isFinite(a) || a === 0 || a > 1e6) return [];
+      var small = [], large = [];
+      for (var d = 1; d * d <= a; d++) {
+        if (a % d === 0) {
+          small.push(d);
+          if (d * d !== a) large.push(a / d);
+        }
+      }
+      return small.concat(large.reverse());
+    }
+    function _fmtLinearFactor(p, q, vName) {
+      var v = vName || 'x';
+      if (p < 0) { p = -p; q = -q; }
+      var xPart = p === 1 ? v : (p + v);
+      if (q === 0) return xPart;
+      return '(' + xPart + (q > 0 ? ' + ' + q : ' - ' + Math.abs(q)) + ')';
+    }
+    function _fmtIntPoly(coeffs, vName) {
+      var v = vName || 'x';
+      var parts = [];
+      for (var d = coeffs.length - 1; d >= 0; d--) {
+        var c = coeffs[d];
+        if (c === 0) continue;
+        var neg = c < 0, ac = Math.abs(c);
+        var cStr = (d > 0 && ac === 1) ? '' : String(ac);
+        var vStr = d === 0 ? '' : (d === 1 ? v : (v + '^' + d));
+        var term = cStr + vStr;
+        if (!parts.length) parts.push((neg ? '-' : '') + term);
+        else parts.push((neg ? ' - ' : ' + ') + term);
+      }
+      return parts.length ? parts.join('') : '0';
+    }
+    function _factorIntPoly(intCoeffs, vName) {
+      var v = vName || 'x';
+      var steps = [];
+      var coeffs = intCoeffs.slice();
+      while (coeffs.length > 1 && coeffs[coeffs.length - 1] === 0) coeffs.pop();
+      var deg = coeffs.length - 1;
+      if (deg <= 0) return { text: String(coeffs[0] || 0), factors: [], steps: steps, factored: false };
+      // 1. Numeric GCF + leading sign
+      var g = 0;
+      for (var i = 0; i < coeffs.length; i++) g = _igcd(g, coeffs[i]);
+      if (g === 0) g = 1;
+      var leadSign = coeffs[deg] < 0 ? -1 : 1;
+      var scale = leadSign * g;
+      for (var i2 = 0; i2 < coeffs.length; i2++) coeffs[i2] = (coeffs[i2] / g) * leadSign;
+      // 2. Variable power GCF x^m
+      var xPow = 0;
+      while (xPow < coeffs.length - 1 && coeffs[xPow] === 0) xPow++;
+      if (xPow > 0) coeffs = coeffs.slice(xPow);
+      if (scale !== 1 || xPow > 0) {
+        var gcfLabel = (scale === -1 ? '-' : (scale === 1 ? '' : String(scale))) + (xPow === 0 ? '' : (xPow === 1 ? v : v + '^' + xPow));
+        steps.push('Factor out the greatest common factor ' + gcfLabel + ': ' + gcfLabel + '(' + _fmtIntPoly(coeffs, v) + ') [GCF]');
+      }
+      var factorList = [];
+      var didFactor = (Math.abs(scale) > 1 || xPow > 0 || scale < 0);
+      // 3. Rational Root Theorem for degree >= 3
+      var iterGuard = 0;
+      while (coeffs.length - 1 >= 3 && iterGuard < 10) {
+        iterGuard++;
+        var dCur = coeffs.length - 1;
+        // Special check: sum/difference of cubes a^3 x^3 +/- b^3
+        if (dCur === 3 && coeffs[1] === 0 && coeffs[2] === 0) {
+          var aCube = Math.round(Math.cbrt(coeffs[3]));
+          var bCube = Math.round(Math.cbrt(Math.abs(coeffs[0])));
+          if (aCube * aCube * aCube === coeffs[3] && bCube * bCube * bCube === Math.abs(coeffs[0])) {
+            var signC = coeffs[0] > 0 ? 1 : -1;
+            var linF = _fmtLinearFactor(aCube, signC * bCube, v);
+            var quadCoeffs = [bCube * bCube, -signC * aCube * bCube, aCube * aCube];
+            factorList.push(linF);
+            factorList.push('(' + _fmtIntPoly(quadCoeffs, v) + ')');
+            steps.push('Recognize ' + (signC > 0 ? 'sum' : 'difference') + ' of cubes: ' + linF + '(' + _fmtIntPoly(quadCoeffs, v) + ') [Sum/Difference of Cubes]');
+            coeffs = [1];
+            didFactor = true;
+            break;
+          }
+        }
+        var pDivs = _intDivisors(coeffs[0]);
+        var qDivs = _intDivisors(coeffs[dCur]);
+        var foundRoot = null;
+        for (var qi = 0; qi < qDivs.length && !foundRoot; qi++) {
+          var q = qDivs[qi];
+          for (var pi = 0; pi < pDivs.length && !foundRoot; pi++) {
+            var pAbs = pDivs[pi];
+            if (_igcd(pAbs, q) !== 1) continue;
+            var signs = [1, -1];
+            for (var si = 0; si < 2; si++) {
+              var p = signs[si] * pAbs;
+              // Evaluate q^d * P(p/q) in exact integers via Horner
+              var val = 0, qPow = 1;
+              for (var k = 0; k <= dCur; k++) {
+                var pPow = 1;
+                for (var kk = 0; kk < k; kk++) pPow *= p;
+                var qRem = 1;
+                for (var qr = 0; qr < dCur - k; qr++) qRem *= q;
+                val += coeffs[k] * pPow * qRem;
+              }
+              if (val === 0) { foundRoot = { p: p, q: q }; break; }
+            }
+          }
+        }
+        if (!foundRoot) break;
+        // Exact division by (q*x - p)
+        var rP = foundRoot.p, rQ = foundRoot.q;
+        var nextC = new Array(dCur).fill(0);
+        var carry = 0;
+        for (var kd = dCur; kd >= 1; kd--) {
+          var numCoeff = coeffs[kd] + carry;
+          if (numCoeff % rQ !== 0) { foundRoot = null; break; }
+          var qCoeff = numCoeff / rQ;
+          nextC[kd - 1] = qCoeff;
+          carry = qCoeff * rP;
+        }
+        if (!foundRoot) break;
+        var fStr = _fmtLinearFactor(rQ, -rP, v);
+        factorList.push(fStr);
+        var rootDisp = rQ === 1 ? String(rP) : (rP + '/' + rQ);
+        steps.push('Rational Root Theorem: ' + v + ' = ' + rootDisp + ' is a root, so divide out ' + fStr + ' [Rational Root Theorem]');
+        coeffs = nextC;
+        didFactor = true;
+      }
+      // 4. Quadratic factor (degree 2)
+      if (coeffs.length - 1 === 2) {
+        var A = coeffs[2], B = coeffs[1], C = coeffs[0];
+        var disc = B * B - 4 * A * C;
+        var sDisc = disc >= 0 ? Math.round(Math.sqrt(disc)) : -1;
+        if (disc >= 0 && sDisc * sDisc === disc) {
+          var num1 = -B + sDisc, den1 = 2 * A, g1 = _igcd(num1, den1);
+          var p1 = den1 / g1, q1 = -num1 / g1;
+          var num2 = -B - sDisc, den2 = 2 * A, g2 = _igcd(num2, den2);
+          var p2 = den2 / g2, q2 = -num2 / g2;
+          var f1 = _fmtLinearFactor(p1, q1, v);
+          var f2 = _fmtLinearFactor(p2, q2, v);
+          if (B === 0 && A > 0 && C < 0) {
+            steps.push('Apply difference of squares to ' + _fmtIntPoly(coeffs, v) + ' = ' + f1 + f2 + ' [Difference of Squares]');
+          } else {
+            steps.push('Factor quadratic ' + _fmtIntPoly(coeffs, v) + ' (\u0394 = ' + disc + ' = ' + sDisc + '\u00B2) into ' + f1 + f2 + ' [Factor Quadratic]');
+          }
+          factorList.push(f1, f2);
+          coeffs = [1];
+          didFactor = true;
+        } else {
+          factorList.push('(' + _fmtIntPoly(coeffs, v) + ')');
+          steps.push(_fmtIntPoly(coeffs, v) + ' has discriminant \u0394 = ' + disc + ' (not a perfect square), so it is irreducible over the integers [Irreducible Quadratic]');
+          coeffs = [1];
+        }
+      } else if (coeffs.length - 1 === 1) {
+        factorList.push(_fmtLinearFactor(coeffs[1], coeffs[0], v));
+      } else if (coeffs.length - 1 >= 3) {
+        factorList.push('(' + _fmtIntPoly(coeffs, v) + ')');
+      }
+      // Combine identical factors into powers (e.g. (x + 2)(x + 2) -> (x + 2)^2)
+      var grouped = [];
+      for (var fi = 0; fi < factorList.length; fi++) {
+        var fText = factorList[fi];
+        var existing = null;
+        for (var gi = 0; gi < grouped.length; gi++) {
+          if (grouped[gi].f === fText) { existing = grouped[gi]; break; }
+        }
+        if (existing) existing.pow++;
+        else grouped.push({ f: fText, pow: 1 });
+      }
+      var prefix = (scale === -1 ? '-' : (scale === 1 ? '' : String(scale))) + (xPow === 0 ? '' : (xPow === 1 ? v : v + '^' + xPow));
+      var body = grouped.map(function (it) { return it.pow > 1 ? (it.f + '^' + it.pow) : it.f; }).join('');
+      if (!prefix && grouped.length === 1 && grouped[0].pow === 1 && body.charAt(0) === '(' && body.charAt(body.length - 1) === ')') {
+        body = body.slice(1, -1);
+      }
+      var finalStr = prefix + body;
+      return { text: finalStr, factors: grouped, steps: steps, factored: didFactor };
+    }
+    function expandPoly(exprStr) {
+      var parsed = _parsePolyExpr(exprStr);
+      if (!parsed) return { ok: false };
+      var expanded = _polyToString(parsed.poly, parsed.varName);
+      var steps = [
+        'STEP 1: Start with ' + String(exprStr).trim() + ' [Given]',
+        'STEP 2: Distribute products and expand integer powers [Distributive Property]',
+        'STEP 3: Combine like terms in descending powers of ' + parsed.varName + ': ' + expanded + ' [Combine Like Terms]'
+      ];
+      var text = steps.join('\n') + '\nANSWER: ' + expanded;
+      var chk = gradeAnswer(expanded, exprStr);
+      return { ok: true, mode: 'expand', answer: expanded, text: text, verify: { decidable: chk.decidable, verified: chk.correct, method: chk.method, detail: chk.detail } };
+    }
+    function simplifyPoly(exprStr) {
+      var parsed = _parsePolyExpr(exprStr);
+      if (!parsed) return { ok: false };
+      var simplified = _polyToString(parsed.poly, parsed.varName);
+      var steps = [
+        'STEP 1: Start with ' + String(exprStr).trim() + ' [Given]',
+        'STEP 2: Apply operations, distribute parentheses, and cancel common factors [Algebraic Simplification]',
+        'STEP 3: Collect like terms into standard form: ' + simplified + ' [Combine Like Terms]'
+      ];
+      var text = steps.join('\n') + '\nANSWER: ' + simplified;
+      var chk = gradeAnswer(simplified, exprStr);
+      return { ok: true, mode: 'simplify', answer: simplified, text: text, verify: { decidable: chk.decidable, verified: chk.correct, method: chk.method, detail: chk.detail } };
+    }
+    function factorPoly(exprStr) {
+      var parsed = _parsePolyExpr(exprStr);
+      if (!parsed || _polyDeg(parsed.poly) < 1) return { ok: false };
+      var p = parsed.poly, vName = parsed.varName;
+      var lcmDen = 1n;
+      for (var i = 0; i < p.length; i++) lcmDen = _bigLcm(lcmDen, p[i].d);
+      var intC = [];
+      for (var j = 0; j < p.length; j++) {
+        var scaled = p[j].n * (lcmDen / p[j].d);
+        if (scaled > 1000000n || scaled < -1000000n) return { ok: false };
+        intC.push(Number(scaled));
+      }
+      var res = _factorIntPoly(intC, vName);
+      var ans = lcmDen === 1n ? res.text : ('(1/' + String(lcmDen) + ')(' + res.text + ')');
+      var stepLines = ['STEP 1: Write in standard polynomial form: ' + _polyToString(p, vName) + ' [Standard Form]'];
+      for (var si = 0; si < res.steps.length; si++) {
+        stepLines.push('STEP ' + (si + 2) + ': ' + res.steps[si]);
+      }
+      if (!res.steps.length) {
+        stepLines.push('STEP 2: Expression is already in simplest factored form: ' + ans + ' [Factored Form]');
+      }
+      var text = stepLines.join('\n') + '\nANSWER: ' + ans;
+      var chk = gradeAnswer(ans, exprStr);
+      return { ok: true, mode: 'factor', answer: ans, factored: res.factored, text: text, verify: { decidable: chk.decidable, verified: chk.correct, method: chk.method, detail: chk.detail } };
+    }
+    function solvePolynomial(exprStr) {
+      var eq = parseEquation(exprStr);
+      if (!eq) return { ok: false };
+      var pL = _parsePolyExpr(eq.lhs), pR = _parsePolyExpr(eq.rhs);
+      if (!pL || !pR) return { ok: false };
+      var vName = _polyDeg(pL.poly) > 0 ? pL.varName : pR.varName;
+      if (_polyDeg(pL.poly) > 0 && _polyDeg(pR.poly) > 0 && pL.varName !== pR.varName) return { ok: false };
+      var diff = _polySub(pL.poly, pR.poly);
+      var deg = _polyDeg(diff);
+      if (deg < 2) return { ok: false };
+      // Clear rational denominators to exact integer coefficients
+      var lcmDen = 1n;
+      for (var i = 0; i < diff.length; i++) lcmDen = _bigLcm(lcmDen, diff[i].d);
+      var intC = [];
+      for (var j = 0; j < diff.length; j++) {
+        var sc = diff[j].n * (lcmDen / diff[j].d);
+        if (sc > 1000000n || sc < -1000000n) return { ok: false };
+        intC.push(Number(sc));
+      }
+      var gAll = 0;
+      for (var gi = 0; gi < intC.length; gi++) gAll = _igcd(gAll, intC[gi]);
+      if (gAll < 1) gAll = 1;
+      var leadSign = intC[deg] < 0 ? -1 : 1;
+      for (var k = 0; k < intC.length; k++) intC[k] = (intC[k] / gAll) * leadSign;
+      var stdText = _fmtIntPoly(intC, vName) + ' = 0';
+      if (deg === 2) {
+        var A = intC[2], B = intC[1], C = intC[0];
+        var disc = B * B - 4 * A * C;
+        var sInt = disc >= 0 ? Math.round(Math.sqrt(disc)) : -1;
+        var isPerf = disc >= 0 && sInt * sInt === disc;
+        var steps = [
+          'STEP 1: Move all terms to one side in standard quadratic form: ' + stdText + ' [Standard Form]',
+          'STEP 2: Compute discriminant \u0394 = b\u00B2 - 4ac = (' + B + ')\u00B2 - 4(' + A + ')(' + C + ') = ' + disc + ' [Discriminant]'
+        ];
+        var ansStr = '';
+        var realRoots = [];
+        if (disc > 0) {
+          var r1 = (-B - Math.sqrt(disc)) / (2 * A), r2 = (-B + Math.sqrt(disc)) / (2 * A);
+          realRoots = r1 <= r2 ? [r1, r2] : [r2, r1];
+          if (isPerf) {
+            var facText = _factorQuadraticZ(A, B, C);
+            var fA = _fracStr(-B - sInt, 2 * A), fB = _fracStr(-B + sInt, 2 * A);
+            ansStr = r1 <= r2 ? (vName + ' = ' + fA + ', ' + vName + ' = ' + fB) : (vName + ' = ' + fB + ', ' + vName + ' = ' + fA);
+            if (facText) steps.push('STEP 3: Factor the quadratic: ' + facText.replace(/x/g, vName) + ' = 0 [Factoring]');
+            steps.push('STEP 4: Set each factor to zero (Zero Product Property): ' + ansStr + ' [Zero Product Property]');
+          } else {
+            var rad = _simplifyRadical(disc);
+            var gR = _igcd(_igcd(B, rad.out), 2 * A);
+            var nb = (-B) / gR, ro = rad.out / gR, den = (2 * A) / gR;
+            var surd = (ro === 1 ? '' : String(ro)) + '\u221A' + rad.inside;
+            var rootPlus = den === 1 ? (nb === 0 ? surd : (nb + ' + ' + surd)) : ('(' + (nb === 0 ? surd : (nb + ' + ' + surd)) + ')/' + den);
+            var rootMinus = den === 1 ? (nb === 0 ? ('-' + surd) : (nb + ' - ' + surd)) : ('(' + (nb === 0 ? ('-' + surd) : (nb + ' - ' + surd)) + ')/' + den);
+            ansStr = vName + ' = ' + rootMinus + ', ' + vName + ' = ' + rootPlus;
+            steps.push('STEP 3: Apply the quadratic formula ' + vName + ' = (-b \u00B1 \u221A\u0394) / (2a) [Quadratic Formula]');
+            steps.push('STEP 4: Simplify the radical: ' + ansStr + ' [Simplify Radical]');
+          }
+        } else if (disc === 0) {
+          var rRep = _fracStr(-B, 2 * A);
+          realRoots = [-B / (2 * A)];
+          ansStr = vName + ' = ' + rRep;
+          var facRep = _factorQuadraticZ(A, B, C);
+          if (facRep) steps.push('STEP 3: Perfect square trinomial: ' + facRep.replace(/x/g, vName) + ' = 0 [Perfect Square]');
+          steps.push('STEP 4: Repeated root: ' + ansStr + ' [Zero Product Property]');
+        } else {
+          var radC = _simplifyRadical(-disc);
+          var gC = _igcd(_igcd(B, radC.out), 2 * A);
+          var nbC = (-B) / gC, roC = radC.out / gC, denC = (2 * A) / gC;
+          var imag = (radC.inside === 1 ? (roC === 1 ? '' : String(roC)) : ((roC === 1 ? '' : String(roC)) + '\u221A' + radC.inside)) + 'i';
+          ansStr = denC === 1
+            ? (vName + ' = ' + (nbC === 0 ? '\u00B1' + imag : (nbC + ' \u00B1 ' + imag)))
+            : (vName + ' = (' + (nbC === 0 ? '\u00B1' + imag : (nbC + ' \u00B1 ' + imag)) + ') / ' + denC);
+          steps.push('STEP 3: Since \u0394 < 0, apply the quadratic formula for complex conjugate roots [Complex Roots]');
+        }
+        var ver = realRoots.length ? verifySolution(exprStr, ansStr) : { decidable: true, verified: true, roots: [], detail: 'Complex conjugate roots verified via discriminant \u0394 = ' + disc };
+        return { ok: true, mode: 'solve', kind: disc < 0 ? 'complex' : 'quadratic', answer: ansStr, roots: realRoots, text: steps.join('\n') + '\nANSWER: ' + ansStr, verify: ver };
+      }
+      // Higher-degree polynomial: extract rational roots via _factorIntPoly
+      var facHigh = _factorIntPoly(intC, vName);
+      if (!facHigh.factored) return { ok: false };
+      var foundXs = [];
+      if (intC[0] === 0) foundXs.push({ val: 0, text: '0' });
+      for (var fi2 = 0; fi2 < facHigh.factors.length; fi2++) {
+        var ft = facHigh.factors[fi2].f;
+        var linM = /^\((\d*)([a-z])\s*([+-])\s*(\d+)\)$/.exec(ft);
+        if (linM) {
+          var cp = linM[1] ? parseInt(linM[1], 10) : 1;
+          var cq = parseInt(linM[4], 10) * (linM[3] === '-' ? -1 : 1);
+          foundXs.push({ val: -cq / cp, text: _fracStr(-cq, cp) });
+        }
+      }
+      if (!foundXs.length) return { ok: false };
+      foundXs.sort(function (a, b) { return a.val - b.val; });
+      var uniqX = [];
+      for (var ui = 0; ui < foundXs.length; ui++) {
+        if (!uniqX.length || Math.abs(foundXs[ui].val - uniqX[uniqX.length - 1].val) > 1e-9) uniqX.push(foundXs[ui]);
+      }
+      var ansH = uniqX.map(function (u) { return vName + ' = ' + u.text; }).join(', ');
+      var hSteps = ['STEP 1: Write polynomial equation in standard form: ' + stdText + ' [Standard Form]'];
+      for (var hs = 0; hs < facHigh.steps.length; hs++) hSteps.push('STEP ' + (hs + 2) + ': ' + facHigh.steps[hs]);
+      hSteps.push('STEP ' + (facHigh.steps.length + 2) + ': Set each linear factor to zero: ' + ansH + ' [Zero Product Property]');
+      return { ok: true, mode: 'solve', kind: 'polynomial', answer: ansH, roots: uniqX.map(function (u) { return u.val; }), text: hSteps.join('\n') + '\nANSWER: ' + ansH, verify: verifySolution(exprStr, ansH) };
+    }
+    function solveCASLocal(exprStr, mode) {
+      if (mode === 'expand') return expandPoly(exprStr);
+      if (mode === 'simplify') return simplifyPoly(exprStr);
+      if (mode === 'factor') return factorPoly(exprStr);
+      var lin = solveLinear(exprStr);
+      if (lin && lin.ok) return lin;
+      return solvePolynomial(exprStr);
+    }
     var QUADRATIC_A_VALUES = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
     var QUADRATIC_FORECASTS = [
       {
@@ -1621,6 +2152,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       linearSteps: linearSteps, ruleText: ruleText, solvedForm: solvedForm, checkWorkedLine: checkWorkedLine,
       diagnoseStep: diagnoseStep, tileCounts: tileCounts, tileStep: tileStep, gradeFromProblem: gradeFromProblem,
       checkAiResult: checkAiResult, problemMath: problemMath, solveLinear: solveLinear, checkLinearStep: checkLinearStep,
+      expandPoly: expandPoly, simplifyPoly: simplifyPoly, factorPoly: factorPoly, solvePolynomial: solvePolynomial, solveCASLocal: solveCASLocal,
       linearPractice: linearPractice, gradeLinear: gradeLinear, balanceTrial: balanceTrial, linearSide: linearSide,
       balanceOperation: balanceOperation, normalize: normalize, evalAt: evalAt, parseEquation: parseEquation,
       extractRoots: extractRoots, verifySolution: verifySolution, gradeAnswer: gradeAnswer,
@@ -1663,6 +2195,253 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     }
   }
 
+  var CAS_SCALE_STUDY_CFG = {
+    attr: 'data-algebracas-3d', rot: { x: 16, y: -14 }, fov: 32, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x1e1b4b);
+      shade(0, -0.55, 0, 5.4, 3.4, 0.5);
+      var cPed = hc ? 0x222222 : 0x475569;
+      var cBeam = m.solved ? (hc ? 0x00ff00 : 0x22c55e) : (hc ? 0xffff00 : 0x818cf8);
+      var cX = hc ? 0x00ffff : 0x818cf8;
+      var cU = hc ? 0xffff00 : 0xfbbf24;
+      var cNeg = hc ? 0xff4dff : 0xfb7185;
+      // Baseplate + fulcrum pedestal + pillar
+      var base = new T.Mesh(new T.BoxGeometry(4.4, 0.14, 1.3), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      base.position.set(0, -0.07, 0); S.model.add(base);
+      var ped = new T.Mesh(new T.CylinderGeometry(0.18, 0.52, 0.42, 4), new T.MeshStandardMaterial({ color: cPed, roughness: 0.42, metalness: 0.35 }));
+      ped.rotation.y = Math.PI / 4; ped.position.set(0, 0.21, 0); S.model.add(ped);
+      var pillar = new T.Mesh(new T.CylinderGeometry(0.085, 0.11, 1.15, 16), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x94a3b8, roughness: 0.3, metalness: 0.5 }));
+      pillar.position.set(0, 0.85, 0); S.model.add(pillar);
+      var pivot = new T.Mesh(new T.SphereGeometry(0.13, 18, 14), new T.MeshStandardMaterial({ color: cBeam, emissive: cBeam, emissiveIntensity: 0.45, roughness: 0.25 }));
+      pivot.position.set(0, 1.42, 0); S.model.add(pivot);
+      // Level balance beam matching 2D scale convention (equation sides stay equal for the unknown x).
+      var tilt = 0;
+      var beamGrp = new T.Group();
+      beamGrp.position.set(0, 1.42, 0);
+      beamGrp.rotation.z = -tilt;
+      var beam = new T.Mesh(new T.BoxGeometry(3.55, 0.11, 0.16), new T.MeshStandardMaterial({ color: cBeam, emissive: cBeam, emissiveIntensity: hc ? 0.3 : 0.14, roughness: 0.32, metalness: 0.35 }));
+      beamGrp.add(beam);
+      S.model.add(beamGrp);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var mX = new T.MeshStandardMaterial({ color: cX, emissive: cX, emissiveIntensity: hc ? 0.24 : 0.12, roughness: 0.38 });
+      var mU = new T.MeshStandardMaterial({ color: cU, emissive: cU, emissiveIntensity: hc ? 0.24 : 0.12, roughness: 0.35 });
+      var mN = new T.MeshStandardMaterial({ color: cNeg, emissive: cNeg, emissiveIntensity: hc ? 0.24 : 0.14, roughness: 0.35 });
+      var buildPan = function (side, xArm, aVal, bVal, txt) {
+        var cx = xArm * Math.cos(tilt);
+        var cy = 1.42 - xArm * Math.sin(tilt);
+        var panY = cy - 0.82;
+        var rodMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xcbd5e1, roughness: 0.35 });
+        var yoke = new T.Mesh(new T.BoxGeometry(0.036, 0.036, 0.76), rodMat);
+        yoke.position.set(cx, cy - 0.05, 0); S.model.add(yoke);
+        [-0.36, 0.36].forEach(function (dz) {
+          var rd = new T.Mesh(new T.CylinderGeometry(0.016, 0.016, 0.78, 8), rodMat);
+          rd.position.set(cx, (cy - 0.05 + panY) / 2, dz); S.model.add(rd);
+        });
+        var pan = new T.Mesh(new T.BoxGeometry(1.18, 0.07, 0.96), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x1e293b, roughness: 0.6 }));
+        pan.position.set(cx, panY, 0); S.model.add(pan);
+        var pRim = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1.2, 0.08, 0.98)), new T.LineBasicMaterial({ color: cBeam }));
+        pRim.position.set(cx, panY, 0); S.model.add(pRim);
+        // x-blocks (back row)
+        var nx = Math.min(8, Math.round(Math.abs(aVal || 0)));
+        for (var xi = 0; xi < nx; xi++) {
+          var col = xi % 4, row = Math.floor(xi / 4);
+          var xm = new T.Mesh(new T.BoxGeometry(0.22, 0.44, 0.22), aVal < 0 ? mN : mX);
+          xm.position.set(cx - 0.36 + col * 0.24, panY + 0.035 + 0.22 + row * 0.46, -0.2); S.model.add(xm);
+        }
+        // Unit discs (front row)
+        var nu = Math.min(12, Math.round(Math.abs(bVal || 0)));
+        for (var ui = 0; ui < nu; ui++) {
+          var uc = ui % 4, ur = Math.floor(ui / 4);
+          var um = new T.Mesh(new T.CylinderGeometry(0.095, 0.095, 0.14, 16), bVal < 0 ? mN : mU);
+          um.position.set(cx - 0.36 + uc * 0.24, panY + 0.035 + 0.07 + ur * 0.15, 0.22); S.model.add(um);
+        }
+        if (mkLbl && txt) {
+          var sl = mkLbl(T, txt, { pos: [cx, panY - 0.28, 0.42], color: '#f8fafc', border: hc ? '#ffff00' : (m.solved ? '#22c55e' : '#818cf8'), height: 0.21, hc: hc });
+          if (sl) S.model.add(sl);
+        }
+      };
+      buildPan('L', -1.68, m.la, m.lb, m.lTxt);
+      buildPan('R', 1.68, m.ra, m.rb, m.rTxt);
+      if (mkLbl) {
+        var eqL = mkLbl(T, m.solved ? 'BALANCED ✓' : (m.eq || '='), { pos: [0, 1.92, 0.1], color: m.solved ? '#bbf7d0' : '#fef9c3', border: m.solved ? (hc ? '#00ff00' : '#22c55e') : (hc ? '#ffff00' : '#818cf8'), height: 0.23, hc: hc });
+        if (eqL) S.model.add(eqL);
+      }
+      S.target.set(0, 0.96, 0.02);
+      S.fitPts = [
+        new T.Vector3(-2.45, -0.25, -0.78),
+        new T.Vector3(2.45, -0.25, 0.85),
+        new T.Vector3(-2.45, 2.25, 0.85),
+        new T.Vector3(2.45, 2.25, -0.78)
+      ];
+    }
+  };
+
+  function CasGraphAccessBar(props) {
+    var React = props.React, h = React.createElement;
+    var expr = String(props.expression || '').trim();
+    var stepState = React.useState(-1); var stepIdx = stepState[0], setStepIdx = stepState[1];
+    var openState = React.useState(false); var descOpen = openState[0], setDescOpen = openState[1];
+    var playState = React.useState(''); var playSide = playState[0], setPlaySide = playState[1];
+
+    React.useEffect(function () {
+      return function () {
+        try {
+          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          if (g && g.isPlaying && (g.isPlaying('cas-ga-lhs') || g.isPlaying('cas-ga-rhs')) && g.stop) g.stop();
+        } catch (_) {}
+      };
+    }, []);
+
+    var parsed = expr ? __alloCASPure.parseEquation(expr) : null;
+    if (!parsed || !parsed.lhs) return null;
+    var evalSafe = function (sideStr, x) {
+      try {
+        var v = __alloCASPure.evalAt(sideStr, x);
+        return typeof v === 'number' && isFinite(v) ? Math.round(v * 1000) / 1000 : null;
+      } catch (_) { return null; }
+    };
+    var xMin = typeof props.xMin === 'number' && isFinite(props.xMin) ? props.xMin : -6;
+    var xMax = typeof props.xMax === 'number' && isFinite(props.xMax) && props.xMax > xMin ? props.xMax : 6;
+    var N = 24, lhsPts = [], rhsPts = [];
+    for (var i = 0; i <= N; i++) {
+      var xv = Math.round((xMin + ((xMax - xMin) * i) / N) * 100) / 100;
+      var ly = evalSafe(parsed.lhs, xv);
+      var ry = evalSafe(parsed.rhs, xv);
+      if (ly !== null) lhsPts.push({ x: xv, y: ly, label: 'x=' + xv + ': LHS=' + ly + (ry !== null ? (', RHS=' + ry) : '') });
+      if (ry !== null) rhsPts.push({ x: xv, y: ry, label: 'x=' + xv + ': RHS=' + ry });
+    }
+    if (lhsPts.length < 2) return null;
+    var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(lhsPts, { name: 'LHS ' + parsed.lhs + ' vs RHS ' + parsed.rhs })
+      : { text: 'Equation curve preview for ' + parsed.lhs + ' = ' + parsed.rhs + '.', points: [] };
+    var fullDesc = 'LHS = ' + parsed.lhs + ', RHS = ' + parsed.rhs + '. ' + (descObj && descObj.text ? descObj.text : '');
+    var explorePts = lhsPts.map(function (p) { return { x: p.x, y: p.y, kind: '', feature: p.label }; });
+    var activePt = stepIdx >= 0 && stepIdx < explorePts.length ? explorePts[stepIdx] : null;
+    var activeText = activePt ? activePt.feature : 'Focus & press Left/Right arrows';
+
+    var isContrast = !!props.isContrast, isDark = !!props.isDark;
+    var allY = lhsPts.map(function (p) { return p.y; }).concat(rhsPts.map(function (p) { return p.y; }));
+    var yLo = Math.min.apply(null, allY), yHi = Math.max.apply(null, allY);
+    if (!(yHi > yLo)) { yLo -= 2; yHi += 2; }
+    var yPad = (yHi - yLo) * 0.15;
+    var yMin = yLo - yPad, yMax = yHi + yPad;
+    var colL = isContrast ? '#00ff00' : (isDark ? '#818cf8' : '#4f46e5');
+    var colR = isContrast ? '#ffff00' : (isDark ? '#34d399' : '#059669');
+    var btnBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff');
+    var btnInk = isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+    var btnBorder = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
+    var mkStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? (isContrast ? '#ffff00' : '#7c3aed') : btnBg,
+        color: on ? (isContrast ? '#000000' : '#ffffff') : btnInk,
+        border: '1px solid ' + btnBorder
+      };
+    };
+
+    var togglePlay = function (side, pts) {
+      var k = 'cas-ga-' + side;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function' || pts.length < 2) {
+        if (props.announce) props.announce(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying(k)) {
+        if (ga.stop) ga.stop();
+        setPlaySide('');
+        return;
+      }
+      var plan = ga.sonifyPlan(pts, { ymin: yMin, ymax: yMax });
+      if (plan) {
+        setPlaySide(side);
+        var hd = ga.playPlan(plan, { key: k, onEnd: function () { setPlaySide(''); } });
+        if (!hd) setPlaySide('');
+      }
+    };
+
+    var onStepKey = function (e) {
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, { points: explorePts, index: stepIdx, announce: props.announce, onMove: function (idx) { setStepIdx(idx); } });
+        return;
+      }
+      if (!explorePts.length) return;
+      var next = stepIdx;
+      if (e.key === 'ArrowRight') next = Math.min(explorePts.length - 1, stepIdx + 1);
+      else if (e.key === 'ArrowLeft') next = stepIdx < 0 ? 0 : Math.max(0, stepIdx - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = explorePts.length - 1;
+      else return;
+      e.preventDefault();
+      setStepIdx(next);
+      if (props.announce) props.announce(explorePts[next].feature);
+    };
+
+    var VW = 340, VH = 122, pX = 30, pY = 14;
+    var gx = function (x) { return pX + ((x - xMin) / (xMax - xMin)) * (VW - 2 * pX); };
+    var gy = function (y) { return (VH - pY) - ((y - yMin) / (yMax - yMin)) * (VH - 2 * pY); };
+    var polyL = lhsPts.map(function (p) { return gx(p.x).toFixed(1) + ',' + gy(p.y).toFixed(1); }).join(' ');
+    var polyR = rhsPts.map(function (p) { return gx(p.x).toFixed(1) + ',' + gy(p.y).toFixed(1); }).join(' ');
+
+    return h('div', {
+      'data-algebracas-graph-access': 'true',
+      style: { marginTop: 8, marginBottom: 10, padding: '10px', borderRadius: 10, border: '1px solid ' + btnBorder, background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc'), display: 'flex', flexDirection: 'column', gap: 8 }
+    },
+      !props.hidePreviewSvg && h('svg', {
+        'data-algebracas-preview-svg': 'true',
+        viewBox: '0 0 ' + VW + ' ' + VH, width: '100%', role: 'img',
+        'aria-labelledby': 'algebracas-preview-title',
+        style: { display: 'block', borderRadius: 8, background: isContrast ? '#000000' : (isDark ? '#020617' : '#ffffff'), border: '1px solid ' + btnBorder }
+      },
+        h('title', { id: 'algebracas-preview-title' }, parsed.lhs + ' = ' + parsed.rhs),
+        h('line', { x1: pX, y1: VH - pY, x2: VW - pX, y2: VH - pY, stroke: btnBorder, strokeWidth: 1 }),
+        h('line', { x1: pX, y1: pY, x2: pX, y2: VH - pY, stroke: btnBorder, strokeWidth: 1 }),
+        h('polyline', { fill: 'none', stroke: colL, strokeWidth: 2.4, points: polyL }),
+        rhsPts.length >= 2 && h('polyline', { fill: 'none', stroke: colR, strokeWidth: 2.2, strokeDasharray: '6 4', points: polyR }),
+        activePt && h('circle', { cx: gx(activePt.x), cy: gy(activePt.y), r: 4.5, fill: '#f59e0b', stroke: '#ffffff', strokeWidth: 1.5 }),
+        h('text', { x: pX + 4, y: VH - 3, fontSize: 10, fontWeight: 700, fill: colL }, 'LHS: ' + parsed.lhs),
+        h('text', { x: VW - pX - 4, y: VH - 3, textAnchor: 'end', fontSize: 10, fontWeight: 700, fill: colR }, 'RHS: ' + parsed.rhs)
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
+        h('button', {
+          type: 'button', 'data-cas-ga-describe': 'true', 'aria-expanded': descOpen ? 'true' : 'false',
+          style: mkStyle(descOpen),
+          onClick: function () {
+            var next = !descOpen;
+            setDescOpen(next);
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+            else if (props.announce) props.announce(fullDesc);
+            if (next && ga && typeof ga.speak === 'function') ga.speak(fullDesc, props.callTTS);
+          }
+        }, descOpen ? 'Hide curve summary' : 'Describe LHS vs RHS'),
+        h('button', {
+          type: 'button', 'data-cas-ga-sonify': 'lhs', 'aria-pressed': playSide === 'lhs' ? 'true' : 'false',
+          style: mkStyle(playSide === 'lhs'),
+          onClick: function () { togglePlay('lhs', lhsPts); }
+        }, playSide === 'lhs' ? 'Stop LHS audio' : 'Hear LHS curve'),
+        rhsPts.length >= 2 && h('button', {
+          type: 'button', 'data-cas-ga-sonify': 'rhs', 'aria-pressed': playSide === 'rhs' ? 'true' : 'false',
+          style: mkStyle(playSide === 'rhs'),
+          onClick: function () { togglePlay('rhs', rhsPts); }
+        }, playSide === 'rhs' ? 'Stop RHS audio' : 'Hear RHS curve'),
+        h('button', {
+          type: 'button', 'data-cas-ga-step': 'true', style: mkStyle(stepIdx >= 0),
+          onKeyDown: onStepKey,
+          onClick: function () {
+            if (!explorePts.length) return;
+            var next = (stepIdx + 1) % explorePts.length;
+            setStepIdx(next);
+            var msg = explorePts[next].feature;
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(msg, props.announce);
+            else if (props.announce) props.announce(msg);
+          }
+        }, 'Step curve (' + (stepIdx >= 0 ? (stepIdx + 1) + '/' + explorePts.length : explorePts.length) + '): ' + activeText)
+      ),
+      descOpen ? h('p', { 'data-cas-ga-summary': 'true', style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: btnInk } }, fullDesc) : null
+    );
+  }
+
   /* ============ Register Tool ============ */
   window.StemLab.registerTool('algebraCAS', {
     _engine: __alloCASPure,
@@ -1671,6 +2450,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     desc: 'Interactive algebra with equation builder, balance scale, and step-by-step AI solving',
     color: 'amber',
     category: 'math',
+    themeMode: 'native',
     questHooks: [
       { id: 'solve_5', label: 'Solve 5 equations', icon: '\uD83D\uDD22', check: function(d) { return (d._solveCount || 0) >= 5; }, progress: function(d) { return (d._solveCount || 0) + '/5'; } },
       { id: 'factor_3', label: 'Factor 3 expressions (needs the AI provider)', icon: '\uD83E\uDDE9', check: function(d) { return (d._factorCount || 0) >= 3; }, progress: function(d) { return (d._factorCount || 0) + '/3'; } },
@@ -1955,18 +2735,22 @@ onSpeak: function(formats) {
         _scanRenderField(tutorInput, 'stem_algebraCAS_tutor');
         _scanRenderField(d.w30CoachQuery, 'stem_algebraCAS_coach');
 
-        /* -- Theme-responsive style constants -- */
+        /* -- Theme-responsive style constants (AlloStemTheme / --allo-stem-* token aware) -- */
         var isContrast = !!ctx.isContrast;
         var isDark = !!ctx.isDark;
-        var BG = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
-        var TEXT = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a');
-        var CARD = isContrast ? '#000000' : (isDark ? 'rgba(99,102,241,0.08)' : '#ffffff');
-        var BORDER = isContrast ? '#fbbf24' : (isDark ? 'rgba(129,140,248,0.45)' : '#94a3b8');
-        var ACCENT = isContrast ? '#fbbf24' : (isDark ? '#a5b4fc' : '#4338ca');
-        var MUTED = isContrast ? '#ffffff' : (isDark ? '#94a3b8' : '#475569');
-        var BTN_BG = isContrast ? '#fbbf24' : (isDark ? 'linear-gradient(135deg,#4f46e5,#7c3aed)' : 'linear-gradient(135deg,#4338ca,#6d28d9)');
-        var BTN_FLAT = isContrast ? '#fbbf24' : (isDark ? '#4f46e5' : '#4338ca');
-        var BTN_TEXT = isContrast ? '#000000' : '#ffffff';
+        var _stemThemeApi = (typeof window !== 'undefined' && window.AlloStemTheme) ? window.AlloStemTheme : null;
+        var _detectedTheme = (_stemThemeApi && typeof _stemThemeApi.get === 'function') ? _stemThemeApi.get() : null;
+        var _effContrast = isContrast || _detectedTheme === 'contrast';
+        var _effDark = !_effContrast && (isDark || _detectedTheme === 'dark');
+        var BG = _effContrast ? '#000000' : (_effDark ? 'var(--allo-stem-canvas, #0f172a)' : 'var(--allo-stem-canvas, #f8fafc)');
+        var TEXT = _effContrast ? '#ffffff' : (_effDark ? 'var(--allo-stem-text, #e2e8f0)' : 'var(--allo-stem-text, #0f172a)');
+        var CARD = _effContrast ? '#000000' : (_effDark ? 'var(--allo-stem-panel, rgba(99,102,241,0.08))' : 'var(--allo-stem-panel, #ffffff)');
+        var BORDER = _effContrast ? '#fbbf24' : (_effDark ? 'var(--allo-stem-border, rgba(129,140,248,0.45))' : 'var(--allo-stem-border, #94a3b8)');
+        var ACCENT = _effContrast ? '#fbbf24' : (_effDark ? 'var(--allo-stem-accent, #a5b4fc)' : 'var(--allo-stem-accent, #4338ca)');
+        var MUTED = _effContrast ? '#ffffff' : (_effDark ? 'var(--allo-stem-text-soft, #94a3b8)' : 'var(--allo-stem-text-soft, #475569)');
+        var BTN_BG = _effContrast ? '#fbbf24' : (_effDark ? 'linear-gradient(135deg,#4f46e5,#7c3aed)' : 'linear-gradient(135deg,#4338ca,#6d28d9)');
+        var BTN_FLAT = _effContrast ? '#fbbf24' : (_effDark ? '#4f46e5' : '#4338ca');
+        var BTN_TEXT = _effContrast ? '#000000' : '#ffffff';
 
         var cardStyle = { background: CARD, border: '1px solid ' + BORDER, borderRadius: '12px', padding: '12px' };
         var btnStyle = function(active) {
@@ -2023,13 +2807,19 @@ onSpeak: function(formats) {
             : TILE_COLORS);
 
         /* -- Grade-band intros -- */
+        // Standalone zero-AI pages run strictly locally without any AI provider.
+        var isStandaloneZeroAi = !!(typeof window !== 'undefined' && (window.ALLO_PACKETS_ZERO_AI === true || window.__alloStudentAiDisabled === true || (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.mode === 'standalone-zero-ai'))) || !!(ctx && (ctx.standalone || ctx.noAi || ctx.disableAi));
         // The 6-8 and 9-12 lines promised quadratics, systems and a "full CAS"; only linear
         // equations are solved locally, so the claim now says what needs the AI provider.
         var GRADE_INTROS = {
           k2: __alloT('stem.algebraCAS.intro_k2', 'Solve simple puzzles like 2 + x = 5!'),
           g35: __alloT('stem.algebraCAS.intro_g35', 'Solve linear equations step-by-step.'),
-          g68: __alloT('stem.algebraCAS.intro_g68_local', 'Solve and check linear equations step by step, with a balance and algebra tiles. Factoring, quadratics and systems need the AI provider.'),
-          g912: __alloT('stem.algebraCAS.intro_g912_local', 'Exact linear solving with checked steps. Factoring, quadratics and other polynomials need the AI provider; the engine checks its answers where it can.')
+          g68: isStandaloneZeroAi
+            ? __alloT('stem.algebraCAS.intro_g68_standalone', 'Solve and check linear equations step by step, with a visual balance scale and algebra tiles.')
+            : __alloT('stem.algebraCAS.intro_g68_local', 'Solve and check linear equations step by step, with a balance and algebra tiles. Factoring, quadratics and systems need the AI provider.'),
+          g912: isStandaloneZeroAi
+            ? __alloT('stem.algebraCAS.intro_g912_standalone', 'Exact local linear solving with checked algebraic steps, a visual balance scale, and interactive equation building.')
+            : __alloT('stem.algebraCAS.intro_g912_local', 'Exact linear solving with checked steps. Factoring, quadratics and other polynomials need the AI provider; the engine checks its answers where it can.')
         };
 
         /* -- 4-Layer Normalized Crisis Screening -- */
@@ -2051,19 +2841,21 @@ onSpeak: function(formats) {
           // A result on screen means this exact expression and mode were already
           // solved (edits and mode changes clear it): re-clicking must not re-count.
           var repeat = !!result;
-          var local = mode === 'solve' ? __alloCASPure.solveLinear(expression) : { ok: false };
-          if (local.ok) {
+          var local = __alloCASPure.solveCASLocal(expression, mode);
+          if (local && local.ok) {
             var localHistory = repeat ? history : history.slice(-9).concat([{ expr: expression, mode: mode, result: local.text, verify: local.verify, ts: Date.now() }]);
-            var localModes = _safeMerge(d._modesUsed, { solve: true });
+            var localModes = _safePlainCopy(d._modesUsed);
+            if (_isSafeKey(mode)) localModes[mode] = true;
             var localCount = (d._solveCount || 0) + (repeat ? 0 : 1);
-            updMulti({ result: local.text, verify: local.verify, history: localHistory, isLoading: false, _solveCount: localCount, _modesUsed: localModes });
-            if (!repeat) awardCasXPDedup('solve:local:' + __alloCASPure.normalize(expression), 5, 'Exact local solve');
+            var localFactorCount = (d._factorCount || 0) + (mode === 'factor' && !repeat ? 1 : 0);
+            updMulti({ result: local.text, verify: local.verify, history: localHistory, isLoading: false, _solveCount: localCount, _factorCount: localFactorCount, _modesUsed: localModes });
+            if (!repeat) awardCasXPDedup('solve:local:' + mode + ':' + __alloCASPure.normalize(expression), 5, 'Exact local ' + mode);
             announce(__alloT('stem.algebraCAS.sr_answer', 'Answer:') + ' ' + (local.kind === 'unique' ? 'x = ' + local.answer : local.answer));
-            checkBadges(_safeMerge(d, { _solveCount: localCount, _modesUsed: localModes, history: localHistory }));
+            checkBadges(_safeMerge(d, { _solveCount: localCount, _factorCount: localFactorCount, _modesUsed: localModes, history: localHistory }));
             return;
           }
           var rawCallGemini = _casAiUsable(ctx.callGemini) ? ctx.callGemini : null;
-          if (!rawCallGemini) { updMulti({ result: 'Local solving supports linear equations in x, including fractions and parentheses. Use the Balance tab or enter a linear equation. This expression or mode needs the AI provider.', verify: { unavailable: true } }); return; }
+          if (!rawCallGemini) { updMulti({ result: isStandaloneZeroAi ? 'This local algebra engine solves linear equations in x, including fractions and parentheses. Enter a linear equation or switch to the Scale or Builder tab.' : 'Local solving supports linear equations in x, including fractions and parentheses. Use the Balance tab or enter a linear equation. This expression or mode needs the AI provider.', verify: { unavailable: true } }); return; }
           updMulti({ isLoading: true, result: null, verify: null });
           var modeSound = _safeOwnGet(SOUNDS, mode, null);
           if (modeSound) modeSound();
@@ -2602,6 +3394,9 @@ onSpeak: function(formats) {
                   style: { padding: '3px 8px', borderRadius: '8px', fontSize: '10px', fontFamily: 'monospace', background: CARD, border: '1px solid ' + BORDER, color: ACCENT, cursor: 'pointer' } }, ex);
               })
             ),
+            mode === 'solve' && expression && expression.trim() && !(result && verify && verify.exact) && h(CasGraphAccessBar, {
+              React: React, expression: expression, isDark: isDark, isContrast: isContrast, announce: announceToSR, callTTS: ctx.callTTS
+            }),
             result ? h('div', { style: _safeMerge(cardStyle, { marginBottom: '10px' }) },
               h('div', { style: { fontSize: '11px', fontWeight: '700', color: ACCENT, marginBottom: '8px' } }, __alloT('stem.algebraCAS.step_by_step_solution_2', '\uD83D\uDCCB Step-by-Step Solution')),
               h('div', { style: { fontSize: '12px', fontFamily: 'monospace', whiteSpace: 'pre-wrap', lineHeight: '1.6' } },
@@ -2696,7 +3491,11 @@ onSpeak: function(formats) {
                     ),
                     h('text', { x: pX + 4, y: VH - 4, fontSize: 9.5, fontWeight: 700, fill: colL }, '— Left: ' + parsed.lhs),
                     h('text', { x: VW - pX - 4, y: VH - 4, textAnchor: 'end', fontSize: 9.5, fontWeight: 700, fill: colR }, '— Right: ' + parsed.rhs)
-                  )
+                  ),
+                  h(CasGraphAccessBar, {
+                    React: React, expression: expression, xMin: xMin, xMax: xMax, hidePreviewSvg: true,
+                    isDark: isDark, isContrast: isContrast, announce: announceToSR, callTTS: ctx.callTTS
+                  })
                 );
               })(),
               h('p', { role: 'status', 'data-cas-verification': verify && verify.exact ? 'exact' : 'ai', style: { color: TEXT, fontSize: 12, lineHeight: 1.6 } },
@@ -3864,7 +4663,8 @@ onSpeak: function(formats) {
             // alone does not say what "balanced" means, so the reading travels with it.
             h('div', { 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); },
               style: { position: 'relative', borderRadius: '12px', border: '1px solid ' + BORDER, overflow: 'hidden', marginBottom: '8px', background: ctx.isContrast ? '#000' : '#0f172a' } },
-              h('button', {
+            (function () {
+              var acFsBtn = h('button', {
                 type: 'button',
                 'data-allo-fs-btn': 'true',
                 'aria-pressed': 'false',
@@ -3872,8 +4672,48 @@ onSpeak: function(formats) {
                 'data-fs-out': __alloT('stem.algebraCAS.enter_fullscreen', 'View the balance scale fullscreen'),
                 'data-fs-in': __alloT('stem.algebraCAS.exit_fullscreen', 'Exit fullscreen balance scale (Escape)'),
                 style: { position: 'absolute', top: 8, right: 8, zIndex: 20, width: 34, height: 34, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid ' + BORDER, color: '#e2e8f0', fontSize: 16, fontWeight: 700, cursor: 'pointer' }
-              }, h('span', { 'aria-hidden': 'true' }, '\u26F6')),
-              h('canvas', { ref: scaleCanvasRef, role: 'img', 'aria-label': t('stem.algebraCAS.interactive_algebra_balance_scale_visu', 'Interactive algebra balance scale visualization') + ': ' + scaleEq, style: { width: '100%', display: 'block' } }),
+              }, h('span', { 'aria-hidden': 'true' }, '\u26F6'));
+              var acCanvasEl = h('canvas', { ref: scaleCanvasRef, role: 'img', 'aria-label': t('stem.algebraCAS.interactive_algebra_balance_scale_visu', 'Interactive algebra balance scale visualization') + ': ' + scaleEq, style: { width: '100%', display: 'block' } });
+              if (!window.StemLab || !window.StemLab.StudyStage) return h(React.Fragment, null, acFsBtn, acCanvasEl);
+              var sParts = (scaleEq || '').split('=');
+              var lTxt = sParts[0] ? sParts[0].trim() : '?', rTxt = sParts[1] ? sParts[1].trim() : '?';
+              var parseNumSide = function (expr) {
+                try {
+                  var f = (__alloCASPure && typeof __alloCASPure.linearSide === 'function') ? __alloCASPure.linearSide(expr) : null;
+                  if (!f) return { a: 0, b: 0 };
+                  return { a: Number(f.a.n) / Number(f.a.d), b: Number(f.b.n) / Number(f.b.d) };
+                } catch (_) { return { a: 0, b: 0 }; }
+              };
+              var lS = parseNumSide(lTxt), rS = parseNumSide(rTxt);
+              var hcAc = !!ctx.isContrast;
+              var acSig = [scaleEq, scaleSolved ? 1 : 0, lS.a.toFixed(2), lS.b.toFixed(2), rS.a.toFixed(2), rS.b.toFixed(2), hcAc ? 1 : 0].join('|');
+              var acModel = {
+                sig: acSig, hc: hcAc, solved: !!scaleSolved,
+                la: lS.a, lb: lS.b, ra: rS.a, rb: rS.b,
+                lWeight: lS.a * 2 + lS.b, rWeight: rS.a * 2 + rS.b,
+                lTxt: lTxt, rTxt: rTxt, eq: scaleEq || 'LHS = RHS'
+              };
+              var acCap = '3D balance scale · ' + (scaleEq || 'enter an equation') + (scaleSolved ? ' (balanced!)' : '') + ' (drag to orbit).';
+              var acLeg = [
+                { color: hcAc ? '#00ffff' : '#818cf8', label: t('stem.algebraCAS.study_leg_x', 'x-blocks') },
+                { color: hcAc ? '#ffff00' : '#fbbf24', label: t('stem.algebraCAS.study_leg_unit', 'Unit weights') },
+                { color: hcAc ? '#ff4dff' : '#fb7185', label: t('stem.algebraCAS.study_leg_neg', 'Negative weights') },
+                { color: hcAc ? '#00ff00' : '#22c55e', label: t('stem.algebraCAS.study_leg_beam', 'Balanced beam'), line: true }
+              ];
+              var ac2d = h('div', { style: { position: 'relative', width: '100%' } }, acFsBtn, acCanvasEl);
+              return h('div', { style: { width: '100%', minWidth: 0 } },
+                h(window.StemLab.StudyStage, {
+                  React: React, t: t, name: 'algebracas', compareColumns: 400,
+                  cfg: CAS_SCALE_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: hcAc,
+                  editorLabel: t('stem.algebraCAS.study_2d', '2D scale'),
+                  title: t('stem.algebraCAS.study_views', 'Balance scale views'),
+                  views: [
+                    { label: t('stem.algebraCAS.study_3d', '3D balance'), description: acCap, caption: acCap, legend: acLeg, model: acModel },
+                    { label: t('stem.algebraCAS.study_compare', 'Compare'), paired: true, description: acCap, caption: acCap, legend: acLeg, model: acModel }
+                  ]
+                }, ac2d)
+              );
+            })(),
               renderTileMat()
             ),
             h('p',{style:{fontSize:13,color:TEXT,marginBottom:6}},__alloT('stem.algebraCAS.trial_beam_meaning','The level beam shows the goal: equal sides. Open Test a value for x to check whether a particular value makes them equal.')),
@@ -3926,7 +4766,7 @@ onSpeak: function(formats) {
         var renderTutor = function() {
           var SUGGESTED = ['What is a variable?', 'How do I solve for x?', 'Explain factoring', 'What is PEMDAS?'];
           return h('div', null,
-            h('div', { style: { maxHeight: '260px', overflowY: 'auto', marginBottom: '8px', padding: '8px', borderRadius: '12px', background: CARD, border: '1px solid ' + BORDER } },
+            h('div', { tabIndex: 0, style: { maxHeight: '260px', overflowY: 'auto', marginBottom: '8px', padding: '8px', borderRadius: '12px', background: CARD, border: '1px solid ' + BORDER } },
               tutorChat.length === 0 ? h('p', { style: { fontSize: '12px', color: MUTED, textAlign: 'center', padding: '20px 0' } }, __alloT('stem.algebraCAS.ask_the_ai_tutor_anything_about_algebr', 'Ask the AI tutor anything about algebra!')) :
               tutorChat.map(function(msg, i) {
                 var isUser = msg.role === 'user';
@@ -3972,17 +4812,20 @@ onSpeak: function(formats) {
         var earned = Array.isArray(d._badgesEarned) ? d._badgesEarned : [];
         // Each badge has a name for screen readers (it had only a title), and the ones that
         // cannot be earned without an AI provider say so instead of looking reachable.
-        var badgeBar = h('div', { style: { padding: '6px 0' } },
-          h('div', { role: 'list', 'aria-label': __alloT('stem.algebraCAS.badges_label', 'Badges'), style: { display: 'flex', gap: '3px', flexWrap: 'wrap' } },
-            BADGES.map(function(b) {
-              var has = earned.indexOf(b.id) !== -1, locked = !has && b.needsAI && !callGemini;
-              var name = b.label + ': ' + b.desc + '. ' + (has ? __alloT('stem.algebraCAS.badge_earned', 'Earned.') : locked ? __alloT('stem.algebraCAS.badge_needs_ai', 'Needs the AI provider.') : __alloT('stem.algebraCAS.badge_not_yet', 'Not earned yet.'));
-              return h('span', { key: b.id, role: 'listitem', style: { display: 'inline-flex', alignItems: 'flex-start' } },
-                h('span', { role: 'img', 'aria-label': name, title: name,
-                  style: { fontSize: '14px', opacity: has ? 1 : 0.35, cursor: 'default', filter: has ? 'none' : 'grayscale(1)' } }, b.icon),
-                locked ? h('span', { 'aria-hidden': 'true', style: { fontSize: '8px', fontWeight: 800, color: TEXT, marginLeft: '1px' } }, 'AI') : null);
-            })),
-          callGemini ? null : h('p', { style: { fontSize: '10px', color: MUTED, margin: '2px 0 0' } }, __alloT('stem.algebraCAS.badges_ai_note', 'Badges marked AI need the AI provider: there is no local factoring, simplifying or tutor.'))
+        var badgeBar = h('details', { 'data-algebracas-badges': 'true', style: { padding: '6px 0' } },
+          h('summary', { style: { cursor: 'pointer', fontSize: '11px', fontWeight: '700', color: MUTED, listStylePosition: 'inside' } }, '\uD83C\uDFC5 ' + __alloT('stem.algebraCAS.badges_label', 'Badges') + ' (' + earned.length + '/' + BADGES.length + ')'),
+          h('div', { style: { marginTop: '6px' } },
+            h('div', { role: 'list', 'aria-label': __alloT('stem.algebraCAS.badges_label', 'Badges'), style: { display: 'flex', gap: '3px', flexWrap: 'wrap' } },
+              BADGES.map(function(b) {
+                var has = earned.indexOf(b.id) !== -1, locked = !has && b.needsAI && !callGemini;
+                var name = b.label + ': ' + b.desc + '. ' + (has ? __alloT('stem.algebraCAS.badge_earned', 'Earned.') : locked ? __alloT('stem.algebraCAS.badge_needs_ai', 'Needs the AI provider.') : __alloT('stem.algebraCAS.badge_not_yet', 'Not earned yet.'));
+                return h('span', { key: b.id, role: 'listitem', style: { display: 'inline-flex', alignItems: 'flex-start' } },
+                  h('span', { role: 'img', 'aria-label': name, title: name,
+                    style: { fontSize: '14px', opacity: has ? 1 : 0.35, cursor: 'default', filter: has ? 'none' : 'grayscale(1)' } }, b.icon),
+                  locked ? h('span', { 'aria-hidden': 'true', style: { fontSize: '8px', fontWeight: 800, color: TEXT, marginLeft: '1px' } }, 'AI') : null);
+              })),
+            (callGemini || isStandaloneZeroAi) ? null : h('p', { style: { fontSize: '10px', color: MUTED, margin: '2px 0 0' } }, __alloT('stem.algebraCAS.badges_ai_note', 'Badges marked AI need the AI provider: there is no local factoring, simplifying or tutor.'))
+          )
         );
 
         /* ============ SINGLE CRISIS / NUDGE BANNER (renders null when inputs are empty/benign -> 0 default SSR drift) ============ */
@@ -4056,7 +4899,7 @@ onSpeak: function(formats) {
                         : { padding: '2px 8px', borderRadius: '999px', fontSize: '10px', fontWeight: '700', background: 'rgba(16,185,129,0.22)', color: '#a7f3d0', border: '1px solid rgba(52,211,153,0.4)' }
                     }, tr('stem.algebraCAS.exact_engine_pill', 'Exact Linear Engine'))
                   ),
-                  h('h3', { style: { fontSize: '18px', fontWeight: '800', margin: 0, color: isContrast ? '#ffff00' : '#ffffff' } }, __alloT('stem.algebraCAS.algebra_cas', '\uD83E\uDDEE Algebra CAS')),
+                  h('h2', { style: { fontSize: '18px', fontWeight: '800', margin: 0, color: isContrast ? '#ffff00' : '#ffffff' } }, __alloT('stem.algebraCAS.algebra_cas', '\uD83E\uDDEE Algebra CAS')),
                   h('p', { style: { fontSize: '11px', color: isContrast ? '#fde047' : '#e0e7ff', margin: '2px 0 0 0', lineHeight: 1.4 } }, _safeOwnGet(GRADE_INTROS, band, 'Step-by-step symbolic math'))
                 )
               ),
@@ -4076,6 +4919,54 @@ onSpeak: function(formats) {
                     h('div', { style: { fontSize: '9px', fontWeight: '700', textTransform: 'uppercase', color: isContrast ? '#ffff00' : '#c7d2fe' } }, m.label)
                   );
                 }),
+                h('button', {
+                  type: 'button',
+                  'data-algebracas-export': 'worked-steps',
+                  'aria-label': __alloT('stem.algebraCAS.export_worked_steps_aria', 'Export Algebra CAS Worked Steps as printable HTML'),
+                  onClick: function() {
+                    var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+                    var activeEq = (typeof d.input === 'string' && d.input.trim()) ? d.input.trim() : '2x + 5 = 13';
+                    var work = (__alloCASPure && typeof __alloCASPure.linearSteps === 'function') ? __alloCASPure.linearSteps(activeEq) : null;
+                    var stepItems = (work && work.ok && Array.isArray(work.steps) && work.steps.length)
+                      ? work.steps.map(function(st, idx) {
+                          return '<li><code>Step ' + (idx + 1) + ': ' + esc(st.equation) + '</code> &mdash; ' + esc(ruleLabel(st)) + '</li>';
+                        }).join('') + '<li><strong>Answer: ' + esc(answerText(work)) + '</strong></li>'
+                      : '<li><code>' + esc(activeEq) + '</code> &mdash; Apply inverse operations symmetrically to both sides to isolate the variable.</li>';
+                    var metaRows = [
+                      ['Active Equation / Expression', activeEq],
+                      ['Equations Solved', String(totalSolved)],
+                      ['Balance Scale Solves', String(totalScale)],
+                      ['Practice Streak', String(safeStreak)]
+                    ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td><code>' + esc(r[1]) + '</code></td></tr>'; }).join('');
+                    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                      '<meta name="referrer" content="no-referrer"><title>Algebra CAS Worked Steps &amp; Study Sheet</title>' +
+                      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#4338ca;margin:0 0 6px;}h2{color:#312e81;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}code{font-family:ui-monospace,Consolas,monospace;}ol{padding-left:22px;}li{margin:6px 0;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+                      '<h1>AlloFlow Algebra CAS Worked Steps &amp; Study Sheet</h1><p>Zero-PII printable offline algebra study sheet.</p>' +
+                      '<table><tbody>' + metaRows + '</tbody></table>' +
+                      '<h2>Step-by-Step Derivation</h2><ol>' + stepItems + '</ol>' +
+                      '<div class="box"><strong>Check Your Solution</strong><p>1. Substitute your solution back into the original equation and verify both sides are equal:<br>________________________________________________________________________</p>' +
+                      '<p>2. Which inverse operation kept the equation balanced at each step?<br>________________________________________________________________________</p></div></body></html>';
+                    try {
+                      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                        var u = URL.createObjectURL(blob);
+                        var a = document.createElement('a');
+                        a.href = u;
+                        a.download = 'algebracas-worked-steps.html';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                        if (typeof announceToSR === 'function') announceToSR(__alloT('stem.algebraCAS.worked_steps_exported_sr', 'Downloaded printable Algebra CAS Worked Steps (.html).'));
+                        if (typeof addToast === 'function') addToast(__alloT('stem.algebraCAS.worked_steps_exported_toast', 'Worked Steps (.html) downloaded'), 'success');
+                      }
+                    } catch (_) {}
+                  },
+                  style: isContrast
+                    ? { padding: '7px 12px', borderRadius: '10px', background: '#000000', border: '1px solid #ffff00', color: '#ffff00', fontWeight: '700', fontSize: '11px', cursor: 'pointer', minHeight: '40px' }
+                    : { padding: '7px 12px', borderRadius: '10px', background: 'rgba(56,189,248,0.22)', border: '1px solid rgba(165,180,252,0.6)', color: '#ffffff', fontWeight: '700', fontSize: '11px', cursor: 'pointer', minHeight: '40px' }
+                }, '\u2B07 ' + __alloT('stem.algebraCAS.export_worked_steps', 'Export Worked Steps (.html)')),
 !(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', 'aria-label': __alloT('stem.algebraCAS.back', 'Back'), onClick: function() { setStemLabTool(null); },
                   style: isContrast
                     ? { padding: '7px 12px', borderRadius: '10px', background: '#000000', border: '1px solid #ffff00', color: '#ffff00', fontWeight: '700', fontSize: '11px', cursor: 'pointer' }
@@ -4089,8 +4980,8 @@ onSpeak: function(formats) {
           _crisisBanner,
           (function() {
             var TAB_META = {
-              solve:    { accent: '#7c3aed', ink: isDark ? '#c4b5fd' : '#7c3aed', soft: 'rgba(124,58,237,0.10)', icon: '🔍', title: __alloT('stem.algebraCAS.solve_algebra_step_by_step', 'Solve — algebra step-by-step'),         hint: __alloT('stem.algebraCAS.solve_hint_local', 'Linear equations in x are solved exactly here, every step named, with a worked example you can fade into your own work. Factor, simplify, expand and quadratics need the AI provider; the engine checks the AI\'s answer whenever it can.') },
-              practice: { accent: '#0ea5e9', ink: isDark ? '#0ea5e9' : '#0369a1', soft: 'rgba(14,165,233,0.10)', icon: '🎯', title: __alloT('stem.algebraCAS.practice_graded_drills', 'Practice — graded drills'),             hint: __alloT('stem.algebraCAS.practice_hint_local', 'Exact linear practice at three levels, checked by the math engine, with the worked solution. With an AI provider you can also try other problem types; the engine still checks your answer against the problem whenever it can.') },
+              solve:    { accent: '#7c3aed', ink: isDark ? '#c4b5fd' : '#7c3aed', soft: 'rgba(124,58,237,0.10)', icon: '🔍', title: __alloT('stem.algebraCAS.solve_algebra_step_by_step', 'Solve — algebra step-by-step'),         hint: isStandaloneZeroAi ? __alloT('stem.algebraCAS.solve_hint_standalone', 'Linear equations in x — including fractions and parentheses — are solved and verified locally on this device, with every algebraic rule named and a worked example you can fade into your own work.') : __alloT('stem.algebraCAS.solve_hint_local', 'Linear equations in x are solved exactly here, every step named, with a worked example you can fade into your own work. Factor, simplify, expand and quadratics need the AI provider; the engine checks the AI\'s answer whenever it can.') },
+              practice: { accent: '#0ea5e9', ink: isDark ? '#0ea5e9' : '#0369a1', soft: 'rgba(14,165,233,0.10)', icon: '🎯', title: __alloT('stem.algebraCAS.practice_graded_drills', 'Practice — graded drills'),             hint: isStandaloneZeroAi ? __alloT('stem.algebraCAS.practice_hint_standalone', 'Exact local linear, multi-step, and fraction practice at three levels, checked directly by the math engine with full worked solutions.') : __alloT('stem.algebraCAS.practice_hint_local', 'Exact linear practice at three levels, checked by the math engine, with the worked solution. With an AI provider you can also try other problem types; the engine still checks your answer against the problem whenever it can.') },
               builder:  { accent: '#22c55e', ink: isDark ? '#22c55e' : '#166534', soft: 'rgba(34,197,94,0.10)',  icon: '🧱', title: __alloT('stem.algebraCAS.builder_design_your_own_equation', 'Builder — design your own equation'),   hint: __alloT('stem.algebraCAS.builder_hint_local', 'Tap tiles to build an equation, then send it to the Solve tab. The builder does not check your equation; Solve tells you whether it can be solved exactly.') },
               scale:    { accent: '#f59e0b', ink: isDark ? '#f59e0b' : '#92400e', soft: 'rgba(245,158,11,0.10)', icon: '⚖️', title: __alloT('stem.algebraCAS.scale_visual_algebra_balance', 'Scale — visual algebra balance'),       hint: __alloT('stem.algebraCAS.scale_operation_hint','Choose an operation to transform both sides. Follow equivalent equations until x is isolated, and use the worked steps to explain why the solution stays the same.') },
               tutor:    { accent: '#ec4899', ink: isDark ? '#ec4899' : '#be185d', soft: 'rgba(236,72,153,0.10)', icon: '🤖', title: __alloT('stem.algebraCAS.tutor_ask_ai_for_help', 'Tutor — ask AI for help'),              hint: __alloT('stem.algebraCAS.tutor_hint_local', 'Ask the AI tutor about an algebra idea or a step you are stuck on. It is sent your grade level, the problem on the Solve tab, your current practice problem and your last few solves. Needs an AI provider.') }

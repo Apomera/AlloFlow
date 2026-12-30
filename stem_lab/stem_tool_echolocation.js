@@ -8,6 +8,37 @@
   if (document.head) document.head.appendChild(st);
 })();
 
+// ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+(function() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-echolocation-forced-colors-css')) return;
+  var st = document.createElement('style');
+  st.id = 'allo-echolocation-forced-colors-css';
+  var scopes = ['[data-stem-tool-shell="echolocation"]', '.echo-root', '.echo-canvas-shell', '.echo-hero-deck'];
+  var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+  var focusSel = scopes.map(function(sc) {
+    return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+  }).join(', ');
+  var activeSel = scopes.map(function(sc) {
+    return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+  }).join(', ');
+  st.textContent = [
+    '@media (forced-colors: active) {',
+    '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+    '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+    '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+    '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+    '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+    '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+    '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+    '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+    '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+    '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+    '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+    '}'
+  ].join('\n');
+  document.head.appendChild(st);
+})();
+
 // ═══════════════════════════════════════════
 // stem_tool_echolocation.js — Bat Echolocation & Sound Physics Lab
 // See the world through sound: sonar vision, wave physics, Doppler effect,
@@ -63,7 +94,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     st.id = 'allo-echolocation-polish-css';
     st.textContent = [
       '.echo-focus-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);gap:12px}',
-      '.echo-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}',
+      '.echo-metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:8px}.echo-metric-grid>*,.echo-metric-grid *{min-width:0;overflow-wrap:anywhere}',
       '.echo-scene-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
       '.echo-canvas-shell{position:relative;border-radius:16px;padding:10px;background:linear-gradient(180deg,rgba(15,23,42,.96),#050816);border:1px solid rgba(129,140,248,.45);box-shadow:0 16px 36px rgba(15,23,42,.34),inset 0 1px 0 rgba(255,255,255,.08)}',
       '#echo-sonar-fs-workspace:fullscreen,#echo-sonar-fs-workspace:-webkit-full-screen{box-sizing:border-box;display:flex;flex-direction:column;gap:10px;width:100vw;height:100vh;overflow:auto;padding:clamp(8px,1.5vw,16px);background:#020617;color:#e2e8f0}',
@@ -89,7 +120,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '@container (max-width:560px){.echo-goal-pills{position:static!important;transform:none!important;max-width:none!important;flex-wrap:nowrap!important;gap:6px!important;margin-top:6px}.echo-goal-long{display:none!important}.echo-goal-pill{padding:4px 10px!important;gap:5px!important}.echo-goal-bar{width:40px!important}}',
       // At 320 px (WCAG 1.4.10 reflow) two one-row pills still overflowed by a few px: let them wrap.
       '@container (max-width:380px){.echo-goal-pills{flex-wrap:wrap!important}.echo-goal-bar{width:32px!important}}',
-      '@media(max-width:760px){.echo-focus-grid{grid-template-columns:1fr!important}.echo-metric-grid{gap:6px!important}.echo-canvas-shell{padding:6px!important}.echo-canvas-toolbar{justify-content:flex-start!important}.echo-focus-subtitle{white-space:normal!important}}'
+      '@media(max-width:760px){.echo-focus-grid{grid-template-columns:1fr!important}.echo-metric-grid{gap:6px!important}.echo-canvas-shell{padding:6px!important}.echo-canvas-toolbar{justify-content:flex-start!important}.echo-focus-subtitle{white-space:normal!important}}',
+      '@media (forced-colors: active) { [data-stem-tool-shell="echolocation"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="echolocation"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }',
+      '@media print { [data-stem-tool-shell="echolocation"] :is(button,[role="tablist"],.echo-tabbar,[data-echolocation-controls]) { display: none !important; } [data-stem-tool-shell="echolocation"], [data-stem-tool-shell="echolocation"] * { background: #fff !important; color: #000 !important; box-shadow: none !important; } [data-stem-tool-shell="echolocation"] :is(canvas,svg,table) { break-inside: avoid; max-width: 100%; } }'
     ].join('');
     if (document.head) document.head.appendChild(st);
   })();
@@ -103,7 +136,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   var NUM_RAYS = 120;
   var RAY_STEP = (Math.PI * 2) / NUM_RAYS;
   var SONAR_DECAY = 0.97;
-  var PULSE_SPEED = 5; // px per frame
+  var PULSE_SPEED = 5;
+  var PULSE_SPEED_PX_PER_SEC = PULSE_SPEED * 60; // 300 px/s = 12 m/s scaled visualization velocity (frame-rate independent)
+  var WAVEFRONT_BASE_RADIUS = 1; // unit sphere so Three.js scale == exact physical world radius
 
   // ── CAVE SCENE TEMPLATES ──
   var SCENE_CAVE = {
@@ -794,14 +829,148 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     // Caught when the bat touches a located moth: centers closer than the catch radius plus the moth's size.
     canCatch: function (loc, nowSec, gapPx, catchRadius, mothRadius) {
       return EchoModel.isLocated(loc, nowSec) && gapPx < (catchRadius || 20) + (mothRadius || 0);
+    },
+    // Unit-radius 3D wavefront parity helper (visible radius === hit radius === age * speed).
+    WAVEFRONT_BASE_RADIUS: WAVEFRONT_BASE_RADIUS,
+    PULSE_SPEED_PX_PER_SEC: PULSE_SPEED_PX_PER_SEC,
+    wavefrontRadius3D: function (ageSec, speedUnitsPerSec) {
+      return Math.max(0, Number(ageSec) || 0) * (speedUnitsPerSec != null ? Number(speedUnitsPerSec) : 10) * WAVEFRONT_BASE_RADIUS;
+    },
+    // Physical two-way Doppler echo frequency against a stationary wall/target when the bat moves at vRel (m/s, +toward):
+    //   f_echo = f_0 * (c + v_rel) / (c - v_rel)
+    twoWayDopplerWall: function (callHz, vRelMs, v) {
+      var c = v || SPEED_OF_SOUND_AIR;
+      var vr = Math.max(-c * 0.5, Math.min(c * 0.5, Number(vRelMs) || 0));
+      return (Number(callHz) || 46000) * (c + vr) / (c - vr);
+    },
+    // ISO 9613-1 inspired atmospheric ultrasonic absorption coefficient alpha(f) in dB/m.
+    // Includes classical + O2 & N2 molecular relaxation so high-frequency calls (80 kHz) attenuate
+    // significantly faster in air than lower-frequency calls (20 kHz).
+    ultrasonicAbsorptionDbPerM: function (freqHz, tempC, relHumidityPct) {
+      var f = Math.max(100, Number(freqHz) || 46000);
+      var T = (tempC != null ? Number(tempC) : 20) + 273.15;
+      var T0 = 293.15;
+      var T01 = 273.16;
+      var rh = Math.max(1, Math.min(100, relHumidityPct != null ? Number(relHumidityPct) : 50));
+      // Saturation vapor pressure ratio (psat / p0) and molar concentration of water vapor h (%)
+      var psatRatio = Math.pow(10, -6.8346 * Math.pow(T01 / T, 1.261) + 4.6151);
+      var h = rh * psatRatio;
+      var frO = 24 + 4.04e4 * h * ((0.02 + h) / (0.391 + h));
+      var frN = Math.pow(T / T0, -0.5) * (9 + 280 * h * Math.exp(-4.17 * (Math.pow(T / T0, -1 / 3) - 1)));
+      var f2 = f * f;
+      var tr = T / T0;
+      var classical = 1.84e-11 * Math.sqrt(tr);
+      var relaxO = 0.01275 * Math.exp(-2239.1 / T) / (frO + f2 / frO);
+      var relaxN = 0.1068 * Math.exp(-3352.0 / T) / (frN + f2 / frN);
+      var alphaNpPerM = f2 * (classical + Math.pow(tr, -2.5) * (relaxO + relaxN));
+      return 8.686 * alphaNpPerM;
+    },
+    // Two-way echo intensity attenuation factor combining spherical spreading and air absorption:
+    //   I_echo / I_ref = 10^(-2 * alpha(f) * d / 10) / max(1, d^2)
+    twoWayEchoAttenuation: function (distM, freqHz, tempC, relHumidityPct) {
+      var d = Math.max(0.25, Number(distM) || 0.25);
+      var alphaDb = EchoModel.ultrasonicAbsorptionDbPerM(freqHz, tempC, relHumidityPct);
+      var absFactor = Math.pow(10, -(2 * alphaDb * d) / 10);
+      return absFactor / Math.max(1, d * d);
+    },
+    // Frame-rate-independent 2D pulse radius step (px) from dt (seconds)
+    stepPulseRadius2D: function (currentRadiusPx, dtSec) {
+      var dtClamped = Math.max(0, Math.min(0.05, Number(dtSec) || 0));
+      return (Number(currentRadiusPx) || 0) + PULSE_SPEED_PX_PER_SEC * dtClamped;
     }
   };
   if (typeof window !== 'undefined') window.__alloEcholocationModel = EchoModel;
+
+  function _echoCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function computeBioacousticTradeoffTable(opts) {
+    opts = opts || {};
+    var distM = Math.max(0.5, Math.min(100, Number(opts.distM) || 5));
+    var tempC = Math.max(-10, Math.min(45, opts.tempC != null ? Number(opts.tempC) : 20));
+    var rh = Math.max(10, Math.min(100, opts.relHumidityPct != null ? Number(opts.relHumidityPct) : 50));
+    var freqs = Array.isArray(opts.freqsHz) && opts.freqsHz.length ? opts.freqsHz : [10000, 20000, 40000, 60000, 80000, 120000];
+    var rows = freqs.map(function (hz) {
+      var f = Math.max(100, Number(hz) || 40000);
+      var lambdaMm = Math.round(EchoModel.wavelengthM(f, SPEED_OF_SOUND_AIR) * 10000) / 10;
+      var alphaDbM = Math.round(EchoModel.ultrasonicAbsorptionDbPerM(f, tempC, rh) * 1000) / 1000;
+      var twoWayAbsDb = Math.round(2 * alphaDbM * distM * 100) / 100;
+      var spreadingDb = Math.round(20 * Math.log10(Math.max(1, distM)) * 10) / 10;
+      var totalLossDb = Math.round((twoWayAbsDb + spreadingDb) * 10) / 10;
+      var niche = f <= 25000 ? 'Long-range open-air foraging (large prey)'
+        : f <= 50000 ? 'Edge-space general insect foraging'
+        : f <= 85000 ? 'Dense foliage clutter & fine insect detail'
+        : 'Ultra-short-range millimeter prey resolution';
+      return {
+        freqHz: f,
+        freqKhz: Math.round((f / 1000) * 10) / 10,
+        wavelengthMm: lambdaMm,
+        alphaDbPerM: alphaDbM,
+        twoWayAbsorptionDb: twoWayAbsDb,
+        totalLossDb: totalLossDb,
+        niche: niche
+      };
+    });
+    return {
+      distM: distM,
+      tempC: tempC,
+      relHumidityPct: rh,
+      rows: rows
+    };
+  }
+
+  function bioacousticTableToCsv(table) {
+    var t = table && Array.isArray(table.rows) ? table : computeBioacousticTradeoffTable();
+    var lines = [['Frequency (kHz)', 'Wavelength (mm)', 'Air Absorption (dB/m)', 'Two-Way Absorption Loss (dB)', 'Total Attenuation @ ' + t.distM + 'm (dB)', 'Ecological Niche'].map(_echoCsvCell).join(',')];
+    t.rows.forEach(function (r) {
+      lines.push([r.freqKhz, r.wavelengthMm, r.alphaDbPerM, r.twoWayAbsorptionDb, r.totalLossDb, r.niche].map(_echoCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloEcholocationPure = Object.freeze({
+      EchoModel: EchoModel,
+      computeBioacousticTradeoffTable: computeBioacousticTradeoffTable,
+      bioacousticTableToCsv: bioacousticTableToCsv
+    });
+  }
 
 
   // ═════════════════════════════════════════
   // REGISTER TOOL
   // ═════════════════════════════════════════
+  function EcholocationSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#1e1b4b', color: '#e0e7ff', border: '1px solid #818cf8', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#eef2ff', color: '#3730a3', border: '1px solid #6366f1', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-echolocation-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 4px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-echolocation-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('echolocation', {
     icon: '\uD83E\uDD87',
     label: 'Echolocation Lab',
@@ -870,7 +1039,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return false;
       })();
       var callGemini = (!_echoAiBlocked && typeof ctx.callGemini === 'function') ? ctx.callGemini : null;
-      var callTTS = ctx.callTTS;
+      var _rawCallTTS = ctx.callTTS;
+      var callTTS = typeof _rawCallTTS === 'function' ? function (text, a, b, opts) {
+        if (_echoIsGlobalMuted()) return;
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(text); return; } catch (_) {}
+        }
+        return _rawCallTTS(text, a, b, opts);
+      } : null;
+      var _echoAtmState = useState({ tempC: 20, rh: 50 });
+      var echoAtm = _echoAtmState[0];
+      var setEchoAtm = _echoAtmState[1];
       var awardXP = ctx.awardXP;
       var celebrate = ctx.celebrate;
       var _rawBeep = ctx.beep;
@@ -1230,8 +1409,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               setWebglError(true);
             });
           }
-          eng.renderer.setSize(container.clientWidth, container.clientHeight);
-          eng.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+          function resizeCave3dViewport() {
+            if (!container || !eng.renderer || !eng.camera) return;
+            var cw = Math.max(240, container.clientWidth || 640);
+            var ch = Math.max(200, container.clientHeight || 400);
+            eng.camera.aspect = cw / ch;
+            eng.camera.updateProjectionMatrix();
+            eng.renderer.setSize(cw, ch, false);
+            if (eng.renderer._alloComposer && typeof eng.renderer._alloComposer.setSize === 'function') {
+              try { eng.renderer._alloComposer.setSize(cw, ch); } catch (_) {}
+            }
+          }
+          resizeCave3dViewport();
+          eng.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+          eng._resizeObserver = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(resizeCave3dViewport) : null;
+          if (eng._resizeObserver) eng._resizeObserver.observe(container);
+          window.addEventListener('resize', resizeCave3dViewport);
+          eng._onWindowResize = resizeCave3dViewport;
 
           // ── Bloom post-processing (guarded, auto-fallback) — AlloFlow FX rollout ──
           // Dark cave scene: low threshold so the sonar-pulse highlights glow. Plain
@@ -1357,56 +1551,114 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }
           }
 
-          // ── Build cave geometry ──
-          // Floor
-          var floorGeo = new THREE.PlaneGeometry(40, 40);
-          var floorMat = new THREE.MeshStandardMaterial({ color: 0x1a1a2e, roughness: 0.95 });
+          // ── Build sculpted limestone cave geometry (displaced karst rock walls + subtle stalactites) ──
+          function sculptLimestoneBox(w, h, d, seed) {
+            var geo = new THREE.BoxGeometry(w, h, d, 5, 6, 5);
+            var pos = geo.attributes.position;
+            for (var vi = 0; vi < pos.count; vi++) {
+              var vx = pos.getX(vi), vy = pos.getY(vi), vz = pos.getZ(vi);
+              // Sedimentary bedding strata + organic karst fracture relief
+              var strata = Math.sin(vy * 2.1 + seed * 1.7) * 0.16;
+              var fracture = Math.sin(vx * 1.35 + vz * 0.95 + seed * 3.1) * Math.cos(vy * 1.25 - vz * 0.75 + seed) * 0.24;
+              var micro = Math.cos(vx * 3.1 - vy * 2.6 + vz * 2.2 + seed * 5.3) * 0.08;
+              var disp = strata + fracture + micro;
+              var nLen = Math.hypot(vx, vz) || 1;
+              pos.setXYZ(vi, vx + (vx / nLen) * disp, vy + micro * 0.35, vz + (vz / nLen) * disp);
+            }
+            pos.needsUpdate = true;
+            geo.computeVertexNormals();
+            return geo;
+          }
+          function sculptCavePlane(w, d, segs, amp, seed) {
+            var geo = new THREE.PlaneGeometry(w, d, segs, segs);
+            var pos = geo.attributes.position;
+            for (var vi = 0; vi < pos.count; vi++) {
+              var px = pos.getX(vi), py = pos.getY(vi);
+              var relief = (Math.sin(px * 0.45 + seed) * Math.cos(py * 0.38 - seed * 0.6) + 0.5 * Math.sin((px - py) * 0.9 + seed * 2.1)) * amp;
+              pos.setZ(vi, relief);
+            }
+            pos.needsUpdate = true;
+            geo.computeVertexNormals();
+            return geo;
+          }
+          // Floor (sculpted limestone floor relief)
+          var floorGeo = sculptCavePlane(40, 40, 22, 0.14, 1.2);
+          var floorMat = new THREE.MeshStandardMaterial({ color: 0x1a1a2e, roughness: 0.93, metalness: 0.05 });
           var floor = new THREE.Mesh(floorGeo, floorMat);
           floor.rotation.x = -Math.PI / 2; floor.position.y = 0;
           eng.scene.add(floor);
 
-          // Ceiling
-          var ceilGeo = new THREE.PlaneGeometry(40, 40);
-          var ceilMat = new THREE.MeshStandardMaterial({ color: 0x0a0a18, roughness: 0.9 });
+          // Ceiling (sculpted karst vault)
+          var ceilGeo = sculptCavePlane(40, 40, 22, 0.22, 4.7);
+          var ceilMat = new THREE.MeshStandardMaterial({ color: 0x0c0e1d, roughness: 0.9, metalness: 0.06 });
           var ceil = new THREE.Mesh(ceilGeo, ceilMat);
           ceil.rotation.x = Math.PI / 2; ceil.position.y = 6;
           eng.scene.add(ceil);
 
-          // Cave walls (irregular tunnel using boxes)
+          // Cave walls (sculpted noise-displaced limestone rock segments)
           eng.walls = [];
-          var wallMat = new THREE.MeshStandardMaterial({ color: 0x1e1e3a, roughness: 0.85 });
+          var wallMat = new THREE.MeshStandardMaterial({ color: 0x222542, roughness: 0.88, metalness: 0.06 });
           // Left wall segments
           for (var wi = 0; wi < 10; wi++) {
-            var wGeo = new THREE.BoxGeometry(2 + Math.random() * 2, 7, 4);
+            var wGeo = sculptLimestoneBox(2.4 + (wi % 3) * 0.55, 7.2, 4.4, wi * 2.13 + 0.5);
             var wMesh = new THREE.Mesh(wGeo, wallMat.clone());
-            wMesh.position.set(-8 - Math.random() * 2, 3, wi * 4 - 18 + Math.random() * 2);
+            wMesh.position.set(-8.2 - ((wi * 37) % 10) * 0.18, 3, wi * 4 - 18 + ((wi * 19) % 10 - 5) * 0.22);
             eng.scene.add(wMesh); eng.walls.push(wMesh);
           }
-          // Right wall segments
+          // Right wall segments (leaving side-chamber entrance gap near z=0..3)
           for (var wr = 0; wr < 10; wr++) {
-            var rwGeo = new THREE.BoxGeometry(2 + Math.random() * 2, 7, 4);
+            var rwGeo = sculptLimestoneBox(2.4 + ((wr + 1) % 3) * 0.55, 7.2, 4.4, wr * 3.07 + 7.1);
             var rwMesh = new THREE.Mesh(rwGeo, wallMat.clone());
-            rwMesh.position.set(8 + Math.random() * 2, 3, wr * 4 - 18 + Math.random() * 2);
+            rwMesh.position.set(8.2 + ((wr * 29) % 10) * 0.18, 3, wr * 4 - 18 + ((wr * 23) % 10 - 5) * 0.22);
             eng.scene.add(rwMesh); eng.walls.push(rwMesh);
+          }
+          // Subtle limestone stalactites hanging from cave vault (kept outside the r < 2.5 spawn clearance zone)
+          var stalMat = new THREE.MeshStandardMaterial({ color: 0x2a2f4f, roughness: 0.82, metalness: 0.08 });
+          for (var sti = 0; sti < 14; sti++) {
+            var stX = ((sti * 53) % 110) * 0.1 - 5.5;
+            var stZ = ((sti * 97) % 320) * 0.1 - 16;
+            if (Math.hypot(stX, stZ) < 2.8) stZ += 4.2;
+            var stLen = 0.75 + ((sti * 29) % 10) * 0.14;
+            var stRad = 0.16 + ((sti * 17) % 7) * 0.025;
+            var stGeo = new THREE.ConeGeometry(stRad, stLen, 7, 3);
+            var stPos = stGeo.attributes.position;
+            for (var svi = 0; svi < stPos.count; svi++) {
+              var sx = stPos.getX(svi), sy = stPos.getY(svi), sz = stPos.getZ(svi);
+              var flute = 1 + 0.18 * Math.sin(Math.atan2(sz, sx) * 5 + sy * 4 + sti);
+              stPos.setXYZ(svi, sx * flute, sy, sz * flute);
+            }
+            stPos.needsUpdate = true;
+            stGeo.computeVertexNormals();
+            var stMesh = new THREE.Mesh(stGeo, stalMat.clone());
+            stMesh.rotation.x = Math.PI;
+            stMesh.position.set(stX, 6.0 - stLen * 0.45, stZ);
+            eng.scene.add(stMesh);
+            eng.walls.push(stMesh);
           }
 
           // ── Side chamber (branching passage with high-value insects) ──
-          var chamberMat = new THREE.MeshStandardMaterial({ color: 0x1a1a30, roughness: 0.85 });
-          // Entrance (gap in right wall at z=0)
-          // Chamber walls
+          var chamberMat = new THREE.MeshStandardMaterial({ color: 0x1c1f38, roughness: 0.87, metalness: 0.06 });
           var chamberWalls = [
-            { pos: [14, 3, -2], size: [2, 7, 8] },  // back wall
-            { pos: [14, 3, 6], size: [2, 7, 8] },   // front wall
-            { pos: [18, 3, 2], size: [2, 7, 12] },   // far wall
-            { pos: [10, 3, -2], size: [2, 7, 2] },   // entrance right
-            { pos: [10, 3, 4], size: [2, 7, 2] },    // entrance left
+            { pos: [14, 3, -2], size: [2.2, 7.2, 8] },  // back wall
+            { pos: [14, 3, 6], size: [2.2, 7.2, 8] },   // front wall
+            { pos: [18, 3, 2], size: [2.2, 7.2, 12] },  // far wall
+            { pos: [10, 3, -2], size: [2.2, 7.2, 2.2] }, // entrance right
+            { pos: [10, 3, 4], size: [2.2, 7.2, 2.2] },  // entrance left
           ];
-          chamberWalls.forEach(function(cw) {
-            var cwGeo = new THREE.BoxGeometry(cw.size[0], cw.size[1], cw.size[2]);
+          chamberWalls.forEach(function(cw, cwi) {
+            var cwGeo = sculptLimestoneBox(cw.size[0], cw.size[1], cw.size[2], 31.4 + cwi * 5.7);
             var cwMesh = new THREE.Mesh(cwGeo, chamberMat.clone());
             cwMesh.position.set(cw.pos[0], cw.pos[1], cw.pos[2]);
             eng.scene.add(cwMesh); eng.walls.push(cwMesh);
           });
+          eng._sonarRaycaster = typeof THREE.Raycaster === 'function' ? new THREE.Raycaster() : null;
+          eng._sonarConeOffsets = [
+            [0, 0],
+            [0.21, 0], [-0.21, 0], [0, 0.21], [0, -0.21],
+            [0.15, 0.15], [-0.15, 0.15], [0.15, -0.15], [-0.15, -0.15],
+            [0.44, 0], [-0.44, 0], [0, 0.44], [0, -0.44],
+            [0.31, 0.31], [-0.31, 0.31], [0.31, -0.31], [-0.31, -0.31]
+          ];
           // Chamber floor
           var chFloor = new THREE.Mesh(new THREE.PlaneGeometry(10, 14), new THREE.MeshStandardMaterial({ color: 0x15152a, roughness: 0.9 }));
           chFloor.rotation.x = -Math.PI / 2; chFloor.position.set(14, 0.01, 2);
@@ -1849,14 +2101,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               eng._echoArcs.push(arcMesh);
             }
 
-            // Emit sonar pulse (E key, costs 2 energy) — GLSL Doppler-shifted multi-crest ultrasonic wavefront shell
+            // Emit sonar pulse (E key, costs 2 energy) — unit-radius concentric wavefront + directional Raycaster cone + physical two-way Doppler
             if (eng.keys['KeyE'] && (!eng._lastPulse || t - eng._lastPulse > 0.5) && eng.energy > 2) {
               eng.energy -= 2;
               eng._lastPulse = t;
               var moveDeltaVec = eng.camera.position.clone().sub(prevPos);
-              var dopplerVel = dt > 0.0001 ? clamp(moveDeltaVec.dot(fwd) / (4 * dt), -1, 1) : 0;
-              var carrierFreq = 46.0 + dopplerVel * 14.0;
-              var pulseGeo = new THREE.SphereGeometry(0.3, 28, 20);
+              var vRelMs = dt > 0.0001 ? clamp(moveDeltaVec.dot(fwd) / dt, -12, 12) : 0;
+              var baseCallHz = 46000;
+              var echoFreqHz = EchoModel.twoWayDopplerWall(baseCallHz, vRelMs, SPEED_OF_SOUND_AIR);
+              var dopplerShiftHz = echoFreqHz - baseCallHz;
+              var dopplerVel = clamp(vRelMs / 8, -1, 1);
+              var carrierFreq = echoFreqHz / 1000; // kHz, physical ~46 +/- 1.5 kHz (fixes legacy Mach-0.3 +/- 14 kHz shift)
+              eng._lastCallFreqHz = baseCallHz;
+              eng._lastEchoFreqHz = echoFreqHz;
+              eng._lastDopplerShiftHz = dopplerShiftHz;
+              eng._lastAlphaDbPerM = EchoModel.ultrasonicAbsorptionDbPerM(baseCallHz, 16, 70);
+              // Unit sphere geometry (radius = 1) so p.scale.setScalar(radius) matches physical world radius 1:1!
+              var pulseGeo = new THREE.SphereGeometry(WAVEFRONT_BASE_RADIUS, 28, 20);
               var pulseMat;
               if (!eng._isHc && typeof THREE.ShaderMaterial === 'function') {
                 pulseMat = new THREE.ShaderMaterial({
@@ -1924,6 +2185,37 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               pulse._born = t;
               pulse._origin = eng.camera.position.clone();
               pulse._dir = fwd.clone();
+              pulse._callHz = baseCallHz;
+              pulse._dopplerShiftHz = dopplerShiftHz;
+              pulse._rayHits = [];
+              // Directional acoustic Raycaster cone sampling for true surface occlusion & range
+              if (eng._sonarRaycaster && eng.walls && eng.walls.length) {
+                var upRef = new THREE.Vector3(0, 1, 0);
+                var rightVec = new THREE.Vector3().crossVectors(fwd, upRef);
+                if (rightVec.lengthSq() < 1e-4) rightVec.set(1, 0, 0);
+                else rightVec.normalize();
+                var camUp = new THREE.Vector3().crossVectors(rightVec, fwd).normalize();
+                eng._sonarRaycaster.far = 30;
+                var rayDir = new THREE.Vector3();
+                var coneOffsets = eng._sonarConeOffsets || [[0, 0]];
+                for (var rci = 0; rci < coneOffsets.length; rci++) {
+                  var co = coneOffsets[rci];
+                  rayDir.copy(fwd).addScaledVector(rightVec, co[0]).addScaledVector(camUp, co[1]).normalize();
+                  eng._sonarRaycaster.set(pulse._origin, rayDir);
+                  var isects = eng._sonarRaycaster.intersectObjects(eng.walls, false);
+                  if (isects && isects.length > 0) {
+                    var firstHit = isects[0];
+                    var atten = EchoModel.twoWayEchoAttenuation(firstHit.distance, baseCallHz, 16, 70);
+                    pulse._rayHits.push({
+                      point: firstHit.point.clone(),
+                      distance: firstHit.distance,
+                      object: firstHit.object,
+                      atten: clamp(atten * 18, 0.12, 1.0),
+                      fired: false
+                    });
+                  }
+                }
+              }
               eng.scene.add(pulse);
               eng.pulses.push(pulse);
               if (eng._dustUniforms) eng._dustUniforms.uSonarFlash.value = 1.0;
@@ -1931,13 +2223,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (typeof beep === 'function') beep(2000, 0.05, 0.08);
             }
 
-            // Update sonar pulses — sphere expands outward from origin, reveal objects
+            // Update sonar pulses — wavefront expands concentrically from fixed emission origin (radius === world shell radius)
             for (var pi = eng.pulses.length - 1; pi >= 0; pi--) {
               var p = eng.pulses[pi];
               var age = t - p._born;
-              var radius = age * 10; // expands at 10 units/sec (sphere radiates from origin)
-              p.scale.setScalar(radius);
-              var pOp = Math.max(0, 0.72 - age * 0.27);
+              var radius = EchoModel.wavefrontRadius3D(age, 10);
+              p.scale.setScalar(Math.max(0.01, radius));
+              var airAtten = Math.pow(10, -(EchoModel.ultrasonicAbsorptionDbPerM(p._callHz || 46000, 16, 70) * radius) / 20);
+              var pOp = Math.max(0, (0.72 - age * 0.22) * clamp(airAtten, 0.15, 1.0));
               if (p.material && p.material.uniforms && p.material.uniforms.uOpacity) {
                 p.material.uniforms.uOpacity.value = pOp;
                 if (p.material.uniforms.uPhase) p.material.uniforms.uPhase.value = age;
@@ -1945,71 +2238,64 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               } else if (p.material) {
                 p.material.opacity = Math.max(0, 0.5 - age * 0.25);
               }
-              // Sphere stays at origin (expands in place, like real sonar)
-              // but moves slightly forward for visual directional feel
-              p.position.addScaledVector(p._dir, 3 * dt);
 
-              // Crystal chamber acoustic resonance flash
+              // Crystal chamber acoustic resonance flash (exact 1:1 world radius match)
               if (eng._crystalPos && eng._crystalUniforms) {
-                var crysDist = p.position.distanceTo(eng._crystalPos);
-                if (crysDist < radius + 1.8 && crysDist > radius - 1.8) {
+                var crysDist = p._origin.distanceTo(eng._crystalPos);
+                if (Math.abs(crysDist - radius) < 1.2) {
                   eng._crystalUniforms.uSonarResonance.value = Math.max(eng._crystalUniforms.uSonarResonance.value, Math.max(0, 1.0 - age * 0.45));
                 }
               }
 
-              // Check proximity to walls — light them up + spawn impact point light + echo-return arc
-              eng.walls.forEach(function(w) {
-                var dist = p.position.distanceTo(w.position);
-                if (dist < radius + 2 && dist > radius - 2) {
-                  // Illuminate wall emissive
-                  w.material.emissive = w.material.emissive || new THREE.Color(0);
-                  w.material.emissive.setHex(0x1a3a5a);
-                  w.material.emissiveIntensity = Math.max(w.material.emissiveIntensity || 0, 0.8 - age * 0.5);
-                  // Spawn brief point light at impact (max 5 active for performance)
-                  if (!eng._impactLights) eng._impactLights = [];
-                  if (eng._impactLights.length < 5 && Math.random() < 0.15) {
-                    var il = new THREE.PointLight(0x00ffaa, 1.5, 6);
-                    il.position.copy(w.position);
-                    il._born = t;
-                    eng.scene.add(il);
-                    eng._impactLights.push(il);
-                    spawnEchoArc(w.position, 0x38bdf8);
+              // Trigger occluded raycast surface hits at the exact instant the concentric shell reaches hit.distance
+              if (p._rayHits && p._rayHits.length) {
+                var closestWallDist = Infinity;
+                for (var rhi = 0; rhi < p._rayHits.length; rhi++) {
+                  var rh = p._rayHits[rhi];
+                  if (rh.distance < closestWallDist) closestWallDist = rh.distance;
+                  if (!rh.fired && radius >= rh.distance) {
+                    rh.fired = true;
+                    var hitMesh = rh.object;
+                    if (hitMesh && hitMesh.material) {
+                      hitMesh.material.emissive = hitMesh.material.emissive || new THREE.Color(0);
+                      hitMesh.material.emissive.setHex(0x1a3a5a);
+                      hitMesh.material.emissiveIntensity = Math.max(hitMesh.material.emissiveIntensity || 0, 0.9 * rh.atten);
+                    }
+                    if (!eng._impactLights) eng._impactLights = [];
+                    if (eng._impactLights.length < 5 && rhi % 3 === 0) {
+                      var il = new THREE.PointLight(0x00ffaa, 1.4 * rh.atten, 6);
+                      il.position.copy(rh.point);
+                      il._born = t;
+                      eng.scene.add(il);
+                      eng._impactLights.push(il);
+                      spawnEchoArc(rh.point, 0x38bdf8);
+                    }
                   }
                 }
-              });
-              // Distance calculation for educational HUD
-              if (!eng._lastEchoDistance && age > 0.1 && radius > 2) {
-                // Find closest wall hit
-                var closestWallDist = Infinity;
-                eng.walls.forEach(function(w) {
-                  var d2 = p._origin.distanceTo(w.position);
-                  if (d2 < closestWallDist) closestWallDist = d2;
-                });
-                if (closestWallDist < 20) {
+                if (!p._telemetryRecorded && closestWallDist < 30 && radius >= closestWallDist) {
+                  p._telemetryRecorded = true;
                   eng._lastEchoDistance = closestWallDist;
-                  // Round trip (out AND back): this was d / 343, one way, while the HUD
-                  // printed d = 343 x t / 2, which then gave HALF the distance it showed.
                   eng._lastEchoTime = EchoModel.echoDelaySec(closestWallDist);
-                  eng._echoDisplayUntil = t + 3; // show for 3 seconds
+                  eng._echoDisplayUntil = t + 3.5;
                 }
               }
 
-              // Check insects — reveal with sonar, spawn warm prey echo-return arc, then catch by flying close
+              // Check insects — reveal with sonar when shell reaches exact insect distance
               eng.moths.forEach(function(m) {
                 if (m._caught) return;
-                var dist = p.position.distanceTo(m.position);
-                if (dist < radius + 1.5) {
-                  // Sonar reveals the insect
-                  m.material.opacity = Math.min(1, m.material.opacity + 0.25);
+                var dist = p._origin.distanceTo(m.position);
+                if (dist <= radius + 0.8 && dist >= radius - 1.2) {
+                  var mAtten = clamp(EchoModel.twoWayEchoAttenuation(dist, p._callHz || 46000, 16, 70) * 24, 0.2, 1.0);
+                  m.material.opacity = Math.min(1, m.material.opacity + 0.35 * mAtten);
                   if (!m._found && m.material.opacity > 0.6) {
                     m._found = true;
                     m.material.color.setHex(0xffff00);
                     eng.mothsFound++;
                     spawnEchoArc(m.position, 0xfbbf24);
                   }
-                  // Flee behavior: revealed insects scatter away from sonar source
+                  // Flee behavior: revealed insects scatter away from sonar emission origin
                   if (m._found) {
-                    var fleeDir = m.position.clone().sub(p.position).normalize();
+                    var fleeDir = m.position.clone().sub(p._origin).normalize();
                     m._fleeVx = (m._fleeVx || 0) + fleeDir.x * 2;
                     m._fleeVz = (m._fleeVz || 0) + fleeDir.z * 2;
                     m._fleeVy = (m._fleeVy || 0) + (Math.random() - 0.3) * 1.5;
@@ -2254,6 +2540,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return function() {
             try { if (_caveVRBtnOff) _caveVRBtnOff(); } catch (e) {}
             try { if (_caveVR && _caveVR.destroy) _caveVR.destroy(); _caveVR = null; } catch (e) {}
+            if (eng._resizeObserver) { try { eng._resizeObserver.disconnect(); } catch (e) {} eng._resizeObserver = null; }
+            if (eng._onWindowResize) { window.removeEventListener('resize', eng._onWindowResize); eng._onWindowResize = null; }
             cancelAnimationFrame(cave3dAnimRef.current);
             document.removeEventListener('keydown', eng._keyDown);
             document.removeEventListener('keyup', eng._keyUp);
@@ -2379,7 +2667,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ? h('div', { style: { width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', border: '2px solid ' + (isDark ? '#ef4444' : '#fca5a5'), display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', background: '#020208', color: '#cbd5e1', padding: '20px', textAlign: 'center' } },
                 h('span', { style: { fontSize: '32px' } }, '⚠️'),
                 h('div', { style: { fontWeight: 'bold', color: '#fca5a5' } }, t('stem.echolocation.3d_echolocation_cave_failed_to_initial', '3D Echolocation Cave failed to initialize')),
-                h('p', { style: { fontSize: '11px', color: '#94a3b8', maxWidth: '360px' } }, t('stem.echolocation.webgl_is_required_to_render_the_3d_cav', 'WebGL is required to render the 3D cave environment. Please check your browser settings or hardware acceleration and try again.')),
+                h('p', { style: { fontSize: '0.75rem', color: '#94a3b8', maxWidth: '360px' } }, t('stem.echolocation.webgl_is_required_to_render_the_3d_cav', 'WebGL is required to render the 3D cave environment. Please check your browser settings or hardware acceleration and try again.')),
                 h('button', { type: 'button',
                   onClick: function() {
                     setWebglError(false);
@@ -2449,15 +2737,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { style: { color: '#cbd5e1' } }, '\u23F1 ' + Math.round(cave3dEngineRef.current.survivalTime || 0) + 's'),
                 cave3dEngineRef.current.highScore && cave3dEngineRef.current.highScore.score > 0 && h('div', { style: { color: '#c4b5fd', fontSize: '12px' } }, '\uD83C\uDFC6 Best: ' + cave3dEngineRef.current.highScore.score + ' (' + (cave3dEngineRef.current.highScore.time || 0) + 's)'),
                 cave3dEngineRef.current.perching && h('div', { style: { color: '#60a5fa', fontWeight: 700, marginTop: '2px' } }, t('stem.echolocation.perching_resting', '\uD83E\uDD87 Perching (resting...)')),
-                cave3dEngineRef.current.survivalTime > 5 && h('div', { style: { color: '#cbd5e1', fontSize: '11px', marginTop: '2px' } }, '\u26A0 Difficulty: x' + (1 + (cave3dEngineRef.current.survivalTime / 120) * 0.5).toFixed(1)),
-                // Echolocation distance calculation (educational)
-                cave3dEngineRef.current._lastEchoDistance && h('div', { style: { maxWidth: '240px', marginTop: '4px', background: 'rgba(0,40,30,0.8)', borderRadius: '6px', padding: '4px 6px', border: '1px solid rgba(0,255,170,0.2)' } },
+                cave3dEngineRef.current.survivalTime > 5 && h('div', { style: { color: '#cbd5e1', fontSize: '0.75rem', marginTop: '2px' } }, '\u26A0 Difficulty: x' + (1 + (cave3dEngineRef.current.survivalTime / 120) * 0.5).toFixed(1)),
+                // Echolocation telemetry: live Echo Delay (t = 2d/c) & physical two-way Doppler shift
+                cave3dEngineRef.current._lastEchoDistance && h('div', { 'data-echolocation-3d-telemetry': 'true', style: { maxWidth: '260px', marginTop: '4px', background: 'rgba(0,40,30,0.84)', borderRadius: '6px', padding: '5px 7px', border: '1px solid rgba(0,255,170,0.28)' } },
                   h('div', { style: { color: '#4ade80', fontSize: '12px', fontWeight: 700 } }, t('stem.echolocation.echo_return', '\uD83D\uDCCF Echo Return:')),
                   h('div', { style: { color: '#e2e8f0', fontSize: '12px', fontFamily: 'monospace' } },
                     __alloFill(t('stem.echolocation.cave_echo_time_v2', 'echo back after t = {value1} ms'), { value1: (cave3dEngineRef.current._lastEchoTime * 1000).toFixed(1) })),
                   h('div', { style: { color: '#e2e8f0', fontSize: '12px', fontFamily: 'monospace' } },
                     'd = 343 \u00d7 t \u00f7 2 = ' + EchoModel.distanceFromDelay(cave3dEngineRef.current._lastEchoTime).toFixed(1) + ' m'),
-                  h('div', { style: { color: '#cbd5e1', fontSize: '11px' } },
+                  h('div', { style: { color: '#7dd3fc', fontSize: '0.75rem', fontFamily: 'monospace' } },
+                    'Doppler \u0394f = ' + ((cave3dEngineRef.current._lastDopplerShiftHz || 0) >= 0 ? '+' : '') + Math.round(cave3dEngineRef.current._lastDopplerShiftHz || 0) + ' Hz' +
+                    ' | \u03B1 = ' + (cave3dEngineRef.current._lastAlphaDbPerM || EchoModel.ultrasonicAbsorptionDbPerM(46000, 16, 70)).toFixed(2) + ' dB/m'),
+                  h('div', { style: { color: '#cbd5e1', fontSize: '0.75rem' } },
                     t('stem.echolocation.cave_echo_round_trip', 'nearest wall; sound went there and back'))
                 )
               ),
@@ -2467,7 +2758,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   background: 'rgba(0,40,30,0.85)', borderRadius: '12px', padding: '10px 20px', border: '1px solid rgba(0,255,170,0.3)', maxWidth: '280px' }
               },
                 h('div', { style: { fontSize: '13px', fontWeight: 700, color: '#4ade80', marginBottom: '4px' } }, t('stem.echolocation.how_to_echolocate', '\uD83E\uDD87 How to Echolocate:')),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5 } },
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5 } },
                   cave3dEngineRef.current.survivalTime < 3
                     ? 'Press E to send a sonar pulse. It reveals hidden cave walls and insects!'
                     : cave3dEngineRef.current.survivalTime < 5
@@ -2482,7 +2773,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('div', { style: { fontSize: '24px' } }, '\uD83E\uDD87\uD83D\uDCA4'),
                 h('div', { style: { fontSize: '14px', fontWeight: 800, color: '#ef4444', marginBottom: '4px' } }, t('stem.echolocation.out_of_energy', 'Out of Energy!')),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '8px' } },
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '8px' } },
                   'Caught ' + (cave3dEngineRef.current.mothsCaught || 0) + ' insects \u2022 Score: ' + (cave3dEngineRef.current.score || 0) + ' \u2022 Survived: ' + Math.round(cave3dEngineRef.current.survivalTime || 0) + 's'),
                 h('div', { style: { fontSize: '12px', color: '#fbbf24', fontWeight: 700 } }, t('stem.echolocation.press_r_to_restart', 'Press R to restart'))
               )
@@ -3209,6 +3500,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var sp = currentSpeciesData || PLAYABLE_SPECIES[0];
         var isFrug = sp.diet === 'fruit';
 
+        // Responsive HiDPI backing store via ResizeObserver (logical coordinates remain 800x500)
+        function syncSonar2DSize() {
+          if (!canvas) return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var cssW = canvas.clientWidth || 800;
+          var targetW = Math.round(800 * dpr);
+          var targetH = Math.round(500 * dpr);
+          if (cssW > 0 && (canvas.width !== targetW || canvas.height !== targetH)) {
+            canvas.width = targetW;
+            canvas.height = targetH;
+          }
+          if (typeof gfx.setTransform === 'function') gfx.setTransform(canvas.width / 800, 0, 0, canvas.height / 500, 0, 0);
+        }
+        syncSonar2DSize();
+        var sonar2dResizeObserver = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(syncSonar2DSize) : null;
+        if (sonar2dResizeObserver) sonar2dResizeObserver.observe(canvas);
+        window.addEventListener('resize', syncSonar2DSize);
+
         // Create offscreen sonar buffer
         if (!sonarBufferRef.current) {
           sonarBufferRef.current = document.createElement('canvas');
@@ -3482,11 +3791,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (drip.ripple > 0) drip.ripple -= dt * 8;
           });
 
-          // Update pulses & check hits
+          // Update pulses & check hits (frame-rate-independent dt-scaled velocity + ultrasonic absorption)
           var nearestDist = 999;
+          var spCallHz = ((sp.callKHzMin || 40) + (sp.callKHzMax || 80)) * 500; // midpoint call frequency in Hz
+          var spAlphaDb = EchoModel.ultrasonicAbsorptionDbPerM(spCallHz, 20, 55);
           for (var pi = st.pulses.length - 1; pi >= 0; pi--) {
             var pulse = st.pulses[pi];
-            pulse.radius += PULSE_SPEED;
+            pulse.radius = EchoModel.stepPulseRadius2D(pulse.radius, dt);
             if (pulse.radius >= pulse.maxRadius) {
               // The closest thing this call found is what the HUD reports, in meters.
               st.lastEchoDist = pulse.nearest || null;
@@ -3509,7 +3820,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var dist = Math.sqrt((hit.x - st.batX) * (hit.x - st.batX) + (hit.y - st.batY) * (hit.y - st.batY));
               if (dist < nearestDist) nearestDist = dist;
               if (!pulse.nearest || dist < pulse.nearest) pulse.nearest = dist;
-              var brightness = Math.min(1, hit.reflectivity / (1 + dist * dist / 40000));
+              var distM = EchoModel.pxToM(dist);
+              var airFactor = Math.pow(10, -(2 * spAlphaDb * distM) / 20);
+              var brightness = Math.min(1, (hit.reflectivity * airFactor) / (1 + dist * dist / 40000));
               if (st.sonarJammed) brightness *= 0.3;
 
               // Draw echo on sonar buffer
@@ -3672,7 +3985,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var newlyLocated = null;
             for (var ebi = st.echoesBack.length - 1; ebi >= 0; ebi--) {
               var eb = st.echoesBack[ebi];
-              if (--eb.frames > 0) continue;
+              eb.frames -= dt * 60;
+              if (eb.frames > 0) continue;
               st.echoesBack.splice(ebi, 1);
               if (eb.jammed || st.sonarJammed) {
                 // A tiger moth's clicks covered the echo: nothing is located from this call.
@@ -3931,6 +4245,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           gfx.textAlign = 'left';
           gfx.fillText('\u26A1 ' + Math.round(st.energy) + '%', 16, 24);
 
+          // Live Echo Delay (t = 2d/c) & Doppler telemetry pill (bottom-left of 2D sonar viewport)
+          if (st.lastEchoDist && isFinite(st.lastEchoDist)) {
+            var rep2d = EchoModel.locateReport(st.lastEchoDist);
+            var batVelMs = EchoModel.pxToM(Math.hypot(st.batVx || 0, st.batVy || 0));
+            var dopp2dHz = Math.round(EchoModel.twoWayDopplerWall(spCallHz, batVelMs * 0.5, SPEED_OF_SOUND_AIR) - spCallHz);
+            gfx.fillStyle = 'rgba(2,12,24,0.78)';
+            gfx.fillRect(10, 456, 266, 34);
+            gfx.strokeStyle = 'rgba(56,189,248,0.35)';
+            gfx.lineWidth = 1;
+            gfx.strokeRect(10, 456, 266, 34);
+            gfx.fillStyle = '#7dd3fc';
+            gfx.font = 'bold 11px ui-monospace, Menlo, monospace';
+            gfx.textAlign = 'left';
+            gfx.fillText('t=2d/c: ' + rep2d.delayMs.toFixed(1) + ' ms (' + rep2d.distM.toFixed(1) + ' m)', 18, 470);
+            gfx.fillStyle = '#a5f3fc';
+            gfx.fillText('Doppler \u0394f: ' + (dopp2dHz >= 0 ? '+' : '') + dopp2dHz + ' Hz  \u03B1:' + spAlphaDb.toFixed(2) + ' dB/m', 18, 484);
+          }
+
           // Species label
           gfx.fillStyle = 'rgba(255,255,255,0.7)';
           gfx.font = '13px system-ui';
@@ -3945,6 +4277,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return function() {
           running = false;
           if (sonarAnimRef.current) cancelAnimationFrame(sonarAnimRef.current);
+          if (sonar2dResizeObserver) sonar2dResizeObserver.disconnect();
+          window.removeEventListener('resize', syncSonar2DSize);
           window.removeEventListener('keydown', onKey);
           window.removeEventListener('keyup', onKey);
         };
@@ -4005,26 +4339,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { width: '100%', height: 'auto', borderRadius: '8px', display: 'block', background: isDark ? '#0f172a' : '#f8fafc' }
             }),
             // Frequency presets + live ultrasonic spectrum band gauge
-            h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-3', role: 'group', 'aria-label': t('stem.echolocation.wave_presets_group', 'Acoustic frequency presets') },
-              h('span', { className: 'text-[0.6875rem] font-bold ' + (isContrast ? 'text-white' : (isDark ? 'text-indigo-200' : 'text-slate-700')) }, t('stem.echolocation.quick_presets', 'Presets:')),
-              [
-                { label: t('stem.echolocation.preset_whale', 'Blue Whale 20 Hz'), hz: 20 },
-                { label: t('stem.echolocation.preset_middle_c', 'Middle C 262 Hz'), hz: 262 },
-                { label: t('stem.echolocation.preset_speech', 'Speech 1 kHz'), hz: 1000 },
-                { label: t('stem.echolocation.preset_brown_bat', 'Little Brown Bat 45 kHz'), hz: 45000 },
-                { label: t('stem.echolocation.preset_horseshoe', 'Horseshoe Bat 85 kHz'), hz: 85000 }
-              ].map(function(pr) {
-                var activeP = Math.abs(waveFreq - pr.hz) <= 15;
-                return h('button', {
-                  key: pr.hz, type: 'button',
-                  'aria-pressed': activeP ? 'true' : 'false',
-                  onClick: function() { upd('waveFreq', pr.hz); },
-                  className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
-                    (activeP
-                      ? 'bg-indigo-600 text-white border-indigo-500'
-                      : (isDark ? 'bg-slate-900/70 text-indigo-200 border-indigo-700/60 hover:bg-indigo-900/60' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100'))
-                }, pr.label);
-              })
+            h('details', { 'data-echolocation-wave-presets': 'true', className: 'mt-3' },
+              h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold py-0.5 ' + (isContrast ? 'text-white' : (isDark ? 'text-indigo-200' : 'text-slate-700')) }, t('stem.echolocation.quick_presets', 'Presets:') + ' (5)'),
+              h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-1.5', role: 'group', 'aria-label': t('stem.echolocation.wave_presets_group', 'Acoustic frequency presets') },
+                [
+                  { label: t('stem.echolocation.preset_whale', 'Blue Whale 20 Hz'), hz: 20 },
+                  { label: t('stem.echolocation.preset_middle_c', 'Middle C 262 Hz'), hz: 262 },
+                  { label: t('stem.echolocation.preset_speech', 'Speech 1 kHz'), hz: 1000 },
+                  { label: t('stem.echolocation.preset_brown_bat', 'Little Brown Bat 45 kHz'), hz: 45000 },
+                  { label: t('stem.echolocation.preset_horseshoe', 'Horseshoe Bat 85 kHz'), hz: 85000 }
+                ].map(function(pr) {
+                  var activeP = Math.abs(waveFreq - pr.hz) <= 15;
+                  return h('button', {
+                    key: pr.hz, type: 'button',
+                    'aria-pressed': activeP ? 'true' : 'false',
+                    onClick: function() { upd('waveFreq', pr.hz); },
+                    className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
+                      (activeP
+                        ? 'bg-indigo-600 text-white border-indigo-500'
+                        : (isDark ? 'bg-slate-900/70 text-indigo-200 border-indigo-700/60 hover:bg-indigo-900/60' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100'))
+                  }, pr.label);
+                })
+              )
             ),
             (function() {
               var clampedF = Math.max(20, Math.min(200000, waveFreq));
@@ -4235,6 +4571,58 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   t('stem.echolocation.et_reverse', 'A bat runs this backward: it hears the delay and works out the distance = speed × time ÷ 2.'))),
               h('div', { className: 'mt-2 text-[0.75rem] ' + (isDark ? 'text-slate-300' : 'text-slate-600') },
                 __alloFill(t('stem.echolocation.et_score', 'Echo times predicted right: {value1}. Change the distance or the material for a new question.'), { value1: d.echoTimerCorrect || 0 }))
+            );
+          })(),
+
+          // Ultrasonic Frequency vs Range Tradeoff Lab (ISO 9613-1)
+          (function () {
+            var trade = computeBioacousticTradeoffTable({ distM: Math.max(1, Math.min(30, distCalcDist)), tempC: echoAtm.tempC, relHumidityPct: echoAtm.rh });
+            function exportBioCsv() {
+              try {
+                var csv = bioacousticTableToCsv(trade);
+                var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'echolocation-bioacoustics-' + trade.distM + 'm.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                srAnnounce('Bioacoustics tradeoff CSV exported.');
+              } catch (_) {}
+            }
+            return h('details', { 'data-echo-tradeoff-lab': 'true', className: 'rounded-xl p-4 ' + (isDark ? 'bg-slate-800/60 border border-slate-700/50' : 'bg-white border border-slate-400') },
+              h('summary', { className: 'cursor-pointer font-bold text-sm ' + (isDark ? 'text-indigo-200' : 'text-indigo-800') }, '📡 Ultrasonic Frequency vs. Range Tradeoff Lab (ISO 9613-1)'),
+              h('p', { className: 'text-xs mt-2 mb-3 ' + (isDark ? 'text-slate-300' : 'text-slate-600') }, 'Higher frequencies produce shorter wavelengths (resolving tiny insects), but air absorbs high frequencies far faster in dB/m. Adjust temperature and humidity to inspect the atmospheric attenuation tradeoff at ' + trade.distM + ' m.'),
+              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3' },
+                h('label', { className: 'block text-xs font-bold ' + (isDark ? 'text-indigo-200' : 'text-slate-700') }, 'Air temperature: ' + echoAtm.tempC + ' °C',
+                  h('input', { type: 'range', min: 0, max: 40, step: 2, value: echoAtm.tempC, onChange: function (e) { setEchoAtm(function (p) { return { tempC: parseInt(e.target.value, 10), rh: p.rh }; }); }, className: 'w-full accent-indigo-500' })
+                ),
+                h('label', { className: 'block text-xs font-bold ' + (isDark ? 'text-indigo-200' : 'text-slate-700') }, 'Relative humidity: ' + echoAtm.rh + '%',
+                  h('input', { type: 'range', min: 15, max: 95, step: 5, value: echoAtm.rh, onChange: function (e) { setEchoAtm(function (p) { return { tempC: p.tempC, rh: parseInt(e.target.value, 10) }; }); }, className: 'w-full accent-indigo-500' })
+                )
+              ),
+              h('div', { className: 'flex flex-wrap gap-2 mb-3' },
+                h('button', { type: 'button', 'data-echo-export-csv': 'true', onClick: exportBioCsv, className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700' }, '📊 Export tradeoff CSV'),
+                h('button', { type: 'button', 'data-echo-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, className: 'px-3 py-1.5 rounded-lg text-xs font-bold border border-indigo-400 ' + (isDark ? 'text-indigo-200' : 'text-indigo-800') }, '🖨️ Print lab sheet')
+              ),
+              h('div', { style: { overflowX: 'auto' } },
+                h('table', { className: 'w-full text-xs', style: { borderCollapse: 'collapse' } },
+                  h('thead', null, h('tr', { className: isDark ? 'text-indigo-200 border-b border-slate-600' : 'text-slate-700 border-b border-slate-300' },
+                    ['Freq (kHz)', 'Wavelength', 'Air α (dB/m)', '2-Way Loss', 'Foraging Niche'].map(function (col) { return h('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '6px 8px' } }, col); })
+                  )),
+                  h('tbody', null, trade.rows.map(function (r) {
+                    return h('tr', { key: r.freqHz, className: isDark ? 'border-b border-slate-700/60 text-slate-200' : 'border-b border-slate-200 text-slate-800' },
+                      h('th', { scope: 'row', style: { textAlign: 'left', padding: '6px 8px', fontFamily: 'monospace' } }, r.freqKhz + ' kHz'),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, r.wavelengthMm + ' mm'),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, r.alphaDbPerM + ' dB/m'),
+                      h('td', { style: { padding: '6px 8px', fontFamily: 'monospace' } }, r.totalLossDb + ' dB'),
+                      h('td', { style: { padding: '6px 8px' } }, r.niche)
+                    );
+                  }))
+                )
+              )
             );
           })(),
 
@@ -4789,25 +5177,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { width: '100%', height: 'auto', borderRadius: '8px', display: 'block', background: '#0a0a1a' }
             }),
             // Doppler motion presets + live shift meter SVG
-            h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-3', role: 'group', 'aria-label': t('stem.echolocation.doppler_presets_group', 'Doppler motion presets') },
-              h('span', { className: 'text-[0.6875rem] font-bold ' + (isContrast ? 'text-white' : (isDark ? 'text-indigo-200' : 'text-slate-700')) }, t('stem.echolocation.motion_presets', 'Motion presets:')),
-              [
-                { label: t('stem.echolocation.doppler_fast_in_v2', 'Darting in (8 m/s)'), spd: -8 },
-                { label: t('stem.echolocation.doppler_hover_v2', 'Hovering (0 m/s)'), spd: 0 },
-                { label: t('stem.echolocation.doppler_away_v2', 'Cruising away (5 m/s)'), spd: 5 },
-                { label: t('stem.echolocation.doppler_flee_v2', 'Fleeing fast (10 m/s)'), spd: 10 }
-              ].map(function(dp) {
-                var activeD = mothSpeed === dp.spd;
-                return h('button', {
-                  key: dp.spd, type: 'button',
-                  'aria-pressed': activeD ? 'true' : 'false',
-                  onClick: function() { upd('mothSpeed', dp.spd); },
-                  className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
-                    (activeD
-                      ? 'bg-indigo-600 text-white border-indigo-500'
-                      : (isDark ? 'bg-slate-900/70 text-indigo-200 border-indigo-700/60 hover:bg-indigo-900/60' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100'))
-                }, dp.label);
-              })
+            h('details', { 'data-echolocation-doppler-presets': 'true', className: 'mt-3' },
+              h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold py-0.5 ' + (isContrast ? 'text-white' : (isDark ? 'text-indigo-200' : 'text-slate-700')) }, t('stem.echolocation.motion_presets', 'Motion presets:') + ' (4)'),
+              h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-1.5', role: 'group', 'aria-label': t('stem.echolocation.doppler_presets_group', 'Doppler motion presets') },
+                [
+                  { label: t('stem.echolocation.doppler_fast_in_v2', 'Darting in (8 m/s)'), spd: -8 },
+                  { label: t('stem.echolocation.doppler_hover_v2', 'Hovering (0 m/s)'), spd: 0 },
+                  { label: t('stem.echolocation.doppler_away_v2', 'Cruising away (5 m/s)'), spd: 5 },
+                  { label: t('stem.echolocation.doppler_flee_v2', 'Fleeing fast (10 m/s)'), spd: 10 }
+                ].map(function(dp) {
+                  var activeD = mothSpeed === dp.spd;
+                  return h('button', {
+                    key: dp.spd, type: 'button',
+                    'aria-pressed': activeD ? 'true' : 'false',
+                    onClick: function() { upd('mothSpeed', dp.spd); },
+                    className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
+                      (activeD
+                        ? 'bg-indigo-600 text-white border-indigo-500'
+                        : (isDark ? 'bg-slate-900/70 text-indigo-200 border-indigo-700/60 hover:bg-indigo-900/60' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100'))
+                  }, dp.label);
+                })
+              )
             ),
             (function() {
               var midX = 180;
@@ -6255,9 +6645,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
 
             // Did You Know? Sound facts
-            h('div', { className: 'rounded-xl p-4 ' + (isDark ? 'bg-slate-800/60 border border-slate-700/50' : 'bg-white border border-slate-400') },
-              h('div', { className: 'text-sm font-bold mb-3 ' + (isDark ? 'text-indigo-300' : 'text-indigo-700') }, t('stem.echolocation.did_you_know_amazing_sound_facts', '\uD83D\uDCA1 Did You Know? \u2014 Amazing Sound Facts')),
-              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
+            h('details', { 'data-echolocation-sound-facts': 'true', className: 'rounded-xl p-4 ' + (isDark ? 'bg-slate-800/60 border border-slate-700/50' : 'bg-white border border-slate-400') },
+              h('summary', { className: 'cursor-pointer select-none text-sm font-bold ' + (isDark ? 'text-indigo-300' : 'text-indigo-700') }, t('stem.echolocation.did_you_know_amazing_sound_facts', '\uD83D\uDCA1 Did You Know? \u2014 Amazing Sound Facts')),
+              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3' },
                 [
                   // Source audit 2026-11-23: snapping-shrimp bubble >= 5,000 K (~4,700 C), Lohse et al. 2001 Nature 413:477;
                   // "218 dB" could not be confirmed and underwater dB cannot be compared with a gunshot in air. Elephant
@@ -6549,13 +6939,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         },
           h('div', { className: 'flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between' },
             h('div', { className: 'flex flex-wrap sm:flex-nowrap items-start gap-3 min-w-0' },
-              h('button', {
+              (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 type: 'button',
                 'aria-label': t('stem.echolocation.back_to_stem_lab_menu', 'Back to STEAM Lab menu'),
                 onClick: function() { if (setStemLabTool) setStemLabTool(null); },
                 className: 'shrink-0 p-2 rounded-xl border border-white/20 bg-white/10 text-white transition-all motion-reduce:transition-none hover:bg-white/20',
                 style: { minWidth: 40, minHeight: 40 }
-              }, h(ArrowLeft, { size: 18 })),
+              }, h(ArrowLeft, { size: 18 }))) : null),
               h('span', { className: 'shrink-0 inline-flex items-center justify-center rounded-2xl border border-cyan-300/35 bg-white/10 p-1.5', 'aria-hidden': 'true' },
                 h('svg', { viewBox: '0 0 44 44', width: 36, height: 36, 'aria-hidden': 'true', focusable: 'false', style: { display: 'block' } },
                   h('circle', { cx: 22, cy: 22, r: 20, fill: isContrast ? '#000000' : '#0c1228', stroke: isContrast ? '#ffff00' : '#38bdf8', strokeWidth: 1.6 }),
@@ -6777,7 +7167,63 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 className: 'w-full text-[0.75rem] border rounded p-2 font-mono leading-snug mt-2 ' + (isContrast ? 'bg-black text-white border-yellow-300' : (isDark ? 'bg-slate-900 text-slate-100 border-emerald-600' : 'bg-white text-slate-800 border-emerald-300')), rows: 4 })),
             h('div', { className: 'mt-2 text-[0.625rem] italic ' + (isContrast ? 'text-white' : (isDark ? 'text-slate-300' : 'text-slate-500')) }, t('stem.echolocation.design_note_discrete_4_category_sonar_', 'Design note: discrete 4-category sonar marker; no detection-rate score; no reveal — by design.'))
           );
-        })()
+        })(),
+        h(EcholocationSheetExportBar, {
+          React: React,
+          isDark: isDark,
+          isContrast: isContrast,
+          onExport: function() {
+            var esc = function(s) {
+              return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            };
+            var iqData = (d.sweepHunt && typeof d.sweepHunt === 'object') ? d.sweepHunt : {};
+            var fmin = iqData.fmin != null ? iqData.fmin : 40;
+            var fmax = iqData.fmax != null ? iqData.fmax : 100;
+            var sweepMs = iqData.sweepMs != null ? iqData.sweepMs : 50;
+            var metaRows = [
+              ['Active Tab', String(tab || 'sonar')],
+              ['Moths Caught via Sonar', String(d.mothsCaught || 0)],
+              ['Doppler Shifts Identified', String(d.dopplerCorrect || 0)],
+              ['Cave Sonar Mapping', d.caveMapped ? 'Mapped' : 'In Progress'],
+              ['Sweep Inquiry Parameters', String(fmin) + '\u2013' + String(fmax) + ' kHz, ' + String(sweepMs) + ' ms duration']
+            ].map(function(r) {
+              return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+            }).join('');
+            var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+              '<meta name="referrer" content="no-referrer"><title>Echolocation Lab Sheet</title>' +
+              '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#3730a3;margin:0 0 6px;}h2{color:#4338ca;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+              '<h1>AlloFlow Echolocation Lab Sheet</h1>' +
+              '<p>Zero-PII printable offline acoustics lab sheet \u00B7 Bat sonar vision, ultrasonic frequency sweeps (FM/CF), echo ranging, and Doppler shift.</p>' +
+              '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+              '<table><tbody>' + metaRows + '</tbody></table>' +
+              '<h2>Acoustic Physics Reference</h2><table><thead><tr><th>Concept</th><th>Formula / Meaning</th></tr></thead><tbody>' +
+              '<tr><td><strong>Echo Distance</strong></td><td>d = (v \u00D7 \u0394t) / 2, where speed of sound v \u2248 343 m/s in air</td></tr>' +
+              '<tr><td><strong>FM vs. CF Calls</strong></td><td>Broadband FM sweeps localize precise range; narrowband CF calls detect Doppler flutter in clutter.</td></tr>' +
+              '</tbody></table>' +
+              '<div class="box"><strong>Student Acoustic Reflection</strong>' +
+              '<p>1. If an echo returns in 10 ms (0.010 s), how far away is the insect target? Show your calculation:<br>________________________________________________________________________</p>' +
+              '<p>2. Compare why a bat changes call bandwidth and duration when switching from open sky to dense forest:<br>________________________________________________________________________</p></div>' +
+              '</main></body></html>';
+            try {
+              var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'alloflow-echolocation-lab-sheet.html';
+              a.rel = 'noopener noreferrer';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+              srAnnounce(t('stem.echolocation.sr_sheet_exported', 'Exported printable zero-PII Echolocation Lab Sheet (.html).'));
+              if (typeof addToast === 'function') addToast(t('stem.echolocation.toast_sheet_exported', 'Echolocation Lab Sheet (.html) downloaded'), 'success');
+            } catch (_) {}
+          },
+          ariaLabel: t('stem.echolocation.export_lab_sheet_aria', 'Export printable zero-PII Echolocation Lab Sheet HTML'),
+          label: '\uD83D\uDDA8\uFE0F ' + t('stem.echolocation.export_lab_sheet', 'Lab Sheet (.html)')
+        })
       );
     }
   });

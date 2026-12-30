@@ -238,6 +238,30 @@ describe.each(['doc_pipeline_module.js', 'doc_pipeline_browser_module.js'])('del
     expect(html).toContain('Processed · review required');
   });
 
+  it('preserves source holds across all batch reports even with a bound 100 and no expert flag', async () => {
+    const notes = [
+      { kind: 'linkDestination', msg: 'Check link 1.', evidence: [{ link: 1, url: 'private.example.edu' }] },
+      { kind: 'tableAssociation', msg: 'Check row 2.', evidence: [{ row: 2, value: 'private cell' }] },
+    ];
+    const record = await add('Review.pdf', 0, { fidelityNotes: notes });
+    rows[0].base64 = 'JVBERi0xLjcK';
+    expect(p.taggedPdfReleaseGate(record).ok).toBe(false);
+    expect(p.batchVerificationFor(record)).toMatchObject({ fullyVerifiedSuccess: false, requiresManualReview: true });
+    const { report, read, zip } = await download();
+    expect(report.summary).toMatchObject({ fullyVerified: 0, reviewRequired: 1 });
+    expect(report.files[0].artifacts.pdf).toBeNull();
+    expect(zip.file('Review_tagged.pdf')).toBeNull();
+    const csv = await read('batch_accessibility_report.csv');
+    for (const reason of ['link-destination', 'table-association', 'content-fidelity']) {
+      expect(report.files[0].verificationReasons).toContain(reason);
+      expect(csv).toContain(reason);
+    }
+    const html = await read('batch_report.html');
+    expect(html).toContain('Check link names and destinations');
+    expect(html).toContain('Check entries against row and column headings');
+    expect(JSON.stringify(report) + html + csv).not.toMatch(/private\.example|private cell/);
+  });
+
   it('keeps sanitization and records when the saved HTML differs from the audited input', async () => {
     const result = await add('Changed.docx', 0, { accessibleHtml: text(0).replace('</body>', '<script>void 0</script></body>') });
     const { report, read } = await download();

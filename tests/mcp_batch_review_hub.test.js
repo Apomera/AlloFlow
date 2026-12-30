@@ -214,7 +214,9 @@ describe('AlloFlow MCP Batch Review Hub (pdf_remediate_build_batch_index)', () =
       expect(startHtml).toContain('data-filter="slides"');
       expect(startHtml).toContain('data-filter="multilingual"');
       expect(startHtml).toContain('Pending final AI semantic audit');
-      expect(startHtml).toContain('internal <code>.json</code>');
+      expect(startHtml).toContain('Staff review details');
+      expect(startHtml).toContain('Keep 1 internal data file private');
+      expect(startHtml).not.toContain('internal-debug.json');
       expect(existsSync(out.readmePath)).toBe(true);
       // Confirm tool itself wrote ZERO .json files into rootDir
       expect(existsSync(join(rootDir, 'index.json'))).toBe(false);
@@ -379,7 +381,13 @@ describe('AlloFlow MCP Batch Review Hub (pdf_remediate_build_batch_index)', () =
     expect(existsSync(third.indexPath)).toBe(true);
     expect(existsSync(third.readmePath)).toBe(true);
     expect(third.summary.needsReviewCount).toBe(0);
-    expect(readFileSync(third.startHerePath, 'utf8')).toContain('Pre-screen summary (1/1 verified)');
+    const cleanHub = readFileSync(third.startHerePath, 'utf8');
+    expect(third.summary.unsignedReviewCount).toBe(0);
+    expect(cleanHub).toContain('1/1 AI Reviewed');
+    expect(cleanHub).toContain('No separate unsigned review copy');
+    expect(cleanHub).toContain('Confirm the files with a person before publication.');
+    expect(cleanHub).not.toContain('1/1 verified');
+    expect(cleanHub).not.toContain('internal data file');
   });
   it('never writes the hub through a link that points outside the folder', () => {
     const dir = makeTmp('alloflow-batch-hub-link-');

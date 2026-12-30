@@ -1,0 +1,1757 @@
+,skip to main content
+
+
+
+ar,xiv3#bejd4jiecav#a
+.<physics4atom-ph.> - #ac ,apr #bjbe -
+,dated3 #ae ,april #bjbe
+
+
+,voltage and power-frequency electric
+field measurements with ,rydberg-atom
+interferometry
+
+
+,yingying ,han1 #a ,changfa ,he1 #a
+,zhenxiong ,weng1 #a ,peng ,xu1 #b1c
+,yanting ,zhao1 #d1e and ,tao ,wang #f1g
+
+
+
+
+#a"> ,shenzhen ,key ,laboratory of
+,ultraintense ,laser and ,advanced
+,material ,technology1 ,center for
+,intense ,laser ,application
+,technology1 and ,college of
+,engineering ,physics1 ,shenzhen
+,technology ,university1 ,shenzhen
+#eahaah1 ,china
+
+
+#b"> ,school of ,physics1 ,zhengzhou
+,university1 ,zhengzhou #dejjja1 ,china
+
+
+#c"> ,institute of ,quantum ,materials
+and ,physics1 ,henan ,academy of
+,sciences1 ,zhengzhou #dejjdf1 ,china
+
+
+#d"> ,state ,key ,laboratory of ,quantum
+,optics ,technologies and ,devices1
+,institute of ,laser ,spectroscopy1
+,shanxi ,university1 ,taiyuan #jcjjjf1
+,people's ,republic of ,china
+
+
+#e"> ,collaborative ,innovation ,center
+of ,extreme ,optics1 ,shanxi
+,university1 ,taiyuan #jcjjjf1 ,people's
+,republic of ,china
+
+
+#f"> ,department of ,physics1 and
+,center of ,quantum ,materials and
+,devices1 ,chongqing ,university1
+,chongqing #djacca1 ,china
+
+
+#g"> ,center of ,modern ,physics1
+,institute for ,smart ,city of
+,chongqing ,university in ,liyang1
+,liyang #baccjj1 ,china
+
+
+
+"<"9,corresponding email3
+tauwaang@acqu4edu4cn "> -
+
+"<"9,corresponding email3
+hanyingying@asztu4edu4cn ">
+
+
+
+
+
+,contents
+
+
+
+,abstract
+
+
+,introduction
+
+
+,experimental ,setup and ,theoretical
+,model
+
+
+,d,c ,voltage ,measurement and
+,sensitivity ,analysis
+
+
+,power-,frequency ,electric ,field
+,measurement
+
+
+,summary
+
+
+,acknowledgments1 ,author ,declarations1
+and ,data ,availability
+
+
+,references
+
+
+
+
+
+
+,abstract
+
+
+,we present a ,rydberg-atom
+interferometry-based technique for
+voltage measurement between electrodes
+embedded in an atomic vapor cell1
+enabling the detection of weak voltages
+"< .<,math3 is less than #j4a volts.> ">
+and unambiguous discrimination between
+positive and negative polarities4 ,this
+makes up for the shortcomings of
+measurements based on the ,stark effect1
+which suffer from quadratic field
+dependence "<limiting sensitivity in
+weak-field regimes"> and incapable of
+distinguishing the electric field
+direction4 ,furthermore1 this method
+extends naturally to power-frequency
+"<,p,f"> electric field measurements by
+exploiting the quasi-static
+approximation - valid given the ,p,f
+field's characteristic timescale "<
+.<,math3 approximately #aj to the
+negative #b power times seconds.> ">
+vastly exceeds the interferometric
+measurement duration "< .<,math3
+approximately #aj to the negative #f
+power times seconds.> ">4 ,crucially1
+our protocol provides instantaneous ,p,f
+field reconstruction1 providing
+comprehensive information including
+amplitude1 frequency and phase4 ,these
+advancements have direct implications
+for traceable voltage measurements and
+non-invasive characterization of ,p,f
+fields near high-voltage infrastructure4
+
+
+
+
+
+,introduction
+
+
+,rydberg atoms are highly sensitive to
+external electric fields due to their
+large polarizability1 making them an
+excellent platform for electric field
+measurements #a - #d 4 ,the basic
+principle of electric field measurements
+relies on the ,stark effect1 where the
+energy levels of ,rydberg states shift
+or split in the presence of an electric
+field4 ,this shift can be precisely
+measured using techniques like
+electromagnetically induced transparency
+"<,e,i,t"> spectroscopy #e - #h 4
+,rydberg atoms offer significant
+advantages for electric field
+measurements1 including exceptional
+sensitivity1 a broad frequency response
+spanning from "<direct current"> ,d,c to
+,t,hz1 and the unique capability of
+self-calibration1 making them a powerful
+tool for precision metrology in diverse
+electromagnetic environments #i - #ac 4
+
+
+
+,the ,d,c electric field strength
+.<,math3 epsilon sub d c equals ,v
+divided by d.> between two parallel
+plates "<separation d "> in an atomic
+vapor cell is determined by measuring
+the ,d,c ,stark shifts in ,rydberg
+spectra1 which subsequently allows
+calibration of the induced voltage #ad -
+#ai 4 ,however1 due to the quadratic
+dependence of the ,stark shift on
+electric field strength1 these methods
+inherently cannot determine the ,d,c
+field direction and exhibit diminished
+sensitivity in weak field regimes4 ,the
+,d,c field direction affects device
+performance and measurement accuracy in
+high-precision applications1 such as
+influencing thermal effects in crystal
+materials #bj and the trajectories and
+energy distribution of electrons in
+plasma physics #ba 4 ,additionally1 weak
+,d,c fields require characterizations
+and they are measured indirectly by
+fitting the ,rydberg spectra #af 1 #ah 1
+which inherently rely on model-dependent
+assumptions4 ,consequently1 there is a
+pressing need for another direct scheme
+capable of measuring weak ,d,c fields
+and distinguishing the direction of the
+,d,c fields4
+
+
+
+,in this work1 we investigate the use of
+,rydberg-atom interferometry to detect
+weak ,d,c fields "<voltages"> and
+distinguish the directions of the ,d,c
+fields "<positive and negative
+polarities">4 ,the interference effect
+caused by ,floquet ,e,i,t in
+radio-frequency "<,r,f"> dressed
+,rydberg atoms is the core mechanism of
+this scheme #bb 4 ,by scanning the ,r,f
+phase1 the sideband of the ,rydberg
+spectra exhibits a bimodal structure1
+and the peak separation of the bimodal
+structure is monotonically decreasing as
+the voltage increases from .<,math3
+negative #j4a volts divided by
+centimeters.> to .<,math3 #j4a volts
+divided by centimeters.> 4 ,it is
+noteworthy that the peak separation
+varies linearly with the voltage near
+zero strength1 which will greatly
+improve the measurement ability of the
+voltage4 ,given the ability to
+distinguish the ,d,c field direction1 we
+can reasonably discretize the slowly
+varying power-frequency "<,p,f"> field
+into a large number of quasi-,d,c
+fields4 ,this method allows us to
+characterize the dynamics of the ,p,f
+field and extract its frequency1
+amplitude1 and phase4
+
+
+
+
+
+,experimental ,setup and ,theoretical
+,model
+
+
+,schematic of the vapor cell setup with
+the probe and control beams
+counter-propagating through the vapor
+cell1 and the control beam passes
+through an electro-optic modulator
+"<,e,o,m"> modulated by an arbitrary
+waveform generator "<,a,w,g">1 as shown
+in ,fig4 #a"<a">4 ,inside the cell are
+two stainless-steel parallel electrodes
+with separation d 4 ,the to-be-measured
+voltage is applied to the two electrode
+plates4 ,a ,m,hz ,r,f field is applied
+using a horn antennas fed by a ,r,f
+generator4 ,the transmission of the
+probe beam through the cell is monitored
+by the detector4
+
+,the energy-level scheme is a
+three-level system with ground state
+.<,math3 ket #a.> 1 excited state
+.<,math3 ket #b.> and ,rydberg state
+.<,math3 ket #c.> 1 as shown in ,fig4
+#a"<b">4 ,a weak probe field couples
+transition .<,math3 ket #a left right
+arrow ket #b.> with coupling strength
+.<,math3 ,omega sub p.> 1 and a strong
+control field couples transition
+.<,math3 ket #b left right arrow ket
+#c.> with periodically modulated
+coupling strength .<,math3 g of t ,omega
+sub c.> 4 g "< t "> is generated by
+,a,w,g and it is a periodic function
+with frequency .<,math3 omega sub g.>
+and initial phase .<,math3 ,phi sub g.>
+4
+
+,the ,rydberg state is highly sensitive
+to electric fields4 ,its energy is
+shifted by both the ,d,c field "<applied
+by the voltage between electrodes"> and
+the ,r,f field1 whose frequency "<in the
+tens of ,m,hz range"> is far from
+neighboring ,rydberg transitions4 ,then
+the energy of the ,rydberg state is
+.<,math3 omega sub #c of t equals omega
+sub #c minus alpha epsilon squared of t
+divided by #b h-bar.> with the dipole
+polarizability of the ,rydberg state and
+.<,math3 epsilon of t equals epsilon sub
+d c plus epsilon sub r f of the cosine
+of open paren omega sub s t plus ,phi
+close paren.> with ,d,c intensity
+.<,math3 epsilon sub d c.> 1 ,r,f
+amplitude .<,math3 epsilon sub r f.> 1
+phase and frequency .<,math3 omega sub
+s.> 4
+
+,the ,hamiltonian of the system can be
+expressed as "< .<,math3 h-bar equals
+#a.> in this work">
+
+
+
+.<,math3 ,h hat of t equals omega sub #a
+ket #a bra #a plus omega sub #b ket #b
+bra #b plus omega sub #c of t ket #c bra
+#c minus one half times open bracket
+,omega sub p times open paren e raised
+to the i omega sub p of t power plus e
+raised to the negative i omega sub p of
+t power close paren ket #a bra #b plus
+,h period c period close bracket minus
+one half times open bracket g of t
+,omega sub c times open paren e raised
+to the i omega sub c of t power plus e
+raised to the negative i omega sub c of
+t power close paren ket #b bra #c plus
+,h period c period close bracket comma.>
+
+"<#a">
+
+
+.<,image3 ,two-part schematic diagram3
+"<a"> atomic vapor cell with parallel
+electrodes1 voltage source1 ,r,f horn
+antenna1 counter-propagating probe and
+,e,o,m-modulated control lasers1 and
+detector2 "<b"> square-wave pulse g"<t">
+and three-level ,rydberg sideband
+ladder4.>
+
+
+,f,i,g4 #a4 "<a"> ,schematic diagram of
+the experimental setup4 "<b"> ,a
+three-level system is driven by a
+resonant probe field with strength
+.<,math3 ,omega sub p.> and a detuned
+control field with strength .<,math3 g
+of t ,omega sub c.> 4 ,the periodic
+function g "< t "> with period .<,math3
+tau equals #b times open paren t sub r
+plus t sub p plus t sub f close paren.>
+consists of a square wave with a duty
+cycle of #j4e1 rise1 fall and
+maximum-amplitude "<i4e41 #a"> duration
+times .<,math3 t sub r.> 1 .<,math3 t
+sub f.> and .<,math3 t sub p.> 1
+respectively4 ,the ,rydberg state splits
+into a series of sideband under the
+modulations of both periodic function g
+"< t "> and ,r,f field4 ,the coupling
+strength between the n -th sideband and
+state _\#b is .<,math3 ,omega sub n.> 4
+
+
+
+
+where .<,math3 omega sub p.> and
+.<,math3 omega sub c.> are the
+frequencies of the probe and control
+fields1 respectively4 ,in this scheme1
+either the ,r,f field or the
+periodically modulated control field can
+split the ,rydberg state into a series
+of sidebands4 ,when both cases are
+present1 there is generally no longer a
+stable sideband1 which makes the
+situation complicated4 ,however1 if
+there is an integer multiple
+relationship between the frequencies of
+the ,r,f field and the periodic function
+g "< t ">1 there will be a series of
+stable sidebands4 ,here we consider the
+situation that3 .<,math3 omega sub s
+equals ,l omega sub g.> with integer ,l
+4
+
+
+
+,we transform the system into the
+interaction picture and consider the
+conditions which makes the sidebands
+resolvable #af 1 #bc 1 as shown in ,fig4
+#a"<b">4 ,when the control field
+dutuning is close to one of the
+sidebands1 we can neglect the other
+non-resonant terms and make the rotating
+wave approximation "<,r,w,a"> #bd 4
+,then the ,hamiltonian just for the n
+-th band "<marked by .<,math3 ket n.> ">
+can be simplified to "<see supplementary
+material">
+
+
+
+.<,math3 ,h hat sub ,r,w,a to the n-th
+power of t equals negative ,delta sub p
+ket #b bra #b minus open paren ,delta
+sub p plus ,delta sub n close paren ket
+n bra n plus ,omega sub p divided by #b
+ket #a bra #b plus ,omega sub n divided
+by #b ket #b bra n plus ,h period c
+period period.>
+
+"<#b">
+
+
+where
+
+
+.<,math3 ,omega sub n equals ,omega sub
+c the sum from m equals negative
+infinity to infinity of g sub n minus m
+,l of ,a sub m e raised to the i m times
+open paren ,phi minus ,l ,phi sub g
+close paren power comma.>
+
+"<#c">
+
+
+with .<,math3 ,a sub m equals the sum
+from k equals negative infinity to
+positive infinity of ,j sub k of open
+paren alpha epsilon sub r f squared over
+#h omega sub s close paren ,j sub m
+minus #b k of open paren the fraction
+with numerator alpha epsilon sub d c
+epsilon sub r f and denominator omega
+sub s close paren.> 1 .<,math3 ,delta
+sub p equals omega sub p minus omega sub
+#ba.> 1 .<,math3 ,delta sub n equals
+,delta sub c plus omega sub alpha plus n
+omega sub g.> and .<,math3 ,delta sub c
+equals omega sub c minus omega sub #cb.>
+4 .<,math3 ,j sub k of open paren period
+close paren.> is the first kind ,bessel
+function4 .<,math3 omega sub alpha
+equals alpha epsilon sub d c squared
+divided by #b plus alpha epsilon sub r f
+squared divided by #d.> is the ,stark
+shift due to the ,d,c and ,r,f fields4
+.<,math3 g sub n.> is the ,fourier
+coefficient of the periodic function g
+"< t ">4 ,in this work1 square-wave
+modulation is considered and the
+,fourier coefficients of it are shown in
+supplementary material4 ,from ,eq4
+"<#c">1 we see that .<,math3 ,omega sub
+n.> is the sum of a series of terms with
+different phases4 ,the transmission of
+the probe field is proportional to
+.<,math3 the absolute value of ,omega
+sub n squared.> 1 where the cross terms
+represent the interference among
+multi-paths with different phases4 ,we
+refer to this measurement scheme1 which
+utilizes interference effects in the
+,rydberg atom system1 as ,rydberg-atom
+interferometry4
+
+
+
+,to study the transmission of the probe
+filed1 we investigate the susceptibility
+1 the imaginary part of which indicates
+the absorption characteristic of the
+medium4 ,considering atomic thermal
+motion1 the ,doppler effect shifts the
+probe field frequency to .<,math3 omega
+sub p times open paren #a plus v divided
+by c close paren.> and the control field
+frequency to .<,math3 omega sub c times
+open paren #a minus v divided by c close
+paren.> for atoms moving at velocity v 1
+where c is the speed of light4 ,then the
+,doppler averaged susceptibility for the
+probe field #be 1 #bf
+
+
+
+.<,math3 chi equals the integral of the
+fraction with numerator i ,n sub #j the
+absolute value of d sub #ab squared e
+raised to the exponent negative v
+squared divided by u squared end
+exponent divided by open paren the
+square root of pi u epsilon sub #j close
+paren and denominator ,gamma sub #a
+minus i ,delta sub p minus i omega sub p
+v over c plus the fraction with
+numerator the absolute value of ,omega
+sub n squared divided by #d and
+denominator ,gamma sub #b minus i times
+open paren ,delta sub p plus ,delta sub
+n close paren minus i times open paren
+omega sub p minus omega sub c close
+paren times v over c d v c.>
+
+"<#d">
+
+
+where .<,math3 u equals the square root
+of #b k sub b ,t sub #j divided by m.>
+is the most probable velocity with atom
+mass m 4 .<,math3 k sub b.> is the
+,boltzmann constant4 .<,math3 ,t sub
+#j.> is medium temperature4 .<,math3 d
+sub #ab.> is the dipole matrix element
+corresponding to the transition .<,math3
+ket #a right arrow ket #b.> 4 .<,math3
+,n sub #j.> and .<,math3 epsilon sub
+#j.> are the atom number density and the
+vacuum permittivity1 respectively4 ,then
+we can obtain the n -th band
+transmission .<,math3 ,t sub n.> of the
+probe laser as it passes through the
+medium
+
+
+
+.<,math3 ,t sub n equals the exp of open
+bracket negative #b pi l imaginary chi
+divided by lambda sub p close bracket
+comma.>
+
+"<#e">
+
+
+where l represents the distance the
+probe field travels through the medium1
+and .<,math3 lambda sub p.> is the
+wavelength of the probe field4 ,finally1
+we can get the whole ,rydberg spectra by
+summing the contributions from all the
+sidebands .<,math3 ,t raised to the ,tot
+power equals the sum over n of ,t sub
+n.> 4 ,from ,eqs4 "<#d">-"<#e">1 we see
+that the transmission of the probe field
+is determined by .<,math3 the absolute
+value of ,omega sub n squared.> 1 which
+is a function of .<,math3 epsilon sub d
+c.> and ,r,f phase 4 ,due to the precise
+phase modulation capability of the ,r,f
+field #ac 1 #bg 1 #bh 1 we can
+investigate the relationships between
+the ,rydberg spectra and the ,d,c fields
+by scanning the ,r,f field phase4 ,this
+approach enables us to propose a ,d,c
+field measurement scheme fundamentally
+distinct from the ,stark effect4
+
+
+
+
+
+,d,c ,voltage ,measurement and
+,sensitivity ,analysis
+
+
+,we present a specific example for the
+measurement of voltage induced by two
+parallel electrodes with separation d
+based on the ,rydberg-atom
+interferometry4 ,according to ,ref4 #ae
+1 we set d "7 #b mm in this work4
+,considering a .<,math3 ,cs #acc.>
+three-level system3 .<,math3 #f ,s sub
+#a divided by #b minus #f ,p sub #c
+divided by #b minus #ec ,s sub #a
+divided by #b.> in a vapor cell at a
+controlled temperature of #cjj,k4 ,the
+polarizability of the ,rydberg state
+.<,math3 #ec ,s sub #a divided by #b.>
+is .<,math3 alpha equals #ga4a h-bar
+times ,m,hz divided by open paren volts
+divided by centimeters close paren
+squared.> #bi 4 ,the decay parameters of
+the system are .<,math3 ,gamma sub #a
+divided by #b pi equals #b4fe ,m,hz.>
+and .<,math3 ,gamma sub #b divided by #b
+pi equals #j4jae ,m,hz.> 4 ,the
+wavelengths of probe and control laser
+are chosen at .<,math3 lambda sub p
+equals #heb nanometers.> and .<,math3
+lambda sub c equals #eaj nanometers.> to
+induce the corresponding transitions1
+respectively4 ,in this work1 the ,r,f
+field as a reference field with
+frequency .<,math3 omega sub s divided
+by #b pi equals #cj ,m,hz.> and
+amplitude .<,math3 epsilon sub r f
+equals #d volts divided by centimeters.>
+1 .<,math3 ,omega sub p divided by #b pi
+equals #j4a ,m,hz.> 1 .<,math3 ,omega
+sub c divided by #b pi equals #e ,m,hz.>
+1 and we set the square-wave frequency
+to the half that of the ,r,f field1
+i4e41 ,l "7 #b4
+
+
+
+.<,image3 ,four-panel plot comparing
+,rydberg interferometry and ,stark shift
+for ,d,c voltage3 "<a"> transmission vs
+detuning2 "<b"> bimodal ,t#a vs ,r,f
+phase at "6_/-#j4jf ,v2 "<c">
+dual-,y-axis monotonic delta-,phi and
+parabolic ,stark shift vs voltage with
+error bars2 "<d"> voltage accuracy
+delta-,v4.>
+
+
+,f,i,g4 #b4 "<a"> ,the transmission of
+the probe field against the control
+field detuning c under different ,r,f
+phase with ,v "7 #j4jb,v4 "<b"> ,the
+maximum transmission of n "7 #a band
+"<marked by ,t #a "> varies with ,r,f
+phase under ,v "7 "6_/-#j4jf,v4 "<c">
+,the varies with voltage under different
+periodic functions4 ,for comparison1 we
+also display the ,stark shift caused by
+the ,d,c field "< dc "7 ,v _/ d with d
+"7 #bmm">1 as the blue dash-dotted line
+shown4 ,here all the curves with error
+bars are created by repeating the
+process #aj1jjj times while taking into
+account #ajj,k,hz fluctuations of p and
+c 4 ,the legends are the same as in
+"<d">4 ,note that for the square-wave
+modulation "<i4e41 black solid line with
+t r "7 t f "7 #j and green dotted line
+with t r "7 t f "7 #h.0"> g _/"<#b"> "7
+#ae ,m,hz and the cosine modulation
+"<red dashed line"> g _/"<#b"> "7 #cj
+,m,hz4 "<d"> ,the accuracy ,v as a
+function of voltage4
+
+
+
+
+,accessible ,chart ,data @& ,axis
+,specifications for ,f,i,g4 #b "<,panels
+a-d">
+
+
+,a,i-estimated from rendered plot pixels
+-- verify numerical values against
+source data
+
+
+
+,panel "<a">3 ,x-axis c _/"<#b"> in
+,m,hz "<linear1 -#aaj to #bj">2 ,y-axis
+,probe transmission in arbitrary units
+"<linear1 #j4cj to #j4df">4 ,two series3
+"7 #j "<red solid"> and "7 _/#b "<blue
+dash-dotted"> at ,v "7 #j4jb ,v4 ,main
+peak "< n "7 #j"> sits near -#de ,m,hz2
+adjacent ,floquet sidebands are spaced
+by g _/"<#b"> "7 #ae ,m,hz4
+
+
+,panel "<b">3 ,x-axis ,r,f phase in rad
+"<linear1 #j to #b">2 ,y-axis ,t #a in
+arbitrary units "<linear1 #j4cc to
+#j4da">4 ,two bimodal series3 ,v "7
+"6#j4jf ,v "<red solid2 printed plot
+legend displays 8,v"7 #j4jf,v_/cm0"> and
+,v "7 -#j4jf ,v "<blue dash-dotted2
+printed plot legend displays 8,v"7
+-#j4jf,v_/cm0">4 ,peak separation is
+smaller for positive polarity "<@9#j4hb
+rad"> than negative polarity "<@9#a4bd
+rad">4
+
+
+,panel "<c"> "<,dual ,y-,axis">3 ,x-axis
+voltage ,v in ,v "<linear1 -#j4aj to
+#j4aj">4 ,left ,y-axis3 peak separation
+in rad "<linear1 ticks at _/#b1 1
+#c_/#b">4 ,right ,y-axis3 ,d,c ,stark
+shift in ,m,hz "<linear1 -#aj to #j">4
+,error bars3 explicitly stated by
+authors as standard deviations of "<and
+corresponding ,stark shift"> across
+#aj1jjj ,monte ,carlo repetitions with
+#ajj k,hz fluctuations of p and c 4
+
+
+,panel "<d">3 ,x-axis voltage ,v in ,v
+"<linear1 -#j4aj to #j4aj">2 ,y-axis
+voltage measurement accuracy ,v in ,v
+"<linear1 #j to #j4jjd">4 ,stark-effect
+uncertainty diverges above #j4jjd ,v
+near ,v "7 #j1 while interferometric
+curves remain bounded near
+@9#j4jjji-#j4jjab ,v4
+
+
+
+,human-review note "<original figure
+typography">3 ,in ,f,i,g4 #b"<b">1 the
+printed plot legend labels the red and
+blue curves as ,v"7 #j4jf,v_/cm and ,v"7
+-#j4jf,v_/cm 1 while the figure caption
+and body text state ,v "7 "6_/-#j4jf ,v4
+,verify unit labeling if reproducing
+this figure4
+
+
+
+
+,f,i,g4 #b"<c"> ,left ,y-,axis3
+,interferometric ,peak ,separation
+"<rad"> vs4 ,voltage "<,a,i-estimated
+from rendered plot pixels">
+
+
+
+
+
+
+
+
+
+,voltage ,v "<,v"> _\ ,square wave t r
+"7 t f "7#j "<1 rad"> _\ ,square wave t
+r "7 t f "7#h.0 "<1 rad"> _\ ,cosine
+modulation "<1 rad">
+
+
+
+,est4 _\ "6_/- ,s,d "<#ajk trials"> _\
+,est4 _\ "6_/- ,s,d "<#ajk trials"> _\
+,est4 _\ "6_/- ,s,d "<#ajk trials">
+
+
+
+
+
+-#j4aj _\ @9#a4cj "<@9#d4jh"> _\
+"6_/-@9#j4jb _\ @9#a4eh "<@9#d4if"> _\
+"6_/-@9#j4jd _\ @9#a4dj "<@9#d4dj"> _\
+"6_/-@9#j4jc
+
+
+
+-#j4je _\ @9#a4ae "<@9#c4fa"> _\
+"6_/-@9#j4ja _\ @9#a4bh "<@9#d4jb"> _\
+"6_/-@9#j4jb _\ @9#a4ae "<@9#c4fa"> _\
+"6_/-@9#j4jb
+
+
+
+#j4jj _\ @9#a4jj "<@9#c4ad"> _\
+"6_/-@9#j4ja _\ @9#a4jj "<@9#c4ad"> _\
+"6_/-@9#j4jb _\ @9#a4jj "<@9#c4ad"> _\
+"6_/-@9#j4jb
+
+
+
+"6#j4je _\ @9#j4he "<@9#b4fg"> _\
+"6_/-@9#j4ja _\ @9#j4gc "<@9#b4bi"> _\
+"6_/-@9#j4jb _\ @9#j4he "<@9#b4fg"> _\
+"6_/-@9#j4jb
+
+
+
+"6#j4aj _\ @9#j4gj "<@9#b4bj"> _\
+"6_/-@9#j4jb _\ @9#j4dc "<@9#a4ce"> _\
+"6_/-@9#j4jd _\ @9#j4fj "<@9#a4hh"> _\
+"6_/-@9#j4jc
+
+
+
+
+
+
+
+
+,f,i,g4 #b"<c"> ,right ,y-,axis "<,stark
+,shift1 ,m,hz"> @& ,f,i,g4 #b"<d">
+,voltage ,accuracy ,v "<,v"> vs4
+,voltage "<,a,i-estimated from rendered
+plot pixels">
+
+
+
+
+
+
+
+
+,voltage ,v "<,v"> _\ ,panel "<c">
+,right ,y3 ,stark ,shift "<,m,hz"> _\
+,panel "<d"> ,voltage ,accuracy ,v "<,v1
+linear">
+
+
+
+,est4 ,shift _\ "6_/- ,s,d "<#ajk
+trials"> _\ ,sq4 #j.0 _\ ,sq4 #h.0 _\
+,cosine _\ ,stark effect
+
+
+
+
+
+-#j4aj _\ @9-#h4i _\ "6_/-@9#j4ae _\
+@9#j4jjaj _\ @9#j4jjag _\ @9#j4jjjh _\
+@9#j4jjje
+
+
+
+-#j4je _\ @9-#b4b _\ "6_/-@9#j4aj _\
+@9#j4jjji _\ @9#j4jjab _\ @9#j4jjji _\
+@9#j4jjji
+
+
+
+#j4jj _\ @9#j4j _\ "6_/-@9#j4aj _\
+@9#j4jjji _\ @9#j4jjab _\ @9#j4jjaj _\
+@>#j4jjd "<diverges">
+
+
+
+"6#j4je _\ @9-#b4b _\ "6_/-@9#j4aj _\
+@9#j4jjji _\ @9#j4jjab _\ @9#j4jjji _\
+@9#j4jjji
+
+
+
+"6#j4aj _\ @9-#h4i _\ "6_/-@9#j4ae _\
+@9#j4jjaj _\ @9#j4jjag _\ @9#j4jjjh _\
+@9#j4jjje
+
+
+
+
+
+
+
+,in ,fig4 #b"<a">1 we show the
+transmission of the probe field varies
+with the control field detuning under
+different ,r,f phase4 ,we see that the
+interval between the adjacent bands is
+.<,math3 omega sub g divided by #b pi
+equals #ae ,m,hz.> 1 and the main peak
+is shifted by the ,stark shift .<,math3
+omega sub alpha divided by #b pi almost
+equals negative #de ,m,hz.> 4 ,the
+maximum transmissions of the first-order
+bands "<marked by .<,math3 ,t sub n
+equals plus or minus #a raised to the
+max power.> 1 .<,math3 ,t sub plus or
+minus #a.> for short"> varies
+dramatically with the ,r,f phase4 ,by
+fixing the control field detuning at the
+peak of the n "7 #a band and scanning
+the ,r,f phase1 the variation of ,t #a
+with ,r,f phase is obtained1 as shown in
+,fig4 #b"<b">4 ,for ,v "7 "6_/-#j4jf,v1
+both curves show bimodal structure1 but
+the peak separations "<marked by
+.<,math3 delta ,phi.> "> are different4
+,this indicates that the positive and
+negative polarity can be distinguished4
+,note that the peak separations are the
+same for different voltage under the
+square-wave modulation with ,l "7 #a
+"<more details see supplementary
+material">4
+
+
+
+,to further verify the above results and
+discuss the systematic effects1 we
+consider the fluctuations of p and c 4
+,here we ignore the fluctuation of the
+coupling strength of the probe and
+control fields1 i4e41 p and c 1 because
+is independent of p and c "<see
+supplementary material">4 ,in ,fig4
+#b"<c"> we show the peak separations
+changing with voltage under different
+periodic functions4 ,the results are
+calculated by repeating the process to
+obtain #aj1jjj times while taking into
+account #ajj,k,hz fluctuations of p and
+c 1 and the error bars in ,fig4 #b"<c">
+are the standard deviations of 4 ,the
+black solid line and the green dotted
+line represent the square-wave
+modulation with .<,math3 t sub r equals
+t sub f equals #j.> and .<,math3 t sub r
+equals t sub f equals #h percent tau.> 1
+respectively1 and g _/"<#b"> "7 #ae
+,m,hz4
+
+,the red dashed line is a commonly used
+cosine modulation in experiments1 with
+optimal modulation frequency .<,math3
+omega sub g divided by #b pi equals #cj
+,m,hz.> 4 ,these curves demonstrate that
+monotonically decreases as the voltage
+increases from -#j4a,v to #j4a,v1
+confirming the ability to distinguish
+between positive and negative polarities
+using interference-based measurements4
+,notably1 the peak separation varies
+linearly with the voltage near zero
+strength4 ,in contrast1 measurements
+relying on the ,stark effect cannot
+achieve this distinction and fail near
+weak voltages close to #j1 as
+illustrated by the blue dash-dotted line
+in ,fig4 #b"<c">4 ,for the ,stark shift1
+the control field is not modulated and
+the ,r,f field is useless4
+
+,thus the results for the ,stark shift
+are calculated by replacing n and n in
+,eq4 "<#d"> with c and .<,math3 ,delta
+sub c prime equals omega sub c minus
+omega sub #cb plus alpha epsilon sub d c
+squared divided by #b.> 4 ,we further
+demonstrate the accuracy of the voltage
+measurement in ,fig4 #b"<d">4 ,here the
+accuracy defined as .<,math3 delta of ,v
+equals delta of delta of ,phi divided by
+open bracket partial differential delta
+of ,phi divided by partial differential
+,v close bracket.> with standard
+deviation .<,math3 delta of delta of
+,phi.> 4 ,the standard deviations "<">
+are the same as the error bars in ,fig4
+#b"<c">4 ,it is revealed that the
+minimum resolvable voltage near zero
+using the ,rydberg-atom interferometry
+scheme is significantly lower than that
+achievable with the ,stark-shift-based
+scheme4
+
+,these findings highlight the superior
+sensitivity of ,rydberg-atom
+interferometry for precision voltage
+measurements1 particularly in the
+vicinity of zero voltage4
+
+
+
+
+
+,power-,frequency ,electric ,field
+,measurement
+
+
+,power-frequency electric fields are
+fundamental to the operation of
+electrical power systems worldwide4
+,accurate measurement of the ,p,f field
+is crucial for various applications1
+including ensuring the reliability of
+power transmission1 assessing
+electromagnetic interference1 evaluating
+the impact of electric fields on
+biological systems and monitoring the
+running states of high-voltage power
+equipment #cj - #cb 4 ,due to the
+sufficiently slow variation of the ,p,f
+field1 the ,d,c field measurement scheme
+proposed in this work can be directly
+extended to measure ,p,f fields4
+
+
+
+,a ,p,f field is modeled as .<,math3
+epsilon sub p f of t equals epsilon sub
+#j of the cosine of open paren omega sub
+#j t plus ,phi sub p f close paren.>
+with #j 1 #j "<#ej;,hz or #fj;,hz"> and
+pf being the amplitude1 frequency and
+initial phase of it1 respectively4 ,the
+,p,f field period "< .<,math3 #aj to the
+negative #b power times seconds.> ">
+significantly exceeds the ,rydberg
+spectrum acquisition time "< .<,math3
+#aj to the negative #f power times
+seconds.> ">1 allowing the ,p,f field to
+be treated as quasi-static during
+spectral measurements4 ,in ,fig4
+#c"<a">1 we show the ,rydberg spectra of
+n "7 #a bands at different times4 ,it is
+shown that the n "7 #a bands indeed
+change dramatically with the
+instantaneous value of the ,p,f field4
+,while previous analyses assumed fixed
+control field detuning at the peak of
+the n "7 #a band1 which is
+time-dependent1 i4e41 .<,math3 ,delta
+sub c #b equals negative alpha epsilon
+sub r f squared of slash #d minus alpha
+times open bracket epsilon sub p f of t
+close bracket squared divided by #b
+minus omega sub g.> 4
+
+,here we discuss a more general
+situation without peak locking by fixing
+the control field detuning at pf "< t
+">-independent point1 i4e41 .<,math3
+,delta sub c #a equals negative alpha
+epsilon sub r f squared divided by #d
+minus omega sub g.> 1 as shown in ,fig4
+#c"<b">4 ,in ,fig4 #c"<c">1 we compares
+the transmissions of the probe field as
+functions of the ,r,f phase for both
+detuning situations "< c "7 c#a and c "7
+c#b ">4 ,notably1 the peak separations
+remain identical between the two
+situations4 ,in ,fig4 #c"<d">1 we
+further demonstrate that the control
+field detuning "< c "7 c#a or c "7 c#b
+"> does not affect the corresponding
+relationship between and dc for the
+square-wave modulation with t r "7 t f
+"7 #j and t r "7 t f "7 #h.04
+
+
+
+.<,image3 ,four-panel plot showing
+detuning invariance for time-varying
+,p,f electric fields3 "<a"> n"7#a band
+at three ,p,f times2 "<b"> fixed
+detunings ,delta.-c#a and ,delta.-c#b2
+"<c"> bimodal transmission vs ,r,f phase
+with identical delta-,phi2 "<d">
+overlapping delta-,phi vs epsilon.-dc
+curves4.>
+
+
+,f,i,g4 #c4 "<a"> ,the n "7 #a band in
+,fig4 #b"<a"> change with the
+time-varying ,p,f field at different
+times with ,p,f frequency #j 3 .<,math3
+t equals pi divided by open paren #e
+omega sub #j close paren.> for the blue
+solid line1 .<,math3 t equals pi divided
+by open paren omega sub #j close paren.>
+for the black dash-dot line1 and
+.<,math3 t equals #d pi divided by open
+paren #e omega sub #j close paren.> for
+the red dotted line4 ,the ,r,f phase is
+"7 4 "<b"> ,the n "7 #a band with
+.<,math3 epsilon sub d c equals epsilon
+sub p f of t evaluated at t equals pi
+divided by open paren #e omega sub #j
+close paren.> 4 ,the black dashed lines
+are .<,math3 ,delta sub c #a equals
+negative alpha epsilon sub r f squared
+divided by #d minus omega sub g.> and
+.<,math3 ,delta sub c #b equals negative
+alpha epsilon sub r f squared divided by
+#d minus alpha epsilon sub d c squared
+divided by #b minus omega sub g.> with
+dc "7 pf "< t ">_\ t "7_/"<#e #j "> 1
+respectively4 ,the ,r,f phase is "7 4
+"<c"> ,the transmissions of the probe
+field vary with the ,r,f phase under
+fixed control field detuning c#a and c#b
+1 respectively4 "<d"> vary with dc under
+fixed control field detuning c#a and c#b
+1 respectively4 ,in this figure1 ,p,f
+phase pf "7 #j1 ,p,f amplitude #j "7
+#j4e,v_/cm and the periodic function g
+"< t "> is square wave with frequency g
+_/"<#b"> "7 #ae,m,hz and t r "7 t f "7
+#j in "<a">-"<c">4
+
+
+
+
+,accessible ,chart ,data @& ,axis
+,specifications for ,f,i,g4 #c "<,panels
+a-d">
+
+
+,a,i-estimated from rendered plot pixels
+-- verify numerical values against
+source data
+
+
+
+,panels "<a"> @& "<b">3 ,x-axis c
+_/"<#b"> in ,m,hz "<linear1 -#fe to
+-#eg">2 ,y-axis ,probe transmission in
+arbitrary units "<linear1 #j4cj to
+#j4ch"6">4 ,panel "<a"> shows three
+curves "<no error bars">3 blue solid
+peaks near @9#j4cha at @9-#fa4b ,m,hz2
+red dotted peaks near @9#j4ceg at
+@9-#fj4c ,m,hz2 black dash-dotted peaks
+near @9#j4cbf at @9-#fa4b ,m,hz4 ,panel
+"<b"> marks c#b "<@9-#fa4b ,m,hz1 peak
+center"> and c#a "<@9-#fj4b ,m,hz1 pf
+-independent">4
+
+
+,panel "<c">3 ,x-axis ,r,f phase in rad
+"<linear1 #j to #b">2 ,y-axis ,probe
+transmission in arbitrary units
+"<linear1 #j4cc to #j4da">4 ,two bimodal
+series "<no error bars">3 c "7 c#a
+"<black solid1 peaks @9#j4cga"> and c "7
+c#b "<red dashed1 peaks @9#j4djb">1
+sharing identical peak phase separation
+"<@9#j4gf rad">4
+
+
+,panel "<d">3 ,x-axis ,d,c field dc in
+,v_/cm "<linear1 -#j4e to #j4e">2
+,y-axis peak separation in rad "<linear1
+ticks _/#b1 1 #c_/#b">4 ,four plotted
+curves "<two detunings "9 two rise_/fall
+times1 no error bars">3 c "7 c#a "<black
+solid"> and c "7 c#b "<red dashed">
+overlap identically for both t r "7 t f
+"7 #j and t r "7 t f "7 #h.04
+
+
+
+,human-review note "<original figure
+legend vs4 caption">3 ,in ,f,i,g4
+#c"<a">1 the rendered plot legend maps
+the red dotted line to t "7 _/ #j and
+the black dash-dotted line to t "7
+#d_/"<#e #j ">1 whereas the printed
+caption swaps those two line-style
+descriptions4 ,preserved verbatim from
+source2 verify with the authors if
+publishing4
+
+
+
+
+,f,i,g4 #c"<d"> ,peak ,separation vs4
+,d,c ,electric ,field dc ,under ,fixed
+,detunings c#a and c#b "<,a,i-estimated
+from rendered plot pixels2 no error bars
+plotted">
+
+
+
+
+
+
+
+
+,d,c ,field dc "<,v_/cm"> _\ ,square
+wave t r "7 t f "7#j "<1 rad"> _\
+,square wave t r "7 t f "7#h.0 "<1 rad">
+
+
+
+c "7 c#a "<solid"> _\ c "7 c#b
+"<dashed"> _\ c "7 c#a "<solid"> _\ c "7
+c#b "<dashed">
+
+
+
+
+
+-#j4e _\ @9#a4cj "<@9#d4jh"> _\ @9#a4cj
+"<@9#d4jh"> _\ @9#a4eh "<@9#d4if"> _\
+@9#a4eh "<@9#d4if">
+
+
+
+-#j4be _\ @9#a4ae "<@9#c4fa"> _\ @9#a4ae
+"<@9#c4fa"> _\ @9#a4bh "<@9#d4jb"> _\
+@9#a4bh "<@9#d4jb">
+
+
+
+#j4j _\ @9#a4jj "<@9#c4ad"> _\ @9#a4jj
+"<@9#c4ad"> _\ @9#a4jj "<@9#c4ad"> _\
+@9#a4jj "<@9#c4ad">
+
+
+
+"6#j4be _\ @9#j4he "<@9#b4fg"> _\
+@9#j4he "<@9#b4fg"> _\ @9#j4gc
+"<@9#b4bi"> _\ @9#j4gc "<@9#b4bi">
+
+
+
+"6#j4e _\ @9#j4gj "<@9#b4bj"> _\ @9#j4gj
+"<@9#b4bj"> _\ @9#j4dc "<@9#a4ce"> _\
+@9#j4dc "<@9#a4ce">
+
+
+
+
+
+
+
+,under suboptimal experimental
+conditions1 we assume that obtaining the
+curve ,t #a as a function of ,r,f phase
+as shown in ,fig4 #c"<c"> "<to obtain ">
+requires a measurement time of .<,math3
+#aj to the negative #c power times
+seconds.> 4 ,within this time-frame1 the
+,p,f field is treated as a quasi-,d,c
+field1 and its value can be obtained by
+referring to the known correspondence
+chart between and dc as shown in ,fig4
+#c"<d">4 ,repeated measurements over the
+.<,math3 #aj to the negative #b power
+times seconds.> timescale enable full
+reconstruction of the ,p,f field
+dynamics1 as shown in ,fig4 #d4
+
+,the error bar of the ,p,f field
+dynamics originate from the measurement
+errors of the instantaneous values of
+the ,p,f field1 which primarily stem
+from two aspects3 discretizing the
+slowly varying ,p,f field into a
+quasi-,d,c field and the measurement
+error of the ,d,c field4 ,the error bars
+are .<,math3 the absolute value of
+epsilon sub p f of t sub t equals t sub
+#b minus epsilon sub p f of t vertical
+bar sub t equals t sub #a divides
+positive delta epsilon sub d c.> with
+.<,math3 t sub #b minus t sub #a equals
+#j4jja.> and .<,math3 delta epsilon sub
+d c equals delta ,v divided by d.> 1
+where ,v is the accuracy for the
+square-wave modulation with t r "7 t f
+"7 #h.0 in ,fig4 #b"<d"> and d "7 #bmm4
+
+,reasonably1 the smaller the time
+interval t #b - t #a 1 the smaller the
+measurement error of ,p,f field4
+
+
+
+.<,image3 ,conceptual workflow of ,p,f
+electric field reconstruction3
+sinusoidal waveform sliced over short
+window delta-t1 inset mapping bimodal
+transmission delta-,phi to epsilon.-dc
+with error bars1 and reconstructed ,p,f
+cosine curve with uncertainty
+envelope4.>
+
+
+,f,i,g4 #d4 ,schematic diagram of ,p,f
+field measurement4 ,the slowly varying
+,p,f field is treated as a quasi-,d,c
+field during short-time measurements
+.<,math3 open bracket t sub #a comma t
+sub #b close bracket.> 4 ,by performing
+repeated measurements over the time
+scale of the period of the ,p,f field1
+complete information about the ,p,f
+field can be obtained4 ,the upper and
+lower bounds of the light blue shaded
+region correspond to the measured values
+obtained by treating .<,math3 epsilon
+sub p f of t evaluated at t equals t sub
+#a.> and .<,math3 epsilon sub p f of t
+evaluated at t equals t sub #b.> as the
+quasi-,d,c field in .<,math3 t is a
+member of open bracket t sub #a comma t
+sub #b close bracket.> 1 respectively4
+,the red solid line in blue shadow
+represents the measured values derived
+from using the time-averaged value of
+the ,p,f field over .< t #a 1 t #b .> as
+the quasi-,d,c field4 ,note that this is
+a conceptual demonstration of the
+measurement scheme4
+
+
+
+
+,accessible ,structural ,breakdown @&
+,inset ,calibration ,metadata for
+,f,i,g4 #d
+
+
+,a,i-estimated from rendered plot pixels
+-- conceptual schematic2 verify
+numerical values against source data
+
+
+
+,top-left panel3 ,continuous cosine
+waveform pf "< t "> vs4 time t "<linear
+conceptual axes1 unlabeled numerical
+ticks"> with a highlighted short
+acquisition window t "7 .< t #a 1 t #b
+.>4
+
+
+,bottom-left inset3 ,bimodal probe
+transmission "<arb4 units1 linear"> vs4
+,r,f phase "<#j to #b rad1 linear">
+extracting peak separation 4
+
+
+,bottom-right inset3 ,calibration curve
+"<rad1 linear1 ticks _/#b1 1 #c_/#b">
+vs4 dc "<,v_/cm1 linear1 -#j4e to #j4e">
+for square-wave modulation t r "7 t f "7
+#h.0 "<printed as 8#h.0,t0 in inset">
+with vertical error bars "<same ,s,d
+"<"> as ,f,i,g4 #b"<c">">4
+
+
+,top-right panel3 ,reconstructed ,p,f
+cosine waveform pf "< t "> vs4 t across
+one period showing #bj discrete sampled
+points with blue vertical error bars and
+shaded uncertainty envelope4 ,error bar
+definition "<explicitly stated in
+text">3 _\ pf "< t #b "> - pf "< t #a
+">_\ "6 dc with t #b - t #a "7 #j4jja s1
+dc "7 ,v _/ d 1 and d "7 #b mm2 error
+bars are smallest near cosine extrema
+"<where _\d pf _/dt_\ @9 #j"> and widest
+near zero-crossings "<where _\d pf
+_/dt_\ is maximum">4
+
+
+
+
+
+,f,i,g4 #d ,bottom-,right ,inset
+,calibration ,curve @& ,top-,right
+,qualitative ,error ,behavior
+"<,a,i-estimated from rendered plot
+pixels">
+
+
+
+
+
+
+
+
+,inset dc "<,v_/cm"> _\ ,inset
+,calibration "< t r "7 t f "7#h.0"> _\
+,reconstructed ,p,f ,waveform ,regime
+
+
+
+,est4 "<rad"> _\ "6_/- ,s,d ,error ,bar
+"<rad"> _\ ,waveform ,position _\
+,relative ,error ,bar ,width
+
+
+
+
+
+-#j4e _\ @9#a4eh "<@9#d4if"> _\
+"6_/-@9#j4jd _\ ,negative trough "< #j t
+"7 "> _\ ,smallest "<near-zero slope2
+dominated by dc ">
+
+
+
+#j4j _\ @9#a4jj "<@9#c4ad"> _\
+"6_/-@9#j4jb _\ ,zero crossings "< #j t
+"7 _/#b1 #c_/#b"> _\ ,largest "<steepest
+,p,f slope2 discretization term peaks">
+
+
+
+"6#j4e _\ @9#j4dc "<@9#a4ce"> _\
+"6_/-@9#j4jd _\ ,positive crests "< #j t
+"7 #j1 #b"> _\ ,smallest "<near-zero
+slope2 dominated by dc ">
+
+
+
+
+
+
+
+
+
+,summary
+
+
+,in summary1 we propose a voltage
+measurement scheme based on the
+,rydberg-atom interferometry1 which
+overcomes the drawbacks of previous
+measurements based on the ,stark effect4
+,our scheme enables the measurement of
+weak voltages and can distinguish
+between positive and negative
+electrodes4 ,these results can be
+extended to the measurement of ,p,f
+field4 ,our method enables full
+reconstruction of the ,p,f field
+dynamics1 thereby extracting complete
+information of it1 including frequency1
+amplitude1 and phase4 ,these findings
+provide alternative techniques for
+voltage and ,p,f electric field
+measurements4
+
+
+
+,see the supplementary material for the
+detailed derivation of the effective
+,hamiltonian1 the ,fourier coefficient
+of the square-wave modulation1
+square-wave modulation with ,l "7 #a and
+independent of c and p 4
+
+
+
+
+
+,acknowledgments
+
+
+,this work is supported by the ,national
+,natural ,science ,foundation of ,china
+"<,grant ,no4 #abbjeaii1 ,no4 #abcgejbc1
+,no4 #abbjddbh1 ,no4 #abbgdbgb1 ,no4
+#abbgdjde and ,no4 #abcdgaja">1
+,national ,key ,research and
+,development ,program of ,china
+"<,grants ,no4 #bjbb,y,f,a#adjdbja">1
+,guangdong ,basic and ,applied ,basic
+,research ,foundation "<,grant ,no4
+#bjbe;,a#aeaejaahdj">1 ,natural ,science
+,foundation of ,top ,talent of ,s,z,t,u
+"<grant ,no4 ,g,d,r,c#bjbcab">1 the
+,natural ,science ,foundation of ,henan
+,province "<,grant ,no4 #bdbcjjdbaaei">
+and ,guangdong ,provincial ,quantum
+,science ,strategic ,initiative "<,no4
+,g,d,z,x#bcjejjf">4
+
+
+
+,author ,declarations -- ,conflict of
+,interest
+
+
+,the authors have no conflicts to
+disclose4
+
+
+,data ,availability ,statement
+
+
+,the data that support the findings of
+this study are available from the
+corresponding author upon reasonable
+request4
+
+
+
+
+,references
+
+
+
+,a4 ,artusio-,glimpse1 ,m4 ,t4 ,simons1
+,n4 ,prajapati1 and ,c4 ,l4 ,holloway1
+8,modern rf measurements with hot atoms3
+,a technology review of rydberg
+atom-based radio frequency field
+sensors10 ,i,e,e,e ,microw4 ,mag4 #bc 1
+#dd-#ef "<#bjbb"> 4
+
+
+,j4 ,yuan1 ,w4 ,yang1 ,m4 ,jing1 ,h4
+,zhang1 ,y4 ,jiao1 ,w4 ,li1 ,l4 ,zhang1
+,l4 ,xiao1 and ,s4 ,jia1 8,quantum
+sensing of microwave electric fields
+based on rydberg atoms10 ,rep4 ,prog4
+,phys4 #hf "<#bjbc">1
+#aj4ajhh_/#acfa-#ffcc_/acf#bb;f 4
+
+
+,j4 ,a4 ,sedlacek1 ,a4 ,schwettmann1 ,h4
+,kuebler1 ,r4 ,loew1 ,t4 ,pfau1 and ,j4
+,p4 ,shaffer1 8,microwave electrometry
+with rydberg atoms in a vapour cell
+using bright atomic resonances10 ,nature
+,phys4 #h 1 #hai-#hbd "<#bjab"> 4
+
+
+,m4 ,jing1 ,y4 ,hu1 ,j4 ,ma1 ,h4 ,zhang1
+,l4 ,zhang1 ,l4 ,xiao1 and ,s4 ,jia1
+8,atomic superheterodyne receiver based
+on microwave-dressed rydberg
+spectroscopy10 ,nature ,phys4 #af 1 #iaa
+"<#bjbj"> 4
+
+
+,a4 ,k4 ,mohapatra1 ,t4 ,r4 ,jackson1
+and ,c4 ,s4 ,adams1 8,coherent optical
+detection of highly excited rydberg
+states using electromagnetically induced
+transparency10 ,phys4 ,rev4 ,lett4 #ih 1
+#aacjjc "<#bjjg"> 4
+
+
+,n4 ,thaicharoen1 ,k4 ,r4 ,moore1 ,d4
+,a4 ,anderson1 ,r4 ,c4 ,powel1 ,e4
+,peterson1 and ,g4 ,raithel1
+8,electromagnetically induced
+transparency1 absorption1 and
+microwave-field sensing in a rb vapor
+cell with a three-color all-infrared
+laser system10 ,phys4 ,rev4 ,a #ajj 1
+#jfcdbg "<#bjai"> 4
+
+
+,m4 ,t4 ,simons1 ,j4 ,a4 ,gordon1 ,c4
+,l4 ,holloway1 ,d4 ,a4 ,anderson1 ,s4
+,a4 ,miller1 and ,g4 ,raithel1 8,using
+frequency detuning to improve the
+sensitivity of electric field
+measurements via electromagnetically
+induced transparency and autler-townes
+splitting in rydberg atoms10 ,appl4
+,phys4 ,lett4 #ajh "<#bjaf">1
+#aj4ajfc_/#a4didgbca 4
+
+
+,h4 ,zhang1 ,y4 ,ma1 ,k4 ,liao1 ,w4
+,yang1 ,z4 ,liu1 ,d4 ,ding1 ,h4 ,yan1
+,w4 ,li1 and ,l4 ,zhang1 8,rydberg atom
+electric field sensing for metrology1
+communication and hybrid quantum
+systems10 ,sci4 ,bull4 #fi 1 #aeae-#aece
+"<#bjbd"> 4
+
+
+,l4-,h4 ,zhang1 ,z4-,k4 ,liu1 ,b4 ,liu1
+,z4-,y4 ,zhang1 ,g4-,c4 ,guo1 ,d4-,s4
+,ding1 and ,b4-,s4 ,shi1 8,rydberg
+microwave-frequency-comb spectrometer10
+,phys4 ,rev4 ,appl4 #ah 1 #jadjcc
+"<#bjbb"> 4
+
+
+,y4-,y4 ,jau and ,t4 ,carter1
+8,vapor-cell-based atomic electrometry
+for detection frequencies below #a khz10
+,phys4 ,rev4 ,appl4 #ac 1 #jedjcd
+"<#bjbj"> 4
+
+
+,b4 ,liu1 ,l4-,h4 ,zhang1 ,z4-,k4 ,liu1
+,z4-,y4 ,zhang1 ,z4-,h4 ,zhu1 ,w4 ,gao1
+,g4-,c4 ,guo1 ,d4-,s4 ,ding1 and ,b4-,s4
+,shi1 8,highly sensitive measurement of
+a megahertz rf electric field with a
+rydberg-atom sensor10 ,phys4 ,rev4
+,appl4 #ah 1 #jadjde "<#bjbb"> 4
+
+
+,d4-,s4 ,ding1 ,z4-,k4 ,liu1 ,b4-,s4
+,shi1 ,g4-,c4 ,guo1 ,k4 ,molmer1 and ,c4
+,s4 ,adams1 8,enhanced metrology at the
+critical point of a many-body rydberg
+atomic system10 ,nat4 ,phys4 #ah
+"<#bjbb">1
+#aj4ajch_/s#daefg-#jbb-#jaggg-#h 4
+
+
+,a4 ,p4 ,rotunno1 ,s4 ,berweger1 ,n4
+,prajapati1 ,m4 ,t4 ,simons1 ,a4 ,b4
+,artusio-,glimpse1 ,c4 ,l4 ,holloway1
+,m4 ,jayaseelan1 ,r4 ,m4 ,potvliege1 and
+,c4 ,s4 ,adams1 8,detection of #c-#cjj
+mhz electric fields using floquet
+sideband gaps by 8rabi matching0 dressed
+rydberg atoms10 ,j4 ,appl4 ,phys4 #acd
+"<#bjbc">1 #aj4ajfc_/#e4jafbaja 4
+
+
+,a4 ,osterwalder and ,f4 ,merkt1 8,using
+high rydberg states as electric field
+sensors10 ,phys4 ,rev4 ,lett4 #hb 1
+#ahca-#ahcd "<#aiii"> 4
+
+
+,c4 ,holloway1 ,n4 ,prajapati1 ,j4
+,sherman1 ,a4 ,rufenacht1 ,a4
+,artusio-,glimpse1 ,m4 ,simons1 ,a4 ,k4
+,robinson1 ,d4 ,l4 ,l4 ,mantia1 and ,e4
+,norrgard1 8,electromagnetically induced
+transparency based rydberg-atom sensor
+for traceable voltage measurements10
+,a,v,s ,quantum ,sci4 #d "<#bjbb">1
+#aj4aaaf_/#e4jjiggdf 4
+
+
+,m4 ,g4 ,bason1 ,m4 ,tanasittikosol1 ,a4
+,sargsyan1 ,a4 ,k4 ,mohapatra1 ,d4
+,sarkisyan1 ,r4 ,m4 ,potvliege1 and ,c4
+,s4 ,adams1 8,enhanced electric field
+sensitivity of rf-dressed rydberg dark
+states10 ,new ,j4 ,phys4 #ab "<#bjaj">1
+#aj4ajhh_/#acfg-#bfcj_/#ab_/#f_/#jfejae
+4
+
+
+,l4 ,ma1 ,m4 ,a4 ,viray1 ,d4 ,a4
+,anderson1 and ,g4 ,raithel1
+8,measurement of dc and ac electric
+fields inside an atomic vapor cell with
+wall-integrated electrodes10 ,phys4
+,rev4 ,appl4 #ah 1 #jbdjja "<#bjbb"> 4
+
+
+,a4 ,duspayev1 ,r4 ,cardman1 ,d4 ,a4
+,anderson1 and ,g4 ,raithel1
+8,high-angular-momentum rydberg states
+in a room-temperature vapor cell for dc
+electric-field sensing10 ,phys4 ,rev4
+,res4 #f 1 #jbcach "<#bjbd"> 4
+
+
+,l4 ,ma1 ,e4 ,paradis1 and ,g4 ,raithel1
+8,dc electric fields in electrode-free
+glass vapor cell by photoillumination10
+,opt4 ,express #bh 1 #cfgf-#cfhe
+"<#bjbj"> 4
+
+
+,l4-,t4 ,hsu1 ,f4 ,wendler1 and ,a4
+,grunebohm1 8,electric field direction
+dependence of the electrocaloric effect
+in batio #c 10 ,phys4 ,rev4 ,mater4 #h 1
+#jiddjh "<#bjbd"> 4
+
+
+,m4 ,gedalin1 8,electron scattering on
+small-scale electrostatic fields in the
+shock front10 ,journal of ,plasma
+,physics #ij 1 #ijeijjeji "<#bjbd"> 4
+
+
+,y4 ,han1 ,c4 ,he1 ,p4 ,xu1 ,y4 ,zhao1
+,t4 ,wang1 and ,w4 ,li1
+8,phase-sensitive rydberg-atom
+interferometry with floquet
+electromagnetically induced
+transparency10 ar,xiv "<#bjbe">1
+#beja4ajihi .<quant-ph.> 4
+
+
+,w4 ,liu1 ,l4 ,zhang1 and ,t4 ,wang1
+8,atom-based power-frequency electric
+field measurement using the
+radio-frequency-modulated rydberg
+spectroscopy10 ,chin4 ,phys4 ,b #cb
+"<#bjbc">1
+#aj4ajhh_/#afgd-#ajef_/aca#f;db 4
+
+
+,m4 ,scully and ,m4 ,zubairy1 ,quantum
+,optics "<,cambridge ,university ,press1
+#aiig">4
+
+
+,p4 ,r4 ,berman and ,v4 ,s4 ,malinovsky1
+,principles of laser spectroscopy and
+quantum optics "<,princeton ,university
+,press1 #bjaa">4
+
+
+,j4 ,gea-,banacloche1 ,y4-q4 ,li1 ,s4-z4
+,jin1 and ,m4 ,xiao1
+8,electromagnetically induced
+transparency in ladder-type
+inhomogeneously broadened media3 ,theory
+and experiment10 ,phys4 ,rev4 ,a #ea 1
+#egf-#ehd "<#aiie"> 4
+
+
+,x4-,t4 ,lu1 ,t4 ,wang1 ,t4 ,li1 ,c4-,h4
+,zhou1 ,m4-,j4 ,yin1 ,y4-,b4 ,wang1
+,x4-,f4 ,zhang1 and ,h4 ,chang1 8,doubly
+modulated optical lattice clock3
+,interference and topology10 ,phys4
+,rev4 ,lett4 #abg 1 #jccfja "<#bjba"> 4
+
+
+,j4 ,a4 ,sedlacek1 ,a4 ,schwettmann1 ,h4
+,kuebler1 ,r4 ,loew1 ,t4 ,pfau1 and ,j4
+,p4 ,shaffer1 8,microwave electrometry
+with rydberg atoms in a vapour cell
+using bright atomic resonances10 ,nature
+,phys4 #h 1 #hai-#hbd "<#bjab"> 4
+
+
+,x4-,h4 ,he1 ,b4-,w4 ,li1 and ,c4-,x4
+,zhang1 8,polarizabilities of high
+rydberg alkali atoms10 ,acta ,phys4
+,sin4 #ch 1 #agag-#agba "<#aihi"> 4
+
+
+,z4 ,li1 ,h4 ,yuan1 ,y4 ,cui1 ,z4 ,ding1
+and ,l4 ,zhao1 8,measurement of
+distorted power-frequency electric field
+with integrated optical sensor10
+,i,e,e,e ,trans4 ,instrum4 ,meas4 #fh 1
+#aacb-#aaci "<#bjai"> 4
+
+
+,w4 ,zhu1 ,j4 ,guo1 ,g4 ,zhang1 ,d4
+,yao1 ,s4 ,zhang1 and ,s4 ,qian1
+8,research and design of power frequency
+electric field measurement system10
+,procedia ,comput4 ,sci4 #aee 1
+#gdj-#gde "<#bjai"> 4
+
+
+,h4 ,song1 ,y4 ,xiao1 ,s4 ,hu1 ,d4
+,xiao1 ,b4 ,wang1 ,z4 ,shi1 and ,h4
+,zhang1 8,theoretical study on stark
+effect of rydberg atom in super low
+frequency electric field measurement10
+,i,e,t ,energy ,syst4 ,integr4 #f 1
+#agd-#aha "<#bjbd"> 4

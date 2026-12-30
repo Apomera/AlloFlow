@@ -10,6 +10,75 @@
 (function (root) {
   'use strict';
 
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7'
+  };
+
+  function isCvdActive(doc, opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+
+  function prefersReducedMotion(win) {
+    try {
+      return !!(win && typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(win, node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion(win) ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  function svgEl(doc, tag, attrs, text) {
+    var el = doc.createElementNS(SVG_NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+    if (text != null) el.textContent = String(text);
+    return el;
+  }
+
+  function buildSoundCvdLegendSvg(doc, mode) {
+    var svg = svgEl(doc, 'svg', {
+      viewBox: '0 0 490 34',
+      width: '100%',
+      height: '34',
+      preserveAspectRatio: 'xMinYMid meet',
+      role: 'img',
+      'aria-label': 'Okabe-Ito colorblind-safe phonics sound cue key: target sound solid blue, stop or contrast sound dashed vermillion, tapped or correct double green, ask again or L1 bridge dotted orange',
+      'class': 'sts-cvd-svg',
+      'data-cvd-palette': 'okabe-ito',
+      'data-mode': String(mode || 'sounds')
+    });
+    var cues = [
+      { x: 4, fill: '#E6F4FA', stroke: OKABE_ITO.blue, dash: '', sym: '/s/', label: 'Target' },
+      { x: 108, fill: '#FFF0E6', stroke: OKABE_ITO.vermillion, dash: '4 2', sym: '≠', label: 'Stop / Contrast' },
+      { x: 256, fill: '#E6F7F2', stroke: OKABE_ITO.green, dash: '6 1.5', sym: '✓', label: 'Tapped / Right' },
+      { x: 386, fill: '#FFF8E1', stroke: OKABE_ITO.orange, dash: '2 2', sym: '!', label: 'Ask / L1' }
+    ];
+    cues.forEach(function (c) {
+      var attrs = { x: c.x, y: 5, width: 24, height: 22, rx: 4, fill: c.fill, stroke: c.stroke, 'stroke-width': 2.2 };
+      if (c.dash) attrs['stroke-dasharray'] = c.dash;
+      svg.appendChild(svgEl(doc, 'rect', attrs));
+      svg.appendChild(svgEl(doc, 'text', { x: c.x + 12, y: 20, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 800, fill: '#111111' }, c.sym));
+      svg.appendChild(svgEl(doc, 'text', { x: c.x + 30, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#111111' }, c.label));
+    });
+    return svg;
+  }
+
   var SOUND_GROUPS = [
     ['Short vowels', [
       ['a', 'apple'], ['e', 'egg'], ['i', 'igloo'], ['o', 'octopus'], ['u', 'up'], ['oo_short', 'book']
@@ -478,7 +547,7 @@
     var watchSteps = [
       { kind: 'line', text: frame.learnSound, clipKey: frame.learnSound }
     ];
-    if (contrast) {
+    if (contrast && o.studentPicked === true) {
       watchSteps.push({ kind: 'line', text: frame.picked, clipKey: frame.picked });
       watchSteps.push({ kind: 'sound', sound: contrast, text: soundDisplay(contrast) });
       watchSteps.push({ kind: 'line', text: frame.listen, clipKey: frame.listen });
@@ -515,6 +584,7 @@
       spellings: spellingsFor(k),
       articulation: articulationInfo(k, contrast),
       contrast: contrast,
+      studentPicked: o.studentPicked === true,
       contrastTile: contrast ? soundTile(contrast) : '',
       contrastDisplay: contrast ? soundDisplay(contrast) : '',
       contrastKey: contrastEntry ? contrastEntry.key : '',
@@ -630,15 +700,24 @@
     var payload = {
       title: title,
       initialMode: (meta && meta.initialMode === 'words' && wordModels.length) ? 'words' : 'sounds',
+      cvdPalette: !!(meta && meta.cvdPalette),
       models: list,
       wordModels: wordModels,
       audio: { teach: usedTeach, phonemes: usedPhonemes, words: usedWords },
       pictures: usedPictures
     };
 
+    var useCvd = !!(meta && meta.cvdPalette);
     var csp = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+    var cvdCss = useCvd
+      ? ':root[data-cvd-palette="okabe-ito"]{--accent:#0072B2;--accent-soft:#E6F4FA;--ok:#009E73;--ok-bg:#E6F7F2;--warn:#D55E00;--warn-bg:#FFF0E6;}' +
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px;}' +
+        ':root[data-cvd-palette="okabe-ito"] .artic-pill[data-manner="stop"],:root[data-cvd-palette="okabe-ito"] .artic-pill[data-manner="quick"]{border-style:dashed;border-color:#D55E00;background:#FFF0E6;color:#8C3B00;}' +
+        ':root[data-cvd-palette="okabe-ito"] .l1-box,:root[data-cvd-palette="okabe-ito"] .missed-bar{border:2px dotted #E69F00;background:#FFF8E1;}'
+      : '';
     var css = [
       ':root{--bg:#f8fafc;--surface:#ffffff;--ink:#0f172a;--muted:#475569;--accent:#1d4ed8;--accent-soft:#eff6ff;--line:#cbd5e1;--ok:#15803d;--ok-bg:#f0fdf4;--warn:#b45309;--warn-bg:#fffbeb;}',
+      'html.sts-cvd-on{--accent:#0072B2;--accent-soft:#E6F4FA;--ok:#009E73;--ok-bg:#E6F7F2;--warn:#D55E00;--warn-bg:#FFF0E6;}',
       '*{box-sizing:border-box;}',
       'body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;}',
       'main{max-width:58rem;margin:0 auto;padding:1.25rem 1rem 2.5rem;}',
@@ -648,6 +727,7 @@
       '.toolbar,.tabs,.mode-tabs{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.85rem;}',
       'button{min-height:2.75rem;padding:0.45rem 0.9rem;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;}',
       'button:hover{border-color:var(--accent);background:var(--accent-soft);}',
+      ':focus-visible{outline:3px solid var(--accent);outline-offset:2px;}',
       'button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}',
       'button.primary,button[aria-pressed="true"],button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent);}',
       '.tabs button[data-off-word-done="true"]:not([aria-pressed="true"]),.tabs button[data-off-sound-done="true"]:not([aria-pressed="true"]){border-color:var(--ok);background:var(--ok-bg);color:var(--ok);}',
@@ -712,18 +792,22 @@
       'body.board-mode .hero-key{font-size:1.75rem;}',
       'body.board-mode .hero-say{font-size:1.35rem;}',
       'body.board-mode .phoneme-tile{min-width:4.8rem;min-height:4.8rem;font-size:1.85rem;}',
-      '@media print{.toolbar,.tabs,.mode-tabs,.tap-row,.drill-sounds,.status,.missed-bar,.no-print,button:not(.phoneme-tile){display:none!important;}body{background:#fff;}.hero,.beat{break-inside:avoid;border-color:#000;}.phoneme-tile{border:2px solid #000;background:#fff;color:#000;min-width:3.2rem;min-height:3.2rem;}.di-paper-log{display:block;border:1px solid #000;border-radius:6px;padding:6px 9px;margin-top:10px;font-size:0.9rem;break-inside:avoid;}.print-word-grid{display:block;margin-top:1rem;padding-top:0.8rem;border-top:2px solid #000;break-inside:avoid;}.print-grid-title{margin:0 0 0.6rem;font-size:1.05rem;}.print-grid-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.55rem 1.1rem;}.print-word-row{display:flex;align-items:center;justify-content:space-between;gap:0.6rem;border-bottom:1px solid #cbd5e1;padding-bottom:0.35rem;break-inside:avoid;}.print-boxes{display:inline-flex;flex-wrap:wrap;gap:0.25rem;}.print-box{display:inline-flex;align-items:center;justify-content:center;min-width:2.1rem;min-height:2.1rem;padding:0 0.3rem;border:1.5px solid #000;border-radius:4px;font-weight:800;font-size:0.95rem;}}'
+      cvdCss,
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}',
+      '@media (forced-colors: active){body,.hero,.beat,.tile,.l1-box,.missed-bar,button{background:Canvas;color:CanvasText;border-color:CanvasText;}button:focus-visible,:focus-visible{outline:3px solid Highlight;outline-offset:2px;}}',
+      '@media (forced-colors:active){:focus-visible{outline:3px solid Highlight;outline-offset:2px;}}',
+      '@media print{.toolbar,.tabs,.mode-tabs,.tap-row,.drill-sounds,.status,.missed-bar,.no-print,button:not(.phoneme-tile){display:none!important;}body{background:#fff;color:#000;}.hero,.beat{break-inside:avoid;border-color:#000;background:#fff;color:#000;}.phoneme-tile{border:2px solid #000;background:#fff;color:#000;min-width:3.2rem;min-height:3.2rem;}.di-paper-log{display:block;border:1px solid #000;border-radius:6px;padding:6px 9px;margin-top:10px;font-size:0.9rem;break-inside:avoid;}.print-word-grid{display:block;margin-top:1rem;padding-top:0.8rem;border-top:2px solid #000;break-inside:avoid;}.print-grid-title{margin:0 0 0.6rem;font-size:1.05rem;}.print-grid-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.55rem 1.1rem;}.print-word-row{display:flex;align-items:center;justify-content:space-between;gap:0.6rem;border-bottom:1px solid #cbd5e1;padding-bottom:0.35rem;break-inside:avoid;}.print-boxes{display:inline-flex;flex-wrap:wrap;gap:0.25rem;}.print-box{display:inline-flex;align-items:center;justify-content:center;min-width:2.1rem;min-height:2.1rem;padding:0 0.3rem;border:1.5px solid #000;border-radius:4px;font-weight:800;font-size:0.95rem;}}'
     ].join('');
 
     var scriptBody = [
       '(function(){',
       '  "use strict";',
-      '  var data = JSON.parse(document.getElementById("sts-data").textContent);',
-      '  var mode = (data.initialMode === "words" && data.wordModels && data.wordModels.length) ? "words" : "sounds", idx = 0, wordIdx = 0, returnWordIdx = -1, slow = false, boardMode = false, showSpellings = true, showPictures = true, swapped = false, revealWord = true, tapped = Object.create(null), practiced = Object.create(null), practicedSounds = Object.create(null), missedWords = Object.create(null), missedSounds = Object.create(null), playRun = 0, audioEl = null, activeCancel = null;',
+      '  var data = JSON.parse(document.getElementById("sts-data").textContent, function(k, v){ return (k === "__proto__" || k === "constructor" || k === "prototype") ? undefined : v; });',
+      '  var mode = (data.initialMode === "words" && data.wordModels && data.wordModels.length) ? "words" : "sounds", idx = 0, wordIdx = 0, returnWordIdx = -1, slow = false, boardMode = false, cvdMode = !!data.cvdPalette, showSpellings = true, showPictures = true, swapped = false, revealWord = true, tapped = Object.create(null), practiced = Object.create(null), practicedSounds = Object.create(null), missedWords = Object.create(null), missedSounds = Object.create(null), playRun = 0, audioEl = null, activeCancel = null;',
       '  var rootEl = document.getElementById("sts-root");',
       '  var statusEl = document.getElementById("sts-status");',
       '  function sayStatus(msg){ if (statusEl) statusEl.textContent = msg || ""; }',
-      '  function syncBoard(){ document.body.classList.toggle("board-mode", !!boardMode); }',
+      '  function syncBoard(){ document.body.classList.toggle("board-mode", !!boardMode); document.documentElement.classList.toggle("sts-cvd-on", !!cvdMode); if (cvdMode) document.documentElement.setAttribute("data-cvd-palette", "okabe-ito"); else document.documentElement.removeAttribute("data-cvd-palette"); }',
       '  function stopAudio(){ playRun++; if (typeof activeCancel === "function"){ var fn = activeCancel; activeCancel = null; try { fn(); } catch(_){} } if (audioEl){ try { audioEl.pause(); audioEl.onended = audioEl.onerror = audioEl.onloadedmetadata = null; } catch(_){} } highlight(""); highlightPhoneme(-1); }',
       '  function highlight(beatId){ Array.prototype.forEach.call(document.querySelectorAll(".beat"), function(n){ n.setAttribute("data-active", n.getAttribute("data-beat") === beatId ? "true" : "false"); }); }',
       '  function highlightPhoneme(pi){ Array.prototype.forEach.call(document.querySelectorAll(".phoneme-tile"), function(n){ n.setAttribute("data-active-phoneme", (pi === "all" || Number(n.getAttribute("data-pi")) === pi) ? "true" : "false"); }); }',
@@ -742,7 +826,7 @@
       '  function tapNext(wm){ if (!wm || !wm.phonemes || !wm.phonemes.length) return; var nxt = null; for (var i = 0; i < wm.phonemes.length; i++){ if (!tapped[wm.phonemes[i].index]){ nxt = wm.phonemes[i]; break; } } if (nxt){ tapped[nxt.index] = true; syncTaps(wm); sayStatus("Sound " + (nxt.index + 1) + " of " + wm.phonemes.length + ": " + nxt.display); playSteps([{ sound: nxt.sound, phonemeIndex: nxt.index }], "turn"); return; } tapped = Object.create(null); markDone(wm); if (!revealWord && mode === "words"){ revealWord = true; render(); } else { syncTaps(wm); } sayStatus("Blended: \\"" + wm.word + "\\". Press T to tap through again."); playSteps([{ word: wm.wordKey, afterBlendPause: true }], "watch"); }',
       '  function el(tag, cls, txt){ var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }',
       '  function toggleMissed(){ if (mode === "words" && data.wordModels && data.wordModels.length){ var wm = data.wordModels[wordIdx] || data.wordModels[0]; if (!wm || !wm.wordKey) return; if (missedWords[wm.wordKey]){ delete missedWords[wm.wordKey]; sayStatus("Cleared ask-again flag for \\"" + wm.word + "\\"."); } else { missedWords[wm.wordKey] = wm.word; sayStatus("Flagged \\"" + wm.word + "\\" to ask again."); } render(); return; } var m = data.models[idx] || data.models[0]; if (!m || !m.target) return; if (missedSounds[m.target]){ delete missedSounds[m.target]; sayStatus("Cleared ask-again flag for " + m.display + "."); } else { missedSounds[m.target] = m.display; sayStatus("Flagged " + m.display + " to ask again."); } render(); }',
-      '  function buildOffMissedBar(){ var mwKeys = Object.keys(missedWords), msKeys = Object.keys(missedSounds), tot = mwKeys.length + msKeys.length; if (!tot) return null; var box = el("section", "missed-bar no-print"); box.setAttribute("data-off-missed-bar", "1"); box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite"); box.appendChild(el("strong", "", "Ask again before closing (" + tot + "): ")); mwKeys.forEach(function(wk){ var jb = el("button", "drill-btn", missedWords[wk] || wk); jb.type = "button"; jb.setAttribute("data-off-jump-word", wk); jb.addEventListener("click", function(){ for (var i = 0; i < data.wordModels.length; i++){ if (data.wordModels[i].wordKey === wk){ mode = "words"; wordIdx = i; tapped = Object.create(null); render(); return; } } }); box.appendChild(jb); }); msKeys.forEach(function(sk){ var sb = el("button", "drill-btn", missedSounds[sk] || sk); sb.type = "button"; sb.setAttribute("data-off-jump-sound", sk); sb.addEventListener("click", function(){ for (var i = 0; i < data.models.length; i++){ if (data.models[i].target === sk){ mode = "sounds"; idx = i; swapped = false; render(); return; } } }); box.appendChild(sb); }); var allLabels = mwKeys.map(function(k){ return missedWords[k] || k; }).concat(msKeys.map(function(k){ return missedSounds[k] || k; })); var cpBtn = el("button", "drill-btn", "Copy missed"); cpBtn.type = "button"; cpBtn.setAttribute("data-off-copy-missed", "1"); cpBtn.addEventListener("click", function(){ var s = "Sound Teaching Deck \\u2014 Ask again: " + allLabels.join(", ") + ".", onOk = function(){ sayStatus("Copied ask-again list."); }, onFail = function(){ sayStatus(s); }, viaT = function(){ try { if (!document.body || typeof document.execCommand !== "function") return false; var pr = document.activeElement, ta = document.createElement("textarea"); ta.value = s; ta.readOnly = true; ta.style.position = "fixed"; ta.style.top = "-9999px"; ta.style.left = "-9999px"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.focus(); ta.select(); var c = false; try { c = !!document.execCommand("copy"); } catch(_){ c = false; } document.body.removeChild(ta); if (pr && typeof pr.focus === "function"){ try { pr.focus(); } catch(_){} } return c; } catch(_){ return false; } }, fb = function(){ if (viaT()) onOk(); else onFail(); }; if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === "function"){ window.navigator.clipboard.writeText(s).then(onOk, fb); } else { fb(); } }); box.appendChild(cpBtn); var cvBtn = el("button", "drill-btn", "Download tally (.csv)"); cvBtn.type = "button"; cvBtn.setAttribute("data-off-csv-missed", "1"); cvBtn.addEventListener("click", function(){ var Q = String.fromCharCode(34), cc = function(v){ var s = String(v == null ? "" : v); if (/^[ \\t\\r\\n]*[=+\\-@|]|^[\\t\\r]/.test(s)) s = "\\x27" + s; return Q + s.split(Q).join(Q + Q) + Q; }; var day = new Date().toISOString().slice(0, 10), rows = [[cc("date"), cc("studio_mode"), cc("item"), cc("status")].join(",")]; mwKeys.forEach(function(wk){ rows.push([cc(day), cc("words"), cc(missedWords[wk] || wk), cc("Ask again")].join(",")); }); Object.keys(practiced).forEach(function(wk){ if (!missedWords[wk]) rows.push([cc(day), cc("words"), cc(wk), cc("Got it")].join(",")); }); msKeys.forEach(function(sk){ rows.push([cc(day), cc("sounds"), cc(missedSounds[sk] || sk), cc("Ask again")].join(",")); }); Object.keys(practicedSounds).forEach(function(sk){ if (!missedSounds[sk]) rows.push([cc(day), cc("sounds"), cc(sk), cc("Got it")].join(",")); }); var csv = "\\ufeff" + rows.join("\\r\\n") + "\\r\\n", u = ""; try { u = (window.URL || URL).createObjectURL(new (window.Blob || Blob)([csv], { type: "text/csv;charset=utf-8" })); } catch(_){ u = ""; } if (u && document.body){ var a = document.createElement("a"); a.href = u; a.download = "sound-teach-tally-" + day + ".csv"; document.body.appendChild(a); a.click(); a.remove(); if (typeof window.setTimeout === "function") window.setTimeout(function(){ try { (window.URL || URL).revokeObjectURL(u); } catch(_){} }, 5000); sayStatus("Downloaded Sound Teaching Deck tally CSV."); } }); box.appendChild(cvBtn); var clBtn = el("button", "drill-btn", "Clear"); clBtn.type = "button"; clBtn.setAttribute("data-off-clear-missed", "1"); clBtn.addEventListener("click", function(){ missedWords = Object.create(null); missedSounds = Object.create(null); render(); }); box.appendChild(clBtn); return box; }',
+      '  function buildOffMissedBar(){ var mwKeys = Object.keys(missedWords), msKeys = Object.keys(missedSounds), tot = mwKeys.length + msKeys.length; if (!tot) return null; var box = el("section", "missed-bar no-print"); box.setAttribute("data-off-missed-bar", "1"); box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite"); box.appendChild(el("strong", "", "Ask again before closing (" + tot + "): ")); mwKeys.forEach(function(wk){ var jb = el("button", "drill-btn", missedWords[wk] || wk); jb.type = "button"; jb.setAttribute("data-off-jump-word", wk); jb.addEventListener("click", function(){ for (var i = 0; i < data.wordModels.length; i++){ if (data.wordModels[i].wordKey === wk){ mode = "words"; wordIdx = i; tapped = Object.create(null); render(); return; } } }); box.appendChild(jb); }); msKeys.forEach(function(sk){ var sb = el("button", "drill-btn", missedSounds[sk] || sk); sb.type = "button"; sb.setAttribute("data-off-jump-sound", sk); sb.addEventListener("click", function(){ for (var i = 0; i < data.models.length; i++){ if (data.models[i].target === sk){ mode = "sounds"; idx = i; swapped = false; render(); return; } } }); box.appendChild(sb); }); var allLabels = mwKeys.map(function(k){ return missedWords[k] || k; }).concat(msKeys.map(function(k){ return missedSounds[k] || k; })); var cpBtn = el("button", "drill-btn", "Copy missed"); cpBtn.type = "button"; cpBtn.setAttribute("data-off-copy-missed", "1"); cpBtn.addEventListener("click", function(){ var s = "Sound Teaching Deck \\u2014 Ask again: " + allLabels.join(", ") + ".", onOk = function(){ sayStatus("Copied ask-again list."); }, onFail = function(){ sayStatus(s); }, viaT = function(){ try { if (!document.body || typeof document.execCommand !== "function") return false; var pr = document.activeElement, ta = document.createElement("textarea"); ta.value = s; ta.readOnly = true; ta.style.position = "fixed"; ta.style.top = "-9999px"; ta.style.left = "-9999px"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.focus(); ta.select(); var c = false; try { c = !!document.execCommand("copy"); } catch(_){ c = false; } document.body.removeChild(ta); if (pr && typeof pr.focus === "function"){ try { pr.focus(); } catch(_){} } return c; } catch(_){ return false; } }, fb = function(){ if (viaT()) onOk(); else onFail(); }; if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === "function"){ window.navigator.clipboard.writeText(s).then(onOk, fb); } else { fb(); } }); box.appendChild(cpBtn); var cvBtn = el("button", "drill-btn", "Download tally (.csv)"); cvBtn.type = "button"; cvBtn.setAttribute("data-off-csv-missed", "1"); cvBtn.addEventListener("click", function(){ var Q = String.fromCharCode(34), cc = function(v){ var s = String(v == null ? "" : v); if (/^[ \\t\\r\\n]*[=+\\-@|]|^[\\t\\r]/.test(s)) s = "\\x27" + s; return Q + s.split(Q).join(Q + Q) + Q; }; var nowD = new Date(), day = nowD.getFullYear() + "-" + String(nowD.getMonth() + 1).padStart(2, "0") + "-" + String(nowD.getDate()).padStart(2, "0"), rows = [[cc("date"), cc("studio_mode"), cc("item"), cc("status")].join(",")]; mwKeys.forEach(function(wk){ rows.push([cc(day), cc("words"), cc(missedWords[wk] || wk), cc("Ask again")].join(",")); }); Object.keys(practiced).forEach(function(wk){ if (!missedWords[wk]) rows.push([cc(day), cc("words"), cc(wk), cc("Got it")].join(",")); }); msKeys.forEach(function(sk){ rows.push([cc(day), cc("sounds"), cc(missedSounds[sk] || sk), cc("Ask again")].join(",")); }); Object.keys(practicedSounds).forEach(function(sk){ if (!missedSounds[sk]) rows.push([cc(day), cc("sounds"), cc(sk), cc("Got it")].join(",")); }); var csv = "\\ufeff" + rows.join("\\r\\n") + "\\r\\n", u = ""; try { u = (window.URL || URL).createObjectURL(new (window.Blob || Blob)([csv], { type: "text/csv;charset=utf-8" })); } catch(_){ u = ""; } if (u && document.body){ var a = document.createElement("a"); a.href = u; a.download = "sound-teach-tally-" + day + ".csv"; document.body.appendChild(a); var okD = false; try { a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); if (typeof window.setTimeout === "function") window.setTimeout(function(){ try { (window.URL || URL).revokeObjectURL(u); } catch(_){} }, okD ? 15000 : 0); else { try { (window.URL || URL).revokeObjectURL(u); } catch(_){} } } if (okD) sayStatus("Downloaded Sound Teaching Deck tally CSV."); } }); box.appendChild(cvBtn); var clBtn = el("button", "drill-btn", "Clear"); clBtn.type = "button"; clBtn.setAttribute("data-off-clear-missed", "1"); clBtn.addEventListener("click", function(){ missedWords = Object.create(null); missedSounds = Object.create(null); render(); }); box.appendChild(clBtn); return box; }',
       '  function render(){',
       '    stopAudio();',
       '    syncBoard();',
@@ -763,8 +847,9 @@
       '      var wRev = el("button", "", revealWord ? "Hide word (Blend mode)" : "Show word (Break mode)"); wRev.type = "button"; wRev.addEventListener("click", function(){ revealWord = !revealWord; render(); });',
       '      var wFlag = el("button", "", missedWords[wm.wordKey] ? "Ask again \\u2713 (M)" : "Ask again (M)"); wFlag.type = "button"; wFlag.id = "off-flag-missed"; wFlag.setAttribute("data-off-flag-missed", "1"); wFlag.setAttribute("aria-pressed", missedWords[wm.wordKey] ? "true" : "false"); wFlag.addEventListener("click", toggleMissed);',
       '      var wBoard = el("button", "", boardMode ? "Exit board view" : "Board view"); wBoard.type = "button"; wBoard.id = "off-board-btn"; wBoard.setAttribute("aria-pressed", boardMode ? "true" : "false"); wBoard.addEventListener("click", function(){ boardMode = !boardMode; render(); });',
+      '      var wCvd = el("button", "", cvdMode ? "Colorblind palette: On (C)" : "Colorblind palette (C)"); wCvd.type = "button"; wCvd.id = "off-cvd-btn"; wCvd.setAttribute("data-cvd-toggle", "1"); wCvd.setAttribute("aria-pressed", cvdMode ? "true" : "false"); wCvd.addEventListener("click", function(){ cvdMode = !cvdMode; render(); sayStatus(cvdMode ? "Okabe-Ito colorblind palette turned on." : "Okabe-Ito colorblind palette turned off."); });',
       '      var wPrint = el("button", "", "Print Elkonin sheet"); wPrint.type = "button"; wPrint.id = "off-print"; wPrint.addEventListener("click", function(){ if (typeof window.print === "function") window.print(); });',
-      '      wBar.append(wFull, wStop, wSlow, wRev, wFlag, wBoard, wPrint); rootEl.appendChild(wBar);',
+      '      wBar.append(wFull, wStop, wSlow, wRev, wFlag, wBoard, wCvd, wPrint); rootEl.appendChild(wBar);',
       '      if (data.wordModels.length > 1){ var wpRow = el("div", "off-progress-row no-print"); var wpBar = el("progress", "off-progress"); wpBar.id = "off-progress"; wpBar.setAttribute("aria-label", "Practiced words progress"); var wpNote = el("span", "off-progress-note", ""); wpNote.id = "off-progress-note"; var wpNxt = el("button", "drill-btn", "Next unpracticed word"); wpNxt.type = "button"; wpNxt.id = "off-next-unpracticed"; wpNxt.addEventListener("click", jumpOffUnpracticed); wpRow.append(wpBar, wpNote, wpNxt); rootEl.appendChild(wpRow); syncOffProgress(); }',
       '      var wHero = el("section", "hero");',
       '      wHero.appendChild(el("div", "tile", revealWord ? wm.word : "?"));',
@@ -802,8 +887,9 @@
       '    var picBtn = el("button", "", showPictures ? "Hide pictures" : "Show pictures"); picBtn.type = "button"; picBtn.addEventListener("click", function(){ showPictures = !showPictures; render(); });',
       '    var sFlag = el("button", "", missedSounds[m.target] ? "Ask again \\u2713 (M)" : "Ask again (M)"); sFlag.type = "button"; sFlag.id = "off-flag-missed"; sFlag.setAttribute("data-off-flag-missed", "1"); sFlag.setAttribute("aria-pressed", missedSounds[m.target] ? "true" : "false"); sFlag.addEventListener("click", toggleMissed);',
       '    var boardBtn = el("button", "", boardMode ? "Exit board view" : "Board view"); boardBtn.type = "button"; boardBtn.id = "off-board-btn"; boardBtn.setAttribute("aria-pressed", boardMode ? "true" : "false"); boardBtn.addEventListener("click", function(){ boardMode = !boardMode; render(); });',
+      '    var cvdBtn = el("button", "", cvdMode ? "Colorblind palette: On (C)" : "Colorblind palette (C)"); cvdBtn.type = "button"; cvdBtn.id = "off-cvd-btn"; cvdBtn.setAttribute("data-cvd-toggle", "1"); cvdBtn.setAttribute("aria-pressed", cvdMode ? "true" : "false"); cvdBtn.addEventListener("click", function(){ cvdMode = !cvdMode; render(); sayStatus(cvdMode ? "Okabe-Ito colorblind palette turned on." : "Okabe-Ito colorblind palette turned off."); });',
       '    var printBtn = el("button", "", "Print sequence"); printBtn.type = "button"; printBtn.id = "off-print"; printBtn.addEventListener("click", function(){ if (typeof window.print === "function") window.print(); });',
-      '    bar.append(fullBtn, stopBtn, slowBtn, spBtn, picBtn, sFlag, boardBtn, printBtn);',
+      '    bar.append(fullBtn, stopBtn, slowBtn, spBtn, picBtn, sFlag, boardBtn, cvdBtn, printBtn);',
       '    if (data.models.length > 1){',
       '      var prev = el("button", "", "Previous sound"); prev.type = "button"; prev.disabled = idx <= 0; prev.addEventListener("click", function(){ idx--; swapped = false; render(); });',
       '      var nxt = el("button", "", "Next sound"); nxt.type = "button"; nxt.disabled = idx >= data.models.length - 1; nxt.addEventListener("click", function(){ idx++; swapped = false; render(); });',
@@ -832,7 +918,7 @@
       '    var b1 = el("section", "beat"); b1.setAttribute("data-beat", "watch");',
       '    var b1h = el("div", "beat-head"); b1h.append(el("span", "beat-num", "Beat 1 \u00b7 I do"), el("button", "", "Play Watch")); b1h.lastChild.type = "button"; b1h.lastChild.addEventListener("click", function(){ playSteps(m.beats.watch.steps, "watch"); });',
       '    b1.append(b1h, el("h2", "", "Watch & listen"));',
-      '    if (m.contrast) b1.appendChild(el("p", "", "\\"" + m.frame.picked + " " + m.contrastDisplay + ". " + m.frame.listen + "\\""));',
+      '    if (m.contrast && m.studentPicked) b1.appendChild(el("p", "", "\\"" + m.frame.picked + " " + m.contrastDisplay + ". " + m.frame.listen + "\\""));',
       '    b1.append(el("p", "", "\\"" + m.say + "\\""), el("p", "", m.display + " " + m.frame.like + " \\"" + m.key + "\\"."));',
       '    var b2 = el("section", "beat"); b2.setAttribute("data-beat", "together");',
       '    var b2h = el("div", "beat-head"); b2h.append(el("span", "beat-num", "Beat 2 \u00b7 We do"), el("button", "", "Play Say it with me")); b2h.lastChild.type = "button"; b2h.lastChild.addEventListener("click", function(){ playSteps(m.beats.together.steps, "together"); });',
@@ -862,7 +948,7 @@
       '    rootEl.appendChild(grid);',
       '    var sMb = buildOffMissedBar(); if (sMb) rootEl.appendChild(sMb);',
       '  }',
-      '  document.addEventListener("keydown", function(e){ if (!e || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return; var isInter = !!(t && (/^(BUTTON|A|SUMMARY)$/.test(t.tagName) || (t.getAttribute && /^(button|link|tab)$/i.test(String(t.getAttribute("role") || ""))))); var k = e.key || ""; var cur = (mode === "words" && data.wordModels && data.wordModels.length) ? (data.wordModels[wordIdx] || data.wordModels[0]) : (data.models[idx] || data.models[0]); if (!cur) return; if (k === "Escape" && boardMode){ e.preventDefault(); boardMode = false; render(); return; } if (k === "m" || k === "M"){ e.preventDefault(); toggleMissed(); return; } if (k === "n" || k === "N"){ e.preventDefault(); jumpOffUnpracticed(); return; } if (k === "f" || k === "F"){ e.preventDefault(); boardMode = !boardMode; render(); return; } if (k === "ArrowLeft"){ if (mode === "words" && wordIdx > 0){ e.preventDefault(); wordIdx--; tapped = Object.create(null); render(); } else if (mode === "sounds" && idx > 0){ e.preventDefault(); idx--; swapped = false; render(); } } else if (k === "ArrowRight"){ if (mode === "words" && wordIdx < data.wordModels.length - 1){ e.preventDefault(); wordIdx++; tapped = Object.create(null); render(); } else if (mode === "sounds" && idx < data.models.length - 1){ e.preventDefault(); idx++; swapped = false; render(); } } else if (k === "1"){ e.preventDefault(); playSteps(cur.beats.watch.steps, "watch"); } else if (k === "2"){ e.preventDefault(); playSteps(cur.beats.together.steps, "together"); } else if (k === "3"){ e.preventDefault(); playSteps(cur.beats.turn.steps, "turn"); } else if (k === "s" || k === "S" || k === "l" || k === "L"){ e.preventDefault(); slow = !slow; render(); sayStatus(slow ? "Slow playback (0.75x) on." : "Standard playback (1.0x)."); } else if ((k === "h" || k === "H") && mode === "words"){ e.preventDefault(); revealWord = !revealWord; render(); } else if ((k === "t" || k === "T") && mode === "words"){ e.preventDefault(); tapNext(cur); } else if ((k === "b" || k === "B") && mode === "words"){ e.preventDefault(); sweepWord(cur); } else if ((k === "x" || k === "X") && mode === "words"){ e.preventDefault(); tapped = Object.create(null); syncTaps(cur); sayStatus("Cleared sound taps."); } else if (k === "w" || k === "W"){ e.preventDefault(); playSteps(mode === "words" ? [{ word: cur.wordKey }] : [{ sound: cur.target }], "watch"); } else if ((k === "c" || k === "C") && mode === "sounds" && cur.contrast){ e.preventDefault(); playSteps([{ sound: cur.contrast }], "watch"); } else if ((k === "v" || k === "V") && mode === "sounds"){ e.preventDefault(); swapped = !swapped; render(); sayStatus("Swapped choice order."); } else if (k === "p" || k === "P"){ e.preventDefault(); showPictures = !showPictures; render(); } else if ((k === " " || e.code === "Space") && !isInter){ e.preventDefault(); playFull(cur); } });',
+      '  document.addEventListener("keydown", function(e){ if (!e || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return; var isInter = !!(t && (/^(BUTTON|A|SUMMARY)$/.test(t.tagName) || (t.getAttribute && /^(button|link|tab)$/i.test(String(t.getAttribute("role") || ""))))); var k = e.key || ""; var cur = (mode === "words" && data.wordModels && data.wordModels.length) ? (data.wordModels[wordIdx] || data.wordModels[0]) : (data.models[idx] || data.models[0]); if (!cur) return; if (k === "Escape" && boardMode){ e.preventDefault(); boardMode = false; render(); return; } if (k === "c" && !e.shiftKey){ e.preventDefault(); cvdMode = !cvdMode; render(); sayStatus(cvdMode ? "Okabe-Ito colorblind palette turned on." : "Okabe-Ito colorblind palette turned off."); return; } if (k === "m" || k === "M"){ e.preventDefault(); toggleMissed(); return; } if (k === "n" || k === "N"){ e.preventDefault(); jumpOffUnpracticed(); return; } if (k === "f" || k === "F"){ e.preventDefault(); boardMode = !boardMode; render(); return; } if (k === "ArrowLeft"){ if (mode === "words" && wordIdx > 0){ e.preventDefault(); wordIdx--; tapped = Object.create(null); render(); } else if (mode === "sounds" && idx > 0){ e.preventDefault(); idx--; swapped = false; render(); } } else if (k === "ArrowRight"){ if (mode === "words" && wordIdx < data.wordModels.length - 1){ e.preventDefault(); wordIdx++; tapped = Object.create(null); render(); } else if (mode === "sounds" && idx < data.models.length - 1){ e.preventDefault(); idx++; swapped = false; render(); } } else if (k === "1"){ e.preventDefault(); playSteps(cur.beats.watch.steps, "watch"); } else if (k === "2"){ e.preventDefault(); playSteps(cur.beats.together.steps, "together"); } else if (k === "3"){ e.preventDefault(); playSteps(cur.beats.turn.steps, "turn"); } else if (k === "s" || k === "S" || k === "l" || k === "L"){ e.preventDefault(); slow = !slow; render(); sayStatus(slow ? "Slow playback (0.75x) on." : "Standard playback (1.0x)."); } else if ((k === "h" || k === "H") && mode === "words"){ e.preventDefault(); revealWord = !revealWord; render(); } else if ((k === "t" || k === "T") && mode === "words"){ e.preventDefault(); tapNext(cur); } else if ((k === "b" || k === "B") && mode === "words"){ e.preventDefault(); sweepWord(cur); } else if ((k === "x" || k === "X") && mode === "words"){ e.preventDefault(); tapped = Object.create(null); syncTaps(cur); sayStatus("Cleared sound taps."); } else if (k === "w" || k === "W"){ e.preventDefault(); playSteps(mode === "words" ? [{ word: cur.wordKey }] : [{ sound: cur.target }], "watch"); } else if ((k === "C" || (k === "c" && e.shiftKey)) && mode === "sounds" && cur.contrast){ e.preventDefault(); playSteps([{ sound: cur.contrast }], "watch"); } else if ((k === "v" || k === "V") && mode === "sounds"){ e.preventDefault(); swapped = !swapped; render(); sayStatus("Swapped choice order."); } else if (k === "p" || k === "P"){ e.preventDefault(); showPictures = !showPictures; render(); } else if ((k === " " || e.code === "Space") && !isInter){ e.preventDefault(); playFull(cur); } });',
       '  window.addEventListener("pagehide", stopAudio);',
       '  render();',
       '})();'
@@ -870,7 +956,7 @@
 
     return [
       '<!doctype html>',
-      '<html lang="en">',
+      '<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito" class="sts-cvd-on"' : '') + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -885,8 +971,8 @@
       '  <div><h1>' + escHtml(title) + '</h1><p class="meta">Direct Sound &amp; Word Teaching Sequences (Watch &middot; Say it with me &middot; Your turn). Offline, zero AI, zero network.</p></div>',
       '</header>',
       '<div id="sts-root"></div>',
-      '<p id="sts-status" class="status" role="status" aria-live="polite"></p>',
-      '<p class="key-hint no-print">Keys: Space play &middot; 1/2/3 beats &middot; &larr;/&rarr; prev/next &middot; N next unpracticed &middot; T tap/blend &middot; B sweep-blend &middot; X clear taps &middot; W hear &middot; C contrast &middot; V swap choices &middot; S/L slow &middot; H hide word &middot; P pictures &middot; M ask again &middot; F board view</p>',
+      '<p id="sts-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>',
+      '<p class="key-hint no-print">Keys: Space play &middot; 1/2/3 beats &middot; &larr;/&rarr; prev/next &middot; N next unpracticed &middot; T tap/blend &middot; B sweep-blend &middot; X clear taps &middot; W hear &middot; C colorblind (Shift+C contrast) &middot; V swap choices &middot; S/L slow &middot; H hide word &middot; P pictures &middot; M ask again &middot; F board view</p>',
       '<div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div>',
       '</main>',
       '<script type="application/json" id="sts-data">' + safeJsonScript(payload) + '</script>',
@@ -928,6 +1014,7 @@
     showSpellings: true,
     showPictures: true,
     projector: false,
+    cvdPalette: false,
     swapChoices: false,
     teachClips: null,
     phonemeClips: Object.create(null),
@@ -998,8 +1085,47 @@
     return slow ? 460 : 340;
   }
 
+  function ensureSrStatus() {
+    var d = docRef();
+    if (!d || !d.body) return null;
+    var node = d.getElementById('sts-sr-status');
+    if (!node) {
+      node = d.createElement('div');
+      node.id = 'sts-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      d.body.appendChild(node);
+    }
+    return node;
+  }
+
+  function announce(msg) {
+    var sr = ensureSrStatus();
+    if (sr) sr.textContent = msg == null ? '' : String(msg);
+  }
+
   function setStatus(msg) {
-    if (nodes && nodes.status) nodes.status.textContent = msg || '';
+    var text = msg || '';
+    if (nodes && nodes.status) nodes.status.textContent = text;
+    announce(text);
+  }
+
+  function syncCvdUi() {
+    var d = docRef();
+    if (d && d.documentElement) {
+      if (ui.cvdPalette) d.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else d.documentElement.removeAttribute('data-cvd-palette');
+    }
+    if (view) {
+      if (ui.cvdPalette) view.setAttribute('data-cvd-palette', 'okabe-ito');
+      else view.removeAttribute('data-cvd-palette');
+    }
+    if (nodes && nodes.cvdBtn) {
+      nodes.cvdBtn.setAttribute('aria-pressed', ui.cvdPalette ? 'true' : 'false');
+      nodes.cvdBtn.textContent = ui.cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+    }
   }
 
   function lookupPictureSync(word, st) {
@@ -1120,9 +1246,20 @@
         resolve(ok);
       };
       var cancelSelf = function () { done(false); };
+      var effectiveSoundRate = function () {
+        if (ui.slow) return 0.75;
+        try {
+          if (win && win.AlloPacketUdl && typeof win.AlloPacketUdl.getPlaybackRate === 'function') {
+            var r = Number(win.AlloPacketUdl.getPlaybackRate());
+            if (isFinite(r) && r > 0 && r < 1) return r;
+          }
+          if (doc && doc.documentElement && doc.documentElement.dataset && doc.documentElement.dataset.udlSlow === '1') return 0.85;
+        } catch (_) {}
+        return 1;
+      };
       var armWatchdog = function () {
         clearWatchdog();
-        var rate = ui.slow ? 0.75 : 1;
+        var rate = effectiveSoundRate();
         var dur = (typeof a.duration === 'number' && isFinite(a.duration) && a.duration > 0) ? a.duration : 4;
         var limitMs = Math.max(4500, Math.min(20000, Math.ceil((dur / rate) * 1000) + 1800));
         watchdog = timerFn(function () {
@@ -1139,7 +1276,7 @@
       try {
         a.pause();
         a.src = uri;
-        var rate = ui.slow ? 0.75 : 1;
+        var rate = effectiveSoundRate();
         if ('preservesPitch' in a) a.preservesPitch = true;
         else if ('mozPreservesPitch' in a) a.mozPreservesPitch = true;
         else if ('webkitPreservesPitch' in a) a.webkitPreservesPitch = true;
@@ -1310,7 +1447,7 @@
         phonemes: ui.phonemeClips,
         words: ui.wordClips,
         pictures: pics
-      }, { title: title, wordModels: wordModels });
+      }, { title: title, wordModels: wordModels, cvdPalette: !!st.cvdPalette });
     });
   }
 
@@ -1357,7 +1494,7 @@
         phonemes: ui.phonemeClips,
         words: ui.wordClips,
         pictures: pics
-      }, { title: title, wordModels: wordModels, initialMode: ui.mode === 'words' ? 'words' : 'sounds' });
+      }, { title: title, wordModels: wordModels, initialMode: ui.mode === 'words' ? 'words' : 'sounds', cvdPalette: !!ui.cvdPalette });
       var d = docRef();
       if (!root || typeof root.Blob !== 'function' || !root.URL || typeof root.URL.createObjectURL !== 'function' || !d) {
         setStatus('Download unavailable in this browser.');
@@ -1371,11 +1508,16 @@
         var slug = models.length === 1 && !wordModels.length ? ('teach-sound-' + models[0].target) : ('teach-' + models.length + '-sounds');
         a.download = slug + '.html';
         a.hidden = true;
-        d.body.appendChild(a);
-        a.click();
-        d.body.removeChild(a);
-        root.setTimeout(function () { try { root.URL.revokeObjectURL(url); } catch (_) {} }, 10000);
-        setStatus('Saved offline teaching file (' + a.download + ').');
+        var okD = false;
+        try {
+          d.body.appendChild(a);
+          a.click();
+          okD = true;
+        } finally {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          root.setTimeout(function () { try { root.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 10000 : 0);
+        }
+        if (okD) setStatus('Saved offline teaching file (' + a.download + ').');
       } catch (_) {
         setStatus('Download unavailable in this browser; use Print.');
       }
@@ -1383,10 +1525,30 @@
     });
   }
 
+  function navigateToolbarGroup(tgt, key) {
+    if (!tgt || typeof tgt.closest !== 'function') return false;
+    var group = tgt.closest('.sts-top-actions, .sts-mode-tabs, .sts-queue-pills, .sts-nav-row, .sts-hero-actions');
+    if (!group || typeof group.querySelectorAll !== 'function') return false;
+    var items = Array.prototype.filter.call(group.querySelectorAll('button, a[href]'), function (el) {
+      return el && !el.hidden && !el.disabled && !el.closest('[hidden]');
+    });
+    var idx = items.indexOf(tgt);
+    if (idx < 0 || items.length < 2) return false;
+    var nextIdx = idx;
+    if (key === 'ArrowRight') nextIdx = (idx + 1) % items.length;
+    else if (key === 'ArrowLeft') nextIdx = (idx - 1 + items.length) % items.length;
+    else if (key === 'Home') nextIdx = 0;
+    else if (key === 'End') nextIdx = items.length - 1;
+    else return false;
+    if (items[nextIdx] && typeof items[nextIdx].focus === 'function') items[nextIdx].focus();
+    return true;
+  }
+
   function onDocKeyDown(ev) {
     if (!ev || !view || view.hidden) return;
     if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
     var k = ev.key || '';
+    var t = ev.target;
     if (k === 'Escape') {
       ev.preventDefault();
       if (ui.projector) {
@@ -1395,11 +1557,24 @@
         setStatus('Exited board view.');
         return;
       }
+      var openDet = (t && typeof t.closest === 'function' && t.closest('details[open]')) || view.querySelector('details[open]');
+      if (openDet) {
+        openDet.open = false;
+        var sumEl = openDet.querySelector('summary');
+        if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+        announce('Closed panel.');
+        return;
+      }
       close();
       return;
     }
-    var t = ev.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'Home' || k === 'End') {
+      if (navigateToolbarGroup(t, k)) {
+        ev.preventDefault();
+        return;
+      }
+    }
     var isButtonLike = !!(t && (/^(BUTTON|A|SUMMARY)$/.test(t.tagName) || (t.getAttribute && /^(button|link|tab)$/i.test(String(t.getAttribute('role') || '')))));
     var model = currentModel();
     if (k === 'ArrowLeft') {
@@ -1443,7 +1618,10 @@
       } else {
         playBeatSteps(model, [{ kind: 'sound', sound: model.target }], 'watch', 'Playing ' + model.display);
       }
-    } else if ((k === 'c' || k === 'C') && model && model.kind === 'sound' && model.contrast) {
+    } else if (k === 'c' && !ev.shiftKey && nodes && nodes.cvdBtn) {
+      ev.preventDefault();
+      nodes.cvdBtn.click();
+    } else if ((k === 'C' || (k === 'c' && ev.shiftKey)) && model && model.kind === 'sound' && model.contrast) {
       ev.preventDefault();
       playBeatSteps(model, [{ kind: 'sound', sound: model.contrast }], 'watch', 'Playing ' + model.contrastDisplay);
     } else if ((k === 'v' || k === 'V') && ui.mode === 'sounds' && model && model.kind === 'sound') {
@@ -1553,10 +1731,16 @@
     heading.tabIndex = -1;
 
     var intro = mk('p', 'pc-hint', 'Direct 3-beat teaching (Watch & listen, Say it with me, Your turn) for any sound in your lesson, all 46 English sounds, or whole-word blending & breaking. Runs offline with recorded audio.');
+    var contextBar = mk('div', 'sts-context-bar no-print');
+    contextBar.id = 'sts-context-bar';
+    contextBar.setAttribute('data-sts-context-bar', '1');
+    contextBar.hidden = true;
     var status = mk('p', 'pc-said sts-status', '');
     status.id = 'sts-status';
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
+    status.setAttribute('aria-atomic', 'true');
+    ensureSrStatus();
 
     var actions = mk('div', 'pc-actions sts-top-actions');
     var backBtn = mk('button', 'btn', 'Back to maker');
@@ -1615,6 +1799,18 @@
       setStatus(ui.projector ? 'Board view on (large projector layout).' : 'Board view off.');
     });
 
+    var cvdBtn = mk('button', 'btn', 'Colorblind palette (C)');
+    cvdBtn.type = 'button';
+    cvdBtn.id = 'sts-cvd-toggle';
+    cvdBtn.setAttribute('data-cvd-toggle', '1');
+    cvdBtn.setAttribute('aria-pressed', ui.cvdPalette ? 'true' : 'false');
+    cvdBtn.addEventListener('click', function () {
+      ui.cvdPalette = !ui.cvdPalette;
+      syncCvdUi();
+      renderStage();
+      setStatus(ui.cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    });
+
     var saveOneBtn = mk('button', 'btn', 'Save offline teaching file (.html)');
     saveOneBtn.type = 'button';
     saveOneBtn.id = 'sts-save-html';
@@ -1630,6 +1826,7 @@
     printBtn.type = 'button';
     printBtn.id = 'sts-print';
     printBtn.addEventListener('click', function () {
+      announce('Opening print dialog.');
       if (root && typeof root.print === 'function') root.print();
     });
 
@@ -1670,7 +1867,7 @@
       }
     });
 
-    actions.append(backBtn, returnWordBtn, playAllBtn, stopBtn, slowBtn, spellBtn, picBtn, projectorBtn, saveOneBtn, saveAllBtn, printBtn, openScriptBtn, useSoundsBtn);
+    actions.append(backBtn, returnWordBtn, playAllBtn, stopBtn, slowBtn, spellBtn, picBtn, projectorBtn, cvdBtn, saveOneBtn, saveAllBtn, printBtn, openScriptBtn, useSoundsBtn);
 
     // Mode tabs: Single sounds (46) | Lesson words (Blend & Break)
     var modeTabs = mk('div', 'sts-mode-tabs');
@@ -1787,9 +1984,9 @@
     progressBar.setAttribute('aria-label', 'Practiced lesson progress');
     navRow.append(prevSoundBtn, nextSoundBtn, nextUnpracticedBtn, posNote, progressBar);
 
-    var keyHint = mk('p', 'sts-key-hint no-print', 'Keys: Space play · 1/2/3 beats · \u2190/\u2192 prev/next · N next unpracticed · T tap/blend · B sweep-blend · X clear taps · W hear · C contrast · V swap choices · S/L slow · H hide word · P pictures · M ask again · F board view · Esc close');
+    var keyHint = mk('p', 'sts-key-hint no-print', 'Keys: Space play · 1/2/3 beats · \u2190/\u2192 prev/next · N next unpracticed · T tap/blend · B sweep-blend · X clear taps · W hear · C colorblind (Shift+C contrast) · V swap choices · S/L slow · H hide word · P pictures · M ask again · F board view · Esc close');
     controls.append(modeTabs, queueWrap, pickerGrid, navRow, keyHint);
-    bar.append(heading, intro, actions, controls, status);
+    bar.append(heading, intro, contextBar, actions, controls, status);
 
     var stageHost = mk('div', 'sts-stage-host');
     stageHost.id = 'sts-stage-host';
@@ -1799,12 +1996,14 @@
 
     nodes = {
       heading: heading,
+      contextBar: contextBar,
       status: status,
       stopBtn: stopBtn,
       slowBtn: slowBtn,
       spellBtn: spellBtn,
       picBtn: picBtn,
       projectorBtn: projectorBtn,
+      cvdBtn: cvdBtn,
       printBtn: printBtn,
       returnWordBtn: returnWordBtn,
       saveAllBtn: saveAllBtn,
@@ -1844,6 +2043,7 @@
       ui.wordIdx = nextW;
       ui.tappedPhonemes = Object.create(null);
       renderStage();
+      announce('Word ' + (ui.wordIdx + 1) + ' of ' + ui.wordModels.length + ': ' + ui.wordModels[ui.wordIdx].word + '.');
       return;
     }
     var list = activeSoundOrder();
@@ -1856,6 +2056,7 @@
     ui.contrast = '';
     ui.swapChoices = false;
     renderStage();
+    announce('Sound ' + soundDisplay(ui.target) + '.');
   }
 
   function practicedWordCount() {
@@ -2131,46 +2332,129 @@
     csvBtn.type = 'button';
     csvBtn.setAttribute('data-sts-csv-missed', '1');
     csvBtn.addEventListener('click', function () {
-      var csvCell = function (v) {
-        var s = String(v == null ? '' : v);
-        if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
-        return '"' + s.replace(/"/g, '""') + '"';
-      };
-      var day = new Date().toISOString().slice(0, 10);
-      var rows = [['date', 'studio_mode', 'item', 'status'].map(csvCell).join(',')];
+      var nowD = new Date();
+      var day = soundTodayIso(nowD);
+      var rows = [['date', 'studio_mode', 'item', 'status'].map(soundCsvCell).join(',')];
       missedWordKeys.forEach(function (wk) {
-        rows.push([day, 'words', ui.missedWords[wk] || wk, 'Ask again'].map(csvCell).join(','));
+        rows.push([day, 'words', ui.missedWords[wk] || wk, 'Ask again'].map(soundCsvCell).join(','));
       });
       Object.keys(ui.practicedWords).forEach(function (wk) {
         if (ui.missedWords[wk]) return;
-        rows.push([day, 'words', wk, 'Got it'].map(csvCell).join(','));
+        rows.push([day, 'words', wk, 'Got it'].map(soundCsvCell).join(','));
       });
       missedSoundKeys.forEach(function (sk) {
-        rows.push([day, 'sounds', ui.missedSounds[sk] || soundDisplay(sk), 'Ask again'].map(csvCell).join(','));
+        rows.push([day, 'sounds', ui.missedSounds[sk] || soundDisplay(sk), 'Ask again'].map(soundCsvCell).join(','));
       });
       Object.keys(ui.practicedSounds).forEach(function (sk) {
         if (ui.missedSounds[sk]) return;
-        rows.push([day, 'sounds', soundDisplay(sk), 'Got it'].map(csvCell).join(','));
+        rows.push([day, 'sounds', soundDisplay(sk), 'Got it'].map(soundCsvCell).join(','));
       });
       var csvText = '\ufeff' + rows.join('\r\n') + '\r\n';
-      var UrlApi = (root && root.URL) || URL;
-      var BlobCtor = (root && root.Blob) || Blob;
-      var u = '';
-      try { u = UrlApi.createObjectURL(new BlobCtor([csvText], { type: 'text/csv;charset=utf-8' })); } catch (_) { u = ''; }
-      if (u && d && d.body) {
-        var a = d.createElement('a');
-        a.href = u;
-        a.download = 'sound-teach-tally-' + day + '.csv';
-        d.body.appendChild(a);
-        a.click();
-        a.remove();
-        if (root && typeof root.setTimeout === 'function') {
-          root.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, 5000);
-        }
+      if (typeof downloadSoundCsv === 'function') {
+        downloadSoundCsv(d, 'sound-teach-tally-' + day + '.csv', csvText);
         setStatus('Downloaded Sound Teaching Studio tally CSV.');
+      } else {
+        var UrlApi = (root && root.URL) || URL;
+        var BlobCtor = (root && root.Blob) || Blob;
+        var u = '';
+        try { u = UrlApi.createObjectURL(new BlobCtor([csvText], { type: 'text/csv;charset=utf-8' })); } catch (_) { u = ''; }
+        if (u && d && d.body) {
+          var a = d.createElement('a');
+          a.href = u;
+          a.download = 'sound-teach-tally-' + day + '.csv';
+          var okD = false;
+          try {
+            d.body.appendChild(a);
+            a.click();
+            okD = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            if (root && typeof root.setTimeout === 'function') {
+              root.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, okD ? 15000 : 0);
+            } else {
+              try { UrlApi.revokeObjectURL(u); } catch (_) {}
+            }
+          }
+          if (okD) setStatus('Downloaded Sound Teaching Studio tally CSV.');
+        }
       }
     });
     actRow.appendChild(csvBtn);
+
+    var resCsvBtn = mk('button', 'btn btn-small', 'Download Results CSV');
+    resCsvBtn.type = 'button';
+    resCsvBtn.setAttribute('data-sts-results-csv', '1');
+    resCsvBtn.addEventListener('click', function () {
+      var day = soundTodayIso(new Date());
+      var fname = 'Packets-sound-teach-' + day + '.csv';
+      var csvText = buildResultsCsv(buildLiveResultsSummary(), { title: (ui.sourceState && ui.sourceState.title) || 'Sound Teaching Studio' });
+      downloadSoundCsv(d, fname, csvText);
+      setStatus('Downloaded ' + fname + ' (readable by Add up results).');
+    });
+    actRow.appendChild(resCsvBtn);
+
+    var openResBtn = mk('button', 'btn btn-small', 'Send to Add Up Results');
+    openResBtn.type = 'button';
+    openResBtn.setAttribute('data-sts-open-results', '1');
+    openResBtn.setAttribute('data-studio-send-results', '1');
+    openResBtn.addEventListener('click', function () {
+      var day = soundTodayIso(new Date());
+      var fname = 'Packets-sound-teach-' + day + '.csv';
+      var csvText = buildResultsCsv(buildLiveResultsSummary(), { title: (ui.sourceState && ui.sourceState.title) || 'Sound Teaching Studio' });
+      var core = root && root.AlloPacketTeachCore;
+      if (core && typeof core.sendCsvToAddUpResults === 'function') {
+        core.sendCsvToAddUpResults(d, root, { csv: csvText, name: fname });
+        setStatus('Sent ' + fname + ' to Add up results.');
+        return;
+      }
+      if (root && root.AlloPacketHandoff && typeof root.AlloPacketHandoff.redirect === 'function') {
+        try {
+          var Enc = (root && typeof root.TextEncoder === 'function' && root.TextEncoder) || (typeof TextEncoder === 'function' ? TextEncoder : null);
+          if (Enc) {
+            var bytes = new Enc().encode(csvText);
+            root.AlloPacketHandoff.redirect(
+              { name: fname, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+              'packets-results.html', '#import-results'
+            ).catch(function () { downloadSoundCsv(d, fname, csvText); });
+            setStatus('Sent ' + fname + ' to Add up results.');
+            return;
+          }
+        } catch (_) {}
+      }
+      downloadSoundCsv(d, fname, csvText);
+      setStatus('Saved ' + fname + ' (open in Add up results).');
+    });
+    actRow.appendChild(openResBtn);
+
+    var firmBtn = mk('button', 'btn btn-small', 'Log to 1-Min Firm-Up Queue');
+    firmBtn.type = 'button';
+    firmBtn.setAttribute('data-sts-log-firmup', '1');
+    firmBtn.addEventListener('click', function () {
+      var storage = root && root.localStorage;
+      var outcomes = [];
+      missedWordKeys.forEach(function (wk) {
+        outcomes.push({ entry: { key: 'word:' + wk, word: ui.missedWords[wk] || wk, note: 'Sound Teaching Studio word' }, firstTryGotIt: false });
+      });
+      missedSoundKeys.forEach(function (sk) {
+        outcomes.push({ entry: { key: 'sound:' + sk, word: ui.missedSounds[sk] || soundDisplay(sk), note: 'Sound Teaching Studio phoneme' }, firstTryGotIt: false });
+      });
+      Object.keys(ui.practicedWords).forEach(function (wk) {
+        if (ui.missedWords[wk]) return;
+        outcomes.push({ entry: { key: 'word:' + wk, word: wk, note: 'Sound Teaching Studio word' }, firstTryGotIt: true });
+      });
+      Object.keys(ui.practicedSounds).forEach(function (sk) {
+        if (ui.missedSounds[sk]) return;
+        outcomes.push({ entry: { key: 'sound:' + sk, word: soundDisplay(sk), note: 'Sound Teaching Studio phoneme' }, firstTryGotIt: true });
+      });
+      var curStore = loadFirmUpStore(storage);
+      var nextStore = applyOutcomesToFirmUp(curStore, outcomes);
+      var saved = saveFirmUpStore(storage, nextStore);
+      var activeCount = activeFirmUpEntries(nextStore).length;
+      setStatus(saved
+        ? ('Logged ' + activeCount + ' anonymous sound/word item' + (activeCount === 1 ? '' : 's') + ' to 1-Minute Firm-Up Queue (no student names).')
+        : 'Browser storage unavailable; Firm-Up Queue not saved.');
+    });
+    actRow.appendChild(firmBtn);
 
     if (missedWordsArr.length) {
       var wcLink = mk('a', 'btn btn-small', 'Word-Card DI drill');
@@ -2436,6 +2720,12 @@
 
     hero.appendChild(heroBody);
     sheet.appendChild(hero);
+    if (ui.cvdPalette && docRef()) {
+      var wCvdCue = mk('div', 'sts-cvd-cue no-print');
+      wCvdCue.id = 'sts-cvd-cue';
+      wCvdCue.appendChild(buildSoundCvdLegendSvg(docRef(), 'words'));
+      sheet.appendChild(wCvdCue);
+    }
 
     var wL1Notes = wordL1Notes(wm, ui.l1Lang);
     if (wL1Notes.length) {
@@ -2578,6 +2868,7 @@
     nodes.spellBtn.setAttribute('aria-pressed', ui.showSpellings ? 'true' : 'false');
     nodes.picBtn.setAttribute('aria-pressed', ui.showPictures ? 'true' : 'false');
     syncProjectorUi();
+    syncCvdUi();
     nodes.saveAllBtn.hidden = ui.lessonSounds.length <= 1 && !hasWords;
     if (!nodes.saveAllBtn.hidden) {
       nodes.saveAllBtn.textContent = 'Save full lesson deck (.html)';
@@ -2710,6 +3001,12 @@
     heroBody.appendChild(quickAudio);
     hero.appendChild(heroBody);
     sheet.appendChild(hero);
+    if (ui.cvdPalette && docRef()) {
+      var sCvdCue = mk('div', 'sts-cvd-cue no-print');
+      sCvdCue.id = 'sts-cvd-cue';
+      sCvdCue.appendChild(buildSoundCvdLegendSvg(docRef(), 'sounds'));
+      sheet.appendChild(sCvdCue);
+    }
 
     if (model.l1Note) {
       var l1Box = mk('aside', 'sts-l1-box');
@@ -2737,7 +3034,7 @@
     b1.append(b1Head, mk('h3', 'sts-beat-title', 'Watch & listen'));
     var b1List = mk('ol', 'sts-beat-lines');
     b1List.appendChild(mk('li', '', '\u201c' + model.frame.learnSound + '\u201d'));
-    if (model.contrast) {
+    if (model.contrast && model.studentPicked) {
       b1List.appendChild(mk('li', '', '\u201c' + model.frame.picked + ' ' + model.contrastDisplay + '. ' + model.frame.listen + '\u201d'));
     }
     b1List.appendChild(mk('li', '', 'Model ' + model.display + ': \u201c' + model.say + '\u201d'));
@@ -2852,6 +3149,79 @@
     if (ui.showPictures) ensurePictures([model.key, model.contrastKey].filter(Boolean));
   }
 
+  var SAFE_RETURN_HREFS = Object.freeze({
+    console: { key: 'console', href: 'packets-district-console.html', label: 'Classroom Console' },
+    results: { key: 'results', href: 'packets-results.html', label: 'Add up results' },
+    'week-planner': { key: 'week-planner', href: 'packets-week-planner.html', label: 'Weekly Rotation Planner' },
+    planner: { key: 'week-planner', href: 'packets-week-planner.html', label: 'Weekly Rotation Planner' },
+    'lesson-block': { key: 'lesson-block', href: 'packets-lesson-block.html', label: 'Lesson Block Runner' },
+    block: { key: 'lesson-block', href: 'packets-lesson-block.html', label: 'Lesson Block Runner' },
+    pathway: { key: 'pathway', href: 'packets-pathway.html', label: 'Guided Reading Pathway' }
+  });
+
+  function sanitizeStudioLearners(raw) {
+    var list = Array.isArray(raw) ? raw : String(raw || '').split(/[\r\n,;]+/);
+    var out = [];
+    var seen = Object.create(null);
+    for (var i = 0; i < list.length && out.length < 40; i++) {
+      var s = String(list[i] == null ? '' : list[i]);
+      try {
+        s = (s.normalize ? s.normalize('NFC') : s).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), '');
+      } catch (_) {
+        s = s.replace(/[^\w .-]+/g, '');
+      }
+      s = s.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+      if (!s || s.toLowerCase() === 'smallgroup') continue;
+      var low = s.toLowerCase();
+      if (!seen[low]) {
+        seen[low] = true;
+        out.push(s);
+      }
+    }
+    return out;
+  }
+
+  function resolveStudioFromCtx(rawCtx) {
+    if (!rawCtx) return null;
+    var key = typeof rawCtx === 'string'
+      ? String(rawCtx).trim().toLowerCase()
+      : String((rawCtx && rawCtx.key) || '').trim().toLowerCase();
+    if (key && own(SAFE_RETURN_HREFS, key)) return SAFE_RETURN_HREFS[key];
+    var href = rawCtx && typeof rawCtx === 'object' ? String(rawCtx.href || '').trim() : '';
+    if (href) {
+      var keys = Object.keys(SAFE_RETURN_HREFS);
+      for (var i = 0; i < keys.length; i++) {
+        if (SAFE_RETURN_HREFS[keys[i]].href === href) return SAFE_RETURN_HREFS[keys[i]];
+      }
+    }
+    return null;
+  }
+
+  function renderStudioContextBar() {
+    if (!nodes || !nodes.contextBar) return;
+    var barEl = nodes.contextBar;
+    barEl.textContent = '';
+    var list = Array.isArray(ui.learners) ? ui.learners : [];
+    var ctx = ui.fromCtx || null;
+    if (!list.length && !ctx) {
+      barEl.hidden = true;
+      return;
+    }
+    barEl.hidden = false;
+    if (list.length) {
+      var groupSpan = mk('span', 'sts-context-learners', 'Small group (' + list.length + '): ' + list.slice(0, 12).join(', ') + (list.length > 12 ? ', +' + (list.length - 12) + ' more' : ''));
+      groupSpan.setAttribute('data-sts-learners', '1');
+      barEl.appendChild(groupSpan);
+    }
+    if (ctx) {
+      if (list.length) barEl.appendChild(docRef().createTextNode(' '));
+      var retLink = mk('a', 'btn btn-small sts-return-link', 'Return to ' + ctx.label);
+      retLink.setAttribute('data-return-context-link', ctx.key);
+      retLink.setAttribute('href', ctx.href);
+      barEl.appendChild(retLink);
+    }
+  }
+
   function open(given) {
     var d = docRef();
     if (!d || !d.body) return false;
@@ -2863,6 +3233,9 @@
     });
 
     ui.sourceState = st;
+    ui.learners = sanitizeStudioLearners(st.learners);
+    ui.fromCtx = resolveStudioFromCtx(st.fromCtx || st.from);
+    renderStudioContextBar();
     var extracted = extractSoundsFromState(st);
     ui.lessonSounds = extracted.sounds;
     ui.wordModels = extractLessonWords(st);
@@ -2887,6 +3260,7 @@
     ui.l1Lang = String(st.l1Lang || '').trim().toLowerCase();
     ui.swapChoices = false;
     ui.projector = false;
+    ui.cvdPalette = isCvdActive(d);
 
     if (d.activeElement && d.activeElement !== d.body && !view.contains(d.activeElement)) {
       opener = d.activeElement;
@@ -2906,6 +3280,7 @@
     if (root && typeof root.scrollTo === 'function') {
       try { root.scrollTo(0, 0); } catch (_) {}
     }
+    scrollIntoViewRespectingMotion(root, view, { block: 'start' });
     setStatus(ui.mode === 'words' && ui.wordModels.length
       ? ('Ready to blend "' + (ui.wordModels[ui.wordIdx] || ui.wordModels[0]).word + '".')
       : ('Ready to teach ' + soundDisplay(ui.target) + '.'));
@@ -2946,7 +3321,228 @@
     return true;
   }
 
+  var FIRMUP_KEY = 'alloflow-sound-teach-firmup/1';
+  var SOUND_ISO_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  var SOUND_PROTO_BLOCK = { __proto__: 1, constructor: 1, prototype: 1 };
+
+  function soundTodayIso(d) {
+    var dt = d instanceof Date ? d : new Date();
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  }
+
+  function soundLocalIso(d) {
+    var dt = d instanceof Date ? d : new Date();
+    return soundTodayIso(dt) + 'T' + String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0') + ':' + String(dt.getSeconds()).padStart(2, '0');
+  }
+
+  function soundCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function downloadSoundCsv(d, fname, csvText) {
+    var UrlApi = (root && root.URL) || (typeof URL !== 'undefined' ? URL : null);
+    var BlobCtor = (root && root.Blob) || (typeof Blob !== 'undefined' ? Blob : null);
+    if (!UrlApi || !BlobCtor || !d || !d.body) return false;
+    var u = '';
+    try { u = UrlApi.createObjectURL(new BlobCtor([csvText], { type: 'text/csv;charset=utf-8' })); } catch (_) { u = ''; }
+    if (!u) return false;
+    var a = d.createElement('a');
+    a.href = u;
+    a.download = fname;
+    d.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (root && typeof root.setTimeout === 'function') {
+      root.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, 15000);
+    }
+    return true;
+  }
+
+  function createLocalSoundFirmUp() {
+    if (root && root.AlloPacketTeachCore && typeof root.AlloPacketTeachCore.createFirmUpQueueHelpers === 'function') {
+      return root.AlloPacketTeachCore.createFirmUpQueueHelpers({
+        storeKey: FIRMUP_KEY,
+        kind: FIRMUP_KEY,
+        mode: 'items',
+        defaultMoveOnDays: 2,
+        keyOf: function (entry) {
+          return String((entry && (entry.key || entry.word || entry.sound || '')) || '').trim().toLowerCase().slice(0, 80);
+        }
+      });
+    }
+    function normalizeDays(rawDays) {
+      var list = Array.isArray(rawDays) ? rawDays : [];
+      var seen = Object.create(null);
+      var out = [];
+      for (var i = 0; i < list.length; i++) {
+        var d = String(list[i] || '');
+        if (!SOUND_ISO_DAY_RE.test(d) || seen[d]) continue;
+        seen[d] = true;
+        out.push(d);
+      }
+      return out.sort();
+    }
+    function keyOf(entry) {
+      return String((entry && (entry.key || entry.word || entry.sound || '')) || '').trim().toLowerCase().slice(0, 80);
+    }
+    function normalizeFirmUpStore(raw) {
+      var parsed = raw;
+      if (typeof raw === 'string') {
+        try { parsed = JSON.parse(raw); } catch (_) { parsed = null; }
+      }
+      var src = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      var moveDays = Math.max(1, Math.min(3, Math.floor(Number(src.moveOnDays) || 2)));
+      var map = Object.create(null);
+      var srcItems = src.items && typeof src.items === 'object' && !Array.isArray(src.items) ? src.items : null;
+      if (srcItems) {
+        Object.keys(srcItems).forEach(function (k) {
+          if (Object.prototype.hasOwnProperty.call(SOUND_PROTO_BLOCK, k)) return;
+          var item = srcItems[k];
+          if (!item || typeof item !== 'object' || Array.isArray(item)) return;
+          var w = String(item.word || '').trim().slice(0, 64);
+          if (!w) return;
+          var rk = keyOf(item) || k.toLowerCase();
+          if (!rk || Object.prototype.hasOwnProperty.call(SOUND_PROTO_BLOCK, rk)) return;
+          map[rk] = {
+            word: w,
+            note: String(item.note || '').trim().slice(0, 180),
+            firstTryDays: normalizeDays(item.firstTryDays),
+            active: item.active !== false
+          };
+        });
+      }
+      return { kind: FIRMUP_KEY, moveOnDays: moveDays, items: map };
+    }
+    function applyOutcomesToFirmUp(store, outcomes, opts) {
+      var st = normalizeFirmUpStore(store);
+      var o = opts || {};
+      var day = SOUND_ISO_DAY_RE.test(String(o.day || '')) ? String(o.day) : soundTodayIso();
+      var moveDays = Math.max(1, Math.min(3, Math.floor(Number(o.moveOnDays || st.moveOnDays) || 2)));
+      st.moveOnDays = moveDays;
+      (Array.isArray(outcomes) ? outcomes : []).forEach(function (out) {
+        if (!out || typeof out !== 'object') return;
+        var entry = out.entry || out;
+        var k = keyOf(entry);
+        if (!k || Object.prototype.hasOwnProperty.call(SOUND_PROTO_BLOCK, k)) return;
+        if (out.firstTryGotIt === false) {
+          st.items[k] = {
+            word: String(entry.word || entry.sound || k).trim().slice(0, 64),
+            note: String(entry.note || '').trim().slice(0, 180),
+            firstTryDays: [],
+            active: true
+          };
+        } else if (out.firstTryGotIt === true && st.items[k] && st.items[k].active !== false) {
+          var days = normalizeDays((st.items[k].firstTryDays || []).concat([day]));
+          st.items[k].firstTryDays = days;
+          if (days.length >= moveDays) st.items[k].active = false;
+        }
+      });
+      return st;
+    }
+    function activeFirmUpEntries(store) {
+      var st = normalizeFirmUpStore(store);
+      return Object.keys(st.items).map(function (k) { return st.items[k]; }).filter(function (r) { return r && r.active !== false; });
+    }
+    function loadFirmUpStore(storage) {
+      if (!storage || typeof storage.getItem !== 'function') return normalizeFirmUpStore(null);
+      try { return normalizeFirmUpStore(storage.getItem(FIRMUP_KEY)); } catch (_) { return normalizeFirmUpStore(null); }
+    }
+    function saveFirmUpStore(storage, store) {
+      if (!storage || typeof storage.setItem !== 'function') return false;
+      try { storage.setItem(FIRMUP_KEY, JSON.stringify(normalizeFirmUpStore(store))); return true; } catch (_) { return false; }
+    }
+    return {
+      normalizeFirmUpStore: normalizeFirmUpStore,
+      applyOutcomesToFirmUp: applyOutcomesToFirmUp,
+      activeFirmUpEntries: activeFirmUpEntries,
+      loadFirmUpStore: loadFirmUpStore,
+      saveFirmUpStore: saveFirmUpStore
+    };
+  }
+
+  var SOUND_FIRMUP = createLocalSoundFirmUp();
+  function normalizeFirmUpStore(raw) { return SOUND_FIRMUP.normalizeFirmUpStore(raw); }
+  function applyOutcomesToFirmUp(store, outcomes, opts) { return SOUND_FIRMUP.applyOutcomesToFirmUp(store, outcomes, opts); }
+  function activeFirmUpEntries(store) { return SOUND_FIRMUP.activeFirmUpEntries(store); }
+  function loadFirmUpStore(storage) { return SOUND_FIRMUP.loadFirmUpStore(storage); }
+  function saveFirmUpStore(storage, store) { return SOUND_FIRMUP.saveFirmUpStore(storage, store); }
+
+  function buildLiveResultsSummary() {
+    var items = [];
+    var seenW = Object.create(null);
+    Object.keys(ui.missedWords || {}).forEach(function (wk) {
+      seenW[wk] = true;
+      items.push({ mode: 'words', word: ui.missedWords[wk] || wk, target: wk, gotIt: false });
+    });
+    Object.keys(ui.practicedWords || {}).forEach(function (wk) {
+      if (seenW[wk]) return;
+      items.push({ mode: 'words', word: wk, target: wk, gotIt: true });
+    });
+    var seenS = Object.create(null);
+    Object.keys(ui.missedSounds || {}).forEach(function (sk) {
+      seenS[sk] = true;
+      items.push({ mode: 'sounds', word: ui.missedSounds[sk] || soundDisplay(sk), target: sk, gotIt: false });
+    });
+    Object.keys(ui.practicedSounds || {}).forEach(function (sk) {
+      if (seenS[sk]) return;
+      items.push({ mode: 'sounds', word: soundDisplay(sk), target: sk, gotIt: true });
+    });
+    var rawLearners = (ui.sourceState && Array.isArray(ui.sourceState.learners) && ui.sourceState.learners.length)
+      ? ui.sourceState.learners
+      : ['SmallGroup'];
+    return { learners: rawLearners, items: items };
+  }
+
+  function buildResultsCsv(summary, opts) {
+    var sum = summary && typeof summary === 'object' ? summary : buildLiveResultsSummary();
+    var o = opts || {};
+    var learners = Array.isArray(sum.learners) && sum.learners.length ? sum.learners : ['SmallGroup'];
+    var items = Array.isArray(sum.items) ? sum.items : [];
+    var now = o.now instanceof Date ? o.now : new Date();
+    var started = soundLocalIso(new Date(sum.startedAt || now.getTime()));
+    var finished = soundLocalIso(new Date(sum.finishedAt || now.getTime()));
+    var dur = Math.max(1, Number(sum.durationSec) || 60);
+    var baseSid = 'sound-teach-' + soundTodayIso(now).replace(/-/g, '') + '-' + Math.floor(now.getTime() % 1000000);
+    var packetId = 'sound-teach-' + String(o.title || sum.title || 'session').slice(0, 40).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    var header = [
+      'format', 'session_id', 'packet_id', 'packet_version', 'form', 'mode', 'learner',
+      'started_local', 'finished_local', 'duration_s',
+      'item_n', 'item_id', 'activity', 'activity_title', 'scored', 'word', 'target',
+      'responses', 'correct', 'first_try', 'tries', 'time_ms', 'supports', 'flag'
+    ];
+    var lines = [header.join(',')];
+    learners.forEach(function (code, li) {
+      var sid = learners.length > 1 ? (baseSid + '-s' + (li + 1)) : baseSid;
+      items.forEach(function (it, idx) {
+        var passed = !!(it && it.gotIt !== false);
+        var mode = (it && it.mode === 'sounds') ? 'sounds' : 'words';
+        var act = mode === 'sounds' ? 'sound_discrimination' : 'sound_blending';
+        var actTitle = mode === 'sounds' ? 'Sound Teaching Studio (Phonemes)' : 'Sound Teaching Studio (Words)';
+        var w = String((it && (it.word || it.target)) || '').trim();
+        var tgt = String((it && (it.target || it.word)) || '').trim();
+        lines.push([
+          'alloflow-packet-result/1', sid, packetId, '1', 'sound-teach', 'practice', String(code || 'SmallGroup'),
+          started, finished, dur,
+          idx + 1, act + '-' + String(idx + 1).padStart(2, '0'), act, actTitle, '1',
+          w, tgt,
+          passed ? 'got_it' : 'ask_again',
+          passed ? '1' : '0',
+          passed ? '1' : '0',
+          '1',
+          '1000',
+          mode === 'sounds' ? 'mouth_articulation' : 'elkonin_blend',
+          passed ? '' : 'firm_up'
+        ].map(soundCsvCell).join(','));
+      });
+    });
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+
   var api = {
+    FIRMUP_KEY: FIRMUP_KEY,
+    STORE_KEY: FIRMUP_KEY,
     SOUND_GROUPS: SOUND_GROUPS,
     ALL_SOUND_LABELS: ALL_SOUND_LABELS,
     isKnownSound: isKnownSound,
@@ -2965,6 +3561,12 @@
     stepGapMs: stepGapMs,
     buildOfflineTeachHtml: buildOfflineTeachHtml,
     buildBundleTeachHtml: buildBundleTeachHtml,
+    normalizeFirmUpStore: normalizeFirmUpStore,
+    applyOutcomesToFirmUp: applyOutcomesToFirmUp,
+    activeFirmUpEntries: activeFirmUpEntries,
+    loadFirmUpStore: loadFirmUpStore,
+    saveFirmUpStore: saveFirmUpStore,
+    buildResultsCsv: buildResultsCsv,
     open: open,
     close: close,
     wireButton: wireButton

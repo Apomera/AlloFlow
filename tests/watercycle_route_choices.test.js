@@ -25,9 +25,9 @@ describe('Water Cycle route-choice evidence', () => {
 
       expect(source).toContain('Compare the relative route shares as teaching evidence, not measured water volumes.');
       expect(source).toContain('className: "wc-route-share-track"');
-      expect(source).toContain('Relative route share " + wcRouteShares.runoff + " percent');
-      expect(source).toContain('Relative route share " + wcRouteShares.infiltration + " percent');
-      expect(source).toContain('Relative route share " + wcRouteShares.plant + " percent');
+      expect(source).toContain(".replace('{share}', wcRouteShares.runoff)");
+      expect(source).toContain(".replace('{share}', wcRouteShares.infiltration)");
+      expect(source).toContain(".replace('{share}', wcRouteShares.plant)");
       expect(source).toContain('Relative teaching share, not measured water volume.');
       expect(source).toContain('style: { width: wcRouteShares.runoff + "%" }');
       expect(source).toContain('style: { width: wcRouteShares.infiltration + "%" }');

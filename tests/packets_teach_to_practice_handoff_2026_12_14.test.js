@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (p) => readFileSync(p, 'utf8');
@@ -61,7 +62,7 @@ describe('the pages pass the chosen sounds along', () => {
 
   it('Teach sounds offers the taught sounds to the maker: Ask again first, then practiced, else the one on screen', () => {
     const src = read('packets_sound_teach_studio.js');
-    const body = src.slice(src.indexOf('function taughtSoundsForWarmup()'), src.indexOf('function practicedSoundCount()'));
+    const body = src.slice(indexOfOrThrow(src, 'function taughtSoundsForWarmup()'), indexOfOrThrow(src, 'function practicedSoundCount()'));
     const ui = { missedSounds: {}, practicedSounds: {}, target: 'sh' };
     const taught = new Function('ui', 'cleanLabel', body + '\nreturn taughtSoundsForWarmup;')(ui, (raw) => String(raw == null ? '' : raw).trim().replace(/^\/+|\/+$/g, '').trim().toLowerCase());
     expect(taught()).toEqual(['sh']);
@@ -80,7 +81,7 @@ describe('the pages pass the chosen sounds along', () => {
     expect(js).toContain('payload.warmupSounds = cleanWarmupSounds(state.warmupSounds)');
     expect(js).toContain('fresh.warmupSounds = cleanWarmupSounds(saved.warmupSounds)');
     expect(js.split("onUseSounds: state.helpMode === 'check' ? null : useTaughtSounds,").length - 1).toBe(2);
-    const body = js.slice(js.indexOf('function cleanWarmupSounds(list) {'), js.indexOf('// Teach sounds hands over the sounds taught there'));
+    const body = js.slice(indexOfOrThrow(js, 'function cleanWarmupSounds(list) {'), indexOfOrThrow(js, '// Teach sounds hands over the sounds taught there'));
     const clean = new Function(body + '\nreturn cleanWarmupSounds;')();
     expect(clean(['/k/', 'k', ' sh ', '<b>', 'oo_short', 'a', 'e'])).toEqual(['k', 'sh', 'oo_short', 'a']);
     expect(clean(null)).toEqual([]);

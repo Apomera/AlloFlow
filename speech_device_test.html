@@ -315,7 +315,7 @@ var state = { results: {}, runningId: null, device: null, network: null, large: 
 var active = { worker: null, stopped: false, running: false, wakeLock: null };
 
 function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {} }
-function loadState() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (_) { return null; } }
+function loadState() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return null; } }
 function clearState() { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} }
 function setStatus(text, percent) {
   $('status').textContent = text;
@@ -505,7 +505,13 @@ async function checkNetwork() {
 
 function startWorker(source, type) {
   var url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
-  var worker = type ? new Worker(url, { type: type }) : new Worker(url);
+  var worker;
+  try {
+    worker = type ? new Worker(url, { type: type }) : new Worker(url);
+  } catch (err) {
+    URL.revokeObjectURL(url);
+    throw err;
+  }
   var pending = {}, serial = 0, onProgress = null;
   var failAll = function (message) { Object.keys(pending).forEach(function (k) { pending[k]({ error: message }); delete pending[k]; }); };
   worker.onmessage = function (e) {

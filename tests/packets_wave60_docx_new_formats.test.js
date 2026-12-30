@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { TextDecoder } from 'node:util';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const docx = require('../packets_docx.js');
@@ -214,8 +215,8 @@ describe('Wave 60 Task 2: buildVocabFrayerDocx (4-Quadrant Monochrome Frayer Mod
     // 3 words -> 2 pages -> exactly 1 page break between pair 1 (words 1-2) and pair 2 (word 3)
     const breaks = docXml.match(/<w:br w:type="page"\/>/g) || [];
     expect(breaks).toHaveLength(1);
-    const page1 = docXml.slice(0, docXml.indexOf('<w:br w:type="page"/>'));
-    const page2 = docXml.slice(docXml.indexOf('<w:br w:type="page"/>'));
+    const page1 = docXml.slice(0, indexOfOrThrow(docXml, '<w:br w:type="page"/>'));
+    const page2 = docXml.slice(indexOfOrThrow(docXml, '<w:br w:type="page"/>'));
     expect(page1).toContain('ecosystem');
     expect(page1).toContain('predator');
     expect(page1).not.toContain('decomposer');

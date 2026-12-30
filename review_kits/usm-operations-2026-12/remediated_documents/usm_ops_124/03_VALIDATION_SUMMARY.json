@@ -1,0 +1,49 @@
+{
+  "documentId": "usm_ops_124",
+  "title": "Maine Engineering Pathways Program: UMPI to USM BS in Mechanical Engineering",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2022/10/UMPI-to-USM-Mechanical-Engineering.pdf",
+  "source_url": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2022/10/UMPI-to-USM-Mechanical-Engineering.pdf",
+  "baseline_failed": 77,
+  "rebuild_failed": 0,
+  "rebuild_passed": 29485,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-18T23:05:23.391Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 27301,
+    "failedChecks": 77,
+    "passedRules": 1717,
+    "failedRules": 10
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 29485,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 42,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 42,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

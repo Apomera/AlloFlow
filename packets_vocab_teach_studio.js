@@ -6,6 +6,7 @@
 // standard alloflow-packet-result/1 CSV export, and printable zero-script desk script.
 (function (root) {
   'use strict';
+  var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
 
   var FIRMUP_KIND = 'alloflow-vocab-firmup/1';
   var STORE_KEY = 'alloflow-vocab-teach-firmup/1';
@@ -13,6 +14,74 @@
   var WAIT_MS = 3000;
   var MAX_WORDS = 20;
   var MAX_RECHECKS = 2;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7'
+  };
+
+  function isCvdActive(doc, opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+
+  function prefersReducedMotion(win) {
+    try {
+      return !!(win && typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(win, node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion(win) ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  function svgEl(doc, tag, attrs, text) {
+    var el = doc.createElementNS(SVG_NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+    if (text != null) el.textContent = String(text);
+    return el;
+  }
+
+  function buildVocabCvdLegendSvg(doc, tier) {
+    var svg = svgEl(doc, 'svg', {
+      viewBox: '0 0 490 34',
+      width: '100%',
+      height: '34',
+      preserveAspectRatio: 'xMinYMid meet',
+      role: 'img',
+      'aria-label': 'Okabe-Ito colorblind-safe vocabulary tier key: Tier 2 academic solid blue, Tier 3 domain double green, part of speech dashed orange, meaning check dotted vermillion',
+      'class': 'vt-cvd-svg',
+      'data-cvd-palette': 'okabe-ito',
+      'data-tier': String(tier || 'tier2')
+    });
+    var cues = [
+      { x: 4, fill: '#E6F4FA', stroke: OKABE_ITO.blue, dash: '', sym: 'T2', label: 'Academic' },
+      { x: 118, fill: '#E6F7F2', stroke: OKABE_ITO.green, dash: '6 1.5', sym: 'T3', label: 'Domain' },
+      { x: 228, fill: '#FFF8E1', stroke: OKABE_ITO.orange, dash: '4 2', sym: 'POS', label: 'Part of speech' },
+      { x: 372, fill: '#FFF0E6', stroke: OKABE_ITO.vermillion, dash: '2 2', sym: '?', label: 'Check' }
+    ];
+    cues.forEach(function (c) {
+      var attrs = { x: c.x, y: 5, width: 26, height: 22, rx: 4, fill: c.fill, stroke: c.stroke, 'stroke-width': 2.2 };
+      if (c.dash) attrs['stroke-dasharray'] = c.dash;
+      svg.appendChild(svgEl(doc, 'rect', attrs));
+      svg.appendChild(svgEl(doc, 'text', { x: c.x + 13, y: 20, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 800, fill: '#111111' }, c.sym));
+      svg.appendChild(svgEl(doc, 'text', { x: c.x + 32, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#111111' }, c.label));
+    });
+    return svg;
+  }
 
   var PRESETS = [
     {
@@ -50,45 +119,19 @@
     }
   ];
 
-  function todayIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return d.toISOString().slice(0, 10);
-  }
+  function todayIso(now) { return CORE.todayIso(now, { utc: true }); }
 
-  function safeParseJson(raw) {
-    try {
-      return JSON.parse(String(raw || ''), function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
-    } catch (_) {
-      return null;
-    }
-  }
+  function safeParseJson(raw) { return CORE.safeParseJson(raw); }
 
-  function escHtml(v) {
-    return String(v == null ? '' : v)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
+  function escHtml(v) { return CORE.escHtml(v); }
 
   function wordKey(word) {
     return String(word == null ? '' : word).trim().toLowerCase();
   }
 
-  function cleanCodeName(raw) {
-    var t = String(raw == null ? '' : raw);
-    try { t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { t = t.replace(/[^\w .-]+/g, ''); }
-    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
-  }
+  function cleanCodeName(raw) { return CORE.cleanCodeName(raw); }
 
-  function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[\r\n,;]+/).map(cleanCodeName).filter(Boolean);
-    var out = [];
-    for (var i = 0; i < parts.length && out.length < 6; i++) {
-      if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
-    }
-    return out.length ? out : ['SmallGroup'];
-  }
+  function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw); }
 
   function parseVocabLines(text) {
     var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
@@ -429,11 +472,7 @@
     };
   }
 
-  function csvCell(v) {
-    var s = String(v == null ? '' : v).replace(/\r?\n/g, ' ');
-    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
-    return '"' + s.replace(/"/g, '""') + '"';
-  }
+  function csvCell(v) { return CORE.csvCell(v, { alwaysQuote: true, flattenNewlines: true }); }
 
   function buildVocabResultCsv(summary, opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
@@ -501,8 +540,10 @@
     var o = opts && typeof opts === 'object' ? opts : {};
     var title = String(o.title || 'Vocabulary Direct Instruction Script').trim().slice(0, 100);
     var learners = parseLearnerCodes(Array.isArray(o.learners) ? o.learners.join(', ') : (o.learners || ''));
-    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'";
-    var css = [
+    var useCvd = !!o.cvdPalette;
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
+    var cssLines = [
+      ':root{color-scheme:light}',
       '@page{size:letter;margin:12mm}',
       '*{box-sizing:border-box}',
       'body{margin:0;padding:12mm;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;color:#111;background:#fff}',
@@ -516,11 +557,28 @@
       '.ex{margin-top:3px;font-size:.92em;color:#333}',
       '.tally{white-space:nowrap;font-family:monospace;text-align:center}',
       '.fix{padding:8px 10px;border:1px dashed #333;border-radius:6px}',
-      '@media print{body{padding:0}}'
-    ].join('\n');
+      ':focus-visible{outline:3px solid #124e45;outline-offset:2px}'
+    ];
+    if (useCvd) {
+      cssLines.push(
+        ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}',
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}',
+        ':root[data-cvd-palette="okabe-ito"] th{background:#E6F4FA;border-color:#0072B2;color:#003B5C}',
+        ':root[data-cvd-palette="okabe-ito"] .routine{border:2px solid #0072B2;border-left:5px solid #009E73;background:#F5FAFD}',
+        ':root[data-cvd-palette="okabe-ito"] .wd{color:#003B5C}',
+        ':root[data-cvd-palette="okabe-ito"] .fix{border:2px dashed #D55E00;background:#FFF8F2}'
+      );
+    }
+    cssLines.push(
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors: active){body,.routine,.fix,th,td{background:Canvas;color:CanvasText;border-color:CanvasText}.meta,.ex{color:CanvasText}}',
+      '@media (forced-colors:active){:focus-visible{outline:3px solid Highlight;outline-offset:2px}}',
+      '@media print{body{padding:0;color:#000;background:#fff}.meta,.ex,.wd{color:#000}.routine,.fix,th,td{background:#fff;border-color:#000;color:#000}}'
+    );
+    var css = cssLines.join('\n');
     var studentCols = learners.length > 1
-      ? learners.map(function (c) { return '<th>' + escHtml(c) + '</th>'; }).join('')
-      : '<th>First try</th><th>Delayed return</th>';
+      ? learners.map(function (c) { return '<th scope="col">' + escHtml(c) + '</th>'; }).join('')
+      : '<th scope="col">First try</th><th scope="col">Delayed return</th>';
     var bodyRows = list.map(function (e, i) {
       var tallyCells = learners.length > 1
         ? learners.map(function () { return '<td class="tally">[ ] +  [ ] \u2212</td>'; }).join('')
@@ -530,7 +588,7 @@
     }).join('\n');
     return [
       '<!doctype html>',
-      '<html lang="en">',
+      '<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -654,74 +712,78 @@
     return (raw.length === 1 && raw[0] === 'SmallGroup' && !/smallgroup/i.test(decoded)) ? [] : raw;
   }
 
-  function downloadBlob(doc, win, fileName, text, mime) {
-    var url = win.URL && typeof win.URL.createObjectURL === 'function'
-      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
-    if (!url) return false;
-    var a = doc.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-    return true;
+  function parseHashFrom(hashStr) {
+    var m = /(?:^|[#&])from=([^&]+)/i.exec(String(hashStr || ''));
+    if (!m) return '';
+    try { return CORE.cleanStr(decodeURIComponent(m[1].replace(/\+/g, ' ')), 40).toLowerCase(); } catch (_) { return ''; }
   }
 
-  function copyTextViaTextarea(doc, text) {
-    if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
-    var ta = doc.createElement('textarea');
-    ta.value = String(text == null ? '' : text);
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    ta.style.top = '0';
-    ta.style.opacity = '0';
-    var prev = doc.activeElement;
-    doc.body.appendChild(ta);
-    var ok = false;
-    try {
-      ta.focus();
-      ta.select();
-      if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, ta.value.length);
-      ok = !!doc.execCommand('copy');
-    } catch (_) {
-      ok = false;
-    } finally {
-      if (ta.parentNode) ta.parentNode.removeChild(ta);
-      if (prev && typeof prev.focus === 'function') {
-        try { prev.focus(); } catch (_) {}
-      }
-    }
-    return ok;
-  }
+  function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
 
-  function copyTextOffline(doc, win, text, onOk, onFail) {
-    var payload = String(text == null ? '' : text);
-    var fallback = function () {
-      if (copyTextViaTextarea(doc, payload)) {
-        if (typeof onOk === 'function') onOk();
-      } else if (typeof onFail === 'function') {
-        onFail();
-      }
-    };
-    if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-      try {
-        var p = win.navigator.clipboard.writeText(payload);
-        if (p && typeof p.then === 'function') {
-          p.then(function () { if (typeof onOk === 'function') onOk(); }, fallback);
-          return;
-        }
-      } catch (_) {}
-    }
-    fallback();
-  }
+  function copyTextOffline(doc, win, text, onOk, onFail) { return CORE.copyTextOffline(doc, win, text, onOk, onFail); }
 
   function mount(doc, win) {
     if (!doc || !doc.getElementById('vt-start')) return;
     var $ = function (id) { return doc.getElementById(id); };
     var firmUpStore = normalizeFirmUpStore(null);
+    var firmUpCtrl = null;
+    var cvdPalette = isCvdActive(doc);
+
+    function ensureSrStatus() {
+      var node = $('vt-sr-status');
+      if (!node && doc && doc.body) {
+        node = doc.createElement('div');
+        node.id = 'vt-sr-status';
+        node.className = 'sr-only';
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+        doc.body.appendChild(node);
+      }
+      return node;
+    }
+
+    function announce(msg) {
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = msg == null ? '' : String(msg);
+    }
+
+    function applyCvdPalette(on) {
+      cvdPalette = !!on;
+      if (doc && doc.documentElement) {
+        if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('vt-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+        btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      }
+    }
+
+    function mountCvdToggle() {
+      if ($('vt-cvd-toggle')) return $('vt-cvd-toggle');
+      var host = ($('vt-board-toggle') && $('vt-board-toggle').parentNode) || $('vt-setup');
+      if (!host) return null;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.id = 'vt-cvd-toggle';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      btn.addEventListener('click', function () {
+        applyCvdPalette(!cvdPalette);
+        if (session && !session.isDone()) renderLive();
+        announce(cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+      });
+      host.appendChild(btn);
+      applyCvdPalette(cvdPalette);
+      return btn;
+    }
+
+    ensureSrStatus();
+    mountCvdToggle();
     try {
       var saved = win.localStorage && win.localStorage.getItem(STORE_KEY);
       if (saved) {
@@ -764,6 +826,7 @@
     }
 
     function persistFirmUpIfOptedIn() {
+      if (firmUpCtrl) { firmUpCtrl.setStore(firmUpStore, true); return; }
       try {
         if (!win.localStorage) return;
         if ($('vt-remember-firmup') && $('vt-remember-firmup').checked) {
@@ -790,9 +853,40 @@
       if (!found) return;
       $('vt-words').value = formatVocabLines(found.entries);
       $('vt-words-hint').textContent = 'Loaded ' + found.entries.length + ' words. Edit meanings or examples freely.';
+      announce('Loaded preset: ' + found.title + '.');
     });
+
+    // Optional deterministic vocabulary builder (graceful no-op if AlloPacketDiBuilder absent)
+    var diBuilder = (win && win.AlloPacketDiBuilder) || (root && root.AlloPacketDiBuilder) || null;
+    if (diBuilder && typeof diBuilder.buildVocabSet === 'function' && $('vt-custom-builder') && $('vt-gen-build') && $('vt-gen-next')) {
+      var vtGenSeed = 20261218;
+      var runVocabGen = function (nextVar) {
+        if (nextVar) vtGenSeed += 1;
+        var res = diBuilder.buildVocabSet({
+          domain: $('vt-gen-domain') ? $('vt-gen-domain').value : 'science',
+          count: $('vt-gen-count') ? Math.max(4, Math.min(10, Math.round(Number($('vt-gen-count').value) || 5))) : 5,
+          seed: vtGenSeed
+        });
+        if (!res || !res.lines) {
+          if ($('vt-gen-status')) $('vt-gen-status').textContent = 'Could not build a vocabulary set with those settings.';
+          return;
+        }
+        presetSel.value = '';
+        $('vt-words').value = res.lines;
+        if (typeof win.Event === 'function') {
+          $('vt-words').dispatchEvent(new win.Event('input', { bubbles: true }));
+        }
+        var parsedCount = parseVocabLines(res.lines).length;
+        if ($('vt-words-hint')) $('vt-words-hint').textContent = 'Loaded ' + parsedCount + ' custom words. Edit meanings or examples freely.';
+        if ($('vt-gen-status')) $('vt-gen-status').textContent = 'Built: ' + (res.summary || 'Custom vocabulary set loaded.');
+        announce('Built custom vocabulary set: ' + (res.summary || 'loaded') + '.');
+      };
+      $('vt-gen-build').addEventListener('click', function () { vtGenSeed = 20261218; runVocabGen(false); });
+      $('vt-gen-next').addEventListener('click', function () { runVocabGen(true); });
+    }
     var rawHash = win.location && win.location.hash;
     var handedLearners = parseHashLearners(rawHash);
+    var handedFrom = parseHashFrom(rawHash);
     if (handedLearners.length && $('vt-learner')) {
       $('vt-learner').value = handedLearners.join(', ');
     }
@@ -805,8 +899,16 @@
       presetSel.value = PRESETS[0].id;
       $('vt-words').value = formatVocabLines(PRESETS[0].entries);
     }
-    if (handedLearners.length || handedWords.length) {
+    if (handedLearners.length || handedWords.length || handedFrom) {
       try { if (win.history && win.history.replaceState) win.history.replaceState(null, '', String(win.location.href || '').split('#')[0]); } catch (_) {}
+    }
+    if (handedFrom && CORE && typeof CORE.mountReturnContextBanner === 'function') {
+      CORE.mountReturnContextBanner(doc, win, {
+        from: handedFrom,
+        learners: handedLearners,
+        setupHost: $('vt-setup'),
+        doneHost: $('vt-done')
+      });
     }
 
     if ($('vt-lookup-bank')) {
@@ -844,12 +946,31 @@
       });
     }
 
-    if ($('vt-remember-firmup')) $('vt-remember-firmup').addEventListener('change', persistFirmUpIfOptedIn);
-    if ($('vt-move-days')) {
-      $('vt-move-days').addEventListener('change', function () {
-        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Math.round(Number($('vt-move-days').value) || DEFAULT_MOVE_ON_DAYS)));
-        persistFirmUpIfOptedIn();
+    if (CORE && typeof CORE.wireFirmUpControls === 'function') {
+      firmUpCtrl = CORE.wireFirmUpControls({
+        doc: doc,
+        win: win,
+        storageKey: STORE_KEY,
+        kind: FIRMUP_KIND,
+        bucket: 'words',
+        rememberCheckbox: $('vt-remember-firmup'),
+        moveDaysSelect: $('vt-move-days'),
+        bannerEl: $('vt-firmup-banner'),
+        learnerInput: $('vt-learner'),
+        statusEl: $('vt-setup-status'),
+        normalizeStore: normalizeFirmUpStore,
+        mergeStores: mergeFirmUpStores,
+        activeEntries: activeFirmUpEntries,
+        onStoreChange: function (st) { firmUpStore = st; renderFirmUpBanner(); }
       });
+    } else {
+      if ($('vt-remember-firmup')) $('vt-remember-firmup').addEventListener('change', persistFirmUpIfOptedIn);
+      if ($('vt-move-days')) {
+        $('vt-move-days').addEventListener('change', function () {
+          firmUpStore.moveOnDays = Math.max(1, Math.min(3, Math.round(Number($('vt-move-days').value) || DEFAULT_MOVE_ON_DAYS)));
+          persistFirmUpIfOptedIn();
+        });
+      }
     }
     if ($('vt-load-firmup') && $('vt-firmup-file')) {
       $('vt-load-firmup').addEventListener('click', function () { $('vt-firmup-file').click(); });
@@ -857,15 +978,24 @@
         var f = $('vt-firmup-file').files && $('vt-firmup-file').files[0];
         $('vt-firmup-file').value = '';
         if (!f) return;
+        var sh = typeof window !== 'undefined' ? window.AlloPacketStudioHelpers : null;
+        var withinLimit = (sh && typeof sh.isFileWithinLimit === 'function')
+          ? sh.isFileWithinLimit(f, 2 * 1024 * 1024)
+          : (typeof f.size === 'number' && Number.isFinite(f.size) && f.size >= 0 && f.size <= 2 * 1024 * 1024);
+        if (!withinLimit) { $('vt-setup-status').textContent = 'That firm-up file is too large (max 2 MB).'; return; }
         f.text().then(function (txt) {
           var parsed = safeParseJson(txt);
           if (!parsed || parsed.kind !== FIRMUP_KIND) {
             $('vt-setup-status').textContent = 'That file is not a Vocabulary Teaching Studio firm-up (.json) file.';
             return;
           }
-          firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
-          renderFirmUpBanner();
-          persistFirmUpIfOptedIn();
+          if (firmUpCtrl) {
+            firmUpCtrl.mergeImported(parsed);
+          } else {
+            firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
+            renderFirmUpBanner();
+            persistFirmUpIfOptedIn();
+          }
           $('vt-setup-status').textContent = 'Merged saved firm-up file (' + activeFirmUpEntries(firmUpStore).length + ' firm-up word(s) from ' + f.name + ').';
         }, function () {
           $('vt-setup-status').textContent = 'Could not read that firm-up file.';
@@ -888,6 +1018,7 @@
     function stopWaitTimer() {
       if (waitTimer) { win.clearInterval(waitTimer); waitTimer = null; }
     }
+    if (win && typeof win.addEventListener === 'function') win.addEventListener('pagehide', stopWaitTimer);
     function startWaitTimer() {
       stopWaitTimer();
       var bar = $('vt-wait-bar'), lbl = $('vt-wait-label');
@@ -966,6 +1097,12 @@
       renderBilingualBar(ph);
 
       var mBox = $('vt-meaning-box');
+      if (cvdPalette) mBox.setAttribute('data-cvd-palette', 'okabe-ito');
+      else mBox.removeAttribute('data-cvd-palette');
+      var tier = presetSel && presetSel.value === 'science-habitats' ? 'tier3' : 'tier2';
+      mBox.setAttribute('data-cvd-tier', tier);
+      if (item.entry.pos) $('vt-pos').setAttribute('data-cvd-pos', item.entry.pos.toLowerCase());
+      else $('vt-pos').removeAttribute('data-cvd-pos');
       if (ph === 'ask' && !rev) {
         mBox.classList.add('vt-meaning-hidden');
         $('vt-meaning').textContent = 'Meaning covered — tell what "' + item.entry.word + '" means in your own words.';
@@ -975,6 +1112,19 @@
         $('vt-meaning').textContent = 'Meaning: ' + item.entry.def;
         $('vt-example').textContent = item.entry.example ? ('Example: ' + item.entry.example) : '';
         $('vt-example').hidden = !item.entry.example;
+      }
+
+      var cvdCue = $('vt-cvd-cue');
+      if (!cvdCue && mBox && mBox.parentNode) {
+        cvdCue = doc.createElement('div');
+        cvdCue.id = 'vt-cvd-cue';
+        cvdCue.className = 'vt-cvd-cue';
+        mBox.parentNode.insertBefore(cvdCue, mBox.nextSibling);
+      }
+      if (cvdCue) {
+        cvdCue.replaceChildren();
+        cvdCue.hidden = !cvdPalette;
+        if (cvdPalette) cvdCue.appendChild(buildVocabCvdLegendSvg(doc, tier));
       }
 
       $('vt-correction').hidden = ph !== 'fix';
@@ -1035,8 +1185,10 @@
 
       $('vt-live').hidden = true;
       $('vt-done').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('vt-done'), { block: 'start' });
       var total = lastSummary.outcomes.length;
       $('vt-done-lead').textContent = 'Taught ' + total + (total === 1 ? ' word' : ' words') + ' (' + activeTitle + '). Save the teaching record for Add up results or build follow-up vocabulary practice.';
+      announce('Vocabulary lesson complete. Taught ' + total + (total === 1 ? ' word.' : ' words.'));
       var stats = $('vt-stats');
       stats.replaceChildren();
       [
@@ -1103,33 +1255,72 @@
       $('vt-done').hidden = true;
       $('vt-live').hidden = false;
       renderLive();
+      scrollIntoViewRespectingMotion(win, $('vt-live'), { block: 'start' });
+      announce('Started live vocabulary lesson: ' + activeTitle + '.');
     });
 
     function downloadDeskScript(list, statusEl) {
       var entries = list && list.length ? list : parseVocabLines($('vt-words').value);
       if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one word first.'; return; }
-      var html = buildVocabScriptHtml(entries, { title: activeTitle + ' — Desk Script', learners: $('vt-learner').value });
+      var html = buildVocabScriptHtml(entries, { title: activeTitle + ' — Desk Script', learners: $('vt-learner').value, cvdPalette: cvdPalette });
       var name = 'Packets-vocab-desk-script-' + todayIso() + '.html';
       downloadBlob(doc, win, name, html, 'text/html;charset=utf-8');
       if (statusEl) statusEl.textContent = 'Downloaded ' + name + ' (print-ready teacher desk script).';
+      announce('Downloaded printable vocabulary desk script ' + name + '.');
     }
     if ($('vt-print-script')) $('vt-print-script').addEventListener('click', function () { downloadDeskScript(null, $('vt-setup-status')); });
     if ($('vt-done-script')) $('vt-done-script').addEventListener('click', function () { downloadDeskScript(lastSummary && lastSummary.taughtEntries, $('vt-done-status')); });
 
-    $('vt-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
-    $('vt-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
-    $('vt-got-it').addEventListener('click', function () { if (session) { session.mark(true); resetGroupMarks(); renderLive(); } });
-    $('vt-not-yet').addEventListener('click', function () { if (session) { session.mark(false); resetGroupMarks(); renderLive(); } });
+    $('vt-next-phase').addEventListener('click', function () {
+      if (session) {
+        var nextPh = session.advancePhase();
+        resetGroupMarks();
+        renderLive();
+        announce('Moved to ' + (nextPh === 'together' ? 'Step 2: Say together and partner talk.' : 'Step 3: Meaning check.'));
+      }
+    });
+    $('vt-reveal').addEventListener('click', function () {
+      if (session) {
+        session.reveal();
+        var cur = session.current();
+        renderLive();
+        announce(cur && cur.entry ? ('Revealed meaning: ' + cur.entry.word + ' means ' + cur.entry.def + '.') : 'Revealed meaning.');
+      }
+    });
+    $('vt-got-it').addEventListener('click', function () {
+      if (session) {
+        session.mark(true);
+        resetGroupMarks();
+        renderLive();
+        if (session && !session.isDone()) announce('Marked Got it.');
+      }
+    });
+    $('vt-not-yet').addEventListener('click', function () {
+      if (session) {
+        session.mark(false);
+        resetGroupMarks();
+        renderLive();
+        announce('Marked Not yet. Review meaning correction.');
+      }
+    });
     if ($('vt-save-group-turn')) {
       $('vt-save-group-turn').addEventListener('click', function () {
         if (!session) return;
         session.markGroup(pendingGroupMarks); resetGroupMarks(); renderLive();
+        announce('Recorded small-group marks.');
       });
     }
-    $('vt-fix-continue').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    $('vt-fix-continue').addEventListener('click', function () {
+      if (session) {
+        session.advancePhase();
+        resetGroupMarks();
+        renderLive();
+        if (session && !session.isDone()) announce('Continuing to next vocabulary word.');
+      }
+    });
     if ($('vt-undo')) {
       $('vt-undo').addEventListener('click', function () {
-        if (session && session.undo()) { resetGroupMarks(); renderLive(); }
+        if (session && session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); }
       });
     }
     $('vt-finish-early').addEventListener('click', function () { if (session) finishSession(); });
@@ -1167,38 +1358,93 @@
         renderLive();
       });
     }
+    CORE.mountShortcutToggle(doc, $('vt-board-toggle') && $('vt-board-toggle').parentNode, { toggleId: 'vt-board-toggle' });
     $('vt-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('vt-board-mode');
       $('vt-board-toggle').setAttribute('aria-pressed', String(on));
+      announce(on ? 'Board mode turned on.' : 'Board mode turned off.');
     });
     if ($('vt-text-size')) {
       $('vt-text-size').addEventListener('click', function () {
         var on = doc.body.classList.toggle('vt-text-lg');
         $('vt-text-size').setAttribute('aria-pressed', String(on));
         $('vt-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+        announce(on ? 'Larger text turned on.' : 'Normal text restored.');
       });
     }
 
+    function navigateControlGroup(tgt, key) {
+      if (!tgt || typeof tgt.closest !== 'function') return false;
+      var group = tgt.closest('.vt-board-tools, .vt-controls, #vt-group-marks');
+      if (!group || typeof group.querySelectorAll !== 'function') return false;
+      var items = Array.prototype.filter.call(group.querySelectorAll('button, a[href]'), function (el) {
+        return el && !el.hidden && !el.disabled && !el.closest('[hidden]');
+      });
+      var idx = items.indexOf(tgt);
+      if (idx < 0 || items.length < 2) return false;
+      var nextIdx = idx;
+      if (key === 'arrowright') nextIdx = (idx + 1) % items.length;
+      else if (key === 'arrowleft') nextIdx = (idx - 1 + items.length) % items.length;
+      else if (key === 'home') nextIdx = 0;
+      else if (key === 'end') nextIdx = items.length - 1;
+      else return false;
+      if (items[nextIdx] && typeof items[nextIdx].focus === 'function') items[nextIdx].focus();
+      return true;
+    }
+
     doc.addEventListener('keydown', function (ev) {
-      if ($('vt-live').hidden || !session) return;
       if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       var tgt = ev.target;
       var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
+
+      if (k === 'escape') {
+        if (!$('vt-live').hidden && doc.body.classList.contains('vt-board-mode')) {
+          ev.preventDefault();
+          CORE.wireBoardEscapeFocus(doc, { toggleId: 'vt-board-toggle' });
+          announce('Board mode turned off.');
+          return;
+        }
+        var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || doc.querySelector('details[open]');
+        if (openDetails) {
+          ev.preventDefault();
+          openDetails.open = false;
+          var sumEl = openDetails.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          announce('Closed panel.');
+          return;
+        }
+        return;
+      }
+
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+
+      if (k === 'arrowright' || k === 'arrowleft' || k === 'home' || k === 'end') {
+        if (navigateControlGroup(tgt, k)) { ev.preventDefault(); return; }
+      }
+
+      if (!CORE.isSingleKeyDisabled(doc) && k === 'c' && $('vt-cvd-toggle')) {
+        ev.preventDefault();
+        $('vt-cvd-toggle').click();
+        return;
+      }
+
+      if ($('vt-live').hidden || !session) return;
       var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('vt-board-mode')) { ev.preventDefault(); $('vt-board-toggle').click(); return; }
+      if (CORE.isSingleKeyDisabled(doc)) return;
+      if (k === 'a' && $('vt-text-size')) { ev.preventDefault(); $('vt-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('vt-board-toggle').click(); return; }
-      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
+      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); } return; }
       if (k === ' ' || k === 'enter') {
         if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'show' || ph === 'together' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
+        if (ph === 'show' || ph === 'together') { ev.preventDefault(); $('vt-next-phase').click(); }
+        else if (ph === 'fix') { ev.preventDefault(); $('vt-fix-continue').click(); }
       } else if (k === 'r' && ph === 'ask' && !session.revealed()) {
-        ev.preventDefault(); session.reveal(); renderLive();
+        ev.preventDefault(); $('vt-reveal').click();
       } else if (k === 'g' && ph === 'ask') {
-        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
+        ev.preventDefault(); $('vt-got-it').click();
       } else if (k === 'n' && ph === 'ask') {
-        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+        ev.preventDefault(); $('vt-not-yet').click();
       }
     });
 
@@ -1210,6 +1456,7 @@
       var name = 'Packets-vocab-teaching-' + todayIso() + '.csv';
       downloadBlob(doc, win, name, currentCsv(), 'text/csv;charset=utf-8');
       $('vt-done-status').textContent = 'Saved ' + name + '. Drop it onto Add up results anytime.';
+      announce('Saved vocabulary results CSV ' + name + '.');
     });
     $('vt-open-results').addEventListener('click', function () {
       if (!lastSummary) return;
@@ -1311,6 +1558,68 @@
     if ($('vt-open-offline-quiz')) {
       $('vt-open-offline-quiz').addEventListener('click', function () { openOfflineQuiz(null, $('vt-setup-status'), ' Vocabulary Exit Ticket'); });
     }
+    if ($('vt-save-deep-vocab')) {
+      $('vt-save-deep-vocab').addEventListener('click', function () {
+        var statusEl = $('vt-setup-status');
+        var btn = $('vt-save-deep-vocab');
+        var entries = parseVocabLines($('vt-words') ? $('vt-words').value : '');
+        if (entries.length < 3) {
+          if (statusEl) statusEl.textContent = 'Add at least 3 vocabulary words with meanings first.';
+          return;
+        }
+        var loadOnce = function (src) {
+          return new Promise(function (resolve, reject) {
+            var ex = doc.querySelector('script[src="' + src + '"]');
+            if (ex && ex.getAttribute('data-loaded') === '1') { resolve(); return; }
+            var s = doc.createElement('script');
+            s.src = src; s.async = false;
+            s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+            s.onerror = function () { reject(new Error('Could not load ' + src)); };
+            doc.head.appendChild(s);
+          });
+        };
+        btn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Building offline Deep Vocabulary packet (.html)...';
+        Promise.all([
+          loadOnce('word_sounds_take_home_loader.js'),
+          loadOnce('packet_vocab_builder.js'),
+        ]).then(function () {
+          var vApi = win.AlloPacketVocab;
+          var loaderApi = win.AlloWordSoundsTakeHome;
+          if (!vApi || !loaderApi) throw new Error('Deep Vocabulary builder could not load.');
+          var edits = { words: {} };
+          var words = entries.map(function (e) {
+            var k = String(e.word || '').toLowerCase().trim();
+            edits.words[k] = {
+              def: e.meaning || e.def || ('Key unit term: ' + e.word),
+              example: e.example || ('Use ' + e.word + ' in a clear sentence.'),
+            };
+            return e.word;
+          });
+          var rows = vApi.draftRows({ words: words, bank: null, edits: edits });
+          var qCheck = vApi.questions(rows, ['meaning', 'example_sort', 'context_clue', 'own_it']);
+          var types = ['meaning', 'example_sort', 'context_clue', 'own_it'].filter(function (tid) {
+            return qCheck.items[tid] && qCheck.items[tid].length > 0;
+          });
+          if (!types.length) types = ['meaning'];
+          var lesson = vApi.lessonFromVocab({ loader: loaderApi, rows: rows, types: types, mode: 'practice', title: 'Deep Vocabulary Practice', order: 'mix' });
+          var pkt = vApi.buildVocabPacket({ loader: loaderApi, lesson: lesson, rows: rows, bank: null, previewWords: true, teachMissed: true, repeatMissed: true });
+          var fname = 'deep-vocabulary-' + words.length + '-words.html';
+          var blob = new Blob([pkt.html], { type: 'text/html;charset=utf-8' });
+          var u = URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.href = u; a.download = fname; a.hidden = true;
+          doc.body.appendChild(a);
+          try { a.click(); } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 15000);
+          }
+          if (statusEl) statusEl.textContent = 'Downloaded ' + fname + ' (' + words.length + ' words: Frayer Preview, Example/Not, Context-Clue & Own It).';
+        }).catch(function (err) {
+          if (statusEl) statusEl.textContent = 'Could not build Deep Vocabulary packet: ' + String((err && err.message) || err);
+        }).finally(function () { btn.disabled = false; });
+      });
+    }
     if ($('vt-done-offline-quiz')) {
       $('vt-done-offline-quiz').addEventListener('click', function () {
         var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length >= 2
@@ -1328,6 +1637,7 @@
           title: activeTitle,
           studioLabel: 'Vocabulary Studio',
           items: list.map(function (e) { return { primary: e.word, secondary: e.def }; }),
+          literacySkill: 'deep_vocab',
           homeTip: 'Pick 1 or 2 words at dinner or on the ride home and challenge each other to use them in a real sentence!',
           homeLang: langSelect ? String(langSelect.value || '') : '',
           stationBilingual: bi
@@ -1360,28 +1670,11 @@
     }).join('\n');
   }
 
-  function buildDriveFormHandoffHref(title, linesText) {
-    var t = encodeURIComponent(String(title || 'Vocabulary Quick Check').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-drive.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, "Vocabulary Quick Check"); }
 
-  function buildOfflineQuizHandoffHref(title, linesText) {
-    var t = encodeURIComponent(String(title || 'Vocabulary Exit Ticket').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildOfflineQuizHandoffHref(title, linesText) { return CORE.buildOfflineQuizHandoffHref(title, linesText, "Vocabulary Exit Ticket"); }
 
-  function buildLessonBlockHandoffHref(learners, words) {
-    var lList = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
-    var wList = (Array.isArray(words) ? words : []).map(function (w) { return String(w || '').trim(); }).filter(Boolean).slice(0, 12);
-    var parts = ['preset=literacy_upper_20'];
-    if (lList.length) parts.push('learners=' + encodeURIComponent(lList.join(',')));
-    if (wList.length) parts.push('words=' + encodeURIComponent(wList.join(',')));
-    return 'packets-lesson-block.html#' + parts.join('&');
-  }
+  function buildLessonBlockHandoffHref(learners, words) { return CORE.buildLessonBlockHandoffHref("literacy_upper_20", learners, words); }
 
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,

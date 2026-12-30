@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "ke-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ke-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "ke-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "ke-visual-sounds",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ke-visual-beats",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ke-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "ke-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "ke-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "ke-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ke-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ke-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ke-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,68 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-kf3-fb27d5a8",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "boat-and-ball",
+                  "label": "Boat and ball",
+                  "description": "Say “boat” and “ball.” Listen to the first sound in each.",
+                  "x": 35,
+                  "y": 64,
+                  "check": {
+                    "resourceRef": "ke-quiz",
+                    "itemKey": "question-cdf64cdd87"
+                  },
+                  "explain": {
+                    "resourceRef": "ke-frames",
+                    "itemKey": "frame-2d2c220311"
+                  },
+                  "reading": {
+                    "resourceRef": "ke-reading",
+                    "cue": "Say ball, banana, and boat",
+                    "glossaryRef": "ke-glossary",
+                    "term": "Beginning Sound"
+                  },
+                  "practice": {
+                    "question": "Which word starts like boat?",
+                    "first": "Ball",
+                    "second": "Moon",
+                    "correctIndex": 0,
+                    "hint": "Say just the start of boat. Feel your lips pop apart."
+                  }
+                },
+                {
+                  "id": "moon-and-mitten",
+                  "label": "Moon and mitten",
+                  "description": "Hum the first sound in moon. Now start to say mitten.",
+                  "x": 65,
+                  "y": 35,
+                  "check": {
+                    "resourceRef": "ke-quiz",
+                    "itemKey": "question-cdf64cdd87"
+                  },
+                  "explain": {
+                    "resourceRef": "ke-frames",
+                    "itemKey": "frame-2d2c220311"
+                  },
+                  "reading": {
+                    "resourceRef": "ke-reading",
+                    "cue": "Say moon, monkey, and mitten",
+                    "glossaryRef": "ke-glossary",
+                    "term": "Beginning Sound"
+                  },
+                  "practice": {
+                    "question": "Which picture name starts with a hum like moon?",
+                    "first": "Monkey",
+                    "second": "Banana",
+                    "correctIndex": 0,
+                    "hint": "Keep your lips together for the hum. Try starting each word."
+                  }
+                }
               ]
             },
             {
@@ -246,6 +354,96 @@
                   "position": "top-right",
                   "anchorX": 84,
                   "anchorY": 48
+                }
+              ],
+              "explore": {
+                "imageHash": "img-13fv-552296ad",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "cat-in-a-hat",
+                  "label": "Cat in a hat",
+                  "description": "Say “cat, hat.” Listen for the part that stays the same.",
+                  "x": 18,
+                  "y": 69,
+                  "check": {
+                    "resourceRef": "ke-quiz",
+                    "itemKey": "question-0386e94e55"
+                  },
+                  "explain": {
+                    "resourceRef": "ke-frames",
+                    "itemKey": "frame-b301143f65"
+                  },
+                  "reading": {
+                    "resourceRef": "ke-reading",
+                    "cue": "cat and hat both end",
+                    "glossaryRef": "ke-glossary",
+                    "term": "Rhyme"
+                  },
+                  "practice": {
+                    "question": "What rhymes with cat?",
+                    "first": "Car",
+                    "second": "Hat",
+                    "correctIndex": 1,
+                    "hint": "Stretch out the end of each word. Listen for “at.”"
+                  }
+                },
+                {
+                  "id": "frog-on-a-log",
+                  "label": "Frog on a log",
+                  "description": "A frog sits on a log. Both words end in “og.”",
+                  "x": 51,
+                  "y": 77,
+                  "check": {
+                    "resourceRef": "ke-quiz",
+                    "itemKey": "question-73987c95bf"
+                  },
+                  "explain": {
+                    "resourceRef": "ke-frames",
+                    "itemKey": "frame-b301143f65"
+                  },
+                  "reading": {
+                    "resourceRef": "ke-reading",
+                    "cue": "frog and log both end",
+                    "glossaryRef": "ke-glossary",
+                    "term": "Ending Sound"
+                  },
+                  "practice": {
+                    "question": "Which word rhymes with log?",
+                    "first": "Leaf",
+                    "second": "Frog",
+                    "correctIndex": 1,
+                    "hint": "Listen past the first sound. Say the last part of log again."
+                  }
+                },
+                {
+                  "id": "bee-by-a-tree",
+                  "label": "Bee by a tree",
+                  "description": "Bee and tree have different starts. Both end with a long “ee” sound.",
+                  "x": 79,
+                  "y": 63,
+                  "check": {
+                    "resourceRef": "ke-quiz",
+                    "itemKey": "question-73987c95bf"
+                  },
+                  "explain": {
+                    "resourceRef": "ke-frames",
+                    "itemKey": "frame-310ab37c79"
+                  },
+                  "reading": {
+                    "resourceRef": "ke-reading",
+                    "cue": "bee and tree both end",
+                    "glossaryRef": "ke-glossary",
+                    "term": "Rhyme"
+                  },
+                  "practice": {
+                    "question": "Which pair does NOT rhyme?",
+                    "first": "Bee and tree",
+                    "second": "Bee and ball",
+                    "correctIndex": 1,
+                    "hint": "Say the last sound in ball. Does it sound like “ee”?"
+                  }
                 }
               ]
             }
@@ -348,6 +546,68 @@
                   "anchorX": 82,
                   "anchorY": 63
                 }
+              ],
+              "explore": {
+                "imageHash": "img-l3v-0c55993c",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "one-beat",
+                  "label": "One beat",
+                  "description": "Say “dog.” The hands show one clap. You can tap instead.",
+                  "x": 19,
+                  "y": 62,
+                  "check": {
+                    "resourceRef": "ke-quiz",
+                    "itemKey": "question-20a5f9e94b"
+                  },
+                  "explain": {
+                    "resourceRef": "ke-frames",
+                    "itemKey": "frame-32060b2c73"
+                  },
+                  "reading": {
+                    "resourceRef": "ke-reading",
+                    "cue": "dog → 1 clap",
+                    "glossaryRef": "ke-glossary",
+                    "term": "Syllable"
+                  },
+                  "practice": {
+                    "question": "How many taps go with dog?",
+                    "first": "One",
+                    "second": "Two",
+                    "correctIndex": 0,
+                    "hint": "Say dog slowly. Listen for one word beat."
+                  }
+                },
+                {
+                  "id": "count-the-beats",
+                  "label": "Count the beats",
+                  "description": "Say “el-e-phant.” Tap once for each part.",
+                  "x": 81,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "ke-quiz",
+                    "itemKey": "question-20a5f9e94b"
+                  },
+                  "explain": {
+                    "resourceRef": "ke-frames",
+                    "itemKey": "frame-32060b2c73"
+                  },
+                  "reading": {
+                    "resourceRef": "ke-reading",
+                    "cue": "elephant → 3 claps",
+                    "glossaryRef": "ke-glossary",
+                    "term": "Syllable"
+                  },
+                  "practice": {
+                    "question": "Which word has more beats than tiger?",
+                    "first": "Elephant",
+                    "second": "Dog",
+                    "correctIndex": 0,
+                    "hint": "Point to the hands under each animal. Look for more than two claps."
+                  }
+                }
               ]
             },
             {
@@ -385,6 +645,40 @@
                   "position": "bottom-right",
                   "anchorX": 88,
                   "anchorY": 60
+                }
+              ],
+              "explore": {
+                "imageHash": "img-m2f-78e91a88",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "join-the-cars",
+                  "label": "Join the cars",
+                  "description": "Each part of this train carries one sound. Say the sounds in cat slowly, then slide them together.",
+                  "x": 43,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "ke-quiz",
+                    "itemKey": "question-4d1bb4bd09"
+                  },
+                  "explain": {
+                    "resourceRef": "ke-frames",
+                    "itemKey": "frame-28c25eef88"
+                  },
+                  "reading": {
+                    "resourceRef": "ke-reading",
+                    "cue": "blend the sounds smoothly together",
+                    "glossaryRef": "ke-glossary",
+                    "term": "Blend"
+                  },
+                  "practice": {
+                    "question": "What do you hear if you blend the sounds in cat?",
+                    "first": "Three words",
+                    "second": "One word",
+                    "correctIndex": 1,
+                    "hint": "The train has three parts. Let them travel together with no long pause."
+                  }
                 }
               ]
             }
@@ -646,7 +940,8 @@
               "Moon, because it begins with the /m/ sound"
             ],
             "correctAnswer": "Banana, because it begins with the /b/ sound",
-            "conceptLabel": "beginning sounds"
+            "conceptLabel": "beginning sounds",
+            "studyKey": "question-cdf64cdd87"
           },
           {
             "type": "mcq",
@@ -658,7 +953,8 @@
               "Sun, because frogs like to sit in the sun"
             ],
             "correctAnswer": "Log, because frog and log both end with -og",
-            "conceptLabel": "recognizing rhymes"
+            "conceptLabel": "recognizing rhymes",
+            "studyKey": "question-73987c95bf"
           },
           {
             "type": "mcq",
@@ -682,7 +978,8 @@
               "3 claps, because you hear el-e-phant"
             ],
             "correctAnswer": "3 claps, because you hear el-e-phant",
-            "conceptLabel": "counting syllables"
+            "conceptLabel": "counting syllables",
+            "studyKey": "question-20a5f9e94b"
           },
           {
             "type": "mcq",
@@ -694,7 +991,8 @@
               "Hat, when you slide /h/, /a/, and /t/ smoothly"
             ],
             "correctAnswer": "Cat, when you slide /k/, /a/, and /t/ smoothly",
-            "conceptLabel": "blending phonemes"
+            "conceptLabel": "blending phonemes",
+            "studyKey": "question-4d1bb4bd09"
           },
           {
             "type": "mcq",
@@ -706,7 +1004,8 @@
               "No, only animal names are allowed to rhyme"
             ],
             "correctAnswer": "No, rhyming words must match at the ending sound",
-            "conceptLabel": "rhyme vs beginning sound"
+            "conceptLabel": "rhyme vs beginning sound",
+            "studyKey": "question-0386e94e55"
           },
           {
             "type": "shortAnswer",
@@ -741,19 +1040,24 @@
         "mode": "list",
         "items": [
           {
-            "text": "____ and ____ start with the same beginning sound: /____/."
+            "text": "____ and ____ start with the same beginning sound: /____/.",
+            "studyKey": "frame-2d2c220311"
           },
           {
-            "text": "____ and ____ rhyme because they both end with ____."
+            "text": "____ and ____ rhyme because they both end with ____.",
+            "studyKey": "frame-b301143f65"
           },
           {
-            "text": "____ and ____ do NOT rhyme because their ending sounds are different."
+            "text": "____ and ____ do NOT rhyme because their ending sounds are different.",
+            "studyKey": "frame-310ab37c79"
           },
           {
-            "text": "When I clap ____, I hear ____ syllable(s)."
+            "text": "When I clap ____, I hear ____ syllable(s).",
+            "studyKey": "frame-32060b2c73"
           },
           {
-            "text": "When I blend /____/ - /____/ - /____/ smoothly together, I make the word ____!"
+            "text": "When I blend /____/ - /____/ - /____/ smoothly together, I make the word ____!",
+            "studyKey": "frame-28c25eef88"
           },
           {
             "text": "Another word in the ____ word family is ____."

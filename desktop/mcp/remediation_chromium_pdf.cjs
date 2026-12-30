@@ -28,7 +28,7 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
   const attachMathMlAf = o.attachMathMlAf !== false;
   const mathInstrumented = attachMathMlAf
     ? Core.instrumentMathMlForChromiumPdf(prepared.html)
-    : { html: prepared.html, fragments: [] };
+    : { html: prepared.html, fragments: [], rejectedErrorMathCount: 0 };
   const rawPdfUa = o.pdfuaId !== undefined ? o.pdfuaId : o.pdfuaPart;
   const pdfuaPart = (rawPdfUa === null || rawPdfUa === 'none' || rawPdfUa === false)
     ? null
@@ -44,11 +44,27 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     : (Number.isFinite(envTimeout) && envTimeout >= 5000 ? Math.min(300000, envTimeout) : defaultTimeout);
 
   const wantsInteractiveForms = o.interactiveForms !== false && AcroFormOverlay.hasInteractiveFormControls(mathInstrumented.html);
+  const scriptProbe = wantsInteractiveForms
+    ? Core.detectNonLatinOrShapingScript(mathInstrumented.html, prepared.lang)
+    : null;
   const acroDeps = wantsInteractiveForms
-    ? AcroFormOverlay.resolveAcroFormDependencies({ fontBytes: o.acroFormFontBytes, fontPath: o.acroFormFontPath })
+    ? AcroFormOverlay.resolveAcroFormDependencies({
+      fontBytes: o.acroFormFontBytes,
+      fontPath: o.acroFormFontPath,
+      assetsRoot: o.assetsRoot,
+      preferBroadUnicodeFont: Boolean(scriptProbe && (scriptProbe.isRtl || scriptProbe.nonWinAnsiCount > 0)),
+    })
     : null;
   const acroNonce = acroDeps ? crypto.randomBytes(6).toString('hex') : null;
-  let acroInstrumentation = { fields: [], skippedCount: 0, truncated: false };
+  let acroInstrumentation = {
+    fields: [],
+    skippedCount: 0,
+    truncated: false,
+    sourceWidgetCount: 0,
+    preservedWidgetCount: 0,
+    truncatedWidgetsCount: 0,
+    truncationDisclosure: '',
+  };
   let context;
   let blockedNetworkRequests = 0;
   let rawPdf;
@@ -66,8 +82,10 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
       signal.addEventListener('abort', onAbort, { once: true });
     })
     : null;
+  if (abortPromise) abortPromise.catch(() => {});
 
   const raceBounded = (workPromise, label) => {
+    Promise.resolve(workPromise).catch(() => {});
     let timer = null;
     const timeoutPromise = new Promise((_res, rej) => {
       timer = setTimeout(() => {
@@ -88,6 +106,7 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
   try {
     const contextPromise = browser.newContext({
       javaScriptEnabled: false,
+      offline: true,
       serviceWorkers: 'block',
     }).then((ctx) => {
       if (renderSettled) {
@@ -109,12 +128,18 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     const page = await raceBounded(context.newPage(), 'page creation');
     await raceBounded(page.setContent(mathInstrumented.html, { waitUntil: 'load', timeout }), 'setContent');
     await raceBounded(page.emulateMedia({ media: 'print', colorScheme: 'light', reducedMotion: 'reduce' }), 'emulateMedia');
+    // Filter before either printing or building the interactive widget layer.
+    // An ARIA-hidden value can otherwise survive as an editable PDF field.
+    const excludedFields = /<(?:input|textarea|select)\b/i.test(mathInstrumented.html)
+      ? await raceBounded(require('./remediation_node_exporters.cjs').preparePrintableFields(page, Boolean(acroDeps && acroNonce)), 'form privacy')
+      : 0;
     if (acroDeps && acroNonce) {
       acroInstrumentation = await raceBounded(
         AcroFormOverlay.instrumentFormControlsInPage(page, acroNonce, { maxWidgets: o.maxAcroFormWidgets }),
         'acroform instrumentation',
       );
     }
+    acroInstrumentation.skippedCount = (acroInstrumentation.skippedCount || 0) + excludedFields;
     rawPdf = await raceBounded(
       page.pdf({
         format: 'Letter',
@@ -141,12 +166,27 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     throw new Error('Chromium returned PDF bytes without the required tagged-PDF structural markers.');
   }
 
+  const instSourceCount = Number.isFinite(acroInstrumentation.sourceWidgetCount)
+    ? acroInstrumentation.sourceWidgetCount
+    : (Array.isArray(acroInstrumentation.fields) ? acroInstrumentation.fields.length : 0);
+  const instPreservedCount = Number.isFinite(acroInstrumentation.preservedWidgetCount)
+    ? acroInstrumentation.preservedWidgetCount
+    : (Array.isArray(acroInstrumentation.fields) ? acroInstrumentation.fields.length : 0);
+  const instTruncatedCount = Number.isFinite(acroInstrumentation.truncatedWidgetsCount)
+    ? acroInstrumentation.truncatedWidgetsCount
+    : Math.max(0, instSourceCount - instPreservedCount);
   let acroFormOverlay = {
     enabled: Boolean(acroDeps),
     widgetCount: 0,
     radioGroupCount: 0,
     skippedCount: acroInstrumentation.skippedCount || 0,
     truncated: Boolean(acroInstrumentation.truncated),
+    sourceWidgetCount: instSourceCount,
+    preservedWidgetCount: instPreservedCount,
+    truncatedWidgetsCount: instTruncatedCount,
+    truncationDisclosure: typeof acroInstrumentation.truncationDisclosure === 'string'
+      ? acroInstrumentation.truncationDisclosure
+      : '',
     duplicateSentinelsRemoved: 0,
   };
   let preFinalizePdf = rawPdf;
@@ -158,15 +198,27 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
       acroDeps,
     );
     preFinalizePdf = overlaid.bytes;
+    const finalTruncatedCount = Math.max(0, instSourceCount - overlaid.widgetCount);
+    const isNowTruncated = Boolean(acroFormOverlay.truncated || finalTruncatedCount > 0);
+    const finalDisclosure = acroFormOverlay.truncationDisclosure
+      || (finalTruncatedCount > 0
+        ? `Preserved ${overlaid.widgetCount} of ${instSourceCount} interactive form controls inside the PDF (${finalTruncatedCount} could not be mapped to PDF widgets — all ${instSourceCount} remain in the accessible HTML5 companion).`
+        : '');
     acroFormOverlay = Object.assign(acroFormOverlay, {
       widgetCount: overlaid.widgetCount,
       radioGroupCount: overlaid.radioGroupCount,
+      preservedWidgetCount: overlaid.widgetCount,
+      truncated: isNowTruncated,
+      truncatedWidgetsCount: finalTruncatedCount,
+      truncationDisclosure: finalDisclosure,
       duplicateSentinelsRemoved: overlaid.duplicateSentinelsRemoved || 0,
+      unencodableAppearanceFields: overlaid.unencodableAppearanceFields || 0,
     });
   }
 
   const finalized = Core.finalizeTaggedPdfBytes(preFinalizePdf, {
     title: prepared.title,
+    lang: prepared.lang,
     subject: typeof o.subject === 'string' ? o.subject : '',
     pdfuaPart,
     direction: o.direction || (Core.isRtlLanguage(prepared.lang) ? 'rtl' : undefined),
@@ -175,7 +227,10 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     anchorTexts: prepared.anchorTexts,
     mathMlFragments: mathInstrumented.fragments,
     mathSentinelPrefix: mathInstrumented.sentinelPrefix,
+    rejectedErrorMathCount: mathInstrumented.rejectedErrorMathCount || 0,
+    skippedTrivialMathCount: mathInstrumented.skippedTrivialMathCount || 0,
     attachMathMlAf,
+    ...(Array.isArray(o.wtpdfDeclarations) && o.wtpdfDeclarations.length ? { wtpdfDeclarations: o.wtpdfDeclarations } : {}),
   });
   markers = Core.structuralMarkersFromBuffer(finalized.bytes);
 

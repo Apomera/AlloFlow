@@ -32,6 +32,11 @@
     read_sentence: true,
     sentence_match: true,
     read_passage: true,
+    heart_words: true,
+    word_chain: true,
+    sound_box_dictation: true,
+    contrast_warmup: true,
+    decodable_transfer: true,
   };
 
   var TOOL_LABELS = {
@@ -158,10 +163,60 @@
     diag_inverse_sign: 'Misconception cue: inverse operation sign',
     diag_clock_ampm: 'Misconception cue: AM/PM rollover',
     diag_clock_numeral_min: 'Misconception cue: 5-minute clock numerals',
+    step_down_rescue: 'Step-down worked rescue model',
+    guided_rescue_pass: 'Guided rescue micro-check pass',
+    rescue_transfer_pass: 'Fresh isomorphic transfer pass',
+    diag_order_ops_ltr: 'Misconception cue: left-to-right order of operations',
+    diag_one_side_only: 'Misconception cue: changed only one side of equation',
+    diag_wrong_inverse: 'Misconception cue: used same operation instead of inverse',
+    diag_distribute_second_term: 'Misconception cue: missed second term when distributing',
+    diag_inequality_flip_sign: 'Misconception cue: forgot to flip inequality sign on negative multiply/divide',
+    diag_slope_inverted_run_rise: 'Misconception cue: inverted slope (run/rise instead of rise/run)',
+    diag_area_perimeter_swap: 'Misconception cue: swapped area and perimeter formulas',
+    diag_median_unsorted: 'Misconception cue: found median without sorting values first',
+    diag_sign_error: 'Misconception cue: sign error on negative integers',
+    diag_frac_add_den: 'Misconception cue: added fraction denominators instead of common denominator',
+    diag_decimal_place: 'Misconception cue: decimal place-value alignment',
+    diag_eq_inverse: 'Misconception cue: used same operation instead of inverse in equation',
+    diag_regroup_carry: 'Misconception cue: missed carrying 10 ones into tens column',
+    diag_regroup_borrow: 'Misconception cue: missed borrowing 1 ten into 10 ones',
+    diag_ratio_scale: 'Misconception cue: added instead of scaling multiplicatively in ratio',
+    diag_remainder_drop: 'Misconception cue: dropped or misread remainder in division',
+    diag_area_partial: 'Misconception cue: missed partial-product box in area model',
+    diag_smaller_from_larger: 'Misconception cue: subtracted smaller digit from larger instead of regrouping',
+    diag_missed_box: 'Misconception cue: missed partial-product or partial-quotient box',
+    diag_like_terms: 'Misconception cue: did not combine matching variable like terms',
+    diag_keyword_trap: 'Misconception cue: picked operation from surface keyword instead of schema',
+    diag_guessed_quotient: 'Misconception cue: guessed quotient without checking multiplication',
+    diag_reversed_symbol: 'Misconception cue: reversed comparison symbol (< vs. >)',
+    diag_lost_jump_part: 'Misconception cue: lost part of a number-line jump',
+    diag_unbalanced_move: 'Misconception cue: changed only one side of balance equation',
+    diag_hour_100_min: 'Misconception cue: treated 1 hour as 100 minutes',
+    diag_duration_vs_clock: 'Misconception cue: confused duration with clock-face time',
+    diag_wrong_quantity: 'Misconception cue: solved for a different quantity than asked',
+    diag_fraction_live_reteach: 'Live Studio reteach: fraction comparison modeling',
+    diag_place_value_live_reteach: 'Live Studio reteach: Base-10 regrouping model',
+    diag_area_model_live_reteach: 'Live Studio reteach: area-model partial products',
+    diag_time_live_reteach: 'Live Studio reteach: clock and elapsed-time model',
+    diag_balance_live_reteach: 'Live Studio reteach: balance-scale inverse operation',
+    diag_number_line_live_reteach: 'Live Studio reteach: open number-line jumps',
+    diag_studio_path_0: 'Math Intervention Studio: guided strategy-model step needed',
+    diag_studio_path_1: 'Math Intervention Studio: alternative concrete model needed',
+    error_analysis_pass: 'Spotted the mistake in worked-example error analysis',
+    hint_step_1: 'Hint Ladder Step 1 (conceptual cue)',
+    hint_step_2: 'Hint Ladder Step 2 (visual model focus)',
+    hint_step_3: 'Hint Ladder Step 3 (parallel worked example)',
+    visual_check: 'Visual Math Exit Check (no hints)',
+    math_sec_rational: 'Grades 6\u201312 Rational Numbers & Operations',
+    math_sec_algebra: 'Grades 6\u201312 Proportional Reasoning & Linear Algebra',
+    math_sec_geometry: 'Grades 6\u201312 Linear Relationships, Geometry & Data',
     diag_clock_drift: 'Misconception cue: hour-hand drift',
     diag_clock_hand_swap: 'Misconception cue: hour vs. minute hand',
     diag_tens_zero: 'Misconception cue: tens-place zero in partial products',
-    diag_add_not_mul: 'Misconception cue: multiplying vs. adding area sides',
+    diag_add_not_mul: 'Added the factors instead of multiplying',
+    diag_wrong_operation: 'Used a different operation',
+    diag_group_count: 'Check the number and size of equal groups',
+    diag_zero_rule: 'Check what zero does in this operation',
     diag_area_perimeter_swap: 'Misconception cue: area vs. perimeter',
     diag_change_countup: 'Count-up making-change guide',
     diag_circuit_loop: 'Circuit loop / Ohm\u2019s Law cue',
@@ -185,6 +240,14 @@
     steps_shown: 'Showed step-by-step work (Math Studio)',
     tools: 'Concrete visual model tool (Math Studio)',
     teacher_modeled: 'Modeled live in Math Teach Studio',
+    math_hint: 'Used a math hint',
+    math_retrieval: 'Started with the answer covered',
+    math_independent: 'Independent on the first try',
+    math_prompted: 'Correct with a prompt',
+    math_corrected: 'Corrected on return',
+    math_retained: 'Retained on review',
+    math_transferred: 'Transferred to a new problem',
+    math_pending: 'Not yet correct',
     firm_up: '1-minute firm-up review fact',
     fraction_bars: 'Fraction Bars Studio (visual equivalence)',
     bar_model: 'Word-Problem Schema Studio (bar model)',
@@ -202,9 +265,83 @@
     flagged_during_echo: 'Flagged tricky word in Echo Reading',
     sentence_routine: 'Sentence Building Studio (syntax routine)',
     morpheme_tiles: 'Morphology Studio (color-coded morpheme tiles)',
+    lookback_used: 'Passage look-back hint',
+    rule_card_used: 'Rule card shown',
+    transfer_recheck: 'Delayed transfer check',
+    step_down_rescue: 'In-packet step-down rescue',
     delayed_return: 'Live Studio (delayed-return review item)',
     offline_quiz: 'Air-gapped Offline Student Quiz (exit ticket)',
+    hint_1: 'Guided hint (stage 1)',
+    hint_2: 'Worked hint (stage 2)',
+    hint_3: 'Full worked model (stage 3)',
   };
+
+  var GUIDED_MATH_STEPS = {
+    1: { name: 'Make-10 & Early Number Jumps', studioHref: 'packets-math-teach.html', studioLabel: 'Math Facts Studio' },
+    2: { name: 'Tens, Ones & Place-Value Trading', studioHref: 'packets-place-value-teach.html', studioLabel: 'Place Value & Regrouping Studio' },
+    3: { name: 'Open Number-Line Addition & Subtraction', studioHref: 'packets-number-line-teach.html', studioLabel: 'Open Number Lines & Integers Studio' },
+    4: { name: 'Three-Digit Place Value & Hundreds Trading', studioHref: 'packets-place-value-teach.html', studioLabel: 'Place Value & Regrouping Studio' },
+    5: { name: 'Multiplication Arrays & Equal Groups', studioHref: 'packets-area-model-teach.html', studioLabel: 'Multiplication Area-Model Studio' },
+    6: { name: 'Partial Products & Area Models', studioHref: 'packets-area-model-teach.html', studioLabel: 'Multiplication Area-Model Studio' },
+    7: { name: 'Unit Fractions & Equivalent Fraction Bars', studioHref: 'packets-fraction-teach.html', studioLabel: 'Fraction Comparison & Equivalence Studio' },
+    8: { name: 'Comparing & Adding Fractions Visually', studioHref: 'packets-fraction-teach.html', studioLabel: 'Fraction Comparison & Equivalence Studio' },
+    9: { name: 'Analog Clocks, Elapsed Time & Fraction Lines', studioHref: 'packets-time-teach.html', studioLabel: 'Analog Clock & Elapsed Time Studio' },
+    10: { name: 'Balance-Scale 1- & 2-Step Equations', studioHref: 'packets-balance-teach.html', studioLabel: 'Balance-Scale Equations Studio' },
+    11: { name: 'HS RTI 1: Signed Integers & Rational Fractions', studioHref: 'packets-number-line-teach.html', studioLabel: 'Open Number Lines & Integers Studio' },
+    12: { name: 'HS RTI 2: Expressions, Order of Operations & Distributive Property', studioHref: 'packets-area-model-teach.html', studioLabel: 'Multiplication Area-Model Studio' },
+    13: { name: 'HS RTI 3: Multi-Step Linear Equations', studioHref: 'packets-balance-teach.html', studioLabel: 'Balance-Scale Equations Studio' },
+    14: { name: 'HS RTI 4: Slope, Intercepts & Linear Graphing', studioHref: 'packets-balance-teach.html', studioLabel: 'Balance-Scale Equations Studio' },
+    15: { name: 'HS RTI 5: Systems of Linear Equations', studioHref: 'packets-balance-teach.html', studioLabel: 'Balance-Scale Equations Studio' },
+    16: { name: 'HS RTI 6: Exponents, Radicals & Scientific Notation', studioHref: 'packets-math-studio.html', studioLabel: 'Math Intervention Studio' },
+    17: { name: 'HS RTI 7: Quadratics, Factoring & Vertex/Roots', studioHref: 'packets-math-studio.html', studioLabel: 'Math Intervention Studio' },
+    18: { name: 'HS RTI 8: Geometry, Pythagorean Theorem & Right-Triangle Trig', studioHref: 'packets-math-studio.html', studioLabel: 'Math Intervention Studio' },
+    19: { name: 'HS RTI 9: Data, Statistics & Probability', studioHref: 'packets-math-studio.html', studioLabel: 'Math Intervention Studio' },
+    20: { name: 'HS RTI 10: SAT / PSAT Math Passport & Problem-Solving Readiness', studioHref: 'packets-math-studio.html', studioLabel: 'Math Intervention Studio' },
+  };
+
+  function isMathPathwayActivity(act) {
+    var low = String(act || '').trim().toLowerCase();
+    return low === 'guided_math_pathway' || low === 'math_pathway' || low === 'math_pathway_story' || low === 'hs_rti_problem';
+  }
+
+  function isMathPathwaySession(s) {
+    if (!s || typeof s !== 'object') return false;
+    var act = String(s.activity || '').trim().toLowerCase();
+    if (isMathPathwayActivity(act)) return true;
+    var pid = String(s.packetId || '');
+    if (/^(?:guided-math-pathway|hs-math-rti)(?:$|[-_])/i.test(pid)) return true;
+    var dom = String(s.domain || '').trim().toLowerCase();
+    var title = String(s.title || '');
+    if (dom === 'math' && (Number(s.pathwayStep) > 0 || Number(s.currentStep) > 0 || /math\s*pathway|hs\s*math\s*rti/i.test(title))) return true;
+    if (/guided\s+math\s+pathway|hs\s+math\s+rti/i.test(title)) return true;
+    return false;
+  }
+
+  function extractMathPathwayStep(it, s) {
+    var direct = it && Number(it.step);
+    if (isFinite(direct) && direct >= 1 && direct <= 20) return Math.round(direct);
+    var probes = [
+      it && it.itemId,
+      it && it.missedSound,
+      it && it.missed_sound,
+      it && it.target,
+      it && it.word,
+      s && s.packetId,
+      s && s.title,
+    ];
+    for (var i = 0; i < probes.length; i++) {
+      var raw = String(probes[i] || '');
+      if (!raw) continue;
+      var m = /(?:^|[^a-z])(?:mp-s|step[_\s-]?)(\d{1,2})(?:$|[^0-9])/i.exec(raw);
+      if (m) {
+        var n = Number(m[1]);
+        if (n >= 1 && n <= 20) return n;
+      }
+    }
+    var sessStep = Number((s && (s.pathwayStep != null ? s.pathwayStep : s.currentStep)) || 0);
+    if (isFinite(sessStep) && sessStep >= 1 && sessStep <= 20) return Math.round(sessStep);
+    return 1;
+  }
 
   var CHOICE_PATHWAY_LABELS = {
     concept_sort: 'Concept Sort',
@@ -314,15 +451,69 @@
   }
 
   function parseMathFact(raw) {
-    var m = /^(\d{1,3})\s*([-+xX*/:\u2212\u00D7\u00F7])\s*(\d{1,3})$/.exec(String(raw || '').trim());
-    if (!m) return null;
-    var op = m[2] === '+' ? '+'
-      : (m[2] === '-' || m[2] === '\u2212') ? '-'
-      : (m[2] === 'x' || m[2] === 'X' || m[2] === '*' || m[2] === '\u00D7') ? 'x'
-      : '/';
-    var key = m[1] + op + m[3];
-    var turnaroundKey = (op === '+' || op === 'x') ? (m[3] + op + m[1]) : '';
-    return { text: m[0], a: m[1], b: m[3], op: op, key: key, turnaroundKey: turnaroundKey };
+    var s = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (!s || s.length > 80) return null;
+    // Standardize unicode minus and surrounding spaces for parsing while preserving display text
+    var cleanExpr = s
+      .replace(/[\u2013\u2014\u2212]/g, '-')
+      .replace(/\u00D7/g, 'x')
+      .replace(/\u00F7/g, '/');
+
+    // 1. Missing-operand equations: "__ + 8 = 14", "14 - __ = 8", "7 x ? = 56", "8 = 14 - __"
+    if (/(?:_{1,4}|\?)/.test(cleanExpr) && /=/.test(cleanExpr) && /\d/.test(cleanExpr)) {
+      var mOpMatch = /[+\-x*/:]/.exec(cleanExpr);
+      var mOp = mOpMatch ? (mOpMatch[0] === '*' ? 'x' : (mOpMatch[0] === ':' ? '/' : mOpMatch[0])) : '=';
+      var mKey = 'missing:' + cleanExpr.replace(/\s+/g, '').replace(/\?/g, '__').replace(/_{1,4}/g, '__').replace(/\*/g, 'x').replace(/:/g, '/');
+      return { text: s, a: '', b: '', op: mOp, key: mKey, turnaroundKey: '', kind: 'missing' };
+    }
+
+    // Helper for cleaning optional parens around a signed operand like (-5)
+    var cleanOpd = function (tok) {
+      var t = String(tok || '').trim();
+      if (t.charAt(0) === '(' && t.charAt(t.length - 1) === ')') t = t.slice(1, -1).trim();
+      return t.replace(/\s+/g, ' ');
+    };
+
+    // 2. Binary operation with fractions, mixed numbers, decimals, or signed integers.
+    // Operand token supports: optional parens, optional '-', mixed "1 1/2", fraction "3/4", decimal "3.25", integer "1248".
+    var opd = '(?:\\(\\s*-?(?:\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:\\.\\d+)?)\\s*\\)|-?(?:\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:\\.\\d+)?))';
+    // Match +, -, x, X, *, : first (safe with fractions that contain '/', no regex lookbehind for Safari/P33 parity)
+    var m1 = new RegExp('^(' + opd + ')\\s*([+xX*:])\\s*(' + opd + ')$').exec(cleanExpr);
+    if (!m1) {
+      // Subtraction: match binary '-' after a complete operand
+      m1 = new RegExp('^(' + opd + ')\\s*-(?![=])\\s*(' + opd + ')$').exec(cleanExpr);
+      if (m1) m1 = [m1[0], m1[1], '-', m1[2]];
+    }
+    if (!m1) {
+      // Division with '/' or ':' where neither side is a mixed/fraction (or explicit spaces around '/')
+      var numOnly = '(?:\\(\\s*-?\\d+(?:\\.\\d+)?\\s*\\)|-?\\d+(?:\\.\\d+)?)';
+      m1 = new RegExp('^(' + numOnly + ')\\s*([/:])\\s*(' + numOnly + ')$').exec(cleanExpr);
+    }
+    if (!m1) {
+      // Fraction division written with explicit spaces around '/': "5/6 / 1/2"
+      m1 = new RegExp('^(' + opd + ')\\s+([/:])\\s+(' + opd + ')$').exec(cleanExpr);
+    }
+    if (m1) {
+      var a = cleanOpd(m1[1]);
+      var rawOp = String(m1[2] || '').trim();
+      var b = cleanOpd(m1[3]);
+      var op = rawOp === '+' ? '+'
+        : rawOp === '-' ? '-'
+        : (rawOp === 'x' || rawOp === 'X' || rawOp === '*') ? 'x'
+        : '/';
+      var key = a + op + b;
+      var turnaroundKey = (op === '+' || op === 'x') && a !== b ? (b + op + a) : '';
+      return { text: s, a: a, b: b, op: op, key: key, turnaroundKey: turnaroundKey };
+    }
+
+    // 3. Algebraic / multi-step equations or multi-term numeric expressions (never silently drop missed check items)
+    if (/\d/.test(cleanExpr) && (/[=]/.test(cleanExpr) || /[+\-x*/]/.test(cleanExpr)) && !/[<>]/.test(cleanExpr)) {
+      if (/^[0-9a-zA-Z\s+\-x*/=().^%]+$/.test(cleanExpr)) {
+        var eKey = 'expr:' + cleanExpr.replace(/\s+/g, '').replace(/\*/g, 'x').toLowerCase();
+        return { text: s, a: '', b: '', op: /=/.test(cleanExpr) ? '=' : '+', key: eKey, turnaroundKey: '', kind: 'equation' };
+      }
+    }
+    return null;
   }
 
   var ITEM_SUPPORT_LABELS_LOWER = Object.create(null);
@@ -334,6 +525,17 @@
     if (own(ITEM_SUPPORT_LABELS, key)) return ITEM_SUPPORT_LABELS[key];
     var low = String(key || '').toLowerCase();
     if (own(ITEM_SUPPORT_LABELS_LOWER, low)) return ITEM_SUPPORT_LABELS_LOWER[low];
+    var mi = typeof root !== 'undefined' && root && root.AlloPacketMathInstruction;
+    if (mi && /^diag_/.test(low)) {
+      if (typeof mi.resolveDiagCoaching === 'function') {
+        var cCoach = mi.resolveDiagCoaching(low);
+        if (cCoach && cCoach.label) return 'Misconception cue: ' + cCoach.label;
+      }
+      if (mi.DIAG_ALIASES && own(mi.DIAG_ALIASES, low)) {
+        var canonLow = String(mi.DIAG_ALIASES[low] || '').toLowerCase();
+        if (own(ITEM_SUPPORT_LABELS_LOWER, canonLow)) return ITEM_SUPPORT_LABELS_LOWER[canonLow];
+      }
+    }
     if (/^(?:bilingual_|lang_|home_lang_)/.test(low)) return 'Home-language support';
     if (/^lab_/.test(low)) {
       var labPart = low.slice(4).replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -764,6 +966,12 @@
     var mathMasteredMap = Object.create(null);
     var mathMasteredList = [];
     var mathBlocked = Object.create(null);
+    var mathFactDiags = Object.create(null);
+    var mathStudioCheckAcc = {
+      students: [], seenStu: Object.create(null), total: 0, correct: 0, helped: 0,
+      items: [], seenItem: Object.create(null), skills: Object.create(null),
+      tiers: Object.create(null), diags: Object.create(null), strands: Object.create(null),
+    };
 
     var nwfAcc = { students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], accs: [], latestCls: null, latestAcc: null, latestChron: null };
     var lnfAcc = { students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], accs: [], latestLpm: null, latestAcc: null, latestChron: null };
@@ -791,6 +999,45 @@
     var lifeAcc = { students: [], seenStu: Object.create(null), errors: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
     var choiceAcc = { students: [], seenStu: Object.create(null), errors: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
     var numSenseAcc = { students: [], seenStu: Object.create(null), errors: 0, items: [], seenItem: Object.create(null), measures: Object.create(null) };
+    var morphAcc = { students: [], seenStu: Object.create(null), total: 0, firstTry: 0, errors: 0, ruleCards: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
+    var compAcc = { students: [], seenStu: Object.create(null), total: 0, firstTry: 0, errors: 0, lookbacks: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
+    var gramAcc = { students: [], seenStu: Object.create(null), total: 0, firstTry: 0, errors: 0, ruleCards: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
+    var hsPlaceAcc = { students: [], seenStu: Object.create(null), sessions: 0, wsZ1Total: 0, wsZ1Right: 0, wsTotal: 0, wsRight: 0, grTotal: 0, grRight: 0, cpTotal: 0, cpRight: 0 };
+    var visualMathAcc = { students: [], seenStu: Object.create(null), total: 0, firstTry: 0, errors: 0, scaffolds: 0, items: [], seenItem: Object.create(null), routines: Object.create(null) };
+    var mathStudioAcc = { students: [], seenStu: Object.create(null), total: 0, helped: 0, items: [], seenItem: Object.create(null), matKinds: Object.create(null), skills: Object.create(null) };
+    var visualPracticeAcc = { students: [], seenStu: Object.create(null), total: 0, firstTry: 0, errors: 0, hints: 0, items: [], seenItem: Object.create(null), forms: Object.create(null) };
+    var hsMathPlaceAcc = {
+      students: [], seenStu: Object.create(null), sessions: 0,
+      adaptive: false, hsReadyHint: false,
+      ratTotal: 0, ratRight: 0, ratZ1Total: 0, ratZ1Right: 0, ratZ3Total: 0, ratZ3Right: 0, ratHsTotal: 0, ratHsRight: 0,
+      algTotal: 0, algRight: 0, algZ1Total: 0, algZ1Right: 0, algZ3Total: 0, algZ3Right: 0, algHsTotal: 0, algHsRight: 0,
+      geoTotal: 0, geoRight: 0, geoZ1Total: 0, geoZ1Right: 0, geoZ3Total: 0, geoZ3Right: 0, geoHsTotal: 0, geoHsRight: 0,
+      summaryTracks: Object.create(null),
+      diags: Object.create(null),
+      missed: [], seenMissed: Object.create(null),
+    };
+    var makeSecMathAcc = function (strandKey, studioHref, studioName, label) {
+      return {
+        strandKey: strandKey, studioHref: studioHref, studioName: studioName, label: label,
+        students: [], seenStu: Object.create(null), total: 0, firstTry: 0, errors: 0,
+        rescues: 0, guidedPasses: 0, transferPasses: 0, scaffolds: 0,
+        units: Object.create(null), diags: Object.create(null),
+        items: [], seenItem: Object.create(null),
+      };
+    };
+    var secMathAcc = {
+      math_sec_rational: makeSecMathAcc('rational_ops', 'packets-number-line-teach.html', 'Open Number-Line Studio', 'Grades 6\u201312 Rational Numbers & Operations'),
+      math_sec_algebra: makeSecMathAcc('proportions_algebra', 'packets-balance-teach.html', 'Balance-Scale Equations Studio', 'Grades 6\u201312 Proportional Reasoning & Linear Algebra'),
+      math_sec_geometry: makeSecMathAcc('geometry_data', 'packets-math-routines.html', 'Visual Math Lessons', 'Grades 6\u201312 Linear Relationships, Geometry & Data'),
+    };
+    var mathPathwayAcc = {
+      students: [], seenStu: Object.create(null),
+      total: 0, firstTry: 0, errors: 0, hints: 0, hsRtiCount: 0,
+      latestStep: 0, latestChron: null,
+      stepCounts: Object.create(null), stepMisses: Object.create(null),
+      needsTeacherSteps: [], seenNeedsStep: Object.create(null),
+      items: [], seenItem: Object.create(null),
+    };
 
     function addStudentCode(bucket, label) {
       var code = String(label || '').trim();
@@ -831,6 +1078,7 @@
         var chron = sessionChronKey(s, sessionOrder);
         var cbmKind = cbmKindOfSession(s);
         var isAudio = isAudioCompanionSession(s);
+        var isMathPathSess = isMathPathwaySession(s);
 
         if (cbmKind === 'nwf' || cbmKind === 'lnf' || cbmKind === 'ran' || cbmKind === 'orf' || cbmKind === 'maze') {
           var metrics = extractCbmMetrics(s);
@@ -980,9 +1228,62 @@
         }
 
         (s.items || []).forEach(function (it) {
-          if (!it || it.practice || !it.attempted) return;
-          var act = String(it.activity || '');
+          if (!it) return;
+          var rawAct = String(it.activity || '');
+          var rawTk = String(it.teachKind || it.teach_kind || '').toLowerCase();
+          if (isMathPathSess && (rawAct.toLowerCase() === 'pathway_needs_teacher' || rawTk === 'needs_teacher')) {
+            var ntStep = extractMathPathwayStep(it, s);
+            addStudentCode(mathPathwayAcc, studentLabel);
+            if (!mathPathwayAcc.seenNeedsStep[ntStep]) {
+              mathPathwayAcc.seenNeedsStep[ntStep] = true;
+              mathPathwayAcc.needsTeacherSteps.push(ntStep);
+            }
+            mathPathwayAcc.stepMisses[ntStep] = (mathPathwayAcc.stepMisses[ntStep] || 0) + 1;
+            if (isLaterChron(chron, mathPathwayAcc.latestChron)) {
+              mathPathwayAcc.latestChron = chron;
+              mathPathwayAcc.latestStep = ntStep;
+            }
+            var ntLabel = String(it.word || it.target || ('Step ' + ntStep)).trim().slice(0, 60);
+            var ntKey = ntLabel.toLowerCase();
+            if (ntLabel && !mathPathwayAcc.seenItem[ntKey] && mathPathwayAcc.items.length < maxMissed) {
+              mathPathwayAcc.seenItem[ntKey] = true;
+              mathPathwayAcc.items.push(ntLabel);
+            }
+            return;
+          }
+          if (it.practice || !it.attempted) return;
+          var act = rawAct;
           var masteredOnItem = !!(it.firstTry && it.correct);
+
+          if (isMathPathwayActivity(act) || (isMathPathSess && /^manip_/i.test(act))) {
+            var mpStep = extractMathPathwayStep(it, s);
+            addStudentCode(mathPathwayAcc, studentLabel);
+            mathPathwayAcc.total += 1;
+            mathPathwayAcc.stepCounts[mpStep] = (mathPathwayAcc.stepCounts[mpStep] || 0) + 1;
+            if (act.toLowerCase() === 'hs_rti_problem' || mpStep >= 11) mathPathwayAcc.hsRtiCount += 1;
+            if (isLaterChron(chron, mathPathwayAcc.latestChron) || !mathPathwayAcc.latestStep) {
+              mathPathwayAcc.latestChron = chron;
+              mathPathwayAcc.latestStep = mpStep;
+            }
+            if (masteredOnItem) {
+              mathPathwayAcc.firstTry += 1;
+            } else {
+              mathPathwayAcc.errors += 1;
+              mathPathwayAcc.stepMisses[mpStep] = (mathPathwayAcc.stepMisses[mpStep] || 0) + 1;
+              var mpLabel = String(it.word || it.target || ('Step ' + mpStep)).trim().slice(0, 60);
+              var mpKey = mpLabel.toLowerCase();
+              if (mpLabel && !mathPathwayAcc.seenItem[mpKey] && mathPathwayAcc.items.length < maxMissed) {
+                mathPathwayAcc.seenItem[mpKey] = true;
+                mathPathwayAcc.items.push(mpLabel);
+              }
+            }
+            var mpSup = parseRawSupportsMap(it.supports);
+            if (Number(mpSup.hint) > 0 || Number(mpSup.hint_1) > 0 || Number(mpSup.hint_2) > 0 || Number(mpSup.hint_3) > 0
+              || Number(mpSup.workedexample) > 0 || Number(mpSup.math_hint) > 0 || Number(it.helpLevel) > 0) {
+              mathPathwayAcc.hints += 1;
+            }
+            return;
+          }
 
           if (act === 'word_reading_cat') {
             var cw = String(it.word || it.target || '').trim().toLowerCase();
@@ -1008,6 +1309,12 @@
           }
 
           if (/^math_(?:computation|ccc|rehearsal)$/i.test(act)) {
+            var mfSup = parseRawSupportsMap(it.supports);
+            Object.keys(mfSup).forEach(function (dk) {
+              if (dk === 'diag_sign_error' || dk === 'diag_frac_add_den' || dk === 'diag_decimal_place' || dk === 'diag_eq_inverse') {
+                mathFactDiags[dk] = (mathFactDiags[dk] || 0) + Number(mfSup[dk] || 1);
+              }
+            });
             var mf = parseMathFact(it.word);
             if (!mf) return;
             if (!masteredOnItem) {
@@ -1024,7 +1331,39 @@
             return;
           }
 
-          if (/^vocab_/i.test(act)) {
+          if (act === 'math_studio_check') {
+            addStudentCode(mathStudioCheckAcc, studentLabel);
+            mathStudioCheckAcc.total += 1;
+            var mscSupStr = String(it.supports || '');
+            var mscSup = parseRawSupportsMap(mscSupStr);
+            Object.keys(mscSup).forEach(function (dk) {
+              if (dk.indexOf('diag_') === 0) {
+                mathStudioCheckAcc.diags[dk] = (mathStudioCheckAcc.diags[dk] || 0) + Number(mscSup[dk] || 1);
+              }
+            });
+            var mscSkillMatch = /(?:^|;)\s*skill:([A-Za-z0-9_-]{1,50})(?:;|$)/i.exec(mscSupStr);
+            var mscTierMatch = /(?:^|;)\s*tier:([a-z]{1,24})(?:;|$)/i.exec(mscSupStr);
+            var mscSkill = String(it.skillId || s.skillId || (mscSkillMatch ? mscSkillMatch[1] : '')).trim();
+            var mscTier = String(s.masteryTier || (mscTierMatch ? mscTierMatch[1] : '')).trim().toLowerCase();
+            var mscStrand = String(s.studioStrand || '').trim();
+            if (mscSkill) mathStudioCheckAcc.skills[mscSkill] = (mathStudioCheckAcc.skills[mscSkill] || 0) + 1;
+            if (mscTier) mathStudioCheckAcc.tiers[mscTier] = (mathStudioCheckAcc.tiers[mscTier] || 0) + 1;
+            if (mscStrand) mathStudioCheckAcc.strands[mscStrand] = (mathStudioCheckAcc.strands[mscStrand] || 0) + 1;
+            var mscHelped = !it.correct || it.flag === 'prompted' || /(?:^|;)\s*prompted(?:;|$)/i.test(mscSupStr);
+            if (it.correct && !mscHelped) mathStudioCheckAcc.correct += 1;
+            if (mscHelped) {
+              mathStudioCheckAcc.helped += 1;
+              var mscLbl = String(it.word || it.target || 'Studio check item').trim().slice(0, 80);
+              var mscKey = mscLbl.toLowerCase();
+              if (mscLbl && !mathStudioCheckAcc.seenItem[mscKey] && mathStudioCheckAcc.items.length < maxMissed) {
+                mathStudioCheckAcc.seenItem[mscKey] = true;
+                mathStudioCheckAcc.items.push(mscLbl);
+              }
+            }
+            return;
+          }
+
+          if (/^vocab_/i.test(act) || act === 'cognate_match') {
             var vw = String(it.word || it.target || '').trim();
             if (!vw) return;
             var vk = vw.toLowerCase();
@@ -1086,7 +1425,14 @@
           if (isWordSoundsActivity(act, reader)) {
             // 2026-12-07: a made-up follow-up word ("shib") checks a taught sound; it is never a word to practice or review.
             if (it.transferType === 'made-up') return;
-            var ww = String(it.word || it.target || '').trim();
+            var wwRaw = String(it.word || '').trim();
+            var tgtRaw = String(it.target || '').trim();
+            var ww = /^[a-z]{2,16}$/i.test(wwRaw) ? wwRaw
+              : (/^[a-z]{2,16}$/i.test(tgtRaw) ? tgtRaw : '');
+            if (!ww && (act === 'contrast_warmup' || act === 'decodable_transfer' || act === 'heart_words' || act === 'word_chain' || act === 'sound_box_dictation')) {
+              var tokM = /[a-z]{2,16}/i.exec(tgtRaw || wwRaw);
+              if (tokM) ww = tokM[0];
+            }
             if (!ww || !/^[a-z]{2,16}$/i.test(ww)) return;
             var wk = ww.toLowerCase();
             if (!masteredOnItem) {
@@ -1100,6 +1446,274 @@
               var wok = bumpEntry(wsMasteredMap, wsMasteredList, wk, wk, wsOkSeen, studentKey);
               wok.successes += 1;
             }
+            return;
+          }
+
+          if (/^morph_/i.test(act)) {
+            addStudentCode(morphAcc, studentLabel);
+            morphAcc.total += 1;
+            if (masteredOnItem) morphAcc.firstTry += 1;
+            else {
+              morphAcc.errors += 1;
+              morphAcc.acts[act] = (morphAcc.acts[act] || 0) + 1;
+              var mLabel = String(it.word || it.target || act).trim().slice(0, 60);
+              var mKey = mLabel.toLowerCase();
+              if (mLabel && !morphAcc.seenItem[mKey] && morphAcc.items.length < maxMissed) {
+                morphAcc.seenItem[mKey] = true;
+                morphAcc.items.push(mLabel);
+              }
+            }
+            var mSup = parseRawSupportsMap(it.supports);
+            if (Number(mSup.rule_card_used) > 0 || Number(mSup.rulecard) > 0) morphAcc.ruleCards += 1;
+            return;
+          }
+
+          if (act === 'comp_passage_item' || act === 'comp_evidence_click' || act === 'comp_organizer') {
+            addStudentCode(compAcc, studentLabel);
+            compAcc.total += 1;
+            if (masteredOnItem) compAcc.firstTry += 1;
+            else {
+              compAcc.errors += 1;
+              compAcc.acts[act] = (compAcc.acts[act] || 0) + 1;
+              var cLabel = String(it.word || it.target || act).trim().slice(0, 60);
+              var cKey = cLabel.toLowerCase();
+              if (cLabel && !compAcc.seenItem[cKey] && compAcc.items.length < maxMissed) {
+                compAcc.seenItem[cKey] = true;
+                compAcc.items.push(cLabel);
+              }
+            }
+            var cSup = parseRawSupportsMap(it.supports);
+            if (Number(cSup.lookback_used) > 0 || Number(cSup.lookback) > 0) compAcc.lookbacks += 1;
+            return;
+          }
+
+          if (/^gram_/i.test(act)) {
+            addStudentCode(gramAcc, studentLabel);
+            gramAcc.total += 1;
+            if (masteredOnItem) gramAcc.firstTry += 1;
+            else {
+              gramAcc.errors += 1;
+              gramAcc.acts[act] = (gramAcc.acts[act] || 0) + 1;
+              var gLabel = String(it.word || it.target || act).trim().slice(0, 60);
+              var gKey = gLabel.toLowerCase();
+              if (gLabel && !gramAcc.seenItem[gKey] && gramAcc.items.length < maxMissed) {
+                gramAcc.seenItem[gKey] = true;
+                gramAcc.items.push(gLabel);
+              }
+            }
+            var gSup = parseRawSupportsMap(it.supports);
+            if (Number(gSup.rule_card_used) > 0 || Number(gSup.rulecard) > 0) gramAcc.ruleCards += 1;
+            return;
+          }
+
+          if (act === 'hs_placement_item') {
+            addStudentCode(hsPlaceAcc, studentLabel);
+            var idLow = String(it.itemId || '').toLowerCase();
+            var wLow = String(it.word || '').toLowerCase();
+            if (/^ws_|^pl-ws-|word_study|morph/.test(idLow) || /^(ws|word_study)/.test(wLow)) {
+              hsPlaceAcc.wsTotal += 1;
+              if (it.correct) hsPlaceAcc.wsRight += 1;
+              if (/z1|bridge/.test(idLow + ' ' + wLow)) {
+                hsPlaceAcc.wsZ1Total += 1;
+                if (it.correct) hsPlaceAcc.wsZ1Right += 1;
+              }
+            } else if (/^gr_|^pl-gr-|gram/.test(idLow) || /^gr/.test(wLow)) {
+              hsPlaceAcc.grTotal += 1;
+              if (it.correct) hsPlaceAcc.grRight += 1;
+            } else {
+              hsPlaceAcc.cpTotal += 1;
+              if (it.correct) hsPlaceAcc.cpRight += 1;
+            }
+            return;
+          }
+
+          if (act === 'math_placement_item') {
+            addStudentCode(hsMathPlaceAcc, studentLabel);
+            if (/adaptive|mst/i.test(String(s.form || '')) || s.adaptive === true) hsMathPlaceAcc.adaptive = true;
+            var mpSup = parseRawSupportsMap(it.supports);
+            if (Number(mpSup.adaptive) > 0 || Number(mpSup.mst) > 0 || Number(mpSup.mst_adaptive) > 0) hsMathPlaceAcc.adaptive = true;
+            var mpId = String(it.itemId || '').toLowerCase();
+            var mpW = String(it.word || '').toLowerCase();
+            var isHs = /_(?:9|10)$/.test(mpId) || /\b(?:hs_ceiling|hs_stretch)\b/.test(mpId + ' ' + mpW) || Number(mpSup.hs_ceiling_item) > 0;
+            var isZ1 = !isHs && (/z1|bridge/.test(mpId) || /z1|bridge/.test(mpW) || /_[123]$/.test(mpId));
+            var isZ3 = isHs || (!isZ1 && (/z3|stretch/.test(mpId) || /z3|stretch/.test(mpW) || /_[78]$/.test(mpId)));
+            if (/^ms_rat_|rational/.test(mpId) || /^ms_rat/.test(mpW)) {
+              hsMathPlaceAcc.ratTotal += 1;
+              if (it.correct) hsMathPlaceAcc.ratRight += 1;
+              if (isHs) { hsMathPlaceAcc.ratHsTotal += 1; if (it.correct) hsMathPlaceAcc.ratHsRight += 1; }
+              if (isZ1) { hsMathPlaceAcc.ratZ1Total += 1; if (it.correct) hsMathPlaceAcc.ratZ1Right += 1; }
+              else if (isZ3) { hsMathPlaceAcc.ratZ3Total += 1; if (it.correct) hsMathPlaceAcc.ratZ3Right += 1; }
+            } else if (/^ms_alg_|alg|prop/.test(mpId) || /^ms_alg/.test(mpW)) {
+              hsMathPlaceAcc.algTotal += 1;
+              if (it.correct) hsMathPlaceAcc.algRight += 1;
+              if (isHs) { hsMathPlaceAcc.algHsTotal += 1; if (it.correct) hsMathPlaceAcc.algHsRight += 1; }
+              if (isZ1) { hsMathPlaceAcc.algZ1Total += 1; if (it.correct) hsMathPlaceAcc.algZ1Right += 1; }
+              else if (isZ3) { hsMathPlaceAcc.algZ3Total += 1; if (it.correct) hsMathPlaceAcc.algZ3Right += 1; }
+            } else {
+              hsMathPlaceAcc.geoTotal += 1;
+              if (it.correct) hsMathPlaceAcc.geoRight += 1;
+              if (isHs) { hsMathPlaceAcc.geoHsTotal += 1; if (it.correct) hsMathPlaceAcc.geoHsRight += 1; }
+              if (isZ1) { hsMathPlaceAcc.geoZ1Total += 1; if (it.correct) hsMathPlaceAcc.geoZ1Right += 1; }
+              else if (isZ3) { hsMathPlaceAcc.geoZ3Total += 1; if (it.correct) hsMathPlaceAcc.geoZ3Right += 1; }
+            }
+            var mpMi = typeof root !== 'undefined' && root && root.AlloPacketMathInstruction;
+            Object.keys(mpSup).forEach(function (dk) {
+              if (dk.indexOf('diag_') !== 0) return;
+              var canonDk = (mpMi && typeof mpMi.canonicalDiagCode === 'function') ? (mpMi.canonicalDiagCode(dk) || dk) : dk;
+              hsMathPlaceAcc.diags[canonDk] = (hsMathPlaceAcc.diags[canonDk] || 0) + Number(mpSup[dk] || 1);
+            });
+            if (it.diag && typeof it.diag === 'string' && it.diag.indexOf('diag_') === 0) {
+              var cDirect = (mpMi && typeof mpMi.canonicalDiagCode === 'function') ? (mpMi.canonicalDiagCode(it.diag) || it.diag) : it.diag;
+              hsMathPlaceAcc.diags[cDirect] = (hsMathPlaceAcc.diags[cDirect] || 0) + 1;
+            }
+            if (!it.correct) {
+              var mpLbl = String(it.word || it.itemId || '').trim().slice(0, 60);
+              var mpKey = mpLbl.toLowerCase();
+              if (mpLbl && !hsMathPlaceAcc.seenMissed[mpKey] && hsMathPlaceAcc.missed.length < maxMissed) {
+                hsMathPlaceAcc.seenMissed[mpKey] = true;
+                hsMathPlaceAcc.missed.push(mpLbl);
+              }
+            }
+            return;
+          }
+
+          if (act === 'math_placement_summary') {
+            addStudentCode(hsMathPlaceAcc, studentLabel);
+            hsMathPlaceAcc.sessions += 1;
+            var mpsSup = parseRawSupportsMap(it.supports);
+            if (Number(mpsSup.adaptive) > 0 || Number(mpsSup.mst) > 0 || Number(mpsSup.mst_adaptive) > 0) hsMathPlaceAcc.adaptive = true;
+            if (Number(mpsSup.hsready) > 0 || Number(mpsSup.hs_ready) > 0) hsMathPlaceAcc.hsReadyHint = true;
+            var mpsMi = typeof root !== 'undefined' && root && root.AlloPacketMathInstruction;
+            Object.keys(mpsSup).forEach(function (dk) {
+              if (dk.indexOf('diag_') !== 0) return;
+              var canonDk = (mpsMi && typeof mpsMi.canonicalDiagCode === 'function') ? (mpsMi.canonicalDiagCode(dk) || dk) : dk;
+              hsMathPlaceAcc.diags[canonDk] = (hsMathPlaceAcc.diags[canonDk] || 0) + Number(mpsSup[dk] || 1);
+            });
+            var mpsResp = Array.isArray(it.responses) ? it.responses : [];
+            var mpsTok = String(mpsResp[mpsResp.length - 1] || '').trim();
+            mpsTok.split(';').forEach(function (part) {
+              var tr = part.trim();
+              if (!tr) return;
+              if (/^(?:adaptive(?:[:=](?:1|true|yes))?|mode[:=]adaptive|mst(?:[:=](?:1|true|yes))?)$/i.test(tr)) {
+                hsMathPlaceAcc.adaptive = true;
+                return;
+              }
+              if (/^hs[_-]?ready(?:[:=](?:1|true|yes))?$/i.test(tr)) {
+                hsMathPlaceAcc.hsReadyHint = true;
+                return;
+              }
+              var dm = /^(diag_[a-z0-9_]+)(?:[:=](\d+))?$/i.exec(tr);
+              if (dm) {
+                var cCode = (mpsMi && typeof mpsMi.canonicalDiagCode === 'function') ? (mpsMi.canonicalDiagCode(dm[1]) || dm[1].toLowerCase()) : dm[1].toLowerCase();
+                hsMathPlaceAcc.diags[cCode] = (hsMathPlaceAcc.diags[cCode] || 0) + (dm[2] ? Number(dm[2]) : 1);
+                return;
+              }
+              var pm = /^(rational_ops|proportions_algebra|geometry_data):(bridge|builder|stretch):(\d+)\/(\d+)/i.exec(tr);
+              if (pm) hsMathPlaceAcc.summaryTracks[pm[1].toLowerCase()] = pm[2].toLowerCase();
+            });
+            return;
+          }
+
+          if (act === 'math_sec_rational' || act === 'math_sec_algebra' || act === 'math_sec_geometry') {
+            var smA = secMathAcc[act];
+            addStudentCode(smA, studentLabel);
+            var smSup = parseRawSupportsMap(it.supports);
+            if (Number(smSup.step_down_rescue) > 0) smA.rescues += Number(smSup.step_down_rescue);
+            if (Number(smSup.guided_rescue_pass) > 0) smA.guidedPasses += Number(smSup.guided_rescue_pass);
+            if (Number(smSup.rescue_transfer_pass) > 0) smA.transferPasses += Number(smSup.rescue_transfer_pass);
+            if (Number(smSup.math_hint) > 0 || Number(smSup.hint) > 0 || Number(smSup.workedexample) > 0) smA.scaffolds += 1;
+            Object.keys(smSup).forEach(function (dk) {
+              if (dk.indexOf('diag_') === 0) smA.diags[dk] = (smA.diags[dk] || 0) + Number(smSup[dk] || 1);
+            });
+            var unitMatch = /(?:^|[^a-z0-9])(ms_(?:rat|alg|geo)_u(?:10|[1-9]))(?![0-9])/i.exec(String(it.itemId || s.packetId || it.word || ''));
+            if (unitMatch) {
+              var uKey = unitMatch[1].toLowerCase();
+              smA.units[uKey] = (smA.units[uKey] || 0) + 1;
+            }
+            if (it.part === 'teaching') return;
+            smA.total += 1;
+            if (masteredOnItem) smA.firstTry += 1;
+            else {
+              smA.errors += 1;
+              var smLbl = String(it.word || it.target || act).trim().slice(0, 80);
+              var smKey = smLbl.toLowerCase();
+              if (smLbl && !smA.seenItem[smKey] && smA.items.length < maxMissed) {
+                smA.seenItem[smKey] = true;
+                smA.items.push(smLbl);
+              }
+            }
+            return;
+          }
+
+          if (act === 'math_visual_routine' || (act === 'math_studio_worksheet' && String(s.form || '').toLowerCase() === 'math-routine')) {
+            addStudentCode(visualMathAcc, studentLabel);
+            visualMathAcc.total += 1;
+            var vmSup = parseRawSupportsMap(it.supports);
+            var vmHelped = Number(vmSup.math_hint) > 0 || Number(vmSup.math_prompted) > 0 || Number(vmSup.math_model) > 0 || Number(vmSup.hint) > 0;
+            if (vmHelped) visualMathAcc.scaffolds += 1;
+            if (masteredOnItem && !vmHelped) visualMathAcc.firstTry += 1;
+            else if (!masteredOnItem) {
+              visualMathAcc.errors += 1;
+              var vmLbl = String(it.word || it.target || 'Visual math item').trim().slice(0, 80);
+              var vmKey = vmLbl.toLowerCase();
+              if (vmLbl && !visualMathAcc.seenItem[vmKey] && visualMathAcc.items.length < maxMissed) {
+                visualMathAcc.seenItem[vmKey] = true;
+                visualMathAcc.items.push(vmLbl);
+              }
+            }
+            var rmMatch = /^math-([a-z][a-z0-9-]{0,57})$/.exec(String(s.packetId || ''));
+            if (rmMatch) visualMathAcc.routines[rmMatch[1]] = (visualMathAcc.routines[rmMatch[1]] || 0) + 1;
+            return;
+          }
+
+          if (act === 'math_visual_practice' || (act === 'math_studio_worksheet' && String(s.form || '').toLowerCase() === 'wordprob-teach')) {
+            addStudentCode(visualPracticeAcc, studentLabel);
+            visualPracticeAcc.total += 1;
+            var vpSup = parseRawSupportsMap(it.supports);
+            var vpHint = Number(vpSup.math_hint) > 0 || Number(vpSup.hint) > 0;
+            if (vpHint) visualPracticeAcc.hints += 1;
+            if (masteredOnItem) visualPracticeAcc.firstTry += 1;
+            else {
+              visualPracticeAcc.errors += 1;
+              var vpLbl = String(it.word || it.target || 'Math problem').trim().slice(0, 80);
+              var vpKey = vpLbl.toLowerCase();
+              if (vpLbl && !visualPracticeAcc.seenItem[vpKey] && visualPracticeAcc.items.length < maxMissed) {
+                visualPracticeAcc.seenItem[vpKey] = true;
+                visualPracticeAcc.items.push(vpLbl);
+              }
+            }
+            var vpForm = String(s.form || 'pv-practice').toLowerCase();
+            visualPracticeAcc.forms[vpForm] = (visualPracticeAcc.forms[vpForm] || 0) + 1;
+            return;
+          }
+
+          if (act === 'math_studio_worksheet') {
+            addStudentCode(mathStudioAcc, studentLabel);
+            mathStudioAcc.total += 1;
+            var msSup = parseRawSupportsMap(it.supports);
+            var msHelped = Number(msSup.help) > 0 || it.flag === 'asked_help' || !it.correct;
+            if (msHelped) {
+              mathStudioAcc.helped += 1;
+              var msLbl = String(it.word || it.target || 'Math Studio problem').trim().slice(0, 80);
+              var msKey = msLbl.toLowerCase();
+              if (msLbl && !mathStudioAcc.seenItem[msKey] && mathStudioAcc.items.length < maxMissed) {
+                mathStudioAcc.seenItem[msKey] = true;
+                mathStudioAcc.items.push(msLbl);
+              }
+            }
+            var mk = String(it.matKind || s.matKind || '').trim().toLowerCase();
+            if (!mk && it.supports) {
+              if (/fraction|strip/i.test(it.supports)) mk = 'fraction_bars';
+              else if (/base.?ten|place.?value|regroup|digit_col/i.test(it.supports)) mk = 'place_value';
+              else if (/area.?model|partial.?product|equal.?group/i.test(it.supports)) mk = 'area_model';
+              else if (/number.?line|jump|integer/i.test(it.supports)) mk = 'number_line';
+              else if (/balance|scale|equation/i.test(it.supports)) mk = 'balance_scale';
+              else if (/bar|tape|schema|story|word/i.test(it.supports)) mk = 'word_problem';
+              else if (/ten.?frame|counter|dot/i.test(it.supports)) mk = 'ten_frame';
+            }
+            if (mk) mathStudioAcc.matKinds[mk] = (mathStudioAcc.matKinds[mk] || 0) + 1;
+            var skId = String(s.skillId || it.skillId || '').trim();
+            if (skId) mathStudioAcc.skills[skId] = (mathStudioAcc.skills[skId] || 0) + 1;
             return;
           }
 
@@ -1330,6 +1944,36 @@
       };
     }
 
+    function resolveMathDiagStudio(diagCode, skillId, strand) {
+      var d = String(diagCode || '').toLowerCase();
+      var sk = String(skillId || '').toLowerCase();
+      var st = String(strand || '').toLowerCase();
+      if (d === 'diag_sign_error' || d === 'diag_wrong_direction' || d === 'diag_tick_count') {
+        return ['packets-number-line-teach.html', 'Open Number-Line Studio'];
+      }
+      if (d === 'diag_frac_add_den' || d === 'diag_added_denoms' || d === 'diag_whole_num_bias') {
+        return ['packets-fraction-teach.html', 'Fraction Comparison Studio'];
+      }
+      if (d === 'diag_decimal_place' || d === 'diag_regroup_carry' || d === 'diag_regroup_borrow' || d === 'diag_regroup_trade') {
+        return ['packets-place-value-teach.html', 'Place Value Teaching Studio'];
+      }
+      if (d === 'diag_eq_inverse' || d === 'diag_inverse_sign' || d === 'diag_forgot_divide') {
+        return ['packets-balance-teach.html', 'Balance-Scale Equations Studio'];
+      }
+      if (d === 'diag_area_partial' || d === 'diag_tens_zero' || d === 'diag_remainder_drop') {
+        return ['packets-area-model-teach.html', 'Area-Model Teaching Studio'];
+      }
+      if (d === 'diag_ratio_scale' || /ratio|rate|proport|percent/.test(sk) || /ratio|proport/.test(st)) {
+        return ['packets-math-secondary.html#strand=proportions_algebra', 'Grades 6\u201312 Interactive Math Studio'];
+      }
+      if (/fraction|frac/.test(sk) || /fraction/.test(st)) return ['packets-fraction-teach.html', 'Fraction Comparison Studio'];
+      if (/decimal|place|regroup|carry|borrow/.test(sk)) return ['packets-place-value-teach.html', 'Place Value Teaching Studio'];
+      if (/eq|algebra|balance|missing/.test(sk) || /algebra/.test(st)) return ['packets-balance-teach.html', 'Balance-Scale Equations Studio'];
+      if (/signed|integer|negat|number.?line/.test(sk)) return ['packets-number-line-teach.html', 'Open Number-Line Studio'];
+      if (/area|partial|remainder|divis/.test(sk)) return ['packets-area-model-teach.html', 'Area-Model Teaching Studio'];
+      return ['packets-math-studio.html', 'Math Intervention Studio'];
+    }
+
     if (mathMissedList.length) {
       var mathMissedFacts = mathMissedList.slice(0, maxMissed).map(function (r) { return r.display; });
       var mathReviewCap = Math.min(6, Math.max(3, Math.ceil(mathMissedFacts.length / 2)));
@@ -1337,6 +1981,13 @@
       var mathMixed = interleaveItems(mathMissedFacts, mathReviewFacts, 16);
       var mathMethod = mathReviewFacts.length >= 3 ? 'rehearsal' : 'ccc';
       var mathTitle = clipTitle((scope === 'group' ? 'Follow-up Math Facts: ' : 'Follow-up Math Facts - ') + who);
+      var topMathFactDiag = Object.keys(mathFactDiags).sort(function (a, b) {
+        return (mathFactDiags[b] - mathFactDiags[a]) || (a < b ? -1 : 1);
+      })[0] || '';
+      var mathDiagTarget = topMathFactDiag ? resolveMathDiagStudio(topMathFactDiag, '', '') : null;
+      var mathDiagHref = mathDiagTarget
+        ? (mathDiagTarget[0] + (mathDiagTarget[0].indexOf('#') >= 0 ? '&' : '#') + 'problems=' + encodeURIComponent(mathMissedFacts.slice(0, 8).join('\n')))
+        : '';
       targets.math_practice = {
         target: 'math_practice',
         name: 'Math Facts',
@@ -1348,6 +1999,10 @@
         missedCount: mathMissedFacts.length,
         reviewCount: mathReviewFacts.length,
         method: mathMethod,
+        topDiagnostic: topMathFactDiag || undefined,
+        diagnosticStudioHref: mathDiagHref || undefined,
+        diagnosticStudioLabel: mathDiagTarget ? ('Reteach live in ' + mathDiagTarget[1]) : undefined,
+        diagnosticNote: topMathFactDiag ? humanSupportLabel(topMathFactDiag) : undefined,
         draft: {
           kind: 'math_practice',
           title: mathTitle,
@@ -1357,6 +2012,8 @@
           method: mathMethod,
           teachMissed: true,
           repeatMissed: true,
+          topDiagnostic: topMathFactDiag || undefined,
+          diagnosticStudioHref: mathDiagHref || undefined,
         },
       };
     }
@@ -1780,11 +2437,27 @@
     if (numSenseAcc.errors > 0) {
       var topNum = topKey(numSenseAcc.measures) || 'quantity_discrimination';
       var numLabel = topNum === 'missing_number' ? 'Missing Number' : 'Quantity Discrimination';
+      var hasTwoDigitQd = numSenseAcc.items.some(function (x) { return /\b\d{2,}\b/.test(String(x || '')); });
+      var hasAlgMn = numSenseAcc.items.some(function (x) { return /[\u00D7\u00F7*/]|[a-z]/i.test(String(x || '')); });
+      var numBaseHref = topNum === 'missing_number'
+        ? (hasAlgMn ? 'packets-balance-teach.html' : 'packets-number-line-teach.html')
+        : (hasTwoDigitQd ? 'packets-place-value-teach.html' : 'packets-math-routines.html');
+      var numHashParts = [];
+      if (numSenseAcc.students.length) numHashParts.push('learners=' + encodeURIComponent(numSenseAcc.students.slice(0, 6).join(',')));
+      if (topNum === 'missing_number' && numSenseAcc.items.length) {
+        numHashParts.push('problems=' + encodeURIComponent(numSenseAcc.items.slice(0, 8).join('\n')));
+      }
+      var numHref = numHashParts.length ? (numBaseHref + '#' + numHashParts.join('&')) : numBaseHref;
+      var numStudioTitle = numBaseHref === 'packets-balance-teach.html' ? 'Balance-Scale Equations Studio'
+        : numBaseHref === 'packets-number-line-teach.html' ? 'Open Number-Line Studio'
+        : numBaseHref === 'packets-place-value-teach.html' ? 'Place Value Teaching Studio'
+        : 'Visual Math Lessons';
       targets.math_number_sense = {
         target: 'math_number_sense',
         name: 'Early Math Number Sense',
-        href: 'packets-check.html',
-        buttonLabel: scope === 'group' ? ('Open group ' + numLabel + ' check') : ('Open ' + numLabel + ' follow-up'),
+        href: numHref,
+        buttonLabel: scope === 'group' ? ('Reteach group in ' + numStudioTitle) : ('Reteach in ' + numStudioTitle),
+        recommendationBand: 'reteach',
         missedItems: numSenseAcc.items.slice(),
         reviewItems: [],
         items: numSenseAcc.items.slice(),
@@ -1792,15 +2465,625 @@
         reviewCount: 0,
         measure: topNum,
         studentCodes: numSenseAcc.students.slice(),
-        focusSummary: numLabel + ' (' + countWord(numSenseAcc.errors, 'missed item') + ')',
-        summaryLine: numLabel + ': ' + countWord(numSenseAcc.errors, 'item') + ' missed (' + countWord(numSenseAcc.students.length, 'student') + ').',
-        launchDetail: numLabel,
+        focusSummary: numLabel + ' (' + countWord(numSenseAcc.errors, 'missed item') + ') — reteach visually in ' + numStudioTitle,
+        summaryLine: numLabel + ': ' + countWord(numSenseAcc.errors, 'item') + ' missed (' + countWord(numSenseAcc.students.length, 'student') + ') — teach with visual models before re-checking.',
+        launchDetail: numStudioTitle,
         draft: {
           kind: 'math_number_sense',
           title: clipTitle('Follow-up ' + numLabel + ' - ' + who),
           measure: topNum,
+          recommendationBand: 'reteach',
           missedItems: numSenseAcc.items.slice(),
           studentCodes: numSenseAcc.students.slice(),
+        },
+      };
+    }
+
+    if (visualMathAcc.total > 0) {
+      var vmPct = Math.round((visualMathAcc.firstTry / visualMathAcc.total) * 100);
+      var vmHeavy = visualMathAcc.scaffolds >= Math.max(2, Math.ceil(visualMathAcc.total * 0.35));
+      var vmTier = (vmPct >= 85 && !vmHeavy) ? 'advance' : (vmPct >= 65 && !vmHeavy ? 'parallel' : 'reteach');
+      var topRoutine = topKey(visualMathAcc.routines);
+      var vmHash = [];
+      if (topRoutine) vmHash.push('routine=' + encodeURIComponent(topRoutine));
+      if (visualMathAcc.students.length) vmHash.push('learners=' + encodeURIComponent(visualMathAcc.students.slice(0, 6).join(',')));
+      var vmHref = vmTier === 'advance'
+        ? 'packets-math-studio.html'
+        : ('packets-math-routines.html' + (vmHash.length ? ('#' + vmHash.join('&')) : ''));
+      var vmAction = vmTier === 'advance'
+        ? 'Advance to the next Visual Math Lesson or Math Intervention Studio skill'
+        : (vmTier === 'reteach'
+          ? 'Reteach live with worked visual steps and fading prompts in Visual Math Lessons'
+          : 'Assign a parallel Fresh Numbers practice set on the same Visual Math Lesson');
+      targets.math_visual_routine = {
+        target: 'math_visual_routine',
+        name: 'Visual Math Lessons',
+        href: vmHref,
+        buttonLabel: vmTier === 'advance' ? 'Advance in Math Intervention Studio' : (vmTier === 'reteach' ? 'Reteach in Visual Math Lessons' : 'Open Parallel Visual Math Practice'),
+        recommendationBand: vmTier,
+        firstTryPct: vmPct,
+        scaffoldCount: visualMathAcc.scaffolds,
+        missedItems: visualMathAcc.items.slice(),
+        reviewItems: [],
+        items: visualMathAcc.items.length ? visualMathAcc.items.slice() : [vmPct + '% first-try accuracy'],
+        missedCount: visualMathAcc.errors,
+        reviewCount: 0,
+        routineId: topRoutine,
+        studentCodes: visualMathAcc.students.slice(),
+        focusSummary: vmAction + ' (' + vmPct + '% first-try)',
+        summaryLine: 'Visual Math Lessons (' + vmPct + '% first-try): ' + vmAction + '.',
+        launchDetail: vmAction,
+        draft: {
+          kind: 'math_visual_routine',
+          title: clipTitle('Follow-up Visual Math - ' + who),
+          recommendationBand: vmTier,
+          routineId: topRoutine,
+          missedItems: visualMathAcc.items.slice(),
+          studentCodes: visualMathAcc.students.slice(),
+        },
+      };
+    }
+
+    if (mathStudioAcc.total > 0) {
+      var msIndependent = Math.max(0, mathStudioAcc.total - mathStudioAcc.helped);
+      var msPct = Math.round((msIndependent / mathStudioAcc.total) * 100);
+      var msTier = msPct >= 85 ? 'advance' : (msPct >= 65 ? 'parallel' : 'reteach');
+      var topMat = topKey(mathStudioAcc.matKinds);
+      var topSkill = topKey(mathStudioAcc.skills);
+      var matStudioMap = {
+        fraction_bars: ['packets-fraction-teach.html', 'Fraction Comparison Studio'],
+        place_value: ['packets-place-value-teach.html', 'Place Value Teaching Studio'],
+        digit_columns: ['packets-place-value-teach.html', 'Place Value Teaching Studio'],
+        area_model: ['packets-area-model-teach.html', 'Area-Model Teaching Studio'],
+        equal_groups: ['packets-area-model-teach.html', 'Area-Model Teaching Studio'],
+        number_line: ['packets-number-line-teach.html', 'Open Number-Line Studio'],
+        balance_scale: ['packets-balance-teach.html', 'Balance-Scale Equations Studio'],
+        word_problem: ['packets-word-problem-teach.html', 'Word-Problem Schema Studio'],
+        ten_frame: ['packets-math-teach.html', 'Math Facts Studio'],
+      };
+      var msTargetPair = own(matStudioMap, topMat) ? matStudioMap[topMat] : ['packets-math-studio.html', 'Math Intervention Studio'];
+      var msParts = [];
+      if (msTier === 'reteach' && msTargetPair[0] !== 'packets-math-studio.html') {
+        if (mathStudioAcc.students.length) msParts.push('learners=' + encodeURIComponent(mathStudioAcc.students.slice(0, 6).join(',')));
+        if (mathStudioAcc.items.length) msParts.push('problems=' + encodeURIComponent(mathStudioAcc.items.slice(0, 8).join('\n')));
+      } else {
+        msParts.push('from=results');
+        if (topSkill) msParts.push('skill=' + encodeURIComponent(topSkill));
+        if (mathStudioAcc.students.length) msParts.push('learners=' + encodeURIComponent(mathStudioAcc.students.slice(0, 6).join(',')));
+      }
+      var msBase = msTier === 'reteach' ? msTargetPair[0] : 'packets-math-studio.html';
+      var msHref = msBase + (msParts.length ? ('#' + msParts.join('&')) : '');
+      var msAction = msTier === 'advance'
+        ? 'Advance to the next Math Intervention Studio skill'
+        : (msTier === 'reteach'
+          ? ('Reteach live with concrete models in ' + msTargetPair[1])
+          : 'Assign a fresh parallel version (A–F) in Math Intervention Studio');
+      targets.math_studio_worksheet = {
+        target: 'math_studio_worksheet',
+        name: 'Math Intervention Studio',
+        href: msHref,
+        buttonLabel: msTier === 'reteach' ? ('Reteach in ' + msTargetPair[1]) : (msTier === 'advance' ? 'Advance in Math Intervention Studio' : 'Open Parallel Math Studio Set'),
+        recommendationBand: msTier,
+        firstTryPct: msPct,
+        matKind: topMat,
+        skillId: topSkill,
+        missedItems: mathStudioAcc.items.slice(),
+        reviewItems: [],
+        items: mathStudioAcc.items.length ? mathStudioAcc.items.slice() : [msPct + '% independent'],
+        missedCount: mathStudioAcc.helped,
+        reviewCount: 0,
+        studentCodes: mathStudioAcc.students.slice(),
+        focusSummary: msAction + ' (' + msPct + '% independent)',
+        summaryLine: 'Math Intervention Studio (' + msPct + '% independent): ' + msAction + '.',
+        launchDetail: msAction,
+        draft: {
+          kind: 'math_studio_worksheet',
+          title: clipTitle('Follow-up Math Studio - ' + who),
+          recommendationBand: msTier,
+          matKind: topMat,
+          skillId: topSkill,
+          missedItems: mathStudioAcc.items.slice(),
+          studentCodes: mathStudioAcc.students.slice(),
+        },
+      };
+    }
+
+    if (mathStudioCheckAcc.total > 0) {
+      var mscPct = Math.round((mathStudioCheckAcc.correct / mathStudioCheckAcc.total) * 100);
+      var topMscSkill = topKey(mathStudioCheckAcc.skills);
+      var topMscTier = topKey(mathStudioCheckAcc.tiers);
+      var topMscDiag = topKey(mathStudioCheckAcc.diags);
+      var topMscStrand = topKey(mathStudioCheckAcc.strands);
+      var mscBand = (topMscTier === 'ready' || (mscPct >= 80 && mathStudioCheckAcc.helped === 0)) ? 'advance'
+        : ((topMscTier === 'reteach' || topMscTier === 'access' || mscPct < 60) ? 'reteach' : 'parallel');
+      var mscStudioPair = resolveMathDiagStudio(topMscDiag, topMscSkill, topMscStrand);
+      var mscBase = mscBand === 'reteach' ? mscStudioPair[0] : 'packets-math-studio.html';
+      var mscParts = [];
+      if (mscBase === 'packets-math-studio.html') {
+        mscParts.push('from=results');
+        if (topMscSkill) mscParts.push('skill=' + encodeURIComponent(topMscSkill));
+        if (mathStudioCheckAcc.students.length) mscParts.push('learners=' + encodeURIComponent(mathStudioCheckAcc.students.slice(0, 6).join(',')));
+      } else {
+        if (mathStudioCheckAcc.students.length) mscParts.push('learners=' + encodeURIComponent(mathStudioCheckAcc.students.slice(0, 6).join(',')));
+        if (mathStudioCheckAcc.items.length) mscParts.push('problems=' + encodeURIComponent(mathStudioCheckAcc.items.slice(0, 8).join('\n')));
+      }
+      var mscSep = mscBase.indexOf('#') >= 0 ? '&' : '#';
+      var mscHref = mscParts.length ? (mscBase + mscSep + mscParts.join('&')) : mscBase;
+      var mscAction = mscBand === 'advance'
+        ? 'Advance to the next Math Intervention Studio skill or mixed transfer'
+        : (mscBand === 'reteach'
+          ? ('Reteach live with concrete models in ' + mscStudioPair[1])
+          : 'Assign a parallel Series B review check in Math Intervention Studio');
+      var mscDiagText = topMscDiag ? (' \u00b7 Top cue: ' + humanSupportLabel(topMscDiag)) : '';
+      targets.math_studio_check = {
+        target: 'math_studio_check',
+        name: 'Math Intervention Studio Check',
+        href: mscHref,
+        buttonLabel: mscBand === 'reteach' ? ('Reteach in ' + mscStudioPair[1]) : (mscBand === 'advance' ? 'Advance in Math Intervention Studio' : 'Open Parallel Studio Series B'),
+        recommendationBand: mscBand,
+        masteryTier: topMscTier || '',
+        firstTryPct: mscPct,
+        skillId: topMscSkill,
+        topDiagnostic: topMscDiag || '',
+        missedItems: mathStudioCheckAcc.items.slice(),
+        reviewItems: [],
+        items: mathStudioCheckAcc.items.length ? mathStudioCheckAcc.items.slice() : [mscPct + '% independent'],
+        missedCount: mathStudioCheckAcc.helped,
+        reviewCount: 0,
+        studentCodes: mathStudioCheckAcc.students.slice(),
+        focusSummary: mscAction + ' (' + mscPct + '% independent' + mscDiagText + ')',
+        summaryLine: 'Math Intervention Studio Check (' + mscPct + '% independent): ' + mscAction + '.',
+        launchDetail: mscAction,
+        draft: {
+          kind: 'math_studio_check',
+          title: clipTitle('Follow-up Math Studio Check - ' + who),
+          recommendationBand: mscBand,
+          masteryTier: topMscTier || '',
+          skillId: topMscSkill,
+          topDiagnostic: topMscDiag || '',
+          missedItems: mathStudioCheckAcc.items.slice(),
+          studentCodes: mathStudioCheckAcc.students.slice(),
+        },
+      };
+    }
+
+    if (visualPracticeAcc.total > 0) {
+      var vpPct = Math.round((visualPracticeAcc.firstTry / visualPracticeAcc.total) * 100);
+      var vpHeavy = visualPracticeAcc.hints >= Math.max(2, Math.ceil(visualPracticeAcc.total * 0.35));
+      var vpTier = (vpPct >= 85 && !vpHeavy) ? 'advance' : (vpPct >= 65 && !vpHeavy ? 'parallel' : 'reteach');
+      var topVpForm = topKey(visualPracticeAcc.forms) || 'pv-practice';
+      var vpStudioMap = {
+        'pv-practice': ['packets-place-value-teach.html', 'Place Value Teaching Studio'],
+        'am-practice': ['packets-area-model-teach.html', 'Area-Model Teaching Studio'],
+        'wp-practice': ['packets-word-problem-teach.html', 'Word-Problem Schema Studio'],
+        'wordprob-teach': ['packets-word-problem-teach.html', 'Word-Problem Schema Studio'],
+        'fr-practice': ['packets-fraction-teach.html', 'Fraction Comparison Studio'],
+        'tm-practice': ['packets-time-teach.html', 'Clocks & Elapsed Time Studio'],
+        'bs-practice': ['packets-balance-teach.html', 'Balance-Scale Equations Studio'],
+        'nl-practice': ['packets-number-line-teach.html', 'Open Number-Line Studio'],
+      };
+      var vpPair = own(vpStudioMap, topVpForm) ? vpStudioMap[topVpForm] : ['packets-math-teach.html', 'Math Teach Studio'];
+      var vpHash = [];
+      if (visualPracticeAcc.students.length) vpHash.push('learners=' + encodeURIComponent(visualPracticeAcc.students.slice(0, 6).join(',')));
+      if (visualPracticeAcc.items.length) vpHash.push('problems=' + encodeURIComponent(visualPracticeAcc.items.slice(0, 8).join('\n')));
+      var vpHref = vpPair[0] + (vpHash.length ? ('#' + vpHash.join('&')) : '');
+      var vpAction = vpTier === 'advance'
+        ? ('Advance to the next problem deck or transfer check in ' + vpPair[1])
+        : (vpTier === 'reteach'
+          ? ('Reteach missed models live in ' + vpPair[1] + ' with visual scaffolds')
+          : ('Assign a parallel visual practice set from ' + vpPair[1]));
+      targets.math_visual_practice = {
+        target: 'math_visual_practice',
+        name: 'Visual Teach Studio Practice',
+        href: vpHref,
+        buttonLabel: vpTier === 'reteach' ? ('Reteach in ' + vpPair[1]) : ('Open ' + vpPair[1]),
+        recommendationBand: vpTier,
+        firstTryPct: vpPct,
+        scaffoldCount: visualPracticeAcc.hints,
+        form: topVpForm,
+        missedItems: visualPracticeAcc.items.slice(),
+        reviewItems: [],
+        items: visualPracticeAcc.items.length ? visualPracticeAcc.items.slice() : [vpPct + '% first-try accuracy'],
+        missedCount: visualPracticeAcc.errors,
+        reviewCount: 0,
+        studentCodes: visualPracticeAcc.students.slice(),
+        focusSummary: vpAction + ' (' + vpPct + '% first-try; ' + countWord(visualPracticeAcc.hints, 'hint') + ')',
+        summaryLine: vpPair[1] + ' (' + vpPct + '% first-try): ' + vpAction + '.',
+        launchDetail: vpAction,
+        draft: {
+          kind: 'math_visual_practice',
+          title: clipTitle('Follow-up ' + vpPair[1] + ' - ' + who),
+          recommendationBand: vpTier,
+          form: topVpForm,
+          missedItems: visualPracticeAcc.items.slice(),
+          studentCodes: visualPracticeAcc.students.slice(),
+        },
+      };
+    }
+
+    if (hsMathPlaceAcc.ratTotal + hsMathPlaceAcc.algTotal + hsMathPlaceAcc.geoTotal > 0) {
+      var mpTotalAll = hsMathPlaceAcc.ratTotal + hsMathPlaceAcc.algTotal + hsMathPlaceAcc.geoTotal;
+      var mpHsTotal = hsMathPlaceAcc.ratHsTotal + hsMathPlaceAcc.algHsTotal + hsMathPlaceAcc.geoHsTotal;
+      var mpHsCorrect = hsMathPlaceAcc.ratHsRight + hsMathPlaceAcc.algHsRight + hsMathPlaceAcc.geoHsRight;
+      var mpHsReady = hsMathPlaceAcc.hsReadyHint || (mpHsTotal > 0 && (mpHsCorrect / mpHsTotal) >= 0.5);
+      var mpAdaptive = hsMathPlaceAcc.adaptive
+        || (mpHsTotal > 0 && Math.max(hsMathPlaceAcc.ratTotal, hsMathPlaceAcc.algTotal, hsMathPlaceAcc.geoTotal) <= 5)
+        || (hsMathPlaceAcc.ratTotal === 5 && hsMathPlaceAcc.algTotal === 5 && hsMathPlaceAcc.geoTotal === 5);
+      var mpZ1Low = (hsMathPlaceAcc.ratZ1Total > 0 && (hsMathPlaceAcc.ratZ1Right / hsMathPlaceAcc.ratZ1Total) < 0.6)
+        || (hsMathPlaceAcc.algZ1Total > 0 && (hsMathPlaceAcc.algZ1Right / hsMathPlaceAcc.algZ1Total) < 0.6)
+        || (hsMathPlaceAcc.geoZ1Total > 0 && (hsMathPlaceAcc.geoZ1Right / hsMathPlaceAcc.geoZ1Total) < 0.6);
+      var mpTrackLabelOf = function (key) {
+        if (key === 'bridge') return 'Foundational Bridge';
+        if (key === 'stretch') return 'Stretch & Mastery';
+        return 'Core Builder';
+      };
+      var mpTrackOf = function (strandKey, r, t, z1R, z1T, z3R, z3T) {
+        if (hsMathPlaceAcc.summaryTracks[strandKey]) return mpTrackLabelOf(hsMathPlaceAcc.summaryTracks[strandKey]);
+        if (!t) return 'Foundational Bridge';
+        var p = Math.round((r / t) * 100);
+        var z1P = z1T > 0 ? Math.round((z1R / z1T) * 100) : p;
+        var z3P = z3T > 0 ? Math.round((z3R / z3T) * 100) : p;
+        if (p < 60 || z1P < 60) return 'Foundational Bridge';
+        if (p >= 80 && z3P >= 50) return 'Stretch & Mastery';
+        return 'Core Builder';
+      };
+      var ratTrack = mpTrackOf('rational_ops', hsMathPlaceAcc.ratRight, hsMathPlaceAcc.ratTotal, hsMathPlaceAcc.ratZ1Right, hsMathPlaceAcc.ratZ1Total, hsMathPlaceAcc.ratZ3Right, hsMathPlaceAcc.ratZ3Total);
+      var algTrack = mpTrackOf('proportions_algebra', hsMathPlaceAcc.algRight, hsMathPlaceAcc.algTotal, hsMathPlaceAcc.algZ1Right, hsMathPlaceAcc.algZ1Total, hsMathPlaceAcc.algZ3Right, hsMathPlaceAcc.algZ3Total);
+      var geoTrack = mpTrackOf('geometry_data', hsMathPlaceAcc.geoRight, hsMathPlaceAcc.geoTotal, hsMathPlaceAcc.geoZ1Right, hsMathPlaceAcc.geoZ1Total, hsMathPlaceAcc.geoZ3Right, hsMathPlaceAcc.geoZ3Total);
+      var mpTier = mpZ1Low || (ratTrack === 'Foundational Bridge' && algTrack === 'Foundational Bridge' && geoTrack === 'Foundational Bridge')
+        ? 'reteach'
+        : ((ratTrack === 'Stretch & Mastery' && algTrack === 'Stretch & Mastery' && geoTrack === 'Stretch & Mastery') ? 'advance' : 'parallel');
+      var mpMi = typeof root !== 'undefined' && root && root.AlloPacketMathInstruction;
+      var mpCoachingCards = Object.keys(hsMathPlaceAcc.diags).filter(function (k) { return Number(hsMathPlaceAcc.diags[k]) > 0; }).sort(function (a, b) {
+        return (hsMathPlaceAcc.diags[b] - hsMathPlaceAcc.diags[a]) || a.localeCompare(b);
+      }).slice(0, 6).map(function (code) {
+        var coach = (mpMi && typeof mpMi.resolveDiagCoaching === 'function') ? mpMi.resolveDiagCoaching(code) : null;
+        return {
+          code: code,
+          count: Number(hsMathPlaceAcc.diags[code]) || 1,
+          label: (coach && coach.label) ? coach.label : humanSupportLabel(code),
+          summary: (coach && coach.summary) || '',
+          concrete: (coach && coach.concrete) || '',
+          representational: (coach && coach.representational) || '',
+          abstract: (coach && coach.abstract) || '',
+          studioHref: (coach && coach.studioHref) || 'packets-math-secondary.html',
+          studioLabel: (coach && coach.studioLabel) || '',
+          coaching: coach || null,
+        };
+      });
+      var mpTopDiag = mpCoachingCards.length ? mpCoachingCards[0].code : '';
+      var mpDiagSuffix = mpCoachingCards.length ? (' · Top cue: ' + mpCoachingCards[0].label) : '';
+      var mpHsSuffix = mpHsReady ? (' · HS Stretch Ready (' + mpHsCorrect + '/' + mpHsTotal + ')') : '';
+      var mpSummary = 'Rational Ops: ' + ratTrack
+        + ' | Proportions & Equations: ' + algTrack
+        + ' | Linear, Geometry & Data: ' + geoTrack
+        + (mpZ1Low ? ' (Zone 1 < 60%: bridge to foundational K–5 visual math routines & checks)' : '')
+        + mpHsSuffix
+        + mpDiagSuffix;
+      var mpLearnersHash = hsMathPlaceAcc.students.length ? ('#learners=' + encodeURIComponent(hsMathPlaceAcc.students.slice(0, 6).join(','))) : '';
+      var mpHref = mpZ1Low
+        ? ('packets-math-routines.html' + mpLearnersHash)
+        : (algTrack === 'Foundational Bridge' ? ('packets-balance-teach.html' + mpLearnersHash)
+          : (ratTrack === 'Foundational Bridge' ? ('packets-number-line-teach.html' + mpLearnersHash)
+            : ('packets-math-secondary.html' + mpLearnersHash)));
+      targets.hs_math_placement = {
+        target: 'hs_math_placement',
+        name: 'Grades 6\u201312 3-Strand Math Placement',
+        href: mpHref,
+        buttonLabel: mpZ1Low ? 'Open Foundational Visual Math Bridge' : 'Open Grades 6\u201312 Interactive Math Studio',
+        recommendationBand: mpTier,
+        adaptive: mpAdaptive,
+        mode: mpAdaptive ? 'adaptive' : 'fixed',
+        totalItems: mpTotalAll,
+        hsTotal: mpHsTotal,
+        hsCorrect: mpHsCorrect,
+        hsReady: mpHsReady,
+        diagCounts: Object.assign({}, hsMathPlaceAcc.diags),
+        topDiag: mpTopDiag,
+        coachingCards: mpCoachingCards,
+        bridgeNudge: mpZ1Low,
+        k5BridgeNudge: mpZ1Low,
+        tracks: { rationalOps: ratTrack, proportionsAlgebra: algTrack, geometryData: geoTrack },
+        missedItems: hsMathPlaceAcc.missed.length ? hsMathPlaceAcc.missed.slice() : [mpSummary],
+        reviewItems: [],
+        items: [mpSummary],
+        missedCount: (hsMathPlaceAcc.ratTotal - hsMathPlaceAcc.ratRight) + (hsMathPlaceAcc.algTotal - hsMathPlaceAcc.algRight) + (hsMathPlaceAcc.geoTotal - hsMathPlaceAcc.geoRight),
+        reviewCount: 0,
+        studentCodes: hsMathPlaceAcc.students.slice(),
+        focusSummary: mpSummary,
+        summaryLine: 'Grades 6–12 Math Placement — ' + mpSummary + '.',
+        launchDetail: mpSummary,
+        draft: {
+          kind: 'hs_math_placement',
+          title: clipTitle('Grades 6-12 Math Track Plan - ' + who),
+          recommendationBand: mpTier,
+          adaptive: mpAdaptive,
+          hsTotal: mpHsTotal,
+          hsCorrect: mpHsCorrect,
+          hsReady: mpHsReady,
+          topDiag: mpTopDiag,
+          coachingCards: mpCoachingCards,
+          bridgeNudge: mpZ1Low,
+          studentCodes: hsMathPlaceAcc.students.slice(),
+        },
+      };
+    }
+
+    ['math_sec_rational', 'math_sec_algebra', 'math_sec_geometry'].forEach(function (secAct) {
+      var smA = secMathAcc[secAct];
+      if (!smA || smA.total <= 0) return;
+      var smPct = Math.round((smA.firstTry / smA.total) * 100);
+      var smTier = (smPct >= 85 && smA.rescues === 0) ? 'advance'
+        : (smPct < 65 || smA.rescues >= 2 ? 'reteach' : 'parallel');
+      var smTrack = smTier === 'reteach' ? 'bridge' : (smTier === 'advance' ? 'stretch' : 'builder');
+      var smUnit = topKey(smA.units);
+      var smTopDiag = topKey(smA.diags);
+      var smPracticeParts = ['strand=' + encodeURIComponent(smA.strandKey), 'track=' + encodeURIComponent(smTrack)];
+      if (smUnit) smPracticeParts.push('unit=' + encodeURIComponent(smUnit));
+      if (smA.students.length) smPracticeParts.push('learners=' + encodeURIComponent(smA.students.slice(0, 6).join(',')));
+      var smPracticeHref = 'packets-math-secondary.html#' + smPracticeParts.join('&');
+      var smReteachParts = [];
+      if (smA.students.length) smReteachParts.push('learners=' + encodeURIComponent(smA.students.slice(0, 6).join(',')));
+      if (smA.items.length) smReteachParts.push('problems=' + encodeURIComponent(smA.items.slice(0, 6).join('\n')));
+      var smStudioHref = smReteachParts.length ? (smA.studioHref + '#' + smReteachParts.join('&')) : smA.studioHref;
+      var smHref = smTier === 'reteach' ? smStudioHref : smPracticeHref;
+      var smAction = smTier === 'advance'
+        ? 'Advance to the next Secondary Math unit or Stretch track'
+        : (smTier === 'reteach'
+          ? ('Reteach foundational concept live in ' + smA.studioName + ', then assign Bridge practice')
+          : 'Assign parallel Core Builder practice before advancing');
+      var smDiagNote = smTopDiag ? (' · Top cue: ' + humanSupportLabel(smTopDiag)) : '';
+      var smRescueNote = smA.rescues > 0 ? ('; ' + smA.rescues + ' rescue / ' + smA.transferPasses + ' transfer') : '';
+      targets[secAct] = {
+        target: secAct,
+        name: smA.label,
+        href: smHref,
+        practiceHref: smPracticeHref,
+        studioHref: smStudioHref,
+        buttonLabel: smTier === 'reteach' ? ('Open ' + smA.studioName) : ('Open Grades 6\u201312 Interactive Math (' + smTrack + ')'),
+        recommendationBand: smTier,
+        recommendedTrack: smTrack,
+        unit: smUnit,
+        firstTryPct: smPct,
+        rescues: smA.rescues,
+        guidedRescuePasses: smA.guidedPasses,
+        rescueTransferPasses: smA.transferPasses,
+        missedItems: smA.items.slice(),
+        reviewItems: [],
+        items: smA.items.length ? smA.items.slice() : [smPct + '% first-try accuracy'],
+        missedCount: smA.errors,
+        reviewCount: 0,
+        studentCodes: smA.students.slice(),
+        focusSummary: smAction + ' (' + smPct + '% first-try' + smRescueNote + smDiagNote + ')',
+        summaryLine: smA.label + ' (' + smPct + '% first-try' + smRescueNote + '): ' + smAction + '.',
+        launchDetail: smAction,
+        draft: {
+          kind: secAct,
+          strand: smA.strandKey,
+          unit: smUnit,
+          track: smTrack,
+          recommendationBand: smTier,
+          practiceHref: smPracticeHref,
+          title: clipTitle('Follow-up ' + smA.label + ' - ' + who),
+          missedItems: smA.items.slice(),
+          studentCodes: smA.students.slice(),
+        },
+      };
+    });
+
+    if (morphAcc.total > 0) {
+      var mPct = Math.round((morphAcc.firstTry / morphAcc.total) * 100);
+      var mHeavyRule = morphAcc.ruleCards >= Math.max(2, Math.ceil(morphAcc.total * 0.35));
+      var mTier = (mPct >= 85 && !mHeavyRule) ? 'advance' : (mPct >= 65 && !mHeavyRule ? 'parallel' : 'reteach');
+      var mHref = mTier === 'advance' ? 'packets-packs.html#path=path_912_reading'
+        : (mTier === 'reteach' ? 'packets-morphology-teach.html' : 'packets-morphology.html');
+      var mAction = mTier === 'advance'
+        ? 'Try a different example and check it again on another day before changing tracks'
+        : (mTier === 'reteach'
+          ? 'Reteach live in Morphology Studio + assign Foundational Bridge practice (check packets-cat.html if decoding breaks down)'
+          : 'Assign a parallel Morphology & Word Study practice set in the same zone');
+      targets.word_study_morphology = {
+        target: 'word_study_morphology',
+        name: 'Word Study & Morphology',
+        href: mHref,
+        buttonLabel: mTier === 'advance' ? 'Open HS Reading Pathway' : (mTier === 'reteach' ? 'Open Morphology Teaching Studio' : 'Open Morphology Practice Maker'),
+        recommendationBand: mTier,
+        firstTryPct: mPct,
+        scaffoldCount: morphAcc.ruleCards,
+        missedItems: morphAcc.items.slice(),
+        reviewItems: [],
+        items: morphAcc.items.length ? morphAcc.items.slice() : [mPct + '% first-try accuracy'],
+        missedCount: morphAcc.errors,
+        reviewCount: 0,
+        studentCodes: morphAcc.students.slice(),
+        focusSummary: mAction + ' (' + mPct + '% first-try; ' + countWord(morphAcc.ruleCards, 'rule card') + ')',
+        summaryLine: 'Word Study & Morphology (' + mPct + '% first-try): ' + mAction + '.',
+        launchDetail: mAction,
+        draft: {
+          kind: 'morphology',
+          title: clipTitle('Follow-up Word Study - ' + who),
+          recommendationBand: mTier,
+          words: morphAcc.items.slice(),
+          studentCodes: morphAcc.students.slice(),
+        },
+      };
+    }
+
+    if (compAcc.total > 0) {
+      var cPct = Math.round((compAcc.firstTry / compAcc.total) * 100);
+      var cHeavyLookback = compAcc.lookbacks >= Math.max(2, Math.ceil(compAcc.total * 0.35));
+      var cTier = (cPct >= 85 && !cHeavyLookback) ? 'advance' : (cPct >= 65 && !cHeavyLookback ? 'parallel' : 'reteach');
+      var cHref = cTier === 'advance' ? 'packets-packs.html#path=path_912_reading'
+        : (cTier === 'reteach' ? 'packets-fluency-teach.html' : 'packets-comprehension.html');
+      var cAction = cTier === 'advance'
+        ? 'Try a different example and check it again on another day before changing tracks'
+        : (cTier === 'reteach'
+          ? 'Model evidence look-backs live in Fluency/Echo Reading Studio + pair with Hi-Lo Guided Comprehension'
+          : 'Assign a parallel Guided Comprehension passage in the same zone');
+      targets.comprehension_strategy = {
+        target: 'comprehension_strategy',
+        name: 'Guided Comprehension',
+        href: cHref,
+        buttonLabel: cTier === 'advance' ? 'Open HS Reading Pathway' : (cTier === 'reteach' ? 'Open Fluency & Echo Reading Studio' : 'Open Guided Comprehension Maker'),
+        recommendationBand: cTier,
+        firstTryPct: cPct,
+        scaffoldCount: compAcc.lookbacks,
+        missedItems: compAcc.items.slice(),
+        reviewItems: [],
+        items: compAcc.items.length ? compAcc.items.slice() : [cPct + '% first-try accuracy'],
+        missedCount: compAcc.errors,
+        reviewCount: 0,
+        studentCodes: compAcc.students.slice(),
+        focusSummary: cAction + ' (' + cPct + '% first-try; ' + countWord(compAcc.lookbacks, 'look-back hint') + ')',
+        summaryLine: 'Guided Comprehension (' + cPct + '% first-try): ' + cAction + '.',
+        launchDetail: cAction,
+        draft: {
+          kind: 'comprehension',
+          title: clipTitle('Follow-up Comprehension - ' + who),
+          recommendationBand: cTier,
+          missedItems: compAcc.items.slice(),
+          studentCodes: compAcc.students.slice(),
+        },
+      };
+    }
+
+    if (gramAcc.total > 0) {
+      var gPct = Math.round((gramAcc.firstTry / gramAcc.total) * 100);
+      var gHeavyRule = gramAcc.ruleCards >= Math.max(2, Math.ceil(gramAcc.total * 0.35));
+      var gTier = (gPct >= 85 && !gHeavyRule) ? 'advance' : (gPct >= 65 && !gHeavyRule ? 'parallel' : 'reteach');
+      var gHref = gTier === 'advance' ? 'packets-packs.html#path=path_912_reading'
+        : (gTier === 'reteach' ? 'packets-sentence-teach.html' : 'packets-grammar.html');
+      var gAction = gTier === 'advance'
+        ? 'Try a different example and check it again on another day before changing tracks'
+        : (gTier === 'reteach'
+          ? 'Model clauses live in Sentence Building Studio + assign Foundational Bridge grammar practice'
+          : 'Assign a parallel Grammar & Academic Syntax practice unit in the same zone');
+      targets.grammar_syntax = {
+        target: 'grammar_syntax',
+        name: 'Grammar & Academic Syntax',
+        href: gHref,
+        buttonLabel: gTier === 'advance' ? 'Open HS Reading Pathway' : (gTier === 'reteach' ? 'Open Sentence Building Studio' : 'Open Grammar & Syntax Maker'),
+        recommendationBand: gTier,
+        firstTryPct: gPct,
+        scaffoldCount: gramAcc.ruleCards,
+        missedItems: gramAcc.items.slice(),
+        reviewItems: [],
+        items: gramAcc.items.length ? gramAcc.items.slice() : [gPct + '% first-try accuracy'],
+        missedCount: gramAcc.errors,
+        reviewCount: 0,
+        studentCodes: gramAcc.students.slice(),
+        focusSummary: gAction + ' (' + gPct + '% first-try; ' + countWord(gramAcc.ruleCards, 'rule card') + ')',
+        summaryLine: 'Grammar & Academic Syntax (' + gPct + '% first-try): ' + gAction + '.',
+        launchDetail: gAction,
+        draft: {
+          kind: 'grammar',
+          title: clipTitle('Follow-up Grammar & Syntax - ' + who),
+          recommendationBand: gTier,
+          missedItems: gramAcc.items.slice(),
+          studentCodes: gramAcc.students.slice(),
+        },
+      };
+    }
+
+    if (hsPlaceAcc.wsTotal + hsPlaceAcc.grTotal + hsPlaceAcc.cpTotal > 0) {
+      var wsZ1Low = hsPlaceAcc.wsZ1Total > 0 && (hsPlaceAcc.wsZ1Right / hsPlaceAcc.wsZ1Total) < 0.6;
+      // Never turn class totals, a historical form or a partial file into a learner's track.
+      var placeSummary = 'Provisional. Choose starting work with a teacher from a fresh sample. ' +
+        'Word Study ' + hsPlaceAcc.wsRight + '/' + hsPlaceAcc.wsTotal +
+        ' · Grammar ' + hsPlaceAcc.grRight + '/' + hsPlaceAcc.grTotal +
+        ' · Comprehension ' + hsPlaceAcc.cpRight + '/' + hsPlaceAcc.cpTotal + '.';
+      targets.hs_reading_placement = {
+        target: 'hs_reading_placement',
+        name: 'Reading start · teacher review', provisional: true,
+        href: 'packets-reading-plan.html',
+        buttonLabel: 'Choose reading work and check a new example',
+        catNudge: wsZ1Low,
+        missedItems: [placeSummary],
+        reviewItems: [],
+        items: [placeSummary],
+        missedCount: (hsPlaceAcc.wsTotal - hsPlaceAcc.wsRight) + (hsPlaceAcc.grTotal - hsPlaceAcc.grRight) + (hsPlaceAcc.cpTotal - hsPlaceAcc.cpRight),
+        reviewCount: 0,
+        studentCodes: hsPlaceAcc.students.slice(),
+        focusSummary: placeSummary,
+        summaryLine: 'HS Reading Placement \u2014 ' + placeSummary + '.',
+        launchDetail: placeSummary,
+        draft: {
+          kind: 'hs_reading_placement',
+          title: clipTitle('HS Reading Track Plan - ' + who),
+          catNudge: wsZ1Low,
+          studentCodes: hsPlaceAcc.students.slice(),
+        },
+      };
+    }
+
+    if (mathPathwayAcc.total > 0 || mathPathwayAcc.needsTeacherSteps.length > 0) {
+      var mpNeedsSteps = mathPathwayAcc.needsTeacherSteps.slice().sort(function (a, b) { return a - b; });
+      var mpMissSteps = Object.keys(mathPathwayAcc.stepMisses).map(Number).filter(function (n) { return n >= 1 && n <= 20; });
+      mpMissSteps.sort(function (a, b) {
+        return (mathPathwayAcc.stepMisses[b] - mathPathwayAcc.stepMisses[a]) || (a - b);
+      });
+      var focusStep = mpNeedsSteps.length
+        ? mpNeedsSteps[0]
+        : (mpMissSteps.length ? mpMissSteps[0] : (mathPathwayAcc.latestStep || 1));
+      var mpPct = mathPathwayAcc.total > 0 ? Math.round((mathPathwayAcc.firstTry / mathPathwayAcc.total) * 100) : 0;
+      var mpHeavyHint = mathPathwayAcc.total > 0 && mathPathwayAcc.hints >= Math.max(2, Math.ceil(mathPathwayAcc.total * 0.35));
+      var mpBand = (mpNeedsSteps.length > 0 || mpPct < 65 || mpHeavyHint)
+        ? 'reteach'
+        : (mpPct >= 85 ? 'advance' : 'parallel');
+      var targetStep = mpBand === 'advance' ? Math.min(20, focusStep + 1) : focusStep;
+      var focusInfo = own(GUIDED_MATH_STEPS, focusStep) ? GUIDED_MATH_STEPS[focusStep] : { name: 'Step ' + focusStep, studioHref: 'packets-math-studio.html', studioLabel: 'Math Intervention Studio' };
+      var targetInfo = own(GUIDED_MATH_STEPS, targetStep) ? GUIDED_MATH_STEPS[targetStep] : focusInfo;
+      var mpBuilderHref = 'packets-math-pathway.html#step=' + targetStep + '&builder=1';
+      var mpStepHref = 'packets-math-pathway.html#step=' + targetStep;
+      var mpAction = mpBand === 'reteach'
+        ? ('Print the Step ' + focusStep + ' Skill Builder (' + focusInfo.name + ') and model one worked example live in ' + focusInfo.studioLabel)
+        : (mpBand === 'advance'
+          ? (focusStep < 20
+            ? ('Check one fresh Step ' + focusStep + ' example on another day, then preview Step ' + targetStep + ' (' + targetInfo.name + ') in Guided Math Pathway')
+            : ('Check a fresh mixed Step 20 problem on another day and review with the Step 20 Skill Builder'))
+          : ('Assign parallel Step ' + focusStep + ' practice (' + focusInfo.name + ') with the printable Skill Builder and verify on another day'));
+      var mpTitle = clipTitle((scope === 'group' ? 'Guided Math Pathway Step ' + targetStep + ': ' : 'Guided Math Pathway Step ' + targetStep + ' - ') + who);
+      var mpItems = mathPathwayAcc.items.length
+        ? mathPathwayAcc.items.slice()
+        : ['Step ' + focusStep + ': ' + focusInfo.name + (mathPathwayAcc.total ? (' (' + mpPct + '% first-try)') : '')];
+      targets.guided_math_pathway = {
+        target: 'guided_math_pathway',
+        name: mathPathwayAcc.hsRtiCount > 0 ? 'Guided Math Pathway (HS RTI)' : 'Guided Math Pathway',
+        href: mpBuilderHref,
+        builderHref: mpBuilderHref,
+        stepHref: mpStepHref,
+        studioHref: focusInfo.studioHref,
+        studioLabel: focusInfo.studioLabel,
+        directNav: true,
+        buttonLabel: mpBand === 'advance' && focusStep < 20
+          ? ('Open Guided Math Step ' + targetStep + ' Skill Builder')
+          : ('Print Math Step ' + targetStep + ' Skill Builder'),
+        recommendationBand: mpBand,
+        focusStep: focusStep,
+        recommendedStep: targetStep,
+        stepName: focusInfo.name,
+        needsTeacherSteps: mpNeedsSteps,
+        firstTryPct: mpPct,
+        scaffoldCount: mathPathwayAcc.hints,
+        missedItems: mpItems,
+        reviewItems: [],
+        items: mpItems,
+        missedCount: Math.max(mathPathwayAcc.errors, mpNeedsSteps.length),
+        reviewCount: 0,
+        pattern: 'Step ' + focusStep + ' \u2014 ' + focusInfo.name,
+        studentCodes: mathPathwayAcc.students.slice(),
+        focusSummary: mpAction + (mathPathwayAcc.total ? (' (' + mpPct + '% first-try; ' + countWord(mathPathwayAcc.hints, 'hint/model') + ')') : ''),
+        summaryLine: 'Guided Math Pathway (Step ' + focusStep + ' \u2014 ' + focusInfo.name + (mathPathwayAcc.total ? (', ' + mpPct + '% first-try') : '') + '): ' + mpAction + '.',
+        launchDetail: 'Step ' + targetStep + ' Skill Builder',
+        draft: {
+          kind: 'guided_math_pathway',
+          title: mpTitle,
+          step: targetStep,
+          focusStep: focusStep,
+          recommendationBand: mpBand,
+          studioHref: focusInfo.studioHref,
+          missedItems: mathPathwayAcc.items.slice(),
+          studentCodes: mathPathwayAcc.students.slice(),
         },
       };
     }
@@ -1809,12 +3092,25 @@
       targets.word_sounds,
       targets.vocab,
       targets.math_practice,
+      targets.guided_math_pathway,
       targets.cbm_nwf,
       targets.cbm_lnf_ran,
       targets.cbm_orf,
       targets.cbm_maze,
       targets.word_reading_cat,
       targets.sound_check,
+      targets.word_study_morphology,
+      targets.comprehension_strategy,
+      targets.grammar_syntax,
+      targets.hs_reading_placement,
+      targets.hs_math_placement,
+      targets.math_sec_rational,
+      targets.math_sec_algebra,
+      targets.math_sec_geometry,
+      targets.math_visual_routine,
+      targets.math_studio_worksheet,
+      targets.math_studio_check,
+      targets.math_visual_practice,
       targets.manipulatives,
       targets.stem_lab,
       targets.life_skills,
@@ -1846,10 +3142,33 @@
     if (!targetSpec || !targetSpec.draft || !targetSpec.href) {
       return Promise.reject(new Error('There is no follow-up draft ready for this selection.'));
     }
-    if (!bridge || typeof bridge.redirectDraft !== 'function') {
+    var openNewTab = opts.openNewTab !== false;
+    var cleanHref = String(targetSpec.href || '').trim();
+    if (targetSpec.directNav === true && /^packets[\w-]*\.html(?:#[A-Za-z0-9_=&.%-]+)?$/.test(cleanHref)) {
+      var navDoc = (opts && opts.doc) || (root && root.document) || (typeof document !== 'undefined' ? document : null);
+      if (navDoc && navDoc.body && typeof navDoc.createElement === 'function') {
+        var navA = navDoc.createElement('a');
+        navA.href = cleanHref;
+        if (openNewTab) {
+          navA.target = '_blank';
+          navA.rel = 'noopener noreferrer';
+        }
+        navA.hidden = true;
+        navDoc.body.appendChild(navA);
+        try { navA.click(); } catch (_) {}
+        if (navA.parentNode) navA.parentNode.removeChild(navA);
+      }
+      return Promise.resolve(true);
+    }
+    if (!bridge) {
       return Promise.reject(new Error('This browser cannot hand the follow-up draft to the maker right now.'));
     }
-    var openNewTab = opts.openNewTab !== false;
+    if (openNewTab && bridge.followup && typeof bridge.followup.supports === 'function' && bridge.followup.supports(targetSpec)) {
+      return Promise.resolve().then(function () { return bridge.followup.open(targetSpec); });
+    }
+    if (typeof bridge.redirectDraft !== 'function') {
+      return Promise.reject(new Error('This browser cannot hand the follow-up draft to the maker right now.'));
+    }
     return bridge.redirectDraft(targetSpec.draft, targetSpec.href, openNewTab);
   }
 
@@ -2745,29 +4064,54 @@
           + ' \u2014 ' + spec.items.slice(0, 6).join(', ') + (spec.items.length > 6 ? ', ...' : '') + '.');
       breakdown.appendChild(domEl(doc, 'li', '', liText));
 
-      var btn = domEl(doc, 'button', 'btn btn-small followup-launch', spec.buttonLabel);
-      btn.type = 'button';
-      btn.setAttribute('data-followup-target', spec.target);
-      if (spec.href) btn.setAttribute('data-followup-href', spec.href);
-      btn.addEventListener('click', function () {
-        status.textContent = 'Preparing ' + spec.name + ' follow-up draft...';
-        var promise = typeof cb.onLaunch === 'function'
-          ? Promise.resolve(cb.onLaunch(spec))
-          : launchFollowupDraft(spec, null, { openNewTab: true });
-        promise.then(function () {
-          var detailStr = spec.launchDetail
-            ? spec.launchDetail
-            : (countWord(spec.missedCount, 'missed') + (spec.reviewCount ? ', ' + countWord(spec.reviewCount, 'review') : ''));
-          var okMsg = 'Opened ' + spec.name + ' follow-up draft (' + detailStr + ') in a new tab.';
-          status.textContent = okMsg;
-          if (typeof cb.say === 'function') cb.say(okMsg);
-        }, function (err) {
-          var errMsg = String((err && err.message) || 'Could not hand the follow-up draft to the maker.');
-          status.textContent = errMsg;
-          if (typeof cb.say === 'function') cb.say(errMsg);
+      if (spec.directNav === true && spec.href && /^packets[\w-]*\.html(?:#[A-Za-z0-9_=&.%-]+)?$/.test(String(spec.href))) {
+        var directLink = domEl(doc, 'a', 'btn btn-small followup-launch', spec.buttonLabel);
+        directLink.href = String(spec.href);
+        directLink.target = '_blank';
+        directLink.rel = 'noopener noreferrer';
+        directLink.setAttribute('data-followup-target', spec.target);
+        directLink.setAttribute('data-followup-href', String(spec.href));
+        row.appendChild(directLink);
+      } else {
+        var btn = domEl(doc, 'button', 'btn btn-small followup-launch', spec.buttonLabel);
+        btn.type = 'button';
+        btn.setAttribute('data-followup-target', spec.target);
+        if (spec.href) btn.setAttribute('data-followup-href', spec.href);
+        btn.addEventListener('click', function () {
+          status.textContent = 'Preparing ' + spec.name + ' follow-up draft...';
+          var promise = typeof cb.onLaunch === 'function'
+            ? Promise.resolve(cb.onLaunch(spec))
+            : launchFollowupDraft(spec, null, { openNewTab: true });
+          promise.then(function () {
+            var detailStr = spec.launchDetail
+              ? spec.launchDetail
+              : (countWord(spec.missedCount, 'missed') + (spec.reviewCount ? ', ' + countWord(spec.reviewCount, 'review') : ''));
+            var okMsg = 'Opened ' + spec.name + ' follow-up draft (' + detailStr + ') in a new tab.';
+            status.textContent = okMsg;
+            if (typeof cb.say === 'function') cb.say(okMsg);
+          }, function (err) {
+            var errMsg = String((err && err.message) || 'Could not hand the follow-up draft to the maker.');
+            status.textContent = errMsg;
+            if (typeof cb.say === 'function') cb.say(errMsg);
+          });
         });
-      });
-      row.appendChild(btn);
+        row.appendChild(btn);
+      }
+      if (spec.studioHref && spec.studioLabel && /^packets[\w-]*\.html(?:#[A-Za-z0-9_=&.%-]+)?$/.test(String(spec.studioHref))) {
+        var studioLink = domEl(doc, 'a', 'btn btn-small followup-studio-link', 'Open ' + spec.studioLabel);
+        studioLink.href = String(spec.studioHref);
+        studioLink.target = '_blank';
+        studioLink.rel = 'noopener noreferrer';
+        studioLink.setAttribute('data-followup-studio', spec.target);
+        row.appendChild(studioLink);
+      }
+      var handoffBridge = root && root.AlloPacketHandoff;
+      if (handoffBridge && handoffBridge.followup && typeof handoffBridge.followup.supports === 'function' && handoffBridge.followup.supports(spec)) {
+        handoffBridge.followup.offer(doc, row, spec, function (msg) {
+          status.textContent = msg;
+          if (typeof cb.say === 'function') cb.say(msg);
+        });
+      }
     });
 
     var note = domEl(doc, 'p', 'hint followup-note', 'Opens the maker in a new tab with missed and mastered review items preloaded. This page stays open.');
@@ -3201,14 +4545,21 @@
                 if (typeof cb.say === 'function') cb.say(msg);
               };
               var execFallback = function () {
+                var prevFocus = doc && doc.activeElement;
+                var ta = null;
+                var ok = false;
                 try {
                   if (doc && doc.body && typeof doc.execCommand === 'function') {
-                    var ta = doc.createElement('textarea'); ta.value = codeText; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    ta = doc.createElement('textarea'); ta.value = codeText; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
                     doc.body.appendChild(ta); ta.focus(); ta.select();
-                    var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
-                    if (ok) { onCodesCopied(); return; }
+                    ok = doc.execCommand('copy');
                   }
-                } catch (_) {}
+                } catch (_) {
+                } finally {
+                  if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+                  try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+                }
+                if (ok) { onCodesCopied(); return; }
                 fallback();
               };
               try {
@@ -3240,11 +4591,16 @@
                     var a = doc.createElement('a');
                     a.href = url;
                     a.download = fileName;
-                    doc.body.appendChild(a);
-                    a.click();
-                    if (a.parentNode) a.parentNode.removeChild(a);
-                    win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 60000);
-                    saved = true;
+                    var okDl = false;
+                    try {
+                      doc.body.appendChild(a);
+                      a.click();
+                      okDl = true;
+                    } finally {
+                      if (a.parentNode) a.parentNode.removeChild(a);
+                      win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okDl ? 60000 : 0);
+                    }
+                    saved = okDl;
                   }
                 } catch (_) { saved = false; }
               }
@@ -3310,14 +4666,21 @@
         if (typeof cb.say === 'function') cb.say(copySaid.textContent);
       };
       var execFallback = function () {
+        var prevFocus = doc && doc.activeElement;
+        var ta = null;
+        var ok = false;
         try {
           if (doc && doc.body && typeof doc.execCommand === 'function') {
-            var ta = doc.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            ta = doc.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
             doc.body.appendChild(ta); ta.focus(); ta.select();
-            var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
-            if (ok) { onHuddleCopied(); return; }
+            ok = doc.execCommand('copy');
           }
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+        }
+        if (ok) { onHuddleCopied(); return; }
         manual();
       };
       try {
@@ -3439,11 +4802,17 @@
   // 2026-11-30: Deterministic L1-to-English contrastive phonology interpretive lens (optional, teacher-only,
   // in-memory only, zero storage/export, non-diagnostic). Mirrors packets_l1_phonology.js when loaded standalone.
   var L1_GUARDRAIL = 'Cross-linguistic transfer is an expected part of learning a new language, not a sign of a reading disability. Dialect and prior schooling vary widely across speakers. Use this as an instructional lens alongside other classroom evidence, never as a diagnosis.';
+  var L1_RTL_CODES = Object.assign(Object.create(null), { ar: true, fa: true, ps: true, ur: true });
+  function l1DirOf(code) {
+    var k = String(code || '').trim().toLowerCase();
+    return L1_RTL_CODES[k] ? 'rtl' : 'ltr';
+  }
   var L1_BUILTIN_LANGUAGES = [
     {
       code: 'es',
       name: 'Spanish',
       nativeName: 'Espa\u00f1ol',
+      dir: 'ltr',
       summary: 'Spanish has a five-vowel system without English lax vowels (/a/ as in "cat", /i/ vs. /ee/, /u/ as in "cup", lax /oo/ as in "book"), several English consonants (/v/, /z/, /sh/, /th/, /dh/) do not contrast in Spanish, and Spanish syllables restrict initial s-clusters and final consonant clusters.',
       sources: ['ASHA Phonemic Inventories: Spanish', 'Helman (2004), The Reading Teacher, 57(5)', 'Swan & Smith (2001), Learner English'],
       patterns: [
@@ -3463,6 +4832,7 @@
       code: 'ar',
       name: 'Arabic',
       nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629',
+      dir: 'rtl',
       summary: 'Arabic does not contrast /p/ vs. /b/ or /v/ vs. /f/, has a smaller vowel inventory than English, and restricts consonant clusters at word boundaries.',
       sources: ['ASHA Phonemic Inventories: Arabic', 'Swan & Smith (2001), Learner English'],
       patterns: [
@@ -3477,6 +4847,7 @@
       code: 'so',
       name: 'Somali',
       nativeName: 'Soomaali',
+      dir: 'ltr',
       summary: 'Somali does not have native /p/, /v/, /z/, /th/, or /dh/ phonemes, and /ch/ vs. /sh/ contrasts can also be unfamiliar in English.',
       sources: ['ASHA Phonemic Inventories: Somali', 'Saeed (1999), Somali Reference Grammar'],
       patterns: [
@@ -3491,6 +4862,7 @@
       code: 'vi',
       name: 'Vietnamese',
       nativeName: 'Ti\u1ebfng Vi\u1ec7t',
+      dir: 'ltr',
       summary: 'Vietnamese syllables do not allow consonant clusters and restrict final consonants to nasals and unreleased stops (/p, t, k, m, n, ng/), making English final fricatives, final clusters, and /th/ key focus areas.',
       sources: ['ASHA Phonemic Inventories: Vietnamese', 'Swan & Smith (2001), Learner English', 'Tang (2007), Cross-Linguistic Analysis of Vietnamese and English'],
       patterns: [
@@ -3505,6 +4877,7 @@
       code: 'ht',
       name: 'Haitian Creole',
       nativeName: 'Krey\u00f2l Ayisyen',
+      dir: 'ltr',
       summary: 'Haitian Creole has no interdental /th/ or /dh/, uses a different vowel space without English lax /i/ or /a/ ("cat"), and simplifies final /r/ and certain final clusters.',
       sources: ['ASHA Phonemic Inventories: Haitian Creole', 'DeGraff (2007), Haitian Creole Phonology'],
       patterns: [
@@ -3519,6 +4892,7 @@
       code: 'pt',
       name: 'Portuguese (Brazil)',
       nativeName: 'Portugu\u00eas (Brasil)',
+      dir: 'ltr',
       summary: 'Brazilian Portuguese has no interdental /th/ or /dh/, contrasts /r/ and /h/ differently, vocalizes final /l/ toward /w/, and adds a brief vowel after final stops.',
       sources: ['ASHA Phonemic Inventories: Portuguese', 'Swan & Smith (2001), Learner English'],
       patterns: [
@@ -3533,6 +4907,7 @@
       code: 'fr',
       name: 'French',
       nativeName: 'Fran\u00e7ais',
+      dir: 'ltr',
       summary: 'French does not have interdental /th/ or /dh/, has silent initial "h", and lacks English lax short /i/ and native /ch/ vs. /sh/ spelling-sound mappings.',
       sources: ['ASHA Phonemic Inventories: French', 'Swan & Smith (2001), Learner English'],
       patterns: [
@@ -3547,6 +4922,7 @@
       code: 'sw',
       name: 'Swahili',
       nativeName: 'Kiswahili',
+      dir: 'ltr',
       summary: 'Swahili uses a five-vowel system without English tense/lax contrasts, has open CV syllables without final consonant clusters, and some regional varieties merge /r/ and /l/.',
       sources: ['ASHA Phonemic Inventories: Swahili', 'Swan & Smith (2001), Learner English (East African English)'],
       patterns: [
@@ -3561,6 +4937,7 @@
       code: 'zh',
       name: 'Mandarin',
       nativeName: '\u666e\u901a\u8bdd',
+      dir: 'ltr',
       summary: 'Mandarin has no interdental /th/ or /dh/, no contrastive /v/, no consonant clusters, and allows only /n/ and /ng/ at the end of syllables.',
       sources: ['ASHA Phonemic Inventories: Mandarin', 'Swan & Smith (2001), Learner English'],
       patterns: [
@@ -3575,6 +4952,7 @@
       code: 'fa',
       name: 'Dari / Farsi',
       nativeName: '\u062f\u0631\u06cc / \u0641\u0627\u0631\u0633\u06cc',
+      dir: 'rtl',
       summary: 'Dari and Farsi do not have interdental /th/ or /dh/, merge /w/ and /v/, lack English tense/lax vowel contrasts like /i/ vs. /ee/, and do not allow word-initial consonant clusters.',
       sources: ['ASHA Phonemic Inventories: Farsi / Dari', 'Swan & Smith (2001), Learner English'],
       patterns: [
@@ -3583,6 +4961,189 @@
         { id: 'fa-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Dari/Farsi has /ee/ without a separate lax short /i/, so "ship" and "sheep" frequently overlap.' },
         { id: 'fa-initial-blends', label: 'Initial consonant blends (CCVC)', examplePair: 'stop / spin', makerPosition: 'first', phonemeCluster: 'initial', sounds: [], targetTokens: [], wordRegex: /^[bcdfghjklmnpqrstvwxz]{2,}[aeiou]/i, confusionPairs: [], note: 'Dari and Farsi syllables do not start with consonant clusters, so students may insert a short vowel before or inside English initial blends.' },
         { id: 'fa-ng', label: 'Final /ng/ sound', examplePair: 'ring / ran', analysisPosition: 'last', sounds: ['ng'], targetTokens: ['ng'], wordRegex: /ng\b/i, confusionPairs: [['ng', 'n'], ['ng', 'ngg']], note: 'Final /ng/ is often followed by a released /g/ or mapped to /n/.' },
+      ],
+    },
+    {
+      code: 'ln',
+      name: 'Lingala',
+      nativeName: 'Ling\u00e1la',
+      dir: 'ltr',
+      summary: 'Lingala uses a seven-vowel system without English lax vowels (/i/ vs. /ee/, /a/ in "cat"), favors open CV syllables without final consonant clusters, lacks interdental /th/ and /dh/, and many speakers do not contrast /r/ and /l/.',
+      sources: ['ASHA Phonemic Inventories: Central African Bantu Languages', 'Meeuwis (2010), A Grammatical Overview of Lingala', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'ln-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['th', 's'], ['dh', 'd'], ['dh', 'z']], note: 'Lingala does not have interdental /th/ or /dh/, so learners often map them to /t/, /d/, /s/, or /z/. Coaching cue: model tongue-tip placement gently between teeth with steady airflow.' },
+        { id: 'ln-r-l', label: '/r/ and /l/ contrast', examplePair: 'rip / lip', makerPosition: 'first', sounds: ['r', 'l'], targetTokens: ['r', 'l'], wordRegex: /^[rl]/i, confusionPairs: [['r', 'l'], ['l', 'r']], note: 'Lingala uses /l/ natively while /r/ appears mainly in loanwords, so minimal pairs like "rip/lip" build clear listening and blending contrast.' },
+        { id: 'ln-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Lingala has tense /i/ (like English "ee") without a separate lax short /i/, so pairs like "ship/sheep" often overlap.' },
+        { id: 'ln-short-a-u', label: 'Short /a/ vs. short /u/', examplePair: 'cat / cut', makerPosition: 'middle', sounds: ['a', 'u'], targetTokens: ['a', 'u'], wordRegex: /^[bcdfghjklmnpqrstvwxz]*(?:a(?![rwuiy]|ll?\b)|u(?![rie]))[bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['a', 'u'], ['u', 'a'], ['a', 'e']], note: 'English short /a/ ("cat") and short /u/ ("cut") sit near Lingala /a/. Coaching cue: contrast a wide open mouth for /a/ with a relaxed mid vowel for /u/.' },
+        { id: 'ln-final-clusters', label: 'Final consonants and clusters (CVCC)', examplePair: 'fast / hand', makerPosition: 'last', phonemeCluster: 'final', sounds: [], targetTokens: [], wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i, confusionPairs: [], note: 'Lingala syllables are predominantly open (ending in a vowel), so English closed syllables and final clusters benefit from explicit finger-tapping of ending sounds.' },
+      ],
+    },
+    {
+      code: 'rw',
+      name: 'Kinyarwanda',
+      nativeName: 'Ikinyarwanda',
+      dir: 'ltr',
+      summary: 'Kinyarwanda has a five-vowel system contrasting length rather than English lax quality, open CV syllables without final clusters, one liquid phoneme spanning /r/ and /l/, and no interdental /th/ or /dh/.',
+      sources: ['ASHA Phonemic Inventories: East African Bantu Languages', 'Kimenyi (1980), A Relational Grammar of Kinyarwanda', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'rw-r-l', label: '/r/ and /l/ contrast', examplePair: 'rip / lip', makerPosition: 'first', sounds: ['r', 'l'], targetTokens: ['r', 'l'], wordRegex: /^[rl]/i, confusionPairs: [['r', 'l'], ['l', 'r']], note: 'Kinyarwanda treats /r/ and /l/ as variants of a single liquid phoneme, so explicit listening and sorting with pairs like "rip/lip" is especially helpful.' },
+        { id: 'rw-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['th', 's'], ['dh', 'd'], ['dh', 'z']], note: 'Kinyarwanda does not have interdental /th/ or /dh/, so they are often realized as /t/, /d/, /s/, or /z/. Coaching cue: pair visual tongue-tip placement with continuous airflow.' },
+        { id: 'rw-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Kinyarwanda contrasts short and long vowel duration rather than English tense /ee/ vs. lax /i/ quality, so pairs like "ship/sheep" often overlap.' },
+        { id: 'rw-short-a-u', label: 'Short /a/ vs. short /u/', examplePair: 'cat / cut', makerPosition: 'middle', sounds: ['a', 'u'], targetTokens: ['a', 'u'], wordRegex: /^[bcdfghjklmnpqrstvwxz]*(?:a(?![rwuiy]|ll?\b)|u(?![rie]))[bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['a', 'u'], ['u', 'a']], note: 'English short /a/ ("cat") and short /u/ ("cut") both sit near Kinyarwanda /a/, making minimal-pair vowel sorts productive.' },
+        { id: 'rw-final-clusters', label: 'Final consonants and clusters (CVCC)', examplePair: 'fast / hand', makerPosition: 'last', phonemeCluster: 'final', sounds: [], targetTokens: [], wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i, confusionPairs: [], note: 'Kinyarwanda syllables end in a vowel, so English closed syllables and final clusters like -st or -nd benefit from explicit sound-by-sound segmenting.' },
+      ],
+    },
+    {
+      code: 'rn',
+      name: 'Kirundi',
+      nativeName: 'Ikirundi',
+      dir: 'ltr',
+      summary: 'Kirundi uses a five-vowel system with length contrast, open CV syllables without final consonant clusters, one liquid phoneme spanning /r/ and /l/, and no interdental /th/ or /dh/.',
+      sources: ['ASHA Phonemic Inventories: East African Bantu Languages', 'Ntahokaja (1994), Grammaire Structurale du Kirundi', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'rn-r-l', label: '/r/ and /l/ contrast', examplePair: 'rip / lip', makerPosition: 'first', sounds: ['r', 'l'], targetTokens: ['r', 'l'], wordRegex: /^[rl]/i, confusionPairs: [['r', 'l'], ['l', 'r']], note: 'Kirundi uses a single liquid phoneme across /r/ and /l/ contexts, so explicit practice with minimal pairs like "rip/lip" supports accurate decoding.' },
+        { id: 'rn-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['th', 's'], ['dh', 'd'], ['dh', 'z']], note: 'Kirundi does not have interdental /th/ or /dh/, so learners often substitute /t/, /d/, /s/, or /z/. Coaching cue: demonstrate gentle tongue-between-teeth airflow.' },
+        { id: 'rn-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Kirundi contrasts vowel length rather than English lax /i/ vs. tense /ee/, so pairs like "ship/sheep" often overlap.' },
+        { id: 'rn-short-a-u', label: 'Short /a/ vs. short /u/', examplePair: 'cat / cut', makerPosition: 'middle', sounds: ['a', 'u'], targetTokens: ['a', 'u'], wordRegex: /^[bcdfghjklmnpqrstvwxz]*(?:a(?![rwuiy]|ll?\b)|u(?![rie]))[bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['a', 'u'], ['u', 'a']], note: 'English low-front /a/ ("cat") and central /u/ ("cut") both sit close to Kirundi /a/, making contrast word sorts helpful.' },
+        { id: 'rn-final-clusters', label: 'Final consonants and clusters (CVCC)', examplePair: 'fast / hand', makerPosition: 'last', phonemeCluster: 'final', sounds: [], targetTokens: [], wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i, confusionPairs: [], note: 'Kirundi syllables are open (CV), so English final stops and clusters benefit from explicit Elkonin-box mapping of each ending consonant.' },
+      ],
+    },
+    {
+      code: 'ps',
+      name: 'Pashto',
+      nativeName: '\u067e\u069a\u062a\u0648',
+      dir: 'rtl',
+      summary: 'Pashto uses dental and retroflex stops without English interdental /th/ or /dh/, does not contrast /v/ and /w/, realizes /f/ as /p/ in many regional varieties, lacks English tense/lax /i/ vs. /ee/, and has no standalone final /ng/.',
+      sources: ['ASHA Phonemic Inventories: Pashto', 'Tegey & Robson (1996), A Reference Grammar of Pashto', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'ps-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['th', 's'], ['dh', 'd'], ['dh', 'z']], note: 'Pashto uses dental stops rather than interdental fricatives, so English /th/ and /dh/ are often heard or produced as /t/, /d/, /s/, or /z/. Coaching cue: contrast continuous air for /th/ against the quick burst of /t/.' },
+        { id: 'ps-v-w', label: '/v/ and /w/ contrast', examplePair: 'vet / wet', makerPosition: 'first', sounds: ['v', 'w'], targetTokens: ['v', 'w'], wordRegex: /^[vw]/i, confusionPairs: [['v', 'w'], ['w', 'v']], note: 'Pashto does not contrast labiodental /v/ with bilabial /w/. Coaching cue: show top teeth resting lightly on the lower lip for /v/ vs. rounded lips for /w/.' },
+        { id: 'ps-f-p', label: '/f/ and /p/ contrast', examplePair: 'fan / pan', makerPosition: 'any', sounds: ['f', 'p'], targetTokens: ['f', 'p'], wordRegex: /(?:^f|f$|ph)/i, confusionPairs: [['f', 'p'], ['p', 'f']], note: 'In many Pashto dialects, /f/ appears primarily in loanwords and is frequently realized as /p/, making minimal pairs like "fan/pan" useful practice.' },
+        { id: 'ps-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'English tense /ee/ vs. lax short /i/ frequently overlap for Pashto speakers, so listening contrasts with pairs like "ship/sheep" support accuracy.' },
+        { id: 'ps-ng', label: 'Final /ng/ sound', examplePair: 'ring / ran', analysisPosition: 'last', sounds: ['ng'], targetTokens: ['ng'], wordRegex: /ng\b/i, confusionPairs: [['ng', 'n'], ['ng', 'ngg']], note: 'Pashto does not have a standalone word-final /ng/ phoneme, so final /ng/ is often released with /g/ or mapped to /n/.' },
+      ],
+    },
+    {
+      code: 'uk',
+      name: 'Ukrainian',
+      nativeName: '\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430',
+      dir: 'ltr',
+      summary: 'Ukrainian has no interdental /th/ or /dh/, alternates /v/ toward /w/ rather than contrasting them, lacks English lax vowel pairs (/i/ vs. /ee/, /a/ in "bat" vs. /e/ in "bet"), and has no standalone final /ng/.',
+      sources: ['ASHA Phonemic Inventories: Ukrainian', 'Pugh & Press (1999), Ukrainian: A Comprehensive Grammar', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'uk-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / sin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 's'], ['th', 't'], ['dh', 'z'], ['dh', 'd']], note: 'Ukrainian does not have interdental /th/ or /dh/, so learners often map them to /s/, /z/, /t/, or /d/. Coaching cue: pair visual tongue-tip placement with soft continuous air.' },
+        { id: 'uk-v-w', label: '/v/ and /w/ contrast', examplePair: 'vet / wet', makerPosition: 'first', sounds: ['v', 'w'], targetTokens: ['v', 'w'], wordRegex: /^[vw]/i, confusionPairs: [['v', 'w'], ['w', 'v']], note: 'Ukrainian /v/ alternates toward /w/ depending on position rather than forming two separate phonemes, so explicit "vet/wet" minimal pairs are very helpful.' },
+        { id: 'uk-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Ukrainian vowels do not map directly onto English tense /ee/ vs. lax /i/, so pairs like "ship/sheep" often overlap.' },
+        { id: 'uk-short-a-e', label: 'Short /a/ vs. short /e/', examplePair: 'bat / bet', makerPosition: 'middle', sounds: ['a', 'e'], targetTokens: ['a', 'e'], wordRegex: /^[bcdfghjklmnpqrstvwxz]*(?:a(?![rwuiy]|ll?\b)|e(?![raiy]))[bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['a', 'e'], ['e', 'a']], note: 'English low-front /a/ ("bat") has no direct Ukrainian equivalent and frequently overlaps with /e/ ("bet"). Coaching cue: cue a wider jaw drop for /a/.' },
+        { id: 'uk-ng', label: 'Final /ng/ sound', examplePair: 'ring / ran', analysisPosition: 'last', sounds: ['ng'], targetTokens: ['ng'], wordRegex: /ng\b/i, confusionPairs: [['ng', 'n'], ['ng', 'nk']], note: 'Ukrainian does not have a standalone word-final /ng/ phoneme, so learners may release a final /g/ or /k/ or map it to /n/.' },
+      ],
+    },
+    {
+      code: 'ru',
+      name: 'Russian',
+      nativeName: '\u0420\u0443\u0441\u0441\u043a\u0438\u0439',
+      dir: 'ltr',
+      summary: 'Russian has no interdental /th/ or /dh/, no native /w/ phoneme (often mapped to /v/), no English tense/lax vowel contrasts (/i/ vs. /ee/, /a/ vs. /e/), devoices final stops and fricatives, and has no standalone final /ng/.',
+      sources: ['ASHA Phonemic Inventories: Russian', 'Swan & Smith (2001), Learner English (Russian Speakers)'],
+      patterns: [
+        { id: 'ru-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / sin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 's'], ['th', 't'], ['dh', 'z'], ['dh', 'd']], note: 'Russian does not have interdental /th/ or /dh/, so learners frequently substitute /s/, /z/, /t/, or /d/.' },
+        { id: 'ru-v-w', label: '/v/ and /w/ contrast', examplePair: 'vet / wet', makerPosition: 'first', sounds: ['v', 'w'], targetTokens: ['v', 'w'], wordRegex: /^[vw]/i, confusionPairs: [['v', 'w'], ['w', 'v']], note: 'Russian has /v/ without a separate /w/ phoneme, so English /w/ and /v/ frequently overlap. Coaching cue: pair rounded lips for /w/ against teeth-on-lip for /v/.' },
+        { id: 'ru-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Russian does not contrast English lax short /i/ and tense long /ee/, so pairs like "ship/sheep" often overlap.' },
+        { id: 'ru-short-a-e', label: 'Short /a/ vs. short /e/', examplePair: 'bat / bet', makerPosition: 'middle', sounds: ['a', 'e'], targetTokens: ['a', 'e'], wordRegex: /^[bcdfghjklmnpqrstvwxz]*(?:a(?![rwuiy]|ll?\b)|e(?![raiy]))[bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['a', 'e'], ['e', 'a']], note: 'English low-front /a/ ("bat") sits outside the Russian vowel space and often overlaps with /e/ ("bet").' },
+        { id: 'ru-final-voicing', label: 'Final voiced stops and fricatives (/b, d, g, v, z/)', examplePair: 'bed / bet', analysisPosition: 'last', sounds: ['b', 'd', 'g', 'v', 'z'], targetTokens: ['b', 'd', 'g', 'v', 'z'], wordRegex: /[bdgvz]$/i, confusionPairs: [['d', 't'], ['b', 'p'], ['g', 'k'], ['v', 'f'], ['z', 's']], note: 'Russian devoices obstruents at the end of words, so pairs like "bed/bet" or "cab/cap" benefit from listening for the longer vowel before final voiced consonants.' },
+        { id: 'ru-ng', label: 'Final /ng/ sound', examplePair: 'ring / ran', analysisPosition: 'last', sounds: ['ng'], targetTokens: ['ng'], wordRegex: /ng\b/i, confusionPairs: [['ng', 'n'], ['ng', 'nk']], note: 'Russian has no standalone final /ng/ phoneme, so learners may release a final /k/ or /g/ or substitute /n/.' },
+      ],
+    },
+    {
+      code: 'hi',
+      name: 'Hindi',
+      nativeName: '\u0939\u093f\u0928\u094d\u0926\u0940',
+      dir: 'ltr',
+      summary: 'Hindi uses dental and retroflex stops without English interdental /th/ or /dh/, uses one approximant across English /v/ and /w/, varies in /z/ vs. /j/ or /s/, and many regional speakers add a brief vowel before initial s-clusters.',
+      sources: ['ASHA Phonemic Inventories: Hindi', 'Swan & Smith (2001), Learner English (Speakers of South Asian Languages)'],
+      patterns: [
+        { id: 'hi-v-w', label: '/v/ and /w/ contrast', examplePair: 'vet / wet', makerPosition: 'first', sounds: ['v', 'w'], targetTokens: ['v', 'w'], wordRegex: /^[vw]/i, confusionPairs: [['v', 'w'], ['w', 'v']], note: 'Hindi uses a single labiodental approximant across English /v/ and /w/ positions. Coaching cue: contrast teeth-on-lip buzz for /v/ against rounded lips for /w/.' },
+        { id: 'hi-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['dh', 'd']], note: 'Hindi uses dental stops rather than interdental fricatives, so English /th/ and /dh/ are often heard or produced like dental /t/ and /d/.' },
+        { id: 'hi-z-j', label: 'Voiced /z/ vs. /j/ or /s/', examplePair: 'zip / sip', makerPosition: 'any', sounds: ['z'], targetTokens: ['z'], wordRegex: /z/i, confusionPairs: [['z', 'j'], ['z', 's']], note: 'In many regional Hindi varieties, /z/ merges toward /j/ or /s/ in everyday speech, making voiced-buzz minimal pairs like "zip/sip" helpful practice.' },
+        { id: 'hi-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Hindi contrasts vowel length, while English also shifts tongue quality between tense /ee/ and lax /i/, so pairs like "ship/sheep" benefit from auditory sorting.' },
+        { id: 'hi-s-clusters', label: 'Initial s-clusters (sp-, st-, sk-)', examplePair: 'stop / spin', makerPosition: 'first', phonemeCluster: 'initial-s', sounds: [], targetTokens: ['sp', 'st', 'sk', 'sm', 'sn', 'sl', 'sw', 'str', 'spr', 'spl', 'scr'], wordRegex: /^s[ptkmnlw]/i, confusionPairs: [['st', 'ist'], ['sp', 'isp'], ['sk', 'isk']], note: 'Many North Indian varieties add a brief leading vowel before initial s + consonant blends, so continuous-blending practice from /s/ straight into the next sound is effective.' },
+      ],
+    },
+    {
+      code: 'bn',
+      name: 'Bengali',
+      nativeName: '\u09ac\u09be\u0982\u09b2\u09be',
+      dir: 'ltr',
+      summary: 'Bengali does not have native labiodental /v/ or /f/ (often mapped to /b/, /w/, or /p/), lacks interdental /th/ and /dh/, uses /sh/ as its primary sibilant (overlapping with /s/), and does not contrast English lax /i/ vs. /ee/.',
+      sources: ['ASHA Phonemic Inventories: Bengali', 'Thompson (2012), Bengali: A Comprehensive Grammar', 'Swan & Smith (2001), Learner English (Speakers of South Asian Languages)'],
+      patterns: [
+        { id: 'bn-v-b', label: '/v/ and /b/ contrast', examplePair: 'vat / bat', makerPosition: 'any', sounds: ['v'], targetTokens: ['v'], wordRegex: /v/i, confusionPairs: [['v', 'b'], ['v', 'w']], note: 'Bengali has no native labiodental /v/ phoneme, so English /v/ is frequently realized as /b/ or /w/. Coaching cue: pair steady teeth-on-lip buzz for /v/ against the quick lip stop for /b/.' },
+        { id: 'bn-f-p', label: '/f/ and /p/ contrast', examplePair: 'fan / pan', makerPosition: 'any', sounds: ['f', 'p'], targetTokens: ['f', 'p'], wordRegex: /(?:^f|f$|ph)/i, confusionPairs: [['f', 'p'], ['p', 'f']], note: 'Bengali often realizes /f/ as a bilabial aspirated stop closer to /p/, making minimal pairs like "fan/pan" productive practice.' },
+        { id: 'bn-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['dh', 'd']], note: 'Bengali uses dental stops rather than interdental fricatives, so English /th/ and /dh/ are often mapped to /t/ and /d/.' },
+        { id: 'bn-s-sh', label: '/s/ and /sh/ contrast', examplePair: 'sip / ship', makerPosition: 'any', sounds: ['s', 'sh'], targetTokens: ['s', 'sh'], wordRegex: /(?:sh|^s|s$)/i, confusionPairs: [['s', 'sh'], ['sh', 's']], note: 'Standard Bengali uses postalveolar /sh/ as its primary sibilant, so contrasting crisp /s/ against rounded /sh/ in pairs like "sip/ship" is especially useful.' },
+        { id: 'bn-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Spoken Bengali does not contrast English tense /ee/ and lax /i/, so pairs like "ship/sheep" often overlap.' },
+      ],
+    },
+    {
+      code: 'ur',
+      name: 'Urdu',
+      nativeName: '\u0627\u0631\u062f\u0648',
+      dir: 'rtl',
+      summary: 'Urdu uses dental and retroflex stops without English interdental /th/ or /dh/, uses one approximant across /v/ and /w/, differs in English lax vowel qualities (/i/ vs. /ee/, /a/ vs. /e/), and often breaks up initial s-clusters.',
+      sources: ['ASHA Phonemic Inventories: Urdu', 'Schmidt (1999), Urdu: An Essential Grammar', 'Swan & Smith (2001), Learner English (Speakers of South Asian Languages)'],
+      patterns: [
+        { id: 'ur-v-w', label: '/v/ and /w/ contrast', examplePair: 'vet / wet', makerPosition: 'first', sounds: ['v', 'w'], targetTokens: ['v', 'w'], wordRegex: /^[vw]/i, confusionPairs: [['v', 'w'], ['w', 'v']], note: 'Urdu uses one approximant across English /v/ and /w/, so minimal pairs like "vet/wet" help anchor the teeth-on-lip vs. rounded-lip distinction.' },
+        { id: 'ur-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['dh', 'd']], note: 'Urdu uses dental stops rather than interdental fricatives, so English /th/ and /dh/ are often mapped to dental /t/ and /d/.' },
+        { id: 'ur-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'English tense /ee/ vs. lax short /i/ quality contrasts often overlap in early decoding and benefit from listening-first minimal pairs.' },
+        { id: 'ur-s-clusters', label: 'Initial s-clusters (sp-, st-, sk-)', examplePair: 'stop / spin', makerPosition: 'first', phonemeCluster: 'initial-s', sounds: [], targetTokens: ['sp', 'st', 'sk', 'sm', 'sn', 'sl', 'sw', 'str', 'spr', 'spl', 'scr'], wordRegex: /^s[ptkmnlw]/i, confusionPairs: [['st', 'ist'], ['sp', 'isp'], ['sk', 'isk']], note: 'Many Urdu speakers insert a brief vowel before or inside initial s + consonant blends, so continuous blending from /s/ straight into the consonant helps.' },
+        { id: 'ur-short-a-e', label: 'Short /a/ vs. short /e/', examplePair: 'bat / bet', makerPosition: 'middle', sounds: ['a', 'e'], targetTokens: ['a', 'e'], wordRegex: /^[bcdfghjklmnpqrstvwxz]*(?:a(?![rwuiy]|ll?\b)|e(?![raiy]))[bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['a', 'e'], ['e', 'a']], note: 'English low-front /a/ ("bat") and mid-front /e/ ("bet") can overlap across South Asian English varieties, making short-vowel sorts helpful.' },
+      ],
+    },
+    {
+      code: 'ne',
+      name: 'Nepali',
+      nativeName: '\u0928\u0947\u092a\u093e\u0932\u0940',
+      dir: 'ltr',
+      summary: 'Nepali uses dental and retroflex stops without interdental /th/ or /dh/, has no native /v/ or /z/ phonemes (often mapped to /b/, /w/, /j/, or /s/), merges spoken sibilants toward /s/, and does not contrast English lax /i/ vs. /ee/.',
+      sources: ['ASHA Phonemic Inventories: Nepali', 'Acharya (1991), A Descriptive Grammar of Nepali', 'Swan & Smith (2001), Learner English (Speakers of South Asian Languages)'],
+      patterns: [
+        { id: 'ne-v-b', label: '/v/ and /b/ contrast', examplePair: 'vat / bat', makerPosition: 'any', sounds: ['v'], targetTokens: ['v'], wordRegex: /v/i, confusionPairs: [['v', 'b'], ['v', 'w']], note: 'Nepali has no native labiodental /v/ phoneme, so English /v/ is frequently mapped to /b/ or /w/. Coaching cue: show continuous airflow with top teeth lightly on the lower lip.' },
+        { id: 'ne-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['dh', 'd']], note: 'Nepali uses dental stops rather than interdental fricatives, so English /th/ and /dh/ often map to /t/ and /d/.' },
+        { id: 'ne-sh-s', label: '/sh/ and /s/ contrast', examplePair: 'ship / sip', makerPosition: 'any', sounds: ['sh', 's'], targetTokens: ['sh', 's'], wordRegex: /(?:sh|^s|s$)/i, confusionPairs: [['sh', 's'], ['s', 'sh']], note: 'Spoken Nepali merges written sibilants toward /s/, making minimal pairs like "ship/sip" especially effective for listening and spelling.' },
+        { id: 'ne-z-j', label: 'Voiced /z/ vs. /j/ or /s/', examplePair: 'zip / sip', makerPosition: 'any', sounds: ['z'], targetTokens: ['z'], wordRegex: /z/i, confusionPairs: [['z', 'j'], ['z', 's']], note: 'Nepali does not have a native /z/ phoneme, so English /z/ is commonly realized as /j/ or /s/.' },
+        { id: 'ne-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Spoken Nepali does not contrast English tense /ee/ and lax /i/, so pairs like "ship/sheep" frequently overlap.' },
+      ],
+    },
+    {
+      code: 'ko',
+      name: 'Korean',
+      nativeName: '\ud55c\uad6d\uc5b4',
+      dir: 'ltr',
+      summary: 'Korean has no /f/, /v/, /z/, /th/, or /dh/ phonemes, uses one liquid phoneme across /r/ and /l/, does not allow consonant clusters within a syllable, and neutralizes final stops.',
+      sources: ['ASHA Phonemic Inventories: Korean', 'Swan & Smith (2001), Learner English (Korean Speakers)'],
+      patterns: [
+        { id: 'ko-f-p', label: '/f/ and /p/ contrast', examplePair: 'fan / pan', makerPosition: 'any', sounds: ['f', 'p'], targetTokens: ['f', 'p'], wordRegex: /(?:^f|f$|ph)/i, confusionPairs: [['f', 'p'], ['p', 'f']], note: 'Korean has no labiodental /f/, so English /f/ is frequently mapped to /p/. Coaching cue: contrast steady teeth-on-lip airflow for /f/ against the two-lip burst for /p/.' },
+        { id: 'ko-v-b', label: '/v/ and /b/ contrast', examplePair: 'vat / bat', makerPosition: 'any', sounds: ['v'], targetTokens: ['v'], wordRegex: /v/i, confusionPairs: [['v', 'b'], ['b', 'v']], note: 'Korean has no labiodental /v/ phoneme, so English /v/ is commonly realized as /b/.' },
+        { id: 'ko-r-l', label: '/r/ and /l/ contrast', examplePair: 'rip / lip', makerPosition: 'first', sounds: ['r', 'l'], targetTokens: ['r', 'l'], wordRegex: /^[rl]/i, confusionPairs: [['r', 'l'], ['l', 'r']], note: 'Korean uses one liquid phoneme (a flap between vowels and /l/ at syllable end), making minimal pairs like "rip/lip" high-value practice.' },
+        { id: 'ko-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / sin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 's'], ['th', 't'], ['dh', 'd'], ['dh', 'z']], note: 'Korean has no interdental /th/ or /dh/, so learners often map them to /s/, /t/, or /d/.' },
+        { id: 'ko-z-j', label: 'Voiced /z/ vs. /j/ or /s/', examplePair: 'zip / sip', makerPosition: 'any', sounds: ['z'], targetTokens: ['z'], wordRegex: /z/i, confusionPairs: [['z', 'j'], ['z', 's']], note: 'Korean has no native /z/ phoneme, so English /z/ is often realized as /j/ or /s/.' },
+        { id: 'ko-clusters', label: 'Consonant blends (CCVC / CVCC)', examplePair: 'fast / stop', makerPosition: 'any', phonemeCluster: 'either', sounds: [], targetTokens: [], wordRegex: /(?:^[bcdfghjklmnpqrstvwxz]{2,}[aeiou]|[aeiou][bcdfghjklmnpqrstvwxz]{2,}$)/i, confusionPairs: [], note: 'Korean syllables allow at most one initial and one final consonant, so learners may add a short vowel or simplify English initial and final blends.' },
+      ],
+    },
+    {
+      code: 'tl',
+      name: 'Tagalog',
+      nativeName: 'Tagalog',
+      dir: 'ltr',
+      summary: 'Tagalog uses a five-vowel system without English lax vowels (/i/ vs. /ee/), lacks native /f/, /v/, /z/, /th/, and /dh/ in core vocabulary (often mapped to /p/, /b/, /s/, /t/, /d/), and restricts final consonant clusters.',
+      sources: ['ASHA Phonemic Inventories: Tagalog / Filipino', 'Schachter & Otanes (1972), Tagalog Reference Grammar', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'tl-f-p', label: '/f/ and /p/ contrast', examplePair: 'fan / pan', makerPosition: 'any', sounds: ['f', 'p'], targetTokens: ['f', 'p'], wordRegex: /(?:^f|f$|ph)/i, confusionPairs: [['f', 'p'], ['p', 'f']], note: 'Core Tagalog phonology uses /p/ without /f/, so pairs like "fan/pan" help anchor the continuous airflow of /f/ against the stop /p/.' },
+        { id: 'tl-v-b', label: '/v/ and /b/ contrast', examplePair: 'vat / bat', makerPosition: 'any', sounds: ['v'], targetTokens: ['v'], wordRegex: /v/i, confusionPairs: [['v', 'b'], ['b', 'v']], note: 'Core Tagalog vocabulary does not contrast /v/ and /b/, so English /v/ is frequently realized as /b/.' },
+        { id: 'tl-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['dh', 'd']], note: 'Tagalog has no interdental /th/ or /dh/, so learners often map them to /t/ and /d/.' },
+        { id: 'tl-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Tagalog has five pure vowels without English tense/lax pairs like /ee/ vs. /i/, so pairs like "ship/sheep" often overlap.' },
+        { id: 'tl-z-s', label: 'Voiced /z/ vs. /s/', examplePair: 'zip / sip', makerPosition: 'any', sounds: ['z'], targetTokens: ['z'], wordRegex: /z/i, confusionPairs: [['z', 's']], note: 'Tagalog does not use /z/ as a native phoneme, so English /z/ is often devoiced to /s/.' },
+        { id: 'tl-final-clusters', label: 'Final consonant clusters (CVCC)', examplePair: 'fast / hand', makerPosition: 'last', phonemeCluster: 'final', sounds: [], targetTokens: [], wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i, confusionPairs: [], note: 'Native Tagalog syllables end in at most one consonant, so English final clusters like -st or -nd benefit from explicit ending-sound segmentation.' },
       ],
     },
   ];
@@ -3679,8 +5240,14 @@
 
   function listL1Languages() {
     var ext = l1Source();
-    if (ext) return ext.listLanguages();
-    return L1_BUILTIN_LANGUAGES.map(function (l) { return { code: l.code, name: l.name, nativeName: l.nativeName }; });
+    if (ext) {
+      return ext.listLanguages().map(function (l) {
+        return { code: l.code, name: l.name, nativeName: l.nativeName, dir: l.dir || l1DirOf(l.code) };
+      });
+    }
+    return L1_BUILTIN_LANGUAGES.map(function (l) {
+      return { code: l.code, name: l.name, nativeName: l.nativeName, dir: l.dir || l1DirOf(l.code) };
+    });
   }
 
   function getL1Language(code) {
@@ -3884,7 +5451,7 @@
       ? 'phonemes'
       : (phonemeResolved > 0 && fallbackResolved > 0 ? 'mixed' : 'spelling_fallback');
     return {
-      language: { code: lang.code, name: lang.name, nativeName: lang.nativeName, summary: lang.summary },
+      language: { code: lang.code, name: lang.name, nativeName: lang.nativeName, dir: lang.dir || l1DirOf(lang.code), summary: lang.summary },
       allScoredCount: allScored,
       classificationMode: classificationMode,
       phonemeResolvedCount: phonemeResolved,
@@ -3969,6 +5536,7 @@
     listL1Languages().forEach(function (lang) {
       var opt = doc.createElement('option');
       opt.value = lang.code;
+      opt.setAttribute('data-l1-dir', lang.dir || l1DirOf(lang.code));
       opt.textContent = lang.name + ' (' + lang.nativeName + ')';
       sel.appendChild(opt);
       offered[String(lang.code)] = String(lang.name || '');
@@ -4020,10 +5588,38 @@
 
     function draw() {
       while (out.firstChild) out.removeChild(out.firstChild);
-      if (!sel.value) return;
+      if (!sel.value) {
+        out.removeAttribute('data-l1-lang');
+        out.removeAttribute('data-l1-dir');
+        return;
+      }
       if (!resolvedLookup) triggerPhonemeLoad(true);
       var rep = analyzeL1Transfer(sel.value, sessions, resolvedLookup ? { lookupPhonemes: resolvedLookup } : undefined);
       if (!rep) return;
+
+      var langDir = (rep.language && rep.language.dir) || l1DirOf(rep.language && rep.language.code);
+      out.setAttribute('data-l1-lang', String((rep.language && rep.language.code) || ''));
+      out.setAttribute('data-l1-dir', langDir);
+
+      if (rep.language && rep.language.summary) {
+        var langHead = doc.createElement('p');
+        langHead.className = 'hint';
+        langHead.setAttribute('data-l1-lang-summary', '1');
+        var nameStrong = doc.createElement('strong');
+        nameStrong.textContent = String(rep.language.name || '');
+        langHead.appendChild(nameStrong);
+        if (rep.language.nativeName) {
+          langHead.appendChild(doc.createTextNode(' ('));
+          var nativeSpan = doc.createElement('span');
+          nativeSpan.setAttribute('lang', String(rep.language.code || ''));
+          nativeSpan.setAttribute('dir', langDir);
+          nativeSpan.textContent = String(rep.language.nativeName);
+          langHead.appendChild(nativeSpan);
+          langHead.appendChild(doc.createTextNode(')'));
+        }
+        langHead.appendChild(doc.createTextNode(': ' + String(rep.language.summary)));
+        out.appendChild(langHead);
+      }
 
       // 1. Shared-sound vs. L1-contrast accuracy + modifiability split.
       if (rep.split && (rep.split.sharedTotal > 0 || rep.split.transferTotal > 0)) {

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { GlHarness } from './helpers/stem_gl_harness';
 
 const harness = new GlHarness({ toolFile: 'stem_lab/stem_tool_dissection.js', toolId: 'dissection', width: 1180, height: 900, layout: 'document', appStyles: true, preScripts: ['stem_lab/stem_lab_module.js'] });
@@ -85,16 +85,17 @@ for (const { name, width, available, large, contrast, forced } of [
       await writeFile(out + '/before-' + name + '-handoff.json', JSON.stringify({ focused: await page.evaluate(() => document.activeElement?.id), evidence: await evidence(page) }, null, 2)); return;
     }
     const before = await evidence(page);
-    const original = JSON.parse(await readFile(`${referenceOut}/before-${name}-names.json`, 'utf8'));
     await expect(choices).toHaveCount(3);
-    for (let i = 0; i < original.length; i++) await expect(choices.nth(i)).toHaveAccessibleName(original[i]);
+    // Each answer is announced as exactly the sentence that is shown.
+    for (let i = 0; i < 3; i++) await expect(choices.nth(i)).toHaveAccessibleName(await choices.nth(i).locator('.diss-learning-check__answer').innerText());
+    const sound = choices.filter({ hasText: 'Turn the frog belly side up' });
     await expect(panel.locator('[aria-current="step"] .diss-learning-check__phase-status')).toHaveText('Current');
     await checkReadable(page, '#diss-learning-checkpoint', name, available, !!large);
     await choices.nth(1).focus(); await expect(choices.nth(1)).toBeFocused();
     await choices.nth(1).screenshot({ path: `${out}/focus-${name}.png` });
     expect(await evidence(page)).toEqual(before); expect(errors).toEqual([]);
-    const chosen = await choices.first().locator('.diss-learning-check__answer').innerText();
-    await choices.first().focus(); await page.keyboard.press('Enter');
+    const chosen = await sound.locator('.diss-learning-check__answer').innerText();
+    await sound.focus(); await page.keyboard.press('Enter');
     await expect(panel).toHaveAttribute('data-phase', 'perform');
     const heading = page.locator('#diss-learning-check-title');
     await expect(heading).toBeFocused();
@@ -196,8 +197,8 @@ test('guided observation browsing and coaching require explicit evidence confirm
   const before = await evidence(page);
   await choices.first().focus(); await page.keyboard.press('ArrowRight');
   await expect(choices.nth(1)).toBeFocused(); expect(await evidence(page)).toEqual(before);
-  const correct = choices.filter({ hasText: 'Lighter, thinner ventral surface' });
-  const wrong = choices.filter({ hasNotText: 'Lighter, thinner ventral surface' }).first();
+  const correct = choices.filter({ hasText: 'A pale, smooth surface with few spots' });
+  const wrong = choices.filter({ hasNotText: 'A pale, smooth surface with few spots' }).first();
   await wrong.focus(); await page.keyboard.press('Enter');
   await expect(wrong.locator('.diss-learning-check__marker')).toHaveText('Review choice');
   await expect(wrong).toHaveAttribute('aria-describedby', 'diss-guided-observation-feedback');

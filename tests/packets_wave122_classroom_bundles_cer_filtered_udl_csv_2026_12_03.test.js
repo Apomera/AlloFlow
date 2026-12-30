@@ -8,6 +8,7 @@ import { webcrypto } from 'node:crypto';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -89,7 +90,7 @@ describe('Wave 122: Classroom Bundle Parity, STEM CER Lab Report .docx, and Filt
   it('includes Practice worked examples and multi-language RTL glossary in Read-Along bundled 06-Cornell-Notes.docx and guards all-Check Unit Playlist mode', async () => {
     // 1. Static parity check on Read-Along bundle and Playlist all-Check mode
     const raSrc = read('packets-read-along.js');
-    const cnIdx = raSrc.indexOf("filename: '06-Cornell-Notes.docx'");
+    const cnIdx = indexOfOrThrow(raSrc, "filename: '06-Cornell-Notes.docx'");
     expect(cnIdx).toBeGreaterThan(0);
     const cnBlock = raSrc.slice(cnIdx - 500, cnIdx + 40);
     // 2026-12-07: since 2026-12-06 a Check bundle leaves both out of the Cornell notes (check parity); Practice still has them.

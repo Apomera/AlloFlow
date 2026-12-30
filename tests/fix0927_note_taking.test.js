@@ -134,6 +134,45 @@ describe('N3: Notebook Insights replies are normalized and contained', () => {
 });
 
 describe('N5 and N6: notebook order and printing', () => {
+  it('gives voice commands only the ordered labels and keys on screen and clears them on close', () => {
+    const visibleEntriesRef = React.createRef();
+    const history = [entry('1', 'Leaves'), entry('2', 'Roots'),
+      entry('3', '', { data: { templateType: 'lab-report', question: 'Private text' } })];
+    const notebook = isOpen => React.createElement(M.NotebookOverlay, { isOpen, t, allowRuntimeAi: false, history, visibleEntriesRef });
+    mount(notebook(true));
+    const visible = () => [...host.querySelectorAll('li button')].map(b => b.getAttribute('aria-label').split(': ')[1]);
+    expect(visibleEntriesRef.current.map(row => row.title)).toEqual(visible());
+    const filter = label => act(() => [...host.querySelectorAll('button[aria-pressed]')].find(b => b.textContent.includes(label)).click());
+    filter('Lab Reports');
+    expect(visibleEntriesRef.current).toEqual([{ id: '3', type: 'note-taking', title: 'Untitled Lab Report' }]);
+    filter('Reading');
+    expect(visibleEntriesRef.current).toEqual([]);
+    filter('Cornell');
+    expect(visibleEntriesRef.current.map(row => row.title)).toEqual(['Roots', 'Leaves']);
+    act(() => root.render(notebook(false)));
+    expect(visibleEntriesRef.current).toBeNull();
+    act(() => root.render(notebook(true)));
+    expect(visibleEntriesRef.current.map(row => row.title)).toEqual(visible());
+    act(() => root.unmount());
+    root = null;
+    expect(visibleEntriesRef.current).toBeNull();
+  });
+
+  it('still lists good notes when an imported card contains invalid titles or previews', () => {
+    const history = [
+      entry('1', 'Good note'), entry('2', '', { data: { templateType: 'cornell-notes', title: {}, notes: [{ text: {} }, { text: 0 }] } }),
+      entry('3', '', { type: 'memory-aid', data: { cards: [null, { target: 'water' }] } }),
+      entry('4', '', { type: 'memory-aid', data: { cards: {} } }),
+      entry('5', '', { type: 'applied-challenge', data: { workspace: { response: {} }, brief: { drivingQuestion: 'Why?' } } }),
+      entry('6', '', { data: { templateType: 'guided-notes', notesExtra: {}, blanks: [{ before: 'One ', studentAnswer: {}, answer: 'HIDDEN' }] } }),
+    ];
+    mount(React.createElement(M.NotebookOverlay, { isOpen: true, t, allowRuntimeAi: false, history }));
+    const rows = [...host.querySelectorAll('li button')].map(b => b.textContent);
+    expect(rows).toHaveLength(history.length);
+    expect(rows.join(' ')).not.toMatch(/\[object Object\]|HIDDEN/);
+    expect(rows.reverse()).toEqual(['Good note', '0', 'water', 'Untitled', 'Why?', 'One ___'].map(text => expect.stringContaining(text)));
+  });
+
   it('lists entries newest first even though ids are strings', () => {
     mount(React.createElement(M.NotebookOverlay, { isOpen: true, t, allowRuntimeAi: false, history: [
       entry('1700000000000abc123def', 'OLDEST'), entry('1800000000000qrs456tuv', 'NEWEST'), entry('1750000000000xyz987wvu', 'MIDDLE'),

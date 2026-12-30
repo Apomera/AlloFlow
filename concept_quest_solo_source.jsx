@@ -15,6 +15,7 @@ function _ensureConceptQuestSoloA11yCss() {
     '[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid #4f46e5 !important;outline-offset:2px !important}' +
     '@media (forced-colors: active){[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-concept-quest-solo="true"] [aria-pressed="true"],[data-concept-quest-solo-gm="true"] [aria-pressed="true"]{border-color:Highlight !important}[data-concept-quest-solo="true"] [role="progressbar"]>div{background-color:Highlight !important;forced-color-adjust:none}}' +
     '@media (prefers-reduced-motion: reduce){[data-concept-quest-solo="true"],[data-concept-quest-solo="true"] *,[data-concept-quest-solo-gm="true"],[data-concept-quest-solo-gm="true"] *,[data-targeted-practice],[data-targeted-practice] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
+    '@media print{[data-concept-quest-solo="true"],[data-concept-quest-solo-gm="true"],[data-targeted-practice],div.fixed:has(>[data-concept-quest-solo="true"]){display:none !important}}' +
     '@media screen{' +
     `${rtOn('')}{background-color:var(--allo-rt-surface,#faf5eb) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` +
     `${rtOn(' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([role="progressbar"] *):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-amber-6"]):not([class*="bg-amber-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"])')}{background-color:var(--allo-rt-surface-raised,#fffdf8) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` +
@@ -141,6 +142,8 @@ function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, 
   const [saveStatus, setSaveStatus] = React.useState({status:'idle'});
   const [confirmation, setConfirmation] = React.useState('');
   const [error, setError] = React.useState('');
+  const [turnFeedback, setTurnFeedback] = React.useState('');
+  const soloRootRef = React.useRef(null);
   const headingRef = React.useRef(null);
   const actionLock = React.useRef(false);
   const revision = React.useRef(null);
@@ -267,6 +270,116 @@ function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, 
     else {setSaveStatus(result);if(result.status === 'conflict')saveBlocked.current = true;setError(tr('solo_delete_failed','The save could not be removed. Another tab may have changed it.'));}
   }
   const canResolve = item && solo.grade(item,active?.response || {}).complete;
+  const hotkeyRef = React.useRef(null);
+  hotkeyRef.current = { active, quest, currentRoom, item, terminal, confirmation, canResolve, resolveTurn, updateRun, travel, base, tr };
+  React.useEffect(() => {
+    if (!active?.recapOpen || !quest?.lastRound) return;
+    const lr = quest.lastRound;
+    const verdict = lr.gradable === false
+      ? tr('solo_review_recorded', 'Self-review recorded.')
+      : lr.correct
+        ? tr('solo_correct', 'Correct. Your ability succeeded!')
+        : lr.status === 'partially-correct'
+          ? tr('solo_partly_correct', 'Partly correct. Review the answer guide before your next turn.')
+          : tr('solo_incorrect', 'Review the concept and try another turn.');
+    const damageText = tr('solo_damage', 'You dealt {damage} damage and lost {incoming} health.', { damage: lr.damage, incoming: lr.incoming });
+    const clearedText = lr.enemyDefeated
+      ? (lr.roomKind === 'boss' ? tr('solo_boss_cleared', 'Mastery Gate defeated!') : tr('solo_room_cleared', 'Encounter cleared! Concept sigil earned.'))
+      : '';
+    setTurnFeedback([verdict, damageText, clearedText].filter(Boolean).join(' '));
+  }, [active?.recapOpen, quest?.lastRound, quest?.turn]);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    const isTypingControl = el => {
+      if (!el || el.nodeType !== 1) return false;
+      const tag = String(el.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      return Boolean(el.isContentEditable || (typeof el.getAttribute === 'function' && el.getAttribute('contenteditable') === 'true'));
+    };
+    const onKeyDown = event => {
+      const st = hotkeyRef.current;
+      if (!st || !st.active || !st.quest || st.confirmation || st.terminal) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target && event.target.nodeType === 1 ? event.target : null;
+      const activeEl = typeof document !== 'undefined' && document.activeElement && document.activeElement.nodeType === 1 ? document.activeElement : null;
+      if (isTypingControl(target) || isTypingControl(activeEl)) return;
+      const key = String(event.key || '');
+      const lower = key.toLowerCase();
+      if ((key === '1' || key === '2' || key === '3' || key === '4') && !st.active.recapOpen && st.quest.phase === 'battle' && st.item && !st.item.selfReviewRequired) {
+        const idx = Number(key) - 1;
+        const type = st.item.type || 'mcq';
+        if (type === 'mcq' && Array.isArray(st.item.options) && idx < st.item.options.length) {
+          event.preventDefault();
+          st.updateRun({ response: { ...(st.active.response || {}), answerIndex: idx } });
+          setTurnFeedback(st.tr('solo_hotkey_choice', 'Selected choice {num}.', { num: idx + 1 }));
+          return;
+        }
+        if (type === 'multi-select' && Array.isArray(st.item.options) && idx < st.item.options.length) {
+          event.preventDefault();
+          const prevList = Array.isArray(st.active.response?.selectedIndices) ? st.active.response.selectedIndices : [];
+          const has = prevList.includes(idx);
+          const nextList = has ? prevList.filter(v => v !== idx) : [...prevList, idx];
+          st.updateRun({ response: { ...(st.active.response || {}), selectedIndices: nextList } });
+          setTurnFeedback(has ? st.tr('solo_hotkey_unselected', 'Unselected choice {num}.', { num: idx + 1 }) : st.tr('solo_hotkey_choice', 'Selected choice {num}.', { num: idx + 1 }));
+          return;
+        }
+        if (type === 'answer-evidence') {
+          const ansOpts = st.item.answerOptions || st.item.options || [];
+          if (idx < ansOpts.length) {
+            event.preventDefault();
+            st.updateRun({ response: { ...(st.active.response || {}), answerIndex: idx } });
+            setTurnFeedback(st.tr('solo_hotkey_choice', 'Selected choice {num}.', { num: idx + 1 }));
+            return;
+          }
+        }
+      }
+      if (lower === 'h' && !st.active.recapOpen && st.quest.phase === 'battle') {
+        const hintDetails = soloRootRef.current?.querySelector?.('details[data-solo-hint-box]');
+        if (hintDetails) {
+          event.preventDefault();
+          hintDetails.open = !hintDetails.open;
+          setTurnFeedback(hintDetails.open ? st.tr('solo_hint_opened', 'Strategy clue opened.') : st.tr('solo_hint_closed', 'Strategy clue closed.'));
+        } else {
+          setTurnFeedback(st.tr('solo_hint_none', 'No strategy clue is available for this item.'));
+        }
+        return;
+      }
+      if (lower === 'n' || key === 'Enter') {
+        if (key === 'Enter') {
+          const focusTag = String((target || activeEl)?.tagName || '').toUpperCase();
+          if (focusTag === 'BUTTON' || focusTag === 'A' || focusTag === 'SUMMARY') return;
+        }
+        if (st.active.recapOpen && st.quest.lastRound) {
+          event.preventDefault();
+          st.updateRun({ recapOpen: false });
+          setTurnFeedback(st.tr('solo_continuing', 'Continuing adventure.'));
+          return;
+        }
+        if (!st.active.recapOpen && st.quest.phase === 'battle' && st.canResolve) {
+          event.preventDefault();
+          st.resolveTurn();
+          return;
+        }
+        if (!st.active.recapOpen && st.quest.phase === 'explore' && st.currentRoom) {
+          const neighbors = Array.isArray(st.currentRoom.neighbors) ? st.currentRoom.neighbors : [];
+          const reqSigils = st.base.requiredSigils(st.quest);
+          const sigilsLeft = Math.max(0, reqSigils - st.quest.sigils.length);
+          const nextRoomId = neighbors.find(id => {
+            const room = st.base.getRoom(st.quest, id);
+            return room && !(room.kind === 'boss' && sigilsLeft > 0);
+          });
+          if (nextRoomId) {
+            event.preventDefault();
+            const room = st.base.getRoom(st.quest, nextRoomId);
+            st.travel(nextRoomId);
+            setTurnFeedback(st.tr('solo_hotkey_travel', 'Entered {room}.', { room: room?.name || nextRoomId }));
+          }
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const [speakingSoloKey, setSpeakingSoloKey] = React.useState('');
   const [mapOpen, setMapOpen] = React.useState(true);
   const speakingSoloRef = React.useRef('');
@@ -389,7 +502,8 @@ function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, 
     if (!chips.length) return null;
     return <div data-solo-recap-diagnostics className="mt-2 flex flex-wrap gap-1.5 text-xs">{chips.map((c, idx) => <span key={idx} className={'rounded-full px-2.5 py-0.5 font-bold ' + (c.ok ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-amber-100 text-amber-950 border border-amber-400')}>{c.text}</span>)}</div>;
   };
-  return <section data-concept-quest-solo="true" aria-label={tr('solo_title','Concept Quest solo adventure')} className="overflow-hidden rounded-2xl border-2 border-indigo-200 bg-slate-50 text-slate-900">
+  return <section ref={soloRootRef} data-concept-quest-solo="true" aria-label={tr('solo_title','Concept Quest solo adventure')} className="overflow-hidden rounded-2xl border-2 border-indigo-200 bg-slate-50 text-slate-900">
+    <div data-solo-turn-feedback="true" role="status" aria-live="polite" aria-atomic="true" className="sr-only">{turnFeedback}</div>
     <header className="flex flex-wrap items-start justify-between gap-3 bg-indigo-950 p-5 text-white">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
@@ -411,7 +525,7 @@ function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, 
         <p data-solo-source-count className="text-sm text-slate-600">{tr('solo_all_item_count','{count} assessment items are included. Written responses use answer-guide self-review.',{count:items.length})}</p>
         {saved.status === 'saved' && <section className="rounded-xl border-2 border-emerald-400 bg-emerald-50 p-4" data-solo-resume><h4 className="font-bold text-emerald-950">{tr('solo_saved_adventure','Saved adventure')}</h4><p className="mt-1 text-sm text-emerald-950">{tr('solo_saved_progress','{done} of {total} assessment items explored.',{done:solo.coverage(saved.snapshot.quest).attempted,total:solo.coverage(saved.snapshot.quest).total})}</p>{(() => { const savedTs = Number(saved.snapshot?.savedAt); return Number.isFinite(savedTs) && savedTs > 0 ? <p className="mt-1 text-xs text-emerald-900">{tr('solo_last_saved', 'Last saved')}: {new Date(savedTs).toLocaleString()}</p> : null; })()}<div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={restoreSaved} className={buttonClass + ' bg-emerald-700 text-white'}>{tr('solo_resume','Resume adventure')}</button><button type="button" onClick={() => setConfirmation('delete')} className={buttonClass + ' border border-emerald-500 bg-white text-emerald-950'}>{tr('solo_delete_save','Delete saved adventure')}</button></div></section>}
         {items.length > 0 && ['stale','expired','corrupt','unavailable'].includes(saved.status) && <p role="status" className="rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950">{saved.status === 'stale' ? tr('solo_stale_save','The assessment changed, so its old adventure cannot be resumed. Start a new adventure with the current items.') : saved.status === 'expired' ? tr('solo_expired_save','The saved adventure expired. Start a new adventure.') : saved.status === 'corrupt' ? tr('solo_corrupt_save','The saved adventure could not be read. You can start a new one.') : tr('solo_storage_unavailable','Device storage is unavailable. You can play, but progress will only last while this adventure stays open.')}</p>}
-        <div role="group" aria-label={tr('solo_role','Adventurer role')} className="grid grid-cols-1 gap-3 sm:grid-cols-2">{base.ROLES.map(role => <button type="button" key={role.id} aria-pressed={setupRole===role.id} onClick={() => setSetupRole(role.id)} className={buttonClass + ' border-2 p-4 text-left ' + (setupRole===role.id?'border-indigo-600 bg-indigo-50':'border-slate-400 bg-white')}><span className="block text-lg"><span aria-hidden="true">{role.emoji}</span> {gameLabel(role)}</span><span className="mt-1 block text-sm font-normal text-slate-700">{gameLabel(role,'description')}</span></button>)}</div>
+        <div role="group" aria-label={tr('solo_role','Adventurer role')} className="grid grid-cols-1 gap-3 sm:grid-cols-2">{base.ROLES.map(role => <button type="button" key={role.id} aria-pressed={setupRole===role.id} onClick={() => setSetupRole(role.id)} className={buttonClass + ' border-2 p-4 text-start ' + (setupRole===role.id?'border-indigo-600 bg-indigo-50':'border-slate-400 bg-white')}><span className="block text-lg"><span aria-hidden="true">{role.emoji}</span> {gameLabel(role)}</span><span className="mt-1 block text-sm font-normal text-slate-700">{gameLabel(role,'description')}</span></button>)}</div>
         <label className="flex min-h-11 items-center gap-3 rounded-xl border border-indigo-300 bg-white p-3 font-bold"><input type="checkbox" checked={setupAi && canUseAi} onChange={event=>{ setupAiTouchedRef.current = true; setSetupAi(event.target.checked); }} disabled={!canUseAi} className="h-4 w-4 accent-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"/>{tr('solo_enable_ai','Use AI as the game master')}</label><p className="text-sm text-slate-600">{canUseAi?tr('solo_ai_setup_help','The AI narrates the adventure and responds to your investigations, conversations, and explanations using lesson context. Game rules and scores stay in the engine.'):tr('solo_scripted_setup_help','A scripted guide is available now. The adventure remains playable without an AI connection.')}</p>{!canUseAi && SetupNotice && !(typeof window !== 'undefined' && window.__alloStudentAiDisabled === true) && <SetupNotice t={t} kind="text" />}
         <p className="text-sm text-slate-700">{tr('solo_rules','Choose an ability and respond to each encounter. Correct answers power your ability. Review written answers against the guide. Explore every assessment item before completing the final boss.')}</p>
         <button type="button" disabled={!items.length||saved.status==='loading'||!!confirmation} onClick={() => saved.status==='saved'?setConfirmation('new'):start()} className={buttonClass+' bg-indigo-700 text-white'}>{saved.status==='saved'?tr('solo_start_new','Start a new adventure'):tr('solo_start','Start solo adventure')}</button>
@@ -458,12 +572,13 @@ function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, 
             <div><p className="text-xs font-bold uppercase text-indigo-700">{tr('solo_current_location','Current location')} · {roomKindLabel(currentRoom.kind)}</p><h3 ref={headingRef} tabIndex={-1} className="text-xl font-black"><span aria-hidden="true">{currentRoom.emoji}</span> {currentRoom.name}</h3></div>
             {canSpeakSolo && <button type="button" data-solo-listen-encounter aria-pressed={speakingSoloKey === 'encounter'} onClick={() => toggleSpeakSolo('encounter', buildEncounterSpeech())} className={buttonClass + ' border border-indigo-400 bg-white text-indigo-950 text-xs inline-flex items-center gap-1.5'}><span aria-hidden="true">{speakingSoloKey === 'encounter' ? '⏹' : '🔊'}</span><span>{speakingSoloKey === 'encounter' ? tr('solo_stop_audio','Stop') : tr('solo_listen','Listen')}</span></button>}
           </div>
-          {quest.phase==='explore'?<div className="space-y-3"><p>{tr('solo_path_help','Choose a connected path. Encounters help you explore lesson ideas; treasure rooms hold useful items.')}</p><div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{(currentRoom.neighbors||[]).map(id=>{const room=base.getRoom(quest,id);if(!room)return null;const sigilsLeft=Math.max(0,sigilsNeeded-quest.sigils.length);const locked=room.kind==='boss'&&sigilsLeft>0;const cleared=room.enemy?.hp===0;return <button type="button" key={id} data-solo-travel={id} disabled={locked} onClick={()=>travel(id)} className={buttonClass+' border-2 border-indigo-400 bg-white text-left hover:bg-indigo-50'}><span className="flex items-center justify-between gap-2"><span><span aria-hidden="true">{locked?'🔒':room.emoji}</span> {room.name}</span><span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-900">{cleared?tr('solo_cleared_badge','✓ Cleared'):roomKindLabel(room.kind)}</span></span><span className="mt-1 block text-xs font-normal text-slate-700">{locked?tr('solo_gate_locked',sigilsLeft===1?'Collect 1 more sigil first.':'Collect {count} more sigils first.',{count:sigilsLeft}):quest.visited.includes(id)?tr('solo_revisit','Revisit location'):tr('solo_explore','Explore this location')}</span></button>;})}</div></div>:(!currentRoom.enemy || !item) ? <div className="rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950"><p className="font-bold">{tr('solo_encounter_missing','This encounter could not be loaded.')}</p><button type="button" onClick={()=>setConfirmation('restart')} className={buttonClass+' mt-3 bg-indigo-700 text-white'}>{tr('solo_restart','Restart adventure')}</button></div> : <>
+          {quest.phase==='explore'?<div className="space-y-3"><p>{tr('solo_path_help','Choose a connected path. Encounters help you explore lesson ideas; treasure rooms hold useful items.')}</p><div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{(currentRoom.neighbors||[]).map(id=>{const room=base.getRoom(quest,id);if(!room)return null;const sigilsLeft=Math.max(0,sigilsNeeded-quest.sigils.length);const locked=room.kind==='boss'&&sigilsLeft>0;const cleared=room.enemy?.hp===0;return <button type="button" key={id} data-solo-travel={id} disabled={locked} onClick={()=>travel(id)} className={buttonClass+' border-2 border-indigo-400 bg-white text-start hover:bg-indigo-50'}><span className="flex items-center justify-between gap-2"><span><span aria-hidden="true">{locked?'🔒':room.emoji}</span> {room.name}</span><span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-900">{cleared?tr('solo_cleared_badge','✓ Cleared'):roomKindLabel(room.kind)}</span></span><span className="mt-1 block text-xs font-normal text-slate-700">{locked?tr('solo_gate_locked',sigilsLeft===1?'Collect 1 more sigil first.':'Collect {count} more sigils first.',{count:sigilsLeft}):quest.visited.includes(id)?tr('solo_revisit','Revisit location'):tr('solo_explore','Explore this location')}</span></button>;})}</div></div>:(!currentRoom.enemy || !item) ? <div className="rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950"><p className="font-bold">{tr('solo_encounter_missing','This encounter could not be loaded.')}</p><button type="button" onClick={()=>setConfirmation('restart')} className={buttonClass+' mt-3 bg-indigo-700 text-white'}>{tr('solo_restart','Restart adventure')}</button></div> : <>
             {(() => { const enemyMax = Number(currentRoom.enemy.maxHp) || 0; const enemyHp = Math.max(0, Number(currentRoom.enemy.hp) || 0); const enemyPct = enemyMax > 0 ? Math.max(0, Math.min(100, (100 * enemyHp) / enemyMax)) : 0; const ruleCue = currentRoom.kind === 'puzzle' ? tr('solo_puzzle_rule_cue', 'Reasoning lock: correct answers deal +4 bonus damage.') : currentRoom.kind === 'boss' ? tr('solo_boss_rule_cue', 'Mastery Barrier: +2 bonus damage on correct answers; stays open until all {remaining} remaining items are explored.', { remaining: progress.remaining }) : ''; return <div className="rounded-xl border border-fuchsia-300 bg-white p-4"><p className="text-lg font-black"><span aria-hidden="true">{currentRoom.enemy.emoji}</span> {currentRoom.enemy.name}</p><p className="mt-1 text-sm text-slate-700">{tr('solo_enemy_health','Encounter health: {current}/{maximum}',{current:enemyHp,maximum:enemyMax})}</p><div role="progressbar" aria-label={tr('solo_enemy_health_label','Encounter health')} aria-valuemin={0} aria-valuemax={Math.max(1, enemyMax)} aria-valuenow={enemyHp} aria-valuetext={tr('solo_enemy_health','Encounter health: {current}/{maximum}',{current:enemyHp,maximum:enemyMax})} className="mt-2 h-3 overflow-hidden rounded-full bg-slate-200"><div className="h-full bg-fuchsia-600" style={{width:enemyPct+'%'}}/></div>{ruleCue&&<p className="mt-2 text-xs font-semibold text-fuchsia-950">{ruleCue}</p>}</div>; })()}
             {quest.activeEvent&&<div role="status" className="rounded-xl border border-amber-400 bg-amber-50 p-3"><strong>{cqMd.inline(quest.activeEvent.title)}</strong><div className="mt-1 text-sm">{cqExplanation(quest.activeEvent.description)}</div></div>}
-            <fieldset className="space-y-3"><legend className="font-bold">{tr('solo_choose_ability','1. Choose an ability')}</legend><div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{quest.abilities.map(ability=>{const isSynergy=activeRole&&activeRole.abilityId===ability.id;return <button type="button" key={ability.id} onClick={()=>updateRun({abilityId:ability.id})} aria-pressed={active.abilityId===ability.id} className={buttonClass+' border-2 p-3 text-left '+(active.abilityId===ability.id?'border-indigo-600 bg-indigo-50':'border-slate-400 bg-white')}><span className="flex flex-wrap items-center justify-between gap-1"><span><span aria-hidden="true">{ability.emoji}</span> {gameLabel(ability)}</span>{isSynergy&&<span data-solo-synergy-badge className="rounded-full bg-amber-100 border border-amber-400 px-2 py-0.5 text-xs font-bold text-amber-950">★ +1 role bonus</span>}</span><span className="mt-1 block text-xs font-normal text-slate-700">{soloAbilityCopy(ability)}</span></button>;})}</div></fieldset>
+            <fieldset className="space-y-3"><legend className="font-bold">{tr('solo_choose_ability','1. Choose an ability')}</legend><div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{quest.abilities.map(ability=>{const isSynergy=activeRole&&activeRole.abilityId===ability.id;return <button type="button" key={ability.id} onClick={()=>updateRun({abilityId:ability.id})} aria-pressed={active.abilityId===ability.id} className={buttonClass+' border-2 p-3 text-start '+(active.abilityId===ability.id?'border-indigo-600 bg-indigo-50':'border-slate-400 bg-white')}><span className="flex flex-wrap items-center justify-between gap-1"><span><span aria-hidden="true">{ability.emoji}</span> {gameLabel(ability)}</span>{isSynergy&&<span data-solo-synergy-badge className="rounded-full bg-amber-100 border border-amber-400 px-2 py-0.5 text-xs font-bold text-amber-950">★ +1 role bonus</span>}</span><span className="mt-1 block text-xs font-normal text-slate-700">{soloAbilityCopy(ability)}</span></button>;})}</div></fieldset>
             <ConceptQuestSoloQuestion key={item.id} item={item} response={active.response} onChange={response=>updateRun({response})} guideOpen={!!active.response?.guideRevealed} onGuideOpen={()=>{}} isReviewRound={!!quest.solo?.attempts?.[item.sourceIndex]} t={t}/>
             <button type="button" disabled={!canResolve} onClick={resolveTurn} className={buttonClass+' w-full bg-indigo-700 text-white'}>{item.selfReviewRequired?tr('solo_finish_review','3. Record self-review and continue'):tr('solo_resolve','3. Resolve this turn')}</button>
+            <p data-solo-keyboard-hints="true" className="text-xs text-slate-600">{tr('solo_keyboard_hints','Keyboard shortcuts: 1–4 select choice · H toggle clue · N or Enter resolve / next step')}</p>
           </>}
           </>}
         </section><aside aria-label={tr('solo_map_and_inventory','Adventure map and inventory')} className="space-y-4"><details className="rounded-xl border border-slate-300 bg-white p-4" open={mapOpen} onToggle={event => setMapOpen(event.currentTarget.open)}><summary className="flex min-h-11 cursor-pointer items-center rounded font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('solo_map','Adventure map')}</summary><ol className="mt-3 space-y-2">{quest.rooms.map((room,index)=>{const isHere=room.id===quest.currentRoomId;const isCleared=room.enemy?.hp===0;const isNeighbor=(currentRoom?.neighbors||[]).includes(room.id);return <li key={room.id} aria-current={isHere?'location':undefined} className={'rounded-lg p-2 text-sm flex items-center justify-between gap-2 '+(isHere?'bg-indigo-100 font-bold text-indigo-950':isNeighbor?'bg-slate-100 text-slate-900':'text-slate-700')}><span>{index+1}. <span aria-hidden="true">{room.emoji}</span> {room.name}</span><span className="text-xs font-semibold shrink-0">{isCleared?<><span aria-hidden="true">✓</span><span className="sr-only"> (cleared)</span></>:isHere?tr('solo_map_here','Here'):isNeighbor?tr('solo_map_next','Next'):''}</span></li>;})}</ol></details>

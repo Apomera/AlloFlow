@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { loadTool, resetStemLab, renderTool, React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
 import { runIsolatedAxe } from './helpers/isolated_axe_harness.js';
 import { readFileSync } from 'node:fs';
@@ -173,7 +174,7 @@ describe('print CSS', () => {
     expect(PR.PAPER_CSS).not.toMatch(/height:\d+(px|mm)/);
     // ES5 in the tool: the new block has no arrow functions or template strings
     const src = readFileSync(TOOL, 'utf8');
-    const block = src.slice(src.indexOf('// ── Printables (For teachers)'), src.indexOf('window.__RR_TEST_EXPORTS__.coralReefPrint'));
+    const block = sliceBetween(src, '// ── Printables (For teachers)', 'window.__RR_TEST_EXPORTS__.coralReefPrint');
     expect(block.length).toBeGreaterThan(1000);
     expect(block).not.toMatch(/=>|`|\blet\s|\bconst\s/);
     expect(block.includes(String.fromCharCode(0x2013)) || block.includes(String.fromCharCode(0x2014)), 'no en or em dashes').toBe(false);

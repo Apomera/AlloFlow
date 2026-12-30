@@ -39,7 +39,7 @@ async function mount() {
 
 describe('Brain Atlas cut plane outline', () => {
   it.each([
-    ['sagittal', 'x', 'Left', 'Right'], ['coronal', 'z', 'Posterior', 'Anterior'], ['axial', 'y', 'Inferior', 'Superior']
+    ['sagittal', 'x', 'Right', 'Left'], ['coronal', 'z', 'Posterior', 'Anterior'], ['axial', 'y', 'Inferior', 'Superior']
   ])('shows the %s plane and its retained side consistently in the model and navigator', async (axis, coordinate, lowName, highName) => {
     const s = await mount();
     let outline, unflippedCorners;

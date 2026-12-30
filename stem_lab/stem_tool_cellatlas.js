@@ -1102,6 +1102,105 @@
     };
   }
 
+  function computeMarkerSpecificityMatrix(tissueId) {
+    var tObj = tissueById(tissueId);
+    var genes = tObj.genes || [];
+    var cells = tObj.cells || [];
+    var geneStats = genes.map(function (g) {
+      var ranked = cells.map(function (c) {
+        return { cellId: c.id, label: c.label, value: Number((c.evidence && c.evidence[g.id]) || 0) };
+      }).sort(function (a, b) { return b.value - a.value || a.label.localeCompare(b.label); });
+      var top = ranked[0] || { cellId: '', label: '', value: 0 };
+      var second = ranked[1] || { cellId: '', label: '', value: 0 };
+      var margin = top.value - second.value;
+      var specificity = margin >= 60 ? 'specific' : margin >= 25 ? 'shared' : 'broad';
+      return {
+        geneId: g.id,
+        geneName: g.name,
+        peakCellId: top.cellId,
+        peakCellLabel: top.label,
+        peakValue: top.value,
+        runnerUpLabel: second.label,
+        runnerUpValue: second.value,
+        margin: margin,
+        specificity: specificity
+      };
+    });
+    var rows = cells.map(function (c) {
+      return {
+        cellId: c.id,
+        label: c.label,
+        color: c.color,
+        canonicalMarker: c.marker,
+        values: genes.map(function (g) { return Number((c.evidence && c.evidence[g.id]) || 0); })
+      };
+    });
+    return {
+      tissueId: tObj.id,
+      tissueLabel: tObj.label,
+      genes: genes.map(function (g) { return g.id; }),
+      geneStats: geneStats,
+      rows: rows
+    };
+  }
+
+  function calCsvCellSafe(value) {
+    var s = String(value == null ? '' : value);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function markerMatrixToCsv(matrix) {
+    if (!matrix || !Array.isArray(matrix.genes) || !Array.isArray(matrix.rows)) return '';
+    var header = ['tissue', 'cell_type', 'canonical_marker'].concat(matrix.genes);
+    var out = [header];
+    matrix.rows.forEach(function (row) {
+      out.push([matrix.tissueLabel || matrix.tissueId || '', row.label, row.canonicalMarker].concat(row.values));
+    });
+    return out.map(function (r) { return r.map(calCsvCellSafe).join(','); }).join('\n');
+  }
+
+  function coachCellAtlasCer(notebook, lensId, cautionAnswer) {
+    var prog = notebookProgress(notebook || {}, lensId);
+    var claim = String((notebook && notebook.claim) || '').trim();
+    var evidence = String((notebook && notebook.evidence) || '').trim();
+    var reasoning = String((notebook && notebook.reasoning) || '').trim();
+    var hasLimitWord = /\b(limit|limitation|cannot|does not|model|illustrative|protein|lineage|rna|sampling|batch|uncertain)\b/i.test(reasoning + ' ' + claim);
+    var strengths = [];
+    var prompts = [];
+    if (prog.claim) strengths.push('Your claim states a clear testable comparison across organs.');
+    else prompts.push('Sharpen your claim: name the biological job being compared and what is similar or different across the three organs.');
+    if (prog.evidence) strengths.push('Your evidence cites at least two displayed marker genes (' + prog.markerHits + ' marker references detected).');
+    else prompts.push('Cite at least two marker gene symbols and their displayed evidence values (for example, INS vs. GCG or KRT19) from the cards above.');
+    if (prog.reasoning && hasLimitWord) strengths.push('Your reasoning connects the marker pattern to cell function and names an honest model limit.');
+    else if (prog.reasoning) prompts.push('Your reasoning explains the pattern well — add one explicit boundary (e.g., RNA evidence does not prove protein activity or shared developmental lineage).');
+    else prompts.push('Develop your reasoning: explain WHY the cited marker pattern supports your claim, and name one thing this teaching model cannot prove.');
+    if (cautionAnswer === 'cautious') strengths.push('Caution checkpoint passed: you separated evidential support from biological proof.');
+    else prompts.push('Complete the Caution Checkpoint below to test which conclusion stays within the displayed evidence.');
+    var ready = !!(prog.complete && hasLimitWord && cautionAnswer === 'cautious');
+    var nextStep = ready
+      ? 'Ready to copy or download your cross-tissue CER packet and save a portfolio revision attempt.'
+      : (prompts[0] || 'Review your claim, evidence, and limitation before exporting.');
+    return { ready: ready, hasLimitWord: hasLimitWord, markerHits: prog.markerHits, strengths: strengths, prompts: prompts, nextStep: nextStep };
+  }
+
+  function speakCellAtlasText(ctx, text) {
+    if (!text) return;
+    try {
+      if (typeof window !== 'undefined' && (window.__alloGlobalMuted || window._alloGlobalMute)) return;
+      if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+        if (window.StemListen.speak(text)) return;
+      }
+      if (ctx && typeof ctx.handleSpeak === 'function') { ctx.handleSpeak(text); return; }
+      if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') { window.AlloSpeechPlayer.speak(text); return; }
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(text));
+      }
+    } catch (_) {}
+  }
+
   try {
     window.__alloCellAtlasPure = {
       SOURCE: SOURCE,
@@ -1118,6 +1217,9 @@
       tissueById: tissueById,
       lensById: lensById,
       notebookProgress: notebookProgress,
+      computeMarkerSpecificityMatrix: computeMarkerSpecificityMatrix,
+      markerMatrixToCsv: markerMatrixToCsv,
+      coachCellAtlasCer: coachCellAtlasCer,
       realEvidence: realEvidence,
       mappedSnapshotCellCount: mappedSnapshotCellCount,
       benchmarkRealMetrics: benchmarkRealMetrics,
@@ -1155,11 +1257,11 @@
       '.cal-top{display:flex;align-items:center;gap:12px;padding:15px 18px;border:1px solid #99d6ea;border-top:4px solid #0e7490;border-radius:16px;background:linear-gradient(135deg,#ffffff 0%,#f0fdfa 58%,#f0f9ff 100%);box-shadow:0 12px 30px rgba(14,116,144,.10);flex-wrap:wrap}',
       '.cal-back{display:grid;place-items:center;min-width:44px;min-height:44px;width:44px;height:44px;border:1px solid var(--cal-line);border-radius:11px;background:#fff;color:var(--cal-ink);font-weight:900;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}.cal-back:hover{border-color:#0e7490;background:#f0fdfa}.cal-brand{min-width:200px;flex:1}.cal-kicker{margin:0 0 2px;color:var(--cal-teal);font-size:10px;font-weight:950;letter-spacing:.1em;text-transform:uppercase}.cal-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cal-title{margin:0;font-size:clamp(20px,3vw,30px);line-height:1.08}.cal-subject-badge{display:inline-block;padding:3px 8px;border-radius:999px;background:#0f766e;color:#fff;font-size:9px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}.cal-subtitle{margin:5px 0 0;color:var(--cal-muted);font-size:12px;line-height:1.45}.cal-source-chip{flex:0 0 auto;border:1px solid #5eead4;border-radius:999px;background:#f0fdfa;color:#115e59;padding:7px 11px;font-size:10px;font-weight:900}',
       '.cal-map-legend{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:8px 10px;border:1px solid #bae6fd;border-radius:10px;background:#f0f9ff;color:#164e63;font-size:10px;font-weight:800}.cal-map-legend-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid #99d6ea;color:#0f3b4d;font-size:10px;font-weight:900}.cal-butterfly-wrap{margin-top:12px;padding:12px;border:1px solid #bae6fd;border-radius:14px;background:linear-gradient(135deg,#071b2f,#0f2942);color:#f8fafc}.cal-butterfly-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:11px;font-weight:900}.cal-tissue,.cal-tab,.cal-pill,.cal-choice{transition:transform .14s ease,border-color .14s ease,background-color .14s ease,box-shadow .14s ease;cursor:pointer}.cal-tissue:hover,.cal-tab:hover,.cal-pill:hover{border-color:#0e7490;box-shadow:0 4px 12px rgba(14,116,144,.12)}',
-      '.theme-contrast .cal-top,.theme-contrast .cal-map-legend,.theme-contrast .cal-map-legend-pill,.theme-contrast .cal-butterfly-wrap{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}.theme-contrast .cal-subject-badge{background:#ffff00!important;color:#000!important}',
-      '.cal-mission{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.6fr);gap:14px;margin-top:14px;padding:18px;border:1px solid #a5d8ff;border-radius:18px;background:radial-gradient(circle at 92% 10%,rgba(14,116,144,.13),transparent 38%),linear-gradient(135deg,#f8fcff,#eef8f8)}.cal-mission h2{margin:0;font-size:20px}.cal-mission p{margin:7px 0 0;color:var(--cal-muted);font-size:12px;line-height:1.58}.cal-progress{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.cal-metric{padding:10px;border:1px solid #cbd5e1;border-radius:11px;background:#fff}.cal-metric b{display:block;font-size:18px}.cal-metric span{display:block;margin-top:3px;color:var(--cal-muted);font-size:9px;font-weight:800}.cal-route{margin-top:12px;padding:13px 14px;border:1px solid #bae6fd;border-radius:14px;background:linear-gradient(135deg,#f0f9ff,#ecfeff)}.cal-route-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.cal-route-head strong{color:#0f3b4d;font-size:12px}.cal-route-head span{color:#0e7490;font-size:10px;font-weight:950}.cal-route-bar{height:7px;margin-top:8px;overflow:hidden;border-radius:999px;background:#dbeafe}.cal-route-bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0e7490,#14b8a6);transition:width .2s ease}.cal-route-steps{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.cal-route-step{display:flex;align-items:center;gap:6px;flex:1 1 150px;min-width:0;padding:7px 8px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#47616d;font-size:9px;line-height:1.35}.cal-route-step[data-done=true]{border-color:#86efac;background:#f0fdf4;color:#166534}.cal-route-step-icon{display:grid;place-items:center;width:16px;height:16px;flex:0 0 auto;border-radius:50%;background:#e2e8f0;color:#64748b;font-size:9px;font-weight:950}.cal-route-step[data-done=true] .cal-route-step-icon{background:#bbf7d0;color:#166534}.cal-next-step{margin-top:10px;padding-top:9px;border-top:1px solid #bae6fd;color:#164e63;font-size:10px;line-height:1.45}.cal-next-step strong{display:block;margin-bottom:3px}.cal-next-step span{display:block}.cal-next-step button{margin-top:7px;border:1px solid #0e7490;border-radius:8px;background:#fff;color:#0e7490;padding:6px 9px;font-size:9px;font-weight:900;cursor:pointer}.cal-next-step button:hover{background:#ecfeff}.cal-import-card{border-left:5px solid #0e7490;background:linear-gradient(135deg,#f0fdfa,#f0f9ff)}.cal-import-input{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:9px}.cal-import-input input{max-width:100%;font-size:10px}.cal-import-status{margin-top:9px;padding:8px 10px;border-radius:9px;background:#ecfeff;color:#155e75;font-size:10px;line-height:1.45}.cal-import-status[data-error=true]{background:#fff7ed;color:#9a3412}.cal-import-status .cal-import-route{display:block;margin-top:5px;font-size:9px;font-weight:850}.cal-import-provenance{margin-top:7px;padding:8px 10px;border-radius:9px;font-size:10px;line-height:1.45}.cal-import-provenance[data-status=verified]{background:#f0fdf4;color:#166534}.cal-import-provenance[data-status=review]{background:#fffbeb;color:#92400e}.cal-import-provenance[data-status=missing]{background:#fff7ed;color:#9a3412}.cal-teacher-review{border-left:5px solid #7c3aed;background:linear-gradient(135deg,#faf5ff,#f5f3ff)}.cal-teacher-review-intro{margin:5px 0 9px;color:#6b21a8;font-size:9px;line-height:1.45}.cal-teacher-review-total{margin:8px 0;color:#5b21b6;font-size:12px;font-weight:950}.cal-teacher-review-table{width:100%;border-collapse:collapse;font-size:10px}.cal-teacher-review-table th,.cal-teacher-review-table td{border-bottom:1px solid #ddd6fe;padding:7px;text-align:left;vertical-align:top}.cal-teacher-review-table th{color:#5b21b6;font-size:9px;text-transform:uppercase}.cal-teacher-review-score{font-weight:950;color:#6d28d9;white-space:nowrap}.cal-teacher-review textarea{width:100%;min-height:62px;margin-top:8px;border:1px solid #c4b5fd;border-radius:9px;padding:8px;color:var(--cal-ink);resize:vertical;font-size:10px;line-height:1.4}.cal-teacher-review-next{margin:9px 0;padding:9px 10px;border-left:4px solid #7c3aed;border-radius:9px;background:#ede9fe;color:#5b21b6;font-size:10px;line-height:1.45}.cal-teacher-review-next strong{display:block;margin-bottom:3px;font-size:9px;text-transform:uppercase}.cal-teacher-review-next span{display:block;color:#6b21a8}.cal-portfolio-history{margin-top:12px;padding-top:10px;border-top:1px solid #ddd6fe}.cal-self-check{margin:10px 0;padding:10px;border:1px solid #c4b5fd;border-radius:10px;background:#fff}.cal-self-check h4{margin:0;color:#5b21b6;font-size:12px}.cal-self-check p{margin:4px 0 8px;color:#6b21a8;font-size:9px;line-height:1.45}.cal-self-check-options{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.cal-self-check-options button{border:1px solid #c4b5fd;border-radius:999px;background:#faf5ff;color:#6d28d9;padding:6px 8px;font-size:9px;font-weight:900;cursor:pointer}.cal-self-check-options button[aria-pressed=true]{border-color:#7c3aed;background:#ede9fe;color:#4c1d95}.cal-self-check label{display:block;margin-top:7px;color:#5b21b6;font-size:8px;font-weight:900;text-transform:uppercase}.cal-self-check textarea{width:100%;min-height:44px;margin-top:4px;border:1px solid #ddd6fe;border-radius:8px;padding:7px;color:var(--cal-ink);resize:vertical;font-size:10px;line-height:1.4}.cal-portfolio-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.cal-portfolio-head h4{margin:0;color:#5b21b6;font-size:12px}.cal-portfolio-head span{color:#6d28d9;font-size:9px;font-weight:900}.cal-portfolio-delta{margin:7px 0;padding:8px 10px;border-radius:9px;background:#f5f3ff;color:#5b21b6;font-size:10px;line-height:1.45}.cal-portfolio-list{margin:7px 0 0;padding-left:18px;color:#6b21a8;font-size:10px;line-height:1.55}.cal-portfolio-list li[data-direction=up]{color:#166534}.cal-portfolio-list li[data-direction=down]{color:#9a3412}.cal-evidence-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}.cal-evidence-map-item{padding:8px;border:1px solid #ddd6fe;border-radius:9px;background:#fff;color:#5b21b6;font-size:9px;line-height:1.45}.cal-evidence-map-item strong{display:block;margin-bottom:3px;font-size:8px;text-transform:uppercase}.cal-evidence-map-item span{display:block;color:#6b21a8}.cal-portfolio-boundary{margin-top:8px;color:#6b21a8;font-size:9px;line-height:1.45}',
+      '@media screen{.theme-contrast .cal-top,.theme-contrast .cal-map-legend,.theme-contrast .cal-map-legend-pill,.theme-contrast .cal-butterfly-wrap{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}.theme-contrast .cal-subject-badge{background:#ffff00!important;color:#000!important}}',
+      '.cal-mission{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(min(100%,260px),.6fr);gap:14px;margin-top:14px;padding:18px;border:1px solid #a5d8ff;border-radius:18px;background:radial-gradient(circle at 92% 10%,rgba(14,116,144,.13),transparent 38%),linear-gradient(135deg,#f8fcff,#eef8f8)}.cal-mission h2{margin:0;font-size:20px}.cal-mission p{margin:7px 0 0;color:var(--cal-muted);font-size:12px;line-height:1.58}.cal-progress{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.cal-metric{padding:10px;border:1px solid #cbd5e1;border-radius:11px;background:#fff}.cal-metric b{display:block;font-size:18px}.cal-metric span{display:block;margin-top:3px;color:var(--cal-muted);font-size:9px;font-weight:800}.cal-route{margin-top:12px;padding:13px 14px;border:1px solid #bae6fd;border-radius:14px;background:linear-gradient(135deg,#f0f9ff,#ecfeff)}.cal-route-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.cal-route-head strong{color:#0f3b4d;font-size:12px}.cal-route-head span{color:#0e7490;font-size:10px;font-weight:950}.cal-route-bar{height:7px;margin-top:8px;overflow:hidden;border-radius:999px;background:#dbeafe}.cal-route-bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0e7490,#14b8a6);transition:width .2s ease}.cal-route-steps{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.cal-route-step{display:flex;align-items:center;gap:6px;flex:1 1 150px;min-width:0;padding:7px 8px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#47616d;font-size:9px;line-height:1.35}.cal-route-step[data-done=true]{border-color:#86efac;background:#f0fdf4;color:#166534}.cal-route-step-icon{display:grid;place-items:center;width:16px;height:16px;flex:0 0 auto;border-radius:50%;background:#e2e8f0;color:#64748b;font-size:9px;font-weight:950}.cal-route-step[data-done=true] .cal-route-step-icon{background:#bbf7d0;color:#166534}.cal-next-step{margin-top:10px;padding-top:9px;border-top:1px solid #bae6fd;color:#164e63;font-size:10px;line-height:1.45}.cal-next-step strong{display:block;margin-bottom:3px}.cal-next-step span{display:block}.cal-next-step button{margin-top:7px;border:1px solid #0e7490;border-radius:8px;background:#fff;color:#0e7490;padding:6px 9px;font-size:9px;font-weight:900;cursor:pointer}.cal-next-step button:hover{background:#ecfeff}.cal-import-card{border-left:5px solid #0e7490;background:linear-gradient(135deg,#f0fdfa,#f0f9ff)}.cal-import-input{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:9px}.cal-import-input input{max-width:100%;font-size:10px}.cal-import-status{margin-top:9px;padding:8px 10px;border-radius:9px;background:#ecfeff;color:#155e75;font-size:10px;line-height:1.45}.cal-import-status[data-error=true]{background:#fff7ed;color:#9a3412}.cal-import-status .cal-import-route{display:block;margin-top:5px;font-size:9px;font-weight:850}.cal-import-provenance{margin-top:7px;padding:8px 10px;border-radius:9px;font-size:10px;line-height:1.45}.cal-import-provenance[data-status=verified]{background:#f0fdf4;color:#166534}.cal-import-provenance[data-status=review]{background:#fffbeb;color:#92400e}.cal-import-provenance[data-status=missing]{background:#fff7ed;color:#9a3412}.cal-teacher-review{border-left:5px solid #7c3aed;background:linear-gradient(135deg,#faf5ff,#f5f3ff)}.cal-teacher-review-intro{margin:5px 0 9px;color:#6b21a8;font-size:9px;line-height:1.45}.cal-teacher-review-total{margin:8px 0;color:#5b21b6;font-size:12px;font-weight:950}.cal-teacher-review-table{width:100%;border-collapse:collapse;font-size:10px}.cal-teacher-review-table th,.cal-teacher-review-table td{border-bottom:1px solid #ddd6fe;padding:7px;text-align:left;vertical-align:top}.cal-teacher-review-table th{color:#5b21b6;font-size:9px;text-transform:uppercase}.cal-teacher-review-score{font-weight:950;color:#6d28d9;white-space:nowrap}.cal-teacher-review textarea{width:100%;min-height:62px;margin-top:8px;border:1px solid #c4b5fd;border-radius:9px;padding:8px;color:var(--cal-ink);resize:vertical;font-size:10px;line-height:1.4}.cal-teacher-review-next{margin:9px 0;padding:9px 10px;border-left:4px solid #7c3aed;border-radius:9px;background:#ede9fe;color:#5b21b6;font-size:10px;line-height:1.45}.cal-teacher-review-next strong{display:block;margin-bottom:3px;font-size:9px;text-transform:uppercase}.cal-teacher-review-next span{display:block;color:#6b21a8}.cal-portfolio-history{margin-top:12px;padding-top:10px;border-top:1px solid #ddd6fe}.cal-self-check{margin:10px 0;padding:10px;border:1px solid #c4b5fd;border-radius:10px;background:#fff}.cal-self-check h4{margin:0;color:#5b21b6;font-size:12px}.cal-self-check p{margin:4px 0 8px;color:#6b21a8;font-size:9px;line-height:1.45}.cal-self-check-options{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.cal-self-check-options button{border:1px solid #c4b5fd;border-radius:999px;background:#faf5ff;color:#6d28d9;padding:6px 8px;font-size:9px;font-weight:900;cursor:pointer}.cal-self-check-options button[aria-pressed=true]{border-color:#7c3aed;background:#ede9fe;color:#4c1d95}.cal-self-check label{display:block;margin-top:7px;color:#5b21b6;font-size:8px;font-weight:900;text-transform:uppercase}.cal-self-check textarea{width:100%;min-height:44px;margin-top:4px;border:1px solid #ddd6fe;border-radius:8px;padding:7px;color:var(--cal-ink);resize:vertical;font-size:10px;line-height:1.4}.cal-portfolio-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.cal-portfolio-head h4{margin:0;color:#5b21b6;font-size:12px}.cal-portfolio-head span{color:#6d28d9;font-size:9px;font-weight:900}.cal-portfolio-delta{margin:7px 0;padding:8px 10px;border-radius:9px;background:#f5f3ff;color:#5b21b6;font-size:10px;line-height:1.45}.cal-portfolio-list{margin:7px 0 0;padding-left:18px;color:#6b21a8;font-size:10px;line-height:1.55}.cal-portfolio-list li[data-direction=up]{color:#166534}.cal-portfolio-list li[data-direction=down]{color:#9a3412}.cal-evidence-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}.cal-evidence-map-item{padding:8px;border:1px solid #ddd6fe;border-radius:9px;background:#fff;color:#5b21b6;font-size:9px;line-height:1.45}.cal-evidence-map-item strong{display:block;margin-bottom:3px;font-size:8px;text-transform:uppercase}.cal-evidence-map-item span{display:block;color:#6b21a8}.cal-portfolio-boundary{margin-top:8px;color:#6b21a8;font-size:9px;line-height:1.45}',
       '.cal-tissues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 8px}.cal-tissue{display:flex;align-items:center;gap:9px;min-height:52px;border:1px solid var(--cal-line);border-radius:13px;background:#fff;color:var(--cal-ink);padding:9px 11px;text-align:left}.cal-tissue b{display:block;font-size:12px}.cal-tissue span{color:var(--cal-muted);font-size:9px}.cal-tissue[aria-pressed=true]{border-color:#0f766e;background:#f0fdfa;box-shadow:inset 0 0 0 1px #0f766e}.cal-tissue-icon{font-size:20px;color:#0f766e}',
       '.cal-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 14px}.cal-tab{min-height:44px;border:1px solid var(--cal-line);border-radius:10px;background:#fff;color:var(--cal-ink);padding:8px 12px;font-size:11px;font-weight:900}.cal-tab[aria-pressed=true]{border-color:#075985;background:#075985;color:#fff}',
-      '.cal-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.75fr);gap:14px}.cal-card{border:1px solid var(--cal-line);border-radius:16px;background:#fff;padding:14px;box-shadow:0 9px 26px rgba(16,42,67,.06)}.cal-card h3,.cal-card h4{margin:0}.cal-card-intro{margin:5px 0 12px;color:var(--cal-muted);font-size:11px;line-height:1.5}',
+      '.cal-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(min(100%,290px),.75fr);gap:14px}.cal-card{border:1px solid var(--cal-line);border-radius:16px;background:#fff;padding:14px;box-shadow:0 9px 26px rgba(16,42,67,.06)}.cal-card h3,.cal-card h4{margin:0}.cal-card-intro{margin:5px 0 12px;color:var(--cal-muted);font-size:11px;line-height:1.5}',
       '.cal-gene-row,.cal-cell-row,.cal-actions{display:flex;flex-wrap:wrap;gap:6px}.cal-pill{min-height:44px;border:1px solid var(--cal-line);border-radius:999px;background:#fff;color:var(--cal-ink);padding:8px 12px;font-size:10px;font-weight:850}.cal-pill[aria-pressed=true]{border-color:#0f766e;background:#0f766e;color:#fff}',
       '.cal-map-stack{display:grid;gap:12px}.cal-evidence-switch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;padding:10px;border:1px solid #bae6fd;border-radius:12px;background:#f0f9ff}.cal-evidence-switch strong{font-size:10px}.cal-mode-buttons{display:flex;flex-wrap:wrap;gap:6px}.cal-real-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}.cal-real-meta div{padding:8px;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc}.cal-real-meta b{display:block;font-size:11px}.cal-real-meta span{display:block;margin-top:3px;color:var(--cal-muted);font-size:8px}.cal-real-insight{border-left:5px solid #0284c7;background:#f0f9ff}.cal-unavailable{margin:10px 0;padding:12px;border:1px dashed #f59e0b;border-radius:11px;background:#fffbeb;color:#78350f;font-size:10px;line-height:1.5}.cal-provenance-code{display:block;overflow-wrap:anywhere;margin-top:7px;padding:7px;border-radius:8px;background:#0f172a;color:#e2e8f0;font-family:ui-monospace,monospace;font-size:8px}.cal-provenance-wrap{display:grid;gap:6px;margin-top:7px}.cal-provenance-link{color:#075985;font-size:10px;font-weight:900;overflow-wrap:anywhere}',
       '.cal-benchmark{border-left:5px solid #7c3aed}.cal-benchmark-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:11px 0}.cal-benchmark-card{border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;padding:11px}.cal-benchmark-card[data-current=true]{border-color:#7c3aed;background:#f5f3ff}.cal-benchmark-card strong{display:block;margin:5px 0;font-size:20px}.cal-benchmark-card p{min-height:40px;margin:0 0 9px;color:var(--cal-muted);font-size:9px;line-height:1.45}.cal-benchmark-detail{margin-top:12px;padding:12px;border:1px solid #ddd6fe;border-radius:12px;background:#faf5ff}.cal-benchmark-detail h4{margin-bottom:8px}.cal-rank-list{margin:8px 0 0;padding-left:22px;color:#4c1d95;font-size:10px;line-height:1.65}.cal-model-boundary{margin-top:11px;padding:10px;border-left:4px solid #b45309;background:#fffbeb;color:#78350f;font-size:10px;line-height:1.5}.cal-benchmark .cal-table tr[data-selected=true]{background:#ede9fe}.cal-benchmark .cal-table td:last-child{white-space:nowrap}',
@@ -1172,8 +1274,8 @@
       '.cal-profile-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.cal-marker{border-radius:999px;padding:4px 8px;color:#fff;font-size:9px;font-weight:900}.cal-job{margin:8px 0 12px;color:var(--cal-muted);font-size:12px;line-height:1.55}.cal-bar-row{display:grid;grid-template-columns:54px 1fr 32px;align-items:center;gap:7px;margin:6px 0;font-size:10px}.cal-bar-track{display:block;height:10px;overflow:hidden;border-radius:999px;background:#e2e8f0}.cal-bar-fill{display:block;height:100%;border-radius:999px}.cal-bar-row b{text-align:right}.cal-callout{margin-top:12px;padding:10px;border:1px solid #99f6e4;border-radius:11px;background:#f0fdfa;color:#134e4a;font-size:10px;line-height:1.48}.cal-primary,.cal-secondary{min-height:44px;border-radius:10px;padding:8px 12px;font-size:11px;font-weight:900}.cal-primary{border:1px solid #0f766e;background:#0f766e;color:#fff}.cal-secondary{border:1px solid var(--cal-line);background:#fff;color:var(--cal-ink)}.cal-primary:disabled{cursor:not-allowed;opacity:.5}',
       '.cal-compare-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px}.cal-field label{display:block;margin-bottom:5px;color:var(--cal-muted);font-size:10px;font-weight:900;text-transform:uppercase}.cal-field select,.cal-field textarea{width:100%;border:1px solid var(--cal-line);border-radius:10px;background:#fff;color:var(--cal-ink);padding:9px}.cal-compare-vs{padding-bottom:10px;font-weight:950;color:var(--cal-teal)}',
       '.cal-table-wrap{margin-top:12px;overflow-x:auto}.cal-table{width:100%;border-collapse:collapse;font-size:11px}.cal-table th,.cal-table td{border-bottom:1px solid #d9e2ec;padding:8px;text-align:left}.cal-table th{background:#f0f4f8;color:#334e68;font-size:10px;text-transform:uppercase}.cal-score{display:inline-flex;align-items:center;gap:6px;min-width:90px}.cal-score i{display:block;width:60px;height:8px;overflow:hidden;border-radius:999px;background:#d9e2ec}.cal-score i span{display:block;height:100%;background:#0f766e}',
-      '.cal-mystery{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(270px,.9fr);gap:14px}.cal-question{padding:14px;border:1px solid #c4b5fd;border-radius:14px;background:#f5f3ff}.cal-question h3{color:#5b21b6}.cal-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:11px}.cal-choice{border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#243b53;padding:9px;text-align:left;font-size:11px;font-weight:850}.cal-choice[aria-pressed=true]{border-color:#7c3aed;background:#ede9fe}.cal-feedback{margin-top:10px;padding:10px;border-radius:10px;font-size:11px;font-weight:800}.cal-feedback[data-correct=true]{background:#dcfce7;color:#14532d}.cal-feedback[data-correct=false]{background:#fff7ed;color:#9a3412}',
-      '.cal-design{display:grid;gap:12px}.cal-design-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cal-design-control{padding:11px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.cal-design-control label{display:block;margin-bottom:6px;color:#334e68;font-size:10px;font-weight:900;text-transform:uppercase}.cal-design-control select{width:100%;border:1px solid #bcccdc;border-radius:9px;background:#fff;padding:8px;color:var(--cal-ink)}.cal-design-control p{margin:7px 0 0;color:var(--cal-muted);font-size:9px;line-height:1.4}.cal-rubric{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.cal-rubric-card{border:1px solid #cbd5e1;border-radius:12px;background:#fff;padding:11px}.cal-rubric-card b{display:block;font-size:11px}.cal-rubric-card p{margin:7px 0 0;color:var(--cal-muted);font-size:9px;line-height:1.4}.cal-level{display:inline-block;margin-top:8px;border-radius:999px;padding:5px 8px;font-size:9px;font-weight:950;text-transform:uppercase}.cal-level[data-level=strong]{background:#dcfce7;color:#166534}.cal-level[data-level=developing]{background:#fef3c7;color:#92400e}.cal-level[data-level=limited]{background:#fee2e2;color:#991b1b}.cal-complexity{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding:10px;border-radius:11px;background:#eff6ff;color:#1e3a8a;font-size:10px}.cal-case-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:12px}.cal-case-signal{padding:12px;border:1px solid #fbbf24;border-radius:12px;background:#fffbeb;color:#78350f;font-size:11px;line-height:1.5}',
+      '.cal-mystery{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(min(100%,270px),.9fr);gap:14px}.cal-question{padding:14px;border:1px solid #c4b5fd;border-radius:14px;background:#f5f3ff}.cal-question h3{color:#5b21b6}.cal-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:11px}.cal-choice{border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#243b53;padding:9px;text-align:left;font-size:11px;font-weight:850}.cal-choice[aria-pressed=true]{border-color:#7c3aed;background:#ede9fe}.cal-feedback{margin-top:10px;padding:10px;border-radius:10px;font-size:11px;font-weight:800}.cal-feedback[data-correct=true]{background:#dcfce7;color:#14532d}.cal-feedback[data-correct=false]{background:#fff7ed;color:#9a3412}',
+      '.cal-design{display:grid;gap:12px}.cal-design-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cal-design-control{padding:11px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.cal-design-control label{display:block;margin-bottom:6px;color:#334e68;font-size:10px;font-weight:900;text-transform:uppercase}.cal-design-control select{width:100%;border:1px solid #bcccdc;border-radius:9px;background:#fff;padding:8px;color:var(--cal-ink)}.cal-design-control p{margin:7px 0 0;color:var(--cal-muted);font-size:9px;line-height:1.4}.cal-rubric{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.cal-rubric-card{border:1px solid #cbd5e1;border-radius:12px;background:#fff;padding:11px}.cal-rubric-card b{display:block;font-size:11px}.cal-rubric-card p{margin:7px 0 0;color:var(--cal-muted);font-size:9px;line-height:1.4}.cal-level{display:inline-block;margin-top:8px;border-radius:999px;padding:5px 8px;font-size:9px;font-weight:950;text-transform:uppercase}.cal-level[data-level=strong]{background:#dcfce7;color:#166534}.cal-level[data-level=developing]{background:#fef3c7;color:#92400e}.cal-level[data-level=limited]{background:#fee2e2;color:#991b1b}.cal-complexity{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding:10px;border-radius:11px;background:#eff6ff;color:#1e3a8a;font-size:10px}.cal-case-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(min(100%,280px),.8fr);gap:12px}.cal-case-signal{padding:12px;border:1px solid #fbbf24;border-radius:12px;background:#fffbeb;color:#78350f;font-size:11px;line-height:1.5}',
       '.cal-cross{display:grid;gap:12px}.cal-lens-tabs{display:flex;flex-wrap:wrap;gap:7px}.cal-cross-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cal-cross-card{border:1px solid #cbd5e1;border-radius:14px;background:#fff;padding:13px}.cal-cross-card h4{margin:5px 0}.cal-cross-card .cal-marker{display:inline-block}.cal-cross-link{margin:8px 0 0;color:var(--cal-muted);font-size:10px;line-height:1.48}.cal-conserved{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cal-cer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cal-cer .cal-field{padding:10px;border:1px solid #d9e2ec;border-radius:12px;background:#f8fafc}.cal-checks{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.cal-check{border-radius:999px;background:#e2e8f0;color:#475569;padding:5px 8px;font-size:9px;font-weight:900}.cal-check[data-done=true]{background:#dcfce7;color:#166534}.cal-caution{border-left:5px solid #7c3aed;background:#f5f3ff}.cal-methods{grid-column:1/-1}.cal-pipeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:11px}.cal-stage{border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;padding:11px}.cal-stage b{display:block;font-size:11px}.cal-stage p{margin:6px 0;color:var(--cal-muted);font-size:10px;line-height:1.45}.cal-stage small{display:block;border-left:3px solid #b45309;padding-left:7px;color:#7c2d12;font-size:9px;line-height:1.4}',
       '.cal-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cal-source-list{margin:9px 0 0;padding-left:18px;color:var(--cal-muted);font-size:11px;line-height:1.6}.cal-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}.cal-links a{color:#075985;font-size:11px;font-weight:900}.cal-boundary{border-left:5px solid #b45309;background:#fffbeb}.cal-af-return{border-left:5px solid #0e7490;background:linear-gradient(135deg,#f0fdfa,#f0f9ff)}.cal-af-return-meta{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}.cal-af-return-meta span{padding:5px 8px;border-radius:999px;background:#cffafe;color:#155e75;font-size:9px;font-weight:900}.cal-af-record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.cal-af-record-item{padding:11px;border:1px solid #bae6fd;border-radius:12px;background:#fff}.cal-af-record-item span{display:block;color:#0e7490;font-size:8px;font-weight:950;text-transform:uppercase}.cal-af-record-item p{margin:6px 0 0;color:#334e68;font-size:10px;line-height:1.5}.cal-af-atlas-evidence{padding:10px;border-left:4px solid #0e7490;background:#ecfeff;color:#164e63;font-size:10px;line-height:1.5}.cal-af-review{margin-top:13px;padding:12px;border:1px solid #c4b5fd;border-radius:13px;background:#faf5ff}.cal-af-review h4{margin:0;color:#5b21b6;font-size:13px}.cal-af-review-intro{margin:5px 0 9px;color:#6b21a8;font-size:9px;line-height:1.45}.cal-af-review-table{width:100%;border-collapse:collapse;font-size:10px}.cal-af-review-table th,.cal-af-review-table td{border-bottom:1px solid #ddd6fe;padding:7px;text-align:left;vertical-align:top}.cal-af-review-table th{color:#5b21b6;font-size:9px;text-transform:uppercase}.cal-af-review-score{font-weight:950;color:#6d28d9;white-space:nowrap}.cal-af-review-total{margin-top:9px;color:#5b21b6;font-size:10px;font-weight:900}.cal-af-review textarea{width:100%;min-height:62px;margin-top:8px;border:1px solid #c4b5fd;border-radius:9px;padding:8px;color:var(--cal-ink);resize:vertical;font-size:10px;line-height:1.4}.cal-af-review .cal-actions{margin-top:8px}.cal-footer{margin-top:14px;padding:11px 13px;border:1px solid var(--cal-line);border-radius:12px;background:#f8fafc;color:var(--cal-muted);font-size:10px;line-height:1.5}',
       '@media(max-width:850px){.cal-mission,.cal-layout,.cal-mystery,.cal-cross-grid,.cal-cer,.cal-pipeline,.cal-design-controls,.cal-rubric,.cal-case-grid,.cal-real-meta,.cal-benchmark-grid,.cal-ablation-controls,.cal-ablation-results,.cal-stability-grid,.cal-replicate-tabs,.cal-replicate-controls,.cal-transfer-summary,.cal-pseudo-grid,.cal-af-record-grid,.cal-af-review-table{grid-template-columns:1fr}.cal-source-chip{display:none}.cal-source-grid{grid-template-columns:1fr}}',
@@ -1194,10 +1296,10 @@
       '.cal-shell .cal-anim-bar-sheen{animation:cal-bar-sheen 3.1s ease-in-out infinite}',
       '.cal-shell .cal-anim-beacon{transform-box:fill-box;transform-origin:center;animation:cal-beacon-ring 3s cubic-bezier(.22,.61,.36,1) infinite}',
       '.cal-shell .cal-tissue[aria-pressed=true] .cal-tissue-icon{display:inline-block;animation:cal-fluo-breathe 3.4s ease-in-out infinite}',
-      '.theme-contrast .cal-shell .cal-anim-fluo,.theme-contrast .cal-shell .cal-anim-sheen,.theme-contrast .cal-shell .cal-anim-flow,.theme-contrast .cal-shell .cal-anim-reticle,.theme-contrast .cal-shell .cal-anim-orbit,.theme-contrast .cal-shell .cal-anim-orbit-slow,.theme-contrast .cal-shell .cal-anim-bar-sheen,.theme-contrast .cal-shell .cal-anim-beacon,.theme-contrast .cal-shell .cal-tissue[aria-pressed=true] .cal-tissue-icon{animation:none!important}',
-      '.theme-contrast .cal-shell .cal-decor-only{display:none!important}',
+      '@media screen{.theme-contrast .cal-shell .cal-anim-fluo,.theme-contrast .cal-shell .cal-anim-sheen,.theme-contrast .cal-shell .cal-anim-flow,.theme-contrast .cal-shell .cal-anim-reticle,.theme-contrast .cal-shell .cal-anim-orbit,.theme-contrast .cal-shell .cal-anim-orbit-slow,.theme-contrast .cal-shell .cal-anim-bar-sheen,.theme-contrast .cal-shell .cal-anim-beacon,.theme-contrast .cal-shell .cal-tissue[aria-pressed=true] .cal-tissue-icon{animation:none!important}}',
+      '@media screen{.theme-contrast .cal-shell .cal-decor-only{display:none!important}}',
       '.cal-next-step button,.cal-self-check-options button,.cal-choice,.cal-replicate-tab,.cal-panel-builder>summary,.cal-stability>summary,.cal-pseudo>summary{min-height:44px}',
-      '.theme-contrast .cal-shell :focus-visible{outline:3px solid #ffff00!important;outline-offset:3px}',
+      '@media screen{.theme-contrast .cal-shell :focus-visible{outline:3px solid #ffff00!important;outline-offset:3px}}',
       '@media(forced-colors:active){.cal-shell :focus-visible{outline:3px solid Highlight!important;outline-offset:3px}.cal-shell button,.cal-shell select,.cal-shell textarea,.cal-route-bar{border:1px solid ButtonText!important}}',
       '.cal-fig{margin-top:12px;padding:12px;border:1px solid #bcccdc;border-radius:14px;background:#fff;color:#102a43}.cal-fig-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:8px}.cal-fig-head h4{margin:0;font-size:15px;color:#102a43}.cal-fig-badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:900;line-height:1.3}.cal-fig-badge[data-mode=teaching]{background:#fef3c7;color:#78350f;border:1px solid #d97706}.cal-fig-badge[data-mode=real]{background:#dcfce7;color:#14532d;border:1px solid #16a34a}.cal-fig-badge[data-mode=schematic]{background:#e0e7ff;color:#312e81;border:1px solid #6366f1}.cal-fig svg{display:block;width:100%;height:auto}.cal-fig-narrow{max-width:470px}.cal-fig-split{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:16px;align-items:start}.cal-fig-note{margin:8px 0 0;color:#334e68;font-size:13px;line-height:1.5}.cal-fig-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;color:#243b53;font-size:13px;line-height:1.4}.cal-fig-legend>span{display:inline-flex;align-items:center;gap:5px}.cal-fig-legend svg{display:inline-block;width:auto}.cal-fig details{margin-top:6px}.cal-fig summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:#075985;font-size:13px;font-weight:900}.cal-fig .cal-table{font-size:12px}.cal-fig .cal-table th,.cal-fig .cal-table td{padding:6px}',
       '.cal-map-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px 0}.cal-map-head .cal-map-gene{color:#e0f2fe;font-size:13px;font-weight:900}.cal-map .cal-lbl-full{font-size:13px;font-weight:900}.cal-map .cal-lbl-num{display:none;font-size:26px;font-weight:950}.cal-map .cal-axis{font-size:11px}',
@@ -1205,7 +1307,10 @@
       '.cal-crossfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cal-crossfig-panel{padding:8px;border:1px solid #d9e2ec;border-radius:12px;background:#f8fafc}.cal-crossfig-panel h5{margin:0 0 4px;color:#102a43;font-size:13px;line-height:1.35}',
       '@media(max-width:850px){.cal-map .cal-lbl-full{font-size:17px}.cal-map .cal-axis{font-size:14px}.cal-crossfig,.cal-fig-split{grid-template-columns:minmax(0,1fr)}}',
       '@media(max-width:560px){.cal-map .cal-lbl-full,.cal-map .cal-axis{display:none}.cal-map .cal-lbl-num{display:inline}.cal-butterfly-wrap{padding:8px}.cal-fig{padding:9px}}',
-      '.theme-contrast .cal-fig,.theme-contrast .cal-map-key,.theme-contrast .cal-crossfig-panel,.theme-contrast .cal-fig-badge{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}.theme-contrast .cal-fig :is(h4,h5,p,span,summary,li,b,strong,caption,th,td),.theme-contrast .cal-map-key :is(p,span,li,b,strong){color:#ffff00!important}',
+      '@media screen{.theme-contrast .cal-fig,.theme-contrast .cal-map-key,.theme-contrast .cal-crossfig-panel,.theme-contrast .cal-fig-badge{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}.theme-contrast .cal-fig :is(h4,h5,p,span,summary,li,b,strong,caption,th,td),.theme-contrast .cal-map-key :is(p,span,li,b,strong){color:#ffff00!important}}',
+      '@media screen{.theme-dark .cal-shell,.cal-shell[data-theme="dark"]{--cal-ink:#f1f5f9;--cal-muted:#cbd5e1;--cal-line:#334155;--cal-panel:#0f172a;--cal-soft:#1e293b;color:#f1f5f9}.theme-dark .cal-shell :is(.cal-card,.cal-top,.cal-tissue,.cal-tab,.cal-pill,.cal-secondary,.cal-metric,.cal-route-step,.cal-choice,.cal-rubric-card,.cal-cross-card,.cal-fig,.cal-footer,.cal-self-check,.cal-evidence-map-item,.cal-af-record-item,.cal-pseudo-card),.cal-shell[data-theme="dark"] :is(.cal-card,.cal-top,.cal-tissue,.cal-tab,.cal-pill,.cal-secondary,.cal-metric,.cal-route-step,.cal-choice,.cal-rubric-card,.cal-cross-card,.cal-fig,.cal-footer,.cal-self-check,.cal-evidence-map-item,.cal-af-record-item,.cal-pseudo-card){background:#0f172a!important;background-image:none!important;border-color:#334155!important;color:#f1f5f9!important}.theme-dark .cal-shell :is(.cal-mission,.cal-route,.cal-evidence-switch,.cal-real-meta div,.cal-stage,.cal-design-control,.cal-cer .cal-field,.cal-table th,.cal-map-key,.cal-crossfig-panel,.cal-benchmark-card,.cal-question,.cal-callout,.cal-import-card,.cal-teacher-review),.cal-shell[data-theme="dark"] :is(.cal-mission,.cal-route,.cal-evidence-switch,.cal-real-meta div,.cal-stage,.cal-design-control,.cal-cer .cal-field,.cal-table th,.cal-map-key,.cal-crossfig-panel,.cal-benchmark-card,.cal-question,.cal-callout,.cal-import-card,.cal-teacher-review){background:#1e293b!important;background-image:none!important;border-color:#475569!important;color:#f1f5f9!important}.theme-dark .cal-shell :is(input,select,textarea),.cal-shell[data-theme="dark"] :is(input,select,textarea){background:#020617!important;color:#f8fafc!important;border-color:#475569!important}.theme-dark .cal-shell a,.cal-shell[data-theme="dark"] a{color:#38bdf8!important}}',
+      '@media screen and (max-width:480px){.cal-shell{overflow-x:clip;padding:4px}.cal-shell :is(section,article,div,form,label,header,aside,ul,ol,li){box-sizing:border-box;min-width:0;max-width:100%}.cal-shell :is(button,a,select,input,textarea){max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}.cal-shell table{display:block;max-width:100%;overflow-x:auto}}',
+      '@media print{.cal-shell{background:#fff!important;color:#000!important;width:100%!important}.cal-tabs,.cal-tissues,.cal-actions button,.cal-back,.cal-no-print{display:none!important}.cal-top,.cal-card,.cal-fig,.cal-mission{background:#fff!important;color:#000!important;border-color:#000!important;box-shadow:none!important;break-inside:avoid}.cal-shell *{color:#000!important}}',
       '@media(prefers-reduced-motion:reduce){.cal-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}'
     ].join('');
     if (document.head) document.head.appendChild(style);
@@ -1216,10 +1321,95 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-cellatlas-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-cellatlas-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] :is(.cal-top,.cal-back,.cal-source-chip,.cal-metric,.cal-route-bar,.cal-route-step,.cal-route-step[data-done=true],.cal-route-step-icon,.cal-route-step[data-done=true] .cal-route-step-icon,.cal-next-step button,.cal-next-step button:hover,.cal-import-status,.cal-import-status[data-error=true],.cal-import-provenance[data-status=verified],.cal-import-provenance[data-status=review],.cal-import-provenance[data-status=missing],.cal-teacher-review-next,.cal-self-check,.cal-self-check-options button,.cal-self-check-options button[aria-pressed=true],.cal-portfolio-delta,.cal-evidence-map-item,.cal-tissue,.cal-tissue[aria-pressed=true],.cal-tab,.cal-card,.cal-pill,.cal-evidence-switch,.cal-real-meta div,.cal-real-insight,.cal-unavailable,.cal-benchmark-card,.cal-benchmark-card[data-current=true],.cal-benchmark-detail,.cal-model-boundary,.cal-benchmark .cal-table tr[data-selected=true],.cal-ablation-result,.cal-ablation-status[data-changed=true],.cal-ablation-status[data-changed=false],.cal-panel-score,.cal-panel-builder .cal-table tr[data-aligned=false],.cal-stability-score,.cal-stability .cal-table tr[data-stable=false],.cal-outcome,.cal-replicate-tab,.cal-replicate-tab[aria-pressed=true],.cal-transfer-card,.cal-low-n,.cal-replicate .cal-table tr[data-low=true],.cal-pseudo,.cal-pseudo-card,.cal-bar-track,.cal-callout,.cal-secondary,.cal-field select,.cal-field textarea,.cal-table th,.cal-score i,.cal-question,.cal-choice,.cal-choice[aria-pressed=true],.cal-feedback[data-correct=true],.cal-feedback[data-correct=false],.cal-design-control,.cal-design-control select,.cal-rubric-card,.cal-level[data-level=strong],.cal-level[data-level=developing],.cal-level[data-level=limited],.cal-complexity,.cal-case-signal,.cal-cross-card,.cal-cer .cal-field,.cal-check,.cal-check[data-done=true],.cal-caution,.cal-stage,.cal-boundary,.cal-af-return-meta span,.cal-af-record-item,.cal-af-atlas-evidence,.cal-af-review,.cal-footer):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] [style]:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] :is(.cal-mission,.cal-route,.cal-import-card,.cal-teacher-review,.cal-af-return):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] :is(.cal-shell,.cal-back,.cal-kicker,.cal-subtitle,.cal-source-chip,.cal-mission p,.cal-metric span,.cal-route-head strong,.cal-route-head span,.cal-route-step,.cal-route-step[data-done=true],.cal-route-step-icon,.cal-route-step[data-done=true] .cal-route-step-icon,.cal-next-step,.cal-next-step button,.cal-import-status,.cal-import-status[data-error=true],.cal-import-provenance[data-status=verified],.cal-import-provenance[data-status=review],.cal-import-provenance[data-status=missing],.cal-teacher-review-intro,.cal-teacher-review-total,.cal-teacher-review-table th,.cal-teacher-review-score,.cal-teacher-review textarea,.cal-teacher-review-next,.cal-teacher-review-next span,.cal-self-check h4,.cal-self-check p,.cal-self-check-options button,.cal-self-check-options button[aria-pressed=true],.cal-self-check label,.cal-self-check textarea,.cal-portfolio-head h4,.cal-portfolio-head span,.cal-portfolio-delta,.cal-portfolio-list,.cal-portfolio-list li[data-direction=up],.cal-portfolio-list li[data-direction=down],.cal-evidence-map-item,.cal-evidence-map-item span,.cal-portfolio-boundary,.cal-tissue,.cal-tissue span,.cal-tissue-icon,.cal-tab,.cal-card-intro,.cal-pill,.cal-real-meta span,.cal-unavailable,.cal-provenance-link,.cal-benchmark-card p,.cal-rank-list,.cal-model-boundary,.cal-ablation-result p,.cal-ablation-status[data-changed=true],.cal-ablation-status[data-changed=false],.cal-panel-builder>summary,.cal-panel-score strong,.cal-panel-score span,.cal-stability>summary,.cal-stability-score strong,.cal-stability-score span,.cal-outcome,.cal-replicate-tab,.cal-transfer-card strong,.cal-transfer-card span,.cal-low-n,.cal-pseudo>summary,.cal-pseudo-card strong,.cal-pseudo-card span,.cal-map-note,.cal-job,.cal-callout,.cal-secondary,.cal-field label,.cal-field select,.cal-field textarea,.cal-compare-vs,.cal-table th,.cal-question h3,.cal-choice,.cal-feedback[data-correct=true],.cal-feedback[data-correct=false],.cal-design-control label,.cal-design-control select,.cal-design-control p,.cal-rubric-card p,.cal-level[data-level=strong],.cal-level[data-level=developing],.cal-level[data-level=limited],.cal-complexity,.cal-case-signal,.cal-cross-link,.cal-check,.cal-check[data-done=true],.cal-stage p,.cal-stage small,.cal-source-list,.cal-links a,.cal-af-return-meta span,.cal-af-record-item span,.cal-af-record-item p,.cal-af-atlas-evidence,.cal-af-review h4,.cal-af-review-intro,.cal-af-review-table th,.cal-af-review-score,.cal-af-review-total,.cal-af-review textarea,.cal-footer){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] [style]:is([style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(3, 105, 161)\"],[style*=\"; color: rgb(3, 105, 161)\"],[style^=\"color: rgb(190, 18, 60)\"],[style*=\"; color: rgb(190, 18, 60)\"],[style^=\"color: rgb(77, 124, 15)\"],[style*=\"; color: rgb(77, 124, 15)\"],[style^=\"color: rgb(14, 116, 144)\"],[style*=\"; color: rgb(14, 116, 144)\"],[style^=\"color: rgb(159, 18, 57)\"],[style*=\"; color: rgb(159, 18, 57)\"],[style^=\"color: rgb(37, 99, 235)\"],[style*=\"; color: rgb(37, 99, 235)\"],[style^=\"color: rgb(91, 33, 182)\"],[style*=\"; color: rgb(91, 33, 182)\"],[style^=\"color: rgb(98, 125, 152)\"],[style*=\"; color: rgb(98, 125, 152)\"],[style^=\"color: rgb(22, 78, 99)\"],[style*=\"; color: rgb(22, 78, 99)\"],[style^=\"color: rgb(7, 27, 47)\"],[style*=\"; color: rgb(7, 27, 47)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(3, 105, 161)\"],[style*=\"; color: rgb(3, 105, 161)\"],[style^=\"color: rgb(190, 18, 60)\"],[style*=\"; color: rgb(190, 18, 60)\"],[style^=\"color: rgb(77, 124, 15)\"],[style*=\"; color: rgb(77, 124, 15)\"],[style^=\"color: rgb(14, 116, 144)\"],[style*=\"; color: rgb(14, 116, 144)\"],[style^=\"color: rgb(159, 18, 57)\"],[style*=\"; color: rgb(159, 18, 57)\"],[style^=\"color: rgb(37, 99, 235)\"],[style*=\"; color: rgb(37, 99, 235)\"],[style^=\"color: rgb(91, 33, 182)\"],[style*=\"; color: rgb(91, 33, 182)\"],[style^=\"color: rgb(98, 125, 152)\"],[style*=\"; color: rgb(98, 125, 152)\"],[style^=\"color: rgb(22, 78, 99)\"],[style*=\"; color: rgb(22, 78, 99)\"],[style^=\"color: rgb(7, 27, 47)\"],[style*=\"; color: rgb(7, 27, 47)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] :is(.cal-top,.cal-back,.cal-source-chip,.cal-metric,.cal-route-bar,.cal-route-step,.cal-route-step[data-done=true],.cal-route-step-icon,.cal-route-step[data-done=true] .cal-route-step-icon,.cal-next-step button,.cal-next-step button:hover,.cal-import-status,.cal-import-status[data-error=true],.cal-import-provenance[data-status=verified],.cal-import-provenance[data-status=review],.cal-import-provenance[data-status=missing],.cal-teacher-review-next,.cal-self-check,.cal-self-check-options button,.cal-self-check-options button[aria-pressed=true],.cal-portfolio-delta,.cal-evidence-map-item,.cal-tissue,.cal-tissue[aria-pressed=true],.cal-tab,.cal-card,.cal-pill,.cal-evidence-switch,.cal-real-meta div,.cal-real-insight,.cal-unavailable,.cal-benchmark-card,.cal-benchmark-card[data-current=true],.cal-benchmark-detail,.cal-model-boundary,.cal-benchmark .cal-table tr[data-selected=true],.cal-ablation-result,.cal-ablation-status[data-changed=true],.cal-ablation-status[data-changed=false],.cal-panel-score,.cal-panel-builder .cal-table tr[data-aligned=false],.cal-stability-score,.cal-stability .cal-table tr[data-stable=false],.cal-outcome,.cal-replicate-tab,.cal-replicate-tab[aria-pressed=true],.cal-transfer-card,.cal-low-n,.cal-replicate .cal-table tr[data-low=true],.cal-pseudo,.cal-pseudo-card,.cal-bar-track,.cal-callout,.cal-secondary,.cal-field select,.cal-field textarea,.cal-table th,.cal-score i,.cal-question,.cal-choice,.cal-choice[aria-pressed=true],.cal-feedback[data-correct=true],.cal-feedback[data-correct=false],.cal-design-control,.cal-design-control select,.cal-rubric-card,.cal-level[data-level=strong],.cal-level[data-level=developing],.cal-level[data-level=limited],.cal-complexity,.cal-case-signal,.cal-cross-card,.cal-cer .cal-field,.cal-check,.cal-check[data-done=true],.cal-caution,.cal-stage,.cal-boundary,.cal-af-return-meta span,.cal-af-record-item,.cal-af-atlas-evidence,.cal-af-review,.cal-footer):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] [style]:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] :is(.cal-mission,.cal-route,.cal-import-card,.cal-teacher-review,.cal-af-return):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] :is(.cal-shell,.cal-back,.cal-kicker,.cal-subtitle,.cal-source-chip,.cal-mission p,.cal-metric span,.cal-route-head strong,.cal-route-head span,.cal-route-step,.cal-route-step[data-done=true],.cal-route-step-icon,.cal-route-step[data-done=true] .cal-route-step-icon,.cal-next-step,.cal-next-step button,.cal-import-status,.cal-import-status[data-error=true],.cal-import-provenance[data-status=verified],.cal-import-provenance[data-status=review],.cal-import-provenance[data-status=missing],.cal-teacher-review-intro,.cal-teacher-review-total,.cal-teacher-review-table th,.cal-teacher-review-score,.cal-teacher-review textarea,.cal-teacher-review-next,.cal-teacher-review-next span,.cal-self-check h4,.cal-self-check p,.cal-self-check-options button,.cal-self-check-options button[aria-pressed=true],.cal-self-check label,.cal-self-check textarea,.cal-portfolio-head h4,.cal-portfolio-head span,.cal-portfolio-delta,.cal-portfolio-list,.cal-portfolio-list li[data-direction=up],.cal-portfolio-list li[data-direction=down],.cal-evidence-map-item,.cal-evidence-map-item span,.cal-portfolio-boundary,.cal-tissue,.cal-tissue span,.cal-tissue-icon,.cal-tab,.cal-card-intro,.cal-pill,.cal-real-meta span,.cal-unavailable,.cal-provenance-link,.cal-benchmark-card p,.cal-rank-list,.cal-model-boundary,.cal-ablation-result p,.cal-ablation-status[data-changed=true],.cal-ablation-status[data-changed=false],.cal-panel-builder>summary,.cal-panel-score strong,.cal-panel-score span,.cal-stability>summary,.cal-stability-score strong,.cal-stability-score span,.cal-outcome,.cal-replicate-tab,.cal-transfer-card strong,.cal-transfer-card span,.cal-low-n,.cal-pseudo>summary,.cal-pseudo-card strong,.cal-pseudo-card span,.cal-map-note,.cal-job,.cal-callout,.cal-secondary,.cal-field label,.cal-field select,.cal-field textarea,.cal-compare-vs,.cal-table th,.cal-question h3,.cal-choice,.cal-feedback[data-correct=true],.cal-feedback[data-correct=false],.cal-design-control label,.cal-design-control select,.cal-design-control p,.cal-rubric-card p,.cal-level[data-level=strong],.cal-level[data-level=developing],.cal-level[data-level=limited],.cal-complexity,.cal-case-signal,.cal-cross-link,.cal-check,.cal-check[data-done=true],.cal-stage p,.cal-stage small,.cal-source-list,.cal-links a,.cal-af-return-meta span,.cal-af-record-item span,.cal-af-record-item p,.cal-af-atlas-evidence,.cal-af-review h4,.cal-af-review-intro,.cal-af-review-table th,.cal-af-review-score,.cal-af-review-total,.cal-af-review textarea,.cal-footer){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] [style]:is([style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(3, 105, 161)\"],[style*=\"; color: rgb(3, 105, 161)\"],[style^=\"color: rgb(190, 18, 60)\"],[style*=\"; color: rgb(190, 18, 60)\"],[style^=\"color: rgb(77, 124, 15)\"],[style*=\"; color: rgb(77, 124, 15)\"],[style^=\"color: rgb(14, 116, 144)\"],[style*=\"; color: rgb(14, 116, 144)\"],[style^=\"color: rgb(159, 18, 57)\"],[style*=\"; color: rgb(159, 18, 57)\"],[style^=\"color: rgb(37, 99, 235)\"],[style*=\"; color: rgb(37, 99, 235)\"],[style^=\"color: rgb(91, 33, 182)\"],[style*=\"; color: rgb(91, 33, 182)\"],[style^=\"color: rgb(98, 125, 152)\"],[style*=\"; color: rgb(98, 125, 152)\"],[style^=\"color: rgb(22, 78, 99)\"],[style*=\"; color: rgb(22, 78, 99)\"],[style^=\"color: rgb(7, 27, 47)\"],[style*=\"; color: rgb(7, 27, 47)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(3, 105, 161)\"],[style*=\"; color: rgb(3, 105, 161)\"],[style^=\"color: rgb(190, 18, 60)\"],[style*=\"; color: rgb(190, 18, 60)\"],[style^=\"color: rgb(77, 124, 15)\"],[style*=\"; color: rgb(77, 124, 15)\"],[style^=\"color: rgb(14, 116, 144)\"],[style*=\"; color: rgb(14, 116, 144)\"],[style^=\"color: rgb(159, 18, 57)\"],[style*=\"; color: rgb(159, 18, 57)\"],[style^=\"color: rgb(37, 99, 235)\"],[style*=\"; color: rgb(37, 99, 235)\"],[style^=\"color: rgb(91, 33, 182)\"],[style*=\"; color: rgb(91, 33, 182)\"],[style^=\"color: rgb(98, 125, 152)\"],[style*=\"; color: rgb(98, 125, 152)\"],[style^=\"color: rgb(22, 78, 99)\"],[style*=\"; color: rgb(22, 78, 99)\"],[style^=\"color: rgb(7, 27, 47)\"],[style*=\"; color: rgb(7, 27, 47)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(203, 213, 225)\"],[style*=\"background-color: rgb(203, 213, 225)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cellAtlasLab\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
+  var cellAtlas3dStudy = {
+      attr: 'data-cellatlas-3d', rot: { x: 28, y: -24 }, fov: 34, fitSlack: 1.18,
+      lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.95); },
+      build: function (T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x04101f, hc ? 0 : 0x0f253c);
+        shade(0, -0.04, 0, 4.6, 3.2, 0.55);
+        // Translucent embedding floor slab + subtle grid
+        var floorGeo = new T.BoxGeometry(7.2, 0.08, 4.8);
+        var floorMat = new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0a1e33, roughness: 0.9, metalness: 0.1, transparent: !hc, opacity: hc ? 1 : 0.86 });
+        var floor = new T.Mesh(floorGeo, floorMat);
+        floor.position.set(0, -0.05, 0);
+        S.model.add(floor);
+        if (T.GridHelper) {
+          var grid = new T.GridHelper(6.8, 12, hc ? 0xffff00 : 0x1e4066, hc ? 0x555500 : 0x132b45);
+          grid.position.y = 0.002;
+          grid.scale.set(1, 1, 0.66);
+          S.model.add(grid);
+        }
+        var rampHex = hc ? [0x666600, 0xffff00, 0x00ffff, 0x00ff00] : [0x334155, 0x38bdf8, 0xfbbf24, 0xf43f5e];
+        var mkLbl = window.StemLab.makeStudyLabel;
+        var clusters = m.clusters || [];
+        clusters.forEach(function (cl) {
+          var cx = ((cl.cx - 340) / 310) * 3.0;
+          var cz = ((cl.cy - 215) / 185) * 1.9;
+          var val = cl.value == null ? 0 : Math.max(0, Math.min(100, cl.value));
+          var colH = cl.available ? (0.12 + (val / 100) * 2.0) : 0.05;
+          var color = cl.available ? rampHex[cl.bin || 0] : (hc ? 0xffff00 : 0x64748b);
+          var rad = Math.max(0.24, Math.min(0.58, (cl.spread || 24) / 68));
+          // Cluster expression column (height encodes active gene score)
+          var cyl = new T.Mesh(
+            new T.CylinderGeometry(rad * 0.72, rad * 0.92, colH, 20),
+            new T.MeshStandardMaterial({
+              color: color, emissive: color, emissiveIntensity: cl.selected ? 0.36 : 0.14,
+              transparent: true, opacity: cl.available ? (cl.selected ? 0.56 : 0.34) : 0.12,
+              roughness: 0.45, metalness: 0.15
+            })
+          );
+          cyl.position.set(cx, colH / 2, cz);
+          S.model.add(cyl);
+          // Selected cluster beacon rings
+          if (cl.selected && T.TorusGeometry) {
+            var ringCol = hc ? 0x00ff00 : 0x38bdf8;
+            var ringMat = new T.MeshStandardMaterial({ color: ringCol, emissive: ringCol, emissiveIntensity: 0.7, roughness: 0.3 });
+            var ring = new T.Mesh(new T.TorusGeometry(rad * 1.05, 0.032, 8, 28), ringMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.set(cx, 0.04, cz);
+            S.model.add(ring);
+          }
+          // Individual cells floating around cluster expression top
+          var dotGeo = new T.SphereGeometry(cl.available ? (0.045 + (val / 100) * 0.038) : 0.035, 10, 8);
+          var pts = cl.pts || [];
+          pts.forEach(function (pt, idx) {
+            var px = cx + ((pt[0] - cl.cx) / 68);
+            var pz = cz + ((pt[1] - cl.cy) / 68);
+            var py = cl.available ? (colH + 0.06 + (((idx * 37) % 11) / 11) * 0.24) : 0.08;
+            var on = !!pt[2];
+            var dm = new T.Mesh(dotGeo, new T.MeshStandardMaterial({
+              color: on ? color : (hc ? 0x333300 : 0x475569),
+              emissive: on ? color : 0x000000,
+              emissiveIntensity: on ? (cl.selected ? 0.45 : 0.22) : 0,
+              wireframe: !on,
+              roughness: 0.35
+            }));
+            dm.position.set(px, py, pz);
+            S.model.add(dm);
+          });
+          if (mkLbl) {
+            var lblText = cl.num + ' ' + cl.short + (cl.available ? (' · ' + Math.round(val)) : '*');
+            var sp = mkLbl(T, lblText, {
+              pos: [cx, colH + 0.56, cz],
+              color: cl.selected ? (hc ? '#00ff00' : '#7dd3fc') : (hc ? '#ffff00' : '#f1f5f9'),
+              border: cl.selected ? (hc ? '#00ff00' : '#38bdf8') : (hc ? '#ffff00' : '#475569'),
+              height: 0.27, hc: hc
+            });
+            if (sp) S.model.add(sp);
+          }
+        });
+        S.target.set(0, 0.72, 0);
+        S.fitPts = [
+          new T.Vector3(-3.6, 0, -2.4), new T.Vector3(3.6, 0, 2.4),
+          new T.Vector3(-3.4, 2.6, 2.2), new T.Vector3(3.4, 2.6, -2.2)
+        ];
+      }
+    };
   window.StemLab.registerTool('cellAtlasLab', {
     icon: '\u2237',
     label: 'Cell Atlas Lab',
@@ -1883,7 +2073,7 @@
         var rounded = Math.round(numeric * 10) / 10;
         return h('div', { key: gene.id, className: 'cal-bar-row' },
           h('span', { title: gene.name }, gene.id),
-          h('span', { className: 'cal-bar-track', role: 'img', 'aria-label': gene.id + ' ' + (metricLabel || 'teaching-normalized evidence') + ' ' + rounded + ' out of 100' },
+          h('span', { className: 'cal-bar-track', role: 'img', 'aria-label': __alloT('stem.cellatlas.bar_track_aria', '{gene} {metric} {value} out of 100').replace('{gene}', gene.id).replace('{metric}', metricLabel || __alloT('stem.cellatlas.teaching_normalized_evidence', 'teaching-normalized evidence')).replace('{value}', String(rounded)) },
             h('span', { className: 'cal-bar-fill', style: { width: Math.max(0, Math.min(100, numeric)) + '%', background: color || '#0f766e' } })),
           h('b', null, rounded));
       }
@@ -2010,7 +2200,7 @@
               h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Criterion'), h('th', { scope: 'col' }, 'Draft score'), h('th', { scope: 'col' }, 'What it checks'))),
               h('tbody', null, reviewItems.map(function (item) { return h('tr', { key: item.label }, h('th', { scope: 'row' }, item.label), h('td', { className: 'cal-af-review-score' }, item.score + '/4'), h('td', null, item.detail)); }))),
             h('div', { className: 'cal-af-review-total' }, 'Draft total: ' + reviewTotal + '/16'),
-            h('label', { htmlFor: 'cal-af-teacher-feedback', style: { display: 'block', marginTop: '9px', color: '#5b21b6', fontSize: '9px', fontWeight: 900, textTransform: 'uppercase' } }, 'Teacher feedback'),
+            h('label', { htmlFor: 'cal-af-teacher-feedback', style: { display: 'block', marginTop: '9px', color: '#5b21b6', fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase' } }, 'Teacher feedback'),
             h('textarea', { id: 'cal-af-teacher-feedback', rows: 3, maxLength: 800, value: d.alphaFoldTeacherNote || '', placeholder: __alloT('stem.cellatlas.name_one_strength_and_one_revision_that_woul','Name one strength and one revision that would make the evidence or limitation more specific.'), onChange: function (event) { patch({ alphaFoldTeacherNote: event.target.value.slice(0, 800), alphaFoldTeacherReviewStatus: '' }); } }),
             h('div', { className: 'cal-actions' },
               h('button', { type: 'button', className: 'cal-secondary', onClick: copyTeacherPacket }, 'Copy teacher review packet'),
@@ -2076,7 +2266,7 @@
                   onClick: function () { selectBenchmarkMetric(summary.id); }
                 }, isDetection ? 'Inspect detection rankings' : 'Inspect relative-signal rankings'));
             })),
-          h('div', { className: 'cal-table-wrap' },
+          h('div', { className: 'cal-table-wrap', tabIndex: 0 },
             h('table', { className: 'cal-table' },
               h('caption', { style: { textAlign: 'left', padding: '8px 0', fontWeight: 900 } }, benchmarkSummary.label + ': source annotations versus top teaching templates'),
               h('thead', null, h('tr', null,
@@ -2152,7 +2342,7 @@
                 h('span', null, 'Observed replicate range'),
                 h('strong', null, pseudorepSummary.replicateMinPct + '–' + pseudorepSummary.replicateMaxPct + '%'),
                 h('span', null, 'descriptive heterogeneity; not a population interval'))),
-            h('div', { className: 'cal-table-wrap' },
+            h('div', { className: 'cal-table-wrap', tabIndex: 0 },
               h('table', { className: 'cal-table' },
                 h('caption', { style: { textAlign: 'left', padding: '8px 0', fontWeight: 900 } }, pseudorepSummary.cellLabel + ' · ' + pseudorepSummary.geneId + ' detection denominators'),
                 h('thead', null, h('tr', null,
@@ -2256,7 +2446,7 @@
               h('label', { htmlFor: 'cal-replicate-gene' }, 'Gene'),
               h('select', { id: 'cal-replicate-gene', value: replicateGeneId, onChange: function (event) { patch({ replicateGene: event.target.value, replicateDataViewed: true }); } },
                 realSnapshot.genes.map(function (geneId) { return h('option', { key: geneId, value: geneId }, geneId); })))),
-          h('div', { className: 'cal-table-wrap' },
+          h('div', { className: 'cal-table-wrap', tabIndex: 0 },
             h('table', { className: 'cal-table' },
               h('caption', { style: { textAlign: 'left', padding: '8px 0', fontWeight: 900 } }, localCellById(replicateCellId).label + ' · ' + replicateGeneId + ' across four pseudonymous replicates'),
               h('thead', null, h('tr', null,
@@ -2287,7 +2477,7 @@
           h('div', { className: 'cal-mode-buttons', role: 'group', 'aria-label': __alloT('stem.cellatlas.a11y_replicate_transfer_metric', 'Replicate transfer metric') },
             h('button', { type: 'button', className: 'cal-pill', 'aria-pressed': replicateMetricId === 'relativeMeanPct' ? 'true' : 'false', onClick: function () { selectReplicateMetric('relativeMeanPct'); } }, 'Inspect relative-mean transfer'),
             h('button', { type: 'button', className: 'cal-pill', 'aria-pressed': replicateMetricId === 'detectionPct' ? 'true' : 'false', onClick: function () { selectReplicateMetric('detectionPct'); } }, 'Inspect detection transfer')),
-          h('div', { className: 'cal-table-wrap' },
+          h('div', { className: 'cal-table-wrap', tabIndex: 0 },
             h('table', { className: 'cal-table' },
               h('caption', { style: { textAlign: 'left', padding: '8px 0', fontWeight: 900 } }, selectedReplicate.label + ': predictions from centroids trained on the other three replicates'),
               h('thead', null, h('tr', null,
@@ -2388,7 +2578,7 @@
             h('ol', { className: 'cal-rank-list' }, ablationResult.ablatedRanking.map(function (item) {
               return h('li', { key: item.id }, item.label + ' — ' + (item.score * 100).toFixed(1) + '% cosine similarity');
             }))),
-          h('div', { className: 'cal-table-wrap' },
+          h('div', { className: 'cal-table-wrap', tabIndex: 0 },
             h('table', { className: 'cal-table' },
               h('caption', { style: { textAlign: 'left', padding: '8px 0', fontWeight: 900 } }, 'Leave-one-gene-out sensitivity across all seven represented identities'),
               h('thead', null, h('tr', null,
@@ -2444,7 +2634,7 @@
             h('div', { className: 'cal-panel-score', role: 'status' },
               h('strong', null, panelResult.alignedCount + ' of ' + panelResult.totalCount),
               h('span', null, 'top templates aligned with source annotations using ' + selectedPanelGenes.length + ' gene(s)')),
-            h('div', { className: 'cal-table-wrap' },
+            h('div', { className: 'cal-table-wrap', tabIndex: 0 },
               h('table', { className: 'cal-table' },
                 h('caption', { style: { textAlign: 'left', padding: '8px 0', fontWeight: 900 } }, 'Current panel: ' + selectedPanelGenes.join(', ')),
                 h('thead', null, h('tr', null,
@@ -2457,7 +2647,7 @@
                     h('td', null, row.predictedLabel),
                     h('td', null, row.aligned ? 'Aligned' : 'Different'));
                 })))),
-            h('div', { className: 'cal-table-wrap cal-frontier' },
+            h('div', { className: 'cal-table-wrap cal-frontier', tabIndex: 0 },
               h('table', { className: 'cal-table' },
                 h('caption', { style: { textAlign: 'left', padding: '8px 0', fontWeight: 900 } }, 'Best apparent agreement found at each panel size for ' + (panelMetricId === 'detectionPct' ? 'detection frequency' : 'relative mean')),
                 h('thead', null, h('tr', null,
@@ -2518,7 +2708,7 @@
               stabilitySelected.outcomes.map(function (outcome) {
                 return h('span', { key: outcome.id, className: 'cal-outcome', role: 'listitem' }, outcome.label + ': ' + outcome.count + '/256');
               })),
-            h('div', { className: 'cal-table-wrap' },
+            h('div', { className: 'cal-table-wrap', tabIndex: 0 },
               h('table', { className: 'cal-table' },
                 h('caption', { style: { textAlign: 'left', padding: '8px 0', fontWeight: 900 } }, envelopeLabel + ' exhaustive perturbation stability across seven represented identities'),
                 h('thead', null, h('tr', null,
@@ -2620,7 +2810,10 @@
                 role: 'button',
                 tabIndex: 0,
                 'aria-pressed': isSelected ? 'true' : 'false',
-                'aria-label': cell.label + ', cluster ' + cluster.number + ', ' + selectedGene.id + ' ' + (cluster.available ? metricWords + ' ' + valueText : 'not represented in snapshot') + (model.mode === 'real' && cluster.available ? ', ' + cluster.cellCount + ' real cells' : ''),
+                'aria-label': (cluster.available
+                  ? __alloT('stem.cellatlas.cluster_available_aria', '{label}, cluster {num}, {gene} {metric} {value}').replace('{label}', cell.label).replace('{num}', String(cluster.number)).replace('{gene}', selectedGene.id).replace('{metric}', metricWords).replace('{value}', valueText)
+                  : __alloT('stem.cellatlas.cluster_missing_aria', '{label}, cluster {num}, {gene} not represented in snapshot').replace('{label}', cell.label).replace('{num}', String(cluster.number)).replace('{gene}', selectedGene.id))
+                  + (model.mode === 'real' && cluster.available ? __alloT('stem.cellatlas.cluster_real_cells_suffix', ', {count} real cells').replace('{count}', String(cluster.cellCount)) : ''),
                 'data-cluster': cell.id,
                 'data-value': cluster.value === null ? '' : String(cluster.value),
                 'data-dots': String(cluster.dotCount),
@@ -2647,6 +2840,43 @@
               );
             })
           ));
+      }
+
+
+      function renderAtlasMapStage() {
+        var mapEl = renderAtlasMap();
+        if (!window.StemLab || !window.StemLab.StudyStage) return mapEl;
+        var isHC = !!(ctx && ctx.isContrast);
+        var model = visMapModel(tissue.id, evidenceMode, realSnapshot, selectedGene.id, realMetric);
+        var clusters3d = model.clusters.map(function (c) {
+          var cell = localCellById(c.cellId);
+          var shortName = String(cell.label || c.cellId).split(/\s+/)[0].slice(0, 14);
+          return {
+            num: c.number, short: shortName, cx: c.center[0], cy: c.center[1],
+            spread: c.spread, value: c.value, bin: c.bin, available: !!c.available,
+            selected: cell.id === selectedCell.id,
+            pts: c.points.map(function (pt, i) { return [pt[0], pt[1], !!c.on[i]]; })
+          };
+        });
+        var sig = [tissue.id, model.mode, model.metric, selectedGene.id, selectedCell.id, isHC ? 1 : 0].join('|');
+        var cap = selectedGene.id + ' · ' + (model.mode === 'real' ? 'Muraro real snapshot' : 'Curated teaching model') + ' · height & shade show expression (drag to orbit).';
+        var legend = [
+          { color: isHC ? '#666600' : '#334155', label: '0–24' },
+          { color: isHC ? '#ffff00' : '#38bdf8', label: '25–49' },
+          { color: isHC ? '#00ffff' : '#fbbf24', label: '50–74' },
+          { color: isHC ? '#00ff00' : '#f43f5e', label: '75–100' },
+          { color: isHC ? '#00ff00' : '#38bdf8', label: __alloT('stem.cellatlas.study_selected', 'Selected cluster'), line: true }
+        ];
+        return h(window.StemLab.StudyStage, {
+          React: React, t: ctx.t, name: 'cellatlas', keepWidth: true, compareColumns: 420,
+          cfg: cellAtlas3dStudy, height: 'clamp(250px,34vw,340px)', contrast: isHC,
+          editorLabel: __alloT('stem.cellatlas.study_2d', '2D map'),
+          title: __alloT('stem.cellatlas.study_views', 'Cluster embedding views'),
+          views: [
+            { label: __alloT('stem.cellatlas.study_3d', '3D cluster cloud'), description: cap, caption: cap, legend: legend, model: { sig: sig, hc: isHC, clusters: clusters3d } },
+            { label: __alloT('stem.cellatlas.study_compare', 'Compare'), paired: true, description: cap, caption: cap, legend: legend, model: { sig: sig, hc: isHC, clusters: clusters3d } }
+          ]
+        }, mapEl);
       }
 
       function renderMapKey() {
@@ -2768,7 +2998,7 @@
             })),
           h('details', null,
             h('summary', null, __alloT('stem.cellatlas.vis1129_show_numbers', 'Show the numbers as a table')),
-            h('div', { className: 'cal-table-wrap' },
+            h('div', { className: 'cal-table-wrap', tabIndex: 0 },
               h('table', { className: 'cal-table' },
                 h('caption', { style: { textAlign: 'left', padding: '6px 0', fontWeight: 900 } }, real ? __alloT('stem.cellatlas.vis1129_dot_caption_real', 'Real snapshot: % of cells detected / average level (% of top)') : __alloT('stem.cellatlas.vis1129_dot_caption_teaching', 'Curated teaching scores (0-100)')),
                 h('thead', null, h('tr', null, h('th', { scope: 'col' }, __alloT('stem.cellatlas.vis1129_cell_type', 'Cell type')), model.genes.map(function (geneId) { return h('th', { key: geneId, scope: 'col' }, geneId); }))),
@@ -3005,7 +3235,7 @@
                 GENES.map(function (gene) {
                   return h('button', { key: gene.id, type: 'button', className: 'cal-pill', 'aria-pressed': selectedGene.id === gene.id ? 'true' : 'false', onClick: function () { patch({ selectedGene: gene.id }); announce(gene.id + ' marker selected.'); } }, gene.id);
                 })),
-              renderAtlasMap(),
+              renderAtlasMapStage(),
               renderMapKey(),
               h('p', { className: 'cal-map-note' },
                 evidenceMode === 'real'
@@ -3064,7 +3294,7 @@
             h('div', { className: 'cal-compare-vs', 'aria-hidden': 'true' }, 'VS'),
             h('div', { className: 'cal-field' }, h('label', { htmlFor: 'cal-compare-b' }, 'Cell type B'), h('select', { id: 'cal-compare-b', value: compareB.id, onChange: function (event) { patch({ compareB: event.target.value, comparisonViewed: true }); } }, CELL_TYPES.map(function (cell) { return h('option', { key: cell.id, value: cell.id }, cell.label); })))),
           renderCompareChart(),
-          h('div', { className: 'cal-table-wrap' },
+          h('div', { className: 'cal-table-wrap', tabIndex: 0 },
             h('table', { className: 'cal-table' },
               h('caption', { style: { textAlign: 'left', padding: '8px 0', fontWeight: 900 } }, (evidenceMode === 'real' ? 'Real aggregate ' + (realMetric === 'detectionPct' ? 'detection frequency' : 'relative mean signal') : 'Teaching-normalized marker evidence') + ': ' + compareA.label + ' and ' + compareB.label),
               h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Gene'), h('th', { scope: 'col' }, compareA.label), h('th', { scope: 'col' }, compareB.label), h('th', { scope: 'col' }, 'Interpretation'))),
@@ -3085,7 +3315,77 @@
             h('p', { className: 'cal-map-note' }, 'Strong claim pattern: identify the difference, cite a marker value, and name one limitation of the teaching model. RNA abundance does not directly measure final protein abundance or activity.')),
           h('div', { className: 'cal-actions', style: { marginTop: '12px' } },
             h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('dnaLab', 'dnaLab', { tab: 'translate', _cellAtlasGene: tissue.crossGene }, 'DNA Lab translation pathway'); } }, 'DNA to protein \u2192'),
-            h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('anatomy', 'anatomy', { _activeTab: 'explore' }, 'Human Anatomy Explorer'); } }, 'Zoom out to anatomy \u2192'))
+            h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('anatomy', 'anatomy', { _activeTab: 'explore' }, 'Human Anatomy Explorer'); } }, 'Zoom out to anatomy \u2192'),
+            h('button', {
+              type: 'button',
+              className: 'cal-secondary cal-no-print',
+              'data-cal-export-matrix': 'csv',
+              onClick: function () {
+                try {
+                  var csv = markerMatrixToCsv(computeMarkerSpecificityMatrix(tissue.id));
+                  if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'cell-atlas-' + tissue.id + '-markers.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                    announce('Downloaded ' + tissue.label + ' marker specificity matrix CSV.');
+                  }
+                } catch (_) {}
+              }
+            }, '⬇ Download marker matrix (.csv)'),
+            h('button', {
+              type: 'button',
+              className: 'cal-secondary cal-no-print',
+              onClick: function () { try { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); } catch (_) {} }
+            }, '🖨️ Print comparison')),
+          (function () {
+            var mat = computeMarkerSpecificityMatrix(tissue.id);
+            var colW = 54, leftW = 112, topH = 34, rowH = 26;
+            var svgW = leftW + mat.genes.length * colW + 16;
+            var svgH = topH + mat.rows.length * rowH + 14;
+            var specificCount = mat.geneStats.filter(function (g) { return g.specificity === 'specific'; }).length;
+            return h('section', {
+              'data-cal-specificity-matrix': 'true',
+              'aria-labelledby': 'cal-spec-matrix-title',
+              className: 'cal-fig',
+              style: { marginTop: '16px' }
+            },
+              h('div', { className: 'cal-fig-head' },
+                h('h4', { id: 'cal-spec-matrix-title' }, tissue.label + ' Marker Specificity Dot-Plot'),
+                h('span', { className: 'cal-fig-badge', 'data-mode': 'teaching' }, specificCount + '/' + mat.geneStats.length + ' high-specificity markers')),
+              h('p', { className: 'cal-fig-note', style: { marginTop: 0, marginBottom: '8px' } },
+                'Dot size and opacity show 0–100 marker evidence across every cell type. Click any row label to set Cell type A, or inspect specificity margins (peak minus runner-up) below.'),
+              h('svg', { viewBox: '0 0 ' + svgW + ' ' + svgH, role: 'img', 'aria-labelledby': 'cal-spec-matrix-title' },
+                mat.genes.map(function (gid, gi) {
+                  return h('text', { key: 'gh-' + gid, x: leftW + gi * colW + colW / 2, y: 20, textAnchor: 'middle', fontSize: 10.5, fontWeight: 800, fill: 'currentColor' }, gid);
+                }),
+                mat.rows.map(function (row, ri) {
+                  var cy = topH + ri * rowH + rowH / 2;
+                  var isHighlighted = row.cellId === compareA.id || row.cellId === compareB.id;
+                  return h('g', { key: 'mr-' + row.cellId },
+                    isHighlighted && h('rect', { x: 2, y: topH + ri * rowH + 1, width: svgW - 4, height: rowH - 2, rx: 5, fill: '#0f766e', opacity: 0.1 }),
+                    h('text', { x: leftW - 8, y: cy + 4, textAnchor: 'end', fontSize: 10.5, fontWeight: isHighlighted ? 900 : 700, fill: 'currentColor', style: { cursor: 'pointer' }, onClick: function () { patch({ compareA: row.cellId, comparisonViewed: true }); } }, row.label),
+                    row.values.map(function (val, gi) {
+                      var r = Math.max(2.2, (val / 100) * 10);
+                      var op = Math.max(0.18, val / 100);
+                      return h('circle', { key: 'd-' + row.cellId + '-' + gi, cx: leftW + gi * colW + colW / 2, cy: cy, r: r.toFixed(1), fill: row.color || '#0f766e', opacity: op.toFixed(2) });
+                    })
+                  );
+                })
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' } },
+                mat.geneStats.map(function (gs) {
+                  return h('span', { key: gs.geneId, className: 'cal-check', 'data-done': gs.specificity === 'specific' ? 'true' : 'false' },
+                    gs.geneId + ' → ' + gs.peakCellLabel + ' (+' + gs.margin + ' margin)');
+                })
+              )
+            );
+          })()
         );
       }
 
@@ -3114,7 +3414,7 @@
             h('h3', null, 'Which cell identity is best supported?'),
             h('div', { className: 'cal-choice-grid', role: 'group', 'aria-label': __alloT('stem.cellatlas.a11y_mystery_cell_answer_choices', 'Mystery cell answer choices') },
               CELL_TYPES.map(function (cell) {
-                return h('button', { key: cell.id, type: 'button', className: 'cal-choice', 'aria-pressed': selectedAnswer === cell.id ? 'true' : 'false', onClick: function () { answerMystery(cell.id); } }, cell.label, h('span', { style: { display: 'block', marginTop: '3px', color: '#334e68', fontSize: '9px' } }, 'marker ' + cell.marker));
+                return h('button', { key: cell.id, type: 'button', className: 'cal-choice', 'aria-pressed': selectedAnswer === cell.id ? 'true' : 'false', onClick: function () { answerMystery(cell.id); } }, cell.label, h('span', { style: { display: 'block', marginTop: '3px', color: '#334e68', fontSize: '0.75rem' } }, 'marker ' + cell.marker));
               })),
             selectedAnswer && h('div', { className: 'cal-feedback', 'data-correct': isCorrect ? 'true' : 'false', role: 'status' },
               isCorrect
@@ -3369,7 +3669,31 @@
               d.crossTissuePacketStatus === 'downloaded-json' && h('span', { className: 'cal-map-note', role: 'status' }, 'Downloaded cell-atlas-cross-tissue-cer.json.'),
               d.crossTissuePacketStatus === 'unavailable' && h('span', { className: 'cal-map-note', role: 'status' }, 'Clipboard unavailable; select the CER text manually.'),
               d.crossTissuePacketStatus === 'failed' && h('span', { className: 'cal-map-note', role: 'status' }, 'Copy failed; select the CER text manually.'),
-              d.crossTissuePacketStatus === 'download-failed' && h('span', { className: 'cal-map-note', role: 'status' }, 'Download unavailable; select the CER text manually.'))),
+              d.crossTissuePacketStatus === 'download-failed' && h('span', { className: 'cal-map-note', role: 'status' }, 'Download unavailable; select the CER text manually.')),
+            (function () {
+              var coach = coachCellAtlasCer(notebook, systemLens.id, cautionAnswer);
+              var coachSpeech = (coach.strengths.concat(coach.prompts).concat(['Next step: ' + coach.nextStep])).join(' ');
+              return h('div', {
+                'data-cal-cer-coach': 'true',
+                'aria-labelledby': 'cal-cer-coach-title',
+                className: 'cal-callout',
+                style: { marginTop: '12px' }
+              },
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' } },
+                  h('strong', { id: 'cal-cer-coach-title' }, 'Offline Socratic CER Coach — ' + (coach.ready ? 'Evidence-ready draft' : 'Revision tips')),
+                  h('button', {
+                    type: 'button',
+                    className: 'cal-secondary cal-no-print',
+                    onClick: function () { speakCellAtlasText(ctx, coachSpeech); }
+                  }, '🔊 Listen to coach')
+                ),
+                coach.strengths.length > 0 && h('ul', { className: 'cal-source-list', style: { marginTop: '4px' } },
+                  coach.strengths.map(function (s, idx) { return h('li', { key: 'st-' + idx }, '✓ ' + s); })),
+                coach.prompts.length > 0 && h('ul', { className: 'cal-source-list', style: { marginTop: '4px' } },
+                  coach.prompts.map(function (p, idx) { return h('li', { key: 'pr-' + idx }, '→ ' + p); })),
+                h('p', { style: { margin: '6px 0 0', fontWeight: 800 } }, 'Next move: ' + coach.nextStep)
+              );
+            })()),
           h('div', { className: 'cal-card cal-caution' },
             h('p', { className: 'cal-kicker' }, 'Caution checkpoint'),
             h('h3', null, 'Which conclusion is scientifically defensible?'),
@@ -3613,7 +3937,7 @@
               h('div', { className: 'cal-evidence-map-item' }, h('strong', null, 'Marker anchors'), h('span', null, teacherEvidenceMap.markers.join('; '))),
               h('div', { className: 'cal-evidence-map-item' }, h('strong', null, 'Provenance'), h('span', null, packetImportSourceSummary || (SOURCE.project + ' | HCA ' + SOURCE.hcaId)))),
             h('p', { className: 'cal-portfolio-boundary' }, 'This map links learner reasoning to displayed evidence and provenance; it never claims raw donor access or biological proof.'),
-            h('label', { htmlFor: 'cal-teacher-feedback', style: { display: 'block', marginTop: '9px', color: '#5b21b6', fontSize: '9px', fontWeight: 900, textTransform: 'uppercase' } }, 'Teacher feedback'),
+            h('label', { htmlFor: 'cal-teacher-feedback', style: { display: 'block', marginTop: '9px', color: '#5b21b6', fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase' } }, 'Teacher feedback'),
             h('textarea', { id: 'cal-teacher-feedback', rows: 3, maxLength: 800, value: d.cellAtlasTeacherNote || '', placeholder: __alloT('stem.cellatlas.name_one_strength_and_one_revision_that__2','Name one strength and one revision that would make the evidence or limitation more specific.'), onChange: function (event) { patch({ cellAtlasTeacherNote: event.target.value.slice(0, 800), cellAtlasTeacherReviewStatus: '' }); } }),
             h('div', { className: 'cal-actions' },
               h('button', { type: 'button', className: 'cal-secondary', onClick: copyCellAtlasTeacherReview }, 'Copy teacher review snapshot'),
@@ -3651,13 +3975,15 @@
             packetImportStatus === 'imported' && h('div', { className: 'cal-import-provenance', 'data-status': packetImportProvenance || 'missing', role: 'status' }, 'Source check: ' + (packetImportSourceSummary || 'not recorded')),
             packetImportStatus && packetImportStatus !== 'imported' && h('div', { className: 'cal-import-status', 'data-error': 'true', role: 'alert' }, packetImportLabel)),
           h('section', { className: 'cal-card', 'aria-labelledby': 'cal-journey-title' },
-            h('h3', { id: 'cal-journey-title' }, 'Continue the scale journey'),
-            h('p', { className: 'cal-card-intro' }, 'Carry the same evidence outward to organs or inward to molecular structure.'),
-            h('div', { className: 'cal-actions' },
-              h('button', { type: 'button', className: 'cal-primary', onClick: goPrimaryJourney }, tissue.primaryJourney.button),
-              h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('dnaLab', 'dnaLab', { tab: 'translate', _cellAtlasGene: tissue.crossGene }, 'DNA Lab'); } }, tissue.crossGene + ' in DNA Lab'),
-              h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('cell', 'cell', { mode: 'processes', cellProcess: 'protein' }, 'Cell Simulator'); } }, 'Cell Simulator'),
-              h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('anatomy', 'anatomy', { _activeTab: 'explore' }, 'Human Anatomy Explorer'); } }, 'Anatomy')))
+            h('details', { 'data-cellatlas-journey': 'true' },
+              h('summary', { style: { cursor: 'pointer', fontWeight: 800, listStylePosition: 'inside' } }, h('span', { id: 'cal-journey-title' }, 'Continue the scale journey')),
+              h('div', { style: { marginTop: 8 } },
+                h('p', { className: 'cal-card-intro' }, 'Carry the same evidence outward to organs or inward to molecular structure.'),
+                h('div', { className: 'cal-actions' },
+                  h('button', { type: 'button', className: 'cal-primary', onClick: goPrimaryJourney }, tissue.primaryJourney.button),
+                  h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('dnaLab', 'dnaLab', { tab: 'translate', _cellAtlasGene: tissue.crossGene }, 'DNA Lab'); } }, tissue.crossGene + ' in DNA Lab'),
+                  h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('cell', 'cell', { mode: 'processes', cellProcess: 'protein' }, 'Cell Simulator'); } }, 'Cell Simulator'),
+                  h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('anatomy', 'anatomy', { _activeTab: 'explore' }, 'Human Anatomy Explorer'); } }, 'Anatomy')))))
         );
       }
 
@@ -3670,9 +3996,57 @@
         { id: 'source', label: '6. Methods + sources' }
       ];
 
-      return h('main', { className: 'cal-shell', 'data-cell-atlas-tool': 'true' },
+      var exportCellAtlasSheetHtml = function () {
+        var esc = function (s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        };
+        var metaRows = [
+          ['Active Tissue Atlas', String((tissue && (tissue.label || tissue.name || tissue.id)) || 'Pancreas')],
+          ['Active View', String(view || 'map')],
+          ['Selected Cell Type', String((selectedCell && (selectedCell.label || selectedCell.name || selectedCell.id)) || 'Beta cell')],
+          ['Focal Marker Gene', String((selectedGene && (selectedGene.id || selectedGene.symbol || selectedGene.name)) || (selectedCell && selectedCell.marker) || 'INS')],
+          ['Cell Types Explored', String(exploredCount)],
+          ['Mystery Cells Solved', String(correctCount) + ' / 3'],
+          ['Tissue Atlases Visited', String(visitedCount) + ' / 3'],
+          ['Evidence Route Milestones', String(routeDoneCount) + ' / 5 (' + String(routePercent) + '%)']
+        ].map(function (r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var cellRows = (Array.isArray(CELL_TYPES) ? CELL_TYPES.slice(0, 8) : []).map(function (c) {
+          return '<tr><td><strong>' + esc(c.label || c.name || c.id) + '</strong></td><td><code>' + esc(c.marker || '') + '</code></td><td>' + esc(c.role || c.summary || '') + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Cell Atlas Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0e7490;margin:0 0 6px;}h2{color:#075985;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ecfeff;}.box{border:1.5px solid #0891b2;border-radius:8px;padding:12px;background:#ecfeff;margin-top:14px;}.note{font-size:12px;color:#334155;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+          '<h1>AlloFlow Cell Atlas Lab Sheet</h1><p>Zero-PII printable offline genomics lab sheet \u00B7 Single-cell marker evidence, tissue comparison, and cautious CER reasoning.</p>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Reference Cell Types &amp; Primary Markers</h2><table><thead><tr><th>Cell Type</th><th>Primary Marker</th><th>Biological Role</th></tr></thead><tbody>' + cellRows + '</tbody></table>' +
+          '<div class="box"><strong>Student Cautious CER Reflection</strong>' +
+          '<p>1. Claim &amp; Marker Evidence: Which two marker genes best support your cell-type identification, and how do they separate it from lookalike cells?<br>________________________________________________________________________</p>' +
+          '<p>2. Boundary &amp; Limitation: Why is single-cell RNA expression evidence not by itself a clinical diagnosis or proof of protein mechanism?<br>________________________________________________________________________</p></div>' +
+          '<p class="note">Open HCA instructional summary (' + esc(SOURCE && SOURCE.license ? SOURCE.license : 'CC-BY') + '). Zero student personal data included.</p>' +
+          '</body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-cellatlas-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          announce(__alloT('stem.cellatlas.sr_sheet_exported', 'Exported printable zero-PII Cell Atlas Lab Sheet (.html).'));
+          if (ctx && typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.cellatlas.toast_sheet_exported', 'Cell Atlas Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+
+      return h('main', { className: 'cal-shell' + (ctx && ctx.isDark ? ' cal-shell--dark' : ''), 'data-theme': ctx && ctx.isContrast ? 'contrast' : (ctx && ctx.isDark ? 'dark' : 'light'), 'data-cell-atlas-tool': 'true' },
         h('header', { className: 'cal-top' },
-          h('button', { type: 'button', className: 'cal-back', onClick: function () { if (typeof setStemLabTool === 'function') setStemLabTool(null); announce(__alloT('stem.cellatlas.sr_returned_to_steam_lab_tools', 'Returned to STEAM Lab tools.')); }, 'aria-label': __alloT('stem.cellatlas.a11y_back_to_steam_lab_tools', 'Back to STEAM Lab tools') }, '\u2190'),
+          (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', className: 'cal-back', onClick: function () { if (typeof setStemLabTool === 'function') setStemLabTool(null); announce(__alloT('stem.cellatlas.sr_returned_to_steam_lab_tools', 'Returned to STEAM Lab tools.')); }, 'aria-label': __alloT('stem.cellatlas.a11y_back_to_steam_lab_tools', 'Back to STEAM Lab tools') }, '\u2190')) : null),
           h('svg', { width: 42, height: 42, viewBox: '0 0 42 42', 'aria-hidden': 'true', style: { flexShrink: 0 } },
             h('defs', null,
               h('radialGradient', { id: 'cal-emblem-bg', cx: '36%', cy: '28%', r: '76%' },
@@ -3709,7 +4083,15 @@
               h('h1', { className: 'cal-title' }, 'Cell Atlas Lab'),
               h('span', { className: 'cal-subject-badge' }, 'Science · Genomics')),
             h('p', { className: 'cal-subtitle' }, tissue.subtitle)),
-          h('span', { className: 'cal-source-chip' }, 'Open HCA source | ' + SOURCE.license)),
+          h('span', { className: 'cal-source-chip' }, 'Open HCA source | ' + SOURCE.license),
+          h('button', {
+            type: 'button',
+            'data-cellatlas-export': 'sheet',
+            className: 'cal-pill',
+            onClick: exportCellAtlasSheetHtml,
+            'aria-label': __alloT('stem.cellatlas.export_lab_sheet_aria', 'Export printable zero-PII Cell Atlas Lab Sheet HTML'),
+            style: { minHeight: 44, padding: '8px 12px', fontWeight: 700, cursor: 'pointer' }
+          }, '\uD83D\uDDA8\uFE0F ' + __alloT('stem.cellatlas.export_lab_sheet', 'Lab Sheet (.html)'))),
         h('section', { className: 'cal-mission', 'aria-labelledby': 'cal-mission-title' },
           h('div', null,
             h('p', { className: 'cal-kicker' }, 'Investigation question'),
@@ -3724,7 +4106,7 @@
           h('div', { className: 'cal-route-head' },
             h('strong', { id: 'cal-route-title' }, 'Evidence route'),
             h('span', null, routeDoneCount + '/5 milestones')),
-          h('div', { className: 'cal-route-bar', role: 'progressbar', 'aria-label': __alloT('stem.cellatlas.a11y_evidence_route_progress', 'Evidence route progress'), 'aria-valuemin': '0', 'aria-valuemax': '5', 'aria-valuenow': String(routeDoneCount), 'aria-valuetext': routeDoneCount + ' of 5 milestones complete' },
+          h('div', { className: 'cal-route-bar', role: 'progressbar', 'aria-label': __alloT('stem.cellatlas.a11y_evidence_route_progress', 'Evidence route progress'), 'aria-valuemin': '0', 'aria-valuemax': '5', 'aria-valuenow': String(routeDoneCount), 'aria-valuetext': __alloT('stem.cellatlas.route_milestones_valuetext', '{n} of 5 milestones complete').replace('{n}', String(routeDoneCount)) },
             h('span', { style: { width: routePercent + '%' } })),
           h('div', { className: 'cal-route-steps', role: 'list' },
             routeSteps.map(function (step) {
@@ -3748,8 +4130,9 @@
           })),
         view === 'map' ? renderMap() : view === 'compare' ? renderCompare() : view === 'mystery' ? renderMystery() : view === 'cross' ? renderCrossTissue() : view === 'design' ? renderDesignStudio() : renderSource(),
         h('footer', { className: 'cal-footer' },
-          h('strong', null, 'Evidence boundary: '),
-          'This classroom model uses openly documented HCA source context and curated marker relationships. Its coordinates and normalized scores are instructional representations, not raw donor measurements. Do not use it for diagnosis or individual health decisions.')
+          h('details', { 'data-cellatlas-evidence-boundary': 'true' },
+            h('summary', { style: { cursor: 'pointer', fontWeight: 700, listStylePosition: 'inside' } }, 'Evidence boundary'),
+            h('p', { style: { margin: '6px 0 0' } }, 'This classroom model uses openly documented HCA source context and curated marker relationships. Its coordinates and normalized scores are instructional representations, not raw donor measurements. Do not use it for diagnosis or individual health decisions.')))
       );
     }
   });

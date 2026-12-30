@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_197",
+  "title": "Phi Alpha Honor Society (Eta Mu Chapter) Information Sheet and Application Form",
+  "office": "USM School of Social Work (Phi Alpha Honor Society, Eta Mu Chapter)",
+  "pages": 4,
+  "sourceUrl": "https://usm.maine.edu/school-social-work/wp-content/uploads/sites/196/2022/11/Phi_Alpha_Application_Form-1.pdf",
+  "source_url": "https://usm.maine.edu/school-social-work/wp-content/uploads/sites/196/2022/11/Phi_Alpha_Application_Form-1.pdf",
+  "baseline_failed": 589,
+  "rebuild_failed": 0,
+  "rebuild_passed": 19163,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-19T00:19:15.720Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 9861,
+    "failedChecks": 589,
+    "passedRules": 1719,
+    "failedRules": 8
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 19163,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 42,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 42,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

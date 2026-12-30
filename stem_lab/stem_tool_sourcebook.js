@@ -7261,7 +7261,7 @@
       + '.text-caption header p,.text-caption .notice,.text-caption article>p:not(.url){display:none}.text-none header,.text-none .notice,.text-none article>:not(.box){display:none}.text-none article{width:var(--w);border:0;padding:0}.text-none .box{background:none}'
       + '.fit-whole .box{background:none}.fit-whole .box img{object-fit:contain!important;object-position:50% 50%!important;transform:none!important}.fit-fill .box img{object-fit:cover!important;transform:none!important}.fit-prepared .alt,body:not(.fit-prepared) .tile{display:none}'
       + '.one-per-page .grid{display:block}.one-per-page article{margin:0 auto .15in;break-after:page}.one-per-page article:last-child{break-after:auto}'
-      + '.screen{position:sticky;top:0;z-index:2;margin:0 0 16px;padding:12px 16px;background:#f3f6f2;border-bottom:1px solid #b8c4bd;font-size:13px}.screen .row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}.screen label{display:flex;flex-direction:column;gap:3px;font-weight:700}.screen label.check{flex-direction:row;align-items:center;gap:8px;min-height:44px}.screen select,.screen input[type=number]{min-height:44px;padding:0 8px;border:1px solid #6f8279;border-radius:8px;background:#fff;font:inherit;font-weight:400}.screen input[type=number]{width:6.5em}.screen input[type=checkbox]{width:20px;height:20px}.screen button{min-height:44px;padding:0 22px;border:0;border-radius:10px;background:#b84d37;color:#fff;font:inherit;font-weight:800;cursor:pointer}.screen :focus-visible{outline:3px solid #1d5fd1;outline-offset:2px}.screen p{margin:8px 0 0}.warn{color:#7a2d1c;font-weight:700}'
+      + '.screen{position:sticky;top:0;z-index:2;margin:0 0 16px;padding:12px 16px;background:#f3f6f2;border-bottom:1px solid #b8c4bd;font-size:13px}.screen .row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}.screen label{display:flex;flex-direction:column;gap:3px;font-weight:700}.screen label.check{flex-direction:row;align-items:center;gap:8px;min-height:44px}.screen select,.screen input[type=number]{min-height:44px;padding:0 8px;border:1px solid #6f8279;border-radius:8px;background:#fff;font:inherit;font-weight:400}.screen input[type=number]{width:6.5em}.screen input[type=checkbox]{width:24px;height:24px;flex-shrink:0}.screen button{min-height:44px;padding:0 22px;border:0;border-radius:10px;background:#b84d37;color:#fff;font:inherit;font-weight:800;cursor:pointer}.screen :focus-visible{outline:3px solid #1d5fd1;outline-offset:2px}.screen p{margin:8px 0 0}.warn{color:#7a2d1c;font-weight:700}'
       + '@media print{.screen{display:none!important}.doc{padding:0}}</style></head><body class="text-full fit-prepared" style="--w:' + medium.width + 'in;--h:' + medium.height + 'in">'
       + controls + '<div class="doc"><header><h1>' + escapeHtml(title || 'Sourcebook palette') + '</h1><p>Output preflight: ' + escapeHtml(printPreflightSummary) + '</p><p>Prepared visual assets with source and reuse notes</p></header><main class="grid">' + cards + '</main><p class="notice">Every item in this sheet passed Sourcebook’s strict Public Domain, CC0, or CC BY allowlist. Rights metadata and attribution are reproduced from linked item records; verify the source record for your intended use.</p></div>'
       + '<script>(' + sourcebookPrintSheetScript.toString() + ')()<\/script></body></html>';
@@ -7512,10 +7512,733 @@
     if (!document.getElementById('allo-sourcebook-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-sourcebook-a11y-css';
-      a11ySt.textContent = "[data-stem-tool-shell=\"sourcebook\"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"sourcebook\"] :is(button,input,select,summary,a,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}";
+      a11ySt.textContent = "[data-stem-tool-shell=\"sourcebook\"] :is(button,input,select,summary){touch-action:manipulation}@media (max-width:480px){[data-stem-tool-shell=\"sourcebook\"],[data-stem-tool-shell=\"sourcebook\"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"sourcebook\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"sourcebook\"] :is(h1,h2,h3,h4,p,span,button,a,[role=\"tab\"]){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell=\"sourcebook\"] button{white-space:normal}}@media (forced-colors:active){[data-stem-tool-shell=\"sourcebook\"] :is(button,input,select,summary,a,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-stem-tool-shell=\"sourcebook\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"]:not(:has(img)),[aria-current=\"page\"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"sourcebook\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"]:not(:has(img)),[aria-current=\"page\"]) *{color:HighlightText!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"sourcebook\"] button[aria-pressed=\"true\"]:has(img){outline:3px solid Highlight!important;outline-offset:2px!important;border-color:Highlight!important;forced-color-adjust:none!important}}";
       document.head.appendChild(a11ySt);
     }
   })();
+  var SB_LEDGER_STUDY_CFG = {
+    attr: 'data-sourcebook-3d', rot: { x: 24, y: -18 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1a16, hc ? 0 : 0x16352c);
+      shade(0, -0.5, 0, 6.2, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var deck = new T.Mesh(new T.BoxGeometry(5.0, 0.14, 2.2), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x122720, roughness: 0.82 }));
+      deck.position.set(0, -0.07, 0); S.model.add(deck);
+      var pd = Math.max(0, Number(m.pd) || 0);
+      var cc0 = Math.max(0, Number(m.cc0) || 0);
+      var ccby = Math.max(0, Number(m.ccby) || 0);
+      var pal = Math.max(0, Number(m.pal) || 0);
+      var tgt = Math.max(1, Number(m.target) || 4);
+      var total = Math.max(1, pd + cc0 + ccby);
+      var cols = [
+        { x: -1.65, n: pd, h: 0.22 + (pd / total) * 1.15, col: hc ? 0x00ff66 : 0x10b981, hex: hc ? '#00ff66' : '#34d399', lbl: 'PD (' + pd + ')' },
+        { x: -0.55, n: cc0, h: 0.22 + (cc0 / total) * 1.15, col: hc ? 0x00ffff : 0x2e7d63, hex: hc ? '#00ffff' : '#6ee7b7', lbl: 'CC0 (' + cc0 + ')' },
+        { x: 0.55, n: ccby, h: 0.22 + (ccby / total) * 1.15, col: hc ? 0xff80ff : 0xb45309, hex: hc ? '#ff80ff' : '#fbbf24', lbl: 'CC BY (' + ccby + ')' },
+        { x: 1.65, n: pal, h: 0.22 + Math.min(1, pal / tgt) * 1.15, col: hc ? 0xffff00 : 0xf59e0b, hex: hc ? '#ffff00' : '#fcd34d', lbl: 'Palette (' + pal + '/' + tgt + ')' }
+      ];
+      cols.forEach(function (c, idx) {
+        var isPal = idx === 3;
+        var bar = new T.Mesh(new T.BoxGeometry(0.76, c.h, 0.86), new T.MeshStandardMaterial({ color: c.col, emissive: c.col, emissiveIntensity: c.n > 0 ? (hc ? 0.36 : 0.20) : 0.04, roughness: 0.55 }));
+        bar.position.set(c.x, c.h / 2, 0); S.model.add(bar);
+        if (isPal) {
+          var ring = new T.Mesh(new T.BoxGeometry(0.84, 1.40, 0.94), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfde68a, wireframe: true, transparent: true, opacity: hc ? 0.7 : 0.32 }));
+          ring.position.set(c.x, 0.70, 0); S.model.add(ring);
+        }
+        if (mkLbl) {
+          S.model.add(mkLbl(T, c.lbl, { pos: [c.x, Math.max(c.h, isPal ? 1.40 : 0) + 0.28, 0], color: '#f8fafc', border: c.hex, height: 0.15, hc: hc }));
+        }
+      });
+      if (mkLbl) {
+        S.model.add(mkLbl(T, 'Rights-verified sources', { pos: [-0.55, 0.18, 0.96], color: '#d1fae5', border: hc ? '#00ff66' : '#34d399', height: 0.13, hc: hc }));
+      }
+      S.target.set(0, 0.62, 0.05);
+      S.fitPts = [
+        new T.Vector3(-2.55, -0.15, -0.95),
+        new T.Vector3(2.55, -0.15, 1.15),
+        new T.Vector3(-2.55, 1.92, 1.15),
+        new T.Vector3(2.55, 1.92, -0.95)
+      ];
+    }
+  };
+
+  // ── Pure Visual-Source Print-DPI, Center-Crop Area Retention & Attribution Lab ──
+  function _sbClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _sbIsReducedMotion(propRM) {
+    if (propRM) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _sbStemPalette(isDark, isContrast) {
+    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName)
+      : null;
+    if (isContrast) {
+      return {
+        panel: (p && p.panel) || '#000000',
+        canvas: (p && p.canvas) || '#000000',
+        ink: (p && p.ink) || '#ffffff',
+        muted: (p && p.muted) || '#fde047',
+        border: (p && p.border) || '#ffff00',
+        buttonBg: (p && p.buttonBg) || '#000000',
+        buttonText: (p && p.buttonText) || '#ffff00',
+        activeBg: '#ffff00',
+        activeText: '#000000',
+        sharpCol: '#00ff66',
+        draftCol: '#ffff00',
+        blurCol: '#ff6680',
+        cropStroke: '#00ffff',
+        lossFill: 'rgba(255,102,128,0.28)',
+        safeFill: 'rgba(0,255,102,0.16)',
+        track: '#333333'
+      };
+    }
+    if (isDark) {
+      return {
+        panel: (p && p.panel) || '#0f172a',
+        canvas: (p && p.canvas) || '#020617',
+        ink: (p && p.ink) || '#f8fafc',
+        muted: (p && p.muted) || '#cbd5e1',
+        border: (p && p.border) || '#334155',
+        buttonBg: (p && p.buttonBg) || '#1e293b',
+        buttonText: (p && p.buttonText) || '#f8fafc',
+        activeBg: '#0f766e',
+        activeText: '#ffffff',
+        sharpCol: '#34d399',
+        draftCol: '#fbbf24',
+        blurCol: '#fb7185',
+        cropStroke: '#2dd4bf',
+        lossFill: 'rgba(251,113,133,0.24)',
+        safeFill: 'rgba(45,212,191,0.16)',
+        track: '#1e293b'
+      };
+    }
+    return {
+      panel: (p && p.panel) || '#ffffff',
+      canvas: (p && p.canvas) || '#f5f7f5',
+      ink: (p && p.ink) || '#18352d',
+      muted: (p && p.muted) || '#4f625b',
+      border: (p && p.border) || '#b8cbc3',
+      buttonBg: (p && p.buttonBg) || '#f1f6f3',
+      buttonText: (p && p.buttonText) || '#18352d',
+      activeBg: '#183b32',
+      activeText: '#ffffff',
+      sharpCol: '#047857',
+      draftCol: '#b45309',
+      blurCol: '#be123c',
+      cropStroke: '#0f766e',
+      lossFill: 'rgba(190,18,60,0.18)',
+      safeFill: 'rgba(15,118,110,0.14)',
+      track: '#dce6e1'
+    };
+  }
+
+  var SOURCEBOOK_CROP_PRESETS = [
+    { id: '1:1', label: '1:1 Square', ratioW: 1, ratioH: 1 },
+    { id: '16:9', label: '16:9 Widescreen', ratioW: 16, ratioH: 9 },
+    { id: '3:4', label: '3:4 Portrait', ratioW: 3, ratioH: 4 },
+    { id: '8:3', label: '8:3 Banner', ratioW: 8, ratioH: 3 }
+  ];
+
+  function _sbResolvePreset(raw) {
+    var key = String(raw || '16:9').trim().toLowerCase();
+    var aliasMap = { '1:1': '1:1', square: '1:1', '16:9': '16:9', widescreen: '16:9', '3:4': '3:4', portrait: '3:4', '8:3': '8:3', banner: '8:3' };
+    var targetId = aliasMap[key] || '16:9';
+    for (var i = 0; i < SOURCEBOOK_CROP_PRESETS.length; i++) {
+      if (SOURCEBOOK_CROP_PRESETS[i].id === targetId) return SOURCEBOOK_CROP_PRESETS[i];
+    }
+    return SOURCEBOOK_CROP_PRESETS[1];
+  }
+
+  function _sbComputeCropMetrics(srcW, srcH, preset, printWidthIn, targetDpi) {
+    var srcAspect = srcW / srcH;
+    var targetAspect = preset.ratioW / preset.ratioH;
+    var cropW, cropH, cropX, cropY, cropAxis;
+    if (Math.abs(srcAspect - targetAspect) < 1e-9) {
+      cropW = srcW;
+      cropH = srcH;
+      cropX = 0;
+      cropY = 0;
+      cropAxis = 'none';
+    } else if (srcAspect > targetAspect) {
+      cropH = srcH;
+      cropW = srcH * targetAspect;
+      cropX = (srcW - cropW) / 2;
+      cropY = 0;
+      cropAxis = 'horizontal';
+    } else {
+      cropW = srcW;
+      cropH = srcW / targetAspect;
+      cropX = 0;
+      cropY = (srcH - cropH) / 2;
+      cropAxis = 'vertical';
+    }
+    var srcArea = srcW * srcH;
+    var retainedArea = cropW * cropH;
+    var retainedAreaFraction = retainedArea / srcArea;
+    var lostAreaFraction = Math.max(0, 1 - retainedAreaFraction);
+    var printHeightIn = printWidthIn / targetAspect;
+    var effectiveDpi = cropW / printWidthIn;
+    var upscaleFactor = effectiveDpi > 0 ? Math.max(1, targetDpi / effectiveDpi) : Infinity;
+    var blurWarning = effectiveDpi < 150 ? 'severe-blur' : (effectiveDpi < 300 ? 'moderate-upscale' : 'none');
+    var qualityTier = effectiveDpi < 150 ? 'low-res-blur' : (effectiveDpi < 300 ? 'draft-classroom' : 'print-sharp');
+    return {
+      preset: preset.id,
+      label: preset.label,
+      targetAspect: Number(targetAspect.toFixed(6)),
+      cropWidthPx: Number(cropW.toFixed(2)),
+      cropHeightPx: Number(cropH.toFixed(2)),
+      cropX: Number(cropX.toFixed(2)),
+      cropY: Number(cropY.toFixed(2)),
+      cropAxis: cropAxis,
+      retainedAreaFraction: Number(retainedAreaFraction.toFixed(6)),
+      lostAreaFraction: Number(lostAreaFraction.toFixed(6)),
+      retainedAreaPct: Number((retainedAreaFraction * 100).toFixed(2)),
+      lostAreaPct: Number((lostAreaFraction * 100).toFixed(2)),
+      printWidthIn: Number(printWidthIn.toFixed(2)),
+      printHeightIn: Number(printHeightIn.toFixed(2)),
+      effectiveDpi: Number(effectiveDpi.toFixed(2)),
+      upscaleFactor: Number(upscaleFactor.toFixed(3)),
+      upscaleBlurWarning: blurWarning,
+      qualityTier: qualityTier,
+      below150Dpi: effectiveDpi < 150,
+      below300Dpi: effectiveDpi < 300,
+      meetsTargetDpi: effectiveDpi >= targetDpi - 1e-6
+    };
+  }
+
+  function analyzeVisualSourceFit(input) {
+    var opts = (input && typeof input === 'object') ? input : {};
+    var rawW = Number(opts.srcWidthPx);
+    var rawH = Number(opts.srcHeightPx);
+    var srcWidthPx = isFinite(rawW) && rawW > 0 ? Math.max(64, Math.min(50000, Math.round(rawW))) : 2400;
+    var srcHeightPx = isFinite(rawH) && rawH > 0 ? Math.max(64, Math.min(50000, Math.round(rawH))) : 1800;
+    var rawPrintW = Number(opts.printWidthIn);
+    var printWidthIn = isFinite(rawPrintW) && rawPrintW > 0 ? Math.max(0.5, Math.min(48, rawPrintW)) : 8;
+    var rawDpi = Number(opts.targetDpi);
+    var targetDpi = isFinite(rawDpi) && rawDpi > 0 ? Math.max(72, Math.min(600, Math.round(rawDpi))) : 300;
+    var preset = _sbResolvePreset(opts.targetPreset);
+
+    var primary = _sbComputeCropMetrics(srcWidthPx, srcHeightPx, preset, printWidthIn, targetDpi);
+    var presetComparisons = SOURCEBOOK_CROP_PRESETS.map(function (pr) {
+      return _sbComputeCropMetrics(srcWidthPx, srcHeightPx, pr, printWidthIn, targetDpi);
+    });
+
+    var meta = (opts.metadata && typeof opts.metadata === 'object') ? opts.metadata : opts;
+    var hasStr = function (v) { return typeof v === 'string' && v.trim().length > 0; };
+    var rightsType = String(meta.rightsType || '').toLowerCase();
+    var ccByRequired = rightsType === 'ccby';
+    var checklistItems = [
+      { id: 'title', label: 'Work title recorded', present: hasStr(meta.title), required: true },
+      { id: 'creator', label: 'Creator / collection credit', present: hasStr(meta.creator), required: true },
+      { id: 'sourceUrl', label: 'Verifiable source URL', present: hasStr(meta.sourceUrl), required: true },
+      { id: 'license', label: 'License / public-domain status', present: hasStr(meta.license) || hasStr(meta.rightsType), required: true },
+      { id: 'altText', label: 'Accessibility alt-text reviewed', present: meta.altTextReviewed === true, required: true }
+    ];
+    var completedCount = checklistItems.filter(function (it) { return it.present; }).length;
+    var completenessPct = Math.round((completedCount / checklistItems.length) * 100);
+
+    return {
+      srcWidthPx: srcWidthPx,
+      srcHeightPx: srcHeightPx,
+      sourceAspect: Number((srcWidthPx / srcHeightPx).toFixed(6)),
+      targetPreset: primary.preset,
+      targetAspect: primary.targetAspect,
+      printWidthIn: primary.printWidthIn,
+      printHeightIn: primary.printHeightIn,
+      targetDpi: targetDpi,
+      effectiveDpi: primary.effectiveDpi,
+      effectivePpi: primary.effectiveDpi,
+      uncroppedDpi: Number((srcWidthPx / printWidthIn).toFixed(2)),
+      requiredWidthPx: Math.ceil(printWidthIn * targetDpi),
+      requiredHeightPx: Math.ceil(primary.printHeightIn * targetDpi),
+      maxWidthAt300DpiIn: Number((primary.cropWidthPx / 300).toFixed(2)),
+      maxWidthAt150DpiIn: Number((primary.cropWidthPx / 150).toFixed(2)),
+      cropWidthPx: primary.cropWidthPx,
+      cropHeightPx: primary.cropHeightPx,
+      cropX: primary.cropX,
+      cropY: primary.cropY,
+      cropAxis: primary.cropAxis,
+      retainedAreaFraction: primary.retainedAreaFraction,
+      lostAreaFraction: primary.lostAreaFraction,
+      retainedAreaPct: primary.retainedAreaPct,
+      lostAreaPct: primary.lostAreaPct,
+      upscaleFactor: primary.upscaleFactor,
+      upscaleBlurWarning: primary.upscaleBlurWarning,
+      qualityTier: primary.qualityTier,
+      below150Dpi: primary.below150Dpi,
+      below300Dpi: primary.below300Dpi,
+      meetsTargetDpi: primary.meetsTargetDpi,
+      presetComparisons: presetComparisons,
+      attributionChecklist: {
+        items: checklistItems,
+        completedCount: completedCount,
+        totalCount: checklistItems.length,
+        completenessPct: completenessPct,
+        isComplete: completedCount === checklistItems.length,
+        ccByRequired: ccByRequired
+      }
+    };
+  }
+
+  function SourcebookCropDpiCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var __alloT = function (k, fb) { var v; try { v = (props && typeof props.t === 'function') ? props.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var propRM = !!(props && props.reduceMotion);
+    var pal = _sbStemPalette(isDark, isContrast);
+
+    var initW = Number(props && props.initialWidth) > 0 ? Math.max(400, Math.min(6000, Math.round(Number(props.initialWidth)))) : 2400;
+    var initH = Number(props && props.initialHeight) > 0 ? Math.max(400, Math.min(4500, Math.round(Number(props.initialHeight)))) : 1800;
+
+    var stW = React.useState(initW), srcW = stW[0], setSrcW = stW[1];
+    var stH = React.useState(initH), srcH = stH[0], setSrcH = stH[1];
+    var stPreset = React.useState('16:9'), preset = stPreset[0], setPreset = stPreset[1];
+    var stPrintW = React.useState(8), printWidthIn = stPrintW[0], setPrintWidthIn = stPrintW[1];
+    var stTargetDpi = React.useState(300), targetDpi = stTargetDpi[0], setTargetDpi = stTargetDpi[1];
+    var stAttr = React.useState({ title: true, creator: true, sourceUrl: true, license: true, altTextReviewed: false }), attrState = stAttr[0], setAttrState = stAttr[1];
+    var stWidth = React.useState(560), boxW = stWidth[0], setBoxW = stWidth[1];
+    var stDesc = React.useState(''), gaDesc = stDesc[0], setGaDesc = stDesc[1];
+    var stStep = React.useState(0), stepIdx = stStep[0], setStepIdx = stStep[1];
+    var stPlay = React.useState(false), isSonifying = stPlay[0], setIsSonifying = stPlay[1];
+    var stZoom = React.useState(1), sweepT = stZoom[0], setSweepT = stZoom[1];
+    var stAnim = React.useState(false), animating = stAnim[0], setAnimating = stAnim[1];
+
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var fit = analyzeVisualSourceFit({
+      srcWidthPx: srcW,
+      srcHeightPx: srcH,
+      targetPreset: preset,
+      printWidthIn: printWidthIn,
+      targetDpi: targetDpi,
+      metadata: {
+        title: attrState.title ? 'Source plate' : '',
+        creator: attrState.creator ? 'Collection maker' : '',
+        sourceUrl: attrState.sourceUrl ? 'https://example.org/record' : '',
+        license: attrState.license ? 'Public Domain' : '',
+        altTextReviewed: attrState.altTextReviewed
+      }
+    });
+
+    var gaSamples = fit.presetComparisons.map(function (c, idx) {
+      return { x: idx, y: c.retainedAreaPct, label: c.preset + ' (' + c.retainedAreaPct.toFixed(1) + '% kept, ' + Math.round(c.effectiveDpi) + ' DPI)' };
+    });
+
+    React.useEffect(function () {
+      var el = wrapRef.current;
+      if (!el) return undefined;
+      var measure = function () {
+        var w = el.clientWidth || 560;
+        setBoxW(Math.max(280, Math.min(840, Math.round(w))));
+      };
+      measure();
+      var ro = (typeof ResizeObserver === 'function')
+        ? new ResizeObserver(measure)
+        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? new window.ResizeObserver(measure) : null);
+      if (ro) {
+        ro.observe(el);
+        return function () { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', measure);
+        return function () { window.removeEventListener('resize', measure); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function () {
+      if (!animating) return undefined;
+      if (_sbIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+        setSweepT(1);
+        setAnimating(false);
+        return undefined;
+      }
+      var rafId = null;
+      var t0 = null;
+      var tick = function (now) {
+        if (_sbIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+          setSweepT(1);
+          setAnimating(false);
+          return;
+        }
+        if (t0 === null) t0 = now;
+        var prog = Math.min(1, (now - t0) / 950);
+        setSweepT(prog);
+        if (prog < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          setAnimating(false);
+        }
+      };
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setSweepT(1);
+        setAnimating(false);
+      }
+      return function () {
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+      };
+    }, [animating, propRM]);
+
+    React.useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(280, boxW);
+      var cssH = 252;
+      var dpr = _sbClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      canvas.setAttribute('data-sourcebook-crop-dpi-dpr', String(dpr));
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' || typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2.fillStyle = pal.canvas;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var leftW = Math.round(cssW * 0.58);
+      var gaugeX = leftW + 18;
+      var gaugeW = Math.max(96, cssW - gaugeX - 16);
+
+      // Left stage: Source image rectangle + crop-loss bands + print safe zone
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11.5px system-ui, sans-serif';
+        ctx2.fillText('Center-Crop Geometry (' + fit.targetPreset + ' \u00B7 ' + fit.retainedAreaPct.toFixed(1) + '% kept / ' + fit.lostAreaPct.toFixed(1) + '% cropped)', 14, 22);
+      }
+
+      var boxPad = 18;
+      var availW = Math.max(120, leftW - boxPad * 2);
+      var availH = 176;
+      var scale = Math.min(availW / fit.srcWidthPx, availH / fit.srcHeightPx);
+      var drawW = fit.srcWidthPx * scale;
+      var drawH = fit.srcHeightPx * scale;
+      var ox = boxPad + (availW - drawW) / 2;
+      var oy = 34 + (availH - drawH) / 2;
+
+      // Full source shaded as lost-area backdrop
+      ctx2.fillStyle = pal.lossFill;
+      ctx2.fillRect(ox, oy, drawW, drawH);
+      if (typeof ctx2.strokeRect === 'function') {
+        ctx2.strokeStyle = pal.muted;
+        ctx2.lineWidth = 1.4;
+        ctx2.strokeRect(ox, oy, drawW, drawH);
+      }
+
+      // Interpolated center-crop frame (animated on Sweep)
+      var tMix = Math.max(0.05, Math.min(1, sweepT));
+      var curCropW = (fit.srcWidthPx + (fit.cropWidthPx - fit.srcWidthPx) * tMix) * scale;
+      var curCropH = (fit.srcHeightPx + (fit.cropHeightPx - fit.srcHeightPx) * tMix) * scale;
+      var cx0 = ox + (drawW - curCropW) / 2;
+      var cy0 = oy + (drawH - curCropH) / 2;
+
+      ctx2.fillStyle = pal.safeFill;
+      ctx2.fillRect(cx0, cy0, curCropW, curCropH);
+      if (typeof ctx2.strokeRect === 'function') {
+        ctx2.strokeStyle = pal.cropStroke;
+        ctx2.lineWidth = 2.4;
+        ctx2.strokeRect(cx0, cy0, curCropW, curCropH);
+      }
+
+      // Print bleed / safe-margin dashed inset (8% margin)
+      var safeInsetX = curCropW * 0.08;
+      var safeInsetY = curCropH * 0.08;
+      if (typeof ctx2.save === 'function') ctx2.save();
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 3]);
+      ctx2.strokeStyle = pal.ink;
+      ctx2.lineWidth = 1.1;
+      if (typeof ctx2.strokeRect === 'function') {
+        ctx2.strokeRect(cx0 + safeInsetX, cy0 + safeInsetY, Math.max(4, curCropW - safeInsetX * 2), Math.max(4, curCropH - safeInsetY * 2));
+      }
+      if (typeof ctx2.restore === 'function') ctx2.restore();
+
+      // Rule-of-thirds intersection dots
+      ctx2.fillStyle = pal.cropStroke;
+      [1 / 3, 2 / 3].forEach(function (fx) {
+        [1 / 3, 2 / 3].forEach(function (fy) {
+          ctx2.beginPath();
+          ctx2.arc(cx0 + curCropW * fx, cy0 + curCropH * fy, 2.3, 0, Math.PI * 2);
+          if (typeof ctx2.fill === 'function') ctx2.fill();
+        });
+      });
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 10px ui-monospace, monospace';
+        ctx2.fillText(
+          Math.round(fit.cropWidthPx) + '\u00D7' + Math.round(fit.cropHeightPx) + ' px \u2192 ' + fit.printWidthIn + '\u00D7' + fit.printHeightIn + ' in',
+          14,
+          cssH - 12
+        );
+      }
+
+      // Right stage: Print DPI Sharpness Gauge (0 -> 450 DPI)
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11.5px system-ui, sans-serif';
+        ctx2.fillText('Effective Print PPI / DPI', gaugeX, 22);
+      }
+
+      var meterX = gaugeX + 12;
+      var meterY = 38;
+      var meterW = 28;
+      var meterH = 166;
+      var maxDpiScale = 450;
+      ctx2.fillStyle = pal.track;
+      ctx2.fillRect(meterX, meterY, meterW, meterH);
+
+      var clampedDpi = Math.min(maxDpiScale, Math.max(0, fit.effectiveDpi));
+      var fillH = Math.round((clampedDpi / maxDpiScale) * meterH);
+      var dpiCol = fit.below150Dpi ? pal.blurCol : (fit.below300Dpi ? pal.draftCol : pal.sharpCol);
+      ctx2.fillStyle = dpiCol;
+      ctx2.fillRect(meterX, meterY + meterH - fillH, meterW, fillH);
+
+      // 150 DPI & 300 DPI threshold lines
+      [150, 300].forEach(function (thresh) {
+        var ty = meterY + meterH - Math.round((thresh / maxDpiScale) * meterH);
+        ctx2.strokeStyle = thresh === 300 ? pal.sharpCol : pal.draftCol;
+        ctx2.lineWidth = 1.6;
+        ctx2.beginPath();
+        if (typeof ctx2.moveTo === 'function') ctx2.moveTo(meterX - 4, ty);
+        if (typeof ctx2.lineTo === 'function') ctx2.lineTo(meterX + meterW + 8, ty);
+        ctx2.stroke();
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = pal.muted;
+          ctx2.font = 'bold 9.5px ui-monospace, monospace';
+          ctx2.fillText(thresh + ' DPI', meterX + meterW + 12, ty + 3);
+        }
+      });
+
+      // Readout & stepped preset indicator on right
+      var activeComp = fit.presetComparisons[stepIdx % fit.presetComparisons.length];
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = dpiCol;
+        ctx2.font = 'bold 16px ui-monospace, monospace';
+        ctx2.fillText(Math.round(fit.effectiveDpi) + ' PPI', meterX + meterW + 12, meterY + 20);
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 10px system-ui, sans-serif';
+        ctx2.fillText(
+          fit.below150Dpi ? 'Blur warning (<150)' : (fit.below300Dpi ? 'Draft (<300 DPI)' : 'Crisp print (\u2265300)'),
+          meterX + meterW + 12,
+          meterY + 36
+        );
+        ctx2.fillStyle = pal.muted;
+        ctx2.font = '10px system-ui, sans-serif';
+        ctx2.fillText('Credits: ' + fit.attributionChecklist.completedCount + '/' + fit.attributionChecklist.totalCount, meterX + meterW + 12, meterY + 158);
+        if (activeComp) {
+          ctx2.fillText('Step: ' + activeComp.preset + ' (' + Math.round(activeComp.retainedAreaPct) + '%)', gaugeX, cssH - 12);
+        }
+      }
+    }, [boxW, srcW, srcH, preset, printWidthIn, targetDpi, attrState, sweepT, stepIdx, isDark, isContrast]);
+
+    var getGA = function () {
+      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    };
+
+    var handleDescribe = function () {
+      var ga = getGA();
+      var summary = 'Visual source ' + fit.srcWidthPx + '\u00D7' + fit.srcHeightPx + ' px center-cropped to ' + fit.targetPreset
+        + ' retains ' + fit.retainedAreaPct.toFixed(1) + '% area (' + fit.lostAreaPct.toFixed(1) + '% cropped). '
+        + 'At ' + fit.printWidthIn + ' in wide, effective density is ' + Math.round(fit.effectiveDpi) + ' PPI (' + fit.qualityTier + '). '
+        + 'Attribution checklist: ' + fit.attributionChecklist.completedCount + '/' + fit.attributionChecklist.totalCount + '.';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var dRes = ga.describeGraph(gaSamples, { name: 'Sourcebook Crop Retention & Print DPI', xLabel: 'Aspect Preset', yLabel: 'Area Retained (%)' });
+        if (dRes && dRes.text) summary = dRes.text + ' ' + summary;
+      }
+      setGaDesc(summary);
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(summary, props && props.announceToSR);
+      else if (props && typeof props.announceToSR === 'function') props.announceToSR(summary);
+    };
+
+    var handleSonify = function () {
+      var ga = getGA();
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setGaDesc('Audio sonification helper unavailable in this environment.');
+        return;
+      }
+      if (isSonifying && typeof ga.stop === 'function') {
+        ga.stop();
+        setIsSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(gaSamples, { name: 'Aspect-ratio retention curve' });
+      ga.playPlan(plan, { key: 'sourcebook-crop-dpi' });
+      setIsSonifying(true);
+    };
+
+    var handleStepKeyDown = function (e) {
+      var ga = getGA();
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, {
+          points: gaSamples,
+          index: stepIdx,
+          onMove: function (nextIdx) {
+            setStepIdx(nextIdx);
+            var item = gaSamples[nextIdx];
+            var msg = item ? item.label : ('Preset ' + (nextIdx + 1));
+            setGaDesc(msg);
+            if (typeof ga.announceNow === 'function') ga.announceNow(msg, props && props.announceToSR);
+          }
+        });
+      }
+    };
+
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 10,
+        border: '1px solid ' + (active ? pal.activeBg : pal.border),
+        background: active ? pal.activeBg : pal.buttonBg,
+        color: active ? pal.activeText : pal.buttonText,
+        fontWeight: 700,
+        fontSize: 12,
+        cursor: 'pointer'
+      };
+    };
+
+    return h('section', {
+      'data-sourcebook-crop-dpi-lab': 'true',
+      'aria-labelledby': 'sb-crop-dpi-heading',
+      className: 'sb-no-print mt-5',
+      style: {
+        background: pal.panel,
+        color: pal.ink,
+        border: '1px solid ' + pal.border,
+        borderRadius: 20,
+        padding: 16
+      }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+        h('div', { style: { minWidth: 0, flex: '1 1 220px' } },
+          h('h3', { id: 'sb-crop-dpi-heading', style: { margin: 0, fontSize: 15, fontWeight: 900, color: pal.ink } },
+            'Aspect-Ratio Crop-Loss & Print-DPI Safe-Zone Preview'),
+          h('p', { id: 'sb-crop-dpi-caption', style: { margin: '3px 0 0', fontSize: 12, color: pal.muted } },
+            fit.srcWidthPx + '\u00D7' + fit.srcHeightPx + ' px \u2192 ' + fit.targetPreset + ' (' + fit.retainedAreaPct.toFixed(1) + '% retained, ' + fit.lostAreaPct.toFixed(1) + '% cropped) \u00B7 ' + Math.round(fit.effectiveDpi) + ' PPI at ' + fit.printWidthIn + ' in wide')
+        ),
+        h('button', { type: 'button', 'data-sb-crop-animate': 'true', style: btnStyle(animating), onClick: function () { setSweepT(0); setAnimating(true); } }, 'Preview Crop Sweep')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 12, border: '1px solid ' + pal.border, background: pal.canvas } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-label': __alloT('stem.sourcebook.print_readiness', 'Print readiness'),
+          'aria-labelledby': 'sb-crop-dpi-heading',
+          'aria-describedby': 'sb-crop-dpi-caption',
+          'data-sourcebook-crop-dpi-canvas': 'true',
+          style: { display: 'block', width: '100%', height: 252 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        SOURCEBOOK_CROP_PRESETS.map(function (pr) {
+          var active = preset === pr.id;
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'data-sb-crop-preset': pr.id,
+            'aria-pressed': active ? 'true' : 'false',
+            style: btnStyle(active),
+            onClick: function () { setPreset(pr.id); }
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 10 } },
+        h('div', null,
+          h('label', { htmlFor: 'sb-crop-src-w', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } }, 'Source Width: ' + srcW + ' px'),
+          h('input', { id: 'sb-crop-src-w', type: 'range', min: 600, max: 6000, step: 100, value: srcW, style: { width: '100%' }, onChange: function (e) { setSrcW(Number(e.target.value)); } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'sb-crop-src-h', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } }, 'Source Height: ' + srcH + ' px'),
+          h('input', { id: 'sb-crop-src-h', type: 'range', min: 600, max: 4500, step: 100, value: srcH, style: { width: '100%' }, onChange: function (e) { setSrcH(Number(e.target.value)); } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'sb-crop-print-w', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } }, 'Print Width: ' + printWidthIn.toFixed(1) + ' in'),
+          h('input', { id: 'sb-crop-print-w', type: 'range', min: 2, max: 24, step: 0.5, value: printWidthIn, style: { width: '100%' }, onChange: function (e) { setPrintWidthIn(Number(e.target.value)); } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'sb-crop-target-dpi', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } }, 'Target DPI: ' + targetDpi),
+          h('input', { id: 'sb-crop-target-dpi', type: 'range', min: 72, max: 600, step: 12, value: targetDpi, style: { width: '100%' }, onChange: function (e) { setTargetDpi(Number(e.target.value)); } })
+        )
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        [
+          ['title', 'Title'],
+          ['creator', 'Creator'],
+          ['sourceUrl', 'Source URL'],
+          ['license', 'License'],
+          ['altTextReviewed', 'Alt-Text Reviewed']
+        ].map(function (pair) {
+          var key = pair[0], lbl = pair[1], on = !!attrState[key];
+          return h('button', {
+            key: key,
+            type: 'button',
+            'aria-pressed': on ? 'true' : 'false',
+            style: btnStyle(on),
+            onClick: function () {
+              setAttrState(function (prev) {
+                var next = Object.assign({}, prev);
+                next[key] = !prev[key];
+                return next;
+              });
+            }
+          }, (on ? '\u2713 ' : '') + lbl);
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', 'data-sb-ga-describe': 'true', style: btnStyle(false), onClick: handleDescribe }, 'Describe Fit & DPI'),
+        h('button', { type: 'button', 'data-sb-ga-sonify': 'true', 'aria-pressed': isSonifying ? 'true' : 'false', style: btnStyle(isSonifying), onClick: handleSonify }, isSonifying ? 'Stop Audio' : 'Sonify Crop Curve'),
+        h('button', {
+          type: 'button',
+          'data-sb-ga-step': 'true',
+          style: btnStyle(false),
+          onKeyDown: handleStepKeyDown,
+          onClick: function () {
+            var next = (stepIdx + 1) % gaSamples.length;
+            setStepIdx(next);
+            setGaDesc(gaSamples[next].label);
+          }
+        }, 'Step Presets (Arrows)')
+      ),
+      gaDesc ? h('p', { 'data-sb-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
+    );
+  }
+
+  var _SOURCEBOOK_PURE_EXPORT = Object.freeze({
+    analyzeVisualSourceFit: analyzeVisualSourceFit,
+    SourcebookCropDpiCanvas: SourcebookCropDpiCanvas,
+    CROP_PRESETS: SOURCEBOOK_CROP_PRESETS
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloSourcebookPure = _SOURCEBOOK_PURE_EXPORT;
+  }
+
   window.StemLab.registerTool('sourcebook', {
     icon: '▧',
     label: 'Sourcebook',
@@ -8392,20 +9115,26 @@
       // so a rejected writeText must fall through to execCommand instead of
       // reporting failure; the shell publishes window.alloCopyText for this.
       function legacyCopyText(text) {
+        var prevFocus = document.activeElement;
+        var field = null;
         try {
-          var field = document.createElement('textarea');
+          field = document.createElement('textarea');
           field.setAttribute('aria-label', __alloT('stem.sourcebook.aria_temporary_copy_field', 'Temporary field for copying Sourcebook text'));
           field.value = text;
           field.setAttribute('readonly', 'readonly');
           field.style.position = 'fixed';
+          field.style.left = '-9999px';
+          field.style.top = '0';
           field.style.opacity = '0';
           document.body.appendChild(field);
           field.select();
           var copied = document.execCommand('copy');
-          document.body.removeChild(field);
           return !!copied;
         } catch (_) {
           return false;
+        } finally {
+          if (field && field.parentNode) { try { field.parentNode.removeChild(field); } catch (_) {} }
+          if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
         }
       }
 
@@ -10420,7 +11149,7 @@
         },
           h('input', {
             type: 'checkbox', checked: checked, disabled: palettePackageBusy, onChange: function () { togglePaletteCheck(item.id); },
-            className: 'h-4 w-4 accent-[#183b32]', 'aria-label': __alloTf('stem.sourcebook.aria_select_for_palette_actions', 'Select {title} for palette actions', { title: item.title })
+            className: 'h-6 w-6 shrink-0 accent-[#183b32]', 'aria-label': __alloTf('stem.sourcebook.aria_select_for_palette_actions', 'Select {title} for palette actions', { title: item.title })
           }),
           __alloT('stem.sourcebook.select', 'Select')
         ), h('button', {
@@ -10966,6 +11695,55 @@
             })()
           )
         ),
+        (function () {
+          if (!(window.StemLab && window.StemLab.StudyStage)) return null;
+          var sbHc = (ctx.isContrast || ctx.theme === 'contrast' || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('theme-contrast')));
+          var pdN = combinedResults.filter(function (it) { return it.rightsType === 'pd'; }).length;
+          var cc0N = combinedResults.filter(function (it) { return it.rightsType === 'cc0'; }).length;
+          var ccbyN = combinedResults.filter(function (it) { return it.rightsType === 'ccby'; }).length;
+          var totalN = Math.max(1, combinedResults.length);
+          var sb2d = h('svg', {
+            viewBox: '0 0 640 74', width: '100%', role: 'img',
+            'aria-label': __alloT('stem.sourcebook.a11y_rights_ledger_summary', 'Rights ledger summary: {pd} public domain, {cc0} CC0, {ccby} CC BY, palette {count} of {target}').replace('{pd}', pdN).replace('{cc0}', cc0N).replace('{ccby}', ccbyN).replace('{count}', selectedItems.length).replace('{target}', paletteTarget),
+            style: { display: 'block', width: '100%', height: 'auto', maxHeight: 88 }
+          },
+            h('rect', { x: 2, y: 2, width: 636, height: 70, rx: 10, fill: sbHc ? '#000000' : '#fcfaf4', stroke: sbHc ? '#ffff00' : '#a7c0b5', strokeWidth: 1.5 }),
+            [
+              { x: 18, w: 140, lbl: 'PD', val: pdN, col: sbHc ? '#00ff66' : '#10b981' },
+              { x: 172, w: 140, lbl: 'CC0', val: cc0N, col: sbHc ? '#00ffff' : '#2e7d63' },
+              { x: 326, w: 140, lbl: 'CC BY', val: ccbyN, col: sbHc ? '#ff80ff' : '#b45309' },
+              { x: 480, w: 142, lbl: 'Palette', val: selectedItems.length + '/' + paletteTarget, col: sbHc ? '#ffff00' : '#d97706' }
+            ].map(function (b) {
+              return h('g', { key: b.lbl },
+                h('rect', { x: b.x, y: 14, width: b.w, height: 46, rx: 8, fill: sbHc ? '#0a0a0a' : '#eef4f0', stroke: b.col, strokeWidth: 1.5 }),
+                h('text', { x: b.x + 12, y: 34, fill: sbHc ? '#ffff00' : '#183b32', fontSize: 11, fontWeight: 800 }, b.lbl),
+                h('text', { x: b.x + b.w - 12, y: 49, textAnchor: 'end', fill: sbHc ? '#ffffff' : '#183b32', fontSize: 13, fontWeight: 900 }, String(b.val))
+              );
+            })
+          );
+          var sbModel = {
+            sig: [pdN, cc0N, ccbyN, selectedItems.length, paletteTarget, sbHc ? 1 : 0].join('|'),
+            hc: sbHc, pd: pdN, cc0: cc0N, ccby: ccbyN, pal: selectedItems.length, target: paletteTarget
+          };
+          var sbCap = '3D archival rights ledger comparing Public Domain, CC0, CC BY results and Palette fill target (drag to orbit).';
+          var sbLeg = [
+            { color: sbHc ? '#00ff66' : '#10b981', label: __alloT('stem.sourcebook.study_leg_pd', 'Public Domain (PD)') },
+            { color: sbHc ? '#00ffff' : '#2e7d63', label: __alloT('stem.sourcebook.study_leg_cc0', 'CC0') },
+            { color: sbHc ? '#ff80ff' : '#b45309', label: __alloT('stem.sourcebook.study_leg_ccby', 'CC BY') },
+            { color: sbHc ? '#ffff00' : '#f59e0b', label: __alloT('stem.sourcebook.study_leg_pal', 'Palette target') }
+          ];
+          return h('div', { className: 'sb-no-print mb-4', style: { display: 'block', width: '100%', minWidth: 0 } },
+            h(window.StemLab.StudyStage, {
+              React: React, t: __alloT, name: 'sourcebook', compareColumns: 420,
+              cfg: SB_LEDGER_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: sbHc,
+              editorLabel: __alloT('stem.sourcebook.study_2d', '2D ledger'),
+              title: __alloT('stem.sourcebook.study_views', 'Rights ledger views'),
+              views: [
+                { label: __alloT('stem.sourcebook.study_3d', '3D rights deck'), description: sbCap, caption: sbCap, legend: sbLeg, model: sbModel },
+                { label: __alloT('stem.sourcebook.study_compare', 'Compare'), paired: true, description: sbCap, caption: sbCap, legend: sbLeg, model: sbModel }
+              ]
+            }, sb2d));
+        })(),
         h('nav', { className: 'sb-no-print mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4', 'aria-label': __alloT('stem.sourcebook.workflow', 'Sourcebook workflow'), 'data-sourcebook-workflow': 'true' },
           [['find', __alloT('stem.sourcebook.step_find', '1. Find')], ['compare', __alloT('stem.sourcebook.step_compare', '2. Compare')], ['prepare', __alloT('stem.sourcebook.step_prepare', '3. Prepare')], ['export', __alloT('stem.sourcebook.step_export', '4. Export')]].map(function (step) {
             return h('button', { key: step[0], type: 'button', onClick: function () { workflowStep(step[0]); },
@@ -10988,7 +11766,7 @@
               h('select', { value: paletteTarget, onChange: function (event) { changePaletteTarget(event.target.value); }, className: 'rounded-lg border border-[#c2d0ca] bg-[#f7f9f7] px-2 py-1.5 text-xs font-black', title: __alloT('stem.sourcebook.number_of_recommended_assets', 'Number of recommended assets') }, [4, 6, 8, 12].map(function (value) { return h('option', { key: value, value: value }, value); }))
             ),
             h('label', { className: 'inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#a9bbb4] bg-white px-3 text-xs font-black text-[#38564d]' },
-              h('input', { type: 'checkbox', checked: autoCurate, onChange: function (event) { var checked = !!event.target.checked; setAutoCurate(checked); patch({ autoCurate: checked }); }, className: 'h-4 w-4 accent-[#183b32]' }),
+              h('input', { type: 'checkbox', checked: autoCurate, onChange: function (event) { var checked = !!event.target.checked; setAutoCurate(checked); patch({ autoCurate: checked }); }, className: 'h-6 w-6 shrink-0 accent-[#183b32]' }),
               __alloT('stem.sourcebook.save_picks_to_palette', 'Save picks to palette')
             ),
             h('button', { type: 'submit', className: 'min-h-[48px] px-6 rounded-xl bg-[#183b32] text-white text-sm font-black shadow-md hover:bg-[#245447]' }, autoCurate ? __alloTf('stem.sourcebook.find_and_save_count', 'Find & save {count}', { count: paletteTarget }) : __alloT('stem.sourcebook.search_verified_visuals', 'Search verified visuals'))
@@ -11004,9 +11782,14 @@
               className: 'min-h-[40px] rounded-full border border-[#183b32] bg-[#183b32] px-3 py-2 text-[0.6875rem] font-black text-white shadow-sm hover:bg-[#245447]',
               title: __alloT('stem.sourcebook.start_a_rotating_rights_verified_visua', 'Start a rotating rights-verified visual discovery search')
             }, __alloT('stem.sourcebook.inspire_me', '✦ Inspire me')),
-            STARTERS.map(function (starter) {
-              return h('button', { key: starter, type: 'button', onClick: function () { submitSearch(starter); }, className: 'min-h-[40px] px-3 py-2 rounded-full border border-[#c2d0ca] bg-[#f4f7f5] text-[0.6875rem] font-bold text-[#456057] hover:bg-[#e7efeb]' }, starter);
-            })
+            h('details', { 'data-sourcebook-starters': 'true', className: 'w-full' },
+              h('summary', { className: 'cursor-pointer text-[0.6875rem] font-bold text-[#456057]', style: { listStylePosition: 'inside' } }, __alloT('stem.sourcebook.example_searches', 'Example searches') + ' (' + STARTERS.length + ')'),
+              h('div', { className: 'flex gap-2 flex-wrap mt-2' },
+                STARTERS.map(function (starter) {
+                  return h('button', { key: starter, type: 'button', onClick: function () { submitSearch(starter); }, className: 'min-h-[40px] px-3 py-2 rounded-full border border-[#c2d0ca] bg-[#f4f7f5] text-[0.6875rem] font-bold text-[#456057] hover:bg-[#e7efeb]' }, starter);
+                })
+              )
+            )
           ),
           recentSearches.length > 0 && h('div', { role: 'group', className: 'mt-3 flex flex-wrap items-center gap-2', 'aria-label': __alloT('stem.sourcebook.recent_sourcebook_searches', 'Recent Sourcebook searches') },
             h('span', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#5b7067]' }, __alloT('stem.sourcebook.recent', 'Recent')),
@@ -11161,14 +11944,17 @@
           'aria-labelledby': 'sourcebook-coverage-guide-title',
           'data-sourcebook-coverage-guide': 'true'
         },
-          h('div', { className: 'flex flex-col gap-2 border-b border-[#d3e5dc] px-4 py-3 sm:flex-row sm:items-start sm:justify-between' },
-            h('div', null,
-              h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.16em] text-[#4b7969]' }, __alloT('stem.sourcebook.coverage_guide', 'Coverage guide')),
-              h('h3', { id: 'sourcebook-coverage-guide-title', className: 'mt-1 text-sm font-black text-[#183b32]' }, __alloT('stem.sourcebook.choose_the_most_useful_next_collection', 'Choose the most useful next collection')),
-              h('p', { className: 'mt-1 max-w-2xl text-[0.6875rem] font-semibold leading-relaxed text-[#597269]' }, __alloT('stem.sourcebook.deterministic_source_routing_one_colle', 'Deterministic source routing / one collection request. Your current rights-verified board and palette stay intact.'))
+          h('details', { 'data-sourcebook-coverage-details': 'true' },
+            h('summary', { className: 'cursor-pointer px-4 py-3 text-sm font-black text-[#183b32]', style: { listStylePosition: 'inside' } },
+              h('span', { id: 'sourcebook-coverage-guide-title', role: 'heading', 'aria-level': 2 }, __alloT('stem.sourcebook.choose_the_most_useful_next_collection', 'Choose the most useful next collection')),
+              ' · ',
+              h('span', { className: 'rounded-full border border-[#b8d7ca] bg-white px-2 py-0.5 text-[0.625rem] font-black uppercase tracking-[.08em] text-[#31584c]' }, kind === 'All' ? __alloT('stem.sourcebook.coverage_balanced', 'Balanced coverage') : __alloTf('stem.sourcebook.coverage_kind_route', '{kind} route', { kind: kindLabel(kind) }))
             ),
-            h('span', { className: 'w-fit rounded-full border border-[#b8d7ca] bg-white px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-[.08em] text-[#31584c]' }, kind === 'All' ? __alloT('stem.sourcebook.coverage_balanced', 'Balanced coverage') : __alloTf('stem.sourcebook.coverage_kind_route', '{kind} route', { kind: kindLabel(kind) }))
-          ),
+            h('div', null,
+              h('div', { className: 'border-y border-[#d3e5dc] px-4 py-2' },
+                h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.16em] text-[#4b7969]' }, __alloT('stem.sourcebook.coverage_guide', 'Coverage guide')),
+                h('p', { className: 'mt-1 max-w-2xl text-[0.6875rem] font-semibold leading-relaxed text-[#597269]' }, __alloT('stem.sourcebook.deterministic_source_routing_one_colle', 'Deterministic source routing / one collection request. Your current rights-verified board and palette stay intact.'))
+              ),
           h('div', { role: 'group', className: 'grid grid-cols-3 gap-2 px-4 pt-3', 'aria-label': __alloT('stem.sourcebook.collection_coverage_summary', 'Collection coverage summary') },
             h('div', { className: 'rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-2', 'data-sourcebook-coverage-metric': 'contributed' },
               h('strong', { className: 'block text-lg leading-none text-emerald-900' }, coverageGuide.contributedCount),
@@ -11208,6 +11994,8 @@
               'data-sourcebook-coverage-next-batch': coverageGuide.nextBatch
             }, retryingProvider === coverageGuide.nextProvider ? __alloT('stem.sourcebook.searching', 'Searching...') : __alloT('stem.sourcebook.search_this_collection_next', 'Search this collection next'))
           ) : h('p', { className: 'm-4 mt-3 rounded-xl border border-[#d4e2dc] bg-white px-3 py-3 text-[0.6875rem] font-bold leading-relaxed text-[#526c62]' }, __alloT('stem.sourcebook.no_additional_targeted_batch_is_availa', 'No additional targeted batch is available from the collections that responded. Retry any collection needing attention or start a broader query.'))
+            )
+          )
         ),
         query && discoveryNote && h('div', { className: 'sb-no-print mb-4 rounded-xl border border-[#b9c9c2] bg-[#f7f4eb] px-3 py-2 text-xs text-[#395248]' },
           h('strong', null, __alloT('stem.sourcebook.selection_note', 'Selection note: ')), discoveryNote
@@ -11237,7 +12025,7 @@
                 h('p', { className: 'mt-1 text-[0.625rem] font-bold text-[#62766e]' }, __alloT('stem.sourcebook.changing_this_starts_a_new_collection_', 'Changing this starts a new collection search.'))
               ),
               h('label', { className: 'inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#c2d0ca] bg-[#eef4f0] px-3 text-[0.6875rem] font-black text-[#31584c]', title: capability.visionAi ? __alloT('stem.sourcebook.title_visual_ai_available', 'Let Gemini compare a temporary contact sheet of rights-verified thumbnails') : __alloT('stem.sourcebook.title_visual_ai_not_connected', 'Visual AI is not connected. Sourcebook still searches and ranks rights-verified catalog metadata.') },
-                h('input', { type: 'checkbox', checked: visualReview && capability.visionAi, disabled: !capability.visionAi, onChange: function (event) { var checked = !!event.target.checked; setVisualReview(checked); patch({ visualReview: checked }); }, className: 'h-4 w-4 accent-[#183b32]' }),
+                h('input', { type: 'checkbox', checked: visualReview && capability.visionAi, disabled: !capability.visionAi, onChange: function (event) { var checked = !!event.target.checked; setVisualReview(checked); patch({ visualReview: checked }); }, className: 'h-6 w-6 shrink-0 accent-[#183b32]' }),
                 capability.visionAi ? __alloT('stem.sourcebook.visual_ai_review', 'Visual AI review') : __alloT('stem.sourcebook.visual_ai_unavailable', 'Visual AI unavailable · metadata ranking active')
               )
             ),
@@ -11283,7 +12071,7 @@
                 }, __alloT('stem.sourcebook.clear_local_filters', 'Clear local filters'))
               ),
               h('div', { className: 'mt-3 space-y-3' },
-                h('div', { className: 'rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
+                h('div', { className: 'min-w-0 rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
                   h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#536c63]' }, __alloT('stem.sourcebook.collection', 'Collection')),
                   h('div', { className: 'mt-1.5 flex gap-2 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.sourcebook.filter_loaded_results_by_collection', 'Filter loaded results by collection') },
                     h('button', {
@@ -11303,7 +12091,7 @@
                     })
                   )
                 ),
-                loadedKindCoverageList.length > 0 && h('div', { className: 'rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
+                loadedKindCoverageList.length > 0 && h('div', { className: 'min-w-0 rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
                   h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#536c63]' }, __alloT('stem.sourcebook.visual_type', 'Visual type')),
                   h('div', { className: 'mt-1.5 flex gap-2 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.sourcebook.filter_loaded_results_by_visual_type', 'Filter loaded results by visual type') },
                     h('button', {
@@ -11323,7 +12111,7 @@
                     })
                   )
                 ),
-                loadedRightsCoverageList.length > 0 && h('div', { className: 'rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
+                loadedRightsCoverageList.length > 0 && h('div', { className: 'min-w-0 rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
                   h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#536c63]' }, __alloT('stem.sourcebook.reuse_status', 'Reuse status')),
                   h('div', { className: 'mt-1.5 flex gap-2 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.sourcebook.filter_loaded_results_by_reuse_status', 'Filter loaded results by reuse status') },
                     h('button', {
@@ -11345,7 +12133,7 @@
                 )
               ),
               (loadedEraCoverageList.length > 1 || loadedCreatorCoverageList.length > 0 || loadedMediumCoverageList.length > 0) && h('div', { className: 'mt-2 grid gap-2 sm:grid-cols-2', 'data-sourcebook-art-facets': 'true' },
-                loadedMediumCoverageList.length > 0 && h('div', { className: 'rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5 sm:col-span-2' },
+                loadedMediumCoverageList.length > 0 && h('div', { className: 'min-w-0 rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5 sm:col-span-2' },
                   h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#536c63]' }, __alloT('stem.sourcebook.medium_facet', 'Medium (from catalog records)')),
                   h('div', { className: 'mt-1.5 flex gap-2 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.sourcebook.filter_loaded_results_by_medium', 'Filter loaded results by medium') },
                     h('button', {
@@ -11366,7 +12154,7 @@
                   ),
                   h('p', { className: 'mt-1 text-[0.625rem] font-bold text-[#5b6d65]' }, __alloT('stem.sourcebook.medium_facet_note', 'Only records whose catalog lists a medium or technique appear here; Commons and Openverse records carry none.'))
                 ),
-                loadedEraCoverageList.length > 1 && h('div', { className: 'rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
+                loadedEraCoverageList.length > 1 && h('div', { className: 'min-w-0 rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
                   h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#536c63]' }, __alloT('stem.sourcebook.century', 'Century')),
                   h('div', { className: 'mt-1.5 flex gap-2 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.sourcebook.filter_loaded_results_by_century', 'Filter loaded results by century') },
                     h('button', {
@@ -11386,7 +12174,7 @@
                     })
                   )
                 ),
-                loadedCreatorCoverageList.length > 0 && h('div', { className: 'rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
+                loadedCreatorCoverageList.length > 0 && h('div', { className: 'min-w-0 rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
                   h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#536c63]' }, __alloT('stem.sourcebook.artist', 'Artist or maker')),
                   h('div', { className: 'mt-1.5 flex gap-2 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.sourcebook.filter_loaded_results_by_artist', 'Filter loaded results by artist or maker') },
                     h('button', {
@@ -11714,7 +12502,7 @@
                     'data-sourcebook-role-coverage': paletteRoleBoard.coveragePercent
                   }, paletteRoleBoard.coveragePercent + '% covered \u00b7 ' + paletteRoleBoard.total + '/' + paletteRoleBoard.goal + ' assets \u00b7 ' + paletteRoleBoard.planLabel)
                 ),
-                h('div', { className: 'grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3', role: 'list', 'aria-label': paletteRoleBoard.planLabel + ' visual roles' },
+                h('div', { className: 'grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3', role: 'list', 'aria-label': __alloT('stem.sourcebook.a11y_visual_roles', '{plan} visual roles').replace('{plan}', paletteRoleBoard.planLabel) },
                   paletteRoleBoard.groups.map(function (group) {
                     var roleAction = planPaletteRoleGapAction(
                       selectedItems,
@@ -12192,7 +12980,18 @@
                 'aria-disabled': hiddenLoadedResultCount <= 0 ? 'true' : 'false',
                 'data-sourcebook-show-more-loaded': 'true'
               }, hiddenLoadedResultCount > 0 ? __alloTf('stem.sourcebook.show_more_loaded_results', 'Show {count} more loaded results', { count: Math.min(BOARD_RENDER_STEP, hiddenLoadedResultCount) }) : __alloT('stem.sourcebook.all_loaded_results_shown', 'All loaded results shown'))
-            ),            h('section', { className: 'sb-no-print mt-6 rounded-3xl bg-[#1d3a32] text-[#edf5f1] p-5', 'aria-labelledby': 'sourcebook-more-title' },
+            ),
+            h(SourcebookCropDpiCanvas, {
+              React: React,
+              t: ctx.t,
+              isDark: !!ctx.isDark,
+              isContrast: !!ctx.isContrast,
+              reduceMotion: !!ctx.reduceMotion,
+              announceToSR: announce,
+              initialWidth: (active && active.pixelWidth) || 2400,
+              initialHeight: (active && active.pixelHeight) || 1800
+            }),
+            h('section', { className: 'sb-no-print mt-6 rounded-3xl bg-[#1d3a32] text-[#edf5f1] p-5', 'aria-labelledby': 'sourcebook-more-title' },
               h('div', { className: 'flex items-start justify-between gap-3' },
                 h('div', null,
                   h('p', { className: 'text-[0.6875rem] uppercase tracking-[.16em] font-black text-[#a9c8bd]' }, __alloT('stem.sourcebook.search_beyond_this_board', 'Search beyond this board')),
@@ -12214,7 +13013,7 @@
           !mobileDetailOpen && h('div', { className: 'hidden lg:block' }, detailPanel(active))
         ),
         mobileDetailOpen && h('div', {
-          className: 'sb-no-print fixed inset-0 z-[80] flex items-end bg-[#10251f]/55 p-0 lg:hidden',
+          className: 'sb-no-print fixed inset-0 z-[260] flex items-end bg-[#10251f]/55 p-0 lg:hidden',
           role: 'presentation', 'data-sourcebook-mobile-overlay': 'true'
         },
           h('button', { type: 'button', tabIndex: -1, 'aria-hidden': 'true', onClick: function () { setMobileDetailOpen(false); }, className: 'absolute inset-0 cursor-default' }),

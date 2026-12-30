@@ -9,6 +9,7 @@
 // A slug that redirects but does not resolve strands a visitor on the launch pad
 // with no explanation, which is worse than a 404 — so coherence is the contract.
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -25,7 +26,7 @@ const grab = (startMark) => {
 };
 
 const readerFor = (pathname, search) => {
-  const code = anti.slice(anti.indexOf('const _ALLO_STEM_DEEP_LINK_MAP'), anti.indexOf('// __ALLO_STEM_DEEP_LINKS_END__')) +
+  const code = sliceBetween(anti, 'const _ALLO_STEM_DEEP_LINK_MAP', '// __ALLO_STEM_DEEP_LINKS_END__', { file: 'AlloFlowANTI.txt' }) +
     grab('const _alloReadShellDeepLinkTool') + '\nreturn _alloReadShellDeepLinkTool;';
   global.window = { location: { pathname, search } };
   return new Function(code)();

@@ -11,6 +11,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -34,7 +35,7 @@ const ptBank = () => {
   const bank = { _meta: { language: 'pt-BR' }, texts: {}, instructions: {}, isolation: {}, teach: {}, teachEnglish: {} };
   PRESET.forEach((row) => {
     const section = ingest.PT_BR_SECTIONS[row.category];
-    const name = ingest.ptBrBankKey(section, row.key.slice(row.key.indexOf(':') + 1));
+    const name = ingest.ptBrBankKey(section, row.key.slice(indexOfOrThrow(row.key, ':') + 1));
     bank[section][name] = clip(row.key);
     if (section === 'teach') bank.teachEnglish[name] = teachLines.FRAME[name];
   });
@@ -76,7 +77,7 @@ describe('the builder: directions from a bank of another language (word_sounds_p
     const frame = Object.keys(teachLines.FRAME).reduce((map, name) => { map[teachLines.FRAME[name]] = name; return map; }, {});
     const swapped = { instruction: 0, 'position question': 0, 'teaching line': 0 }, kept = {};
     Object.keys(pt).forEach((id) => {
-      const at = id.indexOf('|'), kind = id.slice(0, at), key = id.slice(at + 1);
+      const at = indexOfOrThrow(id, '|'), kind = id.slice(0, at), key = id.slice(at + 1);
       const from = kind === 'instruction' ? bank.instructions[key] : kind === 'position question' ? bank.isolation[key]
         : kind === 'teaching line' && frame[key] ? bank.teach[frame[key]] : undefined;
       if (from) { expect([id, pt[id]]).toEqual([id, from]); swapped[kind]++; }
@@ -132,13 +133,13 @@ describe('the 48 Portuguese lines the Phoneme app records (Phoneme app.txt)', ()
     const noTwin = [];
     PRESET.forEach((row) => {
       const section = ingest.PT_BR_SECTIONS[row.category];
-      const name = ingest.ptBrBankKey(section, row.key.slice(row.key.indexOf(':') + 1));
+      const name = ingest.ptBrBankKey(section, row.key.slice(indexOfOrThrow(row.key, ':') + 1));
       const there = section === 'teach' ? typeof teachLines.FRAME[name] === 'string' : !!(BANKS[section] && BANKS[section][name]);
       if (!there) noTwin.push(name);
     });
     expect(noTwin.sort()).toEqual(NO_ENGLISH_TWIN.slice().sort());
     // Every teaching frame line has a Portuguese line.
-    const taught = PRESET.filter((row) => row.category === 'teach_lines_pt_br').map((row) => ingest.ptBrBankKey('teach', row.key.slice(row.key.indexOf(':') + 1)));
+    const taught = PRESET.filter((row) => row.category === 'teach_lines_pt_br').map((row) => ingest.ptBrBankKey('teach', row.key.slice(indexOfOrThrow(row.key, ':') + 1)));
     expect(taught.sort()).toEqual(Object.keys(teachLines.FRAME).sort());
   });
 
@@ -270,9 +271,9 @@ describe('the maker page: the choice is there only for a listed bank (packets-ma
   it('a language with no bank is not offered, fetched or saved; both ways of making a file hand the bank on', () => {
     // The functions, lifted from the page and run with a state of our own.
     const fn = (name) => {
-      const start = MAKER.indexOf('  function ' + name + '(');
+      const start = indexOfOrThrow(MAKER, '  function ' + name + '(');
       expect([name, start > 0]).toEqual([name, true]);
-      return MAKER.slice(start, MAKER.indexOf('\n  }\n', start) + 4);
+      return MAKER.slice(start, indexOfOrThrow(MAKER, '\n  }\n', { from: start }) + 4);
     };
     const world = (banks, state) => new Function('DIRECTION_BANKS', 'state', 'cleanHomeLanguages', 'openCache', 'readSoundFile',
       fn('directionBankFor') + fn('directionBankNow') + 'var directionSounds = Object.create(null), directionSoundsLoading = Object.create(null);' + fn('getDirectionSounds')
@@ -314,7 +315,7 @@ describe('the maker page: the choice is there only for a listed bank (packets-ma
 });
 
 describe('the maker page: the choice and its awaiting-review notice, as drawn (packets-make.js)', () => {
-  const fn = (name) => { const start = MAKER.indexOf('  function ' + name + '('); expect([name, start > 0]).toEqual([name, true]); return MAKER.slice(start, MAKER.indexOf('\n  }\n', start) + 4); };
+  const fn = (name) => { const start = indexOfOrThrow(MAKER, '  function ' + name + '('); expect([name, start > 0]).toEqual([name, true]); return MAKER.slice(start, indexOfOrThrow(MAKER, '\n  }\n', { from: start }) + 4); };
   // The page, cut down to the home-language block and the functions that draw the choice.
   const page = (banks, state) => {
     document.body.innerHTML = '<div id="fold"><div class="block" id="bilingual-langs"></div><p id="after"></p></div>';
@@ -406,7 +407,7 @@ describe('the maker page: the choice and its awaiting-review notice, as drawn (p
     const acts = ['blending', 'isolation'];
     const en = clipsOf(await make(undefined, acts)), pt = clipsOf(await make(bank, acts));
     ['instruction|inst_blending', 'instruction|which_word_did_you_hear', 'instruction|fb_try_again_listen'].forEach((id) => {
-      expect([id, pt[id]]).toEqual([id, bank.instructions[id.slice(id.indexOf('|') + 1)]]);
+      expect([id, pt[id]]).toEqual([id, bank.instructions[id.slice(indexOfOrThrow(id, '|') + 1)]]);
       expect([id, pt[id] !== en[id]]).toEqual([id, true]);
     });
     expect(pt['position question|1st']).toBe(bank.isolation['1st']);

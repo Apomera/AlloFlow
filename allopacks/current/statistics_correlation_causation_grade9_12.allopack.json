@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "scc-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "scc-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "scc-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "scc-visual-dist",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "scc-visual-causal",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "scc-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "scc-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "scc-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "scc-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "scc-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "scc-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "scc-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,88 @@
                   "anchorX": 63,
                   "anchorY": 68
                 }
+              ],
+              "explore": {
+                "imageHash": "img-4tj-8cf10b9d",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "median-pin",
+                  "x": 30,
+                  "y": 44,
+                  "label": "Median resists outliers",
+                  "description": "The green median marker stays anchored in the middle of the typical blue blocks even when one value is extreme.",
+                  "check": {
+                    "resourceRef": "scc-quiz",
+                    "itemKey": "median-outlier"
+                  },
+                  "explain": {
+                    "resourceRef": "scc-frames",
+                    "itemKey": "median-outlier"
+                  },
+                  "practice": {
+                    "question": "The largest salary doubles and stays largest. What happens to the median of these six salaries?",
+                    "first": "It doubles.",
+                    "second": "It stays fixed.",
+                    "correctIndex": 1,
+                    "hint": "Check which two positions determine the middle."
+                  },
+                  "reading": {
+                    "resourceRef": "scc-reading",
+                    "cue": "the median depends only on rank order"
+                  }
+                },
+                {
+                  "id": "mean-fulcrum",
+                  "x": 64,
+                  "y": 65,
+                  "label": "Mean balance point shifts",
+                  "description": "Because the mean balances every value’s distance, one far-right outlier drags the fulcrum away from typical data.",
+                  "check": {
+                    "resourceRef": "scc-quiz",
+                    "itemKey": "median-outlier"
+                  },
+                  "explain": {
+                    "resourceRef": "scc-frames",
+                    "itemKey": "median-outlier"
+                  },
+                  "practice": {
+                    "question": "Why does an unusually high salary pull the mean upward?",
+                    "first": "Every salary contributes to the sum.",
+                    "second": "The mean uses only the middle values.",
+                    "correctIndex": 0,
+                    "hint": "Imagine moving the farthest weight on a balance."
+                  },
+                  "reading": {
+                    "resourceRef": "scc-reading",
+                    "cue": "mean sharply toward the extreme tail",
+                    "glossaryRef": "scc-glossary",
+                    "term": "Outlier"
+                  }
+                },
+                {
+                  "id": "red-outlier",
+                  "x": 85,
+                  "y": 48,
+                  "label": "Extreme outlier value",
+                  "description": "A single extreme value (like a $500k founder salary) skews the mean and inflates standard deviation.",
+                  "check": {
+                    "resourceRef": "scc-quiz",
+                    "itemKey": "sd-spread"
+                  },
+                  "explain": {
+                    "resourceRef": "scc-frames",
+                    "itemKey": "sd-spread"
+                  },
+                  "practice": {
+                    "question": "One value moves much farther above the rest. What generally happens to the spread here?",
+                    "first": "It shrinks to zero.",
+                    "second": "It increases.",
+                    "correctIndex": 1,
+                    "hint": "Compare distances from the center before and after the move."
+                  }
+                }
               ]
             },
             {
@@ -246,6 +374,94 @@
                   "position": "top-right",
                   "anchorX": 78,
                   "anchorY": 42
+                }
+              ],
+              "explore": {
+                "imageHash": "img-at7-cdbc89bc",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "pos-r",
+                  "x": 18,
+                  "y": 52,
+                  "label": "Strong positive (r ≈ +0.9)",
+                  "description": "Points cluster tightly along an upward line—higher x predicts higher y.",
+                  "check": {
+                    "resourceRef": "scc-quiz",
+                    "itemKey": "strongest-r"
+                  },
+                  "explain": {
+                    "resourceRef": "scc-frames",
+                    "itemKey": "strongest-r"
+                  },
+                  "practice": {
+                    "question": "A tight cloud rises from left to right. Which coefficient fits better?",
+                    "first": "0.92",
+                    "second": "−0.92",
+                    "correctIndex": 0,
+                    "hint": "Use the direction to choose the sign."
+                  },
+                  "reading": {
+                    "resourceRef": "scc-reading",
+                    "cue": "Strong positive linear association",
+                    "glossaryRef": "scc-glossary",
+                    "term": "Correlation"
+                  }
+                },
+                {
+                  "id": "zero-r",
+                  "x": 50,
+                  "y": 52,
+                  "label": "Near-zero (r ≈ 0)",
+                  "description": "A scattered cloud with no upward or downward trend shows almost no linear association.",
+                  "check": {
+                    "resourceRef": "scc-quiz",
+                    "itemKey": "strongest-r"
+                  },
+                  "explain": {
+                    "resourceRef": "scc-frames",
+                    "itemKey": "strongest-r"
+                  },
+                  "practice": {
+                    "question": "If r is near zero, what can you conclude directly?",
+                    "first": "No possible relationship of any kind",
+                    "second": "Little linear association",
+                    "correctIndex": 1,
+                    "hint": "A curved pattern can have a small linear correlation."
+                  },
+                  "reading": {
+                    "resourceRef": "scc-reading",
+                    "cue": "Little or no linear relationship",
+                    "glossaryRef": "scc-glossary",
+                    "term": "Scatterplot"
+                  }
+                },
+                {
+                  "id": "neg-r",
+                  "x": 82,
+                  "y": 52,
+                  "label": "Strong negative (r ≈ −0.9)",
+                  "description": "Strength depends on |r|—a tight downward pattern like r = −0.91 is stronger than r = +0.72.",
+                  "check": {
+                    "resourceRef": "scc-quiz",
+                    "itemKey": "strongest-r"
+                  },
+                  "explain": {
+                    "resourceRef": "scc-frames",
+                    "itemKey": "strongest-r"
+                  },
+                  "practice": {
+                    "question": "Which coefficient indicates a tighter linear pattern?",
+                    "first": "0.62",
+                    "second": "−0.91",
+                    "correctIndex": 1,
+                    "hint": "Compare distances from zero before considering direction."
+                  },
+                  "reading": {
+                    "resourceRef": "scc-reading",
+                    "cue": "Strong negative linear association"
+                  }
                 }
               ]
             }
@@ -354,6 +570,84 @@
                   "anchorX": 50,
                   "anchorY": 72
                 }
+              ],
+              "explore": {
+                "imageHash": "img-97f-5f062840",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "sun-confounder",
+                  "x": 50,
+                  "y": 24,
+                  "label": "Hidden confounder (Summer heat)",
+                  "description": "Hot weather independently drives BOTH variables up—creating a spurious correlation without direct causation.",
+                  "check": {
+                    "resourceRef": "scc-quiz",
+                    "itemKey": "confounder-calc"
+                  },
+                  "explain": {
+                    "resourceRef": "scc-frames",
+                    "itemKey": "confounder-calc"
+                  },
+                  "practice": {
+                    "question": "What role could temperature play in the two summer trends?",
+                    "first": "A common cause of both",
+                    "second": "A result of buying ice cream",
+                    "correctIndex": 0,
+                    "hint": "Which factor can plausibly change both behaviors?"
+                  },
+                  "reading": {
+                    "resourceRef": "scc-reading",
+                    "cue": "Ice cream sales and swimming rescues",
+                    "glossaryRef": "scc-glossary",
+                    "term": "Confounder"
+                  }
+                },
+                {
+                  "id": "ice-cream-cart",
+                  "x": 18,
+                  "y": 74,
+                  "label": "Variable A (Ice cream sales)",
+                  "description": "Ice cream sales rise in summer, yet buying ice cream does NOT cause swimming accidents.",
+                  "check": {
+                    "resourceRef": "scc-quiz",
+                    "itemKey": "confounder-calc"
+                  },
+                  "explain": {
+                    "resourceRef": "scc-frames",
+                    "itemKey": "confounder-calc"
+                  },
+                  "practice": {
+                    "question": "Sales rise when the pool is busier. Does that establish a causal effect of ice cream?",
+                    "first": "No, hot days could drive both.",
+                    "second": "Yes, any joint increase proves an effect.",
+                    "correctIndex": 0,
+                    "hint": "Check what else changes with the season."
+                  }
+                },
+                {
+                  "id": "swimming-pool",
+                  "x": 82,
+                  "y": 74,
+                  "label": "Variable B (Pool visits)",
+                  "description": "Always ask what third variable could drive both sides before claiming one causes the other.",
+                  "check": {
+                    "resourceRef": "scc-quiz",
+                    "itemKey": "confounder-calc"
+                  },
+                  "explain": {
+                    "resourceRef": "scc-frames",
+                    "itemKey": "confounder-calc"
+                  },
+                  "practice": {
+                    "question": "What comparison would help examine the role of heat?",
+                    "first": "Compare only the hottest day with the coldest.",
+                    "second": "Compare sales and visits on days with similar temperatures.",
+                    "correctIndex": 1,
+                    "hint": "Try to hold the proposed common cause steady."
+                  }
+                }
               ]
             },
             {
@@ -385,6 +679,84 @@
                   "position": "bottom-right",
                   "anchorX": 75,
                   "anchorY": 78
+                }
+              ],
+              "explore": {
+                "imageHash": "img-l7j-0f546a4a",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "obs-groups",
+                  "x": 25,
+                  "y": 56,
+                  "label": "Observational self-selection",
+                  "description": "Watching pre-sorted red-cap vs. blue-cap groups leaves hidden differences mixed with the outcome.",
+                  "check": {
+                    "resourceRef": "scc-quiz",
+                    "itemKey": "random-assignment"
+                  },
+                  "explain": {
+                    "resourceRef": "scc-frames",
+                    "itemKey": "confounder-calc"
+                  },
+                  "practice": {
+                    "question": "What is a risk when participants choose their group?",
+                    "first": "The groups may differ before treatment.",
+                    "second": "All preexisting differences cancel automatically.",
+                    "correctIndex": 0,
+                    "hint": "Consider what might affect both choice and outcome."
+                  }
+                },
+                {
+                  "id": "coin-randomize",
+                  "x": 75,
+                  "y": 24,
+                  "label": "Random assignment funnel",
+                  "description": "Randomly assigning participants by chance removes self-selection and separates cause from confounders.",
+                  "check": {
+                    "resourceRef": "scc-quiz",
+                    "itemKey": "random-assignment"
+                  },
+                  "explain": {
+                    "resourceRef": "scc-frames",
+                    "itemKey": "random-assignment"
+                  },
+                  "practice": {
+                    "question": "What is the purpose of a coin flip for each assignment?",
+                    "first": "Guarantee exactly equal outcomes",
+                    "second": "Break the link between preference and group assignment",
+                    "correctIndex": 1,
+                    "hint": "Focus on how people enter groups."
+                  },
+                  "reading": {
+                    "resourceRef": "scc-reading",
+                    "cue": "splits participants by chance",
+                    "glossaryRef": "scc-glossary",
+                    "term": "Randomization"
+                  }
+                },
+                {
+                  "id": "balanced-groups",
+                  "x": 75,
+                  "y": 74,
+                  "label": "Balanced treatment & control",
+                  "description": "Both groups end up with an even mix of red and blue caps, making causal comparisons fair.",
+                  "check": {
+                    "resourceRef": "scc-quiz",
+                    "itemKey": "random-assignment"
+                  },
+                  "explain": {
+                    "resourceRef": "scc-frames",
+                    "itemKey": "random-assignment"
+                  },
+                  "practice": {
+                    "question": "The cap colors look balanced. What might still differ by chance?",
+                    "first": "An unmeasured participant trait",
+                    "second": "Nothing at all",
+                    "correctIndex": 0,
+                    "hint": "Random assignment improves comparability without guaranteeing identical groups."
+                  }
                 }
               ]
             }
@@ -646,7 +1018,15 @@
               "The standard deviation, because it always equals the middle worker’s pay"
             ],
             "correctAnswer": "The median ($45k), because it resists distortion by the extreme $500k outlier",
-            "conceptLabel": "mean vs median with extreme outlier"
+            "conceptLabel": "mean vs median with extreme outlier",
+            "studyKey": "median-outlier",
+            "optionFeedback": [
+              "The mean ($120k) is pulled far above ALL five entry-level workers by the single $500k founder outlier!",
+              "Range ($460k) measures spread, not the center (typical salary).",
+              "Spot on! The median ($45k) sits right in the middle of the typical workers and resists extreme outlier pull.",
+              "Standard deviation measures typical distance from the mean (spread), not the middle salary."
+            ],
+            "transferPrompt": "Six houses on a block sell for $250k, $260k, $270k, $275k, $280k, and $2.5 million. Why would a neighborhood guide report the median instead of the mean?"
           },
           {
             "type": "mcq",
@@ -658,7 +1038,15 @@
               "Both classes must have identical highest and lowest scores"
             ],
             "correctAnswer": "Class A’s scores cluster tightly near 80%, while Class B’s scores spread widely apart",
-            "conceptLabel": "interpreting standard deviation"
+            "conceptLabel": "interpreting standard deviation",
+            "studyKey": "sd-spread",
+            "optionFeedback": [
+              "Exactly! Standard deviation measures spread around the mean: 3% means tight clustering near 80%, while 14% means wide spread.",
+              "Both classes have the exact SAME mean (80%)—standard deviation tells us about spread, not a higher average.",
+              "With mean 80% and SD 3%, nearly all of Class A sits between 74% and 86%—Class B’s wider 14% spread reaches much lower and higher.",
+              "Two classes with very different standard deviations have very different spreads between their highs and lows."
+            ],
+            "transferPrompt": "Two delivery apps both average 25 minutes per order, but App X has SD = 2 min and App Y has SD = 12 min. Which app is more predictable for planning dinner?"
           },
           {
             "type": "mcq",
@@ -670,7 +1058,15 @@
               "r = −0.91"
             ],
             "correctAnswer": "r = −0.91",
-            "conceptLabel": "magnitude vs sign of correlation r"
+            "conceptLabel": "magnitude vs sign of correlation r",
+            "studyKey": "strongest-r",
+            "optionFeedback": [
+              "Compare absolute value |r|: |+0.72| = 0.72, while another option sits much closer to 1 in magnitude!",
+              "|+0.15| is very close to 0—that is a very weak linear relationship.",
+              "r = 0.00 means NO linear relationship at all.",
+              "Yes! Strength depends on |r| (distance from 0 to 1), regardless of sign: |−0.91| = 0.91 is strongest."
+            ],
+            "transferPrompt": "Explain to a classmate why r = −0.88 shows a stronger linear pattern than r = +0.65 even though −0.88 is negative."
           },
           {
             "type": "mcq",
@@ -682,7 +1078,15 @@
               "Because correlation coefficients above 0.50 are mathematically impossible in education"
             ],
             "correctAnswer": "Because confounders like advanced-course enrollment or family resources could drive both",
-            "conceptLabel": "confounding variables in observational studies"
+            "conceptLabel": "confounding variables in observational studies",
+            "studyKey": "confounder-calc",
+            "optionFeedback": [
+              "r = +0.62 is POSITIVE—the issue is causation, not the sign of the correlation.",
+              "Spot on! Observational studies cannot rule out hidden confounders (like taking AP math or tutoring resources) driving both variables.",
+              "Scatterplots are specifically designed to display two quantitative variables together.",
+              "Correlations can reach anywhere from −1.00 to +1.00; high r still does not prove causation."
+            ],
+            "transferPrompt": "Data show cities with more fire trucks at a fire also suffer more fire damage (strong positive r). Name the hidden confounding variable driving both."
           },
           {
             "type": "mcq",
@@ -694,7 +1098,15 @@
               "Percentages above 90% are automatically rounded down in descriptive statistics"
             ],
             "correctAnswer": "Voluntary online self-selection creates sampling bias rather than a representative random sample",
-            "conceptLabel": "voluntary response sampling bias"
+            "conceptLabel": "voluntary response sampling bias",
+            "studyKey": "voluntary-bias",
+            "optionFeedback": [
+              "Exactly! Optional Instagram polls suffer from voluntary-response bias because students who feel strongly are far more likely to click.",
+              "Even 2,400 biased voluntary clicks cannot fix a non-representative self-selected sample.",
+              "A survey estimates population opinion—random SAMPLING (not a midnight control group) fixes bias here.",
+              "Statistics never artificially rounds down percentages above 90%; the flaw is how participants were sampled."
+            ],
+            "transferPrompt": "How could the school newspaper redesign its start-time survey using simple random sampling so the result fairly represents the whole student body?"
           },
           {
             "type": "mcq",
@@ -706,7 +1118,15 @@
               "It guarantees r will equal exactly +1.00 regardless of the treatment tested"
             ],
             "correctAnswer": "It balances known and unknown confounding variables across treatment and control groups",
-            "conceptLabel": "random assignment vs random sampling"
+            "conceptLabel": "random assignment vs random sampling",
+            "studyKey": "random-assignment",
+            "optionFeedback": [
+              "Representing the whole country is the job of random SAMPLING, not random ASSIGNMENT to treatment vs. control.",
+              "Natural variation always remains—random assignment makes the two groups comparable on average before treatment.",
+              "Spot on! Flipping a coin to assign treatment vs. control balances known and unknown confounders so causal inference is valid.",
+              "Random assignment ensures a fair test—it does not force the treatment to have r = +1.00."
+            ],
+            "transferPrompt": "A coach lets volunteers pick whether to try a new hydration drink and notices volunteers run faster. How would adding random assignment fix this study?"
           },
           {
             "type": "shortAnswer",
@@ -741,22 +1161,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Because this distribution is strongly skewed by ____, the median (____) describes typical values more honestly than the mean (____)."
+            "text": "Because this distribution is strongly skewed by ____, the median (____) describes typical values more honestly than the mean (____).",
+            "studyKey": "median-outlier"
           },
           {
-            "text": "Even though both groups share a mean of ____, the larger standard deviation (____ vs. ____) reveals ____."
+            "text": "Even though both groups share a mean of ____, the larger standard deviation (____ vs. ____) reveals ____.",
+            "studyKey": "sd-spread"
           },
           {
-            "text": "A correlation of r = ____ indicates a ____ (strong/moderate/weak) ____ (positive/negative) linear association, NOT proof of causation."
+            "text": "A correlation of r = ____ indicates a ____ (strong/moderate/weak) ____ (positive/negative) linear association, NOT proof of causation.",
+            "studyKey": "strongest-r"
           },
           {
-            "text": "A plausible confounding variable in this observational study is ____, because it could independently increase both ____ and ____."
+            "text": "A plausible confounding variable in this observational study is ____, because it could independently increase both ____ and ____.",
+            "studyKey": "confounder-calc"
           },
           {
-            "text": "This survey suffers from sampling bias because ____; a simple random sample from ____ would generalize more fairly."
+            "text": "This survey suffers from sampling bias because ____; a simple random sample from ____ would generalize more fairly.",
+            "studyKey": "voluntary-bias"
           },
           {
-            "text": "To test whether ____ truly causes ____, researchers should randomly assign participants to ____ vs. ____."
+            "text": "To test whether ____ truly causes ____, researchers should randomly assign participants to ____ vs. ____.",
+            "studyKey": "random-assignment"
           }
         ],
         "rubric": "| Criteria | 1 — Surface Headline Read | 3 — Partial Statistical Check | 5 — Rigorous Data Critique |\n|---|---|---|---|\n| Center & Spread | Uses mean blindly on skewed data or ignores spread | Mentions outliers or spread briefly | Selects median vs. mean accurately and interprets standard deviation in context |\n| Correlation vs. Causation | Treats high r as proof of cause or thinks negative r is weak | Notes correlation ≠ causation generally | Interprets magnitude/sign of r accurately and names a concrete confounder |\n| Study Design | Confuses random sampling with random assignment | Identifies bias without redesign | Fixes sampling bias with random selection and tests causation via random assignment |"

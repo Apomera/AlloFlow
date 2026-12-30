@@ -18,7 +18,7 @@ function copyLab(root,out,studio,reuse){
   const unchanged=()=>raw.equals(fs.readFileSync(path.join(root,MANIFEST)));
   if(!unchanged())throw Error('The previous Lab changed during verification');
   const replaced=/^(?:math-studio\/|math-lessons\/|(?:index|studio-review)\.html$|(?:student-kit|district|studio-downloads|math-(?:lessons|text|teacher|guidance|catalog))\.js$|math\.css$)/;
-  const fixed=/^(?:practice\/[a-z0-9_-]+\.html|practice-downloads\/[a-z0-9_-]+\.js|audio_bank(?:\/|_)[\w-]+\.json|word_audio_(?:shards\/[\w-]+|kokoro_bank)\.json|runtime_assets\/[\w./-]+\.(?:wasm|data)|(?:reading_symbols|word_sounds_symbols)\/[\w-]+\.json)$/i;
+  const fixed=/^(?:practice\/[a-z0-9_-]+\.html|practice-downloads\/[a-z0-9_-]+\.js|audio_bank(?:\/|_)[\w-]+\.json|word_audio_(?:shards\/[\w-]+|kokoro_bank)\.json|runtime_assets\/[\w./-]+\.(?:wasm|data|onnx|plx2|json)|(?:reading_symbols|word_sounds_symbols)\/[\w-]+\.json)$/i;
   const entries=prior.entries.filter(row=>!replaced.test(row.path));
   // The landing page is rebuilt here. Its controls require matching Lab scripts.
   for(const name of ['lab.js','library.js','home-guide.js','math-family.js','workspace.js','student-edition.js']){

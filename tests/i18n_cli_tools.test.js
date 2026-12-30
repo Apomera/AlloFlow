@@ -145,6 +145,16 @@ describe('record_pack_translation_review.cjs - per-pack stale review ledger', ()
     }
     // Three runs of the real tool on a full pack: 15-40 s each when the machine is busy.
   }, 240000);
+
+  it('finds STEM strings, which live in the lang/stem shards and not the core pack file', () => {
+    const key = 'stem.solarsystem.our_home_galaxy';
+    const core = JSON.parse(readFileSync(resolve(ROOT, 'lang/german.js'), 'utf8'));
+    expect(core.stem?.solarsystem?.our_home_galaxy).toBeUndefined();
+    const { stdout, status } = runNode(PACK_REVIEW, ['--lang=german', '--key=' + key]);
+    expect(stdout).not.toContain('missing from the root or deploy pack');
+    // Once the key is re-blessed the tool refuses for that reason instead; both mean it found the value.
+    expect(stdout).toMatch(status === 0 ? /to record|already recorded/ : /not currently stale/);
+  }, 240000);
 });
 
 describe('audit_cmd_hand_sources.cjs - reviewed command batch integrity', () => {

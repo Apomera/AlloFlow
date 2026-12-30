@@ -103,6 +103,10 @@ function _ensureClozeBlankThemeCss() {
   const style = document.createElement("style");
   style.id = "allo-cloze-blank-theme-css";
   style.textContent = [
+    '[data-cloze-blank="true"] :where([data-cloze-feedback], [data-cloze-hint], [data-cloze-check]) { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }',
+    '@media (max-width: 600px) { [data-cloze-blank="true"] input { font-size: max(1rem,16px); } }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"],[data-reading-theme="slate"]) [data-cloze-blank="true"] [data-cloze-feedback] { background: #302512 !important; color: #fef3c7 !important; }',
+    ':is(.theme-contrast,[data-reading-theme="highContrast"],[data-reading-theme="high-contrast"]) [data-cloze-blank="true"] :is([data-cloze-feedback],button) { background: #000 !important; color: #ff0 !important; border: 2px solid #ff0 !important; }',
     '[data-cloze-blank="true"] input::placeholder { color: #64748b; opacity: 1; }',
     // Reading Themes (warm, sepia, blue, green, rose, dyslexia, dim, dark, highContrast)
     '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-cloze-blank="true"] input { background-color: var(--allo-rt-surface-raised, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }',
@@ -132,7 +136,7 @@ function _ensureClozeBlankThemeCss() {
   ].join("\n");
   document.head.appendChild(style);
 }
-const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswers, displayWord, passageWord }) => {
+const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswers, displayWord, passageWord, meaning, sentenceContext }) => {
   const { t } = useContext(LanguageContext);
   useEffect(() => {
     _ensureClozeBlankThemeCss();
@@ -148,8 +152,24 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
       errorTimerRef.current = null;
     }
   };
+  const inputRef = React.useRef(null);
+  const composing = React.useRef(false);
+  const accepted = React.useRef(!!isSolved);
+  const [feedback, setFeedback] = useState("");
+  const helpId = React.useId();
+  React.useLayoutEffect(() => {
+    if (feedback && inputRef.current) inputRef.current.dispatchEvent(new CustomEvent("allo:cloze-feedback", { bubbles: true }));
+  }, [feedback]);
+  const tx = (key, fallback, params) => {
+    const msg = t(key, params);
+    return typeof msg === "string" && msg.trim() && msg !== key ? msg : fallback;
+  };
   useEffect(() => () => clearErrorTimer(), []);
   useEffect(() => {
+    clearErrorTimer();
+    composing.current = false;
+    accepted.current = !!isSolved;
+    setFeedback("");
     if (isSolved) {
       setVal(entered || _passage);
       setStatus("success");
@@ -158,74 +178,84 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
       setEntered("");
       setStatus("neutral");
     }
-  }, [isSolved, _passage, entered]);
-  const normalize = (str) => {
-    if (!str) return "";
-    let s = String(str).toLowerCase().trim();
+  }, [isSolved, _passage, targetWord]);
+  const normalize = (raw) => {
+    if (raw == null) return "";
+    let text = String(raw).trim().toLowerCase();
     try {
-      s = s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+      text = text.normalize("NFD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").normalize("NFC");
     } catch (_) {
     }
-    try {
-      s = s.replace(/[^\p{L}\p{N}]/gu, "");
-    } catch (_) {
-      s = s.replace(/[^a-z0-9]/g, "");
+    if (/[\p{N}\p{Sm}#%‰°/⁄]/u.test(text)) {
+      return text.replace(/\u2212/g, "-").replace(/⁄/g, "/").replace(/\s*([+\-*/=<>%])\s*/gu, "$1").replace(/\s+/gu, " ");
     }
-    return s;
+    return text.replace(/[^\p{L}\p{N}\p{M}]/gu, "");
   };
   const answerMatches = (input, target) => {
     const a = normalize(input);
     const b = normalize(target);
     if (a && b) return a === b;
-    const raw = (s) => String(s || "").toLowerCase().trim();
+    const raw = (value) => String(value ?? "").toLowerCase().trim();
     return raw(target).length > 0 && raw(input) === raw(target);
   };
   const acceptedList = (Array.isArray(acceptedAnswers) ? acceptedAnswers : []).concat([targetWord, _passage]).filter(Boolean);
   const isAcceptedAnswer = (value) => acceptedList.some((ans) => answerMatches(value, ans));
-  const placeWord = (raw) => {
-    const droppedText = String(raw || "").trim();
-    if (isAcceptedAnswer(droppedText)) {
-      clearErrorTimer();
-      setVal(droppedText);
-      setEntered(droppedText);
-      setStatus("success");
-      if (onCorrect) onCorrect(targetWord);
-      return true;
-    }
-    clearErrorTimer();
-    setStatus("error");
-    errorTimerRef.current = setTimeout(() => {
-      errorTimerRef.current = null;
-      setStatus((prev) => prev === "error" ? "neutral" : prev);
-    }, 800);
-    return false;
-  };
-  const handleDrop = (e) => {
-    e.preventDefault();
-    if (status === "success") return;
-    placeWord(e.dataTransfer.getData("text/plain"));
-  };
   const [bankPick, setBankPick] = useState(() => typeof window !== "undefined" && window.__alloClozeBankPick || null);
   useEffect(() => {
     const onPick = (e) => setBankPick(e && e.detail || null);
     window.addEventListener("allo-cloze-bank-pick", onPick);
     return () => window.removeEventListener("allo-cloze-bank-pick", onPick);
   }, []);
+  const clearPick = () => {
+    if (!bankPick && !window.__alloClozeBankPick) return;
+    window.__alloClozeBankPick = null;
+    try {
+      window.dispatchEvent(new CustomEvent("allo-cloze-bank-pick", { detail: null }));
+    } catch (_) {
+    }
+  };
+  const checkAnswer = (raw, explicit) => {
+    if (accepted.current || composing.current) return;
+    clearErrorTimer();
+    const answer = String(raw || "").trim();
+    if (answer && isAcceptedAnswer(answer)) {
+      accepted.current = true;
+      clearPick();
+      setVal(answer);
+      setEntered(answer);
+      setFeedback("");
+      setStatus("success");
+      if (onCorrect) onCorrect(targetWord);
+      return;
+    }
+    if (explicit && answer) {
+      setFeedback("retry");
+      setStatus("error");
+      errorTimerRef.current = setTimeout(() => {
+        errorTimerRef.current = null;
+        setStatus((prev) => prev === "error" ? "neutral" : prev);
+      }, 800);
+    } else {
+      setFeedback("");
+      setStatus("neutral");
+    }
+  };
+  const handleDrop = (e) => {
+    e.preventDefault();
+    if (accepted.current) return;
+    const text = e.dataTransfer?.getData("text/plain");
+    if (text) checkAnswer(text, true);
+    else setStatus("neutral");
+  };
   const placeBankPick = () => {
     const word = window.__alloClozeBankPick || bankPick;
-    if (!word || status === "success") return false;
-    if (placeWord(word)) {
-      window.__alloClozeBankPick = null;
-      try {
-        window.dispatchEvent(new CustomEvent("allo-cloze-bank-pick", { detail: null }));
-      } catch (_) {
-      }
-    }
+    if (!word || accepted.current) return false;
+    checkAnswer(word, true);
     return true;
   };
   const armed = !!bankPick && status === "neutral";
   const handleDragOver = (e) => {
-    if (status !== "success") {
+    if (!accepted.current) {
       e.preventDefault();
       if (status !== "active") setStatus("active");
     }
@@ -234,15 +264,51 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
     if (status === "active") setStatus("neutral");
   };
   const handleChange = (e) => {
-    if (status === "success") return;
-    const newVal = e.target.value;
-    setVal(newVal);
-    if (isAcceptedAnswer(newVal)) {
+    if (accepted.current) return;
+    clearPick();
+    const next = e.target.value;
+    setVal(next);
+    if (!composing.current && !e.nativeEvent?.isComposing) checkAnswer(next, false);
+  };
+  const onKey = (e) => {
+    if (composing.current || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Escape" && (feedback || bankPick)) {
+      e.preventDefault();
+      e.stopPropagation();
+      clearPick();
       clearErrorTimer();
-      setEntered(newVal);
-      setStatus("success");
-      if (onCorrect) onCorrect(targetWord);
+      setStatus(accepted.current ? "success" : "neutral");
+      setFeedback("");
+      return;
     }
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    if (accepted.current) {
+      const reader = inputRef.current?.closest("[data-simplified-reading-body]");
+      const blanks = Array.from(reader?.querySelectorAll("[data-cloze-blank] input") || []);
+      const index = blanks.indexOf(inputRef.current);
+      const next = [...blanks.slice(index + 1), ...blanks.slice(0, index)].find((el) => !el.readOnly && !el.disabled);
+      if (next) {
+        next.focus();
+        next.scrollIntoView?.({ block: "center", inline: "nearest" });
+      }
+    } else if (!placeBankPick()) checkAnswer(val, true);
+  };
+  const clueText = () => {
+    let text = typeof meaning === "string" ? meaning.trim() : "";
+    const words = acceptedList.map((x) => String(x).trim()).filter(Boolean).sort((a, b) => b.length - a.length);
+    for (const term of words) {
+      text = text.replace(new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu"), "\u2026");
+    }
+    if (text && /[\p{L}\p{N}]/u.test(text) && !isAcceptedAnswer(text)) {
+      return tx("games.fill_blank.hint_meaning", "Meaning") + " \xB7 " + text;
+    }
+    const word = String(_passage || "").trim();
+    const first = word.match(/^\p{L}\p{M}*/u)?.[0];
+    if (first && word.length > first.length && !isAcceptedAnswer(first)) {
+      return tx("games.fill_blank.hint_start", "Starts with {letter}", { letter: first }).replace("{letter}", first);
+    }
+    return tx("games.fill_blank.hint_context", "Which word fits the sentence? Try one from the word bank.");
   };
   const width = Math.max(80, Math.max(String(targetWord || "").length, String(_passage || "").length) * 12) + "px";
   const _passageForm = String(_passage || "").trim();
@@ -251,6 +317,7 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
     "span",
     {
       className: "inline-block mx-1 relative align-middle",
+      style: { display: status !== "success" && !!val.trim() ? "inline" : void 0, maxWidth: "calc(100% - 0.5rem)", overflowWrap: "anywhere" },
       "data-cloze-blank": "true",
       "data-cloze-solved": status === "success" ? "true" : "false",
       "data-cloze-status": status,
@@ -258,44 +325,84 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
       onDrop: handleDrop,
       onDragOver: handleDragOver,
       onDragLeave: handleDragLeave,
-      onClick: placeBankPick
+      onClick: (e) => {
+        if (!e.target.closest?.("button, [data-cloze-feedback]")) placeBankPick();
+      }
     },
     /* @__PURE__ */ React.createElement(
       "input",
       {
+        ref: inputRef,
         type: "text",
         dir: "auto",
         value: val,
         onChange: handleChange,
-        onKeyDown: (e) => {
-          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-          if (e.key === "Enter" && placeBankPick()) e.preventDefault();
+        onCompositionStart: () => {
+          composing.current = true;
         },
+        onCompositionEnd: (e) => {
+          composing.current = false;
+          if (!accepted.current) {
+            clearPick();
+            setVal(e.currentTarget.value);
+            checkAnswer(e.currentTarget.value, false);
+          }
+        },
+        onKeyDown: onKey,
         readOnly: status === "success",
         className: `
                   min-h-11 text-center border-b-2 px-1 py-0.5 text-sm font-bold transition-all motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 focus:ring-2 focus-visible:ring-2 focus:ring-indigo-400 rounded-t
                   ${status === "success" ? "border-green-500 bg-green-50 text-green-800" : status === "error" ? "border-red-500 bg-red-50 animate-pulse motion-reduce:animate-none" : status === "active" || armed ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200" : "border-indigo-300 bg-white focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200"}
               `,
-        style: { width },
+        style: { width, maxWidth: "calc(100% - 0.5rem)", verticalAlign: "middle" },
         placeholder: "?",
         autoComplete: "off",
         "aria-label": t("games.fill_blank.input_label") || "Fill in the blank",
-        "aria-invalid": status === "error"
+        "aria-description": sentenceContext || void 0,
+        "aria-describedby": feedback ? helpId + " " + helpId + "-message" : helpId,
+        "aria-invalid": status === "error" || !!feedback
       }
     ),
-    status === "success" && /* @__PURE__ */ React.createElement("span", { "data-cloze-check-badge": "true", "aria-hidden": "true", className: "absolute -top-2 -right-2 text-green-500 bg-white rounded-full shadow-sm animate-in motion-reduce:animate-none zoom-in duration-300" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 16, className: "fill-green-100" })),
+    status !== "success" && !!val.trim() && !feedback && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-cloze-check": "true",
+        onClick: () => {
+          checkAnswer(val, true);
+          inputRef.current?.focus();
+        },
+        className: "ms-1 min-h-11 min-w-11 rounded-lg bg-indigo-700 px-2 text-xs font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      },
+      tx("common.check", "Check")
+    ),
+    feedback && /* @__PURE__ */ React.createElement("span", { "data-cloze-feedback": "true", dir: "auto", className: "block mt-1 rounded-lg border border-amber-400 bg-amber-50 p-2 text-sm font-medium leading-normal text-amber-950 whitespace-normal" }, /* @__PURE__ */ React.createElement("span", { role: "status", id: helpId + "-message", "aria-live": "polite" }, feedback === "clue" ? clueText() : tx("games.fill_blank.feedback", "Try again. Read the words around the blank.")), feedback !== "clue" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-cloze-hint": "true",
+        onClick: () => {
+          setFeedback("clue");
+          inputRef.current?.focus();
+        },
+        className: "ms-1 min-h-11 min-w-11 px-2 rounded-lg border border-indigo-500 bg-white text-indigo-800 font-bold underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      },
+      tx("games.fill_blank.hint_button", "Show a clue")
+    )),
+    status === "success" && /* @__PURE__ */ React.createElement("span", { "data-cloze-check-badge": "true", "aria-hidden": "true", "data-mc-end-neg": "2", className: "absolute -top-2 -end-2 text-green-700 bg-white rounded-full shadow-sm animate-in motion-reduce:animate-none zoom-in duration-300" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 16, className: "fill-green-100" })),
     showPassageForm && /* @__PURE__ */ React.createElement(
       "span",
       {
         "data-cloze-passage-form": "true",
-        className: "ms-1 align-middle text-[11px] font-semibold text-green-700 whitespace-nowrap",
+        className: "ms-1 align-middle text-xs font-semibold text-green-700 whitespace-normal",
         title: t("games.fill_blank.passage_form", { word: _passageForm }) || `In the passage: ${_passageForm}`
       },
       "(",
       _passageForm,
       ")"
     ),
-    /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", className: "sr-only" }, status === "error" ? t("games.fill_blank.incorrect") || "Incorrect answer. Try again." : status === "success" ? [
+    /* @__PURE__ */ React.createElement("span", { id: helpId, hidden: true }, sentenceContext ? sentenceContext + " " : "", status !== "success" ? tx("games.fill_blank.enter_tip", "Press Enter to check your answer.") : ""),
+    /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", className: "sr-only" }, status === "success" ? [
       t("games.fill_blank.correct") || "Correct answer.",
       showPassageForm ? t("games.fill_blank.passage_form", { word: _passageForm }) || `In the passage: ${_passageForm}` : ""
     ].filter(Boolean).join(" ") : "")
@@ -925,11 +1032,11 @@ const WordSoundsReviewPanel = ({
     setDeletedWordUndo(null);
     focusReviewDeleteControl(restoredIndex);
   };
-  return /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 bg-black/50 backdrop-blur-sm z-[200] flex items-center justify-center p-2 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-300" }, /* @__PURE__ */ React.createElement("div", { ref: reviewDialogRef, role: "dialog", "aria-modal": "true", "data-ws-review-dialog": "true", "aria-labelledby": "word-sounds-review-title", "aria-describedby": "word-sounds-review-description", tabIndex: -1, onKeyDown: (event) => {
+  return /* @__PURE__ */ React.createElement("div", { role: "presentation", "data-ws-review-backdrop": "true", className: "fixed inset-0 bg-black/50 backdrop-blur-sm z-[200] flex items-center justify-center p-2 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-300 no-print print:hidden" }, /* @__PURE__ */ React.createElement("div", { ref: reviewDialogRef, role: "dialog", "aria-modal": "true", "data-ws-review-dialog": "true", "aria-labelledby": "word-sounds-review-title", "aria-describedby": "word-sounds-review-description", tabIndex: -1, onKeyDown: (event) => {
     const nested = event.target?.closest?.('[role="alertdialog"]');
     if (nested) return;
     trapReviewFocus(event, reviewDialogRef.current, requestBackToSetup);
-  }, className: "bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-4xl w-full max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] overflow-hidden flex flex-col" }, /* @__PURE__ */ React.createElement("div", { "data-ws-review-header": "true", className: "p-4 sm:p-6 border-b bg-gradient-to-r from-pink-700 to-violet-700 text-white flex-shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("h2", { id: "word-sounds-review-title", className: "text-xl sm:text-2xl font-black" }, t("word_sounds.pre_activity_review") || "\u{1F4CB} Pre-Activity Review"), /* @__PURE__ */ React.createElement("div", { className: "relative ml-1 sm:ml-2" }, /* @__PURE__ */ React.createElement(
+  }, className: "bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-4xl w-full max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] overflow-hidden flex flex-col" }, /* @__PURE__ */ React.createElement("div", { "data-ws-review-header": "true", className: "p-4 sm:p-6 border-b bg-gradient-to-r from-pink-700 to-violet-700 text-white flex-shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("h2", { id: "word-sounds-review-title", className: "text-xl sm:text-2xl font-black" }, t("word_sounds.pre_activity_review") || "\u{1F4CB} Pre-Activity Review"), /* @__PURE__ */ React.createElement("div", { "data-mc-sm-ms": "2", className: "relative ms-1 sm:ms-2" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -948,7 +1055,7 @@ const WordSoundsReviewPanel = ({
       className: "min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-white/90 hover:text-white hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-violet-500 text-base"
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2139\uFE0F")
-  ), isCountingGuideOpen && /* @__PURE__ */ React.createElement("div", { id: "word-sounds-counting-guide", role: "note", className: "absolute right-0 sm:left-0 sm:right-auto top-full mt-2 w-[min(18rem,calc(100vw-2rem))] p-3 bg-slate-800 text-white text-xs rounded-lg shadow-xl z-50" }, /* @__PURE__ */ React.createElement("strong", { className: "block mb-1" }, t("word_sounds.phonics_counting_guide_title") || "\u{1F4D6} Phonics Counting Guide"), /* @__PURE__ */ React.createElement("p", { className: "mb-2" }, t("word_sounds.r_controlled_explanation_prefix") || "R-controlled vowels (ar, er, ir, or, ur) are counted as ", /* @__PURE__ */ React.createElement("strong", null, t("word_sounds.single_sounds") || "single sounds"), t("word_sounds.r_controlled_explanation_suffix") || " because the vowel and R blend together."), /* @__PURE__ */ React.createElement("p", { className: "text-slate-200" }, t("word_sounds.r_controlled_example") || 'Example: "star" = 3 sounds (s-t-ar), not 4. This aligns with Orton-Gillingham and Wilson Reading methods.')))), /* @__PURE__ */ React.createElement("p", { id: "word-sounds-review-description", className: "text-sm text-white/95 mt-1 flex items-center gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("span", null, t("word_sounds.review_and_edit_words") || "Review and edit words", " \u2022 ", preloadedWords.length, " ", t("word_sounds.words_ready") || "words ready"), !isLoading && preloadedWords.length > 0 && (() => {
+  ), isCountingGuideOpen && /* @__PURE__ */ React.createElement("div", { id: "word-sounds-counting-guide", role: "note", "data-mc-sm-start": "0", className: "absolute end-0 sm:start-0 sm:end-auto top-full mt-2 w-[min(18rem,calc(100vw-2rem))] p-3 bg-slate-800 text-white text-xs rounded-lg shadow-xl z-50" }, /* @__PURE__ */ React.createElement("strong", { className: "block mb-1" }, t("word_sounds.phonics_counting_guide_title") || "\u{1F4D6} Phonics Counting Guide"), /* @__PURE__ */ React.createElement("p", { className: "mb-2" }, t("word_sounds.r_controlled_explanation_prefix") || "R-controlled vowels (ar, er, ir, or, ur) are counted as ", /* @__PURE__ */ React.createElement("strong", null, t("word_sounds.single_sounds") || "single sounds"), t("word_sounds.r_controlled_explanation_suffix") || " because the vowel and R blend together."), /* @__PURE__ */ React.createElement("p", { className: "text-slate-200" }, t("word_sounds.r_controlled_example") || 'Example: "star" = 3 sounds (s-t-ar), not 4. This aligns with Orton-Gillingham and Wilson Reading methods.')))), /* @__PURE__ */ React.createElement("p", { id: "word-sounds-review-description", className: "text-sm text-white/95 mt-1 flex items-center gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("span", null, t("word_sounds.review_and_edit_words") || "Review and edit words", " \u2022 ", preloadedWords.length, " ", t("word_sounds.words_ready") || "words ready"), !isLoading && preloadedWords.length > 0 && (() => {
     const readyCount = preloadedWords.filter((w) => {
       const st = wordAudioState(w);
       return st === "ready" || st === "teacher";
@@ -1330,7 +1437,7 @@ const WordSoundsReviewPanel = ({
         ), wordAudioState(word) !== "teacher" && (() => {
           const audioState = wordAudioState(word);
           const look = audioState === "ready" ? { icon: "\u2713", tone: "bg-emerald-50 text-emerald-800 border-emerald-200", text: reviewText("review_audio_state_ready", "Ready") } : audioState === "device" ? { icon: "\u{1F4BB}", tone: "bg-amber-50 text-amber-900 border-amber-200", text: reviewText("review_audio_state_device", "Plays on this device; not saved for student devices") } : audioState === "failed" ? { icon: "\u26A0", tone: "bg-red-50 text-red-800 border-red-200", text: reviewText("review_audio_failed_try_again", "Audio failed: try again") } : { icon: "\u25CB", tone: "bg-slate-50 text-slate-700 border-slate-200", text: reviewText("review_audio_state_none", "No audio yet") };
-          return /* @__PURE__ */ React.createElement("span", { "data-ws-audio-state": audioState, className: `inline-flex max-w-[14rem] items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold leading-tight ${look.tone}` }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, look.icon), /* @__PURE__ */ React.createElement("span", null, look.text));
+          return /* @__PURE__ */ React.createElement("span", { "data-ws-audio-state": audioState, className: `inline-flex max-w-[14rem] items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-bold leading-tight ${look.tone}` }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, look.icon), /* @__PURE__ */ React.createElement("span", null, look.text));
         })(), word.phonemes && Array.isArray(word.phonemes) && word.phonemes.length > 0 && /* @__PURE__ */ React.createElement(
           "button",
           {
@@ -1397,7 +1504,8 @@ const WordSoundsReviewPanel = ({
                 disabled: isGeneratingImage(idx) || !_wsImageAiReady,
                 "aria-busy": isGeneratingImage(idx),
                 "aria-label": isGeneratingImage(idx) ? t("word_sounds.generating_image_aria") || "Generating image" : t("common.regenerate_image") || "Regenerate image",
-                className: "absolute -top-2 -right-2 w-6 h-6 bg-white rounded-full min-w-11 min-h-11 shadow-lg flex items-center justify-center opacity-0 group-hover/img:opacity-100 group-focus-within/img:opacity-100 focus:opacity-100 transition-opacity motion-reduce:transition-none border border-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed",
+                "data-mc-end-neg": "2",
+                className: "absolute -top-2 -end-2 w-6 h-6 bg-white rounded-full min-w-11 min-h-11 shadow-lg flex items-center justify-center opacity-0 group-hover/img:opacity-100 group-focus-within/img:opacity-100 focus:opacity-100 transition-opacity motion-reduce:transition-none border border-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed",
                 "data-help-key": "word_sounds_review_image_gen",
                 title: t("common.regenerate_image") || "Regenerate image"
               },
@@ -1550,7 +1658,7 @@ const WordSoundsReviewPanel = ({
           },
           disabled: regeneratingIndex === idx || !_wsTextAiReady,
           "aria-busy": regeneratingIndex === idx,
-          className: `min-h-11 text-[11px] px-3 py-1 rounded-full flex items-center gap-1 font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 disabled:opacity-50 disabled:cursor-not-allowed ${regeneratingIndex === idx ? "bg-slate-100 text-slate-700" : "bg-violet-100 text-violet-800 hover:bg-violet-200"}`,
+          className: `min-h-11 text-xs px-3 py-1 rounded-full flex items-center gap-1 font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 disabled:opacity-50 disabled:cursor-not-allowed ${regeneratingIndex === idx ? "bg-slate-100 text-slate-700" : "bg-violet-100 text-violet-800 hover:bg-violet-200"}`,
           title: t("word_sounds.recheck_phonemes_tooltip") || "Re-check phonemes with Gemini"
         },
         regeneratingIndex === idx ? /* @__PURE__ */ React.createElement("div", { className: "animate-spin motion-reduce:animate-none h-3 w-3 border-2 border-current border-t-transparent rounded-full", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2728"),
@@ -1590,7 +1698,7 @@ const WordSoundsReviewPanel = ({
             },
             onDragEnd: handleDragEnd
           },
-          /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-pink-100 to-violet-100 text-violet-800 font-bold rounded-lg border-2 border-violet-200", title: typeof PHONEME_GUIDE !== "undefined" && PHONEME_GUIDE[phonemeLabel(p)] ? `${PHONEME_GUIDE[phonemeLabel(p)].label} (${PHONEME_GUIDE[phonemeLabel(p)].ipa}) \u2014 ${PHONEME_GUIDE[phonemeLabel(p)].examples}` : phonemeLabel(p) }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 text-xs mr-1", "aria-hidden": "true" }, "\u283F"), phonemeLabel(p), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handlePhonemeReorder(idx, i, i - 1), disabled: i === 0, "aria-label": t("word_sounds.move_phoneme_earlier_aria", { phoneme: phonemeLabel(p) || "phoneme" }) || `Move ${phonemeLabel(p) || "phoneme"} earlier`, className: "min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700", title: t("word_sounds.move_earlier") || "Move earlier" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25C0")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handlePhonemeReorder(idx, i, i + 1), disabled: i === (word.phonemes || []).length - 1, "aria-label": t("word_sounds.move_phoneme_later_aria", { phoneme: phonemeLabel(p) || "phoneme" }) || `Move ${phonemeLabel(p) || "phoneme"} later`, className: "min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700", title: t("word_sounds.move_later") || "Move later" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25B6")), /* @__PURE__ */ React.createElement(
+          /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-pink-100 to-violet-100 text-violet-800 font-bold rounded-lg border-2 border-violet-200", title: typeof PHONEME_GUIDE !== "undefined" && PHONEME_GUIDE[phonemeLabel(p)] ? `${PHONEME_GUIDE[phonemeLabel(p)].label} (${PHONEME_GUIDE[phonemeLabel(p)].ipa}) \u2014 ${PHONEME_GUIDE[phonemeLabel(p)].examples}` : phonemeLabel(p) }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 text-xs me-1", "aria-hidden": "true" }, "\u283F"), phonemeLabel(p), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handlePhonemeReorder(idx, i, i - 1), disabled: i === 0, "aria-label": t("word_sounds.move_phoneme_earlier_aria", { phoneme: phonemeLabel(p) || "phoneme" }) || `Move ${phonemeLabel(p) || "phoneme"} earlier`, className: "min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700", title: t("word_sounds.move_earlier") || "Move earlier" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25C0")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handlePhonemeReorder(idx, i, i + 1), disabled: i === (word.phonemes || []).length - 1, "aria-label": t("word_sounds.move_phoneme_later_aria", { phoneme: phonemeLabel(p) || "phoneme" }) || `Move ${phonemeLabel(p) || "phoneme"} later`, className: "min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700", title: t("word_sounds.move_later") || "Move later" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25B6")), /* @__PURE__ */ React.createElement(
             "button",
             {
               type: "button",
@@ -1607,7 +1715,7 @@ const WordSoundsReviewPanel = ({
           const a = Array.isArray(p) ? p : p?.phonemes && Array.isArray(p.phonemes) ? p.phonemes : [];
           return a.length === 0;
         })() && /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 text-sm italic" }, t("word_sounds.no_phonemes_hint") || 'No phonemes - click "Add Sound" to build')
-      ), showPhonemeBank === idx && /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 border-2 border-slate-200 rounded-xl p-3 mt-2 animate-in motion-reduce:animate-none slide-in-from-top-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-2 gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 italic" }, t("word_sounds.phoneme_bank_hover_hint") || "\u{1F4A1} Hover any sound for teaching tips"), /* @__PURE__ */ React.createElement("div", { className: "inline-flex rounded-lg border border-slate-300 overflow-hidden text-[11px] font-bold shrink-0", role: "group", "aria-label": t("word_sounds.bank_label_mode") || "Sound label style" }, /* @__PURE__ */ React.createElement(
+      ), showPhonemeBank === idx && /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 border-2 border-slate-200 rounded-xl p-3 mt-2 animate-in motion-reduce:animate-none slide-in-from-top-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-2 gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 italic" }, t("word_sounds.phoneme_bank_hover_hint") || "\u{1F4A1} Hover any sound for teaching tips"), /* @__PURE__ */ React.createElement("div", { className: "inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs font-bold shrink-0", role: "group", "aria-label": t("word_sounds.bank_label_mode") || "Sound label style" }, /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -1624,7 +1732,7 @@ const WordSoundsReviewPanel = ({
           onClick: () => setBankLabelModePersist("letters"),
           "aria-pressed": bankLabelMode === "letters",
           title: t("word_sounds.bank_show_letters") || "Show the letters (graphemes) first",
-          className: `min-h-11 px-3 py-1 border-l border-slate-300 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 ${bankLabelMode === "letters" ? "bg-pink-700 text-white" : "bg-white text-slate-700 hover:bg-pink-50"}`
+          className: `min-h-11 px-3 py-1 border-s border-slate-300 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 ${bankLabelMode === "letters" ? "bg-pink-700 text-white" : "bg-white text-slate-700 hover:bg-pink-50"}`
         },
         t("word_sounds.bank_letters_btn") || "Aa letters"
       ))), Object.entries(PHONEME_BANK).map(([category, phonemes]) => /* @__PURE__ */ React.createElement("div", { key: category, className: "mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase mb-1", title: category === "Consonants" ? "Single consonant sounds \u2014 pair voiced (b,d,g) with unvoiced (p,t,k)" : category === "Vowels (Short)" ? "Quick vowel sounds \u2014 cat, pet, sit, hot, cup, book" : category === "Vowels (Long)" ? "Longer vowel sounds \u2014 see, moon, cue, saw + vowel teams ai, ea, oa" : category === "Digraphs" ? "Two letters that make ONE sound \u2014 sh, ch, th, wh, ng" : category === "R-Controlled" ? "Bossy R changes the vowel sound \u2014 ar, er, ir, or, ur, air, ear" : category === "Diphthongs" ? "Vowel sounds that glide \u2014 ay (day), ie (tie), ow (cow), oy (boy)" : category }, category), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, (Array.isArray(phonemes) ? phonemes : []).map((p) => {
@@ -1646,7 +1754,7 @@ const WordSoundsReviewPanel = ({
             type: "button",
             "aria-label": (typeof PHONEME_GUIDE !== "undefined" && PHONEME_GUIDE[p] ? PHONEME_GUIDE[p].label : _ipaLabel) + " \u2014 " + (t("common.play_tts") || "Play sound"),
             onClick: () => onPlayAudio && onPlayAudio(p),
-            className: "min-w-11 min-h-11 px-2 py-1 bg-slate-100 hover:bg-pink-200 text-slate-700 hover:text-pink-800 transition-colors motion-reduce:transition-none border-r border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700",
+            className: "min-w-11 min-h-11 px-2 py-1 bg-slate-100 hover:bg-pink-200 text-slate-700 hover:text-pink-800 transition-colors motion-reduce:transition-none border-e border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700",
             title: typeof PHONEME_GUIDE !== "undefined" && PHONEME_GUIDE[p] ? `\u{1F50A} ${PHONEME_GUIDE[p].label} (${PHONEME_GUIDE[p].ipa}) \u2014 ${PHONEME_GUIDE[p].examples}` : `Play the ${_ipaLabel} sound`
           },
           /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50A}")
@@ -1663,7 +1771,7 @@ const WordSoundsReviewPanel = ({
             title: _addTitle
           },
           /* @__PURE__ */ React.createElement("span", { className: bankLabelMode === "ipa" ? "text-sm font-bold text-slate-800" : "text-sm font-mono text-slate-800" }, _lead),
-          /* @__PURE__ */ React.createElement("span", { className: bankLabelMode === "ipa" ? "text-[10px] font-mono text-slate-600 mt-0.5" : "text-[10px] text-slate-600 mt-0.5" }, _caption)
+          /* @__PURE__ */ React.createElement("span", { className: bankLabelMode === "ipa" ? "text-xs font-mono text-slate-600 mt-0.5" : "text-xs text-slate-600 mt-0.5" }, _caption)
         ), _hasDetails && /* @__PURE__ */ React.createElement(
           "button",
           {
@@ -1671,11 +1779,11 @@ const WordSoundsReviewPanel = ({
             onClick: () => setExpandedBankKey(_isExp ? null : _bankKey),
             "aria-expanded": _isExp,
             "aria-label": (t("word_sounds.bank_show_spellings") || "Show spellings for") + " " + _ipaLabel,
-            className: "min-w-11 min-h-11 px-1.5 py-1 bg-slate-50 hover:bg-pink-100 text-slate-700 hover:text-pink-800 transition-colors motion-reduce:transition-none border-l border-slate-300 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700",
+            className: "min-w-11 min-h-11 px-1.5 py-1 bg-slate-50 hover:bg-pink-100 text-slate-700 hover:text-pink-800 transition-colors motion-reduce:transition-none border-s border-slate-300 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700",
             title: t("word_sounds.bank_show_spellings") || "Show the letters that spell this sound"
           },
           /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, _isExp ? "\u25B4" : "\u22EF")
-        )), _isExp && /* @__PURE__ */ React.createElement("div", { className: "mt-1 mb-1 px-2.5 py-2 bg-white border border-pink-200 rounded-lg text-[11px] text-slate-700 max-w-[240px]" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-pink-800" }, _ipaLabel), _disp.keyWord || _teachEntry && _teachEntry.key ? /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, " \xB7 as in ", _disp.keyWord || _teachEntry.key) : null, Array.isArray(_disp.graphemes) && _disp.graphemes.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mt-0.5 flex flex-wrap gap-1" }, _disp.graphemes.map((g, gi) => /* @__PURE__ */ React.createElement("span", { key: gi, className: "px-1.5 py-0.5 bg-slate-100 rounded font-mono text-slate-700" }, g))), _teachEntry && _teachEntry.say && /* @__PURE__ */ React.createElement("p", { "data-ws-bank-teach-tip": p, className: "mt-1.5 text-xs text-slate-700 leading-snug" }, _teachEntry.say), _canTeach && /* @__PURE__ */ React.createElement(
+        )), _isExp && /* @__PURE__ */ React.createElement("div", { className: "mt-1 mb-1 px-2.5 py-2 bg-white border border-pink-200 rounded-lg text-xs text-slate-700 max-w-[240px]" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-pink-800" }, _ipaLabel), _disp.keyWord || _teachEntry && _teachEntry.key ? /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, " \xB7 as in ", _disp.keyWord || _teachEntry.key) : null, Array.isArray(_disp.graphemes) && _disp.graphemes.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mt-0.5 flex flex-wrap gap-1" }, _disp.graphemes.map((g, gi) => /* @__PURE__ */ React.createElement("span", { key: gi, className: "px-1.5 py-0.5 bg-slate-100 rounded font-mono text-slate-700" }, g))), _teachEntry && _teachEntry.say && /* @__PURE__ */ React.createElement("p", { "data-ws-bank-teach-tip": p, className: "mt-1.5 text-xs text-slate-700 leading-snug" }, _teachEntry.say), _canTeach && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
@@ -1882,7 +1990,7 @@ const WordSoundsReviewPanel = ({
           },
           playingAudioKey === `${idx}-ct-${line.key}` ? /* @__PURE__ */ React.createElement("div", { className: "animate-spin motion-reduce:animate-none h-4 w-4 border-2 border-current border-t-transparent rounded-full", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50A}")
         )))));
-      })(), /* @__PURE__ */ React.createElement("div", { hidden: !reviewsActivity("manipulation"), "data-ws-review-part": "manipulation" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-2" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-amber-700 uppercase tracking-wider block" }, t("word_sounds.sound_swap_label") || "Sound Swap (Manipulation Activity)"), word.manipulationTask?.type && /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300" }, word.manipulationTask.type)), word.manipulationTask ? /* @__PURE__ */ React.createElement("div", { className: "space-y-2 p-3 bg-amber-50 border-2 border-amber-200 rounded-lg" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-[10px] font-bold text-amber-900 uppercase tracking-wider block mb-1" }, t("word_sounds.instruction_label") || "Instruction (spoken to student)"), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
+      })(), /* @__PURE__ */ React.createElement("div", { hidden: !reviewsActivity("manipulation"), "data-ws-review-part": "manipulation" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-2" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-amber-700 uppercase tracking-wider block" }, t("word_sounds.sound_swap_label") || "Sound Swap (Manipulation Activity)"), word.manipulationTask?.type && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300" }, word.manipulationTask.type)), word.manipulationTask ? /* @__PURE__ */ React.createElement("div", { className: "space-y-2 p-3 bg-amber-50 border-2 border-amber-200 rounded-lg" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-amber-900 uppercase tracking-wider block mb-1" }, t("word_sounds.instruction_label") || "Instruction (spoken to student)"), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
         "input",
         {
           "aria-label": t("word_sounds.sound_swap_instruction_aria") || "Sound Swap instruction",
@@ -1912,7 +2020,7 @@ const WordSoundsReviewPanel = ({
           title: t("word_sounds.preview_instruction_tooltip") || "Preview instruction"
         },
         playingAudioKey === `${idx}-manip-instruction` ? /* @__PURE__ */ React.createElement("div", { className: "animate-spin motion-reduce:animate-none h-4 w-4 border-2 border-current border-t-transparent rounded-full", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50A}")
-      ))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-[10px] font-bold text-amber-900 uppercase tracking-wider block mb-1" }, t("word_sounds.answer_distractors_label") || "Answer (correct) + Distractors"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
+      ))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-amber-900 uppercase tracking-wider block mb-1" }, t("word_sounds.answer_distractors_label") || "Answer (correct) + Distractors"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
         "input",
         {
           "aria-label": t("word_sounds.correct_answer_aria") || "Correct answer",
@@ -2150,7 +2258,7 @@ const WordSoundsReviewPanel = ({
             className: "min-w-11 min-h-11 px-3 py-1.5 bg-yellow-400 text-yellow-900 rounded-lg hover:bg-yellow-500 disabled:opacity-50 disabled:cursor-not-allowed font-bold text-xs transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-800 flex items-center justify-center"
           },
           isGeneratingImage(idx) ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 12, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Send, { size: 12, "aria-hidden": "true" })
-        )), /* @__PURE__ */ React.createElement("span", { className: "text-[11px] text-slate-700 italic" }, t("word_sounds.nano_mode_hint") || '\u2728 Nano Mode: Type custom edits like "make it blue" or "add a hat"'))));
+        )), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-700 italic" }, t("word_sounds.nano_mode_hint") || '\u2728 Nano Mode: Type custom edits like "make it blue" or "add a hat"'))));
       })()))
     )));
   })()), /* @__PURE__ */ React.createElement("div", { "data-ws-review-footer": "true", className: "p-3 sm:p-4 border-t bg-slate-50 flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center gap-3 flex-shrink-0" }, /* @__PURE__ */ React.createElement(
@@ -2177,7 +2285,7 @@ const WordSoundsReviewPanel = ({
     /* @__PURE__ */ React.createElement(Play, { size: 18, "aria-hidden": "true" }),
     " ",
     t("word_sounds.start_activity") || "Start Activity"
-  )))), showProbeEndConfirm && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-[220] bg-black/70 flex items-center justify-center p-4" }, /* @__PURE__ */ React.createElement("div", { ref: probeConfirmRef, "data-probe-confirm-dialog": "true", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "probe-end-title", "aria-describedby": "probe-end-message", tabIndex: -1, onKeyDown: (event) => {
+  )))), showProbeEndConfirm && /* @__PURE__ */ React.createElement("div", { role: "presentation", "data-probe-confirm-backdrop": "true", className: "fixed inset-0 z-[220] bg-black/70 flex items-center justify-center p-4 no-print print:hidden" }, /* @__PURE__ */ React.createElement("div", { ref: probeConfirmRef, "data-probe-confirm-dialog": "true", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "probe-end-title", "aria-describedby": "probe-end-message", tabIndex: -1, onKeyDown: (event) => {
     event.stopPropagation();
     trapReviewFocus(event, probeConfirmRef.current, () => setShowProbeEndConfirm(false));
   }, className: "w-full max-w-sm rounded-2xl border-2 border-amber-300 bg-white p-6 shadow-2xl" }, /* @__PURE__ */ React.createElement("h3", { id: "probe-end-title", className: "text-lg font-black text-slate-900" }, t("word_sounds.end_probe_title") || "End probe early?"), /* @__PURE__ */ React.createElement("p", { id: "probe-end-message", className: "mt-2 text-sm text-slate-700" }, t("word_sounds.end_probe_message") || "Current probe progress will be lost."), /* @__PURE__ */ React.createElement("div", { className: "mt-5 flex justify-end gap-2" }, /* @__PURE__ */ React.createElement("button", { ref: probeCancelRef, "data-probe-confirm-cancel": "true", type: "button", onClick: () => setShowProbeEndConfirm(false), className: "min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700" }, t("word_sounds.continue_probe") || "Continue probe"), /* @__PURE__ */ React.createElement("button", { "data-probe-confirm-end": "true", type: "button", onClick: () => {
@@ -2195,6 +2303,7 @@ function _ensureMiscComponentsA11yCss() {
     '[data-ws-review-dialog="true"] button:focus-visible,[data-ws-review-dialog="true"] a:focus-visible,[data-ws-review-dialog="true"] input:focus-visible,[data-ws-review-dialog="true"] select:focus-visible,[data-ws-review-dialog="true"] textarea:focus-visible,[data-ws-review-dialog="true"] summary:focus-visible,[data-probe-confirm-dialog="true"] button:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}',
     '@media (forced-colors: active){[data-ws-review-dialog="true"] button:focus-visible,[data-ws-review-dialog="true"] a:focus-visible,[data-ws-review-dialog="true"] input:focus-visible,[data-ws-review-dialog="true"] select:focus-visible,[data-ws-review-dialog="true"] textarea:focus-visible,[data-ws-review-dialog="true"] summary:focus-visible,[data-probe-confirm-dialog="true"] button:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}',
     '@media (prefers-reduced-motion: reduce){[data-ws-review-dialog="true"],[data-ws-review-dialog="true"] *,[data-ws-review-dialog="true"] *::before,[data-ws-review-dialog="true"] *::after,[data-probe-confirm-dialog="true"],[data-probe-confirm-dialog="true"] *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}',
+    '@media print{[data-ws-review-backdrop="true"],[data-ws-review-dialog="true"],[data-probe-confirm-backdrop="true"],[data-probe-confirm-dialog="true"]{display:none !important;}}',
     /* Generic Reading Themes (warm, sepia, blue, green, rose, dyslexia, dim) */
     ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) :where([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) { background-color: var(--allo-rt-bg, #fff1e6) !important; color: var(--allo-rt-fg, #432714) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; }',
     ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] [data-ws-review-header="true"] { background-image: none !important; background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; color: var(--allo-rt-fg, #432714) !important; border-bottom-color: var(--allo-rt-border, #a85b2f) !important; }',
@@ -2281,9 +2390,19 @@ function _ensureMiscComponentsA11yCss() {
     ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"] [data-help-key="word_sounds_review_start"], [data-ws-review-dialog="true"] [data-ws-review-fix-all="true"]:not(:disabled), [data-probe-confirm-dialog="true"] [data-probe-confirm-end="true"]) span { color: #000000 !important; }',
     ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] :is(input, select, textarea) { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
     ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] :is(input, textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }',
-    ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) :focus-visible { outline: 3px solid #00ffff !important; outline-offset: 2px !important; }'
+    ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) :focus-visible { outline: 3px solid #00ffff !important; outline-offset: 2px !important; }',
+    '[data-mc-end-neg="2"]{inset-inline-end:-0.5rem;}',
+    '@media (min-width:640px){[data-mc-sm-ms="2"]{margin-inline-start:0.5rem;}[data-mc-sm-start="0"]{inset-inline-start:0;inset-inline-end:auto;}}',
+    ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:is(:disabled,[aria-disabled="true"]) { background-color: #0f172a !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }',
+    ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:is(:disabled,[aria-disabled="true"]) * { color: #cbd5e1 !important; }',
+    ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:is(:disabled,[aria-disabled="true"]), :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:is(:disabled,[aria-disabled="true"]):hover { background-color: #000000 !important; background-image: none !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }',
+    ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:is(:disabled,[aria-disabled="true"]) *, :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:is(:disabled,[aria-disabled="true"]):hover * { color: #e2e8f0 !important; }'
   ].join("\n");
   document.head.appendChild(st);
+}
+try {
+  _ensureMiscComponentsA11yCss();
+} catch (_) {
 }
 const DictationButton = ({ onTranscript, language, disabled = false, label, stopLabel, className = "", t }) => {
   const [listening, setListening] = React.useState(false);

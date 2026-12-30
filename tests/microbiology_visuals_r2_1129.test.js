@@ -7,6 +7,7 @@
 // same file against the pre-round-2 copy, where these tests fail (no protist / calendar / nitrogen figures,
 // 5 px biofilm text, 3-4 px map labels, evenly spaced "log" dots).
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -245,9 +246,7 @@ describe('biofilm picture: phone-sized, readable, and exactly one circle per cel
 describe('Snow map: readable labels and a key, with the same generated markers', () => {
   function snowFrom(file) {
     const source = fs.readFileSync(file, 'utf8');
-    const start = source.indexOf('  function SnowCholeraMap(props)');
-    const end = source.indexOf('  // \u2500\u2500 3. VIRTUAL MICROSCOPE', start);
-    return new Function('R', 'hh', 'microInkFor', '__alloMBT', source.slice(start, end) + '\nreturn SnowCholeraMap;')(React, React.createElement, (v) => v, (_k, fb) => fb);
+    return new Function('R', 'hh', 'microInkFor', '__alloMBT', sliceBetween(source, '  function SnowCholeraMap(props)', '  // \u2500\u2500 3. VIRTUAL MICROSCOPE', { file, label: 'SnowCholeraMap' }) + '\nreturn SnowCholeraMap;')(React, React.createElement, (v) => v, (_k, fb) => fb);
   }
   function render(Component) {
     const container = document.createElement('div'); document.body.appendChild(container);

@@ -382,6 +382,19 @@
     "inquiry_presets_group": "Psychometric benchmark presets",
     "preset_clinical_battery": "Clinical Battery (r=.95, SEM=3.5)",
     "preset_screening_tool": "Screening Tool (r=.80, SEM=6.5)",
-    "preset_low_reliability": "Low-Reliability Quiz (r=.60, SEM=9.5)"
+    "preset_low_reliability": "Low-Reliability Quiz (r=.60, SEM=9.5)",
+    "study_2d": "2D interval",
+    "study_3d": "3D CI bell curve",
+    "study_compare": "Compare",
+    "study_views": "Confidence interval views",
+    "study_leg_obs": "Observed score",
+    "study_leg_ci": "95% CI band",
+    "study_leg_avg": "Average band (85–115)",
+    "back_to_overview": "Back to overview",
+    "a11y_back_to_aria": "Back to {label}",
+    "a11y_back_prev": "previous",
+    "a11y_net_graph_aria": "Network graph centered on {root} with {direct} direct neighbors and {twoHops} 2-hop neighbors",
+    "a11y_node_root_aria": "{title} (root — open detail)",
+    "a11y_node_reroot_aria": "{title} (select to re-root the network here)"
   }
 }

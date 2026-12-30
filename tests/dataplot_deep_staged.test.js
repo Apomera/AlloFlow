@@ -1,14 +1,15 @@
 // Data Plot, stage D (independent bug hunt, 2026-11-04). Each block pins one confirmed defect;
 // every expected value comes from an independent reference in this file, never the tool's own code.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { FILE, setup, teardown, mount, click, flush, setValue, pts, M, React } from './dataplot_deep_helpers.js';
 
 const src = fs.readFileSync(FILE, 'utf8');
 // The render-scope statistics block, sliced as tests/math_review_geodata_dataplot_stats.test.js does.
 function stats(points, regressionType) {
-  const start = src.indexOf('var n = visiblePoints.length;');
-  const end = src.indexOf('// ── Undo System ──', start);
+  const start = indexOfOrThrow(src, 'var n = visiblePoints.length;');
+  const end = indexOfOrThrow(src, '// ── Undo System ──', { from: start });
   // eslint-disable-next-line no-new-func
   return new Function('visiblePoints', 'allX', 'allY', 'regressionType', 'predX',
     src.slice(start, end) + '\nreturn { quadA: quadA, quadB: quadB, quadC: quadC, quadR2: quadR2, expR2: expR2, slope: slope, r2: r2 };'

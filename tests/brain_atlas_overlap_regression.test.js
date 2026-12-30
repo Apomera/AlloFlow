@@ -32,13 +32,4 @@ describe('Brain Atlas diagram overlap regressions', () => {
     expect(flatten(stage).some(el => el.props?.['data-brainatlas-3d-section-labels'])).toBe(false);
   });
 
-  it('moves the neurotransmitter mitochondria and truncates the drug note into dedicated lanes', () => {
-    const source = readSource();
-
-    expect(source).toContain('var mitochondriaX = W * 0.80, mitochondriaY = H * 0.255;');
-    expect(source).toContain('ctx.fillText(\'Mitochondria\', mitochondriaX, mitochondriaY + H * 0.042);');
-    expect(source).toContain('var safeMechText = brainAtlasEllipsizeCanvasText(mechText, mechMaxW - 16);');
-    expect(source).toContain('var mechW = Math.min(mechMaxW, ctx.measureText(safeMechText).width + 16);');
-    expect(source).toContain("ctx.fillText(safeMechText, W * 0.5, banY + banH + 12);");
-  });
 });

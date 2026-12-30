@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -169,11 +170,15 @@ describe('Phase 13 Wave 3 — Zero-clutter WCAG 2.2 AA & UX fixes', () => {
 
     for (const host of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
       const h = read(host);
-      // i18n-wrapped labels (0a7ad5f051)
+      // i18n-wrapped labels (0a7ad5f051); TeacherDashboard migrated to renderGatedView(..., { accessibleModal: true })
       expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('output.word_sounds_studio') || 'Word Sounds'}`);
       expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('submit.panel_title') || 'Submit Panel'}`);
       expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('roster.panel_title') || 'Roster Panel'}`);
-      expect(h, host).toContain(`role="dialog" aria-modal="true" aria-label={t('dashboard.teacher_dashboard') || 'Teacher Dashboard'}`);
+      const hasInlineTeacherDialog = h.includes(`role="dialog" aria-modal="true" aria-label={t('dashboard.teacher_dashboard') || 'Teacher Dashboard'}`);
+      const hasGatedTeacherDialog = /renderGatedView\([^;]*'TeacherDashboard'[^;]*t\('dashboard\.teacher_dashboard'\)\s*\|\|\s*'Teacher Dashboard'[^;]*accessibleModal:\s*true/.test(h)
+        && h.includes("role={accessibleModal ? 'dialog' : 'status'}")
+        && h.includes("aria-modal={accessibleModal ? true : undefined}");
+      expect(hasInlineTeacherDialog || hasGatedTeacherDialog, `${host}: TeacherDashboard accessible modal dialog`).toBe(true);
     }
   });
 });
@@ -237,9 +242,9 @@ describe('Phase 13 Delivery — 4-way mirror & 3-host SRI parity', () => {
     const ANCHOR = 'const _alloBrowserDeliveryManifest = (() => {\n  const manifest = ';
     for (const host of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
       const src = read(host);
-      const start = src.indexOf(ANCHOR);
+      const start = indexOfOrThrow(src, ANCHOR);
       const jsonStart = start + ANCHOR.length;
-      const lineEnd = src.indexOf(';\n', jsonStart);
+      const lineEnd = indexOfOrThrow(src, ';\n', { from: jsonStart });
       const manifest = JSON.parse(src.slice(jsonStart, lineEnd));
       const { releaseId, ...body } = manifest;
       expect(crypto.createHash('sha256').update(canonical(body)).digest('hex'), host).toBe(releaseId);

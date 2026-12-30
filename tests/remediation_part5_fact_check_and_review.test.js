@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -417,9 +418,7 @@ describe('Part 5 — Fact-check flags, human review sign-off, standalone REVIEW-
 
         // _neutralizeForAuditFrame replaces incoming script-src 'none' CSP so axe-core can audit reviewed/standalone HTML
         const dpSrc = readFileSync(resolve(ROOT, 'doc_pipeline_source.jsx'), 'utf8');
-        const ns = dpSrc.indexOf('const _neutralizeForAuditFrame = (html) => {');
-        const ne = dpSrc.indexOf('\n  };', ns) + 4;
-        const neutralize = new Function('DOMParser', dpSrc.slice(ns, ne) + '\nreturn _neutralizeForAuditFrame;')(dom.window.DOMParser);
+        const neutralize = new Function('DOMParser', sliceBetween(dpSrc, 'const _neutralizeForAuditFrame = (html) => {', '\n  };', { file: 'doc_pipeline_source.jsx' }) + '\n  };\nreturn _neutralizeForAuditFrame;')(dom.window.DOMParser);
         const reviewedWithCsp = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\';"><title>Reviewed</title></head><body><main><h1>Hello</h1></main></body></html>';
         const neutralized = neutralize(reviewedWithCsp);
         expect((neutralized.match(/http-equiv="Content-Security-Policy"/gi) || []).length).toBe(1);

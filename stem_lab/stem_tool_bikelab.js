@@ -35,6 +35,37 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
     document.head.appendChild(st);
   })();
 
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-bikelab-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-bikelab-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="bikeLab"]', '.bikelab-root'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.bikelab-canvas-shell,.bikelab-control-card)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   // Detect prefers-reduced-motion at module load — used to gate canvas-level
   // cosmetic motion (rotating pedal crank, particle emitters) for vestibular-
   // sensitive users. The simulation itself still runs; only purely decorative
@@ -65,7 +96,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
     st.textContent = [
       '.bikelab-sandbox-grid{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr);gap:12px}',
       '.bikelab-ride-pad{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}','.bikelab-root .bikelab-ride-pad button{min-height:56px}','.bikelab-root input[type=range]{min-height:44px}','.bikelab-root summary{min-height:44px;display:flex;align-items:center;gap:8px}','.bikelab-root summary::before{content:"▸";display:inline-block}','.bikelab-root details[open]>summary::before{content:"▾"}','.bikelab-root summary::-webkit-details-marker{display:none}',
-      '.bikelab-sandbox-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:12px;align-items:start}',
+      '.bikelab-sandbox-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(min(100%,280px),1fr);gap:12px;align-items:start}',
       '.bikelab-sandbox-main input[type=range]:disabled{opacity:.55;cursor:not-allowed}',
       '.bikelab-ride-focus-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:12px}',
       '.bikelab-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}',
@@ -117,7 +148,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
       '.bikelab-root button:is(.bg-slate-100,.bg-slate-200,.bg-violet-100):not(.border):not(.border-2){border:2px solid #64748b}',
       '.bikelab-root button.border-cyan-500{border-color:#0e7490}',
       '.theme-contrast .bikelab-root button.bikelab-fs-btn{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
-      '@media(max-width:920px){.bikelab-sandbox-grid,.bikelab-sandbox-main,.bikelab-ride-focus-grid{grid-template-columns:1fr!important}.bikelab-metric-grid{grid-template-columns:1fr!important}.bikelab-canvas-shell{padding:6px!important}.bikelab-canvas-toolbar{justify-content:flex-start!important}.bikelab-hero-deck{padding:16px!important}}'
+      '@media(max-width:920px){.bikelab-sandbox-grid,.bikelab-sandbox-main,.bikelab-ride-focus-grid{grid-template-columns:1fr!important}.bikelab-metric-grid{grid-template-columns:1fr!important}.bikelab-canvas-shell{padding:6px!important}.bikelab-canvas-toolbar{justify-content:flex-start!important}.bikelab-hero-deck{padding:16px!important}}',
+      '@media print{.bikelab-root :is(button,[role="tablist"],input[type="range"],.bikelab-canvas-toolbar){display:none!important}.bikelab-root,.bikelab-root *{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}.bikelab-root :is(canvas,svg,table){break-inside:avoid;max-width:100%}}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -632,12 +664,29 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
     var w = Math.max(300, Math.round(shownPx)), narrow = w < 560;
     return { w: w, h: Math.round(w * (narrow ? narrowRatio : wideH / wideW)), narrow: narrow };
   }
+  function clampBikeDpr(rawDpr) {
+    var v = Number(rawDpr);
+    return Math.max(1, Math.min(2.5, Number.isFinite(v) && v > 0 ? v : 1));
+  }
   function fitCanvasLogical(cvs, wideW, wideH, narrowRatio) {
     var shown = 0;
     try { shown = cvs.getBoundingClientRect().width; } catch (e) { shown = 0; }
     var size = canvasLogicalSize(shown, wideW, wideH, narrowRatio);
-    if (window.StemLab && window.StemLab.setupHiDPI) window.StemLab.setupHiDPI(cvs, size.w, size.h);
-    else if (cvs.width !== size.w || cvs.height !== size.h) { cvs.width = size.w; cvs.height = size.h; }
+    var dpr = clampBikeDpr(typeof window !== 'undefined' ? window.devicePixelRatio : 1);
+    if (window.StemLab && window.StemLab.setupHiDPI) {
+      window.StemLab.setupHiDPI(cvs, size.w, size.h);
+      if (cvs._dpr && (cvs._dpr > 2.5 || cvs._dpr < 1)) {
+        cvs.width = Math.round(size.w * dpr);
+        cvs.height = Math.round(size.h * dpr);
+        cvs._dpr = dpr;
+      }
+    } else {
+      var targetW = Math.round(size.w * dpr);
+      var targetH = Math.round(size.h * dpr);
+      if (cvs.width !== targetW || cvs.height !== targetH) { cvs.width = targetW; cvs.height = targetH; }
+      if (dpr !== 1) cvs._dpr = dpr;
+    }
+    try { if (typeof cvs.setAttribute === 'function') cvs.setAttribute('data-bikelab-dpr', String(clampBikeDpr(cvs._dpr || dpr))); } catch (e) {}
     try { if (cvs.style) cvs.style.aspectRatio = size.w + ' / ' + size.h; } catch (e) { /* keep the drawing even if the style cannot be set */ }
     return size;
   }
@@ -804,18 +853,21 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
       if (hasPhys && isAnodized && !isMatte) {
         mat = applyBikeSheenShader(new THREE.MeshPhysicalMaterial({
           color: p.color, roughness: 0.22, metalness: 0.74,
-          clearcoat: 0.92, clearcoatRoughness: 0.10
+          clearcoat: 0.92, clearcoatRoughness: 0.10, envMapIntensity: 1.15
         }), 'anodized');
       } else if (hasPhys && isAlloy && !isMatte) {
         mat = applyBikeSheenShader(new THREE.MeshPhysicalMaterial({
           color: p.color, roughness: 0.20, metalness: 0.88,
-          clearcoat: 0.45, clearcoatRoughness: 0.18
+          clearcoat: 0.45, clearcoatRoughness: 0.18, envMapIntensity: 1.2
         }), 'alloy');
       } else {
+        var isRubber = pid === 'tires' || pid === 'tire' || pid === 'grips';
+        var isChrome = pid === 'spokes' || pid === 'hubs' || pid === 'hub' || pid === 'chain';
         mat = new THREE.MeshStandardMaterial({
           color: p.color,
-          roughness: isMatte ? 0.82 : (isAlloy ? 0.24 : 0.46),
-          metalness: isMatte ? 0.06 : (isAlloy ? 0.84 : 0.45)
+          roughness: isRubber ? 0.86 : (isMatte ? 0.74 : (isChrome ? 0.16 : (isAlloy ? 0.24 : (isAnodized ? 0.26 : 0.44)))),
+          metalness: isRubber ? 0.04 : (isMatte ? 0.08 : (isChrome ? 0.92 : (isAlloy ? 0.86 : (isAnodized ? 0.72 : 0.42)))),
+          envMapIntensity: isMatte ? 0.65 : 1.15
         });
         if (!isMatte && (isAnodized || isAlloy)) applyBikeSheenShader(mat, isAnodized ? 'anodized' : 'alloy');
       }
@@ -2191,7 +2243,471 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
   // SECTION 4: REGISTER TOOL & TOP-LEVEL RENDER
   // ─────────────────────────────────────────────────────────
 
-  window.StemLab.registerTool('bikeLab', { color: 'emerald',
+  // ── Pure Drivetrain Cadence-Torque-Power & Climb Force-Balance Engine (Wave 7) ──
+  var BIKE_CLIMB_G = 9.80665;
+  var BIKE_CLIMB_RHO = 1.225;
+  var BIKE_CRANK_LEN_M = 0.1725;
+  var BIKE_INCHES_PER_M = 39.37007874;
+
+  function computeBikeClimbPhysics(input) {
+    var cfg = input && typeof input === 'object' ? input : {};
+    var massKg = Math.max(20, Math.min(250, Number.isFinite(Number(cfg.massKg)) ? Number(cfg.massKg) : 80));
+    var gradePct = Math.max(-25, Math.min(35, Number.isFinite(Number(cfg.gradePct)) ? Number(cfg.gradePct) : 6));
+    var speedMs = Math.max(0, Math.min(35, Number.isFinite(Number(cfg.speedMs)) ? Number(cfg.speedMs) : 4.5));
+    var windMs = Math.max(-25, Math.min(25, Number.isFinite(Number(cfg.windMs)) ? Number(cfg.windMs) : 0));
+    var crr = Math.max(0.001, Math.min(0.05, Number.isFinite(Number(cfg.crr)) ? Number(cfg.crr) : 0.005));
+    var cda = Math.max(0.15, Math.min(1.5, Number.isFinite(Number(cfg.cda)) ? Number(cfg.cda) : 0.38));
+    var chainring = Math.max(20, Math.min(64, Number.isFinite(Number(cfg.chainring)) ? Number(cfg.chainring) : 34));
+    var cog = Math.max(9, Math.min(56, Number.isFinite(Number(cfg.cog)) ? Number(cfg.cog) : 28));
+    var wheelDiamM = Math.max(0.35, Math.min(0.85, Number.isFinite(Number(cfg.wheelDiamM)) ? Number(cfg.wheelDiamM) : 0.68));
+    var crankLenM = Math.max(0.13, Math.min(0.20, Number.isFinite(Number(cfg.crankLenM)) ? Number(cfg.crankLenM) : BIKE_CRANK_LEN_M));
+    var rho = Number.isFinite(Number(cfg.rho)) && Number(cfg.rho) > 0 ? Number(cfg.rho) : BIKE_CLIMB_RHO;
+
+    var thetaRad = Math.atan(gradePct / 100);
+    var vRel = speedMs + windMs;
+    var gravityForceN = massKg * BIKE_CLIMB_G * Math.sin(thetaRad);
+    var rollingForceN = crr * massKg * BIKE_CLIMB_G * Math.cos(thetaRad);
+    var aeroForceN = 0.5 * rho * cda * vRel * Math.abs(vRel);
+    var totalForceN = gravityForceN + rollingForceN + aeroForceN;
+
+    var gravityPowerW = gravityForceN * speedMs;
+    var rollingPowerW = rollingForceN * speedMs;
+    var aeroPowerW = aeroForceN * speedMs;
+    var requiredPowerW = totalForceN * speedMs;
+
+    var wheelRadiusM = wheelDiamM / 2;
+    var wheelCircumferenceM = Math.PI * wheelDiamM;
+    var gearRatio = chainring / cog;
+    var gearInches = gearRatio * wheelDiamM * BIKE_INCHES_PER_M;
+    var developmentM = gearRatio * wheelCircumferenceM;
+    var gainRatio = (wheelRadiusM / crankLenM) * gearRatio;
+
+    var wheelTorqueNm = totalForceN * wheelRadiusM;
+    var crankTorqueNm = wheelTorqueNm * gearRatio;
+    var pedalCrankForceN = crankTorqueNm / crankLenM;
+    var wheelRpm = wheelCircumferenceM > 0 ? (speedMs / wheelCircumferenceM) * 60 : 0;
+    var cadenceRpm = gearRatio > 0 ? wheelRpm / gearRatio : 0;
+
+    return {
+      params: { massKg: massKg, gradePct: gradePct, speedMs: speedMs, windMs: windMs, crr: crr, cda: cda, chainring: chainring, cog: cog, wheelDiamM: wheelDiamM, crankLenM: crankLenM },
+      thetaDeg: Math.round((thetaRad * 180 / Math.PI) * 100) / 100,
+      vRelMs: Math.round(vRel * 1000) / 1000,
+      gravityForceN: Math.round(gravityForceN * 1000) / 1000,
+      rollingForceN: Math.round(rollingForceN * 1000) / 1000,
+      aeroForceN: Math.round(aeroForceN * 1000) / 1000,
+      totalForceN: Math.round(totalForceN * 1000) / 1000,
+      gravityPowerW: Math.round(gravityPowerW * 100) / 100,
+      rollingPowerW: Math.round(rollingPowerW * 100) / 100,
+      aeroPowerW: Math.round(aeroPowerW * 100) / 100,
+      requiredPowerW: Math.round(requiredPowerW * 100) / 100,
+      wheelTorqueNm: Math.round(wheelTorqueNm * 1000) / 1000,
+      crankTorqueNm: Math.round(crankTorqueNm * 1000) / 1000,
+      pedalCrankForceN: Math.round(pedalCrankForceN * 100) / 100,
+      gearRatio: Math.round(gearRatio * 10000) / 10000,
+      gearInches: Math.round(gearInches * 100) / 100,
+      developmentM: Math.round(developmentM * 1000) / 1000,
+      gainRatio: Math.round(gainRatio * 10000) / 10000,
+      wheelRpm: Math.round(wheelRpm * 100) / 100,
+      cadenceRpm: Math.round(cadenceRpm * 100) / 100
+    };
+  }
+
+  function sweepBikePowerCurve(baseParams, maxSpeedMs, steps) {
+    var hi = Math.max(4, Number(maxSpeedMs) || 14);
+    var n = Math.max(8, Math.min(80, Number(steps) || 28));
+    var pts = [];
+    for (var i = 0; i <= n; i++) {
+      var v = (hi * i) / n;
+      pts.push(computeBikeClimbPhysics(Object.assign({}, baseParams, { speedMs: v })));
+    }
+    return pts;
+  }
+
+  function _bikeCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function computeGearChartMatrix(opts) {
+    opts = opts || {};
+    var rings = Array.isArray(opts.chainrings) && opts.chainrings.length ? opts.chainrings : [50, 34];
+    var cogs = Array.isArray(opts.cassette) && opts.cassette.length ? opts.cassette : [11, 13, 15, 17, 19, 21, 24, 28, 32];
+    var wheelDiamM = Number(opts.wheelDiamM) || 0.68;
+    var speedMs = Number(opts.speedMs) || 6.0;
+    var gradePct = Number(opts.gradePct) || 0;
+    var windMs = Number(opts.windMs) || 0;
+    var massKg = Number(opts.massKg) || 78;
+    var rows = [];
+    rings.forEach(function (ring) {
+      cogs.forEach(function (cog) {
+        var phys = computeBikeClimbPhysics({
+          chainring: ring, cog: cog, wheelDiamM: wheelDiamM,
+          speedMs: speedMs, gradePct: gradePct, windMs: windMs, massKg: massKg,
+          crr: opts.crr, cda: opts.cda
+        });
+        var inSweetSpot = phys.cadenceRpm >= 75 && phys.cadenceRpm <= 95;
+        rows.push({
+          chainring: ring,
+          cog: cog,
+          gearLabel: ring + '×' + cog,
+          gearRatio: phys.gearRatio,
+          gearInches: phys.gearInches,
+          developmentM: phys.developmentM,
+          cadenceRpm: phys.cadenceRpm,
+          pedalForceN: phys.pedalCrankForceN,
+          requiredPowerW: phys.requiredPowerW,
+          inSweetSpot: inSweetSpot
+        });
+      });
+    });
+    var sweetSpotCount = rows.filter(function (r) { return r.inSweetSpot; }).length;
+    return {
+      speedMs: speedMs,
+      gradePct: gradePct,
+      sweetSpotCount: sweetSpotCount,
+      rows: rows
+    };
+  }
+
+  function gearChartToCsv(matrix) {
+    var data = matrix && Array.isArray(matrix.rows) ? matrix : computeGearChartMatrix();
+    var lines = [['Gear', 'Ratio', 'Gear Inches', 'Development (m)', 'Cadence (RPM)', 'Pedal Force (N)', 'Required Power (W)', 'Sweet Spot (75-95 RPM)'].map(_bikeCsvCell).join(',')];
+    data.rows.forEach(function (r) {
+      lines.push([r.gearLabel, r.gearRatio.toFixed(2), r.gearInches.toFixed(1), r.developmentM.toFixed(2), r.cadenceRpm.toFixed(1), r.pedalForceN.toFixed(1), r.requiredPowerW.toFixed(1), r.inSweetSpot ? 'Yes' : 'No'].map(_bikeCsvCell).join(','));
+    });
+    return lines.join('\r\n');
+  }
+
+  var _ALLO_BIKELAB_PURE = Object.freeze({
+    G: BIKE_CLIMB_G,
+    RHO_AIR: BIKE_CLIMB_RHO,
+    CRANK_LEN_M: BIKE_CRANK_LEN_M,
+    clampBikeDpr: clampBikeDpr,
+    computeBikeClimbPhysics: computeBikeClimbPhysics,
+    sweepBikePowerCurve: sweepBikePowerCurve,
+    computeGearChartMatrix: computeGearChartMatrix,
+    gearChartToCsv: gearChartToCsv
+  });
+
+  if (typeof window !== 'undefined') {
+    window.__alloBikeLabPure = _ALLO_BIKELAB_PURE;
+  }
+
+  function BikePowerClimbCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var bike = props.bike || BIKES[1];
+    var isDark = !!props.isDark;
+    var isContrast = !!props.isContrast;
+    var chainring = props.chainring || (bike.chainringT && bike.chainringT[0]) || 34;
+    var cog = props.cog || (bike.cassetteT && bike.cassetteT[Math.floor(bike.cassetteT.length / 2)]) || 24;
+    var wheelDiamM = (bike.wheelR || 0.34) * 2;
+    var cassette = Array.isArray(bike.cassetteT) && bike.cassetteT.length ? bike.cassetteT : [32, 28, 24, 21, 18, 15, 13, 11];
+
+    var gradeState = React.useState(typeof props.gradePct === 'number' ? props.gradePct : 6);
+    var gradePct = gradeState[0], setGradePct = gradeState[1];
+    var speedState = React.useState(4.5);
+    var speedMs = speedState[0], setSpeedMs = speedState[1];
+    var windState = React.useState(0);
+    var windMs = windState[0], setWindMs = windState[1];
+    var massState = React.useState(Math.round(bike.mass || 82));
+    var massKg = massState[0], setMassKg = massState[1];
+    var sizeState = React.useState({ w: 620, h: 300 });
+    var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+
+    var hostRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var phys = React.useMemo(function() {
+      return computeBikeClimbPhysics({
+        massKg: massKg, gradePct: gradePct, speedMs: speedMs, windMs: windMs,
+        crr: bike.crr || 0.005, cda: bike.cdA || 0.38,
+        chainring: chainring, cog: cog, wheelDiamM: wheelDiamM
+      });
+    }, [massKg, gradePct, speedMs, windMs, bike.crr, bike.cdA, chainring, cog, wheelDiamM]);
+
+    var curve = React.useMemo(function() {
+      return sweepBikePowerCurve({
+        massKg: massKg, gradePct: gradePct, windMs: windMs,
+        crr: bike.crr || 0.005, cda: bike.cdA || 0.38,
+        chainring: chainring, cog: cog, wheelDiamM: wheelDiamM
+      }, 14, 28);
+    }, [massKg, gradePct, windMs, bike.crr, bike.cdA, chainring, cog, wheelDiamM]);
+
+    React.useEffect(function() {
+      var host = hostRef.current;
+      if (!host) return undefined;
+      var measure = function() {
+        var cw = Math.max(280, Math.min(820, Math.round(host.clientWidth || 620)));
+        var ch = Math.max(250, Math.min(340, Math.round(cw * 0.48)));
+        setCanvasSize(function(prev) { return (prev.w === cw && prev.h === ch) ? prev : { w: cw, h: ch }; });
+      };
+      measure();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(measure);
+        ro.observe(host);
+        return function() { ro.disconnect(); };
+      }
+      window.addEventListener('resize', measure);
+      return function() { window.removeEventListener('resize', measure); };
+    }, []);
+
+    React.useEffect(function() {
+      var cvs = canvasRef.current;
+      if (!cvs) return;
+      var ctx2d = cvs.getContext ? cvs.getContext('2d') : null;
+      if (!ctx2d) return;
+      var dpr = clampBikeDpr(window.devicePixelRatio);
+      var W = canvasSize.w, H = canvasSize.h;
+      cvs.width = Math.round(W * dpr);
+      cvs.height = Math.round(H * dpr);
+      cvs.setAttribute('data-bikelab-dpr', String(dpr));
+      if (ctx2d.setTransform) ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2d.fillStyle = isContrast ? '#000000' : (isDark ? '#0f172a' : '#0b1526');
+      ctx2d.fillRect(0, 0, W, H);
+
+      var padL = 46, padR = 18, topY = 24, splitY = Math.round(H * 0.56);
+      var plotW = W - padL - padR;
+      var topH = splitY - topY - 12;
+
+      var maxP = 400;
+      curve.forEach(function(pt) {
+        var p = Math.max(0, pt.requiredPowerW);
+        if (p > maxP) maxP = p;
+      });
+      maxP = Math.ceil(maxP / 100) * 100;
+
+      ctx2d.strokeStyle = isContrast ? 'rgba(255,255,0,0.28)' : 'rgba(148,163,184,0.2)';
+      ctx2d.lineWidth = 1;
+      for (var gy = 0; gy <= 4; gy++) {
+        var yy = topY + topH - (gy / 4) * topH;
+        ctx2d.beginPath(); ctx2d.moveTo(padL, yy); ctx2d.lineTo(padL + plotW, yy); ctx2d.stroke();
+        ctx2d.fillStyle = isContrast ? '#ffff00' : '#94a3b8';
+        ctx2d.font = '600 10px ui-monospace, monospace';
+        ctx2d.textAlign = 'right';
+        ctx2d.fillText(Math.round((gy / 4) * maxP) + 'W', padL - 5, yy + 3);
+      }
+
+      function drawPowerSeries(getter, stroke, dash) {
+        ctx2d.strokeStyle = stroke;
+        ctx2d.lineWidth = dash ? 1.8 : 2.6;
+        ctx2d.setLineDash(dash || []);
+        ctx2d.beginPath();
+        curve.forEach(function(pt, idx) {
+          var x = padL + (pt.params.speedMs / 14) * plotW;
+          var y = topY + topH - (Math.max(0, Math.min(maxP, getter(pt))) / maxP) * topH;
+          if (idx === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+        });
+        ctx2d.stroke();
+        ctx2d.setLineDash([]);
+      }
+
+      drawPowerSeries(function(p) { return p.rollingPowerW; }, isContrast ? '#00ffff' : '#f59e0b', [4, 3]);
+      drawPowerSeries(function(p) { return p.aeroPowerW; }, isContrast ? '#ffffff' : '#a78bfa', [5, 3]);
+      drawPowerSeries(function(p) { return Math.max(0, p.gravityPowerW); }, isContrast ? '#ff00ff' : '#fb7185', [3, 3]);
+      drawPowerSeries(function(p) { return Math.max(0, p.requiredPowerW); }, isContrast ? '#00ff00' : '#38bdf8', null);
+
+      var curX = padL + (Math.min(14, speedMs) / 14) * plotW;
+      var curY = topY + topH - (Math.max(0, Math.min(maxP, phys.requiredPowerW)) / maxP) * topH;
+      ctx2d.strokeStyle = isContrast ? '#ffff00' : 'rgba(255,255,255,0.45)';
+      ctx2d.lineWidth = 1.2;
+      ctx2d.setLineDash([3, 3]);
+      ctx2d.beginPath(); ctx2d.moveTo(curX, topY); ctx2d.lineTo(curX, topY + topH); ctx2d.stroke();
+      ctx2d.setLineDash([]);
+      ctx2d.fillStyle = isContrast ? '#00ff00' : '#38bdf8';
+      ctx2d.beginPath(); ctx2d.arc(curX, curY, 5, 0, Math.PI * 2); ctx2d.fill();
+
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#e2e8f0';
+      ctx2d.font = '700 10px ui-monospace, monospace';
+      ctx2d.textAlign = 'left';
+      ctx2d.fillText('POWER VS SPEED (0–14 m/s) · TOTAL ' + Math.round(phys.requiredPowerW) + ' W (GRAV ' + Math.round(phys.gravityPowerW) + ' / AERO ' + Math.round(phys.aeroPowerW) + ' / ROLL ' + Math.round(phys.rollingPowerW) + ')', padL, 14);
+
+      var botY = splitY + 14;
+      var botH = H - botY - 22;
+      var maxRpm = 140;
+
+      var bandTop = botY + botH - (95 / maxRpm) * botH;
+      var bandBot = botY + botH - (75 / maxRpm) * botH;
+      ctx2d.fillStyle = isContrast ? 'rgba(0,255,0,0.16)' : 'rgba(16,185,129,0.18)';
+      ctx2d.fillRect(padL, bandTop, plotW, bandBot - bandTop);
+      ctx2d.strokeStyle = isContrast ? '#00ff00' : 'rgba(52,211,153,0.5)';
+      ctx2d.lineWidth = 1;
+      ctx2d.strokeRect(padL, bandTop, plotW, bandBot - bandTop);
+
+      var barGap = 6;
+      var barW = Math.max(12, (plotW - barGap * (cassette.length + 1)) / cassette.length);
+      cassette.forEach(function(cg, idx) {
+        var r = computeBikeClimbPhysics({
+          massKg: massKg, gradePct: gradePct, speedMs: speedMs, windMs: windMs,
+          crr: bike.crr || 0.005, cda: bike.cdA || 0.38,
+          chainring: chainring, cog: cg, wheelDiamM: wheelDiamM
+        });
+        var bx = padL + barGap + idx * (barW + barGap);
+        var bh = Math.min(botH, (r.cadenceRpm / maxRpm) * botH);
+        var by = botY + botH - bh;
+        var isCur = cg === cog;
+        var inSweet = r.cadenceRpm >= 75 && r.cadenceRpm <= 95;
+        ctx2d.fillStyle = isCur
+          ? (isContrast ? '#ffff00' : '#fbbf24')
+          : (inSweet ? (isContrast ? '#00ff00' : '#34d399') : (isContrast ? '#00ffff' : '#64748b'));
+        ctx2d.fillRect(bx, by, barW, bh);
+        ctx2d.fillStyle = isContrast ? '#ffff00' : '#cbd5e1';
+        ctx2d.font = '700 9.5px ui-monospace, monospace';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText(cg + 'T', bx + barW / 2, botY + botH + 12);
+        if (bh > 12) {
+          ctx2d.fillStyle = isCur ? '#0f172a' : (isContrast ? '#000000' : '#ffffff');
+          ctx2d.fillText(Math.round(r.cadenceRpm), bx + barW / 2, by + 11);
+        }
+      });
+
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#e2e8f0';
+      ctx2d.font = '700 10px ui-monospace, monospace';
+      ctx2d.textAlign = 'left';
+      ctx2d.fillText('REQUIRED CADENCE (RPM) BY CASSETTE COG @ ' + speedMs.toFixed(1) + ' m/s · SWEET SPOT 75–95 RPM', padL, botY - 3);
+    }, [phys, curve, speedMs, cassette, cog, chainring, massKg, gradePct, windMs, bike.crr, bike.cdA, wheelDiamM, canvasSize, isDark, isContrast]);
+
+    var presets = [
+      { id: 'flat', label: 'Flat Aero (10 m/s)', grade: 0, speed: 10.0, wind: 0 },
+      { id: 'climb6', label: '6% Climb (4.5 m/s)', grade: 6, speed: 4.5, wind: 0 },
+      { id: 'wall10', label: '10% Steep Wall (3.0 m/s)', grade: 10, speed: 3.0, wind: 2 }
+    ];
+
+    return h('section', {
+      'data-bikelab-power-climb': 'true',
+      'aria-labelledby': 'bikelab-climb-engine-title',
+      className: 'bg-white rounded-xl shadow border border-slate-400 p-5 space-y-3'
+    },
+      h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+        h('div', null,
+          h('h3', { id: 'bikelab-climb-engine-title', className: 'text-sm font-black text-slate-800' }, 'Drivetrain Cadence–Torque–Power & Climb Force-Balance Engine'),
+          h('p', { id: 'bikelab-climb-engine-desc', className: 'text-xs text-slate-600 mt-0.5' }, 'Live force-balance power breakdown (gravity + rolling + aerodynamic drag) and required cadence across ' + chainring + 'T × cassette cogs.')
+        ),
+        h('div', { className: 'flex flex-wrap gap-2' },
+          presets.map(function(pr) {
+            return h('button', {
+              key: pr.id, type: 'button',
+              onClick: function() { setGradePct(pr.grade); setSpeedMs(pr.speed); setWindMs(pr.wind); },
+              className: 'px-3 py-2 rounded-lg border-2 border-slate-500 bg-white text-slate-800 text-xs font-bold hover:bg-slate-100',
+              style: { minHeight: 44 }
+            }, pr.label);
+          })
+        )
+      ),
+      h('div', { ref: hostRef, className: 'w-full' },
+        h('canvas', {
+          ref: canvasRef,
+          'data-bikelab-climb-canvas': 'true',
+          role: 'img',
+          'aria-labelledby': 'bikelab-climb-engine-title bikelab-climb-engine-desc',
+          style: { display: 'block', width: '100%', height: canvasSize.h + 'px', borderRadius: 10 }
+        })
+      ),
+      h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3' },
+        h('label', { className: 'block text-xs font-bold text-slate-700' }, 'Road Grade (' + gradePct + '%)',
+          h('input', { type: 'range', min: -6, max: 18, step: 0.5, value: gradePct, onChange: function(e) { setGradePct(parseFloat(e.target.value)); }, className: 'w-full mt-1 accent-rose-600', style: { minHeight: 44 } })
+        ),
+        h('label', { className: 'block text-xs font-bold text-slate-700' }, 'Target Speed (' + speedMs.toFixed(1) + ' m/s)',
+          h('input', { type: 'range', min: 1.5, max: 14.0, step: 0.5, value: speedMs, onChange: function(e) { setSpeedMs(parseFloat(e.target.value)); }, className: 'w-full mt-1 accent-sky-600', style: { minHeight: 44 } })
+        ),
+        h('label', { className: 'block text-xs font-bold text-slate-700' }, 'Headwind (' + windMs.toFixed(1) + ' m/s)',
+          h('input', { type: 'range', min: -8, max: 10, step: 0.5, value: windMs, onChange: function(e) { setWindMs(parseFloat(e.target.value)); }, className: 'w-full mt-1 accent-violet-600', style: { minHeight: 44 } })
+        ),
+        h('label', { className: 'block text-xs font-bold text-slate-700' }, 'Rider + Bike Mass (' + massKg + ' kg)',
+          h('input', { type: 'range', min: 45, max: 130, step: 1, value: massKg, onChange: function(e) { setMassKg(parseInt(e.target.value, 10)); }, className: 'w-full mt-1 accent-amber-600', style: { minHeight: 44 } })
+        )
+      ),
+      h('div', { className: 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2', role: 'status' },
+        [
+          ['Required Power', Math.round(phys.requiredPowerW) + ' W'],
+          ['Required Cadence', phys.cadenceRpm.toFixed(0) + ' RPM'],
+          ['Wheel Torque', phys.wheelTorqueNm.toFixed(1) + ' N·m'],
+          ['Pedal Force', phys.pedalCrankForceN.toFixed(0) + ' N'],
+          ['Gear Inches', phys.gearInches.toFixed(1) + '"'],
+          ['Gain Ratio', phys.gainRatio.toFixed(2)]
+        ].map(function(kv) {
+          return h('div', { key: kv[0], className: 'rounded-lg border border-slate-300 bg-slate-50 p-2' },
+            h('div', { className: 'text-[11px] font-bold uppercase text-slate-600' }, kv[0]),
+            h('div', { className: 'text-sm font-black font-mono text-slate-900 mt-0.5' }, kv[1])
+          );
+        })
+      ),
+      (function () {
+        var mat = computeGearChartMatrix({ chainrings: [chainring], cassette: cassette, wheelDiamM: wheelDiamM, speedMs: speedMs, gradePct: gradePct, windMs: windMs, massKg: massKg, crr: bike.crr, cda: bike.cdA });
+        function downloadGearCsv() {
+          try {
+            var csv = gearChartToCsv(mat);
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'bikelab-gear-power-matrix.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          } catch (_) {}
+        }
+        return h('details', { 'data-bikelab-gear-matrix': 'true', className: 'rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs' },
+          h('summary', { className: 'cursor-pointer font-bold text-slate-800' }, '⚙️ Drivetrain Gear-Inch & Cadence Table (' + mat.sweetSpotCount + ' cog' + (mat.sweetSpotCount === 1 ? '' : 's') + ' in 75–95 RPM sweet spot)'),
+          h('div', { className: 'flex flex-wrap gap-2 my-2' },
+            h('button', { type: 'button', 'data-bikelab-export-csv': 'true', onClick: downloadGearCsv, className: 'px-3 py-1.5 rounded-lg font-bold bg-indigo-700 text-white' }, '📊 Export gear CSV'),
+            h('button', { type: 'button', 'data-bikelab-print': 'true', onClick: function () { if (typeof window !== 'undefined' && typeof window.print === 'function') window.print(); }, className: 'px-3 py-1.5 rounded-lg font-bold border border-slate-500 bg-white text-slate-800' }, '🖨️ Print lab sheet')
+          ),
+          h('div', { style: { overflowX: 'auto' } },
+            h('table', { className: 'w-full text-xs', style: { borderCollapse: 'collapse' } },
+              h('thead', null, h('tr', { className: 'border-b border-slate-300 text-slate-700' },
+                ['Gear', 'Ratio', 'Gear "', 'Dev (m)', 'Cadence', 'Pedal Force', 'Zone'].map(function (col) { return h('th', { key: col, scope: 'col', style: { textAlign: 'left', padding: '4px 6px' } }, col); })
+              )),
+              h('tbody', null, mat.rows.map(function (r) {
+                return h('tr', { key: r.gearLabel, className: 'border-b border-slate-200 text-slate-800' },
+                  h('th', { scope: 'row', style: { textAlign: 'left', padding: '4px 6px', fontFamily: 'monospace' } }, r.gearLabel),
+                  h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, r.gearRatio.toFixed(2)),
+                  h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, r.gearInches.toFixed(1) + '"'),
+                  h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, r.developmentM.toFixed(2)),
+                  h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, Math.round(r.cadenceRpm) + ' RPM'),
+                  h('td', { style: { padding: '4px 6px', fontFamily: 'monospace' } }, Math.round(r.pedalForceN) + ' N'),
+                  h('td', { style: { padding: '4px 6px', fontWeight: 700 } }, r.inSweetSpot ? 'Sweet spot' : (r.cadenceRpm < 75 ? 'Grinding' : 'Spinning'))
+                );
+              }))
+            )
+          )
+        );
+      })()
+    );
+  }
+
+  function BikeLabSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#1e293b', color: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#fffbeb', color: '#92400e', border: '1px solid #d97706', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-bikelab-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 12px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-bikelab-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
+  window.StemLab.registerTool('bikeLab', {
     name: 'BikeLab: Physics & Repair',
     label: 'BikeLab: Physics & Repair',
     icon: '🚲',
@@ -2228,7 +2744,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
       var addToast = ctx.addToast || function(msg) { console.log('[BikeLab]', msg); };
       // Voice narration helper — reads a string aloud via the host's TTS. Silently
       // no-ops when TTS isn't available or global mute is active. Throttled to avoid spam.
-      var callTTS = ctx.callTTS || null;
+      var _rawBikeTTS = ctx.callTTS || null;
+      var callTTS = typeof _rawBikeTTS === 'function' ? function (text, a, b, opts) {
+        if (_bikeIsGlobalMuted()) return;
+        if (typeof window !== 'undefined' && window.StemListen && typeof window.StemListen.speak === 'function') {
+          try { window.StemListen.speak(text); return; } catch (_) {}
+        }
+        return _rawBikeTTS(text, a, b, opts);
+      } : null;
       var _lastTtsRef = useRef(0);
       var speak = function(text) {
         if (!callTTS || !text || _bikeIsGlobalMuted()) return;
@@ -2894,7 +3417,71 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
         }, 40);
         return function() { clearTimeout(timer); };
       }, [view]);
-      var bikeRoot = function(el) { return h('div', { className: 'bikelab-root h-full', 'data-bikelab-root': view }, el); };
+      var exportBikeLabSheetHtml = function() {
+        var esc = function(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        };
+        var badgesObj = (d.badges && typeof d.badges === 'object') ? d.badges : {};
+        var exploredCount = Object.keys(badgesObj).filter(function(k) { return !!badgesObj[k]; }).length;
+        var frontTeeth = (typeof d.frontTeeth === 'number' && isFinite(d.frontTeeth)) ? d.frontTeeth : 42;
+        var rearTeeth = (typeof d.rearTeeth === 'number' && isFinite(d.rearTeeth) && d.rearTeeth > 0) ? d.rearTeeth : 16;
+        var gearRatio = (frontTeeth / rearTeeth).toFixed(2);
+        var metaRows = [
+          ['Active Module', String(view || 'menu')],
+          ['Modules Explored', String(exploredCount) + ' / 11'],
+          ['Sample Drivetrain Ratio', String(frontTeeth) + 'T front / ' + String(rearTeeth) + 'T rear = ' + gearRatio + 'x'],
+          ['Safety Quiz Best', d.safetyBest != null ? String(d.safetyBest) : 'Not recorded yet'],
+          ['Repairs Completed', d.repairsDone != null ? String(d.repairsDone) : '0']
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>BikeLab Physics &amp; Repair Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#92400e;margin:0 0 6px;}h2{color:#b45309;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fffbeb;}.box{border:1.5px solid #d97706;border-radius:8px;padding:12px;background:#fffbeb;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+          '<h1>AlloFlow BikeLab: Physics &amp; Repair Lab Sheet</h1>' +
+          '<p>Zero-PII printable offline physics and mechanics lab sheet \u00B7 Gear ratios, stopping distance, energy transfer, and bicycle maintenance.</p>' +
+          '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Key Mechanics &amp; Safety Equations</h2><table><thead><tr><th>Concept</th><th>Relationship</th></tr></thead><tbody>' +
+          '<tr><td><strong>Gear Ratio</strong></td><td>Chainring Teeth \u00F7 Rear Cog Teeth (higher ratio = more distance per crank turn, more pedal force needed)</td></tr>' +
+          '<tr><td><strong>Stopping Distance</strong></td><td>Total Distance = Reaction Distance (v \u00D7 t_r) + Braking Distance (v\u00B2 \u00F7 2\u03BCg)</td></tr>' +
+          '<tr><td><strong>Kinetic Energy</strong></td><td>KE = \u00BDmv\u00B2 (doubling speed quadruples braking energy)</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Mechanics &amp; Safety Reflection</strong>' +
+          '<p>1. When climbing a steep hill in BikeLab, how should you adjust front and rear gears and why?<br>________________________________________________________________________</p>' +
+          '<p>2. Explain how wet pavement changes the friction coefficient (\u03BC) and your safe following distance:<br>________________________________________________________________________</p></div>' +
+          '</main></body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-bikelab-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          var srMsg = t('stem.bikelab.sr_sheet_exported', 'Exported printable zero-PII BikeLab Lab Sheet (.html).');
+          if (typeof ctx.announceToSR === 'function') ctx.announceToSR(srMsg);
+          if (typeof addToast === 'function') addToast(t('stem.bikelab.toast_sheet_exported', 'BikeLab Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+      var bikeRoot = function(el) {
+        return h('div', { className: 'bikelab-root h-full', 'data-bikelab-root': view },
+          el,
+          h(BikeLabSheetExportBar, {
+            React: React,
+            isDark: isDark,
+            isContrast: isContrast,
+            onExport: exportBikeLabSheetHtml,
+            ariaLabel: t('stem.bikelab.export_lab_sheet_aria', 'Export printable zero-PII BikeLab Lab Sheet HTML'),
+            label: '\uD83D\uDDA8\uFE0F ' + t('stem.bikelab.export_lab_sheet', 'Lab Sheet (.html)')
+          })
+        );
+      };
       // ── Stable view identities ──
       // Components defined inside render() get a new function identity every
       // host re-render, so React unmounts/remounts the open view on ANY
@@ -3089,15 +3676,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               'aria-hidden': true,
               className: 'absolute top-2 right-2 z-10 bg-emerald-700 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center shadow-md'
             }, '✓'),
-            h('div', { className: 'bg-gradient-to-br ' + c.color + ' p-5 text-white', style: (!isContrast && c.bg) ? { background: c.bg } : undefined },
-              h('div', { className: 'flex items-start justify-between mb-2' },
+            h('div', { className: 'min-w-0 bg-gradient-to-br ' + c.color + ' p-5 text-white', style: (!isContrast && c.bg) ? { background: c.bg } : undefined },
+              h('div', { className: 'flex flex-wrap items-start justify-between gap-2 mb-2 min-w-0' },
                 h('span', { className: isBig ? 'text-5xl' : 'text-4xl' }, c.icon),
-                h('span', { className: 'bg-black/25 backdrop-blur px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider' }, isBig ? 'Core' : 'Mini')
+                h('span', { className: 'max-w-full bg-black/25 backdrop-blur px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider' }, isBig ? 'Core' : 'Mini')
               ),
-              h('h2', { className: isBig ? 'text-2xl font-black' : 'text-xl font-black' }, c.title),
-              h('p', { className: 'text-sm font-medium' }, c.subtitle)
+              h('h2', { className: isBig ? 'text-2xl font-black break-words' : 'text-xl font-black break-words', style: { overflowWrap: 'anywhere' } }, c.title),
+              h('p', { className: 'text-sm font-medium break-words' }, c.subtitle)
             ),
-            h('div', { className: 'p-5' },
+            h('div', { className: 'min-w-0 p-5' },
               h('p', { className: 'text-sm text-slate-700 leading-relaxed ' + (isBig ? 'mb-3' : '') }, c.desc),
               MASTERY_GOAL[c.id] && h('p', { 'data-bikelab-mastery': mastered[c.id] ? 'yes' : 'no', className: 'text-xs font-bold mt-2 mb-2 ' + (mastered[c.id] ? 'text-amber-800' : 'text-slate-600') }, mastered[c.id] ? '★ Mastered' : 'To master: ' + MASTERY_GOAL[c.id] + '.'),
               isBig && h('ul', { className: 'space-y-1' },
@@ -3263,7 +3850,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               t('stem.bikelab.fleet_compare_title_v2', 'Compare the 7 bikes: which slips through the air, which rolls easiest')),
             h('p', { className: 'text-sm text-slate-700 mt-2' },
               t('stem.bikelab.fleet_compare_intro_v2', 'Each dot is a bike. Lower means its tires roll more easily. Further left means it slips through the air more easily. Pick a bike to try it in the Physics Sandbox.')),
-            h('div', { className: 'mt-2', style: { overflowX: 'auto' } }, fleetChartSvg),
+            h('div', { className: 'mt-2', style: { overflowX: 'auto' }, tabIndex: 0 }, fleetChartSvg),
             h('div', { className: 'flex flex-wrap gap-2 mt-3' },
               BIKES.map(function(b) {
                 return h('button', {
@@ -3274,16 +3861,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               })
             )
           ),
-          h('p', { className: 'text-xs text-slate-600 mb-3 px-1' + onHostInk }, 'A ★ on a card means you met its goal. Each card says how to earn it.'),
-          h('div', { className: 'text-xs font-bold uppercase tracking-widest text-slate-600 mb-2 px-1' + onHostInk }, t('stem.bikelab.core_modules', 'Core Modules')),
+          h('p', { className: 'text-xs mb-3 px-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'A ★ on a card means you met its goal. Each card says how to earn it.'),
+          h('div', { className: 'text-xs font-bold uppercase tracking-widest mb-2 px-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.bikelab.core_modules', 'Core Modules')),
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8' },
             bigCards.map(function(c) { return renderCard(c, true); })
           ),
-          h('div', { className: 'text-xs font-bold uppercase tracking-widest text-slate-600 mb-2 px-1' + onHostInk }, t('stem.bikelab.quick_labs', 'Quick Labs')),
+          h('div', { className: 'text-xs font-bold uppercase tracking-widest mb-2 px-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.bikelab.quick_labs', 'Quick Labs')),
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4' },
             miniCards.map(function(c) { return renderCard(c, false); })
           ),
-          h('div', { className: 'mt-8 text-center text-xs text-slate-600' + onHostInk },
+          h('div', { className: 'mt-8 text-center text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
             t('stem.bikelab.menu_footer_v2', 'STEAM Lab tool · Works with a keyboard · The 3D bike is optional')
           )
         );
@@ -3492,8 +4079,20 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
             if (rafRef.current) cancelAnimationFrame(rafRef.current);
             return;
           }
+          var disposed = false;
+          var resumeLoop = function() {
+            if (disposed || (typeof document !== 'undefined' && document.hidden)) return;
+            lastTsRef.current = 0;
+            if (!rafRef.current) rafRef.current = requestAnimationFrame(loop);
+          };
           var loop = function(ts) {
-            if (!canvasRef.current || !canvasRef.current.isConnected) { rafRef.current = null; return; } // stop if the canvas detached
+            if (disposed || !canvasRef.current || !canvasRef.current.isConnected) { rafRef.current = null; return; } // stop if the canvas detached
+            if (typeof document !== 'undefined' && document.hidden) {
+              lastTsRef.current = 0;
+              rafRef.current = null;
+              document.addEventListener('visibilitychange', resumeLoop, { once: true });
+              return;
+            }
             if (!lastTsRef.current) lastTsRef.current = ts;
             var dt = Math.min(0.05, (ts - lastTsRef.current) / 1000);
             lastTsRef.current = ts;
@@ -3513,7 +4112,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
             rafRef.current = requestAnimationFrame(loop);
           };
           rafRef.current = requestAnimationFrame(loop);
-          return function() { if (rafRef.current) cancelAnimationFrame(rafRef.current); lastTsRef.current = 0; };
+          return function() { disposed = true; if (rafRef.current) cancelAnimationFrame(rafRef.current); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resumeLoop); lastTsRef.current = 0; };
         }, [running, step]); // eslint-disable-line
 
         // Draw the scene.
@@ -4196,7 +4795,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
 
         function experimentsCard() {
           var head = h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
-            h('h3', { id: 'bikelab-exp-title', className: 'text-sm font-black text-slate-800' }, 'Experiments: predict, then test'),
+            h('h2', { id: 'bikelab-exp-title', className: 'text-sm font-black text-slate-800' }, 'Experiments: predict, then test'),
             h('span', { className: 'text-xs font-bold text-slate-700', 'data-bikelab-exp-count': solvedCount }, solvedCount + ' of ' + SANDBOX_EXPERIMENTS.length + ' predicted right'));
           if (!exp) {
             return h('section', { 'data-bikelab-experiments': 'list', 'aria-labelledby': 'bikelab-exp-title', className: 'bg-white rounded-xl p-3 shadow border border-slate-400' },
@@ -4534,8 +5133,20 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
         useEffect(function() { spinRef.current = { crank: 0, wheel: 0 }; paintDrivetrain(); }, [bikeId, ringIdx, cogIdx]);
         useEffect(function() {
           if (!playing) return undefined;
-          var raf = 0, last = 0;
+          var raf = 0, last = 0, disposed = false;
+          var resumeDt = function() {
+            if (disposed || (typeof document !== 'undefined' && document.hidden)) return;
+            last = 0;
+            if (!raf) raf = requestAnimationFrame(step);
+          };
           var step = function(ts) {
+            if (disposed) return;
+            if (typeof document !== 'undefined' && document.hidden) {
+              last = 0;
+              raf = 0;
+              document.addEventListener('visibilitychange', resumeDt, { once: true });
+              return;
+            }
             var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
             var L = liveRef.current, turn = dt * (L.cadence / 60) * 0.25;
             spinRef.current.crank += turn; spinRef.current.wheel += turn * L.ratio;
@@ -4543,7 +5154,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
             raf = requestAnimationFrame(step);
           };
           raf = requestAnimationFrame(step);
-          return function() { cancelAnimationFrame(raf); };
+          return function() { disposed = true; cancelAnimationFrame(raf); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resumeDt); };
         }, [playing]);
         // The chain: straight runs along the two shared tangents, wrapped round the back of the cog and the front of the chainring.
         var chainPath = (function() {
@@ -4875,6 +5486,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 'A gear does not add power. It trades leg speed for push. In an easy gear your legs spin fast and each push is light, so you can keep climbing. In a hard gear each pedal turn moves you far, but the hill pushes back harder than your legs can push, so you slow down or stall. On flat ground it flips: an easy gear spins out, and a harder gear lets you go faster. The best gear is the one that keeps your legs turning at a comfortable speed.'
               )
             ),
+            h(BikePowerClimbCanvas, { React: React, bike: bike, chainring: chainringT, cog: cogT, gradePct: Math.round(hill * 100), isDark: isDark, isContrast: isContrast }),
             h(stableType('GearingClimbBench', GearingClimbBench))
           )
         );
@@ -5751,7 +6363,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               var btnLabel = riding ? 'Brake!' : rtPhase === 'idle' ? 'Start a try' : allDone ? 'Test again from the start' : 'Next try';
               var k = svgKit(h), HZ = 46, half = function(y) { return 8 + (y - HZ) * 1.7; };
               var scene = h('svg', { viewBox: '0 0 320 140', role: 'img', 'data-bikelab-reaction-scene': rtBall ? 'hazard' : 'clear', onPointerDown: riding ? rtPress : undefined,
-                  'aria-label': rtBall ? 'The road seen over the handlebars. A ball is rolling into the road from the ' + rtBall + '.' : 'The road seen over the handlebars. Nothing is on the road.',
+                  'aria-label': rtBall
+                    ? __alloT('stem.bikelab.reaction_scene_hazard_aria', 'The road seen over the handlebars. A ball is rolling into the road from the {side}.').replace('{side}', String(rtBall))
+                    : __alloT('stem.bikelab.reaction_scene_clear_aria', 'The road seen over the handlebars. Nothing is on the road.'),
                   className: 'w-full h-auto block rounded-lg', style: { touchAction: 'manipulation', cursor: riding ? 'pointer' : 'default' } },
                 k.rect(0, 0, 320, HZ + 1, 0, '#bae6fd'), k.rect(0, HZ, 320, 100, 0, '#86c06c'),
                 k.path('M ' + (160 - half(HZ)) + ' ' + HZ + ' L ' + (160 + half(HZ)) + ' ' + HZ + ' L ' + (160 + half(140)) + ' 140 L ' + (160 - half(140)) + ' 140 Z', '#475569'),
@@ -6604,7 +7218,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 h('span', { className: 'text-5xl', 'aria-hidden': 'true' }, '🏫'),
                 h('div', null,
                   h('div', { className: 'text-xs font-bold uppercase tracking-wider' }, t('stem.bikelab.you_made_it_to_school', 'You made it to school')),
-                  h('div', { className: 'text-3xl font-black', 'aria-label': starsNow + ' of 3 stars' }, starText(starsNow)),
+                  h('div', { className: 'text-3xl font-black', 'aria-label': t('stem.bikelab.stars_out_of_three_aria', '{n} of 3 stars').replace('{n}', String(starsNow)) }, starText(starsNow)),
                   h('div', { className: 'text-sm font-bold font-mono' }, timeRef.current.toFixed(1) + 's' + (starsNow === 3 ? '' : ' · times only count on a 3-star ride')),
                   bestTime === timeRef.current && h('div', { className: 'text-xs font-bold' }, t('stem.bikelab.new_personal_best', '🏆 New personal best!'))
                 )
@@ -6786,7 +7400,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
             var renderer;
             try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { setThreeStatus('error'); return; }
             var W = Math.max(280, host.clientWidth), H = Math.round(W * 0.6);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setPixelRatio(clampBikeDpr(window.devicePixelRatio));
             renderer.setSize(W, H, false);
             var canvas = renderer.domElement;
             canvas.className = 'bikelab-fit-canvas block';
@@ -7916,11 +8530,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               'Practice without the timer (no personal best)'),
             // Reference (hidden during a drill: it answers every question)
             gameMode !== 'playing' && h('div', { 'data-bikelab-signal-reference': 'true', className: 'bg-white rounded-xl shadow border border-slate-300 p-4' },
-              h('h3', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700 mb-2' }, t('stem.bikelab.hand_signal_reference', '📖 Hand Signal Reference')),
-              h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-2 text-sm text-slate-700' },
-                h('div', null, h('strong', null, t('stem.bikelab.left_turn', 'Left turn: ')), t('stem.bikelab.left_arm_extended_straight_out_to_the_', 'left arm extended straight out to the side.')),
-                h('div', null, h('strong', null, t('stem.bikelab.right_turn', 'Right turn: ')), t('stem.bikelab.left_arm_bent_up_at_90_or_right_arm_ou', 'left arm bent up at 90° (or right arm out — both legal in Maine).')),
-                h('div', null, h('strong', null, t('stem.bikelab.stop_slow', 'Stop / slow: ')), t('stem.bikelab.left_arm_bent_down_at_90_with_palm_fac', 'left arm bent down at 90° with palm facing back.'))
+              h('details', { 'data-bikelab-signal-reference-details': 'true' },
+                h('summary', { className: 'bikelab-disclosure cursor-pointer select-none text-xs font-bold uppercase tracking-wider text-slate-700 px-2 py-1 rounded-lg' }, t('stem.bikelab.hand_signal_reference', '📖 Hand Signal Reference')),
+                h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-2 text-sm text-slate-700 mt-2' },
+                  h('div', null, h('strong', null, t('stem.bikelab.left_turn', 'Left turn: ')), t('stem.bikelab.left_arm_extended_straight_out_to_the_', 'left arm extended straight out to the side.')),
+                  h('div', null, h('strong', null, t('stem.bikelab.right_turn', 'Right turn: ')), t('stem.bikelab.left_arm_bent_up_at_90_or_right_arm_ou', 'left arm bent up at 90° (or right arm out — both legal in Maine).')),
+                  h('div', null, h('strong', null, t('stem.bikelab.stop_slow', 'Stop / slow: ')), t('stem.bikelab.left_arm_bent_down_at_90_with_palm_fac', 'left arm bent down at 90° with palm facing back.'))
+                )
               )
             )
           )

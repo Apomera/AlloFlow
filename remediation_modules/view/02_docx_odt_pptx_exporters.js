@@ -10,11 +10,18 @@ function _htmlToStructuredText(html, markdown) {
     const opts = sel.options ? Array.from(sel.options) : Array.from(sel.querySelectorAll('option'));
     const selOpt = sel.selectedOptions && sel.selectedOptions[0];
     const hasVal = (o) => o && !o.disabled && String(o.getAttribute && o.getAttribute('value') != null ? o.getAttribute('value') : (o.value != null ? o.value : o.textContent || '')).trim() !== '';
+    if (sel.multiple) {
+      return opts.filter(o => o.selected && hasVal(o) && !o.closest('[hidden], [aria-hidden="true"], optgroup[disabled]'))
+        .map(o => String(o.textContent || o.value || '').replace(/\s+/g, ' ').trim()).join(', ');
+    }
     const chosen = (hasVal(selOpt) ? selOpt : null) || opts.find((o) => (o.selected || o.hasAttribute('selected')) && hasVal(o)) || null;
     return chosen ? String(chosen.textContent || chosen.value || '').replace(/\s+/g, ' ').trim() : '';
   };
   const _chromeSel = '.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-glossary-progress,.alloflow-glossary-progress-bar,.alloflow-glossary-mastered,.alloflow-glossary-empty-filter,.alloflow-glossary-screen-instructions,.alloflow-glossary-selftest-progress,details.alloflow-glossary-cell > summary,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-ws-toolbar,.alloflow-ws-reset,.alloflow-ws-progress,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-save-status';
   const doc = new DOMParser().parseFromString(html || '', 'text/html');
+  if (typeof _alloPrepareStaticFields === 'function') _alloPrepareStaticFields(doc, true);
+  // An activity's cards and steps are listed once; its View as text copy is for the web page.
+  doc.querySelectorAll('details.diagram-text-fallback[data-allo-activity-text]').forEach((d) => d.remove());
   doc.querySelectorAll('.alloflow-venn-activity').forEach((act) => {
     if (act.querySelector('.alloflow-venn-card')) {
       act.querySelectorAll('.alloflow-venn-print-only, .alloflow-venn-screen-instructions').forEach((el) => el.remove());
@@ -308,12 +315,28 @@ function _htmlToDocxSpec(html) {
   const _cleanXml = (s) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
   const _stripTeacherOnly = !!(opts && opts.includeTeacherOnly === false);
   const doc = new DOMParser().parseFromString(html || '', 'text/html');
+  if (typeof _alloPrepareStaticFields === 'function') _alloPrepareStaticFields(doc, true);
   if (_stripTeacherOnly) {
     const _docxTeacherSel = typeof _ALLO_TEACHER_ONLY_SEL === 'string'
       ? _ALLO_TEACHER_ONLY_SEL
       : '.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]';
     doc.querySelectorAll(_docxTeacherSel).forEach((el) => el.remove());
   }
+  // A student sort on paper: one line naming its groups, not a heading per empty box (cards
+  // already placed in a box rejoin the list), and no "View as text" copy of an activity's cards
+  // or steps, which the document already gives.
+  doc.querySelectorAll('.alloflow-venn-activity').forEach((act) => {
+    const zones = act.querySelector('.alloflow-venn-digital-zones');
+    if (!zones || !act.querySelector('.alloflow-venn-card')) return;
+    const names = Array.from(zones.querySelectorAll('.alloflow-venn-zone > h4')).map((h) => (h.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const p = doc.createElement('p');
+    p.textContent = act.getAttribute('data-venn-copy-paper') || ('Write the group each item belongs in: ' + names.join(', ') + '.');
+    const placed = Array.from(zones.querySelectorAll('.alloflow-venn-card'));
+    zones.replaceWith(p);
+    const bank = act.querySelector('.alloflow-venn-bank');
+    placed.forEach((card) => (bank || p.parentNode).appendChild(card));
+  });
+  doc.querySelectorAll('details.diagram-text-fallback[data-allo-activity-text]').forEach((d) => d.remove());
   const _headTitleText = _cleanXml((doc.querySelector('head > title') || {}).textContent || '').trim();
   const _h1TitleText = _cleanXml((doc.querySelector('h1') || {}).textContent || '').trim();
   const title = (_headTitleText || _h1TitleText || 'Accessible document').slice(0, 200) || 'Accessible document';
@@ -368,9 +391,35 @@ function _htmlToDocxSpec(html) {
     const opts = sel.options ? Array.from(sel.options) : Array.from(sel.querySelectorAll('option'));
     const selOpt = sel.selectedOptions && sel.selectedOptions[0];
     const hasVal = (o) => o && !o.disabled && String(o.getAttribute && o.getAttribute('value') != null ? o.getAttribute('value') : (o.value != null ? o.value : o.textContent || '')).trim() !== '';
+    if (sel.multiple) {
+      return opts.filter(o => o.selected && hasVal(o) && !o.closest('[hidden], [aria-hidden="true"], optgroup[disabled]'))
+        .map(o => String(o.textContent || o.value || '').replace(/\s+/g, ' ').trim()).join(', ');
+    }
     const chosen = (hasVal(selOpt) ? selOpt : null) || opts.find((o) => (o.selected || o.hasAttribute('selected')) && hasVal(o)) || null;
     return chosen ? String(chosen.textContent || chosen.value || '').replace(/\s+/g, ' ').trim() : '';
   };
+  // A flow chart activity on paper: a line per step, its letter and title, then each route with
+  // the step chosen or a blank, its details beneath. Not a numbered list: a step has a letter.
+  doc.querySelectorAll('ol.alloflow-flow-steps').forEach((ol) => {
+    const out = [];
+    Array.from(ol.children).forEach((li) => {
+      const head = li.querySelector('.alloflow-flow-step-head');
+      if (!head) return;
+      const text = (el) => String((el && el.textContent) || '').replace(/\s+/g, ' ').trim();
+      const routes = Array.from(li.querySelectorAll('.alloflow-flow-route')).map((r) => {
+        const label = text(r.querySelector('.alloflow-flow-route-label'));
+        return (label ? label + ': ' : '') + (_readSelectedOptionText(r.querySelector('select')) || '_'.repeat(12));
+      });
+      const headCopy = head.cloneNode(true);
+      headCopy.querySelectorAll('.alloflow-flow-translation').forEach((t) => t.insertAdjacentText('beforebegin', ' '));
+      const p = doc.createElement('p');
+      p.textContent = [text(headCopy)].concat(routes).join(' \u2014 ');
+      out.push(p);
+      const details = li.querySelector('.alloflow-flow-details');
+      if (details) out.push(details);
+    });
+    if (out.length) ol.replaceWith(...out);
+  });
   const _isControlEl = (el) => {
     if (_isInlineTermBtn(el)) return false;
     if (el && el.id === 'alloflow-term-popover') return true;
@@ -384,6 +433,8 @@ function _htmlToDocxSpec(html) {
     if (upperTag === 'INPUT' && String(el.getAttribute('type') || '').toLowerCase() === 'hidden') return true;
     if (upperTag === 'SVG' && el.closest && el.closest('.alloflow-inline-chart')) return true;
     const cls = (el.className && String(el.className)) || '';
+    // The slide preview numbers each section. Office formats paginate independently.
+    if (el.matches && el.matches('.slide .slide-num') && /^\s*\d+\s*\/\s*\d+\s*$/.test(el.textContent || '')) return true;
     if (upperTag === 'A' && (/\b(?:allo-)?skip-link\b/i.test(cls) || (/^#(?:main-content|main|content|a11y-report-main)$/i.test(String(el.getAttribute('href') || '').trim()) && /^\s*skip\s+to\b/i.test(String(el.textContent || ''))))) return true;
     if (SKIP[upperTag]) return true;
     // allo-block editor chrome (controls, remove buttons, upload labels) is
@@ -497,6 +548,17 @@ function _htmlToDocxSpec(html) {
     };
     return _cleanSp(walkMath(mathEl)) || _cleanSp(mathEl.getAttribute('data-allo-latex') || '');
   };
+  // Track form destinations on the run carrying the value, after private controls
+  // have been removed. DTBook and ODT both preserve internal links in their text.
+  const fieldTargets = new Set();
+  for (const link of doc.querySelectorAll('a[href^="#"]')) {
+    const id = link.getAttribute('href').slice(1);
+    if (/^[a-z_][\w.-]*$/i.test(id) && !/^(?:h|dtbfn)\d+$/i.test(id)) fieldTargets.add(id);
+  }
+  const keepFieldTarget = (field, run) => {
+    if (run && typeof opts?.onStaticField === 'function') opts.onStaticField();
+    if (run && field.id && fieldTargets.delete(field.id)) run.fieldId = field.id;
+  };
   const inlineRuns = (el, fmt) => {
     fmt = fmt || {};
     const ownLang = el && el.getAttribute && (el.getAttribute('lang') || el.getAttribute('xml:lang'));
@@ -570,9 +632,11 @@ function _htmlToDocxSpec(html) {
             out.push({ text: ' ' + '_'.repeat(w) + ' ', bold: false, italic: false, underline: false, link: null });
           }
         }
+        keepFieldTarget(n, out[out.length - 1]);
         continue;
       }
       if (tag === 'TEXTAREA') {
+        const first = out.length;
         const val = _cleanXml((typeof n.value === 'string' && n.value ? n.value : n.textContent) || '').trim();
         if (val) {
           const taLines = val.split(/\r?\n/);
@@ -583,9 +647,11 @@ function _htmlToDocxSpec(html) {
         } else {
           out.push({ text: ' ' + '_'.repeat(24) + ' ', bold: false, italic: false, underline: false, link: null });
         }
+        keepFieldTarget(n, out[first]);
         continue;
       }
       if (tag === 'SELECT') {
+        const first = out.length;
         const chosenText = _cleanXml(_readSelectedOptionText(n));
         const isHid = (n.hasAttribute && n.hasAttribute('hidden')) || (n.getAttribute && n.getAttribute('aria-hidden') === 'true') || !!(n.style && n.style.display === 'none');
         if (isHid) {
@@ -597,6 +663,7 @@ function _htmlToDocxSpec(html) {
         } else {
           out.push({ text: ' ' + '_'.repeat(14) + ' ', bold: false, italic: false, underline: false, link: null });
         }
+        keepFieldTarget(n, out[first]);
         continue;
       }
       const _rawAnchorHref = tag === 'A' ? String(n.getAttribute('href') || '').trim() : '';
@@ -1116,6 +1183,7 @@ function _odtRuns(runs, footnotes) {
     if (r.bold) t = '<text:span text:style-name="T_Bold">' + t + '</text:span>';
     if (r.lang) t = '<text:span text:style-name="' + _odtLangStyleName(r.lang) + '">' + t + '</text:span>';
     if (r.link) t = '<text:a xlink:href="' + _expXmlEsc(r.link) + '">' + t + '</text:a>';
+    if (r.fieldId) t = '<text:bookmark text:name="' + _expXmlEsc(r.fieldId) + '"/>' + t;
     return t;
   }).join('');
 }

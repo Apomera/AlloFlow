@@ -1,0 +1,1054 @@
+/* Scoped, tree-shaken Tailwind utility layer for standalone zero-AI STEM lab shells
+   (dnaLab, chemBalance, calculus, punnett, physics, statsLab, magnetism, opticsLab).
+   All rules use :where(#stem-standalone-root) so specificity stays low (0,1,0) and never
+   fights each lab's own .theme-dark / .theme-contrast / forced-colors overrides. */
+
+/* Display & layout */
+:where(#stem-standalone-root),
+:where(#stem-standalone-root) * { box-sizing: border-box; }
+:where(#stem-standalone-root) :is(img, svg, canvas) { max-width: 100%; }
+:where(#stem-standalone-root) .grid > * { min-width: 0; }
+:where(#stem-standalone-root) .hidden { display: none; }
+:where(#stem-standalone-root) .block { display: block; }
+:where(#stem-standalone-root) .inline-block { display: inline-block; }
+:where(#stem-standalone-root) .inline { display: inline; }
+:where(#stem-standalone-root) .flex { display: flex; }
+:where(#stem-standalone-root) .inline-flex { display: inline-flex; }
+:where(#stem-standalone-root) .grid { display: grid; }
+:where(#stem-standalone-root) .flex-col { flex-direction: column; }
+:where(#stem-standalone-root) .flex-row { flex-direction: row; }
+:where(#stem-standalone-root) .flex-wrap { flex-wrap: wrap; }
+:where(#stem-standalone-root) .flex-1 { flex: 1 1 0%; }
+:where(#stem-standalone-root) .shrink-0,
+:where(#stem-standalone-root) .flex-shrink-0 { flex-shrink: 0; }
+:where(#stem-standalone-root) .items-start { align-items: flex-start; }
+:where(#stem-standalone-root) .items-center { align-items: center; }
+:where(#stem-standalone-root) .items-end { align-items: flex-end; }
+:where(#stem-standalone-root) .items-baseline { align-items: baseline; }
+:where(#stem-standalone-root) .items-stretch { align-items: stretch; }
+:where(#stem-standalone-root) .self-start { align-self: flex-start; }
+:where(#stem-standalone-root) .self-center { align-self: center; }
+:where(#stem-standalone-root) .self-end { align-self: flex-end; }
+:where(#stem-standalone-root) .align-top { vertical-align: top; }
+:where(#stem-standalone-root) .justify-start { justify-content: flex-start; }
+:where(#stem-standalone-root) .justify-center { justify-content: center; }
+:where(#stem-standalone-root) .justify-between { justify-content: space-between; }
+:where(#stem-standalone-root) .justify-end { justify-content: flex-end; }
+:where(#stem-standalone-root) .place-items-center { place-items: center; }
+:where(#stem-standalone-root) .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+:where(#stem-standalone-root) .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:where(#stem-standalone-root) .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:where(#stem-standalone-root) .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:where(#stem-standalone-root) .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+:where(#stem-standalone-root) .grid-cols-\[1fr_auto_1fr\] { grid-template-columns: 1fr auto 1fr; }
+:where(#stem-standalone-root) .grid-cols-\[4\.75rem_1fr\] { grid-template-columns: 4.75rem 1fr; }
+:where(#stem-standalone-root) .col-span-1 { grid-column: span 1 / span 1; }
+:where(#stem-standalone-root) .col-span-2 { grid-column: span 2 / span 2; }
+:where(#stem-standalone-root) .col-span-3 { grid-column: span 3 / span 3; }
+
+/* Positioning, overflow & scroll-snap */
+:where(#stem-standalone-root) .relative { position: relative; }
+:where(#stem-standalone-root) .absolute { position: absolute; }
+:where(#stem-standalone-root) .fixed { position: fixed; }
+:where(#stem-standalone-root) .inset-0 { inset: 0; }
+:where(#stem-standalone-root) .inset-x-0 { left: 0; right: 0; }
+:where(#stem-standalone-root) .inset-x-4 { left: 1rem; right: 1rem; }
+:where(#stem-standalone-root) .inset-y-1 { top: 0.25rem; bottom: 0.25rem; }
+:where(#stem-standalone-root) .top-0 { top: 0; }
+:where(#stem-standalone-root) .top-0\.5 { top: 0.125rem; }
+:where(#stem-standalone-root) .top-2 { top: 0.5rem; }
+:where(#stem-standalone-root) .top-3 { top: 0.75rem; }
+:where(#stem-standalone-root) .top-1\/2 { top: 50%; }
+:where(#stem-standalone-root) .right-0 { right: 0; }
+:where(#stem-standalone-root) .right-2 { right: 0.5rem; }
+:where(#stem-standalone-root) .right-3 { right: 0.75rem; }
+:where(#stem-standalone-root) .left-1 { left: 0.25rem; }
+:where(#stem-standalone-root) .left-7 { left: 1.75rem; }
+:where(#stem-standalone-root) .z-\[1\] { z-index: 1; }
+:where(#stem-standalone-root) .z-10 { z-index: 10; }
+:where(#stem-standalone-root) .z-20 { z-index: 20; }
+:where(#stem-standalone-root) .z-50 { z-index: 50; }
+:where(#stem-standalone-root) .overflow-hidden { overflow: hidden; }
+:where(#stem-standalone-root) .overflow-auto { overflow: auto; }
+:where(#stem-standalone-root) .overflow-x-auto { overflow-x: auto; }
+:where(#stem-standalone-root) .overflow-y-auto { overflow-y: auto; }
+:where(#stem-standalone-root) .snap-x { scroll-snap-type: x var(--tw-scroll-snap-strictness, proximity); }
+:where(#stem-standalone-root) .snap-mandatory { --tw-scroll-snap-strictness: mandatory; }
+:where(#stem-standalone-root) .snap-start { scroll-snap-align: start; }
+
+/* Gap & stack spacing */
+:where(#stem-standalone-root) .gap-0 { gap: 0; }
+:where(#stem-standalone-root) .gap-0\.5 { gap: 0.125rem; }
+:where(#stem-standalone-root) .gap-1 { gap: 0.25rem; }
+:where(#stem-standalone-root) .gap-1\.5 { gap: 0.375rem; }
+:where(#stem-standalone-root) .gap-2 { gap: 0.5rem; }
+:where(#stem-standalone-root) .gap-2\.5 { gap: 0.625rem; }
+:where(#stem-standalone-root) .gap-3 { gap: 0.75rem; }
+:where(#stem-standalone-root) .gap-4 { gap: 1rem; }
+:where(#stem-standalone-root) .gap-x-2 { column-gap: 0.5rem; }
+:where(#stem-standalone-root) .gap-x-3 { column-gap: 0.75rem; }
+:where(#stem-standalone-root) .gap-x-4 { column-gap: 1rem; }
+:where(#stem-standalone-root) .gap-y-1 { row-gap: 0.25rem; }
+:where(#stem-standalone-root) .gap-y-2 { row-gap: 0.5rem; }
+:where(#stem-standalone-root) .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
+:where(#stem-standalone-root) .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+:where(#stem-standalone-root) .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+:where(#stem-standalone-root) .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+:where(#stem-standalone-root) .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+:where(#stem-standalone-root) .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+:where(#stem-standalone-root) .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+
+/* Padding & margin */
+:where(#stem-standalone-root) .p-0 { padding: 0; }
+:where(#stem-standalone-root) .p-0\.5 { padding: 0.125rem; }
+:where(#stem-standalone-root) .p-1 { padding: 0.25rem; }
+:where(#stem-standalone-root) .p-1\.5 { padding: 0.375rem; }
+:where(#stem-standalone-root) .p-2 { padding: 0.5rem; }
+:where(#stem-standalone-root) .p-2\.5 { padding: 0.625rem; }
+:where(#stem-standalone-root) .p-3 { padding: 0.75rem; }
+:where(#stem-standalone-root) .p-3\.5 { padding: 0.875rem; }
+:where(#stem-standalone-root) .p-4 { padding: 1rem; }
+:where(#stem-standalone-root) .p-5 { padding: 1.25rem; }
+:where(#stem-standalone-root) .p-6 { padding: 1.5rem; }
+:where(#stem-standalone-root) .px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; }
+:where(#stem-standalone-root) .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+:where(#stem-standalone-root) .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+:where(#stem-standalone-root) .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+:where(#stem-standalone-root) .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+:where(#stem-standalone-root) .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+:where(#stem-standalone-root) .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+:where(#stem-standalone-root) .px-4 { padding-left: 1rem; padding-right: 1rem; }
+:where(#stem-standalone-root) .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+:where(#stem-standalone-root) .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+:where(#stem-standalone-root) .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+:where(#stem-standalone-root) .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+:where(#stem-standalone-root) .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+:where(#stem-standalone-root) .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+:where(#stem-standalone-root) .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+:where(#stem-standalone-root) .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+:where(#stem-standalone-root) .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+:where(#stem-standalone-root) .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+:where(#stem-standalone-root) .pt-1 { padding-top: 0.25rem; }
+:where(#stem-standalone-root) .pt-2 { padding-top: 0.5rem; }
+:where(#stem-standalone-root) .pt-2\.5 { padding-top: 0.625rem; }
+:where(#stem-standalone-root) .pt-3 { padding-top: 0.75rem; }
+:where(#stem-standalone-root) .pt-4 { padding-top: 1rem; }
+:where(#stem-standalone-root) .pb-1 { padding-bottom: 0.25rem; }
+:where(#stem-standalone-root) .pb-2 { padding-bottom: 0.5rem; }
+:where(#stem-standalone-root) .pb-3 { padding-bottom: 0.75rem; }
+:where(#stem-standalone-root) .pb-4 { padding-bottom: 1rem; }
+:where(#stem-standalone-root) .pl-2 { padding-left: 0.5rem; }
+:where(#stem-standalone-root) .pl-4 { padding-left: 1rem; }
+:where(#stem-standalone-root) .pl-5 { padding-left: 1.25rem; }
+:where(#stem-standalone-root) .pl-12 { padding-left: 3rem; }
+:where(#stem-standalone-root) .pr-1 { padding-right: 0.25rem; }
+:where(#stem-standalone-root) .pr-2 { padding-right: 0.5rem; }
+:where(#stem-standalone-root) .pr-3 { padding-right: 0.75rem; }
+:where(#stem-standalone-root) .m-0 { margin: 0; }
+:where(#stem-standalone-root) .m-px { margin: 1px; }
+:where(#stem-standalone-root) .mx-0\.5 { margin-left: 0.125rem; margin-right: 0.125rem; }
+:where(#stem-standalone-root) .mx-auto { margin-left: auto; margin-right: auto; }
+:where(#stem-standalone-root) .my-2 { margin-top: 0.5rem; margin-bottom: 0.5rem; }
+:where(#stem-standalone-root) .mt-0\.5 { margin-top: 0.125rem; }
+:where(#stem-standalone-root) .mt-1 { margin-top: 0.25rem; }
+:where(#stem-standalone-root) .mt-1\.5 { margin-top: 0.375rem; }
+:where(#stem-standalone-root) .mt-2 { margin-top: 0.5rem; }
+:where(#stem-standalone-root) .mt-2\.5 { margin-top: 0.625rem; }
+:where(#stem-standalone-root) .mt-3 { margin-top: 0.75rem; }
+:where(#stem-standalone-root) .mt-4 { margin-top: 1rem; }
+:where(#stem-standalone-root) .mt-6 { margin-top: 1.5rem; }
+:where(#stem-standalone-root) .mt-auto { margin-top: auto; }
+:where(#stem-standalone-root) .mb-0 { margin-bottom: 0; }
+:where(#stem-standalone-root) .mb-0\.5 { margin-bottom: 0.125rem; }
+:where(#stem-standalone-root) .mb-1 { margin-bottom: 0.25rem; }
+:where(#stem-standalone-root) .mb-1\.5 { margin-bottom: 0.375rem; }
+:where(#stem-standalone-root) .mb-2 { margin-bottom: 0.5rem; }
+:where(#stem-standalone-root) .mb-2\.5 { margin-bottom: 0.625rem; }
+:where(#stem-standalone-root) .mb-3 { margin-bottom: 0.75rem; }
+:where(#stem-standalone-root) .mb-4 { margin-bottom: 1rem; }
+:where(#stem-standalone-root) .mb-5 { margin-bottom: 1.25rem; }
+:where(#stem-standalone-root) .ml-1 { margin-left: 0.25rem; }
+:where(#stem-standalone-root) .ml-2 { margin-left: 0.5rem; }
+:where(#stem-standalone-root) .ml-3 { margin-left: 0.75rem; }
+:where(#stem-standalone-root) .ml-4 { margin-left: 1rem; }
+:where(#stem-standalone-root) .ml-auto { margin-left: auto; }
+:where(#stem-standalone-root) .mr-1 { margin-right: 0.25rem; }
+:where(#stem-standalone-root) .mr-2 { margin-right: 0.5rem; }
+:where(#stem-standalone-root) .mr-3 { margin-right: 0.75rem; }
+
+/* Sizing */
+:where(#stem-standalone-root) .w-full { width: 100%; }
+:where(#stem-standalone-root) .w-auto { width: auto; }
+:where(#stem-standalone-root) .w-0\.5 { width: 0.125rem; }
+:where(#stem-standalone-root) .w-2 { width: 0.5rem; }
+:where(#stem-standalone-root) .w-2\.5 { width: 0.625rem; }
+:where(#stem-standalone-root) .w-3 { width: 0.75rem; }
+:where(#stem-standalone-root) .w-4 { width: 1rem; }
+:where(#stem-standalone-root) .w-5 { width: 1.25rem; }
+:where(#stem-standalone-root) .w-6 { width: 1.5rem; }
+:where(#stem-standalone-root) .w-7 { width: 1.75rem; }
+:where(#stem-standalone-root) .w-8 { width: 2rem; }
+:where(#stem-standalone-root) .w-9 { width: 2.25rem; }
+:where(#stem-standalone-root) .w-10 { width: 2.5rem; }
+:where(#stem-standalone-root) .w-11 { width: 2.75rem; }
+:where(#stem-standalone-root) .w-12 { width: 3rem; }
+:where(#stem-standalone-root) .w-14 { width: 3.5rem; }
+:where(#stem-standalone-root) .w-16 { width: 4rem; }
+:where(#stem-standalone-root) .w-20 { width: 5rem; }
+:where(#stem-standalone-root) .w-24 { width: 6rem; }
+:where(#stem-standalone-root) .w-28 { width: 7rem; }
+:where(#stem-standalone-root) .w-32 { width: 8rem; }
+:where(#stem-standalone-root) .w-56 { width: min(14rem, 100%); }
+:where(#stem-standalone-root) .min-w-0 { min-width: 0; }
+:where(#stem-standalone-root) .min-w-4 { min-width: 1rem; }
+:where(#stem-standalone-root) .min-w-6 { min-width: 1.5rem; }
+:where(#stem-standalone-root) .min-w-7 { min-width: 1.75rem; }
+:where(#stem-standalone-root) .min-w-11 { min-width: 2.75rem; }
+:where(#stem-standalone-root) .min-w-full { min-width: 100%; }
+:where(#stem-standalone-root) .min-w-max { min-width: max-content; }
+:where(#stem-standalone-root) .min-w-\[28px\] { min-width: 28px; }
+:where(#stem-standalone-root) .min-w-\[40px\] { min-width: 40px; }
+:where(#stem-standalone-root) .min-w-\[44px\] { min-width: 44px; }
+:where(#stem-standalone-root) .min-w-\[66px\] { min-width: 66px; }
+:where(#stem-standalone-root) .min-w-\[96px\] { min-width: 96px; }
+:where(#stem-standalone-root) .min-w-\[120px\] { min-width: 120px; }
+:where(#stem-standalone-root) .min-w-\[180px\] { min-width: min(180px, 100%); }
+:where(#stem-standalone-root) .min-w-\[200px\] { min-width: min(200px, 100%); }
+:where(#stem-standalone-root) .min-w-\[210px\] { min-width: min(210px, 100%); }
+:where(#stem-standalone-root) .min-w-\[560px\] { min-width: 560px; }
+:where(#stem-standalone-root) .max-w-sm { max-width: 24rem; }
+:where(#stem-standalone-root) .max-w-md { max-width: 28rem; }
+:where(#stem-standalone-root) .max-w-xl { max-width: 36rem; }
+:where(#stem-standalone-root) .max-w-2xl { max-width: 42rem; }
+:where(#stem-standalone-root) .max-w-3xl { max-width: 48rem; }
+:where(#stem-standalone-root) .max-w-4xl { max-width: 56rem; }
+:where(#stem-standalone-root) .max-w-5xl { max-width: 64rem; }
+:where(#stem-standalone-root) .max-w-7xl { max-width: 80rem; }
+:where(#stem-standalone-root) .h-px { height: 1px; }
+:where(#stem-standalone-root) .h-0\.5 { height: 0.125rem; }
+:where(#stem-standalone-root) .h-1 { height: 0.25rem; }
+:where(#stem-standalone-root) .h-1\.5 { height: 0.375rem; }
+:where(#stem-standalone-root) .h-2 { height: 0.5rem; }
+:where(#stem-standalone-root) .h-2\.5 { height: 0.625rem; }
+:where(#stem-standalone-root) .h-3 { height: 0.75rem; }
+:where(#stem-standalone-root) .h-4 { height: 1rem; }
+:where(#stem-standalone-root) .h-5 { height: 1.25rem; }
+:where(#stem-standalone-root) .h-6 { height: 1.5rem; }
+:where(#stem-standalone-root) .h-7 { height: 1.75rem; }
+:where(#stem-standalone-root) .h-8 { height: 2rem; }
+:where(#stem-standalone-root) .h-10 { height: 2.5rem; }
+:where(#stem-standalone-root) .h-11 { height: 2.75rem; }
+:where(#stem-standalone-root) .h-12 { height: 3rem; }
+:where(#stem-standalone-root) .h-14 { height: 3.5rem; }
+:where(#stem-standalone-root) .h-16 { height: 4rem; }
+:where(#stem-standalone-root) .h-\[10\.5rem\] { height: 10.5rem; }
+:where(#stem-standalone-root) .h-full { height: 100%; }
+:where(#stem-standalone-root) .h-auto { height: auto; }
+:where(#stem-standalone-root) .max-h-32 { max-height: 8rem; }
+:where(#stem-standalone-root) .min-h-6 { min-height: 1.5rem; }
+:where(#stem-standalone-root) .min-h-7 { min-height: 1.75rem; }
+:where(#stem-standalone-root) .min-h-11 { min-height: 2.75rem; }
+:where(#stem-standalone-root) .min-h-\[28px\] { min-height: 28px; }
+:where(#stem-standalone-root) .min-h-\[32px\] { min-height: 32px; }
+:where(#stem-standalone-root) .min-h-\[36px\] { min-height: 36px; }
+:where(#stem-standalone-root) .min-h-\[38px\] { min-height: 38px; }
+:where(#stem-standalone-root) .min-h-\[40px\] { min-height: 40px; }
+:where(#stem-standalone-root) .min-h-\[44px\] { min-height: 44px; }
+:where(#stem-standalone-root) .min-h-\[48px\] { min-height: 48px; }
+:where(#stem-standalone-root) .min-h-\[64px\] { min-height: 64px; }
+:where(#stem-standalone-root) .min-h-\[18rem\] { min-height: 18rem; }
+
+/* Typography */
+:where(#stem-standalone-root) .font-sans { font-family: var(--font, system-ui, -apple-system, sans-serif); }
+:where(#stem-standalone-root) .font-mono { font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); }
+:where(#stem-standalone-root) .font-normal { font-weight: 400; }
+:where(#stem-standalone-root) .font-medium { font-weight: 500; }
+:where(#stem-standalone-root) .font-semibold { font-weight: 600; }
+:where(#stem-standalone-root) .font-bold { font-weight: 700; }
+:where(#stem-standalone-root) .font-extrabold,
+:where(#stem-standalone-root) .font-black { font-weight: 800; }
+:where(#stem-standalone-root) .italic { font-style: italic; }
+:where(#stem-standalone-root) .underline { text-decoration: underline; }
+:where(#stem-standalone-root) .uppercase { text-transform: uppercase; }
+:where(#stem-standalone-root) .tabular-nums { font-variant-numeric: tabular-nums; }
+:where(#stem-standalone-root) .text-left { text-align: left; }
+:where(#stem-standalone-root) .text-center { text-align: center; }
+:where(#stem-standalone-root) .text-right { text-align: right; }
+:where(#stem-standalone-root) .text-\[0\.4375rem\] { font-size: 0.625rem; }
+:where(#stem-standalone-root) .text-\[0\.5rem\] { font-size: 0.65rem; }
+:where(#stem-standalone-root) .text-\[0\.5625rem\] { font-size: 0.6875rem; }
+:where(#stem-standalone-root) .text-\[0\.625rem\] { font-size: 0.7rem; }
+:where(#stem-standalone-root) .text-\[0\.6875rem\] { font-size: 0.75rem; }
+:where(#stem-standalone-root) .text-\[0\.75rem\],
+:where(#stem-standalone-root) .text-xs { font-size: 0.78rem; line-height: 1.35; }
+:where(#stem-standalone-root) .text-\[0\.8125rem\] { font-size: 0.8125rem; line-height: 1.4; }
+:where(#stem-standalone-root) .text-sm { font-size: 0.875rem; line-height: 1.45; }
+:where(#stem-standalone-root) .text-base { font-size: 1rem; line-height: 1.5; }
+:where(#stem-standalone-root) .text-lg { font-size: 1.125rem; line-height: 1.4; }
+:where(#stem-standalone-root) .text-xl { font-size: 1.25rem; line-height: 1.35; }
+:where(#stem-standalone-root) .text-2xl { font-size: 1.5rem; line-height: 1.25; }
+:where(#stem-standalone-root) .text-4xl { font-size: 2.1rem; line-height: 1.15; }
+:where(#stem-standalone-root) .text-6xl { font-size: 3rem; line-height: 1.05; }
+:where(#stem-standalone-root) .leading-none { line-height: 1; }
+:where(#stem-standalone-root) .leading-tight { line-height: 1.25; }
+:where(#stem-standalone-root) .leading-snug { line-height: 1.35; }
+:where(#stem-standalone-root) .leading-5 { line-height: 1.25rem; }
+:where(#stem-standalone-root) .leading-relaxed { line-height: 1.55; }
+:where(#stem-standalone-root) .tracking-tight { letter-spacing: -0.02em; }
+:where(#stem-standalone-root) .tracking-wide { letter-spacing: 0.03em; }
+:where(#stem-standalone-root) .tracking-wider { letter-spacing: 0.05em; }
+:where(#stem-standalone-root) .tracking-widest { letter-spacing: 0.1em; }
+:where(#stem-standalone-root) .tracking-\[0\.12em\] { letter-spacing: 0.12em; }
+:where(#stem-standalone-root) .tracking-\[0\.14em\] { letter-spacing: 0.14em; }
+:where(#stem-standalone-root) .tracking-\[0\.16em\] { letter-spacing: 0.16em; }
+:where(#stem-standalone-root) .tracking-\[0\.18em\] { letter-spacing: 0.18em; }
+:where(#stem-standalone-root) .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where(#stem-standalone-root) .break-words { overflow-wrap: break-word; }
+:where(#stem-standalone-root) .break-all { word-break: break-all; }
+:where(#stem-standalone-root) .whitespace-nowrap { white-space: nowrap; }
+:where(#stem-standalone-root) .whitespace-pre-wrap { white-space: pre-wrap; }
+:where(#stem-standalone-root) .list-none { list-style-type: none; }
+:where(#stem-standalone-root) .list-disc { list-style-type: disc; }
+:where(#stem-standalone-root) .list-decimal { list-style-type: decimal; }
+:where(#stem-standalone-root) .list-inside { list-style-position: inside; }
+
+/* Borders, rings & radii */
+:where(#stem-standalone-root) .rounded-sm { border-radius: 0.125rem; }
+:where(#stem-standalone-root) .rounded { border-radius: 0.25rem; }
+:where(#stem-standalone-root) .rounded-md { border-radius: 0.375rem; }
+:where(#stem-standalone-root) .rounded-lg { border-radius: 0.5rem; }
+:where(#stem-standalone-root) .rounded-xl { border-radius: 0.75rem; }
+:where(#stem-standalone-root) .rounded-2xl { border-radius: 1rem; }
+:where(#stem-standalone-root) .rounded-full { border-radius: 9999px; }
+:where(#stem-standalone-root) .ring-1 { box-shadow: 0 0 0 1px var(--tw-ring-color, rgba(99, 102, 241, 0.35)); }
+:where(#stem-standalone-root) .ring-2 { box-shadow: 0 0 0 2px var(--tw-ring-color, rgba(99, 102, 241, 0.45)); }
+:where(#stem-standalone-root) .ring-4 { box-shadow: 0 0 0 4px var(--tw-ring-color, rgba(99, 102, 241, 0.25)); }
+:where(#stem-standalone-root) .ring-inset { box-shadow: inset 0 0 0 1px var(--tw-ring-color, rgba(99, 102, 241, 0.35)); }
+:where(#stem-standalone-root) .ring-white { --tw-ring-color: #ffffff; }
+:where(#stem-standalone-root) .ring-slate-200 { --tw-ring-color: #e2e8f0; }
+:where(#stem-standalone-root) .ring-indigo-100 { --tw-ring-color: #e0e7ff; }
+:where(#stem-standalone-root) .ring-sky-200 { --tw-ring-color: #bae6fd; }
+:where(#stem-standalone-root) .ring-sky-300 { --tw-ring-color: #7dd3fc; }
+:where(#stem-standalone-root) .ring-fuchsia-100 { --tw-ring-color: #fae8ff; }
+:where(#stem-standalone-root) .ring-amber-800 { --tw-ring-color: #92400e; }
+:where(#stem-standalone-root) .border { border: 1px solid #cbd5e1; }
+:where(#stem-standalone-root) .border-2 { border: 2px solid #cbd5e1; }
+:where(#stem-standalone-root) .border-t { border-top: 1px solid #cbd5e1; }
+:where(#stem-standalone-root) .border-b { border-bottom: 1px solid #cbd5e1; }
+:where(#stem-standalone-root) .border-b-2 { border-bottom: 2px solid #cbd5e1; }
+:where(#stem-standalone-root) .border-l-2 { border-left: 2px solid #cbd5e1; }
+:where(#stem-standalone-root) .border-l-4 { border-left: 4px solid #cbd5e1; }
+:where(#stem-standalone-root) .border-dashed { border-style: dashed; }
+:where(#stem-standalone-root) .border-collapse { border-collapse: collapse; }
+:where(#stem-standalone-root) .border-transparent { border-color: transparent; }
+:where(#stem-standalone-root) .border-white { border-color: #ffffff; }
+:where(#stem-standalone-root) .border-white\/10 { border-color: rgba(255, 255, 255, 0.10); }
+:where(#stem-standalone-root) .border-slate-100 { border-color: #f1f5f9; }
+:where(#stem-standalone-root) .border-slate-200 { border-color: #e2e8f0; }
+:where(#stem-standalone-root) .border-slate-300 { border-color: #cbd5e1; }
+:where(#stem-standalone-root) .border-slate-400 { border-color: #94a3b8; }
+:where(#stem-standalone-root) .border-slate-500 { border-color: #64748b; }
+:where(#stem-standalone-root) .border-slate-600 { border-color: #475569; }
+:where(#stem-standalone-root) .border-slate-700 { border-color: #334155; }
+:where(#stem-standalone-root) .border-slate-800 { border-color: #1e293b; }
+:where(#stem-standalone-root) .border-emerald-200 { border-color: #a7f3d0; }
+:where(#stem-standalone-root) .border-emerald-300 { border-color: #6ee7b7; }
+:where(#stem-standalone-root) .border-emerald-400 { border-color: #34d399; }
+:where(#stem-standalone-root) .border-emerald-500 { border-color: #10b981; }
+:where(#stem-standalone-root) .border-emerald-600 { border-color: #059669; }
+:where(#stem-standalone-root) .border-emerald-700 { border-color: #047857; }
+:where(#stem-standalone-root) .border-l-emerald-400 { border-left-color: #34d399; }
+:where(#stem-standalone-root) .border-amber-100 { border-color: #fef3c7; }
+:where(#stem-standalone-root) .border-amber-200 { border-color: #fde68a; }
+:where(#stem-standalone-root) .border-amber-300 { border-color: #fcd34d; }
+:where(#stem-standalone-root) .border-amber-400 { border-color: #fbbf24; }
+:where(#stem-standalone-root) .border-amber-500 { border-color: #f59e0b; }
+:where(#stem-standalone-root) .border-amber-600 { border-color: #d97706; }
+:where(#stem-standalone-root) .border-amber-700 { border-color: #b45309; }
+:where(#stem-standalone-root) .border-cyan-200 { border-color: #a5f3fc; }
+:where(#stem-standalone-root) .border-cyan-300 { border-color: #67e8f9; }
+:where(#stem-standalone-root) .border-cyan-600 { border-color: #0891b2; }
+:where(#stem-standalone-root) .border-cyan-500\/20 { border-color: rgba(6, 182, 212, 0.20); }
+:where(#stem-standalone-root) .border-cyan-800 { border-color: #155e75; }
+:where(#stem-standalone-root) .border-sky-200 { border-color: #bae6fd; }
+:where(#stem-standalone-root) .border-sky-300 { border-color: #7dd3fc; }
+:where(#stem-standalone-root) .border-sky-400 { border-color: #38bdf8; }
+:where(#stem-standalone-root) .border-sky-500 { border-color: #0ea5e9; }
+:where(#stem-standalone-root) .border-sky-600 { border-color: #0284c7; }
+:where(#stem-standalone-root) .border-sky-700 { border-color: #0369a1; }
+:where(#stem-standalone-root) .border-sky-800 { border-color: #075985; }
+:where(#stem-standalone-root) .border-blue-200 { border-color: #bfdbfe; }
+:where(#stem-standalone-root) .border-blue-300 { border-color: #93c5fd; }
+:where(#stem-standalone-root) .border-indigo-100 { border-color: #e0e7ff; }
+:where(#stem-standalone-root) .border-indigo-200 { border-color: #c7d2fe; }
+:where(#stem-standalone-root) .border-indigo-300 { border-color: #a5b4fc; }
+:where(#stem-standalone-root) .border-indigo-400 { border-color: #818cf8; }
+:where(#stem-standalone-root) .border-indigo-500 { border-color: #6366f1; }
+:where(#stem-standalone-root) .border-indigo-500\/30 { border-color: rgba(99, 102, 241, 0.30); }
+:where(#stem-standalone-root) .border-indigo-600 { border-color: #4f46e5; }
+:where(#stem-standalone-root) .border-indigo-700 { border-color: #4338ca; }
+:where(#stem-standalone-root) .border-violet-100 { border-color: #ede9fe; }
+:where(#stem-standalone-root) .border-violet-200 { border-color: #ddd6fe; }
+:where(#stem-standalone-root) .border-violet-300 { border-color: #c4b5fd; }
+:where(#stem-standalone-root) .border-violet-500 { border-color: #8b5cf6; }
+:where(#stem-standalone-root) .border-violet-600 { border-color: #7c3aed; }
+:where(#stem-standalone-root) .border-violet-700 { border-color: #6d28d9; }
+:where(#stem-standalone-root) .border-purple-100 { border-color: #f3e8ff; }
+:where(#stem-standalone-root) .border-purple-200 { border-color: #e9d5ff; }
+:where(#stem-standalone-root) .border-purple-300 { border-color: #d8b4fe; }
+:where(#stem-standalone-root) .border-purple-600 { border-color: #9333ea; }
+:where(#stem-standalone-root) .border-fuchsia-200 { border-color: #f5d0fe; }
+:where(#stem-standalone-root) .border-fuchsia-300 { border-color: #f0abfc; }
+:where(#stem-standalone-root) .border-fuchsia-400 { border-color: #e879f9; }
+:where(#stem-standalone-root) .border-fuchsia-500 { border-color: #d946ef; }
+:where(#stem-standalone-root) .border-fuchsia-600 { border-color: #c026d3; }
+:where(#stem-standalone-root) .border-fuchsia-700 { border-color: #a21caf; }
+:where(#stem-standalone-root) .border-red-100 { border-color: #fee2e2; }
+:where(#stem-standalone-root) .border-red-200 { border-color: #fecaca; }
+:where(#stem-standalone-root) .border-red-300 { border-color: #fca5a5; }
+:where(#stem-standalone-root) .border-red-600 { border-color: #dc2626; }
+:where(#stem-standalone-root) .border-rose-200 { border-color: #fecdd3; }
+:where(#stem-standalone-root) .border-rose-300 { border-color: #fda4af; }
+:where(#stem-standalone-root) .border-orange-200 { border-color: #fed7aa; }
+:where(#stem-standalone-root) .border-orange-300 { border-color: #fdba74; }
+:where(#stem-standalone-root) .border-orange-600 { border-color: #ea580c; }
+:where(#stem-standalone-root) .border-teal-200 { border-color: #99f6e4; }
+:where(#stem-standalone-root) .border-teal-600 { border-color: #0d9488; }
+:where(#stem-standalone-root) .border-teal-700 { border-color: #0f766e; }
+:where(#stem-standalone-root) .border-lime-200 { border-color: #d9f99d; }
+:where(#stem-standalone-root) .border-lime-300 { border-color: #bef264; }
+:where(#stem-standalone-root) .border-lime-800 { border-color: #3f6212; }
+
+/* Backgrounds & gradients */
+:where(#stem-standalone-root) .bg-white { background-color: #ffffff; }
+:where(#stem-standalone-root) .bg-white\/5 { background-color: rgba(255, 255, 255, 0.05); }
+:where(#stem-standalone-root) .bg-white\/10 { background-color: rgba(255, 255, 255, 0.10); }
+:where(#stem-standalone-root) .bg-black\/20 { background-color: rgba(0, 0, 0, 0.20); }
+:where(#stem-standalone-root) .bg-white\/60 { background-color: rgba(255, 255, 255, 0.60); }
+:where(#stem-standalone-root) .bg-white\/70 { background-color: rgba(255, 255, 255, 0.70); }
+:where(#stem-standalone-root) .bg-white\/80 { background-color: rgba(255, 255, 255, 0.80); }
+:where(#stem-standalone-root) .bg-white\/90 { background-color: rgba(255, 255, 255, 0.90); }
+:where(#stem-standalone-root) .bg-slate-50 { background-color: #f8fafc; }
+:where(#stem-standalone-root) .bg-slate-100 { background-color: #f1f5f9; }
+:where(#stem-standalone-root) .bg-slate-200 { background-color: #e2e8f0; }
+:where(#stem-standalone-root) .bg-slate-700 { background-color: #334155; }
+:where(#stem-standalone-root) .bg-slate-800 { background-color: #1e293b; }
+:where(#stem-standalone-root) .bg-slate-900 { background-color: #0f172a; }
+:where(#stem-standalone-root) .bg-slate-900\/80 { background-color: rgba(15, 23, 42, 0.80); }
+:where(#stem-standalone-root) .bg-slate-950 { background-color: #020617; }
+:where(#stem-standalone-root) .bg-emerald-50 { background-color: #ecfdf5; }
+:where(#stem-standalone-root) .bg-emerald-100 { background-color: #d1fae5; }
+:where(#stem-standalone-root) .bg-emerald-200 { background-color: #a7f3d0; }
+:where(#stem-standalone-root) .bg-emerald-500 { background-color: #10b981; }
+:where(#stem-standalone-root) .bg-emerald-700 { background-color: #047857; }
+:where(#stem-standalone-root) .bg-teal-50 { background-color: #f0fdfa; }
+:where(#stem-standalone-root) .bg-teal-700 { background-color: #0f766e; }
+:where(#stem-standalone-root) .bg-lime-50 { background-color: #f7fee7; }
+:where(#stem-standalone-root) .bg-lime-100 { background-color: #ecfccb; }
+:where(#stem-standalone-root) .bg-lime-700 { background-color: #4d7c0f; }
+:where(#stem-standalone-root) .bg-cyan-50 { background-color: #ecfeff; }
+:where(#stem-standalone-root) .bg-cyan-700 { background-color: #0e7490; }
+:where(#stem-standalone-root) .bg-sky-50 { background-color: #f0f9ff; }
+:where(#stem-standalone-root) .bg-sky-100 { background-color: #e0f2fe; }
+:where(#stem-standalone-root) .bg-sky-300 { background-color: #7dd3fc; }
+:where(#stem-standalone-root) .bg-sky-700 { background-color: #0369a1; }
+:where(#stem-standalone-root) .bg-sky-800 { background-color: #075985; }
+:where(#stem-standalone-root) .bg-blue-50 { background-color: #eff6ff; }
+:where(#stem-standalone-root) .bg-indigo-50 { background-color: #eef2ff; }
+:where(#stem-standalone-root) .bg-indigo-50\/60 { background-color: rgba(238, 242, 255, 0.60); }
+:where(#stem-standalone-root) .bg-indigo-100 { background-color: #e0e7ff; }
+:where(#stem-standalone-root) .bg-indigo-600 { background-color: #4f46e5; }
+:where(#stem-standalone-root) .bg-indigo-700 { background-color: #4338ca; }
+:where(#stem-standalone-root) .bg-violet-50 { background-color: #f5f3ff; }
+:where(#stem-standalone-root) .bg-violet-50\/60 { background-color: rgba(245, 243, 255, 0.60); }
+:where(#stem-standalone-root) .bg-violet-50\/70 { background-color: rgba(245, 243, 255, 0.70); }
+:where(#stem-standalone-root) .bg-violet-100 { background-color: #ede9fe; }
+:where(#stem-standalone-root) .bg-violet-500 { background-color: #8b5cf6; }
+:where(#stem-standalone-root) .bg-violet-600 { background-color: #7c3aed; }
+:where(#stem-standalone-root) .bg-violet-700 { background-color: #6d28d9; }
+:where(#stem-standalone-root) .bg-purple-50 { background-color: #faf5ff; }
+:where(#stem-standalone-root) .bg-purple-100 { background-color: #f3e8ff; }
+:where(#stem-standalone-root) .bg-purple-600 { background-color: #9333ea; }
+:where(#stem-standalone-root) .bg-purple-700 { background-color: #7e22ce; }
+:where(#stem-standalone-root) .bg-fuchsia-50 { background-color: #fdf4ff; }
+:where(#stem-standalone-root) .bg-fuchsia-100 { background-color: #fae8ff; }
+:where(#stem-standalone-root) .bg-fuchsia-600 { background-color: #c026d3; }
+:where(#stem-standalone-root) .bg-fuchsia-700 { background-color: #a21caf; }
+:where(#stem-standalone-root) .bg-fuchsia-800 { background-color: #86198f; }
+:where(#stem-standalone-root) .bg-pink-50 { background-color: #fdf2f8; }
+:where(#stem-standalone-root) .bg-rose-50 { background-color: #fff1f2; }
+:where(#stem-standalone-root) .bg-rose-100 { background-color: #ffe4e6; }
+:where(#stem-standalone-root) .bg-red-50 { background-color: #fef2f2; }
+:where(#stem-standalone-root) .bg-red-100 { background-color: #fee2e2; }
+:where(#stem-standalone-root) .bg-red-500 { background-color: #ef4444; }
+:where(#stem-standalone-root) .bg-red-600 { background-color: #dc2626; }
+:where(#stem-standalone-root) .bg-red-700 { background-color: #b91c1c; }
+:where(#stem-standalone-root) .bg-orange-50 { background-color: #fff7ed; }
+:where(#stem-standalone-root) .bg-orange-700 { background-color: #c2410c; }
+:where(#stem-standalone-root) .bg-orange-800 { background-color: #9a3412; }
+:where(#stem-standalone-root) .bg-amber-50 { background-color: #fffbeb; }
+:where(#stem-standalone-root) .bg-amber-100 { background-color: #fef3c7; }
+:where(#stem-standalone-root) .bg-amber-100\/70 { background-color: rgba(254, 243, 199, 0.70); }
+:where(#stem-standalone-root) .bg-amber-200 { background-color: #fde68a; }
+:where(#stem-standalone-root) .bg-amber-500 { background-color: #f59e0b; }
+:where(#stem-standalone-root) .bg-amber-700 { background-color: #b45309; }
+:where(#stem-standalone-root) .bg-yellow-50 { background-color: #fefce8; }
+:where(#stem-standalone-root) .via-white { background-image: linear-gradient(to right, var(--tw-grad-from, #eef2ff), #ffffff, var(--tw-grad-to, #f5f3ff)); }
+
+:where(#stem-standalone-root) .bg-gradient-to-r {
+  background-image: linear-gradient(to right, var(--tw-grad-from, #eef2ff), var(--tw-grad-to, #f5f3ff));
+}
+:where(#stem-standalone-root) .bg-gradient-to-br {
+  background-image: linear-gradient(to bottom right, var(--tw-grad-from, #eef2ff), var(--tw-grad-to, #f5f3ff));
+}
+:where(#stem-standalone-root) .from-slate-50 { --tw-grad-from: #f8fafc; }
+:where(#stem-standalone-root) .from-sky-50 { --tw-grad-from: #f0f9ff; }
+:where(#stem-standalone-root) .from-cyan-50 { --tw-grad-from: #ecfeff; }
+:where(#stem-standalone-root) .from-emerald-50 { --tw-grad-from: #ecfdf5; }
+:where(#stem-standalone-root) .from-indigo-50 { --tw-grad-from: #eef2ff; }
+:where(#stem-standalone-root) .from-violet-50 { --tw-grad-from: #f5f3ff; }
+:where(#stem-standalone-root) .from-fuchsia-50 { --tw-grad-from: #fdf4ff; }
+:where(#stem-standalone-root) .from-amber-50 { --tw-grad-from: #fffbeb; }
+:where(#stem-standalone-root) .from-red-50 { --tw-grad-from: #fef2f2; }
+:where(#stem-standalone-root) .from-indigo-600 { --tw-grad-from: #4f46e5; }
+:where(#stem-standalone-root) .from-indigo-700 { --tw-grad-from: #4338ca; }
+:where(#stem-standalone-root) .from-violet-600 { --tw-grad-from: #7c3aed; }
+:where(#stem-standalone-root) .from-purple-600 { --tw-grad-from: #9333ea; }
+:where(#stem-standalone-root) .from-red-600 { --tw-grad-from: #dc2626; }
+:where(#stem-standalone-root) .from-amber-700 { --tw-grad-from: #b45309; }
+:where(#stem-standalone-root) .to-indigo-50 { --tw-grad-to: #eef2ff; }
+:where(#stem-standalone-root) .to-violet-50 { --tw-grad-to: #f5f3ff; }
+:where(#stem-standalone-root) .to-blue-50 { --tw-grad-to: #eff6ff; }
+:where(#stem-standalone-root) .to-sky-50 { --tw-grad-to: #f0f9ff; }
+:where(#stem-standalone-root) .to-teal-50 { --tw-grad-to: #f0fdfa; }
+:where(#stem-standalone-root) .to-fuchsia-50 { --tw-grad-to: #fdf4ff; }
+:where(#stem-standalone-root) .to-orange-50 { --tw-grad-to: #fff7ed; }
+:where(#stem-standalone-root) .to-yellow-50 { --tw-grad-to: #fefce8; }
+:where(#stem-standalone-root) .to-indigo-600 { --tw-grad-to: #4f46e5; }
+:where(#stem-standalone-root) .to-purple-600 { --tw-grad-to: #9333ea; }
+:where(#stem-standalone-root) .to-purple-700 { --tw-grad-to: #7e22ce; }
+:where(#stem-standalone-root) .to-orange-700 { --tw-grad-to: #c2410c; }
+
+/* Text colors */
+:where(#stem-standalone-root) .text-white { color: #ffffff; }
+:where(#stem-standalone-root) .text-slate-100 { color: #f1f5f9; }
+:where(#stem-standalone-root) .text-slate-200 { color: #e2e8f0; }
+:where(#stem-standalone-root) .text-slate-300 { color: #cbd5e1; }
+:where(#stem-standalone-root) .text-slate-400 { color: #94a3b8; }
+:where(#stem-standalone-root) .text-slate-500 { color: #64748b; }
+:where(#stem-standalone-root) .text-slate-600 { color: #475569; }
+:where(#stem-standalone-root) .text-slate-700 { color: #334155; }
+:where(#stem-standalone-root) .text-slate-800 { color: #1e293b; }
+:where(#stem-standalone-root) .text-slate-900 { color: #0f172a; }
+:where(#stem-standalone-root) .text-slate-950 { color: #020617; }
+:where(#stem-standalone-root) .text-stone-700 { color: #44403c; }
+:where(#stem-standalone-root) .text-emerald-200 { color: #a7f3d0; }
+:where(#stem-standalone-root) .text-emerald-600 { color: #059669; }
+:where(#stem-standalone-root) .text-emerald-700 { color: #047857; }
+:where(#stem-standalone-root) .text-emerald-800 { color: #065f46; }
+:where(#stem-standalone-root) .text-emerald-900 { color: #064e3b; }
+:where(#stem-standalone-root) .text-emerald-950 { color: #022c22; }
+:where(#stem-standalone-root) .text-green-700 { color: #15803d; }
+:where(#stem-standalone-root) .text-green-800 { color: #166534; }
+:where(#stem-standalone-root) .text-teal-700 { color: #0f766e; }
+:where(#stem-standalone-root) .text-teal-800 { color: #115e59; }
+:where(#stem-standalone-root) .text-teal-900 { color: #134e4a; }
+:where(#stem-standalone-root) .text-teal-950 { color: #042f2e; }
+:where(#stem-standalone-root) .text-lime-300 { color: #bef264; }
+:where(#stem-standalone-root) .text-lime-700 { color: #4d7c0f; }
+:where(#stem-standalone-root) .text-lime-800 { color: #3f6212; }
+:where(#stem-standalone-root) .text-lime-900 { color: #365314; }
+:where(#stem-standalone-root) .text-cyan-200 { color: #a5f3fc; }
+:where(#stem-standalone-root) .text-cyan-300 { color: #67e8f9; }
+:where(#stem-standalone-root) .text-cyan-700 { color: #0e7490; }
+:where(#stem-standalone-root) .text-cyan-800 { color: #155e75; }
+:where(#stem-standalone-root) .text-cyan-900 { color: #164e63; }
+:where(#stem-standalone-root) .text-cyan-950 { color: #083344; }
+:where(#stem-standalone-root) .text-sky-200 { color: #bae6fd; }
+:where(#stem-standalone-root) .text-sky-300 { color: #7dd3fc; }
+:where(#stem-standalone-root) .text-sky-700 { color: #0369a1; }
+:where(#stem-standalone-root) .text-sky-800 { color: #075985; }
+:where(#stem-standalone-root) .text-sky-900 { color: #0c4a6e; }
+:where(#stem-standalone-root) .text-sky-950 { color: #082f49; }
+:where(#stem-standalone-root) .text-blue-600 { color: #2563eb; }
+:where(#stem-standalone-root) .text-blue-700 { color: #1d4ed8; }
+:where(#stem-standalone-root) .text-blue-800 { color: #1e40af; }
+:where(#stem-standalone-root) .text-blue-900 { color: #1e3a8a; }
+:where(#stem-standalone-root) .text-indigo-100 { color: #e0e7ff; }
+:where(#stem-standalone-root) .text-indigo-200 { color: #c7d2fe; }
+:where(#stem-standalone-root) .text-indigo-300 { color: #a5b4fc; }
+:where(#stem-standalone-root) .text-indigo-600 { color: #4f46e5; }
+:where(#stem-standalone-root) .text-indigo-700 { color: #4338ca; }
+:where(#stem-standalone-root) .text-indigo-800 { color: #3730a3; }
+:where(#stem-standalone-root) .text-indigo-900 { color: #312e81; }
+:where(#stem-standalone-root) .text-indigo-950 { color: #1e1b4b; }
+:where(#stem-standalone-root) .text-violet-300 { color: #c4b5fd; }
+:where(#stem-standalone-root) .text-violet-600 { color: #7c3aed; }
+:where(#stem-standalone-root) .text-violet-700 { color: #6d28d9; }
+:where(#stem-standalone-root) .text-violet-800 { color: #5b21b6; }
+:where(#stem-standalone-root) .text-violet-900 { color: #4c1d95; }
+:where(#stem-standalone-root) .text-violet-950 { color: #2e1065; }
+:where(#stem-standalone-root) .text-purple-600 { color: #9333ea; }
+:where(#stem-standalone-root) .text-purple-700 { color: #7e22ce; }
+:where(#stem-standalone-root) .text-purple-800 { color: #6b21a8; }
+:where(#stem-standalone-root) .text-purple-900 { color: #581c87; }
+:where(#stem-standalone-root) .text-fuchsia-600 { color: #c026d3; }
+:where(#stem-standalone-root) .text-fuchsia-700 { color: #a21caf; }
+:where(#stem-standalone-root) .text-fuchsia-800 { color: #86198f; }
+:where(#stem-standalone-root) .text-fuchsia-900 { color: #701a75; }
+:where(#stem-standalone-root) .text-fuchsia-950 { color: #4a044e; }
+:where(#stem-standalone-root) .text-pink-700 { color: #be185d; }
+:where(#stem-standalone-root) .text-rose-200 { color: #fecdd3; }
+:where(#stem-standalone-root) .text-rose-500 { color: #f43f5e; }
+:where(#stem-standalone-root) .text-rose-700 { color: #be123c; }
+:where(#stem-standalone-root) .text-rose-800 { color: #9f1239; }
+:where(#stem-standalone-root) .text-rose-900 { color: #881337; }
+:where(#stem-standalone-root) .text-red-600 { color: #dc2626; }
+:where(#stem-standalone-root) .text-red-700 { color: #b91c1c; }
+:where(#stem-standalone-root) .text-red-800 { color: #991b1b; }
+:where(#stem-standalone-root) .text-red-900 { color: #7f1d1d; }
+:where(#stem-standalone-root) .text-red-950 { color: #450a0a; }
+:where(#stem-standalone-root) .text-orange-700 { color: #c2410c; }
+:where(#stem-standalone-root) .text-orange-900 { color: #7c2d12; }
+:where(#stem-standalone-root) .text-orange-950 { color: #431407; }
+:where(#stem-standalone-root) .text-amber-300 { color: #fcd34d; }
+:where(#stem-standalone-root) .text-amber-600 { color: #d97706; }
+:where(#stem-standalone-root) .text-amber-700 { color: #b45309; }
+:where(#stem-standalone-root) .text-amber-800 { color: #92400e; }
+:where(#stem-standalone-root) .text-amber-900 { color: #78350f; }
+:where(#stem-standalone-root) .text-amber-950 { color: #451a03; }
+:where(#stem-standalone-root) .text-yellow-600 { color: #ca8a04; }
+:where(#stem-standalone-root) .text-yellow-700 { color: #a16207; }
+
+/* Interaction, shadows & accessibility */
+:where(#stem-standalone-root) .shadow-sm { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+:where(#stem-standalone-root) .shadow-md { box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14); }
+:where(#stem-standalone-root) .shadow-lg,
+:where(#stem-standalone-root) .hover\:shadow-lg:hover { box-shadow: 0 10px 22px rgba(15, 23, 42, 0.16); }
+:where(#stem-standalone-root) .shadow-xl { box-shadow: 0 16px 32px rgba(15, 23, 42, 0.2); }
+:where(#stem-standalone-root) .shadow-inner { box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.08); }
+:where(#stem-standalone-root) .accent-indigo-700 { accent-color: #4338ca; }
+:where(#stem-standalone-root) .accent-red-600 { accent-color: #dc2626; }
+:where(#stem-standalone-root) .cursor-pointer { cursor: pointer; }
+:where(#stem-standalone-root) .cursor-not-allowed { cursor: not-allowed; }
+:where(#stem-standalone-root) .pointer-events-none { pointer-events: none; }
+:where(#stem-standalone-root) .resize-y { resize: vertical; }
+:where(#stem-standalone-root) .select-none { user-select: none; }
+:where(#stem-standalone-root) .transition-all { transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease, transform 120ms ease; }
+:where(#stem-standalone-root) .transition-colors { transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+:where(#stem-standalone-root) .active\:scale-\[0\.97\]:active { transform: scale(0.97); }
+:where(#stem-standalone-root) .hover\:bg-white\/20:hover { background-color: rgba(255, 255, 255, 0.20); }
+:where(#stem-standalone-root) .hover\:bg-slate-50:hover { background-color: #f8fafc; }
+:where(#stem-standalone-root) .hover\:bg-slate-100:hover { background-color: #f1f5f9; }
+:where(#stem-standalone-root) .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
+:where(#stem-standalone-root) .hover\:bg-slate-800:hover { background-color: #1e293b; }
+:where(#stem-standalone-root) .hover\:bg-sky-100:hover { background-color: #e0f2fe; }
+:where(#stem-standalone-root) .hover\:bg-sky-800:hover { background-color: #075985; }
+:where(#stem-standalone-root) .hover\:bg-cyan-100:hover { background-color: #cffafe; }
+:where(#stem-standalone-root) .hover\:bg-indigo-100:hover { background-color: #e0e7ff; }
+:where(#stem-standalone-root) .hover\:bg-indigo-800:hover { background-color: #3730a3; }
+:where(#stem-standalone-root) .hover\:bg-violet-50:hover { background-color: #f5f3ff; }
+:where(#stem-standalone-root) .hover\:bg-violet-100:hover { background-color: #ede9fe; }
+:where(#stem-standalone-root) .hover\:bg-violet-700:hover { background-color: #6d28d9; }
+:where(#stem-standalone-root) .hover\:bg-violet-800:hover { background-color: #5b21b6; }
+:where(#stem-standalone-root) .hover\:bg-purple-100:hover { background-color: #f3e8ff; }
+:where(#stem-standalone-root) .hover\:bg-fuchsia-100:hover { background-color: #fae8ff; }
+:where(#stem-standalone-root) .hover\:bg-emerald-50:hover { background-color: #ecfdf5; }
+:where(#stem-standalone-root) .hover\:bg-emerald-100:hover { background-color: #d1fae5; }
+:where(#stem-standalone-root) .hover\:bg-emerald-800:hover { background-color: #065f46; }
+:where(#stem-standalone-root) .hover\:bg-teal-50:hover { background-color: #f0fdfa; }
+:where(#stem-standalone-root) .hover\:bg-teal-100:hover { background-color: #ccfbf1; }
+:where(#stem-standalone-root) .hover\:bg-teal-800:hover { background-color: #115e59; }
+:where(#stem-standalone-root) .hover\:bg-lime-50:hover { background-color: #f7fee7; }
+:where(#stem-standalone-root) .hover\:bg-lime-100:hover { background-color: #ecfccb; }
+:where(#stem-standalone-root) .hover\:bg-amber-100:hover { background-color: #fef3c7; }
+:where(#stem-standalone-root) .hover\:bg-amber-800:hover { background-color: #92400e; }
+:where(#stem-standalone-root) .hover\:bg-orange-50:hover { background-color: #fff7ed; }
+:where(#stem-standalone-root) .hover\:bg-red-50:hover { background-color: #fef2f2; }
+:where(#stem-standalone-root) .hover\:bg-red-700:hover { background-color: #b91c1c; }
+:where(#stem-standalone-root) .disabled\:opacity-40:disabled { opacity: 0.4; }
+:where(#stem-standalone-root) .disabled\:opacity-45:disabled { opacity: 0.45; }
+:where(#stem-standalone-root) .disabled\:opacity-50:disabled { opacity: 0.5; }
+:where(#stem-standalone-root) .disabled\:opacity-60:disabled { opacity: 0.6; }
+:where(#stem-standalone-root) .disabled\:bg-slate-100:disabled { background-color: #f1f5f9; }
+:where(#stem-standalone-root) .disabled\:cursor-not-allowed:disabled { cursor: not-allowed; }
+:where(#stem-standalone-root) .focus\:border-violet-500:focus { border-color: #8b5cf6; }
+:where(#stem-standalone-root) .focus\:border-sky-400:focus { border-color: #38bdf8; }
+:where(#stem-standalone-root) .focus\:border-indigo-500:focus { border-color: #6366f1; }
+:where(#stem-standalone-root) .focus-visible\:ring-2:focus-visible,
+:where(#stem-standalone-root) .focus\:ring-2:focus-visible { outline: 3px solid var(--accent, #3730a3); outline-offset: 2px; }
+
+/* Responsive breakpoints */
+@media (min-width: 640px) {
+  :where(#stem-standalone-root) .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :where(#stem-standalone-root) .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :where(#stem-standalone-root) .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  :where(#stem-standalone-root) .sm\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  :where(#stem-standalone-root) .sm\:grid-cols-\[auto_1fr\] { grid-template-columns: auto 1fr; }
+  :where(#stem-standalone-root) .sm\:col-span-1 { grid-column: span 1 / span 1; }
+  :where(#stem-standalone-root) .sm\:col-span-2 { grid-column: span 2 / span 2; }
+  :where(#stem-standalone-root) .sm\:col-span-3 { grid-column: span 3 / span 3; }
+  :where(#stem-standalone-root) .sm\:flex-row { flex-direction: row; }
+  :where(#stem-standalone-root) .sm\:items-start { align-items: flex-start; }
+  :where(#stem-standalone-root) .sm\:items-center { align-items: center; }
+  :where(#stem-standalone-root) .sm\:justify-between { justify-content: space-between; }
+  :where(#stem-standalone-root) .sm\:block { display: block; }
+  :where(#stem-standalone-root) .sm\:inline { display: inline; }
+  :where(#stem-standalone-root) .sm\:hidden { display: none; }
+  :where(#stem-standalone-root) .sm\:w-auto { width: auto; }
+  :where(#stem-standalone-root) .sm\:w-52 { width: 13rem; }
+  :where(#stem-standalone-root) .sm\:w-72 { width: 18rem; }
+  :where(#stem-standalone-root) .sm\:p-4 { padding: 1rem; }
+  :where(#stem-standalone-root) .sm\:p-5 { padding: 1.25rem; }
+  :where(#stem-standalone-root) .sm\:text-sm { font-size: 0.875rem; line-height: 1.45; }
+  :where(#stem-standalone-root) .sm\:text-xl { font-size: 1.25rem; line-height: 1.35; }
+  :where(#stem-standalone-root) .sm\:text-2xl { font-size: 1.5rem; line-height: 1.25; }
+}
+@media (min-width: 768px) {
+  :where(#stem-standalone-root) .md\:grid { display: grid; }
+  :where(#stem-standalone-root) .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :where(#stem-standalone-root) .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :where(#stem-standalone-root) .md\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  :where(#stem-standalone-root) .md\:col-span-3 { grid-column: span 3 / span 3; }
+  :where(#stem-standalone-root) .md\:min-w-0 { min-width: 0; }
+  :where(#stem-standalone-root) .md\:overflow-visible { overflow: visible; }
+  :where(#stem-standalone-root) .md\:pb-0 { padding-bottom: 0; }
+}
+@media (min-width: 1024px) {
+  :where(#stem-standalone-root) .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :where(#stem-standalone-root) .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  :where(#stem-standalone-root) .grid-cols-4,
+  :where(#stem-standalone-root) .grid-cols-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Low-specificity universal Dark Mode utility overrides (0,1,0):
+   gives WCAG AA contrast across utility-styled labs (Calculus, Punnett, Physics)
+   while allowing any lab's own custom dark-mode rules to win cleanly. */
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-white,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-white\/90,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-white\/80,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-white\/70,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-white\/60 { background-color: #1e293b; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-slate-50 { background-color: #0f172a; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-slate-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .disabled\:bg-slate-100:disabled { background-color: #1e293b; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-slate-200 { background-color: #334155; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-emerald-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-emerald-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-teal-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-lime-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-lime-100 { background-color: #064e3b; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-cyan-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-sky-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-sky-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-blue-50 { background-color: #0c4a6e; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-indigo-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-indigo-50\/60,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-indigo-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-violet-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-violet-50\/60,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-violet-50\/70,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-violet-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-purple-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-purple-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-fuchsia-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-fuchsia-100 { background-color: #1e1b4b; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-pink-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-rose-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-rose-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-red-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-red-100 { background-color: #450a0a; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-orange-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-amber-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-amber-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-amber-100\/70,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .bg-yellow-50 { background-color: #451a03; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .via-white { background-image: linear-gradient(to right, var(--tw-grad-from, #0f172a), #1e293b, var(--tw-grad-to, #1e1b4b)); }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .from-slate-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .from-sky-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .from-cyan-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .from-emerald-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .from-indigo-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .from-violet-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .from-fuchsia-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .from-amber-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .from-red-50 { --tw-grad-from: #0f172a; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .to-indigo-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .to-violet-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .to-blue-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .to-sky-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .to-teal-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .to-fuchsia-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .to-orange-50,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .to-yellow-50 { --tw-grad-to: #1e293b; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-slate-50:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-slate-100:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-slate-200:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-sky-100:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-cyan-100:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-indigo-100:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-violet-50:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-violet-100:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-purple-100:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-fuchsia-100:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-emerald-50:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-emerald-100:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-teal-50:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-teal-100:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-lime-50:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-lime-100:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-amber-100:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-orange-50:hover,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .hover\:bg-red-50:hover { background-color: #334155; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-slate-950,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-slate-900,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-slate-800 { color: #f8fafc; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-slate-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-stone-700 { color: #e2e8f0; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-slate-600,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-slate-500 { color: #cbd5e1; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-emerald-600,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-emerald-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-emerald-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-emerald-900,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-emerald-950,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-green-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-green-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-teal-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-teal-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-teal-900,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-teal-950,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-lime-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-lime-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-lime-900 { color: #6ee7b7; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-cyan-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-cyan-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-cyan-900,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-cyan-950,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-sky-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-sky-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-sky-900,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-sky-950,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-blue-600,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-blue-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-blue-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-blue-900 { color: #7dd3fc; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-indigo-600,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-indigo-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-indigo-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-indigo-900,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-indigo-950,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-violet-600,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-violet-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-violet-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-violet-900,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-violet-950,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-purple-600,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-purple-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-purple-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-purple-900,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-fuchsia-600,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-fuchsia-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-fuchsia-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-fuchsia-900,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-fuchsia-950 { color: #c7d2fe; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-pink-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-rose-500,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-rose-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-rose-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-rose-900,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-red-600,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-red-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-red-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-red-900,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-red-950 { color: #fca5a5; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-orange-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-orange-900,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-orange-950,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-amber-600,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-amber-700,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-amber-800,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-amber-900,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-amber-950,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-yellow-600,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .text-yellow-700 { color: #fde68a; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-2,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-t,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-b,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-b-2,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-l-2,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-l-4,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-slate-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-slate-200,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-slate-300 { border-color: #475569; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-indigo-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-indigo-200,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-violet-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-violet-200,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-purple-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-purple-200 { border-color: #6366f1; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-sky-200,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-blue-200,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-cyan-200 { border-color: #0284c7; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-emerald-200,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-teal-200,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-lime-200 { border-color: #059669; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-amber-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-amber-200,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-orange-200 { border-color: #d97706; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-red-100,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-red-200,
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) .border-rose-200 { border-color: #dc2626; }
+:where(.theme-dark #stem-standalone-root, [data-theme="dark"] #stem-standalone-root) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: #64748b;
+}
+
+/* Low-specificity universal High-Contrast utility overrides (0,1,0) */
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-white,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-white\/90,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-white\/80,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-white\/70,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-white\/60,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-slate-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-slate-100,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-slate-200,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .disabled\:bg-slate-100:disabled,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-emerald-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-emerald-100,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-teal-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-lime-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-lime-100,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-cyan-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-sky-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-sky-100,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-blue-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-indigo-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-indigo-50\/60,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-indigo-100,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-violet-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-violet-50\/60,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-violet-50\/70,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-violet-100,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-purple-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-purple-100,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-fuchsia-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-fuchsia-100,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-pink-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-rose-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-rose-100,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-red-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-red-100,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-orange-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-amber-50,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-amber-100,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-amber-100\/70,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-yellow-50 { background-color: #000000; }
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-gradient-to-r,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .bg-gradient-to-br,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .via-white { background-image: none; background-color: #000000; }
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-slate-950,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-slate-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-slate-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-slate-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-slate-600,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-slate-500,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-stone-700 { color: #ffffff; }
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-emerald-600,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-emerald-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-emerald-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-emerald-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-emerald-950,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-green-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-green-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-teal-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-teal-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-teal-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-teal-950,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-lime-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-lime-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-lime-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-cyan-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-cyan-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-cyan-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-cyan-950,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-sky-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-sky-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-sky-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-sky-950,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-blue-600,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-blue-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-blue-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-blue-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-indigo-600,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-indigo-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-indigo-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-indigo-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-indigo-950,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-violet-600,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-violet-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-violet-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-violet-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-violet-950,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-purple-600,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-purple-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-purple-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-purple-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-fuchsia-600,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-fuchsia-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-fuchsia-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-fuchsia-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-fuchsia-950,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-pink-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-rose-500,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-rose-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-rose-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-rose-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-red-600,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-red-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-red-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-red-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-red-950,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-orange-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-orange-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-orange-950,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-amber-600,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-amber-700,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-amber-800,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-amber-900,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-amber-950,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-yellow-600,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .text-yellow-700 { color: #ffff00; }
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .border,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .border-2,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .border-t,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .border-b,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .border-b-2,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .border-l-2,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .border-l-4,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .border-slate-100,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .border-slate-200,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .border-slate-300,
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) .border-slate-400 { border-color: #fbbf24; }
+:where(.theme-contrast #stem-standalone-root, [data-theme="contrast"] #stem-standalone-root) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #fbbf24;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(#stem-standalone-root) .transition-all,
+  :where(#stem-standalone-root) .transition-colors,
+  :where(#stem-standalone-root) .motion-reduce\:transition-none,
+  :where(#stem-standalone-root) .active\:scale-\[0\.97\]:active {
+    transition: none !important;
+    transform: none !important;
+  }
+}

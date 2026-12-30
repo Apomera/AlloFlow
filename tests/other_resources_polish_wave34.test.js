@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -97,7 +98,7 @@ describe('Other resources polish wave 34 (School Rewards Practice, Kitchen Studi
     expect(src).toContain('"Skip to practice workspace": "Ir al espacio de práctica"');
     const portalMainIdx = portal.search(/<main\b[^>]*\bclass="shell"[^>]*>/);
     expect(portalMainIdx).toBeGreaterThan(-1);
-    expect(src.replace(/\r\n/g, '\n')).toContain(portal.slice(portalMainIdx, portal.indexOf('<script>')));
+    expect(src.replace(/\r\n/g, '\n')).toContain(portal.slice(portalMainIdx, indexOfOrThrow(portal, '<script>')));
 
     const { win, doc } = loadPageDom('school-rewards-practice.html', { execScripts: true });
     const customizeBtn = doc.getElementById('practice-customize');

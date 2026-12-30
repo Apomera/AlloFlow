@@ -97,6 +97,45 @@
             "label": "I made one small move this week when someone was left out or talked over, and I can say what it was",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cu-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "cu-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "cu-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "cu-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "cu-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "cu-frames",
+            "instruction": 7,
+            "revisitBefore": "cu-directions"
+          },
+          {
+            "resourceRef": "cu-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "cu-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "cu-faq",
+            "instruction": 10
+          }
         ]
       },
       "meta": "6th-8th Grade • Crew slot • 3 goals"
@@ -142,6 +181,68 @@
                   "position": "top-right",
                   "anchorX": 60,
                   "anchorY": 48
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1wmr-60cb3aef",
+                "aspectRatio": 1.7751479289940828
+              },
+              "explorePoints": [
+                {
+                  "id": "a-turn-gets-lost",
+                  "label": "A turn gets lost",
+                  "description": "In the story, the jokes cut across Tomas's story. Look for the change in who has room to talk.",
+                  "x": 58,
+                  "y": 46,
+                  "check": {
+                    "resourceRef": "cu-quiz",
+                    "itemKey": "question-7f13d6de8f"
+                  },
+                  "explain": {
+                    "resourceRef": "cu-frames",
+                    "itemKey": "frame-b7caa2fc3f"
+                  },
+                  "reading": {
+                    "resourceRef": "cu-reading",
+                    "cue": "Tomas gets quieter and finally stops",
+                    "glossaryRef": "cu-glossary",
+                    "term": "Exclude"
+                  },
+                  "practice": {
+                    "question": "What detail from the passage suggests Tomas lost his turn?",
+                    "first": "There were several people eating.",
+                    "second": "He grew quieter and stopped.",
+                    "correctIndex": 1,
+                    "hint": "A crowded table alone tells you little. Track what happened to the story."
+                  }
+                },
+                {
+                  "id": "waiting-for-someone",
+                  "label": "Waiting for someone",
+                  "description": "People at a table might notice the interruption but expect someone else to respond. The picture cannot tell us each person's reason.",
+                  "x": 25,
+                  "y": 46,
+                  "check": {
+                    "resourceRef": "cu-quiz",
+                    "itemKey": "question-b262c7617a"
+                  },
+                  "explain": {
+                    "resourceRef": "cu-frames",
+                    "itemKey": "frame-141d1d9824"
+                  },
+                  "reading": {
+                    "resourceRef": "cu-reading",
+                    "cue": "waiting for someone else",
+                    "glossaryRef": "cu-glossary",
+                    "term": "Bystander effect"
+                  },
+                  "practice": {
+                    "question": "Which thought could keep several listeners waiting?",
+                    "first": "“Someone else will speak up.”",
+                    "second": "“I can ask what happened next.”",
+                    "correctIndex": 0,
+                    "hint": "Think about what happens when every listener expects a different person to act first."
+                  }
                 }
               ]
             }
@@ -381,6 +482,68 @@
                   "anchorX": 59,
                   "anchorY": 39
                 }
+              ],
+              "explore": {
+                "imageHash": "img-1yuf-1d95014e",
+                "aspectRatio": 1.7751479289940828
+              },
+              "explorePoints": [
+                {
+                  "id": "return-the-turn",
+                  "label": "Return the turn",
+                  "description": "Jae redirects attention to Tomas with a short question. Tomas can decide whether to continue.",
+                  "x": 34,
+                  "y": 57,
+                  "check": {
+                    "resourceRef": "cu-quiz",
+                    "itemKey": "question-8135b990a1"
+                  },
+                  "explain": {
+                    "resourceRef": "cu-frames",
+                    "itemKey": "frame-b7caa2fc3f"
+                  },
+                  "reading": {
+                    "resourceRef": "cu-reading",
+                    "cue": "a redirect back to Tomas",
+                    "glossaryRef": "cu-glossary",
+                    "term": "Redirect"
+                  },
+                  "practice": {
+                    "question": "Which invitation brings the conversation back to the speaker?",
+                    "first": "“Tomas, what came next?”",
+                    "second": "“Anyone have a new joke?”",
+                    "correctIndex": 0,
+                    "hint": "Who gets the next chance to speak after each question?"
+                  }
+                },
+                {
+                  "id": "make-room-quietly",
+                  "label": "Make room quietly",
+                  "description": "Compare the two tables. A brief invitation can make room for someone without turning them into the subject of a long discussion.",
+                  "x": 59,
+                  "y": 53,
+                  "check": {
+                    "resourceRef": "cu-quiz",
+                    "itemKey": "question-6c35383540"
+                  },
+                  "explain": {
+                    "resourceRef": "cu-frames",
+                    "itemKey": "frame-f4c846369a"
+                  },
+                  "reading": {
+                    "resourceRef": "cu-reading",
+                    "cue": "A small move keeps the situation ordinary",
+                    "glossaryRef": "cu-glossary",
+                    "term": "Low risk"
+                  },
+                  "practice": {
+                    "question": "What keeps Jae's choice low pressure?",
+                    "first": "It invites a vote on the interruption.",
+                    "second": "It lets the group return to the story.",
+                    "correctIndex": 1,
+                    "hint": "Which option lets Tomas continue an ordinary conversation?"
+                  }
+                }
               ]
             }
           ]
@@ -532,7 +695,8 @@
               "They are waiting for someone else to move, or do not know what a move is"
             ],
             "correctAnswer": "They are waiting for someone else to move, or do not know what a move is",
-            "conceptLabel": "the ring is not cruel"
+            "conceptLabel": "the ring is not cruel",
+            "studyKey": "question-7f13d6de8f"
           },
           {
             "type": "mcq",
@@ -544,7 +708,8 @@
               "Adults are less likely to help than students"
             ],
             "correctAnswer": "The more people watching, the less likely any one of them is to act",
-            "conceptLabel": "bystander effect"
+            "conceptLabel": "bystander effect",
+            "studyKey": "question-b262c7617a"
           },
           {
             "type": "mcq",
@@ -556,7 +721,8 @@
               "Jae left the table to find a teacher"
             ],
             "correctAnswer": "Jae said \"Hold on, Tomas, what happened next?\"",
-            "conceptLabel": "small moves count"
+            "conceptLabel": "small moves count",
+            "studyKey": "question-8135b990a1"
           },
           {
             "type": "mcq",
@@ -568,7 +734,8 @@
               "Because the person making the jokes will just tell an even better one"
             ],
             "correctAnswer": "Because it makes a spectacle and makes everyone else defensive",
-            "conceptLabel": "small beats spectacle"
+            "conceptLabel": "small beats spectacle",
+            "studyKey": "question-6c35383540"
           },
           {
             "type": "mcq",
@@ -580,7 +747,8 @@
               "Waiting to see whether it happens again"
             ],
             "correctAnswer": "Getting an adult, which is the correct size, not tattling",
-            "conceptLabel": "bigger than a move"
+            "conceptLabel": "bigger than a move",
+            "studyKey": "question-61c0e57a78"
           },
           {
             "type": "shortAnswer",
@@ -606,22 +774,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "When someone gets talked over, my move is: \"____.\""
+            "text": "When someone gets talked over, my move is: \"____.\"",
+            "studyKey": "frame-b7caa2fc3f"
           },
           {
-            "text": "When someone is sitting alone, my move is: ____."
+            "text": "When someone is sitting alone, my move is: ____.",
+            "studyKey": "frame-e7c47ac744"
           },
           {
-            "text": "I would use it when ____, and not when ____."
+            "text": "I would use it when ____, and not when ____.",
+            "studyKey": "frame-141d1d9824"
           },
           {
-            "text": "Afterwards, in private, I could say: \"____.\""
+            "text": "Afterwards, in private, I could say: \"____.\"",
+            "studyKey": "frame-9863bffd1f"
           },
           {
-            "text": "It is bigger than a move, and I get an adult, when ____."
+            "text": "It is bigger than a move, and I get an adult, when ____.",
+            "studyKey": "frame-d100f528ac"
           },
           {
-            "text": "My move is low risk because ____."
+            "text": "My move is low risk because ____.",
+            "studyKey": "frame-f4c846369a"
           }
         ],
         "rubric": "| Criteria | 1 - Starting | 3 - Getting There | 5 - Crew Ready |\n|---|---|---|---|\n| Sentence-sized | A speech, or nothing | One action, a bit long | One sentence or one action anyone could make |\n| Redirects, not accuses | Names the person doing the excluding | Mostly about the excluded person | Turns the moment back to the excluded person without a spectacle |\n| Knows the limit | No line between a move and getting an adult | Names one situation that needs an adult | Names the situations that need an adult and why that is the right size |\n"
@@ -698,6 +872,68 @@
                   "position": "top-right",
                   "anchorX": 42,
                   "anchorY": 77
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1cbv-5ef589ab",
+                "aspectRatio": 1.7751479289940828
+              },
+              "explorePoints": [
+                {
+                  "id": "one-example-others-can-see",
+                  "label": "One example others can see",
+                  "description": "The first domino stands for a small action that can make another action easier. An invitation can start without a speech.",
+                  "x": 38,
+                  "y": 79,
+                  "check": {
+                    "resourceRef": "cu-quiz",
+                    "itemKey": "question-6c35383540"
+                  },
+                  "explain": {
+                    "resourceRef": "cu-frames",
+                    "itemKey": "frame-e7c47ac744"
+                  },
+                  "reading": {
+                    "resourceRef": "cu-reading",
+                    "cue": "it shows the ring of watchers",
+                    "glossaryRef": "cu-glossary",
+                    "term": "Small move"
+                  },
+                  "practice": {
+                    "question": "How could a second person support an invitation to the table?",
+                    "first": "Shift over to make room for a seat.",
+                    "second": "Ask why the person is sitting alone.",
+                    "correctIndex": 0,
+                    "hint": "Think of an action that leaves the choice of joining with the other person."
+                  }
+                },
+                {
+                  "id": "a-later-chance",
+                  "label": "A later chance",
+                  "description": "The line of pieces can also stand for choices made at different times. Someone could follow up privately after lunch.",
+                  "x": 71,
+                  "y": 71,
+                  "check": {
+                    "resourceRef": "cu-quiz",
+                    "itemKey": "question-7f13d6de8f"
+                  },
+                  "explain": {
+                    "resourceRef": "cu-frames",
+                    "itemKey": "frame-9863bffd1f"
+                  },
+                  "reading": {
+                    "resourceRef": "cu-reading",
+                    "cue": "in private, as a check in",
+                    "glossaryRef": "cu-glossary",
+                    "term": "Check in"
+                  },
+                  "practice": {
+                    "question": "Which check-in allows the other person to choose whether to talk?",
+                    "first": "“Tell everyone what upset you.”",
+                    "second": "“Would you like to talk about lunch?”",
+                    "correctIndex": 1,
+                    "hint": "Look for a private invitation that can be declined."
+                  }
                 }
               ]
             }
@@ -811,7 +1047,42 @@
               "altSource": "vision",
               "altHash": "img-vwf-8d9cdb77",
               "decorative": false,
-              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response."
+              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response.",
+              "type": "image",
+              "explore": {
+                "imageHash": "img-vwf-8d9cdb77",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "bring-in-support",
+                  "label": "Bring in support",
+                  "description": "The speech bubbles can stand for asking a trusted adult for help. The story distinguishes an interruption from a threat or repeated harm.",
+                  "x": 46,
+                  "y": 14,
+                  "check": {
+                    "resourceRef": "cu-quiz",
+                    "itemKey": "question-61c0e57a78"
+                  },
+                  "explain": {
+                    "resourceRef": "cu-frames",
+                    "itemKey": "frame-d100f528ac"
+                  },
+                  "reading": {
+                    "resourceRef": "cu-reading",
+                    "cue": "If someone is being hurt or threatened",
+                    "glossaryRef": "cu-glossary",
+                    "term": "Upstander"
+                  },
+                  "practice": {
+                    "question": "A fictional classmate reports a threat. Which response fits the lesson?",
+                    "first": "Tell a trusted adult about the threat.",
+                    "second": "Rely on another lunch invitation.",
+                    "correctIndex": 0,
+                    "hint": "Look at the seriousness of what was reported. Some situations call for adult help."
+                  }
+                }
+              ]
             },
             {
               "id": "cu-memory-visual-reference-2",

@@ -5,6 +5,7 @@
 // audit's own headline test finding (H1/H2) was that this repo's pins are mostly raw-source matches
 // that cannot see runtime behaviour and drift into permanent redness.
 import { describe, it, expect, beforeAll } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 const monitorSource = readFileSync('remediation_modules/pipeline/07_pdf_repair_monitor.js', 'utf8');
 import { resolve } from 'node:path';
@@ -264,7 +265,8 @@ describe('H11/H14/M10 — the image lane refuses to guess', () => {
   });
 
   it('H14: imagePairing is a DURABLE note — a re-fix pass must not silently drop it', () => {
-    const kinds = dp.slice(dp.indexOf('_REFIX_RECOMPUTED_FIDELITY_KINDS = Object.assign'), dp.indexOf('_REFIX_RECOMPUTED_FIDELITY_KINDS = Object.assign') + 200);
+    const kAt = indexOfOrThrow(dp, '_REFIX_RECOMPUTED_FIDELITY_KINDS = Object.assign', { file: 'doc_pipeline_source.jsx' });
+    const kinds = dp.slice(kAt, kAt + 200);
     expect(kinds).not.toContain('imagePairing');
   });
 
@@ -371,7 +373,7 @@ describe('H8/H10 — a failure must not be recorded as content', () => {
   });
 
   it('H8: the predicate rejects refusal shapes and accepts real blocks', () => {
-    const src = dp.slice(dp.indexOf('function _alloRenderableBlock('), dp.indexOf('function _alloUsableCompleteAiAudit('));
+    const src = sliceBetween(dp, 'function _alloRenderableBlock(', 'function _alloUsableCompleteAiAudit(', { file: 'doc_pipeline_source.jsx' });
     const asBlockArray = new Function(src + '\nreturn _alloAsBlockArray;')();
     expect(asBlockArray(["I'm sorry, I can't help with that"])).toBe(null);
     expect(asBlockArray([])).toBe(null);
@@ -833,7 +835,7 @@ describe('H16 — a batch holds the remediation lock as a managed claim', () => 
   it('the claim is MANAGED, so the busy probe still reports idle during a batch', () => {
     // _getActiveRemediationRun returns null whenever _activeRemediationManaged is true. If this
     // flipped, every single-file control would grey out for the length of a batch.
-    const claim = dp.slice(dp.indexOf('var _claimRemediationLockForBatch = function()'), dp.indexOf('var _releaseRemediationLockForBatch'));
+    const claim = sliceBetween(dp, 'var _claimRemediationLockForBatch = function()', 'var _releaseRemediationLockForBatch', { file: 'doc_pipeline_source.jsx' });
     expect(claim).toContain('_activeRemediationManaged = true;');
     expect(dp).toContain('if (!_activeSingleFixPromise || _activeRemediationManaged) return null;');
   });
@@ -854,7 +856,7 @@ describe('H16 — a batch holds the remediation lock as a managed claim', () => 
   });
 
   it('a stale single-file lock does not block a batch forever', () => {
-    const claim = dp.slice(dp.indexOf('var _claimRemediationLockForBatch = function()'), dp.indexOf('var _releaseRemediationLockForBatch'));
+    const claim = sliceBetween(dp, 'var _claimRemediationLockForBatch = function()', 'var _releaseRemediationLockForBatch', { file: 'doc_pipeline_source.jsx' });
     expect(claim).toContain('liveGeneration !== _activeSingleFixGeneration');
   });
 });
@@ -892,8 +894,7 @@ describe('M15 — the breaker outcome is recorded before the slot is released', 
   });
 
   it('an aborted or permanent failure still feeds the breaker nothing', () => {
-    const body = dp.slice(dp.indexOf('var _noteGeminiOutcome = function (res, err) {'));
-    const classifier = body.slice(0, body.indexOf('\n      };') + 1);
+    const classifier = sliceBetween(dp, 'var _noteGeminiOutcome = function (res, err) {', '\n      };', { file: 'doc_pipeline_source.jsx' }) + '\n';
     expect(classifier.length).toBeGreaterThan(0);
     expect(classifier).toContain('if (_gateSignal && _gateSignal.aborted) return;');
     expect(classifier).toContain('if (_perm) return;');
@@ -939,8 +940,7 @@ describe('M16 — a failure wave expires instead of pinning the gate for the who
   });
 
   it('storming ignores a stale streak but never a live cooldown', () => {
-    const info = dp.slice(dp.indexOf('var _geminiThrottleInfo = function ()'));
-    const body = info.slice(0, info.indexOf('return _r;'));
+    const body = sliceBetween(dp, 'var _geminiThrottleInfo = function ()', 'return _r;', { file: 'doc_pipeline_source.jsx' });
     expect(body).toContain('storming: cooldownRemainingMs > 0');
     expect(body).toContain('!_staleWave &&');
   });
@@ -960,8 +960,8 @@ describe('L6 — recovery probes are visible to telemetry and to the teacher', (
   });
 
   it('a CANCELLED run\'s probe is not counted — it is not evidence about the service', () => {
-    const probe = dp.slice(dp.indexOf('var _geminiProbe = function (opts)'));
-    const abortArm = probe.slice(probe.indexOf('if ((err && err.isAbort)'), probe.indexOf('_noteProbe(false, err);'));
+    const probe = dp.slice(indexOfOrThrow(dp, 'var _geminiProbe = function (opts)', { file: 'doc_pipeline_source.jsx' }));
+    const abortArm = sliceBetween(probe, 'if ((err && err.isAbort)', '_noteProbe(false, err);', { file: 'doc_pipeline_source.jsx' });
     expect(abortArm).not.toContain('_noteProbe(');
   });
 });
@@ -984,7 +984,7 @@ describe('L7 — only a RECENT throttle may be blamed for a coverage shortfall',
     // branch to avoid — and the teacher re-ran a document whose bad section fails identically.
     expect(dp).not.toContain('|| (_geminiCap < _geminiEffectiveMax); // R7');
     expect(dp).toContain('const _throttleCaused = _finalAuditThrottled || _finalAuditThrottleActive();');
-    const throttleFact = dp.slice(dp.indexOf('const _finalAuditThrottleActive = () =>'), dp.indexOf('let _finalAuditThrottleDeferred'));
+    const throttleFact = sliceBetween(dp, 'const _finalAuditThrottleActive = () =>', 'let _finalAuditThrottleDeferred', { file: 'doc_pipeline_source.jsx' });
     expect(throttleFact).toContain('_info.recentlyThrottled || _info.storming');
     // The only two remaining cap-vs-ceiling comparisons are the gate's own recovery check and the
     // `capped` field it publishes.
@@ -1065,13 +1065,13 @@ describe('L4 — the partial-coverage reframe is reachable', () => {
   });
 
   it('it is messaging only — the headline and its suppression are untouched', () => {
-    const block = dp.slice(dp.indexOf('honest reframe of a residual throttled partial'), dp.indexOf('Score divergence check'));
+    const block = sliceBetween(dp, 'honest reframe of a residual throttled partial', 'Score divergence check', { file: 'doc_pipeline_source.jsx' });
     expect(block).not.toMatch(/finalAfterScore\s*=/);
     expect(block).not.toMatch(/_aiVerificationIncomplete\s*=/);
   });
 
   it('it still refuses to name an engine that did not run', () => {
-    const block = dp.slice(dp.indexOf('honest reframe of a residual throttled partial'), dp.indexOf('Score divergence check'));
+    const block = sliceBetween(dp, 'honest reframe of a residual throttled partial', 'Score divergence check', { file: 'doc_pipeline_source.jsx' });
     expect(block).toContain("eaScoreAvailable ? 'IBM Equal Access' : null");
     expect(block).toContain('const _reason = _finalAuditThrottled');
   });
@@ -1133,7 +1133,7 @@ describe('H18/M7 — a stranded loading flag always gets cleared', () => {
     // arm() was only otherwise reachable from onActivity, which needs a pipeline heartbeat that is
     // never coming once the run has ended. `true` deliberately starts a fresh idle window for the
     // replacement owner instead of immediately replaying the already-expired timeout.
-    const fire = monitorSource.slice(monitorSource.indexOf('Ignoring superseded remediation watchdog timeout'));
+    const fire = monitorSource.slice(indexOfOrThrow(monitorSource, 'Ignoring superseded remediation watchdog timeout', { file: '07_pdf_repair_monitor.js' }));
     expect(fire.slice(0, 400)).toContain('arm(true);');
   });
 
@@ -1142,7 +1142,7 @@ describe('H18/M7 — a stranded loading flag always gets cleared', () => {
   });
 
   it('H18: the auto-continue watchdog clears what it strands', () => {
-    const fire = monitorSource.slice(monitorSource.indexOf('pdfAutoContinueRunning stuck on'));
+    const fire = monitorSource.slice(indexOfOrThrow(monitorSource, 'pdfAutoContinueRunning stuck on', { file: '07_pdf_repair_monitor.js' }));
     const body = fire.slice(0, 2000);
     expect(body).toContain('setPdfAutoContinueRunning(false);');
     expect(body).toContain('setPdfFixLoading(false);');
@@ -1156,7 +1156,7 @@ describe('H18/M7 — a stranded loading flag always gets cleared', () => {
 
   it('H18: it still refuses to clear a NEWER continuation\'s UI', () => {
     // The M9 guarantee this sits next to: a stale loop's exit must not wipe a live run's spinner.
-    const tail = misc.slice(misc.indexOf('const _slotVacant = !pdfAutoContinueAbortCtrlRef.current;'));
+    const tail = misc.slice(indexOfOrThrow(misc, 'const _slotVacant = !pdfAutoContinueAbortCtrlRef.current;', { file: 'misc' }));
     expect(tail.slice(0, 700)).toContain('a newer continuation owns the controller slot');
   });
 
@@ -1305,13 +1305,15 @@ describe('M11 — the failed-chunk banner survives sanitization', () => {
     // loaded, _execShaped matches the ` onclick=` and replaces the WHOLE banner with the generic
     // "an embedded HTML block was withheld" notice, so the teacher was not even told which pages
     // failed.
-    const banner = dp.slice(dp.indexOf("html: '<div data-chunk-fail="), dp.indexOf("html: '<div data-chunk-fail=") + 1400);
+    const bAt = indexOfOrThrow(dp, "html: '<div data-chunk-fail=", { file: 'doc_pipeline_source.jsx' });
+    const banner = dp.slice(bAt, bAt + 1400);
     expect(banner).not.toContain('onclick=');
     expect(banner).not.toContain('<button');
   });
 
   it('it still says which pages are missing, and what to do', () => {
-    const banner = dp.slice(dp.indexOf("html: '<div data-chunk-fail="), dp.indexOf("html: '<div data-chunk-fail=") + 1400);
+    const bAt = indexOfOrThrow(dp, "html: '<div data-chunk-fail=", { file: 'doc_pipeline_source.jsx' });
+    const banner = dp.slice(bAt, bAt + 1400);
     expect(banner).toContain('failed to process');
     expect(banner).toContain('This section is missing from the document below');
     expect(banner).toContain('data-chunk-pages=');   // so a real control can be built from it later
@@ -1386,8 +1388,7 @@ describe('L10/L11 — batch continuation and hands-off retry accounting', () => 
   });
 
   it('L10: otherwise the file is marked failed and the batch continues', () => {
-    const block = dp.slice(dp.indexOf("err.code === 'ALLO_BATCH_REMEDIATION_DRAIN_TIMEOUT'"));
-    const arm = block.slice(0, block.indexOf('// Quota circuit-breaker'));
+    const arm = sliceBetween(dp, "err.code === 'ALLO_BATCH_REMEDIATION_DRAIN_TIMEOUT'", '// Quota circuit-breaker', { file: 'doc_pipeline_source.jsx' });
     // The arm moved into the _handleBatchFileFailure helper, which signals the caller by
     // RETURN VALUE rather than a bare `continue;`. Same contract — the file is marked
     // failed and the batch proceeds — so assert the signal the helper actually emits, and
@@ -1504,10 +1505,10 @@ describe('M20 — the auto-continue loop owns an identity the watchdog can see',
 
   it('the release sits outside the _ownsExit branch', () => {
     // A superseded loop must still clean up after itself.
-    const fin = misc.slice(misc.indexOf('const _staleAtExit = _genStale();'));
-    const iOwns = fin.indexOf('if (_ownsExit) {');
-    const iRelease = fin.indexOf('_loopOwnsRemediationSlot && ');
-    const iOwnsClose = fin.indexOf('}', fin.indexOf('pdfAutoContinueAbortCtrlRef.current = null;'));
+    const fin = misc.slice(indexOfOrThrow(misc, 'const _staleAtExit = _genStale();', { file: 'misc' }));
+    const iOwns = indexOfOrThrow(fin, 'if (_ownsExit) {', { file: 'misc' });
+    const iRelease = indexOfOrThrow(fin, '_loopOwnsRemediationSlot && ', { file: 'misc' });
+    const iOwnsClose = indexOfOrThrow(fin, '}', { from: indexOfOrThrow(fin, 'pdfAutoContinueAbortCtrlRef.current = null;', { file: 'misc' }), file: 'misc' });
     expect(iRelease).toBeGreaterThan(iOwns);
     expect(iRelease).toBeGreaterThan(iOwnsClose);
   });

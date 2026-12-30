@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // "Print word cards" on the maker page (packets-print-cards.js + .css). Part 1: the pure helpers. Part 2: the
 // view in jsdom, driven the way the maker drives it (wire(button, getState)). Part 3: the files and the hook.
@@ -281,7 +282,7 @@ describe('the files and the hook in the maker', () => {
   });
 
   it('print only the cards, black on white, a sheet a page, inside margins that fit Letter and A4', () => {
-    const print = CSS.slice(CSS.indexOf('@media print'));
+    const print = CSS.slice(indexOfOrThrow(CSS, '@media print'));
     expect(print).toContain('@page { margin: 12mm; }');
     expect(CSS).toContain('body.pc-on > :not(.pc) { display: none !important; }');
     expect(print).toContain('.pc-bar { display: none !important; }');
@@ -304,7 +305,7 @@ describe('the files and the hook in the maker', () => {
     const scripts = [...doc.querySelectorAll('script')].map((script) => script.getAttribute('src'));
     // 2026-12-07: packets_station_bilingual.js and packets_l1_phonology.js sit between packets-print-cards.js and packets-make.js.
     // 2026-12-12 (fa4ff5a8f9): packets_sound_teach_studio.js joined them. The cards are still loaded before the maker that wires them.
-    expect(scripts.slice(scripts.indexOf('packets-print-cards.js') + 1, scripts.indexOf('packets-make.js')))
+    expect(scripts.slice(scripts.indexOf('packets-print-cards.js') + 1, scripts.indexOf('packets-make.js'))) // allow-raw-slice: array index lookup
       .toEqual(['packets_station_bilingual.js', 'packets_l1_phonology.js', 'packets_sound_teach_studio.js']);
     expect(scripts.indexOf('packets-print-cards.js')).toBeGreaterThan(-1);
     expect([...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute('href'))).toContain('packets-print-cards.css');

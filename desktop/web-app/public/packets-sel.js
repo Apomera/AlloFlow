@@ -98,7 +98,7 @@
     }).filter(Boolean).join('\n');
   }
 
-  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
   var WS_PRINT_FONTS = {
     arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
     lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
@@ -174,6 +174,7 @@
       timer: {
         focusMinutes: tm.focusMinutes,
         breakMinutes: tm.breakMinutes,
+        ringOnDone: tm.ringOnDone !== false,
         prompt: tm.prompt,
       },
       calm: {
@@ -195,7 +196,9 @@
     };
   }
 
+  var drafts = null;
   function remember() {
+    if (drafts) return drafts.saveLocal();
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
   }
 
@@ -205,11 +208,12 @@
     try {
       var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
       if (!ls || typeof ls.getItem !== 'function') return empty;
-      var raw = ls.getItem(SHARED_UDL_KEY);
+      var _h = typeof window !== 'undefined' && window.AlloPacketStudioHelpers;
+      var raw = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, SHARED_UDL_KEY, null) : ls.getItem(SHARED_UDL_KEY);
       if (!raw) return empty;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(raw, { fallback: null })
+        : JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
@@ -235,11 +239,12 @@
   function recall() {
     var base = defaultState();
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      var _h = typeof window !== 'undefined' && window.AlloPacketStudioHelpers;
+      var raw = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, STORE_KEY, null) : localStorage.getItem(STORE_KEY);
       if (!raw) return applySharedUdlDefaults(base);
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(raw, { fallback: null })
+        : JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!parsed || typeof parsed !== 'object') return base;
       if (parsed.activity === 'mixed' || builder.ACTIVITIES.indexOf(parsed.activity) >= 0) base.activity = parsed.activity;
       if (typeof parsed.starterId === 'string') base.starterId = parsed.starterId;
@@ -295,7 +300,7 @@
           stepsText: formatChunkSteps(it.steps),
         };
       } else if (starter.activity === 'sel_focus_timer') {
-        state.timer = { focusMinutes: it.focusMinutes || 5, breakMinutes: it.breakMinutes || 2, prompt: it.prompt || '' };
+        state.timer = { focusMinutes: it.focusMinutes || 5, breakMinutes: it.breakMinutes || 2, ringOnDone: it.ringOnDone !== false, prompt: it.prompt || '' };
       } else if (starter.activity === 'sel_calm_toolkit') {
         state.calm = { prompt: it.prompt || '', breakMinutes: it.breakMinutes || 3, breakCardTitle: it.breakCardTitle || '', breakCardText: it.breakCardText || '', bodyCues: Array.isArray(it.bodyCues) ? it.bodyCues.slice() : null };
       } else if (starter.activity === 'sel_udl_reflect') {
@@ -449,6 +454,7 @@
 
     $('f-tm-focus').value = String(state.timer.focusMinutes || 5);
     $('f-tm-break').value = String(state.timer.breakMinutes || 2);
+    if ($('f-tm-ring')) $('f-tm-ring').checked = state.timer.ringOnDone !== false;
     $('f-tm-prompt').value = state.timer.prompt || '';
 
     $('f-cm-prompt').value = state.calm.prompt || '';
@@ -551,8 +557,9 @@
     }
     if (act === 'sel_focus_timer') {
       return Object.assign({}, def, {
-        focusMinutes: Math.max(1, Math.min(30, Math.floor(Number(state.timer.focusMinutes) || 5))),
-        breakMinutes: Math.max(1, Math.min(15, Math.floor(Number(state.timer.breakMinutes) || 2))),
+        focusMinutes: Math.max(1, Math.min(60, Math.floor(Number(state.timer.focusMinutes) || 5))),
+        breakMinutes: Math.max(1, Math.min(30, Math.floor(Number(state.timer.breakMinutes) || 2))),
+        ringOnDone: state.timer.ringOnDone !== false,
         prompt: String(state.timer.prompt || def.prompt).trim(),
       });
     }
@@ -1057,6 +1064,7 @@
       '.paper-examples-head { margin: 0 0 4px; font-size: 0.94em; font-weight: 700; color: #000000; }',
       '.paper-examples-list { margin: 0; padding-left: 18px; font-size: 0.88em; line-height: 1.4; }',
       '.paper-examples-item { margin: 2px 0; break-inside: avoid; }',
+      '@media (forced-colors: active) { body, .ws-bilingual-box, .ws-self-reflect, .ws-card, .ws-box, .paper-glossary, .paper-examples { background: Canvas; color: CanvasText; border-color: CanvasText; } .ws-head, .ws-line, .ws-checkbox, .ws-self-reflect-line { border-color: CanvasText; } }',
       '@media print { body { padding: 0; } }'
     ].join('\n');
 
@@ -1204,6 +1212,90 @@
       }
     });
     return lazyScriptPromises[file];
+  }
+
+  function ensureScopeSequence() {
+    var hasScope = function () {
+      return !!(window.AlloSelScopeSequence30Wk && typeof window.AlloSelScopeSequence30Wk.getLesson === 'function');
+    };
+    return loadLocalScript('packets_sel_scope_sequence.js', 'data-allo-sel-scope', hasScope).then(function (ok) {
+      return ok ? window.AlloSelScopeSequence30Wk : null;
+    });
+  }
+
+  function renderScopePreview(mod) {
+    var box = $('sel-scope-preview');
+    var gradeSel = $('sel-scope-grade');
+    var weekSel = $('sel-scope-week');
+    if (!box || !gradeSel || !weekSel || !mod) return;
+    var band = gradeSel.value || '6-8';
+    var wk = Number(weekSel.value) || 1;
+    var lesson = mod.getLesson(wk, band);
+    if (!lesson) { box.hidden = true; box.replaceChildren(); return; }
+    box.hidden = false;
+    box.replaceChildren();
+    box.appendChild(el('p', 'reopen-line', 'Week ' + lesson.week + ' of 30 · ' + lesson.competencyName + ' · ' + lesson.title + ' (' + lesson.durationMin + ' min)'));
+    box.appendChild(el('p', 'hint', 'Warm-up: ' + lesson.warmUp + ' Linked AlloFlow tool: ' + lesson.linkedToolName + '. Family prompt: ' + lesson.familyAtHomePrompt));
+  }
+
+  function populateScopeWeeks(mod) {
+    var gradeSel = $('sel-scope-grade');
+    var weekSel = $('sel-scope-week');
+    if (!gradeSel || !weekSel || !mod) return;
+    var band = gradeSel.value || '6-8';
+    var prev = weekSel.value || '1';
+    var weeks = mod.listWeeks(band);
+    weekSel.replaceChildren();
+    weeks.forEach(function (w) {
+      var opt = document.createElement('option');
+      opt.value = String(w.week);
+      opt.textContent = 'Week ' + w.week + ' — ' + w.title + ' (' + w.competencyName + ')';
+      weekSel.appendChild(opt);
+    });
+    weekSel.value = weeks.some(function (w) { return String(w.week) === prev; }) ? prev : '1';
+    renderScopePreview(mod);
+  }
+
+  function initScopeFold() {
+    setText('sel-scope-status', 'Loading 30-week advisory curriculum...');
+    return ensureScopeSequence().then(function (mod) {
+      if (!mod) {
+        setText('sel-scope-status', 'Could not load the 30-week curriculum script on this device.');
+        return null;
+      }
+      populateScopeWeeks(mod);
+      setText('sel-scope-status', 'Ready: 30 weeks across K-5, 6-8, and 9-12 with 12-language family letters.');
+      return mod;
+    });
+  }
+
+  function downloadScopeExport(kind) {
+    ensureScopeSequence().then(function (mod) {
+      if (!mod) {
+        setText('sel-scope-status', 'Could not load the 30-week curriculum script.');
+        return;
+      }
+      var band = ($('sel-scope-grade') && $('sel-scope-grade').value) || '6-8';
+      var wk = Number(($('sel-scope-week') && $('sel-scope-week').value) || '1') || 1;
+      var lang = ($('sel-scope-lang') && $('sel-scope-lang').value) || 'en';
+      var pageSize = state ? normalizePageSize(state.wsPageSize) : 'letter';
+      var html = '';
+      var fname = '';
+      if (kind === 'script') {
+        html = mod.buildScriptedLessonGuideHtml(wk, band, { pageSize: pageSize });
+        fname = 'sel-advisory-week-' + String(wk).padStart(2, '0') + '-' + band.toLowerCase() + '-script.html';
+      } else if (kind === 'family') {
+        html = mod.buildFamilyLetterHtml(wk, band, lang, { pageSize: pageSize });
+        fname = 'sel-family-letter-week-' + String(wk).padStart(2, '0') + '-' + band.toLowerCase() + '-' + lang + '.html';
+      } else {
+        html = mod.buildFullYearScopeTableHtml(band, { pageSize: pageSize });
+        fname = 'sel-30-week-pacing-' + band.toLowerCase() + '.html';
+      }
+      downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fname);
+      var msg = 'Saved ' + fname + '.';
+      setText('sel-scope-status', msg);
+      announce(msg);
+    });
   }
 
   function ensureDocxTools() {
@@ -1525,7 +1617,34 @@
     });
   }
 
+  var readAloudLoadTried = false;
+  function ensureReadAloudClips() {
+    var hasClips = function () {
+      return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.sel);
+    };
+    if (hasClips()) return Promise.resolve(true);
+    if (typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || ''))) {
+      return Promise.resolve(false);
+    }
+    return loadLocalScript('packets_read_aloud_sel.js', 'data-allo-ra-sel', hasClips);
+  }
+
   function buildNow() {
+    if (!readAloudLoadTried
+      && !(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.sel)
+      && !(typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || '')))) {
+      readAloudLoadTried = true;
+      resetPreview();
+      $('build-problem').hidden = true;
+      $('summary').hidden = true;
+      $('save').hidden = true;
+      $('try').hidden = true;
+      $('after-save').hidden = true;
+      $('making').hidden = false;
+      setText('making-line', 'Loading calm Read aloud voice clips...');
+      ensureReadAloudClips().then(function () { buildNow(); }, function () { buildNow(); });
+      return;
+    }
     resetPreview();
     built = null;
     builtCfg = null;
@@ -1666,14 +1785,24 @@
       if (!ho.startDownload(document, blob, filename)) throw new Error(CANNOT_SAVE_SAID);
       return;
     }
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.downloadBlob === 'function') {
+      _h.downloadBlob(document, window, filename, blob, '', { revokeMs: 60000 });
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
     a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    if (a.parentNode) a.parentNode.removeChild(a);
-    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
+    var ok = false;
+    try {
+      document.body.appendChild(a);
+      a.click();
+      ok = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, ok ? 60000 : 0);
+    }
   }
 
   function saveFile() {
@@ -1789,7 +1918,7 @@
           stepsText: formatChunkSteps(it.steps),
         };
       } else if (b.activity === 'sel_focus_timer') {
-        state.timer = { focusMinutes: it.focusMinutes || 5, breakMinutes: it.breakMinutes || 2, prompt: it.prompt || '' };
+        state.timer = { focusMinutes: it.focusMinutes || 5, breakMinutes: it.breakMinutes || 2, ringOnDone: it.ringOnDone !== false, prompt: it.prompt || '' };
       } else if (b.activity === 'sel_calm_toolkit') {
         state.calm = {
           prompt: it.prompt || '',
@@ -1839,7 +1968,8 @@
 
   function handleReopenFile(file) {
     if (!file) return;
-    if (file.size > MAX_REOPEN_BYTES) {
+    var _h = typeof window !== 'undefined' && window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_REOPEN_BYTES) : file.size > MAX_REOPEN_BYTES) {
       reopenPending = null;
       showReopenNote('That file is larger than 60 MB.', [], null);
       return;
@@ -1933,6 +2063,7 @@
 
     $('f-tm-focus').addEventListener('input', function (e) { state.timer.focusMinutes = Number(e.target.value) || 5; remember(); });
     $('f-tm-break').addEventListener('input', function (e) { state.timer.breakMinutes = Number(e.target.value) || 2; remember(); });
+    if ($('f-tm-ring')) $('f-tm-ring').addEventListener('change', function (e) { state.timer.ringOnDone = !!e.target.checked; remember(); });
     $('f-tm-prompt').addEventListener('input', function (e) { state.timer.prompt = e.target.value; remember(); });
 
     $('f-cm-prompt').addEventListener('input', function (e) { state.calm.prompt = e.target.value; remember(); });
@@ -2108,8 +2239,34 @@
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleReopenFile(e.dataTransfer.files[0]);
     });
 
+    var scopeFold = $('sel-scope-fold');
+    if (scopeFold) {
+      scopeFold.addEventListener('toggle', function () {
+        if (scopeFold.open) initScopeFold();
+      });
+    }
+    if ($('sel-scope-grade')) {
+      $('sel-scope-grade').addEventListener('change', function () {
+        ensureScopeSequence().then(function (mod) { if (mod) populateScopeWeeks(mod); });
+      });
+    }
+    if ($('sel-scope-week')) {
+      $('sel-scope-week').addEventListener('change', function () {
+        ensureScopeSequence().then(function (mod) { if (mod) renderScopePreview(mod); });
+      });
+    }
+    if ($('sel-scope-dl-script')) $('sel-scope-dl-script').addEventListener('click', function () { downloadScopeExport('script'); });
+    if ($('sel-scope-dl-family')) $('sel-scope-dl-family').addEventListener('click', function () { downloadScopeExport('family'); });
+    if ($('sel-scope-dl-pacing')) $('sel-scope-dl-pacing').addEventListener('click', function () { downloadScopeExport('pacing'); });
+
     $('forget').addEventListener('click', function () {
       try { localStorage.removeItem(STORE_KEY); } catch (_) {}
+      try {
+        var scopeMod = window.AlloSelScopeSequence30Wk;
+        if (scopeMod && scopeMod.CICO && scopeMod.CICO.STORE_KEY) localStorage.removeItem(scopeMod.CICO.STORE_KEY);
+        if (scopeMod && scopeMod._cicoInstance && typeof scopeMod._cicoInstance.reset === 'function') scopeMod._cicoInstance.reset();
+        if (scopeMod && scopeMod._mtssInstance && typeof scopeMod._mtssInstance.reset === 'function') scopeMod._mtssInstance.reset();
+      } catch (_) {}
       if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.clearSavedQrPublicKey === 'function') window.AlloPacketHandoff.clearSavedQrPublicKey();
       state = defaultState();
       if ($('f-qr-key') && $('f-qr-key')._alloQrHelper) $('f-qr-key')._alloQrHelper.sync('');
@@ -2118,7 +2275,439 @@
     });
   }
 
+  var activeSelRole = 'advisory';
+
+  function setSelRole(roleId, focusTab) {
+    var nextRole = /^(advisory|counselor|family)$/.test(roleId) ? roleId : 'advisory';
+    activeSelRole = nextRole;
+    var tabBar = $('sel-role-tabs');
+    if (tabBar) {
+      var tabs = Array.prototype.slice.call(tabBar.querySelectorAll('[data-sel-role]'));
+      tabs.forEach(function (btn) {
+        var isOn = btn.getAttribute('data-sel-role') === nextRole;
+        btn.setAttribute('aria-selected', String(isOn));
+        btn.tabIndex = isOn ? 0 : -1;
+        if (isOn && focusTab && typeof btn.focus === 'function') btn.focus();
+      });
+    }
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[data-sel-role-panel]'));
+    panels.forEach(function (panel) {
+      var isOn = panel.getAttribute('data-sel-role-panel') === nextRole;
+      panel.classList.toggle('sel-role-hidden', !isOn);
+    });
+    if (nextRole === 'advisory' && $('sel-scope-fold')) $('sel-scope-fold').open = true;
+    if (nextRole === 'counselor') {
+      if ($('sel-mtss-fold')) $('sel-mtss-fold').open = true;
+      if ($('sel-cico-fold')) $('sel-cico-fold').open = true;
+    }
+    if (nextRole === 'family' && $('sel-ppra-circles-fold')) $('sel-ppra-circles-fold').open = true;
+    var roleLabels = {
+      advisory: 'Teach Advisory',
+      counselor: 'Counselor MTSS and CICO',
+      family: 'Family PPRA, Calendar and Circles'
+    };
+    announce('Switched SEL view to ' + (roleLabels[nextRole] || nextRole) + '.');
+  }
+
+  function roleFromHash() {
+    var h = (window.location && window.location.hash) ? String(window.location.hash).trim() : '';
+    if (/^#(?:ppra|family|circles)(?:&|$)/i.test(h)) return 'family';
+    if (/^#(?:counselor|mtss|cico)(?:&|$)/i.test(h)) return 'counselor';
+    if (/^#advisory(?:&|$)/i.test(h)) return 'advisory';
+    return '';
+  }
+
+  function bandFromHash() {
+    var h = (window.location && window.location.hash) ? String(window.location.hash).trim() : '';
+    var m = /(?:^#|&)band=([^&]+)/i.exec(h);
+    if (!m) return '';
+    try {
+      var val = decodeURIComponent(m[1]).trim().toUpperCase();
+      return /^(?:K-2|3-5|K-5|6-8|9-12)$/.test(val) ? val : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function applyBandFromHash() {
+    var b = bandFromHash();
+    if (!b) return;
+    var scopeBand = $('sel-scope-band');
+    if (scopeBand && Array.prototype.some.call(scopeBand.options || [], function (o) { return o.value === b; })) {
+      scopeBand.value = b;
+      scopeBand.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    var famBand = $('sel-family-band');
+    if (famBand && Array.prototype.some.call(famBand.options || [], function (o) { return o.value === b; })) {
+      famBand.value = b;
+      famBand.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  function extractLangParam(raw) {
+    var s = String(raw || '').replace(/^[?#]/, '').trim();
+    if (!s) return '';
+    var m = /(?:^|&)lang=([^&]+)/i.exec(s);
+    if (!m) return '';
+    try {
+      var decoded = decodeURIComponent(m[1].replace(/\+/g, ' ')).trim().toLowerCase();
+      var primary = decoded.split(/[-_]/)[0];
+      return /^[a-z]{2}$/.test(primary) ? primary : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function parseLangFromUrl(searchStr, hashStr, preferHash) {
+    return preferHash
+      ? (extractLangParam(hashStr) || extractLangParam(searchStr))
+      : (extractLangParam(searchStr) || extractLangParam(hashStr));
+  }
+
+  function langFromUrl(preferHash) {
+    if (!window.location) return '';
+    return parseLangFromUrl(window.location.search || '', window.location.hash || '', !!preferHash);
+  }
+
+  function applySelectLang(selectEl, code) {
+    if (!selectEl || !code) return false;
+    var hasOpt = Array.prototype.some.call(selectEl.options || [], function (o) { return o.value === code; });
+    if (!hasOpt) return false;
+    if (selectEl.value !== code) {
+      selectEl.value = code;
+      selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    return true;
+  }
+
+  function applyLangFromUrl(preferHash) {
+    var code = langFromUrl(preferHash);
+    if (!code) return '';
+    var applied = false;
+    var ids = ['ppra-lang', 'sel-family-lang', 'sel-scope-lang'];
+    for (var i = 0; i < ids.length; i++) {
+      if (applySelectLang($(ids[i]), code)) applied = true;
+    }
+    return applied ? code : '';
+  }
+
+  function svgNamespaceFor(doc) {
+    var existing = doc && (doc.querySelector('.brand svg') || doc.querySelector('svg'));
+    if (existing && existing.namespaceURI) return existing.namespaceURI;
+    try {
+      var parsed = new DOMParser().parseFromString('<svg></svg>', 'text/html');
+      var node = parsed && parsed.querySelector('svg');
+      if (node && node.namespaceURI) return node.namespaceURI;
+    } catch (_) {}
+    return '';
+  }
+
+  function buildOfflineQrSvg(payloadText, ariaLabel) {
+    var qrLib = window.AlloPacketQrCrypto;
+    if (!qrLib || typeof qrLib.qrMatrix !== 'function') return null;
+    var ns = svgNamespaceFor(document);
+    if (!ns || typeof document.createElementNS !== 'function') return null;
+    var qr = qrLib.qrMatrix(String(payloadText || ''));
+    var qz = 4;
+    var total = qr.size + qz * 2;
+    var svgEl = document.createElementNS(ns, 'svg');
+    svgEl.setAttribute('viewBox', '0 0 ' + total + ' ' + total);
+    svgEl.setAttribute('role', 'img');
+    svgEl.setAttribute('aria-label', ariaLabel || 'QR code for SEL class link');
+    svgEl.setAttribute('class', 'assign-qr-svg');
+    svgEl.setAttribute('shape-rendering', 'crispEdges');
+    svgEl.setAttribute('data-qr-version', String(qr.version));
+    svgEl.setAttribute('data-qr-size', String(qr.size));
+
+    var bg = document.createElementNS(ns, 'rect');
+    bg.setAttribute('x', '0');
+    bg.setAttribute('y', '0');
+    bg.setAttribute('width', String(total));
+    bg.setAttribute('height', String(total));
+    bg.setAttribute('fill', '#ffffff');
+    svgEl.appendChild(bg);
+
+    var cmds = [];
+    for (var y = 0; y < qr.size; y++) {
+      var runStart = -1;
+      for (var x = 0; x <= qr.size; x++) {
+        var dark = x < qr.size && qr.modules[y * qr.size + x] === 1;
+        if (dark && runStart < 0) runStart = x;
+        else if (!dark && runStart >= 0) {
+          var runLen = x - runStart;
+          cmds.push('M' + (runStart + qz) + ' ' + (y + qz) + 'h' + runLen + 'v1h-' + runLen + 'z');
+          runStart = -1;
+        }
+      }
+    }
+    var path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', cmds.join(''));
+    path.setAttribute('fill', '#000000');
+    svgEl.appendChild(path);
+    return { svg: svgEl, version: qr.version, size: qr.size };
+  }
+
+  function currentSelAssignContext() {
+    var baseUrl = String((window.location && window.location.href) || 'packets-sel.html').split('#')[0];
+    var role = activeSelRole || 'advisory';
+    var band = '';
+    if (role === 'family') {
+      band = ($('sel-family-band') && $('sel-family-band').value) || '';
+    } else if (role === 'advisory') {
+      band = ($('sel-scope-band') && $('sel-scope-band').value) || '';
+    }
+    var hashPart = role === 'family' ? '#ppra' : (role === 'counselor' ? '#counselor' : '#advisory');
+    if (band) hashPart += '&band=' + encodeURIComponent(band);
+    var directUrl = baseUrl + hashPart;
+    var roleTitle = role === 'family'
+      ? 'Family PPRA Notice, Calendar & Restorative Circles'
+      : (role === 'counselor'
+        ? 'Counselor MTSS & CICO Companion'
+        : ((state && state.title) ? String(state.title).trim() : 'Focus & Calm-Down Toolkit'));
+    return {
+      role: role,
+      band: band,
+      title: roleTitle + (band ? (' (Grades ' + band + ')') : ''),
+      directUrl: directUrl,
+    };
+  }
+
+  function buildSelAssignBlurb(ctx) {
+    var c = ctx || currentSelAssignContext();
+    var dirs = c.role === 'family'
+      ? 'Open the link below to view the 12-language PPRA Caregiver Notice Kit, school-year advisory calendar, and restorative circle prompts. No account or personal student information is required.'
+      : (c.role === 'counselor'
+        ? 'Open the link below for the offline Counselor MTSS Fidelity Rollup and Tier 3 CICO Companion. Use pseudonym student codes only (never real names).'
+        : 'Open the link below on your Chromebook or device for today’s calm focus and self-regulation routine. No account is needed, nothing is graded, and personal notes stay private on your screen.');
+    return [
+      'Activity: ' + c.title,
+      'Directions: ' + dirs,
+      'Link: ' + c.directUrl,
+    ].join('\n\n');
+  }
+
+  function wireSelAssignModal() {
+    var btn = $('sel-assign-btn');
+    var modal = $('sel-assign-modal');
+    var card = $('sel-assign-card');
+    var closeBtn = $('sel-assign-close');
+    var linkInput = $('sel-assign-link-input');
+    var copyLinkBtn = $('sel-assign-copy-link');
+    var qrHost = $('sel-assign-qr-host');
+    var qrCaption = $('sel-assign-qr-caption');
+    var fullBtn = $('sel-assign-fullscreen');
+    var blurbEl = $('sel-assign-blurb');
+    var copyBlurbBtn = $('sel-assign-copy-blurb');
+    var statusEl = $('sel-assign-status');
+    if (!btn || !modal || modal.getAttribute('data-wired')) return;
+    modal.setAttribute('data-wired', '1');
+
+    function copyText(val, fieldEl, okMsg) {
+      var done = function () {
+        if (statusEl) statusEl.textContent = okMsg;
+        announce(okMsg);
+      };
+      var fallback = function () {
+        var copied = false;
+        try {
+          if (fieldEl && typeof fieldEl.focus === 'function') { fieldEl.focus(); fieldEl.select(); }
+          if (typeof document.execCommand === 'function') copied = document.execCommand('copy');
+        } catch (_) { copied = false; }
+        if (copied) done();
+        else if (statusEl) statusEl.textContent = 'Clipboard blocked in this browser. The text is selected — press Ctrl+C (or Cmd+C) to copy.';
+      };
+      try {
+        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+          window.navigator.clipboard.writeText(val).then(done, fallback);
+        } else {
+          fallback();
+        }
+      } catch (_) { fallback(); }
+    }
+
+    function renderModal() {
+      var ctx = currentSelAssignContext();
+      if (linkInput) linkInput.value = ctx.directUrl;
+      if (blurbEl) blurbEl.value = buildSelAssignBlurb(ctx);
+      if (qrHost) {
+        qrHost.textContent = '';
+        var builtQr = buildOfflineQrSvg(ctx.directUrl, 'QR code for ' + ctx.title + ' (' + ctx.directUrl + ')');
+        if (builtQr && builtQr.svg) {
+          qrHost.appendChild(builtQr.svg);
+          if (qrCaption) {
+            qrCaption.textContent = 'Offline ISO/IEC 18004 QR (Version ' + builtQr.version + ' · ' + builtQr.size + '×' + builtQr.size + ' modules) — zero network.';
+          }
+        } else if (qrCaption) {
+          qrCaption.textContent = 'Offline QR encoder unavailable.';
+        }
+      }
+      if (statusEl) statusEl.textContent = '';
+    }
+
+    function setFullscreen(on) {
+      var active = !!on;
+      modal.classList.toggle('assign-modal-fullscreen', active);
+      if (fullBtn) {
+        fullBtn.setAttribute('aria-pressed', String(active));
+        fullBtn.textContent = active ? 'Exit Fullscreen QR' : 'Fullscreen Board QR';
+      }
+      if (active && card && typeof card.requestFullscreen === 'function') {
+        try { card.requestFullscreen().catch(function () {}); } catch (_) {}
+      } else if (!active && document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+        try { document.exitFullscreen().catch(function () {}); } catch (_) {}
+      }
+    }
+
+    function closeModal() {
+      if (modal.hidden) return;
+      setFullscreen(false);
+      modal.hidden = true;
+      if (typeof btn.focus === 'function') btn.focus();
+    }
+
+    function openModal() {
+      renderModal();
+      modal.hidden = false;
+      if (closeBtn && typeof closeBtn.focus === 'function') closeBtn.focus();
+    }
+
+    btn.addEventListener('click', openModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', function (ev) {
+      if (ev.target === modal) closeModal();
+    });
+    modal.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        if (modal.classList.contains('assign-modal-fullscreen')) setFullscreen(false);
+        else closeModal();
+      }
+    });
+    if (copyLinkBtn) {
+      copyLinkBtn.addEventListener('click', function () {
+        copyText(linkInput ? linkInput.value : '', linkInput, 'Copied direct SEL link to clipboard.');
+      });
+    }
+    if (copyBlurbBtn) {
+      copyBlurbBtn.addEventListener('click', function () {
+        copyText(blurbEl ? blurbEl.value : '', blurbEl, 'Copied Google Classroom blurb (zero PII) to clipboard.');
+      });
+    }
+    if (fullBtn) {
+      fullBtn.addEventListener('click', function () {
+        setFullscreen(!modal.classList.contains('assign-modal-fullscreen'));
+      });
+    }
+  }
+
+  function wireSelRoleTabs() {
+    var tabBar = $('sel-role-tabs');
+    if (!tabBar || tabBar.getAttribute('data-wired')) return;
+    tabBar.setAttribute('data-wired', '1');
+    var tabs = Array.prototype.slice.call(tabBar.querySelectorAll('[data-sel-role]'));
+    tabs.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setSelRole(btn.getAttribute('data-sel-role'), false);
+      });
+    });
+    tabBar.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight' && ev.key !== 'Home' && ev.key !== 'End') return;
+      var idx = tabs.indexOf(document.activeElement);
+      if (idx < 0 && ev.target) idx = tabs.indexOf(ev.target);
+      if (idx < 0) return;
+      ev.preventDefault();
+      var nextIdx = ev.key === 'Home' ? 0
+        : (ev.key === 'End' ? tabs.length - 1
+          : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length);
+      setSelRole(tabs[nextIdx].getAttribute('data-sel-role'), true);
+    });
+    window.addEventListener('hashchange', function () {
+      var fromHash = roleFromHash();
+      if (fromHash) setSelRole(fromHash, false);
+      applyBandFromHash();
+      applyLangFromUrl(true);
+    });
+    window.addEventListener('alloflow:advisory-ready', function () {
+      applyBandFromHash();
+      applyLangFromUrl(false);
+    });
+    setSelRole(roleFromHash() || 'advisory', false);
+    applyBandFromHash();
+    applyLangFromUrl(false);
+  }
+
+  function wireFamilyLettersCard() {
+    var card = $('sel-family-letters-card');
+    var bandSel = $('sel-family-band');
+    var weekSel = $('sel-family-week');
+    var langSel = $('sel-family-lang');
+    var dlBtn = $('sel-family-letter-dl');
+    if (!bandSel || !weekSel || !langSel || !dlBtn) return;
+    if (card && card.getAttribute('data-wired')) return;
+    if (card) card.setAttribute('data-wired', '1');
+
+    function populate() {
+      var scopeMod = window.AlloSelScopeSequence30Wk;
+      if (!scopeMod) return;
+      if (!weekSel.options.length && typeof scopeMod.listWeeks === 'function') {
+        var weeks = scopeMod.listWeeks(bandSel.value || 'K-2');
+        weeks.forEach(function (w) {
+          var opt = document.createElement('option');
+          opt.value = String(w.week);
+          opt.textContent = 'Week ' + w.week + ' · ' + w.title;
+          weekSel.appendChild(opt);
+        });
+      }
+      if (!langSel.options.length && typeof scopeMod.listLanguages === 'function') {
+        var langs = scopeMod.listLanguages();
+        langs.forEach(function (l) {
+          var opt = document.createElement('option');
+          opt.value = l.code;
+          opt.textContent = (l.nativeName || l.label || l.code) + (l.dir === 'rtl' ? ' (RTL)' : '');
+          langSel.appendChild(opt);
+        });
+      }
+      applyLangFromUrl(false);
+    }
+
+    populate();
+    window.addEventListener('alloflow:advisory-ready', populate);
+
+    bandSel.addEventListener('change', function () {
+      var scopeMod = window.AlloSelScopeSequence30Wk;
+      if (!scopeMod || typeof scopeMod.listWeeks !== 'function') return;
+      var prev = weekSel.value || '1';
+      weekSel.textContent = '';
+      scopeMod.listWeeks(bandSel.value || 'K-2').forEach(function (w) {
+        var opt = document.createElement('option');
+        opt.value = String(w.week);
+        opt.textContent = 'Week ' + w.week + ' · ' + w.title;
+        weekSel.appendChild(opt);
+      });
+      weekSel.value = prev;
+    });
+
+    dlBtn.addEventListener('click', function () {
+      var scopeMod = window.AlloSelScopeSequence30Wk;
+      if (!scopeMod || typeof scopeMod.buildFamilyLetterHtml !== 'function') {
+        setText('sel-family-letter-status', 'Advisory materials are still loading.');
+        return;
+      }
+      var wk = Math.max(1, Math.min(30, Number(weekSel.value) || 1));
+      var band = bandSel.value || 'K-2';
+      var lang = langSel.value || 'en';
+      var html = scopeMod.buildFamilyLetterHtml(wk, band, lang);
+      var fname = 'family-letter-week-' + wk + '-' + band.toLowerCase() + '-' + lang + '.html';
+      downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fname);
+      setText('sel-family-letter-status', 'Downloaded ' + fname + '.');
+      announce('Downloaded 12-language family letter ' + fname + '.');
+    });
+  }
+
   function start() {
+    wireSelRoleTabs();
+    wireFamilyLettersCard();
+    wireSelAssignModal();
     builder = window.AlloPacketSel || null;
     loader = window.AlloWordSoundsTakeHome || null;
     bilingualMod = window.AlloPacketStationBilingual || null;
@@ -2131,6 +2720,20 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    var helper = window.AlloPacketTeacherDrafts;
+    if (helper) drafts = helper.stateEditor({
+      editor: 'sel', initial: defaultState(), get: function () { return state; },
+      validate: function (s) { return s.activity === 'mixed' || builder.ACTIVITIES.indexOf(s.activity) >= 0; },
+      apply: function (next, startup) {
+        state = next;
+        if (startup) return;
+        resetPreview();
+        built = null;
+        drawBilingualPills();
+        gotoStep(1, true);
+      }
+    });
+    if (drafts) drafts.loadLocal();
     if ($('f-ws-font')) $('f-ws-font').value = normalizePrintFont(state.wsFont);
     if ($('f-ws-page-size')) $('f-ws-page-size').value = normalizePageSize(state.wsPageSize);
     wireEvents();
@@ -2148,8 +2751,23 @@
     downloadSelDocx: downloadSelDocx,
     downloadClassroomBundle: downloadSelClassroomBundle,
     getState: function () { return state; },
+    getActiveRole: function () { return activeSelRole; },
+    setRole: setSelRole,
+    parseLangFromUrl: parseLangFromUrl,
+    applyLangFromUrl: applyLangFromUrl,
+    buildOfflineQrSvg: buildOfflineQrSvg,
+    buildAssignBlurb: buildSelAssignBlurb,
+    getAssignContext: currentSelAssignContext,
+    getScopeSequence: function () { return window.AlloSelScopeSequence30Wk || null; },
+    getMtssRollup: function () { return (window.AlloSelScopeSequence30Wk && window.AlloSelScopeSequence30Wk.MTSS) || null; },
+    getPpraKit: function () { return (window.AlloSelScopeSequence30Wk && window.AlloSelScopeSequence30Wk.PPRA) || null; },
+    getRestorativeCircles: function () { return (window.AlloSelScopeSequence30Wk && window.AlloSelScopeSequence30Wk.CIRCLES) || null; },
+    getPacingCalendar: function () { return (window.AlloSelScopeSequence30Wk && window.AlloSelScopeSequence30Wk.CALENDAR) || null; },
   };
 
+  wireSelRoleTabs();
+  wireFamilyLettersCard();
+  wireSelAssignModal();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();

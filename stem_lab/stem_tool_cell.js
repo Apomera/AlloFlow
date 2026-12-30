@@ -235,13 +235,16 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     st.id = 'allo-cell-touch-css';
     st.textContent =
       '[data-stem-tool-shell="cell"] :is(button,input,select,summary){touch-action:manipulation}' +
-      '.theme-dark [data-stem-tool-shell="cell"] :is([data-cell-navigation] button,[data-cell-tool] button.bg-white,[data-cell-tool] button[style*="background: rgb(255, 255, 255)"],[data-cell-visibility-control],[data-cell-visibility-option],[data-cell-organism-chooser],[data-cell-organism-option],[data-cell-stage-utility],[data-cell-know],[data-cell-know] [data-ck-head],[data-cell-know] [data-ck-stat],[data-cell-know] [data-ck-section],[data-cell-know] [data-ck-card],[data-cell-know] [data-ck-view],[data-cell-know] [data-ck-step],[data-cell-know] [data-ck-explain],[data-cell-know] [data-ck-result],[data-cell-know] [data-ck-gram-card],[data-cell-know] [data-ck-gram-fig],[data-cell-know] [data-ck-wall-head],[data-cell-know] [data-ck-wall-body],[data-cell-know] [data-cell-know-gram],[data-cell-know] [data-ck-btn],[data-cell-know] [data-ck-seg],[data-cell-know] [data-ck-seg] button,[data-cell-know] [data-ck-chip],[data-cell-know] [data-ck-detail],[data-cell-processes-workspace] [data-cell-proc-dive],[data-cell-processes-workspace] [data-cell-proc-caption],[data-cell-processes-workspace] [data-cell-stage-focus],[data-cell-processes-workspace] [data-cell-process-connections],[data-cell-processes-workspace] [data-cell-process-step],[data-cell-processes-workspace] [data-cell-related-process]){background:#1e293b!important;background-color:#1e293b!important;color:#f1f5f9!important;border-color:#475569!important}' +
-      '.theme-dark [data-stem-tool-shell="cell"] :is([data-cell-navigation] button,[data-cell-tool] button.bg-white,[data-cell-tool] button[style*="background: rgb(255, 255, 255)"],[data-cell-visibility-heading],[data-cell-visibility-control],[data-cell-visibility-option],[data-cell-organism-chooser],[data-cell-organism-option],[data-cell-stage-utility],[data-cell-know],[data-cell-proc-dive],[data-cell-proc-caption],[data-cell-stage-focus],[data-cell-process-connections],[data-cell-process-step],[data-cell-related-process]) :not(svg):not(svg *):not(canvas):not([data-ck-swatch]):not(:empty){color:#f1f5f9!important}' +
+      '@media screen{' +
+      '.theme-dark [data-stem-tool-shell="cell"] :is([data-cell-navigation] button,[data-cell-tool] button.bg-white,[data-cell-tool] button[style*="background: rgb(255, 255, 255)"],[data-cell-visibility-panel],[data-cell-visibility-count],[data-cell-visibility-empty],[data-cell-illumination-note],[data-cell-visibility-actions] button,[data-cell-visibility-control],[data-cell-visibility-option],[data-cell-organism-chooser],[data-cell-organism-chooser] span.bg-slate-100,[data-cell-organism-option],[data-cell-stage-utility],[data-cell-know],[data-cell-know] [data-ck-head],[data-cell-know] [data-ck-stat],[data-cell-know] [data-ck-section],[data-cell-know] [data-ck-card],[data-cell-know] [data-ck-view],[data-cell-know] [data-ck-step],[data-cell-know] [data-ck-explain],[data-cell-know] [data-ck-result],[data-cell-know] [data-ck-gram-card],[data-cell-know] [data-ck-gram-fig],[data-cell-know] [data-ck-wall-head],[data-cell-know] [data-ck-wall-body],[data-cell-know] [data-cell-know-gram],[data-cell-know] [data-ck-btn],[data-cell-know] [data-ck-seg],[data-cell-know] [data-ck-seg] button,[data-cell-know] [data-ck-chip],[data-cell-know] [data-ck-detail],[data-cell-processes-workspace] .bg-white,[data-cell-processes-workspace] .bg-slate-100,[data-cell-processes-workspace] [data-cell-proc-dive],[data-cell-processes-workspace] [data-cell-proc-caption],[data-cell-processes-workspace] [data-cell-stage-focus],[data-cell-processes-workspace] [data-cell-process-connections],[data-cell-processes-workspace] [data-cell-process-step],[data-cell-processes-workspace] [data-cell-related-process]){background:#1e293b!important;background-color:#1e293b!important;color:#f1f5f9!important;border-color:#475569!important}' +
+      '.theme-dark [data-stem-tool-shell="cell"] :is([data-cell-navigation] button,[data-cell-tool] button.bg-white,[data-cell-tool] button[style*="background: rgb(255, 255, 255)"],[data-cell-visibility-heading],[data-cell-visibility-empty],[data-cell-illumination-note],[data-cell-visibility-control],[data-cell-visibility-option],[data-cell-organism-chooser],[data-cell-organism-option],[data-cell-stage-utility],[data-cell-know],[data-cell-proc-dive],[data-cell-proc-caption],[data-cell-stage-focus],[data-cell-process-connections],[data-cell-process-step],[data-cell-related-process]) :not(svg):not(svg *):not(canvas):not([data-ck-swatch]):not(:empty){color:#f1f5f9!important}' +
       '.theme-dark [data-stem-tool-shell="cell"] :is(#cell-visibility-title,#cell-processes-heading){color:#f8fafc!important}' +
       '.theme-dark [data-stem-tool-shell="cell"] :is([data-cell-navigation] span[style*="background"],[data-cell-tool] button.bg-white span[style*="background"],[data-cell-tool] button[style*="background: rgb(255, 255, 255)"] span[style*="background"],[data-cell-tool] button span.rounded-full[style*="background: rgba("],[data-cell-processes-workspace] [data-cell-proc-dive] span[style*="background"],[data-cell-processes-workspace] [data-cell-stage-focus] span[style*="background"]){background:#0f172a!important;color:#f1f5f9!important}' +
       '.theme-dark [data-stem-tool-shell="cell"] [data-cell-know] button[aria-pressed="true"],.theme-dark [data-stem-tool-shell="cell"] [data-cell-know] [data-ck-step][aria-current="step"],.theme-dark [data-stem-tool-shell="cell"] [data-cell-proc-step-chip][aria-pressed="true"]{background:#0369a1!important;background-color:#0369a1!important;color:#ffffff!important;border-color:#38bdf8!important}' +
       '.theme-dark [data-stem-tool-shell="cell"] [data-cell-processes-workspace] [role="tab"][aria-selected="false"]{background:#1e293b!important;color:#f1f5f9!important;border-color:#475569!important}' +
-      '.theme-dark [data-stem-tool-shell="cell"] [data-cell-processes-workspace] [role="tab"][aria-selected="false"] *{color:#f1f5f9!important}';
+      '.theme-dark [data-stem-tool-shell="cell"] [data-cell-processes-workspace] [role="tab"][aria-selected="false"] *{color:#f1f5f9!important}' +
+      '}' +
+      '@media screen and (max-width:480px){[data-stem-tool-shell="cell"],[data-stem-tool-shell="cell"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="cell"] .flex{flex-wrap:wrap}[data-stem-tool-shell="cell"] :is(h1,h2,h3,h4,p,span,button,a,[role="tab"]){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell="cell"] button{white-space:normal}}';
     document.head.appendChild(st);
   })();
   // ── Reduced motion CSS (WCAG 2.3.3) - shared across all STEAM Lab tools ──
@@ -250,7 +253,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-cell-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-cell-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"cell\"] :is([role=\"alert\"],[data-cell-navigation] button,[data-cell-navigation] span[style*=\"background\"],[data-cell-know],[data-cell-know] :is([data-ck-head],[data-ck-stat],[data-ck-section],[data-ck-card],[data-ck-view],[data-ck-step],[data-ck-explain],[data-ck-result],[data-ck-gram-card],[data-ck-gram-fig],[data-ck-wall-head],[data-ck-wall-body],[data-cell-know-gram],[data-ck-btn],[data-ck-seg],[data-ck-seg] button,[data-ck-chip],[data-ck-detail]),[data-cell-processes-workspace] :is([data-cell-proc-dive],[data-cell-proc-caption],[data-cell-proc-dive] span[style*=\"background\"],[data-cell-stage-focus],[data-cell-process-connections],[data-cell-process-step],[data-cell-related-process]),[data-cell-explanation-panel],[data-cell-explanation-emblem],[data-cell-explanation-picker] select,[data-cell-explanation-markers] span,[data-cell-label-focus-control],[data-cell-keyboard-help],[data-cell-explanation-actions],[data-cell-explanation-actions] button,[data-cell-explanation-actions] button:hover,[data-cell-explanation-actions] button[data-cell-explanation-close]:hover,[data-cell-observation-actions] button[aria-pressed=true],[data-cell-stage-utility],[data-cell-visibility-count],[data-cell-visibility-option],[data-cell-visibility-option][aria-pressed=true],[data-cell-visibility-mark],[data-cell-visibility-empty],[data-cell-organism-chooser],[data-cell-organism-option],[data-cell-organism-option][aria-pressed=true],[data-cell-observation-state=selected] [data-cell-gallery-status],[data-cell-observation-summary],[data-cell-specimen-portrait],[data-cell-organism-field-notes],[data-cell-specimen-overview],[data-cell-anatomy-heading]>span,[data-cell-anatomy-item],[data-cell-anatomy-item]:hover,[data-cell-anatomy-item][data-cell-mission-focus=true],[data-cell-anatomy-item][aria-current=true],[data-cell-anatomy-icon],[data-cell-interior-workspace],[data-cell-study-nav],[data-cell-pathway-picker] button,[data-cell-guided-pathway] button,[data-cell-pathway-steps] button>span,[data-cell-pathway-steps] button[aria-current=step]>span,[data-cell-pathway-explanation],[data-cell-round-progress] span,[data-cell-round-actions] button,[data-cell-selection-actions] button:first-child,[data-cell-inspector-navigation] button,[data-cell-diagram-toolbar] button,[data-cell-structure-picker] button,[data-cell-selected-structure],[data-cell-inspector-empty],[data-cell-status-feedback]>div,[data-cell-review-heading] span,[data-cell-picker-search] input,[data-cell-picker-search] button,[data-cell-zoom-control],[data-cell-inquiry-cards],.cell-inquiry-guide button,.cell-inquiry-observation,.cell-inquiry-reflection,.cell-inquiry-observation textarea,[data-cell-illumination-control],[data-cell-illumination-option]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(244, 249, 247)\"],[style*=\"background-color: rgb(244, 249, 247)\"],[style*=\"background: rgb(240, 253, 244)\"],[style*=\"background-color: rgb(240, 253, 244)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(236, 254, 255)\"],[style*=\"background-color: rgb(236, 254, 255)\"],[style*=\"background: rgb(238, 242, 255)\"],[style*=\"background-color: rgb(238, 242, 255)\"],[style*=\"background: rgb(255, 241, 242)\"],[style*=\"background-color: rgb(255, 241, 242)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"],[style*=\"background: rgba(14, 116, 144\"],[style*=\"background: rgba(124, 58, 237\"],[style*=\"background: rgba(180, 83, 9\"],[style*=\"background: rgba(2, 132, 199\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] :is([data-cell-explanation-header],[data-cell-guided-pathway],[data-cell-round-summary],[data-cell-related-pathways]>button,[data-cell-review-navigation],[data-cell-tool] .cell-inquiry-card,[data-cell-illumination-icon=brightfield],[data-cell-know] [data-ck-head],[data-cell-know] [data-ck-section],[data-cell-know] [data-ck-explain],[data-cell-know] [data-ck-wall-head],[data-cell-know] [data-ck-wall-body],[data-cell-know] [data-cell-know-gram],[data-cell-processes-workspace] [data-cell-stage-focus]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(240, 253, 244)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] :is([role=\"alert\"],[data-cell-know] *,[data-cell-proc-caption],[data-cell-proc-caption] *,[data-cell-proc-dive] *,[data-cell-tool],[data-cell-explanation-panel],[data-cell-explanation-emblem],[data-cell-explanation-picker],[data-cell-explanation-picker] select,[data-cell-explanation-kicker],[data-cell-explanation-position],[data-cell-explanation-copy] h3,[data-cell-explanation-copy] p,[data-cell-label-focus-control],[data-cell-keyboard-help],[data-cell-keyboard-help] strong,[data-cell-explanation-actions] button,[data-cell-explanation-actions] button[data-cell-explanation-close],[data-cell-observation-actions] button[aria-pressed=true],[data-cell-stage-utility],[data-cell-control-label],[data-cell-control-value],[data-cell-visibility-heading] h4,[data-cell-visibility-heading] p,[data-cell-visibility-count],[data-cell-visibility-identity],[data-cell-visibility-state],[data-cell-visibility-mark],[data-cell-visibility-empty],[data-cell-organism-chooser] h4,[data-cell-gallery-classification],[data-cell-gallery-movement],[data-cell-gallery-footer],[data-cell-gallery-status],[data-cell-observation-state=selected] [data-cell-gallery-status],[data-cell-observation-summary],[data-cell-card-name],[data-cell-selected-organism-header] h4,[data-cell-organism-field-notes] h5,[data-cell-specimen-overview] span,[data-cell-specimen-overview] strong,[data-cell-anatomy-heading] h5,[data-cell-anatomy-heading]>span,[data-cell-anatomy-intro],[data-cell-anatomy-title]>strong,[data-cell-anatomy-mission],[data-cell-anatomy-description],[data-cell-anatomy-action],[data-cell-study-nav] h4,[data-cell-study-nav] p,[data-cell-pathway-picker] summary,[data-cell-pathway-picker] button,[data-cell-guided-pathway],[data-cell-pathway-heading] p,[data-cell-guided-pathway] button,[data-cell-pathway-steps] button>span,[data-cell-pathway-steps] button[aria-current=step]>span,[data-cell-pathway-position],[data-cell-round-summary],[data-cell-round-eyebrow],[data-cell-round-answers] strong,[data-cell-round-answers] strong[data-correct=\"false\"],[data-cell-round-actions] button,[data-cell-selection-actions] button:first-child,[data-cell-inspector-navigation] button,[data-cell-diagram-toolbar] button,[data-cell-structure-picker] button,[data-cell-selected-structure] > div:first-child > span:last-child,[data-cell-related-pathways] h5,[data-cell-related-pathways]>p,[data-cell-related-pathways]>button,[data-cell-related-step],[data-cell-related-action],[data-cell-inspector-details] summary,[data-cell-status-feedback],[data-cell-status-feedback] button,[data-cell-review-heading],[data-cell-review-navigation] p,[data-cell-picker-search] input,[data-cell-picker-search] button,[data-cell-choice-status],[data-cell-inquiry-cards],.cell-inquiry-guide,.cell-inquiry-intro>span,.cell-inquiry-eyebrow,.cell-inquiry-intro p,[data-cell-tool] .cell-inquiry-card,.cell-inquiry-card-top,.cell-inquiry-subtitle,.cell-inquiry-guide button,.cell-inquiry-progress,.cell-inquiry-observation textarea,.cell-inquiry-guide-actions span,.cell-inquiry-guide-footer span,[data-cell-illumination-control],[data-cell-illumination-label],[data-cell-illumination-current],[data-cell-illumination-option],[data-cell-illumination-caption]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:is([style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(45, 79, 69)\"],[style*=\"; color: rgb(45, 79, 69)\"],[style^=\"color: rgb(31, 74, 64)\"],[style*=\"; color: rgb(31, 74, 64)\"],[style^=\"color: rgb(55, 48, 163)\"],[style*=\"; color: rgb(55, 48, 163)\"],[style^=\"color: rgb(21, 94, 117)\"],[style*=\"; color: rgb(21, 94, 117)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(45, 79, 69)\"],[style*=\"; color: rgb(45, 79, 69)\"],[style^=\"color: rgb(31, 74, 64)\"],[style*=\"; color: rgb(31, 74, 64)\"],[style^=\"color: rgb(55, 48, 163)\"],[style*=\"; color: rgb(55, 48, 163)\"],[style^=\"color: rgb(21, 94, 117)\"],[style*=\"; color: rgb(21, 94, 117)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(244, 249, 247)\"],[style*=\"background-color: rgb(244, 249, 247)\"],[style*=\"background: rgb(240, 253, 244)\"],[style*=\"background-color: rgb(240, 253, 244)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(236, 254, 255)\"],[style*=\"background-color: rgb(236, 254, 255)\"],[style*=\"background: rgb(238, 242, 255)\"],[style*=\"background-color: rgb(238, 242, 255)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] .from-indigo-600.to-purple-600{background-image:none!important;background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"cell\"] :is([role=\"alert\"],[data-cell-navigation] button,[data-cell-navigation] span[style*=\"background\"],[data-cell-know],[data-cell-know] :is([data-ck-head],[data-ck-stat],[data-ck-section],[data-ck-card],[data-ck-view],[data-ck-step],[data-ck-explain],[data-ck-result],[data-ck-gram-card],[data-ck-gram-fig],[data-ck-wall-head],[data-ck-wall-body],[data-cell-know-gram],[data-ck-btn],[data-ck-seg],[data-ck-seg] button,[data-ck-chip],[data-ck-detail]),[data-cell-processes-workspace] :is([data-cell-proc-dive],[data-cell-proc-caption],[data-cell-proc-dive] span[style*=\"background\"],[data-cell-stage-focus],[data-cell-process-connections],[data-cell-process-step],[data-cell-related-process]),[data-cell-explanation-panel],[data-cell-explanation-emblem],[data-cell-explanation-picker] select,[data-cell-explanation-markers] span,[data-cell-label-focus-control],[data-cell-keyboard-help],[data-cell-explanation-actions],[data-cell-explanation-actions] button,[data-cell-explanation-actions] button:hover,[data-cell-explanation-actions] button[data-cell-explanation-close]:hover,[data-cell-observation-actions] button[aria-pressed=true],[data-cell-stage-utility],[data-cell-visibility-count],[data-cell-visibility-option],[data-cell-visibility-option][aria-pressed=true],[data-cell-visibility-mark],[data-cell-visibility-empty],[data-cell-organism-chooser],[data-cell-organism-option],[data-cell-organism-option][aria-pressed=true],[data-cell-observation-state=selected] [data-cell-gallery-status],[data-cell-observation-summary],[data-cell-specimen-portrait],[data-cell-organism-field-notes],[data-cell-specimen-overview],[data-cell-anatomy-heading]>span,[data-cell-anatomy-item],[data-cell-anatomy-item]:hover,[data-cell-anatomy-item][data-cell-mission-focus=true],[data-cell-anatomy-item][aria-current=true],[data-cell-anatomy-icon],[data-cell-interior-workspace],[data-cell-study-nav],[data-cell-pathway-picker] button,[data-cell-guided-pathway] button,[data-cell-pathway-steps] button>span,[data-cell-pathway-steps] button[aria-current=step]>span,[data-cell-pathway-explanation],[data-cell-round-progress] span,[data-cell-round-actions] button,[data-cell-selection-actions] button:first-child,[data-cell-inspector-navigation] button,[data-cell-diagram-toolbar] button,[data-cell-structure-picker] button,[data-cell-selected-structure],[data-cell-inspector-empty],[data-cell-status-feedback]>div,[data-cell-review-heading] span,[data-cell-picker-search] input,[data-cell-picker-search] button,[data-cell-zoom-control],[data-cell-inquiry-cards],.cell-inquiry-guide,.cell-inquiry-guide button,.cell-inquiry-observation,.cell-inquiry-reflection,.cell-inquiry-observation textarea,[data-cell-illumination-control],[data-cell-illumination-option]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(244, 249, 247)\"],[style*=\"background-color: rgb(244, 249, 247)\"],[style*=\"background: rgb(240, 253, 244)\"],[style*=\"background-color: rgb(240, 253, 244)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(236, 254, 255)\"],[style*=\"background-color: rgb(236, 254, 255)\"],[style*=\"background: rgb(238, 242, 255)\"],[style*=\"background-color: rgb(238, 242, 255)\"],[style*=\"background: rgb(255, 241, 242)\"],[style*=\"background-color: rgb(255, 241, 242)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"],[style*=\"background: rgba(14, 116, 144\"],[style*=\"background: rgba(124, 58, 237\"],[style*=\"background: rgba(180, 83, 9\"],[style*=\"background: rgba(2, 132, 199\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] :is([data-cell-explanation-header],[data-cell-guided-pathway],[data-cell-round-summary],[data-cell-related-pathways]>button,[data-cell-review-navigation],[data-cell-tool] .cell-inquiry-card,[data-cell-illumination-icon=brightfield],[data-cell-know] [data-ck-head],[data-cell-know] [data-ck-section],[data-cell-know] [data-ck-explain],[data-cell-know] [data-ck-wall-head],[data-cell-know] [data-ck-wall-body],[data-cell-know] [data-cell-know-gram],[data-cell-processes-workspace] [data-cell-stage-focus]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(240, 253, 244)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] :is([role=\"alert\"],[data-cell-know] *,[data-cell-proc-caption],[data-cell-proc-caption] *,[data-cell-proc-dive] *,[data-cell-tool],[data-cell-explanation-panel],[data-cell-explanation-emblem],[data-cell-explanation-picker],[data-cell-explanation-picker] select,[data-cell-explanation-kicker],[data-cell-explanation-position],[data-cell-explanation-copy] h3,[data-cell-explanation-copy] p,[data-cell-label-focus-control],[data-cell-keyboard-help],[data-cell-keyboard-help] strong,[data-cell-explanation-actions] button,[data-cell-explanation-actions] button[data-cell-explanation-close],[data-cell-observation-actions] button[aria-pressed=true],[data-cell-stage-utility],[data-cell-control-label],[data-cell-control-value],[data-cell-visibility-heading] h4,[data-cell-visibility-heading] p,[data-cell-visibility-count],[data-cell-visibility-identity],[data-cell-visibility-state],[data-cell-visibility-mark],[data-cell-visibility-empty],[data-cell-organism-chooser] h4,[data-cell-gallery-classification],[data-cell-gallery-movement],[data-cell-gallery-footer],[data-cell-gallery-status],[data-cell-observation-state=selected] [data-cell-gallery-status],[data-cell-observation-summary],[data-cell-card-name],[data-cell-selected-organism-header] h4,[data-cell-organism-field-notes] h5,[data-cell-specimen-overview] span,[data-cell-specimen-overview] strong,[data-cell-anatomy-heading] h5,[data-cell-anatomy-heading]>span,[data-cell-anatomy-intro],[data-cell-anatomy-title]>strong,[data-cell-anatomy-mission],[data-cell-anatomy-description],[data-cell-anatomy-action],[data-cell-study-nav] h4,[data-cell-study-nav] p,[data-cell-pathway-picker] summary,[data-cell-pathway-picker] button,[data-cell-guided-pathway],[data-cell-pathway-heading] p,[data-cell-guided-pathway] button,[data-cell-pathway-steps] button>span,[data-cell-pathway-steps] button[aria-current=step]>span,[data-cell-pathway-position],[data-cell-round-summary],[data-cell-round-eyebrow],[data-cell-round-answers] strong,[data-cell-round-answers] strong[data-correct=\"false\"],[data-cell-round-actions] button,[data-cell-selection-actions] button:first-child,[data-cell-inspector-navigation] button,[data-cell-diagram-toolbar] button,[data-cell-structure-picker] button,[data-cell-selected-structure] > div:first-child > span:last-child,[data-cell-related-pathways] h5,[data-cell-related-pathways]>p,[data-cell-related-pathways]>button,[data-cell-related-step],[data-cell-related-action],[data-cell-inspector-details] summary,[data-cell-status-feedback],[data-cell-status-feedback] button,[data-cell-review-heading],[data-cell-review-navigation] p,[data-cell-picker-search] input,[data-cell-picker-search] button,[data-cell-choice-status],[data-cell-inquiry-cards],.cell-inquiry-guide,.cell-inquiry-intro>span,.cell-inquiry-eyebrow,.cell-inquiry-intro p,[data-cell-tool] .cell-inquiry-card,.cell-inquiry-card-top,.cell-inquiry-subtitle,.cell-inquiry-guide button,.cell-inquiry-progress,.cell-inquiry-observation textarea,.cell-inquiry-guide-actions span,.cell-inquiry-guide-footer span,[data-cell-illumination-control],[data-cell-illumination-label],[data-cell-illumination-current],[data-cell-illumination-option],[data-cell-illumination-caption]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:is([style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(45, 79, 69)\"],[style*=\"; color: rgb(45, 79, 69)\"],[style^=\"color: rgb(31, 74, 64)\"],[style*=\"; color: rgb(31, 74, 64)\"],[style^=\"color: rgb(55, 48, 163)\"],[style*=\"; color: rgb(55, 48, 163)\"],[style^=\"color: rgb(21, 94, 117)\"],[style*=\"; color: rgb(21, 94, 117)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(45, 79, 69)\"],[style*=\"; color: rgb(45, 79, 69)\"],[style^=\"color: rgb(31, 74, 64)\"],[style*=\"; color: rgb(31, 74, 64)\"],[style^=\"color: rgb(55, 48, 163)\"],[style*=\"; color: rgb(55, 48, 163)\"],[style^=\"color: rgb(21, 94, 117)\"],[style*=\"; color: rgb(21, 94, 117)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(244, 249, 247)\"],[style*=\"background-color: rgb(244, 249, 247)\"],[style*=\"background: rgb(240, 253, 244)\"],[style*=\"background-color: rgb(240, 253, 244)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(236, 254, 255)\"],[style*=\"background-color: rgb(236, 254, 255)\"],[style*=\"background: rgb(238, 242, 255)\"],[style*=\"background-color: rgb(238, 242, 255)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] .from-indigo-600.to-purple-600{background-image:none!important;background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] :is([data-cell-comparison-lab],[data-cell-comparison-lab] *):not(:empty):not(svg,svg *,canvas,video,iframe,object){background-color:#000!important;background-image:none!important;color:#ffff00!important;border-color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -293,6 +296,262 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       direction === 'inward' ? (cellType === 'plant' ? 'Water entry builds turgor; the cell wall resists expansion.' : 'Water entry tends to swell the cell. Sustained uptake can cause lysis, but bursting is not predicted here.') :
       (cellType === 'plant' ? 'Water loss reduces turgor. Sufficient loss can pull the membrane from the wall (plasmolysis).' : 'Water loss tends to shrink the cell.');
     return { inside: inside, outside: outside, perm: perm, cellType: cellType, gradient: gradient, flow: flow, tonicity: tonicity, direction: direction, response: response };
+  }
+
+  // Time-dependent Kedem-Katchalsky / Water-Potential Osmosis ODE (RK4):
+  //   dV/dt = Lp*A * (Psi_out - Psi_in(V))
+  //   Psi_s,in(V) = -i*R*T * (n_s / V)   [intracellular solute dilution]
+  //   Psi_p(V)    = epsilon * max(0, V/V0 - 1)  for walled plant cells (turgor equilibrium)
+  //   Animal RBC  : Psi_p = 0, ruptures (hemolysis) if V/V0 >= V_max (~1.55)
+  function simulateOsmosisDynamics(raw) {
+    raw = raw && typeof raw === 'object' ? raw : {};
+    function clampNum(v, fb, lo, hi) {
+      var n = Number(v);
+      return v == null || v === '' || !Number.isFinite(n) ? fb : Math.max(lo, Math.min(hi, n));
+    }
+    var inside = clampNum(raw.inside, 100, 0, 400);
+    var outside = clampNum(raw.outside, 50, 0, 400);
+    var perm = clampNum(raw.perm, 50, 0, 100);
+    var cellType = raw.cellType === 'plant' ? 'plant' : 'animal';
+    var durationSec = clampNum(raw.durationSec, 60, 5, 300);
+    var dt = clampNum(raw.dtSec, 0.5, 0.1, 2);
+    var elasticModulusMPa = clampNum(raw.elasticModulusMPa, 8.0, 1.0, 25.0);
+    var lysisRatio = clampNum(raw.lysisRatio, 1.55, 1.2, 2.5);
+    var tempK = clampNum(raw.tempK, 298.15, 273.15, 315.15);
+
+    // R = 8.31446e-3 MPa*L/(mol*K), 1 mOsm/L = 1e-3 osmol/L
+    var RT_mOsm = 8.31446e-6 * tempK; // MPa per (mOsm/L), ~0.002479 MPa/(mOsm/L) at 25 C
+    var lpA = 0.42 * (perm / 100);     // relative hydraulic conductance (s^-1 / MPa)
+    var vMin = 0.35;                   // non-osmotic solid-volume floor
+    var psiOut = -RT_mOsm * outside;
+
+    function potentialsAt(relV) {
+      var safeV = Math.max(vMin, relV);
+      var cIn = inside / safeV; // conserved impermeant solute n_s = inside * V0
+      var psiS = -RT_mOsm * cIn;
+      var psiP = (cellType === 'plant' && safeV > 1.0) ? elasticModulusMPa * (safeV - 1.0) : 0;
+      var psiIn = psiS + psiP;
+      return { cIn: cIn, psiS: psiS, psiP: psiP, psiIn: psiIn };
+    }
+    function dVdt(relV) {
+      if (lpA <= 0) return 0;
+      var p = potentialsAt(relV);
+      var rawFlux = lpA * (psiOut - p.psiIn);
+      if (relV <= vMin + 1e-4 && rawFlux < 0) return 0;
+      return rawFlux;
+    }
+
+    var relV = 1.0;
+    var lysed = false;
+    var lysisTimeSec = null;
+    var series = [];
+    var steps = Math.round(durationSec / dt);
+    var sampleStride = Math.max(1, Math.round(steps / 60));
+
+    for (var s = 0; s <= steps; s++) {
+      var t = Math.round(s * dt * 100) / 100;
+      var p = potentialsAt(relV);
+      var flux = lysed ? 0 : dVdt(relV);
+      if (s % sampleStride === 0 || s === steps) {
+        series.push({
+          t: t,
+          relVol: Math.round(relV * 1000) / 1000,
+          cInside: Math.round(p.cIn * 10) / 10,
+          psiS: Math.round(p.psiS * 1000) / 1000,
+          psiP: Math.round(p.psiP * 1000) / 1000,
+          psiIn: Math.round(p.psiIn * 1000) / 1000,
+          psiOut: Math.round(psiOut * 1000) / 1000,
+          flux: Math.round(flux * 10000) / 10000
+        });
+      }
+      if (s < steps && !lysed && lpA > 0) {
+        var k1 = dVdt(relV);
+        var k2 = dVdt(Math.max(vMin, relV + 0.5 * dt * k1));
+        var k3 = dVdt(Math.max(vMin, relV + 0.5 * dt * k2));
+        var k4 = dVdt(Math.max(vMin, relV + dt * k3));
+        relV = Math.max(vMin, relV + (dt / 6) * (k1 + 2 * k2 + 2 * k3 + k4));
+        if (cellType === 'animal' && relV >= lysisRatio) {
+          relV = lysisRatio;
+          lysed = true;
+          lysisTimeSec = Math.round((t + dt) * 10) / 10;
+        }
+      }
+    }
+
+    var fin = potentialsAt(relV);
+    var psiDiff = Math.abs(psiOut - fin.psiIn);
+    var equilibriumReached = !lysed && perm > 0 && psiDiff < 0.015;
+    var plasmolyzed = cellType === 'plant' && relV < 0.88;
+    var crenated = cellType === 'animal' && relV < 0.85;
+    var outcomeLabel = perm === 0
+      ? 'Impermeable membrane — volume stays locked at 1.00× V₀'
+      : lysed
+        ? ('Hemolysis (lysis) at t = ' + lysisTimeSec + ' s — membrane exceeded ' + lysisRatio.toFixed(2) + '× V₀')
+        : cellType === 'plant' && fin.psiP > 0.01
+          ? ('Turgid osmotic equilibrium — wall pressure Ψp = +' + fin.psiP.toFixed(2) + ' MPa balances Ψs')
+          : plasmolyzed
+            ? ('Plasmolysis — vacuole shrank to ' + (relV * 100).toFixed(0) + '% V₀ and pulled away from cell wall')
+            : crenated
+              ? ('Crenation — RBC shrank to ' + (relV * 100).toFixed(0) + '% V₀ as intracellular solute concentrated')
+              : 'Dynamic osmotic balance near initial volume';
+
+    return {
+      cellType: cellType,
+      perm: perm,
+      initialInside: inside,
+      outside: outside,
+      elasticModulusMPa: elasticModulusMPa,
+      lysisRatio: lysisRatio,
+      psiOutMPa: Math.round(psiOut * 1000) / 1000,
+      finalRelVol: Math.round(relV * 1000) / 1000,
+      finalInsideOsm: Math.round(fin.cIn * 10) / 10,
+      finalPsiSMPa: Math.round(fin.psiS * 1000) / 1000,
+      finalTurgorMPa: Math.round(fin.psiP * 1000) / 1000,
+      finalPsiInMPa: Math.round(fin.psiIn * 1000) / 1000,
+      equilibriumReached: equilibriumReached,
+      lysed: lysed,
+      lysisTimeSec: lysisTimeSec,
+      plasmolyzed: plasmolyzed,
+      crenated: crenated,
+      outcomeLabel: outcomeLabel,
+      series: series
+    };
+  }
+
+  // Hook-free DPR + ResizeObserver Canvas2D ref controller for Kedem-Katchalsky dynamics plot
+  function _paintOsmosisDynamicsCanvas(cv) {
+    if (!cv || !cv.isConnected || !cv.getContext) return;
+    var ctx2 = cv.getContext('2d');
+    if (!ctx2) return;
+    var dyn = cv.__osmoDyn;
+    if (!dyn || !Array.isArray(dyn.series) || !dyn.series.length) return;
+    var rect = cv.getBoundingClientRect ? cv.getBoundingClientRect() : null;
+    var w = Math.max(280, Math.round((rect && rect.width) || cv.clientWidth || 540));
+    var ht = Math.max(170, Math.round((rect && rect.height) || cv.clientHeight || 200));
+    var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(ht * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(ht * dpr);
+    }
+    ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx2.clearRect(0, 0, w, ht);
+    ctx2.fillStyle = '#071627';
+    ctx2.fillRect(0, 0, w, ht);
+
+    var padL = 48, padR = 16, padT = 24, padB = 30;
+    var pw = Math.max(40, w - padL - padR), ph = Math.max(40, ht - padT - padB);
+    var maxT = dyn.series[dyn.series.length - 1].t || 60;
+    var minV = 0.3, maxV = 1.75;
+    function gx(t) { return padL + (t / maxT) * pw; }
+    function gy(v) { return padT + (1 - (v - minV) / (maxV - minV)) * ph; }
+
+    // Reference grid lines
+    ctx2.strokeStyle = 'rgba(148,163,184,0.22)';
+    ctx2.lineWidth = 1;
+    [0.5, 1.0, 1.5].forEach(function (vv) {
+      var y = gy(vv);
+      ctx2.beginPath(); ctx2.moveTo(padL, y); ctx2.lineTo(padL + pw, y); ctx2.stroke();
+      ctx2.fillStyle = '#cbd5e1'; ctx2.font = '600 10px system-ui, sans-serif'; ctx2.textAlign = 'right';
+      ctx2.fillText(vv.toFixed(1) + '×', padL - 6, y + 3);
+    });
+    [0, 15, 30, 45, 60].forEach(function (tv) {
+      if (tv > maxT) return;
+      var x = gx(tv);
+      ctx2.fillStyle = '#cbd5e1'; ctx2.font = '600 10px system-ui, sans-serif'; ctx2.textAlign = 'center';
+      ctx2.fillText(tv + 's', x, padT + ph + 15);
+    });
+
+    // Animal RBC lysis threshold line
+    if (dyn.cellType === 'animal') {
+      var ly = gy(dyn.lysisRatio);
+      ctx2.save();
+      ctx2.setLineDash([6, 4]);
+      ctx2.strokeStyle = '#fb7185';
+      ctx2.lineWidth = 1.6;
+      ctx2.beginPath(); ctx2.moveTo(padL, ly); ctx2.lineTo(padL + pw, ly); ctx2.stroke();
+      ctx2.restore();
+      ctx2.fillStyle = '#fda4af'; ctx2.font = '700 10px system-ui, sans-serif'; ctx2.textAlign = 'right';
+      ctx2.fillText('Lysis threshold (' + dyn.lysisRatio.toFixed(2) + '× V₀)', padL + pw - 4, ly - 4);
+    }
+
+    // Plant turgor pressure curve (scaled 0..0.6 MPa along bottom 48% of plot)
+    if (dyn.cellType === 'plant') {
+      ctx2.strokeStyle = '#a3e635';
+      ctx2.lineWidth = 2;
+      ctx2.beginPath();
+      dyn.series.forEach(function (pt, idx) {
+        var x = gx(pt.t);
+        var y = padT + ph - Math.min(1, pt.psiP / 0.6) * (ph * 0.55);
+        if (idx === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+      });
+      ctx2.stroke();
+    }
+
+    // Relative cell volume V(t)/V0 curve
+    ctx2.strokeStyle = dyn.lysed ? '#f43f5e' : '#38bdf8';
+    ctx2.lineWidth = 2.8;
+    ctx2.beginPath();
+    dyn.series.forEach(function (pt, idx) {
+      var x = gx(pt.t), y = gy(pt.relVol);
+      if (idx === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+    });
+    ctx2.stroke();
+
+    // Legend
+    ctx2.textAlign = 'left'; ctx2.font = '700 10.5px system-ui, sans-serif';
+    ctx2.fillStyle = dyn.lysed ? '#f43f5e' : '#38bdf8';
+    ctx2.fillText('● Cell Volume V(t)/V₀', padL, 14);
+    if (dyn.cellType === 'plant') {
+      ctx2.fillStyle = '#a3e635';
+      ctx2.fillText('— Wall Turgor Ψp (MPa)', padL + 145, 14);
+    }
+  }
+  function makeOsmosisDynamicsCanvasRef(dyn) {
+    return function (cv) {
+      if (!cv) return;
+      cv.__osmoDyn = dyn;
+      _paintOsmosisDynamicsCanvas(cv);
+      if (!cv.__osmoDynRO && typeof ResizeObserver === 'function') {
+        cv.__osmoDynRO = new ResizeObserver(function () { _paintOsmosisDynamicsCanvas(cv); });
+        cv.__osmoDynRO.observe(cv);
+      }
+    };
+  }
+  function renderOsmosisDynamicsPanel(h, model) {
+    var dyn = simulateOsmosisDynamics({ inside: model.inside, outside: model.outside, perm: model.perm, cellType: model.cellType });
+    return h('div', { 'data-osmosis-dynamics-panel': 'true', className: 'rounded-xl border border-cyan-300 bg-slate-900/5 p-3 space-y-2' },
+      h('div', { className: 'flex flex-wrap items-baseline justify-between gap-2' },
+        h('strong', { className: 'text-sm font-black text-cyan-950' }, 'Kedem–Katchalsky Water-Potential Time Course (60 s ODE)'),
+        h('span', { className: 'text-xs font-mono font-bold ' + (dyn.lysed ? 'text-rose-700' : 'text-cyan-900') }, dyn.outcomeLabel)
+      ),
+      h('div', { className: 'rounded-lg overflow-hidden border border-slate-700', style: { width: '100%', height: 190 } },
+        h('canvas', {
+          ref: makeOsmosisDynamicsCanvasRef(dyn),
+          'data-osmosis-dynamics-canvas': 'true',
+          role: 'img',
+          'aria-label': 'Osmosis water-potential dynamics over 60 seconds: final relative volume ' + dyn.finalRelVol + 'x, final inside solute ' + dyn.finalInsideOsm + ' mOsm/L, ' + dyn.outcomeLabel,
+          style: { width: '100%', height: '100%', display: 'block' }
+        })
+      ),
+      h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs' },
+        h('div', { className: 'rounded-lg bg-white border border-slate-300 p-2' },
+          h('div', { className: 'text-[0.7rem] font-bold uppercase text-slate-600' }, 'Final Volume'),
+          h('div', { className: 'font-mono font-black text-slate-900' }, dyn.finalRelVol.toFixed(2) + '× V₀')
+        ),
+        h('div', { className: 'rounded-lg bg-white border border-slate-300 p-2' },
+          h('div', { className: 'text-[0.7rem] font-bold uppercase text-slate-600' }, 'Diluted Inside Solute'),
+          h('div', { className: 'font-mono font-black text-slate-900' }, dyn.finalInsideOsm.toFixed(1) + ' mOsm/L')
+        ),
+        h('div', { className: 'rounded-lg bg-white border border-slate-300 p-2' },
+          h('div', { className: 'text-[0.7rem] font-bold uppercase text-slate-600' }, dyn.cellType === 'plant' ? 'Wall Turgor Ψp' : 'Lysis Status'),
+          h('div', { className: 'font-mono font-black ' + (dyn.lysed ? 'text-rose-700' : 'text-emerald-800') }, dyn.cellType === 'plant' ? ('+' + dyn.finalTurgorMPa.toFixed(2) + ' MPa') : (dyn.lysed ? ('Lysed @ ' + dyn.lysisTimeSec + 's') : 'Intact'))
+        ),
+        h('div', { className: 'rounded-lg bg-white border border-slate-300 p-2' },
+          h('div', { className: 'text-[0.7rem] font-bold uppercase text-slate-600' }, 'Water Potential Ψin / Ψout'),
+          h('div', { className: 'font-mono font-black text-slate-900' }, dyn.finalPsiInMPa.toFixed(2) + ' / ' + dyn.psiOutMPa.toFixed(2) + ' MPa')
+        )
+      )
+    );
   }
 
 
@@ -395,6 +654,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
         h('p', { className: 'text-sm mt-1' }, model.response),
         h('div', { className: 'mt-2' }, renderOsmosisFlowMeter(h, model)),
         h('p', { className: 'text-xs mt-1' }, 'Relative initial flow index: ' + Math.abs(model.flow).toFixed(1) + ' (arbitrary units; ' + flowSign + '). Permeability changes flow, not tonicity.')),
+      renderOsmosisDynamicsPanel(h, model),
       h('div', { role: 'group', 'aria-label': __alloT('stem.cell.experiment_presets','Experiment presets'), className: 'flex flex-wrap gap-2' },
         [{ label: 'Equal concentrations', inside: 100, outside: 100, perm: 50 }, { label: 'Water enters', inside: 100, outside: 50, perm: 50 }, { label: 'Water leaves', inside: 50, outside: 100, perm: 50 }, { label: 'Blocked membrane', inside: 50, outside: 100, perm: 0 }].map(function(preset) {
           return h('button', { key: preset.label, type: 'button', className: button, onClick: function() { patch({ inside: preset.inside, outside: preset.outside, perm: preset.perm }); } }, preset.label);
@@ -613,7 +873,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             h('span', { 'data-cell-compare-property-status': row.status }, h('span', { 'aria-hidden': true }, row.status === 'shared' ? '=' : row.status === 'different' ? '\u2260' : '?'), row.status === 'shared' ? 'Matching description' : row.status === 'different' ? 'Different descriptions' : 'Incomplete information')),
           h('div', { 'data-cell-compare-values': true }, [{ name: model.a.name, value: row.a }, { name: model.b.name, value: row.b }].map(function(cell, i) {
             return h('div', { key: i, 'data-cell-compare-value': i === 0 ? 'a' : 'b' }, h('p', { 'data-cell-compare-value-name': true }, sideMarker(i === 0 ? 'a' : 'b'), cell.name), h('p', { 'data-cell-compare-value-text': true }, cell.value), vocabulary(cell.value));
-          })), h('div', { 'data-cell-compare-row-actions': true }, h('button', { type: 'button', className: button, 'aria-label': 'Keep ' + row.label + ' as evidence', 'aria-pressed': model.draft.evidenceKeys.indexOf(row.key) >= 0, onClick: function() { toggleEvidence(row); } }, model.draft.evidenceKeys.indexOf(row.key) >= 0 ? '\u2713 Kept as evidence' : '+ Keep as evidence')));
+          })), h('div', { 'data-cell-compare-row-actions': true }, h('button', { type: 'button', className: button, 'aria-label': __alloT('stem.cell.a11y_keep_evidence_aria', 'Keep {label} as evidence').replace('{label}', function () { return row.label; }), 'aria-pressed': model.draft.evidenceKeys.indexOf(row.key) >= 0, onClick: function() { toggleEvidence(row); } }, model.draft.evidenceKeys.indexOf(row.key) >= 0 ? '\u2713 Kept as evidence' : '+ Keep as evidence')));
       })) : h('div', { 'data-cell-compare-empty': true, className: 'rounded-xl border border-slate-300 bg-slate-50 p-4 text-sm' }, h('p', null, 'No properties match this filter. Choose All properties to see the complete comparison.'), h('button', { type: 'button', className: button + ' mt-3', onClick: function(e) { var lab = e.currentTarget.closest('[data-cell-comparison-lab]'); patch({ _cmpFilter: 'all' }); var all = lab && lab.querySelector('[data-cell-compare-filter=all]'); if (all) all.focus(); } }, 'Show all properties')),
       h('section', { className: 'rounded-xl border border-cyan-300 bg-cyan-50 p-4 space-y-3', 'aria-labelledby': 'cell-comparison-explanation' },
         h('h4', { id: 'cell-comparison-explanation', className: 'font-black text-cyan-950' }, 'Build an evidence-based explanation'),
@@ -626,7 +886,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               h('h6', { className: 'font-bold text-slate-800' }, row.label),
               h('p', null, h('strong', null, model.a.name + ': '), row.a),
               h('p', null, h('strong', null, model.b.name + ': '), row.b),
-              h('button', { type: 'button', className: button, 'aria-label': 'Remove ' + row.label + ' from kept evidence', onClick: function(e) { focusEvidence(e); toggleEvidence(row); } }, 'Remove'));
+              h('button', { type: 'button', className: button, 'aria-label': __alloT('stem.cell.a11y_remove_evidence_aria', 'Remove {label} from kept evidence').replace('{label}', function () { return row.label; }), onClick: function(e) { focusEvidence(e); toggleEvidence(row); } }, 'Remove'));
           })) : null),
         [{ key: 'claim', label: 'Claim', prompt: 'What important similarity or difference do you notice?' }, { key: 'evidence', label: 'Evidence', prompt: 'Name both organisms and cite a property from the comparison.' }, { key: 'reasoning', label: 'Reasoning', prompt: 'How does the evidence support your claim? What can these descriptions not tell you?' }].map(function(field) {
           return h('div', { key: field.key },
@@ -803,6 +1063,38 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
   // real biology (which organelles each cell type actually has) so it doubles as
   // misconception-busting: bacteria have NO nucleus, plants AND animals both have
   // mitochondria, every cell has ribosomes, only plants have chloroplasts/wall.
+  var CELL_CVD_PALETTE = {
+    nucleus: { color: '#0072B2', cue: '\u25CF', label: 'Genetic Control' },
+    nucleolus: { color: '#0072B2', cue: '\u25CE', label: 'Ribosome Assembly' },
+    nucleoid: { color: '#0072B2', cue: '\u25CF', label: 'Genetic Control' },
+    plasmid: { color: '#56B4E9', cue: '\u25CB', label: 'Accessory DNA' },
+    mitochondria: { color: '#D55E00', cue: '\u25B2', label: 'ATP Energy' },
+    chloroplast: { color: '#009E73', cue: '\u25C6', label: 'Photosynthesis' },
+    cellMembrane: { color: '#56B4E9', cue: '\u25A0', label: 'Selective Barrier' },
+    cellWall: { color: '#009E73', cue: '\u25A3', label: 'Structural Wall' },
+    cytoplasm: { color: '#0072B2', cue: '\u25AB', label: 'Cytosol Matrix' },
+    roughER: { color: '#E69F00', cue: '\u2B21', label: 'Protein Folding' },
+    smoothER: { color: '#F0E442', cue: '\u2B22', label: 'Lipid Synthesis' },
+    golgi: { color: '#E69F00', cue: '\u25C7', label: 'Packaging & Sorting' },
+    ribosomes: { color: '#F0E442', cue: '\u2605', label: 'Translation' },
+    vesicle: { color: '#CC79A7', cue: '\u25CF', label: 'Cargo Transport' },
+    lysosome: { color: '#CC79A7', cue: '\u271A', label: 'Recycling' },
+    vacuole: { color: '#56B4E9', cue: '\u25A1', label: 'Water & Turgor' },
+    peroxisome: { color: '#D55E00', cue: '\u25BD', label: 'Detoxification' },
+    cytoskeleton: { color: '#000000', cue: '\u25BC', label: 'Structural Fibers' },
+    plasmodesmata: { color: '#E69F00', cue: '\u25B8', label: 'Cell Channels' },
+    capsule: { color: '#56B4E9', cue: '\u25AD', label: 'Outer Shield' },
+    pili: { color: '#CC79A7', cue: '\u25B4', label: 'Surface Fibers' },
+    centriole: { color: '#000000', cue: '\u25C8', label: 'Spindle Organizer' },
+    flagellum: { color: '#D55E00', cue: '\u27A4', label: 'Motility' }
+  };
+  function cellOrganelleVisual(key, cvdOn) {
+    var base = _safeOwnGet(CELL_ORGANELLES, key, null);
+    var cvd = _safeOwnGet(CELL_CVD_PALETTE, key, null);
+    if (cvdOn && cvd) return { color: cvd.color, cue: cvd.cue, label: cvd.label };
+    return { color: (base && base.color) || '#67e8f9', cue: cvd ? cvd.cue : '\u25CF', label: '' };
+  }
+
   var CELL_ORGANELLES = {
     cellMembrane: {
       name: 'Cell membrane',
@@ -3600,7 +3892,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     '@media (prefers-reduced-motion: reduce){[data-osmo-rm-note]{display:block}}' +
     '[data-cell-osmosis-lab] [data-osmosis-motion]:focus-visible{outline:3px solid #fde047;outline-offset:2px}' +
     '[data-cell-osmosis-lab] input[type=range]:focus-visible{outline:3px solid #0e7490;outline-offset:3px}' +
-    '[data-osmo-fig] svg{display:block;width:100%;height:auto}';
+    '[data-osmo-fig] > svg,[data-osmo-fig] [data-osmo-membrane-view]{display:block;width:100%;height:auto}';
 
   function osmoArrow(h, key, x1, y1, x2, y2, w, color, both, extra) {
     var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / L, uy = dy / L, hl = 7 + w * 1.25, hw = 5 + w * 1.05;
@@ -3819,7 +4111,62 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           renderOsmosisCellView(h, vs)),
         h('figure', { 'data-osmo-fig': 'membrane', className: 'm-0 rounded-lg overflow-hidden', style: { border: '1px solid rgba(148,163,184,0.45)', background: '#0b2a4a' } },
           h('figcaption', { className: 'px-3 text-xs font-bold uppercase tracking-wider text-cyan-100', style: { background: 'rgba(2,6,23,0.55)', paddingTop: '6px', paddingBottom: '6px' } }, 'Membrane close-up'),
-          renderOsmosisMembraneView(h, vs))),
+          (function () {
+            var mem2d = renderOsmosisMembraneView(h, vs);
+            var __R = typeof window !== 'undefined' && window.React ? window.React : null;
+            if (!(__R && typeof window !== 'undefined' && window.StemLab && window.StemLab.StudyStage)) return mem2d;
+            var memHc = typeof document !== 'undefined' && document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('theme-contrast');
+            var memModel = {
+              sig: [vs.open ? 1 : 0, vs.memOutside, vs.memInside, m.cellType, Math.round(m.perm), memHc ? 1 : 0].join('|'),
+              hc: memHc,
+              open: !!vs.open,
+              plant: plant,
+              outN: vs.memOutside,
+              inN: vs.memInside,
+              perm: Math.round(m.perm),
+              outside: osmoNum(m.outside),
+              inside: osmoNum(m.inside),
+              flowDir: m.direction
+            };
+            var memCap = '3D phospholipid bilayer with aquaporin water channels (' + (vs.open ? Math.round(m.perm) + '% open' : 'closed') + ') and nonpenetrating solute particles (' + vs.memOutside + ' outside, ' + vs.memInside + ' inside; drag to orbit).';
+            var memLeg = [
+              { color: memHc ? '#ff80ff' : '#fb7185', label: __alloT('stem.cell.study_leg_lipid', 'Phospholipid bilayer') },
+              { color: memHc ? '#00ffff' : '#2dd4bf', label: __alloT('stem.cell.study_leg_aqp', 'Aquaporin channel') },
+              { color: memHc ? '#ffff00' : '#fcd34d', label: __alloT('stem.cell.study_leg_solute', 'Solute (cannot cross)') }
+            ];
+            var osmoDyn3d = simulateOsmosisDynamics({ inside: m.inside, outside: m.outside, perm: m.perm, cellType: m.cellType });
+            var volModel = {
+              sig: ['vol', m.cellType, Math.round(osmoDyn3d.finalRelVol * 100), osmoDyn3d.lysed ? 1 : 0, osmoDyn3d.plasmolyzed ? 1 : 0, memHc ? 1 : 0].join('|'),
+              hc: memHc,
+              cellType: m.cellType,
+              relVol: osmoDyn3d.finalRelVol,
+              turgorMPa: osmoDyn3d.finalTurgorMPa,
+              lysed: osmoDyn3d.lysed,
+              plasmolyzed: osmoDyn3d.plasmolyzed,
+              crenated: osmoDyn3d.crenated,
+              slice: 0.52,
+              static: false
+            };
+            var volCap = '3D volumetric cutaway ' + m.cellType + ' cell coupled live to the Kedem-Katchalsky osmosis ODE (V = ' + osmoDyn3d.finalRelVol.toFixed(2) + '× V₀' + (plant ? (', wall turgor Ψp = +' + osmoDyn3d.finalTurgorMPa.toFixed(2) + ' MPa') : (osmoDyn3d.lysed ? ', hemolytic rupture' : '')) + ').';
+            var volLeg = [
+              { color: memHc ? '#ff80ff' : '#c084fc', label: 'Double-membrane nucleus' },
+              { color: memHc ? '#ffff00' : '#fb923c', label: 'Cristae mitochondria' },
+              { color: memHc ? '#00ff66' : (plant ? '#22c55e' : '#38bdf8'), label: plant ? 'Chloroplasts & dynamic vacuole' : 'ER → Golgi vesicle flow' }
+            ];
+            return h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
+              h(window.StemLab.StudyStage, {
+                React: __R, t: __alloT, name: 'cell', compareColumns: 420,
+                cfg: CELL_MEM_STUDY_CFG, height: 'clamp(220px,30vw,310px)', contrast: memHc,
+                editorLabel: __alloT('stem.cell.study_2d', '2D membrane'),
+                views: [
+                  { label: '3D cutaway cell', cfg: CELL_VOLUMETRIC_STUDY_CFG, model: volModel, caption: volCap, legend: volLeg },
+                  { label: __alloT('stem.cell.study_3d', '3D lipid bilayer'), model: memModel, caption: memCap, legend: memLeg },
+                  { label: __alloT('stem.cell.study_compare', 'Compare'), cfg: CELL_VOLUMETRIC_STUDY_CFG, model: volModel, caption: volCap, legend: volLeg, paired: true }
+                ],
+                viewsLabel: __alloT('stem.cell.study_views', 'Membrane view modes')
+              }, mem2d)
+            );
+          })())),
       h('ul', { className: 'mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-200', 'aria-label': __alloT("stem.cell.a11y_diagram_key", "Diagram key"), style: { listStyle: 'none', padding: 0 } },
         legend.filter(Boolean).map(function(item) { return h('li', { key: item[0], className: 'inline-flex items-center gap-2' }, swatch(item[0]), item[1]); })),
       h('p', { className: 'mt-2 text-xs text-slate-200' }, 'Schematic, not to scale. The drawing replays the first moments of change: it shows the direction of change, not a measured or final volume. A larger flow index changes faster; with 0% permeability nothing changes.'),
@@ -6342,7 +6689,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             dive.zoom(h, step),
             h('figcaption', { className: 'px-1.5 pb-1 pt-1.5 text-[0.6875rem] leading-relaxed text-slate-300' }, dive.zoomCaption)
           ),
-          h('div', { className: 'mt-2 flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': dive.title + ' animation steps' },
+          h('div', { className: 'mt-2 flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': __alloT('stem.cell.a11y_animation_steps', '{title} animation steps').replace('{title}', dive.title) },
             h('div', { className: 'inline-flex flex-wrap items-center gap-1.5' },
             h('button', { type: 'button', className: btn + ' border-slate-300 bg-white text-slate-800 hover:bg-slate-100', style: ringStyle, disabled: step <= 0, onClick: function() { act.step(dive.id, step - 1); }, 'aria-label': __alloT("stem.cell.a11y_previous_step", "Previous step"), 'data-cell-proc-prev': dive.id }, h('span', { 'aria-hidden': 'true' }, '◀'), 'Back'),
             h('button', { type: 'button', className: btn + (st.paused ? ' border-slate-800 bg-slate-800 text-white' : ' border-slate-300 bg-white text-slate-800 hover:bg-slate-100'), style: ringStyle, disabled: reduced, 'aria-pressed': st.paused ? 'true' : 'false', onClick: function() { act.pause(dive.id); }, 'data-cell-proc-pause': dive.id }, h('span', { 'aria-hidden': 'true' }, st.paused ? '▶' : '❚❚'), reduced ? 'Motion off' : 'Pause'),
@@ -6350,7 +6697,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             h('div', { className: 'inline-flex flex-wrap items-center gap-1.5' },
             dive.steps.map(function(s, i) {
               var on = i === step;
-              return h('button', { key: 'st' + i, type: 'button', className: btn + ' min-w-[32px] px-2', style: on ? { background: dive.color, borderColor: dive.color, color: '#ffffff', '--tw-ring-color': dive.color } : { background: '#ffffff', borderColor: '#cbd5e1', color: dive.ink, '--tw-ring-color': dive.color }, 'aria-pressed': on ? 'true' : 'false', 'aria-label': i === 0 ? 'Whole process' : 'Step ' + i + ': ' + s[0], onClick: function() { act.step(dive.id, i); }, 'data-cell-proc-step-chip': i }, i === 0 ? 'All' : String(i));
+              return h('button', { key: 'st' + i, type: 'button', className: btn + ' min-w-[32px] px-2', style: on ? { background: dive.color, borderColor: dive.color, color: '#ffffff', '--tw-ring-color': dive.color } : { background: '#ffffff', borderColor: '#cbd5e1', color: dive.ink, '--tw-ring-color': dive.color }, 'aria-pressed': on ? 'true' : 'false', 'aria-label': i === 0 ? __alloT('stem.cell.a11y_whole_process', 'Whole process') : __alloT('stem.cell.a11y_proc_step_aria', 'Step {step}: {label}').replace('{step}', i).replace('{label}', function () { return s[0]; }), onClick: function() { act.step(dive.id, i); }, 'data-cell-proc-step-chip': i }, i === 0 ? 'All' : String(i));
             }))
           ),
           h('p', { className: 'mt-2 rounded-lg border-l-4 px-3 py-2 text-[0.8125rem] leading-relaxed text-slate-800', style: { borderColor: dive.color, background: dive.soft }, 'aria-live': 'polite', 'data-cell-proc-caption': dive.id },
@@ -7735,7 +8082,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               h('span', { 'data-ck-event-meta': true },
                 ths.map(function (tid) { var t = knowThemeOf(tid); return h('span', { key: tid, 'data-ck-tag': true, style: { color: t.color } }, knowMark(h, tid, { width: 8, height: 8 }), t.label); }),
                 e.country ? h('span', null, e.country) : null)),
-            open ? knowEventDetail(h, e, T, api) : null);
+            open ? knowEventDetail(h, e, T, api, __alloT) : null);
         }))));
     });
 
@@ -7757,12 +8104,13 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       ], { glyph: 'microscope' })
     ]);
   }
-  function knowEventDetail(h, e, T, api) {
+  function knowEventDetail(h, e, T, api, translateStudy) {
+    var __alloT = typeof translateStudy === 'function' ? translateStudy : function (k, fb) { return fb != null ? fb : k; };
     var people = knowArr(e.people).map(function (key) { return knowByKey(T.biologists, key); }).filter(Boolean);
     var techs = knowArr(e.techniques).map(function (key) { return knowByKey(T.techniques, key); }).filter(Boolean);
     var t = knowEventThemes(e)[0];
     var fallbackArt = { microscopy: 'em', celltheory: 'cells', germs: 'microbes', molecular: 'helix', tools: 'genome' };
-    return h('div', { 'data-ck-detail': true, id: 'ck-ev-' + e.id, role: 'region', 'aria-label': e.title + ': details' },
+    return h('div', { 'data-ck-detail': true, id: 'ck-ev-' + e.id, role: 'region', 'aria-label': __alloT('stem.cell.a11y_title_details', '{title}: details').replace('{title}', e.title) },
       h('figure', { 'data-ck-art': true }, knowVignette(h, e.art || fallbackArt[t] || 'cells')),
       h('div', null,
         h('p', { 'data-ck-label': true }, 'Why it mattered'),
@@ -8077,7 +8425,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       h('p', { 'data-ck-calc': true, 'data-cell-know-res-limit': dNm },
         h('code', null, 'd = ' + wave.nm + ' nm ÷ (2 × ' + obj.na.toFixed(2) + ')'), h('span', null, '≈'), h('b', null, knowFormatLength(dNm)),
         h('span', null, '· total magnification ' + obj.mag + '× lens × 10× eyepiece = ' + mag + '×')),
-      h('div', { 'data-ck-ruler': true, role: 'img', 'aria-label': 'Size ruler from 0.2 millimetres down to half a nanometre. The light limit is at ' + knowFormatLength(dNm) + '; everything smaller blurs together.' },
+      h('div', { 'data-ck-ruler': true, role: 'img', 'aria-label': __alloT('stem.cell.a11y_size_ruler_aria', 'Size ruler from 0.2 millimetres down to half a nanometre. The light limit is at {limit}; everything smaller blurs together.').replace('{limit}', function () { return knowFormatLength(dNm); }) },
         h('span', { 'data-ck-ruler-line': true }),
         h('span', { 'data-ck-ruler-blur': true, style: { left: knowPct(R(dNm)) } }),
         h('span', { 'data-ck-ruler-lim': true, style: { left: knowPct(R(dNm)) } }, 'limit ≈ ' + knowFormatLength(dNm)),
@@ -8288,7 +8636,8 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
   var KNOW_PATHOGEN_GLYPH = { bacterium: 'microbe', virus: 'virus', protist: 'protist', fungus: 'fungus', prion: 'prion' };
 
   // ── ECOLOGY ──
-  function knowLimitsChart(h, which, selId, api, T) {
+  function knowLimitsChart(h, which, selId, api, T, translateStudy) {
+    var __alloT = typeof translateStudy === 'function' ? translateStudy : function (k, fb) { return fb != null ? fb : k; };
     var L = KNOW_LIMITS[which] || KNOW_LIMITS.temp;
     function F(v) { return knowLinFrac(v, L.lo, L.hi); }
     var unit = L.unit;
@@ -8301,7 +8650,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
         return h('span', { key: i, style: { left: knowPct(F(r.v)), bottom: i % 2 ? 17 : 0 } }, r.label);
       })),
       h('div', { 'data-ck-limits-axis': true, 'aria-hidden': 'true' }, L.ticks.map(function (t, i) { return h('span', { key: t, 'data-minor': i % 2 ? 'true' : undefined, style: { left: knowPct(F(t)) } }, fmt(t)); })),
-      h('ul', { 'data-ck-limits-rows': true, 'aria-label': L.label + ' limits of life' }, L.rows.map(function (r) {
+      h('ul', { 'data-ck-limits-rows': true, 'aria-label': __alloT('stem.cell.a11y_limits_of_life', '{label} limits of life').replace('{label}', L.label) }, L.rows.map(function (r) {
         var hl = selId === r.id;
         var eco = r.habitat ? knowByKey(T.ecology, r.habitat) : null;
         return h('li', { key: r.id, 'data-ck-limit': true, 'data-cell-know-limit': r.id, tabIndex: hl ? -1 : undefined, style: hl ? { background: '#ecfbf4', boxShadow: 'inset 3px 0 0 #065f46' } : undefined },
@@ -9641,6 +9990,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
   }
   function renderCellRefFilter(h, db, d, api) {
     api = api || {};
+    var __alloT = typeof api.t === 'function' ? api.t : function(k, fb) { return fb != null ? fb : k; };
     var st = cellRefFilterState(db, d, !!api.allowClinical), patch = typeof api.patch === 'function' ? api.patch : function() {};
     function chipRow(label, options, current, key) {
       return h('div', null, h('div', { 'data-cell-ref-facet-label': true, id: 'cell-ref-facet-' + key }, label),
@@ -9673,7 +10023,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               info ? h('p', null, info.blurb) : null)),
           h('ul', { 'data-cell-ref-group-list': true }, g.items.map(function(o) {
             var p = cellRefParseSize(o.size);
-            return h('li', { key: o.id }, h('button', { type: 'button', 'data-cell-ref-tile': true, style: { width: '100%' }, 'aria-label': 'Open ' + o.name + ' in the encyclopedia', onClick: function() { if (typeof api.open === 'function') api.open(o); } },
+            return h('li', { key: o.id }, h('button', { type: 'button', 'data-cell-ref-tile': true, style: { width: '100%' }, 'aria-label': __alloT('stem.cell.a11y_open_encyclopedia_aria', 'Open {name} in the encyclopedia').replace('{name}', function () { return o.name; }), onClick: function() { if (typeof api.open === 'function') api.open(o); } },
               renderCellRefPortrait(h, o.morph, { uid: 'flt-t-' + o.id, size: 72, decorative: true }), h('span', null, o.name), h('span', { 'data-cell-ref-tile-size': true }, p ? '≈ ' + cellRefFormatUm(p.mid) : 'size varies')));
           })));
       })) : h('div', { 'data-cell-ref-empty': true, role: 'status' }, h('p', { style: { margin: 0 } }, 'No organisms match both filters.'),
@@ -9969,11 +10319,12 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       }
     }
   };
-  function renderCellRefDiagram(h, key) {
+  function renderCellRefDiagram(h, key, translateStudy) {
+    var __alloT = typeof translateStudy === 'function' ? translateStudy : function (k, fb) { return fb != null ? fb : k; };
     var dg = Object.prototype.hasOwnProperty.call(CELL_REF_DIAGRAMS, key) ? CELL_REF_DIAGRAMS[key] : null;
     if (!dg) return null;
     return h('figure', { 'data-cell-ref-diagram': key },
-      h('svg', { viewBox: '0 0 240 132', width: '100%', role: 'img', 'aria-label': dg.title + ' diagram. ' + dg.caption, style: { display: 'block', height: 'auto' }, fontFamily: 'inherit' },
+      h('svg', { viewBox: '0 0 240 132', width: '100%', role: 'img', 'aria-label': __alloT('stem.cell.a11y_diagram_caption', '{title} diagram. {caption}').replace('{title}', dg.title).replace('{caption}', dg.caption), style: { display: 'block', height: 'auto' }, fontFamily: 'inherit' },
         dg.defs ? h('defs', null, dg.defs(h)) : null,
         h('rect', { x: 0.5, y: 0.5, width: 239, height: 131, rx: 10, fill: '#ffffff', stroke: '#e2e8f0' }), dg.draw(h)),
       h('figcaption', null, dg.caption + ' Schematic, not to scale.'));
@@ -10050,7 +10401,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             h('button', { type: 'button', 'aria-pressed': st.view === 'az' ? 'true' : 'false', onClick: function() { patch({ _glossView: 'az' }); } }, 'A–Z')),
           h('p', { role: 'status', 'data-cell-ref-gloss-status': true }, st.shown.length ? 'Showing ' + st.shown.length + ' of ' + st.list.length + ' terms' + (st.topic !== 'all' ? ' in ' + topicLabel : '') + (st.search.trim() ? ' matching "' + st.search.trim() + '"' : '') + '.' : 'No terms match. Try another word or topic.')),
         st.view === 'az' && st.shown.length ? h('nav', { 'aria-label': __alloT("stem.cell.a11y_jump_to_letter", "Jump to letter"), 'data-cell-ref-az': true }, az.map(function(L) {
-          return letters[L] ? h('button', { type: 'button', key: L, 'aria-label': 'Jump to terms starting with ' + L, onClick: function(e) {
+          return letters[L] ? h('button', { type: 'button', key: L, 'aria-label': __alloT('stem.cell.a11y_jump_terms_letter', 'Jump to terms starting with {letter}').replace('{letter}', L), onClick: function(e) {
             var root = e.currentTarget.closest('[data-cell-ref]'), el = root && root.querySelector('#cell-gloss-letter-' + L);
             if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: 'auto' }); }
           } }, L) : h('span', { key: L, 'aria-hidden': true }, L);
@@ -11721,7 +12072,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     '[data-cell-stemcell] .sc-check-choice.is-right{border-color:#059669;background:#ecfdf5;color:#064e3b}',
     '[data-cell-stemcell] .sc-check-choice.is-wrong{border-color:#e11d48;background:#fff1f2;color:#881337}',
     '.sc-check-mark{margin-left:auto;font-weight:900}',
-    '@container scl (min-width:860px){.sc-grid{grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr)}.sc-grid-even{grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr)}}',
+    '@container scl (min-width:860px){.sc-grid{grid-template-columns:minmax(0,1.55fr) minmax(min(100%,310px),1fr)}.sc-grid-even{grid-template-columns:minmax(0,1.25fr) minmax(min(100%,300px),1fr)}}',
     '@container scl (max-width:620px){.sc-shell{padding:12px;border-radius:18px}[data-cell-stemcell] .sc-hero h3{font-size:23px}.sc-dark{padding:12px}.sc-canvas{aspect-ratio:4/3.5}.sc-now{grid-template-columns:96px minmax(0,1fr)}[data-cell-stemcell] .sc-now-title{font-size:18px}.sc-fates{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-pick{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-check-choices{grid-template-columns:minmax(0,1fr)}[data-cell-stemcell] .sc-rung-btn{grid-template-columns:72px minmax(0,1fr);gap:10px}.sc-rung-dots{display:none}.sc-rung{margin-left:0}.sc-rung::before{left:-22px;width:16px}.sc-lamp-row{grid-template-columns:18px minmax(0,1fr) 34px}.sc-lamp-role{grid-column:2;grid-row:2;margin-top:-4px}.sc-lamp-state{grid-column:3;grid-row:1}.sc-result{grid-template-columns:80px minmax(0,1fr)}.sc-stat{min-width:0;flex:1 1 30%;padding:6px 10px}[data-cell-stemcell] .sc-tabs button{flex:1 1 45%;white-space:normal}}',
     '.sc-portrait .sc-fadeout,.sc-portrait .sc-fadeout-late{opacity:0}',
     '.sc-portrait .sc-eject{opacity:0;transform:translate(92px,34px)}',
@@ -12177,7 +12528,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           var arr = stemCellArrangeChoices(it, k, band), ans = st.answers[it.id], has = ans != null;
           return h('li', { key: it.id, className: 'sc-card', 'data-sc-check': it.id },
             h('p', { className: 'sc-check-q' }, (k + 1) + '. ' + T(it.stem)),
-            h('div', { className: 'sc-check-choices', role: 'group', 'aria-label': 'Answer choices for question ' + (k + 1) }, arr.choices.map(function (c, ci) {
+            h('div', { className: 'sc-check-choices', role: 'group', 'aria-label': __alloT('stem.cell.a11y_answer_choices_q', 'Answer choices for question {n}').replace('{n}', k + 1) }, arr.choices.map(function (c, ci) {
               var cls = has ? (c.authored === 0 ? ' is-right' : ans === c.authored ? ' is-wrong' : '') : '';
               return h('button', { key: c.authored, type: 'button', className: 'sc-check-choice' + cls, 'aria-pressed': has && ans === c.authored ? 'true' : 'false', 'data-sc-check-choice': String(c.authored), onClick: function () { answerCheck(it, c.authored); } },
                 h('span', { className: 'sc-check-letter', 'aria-hidden': 'true' }, SC_LETTERS[ci]), h('span', null, c.text),
@@ -12667,50 +13018,96 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
   function cellAtpKnockoutModel(raw) {
     raw = raw && typeof raw === 'object' ? raw : {};
     var o2Num = Number(raw.oxygenPct);
-    var oxygenPct = raw.oxygenPct == null || raw.oxygenPct === '' || !Number.isFinite(o2Num) ? 100 : Math.max(0, Math.min(100, Math.round(o2Num)));
+    var oxygenPct = raw.oxygenPct == null || raw.oxygenPct === '' || !Number.isFinite(o2Num) ? 100 : Math.max(0, Math.min(100, Math.round(o2Num * 10) / 10));
     var gluNum = Number(raw.glucoseUnits);
     var glucoseUnits = raw.glucoseUnits == null || raw.glucoseUnits === '' || !Number.isFinite(gluNum) ? 1 : Math.max(1, Math.min(6, Math.round(gluNum)));
     var cellType = raw.cellType === 'plant' ? 'plant' : 'animal';
     var validKo = ['none', 'mitochondria', 'ribosomes', 'golgi', 'lysosome', 'chloroplast', 'cellMembrane'];
     var knockout = typeof raw.knockout === 'string' && validKo.indexOf(raw.knockout) >= 0 ? raw.knockout : 'none';
-    var mitoBlocked = knockout === 'mitochondria' || knockout === 'cellMembrane' || oxygenPct < 10;
-    var aerobicFrac = mitoBlocked ? 0 : (oxygenPct / 100);
+    var rawMod = typeof raw.modulator === 'string' ? raw.modulator : (typeof raw.inhibitor === 'string' ? raw.inhibitor : 'none');
+    var modulator = (rawMod === 'cyanide' || rawMod === 'dnp') ? rawMod : 'none';
+
+    // Smooth Michaelis-Menten cytochrome c oxidase kinetics (Km ~ 0.5% O2) — eliminates unphysical cliff at 10% O2!
+    var kmO2Pct = 0.5;
+    var o2VelocityFrac = oxygenPct <= 0 ? 0 : (oxygenPct / (kmO2Pct + oxygenPct));
+    var structuralMitoBlock = knockout === 'mitochondria' || knockout === 'cellMembrane';
+    var cyanideBlock = modulator === 'cyanide';
+    var dnpUncoupled = modulator === 'dnp';
+
+    // Electron transport velocity vs oxidative phosphorylation ATP coupling
+    var etcElectronFrac = (structuralMitoBlock || cyanideBlock) ? 0 : (dnpUncoupled ? Math.min(1.45, o2VelocityFrac * 1.42) : o2VelocityFrac);
+    var oxAtpFrac = (structuralMitoBlock || cyanideBlock) ? 0 : (dnpUncoupled ? (o2VelocityFrac * 0.06) : o2VelocityFrac);
+    var krebsFrac = (structuralMitoBlock || cyanideBlock) ? 0 : (dnpUncoupled ? Math.min(1.0, o2VelocityFrac * 1.15) : o2VelocityFrac);
+
     var glycolysisPerGlu = 2;
-    var krebsPerGlu = Math.round(2 * aerobicFrac * 10) / 10;
-    var etcMinPerGlu = Math.round(26 * aerobicFrac * 10) / 10;
-    var etcMaxPerGlu = Math.round(28 * aerobicFrac * 10) / 10;
+    var krebsPerGlu = Math.round(2 * krebsFrac * 10) / 10;
+    var etcMinPerGlu = Math.round(26 * oxAtpFrac * 10) / 10;
+    var etcMaxPerGlu = Math.round(28 * oxAtpFrac * 10) / 10;
     var perGlucoseMin = Math.round((glycolysisPerGlu + krebsPerGlu + etcMinPerGlu) * 10) / 10;
     var perGlucoseMax = Math.round((glycolysisPerGlu + krebsPerGlu + etcMaxPerGlu) * 10) / 10;
     var perGlucoseMid = Math.round(((perGlucoseMin + perGlucoseMax) / 2) * 10) / 10;
     var totalAtpMin = Math.round(perGlucoseMin * glucoseUnits * 10) / 10;
     var totalAtpMax = Math.round(perGlucoseMax * glucoseUnits * 10) / 10;
     var totalAtpMid = Math.round(perGlucoseMid * glucoseUnits * 10) / 10;
-    var pathwayMode = mitoBlocked ? 'fermentation' : (oxygenPct < 80 ? 'mixed_hypoxic' : 'aerobic');
-    var byproduct = mitoBlocked
-      ? (cellType === 'plant' ? 'Ethanol + CO₂ (alcoholic fermentation)' : 'Lactate (lactic acid fermentation)')
-      : 'CO₂ + H₂O (complete oxidation)';
+
+    // Anaerobic glycolysis compensation (Pasteur effect): low oxidative ATP disinhibits PFK-1, accelerating glycolytic flux
+    var pasteurFactor = knockout === 'cellMembrane' ? 1.0 : Math.round((1 + 2.5 * (1 - oxAtpFrac)) * 100) / 100;
+    var fermentationFluxPct = Math.round((1 - oxAtpFrac) * 100);
+    var protonGradientPct = (structuralMitoBlock || cyanideBlock) ? 0 : (dnpUncoupled ? Math.round(10 * o2VelocityFrac) : Math.round(100 * o2VelocityFrac));
+    var o2ConsumptionPct = Math.round(etcElectronFrac * 100);
+    var heatDissipationPct = dnpUncoupled && !structuralMitoBlock ? Math.round(24 + 70 * o2VelocityFrac) : Math.round(18 + 14 * oxAtpFrac);
+
+    var mitoBlocked = oxAtpFrac < 0.08;
+    var pathwayMode = dnpUncoupled && !structuralMitoBlock
+      ? 'uncoupled_thermogenesis'
+      : (mitoBlocked ? 'fermentation' : (oxAtpFrac < 0.85 ? 'mixed_hypoxic' : 'aerobic'));
+    var byproduct = dnpUncoupled && !structuralMitoBlock
+      ? 'CO₂ + H₂O + excess heat (H⁺ gradient uncoupled from ATP synthase)'
+      : mitoBlocked
+        ? (cellType === 'plant' ? 'Ethanol + CO₂ (alcoholic fermentation)' : 'Lactate (lactic acid fermentation)')
+        : (oxAtpFrac < 0.85 ? ('Mixed CO₂ + H₂O & ' + (cellType === 'plant' ? 'ethanol' : 'lactate') + ' (Pasteur compensation)') : 'CO₂ + H₂O (complete oxidation)');
     var atpSupplyPct = Math.round((perGlucoseMid / 31) * 100);
     var proteinExportPct = 100;
     var wasteRecyclingPct = 100;
     var membraneStabilityPct = 100;
     var cascade = [];
     if (knockout === 'none') {
-      if (mitoBlocked) {
+      if (cyanideBlock) {
+        proteinExportPct = 35;
+        wasteRecyclingPct = 45;
+        membraneStabilityPct = 40;
+        cascade = [
+          'Cyanide binds cytochrome c oxidase (Complex IV), halting electron transfer to O₂ (O₂ consumption drops to 0%).',
+          'Proton pumping stops (ΔpH = 0%) and NADH/FADH₂ accumulate, stalling both ETC and the Krebs cycle.',
+          'ATP yield collapses to 2 net ATP/glucose; Pasteur effect accelerates glycolysis ' + pasteurFactor.toFixed(1) + '× (' + byproduct + ').',
+          'ATP-dependent ion pumps, protein folding, and vesicle transport slow rapidly.'
+        ];
+      } else if (dnpUncoupled) {
+        proteinExportPct = 48;
+        wasteRecyclingPct = 55;
+        membraneStabilityPct = 52;
+        cascade = [
+          'DNP (protonophore uncoupler) ferries H⁺ across the inner mitochondrial membrane, bypassing ATP synthase.',
+          'Proton-motive force collapses (' + protonGradientPct + '%), cutting oxidative ATP while ETC speeds up (' + o2ConsumptionPct + '% O₂ uptake).',
+          'Free energy from electron transport dissipates directly as heat (' + heatDissipationPct + '% thermal release).',
+          'Pasteur effect accelerates cytosolic glycolysis ' + pasteurFactor.toFixed(1) + '× to partially buffer cytosolic ATP.'
+        ];
+      } else if (mitoBlocked) {
         proteinExportPct = 45;
         wasteRecyclingPct = 55;
         membraneStabilityPct = 50;
         cascade = [
-          'Oxygen falls below threshold (<10% O₂): Complex IV lacks its terminal electron acceptor.',
-          'Electron transport chain & Krebs cycle stall; ATP drops from 30–32 to 2 net ATP/glucose.',
-          'Cytosolic glycolysis persists via fermentation (' + byproduct + ').',
+          'Near-anoxic oxygen (' + oxygenPct + '% O₂, well below Km = 0.5% O₂): cytochrome c oxidase velocity v/Vmax = ' + Math.round(o2VelocityFrac * 100) + '%.',
+          'Electron transport chain & Krebs cycle stall; ATP drops smoothly to ~' + perGlucoseMid + ' net ATP/glucose.',
+          'Pasteur effect accelerates cytosolic glycolysis ' + pasteurFactor.toFixed(1) + '× via fermentation (' + byproduct + ').',
           'ATP-dependent ion pumps, protein folding, and active transport slow dramatically.'
         ];
       } else {
         cascade = [
-          'Glycolysis splits glucose in the cytosol (2 net ATP + 2 pyruvate + 2 NADH).',
-          'Mitochondria oxidize pyruvate through the Krebs cycle and oxidative phosphorylation (30–32 ATP total).',
-          'Ribosomes, Rough ER, and Golgi synthesize, fold, sort, and deliver enzymes and membrane proteins.',
-          'Lysosomes/vacuoles recycle worn macromolecules while ATP-driven pumps maintain membrane gradients.'
+          'Glycolysis splits glucose in the cytosol (2 net ATP + 2 pyruvate + 2 NADH); Pasteur flux factor = ' + pasteurFactor.toFixed(1) + '×.',
+          'Cytochrome c oxidase runs along smooth Michaelis–Menten kinetics (Km = 0.5% O₂ → v/Vmax = ' + Math.round(o2VelocityFrac * 100) + '% at ' + oxygenPct + '% O₂).',
+          'Mitochondria oxidize pyruvate through the Krebs cycle and oxidative phosphorylation (' + perGlucoseMin + '–' + perGlucoseMax + ' ATP/glucose).',
+          'Ribosomes, Rough ER, Golgi, and lysosomes maintain protein trafficking and homeostasis.'
         ];
       }
     } else if (knockout === 'mitochondria') {
@@ -12720,7 +13117,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       cascade = [
         'Primary block: mitochondrial matrix and inner-membrane ETC cannot oxidize pyruvate.',
         'Immediate impact: ATP production collapses ~93% (from 30–32 ATP down to 2 ATP/glucose fermentation).',
-        'Secondary cascade: Na⁺/K⁺ pumps, ER chaperones, and Golgi vesicle trafficking lose ATP fuel.',
+        'Secondary cascade: Pasteur effect accelerates glycolysis ' + pasteurFactor.toFixed(1) + '×, but Na⁺/K⁺ pumps and ER/Golgi still lose ATP fuel.',
         'Whole-cell fate: high-energy cells rapidly experience ionic drift and metabolic failure.'
       ];
     } else if (knockout === 'ribosomes') {
@@ -12792,6 +13189,15 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     }
     return {
       oxygenPct: oxygenPct,
+      kmO2Pct: kmO2Pct,
+      o2VelocityFrac: Math.round(o2VelocityFrac * 10000) / 10000,
+      modulator: modulator,
+      protonGradientPct: protonGradientPct,
+      o2ConsumptionPct: o2ConsumptionPct,
+      heatDissipationPct: heatDissipationPct,
+      pasteurFactor: pasteurFactor,
+      glycolyticFluxRatio: pasteurFactor,
+      fermentationFluxPct: fermentationFluxPct,
       glucoseUnits: glucoseUnits,
       cellType: cellType,
       knockout: knockout,
@@ -12937,8 +13343,405 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     };
   }
 
+  var CELL_STUDIO_PILLARS = [
+    { id: 'explorer', label: 'Cell Explorer', icon: '🔬', primary: 'interior', modes: ['interior', 'microdissection', 'compare'], desc: '3D cutaway cell, organelle explorer & comparison' },
+    { id: 'osmosis', label: 'Osmosis & Transport', icon: '💧', primary: 'osmoHunt', modes: ['osmoHunt'], desc: 'Kedem-Katchalsky water potential & turgor/lysis ODE' },
+    { id: 'bioenergetics', label: 'Bioenergetics', icon: '⚡', primary: 'processes', modes: ['processes', 'lab'], desc: 'Pathway maps, Michaelis-Menten ATP & ETC modulators' },
+    { id: 'stemcells', label: 'Stem Cells', icon: '🌱', primary: 'stemcells', modes: ['stemcells'], desc: 'Potency, differentiation & Waddington landscape' },
+    { id: 'microbeRef', label: 'Microbe & Reference', icon: '🦠', primary: 'observe', modes: ['observe', 'play', 'quiz', 'encyclopedia', 'filter', 'history', 'biologists', 'disease', 'ecology', 'glossary', 'library', 'finale'], desc: 'Live petri dish, missions, quiz & reference atlas' }
+  ];
+
+  // Rich interactive 3D Volumetric Cutaway Cell (Plant & Animal, PBR Physical/Standard materials,
+  // double-membrane nucleus, folded-cristae translucent mitochondria, stacked-thylakoid chloroplasts,
+  // ER -> Golgi -> animated vesicle trafficking, and osmosis-coupled plant vacuole / animal volume!)
+  var CELL_VOLUMETRIC_STUDY_CFG = {
+    attr: 'data-cell-volumetric-3d', rot: { x: 24, y: -26 }, fov: 36, fitSlack: 1.12,
+    lights: function (T, sc) {
+      window.StemLab.studyLights(T, sc, 0.92);
+      if (typeof T.PointLight === 'function') {
+        var coreGlow = new T.PointLight(0x7dd3fc, 0.42, 10);
+        coreGlow.position.set(1.2, 1.4, 2.2);
+        sc.add(coreGlow);
+      }
+    },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var plant = m.cellType === 'plant';
+      var relVol = Math.max(0.42, Math.min(1.62, Number(m.relVol) || 1.0));
+      var volScale = Math.pow(relVol, 1 / 3);
+      var lysed = !!m.lysed;
+      var plasmolyzed = !!m.plasmolyzed;
+      var hasPhys = typeof T.MeshPhysicalMaterial === 'function';
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x061321, hc ? 0 : 0x0d2842);
+      shade(0, -1.65, 0, 5.2, 4.6, 0.52);
+      var mkLbl = window.StemLab.makeStudyLabel;
+
+      function pbr(hex, opts) {
+        var o = opts || {};
+        if (hasPhys && !hc && (o.clearcoat || o.translucent)) {
+          return new T.MeshPhysicalMaterial({
+            color: hex,
+            emissive: o.emissive || 0x000000,
+            emissiveIntensity: o.emissiveIntensity || 0.14,
+            roughness: o.roughness == null ? 0.24 : o.roughness,
+            metalness: o.metalness == null ? 0.04 : o.metalness,
+            clearcoat: o.clearcoat == null ? 0.85 : o.clearcoat,
+            clearcoatRoughness: 0.14,
+            transparent: !!o.translucent,
+            opacity: o.opacity == null ? 1 : o.opacity,
+            depthWrite: o.depthWrite == null ? !o.translucent : o.depthWrite,
+            side: o.side || T.FrontSide
+          });
+        }
+        return new T.MeshStandardMaterial({
+          color: hc ? (o.hcColor || 0xffffff) : hex,
+          emissive: hc ? (o.hcColor || 0xffffff) : (o.emissive || 0x000000),
+          emissiveIntensity: hc ? 0.30 : (o.emissiveIntensity || 0.14),
+          roughness: o.roughness == null ? 0.42 : o.roughness,
+          metalness: o.metalness == null ? 0.06 : o.metalness,
+          transparent: !!o.translucent,
+          opacity: o.opacity == null ? 1 : o.opacity,
+          depthWrite: o.depthWrite == null ? !o.translucent : o.depthWrite,
+          side: o.side || T.FrontSide
+        });
+      }
+
+      var root = new T.Group();
+      root.name = 'VolumetricCutawayCell';
+      S.model.add(root);
+
+      // 1) Outer Cell Wall (Plant rigid hexagonal shell) + Translucent Cutaway Plasma Membrane
+      if (plant) {
+        var wallMat = pbr(0x22c55e, { emissive: 0x064e3b, emissiveIntensity: 0.22, translucent: true, opacity: 0.26, clearcoat: 0.5, side: T.DoubleSide, hcColor: 0x00ff66 });
+        var wallRimMat = pbr(0x4ade80, { emissive: 0x166534, emissiveIntensity: 0.28, roughness: 0.38, hcColor: 0x00ff66 });
+        // Cutaway hexagonal plant wall shell (back half + rim pillars)
+        var wallShell = new T.Mesh(new T.CylinderGeometry(1.48, 1.48, 2.05, 6, 1, true, Math.PI * 0.28, Math.PI * 1.44), wallMat);
+        wallShell.rotation.z = Math.PI / 2;
+        wallShell.name = 'CellWall';
+        root.add(wallShell);
+        [-1.02, 1.02].forEach(function (ex) {
+          var endCap = new T.Mesh(new T.TorusGeometry(1.44, 0.055, 8, 6, Math.PI * 1.44), wallRimMat);
+          endCap.position.set(ex, 0, 0);
+          endCap.rotation.y = Math.PI / 2;
+          endCap.rotation.z = Math.PI * 0.28;
+          root.add(endCap);
+        });
+        // Plasma membrane responds directly to osmosis ODE: tight against wall when turgid, pulled inward on plasmolysis
+        var protoShrink = plasmolyzed ? Math.max(0.68, volScale * 0.92) : Math.min(0.96, 0.90 + (volScale - 1) * 0.25);
+        var pmMat = pbr(0xfbbf24, { emissive: 0x92400e, emissiveIntensity: 0.22, translucent: true, opacity: 0.22, clearcoat: 0.9, side: T.DoubleSide, hcColor: 0xffff00 });
+        var proto = new T.Mesh(new T.SphereGeometry(1.28 * protoShrink, 28, 22, Math.PI * 0.25, Math.PI * 1.5), pmMat);
+        proto.scale.set(1.12, 0.94, 0.94);
+        proto.name = 'PlasmaMembrane';
+        root.add(proto);
+      } else {
+        // Animal cell: translucent clearcoat cutaway hemisphere (swells or crenates with osmosis ODE)
+        var animalR = 1.36 * Math.max(0.76, Math.min(1.22, volScale));
+        var memCol = lysed ? 0xf43f5e : 0x38bdf8;
+        var memMat = pbr(memCol, { emissive: lysed ? 0x881337 : 0x0c4a6e, emissiveIntensity: lysed ? 0.36 : 0.20, translucent: true, opacity: 0.24, clearcoat: 1.0, side: T.DoubleSide, hcColor: 0x00ffff });
+        var animalShell = new T.Mesh(new T.SphereGeometry(animalR, 32, 24, Math.PI * 0.22, Math.PI * 1.56), memMat);
+        animalShell.name = 'PlasmaMembrane';
+        root.add(animalShell);
+        // Cutaway rim ring showing phospholipid bilayer cross-section
+        var rimRing = new T.Mesh(new T.TorusGeometry(animalR, 0.04, 10, 40), pbr(lysed ? 0xfb7185 : 0xf472b6, { emissive: 0x9f1239, emissiveIntensity: 0.26, hcColor: 0xff80ff }));
+        rimRing.rotation.y = Math.PI * 0.22;
+        root.add(rimRing);
+      }
+
+      // 2) Double-membrane Nucleus (cutaway revealing chromatin + nucleolus + nuclear pore rings)
+      var nucPos = plant ? [-0.52, 0.42, -0.18] : [-0.15, 0.16, -0.15];
+      var nucGroup = new T.Group();
+      nucGroup.position.set(nucPos[0], nucPos[1], nucPos[2]);
+      nucGroup.name = 'Nucleus';
+      var nucOuter = new T.Mesh(
+        new T.SphereGeometry(0.44, 24, 18, Math.PI * 0.2, Math.PI * 1.6),
+        pbr(0x8b5cf6, { emissive: 0x3b0764, emissiveIntensity: 0.24, clearcoat: 0.8, side: T.DoubleSide, hcColor: 0xff80ff })
+      );
+      nucGroup.add(nucOuter);
+      var nucInner = new T.Mesh(
+        new T.SphereGeometry(0.38, 22, 16, Math.PI * 0.2, Math.PI * 1.6),
+        pbr(0xc084fc, { emissive: 0x581c87, emissiveIntensity: 0.18, translucent: true, opacity: 0.55, side: T.DoubleSide, hcColor: 0xff80ff })
+      );
+      nucGroup.add(nucInner);
+      var nucleolus = new T.Mesh(new T.SphereGeometry(0.16, 16, 14), pbr(0xe879f9, { emissive: 0x86198f, emissiveIntensity: 0.35, hcColor: 0xffff00 }));
+      nucleolus.position.set(-0.04, 0.02, -0.04);
+      nucGroup.add(nucleolus);
+      // Nuclear pore rings around envelope
+      var poreGeo = new T.TorusGeometry(0.036, 0.011, 6, 12);
+      var poreMat = pbr(0xfde047, { emissive: 0x854d0e, emissiveIntensity: 0.3, hcColor: 0xffff00 });
+      [[0.42, 0.1, 0.08], [-0.41, 0.12, 0.08], [0.1, 0.42, 0.08], [0.14, -0.39, 0.12], [-0.28, -0.26, 0.22]].forEach(function (pp) {
+        var pr = new T.Mesh(poreGeo, poreMat);
+        pr.position.set(pp[0], pp[1], pp[2]);
+        pr.lookAt(pp[0] * 2, pp[1] * 2, pp[2] * 2);
+        nucGroup.add(pr);
+      });
+      root.add(nucGroup);
+
+      // 3) Translucent Mitochondria with Folded Inner-Membrane Cristae
+      var mitoOuterMat = pbr(0xf97316, { emissive: 0x7c2d12, emissiveIntensity: 0.22, translucent: true, opacity: 0.42, clearcoat: 0.9, hcColor: 0xffff00 });
+      var cristaeMat = pbr(0xfef08a, { emissive: 0xca8a04, emissiveIntensity: 0.42, roughness: 0.3, hcColor: 0xffff00 });
+      function addMitochondrion(pos, rot) {
+        var mg = new T.Group();
+        mg.position.set(pos[0], pos[1], pos[2]);
+        mg.rotation.set(rot[0], rot[1], rot[2]);
+        mg.name = 'Mitochondrion';
+        var body = new T.Mesh(new T.SphereGeometry(0.16, 18, 14), mitoOuterMat);
+        body.scale.set(1.9, 0.95, 0.95);
+        mg.add(body);
+        if (typeof T.CatmullRomCurve3 === 'function' && typeof T.TubeGeometry === 'function') {
+          var crCurve = new T.CatmullRomCurve3([
+            new T.Vector3(-0.22, 0, 0), new T.Vector3(-0.14, 0.09, 0.02), new T.Vector3(-0.07, -0.09, -0.02),
+            new T.Vector3(0.0, 0.09, 0.02), new T.Vector3(0.08, -0.09, -0.02), new T.Vector3(0.15, 0.08, 0.02), new T.Vector3(0.22, 0, 0)
+          ]);
+          mg.add(new T.Mesh(new T.TubeGeometry(crCurve, 34, 0.024, 8, false), cristaeMat));
+        }
+        root.add(mg);
+      }
+      addMitochondrion([0.62, -0.45, 0.28], [0.2, 0.4, -0.35]);
+      addMitochondrion([-0.68, -0.48, 0.16], [-0.15, -0.5, 0.45]);
+      if (!plant) addMitochondrion([0.52, 0.56, 0.12], [0.3, 0.2, 0.5]);
+
+      // 4) Plant-specific: Dynamic Central Vacuole (live-coupled to osmosis ODE!) + Stacked-Thylakoid Chloroplasts
+      if (plant) {
+        var vacScale = Math.max(0.45, Math.min(1.22, 0.88 * volScale));
+        var vacMat = pbr(0x38bdf8, { emissive: 0x0369a1, emissiveIntensity: 0.26, translucent: true, opacity: 0.46, clearcoat: 1.0, hcColor: 0x00ffff });
+        var vacuole = new T.Mesh(new T.SphereGeometry(0.58 * vacScale, 24, 18), vacMat);
+        vacuole.scale.set(1.18, 0.88, 0.82);
+        vacuole.position.set(0.26, -0.06, -0.14);
+        vacuole.name = 'CentralVacuole';
+        root.add(vacuole);
+
+        // Stacked-thylakoid chloroplasts (3 grana stacks inside translucent stroma envelope)
+        var chlOuterMat = pbr(0x16a34a, { emissive: 0x052e16, emissiveIntensity: 0.22, translucent: true, opacity: 0.42, clearcoat: 0.85, hcColor: 0x00ff66 });
+        var thyMat = pbr(0x86efac, { emissive: 0x15803d, emissiveIntensity: 0.34, roughness: 0.32, hcColor: 0x00ff66 });
+        var thyGeo = new T.CylinderGeometry(0.055, 0.055, 0.018, 12);
+        [[-0.74, -0.12, 0.32], [0.68, 0.52, 0.24], [-0.12, -0.78, 0.26]].forEach(function (cp, ci) {
+          var cg = new T.Group();
+          cg.position.set(cp[0], cp[1], cp[2]);
+          cg.rotation.set(0.25 * ci, 0.4 * ci, -0.2);
+          cg.name = 'Chloroplast';
+          var env = new T.Mesh(new T.SphereGeometry(0.17, 16, 12), chlOuterMat);
+          env.scale.set(1.65, 0.82, 0.92);
+          cg.add(env);
+          [-0.12, 0, 0.12].forEach(function (gx) {
+            for (var stack = -1; stack <= 1; stack++) {
+              var disc = new T.Mesh(thyGeo, thyMat);
+              disc.position.set(gx, stack * 0.028, 0);
+              cg.add(disc);
+            }
+          });
+          root.add(cg);
+        });
+      }
+
+      // 5) Rough ER lamellae + Curved Golgi cisternae + Animated Vesicle Trafficking (ER -> Golgi -> Plasma Membrane)
+      var erMat = pbr(0x2dd4bf, { emissive: 0x115e59, emissiveIntensity: 0.24, roughness: 0.4, hcColor: 0x00ffff });
+      var golgiMat = pbr(0xf472b6, { emissive: 0x831843, emissiveIntensity: 0.26, roughness: 0.35, hcColor: 0xff80ff });
+      for (var ei = 0; ei < 3; ei++) {
+        var erArc = new T.Mesh(new T.TorusGeometry(0.54 + ei * 0.085, 0.026, 8, 22, Math.PI * 0.72), erMat);
+        erArc.position.set(nucPos[0] + 0.04, nucPos[1] - 0.02, nucPos[2] + 0.06);
+        erArc.rotation.z = -Math.PI * 0.82;
+        root.add(erArc);
+      }
+      var golgiPos = plant ? [-0.28, -0.52, 0.38] : [0.46, -0.05, 0.42];
+      var golgiGroup = new T.Group();
+      golgiGroup.position.set(golgiPos[0], golgiPos[1], golgiPos[2]);
+      golgiGroup.name = 'GolgiApparatus';
+      for (var gi = 0; gi < 4; gi++) {
+        var cisterna = new T.Mesh(new T.TorusGeometry(0.18 + gi * 0.04, 0.022, 8, 20, Math.PI * 0.68), golgiMat);
+        cisterna.position.set(gi * 0.045, gi * 0.02, 0);
+        cisterna.rotation.z = 0.6;
+        golgiGroup.add(cisterna);
+      }
+      root.add(golgiGroup);
+
+      // Animated secretory vesicles moving ER -> Golgi -> Plasma Membrane via S.tick
+      var vesGeo = new T.SphereGeometry(0.044, 12, 10);
+      var vesMat = pbr(0xfef08a, { emissive: 0xeab308, emissiveIntensity: 0.45, clearcoat: 0.9, hcColor: 0xffff00 });
+      var vesicles = [];
+      var vStart = new T.Vector3(nucPos[0] + 0.36, nucPos[1] - 0.14, nucPos[2] + 0.22);
+      var vMid = new T.Vector3(golgiPos[0], golgiPos[1], golgiPos[2]);
+      var vEnd = new T.Vector3(plant ? 0.15 : 0.96, plant ? -0.82 : 0.25, 0.72);
+      for (var vi = 0; vi < 5; vi++) {
+        var vm = new T.Mesh(vesGeo, vesMat);
+        vm.name = 'SecretoryVesicle_' + vi;
+        root.add(vm);
+        vesicles.push({ mesh: vm, phase: vi / 5 });
+      }
+      S.tick = function (now) {
+        var t0 = (now || 0) * 0.00024;
+        for (var k = 0; k < vesicles.length; k++) {
+          var t = (t0 + vesicles[k].phase) % 1;
+          var u = 1 - t;
+          vesicles[k].mesh.position.set(
+            u * u * vStart.x + 2 * u * t * vMid.x + t * t * vEnd.x,
+            u * u * vStart.y + 2 * u * t * vMid.y + t * t * vEnd.y,
+            u * u * vStart.z + 2 * u * t * vMid.z + t * t * vEnd.z
+          );
+          vesicles[k].mesh.scale.setScalar(0.85 + 0.25 * Math.sin(Math.PI * t));
+        }
+      };
+      S.tick(0);
+
+      if (mkLbl) {
+        S.model.add(mkLbl(T, plant ? '3D Plant Cell Cutaway' : '3D Animal Cell Cutaway', { pos: [0, 1.62, 0], color: '#f8fafc', border: plant ? '#4ade80' : '#38bdf8', height: 0.17, hc: hc }));
+        S.model.add(mkLbl(T, 'Nucleus', { pos: [nucPos[0] - 0.1, nucPos[1] + 0.62, nucPos[2] + 0.2], color: '#f8fafc', border: '#c084fc', height: 0.13, hc: hc }));
+        S.model.add(mkLbl(T, plant ? ('Vacuole (' + relVol.toFixed(2) + '× V₀)') : 'ER → Golgi Vesicles', { pos: [0.65, -1.28, 0.3], color: '#f8fafc', border: '#fbbf24', height: 0.13, hc: hc }));
+      }
+      S.target.set(0, 0, 0);
+      S.fitPts = [
+        new T.Vector3(-1.75, -1.65, -1.45),
+        new T.Vector3(1.75, -1.65, 1.45),
+        new T.Vector3(-1.75, 1.75, 1.45),
+        new T.Vector3(1.75, 1.75, -1.45)
+      ];
+    }
+  };
+
+  var CELL_MEM_STUDY_CFG = {
+    attr: 'data-cell-membrane-3d', rot: { x: 18, y: -12 }, fov: 34, fitSlack: 1.08,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.8); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var plant = !!m.plant;
+      var open = !!m.open;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071525, hc ? 0 : 0x103354);
+      shade(0, -1.0, 0, 7.0, 4.6, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var chXs = [-1.05, 1.05];
+      // Cytoplasm floor reference plate distinguishes INSIDE (bottom) from OUTSIDE (top).
+      var floor = new T.Mesh(
+        new T.BoxGeometry(5.1, 0.06, 1.35),
+        new T.MeshStandardMaterial({ color: hc ? 0x000000 : (plant ? 0x0b2e1a : 0x350b16), roughness: 0.88 })
+      );
+      floor.position.set(0, -0.98, 0); S.model.add(floor);
+      // Phospholipid bilayer core band + heads + fatty-acid tails in two depth rows.
+      var headMat = new T.MeshStandardMaterial({
+        color: hc ? 0xff80ff : 0xfb7185,
+        emissive: hc ? 0xff80ff : 0x9f1239,
+        emissiveIntensity: hc ? 0.34 : 0.14,
+        roughness: 0.44
+      });
+      var tailMat = new T.MeshStandardMaterial({
+        color: hc ? 0xffff00 : 0xfde68a,
+        emissive: hc ? 0xffff00 : 0x92400e,
+        emissiveIntensity: hc ? 0.22 : 0.08,
+        roughness: 0.65
+      });
+      var headGeo = new T.SphereGeometry(0.105, 12, 10);
+      var tailGeo = new T.CylinderGeometry(0.022, 0.022, 0.23, 6);
+      var zRows = [-0.26, 0.26];
+      for (var x = -2.35; x <= 2.36; x += 0.28) {
+        if (chXs.some(function (cx) { return Math.abs(x - cx) < 0.48; })) continue;
+        zRows.forEach(function (zr) {
+          [0.34, -0.34].forEach(function (hy) {
+            var hd = new T.Mesh(headGeo, headMat);
+            hd.position.set(x, hy, zr); S.model.add(hd);
+            var ty = hy > 0 ? 0.14 : -0.14;
+            [-0.036, 0.036].forEach(function (dx) {
+              var tl = new T.Mesh(tailGeo, tailMat);
+              tl.position.set(x + dx, ty, zr); S.model.add(tl);
+            });
+          });
+        });
+      }
+      // Aquaporin transmembrane channel subunits + open water flow or closed barrier bars.
+      var aqpMat = new T.MeshStandardMaterial({
+        color: hc ? 0x00ffff : 0x2dd4bf,
+        emissive: hc ? 0x00ffff : 0x0f766e,
+        emissiveIntensity: hc ? 0.32 : 0.18,
+        roughness: 0.42
+      });
+      var subGeo = new T.CylinderGeometry(0.145, 0.145, 1.0, 14);
+      var waterMat = new T.MeshStandardMaterial({
+        color: hc ? 0x00ffff : 0x7dd3fc,
+        emissive: hc ? 0x00ffff : 0x0284c7,
+        emissiveIntensity: hc ? 0.48 : 0.28,
+        roughness: 0.3
+      });
+      var waterGeo = new T.SphereGeometry(0.058, 10, 8);
+      var gateMat = new T.MeshStandardMaterial({
+        color: hc ? 0xff5555 : 0xfca5a5,
+        emissive: hc ? 0xff0000 : 0x991b1b,
+        emissiveIntensity: 0.45,
+        roughness: 0.4
+      });
+      var chDir = m.flowDir === 'inward' ? -1 : m.flowDir === 'outward' ? 1 : 0;
+      chXs.forEach(function (cx) {
+        [-0.24, 0.24].forEach(function (sx) {
+          var sub = new T.Mesh(subGeo, aqpMat);
+          sub.position.set(cx + sx, 0, 0); S.model.add(sub);
+        });
+        if (open) {
+          var pore = new T.Mesh(
+            new T.CylinderGeometry(0.11, 0.11, 0.96, 12),
+            new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, transparent: true, opacity: hc ? 0.32 : 0.24, roughness: 0.2 })
+          );
+          pore.position.set(cx, 0, 0); S.model.add(pore);
+          [-0.26, 0, 0.26].forEach(function (wy) {
+            var drop = new T.Mesh(waterGeo, waterMat);
+            drop.position.set(cx, wy, 0.02); S.model.add(drop);
+          });
+          if (chDir !== 0) {
+            var cone = new T.Mesh(new T.ConeGeometry(0.11, 0.22, 12), waterMat);
+            cone.position.set(cx, chDir * 0.62, 0.02);
+            if (chDir < 0) cone.rotation.z = Math.PI;
+            S.model.add(cone);
+          } else {
+            [1, -1].forEach(function (sg) {
+              var c2 = new T.Mesh(new T.ConeGeometry(0.08, 0.15, 10), waterMat);
+              c2.position.set(cx, sg * 0.58, 0.02);
+              if (sg < 0) c2.rotation.z = Math.PI;
+              S.model.add(c2);
+            });
+          }
+        } else {
+          [0.36, -0.36].forEach(function (gy) {
+            var bar = new T.Mesh(new T.BoxGeometry(0.46, 0.08, 0.22), gateMat);
+            bar.position.set(cx, gy, 0); S.model.add(bar);
+          });
+          var plug = new T.Mesh(new T.BoxGeometry(0.28, 0.20, 0.20), gateMat);
+          plug.position.set(cx, 0, 0); S.model.add(plug);
+        }
+      });
+      // Nonpenetrating solute spheres outside (top) and inside (bottom).
+      var solMat = new T.MeshStandardMaterial({
+        color: hc ? 0xffff00 : 0xfcd34d,
+        emissive: hc ? 0xffff00 : 0xb45309,
+        emissiveIntensity: hc ? 0.42 : 0.18,
+        roughness: 0.38
+      });
+      var solGeo = new T.SphereGeometry(0.084, 12, 10);
+      function placeSolutes(count, yLo, yHi, seed) {
+        var n = Math.min(28, Math.max(0, Number(count) || 0));
+        for (var i = 0; i < n; i++) {
+          var hx = osmoHash(i + seed, 5), hy = osmoHash(i + seed, 13), hz = osmoHash(i + seed, 19);
+          var col = (i % 10);
+          var sx = -2.25 + col * 0.50 + (hx - 0.5) * 0.20;
+          var sy = yLo + (Math.floor(i / 10) / 2.2) * (yHi - yLo) + (hy - 0.5) * 0.07;
+          var sz = (hz - 0.5) * 0.86;
+          var sp = new T.Mesh(solGeo, solMat);
+          sp.position.set(sx, sy, sz); S.model.add(sp);
+        }
+      }
+      placeSolutes(m.outN, 0.66, 0.98, 17);
+      placeSolutes(m.inN, -0.82, -0.58, 73);
+      if (mkLbl) {
+        S.model.add(mkLbl(T, 'OUTSIDE ' + m.outside + ' mOsm/L', { pos: [-1.38, 1.40, 0], color: '#f8fafc', border: hc ? '#00ffff' : '#38bdf8', height: 0.15, hc: hc }));
+        S.model.add(mkLbl(T, 'Aquaporin · ' + (open ? m.perm + '% open' : 'closed'), { pos: [1.38, 1.40, 0], color: '#f8fafc', border: open ? (hc ? '#00ffff' : '#2dd4bf') : (hc ? '#ff5555' : '#fca5a5'), height: 0.15, hc: hc }));
+        S.model.add(mkLbl(T, 'INSIDE ' + m.inside + ' mOsm/L', { pos: [0, -1.38, 0], color: '#f8fafc', border: plant ? (hc ? '#00ff66' : '#4ade80') : (hc ? '#ff80ff' : '#fb7185'), height: 0.165, hc: hc }));
+      }
+      S.target.set(0, 0.0, 0.06);
+      S.fitPts = [
+        new T.Vector3(-2.60, -1.62, -0.76),
+        new T.Vector3(2.60, -1.62, 1.02),
+        new T.Vector3(-2.60, 1.60, 1.02),
+        new T.Vector3(2.60, 1.60, -0.76)
+      ];
+    }
+  };
+
   try {
-    window.__alloCellPure = _deepFreeze({ cellStructureGuides: cellStructureGuides, cellStudyStatus: cellStudyStatus, changeCellStudyStatus: changeCellStudyStatus, nextCellReviewKey: nextCellReviewKey, cellGuideForType: cellGuideForType, cellGuideVisibleStep: cellGuideVisibleStep, createCellRecallRound: createCellRecallRound, normalizeCellRecallRound: normalizeCellRecallRound, recordCellRecallAnswer: recordCellRecallAnswer, layoutCellAnatomyLabels: layoutCellAnatomyLabels, wrapCellAnatomyLabel: wrapCellAnatomyLabel, interiorBoundaryPoint: interiorBoundaryPoint, interiorStructureFocus: interiorStructureFocus, drawCellStructureDetail: drawCellStructureDetail, CELL_ACTIVITY_META: CELL_ACTIVITY_META, CELL_INQUIRY_ROUTES: CELL_INQUIRY_ROUTES, cellActivitySearch: cellActivitySearch, cellInquiryState: cellInquiryState, cellInquiryReport: cellInquiryReport, cellComparisonModel: cellComparisonModel, cellComparisonReport: cellComparisonReport, renderCellComparison: renderCellComparison, osmosisNotebookPacket: osmosisNotebookPacket, parseOsmosisNotebook: parseOsmosisNotebook, osmosisNotebookReport: osmosisNotebookReport, CELL_RECALL_CLUES: CELL_RECALL_CLUES, cellRecallOptions: cellRecallOptions, osmosisModel: osmosisModel, renderOsmosisLab: renderOsmosisLab, CELL_ORGANELLES: CELL_ORGANELLES, CELL_ULTRASTRUCTURE: CELL_ULTRASTRUCTURE, INTERIOR_GUIDES: INTERIOR_GUIDES, INTERIOR_SPECIALIZATIONS: INTERIOR_SPECIALIZATIONS, INTERIOR_CHECKS: INTERIOR_CHECKS, INTERIOR_GROUPS: INTERIOR_GROUPS, CELL_PROGRESS_SCHEMA_VERSION: CELL_PROGRESS_SCHEMA_VERSION, CELL_PROGRESS_TYPES: CELL_PROGRESS_TYPES, createCellProgressRecord: createCellProgressRecord, normalizeCellProgress: normalizeCellProgress, extractCellProgress: extractCellProgress, applyCellProgressToCell: applyCellProgressToCell, createEmptyCellProgress: createEmptyCellProgress, interiorHas: interiorHas, interiorOrganelles: interiorOrganelles, interiorLayout: interiorLayout, interiorGeometry: interiorGeometry, interiorHitTest: interiorHitTest, drawCellMicrodissection: drawCellMicrodissection, drawCellInterior: drawCellInterior, normalizeCellAnatomyFtuContext: normalizeCellAnatomyFtuContext, CELL_SAV_PRESETS: CELL_SAV_PRESETS, CELL_SAV_FORECASTS: CELL_SAV_FORECASTS, cellSavDiffusionModel: cellSavDiffusionModel, CELL_KNOCKOUT_TARGETS: CELL_KNOCKOUT_TARGETS, CELL_ATP_FORECASTS: CELL_ATP_FORECASTS, cellAtpKnockoutModel: cellAtpKnockoutModel, CELL_COACH_TOPICS: CELL_COACH_TOPICS, cellOfflineCoach: cellOfflineCoach, _cellScreenCrisis: _cellScreenCrisis, _cellScreenCrisisDetail: _cellScreenCrisisDetail, _cellBuildTutorPrompt: _cellBuildTutorPrompt, _cellStripFenceTags: _cellStripFenceTags, _cellIsGlobalMuted: _cellIsGlobalMuted });
+    window.__alloCellPure = _deepFreeze({ cellStructureGuides: cellStructureGuides, cellStudyStatus: cellStudyStatus, changeCellStudyStatus: changeCellStudyStatus, nextCellReviewKey: nextCellReviewKey, cellGuideForType: cellGuideForType, cellGuideVisibleStep: cellGuideVisibleStep, createCellRecallRound: createCellRecallRound, normalizeCellRecallRound: normalizeCellRecallRound, recordCellRecallAnswer: recordCellRecallAnswer, layoutCellAnatomyLabels: layoutCellAnatomyLabels, wrapCellAnatomyLabel: wrapCellAnatomyLabel, interiorBoundaryPoint: interiorBoundaryPoint, interiorStructureFocus: interiorStructureFocus, drawCellStructureDetail: drawCellStructureDetail, CELL_ACTIVITY_META: CELL_ACTIVITY_META, CELL_STUDIO_PILLARS: CELL_STUDIO_PILLARS, CELL_INQUIRY_ROUTES: CELL_INQUIRY_ROUTES, cellActivitySearch: cellActivitySearch, cellInquiryState: cellInquiryState, cellInquiryReport: cellInquiryReport, cellComparisonModel: cellComparisonModel, cellComparisonReport: cellComparisonReport, renderCellComparison: renderCellComparison, osmosisNotebookPacket: osmosisNotebookPacket, parseOsmosisNotebook: parseOsmosisNotebook, osmosisNotebookReport: osmosisNotebookReport, CELL_RECALL_CLUES: CELL_RECALL_CLUES, cellRecallOptions: cellRecallOptions, osmosisModel: osmosisModel, simulateOsmosisDynamics: simulateOsmosisDynamics, renderOsmosisLab: renderOsmosisLab, CELL_ORGANELLES: CELL_ORGANELLES, CELL_ULTRASTRUCTURE: CELL_ULTRASTRUCTURE, INTERIOR_GUIDES: INTERIOR_GUIDES, INTERIOR_SPECIALIZATIONS: INTERIOR_SPECIALIZATIONS, INTERIOR_CHECKS: INTERIOR_CHECKS, INTERIOR_GROUPS: INTERIOR_GROUPS, CELL_PROGRESS_SCHEMA_VERSION: CELL_PROGRESS_SCHEMA_VERSION, CELL_PROGRESS_TYPES: CELL_PROGRESS_TYPES, createCellProgressRecord: createCellProgressRecord, normalizeCellProgress: normalizeCellProgress, extractCellProgress: extractCellProgress, applyCellProgressToCell: applyCellProgressToCell, createEmptyCellProgress: createEmptyCellProgress, interiorHas: interiorHas, interiorOrganelles: interiorOrganelles, interiorLayout: interiorLayout, interiorGeometry: interiorGeometry, interiorHitTest: interiorHitTest, drawCellMicrodissection: drawCellMicrodissection, drawCellInterior: drawCellInterior, normalizeCellAnatomyFtuContext: normalizeCellAnatomyFtuContext, CELL_SAV_PRESETS: CELL_SAV_PRESETS, CELL_SAV_FORECASTS: CELL_SAV_FORECASTS, cellSavDiffusionModel: cellSavDiffusionModel, CELL_KNOCKOUT_TARGETS: CELL_KNOCKOUT_TARGETS, CELL_ATP_FORECASTS: CELL_ATP_FORECASTS, cellAtpKnockoutModel: cellAtpKnockoutModel, CELL_MEM_STUDY_CFG: CELL_MEM_STUDY_CFG, CELL_VOLUMETRIC_STUDY_CFG: CELL_VOLUMETRIC_STUDY_CFG, CELL_COACH_TOPICS: CELL_COACH_TOPICS, cellOfflineCoach: cellOfflineCoach, _cellScreenCrisis: _cellScreenCrisis, _cellScreenCrisisDetail: _cellScreenCrisisDetail, _cellBuildTutorPrompt: _cellBuildTutorPrompt, _cellStripFenceTags: _cellStripFenceTags, _cellIsGlobalMuted: _cellIsGlobalMuted });
   } catch (e) {}
 
   window.StemLab.registerTool('cell', {
@@ -13015,6 +13818,9 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       var _mountedRef = React.useRef(true);
       var _aiReqSeqRef = React.useRef(0);
       var _xpCreditedRef = React.useRef(Object.create(null));
+      var _cellCvdState = React.useState(false);
+      var cellCvdSafe = _cellCvdState[0];
+      var setCellCvdSafe = _cellCvdState[1];
       var _xpProfileKey = String(ctx.activeProfileId || 'default');
       React.useEffect(function () {
         _mountedRef.current = true;
@@ -13070,17 +13876,27 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
             });
           };
           React.useEffect(function() {
-            if (labToolData._cellProgressHydrated) return;
+            if (labToolData._cellProgressHydrated && !d._interiorPreset) return;
             if (labToolData._persisted !== true && !(typeof labToolData._persisted === 'undefined' && labToolData.cellProgress)) return;
             setLabToolData(function(prev) {
               var p = prev || {}, current = Object.assign({}, p.cell || {}), progress = normalizeCellProgress(p.cellProgress, current);
+              var preset = current._interiorPreset;
+              if (p._cellProgressHydrated && !preset) return prev;
               var type = CELL_PROGRESS_TYPES.indexOf(current.interiorCellType) >= 0 ? current.interiorCellType : progress.currentType;
+              if (preset) type = CELL_PROGRESS_TYPES.indexOf(preset.type) >= 0 ? preset.type : 'animal';
               var restored = applyCellProgressToCell(current, progress.byCellType[type], type);
-                  restored.interiorStudyUndo = null;
+              restored.interiorStudyUndo = null;
+              if (preset) {
+                // A worksheet can focus an organelle without changing mastery or quiz records.
+                delete restored._interiorPreset;
+                restored.interiorSel = typeof preset.selected === 'string' && interiorHas(type, preset.selected) ? preset.selected : null;
+                restored.interiorGuide = null;
+                restored.interiorGuideStep = 0;
+              }
               progress.currentType = type; progress.updatedAt = new Date().toISOString();
               return Object.assign({}, p, { cell: restored, cellProgress: progress, _cellProgressHydrated: true });
             });
-          }, [labToolData._persisted, labToolData._cellProgressHydrated, labToolData.cellProgress]);
+          }, [labToolData._persisted, labToolData._cellProgressHydrated, labToolData.cellProgress, d._interiorPreset]);
 
       // ── Sound Effects (Web Audio) ──
       // ── Cell Biology Audio System (singleton context) ──
@@ -13488,7 +14304,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
         if (amt > 0 && typeof addToast === 'function') addToast("+" + amt + " XP: " + label + "!", "success");
       }
       function syncCanvasZoomState(z) {
-        var nextZoom = Math.max(0.5, Math.min(10, Math.round((Number(z) || 1) * 10) / 10));
+        var nextZoom = Math.max(0.5, Math.min(10, Math.round((Number(z) || 1) * 1000) / 1000));
         updateCellDataFunctional(function(cel) {
           cel.zoom = nextZoom;
           return cel;
@@ -13682,11 +14498,15 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
           className: 'mt-5 rounded-xl p-4 space-y-3',
           style: { background: _w28Pal.bg, color: _w28Pal.ink, border: '2px solid ' + _w28Pal.border }
         },
-          h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
-            h('div', null,
-              h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: _w28Pal.accent } }, 'Quantitative Cell Biophysics Lab'),
-              h('h4', { id: prefix + '-sav-title', className: 'text-base font-black m-0 mt-0.5', style: { color: _w28Pal.ink } }, 'SA:V Diffusion Limit & Tonicity Flux Lab'),
-              h('p', { className: 'text-xs mt-1 m-0', style: { color: _w28Pal.muted } }, 'Adjust radius r, microvilli membrane folding, and external osmolarity to see why cells stay small and how walls change osmotic survival.')
+          h('details', { 'data-cell-w28-sav-details': 'true' },
+            h('summary', { className: 'cursor-pointer select-none text-base font-black', style: { color: _w28Pal.ink, listStylePosition: 'inside' } },
+              h('span', { id: prefix + '-sav-title' }, 'SA:V Diffusion Limit & Tonicity Flux Lab')
+            ),
+            h('div', { className: 'mt-3 space-y-3' },
+              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
+                h('div', null,
+                  h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: _w28Pal.accent } }, 'Quantitative Cell Biophysics Lab'),
+                  h('p', { className: 'text-xs mt-1 m-0', style: { color: _w28Pal.muted } }, 'Adjust radius r, microvilli membrane folding, and external osmolarity to see why cells stay small and how walls change osmotic survival.')
             ),
             h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.cell.w28_sav_cell_type_aria', 'Choose cell type for SA:V lab') },
               ['animal', 'plant'].map(function (ct) {
@@ -13856,6 +14676,8 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                 : { background: _w28Pal.errBg, color: _w28Pal.errInk, border: '1px solid ' + _w28Pal.errBorder }
             }, chosenOpt.correct ? ('✓ ' + chosenOpt.why + ' (+15 XP)') : ('✗ ' + chosenOpt.whyNot))
           )
+            )
+          )
         );
       }
 
@@ -13883,11 +14705,15 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
           className: 'mt-5 rounded-xl p-4 space-y-3',
           style: { background: _w28Pal.bg, color: _w28Pal.ink, border: '2px solid ' + _w28Pal.border }
         },
-          h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
-            h('div', null,
-              h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: _w28Pal.accent } }, 'Bioenergetics & Systems Failure Lab'),
-              h('h4', { id: prefix + '-atp-title', className: 'text-base font-black m-0 mt-0.5', style: { color: _w28Pal.ink } }, 'ATP Yield & Organelle Knockout Cascade Lab'),
-              h('p', { className: 'text-xs mt-1 m-0', style: { color: _w28Pal.muted } }, 'Compare aerobic respiration (30–32 ATP/glucose) against fermentation (2 ATP/glucose) and trace downstream organelle failure cascades.')
+          h('details', { 'data-cell-w28-atp-details': 'true' },
+            h('summary', { className: 'cursor-pointer select-none text-base font-black', style: { color: _w28Pal.ink, listStylePosition: 'inside' } },
+              h('span', { id: prefix + '-atp-title' }, 'ATP Yield & Organelle Knockout Cascade Lab')
+            ),
+            h('div', { className: 'mt-3 space-y-3' },
+              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
+                h('div', null,
+                  h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: _w28Pal.accent } }, 'Bioenergetics & Systems Failure Lab'),
+                  h('p', { className: 'text-xs mt-1 m-0', style: { color: _w28Pal.muted } }, 'Compare aerobic respiration (30–32 ATP/glucose) against fermentation (2 ATP/glucose) and trace downstream organelle failure cascades.')
             ),
             h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.cell.w28_atp_cell_type_aria', 'Choose cell type for ATP knockout lab') },
               ['animal', 'plant'].map(function (ct) {
@@ -13904,25 +14730,57 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
             )
           ),
           h('div', { className: 'grid gap-3 sm:grid-cols-2' },
-            h('div', { className: 'rounded-lg p-2.5', style: { background: _w28Pal.card, border: '1px solid ' + _w28Pal.border } },
-              h('label', { htmlFor: prefix + '-atp-o2', className: 'block text-xs font-bold mb-1', style: { color: _w28Pal.ink } }, 'Oxygen availability: ' + m.oxygenPct + '% O₂'),
+            h('div', { className: 'rounded-lg p-2.5 space-y-2', style: { background: _w28Pal.card, border: '1px solid ' + _w28Pal.border } },
+              h('label', { htmlFor: prefix + '-atp-o2', className: 'block text-xs font-bold', style: { color: _w28Pal.ink } }, 'Oxygen availability: ' + m.oxygenPct + '% O₂ (Km = 0.5% → v/Vmax ' + Math.round(m.o2VelocityFrac * 100) + '%)'),
               h('input', {
-                id: prefix + '-atp-o2', type: 'range', min: 0, max: 100, step: 5, value: m.oxygenPct,
+                id: prefix + '-atp-o2', type: 'range', min: 0, max: 100, step: 0.5, value: m.oxygenPct,
                 'aria-label': t('stem.cell.w28_atp_o2_aria', 'Oxygen availability percentage'),
                 'aria-valuetext': m.oxygenPct + '% ' + t('stem.cell.w28_unit_o2', 'oxygen'),
                 className: 'w-full min-h-11',
                 onChange: function (e) { setAtp({ oxygenPct: Number(e.target.value) }); }
-              })
+              }),
+              h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': 'Quick oxygen presets' },
+                [{ v: 0, lbl: '0% Anoxic' }, { v: 0.5, lbl: '0.5% Km' }, { v: 2, lbl: '2%' }, { v: 10, lbl: '10%' }, { v: 21, lbl: '21% Air' }, { v: 100, lbl: '100%' }].map(function (op) {
+                  var on = m.oxygenPct === op.v;
+                  return h('button', {
+                    key: String(op.v), type: 'button', 'aria-pressed': on ? 'true' : 'false',
+                    onClick: function () { setAtp({ oxygenPct: op.v }); },
+                    className: 'px-2 py-1 rounded text-[0.7rem] font-bold',
+                    style: Object.assign({ minHeight: 44 }, on
+                      ? { background: _w28Pal.accentBg, color: _w28Pal.accentInk, border: '1px solid ' + _w28Pal.accent }
+                      : { background: _w28Pal.bg, color: _w28Pal.ink, border: '1px solid ' + _w28Pal.border })
+                  }, op.lbl);
+                })
+              )
             ),
-            h('div', { className: 'rounded-lg p-2.5', style: { background: _w28Pal.card, border: '1px solid ' + _w28Pal.border } },
-              h('label', { htmlFor: prefix + '-atp-glu', className: 'block text-xs font-bold mb-1', style: { color: _w28Pal.ink } }, 'Glucose molecules: ' + m.glucoseUnits),
+            h('div', { className: 'rounded-lg p-2.5 space-y-2', style: { background: _w28Pal.card, border: '1px solid ' + _w28Pal.border } },
+              h('label', { htmlFor: prefix + '-atp-glu', className: 'block text-xs font-bold', style: { color: _w28Pal.ink } }, 'Glucose molecules: ' + m.glucoseUnits + ' · Pasteur glycolytic flux: ' + m.pasteurFactor.toFixed(1) + '×'),
               h('input', {
                 id: prefix + '-atp-glu', type: 'range', min: 1, max: 6, step: 1, value: m.glucoseUnits,
                 'aria-label': t('stem.cell.w28_atp_glu_aria', 'Glucose molecule count'),
                 'aria-valuetext': m.glucoseUnits + ' ' + t('stem.cell.w28_unit_glucose', 'glucose molecules'),
                 className: 'w-full min-h-11',
                 onChange: function (e) { setAtp({ glucoseUnits: Number(e.target.value) }); }
-              })
+              }),
+              h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'ETC inhibitor or uncoupler toggle' },
+                [
+                  { id: 'none', lbl: 'Normal ETC' },
+                  { id: 'cyanide', lbl: 'Cyanide (Complex IV block)' },
+                  { id: 'dnp', lbl: 'DNP (H⁺ uncoupler)' }
+                ].map(function (mod) {
+                  var on = m.modulator === mod.id;
+                  return h('button', {
+                    key: mod.id, type: 'button', 'aria-pressed': on ? 'true' : 'false',
+                    onClick: function () { setAtp({ modulator: mod.id }); },
+                    className: 'px-2.5 py-1.5 rounded-lg text-[0.72rem] font-bold',
+                    style: Object.assign({ minHeight: 44 }, on
+                      ? { background: _w28Pal.accentBg, color: _w28Pal.accentInk, border: '1px solid ' + _w28Pal.accent }
+                      : { background: _w28Pal.bg, color: _w28Pal.ink, border: '1px solid ' + _w28Pal.border })
+                  }, mod.lbl);
+                })
+              ),
+              h('div', { className: 'text-[0.72rem] font-mono', style: { color: _w28Pal.muted } },
+                'ΔpH gradient: ' + m.protonGradientPct + '% · O₂ uptake: ' + m.o2ConsumptionPct + '% · Heat release: ' + m.heatDissipationPct + '%')
             )
           ),
           h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.cell.w28_atp_ko_aria', 'Select organelle knockout target') },
@@ -14047,6 +14905,8 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                 : { background: _w28Pal.errBg, color: _w28Pal.errInk, border: '1px solid ' + _w28Pal.errBorder }
             }, chosenOpt.correct ? ('✓ ' + chosenOpt.why + ' (+15 XP)') : ('✗ ' + chosenOpt.whyNot))
           )
+            )
+          )
         );
       }
 
@@ -14079,10 +14939,14 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
           className: 'mt-5 rounded-xl p-4 space-y-3',
           style: { background: _w28Pal.bg, color: _w28Pal.ink, border: '2px solid ' + _w28Pal.border }
         },
-          h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-            h('div', null,
-              h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: _w28Pal.accent } }, '100% Offline • Deterministic Socratic Guide'),
-              h('h4', { id: prefix + '-coach-title', className: 'text-base font-black m-0 mt-0.5', style: { color: _w28Pal.ink } }, 'Offline Cell Biology Coach')
+          h('details', { 'data-cell-w28-coach-details': 'true' },
+            h('summary', { className: 'cursor-pointer select-none text-base font-black', style: { color: _w28Pal.ink, listStylePosition: 'inside' } },
+              h('span', { id: prefix + '-coach-title' }, 'Offline Cell Biology Coach')
+            ),
+            h('div', { className: 'mt-3 space-y-3' },
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                h('div', null,
+                  h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: _w28Pal.accent } }, '100% Offline • Deterministic Socratic Guide')
             ),
             h('span', { className: 'px-2.5 py-1 rounded-full text-xs font-bold', style: { background: _w28Pal.card, color: _w28Pal.ink, border: '1px solid ' + _w28Pal.border } },
               bandLabel + (cellBandAllowsClinical ? ' • Full scope' : ' • Age-appropriate non-clinical scope')
@@ -14127,6 +14991,8 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
             h('p', { className: 'm-0' }, reply.explanation),
             h('p', { className: 'm-0 font-bold' }, 'Think next: ' + reply.socraticQuestion),
             h('p', { className: 'm-0', style: { color: _w28Pal.muted } }, 'Try this: ' + reply.nextExperiment)
+          )
+            )
           )
         );
       }
@@ -35108,6 +35974,26 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
             function setCat(cid) { upd('_cellCategory', cid); upd('_cellSearch', ''); }
 
             var els = [];
+            // ── 5-Pillar Grouped Studio Strip (>= 44px tap targets) ──
+            var activePillarId = (CELL_STUDIO_PILLARS.find(function (p) { return p.modes.indexOf(d.mode) >= 0; }) || CELL_STUDIO_PILLARS[0]).id;
+            els.push(React.createElement('div', {
+              key: 'studio-pillars',
+              'data-cell-studio-pillars': 'true',
+              role: 'group',
+              'aria-label': 'Cell Lab five studio pillars',
+              className: 'grid grid-cols-2 sm:grid-cols-5 gap-1.5 w-full mb-2'
+            }, CELL_STUDIO_PILLARS.map(function (pil) {
+              var on = !atHub && activePillarId === pil.id;
+              return React.createElement('button', {
+                key: pil.id,
+                type: 'button',
+                'aria-pressed': on ? 'true' : 'false',
+                onClick: function () { setCat(CELL_MODE_TO_CATEGORY[pil.primary] || null); setMode(pil.primary); },
+                style: { minHeight: 44 },
+                className: 'flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border-2 text-xs font-black transition-all active:scale-[0.98] ' +
+                  (on ? 'bg-emerald-800 text-white border-emerald-900 shadow-sm' : 'bg-white text-slate-800 border-slate-300 hover:border-emerald-500 hover:bg-emerald-50')
+              }, React.createElement('span', { 'aria-hidden': 'true' }, pil.icon), React.createElement('span', null, pil.label));
+            })));
             els.push(React.createElement('div', { key: 'top', className: 'flex flex-wrap items-center gap-2 w-full mb-2' },
               React.createElement('button', { type: 'button',
                 onClick: function() { setCat(null); upd('_cellPicked', false); },
@@ -35179,7 +36065,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
 
             return d.mode === 'interior' ? React.createElement('details', { 'data-cell-navigation': true, className: 'w-full rounded-xl border border-slate-200 bg-white p-3', style: { flexBasis: '100%' } }, React.createElement('summary', { className: 'cursor-pointer text-sm font-bold text-slate-700' }, 'Change activity'), React.createElement('div', { className: 'mt-3 flex flex-wrap gap-2' }, els)) : React.createElement('div', { 'data-cell-navigation': true, className: 'flex flex-wrap items-start gap-2 ml-auto', style: { flexBasis: '100%' } }, els);
           }
-          return React.createElement("div", { ref: cleanupRef, className: "max-w-6xl mx-auto animate-in fade-in duration-200", "data-cell-tool": true, "data-cell-mode": d.mode || 'observe', "data-cell-study-focus": d.mode === 'interior' && !!d.interiorStudyFocus ? 'true' : undefined },
+          return React.createElement("div", { ref: cleanupRef, className: "max-w-6xl mx-auto animate-in fade-in duration-200", "data-cell-tool": true, "data-cell-mode": d.mode || 'observe', "data-cvd-palette": cellCvdSafe ? "okabe-ito" : "standard", "data-cell-study-focus": d.mode === 'interior' && !!d.interiorStudyFocus ? 'true' : undefined },
 
             React.createElement('style', { 'data-cell-visual-style': true }, `
 /* A quiet, consistent workspace around the living diagram. */
@@ -35285,9 +36171,9 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
 @media(prefers-reduced-motion:reduce){[data-cell-visibility-option]{transition:none!important;transform:none!important}}
 [data-cell-organism-chooser]{padding:20px!important;gap:16px!important;border:1px solid #d4e3df!important;border-radius:18px!important;background:#f7fbf9!important}
 [data-cell-organism-chooser] h4{font-size:19px!important;letter-spacing:-.3px;color:#173f3b!important}
-.theme-contrast [data-cell-organism-chooser]{background:#000!important;border-color:#fff!important}
-.theme-contrast [data-cell-organism-chooser] h4,.theme-contrast [data-cell-selected-organism-header] h4{color:#fff!important}
-.theme-contrast [data-cell-organism-chooser] h4+p{color:#e6e6e6!important}
+@media screen{.theme-contrast [data-cell-organism-chooser]{background:#000!important;border-color:#fff!important}}
+@media screen{.theme-contrast [data-cell-organism-chooser] h4,.theme-contrast [data-cell-selected-organism-header] h4{color:#fff!important}}
+@media screen{.theme-contrast [data-cell-organism-chooser] h4+p{color:#e6e6e6!important}}
 [data-cell-organism-chooser] h4+p{font-size:12px!important;line-height:1.6;margin-top:5px}
 [data-cell-organism-grid]{gap:12px!important;align-items:stretch}
 [data-cell-organism-chooser] button{border-radius:12px!important;min-height:44px}
@@ -35377,7 +36263,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
 [data-cell-study-nav] p{font-size:13px!important;line-height:1.55;color:#41606b!important}
 [data-cell-study-nav] button{min-height:44px;border-radius:9px!important;font-size:12px!important}
 [data-cell-study-nav] button[aria-pressed="true"]{background:#0f5962!important;color:white!important}
-[data-cell-study-layout]{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,.52fr);gap:20px;align-items:start}
+[data-cell-study-layout]{display:grid;grid-template-columns:minmax(0,1fr) minmax(min(100%,285px),.52fr);gap:20px;align-items:start}
 [data-cell-pathway-picker]{margin-top:14px;border-top:1px solid #e0e9e7;padding-top:12px}
 [data-cell-pathway-picker] summary{cursor:pointer;font-size:13px;font-weight:800;color:#31584e;min-height:32px}
 [data-cell-pathway-picker]>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
@@ -35494,11 +36380,12 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
 .cell-preset-btn{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:750;background:rgba(255,255,255,0.12);border:1px solid rgba(153,246,228,0.38);color:#ffffff;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .12s ease;}
 .cell-preset-btn:hover{background:rgba(255,255,255,0.22);border-color:#99f6e4;transform:translateY(-1px);}
 .cell-preset-btn:focus-visible{outline:3px solid #fde047;outline-offset:2px;}
-.theme-contrast .cell-hero-banner{background:#000000!important;border:2px solid #facc15!important;box-shadow:none!important;color:#ffffff!important;}
-.theme-contrast .cell-hero-subject,.theme-contrast .cell-hero-pill{background:#000000!important;border-color:#facc15!important;color:#facc15!important;}
-.theme-contrast .cell-scale-ribbon{background:#000000!important;border:1px solid #ffffff!important;}
-.theme-contrast .cell-preset-btn{background:#000000!important;border:2px solid #facc15!important;color:#ffffff!important;}
-.theme-contrast .cell-preset-btn:hover{background:#facc15!important;color:#000000!important;}
+@media(max-width:480px){.cell-hero-banner{padding:6px 8px;}.cell-hero-row{gap:6px;}.cell-hero-emblem{flex:0 0 32px;width:32px;height:32px;}.cell-hero-footer{margin-top:4px;padding-top:4px;gap:4px 8px;}.cell-hero-pills{gap:4px;}.cell-hero-pill{padding:2px 7px;font-size:10px;}.cell-scale-ribbon{display:none;}.cell-preset-bar{gap:4px;}.cell-preset-btn{padding:6px 10px;}}
+@media screen{.theme-contrast .cell-hero-banner{background:#000000!important;border:2px solid #facc15!important;box-shadow:none!important;color:#ffffff!important;}}
+@media screen{.theme-contrast .cell-hero-subject,.theme-contrast .cell-hero-pill{background:#000000!important;border-color:#facc15!important;color:#facc15!important;}}
+@media screen{.theme-contrast .cell-scale-ribbon{background:#000000!important;border:1px solid #ffffff!important;}}
+@media screen{.theme-contrast .cell-preset-btn{background:#000000!important;border:2px solid #facc15!important;color:#ffffff!important;}}
+@media screen{.theme-contrast .cell-preset-btn:hover{background:#facc15!important;color:#000000!important;}}
 `),
             // Focus is optional; the header remains available to return to every mode.
             React.createElement('style', null,
@@ -35528,7 +36415,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                 ];
                 return React.createElement("div", { className: "cell-hero-banner" },
                   React.createElement("div", { className: "cell-hero-row" },
-                    React.createElement("button", { type: "button", onClick: function () { setStemLabTool(null); }, className: "transition-colors p-2 rounded-lg active:scale-[0.97] bg-white/10 hover:bg-white/20 border border-white/25", 'aria-label': __alloT('stem.cell.a11y_back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-white" })),
+                    (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", onClick: function () { setStemLabTool(null); }, className: "transition-colors p-2 rounded-lg active:scale-[0.97] bg-white/10 hover:bg-white/20 border border-white/25", 'aria-label': __alloT('stem.cell.a11y_back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-white" }))) : null),
                     React.createElement("div", { className: "cell-hero-emblem", "aria-hidden": "true" },
                       React.createElement("svg", { viewBox: "0 0 40 40", width: 32, height: 32, "aria-hidden": "true" },
                         React.createElement("ellipse", { cx: 20, cy: 20, rx: 17, ry: 14.5, fill: "rgba(45,212,191,0.18)", stroke: "#5eead4", strokeWidth: 1.8 }),
@@ -35559,11 +36446,11 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                       },
                         React.createElement("line", { x1: 28, y1: 16, x2: 432, y2: 16, stroke: "#5eead4", strokeWidth: 1.6, opacity: 0.75 }),
                         [
-                          { x: 46, label: "0.1 µm Virus", r: 2.5, c: "#fb7185" },
-                          { x: 136, label: "1 µm Bacteria", r: 3.5, c: "#fbbf24" },
-                          { x: 234, label: "15 µm Animal", r: 5, c: "#38bdf8" },
-                          { x: 332, label: "60 µm Plant", r: 6, c: "#34d399" },
-                          { x: 422, label: "250 µm Ciliate", r: 6.5, c: "#c084fc" }
+                          { x: 46, label: "0.1 µm Virus", r: 2.5, c: cellCvdSafe ? "#D55E00" : "#fb7185" },
+                          { x: 136, label: "1 µm Bacteria", r: 3.5, c: cellCvdSafe ? "#E69F00" : "#fbbf24" },
+                          { x: 234, label: "15 µm Animal", r: 5, c: cellCvdSafe ? "#56B4E9" : "#38bdf8" },
+                          { x: 332, label: "60 µm Plant", r: 6, c: cellCvdSafe ? "#009E73" : "#34d399" },
+                          { x: 422, label: "250 µm Ciliate", r: 6.5, c: cellCvdSafe ? "#CC79A7" : "#c084fc" }
                         ].map(function(pt, pi) {
                           return React.createElement("g", { key: "cs-" + pi },
                             React.createElement("circle", { cx: pt.x, cy: 16, r: pt.r, fill: pt.c, stroke: "#f8fafc", strokeWidth: 1 }),
@@ -35575,22 +36462,108 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                   ),
                   React.createElement("div", { className: "cell-hero-footer" },
                     !cellPresetLocked && React.createElement("div", { className: "cell-preset-bar", role: "group", "aria-label": __alloT('stem.cell.quick_lab_presets', 'Quick launch Cell Simulator stations') },
-                      quickCellPresets.map(function(cp) {
-                        var isAct = activeCellMode === cp.id;
-                        return React.createElement("button", {
-                          key: "cell-qp-" + cp.id,
-                          type: "button",
-                          className: "cell-preset-btn",
-                          "aria-pressed": isAct ? "true" : "false",
-                          onClick: function() { jumpCellMode(cp.id); },
-                          style: isAct ? { background: "rgba(20,184,166,0.38)", borderColor: "#5eead4" } : undefined
-                        }, React.createElement("span", { "aria-hidden": "true" }, cp.icon), React.createElement("span", null, cp.label));
-                      })
+                      React.createElement("details", { "data-cell-quick-presets": "true", style: { width: "100%" } },
+                        React.createElement("summary", { style: { cursor: "pointer", fontSize: 12, fontWeight: 800, color: "#99f6e4", listStylePosition: "inside" } }, __alloT('stem.cell.quick_lab_presets', 'Quick launch Cell Simulator stations') + " (" + quickCellPresets.length + ")"),
+                        React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 } },
+                          quickCellPresets.map(function(cp) {
+                            var isAct = activeCellMode === cp.id;
+                            return React.createElement("button", {
+                              key: "cell-qp-" + cp.id,
+                              type: "button",
+                              className: "cell-preset-btn",
+                              "aria-pressed": isAct ? "true" : "false",
+                              onClick: function() { jumpCellMode(cp.id); },
+                              style: isAct ? { background: "rgba(20,184,166,0.38)", borderColor: "#5eead4" } : undefined
+                            }, React.createElement("span", { "aria-hidden": "true" }, cp.icon), React.createElement("span", null, cp.label));
+                          })
+                        )
+                      )
                     ),
                     React.createElement("div", { className: "cell-hero-pills", role: "list", "aria-label": __alloT('stem.cell.workbench_telemetry_summary', 'Cell Simulator telemetry') },
                       React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🦠 " + obsCount + "/11 " + __alloT('stem.cell.organisms_observed_unit', 'organisms observed')),
                       React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🔎 " + discCount + " " + __alloT('stem.cell.discoveries_unit', 'discoveries')),
-                      React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🧪 19 " + __alloT('stem.cell.lab_modes_unit', 'lab modes'))
+                      React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🧪 19 " + __alloT('stem.cell.lab_modes_unit', 'lab modes')),
+                      React.createElement("span", { role: "listitem" }, React.createElement("button", {
+                        type: "button",
+                        "data-cvd-toggle": "1",
+                        "aria-pressed": cellCvdSafe ? "true" : "false",
+                        onClick: function() {
+                          var nextCvd = !cellCvdSafe;
+                          setCellCvdSafe(nextCvd);
+                          if (typeof announceToSR === 'function') announceToSR(nextCvd ? __alloT('stem.cell.cvd_on_sr', 'Okabe-Ito colorblind-safe organelle palette with shape cues enabled.') : __alloT('stem.cell.cvd_off_sr', 'Standard organelle palette restored.'));
+                        },
+                        className: "cell-preset-btn",
+                        style: cellCvdSafe ? { background: "#0072B2", color: "#ffffff", borderColor: "#56B4E9" } : undefined
+                      }, (cellCvdSafe ? '\u2713 ' : '') + __alloT('stem.cell.cvd_palette_btn', 'Colorblind Palette'))),
+                      React.createElement("span", { role: "listitem" }, React.createElement("button", {
+                        type: "button",
+                        "data-cell-export": "notebook",
+                        onClick: function() {
+                          var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+                          var curType = CELL_PROGRESS_TYPES.indexOf(d.interiorCellType) >= 0 ? d.interiorCellType : 'animal';
+                          var studiedKeys = Array.isArray(d.interiorSeen) ? d.interiorSeen : [];
+                          var orgRows = interiorOrganelles(curType).slice(0, 12).map(function(k) {
+                            var o = CELL_ORGANELLES[k];
+                            var vis = cellOrganelleVisual(k, true);
+                            return '<tr><td><strong>' + esc(vis.cue + ' ' + (o ? o.name : k)) + '</strong></td><td>' + esc(o ? o.fn : '') + '</td></tr>';
+                          }).join('');
+                          var summaryRows = [
+                            ['Active Lab Station', cellModeLabelMap[activeCellMode] || activeCellMode || 'Observe'],
+                            ['Cell Model Type', curType.charAt(0).toUpperCase() + curType.slice(1) + ' Cell'],
+                            ['Micro-organisms Observed', obsCount + ' / 11'],
+                            ['Discoveries Logged', String(discCount)],
+                            ['Research Points', String(rpVal) + ' RP'],
+                            ['Organelles Inspected', String(studiedKeys.length)],
+                            ['Palette Mode', cellCvdSafe ? 'Okabe-Ito Colorblind-Safe (shape-coded)' : 'Standard']
+                          ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+                          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                            '<meta name="referrer" content="no-referrer"><title>Cell Biology Lab Notebook</title>' +
+                            '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0f766e;margin:0 0 6px;}h2{color:#115e59;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0fdfa;}.box{border:1.5px solid #0d9488;border-radius:8px;padding:12px;background:#f0fdfa;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+                            '<h1>AlloFlow Cell Biology Lab Notebook</h1><p>Zero-PII printable offline laboratory notebook \u00B7 Non-color organelle shape cues included.</p>' +
+                            '<table><tbody>' + summaryRows + '</tbody></table>' +
+                            '<h2>Key Organelles (' + esc(curType) + ' cell)</h2><table><thead><tr><th>Organelle &amp; Cue</th><th>Primary Function</th></tr></thead><tbody>' + orgRows + '</tbody></table>' +
+                            '<div class="box"><strong>Student Evidence Reflection</strong><p>1. Which organelle structure best matches its function, and what evidence did you observe?<br>________________________________________________________________________</p>' +
+                            '<p>2. How does a plant cell differ from an animal or bacterial cell in maintaining water balance?<br>________________________________________________________________________</p></div></body></html>';
+                          try {
+                            if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                              var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                              var u = URL.createObjectURL(blob);
+                              var a = document.createElement('a');
+                              a.href = u;
+                              a.download = 'cell-lab-notebook.html';
+                              document.body.appendChild(a);
+                              a.click();
+                              document.body.removeChild(a);
+                              setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                              if (typeof announceToSR === 'function') announceToSR(__alloT('stem.cell.notebook_exported_sr', 'Downloaded printable Cell Lab Notebook (.html).'));
+                              if (typeof addToast === 'function') addToast(__alloT('stem.cell.notebook_exported_toast', 'Cell Lab Notebook (.html) downloaded'), 'success');
+                            }
+                          } catch (_) {}
+                        },
+                        className: "cell-preset-btn",
+                        "aria-label": __alloT('stem.cell.export_notebook_html_aria', 'Export Cell Lab Notebook as printable HTML')
+                      }, '\u2B07 ' + __alloT('stem.cell.export_notebook_html', 'Export Lab Notebook (.html)')))
+                    ),
+                    cellCvdSafe && React.createElement("div", {
+                      "data-cell-cvd-legend": "1",
+                      role: "note",
+                      "aria-label": __alloT('stem.cell.cvd_legend_aria', 'Okabe-Ito colorblind-safe organelle key with non-color shape cues'),
+                      style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6, width: '100%' }
+                    },
+                      [
+                        { k: 'nucleus', txt: '\u25CF Nucleus / DNA', bg: '#0072B2', fg: '#ffffff' },
+                        { k: 'mitochondria', txt: '\u25B2 Mitochondria', bg: '#D55E00', fg: '#ffffff' },
+                        { k: 'chloroplast', txt: '\u25C6 Chloroplast / Wall', bg: '#009E73', fg: '#ffffff' },
+                        { k: 'roughER', txt: '\u2B21 ER / Golgi', bg: '#E69F00', fg: '#0f172a' },
+                        { k: 'cellMembrane', txt: '\u25A0 Membrane / Vacuole', bg: '#56B4E9', fg: '#0f172a' },
+                        { k: 'lysosome', txt: '\u271A Lysosome / Vesicle', bg: '#CC79A7', fg: '#0f172a' }
+                      ].map(function(item) {
+                        return React.createElement("span", {
+                          key: item.k,
+                          style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+                        }, item.txt);
+                      })
                     )
                   )
                 );
@@ -36016,7 +36989,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                   }, h('span', { 'aria-hidden': 'true' }, '⛶')),
                   h('div', { 'data-cell-diagram-heading': true, style: { paddingRight: 60 } }, h('strong', null, ctype === 'bacterium' ? 'Bacterial cell' : ctype === 'plant' ? 'Plant cell' : 'Animal cell'), h('span', null, ctype === 'bacterium' ? 'PROKARYOTE' : 'EUKARYOTE')),
                   h('canvas', { key: 'cell-interior-canvas', "data-cell-interior-canvas": true, width: 760, height: 440, role: 'img',
-                    'aria-label': 'Cross-section of a living ' + ctype + ' cell. ' + (showLabels ? 'All study labels are visible. ' : '') + (depthMode ? ('Optical section at ' + Math.round(depthLevel) + '% depth. ') : '') + (selOrg ? ('Selected: ' + selOrg.name + '. ' + selOrg.fn) : 'Tap an organelle, or use the buttons below, to learn what each one does.'),
+                    'aria-label': __alloT('stem.cell.a11y_xsec_cell_aria', 'Cross-section of a living {type} cell. {labels}{depth}{selected}').replace('{type}', function () { return ctype; }).replace('{labels}', showLabels ? __alloT('stem.cell.a11y_xsec_labels_visible', 'All study labels are visible. ') : '').replace('{depth}', depthMode ? __alloT('stem.cell.a11y_xsec_optical_depth', 'Optical section at {depth}% depth. ').replace('{depth}', Math.round(depthLevel)) : '').replace('{selected}', selOrg ? __alloT('stem.cell.a11y_xsec_selected', 'Selected: {name}. {fn}').replace('{name}', function () { return selOrg.name; }).replace('{fn}', function () { return selOrg.fn; }) : __alloT('stem.cell.a11y_xsec_tap_prompt', 'Tap an organelle, or use the buttons below, to learn what each one does.')),
                     tabIndex: 0, 'aria-describedby': 'cell-interior-keyboard-help', 'aria-keyshortcuts': 'ArrowRight ArrowLeft ArrowUp ArrowDown Home End Enter Space',
                     onKeyDown: function (e) {
                       if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -36102,8 +37075,9 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                     } }),
                   showLabels && narrowLabels && h('ol', { 'data-cell-int-label-legend': true, 'aria-label': __alloT("stem.cell.a11y_study_label_key_numbers_on_the_diagram", "Study label key: numbers on the diagram") },
                     interiorLabelLegend(ctype, zoomLevel, specializationId).map(function (entry) {
-                      var color = CELL_ORGANELLES[entry.key].color || '#67e8f9';
-                      return h('li', { key: 'legend-' + entry.key }, h('button', { type: 'button', 'aria-pressed': sel === entry.key ? 'true' : 'false', onClick: function () { pick(entry.key); } }, h('span', { 'aria-hidden': 'true', style: { borderColor: color } }, String(entry.number)), entry.name));
+                      var vis = cellOrganelleVisual(entry.key, cellCvdSafe);
+                      var color = vis.color;
+                      return h('li', { key: 'legend-' + entry.key }, h('button', { type: 'button', 'aria-pressed': sel === entry.key ? 'true' : 'false', onClick: function () { pick(entry.key); } }, h('span', { 'aria-hidden': 'true', style: { borderColor: color } }, cellCvdSafe ? (vis.cue + ' ' + String(entry.number)) : String(entry.number)), entry.name));
                     })),
                   h('div', { 'data-cell-diagram-caption': true },
                     h('div', { 'data-cell-selection-caption': true }, h('span', null, selOrg ? 'SELECTED STRUCTURE' : 'EXPLORE THE CELL'), h('strong', null, selOrg ? selOrg.name : 'Select a structure to begin'), h('small', null, 'Schematic · not to scale')),
@@ -36138,14 +37112,55 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                     );
                   }))
                 ),                h('div', { className: 'text-[10.5px] text-slate-500 mt-1 leading-snug' }, __alloT('stem.cell.interior_caveat', 'Schematic, not to scale: organelle sizes and numbers are simplified (a real cell has hundreds of mitochondria), and this is one 2-D slice of a 3-D cell. Cells also specialize — this is a “typical” one.')),
+                (ctype === 'animal' || ctype === 'plant') && typeof window !== 'undefined' && window.StemLab && window.StemLab.StudyStage && (function () {
+                  var osmoState = d._osmoHunt && typeof d._osmoHunt === 'object' ? d._osmoHunt : {};
+                  var dyn3 = simulateOsmosisDynamics({
+                    inside: osmoState.inside != null ? osmoState.inside : 100,
+                    outside: osmoState.outside != null ? osmoState.outside : 100,
+                    perm: osmoState.perm != null ? osmoState.perm : 50,
+                    cellType: ctype
+                  });
+                  var cutModel = {
+                    sig: ['int-vol', ctype, Math.round(dyn3.finalRelVol * 100), isContrast ? 1 : 0].join('|'),
+                    hc: isContrast,
+                    cellType: ctype,
+                    relVol: dyn3.finalRelVol,
+                    turgorMPa: dyn3.finalTurgorMPa,
+                    lysed: dyn3.lysed,
+                    plasmolyzed: dyn3.plasmolyzed,
+                    crenated: dyn3.crenated,
+                    static: false
+                  };
+                  return h('div', { 'data-cell-interior-3d-wrap': 'true', className: 'mt-3 rounded-xl border border-emerald-300 bg-slate-950/5 p-2.5' },
+                    h(window.StemLab.StudyStage, {
+                      React: React, t: __alloT, name: 'cell-volumetric-interior', compareColumns: 440,
+                      cfg: CELL_VOLUMETRIC_STUDY_CFG, height: 'clamp(240px,32vw,340px)', contrast: isContrast,
+                      editorLabel: '2D Summary',
+                      views: [
+                        {
+                          label: '3D Volumetric Cutaway',
+                          cfg: CELL_VOLUMETRIC_STUDY_CFG,
+                          model: cutModel,
+                          caption: 'Interactive 3D ' + ctype + ' cell cutaway: double-membrane nucleus with pores, folded-cristae translucent mitochondria, ER → Golgi vesicle trafficking' + (ctype === 'plant' ? ', stacked-thylakoid chloroplasts, and live osmosis-coupled central vacuole.' : '.'),
+                          legend: [
+                            { color: '#c084fc', label: 'Double-membrane nucleus' },
+                            { color: '#fb923c', label: 'Cristae mitochondria' },
+                            { color: ctype === 'plant' ? '#22c55e' : '#f472b6', label: ctype === 'plant' ? 'Chloroplasts & vacuole' : 'ER → Golgi vesicles' }
+                          ]
+                        }
+                      ],
+                      viewsLabel: 'Volumetric 3D cutaway toggle'
+                    }, h('p', { className: 'text-xs text-slate-700 m-0' }, 'Click "3D Volumetric Cutaway" above to explore this ' + ctype + ' cell in 3D with translucent organelles and animated ER → Golgi vesicle trafficking.'))
+                  );
+                })(),
                 ),
                 // selected organelle info
-                selOrg ? h('div', { 'data-cell-study-surface': true, 'data-cell-selected-structure': sel, tabIndex: -1, className: 'mt-3 p-3 rounded-xl border-2 shadow-sm', style: { borderColor: selOrg.color, background: '#fff', '--cell-accent': selOrg.color }, role: 'status', 'aria-live': 'polite' },
+                selOrg ? h('div', { 'data-cell-study-surface': true, 'data-cell-selected-structure': sel, tabIndex: -1, className: 'mt-3 p-3 rounded-xl border-2 shadow-sm', style: { borderColor: cellOrganelleVisual(sel, cellCvdSafe).color, background: '#fff', '--cell-accent': cellOrganelleVisual(sel, cellCvdSafe).color }, role: 'status', 'aria-live': 'polite' },
                   h('div', { className: 'flex items-center gap-2 mb-1' },
-                    h('span', { className: 'inline-block w-3 h-3 rounded-full', 'aria-hidden': 'true', style: { background: selOrg.color } }),
+                    h('span', { className: 'inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-black', 'aria-hidden': 'true', style: { background: cellOrganelleVisual(sel, cellCvdSafe).color, color: '#0f172a' } }, cellCvdSafe ? cellOrganelleVisual(sel, cellCvdSafe).cue : ''),
                     h('span', { className: 'text-base font-black text-slate-800' }, selOrg.name)),
                   h('figure', { 'data-cell-structure-detail': sel, style: { margin: '0 0 16px', background: '#061c23', border: '1px solid #31505a', borderRadius: '12px', overflow: 'hidden' } },
-                    h('canvas', { width: 320, height: 170, role: 'img', 'aria-label': 'Enlarged schematic of ' + selOrg.name + ' in the ' + ctype + ' cell. This still view uses the same illustration as the main diagram.', style: { display: 'block', width: '100%', height: 'auto' }, ref: function(cv) {
+                    h('canvas', { width: 320, height: 170, role: 'img', 'aria-label': __alloT('stem.cell.a11y_enlarged_schematic_aria', 'Enlarged schematic of {name} in the {type} cell. This still view uses the same illustration as the main diagram.').replace('{name}', function () { return selOrg.name; }).replace('{type}', function () { return ctype; }), style: { display: 'block', width: '100%', height: 'auto' }, ref: function(cv) {
                       if (!cv) return;
                       var context = cv.getContext && cv.getContext('2d'); if (!context) return;
                       var ratio = Math.max(1, Math.min(2, Number(window.devicePixelRatio) || 1));
@@ -36159,7 +37174,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                       drawCellStructureDetail(context, 320, 170, ctype, sel, contrastMode);
                       cv._cellDetailKey = detailKey;
                     } }),
-                    h('figcaption', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px', padding: '8px 12px', borderTop: '1px solid #31505a', color: '#b9dedf', fontSize: '11px', lineHeight: '1.5' } }, h('span', null, 'Structure detail'), h('span', null, 'Still schematic'))
+                    h('figcaption', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px', padding: '8px 12px', borderTop: '1px solid #31505a', color: '#b9dedf', fontSize: '0.75rem', lineHeight: '1.5' } }, h('span', null, 'Structure detail'), h('span', null, 'Still schematic'))
                   ),
                   h('div', { 'data-cell-inspector-navigation': true },
                     h('button', { type: 'button', onClick: focusCellDiagram }, 'Back to diagram'),
@@ -36202,7 +37217,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                       h('p', null, 'Open a guided tour at this structure, then follow the surrounding steps.'),
                       relatedGuides.map(function(item) {
                         var active = guideId === item.id;
-                        return h('button', { key: item.id, type: 'button', onClick: function() { startGuide(item.id, sel); }, 'aria-label': (active ? 'Return to ' : 'Follow ') + item.label + ' at ' + selOrg.name },
+                        return h('button', { key: item.id, type: 'button', onClick: function() { startGuide(item.id, sel); }, 'aria-label': (active ? __alloT('stem.cell.a11y_guide_return_aria', 'Return to {label} at {name}') : __alloT('stem.cell.a11y_guide_follow_aria', 'Follow {label} at {name}')).replace('{label}', function () { return item.label; }).replace('{name}', function () { return selOrg.name; }) },
                           h('span', { 'data-cell-related-title': true }, item.label, h('span', { 'aria-hidden': true }, '→')),
                           h('span', { 'data-cell-related-step': true }, 'Step ' + (item.stepIndex + 1) + ' of ' + item.stepCount + ' · ' + item.title),
                           h('span', { 'data-cell-related-action': true }, active ? 'Return to pathway' : 'Explore from here')
@@ -36586,7 +37601,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
 
               React.createElement("canvas", {
 
-                "data-cell-sim-canvas": "", "data-cell-view-mode": d.mode || 'observe', "data-cell-illumination": cellPetriIllumEffective, "data-cell-sim-state": activeMissionComplete ? "complete" : activeMissionEvidenceComplete ? "explain" : activePlayPredictionPending ? "predict" : activePlayDef ? "active" : "observe", role: "img", "aria-label": activePlayDef && activePlayTutorial && activeTargetVisual ? (activePlayPredictionPending ? "Prediction checkpoint. Choose what you expect before controlling " + activePlayDef.label + ". " : "Interactive cell biology simulation. Playing as " + activePlayDef.label + ". ") + "Mission: " + activePlayTutorial.objective + " Target key: " + activeTargetVisual.keyline + ". " + activePlayTargetStatusText + " Control models " + activePlayTutorial.movement + "." : "Interactive cell biology simulation. Click or tap organisms, or use the organism buttons below, to inspect behavior and anatomy. Press Escape to dismiss an anatomy explanation.", "aria-describedby": activeCellMode === 'observe' && selDef ? "cell-sim-status cell-anatomy-keyboard-help" : "cell-sim-status",
+                "data-cell-sim-canvas": "", "data-cell-view-mode": d.mode || 'observe', "data-cell-illumination": cellPetriIllumEffective, "data-cell-sim-state": activeMissionComplete ? "complete" : activeMissionEvidenceComplete ? "explain" : activePlayPredictionPending ? "predict" : activePlayDef ? "active" : "observe", role: "img", "aria-label": activePlayDef && activePlayTutorial && activeTargetVisual ? __alloT('stem.cell.a11y_sim_active_aria', '{lead} Mission: {objective} Target key: {keyline}. {status} Control models {movement}.').replace('{lead}', (activePlayPredictionPending ? __alloT('stem.cell.a11y_sim_predict_lead', 'Prediction checkpoint. Choose what you expect before controlling {label}. ') : __alloT('stem.cell.a11y_sim_play_lead', 'Interactive cell biology simulation. Playing as {label}. ')).replace('{label}', function () { return activePlayDef.label; })).replace('{objective}', function () { return activePlayTutorial.objective; }).replace('{keyline}', function () { return activeTargetVisual.keyline; }).replace('{status}', function () { return activePlayTargetStatusText; }).replace('{movement}', function () { return activePlayTutorial.movement; }) : __alloT('stem.cell.a11y_sim_idle_aria', 'Interactive cell biology simulation. Click or tap organisms, or use the organism buttons below, to inspect behavior and anatomy. Press Escape to dismiss an anatomy explanation.'), "aria-describedby": activeCellMode === 'observe' && selDef ? "cell-sim-status cell-anatomy-keyboard-help" : "cell-sim-status",
 
                 tabIndex: 0,
                 "aria-keyshortcuts": activePlayDef && activePlayTutorial && !activePlayTutorial.stationary && !activePlayPredictionPending && !activeMissionEvidenceComplete ? "ArrowUp ArrowDown ArrowLeft ArrowRight W A S D" : !activePlayDef && activeCellMode === 'observe' && selDef ? "ArrowLeft ArrowRight ArrowUp ArrowDown Home End Enter Escape" : undefined,
@@ -36602,7 +37617,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                 style: { width: '100%', height: '100%', cursor: d.playAsOrganism ? (activeMissionEvidenceComplete ? 'default' : 'crosshair') : 'grab', touchAction: 'none', userSelect: 'none' }
 
               }),
-              activePlayDef && activePlayTutorial && activeTargetVisual && React.createElement("div", { "data-cell-target-legend": true, "data-cell-target-visual": activeTargetVisual.key, "data-cell-target-shape": activeTargetVisual.shape, "data-cell-target-state": activePlayTargetLegendState, className: activePlayTargetLegendClass, style: { top: '112px', right: '12px', width: '360px', maxWidth: 'calc(100% - 24px)' }, "aria-label": "Mission target: " + activePlayTutorial.target + ". Target key: " + activeTargetVisual.keyline + ". " + activePlayTargetStatusText },
+              activePlayDef && activePlayTutorial && activeTargetVisual && React.createElement("div", { "data-cell-target-legend": true, "data-cell-target-visual": activeTargetVisual.key, "data-cell-target-shape": activeTargetVisual.shape, "data-cell-target-state": activePlayTargetLegendState, className: activePlayTargetLegendClass, style: { top: '112px', right: '12px', width: '360px', maxWidth: 'calc(100% - 24px)' }, "aria-label": __alloT('stem.cell.a11y_mission_target_aria', 'Mission target: {target}. Target key: {keyline}. {status}').replace('{target}', function () { return activePlayTutorial.target; }).replace('{keyline}', function () { return activeTargetVisual.keyline; }).replace('{status}', function () { return activePlayTargetStatusText; }) },
                 React.createElement("div", { className: "flex items-center gap-2" },
                   React.createElement("span", { "data-cell-target-glyph": true, className: "flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 text-sm font-black", style: { color: activeTargetVisual.color, borderColor: activeTargetVisual.ring, background: activeTargetVisual.color + '22' }, "aria-hidden": "true" }, activeTargetVisual.glyph),
                   React.createElement("div", { className: "min-w-0" },
@@ -36670,7 +37685,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                   activePlayCue.phase === 'paused' && (activePlayCue.kind === 'food' || activePlayCue.kind === 'pathogen') && React.createElement("button", { type: "button", "data-cell-recover-targets": true, onClick: recoverCellMissionTargets, "aria-label": __alloT('stem.cell.a11y_reset_unavailable_mission_targets_and_resume_th', 'Reset unavailable mission targets and resume the simulation'), className: "mt-2 min-h-9 w-full rounded-lg bg-amber-300 px-3 py-2 text-[0.625rem] font-black text-slate-950 shadow-sm hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" }, "Reset targets & resume"),
                   activePlayCue.announcement && React.createElement("span", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, activePlayCue.announcement)
                 ) : !activeMissionEvidenceComplete && !activePlayCue ? React.createElement("p", { "data-cell-target-guide-note": true, className: "mt-1 text-[0.625rem] font-bold leading-snug " + (activePlayPredictionPending ? "text-violet-200" : "text-emerald-200") }, activePlayPredictionPending ? "Make the Predict decision; target guidance begins when controls unlock." : activePlayTutorial.stationary ? "Compass names the next structure and where to select it." : "Compass label reads target \u00B7 distance \u00B7 direction.") : null,
-                activeMissionEvidenceComplete && !activeMissionComplete ? React.createElement("div", { "data-cell-evidence-to-explain": true, role: "status", "aria-live": "polite", "aria-atomic": "true", "aria-label": "Evidence set: 3 of 3 observations. " + ((activePlayControlLoop && activePlayControlLoop.evidence) || "Structure produces evidence") + ". Next: open the evidence explanation.", className: "mt-2 rounded-lg border border-amber-300/40 bg-gradient-to-r from-emerald-400/15 to-amber-300/15 p-2" },
+                activeMissionEvidenceComplete && !activeMissionComplete ? React.createElement("div", { "data-cell-evidence-to-explain": true, role: "status", "aria-live": "polite", "aria-atomic": "true", "aria-label": __alloT('stem.cell.a11y_evidence_set_aria', 'Evidence set: 3 of 3 observations. {evidence}. Next: open the evidence explanation.').replace('{evidence}', function () { return (activePlayControlLoop && activePlayControlLoop.evidence) || __alloT('stem.cell.a11y_evidence_default', 'Structure produces evidence'); }), className: "mt-2 rounded-lg border border-amber-300/40 bg-gradient-to-r from-emerald-400/15 to-amber-300/15 p-2" },
                   React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-1" },
                     React.createElement("strong", { className: "text-[0.625rem] font-black uppercase tracking-wide text-emerald-200" }, "\u2713 Evidence set"),
                     React.createElement("span", { className: "rounded-full bg-emerald-300 px-2 py-0.5 text-[0.5625rem] font-black text-emerald-950" }, "3/3 observations")
@@ -36682,7 +37697,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                   )
                 ) : !activeMissionEvidenceComplete && activePlayFeedback && React.createElement("div", { "data-cell-evidence-feedback": true, "data-cell-evidence-layout": activePlayCueConsolidated ? "consolidated" : "feedback-only", role: "status", "aria-live": "polite", "aria-atomic": "true", className: "mt-2 rounded-lg border border-emerald-300/30 bg-emerald-400/15 p-2" },
                   React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-1" },
-                    React.createElement("strong", { "data-cell-evidence-chain": true, "aria-label": "Structure-to-function evidence: " + ((activePlayTutorial.controlLoop && activePlayTutorial.controlLoop.evidence) || "Structure produces evidence"), className: "text-[0.625rem] font-black uppercase tracking-wide text-emerald-200" }, "Observed  |  " + ((activePlayTutorial.controlLoop && activePlayTutorial.controlLoop.evidence) || "Structure produces evidence")),
+                    React.createElement("strong", { "data-cell-evidence-chain": true, "aria-label": __alloT('stem.cell.a11y_struct_evidence_aria', 'Structure-to-function evidence: {evidence}').replace('{evidence}', function () { return (activePlayTutorial.controlLoop && activePlayTutorial.controlLoop.evidence) || __alloT('stem.cell.a11y_evidence_default', 'Structure produces evidence'); }), className: "text-[0.625rem] font-black uppercase tracking-wide text-emerald-200" }, "Observed  |  " + ((activePlayTutorial.controlLoop && activePlayTutorial.controlLoop.evidence) || "Structure produces evidence")),
                     React.createElement("span", { className: "rounded-full bg-emerald-300 px-2 py-0.5 text-[0.5625rem] font-black text-emerald-950" }, "Evidence " + activePlayFeedback.count + "/3")
                   ),
                   activePlayPredictionText && React.createElement("p", { "data-cell-prediction-compare": true, className: "mt-1 text-[0.625rem] font-bold leading-snug text-amber-100" }, React.createElement("strong", null, "Your prediction: "), activePlayPredictionText),
@@ -36735,7 +37750,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                   padStyle.borderColor = '#6ee7b7';
                   padStyle.boxShadow = '0 0 0 2px rgba(110,231,183,0.22), 0 18px 36px rgba(15,23,42,0.35)';
                 }
-                return React.createElement("div", { "data-cell-direction-pad": true, "data-cell-active-direction": activePlayControlMoving ? activePlayControlDirection : "idle", "data-cell-first-action-state": activePlayFirstActionState, className: "absolute bottom-14 left-1/2 z-20 grid -translate-x-1/2 grid-cols-3 gap-1 rounded-2xl border border-white/20 bg-slate-950/70 p-2 shadow-2xl backdrop-blur", style: padStyle, role: "group", "aria-label": "Move " + activePlayDef.label + (activePlayControlMoving ? ". Current input: " + activePlayControlDirection + "." : ". No direction pressed.") + (padOnboarding ? " First action: press or hold any direction." : padRegistered ? " First control registered. Repeat a direction to keep steering." : ""), "aria-describedby": "cell-live-biology-loop" },
+                return React.createElement("div", { "data-cell-direction-pad": true, "data-cell-active-direction": activePlayControlMoving ? activePlayControlDirection : "idle", "data-cell-first-action-state": activePlayFirstActionState, className: "absolute bottom-14 left-1/2 z-20 grid -translate-x-1/2 grid-cols-3 gap-1 rounded-2xl border border-white/20 bg-slate-950/70 p-2 shadow-2xl backdrop-blur", style: padStyle, role: "group", "aria-label": __alloT('stem.cell.a11y_move_pad_aria', 'Move {label}{input}{onboarding}').replace('{label}', function () { return activePlayDef.label; }).replace('{input}', activePlayControlMoving ? __alloT('stem.cell.a11y_move_dir_active', '. Current input: {dir}.').replace('{dir}', function () { return activePlayControlDirection; }) : __alloT('stem.cell.a11y_move_dir_none', '. No direction pressed.')).replace('{onboarding}', padOnboarding ? __alloT('stem.cell.a11y_move_pad_onboard', ' First action: press or hold any direction.') : padRegistered ? __alloT('stem.cell.a11y_move_pad_registered', ' First control registered. Repeat a direction to keep steering.') : ''), "aria-describedby": "cell-live-biology-loop" },
                   directionButton('ArrowUp', '\u2191', 'Move up - model ' + activePlayTutorial.movement, 'col-start-2'),
                   directionButton('ArrowLeft', '\u2190', 'Move left - model ' + activePlayTutorial.movement, 'col-start-1 row-start-2'),
                   React.createElement("div", { "data-cell-pad-readout": true, "data-cell-pad-state": activePlayControlMoving ? "active" : padOnboarding ? "start" : padRegistered ? "linked" : "ready", className: "col-start-2 row-start-2 flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 px-1 text-center text-[0.625rem] font-black uppercase leading-tight text-emerald-100", "aria-hidden": "true" },
@@ -36756,7 +37771,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
 
                 React.createElement("input", {
 
-                  type: "range", min: 0.5, max: 10, step: 0.1, value: d.zoom || 1, "aria-label": __alloT('stem.cell.a11y_microscope_zoom_level', 'Microscope zoom level'), "aria-valuetext": (d.zoom || 1) + "x",
+                  type: "range", min: 0.5, max: 10, step: 0.1, value: d.zoom || 1, "aria-label": __alloT('stem.cell.a11y_microscope_zoom_level', 'Microscope zoom level'), "aria-valuetext": (Math.round((d.zoom || 1) * 100) / 100) + "x",
 
                   onChange: function (e) { var z = parseFloat(e.target.value); upd("zoom", z); var cv = document.querySelector('[data-cell-sim-canvas]'); if (cv && cv._cellSimSetZoom) cv._cellSimSetZoom(z); },
 
@@ -36960,7 +37975,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                         React.createElement("div", { className: "min-w-0 flex-1" },
                           React.createElement("p", { className: "text-xs font-black text-amber-900" }, "1  |  Predict before play"),
                           React.createElement("p", { className: "mt-1 text-[0.6875rem] font-bold leading-relaxed text-slate-700" }, tutorialPrediction.prompt),
-                          React.createElement("div", { className: "mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2", role: "group", "aria-label": "Prediction choices: " + tutorialPrediction.prompt },
+                          React.createElement("div", { className: "mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2", role: "group", "aria-label": __alloT('stem.cell.a11y_prediction_choices', 'Prediction choices: {prompt}').replace('{prompt}', tutorialPrediction.prompt) },
                             tutorialPrediction.options.map(function (predictionOption, predictionIndex) {
                               var predictionSelected = tutorialPredictionChoice === predictionIndex;
                               return React.createElement("button", { key: predictionIndex, type: "button", "data-cell-prediction-option": predictionIndex, "aria-pressed": predictionSelected, "aria-label": "Prediction option " + (predictionIndex + 1) + ": " + predictionOption, disabled: tutorialPredictionLocked, onClick: function () { recordCellPlayPrediction(org.id, predictionIndex); }, className: "min-h-10 rounded-lg border px-2.5 py-2 text-left text-[0.625rem] font-bold leading-snug transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:cursor-not-allowed disabled:opacity-70 " + (predictionSelected ? "border-amber-700 bg-amber-700 text-white" : "border-amber-300 bg-white text-slate-800 hover:border-amber-600 hover:bg-amber-100") }, predictionOption);
@@ -37066,8 +38081,8 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                         className: "w-full rounded-xl py-2.5 text-sm font-bold text-white shadow-lg transition-all hover:scale-[1.02] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100",
                         style: { background: 'linear-gradient(135deg, ' + org.color + ', ' + org.color + 'cc)' }
                       }, "\uD83D\uDE80 " + tutorialActionText),
-                      tutorialPredictionPending && React.createElement("button", { type: "button", "data-cell-skip-prediction": true, "aria-label": "Start " + org.label + " mission without a prediction", onClick: function () { recordCellPlayPredictionSkip(org.id); recordCellTutorialSeen(org.id); finishCellPlayTutorial(true); }, className: "min-h-10 w-full rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[0.6875rem] font-black text-amber-950 hover:border-amber-500 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700" }, "Start without prediction"),
-                      tutorialPredictionPending && React.createElement("button", { type: "button", "data-cell-dismiss-prediction": true, "aria-label": "Close " + org.label + " briefing and keep prediction pending", onClick: function () { finishCellPlayTutorial(false); }, className: "min-h-10 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[0.6875rem] font-black text-slate-700 hover:border-violet-400 hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700" }, "Not now · return to choices"),
+                      tutorialPredictionPending && React.createElement("button", { type: "button", "data-cell-skip-prediction": true, "aria-label": __alloT('stem.cell.a11y_start_no_pred_aria', 'Start {label} mission without a prediction').replace('{label}', function () { return org.label; }), onClick: function () { recordCellPlayPredictionSkip(org.id); recordCellTutorialSeen(org.id); finishCellPlayTutorial(true); }, className: "min-h-10 w-full rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[0.6875rem] font-black text-amber-950 hover:border-amber-500 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700" }, "Start without prediction"),
+                      tutorialPredictionPending && React.createElement("button", { type: "button", "data-cell-dismiss-prediction": true, "aria-label": __alloT('stem.cell.a11y_close_brief_aria', 'Close {label} briefing and keep prediction pending').replace('{label}', function () { return org.label; }), onClick: function () { finishCellPlayTutorial(false); }, className: "min-h-10 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[0.6875rem] font-black text-slate-700 hover:border-violet-400 hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700" }, "Not now · return to choices"),
                       tutorialCanRestart && React.createElement("button", { type: "button", "data-cell-restart-attempt": true, onClick: function () { launchCellPlayMission(org.id, true); }, className: "w-full rounded-xl border border-slate-500 bg-white px-3 py-2 text-[0.6875rem] font-black text-slate-700 hover:bg-slate-50" }, "Restart current attempt"),
                       tutorialCanRestart && React.createElement("p", { className: "text-center text-[0.625rem] leading-snug text-slate-500" }, "Resets this attempt's 0-3 evidence. Completed mastery remains saved.")
                     )
@@ -37158,7 +38173,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                         "No prediction was recorded before evidence collection."
                   ),
                   React.createElement("p", { "data-cell-prediction-guidance": true, className: "mt-1 text-[0.625rem] leading-snug text-slate-600" }, activePlayPredictionStageGuidance),
-                  activePlayPredictionPending && React.createElement("button", { type: "button", "data-cell-prediction-action": true, onClick: openCellPredictionTutorial, "aria-label": "Make an " + activePlayDef.label + " prediction before collecting evidence", className: "mt-2 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700 px-3 py-2 text-[0.6875rem] font-black text-white shadow-sm hover:bg-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 sm:w-auto" }, "Make prediction ", React.createElement("span", { "aria-hidden": true }, "\u2192"))
+                  activePlayPredictionPending && React.createElement("button", { type: "button", "data-cell-prediction-action": true, onClick: openCellPredictionTutorial, "aria-label": __alloT('stem.cell.a11y_make_pred_aria', 'Make an {label} prediction before collecting evidence').replace('{label}', function () { return activePlayDef.label; }), className: "mt-2 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700 px-3 py-2 text-[0.6875rem] font-black text-white shadow-sm hover:bg-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 sm:w-auto" }, "Make prediction ", React.createElement("span", { "aria-hidden": true }, "\u2192"))
                 ),
                 React.createElement("div", { className: "grid gap-2 md:grid-cols-3" },
                 React.createElement("article", { "data-cell-checkpoint-step": "control", "data-cell-checkpoint-state": activeControlCheckpointState, "aria-current": activeControlCheckpointState === 'current' ? "step" : undefined, className: "rounded-xl border p-3 transition-colors " + (activeControlCheckpointState === 'current' ? "border-violet-400 bg-violet-50 shadow-sm ring-2 ring-violet-100" : activeControlCheckpointState === 'complete' ? "border-emerald-200 bg-emerald-50/70" : "border-slate-200 bg-slate-50") },
@@ -37175,7 +38190,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                     React.createElement("span", { "data-cell-checkpoint-status": "observe", className: "rounded-full px-2 py-0.5 text-[0.5625rem] font-black " + (activeObserveCheckpointState === 'upcoming' ? "bg-slate-200 text-slate-700" : "bg-emerald-700 text-white") }, activeObserveCheckpointLabel)
                   ),
                   React.createElement("p", { className: "mt-1 text-[0.6875rem] leading-relaxed text-slate-700" }, activePlayTutorial.watch),
-                  React.createElement("div", { className: "mt-2 flex gap-1", "aria-label": activePlayProgress + " of 3 evidence checkpoints complete" },
+                  React.createElement("div", { className: "mt-2 flex gap-1", "aria-label": __alloT('stem.cell.a11y_evidence_checkpoints_complete', '{count} of 3 evidence checkpoints complete').replace('{count}', activePlayProgress) },
                     [0, 1, 2].map(function (step) { return React.createElement("span", { key: step, className: "h-2 flex-1 rounded-full " + (step < activePlayProgress ? "bg-emerald-500" : "bg-emerald-100"), "aria-hidden": "true" }); })
                   )
                 ),
@@ -37327,7 +38342,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
 
                     "aria-pressed": isActive,
 
-                    "aria-label": (isActive ? "Hide " : "Show ") + org.label + " in petri dish",
+                    "aria-label": (isActive ? __alloT('stem.cell.a11y_hide_in_dish_aria', 'Hide {label} in petri dish') : __alloT('stem.cell.a11y_show_in_dish_item_aria', 'Show {label} in petri dish')).replace('{label}', function () { return org.label; }),
 
                     onClick: function() {
 
@@ -37525,7 +38540,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                     type: "button",
                     "data-cell-next-step-action": true,
                     onClick: activateRecommendedCellMission,
-                    "aria-label": recommendedCellMissionAction === 'predict' ? "Make an " + recommendedCellMissionDef.label + " prediction before collecting evidence" : recommendedCellMissionAction === 'explain' ? "Finish " + recommendedCellMissionDef.label + " explanation" : recommendedCellMissionAction === 'continue' ? "Return to " + recommendedCellMissionDef.label + " mission in the dish" : recommendedCellMissionAction === 'compare' ? "Start recommended comparison: " + recommendedCellMissionDef.label : "Start " + recommendedCellMissionDef.label + " mission",
+                    "aria-label": (recommendedCellMissionAction === 'predict' ? __alloT('stem.cell.a11y_mission_predict_aria', 'Make an {label} prediction before collecting evidence') : recommendedCellMissionAction === 'explain' ? __alloT('stem.cell.a11y_mission_explain_aria', 'Finish {label} explanation') : recommendedCellMissionAction === 'continue' ? __alloT('stem.cell.a11y_mission_continue_aria', 'Return to {label} mission in the dish') : recommendedCellMissionAction === 'compare' ? __alloT('stem.cell.a11y_mission_compare_aria', 'Start recommended comparison: {label}') : __alloT('stem.cell.a11y_mission_start_aria', 'Start {label} mission')).replace('{label}', function () { return recommendedCellMissionDef.label; }),
                     className: "min-h-11 w-full flex-shrink-0 rounded-xl px-4 py-2.5 text-xs font-black text-white shadow-md focus-visible:outline focus-visible:outline-4 sm:w-auto " + (recommendedCellMissionAction === 'predict' ? "bg-amber-700 hover:bg-amber-800 focus-visible:outline-amber-300" : "bg-violet-700 hover:bg-violet-800 focus-visible:outline-violet-300")
                   }, recommendedCellMissionAction === 'predict' ? "Make prediction" : recommendedCellMissionAction === 'explain' ? "Finish explanation" : recommendedCellMissionAction === 'continue' ? "Return to dish" : recommendedCellMissionAction === 'compare' ? "Start comparison" : "Start mission")
                 ) : React.createElement("div", { className: "rounded-lg bg-emerald-50 p-2" },
@@ -37547,7 +38562,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                 var chooserDescriptionId = "cell-organism-summary-" + org.id;
                 var chooserAccessibleSummary = d.mode === 'observe' ? (chooserTutorial ? chooserTutorial.classification + ". " + chooserTutorial.movement + ". " : "") + (org.anatomy || []).length + " structures. " + (chooserObserved ? "Previously observed." : "Not yet observed.") : chooserTutorial ? "Status: " + chooserStatusDetail + ". Control mapping: " + chooserControlLoop.input + ", then " + chooserControlLoop.action + ", producing " + chooserControlLoop.outcome + ". Mission: " + chooserTutorial.objective : org.activity;
 
-                return React.createElement("button", { key: org.id, type: "button", "data-cell-observation-state": d.mode === 'observe' ? (d.selectedOrganism === org.id ? "selected" : chooserObserved ? "observed" : "unseen") : undefined, "data-cell-organism-option": org.id, "data-cell-organism-priority": chooserPriority, "data-cell-recommended-card": d.mode === 'play' && chooserRecommended ? org.id : undefined, "aria-label": d.mode === 'play' ? "Preview " + org.label + " mission" : "Inspect " + org.label, "aria-describedby": chooserDescriptionId,
+                return React.createElement("button", { key: org.id, type: "button", "data-cell-observation-state": d.mode === 'observe' ? (d.selectedOrganism === org.id ? "selected" : chooserObserved ? "observed" : "unseen") : undefined, "data-cell-organism-option": org.id, "data-cell-organism-priority": chooserPriority, "data-cell-recommended-card": d.mode === 'play' && chooserRecommended ? org.id : undefined, "aria-label": (d.mode === 'play' ? __alloT('stem.cell.a11y_preview_mission_aria', 'Preview {label} mission') : __alloT('stem.cell.a11y_inspect_organism_aria', 'Inspect {label}')).replace('{label}', function () { return org.label; }), "aria-describedby": chooserDescriptionId,
 
                   onClick: function () {
 
@@ -37671,7 +38686,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                   React.createElement("button", {
                     type: "button",
                     "data-cell-back-to-organisms": true,
-                    "aria-label": "Return to organism choices from " + selDef.label + " details",
+                    "aria-label": __alloT('stem.cell.a11y_return_to_organisms_from', 'Return to organism choices from {label} details').replace('{label}', selDef.label),
                     onClick: function () { focusCellOrganismChoices(selDef.id); },
                     className: "inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-500 bg-white px-2.5 py-1.5 text-[0.625rem] font-black text-slate-700 hover:bg-slate-50"
                   }, React.createElement("span", { "aria-hidden": true }, "\u2190"), "All organisms"),
@@ -37683,7 +38698,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                   d.mode === 'play' && React.createElement("button", {
                     type: "button",
                     "data-cell-selected-organism-action": true,
-                    "aria-label": d.playAsOrganism === selDef.id ? "Review " + selDef.label + " tutorial" : "Play as " + selDef.label,
+                    "aria-label": (d.playAsOrganism === selDef.id ? __alloT('stem.cell.a11y_review_tutorial_aria', 'Review {label} tutorial') : __alloT('stem.cell.a11y_play_as_aria', 'Play as {label}')).replace('{label}', function () { return selDef.label; }),
                     onClick: function () { launchCellPlayMission(selDef.id, d.playAsOrganism !== selDef.id); },
                     className: "min-h-9 px-3 py-1.5 text-xs font-bold text-white rounded-lg shadow-md hover:shadow-lg transition-all",
                     style: { background: cellDarkenAccent(selDef.color) }
@@ -37704,14 +38719,14 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
 
               ),
 
-              d.mode === 'observe' && selectedPlayTutorial && React.createElement("div", { "data-cell-specimen-overview": true, "aria-label": selDef.label + " at a glance" },
+              d.mode === 'observe' && selectedPlayTutorial && React.createElement("div", { "data-cell-specimen-overview": true, "aria-label": __alloT('stem.cell.a11y_at_a_glance', '{label} at a glance').replace('{label}', selDef.label) },
                 React.createElement("div", null, React.createElement("span", null, "Cell type"), React.createElement("strong", null, selectedPlayTutorial.classification)),
                 React.createElement("div", null, React.createElement("span", null, "Movement"), React.createElement("strong", null, selectedPlayTutorial.movement))
               ),
               d.mode === 'play' && selectedPlayTutorial && React.createElement("div", {
                 "data-cell-learning-link": true,
                 role: "region",
-                "aria-label": selDef.label + " gameplay learning map",
+                "aria-label": __alloT('stem.cell.a11y_gameplay_learning_map', '{label} gameplay learning map').replace('{label}', selDef.label),
                 className: "mt-3 rounded-xl border border-violet-200 bg-gradient-to-br from-violet-50 to-cyan-50 p-3"
               },
                 React.createElement("div", { className: "mb-2 flex flex-wrap gap-1.5" },
@@ -37727,7 +38742,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                 React.createElement("div", {
                   "data-cell-structure-spotlight": true,
                   role: "group",
-                  "aria-label": selDef.label + " mission anatomy: " + selectedPlayTutorial.focusStructures.join(", "),
+                  "aria-label": __alloT('stem.cell.a11y_mission_anatomy_list', '{label} mission anatomy: {items}').replace('{label}', selDef.label).replace('{items}', selectedPlayTutorial.focusStructures.join(", ")),
                   className: "mt-2 rounded-lg border border-white/90 bg-white/70 p-2.5 shadow-sm"
                 },
                   React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-1.5" },
@@ -37821,7 +38836,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                       "aria-current": cellExplanation && cellExplanation.organismId === selDef.id && cellExplanation.name === a.name ? "true" : undefined,
                       "data-cell-anatomy-jump": true,
                       "data-cell-mission-focus": missionFocus ? "true" : "false",
-                      "aria-label": "Show " + a.name + " in the " + selDef.label + " live dish. " + (missionFocus ? "Mission focus structure. " : "") + "Moves focus to the simulation.",
+                      "aria-label": __alloT('stem.cell.a11y_show_in_dish_aria', 'Show {name} in the {dish} live dish. {focus}Moves focus to the simulation.').replace('{name}', function () { return a.name; }).replace('{dish}', function () { return selDef.label; }).replace('{focus}', missionFocus ? __alloT('stem.cell.a11y_mission_focus_part', 'Mission focus structure. ') : ''),
 
                       onClick: function() { showCellAnatomyInDish(selDef, a); },
 
@@ -37835,7 +38850,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
 
                         gap: '6px',
 
-                        fontSize: '11px',
+                        fontSize: '0.75rem',
 
                         width: '100%',
 
@@ -37933,7 +38948,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                       var isCorrect = opt.toLowerCase() === quizQuestion.a.toLowerCase();
                       var isSelected = d._selectedOption === idx;
 
-                      return React.createElement("button", { type: 'button', "aria-label": "Select quiz answer: " + opt,
+                      return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.cell.a11y_select_quiz_answer', 'Select quiz answer: {opt}').replace('{opt}', opt),
 
                         key: opt,
                         disabled: !!d.quizFeedback,
@@ -37996,7 +39011,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                       var isCorrect = org.id === quizQuestion.a;
                       var isSelected = d._selectedOption === org.id;
 
-                      return React.createElement("button", { type: 'button', "aria-label": "Select answer: " + org.label,
+                      return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.cell.a11y_select_answer', 'Select answer: {label}').replace('{label}', org.label),
 
                         key: org.id,
                         disabled: !!d.quizFeedback,
@@ -38613,7 +39628,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                         return h('span', { key: 'progress-' + step[0], className: 'h-1.5 flex-1 rounded-full', style: { background: reached ? processVisual.accent : '#cbd5e1' }, 'aria-hidden': 'true' });
                       })
                     ),
-                    h('ol', { className: 'grid gap-2 md:grid-cols-2', 'aria-label': process.name + ' stages' }, process.steps.map(function(step, stepIndex) {
+                    h('ol', { className: 'grid gap-2 md:grid-cols-2', 'aria-label': __alloT('stem.cell.a11y_process_stages', '{name} stages').replace('{name}', process.name) }, process.steps.map(function(step, stepIndex) {
                       var stepSelected = stepIndex === selectedStepIndex;
                       return h('li', {
                         key: step[0],
@@ -38662,7 +39677,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                           type: 'button',
                           onClick: function() { chooseRelatedProcess(connection.id); },
                           'data-cell-related-process': connection.id,
-                          'aria-label': 'Open ' + target.name + ': ' + connection.reason,
+                          'aria-label': __alloT('stem.cell.a11y_open_target_reason', 'Open {name}: {reason}').replace('{name}', target.name).replace('{reason}', connection.reason),
                           className: 'group overflow-hidden rounded-lg border bg-white text-left transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-offset-2',
                           style: { borderColor: targetVisual.accent + '55' }
                         },
@@ -38987,7 +40002,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                   h('span', { className: 'clib-sort-arrow', 'aria-hidden': 'true' }, on ? (sortDir === 'asc' ? '▲' : '▼') : '↕'));
               }
               function tableView() {
-                return h('div', { className: 'clib-tablewrap', role: 'region', 'aria-label': active.title + ' table', tabIndex: 0 },
+                return h('div', { className: 'clib-tablewrap', role: 'region', 'aria-label': __alloT('stem.cell.a11y_title_table', '{title} table').replace('{title}', active.title), tabIndex: 0 },
                   h('table', { className: 'clib-table' },
                     h('thead', null, h('tr', null, columns.map(function (col) {
                       return h('th', { key: col, scope: 'col', 'aria-sort': sortKey === col ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none' }, sortButton(col));
@@ -39073,7 +40088,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                         h('option', { value: 'az' }, 'A to Z'),
                         h('option', { value: 'za' }, 'Z to A'),
                         sortValue === 'col' ? h('option', { value: 'col' }, 'By ' + cellLibLabel(sortKey, view).toLowerCase()) : null)) : null,
-                    canTable ? h('div', { role: 'group', 'aria-label': 'Layout', className: 'clib-seg' },
+                    canTable ? h('div', { role: 'group', 'aria-label': __alloT('stem.cell.a11y_layout_group', 'Layout'), className: 'clib-seg' },
                       [['cards', 'Cards', 'M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z'], ['table', 'Table', 'M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z']].map(function (opt) {
                         var on = layout === opt[0];
                         return h('button', {
@@ -39083,7 +40098,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
                       })) : null
                   ),
 
-                  chips.length ? h('div', { role: 'group', 'aria-label': 'Filter by ' + cellLibLabel(chipKey, view).toLowerCase(), className: 'clib-chips' },
+                  chips.length ? h('div', { role: 'group', 'aria-label': __alloT('stem.cell.a11y_filter_by', 'Filter by {label}').replace('{label}', cellLibLabel(chipKey, view).toLowerCase()), className: 'clib-chips' },
                     [h('button', {
                       key: '__all', type: 'button', 'aria-pressed': chip ? 'false' : 'true', 'data-cell-lib-chip': '',
                       className: 'clib-chip clib-chip-all' + (chip ? '' : ' is-on'),
@@ -39186,7 +40201,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
               return React.createElement('div', {
                 role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'cell-flashcard-title', tabIndex: -1,
                 onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Escape') { e.stopPropagation(); upd('_studyConcept', null); } },
-                className: 'fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200'
+                className: 'fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-[260] animate-in fade-in duration-200'
               },
                 React.createElement('div', {
                   className: 'bg-white rounded-2xl border-2 border-emerald-500 max-w-sm w-full p-6 shadow-2xl relative animate-in zoom-in-95 duration-200'

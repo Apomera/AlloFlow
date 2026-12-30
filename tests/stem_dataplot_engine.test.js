@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { describe, expect, it } from 'vitest';
 
 // First machine verification for the Data Plotter's statistics engine.
@@ -171,7 +172,7 @@ describe('source pins', () => {
     expect(src).not.toContain('Math.random() - 0.5');
     expect(src).toContain('function fyShuffle(arr, rand)');
     expect(src).not.toContain('var quizUndo = pushUndo();');
-    const makeQuiz = src.slice(src.indexOf('var makeQuiz = function()'), src.indexOf('var answerQuiz = function'));
+    const makeQuiz = sliceBetween(src, 'var makeQuiz = function()', 'var answerQuiz = function');
     expect(makeQuiz.length).toBeGreaterThan(0);
     expect(makeQuiz).not.toMatch(/points\s*:/);
   });

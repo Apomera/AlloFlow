@@ -1,10 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:;">
+  <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none';">
 <title>AlloFlow 11-Document Accessibility Showcase — Prepared for Kyle Paciello, ADS (Deque)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -108,33 +107,49 @@
     .category-section { break-inside: auto; }
     .cat-header { break-after: avoid; }
   }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible { outline: 3px solid Highlight; } }
+</style>
+<style>/* wave4-print-exec */
+@media print {
+  @page { size: Letter; margin: 0.55in; }
+  .hero-actions, .filter-bar, .copy-link-btn, .skip-nav, .skip-link { display: none !important; }
+  body { background: #ffffff !important; color: #000000 !important; font-size: 10pt; }
+  header, .hero { background: #ffffff !important; color: #000000 !important; border-bottom: 2px solid #000000 !important; }
+  .card, .doc-card, tr { break-inside: avoid; page-break-inside: avoid; }
+  thead { display: table-row-group; }
+  a { color: #000000 !important; }
+}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 
 <header class="hero">
   <div class="inner">
-    <p class="hero-kicker">Prepared for Kyle Paciello, ADS &middot; Deque Document Center of Excellence &middot; Dec 14, 2026</p>
+    <p class="hero-kicker">Prepared for Kyle Paciello, ADS · Deque Document Center of Excellence · Dec 14, 2026</p>
     <h1>AlloFlow 11-Document Accessibility Showcase &amp; Revised Sample Package</h1>
-    <p>Starts with the revised rebuilds of the exact two public PDFs sent on Dec 3, 2026 (<strong>CAST AEM / ERIC ED601771</strong> and <strong>USGS Fact Sheet 2015&ndash;3046</strong>) plus a candid <strong>Dec 3 &rarr; Dec 14 forensic audit</strong>, followed by <strong>9 curated real-world public school stress tests</strong> (100% publicly posted Portland Public Schools, Maine PDFs spanning infographics, multi-photo strategic plans, clickable 71-field AcroForm PDF/UA-2 health enrollment forms, color-coded calendars, 15-page handbooks, 10-photo high school profiles, a 19-slide 16:9 widescreen PDF/UA-2 deck, right-to-left Arabic RTL, and Spanish). Every output is verified with <strong>0-failure veraPDF 1.30.2 PDF/UA</strong>, <strong>100/100 keyless AI semantic audit</strong>, <strong>axe-core + IBM Equal Access pre-triage</strong>, and <strong>Multimodal Rendered-PDF Vision QA</strong>. Works in one click hosted online or offline from a folder; zero JSON clutter and zero JavaScript on this dashboard.</p>
+    <p>Starts with the revised rebuilds of the exact two public PDFs sent on Dec 3, 2026 (<strong>CAST AEM / ERIC ED601771</strong> and <strong>USGS Fact Sheet 2015–3046</strong>) plus a candid <strong>Dec 3 → Dec 14 forensic audit</strong>, followed by <strong>9 curated real-world public school stress tests</strong> (100% publicly posted Portland Public Schools, Maine PDFs spanning infographics, multi-photo strategic plans, clickable 71-field AcroForm PDF/UA-2 health enrollment forms, color-coded calendars, 15-page handbooks, 10-photo high school profiles, a 19-slide 16:9 widescreen PDF/UA-2 deck, right-to-left Arabic RTL, and Spanish). Every output is verified with <strong>0-failure veraPDF 1.30.2 PDF/UA</strong>, <strong>100/100 keyless AI semantic audit</strong>, <strong>axe-core + IBM Equal Access pre-triage</strong>, and <strong>Multimodal Rendered-PDF Vision QA</strong>. Works in one click hosted online or offline from a folder; zero JSON clutter and zero JavaScript on this dashboard.</p>
     <div class="hero-actions">
       <a class="btn hero-btn" href="#revised-pair">1. Revised Dec 3 Pair (CAST + USGS)</a>
       <a class="btn hero-btn-ghost" href="#dec3-vs-dec13">2. What Changed Since Dec 3</a>
       <a class="btn hero-btn-secondary" href="#stress-tests">3. 9 Real-World Stress Tests</a>
       <a class="btn hero-btn-ghost" href="#architecture">4. Verification Architecture</a>
+    
+      <a class="btn hero-btn-ghost" href="BEFORE_AFTER_DEMO.html">Side-by-Side &amp; Screen-Reader Viewer</a>
+      <a class="btn hero-btn-ghost" href="REQUEST_ACCESSIBLE_COPY.html">Request Accessible Copy (28 CFR § 35.160)</a>
     </div>
   </div>
 </header>
 
 <main id="main-content">
   <div class="notice">
-    <strong>Honest Verification Scope, Privacy &amp; Unsigned Draft Policy:</strong> Every file in this 11-document showcase is a 100% publicly posted education, federal, or Portland Public Schools (Maine) document &mdash; zero student records, IEPs, or confidential internal files. Every deliverable is intentionally <strong>unsigned</strong> (zero automated or premature &ldquo;Reviewed by a person&rdquo; sign-off stamps). Automated checks (<strong>axe-core</strong>, <strong>IBM Equal Access</strong>, <strong>veraPDF 1.30.2</strong> PDF/UA-1 &amp; PDF/UA-2) plus keyless host-agent semantic review and rendered-PDF Vision QA cover machine-verifiable structure and visual layout (~30&ndash;50% of WCAG 2.2 AA), never legal conformance certification. Where raw PDF text extraction produces mashed tokens or source-canvas order tradeoffs, AlloFlow&rsquo;s fail-closed honesty gates explicitly surface those checks for human confirmation instead of silently dropping content.
+    <strong>Honest Verification Scope, Privacy &amp; Unsigned Draft Policy:</strong> Every file in this 11-document showcase is a 100% publicly posted education, federal, or Portland Public Schools (Maine) document — zero student records, IEPs, or confidential internal files. Every deliverable is intentionally <strong>unsigned</strong> (zero automated or premature “Reviewed by a person” sign-off stamps). Automated checks (<strong>axe-core</strong>, <strong>IBM Equal Access</strong>, <strong>veraPDF 1.30.2</strong> PDF/UA-1 &amp; PDF/UA-2) plus keyless host-agent semantic review and rendered-PDF Vision QA cover machine-verifiable structure and visual layout (~30–50% of WCAG 2.2 AA), never legal conformance certification. Where raw PDF text extraction produces mashed tokens or source-canvas order tradeoffs, AlloFlow’s fail-closed honesty gates explicitly surface those checks for human confirmation instead of silently dropping content.
   </div>
 
   <div class="kpi-row" aria-label="Showcase verification highlights">
     <div class="kpi">
-      <div class="kpi-val">10,926 &rarr; 0 Failed</div>
+      <div class="kpi-val">10,926 → 0 Failed</div>
       <div class="kpi-lbl">Baseline veraPDF failures eliminated across all 11 primary outputs (640,368 checks passed)</div>
     </div>
     <div class="kpi">
@@ -147,28 +162,35 @@
     </div>
     <div class="kpi">
       <div class="kpi-val">0 Premature Stamps</div>
-      <div class="kpi-lbl">Unsigned SHA-256 bound drafts &amp; Review Copies &middot; 0 JSON files &middot; one-click online or offline</div>
+      <div class="kpi-lbl">Unsigned SHA-256 bound drafts &amp; Review Copies · 0 JSON files · one-click online or offline</div>
     </div>
   </div>
 
   <section id="revised-pair" aria-labelledby="revised-pair-heading">
     <h2 id="revised-pair-heading">1. Primary Rebuilt Pair (Your Dec 3 Samples, Rebuilt Dec 13)</h2>
-    <p>Each sample includes the untouched original PDF, our primary <strong>Clean-Rebuild PDF/UA-2</strong> (ISO 14289-2, zero reading-order backtracks), an optional <strong>Original-Layout PDF/UA-1</strong> (ISO 14289-1, pixel-exact legacy canvas) for side-by-side comparison, the WCAG 2.2 AA HTML companion, an unsigned standalone <strong>Interactive Review Copy</strong>, and the full <strong>Before &rarr; After Accessibility Check Report</strong>.</p>
+    <p>Each sample includes the untouched original PDF, our primary <strong>Clean-Rebuild PDF/UA-2</strong> (ISO 14289-2, zero reading-order backtracks), an optional <strong>Original-Layout PDF/UA-1</strong> (ISO 14289-1, pixel-exact legacy canvas) for side-by-side comparison, the WCAG 2.2 AA HTML companion, an unsigned standalone <strong>Interactive Review Copy</strong>, and the full <strong>Before → After Accessibility Check Report</strong>.</p>
 
     <div class="primary-grid">
-      <article class="doc-card">
-        <div class="badge">Primary Sample 1 &middot; Education Policy Brief</div>
-        <h3>CAST AEM / ERIC ED601771 &mdash; Building on a Firm Foundation</h3>
-        <p class="doc-meta">6 pp &middot; Joy Smiley Zabala, Ed.D. &middot; AI Semantic 100 &middot; axe 100 (0 px @ 320 px) &middot; EA 94 (3/3 triaged) &middot; Vision QA PASS (6/6 pp, 5/5 img) &middot; 1,513/1,513 tokens (100%)</p>
+      <article class="doc-card" id="doc-01-cast-aem-ed601771-udl-firm-foundation">
+        <div class="badge">Primary Sample 1 · Education Policy Brief</div>
+        <h3>CAST AEM / ERIC ED601771 — Building on a Firm Foundation</h3>
+        <p class="doc-meta">6 pp · Joy Smiley Zabala, Ed.D. · AI Semantic 100 · axe 100 (0 px @ 320 px) · EA 94 (3/3 triaged) · Vision QA PASS (6/6 pp, 5/5 img) · 1,513/1,513 tokens (100%)</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>27 failed checks (6 rules)</strong></div>
-          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (40,056 passed)</strong></div>
         </div>
-        <p class="doc-summary">Replaced 7 fragmented <code>&lt;H1&gt;</code> tags with clean <code>H1 &rarr; H2 &rarr; H3</code> hierarchy, tagged all 5/5 figures including the previously missing Page 1 AEM banner logo, removed duplicate adjacent captions and overlapping link annotations, upgraded Figure 2&rsquo;s 9-domain chart table to scoped <code>&lt;th scope="row"&gt;</code> headers, and fixed a 14-char YouTube URL spill onto Page 7 caught by Vision QA (now 6/6 balanced pages, 0 reading-order backtracks).</p>
-        <p class="mode-note"><strong>Optional PDF/UA-1 comparison:</strong> Original failed <strong>24 checks (5 rules)</strong> under PDF/UA-1. <code>02b_REMEDIATED_original_layout_PDF_UA1.pdf</code> passes veraPDF PDF/UA-1 (<strong>24,319 passed / 0 failed</strong>) on the pixel-exact original 6-page canvas while honestly flagging residual source-canvas link/caption ordering notes via AlloFlow&rsquo;s review hold.</p>
+        <p class="doc-summary">Replaced 7 fragmented <code>&lt;H1&gt;</code> tags with clean <code>H1 → H2 → H3</code> hierarchy, tagged all 5/5 figures including the previously missing Page 1 AEM banner logo, removed duplicate adjacent captions and overlapping link annotations, upgraded Figure 2’s 9-domain chart table to scoped <code>&lt;th scope="row"&gt;</code> headers, and fixed a 14-char YouTube URL spill onto Page 7 caught by Vision QA (now 6/6 balanced pages, 0 reading-order backtracks).</p>
+        <p class="mode-note"><strong>Optional PDF/UA-1 comparison:</strong> Original failed <strong>24 checks (5 rules)</strong> under PDF/UA-1. <code>02b_REMEDIATED_original_layout_PDF_UA1.pdf</code> passes veraPDF PDF/UA-1 (<strong>24,319 passed / 0 failed</strong>) on the pixel-exact original 6-page canvas while honestly flagging residual source-canvas link/caption ordering notes via AlloFlow’s review hold.</p>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — CAST AEM ED601771</span></a>
+        <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
+        <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
+        <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
+        <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
+        <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
+        <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=01_cast_aem_ED601771_udl_firm_foundation">Side-by-Side<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
           <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2 (Primary)<span class="sr-only"> — CAST AEM ED601771</span></a>
           <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/02b_REMEDIATED_original_layout_PDF_UA1.pdf">PDF/UA-1 (Original Layout)<span class="sr-only"> — CAST AEM ED601771</span></a>
           <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — CAST AEM ED601771</span></a>
@@ -177,19 +199,26 @@
         </div>
       </article>
 
-      <article class="doc-card">
-        <div class="badge">Primary Sample 2 &middot; Multi-Column Federal Fact Sheet</div>
-        <h3>USGS Fact Sheet 2015&ndash;3046 &mdash; EROS Resources for the Classroom</h3>
-        <p class="doc-meta">2 pp &rarr; 4 pp PDF/UA-2 (2 pp PDF/UA-1) &middot; AI Semantic 100 &middot; axe 100 (0 px @ 320 px) &middot; EA 94 (3/3 triaged) &middot; Vision QA PASS (4/4 pp, 7/7 img) &middot; 580/580 tokens (100%)</p>
+      <article class="doc-card" id="doc-02-usgs-fs2015-3046-eros-classroom">
+        <div class="badge">Primary Sample 2 · Multi-Column Federal Fact Sheet</div>
+        <h3>USGS Fact Sheet 2015–3046 — EROS Resources for the Classroom</h3>
+        <p class="doc-meta">2 pp → 4 pp PDF/UA-2 (2 pp PDF/UA-1) · AI Semantic 100 · axe 100 (0 px @ 320 px) · EA 94 (3/3 triaged) · Vision QA PASS (4/4 pp, 7/7 img) · 580/580 tokens (100%)</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>18 failed checks (5 rules)</strong></div>
-          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (19,001 passed)</strong></div>
         </div>
-        <p class="doc-summary">Replaced all 8 placeholder <code>"-"</code> figure alt texts and unmapped InDesign tags (<code>Heading_1</code>, <code>Body_Text</code>, <code>DBID</code>) with clean <code>H1/H2</code> semantics and crisp alt text for all 7/7 visuals, eliminated Dec 3&rsquo;s hidden Page 2 &rarr; Page 1 reading-order jump and 2 detached tail links (<code>Earthshots</code>, <code>LandsatLook Viewer</code>), removed sensory &ldquo;bottom-right corner&rdquo; QR wording, added clickable <code>tel:</code>/<code>mailto:</code> links, and fixed a 3-line Page 5 footer spill caught by Vision QA (now 4/4 balanced pages, 0 backtracks).</p>
+        <p class="doc-summary">Replaced all 8 placeholder <code>"-"</code> figure alt texts and unmapped InDesign tags (<code>Heading_1</code>, <code>Body_Text</code>, <code>DBID</code>) with clean <code>H1/H2</code> semantics and crisp alt text for all 7/7 visuals, eliminated Dec 3’s hidden Page 2 → Page 1 reading-order jump and 2 detached tail links (<code>Earthshots</code>, <code>LandsatLook Viewer</code>), removed sensory “bottom-right corner” QR wording, added clickable <code>tel:</code>/<code>mailto:</code> links, and fixed a 3-line Page 5 footer spill caught by Vision QA (now 4/4 balanced pages, 0 backtracks).</p>
         <p class="mode-note"><strong>Optional PDF/UA-1 comparison:</strong> Original failed <strong>27 checks (5 rules)</strong> under PDF/UA-1. <code>02b_REMEDIATED_original_layout_PDF_UA1.pdf</code> passes veraPDF PDF/UA-1 (<strong>8,319 passed / 0 failed</strong>) on the exact original 2-page USGS canvas with <strong>0 detached tail links</strong> (down from 2 in Dec 3) and an explicit honesty-gate note flagging the page-1 footer placement.</p>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — USGS Fact Sheet 2015-3046</span></a>
+        <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
+        <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
+        <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
+        <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
+        <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
+        <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=02_usgs_fs2015_3046_eros_classroom">Side-by-Side<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
           <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2 (Primary)<span class="sr-only"> — USGS Fact Sheet 2015-3046</span></a>
           <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/02b_REMEDIATED_original_layout_PDF_UA1.pdf">PDF/UA-1 (Original Layout)<span class="sr-only"> — USGS Fact Sheet 2015-3046</span></a>
           <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — USGS Fact Sheet 2015-3046</span></a>
@@ -201,9 +230,9 @@
   </section>
 
   <section id="dec3-vs-dec13" aria-labelledby="diff-heading">
-    <h2 id="diff-heading">2. Exact Dec 3 &rarr; Dec 13 Forensic Audit &amp; Refinements</h2>
+    <h2 id="diff-heading">2. Exact Dec 3 → Dec 13 Forensic Audit &amp; Refinements</h2>
     <p>After sending the initial Dec 3 ZIP, we ran a structure-tree, validator, and visual QA audit on our own outputs and caught six concrete gaps. Every one is documented transparently below and fixed in this revised set.</p>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Dec 3 versus Dec 13 forensic audit table">
+    <div class="table-wrap" data-scroll-label="Dec 3 versus Dec 13 forensic audit table">
       <table>
         <caption class="sr-only">Comparison of issues found in the Dec 3, 2026 sample outputs versus verified fixes in the Dec 13, 2026 revised package</caption>
         <thead>
@@ -216,33 +245,33 @@
         <tbody>
           <tr>
             <th scope="row">AI Semantic Audit &amp; HTML Binding</th>
-            <td class="old-cell">Nov 19 reports showed blank <code>&mdash;</code> post-remediation score card, <code>AI semantic review: unavailable</code>, <code>WCAG verification status: partial</code>, and <code>verification-html-binding-missing-or-stale</code>.</td>
+            <td class="old-cell">Nov 19 reports showed blank <code>—</code> post-remediation score card, <code>AI semantic review: unavailable</code>, <code>WCAG verification status: partial</code>, and <code>verification-html-binding-missing-or-stale</code>.</td>
             <td class="new-cell">Full keyless host-agent AI semantic audit completed (<strong>100/100</strong> on both docs, <code>aiVerificationIncomplete: false</code>) with verified SHA-256 <code>verificationHtmlBound: true</code> binding.</td>
           </tr>
           <tr>
             <th scope="row">PDF/UA Validation &amp; Standard</th>
-            <td class="old-cell">PDF/UA-1 only; HTML report showed a stub <code>1 rules checked &middot; 1 Passed</code> table and misleading <code>Content marking &amp; MCID reachability: Not verified here</code> note; no Original Before baseline.</td>
+            <td class="old-cell">PDF/UA-1 only; HTML report showed a stub <code>1 rules checked · 1 Passed</code> table and misleading <code>Content marking &amp; MCID reachability: Not verified here</code> note; no Original Before baseline.</td>
             <td class="new-cell">Full local <strong>veraPDF 1.30.2</strong> validation of both Before &amp; After PDFs, delivering <strong>PDF/UA-2 (ISO 14289-2)</strong> as primary (CAST: <strong>40,056 / 0</strong>; USGS: <strong>19,001 / 0</strong>) alongside optional <strong>PDF/UA-1</strong> companions (<strong>24,319 / 0</strong>; <strong>8,319 / 0</strong>).</td>
           </tr>
           <tr>
             <th scope="row">Tag Tree Reading Order &amp; Detached Links</th>
-            <td class="old-cell">Despite passing veraPDF UA-1, tag-tree inspection revealed: USGS had a <code>p2&rarr;p1</code> jump (p1 footer moved to p2) plus 2 detached links (<code>Earthshots</code>, <code>LandsatLook Viewer</code>) dumped at the tail of p2; CAST had a <code>p6&rarr;p1</code> CC license jump, 2 duplicate tail links, and missed the p1 AEM banner logo.</td>
-            <td class="new-cell">Clean-Rebuild PDF/UA-2 has <strong>0 reading-order backtracks</strong>, <strong>0 detached tail links</strong>, and <strong>100% of figures tagged</strong> (CAST 5/5, USGS 7/7). Original-Layout PDF/UA-1 eliminates USGS&rsquo;s detached tail links and explicitly surfaces residual source-canvas reading notes via honesty-gate holds.</td>
+            <td class="old-cell">Despite passing veraPDF UA-1, tag-tree inspection revealed: USGS had a <code>p2→p1</code> jump (p1 footer moved to p2) plus 2 detached links (<code>Earthshots</code>, <code>LandsatLook Viewer</code>) dumped at the tail of p2; CAST had a <code>p6→p1</code> CC license jump, 2 duplicate tail links, and missed the p1 AEM banner logo.</td>
+            <td class="new-cell">Clean-Rebuild PDF/UA-2 has <strong>0 reading-order backtracks</strong>, <strong>0 detached tail links</strong>, and <strong>100% of figures tagged</strong> (CAST 5/5, USGS 7/7). Original-Layout PDF/UA-1 eliminates USGS’s detached tail links and explicitly surfaces residual source-canvas reading notes via honesty-gate holds.</td>
           </tr>
           <tr>
             <th scope="row">HTML Companion &amp; Equal Access Pre-Triage</th>
-            <td class="old-cell">CAST had duplicate adjacent captions on Fig 1 &amp; Fig 2, duplicate CC links, <code>&lt;td&gt;</code> row labels in Fig 2&rsquo;s table, and 2 untriaged Equal Access prompts; USGS had sensory wording (<code>"in the bottom-right corner"</code>) and non-clickable phone numbers.</td>
-            <td class="new-cell">Eliminated duplicate captions/links, upgraded Fig 2 rows to <code>&lt;th scope="row"&gt;</code>, removed sensory QR phrasing, added clickable <code>tel:</code>/<code>mailto:</code> links, confirmed <strong>0 axe violations &amp; 0 px reflow @ 320 px</strong>, and added AI pre-triage for all <strong>3/3</strong> Equal Access prompts (distinguishing false positives like <code>"Square"</code> in CAST&rsquo;s street address and <code>"big"</code> in <code>"big news"</code>).</td>
+            <td class="old-cell">CAST had duplicate adjacent captions on Fig 1 &amp; Fig 2, duplicate CC links, <code>&lt;td&gt;</code> row labels in Fig 2’s table, and 2 untriaged Equal Access prompts; USGS had sensory wording (<code>"in the bottom-right corner"</code>) and non-clickable phone numbers.</td>
+            <td class="new-cell">Eliminated duplicate captions/links, upgraded Fig 2 rows to <code>&lt;th scope="row"&gt;</code>, removed sensory QR phrasing, added clickable <code>tel:</code>/<code>mailto:</code> links, confirmed <strong>0 axe violations &amp; 0 px reflow @ 320 px</strong>, and added AI pre-triage for all <strong>3/3</strong> Equal Access prompts (distinguishing false positives like <code>"Square"</code> in CAST’s street address and <code>"big"</code> in <code>"big news"</code>).</td>
           </tr>
           <tr>
             <th scope="row">Multimodal Rendered-PDF Vision QA</th>
-            <td class="old-cell">Not present &mdash; print pagination, orphan spills, and rendered-pixel vs. alt-text accuracy were unchecked visually.</td>
+            <td class="old-cell">Not present — print pagination, orphan spills, and rendered-pixel vs. alt-text accuracy were unchecked visually.</td>
             <td class="new-cell">Every exported PDF page is rendered to JPEG and visually audited against its declared alt text. Pass-1 Vision QA caught &amp; fixed a <strong>14-char YouTube URL spill onto p7</strong> on CAST (now 6/6 pp) and a <strong>3-line footer spill onto p5</strong> on USGS (now 4/4 pp).</td>
           </tr>
           <tr>
             <th scope="row">Honest Reporting &amp; Human Sign-Off Workflow</th>
             <td class="old-cell">Overclaiming <code>04-conformance-report-*</code> filename, no plain-English <em>What Was Fixed &amp; Why</em> narrative, no tailored Human Review Guide, and no standalone human Review Copy.</td>
-            <td class="new-cell">Renamed to honest <code>05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html</code> with Before &rarr; After narrative + Step-by-Step Human Review Guide, paired with unsigned <code>04_INTERACTIVE_REVIEW_COPY.html</code> (tamper-evident SHA-256 sign-off workflow).</td>
+            <td class="new-cell">Renamed to honest <code>05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html</code> with Before → After narrative + Step-by-Step Human Review Guide, paired with unsigned <code>04_INTERACTIVE_REVIEW_COPY.html</code> (tamper-evident SHA-256 sign-off workflow).</td>
           </tr>
         </tbody>
       </table>
@@ -251,7 +280,7 @@
 
   <section id="stress-tests" aria-labelledby="stress-heading">
     <h2 id="stress-heading">3. 9 Curated Real-World Public School Stress Tests (By Document Archetype)</h2>
-    <p>To show how the same pipeline holds up on messy real-world ADA Title II public-sector PDFs, we selected <strong>9 publicly posted Portland Public Schools (Maine) documents</strong> spanning four hard document archetypes (including clickable AcroForm PDF/UA-2 forms, 16:9 widescreen slide decks, and automated Arabic RTL checks). Every bundle opens directly in one click with its Original PDF, Remediated PDF/UA, Accessible HTML, Unsigned Review Copy, and Before &rarr; After Report.</p>
+    <p>To show how the same pipeline holds up on messy real-world ADA Title II public-sector PDFs, we selected <strong>9 publicly posted Portland Public Schools (Maine) documents</strong> spanning four hard document archetypes (including clickable AcroForm PDF/UA-2 forms, 16:9 widescreen slide decks, and automated Arabic RTL checks). Every bundle opens directly in one click with its Original PDF, Remediated PDF/UA, Accessible HTML, Unsigned Review Copy, and Before → After Report.</p>
 
     <nav class="cat-jump-nav" aria-label="Jump to document archetype">
       <a class="cat-jump-link" href="#arch-a"><span>A. Infographics &amp; Strategic Plans</span><span class="cat-count">2</span></a>
@@ -263,12 +292,12 @@
     <section id="arch-a" class="category-section" aria-labelledby="arch-a-heading">
       <div class="cat-header">
         <div>
-          <h3 id="arch-a-heading">Archetype A &mdash; Dense Infographics &amp; Multi-Photo Strategic Plans <span class="cat-badge">2 documents</span></h3>
+          <h3 id="arch-a-heading">Archetype A — Dense Infographics &amp; Multi-Photo Strategic Plans <span class="cat-badge">2 documents</span></h3>
           <p class="cat-desc">Heavily designed district publications combining multi-column visual stats, school directory tables, radial diagrams, and 10+ photographs converted to linear semantic reading order.</p>
         </div>
-        <a class="cat-top-link" href="#stress-tests">All archetypes &uarr;</a>
+        <a class="cat-top-link" href="#stress-tests">All archetypes ↑</a>
       </div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Archetype A — Dense Infographics and Multi-Photo Strategic Plans table">
+      <div class="table-wrap" data-scroll-label="Archetype A — Dense Infographics and Multi-Photo Strategic Plans table">
         <table>
           <caption class="sr-only">Archetype A — Dense Infographics and Multi-Photo Strategic Plans</caption>
           <thead>
@@ -280,16 +309,23 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr id="doc-03-pps-fast-facts-2025-26-infographic">
               <th scope="row">
-                <div class="doc-title">3. Portland Public Schools Fast Facts 2025&ndash;2026</div>
-                <div class="doc-cat">Dense Infographic &amp; Directories &middot; 2 pp &rarr; 6 pp UA-2 (5 pp UA-1) &middot; AI 100 &middot; axe 100 &middot; EA 92 (4/4 triaged) &middot; Vision QA (6/6 pp, 2/2 img)</div>
+                <div class="doc-title">3. Portland Public Schools Fast Facts 2025–2026</div>
+                <div class="doc-cat">Dense Infographic &amp; Directories · 2 pp → 6 pp UA-2 (5 pp UA-1) · AI 100 · axe 100 · EA 92 (4/4 triaged) · Vision QA (6/6 pp, 2/2 img)</div>
                 <div class="doc-hi">Untangled a heavily designed 2-page district factsheet (school directory tables, enrollment charts, multi-column callouts, district logos) into both clean <strong>PDF/UA-2</strong> (36,474 passed / 0 failed) and <strong>PDF/UA-1</strong> companions with 826/826 words matched (100% token recall).</div>
               </th>
               <td class="before-cell">2,474 failed checks (4 rules)</td>
               <td class="after-cell">UA-2: 0 failed (36,474 passed) + UA-1</td>
               <td class="links-cell">
                 <a class="pill primary" href="remediated_documents/03_pps_fast_facts_2025_26_infographic/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — PPS Fast Facts 2025-2026</span></a>
+        <a class="btn" href="remediated_documents/03_pps_fast_facts_2025_26_infographic/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — Portland Public Schools Fast Facts 2025–2026</span></a>
+        <a class="btn" href="remediated_documents/03_pps_fast_facts_2025_26_infographic/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — Portland Public Schools Fast Facts 2025–2026</span></a>
+        <a class="btn" href="remediated_documents/03_pps_fast_facts_2025_26_infographic/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — Portland Public Schools Fast Facts 2025–2026</span></a>
+        <a class="btn" href="remediated_documents/03_pps_fast_facts_2025_26_infographic/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — Portland Public Schools Fast Facts 2025–2026</span></a>
+        <a class="btn" href="remediated_documents/03_pps_fast_facts_2025_26_infographic/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — Portland Public Schools Fast Facts 2025–2026</span></a>
+        <a class="btn" href="remediated_documents/03_pps_fast_facts_2025_26_infographic/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — Portland Public Schools Fast Facts 2025–2026</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=03_pps_fast_facts_2025_26_infographic">Side-by-Side<span class="sr-only"> — Portland Public Schools Fast Facts 2025–2026</span></a>
                 <a class="pill" href="remediated_documents/03_pps_fast_facts_2025_26_infographic/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> — PPS Fast Facts 2025-2026</span></a>
                 <a class="pill" href="remediated_documents/03_pps_fast_facts_2025_26_infographic/02b_REMEDIATED_tagged_PDF_UA1.pdf">PDF/UA-1<span class="sr-only"> — PPS Fast Facts 2025-2026</span></a>
                 <a class="pill" href="remediated_documents/03_pps_fast_facts_2025_26_infographic/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — PPS Fast Facts 2025-2026</span></a>
@@ -297,16 +333,23 @@
                 <a class="pill accent" href="remediated_documents/03_pps_fast_facts_2025_26_infographic/04_INTERACTIVE_REVIEW_COPY.html">Unsigned Review Copy<span class="sr-only"> — PPS Fast Facts 2025-2026</span></a>
               </td>
             </tr>
-            <tr>
+            <tr id="doc-04-pps-strategic-plan-2024-29-10-photos-diagram">
               <th scope="row">
-                <div class="doc-title">4. Portland Public Schools&rsquo; Strategic Plan (2024&ndash;2029)</div>
-                <div class="doc-cat">Multi-Photo Strategic Plan &middot; 8 pp &rarr; 12 pp UA-2 (9 pp UA-1) &middot; 10 Photos &amp; Framework Diagram &middot; AI 100 &middot; axe 100 &middot; EA 90 (5/5 triaged) &middot; Vision QA PASS (12/12 pp, 10/10 img)</div>
+                <div class="doc-title">4. Portland Public Schools’ Strategic Plan (2024–2029)</div>
+                <div class="doc-cat">Multi-Photo Strategic Plan · 8 pp → 12 pp UA-2 (9 pp UA-1) · 10 Photos &amp; Framework Diagram · AI 100 · axe 100 · EA 90 (5/5 triaged) · Vision QA PASS (12/12 pp, 10/10 img)</div>
                 <div class="doc-hi">Remediated a multi-photo strategic framework with structured long descriptions and semantic headings; Multimodal Rendered-PDF Vision QA caught &amp; fixed swapped Superintendent/student photos and 3 orphaned headings across 12 rendered pages (1,297/1,299 words matched).</div>
               </th>
               <td class="before-cell">16 failed checks (6 rules)</td>
               <td class="after-cell">UA-2: 0 failed (20,266 passed) + UA-1</td>
               <td class="links-cell">
                 <a class="pill primary" href="remediated_documents/04_pps_strategic_plan_2024_29_10_photos_diagram/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — PPS Strategic Plan 2024-2029</span></a>
+        <a class="btn" href="remediated_documents/04_pps_strategic_plan_2024_29_10_photos_diagram/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — Portland Public Schools' Strategic Plan (2024–2029)</span></a>
+        <a class="btn" href="remediated_documents/04_pps_strategic_plan_2024_29_10_photos_diagram/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — Portland Public Schools' Strategic Plan (2024–2029)</span></a>
+        <a class="btn" href="remediated_documents/04_pps_strategic_plan_2024_29_10_photos_diagram/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — Portland Public Schools' Strategic Plan (2024–2029)</span></a>
+        <a class="btn" href="remediated_documents/04_pps_strategic_plan_2024_29_10_photos_diagram/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — Portland Public Schools' Strategic Plan (2024–2029)</span></a>
+        <a class="btn" href="remediated_documents/04_pps_strategic_plan_2024_29_10_photos_diagram/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — Portland Public Schools' Strategic Plan (2024–2029)</span></a>
+        <a class="btn" href="remediated_documents/04_pps_strategic_plan_2024_29_10_photos_diagram/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — Portland Public Schools' Strategic Plan (2024–2029)</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=04_pps_strategic_plan_2024_29_10_photos_diagram">Side-by-Side<span class="sr-only"> — Portland Public Schools' Strategic Plan (2024–2029)</span></a>
                 <a class="pill" href="remediated_documents/04_pps_strategic_plan_2024_29_10_photos_diagram/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> — PPS Strategic Plan 2024-2029</span></a>
                 <a class="pill" href="remediated_documents/04_pps_strategic_plan_2024_29_10_photos_diagram/02b_REMEDIATED_tagged_PDF_UA1.pdf">PDF/UA-1<span class="sr-only"> — PPS Strategic Plan 2024-2029</span></a>
                 <a class="pill" href="remediated_documents/04_pps_strategic_plan_2024_29_10_photos_diagram/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — PPS Strategic Plan 2024-2029</span></a>
@@ -322,12 +365,12 @@
     <section id="arch-b" class="category-section" aria-labelledby="arch-b-heading">
       <div class="cat-header">
         <div>
-          <h3 id="arch-b-heading">Archetype B &mdash; Complex Forms &amp; Color-Coded Calendars <span class="cat-badge">2 documents</span></h3>
+          <h3 id="arch-b-heading">Archetype B — Complex Forms &amp; Color-Coded Calendars <span class="cat-badge">2 documents</span></h3>
           <p class="cat-desc">Multi-section healthcare enrollment packets with HIPAA disclosures and dense color-coded annual school calendars that fail screen-reader and non-color perception out of the box.</p>
         </div>
-        <a class="cat-top-link" href="#stress-tests">All archetypes &uarr;</a>
+        <a class="cat-top-link" href="#stress-tests">All archetypes ↑</a>
       </div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Archetype B — Complex Forms and Color-Coded Calendars table">
+      <div class="table-wrap" data-scroll-label="Archetype B — Complex Forms and Color-Coded Calendars table">
         <table>
           <caption class="sr-only">Archetype B — Complex Forms and Color-Coded Calendars</caption>
           <thead>
@@ -339,33 +382,47 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr id="doc-05-pps-sbhc-student-health-enrollment-packet">
               <th scope="row">
                 <div class="doc-title">5. Greater Portland Health / PPS School-Based Health Center Enrollment Packet</div>
-                <div class="doc-cat">Interactive Clickable AcroForm PDF/UA-2 &middot; 71 Tagged Form Controls &middot; 6 pp &rarr; 7 pp UA-2 &middot; AI 100 &middot; axe 100 (0 px @ 320 px) &middot; EA 90 (5/5 triaged) &middot; Vision QA PASS (7/7 pp, 1/1 img)</div>
+                <div class="doc-cat">Interactive Clickable AcroForm PDF/UA-2 · 71 Tagged Form Controls · 6 pp → 7 pp UA-2 · AI 100 · axe 100 (0 px @ 320 px) · EA 90 (5/5 triaged) · Vision QA PASS (7/7 pp, 1/1 img)</div>
                 <div class="doc-hi">Untagged 6-page flat packet (welcome letter, HIPAA Notice, enrollment &amp; consent form, disclosure authorization, FAQ) rebuilt with 30 headings, semantic <code>&lt;fieldset&gt;</code>/<code>&lt;legend&gt;</code> groups, and <strong>71 live clickable AcroForm <code>/Widget</code> annotations</strong> tagged with <code>/S /Form</code> + <code>/OBJR</code> + <code>/TU</code> tooltips in the PDF/UA-2 tag tree (fillable directly in Acrobat, Edge, and Chrome).</div>
-                <div class="hold-tag">Honesty-gate token review noted: 2,998/3,046 (98.4%) &mdash; merged source-PDF form tokens flagged for human confirmation</div>
+                <div class="hold-tag">Honesty-gate token review noted: 2,998/3,046 (98.4%) — merged source-PDF form tokens flagged for human confirmation</div>
               </th>
               <td class="before-cell">3,778 failed checks (8 rules)</td>
               <td class="after-cell">UA-2 (71 AcroForm widgets): 0 failed (80,346 passed)</td>
               <td class="links-cell">
                 <a class="pill primary" href="remediated_documents/05_pps_sbhc_student_health_enrollment_packet/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — SBHC Student Health Enrollment Packet</span></a>
+        <a class="btn" href="remediated_documents/05_pps_sbhc_student_health_enrollment_packet/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — Greater Portland Health / Portland Public Schools School-Based Health Center Enrollment Packet</span></a>
+        <a class="btn" href="remediated_documents/05_pps_sbhc_student_health_enrollment_packet/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — Greater Portland Health / Portland Public Schools School-Based Health Center Enrollment Packet</span></a>
+        <a class="btn" href="remediated_documents/05_pps_sbhc_student_health_enrollment_packet/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — Greater Portland Health / Portland Public Schools School-Based Health Center Enrollment Packet</span></a>
+        <a class="btn" href="remediated_documents/05_pps_sbhc_student_health_enrollment_packet/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — Greater Portland Health / Portland Public Schools School-Based Health Center Enrollment Packet</span></a>
+        <a class="btn" href="remediated_documents/05_pps_sbhc_student_health_enrollment_packet/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — Greater Portland Health / Portland Public Schools School-Based Health Center Enrollment Packet</span></a>
+        <a class="btn" href="remediated_documents/05_pps_sbhc_student_health_enrollment_packet/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — Greater Portland Health / Portland Public Schools School-Based Health Center Enrollment Packet</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=05_pps_sbhc_student_health_enrollment_packet">Side-by-Side<span class="sr-only"> — Greater Portland Health / Portland Public Schools School-Based Health Center Enrollment Packet</span></a>
                 <a class="pill" href="remediated_documents/05_pps_sbhc_student_health_enrollment_packet/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> — SBHC Student Health Enrollment Packet</span></a>
                 <a class="pill" href="remediated_documents/05_pps_sbhc_student_health_enrollment_packet/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — SBHC Student Health Enrollment Packet</span></a>
                 <a class="pill" href="remediated_documents/05_pps_sbhc_student_health_enrollment_packet/03_REMEDIATED_accessible.html">Accessible HTML<span class="sr-only"> — SBHC Student Health Enrollment Packet</span></a>
                 <a class="pill accent" href="remediated_documents/05_pps_sbhc_student_health_enrollment_packet/04_INTERACTIVE_REVIEW_COPY.html">Unsigned Review Copy<span class="sr-only"> — SBHC Student Health Enrollment Packet</span></a>
               </td>
             </tr>
-            <tr>
+            <tr id="doc-06-pps-calendar-2025-2026">
               <th scope="row">
-                <div class="doc-title">6. Portland Public Schools 2025&ndash;2026 District School Year Calendar</div>
-                <div class="doc-cat">Dense Color-Coded Calendar Grid &middot; 1 pp &rarr; 3 pp UA-2 &middot; AI 100 &middot; axe 100 &middot; EA 98 (1/1 triaged) &middot; Vision QA PASS (3/3 pp, 1/1 img)</div>
-                <div class="doc-hi">Original 1-page calendar had 2,913 untagged page-content failures and relied on color fills alone; converted into scoped semantic month tables (<code>&lt;th scope="col"&gt;</code> Mon&ndash;Fri) pairing every color cue with explicit text legend codes. Vision QA caught &amp; fixed red border collapse on combined Holiday + District Closure (<code>HOL&middot;DC</code>) cells and tightened day/badge spacing.</div>
+                <div class="doc-title">6. Portland Public Schools 2025–2026 District School Year Calendar</div>
+                <div class="doc-cat">Dense Color-Coded Calendar Grid · 1 pp → 3 pp UA-2 · AI 100 · axe 100 · EA 98 (1/1 triaged) · Vision QA PASS (3/3 pp, 1/1 img)</div>
+                <div class="doc-hi">Original 1-page calendar had 2,913 untagged page-content failures and relied on color fills alone; converted into scoped semantic month tables (<code>&lt;th scope="col"&gt;</code> Mon–Fri) pairing every color cue with explicit text legend codes. Vision QA caught &amp; fixed red border collapse on combined Holiday + District Closure (<code>HOL·DC</code>) cells and tightened day/badge spacing.</div>
               </th>
               <td class="before-cell">2,920 failed checks (5 rules)</td>
               <td class="after-cell">UA-2: 0 failed (62,340 passed)</td>
               <td class="links-cell">
                 <a class="pill primary" href="remediated_documents/06_pps_calendar_2025_2026/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — PPS 2025-2026 District Calendar</span></a>
+        <a class="btn" href="remediated_documents/06_pps_calendar_2025_2026/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — Portland Public Schools 2025–2026 District School Year Calendar</span></a>
+        <a class="btn" href="remediated_documents/06_pps_calendar_2025_2026/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — Portland Public Schools 2025–2026 District School Year Calendar</span></a>
+        <a class="btn" href="remediated_documents/06_pps_calendar_2025_2026/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — Portland Public Schools 2025–2026 District School Year Calendar</span></a>
+        <a class="btn" href="remediated_documents/06_pps_calendar_2025_2026/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — Portland Public Schools 2025–2026 District School Year Calendar</span></a>
+        <a class="btn" href="remediated_documents/06_pps_calendar_2025_2026/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — Portland Public Schools 2025–2026 District School Year Calendar</span></a>
+        <a class="btn" href="remediated_documents/06_pps_calendar_2025_2026/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — Portland Public Schools 2025–2026 District School Year Calendar</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=06_pps_calendar_2025_2026">Side-by-Side<span class="sr-only"> — Portland Public Schools 2025–2026 District School Year Calendar</span></a>
                 <a class="pill" href="remediated_documents/06_pps_calendar_2025_2026/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> — PPS 2025-2026 District Calendar</span></a>
                 <a class="pill" href="remediated_documents/06_pps_calendar_2025_2026/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — PPS 2025-2026 District Calendar</span></a>
                 <a class="pill" href="remediated_documents/06_pps_calendar_2025_2026/03_REMEDIATED_accessible.html">Accessible HTML<span class="sr-only"> — PPS 2025-2026 District Calendar</span></a>
@@ -380,12 +437,12 @@
     <section id="arch-c" class="category-section" aria-labelledby="arch-c-heading">
       <div class="cat-header">
         <div>
-          <h3 id="arch-c-heading">Archetype C &mdash; Long Handbooks, Photo-Rich Profiles &amp; 16:9 Slide Decks <span class="cat-badge">3 documents</span></h3>
-          <p class="cat-desc">Multi-thousand-word family policy handbooks, 10-photo high school profiles, and a 19-slide widescreen presentation rebuilt using AlloFlow&rsquo;s 16:9 landscape slide-deck PDF/UA-2 preset.</p>
+          <h3 id="arch-c-heading">Archetype C — Long Handbooks, Photo-Rich Profiles &amp; 16:9 Slide Decks <span class="cat-badge">3 documents</span></h3>
+          <p class="cat-desc">Multi-thousand-word family policy handbooks, 10-photo high school profiles, and a 19-slide widescreen presentation rebuilt using AlloFlow’s 16:9 landscape slide-deck PDF/UA-2 preset.</p>
         </div>
-        <a class="cat-top-link" href="#stress-tests">All archetypes &uarr;</a>
+        <a class="cat-top-link" href="#stress-tests">All archetypes ↑</a>
       </div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Archetype C — Long Handbooks and Photo-Rich School Profiles table">
+      <div class="table-wrap" data-scroll-label="Archetype C — Long Handbooks and Photo-Rich School Profiles table">
         <table>
           <caption class="sr-only">Archetype C — Long Handbooks and Photo-Rich School Profiles</caption>
           <thead>
@@ -397,49 +454,70 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr id="doc-07-rowe-family-handbook-2025-26">
               <th scope="row">
-                <div class="doc-title">7. Amanda C. Rowe Elementary Family Handbook 2025&ndash;26</div>
-                <div class="doc-cat">Long School Handbook &middot; 15 pp &rarr; 15 pp UA-1 &middot; 4,823/4,823 words (100%) &middot; AI 100 (3/3 chunks) &middot; axe 100 &middot; EA 96 (2/2 triaged) &middot; Vision QA (12/15 pp, 3/3 img)</div>
+                <div class="doc-title">7. Amanda C. Rowe Elementary Family Handbook 2025–26</div>
+                <div class="doc-cat">Long School Handbook · 15 pp → 15 pp UA-1 · 4,823/4,823 words (100%) · AI 100 (3/3 chunks) · axe 100 · EA 96 (2/2 triaged) · Vision QA (12/15 pp, 3/3 img)</div>
                 <div class="doc-hi">Fixed broken heading hierarchy, 63 missing alt-text instances, and 79 untagged page-content blocks across 15 pages into a 230,630-check PDF/UA-1 handbook with 100% word recall. Semantic &amp; visual review also surfaced a source cover ZIP code typo (<code>04032</code> vs <code>04102</code>) and a blank coordinator name in the original file for human editors to confirm.</div>
               </th>
               <td class="before-cell">210 failed checks (6 rules)</td>
               <td class="after-cell">UA-1: 0 failed (230,630 passed)</td>
               <td class="links-cell">
                 <a class="pill primary" href="remediated_documents/07_rowe_family_handbook_2025_26/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — Rowe Elementary Family Handbook 2025-26</span></a>
+        <a class="btn" href="remediated_documents/07_rowe_family_handbook_2025_26/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — Amanda C. Rowe Elementary Family Handbook 2025–26</span></a>
+        <a class="btn" href="remediated_documents/07_rowe_family_handbook_2025_26/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — Amanda C. Rowe Elementary Family Handbook 2025–26</span></a>
+        <a class="btn" href="remediated_documents/07_rowe_family_handbook_2025_26/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — Amanda C. Rowe Elementary Family Handbook 2025–26</span></a>
+        <a class="btn" href="remediated_documents/07_rowe_family_handbook_2025_26/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — Amanda C. Rowe Elementary Family Handbook 2025–26</span></a>
+        <a class="btn" href="remediated_documents/07_rowe_family_handbook_2025_26/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — Amanda C. Rowe Elementary Family Handbook 2025–26</span></a>
+        <a class="btn" href="remediated_documents/07_rowe_family_handbook_2025_26/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — Amanda C. Rowe Elementary Family Handbook 2025–26</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=07_rowe_family_handbook_2025_26">Side-by-Side<span class="sr-only"> — Amanda C. Rowe Elementary Family Handbook 2025–26</span></a>
                 <a class="pill" href="remediated_documents/07_rowe_family_handbook_2025_26/02_REMEDIATED_tagged_PDF_UA1.pdf">PDF/UA-1<span class="sr-only"> — Rowe Elementary Family Handbook 2025-26</span></a>
                 <a class="pill" href="remediated_documents/07_rowe_family_handbook_2025_26/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — Rowe Elementary Family Handbook 2025-26</span></a>
                 <a class="pill" href="remediated_documents/07_rowe_family_handbook_2025_26/03_REMEDIATED_accessible.html">Accessible HTML<span class="sr-only"> — Rowe Elementary Family Handbook 2025-26</span></a>
                 <a class="pill accent" href="remediated_documents/07_rowe_family_handbook_2025_26/04_INTERACTIVE_REVIEW_COPY.html">Unsigned Review Copy<span class="sr-only"> — Rowe Elementary Family Handbook 2025-26</span></a>
               </td>
             </tr>
-            <tr>
+            <tr id="doc-08-deering-high-school-profile-2026-27">
               <th scope="row">
-                <div class="doc-title">8. Deering High School Profile 2026&ndash;27</div>
-                <div class="doc-cat">Photo-Rich School Profile &middot; 4 pp &rarr; 7 pp UA-2 &middot; 10 Photos + Data Tables &middot; AI 100 &middot; axe 100 (0 px @ 320 px) &middot; EA 90 (5/5 triaged) &middot; Vision QA PASS (7/7 pp, 10/10 img)</div>
+                <div class="doc-title">8. Deering High School Profile 2026–27</div>
+                <div class="doc-cat">Photo-Rich School Profile · 4 pp → 7 pp UA-2 · 10 Photos + Data Tables · AI 100 · axe 100 (0 px @ 320 px) · EA 90 (5/5 triaged) · Vision QA PASS (7/7 pp, 10/10 img)</div>
                 <div class="doc-hi">Eliminated 95 non-structure destinations and 32 missing alt-text failures; rebuilt 2026 Grade Scale, SAT, Demographics, Postsecondary Plans, and Race/Ethnicity data tables with proper headers. Vision QA caught &amp; fixed mural and National Honor Society banner cropping by enforcing uncropped <code>object-fit: contain</code> framing across all 10 verified school figures.</div>
-                <div class="hold-tag">Honesty-gate token review noted: 1,085/1,090 (99.5%) &mdash; 5 decorative graphic logo fragments (&ldquo;e&rdquo;, &ldquo;rrr&rdquo;, &ldquo;ii&rdquo;) flagged for confirmation</div>
+                <div class="hold-tag">Honesty-gate token review noted: 1,085/1,090 (99.5%) — 5 decorative graphic logo fragments (“e”, “rrr”, “ii”) flagged for confirmation</div>
               </th>
               <td class="before-cell">130 failed checks (5 rules)</td>
               <td class="after-cell">UA-2: 0 failed (50,621 passed)</td>
               <td class="links-cell">
                 <a class="pill primary" href="remediated_documents/08_deering_high_school_profile_2026_27/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — Deering High School Profile 2026-27</span></a>
+        <a class="btn" href="remediated_documents/08_deering_high_school_profile_2026_27/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — Deering High School Profile 2026-27 (Portland Public Schools, Maine)</span></a>
+        <a class="btn" href="remediated_documents/08_deering_high_school_profile_2026_27/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — Deering High School Profile 2026-27 (Portland Public Schools, Maine)</span></a>
+        <a class="btn" href="remediated_documents/08_deering_high_school_profile_2026_27/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — Deering High School Profile 2026-27 (Portland Public Schools, Maine)</span></a>
+        <a class="btn" href="remediated_documents/08_deering_high_school_profile_2026_27/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — Deering High School Profile 2026-27 (Portland Public Schools, Maine)</span></a>
+        <a class="btn" href="remediated_documents/08_deering_high_school_profile_2026_27/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — Deering High School Profile 2026-27 (Portland Public Schools, Maine)</span></a>
+        <a class="btn" href="remediated_documents/08_deering_high_school_profile_2026_27/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — Deering High School Profile 2026-27 (Portland Public Schools, Maine)</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=08_deering_high_school_profile_2026_27">Side-by-Side<span class="sr-only"> — Deering High School Profile 2026-27 (Portland Public Schools, Maine)</span></a>
                 <a class="pill" href="remediated_documents/08_deering_high_school_profile_2026_27/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> — Deering High School Profile 2026-27</span></a>
                 <a class="pill" href="remediated_documents/08_deering_high_school_profile_2026_27/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — Deering High School Profile 2026-27</span></a>
                 <a class="pill" href="remediated_documents/08_deering_high_school_profile_2026_27/03_REMEDIATED_accessible.html">Accessible HTML<span class="sr-only"> — Deering High School Profile 2026-27</span></a>
                 <a class="pill accent" href="remediated_documents/08_deering_high_school_profile_2026_27/04_INTERACTIVE_REVIEW_COPY.html">Unsigned Review Copy<span class="sr-only"> — Deering High School Profile 2026-27</span></a>
               </td>
             </tr>
-            <tr>
+            <tr id="doc-11-pps-prek-parent-u-16x9-slides">
               <th scope="row">
                 <div class="doc-title">11. PPS Pre-Kindergarten Program &amp; Application Process (19-Slide Deck)</div>
-                <div class="doc-cat">16:9 Widescreen Slide-Deck PDF/UA-2 (960&times;540 pt) &middot; 19 pp &rarr; 21 slides &middot; AI 100 &middot; axe 100 (0 px @ 320 px) &middot; EA 94 &middot; Vision QA PASS (12/19 stratified + final slide verified)</div>
-                <div class="doc-hi">Google Slides presentation with 956 baseline failures and a dangling <code>/Outlines</code> xref rebuilt with AlloFlow&rsquo;s <strong>16:9 landscape slide-deck preset</strong> (widescreen framed slide cards, cover slide, 2-column navigable Presentation Contents slide, scoped daily schedule table, zero orphan footer page) while keeping the HTML companion 100% reflowable at 320 px.</div>
+                <div class="doc-cat">16:9 Widescreen Slide-Deck PDF/UA-2 (960×540 pt) · 19 pp → 21 slides · AI 100 · axe 100 (0 px @ 320 px) · EA 94 · Vision QA PASS (12/19 stratified + final slide verified)</div>
+                <div class="doc-hi">Google Slides presentation with 956 baseline failures and a dangling <code>/Outlines</code> xref rebuilt with AlloFlow’s <strong>16:9 landscape slide-deck preset</strong> (widescreen framed slide cards, cover slide, 2-column navigable Presentation Contents slide, scoped daily schedule table, zero orphan footer page) while keeping the HTML companion 100% reflowable at 320 px.</div>
               </th>
               <td class="before-cell">956 failed checks (7 rules)</td>
               <td class="after-cell">UA-2 (16:9 Slides): 0 failed (60,577 passed)</td>
               <td class="links-cell">
                 <a class="pill primary" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — PPS Pre-K 19-Slide Deck</span></a>
+        <a class="btn" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — Pre-Kindergarten Program and Application Process (Portland Public Schools, January 8, 2025)</span></a>
+        <a class="btn" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — Pre-Kindergarten Program and Application Process (Portland Public Schools, January 8, 2025)</span></a>
+        <a class="btn" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — Pre-Kindergarten Program and Application Process (Portland Public Schools, January 8, 2025)</span></a>
+        <a class="btn" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — Pre-Kindergarten Program and Application Process (Portland Public Schools, January 8, 2025)</span></a>
+        <a class="btn" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — Pre-Kindergarten Program and Application Process (Portland Public Schools, January 8, 2025)</span></a>
+        <a class="btn" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — Pre-Kindergarten Program and Application Process (Portland Public Schools, January 8, 2025)</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=11_pps_prek_parent_u_16x9_slides">Side-by-Side<span class="sr-only"> — Pre-Kindergarten Program and Application Process (Portland Public Schools, January 8, 2025)</span></a>
                 <a class="pill" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">16:9 Slides PDF/UA-2<span class="sr-only"> — PPS Pre-K 19-Slide Deck</span></a>
                 <a class="pill" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — PPS Pre-K 19-Slide Deck</span></a>
                 <a class="pill" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/03_REMEDIATED_accessible.html">Accessible HTML<span class="sr-only"> — PPS Pre-K 19-Slide Deck</span></a>
@@ -454,12 +532,12 @@
     <section id="arch-d" class="category-section" aria-labelledby="arch-d-heading">
       <div class="cat-header">
         <div>
-          <h3 id="arch-d-heading">Archetype D &mdash; Right-to-Left (Arabic RTL) &amp; Multilingual Family Guides <span class="cat-badge">2 documents</span></h3>
+          <h3 id="arch-d-heading">Archetype D — Right-to-Left (Arabic RTL) &amp; Multilingual Family Guides <span class="cat-badge">2 documents</span></h3>
           <p class="cat-desc">Real translated Title IA parent brochures testing true right-to-left Arabic layout, BiDi-isolated English/URLs/phone numbers, BCP-47 language tagging, and clipped source text recovery.</p>
         </div>
-        <a class="cat-top-link" href="#stress-tests">All archetypes &uarr;</a>
+        <a class="cat-top-link" href="#stress-tests">All archetypes ↑</a>
       </div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Archetype D — Right-to-Left Arabic RTL and Multilingual Family Guides table">
+      <div class="table-wrap" data-scroll-label="Archetype D — Right-to-Left Arabic RTL and Multilingual Family Guides table">
         <table>
           <caption class="sr-only">Archetype D — Right-to-Left Arabic RTL and Multilingual Family Guides</caption>
           <thead>
@@ -471,32 +549,46 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr id="doc-09-pps-title1-parent-brochure-arabic-rtl">
               <th scope="row">
-                <div class="doc-title">9. PPS Title IA Parent Brochure &mdash; Arabic RTL (<code>lang="ar" dir="rtl"</code>)</div>
-                <div class="doc-cat">Arabic RTL + BiDi English Footer &middot; 2 pp &rarr; 2 pp UA-2 &middot; 699/699 tokens (100%) &middot; AI 100 &middot; axe 100 (0 px @ 320 px) &middot; EA 92 (4/4 triaged) &middot; Vision QA PASS (2/2 pp, 4/4 img)</div>
-                <div class="doc-hi">Fixed malformed PDF <code>StructTreeRoot</code> (11 failing rules) into genuine mirrored right-to-left Arabic typography and a 7-school RTL directory table (restoring Riverton Community School&rsquo;s clipped address), verified by automated Arabic RTL checks (NFKC Presentation-Form shaping repair, <code>dir="rtl"</code>, BiDi-isolated LTR URLs/phone numbers, and native Arabic alt text for all 4 figures).</div>
+                <div class="doc-title">9. PPS Title IA Parent Brochure — Arabic RTL (<code>lang="ar" dir="rtl"</code>)</div>
+                <div class="doc-cat">Arabic RTL + BiDi English Footer · 2 pp → 2 pp UA-2 · 699/699 tokens (100%) · AI 100 · axe 100 (0 px @ 320 px) · EA 92 (4/4 triaged) · Vision QA PASS (2/2 pp, 4/4 img)</div>
+                <div class="doc-hi">Fixed malformed PDF <code>StructTreeRoot</code> (11 failing rules) into genuine mirrored right-to-left Arabic typography and a 7-school RTL directory table (restoring Riverton Community School’s clipped address), verified by automated Arabic RTL checks (NFKC Presentation-Form shaping repair, <code>dir="rtl"</code>, BiDi-isolated LTR URLs/phone numbers, and native Arabic alt text for all 4 figures).</div>
               </th>
               <td class="before-cell">38 failed checks (11 rules)</td>
               <td class="after-cell">UA-2: 0 failed (21,482 passed)</td>
               <td class="links-cell">
                 <a class="pill primary" href="remediated_documents/09_pps_title1_parent_brochure_arabic_rtl/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — PPS Title IA Parent Brochure Arabic RTL</span></a>
+        <a class="btn" href="remediated_documents/09_pps_title1_parent_brochure_arabic_rtl/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — دليل الوالدين — Title IA: A Parent’s Guide (مدارس بورتلاند العامة)</span></a>
+        <a class="btn" href="remediated_documents/09_pps_title1_parent_brochure_arabic_rtl/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — دليل الوالدين — Title IA: A Parent’s Guide (مدارس بورتلاند العامة)</span></a>
+        <a class="btn" href="remediated_documents/09_pps_title1_parent_brochure_arabic_rtl/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — دليل الوالدين — Title IA: A Parent’s Guide (مدارس بورتلاند العامة)</span></a>
+        <a class="btn" href="remediated_documents/09_pps_title1_parent_brochure_arabic_rtl/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — دليل الوالدين — Title IA: A Parent’s Guide (مدارس بورتلاند العامة)</span></a>
+        <a class="btn" href="remediated_documents/09_pps_title1_parent_brochure_arabic_rtl/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — دليل الوالدين — Title IA: A Parent’s Guide (مدارس بورتلاند العامة)</span></a>
+        <a class="btn" href="remediated_documents/09_pps_title1_parent_brochure_arabic_rtl/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — دليل الوالدين — Title IA: A Parent’s Guide (مدارس بورتلاند العامة)</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=09_pps_title1_parent_brochure_arabic_rtl">Side-by-Side<span class="sr-only"> — دليل الوالدين — Title IA: A Parent’s Guide (مدارس بورتلاند العامة)</span></a>
                 <a class="pill" href="remediated_documents/09_pps_title1_parent_brochure_arabic_rtl/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> — PPS Title IA Parent Brochure Arabic RTL</span></a>
                 <a class="pill" href="remediated_documents/09_pps_title1_parent_brochure_arabic_rtl/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — PPS Title IA Parent Brochure Arabic RTL</span></a>
                 <a class="pill" href="remediated_documents/09_pps_title1_parent_brochure_arabic_rtl/03_REMEDIATED_accessible.html">Accessible HTML<span class="sr-only"> — PPS Title IA Parent Brochure Arabic RTL</span></a>
                 <a class="pill accent" href="remediated_documents/09_pps_title1_parent_brochure_arabic_rtl/04_INTERACTIVE_REVIEW_COPY.html">Unsigned Review Copy<span class="sr-only"> — PPS Title IA Parent Brochure Arabic RTL</span></a>
               </td>
             </tr>
-            <tr>
+            <tr id="doc-10-pps-title1-parent-brochure-spanish">
               <th scope="row">
-                <div class="doc-title">10. PPS Title IA Parent Brochure &mdash; Spanish (<code>lang="es"</code>)</div>
-                <div class="doc-cat">Spanish Family Brochure &middot; 2 pp &rarr; 2 pp UA-2 &middot; 450/450 tokens (100%) &middot; AI 100 &middot; axe 100 (0 px @ 320 px) &middot; EA 94 (3/3 triaged) &middot; Vision QA PASS (2/2 pp, 4/4 img)</div>
+                <div class="doc-title">10. PPS Title IA Parent Brochure — Spanish (<code>lang="es"</code>)</div>
+                <div class="doc-cat">Spanish Family Brochure · 2 pp → 2 pp UA-2 · 450/450 tokens (100%) · AI 100 · axe 100 (0 px @ 320 px) · EA 94 (3/3 triaged) · Vision QA PASS (2/2 pp, 4/4 img)</div>
                 <div class="doc-hi">Remediated an untagged Spanish brochure (352 untagged content blocks, missing <code>MarkInfo</code> and XMP title) into a crisp 2-page PDF/UA-2 and WCAG 2.2 AA HTML companion with native Spanish alt texts for all 4 images and restored Riverton Community School address clipped in the original print layout.</div>
               </th>
               <td class="before-cell">359 failed checks (7 rules)</td>
               <td class="after-cell">UA-2: 0 failed (18,575 passed)</td>
               <td class="links-cell">
                 <a class="pill primary" href="remediated_documents/10_pps_title1_parent_brochure_spanish/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — PPS Title IA Parent Brochure Spanish</span></a>
+        <a class="btn" href="remediated_documents/10_pps_title1_parent_brochure_spanish/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — PPS Title IA Parent Brochure — Spanish (Título IA: Guía para padres)</span></a>
+        <a class="btn" href="remediated_documents/10_pps_title1_parent_brochure_spanish/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — PPS Title IA Parent Brochure — Spanish (Título IA: Guía para padres)</span></a>
+        <a class="btn" href="remediated_documents/10_pps_title1_parent_brochure_spanish/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — PPS Title IA Parent Brochure — Spanish (Título IA: Guía para padres)</span></a>
+        <a class="btn" href="remediated_documents/10_pps_title1_parent_brochure_spanish/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — PPS Title IA Parent Brochure — Spanish (Título IA: Guía para padres)</span></a>
+        <a class="btn" href="remediated_documents/10_pps_title1_parent_brochure_spanish/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — PPS Title IA Parent Brochure — Spanish (Título IA: Guía para padres)</span></a>
+        <a class="btn" href="remediated_documents/10_pps_title1_parent_brochure_spanish/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — PPS Title IA Parent Brochure — Spanish (Título IA: Guía para padres)</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=10_pps_title1_parent_brochure_spanish">Side-by-Side<span class="sr-only"> — PPS Title IA Parent Brochure — Spanish (Título IA: Guía para padres)</span></a>
                 <a class="pill" href="remediated_documents/10_pps_title1_parent_brochure_spanish/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> — PPS Title IA Parent Brochure Spanish</span></a>
                 <a class="pill" href="remediated_documents/10_pps_title1_parent_brochure_spanish/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — PPS Title IA Parent Brochure Spanish</span></a>
                 <a class="pill" href="remediated_documents/10_pps_title1_parent_brochure_spanish/03_REMEDIATED_accessible.html">Accessible HTML<span class="sr-only"> — PPS Title IA Parent Brochure Spanish</span></a>
@@ -511,7 +603,7 @@
 
   <section id="architecture" aria-labelledby="arch-heading">
     <h2 id="arch-heading">4. Deque-Friendly Verification &amp; Honest-Claims Architecture</h2>
-    <p>Because your team at Deque&rsquo;s Document Center of Excellence knows the exact limits of automated checkers, here is how AlloFlow separates machine checks, semantic review, visual QA, and human attestation across all 11 documents:</p>
+    <p>Because your team at Deque’s Document Center of Excellence knows the exact limits of automated checkers, here is how AlloFlow separates machine checks, semantic review, visual QA, and human attestation across all 11 documents:</p>
 
     <div class="steps-grid" aria-label="How to inspect any document in three steps">
       <div class="step-card">
@@ -543,7 +635,7 @@
       </div>
       <div class="arch-card">
         <h3>Tamper-Evident Human Sign-Off</h3>
-        <p>Automated checks never certify legal compliance. Reports bind verification results to the exact HTML <strong>SHA-256 digest</strong>, omit any premature &ldquo;Reviewed by a person&rdquo; stamp, and ship with a standalone <code>04_INTERACTIVE_REVIEW_COPY.html</code> so an accessibility specialist or author owns final sign-off.</p>
+        <p>Automated checks never certify legal compliance. Reports bind verification results to the exact HTML <strong>SHA-256 digest</strong>, omit any premature “Reviewed by a person” stamp, and ship with a standalone <code>04_INTERACTIVE_REVIEW_COPY.html</code> so an accessibility specialist or author owns final sign-off.</p>
       </div>
     </div>
   </section>
@@ -551,9 +643,10 @@
 
 <footer>
   <div class="inner">
-    <p><strong>AlloFlow 11-Document Accessibility Showcase for Kyle Paciello, ADS (Deque Systems)</strong> &middot; Updated December 14, 2026 &middot; Strict zero-JS dashboard (<code>script-src 'none'</code>) &middot; Zero JSON files.</p>
+    <p><strong>AlloFlow 11-Document Accessibility Showcase for Kyle Paciello, ADS (Deque Systems)</strong> · Updated December 14, 2026 · Strict zero-JS dashboard (<code>script-src 'none'</code>) · Zero JSON files.</p>
     <p><strong>Hosted Online or Local Folder:</strong> Both <code>index.html</code> (for clean static web hosting) and an identical <code>00_START_HERE.html</code> (for offline folder browsing) are included in the package root. All outputs are unsigned drafts prepared for practitioner inspection; automated validation verifies machine-checkable PDF/UA and WCAG 2.2 AA rules only and does not constitute formal conformance certification.</p>
   </div>
 </footer>
-</body>
-</html>
+
+
+</body></html>

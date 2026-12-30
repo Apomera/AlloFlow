@@ -6,6 +6,7 @@
 // Reference values are textbook table values (t, chi-square, F, z at alpha .05).
 // STATSLAB_VISUALS_SRC points the suite at another copy (fail-first against start.js).
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { React, ReactDOMClient, loadTool, renderTool, resetStemLab, makeCtx } from './helpers/stem_widgets_smoke_harness.js';
 
 const SRC_PATH = process.env.STATSLAB_VISUALS_SRC || 'stem_lab/stem_tool_statslab.js';
@@ -210,7 +211,7 @@ describe('results screen shows the pictures', () => {
     expect(html).toContain('data-sl-stat="' + String(r.t) + '"');
     expect(html).toContain('data-sl-null-verdict="' + (m.pModel < 0.05 ? 'past' : 'inside') + '"');
     // Text inside the new pictures is 13 px in a 340-wide viewBox (12 px or more on a 390 px phone).
-    const fig = html.slice(html.indexOf('data-sl-fig="null-dist"'), html.indexOf('</svg>', html.indexOf('data-sl-fig="null-dist"')));
+    const fig = sliceBetween(html, 'data-sl-fig="null-dist"', '</svg>');
     expect(fig).toContain('viewBox="0 0 340 ');
     (fig.match(/font-size="([\d.]+)"/g) || []).forEach((f) => expect(Number(f.replace(/[^\d.]/g, ''))).toBeGreaterThanOrEqual(13));
   });
@@ -329,7 +330,7 @@ describe('first screen: every sample card shows a small picture of its own data'
     expect(thumbs.length).toBe(11);
     thumbs.forEach((t) => expect(t).toContain('aria-hidden="true"'));
     // The memory card's two rows hold one dot per value (15 + 15) and one mean mark per row.
-    const first = html.slice(html.indexOf('data-sl-thumb="rows"'), html.indexOf('</svg>', html.indexOf('data-sl-thumb="rows"')));
+    const first = sliceBetween(html, 'data-sl-thumb="rows"', '</svg>');
     expect((first.match(/<circle/g) || []).length).toBe(30);
     expect((first.match(/<line/g) || []).length).toBe(2);
   });

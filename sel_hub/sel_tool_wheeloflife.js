@@ -95,6 +95,7 @@
     color: 'amber',
     category: 'self-awareness',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _wlT = (ctx && ctx.theme) || {};
       var _wlHC = !!_wlT.isContrast, _wlL = !_wlHC && !_wlT.isDark;
@@ -216,7 +217,7 @@
             } catch (_) {}
           }, 0);
         }
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Wheel of Life sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.wheeloflife.a11y_wheel_of_life_sections', "Wheel of Life sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -265,7 +266,7 @@
               h('h3', { style: { margin: '0 0 8px', color: _wlFg('#fde68a'), fontSize: 18 } }, 'Your Wheel is empty'),
               h('p', { style: { margin: '0 0 14px', color: _wlFg('#cbd5e1'), fontSize: 13.5, lineHeight: 1.65 } },
                 'Rate each of the 8 life domains from 1 (very thin) to 10 (very full). The shape of your wheel will show you where life is rich and where it is hungry right now. There are no right answers.'),
-              h('button', { type: 'button', onClick: function() { goto('rate'); }, 'aria-label': 'Start rating',
+              h('button', { type: 'button', onClick: function() { goto('rate'); }, 'aria-label': __alloT('sel.wheeloflife.a11y_start_rating', "Start rating"),
                 style: { padding: '10px 22px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: _wlHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _wlHC ? '#000000' : 'linear-gradient(135deg, #92400e 0%, #b45309 100%)', color: _wlFg('#fff'), fontWeight: 800, fontSize: 14 } },
                 '+ Start rating')
             ),
@@ -370,7 +371,7 @@
             )
           ),
 
-          h('section', { 'aria-label': 'Wheel shape at a glance', style: { padding: 14, borderRadius: 12, background: _wlHC ? '#000000' : 'linear-gradient(135deg, rgba(245,158,11,0.13), rgba(99,102,241,0.10))', border: '1px solid ' + (_wlHC ? '#ffff00' : 'rgba(245,158,11,0.30)'), marginBottom: 12 } },
+          h('section', { 'aria-label': __alloT('sel.wheeloflife.a11y_wheel_shape_at_a_glance', "Wheel shape at a glance"), style: { padding: 14, borderRadius: 12, background: _wlHC ? '#000000' : 'linear-gradient(135deg, rgba(245,158,11,0.13), rgba(99,102,241,0.10))', border: '1px solid ' + (_wlHC ? '#ffff00' : 'rgba(245,158,11,0.30)'), marginBottom: 12 } },
             h('div', { style: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 10 } },
               h('div', null,
                 h('div', { style: { color: _wlFg('#fcd34d'), fontSize: 13.5, fontWeight: 900, marginBottom: 2 } }, 'Shape at a glance'),
@@ -417,12 +418,12 @@
           ),
 
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('rate'); }, 'aria-label': 'Adjust ratings',
+            h('button', { type: 'button', onClick: function() { goto('rate'); }, 'aria-label': __alloT('sel.wheeloflife.a11y_adjust_ratings', "Adjust ratings"),
               style: { padding: '10px 20px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: _wlHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _wlHC ? '#000000' : 'linear-gradient(135deg, #92400e 0%, #b45309 100%)', color: _wlFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '✏️ Adjust ratings'),
-            h('button', { type: 'button', onClick: function() { goto('reflect'); }, 'aria-label': 'Reflect',
+            h('button', { type: 'button', onClick: function() { goto('reflect'); }, 'aria-label': __alloT('sel.wheeloflife.a11y_reflect', "Reflect"),
               style: { padding: '10px 20px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: '1px solid ' + _wlBd('#475569'), background: _wlBg('#1e293b'), color: _wlFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '💭 Reflect'),
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.wheeloflife.a11y_print', "Print"),
               style: { padding: '10px 20px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 10, border: '1px solid ' + _wlBd('#475569'), background: _wlBg('#1e293b'), color: _wlFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🖨 Print')
           ),
           softPointer()
@@ -497,7 +498,7 @@
               ),
               h('label', { htmlFor: noteId, style: { display: 'block', fontSize: 11, color: _wlFg('#94a3b8'), fontWeight: 700, marginBottom: 4 } }, 'Note (optional)'),
               h('textarea', { id: noteId, value: note,
-                placeholder: 'What is true about this area right now? Why this number?',
+                placeholder: __alloT('sel.wheeloflife.a11y_what_is_true_about_this_area_right_now_why_this_number', "What is true about this area right now? Why this number?"),
                 onChange: function(e) { setNote(dom.id, e.target.value); },
                 onBlur: function(e) { scanWheelText(e.target.value); },
                 style: { width: '100%', boxSizing: 'border-box', minHeight: 50, padding: 8, borderRadius: 6, border: '1px solid #334155', background: _wlBg('#1e293b'), color: _wlFg('#e2e8f0'), fontSize: 12.5, fontFamily: 'inherit', lineHeight: 1.55, resize: 'vertical' } })
@@ -517,7 +518,7 @@
           return h('div', null,
             h('div', { style: { padding: 20, borderRadius: 12, background: _wlBg('#0f172a'), border: '1px solid #1e293b', textAlign: 'center' } },
               h('div', { style: { color: _wlFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'Rate at least a few domains first'),
-              h('button', { type: 'button', onClick: function() { goto('rate'); }, 'aria-label': 'Go to rate',
+              h('button', { type: 'button', onClick: function() { goto('rate'); }, 'aria-label': __alloT('sel.wheeloflife.a11y_go_to_rate', "Go to rate"),
                 style: { marginTop: 12, padding: '10px 16px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _wlBd('#f59e0b'), background: _wlHC ? '#000000' : 'rgba(245,158,11,0.18)', color: _wlFg('#fde68a'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Rate')
             )
           );
@@ -564,12 +565,12 @@
               'A low score is not a moral judgment. Sometimes a domain is intentionally thin right now (you are pouring into work for a season, or family is intense and there is no room for romance). The question worth sitting with: which of these would you actually want to move from a 3 to a 5 in the next month? Only one. Pick one.')
           ),
 
-          h('section', { 'aria-label': 'One small move builder', style: { padding: 15, borderRadius: 12, background: _wlHC ? '#000000' : 'linear-gradient(135deg, rgba(99,102,241,0.14), rgba(245,158,11,0.08))', border: '1px solid ' + (_wlHC ? '#ffff00' : 'rgba(99,102,241,0.34)'), marginBottom: 10 } },
+          h('section', { 'aria-label': __alloT('sel.wheeloflife.a11y_one_small_move_builder', "One small move builder"), style: { padding: 15, borderRadius: 12, background: _wlHC ? '#000000' : 'linear-gradient(135deg, rgba(99,102,241,0.14), rgba(245,158,11,0.08))', border: '1px solid ' + (_wlHC ? '#ffff00' : 'rgba(99,102,241,0.34)'), marginBottom: 10 } },
             h('div', { style: { marginBottom: 10 } },
               h('div', { style: { fontSize: 14, color: _wlFg('#c7d2fe'), fontWeight: 900, marginBottom: 3 } }, '🎯 Choose one area—not every area'),
               h('div', { style: { fontSize: 11.5, color: _wlFg('#cbd5e1'), lineHeight: 1.5 } }, 'Pick the area you actually want to support this week. A low number does not automatically need fixing.')
             ),
-            h('div', { role: 'group', 'aria-label': 'Choose one focus domain', style: { display: 'flex', flexWrap: 'wrap', gap: 7, marginBottom: selectedFocus ? 12 : 0 } },
+            h('div', { role: 'group', 'aria-label': __alloT('sel.wheeloflife.a11y_choose_one_focus_domain', "Choose one focus domain"), style: { display: 'flex', flexWrap: 'wrap', gap: 7, marginBottom: selectedFocus ? 12 : 0 } },
               focusChoices.map(function(dom) {
                 var selected = selectedFocus && selectedFocus.id === dom.id;
                 var color = _wlDomain(dom.color);
@@ -582,13 +583,13 @@
             selectedFocus ? h('div', { style: { padding: 12, borderRadius: 10, background: _wlBg('#0f172a'), borderLeft: '3px solid ' + _wlDomain(selectedFocus.color) } },
               h('label', { htmlFor: 'wol-next-step', style: { display: 'block', color: _wlInk(_wlDomain(selectedFocus.color)), fontSize: 12.5, fontWeight: 900, marginBottom: 5 } }, selectedFocus.icon + ' One small move for ' + selectedFocus.label),
               h('textarea', { id: 'wol-next-step', value: rawNextStep, onChange: function(e) { setNextStep(e.target.value); }, onBlur: function(e) { scanWheelText(e.target.value); }, maxLength: 180,
-                placeholder: 'Example: Text one friend, take a 10-minute walk, or ask for one piece of help…',
+                placeholder: __alloT('sel.wheeloflife.a11y_example_text_one_friend_take_a_10_minute_walk_or_ask_for', "Example: Text one friend, take a 10-minute walk, or ask for one piece of help…"),
                 style: { width: '100%', boxSizing: 'border-box', minHeight: 70, padding: 10, borderRadius: 8, border: '1px solid ' + _wlBd('#475569'), background: _wlBg('#1e293b'), color: _wlFg('#e2e8f0'), fontSize: 12.5, fontFamily: 'inherit', lineHeight: 1.55, resize: 'vertical' } }),
               h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 10, marginTop: 6, color: _wlFg('#94a3b8'), fontSize: 10.5 } },
                 h('span', null, 'Small enough to try this week'),
                 h('span', null, String(rawNextStep.length) + ' / 180')
               ),
-              nextStep ? h('div', { role: 'group', 'aria-label': 'Saved small move preview', style: { marginTop: 10, padding: 10, borderRadius: 8, background: _wlHC ? '#000000' : 'rgba(99,102,241,0.15)', border: '1px solid ' + (_wlHC ? '#ffff00' : 'rgba(99,102,241,0.36)'), color: _wlFg('#c7d2fe'), fontSize: 12.5, lineHeight: 1.55 } },
+              nextStep ? h('div', { role: 'group', 'aria-label': __alloT('sel.wheeloflife.a11y_saved_small_move_preview', "Saved small move preview"), style: { marginTop: 10, padding: 10, borderRadius: 8, background: _wlHC ? '#000000' : 'rgba(99,102,241,0.15)', border: '1px solid ' + (_wlHC ? '#ffff00' : 'rgba(99,102,241,0.36)'), color: _wlFg('#c7d2fe'), fontSize: 12.5, lineHeight: 1.55 } },
                 h('strong', null, 'This week · '), nextStep)
               : null
             ) : h('div', { style: { color: _wlFg('#94a3b8'), fontSize: 11.5, fontStyle: 'italic' } }, 'Choose one area above to shape a half-step.')
@@ -613,7 +614,7 @@
               h('strong', null, '🖨 Print preview. '),
               'Use your browser\'s print dialog to print or save as PDF.'),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _wlHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _wlHC ? '#000000' : 'linear-gradient(135deg, #92400e 0%, #b45309 100%)', color: _wlFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('wheel'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('wheel'); }, 'aria-label': __alloT('sel.wheeloflife.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _wlBd('#475569'), background: _wlBg('#1e293b'), color: _wlFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -730,7 +731,7 @@
       else if (view === 'about') body = renderAbout();
       else body = renderWheel();
 
-      return h('div', { className: 'selh-wol', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Wheel of Life' },
+      return h('div', { className: 'selh-wol', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.wheeloflife.a11y_wheel_of_life', "Wheel of Life") },
         header(),
         navTabs(),
         d._crisisTier >= 3

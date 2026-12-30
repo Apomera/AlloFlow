@@ -9,9 +9,7 @@
 // module missing from it can never be fetched however the tool is launched.
 //
 // The identical gap in SEL left 39 carded tools unopenable (commit 1d424a800).
-// STEM's tiled tools are all present; this keeps it that way, and also checks
-// the deep-link map, where the sweep did find two holes (forge, timelineStudio
-// — allowlisted in the gate, reported every run).
+// Keep deep links covered too. A missing tool can be invisible in a tile-only scan.
 
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
@@ -63,17 +61,16 @@ describe('STEM runtime manifest', () => {
     // would have hidden the only real finding.
     const res = runGate(['--selftest']);
     expect(res.code, res.out).toBe(0);
-    expect(res.out).toMatch(/selftest: removing .* is detected/);
+    expect(res.out).toMatch(/selftest: removing .*zoomgallery\.js is detected/);
+    expect(res.out).toMatch(/selftest: removing .*timeline\.js is detected/);
   });
 
-  it('known-unreachable tools stay visible rather than silently allowlisted', () => {
-    // forge and timelineStudio are deep-linkable with no loadable module: the
-    // URL resolves the name and then loads nothing. That is a decision pending,
-    // not a regression — but a dead end nobody is reminded of becomes permanent.
+  it('has zero known-unreachable holes and keeps any future allowlisted entries visible', () => {
+    // forge and timelineStudio were formerly allowlisted while deep-linkable
+    // without a manifest entry; both are now live, so known-unreachable is 0.
+    // If anything is ever allowlisted again, it must still be named in output.
     const plain = runGate([]).out;
-    expect(plain).toMatch(/Known-unreachable/);
-    for (const id of report.known.map((k) => k.id)) {
-      expect(plain, `${id} should be named in the report`).toContain(id);
-    }
+    expect(report.known, report.known.map((k) => k.id).join(', ')).toHaveLength(0);
+    expect(plain).not.toMatch(/Known-unreachable/);
   });
 });

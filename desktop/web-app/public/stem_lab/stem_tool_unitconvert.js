@@ -44,7 +44,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
     if (!document.getElementById('allo-unitconvert-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-unitconvert-a11y-css';
-      a11ySt.textContent = '[data-stem-tool-shell="unitConvert"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell="unitConvert"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}';
+      a11ySt.textContent = '[data-stem-tool-shell="unitConvert"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell="unitConvert"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-stem-tool-shell="unitConvert"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell="unitConvert"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}';
       document.head.appendChild(a11ySt);
     }
   })();
@@ -2486,6 +2486,102 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
   }
   function ucMajors(list) { return list.filter(function(tk) { return tk.major; }); }
 
+  var UC_STUDY_CFG = {
+    attr: 'data-unitconvert-3d', rot: { x: 16, y: -18 }, fov: 32, fitSlack: 1.2,
+    lights: function(T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function(T, S, mod) {
+      var hc = !!mod.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x162d4b);
+      shade(0, -0.6, 0, 4.4, 3.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var colA = hc ? 0xffff00 : 0x06b6d4;
+      var colB = hc ? 0x00ffff : 0x818cf8;
+      var colP = hc ? 0x00ff00 : 0xf59e0b;
+      var matFrame = new T.MeshStandardMaterial({ color: hc ? 0x222222 : 0x334155, roughness: 0.45, metalness: 0.5 });
+      var matFill = new T.MeshStandardMaterial({ color: colA, emissive: colA, emissiveIntensity: hc ? 0.4 : 0.35, roughness: 0.22, metalness: 0.15 });
+      var matPtr = new T.MeshStandardMaterial({ color: colP, emissive: colP, emissiveIntensity: 0.55, roughness: 0.2 });
+      if (mod.skin === 'jug' || mod.skin === 'thermo') {
+        var isJug = mod.skin === 'jug';
+        var rad = isJug ? 0.62 : 0.22, hCyl = 2.65;
+        var base = new T.Mesh(new T.CylinderGeometry(rad + 0.16, rad + 0.2, 0.14, 24), matFrame);
+        base.position.set(0, -1.38, 0); S.model.add(base);
+        if (!isJug) {
+          var bulb = new T.Mesh(new T.SphereGeometry(0.42, 22, 16), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xef4444, emissive: hc ? 0x666600 : 0xb91c1c, emissiveIntensity: 0.45, roughness: 0.2 }));
+          bulb.position.set(0, -1.16, 0); S.model.add(bulb);
+        }
+        var glass = new T.Mesh(new T.CylinderGeometry(rad, rad, hCyl, 24, 1, true), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0xbae6fd, transparent: true, opacity: hc ? 0.25 : 0.2, roughness: 0.1, side: T.DoubleSide }));
+        glass.position.set(0, 0.02, 0); S.model.add(glass);
+        var fillH = Math.max(0.08, mod.pf * (hCyl - 0.16));
+        var liq = new T.Mesh(new T.CylinderGeometry(rad * 0.86, rad * 0.86, fillH, 22), isJug ? matFill : new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf43f5e, emissive: hc ? 0x666600 : 0xe11d48, emissiveIntensity: 0.4, roughness: 0.2 }));
+        liq.position.set(0, -1.26 + fillH / 2, 0); S.model.add(liq);
+        var ptrY = -1.26 + fillH;
+        var ring = new T.Mesh(new T.TorusGeometry(rad + 0.08, 0.045, 10, 28), matPtr);
+        ring.rotation.x = Math.PI / 2; ring.position.set(0, ptrY, 0); S.model.add(ring);
+        if (mkLbl) {
+          var la = mkLbl(T, mod.valTxt, { pos: [-rad - 0.85, ptrY, 0], color: '#cffafe', border: hc ? '#ffff00' : '#06b6d4', height: 0.22, hc: hc });
+          var lb = mkLbl(T, mod.resTxt, { pos: [rad + 0.85, ptrY, 0], color: '#e0e7ff', border: hc ? '#00ffff' : '#818cf8', height: 0.22, hc: hc });
+          var lu = mkLbl(T, mod.fromU, { pos: [-rad - 0.65, 1.48, 0], color: '#a5f3fc', border: hc ? '#ffff00' : '#06b6d4', height: 0.2, hc: hc });
+          var lv = mkLbl(T, mod.toU, { pos: [rad + 0.65, 1.48, 0], color: '#c7d2fe', border: hc ? '#00ffff' : '#818cf8', height: 0.2, hc: hc });
+          if (la) S.model.add(la); if (lb) S.model.add(lb); if (lu) S.model.add(lu); if (lv) S.model.add(lv);
+        }
+        S.target.set(0, 0.05, 0);
+        S.fitPts = [new T.Vector3(-1.85, -1.5, -0.9), new T.Vector3(1.85, -1.5, 0.9), new T.Vector3(-1.85, 1.65, 0.9), new T.Vector3(1.85, 1.65, -0.9)];
+      } else if (mod.skin === 'dial') {
+        var dialBody = new T.Mesh(new T.CylinderGeometry(1.55, 1.55, 0.24, 36), matFrame);
+        dialBody.rotation.x = Math.PI / 2; S.model.add(dialBody);
+        var outerArc = new T.Mesh(new T.TorusGeometry(1.38, 0.07, 10, 36, Math.PI * 1.15), new T.MeshStandardMaterial({ color: colA, emissive: colA, emissiveIntensity: 0.28 }));
+        outerArc.rotation.z = -0.22; outerArc.position.z = 0.14; S.model.add(outerArc);
+        if (!mod.hidden) {
+          var innerArc = new T.Mesh(new T.TorusGeometry(1.04, 0.065, 10, 32, Math.PI * 1.15), new T.MeshStandardMaterial({ color: colB, emissive: colB, emissiveIntensity: 0.28 }));
+          innerArc.rotation.z = -0.22; innerArc.position.z = 0.14; S.model.add(innerArc);
+        }
+        var angRad = (190 - mod.pf * 200) * Math.PI / 180;
+        var ndl = new T.Mesh(new T.BoxGeometry(1.32, 0.08, 0.06), matPtr);
+        ndl.position.set(Math.cos(angRad) * 0.62, Math.sin(angRad) * 0.62, 0.2);
+        ndl.rotation.z = angRad; S.model.add(ndl);
+        var hub = new T.Mesh(new T.SphereGeometry(0.16, 16, 12), matFrame); hub.position.z = 0.22; S.model.add(hub);
+        if (mkLbl) {
+          var ld1 = mkLbl(T, mod.valTxt, { pos: [-0.95, -1.78, 0.2], color: '#cffafe', border: hc ? '#ffff00' : '#06b6d4', height: 0.22, hc: hc });
+          var ld2 = mkLbl(T, '= ' + mod.resTxt, { pos: [0.95, -1.78, 0.2], color: '#e0e7ff', border: hc ? '#00ffff' : '#818cf8', height: 0.22, hc: hc });
+          if (ld1) S.model.add(ld1); if (ld2) S.model.add(ld2);
+        }
+        S.target.set(0, -0.05, 0);
+        S.fitPts = [new T.Vector3(-1.85, -1.95, -0.35), new T.Vector3(1.85, 1.75, 0.45)];
+      } else {
+        var span = 4.6, xStart = -span / 2;
+        var barBody = new T.Mesh(new T.BoxGeometry(span + 0.3, 0.34, 0.85), matFrame);
+        barBody.position.set(0, -0.18, 0); S.model.add(barBody);
+        var fillLen = Math.max(0.12, mod.pf * span);
+        var barFill = new T.Mesh(new T.BoxGeometry(fillLen, 0.26, 0.68), matFill);
+        barFill.position.set(xStart + fillLen / 2, 0.14, 0); S.model.add(barFill);
+        var topRail = new T.Mesh(new T.BoxGeometry(span, 0.08, 0.1), new T.MeshStandardMaterial({ color: colA, emissive: colA, emissiveIntensity: 0.25 }));
+        topRail.position.set(0, 0.04, -0.44); S.model.add(topRail);
+        var botRail = new T.Mesh(new T.BoxGeometry(span, 0.08, 0.1), new T.MeshStandardMaterial({ color: mod.hidden ? 0x475569 : colB, emissive: mod.hidden ? 0x000000 : colB, emissiveIntensity: mod.hidden ? 0 : 0.25 }));
+        botRail.position.set(0, 0.04, 0.44); S.model.add(botRail);
+        for (var ti = 0; ti <= 8; ti++) {
+          var tx = xStart + (ti / 8) * span;
+          var tkA = new T.Mesh(new T.BoxGeometry(0.035, 0.18, 0.18), new T.MeshStandardMaterial({ color: colA }));
+          tkA.position.set(tx, 0.12, -0.44); S.model.add(tkA);
+          if (!mod.hidden) {
+            var tkB = new T.Mesh(new T.BoxGeometry(0.035, 0.18, 0.18), new T.MeshStandardMaterial({ color: colB }));
+            tkB.position.set(tx, 0.12, 0.44); S.model.add(tkB);
+          }
+        }
+        var px3 = xStart + mod.pf * span;
+        var wedge = new T.Mesh(new T.ConeGeometry(0.18, 0.44, 4), matPtr);
+        wedge.rotation.x = Math.PI; wedge.position.set(px3, 0.56, 0); S.model.add(wedge);
+        if (mkLbl) {
+          var lva = mkLbl(T, mod.valTxt, { pos: [px3, 1.02, -0.18], color: '#cffafe', border: hc ? '#ffff00' : '#06b6d4', height: 0.24, hc: hc });
+          var lvb = mkLbl(T, mod.resTxt, { pos: [px3, -0.78, 0.58], color: '#e0e7ff', border: hc ? '#00ffff' : '#818cf8', height: 0.24, hc: hc });
+          var luf = mkLbl(T, mod.fromU, { pos: [-span / 2 - 0.15, 0.36, -0.78], color: '#a5f3fc', border: hc ? '#ffff00' : '#06b6d4', height: 0.2, hc: hc });
+          var lut = mkLbl(T, mod.toU, { pos: [span / 2 + 0.15, 0.36, 0.78], color: '#c7d2fe', border: hc ? '#00ffff' : '#818cf8', height: 0.2, hc: hc });
+          if (lva) S.model.add(lva); if (lvb) S.model.add(lvb); if (luf) S.model.add(luf); if (lut) S.model.add(lut);
+        }
+        S.target.set(0, 0.12, 0);
+        S.fitPts = [new T.Vector3(-2.65, -0.95, -0.95), new T.Vector3(2.65, -0.95, 0.95), new T.Vector3(-2.65, 1.25, 0.95), new T.Vector3(2.65, 1.25, -0.95)];
+      }
+    }
+  };
   function ucInstrumentFigure(env, m, hidden) {
     var h = env.h, t = env.t, P = env.pal;
     var W = 320, FS = 14;
@@ -2630,9 +2726,32 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
       ? t('stem.unitconvert.fig_twin_legend_dial', 'Outer ring: {from}. Inner ring: {to}.')
       : vertical ? t('stem.unitconvert.fig_twin_legend_sides', 'Left scale: {from}. Right scale: {to}.')
         : t('stem.unitconvert.fig_twin_legend_rows', 'Top scale: {from}. Bottom scale: {to}.'), { from: fromU, to: toU });
+    var svg2d = h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': aria, style: { display: 'block', maxWidth: vertical ? 420 : 560, margin: '4px auto 0' } }, parts);
+    var gaugeView = svg2d;
+    if (env.React && window.StemLab && window.StemLab.StudyStage) {
+      var hcMode = !!env.hc;
+      var ucSig = [m.skin, pf.toFixed(3), valueText, resultText, fromU, toU, hidden ? 1 : 0, hcMode ? 1 : 0].join('|');
+      var ucCap = hidden ? (valueText + ' · converted scale hidden until you commit (drag to orbit).') : (valueText + ' = ' + resultText + ' on twin ' + fromU + ' / ' + toU + ' gauge (drag to orbit).');
+      var ucLeg = [
+        { color: hcMode ? '#ffff00' : '#06b6d4', label: t('stem.unitconvert.study_leg_from', 'Starting unit scale') },
+        { color: hcMode ? '#00ffff' : '#818cf8', label: t('stem.unitconvert.study_leg_to', 'Converted unit scale') },
+        { color: hcMode ? '#00ff00' : '#f59e0b', label: t('stem.unitconvert.study_leg_ptr', 'Measured amount') }
+      ];
+      var ucModel = { sig: ucSig, hc: hcMode, skin: m.skin, pf: pf, hidden: !!hidden, valTxt: valueText, resTxt: resultText, fromU: fromU, toU: toU };
+      gaugeView = h(window.StemLab.StudyStage, {
+        React: env.React, t: t, name: 'unitconvert', keepWidth: true, compareColumns: 400,
+        cfg: UC_STUDY_CFG, height: 'clamp(220px,28vw,300px)', contrast: hcMode,
+        editorLabel: t('stem.unitconvert.study_2d', '2D scale'),
+        title: t('stem.unitconvert.study_views', 'Unit conversion scale views'),
+        views: [
+          { label: t('stem.unitconvert.study_3d', '3D dual gauge'), description: ucCap, caption: ucCap, legend: ucLeg, model: ucModel },
+          { label: t('stem.unitconvert.study_compare', 'Compare'), paired: true, description: ucCap, caption: ucCap, legend: ucLeg, model: ucModel }
+        ]
+      }, svg2d);
+    }
     return h('figure', { 'data-uc-fig': 'twin', 'data-twin-skin': m.skin, 'data-twin-hidden': hidden ? 'true' : 'false', 'data-twin-pointer': pf.toFixed(4), className: 'mt-3 rounded-xl border border-slate-300 bg-white p-3', style: { margin: '12px 0 0' } },
       h('figcaption', { className: 'text-sm font-bold text-slate-800' }, t('stem.unitconvert.fig_twin_title', 'One amount, two scales')),
-      h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': aria, style: { display: 'block', maxWidth: vertical ? 420 : 560, margin: '4px auto 0' } }, parts),
+      gaugeView,
       h('p', { className: 'mt-1 text-xs text-slate-700' }, legend),
       h('p', { className: 'text-sm text-slate-800', 'data-twin-caption': true }, hidden
         ? fill(t('stem.unitconvert.fig_twin_hidden_note', 'This much is {value}. The {to} scale shows up after you commit to your answer.'), { value: valueText, to: toU })
@@ -3236,6 +3355,28 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
   }
   var _questT = null;
   function questTranslator() { return typeof _questT === 'function' ? _questT : function(key, fallback) { return fallback; }; }
+
+  function _ucEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _UnitConvertPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-unitconvert-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      className: 'min-h-[2.75rem] rounded-full border border-cyan-300/50 bg-cyan-950/70 px-3 py-1 text-xs font-bold text-cyan-100 hover:bg-cyan-900',
+      style: p.style
+    }, p.label);
+  }
 
   window.StemLab.registerTool('unitConvert', {
     icon: '⇄',
@@ -4864,7 +5005,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           );
         }
         // ── Pictures: shared drawing setup, and the two-scale instrument ──
-        function figEnv() { return { h: h, t: t, pal: ucFigPalette(isDarkUI, isContrast), unitShort: unitShort, fmt: fmt }; }
+        function figEnv() { return { h: h, t: t, React: React, hc: isContrast, pal: ucFigPalette(isDarkUI, isContrast), unitShort: unitShort, fmt: fmt }; }
         // The amount on a ruler, jug, thermometer or dial. While the result
         // is hidden only the From scale is drawn; the To scale is not in the page.
         function renderTwinFigure() {
@@ -4982,7 +5123,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 var el = document.getElementById('uc-guess-toggle');
                 var active = document.activeElement;
                 if (el && active !== el && (!active || active === document.body)) el.focus();
-                if (++looks < 6) setTimeout(keepFocus, 40);
+                if (++looks < 7) setTimeout(keepFocus, looks === 1 ? 0 : 40);
               })();
             } }),
             t('stem.unitconvert.guess_toggle', 'Guess before I see the answer'));
@@ -5418,31 +5559,33 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               ),
 
               // Quick starter conversions (placed after #unitconvert-value to preserve keyboard tab-stop budget)
-              h('div', { className: 'mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-center gap-1.5' },
-                h('span', { className: 'text-xs font-bold text-slate-600' }, t('stem.unitconvert.quick_presets', 'Quick conversions:')),
-                [
-                  { cat: 'length', from: 'm', to: 'cm', val: 1, tag: '1 m → cm' },
-                  { cat: 'length', from: 'km', to: 'mi', val: 5, tag: '5 km → mi' },
-                  { cat: 'weight', from: 'kg', to: 'lb', val: 1, tag: '1 kg → lb' },
-                  { cat: 'temperature', from: '°C', to: '°F', val: 20, tag: '20 °C → °F' },
-                  { cat: 'volume', from: 'gal', to: 'L', val: 1, tag: '1 gal → L' },
-                  { cat: 'time', from: 'hr', to: 'sec', val: 1, tag: '1 hr → sec' }
-                ].map(function(pr) {
-                  var active = d.category === pr.cat && d.fromUnit === pr.from && d.toUnit === pr.to && Number(conversionValue) === pr.val;
-                  return h('button', {
-                    key: pr.tag, type: 'button', 'aria-pressed': active,
-                    onClick: function() {
-                      stemBeep && stemBeep(520, 0.05);
-                      upd(Object.assign({ category: pr.cat, fromUnit: pr.from, toUnit: pr.to, value: pr.val, valueDraft: null, conversionRevealSignature: null }, pr.cat !== d.category ? { stack: null } : {}));
-                    },
-                    className: 'min-h-[2.75rem] px-3 py-1.5 rounded-full text-xs font-bold border transition',
-                    style: isContrast
-                      ? { background: '#000000', color: active ? '#00ff00' : '#ffff00', borderColor: active ? '#00ff00' : '#ffff00', fontVariantNumeric: 'tabular-nums' }
-                      : active
-                        ? { background: isDarkUI ? '#0e7490' : '#0e7490', color: '#ffffff', borderColor: '#0e7490', fontVariantNumeric: 'tabular-nums' }
-                        : { background: isDarkUI ? '#1e293b' : '#f8fafc', color: isDarkUI ? '#e2e8f0' : '#0f172a', borderColor: isDarkUI ? '#475569' : '#cbd5e1', fontVariantNumeric: 'tabular-nums' }
-                  }, pr.tag);
-                })
+              h('details', { 'data-unitconvert-quick-presets': 'true', className: 'mt-3 pt-3 border-t border-slate-200' },
+                h('summary', { className: 'cursor-pointer select-none text-xs font-bold text-slate-600 text-center', style: { listStylePosition: 'inside' } }, t('stem.unitconvert.quick_presets', 'Quick conversions:') + ' (6)'),
+                h('div', { className: 'mt-2 flex flex-wrap items-center justify-center gap-1.5' },
+                  [
+                    { cat: 'length', from: 'm', to: 'cm', val: 1, tag: '1 m → cm' },
+                    { cat: 'length', from: 'km', to: 'mi', val: 5, tag: '5 km → mi' },
+                    { cat: 'weight', from: 'kg', to: 'lb', val: 1, tag: '1 kg → lb' },
+                    { cat: 'temperature', from: '°C', to: '°F', val: 20, tag: '20 °C → °F' },
+                    { cat: 'volume', from: 'gal', to: 'L', val: 1, tag: '1 gal → L' },
+                    { cat: 'time', from: 'hr', to: 'sec', val: 1, tag: '1 hr → sec' }
+                  ].map(function(pr) {
+                    var active = d.category === pr.cat && d.fromUnit === pr.from && d.toUnit === pr.to && Number(conversionValue) === pr.val;
+                    return h('button', {
+                      key: pr.tag, type: 'button', 'aria-pressed': active,
+                      onClick: function() {
+                        stemBeep && stemBeep(520, 0.05);
+                        upd(Object.assign({ category: pr.cat, fromUnit: pr.from, toUnit: pr.to, value: pr.val, valueDraft: null, conversionRevealSignature: null }, pr.cat !== d.category ? { stack: null } : {}));
+                      },
+                      className: 'min-h-[2.75rem] px-3 py-1.5 rounded-full text-xs font-bold border transition',
+                      style: isContrast
+                        ? { background: '#000000', color: active ? '#00ff00' : '#ffff00', borderColor: active ? '#00ff00' : '#ffff00', fontVariantNumeric: 'tabular-nums' }
+                        : active
+                          ? { background: isDarkUI ? '#0e7490' : '#0e7490', color: '#ffffff', borderColor: '#0e7490', fontVariantNumeric: 'tabular-nums' }
+                          : { background: isDarkUI ? '#1e293b' : '#f8fafc', color: isDarkUI ? '#e2e8f0' : '#0f172a', borderColor: isDarkUI ? '#475569' : '#cbd5e1', fontVariantNumeric: 'tabular-nums' }
+                    }, pr.tag);
+                  })
+                )
               )
             ),
 
@@ -5464,9 +5607,9 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             // in renderTwinFigure shows the same reading against both scales.)
 
             // Real-world reference
-            !hideConversionResult && refText && h('div', { className: 'mt-3 bg-amber-50 rounded-xl border border-amber-200 p-3 text-center' },
-              h('p', { className: 'text-[0.6875rem] font-bold text-amber-800 uppercase tracking-wider mb-1' }, t('stem.unitconvert.real_world_reference', '🌍 Real-World Reference')),
-              h('p', { className: 'text-sm font-bold text-amber-800' }, refText)
+            !hideConversionResult && refText && h('details', { 'data-unitconvert-reference': 'true', className: 'mt-3 bg-amber-50 rounded-xl border border-amber-200 p-3 text-center' },
+              h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold text-amber-800 uppercase tracking-wider', style: { listStylePosition: 'inside' } }, t('stem.unitconvert.real_world_reference', '🌍 Real-World Reference')),
+              h('p', { className: 'text-sm font-bold text-amber-800 mt-1.5' }, refText)
             ),
 
             // Fun fact
@@ -5888,8 +6031,8 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           return h('div', { key: 'wp' },
             h('div', { className: 'flex flex-wrap items-center justify-between gap-3 mb-3' },
               h('div', null,
-                h('p', { className: 'text-sm font-bold text-slate-700' + onHostInk }, t('stem.unitconvert.practice_before_reveal', 'Practice first, then reveal')),
-                h('p', { className: 'text-xs text-slate-700 mt-0.5' + onHostInk }, t('stem.unitconvert.word_problem_flow_v2', 'Try the conversion and use up to two hints. After two tries you may choose to reveal the worked answer, which earns no XP.'))
+                h('p', { className: 'text-sm font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, t('stem.unitconvert.practice_before_reveal', 'Practice first, then reveal')),
+                h('p', { className: 'text-xs mt-0.5 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, t('stem.unitconvert.word_problem_flow_v2', 'Try the conversion and use up to two hints. After two tries you may choose to reveal the worked answer, which earns no XP.'))
               ),
               h('button', {
                 type: 'button',
@@ -6777,9 +6920,11 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             footLines = metricPrefixWrap(labels.footerText || '', W - L.pad * 2, measureWith(L.fonts.foot));
             H = full ? avail : metricPrefixHeight(L, footLines.length);
             offY = Math.max(0, (H - metricPrefixHeight(L, footLines.length)) / 2);
-            cvEl.width = W * 2; cvEl.height = H * 2;
-            if (c2.setTransform) c2.setTransform(2, 0, 0, 2, 0, 0);
-            else c2.scale(2, 2);
+            var mpDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+            cvEl.width = Math.round(W * mpDpr); cvEl.height = Math.round(H * mpDpr);
+            if (cvEl.setAttribute) cvEl.setAttribute('data-hidpi-dpr', String(mpDpr));
+            if (c2.setTransform) c2.setTransform(mpDpr, 0, 0, mpDpr, 0, 0);
+            else c2.scale(mpDpr, mpDpr);
           }
           function resizeMetricPrefixCanvas() {
             if (!alive || !cvEl.isConnected) { cleanupMetricPrefixCanvas(); return; }
@@ -7072,7 +7217,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           h('path', { d: 'M8 24 L28 24 M24 21 L28 24 L24 27 M12 21 L8 24 L12 27', fill: 'none', stroke: isContrast ? '#00ff00' : '#fbbf24', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' })
         );
         return h('div', { className: 'max-w-5xl mx-auto outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-1', onKeyDown: handleKey, tabIndex: -1, 'data-unitconvert-root': true, 'data-uc-theme': isDarkUI ? 'dark' : undefined,
-          style: isDarkUI ? { background: '#0f172a', color: '#e2e8f0', colorScheme: 'dark', borderRadius: 12, padding: 10 } : undefined },
+          style: isDarkUI ? { background: '#0f172a', color: '#e2e8f0', colorScheme: 'dark', borderRadius: 12, padding: 10 } : { background: '#f8fafc', color: '#0f172a', borderRadius: 12, padding: 10 } },
 
           h('style', null, css),
 
@@ -7098,7 +7243,68 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                     h('span', { className: 'sr-only' }, chip.label + ': '), chip.value);
                 })),
               earnedCount > 0 && h('button', { type: 'button', 'aria-expanded': !!showBadges, onClick: function() { upd('showBadges', !showBadges); }, className: 'min-h-[2.75rem] rounded-full border border-amber-300/40 bg-amber-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-amber-100', style: isContrast ? { background: '#000000', borderColor: '#ffff00', color: '#ffff00' } : undefined }, fill(t('stem.unitconvert.badges_button', '🏅 Badges {n}/{total}'), { n: earnedCount, total: BADGES.length })),
-              aiOK && h('button', { type: 'button', onClick: askTutor, 'aria-label': tutorLoading ? t('stem.unitconvert.tutor_thinking', 'AI Tutor thinking') : t('stem.unitconvert.ask_ai_tutor', 'Ask AI Tutor'), 'aria-busy': !!tutorLoading, className: 'min-h-[2.75rem] rounded-full border border-violet-300/40 bg-violet-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-violet-100', style: isContrast ? { background: '#000000', borderColor: '#ffff00', color: '#ffff00' } : undefined }, t('stem.unitconvert.ai', '🧠 AI'))
+              aiOK && h('button', { type: 'button', onClick: askTutor, 'aria-label': tutorLoading ? t('stem.unitconvert.tutor_thinking', 'AI Tutor thinking') : t('stem.unitconvert.ask_ai_tutor', 'Ask AI Tutor'), 'aria-busy': !!tutorLoading, className: 'min-h-[2.75rem] rounded-full border border-violet-300/40 bg-violet-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-violet-100', style: isContrast ? { background: '#000000', borderColor: '#ffff00', color: '#ffff00' } : undefined }, t('stem.unitconvert.ai', '🧠 AI')),
+              h(_UnitConvertPrintSheetBtn, {
+                React: React,
+                style: isContrast ? { minHeight: 44, background: '#000000', borderColor: '#ffff00', color: '#ffff00' } : { minHeight: 44 },
+                label: t('stem.unitconvert.print_sheet_btn', '🖨️ Lab Sheet'),
+                ariaLabel: t('stem.unitconvert.print_sheet_aria', 'Download printable Unit Converter lab sheet (.html)'),
+                onExport: function () {
+                  var activeCatName = String((cat && cat.name) || d.category || 'Length');
+                  var fromU = String(d.fromUnit || 'm');
+                  var toU = String(d.toUnit || 'cm');
+                  var rawVal = d.value != null ? String(d.value) : '1';
+                  var rows = [
+                    ['Active Activity Tab', String(TAB_LABELS[tab] || tab || 'Convert')],
+                    ['Measurement Category', activeCatName],
+                    ['Current Conversion Pair', rawVal + ' ' + fromU + ' \u2192 ' + toU],
+                    ['Grade Band Path', String(PATH_BAND_NAME[pathBand] || pathBand || 'All grades')],
+                    ['Practice Record', String(d.quizCorrect || 0) + ' correct / ' + String(d.quizTotal || 0) + ' answered \u00B7 Best streak: ' + String(d.bestStreak || 0)],
+                    ['Badges Earned', earnedCount + '/' + BADGES.length]
+                  ];
+                  var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+                    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                    + '<meta name="referrer" content="no-referrer">\n'
+                    + '<title>Unit Converter \u2014 Printable Lab Sheet</title>\n<style>'
+                    + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'
+                    + '.sheet{max-width:820px;margin:0 auto}.hdr{border-bottom:3px solid #0891b2;padding-bottom:12px;margin-bottom:16px}'
+                    + '.badge{display:inline-block;font-size:12px;font-weight:700;background:#ecfeff;color:#155e75;border:1px solid #67e8f9;padding:2px 8px;border-radius:999px}'
+                    + '.pii{margin-top:10px;font-size:13px;color:#334155}table{width:100%;border-collapse:collapse;margin:14px 0}'
+                    + 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f8fafc;width:36%}'
+                    + '.prompt{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}.line{border-bottom:1px solid #94a3b8;height:24px}'
+                    + ':focus-visible{outline:3px solid #0891b2;outline-offset:2px}'
+                    + '@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}'
+                    + '@media (forced-colors: active){body,.badge,th,td,.prompt{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+                    + '@media print{body{padding:0}.sheet{max-width:none}}'
+                    + '</style>\n</head>\n<body><main class="sheet">\n'
+                    + '<header class="hdr"><span class="badge">Zero-PII Offline Printable Lab Sheet</span>'
+                    + '<h1>Unit Converter \u2014 Printable Lab Sheet</h1>'
+                    + '<p class="pii">Student: ________________________ &nbsp; Name: ________________________ &nbsp; Date: ____________ &nbsp; Class: ________</p></header>\n'
+                    + '<section><h2>Metrology Workspace Snapshot</h2><table><tbody>'
+                    + rows.map(function (r) { return '<tr><th scope="row">' + _ucEscHtml(r[0]) + '</th><td>' + _ucEscHtml(r[1]) + '</td></tr>'; }).join('')
+                    + '</tbody></table></section>\n'
+                    + '<section><h2>Dimensional Analysis &amp; Reasonableness Prompts</h2>'
+                    + '<div class="prompt"><strong>1. Estimate Before Computing:</strong> When converting ' + _ucEscHtml(rawVal + ' ' + fromU) + ' to ' + _ucEscHtml(toU) + ', should the numeric value get larger or smaller? Explain why.<div class="line"></div><div class="line"></div></div>'
+                    + '<div class="prompt"><strong>2. Unit-Factor Setup:</strong> Write the conversion ratio with units so the starting unit cancels cleanly.<div class="line"></div><div class="line"></div></div>'
+                    + '<div class="prompt"><strong>3. Benchmark Check:</strong> Compare your result to an everyday physical reference in ' + _ucEscHtml(activeCatName) + '.<div class="line"></div><div class="line"></div></div>'
+                    + '</section>\n</main></body>\n</html>\n';
+                  try {
+                    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                      var url = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'alloflow-unitconvert-lab-sheet.html';
+                      a.rel = 'noopener noreferrer';
+                      if (document.body) document.body.appendChild(a);
+                      a.click();
+                      if (a.parentNode) a.parentNode.removeChild(a);
+                      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                      say(t('stem.unitconvert.print_sheet_sr', 'Downloaded printable Unit Converter lab sheet.'));
+                    }
+                  } catch (_) {}
+                }
+              })
             )
           ),
 
@@ -7160,7 +7366,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 'data-in-path': inPath ? 'true' : undefined,
                 tabIndex: tab === item[0] ? 0 : -1,
                 onKeyDown: function(e) { unitConvertTabKeyDown(e, idx); },
-                className: 'px-3 py-2 text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400 ' + (tab === item[0] ? 'border-b-2 border-cyan-600 text-cyan-700 -mb-px' : ('transition-colors text-slate-600 hover:text-slate-700' + onHostInk)),
+                className: 'px-3 py-2 text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400 ' + (tab === item[0] ? 'border-b-2 border-cyan-600 text-cyan-700 -mb-px' : ('transition-colors hover:text-slate-700 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600'))),
                 title: fill(t('stem.unitconvert.tab_key_hint', 'Shortcut: {n} (while the tab strip has focus)'), { n: shortcut })
               }, item[1]);
             })

@@ -43,23 +43,24 @@
   font-size: 0.96rem;
 }
 .se-bilingual-bar[dir="rtl"] {
-  text-align: right;
+  text-align: start;
 }
 .se-kernel-box {
   margin: 0.9rem auto;
   max-width: 46rem;
   padding: 1.15rem 1.35rem;
   border-radius: 14px;
-  border-left: 5px solid var(--accent, #124e45);
+  border-inline-start: 5px solid var(--accent, #124e45);
   background: var(--soft, #e8f3ef);
-  text-align: left;
+  text-align: start;
   font-size: clamp(1.35rem, 3.2vw, 2.05rem);
   font-weight: 700;
   line-height: 1.45;
 }
 .se-cue-pill {
   display: inline-block;
-  margin: 0.3rem 0.35rem 0.3rem 0;
+  margin-block: 0.3rem;
+  margin-inline: 0 0.35rem;
   padding: 0.25rem 0.75rem;
   border-radius: 999px;
   background: var(--accent, #124e45);
@@ -70,7 +71,7 @@
 .se-cues-row {
   margin: 0.65rem auto;
   max-width: 46rem;
-  text-align: left;
+  text-align: start;
 }
 .se-model-box {
   margin: 0.85rem auto;
@@ -79,7 +80,7 @@
   border-radius: 12px;
   border: 2px solid var(--accent, #124e45);
   background: var(--card, #fff);
-  text-align: left;
+  text-align: start;
   font-size: 1.12rem;
 }
 .se-model-hidden {
@@ -132,7 +133,7 @@
   min-height: 44px;
 }
 .se-correction {
-  text-align: left;
+  text-align: start;
   max-width: 46rem;
   margin: 1rem auto 0;
   padding: 0.9rem 1.1rem;
@@ -143,7 +144,7 @@
 }
 .se-correction ol {
   margin: 0.4rem 0 0;
-  padding-left: 1.3rem;
+  padding-inline-start: 1.3rem;
 }
 .se-firmup-box {
   margin: 0.75rem 0 1rem;
@@ -196,14 +197,32 @@ body.se-board-mode .se-kernel-box {
   outline: 3px solid var(--accent, #124e45);
   outline-offset: 2px;
 }
-@media (prefers-color-scheme: dark) {
-  .se-correction { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
-  .se-student-chip[aria-pressed="false"] { background: #3f1515; border-color: #fca5a5; color: #fecaca; }
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) .se-correction { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) .se-student-chip[aria-pressed="false"] { background: #3f1515; border-color: #fca5a5; color: #fecaca; }
 }
 html[data-theme="dark"] .se-correction, html[data-reading-theme="dark"] .se-correction { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
 html[data-theme="dark"] .se-student-chip[aria-pressed="false"], html[data-reading-theme="dark"] .se-student-chip[aria-pressed="false"] { background: #3f1515; border-color: #fca5a5; color: #fecaca; }
+:root[data-udl-warm="1"] :is(.se-stage-card, .se-model-box, .se-student-chip) { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+:root[data-udl-warm="1"] :is(.se-badge-soft, .se-bilingual-bar, .se-kernel-box, .se-model-hidden, .se-firmup-box, .se-stat) { background: var(--note); color: var(--ink); border-color: var(--accent); }
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.se-stage-card, .se-kernel-box, .se-model-box, .se-model-hidden, .se-firmup-box, .se-stat, .se-bilingual-bar, .se-badge-soft) { background: #000000; color: #ffffff; border-color: #fbbf24; }
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .se-correction { background: #000000; border-color: #ffff00; color: #ffff00; }
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .se-student-chip[aria-pressed="false"] { background: #000000; border-color: #ff8080; color: #ff8080; }
 @media (forced-colors: active) {
   .se-stage-card, .se-kernel-box, .se-model-box, .se-correction, .se-stat, .se-firmup-box, .se-student-chip {
     border: 2px solid CanvasText;
+  }
+}
+@media print {
+  header.top, footer.foot, .se-stage-top button, .studio-shortcut-opt, .se-wait-bar, .se-wait-wrap, .se-controls, .se-kbd-hint, [data-studio-kbd-ref], .actions { display: none !important; }
+  .se-stage-card { break-inside: avoid; border-color: #000000 !important; background: #ffffff !important; color: #000000 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

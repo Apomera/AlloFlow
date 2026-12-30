@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -55,8 +56,8 @@ describe('echo timing follows the research', () => {
     expect(SRC).not.toContain('easiest range');
     expect(SRC).not.toContain('Too fast (no echo detect)');
     // a preset for each state, and the soft one uses the curtain's real share
-    expect(SRC).toContain("{ id: 'touch', lbl: t('stem.echotrainer.preset_touch', 'Very close wall (0.5m)'), d: 0.5, s: 343, sr: 98 }");
-    expect(SRC).toContain("{ id: 'curtain', lbl: t('stem.echotrainer.preset_curtain', 'Curtain (2m)'), d: 2, s: 343, sr: 30 }");
+    expect(SRC).toContain("{ id: 'touch', lbl: __alloT('stem.echotrainer.preset_touch', 'Very close wall (0.5m)'), d: 0.5, s: 343, sr: 98 }");
+    expect(SRC).toContain("{ id: 'curtain', lbl: __alloT('stem.echotrainer.preset_curtain', 'Curtain (2m)'), d: 2, s: 343, sr: 30 }");
     expect(SRC).not.toContain('Faint Glass');
   });
 
@@ -125,8 +126,7 @@ describe('materials come from an absorption table', () => {
   });
 
   it('the room plays that timbre: shelf filters from echoTilt, no made-up low-pass per material', () => {
-    const emitAt = SRC.indexOf('function emitClick()');
-    const emit = SRC.slice(emitAt, SRC.indexOf('// ── Distance estimation challenge ──', emitAt));
+    const emit = sliceBetween(SRC, 'function emitClick()', '// ── Distance estimation challenge ──');
     expect(emit).toContain('var tilt = EchoModel.echoTilt(hitMat);');
     expect(emit).toContain('filter.gain.value = tilt.lowDb;');
     expect(emit).toContain('filterHi.gain.value = tilt.highDb;');

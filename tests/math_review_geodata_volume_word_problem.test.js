@@ -399,8 +399,8 @@ describe('unit labels', () => {
       const c = await mountVolume(state({ unitId: 'cm', dims: { l: 2, w: 3, h: 4 } }));
       await click(byText(c, 'button', 'Export PNG'));
       const svg = captured.find((s) => s.includes('<svg')) || '';
-      expect(svg.includes('Volume: 24 cm³ '), svg.slice(-400)).toBe(true);
-      expect(svg.includes('Surface area: 52 cm²'), svg.slice(-400)).toBe(true);
+      expect(svg.includes('>Volume</text>') && svg.includes('>24 cm³</text>'), svg.slice(-400)).toBe(true);
+      expect(svg.includes('>Surface Area</text>') && svg.includes('>52 cm²</text>'), svg.slice(-400)).toBe(true);
       expect(svg.includes('cm³³') || svg.includes('cm³²'), svg.slice(-400)).toBe(false);
     } finally {
       globalThis.Blob = OrigBlob;

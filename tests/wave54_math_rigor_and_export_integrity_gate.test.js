@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -208,7 +209,7 @@ describe('Wave 54 — Math Studio Grading Rigor, CSV/Portfolio Integrity Exports
       '--offline',
       '--json'
     ], { encoding: 'utf8' });
-    const parsed = JSON.parse(out.slice(out.indexOf('{')));
+    const parsed = JSON.parse(out.slice(indexOfOrThrow(out, '{')));
     expect(parsed.summary.itemCount).toBeGreaterThanOrEqual(50);
     expect(parsed.summary.deterministicPassed).toBe(parsed.summary.deterministicTotal);
     const mathRows = parsed.rows.filter((r) => r.surface === 'math_work');

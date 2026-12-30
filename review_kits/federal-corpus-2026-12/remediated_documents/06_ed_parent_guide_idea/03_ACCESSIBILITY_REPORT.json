@@ -1,0 +1,188 @@
+{
+  "alloflowPortableVersion": "0.2.6",
+  "artifacts": {
+    "accessibilityReport": "source-accessibility-report.json",
+    "accessibleHtml": "source-accessible.html",
+    "privacyReceipt": "source-privacy-receipt.json",
+    "taggedPdf": "source-alloflow-accessible.pdf"
+  },
+  "checks": {
+    "humanSourceComparison": {
+      "status": "required"
+    },
+    "independentVerification": {
+      "how": "Run verify-init to derive a worksheet, have a fresh-context reader fill it, then verify-check to stamp the verification report.",
+      "status": "not_run"
+    },
+    "outputTextRecall": {
+      "planTokens": 959,
+      "recall": 1,
+      "status": "completed"
+    },
+    "pdfUaValidation": {
+      "compliant": true,
+      "failedRuleCount": 0,
+      "failedRules": [],
+      "identifierWithheld": false,
+      "processExitCode": 0,
+      "standard": "PDF/UA-1",
+      "status": "completed",
+      "validator": "veraPDF",
+      "failedChecks": 0,
+      "passedRules": 106,
+      "passedChecks": 13946,
+      "validatorVersion": "1.30.2"
+    },
+    "repairPlan": {
+      "metrics": {
+        "block_count": 22,
+        "embedded_image_characters": 23615,
+        "image_blocks": 1,
+        "plan_internal_token_recall": 1,
+        "text_characters": 6210,
+        "unresolved_images": 0
+      },
+      "sourceBinding": {
+        "algorithm": "sha256",
+        "matched": true
+      },
+      "status": "completed",
+      "warnings": []
+    },
+    "semanticHtml": {
+      "status": "completed"
+    },
+    "sourceTextRecall": {
+      "missingTokens": 0,
+      "recall": 1,
+      "sourceTokens": 863,
+      "status": "completed",
+      "topMissingTokens": []
+    },
+    "staticHtmlAudit": {
+      "counts": {
+        "headings": 3,
+        "images": 1,
+        "links": 8,
+        "tables": 0
+      },
+      "errors": [],
+      "ok": true,
+      "status": "completed",
+      "warnings": []
+    },
+    "taggedPdfGeneration": {
+      "blockedNetworkRequests": 0,
+      "bytes": 146900,
+      "pdfUaFinalization": {
+        "linkContentsAdded": 7,
+        "metadataAdded": true,
+        "pdfuaIdentifierClaimed": true,
+        "wrappedContentStreams": 6
+      },
+      "pdfUaIdentifierClaimed": true,
+      "status": "completed",
+      "structuralMarkers": {
+        "language": true,
+        "markInfo": true,
+        "marked": true,
+        "structTreeRoot": true,
+        "title": true,
+        "xmpMetadata": true
+      },
+      "sha256": "f72ca3adcb4f43f77939da1c41237c2bdad830a76334952d28ac2770d75ff028"
+    },
+    "axeWcag22AA": {
+      "violations": 0,
+      "passes": 21,
+      "violationIds": [],
+      "status": "completed"
+    },
+    "matterhorn": {
+      "ok": true,
+      "passed": 11,
+      "total": 11
+    }
+  },
+  "complianceClaim": false,
+  "createdAt": "2026-12-27T02:29:58.112Z",
+  "manualReview": [
+    "The letter has no visible headline, so the level-1 heading was taken verbatim from the PDF’s embedded document Title metadata with only the trailing “ (PDF)” removed. Note the metadata title itself abbreviates the case as “R. v. The School District Philadelphia” (with a doubled space) while the body text gives “T.R. v. The School District of Philadelphia”; the metadata wording was preserved unaltered rather than corrected.",
+    "Footnote markers appear in the source text layer as bracketed superscripts [1], [2], [3]; they are carried inline at their source positions, and the three footnotes (printed at the foot of page 1) are collected under a synthesized “Notes” heading at the end of the rebuild. The source links each marker to its footnote with an internal (GoTo) annotation; the rebuild preserves that navigation — each marker is an in-document link to its footnote paragraph (#note-1/2/3).",
+    "The paragraph beginning “Whether a document is ‘vital written material’…” continues across the page 1→2 break in the source. It is kept as a single paragraph assigned to page 1, and the page-2 break marker is placed after it, so the sentence is never split.",
+    "The letterhead is a raster banner; its alt text carries every label embedded in the raster (the Department of Education seal text, “OSEP”, and “Office of Special Education Programs”). A second image object in the PDF is a blank white rectangle (background/mask artifact) and was omitted as decorative.",
+    "The closing appears in the text layer as “Best” on its own line followed by “Ruth” (a typed signature line), then “Ruth E. Ryder / Acting Director / Office of Special Education Programs”; all lines are preserved verbatim. Any punctuation rendered only in the signature graphic (e.g., a comma after “Best”) could not be confirmed without page rendering and was not invented.",
+    "Italic (emphasis) runs were confirmed against the source’s font usage (Times New Roman Italic): the case name “T.R. v. The School District of Philadelphia” and the phrase “available at” in footnote 3. Footnote 1’s “available at” is set in roman type in the source and is deliberately left unstyled.",
+    "Hyperlink destinations were added only where the source carries them: two written-out URLs in the footnotes (kept with the exact scheme the source’s link annotations carry — the lep.gov link is http://, the justice.gov link https://), two written-out @ed.gov email addresses in the closing paragraph (as mailto links, matching the source’s mailto annotations), and the three internal footnote-marker links described above. No other destinations were invented.",
+    "The source PDF is born-digital and already tagged with a declared language and title; this rebuild was requested as a corpus evidence run of the portable pathway rather than a rescue of an untagged scan.",
+    "Compare every page of the rebuild with the source; automated checks cannot verify meaning."
+  ],
+  "schemaVersion": "1.0",
+  "source": {
+    "basename": "source.pdf",
+    "bytes": 64871,
+    "kind": "pdf",
+    "sha256": "31910c54e4b52fea0b8c79d08a9a707ab43f413261b3ae15335d82c1fd0753a5"
+  },
+  "verdict": "pdf_generated_validation_passed_review_required",
+  "altFormats": {
+    "largePrint": {
+      "file": "05_LARGE_PRINT_18PT.html",
+      "bytes": 40435,
+      "sha256": "49ca88e8cf7614fb9ac2b3090a884e9ddace509f723accdef77d1fbdc497061f",
+      "fontSizePt": 18,
+      "standard": "APH/ACB-Large-Print-18pt",
+      "lowVisionToolbar": true
+    },
+    "brf": {
+      "file": "06_BRAILLE_GRADE1.brf",
+      "bytes": 10409,
+      "sha256": "90c2730d8005efda4dd14cbf68c4a665659ddd6b3c31efdba76a1b9ace5b609b",
+      "standard": "UEB-Grade-1",
+      "engine": "fallback-nabcc",
+      "droppedCharacters": 3,
+      "droppedSample": [
+        "·",
+        "§"
+      ],
+      "diacriticsSimplified": 0,
+      "reviewRequired": true,
+      "warnings": [
+        "Fallback Grade 1 NABCC Braille dropped 3 unsupported character(s) (sample: · §). Human braille review required.",
+        "Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required."
+      ]
+    },
+    "markdown": {
+      "file": "07_MARKDOWN.md",
+      "bytes": 9323,
+      "sha256": "6c2d52d86b7b64765e97afcdc00fae103d1b10e24709e3b699b9a879604afe7a",
+      "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "beforeAfter": {
+      "file": "04_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 16015,
+      "sha256": "490a2a0f2086ce8faadd06416b4b566a517c910e25f71c4667493f8130e30c5d"
+    },
+    "epub": {
+      "file": "08_EBOOK_EPUB3.epub",
+      "bytes": 23883,
+      "sha256": "f540f048dfacbd73b5ccbd08d31eb6c982abc703879bbcb9130cacec80eb34ff",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": true,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "09_WORD_EDITION.docx",
+      "bytes": 23859,
+      "sha256": "4fb16b405015c8be85f0171d42c123bc352f19e4c8a6fb52817544f47ed81a15",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
+    }
+  },
+  "remediatedHtmlSha256": "0d846670ececb3da3ecd23620f9c4372476c21b4dd360328bec983ecc7ff6a05",
+  "remediatedHtmlBytes": 38075,
+  "remediatedPdfSha256": "f72ca3adcb4f43f77939da1c41237c2bdad830a76334952d28ac2770d75ff028",
+  "remediatedPdfBytes": 146900
+}

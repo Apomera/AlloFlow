@@ -155,6 +155,15 @@ test.describe('Pets Lab next-step accessibility contracts', () => {
     await expect(page.locator('.petslab-ai-critique')).toContainText('PRIVATE FAMILY CRITIQUE');
     await expect(page.locator('#pets-ai-feedback-readiness')).toContainText('Ready for feedback');
 
+    await page.evaluate(() => {
+      const w = window as any;
+      w.AlloModules = w.AlloModules || {};
+      w.AlloModules.ConfirmDialog = { ConfirmDialog: function ConfirmDialogStub() { return null; } };
+      w.AlloFlowUX = {
+        ...(w.AlloFlowUX || {}),
+        confirm: (message: string) => Promise.resolve(window.confirm(message)),
+      };
+    });
     page.once('dialog', (dialog) => dialog.accept());
     await page.locator('.petslab-ai-clear-work').click();
     await expect(response).toHaveValue('');

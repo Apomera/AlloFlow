@@ -111,6 +111,29 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
     }
     _ensureQuestionBoardViewA11yCss();
 
+    function _announceQuestionBoardStatus(message) {
+        const text = _qbStr(message).trim();
+        if (!text) return;
+        try {
+            const doc = (root && root.document) || (typeof document !== 'undefined' ? document : null);
+            if (doc && doc.body) {
+                let region = doc.getElementById('allo-question-board-status');
+                if (!region) {
+                    region = doc.createElement('div');
+                    region.id = 'allo-question-board-status';
+                    region.setAttribute('role', 'status');
+                    region.setAttribute('aria-live', 'polite');
+                    region.setAttribute('aria-atomic', 'true');
+                    region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+                    doc.body.appendChild(region);
+                }
+                region.textContent = '';
+                region.textContent = text;
+            }
+            if (root && typeof root.announceToSR === 'function') root.announceToSR(text);
+        } catch (_) {}
+    }
+
     // Borrowed from annotation_suite NOTE_COLORS — already contrast-checked —
     // but re-keyed by MEANING. A board's colour answers "has this been dealt
     // with?", which is the question a sticky note cannot answer for you.
@@ -348,7 +371,10 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
                 if (typeof props.addToast === 'function') props.addToast(crisis.message, 'warning');
                 return;
             }
-            if (typeof props.onPost === 'function') props.onPost(text);
+            if (typeof props.onPost === 'function') {
+                props.onPost(text);
+                _announceQuestionBoardStatus(tr('question_board.announced_posted', 'Question added to the board.'));
+            }
         };
 
         _ensureQuestionBoardViewA11yCss();
@@ -371,7 +397,7 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
             }, vm.moderation.text) : null,
 
             vm.expired ? h('p', {
-                key: 'closed', role: 'status',
+                key: 'closed', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
                 className: 'rounded border border-slate-300 bg-slate-50 p-2 text-xs text-slate-700'
             }, tr('question_board.closed', 'This board is closed. You can still read the questions.')) : null,
 
@@ -407,7 +433,7 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
                 ])
             ]) : null,
 
-            h('p', { key: 'counts', role: 'status', className: 'text-xs text-slate-700' },
+            h('p', { key: 'counts', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'text-xs text-slate-700' },
                 vm.openCount + ' ' + tr('question_board.open', 'open') + ' · '
                 + vm.answeredCount + ' ' + tr('question_board.answered', 'answered')),
 
@@ -416,7 +442,7 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
 
             // An empty-looking board is confusing; name the reason.
             vm.floorPending ? h('p', {
-                key: 'floor', role: 'status', className: 'text-xs text-slate-600'
+                key: 'floor', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'text-xs text-slate-600'
             }, tr('question_board.floor', 'Classmates’ questions appear once a few more people have posted.')) : null,
 
             vm.peerItems.length ? h('ul', { key: 'peers', className: 'space-y-2' },
@@ -661,13 +687,13 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
                 h('button', {
                     key: 'approve', type: 'button', disabled: disabled,
                     'aria-label': tr('question_board.approve', 'Show to class') + (snippet ? ': ' + snippet : ''),
-                    onClick: function () { if (!disabled && typeof p.onApprove === 'function') p.onApprove(item); },
+                    onClick: function () { if (!disabled && typeof p.onApprove === 'function') { p.onApprove(item); _announceQuestionBoardStatus(tr('question_board.announced_approved', 'Question shown to class.')); } },
                     className: 'min-h-11 rounded bg-emerald-700 px-3 py-1 text-xs font-bold text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2'
                 }, tr('question_board.approve', 'Show to class')),
                 h('button', {
                     key: 'hide', type: 'button', disabled: disabled,
                     'aria-label': tr('question_board.hide', 'Keep hidden') + (snippet ? ': ' + snippet : ''),
-                    onClick: function () { if (!disabled && typeof p.onHide === 'function') p.onHide(item); },
+                    onClick: function () { if (!disabled && typeof p.onHide === 'function') { p.onHide(item); _announceQuestionBoardStatus(tr('question_board.announced_hidden', 'Question kept hidden.')); } },
                     className: 'min-h-11 rounded border border-slate-500 bg-white px-3 py-1 text-xs font-bold text-slate-900 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 focus-visible:ring-offset-2'
                 }, tr('question_board.hide', 'Keep hidden'))
             ])
@@ -701,7 +727,7 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
             h('button', {
                 key: 'toggle', type: 'button', disabled: disabled,
                 'aria-label': actionLabel + (snippet ? ': ' + snippet : ''),
-                onClick: function () { if (!disabled && typeof p.onToggleAnswered === 'function') p.onToggleAnswered(item, !done); },
+                onClick: function () { if (!disabled && typeof p.onToggleAnswered === 'function') { p.onToggleAnswered(item, !done); _announceQuestionBoardStatus(done ? tr('question_board.announced_reopened', 'Question reopened.') : tr('question_board.announced_answered', 'Question marked answered.')); } },
                 className: 'shrink-0 min-h-11 rounded border px-3 py-1 text-xs font-bold disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-800 focus-visible:ring-offset-2',
                 style: { borderColor: palette.border }
             }, actionLabel)
@@ -735,12 +761,12 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
             }, vm.moderation.text) : null,
 
             vm.expired ? h('p', {
-                key: 'closed', role: 'status',
+                key: 'closed', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
                 className: 'rounded border border-slate-300 bg-slate-50 p-2 text-xs text-slate-700'
             }, tr('question_board.closed_teacher', 'This board is closed. It is a record now — students cannot add to it.')) : null,
 
             (vm.capacity.full || vm.capacity.nearFull) ? h('p', {
-                key: 'capacity', role: 'status',
+                key: 'capacity', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
                 className: vm.capacity.full
                     ? 'rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900'
                     : 'rounded border border-slate-300 bg-slate-50 p-2 text-xs text-slate-700'
@@ -749,7 +775,7 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
                 : tr('question_board.nearly_full', 'This board is nearly full.')) : null,
 
             // The headline number: what the unit has NOT answered yet.
-            h('p', { key: 'counts', role: 'status', className: 'text-sm' },
+            h('p', { key: 'counts', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'text-sm' },
                 vm.unansweredCount + ' ' + tr('question_board.still_open', 'still open') + ' · '
                 + vm.answered.length + ' ' + tr('question_board.answered', 'answered') + ' · '
                 + vm.participantCount + ' ' + tr('question_board.students_posted', 'students posted')),

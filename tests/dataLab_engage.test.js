@@ -10,6 +10,7 @@
 //   4. Phones (<= 480 px): "CODAP works best on a laptop or Chromebook", with
 //      the text table and a Data Plot hand-off.
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
@@ -425,7 +426,7 @@ describe('3. an empty graph beside the table after Load', () => {
 
 describe('4. phone notice', () => {
   it('shows only at 480 px or less', () => {
-    const css = page.slice(page.indexOf('<style>'), page.indexOf('</style>'));
+    const css = sliceBetween(page, '<style>', '</style>');
     expect(css).toMatch(/\.phone-note \{ display: none;/);
     expect(css).toMatch(/@media \(max-width: 480px\) \{ \.phone-note \{ display: block; \} \}/);
     const env = bootPage();

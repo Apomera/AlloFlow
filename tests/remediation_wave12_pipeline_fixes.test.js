@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -163,7 +164,7 @@ describe('Wave 12 Track A — core remediation pipeline correctness & validator 
   it('accepts benign non-hiding :focus skip-link CSS in acceptFixedHtmlDetailed while keeping hiding pseudo-rules fail-closed', async () => {
     const harnessSource = fs.readFileSync(path.join(ROOT, 'tests', 'aifix_chunk_gates.test.js'), 'utf8');
     const make = new Function('fs', 'path',
-      harnessSource.slice(harnessSource.indexOf('const SRC ='), harnessSource.indexOf('const DOC =')) + '\nreturn harness;')(fs, path);
+      sliceBetween(harnessSource, 'const SRC =', 'const DOC =', { file: 'tests/aifix_chunk_gates.test.js' }) + '\nreturn harness;')(fs, path);
     const baseHtml = '<!DOCTYPE html><html lang="en"><head><style>.skip-link:focus { display: block; opacity: 1; visibility: visible; }</style></head><body><main><a class="skip-link" href="#main">Skip</a><h1 style="color:#777777">Title</h1><p>Read every direction carefully in your lab notebook.</p></main></body></html>';
     const improved = baseHtml.replace('color:#777777', 'color:#333333');
     const h = make(() => improved);

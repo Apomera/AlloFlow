@@ -3,6 +3,31 @@
 (function () {
   'use strict';
   var lab = window.StemLab || {};
+  function ensureGraphAccessA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || document.getElementById('allo-stem-graph-access-w24-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-stem-graph-access-w24-a11y-css';
+    var roots = '[data-graph-access],[data-hint-ladder],[data-rate-panel],[data-features-panel],[data-worked-panel]';
+    st.textContent = [
+      ':is(' + roots + ') :is(button,input,select,textarea,summary,a[href],[tabindex]:not([tabindex="-1"])):focus-visible, [data-graph-access-explore]:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) {',
+      '  :is(' + roots + '), :is(' + roots + ') *, :is(' + roots + ') *::before, :is(' + roots + ') *::after {',
+      '    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;',
+      '  }',
+      '}',
+      '@media (forced-colors: active) {',
+      '  :is(' + roots + '), [data-graph-access-explore] { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  :is(' + roots + ') :is(button,summary) { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  :is(' + roots + ') :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  :is(' + roots + ') :is(input[type="checkbox"],input[type="radio"],input[type="range"]) { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  :is(' + roots + ') :is(button[aria-pressed="true"],button[aria-expanded="true"]) { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; }',
+      '  :is(' + roots + ') :is(table,th,td,fieldset) { forced-color-adjust: auto; border-color: CanvasText !important; }',
+      '  :is(' + roots + ') :focus-visible, [data-graph-access-explore]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  ensureGraphAccessA11yCss();
   (function () {
     if (lab._graphAccess && lab._graphAccess.version >= 2) return;
     var FMIN = 220, FMAX = 880, PANMAX = 0.8, CLICKHZ = 1600, SECONDS = 4;
@@ -604,6 +629,7 @@
     // Describe / Hear / explore-with-keys controls. cfg: id, t, desc, points, index,
     // samples, sonify, open, onToggle, onIndex, onChange, announce, callTTS, styles.
     function panel(React, cfg) {
+      ensureGraphAccessA11yCss();
       cfg = cfg || {};
       var h = React.createElement, __alloT = tOf(cfg.t), id = String(cfg.id || 'graph-access'), st = cfg.styles || {};
       var desc = cfg.desc || { text: '', points: [] }, points = cfg.points || [];
@@ -914,12 +940,17 @@
       return rows.map(function (r) { return r.map(function (v) { var s = String(v == null ? '' : v); if (typeof v !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !Number.isFinite(Number(s))) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(','); }).join('\n');
     }
     function downloadText(name, text, mime) {
+      var url = '', a = null;
       try {
-        var url = URL.createObjectURL(new Blob([text], { type: (mime || 'text/plain') + ';charset=utf-8' })), a = document.createElement('a');
-        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        url = URL.createObjectURL(new Blob([text], { type: (mime || 'text/plain') + ';charset=utf-8' }));
+        a = document.createElement('a');
+        a.href = url; a.download = name; document.body.appendChild(a); a.click();
         return true;
       } catch (e) { return false; }
+      finally {
+        if (a && a.parentNode) a.parentNode.removeChild(a);
+        if (url) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      }
     }
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function sanitizeHtml(rawDocHtml) {
@@ -944,13 +975,13 @@
               .replace(/\\([^\r\n\f0-9a-f])/gi, '$1')
               .replace(/@import\b[^;]*(?:;|$)/gi, '')
               .replace(/expression\s*\([^()]*\)/gi, '').replace(/expression\s*\([^)]*$/gi, '')
-              .replace(/-moz-binding\s*:[^;]*(?:;|$)/gi, '').replace(/behavior\s*:[^;]*(?:;|$)/gi, '')
+              .replace(/-moz-binding\s*:[^;]*(?:;|$)/gi, '').replace(/(^|[;{\s])behavior\s*:[^;]*(?:;|$)/gi, '$1')
               .replace(/(?:-[a-z]+-)?image-set\s*\([^()]*\)/gi, 'none').replace(/(?:-[a-z]+-)?image-set\s*\([^)]*$/gi, 'none')
               .replace(/url\s*\([^()]*\)/gi, 'none').replace(/url\s*\([^)]*$/gi, 'none')
               .replace(/(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg)/gi, '');
             if (s === prev) break;
           }
-          if (/@import|expression\s*\(|-moz-binding|behavior\s*:|(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg)|(?:-[a-z]+-)?image-set\s*\(/i.test(s)) return '';
+          if (/@import|expression\s*\(|-moz-binding|(?:^|[;{\s])behavior\s*:|(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg)|(?:-[a-z]+-)?image-set\s*\(/i.test(s)) return '';
           return s.replace(/</g, '\\3c ');
         };
         var nodes = Array.prototype.slice.call(doc.querySelectorAll('*'));
@@ -985,7 +1016,7 @@
             }
             if (an === 'style') {
               var st = cleanCss(av);
-              if (!st || /@import|expression\s*\(|-moz-binding|behavior\s*:|(?:javascript|vbscript)\s*:|data\s*:|(?:-[a-z]+-)?image-set\s*\(/i.test(st)) el.removeAttribute(attrs[j].name);
+              if (!st || /@import|expression\s*\(|-moz-binding|(?:^|[;{\s])behavior\s*:|(?:javascript|vbscript)\s*:|data\s*:|(?:-[a-z]+-)?image-set\s*\(/i.test(st)) el.removeAttribute(attrs[j].name);
               else if (st !== av) el.setAttribute(attrs[j].name, st);
               continue;
             }
@@ -1007,7 +1038,7 @@
     function printReport(title, rows, extra) {
       var rawLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
       var isRtl = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(rawLang);
-      var html = '<!doctype html><html lang="' + esc(rawLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + esc(title) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,sans-serif;margin:24px;color:#0f172a;background:#fff}table{border-collapse:collapse}th,td{border:1px solid #64748b;padding:4px 8px;text-align:left}pre{white-space:pre-wrap}@media print{body{margin:0}}</style></head><body><main><h1>' + esc(title) + '</h1><table><tbody>' +
+      var html = '<!doctype html><html lang="' + esc(rawLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + esc(title) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,sans-serif;margin:24px;color:#0f172a;background:#fff}table{border-collapse:collapse}th,td{border:1px solid #64748b;padding:4px 8px;text-align:left}pre{white-space:pre-wrap}:focus-visible{outline:3px solid #2563eb;outline-offset:2px}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}}@media (forced-colors: active){body,table,th,td,pre{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}:focus-visible{outline:3px solid Highlight!important}}@media print{body{margin:0}}</style></head><body><main><h1>' + esc(title) + '</h1><table><tbody>' +
         rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>' + (extra ? '<pre>' + esc(extra) + '</pre>' : '') + '</main></body></html>';
       if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
         var slug = String(title || 'report').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'report';
@@ -1026,6 +1057,7 @@
     }
     // Nudge, strategy, worked step, answer: one more each press.
     function hintLadder(React, cfg) {
+      ensureGraphAccessA11yCss();
       cfg = cfg || {};
       var h = React.createElement, __alloT = tOf(cfg.t), st = cfg.styles || {}, steps = Array.isArray(cfg.steps) ? cfg.steps : [], id = String(cfg.id || 'hints');
       if (!steps.length) return null;
@@ -1047,6 +1079,7 @@
     // student can check, a hint ladder, and equal steps that contrast Δy with ratios.
     // cfg: id, t, evaluate, name, key, x1, x2, min, max, step, state, onSet, onCorrect, announce, styles.
     function ratePanel(React, cfg) {
+      ensureGraphAccessA11yCss();
       cfg = cfg || {};
       var h = React.createElement, __alloT = tOf(cfg.t), st = cfg.styles || {}, id = String(cfg.id || 'rate'), s = cfg.state || {}, key = String(cfg.key || '');
       function set(patch) { if (typeof cfg.onSet === 'function') cfg.onSet(patch); }
@@ -1125,6 +1158,7 @@
     // Domain, range and key features, each predicted first and then revealed.
     // cfg: id, t, info (familyFeatures or windowFeatures), key, state, onSet, announce, styles.
     function featuresPanel(React, cfg) {
+      ensureGraphAccessA11yCss();
       cfg = cfg || {};
       var h = React.createElement, __alloT = tOf(cfg.t), st = cfg.styles || {}, id = String(cfg.id || 'features'), s = cfg.state || {}, key = String(cfg.key || ''), info = cfg.info;
       var rows = featureRows(info, cfg.t), same = s.key === key;
@@ -1154,6 +1188,7 @@
     // A worked example that fades: example 1 is fully worked, each later one leaves one more
     // final step for the student. cfg: id, t, state, onSet, announce, styles.
     function workedPanel(React, cfg) {
+      ensureGraphAccessA11yCss();
       cfg = cfg || {};
       var h = React.createElement, __alloT = tOf(cfg.t), st = cfg.styles || {}, id = String(cfg.id || 'worked'), s = cfg.state || {};
       var kinds = [['zeros', __alloT('stem.graph_access.we_kind_zeros', 'Finding zeros')], ['yint', __alloT('stem.graph_access.we_kind_yint', 'Finding the y-intercept')], ['transform', __alloT('stem.graph_access.we_kind_transform', 'Transformations')], ['rate', __alloT('stem.graph_access.we_kind_rate', 'Rate of change')]];

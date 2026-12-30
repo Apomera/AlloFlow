@@ -17,6 +17,7 @@ window.StemLab = window.StemLab || {
 if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth'))) {
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-musicsynth-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-musicsynth-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"musicSynth\"],[data-stem-tool-shell=\"musicSynth\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"musicSynth\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"musicSynth\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"musicSynth\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"musicSynth\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"musicSynth\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"musicSynth\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"musicSynth\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   // Contrast theme: hovered buttons, owned by this tool (allo-music-hc-extra-css).
   (function() {
@@ -24,6 +25,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     var st = document.createElement('style');
     st.id = 'allo-music-hc-extra-css';
     st.textContent = ".theme-contrast [data-stem-tool-shell=\"musicSynth\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"musicSynth\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"musicSynth\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent += '@media (forced-colors: active) { [data-stem-tool-shell="musicSynth"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="musicSynth"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
     document.head.appendChild(st);
   })();
   (function() {
@@ -31,6 +33,37 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     var st = document.createElement('style');
     st.id = 'allo-stem-motion-reduce-css';
     st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
+    document.head.appendChild(st);
+  })();
+
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-music-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-music-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="musicSynth"]', '.allo-music-tool'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.mus-studio-hero,.mus-tab-hero)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
     document.head.appendChild(st);
   })();
 
@@ -114,6 +147,26 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       '.allo-music-tool .mus-adsr-beacon { transform-box: fill-box; transform-origin: center; animation: alloMusBeaconPulse 1.8s ease-in-out infinite; }',
       '.theme-contrast [data-stem-tool-shell="musicSynth"] .mus-adsr-beacon { animation: none !important; opacity: 0 !important; }'
     ].join('\n');
+    document.head.appendChild(st);
+  })();
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-music-compact-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-music-compact-css';
+    st.textContent = [
+      '.allo-music-tool{container-type:inline-size}',
+      '.mus-launcher-fold{margin-bottom:6px;border-radius:12px;border:1px solid rgba(192,132,252,0.42);background:linear-gradient(135deg,#130a2b 0%,#28124d 58%,#3a134e 100%);color:#f5f3ff;overflow:hidden}',
+      '.mus-launcher-fold>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;min-height:40px;font-size:12px;font-weight:700}',
+      '.mus-launcher-fold>summary::-webkit-details-marker{display:none}',
+      '.mus-launcher-fold>summary .mus-fold-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:rgba(15,10,34,0.82);border:1px solid rgba(216,180,254,0.34);color:#f3e8ff;font-size:11px;font-weight:700;white-space:nowrap}',
+      '.mus-launcher-fold>summary .mus-fold-cta{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:8px;background:rgba(147,51,234,0.36);border:1px solid rgba(240,171,252,0.52);color:#faf5ff;font-size:11px;font-weight:800;white-space:nowrap}',
+      '.mus-launcher-fold[open]>summary{border-bottom:1px solid rgba(216,180,254,0.22)}',
+      '.mus-launcher-fold>.mus-studio-hero{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px!important}',
+      '.allo-music-tool [data-study-stage]{margin-bottom:8px}',
+      '.theme-contrast [data-stem-tool-shell="musicSynth"] .mus-launcher-fold{background:#000!important;background-image:none!important;border:2px solid #ffff00!important;color:#ffff00!important}',
+      '.theme-contrast [data-stem-tool-shell="musicSynth"] .mus-launcher-fold>summary .mus-fold-pill,.theme-contrast [data-stem-tool-shell="musicSynth"] .mus-launcher-fold>summary .mus-fold-cta{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}',
+      '@container(max-width:520px){.allo-music-tool [data-study-stage]>[role="group"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.allo-music-tool [data-study-stage]>[role="group"] button{min-height:40px!important;padding:4px 6px!important;font-size:12px!important;overflow-wrap:normal!important;word-break:keep-all!important}.mus-launcher-fold>summary .mus-fold-hide-sm{display:none!important}.mus-launcher-fold>summary .mus-fold-cta{margin-left:0}}'
+    ].join('');
     document.head.appendChild(st);
   })();
 
@@ -1258,6 +1311,107 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       return { bpm: tempo, beatsPerBar: per, windowSec: win, secPerBeat: secPerBeat, beats: beats };
     }
 
+    // Pure fractional-delay Karplus-Strong plucked-string synthesizer (offline/WebAudio buffer).
+    // Bypasses Web Audio's 128-sample feedback-loop render-quantum floor (~344 Hz cap) via
+    // 4-point cubic Lagrange interpolation + 1-pole brightness loop filter + phase-delay compensation.
+    function synthesizeKarplusStrong(freq, sampleRate, durationSec, brightness, damping) {
+      var f = Number(freq);
+      if (!isFinite(f) || f < 20) f = 220;
+      if (f > 8000) f = 8000;
+      var sr = Number(sampleRate);
+      if (!isFinite(sr) || sr < 8000) sr = 44100;
+      var dur = Number(durationSec);
+      if (!isFinite(dur) || dur <= 0) dur = 2.5;
+      dur = Math.max(0.05, Math.min(8, dur));
+      var br = brightness == null ? 0.8 : clampNum(brightness, 0.8, 0.05, 1.0);
+      var dmp = damping == null ? 0.996 : clampNum(damping, 0.996, 0.9, 0.9995);
+
+      var totalSamples = Math.max(64, Math.round(sr * dur));
+      var out = new Float32Array(totalSamples);
+      // 1-pole loop lowpass: y[n] = (1 - alpha)*x[n] + alpha*x[n-1]; phase delay at DC is alpha samples.
+      var alpha = 0.5 * (1 - 0.58 * br);
+      var period = sr / f;
+      var delayExact = Math.max(2.01, period - alpha);
+      var M = Math.floor(delayExact);
+      var u = delayExact - M;
+      // 4-point cubic Lagrange weights at t = 1 + u on nodes {0, 1, 2, 3}
+      var t = 1 + u;
+      var w0 = ((t - 1) * (t - 2) * (t - 3)) / -6;
+      var w1 = (t * (t - 2) * (t - 3)) / 2;
+      var w2 = (t * (t - 1) * (t - 3)) / -2;
+      var w3 = (t * (t - 1) * (t - 2)) / 6;
+
+      // Ring buffer sized to power of 2 >= M + 8
+      var bufLen = 16;
+      while (bufLen < M + 8) bufLen <<= 1;
+      var bufMask = bufLen - 1;
+      var ring = new Float32Array(bufLen);
+
+      // Deterministic-seeded zero-mean noise burst filling one string period (warm pick-shaped excitation)
+      var excLen = Math.max(2, Math.min(bufLen - 4, Math.round(period)));
+      var seed = (Math.round(f * 100) ^ 0x5f3759df) >>> 0;
+      var meanVal = 0;
+      for (var ei = 0; ei < excLen; ei++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        var rnd = (seed / 2147483648) - 1;
+        ring[ei] = rnd;
+        meanVal += rnd;
+      }
+      meanVal /= excLen;
+      var lpExc = 0;
+      var excSmooth = 0.18 + 0.55 * br;
+      for (var ej = 0; ej < excLen; ej++) {
+        var centered = ring[ej] - meanVal;
+        lpExc += excSmooth * (centered - lpExc);
+        ring[ej] = lpExc * 0.85;
+      }
+
+      // Frequency-compensated loop feedback gain so C2..C7 all sustain naturally
+      var targetPerSec = Math.pow(dmp, 260);
+      var loopGain = Math.min(0.9997, Math.max(0.92, Math.pow(targetPerSec, 1 / f)));
+      var prevDelayed = 0;
+      var warmthState = 0;
+      var warmthCoeff = Math.min(0.98, Math.max(0.15, (2 * Math.PI * Math.min(f * (3 + 5 * br), sr * 0.42)) / sr));
+      var fadeSamples = Math.min(Math.round(sr * 0.025), Math.floor(totalSamples * 0.1));
+      var fadeStart = totalSamples - fadeSamples;
+
+      var writeIdx = excLen;
+      for (var n = 0; n < totalSamples; n++) {
+        var sample;
+        if (n < excLen) {
+          sample = ring[n];
+          prevDelayed = sample;
+        } else {
+          var s0 = ring[(writeIdx - (M - 1)) & bufMask];
+          var s1 = ring[(writeIdx - M) & bufMask];
+          var s2 = ring[(writeIdx - (M + 1)) & bufMask];
+          var s3 = ring[(writeIdx - (M + 2)) & bufMask];
+          var delayed = w0 * s0 + w1 * s1 + w2 * s2 + w3 * s3;
+          var filtered = ((1 - alpha) * delayed + alpha * prevDelayed) * loopGain;
+          prevDelayed = delayed;
+          ring[writeIdx & bufMask] = filtered;
+          writeIdx++;
+          sample = filtered;
+        }
+        warmthState += warmthCoeff * (sample - warmthState);
+        var envMul = n >= fadeStart ? (totalSamples - n) / Math.max(1, fadeSamples) : 1;
+        out[n] = warmthState * envMul;
+      }
+      return out;
+    }
+
+    // Pure swing step-duration helper (musical swing: downbeat->offbeat is LONGER 1+swing,
+    // offbeat->next downbeat is SHORTER 1-swing, preserving total 2-step beat duration).
+    function computeSequencerStepDelayMs(bpm, swingInput, step) {
+      var safeB = pureSafeBPM(bpm);
+      var baseMs = (60000 / safeB) / 4;
+      var swingPct = pureSafeSwingFraction(swingInput);
+      var isDownbeat = ((step % 2) + 2) % 2 === 0;
+      var delay = isDownbeat ? baseMs * (1 + swingPct) : baseMs * (1 - swingPct);
+      if (!isFinite(delay) || delay < 10) delay = 10;
+      return delay;
+    }
+
     var engine = {
       version: 'wave32',
       NOTE_NAMES: PURE_NOTE_NAMES.slice(),
@@ -1282,6 +1436,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       scoreRhythm: scoreRhythmFn,
       computeFourierSpectrum: computeFourierSpectrum,
       computeTuningBeats: computeTuningBeats,
+      synthesizeKarplusStrong: synthesizeKarplusStrong,
+      computeSequencerStepDelayMs: computeSequencerStepDelayMs,
       oscSample: pureOscSample,
       wavePicture: wavePicture,
       harmonicStack: harmonicStack,
@@ -2128,6 +2284,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
         '<p class="foot">' + vsrEsc(t('stem.music.rg_print_foot', 'To hear one: open Rhythm Clap-Back in the AlloFlow Music Lab, choose the same level, time signature and length, and type its exercise code.')) + '</p>' +
         '</div></body></html>';
       if (w && !w.closed) {
+        try { w.opener = null; } catch (_) {}
         w.document.open(); w.document.write(html); w.document.close();
         setTimeout(function () { try { if (w && !w.closed) w.print(); } catch (_) {} }, 250);
         return 'opened';
@@ -2135,9 +2292,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
       var a = document.createElement('a');
       a.href = url; a.download = 'rhythm-' + codes[0] + '.html';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-      return 'downloaded';
+      var okD = false;
+      try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
+      return okD ? 'downloaded' : 'failed';
     }, function (e) {
       holder.remove();
       try { if (w && !w.closed) w.close(); } catch (x) { /* gone */ }
@@ -2368,6 +2525,306 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
   function _msKeys(d) {
     return (d && Array.isArray(d.activeKeys)) ? d.activeKeys : [];
   }
+  var HARMONIC_COLS = [0xfb7185, 0xf97316, 0xfbbf24, 0xa3e635, 0x34d399, 0x22d3ee, 0x38bdf8, 0x60a5fa, 0xa78bfa, 0xe879f9];
+
+  var harmonicStackStudy = {
+    attr: 'data-mus-harmonics-3d', rot: { x: 22, y: -24 }, fov: 32, fitSlack: 1.15,
+    lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.96); },
+    build: function (T, S, m) {
+      var shade = window.StemLab.studyBackdrop(T, S, m.hc ? 0 : 0x0b0720, m.hc ? 0 : 0x23134a);
+      var solids = window.StemLab.makeStudySolids(T);
+      var spec = m.spec;
+      var hs = (spec && Array.isArray(spec.harmonics)) ? spec.harmonics : [];
+      var count = Math.max(1, Math.min(10, hs.length));
+      var zFront = 1.65, zBack = -2.25;
+      var zForK = function (k) {
+        if (count <= 1) return 0;
+        return zFront + (k - 1) / (count - 1) * (zBack - zFront);
+      };
+      var xBar = -3.85, xWave0 = -3.1, xWave1 = 3.65, waveSpan = xWave1 - xWave0;
+      var deckGeo = new T.PlaneGeometry(8.2, 5.2);
+      deckGeo.rotateX(-Math.PI / 2);
+      var deck = new T.Mesh(deckGeo, new T.MeshBasicMaterial({
+        color: m.hc ? 0x1e293b : 0x1e1b4b, transparent: true, opacity: m.hc ? 0.35 : 0.24,
+        depthWrite: false, side: T.DoubleSide
+      }));
+      deck.position.set(-0.1, 0, -0.1); deck.name = 'Spectral deck'; S.model.add(deck);
+      shade(0, -1.25, 0, 5.6, 3.0, 0.85);
+      // Deck perimeter rails
+      solids.box(-0.1, -0.015, 2.5, 8.2, 0.03, 0.03, m.hc ? 0xffff00 : 0x7c3aed);
+      solids.box(-0.1, -0.015, -2.7, 8.2, 0.03, 0.03, m.hc ? 0xffff00 : 0x4c1d95);
+
+      var hcPal = [0x00ffff, 0xffff00, 0x00ff00, 0xff8800, 0xffffff];
+      var ghostMat = new T.MeshPhongMaterial({ color: m.hc ? 0x64748b : 0x64748b, transparent: true, opacity: 0.24, depthWrite: false, shininess: 6 });
+      for (var i = 0; i < count; i++) {
+        var h = hs[i], k = h.k || (i + 1), z = zForK(k);
+        var col = m.hc ? hcPal[i % hcPal.length] : HARMONIC_COLS[i % HARMONIC_COLS.length];
+        var rawH = Math.max(0, h.rawAmp || 0) * 1.95;
+        var filtH = Math.max(0, h.amp || 0) * 1.95;
+        if (rawH > filtH + 0.03) {
+          var gb = new T.Mesh(new T.BoxGeometry(0.24, rawH, 0.20), ghostMat);
+          gb.position.set(xBar, rawH * 0.5, z); gb.name = 'Unfiltered partial ' + k; S.model.add(gb);
+        }
+        if (filtH > 0.025) {
+          solids.box(xBar, 0, z, 0.24, filtH, 0.20, col);
+          // Individual harmonic wave tube across X
+          var pts = [];
+          var samples = 56;
+          for (var si = 0; si <= samples; si++) {
+            var u = si / samples;
+            var wy = (h.sign || 1) * (h.amp || 0) * 0.85 * Math.sin(u * Math.PI * 2 * k);
+            pts.push(new T.Vector3(xWave0 + u * waveSpan, wy + 0.04, z));
+          }
+          var tube = new T.Mesh(
+            new T.TubeGeometry(new T.CatmullRomCurve3(pts), 60, k === 1 ? 0.046 : 0.030, 6, false),
+            new T.MeshBasicMaterial({ color: col })
+          );
+          tube.name = 'Harmonic ' + k + 'f'; S.model.add(tube);
+        } else {
+          // Thin zero-amplitude track shows missing/attenuated harmonic slots (e.g. even harmonics in square/triangle)
+          solids.box((xWave0 + xWave1) * 0.5, 0.005, z, waveSpan, 0.014, 0.025, m.hc ? 0x334155 : 0x312e81);
+        }
+      }
+
+      // Composite summed filtered waveform floating at the front edge
+      var comp = (spec && Array.isArray(spec.waveFiltered)) ? spec.waveFiltered : [];
+      if (comp.length > 1) {
+        var zSum = 2.28;
+        var sumPts = [];
+        for (var ci = 0; ci < comp.length; ci++) {
+          var cu = ci / (comp.length - 1);
+          sumPts.push(new T.Vector3(xWave0 + cu * waveSpan, comp[ci] * 0.78 + 0.14, zSum));
+        }
+        var sumTube = new T.Mesh(
+          new T.TubeGeometry(new T.CatmullRomCurve3(sumPts), 84, 0.056, 8, false),
+          new T.MeshBasicMaterial({ color: m.hc ? 0xffff00 : 0xfef08a })
+        );
+        sumTube.name = 'Summed waveform'; S.model.add(sumTube);
+        solids.box((xWave0 + xWave1) * 0.5, 0.13, zSum, waveSpan, 0.02, 0.03, m.hc ? 0xffff00 : 0xfbbf24);
+      }
+
+      // Crisp in-scene harmonic & filter callouts (disposed automatically via disposeGroup)
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var hLbls = [
+          [1, '1f', xWave1 + 0.42, 0.25, zForK(1), '#fb7185'],
+          [3, '3f', xWave1 + 0.42, 0.25, zForK(3), '#fbbf24'],
+          [5, '5f', xWave1 + 0.42, 0.25, zForK(5), '#34d399'],
+          [count, count + 'f', xWave1 + 0.42, 0.25, zForK(count), '#e879f9']
+        ];
+        for (var li = 0; li < hLbls.length; li++) {
+          if (hLbls[li][0] <= count) {
+            var spH = mkLbl(T, hLbls[li][1], { pos: [hLbls[li][2], hLbls[li][3], hLbls[li][4]], color: hLbls[li][5], border: hLbls[li][5], height: 0.30, hc: m.hc });
+            if (spH) S.model.add(spH);
+          }
+        }
+        var spSum = mkLbl(T, 'Sum', { pos: [xWave1 + 0.5, 0.28, 2.28], color: '#fef08a', border: '#fbbf24', height: 0.32, hc: m.hc });
+        if (spSum) S.model.add(spSum);
+      }
+
+      // Translucent low-pass cutoff plane cutting across harmonic rows at cutoff / f0
+      var f0 = (spec && spec.f0Hz) ? spec.f0Hz : 261.63;
+      var cutK = Math.max(0.8, Math.min(count + 0.4, (m.cutoffHz || 8000) / f0));
+      if (cutK < count + 0.35) {
+        var zCut = zForK(cutK);
+        var cPlane = new T.Mesh(
+          new T.PlaneGeometry(8.2, 2.2),
+          new T.MeshBasicMaterial({ color: m.hc ? 0xff8800 : 0xfbbf24, transparent: true, opacity: m.hc ? 0.22 : 0.14, depthWrite: false, side: T.DoubleSide })
+        );
+        cPlane.position.set(-0.1, 1.0, zCut); cPlane.name = 'Low-pass cutoff plane'; S.model.add(cPlane);
+        solids.box(-0.1, 2.1, zCut, 8.2, 0.03, 0.03, m.hc ? 0xffff00 : 0xfbbf24);
+        if (mkLbl) {
+          var spCut = mkLbl(T, 'LPF ' + (m.cutoffHz || 8000) + ' Hz', { pos: [2.4, 2.38, zCut], color: '#fef08a', border: '#fbbf24', height: 0.32, hc: m.hc });
+          if (spCut) S.model.add(spCut);
+        }
+      }
+
+      // Spectral centroid needle beacon on left rail
+      var centRatio = Math.max(1, Math.min(count, (spec && spec.centroidRatio) ? spec.centroidRatio : 1));
+      var zCent = zForK(centRatio);
+      solids.column(xBar - 0.34, 0, zCent, 0.035, 0.035, 2.15, m.hc ? 0x00ffff : 0x38bdf8, 8);
+      var beacon = new T.Mesh(new T.SphereGeometry(0.11, 14, 10), new T.MeshBasicMaterial({ color: m.hc ? 0x00ffff : 0x38bdf8 }));
+      beacon.position.set(xBar - 0.34, 2.2, zCent); beacon.name = 'Spectral centroid'; S.model.add(beacon);
+
+      solids.mesh(S.model, 'Spectral stage');
+      S.target.set(-0.1, 0.42, -0.1);
+      S.fitPts = [
+        new T.Vector3(-4.5, -1.35, -2.9), new T.Vector3(4.1, 2.55, 2.75),
+        new T.Vector3(-4.5, 2.55, 2.75), new T.Vector3(4.1, -1.35, -2.9)
+      ];
+    }
+  };
+
+  var envelopeWaveStudy = {
+    attr: 'data-mus-envelope-3d', rot: { x: 18, y: -16 }, fov: 31, fitSlack: 1.14,
+    lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.96); },
+    build: function (T, S, m) {
+      var shade = window.StemLab.studyBackdrop(T, S, m.hc ? 0 : 0x0b0720, m.hc ? 0 : 0x1e1846);
+      var solids = window.StemLab.makeStudySolids(T);
+      var a = Math.max(0.005, Math.min(2.0, m.attack));
+      var dec = Math.max(0.01, Math.min(2.0, m.decay));
+      var s = Math.max(0, Math.min(1, m.sustain));
+      var r = Math.max(0.02, Math.min(2.5, m.release));
+      // Visual proportional timeline (sustained note held for 1.8 visual units so plateau reads clearly)
+      var wA = Math.max(0.32, Math.min(2.0, a * 1.45));
+      var wD = Math.max(0.42, Math.min(1.9, dec * 1.25));
+      var wS = 1.9;
+      var wR = Math.max(0.45, Math.min(2.2, r * 1.1));
+      var totalW = wA + wD + wS + wR;
+      var sx = 7.4 / totalW, x0 = -3.7;
+      var xA = x0 + wA * sx, xD = xA + wD * sx, xS = xD + wS * sx, xR = 3.7;
+      var topY = 2.25, sY = s * topY;
+      var envAt = function (x) {
+        if (x <= xA) return ((x - x0) / Math.max(0.01, xA - x0)) * topY;
+        if (x <= xD) return topY + ((x - xA) / Math.max(0.01, xD - xA)) * (sY - topY);
+        if (x <= xS) return sY;
+        return sY * (1 - (x - xS) / Math.max(0.01, xR - xS));
+      };
+
+      var deckGeo = new T.PlaneGeometry(8.2, 2.4);
+      deckGeo.rotateX(-Math.PI / 2);
+      var deck = new T.Mesh(deckGeo, new T.MeshBasicMaterial({
+        color: m.hc ? 0x1e293b : 0x1e1b4b, transparent: true, opacity: m.hc ? 0.35 : 0.24,
+        depthWrite: false, side: T.DoubleSide
+      }));
+      deck.name = 'Envelope deck'; S.model.add(deck);
+      shade(0, -1.65, 0, 5.4, 2.6, 0.85);
+      solids.box(0, -0.015, 0.45, 7.6, 0.03, 0.035, m.hc ? 0xffff00 : 0x94a3b8);
+
+      // Extruded translucent ADSR envelope curtain on back plane
+      var sh = new T.Shape();
+      sh.moveTo(x0, 0); sh.lineTo(xA, topY); sh.lineTo(xD, sY); sh.lineTo(xS, sY); sh.lineTo(xR, 0); sh.closePath();
+      var eg = new T.ExtrudeGeometry(sh, { depth: 0.18, bevelEnabled: false });
+      eg.translate(0, 0, -0.56);
+      var envMesh = new T.Mesh(eg, new T.MeshPhongMaterial({
+        color: m.hc ? 0x00ffff : 0x7c3aed, transparent: true, opacity: m.hc ? 0.48 : 0.56,
+        shininess: 24, specular: 0x261d46, side: T.DoubleSide
+      }));
+      envMesh.name = 'ADSR curtain'; S.model.add(envMesh);
+      var rimPts = [
+        new T.Vector3(x0, 0, -0.47), new T.Vector3(xA, topY, -0.47),
+        new T.Vector3(xD, sY, -0.47), new T.Vector3(xS, sY, -0.47), new T.Vector3(xR, 0, -0.47)
+      ];
+      var rim = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(rimPts, false, 'catmullrom', 0.05), 48, 0.045, 8, false), new T.MeshBasicMaterial({ color: m.hc ? 0xffff00 : 0xf0abfc }));
+      rim.name = 'ADSR rim'; S.model.add(rim);
+
+      // Phase marker poles at Attack, Decay, Sustain boundaries
+      solids.column(xA, 0, -0.47, 0.025, 0.025, topY, m.hc ? 0x00ffff : 0x38bdf8, 8);
+      solids.column(xD, 0, -0.47, 0.025, 0.025, sY, m.hc ? 0x00ff00 : 0xc084fc, 8);
+      solids.column(xS, 0, -0.47, 0.025, 0.025, sY, m.hc ? 0xff8800 : 0xf472b6, 8);
+      var mkEnvLbl = window.StemLab.makeStudyLabel;
+      if (mkEnvLbl) {
+        var eLbls = [
+          ['A', (x0 + xA) / 2, topY * 0.6 + 0.4, '#38bdf8'],
+          ['D', (xA + xD) / 2, (topY + sY) / 2 + 0.4, '#c084fc'],
+          ['S', (xD + xS) / 2, sY + 0.36, '#f0abfc'],
+          ['R', (xS + xR) / 2, sY * 0.5 + 0.36, '#f472b6']
+        ];
+        for (var eli = 0; eli < eLbls.length; eli++) {
+          var spE = mkEnvLbl(T, eLbls[eli][0], { pos: [eLbls[eli][1], eLbls[eli][2], -0.47], color: eLbls[eli][3], border: eLbls[eli][3], height: 0.30, hc: m.hc });
+          if (spE) S.model.add(spE);
+        }
+      }
+      var peak = new T.Mesh(new T.SphereGeometry(0.11, 14, 10), new T.MeshBasicMaterial({ color: m.hc ? 0xffff00 : 0x38bdf8 }));
+      peak.position.set(xA, topY, -0.47); peak.name = 'Attack peak'; S.model.add(peak);
+
+      // Envelope-modulated 3D acoustic waveform tube along the front plane
+      var oscFn = (window.__MusicSynthPure && window.__MusicSynthPure.oscSample) || function (t, p) { return Math.sin(2 * Math.PI * p); };
+      var wavePts = [], nW = 140, cycles = 11;
+      for (var wi = 0; wi <= nW; wi++) {
+        var u = wi / nW, wx = x0 + u * 7.4;
+        var amp = envAt(wx) * 0.62;
+        var wy = amp * oscFn(m.wf || 'sine', cycles * u);
+        wavePts.push(new T.Vector3(wx, wy, 0.45));
+      }
+      var waveTube = new T.Mesh(
+        new T.TubeGeometry(new T.CatmullRomCurve3(wavePts), 140, 0.048, 8, false),
+        new T.MeshBasicMaterial({ color: m.hc ? 0xffff00 : 0x38bdf8 })
+      );
+      waveTube.name = 'Modulated waveform'; S.model.add(waveTube);
+
+      // Symmetric mirror envelope guide lines around front axis
+      var envTop = [], envBot = [];
+      for (var ei = 0; ei <= 24; ei++) {
+        var ex = x0 + (ei / 24) * 7.4, ey = envAt(ex) * 0.62;
+        envTop.push(new T.Vector3(ex, ey, 0.45));
+        envBot.push(new T.Vector3(ex, -ey, 0.45));
+      }
+      var guideMat = new T.MeshBasicMaterial({ color: m.hc ? 0x00ff00 : 0xf472b6, transparent: true, opacity: 0.72 });
+      S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(envTop, false, 'catmullrom', 0.05), 32, 0.02, 6, false), guideMat));
+      S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(envBot, false, 'catmullrom', 0.05), 32, 0.02, 6, false), guideMat));
+
+      solids.mesh(S.model, 'Envelope stage');
+      S.target.set(0, 0.40, 0);
+      S.fitPts = [new T.Vector3(-4.1, -1.78, -1.2), new T.Vector3(4.1, 2.55, 1.2)];
+    }
+  };
+
+  var soundStudioStudy = {
+    attr: 'data-mus-studio-3d', rot: { x: 24, y: -20 }, fov: 32, fitSlack: 1.24,
+    lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.96); },
+    build: function (T, S, m) {
+      if (m.kind === 'envelope') return envelopeWaveStudy.build(T, S, m);
+      return harmonicStackStudy.build(T, S, m);
+    }
+  };
+
+  // ── Okabe-Ito Colorblind-Safe Note, Interval & Chord Symbol Cues Bar ──
+  function MusicSynthCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('.allo-music-tool')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'root', txt: '\u25CF Tonic / Root [1]', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'third', txt: '\u25B2 Major / Minor 3rd [3]', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'fifth', txt: '\u25A0 Perfect 5th [5]', bg: '#009E73', fg: '#ffffff' },
+      { k: 'sev', txt: '\u25C6 7th / Leading Tone [7]', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'acc', txt: '\u266F/\u266D Accidental / Tension', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'chd', txt: '\u266A Chord Voicing / Arpeggio', bg: '#56B4E9', fg: '#0f172a' }
+    ];
+    return el('div', {
+      className: 'cvd-bar music-cvd-bar',
+      'data-music-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '0 0 8px', padding: '6px 10px', borderRadius: 10, background: props.isDark ? '#1e293b' : '#f8fafc', border: '1px solid ' + (props.isDark ? '#475569' : '#cbd5e1') }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: props.isDark ? '#0f172a' : '#ffffff', color: props.isDark ? '#f8fafc' : '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      active && el('div', {
+        'data-music-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito note, interval, and chord symbol cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   window.StemLab.registerTool('musicSynth', {
     _engine: _initMusicSynthPure(RHYTHM_PATTERNS, rhythmOnsetTimes, scoreRhythm),
     icon: '🎹',
@@ -2627,7 +3084,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 className: "w-5 h-5 rounded-full text-[0.6875rem] font-bold leading-none inline-flex items-center justify-center focus:ring-2 focus:ring-offset-1 focus:ring-violet-500 focus:outline-none transition-colors " + (isOpen ? "bg-violet-600 text-white" : "bg-violet-100 text-violet-700 hover:bg-violet-200"),
                 title: props.text
               }, "\u24D8"),
-              isOpen && React.createElement("div", { className: "absolute z-50 left-6 top-0 w-64 p-2.5 bg-white border border-violet-200 rounded-lg shadow-xl text-[0.6875rem] text-slate-600 leading-relaxed", style: { maxHeight: "200px", overflowY: "auto" } },
+              isOpen && React.createElement("div", { tabIndex: 0, className: "absolute z-50 left-6 top-0 w-64 p-2.5 bg-white border border-violet-200 rounded-lg shadow-xl text-[0.6875rem] text-slate-600 leading-relaxed", style: { maxHeight: "200px", overflowY: "auto" } },
                 React.createElement("div", { className: "font-bold text-violet-700 mb-0.5" }, "\uD83D\uDD2C " + props.title),
                 props.text
               )
@@ -2847,18 +3304,18 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             modulator.frequency.value = freq * (modRatio || 2);
             var modGain = cx.createGain();
             modGain.gain.value = freq * (modDepth || 1.5);
-            modulator.connect(modGain); modGain.connect(carrier.frequency);
+            modulator.connect(modGain);
             var env = cx.createGain();
             var atk = d.attack || 0.02; var dec = d.decay || 0.2; var sus = d.sustain || 0.5; var rel = d.release || 0.4;
             env.gain.setValueAtTime(0, now); env.gain.linearRampToValueAtTime(1, now + atk);
             env.gain.linearRampToValueAtTime(sus, now + atk + dec);
-            // FM mod envelope — depth decreases over time for evolving timbre
+            // FM mod envelope — depth decreases over time for evolving timbre (single routed path via modEnv)
             var modEnv = cx.createGain(); modEnv.gain.setValueAtTime(1, now);
             modEnv.gain.exponentialRampToValueAtTime(0.3, now + 1);
             modGain.connect(modEnv); modEnv.connect(carrier.frequency);
             carrier.connect(env); env.connect(audio.effects.filter);
             carrier.start(now); modulator.start(now);
-            window._alloSynthActiveNotes[noteId] = { osc: carrier, env: env, extras: [modulator] };
+            window._alloSynthActiveNotes[noteId] = { osc: carrier, env: env, extras: [modulator], fmModGain: modGain, fmRatio: modRatio || 2, fmDepth: modDepth || 1.5 };
             var ni = NOTE_NAMES.indexOf(noteId.replace(/[0-9]/g, '')); if (ni >= 0) spawnParticles(noteId, NOTE_COLORS[ni]);
           }
 
@@ -3005,13 +3462,33 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
           function stopNote(noteId) {
             var entry = window._alloSynthActiveNotes[noteId];
             if (!entry) return;
+            if (entry.cleanupTimer) { try { clearTimeout(entry.cleanupTimer); } catch (e) {} }
             var audio = getCtx(); var now = audio.ctx.currentTime; var rel = d.release || 0.3;
-            entry.env.gain.cancelScheduledValues(now); entry.env.gain.setValueAtTime(entry.env.gain.value, now);
-            entry.env.gain.linearRampToValueAtTime(0, now + rel);
-            try { entry.osc.stop(now + rel + 0.05); } catch(e) {}
+            var gainParam = (entry.env && entry.env.gain) ? entry.env.gain
+              : (entry.master && entry.master.gain ? entry.master.gain : null);
+            if (gainParam) {
+              if (typeof gainParam.cancelAndHoldAtTime === 'function') {
+                try { gainParam.cancelAndHoldAtTime(now); }
+                catch (e) { gainParam.cancelScheduledValues(now); gainParam.setValueAtTime(gainParam.value, now); }
+              } else {
+                gainParam.cancelScheduledValues(now);
+                gainParam.setValueAtTime(gainParam.value, now);
+              }
+              gainParam.linearRampToValueAtTime(0, now + rel);
+            }
+            if (entry.osc && typeof entry.osc.stop === 'function') {
+              try { entry.osc.stop(now + rel + 0.05); } catch (e) {}
+            }
+            if (entry.o && typeof entry.o.stop === 'function') {
+              try { entry.o.stop(now + rel + 0.05); } catch (e) {}
+            }
             // Stop extra oscillators (SuperSaw voices, FM modulator, Pad layers, Sub body)
-            if (entry.extras) {
-              entry.extras.forEach(function(extra) { try { extra.stop(now + rel + 0.05); } catch(e) {} });
+            if (Array.isArray(entry.extras)) {
+              entry.extras.forEach(function(extra) { try { if (extra && typeof extra.stop === 'function') extra.stop(now + rel + 0.05); } catch(e) {} });
+            }
+            // Stop HarmonyPad { oscs, master } oscillator lists cleanly
+            if (Array.isArray(entry.oscs)) {
+              entry.oscs.forEach(function(oItem) { try { if (oItem && typeof oItem.stop === 'function') oItem.stop(now + rel + 0.05); } catch(e) {} });
             }
             delete window._alloSynthActiveNotes[noteId];
           }
@@ -3065,85 +3542,119 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             var freq = 440 * Math.pow(2, ((baseOct + octaveOffset - 4) * 12 + semitone - 9) / 12);
             var noteName = NOTE_NAMES[semitone % 12] + (baseOct + octaveOffset);
             upd('xyNoteName', NOTE_NAMES[semitone % 12]);
-            // Map Y to effect parameter
+            // Map Y to effect parameter (smoothly ramped to prevent zipper noise)
             var yVal = 1 - yPct / 100; // invert so top = high
             var mode = d.xyMode || 'filter';
+            var audio = getCtx(); var now = audio.ctx.currentTime;
             var fx = window._alloSynthEffects;
             if (fx) {
-              if (mode === 'filter') { fx.filter.frequency.value = 200 + yVal * 12000; }
-              else if (mode === 'volume') { window._alloSynthGain.gain.value = yVal * (d.volume || 0.5); }
-              else if (mode === 'vibrato') { /* handled in playNote */ }
-              else if (mode === 'reverb') { fx.reverbWet.gain.value = yVal * 0.8; }
+              if (mode === 'filter') {
+                if (typeof fx.filter.frequency.setTargetAtTime === 'function') fx.filter.frequency.setTargetAtTime(200 + yVal * 12000, now, 0.015);
+                else fx.filter.frequency.value = 200 + yVal * 12000;
+              } else if (mode === 'volume' && window._alloSynthGain) {
+                var targetVol = yVal * (d.volume || 0.5);
+                if (typeof window._alloSynthGain.gain.setTargetAtTime === 'function') window._alloSynthGain.gain.setTargetAtTime(targetVol, now, 0.015);
+                else window._alloSynthGain.gain.value = targetVol;
+              } else if (mode === 'vibrato') { /* handled below */ }
+              else if (mode === 'reverb') {
+                if (typeof fx.reverbWet.gain.setTargetAtTime === 'function') fx.reverbWet.gain.setTargetAtTime(yVal * 0.8, now, 0.015);
+                else fx.reverbWet.gain.value = yVal * 0.8;
+              }
             }
-            // Play/update note
+            // Glide one persistent voice via setTargetAtTime instead of spawning an oscillator storm per pixel
+            var activeXy = window._alloSynthActiveNotes['xy_note'];
+            var curEngine = (['standard','fm','pad','plucked','sub','supersaw'].indexOf(d.synthEngine) !== -1 ? d.synthEngine : 'standard');
+            if (activeXy && activeXy.osc && activeXy.osc.frequency && typeof activeXy.osc.frequency.setTargetAtTime === 'function' && activeXy.xyEngine === curEngine) {
+              activeXy.osc.frequency.setTargetAtTime(freq, now, 0.015);
+              if (curEngine === 'fm' && activeXy.extras && activeXy.extras[0] && activeXy.extras[0].frequency) {
+                activeXy.extras[0].frequency.setTargetAtTime(freq * (activeXy.fmRatio || d.fmRatio || 2), now, 0.015);
+                if (activeXy.fmModGain && activeXy.fmModGain.gain) activeXy.fmModGain.gain.setTargetAtTime(freq * (activeXy.fmDepth || d.fmDepth || 1.5), now, 0.015);
+              } else if (curEngine === 'supersaw' && Array.isArray(activeXy.extras)) {
+                activeXy.extras.forEach(function(eo) { if (eo && eo.frequency && typeof eo.frequency.setTargetAtTime === 'function') eo.frequency.setTargetAtTime(freq, now, 0.015); });
+              } else if (curEngine === 'sub') {
+                activeXy.osc.frequency.setTargetAtTime(freq / 2, now, 0.015);
+                if (activeXy.extras && activeXy.extras[0] && activeXy.extras[0].frequency) activeXy.extras[0].frequency.setTargetAtTime(freq, now, 0.015);
+              } else if (curEngine === 'pad' && Array.isArray(activeXy.extras)) {
+                var padRatios = [2, 1.5, 1.003];
+                activeXy.extras.forEach(function(eo, pi) { if (eo && eo.frequency && typeof eo.frequency.setTargetAtTime === 'function') eo.frequency.setTargetAtTime(freq * (padRatios[pi] || 1), now, 0.015); });
+              }
+              activeXy.xyFreq = freq;
+              return;
+            }
+            // For one-shot plucked voices, only re-pluck when crossing to a new note pitch
+            if (activeXy && curEngine === 'plucked' && activeXy.xyFreq === freq) return;
             stopNote('xy_note');
             if (mode === 'vibrato') {
               playNote(freq, 'xy_note', yVal * 2);
             } else {
               playNote(freq, 'xy_note');
             }
+            if (window._alloSynthActiveNotes['xy_note']) {
+              window._alloSynthActiveNotes['xy_note'].xyEngine = curEngine;
+              window._alloSynthActiveNotes['xy_note'].xyFreq = freq;
+            }
           }
 
-          function playNoteFor(freq, noteId, durationMs) {
+          function playNoteFor(freq, noteId, durationMs, whenSec) {
+            if (_musGlobalMuted()) return;
+            if (typeof whenSec === 'number' && isFinite(whenSec)) {
+              var audio = getCtx(); var cx = audio.ctx;
+              var tAt = whenSec > cx.currentTime ? whenSec : cx.currentTime;
+              var durSec = Math.max(0.03, (durationMs || 200) / 1000);
+              var osc = cx.createOscillator(); var env = cx.createGain();
+              osc.type = d.waveType || 'sine'; osc.frequency.setValueAtTime(freq, tAt);
+              var atk = Math.min(durSec * 0.25, d.attack != null ? d.attack : 0.015);
+              var rel = Math.min(0.25, d.release || 0.12);
+              env.gain.setValueAtTime(0, tAt);
+              env.gain.linearRampToValueAtTime(0.75, tAt + atk);
+              env.gain.setValueAtTime(0.75 * (d.sustain != null ? d.sustain : 0.7), tAt + durSec);
+              env.gain.linearRampToValueAtTime(0, tAt + durSec + rel);
+              osc.connect(env); env.connect(audio.effects ? audio.effects.filter : audio.gain);
+              osc.start(tAt); osc.stop(tAt + durSec + rel + 0.03);
+              return;
+            }
             playNote(freq, noteId);
             setTimeout(function () { stopNote(noteId); }, durationMs);
           }
 
-          // ═══ KARPLUS-STRONG PLUCKED STRING ═══
+          // ═══ KARPLUS-STRONG PLUCKED STRING (Fractional-delay AudioBuffer: full C2–C7 pitch accuracy) ═══
           function playPlucked(freq, noteId, brightness, damping) {
             if (_musGlobalMuted()) return;
             var audio = getCtx();
             if (window._alloSynthActiveNotes[noteId]) return;
-            var ctx = audio.ctx; var now = ctx.currentTime;
-            var sampleRate = ctx.sampleRate;
-            var delayTime = 1 / freq;
+            var cx = audio.ctx; var now = cx.currentTime;
+            var sampleRate = cx.sampleRate || 44100;
             var br = brightness !== undefined ? brightness : 0.8;
             var dmp = damping !== undefined ? damping : 0.996;
-            // Longer noise burst (40ms) for fuller attack
-            var noiseLen = Math.round(sampleRate * 0.04);
-            var noiseBuf = ctx.createBuffer(1, noiseLen, sampleRate);
-            var noiseData = noiseBuf.getChannelData(0);
-            // Shaped noise: mix filtered noise for warmer character
-            for (var i = 0; i < noiseLen; i++) {
-              var frac = i / noiseLen;
-              noiseData[i] = (Math.random() * 2 - 1) * (1 - frac * 0.5); // fade noise tail
-            }
-            var noiseSrc = ctx.createBufferSource(); noiseSrc.buffer = noiseBuf;
-            // Delay line for KS
-            var delay = ctx.createDelay(1); delay.delayTime.value = delayTime;
-            var feedback = ctx.createGain(); feedback.gain.value = dmp;
-            // Primary LPF — warmer ceiling: max 4.8kHz instead of 10kHz
-            var lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass';
-            lpf.frequency.value = br * 4000 + 800;
-            lpf.Q.value = 0.5; // gentle resonance
-            // Secondary warmth filter in feedback — removes harsh highs each cycle
-            var warmth = ctx.createBiquadFilter(); warmth.type = 'lowpass';
-            warmth.frequency.value = Math.min(freq * 4, 6000);
-            warmth.Q.value = 0.3;
-            // Output envelope — gentler 4s decay
-            var env = ctx.createGain(); env.gain.setValueAtTime(0.6, now);
-            env.gain.exponentialRampToValueAtTime(0.001, now + 4);
-            // Body tone — sine at fundamental for pitch clarity (10% volume)
-            var body = ctx.createOscillator(); body.type = 'sine'; body.frequency.value = freq;
-            var bodyGain = ctx.createGain(); bodyGain.gain.setValueAtTime(0.10, now);
-            bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
-            body.connect(bodyGain); bodyGain.connect(env);
-            body.start(now); body.stop(now + 2.5);
-            // Second harmonic for warmth/richness (4% volume)
-            var harm2 = ctx.createOscillator(); harm2.type = 'sine'; harm2.frequency.value = freq * 2;
-            var harm2Gain = ctx.createGain(); harm2Gain.gain.setValueAtTime(0.04, now);
-            harm2Gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
-            harm2.connect(harm2Gain); harm2Gain.connect(env);
-            harm2.start(now); harm2.stop(now + 1.5);
-            // Signal path: Noise -> delay -> LPF -> warmth -> feedback -> delay
-            noiseSrc.connect(delay); delay.connect(lpf); lpf.connect(warmth);
-            warmth.connect(feedback); feedback.connect(delay);
-            warmth.connect(env); env.connect(audio.effects.filter);
-            noiseSrc.start(now); noiseSrc.stop(now + 0.04);
-            window._alloSynthActiveNotes[noteId] = { osc: noiseSrc, env: env };
+            var durSec = 3.2;
+            var ksEngine = window.__MusicSynthPure && typeof window.__MusicSynthPure.synthesizeKarplusStrong === 'function'
+              ? window.__MusicSynthPure.synthesizeKarplusStrong : null;
+            var samples = ksEngine ? ksEngine(freq, sampleRate, durSec, br, dmp) : new Float32Array(Math.round(sampleRate * 0.5));
+            var buf = cx.createBuffer(1, samples.length, sampleRate);
+            if (typeof buf.copyToChannel === 'function') buf.copyToChannel(samples, 0);
+            else buf.getChannelData(0).set(samples);
+            var src = cx.createBufferSource();
+            src.buffer = buf;
+            var env = cx.createGain();
+            env.gain.setValueAtTime(0.85, now);
+            env.gain.exponentialRampToValueAtTime(0.001, now + durSec);
+            src.connect(env);
+            env.connect(audio.effects ? audio.effects.filter : audio.gain);
+            var cleanupTimer = setTimeout(function () {
+              if (window._alloSynthActiveNotes[noteId] && window._alloSynthActiveNotes[noteId].osc === src) {
+                delete window._alloSynthActiveNotes[noteId];
+              }
+            }, Math.round(durSec * 1000) + 150);
+            src.onended = function () {
+              try { clearTimeout(cleanupTimer); } catch (e) {}
+              if (window._alloSynthActiveNotes[noteId] && window._alloSynthActiveNotes[noteId].osc === src) {
+                delete window._alloSynthActiveNotes[noteId];
+              }
+            };
+            src.start(now);
+            window._alloSynthActiveNotes[noteId] = { osc: src, env: env, extras: [], cleanupTimer: cleanupTimer };
             var nIdx = NOTE_NAMES.indexOf(noteId.replace(/[0-9]/g, ''));
             if (nIdx >= 0) spawnParticles(noteId, NOTE_COLORS[nIdx]);
-            setTimeout(function () { delete window._alloSynthActiveNotes[noteId]; }, 4500);
           }
           function playPluckedFor(freq, noteId, durationMs, brightness, damping) {
             playPlucked(freq, noteId, brightness, damping);
@@ -3202,12 +3713,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             master.gain.linearRampToValueAtTime(vol, now + attack);
             osc1.connect(gain1); osc2.connect(gain2);
             gain1.connect(master); gain2.connect(master);
+            var harmonyOscs = [osc1, osc2];
             if (p !== 'harp') {
               var osc3 = ctx.createOscillator(); osc3.type = 'sine';
               osc3.frequency.value = freq * 1.003;
               var gain3 = ctx.createGain(); gain3.gain.value = 0.12;
               osc3.connect(gain3); gain3.connect(master); osc3.start(now);
-              window._alloSynthActiveNotes[noteId + '_ch'] = { o: osc3 };
+              harmonyOscs.push(osc3);
             }
             master.connect(audio.gain);
             osc1.start(now); osc2.start(now);
@@ -3216,15 +3728,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             var endT = now + dur / 1000;
             master.gain.setValueAtTime(vol, endT);
             master.gain.linearRampToValueAtTime(0, endT + release);
-            setTimeout(function () {
-              try { osc1.stop(); osc2.stop(); } catch (e) { }
-              if (window._alloSynthActiveNotes[noteId + '_ch']) {
-                try { window._alloSynthActiveNotes[noteId + '_ch'].o.stop(); } catch (e) { }
-                delete window._alloSynthActiveNotes[noteId + '_ch'];
+            var hTimer = setTimeout(function () {
+              harmonyOscs.forEach(function (ho) { try { ho.stop(); } catch (e) { } });
+              if (window._alloSynthActiveNotes[noteId] && window._alloSynthActiveNotes[noteId].master === master) {
+                delete window._alloSynthActiveNotes[noteId];
               }
-              delete window._alloSynthActiveNotes[noteId];
             }, dur + release * 1000 + 100);
-            window._alloSynthActiveNotes[noteId] = { oscs: [osc1, osc2], master: master };
+            window._alloSynthActiveNotes[noteId] = { oscs: harmonyOscs, master: master, cleanupTimer: hTimer };
           }
           function strumHarmony(rootNote, chordType, preset) {
             var chordData = _safeOwnGet(CHORDS, chordType, null); if (!chordData) return;
@@ -3328,9 +3838,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             }
           }
           // Kit-flavored drum synthesis: applies per-kit tonal adjustments to synth drums
-          function playDrumStyled(type, style, vol) {
+          function playDrumStyled(type, style, vol, whenSec) {
             if (_musGlobalMuted()) return;
-            var audio = getCtx(); var ctxA = audio.ctx; var now = ctxA.currentTime;
+            var audio = getCtx(); var ctxA = audio.ctx;
+            var now = (typeof whenSec === 'number' && isFinite(whenSec) && whenSec > ctxA.currentTime) ? whenSec : ctxA.currentTime;
             var dm = (style && style.decayMul) || 1.0;
             var ps = (style && style.pitchShift) || 0;
             var ff = (style && style.filterFreq) || 6000;
@@ -4131,8 +4642,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
           // ═══ OSCILLOSCOPE REF (Zero-GC Phosphor Bloom, Dual-Harmonic Echo, FFT Waterfall & Resonance Ripples) ═══
           var canvasRef = function (canvasEl) {
             if (!canvasEl) {
-              if (canvasRef._lastCanvas && canvasRef._lastCanvas._synthVizAnim) {
-                cancelAnimationFrame(canvasRef._lastCanvas._synthVizAnim);
+              if (canvasRef._lastCanvas) {
+                if (canvasRef._lastCanvas._synthVizAnim) cancelAnimationFrame(canvasRef._lastCanvas._synthVizAnim);
+                if (canvasRef._lastCanvas._synthVizRO) { try { canvasRef._lastCanvas._synthVizRO.disconnect(); } catch (_) {} canvasRef._lastCanvas._synthVizRO = null; }
                 canvasRef._lastCanvas._synthVizInit = false;
               }
               canvasRef._lastCanvas = null;
@@ -4141,10 +4653,29 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             if (canvasEl._synthVizInit) return;
             canvasRef._lastCanvas = canvasEl;
             canvasEl._synthVizInit = true;
-            var W = canvasEl.width = Math.max(2, (canvasEl.offsetWidth || 300) * 2);
-            var H = canvasEl.height = Math.max(2, (canvasEl.offsetHeight || 110) * 2);
             var ctx = canvasEl.getContext('2d');
             if (!ctx) return;
+            var W = 300, H = 110;
+            function syncScopeCanvasSize() {
+              var dpr = Math.min(2.5, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+              W = Math.max(2, canvasEl.offsetWidth || 300);
+              H = Math.max(2, canvasEl.offsetHeight || 110);
+              canvasEl.width = Math.round(W * dpr);
+              canvasEl.height = Math.round(H * dpr);
+              if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              else ctx.scale(dpr, dpr);
+            }
+            syncScopeCanvasSize();
+            if (typeof ResizeObserver === 'function') {
+              canvasEl._synthVizRO = new ResizeObserver(function () {
+                if (!canvasEl.isConnected) {
+                  if (canvasEl._synthVizRO) { canvasEl._synthVizRO.disconnect(); canvasEl._synthVizRO = null; }
+                  return;
+                }
+                syncScopeCanvasSize();
+              });
+              canvasEl._synthVizRO.observe(canvasEl);
+            }
             // Pre-allocated zero-GC scratch buffers & pools
             var timeBuf = null;
             var freqBuf = null;
@@ -4906,9 +5437,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 var blobUrl = URL.createObjectURL(blob);
                 var a = document.createElement('a'); a.href = blobUrl;
                 a.download = 'beat_' + new Date().toISOString().slice(0, 10) + '.webm';
-                document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                setTimeout(function () { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }, 1000);
-                addToast(__alloT('stem.music.beat_exported', '\uD83D\uDCE5 Beat exported!'), 'success'); upd('bpExporting', false);
+                var okD = false;
+                try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }, okD ? 1000 : 0); }
+                if (okD) { addToast(__alloT('stem.music.beat_exported', '\uD83D\uDCE5 Beat exported!'), 'success'); } upd('bpExporting', false);
               };
               rec.start(); upd('bpExporting', true);
               var bpm = d.seqBPM || 120; var total = ((60000 / bpm) / 4) * 16 + 300;
@@ -5032,52 +5563,92 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             return { name: 'Random #' + Math.floor(Math.random() * 100), pattern: p, desc: __alloT('stem.music.try_to_match_this_pattern', 'Try to match this pattern!') };
           }
 
-          // ═══ SEQUENCER ENGINE (setTimeout chain for swing support) ═══
+          // ═══ SEQUENCER ENGINE (Web Audio currentTime lookahead scheduler + true musical swing) ═══
+          var SEQ_LOOKAHEAD_SEC = 0.1;
+          var SEQ_POLL_MS = 25;
           var _seqTimer = React.useRef(null);
           var _seqStep = React.useRef(0);
+          var _seqNextTime = React.useRef(0);
+          var _seqUiTimers = React.useRef([]);
           var _seqTickRef = React.useRef(null);
-          // Shared tick function — reads d (grid, melody, BPM, swing) fresh each render
+          // Shared lookahead pump — schedules audio strictly on audioCtx.currentTime, decouples UI highlight
           function _seqTick() {
+            var audio = getCtx();
+            var actx = audio && audio.ctx;
             var bpm = safeBPM(d.seqBPM);
             var baseMs = (60000 / bpm) / 4; // 16th note base
             var swingPct = safeSwingFraction(d.seqSwing);
-            var step = _seqStep.current;
-            // Play drum grid
             var grid = d.seqGrid || {};
-            BEAT_PAD_SOUNDS.forEach(function (sound, row) {
-              if (grid[row + '_' + step]) {
-                playSample(sound.type, row);
-              }
-            });
-            // Play melody note (scale-aware)
             var mel = d.beatMelody || [];
             var _scD = getScaleNotes();
-            var ni = mel[step];
-            if (ni > 0 && ni <= _scD.freqs.length) {
-              playNoteFor(_scD.freqs[ni - 1], 'bpmel_' + step, baseMs * 0.8);
+            var nowSec = actx ? actx.currentTime : 0;
+            if (!actx) {
+              var stepFallback = _seqStep.current;
+              BEAT_PAD_SOUNDS.forEach(function (sound, row) {
+                if (grid[row + '_' + stepFallback]) playSample(sound.type, row);
+              });
+              var niF = mel[stepFallback];
+              if (niF > 0 && niF <= _scD.freqs.length) playNoteFor(_scD.freqs[niF - 1], 'bpmel_' + stepFallback, baseMs * 0.8);
+              upd('seqCurrentStep', stepFallback);
+              _seqStep.current = (stepFallback + 1) % 16;
+              var isDownbeatF = stepFallback % 2 === 0;
+              var nextDelay = isDownbeatF ? baseMs * (1 + swingPct) : baseMs * (1 - swingPct);
+              if (!isFinite(nextDelay) || nextDelay < 10) nextDelay = 10;
+              _seqTimer.current = setTimeout(function() { if (_seqTickRef.current) _seqTickRef.current(); }, nextDelay);
+              return;
             }
-            upd('seqCurrentStep', step);
-            _seqStep.current = (step + 1) % 16;
-            // Schedule next tick with swing: odd steps get delayed, even steps get shortened
-            var isSwungStep = step % 2 === 1;
-            var nextDelay = isSwungStep ? baseMs * (1 + swingPct) : baseMs * (1 - swingPct);
-            // Guard against NaN as well as too-small: NaN < 10 is false, so the old
-            // floor let a NaN delay through and setTimeout treated it as zero.
-            if (!isFinite(nextDelay) || nextDelay < 10) nextDelay = 10;
-            // Use ref indirection so the chain always calls the latest render's tick
-            _seqTimer.current = setTimeout(function() { if (_seqTickRef.current) _seqTickRef.current(); }, nextDelay);
+            if (_seqNextTime.current < nowSec - 0.15) _seqNextTime.current = nowSec + 0.015;
+            while (_seqNextTime.current < nowSec + SEQ_LOOKAHEAD_SEC) {
+              var step = _seqStep.current;
+              var schedSec = _seqNextTime.current;
+              // Schedule drum grid on audioCtx.currentTime
+              BEAT_PAD_SOUNDS.forEach(function (sound, row) {
+                if (grid[row + '_' + step]) {
+                  playSample(sound.type, row, schedSec);
+                }
+              });
+              // Schedule melody note on audioCtx.currentTime
+              var ni = mel[step];
+              if (ni > 0 && ni <= _scD.freqs.length) {
+                playNoteFor(_scD.freqs[ni - 1], 'bpmel_' + step, baseMs * 0.8, schedSec);
+              }
+              // Decouple visual step indicator from audio scheduling
+              (function(visStep, delayMs) {
+                var uiId = setTimeout(function() {
+                  if (_seqTimer.current) upd('seqCurrentStep', visStep);
+                }, Math.max(0, Math.round(delayMs)));
+                _seqUiTimers.current.push(uiId);
+                if (_seqUiTimers.current.length > 64) _seqUiTimers.current.splice(0, 32);
+              })(step, (schedSec - nowSec) * 1000);
+              // Advance audio clock with true musical swing:
+              // even downbeat -> offbeat is LONGER (1 + swingPct), offbeat -> next downbeat is SHORTER (1 - swingPct)
+              var isDownbeat = step % 2 === 0;
+              var nextDelay = isDownbeat ? baseMs * (1 + swingPct) : baseMs * (1 - swingPct);
+              if (!isFinite(nextDelay) || nextDelay < 10) nextDelay = 10;
+              _seqNextTime.current += nextDelay / 1000;
+              _seqStep.current = (step + 1) % 16;
+            }
+            _seqTimer.current = setTimeout(function() { if (_seqTickRef.current) _seqTickRef.current(); }, SEQ_POLL_MS);
           }
           // Keep ref pointing to latest render's _seqTick
           _seqTickRef.current = _seqTick;
           function startSequencer() {
             if (_musGlobalMuted()) return;
             if (_seqTimer.current) return;
+            var audio = getCtx();
+            var actx = audio && audio.ctx;
+            if (actx && actx.state === 'suspended') {
+              try { var sp = actx.resume(); if (sp && typeof sp.catch === 'function') sp.catch(function () {}); } catch (_) {}
+            }
             _seqStep.current = 0;
-            _seqTick(); // fire first tick immediately, it schedules the chain
+            _seqNextTime.current = actx ? actx.currentTime + 0.025 : 0;
+            _seqTick(); // schedule initial lookahead window immediately
             upd('seqPlaying', true);
           }
           function stopSequencer() {
             if (_seqTimer.current) { clearTimeout(_seqTimer.current); _seqTimer.current = null; }
+            for (var ui = 0; ui < _seqUiTimers.current.length; ui++) clearTimeout(_seqUiTimers.current[ui]);
+            _seqUiTimers.current = [];
             upd('seqPlaying', false);
             upd('seqCurrentStep', -1);
           }
@@ -5221,8 +5792,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             window._alloSampleAbortControllers = window._alloSampleAbortControllers || {};
             window._alloSampleAbortControllers[kitName] = abortControllers;
           }
-          // Play sample from loaded kit, fall back to synth
-          function playSample(type, row) {
+          // Play sample from loaded kit, fall back to synth (optional audio-clock whenSec)
+          function playSample(type, row, whenSec) {
             if (_musGlobalMuted()) return;
             if (row !== undefined && isChMuted(row)) return;
             var vol = (row !== undefined) ? getChVol(row) : 0.8;
@@ -5231,35 +5802,36 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             var cache = _safeOwnGet(window._alloSampleCache, kit, null);
             if (cache && _safeOwnGet(cache, type, null)) {
               var audio = getCtx(); var ctx = audio.ctx;
+              var tStart = (typeof whenSec === 'number' && isFinite(whenSec) && whenSec > ctx.currentTime) ? whenSec : ctx.currentTime;
               var source = ctx.createBufferSource();
               source.buffer = cache[type];
               var g = ctx.createGain();
               var dest = _getBpFxDest(audio);
               // Creative re-mappings: openhat = hihat with longer envelope
               if (type === 'openhat') {
-                g.gain.setValueAtTime(vol, ctx.currentTime);
-                g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                g.gain.setValueAtTime(vol, tStart);
+                g.gain.exponentialRampToValueAtTime(0.01, tStart + 0.3);
               } else if (type === 'clap') {
                 // Clap re-maps from snare — pitch up slightly, short burst
                 source.playbackRate.value = 1.3;
-                g.gain.setValueAtTime(vol * 0.8, ctx.currentTime);
-                g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+                g.gain.setValueAtTime(vol * 0.8, tStart);
+                g.gain.exponentialRampToValueAtTime(0.01, tStart + 0.08);
               } else if (type === 'rim') {
                 // Rim re-maps from snare — pitch way up, very short
                 source.playbackRate.value = 1.8;
-                g.gain.setValueAtTime(vol * 0.6, ctx.currentTime);
-                g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.03);
+                g.gain.setValueAtTime(vol * 0.6, tStart);
+                g.gain.exponentialRampToValueAtTime(0.01, tStart + 0.03);
               } else {
                 g.gain.value = vol;
               }
               source.connect(g);
               g.connect(dest);
-              source.start(0);
+              source.start(tStart);
               return;
             }
             // Fall back to synthesis with kit style applied
             var style = (kitDef && kitDef.synthStyle) ? kitDef.synthStyle : null;
-            playDrumStyled(type, style, vol);
+            playDrumStyled(type, style, vol, whenSec);
           }
           // Play user-uploaded sample by index
           function playUserSample(idx) {
@@ -5299,7 +5871,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             window.addEventListener('keydown', handlePadKey);
             return function () { window.removeEventListener('keydown', handlePadKey); };
           }, [synthTab, d.activeKit]);
-          return React.createElement("div", { className: "allo-music-tool max-w-6xl mx-auto animate-in fade-in duration-200", 'data-allo-theme': isDark ? 'dark' : 'light' },
+          return React.createElement("div", { className: "allo-music-tool max-w-6xl mx-auto animate-in fade-in duration-200", 'data-music-tool': 'true', 'data-cvd-palette': (d && d._cvdPalette) ? 'okabe-ito' : 'standard', 'data-allo-theme': isDark ? 'dark' : 'light' },
             // ── Single top-level crisis support banner (strictly 1 role="alert", renders only on crisis text) ──
             _activeCrisisDetail && React.createElement("div", {
               role: "alert",
@@ -5324,8 +5896,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               }
             }, _activeNudgeDetail.message || _MUS_NUDGE_MSG),
             // ── Header ──
-            React.createElement("div", { className: "flex flex-wrap items-center gap-3 mb-3", style: { minWidth: 0 } },
-              React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); stopSequencer(); stopMetronome(); stopArpeggiator(); stopRhythm(); stopAllNotes(); }, className: "mus-back-btn p-1.5 hover:bg-slate-100 rounded-lg transition-colors", 'aria-label': __alloT('stem.music.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" })),
+            React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-1.5", style: { minWidth: 0 } },
+              (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); stopSequencer(); stopMetronome(); stopArpeggiator(); stopRhythm(); stopAllNotes(); }, className: "mus-back-btn p-1.5 hover:bg-slate-100 rounded-lg transition-colors", 'aria-label': __alloT('stem.music.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" }))) : null),
               React.createElement("h3", { className: "text-lg font-bold text-transparent bg-clip-text bg-gradient-to-r " + (isDark ? "from-purple-400 to-pink-400" : "from-purple-700 to-pink-700") }, __alloT('stem.music.music_synthesizer', "\uD83C\uDFB9 Music Synthesizer")),
               React.createElement("span", { className: "px-2 py-0.5 bg-purple-100 text-purple-700 text-[0.6875rem] font-bold rounded-full" },
                 synthEngine === 'supersaw' ? '\u26A1 SUPERSAW' : synthEngine === 'fm' ? '\uD83C\uDF1F FM' : synthEngine === 'sub' ? '\uD83C\uDF0A SUB' : synthEngine === 'pad' ? '\u2601\uFE0F PAD' : synthEngine === 'plucked' ? '\uD83C\uDFB8 PLUCKED' : '\u223F ' + (["sine","square","sawtooth","triangle"].indexOf(d.waveType) !== -1 ? d.waveType : 'sine').toUpperCase()
@@ -5342,6 +5914,20 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               )
             ),
 
+            React.createElement(MusicSynthCvdBar, {
+              React: React,
+              initial: !!(d && d._cvdPalette),
+              isDark: isDark,
+              onToggle: function(next) {
+                upd('_cvdPalette', next);
+                if (typeof ctx.announceToSR === 'function') {
+                  ctx.announceToSR(next
+                    ? 'Okabe-Ito colorblind-safe note, interval, and chord symbol cues enabled.'
+                    : 'Standard Music Synthesizer palette restored.');
+                }
+              }
+            }),
+
             (function () {
               var activeWaveLabel = synthEngine === 'standard' ? (["sine","square","sawtooth","triangle"].indexOf(d.waveType) !== -1 ? d.waveType : 'sine') : synthEngine;
               var activeStageIdx = synthTab === 'play' ? 0 : (synthTab === 'scales' || synthTab === 'chords' ? 1 : (synthTab === 'harmonypad' || synthTab === 'beatpad' ? 2 : 3));
@@ -5352,7 +5938,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 { id: 'chord_voicing', label: __alloT('stem.music.starter_chord_lab', 'Harmony & Chords'), active: synthTab === 'harmonypad', run: function () { upd('selectedRoot', 'C'); upd('synthTab', 'harmonypad'); } },
                 { id: 'beat_120', label: __alloT('stem.music.starter_beat_lab', '120 BPM Beat Lab'), active: synthTab === 'beatpad' && tempoBPM === 120, run: function () { upd('seqBPM', 120); upd('timeSig', '4/4'); upd('synthTab', 'beatpad'); } }
               ];
-              return React.createElement("section", { "data-music-command": "true", "aria-label": __alloT('stem.music.music_synth_studio_command_deck', "Music Synth studio command deck"), className: "mus-studio-hero mb-3" },
+              return React.createElement("details", { className: "mus-launcher-fold" },
+                React.createElement("summary", null,
+                  React.createElement("span", { className: "mus-fold-pill" }, __alloFmt('stem.music.pill_engine', 'Engine: {v}', { v: activeWaveLabel.toUpperCase() })),
+                  React.createElement("span", { className: "mus-fold-pill" }, __alloFmt('stem.music.pill_key', 'Key: {k}{o}', { k: selectedRoot, o: safeOctave })),
+                  React.createElement("span", { className: "mus-fold-pill mus-fold-hide-sm" }, __alloFmt('stem.music.pill_tempo', '{bpm} BPM · {sig}', { bpm: tempoBPM, sig: timeSig })),
+                  React.createElement("span", { className: "mus-fold-pill mus-fold-hide-sm" }, filterHzLabel),
+                  React.createElement("span", { className: "mus-fold-cta" }, __alloT('stem.music.study_tasks_toggle', 'Tasks & Starters ▾'))
+                ),
+                React.createElement("section", { "data-music-command": "true", "aria-label": __alloT('stem.music.music_synth_studio_command_deck', "Music Synth studio command deck"), className: "mus-studio-hero mb-3" },
                 React.createElement("div", { className: "grid gap-3 lg:grid-cols-[minmax(250px,1.05fr)_minmax(0,1.45fr)]", style: { minWidth: 0 } },
                   React.createElement("div", { className: "rounded-xl border border-white/15 bg-white/10 p-3 text-white", style: { minWidth: 0 } },
                     React.createElement("div", { style: { display: 'flex', alignItems: 'flex-start', gap: 12, minWidth: 0 } },
@@ -5441,11 +6035,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     )
                   )
                 )
+              )
               );
             })(),
 
             // ── EDM Preset Bar ──
-            React.createElement("div", { className: "flex gap-1 mb-3 overflow-x-auto pb-1 bg-gradient-to-r from-slate-900 to-purple-900 rounded-xl p-2 border border-purple-500/30" },
+            React.createElement("details", { 'data-music-preset-bar': 'true', className: "mb-1.5 bg-gradient-to-r from-slate-900 to-purple-900 rounded-xl border border-purple-500/30" },
+              React.createElement("summary", { className: "cursor-pointer select-none px-2.5 py-1.5 text-[0.6875rem] font-bold text-purple-200 uppercase tracking-wider" },
+                __alloT('stem.music.presets_heading', "PRESETS") + ' · ' + (d.activePreset || __alloT('project_settings.preset_custom', 'Custom')) + ' · ' + __alloT('stem.music.engine_heading', "ENGINE:") + ' ' + (['standard','fm','pad','plucked','sub','supersaw'].indexOf(d.synthEngine) !== -1 ? d.synthEngine : 'standard')
+              ),
+              React.createElement("div", { className: "flex gap-1 overflow-x-auto pb-1.5 px-1.5" },
               React.createElement("span", { className: "text-[0.6875rem] font-bold text-purple-200 uppercase tracking-wider self-center px-1 shrink-0" }, __alloT('stem.music.presets_heading', "PRESETS")),
               EDM_PRESETS.map(function(preset) {
                 var isActive = d.activePreset === preset.name;
@@ -5466,40 +6065,84 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                   }, eng.label);
                 })
               )
-            ),
-
-            // ── Oscilloscope ──
-            React.createElement("div", { className: "rounded-xl overflow-hidden border-2 border-purple-300/60 bg-[#0f0a1e] mb-3 shadow-md" },
-              React.createElement("div", { className: "relative", style: { height: '120px' } },
-                React.createElement("canvas", { role: "img", tabIndex: 0, "aria-label": __alloFmt('stem.music.aria_visualizer', 'Live audio visualizer showing the synth output as a {mode}', { mode: showFFT ? __alloT('stem.music.aria_freq_spectrum', 'frequency spectrum') : __alloT('stem.music.aria_waveform', 'waveform') }) + ".", ref: canvasRef, "data-show-fft": showFFT ? 'true' : 'false', "data-viz-mode": vizMode, "data-note-color": d.lastNoteColor || '#a855f7', style: { width: '100%', height: '100%', display: 'block' } }),
-                // Note display
-                d.lastNote && React.createElement("div", { className: "absolute top-2 left-2 px-2 py-0.5 bg-slate-950/85 border border-purple-400/50 rounded text-white text-xs font-bold" }, "\u266A " + d.lastNote + (d.lastFreq ? " (" + Math.round(d.lastFreq) + " Hz)" : "")),
-                // Viz mode selector
-                React.createElement("div", { className: "absolute top-2 right-2 flex gap-1" },
-                  [{ id: 'waveform', label: '\u223F', name: __alloT('stem.music.viz_waveform', 'Waveform view') },
-                   { id: 'lissajous', label: '\u221E', name: __alloT('stem.music.viz_lissajous', 'Lissajous view') },
-                   { id: 'helix', label: '\uD83C\uDF00', name: __alloT('stem.music.viz_helix', 'Helix view') }].map(function (v) {
-                    return React.createElement("button", { type: 'button',
-                      'aria-label': v.name,
-                      'aria-pressed': vizMode === v.id ? 'true' : 'false',
-                      key: v.id,
-                      onClick: function () { upd('vizMode', v.id); },
-                      className: "min-w-[30px] h-7 px-1.5 rounded text-xs font-bold flex items-center justify-center transition-all border " + (vizMode === v.id ? 'bg-purple-600 text-white border-purple-300' : 'bg-slate-900/85 text-purple-100 border-purple-400/35 hover:bg-purple-800/70')
-                    }, v.label);
-                  }),
-                  React.createElement("button", { type: 'button',
-                    'aria-label': __alloT('stem.music.toggle_frequency_spectrum_2', "Toggle frequency spectrum"),
-                    'aria-pressed': showFFT ? 'true' : 'false',
-                    onClick: function () { upd('showFFT', !showFFT); },
-                    className: "min-w-[36px] h-7 px-1.5 rounded text-[0.6875rem] font-bold flex items-center justify-center transition-all border " + (showFFT ? 'bg-emerald-700 text-white border-emerald-300' : 'bg-slate-900/85 text-purple-100 border-purple-400/35 hover:bg-purple-800/70')
-                  }, "FFT")
-                )
-              ),
-              React.createElement("div", { className: "mus-viz-legend" },
-                React.createElement("span", null, showFFT ? __alloT('stem.music.viz_legend_fft', 'Frequency Spectrum (Hz) — harmonic energy bars') : __alloT('stem.music.viz_legend_wave', 'Oscilloscope — real-time acoustic amplitude & phase')),
-                React.createElement("span", null, d.lastNote ? __alloFmt('stem.music.viz_last_note', 'Last Note: {n}', { n: d.lastNote }) : __alloT('stem.music.viz_ready_hint', 'Play a key or pad to visualize sound waves'))
               )
             ),
+
+            // ── Oscilloscope + 3D Harmonic / ADSR StudyStage ──
+            (function() {
+              var oscCard = React.createElement("div", { className: "rounded-xl overflow-hidden border-2 border-purple-300/60 bg-[#0f0a1e] mb-2 shadow-md" },
+                React.createElement("div", { className: "relative", style: { height: '120px' } },
+                  React.createElement("canvas", { role: "img", tabIndex: 0, "aria-label": __alloFmt('stem.music.aria_visualizer', 'Live audio visualizer showing the synth output as a {mode}', { mode: showFFT ? __alloT('stem.music.aria_freq_spectrum', 'frequency spectrum') : __alloT('stem.music.aria_waveform', 'waveform') }) + ".", ref: canvasRef, "data-show-fft": showFFT ? 'true' : 'false', "data-viz-mode": vizMode, "data-note-color": d.lastNoteColor || '#a855f7', style: { width: '100%', height: '100%', display: 'block' } }),
+                  // Note display
+                  d.lastNote && React.createElement("div", { className: "absolute top-2 left-2 px-2 py-0.5 bg-slate-950/85 border border-purple-400/50 rounded text-white text-xs font-bold" }, "\u266A " + d.lastNote + (d.lastFreq ? " (" + Math.round(d.lastFreq) + " Hz)" : "")),
+                  // Viz mode selector
+                  React.createElement("div", { className: "absolute top-2 right-2 flex gap-1" },
+                    [{ id: 'waveform', label: '\u223F', name: __alloT('stem.music.viz_waveform', 'Waveform view') },
+                     { id: 'lissajous', label: '\u221E', name: __alloT('stem.music.viz_lissajous', 'Lissajous view') },
+                     { id: 'helix', label: '\uD83C\uDF00', name: __alloT('stem.music.viz_helix', 'Helix view') }].map(function (v) {
+                      return React.createElement("button", { type: 'button',
+                        'aria-label': v.name,
+                        'aria-pressed': vizMode === v.id ? 'true' : 'false',
+                        key: v.id,
+                        onClick: function () { upd('vizMode', v.id); },
+                        className: "min-w-[30px] h-7 px-1.5 rounded text-xs font-bold flex items-center justify-center transition-all border " + (vizMode === v.id ? 'bg-purple-600 text-white border-purple-300' : 'bg-slate-900/85 text-purple-100 border-purple-400/35 hover:bg-purple-800/70')
+                      }, v.label);
+                    }),
+                    React.createElement("button", { type: 'button',
+                      'aria-label': __alloT('stem.music.toggle_frequency_spectrum_2', "Toggle frequency spectrum"),
+                      'aria-pressed': showFFT ? 'true' : 'false',
+                      onClick: function () { upd('showFFT', !showFFT); },
+                      className: "min-w-[36px] h-7 px-1.5 rounded text-[0.6875rem] font-bold flex items-center justify-center transition-all border " + (showFFT ? 'bg-emerald-700 text-white border-emerald-300' : 'bg-slate-900/85 text-purple-100 border-purple-400/35 hover:bg-purple-800/70')
+                    }, "FFT")
+                  )
+                ),
+                React.createElement("div", { className: "mus-viz-legend" },
+                  React.createElement("span", null, showFFT ? __alloT('stem.music.viz_legend_fft', 'Frequency Spectrum (Hz) — harmonic energy bars') : __alloT('stem.music.viz_legend_wave', 'Oscilloscope — real-time acoustic amplitude & phase')),
+                  React.createElement("span", null, d.lastNote ? __alloFmt('stem.music.viz_last_note', 'Last Note: {n}', { n: d.lastNote }) : __alloT('stem.music.viz_ready_hint', 'Play a key or pad to visualize sound waves'))
+                )
+              );
+              if (!window.StemLab.StudyStage) return oscCard;
+              var rawWave = ['sine', 'square', 'sawtooth', 'triangle'].indexOf(d.waveType) !== -1 ? d.waveType : 'sine';
+              var engWave = synthEngine === 'supersaw' || synthEngine === 'fm' || synthEngine === 'plucked' ? 'sawtooth' : synthEngine === 'sub' ? 'sine' : synthEngine === 'pad' ? 'triangle' : rawWave;
+              var f0Hz = (typeof d.lastFreq === 'number' && isFinite(d.lastFreq) && d.lastFreq >= 55 && d.lastFreq <= 2000) ? d.lastFreq : 261.63;
+              var cutoffHz = Math.round(typeof d.filterCutoff === 'number' && isFinite(d.filterCutoff) ? d.filterCutoff : 8000);
+              var qVal = typeof d.filterQ === 'number' && isFinite(d.filterQ) ? d.filterQ : 1;
+              var pure = window.__MusicSynthPure;
+              var spec = (pure && pure.computeFourierSpectrum)
+                ? pure.computeFourierSpectrum({ waveform: engWave, f0Hz: Math.max(110, Math.min(880, f0Hz)), harmonicCount: 10, lpfCutoffHz: Math.max(200, Math.min(12000, cutoffHz)), lpfQ: Math.max(0.5, Math.min(10, qVal)) })
+                : null;
+              var atk = d.attack != null && isFinite(d.attack) ? d.attack : 0.02;
+              var dec = d.decay != null && isFinite(d.decay) ? d.decay : 0.1;
+              var sus = d.sustain != null && isFinite(d.sustain) ? d.sustain : 0.7;
+              var rel = d.release != null && isFinite(d.release) ? d.release : 0.3;
+              var hSig = [synthEngine, engWave, Math.round(f0Hz), cutoffHz, qVal.toFixed(1), isContrast].join('/');
+              var eSig = [engWave, atk.toFixed(2), dec.toFixed(2), sus.toFixed(2), rel.toFixed(2), isContrast].join('/');
+              var hCap = __alloFmt('stem.music.study_harm_cap', 'Front gold tube sums partials 1f–10f ({wf}). Gold wall marks LPF {hz} Hz; cyan beacon marks centroid {c} Hz.', { wf: engWave, hz: cutoffHz, c: spec ? Math.round(spec.centroidHz) : Math.round(f0Hz) });
+              var eCap = __alloFmt('stem.music.study_env_cap', 'ADSR curtain shapes the {wf} wave amplitude: A {a}s · D {dc}s · S {s}% · R {r}s.', { wf: engWave, a: atk.toFixed(2), dc: dec.toFixed(2), s: Math.round(sus * 100), r: rel.toFixed(2) });
+              var hLegend = [
+                { color: isContrast ? '#ffff00' : '#fef08a', label: __alloT('stem.music.leg_sum', 'Summed wave'), line: true },
+                { color: isContrast ? '#00ffff' : '#38bdf8', label: __alloT('stem.music.leg_centroid', 'Spectral centroid') },
+                { color: isContrast ? '#ff8800' : '#fbbf24', label: __alloT('stem.music.leg_lpf', 'LPF cutoff wall') },
+                { color: isContrast ? '#ffffff' : '#64748b', label: __alloT('stem.music.leg_attenuated', 'Attenuated raw partial') }
+              ];
+              var eLegend = [
+                { color: isContrast ? '#00ffff' : '#7c3aed', label: __alloT('stem.music.leg_adsr', 'ADSR curtain') },
+                { color: isContrast ? '#ffff00' : '#38bdf8', label: __alloT('stem.music.leg_mod_wave', 'Modulated wave'), line: true },
+                { color: isContrast ? '#00ff00' : '#f472b6', label: __alloT('stem.music.leg_env_guide', 'Amplitude guide'), line: true }
+              ];
+              return React.createElement(window.StemLab.StudyStage, {
+                React: React, t: ctx.t, name: 'harmonics', keepWidth: true, compareColumns: 440,
+                cfg: soundStudioStudy,
+                height: 'clamp(230px,30vw,320px)', contrast: isContrast,
+                editorLabel: __alloT('stem.music.study_scope', 'Oscilloscope'),
+                title: __alloT('stem.music.study_views', 'Sound wave views'),
+                views: [
+                  { label: __alloT('stem.music.study_harmonics_3d', '3D harmonics'), description: hCap, caption: hCap, legend: hLegend, model: { sig: 'h/' + hSig, kind: 'harmonics', spec: spec, cutoffHz: cutoffHz, hc: isContrast } },
+                  { label: __alloT('stem.music.study_envelope_3d', '3D envelope'), description: eCap, caption: eCap, legend: eLegend, model: { sig: 'e/' + eSig, kind: 'envelope', wf: engWave, attack: atk, decay: dec, sustain: sus, release: rel, hc: isContrast } },
+                  { label: __alloT('stem.music.study_compare', 'Compare'), paired: true, description: hCap, caption: hCap, legend: hLegend, model: { sig: 'h/' + hSig, kind: 'harmonics', spec: spec, cutoffHz: cutoffHz, hc: isContrast } }
+                ]
+              }, oscCard);
+            })(),
 
             // ── Topic-accent hero band per synth tab ──
             (function() {
@@ -5583,7 +6226,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 // Engine toggle
                 React.createElement("div", { className: "flex gap-0.5 ml-auto" },
                   [{ id: 'standard', label: __alloT('stem.music.synth', '\u223F Synth') }, { id: 'plucked', label: __alloT('stem.music.plucked', '\uD83C\uDFB8 Plucked') }].map(function (eng) {
-                    return React.createElement("button", { type: 'button', "aria-label": eng.label + " engine",
+                    return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.music.engine_aria', '{label} engine').replace('{label}', eng.label),
                       key: eng.id,
                       'aria-pressed': synthEngine === eng.id,
                       onClick: function () {
@@ -5627,7 +6270,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                       return React.createElement("div", {
                         key: idx,
                         role: 'button', tabIndex: dimmed ? -1 : 0,
-                        'aria-label': key.note + key.octave + (dimmed ? ' (out of scale)' : ''),
+                        'aria-label': dimmed ? __alloT('stem.music.key_out_of_scale_aria', '{note} (out of scale)').replace('{note}', key.note + key.octave) : key.note + key.octave,
                         'aria-pressed': isActive ? 'true' : 'false',
                         onMouseDown: function (e) { e.preventDefault(); pressKey(); },
                         onMouseUp: releaseKey,
@@ -5637,13 +6280,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                         className: "absolute z-10 rounded-b-md select-none flex flex-col items-center justify-end pb-1 transition-all cursor-pointer " + (isActive ? 'bg-purple-600 shadow-lg shadow-purple-500/50' : dimmed ? 'bg-slate-700 opacity-30' : 'bg-slate-800 hover:bg-slate-700'),
                         style: { width: '5.5%', height: '85px', left: (key.position * (100 / 14) + (100 / 14) * 0.65) + '%', top: 0 }
                       },
-                        React.createElement("span", { className: "text-[0.6875rem] text-white/60 font-bold" }, key.note)
+                        React.createElement("span", { className: "text-[0.6875rem] text-slate-200 font-bold" }, key.note)
                       );
                     }
                     return React.createElement("div", {
                       key: idx,
                       role: 'button', tabIndex: dimmed ? -1 : 0,
-                      'aria-label': key.note + key.octave + (dimmed ? ' (out of scale)' : ''),
+                      'aria-label': dimmed ? __alloT('stem.music.key_out_of_scale_aria', '{note} (out of scale)').replace('{note}', key.note + key.octave) : key.note + key.octave,
                       'aria-pressed': isActive ? 'true' : 'false',
                       onMouseDown: function (e) { e.preventDefault(); pressKey(); },
                       onMouseUp: releaseKey,
@@ -5740,46 +6383,57 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 );
               })(),
 
-              // ── Chord Buttons ──
-              React.createElement("div", { className: "mb-3" },
-                React.createElement("div", { className: "flex items-center gap-2 mb-1.5" },
-                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 uppercase" }, __alloT('stem.music.chords', "Chords")),
-                  React.createElement("select", {
-                    'aria-label': __alloT('stem.music.chord_root_note', 'Chord root note'),
-                    value: chordRoot,
-                    onChange: function (e) { upd('chordRoot', e.target.value); },
-                    className: "px-1.5 py-0.5 rounded text-[0.6875rem] font-bold bg-slate-100 border-0"
-                  }, NOTE_NAMES.map(function (n) { return React.createElement("option", { key: n, value: n }, n); })),
-                  React.createElement("div", { className: "flex gap-0.5" },
-                    [0, 1, 2].map(function (inv) {
-                      return React.createElement("button", { type: 'button', key: inv,
-                        'aria-pressed': chordInversion === inv,
-                        onClick: function () { upd('chordInversion', inv); },
-                        className: "px-1.5 py-0.5 rounded text-[0.6875rem] font-bold " + (chordInversion === inv ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-600')
-                      }, inv === 0 ? 'Root' : inv === 1 ? '1st Inv' : '2nd Inv');
+              // ── Chord Buttons (progressive disclosure) ──
+              React.createElement("details", {
+                'data-music-chords-panel': 'true',
+                className: "mb-3 rounded-xl border border-slate-200 bg-white/80 px-3 py-2"
+              },
+                React.createElement("summary", {
+                  className: "cursor-pointer select-none flex items-center justify-between gap-2 text-[0.6875rem] font-bold text-slate-700 uppercase list-none"
+                },
+                  React.createElement("span", null, '\uD83C\uDFB6 ' + __alloT('stem.music.chords', "Chords") + ' \u00B7 ' + chordRoot + (selectedChord && _safeOwnGet(CHORDS, selectedChord, null) ? _safeOwnGet(CHORDS, selectedChord, {}).symbol : '')),
+                  React.createElement("span", { className: "normal-case text-purple-700" }, __alloT('stem.music.expand_chords', 'Chord buttons & inversions \u25BE'))
+                ),
+                React.createElement("div", { className: "mt-2 pt-2 border-t border-slate-200" },
+                  React.createElement("div", { className: "flex items-center gap-2 mb-1.5 flex-wrap" },
+                    React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 uppercase" }, __alloT('stem.music.chords', "Chords")),
+                    React.createElement("select", {
+                      'aria-label': __alloT('stem.music.chord_root_note', 'Chord root note'),
+                      value: chordRoot,
+                      onChange: function (e) { upd('chordRoot', e.target.value); },
+                      className: "px-1.5 py-0.5 rounded text-[0.6875rem] font-bold bg-slate-100 border-0"
+                    }, NOTE_NAMES.map(function (n) { return React.createElement("option", { key: n, value: n }, n); })),
+                    React.createElement("div", { className: "flex gap-0.5" },
+                      [0, 1, 2].map(function (inv) {
+                        return React.createElement("button", { type: 'button', key: inv,
+                          'aria-pressed': chordInversion === inv,
+                          onClick: function () { upd('chordInversion', inv); },
+                          className: "px-1.5 py-0.5 rounded text-[0.6875rem] font-bold " + (chordInversion === inv ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-600')
+                        }, inv === 0 ? 'Root' : inv === 1 ? '1st Inv' : '2nd Inv');
+                      })
+                    ),
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.music.jazz_mode', "Jazz Mode"),
+                      'aria-pressed': !!jazzMode,
+                      onClick: function () { upd('jazzMode', !jazzMode); },
+                      className: "px-2 py-0.5 rounded text-[0.6875rem] font-bold ml-auto " + (jazzMode ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600')
+                    }, __alloT('stem.music.jazz_mode_2', "\uD83C\uDFB7 Jazz Mode"))
+                  ),
+                  React.createElement("div", { className: "flex flex-wrap gap-1" },
+                    (jazzMode ? ['Maj7', 'Min7', 'Dom7', 'dim7', 'Min9', 'Maj9', '9', '13', '6', 'min6'] : ['Major', 'Minor', 'Diminished', 'Augmented', 'Sus2', 'Sus4', 'Power', 'Dom7', 'Maj7', 'Min7']).map(function (chType) {
+                      var chord = CHORDS[chType]; if (!chord) return null;
+                      return React.createElement("button", { type: 'button', key: chType,
+                        'aria-pressed': selectedChord === chType,
+                        onClick: function () { upd('selectedChord', chType); playChord(chordRoot, chType, chordInversion); },
+                        className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (selectedChord === chType ? 'bg-purple-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-purple-50 hover:text-purple-600')
+                      }, chordRoot + chord.symbol);
                     })
                   ),
-                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.music.jazz_mode', "Jazz Mode"),
-                    'aria-pressed': !!jazzMode,
-                    onClick: function () { upd('jazzMode', !jazzMode); },
-                    className: "px-2 py-0.5 rounded text-[0.6875rem] font-bold ml-auto " + (jazzMode ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600')
-                  }, __alloT('stem.music.jazz_mode_2', "\uD83C\uDFB7 Jazz Mode"))
-                ),
-                React.createElement("div", { className: "flex flex-wrap gap-1" },
-                  (jazzMode ? ['Maj7', 'Min7', 'Dom7', 'dim7', 'Min9', 'Maj9', '9', '13', '6', 'min6'] : ['Major', 'Minor', 'Diminished', 'Augmented', 'Sus2', 'Sus4', 'Power', 'Dom7', 'Maj7', 'Min7']).map(function (chType) {
-                    var chord = CHORDS[chType]; if (!chord) return null;
-                    return React.createElement("button", { type: 'button', key: chType,
-                      'aria-pressed': selectedChord === chType,
-                      onClick: function () { upd('selectedChord', chType); playChord(chordRoot, chType, chordInversion); },
-                      className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (selectedChord === chType ? 'bg-purple-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-purple-50 hover:text-purple-600')
-                    }, chordRoot + chord.symbol);
-                  })
-                ),
-                // Chord info badge
-                selectedChord && _safeOwnGet(CHORDS, selectedChord, null) && React.createElement("div", { className: "mt-1 px-2.5 py-1 bg-purple-50 rounded-lg text-[0.6875rem] text-purple-700" },
-                  React.createElement("span", { className: "font-bold" }, chordRoot + _safeOwnGet(CHORDS, selectedChord, {}).symbol + ": "),
-                  React.createElement("span", null, (_safeOwnGet(CHORDS, selectedChord, {}).intervals || []).map(function (i) { return NOTE_NAMES[(NOTE_NAMES.indexOf(chordRoot) + i) % 12]; }).join(' \u2022 ')),
-                  React.createElement("span", { className: "ml-2 text-purple-700 italic" }, _safeOwnGet(CHORDS, selectedChord, {}).desc || '')
+                  // Chord info badge
+                  selectedChord && _safeOwnGet(CHORDS, selectedChord, null) && React.createElement("div", { className: "mt-1 px-2.5 py-1 bg-purple-50 rounded-lg text-[0.6875rem] text-purple-700" },
+                    React.createElement("span", { className: "font-bold" }, chordRoot + _safeOwnGet(CHORDS, selectedChord, {}).symbol + ": "),
+                    React.createElement("span", null, (_safeOwnGet(CHORDS, selectedChord, {}).intervals || []).map(function (i) { return NOTE_NAMES[(NOTE_NAMES.indexOf(chordRoot) + i) % 12]; }).join(' \u2022 ')),
+                    React.createElement("span", { className: "ml-2 text-purple-700 italic" }, _safeOwnGet(CHORDS, selectedChord, {}).desc || '')
+                  )
                 )
               ),
 
@@ -5849,12 +6503,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 React.createElement("div", { className: "grid grid-cols-2 gap-3" },
                   React.createElement("div", null,
                     React.createElement("label", { className: "text-[0.6875rem] font-bold text-amber-700" }, "Mod Ratio: " + (d.fmRatio || 2) + ":1"),
-                    React.createElement("input", { 'aria-label': __alloT('stem.music.a11y_mod_ratio', 'Mod Ratio'), type: "range", 'aria-valuetext': ((d.fmRatio || 2) + ' to 1 ratio'), min: "0.5", max: "8", step: "0.5", value: d.fmRatio || 2, onChange: function(e) { upd('fmRatio', parseFloat(e.target.value)); }, className: "w-full accent-amber-600" }),
+                    React.createElement("input", { 'aria-label': __alloT('stem.music.a11y_mod_ratio', 'Mod Ratio'), type: "range", 'aria-valuetext': __alloT('stem.music.fm_ratio_valuetext', '{ratio} to 1 ratio').replace('{ratio}', d.fmRatio || 2), min: "0.5", max: "8", step: "0.5", value: d.fmRatio || 2, onChange: function(e) { upd('fmRatio', parseFloat(e.target.value)); }, className: "w-full accent-amber-600" }),
                     React.createElement("div", { className: "flex justify-between text-[0.6875rem] text-amber-700" }, React.createElement("span", null, "Sub-harmonic"), React.createElement("span", null, __alloT('stem.music.bright', "Bright")))
                   ),
                   React.createElement("div", null,
                     React.createElement("label", { className: "text-[0.6875rem] font-bold text-amber-700" }, "Mod Depth: " + (d.fmDepth || 1.5)),
-                    React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.fm_mod_depth', 'FM modulation depth'), 'aria-valuetext': ('depth ' + (d.fmDepth || 1.5)), min: "0", max: "10", step: "0.1", value: d.fmDepth || 1.5, onChange: function(e) { upd('fmDepth', parseFloat(e.target.value)); }, className: "w-full accent-amber-600" }),
+                    React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.fm_mod_depth', 'FM modulation depth'), 'aria-valuetext': __alloT('stem.music.fm_depth_valuetext', 'depth {depth}').replace('{depth}', d.fmDepth || 1.5), min: "0", max: "10", step: "0.1", value: d.fmDepth || 1.5, onChange: function(e) { upd('fmDepth', parseFloat(e.target.value)); }, className: "w-full accent-amber-600" }),
                     React.createElement("div", { className: "flex justify-between text-[0.6875rem] text-amber-700" }, React.createElement("span", null, __alloT('stem.music.pure', "Pure")), React.createElement("span", null, __alloT('stem.music.metallic', "Metallic")))
                   )
                 )
@@ -5867,12 +6521,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 React.createElement("div", { className: "grid grid-cols-2 gap-3" },
                   React.createElement("div", null,
                     React.createElement("label", { className: "text-[0.6875rem] font-bold text-indigo-700" }, "Voices: " + (d.superVoices || 5)),
-                    React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.supersaw_voice_count', 'Supersaw voice count'), 'aria-valuetext': ((d.superVoices || 5) + ' voices'), min: "2", max: "9", step: "1", value: d.superVoices || 5, onChange: function(e) { upd('superVoices', parseInt(e.target.value)); }, className: "w-full accent-indigo-600" }),
+                    React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.supersaw_voice_count', 'Supersaw voice count'), 'aria-valuetext': __alloT('stem.music.supersaw_voices_valuetext', '{n} voices').replace('{n}', d.superVoices || 5), min: "2", max: "9", step: "1", value: d.superVoices || 5, onChange: function(e) { upd('superVoices', parseInt(e.target.value)); }, className: "w-full accent-indigo-600" }),
                     React.createElement("div", { className: "flex justify-between text-[0.6875rem] text-indigo-700" }, React.createElement("span", null, __alloT('stem.music.thin_2', "Thin (2)")), React.createElement("span", null, __alloT('stem.music.massive_9', "Massive (9)")))
                   ),
                   React.createElement("div", null,
                     React.createElement("label", { className: "text-[0.6875rem] font-bold text-indigo-700" }, "Detune: " + (d.superDetune || 15) + " cents"),
-                    React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.supersaw_detune_cents', 'Supersaw detune in cents'), 'aria-valuetext': ((d.superDetune || 15) + ' cents'), min: "2", max: "50", step: "1", value: d.superDetune || 15, onChange: function(e) { upd('superDetune', parseInt(e.target.value)); }, className: "w-full accent-indigo-600" }),
+                    React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.supersaw_detune_cents', 'Supersaw detune in cents'), 'aria-valuetext': __alloT('stem.music.supersaw_detune_valuetext', '{n} cents').replace('{n}', d.superDetune || 15), min: "2", max: "50", step: "1", value: d.superDetune || 15, onChange: function(e) { upd('superDetune', parseInt(e.target.value)); }, className: "w-full accent-indigo-600" }),
                     React.createElement("div", { className: "flex justify-between text-[0.6875rem] text-indigo-700" }, React.createElement("span", null, __alloT('stem.music.tight', "Tight")), React.createElement("span", null, __alloT('stem.music.wide', "Wide")))
                   )
                 )
@@ -6614,10 +7268,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                   return React.createElement("div", { key: 'hl' + i, style: { position: 'absolute', top: y + '%', left: 0, right: 0, height: '1px', background: 'rgba(255,255,255,0.08)' } });
                 }),
                 // Axis labels
-                React.createElement("div", { style: { position: 'absolute', bottom: '4px', left: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '9px', fontWeight: 700 } }, __alloT('stem.music.low', '\u2190 LOW')),
-                React.createElement("div", { style: { position: 'absolute', bottom: '4px', right: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '9px', fontWeight: 700 } }, __alloT('stem.music.high', 'HIGH \u2192')),
-                React.createElement("div", { style: { position: 'absolute', top: '4px', left: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '9px', fontWeight: 700 } }, __alloT('stem.music.bright_2', '\u2191 BRIGHT')),
-                React.createElement("div", { style: { position: 'absolute', bottom: '18px', left: '8px', color: 'rgba(255,255,255,0.2)', fontSize: '9px', fontWeight: 700 } }, __alloT('stem.music.dark', '\u2193 DARK')),
+                React.createElement("div", { style: { position: 'absolute', bottom: '4px', left: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.music.low', '\u2190 LOW')),
+                React.createElement("div", { style: { position: 'absolute', bottom: '4px', right: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.music.high', 'HIGH \u2192')),
+                React.createElement("div", { style: { position: 'absolute', top: '4px', left: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.music.bright_2', '\u2191 BRIGHT')),
+                React.createElement("div", { style: { position: 'absolute', bottom: '18px', left: '8px', color: 'rgba(255,255,255,0.2)', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.music.dark', '\u2193 DARK')),
                 // Touch point indicator
                 (d.xyX !== null && d.xyX !== undefined) && React.createElement("div", { style: {
                   position: 'absolute', left: d.xyX + '%', top: d.xyY + '%', transform: 'translate(-50%,-50%)',
@@ -6665,9 +7319,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
 
             // ═══════════ COMPOSE — redirect to Production Studio ═══════════
             synthTab === 'play' && React.createElement("div", { className: "mt-3" },
-              React.createElement("div", { 
+              React.createElement("div", {
+                role: 'button',
+                tabIndex: 0,
                 onClick: function () { upd('synthTab', 'beatpad'); },
-                className: "bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200 p-4 cursor-pointer hover:shadow-md hover:from-purple-100 hover:to-pink-100 transition-all motion-reduce:transition-none group"
+                onKeyDown: function (e) { if (e && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); upd('synthTab', 'beatpad'); } },
+                className: "bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200 p-4 cursor-pointer hover:shadow-md hover:from-purple-100 hover:to-pink-100 focus:outline-none focus:ring-2 focus:ring-purple-400 transition-all motion-reduce:transition-none group"
               },
                 React.createElement("div", { className: "flex items-center gap-3" },
                   React.createElement("span", { className: "text-3xl" }, "\uD83E\uDD41"),
@@ -6999,7 +7656,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                       style: { background: isHit ? sound.color : 'linear-gradient(145deg, ' + sound.color + '55, ' + sound.color + '99)', border: '1px solid ' + sound.color + '44' }
                     },
                       React.createElement("div", { className: "text-[0.6875rem] font-bold drop-shadow-sm" }, sound.label),
-                      React.createElement("div", { className: "text-[0.6875rem] opacity-40 mt-0.5 font-mono" }, sound.key)
+                      React.createElement("div", { className: "text-[0.6875rem] opacity-90 mt-0.5 font-mono" }, sound.key)
                     );
                   })
                 )
@@ -7547,12 +8204,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 (window._alloUserSamples || []).length > 0
                   ? React.createElement("div", { className: "flex gap-2 flex-wrap" },
                       (window._alloUserSamples || []).map(function (smp, si) {
-                        return React.createElement("button", { type: 'button', "aria-label": __alloFmt('stem.music.aria_play_sample', 'Play recorded sample {n}', { n: si + 1 }), key: si, onMouseDown: function () { playUserSample(si); },
-                          className: "px-3 py-2 rounded-lg text-[0.6875rem] font-bold bg-white border border-indigo-600 text-indigo-700 hover:bg-indigo-50 hover:shadow-sm transition-all motion-reduce:transition-none flex items-center gap-1"
-                        },
-                          React.createElement("span", null, "\uD83C\uDFB5"),
-                          React.createElement("span", { className: "truncate max-w-[80px]" }, smp.name),
-                          React.createElement("span", { role: "button", tabIndex: 0, onKeyDown: function(e) { if (e && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.click(); } },  onClick: function (e) { e.stopPropagation(); window._alloUserSamples.splice(si, 1); upd('userSampleCount', window._alloUserSamples.length); }, className: "transition-colors motion-reduce:transition-none ml-1 text-red-400 hover:text-red-600 cursor-pointer" }, "\u2715")
+                        return React.createElement("div", { key: si, className: "inline-flex items-center rounded-lg bg-white border border-indigo-600 hover:shadow-sm overflow-hidden" },
+                          React.createElement("button", { type: 'button', "aria-label": __alloFmt('stem.music.aria_play_sample', 'Play recorded sample {n}', { n: si + 1 }), onMouseDown: function () { playUserSample(si); },
+                            className: "pl-3 pr-2 py-2 text-[0.6875rem] font-bold text-indigo-700 hover:bg-indigo-50 transition-all motion-reduce:transition-none flex items-center gap-1"
+                          },
+                            React.createElement("span", null, "\uD83C\uDFB5"),
+                            React.createElement("span", { className: "truncate max-w-[80px]" }, smp.name)
+                          ),
+                          React.createElement("button", { type: 'button', "aria-label": 'Delete recorded sample ' + (si + 1), onClick: function (e) { e.stopPropagation(); window._alloUserSamples.splice(si, 1); upd('userSampleCount', window._alloUserSamples.length); },
+                            className: "transition-colors motion-reduce:transition-none px-2 py-2 text-[0.6875rem] font-bold text-red-700 hover:bg-red-50 hover:text-red-800 border-l border-indigo-200 cursor-pointer"
+                          }, "\u2715")
                         );
                       })
                     )
@@ -7687,7 +8348,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     className: "px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none shadow-sm " + (d.bpExporting ? 'bg-gray-300 text-gray-800' : 'bg-orange-700 text-white hover:bg-orange-800')
                   }, d.bpExporting ? '\u23F3 Recording...' : '\uD83D\uDCE5 Export'),
                   React.createElement("button", { type: "button", "aria-label": __alloT('stem.music.snapshot', "Snapshot"),
-                    onClick: function () { setToolSnapshots(function (prev) { return (Array.isArray(prev) ? prev : []).concat([{ id: 'bp-' + Date.now(), tool: 'synth', label: __alloT('stem.music.beat_pad', 'Beat Pad'), data: _safePlainCopy(d), timestamp: Date.now() }]); }); addToast(__alloT('stem.music.snapshot_saved', '\uD83D\uDCF8 Snapshot saved!'), 'success'); },
+                    onClick: function () { setToolSnapshots(function (prev) { return (Array.isArray(prev) ? prev : []).concat([{ id: 'bp-' + Date.now(), tool: 'musicSynth', label: __alloT('stem.music.beat_pad', 'Beat Pad'), data: _safePlainCopy(d), timestamp: Date.now() }]); }); addToast(__alloT('stem.music.snapshot_saved', '\uD83D\uDCF8 Snapshot saved!'), 'success'); },
                     className: "px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition-all motion-reduce:transition-none"
                   }, __alloT('stem.music.snapshot_2', "\uD83D\uDCF8 Snapshot"))
                 ),
@@ -7786,7 +8447,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                           },
                           className: "py-2 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (isActive ? 'bg-gradient-to-b ' + ct.color + ' text-white shadow-md scale-105' : 'bg-white border border-amber-600 text-amber-800 hover:border-amber-400 hover:bg-amber-50')
                         }, root + ct.label,
-                          React.createElement("div", { className: "text-[0.6875rem] opacity-40 mt-0.5" }, (function() { var keys = { C: 'QAZ', D: 'WSX', E: 'EDC', F: 'RFV', G: 'TGB', A: 'YHN', B: 'UJM' }; var row = { Major: 0, Minor: 1, Dom7: 2 }; return keys[root] ? keys[root][row[ct.type]] : ''; })())
+                          React.createElement("div", { className: "text-[0.6875rem] opacity-90 mt-0.5" }, (function() { var keys = { C: 'QAZ', D: 'WSX', E: 'EDC', F: 'RFV', G: 'TGB', A: 'YHN', B: 'UJM' }; var row = { Major: 0, Minor: 1, Dom7: 2 }; return keys[root] ? keys[root][row[ct.type]] : ''; })())
                         );
                       })
                     );
@@ -8238,7 +8899,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 React.createElement("div", { className: "grid grid-cols-2 gap-1" },
                   INTERVALS.map(function (intv) {
                     var qColors = { perfect: 'bg-green-50 border-green-200 text-green-700', consonant: 'bg-blue-50 border-blue-200 text-blue-700', dissonant: 'bg-red-50 border-red-200 text-red-700' };
-                    return React.createElement("button", { type: 'button', "aria-label": intv.name + " interval",
+                    return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.music.a11y_interval_button', '{name} interval').replace('{name}', intv.name),
                       key: intv.name,
                       onClick: function () {
                         var base = noteFreq(selectedRoot, d.octave || 4);
@@ -9140,7 +9801,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     return h('div', { key: s.key },
                       h('label', { htmlFor: 'th-' + s.key, className: 'block text-[0.6875rem] font-bold text-slate-700' },
                         s.label + ': ', h('span', { className: 'font-mono text-purple-700' }, s.val)),
-                      h('input', { id: 'th-' + s.key, type: 'range', 'aria-valuetext': (s.val + ' percent'), min: 0, max: 100, step: 1, value: s.val,
+                      h('input', { id: 'th-' + s.key, type: 'range', 'aria-valuetext': __alloT('stem.music.a11y_percent_vt', '{val} percent').replace('{val}', s.val), min: 0, max: 100, step: 1, value: s.val,
                         onChange: function(e) { var p = {}; p[s.key] = parseInt(e.target.value, 10); setIQ(p); },
                         className: 'w-full', 'aria-label': s.label }));
                   })
@@ -9600,12 +10261,25 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
 
             // ── Snapshot button (bottom) ──
             React.createElement("div", { className: "flex gap-3 mt-3 items-center" },
-              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.music.snapshot_3', "Snapshot"), onClick: function () { setToolSnapshots(function (prev) { return (Array.isArray(prev) ? prev : []).concat([{ id: 'sy-' + Date.now(), tool: 'synth', label: t('stem.synth_ui.synth', 'Synth: ') + (["sine","square","sawtooth","triangle"].indexOf(d.waveType) !== -1 ? d.waveType : 'sine'), data: _safePlainCopy(d), timestamp: Date.now() }]); }); addToast(__alloT('stem.music.snapshot_saved_2', '\uD83D\uDCF8 Snapshot saved!'), 'success'); }, className: "ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none" }, __alloT('stem.music.snapshot_4', "\uD83D\uDCF8 Snapshot"))
+              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.music.snapshot_3', "Snapshot"), onClick: function () { setToolSnapshots(function (prev) { return (Array.isArray(prev) ? prev : []).concat([{ id: 'sy-' + Date.now(), tool: 'musicSynth', label: t('stem.synth_ui.synth', 'Synth: ') + (["sine","square","sawtooth","triangle"].indexOf(d.waveType) !== -1 ? d.waveType : 'sine'), data: _safePlainCopy(d), timestamp: Date.now() }]); }); addToast(__alloT('stem.music.snapshot_saved_2', '\uD83D\uDCF8 Snapshot saved!'), 'success'); }, className: "ml-auto px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full hover:from-indigo-600 hover:to-purple-600 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none" }, __alloT('stem.music.snapshot_4', "\uD83D\uDCF8 Snapshot"))
             ),
 
             // \u2550\u2550\u2550 HARMONIC SERIES \u2550\u2550\u2550
             React.createElement('div', { className: 'mt-5 rounded-2xl border border-indigo-300 bg-white p-3 shadow-sm' },
-              React.createElement('h4', { className: 'text-sm font-bold text-indigo-700 mb-2' }, __alloT('stem.music.harmonic_series_why_instruments_sound_', '\uD83C\uDFB5 Harmonic Series \u2014 Why instruments sound different')),
+              React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                React.createElement('h4', { className: 'text-sm font-bold text-indigo-700', style: { margin: 0 } }, __alloT('stem.music.harmonic_series_why_instruments_sound_', '\uD83C\uDFB5 Harmonic Series \u2014 Why instruments sound different')),
+                React.createElement('button', {
+                  type: 'button',
+                  onClick: function () {
+                    var stEl = document.querySelector('[data-study-stage="harmonics"]');
+                    if (!stEl) return;
+                    var btn3d = stEl.querySelector('[data-study-view="1"]');
+                    if (btn3d) btn3d.click();
+                    if (typeof stEl.scrollIntoView === 'function') stEl.scrollIntoView({ behavior: (typeof window !== 'undefined' && typeof window.__alloScrollBehavior === 'function') ? window.__alloScrollBehavior() : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'), block: 'start' });
+                  },
+                  style: { minHeight: 34, padding: '4px 10px', borderRadius: 8, border: '1px solid ' + (isContrast ? '#ffff00' : '#4f46e5'), background: isContrast ? '#000' : '#312e81', color: isContrast ? '#ffff00' : '#f5f3ff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+                }, __alloT('stem.music.jump_3d_harmonics', 'View 3D harmonics ↑'))
+              ),
               React.createElement('div', { 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); },
                 className: 'rounded-xl overflow-hidden border border-indigo-200', style: { position: 'relative', background: '#1e1b4b', aspectRatio: '16/5' } },
                 React.createElement('button', {

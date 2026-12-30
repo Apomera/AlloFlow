@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import axe from 'axe-core';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const MODULES_DIR = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -681,7 +682,7 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
       totalStaticDocs += starts.length;
       for (let i = 0; i < starts.length; i++) {
         const start = starts[i];
-        const end = entry.src.indexOf('</html>', start);
+        const end = indexOfOrThrow(entry.src, '</html>', { from: start });
         expect(end, `${entry.file} doc #${i + 1} should have closing </html>`).toBeGreaterThan(start);
         const block = entry.src.slice(start, end + 7);
         const cssWindow = block.includes('${css}') ? entry.src.slice(Math.max(0, start - 4500), end + 7) : block;
@@ -781,14 +782,14 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     const DOC_LANG = `var ld = { lang: 'en', dir: 'ltr' }, ldPr = ld, ldFba = ld, _ldProbe = ld, _ldMeet = ld, _ldScreen = ld, _ldProg = ld, _ldJourney = ld, docLang = 'en', docDir = 'ltr';
       var SA_REPORT_CSP = ${JSON.stringify(saCsp)};
       var blDocLangDir = function () { return ld; }, _saReportLangDir = function () { return ld; };
-      ${saSrc.slice(saSrc.indexOf('  function saHasQuizData(stats) {'), saSrc.indexOf('  function saEscapeReportText(value) {'))}
+      ${saSrc.slice(indexOfOrThrow(saSrc, '  function saHasQuizData(stats) {'), indexOfOrThrow(saSrc, '  function saEscapeReportText(value) {'))}
       var escHtml = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };`;
     const docFn = (...args) => {
       const body = args.pop();
       return new Function(...args, `${DOC_LANG}\nreturn (function () {\n${body}\n})();`);
     };
     const sliceBetween = (src, startMarker, endMarker) => {
-      const s = src.indexOf(startMarker);
+      const s = indexOfOrThrow(src, startMarker);
       expect(s, `Missing start marker: ${startMarker}`).toBeGreaterThanOrEqual(0);
       const e = src.indexOf(endMarker, s);
       expect(e, `Missing end marker: ${endMarker}`).toBeGreaterThan(s);
@@ -902,8 +903,8 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     );
 
     // Doc 8: PoetTree Chapbook
-    const ptChapStart = ptSrc.indexOf("var coverHtml = '<header class=\"page cover\">'");
-    const ptChapEnd = ptSrc.indexOf("+ '</body></html>';", ptChapStart) + "+ '</body></html>';".length;
+    const ptChapStart = indexOfOrThrow(ptSrc, "var coverHtml = '<header class=\"page cover\">'");
+    const ptChapEnd = indexOfOrThrow(ptSrc, "+ '</body></html>';", { from: ptChapStart }) + "+ '</body></html>';".length;
     const ptChapBody = ptSrc.slice(ptChapStart, ptChapEnd);
     const ptChapbookHtml = docFn('coverTitle', 'safeAuthor', 'pool', 'dateStr', 'FORMS', 'esc', `${ptChapBody}\nreturn html;`)(
       'Watershed Poems', 'Azure Fox',
@@ -932,14 +933,16 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
 
     // Doc 11: StudentAnalytics RTI Meeting Summary
     const saRtiBody = sliceBetween(saRaw, "var _rtiTextInk =", "_saOpenOrDownloadReport(html");
-    const saRtiHtml = docFn('saEscapeReportText', 'studentName', 'dateStr', 'seasonLabel', 'tierResult', 'benchmarkRows', 'daRows', 'interventionRows', 'recommendation', `${saRtiBody}\nreturn html;`)(
+    const planSection = '<section><h2>Progress in this plan</h2><p>3 of 4 current readings</p></section>';
+    const saRtiHtml = docFn('saEscapeReportText', 'studentName', 'dateStr', 'seasonLabel', 'tierResult', 'benchmarkRows', 'daRows', 'interventionRows', 'recommendation', 'meetingGoalHtml', `${saRtiBody}\nreturn html;`)(
       esc, 'Azure Fox', 'April 12, 2026', 'Spring',
       { bg: '#fef9c3', color: '#d97706', border: '#fcd34d', emoji: '🟡', label: 'Review group 2 — check supports' },
       '<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;font-weight:600">ORF (WCPM)</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center;font-weight:700;color:#334155">118</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center">130</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">Educator review</td></tr>',
       '<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">Apr 10</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">Reading</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">0.82</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">High</td></tr>',
       '<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">Repeated Reading</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">3x/wk</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">15 min</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">2026-03-01</td></tr>',
-      'Educator review required before changing instruction.'
+      'Educator review required before changing instruction.', planSection
     );
+    expect(saRtiHtml).toContain(planSection);
 
     // Doc 12: StudentAnalytics Class Screening Report
     const saClassBody = sliceBetween(saRaw, "var _csTextInk =", "_saOpenOrDownloadReport(html");
@@ -953,18 +956,19 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
 
     // Doc 13: StudentAnalytics Student Progress Report
     const saProgressBody = sliceBetween(saRaw, "const tierColors = {\n        1: {\n          bg: '#dcfce7',\n          color: '#166534'", "_saOpenOrDownloadReport(html");
-    const saProgressHtml = docFn('rti', 's', 'student', 'date', 'calculateRunningRecordMetrics', 'saEscapeReportText', 't', `${saProgressBody}\nreturn html;`)(
+    const saProgressHtml = docFn('rti', 's', 'student', 'date', 'calculateRunningRecordMetrics', 'saEscapeReportText', 't', 'parentGoalHtml', `${saProgressBody}\nreturn html;`)(
       { tier: 2, emoji: '🟡', reasons: ['Fluency developing'], recommendations: ['Practice repeated reading 10 minutes nightly.'] },
       { quizAvg: 84, wsAccuracy: 72, fluencyWCPM: 112, labelChallengeAvg: 90, totalActivities: 12, gamesPlayed: 5, selToolsUsed: 3, selReflectionCount: 2, selStationsCompleted: 2, selStationsTotal: 3 },
       { name: 'Azure Fox', data: { fluencyAssessments: [{ wcpm: 112, date: '2026-04-10', wordData: [{ word: 'wetlands', status: 'correct' }], insertions: [] }] } },
       'April 12, 2026',
       () => ({ accuracy: 92, substitutions: 2, omissions: 1, insertions: 0, selfCorrections: 2, errorRate: 18, scRate: '2:3' }),
-      esc, () => 'Student Progress Report'
+      esc, () => 'Student Progress Report', planSection
     );
+    expect(saProgressHtml).toContain(planSection);
 
     // Doc 14: StudentAnalytics My Learning Journey
     const saJourneyBody = sliceBetween(saRaw, "const growthCard = (label, startVal, endVal, unit) => {", "const blob = new Blob");
-    const saJourneyHtml = docFn('saEscapeReportText', 't', 'date', 'hasHistory', 'snapshots', 'dateRangeLabel', 'first', 'latest', 'snapshotWsAccuracy', 'level', 'xp', 'avgQuizScore', 'totalActivities', 'wsAccuracy', 'wsFirstTryAccuracy', 'badgeCount', 'badges', 'masteredPhonemes', '_acWsText', '_acWsReportTablesHtml', 'sessionData', 'wsHistory', `${saJourneyBody}\nreturn html;`)(
+    const saJourneyHtml = docFn('saEscapeReportText', 't', 'date', 'hasHistory', 'snapshots', 'dateRangeLabel', 'first', 'latest', 'snapshotWsAccuracy', 'level', 'xp', 'avgQuizScore', 'totalActivities', 'wsAccuracy', 'wsFirstTryAccuracy', 'badgeCount', 'badgeNames', 'badges', 'masteredPhonemes', '_acWsText', '_acWsReportTablesHtml', 'sessionData', 'wsHistory', `${saJourneyBody}\nreturn html;`)(
       esc, (k) => k === 'learner.my_learning_journey' ? 'My Learning Journey' : k,
       'April 12, 2026', true,
       [{ date: '2026-04-01', quizAvg: 75, totalActivities: 4, wsAccuracy: 78 }, { date: '2026-04-12', quizAvg: 92, totalActivities: 10, wsAccuracy: 94 }],
@@ -972,7 +976,7 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
       { date: '2026-04-01', quizAvg: 75, totalActivities: 4, wsAccuracy: 78 },
       { date: '2026-04-12', quizAvg: 92, totalActivities: 10, wsAccuracy: 94 },
       (snap) => snap.wsAccuracy,
-      4, 430, 92, 10, 94, 88, 1, { 'Watershed Explorer': true }, [['sh', { mastered: true }]],
+      4, 430, 92, 10, 94, 88, 1, ['Watershed Explorer'], { 'Watershed Explorer': true }, [['sh', { mastered: true }]],
       (_, __, fb) => fb, () => '', {}, []
     );
 

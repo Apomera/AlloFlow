@@ -6,11 +6,10 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium } from 'playwright';
 import { loadTool, prepareStemBrowserRender, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
-import { numberLineBrowserHost, runtimeAppCssSheets } from './helpers/numberline_browser_theme.js';
+import { axeSource, numberLineBrowserHost, runtimeAppCssSheets } from './helpers/numberline_browser_theme.js';
 
 const FILE = process.env.NUMBERLINE_DEEP_SRC || 'stem_lab/stem_tool_numberline.js';
 const root = process.cwd();
-const axeSource = fs.readFileSync(path.join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 const cssDirectory = path.join(root, 'app/static/css');
 const cssFile = fs.readdirSync(cssDirectory).find((file) => /^main\.[a-z0-9]+\.css$/i.test(file));
 const cssSource = fs.readFileSync(path.join(cssDirectory, cssFile), 'utf8');
@@ -29,6 +28,12 @@ const CASES = [
   { name: 'integer lab mirror checked dark', state: { tab: 'explore', showIntegerLab: true, intLab: { mode: 'mirror', x: -4, opp: 4, oppChecked: true } }, overrides: { isDark: true } },
   { name: 'integer lab absolute value', state: { tab: 'explore', showIntegerLab: true, intLab: { mode: 'abs', ax: -6, absGuess: '-6', absChecked: true } } },
   { name: 'fractions above one whole', state: { tab: 'fracdec', fdValue: 1.5, fdDen: 4, fdMin: 0, fdMax: 2 } },
+  ...[{ isDark: true }, { isContrast: true }, {}].map((overrides, i) => ({
+    name: 'equal parts and comparison feedback, ' + ['dark', 'high contrast', 'light'][i],
+    overrides, expandedCheck: true,
+    state: { tab: 'fracdec', fdValue: 0.375, fdDen: 4, fdCompareOn: true, fdMoreOpen: true, fdShowMoney: true, fdShowExpansion: true,
+      fdCmpPred: { version: 2, key: '0.375|0.75', first: '<', choice: '<', tries: 1, ok: true, xp: 2 } }
+  })),
   { name: 'fractions dark with compare', state: { tab: 'fracdec', fdValue: 0.75, fdDen: 8, fdCompareOn: true, fdShowMoney: true, fdShowExpansion: true }, overrides: { isDark: true } },
   { name: 'explore with a marker table', state: { tab: 'explore', range: { min: 0, max: 1 }, markers: [{ value: 0.25, label: 'A', color: '#b91c1c' }, { value: 0.75, label: 'B', color: '#1d4ed8' }] } },
   { name: 'skip count dark', state: { tab: 'skipcount' }, overrides: { isDark: true } },
@@ -53,6 +58,12 @@ describe('Number Line new surfaces pass WCAG A/AA and 320px reflow in a real bro
         '</style></head><body>' + numberLineBrowserHost(rendered.html, testCase.overrides) + '</body></html>', { waitUntil: 'domcontentloaded' });
       for (const css of runtimeAppCssSheets) await page.addStyleTag({ content: css });
       for (const css of rendered.cssSheets) await page.addStyleTag({ content: css });
+      if (testCase.expandedCheck) {
+        expect(await page.locator('[data-nl-fd-parts]').isVisible()).toBe(true);
+        expect(await page.locator('[data-nl-fd-parts]').textContent()).toContain('3/8 < 6/8');
+        expect(await page.locator('[data-nl-match-tick], [data-nl-fd-symbol], [data-nl-plot-inputs] input, [data-nl-plot-inputs] button')
+          .evaluateAll(nodes => nodes.length === 9 && nodes.every(el => el.offsetHeight >= 44))).toBe(true);
+      }
       await page.addScriptTag({ content: axeSource });
       await page.evaluate(() => { for (const a of document.getAnimations()) a.cancel(); });
       const audit = await page.evaluate(async () => axe.run('#tool-root', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }));

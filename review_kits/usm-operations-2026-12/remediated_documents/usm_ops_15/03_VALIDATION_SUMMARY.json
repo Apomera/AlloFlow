@@ -1,0 +1,75 @@
+{
+  "document": {
+    "title": "USM Add/Drop and Withdrawal Financial Adjustments Policy: Fall 2026",
+    "office": "Student Financial Services, University of Southern Maine",
+    "sourceUrl": "https://usm.maine.edu/student-financial-services/wp-content/uploads/sites/427/2026/08/2710-financial-adjustment-complete-policy-1.pdf",
+    "originalPages": 3,
+    "structure": "4 sections, 5 scoped tables (Drop 12+ weeks, Drop 1-11 weeks, Full Withdrawal 12+ weeks, Full Withdrawal 1-11 weeks, Room Charge Adjustments), descriptive Registration Services links",
+    "signed": false
+  },
+  "verapdfUa2": {
+    "before": {
+      "compliant": false,
+      "passedChecks": 13947,
+      "failedChecks": 8,
+      "passedRules": 1723,
+      "failedRules": 4,
+      "failedSummaries": [
+        {
+          "clause": "Table 5. Document-Span",
+          "testNumber": 1,
+          "failedChecks": 3,
+          "description": "<Document> shall not contain <Span>"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "Table 5. Sect-Span",
+          "testNumber": 1,
+          "failedChecks": 3,
+          "description": "<Sect> shall not contain <Span>"
+        }
+      ]
+    },
+    "after": {
+      "compliant": true,
+      "passedChecks": 33227,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 34,
+    "incomplete": 0,
+    "details": []
+  },
+  "stage1ComprehensiveQa": {
+    "fails": 0,
+    "warns": 0
+  },
+  "stage2SpeechDryRun": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

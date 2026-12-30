@@ -60,9 +60,11 @@ describe('Feature tour navigation',()=>{
     try {
       mount({theme:'contrast'});
       const root=container.querySelector('[role="presentation"]');
+      const backdrop=root.querySelector('.fixed.inset-0');
       const dialog=container.querySelector('[role="dialog"]');
-      expect(root.className).toContain('pointer-events-none');
-      expect(Number(root.style.zIndex)).toBe(11050);
+      expect(backdrop).not.toBeNull();
+      expect(backdrop.className).toContain('pointer-events-none');
+      expect(Number(backdrop.style.zIndex)).toBe(11050);
       expect(Number(dialog.style.zIndex)).toBe(11060);
       expect(dialog.getAttribute('data-tour-theme')).toBe('contrast');
       expect(dialog.getAttribute('data-help-ignore')).toBe('true');

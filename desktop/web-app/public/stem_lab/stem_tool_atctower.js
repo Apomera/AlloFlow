@@ -4,7 +4,7 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-atctower-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-atctower-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"atcTower\"] :is(.atc-tower .atc-primary,.atc-tower .atc-primary:hover,.atc-tower button.atc-primary,.atc-tower button.atc-primary:hover,.atc-radar-legend i,.atc-radar-legend span:nth-child(2) i,.atc-menu .atc-primary,.atc-pathway-step[data-complete=true] b,.atc-menu .atc-primary:hover,.atc-arrival-dot,.atc-arrival-dot[data-priority=true],.atc-tower[data-contrast=true] .atc-arrival-dot,.atc-tower[data-contrast=true] .atc-arrival-track,.atc-explorer-point,.atc-explorer-timeline-row[data-flight=B] .atc-explorer-point,.atc-lesson-workspace[data-contrast=true] .atc-explorer-point,.atc-ops-steps li[data-complete=true]>span,.atc-ops button.atc-primary,.atc-ops-bands span:nth-child(4),.atc-ops-bands span:nth-child(5),.atc-ops-scale>i,.atc-ops-contribution-track>span,.atc-ops-record-track>span,.atc-ops[data-contrast=true] .atc-ops-contribution-track>span,.atc-ops[data-contrast=true] .atc-ops-record-track>span):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"atcTower\"] [style]:is([style*=\"background: rgb(153, 246, 228)\"],[style*=\"background-color: rgb(153, 246, 228)\"],[style*=\"background: rgb(134, 239, 172)\"],[style*=\"background-color: rgb(134, 239, 172)\"],[style*=\"background: rgb(253, 230, 138)\"],[style*=\"background-color: rgb(253, 230, 138)\"],[style*=\"background: rgb(253, 186, 116)\"],[style*=\"background-color: rgb(253, 186, 116)\"],[style*=\"background: rgb(252, 165, 165)\"],[style*=\"background-color: rgb(252, 165, 165)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"atcTower\"] :is(.atc-tower .atc-primary,.atc-tower button.atc-primary,.atc-menu .atc-primary,.atc-pathway-step[data-complete=true] b,.atc-menu .atc-primary:hover,.atc-tower button.atc-primary:hover,.atc-ops-steps li[data-complete=true]>span,.atc-ops button.atc-primary){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"atcTower\"] [style]:is([style^=\"color: rgb(7, 51, 44)\"],[style*=\"; color: rgb(7, 51, 44)\"],[style^=\"color: rgb(4, 47, 46)\"],[style*=\"; color: rgb(4, 47, 46)\"],[style^=\"color: rgb(26, 58, 42)\"],[style*=\"; color: rgb(26, 58, 42)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"atcTower\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(7, 51, 44)\"],[style*=\"; color: rgb(7, 51, 44)\"],[style^=\"color: rgb(4, 47, 46)\"],[style*=\"; color: rgb(4, 47, 46)\"],[style^=\"color: rgb(26, 58, 42)\"],[style*=\"; color: rgb(26, 58, 42)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(153, 246, 228)\"],[style*=\"background-color: rgb(153, 246, 228)\"],[style*=\"background: rgb(134, 239, 172)\"],[style*=\"background-color: rgb(134, 239, 172)\"],[style*=\"background: rgb(253, 230, 138)\"],[style*=\"background-color: rgb(253, 230, 138)\"],[style*=\"background: rgb(253, 186, 116)\"],[style*=\"background-color: rgb(253, 186, 116)\"],[style*=\"background: rgb(252, 165, 165)\"],[style*=\"background-color: rgb(252, 165, 165)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"atcTower\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"atcTower\"] :is(.atc-tower .atc-primary,.atc-tower .atc-primary:hover,.atc-tower button.atc-primary,.atc-tower button.atc-primary:hover,.atc-radar-legend i,.atc-radar-legend span:nth-child(2) i,.atc-menu .atc-primary,.atc-pathway-step[data-complete=true] b,.atc-menu .atc-primary:hover,.atc-arrival-dot,.atc-arrival-dot[data-priority=true],.atc-tower[data-contrast=true] .atc-arrival-dot,.atc-tower[data-contrast=true] .atc-arrival-track,.atc-explorer-point,.atc-explorer-timeline-row[data-flight=B] .atc-explorer-point,.atc-lesson-workspace[data-contrast=true] .atc-explorer-point,.atc-ops-steps li[data-complete=true]>span,.atc-ops button.atc-primary,.atc-ops-bands span:nth-child(4),.atc-ops-bands span:nth-child(5),.atc-ops-scale>i,.atc-ops-contribution-track>span,.atc-ops-record-track>span,.atc-ops[data-contrast=true] .atc-ops-contribution-track>span,.atc-ops[data-contrast=true] .atc-ops-record-track>span):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"atcTower\"] [style]:is([style*=\"background: rgb(153, 246, 228)\"],[style*=\"background-color: rgb(153, 246, 228)\"],[style*=\"background: rgb(134, 239, 172)\"],[style*=\"background-color: rgb(134, 239, 172)\"],[style*=\"background: rgb(253, 230, 138)\"],[style*=\"background-color: rgb(253, 230, 138)\"],[style*=\"background: rgb(253, 186, 116)\"],[style*=\"background-color: rgb(253, 186, 116)\"],[style*=\"background: rgb(252, 165, 165)\"],[style*=\"background-color: rgb(252, 165, 165)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"atcTower\"] :is(.atc-tower .atc-primary,.atc-tower button.atc-primary,.atc-menu .atc-primary,.atc-pathway-step[data-complete=true] b,.atc-menu .atc-primary:hover,.atc-tower button.atc-primary:hover,.atc-ops-steps li[data-complete=true]>span,.atc-ops button.atc-primary){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"atcTower\"] [style]:is([style^=\"color: rgb(7, 51, 44)\"],[style*=\"; color: rgb(7, 51, 44)\"],[style^=\"color: rgb(4, 47, 46)\"],[style*=\"; color: rgb(4, 47, 46)\"],[style^=\"color: rgb(26, 58, 42)\"],[style*=\"; color: rgb(26, 58, 42)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"atcTower\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(7, 51, 44)\"],[style*=\"; color: rgb(7, 51, 44)\"],[style^=\"color: rgb(4, 47, 46)\"],[style*=\"; color: rgb(4, 47, 46)\"],[style^=\"color: rgb(26, 58, 42)\"],[style*=\"; color: rgb(26, 58, 42)\"],[style^=\"color: rgb(0, 0, 0)\"],[style*=\"; color: rgb(0, 0, 0)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(153, 246, 228)\"],[style*=\"background-color: rgb(153, 246, 228)\"],[style*=\"background: rgb(134, 239, 172)\"],[style*=\"background-color: rgb(134, 239, 172)\"],[style*=\"background: rgb(253, 230, 138)\"],[style*=\"background-color: rgb(253, 230, 138)\"],[style*=\"background: rgb(253, 186, 116)\"],[style*=\"background-color: rgb(253, 186, 116)\"],[style*=\"background: rgb(252, 165, 165)\"],[style*=\"background-color: rgb(252, 165, 165)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"atcTower\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}}";
     document.head.appendChild(st);
     if (!document.getElementById('allo-atctower-a11y-css')) {
       var a11ySt = document.createElement('style');
@@ -317,10 +317,120 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return { groups: groups, pending: pending, horizonMinutes: Math.max(5, Math.ceil(maximum / 5) * 5) };
   };
   // ── END ATC SEQUENCING AND SHORT-HORIZON WATCH ──
+  // ── PER-CLASS AIRCRAFT PERFORMANCE, BANK-LIMITED TURNS, WIND TRIANGLE & FAA WAKE SEPARATION ──
+  var ATC_CLASS_PERF = {
+    Small:      { maxBankDeg: 20, climbFpm: 700,  descentFpm: 900,  approachFpm: 1200, accelKtS: 1.3, fuelBurnPerMin: 0.70, approachMaxDegS: 6.0 },
+    Light:      { maxBankDeg: 20, climbFpm: 700,  descentFpm: 900,  approachFpm: 1200, accelKtS: 1.3, fuelBurnPerMin: 0.70, approachMaxDegS: 6.0 },
+    Regional:   { maxBankDeg: 25, climbFpm: 1600, descentFpm: 1700, approachFpm: 1800, accelKtS: 2.3, fuelBurnPerMin: 0.92, approachMaxDegS: 6.0 },
+    Medium:     { maxBankDeg: 25, climbFpm: 1200, descentFpm: 1200, approachFpm: 1800, accelKtS: 2.0, fuelBurnPerMin: 1.00, approachMaxDegS: 6.0 },
+    Narrowbody: { maxBankDeg: 25, climbFpm: 1200, descentFpm: 1200, approachFpm: 1800, accelKtS: 2.0, fuelBurnPerMin: 1.00, approachMaxDegS: 6.0 },
+    Heavy:      { maxBankDeg: 25, climbFpm: 1500, descentFpm: 1600, approachFpm: 1800, accelKtS: 1.6, fuelBurnPerMin: 1.35, approachMaxDegS: 5.0 },
+    Super:      { maxBankDeg: 22, climbFpm: 1100, descentFpm: 1400, approachFpm: 1600, accelKtS: 1.25, fuelBurnPerMin: 1.65, approachMaxDegS: 4.5 }
+  };
+  var atcClassPerf = function(ac) {
+    var cat = (ac && ac.type && ac.type.cat) || 'Medium';
+    return ATC_CLASS_PERF[cat] || ATC_CLASS_PERF.Medium;
+  };
+  // Coordinated level-turn kinematics: omega = min(capDegS, g * tan(phi_max) / v)
+  // At 250 kt and 25 deg bank cap -> ~2.04 deg/s (eliminating 53.9 deg airliner bank!).
+  var atcBankLimitedTurnRate = function(speedKt, maxBankDeg, capDegS) {
+    var vMs = Math.max(25, (atcFinite(speedKt) ? speedKt : 140) * 0.514444);
+    var bank = Math.max(5, Math.min(45, atcFinite(maxBankDeg) ? maxBankDeg : 25));
+    var omegaDegS = (9.80665 * Math.tan(toRad(bank)) / vMs) * (180 / Math.PI);
+    var cap = atcFinite(capDegS) && capDegS > 0 ? capDegS : 3;
+    return Math.min(cap, omegaDegS);
+  };
+  // 2D meteorological wind triangle: v_ground = v_air(TAS, hdg) + v_wind
+  // wind.dir is meteorological FROM-bearing (e.g., 270° blows toward 090° / +X).
+  var atcWindTriangle = function(tasKt, headingDeg, wind) {
+    var tas = Math.max(0, atcFinite(tasKt) ? tasKt : 0);
+    var hdgRad = toRad(normalizeHeading(atcFinite(headingDeg) ? headingDeg : 0));
+    var vAirX = Math.sin(hdgRad) * tas;
+    var vAirY = -Math.cos(hdgRad) * tas;
+    var wSpd = wind && atcFinite(wind.speed) ? Math.max(0, wind.speed) : 0;
+    var wToRad = toRad(normalizeHeading((wind && atcFinite(wind.dir) ? wind.dir : 0) + 180));
+    var vWindX = Math.sin(wToRad) * wSpd;
+    var vWindY = -Math.cos(wToRad) * wSpd;
+    var vGndX = vAirX + vWindX;
+    var vGndY = vAirY + vWindY;
+    var gs = Math.hypot(vGndX, vGndY);
+    var track = gs > 0.01 ? normalizeHeading(toDeg(Math.atan2(vGndX, -vGndY))) : normalizeHeading(headingDeg);
+    return {
+      vAirX: vAirX, vAirY: vAirY,
+      vWindX: vWindX, vWindY: vWindY,
+      vGndX: vGndX, vGndY: vGndY,
+      groundSpeed: gs,
+      groundTrack: track,
+      crabAngle: headingDifference(normalizeHeading(headingDeg), track)
+    };
+  };
+  // Directional FAA JO 7110.65 wake-turbulence separation (asymmetric: 4-8 NM behind Heavy/Super, 3 NM otherwise)
+  var atcWakeMinimumNm = function(leadCat, trailCat) {
+    var l = leadCat || 'Medium';
+    var t = trailCat || 'Medium';
+    var isSmall = (t === 'Light' || t === 'Small');
+    var isMed = (t === 'Medium' || t === 'Narrowbody' || t === 'Regional');
+    if (l === 'Super') return isSmall ? 8 : isMed ? 7 : t === 'Heavy' ? 6 : 4;
+    if (l === 'Heavy') return isSmall ? 6 : isMed ? 5 : 4;
+    return 3;
+  };
+  var atcIsBehindWake = function(lead, trail) {
+    if (!lead || !trail) return false;
+    var dx = trail.x - lead.x, dy = trail.y - lead.y;
+    var d = Math.hypot(dx, dy);
+    if (d < 1e-6) return true;
+    var hdgRad = toRad(normalizeHeading(atcFinite(lead.heading) ? lead.heading : 0));
+    // Backward unit vector of lead aircraft is (-sin(hdg), +cos(hdg))
+    var backDot = (dx * (-Math.sin(hdgRad)) + dy * Math.cos(hdgRad)) / d;
+    return backDot > 0.35 && trail.altitude <= lead.altitude + 1000;
+  };
   var aircraftSeparation = function(a, b) {
     var distance = distNm(a.x, a.y, b.x, b.y) / ATC_UNITS_PER_NM;
-    var minimum = (a.type.cat === 'Heavy' || a.type.cat === 'Super' || b.type.cat === 'Heavy' || b.type.cat === 'Super') ? 6 : 3;
-    return { dist: distance, min: minimum, conflict: distance < minimum && Math.abs(a.altitude - b.altitude) < 1000 };
+    var catA = a && a.type ? a.type.cat : 'Medium';
+    var catB = b && b.type ? b.type.cat : 'Medium';
+    var minAB = atcIsBehindWake(a, b) ? atcWakeMinimumNm(catA, catB) : 3;
+    var minBA = atcIsBehindWake(b, a) ? atcWakeMinimumNm(catB, catA) : 3;
+    var minimum = Math.max(minAB, minBA);
+    return { dist: distance, min: minimum, wakeApplied: minimum > 3, conflict: distance < minimum && Math.abs(a.altitude - b.altitude) < 1000 };
+  };
+  // Active convective thunderstorm cells in fixed 400x400 airspace coordinates (synced with NEXRAD overlay)
+  var ATC_WX_CELLS = [
+    { az: 0.72, dist: 0.62, r: 0.19, intensity: 0.85, flashPeriod: 5.4, flashOffset: 0.9 },
+    { az: 2.38, dist: 0.68, r: 0.16, intensity: 0.70, flashPeriod: 7.1, flashOffset: 3.2 },
+    { az: 4.35, dist: 0.64, r: 0.21, intensity: 0.92, flashPeriod: 4.6, flashOffset: 2.1 }
+  ];
+  var atcWeatherCellsWorld = function(timeSec, wind, reducedMotionFlag) {
+    var wSpd = wind && atcFinite(wind.speed) ? wind.speed : 0;
+    var wDir = wind && atcFinite(wind.dir) ? wind.dir : 270;
+    var wxWindRad = toRad((wDir + 180) % 360);
+    var wxDrift = reducedMotionFlag ? 0 : ((atcFinite(timeSec) ? timeSec : 0) * Math.max(4, wSpd) * 0.14);
+    var scopeRWorld = 400 * 0.48;
+    return ATC_WX_CELLS.map(function(cell, ci) {
+      var baseX = 200 + Math.cos(cell.az) * scopeRWorld * cell.dist;
+      var baseY = 200 + Math.sin(cell.az) * scopeRWorld * cell.dist;
+      var shiftX = ((Math.sin(wxWindRad) * wxDrift + ci * 19) % 44) - 22;
+      var shiftY = ((-Math.cos(wxWindRad) * wxDrift + ci * 13) % 44) - 22;
+      var rWorld = scopeRWorld * cell.r * (0.85 + Math.min(wSpd, 30) / 70);
+      return {
+        index: ci,
+        x: baseX + shiftX * 0.55,
+        y: baseY + shiftY * 0.55,
+        r: rWorld,
+        coreR: rWorld * 0.58,
+        intensity: cell.intensity,
+        flashPeriod: cell.flashPeriod,
+        flashOffset: cell.flashOffset
+      };
+    });
+  };
+  var atcCheckStormPenetration = function(ac, timeSec, wind, reducedMotionFlag) {
+    if (!ac || !atcActiveAircraft(ac)) return null;
+    var cells = atcWeatherCellsWorld(timeSec, wind, reducedMotionFlag);
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      if (distNm(ac.x, ac.y, c.x, c.y) < c.coreR) return c;
+    }
+    return null;
   };
   var aircraftCanLand = function(ac, rwy) {
     if (ac.state !== 'approach' || ac.approachStage !== 'final' || !rwy || ac.altitude > 350) return false;
@@ -337,10 +447,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }).slice(-25).map(function(point) { return { x: point.x, y: point.y, time: point.time }; });
     return history.length && clock - history[history.length - 1].time > 5 + 1e-7 ? [] : history;
   };
-  var advanceAircraft = function(ac, elapsedSeconds, recordTrack) {
+  var advanceAircraft = function(ac, elapsedSeconds, recordTrack, wind) {
     if (!atcFinite(elapsedSeconds) || elapsedSeconds <= 0 || !atcActiveAircraft(ac)) return;
     if (ac.fuel <= 1e-7) { ac.fuel = 0; return; }
     if (ac.x < -20 || ac.x > 420 || ac.y < -20 || ac.y > 420) return;
+    var activeWind = (wind && atcFinite(wind.speed) && wind.speed > 0) ? wind : ((ac.wind && atcFinite(ac.wind.speed) && ac.wind.speed > 0) ? ac.wind : null);
+    var perf = atcClassPerf(ac);
     var tracing = recordTrack !== false;
     if (tracing) {
       ac.trackClock = atcFinite(ac.trackClock) && ac.trackClock >= 0 ? ac.trackClock : 0;
@@ -354,20 +466,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var dt = Math.min(1, remaining);
       remaining -= dt;
       var previousX = ac.x, previousY = ac.y, previousClock = ac.trackClock;
-      var turnRate = 3;
+      var turnRate = atcBankLimitedTurnRate(ac.speed, perf.maxBankDeg, 3);
       if (ac.state === 'approach' && ac.assignedRunway) {
         var geometry = runwayGeometry(ac.assignedRunway);
         if (!ac.approachStage) ac.approachStage = 'entry';
         var entryDistance = distNm(ac.x, ac.y, geometry.finalEntry.x, geometry.finalEntry.y);
         if (ac.approachStage === 'entry' && entryDistance < 3) ac.approachStage = 'final';
         var waypoint = ac.approachStage === 'final' ? geometry.threshold : geometry.finalEntry;
-        ac.targetHeading = bearingDeg(ac.x, ac.y, waypoint.x, waypoint.y);
+        var desiredTrack = bearingDeg(ac.x, ac.y, waypoint.x, waypoint.y);
+        // Crab into crosswind on approach so ground track stays aligned with localizer
+        if (activeWind && ac.speed > 10) {
+          var wCrossAngle = toRad(normalizeHeading(activeWind.dir - desiredTrack));
+          var sinCrab = Math.max(-0.5, Math.min(0.5, (activeWind.speed * Math.sin(wCrossAngle)) / ac.speed));
+          ac.targetHeading = normalizeHeading(desiredTrack + toDeg(Math.asin(sinCrab)));
+        } else {
+          ac.targetHeading = desiredTrack;
+        }
         if (ac.approachStage === 'final') {
           var finalDistance = aircraftDistanceNm(ac, ac.assignedRunway);
           ac.targetAltitude = Math.max(0, finalDistance * 318);
         } else ac.targetAltitude = 3800;
-        // Localizer guidance uses a tighter training turn than manual vectors.
-        turnRate = 6;
+        // Bank-limited localizer turn (capped by maxBankDeg and class limit)
+        turnRate = atcBankLimitedTurnRate(ac.speed, perf.maxBankDeg, perf.approachMaxDegS);
       } else if (ac.state === 'holding') {
         var holdRadius = 24;
         if (!ac.holdCenter) {
@@ -378,7 +498,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
         var holdAngle = Math.atan2(ac.y - ac.holdCenter.y, ac.x - ac.holdCenter.x) + Math.PI / 6;
         ac.targetHeading = bearingDeg(ac.x, ac.y, ac.holdCenter.x + Math.cos(holdAngle) * holdRadius, ac.holdCenter.y + Math.sin(holdAngle) * holdRadius);
-        turnRate = 6;
+        turnRate = atcBankLimitedTurnRate(ac.speed, perf.maxBankDeg, perf.approachMaxDegS);
       }
       if (ac.targetHeading != null) {
         var turn = headingDifference(normalizeHeading(ac.targetHeading), ac.heading);
@@ -386,17 +506,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         if (Math.abs(turn) <= turnRate * dt && ac.state !== 'approach' && ac.state !== 'holding') ac.targetHeading = null;
       }
       if (ac.targetSpeed != null) {
-        ac.speed = moveToward(ac.speed, ac.targetSpeed, 2 * dt);
+        ac.speed = moveToward(ac.speed, ac.targetSpeed, perf.accelKtS * dt);
         if (Math.abs(ac.speed - ac.targetSpeed) < 0.001) ac.targetSpeed = null;
       }
       if (ac.targetAltitude != null) {
-        var verticalRate = ac.state === 'approach' ? 1800 : 1200;
+        var verticalRate = ac.state === 'approach' ? perf.approachFpm : (ac.targetAltitude > ac.altitude ? perf.climbFpm : perf.descentFpm);
         ac.altitude = moveToward(ac.altitude, ac.targetAltitude, verticalRate / 60 * dt);
       }
-      var distance = ac.speed / 3600 * ATC_UNITS_PER_NM * dt;
-      ac.x += Math.sin(toRad(ac.heading)) * distance;
-      ac.y -= Math.cos(toRad(ac.heading)) * distance;
-      ac.fuel = Math.max(0, ac.fuel - dt / 60);
+      var wt = atcWindTriangle(ac.speed, ac.heading, activeWind);
+      ac.groundSpeed = wt.groundSpeed;
+      ac.groundTrack = wt.groundTrack;
+      ac.crabAngle = wt.crabAngle;
+      ac.x += (wt.vGndX / 3600) * ATC_UNITS_PER_NM * dt;
+      ac.y += (wt.vGndY / 3600) * ATC_UNITS_PER_NM * dt;
+      ac.fuel = Math.max(0, ac.fuel - (dt / 60) * perf.fuelBurnPerMin);
       if (ac.fuel <= 1e-7) ac.fuel = 0;
       if (tracing) {
         ac.trackClock += dt;
@@ -560,7 +683,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (ac.assignedRunway && (['x','y','hdg','len'].some(function(key) { return !atcFinite(ac.assignedRunway[key]); }) || ac.assignedRunway.len <= 0)) return null;
     var horizon = atcFinite(seconds) ? Math.max(10, Math.min(120, Math.round(seconds))) : 60;
     var copy = { x: ac.x, y: ac.y, heading: normalizeHeading(ac.heading), speed: ac.speed, altitude: ac.altitude, fuel: ac.fuel <= 1e-7 ? 0 : ac.fuel,
-      state: ac.state, assignedRunway: ac.assignedRunway, approachStage: ac.approachStage, touchdownReady: false,
+      type: ac.type, state: ac.state, assignedRunway: ac.assignedRunway, approachStage: ac.approachStage, touchdownReady: false,
       targetHeading: atcFinite(ac.targetHeading) ? normalizeHeading(ac.targetHeading) : null,
       targetSpeed: atcFinite(ac.targetSpeed) && ac.targetSpeed > 0 && ac.targetSpeed <= 600 ? ac.targetSpeed : null,
       targetAltitude: atcFinite(ac.targetAltitude) && ac.targetAltitude >= 0 && ac.targetAltitude <= 45000 ? ac.targetAltitude : null,
@@ -1301,7 +1424,73 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // ═══════════════════════════════════════════
   // REGISTER TOOL
   // ═══════════════════════════════════════════
-  window.StemLab.registerTool('atcTower', {
+  var ATC_STUDY_CFG = {
+  attr: 'data-atctower-3d', rot: { x: 28, y: -22 }, fov: 34, fitSlack: 1.08,
+  lights: function(T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+  build: function(T, S, m) {
+    var hc = !!m.hc;
+    var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x061414, hc ? 0 : 0x0f2d32);
+    shade(0, -0.55, 0, 5.2, 3.6, 0.5);
+    var floor = new T.Mesh(new T.CylinderGeometry(2.65, 2.65, 0.05, 48), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x071a16, roughness: 0.9 }));
+    floor.position.set(0, -0.04, 0); S.model.add(floor);
+    [0.85, 1.7, 2.55].forEach(function(rad) {
+      var ring = new T.Mesh(new T.TorusGeometry(rad, 0.015, 6, 48), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x10b981, emissive: hc ? 0x006600 : 0x047857, emissiveIntensity: 0.45 }));
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.0; S.model.add(ring);
+    });
+    m.rwys.forEach(function(r) {
+      var rotY = Math.atan2(Math.sin(r.hdg * Math.PI / 180), -Math.cos(r.hdg * Math.PI / 180));
+      var rMesh = new T.Mesh(new T.BoxGeometry(0.14, 0.04, r.len), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0x94a3b8, roughness: 0.6 }));
+      rMesh.position.set(r.cx, 0.02, r.cz); rMesh.rotation.y = rotY; S.model.add(rMesh);
+      if (T.TubeGeometry && T.CatmullRomCurve3) {
+        var gs = new T.CatmullRomCurve3([new T.Vector3(r.fx, 0.42, r.fz), new T.Vector3(r.tx, 0.04, r.tz)]);
+        S.model.add(new T.Mesh(new T.TubeGeometry(gs, 12, 0.018, 6, false), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x38bdf8, emissive: hc ? 0x666600 : 0x0284c7, emissiveIntensity: 0.5, transparent: true, opacity: 0.72 })));
+      }
+    });
+    var mkLbl = window.StemLab.makeStudyLabel;
+    if (mkLbl) {
+      [['N', 0, -2.75], ['S', 0, 2.75], ['E', 2.75, 0], ['W', -2.75, 0]].forEach(function(c) {
+        var lc = mkLbl(T, c[0], { pos: [c[1], 0.16, c[2]], color: hc ? '#00ff00' : '#6ee7b7', border: hc ? '#00ff00' : '#059669', height: 0.18, hc: hc });
+        if (lc) S.model.add(lc);
+      });
+    }
+    m.ac.forEach(function(ac) {
+      var ay = Math.max(0.12, Math.min(2.35, ac.alt / 4500));
+      var hex = ac.con ? (hc ? 0xff4dff : 0xef4444) : ac.pri ? (hc ? 0xffff00 : 0xf59e0b) : ac.sel ? (hc ? 0x00ffff : 0x38bdf8) : (hc ? 0x00ff00 : 0x34d399);
+      var aMat = new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.55, roughness: 0.25 });
+      var stalk = new T.Mesh(new T.CylinderGeometry(0.016, 0.016, ay, 8), new T.MeshStandardMaterial({ color: hex, transparent: true, opacity: 0.58 }));
+      stalk.position.set(ac.x, ay / 2, ac.z); S.model.add(stalk);
+      var gDot = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.02, 12), aMat);
+      gDot.position.set(ac.x, 0.01, ac.z); S.model.add(gDot);
+      var plane = new T.Group();
+      plane.position.set(ac.x, ay, ac.z);
+      plane.rotation.y = Math.atan2(Math.sin(ac.hdg * Math.PI / 180), -Math.cos(ac.hdg * Math.PI / 180));
+      var fuse = new T.Mesh(new T.ConeGeometry(0.085, 0.28, 10), aMat);
+      fuse.rotation.x = Math.PI / 2; plane.add(fuse);
+      var wing = new T.Mesh(new T.BoxGeometry(0.32, 0.025, 0.07), aMat);
+      wing.position.set(0, 0, -0.02); plane.add(wing);
+      S.model.add(plane);
+      if (ac.con) {
+        var cZone = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 0.26, 20, 1, true), new T.MeshStandardMaterial({ color: hc ? 0xff4dff : 0xef4444, transparent: true, opacity: 0.34, side: T.DoubleSide }));
+        cZone.position.set(ac.x, ay, ac.z); S.model.add(cZone);
+      } else if (ac.sel) {
+        var sRing = new T.Mesh(new T.TorusGeometry(0.28, 0.028, 8, 24), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65 }));
+        sRing.rotation.x = Math.PI / 2; sRing.position.set(ac.x, ay, ac.z); S.model.add(sRing);
+      }
+      if (mkLbl) {
+        var altK = (ac.alt / 1000).toFixed(ac.alt % 1000 === 0 ? 0 : 1) + 'k ft';
+        var la = mkLbl(T, ac.callsign + ' · ' + altK, { pos: [ac.x, ay + 0.34, ac.z], color: '#f8fafc', border: '#' + hex.toString(16).padStart(6, '0'), height: 0.2, hc: hc });
+        if (la) S.model.add(la);
+      }
+    });
+    S.target.set(0, 0.52, 0);
+    S.fitPts = [
+      new T.Vector3(-2.7, -0.1, -2.7), new T.Vector3(2.7, -0.1, -2.7),
+      new T.Vector3(-2.7, -0.1, 2.7), new T.Vector3(2.7, -0.1, 2.7),
+      new T.Vector3(-2.2, 2.1, 2.2), new T.Vector3(2.2, 2.1, -2.2)
+    ];
+  }
+};
+window.StemLab.registerTool('atcTower', {
     icon: '🗼',
     label: 'ATC Tower',
     desc: 'Air Traffic Control simulator — manage approaching aircraft, solve rate problems, and learn the math behind aviation safety.',
@@ -1317,8 +1506,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // honor the 2nd-arg English fallback (ctx.t is single-arg & ignores it; see dev-tools/check_i18n_fallback.cjs)
       var t = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === k) ? (fb != null ? fb : k) : v; };
       var React = ctx.React;
-      var towerCss = '.atc-tower{color:#e2e8f0;background:#071b19;border:1px solid #315d58;border-radius:16px;padding:16px;font:14px/1.5 system-ui,sans-serif;min-width:0;box-sizing:border-box}.atc-tower *{box-sizing:border-box}.atc-tower h2,.atc-tower h3,.atc-tower p{margin:0 0 10px}.atc-tower h2{color:#ccfbf1;font-size:24px}.atc-tower h3{font-size:16px;color:#ccfbf1}.atc-tower button,.atc-tower input,.atc-tower select{font:inherit}.atc-tower button{min-height:44px;padding:8px 12px;border:1px solid #52857c;border-radius:8px;background:#123931;color:#e2e8f0;cursor:pointer;white-space:normal}.atc-tower button:hover{background:#205347}.atc-tower button:disabled{opacity:.55;cursor:default}.atc-tower button:focus-visible,.atc-tower input:focus-visible,.atc-tower summary:focus-visible{outline:3px solid #fcd34d;outline-offset:3px}.atc-tower button[aria-pressed="true"]{border-color:#fcd34d;background:#3c3618}.atc-tower .atc-primary{background:#99f6e4;color:#07332c;font-weight:800}.atc-tower .atc-primary:hover{background:#ccfbf1}.atc-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.atc-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);gap:16px;align-items:start}.atc-card{border:1px solid #315d58;border-radius:12px;background:#0b2421;padding:14px;min-width:0}.atc-muted{color:#cbd5e1;font-size:13px}.atc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px;margin:10px 0}.atc-stat{padding:10px;border-radius:8px;background:#0e302a}.atc-stat strong{display:block;font:700 22px/1.3 ui-monospace,monospace;color:#99f6e4}.atc-aircraft-list{display:grid;gap:8px;max-height:430px;overflow:auto;padding:4px}.atc-aircraft-list button{text-align:left;width:100%}.atc-aircraft-list span{display:block}.atc-command-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.atc-tower input{width:100%;padding:10px;margin:6px 0;border:1px solid #81ada4;border-radius:6px;color:#f8fafc;background:#061713}.atc-notice{border-left:4px solid #fcd34d;background:#302b12;padding:12px;border-radius:6px;margin:12px 0;color:#fef3c7}.atc-radio{padding-left:22px;max-height:250px;overflow:auto;overflow-wrap:anywhere}.atc-radio li{margin:8px 0}.atc-tower:fullscreen{height:100%;overflow:auto;border-radius:0}.atc-tower[data-contrast="true"]{background:#000;color:#fff;border-color:#ffff00}.atc-tower[data-contrast="true"] .atc-card,.atc-tower[data-contrast="true"] button{background:#000;color:#fff;border-color:#ffff00}@media(max-width:760px){.atc-layout{grid-template-columns:minmax(0,1fr)}.atc-tower{padding:12px}.atc-aircraft-list{max-height:290px}}@media(forced-colors:active){.atc-tower,.atc-card,.atc-stat,.atc-notice{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText}.atc-tower h2,.atc-tower h3,.atc-tower strong,.atc-muted{color:CanvasText!important}.atc-tower button,.atc-tower input{background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}.atc-tower button[aria-pressed="true"]{outline:3px solid Highlight}}';
-      towerCss += ".atc-tower{background:radial-gradient(ellipse at 8% 0%,#15313c 0%,#0b1825 48%,#09131f 100%);border-color:#3d5c6d;padding:20px;color:#e8f3fa;box-shadow:0 16px 40px #02081438}.atc-tower .atc-card{background:#101f2d;border-color:#385466;box-shadow:0 3px 12px #02081420}.atc-tower h2{letter-spacing:-.5px}.atc-tower button{border-color:#638696;background:#163243}.atc-tower button:hover{background:#234a5d}.atc-tower button.atc-primary{background:#99f6e4;color:#07332c}.atc-tower button.atc-primary:hover{background:#ccfbf1}.atc-tower button:disabled{opacity:.6}.atc-tower summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}.atc-tower details>p{margin-top:8px}.atc-tower .atc-stat{background:#142939}.atc-tower .atc-layout{grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:18px}.atc-live-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.atc-live-stats .atc-stat{padding:8px 12px}.atc-live-stats strong{font-size:20px}.atc-eyebrow{font-size:11px!important;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#a5e8e2!important;margin:0 0 6px!important}.atc-mission{margin:14px 0;padding:16px!important}.atc-mission-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.atc-mission-heading p{margin-bottom:6px}.atc-pill{display:inline-flex;align-items:center;min-height:26px;padding:3px 9px;border:1px solid #62899b;border-radius:30px;background:#163243;color:#e8f3fa;font-size:12px;font-weight:750}.atc-tower .atc-success{background:#102e2d;border-color:#63c7b6}.atc-success .atc-pill{background:#17483e;border-color:#75d8c5;color:#cefff4}.atc-objective-meter{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:12px;color:#d5e5ee}.atc-objective-meter progress{width:100%;height:8px;accent-color:#75e8d4;border:0;border-radius:10px;overflow:hidden}.atc-objective-meter progress::-webkit-progress-bar{background:#304859}.atc-objective-meter progress::-webkit-progress-value{background:#75e8d4;border-radius:10px}.atc-objective-meter span{flex-shrink:0}.atc-checks{list-style:none;margin:8px 0!important;padding:0!important;display:grid;gap:7px}.atc-checks li{display:flex;align-items:baseline;gap:8px;font-size:13px}.atc-check-icon{color:#99f6e4;font-weight:900;flex:0 0 16px}.atc-mission-details{border-top:1px solid #3d5c6d;margin-top:8px}.atc-mission-details summary{font-size:13px}.atc-mission-details p{font-size:13px;line-height:1.55}.atc-mission>.atc-primary{margin-top:8px}.atc-model-notes{font-size:12px;color:#cbd5e1}.atc-model-notes summary{min-height:44px;padding:2px 0}.atc-display-settings{position:relative}.atc-display-settings summary{border:1px solid #638696;border-radius:8px;min-height:44px;padding:8px 12px;background:#163243;color:#e8f3fa}.atc-display-settings[open]{flex-basis:100%}.atc-display-settings .atc-toolbar{margin-bottom:0}.atc-radar-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}.atc-radar-header h3{margin:0}.atc-radar-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#d5e5ee}.atc-radar-legend span{display:inline-flex;align-items:center;gap:5px}.atc-radar-legend i{width:7px;height:7px;border-radius:50%;background:#67e8f9}.atc-radar-legend span:nth-child(2) i{background:#fbbf24}.atc-radar-legend span:nth-child(3) i{background:#fb7185}.atc-radar-surface{box-shadow:0 0 0 1px #45667b,0 10px 30px #02081448}.atc-aircraft-list button{border-left:3px solid #67e8f9}.atc-aircraft-list button[aria-pressed=true]{background:#153c43;border-color:#82e8d7}.atc-menu{font:14px/1.5 system-ui,sans-serif;background:linear-gradient(135deg,#102b36,#0b1825 65%,#09131f)!important}.atc-menu *{box-sizing:border-box}.atc-menu h3,.atc-menu h4{color:#e4fcf9;margin:0 0 8px;line-height:1.3}.atc-menu p{color:#d5e5ee;margin:0 0 12px}.atc-menu button{min-height:44px;font:inherit}.atc-menu button:focus-visible,.atc-menu summary:focus-visible{outline:3px solid #fcd34d;outline-offset:3px}.atc-menu .atc-primary{padding:10px 16px;border:1px solid #75d8c5;border-radius:9px;background:#99f6e4;color:#07332c;font-weight:800;cursor:pointer}.atc-menu button:disabled{opacity:.6;cursor:default}.atc-menu-heading{padding:20px 24px 12px}.atc-menu-heading h2{margin:0;color:#e4fcf9;font-size:25px;letter-spacing:-.5px}.atc-pathway{padding:0 24px 24px}.atc-pathway-intro{display:flex;justify-content:space-between;align-items:center;gap:18px}.atc-pathway-intro h3{font-size:23px}.atc-pathway-count{min-width:100px;text-align:center;flex-shrink:0;padding:12px;border:1px solid #557b8b;background:#15313d;border-radius:12px}.atc-pathway-count strong{display:block;font:800 24px/1.3 ui-monospace,monospace;color:#99f6e4}.atc-pathway-count span{font-size:11px;color:#d5e5ee}.atc-pathway-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}.atc-pathway-step{display:flex;align-items:center;gap:7px;font-size:12px;color:#d5e5ee;min-width:0}.atc-pathway-step b{display:grid;place-items:center;border:1px solid #638696;border-radius:50%;width:27px;height:27px;flex:0 0 27px;background:#17333f;color:#e8f3fa}.atc-pathway-step[data-complete=true] b{background:#99f6e4;color:#07332c;border-color:#99f6e4}.atc-recommended{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#123b3a;border:1px solid #75d8c5;border-radius:14px;padding:18px;margin-bottom:16px}.atc-recommended p{margin-bottom:0}.atc-recommended button{flex-shrink:0}.atc-pathway-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.atc-pathway-card{padding:18px;border:1px solid #486a7d;background:#122331;border-radius:14px;display:flex;flex-direction:column;min-width:0}.atc-pathway-card[data-practice-state=complete]{border-color:#75d8c5}.atc-step-number{font:700 26px/1.2 ui-monospace,monospace;color:#8cbdcb}.atc-pathway-card .atc-eyebrow{margin-top:12px!important}.atc-pathway-card h4{font-size:19px}.atc-pathway-card-footer{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.atc-pathway-card-footer button{padding:8px 12px;border-radius:8px;border:1px solid #719eaf;background:#193847;color:#e8f3fa;cursor:pointer;font-weight:750}.atc-debrief-actions{margin:12px 0 18px}.atc-debrief-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}.atc-tower[data-contrast=true] .atc-pill,.atc-tower[data-contrast=true] .atc-display-settings summary{background:#000;color:#fff;border-color:#ffff00}.atc-tower[data-contrast=true] .atc-eyebrow,.atc-tower[data-contrast=true] .atc-check-icon{color:#fff!important}@media(max-width:760px){.atc-tower{padding:12px}.atc-tower .atc-layout{grid-template-columns:minmax(0,1fr);gap:14px}.atc-live-stats{gap:5px}.atc-live-stats .atc-stat{padding:7px;font-size:11px}.atc-live-stats strong{font-size:18px}.atc-tower h2{font-size:21px}.atc-mission{padding:12px!important}.atc-tower .atc-toolbar{gap:6px}.atc-tower .atc-toolbar button{padding:8px 10px;font-size:12px}.atc-menu-hero{padding:18px!important;gap:12px!important}.atc-menu-preview{display:none}.atc-menu-heading{padding:18px 18px 12px}.atc-pathway{padding:0 18px 18px}.atc-pathway-intro{gap:10px;align-items:start}.atc-pathway-intro h3{font-size:20px}.atc-pathway-count{min-width:75px;padding:9px}.atc-pathway-count strong{font-size:21px}.atc-pathway-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.atc-pathway-cards{grid-template-columns:minmax(0,1fr)}.atc-recommended{padding:14px;align-items:stretch;flex-direction:column;gap:12px}.atc-recommended button{width:100%}.atc-debrief-grid{grid-template-columns:minmax(0,1fr)}}@media(prefers-reduced-motion:reduce){.atc-tower *,.atc-menu *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}@media(forced-colors:active){.atc-menu,.atc-pathway-card,.atc-recommended,.atc-pathway-count,.atc-pill,.atc-pathway-step b,.atc-display-settings summary{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important}.atc-menu h2,.atc-menu h3,.atc-menu h4,.atc-menu p,.atc-menu span,.atc-eyebrow,.atc-step-number,.atc-check-icon{color:CanvasText!important}.atc-menu button{background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}.atc-pathway-step[data-complete=true] b{background:Highlight!important;color:HighlightText!important}.atc-radar-legend i{background:CanvasText!important}}\n";
+      var towerCss = '.atc-tower{color:#e2e8f0;background:#071b19;border:1px solid #315d58;border-radius:16px;padding:16px;font:14px/1.5 system-ui,sans-serif;min-width:0;box-sizing:border-box}.atc-tower *{box-sizing:border-box}.atc-tower h2,.atc-tower h3,.atc-tower p{margin:0 0 10px}.atc-tower h2{color:#ccfbf1;font-size:24px}.atc-tower h3{font-size:16px;color:#ccfbf1}.atc-tower button,.atc-tower input,.atc-tower select{font:inherit}.atc-tower button{min-height:44px;padding:8px 12px;border:1px solid #52857c;border-radius:8px;background:#123931;color:#e2e8f0;cursor:pointer;white-space:normal}.atc-tower button:hover{background:#205347}.atc-tower button:disabled{opacity:.55;cursor:default}.atc-tower button:focus-visible,.atc-tower input:focus-visible,.atc-tower summary:focus-visible{outline:3px solid #fcd34d;outline-offset:3px}.atc-tower button[aria-pressed="true"]{border-color:#fcd34d;background:#3c3618}.atc-tower .atc-primary{background:#99f6e4;color:#07332c;font-weight:800}.atc-tower .atc-primary:hover{background:#ccfbf1}.atc-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.atc-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(min(100%,270px),1fr);gap:16px;align-items:start}.atc-card{border:1px solid #315d58;border-radius:12px;background:#0b2421;padding:14px;min-width:0}.atc-muted{color:#cbd5e1;font-size:13px}.atc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px;margin:10px 0}.atc-stat{padding:10px;border-radius:8px;background:#0e302a}.atc-stat strong{display:block;font:700 22px/1.3 ui-monospace,monospace;color:#99f6e4}.atc-aircraft-list{display:grid;gap:8px;max-height:430px;overflow:auto;padding:4px}.atc-aircraft-list button{text-align:left;width:100%}.atc-aircraft-list span{display:block}.atc-command-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.atc-tower input{width:100%;padding:10px;margin:6px 0;border:1px solid #81ada4;border-radius:6px;color:#f8fafc;background:#061713}.atc-notice{border-left:4px solid #fcd34d;background:#302b12;padding:12px;border-radius:6px;margin:12px 0;color:#fef3c7}.atc-radio{padding-left:22px;max-height:250px;overflow:auto;overflow-wrap:anywhere}.atc-radio li{margin:8px 0}.atc-tower:fullscreen{height:100%;overflow:auto;border-radius:0}.atc-tower[data-contrast="true"]{background:#000;color:#fff;border-color:#ffff00}.atc-tower[data-contrast="true"] .atc-card,.atc-tower[data-contrast="true"] button{background:#000;color:#fff;border-color:#ffff00}@media(max-width:760px){.atc-layout{grid-template-columns:minmax(0,1fr)}.atc-tower{padding:12px}.atc-aircraft-list{max-height:290px}}@media(forced-colors:active){.atc-tower,.atc-card,.atc-stat,.atc-notice{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText}.atc-tower h2,.atc-tower h3,.atc-tower strong,.atc-muted{color:CanvasText!important}.atc-tower button,.atc-tower input{background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}.atc-tower button[aria-pressed="true"]{outline:3px solid Highlight}}';
+      towerCss += ".atc-tower{background:radial-gradient(ellipse at 8% 0%,#15313c 0%,#0b1825 48%,#09131f 100%);border-color:#3d5c6d;padding:20px;color:#e8f3fa;box-shadow:0 16px 40px #02081438}.atc-tower .atc-card{background:#101f2d;border-color:#385466;box-shadow:0 3px 12px #02081420}.atc-tower h2{letter-spacing:-.5px}.atc-tower button{border-color:#638696;background:#163243}.atc-tower button:hover{background:#234a5d}.atc-tower button.atc-primary{background:#99f6e4;color:#07332c}.atc-tower button.atc-primary:hover{background:#ccfbf1}.atc-tower button:disabled{opacity:.6}.atc-tower summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}.atc-tower details>p{margin-top:8px}.atc-tower .atc-stat{background:#142939}.atc-tower .atc-layout{grid-template-columns:minmax(0,1.45fr) minmax(min(100%,300px),1fr);gap:18px}.atc-live-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.atc-live-stats .atc-stat{padding:8px 12px}.atc-live-stats strong{font-size:20px}.atc-eyebrow{font-size:11px!important;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#a5e8e2!important;margin:0 0 6px!important}.atc-mission{margin:14px 0;padding:16px!important}.atc-mission-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.atc-mission-heading p{margin-bottom:6px}.atc-pill{display:inline-flex;align-items:center;min-height:26px;padding:3px 9px;border:1px solid #62899b;border-radius:30px;background:#163243;color:#e8f3fa;font-size:12px;font-weight:750}.atc-tower .atc-success{background:#102e2d;border-color:#63c7b6}.atc-success .atc-pill{background:#17483e;border-color:#75d8c5;color:#cefff4}.atc-objective-meter{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:12px;color:#d5e5ee}.atc-objective-meter progress{width:100%;height:8px;accent-color:#75e8d4;border:0;border-radius:10px;overflow:hidden}.atc-objective-meter progress::-webkit-progress-bar{background:#304859}.atc-objective-meter progress::-webkit-progress-value{background:#75e8d4;border-radius:10px}.atc-objective-meter span{flex-shrink:0}.atc-checks{list-style:none;margin:8px 0!important;padding:0!important;display:grid;gap:7px}.atc-checks li{display:flex;align-items:baseline;gap:8px;font-size:13px}.atc-check-icon{color:#99f6e4;font-weight:900;flex:0 0 16px}.atc-mission-details{border-top:1px solid #3d5c6d;margin-top:8px}.atc-mission-details summary{font-size:13px}.atc-mission-details p{font-size:13px;line-height:1.55}.atc-mission>.atc-primary{margin-top:8px}.atc-model-notes{font-size:12px;color:#cbd5e1}.atc-model-notes summary{min-height:44px;padding:2px 0}.atc-display-settings{position:relative}.atc-display-settings summary{border:1px solid #638696;border-radius:8px;min-height:44px;padding:8px 12px;background:#163243;color:#e8f3fa}.atc-display-settings[open]{flex-basis:100%}.atc-display-settings .atc-toolbar{margin-bottom:0}.atc-radar-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}.atc-radar-header h3{margin:0}.atc-radar-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#d5e5ee}.atc-radar-legend span{display:inline-flex;align-items:center;gap:5px}.atc-radar-legend i{width:7px;height:7px;border-radius:50%;background:#67e8f9}.atc-radar-legend span:nth-child(2) i{background:#fbbf24}.atc-radar-legend span:nth-child(3) i{background:#fb7185}.atc-radar-surface{box-shadow:0 0 0 1px #45667b,0 10px 30px #02081448}.atc-aircraft-list button{border-left:3px solid #67e8f9}.atc-aircraft-list button[aria-pressed=true]{background:#153c43;border-color:#82e8d7}.atc-menu{font:14px/1.5 system-ui,sans-serif;background:linear-gradient(135deg,#102b36,#0b1825 65%,#09131f)!important}.atc-menu *{box-sizing:border-box}.atc-menu h3,.atc-menu h4{color:#e4fcf9;margin:0 0 8px;line-height:1.3}.atc-menu p{color:#d5e5ee;margin:0 0 12px}.atc-menu button{min-height:44px;font:inherit}.atc-menu button:focus-visible,.atc-menu summary:focus-visible{outline:3px solid #fcd34d;outline-offset:3px}.atc-menu .atc-primary{padding:10px 16px;border:1px solid #75d8c5;border-radius:9px;background:#99f6e4;color:#07332c;font-weight:800;cursor:pointer}.atc-menu button:disabled{opacity:.6;cursor:default}.atc-menu-heading{padding:20px 24px 12px}.atc-menu-heading h2{margin:0;color:#e4fcf9;font-size:25px;letter-spacing:-.5px}.atc-pathway{padding:0 24px 24px}.atc-pathway-intro{display:flex;justify-content:space-between;align-items:center;gap:18px}.atc-pathway-intro h3{font-size:23px}.atc-pathway-count{min-width:100px;text-align:center;flex-shrink:0;padding:12px;border:1px solid #557b8b;background:#15313d;border-radius:12px}.atc-pathway-count strong{display:block;font:800 24px/1.3 ui-monospace,monospace;color:#99f6e4}.atc-pathway-count span{font-size:11px;color:#d5e5ee}.atc-pathway-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}.atc-pathway-step{display:flex;align-items:center;gap:7px;font-size:12px;color:#d5e5ee;min-width:0}.atc-pathway-step b{display:grid;place-items:center;border:1px solid #638696;border-radius:50%;width:27px;height:27px;flex:0 0 27px;background:#17333f;color:#e8f3fa}.atc-pathway-step[data-complete=true] b{background:#99f6e4;color:#07332c;border-color:#99f6e4}.atc-recommended{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#123b3a;border:1px solid #75d8c5;border-radius:14px;padding:18px;margin-bottom:16px}.atc-recommended p{margin-bottom:0}.atc-recommended button{flex-shrink:0}.atc-pathway-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.atc-pathway-card{padding:18px;border:1px solid #486a7d;background:#122331;border-radius:14px;display:flex;flex-direction:column;min-width:0}.atc-pathway-card[data-practice-state=complete]{border-color:#75d8c5}.atc-step-number{font:700 26px/1.2 ui-monospace,monospace;color:#8cbdcb}.atc-pathway-card .atc-eyebrow{margin-top:12px!important}.atc-pathway-card h4{font-size:19px}.atc-pathway-card-footer{margin-top:auto;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.atc-pathway-card-footer button{padding:8px 12px;border-radius:8px;border:1px solid #719eaf;background:#193847;color:#e8f3fa;cursor:pointer;font-weight:750}.atc-debrief-actions{margin:12px 0 18px}.atc-debrief-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}.atc-tower[data-contrast=true] .atc-pill,.atc-tower[data-contrast=true] .atc-display-settings summary{background:#000;color:#fff;border-color:#ffff00}.atc-tower[data-contrast=true] .atc-eyebrow,.atc-tower[data-contrast=true] .atc-check-icon{color:#fff!important}@media(max-width:760px){.atc-tower{padding:12px}.atc-tower .atc-layout{grid-template-columns:minmax(0,1fr);gap:14px}.atc-live-stats{gap:5px}.atc-live-stats .atc-stat{padding:7px;font-size:11px}.atc-live-stats strong{font-size:18px}.atc-tower h2{font-size:21px}.atc-mission{padding:12px!important}.atc-tower .atc-toolbar{gap:6px}.atc-tower .atc-toolbar button{padding:8px 10px;font-size:12px}.atc-menu-hero{padding:18px!important;gap:12px!important}.atc-menu-preview{display:none}.atc-menu-heading{padding:18px 18px 12px}.atc-pathway{padding:0 18px 18px}.atc-pathway-intro{gap:10px;align-items:start}.atc-pathway-intro h3{font-size:20px}.atc-pathway-count{min-width:75px;padding:9px}.atc-pathway-count strong{font-size:21px}.atc-pathway-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.atc-pathway-cards{grid-template-columns:minmax(0,1fr)}.atc-recommended{padding:14px;align-items:stretch;flex-direction:column;gap:12px}.atc-recommended button{width:100%}.atc-debrief-grid{grid-template-columns:minmax(0,1fr)}}@media(prefers-reduced-motion:reduce){.atc-tower *,.atc-menu *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}@media(forced-colors:active){.atc-menu,.atc-pathway-card,.atc-recommended,.atc-pathway-count,.atc-pill,.atc-pathway-step b,.atc-display-settings summary{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important}.atc-menu h2,.atc-menu h3,.atc-menu h4,.atc-menu p,.atc-menu span,.atc-eyebrow,.atc-step-number,.atc-check-icon{color:CanvasText!important}.atc-menu button{background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}.atc-pathway-step[data-complete=true] b{background:Highlight!important;color:HighlightText!important}.atc-radar-legend i{background:CanvasText!important}}\n";
       towerCss += '@media(forced-colors:active){.atc-tower,.atc-tower .atc-card,.atc-tower .atc-stat,.atc-tower .atc-notice{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;box-shadow:none!important}.atc-tower p,.atc-tower summary,.atc-tower span,.atc-tower strong,.atc-tower label,.atc-tower h2,.atc-tower h3,.atc-tower h4,.atc-tower li{color:CanvasText!important}.atc-tower button,.atc-tower .atc-display-settings summary{background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important}.atc-tower input,.atc-tower select,.atc-tower textarea{background:Field!important;color:FieldText!important;border-color:FieldText!important}.atc-tower progress{accent-color:Highlight!important}}';
       var h = React.createElement;
       var atcVisualSymbol = function(kind, className) {
@@ -1389,7 +1578,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('circle', { cx: 14, cy: 26, r: 2, fill: hc ? '#ffffff' : '#67e8f9' })
         );
       };
-      towerCss += '.atc-tower[data-contrast="true"] button:hover{background:#202020;color:#fff}.atc-tower summary{min-height:44px;cursor:pointer}.theme-contrast .atc-menu,.theme-contrast .atc-tower{background:#000!important;border-color:#ffff00!important;color:#fff!important}.theme-contrast .atc-menu .atc-subject-pill,.theme-contrast .atc-tower .atc-subject-pill{background:#000!important;color:#ffff00!important;border-color:#ffff00!important}.atc-brand-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.atc-subject-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;border:1px solid rgba(153,246,228,0.45);background:rgba(15,43,54,0.82);color:#99f6e4;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}';
+      towerCss += '@media screen{.atc-tower[data-contrast="true"] button:hover{background:#202020;color:#fff}}.atc-tower summary{min-height:44px;cursor:pointer}@media screen{.theme-contrast .atc-menu,.theme-contrast .atc-tower{background:#000!important;border-color:#ffff00!important;color:#fff!important}.theme-contrast .atc-menu .atc-subject-pill,.theme-contrast .atc-tower .atc-subject-pill{background:#000!important;color:#ffff00!important;border-color:#ffff00!important}}.atc-brand-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.atc-subject-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;border:1px solid rgba(153,246,228,0.45);background:rgba(15,43,54,0.82);color:#99f6e4;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}';
       towerCss += '.atc-tower textarea:focus-visible{outline:3px solid #fcd34d;outline-offset:3px}.atc-watch-list{padding-left:20px}.atc-watch-list>li{margin:12px 0}';
       towerCss += '.atc-radar-panel{grid-column:1;grid-row:1}.atc-control-panel{grid-column:2;grid-row:1/span 2}.atc-review-panel{grid-column:1;grid-row:2}@media(max-width:760px){.atc-control-panel{grid-column:1;grid-row:2}.atc-review-panel{grid-column:1;grid-row:3}}';
       var useState = React.useState;
@@ -1460,7 +1649,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 .atc-pill{background:#17303e;border-color:#54798c;font-weight:600;color:var(--atc-muted)}.atc-pathway-card-footer{border-top:1px solid var(--atc-line);margin-top:10px;padding-top:14px}.atc-pathway-card-footer button{background:#1c3949;border-color:#6c92a3;font-weight:650}
 .atc-tower .atc-mission{background:linear-gradient(110deg,#142e3b,#102231);border-left:3px solid #7cbcb1}.atc-mission h3{font-size:20px}.atc-mission-goal{font-size:13px}.atc-objective-meter progress{height:7px}.atc-practice-measurements>div{background:#102635;border-color:var(--atc-line)}.atc-practice-measurements strong{font-size:16px;color:var(--atc-ink)}
 .atc-tower .atc-stat{background:#102736;border:1px solid #324f60;border-radius:10px;color:var(--atc-muted);font-size:12px}.atc-stat strong{color:var(--atc-ink);font-weight:650}.atc-live-stats strong{font-size:22px}
-.atc-tower .atc-layout{grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);gap:18px;grid-template-rows:auto auto auto}.atc-radar-panel{grid-column:1;grid-row:1}.atc-control-panel{grid-column:2;grid-row:1/span 2;align-self:start}.atc-operations-panel{grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;min-width:0}.atc-review-panel{grid-column:1/-1;grid-row:3}
+.atc-tower .atc-layout{grid-template-columns:minmax(0,1.3fr) minmax(min(100%,340px),1fr);gap:18px;grid-template-rows:auto auto auto}.atc-radar-panel{grid-column:1;grid-row:1}.atc-control-panel{grid-column:2;grid-row:1/span 2;align-self:start}.atc-operations-panel{grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;min-width:0}.atc-review-panel{grid-column:1/-1;grid-row:3}
 .atc-radar-header h3{font-size:17px;letter-spacing:.2px}.atc-radar-surface{border-color:#57798b!important;border-radius:16px!important;box-shadow:0 0 0 5px #0b1e2b,0 16px 35px #020c1640}.atc-radar-legend{color:var(--atc-muted)}
 .atc-tower .atc-aircraft-list button{background:#162d3d;border-color:var(--atc-control-line);border-left:3px solid #659aae;padding:10px 12px}.atc-tower .atc-aircraft-list button[aria-pressed=true]{background:#163b42;border-color:#94dcca;border-left:4px solid var(--atc-accent);box-shadow:inset 0 0 0 1px #9bf1df12}.atc-aircraft-list:focus-visible{outline:3px solid #fcd34d;outline-offset:3px}.atc-aircraft-list .atc-strip-heading{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:3px}.atc-strip-heading strong{font:650 15px/1.3 ui-monospace,monospace;letter-spacing:.2px}.atc-strip-selected{margin:0!important;font-size:11px;line-height:1.6;padding:1px 6px}.atc-strip-route{font-size:12px;color:var(--atc-muted)}.atc-aircraft-list .atc-strip-numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:5px 0;font:650 15px/1.4 ui-monospace,monospace;color:var(--atc-ink)}.atc-strip-detail{font-size:12px;color:var(--atc-muted);line-height:1.45}
 .atc-tower [data-atctower-aircraft-controls]{border-top:3px solid #81cabc}.atc-control-heading h3{font:650 20px/1.3 ui-monospace,monospace;letter-spacing:.3px}.atc-readback-head{background:#1b3848;color:var(--atc-muted)}.atc-readback dl>div{padding-top:10px;padding-bottom:10px}.atc-readback dd{font-size:13px}.atc-readback dd:last-child{color:var(--atc-accent)}.atc-guidance-mode{color:var(--atc-muted)}
@@ -1470,10 +1659,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 .atc-debrief-header{display:flex;align-items:center;gap:16px;padding:6px 0 16px;border-bottom:1px solid var(--atc-line);margin-bottom:16px}.atc-debrief-header .atc-skill-symbol{width:60px;height:60px;padding:11px;background:#15333f}.atc-debrief-header h2{margin:0 0 6px}.atc-debrief-header p{margin:0;font-size:13px;color:var(--atc-muted)}.atc-debrief-header[data-outcome=complete] .atc-skill-symbol{color:#b5fff0;border-color:#77bdab;background:#16463e}
 .atc-debrief-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}.atc-debrief-learning{min-width:0}.atc-debrief-grid .atc-review-card{margin:0 0 14px}.atc-debrief-grid [data-atctower-decision-log]{min-width:0;margin-top:12px}.atc-debrief-grid .atc-radio{max-height:440px;line-height:1.65}.atc-debrief-grid .atc-radio li{padding:8px 0;border-bottom:1px solid #324e60}.atc-debrief-actions{padding-bottom:4px}.atc-reflection-prompts{border-left:2px solid #709aac;padding-left:20px;color:var(--atc-muted)}
 @media(min-width:1101px){.atc-runway-entries:not([data-runway-count="1"]){grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:761px) and (max-width:1100px){.atc-airport-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.atc-tower .atc-layout{grid-template-columns:minmax(0,1fr) minmax(300px,1fr)}.atc-menu-hero{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:18px}.atc-menu-preview{height:260px}.atc-airport-hero-diagram{height:190px}}
+@media(min-width:761px) and (max-width:1100px){.atc-airport-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.atc-tower .atc-layout{grid-template-columns:minmax(0,1fr) minmax(min(100%,300px),1fr)}.atc-menu-hero{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:18px}.atc-menu-preview{height:260px}.atc-airport-hero-diagram{height:190px}}
 @media(max-width:760px){.atc-tower{padding:12px;border-radius:16px}.atc-tower h2{font-size:21px}.atc-tower h3{font-size:16px}.atc-menu-hero{grid-template-columns:minmax(0,1fr);padding:20px 18px!important;gap:12px}.atc-menu-preview{display:none}.atc-hero-copy{gap:14px}.atc-menu .atc-hero-copy h2{font-size:30px;letter-spacing:-.7px}.atc-hero-copy>p:not(.atc-launch-context){font-size:14px}.atc-career-stat{padding:0 9px}.atc-career-stat strong{font-size:22px}.atc-career-stat span{font-size:11px;line-height:1.4}.atc-career-stats{padding:10px 0}.atc-airport-choices{grid-template-columns:minmax(0,1fr);gap:10px}.atc-menu .atc-airport-card{padding:14px}.atc-airport-card .atc-airport-diagram{height:72px}.atc-airport-card h3{font-size:16px}.atc-airport-code{font-size:22px}.atc-pathway-intro h3{font-size:21px}.atc-menu-heading h2{font-size:25px}.atc-pathway-card{padding:16px}.atc-pathway-card h4{font-size:20px}.atc-skill-symbol{width:40px;height:40px;border-radius:11px;padding:5px}.atc-pathway-step{font-size:11px}.atc-recommended{padding:14px}.atc-recommended h4{font-size:18px}.atc-tower .atc-mission{padding:11px!important;margin:12px 0}.atc-tower .atc-mission h3{font-size:15px}.atc-mission-goal{font-size:12px}.atc-live-stats .atc-stat{font-size:11px;padding:6px}.atc-live-stats strong{font-size:18px}.atc-practice-measurements strong{font-size:14px}.atc-tower .atc-layout{grid-template-columns:minmax(0,1fr);gap:14px}.atc-radar-panel{grid-column:1;grid-row:1}.atc-control-panel{grid-column:1;grid-row:2}.atc-operations-panel{grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr);gap:14px}.atc-review-panel{grid-column:1;grid-row:4}.atc-radar-header h3{font-size:16px}.atc-radar-surface{border-radius:12px!important;box-shadow:0 0 0 3px #0b1e2b,0 10px 24px #020c1630}.atc-control-heading h3{font-size:18px}.atc-tower .atc-command-grid button{font-size:12px;padding:8px}.atc-command-name{gap:6px}.atc-command-icon{width:18px;height:18px;flex-basis:18px}.atc-command-destination{margin-left:24px}.atc-debrief-header{align-items:flex-start;gap:12px}.atc-debrief-header .atc-skill-symbol{width:44px;height:44px;padding:7px}.atc-debrief-header h2{font-size:23px}.atc-debrief-grid{grid-template-columns:minmax(0,1fr);gap:2px}.atc-debrief-grid .atc-radio{max-height:300px}}
+@media screen{
 .atc-tower[data-contrast=true]{--atc-bg:#000;--atc-surface:#000;--atc-raised:#000;--atc-line:#ffff00;--atc-control-line:#ffff00;--atc-ink:#fff;--atc-muted:#fff;--atc-accent:#ffff00;--atc-accent-ink:#000;background:#000}.atc-tower[data-contrast=true] .atc-operations-panel .atc-card,.atc-tower[data-contrast=true] .atc-runway-entry,.atc-tower[data-contrast=true] .atc-watch-list>li{background:#000;border-color:#ffff00;color:#fff}
 .atc-tower[data-contrast=true] .atc-aircraft-list button,.atc-tower[data-contrast=true] .atc-aircraft-list button[aria-pressed=true],.atc-tower[data-contrast=true] .atc-command-grid button,.atc-tower[data-contrast=true] .atc-command-grid button[data-atctower-command=c],.atc-tower[data-contrast=true] .atc-stat,.atc-tower[data-contrast=true] .atc-readback-head,.atc-tower[data-contrast=true] .atc-local-coaching,.atc-tower[data-contrast=true] .atc-guidance-command-note{background:#000;border-color:#ffff00;color:#fff;box-shadow:none}.atc-tower[data-contrast=true] .atc-aircraft-list button[aria-pressed=true]{outline:2px solid #ffff00;outline-offset:-4px}.atc-tower[data-contrast=true] .atc-command-icon{color:#fff}
+}
 @media(prefers-reduced-motion:reduce){.atc-menu button,.atc-tower button{transition:none}}
 @media(forced-colors:active){.atc-menu,.atc-tower{--atc-bg:Canvas;--atc-surface:Canvas;--atc-raised:Canvas;--atc-line:CanvasText;--atc-control-line:ButtonText;--atc-ink:CanvasText;--atc-muted:CanvasText;--atc-accent:Highlight;--atc-accent-ink:HighlightText;background:Canvas!important;border-color:CanvasText!important;box-shadow:none!important}.atc-menu-preview,.atc-career-stats,.atc-career-stat,.atc-pace-choice,.atc-airport-card,.atc-recommended,.atc-pathway-card,.atc-skill-symbol,.atc-mission,.atc-radar-surface,.atc-local-coaching,.atc-runway-entry,.atc-watch-list>li{background:Canvas!important;border-color:CanvasText!important;box-shadow:none!important}.atc-menu button,.atc-tower button{background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important;box-shadow:none!important}.atc-menu button[aria-pressed=true],.atc-menu-tab[aria-selected=true]{outline:2px solid Highlight}.atc-airport-diagram .atc-diagram-runway{stroke:CanvasText}.atc-airport-diagram .atc-diagram-centerline{stroke:Canvas}.atc-airport-diagram text{fill:CanvasText}.atc-airport-diagram,.atc-skill-symbol,.atc-command-icon,.atc-command-destination,.atc-preview-caption strong,.atc-preview-caption span,.atc-career-stat strong,.atc-career-stat span{color:CanvasText!important}.atc-debrief-header[data-outcome=complete] .atc-skill-symbol{color:CanvasText!important;background:Canvas!important}.atc-strip-numbers{color:CanvasText!important}}
 `;
@@ -2165,31 +2356,47 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         gameRef.current.radarAvailable = !!gfx;
 
         var lastFrameTime = null;
+        var dragVector = { active: false, acId: null, startCssX: 0, startCssY: 0, curCssX: 0, curCssY: 0, moved: false, suppressClick: false };
+        var syncCanvasSize = function() {
+          var cw = canvas.offsetWidth || (canvas.parentElement && canvas.parentElement.clientWidth) || 0;
+          var ch = canvas.offsetHeight || (canvas.parentElement && canvas.parentElement.clientHeight) || cw;
+          if (cw <= 0 || ch <= 0) return { W: 0, H: 0, dpr: 1 };
+          var pixelRatio = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+          var backingWidth = Math.round(cw * pixelRatio), backingHeight = Math.round(ch * pixelRatio);
+          if (canvas.width !== backingWidth || canvas.height !== backingHeight) { canvas.width = backingWidth; canvas.height = backingHeight; }
+          if (gfx && gfx.setTransform) gfx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+          return { W: cw, H: ch, dpr: pixelRatio };
+        };
+        var radarRO = (typeof window !== 'undefined' && typeof window.ResizeObserver === 'function')
+          ? new window.ResizeObserver(function() { syncCanvasSize(); })
+          : null;
+        if (radarRO) radarRO.observe(canvas);
         // Pre-allocated zero-GC NEXRAD storm cell & internal shimmer descriptors
-        var wxCells = [
-          { az: 0.72, dist: 0.62, r: 0.19, intensity: 0.85, flashPeriod: 5.4, flashOffset: 0.9 },
-          { az: 2.38, dist: 0.68, r: 0.16, intensity: 0.7,  flashPeriod: 7.1, flashOffset: 3.2 },
-          { az: 4.35, dist: 0.64, r: 0.21, intensity: 0.92, flashPeriod: 4.6, flashOffset: 2.1 }
-        ];
+        var wxCells = ATC_WX_CELLS;
         var wxShimmerSeeds = [
           { dx: -0.34, dy: -0.22, s: 0.16, ph: 0.4 }, { dx: 0.28, dy: -0.31, s: 0.14, ph: 1.5 },
           { dx: -0.12, dy: 0.29,  s: 0.18, ph: 2.7 }, { dx: 0.36, dy: 0.18,  s: 0.13, ph: 3.9 },
           { dx: 0.04,  dy: -0.08, s: 0.20, ph: 5.1 }, { dx: -0.42, dy: 0.09, s: 0.12, ph: 1.1 }
         ];
-        var resetFrameClock = function() { lastFrameTime = null; };
+        var resetFrameClock = function() {
+          lastFrameTime = null;
+          if (typeof document !== 'undefined' && document.hidden) {
+            if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = null; }
+          } else if (runningRef.current && !animRef.current) {
+            animRef.current = requestAnimationFrame(loop);
+          }
+        };
         document.addEventListener('visibilitychange', resetFrameClock);
         var loop = function(frameTime) {
           if (!runningRef.current) return;
+          if (typeof document !== 'undefined' && document.hidden) { animRef.current = null; return; }
           var game = gameRef.current;
           var elapsed = lastFrameTime == null ? 0 : Math.max(0, Math.min(0.1, (frameTime - lastFrameTime) / 1000));
           lastFrameTime = frameTime;
           var frozen = atcTrafficFrozen(game, document.hidden);
-          // Resize canvas resolution to match display (only when size changes)
-          var W = canvas.offsetWidth, H = canvas.offsetHeight;
-          var pixelRatio = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
-          var backingWidth = Math.round(W * pixelRatio), backingHeight = Math.round(H * pixelRatio);
-          if (canvas.width !== backingWidth || canvas.height !== backingHeight) { canvas.width = backingWidth; canvas.height = backingHeight; }
-          if (gfx && gfx.setTransform) gfx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+          // Resize canvas resolution to match display (clamped DPR + ResizeObserver synced)
+          var sized = syncCanvasSize();
+          var W = sized.W, H = sized.H;
           if (gfx) gfx.clearRect(0, 0, W, H);
           var stepping = pendingStepRef.current === game && atcCanStepTraffic(game, document.hidden);
           pendingStepRef.current = false;
@@ -2209,7 +2416,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Update aircraft positions
           game.aircraft.forEach(function(ac) {
             if (dt <= 0 || ac.state === 'landed' || ac.state === 'departed') return;
-            advanceAircraft(ac, dt);
+            advanceAircraft(ac, dt, true, game.wind);
+            // Active convective storm penetration hazard check against wxCells
+            var stormHit = atcCheckStormPenetration(ac, game.time, game.wind, reducedMotion.current);
+            if (stormHit) {
+              if (!ac.inStorm) {
+                ac.inStorm = true;
+                game.score = Math.max(-1000, game.score - 5);
+                game.streak = 0;
+                recordAtcDecision(game, 'weather', ac, 'Penetrated active convective storm cell.');
+                game.messages.unshift({ text: '⛈️ ' + ac.callsign + ' penetrated active thunderstorm cell (-5 pts) — vector around weather!', time: game.time, color: '#f59e0b' });
+                announce('Weather alert. ' + ac.callsign + ' entered a thunderstorm cell. Vector around convective weather.');
+              }
+              game.stormPenetrationSeconds = (game.stormPenetrationSeconds || 0) + dt;
+            } else {
+              ac.inStorm = false;
+            }
             // Check landing
             if (checkLanding(ac, airport)) {
               if (!runwayAvailable(ac.assignedRunway, airport, game.runwayBusyUntil, game.time)) {
@@ -3121,6 +3343,30 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             gfx.globalAlpha = 1;
           }
 
+          // Direct click-drag heading vectoring line overlay
+          if (dragVector.active && dragVector.moved && dragVector.acId != null) {
+            var dragAc = game.aircraft.find(function(a) { return a.id === dragVector.acId && a.state !== 'landed' && a.state !== 'departed'; });
+            if (dragAc) {
+              var dax = dragAc.x * scale, day = dragAc.y * scale;
+              var dragHdg = Math.round(bearingDeg(dax, day, dragVector.curCssX, dragVector.curCssY)) % 360;
+              gfx.save();
+              gfx.strokeStyle = hc ? '#00ffff' : '#38bdf8';
+              gfx.lineWidth = 2;
+              gfx.setLineDash([6, 4]);
+              gfx.beginPath(); gfx.moveTo(dax, day); gfx.lineTo(dragVector.curCssX, dragVector.curCssY); gfx.stroke();
+              gfx.setLineDash([]);
+              gfx.fillStyle = hc ? '#000000' : 'rgba(7,21,34,0.92)';
+              gfx.strokeStyle = hc ? '#00ffff' : '#38bdf8';
+              gfx.lineWidth = 1.2;
+              gfx.fillRect(dragVector.curCssX + 8, dragVector.curCssY - 12, 68, 18);
+              gfx.strokeRect(dragVector.curCssX + 8, dragVector.curCssY - 12, 68, 18);
+              gfx.fillStyle = hc ? '#ffff00' : '#bae6fd';
+              gfx.font = 'bold 11px monospace'; gfx.textAlign = 'left';
+              gfx.fillText('HDG ' + String(dragHdg || 360).padStart(3, '0') + '°', dragVector.curCssX + 13, dragVector.curCssY + 1);
+              gfx.restore();
+            }
+          }
+
           }
           // ── Conflict sound ──
           if (conflicts.length > 0 && Math.floor(game.time * 2) % 2 === 0 && Math.floor((game.time - dt) * 2) % 2 !== 0) {
@@ -3130,8 +3376,72 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           animRef.current = requestAnimationFrame(loop);
         };
 
+        // Direct click-drag heading vectoring from selected aircraft
+        var onMouseDown = function(e) {
+          var game = gameRef.current;
+          if (!game || !game.aircraft || game.commandEntry || game.gameOver) return;
+          var sel = game.aircraft.find(function(a) { return a.id === game.selected && a.state !== 'landed' && a.state !== 'departed'; });
+          if (!sel) return;
+          var rect = canvas.getBoundingClientRect();
+          if (!rect || !rect.width || !rect.height) return;
+          var cssX = e.clientX - rect.left;
+          var cssY = e.clientY - rect.top;
+          var sclCss = Math.min(rect.width, rect.height) / 400;
+          if (distNm(cssX, cssY, sel.x * sclCss, sel.y * sclCss) <= 34) {
+            dragVector.active = true;
+            dragVector.acId = sel.id;
+            dragVector.startCssX = cssX;
+            dragVector.startCssY = cssY;
+            dragVector.curCssX = cssX;
+            dragVector.curCssY = cssY;
+            dragVector.moved = false;
+          }
+        };
+        var onMouseMove = function(e) {
+          if (!dragVector.active) return;
+          var rect = canvas.getBoundingClientRect();
+          if (!rect || !rect.width || !rect.height) return;
+          dragVector.curCssX = e.clientX - rect.left;
+          dragVector.curCssY = e.clientY - rect.top;
+          if (distNm(dragVector.startCssX, dragVector.startCssY, dragVector.curCssX, dragVector.curCssY) >= 14) {
+            dragVector.moved = true;
+          }
+        };
+        var onMouseUp = function() {
+          if (!dragVector.active) return;
+          var game = gameRef.current;
+          var wasMoved = dragVector.moved;
+          var targetAcId = dragVector.acId;
+          var endX = dragVector.curCssX, endY = dragVector.curCssY;
+          dragVector.active = false;
+          dragVector.moved = false;
+          if (wasMoved && game && game.aircraft) {
+            dragVector.suppressClick = true;
+            var rect = canvas.getBoundingClientRect();
+            var sclCss = rect && rect.width && rect.height ? Math.min(rect.width, rect.height) / 400 : 1;
+            var sel = game.aircraft.find(function(a) { return a.id === targetAcId && a.state !== 'landed' && a.state !== 'departed'; });
+            if (sel) {
+              var hdg = Math.round(bearingDeg(sel.x * sclCss, sel.y * sclCss, endX, endY)) % 360;
+              sel.targetHeading = hdg;
+              if (sel.state === 'approach' || sel.state === 'holding') {
+                sel.state = 'inbound';
+                sel.approachStage = null;
+                sel.holdCenter = null;
+                sel.targetAltitude = sel.altitude;
+              }
+              var hdgTxt = String(hdg || 360).padStart(3, '0');
+              game.messages.unshift({ text: '🧭 ' + sel.callsign + ', fly heading ' + hdgTxt + '° (radar drag vector).', time: game.time, color: '#38bdf8' });
+              recordAtcDecision(game, 'heading', sel, 'Dragged radar vector to heading ' + hdgTxt + '°.');
+              playATCSound('select');
+              announce(sel.callsign + ' vectored to heading ' + hdgTxt + ' degrees.');
+              refreshTower();
+            }
+          }
+        };
+
         // Mouse click handler
         var onClick = function(e) {
+          if (dragVector.suppressClick) { dragVector.suppressClick = false; return; }
           var game = gameRef.current;
           if (!game || !game.aircraft) return;
           if (game.commandEntry) return;
@@ -3265,16 +3575,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
         };
         if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('alloflow-mute-changed', onMuteChanged);
+        canvas.addEventListener('mousedown', onMouseDown);
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onMouseUp);
         canvas.addEventListener('click', onClick);
         canvas.addEventListener('keydown', onKey);
         runningRef.current = true;
-        animRef.current = requestAnimationFrame(loop);
+        if (!(typeof document !== 'undefined' && document.hidden)) animRef.current = requestAnimationFrame(loop);
         return function() {
           runningRef.current = false;
           pendingStepRef.current = false;
           cancelAnimationFrame(animRef.current);
+          if (radarRO) { try { radarRO.disconnect(); } catch (e) {} }
           document.removeEventListener('visibilitychange', resetFrameClock);
-          if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') window.removeEventListener('alloflow-mute-changed', onMuteChanged);
+          if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+            window.removeEventListener('alloflow-mute-changed', onMuteChanged);
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', onMouseUp);
+          }
+          canvas.removeEventListener('mousedown', onMouseDown);
           canvas.removeEventListener('click', onClick);
           canvas.removeEventListener('keydown', onKey);
           commandRef.current = null;
@@ -3389,7 +3708,7 @@ atcMenuPanel === 'airports' && h('div', { className: 'atc-menu-hero' },
                 atcRadarEmblem(!!ctx.isContrast),
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', minWidth: 0 } },
                   h('span', { className: 'atc-subject-pill' }, t('stem.atctower.subject_badge', 'Engineering · Aviation Control')),
-                  h('span', { style: { color: '#99f6e4', fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px' } }, t('stem.atctower.tower_briefing', 'Tower Briefing')))),
+                  h('span', { style: { color: '#99f6e4', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px' } }, t('stem.atctower.tower_briefing', 'Tower Briefing')))),
               h('h2', { id: 'atctower-command-title' }, t('stem.atctower.command_center_title', 'ATC Tower Command Center')),
               h('p', null, t('stem.atctower.command_center_copy', 'Sequence arriving aircraft, protect separation, and use rate math before the radar scope gets busy.')),
               h('div', { className: 'atc-career-stats' },
@@ -3600,7 +3919,7 @@ h('div', { role: 'tabpanel', id: 'stem-atctower-panel-' + atcMenuPanel, 'aria-la
                 var earned = !!earnedATCBadges[badge.id];
                 return h('div', { key: badge.id, title: badge.name + ': ' + badge.desc, style: { padding: '12px', borderRadius: '10px', background: earned ? 'rgba(6, 78, 59, 0.78)' : 'rgba(15, 23, 42, 0.62)', color: earned ? '#bbf7d0' : '#cbd5e1', border: '1px solid ' + (earned ? '#22c55e' : 'rgba(148, 163, 184, 0.24)') } },
                   h('div', { style: { fontSize: '12px', fontWeight: 900, lineHeight: 1.25 } }, earned ? badge.name : t('stem.atctower.locked_mission', 'Locked mission')),
-                  h('div', { style: { fontSize: '11px', lineHeight: 1.35, marginTop: '5px', color: earned ? '#dcfce7' : '#cbd5e1' } }, earned ? badge.desc : t('stem.atctower.keep_controlling_to_reveal', 'Keep controlling safely to reveal this badge.'))
+                  h('div', { style: { fontSize: '0.75rem', lineHeight: 1.35, marginTop: '5px', color: earned ? '#dcfce7' : '#cbd5e1' } }, earned ? badge.desc : t('stem.atctower.keep_controlling_to_reveal', 'Keep controlling safely to reveal this badge.'))
                 );
               })
             )
@@ -3609,8 +3928,8 @@ h('div', { role: 'tabpanel', id: 'stem-atctower-panel-' + atcMenuPanel, 'aria-la
 h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 163, 184, 0.18)', display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', background: 'rgba(2, 6, 23, 0.22)' } },
             [['Click/Enter', 'Select'], ['H', 'Heading'], ['S', 'Speed'], ['R', 'Runway'], ['C', 'Clear approach'], ['G', 'Go Around'], ['P', 'Hold'], ['Space', 'Pause'], ['ESC', 'Exit']].map(function(item) {
               return h('div', { key: item[0], style: { textAlign: 'center', minWidth: '58px' } },
-                h('kbd', { style: { display: 'inline-block', fontSize: '11px', fontWeight: 900, color: '#042f2e', background: '#99f6e4', padding: '3px 8px', borderRadius: '6px', fontFamily: 'monospace' } }, item[0]),
-                h('div', { style: { fontSize: '11px', color: '#cbd5e1', marginTop: '4px', fontWeight: 700 } }, item[1])
+                h('kbd', { style: { display: 'inline-block', fontSize: '0.75rem', fontWeight: 900, color: '#042f2e', background: '#99f6e4', padding: '3px 8px', borderRadius: '6px', fontFamily: 'monospace' } }, item[0]),
+                h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', marginTop: '4px', fontWeight: 700 } }, item[1])
               );
             })
           ));
@@ -3626,14 +3945,14 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
               [['🏆 ' + totalScore, 'Career Score'], ['✈️ ' + totalLanded, 'Total Landed'], ['🔥 ' + bestStreak, 'Best Streak']].map(function(s) {
                 return h('div', { key: s[1], style: { background: '#0a1a0a', padding: '6px 12px', borderRadius: '6px', textAlign: 'center', border: '1px solid #1a3a2a' } },
                   h('div', { style: { fontSize: '13px', fontWeight: 700, color: '#4ade80' } }, s[0]),
-                  h('div', { style: { fontSize: '8px', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, s[1])
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, s[1])
                 );
               })
             )
           ) : null,
           // Airport selection
           h('div', { style: { padding: '0 24px 16px' } },
-            h('div', { style: { fontSize: '10px', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' } }, t('stem.atctower.select_airport', '🏢 Select Airport')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' } }, t('stem.atctower.select_airport', '🏢 Select Airport')),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
               AIRPORTS.map(function(apt) {
                 return h('button', { key: apt.id, type: 'button', disabled: !!d.activeShift, onClick: function() { startGame(apt.id); },
@@ -3643,10 +3962,10 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
                   h('div', { style: { flex: 1 } },
                     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
                       h('span', { style: { fontSize: '13px', fontWeight: 800 } }, apt.name + ' (' + apt.code + ')'),
-                      h('span', { style: { fontSize: '9px', padding: '2px 8px', borderRadius: '10px', fontWeight: 700, background: apt.difficulty === 'Beginner' ? '#0a2e1a' : apt.difficulty === 'Intermediate' ? '#1a2a0a' : apt.difficulty === 'Advanced' ? '#2a1a0a' : '#2a0a0a', color: apt.difficulty === 'Beginner' ? '#4ade80' : apt.difficulty === 'Intermediate' ? '#fbbf24' : apt.difficulty === 'Advanced' ? '#f97316' : '#ef4444' } }, apt.difficulty)
+                      h('span', { style: { fontSize: '0.75rem', padding: '2px 8px', borderRadius: '10px', fontWeight: 700, background: apt.difficulty === 'Beginner' ? '#0a2e1a' : apt.difficulty === 'Intermediate' ? '#1a2a0a' : apt.difficulty === 'Advanced' ? '#2a1a0a' : '#2a0a0a', color: apt.difficulty === 'Beginner' ? '#4ade80' : apt.difficulty === 'Intermediate' ? '#fbbf24' : apt.difficulty === 'Advanced' ? '#f97316' : '#ef4444' } }, apt.difficulty)
                     ),
-                    h('div', { style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } }, __alloT('stem.atctower.' + (apt.id) + '_desc', apt.desc)),
-                    h('div', { style: { fontSize: '9px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } }, apt.runways.length + ' runway(s) · Max ' + apt.maxTraffic + ' aircraft')
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } }, __alloT('stem.atctower.' + (apt.id) + '_desc', apt.desc)),
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } }, apt.runways.length + ' runway(s) · Max ' + apt.maxTraffic + ' aircraft')
                   )
                 );
               })
@@ -3654,16 +3973,16 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
           ),
           // Lessons
           h('div', { style: { padding: '0 24px 16px' } },
-            h('div', { style: { fontSize: '10px', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' } }, '🏆 Badges (' + Object.keys(earnedATCBadges).length + '/' + ATC_BADGES.length + ')'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' } }, '🏆 Badges (' + Object.keys(earnedATCBadges).length + '/' + ATC_BADGES.length + ')'),
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '3px', marginBottom: '12px' } },
               ATC_BADGES.map(function(badge) {
                 var earned = !!earnedATCBadges[badge.id];
                 return h('div', { key: badge.id, title: badge.name + ': ' + badge.desc,
-                  style: { padding: '3px 6px', borderRadius: '6px', fontSize: '9px', fontWeight: 600, background: earned ? '#0a2e1a' : '#0a1a0a', color: earned ? '#4ade80' : '#1a3a2a', border: '1px solid ' + (earned ? '#16a34a' : '#0a2e1a'), cursor: 'default' }
+                  style: { padding: '3px 6px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: earned ? '#0a2e1a' : '#0a1a0a', color: earned ? '#4ade80' : '#1a3a2a', border: '1px solid ' + (earned ? '#16a34a' : '#0a2e1a'), cursor: 'default' }
                 }, badge.icon + ' ' + (earned ? badge.name : '???'));
               })
             ),
-            h('div', { style: { fontSize: '10px', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' } }, t('stem.atctower.atc_lessons', '📚 ATC Lessons')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' } }, t('stem.atctower.atc_lessons', '📚 ATC Lessons')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '4px' } },
               Object.keys(ATC_LESSONS).map(function(key) {
                 var les = ATC_LESSONS[key];
@@ -3671,7 +3990,7 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
                   style: { padding: '8px 4px', borderRadius: '8px', border: '1px solid #1a3a2a', background: '#0a1a0a', color: '#fff', cursor: 'pointer', textAlign: 'center' }
                 },
                   h('div', { style: { fontSize: '18px' } }, les.icon),
-                  h('div', { style: { fontSize: '8px', fontWeight: 700, marginTop: '2px', lineHeight: '1.2' } }, les.title)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 700, marginTop: '2px', lineHeight: '1.2' } }, les.title)
                 );
               })
             )
@@ -3706,9 +4025,9 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
             ];
             return h('div', { style: { padding: '14px', margin: '0 24px 12px', borderRadius: '12px', background: sm.bg, border: '1px solid ' + sm.border, color: '#e8f0f5' } },
               h('h4', { style: { margin: '0 0 4px', fontSize: '13px', fontWeight: 800, color: sm.color, textTransform: 'uppercase', letterSpacing: '1px' } }, t('stem.atctower.ops_control_inquiry_widget', '🎚️ Ops Control — Inquiry Widget')),
-              h('p', { style: { margin: '0 0 10px', fontSize: '11px', opacity: 0.85, lineHeight: 1.4 } }, t('stem.atctower.live_model_observe_log_explain', 'This standalone load index updates live. Log at least two different setups, compare what changed, and explain a pattern from the visible evidence.')),
-              h('div', { style: { display: 'inline-block', padding: '4px 10px', borderRadius: '16px', background: sm.color, color: '#000', fontSize: '10px', fontWeight: 800, marginBottom: '6px' } }, 'Live modeled load: ' + sm.label),
-              h('p', { style: { margin: '0 0 10px', fontSize: '10px', opacity: 0.8 } }, sm.desc),
+              h('p', { style: { margin: '0 0 10px', fontSize: '0.75rem', opacity: 0.85, lineHeight: 1.4 } }, t('stem.atctower.live_model_observe_log_explain', 'This standalone load index updates live. Log at least two different setups, compare what changed, and explain a pattern from the visible evidence.')),
+              h('div', { style: { display: 'inline-block', padding: '4px 10px', borderRadius: '16px', background: sm.color, color: '#000', fontSize: '0.75rem', fontWeight: 800, marginBottom: '6px' } }, 'Live modeled load: ' + sm.label),
+              h('p', { style: { margin: '0 0 10px', fontSize: '0.75rem', opacity: 0.8 } }, sm.desc),
               h('div', { style: { display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', marginBottom: '10px' } },
                 rings.map(function(ring, i) {
                   var pct = Math.max(0, Math.min(1, ring.val));
@@ -3741,7 +4060,7 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
                 }, style: { flex: 1, padding: '6px', fontSize: 10, fontWeight: 700, borderRadius: 6, border: '1px solid ' + sm.border, background: sm.bg, color: sm.color, cursor: 'pointer' } }, t('stem.atctower.log_current_setup', '📋 Log current setup')),
                 h('button', { type: 'button', onClick: function() { setIQ({ wind: 10, spawn: 5, sep: 8, descent: 1.0, timeout: 30 }); }, style: { padding: '6px 10px', fontSize: 10, borderRadius: 6, border: '1px solid #1a3a2a', background: '#0a1a0a', color: '#94a3b8', cursor: 'pointer' } }, t('stem.atctower.reset', 'Reset'))
               ),
-              iq.log.length > 0 && h('div', { style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a1a0a', border: '1px solid #1a3a2a', marginBottom: 10, fontSize: 9, fontFamily: 'monospace', lineHeight: 1.4 } },
+              iq.log.length > 0 && h('div', { tabIndex: 0, style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a1a0a', border: '1px solid #1a3a2a', marginBottom: 10, fontSize: 9, fontFamily: 'monospace', lineHeight: 1.4 } },
                 iq.log.slice(-5).map(function(e, i) {
                   return h('div', { key: i }, e.t + '  ' + e.state + ' · w' + e.wind + ' sp' + e.spawn + ' s' + e.sep + ' d' + e.descent.toFixed(1) + ' t' + e.timeout);
                 })
@@ -3781,8 +4100,8 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
           h('div', { style: { padding: '12px 24px', borderTop: '1px solid #1a3a2a', display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' } },
             [['Click/Enter', 'Select'], ['H', 'Heading'], ['S', 'Speed'], ['R', 'Runway'], ['C', 'Clear approach'], ['G', 'Go Around'], ['P', 'Hold'], ['D/U', 'Alt'], ['T', 'Tutorial'], ['ESC', 'Exit']].map(function(item) {
               return h('div', { key: item[0], style: { textAlign: 'center' } },
-                h('div', { style: { fontSize: '10px', fontWeight: 700, color: '#4ade80', background: '#0a2e1a', padding: '2px 8px', borderRadius: '4px', fontFamily: 'monospace' } }, item[0]),
-                h('div', { style: { fontSize: '8px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } }, item[1])
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#4ade80', background: '#0a2e1a', padding: '2px 8px', borderRadius: '4px', fontFamily: 'monospace' } }, item[0]),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } }, item[1])
               );
             })
           )
@@ -4001,11 +4320,16 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
               a.href = url;
               a.download = 'atc-shift-debrief.txt';
               a.rel = 'noopener noreferrer';
-              if (document.body) document.body.appendChild(a);
-              a.click();
-              if (a.parentNode) a.parentNode.removeChild(a);
-              setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-              ok = true;
+              var okD = false;
+              try {
+                if (document.body) document.body.appendChild(a);
+                a.click();
+                okD = true;
+              } finally {
+                if (a.parentNode) a.parentNode.removeChild(a);
+                setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+              }
+              ok = okD;
             }
           } catch (_) {}
           var msg = ok ? t('stem.atctower.debrief_downloaded', 'Shift debrief downloaded.') : t('stem.atctower.debrief_download_failed', 'Download unavailable in this browser.');
@@ -4057,7 +4381,7 @@ h('details', { className: 'atc-card', style: { marginTop: 12 }, open: true, 'dat
               h('select', { id: 'atc-evidence-filter', 'data-atctower-evidence-filter': 'true', value: evidenceFilter, onChange: function(e) { setEvidenceFilter(e.target.value); } },
                 [['all',t('stem.atctower.evidence_all', 'All events')],['instructions',t('stem.atctower.evidence_instructions', 'Instructions and go-arounds')],['outcomes',t('stem.atctower.evidence_outcomes', 'Aircraft outcomes and alerts')],['math',t('stem.atctower.evidence_math', 'Math decisions')]].map(function(option) { return h('option', { key: option[0], value: option[0] }, option[1]); })),
               h('span', { 'data-atctower-evidence-count': 'true', 'aria-live': 'polite' }, filteredEvents.length + ' / ' + decisionEvents.length + ' ' + t('stem.atctower.evidence_events', 'events'))),
-            h('ol', { className: 'atc-radio', 'data-atctower-evidence-events': 'true' }, filteredEvents.map(function(event, index) { return h('li', { key: index }, h('strong', null, Math.floor(event.time / 60) + ':' + String(Math.floor(event.time % 60)).padStart(2, '0') + ' · '), event.text); })),
+            h('ol', { className: 'atc-radio', 'data-atctower-evidence-events': 'true', tabIndex: 0 }, filteredEvents.map(function(event, index) { return h('li', { key: index }, h('strong', null, Math.floor(event.time / 60) + ':' + String(Math.floor(event.time % 60)).padStart(2, '0') + ' · '), event.text); })),
             !decisionEvents.length ? h('p', null, t('stem.atctower.no_decision_evidence', 'No instructions or outcomes were recorded in this shift.')) : !filteredEvents.length && h('p', { 'data-atctower-evidence-empty': 'true' }, t('stem.atctower.no_matching_evidence', 'No events match this view. Try All events.')))));
       }
 
@@ -4334,9 +4658,67 @@ h('div', { className: 'atc-radar-header' }, h('h3', null, t('stem.atctower.airsp
                     h('span', null, [[trafficReview.spacingCounts.conflict,t('stem.atctower.review_spacing_now', 'now')],[trafficReview.spacingCounts.projected,t('stem.atctower.review_spacing_projected', 'projected')],[trafficReview.spacingCounts.caution,t('stem.atctower.review_spacing_caution', 'caution')]].filter(function(item) { return item[0] > 0; }).map(function(item) { return item[0] + ' ' + item[1]; }).join(' · '))),
                   trafficReview.runwayAreas.length > 0 && h('button', { type: 'button', 'data-atctower-jump-review': 'runway', disabled: !!commandDraft || !!challenge, onClick: function() { jumpTo('runway'); } }, h('strong', null, t('stem.atctower.runway_review', 'Runway review') + ' · ' + trafficReview.runwayAreas.length), h('span', null, t('stem.atctower.review_runway_areas', 'Protected areas with timing concerns'))),
                   trafficReview.priorityAircraft.length > 0 && h('button', { type: 'button', 'data-atctower-jump-review': 'priority', disabled: !!commandDraft || !!challenge, onClick: function() { jumpTo('priority'); } }, h('strong', null, t('stem.atctower.priority_traffic', 'Priority traffic') + ' · ' + trafficReview.priorityAircraft.length), h('span', null, t('stem.atctower.review_priority_copy', 'Declared priority or low fuel'))))) : null,
-h('div', { className: 'atc-radar-surface', style: { maxWidth: 640, margin: '0 auto', position: 'relative', width: '100%', aspectRatio: '1 / 1', border: '1px solid #52857c', borderRadius: 12, overflow: 'hidden', background: '#0a1a0a' } },
+(function() {
+  var radar2d = h('div', { className: 'atc-radar-surface', style: { maxWidth: 640, margin: '0 auto', position: 'relative', width: '100%', aspectRatio: '1 / 1', border: '1px solid #52857c', borderRadius: 12, overflow: 'hidden', background: '#0a1a0a' } },
                 h('canvas', { ref: canvasRef, role: 'application', 'aria-label': t('stem.atctower.radar_keyboard_label', 'ATC radar. Left and Right arrows select aircraft. R assigns runway. C clears approach. Space pauses. Tab leaves radar.'), 'aria-describedby': 'atc-radar-guide', tabIndex: 0, style: { display: 'block', width: '100%', height: '100%', outlineOffset: '-4px' }, onFocus: function() { announce('Radar focused. Left and Right select aircraft. Tab leaves the radar.'); } }),
-                live.radarAvailable === false && h('p', { className: 'atc-notice', role: 'status', style: { position: 'absolute', inset: '20px 16px auto' } }, t('stem.atctower.radar_unavailable', 'Radar drawing is unavailable. Use the flight strips, separation watch and aircraft controls to continue the shift.'))),
+                live.radarAvailable === false && h('p', { className: 'atc-notice', role: 'status', style: { position: 'absolute', inset: '20px 16px auto' } }, t('stem.atctower.radar_unavailable', 'Radar drawing is unavailable. Use the flight strips, separation watch and aircraft controls to continue the shift.')));
+  if (!window.StemLab || !window.StemLab.StudyStage || !airport) return radar2d;
+  var hcAtc = !!highContrast || !!ctx.isContrast;
+  var cIds = {};
+  (watch || []).forEach(function(w) {
+    if (w && (w.severity === 'conflict' || w.status === 'conflict' || w.level === 'conflict' || w.conflict)) {
+      if (w.a && w.a.id != null) cIds[String(w.a.id)] = 1;
+      if (w.b && w.b.id != null) cIds[String(w.b.id)] = 1;
+      if (w.firstId != null) cIds[String(w.firstId)] = 1;
+      if (w.secondId != null) cIds[String(w.secondId)] = 1;
+    }
+  });
+  Object.keys(live.conflictPairKeys || {}).forEach(function(pk) {
+    if (live.conflictPairKeys[pk]) String(pk).split(/[-:|]/).forEach(function(p) { if (p) cIds[p] = 1; });
+  });
+  var mapAc = aircraft.filter(function(ac) { return ac.state !== 'landed' && ac.state !== 'departed'; }).map(function(ac) {
+    return {
+      id: String(ac.id), callsign: String(ac.callsign || ''),
+      x: (Number(ac.x) - 200) / 80, z: (Number(ac.y) - 200) / 80,
+      alt: Math.max(0, Number(ac.altitude) || 0),
+      hdg: normalizeHeading(Number(ac.heading) || 0),
+      sel: !!(selected && ac.id === selected.id),
+      pri: !!(ac.emergency || (ac.fuel != null && ac.fuel < 25)),
+      con: !!cIds[String(ac.id)]
+    };
+  });
+  var mapRwy = (airport.runways || []).map(function(r) {
+    var g = runwayGeometry(r);
+    return {
+      cx: (r.x - 200) / 80, cz: (r.y - 200) / 80,
+      len: Math.max(0.5, r.len / 65), hdg: r.hdg,
+      tx: (g.threshold.x - 200) / 80, tz: (g.threshold.y - 200) / 80,
+      fx: (g.finalEntry.x - 200) / 80, fz: (g.finalEntry.y - 200) / 80
+    };
+  });
+  var atcSig = [airport.id, hcAtc ? 1 : 0, mapAc.map(function(a) { return a.id + ':' + a.x.toFixed(2) + ':' + a.z.toFixed(2) + ':' + Math.round(a.alt / 100) + ':' + Math.round(a.hdg / 5) + ':' + (a.sel ? 1 : 0) + (a.pri ? 1 : 0) + (a.con ? 1 : 0); }).join(',')].join('|');
+  var atcCap = airport.name + ' 3D airspace · ' + mapAc.length + ' active aircraft plotted by position and altitude (drag to orbit).';
+  var atcLeg = [
+    { color: hcAtc ? '#00ff00' : '#34d399', label: t('stem.atctower.study_leg_traffic', 'Aircraft & altitude') },
+    { color: hcAtc ? '#00ffff' : '#38bdf8', label: t('stem.atctower.study_leg_selected', 'Selected aircraft') },
+    { color: hcAtc ? '#ffff00' : '#f59e0b', label: t('stem.atctower.study_leg_priority', 'Priority / emergency') },
+    { color: hcAtc ? '#ff4dff' : '#ef4444', label: t('stem.atctower.study_leg_conflict', 'Separation conflict') },
+    { color: hcAtc ? '#ffffff' : '#94a3b8', label: t('stem.atctower.study_leg_runway', 'Runway & approach'), line: true }
+  ];
+  var atcModel = { sig: atcSig, hc: hcAtc, ac: mapAc, rwys: mapRwy };
+  return h('div', { style: { width: '100%', minWidth: 0 } },
+    h(window.StemLab.StudyStage, {
+      React: React, t: t, name: 'atctower', compareColumns: 420,
+      cfg: ATC_STUDY_CFG, height: 'clamp(280px,36vw,390px)', contrast: hcAtc,
+      editorLabel: t('stem.atctower.study_2d', '2D radar'),
+      title: t('stem.atctower.study_views', 'Airspace radar views'),
+      views: [
+        { label: t('stem.atctower.study_3d', '3D airspace'), description: atcCap, caption: atcCap, legend: atcLeg, model: atcModel },
+        { label: t('stem.atctower.study_compare', 'Compare'), paired: true, description: atcCap, caption: atcCap, legend: atcLeg, model: atcModel }
+      ]
+    }, radar2d)
+  );
+})(),
 h('p', { id: 'atc-radar-guide', className: 'atc-muted', style: { marginTop: 8 } }, exerciseProgress && exerciseProgress.complete ? t('stem.atctower.completed_radar_guide', 'Exercise complete. Review the radar and event log; flight instructions are locked.') : t('stem.atctower.radar_guide', 'Select a radar aircraft or a flight strip. All commands are available in the control panel.')),
 h('div', { className: 'atc-mobile-nav', 'data-atctower-radar-nav': 'true' }, h('span', null, selected ? selected.callsign : t('stem.atctower.no_aircraft_selected', 'No aircraft selected')),
   h('button', { type: 'button', 'data-atctower-jump-controls': 'true', disabled: !selected || !!commandDraft || !!challenge, onClick: function() { jumpTo('controls'); } }, t('stem.atctower.aircraft_controls', 'Aircraft controls') + ' ↓')),
@@ -4398,7 +4780,11 @@ h('section', { className: 'atc-flight-lab', 'data-atctower-flight-lab': 'true', 
     h('button', { type: 'button', 'data-atctower-flight-path-toggle': 'true', 'aria-pressed': showFlightPath, onClick: function() { setShowFlightPath(!showFlightPath); } }, showFlightPath ? t('stem.atctower.flight_path_hide','Hide projection') : t('stem.atctower.flight_path_show','Show projection')))),
   showFlightPath && h(React.Fragment,null,
     h('div', { className: 'atc-flight-horizon', role: 'group', 'aria-label': t('stem.atctower.flight_path_horizon','Flight path look-ahead') }, h('span',null,t('stem.atctower.flight_path_lookahead','Look ahead · flight seconds')), [10,30,60,120].map(function(seconds) { return h('button', { key: seconds, type: 'button', 'data-atctower-flight-horizon':seconds,'aria-pressed':flightHorizon===seconds,onClick:function(){setFlightHorizon(seconds);setFlightTime(null);} },seconds + ' s'); })),
-    h('div', { className: 'atc-flight-legend', 'aria-label':t('stem.atctower.flight_path_legend','Flight path legend') }, [t('stem.atctower.flight_path_recorded','Recorded trail'),t('stem.atctower.flight_path_active','Active projection'),t('stem.atctower.flight_path_draft_legend','Draft projection')].map(function(label,index){return index===2&&!commandDraft?null:h('span',{key:index},h('i',{'aria-hidden':true}),label);})),
+    h('div', { className: 'atc-flight-legend', 'aria-label':t('stem.atctower.flight_path_legend','Flight path legend') },
+      h('details', { 'data-atc-flight-legend-details': 'true', style: { width: '100%' } },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: 12, fontWeight: 700, color: 'inherit' } }, t('stem.atctower.flight_path_legend', 'Flight path legend')),
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6 } },
+          [t('stem.atctower.flight_path_recorded','Recorded trail'),t('stem.atctower.flight_path_active','Active projection'),t('stem.atctower.flight_path_draft_legend','Draft projection')].map(function(label,index){return index===2&&!commandDraft?null:h('span',{key:index},h('i',{'aria-hidden':true}),label);})))),
     h('div',{className:'atc-flight-readouts','data-draft':commandDraft?'true':'false','data-empty':selected?'false':'true'},pathDetail(),
       selected ? h('div',{className:'atc-flight-projections','data-draft':proposedPath?'true':'false'},pathSummary(currentPath,false),pathSummary(proposedPath,true)) : h('p',{className:'atc-flight-empty'},t('stem.atctower.flight_path_select','Select an aircraft to inspect its next turn, speed change, or approach.'))),
     commandDraft && !proposedPath && h('p',{className:'atc-flight-note'},t('stem.atctower.flight_path_invalid_draft','Enter a valid heading or speed to compare the draft path.')),
@@ -4457,7 +4843,7 @@ airport && h('section', { className: 'atc-card', 'data-atctower-runway-plan': 't
                 h('p', { className: 'atc-muted' }, t('stem.atctower.runway_plan_assumptions', 'Plan uses assigned arrivals at current speed. Approach clearance is still required. The target allows for runway occupancy and simplified wake spacing; vectors change the order.')),
                 airport.id === 'crossing' && h('p', { className: 'atc-muted' }, t('stem.atctower.crossing_note', 'Crossing runways share occupancy. An arrival goes around if the runway group is still occupied.')))),
 h('div', { className: 'atc-review-panel', style: { minWidth: 0 } },
-h('details', { className: 'atc-card', style: { marginTop: 12 } }, h('summary', null, t('stem.atctower.radio_log', 'Radio & event log')), h('ol', { className: 'atc-radio' }, (live.messages || []).map(function(msg, idx) { return h('li', { key: idx }, msg.text); }))))));
+h('details', { className: 'atc-card', style: { marginTop: 12 } }, h('summary', null, t('stem.atctower.radio_log', 'Radio & event log')), h('ol', { className: 'atc-radio', tabIndex: 0 }, (live.messages || []).map(function(msg, idx) { return h('li', { key: idx }, msg.text); }))))));
       }
 
       return h('div', { style: { padding: '24px', textAlign: 'center', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, t('stem.atctower.loading_atc_tower', 'Loading ATC Tower...'));

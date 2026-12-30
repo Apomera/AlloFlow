@@ -15,7 +15,9 @@ const MINUS = String.fromCharCode(0x2212);
 const DIVIDE = String.fromCharCode(0xf7);
 
 const openWindows = [];
-afterEach(() => {
+afterEach(async () => {
+  // Let pending <details> toggle events finish while the page still has a document.
+  if (openWindows.length) await new Promise(resolve => setTimeout(resolve, 0));
   while (openWindows.length) {
     try { openWindows.pop().close(); } catch (_) {}
   }
@@ -752,11 +754,11 @@ describe('5. Wave 3 Refinements: strategy-coded dots, Quick Naming scaffolds, +4
     expect(d.querySelectorAll('[data-dot-row]')[5].querySelector('[data-dot]').getAttribute('style')).toContain('var(--accent)');
     d.querySelector('[data-next]').click();
 
-    // 7 + 8 -> 3 bridged-to-10 dots in row 2 (10 - 7 = 3), exact 15 dots & 2 rows
+    // 2026-12-25: 7 + 8 bridges from Math.max(7, 8) = 8 -> 2 bridged-to-10 dots (10 - 8 = 2), exact 15 dots & 2 rows.
     missThree();
     expect(d.querySelectorAll('[data-dot]').length).toBe(15);
     expect(d.querySelectorAll('[data-dot-row]').length).toBe(2);
-    expect(d.querySelectorAll('[data-ten-bridge="1"]').length).toBe(3);
+    expect(d.querySelectorAll('[data-ten-bridge="1"]').length).toBe(2);
     d.querySelector('[data-next]').click();
 
     // 15 - 7 -> ten-frame border on row 1, exact 15 dots & 2 rows

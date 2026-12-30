@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>PPS MMC Multilingual Audio Review Audition Sheet &mdash; AlloFlow</title>
+  <meta name="description" content="Zero-PII, offline-ready Multilingual & Multicultural Center audio audition and sign-off sheet across all 12 Portland Public Schools languages.">
+  <link rel="stylesheet" href="./pps-multilingual-audio-review.css">
+  <script src="./pps-multilingual-audio-review.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to audio audition controls</a>
+
+  <header class="hero-header">
+    <div class="container">
+      <div class="hero-top">
+        <div class="hero-brand">
+          <p class="hero-eyebrow">Portland Public Schools &middot; Multilingual &amp; Multicultural Center (MMC)</p>
+          <h1 class="hero-title">Multilingual Audio Review Audition Sheet</h1>
+          <p class="hero-subtitle">Audition Gemini TTS &amp; Studio MP3s across all 12 PPS languages, approve or flag clips for re-record, and export a formula-guarded CSV review log.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-hero" href="../pps-launch.html">Back to PPS Toolkit</a>
+          <button type="button" id="mmc-contrast-btn" class="btn btn-hero" aria-pressed="false">High Contrast: Off</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content" tabindex="-1">
+    <div class="container">
+      <div class="privacy-banner" role="note">
+        <strong>Zero-PII Tab-Memory Session:</strong> All clip manifests and MP3s load locally on demand from this host. Approvals, re-record flags, and pronunciation notes stay strictly in tab memory (zero browser storage writes, zero external network calls). Do not enter student or staff personal data in pronunciation notes.
+      </div>
+
+      <section class="panel-box" aria-labelledby="filters-heading">
+        <h2 id="filters-heading" class="section-heading">Filter by Language, Audio Bank &amp; Review Status</h2>
+        <div class="controls-grid">
+          <div class="field">
+            <label class="field-label" for="mmc-lang-select">Language (12 PPS + PAE Languages)</label>
+            <select id="mmc-lang-select" class="select-input">
+              <option value="all">All Languages</option>
+              <optgroup label="12 PPS Vital-Document Languages">
+                <option value="en">English (en)</option>
+                <option value="es">Espa&ntilde;ol / Spanish (es)</option>
+                <option value="fr">Fran&ccedil;ais / French (fr)</option>
+                <option value="pt">Portugu&ecirc;s / Portuguese (pt)</option>
+                <option value="ar">&#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577; / Arabic (ar &middot; RTL)</option>
+                <option value="so">Soomaali / Somali (so)</option>
+                <option value="ln">Ling&aacute;la / Lingala (ln)</option>
+                <option value="rw">Ikinyarwanda / Kinyarwanda (rw)</option>
+                <option value="vi">Ti&#7871;ng Vi&#7879;t / Vietnamese (vi)</option>
+                <option value="zh">&#20013;&#25991; / Chinese (zh)</option>
+                <option value="km">&#6039;&#6070;&#6047;&#6070;&#6017;&#6098;&#6040;&#6082;&#6042; / Khmer (km)</option>
+                <option value="uk">&#1059;&#1082;&#1088;&#1072;&#1111;&#1085;&#1089;&#1100;&#1082;&#1072; / Ukrainian (uk)</option>
+              </optgroup>
+              <optgroup label="Additional PAE Phrasebook Languages">
+                <option value="sw">Kiswahili / Swahili (sw)</option>
+                <option value="ht">Krey&ograve;l Ayisyen / Haitian Creole (ht)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="mmc-bank-select">Audio Bank</label>
+            <select id="mmc-bank-select" class="select-input">
+              <option value="all">All 6 Audio Banks</option>
+              <option value="allopedia">AlloPedia K&ndash;3 (6 Languages incl. Somali)</option>
+              <option value="pae_multilingual">PAE 12-Lang Phrasebook (Gemini TTS)</option>
+              <option value="pae_prelit">PAE Pre-Lit 12-Lang Glosses (SLIFE)</option>
+              <option value="pae_en">PAE English Studio (237 Clips)</option>
+              <option value="phs_hilo">PHS Hi-Lo Reading Passages</option>
+              <option value="orf_model">ORF Fluency Model Passages</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="mmc-status-select">Review Status</label>
+            <select id="mmc-status-select" class="select-input">
+              <option value="all">All Clips</option>
+              <option value="unreviewed">Unreviewed Only</option>
+              <option value="approved">Approved Only</option>
+              <option value="flagged">Flagged for Re-Record Only</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="mmc-search-input">Search Clips</label>
+            <input
+              type="search"
+              id="mmc-search-input"
+              class="text-input"
+              placeholder="Filter by clip ID, title, category, voice, or note..."
+              autocomplete="off"
+              spellcheck="false"
+            >
+          </div>
+        </div>
+
+        <div class="toolbar-actions">
+          <div class="toolbar-action-group">
+            <button type="button" id="mmc-export-csv-btn" class="btn btn-primary">Export MMC Review CSV</button>
+            <label class="checkbox-label" for="mmc-export-all-filtered">
+              <input type="checkbox" id="mmc-export-all-filtered">
+              Include unreviewed clips in CSV
+            </label>
+          </div>
+          <div class="toolbar-action-group">
+            <button type="button" id="mmc-reload-btn" class="btn">Reload Manifests</button>
+            <button type="button" id="mmc-clear-reviews-btn" class="btn">Clear Session Reviews</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-box" aria-labelledby="player-heading">
+        <h2 id="player-heading" class="sr-only">On-Demand MP3 Audition Player</h2>
+        <div class="player-bar">
+          <div class="player-meta">
+            <p id="mmc-now-playing" class="player-title">Ready to audition &mdash; select Play on any clip below.</p>
+            <p id="mmc-now-playing-sub" class="player-sub">Playback speed: 1.0x Normal &middot; MP3 files stream on demand only when played.</p>
+          </div>
+          <div class="player-controls">
+            <div class="speed-group" role="group" aria-label="Playback speed">
+              <button type="button" id="mmc-speed-085" class="btn btn-speed" data-speed="0.85" aria-pressed="false">0.85x Slow</button>
+              <button type="button" id="mmc-speed-100" class="btn btn-speed" data-speed="1" aria-pressed="true">1.0x Normal</button>
+            </div>
+            <button type="button" id="mmc-stop-btn" class="btn" disabled>Stop</button>
+            <audio id="mmc-audio-player" class="audio-element" controls preload="none" aria-label="Audition audio player"></audio>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-box" aria-labelledby="status-heading">
+        <h2 id="status-heading" class="section-heading">Bank Manifest Status &amp; Session Summary</h2>
+        <ul id="mmc-bank-status-list" class="bank-status-list" aria-label="Audio bank manifest load status"></ul>
+
+        <div class="summary-grid" aria-label="Review counts">
+          <div class="summary-card">
+            <span id="mmc-summary-total" class="summary-value">0</span>
+            <span class="summary-label">Clips Matching Filter</span>
+          </div>
+          <div class="summary-card">
+            <span id="mmc-summary-reviewed" class="summary-value">0</span>
+            <span class="summary-label">Reviewed in Tab</span>
+          </div>
+          <div class="summary-card">
+            <span id="mmc-summary-approved" class="summary-value">0</span>
+            <span class="summary-label">Approved</span>
+          </div>
+          <div class="summary-card">
+            <span id="mmc-summary-flagged" class="summary-value">0</span>
+            <span class="summary-label">Flagged for Re-Record</span>
+          </div>
+        </div>
+
+        <p id="mmc-live-status" class="live-status" role="status" aria-live="polite">Loading local audio manifests...</p>
+      </section>
+
+      <section aria-labelledby="audition-heading">
+        <h2 id="audition-heading" class="section-heading">Audio Clips for MMC Audition</h2>
+        <div id="mmc-clip-list" class="clip-list"></div>
+        <div id="mmc-pager-bar" class="pager-bar" hidden>
+          <button type="button" id="mmc-show-more-btn" class="btn">Show 50 More Clips</button>
+          <button type="button" id="mmc-show-all-btn" class="btn">Show All Matching Clips</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-row">
+        <span>AlloFlow &middot; PPS MMC Multilingual Audio Review Sheet &middot; Strict CSP &middot; Zero PII &middot; Zero Storage Writes</span>
+        <a class="footer-link" href="../pps-launch.html">Return to PPS Managed Chromebook Toolkit</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -12,7 +12,10 @@
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-make.css">
 <link rel="stylesheet" href="packets-sel.css">
+<link rel="stylesheet" href="packets-advisory.css">
 <script src="packets-page.js" defer></script>
+<script src="packets_studio_helpers.js" defer></script>
+<script src="packets_teacher_drafts.js" defer></script>
 <script src="word_sounds_take_home_loader.js" defer></script>
 <script src="packet_sel_builder.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
@@ -21,6 +24,7 @@
 <script src="packets_handoff.js" defer></script>
 <script src="packets_zip.js" defer></script>
 <script src="packets-sel.js" defer></script>
+<script src="packets_sel_scope_sequence.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the main part</a>
@@ -34,45 +38,107 @@
     <details class="top-menu">
       <summary>All tools</summary>
       <nav aria-label="Other Packets tools">
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
-          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
-          <a href="packets-make.html">Phonics &amp; Sounds</a>
-          <a href="packets-sound-check.html">Sound Skills Check</a>
-          <a href="packets-cat.html">Word Reading Check</a>
-          <a href="packets-symbol-runner.html">Quick Naming</a>
-          <a href="packets-maze.html">Maze Reading</a>
-          <a href="packets-read-along.html">Read-Along</a>
-        </div>
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
-          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
-          <a href="packets-vocab.html">Vocabulary</a>
-          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-          <a href="packets-present-export.html">Present &amp; print</a>
-        </div>
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
-          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
-          <a href="packets-math-practice.html">Math Fact Practice</a>
-          <a href="packets-check.html">Math Check</a>
-          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-          <a href="packets-stem-lab.html">STEM quick checks</a>
-        </div>
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
-          <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
-          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
-          <a href="packets-aac.html">AAC Boards</a>
-          <a href="packets-sel.html" aria-current="page">Focus &amp; Calm-Down Tools</a>
-        </div>
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
-          <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
-          <a href="packets-packs.html">Starter Pack Library</a>
-          <a href="packets-playlist.html">Unit Playlists</a>
-          <a href="packets-compile.html">Bring In from AlloFlow</a>
-        </div>
-        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
-          <span class="top-menu-label" id="top-menu-g6">Results</span>
-          <a href="packets-results.html">Add up results</a>
-        </div>
-      </nav>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+                                                                    <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+                                                                    <a href="packets-pathway.html">Guided Reading Pathway</a>
+                                                                    <a href="packets-make.html">Phonics &amp; Sounds</a>
+                                                                    <a href="packets-sound-check.html">Sound Skills Check</a>
+                                                                    <a href="packets-cat.html">Word Reading Check</a>
+                                                                    <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+                                                                    <a href="packets-symbol-runner.html">Quick Naming</a>
+                                                                    <a href="packets-maze.html">Maze Reading</a>
+                                                                    <a href="packets-comprehension.html">Guided Comprehension</a>
+                                                                    <a href="packets-read-along.html">Read-Along</a>
+                                                                    <a href="packets-chain-teach.html">Teach Word Chaining</a>
+                                                                    <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+                                                                    <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+                                                                    <a href="packets-reading-plan.html">Reading plans</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+                                                                    <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+                                                                    <a href="packets-vocab.html">Vocabulary</a>
+                                                                    <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+                                                                    <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+                                                                    <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+                                                                    <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+                                                                    <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+                                                                    <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+                                                                    <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+                                                                    <a href="packets-typing.html">Accessible Typing Practice</a>
+                                                                    <a href="packets-present-export.html">Present &amp; print</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+                                                                    <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+                                                                    <a href="packets-math-pathway.html">Guided Math Pathway</a>
+                                                                    <a href="packets-math-practice.html">Math Fact Practice</a>
+                                                                    <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+                                                                    <a href="packets-math-routines.html">Visual Math Lessons</a>
+                                                                    <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+                                                                    <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+                                                                    <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+                                                                    <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+                                                                    <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+                                                                    <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+                                                                    <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+                                                                    <a href="packets-coord-teach.html">Coordinate Plane &amp; Linear Studio</a>
+                                                                    <a href="packets-ratio-teach.html">Ratios &amp; Double Number Line Studio</a>
+                                                                    <a href="packets-geom-teach.html">Geometry, Angles &amp; Volume Studio</a>
+                                                                    <a href="packets-data-teach.html">Data, Statistics &amp; Probability Studio</a>
+                                                                    <a href="packets-check.html">Math Check</a>
+                                                                    <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+                                                                    <a href="packets-math-studio.html">Math Intervention Studio</a>
+                                                                    <a href="packets-math-placement.html">6–12 Math Placement</a>
+                                                                    <a href="packets-math-secondary.html">Secondary Math Studio (6–12)</a>
+                                                                    <a href="packets-stem-suite.html">10-Lab NGSS STEM Suite Hub</a>
+                                                                    <a href="packets-graphcalc.html">Accessible Graphing Calculator</a>
+                                                                    <a href="packets-algebra.html">Algebra &amp; Equation Lab</a>
+                                                                    <a href="packets-stats.html">Statistics &amp; Data Lab</a>
+                                                                    <a href="packets-calculus.html">Calculus &amp; Riemann Sums Lab</a>
+                                                                    <a href="packets-optics.html">Optics &amp; Wave Physics Lab</a>
+                                                                    <a href="packets-magnetism.html">Magnetism &amp; Electromagnetism Lab</a>
+                                                                    <a href="packets-physics.html">Physics Mechanics &amp; Projectile Lab</a>
+                                                                    <a href="packets-chemistry.html">Chemistry &amp; Equation Balancing Lab</a>
+                                                                    <a href="packets-genetics.html">Genetics &amp; Punnett Square Lab</a>
+                                                                    <a href="packets-dna.html">DNA &amp; CRISPR Lab</a>
+                                                                    <a href="packets-stem-lab.html">STEM Quick Checks</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+                                                                    <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+                                                                    <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+                                                                    <a href="packets-aac.html">AAC Boards</a>
+                                                                    <a href="packets-sel.html" aria-current="page">Focus &amp; Calm-Down Tools</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+                                                                    <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+                                                                    <a href="packets-class.html">Make for my class</a>
+                                                                    <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+                                                                    <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+                                                                    <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+                                                                    <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+                                                                    <a href="packets-packs.html">Starter Pack Library</a>
+                                                                    <a href="packets-playlist.html">Unit Playlists</a>
+                                                                    <a href="packets-open.html">Open a practice file</a>
+                                                                    <a href="packets-compile.html">Bring In from AlloFlow</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+                                                                    <span class="top-menu-label" id="top-menu-g6">Results</span>
+                                                                    <a href="packets-results.html">Add up results</a>
+                                                                    <a href="packets-my-progress.html">My Reading &amp; Math Progress (Students)</a>
+                                                                    <a href="packets-district-console.html">District Progress Console</a>
+                                                                    <a href="packets-district-setup.html">District Setup</a>
+                                                                    <a href="packets-rti.html">RTI studies and local norms</a>
+                                                                    <a href="packets-qr.html">Collect results by QR code</a>
+                                                                  </div>
+                                                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g7">
+                                                                    <span class="top-menu-label" id="top-menu-g7">Zero-AI District &amp; Pilot Suite</span>
+                                                                    <a href="packets-typing.html">Accessible Typing Practice (K–12)</a>
+                                                                    <a href="packets-stem-suite.html">10-Lab NGSS STEM Hub (Grades 6–12)</a>
+                                                                    <a href="packets-projector.html">Classroom Projector Launch Wall</a>
+                                                                    <a href="packets-desk-cards.html">Multi-Tool QR Desk Cards</a>
+                                                                    <a href="packets-pilot-kit.html">6-Week District Pilot-in-a-Box</a>
+                                                                    <a href="packets-vpat.html">WCAG 2.1 AA VPAT &amp; IT Brief</a>
+                                                                  </div>
+                                                                                                                                </nav>
     </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
@@ -87,7 +153,7 @@
       <li>Nothing is generated when you make a file or when a student uses it. Toolkits use calm, plain-language routines and never diagnose or score student feelings.</li>
       <li>The file is put together in this browser tab. Your choices and custom routines are not sent anywhere. The page scripts ask the network for nothing, and the rule below tells the browser to refuse them if they tried.</li>
       <li>There are no cookies and nothing to sign in to.</li>
-      <li>This page loads <span id="file-count">fourteen</span> files, all from this site: the page itself, three stylesheets, nine scripts, and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page source. It loads no fonts, no trackers, and nothing from another site. Try it opens this site's preview page in a new tab.</li>
+      <li>This page loads <span id="file-count">eighteen</span> files from this site, including four stylesheets, twelve scripts and the icon in the browser tab. It loads no fonts or trackers. Try it opens this site's preview page in a new tab.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
       <li>On this device the page keeps your last choices. It never keeps a student's code name. The button that removes your choices is under About this page, at the bottom.</li>
       <li>Open a file I made reads a packet file you saved before, on this device only. Nothing in it is run.</li>
@@ -116,7 +182,23 @@
     <h1>Make focus, calm-down, and UDL reflection toolkits</h1>
     <p class="scope">Create private, non-scored First-Then checklists, Step-by-Step Task Breakdown checklists, visual focus timers, calm-down cards, and UDL reflection toolkits that run offline in one file.</p>
 
-    <div id="reopen" class="reopen" hidden>
+    <div class="sel-assign-bar no-print">
+      <button type="button" class="btn btn-small sel-assign-trigger" id="sel-assign-btn" aria-haspopup="dialog" aria-controls="sel-assign-modal">Assign to Class / QR</button>
+    </div>
+
+    <div class="sel-role-tabs no-print" id="sel-role-tabs" role="tablist" aria-label="SEL workspace role views">
+      <button type="button" class="sel-role-tab" id="sel-tab-advisory" role="tab" data-sel-role="advisory" aria-selected="true" aria-controls="sel-role-panel-advisory" tabindex="0">Teach Advisory</button>
+      <button type="button" class="sel-role-tab" id="sel-tab-counselor" role="tab" data-sel-role="counselor" aria-selected="false" aria-controls="sel-role-panel-counselor" tabindex="-1">Counselor MTSS &amp; CICO</button>
+      <button type="button" class="sel-role-tab" id="sel-tab-family" role="tab" data-sel-role="family" aria-selected="false" aria-controls="sel-role-panel-family" tabindex="-1">Family PPRA, Calendar &amp; Circles</button>
+    </div>
+
+    <div id="sel-role-panel-advisory" class="sel-role-panel" role="tabpanel" aria-labelledby="sel-tab-advisory" data-sel-role-panel="advisory">
+      <details class="paper-sel-fold" id="sel-scope-fold" open>
+        <summary>Present advisory slides · 30 weeks (K–2, 3–5, K–5, 6–8, 9–12) or 12 weeks of regulation practice</summary>
+        <div id="sel-advisory">Getting the advisory materials…</div>
+      </details>
+
+      <div id="reopen" class="reopen" hidden>
       <p class="reopen-row">
         <button type="button" class="btn btn-text btn-small" id="reopen-choose" aria-describedby="reopen-hint">Open a file I made</button>
         <span class="hint" id="reopen-hint">Start from a toolkit file you saved before, or drop one here.<span class="reopen-more"> Then change what you want. It is read on this device only.</span></span>
@@ -140,7 +222,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the parts of the page, about 2.6 MB.</p>
+      <p class="count-line" role="status">Getting the parts of the page, about 3.2 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -454,6 +536,53 @@
         </div>
       </details>
     </section>
+    </div>
+
+    <div id="sel-role-panel-counselor" class="sel-role-panel sel-role-hidden" role="tabpanel" aria-labelledby="sel-tab-counselor" data-sel-role-panel="counselor">
+      <details class="paper-sel-fold" id="sel-mtss-fold" open>
+        <summary>Counselor MTSS Tier 1–2–3 Rollup · Zero-PII advisory fidelity &amp; CICO cohort dashboard</summary>
+        <div id="sel-mtss-rollup">Getting the Counselor MTSS Fidelity Rollup…</div>
+      </details>
+      <details class="paper-sel-fold" id="sel-cico-fold" open>
+        <summary>Tier 3 Daily CICO &amp; Re-Entry Plan · Goal tracker, Breathe plan &amp; 12-language family note</summary>
+        <div id="sel-cico-companion">Getting the Tier 3 CICO &amp; Re-Entry Companion…</div>
+      </details>
+    </div>
+
+    <div id="sel-role-panel-family" class="sel-role-panel sel-role-hidden" role="tabpanel" aria-labelledby="sel-tab-family" data-sel-role-panel="family">
+      <section class="paper-sel-fold sel-family-letters-card" id="sel-family-letters-card" aria-labelledby="sel-family-letters-title">
+        <h2 class="paper-sel-card-title" id="sel-family-letters-title">12-Language Family Connection Letters</h2>
+        <p class="hint">Download a zero-script printable weekly family letter in 12 school-community languages (including RTL Arabic) matched to your advisory week and grade band.</p>
+        <div class="field-row sel-family-letter-grid">
+          <div class="field">
+            <label for="sel-family-band">Grade band</label>
+            <select id="sel-family-band">
+              <option value="K-2">Grades K–2 (Primary)</option>
+              <option value="3-5">Grades 3–5 (Upper Elementary)</option>
+              <option value="K-5">Grades K–5 (Combined)</option>
+              <option value="6-8">Grades 6–8 (Middle)</option>
+              <option value="9-12">Grades 9–12 (High)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sel-family-week">Advisory week</label>
+            <select id="sel-family-week"></select>
+          </div>
+          <div class="field">
+            <label for="sel-family-lang">Family letter language (12 languages)</label>
+            <select id="sel-family-lang"></select>
+          </div>
+        </div>
+        <p class="row">
+          <button type="button" class="btn btn-primary btn-small" id="sel-family-letter-dl">Download Family Letter (.html)</button>
+          <span id="sel-family-letter-status" class="hint" role="status" aria-live="polite"></span>
+        </p>
+      </section>
+      <details class="paper-sel-fold" id="sel-ppra-circles-fold" open>
+        <summary>PPRA Caregiver Notice Kit (12 Languages) · School-Year .ics Calendar &amp; 18 Restorative Circle Prompts</summary>
+        <div id="sel-ppra-circles">Getting the PPRA Notice Kit, Calendar &amp; Restorative Circle Bank…</div>
+      </details>
+    </div>
 
     <details class="about" id="about-page">
       <summary>About this page</summary>
@@ -472,6 +601,37 @@
         </ul>
       </div>
     </details>
+  </div>
+  <div id="sel-assign-modal" class="assign-modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="sel-assign-title" hidden>
+    <div class="assign-modal-card" id="sel-assign-card">
+      <div class="assign-modal-head">
+        <h2 id="sel-assign-title">Assign to Class &amp; Board QR</h2>
+        <button type="button" class="btn btn-small" id="sel-assign-close" aria-label="Close Assign to Class dialog">Close</button>
+      </div>
+      <p class="hint">Share this offline SEL link for your active role and grade band, show a scannable vector QR code on your classroom board, or copy a ready-to-paste Google Classroom blurb (zero PII).</p>
+      <div class="field assign-field">
+        <label for="sel-assign-link-input">Direct link</label>
+        <div class="assign-inline-row">
+          <input type="text" id="sel-assign-link-input" readonly spellcheck="false" autocomplete="off">
+          <button type="button" class="btn btn-small btn-primary" id="sel-assign-copy-link">Copy Direct Link</button>
+        </div>
+      </div>
+      <div class="assign-qr-panel">
+        <div id="sel-assign-qr-host" class="assign-qr-host"></div>
+        <p id="sel-assign-qr-caption" class="hint assign-qr-caption"></p>
+        <div class="actions assign-qr-actions">
+          <button type="button" class="btn btn-small" id="sel-assign-fullscreen" aria-pressed="false">Fullscreen Board QR</button>
+        </div>
+      </div>
+      <div class="field assign-field">
+        <label for="sel-assign-blurb">Google Classroom blurb (zero PII)</label>
+        <textarea id="sel-assign-blurb" rows="5" readonly></textarea>
+        <div class="actions assign-blurb-actions">
+          <button type="button" class="btn btn-small btn-primary" id="sel-assign-copy-blurb">Copy Google Classroom Blurb</button>
+        </div>
+      </div>
+      <p id="sel-assign-status" class="hint assign-status" role="status" aria-live="polite"></p>
+    </div>
   </div>
 </main>
 

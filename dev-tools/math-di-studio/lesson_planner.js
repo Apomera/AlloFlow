@@ -289,7 +289,7 @@ const WorksheetPlanner=(()=>{
   else if(plan.model){
    const c=plan.model;
    model.append(newNode('small',append()?'Current example':'Worked example'),newNode('strong',c.proof),newNode('div',c.method));
-   if(c.stripTask){const visual=newNode('div',undefined,'return-plot');visual.innerHTML=FractionTasks.picture(c);model.append(visual)}
+   if(c.stripTask){const visual=newNode('div',undefined,'return-plot');setSafeDom(visual,FractionTasks.picture(c));model.append(visual)}
   }
   list.start=offset+1;
   plan.cards.slice(offset).forEach((card,i)=>{

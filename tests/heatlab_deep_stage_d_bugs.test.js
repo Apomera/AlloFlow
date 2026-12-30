@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import {
   React, ReactDOMClient, loadTool, makeCtx, resetStemLab,
 } from './helpers/stem_widgets_smoke_harness.js';
@@ -182,7 +183,8 @@ describe('Passive house: the worked line adds up', () => {
     if (btn && /Show/i.test(btn.textContent)) click(btn);
     const text = sec('house').textContent;
     const m = text.match(/loss = ([\d,.]+) W\/K × ([\d,]+) K·days × 24 h ÷ 1000 = ([\d,]+) kWh/);
-    expect(m, text.slice(text.indexOf('loss ='), text.indexOf('loss =') + 120)).not.toBeNull();
+    const lossAt = indexOfOrThrow(text, 'loss =', { file: FILE });
+    expect(m, text.slice(lossAt, lossAt + 120)).not.toBeNull();
     const n = (s) => Number(s.replace(/,/g, ''));
     expect(Math.abs(n(m[1]) * n(m[2]) * 24 / 1000 - n(m[3])) / n(m[3])).toBeLessThan(0.01);
   });

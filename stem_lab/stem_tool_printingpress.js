@@ -75,6 +75,7 @@ function ppEn(s) { return typeof s === 'string' && ppEnglishOf[s] != null ? ppEn
   var st = document.createElement('style');
   st.id = 'pp-contrast-css';
   st.textContent = [
+    '@media screen {',
     '[data-pp-contrast][data-pp-contrast] { background: #000 !important; color: #ffff00 !important; }',
     R + TXT + ':not(:empty):not(' + BTN + ' *):not(' + ON + '):not(' + ON + ' *):not([data-pp-keep-color]):not([data-pp-keep-color] *) { background-color: #000 !important; background-image: none !important; color: #ffff00 !important; border-color: #ffff00 !important; text-shadow: none !important; box-shadow: none !important; }',
     R + 'a, ' + R + 'a * { color: #ffff00 !important; text-decoration: underline !important; }',
@@ -88,7 +89,8 @@ function ppEn(s) { return typeof s === 'string' && ppEnglishOf[s] != null ? ppEn
     R + 'input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), ' + R + 'textarea, ' + R + 'select { background: #000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
     R + 'input, ' + R + 'progress { accent-color: #ffff00; }',
     R + '::placeholder { color: #c8c8c8 !important; opacity: 1 !important; }',
-    R + '[data-pp-keep-color], ' + R + '[data-pp-keep-color] ' + TXT + ' { color: var(--pp-fg, #000) !important; text-shadow: none !important; }'
+    R + '[data-pp-keep-color], ' + R + '[data-pp-keep-color] ' + TXT + ' { color: var(--pp-fg, #000) !important; text-shadow: none !important; }',
+    '}'
   ].join('\n');
   if (document.head) document.head.appendChild(st);
 })();
@@ -145,7 +147,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     st.textContent = [
       '.printingpress-root :is(button,input,select,textarea,summary,[role="button"]) { touch-action: manipulation; box-sizing: border-box; }',
       '.printingpress-root :is(button,input,select,textarea,summary,[role="button"]):focus-visible { outline: 3px solid #f5d77e; outline-offset: 2px; }',
-      '[data-pp-contrast] :is(button,input,select,textarea,summary,[role="button"]):focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '@media screen { [data-pp-contrast] :is(button,input,select,textarea,summary,[role="button"]):focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; } }',
       '@media(forced-colors:active) { .printingpress-root :is(button,input,select,textarea,summary,[role="button"]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } .printingpress-root :is(button,input,select,textarea,summary,[role="button"],[role="progressbar"]) { border-color: ButtonText !important; } }',
       '.pp-broadside { font-family: system-ui,sans-serif; }',
       '.pp-broadside :is(button,input,select,summary) { min-height: 44px; }',
@@ -298,14 +300,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       '@keyframes ppMoltenFlow { 0%, 100% { opacity: 0.55; transform: translateY(0px); } 50% { opacity: 1; transform: translateY(2px); } }',
       '@keyframes ppSteamDrift { 0% { transform: translateY(2px) scale(0.9); opacity: 0.3; } 50% { transform: translateY(-3px) scale(1.08); opacity: 0.78; } 100% { transform: translateY(-7px) scale(1.15); opacity: 0.12; } }',
       '@keyframes ppCandleGlow { 0%, 100% { opacity: 0.45; transform: scale(0.96); } 50% { opacity: 0.68; transform: scale(1.06); } }',
-      '.printingpress-root .pp-ink-sheen { transform-box: fill-box; transform-origin: center; animation: ppInkSheenSweep 4.2s ease-in-out infinite; }',
-      '.printingpress-root .pp-platen-ripple { transform-box: fill-box; transform-origin: center; animation: ppPlatenRipple 1.55s ease-out infinite; }',
-      '.printingpress-root .pp-brass-glint { animation: ppBrassGlint 3.2s ease-in-out infinite; }',
-      '.printingpress-root .pp-workflow-dash { animation: ppWorkflowDash 2.8s linear infinite; }',
-      '.printingpress-root .pp-pressure-pulse { transform-box: fill-box; transform-origin: center; animation: ppPressurePulse 1.4s ease-in-out infinite; }',
-      '.printingpress-root .pp-molten-flow { transform-box: fill-box; transform-origin: center; animation: ppMoltenFlow 1.8s ease-in-out infinite; }',
-      '.printingpress-root .pp-steam-drift { transform-box: fill-box; transform-origin: center; animation: ppSteamDrift 2.8s ease-in-out infinite; }',
-      '.printingpress-root .pp-candle-glow { transform-box: fill-box; transform-origin: center; animation: ppCandleGlow 3.2s ease-in-out infinite; }',
+      '.printingpress-root .pp-ink-sheen { transform-box: fill-box; transform-origin: center; animation: ppInkSheenSweep 4.2s ease-in-out 1; }',
+      '.printingpress-root .pp-platen-ripple { transform-box: fill-box; transform-origin: center; animation: ppPlatenRipple 1.55s ease-out 2; }',
+      '.printingpress-root .pp-brass-glint { animation: ppBrassGlint 2.4s ease-in-out 2; }',
+      '.printingpress-root .pp-workflow-dash { animation: ppWorkflowDash 2.4s linear 2; }',
+      '.printingpress-root .pp-pressure-pulse { transform-box: fill-box; transform-origin: center; animation: ppPressurePulse 1.4s ease-in-out 2; }',
+      '.printingpress-root .pp-molten-flow { transform-box: fill-box; transform-origin: center; animation: ppMoltenFlow 1.8s ease-in-out 2; }',
+      '.printingpress-root .pp-steam-drift { transform-box: fill-box; transform-origin: center; animation: ppSteamDrift 2.4s ease-in-out 2; }',
+      '.printingpress-root .pp-candle-glow { transform-box: fill-box; transform-origin: center; animation: ppCandleGlow 2.4s ease-in-out 2; }',
       '@media (prefers-reduced-motion: reduce) {',
       '  .printingpress-tile { animation: none !important; opacity: 1 !important; transform: none !important; transition: none !important; }',
       '  .printingpress-tile:hover { transform: none !important; }',
@@ -436,7 +438,622 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     };
   }
 
-  window.StemLab.registerTool('printingPress', { color: 'orange',
+  function _ppClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _ppIsReducedMotion(propReduced) {
+    if (propReduced === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function _ppClamp(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) n = fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function computePressMechanicsAndHalftone(opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
+    var leverForceN = _ppClamp(o.leverForceN, 5, 1000, 120);
+    var mechAdvantage = _ppClamp(o.mechAdvantage, 1, 500, 125.66);
+    var platenAreaCm2 = _ppClamp(o.platenAreaCm2, 10, 5000, 600);
+    var nominalDotPct = _ppClamp(o.nominalDotPct, 0, 100, 40);
+    var dotGainPct = _ppClamp(o.dotGainPct, 0, 45, 12);
+    var screenLpi = _ppClamp(o.screenLpi, 20, 300, 85);
+    var viewingDistCm = _ppClamp(o.viewingDistCm, 5, 300, 35);
+
+    // 1. Platen impression pressure: P = F_platen / A
+    var platenForceN = leverForceN * mechAdvantage;
+    var platenAreaM2 = platenAreaCm2 * 1e-4;
+    var pressurePa = platenForceN / platenAreaM2;
+    var pressureKpa = pressurePa / 1000;
+    var pressurePsi = pressurePa / 6894.757293168;
+    var impressionBand = pressureKpa < 150 ? 'light' : (pressureKpa <= 600 ? 'optimal' : 'heavy-bite');
+
+    // 2. Murray-Davies tone reflectance & optical dot-gain darkening
+    var paperReflectance = 0.88;
+    var solidInkReflectance = 0.04;
+    var aNom = nominalDotPct / 100;
+    // ISO 12647 parabolic midtone TVI bell: peaks at nominal 50% (= dotGainPct), vanishes at 0% & 100%
+    var gainAtDot = (dotGainPct / 100) * 4 * aNom * (1 - aNom);
+    var aEff = Math.max(0, Math.min(1, aNom + gainAtDot));
+    var effectiveDotPct = aEff * 100;
+    var nominalReflectance = (1 - aNom) * paperReflectance + aNom * solidInkReflectance;
+    var effectiveReflectance = (1 - aEff) * paperReflectance + aEff * solidInkReflectance;
+    var opticalDarkening = nominalReflectance - effectiveReflectance;
+    var opticalDensity = -Math.log(Math.max(1e-4, effectiveReflectance / paperReflectance)) / Math.LN10;
+
+    var toneCurve = [];
+    for (var pct = 0; pct <= 100; pct += 5) {
+      var a0 = pct / 100;
+      var ae = Math.max(0, Math.min(1, a0 + (dotGainPct / 100) * 4 * a0 * (1 - a0)));
+      toneCurve.push({
+        nominalPct: pct,
+        effectivePct: ae * 100,
+        nominalReflectance: (1 - a0) * paperReflectance + a0 * solidInkReflectance,
+        effectiveReflectance: (1 - ae) * paperReflectance + ae * solidInkReflectance
+      });
+    }
+
+    // 3. Halftone screen angular visibility threshold
+    var dotPitchMm = 25.4 / screenLpi;
+    var dotPitchCm = dotPitchMm / 10;
+    var angularPitchRad = 2 * Math.atan(dotPitchCm / (2 * viewingDistCm));
+    var angularPitchDeg = angularPitchRad * 180 / Math.PI;
+    var angularPitchArcmin = angularPitchDeg * 60;
+    var spatialFreqCpd = angularPitchDeg > 1e-9 ? (1 / angularPitchDeg) : 9999;
+    // Human 20/20 acuity threshold ~2.0 arcmin per grating cycle (~30 cycles/deg)
+    var blendThresholdArcmin = 2.0;
+    var minBlendDistCm = dotPitchCm / (2 * Math.tan((blendThresholdArcmin / 120) * Math.PI / 180));
+    var dotsResolved = angularPitchArcmin > blendThresholdArcmin;
+    var visibilityClass = angularPitchArcmin <= blendThresholdArcmin ? 'continuous-tone' : (angularPitchArcmin <= 4.0 ? 'threshold' : 'dots-visible');
+
+    return {
+      inputs: {
+        leverForceN: leverForceN, mechAdvantage: mechAdvantage, platenAreaCm2: platenAreaCm2,
+        nominalDotPct: nominalDotPct, dotGainPct: dotGainPct, screenLpi: screenLpi, viewingDistCm: viewingDistCm
+      },
+      mechanics: {
+        platenForceN: platenForceN,
+        platenAreaM2: platenAreaM2,
+        pressurePa: pressurePa,
+        pressureKpa: pressureKpa,
+        pressurePsi: pressurePsi,
+        impressionBand: impressionBand
+      },
+      halftone: {
+        paperReflectance: paperReflectance,
+        solidInkReflectance: solidInkReflectance,
+        nominalDotPct: nominalDotPct,
+        effectiveDotPct: effectiveDotPct,
+        dotGainAppliedPct: effectiveDotPct - nominalDotPct,
+        nominalReflectance: nominalReflectance,
+        effectiveReflectance: effectiveReflectance,
+        opticalDarkening: opticalDarkening,
+        opticalDensity: opticalDensity,
+        toneCurve: toneCurve
+      },
+      visibility: {
+        dotPitchMm: dotPitchMm,
+        angularPitchArcmin: angularPitchArcmin,
+        spatialFreqCpd: spatialFreqCpd,
+        blendThresholdArcmin: blendThresholdArcmin,
+        minBlendDistCm: minBlendDistCm,
+        dotsResolved: dotsResolved,
+        toneBlendsSmoothly: !dotsResolved,
+        visibilityClass: visibilityClass
+      },
+      platenForceN: platenForceN,
+      pressurePa: pressurePa,
+      pressureKpa: pressureKpa,
+      pressurePsi: pressurePsi,
+      effectiveDotPct: effectiveDotPct,
+      nominalReflectance: nominalReflectance,
+      effectiveReflectance: effectiveReflectance,
+      opticalDarkening: opticalDarkening,
+      dotPitchMm: dotPitchMm,
+      angularPitchArcmin: angularPitchArcmin,
+      spatialFreqCpd: spatialFreqCpd,
+      minBlendDistCm: minBlendDistCm,
+      dotsResolved: dotsResolved,
+      visibilityClass: visibilityClass
+    };
+  }
+
+  function PrintingPressHalftoneCanvas(props) {
+    var ReactObj = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!ReactObj) return null;
+    var el = ReactObj.createElement;
+    var useState = ReactObj.useState;
+    var useEffect = ReactObj.useEffect;
+    var useMemo = ReactObj.useMemo;
+    var useRef = ReactObj.useRef;
+
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && (props && props.isDark !== undefined ? !!props.isDark : true);
+    var propReduced = !!(props && props.reduceMotion);
+    var tFn = function (key, fb) {
+      if (props && typeof props.t === 'function') {
+        try {
+          var v = props.t(key, fb);
+          if (v != null) return v;
+        } catch (_) {}
+      }
+      return fb != null ? fb : key;
+    };
+
+    var lfState = useState(120); var leverForceN = lfState[0], setLeverForceN = lfState[1];
+    var maState = useState(125.7); var mechAdvantage = maState[0], setMechAdvantage = maState[1];
+    var areaState = useState(600); var platenAreaCm2 = areaState[0], setPlatenAreaCm2 = areaState[1];
+    var dotState = useState(40); var nominalDotPct = dotState[0], setNominalDotPct = dotState[1];
+    var gainState = useState(12); var dotGainPct = gainState[0], setDotGainPct = gainState[1];
+    var lpiState = useState(85); var screenLpi = lpiState[0], setScreenLpi = lpiState[1];
+    var distState = useState(35); var viewingDistCm = distState[0], setViewingDistCm = distState[1];
+    var playState = useState(false); var playing = playState[0], setPlaying = playState[1];
+    var descState = useState(false); var descOpen = descState[0], setDescOpen = descState[1];
+    var sonState = useState(false); var sonifying = sonState[0], setSonifying = sonState[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+    var uidRef = useRef('pp-ht-' + Math.random().toString(36).slice(2, 7));
+    var uid = uidRef.current;
+    var headingId = uid + '-heading';
+    var summaryId = uid + '-summary';
+    var forceId = uid + '-force';
+    var dotId = uid + '-dot';
+    var gainId = uid + '-gain';
+    var lpiId = uid + '-lpi';
+
+    var res = useMemo(function () {
+      return computePressMechanicsAndHalftone({
+        leverForceN: leverForceN,
+        mechAdvantage: mechAdvantage,
+        platenAreaCm2: platenAreaCm2,
+        nominalDotPct: nominalDotPct,
+        dotGainPct: dotGainPct,
+        screenLpi: screenLpi,
+        viewingDistCm: viewingDistCm
+      });
+    }, [leverForceN, mechAdvantage, platenAreaCm2, nominalDotPct, dotGainPct, screenLpi, viewingDistCm]);
+
+    var toneSeries = useMemo(function () {
+      return res.halftone.toneCurve.map(function (pt) {
+        return { x: pt.nominalPct, y: Number((pt.effectiveReflectance * 100).toFixed(2)) };
+      });
+    }, [res]);
+
+    var graphDesc = useMemo(function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (ga && typeof ga.describeGraph === 'function') {
+        try {
+          var dObj = ga.describeGraph(toneSeries, { name: 'Murray-Davies Tone Reflectance', xLabel: 'Nominal dot (%)', yLabel: 'Reflectance (%)' });
+          if (dObj && typeof dObj.text === 'string' && dObj.text) return dObj.text;
+        } catch (_) {}
+      }
+      return '';
+    }, [toneSeries]);
+
+    useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+      var disposed = false;
+      var rafId = 0;
+      var sweep = 0.35;
+      var lastTs = 0;
+      var reduced = _ppIsReducedMotion(propReduced);
+
+      function draw(phase) {
+        if (disposed || !cv) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 720);
+        var W = Math.max(320, Math.min(960, Math.round(rectW)));
+        var H = Math.round(Math.max(240, Math.min(310, W * 0.36)));
+        var dpr = _ppClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        if (cv.setAttribute) cv.setAttribute('data-hidpi-dpr', String(dpr));
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#1a1410') : ((ast && ast.canvas) || '#fdf8ee'));
+        var panelBg = isContrast ? '#000000' : (isDark ? '#241b12' : '#ffffff');
+        var ink = isContrast ? '#ffff00' : (isDark ? '#f5ecd9' : '#1a1410');
+        var muted = isContrast ? '#ffffff' : (isDark ? '#d9c8a6' : '#5c4630');
+        var gridCol = isContrast ? '#ffff00' : (isDark ? 'rgba(232,189,112,0.25)' : 'rgba(92,70,48,0.22)');
+        var brass = isContrast ? '#00ff00' : (isDark ? '#f5d77e' : '#92400e');
+        var accent = isContrast ? '#00ffff' : (isDark ? '#38bdf8' : '#0369a1');
+        var paperFill = isContrast ? '#000000' : '#f3e7ce';
+        var dotFill = isContrast ? '#ffff00' : '#1c1917';
+        var gainHalo = isContrast ? '#00ff00' : 'rgba(180,83,9,0.55)';
+
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.48);
+        // Left panel: Halftone Screen Loupe (45-deg dot lattice showing nominal vs dot-gain radius)
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(10, 10, splitX - 18, H - 20);
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        ctx2.strokeRect(10, 10, splitX - 18, H - 20);
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px Georgia, serif';
+        ctx2.fillText('Halftone Loupe (' + screenLpi + ' LPI · ' + res.angularPitchArcmin.toFixed(2) + '\' @ ' + viewingDistCm + ' cm)', 18, 25);
+
+        var loupeCx = Math.round(splitX * 0.5);
+        var loupeCy = Math.round(H * 0.54);
+        var loupeR = Math.max(54, Math.min(82, Math.round(Math.min(splitX - 48, H - 72) * 0.5)));
+
+        // Circular loupe field
+        ctx2.save();
+        ctx2.beginPath();
+        ctx2.arc(loupeCx, loupeCy, loupeR, 0, Math.PI * 2);
+        ctx2.fillStyle = paperFill;
+        ctx2.fill();
+        if (typeof ctx2.clip === 'function') ctx2.clip();
+
+        var spacing = Math.max(10, Math.min(26, Math.round(2100 / Math.max(30, screenLpi))));
+        var maxDotR = spacing * 0.56;
+        var nomR = maxDotR * Math.sqrt(nominalDotPct / 100);
+        var effR = maxDotR * Math.sqrt(res.effectiveDotPct / 100);
+        var angleOffset = (playing && !reduced) ? (phase * Math.PI * 0.5) : (Math.PI / 4);
+        var cosA = Math.cos(angleOffset), sinA = Math.sin(angleOffset);
+        var count = Math.ceil((loupeR * 2.2) / spacing);
+        for (var gx = -count; gx <= count; gx++) {
+          for (var gy = -count; gy <= count; gy++) {
+            var ox = gx * spacing;
+            var oy = gy * spacing;
+            var px = loupeCx + ox * cosA - oy * sinA;
+            var py = loupeCy + ox * sinA + oy * cosA;
+            if ((px - loupeCx) * (px - loupeCx) + (py - loupeCy) * (py - loupeCy) > (loupeR + maxDotR) * (loupeR + maxDotR)) continue;
+            if (effR > nomR + 0.25) {
+              ctx2.beginPath(); ctx2.arc(px, py, effR, 0, Math.PI * 2);
+              ctx2.fillStyle = gainHalo; ctx2.fill();
+            }
+            if (nomR > 0.25) {
+              ctx2.beginPath(); ctx2.arc(px, py, nomR, 0, Math.PI * 2);
+              ctx2.fillStyle = dotFill; ctx2.fill();
+            }
+          }
+        }
+        ctx2.restore();
+
+        ctx2.beginPath();
+        ctx2.arc(loupeCx, loupeCy, loupeR, 0, Math.PI * 2);
+        ctx2.strokeStyle = brass;
+        ctx2.lineWidth = 2.5;
+        ctx2.stroke();
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '10px monospace';
+        ctx2.fillText('Nom ' + nominalDotPct + '% → Eff ' + res.effectiveDotPct.toFixed(1) + '% | ' + res.visibilityClass, 18, H - 17);
+
+        // Right panel: Murray-Davies Reflectance Curve + Platen Pressure Bar
+        var rx = splitX + 4;
+        var rW = W - rx - 10;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(rx, 10, rW, H - 20);
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(rx, 10, rW, H - 20);
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px Georgia, serif';
+        ctx2.fillText('Murray-Davies Tone Curve & Platen Pressure', rx + 10, 25);
+
+        var plotX = rx + 34, plotY = 36, plotW = Math.max(80, rW - 48), plotH = Math.max(70, Math.round(H * 0.44));
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(plotX, plotY, plotW, plotH);
+
+        // Nominal linear Murray-Davies line (dashed)
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 4]);
+        ctx2.strokeStyle = muted;
+        ctx2.lineWidth = 1.5;
+        ctx2.beginPath();
+        res.halftone.toneCurve.forEach(function (pt, idx) {
+          var px = plotX + (pt.nominalPct / 100) * plotW;
+          var py = plotY + plotH - pt.nominalReflectance * plotH;
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+        // Effective dot-gain darkened curve
+        ctx2.strokeStyle = brass;
+        ctx2.lineWidth = 2.4;
+        ctx2.beginPath();
+        res.halftone.toneCurve.forEach(function (pt, idx) {
+          var px = plotX + (pt.nominalPct / 100) * plotW;
+          var py = plotY + plotH - pt.effectiveReflectance * plotH;
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+
+        // Active dot marker
+        var mx = plotX + (nominalDotPct / 100) * plotW;
+        var my = plotY + plotH - res.effectiveReflectance * plotH;
+        ctx2.beginPath(); ctx2.arc(mx, my, 5, 0, Math.PI * 2);
+        ctx2.fillStyle = accent; ctx2.fill();
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '9.5px monospace';
+        ctx2.fillText('R_nom ' + (res.nominalReflectance * 100).toFixed(1) + '% → R_eff ' + (res.effectiveReflectance * 100).toFixed(1) + '%', plotX, plotY + plotH + 14);
+
+        // Platen Pressure gauge bar
+        var pBarY = plotY + plotH + 28;
+        var pBarW = Math.max(60, rW - 24);
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 10.5px monospace';
+        ctx2.fillText('P = ' + res.pressureKpa.toFixed(1) + ' kPa (' + res.pressurePsi.toFixed(1) + ' psi) · F = ' + Math.round(res.platenForceN) + ' N', rx + 10, pBarY);
+        ctx2.fillStyle = isContrast ? '#000000' : (isDark ? '#13100c' : '#e7e0d2');
+        ctx2.fillRect(rx + 10, pBarY + 6, pBarW, 14);
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(rx + 10, pBarY + 6, pBarW, 14);
+        var pFrac = Math.max(0.03, Math.min(1, res.pressureKpa / 800));
+        ctx2.fillStyle = brass;
+        ctx2.fillRect(rx + 10, pBarY + 6, pBarW * pFrac, 14);
+      }
+
+      draw(sweep);
+
+      function tick(ts) {
+        if (disposed) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          lastTs = 0;
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        sweep = (sweep + dt * 0.25) % 1;
+        draw(sweep);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      if (playing && !reduced && typeof requestAnimationFrame === 'function') {
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onVis() {
+        if (typeof document !== 'undefined' && document.hidden) lastTs = 0;
+      }
+      var visTarget = typeof document !== 'undefined' ? document : null;
+      if (visTarget && typeof visTarget.addEventListener === 'function') {
+        visTarget.addEventListener('visibilitychange', onVis);
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function () { draw(sweep); });
+        ro.observe(wrap || cv);
+      }
+
+      return function () {
+        disposed = true;
+        if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        if (visTarget && typeof visTarget.removeEventListener === 'function') {
+          visTarget.removeEventListener('visibilitychange', onVis);
+        }
+        if (ro) ro.disconnect();
+      };
+    }, [res, playing, screenLpi, viewingDistCm, nominalDotPct, isContrast, isDark, propReduced]);
+
+    var toggleSonify = function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setDescOpen(true);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying('pp-halftone-tone')) {
+        if (ga.stop) ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(toneSeries, {});
+      if (plan) {
+        setSonifying(true);
+        var hd = ga.playPlan(plan, { key: 'pp-halftone-tone', onEnd: function () { setSonifying(false); } });
+        if (!hd) setSonifying(false);
+      }
+    };
+
+    var astCard = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+    var cardBg = isContrast ? '#000000' : (isDark ? '#241b12' : ((astCard && astCard.card) || '#ffffff'));
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#856537' : '#94a3b8');
+    var textCol = isContrast ? '#ffff00' : (isDark ? '#f5ecd9' : '#1a1410');
+    var subCol = isContrast ? '#ffffff' : (isDark ? '#d9c8a6' : '#5c4630');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? (active ? '#ffff00' : '#00ff00') : (active ? '#f5d77e' : '#856537')),
+        background: isContrast ? (active ? '#ffff00' : '#000000') : (active ? '#856537' : (isDark ? '#1a1410' : '#f1f5f9')),
+        color: isContrast ? (active ? '#000000' : '#00ff00') : (active ? '#ffffff' : textCol)
+      };
+    };
+
+    var headingLabel = tFn('stem.printingpress.photogravure_halftone', 'Photogravure + halftone') + ' · ' + tFn('stem.printingpress.study_leg_force', 'Platen force zone');
+    var summaryText = tFn('stem.printingpress.honest_summary', 'Honest summary:') + ' ' +
+      tFn('stem.printingpress.platen', 'Platen') + ' ' + res.pressureKpa.toFixed(1) + ' kPa (' + res.pressurePsi.toFixed(1) + ' psi) · ' +
+      tFn('stem.printingpress.halftone', 'Halftone') + ' ' + nominalDotPct + '% → ' + res.effectiveDotPct.toFixed(1) + '% (' +
+      (res.nominalReflectance * 100).toFixed(1) + '% → ' + (res.effectiveReflectance * 100).toFixed(1) + '%) · ' +
+      screenLpi + ' LPI (' + res.angularPitchArcmin.toFixed(2) + '\' @ ' + viewingDistCm + ' cm). ' +
+      tFn('stem.printingpress.lab_ht_seen', 'From reading distance the dots blur together into roughly this colour.') +
+      (descOpen && graphDesc ? (' ' + graphDesc) : '');
+
+    return el('section', {
+      'data-printingpress-halftone-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 14, border: '1px solid ' + cardBorder, background: cardBg, color: textCol, padding: 16, margin: '18px 0' }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h3', { id: headingId, style: { margin: 0, fontSize: 16, fontWeight: 700, fontFamily: 'Georgia, serif', color: textCol } }, headingLabel),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          tFn('stem.printingpress.force', 'Force') + ': ' + res.pressureKpa.toFixed(1) + ' kPa · ' + res.effectiveDotPct.toFixed(1) + '%')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        [
+          { id: 'news', label: tFn('stem.printingpress.newsprint', 'Newsprint'), lf: 100, ma: 120, area: 750, dot: 45, gain: 22, lpi: 65, dist: 35 },
+          { id: 'wood', label: tFn('stem.printingpress.gutenberg_wooden_screw_press', 'Gutenberg wooden screw press'), lf: 120, ma: 125.7, area: 600, dot: 40, gain: 14, lpi: 85, dist: 35 },
+          { id: 'iron', label: tFn('stem.printingpress.stanhope_iron_press', 'Stanhope iron press'), lf: 160, ma: 180, area: 650, dot: 50, gain: 10, lpi: 133, dist: 35 },
+          { id: 'fine', label: tFn('stem.printingpress.modern_fine_press', 'Modern fine press'), lf: 140, ma: 160, area: 500, dot: 35, gain: 7, lpi: 175, dist: 35 }
+        ].map(function (pr) {
+          return el('button', {
+            key: pr.id, type: 'button', 'data-printingpress-halftone-preset': pr.id, style: btnStyle(false),
+            onClick: function () {
+              setLeverForceN(pr.lf); setMechAdvantage(pr.ma); setPlatenAreaCm2(pr.area);
+              setNominalDotPct(pr.dot); setDotGainPct(pr.gain); setScreenLpi(pr.lpi); setViewingDistCm(pr.dist);
+            }
+          }, pr.label);
+        }),
+        el('button', { type: 'button', style: btnStyle(playing), onClick: function () { setPlaying(function (p) { return !p; }); } },
+          playing ? tFn('stem.printingpress.pause', '⏸ Pause') : tFn('stem.printingpress.screen_angles', 'Screen angles')),
+        el('button', { type: 'button', 'data-printingpress-halftone-describe': 'true', 'aria-pressed': descOpen ? 'true' : 'false', style: btnStyle(descOpen), onClick: function () { setDescOpen(function (o) { return !o; }); } },
+          tFn('stem.printingpress.lab_al_d_sr', 'Screen reader')),
+        el('button', { type: 'button', 'data-printingpress-halftone-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', style: btnStyle(sonifying), onClick: toggleSonify },
+          sonifying ? tFn('stem.printingpress.stop', '⏸ Stop') : tFn('stem.printingpress.print_sound', 'Print + Sound'))
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-printingpress-halftone-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+        })
+      ),
+      el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginTop: 10 } },
+        el('div', null,
+          el('label', { htmlFor: forceId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } },
+            tFn('stem.printingpress.bar_lever', 'Bar (lever)') + ': ' + leverForceN + ' N'),
+          el('input', { id: forceId, type: 'range', min: 20, max: 300, step: 10, value: leverForceN, onChange: function (e) { setLeverForceN(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: dotId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } },
+            tFn('stem.printingpress.step_ink', 'Ink') + ': ' + nominalDotPct + '%'),
+          el('input', { id: dotId, type: 'range', min: 5, max: 95, step: 5, value: nominalDotPct, onChange: function (e) { setNominalDotPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: gainId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } },
+            tFn('stem.printingpress.paper_contrast', 'Paper contrast') + ' (+' + dotGainPct + '%)'),
+          el('input', { id: gainId, type: 'range', min: 0, max: 30, step: 2, value: dotGainPct, onChange: function (e) { setDotGainPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: lpiId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } },
+            tFn('stem.printingpress.lab_ht_zoom', 'Magnify') + ': ' + screenLpi + ' LPI'),
+          el('input', { id: lpiId, type: 'range', min: 45, max: 200, step: 5, value: screenLpi, onChange: function (e) { setScreenLpi(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      el('p', { id: summaryId, 'data-printingpress-halftone-description': 'true', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } }, summaryText)
+    );
+  }
+
+  var __alloPrintingPressPure = Object.freeze({
+    computePressMechanicsAndHalftone: computePressMechanicsAndHalftone,
+    PrintingPressHalftoneCanvas: PrintingPressHalftoneCanvas,
+    clampedDpr: _ppClampedDpr
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloPrintingPressPure = __alloPrintingPressPure;
+  }
+
+  var ppScrewStudy = {
+      attr: 'data-pp-screw-3d', rot: { x: 20, y: -26 }, fov: 33, fitSlack: 1.18,
+      dprRange: [1, 2.5], clampedDpr: _ppClampedDpr,
+      lights: function (T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function (T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x160f09, hc ? 0 : 0x302114);
+        shade(0, -1.62, 0, 3.6, 2.8, 0.58);
+        var oakMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x6b4423, roughness: 0.85, metalness: 0.06 });
+        var oakDark = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x472d16, roughness: 0.9, metalness: 0.05 });
+        var brassMat = new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xe8bd70, emissive: hc ? 0x006666 : 0x5c3c0e, emissiveIntensity: 0.28, roughness: 0.32, metalness: 0.65 });
+        // Base sills + twin cheeks + crown headbeam + winter crossbeam
+        var base = new T.Mesh(new T.BoxGeometry(3.8, 0.24, 2.0), oakDark); base.position.set(0, -1.48, 0); S.model.add(base);
+        var cheekL = new T.Mesh(new T.BoxGeometry(0.32, 3.3, 0.52), oakMat); cheekL.position.set(-1.35, 0.16, 0); S.model.add(cheekL);
+        var cheekR = new T.Mesh(new T.BoxGeometry(0.32, 3.3, 0.52), oakMat); cheekR.position.set(1.35, 0.16, 0); S.model.add(cheekR);
+        var head = new T.Mesh(new T.BoxGeometry(3.4, 0.42, 0.62), oakMat); head.position.set(0, 1.56, 0); S.model.add(head);
+        var winter = new T.Mesh(new T.BoxGeometry(2.8, 0.24, 1.45), oakMat); winter.position.set(0, -0.78, 0.05); S.model.add(winter);
+        // Sliding press bed + stone + movable lead type chase + parchment paper
+        var bed = new T.Mesh(new T.BoxGeometry(2.1, 0.14, 1.85), oakDark); bed.position.set(0, -0.59, 0.3); S.model.add(bed);
+        var chase = new T.Mesh(new T.BoxGeometry(1.48, 0.09, 1.24), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0x334155, roughness: 0.45, metalness: 0.7 }));
+        chase.position.set(0, -0.48, 0.32); S.model.add(chase);
+        var paper = new T.Mesh(new T.BoxGeometry(1.32, 0.025, 1.06), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf5e8c8, roughness: 0.9 }));
+        paper.position.set(0, -0.42, 0.32); S.model.add(paper);
+        // Rows of dark ink type impression lines on the bed
+        for (var li = -2; li <= 2; li++) {
+          var inkLine = new T.Mesh(new T.BoxGeometry(1.06, 0.012, 0.045), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x1c1917 }));
+          inkLine.position.set(0, -0.402, 0.32 + li * 0.18); S.model.add(inkLine);
+        }
+        // Screw spindle with pitch-proportional helical thread rings
+        var drop = ((m.pitchMm - 5) / 15) * 0.34;
+        var platenY = 0.06 - drop;
+        var spindle = new T.Mesh(new T.CylinderGeometry(0.20, 0.20, 1.78 + drop, 16), oakMat);
+        spindle.position.set(0, 1.05 - drop / 2, 0); S.model.add(spindle);
+        var threadStep = Math.max(0.11, (m.pitchMm / 20) * 0.28);
+        var rings = Math.floor(1.42 / threadStep);
+        for (var ri = 0; ri < rings; ri++) {
+          if (T.TorusGeometry) {
+            var th = new T.Mesh(new T.TorusGeometry(0.215, 0.024, 8, 24), brassMat);
+            th.rotation.x = Math.PI / 2 + 0.16;
+            th.position.set(0, platenY + 0.38 + ri * threadStep, 0);
+            S.model.add(th);
+          }
+        }
+        // Lever bar length scales with barCm (10-60 cm)
+        var barLen = 0.72 + ((m.barCm - 10) / 50) * 2.0;
+        var hub = new T.Mesh(new T.CylinderGeometry(0.29, 0.29, 0.26, 16), brassMat);
+        hub.position.set(0, platenY + 0.30, 0); S.model.add(hub);
+        var bar = new T.Mesh(new T.CylinderGeometry(0.055, 0.055, barLen, 12), brassMat);
+        bar.rotation.z = Math.PI / 2;
+        bar.position.set(barLen / 2, platenY + 0.30, 0); S.model.add(bar);
+        // Curved brass path arc showing hand sweep radius
+        if (T.TorusGeometry) {
+          var arc = new T.Mesh(new T.TorusGeometry(barLen, 0.018, 6, 40, Math.PI * 1.15), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0xf5d77e, emissive: hc ? 0x006600 : 0x7a5514, emissiveIntensity: 0.35, transparent: true, opacity: 0.65 }));
+          arc.rotation.x = Math.PI / 2;
+          arc.rotation.z = -0.35;
+          arc.position.set(0, platenY + 0.30, 0);
+          S.model.add(arc);
+        }
+        // Platen block + glowing force impression pad
+        var platen = new T.Mesh(new T.BoxGeometry(1.56, 0.22, 1.32), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xc6a46a, roughness: 0.62, metalness: 0.15 }));
+        platen.position.set(0, platenY, 0.12); S.model.add(platen);
+        var forceNorm = Math.max(0.15, Math.min(1, m.forceN / 6000));
+        var glowPad = new T.Mesh(new T.BoxGeometry(1.38, 0.05, 1.12), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0xf59e0b, emissive: hc ? 0x00ff00 : 0xf59e0b, emissiveIntensity: 0.25 + forceNorm * 0.75, transparent: true, opacity: 0.22 + forceNorm * 0.45 }));
+        glowPad.position.set(0, -0.39, 0.32); S.model.add(glowPad);
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lBar = mkLbl(T, 'Bar ' + m.barCm + ' cm', { pos: [barLen * 0.72, platenY + 0.68, 0.1], color: '#fef08a', border: '#e8bd70', height: 0.26, hc: hc });
+          var lPitch = mkLbl(T, 'Pitch ' + m.pitchMm + ' mm', { pos: [-0.88, 1.0, 0.45], color: '#e0f2fe', border: '#38bdf8', height: 0.24, hc: hc });
+          var lForce = mkLbl(T, Math.round(m.forceN).toLocaleString() + ' N (' + m.advantage.toFixed(0) + '×)', { pos: [0, -0.96, 1.38], color: '#fde68a', border: '#f59e0b', height: 0.28, hc: hc });
+          var lBed = mkLbl(T, 'Type bed', { pos: [1.18, -0.45, 1.12], color: '#f1f5f9', border: '#94a3b8', height: 0.22, hc: hc });
+          if (lBar) S.model.add(lBar); if (lPitch) S.model.add(lPitch); if (lForce) S.model.add(lForce); if (lBed) S.model.add(lBed);
+        }
+        S.target.set(0.25, 0.05, 0.1);
+        S.fitPts = [
+          new T.Vector3(-2.1, -1.55, -1.1), new T.Vector3(Math.max(2.1, barLen + 0.2), -1.55, 1.4),
+          new T.Vector3(-1.9, 1.85, 1.2), new T.Vector3(Math.max(2.1, barLen + 0.2), 1.85, -1.1)
+        ];
+      }
+    };
+  window.StemLab.registerTool('printingPress', {
+    themeMode: 'native',
     name: 'PrintingPress',
     label: 'PrintingPress',
     icon: '📜',
@@ -5037,26 +5654,31 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 return h('span', { key: 'pp-pipe-' + st.id, style: { fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: T.card, color: done ? T.okText : T.muted, border: '1px solid ' + (done ? T.ok : T.border) } }, (done ? '✓ ' : '') + st.lbl);
               })
             ),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12, alignItems: 'stretch' } },
-              h('div', { style: { background: T.card, border: '1px solid ' + T.border, borderRadius: 10, padding: 12 } },
-                h('div', { style: { fontSize: 10, color: T.accentHi, textTransform: 'uppercase', letterSpacing: 0, fontWeight: 800, fontFamily: 'Georgia, serif', marginBottom: 4 } }, __alloT('stem.printingpress.print_shop_dashboard', 'Print shop dashboard')),
-                h('div', { style: { fontSize: 18, color: T.text, fontWeight: 800, fontFamily: 'Georgia, serif', lineHeight: 1.15, marginBottom: 6 } }, __alloT('stem.printingpress.start_with_the_craft_then_open_the_arc', 'Start with the craft, then open the archive.')),
-                h('p', { style: { margin: 0, color: T.muted, fontSize: 12, lineHeight: 1.55 } }, __alloT('stem.printingpress.follow_a_message_from_metal_type_to_pr', 'Follow a message from metal type to printed paper. Operate the press, compose your words, then publish a broadside. Explore the archive when you want to go further.'))
+            h('details', { 'data-pp-shop-dashboard': 'true' },
+              h('summary', { style: { cursor: 'pointer', fontSize: 13, fontWeight: 800, color: T.accentHi, fontFamily: 'Georgia, serif', listStylePosition: 'inside' } },
+                __alloT('stem.printingpress.print_shop_dashboard', 'Print shop dashboard') + ' — ' + __alloT('stem.printingpress.start_with_the_craft_then_open_the_arc', 'Start with the craft, then open the archive.')
               ),
-              [
-                { id: 'pressMechanism', title: __alloT('stem.printingpress.1_operate_the_press', '1 · Operate the press'), body: __alloT('stem.printingpress.predict_what_will_print_make_a_proof_a', 'Predict what will print. Make a proof and explain how the screw moves the platen.'), tone: T.accentHi },
-                { id: 'setType', title: __alloT('stem.printingpress.2_compose_a_message', '2 · Compose a message'), body: __alloT('stem.printingpress.arrange_movable_type_check_its_directi', 'Arrange movable type, check its direction, and catch errors before printing.'), tone: T.warn },
-                { id: 'broadside', title: __alloT('stem.printingpress.3_publish_a_broadside', '3 · Publish a broadside'), body: __alloT('stem.printingpress.design_for_a_reader_choose_a_clear_tit', 'Design for a reader. Choose a clear title and readable type, then print your message.'), tone: T.ok },
-                { id: 'printGlossary', title: __alloT('stem.printingpress.review_vocabulary', 'Review vocabulary'), body: __alloT('stem.printingpress.connect_workshop_words_to_the_parts_an', 'Connect workshop words to the parts and actions you have used.'), tone: T.dim }
-              ].map(function(route) {
-                return h('button', { type: 'button', key: route.id,
-                  onClick: function() { upd('view', route.id); markVisited(route.id); announce(__alloFill(__alloT('stem.printingpress.sr_opening', 'Opening {value1}'), { value1: route.title })); },
-                  style: Object.assign(btn({}), { textAlign: 'left', alignItems: 'stretch', minHeight: 112, padding: 12, background: T.cardAlt, borderColor: route.tone, borderTop: '4px solid ' + route.tone, cursor: 'pointer' }) },
-                  h('div', { style: { fontSize: 14, color: route.tone, fontWeight: 800, fontFamily: 'Georgia, serif', marginBottom: 5 } }, route.title),
-                  h('div', { style: { color: T.muted, fontSize: 11.5, lineHeight: 1.45, marginBottom: 8 } }, route.body),
-                  h('div', { style: { color: route.tone, fontSize: 11, fontWeight: 800 } }, __alloT('stem.printingpress.open_workspace', 'Open workspace'))
-                );
-              })
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12, alignItems: 'stretch', marginTop: 10 } },
+                h('div', { style: { background: T.card, border: '1px solid ' + T.border, borderRadius: 10, padding: 12 } },
+                  h('div', { style: { fontSize: 10, color: T.accentHi, textTransform: 'uppercase', letterSpacing: 0, fontWeight: 800, fontFamily: 'Georgia, serif', marginBottom: 4 } }, __alloT('stem.printingpress.print_shop_dashboard', 'Print shop dashboard')),
+                  h('div', { style: { fontSize: 18, color: T.text, fontWeight: 800, fontFamily: 'Georgia, serif', lineHeight: 1.15, marginBottom: 6 } }, __alloT('stem.printingpress.start_with_the_craft_then_open_the_arc', 'Start with the craft, then open the archive.')),
+                  h('p', { style: { margin: 0, color: T.muted, fontSize: 12, lineHeight: 1.55 } }, __alloT('stem.printingpress.follow_a_message_from_metal_type_to_pr', 'Follow a message from metal type to printed paper. Operate the press, compose your words, then publish a broadside. Explore the archive when you want to go further.'))
+                ),
+                [
+                  { id: 'pressMechanism', title: __alloT('stem.printingpress.1_operate_the_press', '1 · Operate the press'), body: __alloT('stem.printingpress.predict_what_will_print_make_a_proof_a', 'Predict what will print. Make a proof and explain how the screw moves the platen.'), tone: T.accentHi },
+                  { id: 'setType', title: __alloT('stem.printingpress.2_compose_a_message', '2 · Compose a message'), body: __alloT('stem.printingpress.arrange_movable_type_check_its_directi', 'Arrange movable type, check its direction, and catch errors before printing.'), tone: T.warn },
+                  { id: 'broadside', title: __alloT('stem.printingpress.3_publish_a_broadside', '3 · Publish a broadside'), body: __alloT('stem.printingpress.design_for_a_reader_choose_a_clear_tit', 'Design for a reader. Choose a clear title and readable type, then print your message.'), tone: T.ok },
+                  { id: 'printGlossary', title: __alloT('stem.printingpress.review_vocabulary', 'Review vocabulary'), body: __alloT('stem.printingpress.connect_workshop_words_to_the_parts_an', 'Connect workshop words to the parts and actions you have used.'), tone: T.dim }
+                ].map(function(route) {
+                  return h('button', { type: 'button', key: route.id,
+                    onClick: function() { upd('view', route.id); markVisited(route.id); announce(__alloFill(__alloT('stem.printingpress.sr_opening', 'Opening {value1}'), { value1: route.title })); },
+                    style: Object.assign(btn({}), { textAlign: 'left', alignItems: 'stretch', minHeight: 112, padding: 12, background: T.cardAlt, borderColor: route.tone, borderTop: '4px solid ' + route.tone, cursor: 'pointer' }) },
+                    h('div', { style: { fontSize: 14, color: route.tone, fontWeight: 800, fontFamily: 'Georgia, serif', marginBottom: 5 } }, route.title),
+                    h('div', { style: { color: T.muted, fontSize: 11.5, lineHeight: 1.45, marginBottom: 8 } }, route.body),
+                    h('div', { style: { color: route.tone, fontSize: 11, fontWeight: 800 } }, __alloT('stem.printingpress.open_workspace', 'Open workspace'))
+                  );
+                })
+              )
             )
           ),
           h('div', { className: 'printingpress-no-print', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginBottom: 12 } },
@@ -6279,7 +6901,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { style: { fontSize: 12, color: T.accentHi, fontWeight: 700, letterSpacing: '0.08em' } }, __alloT('stem.printingpress.screw_eyebrow', 'INVESTIGATE · FORCE AND DISTANCE')),
             h('h3', { id: 'pp-screw-title', style: { margin: '8px 0', color: T.text, font: '700 26px/1.2 Georgia,serif' } }, __alloT('stem.printingpress.screw_title', 'What makes a press easier to turn?')),
             h('p', { style: { color: T.muted, fontSize: 14, lineHeight: 1.6 } }, __alloT('stem.printingpress.screw_intro', 'Keep the push at 10 newtons (N). Predict what a longer bar or wider thread spacing will change, then move one slider at a time.')),
-            h('div', { className: 'pp-screw-diagrams' },
+            (function () {
+              var diagrams2d = h('div', { className: 'pp-screw-diagrams' },
             h('svg', { viewBox: '20 0 180 170', role: 'img', 'aria-label': __alloFill(__alloT('stem.printingpress.screw_diagram_alt', 'Screw model: bar length {bar} centimetres; thread pitch {pitch} millimetres. A full turn moves the platen by one pitch. Diagrams use different scales.'), { bar: barCm, pitch: pitchMm }), },
               h('circle', { cx: 110, cy: 77, r: barCm * 0.9, fill: 'none', stroke: '#a98249', strokeDasharray: '4 5', strokeWidth: 2, className: 'pp-workflow-dash' }),
               h('line', { x1: 110, y1: 77, x2: 110 + barCm * 0.9, y2: 77, stroke: '#e8bd70', strokeWidth: 8, strokeLinecap: 'round' }),
@@ -6298,7 +6921,28 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('rect', { x: 306, y: 114, width: 84, height: 13, rx: 3, fill: '#c6a46a' }),
               h('line', { x1: 312, y1: 116.5, x2: 384, y2: 116.5, stroke: '#fef9c3', strokeWidth: 1.2, opacity: 0.55, className: 'pp-brass-glint pp-motion-deco' }),
               h('text', { x: 348, y: 148, textAnchor: 'middle', fill: '#eee0bc', fontSize: 13 }, __alloFill(__alloT('stem.printingpress.screw_pitch_visual', 'Pitch: {value} mm'), { value: pitchMm }))
-            )),
+            ));
+              if (!window.StemLab || !window.StemLab.StudyStage) return diagrams2d;
+              var ppHC = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+              var ppSig = [barCm, pitchMm, Math.round(screwModel.forceN), ppHC ? 1 : 0].join('|');
+              var ppCap = 'Bar ' + barCm + ' cm · Pitch ' + pitchMm + ' mm · ' + screwModel.advantage.toFixed(1) + '× ideal gain → ' + Math.round(screwModel.forceN).toLocaleString() + ' N platen force (drag to orbit).';
+              var ppLegend = [
+                { color: ppHC ? '#ffff00' : '#6b4423', label: __alloT('stem.printingpress.study_leg_frame', 'Oak frame') },
+                { color: ppHC ? '#00ffff' : '#e8bd70', label: __alloT('stem.printingpress.study_leg_brass', 'Threaded screw & bar') },
+                { color: ppHC ? '#ffffff' : '#475569', label: __alloT('stem.printingpress.study_leg_bed', 'Type chase & paper') },
+                { color: ppHC ? '#00ff00' : '#f59e0b', label: __alloT('stem.printingpress.study_leg_force', 'Platen force zone') }
+              ];
+              return h(window.StemLab.StudyStage, {
+                React: React, t: ctx.t, name: 'pressscrew', keepWidth: true, compareColumns: 420,
+                cfg: ppScrewStudy, height: 'clamp(260px,34vw,360px)', contrast: ppHC,
+                editorLabel: __alloT('stem.printingpress.study_2d', '2D schematic'),
+                title: __alloT('stem.printingpress.study_views', 'Screw press views'),
+                views: [
+                  { label: __alloT('stem.printingpress.study_3d', '3D screw press'), description: ppCap, caption: ppCap, legend: ppLegend, model: { sig: ppSig, hc: ppHC, barCm: barCm, pitchMm: pitchMm, forceN: screwModel.forceN, advantage: screwModel.advantage } },
+                  { label: __alloT('stem.printingpress.study_compare', 'Compare'), paired: true, description: ppCap, caption: ppCap, legend: ppLegend, model: { sig: ppSig, hc: ppHC, barCm: barCm, pitchMm: pitchMm, forceN: screwModel.forceN, advantage: screwModel.advantage } }
+                ]
+              }, diagrams2d);
+            })(),
             h('div', { className: 'pp-screw-controls printingpress-no-print' },
               h('div', null,
                 h('label', { htmlFor: 'pp-bar-length', style: { color: T.text, fontSize: 14, fontWeight: 700 } }, __alloT('stem.printingpress.screw_bar_label', 'Bar length'), ' · ', barCm, __alloT('stem.printingpress.cm_2', ' cm')),
@@ -6358,6 +7002,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('a', { href: 'https://openstax.org/books/physics/pages/9-3-simple-machines', target: '_blank', rel: 'noopener noreferrer', style: { color: T.accentHi } }, __alloT('stem.printingpress.screw_source', 'Explore simple machines · OpenStax'))
             )
           ),
+
+          h(PrintingPressHalftoneCanvas, {
+            React: React,
+            t: __alloT,
+            isDark: !(ctx.isContrast || ctx.theme === 'contrast'),
+            isContrast: !!(ctx.isContrast || ctx.theme === 'contrast'),
+            reduceMotion: !!(ctx && ctx.reduceMotion)
+          }),
 
           sectionHeader('🎭', __alloT('stem.printingpress.scenarios_10', 'Scenarios')),
           scenarioCard('pressMechanism', 0, {
@@ -16718,9 +17370,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               )
             ),
             // Reset to presets
-            h('div', { style: { background: 'rgba(201,161,74,0.05)', border: '1px solid ' + T.border, borderRadius: 10, padding: 12, marginBottom: 14 } },
-              h('div', { style: { fontSize: 12, color: T.muted, marginBottom: 8, fontWeight: 700 } }, __alloT('stem.printingpress.or_load_a_historical_preset', 'Or load a historical preset:')),
-              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+            h('details', { 'data-pp-typeface-presets': 'true', style: { background: 'rgba(201,161,74,0.05)', border: '1px solid ' + T.border, borderRadius: 10, padding: 12, marginBottom: 14 } },
+              h('summary', { style: { cursor: 'pointer', fontSize: 12, color: T.muted, fontWeight: 700, listStylePosition: 'inside' } }, __alloT('stem.printingpress.or_load_a_historical_preset', 'Or load a historical preset:') + ' (5)'),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 } },
                 [
                   { name: __alloT('stem.printingpress.garamond_like_1530', 'Garamond-like (1530)'), xh: 45, w: 50, c: 40, s: 'bracketed', width: 45 },
                   { name: __alloT('stem.printingpress.bodoni_like_1798', 'Bodoni-like (1798)'), xh: 50, w: 60, c: 90, s: 'hairline', width: 50 },
@@ -24478,7 +25130,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           background: bgLayers,
           backgroundRepeat: 'no-repeat, no-repeat, repeat, no-repeat',
           backgroundAttachment: 'fixed, fixed, scroll, scroll',
-          minHeight: '100vh',
+          minHeight: (typeof window !== 'undefined' && window.CSS && window.CSS.supports && window.CSS.supports('height', '100dvh')) ? '100dvh' : '100vh',
           height: 'auto',
           margin: 0,
           boxSizing: 'border-box',

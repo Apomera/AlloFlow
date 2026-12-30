@@ -1,4 +1,5 @@
 import {beforeAll,beforeEach,afterEach,describe,it,expect,vi} from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import {readFileSync} from 'node:fs';
 import {React,ReactDOMClient,resetStemLab} from './helpers/stem_widgets_smoke_harness.js';
 
@@ -8,7 +9,7 @@ beforeAll(()=>{
   THREE={};
   new Function('exports','module',readFileSync('vendor/three-r128/three.min.js','utf8'))(THREE,{exports:THREE});
   const core=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');
-  makeShape=new Function(core.slice(core.indexOf('  function createShapeGeometry('),core.indexOf('  // Format fractional volume for display'))+'\nreturn createShapeGeometry;')();
+  makeShape=new Function(sliceBetween(core,'  function createShapeGeometry(','  // Format fractional volume for display')+'\nreturn createShapeGeometry;')();
 });
 beforeEach(()=>{
   vi.useFakeTimers();window.THREE=THREE;window.localStorage.clear();
@@ -16,7 +17,7 @@ beforeEach(()=>{
   if(!document.getElementById('allo-geometryworld-builder-css')){const style=document.createElement('style');style.id='allo-geometryworld-builder-css';document.head.appendChild(style);}
   new Function(readFileSync('stem_lab/stem_tool_geometryworld_builder.js','utf8'))();api=window.StemLab.geometryWorldBuilderPure;
   const source=readFileSync('tests/geometry_world_selected_inspector.test.js','utf8');
-  const helpers=source.slice(source.indexOf('const key='),source.indexOf('function precedes('));
+  const helpers=sliceBetween(source,'const key=','function precedes(');
   fixture=new Function('React','ReactDOMClient','THREE','makeShape','api','vi','let mounted;'+helpers+';return {mount,cleanup(){if(mounted){React.act(()=>mounted.root.unmount());mounted.host.remove();}}};')(React,ReactDOMClient,THREE,makeShape,api,vi);
 });
 afterEach(()=>{

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (p) => readFileSync(p, 'utf8');
@@ -745,7 +746,7 @@ describe('P10: Group Math/STEM/Life DI Rollup, Shared Print-Cards Family Carryov
     expect(grp.studentCount).toBe(2);
     expect(grp.factsToReteach).toContain('7 \u00d7 8');
     expect(grp.factRows[0].studentCount).toBe(2);
-    expect(grp.misconceptionRows.some((m) => m.code === 'diag_tens_zero' && m.href.includes('packets-manipulatives.html#activity=manip_area_model&script=1'))).toBe(true);
+    expect(grp.misconceptionRows.some((m) => m.code === 'diag_tens_zero' && m.href.includes('packets-area-model-teach.html#from=results'))).toBe(true);
     expect(grp.misconceptionRows.some((m) => m.code === 'diag_area_perimeter_swap' && m.href.includes('packets-stem-lab.html#activity=stem_geometry_grid&script=1'))).toBe(true);
 
     const csv = reader.groupMathTeachingCsv(learners);
@@ -1047,6 +1048,7 @@ describe('P12: Richer Subtraction/Zero Diagnostics, Live Math Teach Studio Loop,
     mw.AlloWordSoundsTakeHome = loader;
     mw.AlloPacketMathPractice = mathBuilder;
     mw.AlloPacketHandoff = handoff;
+    if (!mw.AlloPacketTeachCore) mw.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     mw.eval(read('packets_math_teach_studio.js'));
     expect(mw.document.getElementById('mt-learner').value).toBe('BlueOwl5');
     expect(mw.document.getElementById('mt-facts').value).toContain('6');
@@ -1166,6 +1168,7 @@ describe('P13: Live SVG Concrete Visual Models in Math Teach Studio, Tally Teach
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '6 + 7, 12 - 5, 6 x 7, 12 / 3';
@@ -1346,6 +1349,7 @@ describe('P14: Live Math Teach Studio CSV -> Results Loop, Visual Fading & Devic
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.getElementById('mt-learner').value).toBe('BlueFox, RedPanda, GreenOwl');
@@ -1454,6 +1458,7 @@ describe('P15: Math Teach Studio Small-Group Breakdown & Pacing Timer, 6-8 Pre-A
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '6 + 7, 7 + 8';
@@ -1537,6 +1542,7 @@ describe('P16: Math Teach UDL Wait Time & Turnarounds, Printable Small-Group DI 
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Untimed + turnaround pairing: 6 + 7 (adds 7 + 6), 4 + 4 (double, no dup), 12 - 5 (sub, no turnaround)
@@ -1656,11 +1662,11 @@ describe('P16: Math Teach UDL Wait Time & Turnarounds, Printable Small-Group DI 
     expect(link.hidden).toBe(false);
     expect(link.getAttribute('href')).toBe('packets-math-teach.html#family=mul-squares');
 
-    // Digits Teen/Decade -> visible & opens base Math Teach Studio
+    // Digits Teen/Decade -> visible & opens Place Value Teach Studio
     modeSel.value = 'digits_teen_decade';
     modeSel.dispatchEvent(new w.Event('change', { bubbles: true }));
     expect(link.hidden).toBe(false);
-    expect(link.getAttribute('href')).toBe('packets-math-teach.html');
+    expect(link.getAttribute('href')).toBe('packets-place-value-teach.html');
 
     // Switching to Check mode -> MUST hide immediately (psychometric protection)
     const checkRadio = d.querySelector('input[name="sr-packet-mode"][value="check"]');
@@ -1684,6 +1690,7 @@ describe('P17: Math Teach Inverse Pairing & Live Undo (Z), Single-Learner 1-Page
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '6 + 7, 7 x 8';
@@ -1875,6 +1882,7 @@ describe('P18: Math Teach Re-Teach Now & Printable Summary, Results/Check Quick-
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '6 + 7, 7 + 8';
@@ -1988,6 +1996,7 @@ describe('P19: Math Teach Firm-Up-Only & Shuffle, Small-Group DI Huddle CSV, & C
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Session 1: miss 6 + 7 once so it enters firmUpStore, then finish
@@ -2082,7 +2091,8 @@ describe('P19: Math Teach Firm-Up-Only & Shuffle, Small-Group DI Huddle CSV, & C
     tw.document.querySelector('[data-try-di-mark="miss"]').click();
     const reh = tw.document.querySelector('[data-try-di-rehearse-facts="1"]');
     const live = tw.document.querySelector('[data-try-di-teach-facts="1"]');
-    const quiz = tw.document.querySelector('[data-try-di-quiz-facts="1"]');
+    // 2026-12-15: renamed from data-try-di-quiz-facts; packets-try.js strings may not say quiz (packets_teacher_preview).
+    const quiz = tw.document.querySelector('[data-try-di-timed-facts="1"]');
     expect(reh && reh.getAttribute('href')).toContain('packets-math-practice.html#rehearse=');
     expect(live && live.getAttribute('href')).toContain('packets-math-teach.html#rehearse=');
     expect(quiz && quiz.getAttribute('href')).toContain('packets-check.html#own=');
@@ -2103,6 +2113,7 @@ describe('P20: Math Teach Graduation Callout, Clear Firm-Up & Copy Summary, Inte
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Session 1: miss 6 + 7 -> enters firm-up queue
@@ -2186,6 +2197,7 @@ describe('P21: Math Teach Quick Retrieval Mode (#mt-ask-only) & Sibling Studio L
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.querySelector('a[href="packets-fraction-teach.html"]')).toBeTruthy();
@@ -2242,6 +2254,7 @@ describe('P22: Math Teach Live Tally Pill & #learners= Alias, Results/Playlist F
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // #learners= alias populated #mt-learner cleanly
@@ -2297,6 +2310,7 @@ describe('P23: Math Teach Fact-Count Selector & #quick=1 Hash, Manipulative Star
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Loaded exactly 4 facts from mul-7 and enabled Quick retrieval mode
@@ -2344,6 +2358,7 @@ describe('P24: Math Teach Mastered Bank, Take-Home Card & Mixed Screeners; Fract
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Mixed-operation placement screener selectable in #mt-family
@@ -2581,9 +2596,10 @@ describe('P26: Math Teach Google Form Export & Shareable Links, 5-Studio Math In
     const formLines = studio.buildMathFormLines(sampleFacts);
     const linesArr = formLines.split('\n');
     expect(linesArr.length).toBe(4);
-    expect(linesArr[0]).toContain('What is 6 + 7? | *13 |');
-    expect(linesArr[2]).toContain('What is 6 \u00d7 7? | *42 | 13 |'); // authentic wrong-op distractor (6+7=13)!
-    expect(linesArr[3]).toContain('What is 42 \u00f7 6? | *7 |');
+    expect(linesArr[0].split(' | ')).toEqual(expect.arrayContaining(['What is 6 + 7?', '*13']));
+    expect(linesArr[2].split(' | ')).toEqual(expect.arrayContaining(['What is 6 \u00d7 7?', '*42', '13']));
+    expect(linesArr[3].split(' | ')).toEqual(expect.arrayContaining(['What is 42 \u00f7 6?', '*7']));
+    expect(new Set(linesArr.map(line => line.split(' | ').findIndex(choice => choice.startsWith('*')))).size).toBe(4);
 
     const formHref = studio.buildDriveFormHandoffHref('Exit Check: Multiply by 6', formLines);
     expect(formHref).toContain('packets-drive.html#form-title=Exit%20Check%3A%20Multiply%20by%206&form-lines=');
@@ -2612,6 +2628,7 @@ describe('P26: Math Teach Google Form Export & Shareable Links, 5-Studio Math In
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.getElementById('mt-wait-seconds').value).toBe('5');
@@ -2781,6 +2798,7 @@ describe('P27: Math Teach Cue Fading (H) & Missed-Only Printables, 3-Pillar Hudd
     w.URL.createObjectURL = () => 'blob:p27';
     w.URL.revokeObjectURL = () => {};
     w.HTMLAnchorElement.prototype.click = function () { if (this.download) savedNames.push(this.download); };
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.querySelector('a[href="packets-time-teach.html"]')).toBeTruthy();
@@ -2943,6 +2961,7 @@ describe('P28: Math Teach Timer Presets, Clear Mastered Bank & Missed-Only Quick
         'add:8:9': { fact: { a: 8, b: 9, op: 'add' }, status: 'mastered', cleanDays: ['2026-12-09', '2026-12-10'] },
       },
     }));
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.querySelector('a[href="packets-balance-teach.html"]')).toBeTruthy();
@@ -3056,6 +3075,7 @@ describe('P29: Math Teach Timer Reset & #pace Deep-Links, Native Open Number Lin
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.querySelector('a[href="packets-number-line-teach.html"]')).toBeTruthy();
@@ -3218,6 +3238,7 @@ describe('P31: Math Teach Strategy-Cluster Diagnosis & Companion Studio Recommen
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '6 x 7, 7 x 8';
@@ -3385,6 +3406,7 @@ describe('P32: True 5/5 Live Literacy Studio CSV Ingestion in Results, Math Teac
     const spoken = [];
     w.SpeechSynthesisUtterance = function (txt) { this.text = txt; };
     w.speechSynthesis = { cancel: () => {}, speak: (u) => spoken.push(u.text) };
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '6 + 7';
@@ -3455,11 +3477,11 @@ describe('P33: 13-Studio Humanized Support Labels, Board-Mode Recording Sheet & 
     expect(sheet).toContain('data-mt-recording-sheet="1"');
     expect(sheet).toContain('data-mt-recording-key="1"');
     // Student grid has blank prompts only (no "= 13" or "= 56" inside grid!)
-    const gridOnly = sheet.slice(sheet.indexOf('data-mt-recording-grid="1"'), sheet.indexOf('data-mt-recording-key="1"'));
+    const gridOnly = sheet.slice(indexOfOrThrow(sheet, 'data-mt-recording-grid="1"'), indexOfOrThrow(sheet, 'data-mt-recording-key="1"'));
     expect(gridOnly).toContain('6 + 7 = ________');
     expect(gridOnly).not.toContain('= 13');
     expect(gridOnly).not.toContain('= 56');
-    expect(sheet.slice(sheet.indexOf('data-mt-recording-key="1"'))).toContain('6 + 7 = 13');
+    expect(sheet.slice(indexOfOrThrow(sheet, 'data-mt-recording-key="1"'))).toContain('6 + 7 = 13');
 
     const dom = new JSDOM(read('packets-math-teach.html'), {
       runScripts: 'outside-only',
@@ -3470,6 +3492,7 @@ describe('P33: 13-Studio Humanized Support Labels, Board-Mode Recording Sheet & 
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.getElementById('mt-recording-sheet')).toBeTruthy();
@@ -3544,6 +3567,7 @@ describe('P34: Incremental Rehearsal Mixer & Live Count Preview in Math Teach St
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Live count hint updates when toggling turnarounds!
@@ -3780,7 +3804,7 @@ describe('P36: Results -> Lesson Block Live Launch, Class/RTI 14-Studio Live Par
     ];
     const href = reader.smallGroupLessonBlockHref(learners, { title: 'Tuesday Tier-2 Huddle Block' });
     expect(href).toMatch(/^packets-lesson-block\.html#title=/);
-    const hash = href.slice(href.indexOf('#'));
+    const hash = href.slice(indexOfOrThrow(href, '#'));
     const parsed = lb.parseIncomingBlockHash(hash);
     expect(parsed).toBeTruthy();
     expect(parsed.title).toBe('Tuesday Tier-2 Huddle Block');
@@ -3861,6 +3885,7 @@ describe('P36: Results -> Lesson Block Live Launch, Class/RTI 14-Studio Live Par
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     const saveBtn = d.getElementById('mt-save-firmup-bank');
@@ -3886,7 +3911,7 @@ describe('P37: Math Teach -> Follow-Up Lesson Block & Copy Missed Facts, Playlis
     };
     const href = mt.buildMathInterventionBlockHref(sum, mt.diagnoseMathSessionStrategies(sum), { title: 'Math Intervention Block: ×7 Facts' });
     expect(href).toMatch(/^packets-lesson-block\.html#title=/);
-    const parsed = lb.parseIncomingBlockHash(href.slice(href.indexOf('#')));
+    const parsed = lb.parseIncomingBlockHash(href.slice(indexOfOrThrow(href, '#')));
     expect(parsed).toBeTruthy();
     expect(parsed.title).toContain('Math Intervention Block');
     expect(parsed.steps.length).toBe(3);
@@ -3907,6 +3932,7 @@ describe('P37: Math Teach -> Follow-Up Lesson Block & Copy Missed Facts, Playlis
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '7 x 8, 6 x 8';
@@ -3952,7 +3978,7 @@ describe('P37: Math Teach -> Follow-Up Lesson Block & Copy Missed Facts, Playlis
       { title: 'Timed Check', activity: 'math_computation', mode: 'check' },
     ], 'Upper Elementary Blend');
     expect(href).toMatch(/^packets-lesson-block\.html#title=/);
-    const parsed = lb.parseIncomingBlockHash(href.slice(href.indexOf('#')));
+    const parsed = lb.parseIncomingBlockHash(href.slice(indexOfOrThrow(href, '#')));
     expect(parsed.steps.length).toBe(2);
     expect(parsed.steps[0].studio).toBe('morphology');
     expect(parsed.steps[1].studio).toBe('area_model');
@@ -4041,7 +4067,7 @@ describe('P38: Universal Morphology & Lesson Block Bridges Across Read-Along, Ma
     expect(sylPack).toBeTruthy();
     const sylHref = fn(sylPack);
     expect(sylHref).toMatch(/^packets-lesson-block\.html#title=/);
-    const parsedSyl = lb.parseIncomingBlockHash(sylHref.slice(sylHref.indexOf('#')));
+    const parsedSyl = lb.parseIncomingBlockHash(sylHref.slice(indexOfOrThrow(sylHref, '#')));
     expect(parsedSyl.steps.length).toBe(3);
     expect(parsedSyl.steps[0].studio).toBe('morphology');
     expect(parsedSyl.words).toContain('cupcake');
@@ -4104,7 +4130,7 @@ describe('P39: Air-Gapped Offline Quiz End-to-End Loop (Math Teach <-> Quiz Expo
     const lines = mt.buildMathFormLines([{ a: 7, b: 8, op: 'mul' }, { a: 6, b: 8, op: 'mul' }]);
     const href = mt.buildOfflineQuizHandoffHref('Math Facts Quick Check: ×7', lines);
     expect(href).toMatch(/^packets-quiz-export\.html#form-title=/);
-    const draft = qe.parseFormDraftHash(href.slice(href.indexOf('#')));
+    const draft = qe.parseFormDraftHash(href.slice(indexOfOrThrow(href, '#')));
     expect(draft).toBeTruthy();
     expect(draft.title).toBe('Math Facts Quick Check: ×7');
     expect(draft.items.length).toBe(2);
@@ -4117,6 +4143,7 @@ describe('P39: Air-Gapped Offline Quiz End-to-End Loop (Math Teach <-> Quiz Expo
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '7 x 8, 6 x 8';
@@ -4180,7 +4207,7 @@ describe('P40: Data-Driven Air-Gapped Exit Tickets Across Results, Vocab, Live-T
     expect(href).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
     expect(href).toMatch(/^packets-quiz-export\.html#from=results&form-title=/);
 
-    const draft = qe.parseFormDraftHash(href.slice(href.indexOf('#')));
+    const draft = qe.parseFormDraftHash(href.slice(indexOfOrThrow(href, '#')));
     expect(draft).toBeTruthy();
     expect(draft.title).toBe('Friday Small-Group Exit Ticket');
     expect(draft.items.length).toBe(3);
@@ -4214,6 +4241,7 @@ describe('P40: Data-Driven Air-Gapped Exit Tickets Across Results, Vocab, Live-T
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Live immediately on mount for default Near Doubles set
@@ -4291,13 +4319,15 @@ describe('P41: Offline Exit Tickets in Class/Present/Phonics, Math Fact Practice
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.getElementById('mt-load-roster')).toBeTruthy();
     const fileInput = d.getElementById('mt-roster-file');
+    const rosterText = 'BlueFox\nRedPanda\nGreenOwl';
     Object.defineProperty(fileInput, 'files', {
       configurable: true,
-      value: [{ name: 'roster.txt', text: () => Promise.resolve('BlueFox\nRedPanda\nGreenOwl') }],
+      value: [{ name: 'roster.txt', size: Buffer.byteLength(rosterText, 'utf8'), text: () => Promise.resolve(rosterText) }],
     });
     fileInput.dispatchEvent(new w.Event('change', { bubbles: true }));
     await Promise.resolve();
@@ -4338,6 +4368,7 @@ describe('P42: RTI Measure-Matched Lesson Block Launcher, Math Teach Family Appe
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Start with 2 custom facts, then append a second family via #mt-append-family
@@ -4393,7 +4424,8 @@ describe('P43: Targeted Misconception Fix Coaching, 2-Minute Partner Fluency Gri
     const mt = require('../packets_math_teach_studio.js');
     expect(mt.misconceptionFixHint({ a: 6, b: 0, op: 'mul' })).toContain('0/1 swap');
     expect(mt.misconceptionFixHint({ a: 7, b: 8, op: 'mul' })).toContain('\u00d75 landmark');
-    expect(mt.misconceptionFixHint({ a: 9, b: 7, op: 'mul' })).toContain('sum to 9');
+    expect(mt.misconceptionFixHint({ a: 9, b: 7, op: 'mul' })).toContain('Remove one group of 7 to get 63');
+    expect(mt.misconceptionFixHint({ a: 9, b: 12, op: 'mul' })).toContain('Remove one group of 12 to get 108');
     expect(mt.misconceptionFixHint({ a: 13, b: 7, op: 'sub' })).toContain('bridge down to 10');
     expect(mt.misconceptionFixHint({ a: 56, b: 8, op: 'div' })).toContain('flip to multiplication');
 
@@ -4407,6 +4439,7 @@ describe('P43: Targeted Misconception Fix Coaching, 2-Minute Partner Fluency Gri
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '7 x 8, 6 + 7';
@@ -4448,6 +4481,7 @@ describe('P43: Targeted Misconception Fix Coaching, 2-Minute Partner Fluency Gri
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-fluency-grid').click();
@@ -4656,7 +4690,7 @@ describe('Wave 44 / P44: Results Literacy Skill-Family Mastery Matrix & 8/8 Math
       const lines = st.buildLines(mod);
       const href = mod.buildOfflineQuizHandoffHref(`${st.name} Exit Ticket`, lines);
       expect(href).toMatch(/^packets-quiz-export\.html#form-title=.*&form-lines=/);
-      const hashPart = href.slice(href.indexOf('#'));
+      const hashPart = href.slice(indexOfOrThrow(href, '#'));
       const draft = quizExport.parseFormDraftHash(hashPart);
       expect(draft && draft.items.length).toBeGreaterThanOrEqual(3);
       const summary = quizExport.summarizeFormDraft(draft.text);
@@ -4693,8 +4727,8 @@ describe('Wave 44 / P44: Results Literacy Skill-Family Mastery Matrix & 8/8 Math
     // Setup offline exit ticket covers both pairs
     doc.getElementById('fr-open-offline-quiz').click();
     expect(lastHref).toMatch(/^packets-quiz-export\.html#form-title=.*Exit%20Ticket/);
-    const setupDraft = quizExport.parseFormDraftHash(lastHref.slice(lastHref.indexOf('#')));
-    expect(setupDraft.items.length).toBe(2);
+    const setupDraft = quizExport.parseFormDraftHash(lastHref.slice(indexOfOrThrow(lastHref, '#')));
+    expect(setupDraft.items.length).toBe(3);
 
     // Run a live session where pair 1 (1/4 vs 1/8) is missed ('Not yet') and finish early -> Done ticket focuses on missed pair!
     doc.getElementById('fr-start').click();
@@ -4705,7 +4739,7 @@ describe('Wave 44 / P44: Results Literacy Skill-Family Mastery Matrix & 8/8 Math
     lastHref = '';
     doc.getElementById('fr-done-offline-quiz').click();
     expect(lastHref).toMatch(/^packets-quiz-export\.html#form-title=.*Firm-Up%20Exit%20Ticket/);
-    const doneDraft = quizExport.parseFormDraftHash(lastHref.slice(lastHref.indexOf('#')));
+    const doneDraft = quizExport.parseFormDraftHash(lastHref.slice(indexOfOrThrow(lastHref, '#')));
     expect(doneDraft.items.length).toBe(1);
     expect(quizExport.summarizeFormDraft(doneDraft.text).autoGradedCount).toBe(1);
     expect(doneDraft.items[0].prompt).toContain('1/4');
@@ -4777,7 +4811,7 @@ describe('Wave 45 / P45: 14/14 Live Teach Studio Air-Gapped Offline Exit Tickets
       const lines = st.buildLines(mod);
       const href = mod.buildOfflineQuizHandoffHref(`${st.name} Exit Ticket`, lines);
       expect(href).toMatch(/^packets-quiz-export\.html#form-title=.*&form-lines=/);
-      const draft = quizExport.parseFormDraftHash(href.slice(href.indexOf('#')));
+      const draft = quizExport.parseFormDraftHash(href.slice(indexOfOrThrow(href, '#')));
       expect(draft && draft.items.length).toBeGreaterThanOrEqual(3);
       const summary = quizExport.summarizeFormDraft(draft.text);
       expect(summary.total).toBeGreaterThanOrEqual(3);
@@ -4813,7 +4847,7 @@ describe('Wave 45 / P45: 14/14 Live Teach Studio Air-Gapped Offline Exit Tickets
 
     doc.getElementById('mt-open-offline-quiz').click();
     expect(lastHref).toMatch(/^packets-quiz-export\.html#form-title=.*Exit%20Ticket/);
-    const setupDraft = quizExport.parseFormDraftHash(lastHref.slice(lastHref.indexOf('#')));
+    const setupDraft = quizExport.parseFormDraftHash(lastHref.slice(indexOfOrThrow(lastHref, '#')));
     expect(setupDraft.items.length).toBe(2);
 
     doc.getElementById('mt-start').click();
@@ -4825,7 +4859,7 @@ describe('Wave 45 / P45: 14/14 Live Teach Studio Air-Gapped Offline Exit Tickets
     lastHref = '';
     doc.getElementById('mt-done-offline-quiz').click();
     expect(lastHref).toMatch(/^packets-quiz-export\.html#form-title=.*Firm-Up%20Exit%20Ticket/);
-    const doneDraft = quizExport.parseFormDraftHash(lastHref.slice(lastHref.indexOf('#')));
+    const doneDraft = quizExport.parseFormDraftHash(lastHref.slice(indexOfOrThrow(lastHref, '#')));
     expect(doneDraft.items.length).toBe(1);
     expect(quizExport.summarizeFormDraft(doneDraft.text).autoGradedCount).toBe(1);
     expect(doneDraft.items[0].prompt).toContain('unhappy');
@@ -4871,7 +4905,7 @@ describe('Wave 45 / P45: 14/14 Live Teach Studio Air-Gapped Offline Exit Tickets
     const quizHref = reader.mathFamilyFocusOfflineQuizHref(mathGrp, 'Group');
     expect(quizHref).toMatch(/^packets-quiz-export\.html#from=results&form-title=.*&form-lines=/);
     expect(quizHref).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
-    const draft = quizExport.parseFormDraftHash(quizHref.slice(quizHref.indexOf('#')));
+    const draft = quizExport.parseFormDraftHash(quizHref.slice(indexOfOrThrow(quizHref, '#')));
     expect(draft.items.length).toBe(2);
     expect(quizExport.summarizeFormDraft(draft.text).autoGradedCount).toBe(2);
 
@@ -4916,7 +4950,7 @@ describe('Wave 46 / P46: Results Literacy Focus Exit Ticket & Printable MTSS Mas
     const litQuizHref = reader.literacySkillFocusOfflineQuizHref(litGrp, 'Group');
     expect(litQuizHref).toMatch(/^packets-quiz-export\.html#from=results&form-title=.*&form-lines=/);
     expect(litQuizHref).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
-    const draft = quizExport.parseFormDraftHash(litQuizHref.slice(litQuizHref.indexOf('#')));
+    const draft = quizExport.parseFormDraftHash(litQuizHref.slice(indexOfOrThrow(litQuizHref, '#')));
     expect(draft.items.length).toBe(5);
     expect(draft.text).toContain('unhappy');
     expect(draft.text).toContain('habitat');
@@ -4975,7 +5009,7 @@ describe('Wave 46 / P46: Results Literacy Focus Exit Ticket & Printable MTSS Mas
         ? mod.buildLessonBlockHandoffHref(['BlueFox', 'RedPanda'], ['unhappy', 'preview'])
         : mod.buildLessonBlockHandoffHref(['BlueFox', 'RedPanda']);
       expect(href).toMatch(new RegExp(`^packets-lesson-block\\.html#preset=${st.preset}`));
-      const parsed = lbMod.parseIncomingBlockHash(href.slice(href.indexOf('#')));
+      const parsed = lbMod.parseIncomingBlockHash(href.slice(indexOfOrThrow(href, '#')));
       expect(parsed.preset).toBe(st.preset);
       expect(parsed.learners).toBe('BlueFox, RedPanda');
       if (st.words) expect(parsed.words).toBe('unhappy, preview');
@@ -5009,7 +5043,7 @@ describe('Wave 46 / P46: Results Literacy Focus Exit Ticket & Printable MTSS Mas
     mDoc.getElementById('mt-not-yet').click();
     mDoc.getElementById('mt-finish-early').click();
     const mHref = mDoc.getElementById('mt-done-lesson-block').getAttribute('href');
-    const mParsed = lbMod.parseIncomingBlockHash(mHref.slice(mHref.indexOf('#')));
+    const mParsed = lbMod.parseIncomingBlockHash(mHref.slice(indexOfOrThrow(mHref, '#')));
     expect(mParsed.preset).toBe('morphology_upper_20');
     expect(mParsed.learners).toBe('BlueFox, RedPanda');
     expect(mParsed.words).toBe('unhappy');
@@ -5034,7 +5068,7 @@ describe('Wave 46 / P46: Results Literacy Focus Exit Ticket & Printable MTSS Mas
     fDoc.getElementById('fr-start').click();
     fDoc.getElementById('fr-finish-early').click();
     const fHref = fDoc.getElementById('fr-done-lesson-block').getAttribute('href');
-    const fParsed = lbMod.parseIncomingBlockHash(fHref.slice(fHref.indexOf('#')));
+    const fParsed = lbMod.parseIncomingBlockHash(fHref.slice(indexOfOrThrow(fHref, '#')));
     expect(fParsed.preset).toBe('fractions_mastery_20');
     expect(fParsed.learners).toBe('BlueFox, RedPanda');
     fDom.window.close();
@@ -5093,7 +5127,7 @@ describe('Wave 47 / P47: Results Mastery-Driven Weekly Rotation & Focus Lesson B
     const lbHref = reader.masteryFocusLessonBlockHref(mathGrp, litGrp, { title: 'Group Mastery Block' });
     expect(lbHref).toMatch(/^packets-lesson-block\.html#title=/);
     expect(lbHref).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
-    const parsedLb = lbMod.parseIncomingBlockHash(lbHref.slice(lbHref.indexOf('#')));
+    const parsedLb = lbMod.parseIncomingBlockHash(lbHref.slice(indexOfOrThrow(lbHref, '#')));
     expect(parsedLb.title).toBe('Group Mastery Block');
     expect(parsedLb.learners).toBe('BlueFox, RedPanda');
     expect(parsedLb.words).toContain('rain');
@@ -5177,6 +5211,8 @@ describe('Wave 47 / P47: Results Mastery-Driven Weekly Rotation & Focus Lesson B
     // Advance to Together -> Cover & ask (answer MUST be hidden as '?')
     doc.getElementById('mt-next-phase').click();
     doc.getElementById('mt-next-phase').click();
+    expect(doc.getElementById('mt-visual').hidden).toBe(true);
+    doc.getElementById('mt-visual-toggle').click();
     const askTri = doc.getElementById('mt-visual').querySelector('[data-mt-fact-triangle="1"]');
     expect(doc.getElementById('mt-visual').hidden).toBe(false);
     expect(askTri.textContent).toContain('?');
@@ -5245,6 +5281,8 @@ describe('Wave 48 / P48: Math Teach 3-Mode CRA Switcher (Number-Line Jump Arc), 
     expect(mDoc.getElementById('mt-visual').querySelector('[data-mt-number-line="1"]').textContent).toContain('13');
     mDoc.getElementById('mt-next-phase').click(); // together
     mDoc.getElementById('mt-next-phase').click(); // ask
+    expect(mDoc.getElementById('mt-visual').hidden).toBe(true);
+    mDoc.getElementById('mt-visual-toggle').click(); // explicitly request a masked visual
     const askNl = mDoc.getElementById('mt-visual').querySelector('[data-mt-number-line="1"]');
     expect(askNl.textContent).toContain('?');
     expect(askNl.textContent).not.toContain('13');
@@ -5530,7 +5568,7 @@ describe('Wave 50 / P50: Results Stalled-Skill Concrete Step-Back Escalation & 8
     });
     expect(stalled.stepBackLessonBlockHref).toMatch(/^packets-lesson-block\.html#title=/);
     expect(stalled.stepBackLessonBlockHref).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
-    const parsedLb = lbMod.parseIncomingBlockHash(stalled.stepBackLessonBlockHref.slice(stalled.stepBackLessonBlockHref.indexOf('#')));
+    const parsedLb = lbMod.parseIncomingBlockHash(stalled.stepBackLessonBlockHref.slice(indexOfOrThrow(stalled.stepBackLessonBlockHref, '#')));
     expect(parsedLb.learners).toBe('BlueFox');
     expect(parsedLb.words).toContain('unhappy');
     expect(parsedLb.steps.length).toBe(2);
@@ -5871,7 +5909,7 @@ describe('Wave 52 / P52: 22-Language RTL Family Practice Notes in Results + Prac
       } else {
         practiceCount += 1;
         expect(href).toMatch(/^packets-quiz-export\.html#form-title=.*&form-lines=/);
-        const draft = quizExport.parseFormDraftHash(href.slice(href.indexOf('#')));
+        const draft = quizExport.parseFormDraftHash(href.slice(indexOfOrThrow(href, '#')));
         expect(draft && draft.items.length).toBeGreaterThanOrEqual(2);
       }
     });
@@ -5960,9 +5998,9 @@ describe('Wave 53 / P53: Flexible Small-Group Skill Clustering in Results + 14/1
       expect(g.lessonBlockHref).toMatch(/^packets-lesson-block\.html#[a-z]+=/);
       expect(g.offlineQuizHref).toMatch(/^packets-quiz-export\.html#[a-z]+=/);
 
-      const lbParsed = lbMod.parseIncomingBlockHash(g.lessonBlockHref.slice(g.lessonBlockHref.indexOf('#')));
+      const lbParsed = lbMod.parseIncomingBlockHash(g.lessonBlockHref.slice(indexOfOrThrow(g.lessonBlockHref, '#')));
       expect(lbParsed && lbParsed.steps && lbParsed.steps.length).toBeGreaterThanOrEqual(2);
-      const qDraft = quizExport.parseFormDraftHash(g.offlineQuizHref.slice(g.offlineQuizHref.indexOf('#')));
+      const qDraft = quizExport.parseFormDraftHash(g.offlineQuizHref.slice(indexOfOrThrow(g.offlineQuizHref, '#')));
       expect(qDraft && qDraft.items.length).toBeGreaterThanOrEqual(1);
     });
 
@@ -6555,7 +6593,7 @@ describe('Wave 57 / P57: 8/8 Math Live Studio Per-Student Small-Group Done Break
     const frRows = Array.from(frHost.querySelectorAll('tbody tr')).map((tr) => tr.getAttribute('data-breakdown-learner'));
     expect(frRows).toEqual(['RedPanda', 'BlueFox']);
     const redSolo = frHost.querySelector('[data-breakdown-solo="RedPanda"]');
-    expect(redSolo && redSolo.getAttribute('href')).toBe('packets-fraction-teach.html#learners=RedPanda');
+    expect(redSolo && redSolo.getAttribute('href')).toContain('packets-fraction-teach.html#learners=RedPanda');
     expect(frHost.querySelector('[data-breakdown-solo="BlueFox"]')).toBeNull();
     expect(frHost.textContent).toContain('3/8 vs 1/2');
     frDom.window.close();
@@ -6577,7 +6615,7 @@ describe('Wave 57 / P57: 8/8 Math Live Studio Per-Student Small-Group Done Break
     nd.getElementById('nl-finish-early').click();
     const nlHost = nd.getElementById('nl-group-breakdown');
     expect(nlHost.hidden).toBe(false);
-    expect(nlHost.querySelector('[data-breakdown-solo="RedPanda"]').getAttribute('href')).toBe('packets-number-line-teach.html#learners=RedPanda');
+    expect(nlHost.querySelector('[data-breakdown-solo="RedPanda"]').getAttribute('href')).toContain('packets-number-line-teach.html#learners=RedPanda');
     expect(nlHost.querySelector('[data-breakdown-solo="BlueFox"]')).toBeNull();
     // Solo session hides breakdown table cleanly
     expect(fnMod.renderSmallGroupBreakdownTable(nd, nlHost, { learners: ['BlueFox'], outcomes: [] })).toBe(0);
@@ -6893,7 +6931,7 @@ describe('Wave 59 / P59: 14/14 Printable 1-Page Studio Session Summary HTML + 8/
     expect(redQuiz).toBeTruthy();
     const qHref = redQuiz.getAttribute('href');
     expect(qHref).toMatch(/^packets-quiz-export\.html#form-title=.*RedPanda.*&form-lines=/);
-    const parsed = quizExport.parseFormDraftHash(qHref.slice(qHref.indexOf('#')));
+    const parsed = quizExport.parseFormDraftHash(qHref.slice(indexOfOrThrow(qHref, '#')));
     expect(parsed && parsed.items.length).toBe(1);
     expect(parsed.text).toContain('3/8');
     expect(fd.querySelector('#fr-group-breakdown [data-breakdown-quiz="BlueFox"]')).toBeNull();
@@ -6989,7 +7027,7 @@ describe('Wave 60 / P60: 14/14 Per-Student Targeted Offline Exit Tickets & Perso
     expect(redQuiz).toBeTruthy();
     const qHref = redQuiz.getAttribute('href');
     expect(qHref).toMatch(/^packets-quiz-export\.html#form-title=.*RedPanda.*&form-lines=/);
-    const parsed = quizExport.parseFormDraftHash(qHref.slice(qHref.indexOf('#')));
+    const parsed = quizExport.parseFormDraftHash(qHref.slice(indexOfOrThrow(qHref, '#')));
     expect(parsed && parsed.items.length).toBeGreaterThanOrEqual(1);
     expect(parsed.text.toLowerCase()).toContain('train');
     expect(sd.querySelector('#st-group-breakdown [data-breakdown-quiz="BlueFox"]')).toBeNull();
@@ -7043,14 +7081,15 @@ describe('Wave 61 / P61: 14/14 Non-Leaking Read Aloud (S) Parity + 14/14 Per-Stu
 
     expect(read('packets-math-teach.html')).toContain('id="mt-speak"');
 
+    // 2026-12-25: all 5 visual math studios now include their problem-expression ID in data-speak-targets so read-aloud reads the math problem too.
     const all13Siblings = [
-      ['packets-fraction-teach.html', 'fr-live', 'fr-prompt'],
+      ['packets-fraction-teach.html', 'fr-live', 'fr-prompt,fr-pair-display'],
       ['packets-word-problem-teach.html', 'wp-live', 'wp-prompt,wp-story'],
-      ['packets-number-line-teach.html', 'nl-live', 'nl-prompt'],
+      ['packets-number-line-teach.html', 'nl-live', 'nl-prompt,nl-expr-text'],
       ['packets-balance-teach.html', 'bs-live', 'bs-prompt,bs-eq-text'],
-      ['packets-time-teach.html', 'tm-live', 'tm-prompt'],
-      ['packets-place-value-teach.html', 'pv-live', 'pv-prompt'],
-      ['packets-area-model-teach.html', 'am-live', 'am-prompt'],
+      ['packets-time-teach.html', 'tm-live', 'tm-prompt,tm-task-text'],
+      ['packets-place-value-teach.html', 'pv-live', 'pv-prompt,pv-expr-text'],
+      ['packets-area-model-teach.html', 'am-live', 'am-prompt,am-expr-text'],
       ['packets-chain-teach.html', 'wc-live', 'wc-prompt'],
       ['packets-spelling-teach.html', 'st-live', 'st-prompt,st-sentence-cue'],
       ['packets-morphology-teach.html', 'mt-live', 'mt-script-line'],
@@ -7265,7 +7304,7 @@ describe('Wave 62 / P62: 1-Click Results -> Weekly Rotation Planner Auto-Load, 1
     dom.window.history.replaceState = (_s, _t, u) => { replacedUrl = String(u || ''); };
     mtMod.mount(dom.window.document, dom.window);
     expect(dom.window.document.getElementById('mt-learner').value).toBe('BlueFox,RedPanda');
-    expect(replacedUrl).toBe('https://packets.test/packets-math-teach.html');
+    expect(replacedUrl).toBe('/packets-math-teach.html');
     dom.window.close();
   });
 

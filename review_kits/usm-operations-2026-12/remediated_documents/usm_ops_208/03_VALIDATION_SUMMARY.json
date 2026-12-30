@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_208",
+  "title": "USM Job & Internship Board: How to Post a Job, Internship, or Volunteer Experience",
+  "office": "USM Career & Employment Hub",
+  "pages": 4,
+  "sourceUrl": "https://usm.maine.edu/career-employment-hub/wp-content/uploads/sites/241/2022/07/Employer_USMJobBoard_HowToPost.pdf",
+  "source_url": "https://usm.maine.edu/career-employment-hub/wp-content/uploads/sites/241/2022/07/Employer_USMJobBoard_HowToPost.pdf",
+  "baseline_failed": 99,
+  "rebuild_failed": 0,
+  "rebuild_passed": 10118,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-19T04:32:31.282Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 2660,
+    "failedChecks": 99,
+    "passedRules": 1721,
+    "failedRules": 6
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 10118,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 32,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 32,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

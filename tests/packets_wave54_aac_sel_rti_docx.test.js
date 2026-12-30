@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
@@ -536,7 +537,7 @@ describe('Wave 54 Task 3: Literacy CBM 2-Page Examiner Sheet DOCX Builder (NWF, 
 
       // Page 1 vs Page 2 separated cleanly by <w:br w:type="page"/>
       const breakToken = '<w:br w:type="page"/>';
-      const splitIdx = docXml.indexOf(breakToken);
+      const splitIdx = indexOfOrThrow(docXml, breakToken);
       expect(splitIdx).toBeGreaterThan(0);
       const page1 = docXml.slice(0, splitIdx);
       const page2 = docXml.slice(splitIdx + breakToken.length);

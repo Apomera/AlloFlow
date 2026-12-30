@@ -395,6 +395,19 @@
     "listen_report": "🔊 Listen",
     "sr_report_downloaded": "Cook report downloaded as text.",
     "download_cook_report": "⬇ Download .txt",
-    "jump_to_lab": "Or jump directly to a hands-on lab"
+    "jump_to_lab": "Or jump directly to a hands-on lab",
+    "study_2d": "2D top view",
+    "study_3d": "3D cutting board",
+    "study_compare": "Compare",
+    "study_views": "Knife cut geometry views",
+    "study_leg_cut": "Cut pieces",
+    "study_leg_board": "End-grain board",
+    "a11y_f_c_vt": "{f}°F ({c}°C)",
+    "a11y_cook_again_aria": "Cook again: {name}",
+    "a11y_start_cook_aria": "Start cooking: {name}",
+    "a11y_trace_aria": "{lead} Pan peaked at {peak}{time}",
+    "a11y_trace_live": "Live temperature trace.",
+    "a11y_trace_cook": "Pan and food internal temperature over the cook.",
+    "a11y_trace_time": " over {dur} of cook time."
   }
 }

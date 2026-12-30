@@ -33,8 +33,8 @@ globalThis.__nativeLearningApi = {
 };`;
   // The helpers word their labels through the module's own translator shim (top of the file): bring the real one into scope.
   const shimStart = indexOfOrThrow(source, 'var _alloE2PropT = null;', { file: 'test_prep_hub_source.jsx', label: '_alloE2PropT' });
-  const shimFn = indexOfOrThrow(source, 'function _alloE2T(key, fallback, params) {', { from: shimStart, file: 'test_prep_hub_source.jsx', label: '_alloE2T' });
-  const shimEnd = indexOfOrThrow(source, '\n}\n', { from: shimFn, file: 'test_prep_hub_source.jsx', label: '_alloE2T end' });
+  const shimFn = indexOfOrThrow(source, 'function _alloE2Plural(', { from: shimStart, file: 'test_prep_hub_source.jsx', label: '_alloE2Plural' });
+  const shimEnd = indexOfOrThrow(source, '\n}\n', { from: shimFn, file: 'test_prep_hub_source.jsx', label: '_alloE2Plural end' });
   const shim = source.slice(shimStart, shimEnd + 3);
   const compiled = transformSync(shim + body + expose, {
     babelrc: false,

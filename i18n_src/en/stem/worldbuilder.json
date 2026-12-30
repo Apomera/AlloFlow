@@ -182,7 +182,16 @@
     "preset_brink": "🔥 Brink of Collapse",
     "quick_presets": "Presets:",
     "studio_badge": "Arts · Literary RPG",
-    "craft_sparks": "✨ Craft sparks:"
+    "craft_sparks": "✨ Craft sparks:",
+    "scene_built": "Structures here: {value1}",
+    "scene_art": "Illustration",
+    "scene_view": "3D scene",
+    "scene_travel": "Go to map",
+    "scene_write": "Write",
+    "landscape_view": "3D landscape",
+    "stress_chart": "Stress chart",
+    "how_to_read_the_model": "How to read the model",
+    "landscape_key": "The terrain follows the biome. Population changes the size of the settlement. Technology shapes the buildings, and conflict and government stability influence the outposts. These are story cues. Use the stress chart and readings for the model values."
   },
   "worldBuilder": {
     "rubric_title": "5-Signal Prose Craft Rubric",
@@ -307,6 +316,7 @@
     "mode_ai_enhanced": "✨ AI + Rubric Mode",
     "mode_local_rubric": "⚙️ Offline Rubric Mode",
     "mode_offline_ready": "⚙️ Offline Literary Engine",
+    "room_illustration_alt": "{value1} illustration",
     "studio_mode_aria": "WriteCraft workspace mode",
     "mode_active_world": "🗺️ Adventure · {value1}",
     "mode_worlds_rpg": "🗺️ Literary RPG & Worlds",
@@ -317,7 +327,6 @@
     "safety_banner_return": "Return to World Builder",
     "character_portrait_alt": "{value1} portrait",
     "character_default": "Character",
-    "room_illustration_alt": "{value1} illustration",
     "harmony_meter_aria": "Community harmony",
     "read_room_aloud_aria": "Read location description aloud",
     "world_map_aria": "Map of {value1}. You are at {value2}.",

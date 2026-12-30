@@ -8,21 +8,16 @@
 // `// end _htmlToDocxSpec` — keep both intact in the source.
 
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const src = readFileSync(resolve(process.cwd(), 'view_pdf_audit_source.jsx'), 'utf8');
-const start = src.indexOf('function _htmlToDocxSpec(html) {');
-// fromIndex=start: the descriptive comment above the function also mentions
-// the end marker, so search only past the function start.
-const end = src.indexOf('// end _htmlToDocxSpec', start);
-if (start === -1 || end === -1) throw new Error('extraction markers for _htmlToDocxSpec missing');
-const fnSrc = src.slice(start, end);
+// sliceBetween searches past the function start, skipping the descriptive comment above it.
+const fnSrc = sliceBetween(src, 'function _htmlToDocxSpec(html) {', '// end _htmlToDocxSpec', { file: 'view_pdf_audit_source.jsx', label: '_htmlToDocxSpec' });
 // vitest runs these suites under jsdom, so DOMParser is the real one.
-const ordinalsStart = src.indexOf('function _alloListOrdinals(list, items) {');
-const ordinalsEnd = src.indexOf('function _alloPrefixPlainListNumbers(', ordinalsStart);
-if (ordinalsStart === -1 || ordinalsEnd < ordinalsStart) throw new Error('missing HTML list numbering helper');
-const _htmlToDocxSpec = new Function(src.slice(ordinalsStart, ordinalsEnd) + fnSrc + '; return _htmlToDocxSpec;')();
+const ordinalsSrc = sliceBetween(src, 'function _alloListOrdinals(list, items) {', 'function _alloPrefixPlainListNumbers(', { file: 'view_pdf_audit_source.jsx', label: '_alloListOrdinals' });
+const _htmlToDocxSpec = new Function(ordinalsSrc + fnSrc + '; return _htmlToDocxSpec;')();
 
 const wrap = (body, attrs) => `<!DOCTYPE html><html ${attrs || 'lang="en"'}><head><title>Test Doc</title></head><body>${body}</body></html>`;
 

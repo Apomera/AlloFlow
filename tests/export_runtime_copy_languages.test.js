@@ -4,6 +4,7 @@
 // en/es/fr/pt/ar/zh catalog in doc_pipeline_source.jsx. Uses the real
 // generateFullPackHTML.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -18,9 +19,7 @@ let pipeline;
 let loadPlugin;
 
 function inlineEnglish() {
-  const a = pipelineSource.indexOf('const _runtimeCopyCatalog = ') + 'const _runtimeCopyCatalog = '.length;
-  const b = pipelineSource.indexOf('\n      const _runtimeLanguage', a);
-  return new Function('return ' + pipelineSource.slice(a, b).trim().replace(/;$/, ''))().en;
+  return new Function('return ' + sliceBetween(pipelineSource, 'const _runtimeCopyCatalog = ', '\n      const _runtimeLanguage').slice('const _runtimeCopyCatalog = '.length).trim().replace(/;$/, ''))().en;
 }
 function catalogFromModule() {
   const win = {};
@@ -93,6 +92,32 @@ describe('the exported page', () => {
     expect(copyFor('Spanish').copy.saveMyWork).toBe('Guardar mi trabajo');
     // Languages without a translation stay English.
     expect(copyFor('Acholi').copy.saveMyWork).toBe('Save my work');
+  });
+
+  it('keeps localized file instructions when an encrypted mailbox destination is withdrawn', () => {
+    const real = window.AlloModules.ExportRuntimeCopy;
+    const fallback = 'Guji "Kaydi" si aad u kaydiso faylkaaga.';
+    try {
+      state.leveledTextLanguage = 'Somali';
+      window.AlloModules.ExportRuntimeCopy = { catalog: { so: { ...catalogFromModule().so, encryptedFileDescription: fallback } } };
+      const delivery = { url: 'https://example.invalid/submit', id: 'PK-11111111-1111-4111-8111-111111111111', k: 'test' };
+      for (const target of [delivery, null]) {
+        const html = pipeline.generateFullPackHTML([{ type: 'simplified', id: 'r1', title: 'Reading', data: 'Text' }], 'Lesson', false, {},
+          { classPublicJwk: {}, mailboxSubmitTarget: target });
+        const dom = new JSDOM(html);
+        try {
+          const hint = dom.window.document.querySelector('#alloflow-save-cta p[data-allo-file-description]');
+          expect(hint?.dataset.alloFileDescription).toBe(fallback);
+          const scripts = [...dom.window.document.scripts].filter(node => !node.src && (!node.type || node.type === 'text/javascript'));
+          expect(scripts.some(node => node.textContent.includes('mailboxDelivered'))).toBe(true);
+          for (const node of scripts) expect(() => new Function(node.textContent)).not.toThrow();
+          expect(hint.textContent).toBe(target ? catalogFromModule().so.encryptedMailboxDescription : fallback);
+        } finally { dom.window.close(); }
+      }
+    } finally {
+      delete state.leveledTextLanguage;
+      window.AlloModules.ExportRuntimeCopy = real;
+    }
   });
 
   it('ignores a loaded entry that carries markup', () => {

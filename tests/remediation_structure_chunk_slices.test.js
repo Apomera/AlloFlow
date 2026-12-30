@@ -1,6 +1,7 @@
 // Long-document structure chunks send only their own pages (2026-11-29). Each chunk used to upload the
 // whole PDF and ask for three pages of it; on the MCP image lane every chunk carried every page image.
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -9,9 +10,8 @@ const PDFLib = require('../desktop/web-app/public/runtime_assets/document/pdf-li
 const Driver = require('../desktop/mcp/remediation_headless_driver.cjs');
 
 const SRC = fs.readFileSync(process.env.ALLO_PIPELINE_SOURCE || path.resolve('doc_pipeline_source.jsx'), 'utf8');
-const start = SRC.indexOf('let _t2SliceSource = null;');
-const end = SRC.indexOf('// Run ALL JSON extraction chunks in PARALLEL', start);
-if (start < 0 || end < start) throw Error('Missing production structure-slice helper');
+const start = indexOfOrThrow(SRC, 'let _t2SliceSource = null;', { file: 'doc_pipeline_source.jsx' });
+const end = indexOfOrThrow(SRC, '// Run ALL JSON extraction chunks in PARALLEL', { from: start, file: 'doc_pipeline_source.jsx' });
 const toBase64 = bytes => Buffer.from(bytes).toString('base64');
 const fromBase64 = text => new Uint8Array(Buffer.from(text, 'base64'));
 function slicer({ base64, mime = 'application/pdf', chunks = 3, lib = PDFLib, logs = [] }) {

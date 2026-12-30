@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; script-src 'self'; style-src 'self'; media-src data:; img-src 'self'; worker-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#124b49">
+  <title>Teaching kit · AlloFlow Packets</title>
+  <link rel="stylesheet" href="kit.css">
+  <link rel="icon" href="program/packets-mark.svg" type="image/svg+xml">
+  <link rel="manifest" href="kit.webmanifest">
+  <script defer src="kit-inventory.js"></script>
+  <script defer src="kit-store.js"></script>
+  <script defer src="kit-data.js"></script>
+  <script defer src="kit.js"></script>
+</head>
+<body>
+  <a href="#lessons" class="skip">Skip to teaching tools</a>
+  <header>
+    <div class="wrap brand"><img src="program/packets-mark.svg" width="34" height="34" alt="">AlloFlow Packets</div>
+  </header>
+  <main class="wrap">
+    <h1>Teaching kit</h1>
+    <p class="intro">Prepare reading and math lessons, open returned work and choose the next activity.</p>
+    <section class="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">Before you go offline</h2>
+      <p id="status" role="status">Checking the kit…</p>
+      <noscript>This kit needs JavaScript. Ask your school for help opening it in a browser.</noscript>
+      <p id="problem" role="alert" hidden></p>
+      <p id="size"></p>
+      <div id="folder" hidden>
+        <p>Keep <strong>Start here.html</strong> and the program folder together. Open the extracted copy in a browser, outside the ZIP. Choose the extracted folder to check its files on this computer.</p>
+        <label for="folder-input">Choose the teaching kit folder</label>
+        <input type="file" webkitdirectory multiple id="folder-input" aria-describedby="folder-note">
+        <p class="hint" id="folder-note">Choose only the reusable kit. Your browser may call this an upload. The check reads listed kit files locally and sends nothing.</p>
+      </div>
+      <div id="tablet" hidden>
+        <p>Use your school’s secure link. If you plan to open this from the home screen, add it there first, then open that icon and finish setup inside it.</p>
+        <p id="capacity"></p>
+        <p id="pending" hidden></p>
+        <div class="actions">
+          <button id="check" type="button">Check available version</button>
+          <button id="install" class="primary" type="button" hidden>Prepare offline</button>
+          <button id="verify" type="button" hidden>Check saved files</button>
+          <button id="rollback" type="button" hidden>Use previous version</button>
+          <button id="cancel" type="button" hidden>Discard incomplete download</button>
+        </div>
+        <ol>
+          <li>Keep this page open while the materials download.</li>
+          <li>Disconnect from all networks, close the kit and reopen it from the same icon or browser. Select <strong>Check saved files</strong>.</li>
+          <li>Open Comprehension, Math practice and Add up results below. Return here after each check.</li>
+        </ol>
+        <p id="checked"></p>
+        <p class="hint">If your browser removes the tools, reconnect to your school, prepare them again and reopen your separately saved teacher file.</p>
+      </div>
+      <div id="meter" hidden>
+        <label for="progress" id="progress-text">Checking files</label>
+        <progress id="progress"></progress>
+      </div>
+      <details id="details" hidden>
+        <summary id="missing-count">Missing materials</summary>
+        <ul id="missing"></ul>
+      </details>
+      <div class="actions">
+        <button id="copy-report" type="button">Copy readiness report</button>
+      </div>
+      <p id="report-status" class="hint" role="status"></p>
+      <textarea id="report-fallback" rows="6" readonly hidden aria-label="Offline readiness report text"></textarea>
+    </section>
+    <section id="lessons" tabindex="-1" aria-labelledby="tools-title">
+      <h2 id="tools-title">Teach and review</h2>
+      <div class="tiles">
+        <article>
+          <h3>Reading</h3>
+          <a href="program/packets-comprehension.html">Comprehension</a>
+          <a href="program/packets-reading-plan.html">Reading plans</a>
+          <a href="program/packets-pathway.html">Guided Reading</a>
+          <a href="program/packets-grammar.html">Grammar and syntax</a>
+          <a href="program/packets-morphology.html">Word study</a>
+          <a href="program/packets-maze.html">Maze</a>
+        </article>
+        <article>
+          <h3>Math</h3>
+          <a href="program/packets-math-practice.html">Math practice</a>
+          <a href="program/packets-math-teach.html">Teach math</a>
+          <a href="program/packets-math-routines.html">Math routines</a>
+          <a href="program/packets-math-pathway.html">Math pathway</a>
+          <a href="program/packets-manipulatives.html">Manipulatives</a>
+        </article>
+        <article>
+          <h3>Class and returns</h3>
+          <a href="program/packets-results.html">Add up results</a>
+          <a href="program/packets-class.html">Prepare a class activity</a>
+          <a href="program/packets-open.html">Open a student activity</a>
+          <a href="program/packets-verify.html">Check a file</a>
+          <a href="program/packets-qr.html">Collect results by QR</a>
+        </article>
+      </div>
+      <details>
+        <summary>More teaching tools</summary>
+        <nav class="more" id="more" aria-label="Additional offline teaching tools"></nav>
+      </details>
+      <p>Keep your review open when making the next activity. If a new tab or temporary browser storage is blocked, choose <strong>Save follow-up draft</strong>, then <strong>Open draft</strong> in the editor.</p>
+    </section>
+    <section aria-labelledby="audio-title">
+      <h2 id="audio-title">Try the sound</h2>
+      <p>Check a recorded reading sentence and the device voice before sharing. Included materials cover reading passages, word sounds, grammar and guided lessons. Your own text and some other activities need a voice installed on the device.</p>
+      <div class="actions">
+        <button id="sample" type="button">Load a reading sample</button>
+        <button id="voice" type="button">Try a device voice</button>
+      </div>
+      <audio controls id="clip" hidden aria-label="Recorded reading sentence"></audio>
+      <p id="sound" role="status"></p>
+      <p class="hint">If the recording or voice is unavailable, try a different included passage, provide a recording, or print the text and read it together. Check the actual student copy on the learner’s device.</p>
+    </section>
+    <section aria-labelledby="private-title" class="privacy">
+      <h2 id="private-title">Keep class files separate</h2>
+      <p>Save your private teacher file, drafts and returned work in an approved folder outside the kit. Bring them separately when changing devices. Give each learner only their own activity.</p>
+      <p>Share the unchanged kit with colleagues. Check a new folder or tablet version before setting the previous one aside.</p>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="program/School-guide.txt">Reading guide</a>
+    <a href="program/Scoring-notes.txt">Scoring notes</a>
+    <a href="program/License.txt">License and source terms</a>
+    <a href="program/Third-party.txt">Third-party credits</a>
+  </footer>
+</body>
+</html>

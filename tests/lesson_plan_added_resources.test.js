@@ -1,6 +1,7 @@
 // Resources made after a lesson plan: listed under the matching phase, with Open
 // and "Make an updated plan". Derived on render; the plan's own data never changes.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -219,8 +220,8 @@ describe('"Keep as-is"', () => {
 
 describe('host wiring', () => {
   const shell = readFileSync('AlloFlowANTI.txt', 'utf8');
-  const mountAt = shell.indexOf("activeView === 'lesson-plan' && generatedContent?.data && window.AlloModules && window.AlloModules.LessonPlanView");
-  const block = shell.slice(mountAt, shell.indexOf('BilingualFieldRenderer', mountAt));
+  const mountAt = indexOfOrThrow(shell, "activeView === 'lesson-plan' && generatedContent?.data && window.AlloModules && window.AlloModules.LessonPlanView", { file: 'AlloFlowANTI.txt' });
+  const block = sliceBetween(shell, "activeView === 'lesson-plan' && generatedContent?.data && window.AlloModules && window.AlloModules.LessonPlanView", 'BilingualFieldRenderer', { file: 'AlloFlowANTI.txt' });
   it('passes a teacher-only update that makes a new plan, plus the active unit and busy state', () => {
     expect(mountAt).toBeGreaterThan(0);
     expect(block).toContain('onUpdateLessonPlan: isTeacherMode && !isIndependentMode && !isParentMode ? () => handleGenerateLessonPlan(true) : null');

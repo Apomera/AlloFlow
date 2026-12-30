@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { presentCopies } from './helpers/build_mirrors.js';
@@ -20,9 +21,9 @@ const builds = presentCopies([
 const actionsStart = source.indexOf('<div className="builder-workspace-actions">');
 const menuStart = source.indexOf('<details id="builder-export-menu"');
 const header = source.slice(actionsStart, menuStart);
-const menu = source.slice(menuStart, source.indexOf('</details>', menuStart));
+const menu = source.slice(menuStart, indexOfOrThrow(source, '</details>', { from: menuStart }));
 const choicesStart = source.indexOf('const exportFormatChoices = [');
-const switchCode = source.slice(choicesStart, source.indexOf('const brandProfiles', choicesStart));
+const switchCode = source.slice(choicesStart, indexOfOrThrow(source, 'const brandProfiles', { from: choicesStart }));
 
 describe('Document Builder header format switch', () => {
   it('offers the four formats as one radio group, without Worksheet for a remediated document', () => {
@@ -53,7 +54,7 @@ describe('Document Builder header format switch', () => {
   it('shows the header copy when wide and the menu copy when narrow', () => {
     expect(source).toContain('.allo-docsuite .builder-format-switch-header { display:none; }');
     expect(source).toContain('.allo-docsuite .builder-format-switch-menu { display:flex; flex-wrap:wrap; }');
-    const wide = source.slice(source.indexOf('.allo-docsuite .builder-format-switch-menu { display:flex'));
+    const wide = source.slice(indexOfOrThrow(source, '.allo-docsuite .builder-format-switch-menu { display:flex'));
     expect(wide).toContain('.allo-docsuite .builder-format-switch-header { display:inline-flex; }');
     expect(wide).toContain('.allo-docsuite .builder-format-switch-menu { display:none; }');
   });

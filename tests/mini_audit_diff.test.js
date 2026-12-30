@@ -7,6 +7,7 @@
 // (so 'no-change' means "axe can't see a difference", which may be a semantic fix).
 
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -107,10 +108,10 @@ describe('anti-drift: the mini-audit is wired into the manual paths + UI', () =>
   });
 
   it('shares one neutralized iframe across paired axe + Equal Access runs via _withSharedAuditFrame', async () => {
-    const startAxe = src.indexOf('  const runAxeAudit = async (htmlContent) => {');
-    const endAxe = src.indexOf('  // ── DOMPurify (lazy-loaded)', startAxe);
-    const startEa = src.indexOf('  const runEqualAccessAudit = async (htmlContent) => {');
-    const endEa = src.indexOf('  // ── Deterministic color-contrast fixer', startEa);
+    const startAxe = indexOfOrThrow(src, '  const runAxeAudit = async (htmlContent) => {');
+    const endAxe = indexOfOrThrow(src, '  // ── DOMPurify (lazy-loaded)', { from: startAxe });
+    const startEa = indexOfOrThrow(src, '  const runEqualAccessAudit = async (htmlContent) => {');
+    const endEa = indexOfOrThrow(src, '  // ── Deterministic color-contrast fixer', { from: startEa });
     expect(startAxe).toBeGreaterThan(0);
     expect(endAxe).toBeGreaterThan(startAxe);
     expect(startEa).toBeGreaterThan(0);

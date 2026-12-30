@@ -8,6 +8,17 @@
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-watercycle-hc-extra-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-watercycle-hc-extra-css';
+    st.textContent =
+      '.theme-contrast [data-stem-tool-shell="waterCycle"] .wc-mode-bar.wc-five-mode-bar .wc-mode-tab[aria-pressed=true]{background:#000!important;background-color:#000!important;color:#ffff00!important;border:2px solid #ffff00!important}' +
+      '.theme-contrast [data-stem-tool-shell="waterCycle"] .wc-mode-bar.wc-five-mode-bar .wc-mode-tab[aria-pressed=true] :is(strong,small,span){color:#ffff00!important;-webkit-text-fill-color:#ffff00!important}' +
+      '.theme-contrast [data-stem-tool-shell="waterCycle"] :is(.wc-thermal-layer-inspector,.wc-thermal-layer-inspector *,.wc-storm-navigator,.wc-storm-navigator *,.wc-storm-ground,.wc-storm-ground *,.wc-storm-moments,.wc-storm-moments *):not(:empty):not(svg,svg *,canvas,video,iframe,object){background-color:#000!important;background-image:none!important;color:#ffff00!important;border-color:#ffff00!important}' +
+      '.theme-contrast [data-stem-tool-shell="waterCycle"] .wc-storm-moments a:not(#hc-s):not(#hc-s){color:#7dd3fc!important;text-decoration:underline!important}';
+    document.head.appendChild(st);
+  })();
 (function() {
   if (typeof document === 'undefined') return;
   if (document.getElementById('allo-stem-motion-reduce-css')) return;
@@ -828,7 +839,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
       '.dark .wc-brief-title{color:#f8fafc}.dark .wc-brief-copy{color:#cbd5e1}.dark .wc-metric{background:rgba(15,23,42,.72);border-color:rgba(56,189,248,.22)}.dark .wc-metric strong{color:#f8fafc}.dark .wc-metric span{color:#94a3b8}',
       '.wc-precip-lab{width:100%;max-width:65rem;padding:14px;border:1px solid rgba(14,165,233,.28);border-radius:18px;background:linear-gradient(145deg,rgba(248,250,252,.98),rgba(224,242,254,.82));box-shadow:0 18px 42px rgba(15,23,42,.12);color:#1e293b}',
       '.wc-precip-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:11px}.wc-precip-head-copy{min-width:0;flex:1}.wc-precip-kicker{display:block;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#0369a1}.wc-precip-head h3{margin:2px 0 0;font-size:18px;font-weight:900;line-height:1.2;color:#0f172a}.wc-precip-head p{max-width:680px;margin:4px 0 0;font-size:11px;line-height:1.45;color:#475569}.wc-precip-head-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.wc-precip-btn{min-height:38px;padding:6px 9px;border:1px solid rgba(14,165,233,.3);border-radius:8px;background:rgba(255,255,255,.82);color:#075985;font-size:11px;font-weight:900}.wc-precip-btn:hover{background:#fff;box-shadow:0 5px 12px rgba(14,165,233,.14)}.wc-precip-btn.is-primary{border-color:#0369a1;background:#0369a1;color:#fff}.wc-precip-btn.is-primary:hover{background:#075985}.wc-precip-btn:focus-visible,.wc-precip-lab input:focus-visible,.wc-precip-lab select:focus-visible,.wc-precip-lab textarea:focus-visible,.wc-precip-lab summary:focus-visible{outline:3px solid #facc15;outline-offset:2px}',
-      '.wc-precip-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.9fr);gap:12px;align-items:start}.wc-precip-visual{min-width:0}.wc-precip-chamber{position:relative;overflow:hidden;border:1px solid rgba(125,211,252,.42);border-radius:15px;background:#082f49;box-shadow:0 16px 34px rgba(2,6,23,.24)}.wc-precip-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:260px;background:#082f49}.wc-precip-canvas-dock{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid rgba(186,230,253,.3);border-radius:10px;background:rgba(4,26,43,.86);color:#e0f2fe;backdrop-filter:blur(8px)}.wc-precip-canvas-dock span,.wc-precip-canvas-dock strong{display:block}.wc-precip-canvas-dock span{font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#7dd3fc}.wc-precip-canvas-dock strong{margin-top:1px;font-size:12px;line-height:1.2;color:#fff}.wc-precip-pause{flex:0 0 auto;min-height:38px;padding:5px 8px;border:1px solid rgba(125,211,252,.4);border-radius:7px;background:#075985;color:#fff;font-size:10px;font-weight:900}.wc-precip-pause[aria-pressed="true"]{background:#e0f2fe;color:#075985}',
+      '.wc-precip-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(min(100%,270px),.9fr);gap:12px;align-items:start}.wc-precip-visual{min-width:0}.wc-precip-chamber{position:relative;overflow:hidden;border:1px solid rgba(125,211,252,.42);border-radius:15px;background:#082f49;box-shadow:0 16px 34px rgba(2,6,23,.24)}.wc-precip-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;min-height:260px;background:#082f49}.wc-precip-canvas-dock{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid rgba(186,230,253,.3);border-radius:10px;background:rgba(4,26,43,.86);color:#e0f2fe;backdrop-filter:blur(8px)}.wc-precip-canvas-dock span,.wc-precip-canvas-dock strong{display:block}.wc-precip-canvas-dock span{font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#7dd3fc}.wc-precip-canvas-dock strong{margin-top:1px;font-size:12px;line-height:1.2;color:#fff}.wc-precip-pause{flex:0 0 auto;min-height:38px;padding:5px 8px;border:1px solid rgba(125,211,252,.4);border-radius:7px;background:#075985;color:#fff;font-size:10px;font-weight:900}.wc-precip-pause[aria-pressed="true"]{background:#e0f2fe;color:#075985}',
       '.wc-precip-result{margin-top:9px;padding:10px 11px;border:1px solid rgba(14,165,233,.24);border-left:4px solid #0ea5e9;border-radius:11px;background:rgba(255,255,255,.78)}.wc-precip-result-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}.wc-precip-result-label{font-size:15px;font-weight:900;color:#0f172a}.wc-precip-result-badge{padding:4px 6px;border-radius:6px;background:#e0f2fe;color:#075985;font-size:9px;font-weight:900;letter-spacing:.07em;text-transform:uppercase}.wc-precip-result p{margin:4px 0 0;font-size:11px;line-height:1.4;color:#475569}.wc-precip-causal{margin-top:6px;padding-top:6px;border-top:1px solid rgba(14,165,233,.16);font-size:10px!important;color:#075985!important;font-weight:800}',
       '.wc-precip-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px}.wc-precip-metric{min-width:0;padding:7px 8px;border:1px solid rgba(125,211,252,.34);border-radius:9px;background:rgba(255,255,255,.68)}.wc-precip-metric span,.wc-precip-metric strong{display:block}.wc-precip-metric span{font-size:9px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#64748b}.wc-precip-metric strong{margin-top:2px;font-size:11px;line-height:1.25;color:#1e293b;overflow-wrap:anywhere}',
       '.wc-precip-path-strip{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:5px;margin-top:8px}.wc-precip-path-step{min-width:0;padding:7px 8px;border:1px solid rgba(14,165,233,.24);border-radius:9px;background:rgba(255,255,255,.72)}.wc-precip-path-step span,.wc-precip-path-step strong{display:block}.wc-precip-path-step span{font-size:9px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#0369a1}.wc-precip-path-step strong{margin-top:2px;font-size:10px;line-height:1.3;color:#1e293b;overflow-wrap:anywhere}.wc-precip-path-arrow{align-self:center;color:#0284c7;font-size:16px;font-weight:900}.dark .wc-precip-path-step{background:rgba(15,23,42,.7);border-color:rgba(56,189,248,.24)}.dark .wc-precip-path-step span,.dark .wc-precip-path-arrow{color:#7dd3fc}.dark .wc-precip-path-step strong{color:#f8fafc}@media(max-width:560px){.wc-precip-path-strip{grid-template-columns:1fr}.wc-precip-path-arrow{display:none}}@media(forced-colors:active){.wc-precip-path-step{border-color:CanvasText;background:Canvas;color:CanvasText}.wc-precip-path-step span,.wc-precip-path-step strong,.wc-precip-path-arrow{color:CanvasText}}',
@@ -1997,7 +2008,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     return { get: get, resolve: resolve, key: key, createSession: createSession, normalizeSession: normalizeSession, navigation: navigation, isCurrent: isCurrent, allowedAnswer: allowedAnswer, updateReview: updateReview, saveReview: saveReview, history: history };
   })();
 
-  var WC_LAND_CUTAWAY_STYLE = ".wc-explorer-root .wc-land-workbench{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:14px}\n.wc-explorer-root .wc-land-evidence,.wc-explorer-root .wc-land-controls-stack{min-width:0}\n.wc-explorer-root .wc-land-return{display:block;width:100%;min-height:44px;margin-top:12px;padding:10px 14px;border:1px solid var(--wc-viz-accent);border-radius:10px;background:var(--wc-viz-paper);color:var(--wc-viz-ink);font:inherit;font-size:13px;font-weight:750;cursor:pointer}\n.wc-explorer-root .wc-land-return:focus-visible{outline:3px solid var(--wc-viz-focus);outline-offset:3px}\n.wc-explorer-root .wc-land-cutaway{--lc-sky:#d7e9ef;--lc-horizon:#eff7f5;--lc-distance:#b5cfd0;--lc-soil:#dfc8a1;--lc-depth:#bca484;--lc-topsoil:#78694f;--lc-grain:#a79376;--lc-grain-line:#584f42;--lc-water:#287b9a;--lc-air:#faf5e9;--lc-tree:#3d705b;--lc-leaf:#5c9475;--lc-trunk:#6e5943;--lc-building:#9daeb4;--lc-roof:#607883;--lc-window:#f8ecc2;--lc-runoff:#006b96;--lc-infiltration:#005e58;container:land-cutaway / inline-size;min-width:0;margin:0;padding:14px;border:1px solid var(--wc-viz-line);border-radius:16px;background:var(--wc-viz-paper);color:var(--wc-viz-ink);overflow:hidden;box-shadow:0 7px 20px #143b4307}\n.wc-explorer-root .wc-land-cutaway.is-dark{--lc-sky:#17384d;--lc-horizon:#2c535b;--lc-distance:#365d65;--lc-soil:#6f6b56;--lc-depth:#444e49;--lc-topsoil:#344943;--lc-grain:#a9a28a;--lc-grain-line:#1e383a;--lc-water:#66c8e4;--lc-air:#263f46;--lc-tree:#286756;--lc-leaf:#52917d;--lc-trunk:#b1a482;--lc-building:#668793;--lc-roof:#b4cbd1;--lc-window:#f6de97;--lc-runoff:#97e2ff;--lc-infiltration:#b3f4d6}\n.wc-explorer-root .wc-land-cutaway.is-contrast{--lc-sky:#e4f2f7;--lc-horizon:#fff;--lc-distance:#719596;--lc-soil:#eddbb8;--lc-depth:#d8c4a0;--lc-topsoil:#484138;--lc-grain:#c5b08b;--lc-grain-line:#172a2d;--lc-water:#006285;--lc-air:#fff;--lc-tree:#16492f;--lc-leaf:#276b45;--lc-trunk:#302718;--lc-building:#b3c2cb;--lc-roof:#243d48;--lc-window:#fff;--lc-runoff:#004c76;--lc-infiltration:#004a34}\n.wc-explorer-root .wc-land-cutaway-head{margin:0 0 12px;text-align:left}\n.wc-explorer-root .wc-land-cutaway-kicker{display:block;color:var(--wc-viz-muted);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}\n.wc-explorer-root .wc-land-cutaway h5{margin:4px 0 0;color:var(--wc-viz-ink);font-size:19px;font-weight:800;line-height:1.35}\n.wc-explorer-root .wc-land-cutaway-head p{margin:8px 0 0;color:var(--wc-viz-muted);font-size:13px;line-height:1.6}\n.wc-explorer-root .wc-land-cutaway-scene{border:1px solid var(--wc-viz-line);border-radius:13px;overflow:hidden;background:var(--wc-viz-tint)}\n.wc-explorer-root .wc-land-cutaway-scene>svg{display:block;width:100%;height:auto;max-height:none;aspect-ratio:12/7}\n.wc-explorer-root .wc-land-cutaway-weather{margin:0;padding:9px 11px;border-top:1px solid var(--wc-viz-line);color:var(--wc-viz-ink);background:var(--wc-viz-paper);font-size:12px;font-weight:650;line-height:1.5}\n.wc-explorer-root .wc-land-cutaway-key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0;color:var(--wc-viz-ink);font-size:12px;line-height:1.5}\n.wc-explorer-root .wc-land-cutaway-key>span{display:flex;align-items:center;gap:7px}\n.wc-explorer-root .wc-land-cutaway-key i{display:inline-block;width:22px;height:0;border-top:3px solid var(--lc-runoff)}\n.wc-explorer-root .wc-land-cutaway-key i.is-infiltration{border-color:var(--lc-infiltration);border-top-style:dashed}\n.wc-explorer-root .wc-land-cutaway-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\n.wc-explorer-root .wc-land-cutaway-features>button{min-width:0;min-height:78px;padding:10px;border:1px solid var(--wc-viz-line);border-radius:10px;background:var(--wc-viz-card);color:var(--wc-viz-ink);text-align:left;font:inherit;cursor:pointer;box-shadow:none;line-height:1.4;white-space:normal;overflow-wrap:anywhere}\n.wc-explorer-root .wc-land-cutaway-features>button:hover{border-color:var(--wc-viz-accent);background:var(--wc-viz-tint)}\n.wc-explorer-root .wc-land-cutaway-feature-title{display:block;font-size:12px;font-weight:650;color:var(--wc-viz-muted)}\n.wc-explorer-root .wc-land-cutaway-features strong{display:flex;justify-content:space-between;gap:5px;margin:4px 0 3px;color:var(--wc-viz-ink);font-size:15px;font-weight:800}\n.wc-explorer-root .wc-land-cutaway-features small{display:block;color:var(--wc-viz-muted);font-size:11px;line-height:1.5}\n.wc-explorer-root .wc-land-cutaway-link{color:var(--wc-viz-ink);font-size:15px;font-weight:800}\n.wc-explorer-root .wc-land-cutaway-scope{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--wc-viz-line);color:var(--wc-viz-muted);font-size:12px;line-height:1.6}\n.wc-explorer-root .wc-land-cutaway :is(button,h5):focus-visible,.wc-explorer-root .wc-land-cutaway h5:focus{outline:3px solid var(--wc-viz-focus);outline-offset:3px;border-radius:5px}\n.wc-explorer-root .wc-land-cutaway .wc-lc-sky{fill:url(#wcLandSceneSky)}\n.wc-explorer-root .wc-land-cutaway .wc-lc-horizon{fill:var(--lc-distance);opacity:.5}\n.wc-explorer-root .wc-land-cutaway .wc-lc-cloud{fill:var(--lc-air);opacity:.75}\n.wc-explorer-root .wc-land-cutaway .wc-lc-soil{fill:url(#wcLandSceneSoil);stroke:var(--lc-grain-line);stroke-width:1}\n.wc-explorer-root .wc-land-cutaway .wc-lc-topsoil{fill:var(--lc-topsoil);opacity:.8}\n.wc-explorer-root .wc-land-cutaway .wc-lc-stratum{fill:none;stroke:var(--lc-grain-line);stroke-width:1;stroke-dasharray:3 5;opacity:.3}\n.wc-explorer-root .wc-land-cutaway .wc-lc-moisture{fill:var(--lc-water)}\n.wc-explorer-root .wc-land-cutaway :is(.wc-lc-rain,.wc-lc-roots,.wc-lc-trunk,.wc-lc-grass,.wc-lc-hatch,.wc-lc-connections,.wc-lc-turf,.wc-lc-paving,.wc-lc-gap,.wc-lc-runoff,.wc-lc-infiltration){fill:none;stroke-linecap:round;stroke-linejoin:round}\n.wc-explorer-root .wc-land-cutaway .wc-lc-rain{stroke:var(--lc-water);stroke-width:2}\n.wc-explorer-root .wc-land-cutaway .wc-lc-roots{stroke:var(--lc-trunk);stroke-width:1.6;opacity:.8}\n.wc-explorer-root .wc-land-cutaway .wc-lc-connections{stroke:var(--lc-water);stroke-width:2;opacity:.75}\n.wc-explorer-root .wc-land-cutaway .wc-lc-grain{fill:var(--lc-grain);stroke:var(--lc-grain-line);stroke-width:1.2}\n.wc-explorer-root .wc-land-cutaway .wc-lc-hatch{stroke:var(--lc-grain-line);stroke-width:1}\n.wc-explorer-root .wc-land-cutaway .wc-lc-pore{fill:var(--lc-air);stroke:var(--lc-grain-line);stroke-width:1}\n.wc-explorer-root .wc-land-cutaway .wc-lc-pore-water{fill:var(--lc-water)}\n.wc-explorer-root .wc-land-cutaway .wc-lc-trunk{stroke:var(--lc-trunk);stroke-width:4}\n.wc-explorer-root .wc-land-cutaway .wc-lc-canopy{fill:var(--lc-tree)}\n.wc-explorer-root .wc-land-cutaway .wc-lc-canopy.is-light{fill:var(--lc-leaf)}\n.wc-explorer-root .wc-land-cutaway .wc-lc-building{fill:var(--lc-building);stroke:var(--lc-roof);stroke-width:1}\n.wc-explorer-root .wc-land-cutaway .wc-lc-roof{fill:var(--lc-roof)}\n.wc-explorer-root .wc-land-cutaway .wc-lc-window{fill:var(--lc-window)}\n.wc-explorer-root .wc-land-cutaway .wc-lc-grass{stroke:var(--lc-tree);stroke-width:2}\n.wc-explorer-root .wc-land-cutaway .wc-lc-turf{stroke:var(--lc-tree);stroke-width:5}\n.wc-explorer-root .wc-land-cutaway .wc-lc-paving{stroke:var(--lc-roof);stroke-width:8}\n.wc-explorer-root .wc-land-cutaway .wc-lc-gap{stroke:var(--lc-soil);stroke-width:9}\n.wc-explorer-root .wc-land-cutaway .wc-lc-runoff{stroke:var(--lc-runoff);stroke-width:3;vector-effect:non-scaling-stroke}\n.wc-explorer-root .wc-land-cutaway .wc-lc-infiltration{stroke:var(--lc-infiltration);stroke-width:3;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}\n@container land-cutaway (min-width:440px){.wc-explorer-root .wc-land-cutaway-features{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@container wc-land-controls (min-width:820px){.wc-explorer-root .wc-land-workbench{grid-template-columns:minmax(0,1.2fr) minmax(290px,.8fr);align-items:start}.wc-explorer-root .wc-land-controls-stack .wc-land-grid{grid-template-columns:minmax(0,1fr)}}\n@container land-cutaway (max-width:240px){.wc-explorer-root .wc-land-cutaway-features{grid-template-columns:minmax(0,1fr)}.wc-explorer-root .wc-land-cutaway h5{font-size:17px}}\n@media(forced-colors:active){.wc-explorer-root .wc-land-cutaway,.wc-explorer-root .wc-land-cutaway:is(.is-dark,.is-contrast){--lc-sky:Canvas;--lc-horizon:Canvas;--lc-distance:CanvasText;--lc-soil:Canvas;--lc-depth:Canvas;--lc-topsoil:CanvasText;--lc-grain:Canvas;--lc-grain-line:CanvasText;--lc-water:Highlight;--lc-air:Canvas;--lc-tree:CanvasText;--lc-leaf:CanvasText;--lc-trunk:CanvasText;--lc-building:Canvas;--lc-roof:CanvasText;--lc-window:CanvasText;--lc-runoff:CanvasText;--lc-infiltration:CanvasText;forced-color-adjust:none;box-shadow:none}.wc-explorer-root .wc-land-cutaway-features>button,.wc-explorer-root .wc-land-return{forced-color-adjust:none;background:ButtonFace;color:ButtonText;border-color:ButtonText}.wc-explorer-root .wc-land-cutaway-features :is(strong,small,span){color:ButtonText}.wc-explorer-root .wc-land-cutaway :is(h5,p),.wc-explorer-root .wc-land-cutaway-key{color:CanvasText}.wc-explorer-root .wc-land-cutaway :focus,.wc-explorer-root .wc-land-return:focus-visible{outline-color:Highlight}.wc-explorer-root .wc-land-cutaway .wc-lc-soil{fill:Canvas}.wc-explorer-root .wc-land-cutaway .wc-lc-grain{fill:Canvas;stroke:CanvasText}}";
+  var WC_LAND_CUTAWAY_STYLE = ".wc-explorer-root .wc-land-workbench{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:14px}\n.wc-explorer-root .wc-land-evidence,.wc-explorer-root .wc-land-controls-stack{min-width:0}\n.wc-explorer-root .wc-land-return{display:block;width:100%;min-height:44px;margin-top:12px;padding:10px 14px;border:1px solid var(--wc-viz-accent);border-radius:10px;background:var(--wc-viz-paper);color:var(--wc-viz-ink);font:inherit;font-size:13px;font-weight:750;cursor:pointer}\n.wc-explorer-root .wc-land-return:focus-visible{outline:3px solid var(--wc-viz-focus);outline-offset:3px}\n.wc-explorer-root .wc-land-cutaway{--lc-sky:#d7e9ef;--lc-horizon:#eff7f5;--lc-distance:#b5cfd0;--lc-soil:#dfc8a1;--lc-depth:#bca484;--lc-topsoil:#78694f;--lc-grain:#a79376;--lc-grain-line:#584f42;--lc-water:#287b9a;--lc-air:#faf5e9;--lc-tree:#3d705b;--lc-leaf:#5c9475;--lc-trunk:#6e5943;--lc-building:#9daeb4;--lc-roof:#607883;--lc-window:#f8ecc2;--lc-runoff:#006b96;--lc-infiltration:#005e58;container:land-cutaway / inline-size;min-width:0;margin:0;padding:14px;border:1px solid var(--wc-viz-line);border-radius:16px;background:var(--wc-viz-paper);color:var(--wc-viz-ink);overflow:hidden;box-shadow:0 7px 20px #143b4307}\n.wc-explorer-root .wc-land-cutaway.is-dark{--lc-sky:#17384d;--lc-horizon:#2c535b;--lc-distance:#365d65;--lc-soil:#6f6b56;--lc-depth:#444e49;--lc-topsoil:#344943;--lc-grain:#a9a28a;--lc-grain-line:#1e383a;--lc-water:#66c8e4;--lc-air:#263f46;--lc-tree:#286756;--lc-leaf:#52917d;--lc-trunk:#b1a482;--lc-building:#668793;--lc-roof:#b4cbd1;--lc-window:#f6de97;--lc-runoff:#97e2ff;--lc-infiltration:#b3f4d6}\n.wc-explorer-root .wc-land-cutaway.is-contrast{--lc-sky:#e4f2f7;--lc-horizon:#fff;--lc-distance:#719596;--lc-soil:#eddbb8;--lc-depth:#d8c4a0;--lc-topsoil:#484138;--lc-grain:#c5b08b;--lc-grain-line:#172a2d;--lc-water:#006285;--lc-air:#fff;--lc-tree:#16492f;--lc-leaf:#276b45;--lc-trunk:#302718;--lc-building:#b3c2cb;--lc-roof:#243d48;--lc-window:#fff;--lc-runoff:#004c76;--lc-infiltration:#004a34}\n.wc-explorer-root .wc-land-cutaway-head{margin:0 0 12px;text-align:left}\n.wc-explorer-root .wc-land-cutaway-kicker{display:block;color:var(--wc-viz-muted);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}\n.wc-explorer-root .wc-land-cutaway h5{margin:4px 0 0;color:var(--wc-viz-ink);font-size:19px;font-weight:800;line-height:1.35}\n.wc-explorer-root .wc-land-cutaway-head p{margin:8px 0 0;color:var(--wc-viz-muted);font-size:13px;line-height:1.6}\n.wc-explorer-root .wc-land-cutaway-scene{border:1px solid var(--wc-viz-line);border-radius:13px;overflow:hidden;background:var(--wc-viz-tint)}\n.wc-explorer-root .wc-land-cutaway-scene>svg{display:block;width:100%;height:auto;max-height:none;aspect-ratio:12/7}\n.wc-explorer-root .wc-land-cutaway-weather{margin:0;padding:9px 11px;border-top:1px solid var(--wc-viz-line);color:var(--wc-viz-ink);background:var(--wc-viz-paper);font-size:12px;font-weight:650;line-height:1.5}\n.wc-explorer-root .wc-land-cutaway-key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0;color:var(--wc-viz-ink);font-size:12px;line-height:1.5}\n.wc-explorer-root .wc-land-cutaway-key>span{display:flex;align-items:center;gap:7px}\n.wc-explorer-root .wc-land-cutaway-key i{display:inline-block;width:22px;height:0;border-top:3px solid var(--lc-runoff)}\n.wc-explorer-root .wc-land-cutaway-key i.is-infiltration{border-color:var(--lc-infiltration);border-top-style:dashed}\n.wc-explorer-root .wc-land-cutaway-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\n.wc-explorer-root .wc-land-cutaway-features>button{min-width:0;min-height:78px;padding:10px;border:1px solid var(--wc-viz-line);border-radius:10px;background:var(--wc-viz-card);color:var(--wc-viz-ink);text-align:left;font:inherit;cursor:pointer;box-shadow:none;line-height:1.4;white-space:normal;overflow-wrap:anywhere}\n.wc-explorer-root .wc-land-cutaway-features>button:hover{border-color:var(--wc-viz-accent);background:var(--wc-viz-tint)}\n.wc-explorer-root .wc-land-cutaway-feature-title{display:block;font-size:12px;font-weight:650;color:var(--wc-viz-muted)}\n.wc-explorer-root .wc-land-cutaway-features strong{display:flex;justify-content:space-between;gap:5px;margin:4px 0 3px;color:var(--wc-viz-ink);font-size:15px;font-weight:800}\n.wc-explorer-root .wc-land-cutaway-features small{display:block;color:var(--wc-viz-muted);font-size:11px;line-height:1.5}\n.wc-explorer-root .wc-land-cutaway-link{color:var(--wc-viz-ink);font-size:15px;font-weight:800}\n.wc-explorer-root .wc-land-cutaway-scope{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--wc-viz-line);color:var(--wc-viz-muted);font-size:12px;line-height:1.6}\n.wc-explorer-root .wc-land-cutaway :is(button,h5):focus-visible,.wc-explorer-root .wc-land-cutaway h5:focus{outline:3px solid var(--wc-viz-focus);outline-offset:3px;border-radius:5px}\n.wc-explorer-root .wc-land-cutaway .wc-lc-sky{fill:url(#wcLandSceneSky)}\n.wc-explorer-root .wc-land-cutaway .wc-lc-horizon{fill:var(--lc-distance);opacity:.5}\n.wc-explorer-root .wc-land-cutaway .wc-lc-cloud{fill:var(--lc-air);opacity:.75}\n.wc-explorer-root .wc-land-cutaway .wc-lc-soil{fill:url(#wcLandSceneSoil);stroke:var(--lc-grain-line);stroke-width:1}\n.wc-explorer-root .wc-land-cutaway .wc-lc-topsoil{fill:var(--lc-topsoil);opacity:.8}\n.wc-explorer-root .wc-land-cutaway .wc-lc-stratum{fill:none;stroke:var(--lc-grain-line);stroke-width:1;stroke-dasharray:3 5;opacity:.3}\n.wc-explorer-root .wc-land-cutaway .wc-lc-moisture{fill:var(--lc-water)}\n.wc-explorer-root .wc-land-cutaway :is(.wc-lc-rain,.wc-lc-roots,.wc-lc-trunk,.wc-lc-grass,.wc-lc-hatch,.wc-lc-connections,.wc-lc-turf,.wc-lc-paving,.wc-lc-gap,.wc-lc-runoff,.wc-lc-infiltration){fill:none;stroke-linecap:round;stroke-linejoin:round}\n.wc-explorer-root .wc-land-cutaway .wc-lc-rain{stroke:var(--lc-water);stroke-width:2}\n.wc-explorer-root .wc-land-cutaway .wc-lc-roots{stroke:var(--lc-trunk);stroke-width:1.6;opacity:.8}\n.wc-explorer-root .wc-land-cutaway .wc-lc-connections{stroke:var(--lc-water);stroke-width:2;opacity:.75}\n.wc-explorer-root .wc-land-cutaway .wc-lc-grain{fill:var(--lc-grain);stroke:var(--lc-grain-line);stroke-width:1.2}\n.wc-explorer-root .wc-land-cutaway .wc-lc-hatch{stroke:var(--lc-grain-line);stroke-width:1}\n.wc-explorer-root .wc-land-cutaway .wc-lc-pore{fill:var(--lc-air);stroke:var(--lc-grain-line);stroke-width:1}\n.wc-explorer-root .wc-land-cutaway .wc-lc-pore-water{fill:var(--lc-water)}\n.wc-explorer-root .wc-land-cutaway .wc-lc-trunk{stroke:var(--lc-trunk);stroke-width:4}\n.wc-explorer-root .wc-land-cutaway .wc-lc-canopy{fill:var(--lc-tree)}\n.wc-explorer-root .wc-land-cutaway .wc-lc-canopy.is-light{fill:var(--lc-leaf)}\n.wc-explorer-root .wc-land-cutaway .wc-lc-building{fill:var(--lc-building);stroke:var(--lc-roof);stroke-width:1}\n.wc-explorer-root .wc-land-cutaway .wc-lc-roof{fill:var(--lc-roof)}\n.wc-explorer-root .wc-land-cutaway .wc-lc-window{fill:var(--lc-window)}\n.wc-explorer-root .wc-land-cutaway .wc-lc-grass{stroke:var(--lc-tree);stroke-width:2}\n.wc-explorer-root .wc-land-cutaway .wc-lc-turf{stroke:var(--lc-tree);stroke-width:5}\n.wc-explorer-root .wc-land-cutaway .wc-lc-paving{stroke:var(--lc-roof);stroke-width:8}\n.wc-explorer-root .wc-land-cutaway .wc-lc-gap{stroke:var(--lc-soil);stroke-width:9}\n.wc-explorer-root .wc-land-cutaway .wc-lc-runoff{stroke:var(--lc-runoff);stroke-width:3;vector-effect:non-scaling-stroke}\n.wc-explorer-root .wc-land-cutaway .wc-lc-infiltration{stroke:var(--lc-infiltration);stroke-width:3;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}\n@container land-cutaway (min-width:440px){.wc-explorer-root .wc-land-cutaway-features{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@container wc-land-controls (min-width:820px){.wc-explorer-root .wc-land-workbench{grid-template-columns:minmax(0,1.2fr) minmax(min(100%,290px),.8fr);align-items:start}.wc-explorer-root .wc-land-controls-stack .wc-land-grid{grid-template-columns:minmax(0,1fr)}}\n@container land-cutaway (max-width:240px){.wc-explorer-root .wc-land-cutaway-features{grid-template-columns:minmax(0,1fr)}.wc-explorer-root .wc-land-cutaway h5{font-size:17px}}\n@media(forced-colors:active){.wc-explorer-root .wc-land-cutaway,.wc-explorer-root .wc-land-cutaway:is(.is-dark,.is-contrast){--lc-sky:Canvas;--lc-horizon:Canvas;--lc-distance:CanvasText;--lc-soil:Canvas;--lc-depth:Canvas;--lc-topsoil:CanvasText;--lc-grain:Canvas;--lc-grain-line:CanvasText;--lc-water:Highlight;--lc-air:Canvas;--lc-tree:CanvasText;--lc-leaf:CanvasText;--lc-trunk:CanvasText;--lc-building:Canvas;--lc-roof:CanvasText;--lc-window:CanvasText;--lc-runoff:CanvasText;--lc-infiltration:CanvasText;forced-color-adjust:none;box-shadow:none}.wc-explorer-root .wc-land-cutaway-features>button,.wc-explorer-root .wc-land-return{forced-color-adjust:none;background:ButtonFace;color:ButtonText;border-color:ButtonText}.wc-explorer-root .wc-land-cutaway-features :is(strong,small,span){color:ButtonText}.wc-explorer-root .wc-land-cutaway :is(h5,p),.wc-explorer-root .wc-land-cutaway-key{color:CanvasText}.wc-explorer-root .wc-land-cutaway :focus,.wc-explorer-root .wc-land-return:focus-visible{outline-color:Highlight}.wc-explorer-root .wc-land-cutaway .wc-lc-soil{fill:Canvas}.wc-explorer-root .wc-land-cutaway .wc-lc-grain{fill:Canvas;stroke:CanvasText}}";
 
   // Read a pore-scale schematic independently of the live water parcel.
   // A schematic head comparison in one connected, uniform aquifer.
@@ -2229,6 +2240,29 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     + '@media(max-width:820px){.wc-precip-lab .wc-precip-layout{grid-template-rows:none}.wc-precip-lab .wc-precip-layout>:is(.wc-precip-visual-top,.wc-precip-controls,.wc-precip-visual-rest){grid-column:auto;grid-row:auto}}'
     + '@container storm-lab (max-width:820px){.wc-precip-lab .wc-precip-layout{grid-template-rows:none}.wc-precip-lab .wc-precip-layout>:is(.wc-precip-visual-top,.wc-precip-controls,.wc-precip-visual-rest){grid-column:auto;grid-row:auto}}';
   // Round 4 Explore: deck disclosure, readable cycle-strip labels, no canvas badges over the touch targets, contrast fixes.
+  var WC_MAP_VIEW_STYLE = [
+    '.wc-system-layout{display:contents}',
+    '@media(min-width:1100px){.wc-system-layout[data-map-view="2d"]{display:grid;grid-template-columns:minmax(0,1fr) clamp(11.5rem,19%,15rem);gap:12px;margin-bottom:12px;align-items:stretch}.wc-system-layout[data-map-view="2d"] .wc-stage-rack{grid-template-columns:minmax(0,1fr);grid-template-rows:auto repeat(6,minmax(44px,1fr));margin:0}.wc-system-layout[data-map-view="2d"] .wc-stage-rack button{justify-content:flex-start;padding-inline:.625rem;text-align:start}.wc-system-layout .wc-canvas-shell[data-watercycle-view="2d"]:not([data-allo-fullscreen-active]):not(:fullscreen){height:clamp(360px,calc(100dvh - 294px),520px)!important;margin-bottom:0}}',
+    '@media(max-width:560px){.wc-system-layout .wc-canvas-shell[data-watercycle-view="2d"]:not([data-allo-fullscreen-active]):not(:fullscreen){height:clamp(330px,calc(100dvh - 515px),380px)!important}}',
+    '.wc-map-intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin:0 0 12px;color:var(--wc-viz-ink);overflow-wrap:anywhere}',
+    '.wc-map-prompt{flex:1 1 22rem;min-width:0}.wc-map-prompt h2{margin:0;color:inherit;font-size:clamp(1.0625rem,2vw,1.375rem);font-weight:750;line-height:1.3;text-wrap:pretty}',
+    '.wc-map-prompt p{margin:4px 0 0;font-size:.9375rem;font-weight:600;line-height:1.4;color:var(--wc-viz-muted)}',
+    '.wc-map-actions,.wc-journey-entry{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.wc-map-actions{flex:0 1 auto;min-inline-size:0}',
+    '.wc-map-actions button,.wc-journey-entry button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;min-height:44px;border:1px solid currentColor;border-radius:11px;font-weight:700;font-size:.9375rem;line-height:1.3;background:var(--wc-viz-card,transparent);color:var(--wc-viz-ink,inherit);overflow-wrap:anywhere}',
+    '.wc-map-actions button:hover,.wc-journey-entry button:hover{background:var(--wc-viz-tint)}.wc-map-actions svg{flex:none}',
+    '.wc-map-actions button:is([aria-expanded=true],[aria-pressed=true]){color:#fff;background:#155e54;box-shadow:inset 0 -3px 0 #0e403a}',
+    '.wc-map-actions button[aria-expanded=true] svg{transform:rotate(180deg)}',
+    '.wc-map-actions button:focus-visible,.wc-journey-entry button:focus-visible{outline:3px solid var(--wc-viz-focus,currentColor);outline-offset:2px}',
+    '.wc-journey-entry{margin-block:8px 14px;font-size:.875rem;line-height:1.4;color:var(--wc-viz-muted,inherit)}',
+    '.wc-map-choices[hidden]{display:none!important}.wc-map-choices .wc-studio-toprow{display:none!important}.wc-map-choices .wc-studio-deck{padding-block:4px!important;margin-bottom:10px!important}',
+    '.wc-explorer-root .wc-stage-rack{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.75rem),1fr));align-items:stretch;margin:0 0 10px;box-shadow:none}.wc-explorer-root .wc-stage-rack-label{grid-column:1/-1;font-size:.8125rem;color:var(--wc-viz-muted);letter-spacing:.04em}',
+    '.wc-explorer-root .wc-stage-rack button{min-height:44px;min-width:0;gap:5px;padding:6px;font-size:.875rem;line-height:1.3;overflow-wrap:anywhere}.wc-stage-rack button>span:first-child{flex-shrink:0}',
+    '.wc-explorer-root .wc-stage-rack button[aria-pressed=true]{box-shadow:inset 0 -3px currentColor}.wc-explorer-root .wc-stage-rack button:focus-visible{outline:3px solid var(--wc-viz-focus);outline-offset:2px}',
+    '.wc-explorer-root[data-visual-contrast=true] .wc-map-actions button:is([aria-expanded=true],[aria-pressed=true]){color:#000;background:#ff0;border-color:#ff0}',
+    '@media(max-width:700px){.wc-map-actions{width:100%}.wc-map-actions button{flex:1 1 6rem;padding:6px}.wc-explorer-root .wc-stage-rack{grid-template-columns:repeat(2,minmax(0,1fr));padding:4px;gap:4px!important}.wc-stage-symbol{display:none}.wc-explorer-root .wc-stage-rack button{padding:5px 3px;gap:3px}.wc-explorer-root .wc-stage-rack button>span:last-child{min-width:0}}',
+    '@media(forced-colors:active){.wc-map-actions button:is([aria-expanded=true],[aria-pressed=true]),.wc-stage-rack button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}}'
+  ].join('');
+
   var WC_EXPLORE_R4_STYLE = '.wc-deck-more{min-width:0;align-self:stretch;width:100%;text-align:left}.wc-deck-more>summary{display:list-item;min-height:44px;padding:11px 4px 6px;cursor:pointer;font-size:13px;font-weight:800;border-top:1px solid rgba(14,116,144,.18)}.wc-deck-more>:not(summary){margin-top:10px}.wc-deck-more>summary:focus-visible{outline:3px solid #0369a1;outline-offset:2px;border-radius:6px}.wc-explorer-root.dark .wc-deck-more>summary:focus-visible{outline-color:#fde68a}'
     + '.wc-cycle-strip-labels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:2px;font-size:12px;line-height:1.3;font-weight:700;text-align:center;color:#334155}.wc-cycle-strip-labels .is-current{font-weight:900;color:#075985;text-decoration:underline;text-underline-offset:2px}.wc-explorer-root.dark .wc-cycle-strip-labels{color:#cbd5e1}.wc-explorer-root.dark .wc-cycle-strip-labels .is-current{color:#7dd3fc}.wc-explorer-root[data-visual-contrast=true] .wc-cycle-strip-labels,.wc-explorer-root[data-visual-contrast=true] .wc-cycle-strip-labels .is-current{color:#ffff00}'
     + '.wc-canvas-shell[data-watercycle-view="2d"] .wc-canvas-topbar{flex-direction:column;align-items:flex-start;right:auto;gap:6px}.wc-canvas-shell[data-watercycle-view="2d"] .wc-canvas-topbar .wc-chip-row{max-width:none;justify-content:flex-start}@media(max-width:560px){.wc-canvas-shell[data-watercycle-view="2d"] .wc-canvas-topbar{display:none}}'
@@ -2254,7 +2288,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
   }
   var WC_PRECIP_MORE_STYLE = '.wc-precip-lab .wc-precip-more{margin-top:16px;padding:0 14px;border:1px solid var(--storm-line);border-radius:14px;background:var(--storm-card);color:var(--storm-ink)}.wc-precip-lab .wc-precip-more>summary{display:list-item;min-height:44px;padding:12px 2px;cursor:pointer;font-size:15px;font-weight:800;line-height:1.4}.wc-precip-lab .wc-precip-more>summary:focus-visible{outline:3px solid var(--storm-accent);outline-offset:2px;border-radius:6px}.wc-precip-lab .wc-precip-more[open]{padding-bottom:14px}.theme-contrast .wc-precip-lab .wc-precip-more{background:#000;color:#ffff00;border-color:#ffff00}@media(forced-colors:active){.wc-precip-lab .wc-precip-more{border-color:CanvasText}}';
   var WC_STORM_NAVIGATOR_STYLE = ".wc-precip-lab .wc-storm-navigator {\n  --sn-card:#fff;--sn-tint:#e9f4f6;--sn-ink:#163f4d;--sn-muted:#416674;\n  --sn-line:#7597a3;--sn-accent:#086b80;--sn-cloud:#c9e5ec;--sn-sky:#f0f8fa;\n  color:var(--sn-ink);min-width:0;\n}\n.wc-precip-lab [data-wc-storm-readout-theme=dark] .wc-storm-navigator {\n  --sn-card:#173743;--sn-tint:#254c59;--sn-ink:#effbff;--sn-muted:#c5dfe7;\n  --sn-line:#759eac;--sn-accent:#8ae3ed;--sn-cloud:#3a697b;--sn-sky:#102f3c;\n}\n.wc-precip-lab [data-wc-storm-readout-theme=contrast] .wc-storm-navigator {\n  --sn-card:#fff;--sn-tint:#f1f4f4;--sn-ink:#111;--sn-muted:#222;\n  --sn-line:#111;--sn-accent:#005369;--sn-cloud:#e3e8ea;--sn-sky:#fff;\n}\n.wc-precip-lab .wc-storm-navigator .wc-sn-head {display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}\n.wc-precip-lab .wc-storm-navigator h4 {margin:0;font-size:20px;line-height:1.25;letter-spacing:-.02em;color:var(--sn-ink)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-current {display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid var(--sn-line);border-radius:20px;background:var(--sn-card);font-size:12px;font-weight:750}\n.wc-precip-lab .wc-storm-navigator .wc-sn-current::before {content:'';width:7px;height:7px;border:2px solid currentColor;border-radius:50%;background:var(--sn-accent)}\n.wc-precip-lab .wc-storm-navigator p {margin:8px 0;font-size:13px;line-height:1.6;color:var(--sn-muted)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stages {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stage {position:relative;display:grid;grid-template-rows:auto 76px 1fr;gap:8px;min-width:0;padding:11px;border:1px solid var(--sn-line);border-radius:12px;background:var(--sn-card);color:var(--sn-ink);text-align:left;font-family:inherit;cursor:pointer}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stage[aria-pressed=true] {border:2px solid var(--sn-accent);padding:10px;background:var(--sn-tint);box-shadow:0 3px 0 var(--sn-accent)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stage:hover {border-color:var(--sn-accent);background:var(--sn-tint)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stage-top {display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;line-height:1.3}\n.wc-precip-lab .wc-storm-navigator .wc-sn-number {display:grid;place-items:center;flex:none;width:22px;height:22px;border:1px solid var(--sn-line);border-radius:50%;font-size:11px;font-weight:750}\n.wc-precip-lab .wc-storm-navigator .wc-sn-picture {display:block;width:100%;height:76px;background:var(--sn-sky);border-radius:8px}\n.wc-precip-lab .wc-storm-navigator .wc-sn-cloud {fill:var(--sn-cloud);stroke:var(--sn-ink);stroke-width:1.5;stroke-linejoin:round}\n.wc-precip-lab .wc-storm-navigator .wc-sn-lift {fill:none;stroke:var(--sn-accent);stroke-linecap:round;stroke-linejoin:round}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stage-copy {display:flex;flex-direction:column;gap:6px;min-width:0}\n.wc-precip-lab .wc-storm-navigator .wc-sn-cue {font-size:12px;line-height:1.5;color:var(--sn-muted)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-jump {margin-top:auto;font-size:11px;line-height:1.4;font-weight:650;color:var(--sn-muted)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-selection {font-size:11px;line-height:1.3;font-weight:800;color:var(--sn-accent);min-height:15px}\n.wc-precip-lab .wc-storm-navigator .wc-sn-position {padding:13px;background:var(--sn-card);border:1px solid var(--sn-line);border-radius:12px}\n.wc-precip-lab .wc-storm-navigator .wc-sn-position label {display:block;font-size:14px;font-weight:750;color:var(--sn-ink)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-position-head {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}\n.wc-precip-lab .wc-storm-navigator .wc-sn-position output {font-size:18px;font-variant-numeric:tabular-nums;font-weight:800;line-height:1.2;color:var(--sn-accent)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-position output small {font-size:12px;font-weight:500;color:var(--sn-muted)}\n.wc-precip-lab .wc-storm-navigator input[type=range] {display:block;width:100%;height:40px;margin:2px 0;accent-color:var(--sn-accent);cursor:pointer}\n.wc-precip-lab .wc-storm-navigator .wc-sn-scale {display:flex;justify-content:space-between;gap:12px;font-size:11px;line-height:1.4;color:var(--sn-muted)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-playback {display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px;margin-top:12px}\n.wc-precip-lab .wc-storm-navigator .wc-sn-playback button {min-width:0;min-height:44px;padding:8px;border:1px solid var(--sn-line);border-radius:8px;background:var(--sn-card);color:var(--sn-ink);font-family:inherit;font-size:12px;font-weight:750;line-height:1.4;cursor:pointer}\n.wc-precip-lab .wc-storm-navigator .wc-sn-playback button[data-storm-playback=play] {border-width:2px;border-color:var(--sn-accent);background:var(--sn-tint)}\n.wc-precip-lab .wc-storm-navigator .wc-sn-playback button:disabled,.wc-precip-lab .wc-storm-navigator .wc-sn-playback button[aria-disabled=true] {color:var(--sn-muted);border-style:dashed;cursor:default}\n.wc-precip-lab .wc-storm-navigator .wc-sn-playback button:disabled {opacity:.65}\n.wc-precip-lab .wc-storm-navigator .wc-sn-stage:focus-visible,.wc-precip-lab .wc-storm-navigator .wc-sn-playback button:focus-visible,.wc-precip-lab .wc-storm-navigator input:focus-visible {outline:3px solid var(--sn-accent);outline-offset:3px}\n.wc-precip-lab .wc-storm-navigator .wc-sn-context {margin:14px 0 10px;padding:10px 12px;border-left:3px solid var(--sn-accent);background:var(--sn-tint);border-radius:0 8px 8px 0;color:var(--sn-ink)}\n@container storm-lifecycle (max-width:500px) {\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stages {grid-template-columns:1fr}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage {grid-template-columns:86px minmax(0,1fr);grid-template-rows:auto auto;gap:5px 12px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage-top {grid-column:2}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-picture {grid-column:1;grid-row:1/3;align-self:center}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage-copy {grid-column:2;gap:4px}\n}\n@media(max-width:560px) {\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stages {grid-template-columns:1fr}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage {grid-template-columns:68px minmax(0,1fr);grid-template-rows:auto auto;gap:5px 9px;padding:9px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage[aria-pressed=true] {padding:8px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage-top {grid-column:2;font-size:13px;gap:5px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-picture {grid-column:1;grid-row:1/3;align-self:center;height:70px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage-copy {grid-column:2;gap:4px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-position {padding:10px}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-playback {gap:5px;grid-template-columns:1fr 1.2fr 1fr}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-playback button {padding:7px 4px}\n}\n@media(forced-colors:active) {\n  .wc-precip-lab [data-wc-storm-readout-theme] .wc-storm-navigator {--sn-card:Canvas;--sn-tint:Canvas;--sn-ink:CanvasText;--sn-muted:CanvasText;--sn-line:ButtonText;--sn-accent:Highlight;--sn-cloud:Canvas;--sn-sky:Canvas}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-stage[aria-pressed=true] {outline:2px solid Highlight;outline-offset:1px;box-shadow:none}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-lift {stroke:CanvasText}\n  .wc-precip-lab .wc-storm-navigator .wc-sn-cloud {stroke:CanvasText;fill:Canvas}\n}\n";
-  var WC_STORM_MOMENTS_STYLE = ".wc-precip-lab {container:storm-lab / inline-size}\n.wc-storm-lifecycle {\n  --sm-paper:#f4fbfd; --sm-card:#fff; --sm-tint:#e8f2f5; --sm-ink:#173f4c;\n  --sm-muted:#3b626f; --sm-line:#6f939f; --sm-focus:#0b6579;\n  --sm-activity:#126680; --sm-ground:#276849; --sm-cloud:#d5e6ee; --sm-cloud-line:#153f4c;\n  container:storm-lifecycle / inline-size;\n}\n.dark .wc-storm-lifecycle,.wc-storm-moments.is-dark {\n  --sm-paper:#112c37; --sm-card:#173743; --sm-tint:#1d424e; --sm-ink:#f0fbff;\n  --sm-muted:#c7dfe8; --sm-line:#668a96; --sm-focus:#7ae4e8;\n  --sm-activity:#73cde7; --sm-ground:#a7d5ac; --sm-cloud:#345a6b; --sm-cloud-line:#edfafe;\n}\n.wc-storm-moments.is-contrast {\n  --sm-paper:#fff; --sm-card:#fff; --sm-tint:#fff; --sm-ink:#111;\n  --sm-muted:#222; --sm-line:#111; --sm-focus:#005369;\n  --sm-activity:#005d79; --sm-ground:#205638; --sm-cloud:#e4e4e4; --sm-cloud-line:#111;\n}\n.wc-precip-lab .wc-storm-lifecycle {\n  padding:16px; border:1px solid var(--sm-line); border-radius:16px;\n  background:var(--sm-paper); color:var(--sm-ink); min-width:0;\n}\n.wc-precip-lab .wc-storm-lifecycle-head {font-size:14px;gap:8px;flex-wrap:wrap;color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-lifecycle-head>strong {font-size:16px;line-height:1.4}\n.wc-precip-lab #wcStormLifecycleTitle {color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-lifecycle-head>span {font-size:13px;color:var(--sm-muted)}\n.wc-precip-lab .wc-storm-lifecycle .wc-precip-btn {\n  min-height:44px;font-size:14px;line-height:1.4;white-space:normal;\n  background:var(--sm-card);color:var(--sm-ink);border-color:var(--sm-line);\n}\n.wc-precip-lab .wc-storm-lifecycle .wc-precip-btn.is-primary {background:var(--sm-focus);color:var(--sm-paper);border-color:var(--sm-focus)}\n.wc-precip-lab .wc-storm-lifecycle .wc-storm-stage-segments button[aria-pressed=true] {background:var(--sm-tint);color:var(--sm-ink);border:2px solid var(--sm-focus)}\n.wc-precip-lab .wc-storm-stage-segments {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}\n.wc-precip-lab .wc-storm-time-row {display:grid;grid-template-columns:1fr;gap:10px}\n.wc-precip-lab .wc-storm-time-row label {min-width:0}\n.wc-precip-lab .wc-storm-time-head {font-size:14px;line-height:1.5;color:var(--sm-ink);display:block}\n.wc-precip-lab .wc-storm-time-row input[type=range] {width:100%;min-height:44px;accent-color:var(--sm-focus)}\n.wc-precip-lab .wc-storm-playback {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}\n.wc-precip-lab .wc-storm-stage-copy {font-size:14px;line-height:1.6;color:var(--sm-ink);margin:12px 0}\n.wc-precip-lab .wc-storm-accumulation {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:8px}\n.wc-precip-lab .wc-storm-accumulation-item {min-width:0;padding:9px;background:var(--sm-card);border-radius:8px}\n.wc-precip-lab .wc-storm-accumulation-item>span {font-size:13px;line-height:1.4;color:var(--sm-muted)}\n.wc-precip-lab .wc-storm-accumulation-item>strong {font-size:14px;color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-accumulation-track {height:8px;background:var(--sm-tint);border:1px solid var(--sm-line)}\n.wc-precip-lab .wc-storm-accumulation-track i {background:var(--sm-ground)}\n.wc-storm-moments {margin-top:16px;border-top:1px solid var(--sm-line);color:var(--sm-ink);font-size:14px;line-height:1.6;min-width:0}\n.wc-storm-moments>summary {display:list-item;list-style:revert;min-height:44px;padding:12px 0;cursor:pointer;font-size:16px;font-weight:800;color:var(--sm-ink)}\n.wc-sm-body {min-width:0;padding-top:2px}\n.wc-precip-lab .wc-storm-moments p {font-size:14px;line-height:1.6;color:var(--sm-ink);margin:10px 0}\n.wc-sm-controls {margin:16px 0;display:grid;gap:6px}\n.wc-sm-controls label {font-size:14px;font-weight:750;color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-moments select {width:100%;min-height:44px;font:inherit;padding:8px 10px;border:1px solid var(--sm-line);border-radius:9px;background:var(--sm-card);color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-moments .wc-sm-scale-note {font-size:13px;color:var(--sm-muted);margin:5px 0}\n.wc-sm-cards {display:grid;grid-template-columns:1fr;gap:12px}\n.wc-sm-card {min-width:0;padding:12px;border:1px solid var(--sm-line);border-radius:14px;background:var(--sm-card);box-shadow:0 8px 20px #18394a0a}\n.wc-sm-card[data-selected=true] {border:2px solid var(--sm-focus);padding:11px;background:var(--sm-tint)}\n.wc-precip-lab .wc-storm-moments button {min-height:44px;width:100%;font:inherit;font-weight:750;line-height:1.45;white-space:normal;border:1px solid var(--sm-line);border-radius:9px;padding:8px 10px;background:var(--sm-card);color:var(--sm-ink);cursor:pointer}\n.wc-precip-lab .wc-storm-moments button[aria-pressed=true] {border:2px solid var(--sm-focus);background:var(--sm-tint)}\n.wc-precip-lab .wc-storm-moments .wc-sm-stage-button {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:72px;text-align:left}\n.wc-sm-stage-button>span:first-child {font-size:15px}\n.wc-sm-stage-button>span:last-child {font-size:13px;font-weight:600;white-space:nowrap}\n.wc-sm-stage-choices {display:grid;grid-template-columns:1fr;gap:7px;margin:14px 0}\n.wc-precip-lab .wc-storm-moments .wc-sm-stage-choices .wc-sm-stage-button {min-height:56px;padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px}\n.wc-sm-stage-choices .wc-sm-stage-button>span:first-child {font-size:14px}\n.wc-sm-stage-choices .wc-sm-stage-button>span:nth-child(2) {grid-row:2;font-size:12px;font-weight:500;white-space:normal}\n.wc-sm-stage-choices .wc-sm-stage-button>.wc-sm-selected-label {grid-column:2;grid-row:1/3;align-self:center;font-size:12px}\n.wc-sm-comparison {display:grid;gap:12px;margin-top:14px}\n.wc-sm-lane {min-width:0;padding:12px 10px;border:1px solid var(--sm-line);border-radius:12px;background:var(--sm-card)}\n.wc-sm-lane-head {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 10px;margin-bottom:10px}\n.wc-precip-lab .wc-sm-lane-head h5 {font-size:15px;line-height:1.4}\n.wc-sm-lane-head>span {font-size:12px;color:var(--sm-muted)}\n.wc-sm-plot {position:relative;min-width:0}\n.wc-sm-scale {position:absolute;left:0;top:28px;height:100px;width:24px;color:var(--sm-muted);font-size:11px;line-height:1}\n.wc-sm-scale>span {position:absolute;right:4px;transform:translateY(-50%)}\n.wc-sm-scale>span:first-child {top:0}.wc-sm-scale>span:nth-child(2) {top:50%}.wc-sm-scale>span:last-child {top:100%}\n.wc-sm-series {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 0 26px;padding:0}\n.wc-sm-series>div {display:grid;grid-template-rows:22px 100px 20px;row-gap:6px;min-width:0;border-radius:6px;padding:0 3px}\n.wc-sm-series>div[data-selected=true] {background:var(--sm-tint);outline:1px solid var(--sm-focus)}\n.wc-sm-series dt {grid-row:3;margin:0;text-align:center;font-size:12px;line-height:20px;color:var(--sm-muted)}\n.wc-sm-series dd {grid-row:1;margin:0;text-align:center;font-size:15px;line-height:22px;color:var(--sm-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}\n.wc-sm-series dd>span:not(.sr-only) {font-size:10px;line-height:11px;display:block}\n.wc-sm-bar-space {grid-row:2;position:relative;height:100px;min-width:0;background:linear-gradient(to top,var(--sm-line) 1px,transparent 1px),linear-gradient(to bottom,var(--sm-line) 1px,transparent 1px),linear-gradient(to bottom,transparent 49px,var(--sm-line) 49px,var(--sm-line) 50px,transparent 50px)}\n.wc-sm-bar {position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:24px;max-width:75%;background:var(--sm-activity);border-radius:3px 3px 0 0}\n.wc-sm-lane[data-sm-lane=ground] .wc-sm-bar {background:repeating-linear-gradient(135deg,var(--sm-ground),var(--sm-ground) 4px,var(--sm-card) 4px,var(--sm-card) 6px)}\n.wc-sm-zero-dot {position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);width:6px;height:6px;box-sizing:border-box;border:1.5px solid var(--sm-ink);border-radius:50%;background:var(--sm-card)}\n.wc-sm-missing {position:absolute;top:40%;width:100%;text-align:center;color:var(--sm-muted)}\n.wc-precip-lab .wc-storm-moments .wc-sm-position-label {margin:4px 0 0 26px;text-align:center;font-size:11px;color:var(--sm-muted)}\n.wc-precip-lab .wc-storm-moments .wc-sm-zero-note {margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--sm-muted)}\n@container storm-lifecycle (min-width:480px) {.wc-sm-stage-choices {grid-template-columns:repeat(3,minmax(0,1fr))}.wc-precip-lab .wc-storm-moments .wc-sm-stage-choices .wc-sm-stage-button {grid-template-columns:1fr}.wc-sm-stage-choices .wc-sm-stage-button>.wc-sm-selected-label {grid-column:1;grid-row:3}.wc-sm-comparison {grid-template-columns:repeat(2,minmax(0,1fr))}}\n.wc-sm-scene {display:block;width:100%;height:104px;margin:8px 0;background:radial-gradient(ellipse at 50% 30%,var(--sm-tint),var(--sm-card) 75%);border-radius:9px}\n.wc-sm-cloud {fill:var(--sm-cloud);stroke:var(--sm-cloud-line);stroke-width:2;vector-effect:non-scaling-stroke}\n.wc-sm-particle {fill:var(--sm-activity);stroke:var(--sm-activity);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}\n.wc-sm-ground-line {stroke:var(--sm-ground);stroke-width:3;vector-effect:non-scaling-stroke}\n.wc-sm-lightning {fill:none;stroke:var(--sm-cloud-line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}\n.wc-sm-readouts {margin:0;display:grid;gap:10px}\n.wc-sm-readouts>div {min-width:0}\n.wc-sm-readouts dt {font-size:13px;color:var(--sm-muted);line-height:1.4;margin:0 0 3px}\n.wc-sm-readouts dd {display:flex;justify-content:space-between;gap:5px;font-size:14px;font-weight:750;color:var(--sm-ink);margin:0 0 4px}\n.wc-sm-track {height:10px;border:1px solid var(--sm-line);border-radius:4px;background:var(--sm-card);overflow:hidden}\n.wc-sm-track>span {display:block;height:100%;background:var(--sm-activity)}\n.wc-sm-track[data-track=ground]>span {background:repeating-linear-gradient(135deg,var(--sm-ground),var(--sm-ground) 4px,var(--sm-card) 4px,var(--sm-card) 6px)}\n.wc-precip-lab .wc-storm-moments .wc-sm-phase {font-size:13px;line-height:1.5;margin:10px 0 0;color:var(--sm-muted)}\n.wc-sm-phase strong,.wc-sm-phase span {display:block}\n.wc-sm-reading {margin-top:16px;border:1px solid var(--sm-line);border-radius:12px;padding:14px;background:var(--sm-tint)}\n.wc-precip-lab .wc-storm-moments h4 {font-size:18px;line-height:1.4;margin:0;color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-moments h5 {font-size:16px;line-height:1.4;margin:0;color:var(--sm-ink)}\n.wc-sm-reading dl {margin:10px 0;display:grid;gap:8px}\n.wc-sm-reading dl>div {display:grid;gap:2px}\n.wc-sm-reading dt {font-size:13px;color:var(--sm-muted)}\n.wc-sm-reading dd {margin:0;font-size:14px;color:var(--sm-ink);font-weight:650}\n.wc-sm-question {margin-top:16px;padding-top:4px;border-top:1px solid var(--sm-line)}\n.wc-sm-question>summary {display:list-item;list-style:revert;min-height:44px;padding:12px 0;cursor:pointer;font-size:14px;font-weight:750}\n.wc-sm-answers {display:grid;gap:8px;margin:12px 0}\n.wc-sm-answers button {text-align:left}\n.wc-precip-lab .wc-storm-moments button:disabled {opacity:1;cursor:default;color:var(--sm-muted)}\n.wc-sm-feedback {padding:12px;border-left:3px solid var(--sm-focus);border-radius:0 10px 10px 0;background:var(--sm-tint)}\n.wc-precip-lab .wc-storm-moments .wc-sm-limit {font-size:13px;line-height:1.6;color:var(--sm-muted);margin-top:14px}\n.wc-precip-lab .wc-storm-moments a {display:inline-flex;align-items:center;min-height:44px;color:var(--sm-focus);text-decoration:underline;text-underline-offset:3px}\n.wc-precip-lab .wc-storm-lifecycle :is(button,input,select,summary,a):focus-visible,\n.wc-precip-lab .wc-storm-moments [tabindex='-1']:focus {outline:3px solid var(--sm-focus);outline-offset:3px;border-radius:5px}\n@container storm-lab (max-width:820px) {\n  .wc-precip-lab .wc-precip-layout {grid-template-columns:minmax(0,1fr)}\n  .wc-precip-lab .wc-precip-controls {grid-template-columns:repeat(2,minmax(0,1fr))}\n  .wc-precip-lab .wc-precip-control-group:last-child {grid-column:1/-1}\n  .wc-precip-lab .wc-precip-head-actions {width:100%}\n}\n@container storm-lab (max-width:560px) {\n  .wc-precip-lab .wc-precip-controls,.wc-precip-lab .wc-precip-metrics,\n  .wc-precip-lab .wc-precip-notebook-body,.wc-precip-lab .wc-precip-select-grid {grid-template-columns:minmax(0,1fr)}\n  .wc-precip-lab .wc-precip-control-group:last-child {grid-column:auto}\n  .wc-precip-lab .wc-precip-canvas {height:290px}\n}\n@container storm-lifecycle (min-width:620px) {.wc-sm-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@container storm-lifecycle (max-width:330px) {\n  .wc-precip-lab .wc-storm-stage-segments {grid-template-columns:1fr}\n  .wc-precip-lab .wc-storm-playback {grid-template-columns:1fr}\n  .wc-sm-stage-button {flex-wrap:wrap}\n}\n@media(forced-colors:active) {\n  .wc-storm-lifecycle,.wc-storm-moments {\n    --sm-paper:Canvas!important;--sm-card:Canvas!important;--sm-tint:Canvas!important;\n    --sm-ink:CanvasText!important;--sm-muted:CanvasText!important;--sm-line:CanvasText!important;\n    --sm-focus:Highlight!important;--sm-activity:Highlight!important;--sm-ground:CanvasText!important;\n    --sm-cloud:Canvas!important;--sm-cloud-line:CanvasText!important;forced-color-adjust:none;\n  }\n  .wc-precip-lab .wc-storm-lifecycle .wc-precip-btn,.wc-precip-lab .wc-storm-moments button,.wc-precip-lab .wc-storm-moments select {background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important}\n  .wc-precip-lab .wc-storm-lifecycle .wc-precip-btn.is-primary {background:Highlight!important;color:HighlightText!important}\n  .wc-sm-scene {background:Canvas;box-shadow:none}\n  .wc-sm-card {box-shadow:none}\n}\n";
+  var WC_STORM_MOMENTS_STYLE = ".wc-precip-lab {container:storm-lab / inline-size}\n.wc-storm-lifecycle {\n  --sm-paper:#f4fbfd; --sm-card:#fff; --sm-tint:#e8f2f5; --sm-ink:#173f4c;\n  --sm-muted:#3b626f; --sm-line:#6f939f; --sm-focus:#0b6579;\n  --sm-activity:#126680; --sm-ground:#276849; --sm-cloud:#d5e6ee; --sm-cloud-line:#153f4c;\n  container:storm-lifecycle / inline-size;\n}\n.dark .wc-storm-lifecycle,.wc-storm-moments.is-dark {\n  --sm-paper:#112c37; --sm-card:#173743; --sm-tint:#1d424e; --sm-ink:#f0fbff;\n  --sm-muted:#c7dfe8; --sm-line:#668a96; --sm-focus:#7ae4e8;\n  --sm-activity:#73cde7; --sm-ground:#a7d5ac; --sm-cloud:#345a6b; --sm-cloud-line:#edfafe;\n}\n.wc-storm-moments.is-contrast {\n  --sm-paper:#fff; --sm-card:#fff; --sm-tint:#fff; --sm-ink:#111;\n  --sm-muted:#222; --sm-line:#111; --sm-focus:#005369;\n  --sm-activity:#005d79; --sm-ground:#205638; --sm-cloud:#e4e4e4; --sm-cloud-line:#111;\n}\n.wc-precip-lab .wc-storm-lifecycle {\n  padding:16px; border:1px solid var(--sm-line); border-radius:16px;\n  background:var(--sm-paper); color:var(--sm-ink); min-width:0;\n}\n.wc-precip-lab .wc-storm-lifecycle-head {font-size:14px;gap:8px;flex-wrap:wrap;color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-lifecycle-head>strong {font-size:16px;line-height:1.4}\n.wc-precip-lab #wcStormLifecycleTitle {color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-lifecycle-head>span {font-size:13px;color:var(--sm-muted)}\n.wc-precip-lab .wc-storm-lifecycle .wc-precip-btn {\n  min-height:44px;font-size:14px;line-height:1.4;white-space:normal;\n  background:var(--sm-card);color:var(--sm-ink);border-color:var(--sm-line);\n}\n.wc-precip-lab .wc-storm-lifecycle .wc-precip-btn.is-primary {background:var(--sm-focus);color:var(--sm-paper);border-color:var(--sm-focus)}\n.wc-precip-lab .wc-storm-lifecycle .wc-storm-stage-segments button[aria-pressed=true] {background:var(--sm-tint);color:var(--sm-ink);border:2px solid var(--sm-focus)}\n.wc-precip-lab .wc-storm-stage-segments {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}\n.wc-precip-lab .wc-storm-time-row {display:grid;grid-template-columns:1fr;gap:10px}\n.wc-precip-lab .wc-storm-time-row label {min-width:0}\n.wc-precip-lab .wc-storm-time-head {font-size:14px;line-height:1.5;color:var(--sm-ink);display:block}\n.wc-precip-lab .wc-storm-time-row input[type=range] {width:100%;min-height:44px;accent-color:var(--sm-focus)}\n.wc-precip-lab .wc-storm-playback {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}\n.wc-precip-lab .wc-storm-stage-copy {font-size:14px;line-height:1.6;color:var(--sm-ink);margin:12px 0}\n.wc-precip-lab .wc-storm-accumulation {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:8px}\n.wc-precip-lab .wc-storm-accumulation-item {min-width:0;padding:9px;background:var(--sm-card);border-radius:8px}\n.wc-precip-lab .wc-storm-accumulation-item>span {font-size:13px;line-height:1.4;color:var(--sm-muted)}\n.wc-precip-lab .wc-storm-accumulation-item>strong {font-size:14px;color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-accumulation-track {height:8px;background:var(--sm-tint);border:1px solid var(--sm-line)}\n.wc-precip-lab .wc-storm-accumulation-track i {background:var(--sm-ground)}\n.wc-storm-moments {margin-top:16px;border-top:1px solid var(--sm-line);color:var(--sm-ink);font-size:14px;line-height:1.6;min-width:0}\n.wc-storm-moments>summary {display:list-item;list-style:revert;min-height:44px;padding:12px 0;cursor:pointer;font-size:16px;font-weight:800;color:var(--sm-ink)}\n.wc-sm-body {min-width:0;padding-top:2px}\n.wc-precip-lab .wc-storm-moments p {font-size:14px;line-height:1.6;color:var(--sm-ink);margin:10px 0}\n.wc-sm-controls {margin:16px 0;display:grid;gap:6px}\n.wc-sm-controls label {font-size:14px;font-weight:750;color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-moments select {width:100%;min-height:44px;font:inherit;padding:8px 10px;border:1px solid var(--sm-line);border-radius:9px;background:var(--sm-card);color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-moments .wc-sm-scale-note {font-size:13px;color:var(--sm-muted);margin:5px 0}\n.wc-sm-cards {display:grid;grid-template-columns:1fr;gap:12px}\n.wc-sm-card {min-width:0;padding:12px;border:1px solid var(--sm-line);border-radius:14px;background:var(--sm-card);box-shadow:0 8px 20px #18394a0a}\n.wc-sm-card[data-selected=true] {border:2px solid var(--sm-focus);padding:11px;background:var(--sm-tint)}\n.wc-precip-lab .wc-storm-moments button {min-height:44px;width:100%;font:inherit;font-weight:750;line-height:1.45;white-space:normal;border:1px solid var(--sm-line);border-radius:9px;padding:8px 10px;background:var(--sm-card);color:var(--sm-ink);cursor:pointer}\n.wc-precip-lab .wc-storm-moments button[aria-pressed=true] {border:2px solid var(--sm-focus);background:var(--sm-tint)}\n.wc-precip-lab .wc-storm-moments .wc-sm-stage-button {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:72px;text-align:left}\n.wc-sm-stage-button>span:first-child {font-size:15px}\n.wc-sm-stage-button>span:last-child {font-size:13px;font-weight:600;white-space:nowrap}\n.wc-sm-stage-choices {display:grid;grid-template-columns:1fr;gap:7px;margin:14px 0}\n.wc-precip-lab .wc-storm-moments .wc-sm-stage-choices .wc-sm-stage-button {min-height:56px;padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px}\n.wc-sm-stage-choices .wc-sm-stage-button>span:first-child {font-size:14px}\n.wc-sm-stage-choices .wc-sm-stage-button>span:nth-child(2) {grid-row:2;font-size:12px;font-weight:500;white-space:normal}\n.wc-sm-stage-choices .wc-sm-stage-button>.wc-sm-selected-label {grid-column:2;grid-row:1/3;align-self:center;font-size:12px}\n.wc-sm-comparison {display:grid;gap:12px;margin-top:14px}\n.wc-sm-lane {min-width:0;padding:12px 10px;border:1px solid var(--sm-line);border-radius:12px;background:var(--sm-card)}\n.wc-sm-lane-head {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 10px;margin-bottom:10px}\n.wc-precip-lab .wc-sm-lane-head h5 {font-size:15px;line-height:1.4}\n.wc-sm-lane-head>span {font-size:12px;color:var(--sm-muted)}\n.wc-sm-plot {position:relative;min-width:0}\n.wc-sm-scale {position:absolute;left:0;top:28px;height:100px;width:24px;color:var(--sm-muted);font-size:11px;line-height:1}\n.wc-sm-scale>span {position:absolute;right:4px;transform:translateY(-50%)}\n.wc-sm-scale>span:first-child {top:0}.wc-sm-scale>span:nth-child(2) {top:50%}.wc-sm-scale>span:last-child {top:100%}\n.wc-sm-series {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 0 26px;padding:0}\n.wc-sm-series>div {display:grid;grid-template-rows:22px 100px 20px;row-gap:6px;min-width:0;border-radius:6px;padding:0 3px}\n.wc-sm-series>div[data-selected=true] {background:var(--sm-tint);outline:1px solid var(--sm-focus)}\n.wc-sm-series dt {grid-row:3;margin:0;text-align:center;font-size:12px;line-height:20px;color:var(--sm-muted)}\n.wc-sm-series dd.wc-sm-value {grid-row:1;margin:0;text-align:center;font-size:15px;line-height:22px;color:var(--sm-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}\n.wc-sm-series dd>span:not(.sr-only) {font-size:10px;line-height:11px;display:block}\n.wc-sm-series dd.wc-sm-bar-space {grid-row:2;margin:0;position:relative;height:100px;min-width:0;background:linear-gradient(to top,var(--sm-line) 1px,transparent 1px),linear-gradient(to bottom,var(--sm-line) 1px,transparent 1px),linear-gradient(to bottom,transparent 49px,var(--sm-line) 49px,var(--sm-line) 50px,transparent 50px)}\n.wc-sm-bar {position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:24px;max-width:75%;background:var(--sm-activity);border-radius:3px 3px 0 0}\n.wc-sm-lane[data-sm-lane=ground] .wc-sm-bar {background:repeating-linear-gradient(135deg,var(--sm-ground),var(--sm-ground) 4px,var(--sm-card) 4px,var(--sm-card) 6px)}\n.wc-sm-zero-dot {position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);width:6px;height:6px;box-sizing:border-box;border:1.5px solid var(--sm-ink);border-radius:50%;background:var(--sm-card)}\n.wc-sm-missing {position:absolute;top:40%;width:100%;text-align:center;color:var(--sm-muted)}\n.wc-precip-lab .wc-storm-moments .wc-sm-position-label {margin:4px 0 0 26px;text-align:center;font-size:11px;color:var(--sm-muted)}\n.wc-precip-lab .wc-storm-moments .wc-sm-zero-note {margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--sm-muted)}\n@container storm-lifecycle (min-width:480px) {.wc-sm-stage-choices {grid-template-columns:repeat(3,minmax(0,1fr))}.wc-precip-lab .wc-storm-moments .wc-sm-stage-choices .wc-sm-stage-button {grid-template-columns:1fr}.wc-sm-stage-choices .wc-sm-stage-button>.wc-sm-selected-label {grid-column:1;grid-row:3}.wc-sm-comparison {grid-template-columns:repeat(2,minmax(0,1fr))}}\n.wc-sm-scene {display:block;width:100%;height:104px;margin:8px 0;background:radial-gradient(ellipse at 50% 30%,var(--sm-tint),var(--sm-card) 75%);border-radius:9px}\n.wc-sm-cloud {fill:var(--sm-cloud);stroke:var(--sm-cloud-line);stroke-width:2;vector-effect:non-scaling-stroke}\n.wc-sm-particle {fill:var(--sm-activity);stroke:var(--sm-activity);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}\n.wc-sm-ground-line {stroke:var(--sm-ground);stroke-width:3;vector-effect:non-scaling-stroke}\n.wc-sm-lightning {fill:none;stroke:var(--sm-cloud-line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}\n.wc-sm-readouts {margin:0;display:grid;gap:10px}\n.wc-sm-readouts>div {min-width:0}\n.wc-sm-readouts dt {font-size:13px;color:var(--sm-muted);line-height:1.4;margin:0 0 3px}\n.wc-sm-readouts dd {display:flex;justify-content:space-between;gap:5px;font-size:14px;font-weight:750;color:var(--sm-ink);margin:0 0 4px}\n.wc-sm-track {height:10px;border:1px solid var(--sm-line);border-radius:4px;background:var(--sm-card);overflow:hidden}\n.wc-sm-track>span {display:block;height:100%;background:var(--sm-activity)}\n.wc-sm-track[data-track=ground]>span {background:repeating-linear-gradient(135deg,var(--sm-ground),var(--sm-ground) 4px,var(--sm-card) 4px,var(--sm-card) 6px)}\n.wc-precip-lab .wc-storm-moments .wc-sm-phase {font-size:13px;line-height:1.5;margin:10px 0 0;color:var(--sm-muted)}\n.wc-sm-phase strong,.wc-sm-phase span {display:block}\n.wc-sm-reading {margin-top:16px;border:1px solid var(--sm-line);border-radius:12px;padding:14px;background:var(--sm-tint)}\n.wc-precip-lab .wc-storm-moments h4 {font-size:18px;line-height:1.4;margin:0;color:var(--sm-ink)}\n.wc-precip-lab .wc-storm-moments h5 {font-size:16px;line-height:1.4;margin:0;color:var(--sm-ink)}\n.wc-sm-reading dl {margin:10px 0;display:grid;gap:8px}\n.wc-sm-reading dl>div {display:grid;gap:2px}\n.wc-sm-reading dt {font-size:13px;color:var(--sm-muted)}\n.wc-sm-reading dd {margin:0;font-size:14px;color:var(--sm-ink);font-weight:650}\n.wc-sm-question {margin-top:16px;padding-top:4px;border-top:1px solid var(--sm-line)}\n.wc-sm-question>summary {display:list-item;list-style:revert;min-height:44px;padding:12px 0;cursor:pointer;font-size:14px;font-weight:750}\n.wc-sm-answers {display:grid;gap:8px;margin:12px 0}\n.wc-sm-answers button {text-align:left}\n.wc-precip-lab .wc-storm-moments button:disabled {opacity:1;cursor:default;color:var(--sm-muted)}\n.wc-sm-feedback {padding:12px;border-left:3px solid var(--sm-focus);border-radius:0 10px 10px 0;background:var(--sm-tint)}\n.wc-precip-lab .wc-storm-moments .wc-sm-limit {font-size:13px;line-height:1.6;color:var(--sm-muted);margin-top:14px}\n.wc-precip-lab .wc-storm-moments a {display:inline-flex;align-items:center;min-height:44px;color:var(--sm-focus);text-decoration:underline;text-underline-offset:3px}\n.wc-precip-lab .wc-storm-lifecycle :is(button,input,select,summary,a):focus-visible,\n.wc-precip-lab .wc-storm-moments [tabindex='-1']:focus {outline:3px solid var(--sm-focus);outline-offset:3px;border-radius:5px}\n@container storm-lab (max-width:820px) {\n  .wc-precip-lab .wc-precip-layout {grid-template-columns:minmax(0,1fr)}\n  .wc-precip-lab .wc-precip-controls {grid-template-columns:repeat(2,minmax(0,1fr))}\n  .wc-precip-lab .wc-precip-control-group:last-child {grid-column:1/-1}\n  .wc-precip-lab .wc-precip-head-actions {width:100%}\n}\n@container storm-lab (max-width:560px) {\n  .wc-precip-lab .wc-precip-controls,.wc-precip-lab .wc-precip-metrics,\n  .wc-precip-lab .wc-precip-notebook-body,.wc-precip-lab .wc-precip-select-grid {grid-template-columns:minmax(0,1fr)}\n  .wc-precip-lab .wc-precip-control-group:last-child {grid-column:auto}\n  .wc-precip-lab .wc-precip-canvas {height:290px}\n}\n@container storm-lifecycle (min-width:620px) {.wc-sm-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@container storm-lifecycle (max-width:330px) {\n  .wc-precip-lab .wc-storm-stage-segments {grid-template-columns:1fr}\n  .wc-precip-lab .wc-storm-playback {grid-template-columns:1fr}\n  .wc-sm-stage-button {flex-wrap:wrap}\n}\n@media(forced-colors:active) {\n  .wc-storm-lifecycle,.wc-storm-moments {\n    --sm-paper:Canvas!important;--sm-card:Canvas!important;--sm-tint:Canvas!important;\n    --sm-ink:CanvasText!important;--sm-muted:CanvasText!important;--sm-line:CanvasText!important;\n    --sm-focus:Highlight!important;--sm-activity:Highlight!important;--sm-ground:CanvasText!important;\n    --sm-cloud:Canvas!important;--sm-cloud-line:CanvasText!important;forced-color-adjust:none;\n  }\n  .wc-precip-lab .wc-storm-lifecycle .wc-precip-btn,.wc-precip-lab .wc-storm-moments button,.wc-precip-lab .wc-storm-moments select {background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important}\n  .wc-precip-lab .wc-storm-lifecycle .wc-precip-btn.is-primary {background:Highlight!important;color:HighlightText!important}\n  .wc-sm-scene {background:Canvas;box-shadow:none}\n  .wc-sm-card {box-shadow:none}\n}\n";
   var WCThermalLayerInspector = (function() {
     var tlNodeCatalog = [
       { id: 'cloud', label: 'Cloud base', progress: 0 },
@@ -6259,7 +6293,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
       '@media(max-width:400px){.wc-explorer-header .wc-explorer-badge{display:none}}@media(prefers-reduced-motion:reduce){.wc-mode-bar.wc-five-mode-bar .wc-mode-tab{transition:none}.wc-explorer-header .wc-explorer-badge{display:none}}',
       '@media(forced-colors:active){.wc-mode-bar.wc-five-mode-bar,.wc-mode-bar.wc-five-mode-bar[data-dark=true],.wc-mode-bar.wc-five-mode-bar[data-contrast=true]{--wc-nav-paper:Canvas;--wc-nav-ink:CanvasText;--wc-nav-line:CanvasText;--wc-nav-hover:Canvas;--wc-nav-active:Highlight}.wc-mode-bar.wc-five-mode-bar .wc-mode-tab[aria-pressed=true]{color:HighlightText}.wc-mode-bar.wc-five-mode-bar .wc-mode-tab:focus-visible{outline-color:Highlight}.wc-explorer-root,.wc-explorer-root.dark,.wc-explorer-root[data-visual-contrast=true]{--wc-viz-paper:Canvas;--wc-viz-card:Canvas;--wc-viz-tint:Canvas;--wc-viz-ink:CanvasText;--wc-viz-muted:CanvasText;--wc-viz-line:CanvasText;--wc-viz-accent:Highlight;--wc-viz-focus:Highlight}.wc-explorer-root .wc-view-segments button[aria-pressed=true],.wc-explorer-root .wc-start-number{color:HighlightText}.wc-explorer-root .wc-canvas-shell{border-color:CanvasText!important}}'
     ].join('\n');
-    wcFiveStyle.textContent += '@media(forced-colors:active){.wc-mode-bar.wc-five-mode-bar[data-contrast=true] .wc-mode-tab[aria-pressed=true]{color:HighlightText}.wc-explorer-root[data-visual-contrast=true] .wc-view-segments button[aria-pressed=true],.wc-explorer-root[data-visual-contrast=true] .wc-start-number{color:HighlightText}.wc-explorer-root[data-visual-contrast=true] .wc-stage-rack button{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}.wc-explorer-root[data-visual-contrast=true] .wc-stage-rack button[aria-pressed=true]{background:Highlight!important;color:HighlightText!important}}';
+    wcFiveStyle.textContent += '@media(forced-colors:active){.wc-mode-bar.wc-five-mode-bar[data-contrast=true] .wc-mode-tab[aria-pressed=true]{color:HighlightText}.wc-explorer-root[data-visual-contrast=true] .wc-view-segments button[aria-pressed=true],.wc-explorer-root[data-visual-contrast=true] .wc-start-number{color:HighlightText}.wc-explorer-root[data-visual-contrast=true] .wc-stage-rack button{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}.wc-explorer-root[data-visual-contrast=true] .wc-stage-rack button[aria-pressed=true]{background:Highlight!important;color:HighlightText!important}[data-stem-tool-shell="waterCycle"] button.wc-watercycle-back.wc-watercycle-back,button.wc-watercycle-back.is-contrast{background:ButtonFace!important;color:ButtonText!important;border:2px solid ButtonText!important;forced-color-adjust:auto}[data-stem-tool-shell="waterCycle"] button.wc-watercycle-back.wc-watercycle-back svg,[data-stem-tool-shell="waterCycle"] button.wc-watercycle-back.wc-watercycle-back svg *,button.wc-watercycle-back.is-contrast svg,button.wc-watercycle-back.is-contrast svg *{stroke:ButtonText!important;color:ButtonText!important}.wc-view-segments button,.wc-stage-rack button{background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}.wc-view-segments button:is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"])),.wc-stage-rack button:is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"])){background:Highlight!important;color:HighlightText!important;border:2px solid Highlight!important;outline:2px solid Highlight!important;outline-offset:2px!important}}';
     // These controls already use the user's system palette. Preserve that
     // palette together so forced-color text backplates do not hide the label.
     wcFiveStyle.textContent += '@media(forced-colors:active){.wc-mode-bar.wc-five-mode-bar .wc-mode-tab[aria-pressed=true],.wc-explorer-root .wc-view-segments button[aria-pressed=true],.wc-investigation-button:not(.is-secondary){forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border-color:ButtonText!important;box-shadow:none;text-shadow:none}.wc-mode-bar.wc-five-mode-bar .wc-mode-tab[aria-pressed=true] strong,.wc-mode-bar.wc-five-mode-bar .wc-mode-tab[aria-pressed=true] strong span{background:transparent!important;color:inherit!important}.wc-mode-bar.wc-five-mode-bar .wc-mode-tab:focus-visible,.wc-explorer-root .wc-view-segments button:focus-visible,.wc-investigation-button:focus-visible{outline:3px solid Highlight!important;outline-offset:3px!important}.wc-investigation-button:disabled{background:Canvas!important;color:GrayText!important;border-color:GrayText!important}}';
@@ -6272,7 +6306,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
       '.wc-explorer-root .wc-land-result{padding:12px;border-color:var(--wc-viz-line);background:var(--wc-viz-paper);border-radius:11px}.wc-explorer-root .wc-land-result span{font-size:12px;color:var(--wc-viz-muted)}.wc-explorer-root .wc-land-result strong{font-size:16px;color:var(--wc-viz-ink);font-variant-numeric:tabular-nums}.wc-explorer-root .wc-land-driver,.wc-explorer-root .wc-land-interpretation,.wc-explorer-root .wc-land-prompt{color:var(--wc-viz-muted);font-size:12px;line-height:1.6}.wc-explorer-root .wc-land-reset{min-height:40px;background:var(--wc-viz-tint);color:var(--wc-viz-ink);border-color:var(--wc-viz-line);border-radius:9px;font-size:12px}',
       '.wc-explorer-root :is(.wc-compare-strip,.wc-causal-strip,.wc-prediction-strip,.wc-experiment-log){padding:16px;border:1px solid var(--wc-viz-line);border-radius:16px;background:var(--wc-viz-card);color:var(--wc-viz-ink);box-shadow:none}.wc-explorer-root :is(.wc-compare-copy,.wc-causal-copy,.wc-prediction-copy,.wc-experiment-log-copy) strong{font-size:16px;line-height:1.4;color:var(--wc-viz-ink)}.wc-explorer-root :is(.wc-compare-copy,.wc-causal-copy,.wc-prediction-copy,.wc-experiment-log-copy)>span{font-size:12px;line-height:1.55;color:var(--wc-viz-muted)}.wc-explorer-root :is(.wc-compare-kicker,.wc-causal-kicker,.wc-prediction-kicker,.wc-experiment-log-kicker){font-size:11px!important;color:var(--wc-viz-ink)!important;letter-spacing:.07em}.wc-explorer-root .wc-compare-method{font-size:12px;line-height:1.55;color:var(--wc-viz-muted)}',
       '.wc-explorer-root .wc-compare-bars{gap:12px;margin-top:10px}.wc-explorer-root .wc-compare-bar-card{padding:12px;border:1px solid var(--wc-viz-line);border-radius:12px;background:var(--wc-viz-paper)}.wc-explorer-root .wc-compare-bar-label{font-size:13px;color:var(--wc-viz-ink);flex-wrap:wrap}.wc-explorer-root .wc-compare-bar-scale,.wc-explorer-root .wc-compare-bar-values{font-size:11px;color:var(--wc-viz-muted)}.wc-explorer-root .wc-compare-bar-values strong{color:var(--wc-viz-ink)}.wc-explorer-root .wc-compare-bar-track{height:21px;margin:10px 0 7px;background:var(--wc-viz-tint);border-radius:5px}.wc-explorer-root .wc-compare-bar-base{top:3px;height:5px;background:#738b89;opacity:1;border-radius:3px}.wc-explorer-root .wc-compare-bar-current{top:13px;height:5px;background:var(--wc-viz-accent);border-radius:3px;box-shadow:none}.wc-explorer-root .wc-compare-bar-dot.is-current{background:var(--wc-viz-accent)}.wc-explorer-root .wc-compare-bar-card.is-prediction-evidence{border-width:2px;border-color:var(--wc-viz-accent)}.wc-explorer-root .wc-compare-bar-card.is-prediction-evidence::before{font-size:10px;color:var(--wc-viz-ink)}.wc-explorer-root .wc-compare-bar-delta{font-size:12px}.wc-explorer-root :is(.wc-compare-actions button,.wc-prediction-reset,.wc-experiment-log-clear,.wc-log-replay){min-height:44px;padding:8px 12px;border:1px solid var(--wc-viz-line);border-radius:10px;background:var(--wc-viz-tint);color:var(--wc-viz-ink);font-size:12px;box-shadow:none}',
-      '.wc-explorer-root .wc-prediction-strip{grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:20px;border-left:4px solid var(--wc-viz-accent)}.wc-explorer-root .wc-prediction-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-width:none;align-content:start}.wc-explorer-root .wc-prediction-option{min-height:46px;justify-content:flex-start;padding:9px 11px;border:1px solid var(--wc-viz-line);border-radius:10px;background:var(--wc-viz-paper);color:var(--wc-viz-ink);font-size:12px;white-space:normal;line-height:1.4;transform:none;box-shadow:none}.wc-explorer-root .wc-prediction-option:last-child{grid-column:1/-1}.wc-explorer-root .wc-prediction-option:hover{background:var(--wc-viz-tint);border-color:var(--wc-viz-accent);transform:none;box-shadow:none}.wc-explorer-root .wc-prediction-evidence{color:var(--wc-viz-ink);font-size:13px;border-color:var(--wc-viz-line);line-height:1.55}.wc-explorer-root .wc-prediction-result{font-size:13px;color:var(--wc-viz-muted);align-items:flex-start}.wc-explorer-root .wc-prediction-result-badge{font-size:12px;padding:5px 9px}.wc-explorer-root .wc-prediction-reset:disabled{color:var(--wc-viz-muted);opacity:.75;cursor:default}',
+      '.wc-explorer-root .wc-prediction-strip{grid-template-columns:minmax(0,1fr) minmax(min(100%,260px),.8fr);gap:20px;border-left:4px solid var(--wc-viz-accent)}.wc-explorer-root .wc-prediction-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-width:none;align-content:start}.wc-explorer-root .wc-prediction-option{min-height:46px;justify-content:flex-start;padding:9px 11px;border:1px solid var(--wc-viz-line);border-radius:10px;background:var(--wc-viz-paper);color:var(--wc-viz-ink);font-size:12px;white-space:normal;line-height:1.4;transform:none;box-shadow:none}.wc-explorer-root .wc-prediction-option:last-child{grid-column:1/-1}.wc-explorer-root .wc-prediction-option:hover{background:var(--wc-viz-tint);border-color:var(--wc-viz-accent);transform:none;box-shadow:none}.wc-explorer-root .wc-prediction-evidence{color:var(--wc-viz-ink);font-size:13px;border-color:var(--wc-viz-line);line-height:1.55}.wc-explorer-root .wc-prediction-result{font-size:13px;color:var(--wc-viz-muted);align-items:flex-start}.wc-explorer-root .wc-prediction-result-badge{font-size:12px;padding:5px 9px}.wc-explorer-root .wc-prediction-reset:disabled{color:var(--wc-viz-muted);opacity:.75;cursor:default}',
       '.wc-explorer-root .wc-log-entry{padding:13px;border-color:var(--wc-viz-line);border-radius:12px;background:var(--wc-viz-paper)}.wc-explorer-root .wc-log-entry-copy strong{font-size:14px;color:var(--wc-viz-ink)}.wc-explorer-root .wc-log-entry-copy span{font-size:12px;line-height:1.5;color:var(--wc-viz-muted)}.wc-explorer-root .wc-log-entry-index{background:var(--wc-viz-tint);color:var(--wc-viz-ink);border-color:var(--wc-viz-line)}',
       '@media(max-width:700px){.wc-explorer-root :is(.wc-climate-lab,.wc-land-lab){padding:12px!important}.wc-explorer-root .wc-climate-head .wc-preset-control{flex:1 1 100%;margin-left:0}.wc-explorer-root .wc-preset-control select{flex:1;min-width:0}.wc-explorer-root .wc-prediction-strip{grid-template-columns:1fr;gap:13px}.wc-explorer-root .wc-compare-actions{flex-wrap:wrap}.wc-explorer-root .wc-compare-actions button{flex:1}.wc-explorer-root .wc-climate-response{grid-template-columns:1fr}.wc-explorer-root .wc-log-entry{gap:10px}}',
       '.wc-explorer-root[data-visual-contrast=true] :is(.wc-land-segments button[aria-pressed=true],details[open]>.wc-lab-summary::after){color:#000}.wc-explorer-root[data-visual-contrast=true] .wc-prediction-result-badge{background:#fff;color:#000;border:1px solid #fff}',
@@ -6311,7 +6345,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
 
     wcFiveStyle.textContent += "/* Disclosure cues remain visible in system colors. */\n@media(forced-colors:active){.wc-explorer-root :is(.wc-climate-lab[data-watercycle-climate],.wc-land-lab[data-watercycle-land])>.wc-lab-summary::after{forced-color-adjust:none;background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important;box-shadow:none}}\n";
 
-    wcFiveStyle.textContent += "\n.wc-explorer-root .wc-compare-strip[data-watercycle-comparison] {\n  container: wc-comparison / inline-size;\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 16px;\n  padding: 18px;\n}\n.wc-explorer-root .wc-compare-strip[data-watercycle-comparison] > * { min-width: 0; grid-column: 1 / -1; }\n.wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-kicker { margin: 0 0 6px; font-size: 13px!important; line-height: 1.5; }\n.wc-explorer-root .wc-compare-copy > strong { display: block; font-size: 18px; line-height: 1.45; }\n.wc-explorer-root .wc-compare-copy > span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }\n.wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-actions { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; align-items: stretch; }\n.wc-explorer-root .wc-compare-actions .wc-compare-btn { min-height: 44px; max-width: 100%; padding: 10px 12px; font-size: 13px; line-height: 1.45; white-space: normal; }\n.wc-explorer-root .wc-compare-actions .wc-compare-btn:not(.is-restore):not(.is-clear) { background: var(--wc-viz-accent); color: #fff; border-color: var(--wc-viz-accent); }\n.wc-explorer-root .wc-compare-action-help { grid-column: 1 / -1; display: block; margin-top: 4px; font-size: 12px; line-height: 1.6; color: var(--wc-viz-muted); }\n.wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-method { margin: 0; padding: 12px 14px; border: 1px solid var(--wc-viz-line); border-radius: 10px; background: var(--wc-viz-paper); color: var(--wc-viz-ink); font-size: 13px; }\n.wc-explorer-root .wc-fair-test-status { display: inline-block; margin: 0 0 10px; padding: 5px 9px; border: 1px solid var(--wc-viz-line); border-radius: 999px; background: var(--wc-viz-tint); color: var(--wc-viz-ink); font-size: 12px; font-weight: 800; }\n.wc-explorer-root .wc-compare-reading-guide { padding: 0 2px; color: var(--wc-viz-ink); }\n.wc-explorer-root .wc-compare-reading-guide h4 { margin: 0 0 6px; font-size: 16px; line-height: 1.5; font-weight: 800; }\n.wc-explorer-root .wc-compare-reading-guide p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--wc-viz-muted); }\n.wc-explorer-root .wc-compare-reading-guide .wc-compare-baseline-warning { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--wc-viz-line); border-left: 4px solid var(--wc-viz-accent); border-radius: 8px; background: var(--wc-viz-tint); color: var(--wc-viz-ink); }\n.wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-bars { grid-template-columns: minmax(0,1fr); gap: 12px; margin: 0; }\n.wc-explorer-root .wc-compare-bar-card { display: flex; flex-direction: column; gap: 0; }\n.wc-explorer-root .wc-compare-bar-label { align-items: flex-start; font-size: 14px; gap: 8px; }\n.wc-explorer-root .wc-compare-bar-label > strong { font-size: 15px; line-height: 1.5; }\n.wc-explorer-root .wc-compare-bar-scale { font-size: 12px; line-height: 1.5; padding: 2px 5px; border: 1px solid var(--wc-viz-line); border-radius: 5px; }\n.wc-explorer-root .wc-compare-bar-track { height: 29px; flex: 0 0 29px; margin: 12px 0 9px; border-radius: 5px; }\n.wc-explorer-root .wc-compare-bar-base { top: 3px; height: 8px; border-radius: 2px; }\n.wc-explorer-root .wc-compare-bar-current { top: 17px; height: 8px; border-radius: 2px; box-sizing: border-box; border: 1px solid var(--wc-viz-accent); background: repeating-linear-gradient(90deg, var(--wc-viz-accent) 0 8px, transparent 8px 12px); }\n.wc-explorer-root .wc-compare-bar-values { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; font-size: 13px; line-height: 1.5; }\n.wc-explorer-root .wc-compare-bar-key { gap: 7px; white-space: nowrap; }\n.wc-explorer-root .wc-compare-bar-dot { width: 9px; height: 9px; flex: 0 0 9px; border: 1px solid currentColor; }\n.wc-explorer-root .wc-compare-bar-dot.is-current { border-radius: 1px; }\n.wc-explorer-root .wc-compare-bar-delta { align-self: flex-start; margin: 12px 0 6px; padding: 6px 9px; border: 1px solid var(--wc-viz-line); border-radius: 7px; background: var(--wc-viz-tint); color: var(--wc-viz-ink); font-size: 14px; line-height: 1.5; font-weight: 800; }\n.wc-explorer-root .wc-compare-reading-note { display: block; margin-top: auto; padding-top: 4px; font-size: 12px; line-height: 1.6; color: var(--wc-viz-muted); }\n.wc-explorer-root .wc-route-mix[data-compare-pathway-mix] { padding: 12px 14px; border: 1px solid var(--wc-viz-line); border-radius: 12px; background: var(--wc-viz-paper); color: var(--wc-viz-ink); }\n.wc-explorer-root .wc-route-mix-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 44px; cursor: pointer; list-style: none; }\n.wc-explorer-root .wc-route-mix-summary::-webkit-details-marker { display: none; }\n.wc-explorer-root .wc-route-mix-summary .wc-route-mix-title { font-size: 15px; line-height: 1.5; }\n.wc-explorer-root .wc-route-mix-summary .wc-route-mix-note { flex: 1 1 180px; font-size: 12px; line-height: 1.5; }\n.wc-explorer-root .wc-route-mix-summary::after { content: '+'; display: grid; place-items: center; width: 24px; height: 24px; margin-left: auto; border: 1px solid var(--wc-viz-line); border-radius: 6px; background: var(--wc-viz-tint); color: var(--wc-viz-ink); font-size: 18px; font-weight: 800; }\n.wc-explorer-root .wc-route-mix[open] > .wc-route-mix-summary::after { content: '−'; }\n.wc-explorer-root .wc-route-mix-purpose { margin: 10px 0 12px; font-size: 13px; line-height: 1.6; color: var(--wc-viz-muted); }\n.wc-explorer-root .wc-prediction-strip { container: wc-claim / inline-size; display: block; }\n.wc-explorer-root .wc-claim-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }\n.wc-explorer-root .wc-prediction-heading { margin: 6px 0; font-size: 17px; line-height: 1.45; font-weight: 800; color: var(--wc-viz-ink); }\n.wc-explorer-root .wc-prediction-options { grid-template-columns: minmax(0,1fr); }\n.wc-explorer-root .wc-prediction-result { max-width: none; justify-content: flex-start; gap: 10px; }\n.wc-explorer-root :is(.wc-prediction-heading,.wc-compare-btn,.wc-route-mix-summary):focus-visible { outline: 3px solid var(--wc-viz-accent); outline-offset: 3px; }\n@container wc-comparison (min-width: 560px) {\n  .wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-actions { grid-template-columns: repeat(3,minmax(0,1fr)); }\n  .wc-explorer-root .wc-compare-bar-values { grid-template-columns: repeat(2,minmax(0,1fr)); }\n}\n@container wc-comparison (min-width: 760px) {\n  .wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-bars { grid-template-columns: repeat(3,minmax(0,1fr)); }\n  .wc-explorer-root .wc-compare-bar-values { grid-template-columns: minmax(0,1fr); }\n}\n@container wc-claim (min-width: 640px) {\n  .wc-explorer-root .wc-claim-layout { grid-template-columns: minmax(0,1fr) minmax(260px,.8fr); }\n  .wc-explorer-root .wc-prediction-copy { grid-column: 1; }\n  .wc-explorer-root :is(.wc-prediction-options,.wc-prediction-result) { grid-column: 2; grid-row: 1; }\n  .wc-explorer-root .wc-prediction-options { grid-template-columns: repeat(2,minmax(0,1fr)); }\n  .wc-explorer-root .wc-prediction-strip > .wc-prediction-copy { max-width: 100%; }\n}\n@media (forced-colors: active) {\n  .wc-explorer-root .wc-compare-strip[data-watercycle-comparison],\n  .wc-explorer-root :is(.wc-compare-bar-card,.wc-compare-method,.wc-fair-test-status,.wc-compare-baseline-warning,.wc-route-mix[data-compare-pathway-mix]) { background: Canvas!important; color: CanvasText!important; border-color: CanvasText!important; box-shadow: none!important; }\n  .wc-explorer-root :is(.wc-compare-copy,.wc-compare-copy strong,.wc-compare-kicker,.wc-compare-action-help,.wc-compare-method strong,.wc-compare-reading-guide,.wc-compare-reading-guide p,.wc-compare-bar-label,.wc-compare-bar-label strong,.wc-compare-bar-scale,.wc-compare-bar-values,.wc-compare-reading-note,.wc-route-mix-purpose,.wc-route-mix-title,.wc-route-mix-note,.wc-prediction-heading) { color: CanvasText!important; }\n  .wc-explorer-root :is(.wc-prediction-strip,.wc-prediction-option,.wc-prediction-reset,.wc-prediction-result-badge) { background: Canvas!important; color: CanvasText!important; border-color: CanvasText!important; }\n  .wc-explorer-root :is(.wc-prediction-copy,.wc-prediction-copy > span,.wc-prediction-evidence,.wc-prediction-result) { color: CanvasText!important; }\n  .wc-explorer-root .wc-compare-bar-track { background: Canvas!important; border: 1px solid CanvasText!important; }\n  .wc-explorer-root .wc-compare-bar-base { background: CanvasText!important; opacity: 1; }\n  .wc-explorer-root .wc-compare-bar-current { forced-color-adjust: none; border-color: CanvasText!important; background: repeating-linear-gradient(90deg,CanvasText 0 8px,Canvas 8px 12px)!important; }\n  .wc-explorer-root :is(.wc-compare-bar-dot,.wc-compare-bar-dot.is-current) { background: CanvasText!important; border-color: CanvasText!important; }\n  .wc-explorer-root .wc-compare-bar-delta { background: Canvas!important; color: CanvasText!important; border-color: CanvasText!important; }\n  .wc-explorer-root .wc-route-mix-summary::after { forced-color-adjust: none; background: Canvas!important; color: CanvasText!important; border-color: CanvasText!important; }\n  .wc-explorer-root .wc-compare-actions .wc-compare-btn { background: ButtonFace!important; color: ButtonText!important; border-color: ButtonText!important; }\n  .wc-explorer-root :is(.wc-prediction-heading,.wc-compare-btn,.wc-route-mix-summary):focus-visible { outline-color: Highlight; }\n}\n";
+    wcFiveStyle.textContent += "\n.wc-explorer-root .wc-compare-strip[data-watercycle-comparison] {\n  container: wc-comparison / inline-size;\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 16px;\n  padding: 18px;\n}\n.wc-explorer-root .wc-compare-strip[data-watercycle-comparison] > * { min-width: 0; grid-column: 1 / -1; }\n.wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-kicker { margin: 0 0 6px; font-size: 13px!important; line-height: 1.5; }\n.wc-explorer-root .wc-compare-copy > strong { display: block; font-size: 18px; line-height: 1.45; }\n.wc-explorer-root .wc-compare-copy > span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }\n.wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-actions { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; align-items: stretch; }\n.wc-explorer-root .wc-compare-actions .wc-compare-btn { min-height: 44px; max-width: 100%; padding: 10px 12px; font-size: 13px; line-height: 1.45; white-space: normal; }\n.wc-explorer-root .wc-compare-actions .wc-compare-btn:not(.is-restore):not(.is-clear) { background: var(--wc-viz-accent); color: #fff; border-color: var(--wc-viz-accent); }\n.wc-explorer-root .wc-compare-action-help { grid-column: 1 / -1; display: block; margin-top: 4px; font-size: 12px; line-height: 1.6; color: var(--wc-viz-muted); }\n.wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-method { margin: 0; padding: 12px 14px; border: 1px solid var(--wc-viz-line); border-radius: 10px; background: var(--wc-viz-paper); color: var(--wc-viz-ink); font-size: 13px; }\n.wc-explorer-root .wc-fair-test-status { display: inline-block; margin: 0 0 10px; padding: 5px 9px; border: 1px solid var(--wc-viz-line); border-radius: 999px; background: var(--wc-viz-tint); color: var(--wc-viz-ink); font-size: 12px; font-weight: 800; }\n.wc-explorer-root .wc-compare-reading-guide { padding: 0 2px; color: var(--wc-viz-ink); }\n.wc-explorer-root .wc-compare-reading-guide h4 { margin: 0 0 6px; font-size: 16px; line-height: 1.5; font-weight: 800; }\n.wc-explorer-root .wc-compare-reading-guide p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--wc-viz-muted); }\n.wc-explorer-root .wc-compare-reading-guide .wc-compare-baseline-warning { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--wc-viz-line); border-left: 4px solid var(--wc-viz-accent); border-radius: 8px; background: var(--wc-viz-tint); color: var(--wc-viz-ink); }\n.wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-bars { grid-template-columns: minmax(0,1fr); gap: 12px; margin: 0; }\n.wc-explorer-root .wc-compare-bar-card { display: flex; flex-direction: column; gap: 0; }\n.wc-explorer-root .wc-compare-bar-label { align-items: flex-start; font-size: 14px; gap: 8px; }\n.wc-explorer-root .wc-compare-bar-label > strong { font-size: 15px; line-height: 1.5; }\n.wc-explorer-root .wc-compare-bar-scale { font-size: 12px; line-height: 1.5; padding: 2px 5px; border: 1px solid var(--wc-viz-line); border-radius: 5px; }\n.wc-explorer-root .wc-compare-bar-track { height: 29px; flex: 0 0 29px; margin: 12px 0 9px; border-radius: 5px; }\n.wc-explorer-root .wc-compare-bar-base { top: 3px; height: 8px; border-radius: 2px; }\n.wc-explorer-root .wc-compare-bar-current { top: 17px; height: 8px; border-radius: 2px; box-sizing: border-box; border: 1px solid var(--wc-viz-accent); background: repeating-linear-gradient(90deg, var(--wc-viz-accent) 0 8px, transparent 8px 12px); }\n.wc-explorer-root .wc-compare-bar-values { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; font-size: 13px; line-height: 1.5; }\n.wc-explorer-root .wc-compare-bar-key { gap: 7px; white-space: nowrap; }\n.wc-explorer-root .wc-compare-bar-dot { width: 9px; height: 9px; flex: 0 0 9px; border: 1px solid currentColor; }\n.wc-explorer-root .wc-compare-bar-dot.is-current { border-radius: 1px; }\n.wc-explorer-root .wc-compare-bar-delta { align-self: flex-start; margin: 12px 0 6px; padding: 6px 9px; border: 1px solid var(--wc-viz-line); border-radius: 7px; background: var(--wc-viz-tint); color: var(--wc-viz-ink); font-size: 14px; line-height: 1.5; font-weight: 800; }\n.wc-explorer-root .wc-compare-reading-note { display: block; margin-top: auto; padding-top: 4px; font-size: 12px; line-height: 1.6; color: var(--wc-viz-muted); }\n.wc-explorer-root .wc-route-mix[data-compare-pathway-mix] { padding: 12px 14px; border: 1px solid var(--wc-viz-line); border-radius: 12px; background: var(--wc-viz-paper); color: var(--wc-viz-ink); }\n.wc-explorer-root .wc-route-mix-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 44px; cursor: pointer; list-style: none; }\n.wc-explorer-root .wc-route-mix-summary::-webkit-details-marker { display: none; }\n.wc-explorer-root .wc-route-mix-summary .wc-route-mix-title { font-size: 15px; line-height: 1.5; }\n.wc-explorer-root .wc-route-mix-summary .wc-route-mix-note { flex: 1 1 180px; font-size: 12px; line-height: 1.5; }\n.wc-explorer-root .wc-route-mix-summary::after { content: '+'; display: grid; place-items: center; width: 24px; height: 24px; margin-left: auto; border: 1px solid var(--wc-viz-line); border-radius: 6px; background: var(--wc-viz-tint); color: var(--wc-viz-ink); font-size: 18px; font-weight: 800; }\n.wc-explorer-root .wc-route-mix[open] > .wc-route-mix-summary::after { content: '−'; }\n.wc-explorer-root .wc-route-mix-purpose { margin: 10px 0 12px; font-size: 13px; line-height: 1.6; color: var(--wc-viz-muted); }\n.wc-explorer-root .wc-prediction-strip { container: wc-claim / inline-size; display: block; }\n.wc-explorer-root .wc-claim-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }\n.wc-explorer-root .wc-prediction-heading { margin: 6px 0; font-size: 17px; line-height: 1.45; font-weight: 800; color: var(--wc-viz-ink); }\n.wc-explorer-root .wc-prediction-options { grid-template-columns: minmax(0,1fr); }\n.wc-explorer-root .wc-prediction-result { max-width: none; justify-content: flex-start; gap: 10px; }\n.wc-explorer-root :is(.wc-prediction-heading,.wc-compare-btn,.wc-route-mix-summary):focus-visible { outline: 3px solid var(--wc-viz-accent); outline-offset: 3px; }\n@container wc-comparison (min-width: 560px) {\n  .wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-actions { grid-template-columns: repeat(3,minmax(0,1fr)); }\n  .wc-explorer-root .wc-compare-bar-values { grid-template-columns: repeat(2,minmax(0,1fr)); }\n}\n@container wc-comparison (min-width: 760px) {\n  .wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-bars { grid-template-columns: repeat(3,minmax(0,1fr)); }\n  .wc-explorer-root .wc-compare-bar-values { grid-template-columns: minmax(0,1fr); }\n}\n@container wc-claim (min-width: 640px) {\n  .wc-explorer-root .wc-claim-layout { grid-template-columns: minmax(0,1fr) minmax(min(100%,260px),.8fr); }\n  .wc-explorer-root .wc-prediction-copy { grid-column: 1; }\n  .wc-explorer-root :is(.wc-prediction-options,.wc-prediction-result) { grid-column: 2; grid-row: 1; }\n  .wc-explorer-root .wc-prediction-options { grid-template-columns: repeat(2,minmax(0,1fr)); }\n  .wc-explorer-root .wc-prediction-strip > .wc-prediction-copy { max-width: 100%; }\n}\n@media (forced-colors: active) {\n  .wc-explorer-root .wc-compare-strip[data-watercycle-comparison],\n  .wc-explorer-root :is(.wc-compare-bar-card,.wc-compare-method,.wc-fair-test-status,.wc-compare-baseline-warning,.wc-route-mix[data-compare-pathway-mix]) { background: Canvas!important; color: CanvasText!important; border-color: CanvasText!important; box-shadow: none!important; }\n  .wc-explorer-root :is(.wc-compare-copy,.wc-compare-copy strong,.wc-compare-kicker,.wc-compare-action-help,.wc-compare-method strong,.wc-compare-reading-guide,.wc-compare-reading-guide p,.wc-compare-bar-label,.wc-compare-bar-label strong,.wc-compare-bar-scale,.wc-compare-bar-values,.wc-compare-reading-note,.wc-route-mix-purpose,.wc-route-mix-title,.wc-route-mix-note,.wc-prediction-heading) { color: CanvasText!important; }\n  .wc-explorer-root :is(.wc-prediction-strip,.wc-prediction-option,.wc-prediction-reset,.wc-prediction-result-badge) { background: Canvas!important; color: CanvasText!important; border-color: CanvasText!important; }\n  .wc-explorer-root :is(.wc-prediction-copy,.wc-prediction-copy > span,.wc-prediction-evidence,.wc-prediction-result) { color: CanvasText!important; }\n  .wc-explorer-root .wc-compare-bar-track { background: Canvas!important; border: 1px solid CanvasText!important; }\n  .wc-explorer-root .wc-compare-bar-base { background: CanvasText!important; opacity: 1; }\n  .wc-explorer-root .wc-compare-bar-current { forced-color-adjust: none; border-color: CanvasText!important; background: repeating-linear-gradient(90deg,CanvasText 0 8px,Canvas 8px 12px)!important; }\n  .wc-explorer-root :is(.wc-compare-bar-dot,.wc-compare-bar-dot.is-current) { background: CanvasText!important; border-color: CanvasText!important; }\n  .wc-explorer-root .wc-compare-bar-delta { background: Canvas!important; color: CanvasText!important; border-color: CanvasText!important; }\n  .wc-explorer-root .wc-route-mix-summary::after { forced-color-adjust: none; background: Canvas!important; color: CanvasText!important; border-color: CanvasText!important; }\n  .wc-explorer-root .wc-compare-actions .wc-compare-btn { background: ButtonFace!important; color: ButtonText!important; border-color: ButtonText!important; }\n  .wc-explorer-root :is(.wc-prediction-heading,.wc-compare-btn,.wc-route-mix-summary):focus-visible { outline-color: Highlight; }\n}\n";
 
     wcFiveStyle.textContent += "\n.wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-bar-delta { color: var(--wc-viz-ink); }\n@media (forced-colors: active) {\n  .wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-copy > span,\n  .wc-explorer-root .wc-compare-strip[data-watercycle-comparison] .wc-compare-bar-delta { color: CanvasText!important; }\n}\n";
 
@@ -7133,7 +7167,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
           h('strong', null, (verdict.matched ? '✓ ' : '→ ') + vt.head), h('p', null, vt.body));
       })());
     var diaryRows = state.locked ? wcDtDiary(run.paths[0], shown) : [];
-    var diary = state.locked && h('div', { className: 'wc-dt-step wc-dt-diary', 'data-wcdt-step': 'diary' },
+    var diary = state.locked && h('div', { className: 'wc-dt-step wc-dt-diary', tabIndex: 0, 'data-wcdt-step': 'diary' },
       h('h4', null, state.n === 1 ? t('stem.watercycle.droptime_diary', "Your drop's diary") : t('stem.watercycle.droptime_diary_ringed', "Your drop's diary (the ringed dot)")),
       shown > 0
         ? h('ol', { 'data-wcdt-diary': 'true' }, diaryRows.map(function(row, i) {
@@ -8123,6 +8157,12 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     render:function(ctx){
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       var React=ctx.React; var h=React.createElement;
+      var _wcReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
+      var _wcDispCur = _wcReactInt && ((_wcReactInt.ReactCurrentDispatcher && _wcReactInt.ReactCurrentDispatcher.current) || _wcReactInt.H);
+      var _wcHasDisp = !!(_wcDispCur && typeof _wcDispCur.useState === 'function' && _wcDispCur.useState !== _wcDispCur.useEffect);
+      var _wcCvdState = [false, null];
+      var wcCvdSafe = !!(_wcCvdState[0] || (ctx.toolData && ctx.toolData.waterCycle && ctx.toolData.waterCycle._cvdPalette));
+      var setWcCvdSafe = _wcCvdState[1];
       var labToolData=ctx.toolData; var setLabToolData=ctx.setToolData;
       var setStemLabTool=ctx.setStemLabTool;
       var toolSnapshots=ctx.toolSnapshots; var setToolSnapshots=ctx.setToolSnapshots;
@@ -8985,7 +9025,13 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   tab.experienceType === 'piloted3d' && h('span', { className: 'wc-mode-kind' }, t('stem.watercycle.mode_3d_simulation', '3D SIMULATION'))
                 );
               })
-            ), wcMode === 'worlds' || (deferInvite && !investigation) ? null : renderInvestigation());
+            ),
+            h('style', null, WC_MAP_VIEW_STYLE),
+            ctx && typeof ctx.openWaterCycleJourney === 'function' && h('div', { className: 'wc-journey-entry' },
+              h('button', { type: 'button', 'data-watershed-journey-launch': 'true', onClick: ctx.openWaterCycleJourney, 'aria-describedby': 'wcJourneyEntryNote' },
+                t('stem.watercycle.map_journey', 'Play Watershed as a Field Journey')),
+              h('span', { id: 'wcJourneyEntryNote' }, t('stem.watercycle.map_journey_note', 'Optional pilot · separate journey saves'))),
+            wcMode === 'worlds' || deferInvite ? null : renderInvestigation());
           }
 
           function startStewardCampaign(opts) {
@@ -9318,7 +9364,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   }
                 }, t('stem.watercycle.close', '✕ Close'))
               ),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: 10 } },
                 h('div', { style: { background: isDark ? 'rgba(15,23,42,0.7)' : 'rgba(255,255,255,0.8)', border: isDark ? '1px solid #1e293b' : '1px solid #cbd5e1', borderRadius: 10, padding: 12 } },
                   h('div', { style: { fontSize: 11, fontWeight: 700, color: isDark ? '#22c55e' : '#15803d', letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 6 } }, t('stem.watercycle.hydrology', '💧 Hydrology')),
                   h('p', { style: { margin: 0, color: isDark ? '#cbd5e1' : '#334155', fontSize: 13, lineHeight: 1.55 } }, dd.knowledge)
@@ -9555,6 +9601,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     style: { background: 'transparent', border: isDark ? '1px solid #38bdf8' : '1px solid #0369a1', color: isDark ? '#38bdf8' : '#0369a1', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 }
                   }, t('stem.watercycle.re_read', '↻ Re-read')),
                   h('button', { type: 'button',
+                    'aria-label': __alloT('stem.watercycle.a11y_dismiss_reading', 'Dismiss reading'),
                     onClick: dismissStewardAIRead,
                     className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                     style: { background: 'transparent', border: isDark ? '1px solid #475569' : '1px solid #cbd5e1', color: isDark ? '#cbd5e1' : '#475569', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 }
@@ -10106,7 +10153,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 // Component preview cards
                 h('details', { className: 'wc-steward-places-more', open: !!d.wcStewardPlacesOpen, onToggle: function(e) { var open = !!(e && e.currentTarget && e.currentTarget.open); if (open !== !!d.wcStewardPlacesOpen) upd('wcStewardPlacesOpen', open); } },
                 h('summary', null, t('stem.watercycle.swmap_places_more', 'Read about the six places')),
-                h('div', { className: 'wc-steward-places', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 10 } },
+                h('div', { className: 'wc-steward-places', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,280px), 1fr))', gap: 10 } },
                   watershedComponents().map(function(c) {
                     return h('div', {
                       key: c.id,
@@ -10129,7 +10176,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       h('div', { style: { fontSize: 12, color: isDark ? '#cbd5e1' : '#475569', lineHeight: 1.5, marginBottom: 8 } }, c.desc), // already localized via wcWatershedCopy; the old computed key '<id>_desc' was registered with the pre-audit text and overrode it
                       c.deepDive ? h('button', { type: 'button',
                         onClick: function() { openStewardDeepDive(c.id); },
-                        'aria-label': 'Open deep-dive for ' + c.name,
+                        'aria-label': __alloT('stem.watercycle.a11y_open_deep_dive', 'Open deep-dive for {name}').replace('{name}', c.name),
                         className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                         style: {
                           width: '100%',
@@ -10618,7 +10665,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       ),
                       def.deepDive ? h('button', { type: 'button',
                         onClick: function() { openStewardDeepDive(c.id); },
-                        'aria-label': 'Deep-dive for ' + def.name,
+                        'aria-label': __alloT('stem.watercycle.a11y_deep_dive_for', 'Deep-dive for {value1}').replace('{value1}', def.name),
                         "data-tooltip": t('stem.watercycle.watershed_deep_dive_3', 'Watershed deep-dive'),
                         className: "focus:ring-2 focus:ring-yellow-500 focus:outline-none transition-all motion-reduce:transition-none",
                         style: {
@@ -11205,7 +11252,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 return __alloT('stem.watercycle.storm_ch_hint_many', 'Hint: this takes several changes. Read what the chamber says is happening now, and change one reading at a time.');
               }
               return h('section', { id: 'wcStormChallenges', className: 'wc-storm-ch', 'data-challenge': picked.id, 'aria-labelledby': 'wcStormChallengesTitle' },
-                h('style', null, '.wc-storm-ch{margin:0 0 12px;padding:12px 14px;border:2px solid var(--storm-accent,#176b6e);border-radius:14px;background:var(--storm-card,#fff);color:var(--storm-ink,#173c45);font-size:13px;line-height:1.5}.wc-storm-ch-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.wc-storm-ch h4{margin:0;font-size:16px;font-weight:850;color:var(--storm-ink,#173c45)}.wc-storm-ch-head span{font-size:12px;font-weight:750;color:var(--storm-muted,#48656c)}.wc-storm-ch-picks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.wc-storm-ch-picks button,.wc-storm-ch .wc-precip-btn{min-height:44px;padding:8px 12px;border:1px solid var(--storm-line,#bfd3cf);border-radius:999px;background:var(--storm-paper,#f8faf5);color:var(--storm-ink,#173c45);font:inherit;font-size:12px;font-weight:750;cursor:pointer}.wc-storm-ch .wc-precip-btn{border-radius:10px}.wc-storm-ch-picks button[aria-pressed=true]{border:2px solid var(--storm-accent,#176b6e);background:var(--storm-tint,#edf5f3)}.wc-storm-ch .wc-precip-btn.is-primary{background:var(--storm-accent,#176b6e);border-color:var(--storm-accent,#176b6e);color:#fff}.wc-storm-ch :is(button,a):focus-visible{outline:3px solid var(--storm-accent,#176b6e);outline-offset:2px}.wc-storm-ch p{margin:6px 0}.wc-storm-ch-goal{font-weight:750}.wc-storm-ch-hook{color:var(--storm-muted,#48656c);font-size:12px}.wc-storm-ch-hook a{color:inherit;text-decoration:underline}.wc-storm-ch-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wc-storm-ch-verdict:not(:empty){display:grid;gap:4px;margin-top:10px;padding:10px;border-left:4px solid var(--storm-accent,#176b6e);border-radius:8px;background:var(--storm-tint,#edf5f3)}.wc-storm-ch-verdict[data-result=not-yet]{border-left-style:dashed}.wc-storm-ch-verdict small{color:var(--storm-muted,#48656c)}.wc-storm-ch-hint{font-weight:700}.theme-contrast .wc-storm-ch,.theme-contrast .wc-storm-ch :is(button,.wc-precip-btn,.wc-storm-ch-verdict){background:#000;color:#ffff00;border-color:#ffff00}.theme-contrast .wc-storm-ch :is(h4,span,small,p,a){color:#ffff00}.theme-contrast .wc-storm-ch .wc-precip-btn.is-primary,.theme-contrast .wc-storm-ch-picks button[aria-pressed=true]{background:#ffff00;color:#000}.theme-contrast .wc-storm-ch-picks button[aria-pressed=true] span{color:#000}@media(forced-colors:active){.wc-storm-ch .wc-precip-btn.is-primary,.wc-storm-ch-picks button[aria-pressed=true]{background:Highlight;color:HighlightText}}'),
+                h('style', null, '.wc-storm-ch{margin:0 0 12px;padding:12px 14px;border:2px solid var(--storm-accent,#176b6e);border-radius:14px;background:var(--storm-card,#fff);color:var(--storm-ink,#173c45);font-size:13px;line-height:1.5}.wc-storm-ch-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.wc-storm-ch h4{margin:0;font-size:16px;font-weight:850;color:var(--storm-ink,#173c45)}.wc-storm-ch-head span{font-size:12px;font-weight:750;color:var(--storm-muted,#48656c)}.wc-storm-ch-picks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.wc-storm-ch-picks button,.wc-storm-ch .wc-precip-btn{min-height:44px;padding:8px 12px;border:1px solid var(--storm-line,#bfd3cf);border-radius:999px;background:var(--storm-paper,#f8faf5);color:var(--storm-ink,#173c45);font:inherit;font-size:12px;font-weight:750;cursor:pointer}.wc-storm-ch .wc-precip-btn{border-radius:10px}.wc-storm-ch-picks button[aria-pressed=true]{border:2px solid var(--storm-accent,#176b6e);background:var(--storm-tint,#edf5f3)}.wc-storm-ch .wc-precip-btn.is-primary{background:var(--storm-accent,#176b6e);border-color:var(--storm-accent,#176b6e);color:#fff}.wc-storm-ch :is(button,a):focus-visible{outline:3px solid var(--storm-accent,#176b6e);outline-offset:2px}.wc-storm-ch p{margin:6px 0}.wc-storm-ch-goal{font-weight:750}.wc-storm-ch-hook{color:var(--storm-muted,#48656c);font-size:12px}.wc-storm-ch-hook a{color:inherit;text-decoration:underline}.wc-storm-ch-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wc-storm-ch-verdict:not(:empty){display:grid;gap:4px;margin-top:10px;padding:10px;border-left:4px solid var(--storm-accent,#176b6e);border-radius:8px;background:var(--storm-tint,#edf5f3)}.wc-storm-ch-verdict[data-result=not-yet]{border-left-style:dashed}.wc-storm-ch-verdict small{color:var(--storm-muted,#48656c)}.wc-storm-ch-hint{font-weight:700}.theme-contrast .wc-storm-ch,.theme-contrast .wc-storm-ch :is(button,.wc-precip-btn,.wc-storm-ch-verdict){background:#000;color:#ffff00;border-color:#ffff00}.theme-contrast .wc-storm-ch :is(h4,span,small,p,a){color:#ffff00}.theme-contrast .wc-storm-ch .wc-precip-btn.is-primary,.theme-contrast .wc-storm-ch-picks button[aria-pressed=true]{background:#ffff00!important;color:#000000!important;-webkit-text-fill-color:#000000!important;border-color:#ffff00!important}.theme-contrast .wc-storm-ch-picks button[aria-pressed=true] span{color:#000000!important;-webkit-text-fill-color:#000000!important}@media(forced-colors:active){.wc-storm-ch .wc-precip-btn.is-primary,.wc-storm-ch-picks button[aria-pressed=true]{background:Highlight;color:HighlightText}}'),
                 h('div', { className: 'wc-storm-ch-head' },
                   h('h4', { id: 'wcStormChallengesTitle' }, __alloT('stem.watercycle.storm_ch_title', 'Storm challenges')),
                   h('span', null, __alloT('stem.watercycle.storm_ch_score', '{n} of {total} solved').replace('{n}', solvedCount).replace('{total}', SC.challenges.length))),
@@ -16973,7 +17020,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     h('dd', null, temperatureText(point.temperatureC)));
                 })),
                 h('svg', { className: 'wc-precip-profile-chart', viewBox: '0 0 260 208', role: 'img',
-                  'aria-label': summary + ' Horizontal axis: air temperature. Vertical positions are schematic.', preserveAspectRatio: 'xMidYMid meet' },
+                  'aria-label': __alloT('stem.watercycle.a11y_temp_schematic_axis', '{summary} Horizontal axis: air temperature. Vertical positions are schematic.').replace('{summary}', summary), preserveAspectRatio: 'xMidYMid meet' },
                   h('rect', { className: 'wc-profile-cold-zone', x: 58, y: 30, width: zeroX - 58, height: 154, rx: 4 }),
                   h('rect', { className: 'wc-profile-warm-zone', x: zeroX, y: 30, width: 228 - zeroX, height: 154, rx: 4 }),
                   [-30, 0, 30].map(function(tick) { return h('g', { key: tick },
@@ -17200,7 +17247,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                         h('dt', null, h('span', { className: 'sr-only' }, row.label + ', model position '), String(row.time)),
                         h('dd', { className: 'wc-sm-value' }, value === null ? h('span', null, 'Unavailable') : h('strong', null, value),
                           value !== null && h('span', { className: 'sr-only' }, ' / 100')),
-                        h('div', { className: 'wc-sm-bar-space', 'aria-hidden': true },
+                        h('dd', { className: 'wc-sm-bar-space', 'aria-hidden': true },
                           value !== null ? h('span', { className: 'wc-sm-bar', 'data-sm-bar': kind, 'data-sm-stage': row.id,
                             style: { height: value + '%' } }) : h('span', { className: 'wc-sm-missing' }, '—'),
                           value === 0 && h('span', { className: 'wc-sm-zero-dot', 'data-sm-zero': kind })));
@@ -17400,7 +17447,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     var active = lifecycle.stageKey === stageStop.key;
                     return h('button', { key: stageStop.key, type: 'button', className: 'wc-sn-stage',
                       'data-storm-stage-choice': stageStop.key, 'aria-pressed': active,
-                      'aria-label': 'Show ' + stageStop.label + ' stage at model position ' + stageStop.time,
+                      'aria-label': __alloT('stem.watercycle.a11y_show_stage_pos_aria', 'Show {label} stage at model position {pos}').replace('{label}', function () { return stageStop.label; }).replace('{pos}', stageStop.time),
                       'aria-describedby': 'wcStormStageCue-' + stageStop.key,
                       onClick: function() { setStormLifecycleTime(stageStop.time, false); } },
                       h('span', { className: 'wc-sn-stage-top' }, h('span', { className: 'wc-sn-number', 'aria-hidden': 'true' }, String(index + 1)), stageStop.label),
@@ -17416,7 +17463,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       h('output', { htmlFor: 'wcPrecipStormTime', 'aria-hidden': 'true' }, String(lifecycle.time), h('small', null, ' / 100'))),
                     h('input', { id: 'wcPrecipStormTime', type: 'range', min: 0, max: 100, step: 1,
                       value: precipConfig.stormTime, 'aria-describedby': 'wcStormPositionHelp',
-                      'aria-valuetext': 'Model position ' + lifecycle.time + ' of 100, ' + lifecycle.stageLabel + ' stage',
+                      'aria-valuetext': __alloT('stem.watercycle.a11y_model_position_stage', 'Model position {time} of 100, {stage} stage').replace('{time}', lifecycle.time).replace('{stage}', lifecycle.stageLabel),
                       onChange: function(event) { setStormLifecycleTime(Number(event.target.value), false); } })),
                   h('div', { className: 'wc-sn-scale', 'aria-hidden': 'true' }, h('span', null, '0 · Beginning'), h('span', null, '100 · End')),
                   h('p', { id: 'wcStormPositionHelp' }, '0–100 is an illustrative model sequence, not elapsed minutes. Stage choices jump to one point within each stage.'),
@@ -17569,7 +17616,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     var stepAvailable = isWcLightningStudyStepAvailable(precipModel, step.key);
                     return h('li', { key: step.key }, h('button', { type: 'button', className: 'wc-lightning-study-step wc-ls-step',
                       'data-lightning-study-choice': step.key,
-                      'aria-label': 'Step ' + (stepIndex + 1) + ': ' + step.label,
+                      'aria-label': __alloT('stem.watercycle.a11y_step_n_label', 'Step {n}: {label}').replace('{n}', stepIndex + 1).replace('{label}', step.label),
                       'aria-pressed': selected.key === step.key,
                       'data-ls-available': stepAvailable ? 'true' : 'false',
                       'aria-describedby': !stepAvailable ? 'wcLightningUnavailableHint' : undefined,
@@ -17646,7 +17693,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       h('output', { htmlFor: 'wcPrecipThunderEstimate', 'aria-hidden': 'true' }, precipConfig.thunderEstimateKm.toFixed(1), h('small', null, ' km'))),
                     h('input', { id: 'wcPrecipThunderEstimate', type: 'range', min: 0.5, max: 20, step: 0.5,
                       value: precipConfig.thunderEstimateKm,
-                      'aria-valuetext': precipConfig.thunderEstimateKm.toFixed(1) + ' kilometres; implies a ' + impliedSeconds.toFixed(1) + ' second delay',
+                      'aria-valuetext': __alloT('stem.watercycle.a11y_thunder_delay_vt', '{km} kilometres; implies a {sec} second delay').replace('{km}', precipConfig.thunderEstimateKm.toFixed(1)).replace('{sec}', impliedSeconds.toFixed(1)),
                       'aria-describedby': 'wcThunderEstimateHelp',
                       onChange: function(event) { setIQ({ thunderEstimateKm: Number(event.target.value), thunderEstimateChecked: false }); } }),
                     h('div', { className: 'wc-tm-range-ends', 'aria-hidden': 'true' }, h('span', null, '0.5 km'), h('span', null, '20 km')),
@@ -17802,7 +17849,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                             Object.keys(WC_PRECIP_PRESETS).map(function(key){return h('option',{key:key,value:key},WC_PRECIP_PRESETS[key].label);}))),
                         h('label',{htmlFor:'wcStormFieldTrack'},'Steer storm track · '+precipConfig.stormTrack.toFixed(1),
                           h('input',{id:'wcStormFieldTrack',type:'range',min:-2.5,max:2.5,step:0.1,value:precipConfig.stormTrack,
-                            'aria-valuetext':precipConfig.stormTrack < -0.1 ? 'Left of the clearing' : precipConfig.stormTrack > 0.1 ? 'Right of the clearing' : 'Across the clearing',
+                            'aria-valuetext': precipConfig.stormTrack < -0.1 ? __alloT('stem.watercycle.a11y_track_left', 'Left of the clearing') : precipConfig.stormTrack > 0.1 ? __alloT('stem.watercycle.a11y_track_right', 'Right of the clearing') : __alloT('stem.watercycle.a11y_track_across', 'Across the clearing'),
                             onChange:function(event){setIQ({stormTrack:Number(event.target.value)});}})),
                         h('label',{htmlFor:'wcStormTransition'},'Transition time · '+precipConfig.transitionSeconds+' seconds',
                           h('input',{id:'wcStormTransition',type:'range',min:1,max:20,step:1,value:precipConfig.transitionSeconds,
@@ -28991,7 +29038,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 ),
 
                 onboardingComplete && !noticeVisible && pilotStored.showLookControls && h('div',{
-                  id:'wcPilotLookPanel',className:'wc-pilot-look-panel',role:'group',
+                  id:'wcPilotLookPanel',className:'wc-pilot-look-panel',role:'group',tabIndex:0,
                   'aria-label':t('stem.watercycle.look_around_without_dragging','Look around without dragging'),
                   onKeyDown:function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePilotLookControls();}}},
                   h('span',null,t('stem.watercycle.pilot_look_controls_title','Look around')),
@@ -29233,7 +29280,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     t('stem.watercycle.pilot_notice_continue', 'Continue journey')))),
 
                 pilotLastCycle && !pilotLastCycle.dismissed && onboardingComplete && h('div', {
-                  className: 'wc-pilot-route wc-pilot-cycle', role: 'status', 'data-cycle': String(pilotLastCycle.n)
+                  className: 'wc-pilot-route wc-pilot-cycle', role: 'status', 'data-cycle': String(pilotLastCycle.n), tabIndex: 0
                 },
                   h('span', { className: 'wc-pilot-route-kicker' },
                     t('stem.watercycle.pilot_cycle_complete_kicker', 'Cycle {n} complete').replace('{n}', pilotLastCycle.n)),
@@ -29287,7 +29334,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
                 activeLandPathway && onboardingComplete && h('div', {
                   className: 'wc-pilot-route is-process',
-                  'aria-label': activeLandPathway.label + '. ' + activeLandPathway.outcome + ' ' + pathwayProgressPct + ' percent complete.'
+                  'aria-label': __alloT('stem.watercycle.a11y_pathway_outcome_pct', '{label}. {outcome} {pct} percent complete.').replace('{label}', activeLandPathway.label).replace('{outcome}', activeLandPathway.outcome).replace('{pct}', pathwayProgressPct)
                 },
                   h('span', { className: 'wc-pilot-route-kicker' }, activeLandPathway.kicker),
                   h('strong', null, activeLandPathway.label),
@@ -31186,15 +31233,17 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
             canvasEl._wcInit = true;
 
-            var cW = canvasEl.width = canvasEl.offsetWidth * 2;
+            // Retain the same two samples per CSS pixel at every pane size. Setting
+            // width/height resets the context, so only resize an actual, visible map.
+            var dpr = 2;
+            var cW = canvasEl.width = Math.max(1, canvasEl.offsetWidth) * dpr;
 
-            var cH = canvasEl.height = canvasEl.offsetHeight * 2;
+            var cH = canvasEl.height = Math.max(1, canvasEl.offsetHeight) * dpr;
 
             var ctx = canvasEl.getContext('2d');
             if (!ctx) { canvasEl._wcInit = false; return; }
 
-            var dpr = 2;
-
+            var wcResizeObserver2d = null;
             var tick = 0;
             var wcAlive = true;
             var wcMotionReduced = false;
@@ -31244,6 +31293,8 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             function cleanupWaterCycleCanvas() {
               wcAlive = false;
               cancelWaterCycleFrame();
+              if (wcResizeObserver2d) wcResizeObserver2d.disconnect();
+              else if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('resize', resizeWaterCycleMap);
               canvasEl.removeEventListener('click', onWaterCycleCanvasClick);
               if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onWaterCycleVisibilityChange);
               if (wcMotionMedia) {
@@ -31603,13 +31654,14 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 var cRect2d = canvasEl.getBoundingClientRect();
                 if (shell2d && cRect2d.width > 0 && cRect2d.height > 0) {
                   var sx2d = cW / cRect2d.width, sy2d = cH / cRect2d.height;
-                  var chrome2d = shell2d.querySelectorAll('.wc-canvas-title, .wc-chip-row');
+                  var chrome2d = shell2d.querySelectorAll('.wc-canvas-title, .wc-chip-row, .wc-touch-hot, .wc-touch-tag');
                   for (var ci2d = 0; ci2d < chrome2d.length; ci2d++) {
                     var pr2d = chrome2d[ci2d].getBoundingClientRect();
                     if (!(pr2d.width > 0)) continue;
+                    var pad = chrome2d[ci2d].classList?.contains('wc-touch-hot') ? 5 : 0;
                     rects.push({
-                      x: (pr2d.left - cRect2d.left) * sx2d, y: (pr2d.top - cRect2d.top) * sy2d,
-                      w: pr2d.width * sx2d, h: pr2d.height * sy2d
+                      x: (pr2d.left - cRect2d.left - pad) * sx2d, y: (pr2d.top - cRect2d.top - pad) * sy2d,
+                      w: (pr2d.width + 2 * pad) * sx2d, h: (pr2d.height + 2 * pad) * sy2d
                     });
                   }
                 }
@@ -31960,7 +32012,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               var state = canvasEl.dataset.journeyState || 'idle';
               var paused = canvasEl.dataset.journeyPaused === 'true' || canvasEl.dataset.wc2dPaused === 'true';
               var snapshot = wcJourneyPaintSnapshot2d(state, journey.progress, paused, parseFloat(canvasEl.dataset.journeySpeed || '1'), JOURNEY_NEXT);
-              var blockers = wcCanvasChromeRects2d().concat([{ x: 4 * dpr, y: cH - 22 * dpr, w: 130 * dpr, h: 18 * dpr }]);
+              var blockers = wcCanvasChromeRects2d();
               if (snapshot.state !== 'idle' && snapshot.state !== 'complete' && snapshot.state !== 'ground_choice') {
                 var parcel = interpPath(snapshot.state, wcMotionReduced ? 0.55 : Math.min(snapshot.progress, 0.999));
                 blockers.push({ x: parcel.x * cW - 14 * dpr, y: parcel.y * cH - 14 * dpr, w: 28 * dpr, h: 28 * dpr });
@@ -32071,7 +32123,6 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 var evapSurfaceX2d = cW * 0.22;
                 var evapSurfaceY2d = cH * 0.61;
                 evidenceArrow2d(cW * 0.08, cH * 0.38, evapSurfaceX2d - 8 * dpr, evapSurfaceY2d - 4 * dpr, '#f59e0b', false);
-                evidenceLabel2d('LATENT HEAT IN', cW * 0.035, cH * 0.35, '#f59e0b', evapSurfaceX2d, evapSurfaceY2d);
                 ctx.strokeStyle = 'rgba(186,230,253,0.86)';
                 ctx.lineWidth = 1.5 * dpr;
                 ctx.setLineDash([4 * dpr, 4 * dpr]);
@@ -32088,6 +32139,8 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   ctx.stroke();
                 }
                 ctx.globalAlpha = 1;
+                // Finish the vapor path before painting the two callouts above it.
+                evidenceLabel2d('LATENT HEAT IN', cW * 0.035, cH * 0.35, '#f59e0b', evapSurfaceX2d, evapSurfaceY2d);
                 evidenceLabel2d('INVISIBLE VAPOR — PATH SHOWN', cW * 0.12, cH * 0.28, '#7dd3fc', cW * 0.25, cH * 0.30);
               } else if (stageId === 'condensation' || evidenceState2d === 'condensing') {
                 var lensX2d = cW * 0.38;
@@ -33859,6 +33912,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               }
               labels.forEach(function (lbl) {
                 var isActive = activeId === lbl.id;
+                if (!isActive && canvasEl.dataset.wcMapLabels === 'false') return;
                 ctx.save();
                 var lblColor = lbl.id === 'condensation' && isDark ? '#cbd5e1' : lbl.color;
                 ctx.font = (isActive ? 'bold ' : '') + ((isActive ? 12 : 11) * dpr) + 'px sans-serif';
@@ -34188,18 +34242,6 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 wcJourneyPlates2d.forEach(function(card) { wcDrawJourneyCard2d(ctx, card, dpr); });
               }
 
-              // ── HUD ──
-
-              ctx.fillStyle = 'rgba(0,0,0,0.5)';
-
-              ctx.fillRect(4 * dpr, cH - 22 * dpr, 130 * dpr, 18 * dpr);
-
-              ctx.font = (6 * dpr) + 'px sans-serif';
-
-              ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.textAlign = 'left';
-
-              ctx.fillText('\uD83C\uDF0D 71% of Earth is water \u2022 97% is saltwater', 8 * dpr, cH - 10 * dpr);
-
               if (typeof window !== 'undefined' && window.__testHooks) {
                 window.__testHooks.waterCycle = {
                   tick: tick,
@@ -34240,6 +34282,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
             canvasEl._wcRedraw = function() {
               cancelWaterCycleFrame();
+              wcChromeCache2d.key = '';
               draw(true);
             };
 
@@ -34328,6 +34371,30 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               });
             };
 
+            function resizeWaterCycleMap() {
+              if (!wcAlive || !canvasEl.isConnected) return;
+              var width = canvasEl.offsetWidth * dpr, height = canvasEl.offsetHeight * dpr;
+              if (!width || !height || (width === cW && height === cH)) return;
+              // Particle positions use CSS pixels. Journey paths, including their
+              // trails, already use fractions of the scene and need no adjustment.
+              var sx = width / cW, sy = height / cH;
+              [evapPs, rainPs, cloudPs, transPs, infiltPs, snowPs, fogPs, starField].forEach(function(points) {
+                points.forEach(function(p) { p.x *= sx; p.y *= sy; });
+              });
+              lightning.x *= sx;
+              lightning.branches.forEach(function(b) { b.x1 *= sx; b.x2 *= sx; b.y1 *= sy; b.y2 *= sy; });
+              cW = canvasEl.width = width;
+              cH = canvasEl.height = height;
+              wcChromeCache2d.key = '';
+              // The regular redraw cancels the old RAF and also paints paused maps.
+              canvasEl._wcRedraw();
+            }
+            if (typeof ResizeObserver !== 'undefined') {
+              wcResizeObserver2d = new ResizeObserver(resizeWaterCycleMap);
+              wcResizeObserver2d.observe(canvasEl);
+            } else if (typeof window !== 'undefined' && window.addEventListener) {
+              window.addEventListener('resize', resizeWaterCycleMap);
+            }
             // Paint restored paused views once after the journey callbacks are ready.
             // draw() schedules another frame only when playback is running.
             canvasEl._wcRedraw();
@@ -39596,6 +39663,13 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             } else if (k === 'g' || k === 'G') {
               e.preventDefault();
               toggleWcWalkthrough();
+            } else if (k === 'Escape' && !e.isComposing && !e.defaultPrevented && d.wcExploreOpen &&
+                !wcFocusMode && tgt.closest && tgt.closest('#wcExploreChoices, #wcExploreToggle')) {
+              e.preventDefault();
+              e.stopPropagation();
+              upd('wcExploreOpen', false);
+              var trigger = document.getElementById('wcExploreToggle');
+              if (trigger) trigger.focus();
             } else if (k === 'Escape' && wcFocusMode) {
               e.preventDefault();
               toggleWcFocusMode();
@@ -39867,7 +39941,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     'data-current-parcel': String(isCurrent) },
                     React.createElement('button', { id: 'wcJourneyChapter-' + step.id, type: 'button',
                       'aria-pressed': chapter.id === step.id, 'aria-current': isCurrent ? 'step' : undefined, 'aria-controls': 'wcJourneyChapterCard',
-                      'aria-label': 'Inspect chapter ' + (index + 1) + ': ' + step.label + '. ' + step.cue + '. ' + timelineStepLabel + '.',
+                      'aria-label': __alloT('stem.watercycle.a11y_inspect_chapter_cue', 'Inspect chapter {n}: {label}. {cue}. {step}.').replace('{n}', index + 1).replace('{label}', step.label).replace('{cue}', step.cue).replace('{step}', timelineStepLabel),
                       onClick: function() { inspectWcJourneyChapter(step.id); } },
                       React.createElement('span', { className: 'wc-chapter-number', 'aria-hidden': 'true' }, index + 1),
                       React.createElement('span', { className: 'wc-chapter-label' },
@@ -40380,7 +40454,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     React.createElement('div', { className: 'wc-pm-detail-header' },
                       React.createElement('div', null, React.createElement('span', { className: 'wc-pm-kicker' }, 'Selected state change'), React.createElement('h4', { id: 'wcPhaseMapDetailTitle', tabIndex: -1 }, pmChange.label)),
                       React.createElement('button', { type: 'button', className: 'wc-pm-reverse', 'data-phase-reverse': 'true', onClick: function() { pmUpdate({ type: 'reverse' }, 'wcPhaseMapDetailTitle'); } }, 'Reverse to ' + WCPhaseChangeMap.descriptor(pmChange.reverse).label.toLowerCase())),
-                    React.createElement('div', { className: 'wc-pm-flow', role: 'group', 'aria-label': pmChange.fromLabel + ' changes to ' + pmChange.toLabel },
+                    React.createElement('div', { className: 'wc-pm-flow', role: 'group', 'aria-label': __alloT('stem.watercycle.a11y_changes_to', '{from} changes to {to}').replace('{from}', pmChange.fromLabel).replace('{to}', pmChange.toLabel) },
                       pmWaterNode(pmChange.from, 'from'), React.createElement('svg', { className: 'wc-pm-flow-arrow', viewBox: '0 0 32 32', 'aria-hidden': true, focusable: 'false' }, React.createElement('path', { d: 'M4 16h24M19 7l9 9-9 9' })), pmWaterNode(pmChange.to, 'to')),
                     (pmChange.id === 'sublimation' || pmChange.id === 'deposition') && React.createElement('p', { className: 'wc-pm-direct' }, 'Direct route: the liquid state is skipped.'),
                     React.createElement('p', { className: 'wc-pm-example' }, React.createElement('strong', null, 'In nature: '), pmChange.example),
@@ -41217,7 +41291,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             return React.createElement("div", {
               className: "wc-route-mix-row",
               role: "img",
-              "aria-label": rowLabel + " route shares: River runoff " + shares.runoff + " percent; Underground infiltration " + shares.infiltration + " percent; Plant uptake " + shares.plant + " percent. Relative teaching shares, not measured water volumes."
+              "aria-label": __alloT('stem.watercycle.a11y_row_route_shares_aria', '{label} route shares: River runoff {runoff} percent; Underground infiltration {infiltration} percent; Plant uptake {plant} percent. Relative teaching shares, not measured water volumes.').replace('{label}', function () { return rowLabel; }).replace('{runoff}', shares.runoff).replace('{infiltration}', shares.infiltration).replace('{plant}', shares.plant)
             },
               React.createElement("span", { className: "wc-route-mix-row-label", "aria-hidden": "true" }, rowLabel),
               React.createElement("div", { className: "wc-route-mix-track", "aria-hidden": "true" },
@@ -41265,7 +41339,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     key: option.id,
                     type: "button",
                     "aria-pressed": active,
-                    "aria-label": label + ": " + option.label + (active ? " (selected)" : ""),
+                    "aria-label": (active ? __alloT('stem.watercycle.a11y_label_option_selected', '{label}: {option} (selected)') : __alloT('stem.watercycle.a11y_label_option', '{label}: {option}')).replace('{label}', label).replace('{option}', option.label),
                     onClick: function() { adjustLand(stateKey, option.id); }
                   }, active ? "\u2713 " + option.label : option.label);
                 })
@@ -41386,7 +41460,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               ),
               React.createElement('div', { className: 'wc-land-cutaway-features', role: 'group', 'aria-label': __alloT("stem.watercycle.a11y_adjust_a_landscape_feature", "Adjust a landscape feature") }, features.map(function(feature) {
                 return React.createElement('button', { key: feature.input, type: 'button', 'data-cutaway-input': feature.input,
-                  'aria-label': 'Adjust ' + feature.title.toLowerCase() + ', currently ' + feature.value,
+                  'aria-label': __alloT('stem.watercycle.a11y_adjust_feature_value', 'Adjust {title}, currently {value}').replace('{title}', feature.title.toLowerCase()).replace('{value}', feature.value),
                   onClick: function() { openWcClimateControls(feature.input); } },
                   React.createElement('span', { className: 'wc-land-cutaway-feature-title' }, feature.title),
                   React.createElement('strong', null, feature.value, React.createElement('span', { className: 'wc-land-cutaway-link', 'aria-hidden': true }, '↗')),
@@ -42075,67 +42149,101 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 background: _w45Theme.cardBg, border: '1px solid ' + _w45Theme.border, color: _w45Theme.text
               }
             },
-              h('h3', { id: 'wc-w45-coach-heading-' + contextSection, style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: _w45Theme.text } },
-                tr('stem.watercycle.w45_coach_title', '\uD83E\uDDED Deterministic Offline Hydrology Coach (0 AI calls)')),
-              h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _w45Theme.muted, lineHeight: 1.5 } },
-                tr('stem.watercycle.w45_coach_desc', 'Ask about watershed mass balance (P = E + Q + I + \u0394S), urban runoff, reservoir residence time (\u03C4 = V / Q), or deep aquifer recharge. Runs 100% locally with zero AI calls.')),
-              h('div', { role: 'group', 'aria-label': tr('stem.watercycle.w45_coach_topics', 'Quick hydrology coach topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
-                [
-                  { id: 'mb', label: 'Mass balance & paving', prompt: 'Why does paving a watershed raise runoff instead of making rainwater disappear?' },
-                  { id: 'rt', label: 'Residence time (\u03C4 = V / Q)', prompt: 'Why do deep aquifers have a ~10,000-year residence time while clouds last ~9 days?' },
-                  { id: 'aq', label: 'Aquifer recharge & pumping', prompt: 'What happens if pumping exceeds natural groundwater recharge flux?' }
-                ].map(function (chip) {
-                  return h('button', {
-                    key: chip.id, type: 'button', 'data-wc-coach-topic': chip.id,
-                    onClick: function () { submitCoach(chip.prompt); },
+              h('details', { 'data-wc-offline-coach-details': 'true' },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: _w45Theme.text } },
+                  h('h3', { id: 'wc-w45-coach-heading-' + contextSection, style: { display: 'inline', margin: 0, fontSize: 15, fontWeight: 800, color: _w45Theme.text } },
+                    tr('stem.watercycle.w45_coach_title', '\uD83E\uDDED Deterministic Offline Hydrology Coach (0 AI calls)'))),
+                h('div', { style: { marginTop: 8 } },
+                  h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _w45Theme.muted, lineHeight: 1.5 } },
+                    tr('stem.watercycle.w45_coach_desc', 'Ask about watershed mass balance (P = E + Q + I + \u0394S), urban runoff, reservoir residence time (\u03C4 = V / Q), or deep aquifer recharge. Runs 100% locally with zero AI calls.')),
+                  h('div', { role: 'group', 'aria-label': tr('stem.watercycle.w45_coach_topics', 'Quick hydrology coach topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+                    [
+                      { id: 'mb', label: 'Mass balance & paving', prompt: 'Why does paving a watershed raise runoff instead of making rainwater disappear?' },
+                      { id: 'rt', label: 'Residence time (\u03C4 = V / Q)', prompt: 'Why do deep aquifers have a ~10,000-year residence time while clouds last ~9 days?' },
+                      { id: 'aq', label: 'Aquifer recharge & pumping', prompt: 'What happens if pumping exceeds natural groundwater recharge flux?' }
+                    ].map(function (chip) {
+                      return h('button', {
+                        key: chip.id, type: 'button', 'data-wc-coach-topic': chip.id,
+                        onClick: function () { submitCoach(chip.prompt); },
+                        style: {
+                          padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                          background: _w45Theme.cardAlt, color: _w45Theme.text, border: '1px solid ' + _w45Theme.border
+                        }
+                      }, chip.label);
+                    })
+                  ),
+                  h('form', {
+                    onSubmit: function (e) { e.preventDefault(); submitCoach(q); },
+                    style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }
+                  },
+                    h('label', { htmlFor: inputId, className: 'sr-only', style: _w45SrOnlyStyle },
+                      tr('stem.watercycle.w45_coach_input_lbl', 'Ask the offline hydrology coach')),
+                    h('input', {
+                      id: inputId, type: 'text', maxLength: 300, value: q,
+                      placeholder: tr('stem.watercycle.w45_coach_ph', 'Ask about watershed mass balance, impervious runoff, or \u03C4 = V / Q...'),
+                      'aria-label': tr('stem.watercycle.w45_coach_input_aria', 'Ask the offline hydrology coach'),
+                      onChange: function (e) { upd('wcCoachQuestion', e.target.value); },
+                      onBlur: function (e) { screenWcInput('coachQuestion', e.target.value); },
+                      style: {
+                        flex: '1 1 240px', minHeight: 40, padding: '8px 10px', borderRadius: 8, fontSize: 13,
+                        background: _w45Theme.cardAlt, color: _w45Theme.text, border: '1px solid ' + _w45Theme.border
+                      }
+                    }),
+                    h('button', {
+                      type: 'button', 'data-wc-coach-submit': 'true',
+                      onClick: function () { submitCoach(q); },
+                      style: {
+                        minHeight: 40, padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 800, cursor: 'pointer',
+                        background: _w45Theme.accent, color: _w45Theme.onAccent, border: '1px solid ' + _w45Theme.accent
+                      }
+                    }, tr('stem.watercycle.w45_coach_ask', 'Get hydrology steps'))
+                  ),
+                  ans && Array.isArray(ans.steps) && h('div', {
+                    'data-wc-coach-reply': ans.topic || 'general',
+                    role: 'region',
+                    'aria-label': tr('stem.watercycle.w45_coach_reply_aria', 'Offline hydrology coach guidance'),
                     style: {
-                      padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
-                      background: _w45Theme.cardAlt, color: _w45Theme.text, border: '1px solid ' + _w45Theme.border
+                      marginTop: 10, padding: 12, borderRadius: 8,
+                      background: _w45Theme.cardAlt, border: '1px solid ' + _w45Theme.borderStrong
                     }
-                  }, chip.label);
-                })
-              ),
-              h('form', {
-                onSubmit: function (e) { e.preventDefault(); submitCoach(q); },
-                style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }
-              },
-                h('label', { htmlFor: inputId, className: 'sr-only', style: _w45SrOnlyStyle },
-                  tr('stem.watercycle.w45_coach_input_lbl', 'Ask the offline hydrology coach')),
-                h('input', {
-                  id: inputId, type: 'text', maxLength: 300, value: q,
-                  placeholder: tr('stem.watercycle.w45_coach_ph', 'Ask about watershed mass balance, impervious runoff, or \u03C4 = V / Q...'),
-                  'aria-label': tr('stem.watercycle.w45_coach_input_aria', 'Ask the offline hydrology coach'),
-                  onChange: function (e) { upd('wcCoachQuestion', e.target.value); },
-                  onBlur: function (e) { screenWcInput('coachQuestion', e.target.value); },
-                  style: {
-                    flex: '1 1 240px', minHeight: 40, padding: '8px 10px', borderRadius: 8, fontSize: 13,
-                    background: _w45Theme.cardAlt, color: _w45Theme.text, border: '1px solid ' + _w45Theme.border
-                  }
-                }),
-                h('button', {
-                  type: 'button', 'data-wc-coach-submit': 'true',
-                  onClick: function () { submitCoach(q); },
-                  style: {
-                    minHeight: 40, padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 800, cursor: 'pointer',
-                    background: _w45Theme.accent, color: _w45Theme.onAccent, border: '1px solid ' + _w45Theme.accent
-                  }
-                }, tr('stem.watercycle.w45_coach_ask', 'Get hydrology steps'))
-              ),
-              ans && Array.isArray(ans.steps) && h('div', {
-                'data-wc-coach-reply': ans.topic || 'general',
-                role: 'region',
-                'aria-label': tr('stem.watercycle.w45_coach_reply_aria', 'Offline hydrology coach guidance'),
-                style: {
-                  marginTop: 10, padding: 12, borderRadius: 8,
-                  background: _w45Theme.cardAlt, border: '1px solid ' + _w45Theme.borderStrong
-                }
-              },
-                h('h4', { style: { margin: '0 0 6px', fontSize: 13.5, fontWeight: 800, color: _w45Theme.accent } }, ans.title),
-                h('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 12.5, color: _w45Theme.text, lineHeight: 1.55 } },
-                  ans.steps.map(function (st, idx) { return h('li', { key: idx, style: { marginBottom: 4 } }, st); })
+                  },
+                    h('h4', { style: { margin: '0 0 6px', fontSize: 13.5, fontWeight: 800, color: _w45Theme.accent } }, ans.title),
+                    h('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 12.5, color: _w45Theme.text, lineHeight: 1.55 } },
+                      ans.steps.map(function (st, idx) { return h('li', { key: idx, style: { marginBottom: 4 } }, st); })
+                    )
+                  )
                 )
               )
             );
+          }
+
+          var wcHostedMap = !!(ctx && ctx.hostOwnsBack);
+          function renderWcMapIntro() {
+            if (!wcHostedMap) return null;
+            var processPrompts = {
+              evaporation: [t('stem.watercycle.map_question_evaporation', 'Where does water go when the sun warms it?'), t('stem.watercycle.map_flow_evaporation', 'Surface water → Atmosphere')],
+              condensation: [t('stem.watercycle.map_question_condensation', 'What happens when water vapor cools?'), t('stem.watercycle.map_flow_condensation', 'Water vapor → Cloud droplets')],
+              precipitation: [t('stem.watercycle.map_question_precipitation', 'How does water fall back to Earth?'), t('stem.watercycle.map_flow_precipitation', 'Cloud water or ice → Land or ocean')],
+              collection: [t('stem.watercycle.map_question_collection', 'Where does rainwater gather?'), t('stem.watercycle.map_flow_collection', 'Rain and runoff → Rivers, lakes and oceans')],
+              transpiration: [t('stem.watercycle.map_question_transpiration', 'How do leaves return water to the air?'), t('stem.watercycle.map_flow_transpiration', 'Plant water → Atmosphere')],
+              infiltration: [t('stem.watercycle.map_question_infiltration', 'Where does water go as it soaks into the ground?'), t('stem.watercycle.map_flow_infiltration', 'Surface water → Soil and groundwater')]
+            };
+            var prompt = journeyView === '2d' && !d.journeyActive && processPrompts[resolvedStageId];
+            return h('div', { className: 'wc-map-intro' },
+              h('div', { className: 'wc-map-prompt' },
+                h('h2', { dir: 'auto' }, prompt ? prompt[0] : currentStageLabel),
+                prompt && h('p', { dir: 'auto' }, prompt[1])),
+              h('div', { className: 'wc-map-actions' },
+                h('button', { id: 'wcExploreToggle', type: 'button', 'aria-controls': 'wcExploreChoices', 'aria-expanded': !!d.wcExploreOpen,
+                  onClick: function() { upd('wcExploreOpen', !d.wcExploreOpen); } },
+                  t('stem.watercycle.map_explore', 'Explore'),
+                  h('svg', { width: 18, height: 18, viewBox: '0 0 20 20', 'aria-hidden': true, fill: 'none', stroke: 'currentColor', strokeWidth: 2 },
+                    h('path', { d: 'M5 8l5 5 5-5' }))),
+                journeyView === '2d' && !d.journeyActive && h('button', { type: 'button', 'aria-controls': 'wcCanvas', 'aria-pressed': !!d.wcMapLabels,
+                  onClick: function() { upd('wcMapLabels', !d.wcMapLabels); } },
+                  h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', 'aria-hidden': true, fill: 'none', stroke: 'currentColor', strokeWidth: 2 },
+                    h('path', { d: 'M3 4h9l9 9-8 8-10-10z', strokeLinejoin: 'round' }), h('circle', { cx: 8, cy: 9, r: 1 })),
+                  t('stem.watercycle.map_labels', 'Labels'))));
           }
 
           return React.createElement(React.Fragment, null,
@@ -42144,6 +42252,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               className: "wc-explorer-root max-w-3xl mx-auto animate-in fade-in duration-200 " + (isDark ? "dark text-slate-100" : "text-slate-800"),
               "data-visual-contrast": String(!!isContrast),
               "data-wc-focus-mode": String(wcFocusMode),
+              "data-cvd-palette": wcCvdSafe ? "okabe-ito" : "standard",
               role: "region",
               "aria-label": t('stem.watercycle.water_cycle_keyboard_shortcuts_1_throu', "Water Cycle. Keyboard shortcuts: 1 through 6 select a stage, G starts or stops the Guided Walkthrough, J toggles Journey mode, R U P choose your journey path, Escape exits Focus Canvas mode."),
               "aria-keyshortcuts": "1 2 3 4 5 6 G J R U P Escape",
@@ -42151,21 +42260,26 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               onKeyDown: onWcKey
             },
 
+            renderWcMapIntro(),
+            React.createElement("div", {
+              id: "wcExploreChoices", className: wcHostedMap ? "wc-map-choices" : undefined,
+              hidden: wcHostedMap && !d.wcExploreOpen
+            },
             React.createElement("div", { className: "wc-explorer-header wc-studio-deck mb-3" },
               React.createElement("div", { className: "wc-studio-toprow" },
-                React.createElement("button", { type: 'button', 
+                (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', 
                   onClick: () => setStemLabTool(null), 
                   className: "wc-watercycle-back min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none active:scale-[0.97]" + (isHeaderSurfaceDark ? " is-contrast" : ""),
                   'aria-label': t('stem.watercycle.back_to_tools', 'Back to tools') 
-                }, React.createElement(ArrowLeft, { size: 18 })),
+                }, React.createElement(ArrowLeft, { size: 18 }))) : null),
 
                 React.createElement("div", { className: "wc-studio-emblem", "aria-hidden": "true" },
                   React.createElement("svg", { width: 32, height: 32, viewBox: "0 0 44 44", "aria-hidden": "true" },
-                    React.createElement("circle", { cx: 22, cy: 22, r: 19, fill: "none", stroke: isContrast ? "#ffff00" : "#0284c7", strokeWidth: 1.8, strokeDasharray: "5 3" }),
-                    React.createElement("circle", { cx: 31, cy: 13, r: 4.5, fill: isContrast ? "#ffff00" : "#f59e0b" }),
-                    React.createElement("path", { d: "M12 20 C12 16 16 14 19 15 C21 13 26 14 27 17 C29 17 31 19 30 22 L13 22 C11 22 10 21 12 20 Z", fill: isContrast ? "#ffff00" : "#38bdf8" }),
-                    React.createElement("path", { d: "M16 26 L16 31 M22 25 L22 31 M28 26 L28 31", stroke: isContrast ? "#ffff00" : "#0284c7", strokeWidth: 2, strokeLinecap: "round" }),
-                    React.createElement("path", { d: "M9 34 Q16 31 22 34 T35 34", fill: "none", stroke: isContrast ? "#ffff00" : "#0ea5e9", strokeWidth: 2.2, strokeLinecap: "round" })
+                    React.createElement("circle", { cx: 22, cy: 22, r: 19, fill: "none", stroke: isContrast ? "#ffff00" : (wcCvdSafe ? "#0072B2" : "#0284c7"), strokeWidth: 1.8, strokeDasharray: "5 3" }),
+                    React.createElement("circle", { cx: 31, cy: 13, r: 4.5, fill: isContrast ? "#ffff00" : (wcCvdSafe ? "#E69F00" : "#f59e0b") }),
+                    React.createElement("path", { d: "M12 20 C12 16 16 14 19 15 C21 13 26 14 27 17 C29 17 31 19 30 22 L13 22 C11 22 10 21 12 20 Z", fill: isContrast ? "#ffff00" : (wcCvdSafe ? "#56B4E9" : "#38bdf8") }),
+                    React.createElement("path", { d: "M16 26 L16 31 M22 25 L22 31 M28 26 L28 31", stroke: isContrast ? "#ffff00" : (wcCvdSafe ? "#0072B2" : "#0284c7"), strokeWidth: 2, strokeLinecap: "round" }),
+                    React.createElement("path", { d: "M9 34 Q16 31 22 34 T35 34", fill: "none", stroke: isContrast ? "#ffff00" : (wcCvdSafe ? "#009E73" : "#0ea5e9"), strokeWidth: 2.2, strokeLinecap: "round" })
                   )
                 ),
 
@@ -42180,7 +42294,45 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     color: isHeaderSurfaceDark ? "#facc15" : "#075985",
                     borderColor: isHeaderSurfaceDark ? "#facc15" : "#bae6fd"
                   }
-                }, "ANIMATED")
+                }, "ANIMATED"),
+                React.createElement("button", {
+                  type: "button",
+                  "data-cvd-toggle": "1",
+                  "aria-pressed": wcCvdSafe ? "true" : "false",
+                  onClick: function() {
+                    var nextCvd = !wcCvdSafe;
+                    if (typeof setWcCvdSafe === 'function') setWcCvdSafe(nextCvd);
+                    upd('_cvdPalette', nextCvd);
+                    if (typeof announceToSR === 'function') {
+                      announceToSR(nextCvd
+                        ? 'Okabe-Ito colorblind-safe hydrologic flux and reservoir palette with dash and symbol cues enabled.'
+                        : 'Standard water cycle palette restored.');
+                    }
+                  },
+                  className: "ml-auto rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors",
+                  style: wcCvdSafe
+                    ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9', minHeight: 36 }
+                    : { background: isHeaderSurfaceDark ? '#0f172a' : '#ffffff', color: isHeaderSurfaceDark ? '#f8fafc' : '#0f172a', borderColor: isHeaderSurfaceDark ? '#94a3b8' : '#64748b', minHeight: 36 }
+                }, (wcCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette')
+              ),
+              wcCvdSafe && React.createElement("div", {
+                "data-watercycle-cvd-legend": "1",
+                role: "note",
+                "aria-label": 'Okabe-Ito water cycle flux arrows and reservoir states key with dash and symbol cues',
+                style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+              },
+                [
+                  { k: 'evap', txt: '\u2191 Evaporation / Vapor (Dashed Arrow)', bg: '#E69F00', fg: '#0f172a' },
+                  { k: 'cond', txt: '\u25CF Condensation / Cloud (Dotted Ring)', bg: '#56B4E9', fg: '#0f172a' },
+                  { k: 'prec', txt: '\u25BC Precipitation (Solid Arrow)', bg: '#0072B2', fg: '#ffffff' },
+                  { k: 'run', txt: '\u25C6 Runoff & Ocean Reservoir (Solid Fill)', bg: '#009E73', fg: '#ffffff' },
+                  { k: 'inf', txt: '\u25A0 Groundwater / Infiltration (Dash-Dot)', bg: '#CC79A7', fg: '#0f172a' }
+                ].map(function(item) {
+                  return React.createElement("span", {
+                    key: item.k,
+                    style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.45)' }
+                  }, item.txt);
+                })
               ),
 
               // Round 4: readings, the cycle strip and the scenario presets sit behind one disclosure
@@ -42322,6 +42474,10 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               )
             ),
 
+            ),
+            investigation && renderInvestigation(),
+
+            React.createElement("div", { className: "wc-system-layout", "data-map-view": journeyView },
             React.createElement("div", {
               className: "wc-canvas-shell relative rounded-xl overflow-hidden shadow-lg mb-3 border-2 " + (isDark ? "border-slate-800/80" : "border-sky-300"),
               "data-watercycle-canvas-shell": "true",
@@ -42369,6 +42525,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 id: "wcCanvas",
                 className: "wc-canvas-element",
                 "data-watercycle-canvas": "true",
+                "data-wc-map-labels": wcHostedMap && !d.journeyActive ? String(!!d.wcMapLabels) : undefined,
                 "data-render-mode": journeyView === '2d' ? 'visual' : 'state-only',
                 "data-active-stage": resolvedStageId,
                 "data-water-phase-from": currentMatterEnergy.phaseFrom,
@@ -42646,7 +42803,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     type: "button",
                     className: "wc-route-choice-card" + (wcRouteLeader === "runoff" ? " is-leading" : ""),
                     "data-route-choice": "runoff",
-                    "aria-label": "Choose River Runoff path. Relative route share " + wcRouteShares.runoff + " percent. Runoff tendency " + landIndexBand(runoffTendency) + (wcRouteLeader === "runoff" ? " Strongest modeled pathway." : "") + " Residence pace: " + journeyPathPaceByKey.runoff + ". Driver: " + journeyPathDriverByKey.runoff + ". Return path: " + journeyPathReturnByKey.runoff + "." + wcRouteShareAria('runoff'),
+                    "aria-label": __alloT('stem.watercycle.a11y_route_runoff_aria', 'Choose River Runoff path. Relative route share {share} percent. Runoff tendency {band}{leader} Residence pace: {pace}. Driver: {driver}. Return path: {returnPath}.').replace('{share}', wcRouteShares.runoff).replace('{band}', function () { return landIndexBand(runoffTendency); }).replace('{leader}', wcRouteLeader === "runoff" ? __alloT('stem.watercycle.a11y_route_strongest', ' Strongest modeled pathway.') : '').replace('{pace}', function () { return journeyPathPaceByKey.runoff; }).replace('{driver}', function () { return journeyPathDriverByKey.runoff; }).replace('{returnPath}', function () { return journeyPathReturnByKey.runoff; }) + wcRouteShareAria('runoff'),
                     onClick: function() { chooseJourneyPath('runoff'); }
                   },
                     React.createElement("strong", null, "\uD83C\uDF0A River Runoff"),
@@ -42661,7 +42818,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     type: "button",
                     className: "wc-route-choice-card" + (wcRouteLeader === "infiltrate" ? " is-leading" : ""),
                     "data-route-choice": "infiltrate",
-                    "aria-label": "Choose Underground infiltration path. Relative route share " + wcRouteShares.infiltration + " percent. Infiltration opportunity " + landIndexBand(infiltrationOpportunity) + (wcRouteLeader === "infiltrate" ? " Strongest modeled pathway." : "") + " Residence pace: " + journeyPathPaceByKey.infiltrate + ". Driver: " + journeyPathDriverByKey.infiltrate + ". Return path: " + journeyPathReturnByKey.infiltrate + "." + wcRouteShareAria('infiltrate'),
+                    "aria-label": __alloT('stem.watercycle.a11y_route_infiltrate_aria', 'Choose Underground infiltration path. Relative route share {share} percent. Infiltration opportunity {band}{leader} Residence pace: {pace}. Driver: {driver}. Return path: {returnPath}.').replace('{share}', wcRouteShares.infiltration).replace('{band}', function () { return landIndexBand(infiltrationOpportunity); }).replace('{leader}', wcRouteLeader === "infiltrate" ? __alloT('stem.watercycle.a11y_route_strongest', ' Strongest modeled pathway.') : '').replace('{pace}', function () { return journeyPathPaceByKey.infiltrate; }).replace('{driver}', function () { return journeyPathDriverByKey.infiltrate; }).replace('{returnPath}', function () { return journeyPathReturnByKey.infiltrate; }) + wcRouteShareAria('infiltrate'),
                     onClick: function() { chooseJourneyPath('infiltrate'); }
                   },
                     React.createElement("strong", null, "\uD83E\uDEB4 Underground"),
@@ -42676,7 +42833,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     type: "button",
                     className: "wc-route-choice-card" + (wcRouteLeader === "plant" ? " is-leading" : ""),
                     "data-route-choice": "plant",
-                    "aria-label": "Choose Plant absorption path. Relative route share " + wcRouteShares.plant + " percent." + (wcRouteLeader === "plant" ? " Strongest modeled pathway." : "") + " Residence pace: " + journeyPathPaceByKey.plant + ". Driver: " + journeyPathDriverByKey.plant + ". Return path: " + journeyPathReturnByKey.plant + "." + wcRouteShareAria('plant'),
+                    "aria-label": __alloT('stem.watercycle.a11y_route_plant_aria', 'Choose Plant absorption path. Relative route share {share} percent.{leader} Residence pace: {pace}. Driver: {driver}. Return path: {returnPath}.').replace('{share}', wcRouteShares.plant).replace('{leader}', wcRouteLeader === "plant" ? __alloT('stem.watercycle.a11y_route_strongest', ' Strongest modeled pathway.') : '').replace('{pace}', function () { return journeyPathPaceByKey.plant; }).replace('{driver}', function () { return journeyPathDriverByKey.plant; }).replace('{returnPath}', function () { return journeyPathReturnByKey.plant; }) + wcRouteShareAria('plant'),
                     onClick: function() { chooseJourneyPath('plant'); }
                   },
                     React.createElement("strong", null, "\uD83C\uDF3F Enter Plant"),
@@ -42751,7 +42908,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                       return React.createElement("button", {
                         key: 'viewport-speed-' + speedOption,
                         type: "button", className: "wc-viewport-btn",
-                        "aria-label": "Journey speed " + speedOption + " times",
+                        "aria-label": __alloT('stem.watercycle.a11y_journey_speed_aria', 'Journey speed {speed} times').replace('{speed}', speedOption),
                         "data-tooltip": "Journey speed " + speedOption + "×",
                         "aria-pressed": journeySpeed === speedOption,
                         onClick: function() {
@@ -42812,6 +42969,82 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
             ),
 
+            React.createElement("div", { className: "wc-stage-rack flex flex-wrap gap-1.5 mb-3", role: "group", "data-watercycle-stage-rack": "true", "aria-label": t('stem.watercycle.water_cycle_stages', "Water cycle stages") },
+              React.createElement("span", { className: "wc-stage-rack-label" }, t('stem.watercycle.cycle_stages', "Cycle stages")),
+              STAGES.map(function (stage, stageIdx) {
+                // active-tab ink: pick near-black or white per stage color so white
+                // never sits on a light stage fill (e.g. evaporation amber #f59e0b = 2.15:1).
+                var _wcInk = (function (hex) {
+                  var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+                  var lin = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+                  var L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+                  return ((L + 0.05) / 0.05) >= (1.05 / (L + 0.05)) ? '#0a0f1a' : '#ffffff';
+                })(stage.color);
+                // INACTIVE-chip ink for dark mode. An inactive chip paints the
+                // stage colour at ~15% over the dark panel and then writes the
+                // SAME colour on top, which only works for the bright stages:
+                // measured on the dark chip, condensation #64748b = 3.25:1,
+                // precipitation #3b82f6 = 4.03:1 and infiltration #92400e =
+                // 2.33:1 -- that last one is effectively unreadable. Lighten
+                // toward white until it clears 4.5:1, so the chip keeps its hue
+                // identity instead of being flattened to a generic grey.
+                // (The static contrast gate cannot see this: the colour is a
+                // variable, not a hex literal. It was found by looking.)
+                // Inactive chips paint the stage colour at ~15% over the dark
+                // panel and then write the SAME colour on top, which only works
+                // for the bright stages: on that ground infiltration #92400e
+                // measured 2.33:1, condensation 3.25 and precipitation 4.03.
+                // Compute the chip's own ground, then lighten the ink onto it.
+                // Both themes tint the chip with the stage's OWN hue and then
+                // write that same hue on top -- '25' (~14.5%) over the dark
+                // panel, '15' (~8.2%) over the white card. Light was the worse
+                // half and was missed first time round: transpiration measured
+                // 2.02:1, collection 2.42, precipitation 3.18 (axe, on the real
+                // rendered ground). Compute whichever ground applies, then let
+                // wcReadableInk move the ink away from it.
+                // Dark chips sit on the stage rack's translucent sky ground
+                // (rgba(8,47,73,.42), 09-29), lighter than the bare panel: precipitation
+                // fell to 4.32. Tint over that rack ground on the lighter host panel
+                // (#1e293b) so the ink clears on either dark panel.
+                var _wcChipBg = wcTintGround(stage.color, isDark ? 0.145 : 0.082, isDark, isDark ? [21, 44, 65] : null);
+                // Target 5.2, not 4.5: the chip ground is COMPUTED from the
+                // tint alpha, and the rendered value differs slightly (the
+                // panel behind is not pure white), which left precipitation
+                // at 4.45 and collection at 4.28 on a 4.5 target. The margin
+                // absorbs that estimation error instead of fitting one reading.
+                var _wcChipInk = wcReadableInk(stage.color, _wcChipBg, 5.2);
+                var isActive = (d.activeStage || 'evaporation') === stage.id;
+                var isViewed = !!(d.stagesViewed && d.stagesViewed[stage.id]);
+                var isCausalStage = wcCausalStageIds.indexOf(stage.id) >= 0;
+                var shortcut = (stageIdx + 1).toString();
+                return React.createElement("button", { type: 'button',
+                  "aria-label": __alloT('stem.watercycle.a11y_stage_btn_aria', 'Stage {shortcut}: {label}{selected}{visited}{causal}').replace('{shortcut}', shortcut).replace('{label}', function () { return stage.label; }).replace('{selected}', isActive ? __alloT('stem.watercycle.a11y_stage_sel_tag', ' (selected)') : '').replace('{visited}', isViewed ? __alloT('stem.watercycle.a11y_stage_visited_tag', ' (visited)') : __alloT('stem.watercycle.a11y_stage_unvisited_tag', ' (not yet visited)')).replace('{causal}', isCausalStage ? __alloT('stem.watercycle.a11y_stage_causal_tag', ' (affected by current scenario)') : ''),
+                  "aria-pressed": isActive,
+                  key: stage.id,
+                  "data-causal-stage": isCausalStage ? "true" : "false",
+                  "data-stage-viewed": String(isViewed),
+                  onClick: function () {
+                    selectStage(stage.id);
+                    if (typeof announceToSR === 'function') announceToSR(stage.label + ' stage selected.');
+                    if (typeof canvasNarrate === 'function') {
+                      canvasNarrate('waterCycle', 'stage_select', {
+                        first: 'Selected ' + stage.label + ' stage. ' + (typeof selDesc === 'string' ? selDesc.substring(0, 80) : ''),
+                        repeat: stage.label + ' stage.',
+                        terse: stage.label + '.'
+                      }, { debounce: 500 });
+                    }
+                  },
+                  className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none inline-flex items-center gap-1.5 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isActive ? 'shadow-md' : 'border hover:opacity-80') + (isCausalStage ? ' wc-stage-causal' : ''),
+                  style: { backgroundColor: isActive ? stage.color : (isDark ? stage.color + '25' : stage.color + '15'), borderColor: stage.color, color: isActive ? _wcInk : _wcChipInk }
+                },
+                  React.createElement("span", { className: "inline-flex items-center justify-center w-4 h-4 rounded text-[0.625rem] font-bold " + (isActive ? "bg-white/25 text-white" : "bg-white/60"), "aria-hidden": "true" }, shortcut),
+                  isViewed && React.createElement("span", { className: "wc-stage-viewed-mark", "aria-hidden": "true" }, "\u2713"),
+                  React.createElement("span", null, React.createElement("span", { className: "wc-stage-symbol", "aria-hidden": "true" }, stage.emoji + " "), stage.label));
+              })
+            ),
+
+            ),
+
             React.createElement("div", {
               className: "wc-canvas-guide",
               id: "wcCanvasGuideDescription",
@@ -42825,7 +43058,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 : (wc2dPaused
                 ? 'Paused on ' + wcCanvasGuideProcessLabel + '. Trace the water from its starting store to its destination. Press Space or Enter on the model to resume.'
                 : (currentStageCue || t('stem.watercycle.follow_the_moving_water_between_stores', "Follow the moving water between stores; the selected process is highlighted.")) + ' Press Space or Enter on the model to pause.')),
-              React.createElement("span", { className: "wc-canvas-guide-handoff", role: "note", "data-energy-transfer": currentMatterEnergy.energyTransfer, "aria-label": wcCanvasGuideProcessLabel + ": " + currentMatterEnergy.source + " to " + currentMatterEnergy.destination + ". " + currentMatterEnergy.phaseFrom + " to " + currentMatterEnergy.phaseTo + ". " + wcCanvasGuideEnergyText },
+              React.createElement("span", { className: "wc-canvas-guide-handoff", role: "note", "data-energy-transfer": currentMatterEnergy.energyTransfer, "aria-label": __alloT('stem.watercycle.a11y_canvas_guide_aria', '{proc}: {src} to {dest}. {phaseFrom} to {phaseTo}. {energy}').replace('{proc}', function () { return wcCanvasGuideProcessLabel; }).replace('{src}', function () { return currentMatterEnergy.source; }).replace('{dest}', function () { return currentMatterEnergy.destination; }).replace('{phaseFrom}', function () { return currentMatterEnergy.phaseFrom; }).replace('{phaseTo}', function () { return currentMatterEnergy.phaseTo; }).replace('{energy}', function () { return wcCanvasGuideEnergyText; }) },
                 React.createElement("span", { className: "wc-canvas-guide-handoff-process" }, wcCanvasGuideProcessLabel),
                 React.createElement("span", { className: "wc-canvas-guide-water-flow" },
                   React.createElement("span", { className: "wc-canvas-guide-handoff-from" },
@@ -42869,6 +43102,9 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               React.createElement("span", { className: "wc-canvas-guide-depiction", "data-vapor-guidance": wcCanvasGuideHasVapor ? "visible" : "not-applicable" },
                 wcCanvasGuideHasVapor && React.createElement("span", null, __alloT('stem.watercycle.diagram_guide_vapor_note', 'Water vapor is invisible; drawn marks trace its path.'))
               ),
+              journeyView === '2d' && React.createElement("span", { className: "wc-surface-water", style: { flex: "1 1 100%", fontSize: "0.875rem", lineHeight: 1.5 } },
+                t('stem.watercycle.map_surface_water', "Water covers about 71% of Earth’s surface. About 97% of Earth’s water is salt water.")
+              ),
               journeyView === '2d' && React.createElement("button", {
                 type: "button",
                 className: "wc-2d-playback",
@@ -42890,7 +43126,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 return React.createElement("button", { type: 'button',
                   key: gb,
                   "aria-pressed": gradeBand === gb,
-                  "aria-label": "Set grade band " + gb + (gradeBand === gb ? " (selected)" : ""),
+                  "aria-label": (gradeBand === gb ? __alloT('stem.watercycle.a11y_set_grade_band_sel_aria', 'Set grade band {band} (selected)') : __alloT('stem.watercycle.a11y_set_grade_band_aria', 'Set grade band {band}')).replace('{band}', gb),
                   onClick: function() {
                     upd('wcGradeOverride', gb);
                     addToast('\uD83C\uDF93 Grade set to ' + gb + ' - content complexity updated!', 'success');
@@ -43025,7 +43261,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 WATER_CYCLE_CHALLENGES.map(function(ch) {
                   var done = (Array.isArray(d.completedChallenges) ? d.completedChallenges : []).indexOf(ch.id) !== -1;
                   return React.createElement("div", {
-                    key: ch.id, "data-tooltip": ch.name + ": " + ch.desc + " (" + ch.rp + " RP)", "aria-label": ch.name + (done ? " completed" : " not yet completed") + ". Goal: " + ch.desc + ". Reward: " + ch.rp + " research points.", role: "listitem",
+                    key: ch.id, "data-tooltip": ch.name + ": " + ch.desc + " (" + ch.rp + " RP)", "aria-label": __alloT('stem.watercycle.a11y_challenge_aria', '{name}{status}. Goal: {desc}. Reward: {rp} research points.').replace('{name}', function () { return ch.name; }).replace('{status}', done ? __alloT('stem.watercycle.a11y_challenge_done', ' completed') : __alloT('stem.watercycle.a11y_challenge_pending', ' not yet completed')).replace('{desc}', function () { return ch.desc; }).replace('{rp}', ch.rp), role: "listitem",
                     className: "wc-challenge-item text-center cursor-default transition-all motion-reduce:transition-none " + (done ? "is-complete drop-shadow-md" : "is-open opacity-25 grayscale"),
                     style: { fontSize: "18px" }
                   },
@@ -43065,7 +43301,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 "aria-valuemin": 1,
                 "aria-valuemax": STAGES.length,
                 "aria-valuenow": wcWalkthroughIndex + 1,
-                "aria-valuetext": "Step " + (wcWalkthroughIndex + 1) + " of " + STAGES.length + ": " + currentStageLabel
+                "aria-valuetext": __alloT('stem.watercycle.a11y_walkthrough_step_vt', 'Step {step} of {total}: {label}').replace('{step}', wcWalkthroughIndex + 1).replace('{total}', STAGES.length).replace('{label}', function () { return currentStageLabel; })
               }, React.createElement("span", { style: { width: (((wcWalkthroughIndex + 1) / STAGES.length) * 100) + "%" } })),
               React.createElement("div", { className: "wc-walkthrough-actions" },
                 !wcWalkthroughActive
@@ -43159,7 +43395,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     className: "wc-hydro-mission" + (mission.complete ? " is-complete" : ""),
                     "data-mission": mission.id,
                     role: "listitem",
-                    "aria-label": mission.name + (mission.complete ? " complete. " : " open. ") + mission.detail
+                    "aria-label": (mission.complete ? __alloT('stem.watercycle.a11y_mission_complete_aria', '{name} complete. {detail}') : __alloT('stem.watercycle.a11y_mission_open_aria', '{name} open. {detail}')).replace('{name}', function () { return mission.name; }).replace('{detail}', function () { return mission.detail; })
                   },
                     React.createElement("span", { className: "wc-hydro-mark", "aria-hidden": "true" }, mission.complete ? "\u2713" : "\u25cb"),
                     React.createElement("span", null,
@@ -43172,81 +43408,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               )
             ),
 
-            React.createElement("div", { className: "wc-stage-rack flex flex-wrap gap-1.5 mb-3", role: "group", "data-watercycle-stage-rack": "true", "aria-label": t('stem.watercycle.water_cycle_stages', "Water cycle stages") },
-              React.createElement("span", { className: "wc-stage-rack-label" }, t('stem.watercycle.cycle_stages', "Cycle stages")),
-              STAGES.map(function (stage, stageIdx) {
-                // active-tab ink: pick near-black or white per stage color so white
-                // never sits on a light stage fill (e.g. evaporation amber #f59e0b = 2.15:1).
-                var _wcInk = (function (hex) {
-                  var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-                  var lin = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-                  var L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-                  return ((L + 0.05) / 0.05) >= (1.05 / (L + 0.05)) ? '#0a0f1a' : '#ffffff';
-                })(stage.color);
-                // INACTIVE-chip ink for dark mode. An inactive chip paints the
-                // stage colour at ~15% over the dark panel and then writes the
-                // SAME colour on top, which only works for the bright stages:
-                // measured on the dark chip, condensation #64748b = 3.25:1,
-                // precipitation #3b82f6 = 4.03:1 and infiltration #92400e =
-                // 2.33:1 -- that last one is effectively unreadable. Lighten
-                // toward white until it clears 4.5:1, so the chip keeps its hue
-                // identity instead of being flattened to a generic grey.
-                // (The static contrast gate cannot see this: the colour is a
-                // variable, not a hex literal. It was found by looking.)
-                // Inactive chips paint the stage colour at ~15% over the dark
-                // panel and then write the SAME colour on top, which only works
-                // for the bright stages: on that ground infiltration #92400e
-                // measured 2.33:1, condensation 3.25 and precipitation 4.03.
-                // Compute the chip's own ground, then lighten the ink onto it.
-                // Both themes tint the chip with the stage's OWN hue and then
-                // write that same hue on top -- '25' (~14.5%) over the dark
-                // panel, '15' (~8.2%) over the white card. Light was the worse
-                // half and was missed first time round: transpiration measured
-                // 2.02:1, collection 2.42, precipitation 3.18 (axe, on the real
-                // rendered ground). Compute whichever ground applies, then let
-                // wcReadableInk move the ink away from it.
-                // Dark chips sit on the stage rack's translucent sky ground
-                // (rgba(8,47,73,.42), 09-29), lighter than the bare panel: precipitation
-                // fell to 4.32. Tint over that rack ground on the lighter host panel
-                // (#1e293b) so the ink clears on either dark panel.
-                var _wcChipBg = wcTintGround(stage.color, isDark ? 0.145 : 0.082, isDark, isDark ? [21, 44, 65] : null);
-                // Target 5.2, not 4.5: the chip ground is COMPUTED from the
-                // tint alpha, and the rendered value differs slightly (the
-                // panel behind is not pure white), which left precipitation
-                // at 4.45 and collection at 4.28 on a 4.5 target. The margin
-                // absorbs that estimation error instead of fitting one reading.
-                var _wcChipInk = wcReadableInk(stage.color, _wcChipBg, 5.2);
-                var isActive = (d.activeStage || 'evaporation') === stage.id;
-                var isViewed = !!(d.stagesViewed && d.stagesViewed[stage.id]);
-                var isCausalStage = wcCausalStageIds.indexOf(stage.id) >= 0;
-                var shortcut = (stageIdx + 1).toString();
-                return React.createElement("button", { type: 'button',
-                  "aria-label": "Stage " + shortcut + ": " + stage.label + (isActive ? " (selected)" : "") + (isViewed ? " (visited)" : " (not yet visited)") + (isCausalStage ? " (affected by current scenario)" : ""),
-                  "aria-pressed": isActive,
-                  key: stage.id,
-                  "data-causal-stage": isCausalStage ? "true" : "false",
-                  "data-stage-viewed": String(isViewed),
-                  onClick: function () {
-                    selectStage(stage.id);
-                    if (typeof announceToSR === 'function') announceToSR(stage.label + ' stage selected.');
-                    if (typeof canvasNarrate === 'function') {
-                      canvasNarrate('waterCycle', 'stage_select', {
-                        first: 'Selected ' + stage.label + ' stage. ' + (typeof selDesc === 'string' ? selDesc.substring(0, 80) : ''),
-                        repeat: stage.label + ' stage.',
-                        terse: stage.label + '.'
-                      }, { debounce: 500 });
-                    }
-                  },
-                  className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none inline-flex items-center gap-1.5 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isActive ? 'shadow-md' : 'border hover:opacity-80') + (isCausalStage ? ' wc-stage-causal' : ''),
-                  style: { backgroundColor: isActive ? stage.color : (isDark ? stage.color + '25' : stage.color + '15'), borderColor: stage.color, color: isActive ? _wcInk : _wcChipInk }
-                },
-                  React.createElement("span", { className: "inline-flex items-center justify-center w-4 h-4 rounded text-[0.625rem] font-bold " + (isActive ? "bg-white/25 text-white" : "bg-white/60"), "aria-hidden": "true" }, shortcut),
-                  isViewed && React.createElement("span", { className: "wc-stage-viewed-mark", "aria-hidden": "true" }, "\u2713"),
-                  React.createElement("span", null, stage.emoji + " " + stage.label));
-              })
-            ),
-
-React.createElement("div", {
+            React.createElement("div", {
               className: "wc-stage-focus" + " wc-live-transfer" + (isDark ? " is-dark" : "") + (isContrast ? " is-contrast" : ""),
               "data-lt-process": wcLiveTransfer.id,
               id: "wcStageFocusDescription",
@@ -43287,7 +43449,7 @@ React.createElement("div", {
                   React.createElement("div", {
                     className: "wc-science-story",
                     role: "group",
-                    "aria-label": "Science story for " + wcLiveTransfer.label
+                    "aria-label": __alloT('stem.watercycle.a11y_science_story_for', 'Science story for {value1}').replace('{value1}', wcLiveTransfer.label)
                   },
                     React.createElement("span", { className: "wc-science-story-title" }, "Read the process: cause to evidence"),
                     React.createElement("div", { className: "wc-science-story-chain" },
@@ -43538,7 +43700,7 @@ React.createElement("div", {
                     "aria-describedby": "wcClimateSolarHint wcClimateSolarEffect",
                     type: "range", min: "0", max: "2", step: "0.05",
                     "aria-label": t('stem.watercycle.solar_intensity_slider', 'Solar intensity'),
-                    "aria-valuetext": (((typeof d.climSolar === 'number' && isFinite(d.climSolar)) ? d.climSolar : 1.0) * 100).toFixed(0) + "% solar intensity",
+                    "aria-valuetext": __alloT('stem.watercycle.a11y_solar_intensity_vt', '{pct}% solar intensity').replace('{pct}', (((typeof d.climSolar === 'number' && isFinite(d.climSolar)) ? d.climSolar : 1.0) * 100).toFixed(0)),
                     value: (typeof d.climSolar === 'number' && isFinite(d.climSolar)) ? d.climSolar : 1.0,
                     onChange: function(e) { adjustClimate('climSolar', parseFloat(e.target.value)); },
                     className: "w-full h-1.5 rounded-full appearance-none bg-gradient-to-r from-indigo-300 via-amber-300 to-amber-500 cursor-pointer focus:ring-2 focus:ring-yellow-500 focus:outline-none",
@@ -43563,7 +43725,7 @@ React.createElement("div", {
                     "aria-describedby": "wcClimateTemperatureHint wcClimateTemperatureEffect",
                     type: "range", min: "-20", max: "45", step: "1",
                     "aria-label": t('stem.watercycle.temperature_slider_celsius', 'Temperature in degrees Celsius'),
-                    "aria-valuetext": ((typeof d.climTemp === 'number' && isFinite(d.climTemp)) ? d.climTemp : 15) + " degrees Celsius",
+                    "aria-valuetext": __alloT('stem.watercycle.a11y_degrees_celsius', '{temp} degrees Celsius').replace('{temp}', (typeof d.climTemp === 'number' && isFinite(d.climTemp)) ? d.climTemp : 15),
                     value: (typeof d.climTemp === 'number' && isFinite(d.climTemp)) ? d.climTemp : 15,
                     onChange: function(e) { adjustClimate('climTemp', parseFloat(e.target.value)); },
                     className: "w-full h-1.5 rounded-full appearance-none bg-gradient-to-r from-blue-400 via-emerald-300 to-red-400 cursor-pointer focus:ring-2 focus:ring-yellow-500 focus:outline-none",
@@ -44117,7 +44279,7 @@ React.createElement("div", {
                     className: "wc-log-entry",
                     role: "listitem",
                     "data-recorded-status": entry.matched === true ? "agrees" : entry.matched === false ? "differs" : "unknown",
-                    "aria-label": (entry.label || "Custom controls") + ". " + recordedStatus + ". Claim: " + recordedClaimLabel + ". Evidence summary: " + evidenceLabel + "."
+                    "aria-label": __alloT('stem.watercycle.a11y_recorded_entry_aria', '{label}. {status}. Claim: {claim}. Evidence summary: {evidence}.').replace('{label}', function () { return entry.label || __alloT('stem.watercycle.a11y_custom_controls_default', 'Custom controls'); }).replace('{status}', function () { return recordedStatus; }).replace('{claim}', function () { return recordedClaimLabel; }).replace('{evidence}', function () { return evidenceLabel; })
                   },
                     React.createElement("span", { className: "wc-log-entry-index", "aria-hidden": "true" }, String(wcExperimentLog.length - entryIndex)),
                     React.createElement("div", { className: "wc-log-entry-copy" },
@@ -44315,7 +44477,7 @@ React.createElement("div", {
                     step: 1,
                     value: Math.round(journeyReplayProgress * 100),
                     "aria-label": __alloT('stem.watercycle.a11y_scrub_through_the_water_droplet_journey', 'Scrub through the water droplet journey'),
-                    "aria-valuetext": journeyReplayIsScrubbed ? Math.round(journeyReplayProgress * 100) + " percent replay: " + journeyReplaySegment.label : "Replay control at " + Math.round(journeyReplayProgress * 100) + " percent of the illustrated route. Current parcel: " + journeyStateLabel + ". Move the slider to choose a replay position.",
+                    "aria-valuetext": journeyReplayIsScrubbed ? __alloT('stem.watercycle.a11y_replay_scrubbed_vt', '{pct} percent replay: {label}').replace('{pct}', Math.round(journeyReplayProgress * 100)).replace('{label}', function () { return journeyReplaySegment.label; }) : __alloT('stem.watercycle.a11y_replay_default_vt', 'Replay control at {pct} percent of the illustrated route. Current parcel: {label}. Move the slider to choose a replay position.').replace('{pct}', Math.round(journeyReplayProgress * 100)).replace('{label}', function () { return journeyStateLabel; }),
                     "aria-describedby": "wcJourneyReplayStatus",
                     onChange: function(e) { setJourneyReplayProgress(Number(e.target.value) / 100); }
                   }),
@@ -44395,7 +44557,7 @@ React.createElement("div", {
                           key: path.key,
                           className: "wc-route-ledger-item" + (explored ? " is-explored" : "") + (current ? " is-current" : "") + (isNext ? " is-next" : ""),
                           role: "listitem",
-                          "aria-label": path.label + ": " + (explored ? path.count + (path.count === 1 ? " loop explored" : " loops explored") : "not explored yet") + (current ? ". Current route." : "") + (isNext ? " Suggested next pathway." : "") + ". " + path.detail
+                          "aria-label": __alloT('stem.watercycle.a11y_route_card_aria', '{label}: {countText}{current}{suggested}. {detail}').replace('{label}', function () { return path.label; }).replace('{countText}', explored ? (path.count === 1 ? __alloT('stem.watercycle.a11y_loop_one', '{count} loop explored') : __alloT('stem.watercycle.a11y_loop_many', '{count} loops explored')).replace('{count}', path.count) : __alloT('stem.watercycle.a11y_loop_none', 'not explored yet')).replace('{current}', current ? __alloT('stem.watercycle.a11y_route_current', '. Current route.') : '').replace('{suggested}', isNext ? __alloT('stem.watercycle.a11y_route_suggested', ' Suggested next pathway.') : '').replace('{detail}', function () { return path.detail; })
                         },
                           React.createElement("span", { className: "wc-route-ledger-mark", "aria-hidden": "true" }, explored ? "✓" : "○"),
                           React.createElement("span", null,
@@ -44418,7 +44580,7 @@ React.createElement("div", {
                   wcRouteBaselineActive && React.createElement("p", { className: "wc-route-baseline-note", role: "note" }, "Saved baseline markers show each route's previous share; labels show the point change."),
                     React.createElement("button", {
                   type: "button",
-                  "aria-label": t('stem.watercycle.choose_river_runoff_path_shortcut_r', "Choose River Runoff path (shortcut: R)") + ". Relative route share " + wcRouteShares.runoff + " percent." + wcRouteLeaderAccessibility + " Residence pace: " + journeyPathPaceByKey.runoff + ". Driver: " + journeyPathDriverByKey.runoff + ". Return path: " + journeyPathReturnByKey.runoff + "." + wcRouteShareAria('runoff'),
+                  "aria-label": __alloT('stem.watercycle.a11y_route_runoff_shortcut_aria', '{lead}. Relative route share {share} percent.{leader} Residence pace: {pace}. Driver: {driver}. Return path: {returnPath}.').replace('{lead}', function () { return t('stem.watercycle.choose_river_runoff_path_shortcut_r', "Choose River Runoff path (shortcut: R)"); }).replace('{share}', wcRouteShares.runoff).replace('{leader}', function () { return wcRouteLeaderAccessibility; }).replace('{pace}', function () { return journeyPathPaceByKey.runoff; }).replace('{driver}', function () { return journeyPathDriverByKey.runoff; }).replace('{returnPath}', function () { return journeyPathReturnByKey.runoff; }) + wcRouteShareAria('runoff'),
                       onClick: function() { chooseJourneyPath('runoff'); },
                       className: "wc-route-choice-card" + (wcRouteLeader === "runoff" ? " is-leading" : "") + " p-2 rounded-lg text-center border-2 transition-all motion-reduce:transition-none hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-blue-950/40 border-blue-800 hover:bg-blue-900/40 text-blue-300 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-blue-50 border-blue-600 hover:bg-blue-100 text-blue-700 active:scale-[0.97]")
                     },
@@ -44432,7 +44594,7 @@ React.createElement("div", {
                     ),
                     React.createElement("button", {
                   type: "button",
-                  "aria-label": t('stem.watercycle.choose_underground_infiltration_path_s', "Choose Underground infiltration path (shortcut: U)") + ". Relative route share " + wcRouteShares.infiltration + " percent." + wcRouteLeaderAccessibility + " Residence pace: " + journeyPathPaceByKey.infiltrate + ". Driver: " + journeyPathDriverByKey.infiltrate + ". Return path: " + journeyPathReturnByKey.infiltrate + "." + wcRouteShareAria('infiltrate'),
+                  "aria-label": __alloT('stem.watercycle.a11y_route_infiltrate_shortcut_aria', '{lead}. Relative route share {share} percent.{leader} Residence pace: {pace}. Driver: {driver}. Return path: {returnPath}.').replace('{lead}', function () { return t('stem.watercycle.choose_underground_infiltration_path_s', "Choose Underground infiltration path (shortcut: U)"); }).replace('{share}', wcRouteShares.infiltration).replace('{leader}', function () { return wcRouteLeaderAccessibility; }).replace('{pace}', function () { return journeyPathPaceByKey.infiltrate; }).replace('{driver}', function () { return journeyPathDriverByKey.infiltrate; }).replace('{returnPath}', function () { return journeyPathReturnByKey.infiltrate; }) + wcRouteShareAria('infiltrate'),
                       onClick: function() { chooseJourneyPath('infiltrate'); },
                       className: "wc-route-choice-card" + (wcRouteLeader === "infiltrate" ? " is-leading" : "") + " p-2 rounded-lg text-center border-2 transition-all motion-reduce:transition-none hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-amber-950/40 border-amber-800 hover:bg-amber-900/40 text-amber-300 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-amber-50 border-amber-600 hover:bg-amber-100 text-amber-700 active:scale-[0.97]")
                     },
@@ -44446,7 +44608,7 @@ React.createElement("div", {
                     ),
                     React.createElement("button", {
                   type: "button",
-                  "aria-label": t('stem.watercycle.choose_plant_absorption_path_shortcut_', "Choose Plant absorption path (shortcut: P)") + ". Relative route share " + wcRouteShares.plant + " percent." + wcRouteLeaderAccessibility + " Residence pace: " + journeyPathPaceByKey.plant + ". Driver: " + journeyPathDriverByKey.plant + ". Return path: " + journeyPathReturnByKey.plant + "." + wcRouteShareAria('plant'),
+                  "aria-label": __alloT('stem.watercycle.a11y_route_plant_shortcut_aria', '{lead}. Relative route share {share} percent.{leader} Residence pace: {pace}. Driver: {driver}. Return path: {returnPath}.').replace('{lead}', function () { return t('stem.watercycle.choose_plant_absorption_path_shortcut_', "Choose Plant absorption path (shortcut: P)"); }).replace('{share}', wcRouteShares.plant).replace('{leader}', function () { return wcRouteLeaderAccessibility; }).replace('{pace}', function () { return journeyPathPaceByKey.plant; }).replace('{driver}', function () { return journeyPathDriverByKey.plant; }).replace('{returnPath}', function () { return journeyPathReturnByKey.plant; }) + wcRouteShareAria('plant'),
                       onClick: function() { chooseJourneyPath('plant'); },
                       className: "wc-route-choice-card" + (wcRouteLeader === "plant" ? " is-leading" : "") + " p-2 rounded-lg text-center border-2 transition-all motion-reduce:transition-none hover:scale-105 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "transition-colors motion-reduce:transition-none bg-emerald-950/40 border-emerald-800 hover:bg-emerald-900/40 text-emerald-300 active:scale-[0.97]" : "transition-colors motion-reduce:transition-none bg-emerald-50 border-emerald-600 hover:bg-emerald-100 text-emerald-700 active:scale-[0.97]")
                     },
@@ -44602,7 +44764,7 @@ React.createElement("div", {
                 React.createElement("span", { className: "wc-signal-focus-chip", "aria-label": journeyReplayIsScrubbed ? "Replay focus: " + wcSignalChartLabels[wcSignalChartStageIndex] : "Focused stage: " + currentStageLabel }, journeyReplayIsScrubbed ? "Replay focus · " + wcSignalChartLabels[wcSignalChartStageIndex] : "Focus · " + currentStageLabel)
               ),
               React.createElement("p", { className: "wc-signal-dashboard-copy" }, "Bars and lines are independent 0–100 teaching cues. Read how a cue changes when you adjust conditions; they are not measured water amounts or a forecast."),
-              React.createElement("div", { className: "wc-signal-driver", role: "note", "data-wc-signal-driver": wcSignalDriver.key, "aria-label": "Current modeled driver: " + wcSignalDriver.label + ". Teaching comparison " + wcSignalDriver.value + " out of 100. " + wcSignalDriver.detail },
+              React.createElement("div", { className: "wc-signal-driver", role: "note", "data-wc-signal-driver": wcSignalDriver.key, "aria-label": __alloT('stem.watercycle.a11y_signal_driver_aria', 'Current modeled driver: {label}. Teaching comparison {value} out of 100. {detail}').replace('{label}', function () { return wcSignalDriver.label; }).replace('{value}', wcSignalDriver.value).replace('{detail}', function () { return wcSignalDriver.detail; }) },
                 React.createElement("span", { className: "wc-signal-driver-kicker" }, "What matters most now"),
                 React.createElement("strong", null, wcSignalDriver.label),
                 React.createElement("span", { className: "wc-signal-driver-value" }, wcSignalDriver.value + "/100"),
@@ -44678,7 +44840,7 @@ React.createElement("div", {
                         className: "wc-signal-bar",
                         "data-signal-focus": reservoir.key === wcSignalDriver.key ? "true" : undefined,
                         role: "listitem",
-                        "aria-label": reservoir.label + ": teaching comparison " + reservoir.value + " out of 100; not a measured volume"
+                        "aria-label": __alloT('stem.watercycle.a11y_reservoir_comparison_aria', '{label}: teaching comparison {value} out of 100; not a measured volume').replace('{label}', reservoir.label).replace('{value}', reservoir.value)
                       },
                         React.createElement("div", { className: "wc-signal-bar-head" },
                           React.createElement("span", null, reservoir.label),
@@ -44687,11 +44849,11 @@ React.createElement("div", {
                         React.createElement("div", {
                           className: "wc-signal-track",
                           role: "progressbar",
-                          "aria-label": reservoir.label + " teaching comparison",
+                          "aria-label": __alloT('stem.watercycle.a11y_reservoir_label_comparison', '{label} teaching comparison').replace('{label}', reservoir.label),
                           "aria-valuemin": 0,
                           "aria-valuemax": 100,
                           "aria-valuenow": reservoir.value,
-                          "aria-valuetext": reservoir.value + " out of 100 teaching comparison; not a measured volume"
+                          "aria-valuetext": __alloT('stem.watercycle.a11y_reservoir_valuetext', '{value} out of 100 teaching comparison; not a measured volume').replace('{value}', reservoir.value)
                         }, React.createElement("span", { style: { width: reservoir.value + "%" } }))
                       );
                     })
@@ -44811,7 +44973,7 @@ React.createElement("div", {
                     : __alloT('stem.watercycle.mystery_puddle_explain', 'In the model, afternoon sun and warmth raise the evaporation index from {a}× to {b}×. The water left as invisible vapor.').replace('{a}', run.a.evaporation.toFixed(2)).replace('{b}', run.b.evaporation.toFixed(2));
                 var barH = 16, rowH = 22 + 2 * 42 + 10, chartH = rows.length * rowH;
                 return h2('section', { className: 'wc-check-card wc-mystery', id: 'wcMysteryCases', 'data-case': c.id, 'aria-labelledby': 'wcMysteryTitle' },
-                  h2('style', null, '.wc-mystery-picks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.wc-mystery-picks button,.wc-mystery-actions button{min-height:44px;padding:8px 12px;border:1px solid #6b8f8a;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.wc-mystery-picks button[aria-pressed=true]{border:2px solid currentColor;font-weight:850}.wc-mystery-actions button.is-primary{background:#176450;border-color:#176450;color:#fff}.wc-mystery-actions button.is-primary:disabled,.wc-mystery-actions button:disabled{background:transparent;color:inherit;border-style:dashed;border-color:currentColor;opacity:.8;cursor:not-allowed}.wc-mystery :is(button,a,input):focus-visible{outline:3px solid #0369a1;outline-offset:2px}.wc-mystery-clues{margin:6px 0;padding-left:20px}.wc-mystery fieldset{border:0;padding:0;margin:8px 0}.wc-mystery legend{font-weight:800;margin-bottom:4px}.wc-mystery-option{display:flex;gap:8px;align-items:flex-start;min-height:44px;padding:6px 8px;border-radius:8px;cursor:pointer}.wc-mystery-option input{width:20px;height:20px;margin-top:2px;flex:0 0 auto}.wc-mystery-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wc-mystery-chart{display:block;width:100%;max-width:400px;height:auto;margin-top:10px}.theme-contrast .wc-mystery-feedback{border-left-color:#ffff00}.wc-mystery-chart text{font:600 13px system-ui,sans-serif;fill:currentColor}.wc-mystery-chart text.is-title{font-weight:850}.wc-mystery-chart .is-a{fill:#5f807a}.wc-mystery-chart .is-b{fill:#176450}.wc-mystery-chart .is-track{fill:none;stroke:currentColor;stroke-opacity:.45}.wc-mystery-feedback{margin-top:8px;padding:10px;border-left:4px solid #176450;border-radius:8px}.wc-mystery-feedback[data-matched=false]{border-left-style:dashed}.dark .wc-mystery-chart .is-a{fill:#93b8b1}.dark .wc-mystery-chart .is-b{fill:#5fd0b4}.dark .wc-mystery-actions button.is-primary{background:#5fd0b4;border-color:#5fd0b4;color:#062b24}.dark .wc-mystery-feedback{border-left-color:#5fd0b4}.theme-contrast .wc-mystery-chart .is-a{fill:#ffff00;fill-opacity:.55}.theme-contrast .wc-mystery-chart .is-b{fill:#ffff00}.theme-contrast .wc-mystery-actions button.is-primary{background:#ffff00;color:#000;border-color:#ffff00}@media(forced-colors:active){.wc-mystery-chart .is-a,.wc-mystery-chart .is-b{fill:CanvasText}.wc-mystery-actions button.is-primary{background:Highlight;color:HighlightText}}'),
+                  h2('style', null, '.wc-mystery-picks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.wc-mystery-picks button,.wc-mystery-actions button{min-height:44px;padding:8px 12px;border:1px solid #6b8f8a;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.wc-mystery-picks button[aria-pressed=true]{border:2px solid currentColor;font-weight:850}.wc-mystery-actions button.is-primary{background:#176450;border-color:#176450;color:#fff}.wc-mystery-actions button.is-primary:disabled,.wc-mystery-actions button:disabled{background:transparent;color:inherit;border-style:dashed;border-color:currentColor;opacity:.8;cursor:not-allowed}.wc-mystery :is(button,a,input):focus-visible{outline:3px solid #0369a1;outline-offset:2px}.wc-mystery-clues{margin:6px 0;padding-left:20px}.wc-mystery fieldset{border:0;padding:0;margin:8px 0}.wc-mystery legend{font-weight:800;margin-bottom:4px}.wc-mystery-option{display:flex;gap:8px;align-items:flex-start;min-height:44px;padding:6px 8px;border-radius:8px;cursor:pointer}.wc-mystery-option input{width:20px;height:20px;margin-top:2px;flex:0 0 auto}.wc-mystery-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wc-mystery-chart{display:block;width:100%;max-width:400px;height:auto;margin-top:10px}.theme-contrast .wc-mystery-feedback{border-left-color:#ffff00}.wc-mystery-chart text{font:600 13px system-ui,sans-serif;fill:currentColor}.wc-mystery-chart text.is-title{font-weight:850}.wc-mystery-chart .is-a{fill:#5f807a}.wc-mystery-chart .is-b{fill:#176450}.wc-mystery-chart .is-track{fill:none;stroke:currentColor;stroke-opacity:.45}.wc-mystery-feedback{margin-top:8px;padding:10px;border-left:4px solid #176450;border-radius:8px}.wc-mystery-feedback[data-matched=false]{border-left-style:dashed}.dark .wc-mystery-chart .is-a{fill:#93b8b1}.dark .wc-mystery-chart .is-b{fill:#5fd0b4}.dark .wc-mystery-actions button.is-primary{background:#5fd0b4;border-color:#5fd0b4;color:#062b24}.dark .wc-mystery-feedback{border-left-color:#5fd0b4}.theme-contrast .wc-mystery-chart .is-a{fill:#ffff00;fill-opacity:.55}.theme-contrast .wc-mystery-chart .is-b{fill:#ffff00}.theme-contrast .wc-mystery-actions button.is-primary{background:#ffff00!important;color:#000000!important;-webkit-text-fill-color:#000000!important;border-color:#ffff00!important}@media(forced-colors:active){.wc-mystery-chart .is-a,.wc-mystery-chart .is-b{fill:CanvasText}.wc-mystery-actions button.is-primary{background:Highlight;color:HighlightText}}'),
                   h2('header', { className: 'wc-check-task-header' },
                     h2('div', null, h2('p', { className: 'wc-check-eyebrow' }, __alloT('stem.watercycle.mystery_eyebrow', 'Mystery cases')),
                       h2('h4', { id: 'wcMysteryTitle' }, copy.title))),

@@ -7,6 +7,7 @@
 // 3. Light theme: the pale SVG labels and the Studied / Explored marks go through feInk() and clear 4.5:1.
 // Fail-first: FE_FILE=C:/tmp/sports_labs_1123/fireecology/start_r9.js runs every block against the round-9 copy.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -133,7 +134,7 @@ describe('whole-file sweep', () => {
       expect(ch[ans]).toBe(key);
       expect(Math.max(...ch.map((x) => x.length))).toBeGreaterThan(key.length);
       // every wrong choice has a misconception note keyed by its exact text
-      const miss = s.slice(s.indexOf("'" + q + "': {"));
+      const miss = s.slice(indexOfOrThrow(s, "'" + q + "': {"));
       for (const w of ch.filter((x, i) => i !== ans)) expect(miss.slice(0, 900)).toContain("'" + w + "':");
     };
     check('Which plant is a "fire follower" whose seeds sprout mainly after fire?', 'Whispering Bells');

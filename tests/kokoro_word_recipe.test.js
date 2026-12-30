@@ -8,6 +8,7 @@
 // with a pretend voice (a refused cut falls back to exactly today's clip), and
 // checks the loader and callTTS route only single words asked for as words.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -20,12 +21,7 @@ const read = (p) => readFileSync(resolve(process.cwd(), p), 'utf8');
 const LOADER = read('kokoro_tts_loader.js');
 const TTS_MODULE = read('tts_module.js');
 
-const RECIPE_SOURCE = (() => {
-  const from = LOADER.indexOf('function kokoroWordRecipe()');
-  const to = LOADER.indexOf('// ─── Worker Source', from);
-  if (from < 0 || to < 0) throw new Error('kokoroWordRecipe not found in the loader');
-  return LOADER.slice(from, to);
-})();
+const RECIPE_SOURCE = sliceBetween(LOADER, 'function kokoroWordRecipe()', '// ─── Worker Source', { label: 'kokoroWordRecipe' });
 // eslint-disable-next-line no-new-func
 const factory = new Function(RECIPE_SOURCE + '\nreturn kokoroWordRecipe;')();
 const port = factory();
@@ -160,7 +156,7 @@ describe('the app-only parts (no bare take to measure)', () => {
 // ── The worker's word path, with a pretend voice ─────────────────────────
 function workerBody(src) {
   const marker = 'const WORKER_SOURCE = `';
-  const open = src.indexOf(marker) + marker.length - 1;
+  const open = indexOfOrThrow(src, marker) + marker.length - 1;
   let i = open + 1;
   while (i < src.length) {
     if (src[i] === '\\') { i += 2; continue; }

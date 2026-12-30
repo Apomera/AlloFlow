@@ -2,26 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { describe, expect, it } from 'vitest';
+import { setupSymbolStudio } from './helpers/symbol_studio_harness.js';
 
 const source = fs.readFileSync(path.join(process.cwd(), 'symbol_studio_module.js'), 'utf8');
 
+// Load the full export path, including local word forms, hidden labels and picture lookup.
 function portableHelpers() {
-  const start = source.indexOf('function portablePackImage(value)');
-  const end = source.indexOf('function packAttributionForShare(attribution)', start);
-  if (start < 0 || end < 0) throw new Error('Portable AAC helper section is missing');
-  const helperSource = source.slice(start, end);
-  const escapeHtml = (value) => String(value == null ? '' : value)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/'/g, '&#39;').replace(/\u0022/g, '&quot;');
-  return new Function(
-    'window', 'escHtml', 'CAT_COLORS', 'CAT_BORDER',
-    helperSource + '\nreturn { buildPortableAACPackage, buildStandaloneAACHTML, portableAACAudio };',
-  )(
-    window,
-    escapeHtml,
-    { noun: '#fef9c3', verb: '#dcfce7', adjective: '#dbeafe', other: '#f3f4f6' },
-    { noun: '#ca8a04', verb: '#16a34a', adjective: '#1d4ed8', other: '#6b7280' },
-  );
+  setupSymbolStudio();
+  return window.AlloModules.SymbolStudioInternals;
 }
 
 function boardFixture() {
@@ -271,6 +259,49 @@ describe('Symbol Studio standalone AAC HTML', () => {
     dom.window.close();
   });
 
+  it('keeps physical rows, silent folders and page tabs reachable by switch and arrow keys', async () => {
+    const { buildStandaloneAACHTML, buildPortableAACPackage } = portableHelpers();
+    const cell = (label, more = {}) => ({ id: label, label, ...more });
+    const b = { id: 'familiar', pinCoreRow: true, pages: [
+      { id: 'home', title: 'Home', cols: 2, words: [cell('Help', { spokenText: 'Help please' }), cell('Stop'),
+        cell('Secret', { hidden: true }), cell('Go'), cell('Animals', { linkToPageId: 'lesson' })] },
+      { id: 'lesson', title: 'Animals', cols: 3, words: [cell('Dog'),cell('Cat'),cell('Fish'),cell('Horse')] }
+    ] };
+    const html = buildStandaloneAACHTML(buildPortableAACPackage(b));
+    const spoken = [];
+    const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(win) {
+      win.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+      win.speechSynthesis = { cancel() {}, speak: item => spoken.push(item.text) };
+    } });
+    try {
+      await new Promise(resolve => dom.window.setTimeout(resolve, 0));
+      const doc = dom.window.document, q = s => doc.querySelector(s);
+      const key = key => doc.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      const row = () => Array.from(doc.querySelectorAll('.scan-row-hl'), el => el.getAttribute('data-label') || el.textContent);
+      const toggle = q('#scan-toggle');
+      toggle.focus(); toggle.click(); q('#scan-mode-btn').click(); q('#scan-pattern-btn').click();
+      expect(row()).toEqual(['Help','Stop']);
+      key('Tab'); expect(row()).toEqual(['Go']);
+      key('Tab'); expect(row()).toEqual(['Animals']);
+      key(' '); key(' ');
+      expect(q('#page-1').hidden).toBe(false); expect(spoken).toEqual([]);
+      expect(row()).toEqual(['Help','Stop']);
+      key('Tab'); expect(row()).toEqual(['Dog','Cat','Fish']);
+      key('Tab'); expect(row()).toEqual(['Horse']);
+      key('Tab'); expect(row()).toEqual(['Home']);
+      key('Enter'); key('Enter'); expect(q('#page-0').hidden).toBe(false);
+      expect(toggle.getAttribute('aria-pressed')).toBe('true');
+      key('Escape');
+      q('[data-folder-page]').focus(); key('Enter');
+      const label = () => doc.activeElement.getAttribute('data-label');
+      expect(label()).toBe('Help');
+      key('ArrowDown'); expect(label()).toBe('Dog');
+      key('ArrowRight'); expect(label()).toBe('Cat');
+      key('ArrowUp'); expect(label()).toBe('Stop');
+      key('Home'); key(' '); expect(spoken).toEqual(['Help please']);
+    } finally { dom.window.close(); }
+  });
+
   it('keeps optional lesson and QR callbacks accessible with visible failure handling', () => {
     expect(source).toContain('onSaveAACResource');
     expect(source).toContain('onShareAACResource');
@@ -291,7 +322,9 @@ describe('Symbol Studio standalone AAC HTML', () => {
 
     const liveAction = source.slice(liveActionStart, liveActionEnd);
     // With each picture's credit (2026-09-28).
-    expect(liveAction).toContain('liveSession.push(buildPortableAACPackage(b, { creditFor: bankCreditFor }))');
+    expect(liveAction).toContain('var portable = buildPortableAACPackage(b, { creditFor: bankCreditFor })');
+    expect(liveAction).toContain("if (!await confirmBoardDelivery(portable, 'live')) return;");
+    expect(liveAction).toContain('await liveSession.push(portable)');
     expect(liveAction).not.toContain('includeCustomAudio');
     expect(liveAction).not.toContain('includePreparedAudio');
     expect(liveAction).not.toContain('livePages');

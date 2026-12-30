@@ -38,7 +38,10 @@ const SYNTHETIC_MULTIPAGE_FORM_HTML = `<!doctype html>
     <h1>Student Enrollment Form</h1>
     <form>
       <input type="hidden" name="csrf" value="secret">
-      <div class="row"><label for="full_name">Student Full Name</label><input id="full_name" name="full_name" type="text" value="Jane Doe" required></div>
+      <textarea aria-hidden="true" name="staff_notes">Hidden note</textarea>
+      <div aria-hidden="true"><input name="staff_only" value="Internal value"></div>
+      <input name="code" autocomplete="one-time-code" value="Private code">
+      <div class="row"><label for="full_name">Student Full Name</label><input id="full_name" name="full_name" type="text" value="Jane Doe" maxlength="50" required></div>
       <div class="row"><label for="email">Parent Email</label><input id="email" name="email" type="email"></div>
       <div class="row"><label for="phone">Phone Number</label><input id="phone" name="phone" type="tel"></div>
       <div class="row"><label for="dob">Date of Birth</label><input id="dob" name="dob" type="date"></div>
@@ -82,7 +85,7 @@ function runVeraPdf(pdfPath, flavour) {
   });
   if (r.error) return { available: false };
   const out = String(r.stdout || '');
-  const idx = out.indexOf('{');
+  const idx = out.indexOf('{'); // allow-raw-slice: returns { available: false } when idx < 0
   if (idx < 0) return { available: false };
   const parsed = JSON.parse(out.slice(idx));
   const vr = parsed.report.jobs[0].validationResult[0];
@@ -129,6 +132,9 @@ describe('Round 14 — Post-Chromium Interactive AcroForm Widget Overlay (PDF/UA
       const form = loaded.getForm();
       const fields = form.getFields();
       expect(fields.length).toBe(12); // 11 individual fields + 1 3-option radio group
+      expect(form.getTextField('full_name').getText()).toBe('Jane Doe');
+      expect(fields.map(field => field.getName()).join(' ')).not.toMatch(/staff_notes|staff_only|code|csrf/);
+      expect(form.getTextField('full_name').getMaxLength()).toBe(50);
       form.getTextField('full_name').setText('Updated Student');
       form.getTextField('sig_name').setText('Parent Signer');
       form.getCheckBox('consent_trip').check();
@@ -197,5 +203,10 @@ describe('Round 14 — Post-Chromium Interactive AcroForm Widget Overlay (PDF/UA
     const h0 = sha256File('agent_skills/alloflow-portable-remediation/scripts/render_tagged_pdf.cjs');
     expect(sha256File('platform_packages/claude-alloflow/skills/alloflow-portable-remediation/scripts/render_tagged_pdf.cjs')).toBe(h0);
     expect(sha256File('plugins/alloflow-pdf-remediation/skills/alloflow-portable-remediation/scripts/render_tagged_pdf.cjs')).toBe(h0);
+
+    // Packaged MCPB assetsRoot resolution loads bundled substitute TTF fonts cleanly
+    const resolved = AcroFormOverlay.resolveAcroFormDependencies({ assetsRoot: resolve(ROOT, 'app') });
+    expect(resolved).toBeTruthy();
+    expect(resolved.fontBytes.length).toBeGreaterThan(10000);
   });
 });

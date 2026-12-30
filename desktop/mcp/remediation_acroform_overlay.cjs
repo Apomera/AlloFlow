@@ -23,8 +23,26 @@ const path = require('path');
 const MAX_ACROFORM_WIDGETS = 400;
 const SENTINEL_HOST = 'https://alloflow-field.invalid';
 
+const NON_INTERACTIVE_INPUT_TYPES = new Set(['hidden', 'submit', 'button', 'reset', 'file', 'image']);
+
 function hasInteractiveFormControls(html) {
-  return /<(?:input|textarea|select)\b/i.test(String(html || ''));
+  const cleaned = String(html || '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(template|script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  if (/<(?:textarea|select)\b/i.test(cleaned)) return true;
+  for (const m of cleaned.matchAll(/<input\b([^>]*)>/gi)) {
+    const attrs = m[1] || '';
+    const tm = /\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i.exec(attrs);
+    const type = ((tm && (tm[1] || tm[2] || tm[3])) || 'text').trim().toLowerCase();
+    if (!NON_INTERACTIVE_INPUT_TYPES.has(type)) return true;
+  }
+  return false;
+}
+
+function isValidEmbeddableFontBuffer(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 1000 || buf.length > 32 * 1024 * 1024) return false;
+  const sfnt = buf.readUInt32BE(0);
+  return sfnt === 0x00010000 || sfnt === 0x74727565 || sfnt === 0x4f54544f;
 }
 
 function pdfNum(n) {
@@ -38,10 +56,17 @@ function sanitizePdfNameToken(raw, fallback) {
 
 function resolveAcroFormDependencies(opts) {
   const o = opts || {};
+  const assetsRoots = [
+    o.assetsRoot,
+    process.env.ALLOFLOW_MCP_ASSETS_DIR,
+    path.join(__dirname, '..', 'assets'),
+    path.join(__dirname, '..', '..'),
+  ].filter(Boolean);
   let PDFLib = o.PDFLib || null;
   if (!PDFLib) {
     const pdfLibCandidates = [
       path.join(__dirname, 'vendor', 'pdf-lib.min.js'),
+      ...assetsRoots.map((r) => path.join(r, 'runtime_assets', 'document', 'pdf-lib-1.17.1', 'pdf-lib.min.js')),
       path.join(__dirname, '..', '..', 'desktop', 'mcp', 'vendor', 'pdf-lib.min.js'),
       'pdf-lib',
     ];
@@ -61,6 +86,7 @@ function resolveAcroFormDependencies(opts) {
   if (!fontkit) {
     const fkCandidates = [
       path.join(__dirname, 'vendor', 'fontkit.umd.min.js'),
+      ...assetsRoots.map((r) => path.join(r, 'runtime_assets', 'document', 'fontkit-1.1.1', 'fontkit.umd.min.js')),
       path.join(__dirname, '..', '..', 'desktop', 'mcp', 'vendor', 'fontkit.umd.min.js'),
       '@pdf-lib/fontkit',
     ];
@@ -77,28 +103,49 @@ function resolveAcroFormDependencies(opts) {
   if (!fontkit) return null;
 
   let fontBytes = null;
-  if (o.fontBytes && (Buffer.isBuffer(o.fontBytes) || o.fontBytes instanceof Uint8Array) && o.fontBytes.length > 1000) {
-    fontBytes = Buffer.from(o.fontBytes);
+  if (o.fontBytes && (Buffer.isBuffer(o.fontBytes) || o.fontBytes instanceof Uint8Array)) {
+    const candBuf = Buffer.from(o.fontBytes);
+    if (isValidEmbeddableFontBuffer(candBuf)) fontBytes = candBuf;
   }
   if (!fontBytes) {
+    const assetsDir = o.assetsRoot || process.env.ALLOFLOW_MCP_ASSETS_DIR || '';
+    const subDirs = [
+      assetsDir ? path.join(assetsDir, 'vendor', 'fonts', 'substitutes') : null,
+      path.join(__dirname, '..', 'assets', 'vendor', 'fonts', 'substitutes'),
+      path.join(__dirname, 'assets', 'vendor', 'fonts', 'substitutes'),
+      path.join(__dirname, '..', '..', 'vendor', 'fonts', 'substitutes'),
+      path.join(__dirname, '..', '..', 'app', 'vendor', 'fonts', 'substitutes'),
+      path.join(__dirname, '..', 'web-app', 'public', 'app', 'vendor', 'fonts', 'substitutes'),
+    ].filter(Boolean);
+    const subFontNames = o.preferBroadUnicodeFont
+      ? ['DejaVuSans.ttf', 'LiberationSans-Regular.ttf', 'Tinos-Regular.ttf']
+      : ['LiberationSans-Regular.ttf', 'DejaVuSans.ttf', 'Tinos-Regular.ttf'];
     const fontCandidates = [
       o.fontPath,
-      path.join(__dirname, 'assets', 'vendor', 'fonts', 'substitutes', 'LiberationSans-Regular.ttf'),
-      path.join(__dirname, '..', '..', 'app', 'vendor', 'fonts', 'substitutes', 'LiberationSans-Regular.ttf'),
-      path.join(__dirname, '..', 'web-app', 'public', 'app', 'vendor', 'fonts', 'substitutes', 'LiberationSans-Regular.ttf'),
+      ...subDirs.flatMap((dir) => subFontNames.map((name) => path.join(dir, name))),
       'C:/Windows/Fonts/arial.ttf',
-      '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+      'C:/Windows/Fonts/segoeui.ttf',
       '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+      '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
       '/System/Library/Fonts/Supplemental/Arial.ttf',
     ].filter(Boolean);
     for (const fp of fontCandidates) {
       try {
-        if (fs.existsSync(fp)) {
-          const buf = fs.readFileSync(fp);
-          if (buf && buf.length > 1000) {
-            fontBytes = buf;
-            break;
-          }
+        if (!fs.existsSync(fp)) continue;
+        const ls = fs.lstatSync(fp);
+        if (ls.isSymbolicLink() || !ls.isFile() || ls.size < 1000 || ls.size > 32 * 1024 * 1024) continue;
+        const fd = fs.openSync(fp, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+        let buf;
+        try {
+          const st = fs.fstatSync(fd);
+          if (!st.isFile() || st.size < 1000 || st.size > 32 * 1024 * 1024) continue;
+          buf = fs.readFileSync(fd);
+        } finally {
+          fs.closeSync(fd);
+        }
+        if (isValidEmbeddableFontBuffer(buf)) {
+          fontBytes = buf;
+          break;
         }
       } catch (_) {}
     }
@@ -158,16 +205,114 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
       return leg ? norm(leg.textContent) : '';
     }
 
+    function getDescribedByText(el) {
+      const dby = el.getAttribute('aria-describedby');
+      if (!dby) return '';
+      return dby.trim().split(/\s+/).map((id) => {
+        const t = document.getElementById(id);
+        return t ? norm(t.textContent) : '';
+      }).filter(Boolean).join(' ').slice(0, 140);
+    }
+
+    const tableGridCache = new WeakMap();
+    function getTableCellContext(el) {
+      const cell = el.closest ? el.closest('td, th') : null;
+      const table = cell && cell.closest ? cell.closest('table') : null;
+      if (!cell || !table) return null;
+      let info = tableGridCache.get(table);
+      if (!info) {
+        const rows = Array.from(table.querySelectorAll('tr')).filter((tr) => tr.closest('table') === table);
+        const grid = [];
+        const cellCoords = new Map();
+        const rowMeta = [];
+        let seenDataRow = false;
+        let seenColHeaderRow = false;
+        const cleanCellText = (c) => {
+          const cl = c.cloneNode(true);
+          cl.querySelectorAll('input,select,textarea,button,script,style').forEach((n) => n.remove());
+          return norm(cl.textContent);
+        };
+        for (let rIdx = 0; rIdx < rows.length; rIdx += 1) {
+          if (!grid[rIdx]) grid[rIdx] = [];
+          const tr = rows[rIdx];
+          const inThead = Boolean(tr.closest('thead') && tr.closest('thead').closest('table') === table);
+          const inTfoot = Boolean(tr.closest('tfoot') && tr.closest('tfoot').closest('table') === table);
+          const cells = Array.from(tr.children).filter((c) => c.tagName === 'TH' || c.tagName === 'TD');
+          const allTh = cells.length > 0 && cells.every((c) => c.tagName === 'TH');
+          const hasTd = cells.some((c) => c.tagName === 'TD');
+          const isBanner = !inThead && !inTfoot && allTh && cells.length === 1 && (parseInt(cells[0].getAttribute('colspan') || '1', 10) || 1) >= 2 && seenColHeaderRow;
+          rowMeta[rIdx] = { inThead, inTfoot, allTh, hasTd, isBanner };
+          let col = 0;
+          for (const c of cells) {
+            while (grid[rIdx][col]) col += 1;
+            const cs = Math.max(1, Math.min(40, parseInt(c.getAttribute('colspan') || '1', 10) || 1));
+            const rs = Math.max(1, Math.min(200, parseInt(c.getAttribute('rowspan') || '1', 10) || 1));
+            const scope = String(c.getAttribute('scope') || '').trim().toLowerCase();
+            const isTh = c.tagName === 'TH';
+            const isColHeader = isTh && !isBanner && !inTfoot && (scope === 'col' || scope === 'colgroup' || (!scope && (inThead || (allTh && !seenDataRow))));
+            if (isColHeader) seenColHeaderRow = true;
+            const rec = {
+              el: c, isTh, isColHeader, isBanner, rowIdx: rIdx,
+              colStart: col, colEnd: col + cs - 1, rowspan: rs,
+              text: cleanCellText(c),
+              hasControl: Boolean(c.querySelector('input,select,textarea')),
+            };
+            cellCoords.set(c, rec);
+            for (let dr = 0; dr < rs; dr += 1) {
+              if (!grid[rIdx + dr]) grid[rIdx + dr] = [];
+              for (let dc = 0; dc < cs; dc += 1) grid[rIdx + dr][col + dc] = rec;
+            }
+            col += cs;
+          }
+          if (hasTd && !inThead) seenDataRow = true;
+        }
+        const capEl = table.querySelector(':scope > caption');
+        info = { grid, cellCoords, rowMeta, caption: capEl ? norm(capEl.textContent) : '' };
+        tableGridCache.set(table, info);
+      }
+      const rec = info.cellCoords.get(cell);
+      if (!rec) return null;
+      const colParts = [];
+      for (let rr = 0; rr < rec.rowIdx; rr += 1) {
+        for (let cc = rec.colStart; cc <= rec.colEnd; cc += 1) {
+          const cand = (info.grid[rr] || [])[cc];
+          if (cand && cand.isColHeader && cand.text && !colParts.includes(cand.text)) colParts.push(cand.text);
+        }
+      }
+      const rowParts = [];
+      for (let cc = 0; cc < rec.colStart; cc += 1) {
+        const cand = (info.grid[rec.rowIdx] || [])[cc];
+        if (!cand || !cand.text) continue;
+        const isRowHdr = (cand.isTh && !cand.isColHeader && !cand.isBanner) || (cc === 0 && !cand.hasControl && !cand.isColHeader);
+        if (isRowHdr && !rowParts.includes(cand.text)) rowParts.push(cand.text);
+      }
+      let bannerText = '';
+      for (let rr = rec.rowIdx - 1; rr >= 0; rr -= 1) {
+        if (info.rowMeta[rr] && info.rowMeta[rr].isBanner) {
+          const bRec = (info.grid[rr] || [])[0];
+          if (bRec && bRec.text) bannerText = bRec.text;
+          break;
+        }
+      }
+      return {
+        colHeader: colParts.join(' — '),
+        rowHeader: rowParts.join(' — '),
+        bannerText,
+        caption: info.caption,
+      };
+    }
+
     const controls = Array.from(document.querySelectorAll('input, textarea, select'));
     const fields = [];
     let skippedCount = 0;
+    let sourceWidgetCount = 0;
     let truncated = false;
 
     for (const el of controls) {
       const tag = el.tagName.toLowerCase();
       const type = tag === 'input' ? (el.getAttribute('type') || 'text').toLowerCase() : tag;
       if (tag === 'input' && SKIP_TYPES.has(type)) { skippedCount += 1; continue; }
-      if (el.disabled) { skippedCount += 1; continue; }
+      if (el.disabled || (typeof el.matches === 'function' && el.matches(':disabled'))) { skippedCount += 1; continue; }
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) {
         skippedCount += 1;
@@ -175,6 +320,7 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
       }
       const rect = el.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) { skippedCount += 1; continue; }
+      sourceWidgetCount += 1;
       if (fields.length >= limit) {
         truncated = true;
         skippedCount += 1;
@@ -182,11 +328,84 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
       }
 
       const idx = fields.length;
-      const baseLabel = getAccessibleLabel(el);
+      const rawName = norm(el.getAttribute('name'));
+      const rawId = norm(el.id);
+      const rawBaseLabel = getAccessibleLabel(el);
+      const isGenericFallback = rawBaseLabel === 'Form field' || (rawName && rawBaseLabel === rawName) || (rawId && rawBaseLabel === rawId);
+      const tableCtx = getTableCellContext(el);
       const legend = getFieldsetLegend(el);
-      const tooltip = (legend && !baseLabel.toLowerCase().includes(legend.toLowerCase()))
+      let baseLabel = rawBaseLabel;
+      let radioGroupLabel = legend || '';
+      if (tableCtx) {
+        const rowPrefix = [tableCtx.bannerText, tableCtx.rowHeader].filter(Boolean).join(' — ');
+        if (type === 'radio') {
+          if (rowPrefix) {
+            radioGroupLabel = legend && !rowPrefix.toLowerCase().includes(legend.toLowerCase())
+              ? (legend + ': ' + rowPrefix)
+              : rowPrefix;
+          }
+          if (isGenericFallback && tableCtx.colHeader) {
+            baseLabel = tableCtx.colHeader;
+          }
+        } else if (isGenericFallback) {
+          const combo = [rowPrefix, tableCtx.colHeader].filter(Boolean).join(' — ');
+          if (combo) baseLabel = combo;
+        }
+      }
+      const dataFmt = String(el.getAttribute('data-allo-format') || '').trim().toLowerCase();
+      const inputMode = String(el.getAttribute('inputmode') || '').trim().toLowerCase();
+      const pattern = String(el.getAttribute('pattern') || '').trim();
+      const probe = (dataFmt + ' ' + type + ' ' + (el.name || '') + ' ' + (el.id || '') + ' ' + baseLabel).toLowerCase();
+      const isSignaturePlaceholder = el.getAttribute('data-allo-signature') === '1'
+        || String(el.getAttribute('data-allo-field-kind') || '').toLowerCase() === 'signature'
+        || (tag === 'input' && type === 'text' && /\b(?:signature|sig[_\s-]?line|signed\s+by)\b/i.test(baseLabel + ' ' + (el.name || '') + ' ' + (el.id || '')));
+      let formatHint = '';
+      if (isSignaturePlaceholder) {
+        formatHint = 'Signature placeholder — unsigned draft; print/sign or apply digital signature externally';
+      } else if (dataFmt === 'date' || type === 'date' || /\b(?:date\s+of\s+birth|dob|mm\/dd\/yyyy|yyyy-mm-dd)\b/i.test(probe)) {
+        formatHint = 'format: YYYY-MM-DD';
+      } else if (dataFmt === 'currency' || /\b(?:currency|usd|dollar|amount\s*\(\$\))\b/i.test(probe)) {
+        formatHint = 'format: currency USD';
+      } else if (dataFmt === 'phone' || type === 'tel' || inputMode === 'tel' || /\b(?:phone|telephone|mobile\s+number)\b/i.test(probe)) {
+        formatHint = 'format: phone number (e.g., 555-0100)';
+      } else if (dataFmt === 'email' || type === 'email' || inputMode === 'email') {
+        formatHint = 'format: email address';
+      } else if (dataFmt === 'zip' || /\b(?:zip\s*code|postal\s*code)\b/i.test(probe)) {
+        formatHint = 'format: 5-digit ZIP code';
+      } else if (dataFmt === 'ssn_last4' || /\b(?:last\s*4.*ssn|ssn.*last\s*4)\b/i.test(probe)) {
+        formatHint = 'format: last 4 digits only';
+      } else if (pattern) {
+        formatHint = 'format pattern required';
+      }
+      let baseTooltip = (legend && !baseLabel.toLowerCase().includes(legend.toLowerCase()))
         ? (legend + ': ' + baseLabel)
         : baseLabel;
+      if (tableCtx) {
+        const rowPrefix = [tableCtx.bannerText, tableCtx.rowHeader].filter(Boolean).join(' — ');
+        const colPart = tableCtx.colHeader || '';
+        const lowerBase = baseTooltip.toLowerCase();
+        if (rowPrefix && !lowerBase.includes(rowPrefix.toLowerCase())) {
+          const optPart = colPart && !lowerBase.includes(colPart.toLowerCase()) && isGenericFallback
+            ? colPart
+            : baseLabel;
+          baseTooltip = rowPrefix + ' — ' + optPart;
+        } else if (colPart && !lowerBase.includes(colPart.toLowerCase())) {
+          baseTooltip = baseTooltip + ' — ' + colPart;
+        }
+        if (legend && !baseTooltip.toLowerCase().includes(legend.toLowerCase())) {
+          baseTooltip = legend + ': ' + baseTooltip;
+        }
+      }
+      const describedByText = getDescribedByText(el);
+      const withDesc = (describedByText && !baseTooltip.toLowerCase().includes(describedByText.toLowerCase()))
+        ? (baseTooltip + ' — ' + describedByText)
+        : baseTooltip;
+      const tooltip = formatHint && !withDesc.toLowerCase().includes(formatHint.toLowerCase())
+        ? (withDesc + ' (' + formatHint + ')')
+        : withDesc;
+      const isRtl = cs.direction === 'rtl'
+        || Boolean(el.closest && el.closest('[dir="rtl"]'))
+        || String((document.documentElement && document.documentElement.getAttribute('dir')) || '').toLowerCase() === 'rtl';
 
       fields.push({
         index: idx,
@@ -196,17 +415,34 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
         name: el.getAttribute('name') || el.id || ('field_' + idx),
         label: baseLabel,
         legend,
+        radioGroupLabel,
+        describedByText,
+        isRtl,
         tooltip: tooltip.slice(0, 300),
+        signaturePlaceholder: isSignaturePlaceholder,
+        formatHint,
         required: !!el.required || el.getAttribute('aria-required') === 'true',
         readOnly: !!el.readOnly,
-        value: tag === 'select'
-          ? (el.selectedIndex >= 0 && el.options[el.selectedIndex] ? norm(el.options[el.selectedIndex].textContent) : '')
-          : String(el.value || ''),
+        value: type === 'password'
+          ? ''
+          : (tag === 'select'
+            ? (el.multiple
+              ? Array.from(el.options).filter((opt) => opt.selected).map((opt) => norm(opt.textContent)).filter(Boolean).join('\n')
+              : (el.selectedIndex >= 0 && el.options[el.selectedIndex] ? norm(el.options[el.selectedIndex].textContent) : ''))
+            : String(el.value || '')),
+        selectedIndices: tag === 'select'
+          ? Array.from(el.options).reduce((acc, opt, optIdx) => { if (opt.selected) acc.push(optIdx); return acc; }, [])
+          : [],
+        multiple: tag === 'select' ? !!el.multiple : false,
         checked: (type === 'checkbox' || type === 'radio') ? !!el.checked : false,
         optValue: (type === 'checkbox' || type === 'radio') ? (el.getAttribute('value') || baseLabel || ('opt_' + idx)) : '',
         options: tag === 'select'
           ? Array.from(el.options).map((opt) => ({ text: norm(opt.textContent), value: opt.value, selected: opt.selected }))
           : [],
+        maxLength: (tag === 'textarea' || (tag === 'input' && type !== 'checkbox' && type !== 'radio'))
+          && Number.isInteger(el.maxLength) && el.maxLength > 0 && el.maxLength <= 10000
+          ? el.maxLength
+          : null,
         fontSizePx: parseFloat(cs.fontSize) || 12,
       });
 
@@ -228,6 +464,9 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
         el.style.setProperty('box-shadow', 'none', 'important');
       } else {
         el.style.setProperty('color', 'transparent', 'important');
+        if (typeof el.removeAttribute === 'function' && el.hasAttribute('placeholder')) {
+          el.removeAttribute('placeholder');
+        }
         if (tag === 'select') {
           el.style.setProperty('-webkit-appearance', 'none', 'important');
           el.style.setProperty('appearance', 'none', 'important');
@@ -260,7 +499,20 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
       ].map((d) => d + ' !important').join(';'));
       el.insertAdjacentElement('afterend', a);
     }
-    return { fields, skippedCount, truncated };
+    const preservedWidgetCount = fields.length;
+    const truncatedWidgetsCount = Math.max(0, sourceWidgetCount - preservedWidgetCount);
+    const truncationDisclosure = truncated
+      ? `Preserved ${preservedWidgetCount} of ${sourceWidgetCount} interactive form controls inside PDF/UA-2 (cap ${limit}; ${truncatedWidgetsCount} omitted from the PDF overlay — all ${sourceWidgetCount} remain in the accessible HTML5 companion).`
+      : '';
+    return {
+      fields,
+      skippedCount,
+      truncated,
+      sourceWidgetCount,
+      preservedWidgetCount,
+      truncatedWidgetsCount,
+      truncationDisclosure,
+    };
   }, { nonce, maxWidgets: cap, sentinelHost: SENTINEL_HOST });
 }
 
@@ -290,31 +542,55 @@ function encodeEmbeddedTextHex(embeddedFont, text) {
   }
 }
 
-function buildTextAppearance(PDFLib, context, w, h, value, embeddedFont, fontRef, fontSizePt, multiline) {
-  const fs = Math.max(7, Math.min(12, fontSizePt || 10));
+function buildTextAppearance(PDFLib, context, w, h, value, embeddedFont, fontRef, fontSizePt, multiline, isRtl = false, stats = null) {
+  const maxBoxFs = multiline ? Math.min(24, Math.max(8, (h - 6) * 0.45)) : Math.min(24, Math.max(8, (h - 4) * 0.72));
+  const fs = Math.max(7, Math.min(maxBoxFs, fontSizePt || 10));
   const rawVal = String(value || '');
   const lines = multiline
     ? rawVal.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, Math.max(1, Math.floor((h - 6) / (fs * 1.25))))
     : (rawVal.trim() ? [rawVal.replace(/[\r\n]+/g, ' ').trim()] : []);
-  const encodedLines = lines.map((l) => encodeEmbeddedTextHex(embeddedFont, l)).filter(Boolean);
+  const encodedPairs = lines
+    .map((l) => ({ text: l, hex: encodeEmbeddedTextHex(embeddedFont, l) }))
+    .filter((p) => Boolean(p.hex));
+  if (stats && lines.length > 0 && encodedPairs.length < lines.length) {
+    stats.unencodableAppearanceFields = (stats.unencodableAppearanceFields || 0) + 1;
+  }
+  const lineStartX = (lineText) => {
+    if (!isRtl) return 4;
+    try {
+      if (embeddedFont && typeof embeddedFont.widthOfTextAtSize === 'function') {
+        const tw = embeddedFont.widthOfTextAtSize(lineText, fs);
+        if (Number.isFinite(tw)) return Math.max(4, w - tw - 4);
+      }
+    } catch (_) {}
+    return 4;
+  };
   let body = '/Tx BMC\n';
-  if (encodedLines.length) {
+  if (encodedPairs.length) {
     body += `q\n2 2 ${pdfNum(Math.max(1, w - 4))} ${pdfNum(Math.max(1, h - 4))} re W n\nBT\n/F1 ${pdfNum(fs)} Tf\n0.06 0.09 0.16 rg\n`;
     if (multiline) {
       const leading = fs * 1.25;
       const startY = Math.max(4, h - fs - 4);
-      body += `${pdfNum(leading)} TL\n4 ${pdfNum(startY)} Td\n`;
-      encodedLines.forEach((hex, idx) => {
-        body += idx === 0 ? `${hex} Tj\n` : `T* ${hex} Tj\n`;
-      });
+      body += `${pdfNum(leading)} TL\n`;
+      if (isRtl) {
+        encodedPairs.forEach((p, idx) => {
+          const y = Math.max(4, startY - idx * leading);
+          body += `1 0 0 1 ${pdfNum(lineStartX(p.text))} ${pdfNum(y)} Tm\n${p.hex} Tj\n`;
+        });
+      } else {
+        body += `4 ${pdfNum(startY)} Td\n`;
+        encodedPairs.forEach((p, idx) => {
+          body += idx === 0 ? `${p.hex} Tj\n` : `T* ${p.hex} Tj\n`;
+        });
+      }
     } else {
       const y = Math.max(3, (h - fs) / 2 + 1.5);
-      body += `4 ${pdfNum(y)} Td\n${encodedLines[0]} Tj\n`;
+      body += `${pdfNum(lineStartX(encodedPairs[0].text))} ${pdfNum(y)} Td\n${encodedPairs[0].hex} Tj\n`;
     }
     body += 'ET\nQ\n';
   }
   body += 'EMC\n';
-  return makeAppearanceStream(PDFLib, context, w, h, body, encodedLines.length ? fontRef : null, encodedLines.length ? 'F1' : null);
+  return makeAppearanceStream(PDFLib, context, w, h, body, encodedPairs.length ? fontRef : null, encodedPairs.length ? 'F1' : null);
 }
 
 function buildCheckboxAppearances(PDFLib, context, w, h) {
@@ -484,11 +760,23 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
     };
     const resolvedK = context.lookup(kVal);
     if (resolvedK instanceof PDFArray) {
+      let removedDup = false;
       for (let i = resolvedK.size() - 1; i >= 0; i -= 1) {
-        if (inspectK(resolvedK.get(i)) === 'dup') resolvedK.remove(i);
+        if (inspectK(resolvedK.get(i)) === 'dup') {
+          resolvedK.remove(i);
+          removedDup = true;
+        }
+      }
+      if (removedDup && resolvedK.size() === 0) {
+        obj.set(PDFName.of('S'), PDFName.of('NonStruct'));
+        obj.delete(PDFName.of('Alt'));
       }
     } else if (resolvedK) {
-      if (inspectK(resolvedK) === 'dup') obj.delete(PDFName.of('K'));
+      if (inspectK(resolvedK) === 'dup') {
+        obj.delete(PDFName.of('K'));
+        obj.set(PDFName.of('S'), PDFName.of('NonStruct'));
+        obj.delete(PDFName.of('Alt'));
+      }
     }
   }
 
@@ -505,12 +793,23 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
 
   const radioGroups = new Map();
   const acroFormFieldRefs = [];
+  let signaturePlaceholderCount = 0;
+  let formatHintCount = 0;
+  const apStats = { unencodableAppearanceFields: 0 };
+  const pageIndexMap = new Map(pages.map((pg, i) => [pg.ref.toString(), i]));
+  const pagesWithWidgets = new Set();
 
   for (const item of matchedAnnots) {
     const { field, annotRef, annotDict, pageRef, rect } = item;
+    pagesWithWidgets.add(pageRef.toString());
+    if (field.signaturePlaceholder) signaturePlaceholderCount += 1;
+    if (field.formatHint) formatHintCount += 1;
     const w = Math.max(2, Math.abs(rect[2] - rect[0]));
     const h = Math.max(2, Math.abs(rect[3] - rect[1]));
-    const fontSizePt = Math.max(8, Math.min(12, (field.fontSizePx || 12) * 0.75));
+    const boxMaxFontPt = field.tag === 'textarea' || field.multiple
+      ? Math.min(24, Math.max(8, (h - 6) * 0.45))
+      : Math.min(24, Math.max(8, (h - 4) * 0.72));
+    const fontSizePt = Math.max(8, Math.min(boxMaxFontPt, (field.fontSizePx || 12) * 0.75));
 
     const se = annotToStructElem.get(annotRef.toString());
     if (se) {
@@ -531,9 +830,11 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
       const gKey = field.name || ('radio_group_' + field.index);
       if (!radioGroups.has(gKey)) radioGroups.set(gKey, []);
       const groupList = radioGroups.get(gKey);
-      let onToken = sanitizePdfNameToken(field.optValue, 'Opt' + groupList.length);
-      if (onToken === 'Off' || groupList.some((g) => g.onName === onToken)) {
-        onToken = onToken + '_' + groupList.length;
+      const baseToken = sanitizePdfNameToken(field.optValue, 'Opt' + groupList.length);
+      let onToken = baseToken;
+      let tokSeq = 1;
+      while (onToken === 'Off' || groupList.some((g) => g.onName === onToken)) {
+        onToken = baseToken + '_' + (tokSeq++);
       }
       const { offRef, onRef } = buildRadioAppearances(PDFLib, context, w, h);
       annotDict.set(PDFName.of('AP'), context.obj({
@@ -564,56 +865,104 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
       annotDict.set(PDFName.of('AS'), state);
       annotDict.set(PDFName.of('V'), state);
     } else if (field.tag === 'select') {
-      ff |= (1 << 17);
+      ff |= field.multiple ? (1 << 21) : (1 << 17);
       annotDict.set(PDFName.of('FT'), PDFName.of('Ch'));
       annotDict.set(PDFName.of('Ff'), PDFNumber.of(ff));
+      if (field.isRtl) annotDict.set(PDFName.of('Q'), PDFNumber.of(2));
       annotDict.set(PDFName.of('DA'), PDFString.of(`/F1 ${pdfNum(fontSizePt)} Tf 0.06 0.09 0.16 rg`));
+      const optList = Array.isArray(field.options) ? field.options : [];
       const optArr = context.obj(
-        (Array.isArray(field.options) ? field.options : []).map((opt) => PDFHexString.fromText(opt.text || opt.value || '')),
+        optList.map((opt) => PDFHexString.fromText(opt.text || opt.value || '')),
       );
       annotDict.set(PDFName.of('Opt'), optArr);
-      const selText = field.value || (field.options && field.options[0] ? field.options[0].text : '');
-      if (selText) annotDict.set(PDFName.of('V'), PDFHexString.fromText(selText));
-      const apRef = buildTextAppearance(PDFLib, context, w, h, selText, embeddedFont, fontRef, fontSizePt, false);
-      annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
+      const selectedOpts = optList.filter((opt) => opt && opt.selected).map((opt) => opt.text || opt.value || '').filter(Boolean);
+      const selectedIdxs = Array.isArray(field.selectedIndices) && field.selectedIndices.length
+        ? field.selectedIndices
+        : optList.reduce((acc, opt, idx) => { if (opt && opt.selected) acc.push(idx); return acc; }, []);
+      if (field.multiple) {
+        if (selectedOpts.length) {
+          annotDict.set(PDFName.of('V'), context.obj(selectedOpts.map((t) => PDFHexString.fromText(t))));
+        }
+        if (selectedIdxs.length) {
+          annotDict.set(PDFName.of('I'), context.obj(selectedIdxs.map((idx) => PDFNumber.of(idx))));
+        }
+        const apText = selectedOpts.length ? selectedOpts.join('\n') : (field.value || '');
+        const apRef = buildTextAppearance(PDFLib, context, w, h, apText, embeddedFont, fontRef, fontSizePt, true, Boolean(field.isRtl), apStats);
+        annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
+      } else {
+        const selText = field.value || selectedOpts[0] || (optList[0] ? optList[0].text : '');
+        if (selText) annotDict.set(PDFName.of('V'), PDFHexString.fromText(selText));
+        const apRef = buildTextAppearance(PDFLib, context, w, h, selText, embeddedFont, fontRef, fontSizePt, false, Boolean(field.isRtl), apStats);
+        annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
+      }
     } else {
+      const isPassword = field.type === 'password';
       const isMultiline = field.tag === 'textarea';
+      if (isPassword) ff |= (1 << 13);
       if (isMultiline) ff |= (1 << 12);
       annotDict.set(PDFName.of('FT'), PDFName.of('Tx'));
       if (ff) annotDict.set(PDFName.of('Ff'), PDFNumber.of(ff));
+      if (field.isRtl) annotDict.set(PDFName.of('Q'), PDFNumber.of(2));
+      const effectiveVal = isPassword ? '' : field.value;
+      if (Number.isInteger(field.maxLength) && field.maxLength > 0 && field.maxLength <= 10000) {
+        const effMaxLen = effectiveVal ? Math.max(field.maxLength, effectiveVal.length) : field.maxLength;
+        annotDict.set(PDFName.of('MaxLen'), PDFNumber.of(effMaxLen));
+      }
       annotDict.set(PDFName.of('DA'), PDFString.of(`/F1 ${pdfNum(fontSizePt)} Tf 0.06 0.09 0.16 rg`));
-      if (field.value) annotDict.set(PDFName.of('V'), PDFHexString.fromText(field.value));
-      const apRef = buildTextAppearance(PDFLib, context, w, h, field.value, embeddedFont, fontRef, fontSizePt, isMultiline);
+      if (effectiveVal) annotDict.set(PDFName.of('V'), PDFHexString.fromText(effectiveVal));
+      const apRef = buildTextAppearance(PDFLib, context, w, h, effectiveVal, embeddedFont, fontRef, fontSizePt, isMultiline, Boolean(field.isRtl), apStats);
       annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
     }
 
     acroFormFieldRefs.push(annotRef);
   }
 
-  // 4. Create parent /FT /Btn field dicts for radio groups
+  // 4. Create parent /FT /Btn field dicts for radio groups (multi-page tab-order sorted by page ASC, y DESC, x ASC)
+  let radioGroupsOrderedAcrossPages = 0;
   for (const [gKey, members] of radioGroups.entries()) {
+    members.sort((a, b) => {
+      const pa = pageIndexMap.has(a.item.pageRef.toString()) ? pageIndexMap.get(a.item.pageRef.toString()) : 0;
+      const pb = pageIndexMap.has(b.item.pageRef.toString()) ? pageIndexMap.get(b.item.pageRef.toString()) : 0;
+      if (pa !== pb) return pa - pb;
+      const ya = Math.max(a.item.rect[1], a.item.rect[3]);
+      const yb = Math.max(b.item.rect[1], b.item.rect[3]);
+      if (Math.abs(ya - yb) > 2) return yb - ya;
+      return Math.min(a.item.rect[0], a.item.rect[2]) - Math.min(b.item.rect[0], b.item.rect[2]);
+    });
+    const uniquePages = new Set(members.map((m) => m.item.pageRef.toString()));
+    if (uniquePages.size > 1) radioGroupsOrderedAcrossPages += 1;
     const parentName = uniqueName(gKey);
     const firstField = members[0].item.field;
-    const groupTooltip = firstField.legend || firstField.tooltip || parentName;
+    const groupTooltip = firstField.radioGroupLabel || firstField.legend || firstField.tooltip || parentName;
     const checkedMember = members.find((m) => m.item.field.checked);
     let ff = (1 << 15) | (1 << 14);
     if (members.some((m) => m.item.field.required)) ff |= (1 << 1);
+    if (members.every((m) => m.item.field.readOnly)) ff |= (1 << 0);
     const parentDict = context.obj({
       FT: PDFName.of('Btn'),
       Ff: PDFNumber.of(ff),
       T: PDFHexString.fromText(parentName),
       TU: PDFHexString.fromText(groupTooltip),
       V: PDFName.of(checkedMember ? checkedMember.onName : 'Off'),
+      Opt: context.obj(members.map((m) => PDFHexString.fromText(m.item.field.label || m.item.field.optValue || m.onName))),
       Kids: context.obj(members.map((m) => m.item.annotRef)),
     });
     const parentRef = context.register(parentDict);
     for (const m of members) {
       m.item.annotDict.set(PDFName.of('Parent'), parentRef);
+      m.item.annotDict.set(PDFName.of('AS'), PDFName.of(m === checkedMember ? m.onName : 'Off'));
     }
     acroFormFieldRefs.push(parentRef);
   }
 
-  // 5. Attach /AcroForm to Catalog (NO /NeedAppearances — forbidden in PDF/UA-2!)
+  // 5. Enforce /Tabs /S on every page carrying overlaid widgets & attach /AcroForm to Catalog (NO /NeedAppearances!)
+  let tabsSVerified = true;
+  for (const pg of pages) {
+    if (!pagesWithWidgets.has(pg.ref.toString())) continue;
+    pg.node.set(PDFName.of('Tabs'), PDFName.of('S'));
+    const curTabs = pg.node.get(PDFName.of('Tabs'));
+    if (!curTabs || curTabs.toString() !== '/S') tabsSVerified = false;
+  }
   const acroFormDict = context.obj({
     Fields: context.obj(acroFormFieldRefs),
     DA: PDFString.of('/F1 10 Tf 0.06 0.09 0.16 rg'),
@@ -627,7 +976,12 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
     bytes: outBytes,
     widgetCount: matchedAnnots.length,
     radioGroupCount: radioGroups.size,
+    radioGroupsOrderedAcrossPages,
+    signaturePlaceholderCount,
+    formatHintCount,
+    tabsSVerified,
     duplicateSentinelsRemoved: dupRemovals.length,
+    unencodableAppearanceFields: apStats.unencodableAppearanceFields,
   };
 }
 

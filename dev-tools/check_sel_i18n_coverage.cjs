@@ -67,6 +67,11 @@ function shimHealth(src) {
 function scan() {
   const ui = JSON.parse(fs.readFileSync(path.join(ROOT, 'ui_strings.js'), 'utf8'));
   const sel = ui.sel || {};
+  const selByLower = Object.create(null);
+  for (const k of Object.keys(sel)) {
+    const lk = k.toLowerCase();
+    if (!selByLower[lk]) selByLower[lk] = sel[k];
+  }
   const tools = [];
   for (const name of fs.readdirSync(DIR).filter((f) => /^sel_tool_.*\.js$/.test(f)).sort()) {
     const src = fs.readFileSync(path.join(DIR, name), 'utf8');
@@ -74,12 +79,13 @@ function scan() {
     const calls = (src.match(/__alloT\(/g) || []).length;
     // Sentence-like literals: a rough denominator, deliberately not exact.
     const prose = (src.match(/(?:^|[,:(\[])\s*(["'])[A-Z][a-z][^"'\n]{14,}\1/gm) || []).length;
+    const entry = sel[id] || selByLower[id.toLowerCase()];
     tools.push({
       id,
       wired: calls > 0,
       calls,
       prose,
-      registered: sel[id] ? Object.keys(sel[id]).length : 0,
+      registered: entry && typeof entry === 'object' ? Object.keys(entry).length : 0,
       shim: shimHealth(src),
     });
   }

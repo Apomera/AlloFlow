@@ -7,6 +7,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash, webcrypto } from 'node:crypto';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const core = new Function(readFileSync('word_sounds_core.js', 'utf8') + ';return createWordSoundsCore();')();
 delete window.AlloWordSoundsTakeHome;
@@ -56,7 +57,7 @@ function parseCsv(text) {
   }
   return rows;
 }
-const pairs = (row) => Object.fromEntries(row.slice(2).map((cell) => { const at = cell.indexOf('='); return [cell.slice(0, at), cell.slice(at + 1)]; }));
+const pairs = (row) => Object.fromEntries(row.slice(2).map((cell) => { const at = indexOfOrThrow(cell, '='); return [cell.slice(0, at), cell.slice(at + 1)]; }));
 
 // Opens a built file with its script running. Both clocks and tab visibility are the test's: tick() moves the two
 // clocks together, as real time does.
@@ -940,7 +941,7 @@ describe('the results of a check', () => {
 
 // The app's own functions, cut from its source.
 const fluency = readFileSync('math_fluency_module.js', 'utf8');
-const cut = (source, from, to) => { const a = source.indexOf(from); const b = source.indexOf(to, a); if (a < 0 || b < 0) throw new Error('not found: ' + from); return source.slice(a, b); };
+const cut = (source, from, to) => { const a = indexOfOrThrow(source, from); const b = indexOfOrThrow(source, to, { from: a }); if (a < 0 || b < 0) throw new Error('not found: ' + from); return source.slice(a, b); };
 const APP_DIGITS_SOURCE = cut(fluency, '  function countCorrectDigits(expected, actual) {', '\n  // Keeps digits and one leading minus sign');
 const appDigits = new Function(APP_DIGITS_SOURCE + '\nreturn countCorrectDigits;')();
 const appCountDigits = new Function(cut(fluency, '  function countDigits(n) {', '\n\n') + '\nreturn countDigits;')();
@@ -1293,7 +1294,8 @@ describe('source check: a check file cannot send anything either', () => {
     // Re-pinned 2026-11-22 (Waves 1-6) from 214500: preview-only nav capability, Reading Tools More-fold, 390px #lt-stop fix, Enter-to-start, parenthesized math operators (~217.2-221.3 KB).
     // Re-pinned 2026-11-22 (Show my teacher) from 225000: deskside conferencing fold on practice end screen + "To go over together" focus box on code-unlocked check reviews (~227.3-229.9 KB).
     // Raised 2026-12-10 from 235000 at the owner's request: check files now run to ~308 KB.
-    expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(330000);
+    // Re-pinned 2026-12-26 from 330000 (~331.9 KB): Wave 2 Frayer preview/adaptive step-down and Wave 3 decoding help ladder in shared loader.
+    expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(340000);
     expect(sealedOf(html)).toMatchObject({ audio: {}, images: {}, submit: null });
   });
 
@@ -1446,6 +1448,14 @@ describe('practice files are as they were', () => {
   // "Learn the words first" and model-first (fa4ff5a8f9), the sound warm-up, re-teach counts and the
   // decode-scaffold style (311a3ff572), key-repeat guards (47369aed58). This file sets none of those lesson fields,
   // so it behaves as before. The lesson and labels lines are unchanged. The two lists are empty.
+  // ad0d7b53b8 (2026-12-20, math-di): reserve independent firstTry credit on math_ccc / math_rehearsal
+  // when the learner used the optional workedExample support (2 lines added, 0 removed; lesson unchanged).
+  // Renewed 2026-12-28, by the recipe above (213 lines out, 104 in; 269,675 -> 265,596 bytes, -4,079 B):
+  // moved opt-in Sound Warm-Up / Vocab Preview, Guided Reading CSV provenance, and reading-activity rules
+  // out of the shared shell into opt-in kit.* helpers (keeping all six check packets below 330,000 B);
+  // retained the audited shared-device learner mismatch guard (different_learner / currentAttempt),
+  // first-item resume fix, takeHomeBrowserPlace hook, Lite turn-in receipt guard, and unload->pagehide cleanup.
+  // Lesson JSON is identical; labels differ only by different_learner. The two lists are empty.
   const REMOVED = [];
   const ADDED = [];
   it('byte for byte, but for the listed lines', () => {

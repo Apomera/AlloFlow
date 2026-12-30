@@ -16,6 +16,7 @@ import { resolve } from 'node:path';
 import { Script } from 'node:vm';
 import { loadAlloModule } from './setup.js';
 import { squash } from './helpers/compiled_text.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 let VS;
 beforeAll(() => {
@@ -2549,7 +2550,7 @@ expect(html).toContain("var recordingMicWarning = '';");
     // The whole input video lives in the ffmpeg wasm heap. Deleting it only on
     // success meant a failed conversion left it resident, and the cached FFmpeg
     // instance is reused — so the retry OOMed on a clip that should have fit.
-    const conv = html.slice(html.indexOf('async function convertBlobToMp4'), html.indexOf('async function maybeConvertStrictMp4'));
+    const conv = html.slice(indexOfOrThrow(html, 'async function convertBlobToMp4'), indexOfOrThrow(html, 'async function maybeConvertStrictMp4'));
     expect(conv).toContain('} finally {');
     expect(conv.indexOf('deleteFile(inputName)')).toBeGreaterThan(conv.indexOf('} finally {'));
     expect(html).toContain('try { resetMp4Converter(); } catch (_) {}');
@@ -2628,7 +2629,7 @@ expect(html).toContain("var recordingMicWarning = '';");
     // an affirmation about THIS footage. Nothing unticked them, so consent given
     // for a clean take carried into the next recording.
     const selectTakeStart = html.indexOf('  function selectTake(id) {');
-    const selectTakeBody = html.slice(selectTakeStart, html.indexOf('\n  function ', selectTakeStart + 1));
+    const selectTakeBody = html.slice(selectTakeStart, indexOfOrThrow(html, '\n  function ', { from: selectTakeStart + 1 }));
     ['insertsPrivacyAck', 'narratePrivacyAck', 'describePrivacyAck', 'localizePrivacyAck', 'suggestPrivacyAck']
       .forEach((ack) => expect(selectTakeBody).toContain(ack));
     // The transcript is the same class of data Localize already gated.
@@ -2637,7 +2638,7 @@ expect(html).toContain("var recordingMicWarning = '';");
     // Contact sheets must sample only the KEPT window — trim is export-only and
     // never applied to the blob, so raw sampling shipped frames already cut.
     const sheetStart = html.indexOf('function buildContactSheet');
-    const sheet = html.slice(sheetStart, html.indexOf('var AI_NARR_VOICES', sheetStart));
+    const sheet = html.slice(sheetStart, indexOfOrThrow(html, 'var AI_NARR_VOICES', { from: sheetStart }));
     expect(sheet).toContain("vsComputeSegments(dur, Number($('trimStart').value), Number($('trimEnd').value))");
     expect(sheet).toContain('times.push(lo + span * (i + 0.5) / n)');
     // The opener names its own origin, so recorded bytes need a gate for any
@@ -2669,7 +2670,7 @@ expect(html).toContain("var recordingMicWarning = '';");
     // redact unrelated audio on the wrong video.
     const start = html.indexOf('  function selectTake(id) {');
     expect(start).toBeGreaterThan(-1);
-    const body = html.slice(start, html.indexOf('\n  function ', start + 1));
+    const body = html.slice(start, indexOfOrThrow(html, '\n  function ', { from: start + 1 }));
     expect(body).toContain('transcriptSelection = {}');
     expect(body).toContain('wordRippleSelection = {}');
   });
@@ -2697,7 +2698,7 @@ expect(html).toContain("var recordingMicWarning = '';");
     // #exportProgressDetail is rewritten every 300ms by the realtime encoder and
     // once per encoded frame by the fast path. As an aria-live region that
     // queued thousands of screen-reader announcements per export.
-    const detail = html.slice(html.indexOf('id="exportProgressDetail"'), html.indexOf('id="exportProgressDetail"') + 120);
+    const detail = html.slice(indexOfOrThrow(html, 'id="exportProgressDetail"'), indexOfOrThrow(html, 'id="exportProgressDetail"') + 120);
     expect(detail).not.toContain('aria-live');
     expect(html).toContain('function announceExportProgress(msg)');
     expect(html).toContain('EXPORT_ANNOUNCE_MS');
@@ -2863,7 +2864,7 @@ expect(html).toContain("var recordingMicWarning = '';");
     const helper = (name) => {
       const at = m.indexOf('  function ' + name + '(');
       expect(at, name).toBeGreaterThan(-1);
-      return m.slice(at, m.indexOf('\n  function ', at + 1));
+      return m.slice(at, indexOfOrThrow(m, '\n  function ', { from: at + 1 }));
     };
     const src = ['_vsSafeJsonParse', '_vsAiPolicyBlocked', '_vsAiUsable'].map(helper).join('\n') + '\n'
       + m.slice(start, end + endMark.length);
@@ -3284,7 +3285,7 @@ describe('demo steering junctures', () => {
 
   it('popup pauses the recording for the juncture and resumes before driving on', () => {
     const start = junctureHtml.indexOf('function pauseRecordingForJuncture');
-    const juncture = junctureHtml.slice(start, junctureHtml.indexOf('function maybeRunDemoObjectiveAudit'));
+    const juncture = junctureHtml.slice(start, indexOfOrThrow(junctureHtml, 'function maybeRunDemoObjectiveAudit'));
     expect(start).toBeGreaterThan(-1);
     expect(juncture).toContain('rec.pause()');
     expect(juncture).toContain('stopCaptions()');
@@ -3298,9 +3299,9 @@ describe('demo steering junctures', () => {
 
   it('popup clears the juncture on run end and on local recovery', () => {
     const finallyStart = junctureHtml.indexOf('if (demoRunBridgeController === runBridgeController)');
-    const finallyBlock = junctureHtml.slice(finallyStart, junctureHtml.indexOf("$('demoStopBtn').hidden = true;", finallyStart));
+    const finallyBlock = junctureHtml.slice(finallyStart, indexOfOrThrow(junctureHtml, "$('demoStopBtn').hidden = true;", { from: finallyStart }));
     expect(finallyBlock).toContain('hideDemoJuncture();');
-    const recover = junctureHtml.slice(junctureHtml.indexOf('function demoRecoverLocal'), junctureHtml.indexOf("$('demoStopBtn').addEventListener"));
+    const recover = junctureHtml.slice(indexOfOrThrow(junctureHtml, 'function demoRecoverLocal'), indexOfOrThrow(junctureHtml, "$('demoStopBtn').addEventListener"));
     expect(recover).toContain('hideDemoJuncture();');
     // And a fresh run starts with a clean panel + a cleared audit card.
     const runStart = junctureHtml.indexOf('demoState.active = true; demoState.events = [];');
@@ -3310,7 +3311,7 @@ describe('demo steering junctures', () => {
   });
 
   it('module decision relay uses a one-shot token behind the full trust boundary', () => {
-    const relay = junctureMod.slice(junctureMod.indexOf('onDecision: function (payload)'), junctureMod.indexOf('{ rehearsal: !!drReq.rehearsal'));
+    const relay = junctureMod.slice(indexOfOrThrow(junctureMod, 'onDecision: function (payload)'), indexOfOrThrow(junctureMod, '{ rehearsal: !!drReq.rehearsal'));
     expect(relay).toContain("ev2.data.type !== 'allostudio-demodecision' || ev2.data.token !== token");
     expect(relay).toContain('ev2.origin !== STUDIO_ORIGIN');
     expect(relay).toContain('ev2.data.bridge !== vsTakeStore.token');
@@ -3341,7 +3342,7 @@ describe('demo objective audit', () => {
   });
 
   it('module audit call is jsonMode ON, search OFF, and judges only from evidence', () => {
-    const audit = auditMod.slice(auditMod.indexOf("ev.data.type === 'allostudio-demoaudit-request'"), auditMod.indexOf("ev.data.type === 'allostudio-demostop'"));
+    const audit = auditMod.slice(indexOfOrThrow(auditMod, "ev.data.type === 'allostudio-demoaudit-request'"), indexOfOrThrow(auditMod, "ev.data.type === 'allostudio-demostop'"));
     expect(audit).toContain('auditGemini(auditPrompt, true, false)');
     expect(audit).toContain('never assume a step succeeded beyond its stated outcome');
     expect(audit).toContain('vsSanitizeDemoAudit(parsed)');
@@ -3392,7 +3393,7 @@ describe('screen coach', () => {
 
   it('module handler is registered, advisory by prompt, and refuses without vision', () => {
     expect(coachMod).toContain("'allostudio-coach-request',"); // in VS_AI_BRIDGE_TYPES
-    const handler = coachMod.slice(coachMod.indexOf("ev.data.type === 'allostudio-coach-request'"), coachMod.indexOf("ev.data.type === 'allostudio-lesson-request'"));
+    const handler = coachMod.slice(indexOfOrThrow(coachMod, "ev.data.type === 'allostudio-coach-request'"), indexOfOrThrow(coachMod, "ev.data.type === 'allostudio-lesson-request'"));
     expect(handler).toContain('never claim you performed or will perform anything');
     expect(handler).toContain('use null when unsure rather than guessing');
     expect(handler).toContain("coachRespond({ error: 'vision-unavailable' })");
@@ -3404,18 +3405,18 @@ describe('screen coach', () => {
     expect(coachHtml).toContain('highlight positions are AI estimates');
     expect(coachHtml).toContain('sends ONE downscaled frame');
     // Consent checked before any frame leaves.
-    const run = coachHtml.slice(coachHtml.indexOf('async function runCoachSuggest'), coachHtml.indexOf("$('coachSuggestBtn').addEventListener"));
+    const run = coachHtml.slice(indexOfOrThrow(coachHtml, 'async function runCoachSuggest'), indexOfOrThrow(coachHtml, "$('coachSuggestBtn').addEventListener"));
     expect(run.indexOf("coachPrivacyAck').checked")).toBeLessThan(run.indexOf('grabCoachFrame()'));
     expect(run).toContain("bridgeRequest('allostudio-coach-request'");
     // Capture teardown silences the coach and clears the overlay.
-    const teardown = coachHtml.slice(coachHtml.indexOf('function teardownStreams'), coachHtml.indexOf('function finalizeTake'));
+    const teardown = coachHtml.slice(indexOfOrThrow(coachHtml, 'function teardownStreams'), indexOfOrThrow(coachHtml, 'function finalizeTake'));
     expect(teardown).toContain('stopCoachAuto(); hideCoachOverlay();');
     // Overlay never intercepts clicks meant for the popup.
     expect(coachHtml).toContain('id="coachOverlay" hidden aria-hidden="true" style="position:absolute;left:0;top:0;max-width:none;max-height:none;pointer-events:none');
   });
 
   it('v2: watch-only mode records nothing and dies with the share bar', () => {
-    const watch = coachHtml.slice(coachHtml.indexOf('async function startCoachWatch'), coachHtml.indexOf('async function toggleCoachPip'));
+    const watch = coachHtml.slice(indexOfOrThrow(coachHtml, 'async function startCoachWatch'), indexOfOrThrow(coachHtml, 'async function toggleCoachPip'));
     expect(watch).toContain('getDisplayMedia({ video: true, audio: false })'); // no mic in watch mode
     expect(watch).toContain('track.onended = stopCoachWatch'); // browser Stop-sharing ends it
     expect(watch).toContain('Nothing is saved');
@@ -3428,10 +3429,10 @@ describe('screen coach', () => {
 
   it('v2: floating PiP mirror is feature-detected and torn down with the capture', () => {
     expect(coachHtml).toContain("if (!window.documentPictureInPicture) $('coachPipBtn').hidden = true;");
-    const pip = coachHtml.slice(coachHtml.indexOf('async function toggleCoachPip'), coachHtml.indexOf('function stopCoachPip'));
+    const pip = coachHtml.slice(indexOfOrThrow(coachHtml, 'async function toggleCoachPip'), indexOfOrThrow(coachHtml, 'function stopCoachPip'));
     expect(pip).toContain('documentPictureInPicture.requestWindow');
     expect(pip).toContain('coachLastAdvice.target'); // annotations ride the mirror
-    const teardown = coachHtml.slice(coachHtml.indexOf('function teardownStreams'), coachHtml.indexOf('function finalizeTake'));
+    const teardown = coachHtml.slice(indexOfOrThrow(coachHtml, 'function teardownStreams'), indexOfOrThrow(coachHtml, 'function finalizeTake'));
     expect(teardown).toContain('stopCoachPip()');
     // Collapsed by default since 2026-08-16. The `open` attribute was added for
     // discoverability when this panel was the only door to the coach. The
@@ -3546,7 +3547,7 @@ describe('screen coach', () => {
     });
 
     it('asks the model to classify, and defaults the ambiguous case to content', () => {
-      const handler = coachMod.slice(coachMod.indexOf("ev.data.type === 'allostudio-coach-request'"), coachMod.indexOf("ev.data.type === 'allostudio-lesson-request'"));
+      const handler = coachMod.slice(indexOfOrThrow(coachMod, "ev.data.type === 'allostudio-coach-request'"), indexOfOrThrow(coachMod, "ev.data.type === 'allostudio-lesson-request'"));
       expect(handler).toContain('"kind":"navigation"|"content"');
       expect(handler).toContain('or you are unsure, answer "content"');
       expect(handler).toContain('THE USER IS A STUDENT');
@@ -3564,8 +3565,8 @@ describe('screen coach', () => {
       expect(coachHtml).toContain('posture: coachPosture');
       // A refusal must not become "guidance already given", must clear the
       // overlay, and must stop the 12s loop rather than nagging.
-      const run = coachHtml.slice(coachHtml.indexOf('async function runCoachSuggest'), coachHtml.indexOf("$('coachSuggestBtn').addEventListener"));
-      const refusal = run.slice(run.indexOf('if (resp.refused)'));
+      const run = coachHtml.slice(indexOfOrThrow(coachHtml, 'async function runCoachSuggest'), indexOfOrThrow(coachHtml, "$('coachSuggestBtn').addEventListener"));
+      const refusal = run.slice(indexOfOrThrow(run, 'if (resp.refused)'));
       expect(refusal).toContain('hideCoachOverlay()');
       expect(refusal).toContain('stopCoachAuto()');
       expect(run.indexOf('if (resp.refused)')).toBeLessThan(run.indexOf('coachHistory.push(guidance)'));

@@ -19,8 +19,160 @@
   var lastSave = 0;
   var lastPrint = 0;
   var busyTimer = null;
+  function copyTextOffline(text, onOk, onFail) {
+    var fallback = function () {
+      var prevFocus = doc.activeElement;
+      var ta = null;
+      var ok = false;
+      try {
+        if (doc.body && typeof doc.execCommand === 'function') {
+          ta = doc.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.className = 'sr-only';
+          doc.body.appendChild(ta);
+          if (typeof ta.focus === 'function') ta.focus();
+          ta.select();
+          ok = !!doc.execCommand('copy');
+        }
+      } catch (_) {
+        ok = false;
+      } finally {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        try {
+          if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') {
+            prevFocus.focus({ preventScroll: true });
+          }
+        } catch (_) {
+          try { prevFocus.focus(); } catch (__) {}
+        }
+      }
+      if (ok) onOk();
+      else onFail();
+    };
+    try {
+      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+        var cp = window.navigator.clipboard.writeText(text);
+        if (cp && typeof cp.then === 'function') {
+          cp.then(onOk, fallback);
+          return;
+        }
+      }
+    } catch (_) {}
+    fallback();
+  }
+  var tryClockHandle = null;
+  var trySignalTimers = [];
+  var cvdOn = false;
+  var tryDrawActiveRef = function () { return false; };
+  function ensureSrStatus() {
+    var node = doc.getElementById('packets-sr-status');
+    if (!node && doc.body) {
+      node = doc.createElement('div');
+      node.id = 'packets-sr-status';
+      node.className = 'sr-only';
+      doc.body.appendChild(node);
+    }
+    if (node) {
+      if (!node.getAttribute('role')) node.setAttribute('role', 'status');
+      if (!node.getAttribute('aria-live')) node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+  function announce(text) {
+    var node = ensureSrStatus();
+    if (node) node.textContent = String(text == null ? '' : text);
+  }
+  function prefersReducedMotion() {
+    try {
+      return !!(window && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+  function wireRovingButtons(container, selector) {
+    if (!container || container.getAttribute('data-roving-wired') === '1') return;
+    container.setAttribute('data-roving-wired', '1');
+    container.addEventListener('keydown', function (ev) {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      var k = ev.key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+      var items = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) { return !n.hidden && !n.disabled; });
+      if (items.length < 2) return;
+      var idx = items.indexOf(doc.activeElement);
+      if (idx < 0) return;
+      ev.preventDefault();
+      var next = idx;
+      if (k === 'ArrowRight') next = (idx + 1) % items.length;
+      else if (k === 'ArrowLeft') next = (idx - 1 + items.length) % items.length;
+      else if (k === 'Home') next = 0;
+      else if (k === 'End') next = items.length - 1;
+      if (items[next] && typeof items[next].focus === 'function') items[next].focus();
+    });
+  }
+  function setPreviewStateCue(cue) {
+    var topEl = doc.getElementById('try-top');
+    if (topEl) topEl.setAttribute('data-cvd-cue', String(cue || 'ready'));
+  }
+  function applyCvdPalette(on) {
+    cvdOn = !!on;
+    if (doc && doc.documentElement) {
+      if (cvdOn) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = doc.getElementById('try-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+      btn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+  function toggleCvdPalette() {
+    applyCvdPalette(!cvdOn);
+    announce(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+  function mountCvdPaletteToggle() {
+    if (doc.getElementById('try-cvd-toggle')) return doc.getElementById('try-cvd-toggle');
+    var head = doc.querySelector('.try-head') || doc.getElementById('try-top');
+    if (!head) return null;
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.id = 'try-cvd-toggle';
+    btn.className = 'btn btn-small';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = 'Colorblind palette';
+    btn.addEventListener('click', toggleCvdPalette);
+    var diBtn = doc.getElementById('try-di-toggle');
+    if (diBtn && diBtn.parentNode === head) head.insertBefore(btn, diBtn);
+    else head.appendChild(btn);
+    applyCvdPalette(cvdOn);
+    wireRovingButtons(head, 'button');
+    return btn;
+  }
+  ensureSrStatus();
+  mountCvdPaletteToggle();
+  var initWaitEl = doc.getElementById('try-wait');
+  if (initWaitEl) initWaitEl.setAttribute('data-cvd-cue', 'loading');
+  setPreviewStateCue('loading');
+  window.addEventListener('keydown', function (ev) {
+    if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if ((ev.key === 'c' || ev.key === 'C') && !isEditableTarget(ev.target) && !tryDrawActiveRef()) {
+      ev.preventDefault();
+      toggleCvdPalette();
+    }
+  });
   var fail = function () {
     clearBusyTimer();
+    if (typeof stopTryTimer === 'function') stopTryTimer();
+    if (typeof stopTryClock === 'function') stopTryClock();
+    if (typeof stopTrySignal === 'function') stopTrySignal();
     stopSpeech();
     revokeBlob();
     revokeAllDlUrls();
@@ -38,7 +190,12 @@
     var waitEl = doc.getElementById('try-wait');
     var probEl = doc.getElementById('try-problem');
     if (waitEl) waitEl.hidden = true;
-    if (probEl) probEl.hidden = false;
+    if (probEl) {
+      probEl.hidden = false;
+      probEl.setAttribute('data-cvd-cue', 'problem');
+    }
+    setPreviewStateCue('problem');
+    announce('Preview is unavailable.');
   };
   var origin = String(window.location.origin || '');
   var address = String(window.location.hash || '').slice(1);
@@ -52,7 +209,7 @@
     if (!classView) return true;
     var block = /<script type="application\/json" id="packet-manifest">([\s\S]*?)<\/script>/.exec(html);
     try {
-      var manifest = block && JSON.parse(block[1]);
+      var manifest = block && JSON.parse(block[1], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (manifest && manifest.kind === 'alloflow-packet-manifest' && !manifest.learner) return true;
     } catch (_) {}
     if (presenting) setPresent(false);
@@ -72,14 +229,51 @@
   var diIndex = 0;
   var diOpen = false;
   var diMarks = Object.create(null);
+  var tryTimerDefaultSec = 300;
   var tryTimerSec = 300;
   var tryTimerRunning = false;
+  var tryTimerRingOn = true;
   var tryTimerHandle = 0;
+  function playTryTimerRing() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (typeof AC !== 'function') return false;
+    try {
+      var ctx = window.__alloTryRingCtx || new AC();
+      window.__alloTryRingCtx = ctx;
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        ctx.resume().catch(function () {});
+      }
+      var now = ctx.currentTime || 0;
+      [[523.25, 0, 0.55], [659.25, 0.16, 0.58], [783.99, 0.32, 0.72]].forEach(function (note) {
+        var osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(note[0], now + note[1]);
+        gain.gain.setValueAtTime(0.0001, now + note[1]);
+        gain.gain.exponentialRampToValueAtTime(0.07, now + note[1] + 0.045);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + note[1] + note[2]);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + note[1]);
+        osc.stop(now + note[1] + note[2] + 0.04);
+      });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
   function formatTryTimer(sec) {
     var s = Math.max(0, Math.floor(Number(sec) || 0));
     var m = Math.floor(s / 60);
     var rem = s % 60;
     return m + ':' + (rem < 10 ? '0' : '') + rem;
+  }
+  function formatTryTimerBtnLabel(sec) {
+    var s = Math.max(5, Math.min(3600, Math.floor(Number(sec) || 300)));
+    var m = Math.floor(s / 60);
+    var rem = s % 60;
+    if (m > 0 && rem === 0) return m + 'm timer';
+    if (m === 0) return rem + 's timer';
+    return m + 'm ' + rem + 's timer';
   }
   function stopTryTimer() {
     if (tryTimerHandle) { try { clearInterval(tryTimerHandle); } catch (_) {} tryTimerHandle = 0; }
@@ -89,11 +283,33 @@
     if (!diDrawer) return;
     var r = diDrawer.querySelector('[data-try-di-timer-readout="1"]');
     var b = diDrawer.querySelector('[data-try-di-timer-toggle="1"]');
+    var rb = diDrawer.querySelector('[data-try-di-timer-ring="1"]');
     if (r) r.textContent = tryTimerSec === 0 ? '0:00 (time)' : formatTryTimer(tryTimerSec);
     if (b) {
-      b.textContent = tryTimerRunning ? 'Pause' : '5m timer';
+      b.textContent = tryTimerRunning ? 'Pause' : formatTryTimerBtnLabel(tryTimerDefaultSec);
       b.setAttribute('aria-pressed', String(tryTimerRunning));
     }
+    if (rb) {
+      rb.textContent = tryTimerRingOn ? 'Ring: On' : 'Ring: Off';
+      rb.setAttribute('aria-pressed', String(tryTimerRingOn));
+    }
+  }
+  function applyTryTimerDuration(minVal, secVal) {
+    var rawM = Math.floor(Number(minVal));
+    var rawS = Math.floor(Number(secVal));
+    var m = Number.isFinite(rawM) ? Math.max(0, Math.min(60, rawM)) : 0;
+    var s = Number.isFinite(rawS) ? Math.max(0, Math.min(59, rawS)) : 0;
+    var nextSec = Math.max(5, Math.min(3600, m * 60 + s));
+    stopTryTimer();
+    tryTimerDefaultSec = nextSec;
+    tryTimerSec = nextSec;
+    if (diDrawer) {
+      var minInp = diDrawer.querySelector('[data-try-di-timer-min="1"]');
+      var secInp = diDrawer.querySelector('[data-try-di-timer-sec="1"]');
+      if (minInp) minInp.value = String(Math.floor(nextSec / 60));
+      if (secInp) secInp.value = String(nextSec % 60);
+    }
+    updateTryTimerDisplay();
   }
   function toggleTryTimer() {
     if (tryTimerRunning) {
@@ -101,7 +317,7 @@
       updateTryTimerDisplay();
       return;
     }
-    if (tryTimerSec <= 0) tryTimerSec = 300;
+    if (tryTimerSec <= 0) tryTimerSec = tryTimerDefaultSec;
     tryTimerRunning = true;
     updateTryTimerDisplay();
     tryTimerHandle = setInterval(function () {
@@ -109,7 +325,15 @@
       if (tryTimerSec > 0) {
         tryTimerSec -= 1;
         updateTryTimerDisplay();
-        if (tryTimerSec === 0) { stopTryTimer(); updateTryTimerDisplay(); }
+        if (tryTimerSec === 0) {
+          stopTryTimer();
+          updateTryTimerDisplay();
+          if (tryTimerRingOn) {
+            var tp = diDrawer && diDrawer.querySelector('[data-try-di-timer="1"]');
+            if (tp) tp.setAttribute('data-try-timer-ring-played', '1');
+            playTryTimerRing();
+          }
+        }
       } else {
         stopTryTimer();
         updateTryTimerDisplay();
@@ -154,12 +378,12 @@
     life_calendar: 'Locate the starting row and day column on the grid first, then count forward one full week or day at a time.',
     life_time: 'Find the starting hour and minutes first, jump by whole hours, then add the remaining minutes.',
     life_recipe: 'Read the unit and fraction aloud together, align equal wholes, then double or halve one ingredient at a time.',
-    life_signs: 'Point to the key icon and bold text on the sign, name what action it asks for, then test one real scenario.',
+    life_signs: 'Point to the key icon and bold text on the sign, name what action it asks for, then try one real scenario.',
     aac_board: 'Model the target core word on the board while speaking naturally, pause 5 seconds, and honor any communication attempt.',
     sel_first_then: 'Point to First, keep the step concrete and short, then preview Then as the motivating next step.',
     sel_task_chunks: 'Focus on the single highlighted step only; celebrate finishing that chunk before revealing the next step.',
     sel_calm_cards: 'Model one slow breath or grounding move calmly without lecturing, then let the student pick their preferred tool.',
-    maze_reading: 'Re-read the words directly before and after the blank; test whether each choice fits both grammar and meaning.',
+    maze_reading: 'Re-read the words directly before and after the blank; see whether each choice fits both grammar and meaning.',
     concept_sort: 'State the category rule aloud first, then verify whether the card detail matches that rule.',
     sequence_order: 'Lock the first and last anchor steps in place, then verify cause-and-effect transition words in between.',
     tiered_writing: 'Say the complete sentence aloud using the stem first, count the words together, then write one phrase at a time.',
@@ -167,7 +391,7 @@
     symbol_runner: 'Model the crisp sound or value immediately (no guessing), echo together, then fold back after 2 known items.',
     vocab_meaning: 'Say the word, give a plain definition + example sentence, contrast a non-example, then ask the student to use it.',
     vocab_word: 'Read the meaning aloud, point to the clue words, say the target word together, then revisit it later.',
-    vocab_blank: 'Read the full sentence with the blank aloud, name what kind of word fits, then test the choice in context.',
+    vocab_blank: 'Read the full sentence with the blank aloud, name what kind of word fits, then try the choice in context.',
     vocab_picture: 'Say the word clearly, connect it to one concrete detail in the picture, then echo the word together.',
     vocab_picture_word: 'Name what is happening in the picture aloud, connect it to the target word, then say the word together.',
     read_along: 'Echo-read tricky phrases together, then point straight to the evidence sentence before answering.',
@@ -401,7 +625,7 @@
     head.appendChild(tally);
 
     var timerPill = doc.createElement('span');
-    timerPill.className = 'try-di-tally';
+    timerPill.className = 'try-di-tally try-di-timer';
     timerPill.setAttribute('data-try-di-timer', '1');
     var timerOut = doc.createElement('span');
     timerOut.className = 'try-di-summary';
@@ -412,10 +636,72 @@
     timerBtn.className = 'btn btn-small';
     timerBtn.setAttribute('data-try-di-timer-toggle', '1');
     timerBtn.setAttribute('aria-pressed', String(tryTimerRunning));
-    timerBtn.textContent = tryTimerRunning ? 'Pause' : '5m timer';
+    timerBtn.textContent = tryTimerRunning ? 'Pause' : formatTryTimerBtnLabel(tryTimerDefaultSec);
     timerBtn.addEventListener('click', toggleTryTimer);
+    var timerMinInp = doc.createElement('input');
+    timerMinInp.type = 'number';
+    timerMinInp.min = '0';
+    timerMinInp.max = '60';
+    timerMinInp.step = '1';
+    timerMinInp.className = 'try-timer-inp';
+    timerMinInp.value = String(Math.floor(tryTimerDefaultSec / 60));
+    timerMinInp.setAttribute('data-try-di-timer-min', '1');
+    timerMinInp.setAttribute('aria-label', 'Timer minutes');
+    var timerSecInp = doc.createElement('input');
+    timerSecInp.type = 'number';
+    timerSecInp.min = '0';
+    timerSecInp.max = '59';
+    timerSecInp.step = '1';
+    timerSecInp.className = 'try-timer-inp';
+    timerSecInp.value = String(tryTimerDefaultSec % 60);
+    timerSecInp.setAttribute('data-try-di-timer-sec', '1');
+    timerSecInp.setAttribute('aria-label', 'Timer seconds');
+    var onDiTimerKey = function (ev) {
+      if (ev.key === 'Enter' && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        ev.preventDefault();
+        applyTryTimerDuration(timerMinInp.value, timerSecInp.value);
+      }
+    };
+    timerMinInp.addEventListener('keydown', onDiTimerKey);
+    timerSecInp.addEventListener('keydown', onDiTimerKey);
+    var timerSetBtn = doc.createElement('button');
+    timerSetBtn.type = 'button';
+    timerSetBtn.className = 'btn btn-small';
+    timerSetBtn.setAttribute('data-try-di-timer-set', '1');
+    timerSetBtn.textContent = 'Set';
+    timerSetBtn.addEventListener('click', function () {
+      applyTryTimerDuration(timerMinInp.value, timerSecInp.value);
+    });
+    var timerRingBtn = doc.createElement('button');
+    timerRingBtn.type = 'button';
+    timerRingBtn.className = 'btn btn-small';
+    timerRingBtn.setAttribute('data-try-di-timer-ring', '1');
+    timerRingBtn.setAttribute('aria-pressed', String(tryTimerRingOn));
+    timerRingBtn.textContent = tryTimerRingOn ? 'Ring: On' : 'Ring: Off';
+    timerRingBtn.addEventListener('click', function () {
+      tryTimerRingOn = !tryTimerRingOn;
+      updateTryTimerDisplay();
+    });
+    var timerTestBtn = doc.createElement('button');
+    timerTestBtn.type = 'button';
+    timerTestBtn.className = 'btn btn-small';
+    timerTestBtn.setAttribute('data-try-di-timer-ring-test', '1');
+    timerTestBtn.setAttribute('aria-label', 'Test timer ring');
+    timerTestBtn.textContent = 'Test';
+    timerTestBtn.addEventListener('click', function () {
+      playTryTimerRing();
+    });
+    var timerColon = doc.createElement('span');
+    timerColon.setAttribute('aria-hidden', 'true');
+    timerColon.textContent = ':';
     timerPill.appendChild(timerOut);
     timerPill.appendChild(timerBtn);
+    timerPill.appendChild(timerMinInp);
+    timerPill.appendChild(timerColon);
+    timerPill.appendChild(timerSecInp);
+    timerPill.appendChild(timerSetBtn);
+    timerPill.appendChild(timerRingBtn);
+    timerPill.appendChild(timerTestBtn);
     head.appendChild(timerPill);
 
     var okCount = 0;
@@ -447,15 +733,11 @@
           });
         var summaryText = diDeck.title + ' \u2014 Got it: ' + okCount + ', Ask again: ' + missCount
           + (missedNums.length ? (' (' + missedNums.join(', ') + ')') : '') + '.';
-        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-          window.navigator.clipboard.writeText(summaryText).then(function () {
-            copyBtn.textContent = 'Tally copied';
-          }, function () {
-            copyBtn.textContent = 'Copy unavailable';
-          });
-        } else {
-          copyBtn.textContent = 'Tally ready';
-        }
+        copyTextOffline(summaryText, function () {
+          copyBtn.textContent = 'Tally copied';
+        }, function () {
+          copyBtn.textContent = 'Copy unavailable';
+        });
       });
       head.appendChild(copyBtn);
     }
@@ -466,7 +748,7 @@
       diDeck.items.forEach(function (it) {
         var rw = String((it && it.word) || '').trim();
         var lw = rw.toLowerCase();
-        if (rw && /^[A-Za-z][A-Za-z'-]{0,23}$/.test(rw) && !seenDeckWord[lw] && deckWords.length < 20) {
+        if (rw && /^[A-Za-z][A-Za-z\u0027-]{0,23}$/.test(rw) && !seenDeckWord[lw] && deckWords.length < 20) {
           seenDeckWord[lw] = true;
           deckWords.push(rw);
         }
@@ -519,7 +801,7 @@
           missedIndices.push(mi);
           missedList.push('#' + mItem.n + (hideAnswers ? '' : (' ' + mItem.label)));
           var rawW = String(mItem.word || '').trim();
-          if (rawW && /^[A-Za-z][A-Za-z' -]{0,30}$/.test(rawW) && !seenMissedWord[rawW.toLowerCase()] && missedWords.length < 12) {
+          if (rawW && /^[A-Za-z][A-Za-z\u0027 -]{0,30}$/.test(rawW) && !seenMissedWord[rawW.toLowerCase()] && missedWords.length < 12) {
             seenMissedWord[rawW.toLowerCase()] = true;
             missedWords.push(rawW);
           }
@@ -611,7 +893,7 @@
           mBar.appendChild(doc.createTextNode(' '));
           mBar.appendChild(vtLive);
         }
-        var missedPhonicsWords = missedWords.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(w); });
+        var missedPhonicsWords = missedWords.filter(function (w) { return /^[A-Za-z][A-Za-z\u0027-]{0,23}$/.test(w); });
         if (diDeck.isPhonics && missedPhonicsWords.length) {
           var psLink = doc.createElement('a');
           psLink.className = 'btn btn-small';
@@ -683,11 +965,11 @@
         mBar.appendChild(mtLink);
         var mqLink = doc.createElement('a');
         mqLink.className = 'btn btn-small';
-        mqLink.setAttribute('data-try-di-quiz-facts', '1');
+        mqLink.setAttribute('data-try-di-timed-facts', '1');
         mqLink.href = "packets-check.html#own=" + encodeURIComponent(missedFacts.slice(0, 12).join("\n"));
         mqLink.target = '_blank';
         mqLink.rel = 'noopener';
-        mqLink.textContent = 'Timed quiz (missed)';
+        mqLink.textContent = 'Timed round (missed)';
         mBar.appendChild(doc.createTextNode(' '));
         mBar.appendChild(mqLink);
         var oqLines = missedFacts.slice(0, 12).map(function (expr) {
@@ -856,6 +1138,11 @@
           mBar.appendChild(lfLive);
         }
       }
+      var tallyStatus = doc.createElement('span');
+      tallyStatus.className = 'sr-only';
+      tallyStatus.setAttribute('role', 'status');
+      tallyStatus.setAttribute('aria-live', 'polite');
+      tallyStatus.setAttribute('data-try-di-tally-status', '1');
       var copyTryBtn = doc.createElement('button');
       copyTryBtn.type = 'button';
       copyTryBtn.className = 'btn btn-small';
@@ -864,15 +1151,14 @@
       copyTryBtn.addEventListener('click', function () {
         var txt = (diDeck.title || 'Teach together') + ' \u2014 Got it: ' + okCount + ', Ask again: ' + missedList.length
           + (missedList.length ? (' (' + missedList.join(', ') + ')') : '') + '.';
-        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-          window.navigator.clipboard.writeText(txt).then(function () {
-            copyTryBtn.textContent = 'Copied tally';
-          }, function () {
-            copyTryBtn.textContent = 'Copy unavailable';
-          });
-        } else {
-          copyTryBtn.textContent = 'Copied tally';
-        }
+        var setCopyState = function (ok) {
+          copyTryBtn.textContent = ok ? 'Copied tally' : 'Copy unavailable';
+          if (tallyStatus) tallyStatus.textContent = ok ? 'Copied live tally to clipboard.' : 'Clipboard copy is unavailable in this browser.';
+          if (typeof window.setTimeout === 'function') {
+            window.setTimeout(function () { if (copyTryBtn.isConnected) copyTryBtn.textContent = 'Copy tally'; }, 2500);
+          }
+        };
+        copyTextOffline(txt, function () { setCopyState(true); }, function () { setCopyState(false); });
       });
       mBar.appendChild(doc.createTextNode(' '));
       mBar.appendChild(copyTryBtn);
@@ -884,10 +1170,11 @@
       csvTryBtn.addEventListener('click', function () {
         var csvCell = function (v) {
           var s = String(v == null ? '' : v);
-          if (/^[ \t\r\n]*[=+\-@|]/.test(s)) s = "'" + s;
+          if (/^[ \t\r\n]*[=+\-@|]/.test(s)) s = '\u0027' + s;
           return '"' + s.replace(/"/g, '""') + '"';
         };
-        var day = new Date().toISOString().slice(0, 10);
+        var nowD = new Date();
+        var day = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
         var titleStr = diDeck.title || 'Teach together';
         var rows = [['date', 'script', 'item', 'status'].map(csvCell).join(',')];
         diDeck.items.forEach(function (it, i) {
@@ -906,17 +1193,31 @@
           a.href = u;
           var slug = String(titleStr).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'teach-together';
           a.download = slug + '-tally-' + day + '.csv';
-          doc.body.appendChild(a);
-          a.click();
-          a.remove();
-          if (typeof window.setTimeout === 'function') {
-            window.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, 5000);
+          var okClick = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okClick = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            if (typeof window.setTimeout === 'function') {
+              window.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, okClick ? 15000 : 0);
+            } else {
+              try { UrlApi.revokeObjectURL(u); } catch (_) {}
+            }
           }
-          csvTryBtn.textContent = 'Downloaded CSV';
+          if (okClick) {
+            csvTryBtn.textContent = 'Downloaded CSV';
+            if (tallyStatus) tallyStatus.textContent = 'Downloaded tally CSV.';
+            if (typeof window.setTimeout === 'function') {
+              window.setTimeout(function () { if (csvTryBtn.isConnected) csvTryBtn.textContent = 'Download tally (.csv)'; }, 2500);
+            }
+          }
         }
       });
       mBar.appendChild(doc.createTextNode(' '));
       mBar.appendChild(csvTryBtn);
+      mBar.appendChild(tallyStatus);
       diDrawer.appendChild(mBar);
     }
   }
@@ -925,12 +1226,14 @@
     diToggleBtn.addEventListener('click', function () {
       diOpen = !diOpen;
       renderDiDrawer();
+      if (diDrawer) diDrawer.setAttribute('data-cvd-cue', diOpen ? 'di-open' : 'di-closed');
+      announce(diOpen ? 'Direct instruction cues opened.' : 'Direct instruction cues closed.');
     });
   }
   window.addEventListener('keydown', function (ev) {
-    if (!ev || closed || !diDeck || !diDeck.items.length || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (!ev || closed || !diDeck || !diDeck.items.length || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     var tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toUpperCase() : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
     var k = String(ev.key || '');
     if (k === 'd' || k === 'D') {
       ev.preventDefault();
@@ -939,6 +1242,13 @@
       return;
     }
     if (!diOpen) return;
+    if (k === 'Escape' && !presenting) {
+      ev.preventDefault();
+      diOpen = false;
+      renderDiDrawer();
+      if (diToggleBtn && !diToggleBtn.hidden) { try { diToggleBtn.focus(); } catch (_) {} }
+      return;
+    }
     if (k === '+' || k === '=') {
       var okEl = diDrawer && diDrawer.querySelector('[data-try-di-mark="ok"]');
       if (okEl) { ev.preventDefault(); okEl.click(); }
@@ -993,7 +1303,23 @@
       .replace(/&/g, '\\u0026')
       .replace(/\u2028/g, '\\u2028')
       .replace(/\u2029/g, '\\u2029');
-    var block = '<script type="application/json" id="packet-store-snapshot">' + json + '</script>';
+    var udlStyle = '';
+    try {
+      var rawUdl = window.localStorage && window.localStorage.getItem('alloflow-packets-udl/1');
+      if (rawUdl) {
+        var up = JSON.parse(rawUdl);
+        if (up && typeof up === 'object') {
+          var rules = [];
+          if (up.large) rules.push('html{font-size:118%!important}');
+          if (up.spacing) rules.push('body{letter-spacing:0.06em!important;word-spacing:0.14em!important;line-height:1.75!important}svg{letter-spacing:normal!important;word-spacing:normal!important}');
+          if (up.font) rules.push('body{font-family:Verdana,"Trebuchet MS","Segoe UI",system-ui,sans-serif!important}');
+          if (up.hc) rules.push(':root{color-scheme:dark;--bg:#000;--surface:#000;--card:#000;--paper:#000;--ink:#fff;--text:#fff;--muted:#fff;--line:#fbbf24;--line-strong:#fbbf24;--accent:#ff0;--accent-dark:#fde047;--on-accent:#000;--note:#000}body{background:#000!important;color:#fff!important}');
+          else if (up.warm) rules.push(':root{color-scheme:light;--bg:#fdf6ec;--surface:#fffaf5;--card:#fffaf5;--paper:#fffaf5;--ink:#432714;--text:#432714;--muted:#5c381c;--line:#d4b895;--line-strong:#9a7449;--accent:#7c2d12;--accent-dark:#5c1d0c;--accent-soft:#f7ebd9;--note:#f7ebd9}body{background:#fdf6ec!important;color:#432714!important}');
+          if (rules.length) udlStyle = '<style id="packet-udl-comfort">' + rules.join('') + '</style>';
+        }
+      }
+    } catch (_) {}
+    var block = '<script type="application/json" id="packet-store-snapshot">' + json + '</script>' + udlStyle;
     // In the head, BEFORE the file's own script: the player reads the block once, while it starts. Put before
     // </body> (as it was until 2026-11-16) it came after the script, the player found nothing, said "This browser
     // cannot keep your work" on every screen and never told this page which question was showing, so the teacher
@@ -1065,17 +1391,21 @@
     a.href = url;
     a.download = name;
     a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    if (a.parentNode) a.parentNode.removeChild(a);
-    setTimeout(function () { revokeDlUrl(url); }, 60000);
+    try {
+      doc.body.appendChild(a);
+      a.click();
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { revokeDlUrl(url); }, 60000);
+    }
   }
-  function sanitizePrintHtml(rawHtml) {
+  function sanitizePrintHtml(rawHtml, opts) {
     if (typeof rawHtml !== 'string' || !rawHtml.trim() || rawHtml.length > MAX_PRINT_HTML) return '';
     if (typeof window.DOMParser !== 'function') return '';
     var parsed = null;
     try { parsed = new window.DOMParser().parseFromString(rawHtml, 'text/html'); } catch (_) { return ''; }
     if (!parsed || !parsed.documentElement) return '';
+    var useCvd = !!(opts && opts.cvdPalette != null ? opts.cvdPalette : cvdOn);
     Array.prototype.forEach.call(parsed.querySelectorAll('script, iframe, object, embed, applet, link[rel="import"], base'), function (n) {
       if (n && n.parentNode) n.parentNode.removeChild(n);
     });
@@ -1104,8 +1434,27 @@
     cspMeta.setAttribute('content', PRINT_CSP);
     if (head.firstChild) head.insertBefore(cspMeta, head.firstChild);
     else head.appendChild(cspMeta);
+    var a11yCss = [
+      ':focus-visible { outline: 3px solid #000000; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+      '@media (forced-colors: active) { body { background: Canvas; color: CanvasText; } }',
+      '@media print { body { background: #ffffff; color: #000000; } }'
+    ];
+    if (useCvd) {
+      parsed.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      a11yCss.push(
+        ':root[data-cvd-palette="okabe-ito"] { --cvd-blue: #0072B2; --cvd-orange: #E69F00; --cvd-vermillion: #D55E00; --cvd-green: #009E73; --cvd-sky: #56B4E9; --cvd-purple: #CC79A7; }',
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible { outline: 3px solid #0072B2; outline-offset: 2px; }'
+      );
+    } else {
+      parsed.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var a11yStyle = parsed.createElement('style');
+    a11yStyle.textContent = a11yCss.join('\n');
+    head.appendChild(a11yStyle);
     return '<!doctype html>\n' + parsed.documentElement.outerHTML;
   }
+  window.AlloPacketTry = { sanitizePrintHtml: sanitizePrintHtml };
   function printFor(data) {
     var rawHtml = typeof data.html === 'string' ? data.html : '';
     if (!rawHtml || rawHtml.length > MAX_PRINT_HTML) return;
@@ -1252,6 +1601,7 @@
     busyBar = !!bar.busy;
     if (!busyBar) clearBusyTimer();
     barHost.classList.toggle('try-more-open', moreOpen);
+    barHost.setAttribute('data-cvd-cue', busyBar ? 'busy' : (hideAnswers ? 'answers-hidden' : 'ready'));
     var hide = doc.createElement('button');
     hide.type = 'button';
     hide.className = 'btn btn-small try-hide try-edit-extra';
@@ -1278,6 +1628,7 @@
     if (nav && Number(nav.total) > 0) {
       var navGroup = doc.createElement('div');
       navGroup.className = 'try-edit-nav';
+      wireRovingButtons(navGroup, 'button');
       var prevBtn = doc.createElement('button');
       prevBtn.type = 'button';
       prevBtn.className = 'btn btn-small';
@@ -1459,9 +1810,7 @@
   var tryTransTimer = null;
   function pulseTryFrameTransition(dir) {
     if (!tryMotionOn || !frame) return;
-    try {
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    } catch (_) {}
+    if (prefersReducedMotion()) return;
     if (tryTransTimer) { clearTimeout(tryTransTimer); tryTransTimer = null; }
     frame.setAttribute('data-try-nav-dir', dir || 'next');
     frame.setAttribute('data-try-trans', tryTransStyle);
@@ -1491,6 +1840,7 @@
       doc.body.classList.toggle('try-dim-stage', presenting && tryDimStage);
       tryDimBtn.setAttribute('aria-pressed', String(tryDimStage));
       tryDimBtn.textContent = tryDimStage ? 'Spotlight frame: On' : 'Spotlight frame';
+      if (typeof syncTryToolsSummary === 'function') syncTryToolsSummary();
     });
     presentBtn.parentNode.insertBefore(tryDimBtn, presentBtn);
 
@@ -1582,26 +1932,11 @@
     if (typeof syncTryDock === 'function') syncTryDock();
   }
   var tryThinkChimeOn = true;
+  var tryThinkRingOn = true;
   function playTryThinkChime() {
-    if (!tryThinkChimeOn) return;
+    if (!tryThinkChimeOn || !tryThinkRingOn) return;
     if (tryThinkPill) tryThinkPill.setAttribute('data-try-chime-played', '1');
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (typeof AC !== 'function') return;
-    try {
-      var ctx = new AC();
-      var now = ctx.currentTime;
-      [[523.25, 0], [659.25, 0.14]].forEach(function (pair) {
-        var osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(pair[0], now + pair[1]);
-        gain.gain.setValueAtTime(0.0001, now + pair[1]);
-        gain.gain.exponentialRampToValueAtTime(0.09, now + pair[1] + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + pair[1] + 0.36);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(now + pair[1]); osc.stop(now + pair[1] + 0.38);
-      });
-      setTimeout(function () { try { ctx.close(); } catch (_) {} }, 900);
-    } catch (_) {}
+    playTryTimerRing();
   }
   function startTryThink(secs) {
     stopTryThink();
@@ -1842,7 +2177,6 @@
   var tryClockBtn = null;
   var tryClockSec = 0;
   var tryClockRunning = true;
-  var tryClockHandle = null;
   function stopTryClock() {
     if (tryClockHandle !== null) { try { clearInterval(tryClockHandle); } catch (_) {} tryClockHandle = null; }
   }
@@ -1873,6 +2207,7 @@
       var anyActive = !!(presenting && (tryDrawActive || tryDrawStrokes.length > 0 || hasAnySlideInk || tryPointerOn || trySpotOn || tryShadeOn || tryGuideOn || tryDiPhaseOn || tryThinkOpen));
       tryDockResetBtn.hidden = !anyActive;
     }
+    if (typeof syncTryToolsSummary === 'function') syncTryToolsSummary();
   }
   function resetTryOverlays() {
     setTryDrawActive(false);
@@ -2177,13 +2512,14 @@
   var tryDiPhaseButtons = [];
   var tryCueButtons = [];
   var trySignalBadge = null;
-  var trySignalTimers = [];
   var TRY_COLD_CALL_SIZES = [12, 18, 24, 30];
   var tryColdCallSizeIdx = 2;
   var tryColdCallBag = [];
   var tryColdCallBtn = null;
   function stopTrySignal() {
-    while (trySignalTimers.length) { try { clearTimeout(trySignalTimers.pop()); } catch (_) {} }
+    if (Array.isArray(trySignalTimers)) {
+      while (trySignalTimers.length) { try { clearTimeout(trySignalTimers.pop()); } catch (_) {} }
+    }
     if (trySignalBadge) {
       trySignalBadge.hidden = true;
       trySignalBadge.removeAttribute('data-try-signal-step');
@@ -2392,6 +2728,68 @@
     tryBlankBtn.addEventListener('click', function () { setTryBlank(!tryBlankOn); });
     presentBtn.parentNode.insertBefore(tryBlankBtn, presentBtn);
   }
+  // 2026-12-24: Group secondary stage overlays into a clean "Stage tools ▾" popover so the Present top bar fits on ONE row.
+  var tryToolsWrap = null;
+  var tryToolsBtn = null;
+  var tryToolsMenu = null;
+  var tryToolsOpen = false;
+  function syncTryToolsSummary() {
+    if (!tryToolsBtn) return;
+    var activeCount = (tryDimStage ? 1 : 0) + (tryShadeOn ? 1 : 0) + (trySpotOn ? 1 : 0) + (tryGuideOn ? 1 : 0) + (tryDiPhaseOn ? 1 : 0) + (tryThinkOpen ? 1 : 0);
+    tryToolsBtn.textContent = (activeCount > 0 ? ('Stage tools (' + activeCount + ') \u25be') : 'Stage tools \u25be');
+    tryToolsBtn.setAttribute('data-try-tools-active', activeCount > 0 ? '1' : '0');
+  }
+  function setTryToolsOpen(open) {
+    tryToolsOpen = !!(presenting && open);
+    if (tryToolsMenu) tryToolsMenu.hidden = !tryToolsOpen;
+    if (tryToolsBtn) tryToolsBtn.setAttribute('aria-expanded', String(tryToolsOpen));
+  }
+  if (presentBtn && presentBtn.parentNode) {
+    tryToolsWrap = doc.createElement('div');
+    tryToolsWrap.className = 'try-tools-wrap';
+    tryToolsWrap.setAttribute('data-try-tools-wrap', '1');
+    tryToolsWrap.hidden = true;
+    tryToolsBtn = doc.createElement('button');
+    tryToolsBtn.type = 'button';
+    tryToolsBtn.id = 'try-tools-toggle';
+    tryToolsBtn.className = 'btn btn-small try-visual-btn try-tools-btn';
+    tryToolsBtn.setAttribute('data-try-tools-toggle', '1');
+    tryToolsBtn.setAttribute('aria-expanded', 'false');
+    tryToolsBtn.setAttribute('aria-controls', 'try-tools-menu');
+    tryToolsBtn.title = 'Spotlight, Shade, Reading guide, DI phase, Think timer & Transitions';
+    tryToolsBtn.textContent = 'Stage tools \u25be';
+    tryToolsBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      setTryToolsOpen(!tryToolsOpen);
+    });
+    tryToolsMenu = doc.createElement('div');
+    tryToolsMenu.id = 'try-tools-menu';
+    tryToolsMenu.className = 'try-tools-menu';
+    tryToolsMenu.setAttribute('data-try-tools-menu', '1');
+    tryToolsMenu.setAttribute('role', 'region');
+    tryToolsMenu.setAttribute('aria-label', 'Stage presentation tools');
+    tryToolsMenu.hidden = true;
+    var mkGrpLbl = function (txt) {
+      var sp = doc.createElement('span');
+      sp.className = 'try-tools-group-lbl';
+      sp.textContent = txt;
+      return sp;
+    };
+    tryToolsMenu.appendChild(mkGrpLbl('Focus & Stage'));
+    [tryDimBtn, trySpotBtn, tryShadeBtn, tryGuideBtn].forEach(function (el) {
+      if (el) tryToolsMenu.appendChild(el);
+    });
+    tryToolsMenu.appendChild(mkGrpLbl('Pacing & Motion'));
+    [tryDiPhaseBtn, tryThinkBtn, tryMotionBtn, tryTransSelect].forEach(function (el) {
+      if (el) tryToolsMenu.appendChild(el);
+    });
+    tryToolsWrap.appendChild(tryToolsBtn);
+    tryToolsWrap.appendChild(tryToolsMenu);
+    presentBtn.parentNode.insertBefore(tryToolsWrap, tryBlankBtn || presentBtn);
+    doc.addEventListener('click', function (ev) {
+      if (tryToolsOpen && tryToolsWrap && !tryToolsWrap.contains(ev.target)) setTryToolsOpen(false);
+    });
+  }
   var mainHostEl = doc.getElementById('try-main');
   if (mainHostEl && !doc.getElementById('try-blank-curtain')) {
     tryBlankCurtain = doc.createElement('div');
@@ -2565,18 +2963,90 @@
     tAdd10.addEventListener('click', function () { extendTryThink(10); });
     tryThinkPill.appendChild(tAdd10);
     tryThinkPill.appendChild(tryThinkPauseBtn);
+    var thinkMinInp = doc.createElement('input');
+    thinkMinInp.type = 'number';
+    thinkMinInp.min = '0';
+    thinkMinInp.max = '60';
+    thinkMinInp.step = '1';
+    thinkMinInp.className = 'try-timer-inp';
+    thinkMinInp.value = '0';
+    thinkMinInp.setAttribute('data-try-think-custom-min', '1');
+    thinkMinInp.setAttribute('aria-label', 'Think timer minutes');
+    var thinkColon = doc.createElement('span');
+    thinkColon.setAttribute('aria-hidden', 'true');
+    thinkColon.textContent = ':';
+    var thinkSecInp = doc.createElement('input');
+    thinkSecInp.type = 'number';
+    thinkSecInp.min = '0';
+    thinkSecInp.max = '59';
+    thinkSecInp.step = '1';
+    thinkSecInp.className = 'try-timer-inp';
+    thinkSecInp.value = '30';
+    thinkSecInp.setAttribute('data-try-think-custom-sec', '1');
+    thinkSecInp.setAttribute('aria-label', 'Think timer seconds');
+    var applyThinkCustom = function () {
+      var rawM = Math.floor(Number(thinkMinInp.value));
+      var rawS = Math.floor(Number(thinkSecInp.value));
+      var m = Number.isFinite(rawM) ? Math.max(0, Math.min(60, rawM)) : 0;
+      var s = Number.isFinite(rawS) ? Math.max(0, Math.min(59, rawS)) : 0;
+      var nextSec = Math.max(5, Math.min(3600, m * 60 + s));
+      thinkMinInp.value = String(Math.floor(nextSec / 60));
+      thinkSecInp.value = String(nextSec % 60);
+      startTryThink(nextSec);
+    };
+    var onThinkCustomKey = function (ev) {
+      if (ev.key === 'Enter' && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        ev.preventDefault();
+        applyThinkCustom();
+      }
+    };
+    thinkMinInp.addEventListener('keydown', onThinkCustomKey);
+    thinkSecInp.addEventListener('keydown', onThinkCustomKey);
+    var thinkSetBtn = doc.createElement('button');
+    thinkSetBtn.type = 'button';
+    thinkSetBtn.className = 'btn btn-small';
+    thinkSetBtn.setAttribute('data-try-think-custom-set', '1');
+    thinkSetBtn.textContent = 'Set';
+    thinkSetBtn.addEventListener('click', applyThinkCustom);
+    tryThinkPill.appendChild(thinkMinInp);
+    tryThinkPill.appendChild(thinkColon);
+    tryThinkPill.appendChild(thinkSecInp);
+    tryThinkPill.appendChild(thinkSetBtn);
+    var tRing = doc.createElement('button');
+    tRing.type = 'button';
+    tRing.className = 'btn btn-small';
+    tRing.setAttribute('data-try-think-ring', '1');
+    tRing.setAttribute('aria-pressed', 'true');
+    tRing.title = 'Play gentle ring when timer finishes';
+    tRing.textContent = 'Ring: On';
     var tChime = doc.createElement('button');
     tChime.type = 'button';
     tChime.className = 'btn btn-small';
     tChime.setAttribute('data-try-think-chime', '1');
     tChime.setAttribute('aria-pressed', 'true');
-    tChime.title = 'Play soft chime when timer finishes';
+    tChime.hidden = true;
     tChime.textContent = 'Chime: On';
-    tChime.addEventListener('click', function () {
-      tryThinkChimeOn = !tryThinkChimeOn;
+    var toggleThinkSound = function () {
+      tryThinkRingOn = !tryThinkRingOn;
+      tryThinkChimeOn = tryThinkRingOn;
+      tRing.setAttribute('aria-pressed', String(tryThinkRingOn));
+      tRing.textContent = tryThinkRingOn ? 'Ring: On' : 'Ring: Off';
       tChime.setAttribute('aria-pressed', String(tryThinkChimeOn));
       tChime.textContent = tryThinkChimeOn ? 'Chime: On' : 'Chime: Off';
+    };
+    tRing.addEventListener('click', toggleThinkSound);
+    tChime.addEventListener('click', toggleThinkSound);
+    var tRingTest = doc.createElement('button');
+    tRingTest.type = 'button';
+    tRingTest.className = 'btn btn-small';
+    tRingTest.setAttribute('data-try-think-ring-test', '1');
+    tRingTest.setAttribute('aria-label', 'Test timer ring');
+    tRingTest.textContent = 'Test';
+    tRingTest.addEventListener('click', function () {
+      playTryTimerRing();
     });
+    tryThinkPill.appendChild(tRing);
+    tryThinkPill.appendChild(tRingTest);
     tryThinkPill.appendChild(tChime);
     var tClose = doc.createElement('button');
     tClose.type = 'button';
@@ -2922,6 +3392,7 @@
         };
         inp.addEventListener('keydown', function (ke) {
           ke.stopPropagation();
+          if (ke.isComposing || ke.keyCode === 229) return;
           if (ke.key === 'Enter') { ke.preventDefault(); commitTxt(); }
           else if (ke.key === 'Escape') { ke.preventDefault(); inp.remove(); }
         });
@@ -3328,9 +3799,13 @@
     if (tryDiPhaseBtn) tryDiPhaseBtn.hidden = !presenting;
     if (tryThinkBtn) tryThinkBtn.hidden = !presenting;
     if (tryZoomBtn) tryZoomBtn.hidden = !presenting;
+    if (tryToolsWrap) tryToolsWrap.hidden = !presenting;
     if (tryBlankBtn) tryBlankBtn.hidden = !presenting;
-    if (!presenting) { stopTryClock(); stopTrySignal(); tryClockSec = 0; tryClockRunning = true; syncTryClock(); tryDrawPerSlide = false; tryDrawActiveSlot = '__shared__'; setTryDrawActive(false); clearTryDrawInk(true); setTryPointer(false); setTrySpot(false); setTryShortcuts(false); setTryBlank(false); setTryGuide(false); setTryShade(false); setTryDiPhaseOpen(false); setTryThinkOpen(false); setTryZoom(100); syncTryNavPill(); syncTryDock(); }
-    else { doc.body.setAttribute('data-try-trans', tryTransStyle); startTryClock(); syncTryGuide(); syncTryShade(); syncTrySpot(); syncTryDiPhase(); syncTryThink(); syncTryNavPill(); syncTryDraw(); syncTryPointer(); syncTryDock(); }
+    if (!presenting) { setTryToolsOpen(false); stopTryClock(); stopTrySignal(); tryClockSec = 0; tryClockRunning = true; syncTryClock(); tryDrawPerSlide = false; tryDrawActiveSlot = '__shared__'; setTryDrawActive(false); clearTryDrawInk(true); setTryPointer(false); setTrySpot(false); setTryShortcuts(false); setTryBlank(false); setTryGuide(false); setTryShade(false); setTryDiPhaseOpen(false); setTryThinkOpen(false); setTryZoom(100); syncTryNavPill(); syncTryDock(); syncTryToolsSummary(); }
+    else { doc.body.setAttribute('data-try-trans', tryTransStyle); startTryClock(); syncTryGuide(); syncTryShade(); syncTrySpot(); syncTryDiPhase(); syncTryThink(); syncTryNavPill(); syncTryDraw(); syncTryPointer(); syncTryDock(); syncTryToolsSummary(); }
+    setPreviewStateCue(presenting ? 'presenting' : 'ready');
+    announce(presenting ? 'Presentation mode turned on.' : 'Presentation mode turned off.');
+    tryDrawActiveRef = function () { return !!tryDrawActive; };
     tab.hidden = !presenting;
     setOpen(false);
     if (presenting) pulseTryFrameTransition('next');
@@ -3470,6 +3945,12 @@
         return;
       }
       if (event.key !== 'Escape') return;
+      if (tryToolsOpen) {
+        event.preventDefault();
+        setTryToolsOpen(false);
+        if (tryToolsBtn) tryToolsBtn.focus();
+        return;
+      }
       if (tryDrawActive) {
         event.preventDefault();
         setTryDrawActive(false);
@@ -3494,6 +3975,37 @@
         event.preventDefault();
         setTryBlank(false);
         if (tryBlankBtn) tryBlankBtn.focus();
+        return;
+      }
+      if (diOpen) {
+        event.preventDefault();
+        diOpen = false;
+        renderDiDrawer();
+        if (diToggleBtn && !diToggleBtn.hidden) { try { diToggleBtn.focus(); } catch (_) {} }
+        return;
+      }
+      if (tryThinkOpen) {
+        event.preventDefault();
+        setTryThinkOpen(false);
+        if (tryThinkBtn && !tryThinkBtn.hidden) { try { tryThinkBtn.focus(); } catch (_) {} }
+        return;
+      }
+      if (tryDiPhaseOn) {
+        event.preventDefault();
+        setTryDiPhaseOpen(false);
+        if (tryDiPhaseBtn && !tryDiPhaseBtn.hidden) { try { tryDiPhaseBtn.focus(); } catch (_) {} }
+        return;
+      }
+      if (tryShadeOn) {
+        event.preventDefault();
+        setTryShade(false);
+        if (tryShadeBtn && !tryShadeBtn.hidden) { try { tryShadeBtn.focus(); } catch (_) {} }
+        return;
+      }
+      if (tryGuideOn) {
+        event.preventDefault();
+        setTryGuide(false);
+        if (tryGuideBtn && !tryGuideBtn.hidden) { try { tryGuideBtn.focus(); } catch (_) {} }
         return;
       }
       setPresent(false);
@@ -3572,6 +4084,9 @@
     renderDiDrawer();
     var waitEl = doc.getElementById('try-wait');
     if (waitEl) waitEl.hidden = true;
+    frame.setAttribute('data-cvd-cue', 'ready');
+    setPreviewStateCue('ready');
+    announce('Preview ready.');
     mainEl.appendChild(frame);
     if (presentBtn) presentBtn.hidden = false;
     // A new tab has no fullscreen gesture. The teacher can opt in from its menu.

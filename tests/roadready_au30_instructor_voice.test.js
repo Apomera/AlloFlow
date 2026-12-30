@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 30, lane audio (au30). The instructor's speak():
 //  - a safety line is never dropped (it used to be discarded when it came within 1.6 s of any
@@ -16,7 +17,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const TOOL = process.env.ROADREADY_SOURCE || 'stem_lab/stem_tool_roadready.js';
 const src = readFileSync(TOOL, 'utf8');
 function cut(a, b) {
-  const i = src.indexOf(a), j = i < 0 ? -1 : src.indexOf(b, i);
+  const i = indexOfOrThrow(src, a), j = i < 0 ? -1 : indexOfOrThrow(src, b, { from: i });
   if (i < 0 || j < 0) throw new Error('cannot find ' + a.trim().slice(0, 60));
   return src.slice(i, j);
 }
@@ -206,7 +207,7 @@ describe('Road Ready speak(): safety lines are spoken (au30; speak() run outside
     }
     // the hazards spoken from a variable: emergency guidance, landmark events, the skid tip
     const feeders = [
-      [/return '((?:[^'\\]|\\.)+)'/g, src.slice(src.indexOf('function roundaboutEmergencyGuidance'), src.indexOf('function spawnRoundaboutRider'))],
+      [/return '((?:[^'\\]|\\.)+)'/g, src.slice(indexOfOrThrow(src, 'function roundaboutEmergencyGuidance'), indexOfOrThrow(src, 'function spawnRoundaboutRider'))],
       [/: '((?:[^'\\]|\\.)+)'/g, cut('var emSpawnGuidance = ', 'showDriveAlert(emRoundaboutSpawn')],
       [/warn: '((?:[^'\\]|\\.)+)'/g, cut("evt = { kind: 'ball'", 'showDriveAlert(evt.icon')],
       [/tip = '((?:[^'\\]|\\.)+)'/g, cut('// Contextual driving tips', 'if (tip) {')],

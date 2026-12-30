@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { sliceBetween } from './helpers/anchored_slice.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const SRC = fs.readFileSync(process.env.ALLO_PIPELINE_SOURCE || path.resolve('doc_pipeline_source.jsx'), 'utf8');
 const F = { file: 'doc_pipeline_source.jsx' };
@@ -88,8 +88,8 @@ describe('the reminder and the review counts', () => {
     expect(SRC.includes('catch (_) { _linksPlain = false; }')).toBe(true);
   });
   it('the check reads the raw HTML, not the neutralized copy the audit frame gets (which has scripts removed)', () => {
-    const fnStart = SRC.indexOf('const runEqualAccessAudit = async (htmlContent)');
-    const body = SRC.slice(fnStart, SRC.indexOf('downloadLinksPlain: _linksPlain', fnStart));
+    const fnStart = indexOfOrThrow(SRC, 'const runEqualAccessAudit = async (htmlContent)');
+    const body = sliceBetween(SRC, 'const runEqualAccessAudit = async (htmlContent)', 'downloadLinksPlain: _linksPlain');
     expect(body.includes('_alloDownloadLinksArePlain(htmlContent,')).toBe(true);
   });
   it('the report says "link check" for it, and still "stylesheet check" for the others', () => {

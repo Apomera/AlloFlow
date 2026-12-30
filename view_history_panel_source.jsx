@@ -269,7 +269,7 @@ const HISTORY_PANEL_THEME_CSS = `
   #tour-history-panel .border-violet-300 { border-color: var(--rp-violet-border) !important; }
   #tour-history-panel .border-transparent,
   #tour-history-panel .border-l-transparent { border-color: transparent !important; }
-  #tour-history-panel .border-l-indigo-600 { border-left-color: var(--rp-accent) !important; }
+  #tour-history-panel .border-l-indigo-600 { border-inline-start-color: var(--rp-accent) !important; }
 
   #tour-history-panel [class~="hover:bg-slate-50"]:hover,
   #tour-history-panel [class~="hover:bg-slate-50/70"]:hover,
@@ -384,7 +384,7 @@ const HISTORY_PANEL_THEME_CSS = `
       box-shadow: none !important;
       forced-color-adjust: auto;
     }
-    #tour-history-panel [aria-current="page"] { border-left: 4px solid Highlight !important; }
+    #tour-history-panel [aria-current="page"] { border-inline-start: 4px solid Highlight !important; }
     #tour-history-panel :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
     #tour-history-panel .rp-dismiss-layer { border: 0 !important; background: transparent !important; }
   }
@@ -424,11 +424,14 @@ const HISTORY_PANEL_THEME_CSS = `
   #tour-history-panel [data-lesson-phase="independentPractice"] { --rp-phase: var(--rp-phase-independentPractice); --rp-phase-ink: var(--rp-phase-independentPractice-ink); --rp-phase-tint: var(--rp-phase-independentPractice-tint); --rp-phase-edge: var(--rp-phase-independentPractice-edge); }
   #tour-history-panel [data-lesson-phase="closure"] { --rp-phase: var(--rp-phase-closure); --rp-phase-ink: var(--rp-phase-closure-ink); --rp-phase-tint: var(--rp-phase-closure-tint); --rp-phase-edge: var(--rp-phase-closure-edge); }
   #tour-history-panel .rp-phase-row,
-  #tour-history-panel .rp-phase-row[data-lesson-phase]:hover { border-left-color: var(--rp-phase) !important; }
+  #tour-history-panel .rp-phase-row[data-lesson-phase]:hover { border-inline-start-color: var(--rp-phase) !important; }
   #tour-history-panel .rp-phase-chip { color: var(--rp-phase-ink) !important; background-color: var(--rp-phase-tint) !important; border-color: var(--rp-phase-edge) !important; }
   @media (forced-colors: active) {
-    #tour-history-panel .rp-phase-row { border-left-color: CanvasText !important; }
+    #tour-history-panel .rp-phase-row { border-inline-start-color: CanvasText !important; }
     #tour-history-panel .rp-phase-chip { color: CanvasText !important; background-color: Canvas !important; border-color: CanvasText !important; }
+  }
+  @media print {
+    #tour-history-panel { display: none !important; }
   }
 `;
 function HistoryPanel(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
@@ -445,7 +448,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
   const FolderPlus = window.FolderPlus || noop;
   const GripVertical = window.GripVertical || noop;
   const FallbackHistoryIcon = ({ size = 16, ...rest }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...rest}>
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...rest}>
       <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
       <path d="M3 3v5h5" />
       <path d="M12 7v5l4 2" />
@@ -487,7 +490,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
     onOpenDeviceRecovery = (() => {}),
     setEditTitle, setIsCommunityCatalogOpen, setMovingItemId, setNewUnitName,
     setSelHubTab, setShowSelHub, setShowStemLab, setStemLabTab, t, units: rawUnits,
-    onVisualizeUnit, sourceRecord = null,
+    onVisualizeUnit, openExportPreview = null, sourceRecord = null,
     activeSelStation = null,
     setActiveSelStation = (() => {}),
   } = props;
@@ -691,7 +694,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
           targetGradeLevel: getSafeArtifactField(item, 'targetGradeLevel'),
         };
       })));
-      localStorage.setItem('alloflow_pending_submission', JSON.stringify({
+      (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem : localStorage.setItem.bind(localStorage))('alloflow_pending_submission', JSON.stringify({
         title: packTitle,
         source_type: 'resource-pack',
         payload: {
@@ -728,7 +731,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
   });
   const changeLessonPartColors = on => {
     setLessonPartColors(on);
-    try { window.localStorage.setItem('alloflow_history_phase_colors', on ? 'on' : 'off'); } catch (_) {}
+    try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_history_phase_colors', on ? 'on' : 'off'); else window.localStorage.setItem('alloflow_history_phase_colors', on ? 'on' : 'off'); } catch (_) {}
   };
   const _lessonPartNames = { hook: 'Hook / Engagement', directInstruction: 'Direct Instruction',
     guidedPractice: 'Guided Practice', independentPractice: 'Independent Practice', closure: 'Closure & Assessment' };
@@ -1030,10 +1033,21 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
     if (publicId) publicHistoryIdCounts.set(publicId, (publicHistoryIdCounts.get(publicId) || 0) + 1);
   });
   const canReorderResources = isOrganizing && !isSyncMode && !isResourceFilterActive;
+  const resourceSearchRef = React.useRef(null);
   const clearResourceFilters = () => {
     setResourceSearch('');
     setResourceTypeFilter('all');
     setResourceLanguageFilter('');
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => {
+        try {
+          const active = document.activeElement;
+          if ((!active || active === document.body || !active.isConnected) && resourceSearchRef.current && resourceSearchRef.current.isConnected) {
+            resourceSearchRef.current.focus();
+          }
+        } catch (_) {}
+      });
+    }
   };
   // "Uncategorized" includes resources whose unit no longer exists, matching the host filter.
   const knownUnitIds = new Set((Array.isArray(units) ? units : [])
@@ -1280,13 +1294,13 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                             ) : isCanvas ? (
                                 <button type="button"
                                     onClick={onOpenDeviceRecovery}
-                                    className={'flex min-h-11 items-center gap-1 rounded-lg px-2 text-left transition-colors hover:bg-slate-100 ' + (canvasRecoverySaveStatus === 'error' ? 'text-red-700' : canvasRecoverySaveStatus === 'locked' ? 'text-amber-700' : (canvasRecoverySaveStatus === 'saved' ? 'text-emerald-700' : 'text-slate-500'))}
-                                    title={canvasRecoverySaveStatus === 'locked' ? _alloS2T("history_panel.ui.protected_recovery_workspaces_are_locked_in", "Protected recovery workspaces are locked in this tab. Open the manager to unlock.") : String(canvasRecoverySnapshotCount) + ' saved ' + (canvasRecoverySnapshotCount === 1 ? 'workspace' : 'workspaces') + (" " + _alloS2T("history_panel.ui.on_this_device_open_saved_work", "on this device. Open saved work manager."))}
-                                    aria-label={(canvasRecoverySaveStatus === 'error' ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention") : canvasRecoverySaveStatus === 'locked' ? (_alloS2T("history_panel.ui.protected_recovery_workspaces_locked", "Protected recovery workspaces locked,") + " ") + canvasRecoverySnapshotCount + ' workspaces' : canvasRecoverySaveStatus === 'idle' ? _alloS2T("history_panel.ui.current_workspace_is_not_saved_yet", "Current workspace is not saved yet") : (safeLastSaved ? (_alloS2T("history_panel.ui.saved_on_this_device_at", "Saved on this device at") + " ") + safeLastSaved.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : _alloS2T("history_panel.ui.on_device_saved_work", "On-device saved work"))) + _alloS2T("history_panel.ui.open_saved_work_manager", ". Open saved work manager.")}
+                                    className={'flex min-h-11 items-center gap-1 rounded-lg px-2 text-start transition-colors hover:bg-slate-100 ' + (canvasRecoverySaveStatus === 'error' ? 'text-red-700' : (canvasRecoverySaveStatus === 'locked' || canvasRecoverySaveStatus === 'partial') ? 'text-amber-700' : (canvasRecoverySaveStatus === 'saved' ? 'text-emerald-700' : 'text-slate-500'))}
+                                    title={canvasRecoverySaveStatus === 'partial' ? _alloS2T("storage.partly_saved", "Partly saved") : canvasRecoverySaveStatus === 'locked' ? _alloS2T("history_panel.ui.protected_recovery_workspaces_are_locked_in", "Protected recovery workspaces are locked in this tab. Open the manager to unlock.") : String(canvasRecoverySnapshotCount) + ' saved ' + (canvasRecoverySnapshotCount === 1 ? 'workspace' : 'workspaces') + (" " + _alloS2T("history_panel.ui.on_this_device_open_saved_work", "on this device. Open saved work manager."))}
+                                    aria-label={(canvasRecoverySaveStatus === 'partial' ? _alloS2T("storage.partly_saved", "Partly saved") : canvasRecoverySaveStatus === 'error' ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention") : canvasRecoverySaveStatus === 'locked' ? (_alloS2T("history_panel.ui.protected_recovery_workspaces_locked", "Protected recovery workspaces locked,") + " ") + canvasRecoverySnapshotCount + ' workspaces' : canvasRecoverySaveStatus === 'idle' ? _alloS2T("history_panel.ui.current_workspace_is_not_saved_yet", "Current workspace is not saved yet") : (safeLastSaved ? (_alloS2T("history_panel.ui.saved_on_this_device_at", "Saved on this device at") + " ") + safeLastSaved.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : _alloS2T("history_panel.ui.on_device_saved_work", "On-device saved work"))) + _alloS2T("history_panel.ui.open_saved_work_manager", ". Open saved work manager.")}
                                     data-help-key="history_device_storage">
                                     {(canvasRecoverySaveStatus === 'checking' || canvasRecoverySaveStatus === 'saving' || canvasRecoverySaveStatus === 'restoring') ? (
                                         <RefreshCw size={10} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                                    ) : canvasRecoverySaveStatus === 'error' ? (
+                                    ) : canvasRecoverySaveStatus === 'error' || canvasRecoverySaveStatus === 'partial' ? (
                                         <AlertCircle size={10} aria-hidden="true" />
                                     ) : canvasRecoverySaveStatus === 'locked' ? (
                                         <Lock size={10} aria-hidden="true" />
@@ -1302,6 +1316,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                     ? _alloS2T("history_panel.ui.restoring_saved_work", "Restoring saved work…")
                                                     : canvasRecoverySaveStatus === 'error'
                                                         ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention")
+                                                        : canvasRecoverySaveStatus === 'partial' ? _alloS2T("storage.partly_saved", "Partly saved")
                                                         : canvasRecoverySaveStatus === 'locked'
                                                             ? (_alloS2T("history_panel.ui.protected_recovery_workspaces_locked_2", "Protected recovery workspaces locked ·") + " ") + canvasRecoverySnapshotCount + (canvasRecoverySnapshotCount === 1 ? ' workspace' : ' workspaces')
                                                         : canvasRecoverySaveStatus === 'idle'
@@ -1413,7 +1428,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                         closeMoreActions(false);
                                                         onOpenDeviceRecovery();
                                                     }}
-                                                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                                                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100"
                                                     data-help-key="history_device_storage"
                                                 >
                                                     <Settings size={15} aria-hidden="true" />
@@ -1429,7 +1444,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                     closeMoreActions(false);
                                                     projectFileInputRef?.current?.click();
                                                 }}
-                                                className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                                                className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100"
                                                 data-help-key="history_load_project"
                                             >
                                                 <Upload size={15} aria-hidden="true" />
@@ -1443,7 +1458,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                     closeMoreActions(false);
                                                     handleToggleIsHistoryMaximized();
                                                 }}
-                                                className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                                                className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100"
                                                 data-help-key="history_max_toggle"
                                             >
                                                 {isHistoryMaximized ? <Minimize size={15} aria-hidden="true" /> : <Maximize size={15} aria-hidden="true" />}
@@ -1458,7 +1473,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                         initiateSaveTeacherProject();
                                                     }}
                                                     disabled={safeHistory.length === 0}
-                                                    className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 ${isSaveActionPulsing ? 'ring-2 ring-indigo-200' : ''}`}
+                                                    className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 ${isSaveActionPulsing ? 'ring-2 ring-indigo-200' : ''}`}
                                                     data-help-key="history_save_teacher"
                                                 >
                                                     <Save size={15} className="shrink-0" aria-hidden="true" />
@@ -1476,7 +1491,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                     closeMoreActions(false);
                                                     setIsCommunityCatalogOpen(true);
                                                 }}
-                                                className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                                                className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100"
                                                 data-help-key="history_community_catalog"
                                             >
                                                 <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
@@ -1491,7 +1506,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                     shareResourcePackToCommunity();
                                                 }}
                                                 disabled={safeHistory.length === 0}
-                                                className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                                className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
                                                 data-help-key="history_share_pack"
                                             >
                                                 <Share2 size={15} aria-hidden="true" />
@@ -1507,7 +1522,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                         closeMoreActions(false);
                                                         handleSetIsProjectSettingsOpenToTrue();
                                                     }}
-                                                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                                                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100"
                                                     data-help-key="history_settings"
                                                 >
                                                     <Settings size={15} aria-hidden="true" />
@@ -1522,7 +1537,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                         closeMoreActions(false);
                                                         handleClearHistory();
                                                     }}
-                                                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-red-700 hover:bg-red-50"
+                                                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-red-700 hover:bg-red-50"
                                                     data-help-key="history_clear_button"
                                                 >
                                                     <Trash2 size={15} aria-hidden="true" />
@@ -1588,6 +1603,8 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                             <div className="relative min-w-[150px] flex-1">
                                 <Search size={14} aria-hidden="true" className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-slate-600" style={{ insetInlineStart: '0.625rem' }} />
                                 <input
+                                    ref={resourceSearchRef}
+                                    data-history-resource-search="true"
                                     type="search"
                                     value={resourceSearch}
                                     onChange={(e) => setResourceSearch(e.target.value)}
@@ -1597,6 +1614,13 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                             e.preventDefault();
                                             e.stopPropagation();
                                             setResourceSearch('');
+                                        } else if (e.key === 'ArrowDown') {
+                                            const panel = e.currentTarget.closest('[data-history-panel="true"]') || e.currentTarget.closest('[role="region"]') || document;
+                                            const firstCardBtn = panel?.querySelector('[data-history-item-id] button:not([disabled]), [data-help-key="history_item_card"] button:not([disabled])');
+                                            if (firstCardBtn) {
+                                                e.preventDefault();
+                                                firstCardBtn.focus();
+                                            }
                                         }
                                     }}
                                     placeholder={t('history.search_resources_placeholder')}
@@ -1605,7 +1629,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                     className="min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
                                 />
                                 {resourceSearch && (
-                                    <button type="button" onClick={() => setResourceSearch('')} aria-label={t('history.clear_resource_search_aria')} className="absolute end-0 top-0 min-h-11 min-w-11 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+                                    <button type="button" data-history-search-clear="true" onClick={() => { setResourceSearch(''); try { resourceSearchRef.current?.focus(); } catch (_) {} }} aria-label={t('history.clear_resource_search_aria')} className="absolute end-0 top-0 min-h-11 min-w-11 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900">
                                         <X size={14} className="mx-auto" aria-hidden="true" />
                                     </button>
                                 )}
@@ -1757,7 +1781,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                 if (!confirming) { setConfirmDeleteStationKey(delKey); return; }
                                                 setConfirmDeleteStationKey('');
                                                 const updated = stations.filter(s => s.id !== st.id);
-                                                try { localStorage.setItem('alloflow_stem_stations', JSON.stringify(updated)); } catch (_) {}
+                                                try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_stem_stations', JSON.stringify(updated)); else localStorage.setItem('alloflow_stem_stations', JSON.stringify(updated)); } catch (_) {}
                                                 if (activeStation && activeStation.id === st.id && typeof setActiveStation === 'function') setActiveStation(null);
                                                 setStationListTick(n => n + 1);
                                                 addToast && addToast(_hpCopy(t, 'history.station_removed', 'Station removed'));
@@ -1831,7 +1855,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                 if (!confirming) { setConfirmDeleteStationKey(delKey); return; }
                                                 setConfirmDeleteStationKey('');
                                                 const updated = stations.filter(s => s.id !== st.id);
-                                                try { localStorage.setItem('alloflow_sel_stations', JSON.stringify(updated)); } catch (_) {}
+                                                try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_sel_stations', JSON.stringify(updated)); else localStorage.setItem('alloflow_sel_stations', JSON.stringify(updated)); } catch (_) {}
                                                 if (typeof window !== 'undefined' && Array.isArray(window.__alloflowSelStations)) {
                                                     window.__alloflowSelStations = updated;
                                                 }
@@ -1880,7 +1904,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                     );
                 })()}
                 <div
-                    className="space-y-3 overflow-y-auto overflow-x-hidden pr-1 custom-scrollbar flex-grow pb-10"
+                    className="space-y-3 overflow-y-auto overflow-x-hidden pe-1 custom-scrollbar flex-grow pb-10"
                     role={filteredHistory.length > 0 ? 'list' : undefined}
                     aria-label={filteredHistory.length > 0 ? (t('sidebar.resource_pack_history') || 'Saved resources') : undefined}
                 >
@@ -1969,6 +1993,22 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                         const itemLessonPart = canShowLessonParts ? lessonPartOf(item) : { phase: null, automatic: null, chosen: null };
                         const itemPhase = lessonPartColors ? itemLessonPart.phase : null;
                         const itemPhaseLabel = itemPhase ? lessonPartLabel(itemPhase) : '';
+                        const itemSavedAudioCount = (() => {
+                            try {
+                                const store = getSafeArtifactField(item, 'karaokeAudio')
+                                    || getSafeArtifactField(item, 'readAloudAudio')
+                                    || getSafeArtifactField(itemData, 'karaokeAudio')
+                                    || getSafeArtifactField(itemData, 'readAloudAudio');
+                                if (store && typeof store === 'object') {
+                                    const ids = store.identities && typeof store.identities === 'object' ? Object.keys(store.identities).length : 0;
+                                    const sents = store.sentences && typeof store.sentences === 'object' ? Object.keys(store.sentences).length : 0;
+                                    const clips = store.clips && typeof store.clips === 'object' ? Object.keys(store.clips).length : 0;
+                                    if (ids + sents + clips > 0) return ids + sents + clips;
+                                }
+                                if (getSafeArtifactField(itemData, 'audioUrl') || getSafeArtifactField(item, 'audioUrl')) return 1;
+                            } catch (_) {}
+                            return 0;
+                        })();
                         const isOpening = item === pendingHistoryResource;
                         const openLabel = t('common.open') || 'Open';
                         const currentLabel = t('launch_pad.current_language') || 'Current';
@@ -1991,7 +2031,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                             onDragEnter={(e) => canReorderResources && handleDragEnter(e, itemInstanceId)}
                             onDragOver={(e) => canReorderResources && e.preventDefault()}
                             onDragEnd={handleDragEnd}
-                            className={`group flex flex-col rounded-xl border border-l-4 p-3 transition-[background-color,border-color,box-shadow] ${isCurrent ? 'border-indigo-300 border-l-indigo-600 bg-indigo-50/70 text-slate-900 shadow-sm shadow-indigo-900/5' : `border-slate-200 ${itemPhase ? 'rp-phase-row' : 'border-l-transparent'} bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50/70`} ${isSyncMode ? 'cursor-not-allowed opacity-60' : 'cursor-default'}`}
+                            className={`group flex flex-col rounded-xl border border-s-4 p-3 transition-[background-color,border-color,box-shadow] ${isCurrent ? 'border-indigo-300 border-l-indigo-600 bg-indigo-50/70 text-slate-900 shadow-sm shadow-indigo-900/5' : `border-slate-200 ${itemPhase ? 'rp-phase-row' : 'border-l-transparent'} bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50/70`} ${isSyncMode ? 'cursor-not-allowed opacity-60' : 'cursor-default'}`}
                         >
                             <div className="flex flex-wrap items-stretch gap-2 w-full">
                                 {isOrganizing && <button
@@ -2031,10 +2071,11 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                     {getIconForType(itemType)}
                                 </div>
                                 {editingId === itemInstanceId ? (
-                                    <div className="flex min-h-11 min-w-0 flex-grow items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                    <div className="flex min-h-11 min-w-0 flex-grow items-center gap-1">
                                         <input aria-label={t('common.enter_edit_title')}
                                             type="text"
                                             value={editTitle}
+                                            onClick={(e) => e.stopPropagation()}
                                             onChange={(e) => setEditTitle(e.target.value)}
                                             onKeyDown={(e) => {
                                                 if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2044,8 +2085,8 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                             className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
                                             autoFocus
                                         />
-                                        <button type="button" onClick={(e) => finishResourceRename(e, itemInstanceId)} className="min-h-11 min-w-11 grid place-items-center rounded-lg text-emerald-700 hover:bg-emerald-50" aria-label={t('common.save')}><Save size={14}/></button>
-                                        <button type="button" onClick={(e) => finishResourceRename(e, itemInstanceId, true)} className="min-h-11 min-w-11 grid place-items-center rounded-lg text-red-700 hover:bg-red-50" aria-label={t('common.cancel')}><X size={14}/></button>
+                                        <button type="button" onClick={(e) => { e.stopPropagation(); finishResourceRename(e, itemInstanceId); }} className="min-h-11 min-w-11 grid place-items-center rounded-lg text-emerald-700 hover:bg-emerald-50" aria-label={t('common.save')}><Save size={14} aria-hidden="true"/></button>
+                                        <button type="button" onClick={(e) => { e.stopPropagation(); finishResourceRename(e, itemInstanceId, true); }} className="min-h-11 min-w-11 grid place-items-center rounded-lg text-red-700 hover:bg-red-50" aria-label={t('common.cancel')}><X size={14} aria-hidden="true"/></button>
                                     </div>
                                 ) : (
                                     <>
@@ -2108,6 +2149,12 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                         </span>
                                                     )}
                                                     {itemOlderSourceLabel && ' '}
+                                                    {itemSavedAudioCount > 0 && (
+                                                        <span data-history-item-has-audio="true" className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800" title={_hpCopy(t, 'history.saved_audio_hint', 'Includes saved read-aloud audio clips')}>
+                                                            <span aria-hidden="true">🔊</span> {_hpCopy(t, 'history.saved_audio_badge', 'Audio')}
+                                                        </span>
+                                                    )}
+                                                    {itemSavedAudioCount > 0 && ' '}
                                                     {itemDateLabel && <time dateTime={itemDateTime}>{itemDateLabel}</time>}
                                                 </div>
                                                 {' '}
@@ -2259,7 +2306,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                         role="menuitem"
                                                         tabIndex={-1}
                                                         onClick={() => selectMoveUnit(itemInstanceId, 'uncategorized')}
-                                                        className={`min-h-11 w-full truncate rounded-lg px-2 py-2 text-left text-xs text-slate-700 hover:bg-indigo-50 ${!itemUnitId ? 'bg-indigo-50 font-bold text-indigo-700' : ''}`}
+                                                        className={`min-h-11 w-full truncate rounded-lg px-2 py-2 text-start text-xs text-slate-700 hover:bg-indigo-50 ${!itemUnitId ? 'bg-indigo-50 font-bold text-indigo-700' : ''}`}
                                                     >
                                                         {t('history.uncategorized')}
                                                     </button>
@@ -2270,7 +2317,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                             key={u.id}
                                                             tabIndex={-1}
                                                             onClick={() => selectMoveUnit(itemInstanceId, u.id)}
-                                                            className={`min-h-11 w-full truncate rounded-lg px-2 py-2 text-left text-xs text-slate-700 hover:bg-indigo-50 ${itemUnitId === getSafeRowText(getSafeArtifactField(u, 'id'), '', 160) ? 'bg-indigo-50 font-bold text-indigo-700' : ''}`}
+                                                            className={`min-h-11 w-full truncate rounded-lg px-2 py-2 text-start text-xs text-slate-700 hover:bg-indigo-50 ${itemUnitId === getSafeRowText(getSafeArtifactField(u, 'id'), '', 160) ? 'bg-indigo-50 font-bold text-indigo-700' : ''}`}
                                                         >
                                                             {u.name}
                                                         </button>
@@ -2283,6 +2330,20 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                         )}
                                     </div>
                                 </div>
+                                {typeof openExportPreview === 'function' && itemPublicId != null && (
+                                    <button type="button"
+                                        data-history-item-export="true"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            openExportPreview('print', [itemPublicId]);
+                                        }}
+                                        className={`min-h-11 rounded-lg px-2 text-xs font-semibold transition-colors flex items-center gap-1 ${isCurrent ? 'text-indigo-800' : 'text-indigo-700'} hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600`}
+                                        title={_hpCopy(t, 'history.export_item_tooltip', 'Open this resource in Document Builder to print or export')}
+                                        aria-label={`${_hpCopy(t, 'history.export_item_aria', 'Print or export')}: ${itemTitle}`}
+                                    >
+                                        <span aria-hidden="true">🖨️</span> {_hpCopy(t, 'history.export_item_btn', 'Print / Export')}
+                                    </button>
+                                )}
                                 {itemType === 'word-sounds' && (
                                     <button type="button"
                                         onClick={(e) => {

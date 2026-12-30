@@ -37,7 +37,7 @@ describe('SimplifiedView rigor CDN extraction', () => {
       expect(host, file).toContain('return api.regenerateWithRigor({');
       expect(host, file).toContain("typeof api.checkAlignment === 'function'");
       expect(host, file).toContain("typeof api.regenerateWithRigor === 'function'");
-      expect(host, file).toContain('Leveled-text alignment tools are still loading. Try again in a moment.');
+      expect(host, file).toContain('Adapted-text alignment tools are still loading. Try again in a moment.');
       expect(host, file).toContain('window.__alloLazySimplifiedView =');
       expect(host, file).toContain('window.__alloSimplifiedViewRequested = true');
       expect(host, file).toContain("React.createElement(LazySimplifiedView, {");

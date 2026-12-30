@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -34,15 +35,11 @@ describe('Wave 6 — Track 3: Frontend Verification Binding, Unified Project Loa
     // 2026-12-14: 311a3ff572 moved the manual issue edit ('manual-issue-edit-modified-html') onto a
     // remediation-operation ticket. Its commit goes through _commitHtmlPendingVerification, which drops the
     // verification binding, the audits and the score outright until the re-audit lands.
-    const manualStart = viewSrc.indexOf('const _saveManualEdit = async (issue, key) => {');
-    expect(manualStart).toBeGreaterThan(-1);
-    const manualBody = viewSrc.slice(manualStart, viewSrc.indexOf('\n  };\n', manualStart));
+    const manualBody = sliceBetween(viewSrc, 'const _saveManualEdit = async (issue, key) => {', '\n  };\n', { file: 'view_pdf_audit_source.jsx' });
     expect(manualBody).toContain("const operationTicket = _beginRemediationOperation('manual-issue-edit', false, {");
     expect(manualBody).toContain('if (!_commitHtmlPendingVerification(operationTicket, newHtml, { _preCmdHtml: html, _lastCmdDiff: null })) {');
     expect(manualBody).not.toMatch(/setPdfFixResult\(/);
-    const pendingStart = viewSrc.indexOf('const _commitHtmlPendingVerification = (operationTicket, nextHtml, metadata) => {');
-    expect(pendingStart).toBeGreaterThan(-1);
-    const pendingBody = viewSrc.slice(pendingStart, viewSrc.indexOf('\n  };\n', pendingStart));
+    const pendingBody = sliceBetween(viewSrc, 'const _commitHtmlPendingVerification = (operationTicket, nextHtml, metadata) => {', '\n  };\n', { file: 'view_pdf_audit_source.jsx' });
     for (const cleared of ['accessibleHtml: nextHtml,', 'verificationHtmlBinding: null,', 'verificationAudit: null,', 'afterScore: null,', 'afterScoreVerified: false,']) {
       expect(pendingBody).toContain(cleared);
     }
@@ -55,9 +52,7 @@ describe('Wave 6 — Track 3: Frontend Verification Binding, Unified Project Loa
     expect(viewSrc).toContain('onChange={(e) => _loadProjectFromFileInput(e, { sidebar: false })}');
     expect(viewSrc).toContain('onChange={(e) => _loadProjectFromFileInput(e, { sidebar: true })}');
 
-    const loaderStart = viewSrc.indexOf('const _loadProjectFromFileInput = (e, opts = {}) => {');
-    const loaderEnd = viewSrc.indexOf('if (!pdfAuditResult && !pdfAuditLoading) return null;', loaderStart);
-    const loaderBody = viewSrc.slice(loaderStart, loaderEnd);
+    const loaderBody = sliceBetween(viewSrc, 'const _loadProjectFromFileInput = (e, opts = {}) => {', 'if (!pdfAuditResult && !pdfAuditLoading) return null;', { file: 'view_pdf_audit_source.jsx' });
 
     // Restores incomplete runs, fidelityNotes/fidelityLimited, and multiSession in one shared place
     expect(loaderBody).toContain('if (project.incomplete) {');

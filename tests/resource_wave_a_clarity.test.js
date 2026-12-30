@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 
@@ -331,7 +332,12 @@ describe('Wave A: Host output header titles and prop wiring', () => {
       // e9661e2ca1 (karaoke TTS) also passes playbackState, selectedVoice and voiceSpeed here.
       expect(src).toContain('handleRefinePanel, handleUpdateVisualLabel, handleUpdateVisualPanel, handleSpeak, playingContentId, isPlaying, stopPlayback, playbackState, selectedVoice, voiceSpeed, handleScoreUpdate,');
       expect(src).toContain('handleRestoreView: handleOpenHistoryResource,');
-      expect(src).toContain('studentResponses, handleStudentInput,');
+      for (const view of ['TimelineView', 'ConceptSortView']) {
+        const start = indexOfOrThrow(src, 'React.createElement(window.AlloModules.' + view + ', {');
+        expect(start, view).toBeGreaterThan(0);
+        const props = src.slice(start, start + 1400);
+        expect(props, view).toContain('key: activeResponseId, studentResponses: activeStudentResponses, handleStudentInput,');
+      }
     }
   });
 });

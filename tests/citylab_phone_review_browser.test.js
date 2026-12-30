@@ -3,6 +3,7 @@
 // board's gestures (TRAP in the hunt queue): one tap is one edit, a swipe scrolls and edits nothing, a sideways drag turns the model.
 // CITYLAB_FILE=<path> serves another copy (fail-first checks).
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import http from 'node:http';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -12,8 +13,7 @@ const ROOT = process.cwd();
 const SRC = process.env.CITYLAB_FILE ? path.resolve(process.env.CITYLAB_FILE) : path.join(ROOT, 'stem_lab/stem_tool_citylab.js');
 const css = fs.readdirSync(path.join(ROOT, 'app/static/css')).find((n) => /^main\..*\.css$/.test(n));
 const moduleSrc = fs.readFileSync(path.join(ROOT, 'stem_lab/stem_lab_module.js'), 'utf8');
-const a0 = moduleSrc.indexOf('window.AlloModules.StemLab = function StemLabModal(props) {');
-const setters = [...new Set([...moduleSrc.slice(a0, moduleSrc.indexOf('} = props;', a0)).matchAll(/^\s+(set\w+),?$/gm)].map((m) => m[1]))];
+const setters = [...new Set([...sliceBetween(moduleSrc, 'window.AlloModules.StemLab = function StemLabModal(props) {', '} = props;', { file: 'stem_lab/stem_lab_module.js' }).matchAll(/^\s+(set\w+),?$/gm)].map((m) => m[1]))];
 const html = (seed, grade, theme) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>t</title>
 <link rel="stylesheet" href="/app/static/css/${css}"></head><body style="margin:0"><main class="theme-${theme}" style="display:none"></main><div id="app"></div>
 <script>window.__SEED=${JSON.stringify(seed)};window.__xp=[];window.__alloConfigureTrustedScript=function(s,u){s.src=u;return s;};</script>

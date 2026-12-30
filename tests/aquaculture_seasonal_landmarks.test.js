@@ -5,7 +5,7 @@ const { act } = React;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const storageKey = 'aquacultureLab.state.v1';
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const modelVersion = '2026.10-stock-feedback';
+const modelVersion = '2026.12-gas-nitrogen';
 const water = { temperature: 16, salinity: 30, oxygen: 7, pH: 8, ammonia: .3, exchange: 45 };
 const scenario = (patch = {}) => ({ environmentId: 'longline', organisms: { oyster: 2, mussel: 1, kelp: 1, phytoplankton: 1 }, water: { ...water }, disturbanceId: 'heatwave', ...patch });
 const writing = () => ({ claim: 'Keep my explanation of the original model result.', evidence: 'Keep the readings I already chose.', reasoning: 'Keep my explanation of the mechanism.', nextTest: 'Keep my planned next test.' });

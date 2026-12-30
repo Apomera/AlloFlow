@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
@@ -196,7 +197,7 @@ describe('Wave 47 Goal 1: One-click missing pictures queue button', () => {
 
     // Verify packets-print-cards.css hides [data-find-missing-pics] in @media print and stays monochrome
     const css = read('packets-print-cards.css');
-    const printBlock = css.slice(css.indexOf('@media print'));
+    const printBlock = css.slice(indexOfOrThrow(css, '@media print'));
     expect(printBlock).toContain('[data-find-missing-pics]');
     expect(printBlock).toContain('display: none !important');
     const hexColors = [...css.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0].toLowerCase());

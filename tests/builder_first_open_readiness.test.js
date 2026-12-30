@@ -56,6 +56,68 @@ describe('Document Builder first open waits for every lazily loaded piece', () =
   });
 });
 
+describe('Document Builder loads the selected memory cards before a first preview', () => {
+  const request = slice(host, 'const builderCardRulesLoading =', 'const retryExportPreviewView =');
+  const wait = slice(host, 'const [waitingForBuilderCards, setWaitingForBuilderCards]', 'const [builderWorkspaceMode, setBuilderWorkspaceMode]');
+  const card = { type: 'memory-aid' };
+
+  function start(items, mode = 'print', included = true, alreadyOpen = false) {
+    const registry = new EventTarget();
+    const entry = { status: 'pending' };
+    const results = [];
+    let timer, cleanup;
+    Object.assign(registry, {
+      AlloModules: {}, __alloModuleRegistry: { MemoryAidModule: entry },
+      __alloPromoteModule: () => true,
+      setTimeout: (resume, delay) => { timer = { resume, delay }; return 1; },
+      clearTimeout: () => { timer = null; },
+    });
+    const setWaiting = value => results.push(value);
+    const open = new Function('window', 'showExportPreview', 'exportConfig', 'setWaitingForBuilderCards',
+      request + 'return requestExportPreviewModules;');
+    open(registry, alreadyOpen, { includeMemoryAid: included }, setWaiting)(items, mode);
+    const observe = new Function('window', 'showExportPreview', 'useState', 'React', request + wait);
+    observe(registry, true, () => [results.at(-1), setWaiting], { useEffect: fn => { cleanup = fn(); } });
+    return { results, entry, registry, cleanup, timer: () => timer };
+  }
+
+  it('skips the wait for other resources, excluded cards, slides and an open editor', () => {
+    expect(readFileSync('host_handlers_source.jsx', 'utf8')).toContain('requestExportPreviewModules(selection.items, mode)');
+    for (const run of [start([{ type: 'quiz' }]), start([card], 'print', false), start([card], 'slides'), start([card], 'html', true, true)]) {
+      expect(run.results).toEqual([]);
+      expect(run.timer()).toBeUndefined();
+    }
+  });
+
+  it.each(['loaded', 'failed'])('resumes when card rules settle as %s', status => {
+    const run = start([card]);
+    const changed = () => run.registry.dispatchEvent(new Event('alloflow:module-registry-changed'));
+    changed();
+    expect(run.results).toEqual([true]);
+    run.entry.status = status;
+    if (status === 'loaded') run.registry.AlloModules.MemoryAid = { exportRules: {} };
+    changed();
+    run.cleanup();
+    changed();
+    expect(run.timer()).toBeNull();
+    expect(run.results).toEqual([true, false]);
+  });
+
+  it('keeps the fallback available on a slow connection and releases the listener on close', () => {
+    const slow = start([card]);
+    expect(slow.timer().delay).toBeLessThanOrEqual(2000);
+    slow.timer().resume();
+    slow.cleanup();
+    expect(slow.results).toEqual([true, false]);
+    const closed = start([card]);
+    closed.cleanup();
+    closed.entry.status = 'loaded';
+    closed.registry.dispatchEvent(new Event('alloflow:module-registry-changed'));
+    expect(closed.results).toEqual([true]);
+    expect(closed.timer()).toBeNull();
+  });
+});
+
 describe('exported reading tools tray collapses at every width and remembers the choice', () => {
   it('shows the Tools toggle on wide screens too and hides the panel when collapsed', () => {
     expect(pipeline).toContain('.alloflow-tools-toggle { display: flex;');
@@ -102,7 +164,7 @@ describe('compact reading tools layout and builder zoom scaling', () => {
   it('keeps sidebar resource labels untruncated, balances Glossary mode pills, allows dismissing the brand tip, and marks the status bar for AlloBot clearance', () => {
     expect(view).toContain('data-builder-status-bar="true"');
     expect(view).toContain("alloflow-bottom-chrome-change");
-    expect(view).toContain('className="ml-6 mb-1.5 grid grid-cols-2 gap-1"');
+    expect(view).toContain('className="ms-6 mb-1.5 grid grid-cols-2 gap-1"');
     expect(view).toContain('alloflow_builder_brand_tip_dismissed');
     expect(view).toContain('className="grid grid-cols-2 gap-1" data-help-key="doc_builder_format"');
     expect(view).toContain('group-open:rotate-90');
@@ -142,7 +204,7 @@ describe('compact reading tools layout and builder zoom scaling', () => {
     expect(pipeline).toContain('html[data-alloflow-theme="sepia"] .alloflow-math-sym-btn');
     expect(pipeline).toContain('html[data-alloflow-theme="hc"] .alloflow-dbq-doc-head');
     expect(view).toContain('data-builder-display-modes');
-    expect(view).toContain('border-left:1px solid rgba(255,255,255,0.28);');
+    expect(view).toContain('border-inline-start:1px solid rgba(255,255,255,0.28);');
     expect(view).toContain('data-builder-settings-close');
     expect(view).toContain('.allo-docsuite #builder-quick-access-customize > div { z-index:115; }');
     expect(view).toContain('.allo-docsuite .builder-ribbon-tabs [role="tablist"] { flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto;');
@@ -160,6 +222,6 @@ describe('compact reading tools layout and builder zoom scaling', () => {
     expect(view).toContain('.allo-docsuite .builder-tool-tray:has(#builder-document-templates[open]) { min-height:min(26rem,58dvh); }');
     expect(view).toContain(':not([class*="bg-black/"]):not([class*="bg-slate-950/"])');
     expect(view).toContain('[aria-current="location"]');
-    expect(view).toContain('className="absolute left-0 top-full z-50 mt-1 w-72 max-w-[calc(100vw-1.5rem)]');
+    expect(view).toContain('className="absolute start-0 top-full z-50 mt-1 w-72 max-w-[calc(100vw-1.5rem)]');
   });
 });

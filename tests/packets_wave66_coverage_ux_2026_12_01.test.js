@@ -412,11 +412,11 @@ describe('Decision 4 — Universal Unit Playlists', () => {
     expect(reopened.stages).toHaveLength(5);
     expect(reopened.stages[0].importedPacket).toBe(true);
 
-    // Playlist UI exposes import controls & live size/QR meter while keeping 21 assets
+    // Playlist UI exposes import controls & live size/QR meter while keeping 22 assets
     const plHtml = read('packets-playlist.html');
     expect(plHtml).toContain('id="btn-import-packet"');
     expect(plHtml).toContain('id="f-import-packet"');
     expect(plHtml).toContain('id="playlist-meter"');
-    expect(plHtml).toContain('<span id="file-count">twenty-one</span>');
+    expect(plHtml).toContain('<span id="file-count">twenty-two</span>');
   });
 });

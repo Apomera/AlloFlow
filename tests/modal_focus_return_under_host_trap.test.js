@@ -12,6 +12,7 @@
 // AlloFlowANTI.txt, in the same shape the host renders them.
 
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -38,8 +39,8 @@ beforeAll(() => {
   loadAlloModule('view_hints_modal_module.js');
   M = window.AlloModules;
   const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
-  const from = anti.indexOf('const useFocusTrap = (ref, isOpen, onEscape) => {');
-  const to = anti.indexOf('window.__alloHooks = { useFocusTrap };', from);
+  const from = indexOfOrThrow(anti, 'const useFocusTrap = (ref, isOpen, onEscape) => {', { file: 'AlloFlowANTI.txt' });
+  const to = indexOfOrThrow(anti, 'window.__alloHooks = { useFocusTrap };', { from, file: 'AlloFlowANTI.txt' });
   expect(from).toBeGreaterThan(0);
   expect(to).toBeGreaterThan(from);
   // eslint-disable-next-line no-new-func

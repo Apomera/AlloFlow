@@ -97,6 +97,56 @@
             "label": "I explained the British side of one dispute fairly, even though I disagree",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ar-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "ar-perspectives-resource",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "ar-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "ar-timeline",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ar-timeline-resource",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ar-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "ar-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "ar-notes",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "ar-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ar-faq",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "ar-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "ar-anchor",
+            "instruction": 10
+          }
         ]
       },
       "meta": "5th Grade • 3 goals • perspective-taking"
@@ -143,6 +193,60 @@
                   "position": "top-right",
                   "anchorX": 75,
                   "anchorY": 48
+                }
+              ],
+              "explore": {
+                "imageHash": "img-2kvr-1cf50a9e",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "a-bill-after-a-war",
+                  "label": "A bill after a war",
+                  "description": "The coins suggest a money problem for Britain. Paying for the war had left the government in debt.",
+                  "x": 23,
+                  "y": 58,
+                  "check": {
+                    "resourceRef": "ar-quiz",
+                    "itemKey": "question-8aec2d3906"
+                  },
+                  "reading": {
+                    "resourceRef": "ar-reading",
+                    "cue": "the colonists should help pay",
+                    "glossaryRef": "ar-glossary",
+                    "term": "Parliament"
+                  },
+                  "practice": {
+                    "question": "Which reason would Parliament have given for asking colonists to pay more?",
+                    "first": "Britain had already closed Boston Harbor.",
+                    "second": "Britain had spent money defending colonial land.",
+                    "correctIndex": 1,
+                    "hint": "Look for a cost that came before the new taxes. Check when the harbor closed."
+                  }
+                },
+                {
+                  "id": "who-gets-a-vote",
+                  "label": "Who gets a vote?",
+                  "description": "The family could be discussing who made the tax law. Colonists elected local assemblies but had no elected members in Parliament.",
+                  "x": 73,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "ar-quiz",
+                    "itemKey": "question-dbc1f880a2"
+                  },
+                  "reading": {
+                    "resourceRef": "ar-reading",
+                    "cue": "nobody in the colonies voted",
+                    "glossaryRef": "ar-glossary",
+                    "term": "Representation"
+                  },
+                  "practice": {
+                    "question": "Which change speaks most directly to the colonists' complaint?",
+                    "first": "Giving them a vote for representatives in Parliament",
+                    "second": "Charging half as much on each sheet of paper",
+                    "correctIndex": 0,
+                    "hint": "The amount could change while the same people decide. Who has a voice in the decision?"
+                  }
                 }
               ]
             }
@@ -532,7 +636,62 @@
               "altSource": "vision",
               "altHash": "img-4sf-3a30d15d",
               "decorative": false,
-              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response."
+              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response.",
+              "type": "image",
+              "explore": {
+                "imageHash": "img-4sf-3a30d15d",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-choice-repeated",
+                  "label": "A choice repeated",
+                  "description": "The hand suggests refusing to buy goods. One shopper could refuse a package, but a boycott depended on many shoppers acting together.",
+                  "x": 31,
+                  "y": 43,
+                  "check": {
+                    "resourceRef": "ar-quiz",
+                    "itemKey": "question-6596ac539e"
+                  },
+                  "reading": {
+                    "resourceRef": "ar-reading",
+                    "cue": "It only works if huge numbers",
+                    "glossaryRef": "ar-glossary",
+                    "term": "Boycott"
+                  },
+                  "practice": {
+                    "question": "What could turn one refusal into strong pressure on merchants?",
+                    "first": "One family hides an imported package at home.",
+                    "second": "Many families stop buying the imports.",
+                    "correctIndex": 1,
+                    "hint": "Think about what would change the total number of sales."
+                  }
+                },
+                {
+                  "id": "a-replacement-for-imports",
+                  "label": "A replacement for imports",
+                  "description": "Think of the package as imported cloth. Making cloth locally let people keep the boycott going.",
+                  "x": 71,
+                  "y": 60,
+                  "check": {
+                    "resourceRef": "ar-quiz",
+                    "itemKey": "question-6596ac539e"
+                  },
+                  "reading": {
+                    "resourceRef": "ar-reading",
+                    "cue": "spinning their own cloth",
+                    "glossaryRef": "ar-glossary",
+                    "term": "Protest"
+                  },
+                  "practice": {
+                    "question": "How would spinning cloth help the protest?",
+                    "first": "Families could get cloth without buying British goods.",
+                    "second": "Parliament would lose the power to make laws.",
+                    "correctIndex": 0,
+                    "hint": "Ask what families still needed after they stopped buying from Britain."
+                  }
+                }
+              ]
             },
             {
               "id": "ar-memory-visual-reference-3",
@@ -663,7 +822,79 @@
               "decorative": false,
               "imagenPrompt": "Use case: historical-scene. Asset type: one educational timeline illustration for a Grade 5 American Revolution lesson. Create a wide warm watercolor and ink storybook timeline strip, seven clearly separated miniature vignettes evenly spaced in a single row on ivory paper. Left to right ONLY: a folded treaty document and quill with blank pages; blank paper beside a wax stamp; a snowy colonial Boston street with a calm tense crowd and distant red-coated British troops (no firing or injury); wooden tea chests beside an eighteenth-century sailing ship in Boston harbor at dusk; the same harbor with a wooden barrier closing the dock; adult delegates in eighteenth-century clothing around a wooden table with blank papers; colonial civilian militia gathered on a village green with muskets held down safely. Quiet muted earth colors, readable silhouettes, historically plausible clothing and architecture, no modern objects, no exaggerated caricatures. Connect vignettes with a subtle plain horizontal arrow. Keep generous clean space below each vignette for editable labels that will be added by the app. Absolutely NO words, letters, numerals, readable script, dates, captions, seals with characters, flags with text, logos, or watermark in the raster artwork. There must be exactly seven vignettes and no graphic violence.",
               "caption": "From left to right: 1763, Treaty of Paris; 1765, Stamp Act; 1770, Boston Massacre; 1773, Boston Tea Party; 1774, Boston port closed; 1774, First Continental Congress; 1775, fighting begins. These selected scenes trace escalating conflict. Use the complete text timeline for the events between them.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-150r-a7f23640",
+                "aspectRatio": 3
+              },
+              "explorePoints": [
+                {
+                  "id": "protest-in-the-harbor",
+                  "label": "Protest in the harbor",
+                  "description": "The tea chests mark a protest against British policy. Follow the scenes to see how Britain responded.",
+                  "x": 50,
+                  "y": 39,
+                  "check": {
+                    "resourceRef": "ar-quiz",
+                    "itemKey": "question-ada921b589"
+                  },
+                  "reading": {
+                    "resourceRef": "ar-reading",
+                    "cue": "dumped 342 chests"
+                  },
+                  "practice": {
+                    "question": "Which event followed the destruction of the tea?",
+                    "first": "Parliament passed the Stamp Act.",
+                    "second": "Britain shut Boston's port.",
+                    "correctIndex": 1,
+                    "hint": "Find the tea, then trace forward in the sequence. The paper stamp belongs earlier."
+                  }
+                },
+                {
+                  "id": "a-wider-response",
+                  "label": "A wider response",
+                  "description": "Closing Boston's port affected one town directly. People in other colonies worried they might lose control of their own affairs too.",
+                  "x": 78,
+                  "y": 36,
+                  "check": {
+                    "resourceRef": "ar-quiz",
+                    "itemKey": "question-ada921b589"
+                  },
+                  "reading": {
+                    "resourceRef": "ar-reading",
+                    "cue": "delegates from twelve colonies",
+                    "glossaryRef": "ar-glossary",
+                    "term": "Congress"
+                  },
+                  "practice": {
+                    "question": "Why did delegates from many colonies meet?",
+                    "first": "To discuss paying for tea they had all ordered",
+                    "second": "To consider a response to a shared concern",
+                    "correctIndex": 1,
+                    "hint": "Think about the power Britain used against Massachusetts. Could it use that power elsewhere?"
+                  }
+                },
+                {
+                  "id": "fighting-begins",
+                  "label": "Fighting begins",
+                  "description": "Militia gathered as British troops marched inland. Fighting in 1775 came before the declaration of independence.",
+                  "x": 92,
+                  "y": 36,
+                  "reading": {
+                    "resourceRef": "ar-reading",
+                    "cue": "met militia at Lexington",
+                    "glossaryRef": "ar-glossary",
+                    "term": "Militia"
+                  },
+                  "practice": {
+                    "question": "What can we conclude from the armed gathering alone?",
+                    "first": "Some colonists were prepared to fight.",
+                    "second": "All colonists had agreed on independence.",
+                    "correctIndex": 0,
+                    "hint": "Look for what the picture can show about this group. It cannot show everyone's beliefs."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -809,7 +1040,8 @@
               "Britain needed money to build schools and churches across the thirteen colonies"
             ],
             "correctAnswer": "It was deeply in debt from the French and Indian War and wanted help paying for colonial defense",
-            "conceptLabel": "why britain taxed"
+            "conceptLabel": "why britain taxed",
+            "studyKey": "question-8aec2d3906"
           },
           {
             "type": "mcq",
@@ -821,7 +1053,8 @@
               "Colonists wanted the king to collect taxes personally"
             ],
             "correctAnswer": "Colonists objected to being taxed by a body they had elected nobody to",
-            "conceptLabel": "representation argument"
+            "conceptLabel": "representation argument",
+            "studyKey": "question-dbc1f880a2"
           },
           {
             "type": "mcq",
@@ -833,7 +1066,8 @@
               "The end of the French and Indian War, which removed the threat from France"
             ],
             "correctAnswer": "The Intolerable Acts, which closed Boston's port and suspended self-government",
-            "conceptLabel": "escalation pattern"
+            "conceptLabel": "escalation pattern",
+            "studyKey": "question-ada921b589"
           },
           {
             "type": "mcq",
@@ -857,7 +1091,8 @@
               "A type of militia drill that colonists practiced on town greens every week"
             ],
             "correctAnswer": "Refusing to buy British goods — it worked because huge numbers of ordinary people joined",
-            "conceptLabel": "boycott as protest"
+            "conceptLabel": "boycott as protest",
+            "studyKey": "question-6596ac539e"
           },
           {
             "type": "shortAnswer",

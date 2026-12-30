@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — Survey of Abstract Meaning Representation: Then, Now, Future (Accessible Rebuild)</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">Survey of Abstract Meaning Representation: Then, Now, Future (Accessible Rebuild)</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">30 Headings</span>
+    <span class="stat-pill">3 Tables</span>
+    <span class="stat-pill">0 Described Graphics</span>
+    <span class="stat-pill">370 Links</span>
+    <span class="stat-pill">18 MathML Formulas</span>
+    <span class="stat-pill">3 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> not-provided (1 line)</span>
+    <span><strong>Remediated cues:</strong> 946 structured announcements (30 headings, 3 tables, 3 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Source] No original was provided. Only the remediated reading preview is available.</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge unverified">Accessible Semantic HTML (Unverified — Human Review Required)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (946)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (30)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (3)</button>
+        <button type="button" class="chip-btn" data-kind="math" aria-pressed="false">Math (18)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (370)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (3)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 946 of 946</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="text">[Paragraph] Open-Access arXiv Preprint (arXiv:2505.03229) · AIIR Lab, University of Southern Maine · AlloFlow Accessible Rebuild (Unsigned Draft)</li>
+        <li data-kind="heading">[Heading Level 1] Survey of Abstract Meaning Representation: Then, Now, Future</li>
+        <li data-kind="text">[Paragraph] Behrooz Mansouri · AIIR Lab, University of Southern Maine, Portland, Maine</li>
+        <li data-kind="landmark">[Landmark: Navigation — Table of contents]</li>
+        <li data-kind="heading">[Heading Level 2] Contents</li>
+        <li data-kind="list">[List item] Abstract</li>
+        <li data-kind="link">[Link] Abstract</li>
+        <li data-kind="list">[List item] Introduction</li>
+        <li data-kind="link">[Link] Introduction</li>
+        <li data-kind="list">[List item] Abstract Meaning Representation</li>
+        <li data-kind="link">[Link] Abstract Meaning Representation</li>
+        <li data-kind="list">[List item] Text-to-AMR (Parsing Task)</li>
+        <li data-kind="link">[Link] Text-to-AMR (Parsing Task)</li>
+        <li data-kind="list">[List item] AMR-to-Text (Generation Task)</li>
+        <li data-kind="link">[Link] AMR-to-Text (Generation Task)</li>
+        <li data-kind="list">[List item] AMR for Non-English Languages</li>
+        <li data-kind="link">[Link] AMR for Non-English Languages</li>
+        <li data-kind="list">[List item] AMR Applications</li>
+        <li data-kind="link">[Link] AMR Applications</li>
+        <li data-kind="list">[List item] Conclusion: Then, Now, Future</li>
+        <li data-kind="link">[Link] Conclusion: Then, Now, Future</li>
+        <li data-kind="list">[List item] Resources and Tools</li>
+        <li data-kind="link">[Link] Resources and Tools</li>
+        <li data-kind="list">[List item] References (125)</li>
+        <li data-kind="link">[Link] References (125)</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 2] Abstract</li>
+        <li data-kind="text">[Paragraph] This paper presents a survey of Abstract Meaning Representation (AMR), a semantic representation framework that captures the meaning of sentences thro</li>
+        <li data-kind="text">[Paragraph] AIIR Lab, University of Southern Maine Portland Maine USA</li>
+        <li data-kind="text">[Paragraph] Behrooz Mansouri</li>
+        <li data-kind="heading">[Heading Level 2] Introduction</li>
+        <li data-kind="text">[Paragraph] Semantic representation refers to the structured modeling of natural language meaning, aiming to capture the underlying semantics of linguistic expres</li>
+        <li data-kind="link">[Link] 2</li>
+        <li data-kind="link">[Link] 83</li>
+        <li data-kind="link">[Link] 92</li>
+        <li data-kind="text">[Paragraph] Central to meaning representation is the concept of events, which serve as the primary units of semantic content. Events are typically expressed throu</li>
+        <li data-kind="text">[Paragraph] Meaning representations can be categorized as deep or shallow [ 92 ]. Shallow frameworks, such as Semantic Roles [ 34 ] and Universal Decompositional </li>
+        <li data-kind="link">[Link] 92</li>
+        <li data-kind="link">[Link] 34</li>
+        <li data-kind="link">[Link] 116</li>
+        <li data-kind="text">[Paragraph] Among the deep semantic frameworks, Abstract Meaning Representation (AMR) stands out for its ability to encode the meaning of an entire sentence in a </li>
+        <li data-kind="link">[Link] 53</li>
+        <li data-kind="link">[Link] 63</li>
+        <li data-kind="link">[Link] 7</li>
+        <li data-kind="text">[Paragraph] In this survey, we present an overview of Abstract Meaning Representation. We begin by introducing AMR and explaining its fundamental concepts and str</li>
+        <li data-kind="heading">[Heading Level 2] Abstract Meaning Representation</li>
+        <li data-kind="text">[Paragraph] Abstract Meaning Representation captures “who is doing what to whom” in a sentence. Each sentence is represented as a rooted, directed, acyclic graph </li>
+        <li data-kind="link">[Link] GitHub: amrisi/amr-guidelines/amr.md</li>
+        <li data-kind="link">[Link] 78</li>
+        <li data-kind="text">[Paragraph] PropBank is an important bridge between syntax (as represented in Treebanks) and semantics because it links verb predicates to their roles, enabling u</li>
+        <li data-kind="text">[Paragraph] Figure 1. Abstract Meaning Representation for five different input sentences (A) with the same semantics. (B) shows the AMR with PennMan notation and </li>
+        <li data-kind="text">[Paragraph] AMR represents sentences as graphs where nodes are concepts (actions, entities, etc.), and edges are relationships between those concepts. AMR also no</li>
+        <li data-kind="text">[Paragraph] The key features of AMR are:</li>
+        <li data-kind="list">[List item] Graph-Based Representation : AMR represents sentences as rooted, directed, acyclic graphs (DAGs). The graph nodes correspond to co</li>
+        <li data-kind="link">[Link] 38</li>
+        <li data-kind="list">[List item] Abstract : AMR abstracts away from the surface syntactic structure, meaning that sentences with different word orders or syntactic</li>
+        <li data-kind="list">[List item] Uniformity : AMR aims to provide a uniform, consistent semantic representation for different linguistic constructions. For example</li>
+        <li data-kind="heading">[Heading Level 3] What does an AMR Capture?</li>
+        <li data-kind="text">[Paragraph] Over time, AMR conventions and standards have been changed to include more linguistic phenomena and increase their application for downstream tasks. D</li>
+        <li data-kind="list">[List item] Frame Arguments : AMR uses PropBank framesets to represent the semantic roles of words in a sentence. For example, the frameset “d</li>
+        <li data-kind="list">[List item] General Semantic Relations : In addition to frame arguments, AMR uses nearly 100 general semantic relations to capture relationshi</li>
+        <li data-kind="list">[List item] Coreference : AMR represents coreference by reusing variables to refer to the same entity. In the example from Fig. example1, `the</li>
+        <li data-kind="list">[List item] Inverse Relations : AMR uses inverse relations, such as :arg0-of and :quant-of , to create rooted structures representing the focu</li>
+        <li data-kind="list">[List item] Modals and Negation : AMR represents negation with the :polarity relation and expresses modals with concepts.</li>
+        <li data-kind="list">[List item] Questions : AMR uses the concept amr-unknown to represent questions and the :mode relation to represent yes-no questions, imperati</li>
+        <li data-kind="list">[List item] Verbs and Nouns : AMR uses PropBank framesets to represent both verbs and nouns.</li>
+        <li data-kind="list">[List item] Adjectives and Prepositions : AMR uses a variety of mechanisms to represent adjectives and prepositions, including PropBank frames</li>
+        <li data-kind="list">[List item] Named Entities : AMR represents named entities with the :name relation and standardized forms for approximately 80 named-entity ty</li>
+        <li data-kind="list">[List item] Copula : AMR represents copulas using the :domain relation.</li>
+        <li data-kind="list">[List item] Reification : AMR allows relations to be treated as first-class concepts through a process called reification.</li>
+        <li data-kind="table">[Table &quot;Table 1. Linguistics aspects that cannot be captured by AMRs.&quot;: 9 rows, headers: Aspect | Example Sentence(s) | AMR | Verb Tense and Aspect | Syntactic Structure | Ambiguity]</li>
+        <li data-kind="table">[Table header] Aspect</li>
+        <li data-kind="table">[Table header] Example Sentence(s)</li>
+        <li data-kind="table">[Table header] AMR</li>
+        <li data-kind="table">[Table header] Verb Tense and Aspect</li>
+        <li data-kind="table">[Table cell] John eats &amp; John is eating</li>
+        <li data-kind="table">[Table cell] (e / eat-01 :arg0 (j / John))</li>
+        <li data-kind="table">[Table header] Syntactic Structure</li>
+        <li data-kind="table">[Table cell] The boy ate the apple &amp; The apple was eaten by the boy</li>
+        <li data-kind="table">[Table cell] (e / eat-01 :arg0 (b / boy) :arg1 (a / apple))</li>
+        <li data-kind="table">[Table header] Ambiguity</li>
+        <li data-kind="table">[Table cell] John saw the man with a telescope</li>
+        <li data-kind="table">[Table cell] (s / see-01 :arg0 (j / John) :arg1 (m / man) :manner (t / telescope))</li>
+        <li data-kind="table">[Table header] Word Order</li>
+        <li data-kind="table">[Table cell] Only John ate the apple &amp; John only ate the apple</li>
+        <li data-kind="table">[Table cell] (e / eat-01 :arg0 (j / John) :arg1 (a / apple))</li>
+        <li data-kind="table">[Table header] Figurative Language</li>
+        <li data-kind="table">[Table cell] Kick the bucket</li>
+        <li data-kind="table">[Table cell] (k / kick-01 :arg0 (p / person) :arg1 (b / bucket))</li>
+        <li data-kind="table">[Table header] Sentiment and Emotion</li>
+        <li data-kind="table">[Table cell] I am ecstatic &amp; I am happy</li>
+        <li data-kind="table">[Table cell] (h / happy-01 :arg0 (i / I))</li>
+        <li data-kind="table">[Table header] Intentionality vs. Factuality</li>
+        <li data-kind="table">[Table cell] He wants to go</li>
+        <li data-kind="table">[Table cell] (w / want-01 :ARG0 (h / he) :ARG1 (g / go-02 :ARG0 h))</li>
+        <li data-kind="table">[Table header] Semantic Variation</li>
+        <li data-kind="table">[Table cell] He was absent &amp; He was not present</li>
+        <li data-kind="table">[Table cell] (a / absent-01 :ARG1 (h / he)) (p / present-02 :polarity - :ARG1 (h / he))</li>
+        <li data-kind="text">[Paragraph] Although AMR is a strong suit for the mentioned list, there are some aspects that it cannot capture; this includes the following (with examples shown </li>
+        <li data-kind="list">[List item] Verb Tense and Aspect: AMR does not fully capture verb aspect (progressive, habitual, perfect) or nuanced tense distinctions beyon</li>
+        <li data-kind="list">[List item] Morphological Information: AMR ignores inflectional morphology such as plural vs. singular forms, verb conjugations, and gender ma</li>
+        <li data-kind="list">[List item] Syntactic Structure: AMR abstracts away from syntax, so it does not capture the detailed syntactic structure of sentences. For exa</li>
+        <li data-kind="list">[List item] Ambiguity: AMR generally represents only one interpretation of an ambiguous sentence, missing other valid meanings. For instance, </li>
+        <li data-kind="list">[List item] Word Order: AMR does not preserve word order, so it misses distinctions that rely on the order of words for meaning or emphasis. “</li>
+        <li data-kind="list">[List item] Figurative Language: AMR struggles with idioms and metaphors, often either representing them literally or abstracting them away wi</li>
+        <li data-kind="list">[List item] Sentiment and Emotion: AMR does not handle subtle emotional states or variations in the intensity of emotions well. It can capture</li>
+        <li data-kind="list">[List item] Intentionality vs. Factuality: AMRs will not distinguish between the real events that have occurred and intentions. For example, f</li>
+        <li data-kind="list">[List item] Semantic Variation: AMRs of two different sentences with the same semantic are not identical. For the sentences “He was absent” an</li>
+        <li data-kind="text">[Paragraph] Although AMR was initially designed only for the English language, later attempts were made to generate AMRs for other languages (see Section Section_</li>
+        <li data-kind="math">[Math Formula /AF] a equals b</li>
+        <li data-kind="link">[Link] 65</li>
+        <li data-kind="heading">[Heading Level 3] AMR Annotations</li>
+        <li data-kind="text">[Paragraph] The first foundational work that introduced annotation guidelines for AMR was introduced in 2013 [ 7 ]. This work defined the key principles of AMR; h</li>
+        <li data-kind="link">[Link] 7</li>
+        <li data-kind="math">[Math Formula /AF] tilde</li>
+        <li data-kind="text">[Paragraph] The LDC has released three versions of the AMR annotations, each consisting of thousands of English sentences annotated with AMRs, along with updates </li>
+        <li data-kind="list">[List item] LDC2014T12 ( LDC Catalog (LDC2014T12) ) (AMR 1.0) [ 79 ]: As a starting point, this dataset contains ∼ 13K English natural languag</li>
+        <li data-kind="link">[Link] LDC Catalog (LDC2014T12)</li>
+        <li data-kind="link">[Link] 79</li>
+        <li data-kind="math">[Math Formula /AF] tilde</li>
+        <li data-kind="list">[List item] LDC2017T10 ( LDC Catalog (LDC2017T10) ) (AMR 2.0) [ 80 ]: This version provides more precise and consistent guidelines for annotat</li>
+        <li data-kind="link">[Link] LDC Catalog (LDC2017T10)</li>
+        <li data-kind="link">[Link] 80</li>
+        <li data-kind="math">[Math Formula /AF] tilde</li>
+        <li data-kind="list">[List item] LDC2020T02 ( LDC Catalog (LDC2020T02) ) (AMR 3.0) [ 51 ]: This is the most comprehensive, with the largest number of sentences and</li>
+        <li data-kind="link">[Link] LDC Catalog (LDC2020T02)</li>
+        <li data-kind="link">[Link] 51</li>
+        <li data-kind="math">[Math Formula /AF] tilde</li>
+        <li data-kind="heading">[Heading Level 3] AMR Enrichment</li>
+        <li data-kind="text">[Paragraph] While AMR annotations have been updated throughout time, several approaches have been proposed to enrich the AMRs to cover more semantics and meaning.</li>
+        <li data-kind="link">[Link] 25</li>
+        <li data-kind="math">[Math Formula /AF] A cubed</li>
+        <li data-kind="link">[Link] 46</li>
+        <li data-kind="link">[Link] 117</li>
+        <li data-kind="text">[Paragraph] These graphs are enriched with additional data from the domain to use AMRs for domain-specific applications, mostly in a format similar to AMRs. One a</li>
+        <li data-kind="link">[Link] 13</li>
+        <li data-kind="link">[Link] 15</li>
+        <li data-kind="text">[Paragraph] Another alternative is to integrate other graphs into AMR and have a unified graph representation of input text with text of a specific domain. For in</li>
+        <li data-kind="link">[Link] 65</li>
+        <li data-kind="math">[Math Formula /AF] x to the n-th power plus y to the n-th power plus z to the n-th power</li>
+        <li data-kind="text">[Paragraph] Figure 2. MathAMR 10.1145/3511808.3557567</li>
+        <li data-kind="heading">[Heading Level 2] Text-to-AMR (Parsing Task)</li>
+        <li data-kind="text">[Paragraph] So far, we discussed what AMRs are and how they are annotated. A central challenge, however, is the automatic generation of AMRs for a large volume of</li>
+        <li data-kind="text">[Paragraph] Early AMR parsing approaches were predominantly alignment-based and employed transition systems to generate AMR graphs. With advancements in neural ne</li>
+        <li data-kind="heading">[Heading Level 3] Evaluation Metrics</li>
+        <li data-kind="text">[Paragraph] Evaluating the performance of AMR parsers is crucial for assessing their ability to generate AMR graphs from natural language text accurately. One of </li>
+        <li data-kind="link">[Link] 17</li>
+        <li data-kind="list">[List item] &lt; v 1 , r e l , v a l &gt; , where val represents a node value (e.g., (d,instance, chase-01))</li>
+        <li data-kind="math">[Math Formula /AF] is less than v sub 1 comma r e l comma v a l is greater than</li>
+        <li data-kind="list">[List item] &lt; v 1 , r e l , v 2 &gt; , where both v 1 , v 2 are variables (e.g., (d, ARG0, a))</li>
+        <li data-kind="math">[Math Formula /AF] is less than v sub 1 comma r e l comma v sub 2 is greater than</li>
+        <li data-kind="math">[Math Formula /AF] v sub 1</li>
+        <li data-kind="math">[Math Formula /AF] v sub 2</li>
+        <li data-kind="text">[Paragraph] While both precision and recall can be calculated using SMatch, most studies report the F1-score as the primary evaluation metric. To illustrate, Tabl</li>
+        <li data-kind="math">[Math Formula /AF] three fifths equals 0.6</li>
+        <li data-kind="math">[Math Formula /AF] three fifths equals 0.6</li>
+        <li data-kind="table">[Table &quot;Table 2. AMRs and Triples for a Gold sentence “The dog chased the ball”. The pre&quot;: 3 rows, headers: AMR | Triples | Gold Standard | Predicted | Gold Standard | Predicted]</li>
+        <li data-kind="table">[Table header] AMR</li>
+        <li data-kind="table">[Table header] Triples</li>
+        <li data-kind="table">[Table header] Gold Standard</li>
+        <li data-kind="table">[Table header] Predicted</li>
+        <li data-kind="table">[Table header] Gold Standard</li>
+        <li data-kind="table">[Table header] Predicted</li>
+        <li data-kind="table">[Table header] (d / chase-01 :ARG0 (a / dog) :ARG1 (b / ball))</li>
+        <li data-kind="table">[Table cell] (d / chase-01 :ARG0 (a / canine) :ARG1 (b / toy))</li>
+        <li data-kind="table">[Table cell] (d, instance, chase-01) (a, instance, dog), (b, instance, ball) (d, ARG0, a) (d, ARG1, b)</li>
+        <li data-kind="table">[Table cell] (d, instance, chase-01) (a, instance, canine) (b, instance, toy) (d, ARG0, a) (d, ARG1, b)</li>
+        <li data-kind="text">[Paragraph] While SMatch is commonly used in research, it exhibits several limitations. Its reliance on a greedy hill-climbing algorithm for one-to-one node mappi</li>
+        <li data-kind="link">[Link] 23</li>
+        <li data-kind="math">[Math Formula /AF] squared</li>
+        <li data-kind="link">[Link] 75</li>
+        <li data-kind="link">[Link] 73</li>
+        <li data-kind="math">[Math Formula /AF] squared</li>
+        <li data-kind="link">[Link] 3</li>
+        <li data-kind="text">[Paragraph] While SMatch and its variants are the most widely used metrics to evaluate AMR parsers, a set of alternative metrics has also been proposed. SemBlue [</li>
+        <li data-kind="link">[Link] 95</li>
+        <li data-kind="link">[Link] 75</li>
+        <li data-kind="link">[Link] 35</li>
+        <li data-kind="text">[Paragraph] Beyond string-based metrics, embedding models have also been explored for AMR parsing evaluation. Opitz et al. [ 74 ] utilized the Wasserstein-Weisfei</li>
+        <li data-kind="link">[Link] 74</li>
+        <li data-kind="math">[Math Formula /AF] sub theta</li>
+        <li data-kind="link">[Link] 94</li>
+        <li data-kind="text">[Paragraph] Figure 3. Transition-based and Alignment-based approaches for AMR Parsing. Transition-based methods incrementally generate AMRs through a sequence of </li>
+        <li data-kind="heading">[Heading Level 3] Then: Alignment and Transition-based Parsing</li>
+        <li data-kind="text">[Paragraph] In the early days of AMR parsing, alignment-based and transition-based approaches were the predominant strategies. Although these methods were initial</li>
+        <li data-kind="text">[Paragraph] JAMR [ 32 ] is widely recognized as the first AMR parser that operates in a two-stage pipeline. First, it maps the concepts in the sentence to concept</li>
+        <li data-kind="link">[Link] 32</li>
+        <li data-kind="text">[Paragraph] Early transition-based parsers initially constructed a dependency tree from the input text and then used a transition system to convert this tree into</li>
+        <li data-kind="link">[Link] 109</li>
+        <li data-kind="link">[Link] 23</li>
+        <li data-kind="text">[Paragraph] CAMR parser [ 108 ] is another transition-based approach to AMR parsing. However, unlike AMR-EAGER, CAMR operates by transforming a dependency parse t</li>
+        <li data-kind="link">[Link] 108</li>
+        <li data-kind="heading">[Heading Level 3] Now: Neural AMR Parsing and BART</li>
+        <li data-kind="text">[Paragraph] With the advances in neural network applications, AMR parsing has been explored using these models. Common approaches treat this task either as a sequ</li>
+        <li data-kind="text">[Paragraph] Peng et al. [ 84 ] were among the first to explore seq-to-seq models for AMR parsing. The architecture consists of an LSTM-based encoder-decoder frame</li>
+        <li data-kind="link">[Link] 84</li>
+        <li data-kind="link">[Link] 52</li>
+        <li data-kind="text">[Paragraph] Figure 4. Overview of current AMR parsing approaches. (A) Seq-to-seq models generate a linearized AMR, and (B) Graph prediction directly predicts AMR </li>
+        <li data-kind="text">[Paragraph] As with many other NLP tasks, the introduction of Transformers led to major improvements in AMR parsing, and transformer-based models have become the </li>
+        <li data-kind="link">[Link] 54</li>
+        <li data-kind="link">[Link] 9</li>
+        <li data-kind="link">[Link] 6</li>
+        <li data-kind="text">[Paragraph] AMR parsing can also be framed as a graph prediction task. The AMR-GP approach [ 60 ] jointly predicts both the concept nodes (representing entities a</li>
+        <li data-kind="link">[Link] 60</li>
+        <li data-kind="link">[Link] 121</li>
+        <li data-kind="text">[Paragraph] The final category of approaches for AMR parsing are hybrid models. Action-Pointer Transition (APT) parser [ 123 ] introduces an action-pointer mechan</li>
+        <li data-kind="link">[Link] 123</li>
+        <li data-kind="link">[Link] 124</li>
+        <li data-kind="heading">[Heading Level 3] Future: Large Language Model Parsers</li>
+        <li data-kind="text">[Paragraph] Given the success of large language models in various NLP tasks, researchers have begun investigating their ability to handle AMR parsing. Ettinger et</li>
+        <li data-kind="link">[Link] 27</li>
+        <li data-kind="text">[Paragraph] In addition to training models on (text, AMR) pairs, multitask training approaches are emerging. BiBL (Bidirectional Bayesian Learning) [ 18 ] is one </li>
+        <li data-kind="link">[Link] 18</li>
+        <li data-kind="link">[Link] 106</li>
+        <li data-kind="text">[Paragraph] Despite the progress in AMR parsing, the primary focus, along with the development of annotated corpora, has traditionally been at the sentence level.</li>
+        <li data-kind="link">[Link] 70</li>
+        <li data-kind="heading">[Heading Level 2] AMR-to-Text (Generation Task)</li>
+        <li data-kind="text">[Paragraph] While parsing text into AMR is one task, generating text from a given AMR has also been widely explored. This task benefits many downstream applicatio</li>
+        <li data-kind="text">[Paragraph] A key challenge is that AMR representations often omit certain linguistic aspects of the original text (see Table AMRMiss), therefore, regenerating a </li>
+        <li data-kind="link">[Link] 81</li>
+        <li data-kind="link">[Link] 85</li>
+        <li data-kind="link">[Link] 8</li>
+        <li data-kind="text">[Paragraph] Early approaches for AMR-to-text generation relied on rule-based and statistical methods. In the neural network era, two main architectures, seq-to-se</li>
+        <li data-kind="heading">[Heading Level 3] Then: Rule-based Generation</li>
+        <li data-kind="text">[Paragraph] Traditional approaches for AMR-to-text generation have primarily relied on statistical and rule-based methods. The first model proposed for this task </li>
+        <li data-kind="link">[Link] 31</li>
+        <li data-kind="text">[Paragraph] Figure 5. JAMR flanigan-etal-2016-generation</li>
+        <li data-kind="text">[Paragraph] Pourdamghani et al. [ 86 ] proposed an alternative approach that first linearizes the AMR graph into a flat structure and then employs a Phrase-Based </li>
+        <li data-kind="link">[Link] 86</li>
+        <li data-kind="text">[Paragraph] Building on these methods, Song et al. [ 97 ] introduced a heuristic extraction algorithm that learns synchronous node replacement grammar rules from </li>
+        <li data-kind="link">[Link] 97</li>
+        <li data-kind="heading">[Heading Level 3] Now: Neural Generation</li>
+        <li data-kind="text">[Paragraph] Similar to AMR parsing, recent approaches for AMR-to-text generation have shifted toward neural architectures, mainly adopting two paradigms: seq-to-s</li>
+        <li data-kind="text">[Paragraph] The NeuralAMR model [ 52 ] was among the first to apply a seq-to-seq framework to the generation task. This model uses a stacked-LSTM encoder–decoder </li>
+        <li data-kind="link">[Link] 52</li>
+        <li data-kind="text">[Paragraph] Building on this, the Structural Transformer model [ 125 ] introduced a structure-aware self-attention mechanism within the transformer framework. As </li>
+        <li data-kind="link">[Link] 125</li>
+        <li data-kind="link">[Link] 9</li>
+        <li data-kind="link">[Link] 18</li>
+        <li data-kind="link">[Link] 6</li>
+        <li data-kind="text">[Paragraph] Figure 6. Neural AMR-to-text generation approaches. The top section illustrates graph-to-seq models, where a graph encoder directly processes the AMR </li>
+        <li data-kind="text">[Paragraph] Alternatively, the generation task can be approached as graph-to-seq learning. One of the earliest models in this category is presented by Song et al.</li>
+        <li data-kind="link">[Link] 98</li>
+        <li data-kind="link">[Link] 110</li>
+        <li data-kind="heading">[Heading Level 3] Future: Mixed Seq/Graph-to-Seq</li>
+        <li data-kind="text">[Paragraph] Although current advanced large language models have not been fully investigated for AMR-to-text generation, early work such as GPT-Too [ 62 ] has exp</li>
+        <li data-kind="link">[Link] 62</li>
+        <li data-kind="text">[Paragraph] Recent research indicates that while seq-to-seq models with AMR linearization can produce strong results, there is still significant potential in expl</li>
+        <li data-kind="link">[Link] 41</li>
+        <li data-kind="link">[Link] 91</li>
+        <li data-kind="link">[Link] 68</li>
+        <li data-kind="text">[Paragraph] Previous research has shown that graph-based representations of AMRs generally outperform tree-based (ignoring reentrancies) and linearized representa</li>
+        <li data-kind="link">[Link] 22</li>
+        <li data-kind="link">[Link] 40</li>
+        <li data-kind="heading">[Heading Level 2] AMR for Non-English Languages</li>
+        <li data-kind="text">[Paragraph] Although AMR was originally developed for English, its design abstracts away from language-specific features such as word order, morphology, and funct</li>
+        <li data-kind="link">[Link] 7</li>
+        <li data-kind="link">[Link] 113</li>
+        <li data-kind="text">[Paragraph] A related task is cross-lingual AMR parsing , where a sentence in any language is converted into its corresponding English AMR graph (with nodes repre</li>
+        <li data-kind="link">[Link] 21</li>
+        <li data-kind="text">[Paragraph] Figure multilingual illustrates these common approaches. Some methods focus on language-specific annotation and parser development (e.g., training an </li>
+        <li data-kind="text">[Paragraph] Figure 7. AMR Parsing and AMR-to-text Generation Tasks for Non-English Languages. Approaches shown are: (A) direct AMR parsing using target-language a</li>
+        <li data-kind="heading">[Heading Level 3] Then: Exploring Feasibility</li>
+        <li data-kind="text">[Paragraph] One of the first studies to explore the compatibility of non-English AMRs with English AMRs examined 100 Chinese and Czech sentences and their corresp</li>
+        <li data-kind="link">[Link] 120</li>
+        <li data-kind="link">[Link] 105</li>
+        <li data-kind="text">[Paragraph] Building on these early efforts, researchers turned to leveraging literary texts to construct non-English AMR corpora. For instance, since one of the </li>
+        <li data-kind="link">[Link] 55</li>
+        <li data-kind="text">[Paragraph] Later studies further explored the feasibility of AMR annotation for additional languages. In one study, 100 sentences were manually annotated for Tur</li>
+        <li data-kind="link">[Link] 4</li>
+        <li data-kind="heading">[Heading Level 3] Now: Annotation Guidelines and Parsers</li>
+        <li data-kind="text">[Paragraph] Efforts to develop annotation guidelines for AMR have extended to several non-English languages [ 66 , 4 , 19 , 39 ]. The primary approach involves ad</li>
+        <li data-kind="link">[Link] 66</li>
+        <li data-kind="link">[Link] 4</li>
+        <li data-kind="link">[Link] 19</li>
+        <li data-kind="link">[Link] 39</li>
+        <li data-kind="link">[Link] 66</li>
+        <li data-kind="link">[Link] 20</li>
+        <li data-kind="text">[Paragraph] Recent advancements in multilingual AMR parsing and AMR-to-text generation have moved beyond language-specific manual annotations. Modern models lever</li>
+        <li data-kind="text">[Paragraph] For instance, while Damonte and Cohen [ 21 ] utilized alignment for cross-lingual AMR parsing, XL-AMR [ 11 ] enables AMR parsing across different lang</li>
+        <li data-kind="link">[Link] 21</li>
+        <li data-kind="link">[Link] 11</li>
+        <li data-kind="link">[Link] 103</li>
+        <li data-kind="text">[Paragraph] XAMR [ 16 ] proposed a multilingual AMR parser designed to work across all languages without requiring explicit word-to-node alignments. This approach</li>
+        <li data-kind="link">[Link] 16</li>
+        <li data-kind="text">[Paragraph] Multilingual AMR-to-text generation has also been explored. In this task, the goal is to generate text in languages other than English from an AMR. Fa</li>
+        <li data-kind="link">[Link] 28</li>
+        <li data-kind="link">[Link] 118</li>
+        <li data-kind="heading">[Heading Level 3] Future: Expanding AMR Corpora and Advancing Multilingual Parsers</li>
+        <li data-kind="text">[Paragraph] Efforts to develop AMR corpora for non-English languages are ongoing. For example, DeAMR [ 77 ] is an annotated corpus for German created by adapting </li>
+        <li data-kind="link">[Link] 77</li>
+        <li data-kind="link">[Link] 102</li>
+        <li data-kind="link">[Link] 89</li>
+        <li data-kind="link">[Link] 30</li>
+        <li data-kind="text">[Paragraph] The assessment of AMRs in other languages is also gaining attention. Wein and Schneider [ 114 ] investigate the applicability of AMRs in cross-lingual</li>
+        <li data-kind="link">[Link] 114</li>
+        <li data-kind="text">[Paragraph] AMR parsing and generation for non-English languages, especially low-resource ones, remain active research areas with new approaches emerging. Meta-XM</li>
+        <li data-kind="link">[Link] 48</li>
+        <li data-kind="link">[Link] 101</li>
+        <li data-kind="text">[Paragraph] Martinez and Parmentier [ 99 ] propose two efficient techniques to improve AMR-to-text generation for both high-resource and low-resource languages. T</li>
+        <li data-kind="link">[Link] 99</li>
+        <li data-kind="text">[Paragraph] Overall, future trends in non-English AMR research are likely to focus on expanding large and diverse multilingual AMR corpora, especially for low-res</li>
+        <li data-kind="heading">[Heading Level 2] AMR Applications</li>
+        <li data-kind="text">[Paragraph] AMRs are used in a wide range of natural language processing tasks. These tasks can be broadly categorized into text-to-text generation, text classifi</li>
+        <li data-kind="heading">[Heading Level 3] Text-to-Text Generation</li>
+        <li data-kind="text">[Paragraph] Several natural language processing tasks involve transforming input text into output text, such as summarization and machine translation. AMR has bee</li>
+        <li data-kind="text">[Paragraph] Summarization. The application of AMRs for summarization began with abstractive summarization, where the goal is to generate summaries by rephrasing t</li>
+        <li data-kind="link">[Link] 59</li>
+        <li data-kind="link">[Link] 58</li>
+        <li data-kind="text">[Paragraph] Figure 8. Application of AMR for summarization (Adapted from Liu et al liu-etal-2015-toward</li>
+        <li data-kind="text">[Paragraph] Despite the progress made, early work on summarization faced challenges in generating fluent language from AMRs, often producing outputs that resemble</li>
+        <li data-kind="link">[Link] 37</li>
+        <li data-kind="text">[Paragraph] AMRs have also been explored for extractive summarization, which aims to retain all critical information by directly selecting salient portions of the</li>
+        <li data-kind="link">[Link] 67</li>
+        <li data-kind="text">[Paragraph] AMRs are particularly useful for handling complex entity interactions, such as in TV series transcripts. AMRTVSumm [ 42 ] leverages AMRs to represent </li>
+        <li data-kind="link">[Link] 42</li>
+        <li data-kind="link">[Link] 5</li>
+        <li data-kind="text">[Paragraph] Machine Translation. Defined as the task of converting source text into a target language, machine translation has also benefited from AMR-based appro</li>
+        <li data-kind="link">[Link] 96</li>
+        <li data-kind="link">[Link] 72</li>
+        <li data-kind="text">[Paragraph] AMR-NMT [ 56 ] integrates AMRs into the transformer architecture for neural machine translation. The proposed model combines a transformer with a hete</li>
+        <li data-kind="link">[Link] 56</li>
+        <li data-kind="text">[Paragraph] A novel application of AMRs in machine translation was explored by Wein et al. [ 115 ] in the context of translationese reduction. The term “translati</li>
+        <li data-kind="link">[Link] 115</li>
+        <li data-kind="heading">[Heading Level 3] Text Classification</li>
+        <li data-kind="text">[Paragraph] Text classification involves assigning categories to textual data, supporting tasks such as sentiment analysis, paraphrase detection, and fake news de</li>
+        <li data-kind="link">[Link] 36</li>
+        <li data-kind="link">[Link] 26</li>
+        <li data-kind="text">[Paragraph] Figure 9. Application of AMR for text classification. The input text is parsed to generate the AMR. Features from AMR can be derived from linearizatio</li>
+        <li data-kind="text">[Paragraph] For sentiment analysis, the AMR-based Path Aggregation Relational Network (APARN) [ 61 ] model investigates replacing dependency trees with AMRs. In t</li>
+        <li data-kind="link">[Link] 61</li>
+        <li data-kind="link">[Link] 10</li>
+        <li data-kind="link">[Link] 12</li>
+        <li data-kind="text">[Paragraph] AMRs also serve as a suitable representation for Natural Language Inference (NLI), the task of determining whether a given premise entails, contradict</li>
+        <li data-kind="link">[Link] 76</li>
+        <li data-kind="text">[Paragraph] Another task where AMRs are beneficial is paraphrase detection, deciding whether two sentences are paraphrases of each other. Issa et al. [ 44 ] explo</li>
+        <li data-kind="link">[Link] 44</li>
+        <li data-kind="text">[Paragraph] To build paraphrase dataset, the PARAAMR [ 43 ] leverages AMR-to-text generation to generate syntactically diverse paraphrases. Traditional methods of</li>
+        <li data-kind="link">[Link] 43</li>
+        <li data-kind="link">[Link] 100</li>
+        <li data-kind="text">[Paragraph] A recent similar application to paraphrase detection was used in DART model [ 82 ] to detect AI-generated text. The core idea is that rephrasing a tex</li>
+        <li data-kind="link">[Link] 82</li>
+        <li data-kind="heading">[Heading Level 3] Information Extraction</li>
+        <li data-kind="text">[Paragraph] Information Extraction (IE) aims to extract structured information from unstructured text, but traditional methods often struggle to capture deep sema</li>
+        <li data-kind="link">[Link] 57</li>
+        <li data-kind="text">[Paragraph] The TSAR (Two-Stream Abstract meaning Representation) [ 119 ] model presents a novel approach to improve the extraction of event arguments from docume</li>
+        <li data-kind="link">[Link] 119</li>
+        <li data-kind="text">[Paragraph] AMRs are also used for the identification of biomedical events, defined as the automatic identification and classification of specific biological even</li>
+        <li data-kind="link">[Link] 50</li>
+        <li data-kind="link">[Link] 88</li>
+        <li data-kind="link">[Link] 122</li>
+        <li data-kind="text">[Paragraph] Another similar application is drug-drug interactions (DDI). DDI studies evaluate how the presence of one drug alters the effects of another. Wang et </li>
+        <li data-kind="link">[Link] 112</li>
+        <li data-kind="heading">[Heading Level 3] Information Seeking</li>
+        <li data-kind="text">[Paragraph] AMR is effective for information retrieval and question answering because it captures the underlying semantic structure of sentences, enabling a deepe</li>
+        <li data-kind="link">[Link] 14</li>
+        <li data-kind="text">[Paragraph] MathAMR [ 65 ] integrates mathematical formula representations with AMRs for the contextualized formula search, forming a unified search representatio</li>
+        <li data-kind="link">[Link] 65</li>
+        <li data-kind="link">[Link] 90</li>
+        <li data-kind="text">[Paragraph] AMRs have also been explored for semantic information retrieval in the domain of remote sensing and image exploitation [ 69 ]. The authors adapted and</li>
+        <li data-kind="link">[Link] 69</li>
+        <li data-kind="text">[Paragraph] AMRs are further explored for question answering. A special node, `amr-unknown,&#39; is used in place of the answer to the question, making this represent</li>
+        <li data-kind="text">[Paragraph] Figure 10. Application of AMR for Question-Answering. The AMR on the left corresponds to the question `Who directed The Godfather movie?&#39; and the AMR </li>
+        <li data-kind="text">[Paragraph] Building on these capabilities, Neuro-Symbolic Question Answering (NSQA) [ 49 ] uses AMRs to improve question understanding and logical query formatio</li>
+        <li data-kind="link">[Link] 49</li>
+        <li data-kind="link">[Link] 24</li>
+        <li data-kind="heading">[Heading Level 3] Other Applications</li>
+        <li data-kind="text">[Paragraph] While we have explored some of the common downstream applications of AMRs, their utility extends to many other areas. These include tasks such as fact</li>
+        <li data-kind="link">[Link] 45</li>
+        <li data-kind="link">[Link] 87</li>
+        <li data-kind="link">[Link] 107</li>
+        <li data-kind="link">[Link] 64</li>
+        <li data-kind="link">[Link] 93</li>
+        <li data-kind="text">[Paragraph] Another generative data augmentation methodology, ABEX [ 33 ], focuses on enhancing low-resource Natural Language Understanding (NLU) tasks. ABEX empl</li>
+        <li data-kind="link">[Link] 33</li>
+        <li data-kind="text">[Paragraph] AMRs are also used for image-text processing, particularly for tasks like dense image captioning. Dense captioning involves generating multiple textua</li>
+        <li data-kind="link">[Link] 71</li>
+        <li data-kind="link">[Link] 47</li>
+        <li data-kind="text">[Paragraph] For visual scene understanding, Meta-AMR graphs [ 1 ] address the limitations of traditional scene graphs (SGs). Scene graphs abstract visual inputs i</li>
+        <li data-kind="link">[Link] 1</li>
+        <li data-kind="heading">[Heading Level 2] Conclusion: Then, Now, Future</li>
+        <li data-kind="text">[Paragraph] This survey explored Abstract Meaning Representation (AMR), its intended use, and its applications in natural language processing tasks. AMR serves as</li>
+        <li data-kind="text">[Paragraph] AMRs have continued to evolve over time, with various extensions and enrichment strategies being introduced. One notable extension is Uniform Meaning </li>
+        <li data-kind="link">[Link] 104</li>
+        <li data-kind="text">[Paragraph] Text generation from AMRs is another domain of active research discussed in this survey. This task focuses on generating corresponding text from an AM</li>
+        <li data-kind="text">[Paragraph] Finally, we explored various downstream applications of AMRs, including text-to-text generation, text classification, information extraction, informat</li>
+        <li data-kind="text">[Paragraph] Looking ahead, AMRs are likely to find novel applications in tasks such as fairness, visual question-answering, and story generation. By abstracting a</li>
+        <li data-kind="heading">[Heading Level 2] Resources and Tools</li>
+        <li data-kind="text">[Paragraph] Table resources provides a list of AMR resources and tools.</li>
+        <li data-kind="table">[Table &quot;Table 3. Selected Papers and Resources for Abstract Meaning Representation.&quot;: 55 rows, headers: Model | Application | Link | Year | Parsers and Generators | JAMR [ 32 ]]</li>
+        <li data-kind="table">[Table header] Model</li>
+        <li data-kind="table">[Table header] Application</li>
+        <li data-kind="table">[Table header] Link</li>
+        <li data-kind="table">[Table header] Year</li>
+        <li data-kind="table">[Table header] Parsers and Generators</li>
+        <li data-kind="table">[Table header] JAMR [ 32 ]</li>
+        <li data-kind="link">[Link] 32</li>
+        <li data-kind="table">[Table cell] Parser, Generator</li>
+        <li data-kind="table">[Table cell] GitHub: jflanigan/jamr</li>
+        <li data-kind="link">[Link] GitHub: jflanigan/jamr</li>
+        <li data-kind="table">[Table cell] 2014</li>
+        <li data-kind="table">[Table header] CAMR [ 108 ]</li>
+        <li data-kind="link">[Link] 108</li>
+        <li data-kind="table">[Table cell] Parser, Generator</li>
+        <li data-kind="table">[Table cell] GitHub: c-amr/camr</li>
+        <li data-kind="link">[Link] GitHub: c-amr/camr</li>
+        <li data-kind="table">[Table cell] 2016</li>
+        <li data-kind="table">[Table header] AMR-Eager [ 23 ]</li>
+        <li data-kind="link">[Link] 23</li>
+        <li data-kind="table">[Table cell] Parser-Multilingual, Generator</li>
+        <li data-kind="table">[Table cell] GitHub: mdtux89/amr-eager</li>
+        <li data-kind="link">[Link] GitHub: mdtux89/amr-eager</li>
+        <li data-kind="table">[Table cell] 2017</li>
+        <li data-kind="table">[Table header] NeuralAMR [ 52 ]</li>
+        <li data-kind="link">[Link] 52</li>
+        <li data-kind="table">[Table cell] Parser, Generator</li>
+        <li data-kind="table">[Table cell] GitHub: sinantie/NeuralAmr</li>
+        <li data-kind="link">[Link] GitHub: sinantie/NeuralAmr</li>
+        <li data-kind="table">[Table cell] 2017</li>
+        <li data-kind="table">[Table header] AMR-GP [ 60 ]</li>
+        <li data-kind="link">[Link] 60</li>
+        <li data-kind="table">[Table cell] Parser</li>
+        <li data-kind="table">[Table cell] GitHub: ChunchuanLv/AMR_AS_GRAPH_PREDICTION</li>
+        <li data-kind="link">[Link] GitHub: ChunchuanLv/AMR_AS_GRAPH_PREDICTION</li>
+        <li data-kind="table">[Table cell] 2018</li>
+        <li data-kind="table">[Table header] Graph-to-sequence [ 98 ]</li>
+        <li data-kind="link">[Link] 98</li>
+        <li data-kind="table">[Table cell] Generator</li>
+        <li data-kind="table">[Table cell] GitHub: freesunshine0316/neural-graph-to-seq-mp</li>
+        <li data-kind="link">[Link] GitHub: freesunshine0316/neural-graph-to-seq-mp</li>
+        <li data-kind="table">[Table cell] 2018</li>
+        <li data-kind="table">[Table header] Structural Transformer [ 125 ]</li>
+        <li data-kind="link">[Link] 125</li>
+        <li data-kind="table">[Table cell] Generator</li>
+        <li data-kind="table">[Table cell] GitHub: Amazing-J/structural-transformer</li>
+        <li data-kind="link">[Link] GitHub: Amazing-J/structural-transformer</li>
+        <li data-kind="table">[Table cell] 2019</li>
+        <li data-kind="table">[Table header] STOG [ 121 ]</li>
+        <li data-kind="link">[Link] 121</li>
+        <li data-kind="table">[Table cell] Parser</li>
+        <li data-kind="table">[Table cell] GitHub: sheng-z/stog</li>
+        <li data-kind="link">[Link] GitHub: sheng-z/stog</li>
+        <li data-kind="table">[Table cell] 2019</li>
+        <li data-kind="table">[Table header] GraphTransformer [ 110 ]</li>
+        <li data-kind="link">[Link] 110</li>
+        <li data-kind="table">[Table cell] Generator</li>
+        <li data-kind="table">[Table cell] GitHub: sodawater/GraphTransformer</li>
+        <li data-kind="link">[Link] GitHub: sodawater/GraphTransformer</li>
+        <li data-kind="table">[Table cell] 2020</li>
+        <li data-kind="table">[Table header] Graph Reconstruction [ 111 ]</li>
+        <li data-kind="link">[Link] 111</li>
+        <li data-kind="table">[Table cell] Generator</li>
+        <li data-kind="table">[Table cell] GitHub: sodawater/graph-reconstruction-amr2text</li>
+        <li data-kind="link">[Link] GitHub: sodawater/graph-reconstruction-amr2text</li>
+        <li data-kind="table">[Table cell] 2020</li>
+        <li data-kind="table">[Table header] GPT-too [ 62 ]</li>
+        <li data-kind="link">[Link] 62</li>
+        <li data-kind="table">[Table cell] Generator</li>
+        <li data-kind="table">[Table cell] GitHub: IBM/GPT-too-AMR2text</li>
+        <li data-kind="link">[Link] GitHub: IBM/GPT-too-AMR2text</li>
+        <li data-kind="table">[Table cell] 2020</li>
+        <li data-kind="table">[Table header] XLPT-AMR [ 118 ]</li>
+        <li data-kind="link">[Link] 118</li>
+        <li data-kind="table">[Table cell] Parser, Generator-Multilingual</li>
+        <li data-kind="table">[Table cell] GitHub: xdqkid/XLPT-AMR</li>
+        <li data-kind="link">[Link] GitHub: xdqkid/XLPT-AMR</li>
+        <li data-kind="table">[Table cell] 2021</li>
+        <li data-kind="table">[Table header] XAMR [ 16 ]</li>
+        <li data-kind="link">[Link] 16</li>
+        <li data-kind="table">[Table cell] Parser-Multilingual</li>
+        <li data-kind="table">[Table cell] GitHub: jcyk/XAMR</li>
+        <li data-kind="link">[Link] GitHub: jcyk/XAMR</li>
+        <li data-kind="table">[Table cell] 2021</li>
+        <li data-kind="table">[Table header] APT [ 123 ]</li>
+        <li data-kind="link">[Link] 123</li>
+        <li data-kind="table">[Table cell] Parser</li>
+        <li data-kind="table">[Table cell] GitHub: IBM/transition-amr-parser</li>
+        <li data-kind="link">[Link] GitHub: IBM/transition-amr-parser</li>
+        <li data-kind="table">[Table cell] 2021</li>
+        <li data-kind="table">[Table header] SPRING [ 9 ]</li>
+        <li data-kind="link">[Link] 9</li>
+        <li data-kind="table">[Table cell] Parser, Generator</li>
+        <li data-kind="table">[Table cell] GitHub: SapienzaNLP/spring</li>
+        <li data-kind="link">[Link] GitHub: SapienzaNLP/spring</li>
+        <li data-kind="table">[Table cell] 2021</li>
+        <li data-kind="table">[Table header] StructAdapt [ 91 ]</li>
+        <li data-kind="link">[Link] 91</li>
+        <li data-kind="table">[Table cell] Generator</li>
+        <li data-kind="table">[Table cell] GitHub: UKPLab/StructAdapt</li>
+        <li data-kind="link">[Link] GitHub: UKPLab/StructAdapt</li>
+        <li data-kind="table">[Table cell] 2021</li>
+        <li data-kind="table">[Table header] AMRBART [ 6 ]</li>
+        <li data-kind="link">[Link] 6</li>
+        <li data-kind="table">[Table cell] Parser, Generator</li>
+        <li data-kind="table">[Table cell] GitHub: goodbai-nlp/AMRBART</li>
+        <li data-kind="link">[Link] GitHub: goodbai-nlp/AMRBART</li>
+        <li data-kind="table">[Table cell] 2022</li>
+        <li data-kind="table">[Table header] BiBL [ 18 ]</li>
+        <li data-kind="link">[Link] 18</li>
+        <li data-kind="table">[Table cell] Parser, Generator</li>
+        <li data-kind="table">[Table cell] GitHub: KHAKhazeus/BiBL</li>
+        <li data-kind="link">[Link] GitHub: KHAKhazeus/BiBL</li>
+        <li data-kind="table">[Table cell] 2022</li>
+        <li data-kind="table">[Table header] XL-AMR [ 11 ]</li>
+        <li data-kind="link">[Link] 11</li>
+        <li data-kind="table">[Table cell] Parser-Multilingual</li>
+        <li data-kind="table">[Table cell] GitHub: SapienzaNLP/xl-amr</li>
+        <li data-kind="link">[Link] GitHub: SapienzaNLP/xl-amr</li>
+        <li data-kind="table">[Table cell] 2022</li>
+        <li data-kind="table">[Table header] EnrichedAMR [ 46 ]</li>
+        <li data-kind="link">[Link] 46</li>
+        <li data-kind="table">[Table cell] Enrichment</li>
+        <li data-kind="table">[Table cell] GitHub: emorynlp/EnrichedAMR</li>
+        <li data-kind="link">[Link] GitHub: emorynlp/EnrichedAMR</li>
+        <li data-kind="table">[Table cell] 2022</li>
+        <li data-kind="table">[Table header] LeaKDistill [ 106 ]</li>
+        <li data-kind="link">[Link] 106</li>
+        <li data-kind="table">[Table cell] Parsing</li>
+        <li data-kind="table">[Table cell] GitHub: sapienzanlp/LeakDistill</li>
+        <li data-kind="link">[Link] GitHub: sapienzanlp/LeakDistill</li>
+        <li data-kind="table">[Table cell] 2023</li>
+        <li data-kind="table">[Table header] Meta-XMAR [ 48 ]</li>
+        <li data-kind="link">[Link] 48</li>
+        <li data-kind="table">[Table cell] Parser-Multilingual</li>
+        <li data-kind="table">[Table cell] GitHub: Emvista/Meta-XAMR-2024</li>
+        <li data-kind="link">[Link] GitHub: Emvista/Meta-XAMR-2024</li>
+        <li data-kind="table">[Table cell] 2024</li>
+        <li data-kind="table">[Table header] Evaluation Tools</li>
+        <li data-kind="table">[Table header] SMatch [ 17 ]</li>
+        <li data-kind="link">[Link] 17</li>
+        <li data-kind="table">[Table cell] Evaluation</li>
+        <li data-kind="table">[Table cell] GitHub: snowblink14/SMatch</li>
+        <li data-kind="link">[Link] GitHub: snowblink14/SMatch</li>
+        <li data-kind="table">[Table cell] 2013</li>
+        <li data-kind="table">[Table header] SemBlue [ 95 ]</li>
+        <li data-kind="link">[Link] 95</li>
+        <li data-kind="table">[Table cell] Evaluation</li>
+        <li data-kind="table">[Table cell] GitHub: freesunshine0316/sembleu</li>
+        <li data-kind="link">[Link] GitHub: freesunshine0316/sembleu</li>
+        <li data-kind="table">[Table cell] 2019</li>
+        <li data-kind="table">[Table header] SEMA [ 3 ]</li>
+        <li data-kind="link">[Link] 3</li>
+        <li data-kind="table">[Table cell] Evaluation</li>
+        <li data-kind="table">[Table cell] GitHub: rafaelanchieta/sema</li>
+        <li data-kind="link">[Link] GitHub: rafaelanchieta/sema</li>
+        <li data-kind="table">[Table cell] 2019</li>
+        <li data-kind="table">[Table header] S 2 match [ 75 ]</li>
+        <li data-kind="math">[Math Formula /AF] squared</li>
+        <li data-kind="link">[Link] 75</li>
+        <li data-kind="table">[Table cell] Evaluation</li>
+        <li data-kind="table">[Table cell] GitHub: Heidelberg-NLP/amr-metric-suite</li>
+        <li data-kind="link">[Link] GitHub: Heidelberg-NLP/amr-metric-suite</li>
+        <li data-kind="table">[Table cell] 2020</li>
+        <li data-kind="table">[Table header] (WWLK) [ 74 ]</li>
+        <li data-kind="link">[Link] 74</li>
+        <li data-kind="table">[Table cell] Evaluation</li>
+        <li data-kind="table">[Table cell] GitHub: Heidelberg-NLP/weisfeiler-leman-bamboo</li>
+        <li data-kind="link">[Link] GitHub: Heidelberg-NLP/weisfeiler-leman-bamboo</li>
+        <li data-kind="table">[Table cell] 2021</li>
+        <li data-kind="table">[Table header] XS 2 match [ 29 ]</li>
+        <li data-kind="math">[Math Formula /AF] squared</li>
+        <li data-kind="link">[Link] 29</li>
+        <li data-kind="table">[Table cell] Evaluation-Multilingual</li>
+        <li data-kind="table">[Table cell] GitHub: shirawein/Crossling-AMR-Eval</li>
+        <li data-kind="link">[Link] GitHub: shirawein/Crossling-AMR-Eval</li>
+        <li data-kind="table">[Table cell] 2022</li>
+        <li data-kind="table">[Table header] SMatch++ [ 73 ]</li>
+        <li data-kind="link">[Link] 73</li>
+        <li data-kind="table">[Table cell] Evaluation</li>
+        <li data-kind="table">[Table cell] GitHub: flipz357/SMatchpp</li>
+        <li data-kind="link">[Link] GitHub: flipz357/SMatchpp</li>
+        <li data-kind="table">[Table cell] 2023</li>
+        <li data-kind="table">[Table header] AMRSim [ 94 ]</li>
+        <li data-kind="link">[Link] 94</li>
+        <li data-kind="table">[Table cell] Evaluation</li>
+        <li data-kind="table">[Table cell] GitHub: zzshou/AMRSim</li>
+        <li data-kind="link">[Link] GitHub: zzshou/AMRSim</li>
+        <li data-kind="table">[Table cell] 2023</li>
+        <li data-kind="table">[Table header] GrAPES [ 35 ]</li>
+        <li data-kind="link">[Link] 35</li>
+        <li data-kind="table">[Table cell] Evaluation</li>
+        <li data-kind="table">[Table cell] GitHub: jgroschwitz/GrAPES</li>
+        <li data-kind="link">[Link] GitHub: jgroschwitz/GrAPES</li>
+        <li data-kind="table">[Table cell] 2023</li>
+        <li data-kind="table">[Table header] Corpus</li>
+        <li data-kind="table">[Table header] AMR 1.0 [ 79 ]</li>
+        <li data-kind="link">[Link] 79</li>
+        <li data-kind="table">[Table cell] Corpus</li>
+        <li data-kind="table">[Table cell] LDC Catalog (LDC2014T12)</li>
+        <li data-kind="link">[Link] LDC Catalog (LDC2014T12)</li>
+        <li data-kind="table">[Table cell] 2014</li>
+        <li data-kind="table">[Table header] AMR 2.0 [ 80 ]</li>
+        <li data-kind="link">[Link] 80</li>
+        <li data-kind="table">[Table cell] Corpus</li>
+        <li data-kind="table">[Table cell] LDC Catalog (LDC2017T10)</li>
+        <li data-kind="link">[Link] LDC Catalog (LDC2017T10)</li>
+        <li data-kind="table">[Table cell] 2017</li>
+        <li data-kind="table">[Table header] AMR 3.0 [ 51 ]</li>
+        <li data-kind="link">[Link] 51</li>
+        <li data-kind="table">[Table cell] Corpus</li>
+        <li data-kind="table">[Table cell] LDC Catalog (LDC2020T02)</li>
+        <li data-kind="link">[Link] LDC Catalog (LDC2020T02)</li>
+        <li data-kind="table">[Table cell] 2020</li>
+        <li data-kind="table">[Table header] CHAMR [ 55 ]</li>
+        <li data-kind="link">[Link] 55</li>
+        <li data-kind="table">[Table cell] Corpus-Chinese</li>
+        <li data-kind="table">[Table cell] cs.brandeis.edu (camr.html)</li>
+        <li data-kind="link">[Link] cs.brandeis.edu (camr.html)</li>
+        <li data-kind="table">[Table cell] 2016</li>
+        <li data-kind="table">[Table header] AMR 2.0 - 4 translation [ 20 ]</li>
+        <li data-kind="link">[Link] 20</li>
+        <li data-kind="table">[Table cell] Corpus-Multilingual</li>
+        <li data-kind="table">[Table cell] hdl.handle.net (5OU0AQ)</li>
+        <li data-kind="link">[Link] hdl.handle.net (5OU0AQ)</li>
+        <li data-kind="table">[Table cell] 2022</li>
+        <li data-kind="table">[Table header] MASSIVE-AMR [ 89 ]</li>
+        <li data-kind="link">[Link] 89</li>
+        <li data-kind="table">[Table cell] Corpus-Multilingual</li>
+        <li data-kind="table">[Table cell] GitHub: amazon-science/MASSIVE-AMR</li>
+        <li data-kind="link">[Link] GitHub: amazon-science/MASSIVE-AMR</li>
+        <li data-kind="table">[Table cell] 2024</li>
+        <li data-kind="table">[Table header] DeAMR [ 77 ]</li>
+        <li data-kind="link">[Link] 77</li>
+        <li data-kind="table">[Table cell] Corpus-German</li>
+        <li data-kind="table">[Table cell] GitHub: chriott/DeAMR</li>
+        <li data-kind="link">[Link] GitHub: chriott/DeAMR</li>
+        <li data-kind="table">[Table cell] 2024</li>
+        <li data-kind="table">[Table header] Applications</li>
+        <li data-kind="table">[Table header] SemanticSummarizer [ 59 ]</li>
+        <li data-kind="link">[Link] 59</li>
+        <li data-kind="table">[Table cell] Summarization</li>
+        <li data-kind="table">[Table cell] GitHub: summarization/semantic_summ</li>
+        <li data-kind="link">[Link] GitHub: summarization/semantic_summ</li>
+        <li data-kind="table">[Table cell] 2015</li>
+        <li data-kind="table">[Table header] AMR2Text-Summarizer [ 37 ]</li>
+        <li data-kind="link">[Link] 37</li>
+        <li data-kind="table">[Table cell] Summarization</li>
+        <li data-kind="table">[Table cell] GitHub: sheffieldnlp/AMR2Text-summ</li>
+        <li data-kind="link">[Link] GitHub: sheffieldnlp/AMR2Text-summ</li>
+        <li data-kind="table">[Table cell] 2018</li>
+        <li data-kind="table">[Table header] TSAR [ 119 ]</li>
+        <li data-kind="link">[Link] 119</li>
+        <li data-kind="table">[Table cell] Event Detection</li>
+        <li data-kind="table">[Table cell] GitHub: PKUnlp-icler/TSAR</li>
+        <li data-kind="link">[Link] GitHub: PKUnlp-icler/TSAR</li>
+        <li data-kind="table">[Table cell] 2022</li>
+        <li data-kind="table">[Table header] Knowledge-AMR [ 122 ]</li>
+        <li data-kind="link">[Link] 122</li>
+        <li data-kind="table">[Table cell] Information Extraction</li>
+        <li data-kind="table">[Table cell] GitHub: zhangzx-uiuc/Knowledge-AMR</li>
+        <li data-kind="link">[Link] GitHub: zhangzx-uiuc/Knowledge-AMR</li>
+        <li data-kind="table">[Table cell] 2021</li>
+        <li data-kind="table">[Table header] Densecap-amr [ 71 ]</li>
+        <li data-kind="link">[Link] 71</li>
+        <li data-kind="table">[Table cell] Dense Captioning</li>
+        <li data-kind="table">[Table cell] GitHub: LALIC-UFSCar/densecap-amr</li>
+        <li data-kind="link">[Link] GitHub: LALIC-UFSCar/densecap-amr</li>
+        <li data-kind="table">[Table cell] 2020</li>
+        <li data-kind="table">[Table header] APARN [ 61 ]</li>
+        <li data-kind="link">[Link] 61</li>
+        <li data-kind="table">[Table cell] Sentiment Analysis</li>
+        <li data-kind="table">[Table cell] GitHub: THU-BPM/APARN</li>
+        <li data-kind="link">[Link] GitHub: THU-BPM/APARN</li>
+        <li data-kind="table">[Table cell] 2023</li>
+        <li data-kind="table">[Table header] AMR4NLI [ 76 ]</li>
+        <li data-kind="link">[Link] 76</li>
+        <li data-kind="table">[Table cell] Natural Language Inference</li>
+        <li data-kind="table">[Table cell] GitHub: flipz357/AMR4NLI</li>
+        <li data-kind="link">[Link] GitHub: flipz357/AMR4NLI</li>
+        <li data-kind="table">[Table cell] 2023</li>
+        <li data-kind="table">[Table header] AMR-DA [ 93 ]</li>
+        <li data-kind="link">[Link] 93</li>
+        <li data-kind="table">[Table cell] Data Augmentation</li>
+        <li data-kind="table">[Table cell] GitHub: zzshou/amr-data-augmentation</li>
+        <li data-kind="link">[Link] GitHub: zzshou/amr-data-augmentation</li>
+        <li data-kind="table">[Table cell] 2022</li>
+        <li data-kind="table">[Table header] AMR-NMT [ 56 ]</li>
+        <li data-kind="link">[Link] 56</li>
+        <li data-kind="table">[Table cell] Machine Translation</li>
+        <li data-kind="table">[Table cell] GitHub: jlab-nlp/amr-nmt</li>
+        <li data-kind="link">[Link] GitHub: jlab-nlp/amr-nmt</li>
+        <li data-kind="table">[Table cell] 2022</li>
+        <li data-kind="table">[Table header] AMR-Translationese [ 115 ]</li>
+        <li data-kind="link">[Link] 115</li>
+        <li data-kind="table">[Table cell] Machine Translation</li>
+        <li data-kind="table">[Table cell] GitHub: shirawein/amr-translationese</li>
+        <li data-kind="link">[Link] GitHub: shirawein/amr-translationese</li>
+        <li data-kind="table">[Table cell] 2024</li>
+        <li data-kind="table">[Table header] ABEX [ 33 ]</li>
+        <li data-kind="link">[Link] 33</li>
+        <li data-kind="table">[Table cell] Data Augmentation</li>
+        <li data-kind="table">[Table cell] GitHub: Sreyan88/ABEX</li>
+        <li data-kind="link">[Link] GitHub: Sreyan88/ABEX</li>
+        <li data-kind="table">[Table cell] 2024</li>
+        <li data-kind="table">[Table header] SAPG [ 100 ]</li>
+        <li data-kind="link">[Link] 100</li>
+        <li data-kind="table">[Table cell] Paraphrase Generation</li>
+        <li data-kind="table">[Table cell] GitHub: afonso-sousa/sapg</li>
+        <li data-kind="link">[Link] GitHub: afonso-sousa/sapg</li>
+        <li data-kind="table">[Table cell] 2025</li>
+        <li data-kind="heading">[Heading Level 2] References</li>
+        <li data-kind="list">[List item] Mohamed Ashraf Abdelsalam, Zhan Shi, Federico Fancellu, Kalliopi Basioti, Dhaivat Bhatt, Vladimir Pavlovic, and Afsaneh Fazly. 202</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2022.conll-1.19</li>
+        <li data-kind="list">[List item] Omri Abend and Ari Rappoport. 2017. The State of the Art in Semantic Representation. In Proceedings of the 55th Annual Meeting of </li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/P17-1008</li>
+        <li data-kind="list">[List item] Rafael T. Anchieta, Marco A. S. Cabezudo, and Thiago A. S. Pardo. 2019. SEMA: an Extended Semantic Evaluation Metric for AMR. arXi</li>
+        <li data-kind="link">[Link] arXiv:1905.12069</li>
+        <li data-kind="list">[List item] Zahra Azin and Gülşen Eryiğit. 2019. Towards Turkish Abstract Meaning Representation. In Proceedings of the 57th Annual Meeting of</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/P19-2006</li>
+        <li data-kind="list">[List item] Xuefeng Bai, Yulong Chen, Linfeng Song, and Yue Zhang. 2021. Semantic Representation for Dialogue Modeling. In Proceedings of the </li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2021.acl-long.342</li>
+        <li data-kind="list">[List item] Xuefeng Bai, Yulong Chen, and Yue Zhang. 2022. Graph Pre-training for AMR Parsing and Generation. In Proceedings of the 60th Annua</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2022.acl-long.415</li>
+        <li data-kind="list">[List item] Laura Banarescu, Claire Bonial, Shu Cai, Madalina Georgescu, Kira Griffitt, Ulf Hermjakob, Kevin Knight, Philipp Koehn, Martha Pal</li>
+        <li data-kind="link">[Link] ACL Anthology (W13-2322)</li>
+        <li data-kind="list">[List item] Satanjeev Banerjee and Alon Lavie. 2005. METEOR: An Automatic Metric for MT Evaluation with Improved Correlation with Human Judgme</li>
+        <li data-kind="link">[Link] ACL Anthology (W05-0909)</li>
+        <li data-kind="list">[List item] Michele Bevilacqua, Rexhina Blloshmi, and Roberto Navigli. 2021. One SPRING to Rule Them Both: Symmetric AMR Semantic Parsing and </li>
+        <li data-kind="list">[List item] Michele Bevilacqua, Rexhina Blloshmi, and Roberto Navigli. 2021. One SPRING to Rule Them Both: Symmetric AMR Semantic Parsing and </li>
+        <li data-kind="link">[Link] DOI 10.1609/aaai.v35i14.17489</li>
+        <li data-kind="list">[List item] Rexhina Blloshmi, Rocco Tripodi, and Roberto Navigli. 2020. XL-AMR: Enabling Cross-Lingual AMR Parsing with Transfer Learning Tech</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2020.emnlp-main.195</li>
+        <li data-kind="list">[List item] Austin Blodgett and Nathan Schneider. 2021. Probabilistic, Structure-Aware Algorithms for Improved Variety, Accuracy, and Coverage</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2021.acl-long.257</li>
+        <li data-kind="list">[List item] Claire Bonial, Lucia Donatelli, Mitchell Abrams, Stephanie M. Lukin, Stephen Tratz, Matthew Marge, Ron Artstein, David Traum, and </li>
+        <li data-kind="link">[Link] ACL Anthology (2020.lrec-1.86)</li>
+        <li data-kind="list">[List item] Claire Bonial, Stephanie M. Lukin, David Doughty, Steven Hill, and Clare Voss. 2020. InfoForager: Leveraging Semantic Search with </li>
+        <li data-kind="link">[Link] ACL Anthology (2020.dmr-1.7)</li>
+        <li data-kind="list">[List item] Richard Brutti, Lucia Donatelli, Kenneth Lai, and James Pustejovsky. 2022. Abstract Meaning Representation for Gesture. In Proceed</li>
+        <li data-kind="link">[Link] ACL Anthology (2022.lrec-1.169)</li>
+        <li data-kind="list">[List item] Deng Cai, Xin Li, Jackie Chun-Sing Ho, Lidong Bing, and Wai Lam. 2021. Multilingual AMR Parsing with Noisy Knowledge Distillation.</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2021.findings-emnlp.237</li>
+        <li data-kind="list">[List item] Shu Cai and Kevin Knight. 2013. Smatch: an Evaluation Metric for Semantic Feature Structures. In Proceedings of the 51st Annual Me</li>
+        <li data-kind="link">[Link] ACL Anthology (P13-2131)</li>
+        <li data-kind="list">[List item] Ziming Cheng, Zuchao Li, and Hai Zhao. 2022. BiBL: AMR Parsing and Generation with Bidirectional Bayesian Learning. In Proceedings</li>
+        <li data-kind="link">[Link] ACL Anthology (2022.coling-1.485)</li>
+        <li data-kind="list">[List item] Hyonsu Choe, Jiyoon Han, Hyejin Park, Tae Hwan Oh, and Hansaem Kim. 2020. Building Korean Abstract Meaning Representation Corpus. </li>
+        <li data-kind="link">[Link] ACL Anthology (2020.dmr-1.3)</li>
+        <li data-kind="list">[List item] Marco Damonte and Shay Cohen. 2022. Abstract Meaning Representation 2.0 - Four Translations. DOI 11272.1/AB2/5OU0AQ</li>
+        <li data-kind="link">[Link] DOI 11272.1/AB2/5OU0AQ</li>
+        <li data-kind="list">[List item] Marco Damonte and Shay B. Cohen. 2018. Cross-Lingual Abstract Meaning Representation Parsing. In Proceedings of the 2018 Conferenc</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/N18-1104</li>
+        <li data-kind="list">[List item] Marco Damonte and Shay B. Cohen. 2019. Structural Neural Encoders for AMR-to-text Generation. In Proceedings of the 2019 Conferenc</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/N19-1366</li>
+        <li data-kind="list">[List item] Marco Damonte, Shay B. Cohen, and Giorgio Satta. 2017. An Incremental Parser for Abstract Meaning Representation. In Proceedings o</li>
+        <li data-kind="link">[Link] ACL Anthology (E17-1051)</li>
+        <li data-kind="list">[List item] Zhenyun Deng, Yonghua Zhu, Yang Chen, Michael Witbrock, and Patricia Riddle. 2022. Interpretable AMR-Based Question Decomposition </li>
+        <li data-kind="link">[Link] DOI 10.24963/ijcai.2022/568</li>
+        <li data-kind="list">[List item] Lucia Donatelli, Michael Regan, William Croft, and Nathan Schneider. 2018. Annotation of Tense and Aspect Semantics for Sentential</li>
+        <li data-kind="link">[Link] ACL Anthology (W18-4912)</li>
+        <li data-kind="list">[List item] Ermal Elbasani and Jeong-Dong Kim. 2022. AMR-CNN: Abstract Meaning Representation with Convolution Neural Network for Toxic Conten</li>
+        <li data-kind="link">[Link] DOI 10.13052/jwe1540-9589.2135</li>
+        <li data-kind="list">[List item] Allyson Ettinger, Jena Hwang, Valentina Pyatkin, Chandra Bhagavatula, and Yejin Choi. 2023. “You Are An Expert Linguistic Annotato</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2023.findings-emnlp.553</li>
+        <li data-kind="list">[List item] Angela Fan and Claire Gardent. 2020. Multilingual AMR-to-Text Generation. In Proceedings of the 2020 Conference on Empirical Metho</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2020.emnlp-main.231</li>
+        <li data-kind="list">[List item] Fangxiaoyu Feng, Yinfei Yang, Daniel Cer, Naveen Arivazhagan, and Wei Wang. 2022. Language-agnostic BERT Sentence Embedding. In Pr</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2022.acl-long.62</li>
+        <li data-kind="list">[List item] Jack FitzGerald, Christopher Hench, Charith Peris, Scott Mackie, Kay Rottmann, Ana Sanchez, Aaron Nash, Liam Urbach, Vishesh Kakar</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2023.acl-long.235</li>
+        <li data-kind="list">[List item] Jeffrey Flanigan, Chris Dyer, Noah A. Smith, and Jaime Carbonell. 2016. Generation from Abstract Meaning Representation using Tree</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/N16-1087</li>
+        <li data-kind="list">[List item] Jeffrey Flanigan, Sam Thomson, Jaime Carbonell, Chris Dyer, and Noah A. Smith. 2014. A Discriminative Graph-Based Parser for the A</li>
+        <li data-kind="link">[Link] DOI 10.3115/v1/P14-1134</li>
+        <li data-kind="list">[List item] Sreyan Ghosh, Utkarsh Tyagi, Sonal Kumar, Chandra Kiran Evuru, Ramaneswaran S, S Sakshi, and Dinesh Manocha. 2024. ABEX: Data Augm</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2024.acl-long.43</li>
+        <li data-kind="list">[List item] Daniel Gildea and Daniel Jurafsky. 2000. Automatic Labeling of Semantic Roles. In Proceedings of the 38th Annual Meeting on Associ</li>
+        <li data-kind="link">[Link] DOI 10.3115/1075218.1075283</li>
+        <li data-kind="list">[List item] Jonas Groschwitz, Shay Cohen, Lucia Donatelli, and Meaghan Fowlie. 2023. AMR Parsing is Far from Solved: GrAPES, the Granular AMR </li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2023.emnlp-main.662</li>
+        <li data-kind="list">[List item] Shubham Gupta, Narendra Yadav, Suman Kundu, and Sainathreddy Sankepally. 2024. FakEDAMR: Fake News Detection Using Abstract Meanin</li>
+        <li data-kind="list">[List item] Hardy Hardy and Andreas Vlachos. 2018. Guided Neural Language Generation for Abstractive Summarization using Abstract Meaning Repr</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/D18-1086</li>
+        <li data-kind="list">[List item] Johannes Heinecke. 2023. metAMoRphosED, a graphical editor for Abstract Meaning Representation. In Proceedings of the 19th Joint A</li>
+        <li data-kind="link">[Link] ACL Anthology (2023.isa-1.4)</li>
+        <li data-kind="list">[List item] Johannes Heinecke and Anastasia Shimorina. 2022. Multilingual Abstract Meaning Representation for Celtic Languages. In Proceedings</li>
+        <li data-kind="link">[Link] ACL Anthology (2022.cltw-1.1)</li>
+        <li data-kind="list">[List item] Yining Hong, Fanchao Qi, and Maosong Sun. 2024. Two Heads Are Better Than One: Exploiting Both Sequence and Graph Models in AMR-To</li>
+        <li data-kind="list">[List item] Alexander Miserlis Hoyle, Ana Marasović, and Noah A. Smith. 2021. Promoting Graph Awareness in Linearized Graph-to-Text Generation</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2021.findings-acl.82</li>
+        <li data-kind="list">[List item] Yilun Hua, Zhaoyuan Deng, and Zhijie Xu. 2022. AMRTVSumm: AMR-augmented Hierarchical Network for TV Transcript Summarization. In P</li>
+        <li data-kind="link">[Link] ACL Anthology (2022.creativesumm-1.6)</li>
+        <li data-kind="list">[List item] Kuan-Hao Huang, Varun Iyer, I-Hung Hsu, Anoop Kumar, Kai-Wei Chang, and Aram Galstyan. 2023. ParaAMR: A Large-Scale Syntactically </li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2023.acl-long.447</li>
+        <li data-kind="list">[List item] Fuad Issa, Marco Damonte, Shay B. Cohen, Xiaohui Yan, and Yi Chang. 2018. Abstract Meaning Representation for Paraphrase Detection</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/N18-1041</li>
+        <li data-kind="list">[List item] Chathuri Jayaweera, Sangpil Youm, and Bonnie J Dorr. 2024. AMREx: AMR for Explainable Fact Verification. In Proceedings of the Sev</li>
+        <li data-kind="link">[Link] ACL Anthology (2024.fever-1.26)</li>
+        <li data-kind="list">[List item] Yuxin Ji, Gregor Williamson, and Jinho D. Choi. 2022. Automatic Enrichment of Abstract Meaning Representations. In Proceedings of </li>
+        <li data-kind="link">[Link] ACL Anthology (2022.law-1.19)</li>
+        <li data-kind="list">[List item] Justin Johnson, Andrej Karpathy, and Li Fei-Fei. 2016. DenseCap: Fully Convolutional Localization Networks for Dense Captioning. I</li>
+        <li data-kind="list">[List item] Jeongwoo Kang, Maximin Coavoux, Cédric Lopez, and Didier Schwab. 2024. Should Cross-Lingual AMR Parsing go Meta? An Empirical Asse</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2024.findings-emnlp.3</li>
+        <li data-kind="list">[List item] Pavan Kapanipathi, Ibrahim Abdelaziz, Srinivas Ravishankar, Salim Roukos, Alexander Gray, Ramón Fernandez Astudillo, Maria Chang, </li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2021.findings-acl.339</li>
+        <li data-kind="list">[List item] Jin-Dong Kim, Yue Wang, Toshihisa Takagi, and Akinori Yonezawa. 2011. Overview of Genia Event Task in BioNLP Shared Task 2011. In </li>
+        <li data-kind="link">[Link] ACL Anthology (W11-1802)</li>
+        <li data-kind="list">[List item] Knight, Kevin, Badarau, Bianca, Baranescu, Laura, Bonial, Claire, Griffitt, Kira, Hermjakob, Ulf, Marcu, Daniel, O&#39;Gorman, Tim, Pa</li>
+        <li data-kind="link">[Link] DOI 10.35111/44CY-BP51</li>
+        <li data-kind="list">[List item] Ioannis Konstas, Srinivasan Iyer, Mark Yatskar, Yejin Choi, and Luke Zettlemoyer. 2017. Neural AMR: Sequence-to-Sequence Models fo</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/P17-1014</li>
+        <li data-kind="list">[List item] Irene Langkilde and Kevin Knight. 1998. Generation that Exploits Corpus-Based Statistical Knowledge. In COLING 1998 Volume 1: The </li>
+        <li data-kind="link">[Link] ACL Anthology (C98-1112)</li>
+        <li data-kind="list">[List item] Mike Lewis, Yinhan Liu, Naman Goyal, Marjan Ghazvininejad, Abdelrahman Mohamed, Omer Levy, Veselin Stoyanov, and Luke Zettlemoyer.</li>
+        <li data-kind="link">[Link] arXiv:1910.13461</li>
+        <li data-kind="list">[List item] Bin Li, Yuan Wen, Weiguang Qu, Lijun Bu, and Nianwen Xue. 2016. Annotating the Little Prince with Chinese AMRs. In Proceedings of </li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/W16-1702</li>
+        <li data-kind="list">[List item] Changmao Li and Jeffrey Flanigan. 2022. Improving Neural Machine Translation with the Abstract Meaning Representation by Combining</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2022.dlg4nlp-1.2</li>
+        <li data-kind="list">[List item] Xiang Li, Thien Huu Nguyen, Kai Cao, and Ralph Grishman. 2015. Improving Event Detection with Abstract Meaning Representation. In </li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/W15-4502</li>
+        <li data-kind="list">[List item] Kexin Liao, Logan Lebanoff, and Fei Liu. 2018. Abstract Meaning Representation for Multi-Document Summarization. In Proceedings of</li>
+        <li data-kind="link">[Link] ACL Anthology (C18-1101)</li>
+        <li data-kind="list">[List item] Fei Liu, Jeffrey Flanigan, Sam Thomson, Norman Sadeh, and Noah A. Smith. 2015. Toward Abstractive Summarization Using Semantic Rep</li>
+        <li data-kind="link">[Link] DOI 10.3115/v1/N15-1114</li>
+        <li data-kind="list">[List item] Chunchuan Lyu and Ivan Titov. 2018. AMR Parsing as Graph Prediction with Latent Alignment. In Proceedings of the 56th Annual Meeti</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/P18-1037</li>
+        <li data-kind="list">[List item] Fukun Ma, Xuming Hu, Aiwei Liu, Yawen Yang, Shuang Li, Philip S. Yu, and Lijie Wen. 2023. AMR-based Network for Aspect-based Senti</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2023.acl-long.19</li>
+        <li data-kind="list">[List item] Manuel Mager, Ramón Fernandez Astudillo, Tahira Naseem, Md Arafat Sultan, Young-Suk Lee, Radu Florian, and Salim Roukos. 2020. GPT</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2020.acl-main.167</li>
+        <li data-kind="list">[List item] William C. Mann and Eduard H. Hovy. 1989. The Penman Language Generation Project. In Speech and Natural Language: Proceedings of a</li>
+        <li data-kind="link">[Link] ACL Anthology (H89-1021)</li>
+        <li data-kind="list">[List item] Behrooz Mansouri, Ricardo Campos, and Adam Jatowt. 2023. Towards Timeline Generation with Abstract Meaning Representation. In Comp</li>
+        <li data-kind="link">[Link] DOI 10.1145/3543873.3587670</li>
+        <li data-kind="list">[List item] Behrooz Mansouri, Douglas W. Oard, and Richard Zanibbi. 2022. Contextualized Formula Search Using Math Abstract Meaning Representa</li>
+        <li data-kind="link">[Link] DOI 10.1145/3511808.3557567</li>
+        <li data-kind="list">[List item] Noelia Migueles-Abraira, Rodrigo Agerri, and Arantza Diaz de Ilarraza. 2018. Annotating Abstract Meaning Representations for Spani</li>
+        <li data-kind="link">[Link] ACL Anthology (L18-1486)</li>
+        <li data-kind="list">[List item] Ritwik Mishra and Tirthankar Gayen. 2018. Automatic Lossless-Summarization of News Articles with Abstract Meaning Representation. </li>
+        <li data-kind="link">[Link] DOI 10.1016/j.procs.2018.08.164</li>
+        <li data-kind="list">[List item] Sebastien Montella, Alexis Nasr, Johannes Heinecke, Frederic Bechet, and Lina M. Rojas Barahona. 2023. Investigating the Effect of</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2023.eacl-main.51</li>
+        <li data-kind="list">[List item] Almuth Müller and Achim Kuwertz. 2022. Evaluation of a Semantic Search Approach based on AMR for Information Retrieval in Image Ex</li>
+        <li data-kind="link">[Link] DOI 10.1109/SDF55338.2022.9931702</li>
+        <li data-kind="list">[List item] Tahira Naseem, Austin Blodgett, Sadhana Kumaravel, Tim O&#39;Gorman, Young-Suk Lee, Jeffrey Flanigan, Ramón Astudillo, Radu Florian, S</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2022.naacl-main.256</li>
+        <li data-kind="list">[List item] Antonio M. S. Almeida Neto, Helena M. Caseli, and Tiago A. Almeida. 2020. Dense Captioning Using Abstract Meaning Representation. </li>
+        <li data-kind="list">[List item] Long H. B. Nguyen, Viet H. Pham, and Dien Dinh. 2021. Improving Neural Machine Translation with AMR Semantic Graphs. Mathematical </li>
+        <li data-kind="link">[Link] DOI 10.1155/2021/9939389</li>
+        <li data-kind="list">[List item] Juri Opitz. 2023. SMATCH++: Standardized and Extended Evaluation of Semantic Graphs. In Findings of the Association for Computatio</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2023.findings-eacl.118</li>
+        <li data-kind="list">[List item] Juri Opitz, Angel Daza, and Anette Frank. 2021. Weisfeiler-Leman in the Bamboo: Novel AMR Graph Metrics and a Benchmark for AMR Gr</li>
+        <li data-kind="link">[Link] DOI 10.1162/tacl_a_00435</li>
+        <li data-kind="list">[List item] Juri Opitz, Letitia Parcalabescu, and Anette Frank. 2020. AMR Similarity Metrics from Principles. Transactions of the Association </li>
+        <li data-kind="link">[Link] DOI 10.1162/tacl_a_00329</li>
+        <li data-kind="list">[List item] Juri Opitz, Shira Wein, Julius Steen, Anette Frank, and Nathan Schneider. 2023. AMR4NLI: Interpretable and robust NLI measures fro</li>
+        <li data-kind="link">[Link] ACL Anthology (2023.iwcs-1.29)</li>
+        <li data-kind="list">[List item] Christoph Otto, Jonas Groschwitz, Alexander Koller, Xiulin Yang, and Lucia Donatelli. 2024. A Corpus of German Abstract Meaning Re</li>
+        <li data-kind="link">[Link] ACL Anthology (2024.lrec-main.26)</li>
+        <li data-kind="list">[List item] Martha Palmer, Daniel Gildea, and Paul Kingsbury. 2005. The Proposition Bank: An Annotated Corpus of Semantic Roles. Comput. Lingu</li>
+        <li data-kind="link">[Link] DOI 10.1162/0891201053630264</li>
+        <li data-kind="list">[List item] Palmer, Martha, Marcu, Daniel, Griffitt, Kira, Knight, Kevin, Baranescu, Laura, Bonial, Claire, Georgescu, Madalina, Hermjakob, Ul</li>
+        <li data-kind="link">[Link] DOI 10.35111/0YNC-7404</li>
+        <li data-kind="list">[List item] Palmer, Martha, Marcu, Daniel, Griffitt, Kira, Knight, Kevin, Baranescu, Laura, Bonial, Claire, Georgescu, Madalina, Hermjakob, Ul</li>
+        <li data-kind="link">[Link] DOI 10.35111/0YNC-7404</li>
+        <li data-kind="list">[List item] Kishore Papineni, Salim Roukos, Todd Ward, and Wei-Jing Zhu. 2002. Bleu: a Method for Automatic Evaluation of Machine Translation.</li>
+        <li data-kind="link">[Link] DOI 10.3115/1073083.1073135</li>
+        <li data-kind="list">[List item] Hyeonchu Park, Byungjun Kim, and Bugeun Kim. 2025. DART: An AIGT Detector using AMR of Rephrased Text. In Proceedings of the 2025 </li>
+        <li data-kind="link">[Link] ACL Anthology (2025.naacl-short.59)</li>
+        <li data-kind="list">[List item] Siyana Pavlova, Maxime Amblard, and Bruno Guillaume. 2023. Structural and Global Features for Comparing Semantic Representation Fo</li>
+        <li data-kind="link">[Link] ACL Anthology (2023.dmr-1.1)</li>
+        <li data-kind="list">[List item] Xiaochang Peng, Chuan Wang, Daniel Gildea, and Nianwen Xue. 2017. Addressing the Data Sparsity Issue in Neural AMR Parsing. In Pro</li>
+        <li data-kind="link">[Link] ACL Anthology (E17-1035)</li>
+        <li data-kind="list">[List item] Maja Popović. 2017. chrF++: words helping character n-grams. In Proceedings of the Second Conference on Machine Translation, Ondře</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/W17-4770</li>
+        <li data-kind="list">[List item] Nima Pourdamghani, Kevin Knight, and Ulf Hermjakob. 2016. Generating English from Abstract Meaning Representations. In Proceedings</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/W16-6603</li>
+        <li data-kind="list">[List item] Haoyi Qiu, Kung-Hsiang Huang, Jingnong Qu, and Nanyun Peng. 2024. AMRFact: Enhancing Summarization Factuality Evaluation with AMR-</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2024.naacl-long.33</li>
+        <li data-kind="list">[List item] Sudha Rao, Daniel Marcu, Kevin Knight, and Hal Daumé III. 2017. Biomedical Event Extraction using Abstract Meaning Representation.</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/W17-2315</li>
+        <li data-kind="list">[List item] Michael Regan, Shira Wein, George Baker, and Emilio Monti. 2024. MASSIVE Multilingual Abstract Meaning Representation: A Dataset a</li>
+        <li data-kind="link">[Link] arXiv:2405.19285</li>
+        <li data-kind="list">[List item] Nils Reimers and Iryna Gurevych. 2019. Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. In Proceedings of the 2019 </li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/D19-1410</li>
+        <li data-kind="list">[List item] Leonardo F. R. Ribeiro, Yue Zhang, and Iryna Gurevych. 2021. Structural Adapters in Pretrained Language Models for AMR-to-Text Gen</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2021.emnlp-main.351</li>
+        <li data-kind="list">[List item] Zacchary Sadeddine, Juri Opitz, and Fabian Suchanek. 2024. A Survey of Meaning Representations – From Theory to Practical Utility.</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2024.naacl-long.159</li>
+        <li data-kind="list">[List item] Ziyi Shou, Yuxin Jiang, and Fangzhen Lin. 2022. AMR-DA: Data Augmentation by Abstract Meaning Representation. In Findings of the A</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2022.findings-acl.244</li>
+        <li data-kind="list">[List item] Ziyi Shou and Fangzhen Lin. 2023. Evaluate AMR Graph Similarity via Self-supervised Learning. In Proceedings of the 61st Annual Me</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2023.acl-long.892</li>
+        <li data-kind="list">[List item] Linfeng Song and Daniel Gildea. 2019. SemBleu: A Robust Metric for AMR Parsing Evaluation. In Proceedings of the 57th Annual Meeti</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/P19-1446</li>
+        <li data-kind="list">[List item] Linfeng Song, Daniel Gildea, Yue Zhang, Zhiguo Wang, and Jinsong Su. 2019. Semantic Neural Machine Translation Using AMR. Transact</li>
+        <li data-kind="link">[Link] DOI 10.1162/tacl_a_00252</li>
+        <li data-kind="list">[List item] Linfeng Song, Xiaochang Peng, Yue Zhang, Zhiguo Wang, and Daniel Gildea. 2017. AMR-to-text Generation with Synchronous Node Replac</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/P17-2002</li>
+        <li data-kind="list">[List item] Linfeng Song, Yue Zhang, Zhiguo Wang, and Daniel Gildea. 2018. A Graph-to-Sequence Model for AMR-to-Text Generation. In Proceeding</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/P18-1150</li>
+        <li data-kind="list">[List item] William Soto Martinez, Yannick Parmentier, and Claire Gardent. 2024. Generating from AMRs into High and Low-Resource Languages usi</li>
+        <li data-kind="link">[Link] ACL Anthology (2024.inlg-main.7)</li>
+        <li data-kind="list">[List item] Afonso Sousa and Henrique Cardoso. [n. d.]. SAPG: Semantically-Aware Paraphrase Generation with AMR Graphs. In Proceedings of the </li>
+        <li data-kind="link">[Link] DOI 10.5220/0013379700003890</li>
+        <li data-kind="list">[List item] Yuqing Tang, Chau Tran, Xian Li, Peng-Jen Chen, Naman Goyal, Vishrav Chaudhary, Jiatao Gu, and Angela Fan. 2020. Multilingual Tran</li>
+        <li data-kind="link">[Link] arXiv:2008.00401</li>
+        <li data-kind="list">[List item] Nasim Tohidi, Chitra Dadkhah, Reza Nouralizadeh Ganji, Ehsan Ghaffari Sadr, and Hoda Elmi. 2024. PAMR: Persian Abstract Meaning Re</li>
+        <li data-kind="link">[Link] DOI 10.1145/3638288</li>
+        <li data-kind="list">[List item] Sarah Uhrig, Yoalli Garcia, Juri Opitz, and Anette Frank. 2021. Translate, then Parse! A Strong Baseline for Cross-Lingual AMR Par</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2021.iwpt-1.6</li>
+        <li data-kind="list">[List item] Jens E. L. Van Gysel, Meagan Vigus, Jayeol Chun, Kenneth Lai, Sarah Moeller, Jiarui Yao, Tim O&#39;Gorman, Andrew Cowell, William Crof</li>
+        <li data-kind="link">[Link] DOI 10.1007/s13218-021-00722-w</li>
+        <li data-kind="list">[List item] Lucy Vanderwende, Arul Menezes, and Chris Quirk. 2015. An AMR parser for English, French, German, Spanish and Japanese and a new A</li>
+        <li data-kind="link">[Link] DOI 10.3115/v1/N15-3006</li>
+        <li data-kind="list">[List item] Pavlo Vasylenko, Pere Lluís Huguet Cabot, Abelardo Carlos Martínez Lorenzo, and Roberto Navigli. 2023. Incorporating Graph Informa</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2023.findings-acl.125</li>
+        <li data-kind="list">[List item] Supriti Vijay and Daniel Hershcovich. 2024. Can Abstract Meaning Representation Facilitate Fair Legal Judgement Predictions?. In P</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2024.insights-1.13</li>
+        <li data-kind="list">[List item] Chuan Wang, Sameer Pradhan, Xiaoman Pan, Heng Ji, and Nianwen Xue. 2016. CAMR at SemEval-2016 Task 8: An Extended Transition-based</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/S16-1181</li>
+        <li data-kind="list">[List item] Chuan Wang, Nianwen Xue, and Sameer Pradhan. 2015. A Transition-based Algorithm for AMR Parsing. In Proceedings of the 2015 Confer</li>
+        <li data-kind="link">[Link] DOI 10.3115/v1/N15-1040</li>
+        <li data-kind="list">[List item] Tianming Wang, Xiaojun Wan, and Hanqi Jin. 2020. AMR-To-Text Generation with Graph Transformer. Transactions of the Association fo</li>
+        <li data-kind="link">[Link] DOI 10.1162/tacl_a_00297</li>
+        <li data-kind="list">[List item] Tianming Wang, Xiaojun Wan, and Shaowei Yao. 2020. Better AMR-To-Text Generation with Graph Structure Reconstruction. In Proceedin</li>
+        <li data-kind="link">[Link] DOI 10.24963/ijcai.2020/542</li>
+        <li data-kind="list">[List item] Yanshan Wang, Sijia Liu, Majid Rastegar-Mojarad, Liwei Wang, Feichen Shen, Fei Liu, and Hongfang Liu. 2017. Dependency and AMR Emb</li>
+        <li data-kind="link">[Link] DOI 10.1145/3107411.3107426</li>
+        <li data-kind="list">[List item] Shira Wein and Nathan Schneider. 2021. Classifying Divergences in Cross-lingual AMR Pairs. In Proceedings of the Joint 15th Lingui</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2021.law-1.6</li>
+        <li data-kind="list">[List item] Shira Wein and Nathan Schneider. 2024. Assessing the Cross-linguistic Utility of Abstract Meaning Representation. Computational Li</li>
+        <li data-kind="list">[List item] Shira Wein and Nathan Schneider. 2024. Lost in Translationese? Reducing Translation Effect Using Abstract Meaning Representation. </li>
+        <li data-kind="link">[Link] ACL Anthology (2024.eacl-long.45)</li>
+        <li data-kind="list">[List item] Aaron Steven White, Drew Reisinger, Keisuke Sakaguchi, Tim Vieira, Sheng Zhang, Rachel Rudinger, Kyle Rawlins, and Benjamin Van Du</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/D16-1177</li>
+        <li data-kind="list">[List item] Gregor Williamson, Patrick Elliott, and Yuxin Ji. 2021. Intensionalizing Abstract Meaning Representations: Non-Veridicality and Sc</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2021.law-1.17</li>
+        <li data-kind="list">[List item] Dongqin Xu, Junhui Li, Muhua Zhu, Min Zhang, and Guodong Zhou. 2021. XLPT-AMR: Cross-Lingual Pre-Training via Multi-Task Learning </li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2021.acl-long.73</li>
+        <li data-kind="list">[List item] Runxin Xu, Peiyi Wang, Tianyu Liu, Shuang Zeng, Baobao Chang, and Zhifang Sui. 2022. A Two-Stream AMR-enhanced Model for Document-</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2022.naacl-main.370</li>
+        <li data-kind="list">[List item] Nianwen Xue, Ondrej Bojar, Jan Hajic, Martha Palmer, and Xiuhong Zhang. 2014. Not an Interlingua, But Close: Comparison of English</li>
+        <li data-kind="link">[Link] lrec-conf.org (384_Paper.pdf)</li>
+        <li data-kind="list">[List item] Sheng Zhang, Xutai Ma, Kevin Duh, and Benjamin Van Durme. 2019. AMR Parsing as Sequence-to-Graph Transduction. In Proceedings of t</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/P19-1009</li>
+        <li data-kind="list">[List item] Zixuan Zhang, Nikolaus Parulian, Heng Ji, Ahmed Elsayed, Skatje Myers, and Martha Palmer. 2021. Fine-grained Information Extractio</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2021.acl-long.489</li>
+        <li data-kind="list">[List item] Jiawei Zhou, Tahira Naseem, Ramón Fernandez Astudillo, and Radu Florian. 2021. AMR Parsing with Action-Pointer Transformer. In Pro</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2021.naacl-main.443</li>
+        <li data-kind="list">[List item] Jiawei Zhou, Tahira Naseem, Ramón Fernandez Astudillo, Young-Suk Lee, Radu Florian, and Salim Roukos. 2021. Structure-aware Fine-t</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/2021.emnlp-main.507</li>
+        <li data-kind="list">[List item] Jie Zhu, Junhui Li, Muhua Zhu, Longhua Qian, Min Zhang, and Guodong Zhou. 2019. Modeling Graph Structure in Transformer for Better</li>
+        <li data-kind="link">[Link] DOI 10.18653/v1/D19-1548</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

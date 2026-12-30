@@ -42,6 +42,12 @@ const _GLOBAL_LEVEL_UP_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-global-level-up="true"],
+  div.fixed:has(> [data-global-level-up="true"]) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-global-level-up="true"] .allo-docsuite,
   [data-global-level-up="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -163,6 +169,24 @@ function GlobalLevelUpModal({
   handleSetShowGlobalLevelUpToFalse,
   t,
 }) {
+  const _rawT = t;
+  const _gluFallbacks = {
+    'common.new_badge': 'NEW',
+    'common.xp': 'XP',
+    'feedback.level_up_title': 'Level Up!',
+    'feedback.level_reached': 'You reached Level {level}!',
+    'feedback.next_milestone': 'Next Milestone',
+    'feedback.continue_learning': 'Continue Learning',
+  };
+  t = (k, params) => {
+    const val = typeof _rawT === 'function' ? (params !== undefined ? _rawT(k, params) : _rawT(k)) : '';
+    if (typeof val === 'string' && val.trim() && val !== k) return val;
+    let out = Object.prototype.hasOwnProperty.call(_gluFallbacks, k) ? _gluFallbacks[k] : (typeof val === 'string' ? val : '');
+    if (params && typeof params === 'object' && typeof out === 'string') {
+      Object.keys(params).forEach((name) => { out = out.split('{' + name + '}').join(String(params[name])); });
+    }
+    return out;
+  };
   const Trophy = (window.AlloIcons && window.AlloIcons.Trophy) || window.Trophy || (() => null);
   const dialogRef = React.useRef(null);
   const continueButtonRef = React.useRef(null);
@@ -185,7 +209,7 @@ function GlobalLevelUpModal({
     while (branch && branch.parentElement) {
       const parent = branch.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === branch || seenSiblings.has(sibling) || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === branch || seenSiblings.has(sibling) || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         isolatedSiblings.push({
           el: sibling,
@@ -228,6 +252,8 @@ function GlobalLevelUpModal({
       if (!isTopTrap()) return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'Escape') {
+        if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault();
         event.stopPropagation();
         closeHandlerRef.current();
@@ -271,7 +297,23 @@ function GlobalLevelUpModal({
       const wasTopTrap = isTopTrap();
       const trapIndex = trapStack.indexOf(trap);
       if (trapIndex !== -1) trapStack.splice(trapIndex, 1);
-      if (wasTopTrap && previousFocus && previousFocus !== document.body && previousFocus !== document.documentElement && previousFocus.isConnected && typeof previousFocus.focus === 'function') previousFocus.focus();
+      if (!wasTopTrap) return;
+      const focusLost = () => !document.activeElement || document.activeElement === document.body ||
+        document.activeElement === document.documentElement || dialog.contains(document.activeElement);
+      if (!focusLost()) return;
+      if (previousFocus && previousFocus !== document.body && previousFocus !== document.documentElement &&
+          previousFocus.isConnected && typeof previousFocus.focus === 'function' && !previousFocus.closest('[hidden], [inert], [aria-hidden="true"]')) {
+        previousFocus.focus();
+      }
+      // A final answer can disappear while its reward is open. In that
+      // case return to the new dialog's own starting point, e.g. the recap.
+      if (!focusLost()) return;
+      const remaining = trapStack[trapStack.length - 1];
+      const owner = remaining && (remaining.root || remaining);
+      const targets = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"] [data-dialog-initial-focus]'))
+        .filter(el => !el.disabled && !el.closest('[hidden], [inert], [aria-hidden="true"]') &&
+          (!owner || owner.contains?.(el)) && isolatedSiblings.some(sibling => sibling.el.contains(el)));
+      if (targets.length === 1) targets[0].focus({ preventScroll: true });
     };
   }, []);
 
@@ -281,7 +323,7 @@ function GlobalLevelUpModal({
     <div
       data-global-level-up="true"
       role="presentation"
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-500 motion-reduce:animate-none"
+      className="no-print print:hidden fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-500 motion-reduce:animate-none"
       onMouseDown={(event) => { pointerStartedInsideRef.current = event.target !== event.currentTarget; }}
       onClick={(event) => {
         if (pointerStartedInsideRef.current) { pointerStartedInsideRef.current = false; return; }
@@ -305,7 +347,7 @@ function GlobalLevelUpModal({
         <div className="relative z-10">
           <div aria-hidden="true" className="w-24 h-24 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg border-4 border-white relative">
             <Trophy size={48} className="text-indigo-900 fill-current animate-bounce motion-reduce:animate-none" />
-            <div className="absolute -top-2 -right-2 bg-indigo-900 text-yellow-300 text-xs font-black px-2 py-1 rounded-full border-2 border-white transform rotate-12 motion-reduce:transform-none">
+            <div className="absolute -top-2 -end-2 bg-indigo-900 text-yellow-300 text-xs font-black px-2 py-1 rounded-full border-2 border-white transform rotate-12 motion-reduce:transform-none">
               {t('common.new_badge')}
             </div>
           </div>

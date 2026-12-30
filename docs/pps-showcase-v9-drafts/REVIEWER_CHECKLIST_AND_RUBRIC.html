@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
+<title>Human Reviewer Checklist &amp; Sign-Off Rubric — PPS Accessibility Pilot (v9)</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --teal: #0d6e6e;
+    --text: #0f172a;
+    --muted: #334155;
+    --border: #94a3b8;
+    --light-border: #cbd5e1;
+    --bg: #f1f5f9;
+    --tint: #f8fafc;
+    --red: #7f1d1d;
+    --red-bg: #fef2f2;
+    --amber: #78350f;
+    --amber-bg: #fffbeb;
+    --green: #14532d;
+    --green-bg: #f0fdf4;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.42;
+    font-size: 13.5px;
+  }
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--navy);
+    color: #ffffff;
+    padding: 0.5rem 0.9rem;
+    font-weight: 700;
+  }
+  .skip-link:focus { left: 0.5rem; top: 0.5rem; outline: 3px solid #ffd166; }
+  a { color: #005082; font-weight: 600; }
+  a:focus-visible, .table-wrap:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .sheet {
+    max-width: 860px;
+    margin: 16px auto;
+    background: #ffffff;
+    border: 1px solid var(--light-border);
+    box-shadow: 0 3px 12px rgba(15, 41, 66, 0.08);
+    overflow: hidden;
+  }
+  header {
+    background: linear-gradient(135deg, #0f2942, #0d6e6e);
+    color: #ffffff;
+    padding: 16px 22px 14px;
+    border-bottom: 4px solid #f4c44e;
+  }
+  .kicker {
+    margin: 0 0 3px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #fde68a;
+  }
+  header h1 { margin: 0 0 3px; font-size: 1.4rem; line-height: 1.2; }
+  header p { margin: 0; font-size: 0.87rem; color: #e2e8f0; }
+  main { padding: 14px 22px 18px; }
+  h2 {
+    margin: 13px 0 6px;
+    font-size: 0.98rem;
+    color: var(--navy);
+    border-bottom: 2px solid var(--teal);
+    padding-bottom: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0 0 6px; }
+  ul { margin: 0 0 7px; padding-left: 1.2rem; }
+  li { margin-bottom: 3px; }
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 4px 0 8px; }
+  th, td { border: 1px solid var(--border); padding: 5px 7px; text-align: left; vertical-align: top; }
+  thead th { background: var(--navy); color: #ffffff; font-size: 0.77rem; }
+  tbody tr:nth-child(even) { background: var(--tint); }
+  .box { border: 1px solid var(--light-border); border-radius: 6px; padding: 8px 11px; margin: 7px 0; font-size: 0.83rem; }
+  .box.stop { background: var(--red-bg); border-color: #fca5a5; border-left: 4px solid #b91c1c; color: var(--red); }
+  .box.warn { background: var(--amber-bg); border-color: #fcd34d; border-left: 4px solid #b45309; color: var(--amber); }
+  .box.ok { background: var(--green-bg); border-color: #86efac; border-left: 4px solid #15803d; color: var(--green); }
+  .decisions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 8px; }
+  .dec { border: 1px solid var(--light-border); border-radius: 6px; padding: 7px 9px; font-size: 0.81rem; }
+  .dec > strong:first-child { display: block; font-size: 0.86rem; margin-bottom: 2px; }
+  .dec.pass { background: var(--green-bg); border-left: 4px solid #15803d; color: var(--green); }
+  .dec.hold { background: var(--amber-bg); border-left: 4px solid #b45309; color: var(--amber); }
+  .dec.fail { background: var(--red-bg); border-left: 4px solid #b91c1c; color: var(--red); }
+  .chk { display: inline-block; width: 12px; height: 12px; border: 1.5px solid #334155; vertical-align: -1px; margin-right: 4px; background: #fff; }
+  .page-break { border-top: 2px dashed var(--light-border); margin: 16px 0 12px; padding-top: 10px; }
+  .sign-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 18px; margin-top: 6px; font-size: 0.83rem; }
+  .line { border-bottom: 1.5px solid #334155; height: 22px; }
+  code { font-size: 0.88em; background: #e2e8f0; padding: 0 3px; border-radius: 3px; color: #0f172a; }
+  footer {
+    border-top: 1px solid var(--light-border);
+    padding: 8px 22px 10px;
+    background: var(--tint);
+    font-size: 0.76rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+  @media (max-width: 680px) {
+    .decisions, .sign-grid { grid-template-columns: 1fr; }
+    main, header, footer { padding-left: 14px; padding-right: 14px; }
+  }
+  @page { size: letter portrait; margin: 0.30in; }
+  @media print {
+    body { background: #ffffff; font-size: 9.05pt; line-height: 1.32; }
+    .sheet { margin: 0; border: none; box-shadow: none; max-width: none; }
+    header { background: #0f2942 !important; padding: 12px 18px 10px; border-bottom-width: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    header h1 { font-size: 13.5pt; margin-bottom: 2px; }
+    header p { font-size: 8.4pt; }
+    .kicker { font-size: 7pt; }
+    main { padding: 10px 18px 10px; }
+    h2 { font-size: 9.5pt; margin: 10px 0 5px; padding-bottom: 2px; }
+    h3 { font-size: 9pt; margin: 9px 0 4px; }
+    p { margin: 0 0 5px; }
+    table { font-size: 8.2pt; margin: 4px 0 7px; }
+    th, td { padding: 5px 6px; }
+    thead th { font-size: 7.9pt; }
+    .box { padding: 7px 10px; margin: 6px 0; font-size: 8.2pt; }
+    .decisions { gap: 8px; margin: 5px 0 6px; }
+    .dec { padding: 6px 8px; font-size: 8pt; }
+    .dec > strong:first-child { font-size: 8.3pt; margin-bottom: 2px; }
+    .sign-grid { gap: 8px 16px; margin-top: 5px; font-size: 8.2pt; }
+    .line { height: 24px; }
+    footer { padding: 7px 18px 8px; font-size: 7.5pt; }
+    .page-break { break-before: page; border-top: none; margin-top: 0; padding-top: 0; }
+    .box, tr, .dec { break-inside: avoid; }
+    .skip-link { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div class="sheet">
+  <header>
+    <p class="kicker">Onboarding Handout for USM / SMCC / Roux Fellows, AT Testers &amp; Native-Language Reviewers &middot; v9 Draft</p>
+    <h1>Human Accessibility &amp; Bilingual Review Checklist (2-Page Rubric)</h1>
+    <p>Automated validators (<code>veraPDF</code>, <code>axe-core</code>, <code>IBM Equal Access</code>) never prove meaning, accuracy, or usability. Every public PPS document stays <strong>UNSIGNED</strong> until a human reviewer completes the relevant checks below.</p>
+  </header>
+
+  <main id="main-content">
+    <div class="box stop" role="note">
+      <strong>Privacy &amp; Safety Rule:</strong> Review <strong>publicly posted PPS documents only</strong>. Never upload student IEPs, grades, medical notes, or private family records into this workflow or external AI tools. Never sign off on a document you did not open side-by-side against its <code>01_ORIGINAL</code> source file.
+    </div>
+
+    <h2>Page 1 &mdash; English Document &amp; Interactive Form Review</h2>
+    <p>Open <strong><code>01_ORIGINAL_*</code></strong> beside <strong><code>04_HUMAN_REVIEW_COPY_UNSIGNED.html</code></strong> (and test the exact downloadable <strong><code>02_ACCESSIBLE_TAGGED_PDF_UA2.pdf</code></strong>). Mark each item Pass, Issue, or N/A.</p>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-label="English document review checklist">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" style="width:18%">Check Area</th>
+            <th scope="col" style="width:52%">What to Verify Against the Original (Plain Language)</th>
+            <th scope="col" style="width:15%">Status</th>
+            <th scope="col" style="width:15%">Typical Defect</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">1. Currency &amp; Scope</th>
+            <td>Is this document still <em>active</em> for 2026&ndash;27+ and authored by PPS? Check header/footer dates.</td>
+            <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>I &nbsp;<span class="chk" aria-hidden="true"></span>N/A</td>
+            <td>2022&ndash;24 file; FPPS file</td>
+          </tr>
+          <tr>
+            <th scope="row">2. Extraction Cleanliness</th>
+            <td>Read first 2 paragraphs + any schedule: no spaced-out text (<code>1 2 : 2 5 P M</code>), missing pages, or literal <code>Page N</code> soup.</td>
+            <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>I &nbsp;<span class="chk" aria-hidden="true"></span>N/A</td>
+            <td>Garbled kerning / truncated</td>
+          </tr>
+          <tr>
+            <th scope="row">3. Reading Order &amp; Headings</th>
+            <td>Multi-column text, sidebars, callouts, and schedules read in the logical order a parent needs. Heading levels don&rsquo;t jump illogically.</td>
+            <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>I &nbsp;<span class="chk" aria-hidden="true"></span>N/A</td>
+            <td>Block 3 before Block 1</td>
+          </tr>
+          <tr>
+            <th scope="row">4. Tables &amp; Headers</th>
+            <td><strong>Every data table in the original is still a real table</strong> (not flattened paragraphs!). Verify column/row headers match values by reading row 1 + row 2 + last row.</td>
+            <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>I &nbsp;<span class="chk" aria-hidden="true"></span>N/A</td>
+            <td>0 <code>&lt;table&gt;</code> tags; swapped cells</td>
+          </tr>
+          <tr>
+            <th scope="row">5. Signed Numbers &amp; Facts</th>
+            <td>Compare <strong>every</strong> date, dollar figure, fee, minus sign (<code>&minus;5 &deg;C</code>), phone, address, deadline, and dose/time. 100% word count does <em>not</em> catch swapped values.</td>
+            <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>I &nbsp;<span class="chk" aria-hidden="true"></span>N/A</td>
+            <td>Moved minus sign / wrong date</td>
+          </tr>
+          <tr>
+            <th scope="row">6. Link Destinations</th>
+            <td>Click/inspect (do not submit) key links, <code>mailto:</code>, and <code>tel:</code> links: verify each label points to the <strong>right</strong> form/page (not swapped morning vs. evening links!).</td>
+            <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>I &nbsp;<span class="chk" aria-hidden="true"></span>N/A</td>
+            <td>Swapped URL / broken mailto</td>
+          </tr>
+          <tr>
+            <th scope="row">7. Images, Charts &amp; Alt Text</th>
+            <td>Logos, maps, diagrams, and charts from the original are present and accurately described. Decorative icons are silent. Charts state key values/takeaway.</td>
+            <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>I &nbsp;<span class="chk" aria-hidden="true"></span>N/A</td>
+            <td>Missing chart; vague alt text</td>
+          </tr>
+          <tr>
+            <th scope="row">8. Forms (AcroForm PDFs)</th>
+            <td><strong>Keyboard-only + screen reader (NVDA / JAWS / VoiceOver):</strong> Press <code>Tab</code> through every field. Every label/tooltip makes sense, checkboxes group correctly, no trapped focus, and a new response can be entered.</td>
+            <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>I &nbsp;<span class="chk" aria-hidden="true"></span>N/A</td>
+            <td>Unlabeled box; bad Tab order</td>
+          </tr>
+          <tr>
+            <th scope="row">9. Mobile &amp; Alternate Formats</th>
+            <td>Check 390px narrow view (no cut-off tables). If Braille <code>.brf</code> exists, confirm TVI review before sharing (machine Grade 1 drafts include raw HTML markers).</td>
+            <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>I &nbsp;<span class="chk" aria-hidden="true"></span>N/A</td>
+            <td>Raw <code>SKIP TO MAIN CONTENT</code> in BRF</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Decision Rule (Record One Status per Document)</h3>
+    <div class="decisions">
+      <div class="dec pass">
+        <strong><span class="chk" aria-hidden="true"></span>READY FOR PPS SIGN-OFF</strong>
+        All applicable checks pass. No content errors, flattened tables, or swapped links. Export reviewed copy for PPS Comms / legal final approval.
+      </div>
+      <div class="dec hold">
+        <strong><span class="chk" aria-hidden="true"></span>MINOR EDIT FIXED / RE-CHECK</strong>
+        Small wording, heading, or alt-text typo fixed directly in review HTML. Re-run automated check after editing before signing off.
+      </div>
+      <div class="dec fail">
+        <strong><span class="chk" aria-hidden="true"></span>HOLD &mdash; RE-EXTRACT / ESCALATE</strong>
+        Flattened tables, missing images, garbled kerning, broken form fields, or wrong legal/numeric fact. Do <strong>not</strong> patch manually for hours; route to <code>REQUIRES_RE_EXTRACTION</code>.
+      </div>
+    </div>
+
+    <div class="page-break">
+      <h2>Page 2 &mdash; Bilingual Native-Language Review Rubric (MMC &amp; Community Reviewers)</h2>
+      <p>Use any translated HTML file (e.g., <code>accessible_so.html</code>) in Chrome, Edge, or Safari &mdash; zero software install. Click <strong>Edit &amp; Sign Off</strong> to compare side-by-side against English with accessibility markup locked.</p>
+
+      <div class="box warn" role="note">
+        <strong>High-Priority Languages:</strong> AI translation quality is noticeably lower in <strong>Soomaali (Somali), Khmer, Leb Acoli (Acholi), Ling&aacute;la, Ikinyarwanda, and Persian/Dari</strong>. Never publish any draft in those languages without a qualified native speaker reading the full text for meaning and safety.
+      </div>
+
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Bilingual review rubric">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" style="width:20%">Review Check</th>
+              <th scope="col" style="width:58%">What to Look For &amp; Fix (Words-Only Editing)</th>
+              <th scope="col" style="width:22%">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">1. Clean English Source?</th>
+              <td>If the <em>English</em> side looks garbled, scrambled, or missing tables (e.g., bell schedule digits spaced out), <strong>STOP</strong> and mark <code>HOLD &mdash; FIX ENGLISH FIRST</code>. Do not translate broken text.</td>
+              <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>Hold</td>
+            </tr>
+            <tr>
+              <th scope="row">2. Meaning &amp; Safety</th>
+              <td>Are legal, medical, IEP/MUSER, discipline, safety, and consent obligations accurate &mdash; no reversed negations (&ldquo;must&rdquo; vs. &ldquo;must not&rdquo;), dropped conditions, or misleading idioms?</td>
+              <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>Edited &nbsp;<span class="chk" aria-hidden="true"></span>Hold</td>
+            </tr>
+            <tr>
+              <th scope="row">3. Exact Numbers &amp; Contacts</th>
+              <td>Confirm dates, times, dollar amounts, ages/grades, phone numbers, room numbers, emails, and URLs match English <strong>digit-for-digit</strong>. Note any AM/PM or 24-hour clarity fixes.</td>
+              <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>Edited &nbsp;<span class="chk" aria-hidden="true"></span>Hold</td>
+            </tr>
+            <tr>
+              <th scope="row">4. Untranslated English / Tone</th>
+              <td>Watch for untranslated English sentences, awkward literal phrasing, or wrong formality/respectful tone for parents. Keep official PPS school names, acronyms (e.g., <code>IEP</code>, <code>MUSER</code>, <code>PATHS</code>), and URLs accurate.</td>
+              <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>Edited &nbsp;<span class="chk" aria-hidden="true"></span>Hold</td>
+            </tr>
+            <tr>
+              <th scope="row">5. RTL &amp; Script Check</th>
+              <td>For <strong>Arabic &amp; Persian/Dari (RTL)</strong>: check right-to-left punctuation, phone/URL display order, and table direction. For <strong>Khmer</strong>: verify glyphs render cleanly without broken boxes or clipped diacritics.</td>
+              <td><span class="chk" aria-hidden="true"></span>P &nbsp;<span class="chk" aria-hidden="true"></span>I &nbsp;<span class="chk" aria-hidden="true"></span>N/A</td>
+            </tr>
+            <tr>
+              <th scope="row">6. Save &amp; Return</th>
+              <td>Enter Reviewer Name + Role, confirm live number/email/URL checks, click <strong>Download Reviewed HTML</strong> (<code>*_BILINGUAL_REVIEWED.html</code>), and return it to <code>multilingual/mmc_reviewed_drop/</code>. Do <strong>not</strong> edit HTML tags directly.</td>
+              <td><span class="chk" aria-hidden="true"></span>Saved &nbsp;<span class="chk" aria-hidden="true"></span>Pending</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box ok">
+        <strong>Audio Bonus Reminder (Piper TTS):</strong> Do <em>not</em> spend review hours listening to every draft MP3 before wording is finalized. PPS/AlloFlow regenerates MP3s <em>after</em> your approved wording lands (7 of 12 languages currently supported; <code>so, km, rw, ln, ach</code> use screen-reader/HTML text for now).
+      </div>
+
+      <h2>Reviewer Log &amp; Escalation Record (Detach or Duplicate per Document)</h2>
+      <div class="sign-grid">
+        <div>Document ID / Slug<div class="line"></div></div>
+        <div>Language &amp; Format Reviewed (HTML / PDF / Form / BRF)<div class="line"></div></div>
+        <div>Reviewer Name &amp; Role (Fellow / AT / Native Speaker / MMC)<div class="line"></div></div>
+        <div>Date &amp; Time Spent (minutes)<div class="line"></div></div>
+        <div>Assistive Tech Used (if any: NVDA / JAWS / VoiceOver / Keyboard)<div class="line"></div></div>
+        <div>Final Recommendation (Ready / Fixed / Hold &mdash; Re-extract)<div class="line"></div></div>
+      </div>
+      <div style="margin-top:8px;font-size:0.83rem;">Notes / Exact Page, Row, Column, or Link Flagged<div class="line" style="height:40px;"></div></div>
+      <p style="margin-top:7px;font-size:0.78rem;color:var(--muted);"><strong>Final Compliance Authority:</strong> Reviewer sign-off recommends readiness only. Authorized PPS Communications, MMC, or District leadership retains sole legal authority to publish on <code>portlandschools.org</code> (MOU &sect; 1.0). Paid PPS employee stipends require prior District written approval (MOU &sect; 7.0).</p>
+    </div>
+  </main>
+
+  <footer>
+    <span>Links: <a href="03_TRIAGE_AND_MULTI_YEAR_ROADMAP.html">Triage &amp; Roadmap</a> &middot; <a href="REQUEST_ACCESSIBLE_COPY.html">Request Accessible Copy</a></span>
+    <span>AlloFlow v9 Draft Onboarding Rubric &middot; Zero Student Data</span>
+  </footer>
+</div>
+</body>
+</html>

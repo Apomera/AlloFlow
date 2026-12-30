@@ -1992,7 +1992,7 @@ test.describe('Space Station - real WebGL 3-D interior', () => {
     const flightLog = page.locator('.iss-interior-instructions').filter({ hasText: 'Flight log:' });
     await expect(flightLog).toContainText('1 wick underfills');
     await expect(flightLog).toContainText('1 contained overflows');
-    await expect(flightLog).toContainText('0 wick transfers');
+    await expect(flightLog).not.toContainText('wick transfers');
     expect(await page.evaluate(() => (window as any).__canvas()._issInteriorState.capillaryPressLatched)).toBe(false);
 
     const frame = await canvas.screenshot({ path: testInfo.outputPath('destiny-capillary-overflow.png') });

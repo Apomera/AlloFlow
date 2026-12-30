@@ -74,4 +74,20 @@ describe('header language selector control behavior',()=>{
   expect(host.querySelectorAll('[data-help-key="ui_lang_import_btn"]')).toHaveLength(1);
   expect(host.querySelector('[data-help-key="source_upload_btn"]')).toBeNull();
  });
+ it('wraps secondary controls cleanly and uses readable 44px Retry and RTL-safe AI note styling',async()=>{
+  await mount({}, { statusMessage: 'Pack load failed', languageLoadState: 'error', appliedUiLanguage: 'French' });
+  expect(host.querySelector('input[data-help-key="ui_lang_manual_input"]').className).toContain('min-w-0');
+  expect(host.querySelector('input[data-help-key="ui_lang_manual_input"]').className).toContain('min-h-11');
+  expect(host.querySelector('select[data-help-key="ui_language_select"]').className).toContain('min-h-11');
+  expect(host.querySelector('select[data-help-key="ui_language_select"]').parentElement.className).toContain('flex-1');
+  expect(host.querySelector('input[data-help-key="ui_lang_manual_input"]').parentElement.parentElement.className).toContain('flex-wrap');
+  const retry=host.querySelector('[data-ui-lang-retry]');
+  expect(retry.className).toContain('min-h-11');
+  expect(retry.className).toContain('text-xs');
+  expect(retry.className).not.toContain('text-[11px]');
+  const aiNote=host.querySelector('[data-ui-lang-ai-note]');
+  expect(aiNote.className).toContain('text-xs');
+  expect(aiNote.className).toContain('text-start');
+  expect(aiNote.className).not.toContain('text-right');
+ });
 });

@@ -154,6 +154,37 @@ describe('delivery: an unfilled blank never reaches students', () => {
 
 describe('host (AlloFlowANTI.txt): editors and edit mode', () => {
   const useCallback = fn => fn;
+  const defaultTitle = new Function('t', sliceBlock(ANTI, 'const getDefaultTitle = (type, resource)') + '\nreturn getDefaultTitle;');
+  it.each(BLANK_TYPES)('names a blank %s even before the translation catalog loads', type => {
+    expect(defaultTitle(() => undefined)(type)).toMatch(/\S/);
+    expect(defaultTitle(() => 'Translated name')(type)).toBe('Translated name');
+  });
+
+  it('uses the actual title in a cold-start Writing Supports notification', async () => {
+    const addToast = vi.fn();
+    const t = () => undefined;
+    const f = fixture({ addToast, t, getDefaultTitle: defaultTitle(t) });
+    expect(await generate('sentence-frames', f, BLANK)).toBeNull();
+    expect(addToast).toHaveBeenCalledWith('Blank Writing Supports created. Fill it in before sharing.', 'success');
+  });
+
+  it.each([['Assessment', undefined], ['Évaluation', 'Évaluation']])('names the blank %s while loading and after opening', async (name, translated) => {
+    const t = key => key === 'quiz.ui.assessment' ? translated : key === 'quiz.title' ? 'Assess' : undefined;
+    const addToast = vi.fn();
+    const f = fixture({ addToast, t, getDefaultTitle: defaultTitle(t) });
+    loadAlloModule(process.env.ALLO_HOST_HANDLERS_CANDIDATE || 'host_handlers_module.js');
+    const waitForModules = vi.fn(async () => {});
+    const handlers = window.AlloModules.createHostHandlers({
+      t, getDefaultTitle: defaultTitle(t), generationSourceChoiceContextRef: { current: null },
+      _alloAwaitModules: waitForModules, _alloRunGenerate: (...args) => dispatcher.handleGenerate(...args, f.deps)
+    });
+    await handlers.handleGenerate('quiz', null, false, null, { seed: BLANK }, true);
+    expect(waitForModules).toHaveBeenCalledWith(expect.any(Array), name);
+    expect(f.saved).toEqual([expect.objectContaining({ type: 'quiz', title: name })]);
+    expect(addToast).toHaveBeenCalledWith('Blank ' + name + ' created. Fill it in before sharing.', 'success');
+    expect(f.callGemini).not.toHaveBeenCalled();
+  });
+
   function conceptSortHandlers(start) {
     let data = start;
     const csUpdateData = mutator => { data = mutator(data); return true; };

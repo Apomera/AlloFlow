@@ -1,6 +1,7 @@
 // Curriculum Audit fixes: a fact check that really searches, suggestions sorted by what the lesson
 // has, and a list of what the fixes changed that can be undone (2026-12-10).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -132,7 +133,7 @@ describe('sorting the suggestions', () => {
   it('every reviewer that suggests additions is told what the lesson has', () => {
     const dispatcher = read('generate_dispatcher_source.jsx');
     for (const [from, to] of [['const accessTask', 'const udlTask'], ['const udlTask', 'const accuracyTask'], ['const differentiationTask', 'const cognitiveLoadTask']]) {
-      expect(dispatcher.slice(dispatcher.indexOf(from), dispatcher.indexOf(to)), from).toMatch(/const ask = prompt \+ auditRosterNote|\$\{auditRosterNote\}/);
+      expect(sliceBetween(dispatcher, from, to), from).toMatch(/const ask = prompt \+ auditRosterNote|\$\{auditRosterNote\}/);
     }
   });
 });

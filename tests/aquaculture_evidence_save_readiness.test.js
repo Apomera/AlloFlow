@@ -271,7 +271,7 @@ describe('Aquaculture evidence save readiness', () => {
     expect(record.kind).toBe('snapshot'); expect(record.observation).toBe(''); expect(record.evidence).toEqual(before.evidence);
     expect(record.measurements).toEqual(before.measurements); expect(after.measurements).toEqual(before.measurements);
     expect(after.experiments.slice(1)).toEqual(before.experiments);
-    expect(record.modelVersion).toBe('2026.10-stock-feedback'); expect(record.modelVersion).toBe(helpers.ecosystemModelVersion);
+    expect(record.modelVersion).toBe('2026.12-gas-nitrogen'); expect(record.modelVersion).toBe(helpers.ecosystemModelVersion);
     expect(record.currentScenarioRecorded).toBe(true); expect(record.statusRecorded).toBe(true); expect(record.status).toBe(model.status);
     expect([...record.snapshotFields].sort()).toEqual(['ammonia', 'carryingPressure', 'oxygen', 'resilience']);
     for (const key of record.snapshotFields) expect(record[key]).toBe(model[key]);
@@ -290,7 +290,7 @@ describe('Aquaculture evidence save readiness', () => {
     const before = clone(storedWorkspace()), aRun = helpers.simulateEcosystemYear(before.baselineScenario), bRun = helpers.simulateEcosystemYear(before);
     await click(findButton(host, 'Save A/B comparison'));
     const after = storedWorkspace(), record = clone(after.experiments[0]);
-    expect(record).toMatchObject({ kind: 'comparison', observation: '', evidence: before.evidence, measurements: before.measurements, baselineScenario: before.baselineScenario, currentScenario: scenario(), baselineScenarioRecorded: true, currentScenarioRecorded: true, modelVersion: '2026.10-stock-feedback', prediction: before.prediction });
+    expect(record).toMatchObject({ kind: 'comparison', observation: '', evidence: before.evidence, measurements: before.measurements, baselineScenario: before.baselineScenario, currentScenario: scenario(), baselineScenarioRecorded: true, currentScenarioRecorded: true, modelVersion: '2026.12-gas-nitrogen', prediction: before.prediction });
     expect(record.baselineSummary).toEqual(aRun.summary); expect(record.currentSummary).toEqual(bRun.summary);
     expect(Number.isFinite(record.savedAt)).toBe(true); expect(record.savedAt).toBeGreaterThan(0);
     expect(after.evidence).toEqual(blankEvidence()); expect(after.observation).toBe(''); expect(after.measurements).toEqual(before.measurements);

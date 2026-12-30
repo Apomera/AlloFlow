@@ -17,6 +17,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -138,7 +139,7 @@ describe('Wave 146: Empty bilingualLang Fallthrough, Starter Pack RTL Boxes, Pri
     expect(arXml.split(dirHeading).length - 1).toBe(1);
     expect(arXml).toContain('Directions (Arabic)');
     expect(arXml).toContain(w.AlloPacketStationBilingual.LANGUAGES.ar.strings.family_note_heading);
-    const famIdx = arXml.indexOf(w.AlloPacketStationBilingual.LANGUAGES.ar.strings.family_note_heading);
+    const famIdx = indexOfOrThrow(arXml, w.AlloPacketStationBilingual.LANGUAGES.ar.strings.family_note_heading);
     expect(arXml.slice(famIdx)).toContain('<w:rtl/>');
     expect(arXml.slice(famIdx)).toContain('<w:bidi/>');
 

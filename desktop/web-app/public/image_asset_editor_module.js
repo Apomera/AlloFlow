@@ -109,7 +109,11 @@ function AiImageGenerationToggle() {
       role: "switch",
       checked: enabled,
       "aria-describedby": helpId,
-      onChange: (event) => policy.setEnabled(event.target.checked),
+      onChange: (event) => {
+        const next = event.target.checked;
+        policy.setEnabled(next);
+        _announceImageAssetEditorStatus(next ? _alloW2T("image_editor.ui.ai_image_generation_enabled", "AI image generation enabled.") : _alloW2T("image_editor.ui.ai_image_generation_disabled", "AI image generation disabled."));
+      },
       className: "h-5 w-5 accent-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 rounded"
     }
   ), _alloW2T("image_editor.ui.allow_ai_image_generation", "Allow AI image generation")), /* @__PURE__ */ React.createElement("p", { id: helpId, className: "mt-1 text-xs text-slate-600" }, _alloW2T("image_editor.ui.remembered_on_this_device_when_off", "Remembered on this device. When off, new AI pictures and AI image edits are skipped across resources. You can still upload images, draw, and use existing pictures.")));
@@ -401,6 +405,7 @@ function _ensureImageAssetEditorA11yCss() {
     '[data-image-asset-editor="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible, [data-image-asset-picker="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #a21caf; outline-offset: 2px; }',
     '@media (forced-colors: active) { [data-image-asset-editor="true"] :focus-visible, [data-image-asset-picker="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-image-asset-editor="true"], [data-image-asset-editor="true"] *, [data-image-asset-picker="true"], [data-image-asset-picker="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    '@media print { [data-image-asset-editor="true"], [data-image-asset-picker="true"], div.fixed:has(> [data-image-asset-editor="true"]), div.fixed:has(> [data-image-asset-picker="true"]) { display: none !important; } }',
     "@media screen {",
     '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) { background-color: var(--allo-rt-surface, #faf3e0) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #d6cbb3) !important; }',
     '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :is([data-image-asset-editor="true"], [data-image-asset-picker="true"]) :where(div, section, p, span, label)[class*="bg-"]:not([class*="bg-fuchsia-7"]):not([class*="bg-indigo-7"]):not([class*="bg-slate-9"]) { background-color: var(--allo-rt-surface-raised, #f4ead1) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #d6cbb3) !important; }',
@@ -426,6 +431,28 @@ function _ensureImageAssetEditorA11yCss() {
 try {
   _ensureImageAssetEditorA11yCss();
 } catch (_) {
+}
+function _announceImageAssetEditorStatus(message) {
+  const text = typeof message === "string" ? message.trim() : "";
+  if (!text) return;
+  try {
+    if (typeof document !== "undefined" && document.body) {
+      let region = document.getElementById("allo-image-asset-editor-status");
+      if (!region) {
+        region = document.createElement("div");
+        region.id = "allo-image-asset-editor-status";
+        region.setAttribute("role", "status");
+        region.setAttribute("aria-live", "polite");
+        region.setAttribute("aria-atomic", "true");
+        region.style.cssText = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
+        document.body.appendChild(region);
+      }
+      region.textContent = "";
+      region.textContent = text;
+    }
+    if (typeof window !== "undefined" && typeof window.announceToSR === "function") window.announceToSR(text);
+  } catch (_) {
+  }
 }
 let _iaePickerId = 0;
 function ImageAssetPicker(props) {
@@ -458,6 +485,7 @@ function ImageAssetPicker(props) {
     try {
       const result = await readFile(file, { maxFileBytes: props.maxFileBytes || IMAGE_ASSET_MAX_FILE_BYTES });
       if (!mountedRef.current || epoch !== pickEpochRef.current) return;
+      _announceImageAssetEditorStatus(_alloW2T("image_editor.ui.image_loaded", "Image loaded for editing."));
       if (typeof props.onLoaded === "function") props.onLoaded(result);
     } catch (reason) {
       if (!mountedRef.current || epoch !== pickEpochRef.current) return;
@@ -483,7 +511,7 @@ function ImageAssetPicker(props) {
       "aria-describedby": helpId + (error ? " " + errorId : ""),
       className: "mt-1 block min-h-11 w-full cursor-pointer rounded-xl border border-fuchsia-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-fuchsia-100 file:px-3 file:py-2 file:font-black file:text-fuchsia-900 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600"
     }
-  ), /* @__PURE__ */ React.createElement("p", { id: helpId, className: "mt-1 text-xs leading-relaxed text-slate-600" }, _alloW2T("image_editor.ui.png_jpeg_or_webp_up_to", "PNG, JPEG, or WebP; up to 10 MB. The file is processed in this browser, and only the resized result is saved with the resource.")), busy && /* @__PURE__ */ React.createElement("p", { role: "status", className: "mt-1 text-xs font-bold text-fuchsia-900" }, _alloW2T("image_editor.ui.reading_image", "Reading image\u2026")), error && /* @__PURE__ */ React.createElement("p", { id: errorId, role: "alert", className: "mt-1 text-xs font-bold text-red-700" }, error));
+  ), /* @__PURE__ */ React.createElement("p", { id: helpId, className: "mt-1 text-xs leading-relaxed text-slate-600" }, _alloW2T("image_editor.ui.png_jpeg_or_webp_up_to", "PNG, JPEG, or WebP; up to 10 MB. The file is processed in this browser, and only the resized result is saved with the resource.")), busy && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "mt-1 text-xs font-bold text-fuchsia-900" }, _alloW2T("image_editor.ui.reading_image", "Reading image\u2026")), error && /* @__PURE__ */ React.createElement("p", { id: errorId, role: "alert", className: "mt-1 text-xs font-bold text-red-700" }, error));
 }
 function ImageAssetEditor(props) {
   if (props && typeof props.t === "function") _alloW2PropT = props.t;
@@ -492,6 +520,11 @@ function ImageAssetEditor(props) {
   const [settings, setSettings] = React.useState(() => normalizeImageAssetSettings(props.initialSettings));
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState("");
+  const [liveStatus, setLiveStatus] = React.useState("");
+  const announceEditor = (msg) => {
+    setLiveStatus(msg);
+    _announceImageAssetEditorStatus(msg);
+  };
   const mountedRef = React.useRef(true);
   const applyEpochRef = React.useRef(0);
   const source = React.useMemo(() => normalizeRasterDataUrl(props.sourceDataUrl, IMAGE_ASSET_MAX_SOURCE_CHARS), [props.sourceDataUrl]);
@@ -510,13 +543,17 @@ function ImageAssetEditor(props) {
     setError("");
     setBusy(false);
   }, [props.sourceDataUrl]);
-  const patchSettings = (patch) => setSettings((current) => normalizeImageAssetSettings(Object.assign({}, current, patch)));
+  const patchSettings = (patch, announcement) => {
+    setSettings((current) => normalizeImageAssetSettings(Object.assign({}, current, patch)));
+    if (announcement) announceEditor(announcement);
+  };
   const apply = async () => {
     if (!source || busy) return;
     const epoch = ++applyEpochRef.current;
     const snapshotSettings = normalizeImageAssetSettings(settings);
     setBusy(true);
     setError("");
+    announceEditor(_alloW2T("image_editor.ui.preparing_image", "Preparing image\u2026"));
     try {
       const result = await renderer(source, snapshotSettings, {
         maxDimension: props.maxDimension || 1280,
@@ -526,6 +563,7 @@ function ImageAssetEditor(props) {
       const rawDataUrl = typeof result === "string" ? result : result && result.dataUrl;
       const dataUrl = normalizeRasterDataUrl(rawDataUrl, props.maxOutputChars || IMAGE_ASSET_MAX_OUTPUT_CHARS);
       if (!dataUrl) throw _iaeError("The edited image could not be saved safely.", "invalid-output");
+      announceEditor(_alloW2T("image_editor.ui.edited_image_applied", "Edited image applied."));
       if (typeof props.onApply === "function") {
         await props.onApply(Object.assign({}, result && typeof result === "object" ? result : {}, {
           dataUrl,
@@ -585,7 +623,10 @@ function ImageAssetEditor(props) {
         className: "absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-fuchsia-700/80 shadow",
         style: { left: settings.focalX + "%", top: settings.focalY + "%" }
       }
-    ))), /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("fieldset", { disabled: busy }, /* @__PURE__ */ React.createElement("legend", { className: "text-xs font-black text-slate-800" }, _alloW2T("image_editor.ui.image_treatment", "Image treatment")), /* @__PURE__ */ React.createElement("div", { className: "mt-1 grid gap-2 sm:grid-cols-2" }, /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: headingRef.current + "-mode", checked: settings.mode === "fit", disabled: busy, onChange: () => patchSettings({ mode: "fit" }), className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }), _alloW2T("image_editor.ui.fit_whole_image", "Fit whole image")), /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: headingRef.current + "-mode", checked: settings.mode === "crop", disabled: busy, onChange: () => patchSettings({ mode: "crop", aspect: "square" }), className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }), _alloW2T("image_editor.ui.crop_to_frame", "Crop to frame")))), settings.mode === "crop" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, _alloW2T("image_editor.ui.frame_shape", "Frame shape"), /* @__PURE__ */ React.createElement("select", { value: settings.aspect, disabled: busy, onChange: (event) => patchSettings({ aspect: event.target.value }), className: "mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }, Object.keys(IMAGE_ASSET_ASPECTS).map((key) => /* @__PURE__ */ React.createElement("option", { key, value: key }, IMAGE_ASSET_ASPECTS[key].label)))), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, _alloW2T("image_editor.ui.zoom", "Zoom"), " ", /* @__PURE__ */ React.createElement("output", { className: "font-medium" }, settings.zoom, "%"), /* @__PURE__ */ React.createElement("input", { type: "range", min: "100", max: "250", step: "5", value: settings.zoom, "aria-valuetext": `${settings.zoom}%`, disabled: busy, onChange: (event) => patchSettings({ zoom: event.target.value }), "aria-label": _alloW2T("image_editor.ui.image_zoom", "Image zoom"), className: "mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" })), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, _alloW2T("image_editor.ui.horizontal_focus", "Horizontal focus"), " ", /* @__PURE__ */ React.createElement("output", { className: "font-medium" }, settings.focalX, "%"), /* @__PURE__ */ React.createElement("input", { type: "range", min: "0", max: "100", step: "5", value: settings.focalX, "aria-valuetext": `${settings.focalX}%`, disabled: busy, onChange: (event) => patchSettings({ focalX: event.target.value }), "aria-label": _alloW2T("image_editor.ui.horizontal_image_focus", "Horizontal image focus"), className: "mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" })), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, _alloW2T("image_editor.ui.vertical_focus", "Vertical focus"), " ", /* @__PURE__ */ React.createElement("output", { className: "font-medium" }, settings.focalY, "%"), /* @__PURE__ */ React.createElement("input", { type: "range", min: "0", max: "100", step: "5", value: settings.focalY, "aria-valuetext": `${settings.focalY}%`, disabled: busy, onChange: (event) => patchSettings({ focalY: event.target.value }), "aria-label": _alloW2T("image_editor.ui.vertical_image_focus", "Vertical image focus"), className: "mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black text-slate-700 mb-1" }, _alloW2T("image_editor.ui.quick_focus", "Quick focus")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5", role: "group", "aria-label": _alloW2T("image_editor.ui.quick_focal_point_presets", "Quick focal point presets") }, focalPresets.map((preset) => {
+    ))), /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("fieldset", { disabled: busy }, /* @__PURE__ */ React.createElement("legend", { className: "text-xs font-black text-slate-800" }, _alloW2T("image_editor.ui.image_treatment", "Image treatment")), /* @__PURE__ */ React.createElement("div", { className: "mt-1 grid gap-2 sm:grid-cols-2" }, /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: headingRef.current + "-mode", checked: settings.mode === "fit", disabled: busy, onChange: () => patchSettings({ mode: "fit" }, "Image framing set to fit whole image."), className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }), _alloW2T("image_editor.ui.fit_whole_image", "Fit whole image")), /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-800" }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: headingRef.current + "-mode", checked: settings.mode === "crop", disabled: busy, onChange: () => patchSettings({ mode: "crop", aspect: "square" }, "Image framing set to crop to frame."), className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }), _alloW2T("image_editor.ui.crop_to_frame", "Crop to frame")))), settings.mode === "crop" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, _alloW2T("image_editor.ui.frame_shape", "Frame shape"), /* @__PURE__ */ React.createElement("select", { value: settings.aspect, disabled: busy, onChange: (event) => {
+      const nextAspect = event.target.value;
+      patchSettings({ aspect: nextAspect }, "Frame shape set to " + (IMAGE_ASSET_ASPECTS[nextAspect] && IMAGE_ASSET_ASPECTS[nextAspect].label || nextAspect) + ".");
+    }, className: "mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }, Object.keys(IMAGE_ASSET_ASPECTS).map((key) => /* @__PURE__ */ React.createElement("option", { key, value: key }, IMAGE_ASSET_ASPECTS[key].label)))), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, _alloW2T("image_editor.ui.zoom", "Zoom"), " ", /* @__PURE__ */ React.createElement("output", { className: "font-medium" }, settings.zoom, "%"), /* @__PURE__ */ React.createElement("input", { type: "range", min: "100", max: "250", step: "5", value: settings.zoom, "aria-valuetext": `${settings.zoom}%`, disabled: busy, onChange: (event) => patchSettings({ zoom: event.target.value }), "aria-label": _alloW2T("image_editor.ui.image_zoom", "Image zoom"), className: "mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" })), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, _alloW2T("image_editor.ui.horizontal_focus", "Horizontal focus"), " ", /* @__PURE__ */ React.createElement("output", { className: "font-medium" }, settings.focalX, "%"), /* @__PURE__ */ React.createElement("input", { type: "range", min: "0", max: "100", step: "5", value: settings.focalX, "aria-valuetext": `${settings.focalX}%`, disabled: busy, onChange: (event) => patchSettings({ focalX: event.target.value }), "aria-label": _alloW2T("image_editor.ui.horizontal_image_focus", "Horizontal image focus"), className: "mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" })), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-black text-slate-700" }, _alloW2T("image_editor.ui.vertical_focus", "Vertical focus"), " ", /* @__PURE__ */ React.createElement("output", { className: "font-medium" }, settings.focalY, "%"), /* @__PURE__ */ React.createElement("input", { type: "range", min: "0", max: "100", step: "5", value: settings.focalY, "aria-valuetext": `${settings.focalY}%`, disabled: busy, onChange: (event) => patchSettings({ focalY: event.target.value }), "aria-label": _alloW2T("image_editor.ui.vertical_image_focus", "Vertical image focus"), className: "mt-1 block min-h-11 w-full accent-fuchsia-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 rounded" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black text-slate-700 mb-1" }, _alloW2T("image_editor.ui.quick_focus", "Quick focus")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5", role: "group", "aria-label": _alloW2T("image_editor.ui.quick_focal_point_presets", "Quick focal point presets") }, focalPresets.map((preset) => {
       const active = settings.focalX === preset.focalX && settings.focalY === preset.focalY;
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -594,14 +635,21 @@ function ImageAssetEditor(props) {
           type: "button",
           disabled: busy,
           "aria-pressed": active,
-          onClick: () => patchSettings({ focalX: preset.focalX, focalY: preset.focalY }),
+          onClick: () => patchSettings({ focalX: preset.focalX, focalY: preset.focalY }, "Image focus set to " + preset.label + "."),
           className: "min-h-11 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 " + (active ? "border-fuchsia-700 bg-fuchsia-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50")
         },
         preset.label
       );
-    }))), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: busy, onClick: () => setSettings(normalizeImageAssetSettings({ mode: "crop", aspect: settings.aspect })), className: "min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }, _alloW2T("image_editor.ui.center_and_reset_zoom", "Center and reset zoom"))))),
+    }))), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: busy, onClick: () => {
+      setSettings(normalizeImageAssetSettings({ mode: "crop", aspect: settings.aspect }));
+      announceEditor("Image focus centered and zoom reset.");
+    }, className: "min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600" }, _alloW2T("image_editor.ui.center_and_reset_zoom", "Center and reset zoom"))))),
+    /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", "aria-atomic": "true", "data-image-asset-live": "true", className: "sr-only" }, liveStatus),
     error && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-800" }, error),
-    /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: apply, disabled: busy, className: "min-h-11 rounded-xl bg-fuchsia-700 px-4 py-2 text-sm font-black text-white hover:bg-fuchsia-800 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 focus-visible:ring-offset-2" }, busy ? _alloW2T("image_editor.ui.preparing_image", "Preparing image\u2026") : _alloW2T("image_editor.ui.use_edited_image", "Use edited image")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => typeof props.onCancel === "function" && props.onCancel(), disabled: busy, className: "min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500" }, _alloW2T("image_editor.ui.cancel", "Cancel")))
+    /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: apply, disabled: busy, className: "min-h-11 rounded-xl bg-fuchsia-700 px-4 py-2 text-sm font-black text-white hover:bg-fuchsia-800 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-600 focus-visible:ring-offset-2" }, busy ? _alloW2T("image_editor.ui.preparing_image", "Preparing image\u2026") : _alloW2T("image_editor.ui.use_edited_image", "Use edited image")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+      announceEditor("Image editing cancelled.");
+      if (typeof props.onCancel === "function") props.onCancel();
+    }, disabled: busy, className: "min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500" }, _alloW2T("image_editor.ui.cancel", "Cancel")))
   );
 }
 function _ensureResourceImageControlsA11yCss() {
@@ -626,6 +674,9 @@ ${SCOPES.map((sc) => `${sc} button:focus-visible, ${sc} textarea:focus-visible, 
   [data-resource-images], [data-resource-image-input] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }
   ${SCOPES.map((sc) => `${sc} button, ${sc} textarea, ${sc} input`).join(", ")} { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }
   ${SCOPES.map((sc) => `${sc} :focus-visible`).join(", ")} { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
+}
+@media print {
+  [data-resource-images], [data-resource-image-input] { display: none !important; }
 }
 @media screen {
   ${RT_LIGHT} [data-resource-images] { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }

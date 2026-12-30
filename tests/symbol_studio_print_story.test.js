@@ -53,7 +53,8 @@ describe('Social Stories: Print Story', () => {
     const html = fake.html();
     // Every page, in order, one section each, with its own page break on paper.
     expect((html.match(/<section class="page/g) || []).length).toBe(2);
-    expect(html).toContain('<title>Social Story</title>');
+    expect(html).toContain('<title>Quiet break</title>');
+    expect(html).not.toContain('Taking a break');
     expect(html).toContain('@media print{.print-bar{display:none}');
     // Story text is escaped, and only a safe image scheme reaches the document.
     expect(html).toContain('I can ask for a break &lt;quietly&gt; &amp; calmly.');
@@ -123,10 +124,11 @@ describe('the other print buttons print from their own window too', () => {
     expect(source).toContain('try { window.print(); } catch (_) {}');
     expect(source).not.toMatch(/onClick: function \(\) \{ window\.print\(\); \}/);
     expect(source).not.toContain('contentWindow.print()');
-    // Board, sequence and quick board route through printRegion; the pack through openPrintWindow.
+    // Board and sequence clone their edited regions. Quick Boards and packs have separate paper layouts.
     expect(source).toContain("printRegion('ss-pb'");
     expect(source).toContain("printRegion('ss-ps'");
-    expect(source).toContain("printRegion('ss-pq'");
+    expect(source).toContain('printQuickBoard(currentQuickBoard())');
+    expect(source).toContain('body: quickPaper(model, quickPlayerStrings(__alloT)');
     expect(source).toMatch(/openPrintWindow\(\{ title: book\.title \|\| 'Visual Pack', css: css, body: body \}\)/);
   });
 });

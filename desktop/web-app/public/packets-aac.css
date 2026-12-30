@@ -3,7 +3,7 @@
 .template-grid { display: grid; grid-template-columns: 1fr; gap: 0.7rem; margin-top: 0.75rem; }
 @media (min-width: 44rem) { .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.template-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; width: 100%; padding: 0.85rem 1rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.template-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; width: 100%; padding: 0.85rem 1rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: start; cursor: pointer; font: inherit; }
 .template-card:hover { border-color: var(--accent); background: var(--accent-soft); }
 .template-card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .template-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -66,7 +66,7 @@
 .print-cell-img { width: 2.5rem; height: 2.5rem; object-fit: contain; }
 .print-cell-lbl { font-weight: 700; font-size: 0.95rem; color: var(--ink); }
 .print-cell-bi { font-size: 0.8rem; color: var(--muted); line-height: 1.25; }
-.print-cell-role { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+.print-cell-role { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
 
 .aac-sym-panel { margin-top: 0.6rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .aac-sym-search-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
@@ -83,7 +83,7 @@
 }
 
 /* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
-:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.template-card, .mode-opts, .maker-tile-btn, .print-cell, .aac-sym-panel, .aac-sym-btn) {
+:is(html[data-udl-warm="1"], html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.template-card, .mode-opts, .maker-tile-btn, .print-cell, .aac-sym-panel, .aac-sym-btn) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
@@ -95,41 +95,41 @@
   border-color: var(--line-strong);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.template-card, .mode-opts, .maker-tile-btn, .print-cell, .aac-sym-panel, .aac-sym-btn) {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.template-card, .mode-opts, .maker-tile-btn, .print-cell, .aac-sym-panel, .aac-sym-btn) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
   box-shadow: none;
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .folder-bar .btn[aria-pressed="true"] {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .folder-bar .btn[aria-pressed="true"] {
   background: var(--accent);
   color: var(--on-accent);
   border-color: var(--accent);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .template-card[aria-pressed="true"] {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .template-card[aria-pressed="true"] {
   border: 3px solid var(--accent);
   background: var(--surface);
   color: var(--ink);
   box-shadow: none;
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .maker-tile-btn[aria-pressed="true"] {
-  border-left: 3px solid var(--accent);
-  border-right: 3px solid var(--accent);
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .maker-tile-btn[aria-pressed="true"] {
+  border-inline-start: 3px solid var(--accent);
+  border-inline-end: 3px solid var(--accent);
   border-bottom: 3px solid var(--accent);
   background: var(--surface);
   color: var(--ink);
   box-shadow: none;
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.template-card:hover, .maker-tile-btn:hover, .aac-sym-btn:hover) {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.template-card:hover, .maker-tile-btn:hover, .aac-sym-btn:hover) {
   border-color: var(--accent);
   background: var(--bg);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .template-tag {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .template-tag {
   background: var(--surface);
   color: var(--accent);
   border-color: var(--accent);

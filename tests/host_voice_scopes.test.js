@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadAlloModule } from './setup.js';
 
 const source = readFileSync('AlloFlowANTI.txt', 'utf8');
-const start = source.indexOf('  let voiceControls;');
-const effect = source.indexOf('  useEffect(', start);
-const end = source.indexOf('  const enableGlobalVoiceAccess =', effect);
+const start = indexOfOrThrow(source, '  let voiceControls;', { file: 'AlloFlowANTI.txt' });
+const effect = indexOfOrThrow(source, '  useEffect(', { from: start, file: 'AlloFlowANTI.txt' });
+const end = indexOfOrThrow(source, '  const enableGlobalVoiceAccess =', { from: effect, file: 'AlloFlowANTI.txt' });
 const bridge = source.slice(start, effect);
 const dependencies = bridge.match(/create\(\{([\s\S]*?)\}\)/)[1].split(',').map(s => s.trim()).filter(Boolean);
 const publish = new Function('hostVoiceRef', ...dependencies, bridge);

@@ -1381,7 +1381,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return out;
   }
 
-  var GROVE_CSS = ".allo-tree-grove{color:var(--grove-ink);font-size:14px;line-height:1.55;min-width:0;position:relative}\n.allo-tree-grove *{box-sizing:border-box}\n.allo-tree-grove h2,.allo-tree-grove h3,.allo-tree-grove p{margin:0}\n.allo-tree-grove p+p{margin-top:9px}\n.grove-header{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:18px}\n.grove-header h3{font-size:clamp(28px,3.8vw,42px);line-height:1.12;letter-spacing:-.035em;margin:6px 0 10px}\n.grove-header p{max-width:650px;color:var(--grove-muted)}\n.grove-eyebrow{font-size:10px;font-weight:850;letter-spacing:.13em;color:var(--grove-muted)}\n.grove-year{display:grid;min-width:110px;text-align:center;border-left:1px solid var(--grove-line);padding-left:24px}\n.grove-year strong{font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.grove-year span{font-size:11px;color:var(--grove-muted)}\n.grove-progress{display:flex;gap:7px;margin-bottom:20px}.grove-progress span{flex:1;border-radius:5px;border:1px solid var(--grove-line);text-align:center;font-size:12px;padding:2px 0;font-variant-numeric:tabular-nums;background:var(--grove-card)}\n.grove-progress .is-complete{background:var(--grove-accent);color:var(--grove-on-accent);border-color:var(--grove-accent)}\n.grove-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(285px,1fr);gap:22px;align-items:start}\n.grove-landscape{min-width:0;padding:15px;border:1px solid var(--grove-line);border-radius:22px;background:var(--grove-wash)}\n.grove-stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 4px 14px;font-size:11px;color:var(--grove-muted)}\n.grove-stats strong{font-size:19px;color:var(--grove-ink);font-variant-numeric:tabular-nums;margin-right:3px}\n.grove-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;isolation:isolate}\n.grove-patch{position:relative;border:1px solid var(--grove-line);background:var(--grove-patch);border-radius:15px;padding:9px 4px 7px;cursor:pointer;min-width:0;color:var(--grove-ink);font:inherit;text-align:center;transition:box-shadow .15s ease}\n.grove-patch.is-damp{background:var(--grove-damp)}.grove-patch.is-exposed{background:var(--grove-exposed)}\n.grove-patch:hover{box-shadow:inset 0 0 0 2px var(--grove-accent)}.grove-patch.is-selected{box-shadow:inset 0 0 0 3px var(--grove-accent);border-color:var(--grove-accent);z-index:1}\n.grove-patch-name{display:block;font-size:10px;font-weight:750;line-height:1.25;min-height:25px}.grove-patch-count{display:block;font-size:10px;font-weight:650;line-height:1.2}\n.grove-patch svg{display:block;width:100%;height:auto;max-height:116px;overflow:visible}\n.grove-caption{font-size:12px;line-height:1.5;color:var(--grove-muted);margin-top:9px!important}\n.grove-inspect{padding:15px 3px 0;margin-top:12px;border-top:1px solid var(--grove-line)}.grove-inspect h3{font-size:16px}\n.grove-inspect p,.grove-inspect li{font-size:12px}.grove-inspect ul{padding-left:18px;margin:9px 0}\n.grove-inspect details{margin-top:10px}.allo-tree-grove summary{cursor:pointer;font-weight:750;padding:8px 0;font-size:13px;min-height:36px}\n.grove-decisions{min-width:0}.grove-decisions h3{font-size:21px;line-height:1.25;margin:5px 0 10px;letter-spacing:-.02em}\n.grove-setup,.grove-forecast,.grove-ending{padding:18px;background:var(--grove-card);border:1px solid var(--grove-line);border-radius:17px}\n.grove-setup>label,.grove-turn>div>label{display:block;font-size:12px;font-weight:750;margin:16px 0 5px}\n.allo-tree-grove select,.allo-tree-grove input:not([type=radio]){width:100%;min-width:0;min-height:42px;border:1px solid var(--grove-line);border-radius:8px;background:var(--grove-card);color:var(--grove-ink);font:inherit;padding:7px 9px}\n.grove-priorities{border:0;margin:17px 0 10px;padding:0;min-width:0}.grove-priorities legend{font-size:13px;font-weight:800;margin-bottom:8px}\n.grove-priority{display:flex;align-items:start;gap:10px;padding:12px;margin-bottom:8px;border:1px solid var(--grove-line);border-radius:12px;background:var(--grove-card);cursor:pointer}\n.grove-priority.is-selected{border-color:var(--grove-accent);box-shadow:inset 3px 0 var(--grove-accent);background:var(--grove-wash)}\n.grove-priority input{margin-top:4px;accent-color:var(--grove-accent);flex-shrink:0;width:16px;height:16px}.grove-priority strong{display:block;font-size:14px}.grove-priority span span{display:block;font-size:12px;color:var(--grove-muted);margin-top:2px}\n.grove-action{display:block;width:100%;border:1px solid var(--grove-accent);border-radius:10px;background:var(--grove-accent);color:var(--grove-on-accent);font:inherit;font-size:14px;font-weight:800;min-height:44px;padding:10px 12px;margin-top:14px;cursor:pointer}\n.grove-action:disabled{opacity:.5;cursor:not-allowed}.grove-replay{border-top:1px solid var(--grove-line);margin-top:16px;padding-top:3px}.grove-replay .grove-action{background:var(--grove-card);color:var(--grove-ink);border-color:var(--grove-line);font-weight:650;font-size:12px;margin-top:9px}\n.grove-receipt{margin-top:22px;padding:20px;border:1px solid var(--grove-line);border-left:4px solid var(--grove-accent);border-radius:14px;background:var(--grove-card)}.grove-receipt h3{font-size:20px;margin:4px 0 10px}\n.grove-notebook{margin-top:12px;border-top:1px solid var(--grove-line);padding:8px 2px}.grove-notebook p,.grove-notebook li{font-size:13px}.grove-notebook li+li{margin-top:5px}.grove-notebook a{color:var(--grove-ink);text-decoration:underline}\n.allo-tree-grove button:focus-visible,.allo-tree-grove summary:focus-visible{outline:3px solid var(--tree-focus);outline-offset:3px}\n.allo-tree-lab:has(.allo-tree-grove) .allo-tree-hero-stats,.allo-tree-lab:has(.allo-tree-grove) .allo-tree-hero-field:has(#treelab-species),.allo-tree-lab:has(.allo-tree-grove) .allo-tree-setup-label{display:none!important}\n@media(max-width:960px){.grove-layout{grid-template-columns:1fr}.grove-map{max-width:680px;margin:auto}.grove-patch svg{max-height:130px}.grove-decisions{display:block}.grove-header{gap:12px}.grove-year{padding-left:12px;min-width:85px}}\n@media(max-width:480px){.grove-landscape{padding:10px;border-radius:16px}.grove-map{gap:6px}.grove-patch{border-radius:10px;padding:8px 2px}.grove-patch-name{font-size:9px}.grove-patch-count{font-size:9px}.grove-stats{gap:6px}.grove-stats strong{font-size:16px}.grove-stats span{flex:1;min-width:65px}.grove-header h3{font-size:28px}.grove-year strong{font-size:23px}.grove-progress{gap:4px}}\n.grove-patch-badge{position:absolute;top:5px;right:5px;font-size:10px;font-weight:800;line-height:1;border-radius:999px;padding:3px 6px;background:var(--grove-accent);color:var(--grove-on-accent)}.grove-patch-badge.is-loss{background:var(--grove-ink);color:var(--grove-card)}\n.grove-predict{margin-top:14px;padding:12px 14px 14px;border:1px dashed var(--grove-line);border-radius:12px;background:var(--grove-card)}.grove-predict .grove-eyebrow{display:block}\n.grove-receipt h4,.grove-ending h4{font-size:13px;margin:14px 0 4px}.grove-where,.grove-ledger{padding-left:18px;margin:6px 0}.grove-where li,.grove-ledger li{font-size:13px}.grove-where li+li,.grove-ledger li+li{margin-top:4px}\n.grove-prediction{margin-top:12px;padding:10px 12px;border-left:3px solid var(--grove-accent);background:var(--grove-wash);border-radius:6px}.grove-prediction h4{margin-top:0}\n.grove-chart{margin:12px 0;padding:10px 12px;border:1px solid var(--grove-line);border-radius:12px;background:var(--grove-card)}.grove-chart svg{display:block;width:100%;max-width:520px;height:auto}.grove-chart figcaption{font-size:12px;font-weight:750;margin-bottom:6px}\n.grove-chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--grove-muted);margin-top:6px}.grove-chart-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}\n.grove-patch-dry{position:absolute;top:5px;left:5px;font-size:9px;font-weight:800;line-height:1;border-radius:999px;padding:3px 6px;border:1px solid var(--grove-ink);color:var(--grove-ink);background:var(--grove-card)}.grove-patch.is-dry-next{border-style:dashed;border-color:var(--grove-ink)}\n.grove-risk{margin-top:10px!important;padding:8px 10px;border-radius:8px;border:1px dashed var(--grove-line);font-size:12px;line-height:1.5;color:var(--grove-ink)}\n.grove-notebook ul{list-style:disc;padding-left:20px;margin:8px 0}.grove-notebook ol{list-style:decimal;padding-left:24px;margin:8px 0}\n.allo-tree-grove textarea{width:100%;min-width:0;border:1px solid var(--grove-line);border-radius:8px;background:var(--grove-card);color:var(--grove-ink);font:inherit;font-size:13px;padding:8px 9px;resize:vertical}.grove-ending label{display:block;font-size:12px;font-weight:750;margin:14px 0 5px}\n.grove-glyph.is-new{animation:grove-pop .7s cubic-bezier(.2,.9,.3,1.2) both;transform-box:fill-box;transform-origin:50% 100%}@keyframes grove-pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}\n.grove-patch-water{display:block;height:4px;border-radius:2px;background:var(--grove-track);margin:6px 12px 0;overflow:hidden}.grove-patch-water i{display:block;height:100%;background:var(--grove-accent);border-radius:2px}\n.grove-discovery{margin:6px 0 10px;padding:8px 11px;border-radius:9px;background:var(--grove-wash);border:1px solid var(--grove-accent);font-weight:750;font-size:13px}\n.grove-progress span{white-space:nowrap;overflow:hidden;text-overflow:clip}\n.grove-skip{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;padding:8px 12px;border-radius:8px;background:var(--grove-accent);color:var(--grove-on-accent);font-weight:750;font-size:13px;z-index:5}.grove-skip:focus{inset-inline-start:0;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;pointer-events:auto;outline:3px solid var(--tree-focus);outline-offset:3px}\n.grove-decisions:focus{outline:none}.allo-tree-grove h3:focus{outline:3px solid var(--tree-focus);outline-offset:4px;border-radius:4px}\n.grove-goal-dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.grove-goal-dots i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--grove-accent);background:transparent}.grove-goal-dots i.is-filled{background:var(--grove-accent)}\n.grove-share{margin-top:10px}.grove-share-buttons{display:flex;gap:8px;flex-wrap:wrap}.grove-share-buttons .grove-action{flex:1 1 140px;margin-top:0}.grove-share-text{margin-top:8px;font-size:12px}\n.grove-evidence-link{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--grove-ink);text-decoration:underline;text-underline-offset:3px;min-height:24px}.grove-evidence-link:focus-visible{outline:3px solid var(--tree-focus);outline-offset:3px;border-radius:4px}\n.grove-receipt:focus{outline:3px solid var(--tree-focus);outline-offset:2px}\n.grove-speak{margin-top:10px;border:1px solid var(--grove-line);border-radius:999px;background:var(--grove-card);color:var(--grove-ink);font:inherit;font-size:12px;font-weight:700;padding:6px 12px;min-height:32px;cursor:pointer}.grove-speak[aria-pressed=true]{background:var(--grove-accent);color:var(--grove-on-accent);border-color:var(--grove-accent)}\n@media print{.grove-speak{display:none!important}}\n@media(prefers-reduced-motion:reduce){.grove-patch{transition:none}.grove-glyph.is-new{animation:none}}\n";
+  var GROVE_CSS = ".allo-tree-grove{color:var(--grove-ink);font-size:14px;line-height:1.55;min-width:0;position:relative}\n.allo-tree-grove *{box-sizing:border-box}\n.allo-tree-grove h2,.allo-tree-grove h3,.allo-tree-grove p{margin:0}\n.allo-tree-grove p+p{margin-top:9px}\n.grove-header{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:18px}\n.grove-header h3{font-size:clamp(28px,3.8vw,42px);line-height:1.12;letter-spacing:-.035em;margin:6px 0 10px}\n.grove-header p{max-width:650px;color:var(--grove-muted)}\n.grove-eyebrow{font-size:10px;font-weight:850;letter-spacing:.13em;color:var(--grove-muted)}\n.grove-year{display:grid;min-width:110px;text-align:center;border-left:1px solid var(--grove-line);padding-left:24px}\n.grove-year strong{font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.grove-year span{font-size:11px;color:var(--grove-muted)}\n.grove-progress{display:flex;gap:7px;margin-bottom:20px}.grove-progress span{flex:1;border-radius:5px;border:1px solid var(--grove-line);text-align:center;font-size:12px;padding:2px 0;font-variant-numeric:tabular-nums;background:var(--grove-card)}\n.grove-progress .is-complete{background:var(--grove-accent);color:var(--grove-on-accent);border-color:var(--grove-accent)}\n.grove-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(min(100%,285px),1fr);gap:22px;align-items:start}\n.grove-landscape{min-width:0;padding:15px;border:1px solid var(--grove-line);border-radius:22px;background:var(--grove-wash)}\n.grove-stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 4px 14px;font-size:11px;color:var(--grove-muted)}\n.grove-stats strong{font-size:19px;color:var(--grove-ink);font-variant-numeric:tabular-nums;margin-right:3px}\n.grove-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;isolation:isolate}\n.grove-patch{position:relative;border:1px solid var(--grove-line);background:var(--grove-patch);border-radius:15px;padding:9px 4px 7px;cursor:pointer;min-width:0;color:var(--grove-ink);font:inherit;text-align:center;transition:box-shadow .15s ease}\n.grove-patch.is-damp{background:var(--grove-damp)}.grove-patch.is-exposed{background:var(--grove-exposed)}\n.grove-patch:hover{box-shadow:inset 0 0 0 2px var(--grove-accent)}.grove-patch.is-selected{box-shadow:inset 0 0 0 3px var(--grove-accent);border-color:var(--grove-accent);z-index:1}\n.grove-patch-name{display:block;font-size:10px;font-weight:750;line-height:1.25;min-height:25px}.grove-patch-count{display:block;font-size:10px;font-weight:650;line-height:1.2}\n.grove-patch svg{display:block;width:100%;height:auto;max-height:116px;overflow:visible}\n.grove-caption{font-size:12px;line-height:1.5;color:var(--grove-muted);margin-top:9px!important}\n.grove-inspect{padding:15px 3px 0;margin-top:12px;border-top:1px solid var(--grove-line)}.grove-inspect h3{font-size:16px}\n.grove-inspect p,.grove-inspect li{font-size:12px}.grove-inspect ul{padding-left:18px;margin:9px 0}\n.grove-inspect details{margin-top:10px}.allo-tree-grove summary{cursor:pointer;font-weight:750;padding:8px 0;font-size:13px;min-height:36px}\n.grove-decisions{min-width:0}.grove-decisions h3{font-size:21px;line-height:1.25;margin:5px 0 10px;letter-spacing:-.02em}\n.grove-setup,.grove-forecast,.grove-ending{padding:18px;background:var(--grove-card);border:1px solid var(--grove-line);border-radius:17px}\n.grove-setup>label,.grove-turn>div>label{display:block;font-size:12px;font-weight:750;margin:16px 0 5px}\n.allo-tree-grove select,.allo-tree-grove input:not([type=radio]){width:100%;min-width:0;min-height:42px;border:1px solid var(--grove-line);border-radius:8px;background:var(--grove-card);color:var(--grove-ink);font:inherit;padding:7px 9px}\n.grove-priorities{border:0;margin:17px 0 10px;padding:0;min-width:0}.grove-priorities legend{font-size:13px;font-weight:800;margin-bottom:8px}\n.grove-priority{display:flex;align-items:start;gap:10px;padding:12px;margin-bottom:8px;border:1px solid var(--grove-line);border-radius:12px;background:var(--grove-card);cursor:pointer}\n.grove-priority.is-selected{border-color:var(--grove-accent);box-shadow:inset 3px 0 var(--grove-accent);background:var(--grove-wash)}\n.grove-priority input{margin-top:4px;accent-color:var(--grove-accent);flex-shrink:0;width:16px;height:16px}.grove-priority strong{display:block;font-size:14px}.grove-priority span span{display:block;font-size:12px;color:var(--grove-muted);margin-top:2px}\n.grove-action{display:block;width:100%;border:1px solid var(--grove-accent);border-radius:10px;background:var(--grove-accent);color:var(--grove-on-accent);font:inherit;font-size:14px;font-weight:800;min-height:44px;padding:10px 12px;margin-top:14px;cursor:pointer}\n.grove-action:disabled{opacity:.5;cursor:not-allowed}.grove-replay{border-top:1px solid var(--grove-line);margin-top:16px;padding-top:3px}.grove-replay .grove-action{background:var(--grove-card);color:var(--grove-ink);border-color:var(--grove-line);font-weight:650;font-size:12px;margin-top:9px}\n.grove-receipt{margin-top:22px;padding:20px;border:1px solid var(--grove-line);border-left:4px solid var(--grove-accent);border-radius:14px;background:var(--grove-card)}.grove-receipt h3{font-size:20px;margin:4px 0 10px}\n.grove-notebook{margin-top:12px;border-top:1px solid var(--grove-line);padding:8px 2px}.grove-notebook p,.grove-notebook li{font-size:13px}.grove-notebook li+li{margin-top:5px}.grove-notebook a{color:var(--grove-ink);text-decoration:underline}\n.allo-tree-grove button:focus-visible,.allo-tree-grove summary:focus-visible{outline:3px solid var(--tree-focus);outline-offset:3px}\n.allo-tree-lab:has(.allo-tree-grove) .allo-tree-hero-stats,.allo-tree-lab:has(.allo-tree-grove) .allo-tree-hero-field:has(#treelab-species),.allo-tree-lab:has(.allo-tree-grove) .allo-tree-setup-label{display:none!important}\n@media(max-width:960px){.grove-layout{grid-template-columns:1fr}.grove-map{max-width:680px;margin:auto}.grove-patch svg{max-height:130px}.grove-decisions{display:block}.grove-header{gap:12px}.grove-year{padding-left:12px;min-width:85px}}\n@media(max-width:480px){.grove-landscape{padding:10px;border-radius:16px}.grove-map{gap:6px}.grove-patch{border-radius:10px;padding:8px 2px}.grove-patch-name{font-size:9px}.grove-patch-count{font-size:9px}.grove-stats{gap:6px}.grove-stats strong{font-size:16px}.grove-stats span{flex:1;min-width:65px}.grove-header h3{font-size:28px}.grove-year strong{font-size:23px}.grove-progress{gap:4px}}\n.grove-patch-badge{position:absolute;top:5px;right:5px;font-size:10px;font-weight:800;line-height:1;border-radius:999px;padding:3px 6px;background:var(--grove-accent);color:var(--grove-on-accent)}.grove-patch-badge.is-loss{background:var(--grove-ink);color:var(--grove-card)}\n.grove-predict{margin-top:14px;padding:12px 14px 14px;border:1px dashed var(--grove-line);border-radius:12px;background:var(--grove-card)}.grove-predict .grove-eyebrow{display:block}\n.grove-receipt h4,.grove-ending h4{font-size:13px;margin:14px 0 4px}.grove-where,.grove-ledger{padding-left:18px;margin:6px 0}.grove-where li,.grove-ledger li{font-size:13px}.grove-where li+li,.grove-ledger li+li{margin-top:4px}\n.grove-prediction{margin-top:12px;padding:10px 12px;border-left:3px solid var(--grove-accent);background:var(--grove-wash);border-radius:6px}.grove-prediction h4{margin-top:0}\n.grove-chart{margin:12px 0;padding:10px 12px;border:1px solid var(--grove-line);border-radius:12px;background:var(--grove-card)}.grove-chart svg{display:block;width:100%;max-width:520px;height:auto}.grove-chart figcaption{font-size:12px;font-weight:750;margin-bottom:6px}\n.grove-chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--grove-muted);margin-top:6px}.grove-chart-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}\n.grove-patch-dry{position:absolute;top:5px;left:5px;font-size:9px;font-weight:800;line-height:1;border-radius:999px;padding:3px 6px;border:1px solid var(--grove-ink);color:var(--grove-ink);background:var(--grove-card)}.grove-patch.is-dry-next{border-style:dashed;border-color:var(--grove-ink)}\n.grove-risk{margin-top:10px!important;padding:8px 10px;border-radius:8px;border:1px dashed var(--grove-line);font-size:12px;line-height:1.5;color:var(--grove-ink)}\n.grove-notebook ul{list-style:disc;padding-left:20px;margin:8px 0}.grove-notebook ol{list-style:decimal;padding-left:24px;margin:8px 0}\n.allo-tree-grove textarea{width:100%;min-width:0;border:1px solid var(--grove-line);border-radius:8px;background:var(--grove-card);color:var(--grove-ink);font:inherit;font-size:13px;padding:8px 9px;resize:vertical}.grove-ending label{display:block;font-size:12px;font-weight:750;margin:14px 0 5px}\n.grove-glyph.is-new{animation:grove-pop .7s cubic-bezier(.2,.9,.3,1.2) both;transform-box:fill-box;transform-origin:50% 100%}@keyframes grove-pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}\n.grove-patch-water{display:block;height:4px;border-radius:2px;background:var(--grove-track);margin:6px 12px 0;overflow:hidden}.grove-patch-water i{display:block;height:100%;background:var(--grove-accent);border-radius:2px}\n.grove-discovery{margin:6px 0 10px;padding:8px 11px;border-radius:9px;background:var(--grove-wash);border:1px solid var(--grove-accent);font-weight:750;font-size:13px}\n.grove-progress span{white-space:nowrap;overflow:hidden;text-overflow:clip}\n.grove-skip{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;padding:8px 12px;border-radius:8px;background:var(--grove-accent);color:var(--grove-on-accent);font-weight:750;font-size:13px;z-index:5}.grove-skip:focus{inset-inline-start:0;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;pointer-events:auto;outline:3px solid var(--tree-focus);outline-offset:3px}\n.grove-decisions:focus{outline:none}.allo-tree-grove h3:focus{outline:3px solid var(--tree-focus);outline-offset:4px;border-radius:4px}\n.grove-goal-dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.grove-goal-dots i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--grove-accent);background:transparent}.grove-goal-dots i.is-filled{background:var(--grove-accent)}\n.grove-share{margin-top:10px}.grove-share-buttons{display:flex;gap:8px;flex-wrap:wrap}.grove-share-buttons .grove-action{flex:1 1 140px;margin-top:0}.grove-share-text{margin-top:8px;font-size:12px}\n.grove-evidence-link{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--grove-ink);text-decoration:underline;text-underline-offset:3px;min-height:24px}.grove-evidence-link:focus-visible{outline:3px solid var(--tree-focus);outline-offset:3px;border-radius:4px}\n.grove-receipt:focus{outline:3px solid var(--tree-focus);outline-offset:2px}\n.grove-speak{margin-top:10px;border:1px solid var(--grove-line);border-radius:999px;background:var(--grove-card);color:var(--grove-ink);font:inherit;font-size:12px;font-weight:700;padding:6px 12px;min-height:32px;cursor:pointer}.grove-speak[aria-pressed=true]{background:var(--grove-accent);color:var(--grove-on-accent);border-color:var(--grove-accent)}\n@media print{.grove-speak{display:none!important}}\n@media(prefers-reduced-motion:reduce){.grove-patch{transition:none}.grove-glyph.is-new{animation:none}}\n";
   GROVE_CSS += "\n.grove-view-switch{display:flex;flex-wrap:wrap;margin:0 0 10px}.grove-closeup-selectors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.grove-closeup label{display:block;font-size:12px;font-weight:750;margin-bottom:4px}.grove-closeup-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin:12px 0 8px}.grove-closeup-heading span{font-size:12px;color:var(--grove-muted)}.grove-closeup-canvas{height:clamp(350px,48vh,540px);width:100%;border:1px solid var(--grove-line);border-radius:13px;overflow:hidden;background:var(--grove-card)}.grove-camera-controls{display:flex;flex-wrap:wrap;gap:2px;margin-top:10px}.grove-closeup-empty{padding:60px 20px;text-align:center;border:1px dashed var(--grove-line);border-radius:14px;min-height:240px;display:grid;align-content:center;gap:12px}.grove-closeup-empty p{color:var(--grove-muted)}@media(max-width:480px){.grove-closeup-selectors{grid-template-columns:1fr}.grove-closeup-canvas{height:360px}}\n";
   var QUIZ_RAW = [
     { q: 'A young tree grows in deep shade. Then sunlight reaches it, and it grows faster. What did it need more of?', a: ['Sunlight', 'Wind', 'Cold air', 'Darkness'], correct: 0, band: 'k2',
@@ -4553,18 +4553,30 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var onTick = null;
     var lastSeen = 0;
     var lastTickAt = 0;
+    var staleTicks = 0;
     function stop() {
       if (id) { clearInterval(id); id = null; }
       lastTickAt = 0;
+      staleTicks = 0;
     }
-    function beat(fn) { onTick = fn; lastSeen = Date.now(); }
+    function beat(fn) { onTick = fn; lastSeen = Date.now(); staleTicks = 0; }
     function ensure(running) {
       if (!running) { stop(); return; }
       if (id) return;
       lastTickAt = Date.now();
+      staleTicks = 0;
       id = setInterval(function () {
         var now = Date.now();
-        if (now - lastSeen > HEARTBEAT_STALE_MS) { stop(); return; }
+        // A single slow WebGL/software-rendered frame can block the main thread past
+        // HEARTBEAT_STALE_MS before the next render re-stamps beat(). Require three
+        // consecutive stale intervals so a stall recovers without killing playback,
+        // while a truly unmounted tool still stops within ~2 seconds.
+        if (now - lastSeen > HEARTBEAT_STALE_MS) {
+          staleTicks += 1;
+          if (staleTicks >= 3) { stop(); return; }
+        } else {
+          staleTicks = 0;
+        }
         if (typeof document !== 'undefined' && document.hidden) { lastTickAt = now; return; }
         if (!onTick) return;
         // setInterval is delayed by WebGL and busy school devices. Advance by real
@@ -4713,6 +4725,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // ─────────────────────────────────────────────────────────
   // SECTION 7: REGISTRATION + RENDER
   // ─────────────────────────────────────────────────────────
+  function TreeLabPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-treelab-export': 'sheet',
+      className: p.className,
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: p.style
+    }, p.label);
+  }
+
   window.StemLab.registerTool('treeLab', {
     // Contract-required field names (label/desc/color). title/description are kept as
     // aliases because older hub call sites read those.
@@ -4970,8 +5001,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         '.allo-tree-season-title{display:block;font-size:14px;line-height:1.2;color:var(--tree-ink);}',
         '.allo-tree-season-copy{display:block;margin-top:3px;font-size:10.5px;line-height:1.48;color:var(--tree-muted);}',
         '.allo-tree-season-signals{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0;}',
-        '.allo-tree-season-signal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 7px;align-items:center;min-width:0;padding:8px;border:1px solid var(--chapter-border);border-radius:11px;background:var(--mission-step);}',
-        '.allo-tree-season-signal-icon{grid-row:1/3;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--flow-badge);font-size:15px;}',
+        '.allo-tree-season-signal{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:1px;align-content:center;min-width:0;min-height:46px;padding:8px 8px 8px 45px;border:1px solid var(--chapter-border);border-radius:11px;background:var(--mission-step);}',
+        '.allo-tree-season-signal-icon{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--flow-badge);font-size:15px;}',
         '.allo-tree-season-signal dt{font-size:10px;font-weight:950;letter-spacing:.06em;text-transform:uppercase;color:var(--tree-muted);}',
         '.allo-tree-season-signal dd{margin:0;font-size:10.5px;font-weight:900;line-height:1.3;color:var(--tree-ink);}',
         '.allo-tree-phenology{position:relative;z-index:1;margin-top:9px;padding:10px;border:1px solid var(--chapter-border);border-radius:14px;background:var(--chapter-bg);}',
@@ -5325,7 +5356,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         '.allo-tree-spread-budget-note{margin-top:5px;font-size:9.5px;font-weight:750;color:var(--tree-muted);text-align:right;}',
         '.allo-tree-spread-budget-grid,.allo-tree-spread-record-totals,.allo-tree-spread-outcome-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px;}',
         '.allo-tree-strategy-stage,.allo-tree-spread-results-stage,.allo-tree-species-stage{margin-bottom:14px;}',
-        '.allo-tree-strategy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:12px;align-items:stretch;}',
+        '.allo-tree-strategy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px;align-items:stretch;}',
         '.allo-tree-strategy-slot,.allo-tree-species-slot{min-width:0;}',
         '.allo-tree-strategy-slot>.allo-tree-card,.allo-tree-species-slot>.allo-tree-card{height:100%;margin-bottom:0!important;box-sizing:border-box;}',
         '.allo-tree-strategy-card{position:relative;overflow:hidden;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;}',
@@ -5347,7 +5378,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         '.allo-tree-spread-plan div div{margin-top:3px;font-size:10px;line-height:1.4;color:var(--tree-muted);}',
         '.allo-tree-spread-actions{gap:7px;padding-top:2px;}',
         '.allo-tree-spread-results-stage{animation:tree-panel-in .3s ease-out;}',
-        '.allo-tree-spread-results-grid{display:grid;grid-template-columns:minmax(280px,.78fr) minmax(380px,1.22fr);gap:14px;align-items:stretch;}',
+        '.allo-tree-spread-results-grid{display:grid;grid-template-columns:minmax(min(100%,280px),.78fr) minmax(min(100%,380px),1.22fr);gap:14px;align-items:stretch;}',
         '.allo-tree-spread-result-slot>.allo-tree-card,.allo-tree-spread-map-slot>.allo-tree-card{height:100%;margin-bottom:0!important;box-sizing:border-box;}',
         '.allo-tree-spread-outcome-card,.allo-tree-spread-map-card,.allo-tree-spread-record-card{position:relative;overflow:hidden;}',
         '.allo-tree-spread-outcome-card:before,.allo-tree-spread-map-card:before,.allo-tree-spread-record-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--tree-accent),transparent 74%);pointer-events:none;}',
@@ -6298,7 +6329,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             borderRadius: 999,
             background: T.card,
             border: '1px solid ' + (accentHex || T.border),
-            color: accentHex || T.text,
+            color: accentHex ? (accentHex === T.accent ? 'var(--tree-accent-text)' : accentHex) : T.text,
             fontSize: strong ? 13 : 11.5,
             fontWeight: strong ? 800 : 700,
             lineHeight: 1.25,
@@ -6331,7 +6362,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           style: { display: 'flex', justifyContent: 'space-between', gap: 8 }
         }, [
           h('span', { key: 'a', style: { color: T.dim } }, label),
-          h('span', { key: 'b', style: { fontWeight: 800, color: hex, whiteSpace: 'nowrap' } },
+          h('span', { key: 'b', style: { fontWeight: 800, color: hex === T.accent ? 'var(--tree-accent-text)' : hex, whiteSpace: 'nowrap' } },
             formatCarbon(value))
         ]);
       }
@@ -6342,6 +6373,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', {
           key: 'conds',
           role: 'group',
+          tabIndex: 0,
           'aria-label': __alloT('stem.treelab.conditions', 'Conditions'),
           'data-tree-fullconds': 'true',
           style: {
@@ -8112,8 +8144,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('dl', { key: 'signals', className: 'allo-tree-season-signals' },
               portrait.signals.map(function (signal, index) {
                 return h('div', { key: index, className: 'allo-tree-season-signal' }, [
-                  h('span', { key: 'i', className: 'allo-tree-season-signal-icon', 'aria-hidden': 'true' }, signal[0]),
-                  h('dt', { key: 'l' }, signal[1]),
+                  h('dt', { key: 'l' }, h('span', { key: 'i', className: 'allo-tree-season-signal-icon', 'aria-hidden': 'true' }, signal[0]), signal[1]),
                   h('dd', { key: 'v' }, signal[2])
                 ]);
               }))
@@ -10639,7 +10670,7 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
             var why = (trial.explanation || '').trim();
             if (!why) return null;
             return h('div', {
-              key: 'why', 'data-trial-explanation': slot,
+              key: 'why', 'data-trial-explanation': slot, tabIndex: 0,
               style: {
                 fontSize: 11, color: T.text, lineHeight: 1.5, marginBottom: 8,
                 padding: '6px 8px', borderRadius: 6, background: T.card,
@@ -11171,24 +11202,24 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
                   x: peakX > PADL + PW * 0.6 ? peakX - 7 : peakX + 7,
                   y: clamp(peakY + 4, PADT + 10, PADT + PH - 4),
                   textAnchor: peakX > PADL + PW * 0.6 ? 'end' : 'start',
-                  style: { fontSize: '10px', fontWeight: 700, fill: T.text }
+                  style: { fontSize: '0.75rem', fontWeight: 700, fill: T.text }
                 }, '+' + round(headroom, 2) + ' kg C')
               ]) : null,
               h('text', {
                 key: 'y1', x: PADL - 5, y: PADT + 4, textAnchor: 'end',
-                style: { fontSize: '10px', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
+                style: { fontSize: '0.75rem', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
               }, yMax >= 1 ? round(yMax, 1) : round(yMax, 2)),
               h('text', {
                 key: 'y0', x: PADL - 5, y: PADT + PH, textAnchor: 'end',
-                style: { fontSize: '10px', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
+                style: { fontSize: '0.75rem', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
               }, '0'),
               h('text', {
                 key: 'x0', x: PADL, y: H - 14, textAnchor: 'start',
-                style: { fontSize: '10px', fill: T.dim }
+                style: { fontSize: '0.75rem', fill: T.dim }
               }, c.fmt(c.min)),
               h('text', {
                 key: 'x1', x: PADL + PW, y: H - 14, textAnchor: 'end',
-                style: { fontSize: '10px', fill: T.dim }
+                style: { fontSize: '0.75rem', fill: T.dim }
               }, c.fmt(c.max)),
               // ONE direct label, on the only point that matters. A number on every
               // sample would be noise nobody reads.
@@ -11197,7 +11228,7 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
                 x: clamp(here.x, PADL + 2, PADL + PW - 2),
                 y: H - 3,
                 textAnchor: here.x > PADL + PW * 0.7 ? 'end' : (here.x < PADL + PW * 0.3 ? 'start' : 'middle'),
-                style: { fontSize: '10px', fill: T.text, fontWeight: 700 }
+                style: { fontSize: '0.75rem', fill: T.text, fontWeight: 700 }
               }, c.fmt(atX))
             ])
           ]);
@@ -12016,7 +12047,9 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
             : (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; }) : false);
           Promise.resolve(attempt).then(function (ok) {
             if (!ok && typeof document !== 'undefined' && document.execCommand) {
-              try { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta); } catch (e) { ok = false; }
+              var prevFocus = document.activeElement;
+              var ta = null;
+              try { ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.setAttribute('aria-hidden', 'true'); ta.tabIndex = -1; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = !!document.execCommand('copy'); } catch (e) { ok = false; } finally { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus({ preventScroll: true }); } catch (_f) { try { prevFocus.focus(); } catch (_f2) {} } }
             }
             upd('groveShare', { kind: kind, status: ok ? 'copied' : 'failed', text: text });
             srSay(ok ? (kind === 'code' ? gt('Grove code copied.') : gt('Run summary copied.')) : gt('Copy did not work here. The text is shown below; select it and press Ctrl+C.'));
@@ -12931,11 +12964,14 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
             }
             return kids;
           })()),
-          h('div', { key: 'leg', className: 'allo-tree-spread-map-legend', style: { marginTop: 8, textAlign: 'center' } }, [
-            legendItem('a', sw('diverse'), __alloT('stem.treelab.map_leg_seed', 'Grew from seed')),
-            legendItem('b', sw('clonal'), band === 'k2' ? __alloT('stem.treelab.map_leg_clone_k2', 'New shoot') : __alloT('stem.treelab.map_leg_clone', 'Clonal stem')),
-            legendItem('c', sw('dead'), band === 'k2' ? __alloT('stem.treelab.map_leg_failed_k2', 'Did not grow') : __alloT('stem.treelab.map_leg_failed', 'Did not take')),
-            anyWiped ? legendItem('d', sw('wiped'), band === 'k2' ? __alloT('stem.treelab.map_leg_wiped_k2', 'Hurt together') : __alloT('stem.treelab.map_leg_wiped', 'Killed together')) : null
+          h('details', { key: 'leg', 'data-tree-spread-legend-details': 'true', style: { marginTop: 8, textAlign: 'center' } }, [
+            h('summary', { key: 'sum', style: { cursor: 'pointer', fontSize: 11, fontWeight: 700, color: T.dim, listStylePosition: 'outside', display: 'inline-block' } }, 'Map legend'),
+            h('div', { key: 'items', className: 'allo-tree-spread-map-legend', style: { marginTop: 6, textAlign: 'center' } }, [
+              legendItem('a', sw('diverse'), __alloT('stem.treelab.map_leg_seed', 'Grew from seed')),
+              legendItem('b', sw('clonal'), band === 'k2' ? __alloT('stem.treelab.map_leg_clone_k2', 'New shoot') : __alloT('stem.treelab.map_leg_clone', 'Clonal stem')),
+              legendItem('c', sw('dead'), band === 'k2' ? __alloT('stem.treelab.map_leg_failed_k2', 'Did not grow') : __alloT('stem.treelab.map_leg_failed', 'Did not take')),
+              anyWiped ? legendItem('d', sw('wiped'), band === 'k2' ? __alloT('stem.treelab.map_leg_wiped_k2', 'Hurt together') : __alloT('stem.treelab.map_leg_wiped', 'Killed together')) : null
+            ])
           ]),
           dropped > 0 ? h('div', { key: 'cap', style: { fontSize: 11, color: T.dim, marginTop: 6, textAlign: 'center' } },
             band === 'k2'
@@ -13180,7 +13216,7 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
               key: 'lab' + r.sp.id,
               x: clamp(lastX - 6, PADL, PADL + PW - 4), y: clamp(lastY - 9, PADT + 9, PADT + PH),
               textAnchor: 'end',
-              style: { fontSize: '11px', fontWeight: 700, fill: T.text }
+              style: { fontSize: '0.75rem', fontWeight: 700, fill: T.text }
             }, __alloT('stem.treelab.your_tree', 'your tree')));
           }
         });
@@ -13215,44 +13251,47 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
             h('g', { key: 'labels' }, labels),
             h('text', {
               key: 'yt', x: PADL - 6, y: PADT + 4, textAnchor: 'end',
-              style: { fontSize: '10px', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
+              style: { fontSize: '0.75rem', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
             }, yTop + ' m'),
             h('text', {
               key: 'y0', x: PADL - 6, y: PADT + PH, textAnchor: 'end',
-              style: { fontSize: '10px', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
+              style: { fontSize: '0.75rem', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
             }, '0'),
             h('text', {
               key: 'x0', x: PADL, y: H - 10, textAnchor: 'start',
-              style: { fontSize: '10px', fill: T.dim }
+              style: { fontSize: '0.75rem', fill: T.dim }
             }, '0 ' + __alloT('stem.treelab.yr', 'yr')),
             h('text', {
               key: 'x1', x: PADL + PW, y: H - 10, textAnchor: 'end',
-              style: { fontSize: '10px', fill: T.dim }
+              style: { fontSize: '0.75rem', fill: T.dim }
             }, years + ' ' + __alloT('stem.treelab.yr', 'yr'))
           ]),
           // A legend is always present once there is more than one series: it is the
           // dependable identity channel, and nobody should have to match hues by eye.
-          h('div', {
-            key: 'legend', className: 'allo-tree-compare-legend',
-            style: { display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6, justifyContent: 'center' }
-          }, runs.map(function (r, i) {
-            return h('span', {
-              key: r.sp.id,
-              style: { display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: T.dim }
-            }, [
-              h('svg', {
-                key: 'k', width: 18, height: 8, viewBox: '0 0 18 8', 'aria-hidden': 'true',
-                style: { flex: '0 0 auto' }
-              }, h('line', {
-                x1: 0, y1: 4, x2: 18, y2: 4,
-                stroke: isContrast ? T.accent : hueFor(i), strokeWidth: 2, strokeLinecap: 'round',
-                strokeDasharray: SPECIES_DASH[i % 5] || undefined
-              })),
-              h('span', { key: 'n', style: { color: r.sp.id === sp.id ? T.text : T.dim, fontWeight: r.sp.id === sp.id ? 700 : 400 } },
-                __alloT('stem.treelab.species_' + r.sp.id, r.sp.name)
-                + (r.diedAt != null ? ' ✕' + r.diedAt : ''))
-            ]);
-          })),
+          h('details', { key: 'legend', 'data-tree-compare-legend-details': 'true', style: { marginTop: 6, textAlign: 'center' } }, [
+            h('summary', { key: 'sum', style: { cursor: 'pointer', fontSize: 11, fontWeight: 700, color: T.dim, listStylePosition: 'outside', display: 'inline-block' } }, 'Species legend'),
+            h('div', {
+              key: 'items', className: 'allo-tree-compare-legend',
+              style: { display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6, justifyContent: 'center' }
+            }, runs.map(function (r, i) {
+              return h('span', {
+                key: r.sp.id,
+                style: { display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: T.dim }
+              }, [
+                h('svg', {
+                  key: 'k', width: 18, height: 8, viewBox: '0 0 18 8', 'aria-hidden': 'true',
+                  style: { flex: '0 0 auto' }
+                }, h('line', {
+                  x1: 0, y1: 4, x2: 18, y2: 4,
+                  stroke: isContrast ? T.accent : hueFor(i), strokeWidth: 2, strokeLinecap: 'round',
+                  strokeDasharray: SPECIES_DASH[i % 5] || undefined
+                })),
+                h('span', { key: 'n', style: { color: r.sp.id === sp.id ? T.text : T.dim, fontWeight: r.sp.id === sp.id ? 700 : 400 } },
+                  __alloT('stem.treelab.species_' + r.sp.id, r.sp.name)
+                  + (r.diedAt != null ? ' ✕' + r.diedAt : ''))
+              ]);
+            }))
+          ]),
           h('div', { key: 'key', className: 'allo-tree-compare-chart-key', style: { fontSize: 11, color: T.dim, marginTop: 4, textAlign: 'center' } },
             __alloT('stem.treelab.compare_key', 'A cross marks when a tree died. Every figure is also written out species by species below.'))
         ]);
@@ -14162,7 +14201,7 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
         ".is-field-guide .allo-tree-chapter{padding:12px 0!important;margin-bottom:10px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;min-height:0!important}",
         ".is-field-guide .allo-tree-chapter-number{width:auto;min-width:38px;height:28px;font-size:11px;border-radius:5px;box-shadow:none}",
         ".is-field-guide .allo-tree-chapter-title{color:var(--field-ink)}",
-        ".is-field-guide .allo-tree-workbench{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);grid-template-areas:\"scene mission\";grid-template-rows:auto;gap:24px}",
+        ".is-field-guide .allo-tree-workbench{grid-template-columns:minmax(0,1.6fr) minmax(min(100%,300px),1fr);grid-template-areas:\"scene mission\";grid-template-rows:auto;gap:24px}",
         ".is-field-guide .allo-tree-workbench-mission{padding-top:32px}",
         ".is-field-guide .allo-tree-workbench-scene>.allo-tree-card{padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}",
         ".allo-tree-field-invitation{display:block;font-size:12px;line-height:1.5;font-weight:700;color:var(--field-ink);text-decoration:underline;text-underline-offset:3px;margin-bottom:12px}",
@@ -14368,7 +14407,61 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
                 onChange: function (e) { resetTree(e.target.value); },
                 style: { padding: '7px 10px', minHeight: 34, borderRadius: 9, background: T.card, color: T.text, border: '1px solid ' + T.border, fontSize: 12, fontWeight: 600 }
                 }, SPECIES.map(function (s) { return h('option', { key: s.id, value: s.id }, s.emoji + ' ' + s.name); }))
-              ])
+              ]),
+              h(TreeLabPrintSheetBtn, {
+                key: 'print-sheet',
+                React: ctx.React,
+                className: 'allo-tree-button',
+                ariaLabel: __alloT('stem.treelab.export_lab_sheet_aria', 'Export printable zero-PII Tree Life Lab Sheet HTML'),
+                label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.treelab.export_lab_sheet', 'Lab Sheet (.html)'),
+                style: { padding: '7px 11px', minHeight: 44, borderRadius: 9, background: T.card, color: T.text, border: '1px solid ' + T.border, fontSize: 12, fontWeight: 700, cursor: 'pointer' },
+                onExport: function () {
+                  var esc = function (s) {
+                    return String(s == null ? '' : s)
+                      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                  };
+                  var metaRows = [
+                    ['Selected Species', String((sp && sp.name) || 'Tree') + (sp && sp.maxH ? (' (max height ' + String(sp.maxH) + ' m)') : '')],
+                    ['Learning Band', String(bandLabel(band))],
+                    ['Active Lab View', String(view || 'grow')],
+                    ['Tree Age', String(tree && tree.age != null ? tree.age : 0) + ' years'],
+                    ['Tree Height', String(round((tree && tree.heightM) || 0, 1)) + ' m'],
+                    ['Reproduction / Seed Bank', String(spreadAmount((tree && tree.seedsBanked) || 0))],
+                    ['Tree Condition', (tree && tree.alive === false) ? 'Dead / Snag' : 'Alive (vigor ' + String(round(((tree && tree.vigor) != null ? tree.vigor : 1) * 100, 0)) + '%)'],
+                    ['Carbon Reserve', String(round((tree && tree.reserve) || 0, 1)) + ' units']
+                  ].map(function (r) {
+                    return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                  }).join('');
+                  var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                    '<meta name="referrer" content="no-referrer"><title>Tree Life Lab Sheet</title>' +
+                    '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#047857;margin:0 0 6px;}h2{color:#065f46;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ecfdf5;width:36%;}.box{border:1.5px solid #059669;border-radius:8px;padding:12px;background:#ecfdf5;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                    '<h1>AlloFlow Tree Life Lab — Printable Lab Sheet</h1>' +
+                    '<p>Zero-PII offline printable forest ecology worksheet \u00B7 Photosynthesis, carbon allocation, growth rings, and reproduction trade-offs.</p>' +
+                    '<div class="hdr"><span>Student: ________________________</span><span>Date: ______________</span><span>Class / Period: ____________</span></div>' +
+                    '<table><tbody>' + metaRows + '</tbody></table>' +
+                    '<div class="box"><strong>Student Carbon &amp; Growth Reflection</strong>' +
+                    '<p>1. What limiting factor (light, water, temperature, or respiration cost) most affected your ' + esc((sp && sp.name) || 'tree') + ' during this simulation?<br>________________________________________________________________________<br>________________________________________________________________________</p>' +
+                    '<p>2. Explain the trade-off between investing carbon into taller growth versus banking seeds for reproduction:<br>________________________________________________________________________<br>________________________________________________________________________</p></div>' +
+                    '<p class="note">Zero-PII printable worksheet. Offline strict-CSP HTML (no scripts, no external links, no student personal data).</p></body></html>';
+                  try {
+                    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'alloflow-treelab-lab-sheet.html';
+                    a.rel = 'noopener noreferrer';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                    var msg = __alloT('stem.treelab.sr_sheet_exported', 'Exported printable zero-PII Tree Life Lab Sheet (.html).');
+                    if (typeof srSay === 'function') srSay(msg);
+                    if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+                    if (typeof addToast === 'function') addToast(__alloT('stem.treelab.toast_sheet_exported', 'Tree Life Lab Sheet (.html) downloaded'), 'success');
+                  } catch (_) {}
+                }
+              })
             ])
           ])
         ]),

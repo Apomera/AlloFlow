@@ -4,6 +4,7 @@
 // nothing. The first pass (Mulberry by name and plural, the builder's pictures option, the player's rule) is
 // tests/word_sounds_packet_pictures.test.js.
 import { afterEach, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -39,7 +40,7 @@ const build = (over = {}) => builder.buildPacket({ activities: ['isolation'], ti
   createdAt: '2026-11-12T00:00:00.000Z', pictures: true, symbols, ...over });
 const manifestOf = (html) => JSON.parse(/<script type="application\/json" id="packet-manifest">(.*?)<\/script>/.exec(html)[1]);
 const lessonOf = (html) => JSON.parse(/var lesson=(.*);\nvar labels=/.exec(html)[1]);
-const svgOfUri = (uri) => Buffer.from(uri.slice(uri.indexOf(',') + 1), 'base64').toString('utf8');
+const svgOfUri = (uri) => Buffer.from(uri.slice(indexOfOrThrow(uri, ',') + 1), 'base64').toString('utf8');
 const MULBERRY_LINE = 'Pictures: Mulberry Symbols by Steve Lee, CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0/), mulberrysymbols.org';
 const OM_LINE = (words) => 'Pictures for ' + words.join(', ') + ': designed by OpenMoji - the open-source emoji and icon project. License: CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0/), openmoji.org';
 const opened = [];

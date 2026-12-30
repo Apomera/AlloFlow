@@ -164,7 +164,7 @@ const parapro = {
     ...PARAPRO_LABELS,
     title: 'Helping Students Compare a Primary Diary and a Secondary Textbook',
     clinicalDescription:
-      'At a sixth-grade social studies station designed by the teacher, two students compare a 1906 earthquake survivor diary entry with a 2022 textbook summary. One student insists the textbook is "wrong" because it leaves out the survivor dog and reports citywide rebuilding figures that the diary never mentions.',
+      'At a sixth-grade social studies station designed by the teacher, two students compare a 1906 earthquake survivor diary entry with a 2022 textbook summary. One student insists the textbook is "wrong" because it leaves out the survivor\'s dog and reports citywide rebuilding figures that the diary never mentions.',
     diagnosis:
       'Have students log shared facts first, distinguish the primary diary from the secondary textbook, and note how purpose shapes detail selection.',
     explanation:
@@ -204,7 +204,7 @@ const parapro = {
     ...PARAPRO_LABELS,
     title: 'Scaffolding Straight-Angle Sums and Ordered-Pair Coordinate Plots',
     clinicalDescription:
-      'At a fifth-grade geometry table led under the teacher plan, a student finds the angle adjacent to 65 degrees on a straight line by subtracting from 90 degrees (getting 25 degrees). On the next coordinate grid item, the student plots (3, 5) by moving up 3 and right 5, then guesses the distance from (3, 5) to (3, 9).',
+      'At a fifth-grade geometry table led under the teacher\'s plan, a student finds the angle adjacent to 65 degrees on a straight line by subtracting from 90 degrees (getting 25 degrees). On the next coordinate grid item, the student plots (3, 5) by moving up 3 and right 5, then guesses the distance from (3, 5) to (3, 9).',
     diagnosis:
       'Review straight angles equal 180 degrees (180 minus 65 = 115), cue horizontal x before vertical y to plot (3, 5), and find |9 minus 5| = 4 units.',
     explanation:
@@ -212,7 +212,7 @@ const parapro = {
   },
   'parapro-ch-08-section-3': {
     ...PARAPRO_LABELS,
-    title: 'Addressing the Gambler Fallacy in a Hands-On Coin Probability Lab',
+    title: 'Addressing the Gambler\'s Fallacy in a Hands-On Coin Probability Lab',
     clinicalDescription:
       'During a teacher-planned probability lab, a small group flips a fair coin 8 times and tallies 6 heads and 2 tails (75% heads). One student argues the coin is "broken" and writes that the 9th flip must land on tails to "even out" the results before finishing the reflection sheet.',
     diagnosis:
@@ -228,7 +228,7 @@ const parapro = {
     diagnosis:
       'Ask who was walking so the student puts "I" after the comma, cue "there" for existence, and align past verbs ("ran, tripped, and dropped").',
     explanation:
-      'Focused questioning helps the writer spot the dangling modifier, distinguish "their" from "there," and align parallel past-tense verbs while retaining ownership of the revision. Rewriting the sentence directly on the student paper corrects surface mechanics without teaching self-editing strategies.'
+      'Focused questioning helps the writer spot the dangling modifier, distinguish "their" from "there," and align parallel past-tense verbs while retaining ownership of the revision. Rewriting the sentence directly on the student\'s paper corrects surface mechanics without teaching self-editing strategies.'
   },
   'parapro-ch-10-section-3': {
     ...PARAPRO_LABELS,

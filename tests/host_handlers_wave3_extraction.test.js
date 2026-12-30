@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
@@ -24,13 +25,16 @@ const SOURCE = 'host_handlers_source.jsx';
 const MODULE = 'host_handlers_module.js';
 const MANIFEST = JSON.parse(readFileSync('dev-tools/host_handlers_wave3_manifest.json', 'utf8'));
 const OPTIONAL_READS = new Set(['assignmentDirections', 'studentLanguage']);
+// These still belong to the host. Mailbox selection in the handlers now uses
+// the targeted resolvers, so only the historical manifest lists these reads.
+const RETIRED_READS = new Set(['ALLO_MB_VERSION_KEY', 'recentQrShares']);
 
 function hostDependencyNames(host) {
   const start = host.indexOf('  const __alloHostDeps = {');
   expect(start).toBeGreaterThan(0);
   const end = host.indexOf('\n  };\n', start);
   expect(end).toBeGreaterThan(start);
-  const object = parser.parseExpression(host.slice(host.indexOf('{', start), end) + '\n}');
+  const object = parser.parseExpression(host.slice(indexOfOrThrow(host, '{', { from: start }), end) + '\n}');
   return new Set(object.properties.map(property => {
     if (property.type === 'SpreadElement' || property.computed) throw new Error('Host dependency keys must be explicit');
     return property.key.name ?? property.key.value;
@@ -62,7 +66,7 @@ describe('wave-3 host handler extraction', () => {
         // The host now stamps translation provenance around the delegated edit.
         const start = host.indexOf('  const handleGlossaryChange = (index, field, value, lang = null) => {');
         expect(start).toBeGreaterThan(-1);
-        const wrapper = host.slice(start, host.indexOf('\n  };', start) + 5);
+        const wrapper = host.slice(start, indexOfOrThrow(host, '\n  };', { from: start }) + 5);
         expect(wrapper).toContain('const result = _alloHostHandlers().handleGlossaryChange(index, field, value, lang);');
         expect(wrapper.match(/_alloHostHandlers\(\)\.handleGlossaryChange\(/g)).toHaveLength(1);
         expect(wrapper).toContain('return result;');
@@ -70,11 +74,18 @@ describe('wave-3 host handler extraction', () => {
         // f52629f8cb: the host also re-broadcasts the Adventure scene art before the delegated push.
         const start = host.indexOf('  const pushResourceToMailbox = useCallback(async (...__a) => {');
         expect(start).toBeGreaterThan(-1);
-        const wrapper = host.slice(start, host.indexOf('\n  }, [', start) + 5);
+        const wrapper = host.slice(start, indexOfOrThrow(host, '\n  }, [', { from: start }) + 5);
         expect(wrapper).toContain('return _alloHostHandlers().pushResourceToMailbox(...__a);');
         expect(wrapper.match(/_alloHostHandlers\(\)\.pushResourceToMailbox\(/g)).toHaveLength(1);
       } else if (name === 'handleCompleteGuidedMode') {
         expect(host).toContain('const handleCompleteGuidedMode = summary => _alloHostHandlers().handleCompleteGuidedMode({ ...summary, deliveryEvidence: verifiedGuidedDeliveryEvidence });');
+      } else if (name === 'handleGenerate') {
+        // Records lastGenerationAttemptRef before delegating to the moved handler.
+        const start = host.indexOf('  const handleGenerate = (...__a) => {');
+        expect(start).toBeGreaterThan(-1);
+        const wrapper = host.slice(start, indexOfOrThrow(host, '\n  };', { from: start }) + 5);
+        expect(wrapper).toContain('return _alloHostHandlers().handleGenerate(...__a);');
+        expect(wrapper.match(/_alloHostHandlers\(\)\.handleGenerate\(/g)).toHaveLength(1);
       } else {
         expect(host, name).toMatch(shim);
       }
@@ -91,7 +102,15 @@ describe('wave-3 host handler extraction', () => {
     expect([...reads].filter(name => !OPTIONAL_READS.has(name)).sort()).toEqual([...getters].sort());
     // The extraction manifest is historical; new live dependencies are covered by
     // the exact current-read comparison above. Its required entries remain a floor.
-    expect(MANIFEST.deps.filter(name => !OPTIONAL_READS.has(name) && !getters.has(name))).toEqual([]);
+    expect(MANIFEST.deps.filter(name => !OPTIONAL_READS.has(name) && !RETIRED_READS.has(name) && !getters.has(name))).toEqual([]);
+    for (const name of RETIRED_READS) {
+      expect(getters.has(name)).toBe(false);
+      expect(reads.has(name)).toBe(false);
+    }
+    for (const name of ['setRecentQrShares', '_alloResolveHostedShareMailbox', '_alloResolveExportMailboxTarget']) {
+      expect(getters.has(name)).toBe(true);
+      expect(reads.has(name)).toBe(true);
+    }
     // A getter for a moved handler returns the host shim (a useCallback value, or a wave-3 shim
     // read by a later wave); a wave-3 plain handler is never both moved and read back.
     const hooked = new Set(MANIFEST.useCallbackHandlers || []);
@@ -163,7 +182,9 @@ describe('wave-3 host handler extraction', () => {
     const names = [...reached.keys()].sort();
     expect(names.filter(name => !proxyBacked(name)), 'moved handlers referenced inside effect bodies').toEqual([]);
     // Pinned, so a new effect-reached handler is a deliberate change.
-    expect(names.filter(proxyBacked)).toEqual(['enableGlobalVoiceAccess', 'toggleDemocracyMode']);
+    // chooseLaunchRole: the example-lesson link starts the teacher role from an effect (2026-12).
+    // handleNavigateResource: Alt+[ / Alt+] keyboard-shortcut effect ref sync (2026-12).
+    expect(names.filter(proxyBacked)).toEqual(['chooseLaunchRole', 'enableGlobalVoiceAccess', 'handleNavigateResource', 'toggleDemocracyMode']);
   });
 
   it('rebuilds byte-identical CDN artifacts and mirrors them for desktop use', () => {

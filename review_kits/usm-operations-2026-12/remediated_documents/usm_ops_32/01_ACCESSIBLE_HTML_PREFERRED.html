@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; object-src 'none';">
+<title>USM GRS Enrollment Approval Form</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 1.75rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; border-radius: 3px; }
+  nav.skip-nav { position: relative; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  header.doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.4rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.64rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.22rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.75rem; }
+  h3 { font-size: 1.04rem; color: #1e3a8a; margin-top: 1.15rem; margin-bottom: 0.4rem; }
+  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
+  nav.toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 0.9rem 1.2rem; margin-bottom: 1.4rem; font-size: 0.9rem; }
+  nav.toc h2 { margin: 0 0 0.45rem; border: 0; padding: 0; font-size: 1rem; }
+  nav.toc ol { margin: 0; padding-left: 1.25rem; }
+  nav.toc li { margin-bottom: 0.3rem; }
+  .callout, .contact-box { background: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid #1e3a8a; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.91rem; }
+  .callout.info { background: #f8fafc; border-color: #cbd5e1; border-left-color: #0f766e; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0.65rem; background: #f8fafc; border: 1px solid #cbd5e1; padding: 0.85rem 1rem; border-radius: 6px; margin: 0.9rem 0; }
+  .meta-grid p { margin: 0; font-size: 0.9rem; }
+  fieldset { border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem 1.15rem; margin: 1.1rem 0; background: #f8fafc; }
+  legend { font-weight: 700; color: #0b2545; padding: 0 0.4rem; font-size: 0.98rem; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0.85rem 1.1rem; }
+  .field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.65rem; }
+  .field-grid .field { margin-bottom: 0; }
+  .field label { font-weight: 600; color: #1e293b; font-size: 0.9rem; }
+  .field .hint { font-size: 0.81rem; color: #475569; margin: 0; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], textarea, select {
+    width: 100%; max-width: 100%; padding: 0.48rem 0.6rem; border: 1px solid #64748b; border-radius: 5px;
+    font-family: inherit; font-size: 0.93rem; color: #111827; background: #ffffff;
+  }
+  textarea { min-height: 4.5rem; resize: vertical; }
+  .check-list { list-style: none; padding: 0; margin: 0.4rem 0; }
+  .check-list li { display: flex; align-items: flex-start; gap: 0.55rem; margin-bottom: 0.55rem; }
+  .check-list input[type="checkbox"], .check-list input[type="radio"] { width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; flex-shrink: 0; accent-color: #0b2545; }
+  .check-list label { font-weight: 500; cursor: pointer; }
+  .inline-group { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin: 0.4rem 0; }
+  .inline-opt { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .inline-opt input { width: 1.1rem; height: 1.1rem; accent-color: #0b2545; }
+  .table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #ffffff; }
+  caption { text-align: left; font-size: 0.9rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  footer { margin-top: 2rem; padding-top: 0.85rem; border-top: 1px solid #cbd5e1; font-size: 0.84rem; color: #475569; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 9.5pt; }
+    nav.skip-nav, .skip-link { display: none !important; }
+    fieldset, tr, .contact-box { page-break-inside: avoid; }
+    input, textarea { border: 1px solid #334155; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) {
+    a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid Highlight; }
+    th, td, fieldset { border: 1px solid CanvasText; }
+  }
+
+  fieldset { min-width: 0; max-width: 100%; }
+  .table-wrap { max-width: 100%; min-width: 0; }
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Graduate Studies &amp; University Libraries &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>USM GRS Enrollment Approval Form</h1>
+  <p class="meta">USM Office of Graduate Studies (1 page)</p>
+  <p class="meta"><strong>Source Document:</strong> <a href="https://usm.maine.edu/graduate-studies/wp-content/uploads/sites/307/2023/04/GRS-Enrollment-Fillable-Form.pdf">USM GRS Enrollment Approval Fillable Form PDF</a></p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Purpose and Student Information</a></li>
+    <li><a href="#sec-2">2. GRS Course Selection and Financial Aid Attestation</a></li>
+    <li><a href="#sec-3">3. Required Faculty Approvals and Submission Instructions</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+  <div class="callout info" role="note" aria-label="Interactive offline form guidance">
+    <p><strong>Accessible Interactive HTML5 Form (Offline / Print-to-Submit):</strong> Every field from the original fillable PDF is available below using native WCAG 2.2 AA form controls (<code>&lt;fieldset&gt;</code>, <code>&lt;legend&gt;</code>, and explicit <code>&lt;label for&gt;</code> bindings). This static HTML page does not transmit data over the network (<code>form-action 'none'</code>). Complete the fields in your browser, print or save as PDF, and return to the designated USM office, or open the original source PDF (<a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a>).</p>
+  </div>
+  <form aria-label="USM GRS Enrollment Approval Form">
+  <section id="sec-1" aria-labelledby="sec-1-h">
+    <h2 id="sec-1-h">1. Purpose and Student Information</h2>
+    <p>Graduate Research Study (GRS) enrollment is designed for graduate students who have completed their coursework and are working on their capstone, thesis, or dissertation. Contact the Office of Graduate Studies at <a href="tel:+12077804872">(207) 780-4872</a> if you do not fall into one of these categories.</p>
+    <fieldset>
+      <legend>Student Identification and Enrollment Term</legend>
+      <div class="field-grid">
+        <div class="field">
+          <label for="f32-name">Student Name (Please Print)</label>
+          <input id="f32-name" name="student_name" type="text" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="f32-id">Student ID #</label>
+          <input id="f32-id" name="student_id" type="text" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="f32-term">Enrollment Semester</label>
+          <select id="f32-term" name="semester">
+            <option value="">Select semester</option>
+            <option value="Fall">Fall</option>
+            <option value="Spring">Spring</option>
+            <option value="Summer">Summer</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f32-year">Enrollment Year</label>
+          <input id="f32-year" name="year" type="text" inputmode="numeric" maxlength="4" placeholder="YYYY">
+        </div>
+      </div>
+    </fieldset>
+  </section>
+
+  <section id="sec-2" aria-labelledby="sec-2-h">
+    <h2 id="sec-2-h">2. GRS Course Selection and Financial Aid Attestation</h2>
+    <fieldset>
+      <legend>GRS Course Enrollment Options (Select One)</legend>
+      <div class="table-wrap" tabindex="0">
+        <table id="tab-courses">
+          <caption><strong>Table 1.</strong> GRS Course Enrollment Options (Check One).</caption>
+          <thead><tr><th scope="col">Select</th><th scope="col">Course Code</th><th scope="col">Eligible Students</th><th scope="col">Student Cost</th></tr></thead>
+          <tbody>
+            <tr><td><input id="f32-grs601" name="grs_course" type="radio" value="GRS 601"></td><th scope="row"><label for="f32-grs601">GRS 601</label></th><td>Master&rsquo;s / Graduate Students</td><td>1 credit at student tuition rate + fees</td></tr>
+            <tr><td><input id="f32-grs603" name="grs_course" type="radio" value="GRS 603"></td><th scope="row"><label for="f32-grs603">GRS 603</label></th><td>Master&rsquo;s / Graduate Students</td><td>3 credits at student tuition rate + fees</td></tr>
+            <tr><td><input id="f32-grs701" name="grs_course" type="radio" value="GRS 701"></td><th scope="row"><label for="f32-grs701">GRS 701</label></th><td>Doctoral Students Only</td><td>1 credit at student tuition rate + fees</td></tr>
+            <tr><td><input id="f32-grs703" name="grs_course" type="radio" value="GRS 703"></td><th scope="row"><label for="f32-grs703">GRS 703</label></th><td>Doctoral Students Only</td><td>3 credits at student tuition rate + fees</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="check-list">
+        <li><input id="f32-finaid" name="financial_aid_deferment" type="checkbox" value="yes"><label for="f32-finaid">I am receiving federal financial aid and/or deferring student loans during my GRS enrollment semester.</label></li>
+      </ul>
+      <div class="field-grid">
+        <div class="field"><label for="f32-student-sig">Student Signature</label><input id="f32-student-sig" name="student_signature" type="text"></div>
+        <div class="field"><label for="f32-student-date">Date</label><input id="f32-student-date" name="student_date" type="date"></div>
+      </div>
+    </fieldset>
+  </section>
+
+  <section id="sec-3" aria-labelledby="sec-3-h">
+    <h2 id="sec-3-h">3. Required Faculty Approvals and Submission Instructions</h2>
+    <fieldset>
+      <legend>GRS 601 and GRS 603 Approval (Faculty Advisor or Program Chair)</legend>
+      <p><em>Attestation:</em> I have reviewed this student&rsquo;s academic record and approve their enrollment in the GRS course indicated above.</p>
+      <div class="field-grid">
+        <div class="field"><label for="f32-adv-name">Advisor / Program Chair Printed Name</label><input id="f32-adv-name" name="advisor_name" type="text"></div>
+        <div class="field"><label for="f32-adv-sig">Advisor / Program Chair Signature</label><input id="f32-adv-sig" name="advisor_signature" type="text"></div>
+        <div class="field"><label for="f32-adv-date">Approval Date</label><input id="f32-adv-date" name="advisor_date" type="date"></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>GRS 701 and GRS 703 Approval (Doctoral Only &mdash; Program Chair AND Dissertation/Capstone Chair)</legend>
+      <p><em>Attestation:</em> I have reviewed this student&rsquo;s academic record and approve their enrollment in the GRS course indicated above.</p>
+      <div class="field-grid">
+        <div class="field"><label for="f32-pc-name">Program Chair Printed Name</label><input id="f32-pc-name" name="program_chair_name" type="text"></div>
+        <div class="field"><label for="f32-pc-sig">Program Chair Signature</label><input id="f32-pc-sig" name="program_chair_signature" type="text"></div>
+        <div class="field"><label for="f32-pc-date">Program Chair Date</label><input id="f32-pc-date" name="program_chair_date" type="date"></div>
+        <div class="field"><label for="f32-dc-name">Dissertation / Capstone Chair Printed Name</label><input id="f32-dc-name" name="diss_chair_name" type="text"></div>
+        <div class="field"><label for="f32-dc-sig">Dissertation / Capstone Chair Signature</label><input id="f32-dc-sig" name="diss_chair_signature" type="text"></div>
+        <div class="field"><label for="f32-dc-date">Dissertation / Capstone Chair Date</label><input id="f32-dc-date" name="diss_chair_date" type="date"></div>
+      </div>
+    </fieldset>
+    <div class="callout">
+      <p><strong>Submission Instructions:</strong> Forward the original signed form to the Office of Graduate Studies, 111B Abromson, Portland Campus (Mailing Address: P.O. Box 9300, Portland, Maine 04104-9300; Phone: <a href="tel:+12077804872">207-780-4872</a>). Student and approving faculty member(s) will be notified when registered.</p>
+    </div>
+  </section>
+  </form>
+</main>
+<footer>
+  <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from University of Southern Maine public operational documents. Unsigned working draft held for human review.</p>
+</footer>
+</body>
+</html>

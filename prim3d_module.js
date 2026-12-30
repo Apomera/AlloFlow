@@ -27,6 +27,43 @@
   var VERSION = 'p3d/1';
   var MAX_PARSE_CHARS = 512 * 1024;
   var MAX_DEFORM_VERTICES = 200000;
+
+  function _ensurePrim3dA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-prim3d-a11y-css')) return;
+    try {
+      var st = document.createElement('style');
+      st.id = 'allo-prim3d-a11y-css';
+      st.textContent =
+        '[data-profile-pad] :where(button, select, input, canvas, [tabindex]):focus-visible, [data-prim3d-ui="true"] :where(button, select, input, canvas, [tabindex]):focus-visible { outline: 3px solid #4f46e5 !important; outline-offset: 2px !important; }\n' +
+        '@media (prefers-reduced-motion: reduce) { [data-profile-pad], [data-profile-pad] *, [data-prim3d-ui="true"], [data-prim3d-ui="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }\n' +
+        '@media (forced-colors: active) { [data-profile-pad], [data-prim3d-ui="true"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } [data-profile-pad] :where(button, select, input), [data-prim3d-ui="true"] :where(button, select, input) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } [data-profile-pad] :focus-visible, [data-prim3d-ui="true"] :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }';
+      document.head.appendChild(st);
+    } catch (_) {}
+  }
+
+  function _announcePrim3dStatus(message) {
+    var text = typeof message === 'string' ? message.trim() : '';
+    if (!text) return;
+    try {
+      if (typeof document !== 'undefined' && document.body) {
+        var region = document.getElementById('allo-prim3d-status');
+        if (!region) {
+          region = document.createElement('div');
+          region.id = 'allo-prim3d-status';
+          region.setAttribute('role', 'status');
+          region.setAttribute('aria-live', 'polite');
+          region.setAttribute('aria-atomic', 'true');
+          region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+          document.body.appendChild(region);
+        }
+        region.textContent = '';
+        region.textContent = text;
+      }
+      if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') window.announceToSR(text);
+    } catch (_) {}
+  }
+  _ensurePrim3dA11yCss();
   function _isBlockedKey(k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; }
   function _safeJsonParse(raw) {
     var s = _stripToJson(raw);
@@ -678,6 +715,7 @@
       } catch (e) {}
     }
     group.userData.prim3dName = r.name || '';
+    _announcePrim3dStatus('3D model updated: ' + (r.name || 'sculpture') + ' (' + group.children.length + ' ' + (group.children.length === 1 ? 'part' : 'parts') + ').');
     return group;
   }
 
@@ -698,6 +736,7 @@
     opts = opts || {};
     var part = opts.part;
     if (!React || !part || !_has(PROFILE_SHAPES, part.shape) || !Array.isArray(part.profile)) return null;
+    _ensurePrim3dA11yCss();
     var h = React.createElement;
     var isLathe = part.shape === 'lathe';
     var profile = normalizeProfile(part.shape, part.profile);
@@ -720,6 +759,7 @@
     function commit(next, message) {
       var clean = normalizeProfile(part.shape, next);
       if (typeof opts.onCommit === 'function') opts.onCommit(clean, message);
+      if (message) _announcePrim3dStatus(message);
     }
     function toPad(pt) { return isLathe ? [PAD / 2 + pt[0] * (PAD / 2 - M), PAD - M - pt[1] * (PAD - 2 * M)] : [PAD / 2 + pt[0] * (PAD / 2 - M), PAD / 2 - pt[1] * (PAD / 2 - M)]; }
     function fromPad(x, y) { return isLathe ? [Math.abs(x - PAD / 2) / (PAD / 2 - M), (PAD - M - y) / (PAD - 2 * M)] : [(x - PAD / 2) / (PAD / 2 - M), (PAD / 2 - y) / (PAD / 2 - M)]; }
@@ -808,9 +848,10 @@
     var helpId = prefix + '-profile-pad-help';
     var safeRootProps = _safePatch(opts.rootProps);
     delete safeRootProps.dangerouslySetInnerHTML;
-    return h('div', Object.assign({ className: 'mb-2 rounded-xl border p-2 ' + (dark ? 'border-violet-700 bg-slate-900/70' : 'border-fuchsia-200 bg-fuchsia-50'), 'data-profile-pad': part.shape }, safeRootProps),
+    return h('div', Object.assign({ className: 'mb-2 rounded-xl border p-2 ' + (dark ? 'border-violet-700 bg-slate-900/70' : 'border-fuchsia-200 bg-fuchsia-50'), 'data-profile-pad': part.shape, 'data-prim3d-ui': 'true' }, safeRootProps),
       h('p', { className: 'mb-1 text-xs font-black ' + (dark ? 'text-violet-200' : 'text-fuchsia-800') }, L.title),
       h('p', { id: helpId, className: 'mb-1 text-xs ' + ink }, L.help),
+      h('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'data-prim3d-live': 'true', className: 'sr-only' }, summary),
       h('div', { className: 'flex flex-wrap items-start gap-2' },
         h('canvas', { id: prefix + '-profile-pad', ref: padRef, width: PAD, height: PAD, role: 'img', 'aria-label': summary, 'aria-describedby': helpId, className: 'rounded-lg border ' + (dark ? 'border-violet-700 bg-slate-950' : 'border-fuchsia-300 bg-white'), style: { width: PAD + 'px', height: PAD + 'px', touchAction: 'none', cursor: locked ? 'not-allowed' : 'crosshair' } }),
         h('div', { className: 'flex-1 min-w-[160px]', role: 'group', 'aria-label': isLathe ? 'Lathe profile points' : 'Outline points' },

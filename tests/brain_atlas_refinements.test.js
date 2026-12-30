@@ -40,7 +40,6 @@ describe('brainAtlas refinement contracts', () => {
     expect(src).not.toContain('\u00e2');
     expect(src).not.toMatch(/(?:Weeks \d+-\d+|forebrain|gestational weeks) \? /);
     expect(src).toContain('\u{1F9E0}');
-    expect(src).toContain('Approximate gestational weeks \u2022 Processes overlap');
   });
 
   it('keeps the Brain Atlas shell wired to AlloFlow theme tokens', () => {
@@ -100,21 +99,18 @@ describe('brainAtlas refinement contracts', () => {
     const neuron = render({ view: 'neuron' });
     expect(neuron).toContain('width="1040"');
     expect(neuron).toContain('height="880"');
-    expect(neuron).toMatch(/7 targets/);
-    expect(neuron).toMatch(/spike-cycle decoder/i);
+    expect(neuron).toMatch(/Try an experiment/);
+    expect(neuron).toMatch(/Sodium-potassium pump/);
 
     const synapses = render({ view: 'synapses' });
     expect(synapses).toContain('width="1040"');
     expect(synapses).toContain('height="780"');
-    expect(synapses).toMatch(/Synapse &amp; development - lifespan map/);
-    expect(synapses).toMatch(/uncluttered development map/);
+    expect(synapses).toMatch(/Move through life/);
+    expect(synapses).toMatch(/Use the connection in the middle/);
 
-    expect(src).toContain('function pulsePoint(pt, color, label)');
-    expect(src).toContain('brainAtlasDrawLegendGrid(x0 + 8, lifespanLegendY, pW - 16, lifespanLegendItems');
     expect(src).toContain('spike_cycle_decoder_neuron');
-    expect(src).toContain('SPIKE CYCLE DECODER');
-    expect(src).toContain('Threshold \\u221255');
-    expect(src).toContain("label: 'Recovery', sub: 'returns to rest'");
+    expect(src).toContain("{ n: '\\u221255' }");
+    expect(src).toContain("{label:'Recovery', short:'Recover'");
 
     const spike = render({ view: 'neuron', selectedRegion: 'spike_cycle_decoder_neuron' });
     expect(spike).toMatch(/Spike Cycle Decoder/);
@@ -149,8 +145,7 @@ describe('brainAtlas refinement contracts', () => {
     expect(html).toMatch(/processes overlap/i);
 
     expect(src).toContain('currentView.isPrenatal');
-    expect(src).toContain("brainAtlasDrawCompactCanvasHeading('Brain development before birth'");
-    expect(src).toContain('Approximate gestational weeks \u2022 Processes overlap');
+    expect(html).toContain('data-brainatlas-growth-panel');
     expect(src).toContain('.brainatlas-prenatal-stage-list{display:flex;');
   });
 
@@ -196,16 +191,14 @@ describe('brainAtlas refinement contracts', () => {
     expect(src).not.toMatch(/ctx\.font\s*=\s*['"](?:bold )?8px/u);
     expect(src).not.toContain('fontSize: 8');
     expect(src).not.toMatch(/var (?:subtitlePx|bodyPx|textPx|titlePx|fontPx) = Math\.max\((?:7|8),/u);
-    expect(src).toContain("Math.max(9, Math.round(6.2 * fontScale)) + 'px Inter");
-    // clueChipY now derives from the banner-relative cwChipY (legibility
-    // refactor) instead of a fixed H-proportion.
-    expect(src).toContain('var clueChipY = cwChipY;');
-    expect(src).toContain('var bgDecoderY = bgHeading.bottom + 10;');
-    expect(src).toContain('var bgChipY = bgDecoderY + bgDecoderH + 8;');
-    expect(src).toContain('var disorderChipY = bgChipY;');
-    expect(src).toContain('var limbicBandY = limbicHeading.bottom + 10;');
-    expect(src).toContain('var limbicChipY = limbicChipTop;');
-    expect(src).toContain('var safePulseLabelMargin = Math.max(70, W * 0.085);');
+    // The redrawn views share one engine: base size 13 px, and no text in it drops below nine.
+    const engine = src.split('function drawScene() {')[1].split('drawScene();')[0];
+    expect(engine).toContain('var font = Math.max(13 * diagramLabelScale,');
+    const sizes = [...engine.matchAll(/ctx\.font = [^;]*?\bfont \* (0\.\d+)/g)].map((m) => 13 * Number(m[1]));
+    expect(sizes.length).toBeGreaterThan(2);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(9);
+    // Labels, dots and names all start below the title banner.
+    expect(engine).toContain('top = heading.bottom + 8');
   });
 
   it('presents search, quiz, and region browsing as clear responsive controls', () => {
@@ -244,10 +237,10 @@ describe('brainAtlas refinement contracts', () => {
     expect(html).toContain('aria-labelledby="brainatlas-route-library-title"');
     expect(html).toContain('data-brainatlas-route-grid="true"');
     expect(html).toContain('data-brainatlas-route-card="true"');
-    expect((html.match(/data-brainatlas-route-card="true"/g) || [])).toHaveLength(16);
+    expect((html.match(/data-brainatlas-route-card="true"/g) || [])).toHaveLength(19);
     expect(html).toContain('data-brainatlas-route-active="true"');
     expect(html).toMatch(/Guided exploration/);
-    expect(html).toMatch(/16 paths/);
+    expect(html).toMatch(/19 paths/);
     expect(html).toMatch(/Open diagram/);
     expect(html).toMatch(/Map the lobes/);
     expect(html).toMatch(/Trace left vs right/);
@@ -354,9 +347,9 @@ describe('brainAtlas refinement contracts', () => {
     expect(first).toContain('data-brainatlas-previous-view="true"');
     expect(first).toContain('data-brainatlas-next-view="true"');
     expect(first).toContain('data-brainatlas-fullscreen-position="true"');
-    expect(first).toMatch(/data-brainatlas-fullscreen-position="true" aria-live="polite">1 \/ 23/);
+    expect(first).toMatch(/data-brainatlas-fullscreen-position="true" aria-live="polite">1 \/ 26/);
     expect(last).toContain('data-brainatlas-fullscreen-position="true"');
-    expect(last).toMatch(/data-brainatlas-fullscreen-position="true" aria-live="polite">23 \/ 23/);
+    expect(last).toMatch(/data-brainatlas-fullscreen-position="true" aria-live="polite">26 \/ 26/);
     expect(src).toContain('function stepBrainAtlasView(direction)');
     expect(src).toContain('VIEW_KEYS[(currentViewIndex - 1 + VIEW_KEYS.length) % VIEW_KEYS.length]');
     expect(src).toContain('VIEW_KEYS[(currentViewIndex + 1) % VIEW_KEYS.length]');
@@ -434,10 +427,7 @@ describe('brainAtlas refinement contracts', () => {
     expect(html).toMatch(/9 targets/);
     expect(src).toContain('currentView.isVisualPathway');
     expect(src).toContain('Visual pathway and field cuts');
-    expect(src).toContain('FIELD-CUT DECODER');
-    expect(src).toContain('Before chiasm');
     expect(src).toContain('homonymous');
-    expect(src).toContain('fieldCard(W * 0.195');
 
     const detail = render({ view: 'visualPathway', selectedRegion: 'optic_chiasm_visual_path' });
     expect(detail).toMatch(/Optic Chiasm/);
@@ -487,7 +477,6 @@ describe('brainAtlas refinement contracts', () => {
     expect(stroke).toMatch(/Stroke Case Decoder/);
     expect(src).toContain('currentView.isStrokeTerritory');
     expect(src).toContain('Stroke territory localization');
-    expect(src).toContain('CASE MODE: deficit pattern -> likely territory');
     expect(src).toContain('MCA superior');
 
     const cerebellum = render({ view: 'cerebellumClinic', viewGroup: 'clinical' });
@@ -500,7 +489,6 @@ describe('brainAtlas refinement contracts', () => {
     expect(cerebellum).toMatch(/Cerebellar Case Decoder/);
     expect(src).toContain('currentView.isCerebellumClinic');
     expect(src).toContain('Cerebellum clinic map');
-    expect(src).toContain('CASE MODE: sign -> cerebellar zone');
     expect(src).toContain('same-side coordination signs');
 
     const brainstem = render({ view: 'brainstemCrossSection', viewGroup: 'clinical' });
@@ -512,7 +500,6 @@ describe('brainAtlas refinement contracts', () => {
     expect(brainstem).toMatch(/Crossed Findings Decoder/);
     expect(src).toContain('currentView.isBrainstemCross');
     expect(src).toContain('Brainstem crossed-findings map');
-    expect(src).toContain('CASE MODE: crossed finding -> level');
     expect(src).toContain('ipsilateral cranial nerve signs');
 
     const strokeDetail = render({ view: 'strokeTerritories', selectedRegion: 'stroke_case_decoder' });
@@ -539,8 +526,6 @@ describe('brainAtlas refinement contracts', () => {
     expect(html).toMatch(/Hydrocephalus Decoder/);
     expect(src).toContain('currentView.isCsfHydro');
     expect(src).toContain('CSF flow and hydrocephalus map');
-    expect(src).toContain('CSF FLOW ROUTE');
-    expect(src).toContain('HYDROCEPHALUS DECODER');
     expect(src).toContain('aqueduct bottleneck');
     expect(src).toContain('NPH triad');
 
@@ -565,7 +550,6 @@ describe('brainAtlas refinement contracts', () => {
     expect(html).toMatch(/13 targets/);
     expect(src).toContain('currentView.isCranialWillis');
     expect(src).toContain('Cranial nerves and Circle of Willis');
-    expect(src).toContain('BEDSIDE CLUE DECODER');
     expect(src).toContain('Pupil + CN III');
     expect(src).toContain('Bitemporal fields');
     expect(src).toContain('Thunderclap');
@@ -597,7 +581,6 @@ describe('brainAtlas refinement contracts', () => {
     expect(src).toContain('DIRECT PATHWAY: GO');
     expect(src).toContain('INDIRECT PATHWAY: NO-GO');
     expect(src).toContain('movement_disorder_decoder_bg');
-    expect(src).toContain('MOVEMENT DISORDER DECODER');
     expect(src).toContain('STN lesion');
 
     const detail = render({ view: 'basalGangliaLoop', selectedRegion: 'snc_dopamine_bg' });
@@ -628,7 +611,6 @@ describe('brainAtlas refinement contracts', () => {
     expect(src).toContain('PAPEZ MEMORY LOOP');
     expect(src).toContain('AMYGDALA OUTPUT');
     expect(src).toContain('memory_emotion_decoder_limbic');
-    expect(src).toContain('MEMORY-EMOTION DECODER');
     expect(src).toContain('Confabulation');
     expect(src).toContain('mPFC brake weak');
 
@@ -650,21 +632,13 @@ describe('brainAtlas refinement contracts', () => {
 
     expect(html).toContain('Cross-Lateralization');
     expect(html).toContain('width="1040"');
-    expect(html).toContain('height="1040"');
+    expect(html).toContain('height="780"');
     expect(html).toMatch(/Corpus Callosum/i);
     expect(html).toMatch(/Split-Brain Phenomenon/i);
     expect(html).toMatch(/8 targets/);
     expect(html).toMatch(/fixation task/i);
-    expect(html).toMatch(/left visual field -&gt; right hemisphere/i);
-    expect(src).toContain('SPLIT-BRAIN EVIDENCE');
-    expect(src).toContain('CALLOSAL TRANSFER');
-    expect(src).toContain('FIXATION TASK');
-    expect(src).toContain('INTACT');
-    expect(src).toContain('speech can name KEY');
-    expect(src).toContain('CALLOSOTOMY');
-    expect(src).toContain('Speech report');
-    expect(src).toContain('picks KEY');
-    expect(src).toContain('callosotomy blocks');
+    expect(html).toMatch(/What will the person say\?/);
+    expect(html).toMatch(/KEY on the left/);
 
     const detail = render({ view: 'crossLateral', selectedRegion: 'split_brain' });
     expect(detail).toMatch(/Sperry and Gazzaniga/i);
@@ -677,21 +651,18 @@ describe('brainAtlas refinement contracts', () => {
     expect(taskDetail).toMatch(/left hand can still choose/i);
   });
 
-  it('adds a sleep architecture decoder to the animated hypnogram', () => {
+  it('explains one night of sleep next to the picture', () => {
     loadTool(FILE, 'brainAtlas');
     const src = readFileSync(FILE, 'utf8');
     const html = render({ view: 'sleepStages' });
 
     expect(html).toContain('Sleep Stages');
-    expect(html).toContain('width="900"');
-    expect(html).toContain('height="680"');
-    expect(html).toMatch(/6 targets/);
-    expect(html).toMatch(/sleep-architecture decoder/i);
+    expect(html).toContain('width="1040"');
+    expect(html).toContain('height="780"');
+    expect(html).toContain('data-brainatlas-sleep-panel');
+    expect(html).toContain('id="brainatlas-night-hour"');
+    expect(html).toMatch(/what a short night cuts off/i);
     expect(src).toContain('sleep_architecture_decoder_sleep');
-    expect(src).toContain('SLEEP ARCHITECTURE DECODER');
-    expect(src).toContain('N3 early');
-    expect(src).toContain('REM late');
-    expect(src).toContain('Fragmented');
 
     const decoder = render({ view: 'sleepStages', selectedRegion: 'sleep_architecture_decoder_sleep' });
     expect(decoder).toMatch(/Sleep Architecture Decoder/);
@@ -707,18 +678,16 @@ describe('brainAtlas refinement contracts', () => {
     const html = render({ view: 'stimulate', stimIdx: 0 });
 
     expect(html).toContain('Stimulation Lab');
-    expect(html).toContain('width="900"');
-    expect(html).toContain('height="680"');
+    expect(html).toContain('width="1040"');
+    expect(html).toContain('height="780"');
     expect(html).toMatch(/7 targets/);
     expect(html).toMatch(/Motor Response Zone/);
     expect(html).toMatch(/Language Disruption Zone/);
     expect(html).toMatch(/Electrode on:/);
     expect(html).toMatch(/Stimulation Lab - Penfield response map/);
     expect(html).not.toMatch(/Lateral view/);
-    expect(src).toContain('Penfield stimulation response map');
-    expect(src).toContain('CURRENT ELECTRODE TARGET');
-    expect(src).toContain('stimScenarioRegionId');
-    expect(src).toContain('Motor / sensory');
+    expect(html).toMatch(/Place the electrode/);
+    expect(html).not.toMatch(/My hand just jumped/);
 
     const detail = render({ view: 'stimulate', selectedRegion: 'stim_language_map' });
     expect(detail).toMatch(/Language Disruption Zone/);

@@ -2,6 +2,7 @@
 // the computed (model-derived) figures, the quiz "why your pick is off" feedback, and the wind predict-first step.
 // Fail-first check: RENEWABLES_FILE=<path to the pre-audit copy> npx vitest run tests/renewables_accuracy_audit_2026_11_24.test.js
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -20,7 +21,7 @@ function extractArray(marker, name, prelude) {
 function fnSource(name) {
   const start = src.indexOf('function ' + name + '(');
   expect(start, name).toBeGreaterThan(-1);
-  return src.slice(start, src.indexOf('\n  }\n', start) + 4);
+  return src.slice(start, indexOfOrThrow(src, '\n  }\n', { from: start }) + 4);
 }
 function unescape(html) {
   return html.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
@@ -163,7 +164,7 @@ describe('rendered views', () => {
     const quiz = extractArray('var QUIZ = [', 'QUIZ');
     const start = src.indexOf('// The authored bank put 72%');
     // eslint-disable-next-line no-new-func
-    new Function('QUIZ', src.slice(start, src.indexOf('})();', start) + 5))(quiz);
+    new Function('QUIZ', src.slice(start, indexOfOrThrow(src, '})();', { from: start }) + 5))(quiz);
     const q = quiz[0];
     const wrong = q.correct === 0 ? 1 : 0;
     const html = render({ view: 'quiz', quizState: { idx: 0, score: 0, answered: true, lastChoice: wrong } });

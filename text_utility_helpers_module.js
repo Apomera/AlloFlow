@@ -20,6 +20,35 @@ function _ensureTextUtilityA11yCss() {
   document.head.appendChild(st);
 }
 _ensureTextUtilityA11yCss();
+function _announceTextUtilityStatus(message) {
+  const clean = String(message == null ? "" : message).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 240);
+  if (!clean) return "";
+  try {
+    if (typeof window !== "undefined" && typeof window.announceToSR === "function") {
+      window.announceToSR(clean);
+    }
+  } catch (_) {
+  }
+  try {
+    if (typeof document !== "undefined" && document && document.body && typeof document.createElement === "function") {
+      let region = document.getElementById("allo-text-utility-status");
+      if (!region) {
+        region = document.createElement("div");
+        region.id = "allo-text-utility-status";
+        region.setAttribute("role", "status");
+        region.setAttribute("aria-live", "polite");
+        region.setAttribute("aria-atomic", "true");
+        region.setAttribute("data-allo-text-utility-status", "true");
+        region.style.cssText = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;";
+        document.body.appendChild(region);
+      }
+      region.textContent = "";
+      region.textContent = clean;
+    }
+  } catch (_) {
+  }
+  return clean;
+}
 let _glossaryTipSeq = 0;
 const _cleanGlossaryTooltipMd = (raw) => String(raw || "").replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/__([^_\n]+)__/g, "$1").replace(/\*([^*\n]+)\*/g, "$1").replace(/`([^`\n]+)`/g, "$1").trim();
 const _glossaryTranslationParts = (value) => {
@@ -75,6 +104,7 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
   const [tip, setTip] = React.useState(null);
   const termRef = React.useRef(null), tipRef = React.useRef(null), hideTimer = React.useRef(null);
   const tipIdRef = React.useRef(null);
+  const dismissedHover = React.useRef(false);
   if (!tipIdRef.current) tipIdRef.current = `allo-glossary-tip-${++_glossaryTipSeq}`;
   const getViewportBox = () => {
     const vp = typeof window !== "undefined" ? window.visualViewport : null;
@@ -121,6 +151,9 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
       scaledPx,
       anchorRect: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width }
     });
+    if (!tip && safeItem.term) {
+      _announceTextUtilityStatus(tooltipDef ? safeItem.term + ": " + tooltipDef : safeItem.term);
+    }
   };
   const hide = () => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
@@ -208,8 +241,14 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
         if (readerInteractions) event.stopPropagation();
         show(event);
       },
-      onMouseEnter: show,
-      onMouseLeave: leave,
+      onMouseEnter: readerInteractions ? void 0 : show,
+      onPointerMove: readerInteractions ? (event) => {
+        if (!tip && !dismissedHover.current && !event.buttons && event.pointerType !== "touch") show(event);
+      } : void 0,
+      onMouseLeave: () => {
+        dismissedHover.current = false;
+        leave();
+      },
       onFocus: (event) => {
         show(event);
         readerProps.onFocus?.(event);
@@ -218,6 +257,7 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
       onKeyDown: (event) => {
         if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === "Escape" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          dismissedHover.current = true;
           event.stopPropagation();
           hide();
         } else if (readerInteractions && !event.ctrlKey && !event.altKey && !event.metaKey && (event.key === "Enter" || event.key === " ")) {
@@ -353,8 +393,8 @@ const _glossaryPattern = (terms) => {
   sorted.forEach((term) => (_GLOSSARY_NO_WORD_BREAK.test(term) ? substringy : boundaried).push(escapeRegExp(term)));
   try {
     const branches = [];
-    if (boundaried.length) branches.push(`(?<![\\p{L}\\p{N}])(?:${boundaried.join("|")})(?![\\p{L}\\p{N}])`);
-    if (substringy.length) branches.push(`(?:${substringy.join("|")})`);
+    if (boundaried.length) branches.push(`(?<![\\p{L}\\p{N}\\p{M}])(?:${boundaried.join("|")})(?![\\p{L}\\p{N}\\p{M}])`);
+    if (substringy.length) branches.push(`(?:${substringy.join("|")})(?!\\p{M})`);
     return new RegExp(branches.join("|"), "giu");
   } catch (_) {
     return new RegExp(`\\b(?:${sorted.map(escapeRegExp).join("|")})\\b`, "gi");
@@ -420,15 +460,17 @@ const highlightGlossaryTerms = (text, glossary, isCloze = false, isDarkBg = fals
       const item = partItems[i];
       if (isCloze) {
         const uniqueId = instanceKey != null && instanceKey !== "" ? `cloze-${instanceKey}-${i}-${item.term}` : `cloze-${i}-${item.term}-${text.length}`;
-        const _translated = (() => {
-          const tr = item.translations && item.translations[leveledTextLanguage];
-          if (!tr) return "";
-          return _glossaryTranslationParts(tr).term.trim();
-        })();
+        const translation = _glossaryTranslationParts(item.translations?.[leveledTextLanguage]);
+        const _translated = translation.term.trim();
+        const blank = typeof t === "function" ? t("simplified.cloze_blank_spoken") : "";
+        const label = blank && blank !== "simplified.cloze_blank_spoken" ? blank : "blank";
+        const context = [parts[i - 1].slice(-72), label, parts[i + 1].slice(0, 72)].join("").trim();
         return /* @__PURE__ */ React.createElement(
           ClozeInput,
           {
-            key: i,
+            key: uniqueId,
+            sentenceContext: context,
+            meaning: translation.definition || _cleanGlossaryTooltipMd(item.def || item.definition || ""),
             targetWord: item.term,
             acceptedAnswers: Array.from(new Set([item.term, item.sourceTerm, _translated, part].filter(Boolean))),
             displayWord: _translated || item.term,
@@ -449,6 +491,7 @@ const highlightGlossaryTerms = (text, glossary, isCloze = false, isDarkBg = fals
                   });
                 }
                 if (typeof playSound === "function") playSound("correct");
+                _announceTextUtilityStatus("Correct! " + (part || item.term) + " solved.");
                 const newTotalScore = nextSize * 20;
                 if (typeof handleScoreUpdate === "function") handleScoreUpdate(newTotalScore, "Cloze Activity", generatedContent?.id);
               }
@@ -598,6 +641,7 @@ const repairGeneratedText = async (originalText, issue, targetLength, context, p
       }
       safeDebug(`[CitationIntegrity] ${originalCitationSequence.length} citation occurrence(s) preserved exactly through repair`);
     }
+    _announceTextUtilityStatus(issue === "too_short" ? "Text expanded to match target length." : "Text condensed to match target length.");
     return result;
   } catch (e) {
     safeWarn("Text Repair Failed:", e);
@@ -707,6 +751,7 @@ const generateHelpfulHint = async (type, text, shouldSpeak = false, deps) => {
     const hint = typeof rawHint === "string" ? rawHint.trim() : "";
     if (!hint) return;
     if (typeof setHelpfulHint === "function") setHelpfulHint(hint);
+    _announceTextUtilityStatus("Teaching tip ready: " + hint);
     if (typeof setHintHistory === "function") {
       setHintHistory((prev) => [
         { id: Date.now(), text: hint, tool: toolName, timestamp: /* @__PURE__ */ new Date() },
@@ -756,7 +801,9 @@ const generateWordSearch = (targetLang, deps, activityData) => {
     };
   }).filter((item) => item && item.cells.length >= item.minLength && item.cells.length <= 15);
   if (candidates.length === 0) {
-    safeToast(safeT("glossary.word_search_notifications.no_terms"), "error");
+    const noTermsMsg = safeT("glossary.word_search_notifications.no_terms");
+    safeToast(noTermsMsg, "error");
+    _announceTextUtilityStatus(noTermsMsg && noTermsMsg !== "glossary.word_search_notifications.no_terms" ? noTermsMsg : "No glossary terms available for word search.");
     return;
   }
   const size = 15;
@@ -848,11 +895,14 @@ const generateWordSearch = (targetLang, deps, activityData) => {
   const updatedContent = { ...generatedContent, gameData: newGameData };
   if (typeof setGeneratedContent === "function") setGeneratedContent(updatedContent);
   if (typeof setHistory === "function") setHistory((prev) => Array.isArray(prev) ? prev.map((item) => item && item.id === generatedContent.id ? updatedContent : item) : prev);
-  safeToast(safeT("glossary.word_search_notifications.generated", { lang: targetLang }), "success");
+  const generatedMsg = safeT("glossary.word_search_notifications.generated", { lang: targetLang });
+  safeToast(generatedMsg, "success");
+  _announceTextUtilityStatus(generatedMsg && generatedMsg !== "glossary.word_search_notifications.generated" ? generatedMsg : "Word search generated in " + targetLang + " with " + placedWords.length + " terms.");
 };
 if (typeof window !== "undefined") {
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.TextUtilityHelpers = {
+    announceStatus: _announceTextUtilityStatus,
     GlossaryTermSpan,
     glossaryCardFields,
     glossaryTextSegments,
@@ -890,20 +940,38 @@ try {
         ready();
         return;
       }
-      const s = document.createElement("script");
-      try {
-        if (typeof window.__alloConfigureTrustedScript !== "function") throw new Error("Trusted script delivery is unavailable.");
-        window.__alloConfigureTrustedScript(s, "https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=" + Date.now());
-      } catch (error) {
-        console.warn("[DeviceStorage] probe delivery unavailable:", error);
-        return;
-      }
-      s.onload = () => {
-        if (window.alloDeviceStorage) ready();
-        else console.warn("[DeviceStorage] module URL answered but global missing (CDN miss?)");
+      const primaryUrl = "https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=" + Date.now();
+      const loadFrom = (url, allowFallback) => {
+        const s = document.createElement("script");
+        try {
+          if (typeof window.__alloConfigureTrustedScript !== "function") throw new Error("Trusted script delivery is unavailable.");
+          window.__alloConfigureTrustedScript(s, url);
+        } catch (error) {
+          console.warn("[DeviceStorage] probe delivery unavailable:", error);
+          return;
+        }
+        const retryOrWarn = (msg) => {
+          if (allowFallback && typeof window.__alloTrustedScriptFallbackUrl === "function") {
+            const fb = window.__alloTrustedScriptFallbackUrl(primaryUrl);
+            if (fb && fb !== url) {
+              try {
+                s.remove();
+              } catch (_) {
+              }
+              loadFrom(fb, false);
+              return;
+            }
+          }
+          console.warn(msg);
+        };
+        s.onload = () => {
+          if (window.alloDeviceStorage) ready();
+          else retryOrWarn("[DeviceStorage] module URL answered but global missing (CDN miss?)");
+        };
+        s.onerror = () => retryOrWarn("[DeviceStorage] failed to load module from CDN");
+        document.head.appendChild(s);
       };
-      s.onerror = () => console.warn("[DeviceStorage] failed to load module from CDN");
-      document.head.appendChild(s);
+      loadFrom(primaryUrl, true);
     };
     window.__alloOpenDeviceStorageProbe = openDeviceStorageProbe;
     document.addEventListener("keydown", (e) => {

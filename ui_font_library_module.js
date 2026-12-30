@@ -502,6 +502,34 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
     + ':is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-reading-settings :where(select,.rs-choices label,.rs-check){background:#000000;color:#ffffff;border:2px solid #ffff00}'
     + ':is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-reading-settings button{background:#000000;color:#ffff00;border:2px solid #ffff00}'
     + '}';
+  function _announceFontStatus(message) {
+    var clean = String(message == null ? '' : message).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 240);
+    if (!clean) return '';
+    try {
+      if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') {
+        window.announceToSR(clean);
+      }
+    } catch (_) {}
+    try {
+      if (typeof document !== 'undefined' && document && document.body && typeof document.createElement === 'function') {
+        var region = document.getElementById('allo-ui-font-status');
+        if (!region) {
+          region = document.createElement('div');
+          region.id = 'allo-ui-font-status';
+          region.setAttribute('role', 'status');
+          region.setAttribute('aria-live', 'polite');
+          region.setAttribute('aria-atomic', 'true');
+          region.setAttribute('data-allo-ui-font-status', 'true');
+          region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+          document.body.appendChild(region);
+        }
+        region.textContent = '';
+        region.textContent = clean;
+      }
+    } catch (_) {}
+    return clean;
+  }
+
   function rsThemeTone(readingTheme) {
     if (readingTheme === 'highContrast') return 'high-contrast';
     if (readingTheme === 'dark') return 'dark';
@@ -656,27 +684,90 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
     panel.appendChild(rulerLinesSet);
     var reset = el('button', { type: 'button', text: tx('header.reset_size_spacing', 'Reset size & spacing') });
     panel.appendChild(reset);
+    var panelStatus = el('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'data-rs-status': 'true' });
+    panelStatus.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+    panel.appendChild(panelStatus);
+    var announceSetting = function (msg) {
+      var clean = _announceFontStatus(msg);
+      if (clean) {
+        panelStatus.textContent = '';
+        panelStatus.textContent = clean;
+      }
+    };
     // Wiring: every change applies at once; the host echo refreshes the readouts.
-    fontSel.addEventListener('change', function () { api.set({ fontId: fontSel.value }); });
-    size.input.addEventListener('input', function () { api.set({ baseFontSize: Number(size.input.value) }); });
-    smaller.addEventListener('click', function () { api.set({ baseFontSize: Number(size.input.value) - 1 }); });
-    larger.addEventListener('click', function () { api.set({ baseFontSize: Number(size.input.value) + 1 }); });
-    lh.input.addEventListener('input', function () { api.set({ lineHeight: Number(lh.input.value) }); });
-    ls.input.addEventListener('input', function () { api.set({ letterSpacing: Number(ls.input.value) }); });
-    Object.keys(radios).forEach(function (k) { radios[k].addEventListener('change', function () { if (radios[k].checked) api.set({ colorOverlay: k }); }); });
+    fontSel.addEventListener('change', function () {
+      api.set({ fontId: fontSel.value });
+      var chosen = fontSel.options && fontSel.selectedIndex >= 0 ? fontSel.options[fontSel.selectedIndex].textContent : fontSel.value;
+      announceSetting('Font changed to ' + chosen + '.');
+    });
+    size.input.addEventListener('input', function () {
+      var nextSize = Number(size.input.value);
+      api.set({ baseFontSize: nextSize });
+      announceSetting('Text size set to ' + Math.round(nextSize) + ' px.');
+    });
+    smaller.addEventListener('click', function () {
+      var nextSize = Math.max(10, Number(size.input.value) - 1);
+      api.set({ baseFontSize: nextSize });
+      announceSetting('Text size decreased to ' + Math.round(nextSize) + ' px.');
+    });
+    larger.addEventListener('click', function () {
+      var nextSize = Math.min(48, Number(size.input.value) + 1);
+      api.set({ baseFontSize: nextSize });
+      announceSetting('Text size increased to ' + Math.round(nextSize) + ' px.');
+    });
+    lh.input.addEventListener('input', function () {
+      var nextLh = Number(lh.input.value);
+      api.set({ lineHeight: nextLh });
+      announceSetting('Line height set to ' + nextLh.toFixed(1) + '.');
+    });
+    ls.input.addEventListener('input', function () {
+      var nextLs = Number(ls.input.value);
+      api.set({ letterSpacing: nextLs });
+      announceSetting('Letter spacing set to ' + nextLs.toFixed(2) + ' em.');
+    });
+    Object.keys(radios).forEach(function (k) {
+      radios[k].addEventListener('change', function () {
+        if (radios[k].checked) {
+          api.set({ colorOverlay: k });
+          announceSetting('Color overlay set to ' + overlayNames[k] + '.');
+        }
+      });
+    });
     Object.keys(rulerLineRadios).forEach(function (k) {
       rulerLineRadios[k].addEventListener('change', function () {
         if (!rulerLineRadios[k].checked) return;
         var n = Number(k);
-        if (n === 0) api.set({ readingRuler: false });
-        else api.set({ readingRuler: true, rulerLines: n });
+        if (n === 0) {
+          api.set({ readingRuler: false });
+          announceSetting('Reading ruler turned off.');
+        } else {
+          api.set({ readingRuler: true, rulerLines: n });
+          announceSetting('Reading ruler set to ' + n + (n === 1 ? ' line.' : ' lines.'));
+        }
       });
     });
-    if (bionic) bionic.addEventListener('change', function () { api.set({ bionic: bionic.checked }); });
-    if (sylls) sylls.addEventListener('change', function () { setSyllablesOn(sylls.checked); });
-    if (themeSel) themeSel.addEventListener('change', function () { api.set({ readingTheme: themeSel.value }); });
-    if (hlSel) hlSel.addEventListener('change', function () { api.set({ karaokeHighlight: hlSel.value }); });
-    reset.addEventListener('click', function () { api.set({ baseFontSize: 16, lineHeight: 1.6, letterSpacing: 0 }); });
+    if (bionic) bionic.addEventListener('change', function () {
+      api.set({ bionic: bionic.checked });
+      announceSetting('Bionic reading ' + (bionic.checked ? 'enabled.' : 'disabled.'));
+    });
+    if (sylls) sylls.addEventListener('change', function () {
+      setSyllablesOn(sylls.checked);
+      announceSetting('Syllable breaks ' + (sylls.checked ? 'enabled.' : 'disabled.'));
+    });
+    if (themeSel) themeSel.addEventListener('change', function () {
+      api.set({ readingTheme: themeSel.value });
+      var chosen = themeSel.options && themeSel.selectedIndex >= 0 ? themeSel.options[themeSel.selectedIndex].textContent : themeSel.value;
+      announceSetting('Reading theme set to ' + chosen + '.');
+    });
+    if (hlSel) hlSel.addEventListener('change', function () {
+      api.set({ karaokeHighlight: hlSel.value });
+      var chosen = hlSel.options && hlSel.selectedIndex >= 0 ? hlSel.options[hlSel.selectedIndex].textContent : hlSel.value;
+      announceSetting('Read-aloud highlight set to ' + chosen + '.');
+    });
+    reset.addEventListener('click', function () {
+      api.set({ baseFontSize: 16, lineHeight: 1.6, letterSpacing: 0 });
+      announceSetting('Text size and spacing reset to defaults.');
+    });
     var refresh = function (n) {
       n = (n && typeof n === 'object') ? n : (api.get() || {});
       if (n.fontId && fontSel.value !== n.fontId) fontSel.value = n.fontId;
@@ -1384,6 +1475,7 @@ if (typeof window !== 'undefined') { window.FONT_OPTIONS = FONT_OPTIONS; }
   window.AlloModules.UIFontLibrary = {
     FONT_OPTIONS: FONT_OPTIONS,
     READING_THEME_PALETTES: READING_THEME_PALETTES,
+    announceStatus: _announceFontStatus,
     readingSettingsAvailable: readingSettingsAvailable,
     openReadingSettings: openReadingSettings,
     closeReadingSettings: closeReadingSettings,

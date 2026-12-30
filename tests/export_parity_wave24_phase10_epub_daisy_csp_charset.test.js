@@ -148,7 +148,7 @@ describe('Wave 24 — Phase 10: EPUB 3 / Read-Along / DAISY 3 Branding & Blockqu
     expect(report.findings).toEqual([]);
     const nonPackets = report.advisories.filter((a) => !/^packets/.test(a.file));
     expect(nonPackets).toEqual([]);
-  }, 15000);
+  }, 120_000); // 2026-12-15: runs check_export_hygiene.cjs over the whole tree: ~10 s idle, 35-66 s on a busy machine.
 
   it('enforces explicit ;charset=utf-8 on all 14 upgraded Blobs and 4-way SHA-256 mirror parity on Phase 10 deliverables', () => {
     const viewCore = readRepo('remediation_modules/view/05_pdf_audit_view_core.jsx');

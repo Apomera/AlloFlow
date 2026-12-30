@@ -18,6 +18,7 @@
 // state surviving a parent render — rather than asserting where the code lives.
 
 import { describe, it, expect, beforeAll, afterEach } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -139,7 +140,7 @@ describe('no module-scope component renders raw i18n keys', () => {
     // e35c2905db added a data-ws-anchor-strip hook between role and aria-label.
     const at = html.search(/role="region" (?:data-ws-anchor-strip="(?:compact|full)" )?aria-label="Anchor/);
     expect(at, 'the anchor strip is on screen').toBeGreaterThan(-1);
-    const strip = html.slice(at, html.indexOf('Key word:', at) + 400);
+    const strip = html.slice(at, indexOfOrThrow(html, 'Key word:', { from: at }) + 400);
     const leaked = [...new Set(strip.match(/word_sounds\.[a-z_]+/g) || [])];
     expect(leaked, `raw i18n keys reached the UI: ${leaked.join(', ')}`).toEqual([]);
     expect(strip).toContain('Anchor');

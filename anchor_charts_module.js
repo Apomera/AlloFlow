@@ -48,6 +48,15 @@
   // ANCHOR CHART COMPONENTS (JSX pre-transformed by esbuild)
   // ═══════════════════════════════════════════════════════════════
 
+try {
+  if (typeof document !== "undefined" && document.head && !document.getElementById("allo-anchor-charts-rtl-css")) {
+    var _acSt = document.createElement("style");
+    _acSt.id = "allo-anchor-charts-rtl-css";
+    _acSt.textContent = '[data-ac-start-neg="1"]{inset-inline-start:-0.25rem;}[data-ac-rounded-e="md"]{border-start-end-radius:0.375rem;border-end-end-radius:0.375rem;}@media (prefers-reduced-motion:reduce){[data-anchor-reveal-section],[data-anchor-play-all],[data-anchor-study-toggle],[data-anchor-finish]{animation-duration:0.01ms !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+    document.head.appendChild(_acSt);
+  }
+} catch (_) {
+}
 var _alloW2PropT = null;
 function _alloW2T(key, fallback, params) {
   var fn = (typeof _alloW2PropT === "function" ? _alloW2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
@@ -527,6 +536,7 @@ const AnchorChartSection = React.memo((props) => {
   const speakingSecRef = React.useRef(false);
   speakingSecRef.current = speakingSec;
   const secSpeechListenerRef = React.useRef(null);
+  const sectionCardRef = React.useRef(null);
   const clearSecSpeechListener = () => {
     if (secSpeechListenerRef.current && typeof window !== "undefined") {
       window.removeEventListener("allo-speech-state", secSpeechListenerRef.current);
@@ -672,8 +682,32 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
     next[idx] = text;
     onChange({ ...section, bullets: next });
   };
-  const addBullet = () => onChange({ ...section, bullets: bullets.concat([""]), bulletIds: (section.bulletIds || bullets.map((_, i) => section.id + "-bullet-" + i)).concat([_ac_genId("bullet")]) });
-  const removeBullet = (idx) => onChange({ ...section, bullets: bullets.filter((_, i) => i !== idx), bulletIds: (section.bulletIds || bullets.map((_, i) => section.id + "-bullet-" + i)).filter((_, i) => i !== idx) });
+  const addBullet = () => {
+    const nextIdx = bullets.length;
+    onChange({ ...section, bullets: bullets.concat([""]), bulletIds: (section.bulletIds || bullets.map((_, i) => section.id + "-bullet-" + i)).concat([_ac_genId("bullet")]) });
+    if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(() => {
+        const inputs = sectionCardRef.current?.querySelectorAll("[data-ac-bullet-input]");
+        (inputs?.[nextIdx] || inputs?.[inputs.length - 1])?.focus();
+      });
+    }
+  };
+  const removeBullet = (idx) => {
+    const remaining = bullets.length - 1;
+    onChange({ ...section, bullets: bullets.filter((_, i) => i !== idx), bulletIds: (section.bulletIds || bullets.map((_, i) => section.id + "-bullet-" + i)).filter((_, i) => i !== idx) });
+    if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(() => {
+        const root = sectionCardRef.current;
+        if (!root) return;
+        if (remaining > 0) {
+          const inputs = root.querySelectorAll("[data-ac-bullet-input]");
+          inputs[Math.min(idx, inputs.length - 1)]?.focus();
+        } else {
+          root.querySelector("[data-ac-add-bullet]")?.focus();
+        }
+      });
+    }
+  };
   const labelEntries = Array.isArray(props.labelEntries) ? props.labelEntries : [];
   const bulletEntriesByIdx = Array.isArray(props.bulletEntriesByIdx) ? props.bulletEntriesByIdx : [];
   const isHeadingActive = !!(props.isKaraokePlaying && labelEntries.some((e) => e && props.activeSentenceIdx === e.globalIdx));
@@ -740,12 +774,16 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
       done();
     }
   };
-  const renderClickableText = (text, entry) => {
+  const markedPoint = (str, term) => {
+    const at = typeof term === "string" && term ? str.indexOf(term) : -1;
+    return at < 0 ? bt(str) : /* @__PURE__ */ React.createElement(React.Fragment, null, bt(str.slice(0, at)), /* @__PURE__ */ React.createElement("mark", { className: "rounded bg-amber-200 font-bold text-slate-950" }, bt(term)), bt(str.slice(at + term.length)));
+  };
+  const renderClickableText = (text, entry, term) => {
     const str = String(text || "");
     if (!str.trim()) return null;
     const isActive = !!(props.isKaraokePlaying && entry && props.activeSentenceIdx === entry.globalIdx);
     const canClick = !isEditing && !isInteractiveStudent && entry && typeof props.onSpeakEntry === "function";
-    if (!canClick) return bt(str);
+    if (!canClick) return markedPoint(str, term);
     return /* @__PURE__ */ React.createElement(
       "span",
       {
@@ -767,12 +805,13 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         title: tx("anchor_chart.click_to_read", "Click to read aloud from here"),
         className: `cursor-pointer rounded px-0.5 transition-colors motion-reduce:transition-none hover:bg-amber-100/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 ${isActive ? "bg-amber-200/90 ring-2 ring-amber-500 text-slate-950" : ""}`
       },
-      bt(str)
+      markedPoint(str, term)
     );
   };
   return /* @__PURE__ */ React.createElement(
     "div",
     {
+      ref: sectionCardRef,
       className: "ac-section relative",
       style: {
         borderLeft: `6px solid ${marker.hex}`,
@@ -806,7 +845,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         disabled: isRegeneratingIcon || iconGenDisabled,
         title: iconGenDisabled ? iconGenDisabledTitle : _alloW2T("anchor_chart.ui.regenerate_icon", "Regenerate icon"),
         "aria-label": _alloW2T("anchor_chart.ui.regenerate_icon_for", "Regenerate icon for {v1}", { v1: label || `section ${sectionIndex + 1}` }),
-        className: "ac-marker-btn absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-white border-2 text-xs flex items-center justify-center hover:bg-amber-50 disabled:opacity-50",
+        className: "ac-marker-btn absolute -bottom-2 -end-2 w-6 h-6 rounded-full bg-white border-2 text-xs flex items-center justify-center hover:bg-amber-50 disabled:opacity-50",
         style: { borderColor: marker.hex, color: marker.ink }
       },
       "\u21BB"
@@ -814,6 +853,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
       "input",
       {
         type: "text",
+        "data-ac-section-label": "true",
         value: label,
         onChange: updateLabel,
         className: "ac-section-label w-full bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border-b border-dashed border-slate-300 focus:border-slate-600 py-0.5",
@@ -852,7 +892,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
           "aria-pressed": speakingSec || isHeadingActive,
           onClick: handleHeadingListenClick,
           title: tx("anchor_chart.click_to_read", "Click to read aloud from here"),
-          className: `inline text-left font-inherit bg-transparent border-0 p-0 cursor-pointer rounded px-0.5 transition-colors motion-reduce:transition-none hover:bg-amber-100/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 ${isHeadingActive ? "bg-amber-200/90 ring-2 ring-amber-500 text-slate-950" : ""}`,
+          className: `inline text-start font-inherit bg-transparent border-0 p-0 cursor-pointer rounded px-0.5 transition-colors motion-reduce:transition-none hover:bg-amber-100/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 ${isHeadingActive ? "bg-amber-200/90 ring-2 ring-amber-500 text-slate-950" : ""}`,
           style: { color: "inherit", font: "inherit", letterSpacing: "inherit", lineHeight: "inherit" }
         },
         bt(label)
@@ -863,8 +903,19 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         "input",
         {
           type: "text",
+          "data-ac-student-answer": idx,
           value: studentAnswers[idx] || "",
           onChange: (e) => onStudentAnswerChange(idx, e.target.value),
+          onKeyDown: (e) => {
+            if (e.key !== "Enter" || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+            const scope = sectionCardRef.current?.closest(".ac-paper") || sectionCardRef.current;
+            const allAnswers = scope ? Array.from(scope.querySelectorAll("input[data-ac-student-answer]:not([disabled])")) : [];
+            const cur = allAnswers.indexOf(e.currentTarget);
+            if (cur >= 0 && cur < allAnswers.length - 1) {
+              e.preventDefault();
+              allAnswers[cur + 1]?.focus();
+            }
+          },
           placeholder: t2("placeholders.type_answer_here"),
           className: "flex-1 min-w-0 text-slate-800 bg-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border-b-2 border-dotted py-0.5 px-1",
           style: {
@@ -880,8 +931,28 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
           t: t2,
           label: _alloW2T("anchor_chart.ui.dictate_answer", "Dictate answer {v1}", { v1: idx + 1 }),
           onTranscript: (spoken) => {
-            const prev = String(studentAnswers[idx] || "").trimEnd();
-            onStudentAnswerChange(idx, (prev ? prev + " " : "") + spoken);
+            const clean = String(spoken || "").trim();
+            if (!clean) return;
+            const prev = String(studentAnswers[idx] || "");
+            const el = sectionCardRef.current?.querySelector(`input[data-ac-student-answer="${idx}"]`);
+            const pos = el && Number.isInteger(el.selectionEnd) ? Math.max(0, Math.min(prev.length, el.selectionEnd)) : prev.length;
+            const before = prev.slice(0, pos);
+            const after = prev.slice(pos);
+            const lead = before && !/[\s(\[“‘]$/.test(before) ? " " : "";
+            const trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? " " : "";
+            const nextVal = before + lead + clean + trail + after;
+            onStudentAnswerChange(idx, nextVal);
+            if (el && el.isConnected && typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+              const caretPos = before.length + lead.length + clean.length;
+              window.requestAnimationFrame(() => {
+                if (!el.isConnected) return;
+                try {
+                  el.focus();
+                  if (typeof el.setSelectionRange === "function") el.setSelectionRange(caretPos, caretPos);
+                } catch (_2) {
+                }
+              });
+            }
           },
           className: "shrink-0 mt-0.5"
         }
@@ -892,7 +963,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         type: "button",
         "data-anchor-reveal-section": sectionIndex,
         onClick: props.onRevealStudy,
-        className: "ac-marker-btn ac-no-print min-h-11 w-full text-left rounded-lg border-2 border-dashed px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-amber-600",
+        className: "ac-marker-btn ac-no-print min-h-11 w-full text-start rounded-lg border-2 border-dashed px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-amber-600",
         style: { borderColor: marker.hex, color: marker.ink, background: marker.soft }
       },
       "\u{1F441} ",
@@ -901,6 +972,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
       "input",
       {
         type: "text",
+        "data-ac-bullet-input": idx,
         value: b,
         onChange: (e) => updateBullet(idx, e.target.value),
         className: "flex-1 min-w-0 text-slate-800 bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border-b border-dotted border-slate-200 focus:border-slate-400 py-0.5",
@@ -916,10 +988,11 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         "aria-label": _alloW2T("anchor_chart.ui.remove_bullet_from", "Remove bullet {v1} from {v2}", { v1: idx + 1, v2: label || `section ${sectionIndex + 1}` })
       },
       "\u2715"
-    )) : /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "inherit", fontSize: "1.125rem", color: "#2d3748", lineHeight: 1.3 } }, Array.isArray(bulletEntriesByIdx[idx]) && bulletEntriesByIdx[idx].length > 0 ? bulletEntriesByIdx[idx].map((entry, eIdx) => /* @__PURE__ */ React.createElement(React.Fragment, { key: entry.segmentId || eIdx }, eIdx > 0 ? " " : null, renderClickableText(entry.text, entry))) : bt(b))))), isEditing && typeof props.renderEditAudioTools === "function" ? props.renderEditAudioTools(sectionIndex) : null, isEditing ? /* @__PURE__ */ React.createElement(
+    )) : /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "inherit", fontSize: "1.125rem", color: "#2d3748", lineHeight: 1.3 } }, Array.isArray(bulletEntriesByIdx[idx]) && bulletEntriesByIdx[idx].length > 0 ? bulletEntriesByIdx[idx].map((entry, eIdx) => /* @__PURE__ */ React.createElement(React.Fragment, { key: entry.segmentId || eIdx }, eIdx > 0 ? " " : null, renderClickableText(entry.text, entry, section.keyTerms?.[idx]))) : markedPoint(b, section.keyTerms?.[idx]))))), isEditing && typeof props.renderEditAudioTools === "function" ? props.renderEditAudioTools(sectionIndex) : null, isEditing ? /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
+        "data-ac-add-bullet": "true",
         onClick: addBullet,
         className: "mt-2 min-h-6 ac-marker-btn text-xs font-bold px-2 py-0.5 rounded-full border",
         style: { color: marker.ink, borderColor: marker.hex, background: "white" },
@@ -979,7 +1052,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
       "label",
       {
         "data-ac-upload-icon": sectionIndex,
-        className: "inline-flex min-h-8 cursor-pointer items-center justify-center rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-amber-600 whitespace-nowrap"
+        className: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-amber-600 whitespace-nowrap"
       },
       _alloW2T("anchor_chart.ui.upload_icon", "\u{1F4C1} Upload icon"),
       /* @__PURE__ */ React.createElement(
@@ -1033,7 +1106,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
           if (props.onIconChange) props.onIconChange("");
           else onChange({ ...section, iconUrl: "" });
         },
-        className: "inline-flex min-h-8 items-center justify-center rounded border border-rose-200 bg-white px-2.5 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 whitespace-nowrap",
+        className: "inline-flex min-h-11 items-center justify-center rounded border border-rose-200 bg-white px-2.5 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 whitespace-nowrap",
         "aria-label": _alloW2T("anchor_chart.ui.remove_icon_for", "Remove icon for {v1}", { v1: label || `section ${sectionIndex + 1}` })
       },
       _alloW2T("anchor_chart.ui.remove_icon", "Remove icon")
@@ -1554,7 +1627,7 @@ ${bulletText}`;
           onClick: () => handleRegenerateAnchorSentence(entry),
           title: entry.text.slice(0, 90),
           "aria-label": `Regenerate audio line ${rIdx + 1}: ${entry.text.slice(0, 60)}`,
-          className: `min-h-8 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-50 ${st === "ready" ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "border-amber-300 bg-white text-amber-900 hover:bg-amber-50"}`
+          className: `min-h-11 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-50 ${st === "ready" ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "border-amber-300 bg-white text-amber-900 hover:bg-amber-50"}`
         },
         busy ? "\u23F3" : st === "ready" ? "\u21BB" : "\u{1F50A}",
         " #",
@@ -1581,7 +1654,7 @@ ${bulletText}`;
   const [dragOverIdx, setDragOverIdx] = React.useState(-1);
   const triedRef = React.useRef({});
   React.useEffect(() => {
-    if (!callImagen || !generatedContent) return;
+    if (!callImagen || !generatedContent || generatedContent.config?.retainChartArtwork) return;
     sections.forEach((s, idx) => {
       if (!s) return;
       const key = `${generatedContent.id}::${s.id || idx}`;
@@ -1657,11 +1730,31 @@ ${bulletText}`;
   };
   const handleTitleChange = (e) => handleNoteUpdate("title", e.target.value);
   const handleAddSection = () => {
+    const nextIdx = sections.length;
     const next = sections.concat([{ id: _ac_genId("sec"), label: _alloW2T("anchor_chart.ui.new_section", "NEW SECTION"), bullets: [""], iconPrompt: "", iconUrl: "" }]);
     handleNoteUpdate("sections", next);
+    if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(() => {
+        const labels = paperRef.current?.querySelectorAll('[data-ac-section-label="true"]');
+        (labels?.[nextIdx] || labels?.[labels.length - 1])?.focus();
+      });
+    }
   };
   const handleRemoveSection = (idx) => {
+    const remaining = sections.length - 1;
     handleNoteUpdate("sections", sections.filter((_, i) => i !== idx));
+    if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(() => {
+        const root = paperRef.current;
+        if (!root) return;
+        if (remaining > 0) {
+          const labels = root.querySelectorAll('[data-ac-section-label="true"]');
+          labels[Math.min(idx, labels.length - 1)]?.focus();
+        } else {
+          root.querySelector('[data-help-key="anchor_chart_add_section"]')?.focus();
+        }
+      });
+    }
   };
   const handleDownloadPNG = async () => {
     if (exportState === "rendering") return;
@@ -1783,6 +1876,14 @@ ${bulletText}`;
     const stack = typeof window !== "undefined" ? window.__alloFocusTrapStack : null;
     if (Array.isArray(stack) && stack.length > 0 && interactiveTrapRef.current && stack[stack.length - 1] !== interactiveTrapRef.current) return;
     if (e.key === "Escape") {
+      const openDetails = e.target?.closest?.("details[open]");
+      if (openDetails && interactiveDialogRef.current?.contains(openDetails)) {
+        e.preventDefault();
+        e.stopPropagation();
+        openDetails.open = false;
+        openDetails.querySelector("summary")?.focus();
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       setShowInteractiveDialog(false);
@@ -2011,6 +2112,24 @@ ${bulletText}`;
             outline: 3px solid Highlight;
           }
         }
+        :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .ac-root .ac-toolbar .text-amber-800:not(button),
+        :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .ac-root > .text-amber-800 {
+          color: #fde68a !important;
+        }
+        :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .ac-root .ac-toolbar button.bg-white {
+          background-color: #1e293b !important;
+          border-color: #64748b !important;
+          color: #fde68a !important;
+        }
+        :is(.theme-contrast, [data-reading-theme="highContrast"]) .ac-root .ac-toolbar .text-amber-800:not(button),
+        :is(.theme-contrast, [data-reading-theme="highContrast"]) .ac-root > .text-amber-800 {
+          color: #ffff00 !important;
+        }
+        :is(.theme-contrast, [data-reading-theme="highContrast"]) .ac-root .ac-toolbar button.bg-white {
+          background-color: #000000 !important;
+          border: 2px solid #ffff00 !important;
+          color: #ffff00 !important;
+        }
         @media print {
           .ac-no-print { display: none !important; }
           .ac-section { box-shadow: none !important; }
@@ -2202,7 +2321,7 @@ ${bulletText}`;
     },
     "\u{1F5A8}\uFE0F ",
     tx("common.print", "Print")
-  ))), /* @__PURE__ */ React.createElement("div", { ref: paperRef, className: "ac-paper p-6 sm:p-8", "data-help-key": "anchor_chart_paper" }, /* @__PURE__ */ React.createElement("div", { className: "text-center mb-4" }, isEditing ? /* @__PURE__ */ React.createElement(
+  ))), isTeacherMode && !isEditing && !showInteractiveDialog && !studySelfTest && props.adjustmentPanel, /* @__PURE__ */ React.createElement("div", { ref: paperRef, className: "ac-paper p-6 sm:p-8", "data-help-key": "anchor_chart_paper" }, /* @__PURE__ */ React.createElement("div", { className: "text-center mb-4" }, isEditing ? /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "text",
@@ -2281,7 +2400,8 @@ ${bulletText}`;
         isEditing ? /* @__PURE__ */ React.createElement(
           "div",
           {
-            className: "absolute top-3 -left-1 text-amber-700 text-base opacity-30 group-hover:opacity-90 cursor-grab active:cursor-grabbing select-none ac-no-print",
+            "data-ac-start-neg": "1",
+            className: "absolute top-3 -start-1 text-amber-700 text-base opacity-30 group-hover:opacity-90 cursor-grab active:cursor-grabbing select-none ac-no-print",
             title: _alloW2T("anchor_chart.ui.drag_to_reorder", "Drag to reorder"),
             "aria-hidden": "true",
             "data-keyboard-alternative": "Use the adjacent Move section up and Move section down buttons",
@@ -2306,7 +2426,7 @@ ${bulletText}`;
           },
           "\u22EE\u22EE"
         ) : null,
-        isEditing ? /* @__PURE__ */ React.createElement("div", { className: "absolute top-1 right-1 z-10 flex items-center gap-1 ac-no-print", role: "group", "aria-label": _alloW2T("anchor_chart.ui.reorder_or_remove_section", "Reorder or remove section {v1}", { v1: idx + 1 }) }, /* @__PURE__ */ React.createElement(
+        isEditing ? /* @__PURE__ */ React.createElement("div", { className: "absolute top-1 end-1 z-10 flex items-center gap-1 ac-no-print", role: "group", "aria-label": _alloW2T("anchor_chart.ui.reorder_or_remove_section", "Reorder or remove section {v1}", { v1: idx + 1 }) }, /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
@@ -2409,11 +2529,11 @@ ${bulletText}`;
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2705 "),
       tx("anchor_chart.finish_chart", "Finish my chart")
-    ))), gradingResult && gradingIsEarlier ? /* @__PURE__ */ React.createElement("p", { role: "status", "data-anchor-feedback-earlier-draft": "true", className: "mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs font-semibold text-amber-950" }, bt(tx("anchor_chart.feedback_earlier_draft", "Feedback on an earlier draft of your chart. Keep it in view while you revise, or submit again for new feedback."))) : null, gradingResult ? /* @__PURE__ */ React.createElement("div", { className: "mt-3 p-3 rounded-lg bg-white border border-fuchsia-200 space-y-2", role: "status", "aria-live": "polite", "aria-atomic": "true" }, gradingResult.strength ? /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-50 border-l-4 border-emerald-400 rounded-r-md p-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-emerald-800 mb-0.5" }, tx("notes_feedback.strength_label", "What you did well")), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-800 leading-relaxed" }, bt(gradingResult.strength))) : null, gradingResult.growthNudge ? /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 border-l-4 border-amber-400 rounded-r-md p-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-amber-900 mb-0.5" }, tx("anchor_chart.growth_label", "One thing to try next")), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-800 leading-relaxed" }, bt(gradingResult.growthNudge))) : null, gradingResult.verbatimCopyWarning ? /* @__PURE__ */ React.createElement("div", { "data-testid": "anchor-feedback-integrity-notice", className: "rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "\u26A0\uFE0F Originality check:"), " ", tx("anchor_chart.verbatim_copy_notice", "Most of your answer matches the lesson text word-for-word without quotation marks. Put key ideas into your own words to unlock full XP.")) : null, gradingResult.xpAwarded > 0 ? /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-2 text-sm font-bold text-amber-900 bg-amber-100 border border-amber-300 rounded-full px-3 py-1" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2728"), /* @__PURE__ */ React.createElement("span", null, tx("anchor_chart.xp_earned", "+{amount} XP earned").replace("{amount}", () => String(gradingResult.xpAwarded)))) : gradingResult.hadPriorXp ? /* @__PURE__ */ React.createElement("div", { className: "text-center text-xs italic text-slate-600" }, tx("anchor_chart.prior_xp", "You've already earned XP here \u2014 improve your answers to earn more.")) : null) : null, gradingState === "error" ? /* @__PURE__ */ React.createElement("div", { className: "mt-2 text-xs text-red-700", role: "alert" }, tx("anchor_chart.grading_error", "Couldn't get AI feedback. Your answers are still here. Try again in a moment.")) : null);
+    ))), gradingResult && gradingIsEarlier ? /* @__PURE__ */ React.createElement("p", { role: "status", "data-anchor-feedback-earlier-draft": "true", className: "mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs font-semibold text-amber-950" }, bt(tx("anchor_chart.feedback_earlier_draft", "Feedback on an earlier draft of your chart. Keep it in view while you revise, or submit again for new feedback."))) : null, gradingResult ? /* @__PURE__ */ React.createElement("div", { className: "mt-3 p-3 rounded-lg bg-white border border-fuchsia-200 space-y-2", role: "status", "aria-live": "polite", "aria-atomic": "true" }, gradingResult.strength ? /* @__PURE__ */ React.createElement("div", { "data-ac-rounded-e": "md", className: "bg-emerald-50 border-s-4 border-emerald-400 rounded-e-md p-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-emerald-800 mb-0.5" }, tx("notes_feedback.strength_label", "What you did well")), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-800 leading-relaxed" }, bt(gradingResult.strength))) : null, gradingResult.growthNudge ? /* @__PURE__ */ React.createElement("div", { "data-ac-rounded-e": "md", className: "bg-amber-50 border-s-4 border-amber-400 rounded-e-md p-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-amber-900 mb-0.5" }, tx("anchor_chart.growth_label", "One thing to try next")), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-800 leading-relaxed" }, bt(gradingResult.growthNudge))) : null, gradingResult.verbatimCopyWarning ? /* @__PURE__ */ React.createElement("div", { "data-testid": "anchor-feedback-integrity-notice", className: "rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "\u26A0\uFE0F Originality check:"), " ", tx("anchor_chart.verbatim_copy_notice", "Most of your answer matches the lesson text word-for-word without quotation marks. Put key ideas into your own words to unlock full XP.")) : null, gradingResult.xpAwarded > 0 ? /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-2 text-sm font-bold text-amber-900 bg-amber-100 border border-amber-300 rounded-full px-3 py-1" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2728"), /* @__PURE__ */ React.createElement("span", null, tx("anchor_chart.xp_earned", "+{amount} XP earned").replace("{amount}", () => String(gradingResult.xpAwarded)))) : gradingResult.hadPriorXp ? /* @__PURE__ */ React.createElement("div", { className: "text-center text-xs italic text-slate-600" }, tx("anchor_chart.prior_xp", "You've already earned XP here \u2014 improve your answers to earn more.")) : null) : null, gradingState === "error" ? /* @__PURE__ */ React.createElement("div", { className: "mt-2 text-xs text-red-700", role: "alert" }, tx("anchor_chart.grading_error", "Couldn't get AI feedback. Your answers are still here. Try again in a moment.")) : null);
   })() : null), showInteractiveDialog ? /* @__PURE__ */ React.createElement(
     "div",
     {
-      className: "fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4",
+      className: "no-print print:hidden fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4",
       role: "dialog",
       "aria-modal": "true",
       "aria-labelledby": "ac-interactive-dialog-title",
@@ -2438,7 +2558,7 @@ ${bulletText}`;
         className: "w-full border-2 border-slate-300 focus:border-fuchsia-500 rounded-lg p-3 text-sm leading-relaxed focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-fuchsia-600 focus:ring-offset-1",
         "aria-label": tx("anchor_chart.response_rubric", "Response criteria / key concepts")
       }
-    ), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic mt-1" }, tx("anchor_chart.response_rubric_tip", "List the ideas students should explain. AI feedback is a suggestion for review.")), /* @__PURE__ */ React.createElement("details", { "data-anchor-student-preview": true, className: "mt-3 rounded-lg border border-slate-300 bg-slate-50 p-3" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-sm font-bold text-slate-900" }, tx("anchor_chart.student_preview", "Student preview")), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-700" }, tx("anchor_chart.preview_note", "Preview only. Your reference answers stay hidden and no student work is changed.")), sections.map((section, index) => /* @__PURE__ */ React.createElement("div", { key: section.id || index, className: "mt-2 rounded border border-slate-300 bg-white p-2" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-slate-900" }, section.label), /* @__PURE__ */ React.createElement("p", { className: "mt-1 rounded border border-dashed border-slate-400 p-2 text-sm text-slate-600" }, tx("anchor_chart.preview_answer", "Blank answer field for the student"))))), (() => {
+    ), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic mt-1" }, tx("anchor_chart.response_rubric_tip", "List the ideas students should explain. AI feedback is a suggestion for review.")), /* @__PURE__ */ React.createElement("details", { "data-anchor-student-preview": true, className: "mt-3 rounded-lg border border-slate-300 bg-slate-50 p-3" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 inline-flex items-center cursor-pointer text-sm font-bold text-slate-900" }, tx("anchor_chart.student_preview", "Student preview")), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-700" }, tx("anchor_chart.preview_note", "Preview only. Your reference answers stay hidden and no student work is changed.")), sections.map((section, index) => /* @__PURE__ */ React.createElement("div", { key: section.id || index, className: "mt-2 rounded border border-slate-300 bg-white p-2" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-slate-900" }, section.label), /* @__PURE__ */ React.createElement("p", { className: "mt-1 rounded border border-dashed border-slate-400 p-2 text-sm text-slate-600" }, tx("anchor_chart.preview_answer", "Blank answer field for the student"))))), (() => {
       const textDoorway = typeof window !== "undefined" && typeof window.__alloAiSetupDoorway === "function" ? window.__alloAiSetupDoorway("text", t2) : null;
       const aiDisabled = !currentChart.current.rubricAllowed || !!textDoorway?.disabled;
       return /* @__PURE__ */ React.createElement(React.Fragment, null, aiDisabled && typeof window !== "undefined" && typeof window.AlloAiSetupNotice === "function" ? /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, /* @__PURE__ */ React.createElement(window.AlloAiSetupNotice, { kind: "text", t: t2 })) : null, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3 mt-4" }, /* @__PURE__ */ React.createElement(
@@ -2461,7 +2581,7 @@ ${bulletText}`;
           title: tx("settings.reading_settings", "Reading settings"),
           className: "min-h-11 min-w-11 px-2.5 text-xs font-black rounded-full border bg-white text-slate-800 border-slate-300 hover:bg-slate-100"
         },
-        "Aa"
+        /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")
       ) : null, /* @__PURE__ */ React.createElement(
         "button",
         {

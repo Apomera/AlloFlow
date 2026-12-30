@@ -47,8 +47,8 @@
     for (var i = 0; i < plain.length; i++) out[i] = plain.charCodeAt(i);
     return out;
   }
-  var u16 = function (v) { return [v & 255, (v >>> 8) & 255]; };
-  var u32 = function (v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; };
+  var w16 = function (buf, off, v) { buf[off] = v & 255; buf[off + 1] = (v >>> 8) & 255; };
+  var w32 = function (buf, off, v) { buf[off] = v & 255; buf[off + 1] = (v >>> 8) & 255; buf[off + 2] = (v >>> 16) & 255; buf[off + 3] = (v >>> 24) & 255; };
   var UTF8_NAMES = 0x0800, DOS_DATE = 0x21; // 1980-01-01, 00:00
 
   var WIN_RESERVED = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i;
@@ -101,7 +101,15 @@
         if (central.length >= 65535 || nextOffset > 0xFFFFFFFF || nextCentral > 0xFFFFFFFF || nextOffset + nextCentral + 22 > 0xFFFFFFFF) throw new Error('Too many files for one zip file.');
         seen[cand.key] = true;
         var crc = crc32(body);
-        var head = new Uint8Array([].concat(u32(0x04034b50), u16(20), u16(UTF8_NAMES), u16(0), u16(0), u16(DOS_DATE), u32(crc), u32(body.length), u32(body.length), u16(nameBytes.length), u16(0)));
+        var head = new Uint8Array(30);
+        w32(head, 0, 0x04034b50);
+        w16(head, 4, 20);
+        w16(head, 6, UTF8_NAMES);
+        w16(head, 12, DOS_DATE);
+        w32(head, 14, crc);
+        w32(head, 18, body.length);
+        w32(head, 22, body.length);
+        w16(head, 26, nameBytes.length);
         parts.push(head, nameBytes, body);
         central.push({ name: nameBytes, crc: crc, size: body.length, offset: offset });
         offset = nextOffset;
@@ -115,11 +123,27 @@
         done = true;
         var start = offset, length = 0;
         central.forEach(function (e) {
-          var row = new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(UTF8_NAMES), u16(0), u16(0), u16(DOS_DATE), u32(e.crc), u32(e.size), u32(e.size), u16(e.name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(e.offset)));
+          var row = new Uint8Array(46);
+          w32(row, 0, 0x02014b50);
+          w16(row, 4, 20);
+          w16(row, 6, 20);
+          w16(row, 8, UTF8_NAMES);
+          w16(row, 14, DOS_DATE);
+          w32(row, 16, e.crc);
+          w32(row, 20, e.size);
+          w32(row, 24, e.size);
+          w16(row, 28, e.name.length);
+          w32(row, 42, e.offset);
           parts.push(row, e.name);
           length += row.length + e.name.length;
         });
-        parts.push(new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(central.length), u16(central.length), u32(length), u32(start), u16(0))));
+        var eocd = new Uint8Array(22);
+        w32(eocd, 0, 0x06054b50);
+        w16(eocd, 8, central.length);
+        w16(eocd, 10, central.length);
+        w32(eocd, 12, length);
+        w32(eocd, 16, start);
+        parts.push(eocd);
         zip.bytes = start + length + 22;
         return parts;
       },

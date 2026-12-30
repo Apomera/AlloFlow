@@ -43,6 +43,7 @@ var List = _lazyIcon('List');
 var ListOrdered = _lazyIcon('ListOrdered');
 var FileText = _lazyIcon('FileText');
 var Download = _lazyIcon('Download');
+var Lock = _lazyIcon('Lock');
 const analysisIdeaDrafts = new Map();
 const analysisIdeaListeners = new Set();
 const analysisIdeaSourceKey = text => {
@@ -91,7 +92,7 @@ function _ensureAnalysisViewA11yCss() {
   if (document.getElementById('allo-analysis-view-a11y-css')) return;
   const style = document.createElement('style');
   style.id = 'allo-analysis-view-a11y-css';
-  style.textContent = ['[data-analysis-view="true"] button,[data-analysis-view="true"] a,[data-analysis-view="true"] summary,[data-analysis-view="true"] [role="button"],[data-analysis-view="true"] input,[data-analysis-view="true"] select,[data-analysis-view="true"] textarea{touch-action:manipulation;box-sizing:border-box}', '[data-analysis-view="true"] :focus-visible{outline:3px solid #4f46e5;outline-offset:2px}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"] :focus-visible{outline:3px solid #fbbf24!important;outline-offset:2px!important}', '.theme-contrast [data-analysis-view="true"] :focus-visible,[data-reading-theme="highContrast"] [data-analysis-view="true"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}', '@media screen{', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(div,section,nav,details,p)[class*="bg-"]{background-color:var(--allo-rt-surface-raised,#fffaf5)!important;background-image:none!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(span[class*="bg-"],[data-analysis-jump-nav],[data-analysis-needs-recheck]){background-color:var(--allo-rt-surface-muted,#f6dcc9)!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,blockquote,div,svg){color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] a{background-color:var(--allo-rt-control,#fffaf5)!important;color:var(--allo-rt-link,#1e4ed2)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(button,input:not([type="checkbox"]),select,textarea,summary){background-color:var(--allo-rt-control,#fffaf5)!important;border:1px solid var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#5c3318)!important;opacity:1!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2)!important;border-color:var(--allo-rt-link,#1e4ed2)!important;color:#ffffff!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"]{color-scheme:dark;color:#f1f5f9}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(div,section,nav,details,p)[class*="bg-"]{background-color:#1e293b!important;background-image:none!important;border-color:#475569!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(span[class*="bg-"],[data-analysis-jump-nav],[data-analysis-needs-recheck]){background-color:#0f172a!important;border-color:#64748b!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,blockquote,div){color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-blue-700,.text-blue-800){color:#c7d2fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-teal-800){color:#99f6e4!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-green-700,.text-green-800,.text-green-900){color:#a7f3d0!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-amber-800,.text-amber-900,.text-amber-950){color:#fde68a!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-red-600,.text-red-800){color:#fecdd3!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-violet-800,.text-violet-950){color:#ddd6fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] a{color:#93c5fd!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(button,input:not([type="checkbox"]),select,textarea,summary){background-color:#0f172a!important;border:1px solid #64748b!important;color:#f8fafc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled){background-color:#4338ca!important;border-color:#a5b4fc!important;color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] button:disabled{background-color:#0f172a!important;border:1px dashed #475569!important;color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] button:disabled :where(span,div,svg){color:#94a3b8!important;stroke:#94a3b8!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"]{color-scheme:dark;color:#ffff00}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] :where(div,section,nav,details,p,span)[class*="bg-"]{background-color:#000000!important;background-image:none!important;border-color:#ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,blockquote,div,a,svg){color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] :where(input:not([type="checkbox"]),select,textarea,summary){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:not(:disabled){background-color:#000000!important;background-image:none!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:not(:disabled) :where(span,div,svg){color:#ffff00!important;stroke:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] :where(input,textarea)::placeholder{color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled) :where(span,div,strong,svg){color:#000000!important;stroke:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:disabled :where(span,div,svg){color:#cbd5e1!important;stroke:#cbd5e1!important}', '}', '@media (min-width: 640px){[data-analysis-view="true"] [data-read-original="true"],[data-analysis-view="true"] [data-read-original]{margin-inline-start:auto}}', '@media (forced-colors: active){[data-analysis-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}', '@media (prefers-reduced-motion: reduce){[data-analysis-view="true"],[data-analysis-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}'].join('');
+  style.textContent = ['[data-analysis-view="true"] button,[data-analysis-view="true"] a,[data-analysis-view="true"] summary,[data-analysis-view="true"] [role="button"],[data-analysis-view="true"] input,[data-analysis-view="true"] select,[data-analysis-view="true"] textarea{touch-action:manipulation;box-sizing:border-box}', '[data-analysis-view="true"] :focus-visible{outline:3px solid #4f46e5;outline-offset:2px}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"] :focus-visible{outline:3px solid #fbbf24!important;outline-offset:2px!important}', '.theme-contrast [data-analysis-view="true"] :focus-visible,[data-reading-theme="highContrast"] [data-analysis-view="true"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}', '@media screen{', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(div,section,nav,details,p)[class*="bg-"]{background-color:var(--allo-rt-surface-raised,#fffaf5)!important;background-image:none!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(span[class*="bg-"],[data-analysis-jump-nav],[data-analysis-needs-recheck]){background-color:var(--allo-rt-surface-muted,#f6dcc9)!important;border-color:var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,blockquote,div,svg){color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] a{background-color:var(--allo-rt-control,#fffaf5)!important;color:var(--allo-rt-link,#1e4ed2)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(button,input:not([type="checkbox"]),select,textarea,summary){background-color:var(--allo-rt-control,#fffaf5)!important;border:1px solid var(--allo-rt-border,#a85b2f)!important;color:var(--allo-rt-fg,#432714)!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#5c3318)!important;opacity:1!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2)!important;border-color:var(--allo-rt-link,#1e4ed2)!important;color:#ffffff!important}', '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"]{color-scheme:dark;color:#f1f5f9}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(div,section,nav,details,p)[class*="bg-"]{background-color:#1e293b!important;background-image:none!important;border-color:#475569!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(span[class*="bg-"],[data-analysis-jump-nav],[data-analysis-needs-recheck]){background-color:#0f172a!important;border-color:#64748b!important;color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,blockquote,div){color:#f1f5f9!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-blue-700,.text-blue-800){color:#c7d2fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-teal-800){color:#99f6e4!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-green-700,.text-green-800,.text-green-900){color:#a7f3d0!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-amber-800,.text-amber-900,.text-amber-950){color:#fde68a!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-red-600,.text-red-800){color:#fecdd3!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(.text-violet-800,.text-violet-950){color:#ddd6fe!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] a{color:#93c5fd!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(button,input:not([type="checkbox"]),select,textarea,summary){background-color:#0f172a!important;border:1px solid #64748b!important;color:#f8fafc!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled){background-color:#4338ca!important;border-color:#a5b4fc!important;color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] button:disabled{background-color:#0f172a!important;border:1px dashed #64748b!important;color:#94a3b8!important;opacity:1!important}', '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-analysis-view="true"][data-analysis-view="true"] button:disabled :where(span,div,svg){color:#94a3b8!important;stroke:#94a3b8!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"]{color-scheme:dark;color:#ffff00}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] :where(div,section,nav,details,p,span)[class*="bg-"]{background-color:#000000!important;background-image:none!important;border-color:#ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,li,label,summary,blockquote,div,a,svg){color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] :where(input:not([type="checkbox"]),select,textarea,summary){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:not(:disabled){background-color:#000000!important;background-image:none!important;border:2px solid #ffff00!important;color:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:not(:disabled) :where(span,div,svg){color:#ffff00!important;stroke:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"] :where(input,textarea)::placeholder{color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):not(:disabled) :where(span,div,strong,svg){color:#000000!important;stroke:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:hover:not(:disabled){background-color:#ffff00!important;border-color:#ffff00!important;color:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:hover:not(:disabled) :where(span,div,strong,svg){color:#000000!important;stroke:#000000!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):hover:not(:disabled){background-color:#000000!important;border-color:#ffff00!important;color:#ffff00!important;outline:2px solid #ffffff!important;outline-offset:1px!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:is([aria-pressed="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-teal-700"]):hover:not(:disabled) :where(span,div,strong,svg){color:#ffff00!important;stroke:#ffff00!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-analysis-view="true"][data-analysis-view="true"][data-analysis-view="true"] button:disabled :where(span,div,svg){color:#cbd5e1!important;stroke:#cbd5e1!important}', '}', '@media (min-width: 640px){[data-analysis-view="true"] [data-read-original="true"],[data-analysis-view="true"] [data-read-original]{margin-inline-start:auto}}', '@media (forced-colors: active){[data-analysis-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}', '@media (prefers-reduced-motion: reduce){[data-analysis-view="true"],[data-analysis-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}'].join('');
   document.head.appendChild(style);
 }
 _ensureAnalysisViewA11yCss();
@@ -151,6 +152,62 @@ function analysisAuditReport(data, opts) {
     passage,
     language: String(cfg.language || d.sourceLanguage || 'English').trim() || 'English'
   };
+}
+function _analysisStripInlineMarkdown(value) {
+  return String(value == null ? '' : value).replace(/\[([^\]\n]+)\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '$1').replace(/[ \t]{2,}/g, ' ').trim();
+}
+function analysisBuildPlainText(opts) {
+  const cfg = opts && typeof opts === 'object' ? opts : {};
+  const includeTeacherNotes = cfg.includeTeacherNotes !== false;
+  const audit = analysisAuditReport(cfg.data, {
+    shownPassage: cfg.shownPassage,
+    language: cfg.language
+  });
+  const d = cfg.data && typeof cfg.data === 'object' ? cfg.data : {};
+  const title = String(cfg.title || (includeTeacherNotes ? 'Text Analysis' : 'Reading Passage')).trim();
+  const sections = [];
+  if (title) sections.push(title);
+  if (includeTeacherNotes) {
+    const summaryText = _analysisStripInlineMarkdown(cfg.summary || d.summary || '');
+    if (summaryText) sections.push('Summary:\n' + summaryText);
+    const complexityLines = [];
+    const rangeVal = _analysisStripInlineMarkdown(cfg.readingRange || audit.readingRange || '');
+    if (rangeVal) complexityLines.push('Reading Level: ' + rangeVal);
+    const readingExpl = _analysisStripInlineMarkdown(cfg.readingExplanation || audit.readingExplanation || '');
+    if (readingExpl) complexityLines.push('Complexity Notes: ' + readingExpl);
+    const stats = cfg.localStats && typeof cfg.localStats === 'object' ? cfg.localStats : d.localStats && typeof d.localStats === 'object' ? d.localStats : null;
+    const fkVal = stats && stats.score != null && String(stats.score).trim() ? String(stats.score).trim() : audit.fkScore;
+    if (fkVal) {
+      const metaParts = [];
+      if (stats && Number.isFinite(Number(stats.words))) metaParts.push(stats.words + ' words');
+      if (stats && Number.isFinite(Number(stats.sentences))) metaParts.push(stats.sentences + ' sentences');
+      if (stats && Number.isFinite(Number(stats.syllables))) metaParts.push(stats.syllables + ' syllables');
+      complexityLines.push('Flesch-Kincaid: ' + fkVal + (metaParts.length ? ' (' + metaParts.join(', ') + ')' : ''));
+    } else if (audit.wordCount > 0) {
+      complexityLines.push('Word Count: ' + audit.wordCount);
+    }
+    if (audit.dok && Number(audit.dok.level) >= 1) {
+      complexityLines.push('Depth of Knowledge: DOK ' + audit.dok.level + (audit.dok.reason ? ' — ' + _analysisStripInlineMarkdown(audit.dok.reason) : ''));
+    }
+    const nuance = _analysisStripInlineMarkdown(cfg.checkedLevelSummary || '');
+    if (nuance) complexityLines.push('Detailed Level Check: ' + nuance);
+    if (complexityLines.length) sections.push('Reading Level & Complexity:\n' + complexityLines.join('\n'));
+    if (audit.concepts.length) {
+      sections.push('Key Concepts:\n' + audit.concepts.map(c => '- ' + _analysisStripInlineMarkdown(c)).join('\n'));
+    }
+    if (audit.vocabulary.length) {
+      sections.push('Vocabulary Highlights:\n' + audit.vocabulary.map(v => '- ' + _analysisStripInlineMarkdown(v)).join('\n'));
+    }
+    const verLines = [];
+    if (audit.accuracyRating) verLines.push('Accuracy: ' + _analysisStripInlineMarkdown(audit.accuracyRating));
+    if (audit.accuracyReason) verLines.push(_analysisStripInlineMarkdown(audit.accuracyReason));
+    if (verLines.length) sections.push('Verification Summary:\n' + verLines.join('\n'));
+  }
+  if (!includeTeacherNotes || sections.length <= 1) {
+    const cleanPassage = _analysisCleanTextForSpeech(audit.passage);
+    if (cleanPassage) sections.push('Reading Passage:\n' + cleanPassage);
+  }
+  return sections.length > (title ? 1 : 0) ? sections.join('\n\n') : sections[0] || '';
 }
 function analysisBuildBriefHtml(opts) {
   const cfg = opts && typeof opts === 'object' ? opts : {};
@@ -481,6 +538,558 @@ function analysisBuildBriefHtml(opts) {
   const _anDir = typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl' || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:$|[-_])/i.test(_anLang) ? 'rtl' : 'ltr';
   return '<!DOCTYPE html><html lang="' + esc(_anLang) + '" dir="' + _anDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px 18px;color:' + pal.fg + ';line-height:1.65;background:' + pal.bg + '}a{color:' + pal.accent + ';text-decoration:underline;text-underline-offset:2px}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{margin:0 0 6px;font-size:21px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:12px;padding:16px 18px;margin-bottom:16px;page-break-inside:avoid}.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.heading + '}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.stat{flex:1;min-width:110px;background:' + pal.subBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:8px;padding:8px 10px;text-align:center}.stat-val{font-size:17px;font-weight:800;color:' + pal.title + '}.stat-lbl{font-size:11px;color:' + pal.muted + ';text-transform:uppercase}.chip{display:inline-block;padding:2px 8px;border-radius:999px;background:' + pal.chipBg + ';border:1px solid ' + pal.chipBorder + ';color:' + pal.chipFg + ';font-size:12px;font-weight:600;margin:2px 3px 2px 0}.chip-teal{background:' + pal.tealBg + ';border-color:' + pal.tealBorder + ';color:' + pal.tealFg + '}.passage{font-family:Georgia,serif;font-size:15px;line-height:1.75;color:' + pal.fg + '}.muted{color:' + pal.muted + ';font-style:italic}footer{margin-top:20px;font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:8px}a{color:#1d4ed8}header{border-bottom-color:#4f46e5}h1,.stat-val{color:#1e1b4b}.card{background:#fff;border:1px solid #cbd5e1}.card h2{color:#4338ca}.stat{background:#f8fafc;border-color:#e2e8f0}.chip{background:#eef2ff;border-color:#c7d2fe;color:#3730a3}.chip-teal{background:#f0fdfa;border-color:#99f6e4;color:#115e59}.meta,.stat-lbl,.muted,footer{color:#475569}}</style>' + '</head><body>' + '<header><h1>' + esc(title) + '</h1>' + '<div class="meta"><span><strong>Mode:</strong> ' + (includeTeacherNotes ? 'Teacher Analysis Brief' : 'Student Reading Copy') + '</span>' + '<span><strong>Language:</strong> ' + esc(audit.language) + '</span>' + '<span><strong>Words:</strong> ' + audit.wordCount + '</span>' + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '') + '</div></header><main>' + teacherSections + '<section class="card"><h2>Reading Passage</h2><div class="passage">' + passageHtml + '</div></section>' + '</main><footer>Generated by AlloFlow Text Analysis &bull; Offline-safe CSP HTML Export</footer>' + '</body></html>';
 }
+const analysisGrades = ['Kindergarten', '1st Grade', '2nd Grade', '3rd Grade', '4th Grade', '5th Grade', '6th Grade', '7th Grade', '8th Grade', '9th Grade', '10th Grade', '11th Grade', '12th Grade', 'College', 'Graduate Level'];
+
+// The shared diff is word-based. Project its changes onto the two real
+// strings, retaining each passage's own whitespace and paragraph breaks.
+function analysisPreviewDiff(original, adapted) {
+  const diffWords = window.AlloModules?.PureHelpers?.diffWords;
+  if (!diffWords) return null;
+  const before = original.match(/\S+/g) || [],
+    after = adapted.match(/\S+/g) || [];
+  if ((before.length + 1) * (after.length + 1) > 2000000) return {
+    long: true
+  };
+  const changes = diffWords(original, adapted, {});
+  function project(text, type) {
+    const words = text.match(/\S+\s*/g) || [];
+    const runs = [text.match(/^\s*/)[0]];
+    let index = 0,
+      changed = '';
+    function flush() {
+      if (!changed) return;
+      runs.push(type === 'del' ? /*#__PURE__*/React.createElement("del", {
+        key: index,
+        style: {
+          backgroundColor: 'rgba(244,63,94,.15)'
+        }
+      }, changed) : /*#__PURE__*/React.createElement("ins", {
+        key: index,
+        style: {
+          backgroundColor: 'rgba(16,185,129,.2)'
+        }
+      }, changed));
+      changed = '';
+    }
+    for (const part of changes) {
+      if (part.type !== 'same' && part.type !== type) continue;
+      const word = words[index++];
+      if (word?.trimEnd() !== part.value) return text;
+      if (part.type === type) changed += word;else {
+        flush();
+        runs.push(word);
+      }
+    }
+    flush();
+    return index === words.length ? runs : text;
+  }
+  return {
+    original: project(original, 'del'),
+    adapted: project(adapted, 'add')
+  };
+}
+function AnalysisAdaptationReview({
+  preview,
+  original,
+  selection,
+  gradeMode,
+  label,
+  passageFontStyle,
+  titleId
+}) {
+  const [mode, setMode] = React.useState('both');
+  const [highlight, setHighlight] = React.useState(false);
+  const {
+    data: adapted,
+    review = {}
+  } = preview;
+  // A successful retry should always bring the new wording into view.
+  React.useLayoutEffect(() => {
+    setMode(current => current === 'original' ? 'both' : current);
+  }, [preview.id]);
+  const diff = React.useMemo(() => highlight ? analysisPreviewDiff(original, adapted) : null, [highlight, original, adapted]);
+  const modes = {
+    original: label('simplified.reader_original', 'Original'),
+    adapted: label('simplified.diff_adapted', 'Adapted'),
+    both: label('simplified.reader_both', 'Both')
+  };
+  const estimate = grade => label('analysis.adapt_grade_value', 'Grade {grade}').replace('{grade}', grade);
+  const facts = [[label('analysis.adapt_only_original', 'Only in the original'), review.onlyOriginal], [label('analysis.adapt_only_adapted', 'Only in the adaptation'), review.onlyAdapted]].filter(([, values]) => values?.length);
+  const checks = [label('analysis.adapt_retained', 'Original stays unchanged'), review.terms && label('analysis.adapt_terms_kept', 'Essential terms kept ({count})').replace('{count}', review.terms), review.citations && label('analysis.adapt_citations_kept', 'Citations kept ({count})').replace('{count}', review.citations)].filter(Boolean);
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h5", {
+    id: titleId,
+    className: "font-bold text-indigo-800"
+  }, label('analysis.adapt_preview', 'Adapted Text preview'), !review.levels && /*#__PURE__*/React.createElement(React.Fragment, null, " · ", gradeMode && label('simplified.target_level_label', 'Target level') + ' ', selection)), review.levels && /*#__PURE__*/React.createElement("dl", {
+    "data-analysis-estimates": true,
+    className: "mt-2 grid gap-2",
+    style: {
+      gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 8rem), 1fr))'
+    }
+  }, [[label('analysis.adapt_estimate_original', 'Original estimate'), estimate(review.levels.original)], [label('analysis.adapt_estimate_requested', 'Requested'), selection], [label('analysis.adapt_estimate_adapted', 'Adapted estimate'), estimate(review.levels.adapted)]].map(([name, value]) => /*#__PURE__*/React.createElement("div", {
+    key: name,
+    className: "rounded-lg bg-slate-50 p-2"
+  }, /*#__PURE__*/React.createElement("dt", {
+    className: "text-xs"
+  }, name), /*#__PURE__*/React.createElement("dd", {
+    className: "font-bold"
+  }, value)))), /*#__PURE__*/React.createElement("p", {
+    className: "mt-1 text-xs text-slate-600"
+  }, review.levels ? label('analysis.adapt_estimate_note', 'Flesch–Kincaid estimates use word and sentence length.') : review.estimateReason === 'limit' ? label('analysis.adapt_estimate_limit', 'Grade estimates need at least 100 words of English prose in each version.') : label('analysis.adapt_estimate_unavailable', 'A comparable grade estimate is unavailable for these passages.')), /*#__PURE__*/React.createElement("div", {
+    className: "my-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
+  }, /*#__PURE__*/React.createElement("div", {
+    role: "group",
+    "aria-label": label('simplified.compare_mode', 'Compare'),
+    className: "flex min-w-0 flex-wrap gap-1"
+  }, Object.entries(modes).map(([key, name]) => /*#__PURE__*/React.createElement("button", {
+    key: key,
+    type: "button",
+    "data-analysis-compare-mode": key,
+    className: 'min-h-11 grow rounded-lg border px-2 py-1 text-sm font-semibold ' + (mode === key ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-indigo-200 text-indigo-800 hover:underline'),
+    "aria-pressed": mode === key,
+    onClick: () => setMode(key)
+  }, name))), /*#__PURE__*/React.createElement("label", {
+    className: "inline-flex min-h-11 items-center gap-2 font-semibold"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    "data-analysis-highlight": true,
+    className: "h-5 w-5 shrink-0",
+    checked: highlight,
+    onChange: event => setHighlight(event.target.checked)
+  }), label('simplified.compare_show_changes', 'Show changes'))), highlight && /*#__PURE__*/React.createElement("p", {
+    role: "status",
+    className: "mb-2 text-xs text-slate-700"
+  }, !diff ? label('analysis.adapt_changes_unavailable', 'Highlighting is unavailable. You can still compare both versions.') : diff.long ? label('simplified.compare_long_text', 'For this long reading, complete versions are shown without word change highlighting.') : label('analysis.adapt_change_key', 'Removed words are crossed out. Added words are underlined.')), /*#__PURE__*/React.createElement("div", {
+    className: "grid min-w-0 gap-3",
+    style: {
+      gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 15rem), 1fr))'
+    }
+  }, ['original', 'adapted'].filter(side => mode === 'both' || mode === side).map(side => /*#__PURE__*/React.createElement("div", {
+    key: side,
+    className: "min-w-0 rounded-lg border border-slate-200 p-2"
+  }, /*#__PURE__*/React.createElement("h6", {
+    className: "mb-1 font-bold"
+  }, modes[side]), /*#__PURE__*/React.createElement("div", {
+    key: side === 'adapted' ? preview.id : side,
+    role: "region",
+    "aria-label": modes[side],
+    "data-analysis-compare-pane": side,
+    dir: "auto",
+    tabIndex: 0,
+    className: "max-h-80 overflow-y-auto whitespace-pre-wrap text-base leading-relaxed",
+    style: passageFontStyle
+  }, diff?.[side] ?? (side === 'original' ? original : adapted))))), /*#__PURE__*/React.createElement("div", {
+    "data-analysis-checks": true,
+    className: "mt-3 text-sm"
+  }, /*#__PURE__*/React.createElement("h6", {
+    className: "font-bold"
+  }, label('analysis.adapt_checks', 'Before saving')), /*#__PURE__*/React.createElement("ul", {
+    className: "mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-teal-800"
+  }, checks.map((check, index) => /*#__PURE__*/React.createElement("li", {
+    key: index,
+    className: "inline-flex items-center gap-1"
+  }, /*#__PURE__*/React.createElement(CheckCircle2, {
+    size: 16,
+    className: "shrink-0",
+    "aria-hidden": "true"
+  }), check))), facts.length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-analysis-review-changes": true,
+    className: "mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-amber-950"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "flex items-start gap-1 font-semibold"
+  }, /*#__PURE__*/React.createElement(AlertCircle, {
+    size: 16,
+    className: "mt-0.5 shrink-0",
+    "aria-hidden": "true"
+  }), label('analysis.adapt_review_changes', 'Review possible changes to names or numbers.')), /*#__PURE__*/React.createElement("dl", null, facts.map(([name, values]) => /*#__PURE__*/React.createElement("div", {
+    key: name,
+    className: "mt-1"
+  }, /*#__PURE__*/React.createElement("dt", {
+    className: "text-xs font-semibold"
+  }, name), /*#__PURE__*/React.createElement("dd", null, /*#__PURE__*/React.createElement("bdi", null, values.slice(0, 4).join(', ')), values.length > 4 && ' ' + label('analysis.adapt_review_more', 'and {count} more').replace('{count}', values.length - 4)))))), /*#__PURE__*/React.createElement("p", {
+    className: "mt-2 text-xs text-slate-700"
+  }, label('analysis.adapt_review_facts', 'Check the meaning, names and numbers before sharing.'))));
+}
+function AnalysisReadingLevel({
+  label,
+  renderReadingOffer,
+  gradeName,
+  initialGrade,
+  original,
+  onPreview,
+  history,
+  onOpen,
+  isProcessing,
+  aiOff,
+  aiTitle,
+  passageFontStyle
+}) {
+  const [settings, setSettings] = React.useState(() => {
+    const target = window.AlloModules?.InstructionalContext?.normalizeGradeLabel?.(initialGrade) || initialGrade;
+    return {
+      level: 4,
+      gradeMode: false,
+      grade: analysisGrades.includes(target) ? target : '5th Grade',
+      shorterSentences: false,
+      explainVocabulary: false,
+      keepLength: false,
+      keepVocabulary: false,
+      keepTerms: '',
+      instructions: ''
+    };
+  });
+  const [pending, setPending] = React.useState(false);
+  const [preview, setPreview] = React.useState(null);
+  const [savedId, setSavedId] = React.useState('');
+  const [notice, setNotice] = React.useState('');
+  const active = React.useRef(null);
+  const previewButton = React.useRef(null),
+    review = React.useRef(null),
+    receipt = React.useRef(null);
+  const gradeField = React.useRef(null),
+    slider = React.useRef(null),
+    focusNext = React.useRef(null);
+  const id = React.useId();
+  React.useLayoutEffect(() => () => {
+    active.current = null;
+  }, []);
+  React.useLayoutEffect(() => {
+    focusNext.current?.current?.focus();
+    focusNext.current = null;
+  });
+  const {
+    level,
+    gradeMode,
+    grade,
+    shorterSentences,
+    explainVocabulary,
+    keepLength,
+    keepVocabulary,
+    keepTerms,
+    instructions
+  } = settings;
+  const saved = savedId && history?.find(item => item?.id === savedId && item.type === 'simplified');
+  const busy = pending || isProcessing;
+  const optionCount = [shorterSentences, explainVocabulary, keepLength, keepVocabulary, keepTerms.trim(), instructions.trim()].filter(Boolean).length;
+  const unchanged = !gradeMode && level === 5 && !optionCount;
+  const levels = [label('analysis.level_simplest', 'Simplest'), label('analysis.level_much_simpler', 'Much simpler'), label('simplified.simpler_setting', 'Simpler'), label('analysis.level_slightly_simpler', 'Slightly simpler'), label('analysis.level_same', 'Same reading level'), label('analysis.level_slightly_complex', 'Slightly more complex'), label('simplified.complex_setting', 'More complex'), label('analysis.level_much_complex', 'Much more complex'), label('analysis.level_most_complex', 'Most complex')];
+  const selection = gradeMode ? gradeName(grade) : levels[level - 1];
+  const title = label('analysis.adjust_reading_level', 'Adjust reading level');
+  const stale = label('analysis.adapt_stale', 'This preview is no longer current. Check the original and preview again.');
+  const failed = label('analysis.adapt_failed', 'Could not prepare a new version. Your original is unchanged. Try again.');
+  const primary = 'min-h-11 max-w-full scroll-mb-24 rounded-xl bg-indigo-700 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50';
+  const secondary = 'min-h-11 rounded-lg px-2 py-1 text-sm font-bold text-indigo-800 hover:underline disabled:opacity-50';
+  const field = 'mt-1 block w-full min-w-0 min-h-11 rounded-lg border border-slate-400 bg-white p-2 text-base font-normal text-slate-900';
+  function change(values) {
+    active.current = null;
+    setSettings(previous => ({
+      ...previous,
+      ...values
+    }));
+    setPreview(null);
+    setSavedId('');
+    setNotice('');
+  }
+  async function prepare() {
+    if (busy || aiOff || unchanged || active.current?.loading || !!active.current !== !!preview) return;
+    const prior = active.current;
+    const token = {
+      loading: true
+    };
+    active.current = token;
+    const isCurrent = () => active.current === token;
+    const kept = preview ? ' ' + label('analysis.adapt_retry_kept', 'Your previous preview is still available.') : '';
+    let next = prior;
+    setPending(true);
+    setNotice('');
+    setSavedId('');
+    try {
+      const result = await onPreview({
+        level,
+        grade: gradeMode ? grade : '',
+        label: selection,
+        shorterSentences,
+        explainVocabulary,
+        keepLength,
+        keepVocabulary,
+        keepTerms,
+        instructions,
+        retry: !!preview,
+        isCurrent
+      });
+      if (!isCurrent()) return;
+      if (result?.status === 'stale') {
+        next = null;
+        setPreview(null);
+        setNotice(stale);
+        focusNext.current = previewButton;
+      } else if (result?.status === 'preview' && result.data && typeof result.save === 'function') {
+        if (preview?.data === result.data) {
+          setNotice(label('analysis.adapt_retry_same', 'The new wording matched this preview.'));
+          return;
+        }
+        next = token;
+        focusNext.current = review;
+        setPreview(result);
+      } else {
+        const message = result?.message || (result?.reason === 'unchanged' ? label('analysis.adapt_no_change', 'The wording came back unchanged. Try another level or add instructions.') : result?.reason === 'length' ? label('analysis.refine_rejected', 'The new version was far shorter or longer than the original. Try a more specific instruction.') : result?.reason === 'citations' ? label('analysis.adapt_citations', 'A citation changed, so this version was discarded. Try again.') : failed);
+        setNotice(message + kept);
+      }
+    } catch (_) {
+      if (isCurrent()) setNotice(failed + kept);
+    } finally {
+      if (isCurrent()) {
+        // Only a validated replacement retires the prior preview's Save closure.
+        token.loading = false;
+        active.current = next;
+        setPending(false);
+      }
+    }
+  }
+  function finish(save) {
+    if (!preview || busy || !active.current || active.current.loading) return;
+    const accepted = save && preview.save();
+    active.current = null;
+    setPreview(null);
+    setSavedId(accepted ? preview.id : '');
+    setNotice(accepted ? '' : save ? stale : label('simplified.adapt_discarded', 'Preview discarded. The text is unchanged.'));
+    focusNext.current = accepted ? receipt : previewButton;
+  }
+  return /*#__PURE__*/React.createElement("section", {
+    "data-analysis-adaptation": true,
+    "aria-label": title,
+    className: "no-print mb-4 min-w-0 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-slate-800 sm:p-4",
+    style: {
+      overflowWrap: 'anywhere'
+    }
+  }, renderReadingOffer?.({
+    busy,
+    hasPreview: !!preview,
+    apply: next => {
+      change({
+        level: next.level,
+        grade: next.grade || grade,
+        gradeMode: !!next.grade,
+        shorterSentences: next.shorterSentences ?? shorterSentences,
+        explainVocabulary: next.explainVocabulary ?? explainVocabulary,
+        keepLength: next.keepLength ?? keepLength,
+        keepVocabulary: next.keepVocabulary ?? keepVocabulary
+      });
+      focusNext.current = next.grade ? gradeField : slider;
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center justify-between gap-x-3"
+  }, /*#__PURE__*/React.createElement("h5", {
+    className: "text-base font-bold text-slate-900"
+  }, title), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-analysis-grade-mode": true,
+    disabled: busy,
+    className: secondary,
+    onClick: () => {
+      focusNext.current = gradeMode ? slider : gradeField;
+      change({
+        gradeMode: !gradeMode
+      });
+    }
+  }, gradeMode ? label('analysis.use_slider', 'Use slider') : label('analysis.choose_grade', 'Choose a grade'))), gradeMode ? /*#__PURE__*/React.createElement("label", {
+    className: "block font-semibold"
+  }, label('wizard.grade_level', 'Target grade level'), /*#__PURE__*/React.createElement("select", {
+    "data-analysis-target-grade": true,
+    ref: gradeField,
+    className: field,
+    value: grade,
+    disabled: busy,
+    onChange: event => change({
+      grade: event.target.value
+    })
+  }, analysisGrades.map(value => /*#__PURE__*/React.createElement("option", {
+    key: value,
+    value: value
+  }, gradeName(value))))) : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "font-bold text-indigo-800"
+  }, selection), /*#__PURE__*/React.createElement("input", {
+    type: "range",
+    ref: slider,
+    "data-analysis-level": true,
+    min: "1",
+    max: "9",
+    step: "1",
+    value: level,
+    "aria-label": title,
+    "aria-valuetext": selection,
+    list: id + '-ticks',
+    className: "block w-full min-w-0 h-11 accent-indigo-700 cursor-pointer",
+    disabled: busy,
+    onChange: event => change({
+      level: Number(event.target.value)
+    })
+  }), /*#__PURE__*/React.createElement("datalist", {
+    id: id + '-ticks'
+  }, levels.map((name, index) => /*#__PURE__*/React.createElement("option", {
+    key: index,
+    value: index + 1,
+    label: name
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-3 gap-1 text-xs font-medium text-slate-700",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("span", null, levels[2]), /*#__PURE__*/React.createElement("span", {
+    className: "text-center"
+  }, label('simplified.reader_original', 'Original')), /*#__PURE__*/React.createElement("span", {
+    className: "text-end"
+  }, levels[6]))), /*#__PURE__*/React.createElement("details", {
+    className: "mt-2",
+    "data-analysis-more-options": true
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "min-h-11 cursor-pointer py-3 font-semibold text-indigo-800"
+  }, label('simplified.compare_more_options', 'More options'), optionCount ? ' (' + optionCount + ')' : ''), /*#__PURE__*/React.createElement("div", {
+    className: "mb-3 grid min-w-0 gap-2 rounded-lg border border-indigo-200 bg-white p-3"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "flex min-h-11 items-center gap-2"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    className: "h-5 w-5 shrink-0",
+    checked: shorterSentences,
+    disabled: busy,
+    onChange: event => change({
+      shorterSentences: event.target.checked
+    })
+  }), label('simplified.adapt_shorter', 'Shorter sentences')), /*#__PURE__*/React.createElement("label", {
+    className: "flex min-h-11 items-center gap-2"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    className: "h-5 w-5 shrink-0",
+    checked: keepLength,
+    disabled: busy,
+    onChange: event => change({
+      keepLength: event.target.checked
+    })
+  }), label('resource_nav.adjust.keep_length', 'Keep a similar length')), /*#__PURE__*/React.createElement("label", {
+    className: "flex min-h-11 items-center gap-2"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    className: "h-5 w-5 shrink-0",
+    checked: keepVocabulary,
+    disabled: busy,
+    onChange: event => change({
+      keepVocabulary: event.target.checked
+    })
+  }), label('resource_nav.adjust.preserve_terms', 'Keep subject vocabulary')), /*#__PURE__*/React.createElement("label", {
+    className: "flex min-h-11 items-center gap-2"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    className: "h-5 w-5 shrink-0",
+    checked: explainVocabulary,
+    disabled: busy,
+    onChange: event => change({
+      explainVocabulary: event.target.checked
+    })
+  }), label('simplified.adapt_explain_vocab', 'Explain unfamiliar vocabulary')), /*#__PURE__*/React.createElement("div", {
+    className: "min-w-0"
+  }, /*#__PURE__*/React.createElement("label", {
+    htmlFor: id + '-terms',
+    className: "font-semibold"
+  }, label('simplified.adapt_keep_terms', 'Preserve these essential terms')), /*#__PURE__*/React.createElement("p", {
+    id: id + '-hint',
+    className: "mt-1 text-xs text-slate-600"
+  }, label('analysis.adapt_terms_hint', 'Use up to 30 terms from the original, separated by commas. Match spelling and capitalization exactly.')), /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    disabled: busy,
+    className: field,
+    id: id + '-terms',
+    "aria-describedby": id + '-hint',
+    value: keepTerms,
+    onChange: event => change({
+      keepTerms: event.target.value
+    })
+  })), /*#__PURE__*/React.createElement("label", {
+    className: "block min-w-0 font-semibold"
+  }, label('analysis.adapt_custom', 'Custom instructions'), /*#__PURE__*/React.createElement("textarea", {
+    className: field,
+    rows: 2,
+    maxLength: 2000,
+    disabled: busy,
+    placeholder: label('analysis.adapt_example', 'For example, keep the cause and effect clear.'),
+    value: instructions,
+    onChange: event => change({
+      instructions: event.target.value
+    })
+  })))), preview && /*#__PURE__*/React.createElement("div", {
+    ref: review,
+    tabIndex: -1,
+    role: "region",
+    "aria-labelledby": id + '-preview',
+    "aria-busy": pending,
+    "data-analysis-adapt-preview": true,
+    className: "mb-3 min-w-0 rounded-lg border border-indigo-200 bg-white p-3"
+  }, /*#__PURE__*/React.createElement(AnalysisAdaptationReview, {
+    preview: preview,
+    original: original,
+    selection: selection,
+    gradeMode: gradeMode,
+    label: label,
+    passageFontStyle: passageFontStyle,
+    titleId: id + '-preview'
+  })), /*#__PURE__*/React.createElement("div", {
+    role: "status",
+    "aria-live": "polite"
+  }, pending && preview && /*#__PURE__*/React.createElement("p", {
+    className: "mb-2 font-medium"
+  }, label('analysis.adapt_preparing', 'Preparing preview…')), notice && /*#__PURE__*/React.createElement("p", {
+    className: "mb-2 font-medium"
+  }, notice), savedId && /*#__PURE__*/React.createElement("p", {
+    ref: receipt,
+    tabIndex: -1,
+    "data-analysis-adapt-receipt": true,
+    className: "mb-2 font-semibold"
+  }, saved ? label('analysis.adapt_saved', 'Saved a separate Adapted Text in this lesson.') : stale)), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-x-4 gap-y-2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex min-w-0 flex-wrap items-center gap-2"
+  }, preview ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-analysis-adapt-discard": true,
+    disabled: busy,
+    onClick: () => finish(false),
+    className: secondary
+  }, label('simplified.adapt_discard', 'Discard')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-analysis-adapt-retry": true,
+    disabled: busy || aiOff,
+    "aria-busy": pending,
+    onClick: prepare,
+    className: secondary,
+    title: aiOff ? aiTitle : label('analysis.adapt_retry_hint', 'Make another preview from the original with these settings.')
+  }, /*#__PURE__*/React.createElement(RefreshCw, {
+    size: 15,
+    "aria-hidden": "true",
+    className: "me-1 inline-block"
+  }), label('analysis.adapt_retry', 'Try again')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-analysis-adapt-save": true,
+    disabled: busy,
+    onClick: () => finish(true),
+    className: primary
+  }, label('analysis.adapt_save', 'Save as Adapted Text'))) : saved && onOpen ? /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    disabled: busy,
+    className: primary,
+    onClick: () => onOpen(saved)
+  }, label('analysis.adapt_open', 'Open Adapted Text')) : /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    ref: previewButton,
+    "data-analysis-adapt-request": true,
+    title: aiTitle,
+    "aria-busy": pending,
+    disabled: busy || aiOff || unchanged,
+    onClick: prepare,
+    className: primary
+  }, pending ? label('analysis.adapt_preparing', 'Preparing preview…') : label('simplified.adapt_preview', 'Preview change'))), !preview && /*#__PURE__*/React.createElement("span", {
+    className: "inline-flex items-center gap-1.5 text-xs text-slate-700"
+  }, /*#__PURE__*/React.createElement(Lock, {
+    size: 14,
+    "aria-hidden": "true"
+  }), label('analysis.adapt_retained', 'Original stays unchanged'))));
+}
 function AnalysisView(props) {
   React.useEffect(() => {
     _ensureAnalysisViewA11yCss();
@@ -565,10 +1174,17 @@ function AnalysisView(props) {
   const readingFormLabel = readingProfile.form === 'adapted' ? analysisLabel('common.adapted_text', 'Adapted text') : readingProfile.form === 'same-text-supported' ? analysisLabel('analysis.form_supported', 'Original with supports') : analysisLabel('analysis.form_original', 'Original text');
   const mainNeedsReview = readingProfile.form === 'adapted' && readingProfile.role === 'primary' && !(readingProfile.replacementAuthorization?.authorized === true && readingProfile.replacementAuthorization?.source === 'educator');
   const passageMountedRef = React.useRef(true);
+  const [analysisCopied, setAnalysisCopied] = React.useState(false);
+  const [analysisCopySrStatus, setAnalysisCopySrStatus] = React.useState('');
+  const analysisCopyTimerRef = React.useRef(null);
   React.useEffect(() => {
     passageMountedRef.current = true;
     return () => {
       passageMountedRef.current = false;
+      if (analysisCopyTimerRef.current) {
+        clearTimeout(analysisCopyTimerRef.current);
+        analysisCopyTimerRef.current = null;
+      }
     };
   }, []);
   const activeResourceIdRef = React.useRef(generatedContent?.id);
@@ -1432,7 +2048,7 @@ function AnalysisView(props) {
     onClick: () => props.onSelectReadingSource(generatedContent),
     className: "min-h-11 rounded-lg border border-indigo-300 px-3 text-indigo-900"
   }, analysisLabel('simplified.role_use_for_activities', 'Use for activities')), readWithSupportsButton));
-  const passageButton = pressed => 'min-h-9 rounded-lg border px-3 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 ' + (pressed ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400');
+  const passageButton = pressed => 'min-h-11 rounded-lg border px-3 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 ' + (pressed ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400');
   const passageLanguageBar = (passageVersions.length > 0 || passageCandidates.length > 0 || refreshLanguages.length > 0) && /*#__PURE__*/React.createElement("div", {
     "data-passage-languages": true,
     "data-help-key": "analysis_passage_languages",
@@ -1452,7 +2068,7 @@ function AnalysisView(props) {
     title: analysisAiTitle,
     "aria-busy": activePassageBusy === 'refresh',
     onClick: refreshPassageVersions,
-    className: "min-h-9 rounded-lg bg-indigo-700 px-3 font-bold text-white focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50"
+    className: "min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50"
   }, activePassageBusy === 'refresh' ? analysisLabel('status.translating', 'Translating…') : fillLabel(analysisLabel('analysis.update_passage_versions', 'Update the passage in {languages}'), {
     languages: refreshLanguageList
   })), /*#__PURE__*/React.createElement("button", {
@@ -1460,7 +2076,7 @@ function AnalysisView(props) {
     "data-dismiss-passage-refresh": true,
     disabled: !!activePassageBusy,
     onClick: dismissPassageRefresh,
-    className: "min-h-9 rounded-lg border border-amber-400 bg-white px-3 font-bold text-amber-950 hover:bg-amber-100 focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50"
+    className: "min-h-11 rounded-lg border border-amber-400 bg-white px-3 font-bold text-amber-950 hover:bg-amber-100 focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50"
   }, analysisLabel('analysis.passage_versions_not_needed', 'Not needed')))), passageVersions.length > 0 && /*#__PURE__*/React.createElement("div", {
     role: "group",
     "aria-label": analysisLabel('analysis.passage_language', 'Read the passage in'),
@@ -1498,7 +2114,7 @@ function AnalysisView(props) {
     title: analysisAiTitle,
     "aria-busy": activePassageBusy === language,
     onClick: () => addPassageLanguage(language),
-    className: "min-h-9 rounded-lg border border-dashed border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-50"
+    className: "min-h-11 rounded-lg border border-dashed border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-50"
   }, activePassageBusy === language ? analysisLabel('status_steps.translating', 'Translating…') : /*#__PURE__*/React.createElement(React.Fragment, null, "+ ", languageLabel(language))))), shownPassage && isTeacherMode && /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-600"
   }, analysisLabel('analysis.source_translation_note', 'This companion translation does not replace the original source used for activities or reading-level results.')));
@@ -1540,7 +2156,13 @@ function AnalysisView(props) {
   };
   React.useEffect(() => {
     if (speakingPassageRef.current) stopPassageSpeech();
-  }, [generatedContent?.id, shownPassageLanguage]);
+    if (analysisCopyTimerRef.current) {
+      clearTimeout(analysisCopyTimerRef.current);
+      analysisCopyTimerRef.current = null;
+    }
+    setAnalysisCopied(false);
+    setAnalysisCopySrStatus('');
+  }, [generatedContent?.id, selectedReportLanguage, shownPassageLanguage]);
   React.useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const onSpeechState = e => {
@@ -1712,6 +2334,80 @@ function AnalysisView(props) {
     return parts;
   };
   const canDownloadAnalysisBrief = typeof document !== 'undefined' && typeof document.createElement === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+  const analysisPlainText = analysisBuildPlainText({
+    title: generatedContent?.title || (isTeacherMode ? analysisLabel('analysis.default_title', 'Text Analysis') : analysisLabel('analysis.reading_passage', 'Reading Passage')),
+    summary: asText(reportData.summary || analysisData.summary),
+    readingRange: readingLevel ? rangeText(readingLevel.range) || asText(readingLevel.range) : asText(analysisData.readingLevel),
+    readingExplanation: readingLevel ? asText(readingLevel.explanation) : '',
+    checkedLevelSummary: checkedLevel ? asText(checkedLevel.nuanceSummary || checkedLevel.feedback) : '',
+    localStats: fitStats || analysisData.localStats,
+    data: {
+      ...analysisData,
+      concepts: conceptList,
+      vocabulary: vocabularyList,
+      readingLevel: readingLevel || analysisData.readingLevel,
+      depthOfKnowledge: dok || analysisData.depthOfKnowledge,
+      accuracy: accuracy,
+      localStats: fitStats || analysisData.localStats
+    },
+    shownPassage: shownPassage && !isEditingAnalysis ? shownPassage : analysisData.originalText,
+    language: shownPassage && !isEditingAnalysis ? shownPassageLanguage : asText(analysisData.sourceLanguage) || 'English',
+    includeTeacherNotes: !!isTeacherMode
+  });
+  const handleCopyAnalysis = () => {
+    if (!analysisPlainText) return;
+    const onAnalysisCopied = () => {
+      if (!passageMountedRef.current) return;
+      setAnalysisCopied(true);
+      const srMsg = analysisLabel('analysis.copied_sr', 'Analysis copied to clipboard.');
+      setAnalysisCopySrStatus(srMsg);
+      if (typeof props.announceToSR === 'function') {
+        try {
+          props.announceToSR(srMsg);
+        } catch (_) {}
+      }
+      const toastFn = typeof addToast === 'function' ? addToast : typeof window !== 'undefined' && typeof window.addToast === 'function' ? window.addToast : null;
+      if (toastFn) {
+        try {
+          toastFn(analysisLabel('analysis.copied_toast', 'Analysis copied to clipboard.'), 'success');
+        } catch (_) {}
+      }
+      if (analysisCopyTimerRef.current) clearTimeout(analysisCopyTimerRef.current);
+      analysisCopyTimerRef.current = setTimeout(() => {
+        analysisCopyTimerRef.current = null;
+        if (passageMountedRef.current) setAnalysisCopied(false);
+      }, 2000);
+    };
+    const fallbackCopyAnalysis = () => {
+      let ta = null;
+      try {
+        if (typeof document !== 'undefined' && document.body) {
+          ta = document.createElement('textarea');
+          ta.value = analysisPlainText;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            ta.setSelectionRange(0, analysisPlainText.length);
+          } catch (_) {}
+          if (typeof document.execCommand === 'function' && document.execCommand('copy')) {
+            onAnalysisCopied();
+          }
+        }
+      } catch (_) {} finally {
+        try {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        } catch (_) {}
+      }
+    };
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      Promise.resolve(navigator.clipboard.writeText(analysisPlainText)).then(onAnalysisCopied).catch(fallbackCopyAnalysis);
+    } else {
+      fallbackCopyAnalysis();
+    }
+  };
   const handleDownloadAnalysisBrief = () => {
     if (!canDownloadAnalysisBrief) return;
     try {
@@ -1764,7 +2460,12 @@ function AnalysisView(props) {
     "data-analysis-view": "true",
     "data-help-key": "analysis_panel",
     className: "space-y-6"
-  }, isTeacherMode ? readingRoleControl : readWithSupportsButton, isTeacherMode && needsRecheck && /*#__PURE__*/React.createElement("section", {
+  }, /*#__PURE__*/React.createElement("span", {
+    role: "status",
+    "aria-live": "polite",
+    "aria-atomic": "true",
+    className: "sr-only"
+  }, analysisCopySrStatus), isTeacherMode ? readingRoleControl : readWithSupportsButton, isTeacherMode && needsRecheck && /*#__PURE__*/React.createElement("section", {
     "data-analysis-needs-recheck": true,
     className: "rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
   }, /*#__PURE__*/React.createElement("h4", {
@@ -1908,7 +2609,7 @@ function AnalysisView(props) {
         count: typeof added === 'number' ? added : vocabularyList.length
       }), 'success');
     },
-    className: allVocabInFocus ? 'inline-flex items-center gap-1 min-h-8 rounded-md border border-teal-600 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-8 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2'
+    className: allVocabInFocus ? 'inline-flex items-center gap-1 min-h-11 rounded-md border border-teal-600 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-11 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2'
   }, allVocabInFocus && /*#__PURE__*/React.createElement(CheckCircle2, {
     size: 12,
     className: "shrink-0",
@@ -1917,14 +2618,14 @@ function AnalysisView(props) {
     type: "button",
     "data-analysis-open-glossary": true,
     onClick: () => props.onOpenExistingGlossary(existingGlossary),
-    className: "min-h-8 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2"
+    className: "min-h-11 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2"
   }, analysisLabel('analysis.open_existing_glossary', 'Open Glossary')), typeof props.onGenerateGlossaryFromVocab === 'function' && (!hasOpenableExistingGlossary || glossaryHasUncoveredTerms) && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-analysis-build-glossary": true,
     disabled: isProcessing || analysisAiOff,
     title: analysisAiTitle,
     onClick: () => props.onGenerateGlossaryFromVocab(vocabularyList),
-    className: hasOpenableExistingGlossary ? 'min-h-8 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-8 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2'
+    className: hasOpenableExistingGlossary ? 'min-h-11 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-11 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2'
   }, hasOpenableExistingGlossary ? analysisLabel('analysis.rebuild_glossary_vocab', 'Rebuild Glossary') : analysisLabel('analysis.build_glossary_vocab', 'Build Glossary')))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-2 content-start"
   }, vocabularyList.map((term, idx) => /*#__PURE__*/React.createElement("span", {
@@ -1971,7 +2672,7 @@ function AnalysisView(props) {
     const hasVerifiedFacts = verifiedFactList.length > 0;
     const unreadableNotice = unreadableDiscrepancies > 0 && /*#__PURE__*/React.createElement("p", {
       role: "status",
-      className: "mt-4 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded p-2"
+      className: "mt-4 text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded p-2"
     }, analysisLabel('analysis.accuracy_unreadable', 'Some accuracy notes could not be read. Run the analysis again to review them.'));
     if (!hasDiscrepancies && !hasVerifiedFacts && !unsourcedFactList.length) return unreadableNotice || null;
     return /*#__PURE__*/React.createElement(React.Fragment, null, unreadableNotice, /*#__PURE__*/React.createElement("div", {
@@ -2308,7 +3009,7 @@ ${safeOriginalText}
         onClick: () => dismissGrammarNote(idx),
         title: t('analysis.grammar_dismiss_hint') || 'Dismiss this notice without using AI (already fixed by hand, or not a real error)',
         "aria-label": `${t('analysis.grammar_dismiss_one') || 'Dismiss notice'}: ${bareNote.slice(0, 80)}`,
-        className: "shrink-0 ms-1 min-h-6 min-w-6 inline-flex items-center justify-center px-1.5 py-0.5 rounded text-slate-600 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-slate-400 transition-colors"
+        className: "shrink-0 ms-1 min-h-11 min-w-11 inline-flex items-center justify-center px-1.5 py-0.5 rounded text-slate-600 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-slate-400 transition-colors"
       }, /*#__PURE__*/React.createElement(X, {
         size: 14,
         "aria-hidden": "true"
@@ -2316,7 +3017,7 @@ ${safeOriginalText}
         type: "button",
         onClick: () => restoreGrammarNote(idx),
         "aria-label": `${t('analysis.grammar_restore_one') || 'Restore'}: ${bareNote.slice(0, 80)}`,
-        className: "shrink-0 ms-1 min-h-6 inline-flex items-center justify-center px-2 py-0.5 rounded text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-slate-400 transition-colors"
+        className: "shrink-0 ms-1 min-h-11 inline-flex items-center justify-center px-3 py-1 rounded text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-slate-400 transition-colors"
       }, t('analysis.grammar_restore_one') || 'Restore'));
     })), isTeacherMode && isTranslatedDisplay && openGrammarErrors.length > 0 && /*#__PURE__*/React.createElement("p", {
       className: "mb-3 text-xs text-slate-700"
@@ -2353,7 +3054,7 @@ ${safeOriginalText}
       size: 16
     }), /*#__PURE__*/React.createElement("span", null, t('analysis.no_grammar_errors') || 'No grammar or spelling issues detected.')), unreadableGrammarNotes > 0 && /*#__PURE__*/React.createElement("p", {
       role: "status",
-      className: "mt-3 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded p-2"
+      className: "mt-3 text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded p-2"
     }, analysisLabel('analysis.grammar_unreadable', 'Some grammar notes could not be read. Run the analysis again to review them.')));
   })()), analysisSourceUndo && /*#__PURE__*/React.createElement("div", {
     "data-analysis-source-undo": true,
@@ -2393,13 +3094,42 @@ ${safeOriginalText}
     hidePlayButton: true
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-analysis-copy": "true",
+    disabled: !analysisPlainText,
+    onClick: handleCopyAnalysis,
+    title: analysisLabel('analysis.copy_analysis_tip', 'Copy text analysis as plain text'),
+    className: "no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"
+  }, analysisCopied ? /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "✓") : /*#__PURE__*/React.createElement("svg", {
+    "aria-hidden": "true",
+    focusable: "false",
+    width: "14",
+    height: "14",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2",
+    strokeLinecap: "round",
+    strokeLinejoin: "round"
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: "9",
+    y: "9",
+    width: "13",
+    height: "13",
+    rx: "2",
+    ry: "2"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+  })), /*#__PURE__*/React.createElement("span", null, analysisCopied ? analysisLabel('common.copied_short', 'Copied') : analysisLabel('analysis.copy_analysis', 'Copy analysis'))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
     "data-analysis-download-brief": "true",
     disabled: !canDownloadAnalysisBrief,
     onClick: handleDownloadAnalysisBrief,
     className: "no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"
   }, isTeacherMode ? '📄 Analysis Brief HTML' : '📄 Reading Copy HTML'), isTeacherMode && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
     type: "button",
-    title: t('common.download_audio'),
+    title: t('common.download_audio') || 'Download audio',
     "data-help-key": "analysis_download_audio",
     onClick: () => handleDownloadAudio && (shownPassage && !isEditingAnalysis ? handleDownloadAudio(_analysisCleanTextForSpeech(shownPassage), 'passage-' + (shownPassageLanguage.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'translated'), 'dl-analysis-source', shownPassageLanguage) : handleDownloadAudio(_analysisCleanTextForSpeech(analysisData.originalText), 'original-source-text', 'dl-analysis-source')),
     disabled: downloadingContentId === 'dl-analysis-source' || !analysisData.originalText,
@@ -2409,7 +3139,7 @@ ${safeOriginalText}
     className: "animate-spin motion-reduce:animate-none"
   }) : /*#__PURE__*/React.createElement(Download, {
     size: 14
-  }), downloadingContentId === 'dl-analysis-source' ? t('common.downloading') : t('common.download_audio')), /*#__PURE__*/React.createElement("button", {
+  }), downloadingContentId === 'dl-analysis-source' ? t('common.downloading') || 'Downloading...' : t('common.download_audio') || 'Download audio'), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-pressed": !!isEditingAnalysis,
     onClick: handleToggleIsEditingAnalysis,
@@ -2418,12 +3148,28 @@ ${safeOriginalText}
     size: 14
   }) : /*#__PURE__*/React.createElement(Pencil, {
     size: 14
-  }), isEditingAnalysis ? t('common.done') : t('common.edit'))))), isTeacherMode && analysisAiOff && typeof window.AlloAiSetupNotice === 'function' && /*#__PURE__*/React.createElement("div", {
+  }), isEditingAnalysis ? t('common.done') || 'Done' : t('common.edit') || 'Edit')))), isTeacherMode && analysisAiOff && typeof window.AlloAiSetupNotice === 'function' && /*#__PURE__*/React.createElement("div", {
     "data-analysis-ai-setup": true,
     className: "mb-2"
   }, /*#__PURE__*/React.createElement(window.AlloAiSetupNotice, {
     t: t
-  })), isTeacherMode && /*#__PURE__*/React.createElement("div", {
+  })), isTeacherMode && !isEditingAnalysis && !shownPassage && sourceText.trim() && typeof props.onPreviewAnalysisAdaptation === 'function' && /*#__PURE__*/React.createElement(AnalysisReadingLevel, {
+    key: JSON.stringify([props.readingWorkspaceKey, generatedContent.id, generatedContent._artifactInstanceId, generatedContent.unitId, readingProfile.role, analysisData.sourceLanguage, analysisIdeaSourceKey(sourceText)]),
+    label: analysisLabel,
+    gradeName: gradeName,
+    original: sourceText,
+    initialGrade: analysisTargets.grade || currentAnalysisTargets?.grade || generatedContent.config?.grade,
+    onPreview: props.onPreviewAnalysisAdaptation,
+    renderReadingOffer: props.renderReadingOffer,
+    history: props.history,
+    onOpen: props.onOpenReadingArtifact,
+    isProcessing: isProcessing,
+    aiOff: analysisAiOff || !callGemini,
+    aiTitle: analysisAiTitle,
+    passageFontStyle: passageFontStyle
+  }), isTeacherMode && isEditingAnalysis && /*#__PURE__*/React.createElement("p", {
+    className: "mb-2 text-sm font-semibold text-indigo-900"
+  }, analysisLabel('analysis.edit_original_note', 'Editing the original changes the source passage. To make a separate copy, choose Done and adjust the reading level.')), isTeacherMode && (isEditingAnalysis || !props.onPreviewAnalysisAdaptation) && /*#__PURE__*/React.createElement("div", {
     className: "mb-4 flex gap-2 animate-in fade-in motion-reduce:animate-none slide-in-from-top-1"
   }, /*#__PURE__*/React.createElement("div", {
     className: "relative flex-grow"
@@ -2432,23 +3178,23 @@ ${safeOriginalText}
   }, /*#__PURE__*/React.createElement(Sparkles, {
     size: 14
   })), /*#__PURE__*/React.createElement("input", {
-    "aria-label": t('common.enter_source_refine_instruction'),
+    "aria-label": t('common.enter_source_refine_instruction') || 'Enter source refinement instruction',
     type: "text",
-    value: sourceRefineInstruction,
+    value: sourceRefineInstruction || '',
     onChange: e => setSourceRefineInstruction(e.target.value),
     onKeyDown: e => {
       if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Enter' && !analysisAiOff) handleAiRefineSource();
     },
-    placeholder: t('analysis.refine_placeholder'),
+    placeholder: t('analysis.refine_placeholder') || 'Ask AI to refine the source text...',
     className: "w-full ps-9 pe-3 py-2 text-xs border border-indigo-600 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 transition-all shadow-sm bg-white",
     disabled: isProcessing,
     "aria-busy": isProcessing
   })), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    "aria-label": t('common.ai_refine_source'),
+    "aria-label": t('common.ai_refine_source') || 'Refine source text',
     onClick: handleAiRefineSource,
-    disabled: !sourceRefineInstruction.trim() || isProcessing || analysisAiOff,
+    disabled: !String(sourceRefineInstruction || '').trim() || isProcessing || analysisAiOff,
     title: analysisAiTitle,
     "aria-busy": isProcessing,
     className: "bg-indigo-100 text-indigo-700 hover:bg-indigo-200 px-4 py-2 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -2599,6 +3345,7 @@ ${safeOriginalText}
 AnalysisView.helpers = Object.freeze({
   analysisAuditReport,
   analysisBuildBriefHtml,
+  analysisBuildPlainText,
   cleanTextForSpeech: _analysisCleanTextForSpeech
 });
 

@@ -50,6 +50,40 @@ function handler(name, deps) {
 }
 
 describe('resource-bound glossary updates', () => {
+  it('lets two imports of the same lesson finish independently on the same word', () => {
+    const first = { ...glossary(), _artifactInstanceId: 'first' };
+    const second = { ...glossary(), _artifactInstanceId: 'second' };
+    const { state, deps } = fixture(first);
+    const original = helpers.beginGlossaryTask(deps, 0, ['def'], 'translation:Spanish');
+    state.resource = second;
+    state.history.push(second);
+    const current = helpers.beginGlossaryTask({ ...deps, generatedContent: second }, 0, ['def'], 'translation:Spanish');
+    expect(original.signal.aborted).toBe(false);
+    expect(original.visible()).toBe(false);
+    expect(current.visible()).toBe(true);
+    expect(original.commit(() => ({ translations: { Spanish: 'orilla' } }))).toBe(true);
+    original.busy(deps.setIsGeneratingTermImage, false);
+    original.finish();
+    expect(deps.setIsGeneratingTermImage).not.toHaveBeenCalled();
+    expect(state.history[1]).toBe(second);
+    expect(state.resource).toBe(second);
+    expect(current.commit(() => ({ translations: { Spanish: 'ribera' } }))).toBe(true);
+    current.finish();
+    expect(state.history.map(copy => copy.data[0].translations.Spanish)).toEqual(['orilla', 'ribera']);
+    expect(state.resource.data[0].translations.Spanish).toBe('ribera');
+  });
+
+  it('drops a pending edit if its copy is removed, even with a matching import open', () => {
+    const { state, deps } = fixture({ ...glossary(), _artifactInstanceId: 'gone' });
+    const job = helpers.beginGlossaryTask(deps, 0, ['term'], 'exampleSentence');
+    const kept = { ...glossary(), _artifactInstanceId: 'kept' };
+    state.history = [kept];
+    state.resource = kept;
+    expect(job.commit(() => ({ example: 'An earlier draft.' }))).toBe(false);
+    expect(state.history[0]).toBe(kept);
+    expect(state.resource).toBe(kept);
+  });
+
   it('finishes an image for A in history without changing visible glossary B with the same term', async () => {
     const { state, deps } = fixture(), image = deferred();
     deps.callImagen.mockReturnValue(image.promise);
@@ -123,6 +157,27 @@ describe('resource-bound glossary updates', () => {
 });
 
 describe('adding terms while navigating', () => {
+  it('keeps the new draft and busy status in the second copy when Add finishes in the first', async () => {
+    const { state, deps } = fixture({ ...glossary(), _artifactInstanceId: 'first' });
+    const text = deferred();
+    deps.callGemini.mockReturnValue(text.promise);
+    deps.callImagen.mockResolvedValue('leaf');
+    const run = phase.handleAddGlossaryTerm(deps);
+    const other = { ...glossary(), _artifactInstanceId: 'second' };
+    state.resource = other;
+    state.history.push(other);
+    deps.addToast.mockClear();
+    deps.setIsAddingTerm.mockClear();
+    text.resolve(JSON.stringify({ term: 'Leaf', def: 'A plant part.' }));
+    expect(await run).toBe(true);
+    expect(state.history[0].data.at(-1).term).toBe('Leaf');
+    expect(state.history[1]).toBe(other);
+    expect(state.resource).toBe(other);
+    expect(deps.setNewGlossaryTerm).not.toHaveBeenCalled();
+    expect(deps.setIsAddingTerm).not.toHaveBeenCalled();
+    expect(deps.addToast).not.toHaveBeenCalled();
+  });
+
   it('uses legacy IDs consistently for the refinement draft and busy state', async () => {
     const resource = glossary(); resource.data[0] = { ...resource.data[0], id: 'legacy' }; delete resource.data[0].entryId;
     const { state, deps } = fixture(resource); deps.glossaryRefinementInputs = { 'id:legacy': 'Wider river' }; deps.callGeminiImageEdit.mockResolvedValue('refined');

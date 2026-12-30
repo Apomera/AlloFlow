@@ -5,7 +5,7 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-companionplanting-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-companionplanting-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"companionPlanting\"] [style]:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(238, 242, 255)\"],[style*=\"background-color: rgb(238, 242, 255)\"],[style*=\"background: rgb(240, 253, 250)\"],[style*=\"background-color: rgb(240, 253, 250)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"],[style*=\"background: rgb(236, 254, 255)\"],[style*=\"background-color: rgb(236, 254, 255)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(247, 254, 231)\"],[style*=\"gradient(\"][style*=\"rgb(255, 255, 255)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] [style]:is([style^=\"color: rgb(133, 77, 14)\"],[style*=\"; color: rgb(133, 77, 14)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(154, 52, 18)\"],[style*=\"; color: rgb(154, 52, 18)\"],[style^=\"color: rgb(14, 116, 144)\"],[style*=\"; color: rgb(14, 116, 144)\"],[style^=\"color: rgb(4, 120, 87)\"],[style*=\"; color: rgb(4, 120, 87)\"],[style^=\"color: rgb(79, 70, 229)\"],[style*=\"; color: rgb(79, 70, 229)\"],[style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(194, 65, 12)\"],[style*=\"; color: rgb(194, 65, 12)\"],[style^=\"color: rgb(185, 28, 28)\"],[style*=\"; color: rgb(185, 28, 28)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(133, 77, 14)\"],[style*=\"; color: rgb(133, 77, 14)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(154, 52, 18)\"],[style*=\"; color: rgb(154, 52, 18)\"],[style^=\"color: rgb(14, 116, 144)\"],[style*=\"; color: rgb(14, 116, 144)\"],[style^=\"color: rgb(4, 120, 87)\"],[style*=\"; color: rgb(4, 120, 87)\"],[style^=\"color: rgb(79, 70, 229)\"],[style*=\"; color: rgb(79, 70, 229)\"],[style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(194, 65, 12)\"],[style*=\"; color: rgb(194, 65, 12)\"],[style^=\"color: rgb(185, 28, 28)\"],[style*=\"; color: rgb(185, 28, 28)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(238, 242, 255)\"],[style*=\"background-color: rgb(238, 242, 255)\"],[style*=\"background: rgb(240, 253, 250)\"],[style*=\"background-color: rgb(240, 253, 250)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"],[style*=\"background: rgb(236, 254, 255)\"],[style*=\"background-color: rgb(236, 254, 255)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] :is(.from-red-50.to-orange-50,.from-emerald-700.to-green-700){background-image:none!important;background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] [style]:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(238, 242, 255)\"],[style*=\"background-color: rgb(238, 242, 255)\"],[style*=\"background: rgb(240, 253, 250)\"],[style*=\"background-color: rgb(240, 253, 250)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"],[style*=\"background: rgb(236, 254, 255)\"],[style*=\"background-color: rgb(236, 254, 255)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(247, 254, 231)\"],[style*=\"gradient(\"][style*=\"rgb(255, 255, 255)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] [style]:is([style^=\"color: rgb(133, 77, 14)\"],[style*=\"; color: rgb(133, 77, 14)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(154, 52, 18)\"],[style*=\"; color: rgb(154, 52, 18)\"],[style^=\"color: rgb(14, 116, 144)\"],[style*=\"; color: rgb(14, 116, 144)\"],[style^=\"color: rgb(4, 120, 87)\"],[style*=\"; color: rgb(4, 120, 87)\"],[style^=\"color: rgb(79, 70, 229)\"],[style*=\"; color: rgb(79, 70, 229)\"],[style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(194, 65, 12)\"],[style*=\"; color: rgb(194, 65, 12)\"],[style^=\"color: rgb(185, 28, 28)\"],[style*=\"; color: rgb(185, 28, 28)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(133, 77, 14)\"],[style*=\"; color: rgb(133, 77, 14)\"],[style^=\"color: rgb(124, 58, 237)\"],[style*=\"; color: rgb(124, 58, 237)\"],[style^=\"color: rgb(29, 78, 216)\"],[style*=\"; color: rgb(29, 78, 216)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(154, 52, 18)\"],[style*=\"; color: rgb(154, 52, 18)\"],[style^=\"color: rgb(14, 116, 144)\"],[style*=\"; color: rgb(14, 116, 144)\"],[style^=\"color: rgb(4, 120, 87)\"],[style*=\"; color: rgb(4, 120, 87)\"],[style^=\"color: rgb(79, 70, 229)\"],[style*=\"; color: rgb(79, 70, 229)\"],[style^=\"color: rgb(15, 118, 110)\"],[style*=\"; color: rgb(15, 118, 110)\"],[style^=\"color: rgb(180, 83, 9)\"],[style*=\"; color: rgb(180, 83, 9)\"],[style^=\"color: rgb(194, 65, 12)\"],[style*=\"; color: rgb(194, 65, 12)\"],[style^=\"color: rgb(185, 28, 28)\"],[style*=\"; color: rgb(185, 28, 28)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"],[style*=\"background: rgb(238, 242, 255)\"],[style*=\"background-color: rgb(238, 242, 255)\"],[style*=\"background: rgb(240, 253, 250)\"],[style*=\"background-color: rgb(240, 253, 250)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"],[style*=\"background: rgb(236, 254, 255)\"],[style*=\"background-color: rgb(236, 254, 255)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] :is(.from-red-50.to-orange-50,.from-emerald-700.to-green-700){background-image:none!important;background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"companionPlanting\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -35,11 +35,18 @@
     '.cp-starter-chip:hover:not(:disabled) { background: rgba(16,185,129,0.34); border-color: #bef264; color: #ffffff; }',
     '.cp-starter-chip[aria-pressed="true"] { background: rgba(163,230,53,0.24); border-color: #bef264; color: #ffffff; }',
     '.cp-starter-chip:focus-visible, .cp-hero-deck button:focus-visible { outline: 2px solid #bef264; outline-offset: 2px; }',
-    '.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-hero-deck { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; box-shadow: none !important; }',
-    '.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-emblem-box { background: #000000 !important; border-color: #ffff00 !important; }',
-    '.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-subject-badge, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-telemetry-pill, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-synergy-strip { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
-    '.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-starter-label { color: #ffff00 !important; }',
-    '.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
+    '@media screen and (max-width:480px){[data-stem-tool-shell="companionPlanting"],[data-stem-tool-shell="companionPlanting"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="companionPlanting"] .flex{flex-wrap:wrap}[data-stem-tool-shell="companionPlanting"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell="companionPlanting"] :is(h1,h2,h3,h4,p,span,button,a,[role="tab"],.cp-starter-chip,.cp-telemetry-pill){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell="companionPlanting"] :is(button,a,.cp-starter-chip,.cp-telemetry-pill){white-space:normal}}',
+    '@media screen{.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-hero-deck { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; box-shadow: none !important; }}',
+    '@media screen{.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-emblem-box { background: #000000 !important; border-color: #ffff00 !important; }}',
+    '@media screen{.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-subject-badge, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-telemetry-pill, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-synergy-strip { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }}',
+    '@media screen{.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-starter-label { color: #ffff00 !important; }}',
+    '@media screen{.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }}',
+    '@media screen{.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-head, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-body, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-card, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-note, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-fair span, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-grade, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-plot, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-moved, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment select, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment textarea, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-chart, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-button:not(:hover), .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-primary:not(:hover) { background: #000000 !important; background-image: none !important; color: #ffff00 !important; border-color: #ffff00 !important; }}',
+    '@media screen{.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment :is(h3,h4,p,strong,small,label,summary,caption,th,td,a,span:not(.cp-experiment-plant-icon)), .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-head p, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-card>p, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-plot-number { color: #ffff00 !important; -webkit-text-fill-color: #ffff00 !important; }}',
+    '@media screen{.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-plot[aria-pressed=true], .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment [aria-pressed=true].cp-experiment-button:not(:hover) { background: #ffff00 !important; color: #000000 !important; -webkit-text-fill-color: #000000 !important; border-color: #ffff00 !important; outline-color: #ffff00 !important; }}',
+    '@media screen{.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-plot[aria-pressed=true] *, .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment [aria-pressed=true].cp-experiment-button:not(:hover) * { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }}',
+    '@media screen{.theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-chart line { stroke: #666600 !important; } .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-chart polyline { stroke: #ffff00 !important; } .theme-contrast [data-stem-tool-shell="companionPlanting"] .cp-experiment-chart text { fill: #ffff00 !important; }}',
+    '@media (forced-colors: active) { [data-stem-tool-shell="companionPlanting"] .cp-starter-chip { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; forced-color-adjust: auto; } [data-stem-tool-shell="companionPlanting"] .cp-starter-chip[aria-pressed="true"] { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; } [data-stem-tool-shell="companionPlanting"] .cp-starter-chip[aria-pressed="true"] * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }',
     '[data-community-skip-links] a.sr-only:not(:focus) { padding: 0 !important; min-height: 0 !important; width: 1px !important; height: 1px !important; }'
   ].join('\n');
   document.head.appendChild(st);
@@ -490,6 +497,229 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     (grades || []).forEach(function(grade) { if (CP_EVIDENCE_RANK[grade] && (!weakest || CP_EVIDENCE_RANK[grade] < CP_EVIDENCE_RANK[weakest])) weakest = grade; });
     return weakest;
   }
+
+  // Clamped HiDPI pixel-ratio helper shared by all 4 Canvas2D viewports
+  function cpCanvasDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    return Math.min(2.5, Math.max(1, raw));
+  }
+
+  // Pure 3-Layer Soil-N/OM, Canopy LAI/PAR Microclimate & Holling Type II IPM Agroecology Engine
+  var CP_AGRO_MODEL = (function() {
+    var LAI_MAX_BY_CROP = {
+      corn: 3.4, sunflower: 3.1, tomato: 2.9, squash: 3.8, pumpkin: 3.7, melon: 3.0, cucumber: 2.7,
+      beans: 2.4, peas: 2.1, potato: 2.6, pepper: 2.0, eggplant: 2.2, lettuce: 1.6, spinach: 1.5,
+      carrot: 1.4, radish: 1.1, onion: 0.9, garlic: 0.9, basil: 1.5, marigold: 1.4, nasturtium: 1.8,
+      clover: 2.2, strawberry: 1.9, yarrow: 1.6, dill: 1.4, borage: 2.1, lavender: 1.5, blueberry: 2.5, asparagus: 1.8
+    };
+    var OVERSTORY_CROPS = { corn: true, sunflower: true, tomato: true, blueberry: true, asparagus: true };
+    var MULCH_CROPS = { squash: true, pumpkin: true, melon: true, cucumber: true, strawberry: true, clover: true, nasturtium: true };
+
+    function clampNum(v, lo, hi, fb) {
+      var n = Number(v);
+      if (!Number.isFinite(n)) return fb;
+      return Math.max(lo, Math.min(hi, n));
+    }
+
+    // (a) Multi-Year Soil-N & Organic-Matter Pool (mineral N, labile OM, stable humus)
+    // Shows corn monoculture depletion vs legume N-fixation + compost recovery across seasons.
+    function stepSoilNitrogenPool(pool, management) {
+      var p = pool || {};
+      var m = management || {};
+      var mineralN = clampNum(p.mineralN, 0, 260, 75);     // kg available N / ha equiv
+      var labileOM = clampNum(p.labileOM, 0.1, 8.0, 1.4);  // active organic matter %
+      var humusOM = clampNum(p.humusOM, 0.5, 10.0, 2.2);   // stable humus %
+      var year = Math.max(0, Math.round(Number(p.year) || 0));
+
+      var heavyFeeders = clampNum(m.heavyFeeders, 0, 1, 0);     // fraction of bed in heavy N feeders (corn/tomato)
+      var legumeShare = clampNum(m.legumeShare, 0, 1, 0);       // fraction of bed in nodulated legumes (beans/peas/clover)
+      var mulchShare = clampNum(m.mulchShare, 0, 1, 0);         // living mulch / cover crop fraction
+      var compostRate = clampNum(m.compostRate, 0, 2, 0);       // 0 = none, 1 = standard bed compost top-dress
+      var tillage = clampNum(m.tillage, 0, 1, 0.3);             // high tillage accelerates labile OM oxidation
+
+      // Mineralization from labile OM + humus (1% labile OM supplies ~26 kg N/ha/yr)
+      var mineralizedN = labileOM * (22 + 10 * tillage) + humusOM * 4.5;
+      // Biological N2 fixation by Rhizobium leghemoglobin nodules (incorporated with legume residue)
+      var fixedN = legumeShare * 72;
+      // Compost direct mineral N + labile OM contribution
+      var compostMineralN = compostRate * 24;
+      var compostLabileOM = compostRate * 0.42;
+      // Crop uptake (heavy feeders like corn demand ~110 kg N/ha; legumes draw ~20 kg soil N beyond fixation)
+      var cropDemandN = heavyFeeders * 112 + legumeShare * 18 + mulchShare * 26;
+      var actualUptakeN = Math.min(mineralN + mineralizedN + compostMineralN + fixedN * 0.25, cropDemandN);
+      // Nitrate leaching reduced by living mulch & higher SOM sponge
+      var totalOM = labileOM + humusOM;
+      var leachFrac = Math.max(0.05, 0.24 - mulchShare * 0.10 - Math.min(0.08, totalOM * 0.014));
+      var postUptakeN = Math.max(0, mineralN + mineralizedN + compostMineralN + fixedN - actualUptakeN);
+      var leachedN = postUptakeN * leachFrac;
+      var nextMineralN = clampNum(postUptakeN - leachedN, 5, 240, 50);
+
+      // Labile OM & humus balance
+      var residueOM = heavyFeeders * 0.14 + legumeShare * 0.28 + mulchShare * 0.24 + compostLabileOM;
+      var decayRate = 0.24 + 0.16 * tillage;
+      var decayedLabile = labileOM * decayRate;
+      var humified = decayedLabile * 0.22;
+      var nextLabileOM = clampNum(labileOM - decayedLabile + residueOM, 0.15, 7.5, 1.0);
+      var nextHumusOM = clampNum(humusOM + humified - humusOM * (0.015 + 0.015 * tillage), 0.6, 9.5, 2.0);
+      var yieldFactor = cropDemandN > 0 ? Math.min(1, actualUptakeN / cropDemandN) : 1;
+
+      return {
+        year: year + 1,
+        mineralN: Math.round(nextMineralN * 10) / 10,
+        labileOM: Math.round(nextLabileOM * 100) / 100,
+        humusOM: Math.round(nextHumusOM * 100) / 100,
+        totalOM: Math.round((nextLabileOM + nextHumusOM) * 100) / 100,
+        mineralizedN: Math.round(mineralizedN * 10) / 10,
+        fixedN: Math.round(fixedN * 10) / 10,
+        uptakeN: Math.round(actualUptakeN * 10) / 10,
+        leachedN: Math.round(leachedN * 10) / 10,
+        yieldFactor: Math.round(yieldFactor * 1000) / 1000
+      };
+    }
+
+    function simulateMultiYearSoilN(years, management, initialPool) {
+      var nYears = Math.max(1, Math.min(20, Math.round(Number(years) || 5)));
+      var cur = Object.assign({ year: 0, mineralN: 80, labileOM: 1.4, humusOM: 2.2, totalOM: 3.6, yieldFactor: 1 }, initialPool || {});
+      cur.totalOM = Math.round((cur.labileOM + cur.humusOM) * 100) / 100;
+      var series = [cur];
+      for (var y = 0; y < nYears; y++) {
+        cur = stepSoilNitrogenPool(cur, management);
+        series.push(cur);
+      }
+      return series;
+    }
+
+    // (b) Canopy Leaf-Area Index (LAI), Beer-Lambert Understory PAR Shading & Soil Evaporation
+    function computeCanopyMicroclimate(plots, opts) {
+      var o = opts || {};
+      var incidentPAR = clampNum(o.incidentPAR, 100, 2200, 1400); // umol photons / m^2 / s
+      var potEvapMm = clampNum(o.potEvapMm, 0.5, 12, 5.2);         // mm/day open-soil potential evaporation
+      var organicMatter = clampNum(o.organicMatter, 0.5, 10, 3.0);
+      var kExtinct = clampNum(o.kExtinct, 0.35, 0.9, 0.62);       // Beer-Lambert canopy light extinction coeff
+      var kEvap = clampNum(o.kEvap, 0.3, 0.85, 0.52);             // Soil evaporation attenuation coeff
+      var arr = Array.isArray(plots) ? plots : [];
+      var totalSlots = Math.max(1, arr.length || 16);
+
+      var overstorySum = 0;
+      var mulchSum = 0;
+      var otherSum = 0;
+      for (var i = 0; i < arr.length; i++) {
+        var cell = arr[i];
+        if (!cell || !cell.plantId) continue;
+        var pid = String(cell.plantId);
+        var maxLai = LAI_MAX_BY_CROP[pid] || 1.5;
+        var g = clampNum(cell.growthFrac != null ? cell.growthFrac : cell.growth, 0, 1, 0.6);
+        var lai = maxLai * Math.pow(g, 0.78);
+        if (OVERSTORY_CROPS[pid]) overstorySum += lai;
+        else if (MULCH_CROPS[pid]) mulchSum += lai;
+        else otherSum += lai;
+      }
+
+      var overstoryLAI = overstorySum / totalSlots;
+      var mulchLAI = mulchSum / totalSlots;
+      var totalLAI = (overstorySum + mulchSum + otherSum) / totalSlots;
+      var parTransmittance = Math.exp(-kExtinct * overstoryLAI);
+      var understoryPAR = incidentPAR * parTransmittance;
+      var shadeFraction = 1 - Math.exp(-kExtinct * totalLAI);
+      var omRetention = 1 - Math.min(0.22, organicMatter * 0.025);
+      var soilEvapMm = potEvapMm * Math.exp(-kEvap * (mulchLAI * 1.25 + overstoryLAI * 0.55 + (otherSum / totalSlots) * 0.35)) * omRetention;
+      var waterSavedPct = Math.max(0, Math.min(75, (1 - soilEvapMm / potEvapMm) * 100));
+
+      return {
+        overstoryLAI: Math.round(overstoryLAI * 100) / 100,
+        mulchLAI: Math.round(mulchLAI * 100) / 100,
+        totalLAI: Math.round(totalLAI * 100) / 100,
+        incidentPAR: Math.round(incidentPAR),
+        understoryPAR: Math.round(understoryPAR),
+        parTransmittance: Math.round(parTransmittance * 1000) / 1000,
+        shadeFraction: Math.round(shadeFraction * 1000) / 1000,
+        potEvapMm: Math.round(potEvapMm * 100) / 100,
+        soilEvapMm: Math.round(soilEvapMm * 100) / 100,
+        waterSavedPct: Math.round(waterSavedPct * 10) / 10
+      };
+    }
+
+    // (c) Holling Type II Predator-Prey Pest Dynamics: f(N) = (a * N) / (1 + a * h * N)
+    function hollingTypeIIRate(pestDensity, attackRate, handlingTime) {
+      var N = Math.max(0, Number(pestDensity) || 0);
+      var a = Math.max(0, Number(attackRate) || 0.045);
+      var h = Math.max(0.01, Number(handlingTime) || 0.35);
+      return (a * N) / (1 + a * h * N);
+    }
+
+    function stepHollingIPM(state, opts) {
+      var s = state || {};
+      var o = opts || {};
+      var N = clampNum(s.pests, 0, 500, 25);
+      var P = clampNum(s.predators, 0, 120, 6);
+      var r = clampNum(o.pestGrowthRate, 0.01, 0.8, 0.22);          // intrinsic pest growth rate / day
+      var K = clampNum(o.carryingCapacity, 20, 500, 160);           // crop pest carrying capacity
+      var a = clampNum(o.attackRate, 0.005, 0.5, 0.055);            // Holling II search/attack coefficient
+      var h = clampNum(o.handlingTime, 0.05, 2.0, 0.35);            // handling time (max intake = 1/h)
+      var conv = clampNum(o.conversionEff, 0.05, 0.6, 0.22);        // predator numerical efficiency
+      var mort = clampNum(o.predatorMortality, 0.02, 0.5, 0.14);    // predator emigration / mortality
+      var habitatFloor = clampNum(o.habitatRefuge, 0, 20, 1.5);     // aster/nectar floral refuge resident predators
+      var dt = clampNum(o.dt, 0.05, 1.0, 1.0);
+      var sub = 4;
+      var hdt = dt / sub;
+      var totalConsumed = 0;
+
+      for (var k = 0; k < sub; k++) {
+        var perPred = hollingTypeIIRate(N, a, h);
+        var eaten = perPred * P;
+        var dN = r * N * (1 - N / K) - eaten;
+        var dP = conv * eaten - mort * Math.max(0, P - habitatFloor);
+        N = Math.max(0, Math.min(K * 1.2, N + dN * hdt));
+        P = Math.max(0, Math.min(120, P + dP * hdt));
+        totalConsumed += eaten * hdt;
+      }
+
+      // Optional single-day IPM pulse action
+      var action = o.action || null;
+      if (action === 'neem') {
+        N *= (1 - CP_IPM_MODEL.neemPestShare);
+        P *= (1 - CP_IPM_MODEL.neemHelperShare);
+      } else if (action === 'handpick') {
+        N = Math.max(0, N - CP_IPM_MODEL.handpickUnits);
+      } else if (action === 'release') {
+        P += CP_LADYBUG_RELEASE.units * CP_LADYBUG_RELEASE.stayPerDay;
+      }
+
+      var curPerPred = hollingTypeIIRate(N, a, h);
+      var maxIntake = 1 / h;
+      return {
+        day: (Number(s.day) || 0) + 1,
+        pests: Math.round(N * 100) / 100,
+        predators: Math.round(P * 100) / 100,
+        consumed: Math.round(totalConsumed * 100) / 100,
+        perPredatorRate: Math.round(curPerPred * 1000) / 1000,
+        maxPerPredatorRate: Math.round(maxIntake * 1000) / 1000,
+        satiationPct: Math.round(Math.min(100, (curPerPred / maxIntake) * 100) * 10) / 10
+      };
+    }
+
+    function simulateHollingSeason(days, initialState, opts) {
+      var n = Math.max(1, Math.min(120, Math.round(Number(days) || 30)));
+      var cur = Object.assign({ day: 0, pests: 25, predators: 6, consumed: 0, perPredatorRate: 0, maxPerPredatorRate: 1 / (opts && opts.handlingTime || 0.35), satiationPct: 0 }, initialState || {});
+      var trace = [cur];
+      for (var d = 0; d < n; d++) {
+        cur = stepHollingIPM(cur, opts);
+        trace.push(cur);
+      }
+      return trace;
+    }
+
+    return {
+      LAI_MAX_BY_CROP: LAI_MAX_BY_CROP,
+      stepSoilNitrogenPool: stepSoilNitrogenPool,
+      simulateMultiYearSoilN: simulateMultiYearSoilN,
+      computeCanopyMicroclimate: computeCanopyMicroclimate,
+      hollingTypeIIRate: hollingTypeIIRate,
+      stepHollingIPM: stepHollingIPM,
+      simulateHollingSeason: simulateHollingSeason
+    };
+  })();
+  if (typeof window !== 'undefined') window.__alloCompanionAgroModel = CP_AGRO_MODEL;
   function companionEvidenceSummary(grades) {
     var counts = {};
     (grades || []).forEach(function(grade) { if (CP_EVIDENCE_LABELS[grade]) counts[grade] = (counts[grade] || 0) + 1; });
@@ -1502,20 +1732,24 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     var order = Array.from({ length: 16 }, function(_, i) { return i; }).sort(function(a, b) { return center(a).y - center(b).y; });
     // Timber, soil, and plot plaques only change with garden state. Retain one transparent
     // layer per canvas so ambient wind does not rebuild hundreds of material details.
-    var bedLayerKey = [W, H, season, frame.moisture, frame.phase, active, !!preview, lens.id, lensBlend,
+    var bedDpr = canvas._cgDpr || cpCanvasDpr();
+    var bedLayerKey = [W, H, bedDpr, season, frame.moisture, frame.phase, active, !!preview, lens.id, lensBlend,
       grid.map(function(cell) { return (plants[cell.plantId] ? 1 : 0) + ':' + !!cell.watered; }).join(','),
       lens.entries.map(function(entry) { return entry.crop ? entry.tone : ''; }).join(','),
       cropConditions.map(function(condition,index){return (condition.attention?1:0)+':'+(readyPlots[index]?1:0);}).join(',')].join('|');
     var bedLayer = canvas._cgBedLayer;
     if (!bedLayer) {
       var bedCanvas = document.createElement('canvas');
-      bedLayer = canvas._cgBedLayer = { canvas: bedCanvas, context: bedCanvas.getContext('2d'), key: null };
+      bedLayer = canvas._cgBedLayer = { canvas: bedCanvas, context: bedCanvas.getContext('2d'), key: null, dpr: bedDpr };
     }
     var sceneContext = ctx;
     if (bedLayer.key !== bedLayerKey) {
       if (bedLayer.canvas.width !== W) bedLayer.canvas.width = W;
       if (bedLayer.canvas.height !== H) bedLayer.canvas.height = H;
-      ctx = bedLayer.context; ctx.clearRect(0, 0, W, H); ctx.lineCap = 'round';
+      bedLayer.dpr = bedDpr;
+      ctx = bedLayer.context;
+      if (ctx && typeof ctx.setTransform === 'function') ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, W, H); ctx.lineCap = 'round';
       order.forEach(function(index) {
         var p = center(index), cell = grid[index] || {}, planted = !!plants[cell.plantId], bw = tw * 0.91, bh = th * 0.91, depth = Math.max(12, tw * 0.075);
         var left = { x: p.x - bw / 2, y: p.y }, bottom = { x: p.x, y: p.y + bh / 2 }, right = { x: p.x + bw / 2, y: p.y };
@@ -2167,7 +2401,15 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   var CP_PLAY_CSS = [
     '.cp-play-nav{position:sticky;top:0;z-index:100;background:#eff3ef;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0}.cp-play,[data-community-a11y-scope] section{scroll-margin-top:90px}.cp-play-nav strong{margin-right:auto;color:#274937;font-size:18px}.cp-play-nav button,.cp-play button{font:inherit;cursor:pointer;border:1px solid #bacbbc;border-radius:10px;background:#fffdf6;color:#2c4c36;padding:10px 14px;font-size:14px;font-weight:700;min-height:44px}.cp-play button:disabled{cursor:default;opacity:.5}.cp-play-nav button[aria-pressed=true],.cp-play .cp-play-primary{background:#286746;color:#fff;border-color:#286746}.cp-play{background:#fafbf4;border:1px solid #b7cbb9;border-radius:16px;padding:18px;color:#28432f}.cp-play h2,.cp-play h3,.cp-play p{margin:0}.cp-play h2{font-size:23px;line-height:1.2;font-weight:750}.cp-play h3{font-size:16px;font-weight:700}.cp-play p{font-size:14px;line-height:1.5;color:#526449}.cp-play-kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#547451;margin-bottom:6px}.cp-play-top{display:flex;gap:16px;align-items:center;justify-content:space-between}.cp-play-top>div:first-child{max-width:640px}.cp-play-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.cp-play-actions label{font-size:12px;font-weight:700;display:grid;gap:4px}.cp-play select{min-height:44px;border:1px solid #a8bfae;border-radius:9px;padding:8px;background:#fffdf6;color:#2c4c36;max-width:100%;font:inherit;font-size:14px}.cp-play-stats{display:flex;gap:10px 20px;flex-wrap:wrap;padding:12px 0 0;margin-top:12px;border-top:1px solid #d5dfcd;font-size:13px}.cp-play-stats strong{color:#244d36}.cp-play-feedback{border-left:4px solid #68a67c;padding:9px 12px;background:#eef4e6;margin-top:12px;border-radius:0 8px 8px 0;font-size:14px}.cp-play-feedback strong{display:block}.cp-play-report{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-top:12px;padding:12px;background:#eff1fa;border:1px solid #d0d8e6;border-radius:10px}.cp-play-report p{color:#48536c}.cp-play-forecast{margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.cp-play-forecast label{font-size:13px;font-weight:700}.cp-play-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}.cp-play .cp-play-map button{padding:8px 4px;min-height:65px;font-size:12px;display:grid;gap:3px;line-height:1.2;min-width:0}.cp-play .cp-play-map button[aria-pressed=true]{background:#e2ecd8;border:2px solid #45734e}.cp-play-focus{display:flex;align-items:center;gap:12px;padding:12px;background:#fffdf7;border:1px solid #cad8c0;border-radius:12px;margin-top:12px}.cp-play-focus-art{height:85px;width:80px;flex-shrink:0} .cp-play-focus p{font-size:13px}.cp-play-focus{flex-wrap:wrap}.cp-play-removal{flex:1 1 100%;padding-top:10px;border-top:1px solid #dcc8b7}.cp-play-removal button{margin:8px 8px 0 0}.cp-play-guide{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#4c644b;margin-top:8px}.cp-play-guide span{padding:4px 8px;background:#eaf0e2;border-radius:20px}.cp-play-guide [data-done=true]{background:#d8e9cc;color:#2c543b}.cp-play .cp-play-link{background:transparent;border-color:transparent;text-decoration:underline}.cp-play-nav button:hover,.cp-play button:not(:disabled):hover{box-shadow:0 2px 6px #24442a1a}.cp-play-nav button:focus-visible,.cp-play button:focus-visible,.cp-play select:focus-visible{outline:3px solid #bb8b35;outline-offset:3px}',
     '.cp-play-reflection{border:1px solid #c5bee3;border-radius:12px;background:#f6f3ff;color:#544577}.cp-play-reflection>summary{padding:13px;cursor:pointer;font-size:14px;font-weight:700;min-height:44px}.cp-play-reflection>summary:focus-visible{outline:3px solid #bb8b35;outline-offset:2px}.cp-play-reflection>div{margin:0 10px 10px}',
-    '@media(max-width:600px){.cp-play{padding:13px}.cp-play h2{font-size:20px}.cp-play-top,.cp-play-report{align-items:stretch;flex-direction:column;gap:10px}.cp-play-top>.cp-play-primary{width:100%}.cp-play-nav{gap:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cp-play,[data-community-a11y-scope] section{scroll-margin-top:90px}.cp-play-nav strong{display:none}.cp-play-nav button{padding:8px 5px;font-size:12px;min-height:54px}.cp-play-actions button{flex:1 1 40%;padding:9px 8px}.cp-play-actions label{flex:1 1 100%}.cp-play-stats{gap:8px 14px}.cp-play-forecast select{width:100%}.cp-play-focus{flex-wrap:wrap}.cp-play-guide{gap:5px;font-size:12px}}'
+    '@media(max-width:600px){.cp-play{padding:13px}.cp-play h2{font-size:20px}.cp-play-top,.cp-play-report{align-items:stretch;flex-direction:column;gap:10px}.cp-play-top>.cp-play-primary{width:100%}.cp-play-nav{gap:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cp-play,[data-community-a11y-scope] section{scroll-margin-top:90px}.cp-play-nav strong{display:none}.cp-play-nav button{padding:8px 5px;font-size:12px;min-height:54px}.cp-play-actions button{flex:1 1 40%;padding:9px 8px}.cp-play-actions label{flex:1 1 100%}.cp-play-stats{gap:8px 14px}.cp-play-forecast select{width:100%}.cp-play-focus{flex-wrap:wrap}.cp-play-guide{gap:5px;font-size:12px}}',
+    '@media screen{.theme-contrast :is(.cp-play,.cp-day-review,.cp-day-heading,.cp-day-stamp,.cp-play-nav,.cp-play-reflection,.cp-play-report,.cp-play-focus,.cp-play-feedback,.cp-play-guide span,.cp-starter-preview,.cp-starter-heading,.cp-starter-choice){background:#000000!important;background-image:none!important;color:#ffff00!important;border-color:#ffff00!important;box-shadow:none!important}}'
+    +'@media screen{.theme-contrast :is(.cp-play,.cp-day-review,.cp-play-nav,.cp-play-reflection,.cp-play-report,.cp-play-focus,.cp-play-feedback,.cp-starter-preview,.cp-starter-choice) :is(h2,h3,p,label,strong,span:not(.cp-care-art *),small,select,summary){color:#ffff00!important}}'
+    +'@media screen{.theme-contrast :is(.cp-play,.cp-play-nav) :is(button,select){background:#000000!important;color:#ffff00!important;border-color:#ffff00!important}}'
+    +'@media screen{.theme-contrast :is(.cp-play-nav,.cp-play) button[aria-pressed="true"],.theme-contrast .cp-play .cp-play-primary{background:#ffff00!important;color:#000000!important;border-color:#ffff00!important}}'
+    +'@media screen{.theme-contrast :is(.cp-play-nav,.cp-play) button[aria-pressed="true"] *,.theme-contrast .cp-play .cp-play-primary *{color:#000000!important;-webkit-text-fill-color:#000000!important}}'
+    +'@media screen{.theme-contrast :is(.cp-play-nav,.cp-play) button:hover:not(:disabled){background:#00ff00!important;color:#000000!important;border-color:#00ff00!important}}'
+    +'@media screen{.theme-contrast :is(.cp-play-nav,.cp-play) button:hover:not(:disabled) *{color:#000000!important;-webkit-text-fill-color:#000000!important}}'
+    +'@media screen{.theme-contrast .cp-play-guide [data-done="true"]{background:#000000!important;color:#00ff00!important;border:1px solid #00ff00!important}}'
   ].join(' ');
 
 
@@ -2645,13 +2887,323 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     '.cp-sis-table th:first-child,.cp-sis-table td:first-child{text-align:left}.cp-sis-table thead th{font-size:12px;color:#334155}' +
     '.cp-sis-svg{display:block;width:100%;max-width:540px;height:auto;margin:0 auto}.cp-sis-svg[data-cp-fig=sisters-chart]{max-width:520px}.cp-sis-note{font-size:13px;line-height:1.45;color:#334155;margin:0}' +
     '.cp-sis-box{border:1px solid #a7f3d0;border-radius:12px;background:#ffffff;padding:10px}' +
-    '.theme-contrast .cp-sis-box{background:#000000 !important;border-color:#ffff00 !important}.theme-contrast .cp-sis-box svg text{fill:#ffff00}.theme-contrast .cp-sis-table th,.theme-contrast .cp-sis-table td{border-bottom-color:#ffff00}' +
+    '@media screen{.theme-contrast .cp-sis-box{background:#000000 !important;border-color:#ffff00 !important}.theme-contrast .cp-sis-box svg text{fill:#ffff00}.theme-contrast .cp-sis-table th,.theme-contrast .cp-sis-table td{border-bottom-color:#ffff00}}' +
     '@media(forced-colors:active){.cp-sis-btn{border:2px solid ButtonText}.cp-sis-box{border:1px solid CanvasText}}';
+
+  var cpBedStudy = {
+      attr: 'data-companion-bed-3d', rot: { x: 24, y: -28 }, fov: 33, fitSlack: 1.18,
+      lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.96); },
+      build: function (T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1f2e, hc ? 0 : 0x1a3828);
+        shade(0, -1.06, 0, 3.8, 3.8, 0.52);
+        // PBR Cedar raised bed walls (cutaway front glass reveals multi-horizon rhizosphere & pink Rhizobium nodules)
+        var woodMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x8a5a36, roughness: 0.82, metalness: 0.06 });
+        var cornerMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x5c3a21, roughness: 0.86, metalness: 0.08 });
+        var backW = new T.Mesh(new T.BoxGeometry(4.36, 0.98, 0.14), woodMat); backW.position.set(0, -0.45, -2.14); S.model.add(backW);
+        var leftW = new T.Mesh(new T.BoxGeometry(0.14, 0.98, 4.36), woodMat); leftW.position.set(-2.14, -0.45, 0); S.model.add(leftW);
+        var rightW = new T.Mesh(new T.BoxGeometry(0.14, 0.98, 4.36), woodMat); rightW.position.set(2.14, -0.45, 0); S.model.add(rightW);
+        var frontRim = new T.Mesh(new T.BoxGeometry(4.42, 0.10, 0.18), cornerMat); frontRim.position.set(0, -0.01, 2.14); S.model.add(frontRim);
+        // Corner joinery posts
+        [[-2.14, -2.14], [2.14, -2.14], [-2.14, 2.14], [2.14, 2.14]].forEach(function(cp) {
+          var post = new T.Mesh(new T.BoxGeometry(0.22, 1.04, 0.22), cornerMat);
+          post.position.set(cp[0], -0.44, cp[1]);
+          S.model.add(post);
+        });
+        if (!hc) {
+          var glass = new T.Mesh(new T.BoxGeometry(4.14, 0.90, 0.03), new T.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.08, depthWrite: false, roughness: 0.12, metalness: 0.1 }));
+          glass.position.set(0, -0.47, 2.12);
+          S.model.add(glass);
+        }
+        // PBR Layered Soil Horizons: O (organic litter), A (topsoil), B (mineral subsoil), C (parent gravel)
+        var moist = Math.max(0, Math.min(1, (m.moisture || 0) / 100));
+        var oHorizon = new T.Mesh(new T.BoxGeometry(4.12, 0.10, 4.12), new T.MeshStandardMaterial({ color: hc ? 0x333300 : 0x2e1f14, transparent: true, opacity: hc ? 0.36 : 0.48, depthWrite: false, roughness: 0.97 }));
+        oHorizon.position.set(0, -0.06, 0);
+        S.model.add(oHorizon);
+        var aSoilCol = hc ? 0x222200 : (moist > 0.65 ? 0x3f2718 : (moist > 0.35 ? 0x583a26 : 0x7c593a));
+        var topSoil = new T.Mesh(new T.BoxGeometry(4.12, 0.34, 4.12), new T.MeshStandardMaterial({ color: aSoilCol, transparent: true, opacity: hc ? 0.30 : 0.33, depthWrite: false, roughness: 0.94 }));
+        topSoil.position.set(0, -0.28, 0);
+        S.model.add(topSoil);
+        var subSoil = new T.Mesh(new T.BoxGeometry(4.12, 0.28, 4.12), new T.MeshStandardMaterial({ color: hc ? 0x111100 : 0x7c583c, transparent: true, opacity: hc ? 0.26 : 0.36, depthWrite: false, roughness: 0.92 }));
+        subSoil.position.set(0, -0.59, 0);
+        S.model.add(subSoil);
+        var cHorizon = new T.Mesh(new T.BoxGeometry(4.12, 0.18, 4.12), new T.MeshStandardMaterial({ color: hc ? 0x111100 : 0x57483d, transparent: true, opacity: hc ? 0.30 : 0.44, depthWrite: false, roughness: 0.96 }));
+        cHorizon.position.set(0, -0.82, 0);
+        S.model.add(cHorizon);
+        var bedFloor = new T.Mesh(new T.BoxGeometry(4.36, 0.08, 4.36), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x3a2618, roughness: 0.96 }));
+        bedFloor.position.set(0, -0.95, 0);
+        S.model.add(bedFloor);
+        // Water table ribbon inside subsoil
+        var waterH = 0.04 + moist * 0.20;
+        var waterRibbon = new T.Mesh(new T.BoxGeometry(4.08, waterH, 4.08), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x00ffff : 0x0284c7, emissiveIntensity: 0.38, transparent: true, opacity: 0.24, depthWrite: false, roughness: 0.20, metalness: 0.15 }));
+        waterRibbon.position.set(0, -0.90 + waterH / 2, 0);
+        S.model.add(waterRibbon);
+        // 4x4 soil surface plot grid lines
+        for (var gi = -1.5; gi <= 1.5; gi += 1) {
+          var gxBar = new T.Mesh(new T.BoxGeometry(4.06, 0.014, 0.024), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x7d5d3f, roughness: 0.92 }));
+          gxBar.position.set(0, 0.005, gi + 0.5 > 1.8 ? 0 : gi + 0.5);
+          if (gi < 1.5) S.model.add(gxBar);
+          var gzBar = new T.Mesh(new T.BoxGeometry(0.024, 0.014, 4.06), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x7d5d3f, roughness: 0.92 }));
+          gzBar.position.set(gi + 0.5, 0.005, 0);
+          if (gi < 1.5) S.model.add(gzBar);
+        }
+        var anyLegume = false;
+        var legAnchor = null;
+        var cells = m.cells || [];
+        var hasLegume = cells.some(function(cc) { return cc && cc.legume; });
+        var rootAnchors = [];
+        cells.forEach(function (c) {
+          if (!c.plantId) return;
+          var px = (c.col - 1.5) * 0.98;
+          var pz = (c.row - 1.5) * 0.98;
+          var g = c.isStructure ? 1 : Math.max(0.24, Math.min(1, c.growth || 0.24));
+          if (c.isStructure) {
+            var sCol = c.plantId === 'rain_barrel' ? 0x0284c7 : (c.plantId === 'compost_bin' ? 0x451a03 : 0xd97706);
+            var box = new T.Mesh(
+              c.plantId === 'rain_barrel' ? new T.CylinderGeometry(0.26, 0.26, 0.58, 14) : new T.BoxGeometry(0.54, 0.48, 0.46),
+              new T.MeshStandardMaterial({ color: hc ? 0xffff00 : sCol, roughness: 0.58, metalness: 0.08 })
+            );
+            box.position.set(px, c.plantId === 'rain_barrel' ? 0.29 : 0.24, pz);
+            S.model.add(box);
+            return;
+          }
+          // Subsurface root architecture: taproot vs fibrous branching vs nodulated legume roots
+          var isSquashMulch = c.plantId === 'squash' || c.plantId === 'pumpkin' || c.plantId === 'melon' || c.plantId === 'cucumber' || c.plantId === 'strawberry';
+          var rootLen = c.tall ? (0.34 + g * 0.48) : (c.rootCrop ? (0.32 + g * 0.44) : (0.24 + g * 0.42));
+          var rootCol = c.legume ? (hc ? 0x00ff00 : 0xd6a678) : (hc ? 0xffffff : 0xc4a484);
+          var rootMat = new T.MeshStandardMaterial({ color: rootCol, roughness: 0.92 });
+          var root = new T.Mesh(new T.ConeGeometry(0.08 + g * 0.06, rootLen, 8), rootMat);
+          root.rotation.x = Math.PI;
+          root.position.set(px, -rootLen / 2, pz);
+          S.model.add(root);
+          rootAnchors.push([px, -Math.min(0.65, rootLen * 0.6), pz]);
+          // Lateral fibrous rootlets spreading into A/B horizons
+          for (var lr = 0; lr < 4; lr++) {
+            var rAng = lr * (Math.PI / 2) + (c.col + c.row) * 0.4;
+            var rSegLen = 0.18 + g * 0.18;
+            var rSeg = new T.Mesh(new T.CylinderGeometry(0.012, 0.022, rSegLen, 6), rootMat);
+            rSeg.position.set(px + Math.cos(rAng) * rSegLen * 0.45, -0.14 - lr * 0.11, pz + Math.sin(rAng) * rSegLen * 0.45);
+            rSeg.rotation.z = Math.cos(rAng) * 0.85;
+            rSeg.rotation.x = Math.sin(rAng) * 0.85;
+            S.model.add(rSeg);
+          }
+          // Visible pink Rhizobium leghemoglobin nodules on legume roots
+          if (c.legume) {
+            anyLegume = true;
+            if (!legAnchor) legAnchor = [px, -0.40, pz];
+            var nodGeo = new T.SphereGeometry(0.056, 10, 8);
+            var nodMat = new T.MeshStandardMaterial({ color: hc ? 0xff00ff : 0xf472b6, emissive: hc ? 0xff00ff : 0xdb2777, emissiveIntensity: 0.48, roughness: 0.35 });
+            for (var ni = 0; ni < 5; ni++) {
+              var nAng = ni * 1.26;
+              var nod = new T.Mesh(nodGeo, nodMat);
+              nod.position.set(px + Math.cos(nAng) * (0.07 + ni * 0.024), -0.13 - ni * 0.10, pz + Math.sin(nAng) * (0.07 + ni * 0.022));
+              S.model.add(nod);
+            }
+          }
+          if (c.rootCrop) {
+            var bulbCol = c.plantId === 'carrot' ? 0xf97316 : (c.plantId === 'radish' ? 0xef4444 : 0xeab308);
+            var bulb = new T.Mesh(new T.SphereGeometry(0.13 * g + 0.06, 10, 8), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : bulbCol, roughness: 0.55 }));
+            bulb.scale.set(0.85, 1.45, 0.85);
+            bulb.position.set(px, -0.16 - 0.08 * g, pz);
+            S.model.add(bulb);
+          }
+          // Above-ground botanical PBR structures
+          if (c.plantId === 'corn') {
+            var stalkH = 0.65 + g * 1.15;
+            var stalkMat = new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x3f7d20, roughness: 0.72 });
+            var stalk = new T.Mesh(new T.CylinderGeometry(0.036, 0.052, stalkH, 8), stalkMat);
+            stalk.position.set(px, stalkH / 2, pz);
+            S.model.add(stalk);
+            // Alternating arched corn blades
+            var bladeMat = new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x22c55e, roughness: 0.66, side: T.DoubleSide });
+            for (var bl = 0; bl < 4; bl++) {
+              var bAng = bl * 1.57 + 0.35;
+              var blade = new T.Mesh(new T.BoxGeometry(0.36 * g + 0.12, 0.018, 0.09), bladeMat);
+              blade.position.set(px + Math.cos(bAng) * 0.18, stalkH * (0.28 + bl * 0.16), pz + Math.sin(bAng) * 0.18);
+              blade.rotation.y = -bAng;
+              blade.rotation.z = -0.35;
+              S.model.add(blade);
+            }
+            // Golden tassel at top
+            var tassel = new T.Mesh(new T.ConeGeometry(0.08, 0.22, 7), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xeab308, roughness: 0.65 }));
+            tassel.position.set(px, stalkH + 0.10, pz);
+            S.model.add(tassel);
+            // Helical climbing bean vine wrapping the corn stalk when legumes share the bed
+            if (hasLegume && T.CatmullRomCurve3 && T.TubeGeometry) {
+              var vinePts = [];
+              for (var vp = 0; vp <= 12; vp++) {
+                var frac = vp / 12;
+                var vAng = frac * Math.PI * 4.5;
+                vinePts.push(new T.Vector3(px + Math.cos(vAng) * 0.085, 0.06 + frac * stalkH * 0.84, pz + Math.sin(vAng) * 0.085));
+              }
+              var vineCurve = new T.CatmullRomCurve3(vinePts);
+              var vineMesh = new T.Mesh(new T.TubeGeometry(vineCurve, 28, 0.018, 6, false), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x16a34a, roughness: 0.62 }));
+              S.model.add(vineMesh);
+              for (var vl = 1; vl <= 4; vl++) {
+                var lfPt = vinePts[vl * 3];
+                var vLeaf = new T.Mesh(new T.SphereGeometry(0.068, 8, 6), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x4ade80, roughness: 0.65 }));
+                vLeaf.scale.set(1.3, 0.35, 1.0);
+                vLeaf.position.set(lfPt.x * 1.02, lfPt.y, lfPt.z * 1.02);
+                S.model.add(vLeaf);
+              }
+            }
+          } else if (isSquashMulch) {
+            // Broad squash living-mulch leaves radiating over soil and casting shade shadow
+            if (!hc) {
+              var shadeDisc = new T.Mesh(new T.CylinderGeometry(0.42 * g + 0.14, 0.44 * g + 0.14, 0.01, 14), new T.MeshStandardMaterial({ color: 0x0f172a, transparent: true, opacity: 0.36, depthWrite: false, roughness: 1.0 }));
+              shadeDisc.position.set(px, 0.012, pz);
+              S.model.add(shadeDisc);
+            }
+            var sqLeafMat = new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x15803d, roughness: 0.72 });
+            for (var sl = 0; sl < 5; sl++) {
+              var sAng = sl * (Math.PI * 2 / 5) + 0.2;
+              var sqLeaf = new T.Mesh(new T.CylinderGeometry(0.17 + g * 0.10, 0.15 + g * 0.09, 0.025, 9), sqLeafMat);
+              sqLeaf.scale.set(1.18, 1, 0.92);
+              sqLeaf.position.set(px + Math.cos(sAng) * (0.16 + g * 0.12), 0.10 + (sl % 2) * 0.04, pz + Math.sin(sAng) * (0.16 + g * 0.12));
+              sqLeaf.rotation.z = Math.cos(sAng) * 0.14;
+              sqLeaf.rotation.x = Math.sin(sAng) * 0.14;
+              S.model.add(sqLeaf);
+            }
+            // Golden squash fruit nestled under the living mulch
+            if (g > 0.5) {
+              var gourd = new T.Mesh(new T.SphereGeometry(0.11 + g * 0.05, 10, 8), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf59e0b, roughness: 0.52 }));
+              gourd.scale.set(1.25, 0.82, 1.15);
+              gourd.position.set(px + 0.09, 0.09, pz + 0.08);
+              S.model.add(gourd);
+            }
+          } else {
+            var stemH = c.tall ? (0.45 + g * 1.15) : (c.pollinator ? (0.28 + g * 0.55) : (0.14 + g * 0.36));
+            var stem = new T.Mesh(new T.CylinderGeometry(0.032, 0.045, stemH, 8), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x15803d, roughness: 0.78 }));
+            stem.position.set(px, stemH / 2, pz);
+            S.model.add(stem);
+            var leafCol = c.legume ? 0x22c55e : (c.tall ? 0x16a34a : 0x4ade80);
+            var cap = new T.Mesh(
+              c.tall ? new T.SphereGeometry(0.24 + g * 0.12, 12, 10) : new T.SphereGeometry(0.22 + g * 0.16, 12, 8),
+              new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : leafCol, roughness: 0.68 })
+            );
+            cap.scale.set(1, c.tall ? 1.15 : 0.62, 1);
+            cap.position.set(px, stemH + 0.04, pz);
+            S.model.add(cap);
+            if (c.pollinator) {
+              var flCol = c.plantId === 'lavender' ? 0xc084fc : (c.plantId === 'borage' ? 0x38bdf8 : (c.plantId === 'yarrow' ? 0xf8fafc : 0xfacc15));
+              var bloom = new T.Mesh(new T.DodecahedronGeometry(0.11 + g * 0.07), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : flCol, emissive: hc ? 0xffff00 : flCol, emissiveIntensity: 0.38, roughness: 0.4 }));
+              bloom.position.set(px, stemH + (c.tall ? 0.36 : 0.22), pz);
+              S.model.add(bloom);
+            }
+          }
+          if (c.ready && T.TorusGeometry) {
+            var rHalo = new T.Mesh(new T.TorusGeometry(0.36, 0.032, 8, 22), new T.MeshStandardMaterial({ color: 0xfde047, emissive: 0xfacc15, emissiveIntensity: 0.75, roughness: 0.3 }));
+            rHalo.rotation.x = Math.PI / 2;
+            rHalo.position.set(px, 0.03, pz);
+            S.model.add(rHalo);
+          }
+        });
+        // Subsurface mycorrhizal hyphae connecting adjacent root zones
+        if (rootAnchors.length > 1 && T.CatmullRomCurve3 && T.TubeGeometry) {
+          var hyphaMat = new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xe9d5ff, emissive: hc ? 0x00ffff : 0xa855f7, emissiveIntensity: 0.32, transparent: true, opacity: 0.6, roughness: 0.5 });
+          for (var hi = 0; hi < Math.min(rootAnchors.length - 1, 6); hi++) {
+            var a0 = rootAnchors[hi], a1 = rootAnchors[hi + 1];
+            var mid = [(a0[0] + a1[0]) / 2, Math.min(a0[1], a1[1]) - 0.12, (a0[2] + a1[2]) / 2];
+            var hCurve = new T.CatmullRomCurve3([new T.Vector3(a0[0], a0[1], a0[2]), new T.Vector3(mid[0], mid[1], mid[2]), new T.Vector3(a1[0], a1[1], a1[2])]);
+            S.model.add(new T.Mesh(new T.TubeGeometry(hCurve, 12, 0.01, 5, false), hyphaMat));
+          }
+        }
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lSoil = mkLbl(T, 'Horizons O/A/B/C · Moist ' + Math.round(m.moisture || 0) + '% · N ' + Math.round(m.nitrogen || 0), { pos: [-1.05, -0.58, 2.38], color: '#bae6fd', border: '#38bdf8', height: 0.25, hc: hc });
+          if (lSoil) S.model.add(lSoil);
+          var lTop = mkLbl(T, m.planted ? ('Canopy · ' + m.planted + ' plots') : 'Plant crops to grow in 3D', { pos: [0, 1.85, -0.8], color: '#bbf7d0', border: '#22c55e', height: 0.28, hc: hc });
+          if (lTop) S.model.add(lTop);
+          if (anyLegume) {
+            var lLeg = mkLbl(T, 'Pink Rhizobium nodules', { pos: legAnchor ? [legAnchor[0], -0.42, legAnchor[2] + 0.52] : [0, -0.42, 2.32], color: '#fbcfe8', border: '#f472b6', height: 0.24, hc: hc });
+            if (lLeg) S.model.add(lLeg);
+          }
+        }
+        S.target.set(0, 0.2, 0);
+        S.fitPts = [
+          new T.Vector3(-2.4, -1.0, -2.4), new T.Vector3(2.4, -1.0, 2.4),
+          new T.Vector3(-2.3, 2.0, 2.3), new T.Vector3(2.3, 2.0, -2.3)
+        ];
+      }
+    };
+  // ── Okabe-Ito Colorblind-Safe Guild, Benefit & Conflict Icon Cues Bar ──
+  function CompanionPlantingCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var mt = R.useState(false);
+    var mounted = mt[0];
+    var setMounted = mt[1];
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var barRef = R.useRef(null);
+    R.useEffect(function() { setMounted(true); }, []);
+    R.useEffect(function() {
+      if (!mounted) return;
+      try {
+        var rootEl = barRef.current && typeof barRef.current.closest === 'function'
+          ? barRef.current.closest('[data-companion-tool]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', active ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+    }, [mounted, active]);
+    if (!mounted) return null;
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('[data-companion-tool]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'nfix', txt: '\u2726 Nitrogen Fixer [N\u2082]', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'supp', txt: '\u25CF Support / Trellis [SUP]', bg: '#009E73', fg: '#ffffff' },
+      { k: 'mulch', txt: '\u25B2 Living Mulch / Shade [MLC]', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'poll', txt: '\u25C6 Pollinator / Pest Repel [POL]', bg: '#56B4E9', fg: '#0f172a' },
+      { k: 'ben', txt: '\u2605 Beneficial Guild Pair [+]', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'conf', txt: '\u2715 Antagonist / Conflict [\u2212]', bg: '#D55E00', fg: '#ffffff' }
+    ];
+    return el('div', {
+      ref: barRef,
+      className: 'cvd-bar cp-cvd-bar',
+      'data-companionplanting-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1' }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: '#ffffff', color: '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      active && el('div', {
+        'data-companionplanting-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito companion guild, benefit, and conflict icon cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
 
   window.StemLab.registerTool('companionPlanting', {
     icon: '\uD83C\uDF31',
     label: "Companion Planting Lab",
     _sisters: { model: CP_SISTERS_MODEL, bed: companionSistersBed, day: companionSistersDay, readout: companionSistersReadout, advance: companionSistersAdvance, history: companionSistersHistory, bedGeom: companionSistersBedGeom, chartGeom: companionSistersChartGeom },
+    _agroModel: CP_AGRO_MODEL,
+    _canvasDpr: cpCanvasDpr,
     desc: "Grow a Three Sisters garden by season, manage soil and pests, and learn which plants help or harm each other.",
     color: 'slate',
     category: 'science',
@@ -3650,22 +4202,45 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
             if (canvasEl._gardenInit && canvasEl._gardenAnim && document.contains(canvasEl)) return;
 
-            // Cancel any orphaned animation from previous mount
+            // Cancel any orphaned animation or ResizeObserver from previous mount
             if (canvasEl._gardenAnim) { cancelAnimationFrame(canvasEl._gardenAnim); canvasEl._gardenAnim = null; }
+            if (canvasEl._gardenRO) { try { canvasEl._gardenRO.disconnect(); } catch (_) {} canvasEl._gardenRO = null; }
 
             canvasEl._gardenInit = true;
 
-            var cW = canvasEl.width = canvasEl.offsetWidth * 2;
-
-            var cH = canvasEl.height = canvasEl.offsetHeight * 2;
-
             var ctx = canvasEl.getContext('2d');
-
-            var tick = 0;
-            var animStartTime = performance.now();
+            var cW = 960;
+            var cH = 440;
+            function syncSistersCanvas() {
+              var cssW = Math.max(240, Math.round(canvasEl.clientWidth || canvasEl.offsetWidth || 480));
+              var cssH = Math.max(140, Math.round(canvasEl.clientHeight || canvasEl.offsetHeight || 220));
+              var scale = cpCanvasDpr();
+              cW = cssW * 2;
+              cH = cssH * 2;
+              var bw = Math.round(cssW * scale);
+              var bh = Math.round(cssH * scale);
+              if (canvasEl.width !== bw || canvasEl.height !== bh) {
+                canvasEl.width = bw;
+                canvasEl.height = bh;
+              }
+              if (ctx && typeof ctx.setTransform === 'function') ctx.setTransform(scale * 0.5, 0, 0, scale * 0.5, 0, 0);
+              _cachedSeason = -1;
+            }
             var _cachedSeason = -1;
             var _cachedSkyGrad = null;
             var _cachedGroundGrad = null;
+            syncSistersCanvas();
+            if (typeof ResizeObserver === 'function') {
+              var sistersRO = new ResizeObserver(function() {
+                if (!document.contains(canvasEl)) { sistersRO.disconnect(); return; }
+                syncSistersCanvas();
+              });
+              sistersRO.observe(canvasEl);
+              canvasEl._gardenRO = sistersRO;
+            }
+
+            var tick = 0;
+            var animStartTime = performance.now();
 
             var _gt = growthTime;
 
@@ -5457,7 +6032,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             var roots = profile.rootShape === 'none' ? [] : profile.rootShape === 'taproot' || profile.rootShape === 'storage'
               ? [{ left: '50%', top: 79, height: profile.rootShape === 'storage' ? 34 : 45, width: profile.rootShape === 'storage' ? 8 : 2, rotate: 0 }, { left: '48%', top: 88, height: 22, width: 2, rotate: -48 }, { left: '51%', top: 91, height: 20, width: 2, rotate: 48 }]
               : [{ left: '42%', top: 82, height: profile.rootShape === 'shallow' ? 24 : 38, width: 2, rotate: -24 }, { left: '50%', top: 81, height: profile.rootShape === 'shallow' ? 20 : 42, width: 2, rotate: 0 }, { left: '58%', top: 82, height: profile.rootShape === 'shallow' ? 24 : 38, width: 2, rotate: 24 }, { left: '35%', top: 86, height: 20, width: 2, rotate: -48 }, { left: '65%', top: 86, height: 20, width: 2, rotate: 48 }];
-            return h('div', { className: 'relative h-36 overflow-hidden rounded-xl border', style: { background: 'linear-gradient(to bottom, #dbeafe 0%, #ecfeff 56%, #a16207 57%, #713f12 100%)', borderColor: profile.color }, role: 'img', 'aria-label': plant.label + ' plant portrait. ' + profile.form + ' above ground with ' + profile.roots.toLowerCase() + ' below ground.', 'data-plant-portrait': key },
+            return h('div', { className: 'relative h-36 overflow-hidden rounded-xl border', style: { background: 'linear-gradient(to bottom, #dbeafe 0%, #ecfeff 56%, #a16207 57%, #713f12 100%)', borderColor: profile.color }, role: 'img', 'aria-label': __alloT('stem.companionplanting.plant_portrait_aria', '{plant} plant portrait. {form} above ground with {roots} below ground.').replace('{plant}', plant.label).replace('{form}', profile.form).replace('{roots}', profile.roots.toLowerCase()), 'data-plant-portrait': key },
               h('div', { className: 'absolute left-2 top-2 rounded-full bg-white/85 px-2 py-0.5 text-[0.5625rem] font-black text-sky-800' }, 'ABOVE GROUND'),
               h('div', { className: 'absolute right-3 top-3 h-7 w-7 rounded-full bg-amber-300 shadow-[0_0_18px_rgba(251,191,36,0.7)]', 'aria-hidden': true }),
               h('div', { style: { position: 'absolute', left: '50%', top: 0, width: 95, height: 110, transform: 'translateX(-50%)' }, 'aria-hidden': true }, companionBotanicalArt(React, key, plant, 1, { ground: false, roots: false })),
@@ -5510,7 +6085,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               : actionId === 'ladybugs' ? { icon: '🐞', label: 'PREDATORS', color: 'bg-rose-100/90 text-rose-800' }
               : actionId === 'neem' || actionId === 'handpick' || actionId === 'rowcovers' ? { icon: '🛡️', label: 'IPM ACTIVE', color: 'bg-orange-100/90 text-orange-900' }
               : null;
-            return h('div', { className: 'relative mt-2 h-[78px] overflow-hidden rounded-xl border border-white/80 shadow-inner', style: { background: sky }, 'data-plot-growth-stage': stageLabel, 'data-plot-care-effect': actionId || 'none', role: 'img', 'aria-label': plant.label + ' shown as a ' + cgGrowthArchetype(key, plant) + ' growth form at the ' + stageLabel.toLowerCase() + ' stage.' },
+            return h('div', { className: 'relative mt-2 h-[78px] overflow-hidden rounded-xl border border-white/80 shadow-inner', style: { background: sky }, 'data-plot-growth-stage': stageLabel, 'data-plot-care-effect': actionId || 'none', role: 'img', 'aria-label': __alloT('stem.companionplanting.plot_growth_form_aria', '{plant} shown as a {form} growth form at the {stage} stage.').replace('{plant}', plant.label).replace('{form}', cgGrowthArchetype(key, plant)).replace('{stage}', stageLabel.toLowerCase()) },
               h('div', { className: 'absolute right-2 top-1 text-sm opacity-80', 'aria-hidden': true }, season === 3 ? '❄️' : season === 2 ? '🍂' : season === 1 ? '☀️' : '☁️'),
               ready && h('div', { className: 'absolute left-1/2 top-2 h-11 w-11 -translate-x-1/2 rounded-full bg-yellow-300/55 blur-md', 'aria-hidden': true }),
               bonus > 0 && h('div', { className: 'absolute left-2 top-1 text-[0.6875rem] font-black text-emerald-700' }, '✦ +' + bonus),
@@ -5538,7 +6113,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             var health = typeof change[side + 'Health'] === 'number' ? change[side + 'Health'] : 100;
             var pests = typeof change[side + 'Pests'] === 'number' ? change[side + 'Pests'] : 0;
             if (!plant) {
-              return h('div', { role: 'group', className: 'relative h-16 overflow-hidden rounded-lg border border-dashed border-slate-500/50 bg-gradient-to-b from-sky-200/20 to-amber-900/30', 'data-replay-snapshot': side, 'aria-label': side + ' snapshot: empty plot' },
+              return h('div', { role: 'group', className: 'relative h-16 overflow-hidden rounded-lg border border-dashed border-slate-500/50 bg-gradient-to-b from-sky-200/20 to-amber-900/30', 'data-replay-snapshot': side, 'aria-label': __alloT('stem.companionplanting.replay_empty_snapshot_aria', '{side} snapshot: empty plot').replace('{side}', side) },
                 h('div', { className: 'absolute inset-x-0 bottom-0 h-5 bg-amber-900/55' }),
                 h('div', { className: 'absolute inset-0 flex items-center justify-center text-[0.5625rem] font-bold text-slate-400' }, 'Empty')
               );
@@ -5546,7 +6121,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
             var profile = cgPlantProfile(plantId, plant);
             var stageIndex = plant.isStructure ? (growth <= 2 ? 0 : growth >= 100 ? 4 : growth > 50 ? 2 : 1) : growth <= 2 ? 0 : growth < 20 ? 1 : growth < 55 ? 2 : growth < 88 ? 3 : 4;
             var plantScale = stageIndex === 0 ? 0.4 : stageIndex === 1 ? 0.5 : stageIndex === 2 ? 0.64 : stageIndex === 3 ? 0.76 : 0.86;
-            return h('div', { className: 'relative h-16 overflow-hidden rounded-lg border border-white/15 bg-gradient-to-b from-sky-300/25 via-emerald-200/15 to-amber-950/35', 'data-replay-snapshot': side, role: 'img', 'aria-label': side + ' snapshot of ' + plant.label + ' at ' + growth + ' percent growth, health ' + health + ', pests ' + pests },
+            return h('div', { className: 'relative h-16 overflow-hidden rounded-lg border border-white/15 bg-gradient-to-b from-sky-300/25 via-emerald-200/15 to-amber-950/35', 'data-replay-snapshot': side, role: 'img', 'aria-label': __alloT('stem.companionplanting.replay_snapshot_aria', '{side} snapshot of {plant} at {growth} percent growth, health {health}, pests {pests}').replace('{side}', side).replace('{plant}', plant.label).replace('{growth}', growth).replace('{health}', health).replace('{pests}', pests) },
               h('div', { className: 'absolute inset-x-0 bottom-0 h-5 bg-amber-900/65', 'aria-hidden': true }),
               cgPlantGrowthForm(plantId, plant, profile, stageIndex, plantScale, health < 45 ? -9 : 0, Math.max(0.45, Math.min(1, health / 70)), growth >= 100 && !plant.isStructure),
               pests > 10 && h('span', { className: 'absolute right-1 top-1 text-[0.625rem]', 'aria-hidden': true }, pests > 35 ? '\uD83D\uDC1B\uD83D\uDC1B' : '\uD83D\uDC1B'),
@@ -7333,7 +7908,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 layers.map(function(layer, li) {
                   var active = cgMicroscopeLayer === layer.id;
                   return h('button', { type: 'button', key: layer.id, role: 'tab', 'aria-selected': active ? 'true' : 'false', tabIndex: active ? 0 : -1,
-                    'aria-label': layer.label + ' microscope layer',
+                    'aria-label': __alloT('stem.companionplanting.a11y_microscope_layer', '{label} microscope layer').replace('{label}', layer.label),
                     onClick: function() { cgUpd({ microscopeLayer: layer.id }); },
                     onKeyDown: function(ev) {
                       if (ev.key === 'ArrowRight') { ev.preventDefault(); cgUpd({ microscopeLayer: layers[(li + 1) % layers.length].id }); }
@@ -7358,16 +7933,42 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 }, h('span', { 'aria-hidden': 'true' }, '⛶')),
               h('canvas', {
                 role: 'img',
-                'aria-label': 'Microscope visualization of ' + plant.label + ' - ' + cgMicroscopeLayer + ' layer' + (cgMicroscopeLayer === 'chemistry' ? '. Nitrogen ' + Math.round(cgNitrogen) + ', phosphorus ' + Math.round(cgPhosphorus) + ', potassium ' + Math.round(cgPotassium) + ', pH ' + cgPH.toFixed(1) + '.' : ''),
+                'aria-label': __alloT('stem.companionplanting.a11y_microscope_layer_aria', 'Microscope visualization of {plant} - {layer} layer{chem}').replace('{plant}', function () { return plant.label; }).replace('{layer}', function () { return cgMicroscopeLayer; }).replace('{chem}', cgMicroscopeLayer === 'chemistry' ? __alloT('stem.companionplanting.a11y_microscope_chem_suffix', '. Nitrogen {n}, phosphorus {p}, potassium {k}, pH {ph}.').replace('{n}', Math.round(cgNitrogen)).replace('{p}', Math.round(cgPhosphorus)).replace('{k}', Math.round(cgPotassium)).replace('{ph}', cgPH.toFixed(1)) : ''),
                 'aria-describedby': cgMicroscopeLayer === 'chemistry' ? 'microscope-chemistry-canvas-summary' : undefined,
                 style: { width: '100%', height: '180px', borderRadius: '10px', display: 'block', border: '1px solid rgba(99,102,241,0.3)' },
                 ref: function(mcvEl) {
                   if (!mcvEl) return;
                   var mx = mcvEl.getContext('2d');
                   if (!mx) return;
-                  var MW = mcvEl.width = mcvEl.offsetWidth * 2; var MH = mcvEl.height = 360;
                   if (mcvEl._microAnim) cancelAnimationFrame(mcvEl._microAnim);
                   if (mcvEl._microObs) { try { mcvEl._microObs.disconnect(); } catch (_) {} mcvEl._microObs = null; }
+                  if (mcvEl._microRO) { try { mcvEl._microRO.disconnect(); } catch (_) {} mcvEl._microRO = null; }
+                  var MW = 960;
+                  var MH = 360;
+                  function syncMicroCanvas() {
+                    var cssW = Math.max(240, Math.round(mcvEl.clientWidth || mcvEl.offsetWidth || 480));
+                    var cssH = Math.max(140, Math.round(mcvEl.clientHeight || mcvEl.offsetHeight || 180));
+                    var scale = cpCanvasDpr();
+                    MW = cssW * 2;
+                    MH = cssH * 2;
+                    var bw = Math.round(cssW * scale);
+                    var bh = Math.round(cssH * scale);
+                    if (mcvEl.width !== bw || mcvEl.height !== bh) {
+                      mcvEl.width = bw;
+                      mcvEl.height = bh;
+                    }
+                    if (mx && typeof mx.setTransform === 'function') mx.setTransform(scale * 0.5, 0, 0, scale * 0.5, 0, 0);
+                  }
+                  syncMicroCanvas();
+                  if (typeof ResizeObserver === 'function') {
+                    var mRO = new ResizeObserver(function() {
+                      if (!mcvEl.isConnected) { mRO.disconnect(); return; }
+                      syncMicroCanvas();
+                      if (microReduced) drawMicro();
+                    });
+                    mRO.observe(mcvEl);
+                    mcvEl._microRO = mRO;
+                  }
                   var mStart = performance.now();
                   var activeLayer = cgMicroscopeLayer;
                   var isLeg = isLegume;
@@ -7631,7 +8232,12 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   }
                   drawMicro();
                   var mobs = new MutationObserver(function() {
-                    if (!document.contains(mcvEl)) { cancelAnimationFrame(mcvEl._microAnim); mobs.disconnect(); mcvEl._microObs = null; }
+                    if (!document.contains(mcvEl)) {
+                      cancelAnimationFrame(mcvEl._microAnim);
+                      if (mcvEl._microRO) { try { mcvEl._microRO.disconnect(); } catch (_) {} mcvEl._microRO = null; }
+                      mobs.disconnect();
+                      mcvEl._microObs = null;
+                    }
                   });
                   mcvEl._microObs = mobs;
                   mobs.observe(document.body, { childList: true, subtree: true });
@@ -8775,12 +9381,12 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('div', null, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-[0.16em] text-lime-200' }, 'Plant inside the garden'), h('h4', { id: titleId, className: 'text-sm font-black text-white' }, activePreviewModel ? 'Plot ' + (activePlantingTarget + 1) + ': review ' + activePreviewModel.plant.label : activePlantingTarget !== null ? 'Plot ' + (activePlantingTarget + 1) + ': choose its crop' : selectedDockPlant ? selectedDockPlant.label + ' is ready to place' : 'Planting Dock'), h('p', { className: 'mt-0.5 text-[0.5625rem] text-emerald-100' }, activePreviewModel ? 'Compare the predicted effects below. The garden remains unchanged until you confirm.' : activePlantingTarget !== null ? 'Suggestions are ranked using the plants in the eight neighboring plots.' : selectedDockPlant ? 'Choose any open plot in this garden view.' : 'Choose an open plot first, or select a crop from the Seed Shelf.')),
                   h('div', { role: 'group', className: 'flex flex-wrap items-center gap-1 text-[0.5rem] font-black uppercase tracking-wide', 'aria-label': __alloT('stem.companionplanting.a11y_four_step_planting_workflow', 'Four-step planting workflow') },
                     h('span', { className: 'rounded-full px-2 py-1 ' + (activePlantingTarget !== null ? 'bg-lime-300 text-lime-950' : 'bg-white/15 text-white') }, '1 Plot' + (activePlantingTarget !== null ? ' \u2713' : '')),
-                    h('span', { className: 'text-white/40', 'aria-hidden': true }, '\u2192'),
-                    h('span', { className: 'rounded-full px-2 py-1 ' + (selectedDockPlant ? 'bg-lime-300 text-lime-950' : activePlantingTarget !== null ? 'bg-white text-emerald-950' : 'bg-white/10 text-white/60') }, '2 Plant' + (selectedDockPlant ? ' \u2713' : '')),
-                    h('span', { className: 'text-white/40', 'aria-hidden': true }, '\u2192'),
-                    h('span', { className: 'rounded-full px-2 py-1 ' + (activePlacementPreview ? 'bg-indigo-200 text-indigo-950' : 'bg-white/10 text-white/60') }, '3 Review'),
-                    h('span', { className: 'text-white/40', 'aria-hidden': true }, '\u2192'),
-                    h('span', { className: 'rounded-full px-2 py-1 ' + (cgLastPlacement ? 'bg-teal-200 text-teal-950' : 'bg-white/10 text-white/60') }, '4 Observe')
+                    h('span', { className: 'text-slate-200', 'aria-hidden': true }, '\u2192'),
+                    h('span', { className: 'rounded-full px-2 py-1 ' + (selectedDockPlant ? 'bg-lime-300 text-lime-950' : activePlantingTarget !== null ? 'bg-white text-emerald-950' : 'bg-white/10 text-slate-200') }, '2 Plant' + (selectedDockPlant ? ' \u2713' : '')),
+                    h('span', { className: 'text-slate-200', 'aria-hidden': true }, '\u2192'),
+                    h('span', { className: 'rounded-full px-2 py-1 ' + (activePlacementPreview ? 'bg-indigo-200 text-indigo-950' : 'bg-white/10 text-slate-200') }, '3 Review'),
+                    h('span', { className: 'text-slate-200', 'aria-hidden': true }, '\u2192'),
+                    h('span', { className: 'rounded-full px-2 py-1 ' + (cgLastPlacement ? 'bg-teal-200 text-teal-950' : 'bg-white/10 text-slate-200') }, '4 Observe')
                   )
                 ),
                 comparisonModeActive && h('div', { className: 'flex flex-wrap items-center gap-2 border-b border-violet-100 bg-violet-50 px-3 py-2.5', 'data-comparison-planting-mode': true, role: 'status', 'aria-live': 'polite' },
@@ -10049,7 +10655,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 neighborhood.links.length?h('div',{className:'cp-pair-options',role:'group','aria-label':__alloT('stem.companionplanting.highlight_a_neighboring_pair','Highlight a neighboring pair')},neighborhood.links.map(function(link){return button(h(React.Fragment,null,h('span',null,'Plot '+(link.index+1)+' · '+link.plant.label,link.evidence&&h('small',{className:'cp-pair-evidence','data-companion-pair-evidence':link.evidence},CP_EVIDENCE_LABELS[link.evidence])),h('strong',null,(link.bonus>0?'+':'')+link.bonus+'%')),function(){cgUpd({playCompanionNeighbor:neighborhood.selected&&neighborhood.selected.index===link.index?null:link.index});},{key:link.index,'data-companion-pair':link.index,'data-tone':link.bonus>0?'helpful':'conflict','aria-pressed':!!(neighborhood.selected&&neighborhood.selected.index===link.index),'aria-label':'Highlight '+neighborhood.plant.label+' and '+link.plant.label+' in Plot '+(link.index+1)+'. '+(link.bonus>0?'Plus ':'')+link.bonus+' percent modeled growth effect.'+(link.evidence?' Evidence: '+CP_EVIDENCE_LABELS[link.evidence]+'.':'')});})):h('p',{className:'cp-pair-empty'},'No modeled pairs touch this crop. Try a planting preview in a neighboring bed.'),
                 h('div',{className:'cp-pair-explanation',role:'status','aria-live':'polite','aria-atomic':true,'data-companion-explanation':true},neighborhood.selected?h(React.Fragment,null,h('div',{className:'cp-pair-explanation-top'},h('strong',null,neighborhood.plant.label+' ↔ '+neighborhood.selected.plant.label),button('Show in garden ↑',function(){cgFocusPlayControl('canvas[aria-describedby="community-plot-help"]');},{'data-companion-show':true})),h('p',null,neighborhood.selected.description),neighborhood.selected.evidence&&h('p',{'data-companion-explanation-evidence':neighborhood.selected.evidence},h('b',null,'Evidence: '+CP_EVIDENCE_LABELS[neighborhood.selected.evidence]+'. '),{tested:'A field study or extension source backs it.',mixed:'Some tests found an effect, others did not.',tradition:'Common advice with little or no test evidence.'}[neighborhood.selected.evidence])):h('p',null,'Choose a paired neighbor to isolate its connection. Effects come from the eight touching beds; this view does not change your planting.')));
               var lensControls = h('div',{key:'play-garden-views',className:'cp-lens-controls','data-play-garden-views':true,'data-maximized':cgMaximized,hidden:!play||(!plantedCells&&!activePlacementPreview),style:!play||(!plantedCells&&!activePlacementPreview)?{display:'none'}:undefined},
-                h('div',{className:'cp-lens-top'},activePlacementPreview?button('Review '+activePreviewModel.plant.label+' · Plot '+(activePlacementPreview.plot+1)+' ↗',function(){if(cgMaximized)cgUpd({maximized:false});cgFocusPlayControl('[data-planting-dock-surface="simulation"] [data-confirm-placement-preview]');},{className:'cp-preview-return','data-play-preview-return':activePlacementPreview.plot,'aria-label':'Return to planting preview for '+activePreviewModel.plant.label+' in Plot '+(activePlacementPreview.plot+1)}):selectedInspection?button(selectedInspection.label+' ↗',function(){if(cgMaximized)cgUpd({maximized:false});cgFocusPlayControl('[data-play-focus]');},{className:'cp-selection-return','data-play-selection-return':selectedInspection.index,'aria-label':'Return to '+selectedInspection.plant.label+' details in Plot '+(selectedInspection.index+1)}):h('span',null,'A closer look'),
+                h('div',{className:'cp-lens-top'},activePlacementPreview?button('Review '+activePreviewModel.plant.label+' · Plot '+(activePlacementPreview.plot+1)+' ↗',function(){if(cgMaximized)cgUpd({maximized:false});cgFocusPlayControl('[data-planting-dock-surface="simulation"] [data-confirm-placement-preview]');},{className:'cp-preview-return','data-play-preview-return':activePlacementPreview.plot,'aria-label':__alloT('stem.companionplanting.a11y_return_preview_aria','Return to planting preview for {plant} in Plot {plot}').replace('{plant}',function(){return activePreviewModel.plant.label;}).replace('{plot}',activePlacementPreview.plot+1)}):selectedInspection?button(selectedInspection.label+' ↗',function(){if(cgMaximized)cgUpd({maximized:false});cgFocusPlayControl('[data-play-focus]');},{className:'cp-selection-return','data-play-selection-return':selectedInspection.index,'aria-label':__alloT('stem.companionplanting.a11y_return_details_aria','Return to {plant} details in Plot {plot}').replace('{plant}',function(){return selectedInspection.plant.label;}).replace('{plot}',selectedInspection.index+1)}):h('span',null,'A closer look'),
                   h('div',{className:'cp-lens-switch',role:'group','aria-label':__alloT('stem.companionplanting.garden_views','Garden views')},[{id:'natural',label:'Natural'},{id:'harvest',label:'Harvest'},{id:'care',label:'Care'},{id:'companions',label:'Companions'}].map(function(view){return button(view.label,function(){cgUpd({playGardenLens:view.id});},{key:view.id,'aria-pressed':gardenLens.id===view.id,'data-play-garden-lens':view.id,'aria-controls':gardenLens.id==='natural'?undefined:'cp-garden-lens-summary'});}))),
                 gardenLens.id==='natural'&&(careMarkers>0||readyCells>0)&&!activePlacementPreview&&h('div',{className:'cp-lens-bottom','data-play-crop-condition-guide':careMarkers||undefined,'data-play-ready-guide':readyCells||undefined},
                   h('div',null,h('strong',null,readyCells?readyCells+' crop'+(readyCells===1?' is':'s are')+' ready to harvest':careMarkers+' crop'+(careMarkers===1?' needs':'s need')+' a closer look'),
@@ -10155,7 +10761,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('span',{className:'cp-neighbor-route'},
                     h('span',{className:'cp-neighbor-location'},h('span',{className:'cp-neighbor-compass','aria-hidden':true},Array.from({length:9},function(_,index){return h('i',{key:index,'data-center':index===4,'data-neighbor':index===position});})),h('span',{'data-inspector-pair-direction':link.index},link.direction.label+' bed')),
                     h('strong',null,'Inspect crop →'))),
-                  function(){cgChoosePlayPlot(link.index);},{key:link.index,className:'cp-specimen-link','data-tone':helpful?'helpful':'conflict','data-play-neighbor-link':link.index,'aria-label':'Inspect '+neighbor.label+' in Plot '+(link.index+1)+'. '+(helpful?'Helpful companion, plus ':'Conflicting neighbor, ')+link.relationship.bonus+' percent modeled growth effect. '+link.relationship.desc+' '+link.direction.label+' of '+focusPlant.label+'; row '+(Math.floor(link.index/4)+1)+', column '+(link.index%4+1)+'.'});
+                  function(){cgChoosePlayPlot(link.index);},{key:link.index,className:'cp-specimen-link','data-tone':helpful?'helpful':'conflict','data-play-neighbor-link':link.index,'aria-label':__alloT('stem.companionplanting.a11y_inspect_neighbor_aria','Inspect {neighbor} in Plot {plot}. {kind} {bonus} percent modeled growth effect. {desc} {dir} of {focus}; row {row}, column {col}.').replace('{neighbor}',function(){return neighbor.label;}).replace('{plot}',link.index+1).replace('{kind}',helpful?__alloT('stem.companionplanting.a11y_companion_helpful','Helpful companion, plus'):__alloT('stem.companionplanting.a11y_companion_conflict','Conflicting neighbor,')).replace('{bonus}',link.relationship.bonus).replace('{desc}',function(){return link.relationship.desc;}).replace('{dir}',function(){return link.direction.label;}).replace('{focus}',function(){return focusPlant.label;}).replace('{row}',Math.floor(link.index/4)+1).replace('{col}',(link.index%4)+1)});
               }
               var specimenStatus = !focusPlant?'':focusPlant.isStructure?'Habitat structure':focusReady?'Ready to harvest':focusCell.health<=20?'Needs care':focusCell.pests>30?'Pest pressure':cgMoisture<30?'Dry soil':cgMoisture>90?'Wet soil':cgNitrogen<15&&focusPlant.nEffect<0?'Low nitrogen':focusCell.health<=40?'Low health':focusProgress===0?'Newly planted':focusProgress<20?'Seedling':focusProgress<55?'Leafing':'Developing';
               var specimenAdvice = !focusPlant?'':focusPlant.isStructure?focusPlant.desc:focusCell.health<=20?'Health must be above 20 to harvest. Check moisture, pests, and conflicting neighbors.':focusReady?'This crop is mature and healthy enough to harvest. Collect it with the other ready crops.':focusCell.pests>30?'Pests above 30 slow this plot’s growth. Weeding lowers pressure before the next day.':cgMoisture<30?'The soil is dry. Water before advancing a day to protect this crop’s growth and health.':cgMoisture>90?'The soil is very wet. Let it drain before watering again; extra water can damage crop health.':cgNitrogen<15&&focusPlant.nEffect<0?'Low nitrogen is slowing this heavy feeder. Compost adds nitrogen before the next day.':focusCell.health<=40?'Health is low. Review moisture, pests, and conflicting neighbors before advancing a day.':cgSeason===3?'Growth pauses in winter. Annual crops clear at the year change; perennials carry over.':'Watch this crop develop and explore how its neighbors affect growth.';
@@ -10166,7 +10772,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('div',{className:'cp-specimen-portrait'},companionBotanicalArt(React,focusCell.plantId,focusPlant,focusPlant.isStructure?1:focusCell.growthDay/focusPlant.days,{ground:true,roots:false,health:focusCell.health})),
                   h('div',null,h('span',{className:'cp-specimen-status','data-tone':focusReady?'ready':!focusPlant.isStructure&&(focusCell.health<=40||focusCell.pests>30||cgMoisture<30||cgMoisture>90||cgNitrogen<15&&focusPlant.nEffect<0)?'care':'normal','data-play-crop-status':true},specimenStatus),h('p',{'data-play-crop-advice':true},specimenAdvice),
                     !focusPlant.isStructure && h('div',{className:'cp-specimen-metrics'},focusMetric('Maturity',focusProgress,focusMature?'Mature':'Toward harvest'),focusMetric('Health',focusCell.health,focusCell.health>20?'Above harvest minimum':'Too stressed to harvest',focusCell.health<=40?'care':'normal'),focusMetric('Pest pressure',focusCell.pests,focusCell.pests>30?'Slowing growth':'Below growth threshold',focusCell.pests>30?'care':'normal')))),
-                focusCare&&h('section',{className:'cp-crop-care',tabIndex:-1,'data-crop-care':focusIndex,'data-crop-care-kind':focusCare.id,'aria-label':'Care check for '+focusPlant.label},
+                focusCare&&h('section',{className:'cp-crop-care',tabIndex:-1,'data-crop-care':focusIndex,'data-crop-care-kind':focusCare.id,'aria-label':__alloT('stem.companionplanting.a11y_care_check_for','Care check for {label}').replace('{label}',focusPlant.label)},
                   h('div',{className:'cp-crop-care-top'},h('h4',null,'Care check'),h('span',null,focusCare.scope)),
                   h('div',{className:'cp-care-readings',role:'list','aria-label':__alloT('stem.companionplanting.current_care_conditions','Current care conditions'),'data-care-readings':focusIndex},focusCareReadings.map(function(reading){
                     var value=reading.value,known=value!==null,description=reading.scope+'. '+reading.status+'. '+(reading.range?'Care range '+reading.range[0]+' to '+reading.range[1]+reading.unit+'.':'');
@@ -10187,11 +10793,11 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   focusCare.action&&!focusCare.disabled&&h('p',{className:'cp-crop-care-note'},'Free care · the day stays paused. Health and maturity do not change immediately.'),
                   focusCareReceipt&&h('div',{className:'cp-crop-care-result',role:'status','aria-live':'polite','aria-atomic':true,'data-crop-care-result':focusCareReceipt.id},
                     h('strong',null,'Latest garden care · '+focusCareReceipt.label),h('span',null,focusCareReceipt.changes.map(function(change){return change.label+' '+careNumber(change.before)+(change.unit||'')+' → '+careNumber(change.after)+(change.unit||'');}).join(' · ')))),
-                focusJourney && h('section',{className:'cp-growth-journey','data-growth-journey':focusIndex,'data-growth-ready':focusJourney.ready,'aria-label':focusPlant.label+' growth journey'},
+                focusJourney && h('section',{className:'cp-growth-journey','data-growth-journey':focusIndex,'data-growth-ready':focusJourney.ready,'aria-label':__alloT('stem.companionplanting.a11y_growth_journey','{label} growth journey').replace('{label}',focusPlant.label)},
                   h('div',{className:'cp-growth-heading'},h('h4',null,'Growth journey'),h('span',{'data-growth-maturity':true},focusJourney.progress+'% mature')),
                   h('ol',{className:'cp-growth-trail','aria-label':__alloT('stem.companionplanting.modeled_crop_growth_stages','Modeled crop growth stages')},focusJourney.steps.map(function(step,index){
                     var state=index<focusJourney.stage?'complete':index===focusJourney.stage?'current':'ahead';
-                    return h('li',{key:focusIndex+'-'+focusCell.plantId+'-'+step.id,className:'cp-growth-step','data-growth-step':step.id,'data-growth-state':state,'aria-current':state==='current'?'step':undefined,'aria-label':step.label+': '+(state==='current'?'current stage':state==='complete'?'completed':'upcoming')},
+                    return h('li',{key:focusIndex+'-'+focusCell.plantId+'-'+step.id,className:'cp-growth-step','data-growth-step':step.id,'data-growth-state':state,'aria-current':state==='current'?'step':undefined,'aria-label':__alloT('stem.companionplanting.a11y_growth_step_aria','{label}: {state}').replace('{label}',function(){return step.label;}).replace('{state}',state==='current'?__alloT('stem.companionplanting.a11y_stage_current','current stage'):state==='complete'?__alloT('stem.companionplanting.a11y_stage_complete','completed'):__alloT('stem.companionplanting.a11y_stage_upcoming','upcoming'))},
                       h('span',{className:'cp-growth-art','aria-hidden':true},companionBotanicalArt(React,focusCell.plantId,focusPlant,state==='current'?focusCell.growthDay/focusPlant.days:step.progress,{ground:false,roots:false,health:state==='current'?focusCell.health:100})),
                       h('strong',null,step.label),h('span',{className:'cp-growth-state','aria-hidden':true},state==='current'?'Now':state==='complete'?'✓':index+1));
                   })),
@@ -10212,7 +10818,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     var canvas=window.__cgCanvasEl;
                     if(canvas){canvas._hoverCell=-1;canvas._cgLocate={index:focusIndex,plantId:focusCell.plantId,t0:null};if(canvas._cgRequestDraw)canvas._cgRequestDraw();}
                     cgFocusPlayControl('canvas[aria-describedby="community-plot-help"]');
-                  },{'data-play-focus-locate':focusIndex,'aria-label':'Show '+focusPlant.label+' in garden Plot '+(focusIndex+1)}),
+                  },{'data-play-focus-locate':focusIndex,'aria-label':__alloT('stem.companionplanting.a11y_show_plant_plot_aria','Show {plant} in garden Plot {plot}').replace('{plant}',function(){return focusPlant.label;}).replace('{plot}',focusIndex+1)}),
                   !focusPlant.isStructure && button('Inspect roots & soil',function(){cgUpd({microscopeCell:focusIndex,microscopeLayer:'roots'});}),
                   button('Full plot details',function(){cgOpenPlayPanel('community-garden-map');}),
                   (cg.playRemovePlot!==focusIndex||cgPhase!=='plan')?button('Remove '+focusPlant.label,function(){cgUpd({phase:'plan',playRemovePlot:focusIndex,playReturnPhase:cgPhase});cgFocusPlayControl('[data-play-remove-confirm]');},{'data-play-remove':focusIndex}):
@@ -10288,7 +10894,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 return h('div',{key:item.index,className:'cp-day-highlight','data-kind':item.kind,'data-play-day-highlight':item.index,'data-play-highlight-kind':item.kind},
                   h('div',{className:'cp-day-comparison',role:'group','aria-label':'Saved change in Plot '+(item.index+1)},daySnapshotPortrait(item.beforeSnapshot,'before',item.index),h('span',{className:'cp-day-comparison-arrow','aria-hidden':true},'→'),daySnapshotPortrait(item.afterSnapshot,'after',item.index)),
                   h('div',{className:'cp-day-highlight-copy'},h('div',{className:'cp-day-plant-label'},'Plot '+(item.index+1)+' · '+plant.label),h('strong',null,item.title),h('p',null,item.detail),
-                    sameCrop?button('Inspect current crop',function(){cgChoosePlayPlot(item.index);},{'aria-label':'Inspect current '+plant.label+' in Plot '+(item.index+1),'data-play-day-focus':item.index,disabled:previewPending}):
+                    sameCrop?button('Inspect current crop',function(){cgChoosePlayPlot(item.index);},{'aria-label':__alloT('stem.companionplanting.a11y_inspect_current_plot_aria','Inspect current {plant} in Plot {plot}').replace('{plant}',function(){return plant.label;}).replace('{plot}',item.index+1),'data-play-day-focus':item.index,disabled:previewPending}):
                     open?button('Choose empty bed',function(){cgChoosePlayPlot(item.index);},{'aria-label':'Choose empty Plot '+(item.index+1),'data-play-day-replant':item.index,disabled:previewPending}):
                     current&&CG_PLANTS[current.plantId]?h('small',null,'Now planted with '+CG_PLANTS[current.plantId].label):null));
               }
@@ -10392,7 +10998,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('div',{className:'cp-watch-measure'},h('span',null,'Maturity'),h('strong',null,entry.progress+'%')),
                     h('div',{className:'cp-watch-meter',role:'progressbar','aria-label':entry.plant.label+' maturity','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':entry.progress,'aria-valuetext':entry.progress+'% mature. '+entry.label+'. Plot '+(entry.index+1)},h('span',{style:{width:entry.progress+'%'}})),
                     h('p',null,entry.detail),
-                    button(entry.ready?'Inspect ready crop →':entry.tone==='care'?'Inspect care needs →':'Inspect progress →',function(){cgChoosePlayPlot(entry.index,undefined,true);},{'data-watch-inspect':entry.index,'aria-label':'Inspect '+entry.plant.label+' in Plot '+(entry.index+1)}));
+                    button(entry.ready?'Inspect ready crop →':entry.tone==='care'?'Inspect care needs →':'Inspect progress →',function(){cgChoosePlayPlot(entry.index,undefined,true);},{'data-watch-inspect':entry.index,'aria-label':__alloT('stem.companionplanting.a11y_inspect_plot_aria','Inspect {plant} in Plot {plot}').replace('{plant}',function(){return entry.plant.label;}).replace('{plot}',entry.index+1)}));
                 })),
                 h('div',{className:'cp-watch-count'},'Showing '+watch.cards.length+' of '+watch.count+' crop'+(watch.count===1?'':'s')+'. Readiness and urgent care come first; remaining crops are ordered by maturity.'));
 
@@ -10426,7 +11032,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       h('span',{className:'cp-plot-status','data-plot-status':index},value),
                       gardenLens.id==='companions'&&!staged&&lensEntry&&lensEntry.evidenceLabel&&h('span',{className:'cp-plot-evidence','data-plot-evidence':lensEntry.evidence},lensEntry.evidenceLabel)),
                       function(){cgChoosePlayPlot(index);},{key:index,id:'cp-play-plot-'+index,tabIndex:(cg.playKeyboardPlot||0)===index?0:-1,onFocus:function(){if(cg.playKeyboardPlot!==index)cgUpd({playKeyboardPlot:index});},onKeyDown:function(e){keyboardPlot(e,index);},
-                        'aria-label':'Plot '+(index+1)+': '+(plant?plant.label+'. ':'')+description+(gardenLens.id!=='natural'&&!staged?' '+lensEntry.text:''),
+                        'aria-label':__alloT('stem.companionplanting.a11y_plot_summary_aria','Plot {plot}: {plant}{desc}{lens}').replace('{plot}',index+1).replace('{plant}',function(){return plant?plant.label+'. ':'';}).replace('{desc}',function(){return description;}).replace('{lens}',function(){return gardenLens.id!=='natural'&&!staged?' '+lensEntry.text:'';}),
                         'aria-pressed':focusIndex===index||cgPlantingTarget===index,'data-play-plot':index,'data-play-plot-value':gardenLens.id!=='natural'?lensEntry.short:undefined,
                         'data-play-plot-tone':tone,'data-plot-preview':!!staged,'data-plot-ready':ready,'data-plot-care':condition.attention});})))
               );
@@ -10585,7 +11191,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   )
                 ),
                 cgFocusMode && h('div', { id: 'community-focus-guide-body', className: 'border-t border-white/10 p-3 sm:p-4', 'data-community-focus-guide-body': gardenJourneyCurrent.id },
-                  h('div', { role: 'group', className: 'grid gap-2 md:grid-cols-3', 'aria-label': gardenJourneyCurrent.label + ' focus tools' }, focusGuide.tools.map(function(tool, toolIndex) {
+                  h('div', { role: 'group', className: 'grid gap-2 md:grid-cols-3', 'aria-label': __alloT('stem.companionplanting.a11y_focus_tools', '{label} focus tools').replace('{label}', gardenJourneyCurrent.label) }, focusGuide.tools.map(function(tool, toolIndex) {
                     return h('a', { key: tool.href + '-' + toolIndex, href: tool.href, className: 'group flex min-h-[96px] items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-3 hover:border-sky-200/50 hover:bg-white/10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber-300', 'data-focus-tool': toolIndex + 1 }, h('span', { className: 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-lg text-slate-950', 'aria-hidden': true }, tool.icon), h('span', { className: 'min-w-0' }, h('span', { className: 'block text-sm font-black text-white' }, tool.label), h('span', { className: 'mt-1 block text-xs leading-relaxed text-sky-100' }, tool.detail), h('span', { className: 'mt-2 block text-xs font-black text-sky-200 group-hover:text-white' }, 'Open tool \u2192')));
                   })),
                   h('div', { className: 'mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200/20 bg-sky-200/10 p-3', role: 'status', 'aria-live': 'polite', 'aria-atomic': true, 'data-focus-mode-status': gardenJourneyCurrent.id },
@@ -10794,7 +11400,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     { id: 'evidence', icon: '\uD83D\uDCCA', label: 'Evidence', value: inquiryEvidenceReady ? 'Day ' + cgLastDayReport.day + ' captured' : 'Waiting for a day report', done: inquiryEvidenceReady },
                     { id: 'reasoning', icon: '\uD83D\uDCA1', label: 'Explanation', value: selectedInquiryReasoning ? 'Reasoning selected' : 'Choose a reasoning frame', done: !!selectedInquiryReasoning }
                   ].map(function(step) { return h('div', { key: step.id, className: 'rounded-xl border p-2.5 ' + (step.done ? 'border-lime-300/30 bg-lime-300/10' : 'border-white/10 bg-white/5'), 'data-inquiry-step': step.id },
-                    h('div', { className: 'flex items-center justify-between gap-2' }, h('span', { className: 'text-base', 'aria-hidden': true }, step.icon), h('span', { className: 'rounded-full px-1.5 py-0.5 text-[0.5rem] font-black ' + (step.done ? 'bg-lime-300 text-lime-950' : 'bg-white/10 text-white/50') }, step.done ? '\u2713' : 'NEXT')),
+                    h('div', { className: 'flex items-center justify-between gap-2' }, h('span', { className: 'text-base', 'aria-hidden': true }, step.icon), h('span', { className: 'rounded-full px-1.5 py-0.5 text-[0.5rem] font-black ' + (step.done ? 'bg-lime-300 text-lime-950' : 'bg-white/10 text-slate-200') }, step.done ? '\u2713' : 'NEXT')),
                     h('div', { className: 'mt-1 text-[0.5625rem] font-black uppercase tracking-wide text-fuchsia-200' }, step.label),
                     h('div', { className: 'mt-0.5 text-[0.625rem] font-black leading-snug text-white' }, step.value)
                   ); })
@@ -10804,7 +11410,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('div', { className: 'rounded-xl border border-white/10 bg-white/10 p-3', 'data-inquiry-claim': cgPlantingClaim.predictionId },
                       h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-fuchsia-200' }, 'Claim to test'),
                       h('p', { className: 'mt-1 text-[0.6875rem] font-black leading-relaxed text-white' }, 'I predict that planting ' + inquiryClaimPlant.label + ' in Plot ' + (cgPlantingClaim.plot + 1) + ' will support ' + inquiryPredictionMeta.label.toLowerCase() + '.'),
-                      h('div', { className: 'mt-2 rounded-lg border border-white/10 bg-black/15 p-2' }, h('div', { className: 'text-[0.5rem] font-black uppercase text-white/50' }, 'Proposed mechanism'), h('p', { className: 'mt-0.5 text-[0.5625rem] leading-relaxed text-fuchsia-100' }, cgPlantingClaim.mechanism), h('div', { className: 'mt-1 text-[0.5rem] font-black text-lime-200' }, (cgPlantingClaim.allyBonus > 0 ? '+' + cgPlantingClaim.allyBonus + '% modeled ally fit' : 'No positive pair bonus') + (cgPlantingClaim.conflicts ? ' \u2022 ' + cgPlantingClaim.conflicts + ' conflict' + (cgPlantingClaim.conflicts === 1 ? '' : 's') : ' \u2022 conflict-free')))
+                      h('div', { className: 'mt-2 rounded-lg border border-white/10 bg-black/15 p-2' }, h('div', { className: 'text-[0.5rem] font-black uppercase text-slate-200' }, 'Proposed mechanism'), h('p', { className: 'mt-0.5 text-[0.5625rem] leading-relaxed text-fuchsia-100' }, cgPlantingClaim.mechanism), h('div', { className: 'mt-1 text-[0.5rem] font-black text-lime-200' }, (cgPlantingClaim.allyBonus > 0 ? '+' + cgPlantingClaim.allyBonus + '% modeled ally fit' : 'No positive pair bonus') + (cgPlantingClaim.conflicts ? ' \u2022 ' + cgPlantingClaim.conflicts + ' conflict' + (cgPlantingClaim.conflicts === 1 ? '' : 's') : ' \u2022 conflict-free')))
                     ),
                     h('div', { className: 'rounded-xl border p-3 ' + (!inquiryEvidenceReady ? 'border-amber-300/30 bg-amber-300/10' : inquirySupported ? 'border-emerald-300/30 bg-emerald-300/10' : 'border-sky-300/30 bg-sky-300/10'), 'data-inquiry-evidence-status': !inquiryEvidenceReady ? 'waiting' : inquirySupported ? 'supported' : 'mixed', role: 'status', 'aria-live': 'polite' },
                       h('div', { className: 'flex items-center justify-between gap-2' }, h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide ' + (!inquiryEvidenceReady ? 'text-amber-200' : inquirySupported ? 'text-emerald-200' : 'text-sky-200') }, !inquiryEvidenceReady ? 'Evidence needed' : inquirySupported ? 'Prediction supported so far' : 'Evidence is mixed so far'), inquiryEvidenceReady && h('span', { className: 'rounded-full bg-white/10 px-2 py-1 text-[0.5rem] font-black text-white' }, inquiryBefore + ' \u2192 ' + inquiryAfter)),
@@ -10836,21 +11442,21 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('div', null, h('div', { className: 'text-[0.5rem] font-black uppercase tracking-[0.15em] text-cyan-200' }, 'Fair-test lens'), h('h4', { id: 'inquiry-fair-test-title', className: 'text-[0.75rem] font-black text-white' }, 'How trustworthy is this evidence?'), h('p', { className: 'mt-0.5 text-[0.5625rem] text-fuchsia-100' }, 'Strength comes from comparison, stable conditions, and repeated observations.')),
                     h('div', { className: 'min-w-[150px] rounded-xl border border-white/10 bg-white/10 p-2 text-center', 'data-evidence-quality': inquiryEvidenceQualityScore },
                       h('div', { className: 'text-lg font-black text-cyan-100' }, inquiryEvidenceQualityScore + '%'),
-                      h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-white/60' }, inquiryEvidenceQualityLabel),
+                      h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-slate-200' }, inquiryEvidenceQualityLabel),
                       h('div', { className: 'mt-1 h-1.5 overflow-hidden rounded-full bg-black/30', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_inquiry_evidence_quality', 'Inquiry evidence quality'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': inquiryEvidenceQualityScore }, h('div', { className: 'h-full rounded-full bg-gradient-to-r from-cyan-400 to-lime-300', style: { width: inquiryEvidenceQualityScore + '%' } }))
                     )
                   ),
                   h('div', { className: 'mt-3 grid grid-cols-2 gap-2 md:grid-cols-5', 'data-fair-test-checks': true }, inquiryFairTestChecks.map(function(check) { return h('div', { key: check.id, className: 'rounded-xl border p-2 ' + (check.complete ? 'border-lime-300/30 bg-lime-300/10' : 'border-white/10 bg-white/5'), 'data-fair-test-check': check.id, 'data-check-status': check.complete ? 'complete' : 'improve' },
-                    h('div', { className: 'flex items-center justify-between gap-1' }, h('span', { className: 'text-base', 'aria-hidden': true }, check.icon), h('span', { className: 'rounded-full px-1.5 py-0.5 text-[0.4375rem] font-black ' + (check.complete ? 'bg-lime-300 text-lime-950' : 'bg-white/10 text-white/60') }, check.complete ? '\u2713' : 'IMPROVE')),
+                    h('div', { className: 'flex items-center justify-between gap-1' }, h('span', { className: 'text-base', 'aria-hidden': true }, check.icon), h('span', { className: 'rounded-full px-1.5 py-0.5 text-[0.4375rem] font-black ' + (check.complete ? 'bg-lime-300 text-lime-950' : 'bg-white/10 text-slate-200') }, check.complete ? '\u2713' : 'IMPROVE')),
                     h('div', { className: 'mt-1 text-[0.5625rem] font-black text-white' }, check.label),
                     h('div', { className: 'mt-0.5 text-[0.5rem] leading-snug text-fuchsia-100' }, check.detail)
                   ); })),
                   cgPlantingClaim.predictionId !== 'soil' && inquiryComparison && inquiryTargetMetric && inquiryComparisonMetric && h('div', { className: 'mt-3 overflow-hidden rounded-xl border border-cyan-300/25 bg-cyan-300/10', 'data-inquiry-comparison': true },
                     h('div', { className: 'flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-2' }, h('div', null, h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-cyan-200' }, 'Matched comparison'), h('div', { className: 'text-[0.625rem] font-black text-white' }, 'Same crop \u2022 same day \u2022 different neighborhood')), h('span', { className: 'rounded-full bg-cyan-200 px-2 py-1 text-[0.5rem] font-black text-cyan-950' }, (inquiryPerformanceDifference > 0 ? '+' : '') + inquiryPerformanceDifference + ' point difference')),
                     h('div', { className: 'grid gap-2 p-3 sm:grid-cols-[1fr_auto_1fr]' },
-                      h('div', { className: 'rounded-lg bg-white/10 p-2 text-center' }, h('div', { className: 'text-[0.5rem] font-black uppercase text-fuchsia-200' }, 'Plot ' + (cgPlantingClaim.plot + 1) + ' \u2022 test'), h('div', { className: 'mt-1 text-lg font-black text-white' }, (inquiryTargetMetric.delta > 0 ? '+' : '') + inquiryTargetMetric.delta), h('div', { className: 'text-[0.5rem] text-white/60' }, inquiryTargetMetric.before + ' \u2192 ' + inquiryTargetMetric.after)),
+                      h('div', { className: 'rounded-lg bg-white/10 p-2 text-center' }, h('div', { className: 'text-[0.5rem] font-black uppercase text-fuchsia-200' }, 'Plot ' + (cgPlantingClaim.plot + 1) + ' \u2022 test'), h('div', { className: 'mt-1 text-lg font-black text-white' }, (inquiryTargetMetric.delta > 0 ? '+' : '') + inquiryTargetMetric.delta), h('div', { className: 'text-[0.5rem] text-slate-200' }, inquiryTargetMetric.before + ' \u2192 ' + inquiryTargetMetric.after)),
                       h('div', { className: 'flex items-center justify-center text-cyan-200', 'aria-hidden': true }, 'vs'),
-                      h('div', { className: 'rounded-lg bg-white/10 p-2 text-center' }, h('div', { className: 'text-[0.5rem] font-black uppercase text-fuchsia-200' }, 'Plot ' + (inquiryComparison.plot + 1) + ' \u2022 comparison'), h('div', { className: 'mt-1 text-lg font-black text-white' }, (inquiryComparisonMetric.delta > 0 ? '+' : '') + inquiryComparisonMetric.delta), h('div', { className: 'text-[0.5rem] text-white/60' }, inquiryComparisonMetric.before + ' \u2192 ' + inquiryComparisonMetric.after))
+                      h('div', { className: 'rounded-lg bg-white/10 p-2 text-center' }, h('div', { className: 'text-[0.5rem] font-black uppercase text-fuchsia-200' }, 'Plot ' + (inquiryComparison.plot + 1) + ' \u2022 comparison'), h('div', { className: 'mt-1 text-lg font-black text-white' }, (inquiryComparisonMetric.delta > 0 ? '+' : '') + inquiryComparisonMetric.delta), h('div', { className: 'text-[0.5rem] text-slate-200' }, inquiryComparisonMetric.before + ' \u2192 ' + inquiryComparisonMetric.after))
                     ),
                     h('p', { className: 'px-3 pb-3 text-[0.5625rem] leading-relaxed text-cyan-100' }, inquiryPerformanceDifference > 0 ? 'The test plot changed more favorably than the matched comparison. This strengthens the relationship claim, but repetition is still needed.' : inquiryPerformanceDifference < 0 ? 'The comparison changed more favorably. Revise the relationship claim or inspect other conditions before concluding.' : 'Both plots changed equally. The current evidence does not separate the neighborhood effect from general garden conditions.')
                   ),
@@ -10870,7 +11476,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       return h('div', { key: observation.day, className: 'flex min-w-[72px] flex-1 flex-col items-center justify-end', 'data-inquiry-observation-day': observation.day },
                         h('div', { className: 'text-[0.5rem] font-black ' + (observationFavorable ? 'text-lime-200' : 'text-amber-200') }, (observation.delta > 0 ? '+' : '') + observation.delta),
                         h('div', { className: 'mt-1 w-full max-w-[54px] rounded-t-md ' + (observationFavorable ? 'bg-gradient-to-t from-emerald-500 to-lime-300' : 'bg-gradient-to-t from-amber-600 to-amber-300'), style: { height: observationHeight + 'px' } }),
-                        h('div', { className: 'mt-1 text-[0.5rem] font-black text-white/60' }, 'Day ' + observation.day)
+                        h('div', { className: 'mt-1 text-[0.5rem] font-black text-slate-200' }, 'Day ' + observation.day)
                       );
                     }))
                   )
@@ -10879,7 +11485,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('div', { className: 'flex flex-wrap items-start justify-between gap-3' },
                     h('div', null, h('div', { className: 'text-[0.5rem] font-black uppercase tracking-[0.16em] text-lime-200' }, 'Synthesize your investigation'), h('h4', { id: 'inquiry-conclusion-builder-title', className: 'text-[0.75rem] font-black text-white' }, 'Build an evidence-based conclusion'), h('p', { className: 'mt-0.5 text-[0.5625rem] text-fuchsia-100' }, 'Name what the evidence suggests, how certain you are, and what you would test next.')),
                     h('div', { className: 'min-w-[150px] rounded-xl border border-white/10 bg-white/10 p-2', 'data-inquiry-builder-progress': inquiryBuilderCompleteCount + '-of-4' },
-                      h('div', { className: 'flex items-center justify-between text-[0.5rem] font-black uppercase tracking-wide text-white/60' }, h('span', null, 'Synthesis progress'), h('span', { className: 'text-lime-200' }, inquiryBuilderCompleteCount + '/4')),
+                      h('div', { className: 'flex items-center justify-between text-[0.5rem] font-black uppercase tracking-wide text-slate-200' }, h('span', null, 'Synthesis progress'), h('span', { className: 'text-lime-200' }, inquiryBuilderCompleteCount + '/4')),
                       h('div', { className: 'mt-1.5 grid grid-cols-4 gap-1' }, inquiryBuilderSteps.map(function(step) { return h('span', { key: step.id, className: 'h-1.5 rounded-full ' + (step.complete ? 'bg-lime-300' : 'bg-white/15'), title: step.label + (step.complete ? ' complete' : ' incomplete') }); }))
                     )
                   ),
@@ -10938,14 +11544,14 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       h('div', { className: 'rounded-xl border border-white/10 bg-black/15 p-3' },
                         h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-fuchsia-200' }, 'Communication self-check'),
                         h('div', { className: 'mt-2 grid grid-cols-2 gap-1.5' }, inquiryCommunicationChecks.map(function(check) { return h('div', { key: check.id, className: 'rounded-lg border p-2 ' + (check.complete ? 'border-lime-300/25 bg-lime-300/10' : 'border-white/10 bg-white/5'), 'data-communication-check': check.id, 'data-check-status': check.complete ? 'complete' : 'improve' },
-                          h('div', { className: 'flex items-center justify-between gap-1' }, h('span', { 'aria-hidden': true }, check.icon), h('span', { className: 'text-[0.4375rem] font-black ' + (check.complete ? 'text-lime-200' : 'text-white/40') }, check.complete ? '\u2713' : 'ADD')),
+                          h('div', { className: 'flex items-center justify-between gap-1' }, h('span', { 'aria-hidden': true }, check.icon), h('span', { className: 'text-[0.4375rem] font-black ' + (check.complete ? 'text-lime-200' : 'text-slate-200') }, check.complete ? '\u2713' : 'ADD')),
                           h('div', { className: 'mt-1 text-[0.5rem] font-black leading-snug text-white' }, check.label)
                         ); }))
                       )
                     ),
                     h('div', { className: 'flex items-start gap-2 border-t border-white/10 px-3 py-2.5 ' + (inquiryCalibrationStatus === 'aligned' ? 'bg-emerald-300/10' : inquiryCalibrationStatus === 'not-set' ? 'bg-white/5' : 'bg-amber-300/10'), 'data-inquiry-calibration': inquiryCalibrationStatus },
                       h('span', { className: 'text-base', 'aria-hidden': true }, inquiryCalibrationStatus === 'aligned' ? '\uD83C\uDFAF' : inquiryCalibrationStatus === 'not-set' ? '\uD83E\uDDED' : '\u2696\uFE0F'),
-                      h('div', null, h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide ' + (inquiryCalibrationStatus === 'aligned' ? 'text-emerald-200' : inquiryCalibrationStatus === 'not-set' ? 'text-white/60' : 'text-amber-200') }, inquiryCalibrationStatus === 'aligned' ? 'Confidence is calibrated' : inquiryCalibrationStatus === 'overstated' ? 'Use more caution' : inquiryCalibrationStatus === 'understated' ? 'Evidence may support more confidence' : 'Confidence check pending'), h('p', { className: 'mt-0.5 text-[0.5rem] leading-relaxed text-white/80' }, inquiryCalibrationMessage))
+                      h('div', null, h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide ' + (inquiryCalibrationStatus === 'aligned' ? 'text-emerald-200' : inquiryCalibrationStatus === 'not-set' ? 'text-slate-200' : 'text-amber-200') }, inquiryCalibrationStatus === 'aligned' ? 'Confidence is calibrated' : inquiryCalibrationStatus === 'overstated' ? 'Use more caution' : inquiryCalibrationStatus === 'understated' ? 'Evidence may support more confidence' : 'Confidence check pending'), h('p', { className: 'mt-0.5 text-[0.5rem] leading-relaxed text-white/80' }, inquiryCalibrationMessage))
                     )
                   ),
                   h('div', { className: 'mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-black/15 p-3' },
@@ -11347,7 +11953,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('div', null, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-[0.17em] text-lime-200' }, 'Simulation \u2192 planting day'), h('h3', { id: 'community-field-guide-title', className: 'text-base font-black text-white' }, 'Take This Garden Outside'), h('p', { className: 'mt-1 max-w-2xl text-[0.625rem] leading-relaxed text-teal-100' }, 'Translate the live 4\u00D74 design into a field plan while checking spacing, site conditions, and care decisions the simulation cannot know.')),
                   h('div', { className: 'min-w-[160px] rounded-xl border border-white/10 bg-white/10 p-2 text-center', 'data-field-readiness': fieldReadinessScore },
                     h('div', { className: 'text-xl font-black text-lime-200' }, fieldReadinessScore + '%'),
-                    h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-white/60' }, 'Transfer readiness'),
+                    h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-slate-200' }, 'Transfer readiness'),
                     h('div', { className: 'mt-1 h-1.5 overflow-hidden rounded-full bg-black/30', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_real_garden_transfer_readiness', 'Real garden transfer readiness'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': fieldReadinessScore }, h('div', { className: 'h-full rounded-full bg-gradient-to-r from-teal-300 to-lime-300', style: { width: fieldReadinessScore + '%' } }))
                   )
                 ),
@@ -11392,11 +11998,11 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('div', { className: 'space-y-3' },
                     h('div', { className: 'rounded-xl border border-white/10 bg-white/5 p-3' },
                       h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-cyan-200' }, 'Readiness signals'),
-                      h('div', { className: 'mt-2 grid grid-cols-2 gap-1.5' }, fieldReadinessChecks.map(function(check) { return h('div', { key: check.id, className: 'rounded-lg border p-2 ' + (check.complete ? 'border-emerald-300/25 bg-emerald-300/10' : 'border-amber-300/25 bg-amber-300/10'), 'data-field-readiness-check': check.id, 'data-check-status': check.complete ? 'ready' : 'review' }, h('div', { className: 'flex items-center justify-between gap-1' }, h('span', { className: 'text-[0.5rem] font-black text-white' }, check.label), h('span', { className: 'text-[0.5rem] font-black ' + (check.complete ? 'text-emerald-200' : 'text-amber-200') }, check.complete ? '\u2713' : 'REVIEW')), h('div', { className: 'mt-0.5 text-[0.5rem] text-white/60' }, check.detail)); }))
+                      h('div', { className: 'mt-2 grid grid-cols-2 gap-1.5' }, fieldReadinessChecks.map(function(check) { return h('div', { key: check.id, className: 'rounded-lg border p-2 ' + (check.complete ? 'border-emerald-300/25 bg-emerald-300/10' : 'border-amber-300/25 bg-amber-300/10'), 'data-field-readiness-check': check.id, 'data-check-status': check.complete ? 'ready' : 'review' }, h('div', { className: 'flex items-center justify-between gap-1' }, h('span', { className: 'text-[0.5rem] font-black text-white' }, check.label), h('span', { className: 'text-[0.5rem] font-black ' + (check.complete ? 'text-emerald-200' : 'text-amber-200') }, check.complete ? '\u2713' : 'REVIEW')), h('div', { className: 'mt-0.5 text-[0.5rem] text-slate-200' }, check.detail)); }))
                     ),
                     h('div', { className: 'rounded-xl border border-white/10 bg-white/5 p-3' },
                       h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-amber-200' }, 'Bring on planting day'),
-                      h('div', { className: 'mt-2 grid grid-cols-2 gap-1.5' }, fieldMaterials.map(function(material) { return h('div', { key: material.id, className: 'rounded-lg border border-white/10 bg-black/15 p-2', 'data-field-material': material.id }, h('div', { className: 'text-[0.5625rem] font-black text-white' }, h('span', { className: 'mr-1', 'aria-hidden': true }, material.icon), material.label), h('div', { className: 'mt-0.5 text-[0.5rem] leading-snug text-white/60' }, material.detail)); }))
+                      h('div', { className: 'mt-2 grid grid-cols-2 gap-1.5' }, fieldMaterials.map(function(material) { return h('div', { key: material.id, className: 'rounded-lg border border-white/10 bg-black/15 p-2', 'data-field-material': material.id }, h('div', { className: 'text-[0.5625rem] font-black text-white' }, h('span', { className: 'mr-1', 'aria-hidden': true }, material.icon), material.label), h('div', { className: 'mt-0.5 text-[0.5rem] leading-snug text-slate-200' }, material.detail)); }))
                     )
                   )
                 ),
@@ -11455,7 +12061,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
               cgEventLog.length > 0 && h('section', { className: 'rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-white p-3', 'data-community-activity-log': true, 'data-focus-stages': 'observe', 'aria-labelledby': 'community-activity-title' },
                 h('div', { className: 'flex items-center justify-between gap-2' }, h('div', null, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.15em] text-violet-600' }, 'Garden story'), h('h3', { id: 'community-activity-title', className: 'text-sm font-black text-slate-900' }, 'Recent activity')), h('button', { type: 'button', onClick: function() { cgUpd({ showActivityLog: !cg.showActivityLog }); }, 'aria-expanded': !!cg.showActivityLog, className: 'rounded-lg border border-violet-200 bg-white px-2 py-1 text-[0.625rem] font-black text-violet-700' }, cg.showActivityLog ? 'Show less' : 'View timeline')),
-                h('div', { className: 'mt-3 grid gap-2 ' + (cg.showActivityLog ? 'sm:grid-cols-2' : 'sm:grid-cols-3') }, cgEventLog.slice().reverse().slice(0, cg.showActivityLog ? 8 : 3).map(function(entry, entryIndex) { return h('div', { key: (entry.ts || entryIndex) + '-' + entryIndex, className: 'flex items-start gap-2 rounded-xl border border-white bg-white p-2 shadow-sm' }, h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-50 text-sm', 'aria-hidden': true }, entry.icon || '\uD83C\uDF31'), h('div', { className: 'min-w-0 flex-1' }, h('div', { className: 'flex items-center justify-between gap-2' }, h('span', { className: 'truncate text-[0.6875rem] font-black text-slate-800' }, entry.title || 'Garden update'), h('span', { className: 'shrink-0 text-[0.5625rem] font-bold text-violet-500' }, 'Day ' + ((entry.day || 0) % 30 + 1))), h('div', { className: 'mt-0.5 text-[0.5625rem] leading-relaxed text-slate-600' }, entry.detail || 'The garden changed.'))); }))
+                h('div', { className: 'mt-3 grid gap-2 ' + (cg.showActivityLog ? 'sm:grid-cols-2' : 'sm:grid-cols-3') }, cgEventLog.slice().reverse().slice(0, cg.showActivityLog ? 8 : 3).map(function(entry, entryIndex) { return h('div', { key: (entry.ts || entryIndex) + '-' + entryIndex, className: 'flex items-start gap-2 rounded-xl border border-white bg-white p-2 shadow-sm' }, h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-50 text-sm', 'aria-hidden': true }, entry.icon || '\uD83C\uDF31'), h('div', { className: 'min-w-0 flex-1' }, h('div', { className: 'flex items-center justify-between gap-2' }, h('span', { className: 'truncate text-[0.6875rem] font-black text-slate-800' }, entry.title || 'Garden update'), h('span', { className: 'shrink-0 text-[0.5625rem] font-bold text-violet-700' }, 'Day ' + ((entry.day || 0) % 30 + 1))), h('div', { className: 'mt-0.5 text-[0.5625rem] leading-relaxed text-slate-600' }, entry.detail || 'The garden changed.'))); }))
               ),
 
               plantedCells > 0 && h('section', { className: 'rounded-2xl border border-slate-200 bg-white p-3 shadow-sm', 'data-community-garden-pulse': true, 'data-focus-stages': 'observe', 'aria-labelledby': 'garden-pulse-title' },
@@ -11492,7 +12098,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('div', { className: 'flex items-center gap-3' }, h('span', { className: 'flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-2xl ring-1 ring-white/15', 'aria-hidden': true }, seasonMeta.icon), h('div', null, h('div', { className: 'text-[0.625rem] font-black uppercase tracking-[0.18em] text-white/70' }, 'Garden conditions'), h('h3', { id: 'community-season-deck-title', className: 'text-base font-black' }, seasonMeta.name + ' - Day ' + seasonDay), h('div', { className: 'text-[0.625rem] text-white/70' }, 'Year ' + cgYear + ' \u2022 ' + (cgPhase === 'plan' ? 'Planning season' : 'Growing season')))),
                   h('span', { className: 'rounded-full bg-white/10 px-3 py-1.5 text-[0.625rem] font-black ring-1 ring-white/15' }, plantedCells + '/16 plots active')
                 ),
-                h('div', { className: 'px-4 pt-3' }, h('div', { className: 'mb-1 flex justify-between text-[0.5625rem] font-bold uppercase tracking-wide text-white/60' }, h('span', null, 'Day progress'), h('span', null, seasonDay + ' of 30')), h('div', { className: 'h-1.5 overflow-hidden rounded-full bg-black/25', role: 'progressbar', 'aria-label': seasonMeta.name + ' day progress', 'aria-valuemin': 1, 'aria-valuemax': 30, 'aria-valuenow': seasonDay }, h('div', { className: 'h-full rounded-full transition-all ' + seasonMeta.glow, style: { width: seasonDayProgress + '%' } }))),
+                h('div', { className: 'px-4 pt-3' }, h('div', { className: 'mb-1 flex justify-between text-[0.5625rem] font-bold uppercase tracking-wide text-slate-200' }, h('span', null, 'Day progress'), h('span', null, seasonDay + ' of 30')), h('div', { className: 'h-1.5 overflow-hidden rounded-full bg-black/25', role: 'progressbar', 'aria-label': seasonMeta.name + ' day progress', 'aria-valuemin': 1, 'aria-valuemax': 30, 'aria-valuenow': seasonDay }, h('div', { className: 'h-full rounded-full transition-all ' + seasonMeta.glow, style: { width: seasonDayProgress + '%' } }))),
                 h('div', { className: 'mx-4 mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/15 px-3 py-2', 'data-community-season-atmosphere': cgSeason },
                   h('span', { className: 'text-lg', 'aria-hidden': true }, seasonMeta.decor[0]),
                   h('div', { className: 'min-w-[180px] flex-1' }, h('div', { className: 'text-[0.625rem] font-black text-white' }, seasonMeta.atmosphere), h('div', { className: 'mt-0.5 text-[0.5625rem] text-white/65' }, 'These cues mirror the simulation\'s seasonal growth and moisture rates.')),
@@ -11511,8 +12117,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     h('p', { className: 'mt-1 max-w-2xl text-[0.6875rem] leading-relaxed text-teal-100' }, 'Follow each crop from its live growth stage to its earliest projected harvest. The year boundary matters: annuals reset, while perennials can keep building.')
                   ),
                   h('div', { className: 'grid min-w-[180px] grid-cols-2 gap-1.5 text-center' },
-                    h('div', { className: 'rounded-xl bg-white/10 p-2 ring-1 ring-white/10' }, h('div', { className: 'text-lg font-black text-lime-200' }, successionWindowCount + '/4'), h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-white/60' }, 'Harvest seasons')),
-                    h('div', { className: 'rounded-xl bg-white/10 p-2 ring-1 ring-white/10' }, h('div', { className: 'text-lg font-black ' + (successionAtRiskCount ? 'text-amber-200' : 'text-teal-200') }, successionAtRiskCount), h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-white/60' }, 'Year-end watch'))
+                    h('div', { className: 'rounded-xl bg-white/10 p-2 ring-1 ring-white/10' }, h('div', { className: 'text-lg font-black text-lime-200' }, successionWindowCount + '/4'), h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-slate-200' }, 'Harvest seasons')),
+                    h('div', { className: 'rounded-xl bg-white/10 p-2 ring-1 ring-white/10' }, h('div', { className: 'text-lg font-black ' + (successionAtRiskCount ? 'text-amber-200' : 'text-teal-200') }, successionAtRiskCount), h('div', { className: 'text-[0.5rem] font-black uppercase tracking-wide text-slate-200' }, 'Year-end watch'))
                   )
                 ),
                 h('div', { className: 'grid gap-2 border-b border-white/10 bg-black/10 p-3 sm:grid-cols-4', 'data-succession-season-summary': true },
@@ -11535,7 +12141,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('div', { className: 'mt-1 overflow-x-auto rounded-xl border border-white/10 bg-black/15', role: 'region', tabIndex: 0, 'aria-label': __alloT('stem.companionplanting.a11y_projected_crop_harvest_timeline', 'Projected crop harvest timeline') },
                     h('div', { className: 'min-w-[720px] p-3' },
                       h('div', { className: 'grid grid-cols-[190px_minmax(0,1fr)] items-end gap-3 border-b border-white/10 pb-2' },
-                        h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-white/50' }, 'Crop + live stage'),
+                        h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-slate-200' }, 'Crop + live stage'),
                         h('div', { className: 'relative' },
                           h('div', { className: 'grid grid-cols-4 overflow-hidden rounded-lg text-center' }, successionSeasons.map(function(season) { return h('div', { key: season.id, className: 'border-r border-white/20 px-1 py-1 text-[0.5rem] font-black uppercase last:border-r-0 ' + season.color + ' ' + season.text }, season.name); })),
                           h('div', { className: 'pointer-events-none absolute -bottom-2 top-0 w-0.5 bg-lime-300 shadow-[0_0_8px_rgba(190,242,100,0.9)]', style: { left: currentYearPosition + '%' }, 'aria-hidden': true })
@@ -11551,7 +12157,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                               h('span', { className: 'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-xl ring-1 ring-white/10', 'aria-hidden': true }, entry.plant.emoji),
                               h('span', { className: 'min-w-0' }, h('span', { className: 'block truncate text-[0.6875rem] font-black text-white' }, entry.plant.label + (entry.plots > 1 ? ' ×' + entry.plots : '')), h('span', { className: 'mt-0.5 block text-[0.5625rem] ' + (entry.atRisk ? 'text-amber-200' : entry.readyCount ? 'text-lime-200' : 'text-white/55') }, entry.stage + ' · ' + entry.progress + '%'))
                             ),
-                            h('div', { role: 'group', className: 'relative h-11 overflow-hidden rounded-xl border border-white/10', 'aria-label': entry.plant.label + '. ' + entry.stage + '. ' + (entry.atRisk ? 'Year-end risk before harvest.' : entry.readyCount ? entry.readyCount + ' plot ready now.' : 'Earliest harvest projected for ' + targetSeason.name + ' day ' + entry.harvestSeasonDay + (entry.rollsOver ? ' next year.' : '.')) },
+                            h('div', { role: 'group', className: 'relative h-11 overflow-hidden rounded-xl border border-white/10', 'aria-label': __alloT('stem.companionplanting.a11y_plot_stage_aria', '{plant}. {stage}. {status}').replace('{plant}', function () { return entry.plant.label; }).replace('{stage}', function () { return entry.stage; }).replace('{status}', entry.atRisk ? __alloT('stem.companionplanting.a11y_plot_risk', 'Year-end risk before harvest.') : entry.readyCount ? __alloT('stem.companionplanting.a11y_plot_ready', '{count} plot ready now.').replace('{count}', entry.readyCount) : __alloT('stem.companionplanting.a11y_plot_harvest_projected', 'Earliest harvest projected for {season} day {day}{rollover}').replace('{season}', function () { return targetSeason.name; }).replace('{day}', entry.harvestSeasonDay).replace('{rollover}', entry.rollsOver ? __alloT('stem.companionplanting.a11y_plot_next_year', ' next year.') : '.')) },
                               h('div', { className: 'absolute inset-0 grid grid-cols-4 opacity-80' }, successionSeasons.map(function(season) { return h('span', { key: season.id, className: season.color + ' border-r border-slate-900/10 last:border-r-0' }); })),
                               h('div', { className: 'absolute left-0 top-0 h-full', style: { width: currentYearPosition + '%', background: 'rgba(15,23,42,0.42)' }, 'aria-hidden': true }),
                               trailWidth > 0 && h('span', { className: 'absolute top-1/2 h-1 -translate-y-1/2 rounded-full ' + (entry.atRisk ? 'bg-amber-500' : 'bg-teal-600'), style: { left: currentYearPosition + '%', width: trailWidth + '%' }, 'aria-hidden': true }),
@@ -11561,7 +12167,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                           );
                         })
                       ),
-                      visibleSuccessionEntries.length === 0 && h('div', { className: 'rounded-xl border border-dashed border-white/20 p-6 text-center', role: 'status' }, h('div', { className: 'text-2xl', 'aria-hidden': true }, '\uD83D\uDCC5'), h('div', { className: 'mt-2 text-sm font-black text-white' }, 'No crops in this view'), h('div', { className: 'mt-1 text-[0.625rem] text-white/60' }, 'Choose another filter to compare the garden timeline.'))
+                      visibleSuccessionEntries.length === 0 && h('div', { className: 'rounded-xl border border-dashed border-white/20 p-6 text-center', role: 'status' }, h('div', { className: 'text-2xl', 'aria-hidden': true }, '\uD83D\uDCC5'), h('div', { className: 'mt-2 text-sm font-black text-white' }, 'No crops in this view'), h('div', { className: 'mt-1 text-[0.625rem] text-slate-200' }, 'Choose another filter to compare the garden timeline.'))
                     )
                   ),
                   h('div', { className: 'mt-3 grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)]' },
@@ -11574,7 +12180,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       )
                     ),
                     focusedSuccessionEntry && h('aside', { className: 'rounded-xl border border-white/15 bg-white/10 p-3', 'data-succession-focus': focusedSuccessionEntry.plantId, 'aria-live': 'polite' },
-                      h('div', { className: 'flex items-start gap-2' }, h('span', { className: 'text-2xl', 'aria-hidden': true }, focusedSuccessionEntry.plant.emoji), h('div', { className: 'min-w-0 flex-1' }, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-white/50' }, 'Lifecycle focus'), h('div', { className: 'text-sm font-black text-white' }, focusedSuccessionEntry.plant.label), h('div', { className: 'text-[0.625rem] text-teal-100' }, focusedSuccessionEntry.stage + ' · ' + focusedSuccessionEntry.progress + '% grown'))),
+                      h('div', { className: 'flex items-start gap-2' }, h('span', { className: 'text-2xl', 'aria-hidden': true }, focusedSuccessionEntry.plant.emoji), h('div', { className: 'min-w-0 flex-1' }, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-slate-200' }, 'Lifecycle focus'), h('div', { className: 'text-sm font-black text-white' }, focusedSuccessionEntry.plant.label), h('div', { className: 'text-[0.625rem] text-teal-100' }, focusedSuccessionEntry.stage + ' · ' + focusedSuccessionEntry.progress + '% grown'))),
                       h('div', { role: 'group', className: 'mt-3 grid grid-cols-4 gap-1', 'aria-label': __alloT('stem.companionplanting.a11y_four_stage_crop_lifecycle', 'Four-stage crop lifecycle') },
                         ['Establish', 'Leaf + root', 'Flower / fill', 'Harvest'].map(function(label, index) { return h('div', { key: label, className: 'rounded-lg border px-1 py-1.5 text-center text-[0.5rem] font-black ' + (index <= focusedSuccessionEntry.stageIndex ? 'border-lime-300 bg-lime-300 text-lime-950' : 'border-white/10 bg-white/5 text-white/45') }, h('div', { className: 'mb-0.5 text-[0.625rem]', 'aria-hidden': true }, index < focusedSuccessionEntry.stageIndex ? '\u2713' : index === focusedSuccessionEntry.stageIndex ? '\u25CF' : '\u25CB'), label); })
                       ),
@@ -11676,9 +12282,9 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     return h('button', { type: 'button',
                       key: key,
                       onClick: function() { cgUpd({ selectedPlant: selected ? null : key }); },
-                      'aria-label': p.label + (selected ? ' (selected)' : '') + ': ' + p.desc + '. ' + p.days + ' days to harvest. Water: ' + p.water + '/3. Sun: ' + p.sun + '/3.' + (p.nEffect > 0 ? ' Fixes nitrogen.' : p.nEffect < 0 ? ' Heavy feeder.' : '') + (p.pollinator ? ' Attracts pollinators.' : '') + (p.needsPoll ? ' Needs pollinators.' : ''),
+                      'aria-label': __alloT('stem.companionplanting.a11y_plant_card_aria', '{label}{selected}: {desc}. {days} days to harvest. Water: {water}/3. Sun: {sun}/3.{nitrogen}{poll}').replace('{label}', function () { return p.label; }).replace('{selected}', selected ? __alloT('stem.companionplanting.a11y_plant_selected_tag', ' (selected)') : '').replace('{desc}', function () { return p.desc; }).replace('{days}', p.days).replace('{water}', p.water).replace('{sun}', p.sun).replace('{nitrogen}', p.nEffect > 0 ? __alloT('stem.companionplanting.a11y_plant_fixes_n', ' Fixes nitrogen.') : p.nEffect < 0 ? __alloT('stem.companionplanting.a11y_plant_heavy_feeder', ' Heavy feeder.') : '').replace('{poll}', (p.pollinator ? __alloT('stem.companionplanting.a11y_plant_attracts_poll', ' Attracts pollinators.') : '') + (p.needsPoll ? __alloT('stem.companionplanting.a11y_plant_needs_poll', ' Needs pollinators.') : '')),
                       'aria-pressed': selected ? 'true' : 'false',
-                      title: p.label + ': ' + p.desc + ' (' + p.days + ' days)',
+                      title: __alloT('stem.companionplanting.a11y_phase_desc_days', '{label}: {desc} ({days} days)').replace('{label}', p.label).replace('{desc}', p.desc).replace('{days}', p.days),
                       className: 'group flex min-h-[68px] items-center gap-2 rounded-xl border p-2.5 text-left transition-all ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white shadow-md ring-2 ring-emerald-300' : 'border-emerald-100 bg-white text-slate-700 shadow-sm hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md')
                     }, h('span', { className: 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-xl', style: selected ? { background: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.24)' } : { background: miniProfile.color + '12', borderColor: miniProfile.color + '35' }, 'aria-hidden': 'true' }, p.emoji), h('span', { className: 'min-w-0' }, h('span', { className: 'block truncate text-[0.6875rem] font-black' }, p.label), h('span', { className: 'mt-0.5 block truncate text-[0.5625rem] ' + (selected ? 'text-emerald-100' : 'text-slate-600') }, miniProfile.harvestPart + ' · ' + p.days + ' days')));
                   })),
@@ -11751,7 +12357,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                           h('div', { className: 'flex items-center justify-between gap-2' },
                             h('div', { className: 'text-[0.6875rem] font-black text-slate-800' }, (neighbor ? neighbor.emoji + ' ' + neighbor.label : otherKey)),
                             h('span', { className: 'text-[0.5625rem] font-black ' + (helpful ? 'text-emerald-700' : 'text-rose-700') }, helpful ? 'HELPFUL +' + link.bonus : 'CONFLICT ' + link.bonus)),
-                          h('div', { className: 'mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100', role: 'meter', 'aria-label': (helpful ? 'Helpful' : 'Conflicting') + ' relationship strength with ' + (neighbor ? neighbor.label : otherKey), 'aria-valuemin': 0, 'aria-valuemax': 20, 'aria-valuenow': Math.abs(link.bonus) },
+                          h('div', { className: 'mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100', role: 'meter', 'aria-label': __alloT('stem.companionplanting.a11y_rel_strength_aria', '{kind} relationship strength with {neighbor}').replace('{kind}', helpful ? __alloT('stem.companionplanting.a11y_rel_helpful', 'Helpful') : __alloT('stem.companionplanting.a11y_rel_conflicting', 'Conflicting')).replace('{neighbor}', function () { return neighbor ? neighbor.label : otherKey; }), 'aria-valuemin': 0, 'aria-valuemax': 20, 'aria-valuenow': Math.abs(link.bonus) },
                             h('div', { className: 'h-full rounded-full ' + (helpful ? 'bg-emerald-500' : 'bg-rose-500'), style: { width: strength + '%' } })),
                           h('p', { className: 'mt-1.5 text-[0.625rem] leading-relaxed text-slate-600' }, link.desc));
                       })) : h('div', { className: 'mt-2 rounded-lg border border-dashed border-slate-300 bg-white p-3 text-[0.6875rem] text-slate-600' }, 'No modeled pair is listed yet. Use plant family, growth form, water needs, and shade to predict a neighbor, then observe what happens.'),
@@ -11877,8 +12483,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               // fill it. A React key tied to cgMaximized forces a fresh canvas
               // mount on toggle so the ref re-runs and rebinds sizing.
               renderPlantingDock('simulation'),
-              h('div', {
-                'data-community-scene-panel': true,
+              (function () {
+                var gardenScenePanel = h('div', {
                 style: cgMaximized ? {
                   position: 'fixed', inset: 0, zIndex: 9998, background: '#0a0f15',
                   padding: 16, display: 'flex', flexDirection: 'column'
@@ -11945,23 +12551,28 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   if (cvEl._cgCanvasInit) { if (cvEl._cgRequestDraw) cvEl._cgRequestDraw(); return; }
                   cvEl._cgCanvasInit = true;
                   var gctx = cvEl.getContext('2d');
-                  // Adaptive canvas resolution: track CSS size so the maximize
-                  // toggle (which changes CSS height from ~540px to 100vh) gets
-                  // proper internal resolution without blur. Re-applied via
-                  // ResizeObserver below so width/height stay in sync if the
-                  // window resizes too.
-                  var W = cvEl.width = cvEl.offsetWidth * 2;
-                  var H = cvEl.height = Math.max(760, cvEl.offsetHeight * 2);
+                  // Clamped devicePixelRatio + ResizeObserver keeps the isometric
+                  // garden crisp on 1x, 2x, and 2.5x screens without oversampling.
+                  var W = 1280;
+                  var H = 760;
+                  function syncGardenCanvas() {
+                    var scale = cpCanvasDpr();
+                    var cssW = Math.max(320, Math.round(cvEl.clientWidth || cvEl.offsetWidth || 640));
+                    var cssH = Math.max(360, Math.round(cvEl.clientHeight || cvEl.offsetHeight || 420));
+                    W = Math.round(cssW * scale);
+                    H = Math.max(Math.round(380 * scale), Math.round(cssH * scale));
+                    if (cvEl.width !== W || cvEl.height !== H) {
+                      cvEl.width = W;
+                      cvEl.height = H;
+                    }
+                    cvEl._cgDpr = scale;
+                    if (gctx && typeof gctx.setTransform === 'function') gctx.setTransform(1, 0, 0, 1, 0, 0);
+                  }
+                  syncGardenCanvas();
                   var startT = performance.now();
-                  // ResizeObserver: re-sync internal canvas resolution when the
-                  // CSS box changes (maximize toggle, window resize). Reads the
-                  // current offsetWidth/Height so the canvas never blurs from
-                  // CSS stretch. W/H/isoOX are referenced as closure vars in
-                  // drawCG, so reassigning here updates the next frame.
                   if (typeof ResizeObserver !== 'undefined') {
                     var _cgRo = new ResizeObserver(function() {
-                      W = cvEl.width = cvEl.offsetWidth * 2;
-                      H = cvEl.height = Math.max(760, cvEl.offsetHeight * 2);
+                      syncGardenCanvas();
                       // Drawing and hit-testing derive their geometry from the resized canvas.
                       if (cvEl._cgRequestDraw) cvEl._cgRequestDraw();
                     });
@@ -12033,7 +12644,42 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)'
                   }
                 }, cgMaximized ? '✕ Close' : '⛶ Maximize')
-              ),
+              );
+              if (cgMaximized || !window.StemLab || !window.StemLab.StudyStage) return h('div', { 'data-community-scene-panel': true, style: { position: 'relative' } }, gardenScenePanel);
+              var cpHC = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+              var cpCells = cgGrid.map(function (cell, idx) {
+                var p = cell && cell.plantId && CG_PLANTS[cell.plantId];
+                if (!p) return null;
+                return {
+                  row: Math.floor(idx / 4), col: idx % 4, plantId: cell.plantId,
+                  growth: p.isStructure ? 1 : ((cell.growthDay || 0) / Math.max(1, p.days)),
+                  isStructure: !!p.isStructure,
+                  legume: p.family === 'legume' && p.nEffect > 0,
+                  pollinator: !!p.pollinator,
+                  tall: cell.plantId === 'corn' || cell.plantId === 'sunflower' || cell.plantId === 'tomato' || cell.plantId === 'asparagus' || cell.plantId === 'blueberry',
+                  rootCrop: cell.plantId === 'carrot' || cell.plantId === 'radish' || cell.plantId === 'garlic' || cell.plantId === 'potato' || cell.plantId === 'onion',
+                  ready: !p.isStructure && (cell.growthDay || 0) >= p.days && (cell.health || 0) > 20
+                };
+              }).filter(Boolean);
+              var cpSig = [cpCells.map(function (c) { return c.row + ':' + c.col + ':' + c.plantId + ':' + Math.round(c.growth * 10) + ':' + (c.ready ? 1 : 0); }).join(','), Math.round(cgMoisture), Math.round(cgNitrogen), cpHC ? 1 : 0].join('|');
+              var cpCap = cpCells.length + '/16 plots · Moisture ' + Math.round(cgMoisture) + '% · Nitrogen ' + Math.round(cgNitrogen) + ' · drag to orbit underground roots & canopy.';
+              var cpLegend = [
+                { color: cpHC ? '#00ff00' : '#22c55e', label: __alloT('stem.companionplanting.study_leg_canopy', 'Canopy / foliage') },
+                { color: cpHC ? '#ffff00' : '#facc15', label: __alloT('stem.companionplanting.study_leg_pollinator', 'Pollinator bloom / ready') },
+                { color: cpHC ? '#00ffff' : '#38bdf8', label: __alloT('stem.companionplanting.study_leg_moisture', 'Soil moisture zone') },
+                { color: cpHC ? '#ffff00' : '#fbbf24', label: __alloT('stem.companionplanting.study_leg_nodules', 'N-fixing root nodules') }
+              ];
+              return h('div', { 'data-community-scene-panel': true, style: { position: 'relative' } }, h(window.StemLab.StudyStage, {
+                React: React, t: ctx.t, name: 'companionbed', keepWidth: true, compareColumns: 420,
+                cfg: cpBedStudy, height: 'clamp(260px,36vw,380px)', contrast: cpHC,
+                editorLabel: __alloT('stem.companionplanting.study_25d', '2.5D garden'),
+                title: __alloT('stem.companionplanting.study_views', 'Garden cutaway views'),
+                views: [
+                  { label: __alloT('stem.companionplanting.study_3d', '3D bed cutaway'), description: cpCap, caption: cpCap, legend: cpLegend, model: { sig: cpSig, hc: cpHC, moisture: cgMoisture, nitrogen: cgNitrogen, planted: cpCells.length, cells: cpCells } },
+                  { label: __alloT('stem.companionplanting.study_compare', 'Compare'), paired: true, description: cpCap, caption: cpCap, legend: cpLegend, model: { sig: cpSig, hc: cpHC, moisture: cgMoisture, nitrogen: cgNitrogen, planted: cpCells.length, cells: cpCells } }
+                ]
+              }, gardenScenePanel));
+              })(),
 
               // ── Companion interactions preview ──
               plantedCells > 0 && h('section', { className: 'overflow-hidden rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 via-white to-emerald-50 p-3', 'data-community-visitors': true, 'data-focus-stages': 'observe transfer', 'aria-labelledby': 'garden-visitors-title' },
@@ -12058,6 +12704,61 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   { label: 'Open plot', detail: 'Available while planning', dot: 'bg-slate-300', card: 'border-slate-200 bg-white' }
                 ].map(function(item) { return h('div', { key: item.label, className: 'flex items-center gap-2 rounded-xl border p-2 ' + item.card }, h('span', { className: 'h-3 w-3 shrink-0 rounded-full ring-2 ring-white ' + item.dot, 'aria-hidden': true }), h('div', null, h('div', { className: 'text-[0.625rem] font-black text-slate-800' }, item.label), h('div', { className: 'text-[0.5625rem] text-slate-600' }, item.detail))); }))
               ),
+
+              plantedCells > 0 && (function() {
+                var agroPlots = cgGrid.map(function(cell) {
+                  var p = cell && cell.plantId && CG_PLANTS[cell.plantId];
+                  return p && !p.isStructure ? { plantId: cell.plantId, growthFrac: Math.min(1, (cell.growthDay || 0) / Math.max(1, p.days)) } : null;
+                }).filter(Boolean);
+                var micro = CP_AGRO_MODEL.computeCanopyMicroclimate(agroPlots, { organicMatter: cgOrganicMatter });
+                var hollingNow = CP_AGRO_MODEL.stepHollingIPM({ pests: cgPestPop, predators: cgBeneficialPop, day: cgDay }, {});
+                var monoN = CP_AGRO_MODEL.simulateMultiYearSoilN(5, { heavyFeeders: 0.9, legumeShare: 0, mulchShare: 0, compostRate: 0, tillage: 0.7 });
+                var polyN = CP_AGRO_MODEL.simulateMultiYearSoilN(5, { heavyFeeders: 0.4, legumeShare: 0.35, mulchShare: 0.35, compostRate: 0.8, tillage: 0.2 });
+                var agroTab = cg.agroModelTab || 'microclimate';
+                return h('section', { className: 'rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm space-y-3', 'data-cp-agro-panel': agroTab },
+                  h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('div', null,
+                      h('div', { className: 'text-xs font-black uppercase tracking-wider text-emerald-700' }, 'Agroecological Physics & IPM Model'),
+                      h('h3', { id: 'cp-agro-submodel-title', className: 'text-sm font-black text-slate-900' }, 'Canopy PAR Shading, Multi-Year Soil-N & Holling Type II Predation')
+                    ),
+                    h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-labelledby': 'cp-agro-submodel-title' },
+                      [['microclimate', 'Canopy LAI & PAR'], ['soilpool', '5-Yr Soil-N Pool'], ['holling', 'Holling-II IPM']].map(function(pair) {
+                        var active = agroTab === pair[0];
+                        return h('button', {
+                          key: pair[0],
+                          type: 'button',
+                          'aria-pressed': active,
+                          'data-cp-agro-tab': pair[0],
+                          onClick: function() { cgUpd({ agroModelTab: pair[0] }); },
+                          style: { minHeight: 44 },
+                          className: 'px-3 py-1.5 rounded-xl text-xs font-black border cursor-pointer ' + (active ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100')
+                        }, pair[1]);
+                      })
+                    )
+                  ),
+                  agroTab === 'microclimate' && h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs' },
+                    h('div', { className: 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Total Canopy LAI'), h('div', { className: 'text-base font-black text-emerald-900' }, micro.totalLAI.toFixed(2))),
+                    h('div', { className: 'p-2.5 rounded-xl bg-amber-50 border border-amber-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Understory PAR'), h('div', { className: 'text-base font-black text-amber-900' }, micro.understoryPAR + ' \u00B5mol/m\u00B2s'), h('div', { className: 'text-slate-600' }, Math.round(micro.parTransmittance * 100) + '% of sun')),
+                    h('div', { className: 'p-2.5 rounded-xl bg-sky-50 border border-sky-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Soil Evaporation'), h('div', { className: 'text-base font-black text-sky-900' }, micro.soilEvapMm.toFixed(2) + ' mm/d'), h('div', { className: 'text-slate-600' }, '-' + micro.waterSavedPct.toFixed(0) + '% vs bare')),
+                    h('div', { className: 'p-2.5 rounded-xl bg-lime-50 border border-lime-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Living-Mulch LAI'), h('div', { className: 'text-base font-black text-lime-900' }, micro.mulchLAI.toFixed(2)))
+                  ),
+                  agroTab === 'soilpool' && h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs' },
+                    h('div', { className: 'p-3 rounded-xl bg-rose-50 border border-rose-200' },
+                      h('div', { className: 'font-black text-rose-900' }, 'Corn Monoculture (Year 5)'),
+                      h('div', { className: 'mt-1 text-slate-700' }, 'Mineral N: ' + monoN[5].mineralN + ' kg/ha \u00B7 SOM: ' + monoN[5].totalOM + '% \u00B7 Yield index: ' + Math.round(monoN[5].yieldFactor * 100) + '%')
+                    ),
+                    h('div', { className: 'p-3 rounded-xl bg-emerald-50 border border-emerald-200' },
+                      h('div', { className: 'font-black text-emerald-900' }, 'Legume Fixation + Compost (Year 5)'),
+                      h('div', { className: 'mt-1 text-slate-700' }, 'Mineral N: ' + polyN[5].mineralN + ' kg/ha \u00B7 SOM: ' + polyN[5].totalOM + '% \u00B7 Yield index: ' + Math.round(polyN[5].yieldFactor * 100) + '%')
+                    )
+                  ),
+                  agroTab === 'holling' && h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs' },
+                    h('div', { className: 'p-2.5 rounded-xl bg-indigo-50 border border-indigo-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Per-Predator Intake f(N)'), h('div', { className: 'text-base font-black text-indigo-900' }, hollingNow.perPredatorRate.toFixed(2) + ' / day'), h('div', { className: 'text-slate-600' }, 'Ceiling 1/h = ' + hollingNow.maxPerPredatorRate.toFixed(2))),
+                    h('div', { className: 'p-2.5 rounded-xl bg-violet-50 border border-violet-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Predator Satiation'), h('div', { className: 'text-base font-black text-violet-900' }, hollingNow.satiationPct.toFixed(1) + '%')),
+                    h('div', { className: 'p-2.5 rounded-xl bg-slate-50 border border-slate-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Next-Day Projected Pests'), h('div', { className: 'text-base font-black text-slate-900' }, hollingNow.pests.toFixed(1) + ' units'))
+                  )
+                );
+              })(),
 
               plantedCells > 0 && h('section', { className: 'overflow-hidden rounded-2xl border border-emerald-800 bg-emerald-950 text-white shadow-lg', 'data-community-garden-layers': true, 'data-focus-stages': 'design observe transfer', 'aria-labelledby': 'community-garden-layers-title' },
                 h('div', { className: 'grid gap-3 border-b border-white/10 bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-950 p-4 md:grid-cols-[minmax(0,1fr)_auto]' },
@@ -12133,7 +12834,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   ),
                   h('div', { className: 'min-w-[150px] rounded-xl border border-white/10 bg-white/10 p-2 text-center', 'data-protocol-progress': inquiryProtocolProgress },
                     h('div', { className: 'text-xl font-black text-orange-200' }, inquiryProtocolProgress + '%'),
-                    h('div', { className: 'text-xs font-black uppercase tracking-wide text-white/60' }, inquiryProtocolCompleteCount + ' of 4 ready'),
+                    h('div', { className: 'text-xs font-black uppercase tracking-wide text-slate-200' }, inquiryProtocolCompleteCount + ' of 4 ready'),
                     h('div', { className: 'mt-1 h-2 overflow-hidden rounded-full bg-black/30', role: 'progressbar', 'aria-label': __alloT('stem.companionplanting.a11y_experiment_protocol_setup_progress', 'Experiment protocol setup progress'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': inquiryProtocolProgress }, h('div', { className: 'h-full rounded-full bg-gradient-to-r from-orange-300 to-lime-300', style: { width: inquiryProtocolProgress + '%' } }))
                   )
                 ),
@@ -12408,7 +13109,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                           h('span', null, (aP ? aP.emoji : '') + ' + ' + (bP ? bP.emoji : '')),
                           h('span', { className: 'font-bold text-emerald-700' }, '+' + g.comp.bonus + '%'),
                           h('span', { className: 'text-slate-600 truncate' }, g.comp.desc),
-                          g.active && h('span', { className: 'text-emerald-500 ml-auto flex-shrink-0' }, __alloT('stem.companionplanting.active', '✓ Active')));
+                          g.active && h('span', { className: 'text-emerald-800 ml-auto flex-shrink-0' }, __alloT('stem.companionplanting.active', '✓ Active')));
                       }))),
                   enemies.length > 0 && h('div', null,
                     h('div', { className: 'text-[0.6875rem] font-bold text-red-600 mb-1' }, '⚠️ Keep Apart (' + enemies.length + ')'),
@@ -12417,9 +13118,9 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                         var aP = CG_PLANTS[g.comp.a]; var bP = CG_PLANTS[g.comp.b];
                         return h('div', { key: i, className: 'flex items-center gap-1.5 text-[0.6875rem] px-2 py-0.5 rounded ' + (g.active ? 'bg-red-50' : 'bg-slate-50') },
                           h('span', null, (aP ? aP.emoji : '') + ' ✕ ' + (bP ? bP.emoji : '')),
-                          h('span', { className: 'font-bold text-red-500' }, g.comp.bonus + '%'),
+                          h('span', { className: 'font-bold text-red-700' }, g.comp.bonus + '%'),
                           h('span', { className: 'text-slate-600 truncate' }, g.comp.desc),
-                          g.active && h('span', { className: 'text-red-500 ml-auto flex-shrink-0' }, __alloT('stem.companionplanting.active_2', '⚠️ Active!')));
+                          g.active && h('span', { className: 'text-red-700 ml-auto flex-shrink-0' }, __alloT('stem.companionplanting.active_2', '⚠️ Active!')));
                       }))));
               })(),
 
@@ -12481,7 +13182,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                 h('div', { className: 'm-4 mt-0 grid gap-3 rounded-xl border border-white/10 bg-black/15 p-3 md:grid-cols-[minmax(0,1fr)_auto]' },
                   h('div', { className: 'flex items-start gap-2' }, h('span', { className: 'text-lg', 'aria-hidden': true }, planReadinessProgress >= 100 ? '\u2728' : '\uD83D\uDCA1'), h('div', null, h('div', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-lime-200' }, planReadinessProgress >= 100 ? 'Blueprint ready' : 'Best next move'), h('p', { className: 'mt-0.5 text-[0.6875rem] leading-relaxed text-white' }, planNextSuggestion))),
                   h('div', { className: 'flex flex-wrap items-center gap-2' },
-                    h('button', { type: 'button', onClick: cgStartGrowing, disabled: plantedCells === 0, className: 'min-h-[44px] rounded-xl px-4 py-2 text-sm font-black transition-all motion-reduce:transition-none ' + (plantedCells ? 'bg-lime-300 text-emerald-950 shadow-sm hover:-translate-y-0.5 hover:bg-lime-200' : 'cursor-not-allowed bg-white/10 text-white/40') }, plantedCells ? 'Start Growing - ' + plantedCells + ' plots' : 'Plant a crop to begin'),
+                    h('button', { type: 'button', onClick: cgStartGrowing, disabled: plantedCells === 0, className: 'min-h-[44px] rounded-xl px-4 py-2 text-sm font-black transition-all motion-reduce:transition-none ' + (plantedCells ? 'bg-lime-300 text-emerald-950 shadow-sm hover:-translate-y-0.5 hover:bg-lime-200' : 'cursor-not-allowed bg-white/10 text-slate-200') }, plantedCells ? 'Start Growing - ' + plantedCells + ' plots' : 'Plant a crop to begin'),
                     !cg.confirmClear && h('button', { type: 'button', onClick: function() { cgUpd({ confirmClear: true }); }, disabled: plantedCells === 0, className: 'min-h-[44px] rounded-xl bg-white/10 px-3 py-2 text-[0.6875rem] font-black text-white ring-1 ring-white/15 hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40' }, 'Clear garden'),
                     cg.confirmClear && h('div', { className: 'flex flex-wrap items-center gap-2 rounded-xl border border-rose-300/30 bg-rose-400/15 p-2' }, h('span', { className: 'px-1 text-[0.625rem] font-bold text-rose-100' }, 'Remove all plots?'), h('button', { type: 'button', onClick: function() { cgUpd({ progressReset: true, experimentBench: null, experimentHistory: [], experimentStatus: '', showExperimentBench: false, grid: cgGrid.map(function() { return { plantId: null, growthDay: 0, health: 100, watered: false, pests: 0 }; }), day: 0, score: 0, nitrogen: 50, phosphorus: 40, potassium: 45, pH: 6.5, organicMatter: 3.0, moisture: 60, budget: 50.00, revenue: 0, expenses: 0, pestPop: 0, beneficialPop: 5, year: 1, totalHarvested: 0, phase: 'plan', selectedPlant: null, plantingTarget: null, placementPreview: null, plantingPrediction: null, comparisonRequest: null, plantingClaim: null, inquiryReasoning: null, inquiryConfidence: null, inquiryNextStep: null, inquiryObservations: [], inquiryHistory: [], journal: [], seenReflections: {}, observedVisitors: [], achievements: [], seasonHistory: [], harvestBatches: [], lastHarvestBatch: null, fieldChecklist: {}, lastPlacement: null, relationshipFocus: null, activeChallenge: null, confirmClear: false, soilHistory: [], lastDayReport: null, lastCareAction: null, eventLog: [], progressTrail: [], resumeCheckpoint: null, resumeAcknowledged: false, progressExportStatus: '', showProgressSummary: false, lastFeedback: { icon: '\u21BA', title: __alloT('stem.companionplanting.a11y_garden_cleared', 'Garden cleared'), detail: 'All 16 plots are ready for a new plan.', tone: 'info' } }); }, className: 'rounded-lg bg-rose-600 px-2.5 py-1.5 text-[0.625rem] font-black text-white' }, 'Yes, clear'), h('button', { type: 'button', onClick: function() { cgUpd({ confirmClear: false }); }, className: 'rounded-lg bg-white px-2.5 py-1.5 text-[0.625rem] font-black text-slate-700' }, 'Cancel'))
                   )
@@ -12495,7 +13196,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   h('button', { type: 'button', onClick: cgWater, disabled: cgMoisture >= 90, title: cgMoisture >= 90 ? __alloT('stem.companionplanting.a11y_soil_is_already_saturated', 'Soil is already saturated') : __alloT('stem.companionplanting.a11y_increase_moisture_by_25_percent', 'Increase moisture by 25 percent'), className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-all motion-reduce:transition-none ' + (cgMoisture >= 90 ? 'cursor-not-allowed border-slate-400 bg-slate-100 text-slate-600' : cgMoisture < 30 ? 'border-blue-600 bg-blue-600 text-white ring-2 ring-blue-200' : 'border-blue-200 bg-blue-50 text-blue-800 hover:-translate-y-0.5 hover:border-blue-400') }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\uD83D\uDCA7'), h('span', { className: 'text-xs font-black' }, 'Water'), h('span', { className: 'text-[0.5625rem]' }, Math.round(cgMoisture) + '% moisture')),
                   h('button', { type: 'button', onClick: cgWeed, className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border border-green-200 bg-green-50 px-3 py-2 text-left text-green-800 transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:border-green-400' }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\uD83E\uDDF9'), h('span', { className: 'text-xs font-black' }, 'Weed'), h('span', { className: 'text-[0.5625rem]' }, Math.round(cgPestPop) + ' pest pressure')),
                   h('button', { type: 'button', onClick: function() { cgStageSoilTrial('compost'); }, className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-left text-amber-800 transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:border-amber-400' }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\u267B\uFE0F'), h('span', { className: 'text-xs font-black' }, 'Preview compost'), h('span', { className: 'text-[0.5625rem]' }, 'Predict soil change')),
-                  h('button', { type: 'button', onClick: cgHarvest, disabled: readyCells === 0, 'aria-label': readyCells ? 'Harvest ' + readyCells + ' ready crops' : 'No crops ready to harvest', className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-all motion-reduce:transition-none ' + (readyCells ? 'border-yellow-400 bg-yellow-300 text-yellow-950 ring-2 ring-yellow-100 hover:-translate-y-0.5 hover:bg-yellow-200' : 'cursor-not-allowed border-slate-400 bg-slate-100 text-slate-600') }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\uD83C\uDF3E'), h('span', { className: 'text-xs font-black' }, readyCells ? 'Harvest ' + readyCells : 'Harvest'), h('span', { className: 'text-[0.5625rem]' }, readyCells ? 'Collect crops' : 'Nothing ready')),
+                  h('button', { type: 'button', onClick: cgHarvest, disabled: readyCells === 0, 'aria-label': readyCells ? __alloT('stem.companionplanting.a11y_harvest_crops_aria', 'Harvest {count} ready crops').replace('{count}', readyCells) : __alloT('stem.companionplanting.a11y_no_crops_harvest', 'No crops ready to harvest'), className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-all motion-reduce:transition-none ' + (readyCells ? 'border-yellow-400 bg-yellow-300 text-yellow-950 ring-2 ring-yellow-100 hover:-translate-y-0.5 hover:bg-yellow-200' : 'cursor-not-allowed border-slate-400 bg-slate-100 text-slate-600') }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\uD83C\uDF3E'), h('span', { className: 'text-xs font-black' }, readyCells ? 'Harvest ' + readyCells : 'Harvest'), h('span', { className: 'text-[0.5625rem]' }, readyCells ? 'Collect crops' : 'Nothing ready')),
                   h('button', { type: 'button', onClick: function() { cgUpd({ phase: 'plan', showAdvanceReview: false, lastFeedback: { icon: '\u270F', title: __alloT('stem.companionplanting.a11y_planning_mode', 'Planning mode'), detail: 'Select a crop to add it, or clear a planted plot before redesigning.', tone: 'info' } }); }, className: 'flex min-h-[68px] flex-col items-start justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-slate-700 transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:border-slate-400' }, h('span', { className: 'text-lg', 'aria-hidden': true }, '\u270F\uFE0F'), h('span', { className: 'text-xs font-black' }, 'Edit Garden'), h('span', { className: 'text-xs opacity-75' }, 'Move or add plants'))
                 ),
                 cgShowAdvanceReview && h('div', { id: 'community-day-briefing', tabIndex: -1, role: 'region', 'aria-labelledby': 'community-day-briefing-title', className: 'mx-3 mb-3 overflow-hidden rounded-2xl border border-sky-300 bg-slate-950 text-white shadow-lg focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sky-400 sm:mx-4 sm:mb-4', 'data-community-day-briefing': true },
@@ -12560,7 +13261,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                       h('span', null, 'Spent: $' + cgExpenses.toFixed(2)),
                       h('span', null, 'Earned: $' + cgRevenue.toFixed(2))
                     ),
-                    (cgRevenue - cgExpenses) !== 0 && h('div', { className: 'text-xs font-bold mt-0.5 ' + ((cgRevenue - cgExpenses) >= 0 ? 'text-green-500' : 'text-red-500') },
+                    (cgRevenue - cgExpenses) !== 0 && h('div', { className: 'text-xs font-bold mt-0.5 ' + ((cgRevenue - cgExpenses) >= 0 ? 'text-green-700' : 'text-red-700') },
                       (cgRevenue - cgExpenses) >= 0 ? '\u2B06 Profit: $' + (cgRevenue - cgExpenses).toFixed(2) : '\u2B07 Loss: $' + Math.abs(cgRevenue - cgExpenses).toFixed(2))
                   ),
                   // Pest ecosystem
@@ -12649,7 +13350,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                         visibleSoilPHCropRanges.length ? h('div', { className: 'mt-3 grid gap-2', role: 'list', 'aria-label': __alloT('stem.companionplanting.a11y_ideal_ph_ranges_for_planted_crops', 'Ideal pH ranges for planted crops') }, visibleSoilPHCropRanges.map(function(rangeRow) {
                           return h('article', { key: rangeRow.id, className: 'rounded-lg border border-slate-200 bg-white p-2.5', role: 'listitem', 'data-soil-crop-ph-range': rangeRow.id, 'data-soil-crop-ph-status': rangeRow.status },
                             h('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, h('span', { className: 'text-xs font-black text-slate-900' }, rangeRow.icon + ' ' + rangeRow.label), h('span', { className: 'text-xs font-bold text-slate-600' }, 'Ideal ' + rangeRow.low.toFixed(1) + '-' + rangeRow.high.toFixed(1)), h('span', { className: 'rounded-full px-2 py-1 text-xs font-black ' + (rangeRow.status === 'in-range' ? 'bg-emerald-100 text-emerald-800' : rangeRow.status === 'too-acidic' ? 'bg-rose-100 text-rose-800' : 'bg-violet-100 text-violet-900') }, rangeRow.statusLabel)),
-                            h('div', { className: 'relative mt-2 h-3 rounded-full bg-gradient-to-r from-rose-100 via-slate-100 to-violet-100 ring-1 ring-slate-200', role: 'img', 'aria-label': rangeRow.label + ' ideal pH ' + rangeRow.low.toFixed(1) + ' to ' + rangeRow.high.toFixed(1) + '. Current garden pH ' + cgPH.toFixed(1) + ' is ' + rangeRow.statusLabel.toLowerCase() + '.' }, h('span', { className: 'absolute inset-y-0 rounded-full bg-emerald-500 ring-1 ring-emerald-700', style: { left: rangeRow.bandLeft + '%', width: rangeRow.bandWidth + '%' }, 'aria-hidden': true }), h('span', { className: 'absolute -top-1 h-5 w-1 rounded bg-slate-950 ring-1 ring-white', style: { left: 'calc(' + soilPHMarkerPercent + '% - 2px)' }, 'aria-hidden': true }))
+                            h('div', { className: 'relative mt-2 h-3 rounded-full bg-gradient-to-r from-rose-100 via-slate-100 to-violet-100 ring-1 ring-slate-200', role: 'img', 'aria-label': __alloT('stem.companionplanting.a11y_ph_range_aria', '{label} ideal pH {low} to {high}. Current garden pH {current} is {status}.').replace('{label}', function () { return rangeRow.label; }).replace('{low}', rangeRow.low.toFixed(1)).replace('{high}', rangeRow.high.toFixed(1)).replace('{current}', cgPH.toFixed(1)).replace('{status}', function () { return rangeRow.statusLabel.toLowerCase(); }) }, h('span', { className: 'absolute inset-y-0 rounded-full bg-emerald-500 ring-1 ring-emerald-700', style: { left: rangeRow.bandLeft + '%', width: rangeRow.bandWidth + '%' }, 'aria-hidden': true }), h('span', { className: 'absolute -top-1 h-5 w-1 rounded bg-slate-950 ring-1 ring-white', style: { left: 'calc(' + soilPHMarkerPercent + '% - 2px)' }, 'aria-hidden': true }))
                           );
                         })) : h('p', { className: 'mt-3 rounded-lg border border-dashed border-slate-300 bg-white p-3 text-xs font-semibold text-slate-600', role: 'status' }, 'Plant a crop to compare its ideal pH band with the garden marker.'),
                         hiddenSoilPHCropRangeCount > 0 && h('p', { className: 'mt-2 text-xs font-semibold text-slate-600' }, '+' + hiddenSoilPHCropRangeCount + ' additional planted crop type' + (hiddenSoilPHCropRangeCount === 1 ? '' : 's') + ' included in the status count above.'),
@@ -12737,7 +13438,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                           h('span', { className: 'rounded bg-white px-2 py-1 text-slate-700 shadow-sm' }, 'Zero'),
                           h('span', { className: 'text-emerald-800' }, 'Addition / rebuilding \u2192')
                         ),
-                        soilContributionRows.length ? h('div', { className: 'mt-3 grid gap-2', role: 'list', 'aria-label': activeSoilChemistryPathway.label + ' next-day contributors' },
+                        soilContributionRows.length ? h('div', { className: 'mt-3 grid gap-2', role: 'list', 'aria-label': __alloT('stem.companionplanting.a11y_next_day_contributors', '{label} next-day contributors').replace('{label}', activeSoilChemistryPathway.label) },
                           soilContributionRows.map(function(row) {
                             var signedContribution = (row.delta > 0 ? '+' : '') + row.delta + soilContributionUnit;
                             var contributionWidth = Math.min(48, Math.abs(row.delta) / soilContributionMax * 48);
@@ -12847,7 +13548,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                           h('div', { className: 'text-xs font-black uppercase tracking-wide text-violet-800' }, 'Forecast check · Day ' + soilHistoryCheckpoint.day),
                           h('div', { className: 'mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center' },
                             h('div', null, h('div', { className: 'text-xs font-black uppercase tracking-wide text-violet-700' }, 'Predicted'), h('div', { className: 'text-sm font-black text-violet-950' }, soilHistoryCheckpoint.displayForecast + activeSoilHistoryMetric.unit)),
-                            h('span', { className: 'text-violet-500', 'aria-hidden': true }, '→'),
+                            h('span', { className: 'text-violet-700', 'aria-hidden': true }, '→'),
                             h('div', null, h('div', { className: 'text-xs font-black uppercase tracking-wide text-violet-700' }, 'Observed'), h('div', { className: 'text-sm font-black text-violet-950' }, soilHistoryCheckpoint.displayActual + activeSoilHistoryMetric.unit))
                           ),
                           h('p', { className: 'mt-1 text-xs font-semibold leading-relaxed text-violet-950' }, soilHistoryCheckpoint.differenceLabel + (soilHistoryLatestContext ? ' · ' + soilHistoryLatestContext : '')),
@@ -12981,7 +13682,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               React.createElement('div', { className: 'cp-hero-deck' },
                 React.createElement('div', { className: 'flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between' },
                   React.createElement('div', { className: 'flex items-center gap-3 min-w-0' },
-                    React.createElement('button', { type: 'button', onClick: function () { setStemLabTool(null); }, className: 'min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-emerald-100 hover:bg-white/10 transition-colors motion-reduce:transition-none focus:ring-2 focus:ring-emerald-300 focus:outline-none', 'aria-label': __alloT('stem.companionplanting.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: 'text-emerald-100' })),
+                    (!(ctx && ctx.hostOwnsBack) ? (React.createElement('button', { type: 'button', onClick: function () { setStemLabTool(null); }, className: 'min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-emerald-100 hover:bg-white/10 transition-colors motion-reduce:transition-none focus:ring-2 focus:ring-emerald-300 focus:outline-none', 'aria-label': __alloT('stem.companionplanting.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: 'text-emerald-100' }))) : null),
                     renderAgroEmblem(),
                     React.createElement('div', { className: 'min-w-0' },
                       React.createElement('div', { className: 'flex flex-wrap items-center gap-2' },
@@ -13004,7 +13705,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
           // Planting buttons and care actions now sit in the season lab, beside the picture they change.
           var cpSeedRow = (phase === 'plant' && React.createElement("div", { className: "flex items-center gap-3 flex-wrap" },
 
-                React.createElement("div", { className: "flex items-center gap-2 bg-white rounded-xl border border-slate-500 p-2" },
+                React.createElement("div", { className: "flex flex-wrap max-w-full min-w-0 items-center gap-2 bg-white rounded-xl border border-slate-500 p-2" },
 
                   React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 uppercase px-1" }, "Plant:"),
 
@@ -13135,7 +13836,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                     var pct = onCooldown ? Math.min(100, Math.round(((cd - day) / 5) * 100)) : 0;
 
-                    return React.createElement("button", { type: 'button', "aria-label": action.label + " garden action",
+                    return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.companionplanting.a11y_garden_action', '{label} garden action').replace('{label}', action.label),
 
                       key: action.id,
 
@@ -13212,13 +13913,13 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                 React.createElement("div", { className: "flex items-center gap-3 min-w-0" },
 
-                  React.createElement("button", { type: 'button',
+                  (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button',
 
                     onClick: function () { setStemLabTool(null); },
 
                     className: "min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-emerald-100 hover:bg-white/10 transition-colors motion-reduce:transition-none focus:ring-2 focus:ring-emerald-300 focus:outline-none", "aria-label": __alloT('stem.companionplanting.back_to_tools_2', "Back to tools")
 
-                  }, React.createElement(ArrowLeft, { size: 18, className: "text-emerald-100" })),
+                  }, React.createElement(ArrowLeft, { size: 18, className: "text-emerald-100" }))) : null),
 
                   renderAgroEmblem(),
 
@@ -13312,32 +14013,47 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
               // One-click Agroecology Starter Presets (hidden/disabled when quiz or teacher lock active)
               !cpLocked && React.createElement("div", { className: "cp-starter-bar", role: "group", "aria-label": __alloT('stem.companionplanting.quick_presets_label', 'Quick agroecology starter presets') },
-                React.createElement("span", { className: "cp-starter-label" }, __alloT('stem.companionplanting.quick_start', 'Quick launch:')),
-                React.createElement("button", {
-                  type: "button", className: "cp-starter-chip",
-                  "aria-pressed": (cornPlanted && beansPlanted && squashPlanted) ? "true" : "false",
-                  onClick: function () { updMany({ phase: 'plant', cornPlanted: true, beansPlanted: true, squashPlanted: true, gardenWorkspace: 'operate' }); }
-                }, "\uD83C\uDF3D " + __alloT('stem.companionplanting.preset_full_trio', "Plant Full Milpa Trio")),
-                React.createElement("button", {
-                  type: "button", className: "cp-starter-chip",
-                  "aria-pressed": compareMode ? "true" : "false",
-                  onClick: function () { updMany({ gardenWorkspace: 'operate', compareMode: true }); }
-                }, "\uD83D\uDD2C " + __alloT('stem.companionplanting.preset_poly_vs_mono', "Polyculture vs Mono")),
-                React.createElement("button", {
-                  type: "button", className: "cp-starter-chip",
-                  "aria-pressed": showSoilDetail ? "true" : "false",
-                  onClick: function () { updMany({ gardenWorkspace: 'operate', showSoilDetail: true }); }
-                }, "\uD83E\uDDEA " + __alloT('stem.companionplanting.preset_soil_lab', "Soil Nitrogen Lab")),
-                React.createElement("button", {
-                  type: "button", className: "cp-starter-chip",
-                  "aria-pressed": "false",
-                  onClick: function () { upd('gardenMode', 'community'); }
-                }, "\uD83C\uDFE1 " + __alloT('stem.companionplanting.preset_community_4x4', "4\u00D74 Community Plot"))
+                React.createElement("details", { "data-cp-quick-launch": "true", style: { width: "100%" } },
+                  React.createElement("summary", { className: "cp-starter-label", style: { cursor: "pointer", listStylePosition: "inside" } }, __alloT('stem.companionplanting.quick_start', 'Quick launch:') + " (4)"),
+                  React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 8 } },
+                    React.createElement("button", {
+                      type: "button", className: "cp-starter-chip",
+                      "aria-pressed": (cornPlanted && beansPlanted && squashPlanted) ? "true" : "false",
+                      onClick: function () { updMany({ phase: 'plant', cornPlanted: true, beansPlanted: true, squashPlanted: true, gardenWorkspace: 'operate' }); }
+                    }, "\uD83C\uDF3D " + __alloT('stem.companionplanting.preset_full_trio', "Plant Full Milpa Trio")),
+                    React.createElement("button", {
+                      type: "button", className: "cp-starter-chip",
+                      "aria-pressed": compareMode ? "true" : "false",
+                      onClick: function () { updMany({ gardenWorkspace: 'operate', compareMode: true }); }
+                    }, "\uD83D\uDD2C " + __alloT('stem.companionplanting.preset_poly_vs_mono', "Polyculture vs Mono")),
+                    React.createElement("button", {
+                      type: "button", className: "cp-starter-chip",
+                      "aria-pressed": showSoilDetail ? "true" : "false",
+                      onClick: function () { updMany({ gardenWorkspace: 'operate', showSoilDetail: true }); }
+                    }, "\uD83E\uDDEA " + __alloT('stem.companionplanting.preset_soil_lab', "Soil Nitrogen Lab")),
+                    React.createElement("button", {
+                      type: "button", className: "cp-starter-chip",
+                      "aria-pressed": "false",
+                      onClick: function () { upd('gardenMode', 'community'); }
+                    }, "\uD83C\uDFE1 " + __alloT('stem.companionplanting.preset_community_4x4', "4\u00D74 Community Plot"))
+                  )
+                )
               )
 
             ),
 
-
+            React.createElement(CompanionPlantingCvdBar, {
+              React: React,
+              initial: !!(d && d._cvdPalette),
+              onToggle: function(next) {
+                upd('_cvdPalette', next);
+                if (typeof ctx.announceToSR === 'function') {
+                  ctx.announceToSR(next
+                    ? 'Okabe-Ito colorblind-safe companion guild, benefit, and conflict icon cues enabled.'
+                    : 'Standard Companion Planting palette restored.');
+                }
+              }
+            }),
 
             // ── Cultural Context Panel ──
 
@@ -13436,13 +14152,27 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     )
                   ),
                   React.createElement("div", { className: "grid grid-cols-2 gap-2 lg:grid-cols-1", role: "tablist", "aria-label": __alloT('stem.companionplanting.a11y_garden_workspaces', 'Garden workspaces'), "data-companion-workspaces": true },
-                    workspaceTabs.map(function(tab) {
+                    workspaceTabs.map(function(tab, tabIdx) {
                       var active = gardenWorkspace === tab.id;
                       return React.createElement("button", { type: 'button',
                         key: tab.id,
                         role: "tab",
                         "aria-selected": active,
+                        tabIndex: active ? 0 : -1,
                         onClick: function() { upd('gardenWorkspace', tab.id); },
+                        onKeyDown: function(e) {
+                          var nextIdx = tabIdx;
+                          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (tabIdx + 1) % workspaceTabs.length;
+                          else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (tabIdx - 1 + workspaceTabs.length) % workspaceTabs.length;
+                          else if (e.key === 'Home') nextIdx = 0;
+                          else if (e.key === 'End') nextIdx = workspaceTabs.length - 1;
+                          else return;
+                          e.preventDefault();
+                          upd('gardenWorkspace', workspaceTabs[nextIdx].id);
+                          var list = e.currentTarget && e.currentTarget.parentElement;
+                          var btns = list ? list.querySelectorAll('[role="tab"]') : null;
+                          if (btns && btns[nextIdx] && btns[nextIdx].focus) btns[nextIdx].focus();
+                        },
                         className: "rounded-lg border p-3 text-left transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-sm " + (active ? 'text-slate-900 shadow-sm ring-1 ring-white' : 'text-slate-700'),
                         style: { borderColor: active ? tab.accent : tab.border, background: active ? tab.soft : '#ffffff' }
                       },
@@ -13712,7 +14442,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                 React.createElement("h4", { className: "text-sm font-bold text-indigo-900 flex items-center gap-2" }, eventPopup.emoji + ' ' + eventPopup.title),
 
-                React.createElement("button", { type: 'button', onClick: function () { upd('eventPopup', null); },
+                React.createElement("button", { type: 'button', 'aria-label': __alloT('stem.companionplanting.a11y_close_event_popup', 'Close event popup'), onClick: function () { upd('eventPopup', null); },
 
                   className: "transition-colors motion-reduce:transition-none text-indigo-400 hover:text-indigo-700 text-lg font-bold"
 
@@ -14470,7 +15200,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                         className: "w-full text-left p-2.5 rounded-xl border-2 text-xs transition-all motion-reduce:transition-none " + cls,
                         disabled: answered
                       },
-                        React.createElement("span", { className: "font-bold mr-1 " + (answered && isRight ? 'text-green-600' : answered && isSelected ? 'text-red-500' : 'text-slate-700') }, String.fromCharCode(65 + oi) + '.'),
+                        React.createElement("span", { className: "font-bold mr-1 " + (answered && isRight ? 'text-green-700' : answered && isSelected ? 'text-red-700' : 'text-slate-700') }, String.fromCharCode(65 + oi) + '.'),
                         React.createElement("span", { className: answered && isRight ? 'text-green-700' : answered && isSelected && !isRight ? 'text-red-600' : 'text-slate-700' }, ' ' + opt)
                       );
                     })
@@ -14761,7 +15491,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                           React.createElement("span", { className: "text-lg", 'aria-hidden': true }, pair.icon2),
                           React.createElement("span", { className: "text-[0.75rem] font-bold text-slate-800" }, pair.plant1 + ' + ' + pair.plant2 + (pair.type === 'enemy' ? ' (said to clash)' : ''))
                         ),
-                        hidden ? React.createElement("div", { role: 'group', 'aria-label': 'Guess the evidence for ' + pair.plant1 + ' and ' + pair.plant2, className: "mt-1 flex flex-wrap gap-1" },
+                        hidden ? React.createElement("div", { role: 'group', 'aria-label': __alloT('stem.companionplanting.a11y_guess_pair_evidence', 'Guess the evidence for {plant1} and {plant2}').replace('{plant1}', pair.plant1).replace('{plant2}', pair.plant2), className: "mt-1 flex flex-wrap gap-1" },
                           ['tested', 'mixed', 'tradition'].map(function(level) {
                             return React.createElement("button", { type: 'button', key: level, 'data-pair-guess': level,
                               onClick: function() {

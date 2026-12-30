@@ -1,6 +1,7 @@
 // Word Sounds "Present to class" looks (2026-11-07): theme presets, custom colours, font,
 // optional text transitions, and the counting boards' "N+" choice.
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import {
   SOURCE_PATH, loadModal, mount, unmountAll, presentButton, presenter, click, settle, key, buttonNamed, wait, fullscreenGrants, makeHatItem, act,
@@ -30,7 +31,7 @@ const setColor = (input, value) => act(async () => {
 // The pure helpers, lifted from the module the way the app evaluates them.
 const core = new Function(readFileSync('word_sounds_core.js', 'utf8') + '\nreturn createWordSoundsCore();')();
 const lifted = new Function('WS_CORE', 'React', 'window', 'document',
-  SOURCE.slice(SOURCE.indexOf('    const WS_PRESENT_ACTIVITIES ='), SOURCE.indexOf('    const wsPresentKeyAction =')) +
+  sliceBetween(SOURCE, '    const WS_PRESENT_ACTIVITIES =', '    const wsPresentKeyAction =') +
   '\nreturn { wsPresentItems, WS_PRESENT_THEMES, wsPresentCustomTheme, wsPresentContrast };')(core, {}, globalThis.window, globalThis.document);
 
 beforeAll(() => { loadModal(); });

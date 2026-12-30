@@ -20,11 +20,72 @@
   var STRUCTURES = ['reef_star', 'reef_ball', 'coral_tree_nursery'];
   var GROUPS = ['fish', 'reptile', 'invertebrate', 'coral', 'structure'];
   var HABITS = ['school', 'solitary', 'pair', 'sessile', 'bottom', 'crevice', 'hover'];
-  var DECOR_H = { finger: 0.45, antler: 0.5, corym: 0.42, table: 0.42, massive: 0.42, brain: 0.4, plate: 0.47, encrust: 0.1, soft: 0.45, fan: 0.85, sponge: 0.42, algae: 0.34, deadstand: 0.36, rubble: 0.06, rock: 0.3 };
+  var DECOR_H = { finger: 0.45, antler: 0.5, corym: 0.42, table: 0.42, massive: 0.42, brain: 0.4, plate: 0.47, encrust: 0.1, soft: 0.45, fan: 0.85, sponge: 0.42, algae: 0.34, bloom: 0.34, bloomtall: 0.5, deadstand: 0.36, rubble: 0.06, rock: 0.3 };
   var warnings = [];
 
   function ownProp(obj, k) { return Object.prototype.hasOwnProperty.call(obj, k) ? obj[k] : undefined; }
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+  var ZONE_LABELS = {
+    anemone: 'anemone patch', flat: 'reef flat', slope: 'reef slope', bommie: 'coral bommie',
+    bommieSide: 'coral bommie ledge', bommieAbove: 'upper coral bommie', sand: 'sand apron',
+    channel: 'sand channel', reef: 'reef pavement', garden: 'coral garden', crest: 'reef crest',
+    rockShoulder: 'limestone shoulder', shadedShoulder: 'shaded overhang', rubble: 'rubble patch',
+    rubbleEdge: 'rubble edge'
+  };
+  function formatSpeciesLabel(id) {
+    return String(id || 'organism').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function formatZoneLabel(zoneKey) {
+    return ownProp(ZONE_LABELS, zoneKey) || String(zoneKey || 'reef').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+  }
+  function ensureReef3DExploreA11yCss(doc) {
+    var d = doc || (global && global.document) || (typeof document !== 'undefined' ? document : null);
+    if (!d || !d.head || typeof d.getElementById !== 'function' || d.getElementById('allo-reef3d-explore-w24-a11y-css')) return;
+    var st = d.createElement('style');
+    st.id = 'allo-reef3d-explore-w24-a11y-css';
+    st.textContent = [
+      'canvas[data-reef3d-explore-canvas]:focus-visible, [data-reef3d-explore-canvas]:focus-visible, .reef-3d-explore-canvas:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) {',
+      '  [data-reef3d-explore-canvas], [data-reef3d-explore-canvas] *, .reef-3d-explore-canvas {',
+      '    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;',
+      '  }',
+      '}',
+      '@media (forced-colors: active) {',
+      '  canvas[data-reef3d-explore-canvas], [data-reef3d-explore-canvas], .reef-3d-explore-canvas { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  canvas[data-reef3d-explore-canvas]:focus-visible, [data-reef3d-explore-canvas]:focus-visible, .reef-3d-explore-canvas:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }',
+      '}'
+    ].join('\n');
+    d.head.appendChild(st);
+  }
+  function ensureExploreLiveRegion(doc) {
+    var d = doc || (global && global.document) || (typeof document !== 'undefined' ? document : null);
+    if (!d || !d.body || typeof d.getElementById !== 'function') return null;
+    var el = d.getElementById('allo-reef3d-explore-status');
+    if (!el) {
+      el = d.createElement('div');
+      el.id = 'allo-reef3d-explore-status';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.setAttribute('aria-atomic', 'true');
+      el.className = 'sr-only';
+      el.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+      d.body.appendChild(el);
+    }
+    return el;
+  }
+  function announceExploreStatus(doc, message) {
+    var text = String(message == null ? '' : message).replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    try {
+      var el = ensureExploreLiveRegion(doc);
+      if (el) { el.textContent = ''; el.textContent = text; }
+    } catch (ignore) {}
+    try {
+      if (global && typeof global.announceToSR === 'function') global.announceToSR(text);
+    } catch (ignore) {}
+  }
+  ensureReef3DExploreA11yCss();
   function smooth(a, b, x) { if (a === b) return x < a ? 0 : 1; var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
   function damp(rate, dt) { return 1 - Math.exp(-rate * dt); }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -227,7 +288,7 @@
     orange_cup_coral: ['coral', 'sessile', 0.075, 1, 60], banded_sea_krait: ['reptile', 'solitary', 1.2, 0, 60],
     bubble_coral: ['coral', 'sessile', 0.25, 0, 40], hammer_coral: ['coral', 'sessile', 0.3, 0, 40], flowerpot_coral: ['coral', 'sessile', 0.22, 2, 18],
     white_spotted_hermit_crab: ['invertebrate', 'bottom', 0.20, 0, 50], longfin_bannerfish: ['fish', 'pair', 0.15, 2, 75],
-    blackfin_barracuda: ['fish', 'school', 0.8, 1, 100, 8, 24], titan_triggerfish: ['fish', 'solitary', 0.6, 1, 50],
+    blackfin_barracuda: ['fish', 'school', 0.8, 1, 100, 14, 46], titan_triggerfish: ['fish', 'solitary', 0.6, 1, 50],
     bluefin_trevally: ['fish', 'solitary', 0.6, 1, 190],
     blacktip_reef_shark: ['fish', 'solitary', 1.3, 0, 75], dusky_farmerfish: ['fish', 'hover', 0.12, 1, 12],
     foxface_rabbitfish: ['fish', 'pair', 0.2, 1, 30], leopard_coral_grouper: ['fish', 'solitary', 0.45, 3, 100],
@@ -264,6 +325,30 @@
     leopard_coral_grouper: 'hover', dash_and_dot_goatfish: 'cuttle', sixbar_wrasse: 'roam',
     ocellated_eagle_ray: 'eagle', bigfin_reef_squid: 'squid', broadclub_cuttlefish: 'cuttle', blackspotted_puffer: 'puffer', banded_sea_krait: 'krait'
   };
+  // The change of shift at dusk, on a clock from 0 (day) through 1 (dusk) to 2 (night):
+  // when each kind begins and ends its change. Day animals settle by the coral and rest;
+  // on real reefs they go down in a set order, wrasses and parrotfish among the first
+  // (Hobson 1972). Night animals come out after them. A species in neither list is out at
+  // any hour, or too little is known to say.
+  var REST = {
+    sixbar_wrasse: [0.25, 0.9], humphead_wrasse: [0.35, 1], parrotfish: [0.35, 1], bumphead_parrotfish: [0.35, 1], cleaner_wrasse: [0.5, 1.05],
+    clown_triggerfish: [0.5, 1.1], titan_triggerfish: [0.5, 1.1], blue_tang: [0.5, 1.15], foxface_rabbitfish: [0.5, 1.15], anthias: [0.6, 1.3], blue_green_chromis: [0.6, 1.3], firefish: [0.6, 1.2], dusky_farmerfish: [0.6, 1.3],
+    emperor_angelfish: [0.65, 1.3], regal_angelfish: [0.65, 1.3], moorish_idol: [0.7, 1.35], threadfin_butterflyfish: [0.7, 1.35], copperband_butterflyfish: [0.7, 1.35], yellow_longnose_butterflyfish: [0.7, 1.35], longfin_bannerfish: [0.7, 1.35],
+    yellow_boxfish: [0.7, 1.35], blackspotted_puffer: [0.75, 1.4], dash_and_dot_goatfish: [0.8, 1.4], clownfish: [0.8, 1.4], green_turtle: [0.9, 1.6], hawksbill_turtle: [0.9, 1.6], leopard_coral_grouper: [1.1, 1.7], day_octopus: [0.9, 1.5]
+  };
+  var WAKE = {
+    lionfish: [0.7, 1.3], whitetip_reef_shark: [0.7, 1.4], pajama_cardinalfish: [0.95, 1.5], bluestripe_snapper: [1, 1.6], oriental_sweetlips: [1, 1.6], porcupinefish: [1.05, 1.6], blackfin_barracuda: [1, 1.6],
+    long_spined_urchin: [1, 1.6], white_spotted_hermit_crab: [1.05, 1.6], textile_cone: [1.1, 1.7], giant_triton: [1.1, 1.7], spanish_dancer: [1.1, 1.7], banded_coral_shrimp: [1.05, 1.6], drupella_snail: [1.1, 1.7]
+  };
+  // Stony corals here that keep small polyps in by day and put them out to feed at night.
+  // Corals whose tentacles are out by day too (galaxy, hammer, flowerpot) are left out.
+  var NIGHT_POLYPS = ['brain_coral', 'staghorn_coral', 'table_coral', 'boulder_coral', 'birdsnest_coral', 'acropora_clathrata', 'acropora_humilis', 'acropora_millepora'];
+  // Seabed animals that cross the rock at night: speed in m/s, and how far round they go.
+  var CRAWL = { long_spined_urchin: [0.02, 0.5], white_spotted_hermit_crab: [0.035, 0.6], textile_cone: [0.012, 0.35], giant_triton: [0.012, 0.45] };
+  // Schools that hang together by day and loosen as they go off to feed at night.
+  var LOOSEN = { bluestripe_snapper: 0.8, oriental_sweetlips: 0.7, blackfin_barracuda: 0.5 };
+  // Hunting schedules, in seconds: how often, when the first can come, how long it lasts.
+  var STRIKE = { every: 46, first: 16, run: 4.4 }, PAIR = { every: 84, first: 24, hold: 21 };
   // A client's poses at a cleaning station: [pitch, roll] (head up, head down, tilted).
   var POSES = [[0.55, 0], [-0.48, 0], [0.12, 0.5]];
   // Where a cleaner works on a client: [x forward, y up, out from the flank], in body lengths.
@@ -273,6 +358,8 @@
   // Culcita prefers Pocillopora, then takes other corals (Glynn & Krupp 1986).
   var CUSHION_HOST = { cauliflower_coral: 0, foliose_coral: 0.4, table_coral: 0.6, boulder_coral: 0.8 };
   var PUFF_LIFE = 5, PUFF_RIM = 8;
+  // Anchored animals that hide: [distance m at an easy pace, seconds to hide, shortest stay s, seconds to come out, shrinks lower as the diver nears]
+  var SHY = { spotted_garden_eel: [3.2, 0.32, 6, 4, true], christmas_tree_worm: [1.6, 0.1, 9, 3], feather_duster_worm: [1.5, 0.1, 9, 3], giant_clam: [1.7, 0.5, 4, 3] };
   var ZONE = {
     magnificent_anemone: 'anemone', giant_clam: 'flat', sea_fan: 'slope', barrel_sponge: 'slope', christmas_tree_worm: 'bommie', soft_coral: 'bommie',
     blue_sea_star: 'flat', sea_cucumber: 'sand', bluespotted_stingray: 'channel', long_spined_urchin: 'reef', crown_of_thorns: 'garden', nudibranch: 'reef',
@@ -373,7 +460,9 @@
       var shelf = 0.92 * smooth(0.32, 0.72, noise2(x * 0.13 + o1, z * 0.16 + o3)) * slope;
       shelf += 0.45 * (smooth(-19, -14, z) - smooth(-8, -3, z)) * (0.65 + 0.35 * rf);
       und += 0.18 * smooth(0.42, 0.66, noise2(x * 0.61 + o1, z * 0.61 + o3));
-      var depth = profile(z), relief = (spur + shelf + und) * (1 - flat);
+      // Past the reef's foot the sand drifts in long, wandering dunes, so the deep never ends in a ruled line.
+      var far = smooth(25, 34, z), dune = far ? 7 * (noise2(x * 0.055 + o2, z * 0.04 + o1) - 0.5) : 0;
+      var depth = profile(z + far * dune) - far * 1.5 * (noise2(x * 0.1 + o3, z * 0.13 + o2) - 0.5), relief = (spur + shelf + und) * (1 - flat);
       // Compress shallow crests smoothly, retaining swimming room without a
       // flat clipped summit. Deeper relief remains almost unchanged.
       var headroom = Math.max(0.1, depth - 3.2);
@@ -565,6 +654,19 @@
     var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1, self = this;
     [a, b, c].forEach(function (p) { self.i.push(self.vertex(p[0], p[1], p[2], nx / l, ny / l, nz / l, rgb[0], rgb[1], rgb[2])); });
+  };
+  // One short branchlet: a three-sided spike, open below, with a paler growing tip.
+  Builder.prototype.spike = function (x, y, z, dx, dy, dz, len, r, pale) {
+    var l = Math.hypot(dx, dy, dz) || 1, at = this.count(), i, tip = 1.02 + 0.36 * pale;
+    dx /= l; dy /= l; dz /= l;
+    // u = (0, uy, uz) and w stand square to the spike; w, u and the spike are right-handed.
+    var h = Math.hypot(dy, dz) || 1, uy = -dz / h, uz = dy / h, wx = dy * uz - dz * uy, wy = -dx * uz, wz = dx * uy;
+    for (i = 0; i < 3; i++) {
+      var c = Math.cos(i / 3 * TAU) * r, s = Math.sin(i / 3 * TAU) * r;
+      this.vertex(x + wx * c, y + uy * s + wy * c, z + uz * s + wz * c, 0, 1, 0, 0.72, 0.72, 0.72);
+    }
+    this.vertex(x + dx * len, y + dy * len, z + dz * len, 0, 1, 0, tip, tip, tip * (1 + 0.22 * pale));
+    for (i = 0; i < 3; i++) this.i.push(at + i, at + 3, at + (i + 1) % 3);
   };
   Builder.prototype.build = function (T, recomputeNormals) {
     var g = new T.BufferGeometry();
@@ -831,12 +933,14 @@
         b.i.push(lows[k - 1][j], lows[k][j], lows[k - 1][nx], lows[k - 1][nx], lows[k][j], lows[k][nx]);
       }
     }
-    // Upturned branchlet tips fringe the growing margin and stud the deck.
-    var fringe = 26, studs = 14;
-    for (k = 0; k < fringe + studs; k++) {
-      var on = k < fringe, aa = on ? (k + 0.5 * hash2(variant, k)) / fringe * TAU : ph + k * 2.39996, rr = on ? 0.95 : 0.25 + 0.65 * Math.sqrt((k - fringe + 0.5) / Math.max(1, studs));
-      var ee = edge(aa) * rr, px = Math.cos(aa) * ee, pz = Math.sin(aa) * ee, py = deckY(rr, aa), len = H * (on ? 0.1 + 0.05 * hash2(k, variant + 3) : 0.055), out = on ? R * 0.05 : 0;
-      b.tube(T, [V(T, px * 0.97, py - thick * 0.5, pz * 0.97), V(T, px + Math.cos(aa) * out * 0.5, py + len * 0.4, pz + Math.sin(aa) * out * 0.5), V(T, px + Math.cos(aa) * out, py + len * 0.8, pz + Math.sin(aa) * out), V(T, px + Math.cos(aa) * out, py + len, pz + Math.sin(aa) * out)], R * (on ? 0.024 : 0.02), far ? 1 : 2, 3, 0.3, function (t, cap, x, y, z, rgb) { tone(0.6 + 0.4 * t, cap, x, y, z, rgb); });
+    // The deck is a dense coat of short upright branchlets; those at the growing margin
+    // lean outward and end in pale new tips. Every tier keeps them where they stand.
+    var fringe = 72, studs = 258, step = far ? 3 : 1;
+    for (k = 0; k < fringe + studs; k += step) {
+      var on = k < fringe, u1 = hash2(variant + 5, k), u2 = hash2(k, variant + 3);
+      var aa = on ? (k + 0.6 * u1) / fringe * TAU : ph + k * 2.39996, rr = on ? 0.9 + 0.08 * u2 : 0.08 + 0.84 * Math.sqrt((k - fringe + 0.5) / studs);
+      var ee = edge(aa) * rr, lean = on ? 0.95 : 0.12 + 0.5 * rr * rr, w = R * (on ? 0.018 : 0.02) * (0.8 + 0.4 * u1);
+      b.spike(Math.cos(aa) * ee, deckY(rr, aa) - thick * 0.25, Math.sin(aa) * ee, Math.cos(aa) * lean + 0.16 * (u1 - 0.5), 1, Math.sin(aa) * lean + 0.16 * (u2 - 0.5), R * (on ? 0.1 : 0.07) * (0.7 + 0.6 * u2), w * (far ? 1.6 : 1), on ? 1 : smooth(0.35, 0.95, rr));
     }
     return b.build(T, true);
   }
@@ -1108,7 +1212,7 @@
     'float reefBlueFacing=0.72;',
     '#if defined(STANDARD) || defined(PHYSICAL)',
     'vec3 reefGlowNormal=inverseTransformDirection(normal,viewMatrix);',
-    'reefBlueFacing=0.24+0.76*max(0.0,dot(reefGlowNormal,normalize(vec3(0.42,1.0,0.3))));',
+    'reefBlueFacing=0.24+0.76*max(0.0,dot(reefGlowNormal,reefSunDir));',
     '#endif',
     'float reefGlowTissue=clamp(dot(diffuseColor.rgb,vec3(0.2126,0.7152,0.0722))*2.3,0.12,0.88);',
     'float reefExcitation=exp(-0.018*max(0.0,-vReefWorld.y))*reefBlueFacing;',
@@ -1129,8 +1233,12 @@
     'reefChroma=min(reefChroma,max(1.0,reefHeadroom));',
     'gl_FragColor.rgb=clamp(vec3(reefLuma)+reefColorDelta*reefChroma,0.0,1.0);}'
   ].join('\n');
+  var TIMES = ['day', 'dusk', 'night'];
   function visionMode(value) { return value === 'vivid' || value === 'fluorescence' ? value : 'natural'; }
 
+  // Where the light comes from, shared by every surface, shaft and speck: the
+  // refracted sun by day, a low sun at dusk, the moon at night.
+  var SUN_COMMON = 'uniform vec3 reefSunDir;';
   function shaderParts() { return { vCommon: [], vNormal: [], vBegin: [], vProject: [], fCommon: [], fColor: [], fRough: [], fNormal: [], fEmissive: [] }; }
   function applyParts(shader, parts, where) {
     var v = shader.vertexShader, f = shader.fragmentShader;
@@ -1149,7 +1257,7 @@
     // would add a second, output-space veil and flatten the reef's colours.
     if (parts.waterColumn) {
       f = f.replace('#include <tonemapping_fragment>', VISION_SURFACE + '\n#include <tonemapping_fragment>');
-      f = f.replace('#include <tonemapping_fragment>', "#ifdef USE_FOG\nfloat reefOpticalDistance=length(vViewPosition);\nvec3 reefTransmission=exp(-reefWaterExtinction*reefOpticalDistance);\nvec3 reefWaterRay=(vReefWorld-reefWaterEye)/max(reefOpticalDistance,0.0001);\nfloat reefEyeDepth=max(0.0,-reefWaterEye.y);\nvec3 reefColumnSource=vec3(reefWaterSource(reefWaterExtinction.r,reefOpticalDistance,reefEyeDepth,reefWaterRay.y,reefWaterSunFalloff),reefWaterSource(reefWaterExtinction.g,reefOpticalDistance,reefEyeDepth,reefWaterRay.y,reefWaterSunFalloff),reefWaterSource(reefWaterExtinction.b,reefOpticalDistance,reefEyeDepth,reefWaterRay.y,reefWaterSunFalloff));\nfloat reefForwardPhase=reefScatterPhase(dot(reefWaterRay,normalize(vec3(0.42,1.0,0.3))));\nvec3 reefInscatter=reefWaterScatter*reefColumnSource*(0.88+0.1*reefForwardPhase);\ngl_FragColor.rgb=gl_FragColor.rgb*reefTransmission+reefInscatter;\n#endif" + '\n#include <tonemapping_fragment>');
+      f = f.replace('#include <tonemapping_fragment>', "#ifdef USE_FOG\nfloat reefOpticalDistance=length(vViewPosition);\nvec3 reefTransmission=exp(-reefWaterExtinction*reefOpticalDistance);\nvec3 reefWaterRay=(vReefWorld-reefWaterEye)/max(reefOpticalDistance,0.0001);\nfloat reefEyeDepth=max(0.0,-reefWaterEye.y);\nvec3 reefColumnSource=vec3(reefWaterSource(reefWaterExtinction.r,reefOpticalDistance,reefEyeDepth,reefWaterRay.y,reefWaterSunFalloff),reefWaterSource(reefWaterExtinction.g,reefOpticalDistance,reefEyeDepth,reefWaterRay.y,reefWaterSunFalloff),reefWaterSource(reefWaterExtinction.b,reefOpticalDistance,reefEyeDepth,reefWaterRay.y,reefWaterSunFalloff));\nfloat reefForwardPhase=reefScatterPhase(dot(reefWaterRay,reefSunDir));\nvec3 reefInscatter=reefWaterScatter*reefColumnSource*(0.88+0.1*reefForwardPhase);\ngl_FragColor.rgb=gl_FragColor.rgb*reefTransmission+reefInscatter;\n#endif" + '\n#include <tonemapping_fragment>');
       f = f.replace('#include <fog_fragment>', '');
       f = f.replace('#include <encodings_fragment>', VISION_GRADE + '\n#include <encodings_fragment>');
     }
@@ -1204,9 +1312,9 @@
   // gradually with depth; upward faces receive light while overhangs stay cool.
   var CAUSTIC_APPLY = [
     'vec3 reefUpWorld=inverseTransformDirection(normal,viewMatrix);',
-    'float reefSunFace=max(0.0,dot(reefUpWorld,normalize(vec3(0.42,1.0,0.3))));',
+    'float reefSunFace=max(0.0,dot(reefUpWorld,reefSunDir));',
     'float reefOpticalDepth=max(0.0,-vReefWorld.y-0.9);',
-    'vec2 reefPoolSurface=vReefWorld.xz-vReefWorld.y*vec2(0.42,0.3);',
+    'vec2 reefPoolSurface=vReefWorld.xz-vReefWorld.y*reefSunDir.xz/reefSunDir.y;',
     'float reefSunFleck=reefCaustic(reefPoolSurface,reefOpticalDepth);',
     // Subtle shallow-water RGB refractive dispersion adds delicate gold-cyan fringes on sunlit coral & sandbars.
     'float reefDispMask=exp(-reefOpticalDepth/9.5)*0.24;',
@@ -1219,9 +1327,20 @@
     'float reefLightCover=mix(0.29,0.82,reefPool);',
     'reflectedLight.directDiffuse*=mix(1.0,mix(0.90,1.08,reefPool),exp(-reefOpticalDepth/22.0));',
     'float reefFleckDistance=1.0-smoothstep(10.0,27.0,length(vViewPosition));',
+    // Waves gather sunlight into the bright lines and take it from between them:
+    // the direct light itself is redistributed, so shadowed sand stays free of it.
+    'reflectedLight.directDiffuse*=1.0+reefCausticFocus*exp(-reefOpticalDepth/16.0)*reefFleckDistance*reefLightCover*(reefSunFleck*2.1-0.62);',
+    // Sunlit sand throws light back up, so overhangs and bellies are never black.
+    'float reefBounceFace=0.5-0.5*reefUpWorld.y;',
+    'reflectedLight.indirectDiffuse+=material.diffuseColor*reefSandBounce*reefBounceFace*reefBounceFace;',
     'totalEmissiveRadiance+=diffuseColor.rgb*max(reefCausticTint,vec3(0.0))*reefCausticStrength*exp(-reefOpticalDepth/11.0)*reefLightCover*reefFleckDistance*smoothstep(0.10,0.95,reefSunFace);'
   ].join('\n');
   var ABSORB = 'diffuseColor.rgb*=mix(vec3(1.0),exp(-vec3(0.065,0.018,0.008)*max(0.0,-vReefWorld.y)),0.62);';
+  // "What if they vanished?": living coral lost (x), turf grown over it (y) and seaweed felt on bare rock (z), 0 to 1, in natural patches.
+  var FATE_COMMON = 'uniform vec3 reefFate;vec3 reefOvergrow(vec3 c,vec3 w,float on){float n=smoothstep(0.24,0.76,reefNoise(w*1.7+vec3(9.1,2.3,4.7))*0.7+reefNoise(w*7.3)*0.3),m=smoothstep(n-0.12,n+0.12,reefFate.z*1.24-0.12)*on,l=dot(c,vec3(0.30,0.55,0.15));' +
+    'return mix(c,mix(vec3(0.175,0.145,0.050),vec3(0.085,0.120,0.035),reefNoise(w*3.1))*(0.5+1.5*l)*(0.62+0.76*reefNoise(w*43.0)),m*0.92);}vec3 reefDecline(vec3 c,vec3 w){float n=smoothstep(0.24,0.76,reefNoise(w*1.25+vec3(3.1,7.7,1.9))*0.72+reefNoise(w*6.1)*0.28),l=dot(c,vec3(0.30,0.55,0.15));' +
+    'float dead=smoothstep(n-0.06,n+0.06,reefFate.x*1.12-0.06),turf=smoothstep(n-0.10,n+0.10,reefFate.y*1.2-0.10);' +
+    'c=mix(c,vec3(0.82,0.79,0.70)*(0.42+1.1*l),dead);return mix(c,mix(vec3(0.165,0.150,0.060),vec3(0.105,0.140,0.045),reefNoise(w*2.3))*(0.55+1.9*l)*(0.72+0.56*reefNoise(w*31.0)),turf*dead);}';
   // The dive light. Its light crosses only the short path from the diver, so it
   // brings back the colour that the long path down from the surface took away:
   // the albedo is recovered by undoing ABSORB (every patch only multiplies it).
@@ -1293,7 +1412,55 @@
       '#endif'
     ].join('\n');
   }
-  function createSubstrateTexture(T) {
+  // The crusts of living reef rock, baked once: cells of coralline algae (pink and mauve, with the
+  // pale growing edge real ones have), thin sponges and crusting corals, and bare gaps between them.
+  // Colour is stored as its square root; alpha is where a crust covers the rock.
+  function createMosaicTexture(T, size) {
+    var N = 9, data = new Uint8Array(size * size * 4), cells = [], c, x, y, i, j;
+    var KINDS = [[0.33, null], [0.63, [0.37, 0.18, 0.21], 1], [0.76, [0.24, 0.14, 0.23], 1], [0.81, [0.44, 0.17, 0.07], 0], [0.87, [0.22, 0.20, 0.09], 2], [0.93, [0.19, 0.09, 0.06], 2], [0.96, [0.19, 0.24, 0.27], 0], [1, [0.36, 0.27, 0.11], 2]];
+    for (c = 0; c < N * N; c++) {
+      var r = hash2(c + 11, 71), k = 0; while (r > KINDS[k][0]) k++;
+      cells.push({ x: 0.12 + 0.76 * hash2(c, 5), y: 0.12 + 0.76 * hash2(c, 9), kind: KINDS[k], tone: 0.82 + 0.36 * hash2(c, 23), big: 0.10 * (hash2(c, 41) - 0.5) });
+    }
+    function wave(u, v, n, salt) {
+      var a = u * n, b = v * n, ia = Math.floor(a), ib = Math.floor(b), fa = a - ia, fb = b - ib; fa = fa * fa * (3 - 2 * fa); fb = fb * fb * (3 - 2 * fb);
+      var a0 = (ia % n + n) % n, a1 = (a0 + 1) % n, b0 = (ib % n + n) % n, b1 = (b0 + 1) % n;
+      return lerp(lerp(hash2(a0 + salt, b0), hash2(a1 + salt, b0), fa), lerp(hash2(a0 + salt, b1), hash2(a1 + salt, b1), fa), fb);
+    }
+    for (y = 0; y < size; y++) for (x = 0; x < size; x++) {
+      var u = (x + 0.5) / size, v = (y + 0.5) / size, w1 = wave(u, v, 23, 301) - 0.5, w2 = wave(u, v, 23, 907) - 0.5, f1 = wave(u, v, 61, 1409) - 0.5, f2 = wave(u, v, 61, 2111) - 0.5;
+      var px = u * N + w1 * 0.55 + f1 * 0.22, py = v * N + w2 * 0.55 + f2 * 0.22, gx = Math.floor(px), gy = Math.floor(py), d1 = 9, d2 = 9, best = null;
+      for (j = -1; j <= 1; j++) for (i = -1; i <= 1; i++) {
+        var cx = gx + i, cy = gy + j, cell = cells[((cy % N + N) % N) * N + (cx % N + N) % N], dx = cx + cell.x - px, dy = cy + cell.y - py, d = Math.sqrt(dx * dx + dy * dy) - cell.big;
+        if (d < d1) { d2 = d1; d1 = d; best = cell; } else if (d < d2) d2 = d;
+      }
+      var edge = d2 - d1, at = (y * size + x) * 4, kind = best.kind, rgb = kind[1];
+      if (!rgb) { data[at] = data[at + 1] = data[at + 2] = 128; data[at + 3] = 0; continue; }
+      var tone = best.tone * (0.86 + 0.28 * wave(u, v, 47, 77) + 0.16 * f1), rim = kind[2] === 1 ? smooth(0.17, 0.07, edge) : 0;
+      if (kind[2] === 2) { var dot = Math.sin(u * 6.283185 * 62 + f1 * 3) * Math.sin(v * 6.283185 * 62 + f2 * 3); tone *= 1 + 0.42 * smooth(0.25, 0.8, dot); }
+      for (c = 0; c < 3; c++) data[at + c] = Math.round(255 * Math.sqrt(clamp(lerp(rgb[c] * tone, 0.62, rim * 0.62), 0, 1)));
+      data[at + 3] = Math.round(255 * smooth(0.02, 0.085, edge));
+    }
+    var texture = new T.DataTexture(data, size, size, T.RGBAFormat);
+    texture.name = 'reef-crust-mosaic'; texture.wrapS = texture.wrapT = T.RepeatWrapping;
+    texture.magFilter = T.LinearFilter; texture.minFilter = T.LinearMipmapLinearFilter;
+    texture.generateMipmaps = true; texture.anisotropy = 4; texture.needsUpdate = true;
+    return texture;
+  }
+  // Seabed: two sizes of crust seen from above. Rock: one size, from the three sides.
+  var MOSAIC_GLSL = 'uniform sampler2D reefMosaicMap;uniform float reefMosaicLife;\nvec4 reefMosaicFloor(vec3 q){vec2 at=q.xz*0.46;' +
+    'vec4 big=texture2D(reefMosaicMap,at+vec2(0.13,0.57)),tiny=texture2D(reefMosaicMap,vec2(at.y*0.8-at.x*0.6,at.x*0.8+at.y*0.6)*2.3+vec2(0.71,0.22));vec4 m=vec4(mix(tiny.rgb,big.rgb,big.a),max(big.a,tiny.a*0.7));m.rgb*=m.rgb;return m;}\n' +
+    'vec4 reefMosaicRock(vec3 q,vec3 w){w=smoothstep(vec3(0.12),vec3(0.62),w);w/=max(dot(w,vec3(1.0)),0.001);vec4 m=texture2D(reefMosaicMap,q.yz*0.55+vec2(0.17,0.31))*w.x+texture2D(reefMosaicMap,q.xz*0.55+vec2(0.23,0.41))*w.y+texture2D(reefMosaicMap,q.xy*0.55+vec2(0.43,0.13))*w.z;m.rgb*=m.rgb;return m;}';
+
+  // The same map with twice the texels, on smooth curves through the old ones. Close to the camera one texel of
+  // the small map covers several pixels, and relief lighting shows each of them as a little square with a slope of its own.
+  function finerMap(data, size) {
+    var W = [0, 0.7396, 0.2708, -0.0104], big = size * 2, half = new Float32Array(big * size * 4), out = new Uint8Array(big * big * 4), x, y, k, c, v, o, m;
+    for (x = 0; x < big; x++) { o = x >> 1; m = x & 1 ? 1 : -1; for (k = 1; k < 4; k++) { var sx = (o + m * (k - 1) + size) % size; for (y = 0; y < size; y++) for (c = 0; c < 4; c++) half[(y * big + x) * 4 + c] += W[k] * data[(y * size + sx) * 4 + c]; } }
+    for (y = 0; y < big; y++) { o = y >> 1; m = y & 1 ? 1 : -1; var a = o * big * 4, b = (o + m + size) % size * big * 4, d = (o + 2 * m + size) % size * big * 4, to = y * big * 4; for (x = 0; x < big * 4; x++) { v = W[1] * half[a + x] + W[2] * half[b + x] + W[3] * half[d + x]; out[to + x] = v < 0 ? 0 : v > 255 ? 255 : v + 0.5; } }
+    return out;
+  }
+  function createSubstrateTexture(T, fine) {
     // One small, seamless data map is shared by sand and limestone. Baking the
     // grain once gives close-range mineral detail without many fragment-noise
     // octaves, and mipmaps turn distant grit into an even, stable surface.
@@ -1318,6 +1485,7 @@
       data[at + 2] = Math.round(255 * smooth(0.49, 0.65, crust));
       data[at + 3] = Math.round(255 * chip);
     }
+    if (fine) { data = finerMap(data, size); size *= 2; }
     var texture = new T.DataTexture(data, size, size, T.RGBAFormat);
     texture.name = 'reef-carbonate-grain'; texture.wrapS = texture.wrapT = T.RepeatWrapping;
     texture.magFilter = T.LinearFilter; texture.minFilter = T.LinearMipmapLinearFilter;
@@ -1712,14 +1880,37 @@
     if (!THREE || typeof THREE.WebGLRenderer !== 'function') throw new Error('Reef3DExplore.mount needs options.THREE (three.js r128).');
     if (canvas._reef3dExplore && typeof canvas._reef3dExplore.dispose === 'function') canvas._reef3dExplore.dispose();
     var T = THREE, doc = canvas.ownerDocument || global.document || null;
+    ensureReef3DExploreA11yCss(doc);
+    ensureExploreLiveRegion(doc);
     var Species = global.Reef3DSpecies && typeof global.Reef3DSpecies.create === 'function' ? global.Reef3DSpecies : null;
-    var quality = selectQuality(options.quality), high = quality === 'high', reducedMotion = !!options.reducedMotion;
+    var reduceMq = null;
+    try {
+      if (global && typeof global.matchMedia === 'function') reduceMq = global.matchMedia('(prefers-reduced-motion: reduce)');
+    } catch (ignore) { reduceMq = null; }
+    var quality = selectQuality(options.quality), high = quality === 'high';
+    var reducedMotion = options.reducedMotion !== undefined ? !!options.reducedMotion : !!(reduceMq && reduceMq.matches);
+    var lastAnnouncedZone = '';
+    function diverZoneName() {
+      if (!terrain || !diverPos) return 'reef slope';
+      var x = diverPos.x, z = diverPos.z;
+      if (terrain.rubbleMask(x, z) > 0.4) return 'rubble patch';
+      if (terrain.channelMask(x, z) > 0.4) return 'sand channel';
+      if (terrain.deepMask(z) > 0.5) return 'deep sand slope';
+      if (z < -14) return 'reef flat';
+      if (z < -4) return 'reef crest';
+      return 'reef slope';
+    }
+    function organismZoneName(o) {
+      var zKey = o && ownProp(ZONE, o.speciesId);
+      return zKey ? formatZoneLabel(zKey) : diverZoneName();
+    }
     var site = normalizeSite(options.site), health = site.health, seed = site.seed, restoration = site.restoration;
     var growth = restoration ? clamp(restoration.yearsSince / 4, 0, 1) : 0;
     var vitality = clamp(0.55 * health.coralCover + 0.25 * (1 - health.bleaching) + 0.2 * (1 - health.algae), 0, 1);
     var view = options.view === 'first' ? 'first' : 'third', vision = visionMode(options.vision), magnification = 1, photoMode = false;
     var scene = new T.Scene(), camera = new T.PerspectiveCamera(60, 1, 0.05, 70), renderer = null;
     var disposed = false, contextLost = false, raf = 0, rafIsTimer = false, lastStamp = null, worldTime = 0, visualTime = 0, frames = 0, paused = false;
+    var LIGHT_RATE = 0.22, LIFE_RATE = 0.08, timeTarget = options.timeOfDay === 'night' ? 2 : options.timeOfDay === 'dusk' ? 1 : 0, lightPhase = timeTarget, lifePhase = timeTarget, hours = null, lastWaterPhase = -1;
     var highContrastMode = !!options.highContrast;
     if (!highContrastMode) {
       try {
@@ -1736,7 +1927,7 @@
     var listeners = [], resizeObserver = null, notifyTimer = 0, lastNotify = -Infinity, lastCheck = -Infinity, lastKey = '', pendingNotify = false;
     var owned = [], canvasW = 0, canvasH = 0, derivatives = false, cullDist = high ? 34 : 24;
     var terrain = null, bommies = [], station = null, crevice = null, obstacle = new Float32Array(GRID_N * GRID_N), blocked = new Uint8Array(GRID_N * GRID_N);
-    var organisms = [], byUid = Object.create(null), owner = new Map(), protos = [], groups = [], anemones = [], sessiles = [], decorMeshes = [], decorKinds = [];
+    var organisms = [], byUid = Object.create(null), owner = new Map(), protos = [], groups = [], anemones = [], sessiles = [], decorMeshes = [], decorKinds = [], colonies = Object.create(null);
     // Decor level of detail: full models near the diver, stand-ins further out, nothing in the fog beyond.
     var nearDist = high ? 17 : 13, farDist = high ? 34 : 25, smallFar = high ? 19 : 14;
     // Budget governor: the measured frame (renderer.info) scales the decor and organism draw
@@ -1748,8 +1939,12 @@
     var govPace = paceWatch();
     var previewRing = null, previewUid = null;
     var floorMesh = null, bommieMesh = null, orgRoot = null, diver = null, bubbles = null, focusRing = null, mask = null, backdrop = null, surface = null, motes = null, sun = null, hemi = null;
-    var shafts = [], U = null, snowU = null, plantMotions = [], fogNear = new T.Color(), fogFar = new T.Color(), topNear = new T.Color(), topFar = new T.Color(), lastWaterDepth = -1;
-    var diverPos = new T.Vector3(), bearing = 0, speed = 0, vy = 0, turnRate = 0, bodyPitch = 0, bodyRoll = 0, kick = 0, swimEffort = 0, autopilot = null;
+    // Used while the dive loads, so they are set up here.
+    var grainKit = null, markKit = null, SAND_AT = [0.42, 0.2, 0.68, 0.1, 0.84], NO_SHIFT = { x: 0, z: 0 };
+    var shafts = [], U = null, snowU = null, glowU = null, sparks = null, shaftGain = 1, aimTint = new T.Vector3(), plantMotions = [], fogNear = new T.Color(), fogFar = new T.Color(), topNear = new T.Color(), topFar = new T.Color(), lastWaterDepth = -1;
+    // Points of the body tested for contact (senseReef). Set up here: a plain mount places the diver before that part runs.
+    var TOUCH_BODY = [[0.56, -0.21, 0], [0.15, -0.17, 0], [0.7, -0.04, 0], [-0.42, -0.12, 0]], touchV = new T.Vector3(), touchShift = new T.Vector3(), touchFound = { gap: 0, kind: null };
+    var diverPos = new T.Vector3(), startAt = new T.Vector3(), bearing = 0, speed = 0, vy = 0, turnRate = 0, bodyPitch = 0, bodyRoll = 0, kick = 0, swimEffort = 0, autopilot = null;
     var keys = { forward: 0, back: 0, left: 0, right: 0, up: 0, down: 0 }, ext = { forward: 0, turn: 0, rise: 0 };
     var look = { yaw: 0, pitch: 0 }, camDist = 4.2, camPos = new T.Vector3(), camTarget = new T.Vector3(), dragging = false, observationAim = null;
     var eyeMotion = { pitch: 0, yaw: 0, roll: 0, heave: 0, sway: 0, surge: 0 };
@@ -1759,6 +1954,7 @@
     var bubbleState = [], bubbleClock = 0, bubbleBudget = 0, bubbleSide = 1, rbub = stream(seed, 901), BUBBLES = 64, apSpot = {}, settle = 0;
     var desired = new T.Vector3(), lookAt = new T.Vector3(), headW = new T.Vector3(), ndc = new T.Vector2(), closest = new T.Vector3(), controller = null;
     // Staged loading (options.staged): the build runs as a queue of short steps; see "Loading" below.
+    var immersed = new Set(), immersedTo = 0, shared = new Map(), blanks = {};
     var staged = options.staged === true, loaded = false, loadQueue = [], loadAt = 0, loadInsert = 0, loadTimer = 0, loadRaf = 0, loadShown = -1, warm = null, uploads = null;
     function own(resource) { owned.push(resource); return resource; }
     function lin(hex) { return new T.Color(hex).convertSRGBToLinear(); }
@@ -1779,11 +1975,13 @@
     function dispose() {
       if (disposed) return; disposed = true;
       stopLoop(); cancelLoad(); clearTimer(notifyTimer); notifyTimer = 0;
+      if (glow) glow.targets.forEach(function (t) { t.dispose(); }); glow = null;
       listeners.forEach(function (off) { off(); }); listeners.length = 0;
       if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
       pointers.clear(); autopilot = null;
       observationAim = null;
       encounterKit = null;
+      if (whatKit) { organisms.length = 0; whatKit.all.forEach(function (o) { organisms.push(o); }); } what = whatKit = makeBloom = null;
       organisms.forEach(function (o) { if (o.model && !o.instanced) { try { o.model.dispose(); } catch (ignore) {} } });
       protos.forEach(function (p) { try { p.dispose(); } catch (ignore) {} });
       if (sun && sun.shadow && typeof sun.shadow.dispose === 'function') sun.shadow.dispose();
@@ -1800,10 +1998,10 @@
       });
       geometries.forEach(function (g) { g.dispose(); }); materials.forEach(function (m) { m.dispose(); }); textures.forEach(function (t) { t.dispose(); });
       owned.length = 0; organisms.length = 0; protos.length = 0; groups.length = 0; decorMeshes.length = 0; owner.clear();
-      byUid = Object.create(null); anemones.length = 0; sessiles.length = 0; decorKinds.length = 0; shafts.length = 0;
+      byUid = Object.create(null); anemones.length = 0; sessiles.length = 0; decorKinds.length = 0; colonies = Object.create(null); shafts.length = 0;
       plantMotions.length = 0; legs.length = 0; bubbleState.length = 0; cycle.list.length = 0; bommies.length = 0;
-      eco = crowdKit = momentKit = warm = uploads = null; mats = {}; phGeometry = {};
-      floorMesh = bommieMesh = orgRoot = diver = bubbles = focusRing = mask = backdrop = surface = motes = sun = hemi = previewRing = diverBody = null;
+      eco = crowdKit = momentKit = webKit = spawnKit = warm = uploads = eelGarden = trial = trialHome = speck = speckKit = grainKit = markKit = null; mats = {}; phGeometry = {};
+      floorMesh = bommieMesh = orgRoot = diver = bubbles = focusRing = mask = backdrop = surface = motes = sparks = sun = hemi = previewRing = diverBody = null;
       if (renderer) {
         renderer.dispose();
         // GPU resources are disposed above; forced context loss can stall software renderers.
@@ -1844,6 +2042,7 @@
       out.strength = Math.min(1, Math.hypot(out.x, out.z) / 0.065);
       return out;
     }
+    var glow;
     var ambientMotion = { speed: 0, turn: 0, current: { x: 0, z: 0, strength: 0 } };
 
     var waterDepth = function (depth) { return clamp((depth - 3) / 15, 0, 1); };
@@ -1887,18 +2086,25 @@
       });
       loadStep(4, function () {
         var causticTex = own(createCausticTexture(T, high ? 256 : 128));
-        U = { map: { value: causticTex }, time: { value: 4 }, strength: { value: 0.62 }, eye: { value: new T.Vector3() }, extinction: { value: new T.Vector3(0.065, 0.042, 0.030) }, scatter: { value: new T.Color() }, sunFalloff: { value: 0.024 }, vision: { value: new T.Vector2(vision === 'vivid' ? 1 : 0, vision === 'fluorescence' ? 1 : 0) } };
+        U = { map: { value: causticTex }, time: { value: 4 }, strength: { value: 0.62 }, eye: { value: new T.Vector3() }, extinction: { value: new T.Vector3(0.065, 0.042, 0.030) }, scatter: { value: new T.Color() }, sunFalloff: { value: 0.024 }, sunDir: { value: new T.Vector3(0.42, 1, 0.3).normalize() }, sunTint: { value: new T.Vector3(1.0, 0.97, 0.85) }, dark: { value: 0 }, polyps: { value: 0 }, glow: { value: 0 }, snowLit: { value: 1 }, focus: { value: 0.8 }, bounce: { value: new T.Vector3() }, sandGlow: { value: new T.Vector3() }, vision: { value: new T.Vector2(vision === 'vivid' ? 1 : 0, vision === 'fluorescence' ? 1 : 0) } };
         buildMaterials();
       });
-      loadStep(4, buildFloor); loadStep(3, buildBommieMesh);
-      loadStep(1, function () { orgRoot = new T.Group(); orgRoot.name = 'reef-explore-organisms'; scene.add(orgRoot); });
-      loadStep(60, buildOrganisms); loadStep(1, immerseOrganisms);
-      loadStep(10, buildDecor);
+      // Lights, fog and backdrop are part of every program, so they come first: from here on
+      // each program goes to the driver as soon as its material exists (handOver).
       loadStep(2, buildWater);
+      loadStep(4, buildFloor); loadStep(3, buildBommieMesh);
+      loadStep(1, function () { orgRoot = new T.Group(); orgRoot.name = 'reef-explore-organisms'; scene.add(orgRoot); handOver(); });
+      loadStep(60, buildOrganisms); loadStep(1, function () { immersedTo = 0; immerseOrganisms(); });
+      loadStep(10, buildDecor);
       loadStep(3, function () {
         buildDiver(); buildBubbles(); buildFocusRing(); buildMask();
         spawnDiver();
-        organisms.forEach(function (o) { if (o.path) { if (o.school) planSchoolRoute(o); poseMobile(o, 0, true); } });
+        organisms.forEach(function (o) { if (o.path && o.school) planSchoolRoute(o); });
+        planHunts(); if (lifePhase > 0) planShift();
+        organisms.forEach(function (o) { if (o.path) poseMobile(o, 0, true); });
+        faceOpening();
+        // Sand and bite marks: ready before the first picture, so nothing new is added in the middle of a dive.
+        if (eco && eco.grazers.some(function (o) { return !o.eco.school; })) { if (motes && motes.material) grainKit = buildGrains(); if (mats.coral) markKit = buildBiteMarks(); }
       });
     }
 
@@ -1907,10 +2113,10 @@
     function commonFragment(parts, local) {
       parts.waterColumn = true;
       parts.fCommon.push('uniform vec2 reefVision;uniform float reefFluorescent;uniform float reefFluorSeed;');
-      parts.fCommon.push('uniform vec3 reefWaterExtinction;uniform vec3 reefWaterScatter;uniform vec3 reefWaterEye;uniform float reefWaterSunFalloff;', WATER_COLUMN_SOURCE, WATER_SCATTER_PHASE);
+      parts.fCommon.push('uniform vec3 reefWaterExtinction;uniform vec3 reefWaterScatter;uniform vec3 reefWaterEye;uniform float reefWaterSunFalloff;uniform float reefCausticFocus;uniform vec3 reefSandBounce;uniform float reefDark;uniform float reefPolypsOut;' + SUN_COMMON, WATER_COLUMN_SOURCE, WATER_SCATTER_PHASE);
       if (derivatives) parts.fCommon.push('#define REEF_DERIVATIVES');
       if (high) parts.fCommon.push('#define REEF_CAUSTIC_LAYERS');
-      parts.fCommon.push('varying vec3 vReefWorld;' + (local ? 'varying vec3 vReefLocal;' : ''), GLSL_NOISE, CAUSTIC_COMMON);
+      parts.fCommon.push('varying vec3 vReefWorld;' + (local ? 'varying vec3 vReefLocal;' : ''), GLSL_NOISE, FATE_COMMON, CAUSTIC_COMMON);
       // The light tier's torch is diffuse only, with no highlight.
       parts.fCommon.push(TORCH_COMMON + (high ? '\n#define REEF_TORCH_SPECULAR' : ''));
       parts.vCommon.push('varying vec3 vReefWorld;' + (local ? 'varying vec3 vReefLocal;' : ''));
@@ -1918,19 +2124,23 @@
       parts.fLighting = [CAUSTIC_APPLY.replace('reefCausticStrength*', 'reefCausticStrength*getShadowMask()*'), TORCH_LIGHT];
       parts.fCommon.push(FAR_MELT_COMMON); parts.fOutput = [farMelt(high)];
     }
-    function bindCaustics(shader) { shader.uniforms.reefCausticMap = U.map; shader.uniforms.reefCausticTime = U.time; shader.uniforms.reefCausticStrength = U.strength; shader.uniforms.reefWaterExtinction = U.extinction; shader.uniforms.reefWaterScatter = U.scatter; shader.uniforms.reefWaterEye = U.eye; shader.uniforms.reefWaterSunFalloff = U.sunFalloff; shader.uniforms.reefVision = U.vision; shader.uniforms.reefFluorescent = { value: 0 }; shader.uniforms.reefFluorSeed = { value: 0.37 }; shader.uniforms.reefBackTop = backdrop.material.uniforms.topColor; shader.uniforms.reefBackBottom = backdrop.material.uniforms.bottomColor; bindTorch(shader); }
+    function bindCaustics(shader) { shader.uniforms.reefCausticMap = U.map; shader.uniforms.reefCausticTime = U.time; shader.uniforms.reefCausticStrength = U.strength; shader.uniforms.reefWaterExtinction = U.extinction; shader.uniforms.reefWaterScatter = U.scatter; shader.uniforms.reefWaterEye = U.eye; shader.uniforms.reefWaterSunFalloff = U.sunFalloff; shader.uniforms.reefSunDir = U.sunDir; shader.uniforms.reefCausticFocus = U.focus; shader.uniforms.reefSandBounce = U.bounce; shader.uniforms.reefDark = U.dark; shader.uniforms.reefPolypsOut = U.polyps; shader.uniforms.reefFate = U.fate; shader.uniforms.reefVision = U.vision; shader.uniforms.reefFluorescent = { value: 0 }; shader.uniforms.reefFluorSeed = { value: 0.37 }; shader.uniforms.reefBackTop = backdrop.material.uniforms.topColor; shader.uniforms.reefBackBottom = backdrop.material.uniforms.bottomColor; bindTorch(shader); }
     function bindTorch(shader) { shader.uniforms.reefTorchPos = U.torchPos; shader.uniforms.reefTorchDir = U.torchDir; shader.uniforms.reefTorch = U.torch; }
     function immerseOrganisms() {
       // The species guide also uses these models in neutral studio light.
       // Apply the dive's water treatment here, preserving each species' own
       // scale, mantle and swimming shaders and its original resource owner.
-      var seen = new Set();
-      orgRoot.traverse(function (object) {
+      // Called after each species, for what has been added since.
+      var seen = immersed, added = orgRoot.children.slice(immersedTo);
+      immersedTo = orgRoot.children.length;
+      added.forEach(function (child) { child.traverse(function (object) {
         if (!object.isMesh) return;
         object.receiveShadow = true;
         var materials = Array.isArray(object.material) ? object.material : [object.material];
         materials.forEach(function (material) {
-          if (!material || seen.has(material) || !(material.isMeshStandardMaterial || material.isMeshPhysicalMaterial)) return;
+          if (!material || !(material.isMeshStandardMaterial || material.isMeshPhysicalMaterial)) return;
+          sharePrograms(material, object);
+          if (seen.has(material)) return;
           seen.add(material);
           var habitatRoot = object;
           while (habitatRoot && !habitatRoot.userData.exploreUid) habitatRoot = habitatRoot.parent;
@@ -1938,20 +2148,57 @@
           // identifies the shared material without adding a per-instance channel.
           var organism = object.userData.exploreUids ? byUid[object.userData.exploreUids[0]] : habitatRoot && byUid[habitatRoot.userData.exploreUid];
           var fluorescent = material !== phMaterial && organism && organism.info.group === 'coral' && coralState(organism) !== 'dead' ? 1 : 0;
+          var polyped = { value: material !== phMaterial && organism && NIGHT_POLYPS.indexOf(organism.speciesId) >= 0 && coralState(organism) === 'healthy' ? 1 : 0 };
+          var eel = !!organism && organism.speciesId === 'spotted_garden_eel'; if (eel) material.color.multiplyScalar(1.7); // dense fine spots blend to grey at a distance
           var original = material.onBeforeCompile, originalKey = material.customProgramCacheKey();
           material.onBeforeCompile = function (shader, renderer) {
             if (original) original.call(this, shader, renderer);
             var parts = shaderParts(); commonFragment(parts, false); bindCaustics(shader);
+            if (eel) shader.uniforms.reefSandBounce = U.sandGlow;
             shader.uniforms.reefFluorescent.value = fluorescent;
             shader.uniforms.reefFluorSeed.value = organism ? hash2(organism.seedInt, 31) : 0.37;
-            parts.fColor.push(ABSORB);
+            shader.uniforms.reefPolypTissue = polyped; parts.fCommon.push('uniform float reefPolypTissue;');
+            parts.fColor.push('if(reefPolypTissue*reefPolypsOut>0.01){float reefTuft=smoothstep(0.50,0.70,reefNoise(vReefWorld*95.0))*(1.0-smoothstep(1.5,5.5,length(vReefWorld-reefWaterEye)));diffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb*1.6+vec3(0.10,0.11,0.09),vec3(0.95)),reefPolypTissue*reefPolypsOut*reefTuft*0.75);}', 'if(reefFate.x>0.0&&reefFluorescent>0.5)diffuseColor.rgb=reefDecline(diffuseColor.rgb,vReefWorld);', ABSORB);
             applyParts(shader, parts, 'organism-water');
           };
           material.customProgramCacheKey = function () { return originalKey + '|' + key('organism-water'); };
           material.needsUpdate = true;
         });
-      });
+      }); });
     }
+    // three.js builds one program for every combination of these switches, and a school laptop's
+    // driver can need a second for each. Blank maps and white vertex and instance colours draw
+    // the very same picture, so the animals and corals share a handful of programs.
+    function blankMap(kind, like) {
+      var name = kind + (like ? like.repeat.x + ',' + like.repeat.y : ''), t = blanks[name];
+      if (t) return t;
+      var data = new Uint8Array(64); for (var i = 0; i < 64; i++) data[i] = kind === 'bumpMap' ? 128 : 255;
+      t = blanks[name] = own(new T.DataTexture(data, 4, 4, T.RGBAFormat)); t.wrapS = t.wrapT = T.RepeatWrapping;
+      if (kind === 'map') t.encoding = T.sRGBEncoding;
+      if (like) t.repeat.copy(like.repeat); // the first map a material has sets the scale of all of them
+      t.needsUpdate = true; return t;
+    }
+    function sharePrograms(m, mesh) {
+      if (shared.has(m) ? !shared.get(m) : !canShare(m)) return;
+      var g = mesh.geometry, i;
+      if (!g || !g.attributes || !g.attributes.position) return;
+      if (!g.attributes.color) { var n = g.attributes.position.count * 3, white = new Uint8Array(n); for (i = 0; i < n; i++) white[i] = 255; g.setAttribute('color', new T.BufferAttribute(white, 3, true)); }
+      else if (!m.vertexColors && !shared.has(m)) { shared.set(m, false); return; } // it leaves its colours unused on purpose
+      if (mesh.isInstancedMesh && !mesh.instanceColor) { var c = new Float32Array(mesh.instanceMatrix.count * 3); for (i = 0; i < c.length; i++) c[i] = 1; mesh.instanceColor = new T.InstancedBufferAttribute(c, 3); }
+      if (shared.has(m)) return;
+      shared.set(m, true);
+      var first = m.map || m.bumpMap || m.roughnessMap || null;
+      ['map', 'bumpMap', 'roughnessMap'].forEach(function (k) { if (!m[k]) m[k] = blankMap(k, first); });
+      m.vertexColors = true;
+    }
+    function canShare(m) {
+      var ok = typeof T.DataTexture === 'function' && !m.isMeshPhysicalMaterial && !m.flatShading && !m.wireframe && !(m.alphaTest > 0) && ['normalMap', 'emissiveMap', 'metalnessMap', 'alphaMap', 'aoMap', 'lightMap', 'envMap', 'displacementMap'].every(function (k) { return !m[k]; }) &&
+        [m.map, m.bumpMap, m.roughnessMap].every(function (t) { return !t || (t.offset.x === 0 && t.offset.y === 0 && t.rotation === 0 && t.matrixAutoUpdate !== false); });
+      if (!ok) shared.set(m, false);
+      return ok;
+    }
+    // Loading only: gives the driver the programs of everything built so far, so that it works while the rest is built.
+    function handOver() { if (warm) { warm.collect(); warm.submit(6); } }
     function patch(material, name, buildShader) {
       if (derivatives) material.extensions = { derivatives: true };
       material.onBeforeCompile = function (shader) { buildShader(shader); };
@@ -1963,8 +2210,9 @@
       parts.vCommon.push('attribute vec2 reefGround;varying vec2 vReefGround;'); parts.vBegin.push('vReefGround=reefGround;');
       shader.uniforms.reefVitality = { value: vitality * vitality };
       shader.uniforms.reefSubstrateMap = U.substrate;
-      shader.uniforms.reefFloorAlgae = { value: health.algae };
-      parts.fCommon.push('varying vec2 vReefGround;uniform float reefVitality;uniform sampler2D reefSubstrateMap;uniform float reefFloorAlgae;');
+      shader.uniforms.reefFloorAlgae = U.floorAlgae;
+      shader.uniforms.reefMosaicMap = U.mosaic; shader.uniforms.reefMosaicLife = U.mosaicLife;
+      parts.fCommon.push('varying vec2 vReefGround;uniform float reefVitality;uniform sampler2D reefSubstrateMap;uniform float reefFloorAlgae;', MOSAIC_GLSL);
       parts.fColor.push([
         'float reefX=vReefWorld.x,reefZ=vReefWorld.z;',
         // Current-aligned, gently turning ripples have broad lee faces and
@@ -2021,10 +2269,13 @@
         'diffuseColor.rgb*=1.0+(0.85*(reefMacro.r-0.5)-0.10*reefMacroPit)*reefStoneW;',
         'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.16,0.80,0.90),reefMacroPatch*reefVitality*0.62);',
         'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(0.70,0.80,0.48),(1.0-smoothstep(0.34,0.58,reefMacro.b))*reefStoneW*min(1.0,reefFloorAlgae*2.2)*0.72);',
+        'vec4 reefCrusts=reefMosaicFloor(vReefWorld);reefCrusts.a*=smoothstep(0.45,0.85,reefStoneW)*reefMosaicLife*(0.38+0.62*smoothstep(0.36,0.60,reefMacro.b*0.55+reefMottle*0.45));',
+        'diffuseColor.rgb=mix(diffuseColor.rgb,reefCrusts.rgb*(0.62+0.76*reefPavement),reefCrusts.a*0.66);',
         // Bare sand drifts between cooler and warmer shell hash, and darkens a little with
         // fine detritus where it meets the rock instead of ending at a clean edge.
         'diffuseColor.rgb*=mix(vec3(1.0),mix(vec3(0.93,0.965,1.0),vec3(1.05,1.0,0.925),reefMacro.b),reefSandW);',
         'diffuseColor.rgb*=1.0+0.085*reefDune+(0.17*(reefMacro.r-0.5)-0.17*smoothstep(0.08,0.5,reefSandW)*(1.0-smoothstep(0.5,0.96,reefSandW)))*reefSandW;',
+        'if(reefFate.z>0.0)diffuseColor.rgb=reefOvergrow(diffuseColor.rgb,vReefWorld,smoothstep(0.35,0.75,reefStoneW));',
         ABSORB
       ].join('\n'));
       parts.fRough.push('roughnessFactor=clamp(roughnessFactor-0.055*reefSandW-0.035*reefShell*reefSandW+0.04*reefCrevice*reefStoneW,0.78,1.0);');
@@ -2033,18 +2284,19 @@
       // Bright sand is what would end in a pale band at the drop-off, where the seabed falls away from view.
       // It goes into the water sooner than rock does, so the seabed fades out instead of stopping.
       parts.fOutput.push('#ifdef USE_FOG\nif(reefFarMelt>0.0)gl_FragColor.rgb=mix(gl_FragColor.rgb,reefFarWater,smoothstep(17.0,33.0,reefOpticalDistance)*reefSandW*0.82);\n#endif');
-      parts.fNormal.push(surfaceRelief('0.011*reefWave+0.048*reefDune+0.010*reefPavement*reefStoneW+0.002*reefChip*reefRubW+0.0010*reefGrain*reefGrainAA*reefSandW+0.05*reefMacro.r*reefStoneW', '0.25'));
+      parts.fNormal.push(surfaceRelief('0.011*reefWave+0.048*reefDune+0.010*reefPavement*reefStoneW+0.002*reefChip*reefRubW+0.0010*reefGrain*reefGrainAA*reefSandW+0.05*reefMacro.r*reefStoneW+0.008*reefCrusts.a', '0.25'));
       applyParts(shader, parts, 'floor');
     }
     function rockShader(shader) {
       var parts = shaderParts(); commonFragment(parts, true); bindCaustics(shader);
       // Coralline crust is a pink accent on living rock, not its whole skin: the
       // coral patches painted into the vertex colours carry the reef's colour.
-      shader.uniforms.reefRockLife = { value: new T.Vector2(vitality * 0.45, health.algae) };
+      shader.uniforms.reefRockLife = U.rockLife;
       shader.uniforms.reefSubstrateMap = U.substrate;
       parts.vCommon.push('varying vec3 vReefStoneNormal;');
       parts.vProject.push('vReefStoneNormal=inverseTransformDirection(transformedNormal,viewMatrix);');
-      parts.fCommon.push('uniform vec2 reefRockLife;uniform sampler2D reefSubstrateMap;varying vec3 vReefStoneNormal;');
+      shader.uniforms.reefMosaicMap = U.mosaic; shader.uniforms.reefMosaicLife = U.mosaicLife;
+      parts.fCommon.push('uniform vec2 reefRockLife;uniform sampler2D reefSubstrateMap;varying vec3 vReefStoneNormal;', MOSAIC_GLSL);
       parts.fColor.push([
         // Triplanar projection keeps the same pore scale on a steep bommie and
         // a flat fragment. The packed map has soft, irregular mineral edges;
@@ -2072,13 +2324,19 @@
         'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*reefCrustTint,reefCrust*0.74);',
         'diffuseColor.rgb*=1.0+0.045*reefCrustRim*reefRockLife.x+0.17*reefStoneDetail.a;',
         'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(0.67,0.76,0.43),reefTurf);',
+        'vec4 reefCrusts=reefMosaicRock(reefStoneQ,reefStoneBlend);reefCrusts.a*=reefMosaicLife*(1.0-0.7*reefTurf)*(0.40+0.60*smoothstep(0.34,0.60,reefMineral));',
+        'diffuseColor.rgb=mix(diffuseColor.rgb,reefCrusts.rgb*(0.60+0.80*reefCoarse),reefCrusts.a*0.70);',
         // Eroded joints: contour lines of the two values already read, so no new texture read.
         'float reefJoint=(1.0-smoothstep(0.0,0.05,abs(fract(reefMineral*3.2+(reefCoarse-0.5)*0.22)-0.5)))*(1.0-smoothstep(13.0,24.0,length(vViewPosition)));',
         'diffuseColor.rgb*=1.0-0.40*reefJoint;',
+        'if(reefFate.z>0.0)diffuseColor.rgb=reefOvergrow(diffuseColor.rgb,vReefWorld,1.0);',
         ABSORB
       ].join('\n'));
       parts.fRough.push('roughnessFactor=clamp(roughnessFactor+0.05*reefPits-0.045*reefCrust,0.8,1.0);');
-      parts.fNormal.push(surfaceRelief('reefCoarse*0.020-reefPits*0.0015+reefCrust*0.0009+(reefGrain-0.5)*0.0008+reefRockMacro.r*0.05-reefJoint*0.014', '0.30'));
+      // Slopes are taken over blocks of 2 x 2 pixels. Bumps close to one pixel wide would tilt every
+      // block at random, which reads as static on steep rock, so they fade out before that.
+      parts.fColor.push(['float reefMicro=1.0;', '#ifdef REEF_DERIVATIVES', 'float reefPixel=max(length(dFdx(vReefWorld)),length(dFdy(vReefWorld)));', 'reefMicro=(1.0-0.75*smoothstep(0.0015,0.006,reefPixel))*(1.0-smoothstep(0.007,0.028,reefPixel));', '#endif'].join('\n'));
+      parts.fNormal.push(surfaceRelief('reefMicro*(reefCoarse*0.020-reefPits*0.0015+reefCrust*0.0009+(reefGrain-0.5)*0.0008+0.008*reefCrusts.a-reefJoint*0.014)+reefRockMacro.r*0.05', '0.30'));
       applyParts(shader, parts, 'rock');
     }
     function coralShader(look) {
@@ -2170,6 +2428,11 @@
           'float reefCrownFacing=smoothstep(-0.15,0.85,normalize(vReefCoralNormal.xyz).y);',
           'float reefLivingRidge=(reefRim*0.65+reefSepta*0.25+max(reefGrowthBands,0.0)*0.18)*(0.45+0.55*reefCrownFacing);',
           'diffuseColor.rgb*=mix(vec3(1.0),reefColonyPigment*(0.93+0.13*reefCrownFacing)*(1.0-0.18*reefPore+0.19*reefLivingRidge),reefLivingPigment);',
+          // At night many corals put their polyps out to catch plankton: each cup fills with
+          // a pale ring of tentacles instead of showing dark.
+          'float reefPolypsHere=reefPolypsOut*reefLivingPigment*step(-0.5,reefCoralB.z);',
+          'diffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb*1.7+vec3(0.10,0.11,0.09),vec3(0.95)),reefPolypsHere*clamp(reefPore*0.85+reefSepta*0.55,0.0,0.9));',
+          'if(reefFate.x>0.0&&reefCoralA.y>0.5)diffuseColor.rgb=reefDecline(diffuseColor.rgb,vReefWorld);',
           ABSORB
         ].join('\n'));
         // Broad tissue folds stay legible after the tiny cups become subpixel.
@@ -2177,14 +2440,16 @@
         parts.fRough.push('roughnessFactor=clamp(roughnessFactor-0.045*reefRim+0.035*reefPore+0.055*reefGroove-0.012*reefGrowthBands+0.065*(0.5-reefTissue)-0.025*reefMantle+reefLivingPigment*(0.10*(0.5-reefPigmentProvince)-0.045*reefLivingRidge),0.35,1.0);');
         // Filter both colour and relief at the same footprint to avoid distant
         // maze shimmer. Raised lips surround recessed, gently folded tissue.
-        parts.fNormal.push(surfaceRelief('(0.0013*reefRim+0.0003*reefSepta-0.0022*reefPore)*reefCoralA.x-0.0024*reefGroove+0.00045*reefGrowthBands+0.0045*(reefTissue-0.5)+reefLivingPigment*(0.004*(reefPigmentProvince-0.5)+0.0006*reefLivingRidge)', '0.28'));
+        parts.fNormal.push(surfaceRelief('(0.0013*reefRim+0.0003*reefSepta+(0.0050*reefPolypsHere-0.0022)*reefPore)*reefCoralA.x-0.0024*reefGroove+0.00045*reefGrowthBands+0.0045*(reefTissue-0.5)+reefLivingPigment*(0.004*(reefPigmentProvince-0.5)+0.0006*reefLivingRidge)', '0.28'));
         // Small cavities occlude diffuse skylight rather than baking another
         // dark stripe into the pigment. Direct sun and the torch still light them.
         parts.fLighting.push('float reefCavity=clamp(1.0-0.22*reefPore*reefCoralA.x-0.34*reefGroove,0.55,1.0);reflectedLight.indirectDiffuse*=reefCavity;reflectedLight.indirectSpecular*=mix(1.0,reefCavity,0.45);' +
           'if(reefLivingPigment>0.01){float reefPolypRim=pow(1.0-max(0.0,abs(dot(normalize(normal),normalize(geometry.viewDir)))),2.5);' +
           'float reefSubDepth=exp(-max(0.0,-vReefWorld.y)*0.065);' +
           'vec3 reefPolypSheen=mix(diffuseColor.rgb*1.25,vec3(0.92,0.98,0.86),0.26);' +
-          'reflectedLight.directDiffuse+=reefPolypSheen*reefPolypRim*(0.55+0.45*reefRim)*getShadowMask()*reefSubDepth*reefLivingPigment*0.26;}');
+          'reflectedLight.directDiffuse+=reefPolypSheen*reefPolypRim*(0.55+0.45*reefRim)*getShadowMask()*reefSubDepth*reefLivingPigment*0.26*(1.0-0.82*reefDark);' +
+          // Extended tentacles give a living colony a soft, pale nap at its edges.
+          'reflectedLight.indirectDiffuse+=reefPolypSheen*reefPolypRim*reefPolypsOut*reefLivingPigment*0.10;reflectedLight.directDiffuse*=1.0+0.55*reefPolypRim*reefPolypsOut*reefLivingPigment;}');
         applyParts(shader, parts, 'coral');
       };
     }
@@ -2268,7 +2533,8 @@
       var massive = { a: { value: new T.Vector4(0.17, 1, 0.055, 118) }, b: { value: new T.Vector4(0, 18, 1, 0) } };
       var plate = { a: { value: new T.Vector4(0.2, 1, 0.075, 96) }, b: { value: new T.Vector4(0, 18, 2, 135) } };
       var sponge = { a: { value: new T.Vector4(0.35, 0, 0.0, 132) }, b: { value: new T.Vector4(0, 18, -1, 0) } };
-      U.substrate = { value: own(createSubstrateTexture(T)) };
+      U.substrate = { value: own(createSubstrateTexture(T, high)) }; U.mosaic = { value: own(createMosaicTexture(T, high ? 512 : 256)) }; U.mosaicLife = { value: smooth(0.22, 0.72, vitality) };
+      U.fate = { value: new T.Vector3(0, 0, 0) }; U.floorAlgae = { value: health.algae }; U.rockLife = { value: new T.Vector2(vitality * 0.45, health.algae) };
       // The light tier pays for its metre-scale read by filtering this map less at grazing angles.
       if (!high) U.substrate.value.anisotropy = 2;
       // Dive light: x = power (0 when off), y and z = cone edge cosines, w = reach in metres.
@@ -2283,6 +2549,8 @@
       mats.algae = patch(std({ roughness: 0.65, side: T.DoubleSide }), 'plant', plantShader(plantMotion(0.22, 1), false, true));
       mats.soft = patch(std({ roughness: 0.76 }), 'plant', plantShader(plantMotion(0.45, 0.55), true));
       mats.fan = patch(std({ roughness: 0.7 }), 'plant', plantShader(plantMotion(0.85, 0.35)));
+      var eelShader = plantShader(plantMotion(0.2, 0.7));
+      mats.eel = patch(std({ roughness: 0.65 }), 'plant', function (shader) { eelShader(shader); shader.uniforms.reefSandBounce = U.sandGlow; });
     }
 
     // ---- Seafloor and bommies -------------------------------------------------
@@ -2613,6 +2881,11 @@
           var support = exposedRockAt(x,z);
           if (support) c={x:x,z:z,y:support.point.y,score:5,bommie:partner.bommie};
         }
+        // A coral grouper lives on the same coral head as the moray it hunts with.
+        if (o.speciesId === 'leopard_coral_grouper' && k < 7 && !o.index && countOf('giant_moray')) {
+          var ga = TAU * (k / 7 + d[26]), gr = crevice.edge(ga) + 0.6 + 0.8 * d[k*3], gp = crevice.toWorld(Math.cos(ga) * gr, Math.sin(ga) * gr), far = Math.hypot(gp.x - crevice.mouth.x, gp.z - crevice.mouth.z);
+          c = { x: gp.x, z: gp.z, y: rockSurfaceAt(gp.x, gp.z), score: 4 - 2 * Math.abs(far - 3) - Math.max(0, groundTop(gp.x, gp.z) - rockSurfaceAt(gp.x, gp.z) - 0.2), bommie: crevice };
+        }
         if (!c) c = candidate(zone, d[k*3], d[k*3+1], d[k*3+2], info);
         if (!c || Math.abs(c.x) > 27.5 || Math.abs(c.z) > 27.5) continue;
         var depth = -c.y, score = c.score;
@@ -2643,7 +2916,7 @@
       else if (beh === 'puffer') alt = 0.6 + 0.55 * d[29];
       else if (beh === 'krait') alt = 0.45 + 0.2 * d[29];
       // Blackfin barracuda schools hang in mid-water over open sand, well above the reef.
-      if (o.speciesId === 'blackfin_barracuda') alt = 2.4 + 1.2 * d[29];
+      if (o.speciesId === 'blackfin_barracuda') alt = 4.3 + 0.7 * d[29];
       o.home = new T.Vector3(best.x, best.y + alt, best.z);
       if (sessile && best.bommie) {
         var h1 = best.bommie.heightAt(best.x + 0.15, best.z), h0 = best.bommie.heightAt(best.x - 0.15, best.z), h2 = best.bommie.heightAt(best.x, best.z + 0.15), h3 = best.bommie.heightAt(best.x, best.z - 0.15);
@@ -2837,12 +3110,11 @@
         partSchool(o);
       } else if (beh === 'school' && o.speciesId === 'blackfin_barracuda') {
         // Large, slow, semi-stationary daytime schools (FishBase, Fishes of Australia):
-        // one wide, nearly round circle at an easy pace, with little bob or wobble.
-        a = 3.2 + 1.6 * d[28]; b = a * (0.82 + 0.12 * d[30]); sp = (0.22 + 0.08 * d[30]) * (reducedMotion ? 0.6 : 1);
-        o.path = loopPath(h.x, h.y, h.z, a, b, o.yaw, sp / ((a + b) / 2), o.phase, o.dir, 0.12, 0.03);
-        o.pathPeriod = TAU * ((a + b) / 2) / sp; o.bank = 0.05;
-        o.clear = Math.max(o.clear, (o.radius || 0.5) * 0.7 + 0.3);
-        partSchool(o);
+        // a slowly turning column that hangs over one place, each fish on its own round.
+        a = 0.5; b = 0.4; sp = 0.05; o.radius = 3.2; o.ceiling = -2.9; o.yaw = 0;
+        o.path = loopPath(h.x, h.y, h.z, a, b, 0, sp / 0.45, o.phase, o.dir, 0.12, 0.03);
+        o.pathPeriod = TAU * 0.45 / sp; o.bank = 0; o.sweep = function () { return 0; };
+        o.clear = 2.1; wheelSchool(o); partSchool(o);
       } else if (beh === 'school') {
         var small = L < 0.15; a = (small ? 1.2 : 3.5) + (small ? 1.5 : 5) * d[28]; b = a * (0.5 + 0.3 * d[30]);
         sp = (small ? 0.25 : 0.45) + 0.25 * d[30];
@@ -2979,7 +3251,12 @@
       var salt = st.index * 97, o = st.clients[j], S = st.P / st.n;
       if (!(c === 0 && j === 0) && eh(salt + 5, j, c) < 0.3) return null;
       var hs = st.t0 + c * st.P + j * S + Math.max(0, S - 18) * eh(salt + 6, j, c), A = o.eco.approach;
-      return { o: o, st: st, j: j, c: c, hs: hs, hd: 9 + 6 * eh(salt + 7, j, c), W: eh(salt + 8, j, c) < 0.45 ? 0 : 1 + 3.5 * eh(salt + 9, j, c), A: A, D: A * 0.9, pose: Math.floor(eh(salt + 10, j, c) * 3) };
+      // No client sets out once the day's cleaners are turning in; a visit begun is finished.
+      if (hours || timeTarget) { var Ws = eh(salt + 8, j, c) < 0.45 ? 0 : 1 + 3.5 * eh(salt + 9, j, c); if (hourAt(hs - Ws - A) > 0.3) return null; }
+      var W = eh(salt + 8, j, c) < 0.45 ? 0 : 1 + 3.5 * eh(salt + 9, j, c);
+      // With its cleaners taken away nobody sets out for the station; a visit begun is finished.
+      if (st.shutAt !== undefined && hs - W - A >= st.shutAt && hs - W - A < st.openAt) return null;
+      return { o: o, st: st, j: j, c: c, hs: hs, hd: 9 + 6 * eh(salt + 7, j, c), W: W, A: A, D: A * 0.9, pose: Math.floor(eh(salt + 10, j, c) * 3) };
     }
     function clientVisit(o, t) {
       var e = o.eco, st = e && e.station; if (!st) return null;
@@ -3046,7 +3323,7 @@
     // flight state does), the first time the route is read in a frame.
     var travelTmp;
     function travelFleeWrap(o) {
-      var raw = o.path, f = o.travel = { base: flightSize(o), tick: null, x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, r: 0, h: 0 };
+      var raw = o.path, f = o.travel = { base: flightSize(o), tick: null, x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, r: 0, h: 0, drops: [] };
       o.pathRaw = raw;
       o.path = function (t, out) { raw(t, out); return travelFlee(o, f, t, out); };
     }
@@ -3094,6 +3371,9 @@
       f.r = goal > cur ? (reducedMotion ? 2 : 2.6) : (reducedMotion ? 0.4 : 0.5);
       var a = 1 - Math.exp(-f.r / 60);
       f.x += (f.tx - f.x) * a; f.z += (f.tz - f.z) * a;
+      // How far off its route a grazer is when it lets out its sand.
+      if (o.eco.kind === 'graze' && !o.eco.school) { var sa = segAt(o.eco, t), d0 = sa.seg.kind === 'travel' ? sandTime(o, sa.seg, sa.base + sa.seg.t0) : Infinity; if (t >= d0 && t < d0 + 1 / 30 && !(f.drops.length && Math.abs(f.drops[0].t - d0) < 0.02)) { f.drops.unshift({ t: d0, x: f.x * w, z: f.z * w }); if (f.drops.length > 6) f.drops.pop(); } }
+      if (Math.hypot(f.x, f.z) * w > 0.15) { if (!(f.v1 >= t - 0.05)) f.v0 = t; f.v1 = t; } // off its route from v0 to v1
       f.h = calmHabituate(f.h, dist + give, calmAlert(f, dist), false);
     }
     // While it veers or hangs back, the fish turns with its swim (it never swims backwards).
@@ -3215,12 +3495,12 @@
       var segs = [], t = 0, fm = 0.47 * L, phi = -0.68, n = spots.length, speed = school ? 0.32 : 0.38, prevH = bearingTo(spots[0].x - spots[n - 1].x, spots[0].z - spots[n - 1].z);
       for (var k = 0; k < n; k++) {
         var a = spots[(k + n - 1) % n], b = spots[k], h = bearingTo(b.x - a.x, b.z - a.z), chord = Math.hypot(b.x - a.x, b.z - a.z);
-        var tt = 1.2 + chord / speed, nb = 3 + Math.floor(4 * eh(51 + o.serial, k, 1)), bi = 1.5 + 0.4 * eh(52 + o.serial, k, 1);
+        var tt = 1.2 + chord / speed, nb = 5 + Math.floor(5 * eh(51 + o.serial, k, 1)), bi = 1.3 + 0.35 * eh(52 + o.serial, k, 1);
         var feed = school ? 11 + 6 * eh(53 + o.serial, k, 1) : 0.9 + nb * bi + 0.9;
         segs.push({ kind: 'travel', t0: t, dur: tt, h0: prevH, h1: h, arc: (school ? 0.8 : 0.35) + 0.3 * eh(54 + o.serial, k, 1), a: a, b: b }); t += tt;
         var bites = [];
         if (!school) for (var i = 0; i < nb; i++) {
-          var ja = eh(55 + o.serial, k, i) * TAU, jr = 0.07 * eh(56 + o.serial, k, i), bx = b.x + Math.cos(ja) * jr, bz = b.z + Math.sin(ja) * jr;
+          var ja = eh(55 + o.serial, k, i) * TAU, jr = 0.03 + 0.09 * eh(56 + o.serial, k, i), bx = b.x + Math.cos(ja) * jr, bz = b.z + Math.sin(ja) * jr;
           bites.push({ t: t + 0.9 + i * bi + 0.22, x: bx, y: rockSurfaceAt(bx, bz), z: bz, n: i });
         }
         segs.push({ kind: 'feed', t0: t, dur: feed, h: h, spot: b, bites: bites, bi: bi }); t += feed;
@@ -3312,6 +3592,7 @@
     }
     function grazeAct(o) {
       var e = o.eco, t = worldTime, sa = segAt(e, t), env = feedEnv(e, sa), v = e.station ? clientVisit(o, t) : null, w = v ? visitWeight(v, t) : 0, k = posing(v, t);
+      if (o.rest) w = Math.max(w, restW(o, t));
       env *= 1 - w;
       if (e.school) { o.motion.graze = env; lean(o, pathPitch(o, t) * (1 - env), 0); return; }
       var dip = sa.seg.kind === 'feed' ? biteDip(sa.seg, sa.u) * (reducedMotion ? 0.5 : 1) * (1 - w) : 0, pose = v ? POSES[v.pose] : POSES[0];
@@ -3324,11 +3605,41 @@
     function visitWeight(v, t) { var t1 = v.hs - v.W, he = v.hs + v.hd; return t < t1 ? ease((t - (t1 - v.A)) / v.A) : t <= he ? 1 : 1 - ease((t - he) / v.D); }
     // Every bite that happened in (t - life, t]: closed-form, so puffs never drift
     // with the frame rate. A bite taken while the fish is away being cleaned is skipped.
+    // On each trip between two patches a parrotfish lets out sand once, at a moment when it is not being cleaned
+    // or asleep. g0 is when the trip begins.
+    function sandTime(o, s, g0) {
+      var R = s.sand || (s.sand = { g0: NaN, t: 0 }); if (R.g0 === g0) return R.t;
+      function busy(ts) { return o.eco.station && clientVisit(o, ts) || o.rest && restW(o, ts) > 0.02; }
+      for (var i = 0, at = 0; i < SAND_AT.length; i++) { at = g0 + s.dur * SAND_AT[i]; if (!busy(at) && !busy(at + 0.7)) break; }
+      R.g0 = g0; R.t = i < SAND_AT.length ? at : g0 + s.dur * SAND_AT[0]; return R.t;
+    }
+    // A fish that swerves around the diver leaves its sand where it swims: how far that is off its route at a moment
+    // of release, or null when that is not known.
+    function sandShift(o, t0, ts) {
+      var f = o.travel, seen = f && f.tick !== null ? f.tick / 60 : -1; if (!f) return NO_SHIFT;
+      for (var i = 0; i < f.drops.length; i++) if (Math.abs(f.drops[i].t - t0) < 0.02) return f.drops[i]; // noted at the release: nothing the fish does later moves it
+      if (seen < t0 && seen > t0 - 0.1) return null; // the fish gets there in the next frame
+      return ts >= f.v0 && ts <= f.v1 ? null : NO_SHIFT;
+    }
     function grazerBites(o, t, life, list) {
       var e = o.eco, from = t - life, k0 = Math.floor((from + e.offset) / e.period), k1 = Math.floor((t + e.offset) / e.period);
       for (var k = k0; k <= k1; k++) {
         var base = k * e.period - e.offset;
-        e.segs.forEach(function (s) {
+        e.segs.forEach(function (s, si) {
+          // Ground-up reef leaves the fish as a cloud of sand while it swims to the next patch.
+          if (s.kind === 'travel' && !e.school) {
+            if (base + s.t0 > t || base + s.t0 + s.dur < from) return;
+            var t0 = sandTime(o, s, base + s.t0);
+            for (var c = 0; c < 6; c++) {
+              var ts = t0 + c * 0.13, off = sandShift(o, t0, ts);
+              if (!off) continue;
+              if (ts <= from || ts > t || ts < 0 || reducedMotion && c % 2 || e.station && clientVisit(o, ts) || o.rest && restW(o, ts) > 0.02) continue;
+              grazePoint(o, ts, ecoS); var hd = grazeHeading(o, ts), back = 0.3 * o.info.lengthM;
+              var gx = ecoS.x + off.x - fwdX(hd) * back, gz = ecoS.z + off.z - fwdZ(hd) * back; // over a coral the fish swims higher than its route
+              list.push({ x: gx, y: Math.max(ecoS.y - 0.04, groundTop(gx, gz) + 0.16), z: gz, t: ts, r: 0.09 + 0.015 * (c % 3), key: o.serial * 1000 + 900 + si * 7 + c, sand: true });
+            }
+            return;
+          }
           if (s.kind !== 'feed') return;
           if (e.school) { schoolBites(o, s, base, from, t, list); return; }
           s.bites.forEach(function (b) {
@@ -3336,6 +3647,7 @@
             if (tb <= from || tb > t || tb < 0) return;
             if (reducedMotion && b.n % 2) return;
             if (e.station && clientVisit(o, tb)) return;
+            if (o.rest && restW(o, tb) > 0.02) return;
             list.push({ x: b.x, y: b.y, z: b.z, t: tb, r: 0.055 + 0.02 * (b.n % 3) / 2, key: o.serial * 1000 + k * 50 + b.n });
           });
         });
@@ -3354,7 +3666,7 @@
         if (reducedMotion && i % 2 || Math.hypot(lx, lz) > 1.35) continue;
         var ph = (contact - i * stagger) % 1, tb = (Math.ceil(t0 / period - ph) + ph) * period;
         for (; tb <= t1; tb += period) {
-          if (tb <= t0) continue;
+          if (tb <= t0 || o.rest && restW(o, tb) > 0.02) continue;
           var hb = grazeHeading(o, tb), c = Math.cos(yawFor(hb)), sn = Math.sin(yawFor(hb));
           grazePoint(o, tb, ecoS);
           var x = ecoS.x + lx * c + lz * sn, z = ecoS.z - lx * sn + lz * c;
@@ -3403,6 +3715,7 @@
       out.r = b.r * (0.45 + 0.85 * (1 - Math.exp(-1.6 * a))) * (0.8 + 0.2 * calm);
       out.y = b.y + 0.015 + out.r * 0.35 + Math.max(0, (0.14 * calm) * (1 - Math.exp(-3 * a)) - 0.035 * calm * a);
       out.alpha = clamp(a / 0.12, 0, 1) * (1 - smooth(life * 0.4, life, a));
+      if (b.sand) { out.r = b.r * (0.5 + 1.5 * (1 - Math.exp(-0.9 * a))); out.y = Math.max(surfaceAt(out.x, out.z) + 0.03, b.y - 0.1 * a + 0.03 * Math.sin(b.key + a)); }
       return out;
     }
     function collectPuffs() {
@@ -3423,7 +3736,7 @@
       out.length = 0;
       for (var k = 0; k < list.length; k++) {
         var b = list[k]; puffShapeAt(b, worldTime - b.t, p);
-        out.push({ x: p.x, y: p.y, z: p.z, r: p.r, alpha: p.alpha, t: b.t, bx: b.x, by: b.y, bz: b.z, key: b.key, size: b.r });
+        out.push({ x: p.x, y: p.y, z: p.z, r: p.r, alpha: p.alpha, t: b.t, bx: b.x, by: b.y, bz: b.z, key: b.key, size: b.r, sand: !!b.sand });
         var o = k * per;
         pos[o * 3] = p.x; pos[o * 3 + 1] = p.y; pos[o * 3 + 2] = p.z; wt[o] = p.alpha;
         for (var j = 0; j < PUFF_RIM; j++) {
@@ -3433,6 +3746,128 @@
       }
       g.setDrawRange(0, list.length * PUFF_RIM * 3);
       g.attributes.position.needsUpdate = true; g.attributes.reefContactWeight.needsUpdate = true;
+    }
+
+    // ---- Sand sinking behind a parrotfish -------------------------------------------
+    // The pale cloud thins out within seconds. Its grains sink on, the coarse ones ahead of the
+    // fine ones, and come to rest on the reef. Closed form like the puffs, in the snow's program.
+    var GRAIN_LIFE = 14, GRAIN_FAR = 13, grainEvents = [], grainFlow = { x: 0, y: 0, z: 0 };
+    function buildGrains() {
+      var src = motes.material, m = own(src.clone()), per = reducedMotion ? 7 : high ? 16 : 8, n = per * (high ? 18 : 10);
+      var cell = { center: { value: new T.Vector3(0, -100, 0) }, box: { value: new T.Vector3(400, 400, 400) }, time: { value: 0 }, top: { value: 0 } };
+      m.color.copy(lin(0xf6efdc)); m.size = 0.044; m.opacity = 2.2;
+      m.onBeforeCompile = function (shader, r) {
+        src.onBeforeCompile(shader, r);
+        shader.uniforms.reefSnowCenter = cell.center; shader.uniforms.reefSnowBox = cell.box; shader.uniforms.reefSnowTime = cell.time; shader.uniforms.reefSnowTop = cell.top;
+      };
+      m.customProgramCacheKey = src.customProgramCacheKey;
+      var g = own(new T.BufferGeometry());
+      g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('reefSnowDrift', new T.BufferAttribute(new Float32Array(n * 3), 3)); g.setDrawRange(0, 0);
+      var points = new T.Points(g, m); points.frustumCulled = false; points.visible = false; points.renderOrder = 4; points.name = 'reef-explore-grains'; points.userData.decorative = true; scene.add(points);
+      return { points: points, per: per, max: n / per };
+    }
+    function updateGrains() {
+      if (!eco || !motes || !motes.material) return;
+      var list = grainEvents, t = worldTime, k, i; list.length = 0;
+      if (!highContrastMode) eco.grazers.forEach(function (o) { if (!o.eco.school && o.center && o.center.distanceTo(camera.position) < GRAIN_FAR) grazerBites(o, t, GRAIN_LIFE, list); });
+      for (k = list.length - 1; k >= 0; k--) if (!list[k].sand) list.splice(k, 1);
+      if (!grainKit) return;
+      if (!list.length) { grainKit.points.visible = false; return; }
+      var K = grainKit, pos = K.points.geometry.attributes.position; list.sort(function (a, b) { return b.t - a.t || a.key - b.key; }); if (list.length > K.max) list.length = K.max;
+      for (k = 0; k < list.length; k++) {
+        var b = list[k], a = t - b.t, pace = reducedMotion ? 0.6 : 1, out = 1 - Math.exp(-0.9 * a); currentAt(b.x, b.z, b.t, grainFlow);
+        var ground = surfaceAt(b.x + grainFlow.x * a * 0.5, b.z + grainFlow.z * a * 0.5) + 0.012;
+        for (i = 0; i < K.per; i++) {
+          var q = b.key * 31 + i, size = hash2(q, 5), turn = hash2(q, 6) * TAU, far = (0.03 + 0.2 * hash2(q, 7)) * out, sink = (0.035 + 0.055 * size) * pace, fall = Math.min(a, Math.max(0, b.y - ground) / sink);
+          // A grain that has come to rest drifts no further; the surge of the snow shader is taken off again.
+          var x = b.x + grainFlow.x * fall * 0.5 + Math.cos(turn) * far, z = b.z + grainFlow.z * fall * 0.5 + Math.sin(turn) * far, y = Math.max(ground, b.y - sink * a), ph = -(x * 0.13 + z * 0.09);
+          if (a > GRAIN_LIFE - 4 * hash2(q, 8)) y = -90;
+          pos.setXYZ(k * K.per + i, x + 0.17 * Math.cos(ph), y - 0.055 * Math.sin(x * 0.08 - z * 0.11), z + 0.12 * Math.cos(ph + 0.45));
+        }
+      }
+      pos.needsUpdate = true; K.points.geometry.setDrawRange(0, list.length * K.per); K.points.visible = true;
+    }
+    // ---- Bite marks: pale scrapes where a parrotfish took a piece of the rock -----------
+    // A fish comes back to the same patches, so older marks lie there from the start, half grown over with
+    // algae. A new bite turns its mark white; it dulls again over the fish's next round.
+    function markGeometry() {
+      // Two short scrapes in a row, from the upper and the lower jaw. The normals lean inwards, so light falls into
+      // each of them as into a hollow; a skirt closes the gap where the rock below is not flat.
+      var b = new Builder(), n = high ? 10 : 7, i, side;
+      for (side = -1; side < 2; side += 2) {
+        var c = b.vertex(side * 0.56, 0, 0, 0, 1, 0, 0.88, 0.87, 0.84), rim = [], low = [];
+        for (i = 0; i < n; i++) {
+          var a = i / n * TAU, r = 0.86 + 0.28 * hash2(i, 77 + side), x = Math.cos(a) * r * 0.48, z = Math.sin(a) * r * 0.29, X = side * 0.56 + x, d = Math.hypot(1.1 * x, 1, 1.4 * z);
+          rim.push(b.vertex(X, 0.1, z, -1.1 * x / d, 1 / d, -1.4 * z / d, 1.03, 1.02, 1)); low.push(b.vertex(X + 0.1 * x, -1, 1.1 * z, x * 1.2, 0.84, z * 1.2, 0.78, 0.77, 0.7));
+        }
+        for (i = 0; i < n; i++) { var j = (i + 1) % n; b.i.push(c, rim[j], rim[i], rim[i], rim[j], low[j], rim[i], low[j], low[i]); }
+      }
+      return own(b.build(T, false));
+    }
+    // The drawn rock is made of triangles and lies up to 10 cm beside the smooth formula on the low tier. Each mark
+    // takes its height and its slope from the triangle that is really there.
+    function settleOnMesh(list) {
+      var cells = {}, near = 0.6, key = function (x, z) { return Math.floor(x) * 4096 + Math.floor(z); };
+      list.forEach(function (m) { m.y = m.b.y; m.top = -Infinity; m.n = null; for (var i = -1; i < 2; i++) for (var j = -1; j < 2; j++) { var k = key(m.b.x + i * near, m.b.z + j * near), c = cells[k] || (cells[k] = []); if (c.indexOf(m) < 0) c.push(m); } });
+      scene.children.forEach(function (o) {
+        if (!o.isMesh || o.name !== 'reef-explore-floor' && !/^reef-explore-bommies/.test(o.name)) return;
+        var P = o.geometry.attributes.position.array, I = o.geometry.index && o.geometry.index.array, n = I ? I.length : P.length / 3;
+        for (var q = 0; q < n; q += 3) {
+          var a = (I ? I[q] : q) * 3, b = (I ? I[q + 1] : q + 1) * 3, c = (I ? I[q + 2] : q + 2) * 3, ax = P[a], az = P[a + 2], bx = P[b] - ax, bz = P[b + 2] - az, cx = P[c] - ax, cz = P[c + 2] - az, hit = cells[key(ax + (bx + cx) / 3, az + (bz + cz) / 3)];
+          if (!hit) continue; var det = bx * cz - cx * bz; if (Math.abs(det) < 1e-9) continue;
+          for (var h = 0; h < hit.length; h++) {
+            var m = hit[h], px = m.b.x - ax, pz = m.b.z - az, u = (px * cz - cx * pz) / det, v = (bx * pz - px * bz) / det; if (u < 0 || v < 0 || u + v > 1) continue;
+            var by = P[b + 1] - P[a + 1], cy = P[c + 1] - P[a + 1], y = P[a + 1] + u * by + v * cy; if (y <= m.top || Math.abs(y - m.b.y) > 0.25) continue;
+            m.top = m.y = y; m.n = [-(by * cz - cy * bz) / det, -(bx * cy - cx * by) / det];
+          }
+        }
+      });
+    }
+    function buildBiteMarks() {
+      var list = [], up = new T.Vector3(0, 1, 0), nrm = new T.Vector3(), q = new T.Quaternion(), turn = new T.Quaternion(), M = new T.Matrix4(), at = new T.Vector3(), size = new T.Vector3();
+      eco.grazers.forEach(function (o) { if (!o.eco.school) o.eco.segs.forEach(function (g, k) { if (g.kind === 'feed') g.bites.forEach(function (b) { list.push({ o: o, b: b, h: g.h, salt: o.serial * 97 + k * 13 + b.n, last: NaN }); }); }); });
+      settleOnMesh(list); list = list.filter(function (m) { return m.n; }); if (!list.length) return { list: list, mesh: null, tick: -1 };
+      var g = markGeometry(); g.setAttribute('reefSkeleton', new T.InstancedBufferAttribute(new Float32Array(list.length).fill(1), 1));
+      var mesh = new T.InstancedMesh(g, mats.coral, list.length), tint = new T.Color(1, 1, 1); mesh.name = 'reef-explore-bite-marks'; mesh.receiveShadow = high; mesh.frustumCulled = false; mesh.userData = { decorative: true, marks: list };
+      list.forEach(function (m, i) {
+        var L = 0.027 * clamp(m.o.eco.L / 0.45, 0.6, 1.8) * (0.85 + 0.3 * hash2(m.salt, 3));
+        q.setFromUnitVectors(up, nrm.set(m.n[0], 1, m.n[1]).normalize()).multiply(turn.setFromAxisAngle(up, yawFor(m.h) + 0.9 * (hash2(m.salt, 4) - 0.5)));
+        mesh.setMatrixAt(i, M.compose(at.set(m.b.x, m.y + 0.0015, m.b.z), q, size.set(L, 0.012, L))); mesh.setColorAt(i, tint);
+      });
+      scene.add(mesh); return { list: list, mesh: mesh, tick: -1 };
+    }
+    // When this mark was last bitten, or -1: the schedule of grazerBites, looked up backwards.
+    function lastBite(m, t) {
+      var o = m.o, e = o.eco;
+      for (var k = Math.floor((t + e.offset - m.b.t) / e.period), n = 0; n < 3; n++, k--) { var tb = k * e.period - e.offset + m.b.t; if (tb < 0) return -1; if (!(e.station && clientVisit(o, tb)) && !(o.rest && restW(o, tb) > 0.02)) return tb; }
+      return -1;
+    }
+    var markTint = null;
+    function updateBiteMarks() {
+      if (!eco || !markKit) return;
+      var K = markKit, step = Math.floor(worldTime * 4), near = false; if (!K.mesh) return;
+      eco.grazers.forEach(function (o) { if (!o.eco.school && Math.hypot(o.home.x - camera.position.x, o.home.z - camera.position.z) < 24) near = true; });
+      K.mesh.visible = near; if (!near || step === K.tick) return; K.tick = step; markTint = markTint || new T.Color(); var changed = false;
+      K.list.forEach(function (m, i) {
+        var tb = lastBite(m, worldTime), old = 0.3 + 0.22 * hash2(m.salt, 9), f = tb < 0 ? old : lerp(1, old, 0.75 * smooth(0.1, 1, (worldTime - tb) / m.o.eco.period)); f = Math.round(f * 50) / 50;
+        if (f === m.last) return; m.last = f; m.bitten = tb; changed = true; K.mesh.setColorAt(i, markTint.setRGB(lerp(0.16, 0.8, f), lerp(0.17, 0.765, f), lerp(0.1, 0.66, f)));
+      });
+      if (changed) K.mesh.instanceColor.needsUpdate = true;
+    }
+
+    // For counting bites: with no uid, the parrotfish that bites most and leaves sand in the next 45 s;
+    // with one, what it did since a moment on the reef's clock.
+    function grazeWatch(uid, since) {
+      if (disposed || !loaded || !eco) return null;
+      var list = [], best = null, top = 0, t = worldTime, o = uid && byUid[uid];
+      function tally() { var c = { bites: 0, clouds: 0 }; list.forEach(function (b) { if (!b.sand) c.bites++; else if ((b.key - 900) % 1000 % 7 === 0) c.clouds++; }); return c; }
+      if (!uid) {
+        eco.grazers.forEach(function (g) { if (g.eco.school || !g.center) return; list.length = 0; grazerBites(g, t + 50, 45, list); var c = tally(), s = c.bites + (c.clouds ? 6 : 0) - 0.25 * Math.min(24, surfaceDistance(g)); if (c.bites > 3 && s > top) { top = s; best = g; } });
+        return best ? { uid: best.uid, speciesId: best.speciesId, t: t, bites: 0, clouds: 0, feeding: false } : null;
+      }
+      if (!o || !o.eco || o.eco.kind !== 'graze' || o.eco.school) return null;
+      if (t > since) grazerBites(o, t, t - since, list); var n = tally();
+      return { uid: o.uid, speciesId: o.speciesId, t: t, bites: n.bites, clouds: n.clouds, feeding: actAt(o, t, true) === 'feed' };
     }
 
     // ---- Cleaners: the wrasse dances at its station, inspects each client and
@@ -3497,7 +3932,7 @@
       if (v) d = ease((t - (v.hs - v.W - 0.6 * v.A)) / 2) * (1 - ease((t - v.hs + 0.6) / 0.6));
       var w = Math.floor(t / 14), u = t - w * 14;
       if (eh(71 + o.serial, w, 1) < 0.3) d = Math.max(d, ease((u - 3) / 1.5) * (1 - ease((u - 9) / 1.5)));
-      return d;
+      return o.rest ? d * (1 - restW(o, t)) : d;
     }
     function mantaReach(st, t, out) {
       var m = eco && eco.manta; if (!m || m.eco.station !== st || !m.path) return 0;
@@ -3554,7 +3989,9 @@
       var e = o.eco, c0 = Math.floor((t - e.first) / e.period);
       for (var c = Math.max(0, c0 - 1); c <= c0; c++) {
         var s = e.first + c * e.period + 12 * eh(83, o.serial, c), hold = 70 + 30 * eh(84, o.serial, c), u = t - s;
-        if (u >= 0 && u <= hold + 32) return ease5(u / 16) * (1 - ease5((u - 16 - hold) / 16));
+        if (u >= 0 && u <= hold + 32 && hourAt(s) > 0.3) return 0;
+        // One that is there at dusk leaves as the cleaners turn in.
+        if (u >= 0 && u <= hold + 32) return ease5(u / 16) * (1 - ease5((u - 16 - hold) / 16)) * (1 - (hours ? spanOf([0.4, 1.05], hourAt(t)) : 0));
       }
       return 0;
     }
@@ -4017,7 +4454,7 @@
       var L = perfLight || (perfLight = { x: new T.Vector3(), y: new T.Vector3(), z: new T.Vector3(), cx: 0, cy: 0, cz: 0, half: 0 });
       L.z.copy(sun.userData.dir).normalize(); L.x.set(0, 1, 0).cross(L.z).normalize(); L.y.crossVectors(L.z, L.x);
       // Where the light's target will be (the rounded diver), with room for a step between refills.
-      L.cx = Math.round(diverPos.x); L.cy = Math.round(diverPos.y); L.cz = Math.round(diverPos.z); L.half = sun.shadow.camera.right + 1.6;
+      var at = follow ? observationCenter(follow.o) : diverPos; L.cx = Math.round(at.x); L.cy = Math.round(at.y); L.cz = Math.round(at.z); L.half = sun.shadow.camera.right + 1.6;
       return L;
     }
     function perfInShadow(L, p, r) {
@@ -4039,7 +4476,7 @@
         var n = 0, lit = 0, k, q, m, passes = box && g.meshes[0] && g.meshes[0].castShadow ? 2 : 1;
         for (var pass = 0; pass < passes; pass++) {
           for (k = 0; k < g.members.length; k++) {
-            var o = g.members[k], dx = o.center.x - cx, dy = o.center.y - cy, dz = o.center.z - cz, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            var o = g.members[k]; if (o.gone) continue; var dx = o.center.x - cx, dy = o.center.y - cy, dz = o.center.z - cz, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (d - o.radius > drawDistance(o)) continue;
             if (d > o.radius + 1.5 && dx * camFwd.x + dy * camFwd.y + dz * camFwd.z < perfConeAt(cone, d) * d - o.radius) continue;
             // Two passes: members inside the shadow map first, then the rest.
@@ -4084,7 +4521,7 @@
         var beh = e.behavior, info = e.info;
         if (beh === 'school') members.forEach(function (o) { o.school = schoolSize(info, o.draws[31]); });
         var sessile = beh === 'fixed' && (info.habit === 'sessile' || info.group === 'coral' || info.group === 'structure');
-        if (sessile && members.length >= 2 && (info.group === 'coral' || info.group === 'structure' || members.length >= 5)) instanceMembers(e.id, info, members);
+        if (sessile && !SHY[e.id] && members.length >= 2 && (info.group === 'coral' || info.group === 'structure' || members.length >= 5)) instanceMembers(e.id, info, members);
         // Each model is its own step (painting its textures can take a while); the
         // grid stamps follow once the species is complete, as before.
         else members.forEach(function (o) { loadStep(1, function () { attachObject(o, makeModel(e.id, info, o, o.school)); }); });
@@ -4095,9 +4532,13 @@
             if (top - o.ground > 0.3) stampTop(o.center.x, o.center.z, o.radius * 0.7, top);
           }
           if (e.id === 'magnificent_anemone' && o.center) anemones.push({ x: o.center.x, z: o.center.z, top: o.ground + (o.boxMaxY - o.boxMinY) * o.scale * 0.85 });
-        }); });
+        }); immerseOrganisms(); handOver(); });
       }); });
       loadStep(0, function () { organisms.sort(function (a, b) { return a.serial - b.serial; }); });
+      loadStep(0, function () {
+        organisms.forEach(function (o) { if (SHY[o.speciesId] && o.center && o.model && !o.instanced && typeof o.model.retract === 'function') { if (o.speciesId === 'spotted_garden_eel') faceCurrent(o); o.shy = shyState(o, SHY[o.speciesId]); o.act = function () { shyAct(o); }; } });
+        makeEelGarden();
+      });
     }
     function placeRestoration(uids) {
       var kind = restoration.kind, info = speciesInfo(Species, kind), rr = stream(seed, 4001), rb = terrain.rubble, spacing = kind === 'reef_star' ? 1.25 : kind === 'reef_ball' ? 2.3 : 3.2;
@@ -4183,7 +4624,11 @@
       if (o.encounter) stepEncounter(o, init);
       // A sheltering planktivore may sink to just above the coral it hides in.
       var shelter = Math.max(o.flight ? shelterAt(o.flight, worldTime) : 0, o.encounter ? encounterAt(o.encounter, worldTime, 's') : 0);
+      var asleep = o.rest ? restW(o, worldTime) : 0;
+      if (o.planktivore) shelter = Math.max(shelter, asleep);
       var clear = o.shelterClear ? lerp(o.clear, o.shelterClear, shelter) : o.clear;
+      if (o.hunt && o.hunt.low) clear = lerp(clear, -3, o.hunt.low);
+      if (asleep > 0 && o.roost) clear = lerp(clear, o.roost.clear, asleep);
       var p = mobilePoint(o, worldTime, tmpA), q = mobilePoint(o, worldTime + 0.3, tmpB), root = o.root;
       var floor = mobileGround(o, p.x, p.z) + clear, nowLift = Math.max(0, floor - p.y);
       // Start climbing before a ledge and settle slowly on its far side. Keep
@@ -4193,6 +4638,9 @@
       else o.lift = Math.max(nowLift, o.lift + (target - o.lift) * damp(target > o.lift ? 2.8 : 1.1, dt));
       var dx = q.x - p.x, dz = q.z - p.z, horiz = Math.hypot(dx, dz), rawBear = o.sweep ? o.sweep(worldTime) : horiz > 1e-5 ? bearingTo(dx, dz) : (o.bearingNow || o.yaw);
       if (o.sweep && o.flight && o.flight.tick !== null) rawBear = fleeBearing(o, rawBear);
+      if (o.hunt && o.hunt.face) rawBear += wrapAngle(o.hunt.bear - rawBear) * o.hunt.face;
+      // Asleep it holds still beside the rock, whichever way its small drift points.
+      if (asleep > 0.55 && o.roost) rawBear += wrapAngle(o.roost.b + 0.06 * Math.sin(0.11 * worldTime + o.phase) - rawBear) * smooth(0.55, 0.97, asleep);
       var previous = o.bearingNow, bear = init || previous === undefined ? rawBear : previous + wrapAngle(rawBear - previous) * damp(4.5, dt);
       var rate = dt > 0 && previous !== undefined ? wrapAngle(bear - previous) / dt : 0;
       var yGoal = Math.min(o.ceiling, p.y + o.lift);
@@ -4214,6 +4662,288 @@
       root.updateMatrix(); o.center.copy(o.centerLocal).applyMatrix4(root.matrix);
     }
 
+    // ---- The change of shift ----------------------------------------------------------
+    // As the light goes, each day animal swims to a sheltered place beside a coral head
+    // and rests; night animals come out. Weights are closed forms of the animals' clock,
+    // so a look ahead along a route already heads for the roost, and by day nothing here
+    // runs at all. Reduced motion keeps every change and makes it slower.
+    var shiftKit;
+    function spanOf(r, p) { return r && p > r[0] ? ease((p - r[0]) / (r[1] - r[0])) : 0; }
+    function restW(o, t) { return hours || timeTarget ? spanOf(o.rest, hourAt(t)) : 0; }
+    function wakeW(o, t) { return hours || timeTarget ? spanOf(ownProp(WAKE, o.speciesId), hourAt(t)) : 0; }
+    function planShift() {
+      if (shiftKit) return shiftKit;
+      var K = shiftKit = { taken: [], crawlers: [], sleepers: [], cocoon: null, awake: false };
+      organisms.forEach(function (o) {
+        var rest = ownProp(REST, o.speciesId), wake = ownProp(WAKE, o.speciesId);
+        if (o.path && rest) {
+          o.rest = rest;
+          if (!o.planktivore && o.behavior !== 'clown') {
+            // A pair beds down as one: the companion beside its leader.
+            o.roost = o.leader && o.leader.roost ? roostBeside(o, o.leader.roost) : findRoost(o, K);
+            K.taken.push(o.roost); K.sleepers.push(o);
+          }
+          wrapShift(o, restPoint);
+        } else if (o.path && wake) {
+          if (o.behavior === 'cruise') o.flight = undefined;
+          wrapShift(o, wakePoint);
+        } else if (!o.path && !o.instanced && o.root && ownProp(CRAWL, o.speciesId)) planCrawl(o, K);
+      });
+      return K;
+    }
+    function wrapShift(o, move) {
+      var path = o.path, raw = o.pathRaw;
+      o.path = function (t, out) { return move(o, t, path(t, out)); };
+      if (raw) o.pathRaw = function (t, out) { return move(o, t, raw(t, out)); };
+    }
+    function roostBeside(o, r) {
+      var x = r.x + Math.cos(r.b) * 0.28 + fwdX(r.b) * 0.1, z = r.z + Math.sin(r.b) * 0.28 + fwdZ(r.b) * 0.1;
+      return { x: x, y: Math.max(r.y, rockSurfaceAt(x, z) + 0.05 + 0.2 * o.info.lengthM), z: z, b: r.b + 0.25, clear: r.clear };
+    }
+    // The foot of a coral head near home: open rock or sand, clear of colonies, of the
+    // cleaning stations and the moray's hole, and of others already settled there.
+    function findRoost(o, K) {
+      var L = o.info.lengthM * (o.school ? 1 : o.scale), half = o.school ? o.radius * 0.8 : 0.16 + 0.34 * L, h = o.home, best = null, score = Infinity, plan = ecoPlan(), sp = terrain.spawn;
+      bommies.forEach(function (b, bi) {
+        var away = Math.hypot(b.x - h.x, b.z - h.z); if (away > 16 && best) return;
+        for (var i = 0; i < 12; i++) {
+          var a = (i + eh(161, o.serial, bi * 13 + i) * 0.7) / 12 * TAU, e = b.edge(a) + half, w = b.toWorld(Math.cos(a) * e, Math.sin(a) * e), x = w.x, z = w.z;
+          if (Math.abs(x) > 26 || Math.abs(z) > 26) continue;
+          var y = rockSurfaceAt(x, z), s = 0.16 * Math.hypot(x - h.x, z - h.z) + 0.03 * Math.hypot(x - sp.x, z - sp.z) + 2.4 * Math.max(0, obstacleTop(x, z) - y - 0.12) + 1.2 * Math.abs(rockSurfaceAt(x + 0.3, z) - rockSurfaceAt(x - 0.3, z)) + 1.2 * Math.abs(rockSurfaceAt(x, z + 0.3) - rockSurfaceAt(x, z - 0.3));
+          K.taken.forEach(function (r) { s += 4 * (1 - smooth(0.4 + 0.5 * L, 1 + L, Math.hypot(r.x - x, r.z - z))); });
+          plan.stations.forEach(function (st) { s += 3 * (1 - smooth(0.8, 2, Math.hypot(st.spot.x - x, st.spot.z - z))); });
+          s += 4 * (1 - smooth(1, 2.6, Math.hypot(crevice.mouth.x - x, crevice.mouth.z - z)));
+          if (s < score) { score = s; best = { x: x, y: y + (o.school ? o.radius * 0.45 : 0.05 + 0.2 * L), z: z, b: wrapAngle(bearingTo(x - b.x, z - b.z) + (i % 2 ? 1 : -1) * (Math.PI / 2 - 0.25)), clear: o.school ? 0.1 : -0.8 }; }
+        }
+      });
+      return best || { x: h.x, y: rockSurfaceAt(h.x, h.z) + 0.05 + 0.2 * L, z: h.z, b: o.yaw, clear: -0.8 };
+    }
+    function restPoint(o, t, out) {
+      var w = restW(o, t), h = o.home, r = o.roost;
+      if (!(w > 0)) return out;
+      if (!r) {
+        // Planktivores and anemonefish draw in and sink into their own coral or anemone.
+        var k = o.planktivore ? 0.65 : 0.5; out.x += (h.x - out.x) * w * k; out.z += (h.z - out.z) * w * k;
+        out.y -= o.planktivore ? w * Math.max(0, out.y - groundTop(out.x, out.z) - o.shelterClear) : 0.05 * w;
+        return out;
+      }
+      if (o.behavior === 'cleaner') {
+        // It sees its last client off before it turns in.
+        var v = stationVisit(o.eco.station, t, 4.2, 3); if (v) w *= 1 - ease((t - (v.hs - 4.2)) / 3) * (1 - ease((t - v.hs - v.hd) / 3));
+      }
+      var y = r.y + 0.008 * Math.sin(0.6 * t + o.phase);
+      // A resting turtle still goes up for air, straight up from its place.
+      if (o.behavior === 'turtle') { var br = o.eco.breath; y += (br.y - y) * breathAt(o, br, t, null); }
+      out.x += (r.x + 0.02 * (out.x - h.x) - out.x) * w; out.z += (r.z + 0.02 * (out.z - h.z) - out.z) * w; out.y += (y - out.y) * w;
+      return out;
+    }
+    // The night shift on the move: the whitetip leaves the reef's edge to hunt among the
+    // coral heads, lionfish and cardinalfish go further out from their shelter.
+    function wakePoint(o, t, out) {
+      var w = wakeW(o, t), h = o.home;
+      if (!(w > 0)) return out;
+      if (o.behavior === 'cruise') {
+        var th = o.phase + o.dir * 0.066 * t, x = 13.5 * Math.cos(th) + 1.6 * Math.sin(3 * th + o.phase), z = 4.5 + 9.5 * Math.sin(th) + 1.4 * Math.cos(4 * th);
+        out.x = lerp(out.x, x, w); out.z = lerp(out.z, z, w); out.y = lerp(out.y, terrain.floorY(out.x, out.z) + 0.75 + 0.25 * Math.sin(2.3 * th), w);
+      } else if (o.behavior === 'hover') {
+        var k = o.speciesId === 'lionfish' ? 1.6 : 1.2; out.x += (out.x - h.x) * k * w; out.z += (out.z - h.z) * k * w; out.y += (o.speciesId === 'lionfish' ? -0.12 : 0.35) * w;
+      }
+      return out;
+    }
+    // A slow loop over open rock that starts and ends where the animal sits by day: round
+    // where there is room, narrow where only one way is clear.
+    function planCrawl(o, K) {
+      var c = CRAWL[o.speciesId], h = o.home, y0 = rockSurfaceAt(h.x, h.z), pick = null, score = 0.34, own1 = o.radius + 0.3;
+      for (var r = 0; r < 3; r++) for (var f = 0; f < 2; f++) for (var i = 0; i < 12; i++) {
+        var A = c[1] * [1, 0.7, 0.45][r], B = A * (f ? 0.28 : 0.85), a = (i + eh(171, o.serial, i)) / 12 * TAU, ux = Math.cos(a), uz = Math.sin(a), s = 0.05 * r + 0.04 * f;
+        for (var q = 1; q < 10 && s < score; q++) {
+          var th = q * TAU / 10, al = A * (1 - Math.cos(th)), ac = B * Math.sin(th), x = h.x + ux * al - uz * ac, z = h.z + uz * al + ux * ac, y = rockSurfaceAt(x, z);
+          s = Math.max(s, Math.abs(y - y0) / A * 0.22, Math.hypot(x - h.x, z - h.z) < own1 ? 0 : 1.2 * Math.max(0, obstacleTop(x, z) - Math.max(y, y0) - 0.08));
+        }
+        if (s < score) { score = s; pick = { A: A, B: B, ux: ux, uz: uz }; }
+      }
+      if (!pick) return;
+      pick.w = c[0] / Math.max(pick.B, 0.7 * pick.A) * o.dir * (reducedMotion ? 0.6 : 1); pick.seat = o.root.position.y - y0; pick.p = o.root.position.clone(); pick.q = o.root.quaternion.clone(); pick.at = -1;
+      o.crawl = pick; K.crawlers.push(o);
+    }
+    var crawlQ, crawlN, crawlY;
+    function crawlAct(o) {
+      var c = o.crawl, w = wakeW(o, worldTime), root = o.root;
+      if (w === 0 && c.at === 0) return false;
+      c.at = w;
+      crawlQ = crawlQ || new T.Quaternion(); crawlN = crawlN || new T.Vector3(); crawlY = crawlY || new T.Quaternion();
+      var th = c.w * worldTime, sn = Math.sin(th), cs = Math.cos(th), al = c.A * (1 - cs), ac = c.B * sn, x = c.p.x + (c.ux * al - c.uz * ac) * w, z = c.p.z + (c.uz * al + c.ux * ac) * w, y = rockSurfaceAt(x, z), e = 0.09;
+      crawlN.set(rockSurfaceAt(x - e, z) - rockSurfaceAt(x + e, z), 2 * e, rockSurfaceAt(x, z - e) - rockSurfaceAt(x, z + e)).normalize();
+      crawlY.setFromAxisAngle(ecoUp.set(0, 1, 0), yawFor(bearingTo((c.ux * c.A * sn - c.uz * c.B * cs) * c.w, (c.uz * c.A * sn + c.ux * c.B * cs) * c.w)));
+      crawlQ.setFromUnitVectors(ecoUp, crawlN).multiply(crawlY);
+      root.position.set(x, y + c.seat, z); root.quaternion.copy(c.q).slerp(crawlQ, w);
+      root.updateMatrix(); o.center.copy(o.centerLocal).applyMatrix4(root.matrix);
+      return w > 0;
+    }
+    function shiftAct() {
+      var K = shiftKit, on = lifePhase > 0;
+      U.polyps.value = smooth(1.05, 1.75, lifePhase);
+      if (!paused) { ecoPlan(); K.crawlers.forEach(function (o) { if (crawlAct(o)) on = true; }); }
+      cocoons(K); K.awake = on;
+    }
+    // Some parrotfishes sleep inside a thin cocoon of mucus they make each night (Grutter
+    // et al. 2011): one clear, faintly shining envelope round each sleeping parrotfish.
+    var COCOON_VIEW = 'varying float vReefFilm;';
+    function cocoons(K) {
+      var list = K.sleepers.filter(function (o) { return o.speciesId === 'parrotfish'; });
+      if (!list.length) return;
+      if (!K.cocoon) {
+        var geo = own(new T.SphereGeometry(1, high ? 40 : 18, high ? 26 : 12)), p = geo.attributes.position, v = new T.Vector3();
+        for (var i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); var k = 1 + 0.035 * Math.sin(v.x * 3.1 + v.y * 2.3) + 0.03 * Math.sin(v.z * 3.7 - v.x * 2); p.setXYZ(i, v.x * k, v.y * k, v.z * k); }
+        geo.computeVertexNormals();
+        var mat = own(new T.MeshBasicMaterial({ color: lin(0xb9d8dc), transparent: true, opacity: 0.5, depthWrite: false }));
+        mat.onBeforeCompile = function (shader) {
+          var parts = shaderParts(); shader.uniforms.reefMoteLight = U.snowLit; bindTorch(shader);
+          parts.vCommon.push(COCOON_VIEW + 'varying vec3 vReefWorld;'); parts.vProject.push(WORLD_VERTEX + 'vec4 reefFilmView=vec4(transformed,1.0);vec3 reefFilmN=normal;\n#ifdef USE_INSTANCING\nreefFilmView=instanceMatrix*reefFilmView;reefFilmN=mat3(instanceMatrix)*reefFilmN;\n#endif\nvReefFilm=1.0-abs(dot(normalize(normalMatrix*reefFilmN),normalize((modelViewMatrix*reefFilmView).xyz)));');
+          parts.fCommon.push(COCOON_VIEW + 'varying vec3 vReefWorld;uniform float reefMoteLight;' + TORCH_COMMON);
+          parts.fColor.push('vec3 reefFilmTo=reefTorchPos-vReefWorld;float reefFilmD=max(length(reefFilmTo),0.001);float reefFilmLit=min(1.0,reefTorch.x*smoothstep(reefTorch.y,reefTorch.z,-dot(reefFilmTo/reefFilmD,reefTorchDir))*(1.0-smoothstep(reefTorch.w*0.45,reefTorch.w,reefFilmD))*0.35);diffuseColor.rgb*=0.35*reefMoteLight+0.12+0.75*reefFilmLit;diffuseColor.a*=0.10+0.75*pow(vReefFilm,2.2)*(0.6+0.4*reefFilmLit);');
+          applyParts(shader, parts, 'cocoon');
+        };
+        mat.customProgramCacheKey = function () { return key('cocoon'); };
+        var mesh = K.cocoon = new T.InstancedMesh(geo, mat, list.length);
+        mesh.name = 'reef-explore-cocoon'; mesh.frustumCulled = false; mesh.renderOrder = 3; mesh.userData.decorative = true; mesh.raycast = function () {};
+        scene.add(mesh);
+      }
+      var M = K.M || (K.M = new T.Matrix4()), Q = K.Q || (K.Q = new T.Quaternion()), P = K.P || (K.P = new T.Vector3()), Z = K.Z || (K.Z = new T.Vector3()), n = 0;
+      list.forEach(function (o) {
+        // It is made once the fish has lain down, and left behind as it swims off.
+        var w = smooth(0.96, 1, restW(o, worldTime)), L = o.info.lengthM * o.scale; if (!(w > 0.01) || !o.root) return;
+        Q.setFromAxisAngle(P.set(0, 1, 0), yawFor(o.roost.b)); K.cocoon.setMatrixAt(n++, M.compose(P.copy(o.center), Q, Z.set(L * 0.66 * w, L * 0.33 * w, L * 0.27 * w)));
+      });
+      K.cocoon.count = n; K.cocoon.visible = n > 0; K.cocoon.instanceMatrix.needsUpdate = true;
+    }
+
+    // ---- Hunters and partners -----------------------------------------------------------
+    // Two hunts run on hashed schedules, closed forms of worldTime like the visits to the
+    // cleaning stations. No animal is ever caught: the point is what the others do.
+    //   A bluefin trevally breaks off its round, lines up on a cloud of plankton feeders and
+    //   runs through it; the cloud drops into its coral. Most often in the low light of dusk.
+    //   A leopard coral grouper calls a giant moray: it shimmies at the moray's hole, swims
+    //   to a crack it cannot reach into, and stands on its head over it (Bshary et al. 2006;
+    //   Vail et al. 2013, 2014).
+    var striker;
+    function planHunts() {
+      var moray = null;
+      ecoPlan();
+      organisms.forEach(function (o) { if (o.behavior === 'moray' && o.root && !moray) moray = o; });
+      organisms.forEach(function (o) {
+        if (o.speciesId === 'bluefin_trevally' && o.path) {
+          var base = o.path; striker = striker || o; o.hunt = { base: base, picks: {} };
+          o.path = function (t, out) { return strikePoint(o, t, base(t, out)); };
+        } else if (o.speciesId === 'leopard_coral_grouper' && o.path && moray && !moray.partner) {
+          var mo = crevice.mouth, L = o.info.lengthM * o.scale, sites = pointSites(mo, L);
+          if (!sites) return;
+          var own0 = o.path; moray.partner = o; moray.lair = moray.root.position.clone(); moray.lairYaw = moray.root.rotation.y;
+          o.hunt = { partner: moray, call: sites.call, crack: sites.crack, go: clamp(Math.hypot(o.home.x - sites.call.x, o.home.z - sites.call.z) / 0.55, 6, 16), picks: {}, low: 0, face: 0, bear: 0, reach: 0 };
+          // Over the crack it stands side-on to the moray, whichever way is the shorter turn.
+          var over = bearingTo(sites.crack.x - mo.x, sites.crack.z - mo.z), swim = bearingTo(sites.crack.x - sites.call.x, sites.crack.z - sites.call.z);
+          o.hunt.over = over + (Math.cos(over + Math.PI / 2 - swim) > 0 ? 1 : -1) * Math.PI / 2;
+          o.path = function (t, out) { return pairPoint(o, t, own0(t, out)); };
+          o.act = function () { pairAct(o); };
+          moray.act = function () { morayAct(moray); };
+        }
+      });
+    }
+    // The call is made just outside the moray's hole; the crack lies a little way along the
+    // same rock, on the more open side.
+    function pointSites(mo, L) {
+      var y0 = rockSurfaceAt(mo.x + mo.nx * (0.75 + 0.5 * L), mo.z + mo.nz * (0.75 + 0.5 * L)), call = { x: mo.x + mo.nx * (0.75 + 0.5 * L), z: mo.z + mo.nz * (0.75 + 0.5 * L) }, best = null, score = Infinity;
+      call.y = Math.max(y0 + 0.2 + 0.2 * L, mo.y + 0.12);
+      for (var i = 0; i < 14; i++) {
+        var a = (i % 2 ? 1 : -1) * (0.55 + 0.09 * Math.floor(i / 2)), ca = Math.cos(a), sa = Math.sin(a), r = 1.25 + 0.12 * (i % 4), x = mo.x + (mo.nx * ca - mo.nz * sa) * r, z = mo.z + (mo.nz * ca + mo.nx * sa) * r, y = rockSurfaceAt(x, z);
+        var s = 2 * Math.max(0, obstacleTop(x, z) - y - 0.1) + Math.abs(y - mo.y) * 0.5 + 0.1 * i;
+        if (s < score) { score = s; best = { x: x, y: y, z: z }; }
+      }
+      return best ? { call: call, crack: best } : null;
+    }
+    // Which hunts happen, settled once per window (as its approach first comes in sight).
+    function strikePick(o, n) {
+      var H = o.hunt, hit = H.picks[n];
+      if (hit !== undefined) return hit;
+      hit = null;
+      var s = STRIKE.first + n * STRIKE.every + 10 * eh(181, o.serial, n), p = hourAt(s), odds = p <= 1 ? lerp(0.5, 1, p) : Math.max(0, 1 - 1.6 * (p - 1)), K = crowdKit && crowdKit.list;
+      if (n >= 0 && K && K.length && eh(182, o.serial, n) < odds) {
+        var from = H.base(s, { x: 0, y: 0, z: 0 }), best = null, score = Infinity;
+        K.forEach(function (c, ci) { c.clouds.forEach(function (cl, i) {
+          var d = Math.hypot(cl.x - from.x, cl.z - from.z), e = Math.hypot(cl.x - diverPos.x, cl.z - diverPos.z);
+          // One within the diver's sight if there is any, for a class that is watching.
+          var q = 0.35 * d + 0.8 * Math.abs(e - 6) + 5 * (e < 3 ? 1 : 0) + 3 * eh(183 + ci, n, i);
+          if (q < score && cl.top + cl.alt < SURFACE_Y - 0.5) { score = q; best = cl; }
+        }); });
+        if (best) {
+          var dx = best.x - from.x, dz = best.z - from.z, d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
+          // Never a line through the diver.
+          for (var k = 0; k < 6; k++) { var ex = diverPos.x - best.x, ez = diverPos.z - best.z; if (Math.abs(ex * dz - ez * dx) > 1.6) break; var ca = Math.cos(0.4), sa = Math.sin(0.4), nx = dx * ca - dz * sa; dz = dz * ca + dx * sa; dx = nx; }
+          var sx = best.x - dx * 5.5, sz = best.z - dz * 5.5;
+          hit = { s: s, x: best.x, y: Math.min(best.top + best.alt * 0.8, SURFACE_Y - 0.7), z: best.z, dx: dx, dz: dz, A: clamp(Math.hypot(sx - from.x, sz - from.z) / 1.7, 3, 15), B: clamp(d / 1.7, 5, 14) };
+        }
+      }
+      return (H.picks[n] = hit);
+    }
+    // w: how far it is on its hunting line; u: seconds into the run itself.
+    function strikeAt(o, t) {
+      if (!o.hunt || !o.hunt.base) return null;
+      var n0 = Math.floor((t - STRIKE.first) / STRIKE.every);
+      for (var n = n0 - 1; n <= n0; n++) {
+        var h = n >= 0 && strikePick(o, n); if (!h) continue;
+        var u = t - h.s - h.A; if (t < h.s || u > STRIKE.run + h.B) continue;
+        return { h: h, u: u, w: u < 0 ? ease((t - h.s) / h.A) : u <= STRIKE.run ? 1 : 1 - ease((u - STRIKE.run) / h.B) };
+      }
+      return null;
+    }
+    function strikePoint(o, t, out) {
+      var r = strikeAt(o, t); if (!r) return out;
+      var h = r.h, f = ease5(r.u / STRIKE.run), along = -5.5 + 10 * f, k = r.w;
+      out.x += (h.x + h.dx * along - out.x) * k; out.z += (h.z + h.dz * along - out.z) * k; out.y += (h.y + 0.5 * (1 - 2 * f) * (1 - f) - out.y) * k;
+      return out;
+    }
+    function pairAt(o, t) {
+      var H = o.hunt, n0 = Math.floor((t - PAIR.first) / PAIR.every);
+      for (var n = Math.max(0, n0 - 1); n <= n0; n++) {
+        var s = PAIR.first + n * PAIR.every + 16 * eh(191, o.serial, n), u = t - s - H.go;
+        if (t < s || u > PAIR.hold + H.go * 1.2 || eh(192, o.serial, n) > 0.8 || hourAt(s) > 1.05) continue;
+        var w = (u < 0 ? ease((t - s) / H.go) : u <= PAIR.hold ? 1 : 1 - ease((u - PAIR.hold) / (H.go * 1.2))) * (1 - (hours ? spanOf([0.9, 1.25], hourAt(t)) : 0));
+        return w > 0.001 ? { u: u, w: w } : null;
+      }
+      return null;
+    }
+    function pairPoint(o, t, out) {
+      var r = pairAt(o, t); if (!r) return out;
+      var H = o.hunt, k = ease((r.u - 6.5) / 3.2), L = o.info.lengthM * o.scale, x = lerp(H.call.x, H.crack.x, k), z = lerp(H.call.z, H.crack.z, k), y = lerp(H.call.y, H.crack.y + 0.16 + 0.42 * L, k);
+      out.x += (x - out.x) * r.w; out.z += (z - out.z) * r.w; out.y += (Math.max(y, rockSurfaceAt(x, z) + 0.12 + 0.12 * L) - out.y) * r.w;
+      return out;
+    }
+    // The shimmy (quick, small rolls across the moray's view), then the headstand with
+    // slow shakes of the head. Reduced motion holds the poses without the shaking.
+    function pairAct(o) {
+      var H = o.hunt, r = pairAt(o, worldTime), t = worldTime;
+      H.low = H.face = H.reach = 0;
+      if (!r || r.w < 0.02) return;
+      // Its hunting places are chosen clear of the coral, so there the coarse grid of
+      // obstacles no longer lifts it.
+      H.low = smooth(0.7, 0.98, r.w);
+      var shim = ease((r.u - 0.8) / 0.6) * (1 - ease((r.u - 5.4) / 0.8)), stand = ease((r.u - 10) / 1.4) * (1 - ease((r.u - PAIR.hold + 1.6) / 1.4)), mo = crevice.mouth;
+      H.bear = r.u < 7 ? bearingTo(mo.x - H.call.x, mo.z - H.call.z) : H.over; H.face = r.w * Math.max(1 - ease((r.u - 6) / 1), ease((r.u - 9) / 1));
+      H.reach = Math.max(0.35 * ease((r.u - 2.5) / 3), ease((r.u - 10.5) / 2.5)) * (1 - ease((r.u - PAIR.hold + 0.5) / 3));
+      H.stand = stand; H.shim = shim;
+      lean(o, -1.15 * stand, (reducedMotion ? 0 : 1) * (0.26 * shim * Math.sin(t * 17) + 0.16 * stand * Math.sin(t * 7)));
+    }
+    // The moray slides further out as it is called, and turns toward the crack.
+    function morayAct(m) {
+      var H = m.partner.hunt, mo = crevice.mouth, night = hours || timeTarget ? smooth(0.8, 1.6, lifePhase) * 0.35 : 0, k = Math.max(H.reach, night), root = m.root;
+      if (k === 0 && m.outNow === 0) return;
+      m.outNow = k;
+      root.position.set(m.lair.x + mo.nx * 0.34 * k, m.lair.y + 0.03 * k, m.lair.z + mo.nz * 0.34 * k);
+      var side = wrapAngle(bearingTo(H.crack.x - mo.x, H.crack.z - mo.z) - bearingTo(mo.nx, mo.nz));
+      root.rotation.y = m.lairYaw - clamp(side, -0.45, 0.45) * H.reach;
+      root.updateMatrix(); root.updateMatrixWorld(true); m.center.copy(m.centerLocal).applyMatrix4(root.matrix);
+    }
+
     // ---- Encounters between fish ----------------------------------------------------
     // A close predator changes the living scene even when the diver is still: small
     // fish give it space, while coral-associated schools dip toward shelter.
@@ -4224,11 +4954,11 @@
     var encounterKit;
     function encounterCache() {
       if (encounterKit) return encounterKit;
-      var predators = organisms.filter(function (o) { return o.path && (o.speciesId === 'whitetip_reef_shark' || o.speciesId === 'peacock_grouper' || o.speciesId === 'lionfish'); });
+      var predators = organisms.filter(function (o) { return o.path && (o.speciesId === 'whitetip_reef_shark' || o.speciesId === 'peacock_grouper' || o.speciesId === 'lionfish' || o.speciesId === 'bluefin_trevally'); });
       return encounterKit = { predators: predators, frames: new Array(32), p: { x: 0, y: 0, z: 0 } };
     }
     function encounterState(o) {
-      return flightBase(o) > 0 && o.info.group === 'fish' && o.info.lengthM <= 0.5 && o.speciesId !== 'lionfish' ?
+      return flightBase(o) > 0 && o.info.group === 'fish' && o.info.lengthM <= 0.5 && o.speciesId !== 'lionfish' && !(o.hunt && o.hunt.partner) ?
         { tick: null, x: 0, z: 0, s: 0, tx: 0, tz: 0, ts: 0, r: 0 } : null;
     }
     // Cache each fixed-time sample, shared by all fish and ambient clouds. The ring
@@ -4239,12 +4969,16 @@
       if (frame && frame.tick === tick) return frame.list;
       var list = [];
       K.predators.forEach(function (o) {
+        if (o.gone) return;
         var visit = o.eco && o.eco.station && clientVisit(o, t);
         if (visit && visitWeight(visit, t) > 0.25) return; // clients and cleaners can meet safely
+        // A cruising trevally is tolerated; one that has begun its run is not.
+        var run = o.speciesId === 'bluefin_trevally' ? strikeAt(o, t) : null;
+        if (o.speciesId === 'bluefin_trevally' && !(run && run.w > 0.5)) return;
         var p = { x: 0, y: 0, z: 0 };
         (o.pathRaw || o.path)(t, p);
         p.y = Math.min(o.ceiling, Math.max(p.y, groundTop(p.x, p.z) + o.clear));
-        p.length = o.info.lengthM; p.uid = o.uid;
+        p.length = o.info.lengthM; p.uid = o.uid; p.reach = run ? 1.55 : 1;
         list.push(p);
       });
       K.frames[slot] = { tick: tick, list: list };
@@ -4258,7 +4992,7 @@
       for (var i = 0; i < list.length; i++) {
         var p = list[i];
         if (p.uid === uid || length > p.length * 0.72) continue;
-        var dx = x - p.x, dy = y - p.y, dz = z - p.z, d = Math.hypot(dx, dy, dz), reach = clamp(1.1 + p.length * 1.9, 1.6, 4.8);
+        var dx = x - p.x, dy = y - p.y, dz = z - p.z, d = Math.hypot(dx, dy, dz), reach = clamp(1.1 + p.length * 1.9, 1.6, 4.8) * (p.reach || 1);
         var strength = 1 - smooth(reach * 0.25, reach, d);
         if (strength <= amount) continue;
         var blocked = false;
@@ -4278,6 +5012,7 @@
         if (o.flight && o.flight.tick !== null) fleeFrom(o, t, p);
         var cue = encounterCue(o.info.lengthM, p.x, Math.max(p.y, groundTop(p.x, p.z) + o.clear), p.z, t, o.uid);
         e.tx = 0; e.tz = 0; e.ts = 0;
+        if (cue && o.rest) cue.amount *= 1 - restW(o, t);
         if (cue) {
           var dx = p.x - cue.predator.x, dz = p.z - cue.predator.z, d = Math.hypot(dx, dz);
           if (d < 0.01) { dx = Math.cos(o.phase); dz = Math.sin(o.phase); d = 1; }
@@ -4319,6 +5054,8 @@
       var b = o.behavior;
       // A blacktip reef shark is generally timid of divers (Sharks of the World).
       if (b === 'patrol') return 4.6;
+      // The whitetip's night round crosses the reef, so it passes a diver at a distance.
+      if (b === 'cruise') return shiftKit ? 2.6 : 0;
       if (b !== 'school' && b !== 'hover' && b !== 'pair' && b !== 'wander') return 0;
       return flightSize(o);
     }
@@ -4328,7 +5065,7 @@
       return Math.min(4.5, clamp(1 + 2.2 * o.info.lengthM, 1.1, 3.4) * (wary[o.speciesId] || 1));
     }
     function flightState(o) {
-      var base = flightBase(o);
+      var base = o.wheel ? 0 : flightBase(o); // a diver can hover inside the column
       return base > 0 ? { base: base, tick: null, x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, r: 0, s: 0, ts: 0, rs: 0, shelter: o.shelterClear || 0, h: 0, visit: calmCurious(o), va: 0, sx: 0, sy: 0, sz: 0 } : null;
     }
     // A focused animal tolerates the student who is identifying it; h is how used
@@ -4337,6 +5074,123 @@
       var v = Math.min(1.6, Math.hypot(speed, vy));
       return base * (0.7 + 0.75 * v) * (reducedMotion ? 0.6 : 1) * (focused ? 0.25 : 1) * calmFactor(h);
     }
+
+    // ---- Quick to hide --------------------------------------------------------------
+    // Anchored animals cannot swim away from a diver, so they pull in: garden eels slide down their burrows, tube
+    // worms snap shut, a giant clam draws in its mantle. The distance follows the fishes' rule (a faster approach is
+    // noticed sooner), each animal is a little bolder or shyer than its neighbours, and it comes back out slowly.
+    // Steps are fixed at 1/60 s of world time, like the flight state.
+    var eelGarden, trial, trialHome, trialCount; // no values here: loading may run before this line
+    function shyState(o, kind) { return { kind: kind, bold: 0.86 + 0.28 * hash2(o.serial, 91), x: o.center.x, y: o.center.y, z: o.center.z, s: 0, until: -1, h: 0, tick: null, shown: 0, at: null, kids: null }; }
+    function shyStep(a, kind, d, F, t) {
+      if (d < F) { if (!(a.until > t)) a.at = d; a.until = t + kind[2] * (1.3 - 0.6 * (a.bold - 0.86) / 0.28); }
+      var goal = t < a.until ? 1 : kind[4] ? 0.45 * smooth(1.3 * F, F, d) : 0, up = 1 / (60 * (reducedMotion ? 1 : kind[1])), down = 1 / (60 * kind[3]);
+      a.s = goal > a.s ? Math.min(goal, a.s + up) : Math.max(goal, a.s - down);
+    }
+    function shyAct(o) {
+      var h = o.shy, k = Math.floor(worldTime * 60 + 1e-6), kids = h.kids, d = Math.hypot(h.x - diverPos.x, h.y - diverPos.y, h.z - diverPos.z);
+      if (h.tick === null || d > 16 && !h.s && !(h.until > worldTime)) { h.tick = k; h.h = 0; return; }
+      for (var j = Math.max(h.tick + 1, k - 29); j <= k; j++) {
+        var F = flightDistance(h.kind[0], !trial && (o.uid === focusedUid && Math.hypot(speed, vy) < 0.3 || !!autopilot || !!follow), h.h) * (trial ? trial.mood : 1);
+        shyStep(h, h.kind, d, F * h.bold, j / 60);
+        if (kids) for (var i = 0; i < kids.length; i++) { var c = kids[i]; shyStep(c, h.kind, Math.hypot(c.x - diverPos.x, h.y - diverPos.y, c.z - diverPos.z), F * c.bold, j / 60); }
+        h.h = trial ? 0 : calmHabituate(h.h, d, d < F * h.bold, true);
+      }
+      h.tick = Math.max(h.tick, k);
+      if (h.s !== h.shown && (Math.abs(h.s - h.shown) > 0.004 || h.s === 0 || h.s === 1)) { h.shown = h.s; try { o.model.retract(h.s); } catch (ignore) { o.act = null; } }
+      if (kids && eelGarden) eelGarden.stale = true;
+    }
+    // Garden eels feed on what drifts by, so the whole colony faces the current, give or take.
+    function faceCurrent(o) {
+      var cur = currentAt(o.home.x, o.home.z, 0, {});
+      o.yaw = bearingTo(-cur.x, -cur.z) + (hash2(o.serial, 505) - 0.5) * 0.7; restQuaternion(o, o.root.quaternion); o.root.updateMatrix(); o.root.updateMatrixWorld(true); o.center.copy(o.centerLocal).applyMatrix4(o.root.matrix);
+    }
+    // Garden eels live in colonies. Around each eel of the survey stand neighbours that are scenery: they sway, face
+    // the current and hide by the same rule, but are not counted, picked or logged.
+    function makeEelGarden() {
+      var hosts = organisms.filter(function (o) { return o.speciesId === 'spotted_garden_eel' && o.shy && o.center; }), all = [], each = high ? 22 : 8, cur = { x: 0, z: 0, strength: 0 };
+      if (!hosts.length) return;
+      hosts.forEach(function (o) { all.push({ x: o.shy.x, z: o.shy.z }); });
+      hosts.forEach(function (o) {
+        o.shy.kids = [];
+        for (var i = 0; i < each * 3 && o.shy.kids.length < each; i++) {
+          var key = o.serial * 64 + i, a = hash2(key, 501) * TAU, r = 0.24 + 1.7 * Math.sqrt(hash2(key, 502)), x = o.shy.x + Math.cos(a) * r, z = o.shy.z + Math.sin(a) * r, y = terrain.floorY(x, z);
+          if (Math.abs(x) > 28 || Math.abs(z) > 28 || terrain.sandMask(x, z) < 0.5 || groundTop(x, z) > y + 0.04 || all.some(function (q) { return Math.hypot(q.x - x, q.z - z) < 0.17; })) continue;
+          currentAt(x, z, 0, cur);
+          var c = { x: x, y: y, z: z, yaw: yawFor(bearingTo(-cur.x, -cur.z)) + (hash2(key, 503) - 0.5) * 0.9, size: o.scale * (0.8 + 0.5 * hash2(key, 504)), bold: 0.86 + 0.28 * hash2(key, 505), s: 0, until: -1, at: null };
+          all.push(c); o.shy.kids.push(c);
+        }
+      });
+      var list = [].concat.apply([], hosts.map(function (o) { return o.shy.kids; })), n = list.length; if (!n) return;
+      var b = new Builder(), V = function (x, y) { return new T.Vector3(x, y, 0); }, white = lin(0xefecdc).multiplyScalar(1.6), dot = lin(0x2a2b28), steps = high ? 11 : 7, sides = high ? 6 : 5, row = 0;
+      b.useExtra('reefBladePhase'); b.extra.value = 0.6;
+      b.tube(T, [V(0, -0.03), V(-0.004, 0.09), V(-0.012, 0.2), V(0.044, 0.205)], 0.0056, steps, sides, 0.3, function (t, cap, px, py, pz, rgb) {
+        // Fine dark spots on white, a dark patch behind the head, and the eye.
+        var eye = t > 0.92 && t < 0.97 && Math.abs(pz) > 0.0025, m = eye || Math.abs(t - 0.66) < 0.035 ? 1 : hash2(row++, 77) > 0.88 ? 0.4 : 0;
+        rgb[0] = lerp(white.r, dot.r, m); rgb[1] = lerp(white.g, dot.g, m); rgb[2] = lerp(white.b, dot.b, m);
+      });
+      var g = own(b.build(T, false)); g.setAttribute('reefSkeleton', new T.InstancedBufferAttribute(new Float32Array(n), 1));
+      var mesh = new T.InstancedMesh(g, mats.eel, n), one = new T.Color(1, 1, 1); for (var k = 0; k < n; k++) mesh.setColorAt(k, one);
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); mesh.frustumCulled = false; mesh.receiveShadow = high; mesh.name = 'reef-explore-eel-garden'; mesh.raycast = function () {};
+      mesh.userData = { decorative: true, kind: 'garden_eel', instances: n }; scene.add(mesh);
+      eelGarden = { mesh: mesh, list: list, hosts: hosts, stale: true, q: new T.Quaternion(), up: new T.Vector3(0, 1, 0), p: new T.Vector3(), v: new T.Vector3(), m: new T.Matrix4() }; drawEels();
+    }
+    function drawEels() {
+      var G = eelGarden; if (!G) return;
+      G.mesh.visible = !(what && what.gone.spotted_garden_eel) && G.hosts.some(function (o) { return Math.hypot(o.shy.x - camera.position.x, o.shy.z - camera.position.z) < 17; });
+      if (!G.stale || !G.mesh.visible) return; G.stale = false;
+      G.list.forEach(function (c, i) { G.m.compose(G.p.set(c.x, c.y - c.s * 0.235 * c.size, c.z), G.q.setFromAxisAngle(G.up, c.yaw), G.v.setScalar(c.size)).toArray(G.mesh.instanceMatrix.array, i * 16); });
+      G.mesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // ---- How close can you get? -------------------------------------------------------
+    // One trial of a flight initiation distance, the measure biologists use: from the same start, straight at one
+    // hiding animal at one steady speed, and the gap is read at the moment it hides. Each trial takes the next animal.
+    function trialKinds() { var n = {}; if (!disposed && loaded) organisms.forEach(function (o) { if (o.shy) n[o.speciesId] = (n[o.speciesId] || 0) + 1; }); return n; }
+    function trialPath(o, base, turn) {
+      var h = o.shy, D = 2.15 * base + 1.4, best = null;
+      for (var i = 0; i < 16; i++) {
+        var b = ((i * 5 + turn * 3) % 16) / 16 * TAU, x = h.x - fwdX(b) * D, z = h.z - fwdZ(b) * D, y = h.y + 0.55, block = 0;
+        if (Math.abs(x) > SOFT_EDGE || Math.abs(z) > SOFT_EDGE) continue;
+        for (var s = 0; s <= 1; s += 0.1) { var g = groundTop(lerp(x, h.x, s), lerp(z, h.z, s)); y = Math.max(y, g + DIVER_CLEAR); if (s < 0.92) block += Math.max(0, g - lerp(h.y + 0.6, h.y, s)); }
+        var score = block * 3 + Math.max(0, y - h.y - 0.9) + i * 0.004; if (!best || score < best.score) best = { score: score, b: b, x: x, y: Math.min(SURFACE_Y, y), z: z };
+      }
+      return best;
+    }
+    function startTrial(id, mps) {
+      if (disposed || contextLost || !loaded || paused || what || !(mps > 0)) return false;
+      var list = organisms.filter(function (o) { return o.speciesId === id && o.shy && !o.gone; }); if (!list.length) return false;
+      trialCount = (trialCount || 0) + 1;
+      if (follow) setFollow(null); clearFocus(); cancelSwim(); if (previewUid) preview(null);
+      var o = list[trialCount % list.length], kind = o.shy.kind, at = trialPath(o, kind[0], trialCount); if (!at) return false;
+      if (!trialHome) trialHome = { x: diverPos.x, y: diverPos.y, z: diverPos.z, b: bearing, view: view };
+      trial = { o: o, id: id, mps: clamp(mps, 0.1, 1.6), phase: 'ready', t: 0, at: null, d: 0, mood: 0.93 + 0.14 * hash2(trialCount, 97) };
+      diverPos.set(at.x, at.y, at.z); bearing = at.b; speed = vy = turnRate = 0; look.yaw = look.pitch = 0;
+      organisms.forEach(function (q) { if (q.shy) [q.shy].concat(q.shy.kids || []).forEach(function (a) { a.s = 0; a.until = -1; a.at = null; }); });
+      view = 'first'; diver.visible = false; mask.visible = !photoMode; magnification = 1;
+      stepTrial(0); updateCamera(0, true); refreshDecor(true); notify(true); refresh(); return true;
+    }
+    function stepTrial(dt) {
+      var q = trial, h = q.o.shy; q.t += dt;
+      if (q.phase === 'ready' && q.t > 1.1) q.phase = 'swim';
+      var goal = q.phase === 'swim' ? q.mps : 0; speed += (goal - speed) * damp(goal ? 5 : 3, dt); if (!goal && speed < 0.02) speed = 0;
+      diverPos.x += fwdX(bearing) * speed * dt; diverPos.z += fwdZ(bearing) * speed * dt;
+      q.d = Math.hypot(h.x - diverPos.x, h.y - diverPos.y, h.z - diverPos.z);
+      if (q.phase === 'swim') {
+        if (h.at !== null) { q.phase = 'hid'; q.at = h.at; notify(true); }
+        else if ((h.x - diverPos.x) * fwdX(bearing) + (h.z - diverPos.z) * fwdZ(bearing) < 0.25) { q.phase = 'near'; notify(true); }
+      }
+      observationAim = observationAim || new T.Vector3(); observationAim.set(h.x, h.y + 0.05, h.z);
+      // The lens opens as the diver gets closer, so the whole colony is in view when it hides.
+      q.lens = clamp(3.4 * Math.sqrt(q.d / 8), 1.3, 3.6); updateLens();
+    }
+    function endTrial() {
+      if (!trial) return false;
+      var H = trialHome; trial = trialHome = null; if (disposed || !loaded) return true;
+      observationAim = null; diverPos.set(H.x, H.y, H.z); bearing = H.b; speed = vy = turnRate = 0; magnification = 1; updateLens();
+      setView(H.view); refreshDecor(true); return true;
+    }
+    function getTrial() { return trial ? { id: trial.id, uid: trial.o.uid, mps: trial.mps, phase: trial.phase, distanceM: Math.round(trial.d * 10) / 10, at: trial.at === null ? null : Math.round(trial.at * 100) / 100 } : null; }
 
     // ---- Calm diving ----------------------------------------------------------------
     // Fish judge a diver by how it moves: a fast, direct approach scares them sooner,
@@ -4390,7 +5244,7 @@
         for (; s < 3; s += 0.3) if (groundTop(ex + fwdX(b) * s, ez + fwdZ(b) * s) > eyeY - 0.4) break;
         if (s > free + 0.3 || !i) { free = s; bestB = b; }
       }
-      K.ex = ex; K.ey = eyeY; K.ez = ez; K.vd = clamp(free - 0.4, 1.5, 2.4);
+      K.ex = ex; K.ey = eyeY; K.ez = ez; K.vd = clamp(free - 0.4, 1.5, 1.9);
       K.vx = ex + fwdX(bestB) * K.vd; K.vz = ez + fwdZ(bestB) * K.vd; K.vy = Math.max(eyeY - 0.2, groundTop(K.vx, K.vz) + 0.35);
       K.rx = Math.cos(bestB); K.rz = Math.sin(bestB); K.vb = bestB; K.off = wrapAngle(bestB - bearing);
       return K;
@@ -4430,7 +5284,7 @@
     // close it lives), and both it and the spot move at an easy swimming pace.
     function calmVisitStep(o, f) {
       var K = calmFrame(), lead = o.leader || o, c = lead.home, want = 0;
-      if (f.visit && !reducedMotion) want = smooth(0.35, 0.85, f.h) * smooth(12, 8, Math.hypot(c.x - diverPos.x, c.z - diverPos.z));
+      if (f.visit && !reducedMotion && !(o.rest && hourAt(worldTime) > o.rest[0])) want = smooth(0.35, 0.85, f.h) * smooth(12, 8, Math.hypot(c.x - diverPos.x, c.z - diverPos.z));
       if (!(want > 0) && !(f.va > 0)) return;
       // Its own place near the others (a pair as one): nearer or farther, a little to
       // either side (toward the middle of the view when the spot is off to one side),
@@ -4458,6 +5312,8 @@
       var p = o.path(t, flightScratch().p), give = o.school ? o.radius * 0.5 : 0, F = flightDistance(f.base, o.uid === focusedUid, f.h);
       // A calm diver's visitor swims its round in front of the diver (calmVisitAt).
       calmVisitAt(o, f, p);
+      // A sleeping fish lets a diver come close.
+      if (o.rest) F *= 1 - 0.88 * restW(o, t);
       var home = Math.max(0, Math.hypot(p.x - diverPos.x, p.y - diverPos.y, p.z - diverPos.z) - give);
       // Measured from where the fish is now, so a diver swimming past never draws it back through itself.
       var dx = p.x + f.x - diverPos.x, dy = p.y + f.y - diverPos.y, dz = p.z + f.z - diverPos.z, dh = Math.hypot(dx, dz), dist = Math.max(0, Math.hypot(dh, dy) - give);
@@ -4470,7 +5326,7 @@
         if (m > cap) { f.tx *= cap / m; f.ty *= cap / m; f.tz *= cap / m; }
       } else if (home >= F) { f.tx = 0; f.ty = 0; f.tz = 0; } // the way home is clear
       else { f.tx = f.x; f.ty = f.y; f.tz = f.z; } // hold until the diver moves on
-      if (o.behavior === 'patrol') patrolSwerve(o, f, p, t, F);
+      if (o.behavior === 'patrol' || o.behavior === 'cruise') patrolSwerve(o, f, p, t, F);
       var cur = f.x * f.x + f.y * f.y + f.z * f.z, goal = f.tx * f.tx + f.ty * f.ty + f.tz * f.tz;
       f.r = goal > cur ? (reducedMotion ? 2 : 2.6) : (reducedMotion ? 0.4 : 0.5);
       var a = 1 - Math.exp(-f.r / 60);
@@ -4508,6 +5364,38 @@
       var cur = { x: 0, z: 0, strength: 0 };
       return function (t) { currentAt(x, z, t, cur); return bearingTo(-cur.x, -cur.z) + 0.35 * Math.sin(0.13 * t + ph) + 0.12 * Math.sin(0.37 * t + ph * 2); };
     }
+    // A barracuda column: a loose spiral, a little wider at the top, that turns at about a
+    // third of a metre a second. The model poses each fish; this only moves it to its
+    // place on the round, all its parts together. The matrices are kept and put back.
+    function wheelSchool(o) {
+      var model = o.model, meshes = model && model.meshes;
+      if (!Array.isArray(meshes) || !meshes.length || !meshes.every(function (m) { return m && m.isInstancedMesh; })) return;
+      var body = meshes.filter(function (m) { return m.userData && m.userData.part === 'body'; })[0] || meshes[0], n = body.count, inner = model.update, kept = null, r = stream(seed, 9311 + (o.seedInt || 0) % 9973), slots = [], i;
+      for (i = 0; i < n; i++) slots.push({ th: i * TAU / 9.3 + (r() - 0.5) * 0.34, y: n > 1 ? i / (n - 1) * 2 - 1 : 0, r: (r() - 0.5) * 0.55, j: (r() - 0.5) * 0.28, ph: r() * TAU });
+      o.wheel = { r: 2.15, h: 0.45 + 0.027 * n, v: 0.32 * (reducedMotion ? 0.6 : 1), dir: o.dir || 1 };
+      meshes.forEach(function (m) { var s = m.geometry.boundingSphere; if (s) { s.center.set(0, 0, 0); s.radius = Math.max(s.radius, 5.6); } });
+      var swim = { speed: 0.36, turn: 0, current: null, graze: 0 }, W = o.wheel;
+      model.update = function (dt, t, motion) {
+        if (kept) meshes.forEach(function (m, k) { m.instanceMatrix.array.set(kept[k]); });
+        swim.current = motion && motion.current; inner.call(model, dt, t, swim);
+        if (!kept) kept = meshes.map(function (m) { return new Float32Array(m.instanceMatrix.array.length); });
+        meshes.forEach(function (m, k) { kept[k].set(m.instanceMatrix.array); });
+        var from = kept[meshes.indexOf(body)], w = W.dir * W.v / W.r * worldTime;
+        for (var i = 0; i < n; i++) {
+          var s = slots[i], th = s.th + w, rad = W.r + s.r + 0.32 * s.y + 0.12 * Math.sin(0.19 * worldTime + s.ph), px = from[i * 16 + 12], py = from[i * 16 + 13], pz = from[i * 16 + 14];
+          var x = rad * Math.cos(th), z = rad * Math.sin(th), y = W.h * s.y + s.j + 0.16 * Math.sin(0.23 * worldTime + th) + 0.05 * py, sx = -W.dir * Math.sin(th), sz = W.dir * Math.cos(th);
+          for (var k = 0; k < meshes.length; k++) {
+            var a = meshes[k].instanceMatrix.array, q = i * 16; if (q + 16 > a.length) continue;
+            for (var c = 0; c < 16; c += 4) {
+              var ax = a[q + c] - (c === 12 ? px : 0), az = a[q + c + 2] - (c === 12 ? pz : 0);
+              a[q + c] = ax * sx - az * sz + (c === 12 ? x : 0); a[q + c + 2] = ax * sz + az * sx + (c === 12 ? z : 0);
+              if (c === 12) a[q + 13] += y - py;
+            }
+          }
+        }
+        meshes.forEach(function (m) { m.instanceMatrix.needsUpdate = true; });
+      };
+    }
     // School members near the diver part around it and close up behind; the shift
     // is undone before every update, so a frozen (reduced motion) school never drifts.
     function partSchool(o) {
@@ -4527,12 +5415,13 @@
         if (shifted) { move(-1); shifted = false; }
         inner.call(model, dt, t, motion);
         local.copy(diverPos).applyMatrix4(inv.copy(o.root.matrix).invert());
-        var R = Math.max(0.5, flightDistance(base, o.uid === focusedUid, o.flight ? o.flight.h : 0) * 0.75), a = body.instanceMatrix.array;
-        if (local.length() > R + o.radius * 1.2) return;
+        var R = Math.max(0.5, flightDistance(base, o.uid === focusedUid, o.flight ? o.flight.h : 0) * 0.75), a = body.instanceMatrix.array, wide = LOOSEN[o.speciesId] ? LOOSEN[o.speciesId] * wakeW(o, worldTime) : 0, clear = local.length() > R + o.radius * 1.2;
+        if (clear && !(wide > 0)) return;
         for (var i = 0; i < n; i++) {
-          var dx = a[i * 16 + 12] - local.x, dy = a[i * 16 + 13] - local.y, dz = a[i * 16 + 14] - local.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), push = d < R ? (R - d) * 0.8 / Math.max(d, 0.05) : 0;
+          var dx = a[i * 16 + 12] - local.x, dy = a[i * 16 + 13] - local.y, dz = a[i * 16 + 14] - local.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), push = !clear && d < R ? (R - d) * 0.8 / Math.max(d, 0.05) : 0;
           shift[i * 3] = dx * push; shift[i * 3 + 1] = dy * push * 0.6; shift[i * 3 + 2] = dz * push;
-          if (push) shifted = true;
+          if (wide > 0) { shift[i * 3] += a[i * 16 + 12] * wide; shift[i * 3 + 1] += a[i * 16 + 13] * wide * 0.4; shift[i * 3 + 2] += a[i * 16 + 14] * wide; }
+          if (push || wide > 0) shifted = true;
         }
         if (shifted) move(1);
       };
@@ -4602,7 +5491,7 @@
         var px = x0 + (h(4) - 0.5) * 0.3 * r, pz = z0 + (h(5) - 0.5) * 0.3 * r;
         if (K.heads.some(function (u) { return Math.hypot(u[0] - px, u[1] - pz) < (size ? 1.8 : 2.4); })) return;
         K.heads.push([px, pz]);
-        var nHigh = Math.max(4, Math.round([5 + 8 * S, 8 + 14 * S, 16 + 34 * S][size] * (0.7 + 0.6 * h(6)))), n = high ? nHigh : Math.max(3, Math.round(nHigh * 0.6));
+        var full = (high ? [6 + 10 * S, 10 + 24 * S, 24 + 96 * S] : [3 + 4.8 * S, 4.8 + 8.4 * S, 9.6 + 20.4 * S])[size], n = Math.max(high ? 4 : 3, Math.round(full * (0.7 + 0.6 * h(6))));
         if (!high && h(7) > 0.75) return;
         var R = Math.min(Math.max(0.3, r * (size === 2 ? 0.75 : 0.9)), 0.25 + 0.08 * Math.sqrt(n)), Ry = 0.14 + 0.03 * Math.sqrt(n), top = -Infinity;
         for (var s = 0; s < 7; s++) top = Math.max(top, groundTop(px + (s ? Math.cos(s * TAU / 6) * R : 0), pz + (s ? Math.sin(s * TAU / 6) * R : 0)));
@@ -4659,7 +5548,7 @@
       var step = c.perfAcc; c.perfAcc = 0;
       return step;
     }
-    function perfCrowdKeeps(k) { return gov.crowd >= 1 || (k * 0.618034) % 1 < gov.crowd; }
+    function perfCrowdKeeps(k) { var keep = gov.crowd * whatCrowd; return keep >= 1 || (k * 0.618034) % 1 < keep; }
     function updateCrowds(dt) {
       var K = crowdState(), half = Math.min(Math.PI * 0.95, Math.atan(Math.tan(camera.fov * Math.PI / 360) * Math.hypot(1, camera.aspect)) + 0.45), cosHalf = Math.cos(half);
       camera.getWorldDirection(K.fwd);
@@ -4689,6 +5578,9 @@
           var dd = Math.hypot(cl.x - diverPos.x, cl.top + cl.alt - diverPos.y, cl.z - diverPos.z) - cl.R * 0.7, Fc = F * calmFactor(cl.h);
           var threat = encounterCue(owner.info.lengthM, cl.x, cl.top + cl.alt, cl.z, tk / 60, owner.uid);
           cl.ta = Math.max(1 - smooth(Fc * 0.8, Fc * 1.5, dd), threat ? threat.amount * (reducedMotion ? 0.35 : 1) : 0);
+          if (lifePhase > 0) cl.ta = Math.max(cl.ta, spanOf(REST[c.id], hourAt(tk / 60)));
+          // The cloud a trevally has turned on closes up as the run begins.
+          if (striker) { var run = strikeAt(striker, tk / 60); if (run && run.h.x === cl.x && run.h.z === cl.z) cl.ta = Math.max(cl.ta, smooth(0.5, 1.3, run.u) * (1 - smooth(4.5, 8, run.u))); }
           cl.r = cl.ta > cl.a ? (reducedMotion ? 1.6 : 2.2) : (reducedMotion ? 0.35 : 0.45);
           cl.a += (cl.ta - cl.a) * (1 - Math.exp(-cl.r / 60));
           cl.h = calmHabituate(cl.h, dd, dd < Fc * 0.8, true);
@@ -4845,6 +5737,7 @@
         if (tall) stampTop(x, z, 0.38 * Math.max(sx, sz), y + DECOR_H[kind] * sy * 0.9);
         // The light tier keeps every large colony and thins the small ones.
         if (!high && (tall ? tier > 0.6 && DECOR_H[kind] * sy < 0.62 : tier > 0.36)) return;
+        if (!skeleton && !(Math.min(color[0], color[1], color[2]) > 0.7) && (kind === 'table' || kind === 'antler' || kind === 'massive' || kind === 'brain')) (colonies[kind] = colonies[kind] || []).push([x, y, z, 2 * KIND_R[kind] * Math.max(sx, sz), DECOR_H[kind] * sy]);
         (lists[kind] = lists[kind] || []).push([x, y, z, yaw, sx, sy, sz, color, tx || 0, tz || 0, skeleton || 0]);
       }
       function floorTilt(x, z, out) {
@@ -4932,7 +5825,7 @@
         else if (st === RUBBLE) {
           var inPatch = terrain.rubbleMask(x, z) > 0.5;
           // Restoration frames stabilise the rubble; recruits settle as they grow.
-          if (hr(k, 7) < (inPatch ? rec : 0.06)) colony(hr(k, 8) < 0.4 ? 'finger' : hr(k, 8) < 0.65 ? 'corym' : hr(k, 8) < 0.85 ? 'massive' : 'encrust', LIVE, k, x, y, z, F.size * (inPatch && restoration ? 0.18 + 0.32 * growth : 0.22) * (0.8 + 0.4 * hr(k, 9)), 0, 0, tierK);
+          if (!isBlocked(x, z) && hr(k, 7) < (inPatch ? rec : 0.06)) colony(hr(k, 8) < 0.4 ? 'finger' : hr(k, 8) < 0.65 ? 'corym' : hr(k, 8) < 0.85 ? 'massive' : 'encrust', LIVE, k, x, y, z, F.size * (inPatch && restoration ? 0.18 + 0.32 * growth : 0.22) * (0.8 + 0.4 * hr(k, 9)), 0, 0, tierK);
           if (hr(k, 10) < rubKeep) rubblePieces(k, inPatch ? 3 : 2 + (hr(k, 11) < damage ? 1 : 0), x, z, 0.45 * F.size);
           // Broken stands of dead branching coral stick out of a storm-rubble field.
           if (!inPatch && hr(k, 12) < 0.25 * damage && !isBlocked(x, z)) add('deadstand', x, y - 0.03, z, hr(k, 13) * TAU, 0.9 + 0.5 * hr(k, 14), 0.7 + 0.4 * hr(k, 15), 0.9 + 0.5 * hr(k, 14), pickC(P.turf, hr(k, 16)), tilt[0] * 0.3, tilt[1] * 0.3, tierK);
@@ -5003,6 +5896,8 @@
         brain: [function () { return buildMassive(T, 0.4, 0.4, 5, high, false); }, mats.brain, function () { return buildMassive(T, 0.4, 0.4, 5, 'far', false); }],
         plate: [function () { return buildPlate(T, 0.45, 0.4, 5, high); }, mats.plate, function () { return buildPlate(T, 0.45, 0.4, 5, 'far'); }],
         encrust: [function () { return buildEncrusting(T, 0.4, 0.08, 2, high); }, mats.massive, function () { return buildEncrusting(T, 0.4, 0.08, 2, 'far'); }],
+        bloom: [function () { return buildAlgae(T, 0.22, 0.34, 3, false, algaeTint); }, mats.algae, function () { return buildAlgae(T, 0.22, 0.34, 3, 'far', algaeTint); }],
+        bloomtall: [function () { return buildAlgae(T, 0.17, 0.5, 6, false, algaeTint); }, mats.algae, function () { return buildAlgae(T, 0.17, 0.5, 6, 'far', algaeTint); }],
         soft: [function () { return buildSoftCoral(T, 0.25, 0.45, 3, high); }, mats.soft, function () { return buildSoftCoral(T, 0.25, 0.45, 3, 'far'); }],
         fan: [function () { return buildFan(T, 0.5, 0.85, 2, high); }, mats.fan, function () { return buildFan(T, 0.5, 0.85, 2, false, true); }],
         sponge: [function () { return buildSponge(T, 0.18, 0.42, 4, high ? 10 : 6); }, mats.sponge, function () { return buildSponge(T, 0.18, 0.42, 4, 5); }],
@@ -5042,9 +5937,8 @@
         return mesh;
       }
       // Each kind is its own loading step (a staged mount yields between them).
-      Object.keys(KINDS).forEach(function (kind) { loadStep(1, function () {
-        var list = lists[kind];
-        if (!list || !list.length) return;
+      Object.keys(KINDS).forEach(function (kind) { loadStep(1, function () { if (lists[kind] && lists[kind].length) makeKind(kind, lists[kind]); }); });
+      function makeKind(kind, list) {
         var geometry = own(shadeFoot(KINDS[kind][0](), kind)), reach = geometry.boundingSphere.radius + geometry.boundingSphere.center.length(), n = list.length;
         var dk = { kind: kind, n: n, m: new Float32Array(n * 16), c: new Float32Array(n * 3), s: new Float32Array(n), lod: new Uint8Array(n), p: new Float32Array(n * 4), maxD: DECOR_H[kind] < 0.3 ? smallFar : farDist };
         list.forEach(function (it, k) {
@@ -5060,8 +5954,23 @@
         dk.near.userData.items = { matrices: dk.m, colors: dk.c, centres: dk.p, skeletons: dk.s };
         dk.mid = MIDDLE[kind] ? lodMesh(own(shadeFoot(MIDDLE[kind](), kind)), KINDS[kind][1], n, kind, 'mid') : null;
         dk.far = KINDS[kind][2] ? lodMesh(own(shadeFoot(KINDS[kind][2](), kind)), KINDS[kind][1], n, kind, 'far') : null;
-        decorKinds.push(dk);
-      }); });
+        decorKinds.push(dk); return dk;
+      }
+      // The seaweed of "What if they vanished?": made on first use, on every hard patch and against the corals.
+      // Each plant has its own moment to start (g), so cover spreads instead of fading in.
+      makeBloom = function () {
+        var list = [[], []], g = [[], []], each = high ? 7 : 3;
+        for (var k = 0; k < F.state.length; k++) {
+          var st = F.state[k]; if (st === SAND || Math.abs(F.cx[k]) > 28 || Math.abs(F.cz[k]) > 28) continue;
+          for (var q = 0; q < (st === MACRO ? 1 : each); q++) {
+            var a = hr(k, 300 + q) * TAU, d = 0.12 + 0.56 * Math.sqrt(hr(k, 308 + q)), v = hr(k, 348 + q) < 0.34 ? 1 : 0, x = F.cx[k] + Math.cos(a) * d, z = F.cz[k] + Math.sin(a) * d, y = rockSurfaceAt(x, z);
+            if (!(y > NONE) || isBlocked(x, z) || terrain.sandMask(x, z) > 0.6) continue;
+            var s = (high ? 1 : 1.3) * (0.8 + 1.15 * hr(k, 316 + q) * hr(k, 324 + q)), c = pickC(P.weed, hr(k, 332 + q)), sh = 0.55 + 0.4 * hr(k, 340 + q), leafy = 0.35 * hr(k, 356 + q);
+            list[v].push([x, y - 0.015, z, a * 1.7, s * 1.2, s * (0.75 + 0.7 * hr(k, 364 + q)), s * 1.2, [c[0] * sh * (1 - leafy), c[1] * sh, c[2] * sh], 0, 0, 0]); g[v].push(hr(k, 372 + q));
+          }
+        }
+        return ['bloom', 'bloomtall'].map(function (kind, v) { if (!list[v].length) return null; var dk = makeKind(kind, list[v]); dk.grow = 0; dk.g = g[v]; dk.maxD = smallFar; return dk; }).filter(Boolean);
+      };
       // A single soft contact layer anchors the foreground colonies, including
       // on the low tier where real-time shadow maps are deliberately disabled.
       // Elevated bommie colonies are skipped so no shade is projected through rock.
@@ -5118,6 +6027,7 @@
           // model is drawn from beyond the near ring.
           var dx = P[k * 4] - cx, dy = P[k * 4 + 1] - cy, dz = P[k * 4 + 2] - cz, r = Math.min(2, P[k * 4 + 3]), d = Math.sqrt(dx * dx + dy * dy + dz * dz);
           if (d - r > maxD) continue;
+          var gs = 1; if (dk.g) { gs = smooth(0, 0.24, dk.grow * 1.24 - dk.g[k]); if (gs < 0.04) continue; }
           if (d > r + 1.5 && dx * camFwd.x + dy * camFwd.y + dz * camFwd.z < perfConeAt(cone, d) * d - r) continue;
           // Fixed distance bands and hysteresis stop hovering or a frame-time
           // fluctuation from repeatedly replacing a familiar colony's shape.
@@ -5128,6 +6038,7 @@
           if (tier === 1) { for (q = 0; q < 16; q++) na[nearN * 16 + q] = M[k * 16 + q]; nc[nearN * 3] = C[k * 3]; nc[nearN * 3 + 1] = C[k * 3 + 1]; nc[nearN * 3 + 2] = C[k * 3 + 2]; ns[nearN] = S[k]; nearN++; }
           else if (tier === 2) { for (q = 0; q < 16; q++) ma[midN * 16 + q] = M[k * 16 + q]; mc[midN * 3] = C[k * 3]; mc[midN * 3 + 1] = C[k * 3 + 1]; mc[midN * 3 + 2] = C[k * 3 + 2]; ms[midN] = S[k]; midN++; }
           else { for (q = 0; q < 16; q++) fa[farN * 16 + q] = M[k * 16 + q]; fc[farN * 3] = C[k * 3]; fc[farN * 3 + 1] = C[k * 3 + 1]; fc[farN * 3 + 2] = C[k * 3 + 2]; fs[farN] = S[k]; farN++; }
+          if (gs < 1) { var ga = tier === 1 ? na : tier === 2 ? ma : fa, gi = ((tier === 1 ? nearN : tier === 2 ? midN : farN) - 1) * 16; for (q = 0; q < 12; q++) ga[gi + q] *= gs; }
         }
         perfShow(dk.near, nearN); perfShow(dk.mid, midN); perfShow(dk.far, farN);
       });
@@ -5146,18 +6057,18 @@
       // r128 does not refresh built-in cameraPosition for Basic/Points
       // materials without an environment map. Bind the actual camera below.
       // Fog, background and backdrop are output-space colours: r128 fogs after encoding.
-      fogNear.copy(new T.Color(0x096278)); fogFar.copy(new T.Color(0x062c4b)); topNear.copy(new T.Color(0x79c7d1)); topFar.copy(new T.Color(0x3a88a6));
+      fogNear.copy(new T.Color(0x0d7698)); fogFar.copy(new T.Color(0x073a66)); topNear.copy(new T.Color(0x9ce6ee)); topFar.copy(new T.Color(0x4ba2c6));
       scene.fog = new T.FogExp2(fogNear.clone(), 0.05); scene.background = fogNear.clone();
-      var sunDir = new T.Vector3(0.42, 1, 0.3).normalize();
+      var sunDir = U.sunDir.value;
       // What is purely decorative runs on this clock, which stands still under reduced motion.
       U.stillClock = { value: 4 };
       var backdropMat = typeof T.ShaderMaterial === 'function' ? own(new T.ShaderMaterial({
         side: T.BackSide, depthWrite: false, fog: false,
-        uniforms: { topColor: { value: topNear.clone() }, bottomColor: { value: fogNear.clone() }, sunDir: { value: sunDir }, reefCausticTime: U.time, reefVision: U.vision, reefDistantTint: { value: distantTint() }, reefStillClock: U.stillClock, uAtmosphere: { value: highContrastMode ? 0.0 : 1.0 } },
+        uniforms: { topColor: { value: topNear.clone() }, bottomColor: { value: fogNear.clone() }, sunDir: U.sunDir, reefSunTint: U.sunTint, reefGlow: U.glow, reefCausticTime: U.time, reefVision: U.vision, reefDistantTint: { value: distantTint() }, reefStillClock: U.stillClock, uAtmosphere: { value: highContrastMode ? 0.0 : 1.0 } },
         vertexShader: 'attribute vec3 reefDistant;uniform float reefStillClock;varying vec3 vReefDir;varying float vReefDistant;void main(){vReefDir=position;vReefDistant=0.0;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);' +
           // The distant reef shares this program. Its fade is real haze: the farther from the eye, the fainter.
           'if(reefDistant.x>0.0){vec4 w=modelMatrix*vec4(position,1.0);if(reefDistant.y>0.0){float a=reefStillClock*0.05+reefDistant.z;w.x+=sin(a)*reefDistant.y;w.z+=cos(a*0.8)*reefDistant.y;w.y+=sin(a*1.7)*0.1*reefDistant.y;}vReefDir=w.xyz-cameraPosition;vReefDistant=reefDistant.x*exp(-length(vReefDir)*0.013);gl_Position=projectionMatrix*viewMatrix*w;vec4 reefNearest=projectionMatrix*vec4(0.0,0.0,-38.0,1.0);gl_Position.z=min(gl_Position.z,gl_Position.w*reefNearest.z/reefNearest.w);}}',
-        fragmentShader: 'uniform vec3 topColor;uniform vec3 bottomColor;uniform vec3 sunDir;uniform float reefCausticTime;uniform vec2 reefVision;uniform vec3 reefDistantTint;uniform float uAtmosphere;varying vec3 vReefDir;varying float vReefDistant;void main(){vec3 d=normalize(vReefDir);' +
+        fragmentShader: 'uniform vec3 topColor;uniform vec3 bottomColor;uniform vec3 sunDir;uniform vec3 reefSunTint;uniform float reefGlow;uniform float reefCausticTime;uniform vec2 reefVision;uniform vec3 reefDistantTint;uniform float uAtmosphere;varying vec3 vReefDir;varying float vReefDistant;void main(){vec3 d=normalize(vReefDir);' +
           'float sunward=max(0.0,dot(d,sunDir));float up=smoothstep(-0.10,0.98,d.y);' +
           'vec3 column=bottomColor*mix(0.63,1.0,smoothstep(-0.85,-0.06,d.y));column=mix(column,topColor,up*0.70);' +
           waterDepthTerms('column', 'd', 'topColor', 'bottomColor') +
@@ -5177,8 +6088,10 @@
           'float curtain=(0.5+0.5*sin(rayAz*9.0+reefCausticTime*0.18))*(0.5+0.5*sin(rayAz*17.0-reefCausticTime*0.12))*smoothstep(-0.08,0.48,d.y)*(1.0-smoothstep(0.54,0.92,d.y));' +
           'column+=max(topColor-bottomColor,vec3(0.0))*curtain*(0.24+0.76*pow(sunward,1.4))*0.14*dayGate;}' +
           'vec3 scatter=max(topColor-bottomColor,vec3(0.0))*(0.14*pow(sunward,4.0)+0.24*pow(sunward,25.0))*smoothstep(0.05,0.72,d.y)*uAtmosphere;' +
-          'float sunHalo=pow(sunward,88.0)*0.052;float sunDisc=pow(sunward,1280.0)*0.26;' +
-          'vec3 sunlight=vec3(1.0,0.97,0.85)*(sunHalo+sunDisc)*snellWin*dayGate;' +
+          'float sunHalo=pow(sunward,88.0)*0.06;float sunDisc=pow(sunward,1280.0)*0.4;' +
+          'vec3 sunlight=reefSunTint*(sunHalo+sunDisc)*snellWin*dayGate;' +
+          // A low sun reddens its own side of the window; by day this adds nothing.
+          'sunlight+=reefSunTint*reefGlow*(0.22*pow(sunward,7.0)+0.30*pow(sunward,40.0))*smoothstep(0.12,0.62,d.y)*dayGate;' +
           'gl_FragColor=vec4(min(column+scatter+sunlight,vec3(1.0))*mix(vec3(1.0),reefDistantTint,vReefDistant),1.0);}'
       })) : own(new T.MeshBasicMaterial({ color: fogNear.clone(), side: T.BackSide, depthWrite: false, fog: false }));
       backdrop = new T.Mesh(own(new T.SphereGeometry(1, 24, 16)), backdropMat);
@@ -5202,7 +6115,7 @@
       var smat = own(new T.MeshBasicMaterial({ color: lin(0x8acbd2), transparent: true, opacity: 0.46, side: T.DoubleSide, depthWrite: false }));
       if (derivatives) smat.extensions = { derivatives: true };
       smat.onBeforeCompile = function (shader) {
-        var parts = shaderParts(); shader.uniforms.reefCausticTime = U.time; shader.uniforms.reefWaterEye = U.eye; shader.uniforms.reefStillClock = U.stillClock; parts.fCommon.push('uniform float reefStillClock;');
+        var parts = shaderParts(); shader.uniforms.reefCausticTime = U.time; shader.uniforms.reefWaterEye = U.eye; shader.uniforms.reefStillClock = U.stillClock; parts.fCommon.push('uniform float reefStillClock;uniform vec3 reefSunTint;uniform float reefDark;' + SUN_COMMON); shader.uniforms.reefSunDir = U.sunDir; shader.uniforms.reefSunTint = U.sunTint; shader.uniforms.reefDark = U.dark;
         shader.uniforms.reefVision = U.vision; parts.fCommon.push('uniform vec2 reefVision;');
         shader.uniforms.reefSurfaceTop = backdrop.material.uniforms.topColor; shader.uniforms.reefSurfaceDeep = backdrop.material.uniforms.bottomColor;
         if (derivatives) parts.fCommon.push('#define REEF_DERIVATIVES');
@@ -5225,7 +6138,7 @@
           'vec4 reefSeaCos=cos(vec4(reefSeaA,reefSeaB,reefSeaC,reefSeaD))*reefSeaAA;',
           'vec2 reefSeaSlope=vec2(0.39,0.18)*reefSeaCos.x*0.105+vec2(-0.21,0.54)*reefSeaCos.y*0.074+vec2(0.92,-0.57)*reefSeaCos.z*0.022+vec2(-1.33,-0.81)*reefSeaCos.w*0.010;',
           'vec2 reefSeaGradient=reefSeaSlope+vec2(0.073,-0.061)*cos(reefSeaWarpA)*reefSeaSlope.x*0.53+vec2(-0.049,-0.087)*cos(reefSeaWarpB)*reefSeaSlope.y*0.53;',
-          'vec3 reefSeaNormal=normalize(vec3(-reefSeaGradient.x*1.55,1.0,-reefSeaGradient.y*1.55));',
+          'vec3 reefSeaNormal=normalize(vec3(-reefSeaGradient.x*1.55,1.0,-reefSeaGradient.y*1.55));float reefSeaUnder=step(reefWaterEye.y,vReefWorld.y);reefSeaNormal=normalize(reefSeaNormal+vec3(reefSeaCos.z-reefSeaCos.w*0.7,0.0,reefSeaCos.w+reefSeaCos.x*0.6)*0.034*reefSeaUnder);',
           'vec3 reefSeaView=normalize(reefWaterEye-vReefWorld);float reefSeaUp=clamp(abs(dot(reefSeaView,reefSeaNormal)),0.001,1.0);',
           'float reefSeaEta=mix(0.7502,1.333,step(reefWaterEye.y,vReefWorld.y));',
           'float reefSeaTransmission=1.0-reefSeaEta*reefSeaEta*(1.0-reefSeaUp*reefSeaUp);',
@@ -5242,8 +6155,8 @@
           'float reefSeaSilver=pow(max(0.0,reefSeaCross*0.68+reefSeaSwell*0.32),3.0);',
           'vec3 reefSeaReflected=reefSeaDeep*(0.83+reefSeaSwell*0.21)+reefSeaSky*(0.14+reefSeaCross*0.10+reefSeaSilver*0.18);',
           'vec3 reefSeaThrough=reefSeaSky*(0.94+reefSeaCross*0.12+reefSeaSilver*0.13)+vec3(0.012,0.026,0.023);',
-          'float reefSeaSun=max(0.0,dot(normalize(-reefSeaView+vec3(reefSeaNormal.x*0.28,0.0,reefSeaNormal.z*0.28)),normalize(vec3(0.42,1.0,0.3))));',
-          'vec3 reefSeaWarm=vec3(1.0,0.91,0.72)*(pow(reefSeaSun,72.0)*0.044+pow(reefSeaSun,1150.0)*0.39)*reefWindow*mix(1.0,0.14,reefVision.y);',
+          'float reefSeaSun=max(0.0,dot(normalize(-reefSeaView+vec3(reefSeaNormal.x*0.28,0.0,reefSeaNormal.z*0.28)),reefSunDir));',
+          'vec3 reefSeaWarm=reefSunTint*vec3(1.0,0.94,0.85)*(pow(reefSeaSun,72.0)*0.05+pow(reefSeaSun,300.0)*(0.06+0.30*reefSeaSilver)+pow(reefSeaSun,1150.0)*(0.5+0.8*reefSeaSilver))*reefWindow*mix(1.0,0.14,reefVision.y);',
           'float reefSnellRing=smoothstep(0.0,0.075,reefSeaTransmission)*(1.0-smoothstep(0.09,0.28,reefSeaTransmission))*step(reefWaterEye.y,vReefWorld.y)*mix(1.0,0.14,reefVision.y);',
           'vec3 reefSnellPrism=mix(vec3(0.05,0.22,0.26),vec3(0.24,0.22,0.12),0.5+0.5*reefSeaCross);',
           'diffuseColor.rgb=mix(reefSeaThrough,reefSeaReflected,reefSeaFresnel)+reefSeaWarm+reefSnellPrism*reefSnellRing*(0.45+0.55*reefSeaSilver);',
@@ -5251,6 +6164,14 @@
           // and a broad glow around the sun. Both live only inside the window the water lets light through.
           'float reefSeaBelow=step(reefWaterEye.y,vReefWorld.y)*reefWindow*smoothstep(0.62,0.90,reefSeaUp);',
           'float reefSeaLace=0.0,reefSeaGlow=0.0,reefSeaLaceAA=1.0;',
+          // The window holds the whole sky, bent by the water: clouds overhead, haze crowded at the rim.
+          'float reefSkyIn=reefSeaUnder*smoothstep(0.0,0.10,reefSeaTransmission);diffuseColor.rgb*=1.0-0.20*reefSeaUnder*(1.0-reefSkyIn);',
+          'if(reefSkyIn>0.0){vec3 reefAir=refract(-reefSeaView,-reefSeaNormal,1.333);vec2 reefCl=reefAir.xz/(reefAir.y+0.32)*1.5+reefStillClock*0.006;',
+          'float reefCloud=sin(reefCl.x*1.7+sin(reefCl.y*1.3+0.6)*1.3)+0.62*sin(reefCl.y*2.6-reefCl.x*1.1+sin(reefCl.x*2.3)*0.9)+0.34*sin(reefCl.x*5.1+reefCl.y*3.7+sin(reefCl.y*4.3))+0.2*sin(reefCl.y*9.1-reefCl.x*6.7);reefCloud=smoothstep(0.35,1.35,reefCloud);',
+          'float reefAirSun=max(0.0,dot(-reefSeaView,reefSunDir)),reefHaze=pow(1.0-clamp(reefAir.y,0.0,1.0),3.0);',
+          'vec3 reefSkyC=reefSeaSky*mix(vec3(0.46,0.80,1.06),vec3(1.0),reefDark)*(0.80+0.36*reefHaze+0.26*reefSeaSwell)+reefSunTint*(1.0-0.94*reefDark)*(0.46*reefCloud*(0.35+0.65*reefAirSun)+0.05*reefHaze+0.30*pow(reefAirSun,14.0));',
+          'reefSkyC+=reefSunTint*(1.0-0.55*reefDark)*pow(max(0.0,dot(normalize(-reefSeaView+vec3(reefSeaCos.z+reefSeaCos.x,0.0,reefSeaCos.w+reefSeaCos.y)*0.075),reefSunDir)),210.0)*1.5;',
+          'diffuseColor.rgb=mix(diffuseColor.rgb,reefSkyC,reefSkyIn*0.78*mix(1.0,0.14,reefVision.y));}',
           '#ifdef REEF_DERIVATIVES',
           'reefSeaLaceAA=1.0-smoothstep(0.6,2.2,fwidth(reefSea.x)*7.3+fwidth(reefSea.y)*8.7);',
           '#endif',
@@ -5261,9 +6182,9 @@
           'reefSeaLace=1.0-abs(reefSeaLaceA+reefSeaLaceB)*0.5;reefSeaLace*=reefSeaLace;reefSeaLace*=reefSeaLace;reefSeaLace*=reefSeaLaceAA;',
           'reefSeaGlow=pow(reefSeaSun,7.0)*0.34+pow(reefSeaSun,28.0)*0.42;',
           'reefSeaLace*=0.30+0.70*smoothstep(-0.55,0.65,reefLaceV+reefLaceW*0.6);',
-          'diffuseColor.rgb+=reefSeaBelow*mix(1.0,0.14,reefVision.y)*(reefSeaSky*reefSeaLace*(0.28+1.0*reefSeaGlow)+vec3(1.0,0.97,0.86)*reefSeaGlow);',
+          'diffuseColor.rgb+=reefSeaBelow*mix(1.0,0.14,reefVision.y)*(reefSeaSky*reefSeaLace*(0.28+1.0*reefSeaGlow)+reefSunTint*reefSeaGlow*(1.0-0.72*reefDark));',
           '}',
-          'diffuseColor.a*=mix(0.47,0.96,reefSeaFresnel)*(0.98+reefSeaCross*0.045);diffuseColor.a=mix(diffuseColor.a,1.0,min(1.0,reefSeaLace*0.45+reefSeaGlow)*reefSeaBelow);',
+          'diffuseColor.a*=mix(0.47,0.96,reefSeaFresnel)*(0.98+reefSeaCross*0.045);diffuseColor.a=mix(diffuseColor.a,1.0,min(1.0,reefSeaLace*0.45+reefSeaGlow)*reefSeaBelow);diffuseColor.a=mix(diffuseColor.a,0.90,reefSkyIn);',
           // The plane ends at the far plane; it melts away first, so no straight line crosses the water.
           'diffuseColor.a*=1.0-smoothstep(44.0,67.0,length(reefWaterEye-vReefWorld));'
         ].join('\n'));
@@ -5287,9 +6208,9 @@
           var parts = shaderParts();
           shader.uniforms.reefVision = U.vision; parts.fCommon.push('uniform vec2 reefVision;');
           parts.vCommon.push('varying vec2 vReefShaftUv;varying vec3 vReefShaftWorld;'); parts.vBegin.push('vReefShaftUv=uv;');
-          parts.vProject.push('vReefShaftWorld=(modelMatrix*vec4(transformed,1.0)).xyz;'); parts.fCommon.push('varying vec2 vReefShaftUv;varying vec3 vReefShaftWorld;uniform float reefCausticTime;uniform vec3 reefWaterEye;uniform vec3 reefWaterExtinction;', WATER_SCATTER_PHASE); shader.uniforms.reefCausticTime = U.time; shader.uniforms.reefWaterEye = U.eye; shader.uniforms.reefWaterExtinction = U.extinction;
+          parts.vProject.push('vReefShaftWorld=(modelMatrix*vec4(transformed,1.0)).xyz;'); parts.fCommon.push('varying vec2 vReefShaftUv;varying vec3 vReefShaftWorld;uniform float reefCausticTime;uniform vec3 reefWaterEye;uniform vec3 reefWaterExtinction;' + SUN_COMMON, WATER_SCATTER_PHASE); shader.uniforms.reefSunDir = U.sunDir; shader.uniforms.reefCausticTime = U.time; shader.uniforms.reefWaterEye = U.eye; shader.uniforms.reefWaterExtinction = U.extinction;
           parts.fColor.push([
-            'vec3 reefBeamSun=normalize(vec3(0.42,1.0,0.3));',
+            'vec3 reefBeamSun=reefSunDir;',
             // Project every point back to the water plane. Light texture then
             // follows the refracted sunlight instead of sliding with the diver.
             'vec2 reefBeamSurface=vReefShaftWorld.xz-vReefShaftWorld.y*reefBeamSun.xz/reefBeamSun.y;',
@@ -5342,30 +6263,42 @@
       }
       var g = own(new T.BufferGeometry()); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('reefSnowDrift', new T.Float32BufferAttribute(drift, 3)); g.computeBoundingSphere();
       var pm = own(new T.PointsMaterial({ color: lin(0xb4d9d7), size: 0.023, sizeAttenuation: true, transparent: true, opacity: 0.38, depthWrite: false }));
-      pm.onBeforeCompile = function (shader) {
+      function snowShader(S) { return function (shader) {
         shader.uniforms.reefWaterEye = U.eye;
-        shader.uniforms.reefVision = U.vision;
-        shader.uniforms.reefSnowCenter = snowU.center; shader.uniforms.reefSnowBox = snowU.box; shader.uniforms.reefSnowTime = snowU.time; shader.uniforms.reefSnowTop = snowU.top;
+        shader.uniforms.reefVision = U.vision; shader.uniforms.reefSunDir = U.sunDir; shader.uniforms.reefMoteLight = U.snowLit; shader.uniforms.reefDark = U.dark; shader.uniforms.reefStir = S.stir; shader.uniforms.reefWake = S.wake;
+        shader.uniforms.reefSnowCenter = S.center; shader.uniforms.reefSnowBox = S.box; shader.uniforms.reefSnowTime = snowU.time; shader.uniforms.reefSnowTop = snowU.top;
         var parts = shaderParts();
-        parts.fCommon.push('uniform vec2 reefVision;');
-        parts.vCommon.push('uniform vec3 reefWaterEye;uniform vec3 reefSnowCenter;uniform vec3 reefSnowBox;uniform float reefSnowTime;uniform float reefSnowTop;attribute vec3 reefSnowDrift;varying float vReefSnowDepth;varying float vReefSnowSeed;varying float vReefSnowGlow;varying float vReefSnowVeil;varying float vReefBioSpark;');
-        parts.vBegin.push('vec3 reefSnowMin=reefSnowCenter-reefSnowBox*0.5;float reefSnowPhase=reefSnowTime*0.19-dot(position.xz,vec2(0.13,0.09));float reefSnowLift=reefSnowTime*0.13+dot(position.xz,vec2(0.08,-0.11));vec3 reefSnowSurge=vec3(-0.17*cos(reefSnowPhase),0.055*sin(reefSnowLift),-0.12*cos(reefSnowPhase+0.45));transformed=reefSnowMin+mod(position+reefSnowDrift*reefSnowTime+reefSnowSurge-reefSnowMin,reefSnowBox);if(transformed.y>reefSnowTop)transformed.y-=reefSnowBox.y;vec3 reefSnowEdge=reefSnowBox*0.5-abs(transformed-reefSnowCenter);float reefSnowEdgeFade=smoothstep(0.0,0.7,min(reefSnowEdge.x,min(reefSnowEdge.y,reefSnowEdge.z)));vReefSnowDepth=length(transformed-reefWaterEye);vReefSnowSeed=fract(position.x*0.37+position.y*0.61);vReefSnowGlow=pow(max(0.0,dot((transformed-reefWaterEye)/max(vReefSnowDepth,0.001),normalize(vec3(0.42,1.0,0.3)))),3.8);vReefBioSpark=step(0.76,vReefSnowSeed)*pow(max(0.0,sin(reefSnowTime*1.85+vReefSnowSeed*47.0)),5.0);float reefSnowPulse=0.91+0.09*sin(reefSnowTime*(0.22+vReefSnowSeed*0.08)+vReefSnowSeed*6.283185);vReefSnowVeil=reefSnowEdgeFade*smoothstep(0.0,0.4,reefSnowTop-transformed.y)*exp(-max(-transformed.y-3.0,0.0)*0.024)*reefSnowPulse;');
+        parts.fCommon.push('uniform vec2 reefVision;uniform float reefMoteLight;uniform float reefDark;varying float vReefStir;');
+        parts.vCommon.push(SUN_COMMON + 'uniform float reefStir;uniform vec3 reefWake;varying float vReefStir;uniform vec3 reefWaterEye;uniform vec3 reefSnowCenter;uniform vec3 reefSnowBox;uniform float reefSnowTime;uniform float reefSnowTop;attribute vec3 reefSnowDrift;varying float vReefSnowDepth;varying float vReefSnowSeed;varying float vReefSnowGlow;varying float vReefSnowVeil;varying float vReefBioSpark;');
+        parts.vBegin.push('vec3 reefSnowMin=reefSnowCenter-reefSnowBox*0.5;float reefSnowPhase=reefSnowTime*0.19-dot(position.xz,vec2(0.13,0.09));float reefSnowLift=reefSnowTime*0.13+dot(position.xz,vec2(0.08,-0.11));vec3 reefSnowSurge=vec3(-0.17*cos(reefSnowPhase),0.055*sin(reefSnowLift),-0.12*cos(reefSnowPhase+0.45));transformed=reefSnowMin+mod(position+reefSnowDrift*reefSnowTime+reefSnowSurge-reefSnowMin,reefSnowBox);if(transformed.y>reefSnowTop)transformed.y-=reefSnowBox.y;vec3 reefSnowEdge=reefSnowBox*0.5-abs(transformed-reefSnowCenter);float reefSnowEdgeFade=smoothstep(0.0,0.7,min(reefSnowEdge.x,min(reefSnowEdge.y,reefSnowEdge.z)));vReefSnowDepth=length(transformed-reefWaterEye);vReefSnowSeed=fract(position.x*0.37+position.y*0.61);vReefSnowGlow=pow(max(0.0,dot((transformed-reefWaterEye)/max(vReefSnowDepth,0.001),reefSunDir)),3.8);vReefBioSpark=step(0.76,vReefSnowSeed)*pow(max(0.0,sin(reefSnowTime*1.85+vReefSnowSeed*47.0)),5.0);float reefSnowPulse=0.91+0.09*sin(reefSnowTime*(0.22+vReefSnowSeed*0.08)+vReefSnowSeed*6.283185);vReefSnowVeil=reefSnowEdgeFade*smoothstep(0.0,0.4,reefSnowTop-transformed.y)*exp(-max(-transformed.y-3.0,0.0)*0.024)*reefSnowPulse;');
+        // Sparks of glowing plankton, only where the water beside the diver is stirred at night.
+        parts.vBegin.push('vec3 reefStirTo=transformed-reefSnowCenter,reefWakeLine=reefWake-reefSnowCenter;float reefWakeT=clamp(dot(reefStirTo,reefWakeLine)/max(dot(reefWakeLine,reefWakeLine),0.0001),0.0,1.0);reefStirTo-=reefWakeLine*reefWakeT;vReefStir=reefStir*(0.2+2.3*pow(max(0.0,sin(reefSnowTime*2.9+vReefSnowSeed*970.0)),4.0))*exp(-dot(reefStirTo,reefStirTo)*1.9)*(1.0-0.66*reefWakeT);');
         parts.fCommon.push('varying float vReefSnowDepth;varying float vReefSnowSeed;varying float vReefSnowGlow;varying float vReefSnowVeil;varying float vReefBioSpark;');
-        parts.fColor.push('vec2 reefPc=gl_PointCoord*2.0-1.0;float reefSnowAngle=vReefSnowSeed*6.283185;reefPc=mat2(cos(reefSnowAngle),-sin(reefSnowAngle),sin(reefSnowAngle),cos(reefSnowAngle))*reefPc;reefPc.x*=mix(1.0,1.45,vReefSnowSeed);float reefPr=dot(reefPc,reefPc);if(reefPr>1.0)discard;float reefMoteCore=exp(-reefPr*7.2);vec3 reefMoteCol=mix(diffuseColor.rgb,vec3(0.95,0.97,0.86),vReefSnowGlow*0.36);reefMoteCol=mix(reefMoteCol,vec3(0.38,0.98,0.94),vReefBioSpark*mix(0.55,0.95,reefVision.y));diffuseColor.rgb=mix(reefMoteCol,vec3(1.0,1.0,0.96),reefMoteCore*0.32);diffuseColor.a*=(pow(1.0-reefPr,1.8)*0.78+reefMoteCore*0.40)*smoothstep(0.65,1.8,vReefSnowDepth)*(1.0-smoothstep(4.8,7.5,vReefSnowDepth))*mix(0.22,0.82,vReefSnowSeed)*(0.74+vReefSnowGlow*0.58+vReefBioSpark*mix(0.55,1.35,reefVision.y))*vReefSnowVeil;');
+        parts.fColor.push('vec2 reefPc=gl_PointCoord*2.0-1.0;float reefSnowAngle=vReefSnowSeed*6.283185;reefPc=mat2(cos(reefSnowAngle),-sin(reefSnowAngle),sin(reefSnowAngle),cos(reefSnowAngle))*reefPc;reefPc.x*=mix(1.0,1.45,vReefSnowSeed);float reefPr=dot(reefPc,reefPc);if(reefPr>1.0)discard;float reefMoteCore=exp(-reefPr*7.2);vec3 reefMoteCol=mix(diffuseColor.rgb,vec3(0.95,0.97,0.86),vReefSnowGlow*0.36);reefMoteCol=mix(reefMoteCol,vec3(0.38,0.98,0.94),vReefBioSpark*mix(0.55,0.95,reefVision.y));diffuseColor.rgb=mix(reefMoteCol,vec3(1.0,1.0,0.96),reefMoteCore*0.32);diffuseColor.a*=(pow(1.0-reefPr,1.8)*0.78+reefMoteCore*0.40)*smoothstep(0.65,1.8,vReefSnowDepth)*(1.0-smoothstep(4.8,7.5,vReefSnowDepth))*mix(mix(0.22,0.82,vReefSnowSeed),0.9,reefDark*0.7)*(0.74+vReefSnowGlow*0.58+vReefBioSpark*mix(0.55,1.35,reefVision.y))*vReefSnowVeil;diffuseColor.rgb*=reefMoteLight;diffuseColor.a*=0.3+0.7*reefMoteLight;');
         // Specks inside the dive light's beam catch it: the backscatter divers see.
         bindTorch(shader);
         parts.vCommon.push(TORCH_COMMON + 'varying float vReefSnowTorch;');
         parts.vBegin.push('vec3 reefSnowTorchTo=transformed-reefTorchPos;float reefSnowTorchD=max(length(reefSnowTorchTo),0.001);vReefSnowTorch=reefTorch.x*smoothstep(reefTorch.y,reefTorch.z,dot(reefSnowTorchTo/reefSnowTorchD,reefTorchDir))*(1.0-smoothstep(reefTorch.w*0.45,reefTorch.w,reefSnowTorchD))/(reefSnowTorchD*reefSnowTorchD+2.5);');
         parts.fCommon.push('varying float vReefSnowTorch;');
-        parts.fColor.push('float reefSnowLit=min(1.0,vReefSnowTorch*0.3);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.0,0.95,0.86),reefSnowLit);diffuseColor.a=min(1.0,diffuseColor.a*(1.0+12.0*reefSnowLit))*mix(1.0,0.34+vReefBioSpark*0.55,reefVision.y);');
+        parts.fColor.push('float reefSnowLit=min(1.0,vReefSnowTorch*0.3);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.0,0.95,0.86),reefSnowLit);diffuseColor.a=min(1.0,diffuseColor.a*(1.0+12.0*reefSnowLit))*mix(1.0,0.34+vReefBioSpark*0.55,reefVision.y);if(vReefStir>0.004){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.07,0.55,1.0)+reefMoteCore*vec3(0.3,0.34,0.06),min(1.0,vReefStir*2.0));diffuseColor.a=max(diffuseColor.a,min(1.0,vReefStir)*(vReefSnowSeed>0.93?0.075*pow(1.0-reefPr,2.0):0.7*pow(1.0-reefPr,2.0)+0.9*reefMoteCore));if(vReefSnowSeed>0.93)diffuseColor.rgb=vec3(0.03,0.45,1.0);}');
         applyParts(shader, parts, 'snow');
-        shader.vertexShader = inject(shader.vertexShader, '#include <logdepthbuf_vertex>', 'gl_PointSize*=(0.36+0.95*vReefSnowSeed*vReefSnowSeed*vReefSnowSeed)*(1.0+0.8*min(1.0,vReefSnowTorch*0.3));', 'snow-size');
-      };
+        shader.vertexShader = inject(shader.vertexShader, '#include <logdepthbuf_vertex>', 'gl_PointSize*=(0.36+0.95*vReefSnowSeed*vReefSnowSeed*vReefSnowSeed)*(1.0+0.8*min(1.0,vReefSnowTorch*0.3))*(1.0+1.4*min(1.0,vReefStir));if(vReefStir>0.004)gl_PointSize=vReefSnowSeed>0.93?gl_PointSize*7.0:clamp(gl_PointSize*1.6,2.4,7.0+4.0*vReefSnowSeed);', 'snow-size');
+      }; }
+      pm.onBeforeCompile = snowShader({ center: snowU.center, box: snowU.box, stir: { value: 0 }, wake: snowU.center });
       pm.customProgramCacheKey = function () { return key('snow-parcel-v2'); };
       motes = new T.Points(g, pm); motes.frustumCulled = false; motes.name = 'reef-explore-motes'; motes.userData.decorative = true; motes.renderOrder = 4;
       motes.visible = !highContrastMode;
       motes.onBeforeRender = function (r, sc, cam) { U.eye.value.setFromMatrixPosition(cam.matrixWorld); snowU.center.value.copy(U.eye.value); };
       scene.add(motes);
+      // The same specks and program, packed close round the diver and unlit: they show only as sparks.
+      glowU = { center: { value: new T.Vector3() }, box: { value: new T.Vector3(4.4, 3.2, 4.4) }, stir: { value: 0 }, wake: { value: new T.Vector3() } };
+      var gn = high ? 9000 : 2600, gp = new Float32Array(gn * 3), gd = new Float32Array(gn * 3), rg = stream(seed, 811);
+      for (m = 0; m < gn; m++) { gp[m * 3] = rg() * 4.4; gp[m * 3 + 1] = rg() * 3.2; gp[m * 3 + 2] = rg() * 4.4; gd[m * 3] = 0.035; gd[m * 3 + 1] = -0.006; gd[m * 3 + 2] = 0.022; }
+      var gg = own(new T.BufferGeometry()); gg.setAttribute('position', new T.Float32BufferAttribute(gp, 3)); gg.setAttribute('reefSnowDrift', new T.Float32BufferAttribute(gd, 3)); gg.computeBoundingSphere();
+      var gm = own(new T.PointsMaterial({ color: lin(0xb4d9d7), size: 0.036, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending }));
+      gm.onBeforeCompile = snowShader(glowU); gm.customProgramCacheKey = pm.customProgramCacheKey;
+      sparks = new T.Points(gg, gm); sparks.frustumCulled = false; sparks.name = 'reef-explore-sparks'; sparks.userData.decorative = true; sparks.renderOrder = 4; sparks.visible = false;
+      scene.add(sparks);
     }
     // ---- Distant reef -------------------------------------------------------------
     // Reef the diver can never reach, fading in layers into the water. One merged mesh drawn by
@@ -5419,27 +6352,66 @@
       m.name = 'reef-explore-distant-reef'; m.renderOrder = 1; m.frustumCulled = false; m.userData.decorative = true; m.raycast = function () {};
       scene.add(m);
     }
+    // ---- Light at another depth ----
+    // A teaching light (setWaterLight): the reef stays where it is while the daylight over it goes
+    // down to depthM, in clear ocean or cloudy coastal water. Kd per metre for red, green and blue,
+    // from Jerlov IA and 3C (Solonenko and Mobley 2015). The eye adapts, so the view dims far less
+    // than the light does; the colour balance is the real one.
+    var LAB_KD = [[0.27, 0.066, 0.026], [0.41, 0.205, 0.255]], LAB_WATER = [[0.045, 0.31, 0.47], [0.30, 0.37, 0.15]], lab = { on: false, mix: 0, z: 0, tz: 0, murk: 0, tmurk: 0, light: [1, 1, 1] }, labC = new T.Color(), labD = new T.Color();
+    function setWaterLight(spec) {
+      if (disposed) return false;
+      lab.on = !!spec;
+      if (spec) { lab.tz = clamp(+spec.depthM || 0, 0, 60); lab.tmurk = spec.cloudy ? 1 : 0; if (!lab.mix) { lab.z = lab.tz; lab.murk = lab.tmurk; } }
+      if (reducedMotion) { lab.z = lab.tz; lab.murk = lab.tmurk; lab.mix = lab.on ? 1 : 0; }
+      lastWaterDepth = -1; if (loaded) updateWater(); refresh(); return lab.on;
+    }
+    function getWaterLight() { return lab.on ? { depthM: r1(lab.tz), cloudy: !!lab.tmurk, light: lab.light.slice() } : null; }
+    // One step of the change; true while something still moves.
+    function stepLab(dt) {
+      var goal = lab.on ? 1 : 0, k = 1 - Math.exp(-dt * 4.5); if (lab.mix === goal && lab.z === lab.tz && lab.murk === lab.tmurk) return false;
+      function to(a, b, e) { a += (b - a) * k; return Math.abs(b - a) < e ? b : a; }
+      lab.mix = to(lab.mix, goal, 0.004); lab.z = to(lab.z, lab.tz, 0.02); lab.murk = to(lab.murk, lab.tmurk, 0.004); lastWaterDepth = -1; return true;
+    }
+    function applyLab() {
+      var w = lab.mix, t = [0, 1, 2].map(function (i) { return Math.exp(-lerp(LAB_KD[0][i], LAB_KD[1][i], lab.murk) * lab.z); }), most = Math.max(t[0], t[1], t[2], 1e-9), seen = Math.pow(most, 0.34), L = lab.light = t.map(function (v) { return v / most * seen; }), W = [0, 1, 2].map(function (i) { return lerp(LAB_WATER[0][i], LAB_WATER[1][i], lab.murk) * L[i]; }), grey = (W[0] + W[1] + W[2]) / 3;
+      W = W.map(function (v) { return lerp(v, grey, 0.26 * lab.murk); });
+      // Undo the scene's own warm loss at the diver's depth, so zero metres is white daylight.
+      sun.color.lerp(labC.setRGB(1.24 * L[0], 1.02 * L[1], 0.88 * L[2]), w); sun.intensity = lerp(sun.intensity, 1.75, w);
+      hemi.color.lerp(labC.setRGB(0.62 * L[0], 0.80 * L[1], 0.88 * L[2]), w); hemi.groundColor.lerp(labC.setRGB(0.34 * L[0], 0.31 * L[1], 0.24 * L[2]), w); hemi.intensity = lerp(hemi.intensity, 0.52, w);
+      scene.fog.color.lerp(labC.setRGB(W[0], W[1], W[2]).convertLinearToSRGB(), w);
+      backdrop.material.uniforms.topColor.value.lerp(labD.setRGB(Math.min(1, W[0] * 2.4 + 0.10 * L[0]), Math.min(1, W[1] * 1.9 + 0.12 * L[1]), Math.min(1, W[2] * 1.6 + 0.12 * L[2])).convertLinearToSRGB(), w);
+      U.strength.value *= lerp(1, 1.25 * Math.exp(-lab.z / 13) * (1 - 0.75 * lab.murk), w); shaftGain *= lerp(1, Math.exp(-lab.z / 26) * (1 - 0.5 * lab.murk), w);
+      U.sunTint.value.lerp(aimTint.set(L[0], 0.97 * L[1], 0.85 * L[2]), w);
+      U.extinction.value.multiplyScalar(lerp(1, 1 + 1.7 * lab.murk, w)); scene.fog.density *= lerp(1, 1 + 1.35 * lab.murk, w);
+      U.bounce.value.set(sun.color.r * 0.66, sun.color.g * 0.60, sun.color.b * 0.50).multiplyScalar(sun.intensity * 0.36);
+    }
     function updateWater() {
       U.eye.value.setFromMatrixPosition(camera.matrixWorld); updateTorch();
       var depth = clamp(-camera.position.y, 0, 25);
-      if (Math.abs(depth - lastWaterDepth) < 0.05) return;
-      lastWaterDepth = depth;
+      if (Math.abs(depth - lastWaterDepth) < 0.05 && lightPhase === lastWaterPhase) return;
+      lastWaterDepth = depth; lastWaterPhase = lightPhase;
       var k = waterDepth(depth), murk = 1 + 0.35 * health.algae;
       var fluorescent = vision === 'fluorescence', ambient = fluorescent ? 0.34 : 1;
       U.vision.value.set(vision === 'vivid' ? 1 : 0, fluorescent ? 1 : 0);
       U.strength.value = 0.62 * (vision === 'vivid' ? 1.14 : 1);
       scene.fog.color.copy(fogNear).lerp(fogFar, k);
-      if (fluorescent) scene.fog.color.multiplyScalar(0.32);
-      scene.background.copy(scene.fog.color);
-      U.extinction.value.set(0.065, 0.042, 0.030).multiplyScalar(murk);
-      U.scatter.value.copy(scene.fog.color).convertSRGBToLinear();
-      scene.fog.density = (0.027 + 0.0011 * depth) * murk * (high ? 1 : 1.1);
-      backdrop.material.uniforms.topColor.value.copy(topNear).lerp(topFar, k); backdrop.material.uniforms.bottomColor.value.copy(scene.fog.color);
-      if (fluorescent) backdrop.material.uniforms.topColor.value.multiplyScalar(0.28);
+      backdrop.material.uniforms.topColor.value.copy(topNear).lerp(topFar, k);
       // The water column cools gradually as the diver descends, on both quality tiers.
       hemi.color.setRGB(lerp(0.39, 0.17, k), lerp(0.69, 0.43, k), lerp(0.81, 0.65, k));
-      hemi.groundColor.setRGB(lerp(0.20, 0.07, k), lerp(0.26, 0.14, k), lerp(0.22, 0.18, k)); hemi.intensity = (0.42 - 0.08 * k) * ambient;
-      sun.color.setRGB(lerp(1.0, 0.57, k), lerp(0.96, 0.82, k), lerp(0.84, 0.97, k)); sun.intensity = (1.27 - 0.28 * k) * ambient;
+      hemi.groundColor.setRGB(lerp(0.20, 0.07, k), lerp(0.26, 0.14, k), lerp(0.22, 0.18, k)); hemi.intensity = 0.50 - 0.10 * k;
+      sun.color.setRGB(lerp(1.0, 0.57, k), lerp(0.96, 0.82, k), lerp(0.84, 0.97, k)); sun.intensity = 1.62 - 0.40 * k;
+      applyHour(k, ambient);
+      if (cloudDrawn > 0) applyCloud(cloudDrawn);
+      if (fluorescent) scene.fog.color.multiplyScalar(0.32);
+      U.extinction.value.set(0.065, 0.042, 0.030).multiplyScalar(murk);
+      scene.fog.density = (0.027 + 0.0011 * depth) * murk * (high ? 1 : 1.1);
+      if (lab.mix > 0) applyLab();
+      // Close to bright sand a thin upright body is lit from all around; the shared bounce is set for wide undersides.
+      U.sandGlow.value.copy(U.bounce.value).multiplyScalar(8);
+      scene.background.copy(scene.fog.color);
+      U.scatter.value.copy(scene.fog.color).convertSRGBToLinear();
+      backdrop.material.uniforms.bottomColor.value.copy(scene.fog.color);
+      if (fluorescent) backdrop.material.uniforms.topColor.value.multiplyScalar(0.28);
     }
     function setVision(value) {
       if (disposed) return;
@@ -5453,6 +6425,106 @@
       }
       refresh();
     }
+    // ---- Time of day ---------------------------------------------------------------
+    // Two clocks run from 0 (day) through 1 (dusk) to 2 (night) at a fixed rate, so any
+    // split of the frames ends in the same place. The light follows the student's choice
+    // within seconds; the animals change over more slowly, one kind after another.
+    // Day is the light every other view of the lab is tuned to.
+    function timeIndex(value) { return value === 'night' ? 2 : value === 'dusk' ? 1 : 0; }
+    function approach(v, to, step) { return v < to ? Math.min(to, v + step) : Math.max(to, v - step); }
+    function stepTime(dt) {
+      if (lightPhase !== timeTarget) lightPhase = approach(lightPhase, timeTarget, dt * LIGHT_RATE);
+    }
+    // The animals' clock is a closed form of worldTime: each change of the student's choice
+    // starts a new straight run (hours), so a schedule can ask what the hour was, or will be.
+    function hourAt(t) {
+      if (!hours) return timeTarget;
+      for (var i = hours.length - 1; i > 0 && hours[i].t > t; i--);
+      var h = hours[i]; return h.from === h.to ? h.to : approach(h.from, h.to, Math.max(0, t - h.t) * LIFE_RATE);
+    }
+    function turnHour(from) {
+      if (!hours) hours = [{ t: -Infinity, from: from, to: from }];
+      hours.push({ t: worldTime, from: from, to: timeTarget }); if (hours.length > 12) hours.shift();
+    }
+    // now: the light changes at once (a paused dive always does, or nothing would happen).
+    function setTime(value, now) {
+      if (disposed) return;
+      var next = timeIndex(value), changed = next !== timeTarget, was = hourAt(worldTime);
+      if (!hours) hours = [{ t: -Infinity, from: was, to: was }];
+      timeTarget = next;
+      if (paused || !loaded || now) lightPhase = next;
+      if (!loaded) { hours = null; lifePhase = next; } else if (now) { turnHour(next); lifePhase = next; } else if (changed) turnHour(was);
+      if (loaded) updateWater();
+      if (changed) {
+        announceExploreStatus(doc, 'Reef lighting changed to ' + TIMES[next] + '.');
+        notify(true);
+      }
+      refresh();
+    }
+    // Everything the hour changes, as [dusk, night] values. Fog, background and backdrop
+    // are output-space colours; the lights are linear. near and far are the shallow and
+    // the deep end of the same scale the day uses.
+    //   Dusk: the sun is low. Its light bends to within 49 degrees of straight down (Snell's
+    //   law), loses most of its strength and colours one side of the surface, while the
+    //   water around takes the deep blue of twilight.
+    //   Night: a dim moon, high in the sky. Without a dive light, shapes but little colour.
+    var HOURS = {
+      fogNear: [0x0c3a66, 0x051c2e], fogFar: [0x071e42, 0x030d1b], topNear: [0x8a8fbf, 0x2b566e], topFar: [0x3d5695, 0x173a56],
+      skyNear: [0x6d86c4, 0x46647e], skyFar: [0x47609f, 0x35536f], groundNear: [0x5a6280, 0x26333f], groundFar: [0x354469, 0x1d2b3a], sky: [0.52, 0.36],
+      sunNear: [0xffcba2, 0xc8dcff], sunFar: [0x8f9fd8, 0x9fc0ec], sunNearI: [0.80, 0.30], sunFarI: [0.30, 0.20],
+      tint: [[1.0, 0.56, 0.30], [0.62, 0.78, 0.92]], glow: [1, 0.10], caustic: [0.34, 0.16], shaft: [0.62, 0.34], shaftColour: [0xf0b596, 0x9dbbe6], snow: [0.42, 0.10]
+    }, hourColour, dayShaft;
+    function hourMix(c, near, far, k, w) {
+      var a = hourColour || (hourColour = [new T.Color(), new T.Color()]);
+      return c.lerp(a[0].set(near).lerp(a[1].set(far), k), w);
+    }
+    function hourLinear(c, near, far, k, w) {
+      var a = hourColour || (hourColour = [new T.Color(), new T.Color()]);
+      return c.lerp(a[0].set(near).convertSRGBToLinear().lerp(a[1].set(far).convertSRGBToLinear(), k), w);
+    }
+    // Where the light comes from: the sun sinks along its own side of the sky to dusk, then
+    // the moon stands higher again. Direct light fades out between the two.
+    function aimLight(p) {
+      var tilt = p <= 1 ? lerp(0.4765, 0.835, p) : lerp(0.835, 0.40, p - 1), s = Math.sin(tilt);
+      if (p > 0) U.sunDir.value.set(0.8137 * s, Math.cos(tilt), 0.5812 * s).normalize(); else U.sunDir.value.set(0.42, 1, 0.3).normalize();
+      return p > 1 ? 1 - 0.8 * Math.sin(Math.PI * (p - 1)) : 1;
+    }
+    // ---- Passing clouds --------------------------------------------------------------
+    // By day a cloud crosses the sun now and then. Direct light goes: the bright lines on the sand, the beams and the
+    // hard shadows fade, while soft light from the whole sky stays. Which cloud, and when, is a closed form of
+    // worldTime. Anything that compares pictures or colours (experiments, light lab, camera) keeps a clear sky.
+    var cloud, cloudDrawn; // no values here: loading runs before this line
+    function cloudAt(t) {
+      var n = Math.floor(t / 110), at = 58 + 28 * hash2(n, 611), len = 9 + 8 * hash2(n, 612), u = t - n * 110 - at;
+      return u < -4 || u > len + 4 ? 0 : (0.85 + 0.15 * hash2(n, 613)) * smooth(-4, 0, u) * (1 - smooth(len, len + 4, u));
+    }
+    function stepCloud(dt) {
+      var clear = reducedMotion || timeTarget !== 0 || lightPhase > 0 || vision !== 'natural' || lab.on || lab.mix > 0 || what || trial || photoMode, want = clear ? 0 : cloudAt(worldTime);
+      cloud = approach(cloud || 0, want, dt / 2.5);
+      if (Math.abs(cloud - (cloudDrawn || 0)) > 0.008 || !cloud && cloudDrawn) { var was = cloudDrawn > 0.4; cloudDrawn = cloud; lastWaterDepth = -1; if (was !== cloudDrawn > 0.4) notify(true); }
+    }
+    function applyCloud(c) {
+      sun.intensity *= 1 - 0.84 * c; hemi.intensity *= 1 - 0.04 * c; shaftGain *= 1 - 0.97 * c; U.strength.value *= 1 - 0.97 * c; U.bounce.value.multiplyScalar(1 - 0.84 * c);
+      U.sunTint.value.multiplyScalar(1 - 0.75 * c); scene.fog.color.multiplyScalar(1 - 0.12 * c); backdrop.material.uniforms.topColor.value.multiplyScalar(1 - 0.2 * c);
+    }
+    function applyHour(k, ambient) {
+      var p = lightPhase, H = HOURS, one = p > 0 && p <= 1 ? [[0, p]] : p > 1 ? [[0, 1], [1, p - 1]] : [], dip = aimLight(p), gain = 1, shaft = 1, snow = 1, glow = 0, top = backdrop.material.uniforms.topColor.value, dark = clamp(p <= 1 ? 0.55 * p : 0.55 + 0.45 * (p - 1), 0, 1);
+      U.sunTint.value.set(1.0, 0.97, 0.85);
+      shafts.forEach(function (s) { s.mesh.material.color.copy(dayShaft || (dayShaft = lin(0xd7eddf))); });
+      one.forEach(function (e) {
+        var i = e[0], w = e[1];
+        hourMix(scene.fog.color, H.fogNear[i], H.fogFar[i], k, w); hourMix(top, H.topNear[i], H.topFar[i], k, w);
+        hourLinear(hemi.color, H.skyNear[i], H.skyFar[i], k, w); hourLinear(hemi.groundColor, H.groundNear[i], H.groundFar[i], k, w); hemi.intensity = lerp(hemi.intensity, H.sky[i], w);
+        hourLinear(sun.color, H.sunNear[i], H.sunFar[i], k, w); sun.intensity = lerp(sun.intensity, lerp(H.sunNearI[i], H.sunFarI[i], k), w);
+        U.sunTint.value.lerp(aimTint.fromArray(H.tint[i]), w);
+        glow = lerp(glow, H.glow[i], w); gain = lerp(gain, H.caustic[i], w); shaft = lerp(shaft, H.shaft[i], w); snow = lerp(snow, H.snow[i], w);
+        shafts.forEach(function (s) { hourLinear(s.mesh.material.color, H.shaftColour[i], H.shaftColour[i], 0, w); });
+      });
+      sun.intensity *= dip; shaftGain = shaft * dip; U.dark.value = dark; U.glow.value = glow; U.snowLit.value = snow;
+      U.strength.value *= gain; hemi.intensity *= ambient; sun.intensity *= ambient;
+      // Light the sand sends back up, from the light that reaches it.
+      U.bounce.value.set(sun.color.r * 0.66, sun.color.g * 0.60, sun.color.b * 0.50).multiplyScalar(sun.intensity * 0.36);
+    }
     // ---- Dive light ----------------------------------------------------------------
     // Held at the mask in the first view, along the gaze. In the third it is in
     // the diver's hand at the head: shone on the focused organism when that is in
@@ -5462,7 +6534,8 @@
       if (!U || !U.torch) return;
       U.torch.value.x = lightOn ? TORCH_POWER : 0;
       if (!lightOn) return;
-      if (view === 'first' || !diver) { torchAt.setFromMatrixPosition(camera.matrixWorld); camera.getWorldDirection(torchFwd); torchAt.y -= 0.08; torchFwd.y -= 0.12; }
+      if (follow) { torchAt.setFromMatrixPosition(camera.matrixWorld); torchFwd.copy(observationCenter(follow.o)).sub(torchAt); torchAt.y += 0.2; }
+      else if (view === 'first' || !diver) { torchAt.setFromMatrixPosition(camera.matrixWorld); camera.getWorldDirection(torchFwd); torchAt.y -= 0.08; torchFwd.y -= 0.12; }
       else {
         torchAt.copy(HEAD).applyMatrix4(diver.matrixWorld); torchFwd.set(1, 0, 0).transformDirection(diver.matrixWorld);
         var fo = focusedUid && byUid[focusedUid];
@@ -5919,18 +6992,67 @@
 
     // ---- Diver movement ---------------------------------------------------------------
     function spawnDiver() {
-      // Start facing the most striking bommie nearby (the cleaning station when it is close).
-      var best = null, score = 0;
-      var sp = terrain.spawn;
-      bommies.forEach(function (b) { var d = Math.hypot(b.x - sp.x, b.z - sp.z); if (d > 3 && d < 17) { var s = b.r * b.h / d * (b === station ? 1.6 : 1); if (s > score) { score = s; best = b; } } });
-      bearing = best ? bearingTo(best.x - sp.x, best.z - sp.z) : 0;
+      var sp = terrain.spawn; bearing = 0;
       // Just inside the calm-hover band (senseReef counts calm below CALM_NEAR, 2.2 m), so a
       // still hover at the start counts.
       diverPos.set(sp.x, Math.min(SURFACE_Y, groundTop(sp.x, sp.z) + 2), sp.z);
       // Each mount is one dive: its reef contacts, calm time and depth start here.
       touch = freshTouch(); touch.maxDepth = -diverPos.y;
     }
+    // The dive opens on the best view there is: living coral at a few metres, animals over it and
+    // open water behind, not the bare wall of the nearest coral head. Rock, corals and animals
+    // stand in the same places on both tiers, so both start with the same view.
+    function faceOpening() {
+      var F = cover(), eye = diverPos.y + 0.1, STEP = TAU / 96, rays = [], views = [], i, j, d;
+      for (i = 0; i < 96; i++) {
+        var fx = fwdX(i * STEP), fz = fwdZ(i * STEP), top = -9, life = 0, wall = 0;
+        for (d = 0.8; d < 15; d += d < 5 ? 0.4 : 0.8) {
+          var x = diverPos.x + fx * d, z = diverPos.z + fz * d, rise = (groundTop(x, z) - eye) / d;
+          if (rise <= top) continue;
+          var cell = F.at(x, z), st = cell < 0 ? SAND : F.state[cell], seen = Math.atan(rise) - Math.atan(Math.max(top, -0.7));
+          if (rise > -0.7 && seen > 0) life += seen * (st === LIVE || st === LIFE || st === BLEACHED ? 1 : st === SAND ? 0.1 : 0.35) * smooth(1.2, 3.2, d) * (1 - 0.5 * smooth(8, 14, d));
+          if (d < 3.4) wall = Math.max(wall, rise);
+          top = rise;
+        }
+        rays.push({ top: Math.atan(top), life: life, wall: smooth(-0.3, 0.25, wall), animals: 0 });
+      }
+      organisms.forEach(function (o) {
+        if (!o.path) return;
+        var p = o.root.position, dx = p.x - diverPos.x, dz = p.z - diverPos.z, dist = Math.hypot(dx, dz), up = Math.atan2(p.y - eye, dist);
+        if (dist < 2 || dist > 13 || Math.abs(up) > 0.45) return;
+        var at = (Math.round(bearingTo(dx, dz) / STEP) % 96 + 96) % 96, size = o.info.lengthM * (o.school ? 1 + 0.5 * Math.sqrt(o.school) : 1);
+        if (up > Math.atan((groundTop(diverPos.x + dx * 0.6, diverPos.z + dz * 0.6) - eye) / (dist * 0.6))) rays[at].animals += Math.min(0.5, size / dist);
+      });
+      for (i = 0; i < 96; i++) {
+        var sum = 0, n = 0, sky = 0, wallAt = 0, fish = 0;
+        for (j = -9; j <= 9; j++) { var r = rays[(i + j + 96) % 96], w = 1 - 0.05 * Math.abs(j); n += w; sum += w * r.life; sky += w * r.top; wallAt += w * r.wall; fish += w * r.animals; }
+        sum /= n; sky /= n; wallAt /= n;
+        var score = sum + 0.55 * Math.min(0.9, fish) - 0.9 * wallAt - 1.1 * smooth(0.12, 0.5, sky) - 0.7 * smooth(-0.1, -0.4, sky);
+        views.push([score, i * STEP]);
+      }
+      // The best view where the body and the slow fins hang clear of the coral behind and below;
+      // up to 0.6 m forward and 0.1 m higher is usually enough to keep the very best one.
+      views.sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; });
+      animateDiver(0);
+      var at = diverPos.clone(), pick = null, room, b;
+      for (i = 0, d = -Infinity; i < 96 && d < 0.34; i++) for (b = views[i][1], j = 0; j < 8 && d < 0.34; j++) {
+        diverPos.set(at.x + fwdX(b) * 0.2 * (j >> 1), at.y + 0.1 * (j & 1), at.z + fwdZ(b) * 0.2 * (j >> 1)); room = hoverRoom(b);
+        if (room > d) { d = room; pick = [diverPos.x, Math.min(SURFACE_Y, diverPos.y), diverPos.z, b]; }
+      }
+      diverPos.set(pick[0], pick[1], pick[2]); startAt.copy(diverPos); bearing = wrapAngle(pick[3]); touch.maxDepth = -diverPos.y;
+    }
+    // The smallest gap between the diver, hanging still and facing b, and the reef.
+    function hoverRoom(b) {
+      var room = Infinity;
+      diver.position.copy(diverPos); diver.rotation.set(0, yawFor(b), 0); diver.updateMatrixWorld(true); touchShift.set(0, 0, 0);
+      for (var i = TOUCH_BODY.length + legs.length * 2 - 1; i >= 0; i--) {
+        var p = touchPoint(i, touchV), life = lifeAt(p.x, p.y, p.z);
+        room = Math.min(room, life ? life.gap : Infinity, p.y - Math.max(groundTop(p.x, p.z), surfaceAt(p.x, p.z)));
+      }
+      return room;
+    }
     function currentInput() {
+      if (follow) return { forward: 0, turn: 0, rise: 0 }; // the diver waits
       return { forward: clamp(keys.forward - keys.back + ext.forward, -1, 1), turn: clamp(keys.right - keys.left + ext.turn, -1, 1), rise: clamp(keys.up - keys.down + ext.rise, -1, 1) };
     }
     function updateDiver(dt) {
@@ -5938,7 +7060,9 @@
       if (active && restoreWideLens()) notify(true);
       if (active || Math.abs(speed) > 0.15 || Math.abs(vy) > 0.15) observationAim = null;
       if (autopilot && active) cancelSwim();
+      if (trial && active) endTrial();
       if (autopilot) stepAutopilot(dt);
+      else if (trial) stepTrial(dt);
       else {
         var targetV = input.forward >= 0 ? input.forward * 1.5 : input.forward * 0.7;
         speed += (targetV - speed) * damp((Math.abs(targetV) > Math.abs(speed) ? 1.6 : 1.1) * ease, dt);
@@ -6079,8 +7203,7 @@
     // Nothing pushes or harms anything: the dive notices, and a little sediment
     // puffs up. Steady, slow hovering near the reef adds up as calm time.
     var TOUCH_SKIN = 0.06, TOUCH_FREE = 0.15, TOUCH_CLOSE = 0.3, TOUCH_REST = 2, STIR_M = 0.3, CALM_NEAR = 2.2;
-    var TOUCH_BODY = [[0.56, -0.21, 0], [0.15, -0.17, 0], [0.7, -0.04, 0], [-0.42, -0.12, 0]];
-    var touch, lifeIndex, puff, touchV = new T.Vector3(), touchShift = new T.Vector3(), touchFound = { gap: 0, kind: null }, touchFlow = { x: 0, z: 0, strength: 0 };
+    var touch, lifeIndex, puff, touchFlow = { x: 0, z: 0, strength: 0 };
     function freshTouch() {
       return { reef: 0, sand: 0, time: 0, calm: 0, calmRun: 0, maxDepth: 0, reefAt: -Infinity, sandAt: -Infinity, onReef: false, onSand: false, close: false, kind: null, state: 'swim' };
     }
@@ -6145,16 +7268,16 @@
       // A swim the student is not steering (Swim to) never counts, and a brush
       // that continues, or comes back within the rest, is the same contact.
       if (onReef) {
-        if (!s.onReef && s.time - s.reefAt > TOUCH_REST && !autopilot) { s.reef++; s.kind = kind; puffAt(rx, Math.max(ry, surfaceAt(rx, rz)), rz, false); }
+        if (!s.onReef && s.time - s.reefAt > TOUCH_REST && !autopilot && !trial) { s.reef++; s.kind = kind; puffAt(rx, Math.max(ry, surfaceAt(rx, rz)), rz, false); }
         s.reefAt = s.time;
       }
       if (onSand) {
-        if (!s.onSand && s.time - s.sandAt > TOUCH_REST && !autopilot) { s.sand++; puffAt(bx, surfaceAt(bx, bz) + 0.03, bz, true); }
+        if (!s.onSand && s.time - s.sandAt > TOUCH_REST && !autopilot && !trial) { s.sand++; puffAt(bx, surfaceAt(bx, bz) + 0.03, bz, true); }
         s.sandAt = s.time;
       }
       s.onReef = onReef; s.onSand = onSand;
       s.close = reefMin < (s.close ? TOUCH_CLOSE + 0.1 : TOUCH_CLOSE);
-      var calm = !autopilot && !onReef && s.time - s.reefAt > TOUCH_REST && Math.abs(speed) < 0.4 && Math.abs(vy) < 0.25 && Math.abs(turnRate) < 0.4 && diverPos.y - groundTop(diverPos.x, diverPos.z) < CALM_NEAR;
+      var calm = !autopilot && !trial && !onReef && s.time - s.reefAt > TOUCH_REST && Math.abs(speed) < 0.4 && Math.abs(vy) < 0.25 && Math.abs(turnRate) < 0.4 && diverPos.y - groundTop(diverPos.x, diverPos.z) < CALM_NEAR;
       s.calmRun = calm ? s.calmRun + dt : 0; if (calm) s.calm += dt;
       s.state = onReef || s.time - s.reefAt < 1.5 ? 'touch' : s.close ? 'close' : s.calmRun >= 1.5 ? 'calm' : 'swim';
       updatePuff(dt);
@@ -6272,7 +7395,7 @@
       // Dividing its tangent gives the same image-size ratio in either camera
       // and any aspect ratio; breathing never zooms or distorts the reef.
       var base = baseLensFov();
-      camera.fov = magnification === 1 ? base : 2 * Math.atan(Math.tan(base * Math.PI / 360) / magnification) * 180 / Math.PI;
+      var zoom = trial ? trial.lens || 1 : magnification; camera.fov = zoom === 1 ? base : 2 * Math.atan(Math.tan(base * Math.PI / 360) / zoom) * 180 / Math.PI;
       camera.updateProjectionMatrix();
     }
     function restoreWideLens() {
@@ -6281,7 +7404,7 @@
       if (loaded) refreshDecor(true);
       return true;
     }
-    // The dive starts facing a striking bommie, chosen for the view from behind; through
+    // The dive starts facing the reef, chosen for the view from behind; through
     // the mask it is a wall of rock. Until the diver first swims, the eyes lift so the top
     // of the reef ahead (the highest rock within 9 m of the gaze) sits just above the middle
     // of the view, with water and reef beyond. Once the diver sets off it eases away.
@@ -6294,12 +7417,13 @@
     function lensLift(yaw, snap, dt) {
       if (paused && !snap) return lensOpen.lift;
       var input = currentInput();
-      if (autopilot || Math.abs(input.forward) > 0.02 || Math.abs(input.rise) > 0.02 || Math.hypot(diverPos.x - terrain.spawn.x, diverPos.z - terrain.spawn.z) > 0.6) lensOpen.on = false;
+      if (autopilot || Math.abs(input.forward) > 0.02 || Math.abs(input.rise) > 0.02 || Math.hypot(diverPos.x - startAt.x, diverPos.z - startAt.z) > 0.6) lensOpen.on = false;
       var aim = lensOpen.on ? clamp(lensSkyline(yaw) - Math.atan(Math.tan(baseLensFov() * Math.PI / 360) * 0.15) + 0.12, 0, 0.45) : 0;
       lensOpen.lift += (aim - lensOpen.lift) * (snap ? 1 : damp(lensOpen.on ? 3 : 1.2, dt));
       return lensOpen.lift;
     }
     function updateCamera(dt, snap) {
+      if (follow) { followCamera(dt, snap); return; }
       if (!paused && !dragging && (Math.abs(speed) > 0.15 || autopilot)) { var rc = damp(0.7, dt); look.yaw -= wrapAngle(look.yaw) * rc; look.pitch -= look.pitch * rc; }
       var yaw = bearing + look.yaw, a = snap ? 1 : damp(reducedMotion ? 9 : 4.5, dt);
       // Move only a few millimetres about the eye anchor. Automatic head motion
@@ -6399,6 +7523,7 @@
     }
     function updateWorld(dt) {
       perfBegin(dt);
+      if (lifePhase > 0) { planShift(); shiftAct(); } else if (shiftKit && shiftKit.awake) shiftAct();
       organisms.forEach(function (o) {
         if (o.path && !paused) poseMobile(o, dt, false);
         if (o.act && !paused) o.act(dt);
@@ -6413,6 +7538,7 @@
           }
         }
       });
+      drawEels();
       if (!paused) { currentAt(0, 0, worldTime, ambientMotion.current); protos.forEach(function (p) { try { p.update(dt, worldTime, ambientMotion); } catch (ignore) { p.update = function () {}; } }); }
       refreshDecor(false);
       shafts.forEach(function (s) {
@@ -6426,13 +7552,23 @@
         while (s.wz - eyeSurfaceZ > 22) s.wz -= 40; while (eyeSurfaceZ - s.wz > 22) s.wz += 40;
         var wx = s.wx, wz = s.wz;
         s.mesh.position.x = wx - beamAxis.x * 12; s.mesh.position.z = wz - beamAxis.z * 12;
-        s.mesh.material.opacity = s.base * (reducedMotion ? 1 : 0.88 + 0.12 * Math.sin(visualTime * 0.17 + s.phase));
+        s.mesh.material.opacity = s.base * shaftGain * (reducedMotion ? 1 : 0.88 + 0.12 * Math.sin(visualTime * 0.17 + s.phase));
       });
       surface.position.set(camera.position.x, 0, camera.position.z);
+      if (sparks) {
+        // Stirred plankton flashes blue: only in the dark, and only while the diver moves.
+        // The dive light outshines it. The wake trails behind the diver, or the animal followed.
+        var stir = smooth(0.62, 1, U.dark.value) * clamp((follow ? (follow.o.motion ? follow.o.motion.speed : 0) * 1.6 : Math.hypot(speed, vy) * 0.75) + Math.abs(turnRate) * 0.3, 0, 1) * (vision === 'fluorescence' ? 0.4 : 1) * (lightOn ? 0.35 : 1);
+        glowU.stir.value += (stir - glowU.stir.value) * damp(stir > glowU.stir.value ? 5 : 0.9, dt);
+        var gc = glowU.center.value.copy(follow ? observationCenter(follow.o) : diverPos), gw = glowU.wake.value;
+        if (!follow && view === 'first') { gc.x += fwdX(bearing) * 0.75; gc.z += fwdZ(bearing) * 0.75; gc.y -= 0.12; }
+        gw.lerp(gc, damp(1.1, dt)); var gl = gw.distanceTo(gc); if (gl > 1.9) { if (gl > 6) gw.copy(gc); else gw.lerp(gc, 1 - 1.9 / gl); }
+        sparks.visible = !highContrastMode && glowU.stir.value > 0.01;
+      }
       if (!reducedMotion) U.stillClock.value = 4 + visualTime; U.time.value = reducedMotion ? 4 + visualTime * 0.2 : 4 + visualTime; snowU.time.value = reducedMotion ? visualTime * 0.3 : visualTime;
       plantMotions.forEach(function (m) { var t = visualTime; m.value.x = t * 0.35; m.value.y = (t * (reducedMotion ? 0.4 : 1.15)) % TAU; m.value.w = m.amount * (reducedMotion ? 0.35 : 1); });
       if (sun) {
-        var c = diverPos, dir = sun.userData.dir;
+        var c = follow ? observationCenter(follow.o) : diverPos, dir = sun.userData.dir;
         sun.target.position.set(Math.round(c.x), Math.round(c.y), Math.round(c.z)); sun.position.copy(sun.target.position).addScaledVector(dir, 30); sun.target.updateMatrixWorld();
         perfShadowRefresh();
       }
@@ -6441,11 +7577,572 @@
       if (f) {
         var r = observationRadius(f) * 1.15 + 0.12; focusRing.position.copy(observationCenter(f)); focusRing.scale.set(r, r, r); focusRing.quaternion.copy(camera.quaternion);
         // Through the camera a close ring would wash over the whole frame, so it stays faint.
-        focusRing.material.uniforms.opacity.value = (reducedMotion ? 0.85 : 0.72 + 0.2 * Math.sin(visualTime * 2.6)) * (photoMode ? 0.35 : 1);
+        // A big animal close by would fill the view with its ring, so the ring steps back.
+        focusRing.material.uniforms.opacity.value = (reducedMotion ? 0.85 : 0.72 + 0.2 * Math.sin(visualTime * 2.6)) * (photoMode ? 0.35 : 1) * lerp(0.22, 1, smooth(1.5, 3.6, camera.position.distanceTo(focusRing.position) / r));
       }
       var pv = previewRing && previewUid && previewUid !== focusedUid ? byUid[previewUid] : null;
       if (previewRing) previewRing.visible = !!pv;
+      if (follow && !paused) stepFollow();
+      updateWeb(); updateSpawn(dt); updateWhat(dt); updateSpeck(dt);
       if (pv) { var pc = observationCenter(pv), perPx = 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, canvasH || canvas.height || 1), pr = Math.max(observationRadius(pv) * 1.15 + 0.12, camera.position.distanceTo(pc) * perPx * 28); previewRing.position.copy(pc); previewRing.scale.set(pr, pr, pr); previewRing.quaternion.copy(camera.quaternion); }
+    }
+
+    // ---- Connections lens ---------------------------------------------------------------------------
+    // Threads from the selected organism to the living things it is tied to: what it eats, what
+    // eats it, who cleans or shelters it. The caller brings the sourced table (options.web); this
+    // part only finds the nearest partner of each tie on this reef and draws it. Marks on a
+    // feeding thread run from food to eater, the way the energy goes. A partner that does not
+    // live on this reef is still listed (absent), because a missing link is worth seeing.
+    var WEB_MAX = 8, WEB_REACH = 60, webOn = false, webKit = null;
+    var WEB_LOOK = { eats: [0xffc94d, 0], farms: [0x9be36b, 0], sunlight: [0xfff1a8, 0], cleans: [0x74ece0, 1], shelters: [0xff9ac2, 2], guards: [0xa9bcff, 2], weeds: [0xff9166, 1], crowds: [0xff7d6b, 2], hunts_with: [0xd7a2ff, 1] };
+    // Food and shelter that are not single animals: shown as a place near the organism.
+    var WEB_PLACES = { algae: [0.7, 0], farm_turf: [0.35, 0], detritus: [0.6, 0], small_animals: [0.85, 0], plankton: [1.1, 1.3], parasites: null };
+    function webTies(f) {
+      var table = options.web || {}, id = f.speciesId, groups = table.groups || {}, out = [], seen = {};
+      function add(kind, food, eater, other, place, group) {
+        var key = kind + ':' + (other || place) + ':' + (food === id ? 1 : 0); if (seen[key]) return; seen[key] = 1;
+        out.push({ key: key, kind: kind, from: food, to: eater, other: other || null, place: place || null, group: group || null, uid: null, absent: false });
+      }
+      (table.links || []).forEach(function (l) {
+        // A tie runs from giver to taker: food to eater, cleaner to client, shelter to guest.
+        var feeding = l.kind === 'eats' || l.kind === 'farms', giver = feeding ? l.to : l.from, taker = feeding ? l.from : l.to;
+        var mine = l.from === id ? l.to : l.to === id ? l.from : null, inGroup = groups[l.to] && groups[l.to].indexOf(id) >= 0;
+        if (mine === null && inGroup) mine = l.from;
+        if (mine === null && l.to === 'polyps' && f.info.group === 'coral') mine = l.from;
+        if (mine === null) return;
+        if (l.kind === 'crowds' && f.info.group !== 'coral') return;
+        if (mine === l.from && l.from !== id) { if (feeding) giver = id; else taker = id; }
+        if (WEB_PLACES[mine] !== undefined) { if (WEB_PLACES[mine]) add(l.kind, giver, taker, null, mine); return; }
+        add(l.kind, giver, taker, mine === 'polyps' ? 'coral' : mine, null, groups[mine] ? mine : null);
+      });
+      if ((table.sunFed || []).indexOf(id) >= 0) add('sunlight', 'sunlight', id, null, 'sunlight');
+      return out;
+    }
+    function webNearest(f, tie) {
+      var groups = (options.web || {}).groups || {}, best = null, bestD = WEB_REACH, at = observationCenter(f).clone();
+      organisms.forEach(function (o) {
+        if (o === f || (tie.group ? groups[tie.group].indexOf(o.speciesId) < 0 : tie.other === 'coral' ? o.info.group !== 'coral' || coralState(o) === 'dead' : o.speciesId !== tie.other)) return;
+        var d = observationCenter(o).distanceTo(at) * (o.uid === tie.uid ? 0.7 : 1); if (d < bestD) { bestD = d; best = o; }
+      });
+      return best;
+    }
+    function buildWeb() {
+      // One strip serves every thread: x runs along it, y across it; z marks the ring at its far end.
+      var N = 40, pos = [], idx = [], i, g = own(new T.BufferGeometry());
+      for (i = 0; i <= N; i++) pos.push(i / N, -1, 0, i / N, 1, 0);
+      for (i = 0; i < N; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3);
+      var q = pos.length / 3; pos.push(-1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1); idx.push(q, q + 1, q + 2, q, q + 2, q + 3);
+      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+      var group = new T.Group(); group.name = 'reef-explore-web'; group.visible = false; scene.add(group);
+      return { group: group, geometry: g, rows: [], uid: null, at: -Infinity, list: [] };
+    }
+    function webRow(k) {
+      var mat = own(new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false, side: T.DoubleSide, fog: false,
+        uniforms: { a: { value: new T.Vector3() }, m: { value: new T.Vector3() }, b: { value: new T.Vector3() }, wide: { value: 0.02 }, ring: { value: new T.Vector4() }, tint: { value: new T.Color() }, grow: { value: 0 }, clock: { value: 0 }, len: { value: 1 }, style: { value: 0 } },
+        vertexShader: 'uniform vec3 a,m,b;uniform float wide;uniform vec4 ring;varying vec3 vWeb;varying float vNear;void main(){vWeb=position;vNear=1.0;vec3 p;if(position.z>0.5){vec4 c=viewMatrix*vec4(ring.xyz,1.0);c.xy+=position.xy*ring.w;gl_Position=projectionMatrix*c;return;}' +
+          'float t=position.x,s=1.0-t;p=a*s*s+m*2.0*s*t+b*t*t;vec3 way=normalize((m-a)*s+(b-m)*t+vec3(1e-5));vec3 side=normalize(cross(way,cameraPosition-p)+vec3(1e-6));float off=length(cameraPosition-p);vNear=smoothstep(0.5,1.5,off);p+=side*position.y*wide*max(0.35,off);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.0);}',
+        fragmentShader: 'uniform vec3 tint;uniform float grow,clock,len,style;varying vec3 vWeb;varying float vNear;void main(){float alpha;vec3 c=tint;if(vWeb.z>0.5){float r=length(vWeb.xy);alpha=(smoothstep(0.80,0.86,r)-smoothstep(0.94,1.0,r))*smoothstep(0.9,1.0,grow)*0.95;}' +
+          'else{float t=vWeb.x,across=abs(vWeb.y);if(t>grow)discard;float body=smoothstep(1.0,0.35,across),run=fract(t*len*1.6-clock*0.8+across*(style<0.5?0.30:0.0));' +
+          'float mark=style<0.5?smoothstep(0.52,0.60,run)*(1.0-smoothstep(0.80,0.88,run)):style<1.5?smoothstep(0.35,0.42,run)*(1.0-smoothstep(0.62,0.69,run)):0.55;' +
+          'alpha=body*(0.30+0.65*mark)*smoothstep(0.0,0.05,t)*smoothstep(1.0,0.95,t);c=mix(tint*0.8,mix(tint,vec3(1.0),0.45),mark);}alpha*=vNear;if(alpha<0.01)discard;gl_FragColor=vec4(c,alpha);}' }));
+      mat.name = 'reef-explore-web-thread';
+      var mesh = new T.Mesh(k.geometry, mat); mesh.frustumCulled = false; mesh.renderOrder = 30; mesh.visible = false; mesh.name = 'reef-explore-web-thread'; k.group.add(mesh);
+      return { mesh: mesh, u: mat.uniforms, tie: null, sign: null, text: '' };
+    }
+    // A small sign at the partner's end. No canvas text (a test page, a locked-down browser): the list still names it.
+    function webSign(row, text) {
+      if (row.text === text && row.sign) return; row.text = text;
+      if (!doc || !doc.createElement || !text) { if (row.sign) row.sign.visible = false; return; }
+      if (!row.canvas) { row.canvas = doc.createElement('canvas'); row.pen = row.canvas.getContext ? row.canvas.getContext('2d') : null; }
+      if (!row.pen || typeof row.pen.measureText !== 'function') return;
+      var pen = row.pen, font = '600 30px system-ui, "Segoe UI", sans-serif', lines = String(text).split('\n').slice(0, 2); pen.font = font;
+      var w = Math.min(1000, Math.ceil(Math.max.apply(null, lines.map(function (s) { return pen.measureText(s).width; }))) + 44), h = lines.length * 38 + 22;
+      row.canvas.width = w; row.canvas.height = h; pen.font = font; pen.textBaseline = 'middle';
+      pen.fillStyle = 'rgba(4,30,42,0.86)'; pen.beginPath(); var r = 16; pen.moveTo(r, 0); pen.arcTo(w, 0, w, h, r); pen.arcTo(w, h, 0, h, r); pen.arcTo(0, h, 0, 0, r); pen.arcTo(0, 0, w, 0, r); pen.fill();
+      lines.forEach(function (s, i) { pen.fillStyle = i ? '#f2fbfa' : '#' + row.u.tint.value.getHexString(); pen.fillText(s, 22, 30 + i * 38, w - 44); });
+      // One texture for each sign, uploaded again at its new size.
+      var map = row.map; if (map) map.dispose(); else { map = row.map = own(new T.CanvasTexture(row.canvas)); map.encoding = T.sRGBEncoding; map.generateMipmaps = false; map.minFilter = T.LinearFilter; }
+      map.needsUpdate = true;
+      if (!row.sign) { row.sign = new T.Sprite(own(new T.SpriteMaterial({ map: map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false }))); row.sign.center.set(0.5, 0); row.sign.renderOrder = 31; row.sign.name = 'reef-explore-web-sign'; webKit.group.add(row.sign); }
+      row.w = w; row.h = h;
+    }
+    var webA = null, webB = null;
+    function webPlace(f, place, i, out) {
+      var c = observationCenter(f), r = observationRadius(f), spec = WEB_PLACES[place], turn = 2.1 * i + 0.6;
+      if (place === 'sunlight') return out.copy(U.sunDir.value).multiplyScalar(Math.min(6, Math.max(1, -c.y * 0.9) / Math.max(0.2, U.sunDir.value.y))).add(c);
+      out.set(c.x + Math.cos(turn) * (r + spec[0]), 0, c.z + Math.sin(turn) * (r + spec[0]));
+      out.y = spec[1] ? Math.min(-0.4, c.y + r + spec[1]) : groundTop(out.x, out.z) + 0.05; return out;
+    }
+    // Which partners, and where. Looked up when the choice changes and every couple of seconds after that.
+    function webFind() {
+      var f = webOn && loaded && focusedUid ? byUid[focusedUid] : null;
+      if (!webKit) { if (!f) return null; webKit = buildWeb(); }
+      var k = webKit, fresh = k.uid !== (f ? f.uid : null), t = now();
+      if (!f) { k.uid = null; k.list = []; return null; }
+      if (!fresh && t - k.at < 2000) return f;
+      if (fresh) { k.uid = f.uid; k.born = visualTime; k.list = webTies(f); }
+      k.at = t;
+      k.list.forEach(function (tie) { if (tie.other) { var o = webNearest(f, tie); tie.uid = o ? o.uid : null; tie.absent = !o; } });
+      // What it needs comes first (food, light, home, cleaner), then who needs it, nearest first; ties to nobody on this reef go last.
+      if (fresh) k.list.sort(function (p, q) { return (p.absent ? 1 : 0) - (q.absent ? 1 : 0) || (p.from === f.speciesId ? 1 : 0) - (q.from === f.speciesId ? 1 : 0) || webFar(f, p) - webFar(f, q); });
+      return f;
+    }
+    function webFar(f, tie) { var o = tie.uid && byUid[tie.uid]; return o ? observationCenter(o).distanceTo(observationCenter(f)) : tie.place ? 0 : 99; }
+    function updateWeb() {
+      if (!webOn && !webKit) return;
+      var f = webFind(), k = webKit; if (!k) return;
+      k.group.visible = !!f && !photoMode; if (!k.group.visible) return;
+      if (!webA) { webA = new T.Vector3(); webB = new T.Vector3(); }
+      var n = 0, perPx = 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, canvasH || canvas.height || 1), placed = []; camera.updateMatrixWorld();
+      k.list.forEach(function (tie, i) {
+        if (tie.absent || n >= WEB_MAX) return;
+        var row = k.rows[n] || (k.rows[n] = webRow(k)), u = row.u, look = WEB_LOOK[tie.kind] || WEB_LOOK.eats, partner = tie.uid ? byUid[tie.uid] : null, seat = n++;
+        webA.copy(observationCenter(f)); if (partner) webB.copy(observationCenter(partner)); else webPlace(f, tie.place, i, webB);
+        var given = tie.from === f.speciesId || f.info.group === 'coral' && tie.from === 'polyps'; // the thread runs from giver to taker
+        u.a.value.copy(given ? webA : webB); u.b.value.copy(given ? webB : webA);
+        var far = webA.distanceTo(webB), lift = Math.min(1.6, 0.12 + far * 0.13);
+        u.m.value.copy(webA).lerp(webB, 0.5); u.m.value.y = Math.min(-0.2, u.m.value.y + lift + 0.10 * (seat % 3));
+        u.tint.value.setHex(look[0]); u.style.value = look[1]; u.len.value = clamp(far, 1.2, 14); u.wide.value = perPx * 5.5; u.clock.value = reducedMotion ? 0 : visualTime;
+        u.grow.value = reducedMotion ? 1 : smooth(0, 1, (visualTime - k.born - seat * 0.16) / 0.9);
+        var ringR = partner ? Math.max(observationRadius(partner) * 1.1 + 0.08, camera.position.distanceTo(webB) * perPx * 17) : camera.position.distanceTo(webB) * perPx * 9;
+        u.ring.value.set(webB.x, webB.y, webB.z, ringR); row.mesh.visible = true;
+        if (row.tie !== tie || tie.said !== row.text) { row.tie = tie; tie.said = typeof (options.web || {}).label === 'function' ? String(options.web.label(tie, f.speciesId) || '') : ''; webSign(row, tie.said); }
+        if (row.sign) {
+          var s = camera.position.distanceTo(webB) * perPx * 0.52; row.sign.visible = !!tie.said && u.grow.value > 0.6;
+          row.sign.position.set(webB.x, webB.y + ringR * 1.08, webB.z); row.sign.scale.set(row.w * s, row.h * s, 1);
+          // Signs that would cover each other on the screen stack upwards instead.
+          if (row.sign.visible) {
+            webA.copy(row.sign.position).project(camera); var up = 0, sx = webA.x * camera.aspect, sy = webA.y, unit = 0.52 * perPx / Math.tan(camera.fov * Math.PI / 360), sw = row.w * unit * 0.5, sh = row.h * unit * 1.08;
+            if (webA.z < 1) { for (var tries = 0; tries < 6; tries++) { var hit = false; placed.forEach(function (q) { if (Math.abs(q[0] - sx) < q[2] + sw && Math.abs(q[1] - (sy + up * sh)) < Math.max(q[3], sh) * 0.98) hit = true; }); if (!hit) break; up++; } placed.push([sx, sy + up * sh, sw, sh]); }
+            row.sign.center.y = -up * 1.08;
+          }
+        }
+      });
+      for (; n < k.rows.length; n++) { k.rows[n].mesh.visible = false; if (k.rows[n].sign) k.rows[n].sign.visible = false; }
+    }
+    function setWeb(on) { if (disposed) return false; webOn = !!on; if (webKit) { webKit.uid = null; webKit.list.forEach(function (t) { t.said = null; }); } refresh(); return webOn; }
+    // The same ties as data, for the list beside the view: with distance and direction for partners that are here.
+    function getWeb() {
+      if (disposed || !loaded) return null;
+      var f = webFind(); if (!f) return null;
+      var eye = cueFrom();
+      return { uid: f.uid, speciesId: f.speciesId, ties: webKit.list.map(function (tie) {
+        var o = tie.uid && byUid[tie.uid], r = { key: tie.key, kind: tie.kind, from: tie.from, to: tie.to, other: o ? o.speciesId : tie.other, kin: tie.other === 'coral' ? 'coral' : null, group: tie.group, place: tie.place, uid: tie.uid, absent: tie.absent };
+        if (o) { r.distanceM = r1(surfaceDistance(o)); cue(o, eye, r); } return r;
+      }) };
+    }
+
+    // ---- Coral spawning night ----------------------------------------------------------------------
+    // Once a year, a few nights after a full moon, many corals let go of bundles of eggs and sperm
+    // at the same time (Babcock et al. 1986). The kinds here release bundles; corals with separate
+    // sexes and corals that brood their larvae are left out. Only colonies in good health join in,
+    // so a stressed reef has a thin spawning. The clock runs on worldTime: it pauses with the reef.
+    var SPAWNERS = ['staghorn_coral', 'table_coral', 'acropora_clathrata', 'acropora_humilis', 'acropora_millepora', 'brain_coral', 'foliose_coral'];
+    var SPAWN = { set: 6, spread: 26, loop: 64, rise: 0.5 }, spawnOn = false, spawnKit = null;
+    // The tips where bundles sit: points on the colony's own mesh that face up.
+    function spawnTips(o, want, rnd, out) {
+      var meshes = [], inv = new T.Matrix4(), rel = new T.Matrix4(), p = new T.Vector3(), n = new T.Vector3(), got = 0;
+      if (o.model && o.model.root && o.matrix) { inv.copy(o.model.root.matrixWorld).invert(); o.model.root.traverse(function (c) { if (c.isMesh && c.geometry.attributes.position && c.geometry.attributes.normal) meshes.push(c); }); }
+      for (var tries = 0; meshes.length && got < want && tries < want * 14; tries++) {
+        var mesh = meshes[Math.floor(rnd() * meshes.length)], a = mesh.geometry.attributes, i = Math.floor(rnd() * a.position.count);
+        rel.multiplyMatrices(o.matrix, inv).multiply(mesh.matrixWorld); p.fromBufferAttribute(a.position, i).applyMatrix4(rel); n.fromBufferAttribute(a.normal, i).transformDirection(rel);
+        if (n.y < 0.25 && tries < want * 10) continue;
+        out.push(p.x + n.x * 0.015, p.y + n.y * 0.015, p.z + n.z * 0.015); got++;
+      }
+      for (; got < want; got++) { var c = observationCenter(o), r = observationRadius(o) * 0.6, t = rnd() * TAU, k = Math.sqrt(rnd()) * r; out.push(c.x + Math.cos(t) * k, c.y + r * 0.5, c.z + Math.sin(t) * k); }
+    }
+    function buildSpawn() {
+      var rnd = stream(seed, 907), able = [], well = [], kinds = [];
+      organisms.forEach(function (o) { if (SPAWNERS.indexOf(o.speciesId) < 0 || !o.center) return; able.push(o); if (!o.restoration && coralState(o) === 'healthy') { well.push(o); if (kinds.indexOf(o.speciesId) < 0) kinds.push(o.speciesId); } });
+      var budget = high ? 15000 : 3600, each = well.length ? clamp(Math.round(budget / well.length), 12, high ? 620 : 150) : 0, pos = [], ext = [];
+      well.forEach(function (o, i) { var from = pos.length / 3, wait = 0.55 * o.draws[7 % o.draws.length]; spawnTips(o, each, rnd, pos); for (var j = from; j < pos.length / 3; j++) ext.push(Math.min(1, wait + 0.45 * rnd()), rnd(), rnd(), rnd()); });
+      var k = { able: able.length, colonies: well.length, kinds: kinds, list: well, group: new T.Group(), u: null, amount: 0, at: 0 };
+      k.group.name = 'reef-explore-spawning'; scene.add(k.group);
+      k.u = { clock: { value: 0 }, amount: { value: 0 }, eye: U.eye, view: { value: 600 }, dark: U.dark, sheen: { value: 0 } }; bindTorch({ uniforms: k.u });
+      if (well.length) {
+        var g = own(new T.BufferGeometry()); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('reefBundle', new T.Float32BufferAttribute(ext, 4)); g.computeBoundingSphere();
+        var m = own(new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, uniforms: k.u,
+          vertexShader: TORCH_COMMON + 'attribute vec4 reefBundle;uniform float clock,amount,view;uniform vec3 eye;varying float vFade;varying vec3 vLit;varying vec2 vSeed;' +
+            'void main(){float start=' + SPAWN.set.toFixed(1) + '+reefBundle.x*' + SPAWN.spread.toFixed(1) + ',age=clock-start,turn=max(0.0,floor(age/' + SPAWN.loop.toFixed(1) + '));age-=turn*' + SPAWN.loop.toFixed(1) + ';' +
+            'float up=max(age,0.0),speed=' + SPAWN.rise.toFixed(2) + '*(0.78+0.44*reefBundle.y),climb=speed*(up-(1.0-exp(-up*0.9))/0.9),top=-0.07-0.05*reefBundle.w,full=max(top-position.y,0.1);' +
+            'vec3 p=position;float at=min(climb,full);p.y+=at;float loose=min(1.0,at*0.8);float phase=reefBundle.z*6.283;' +
+            'p.x+=loose*(0.16*sin(up*0.62+phase)+0.05*sin(up*1.7+phase*2.0))+0.030*up;p.z+=loose*(0.16*cos(up*0.53+phase*1.3))+0.018*up;' +
+            // At the surface the bundles spread out and gather in streaks.
+            'float afloat=max(0.0,climb-full)/speed;p.xz+=vec2(cos(phase*3.0),sin(phase*3.0))*0.30*sqrt(afloat)*(0.4+reefBundle.w);p.y+=step(0.001,afloat)*0.02*sin(clock*1.1+p.x*1.3+p.z*0.9);' +
+            'float born=age<0.0&&turn<0.5?smoothstep(0.0,' + SPAWN.set.toFixed(1) + ',clock-reefBundle.y*2.0):1.0;float gone=1.0-smoothstep(' + (SPAWN.loop - 9).toFixed(1) + ',' + (SPAWN.loop - 1).toFixed(1) + ',up);' +
+            'vec4 mv=viewMatrix*vec4(p,1.0);float d=max(0.05,length(mv.xyz));vFade=amount*born*gone*exp(-d*0.058)*smoothstep(0.12,0.45,d);' +
+            'vec3 tt=p-reefTorchPos;float td=max(length(tt),0.001);float beam=reefTorch.x*smoothstep(reefTorch.y,reefTorch.z,dot(tt/td,reefTorchDir))*(1.0-smoothstep(reefTorch.w*0.45,reefTorch.w,td))/(td*td+2.5);' +
+            'vLit=mix(vec3(0.70,0.60,0.74),vec3(1.0,0.93,0.86),min(1.0,beam*0.55))*(0.86+0.75*min(1.0,beam*0.5));' +
+            'gl_Position=projectionMatrix*mv;float px=(0.011+0.009*reefBundle.w)*view*2.0*projectionMatrix[1][1]/d;vSeed=vec2(reefBundle.z,px);vFade*=min(1.0,0.45+px*0.3);gl_PointSize=max(1.8,px);}',
+          fragmentShader: 'varying float vFade;varying vec3 vLit;varying vec2 vSeed;void main(){vec2 q=gl_PointCoord*2.0-1.0;float r=dot(q,q);if(r>1.0||vFade<0.01)discard;' +
+            // A bundle is a ball of pink eggs with paler sperm packed inside.
+            'float shade=0.60+0.40*sqrt(1.0-r)-0.20*q.y,eggs=0.7;if(vSeed.y>7.0){vec2 g=(q/(0.55+0.45*sqrt(1.0-r)))*1.9+vSeed.x*31.0,b=floor(g);float near=9.0;for(int i=0;i<9;i++){vec2 c=b+vec2(mod(float(i),3.0)-1.0,floor(float(i)/3.0)-1.0);vec2 j=fract(sin(vec2(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3))))*43758.55);near=min(near,length(c+0.5+0.55*(j-0.5)-g));}eggs=smoothstep(0.62,0.30,near);shade*=0.80+0.28*eggs;}' +
+            'vec3 c=mix(vec3(1.0,0.84,0.78),vec3(1.0,0.50,0.45),0.25+0.75*eggs)*shade*vLit;gl_FragColor=vec4(c,vFade*smoothstep(1.0,0.72,r));}' }));
+        m.name = 'reef-explore-bundles'; var pts = new T.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 6; pts.name = 'reef-explore-bundles'; pts.userData.decorative = true; k.group.add(pts);
+        // The slick: a pink film that gathers in streaks on the surface as bundles arrive.
+        var sg = own(new T.PlaneGeometry(70, 70, 1, 1)); sg.rotateX(Math.PI / 2);
+        var sm = own(new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, fog: false, toneMapped: false, uniforms: k.u,
+          vertexShader: 'varying vec3 vAt;void main(){vec4 w=modelMatrix*vec4(position,1.0);vAt=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+          fragmentShader: 'uniform float clock,sheen;uniform vec3 eye;varying vec3 vAt;float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}' +
+            'void main(){vec2 p=vAt.xz-vec2(0.030,0.018)*clock;p+=0.9*vec2(ns(p*0.35),ns(p*0.35+9.0));float streak=ns(vec2(p.x*0.30+p.y*0.22,p.y*0.75-p.x*0.5));float grain=ns(p*9.0)*0.6+ns(p*21.0)*0.4;float a=smoothstep(0.50,0.78,streak)*smoothstep(0.30,0.72,grain);' +
+            'float d=length(vAt-eye);a*=sheen*exp(-d*0.085)*0.85;if(a<0.004)discard;gl_FragColor=vec4(mix(vec3(0.62,0.33,0.40),vec3(0.95,0.60,0.56),grain)*0.86,a);}' }));
+        sm.name = 'reef-explore-slick'; var film = new T.Mesh(sg, sm); film.frustumCulled = false; film.renderOrder = 5; film.position.y = -0.05; film.name = 'reef-explore-slick'; film.userData.decorative = true; k.film = film; k.group.add(film);
+      }
+      return k;
+    }
+    function spawnSeconds() { return spawnKit && spawnOn && spawnKit.at !== null ? Math.max(0, worldTime - spawnKit.at) : 0; }
+    function updateSpawn(dt) {
+      if (!spawnOn && !(spawnKit && spawnKit.amount > 0)) return;
+      if (!spawnKit) { spawnKit = buildSpawn(); spawnKit.at = null; }
+      var k = spawnKit;
+      // It waits for real darkness, then starts from the first pink dots.
+      if (spawnOn && k.at === null && lifePhase > 1.7) { k.at = worldTime; notify(true); }
+      var on = spawnOn && k.at !== null && lifePhase > 1.5; k.amount = on ? Math.min(1, k.amount + dt * 0.8) : Math.max(0, k.amount - dt * 0.6);
+      k.group.visible = k.amount > 0; if (!k.group.visible) return;
+      if (on) k.u.clock.value = worldTime - k.at;
+      k.u.amount.value = k.amount; k.u.view.value = (canvasH || canvas.height || 600) * (renderer && renderer.getPixelRatio ? renderer.getPixelRatio() : 1) * 0.5;
+      k.u.sheen.value = k.amount * smooth(SPAWN.set + 14, SPAWN.set + 60, k.u.clock.value);
+      if (k.film) k.film.position.set(Math.round(camera.position.x), -0.05, Math.round(camera.position.z));
+      var stage = spawnStage(); if (stage !== k.stage) { k.stage = stage; notify(true); }
+    }
+    function spawnStage() { if (!spawnOn) return 'off'; if (!spawnKit || spawnKit.at === null) return 'dark'; var s = spawnSeconds(); return s < SPAWN.set + 2 ? 'setting' : s < SPAWN.set + 24 ? 'release' : 'slick'; }
+    function setSpawning(on) { if (disposed) return false; spawnOn = !!on; if (spawnKit) spawnKit.at = null; if (spawnOn && !spawnKit && loaded) { spawnKit = buildSpawn(); spawnKit.at = null; } notify(true); refresh(); return spawnOn; }
+    function getSpawning() {
+      if (disposed || !loaded) return null;
+      var k = spawnKit, near = null, nd = Infinity;
+      // The one to show: close, but a big colony is worth a longer swim.
+      if (k) k.list.forEach(function (o) { var d = surfaceDistance(o), score = (d + 3) / (0.35 + observationRadius(o)); if (score < nd) { nd = score; near = o; } });
+      return { stage: spawnStage(), seconds: Math.round(spawnSeconds()), able: k ? k.able : 0, colonies: k ? k.colonies : 0, kinds: k ? k.kinds.slice() : [], nearest: near ? cue(near, cueFrom(), { uid: near.uid, speciesId: near.speciesId, distanceM: r1(surfaceDistance(near)) }) : null };
+    }
+
+    // ---- What if they vanished? ---------------------------------------------------------------
+    // A thought experiment on the living reef. The lab says who is taken away, what else changes, by how much and
+    // when; u runs from 0 to 1 over the years. Every picture is a closed form of u, so it can be scrubbed both ways.
+    // Nothing here can enter a dive log: focus, picking and reef moments rest until setWhatIf(null) puts the reef back.
+    // spec: { id, gone: [ids], secs, view: 'garden' | 'station', far (m), level (camera height angle), coral | weed | fish: { share, from, to, lag, each } }
+    var what = null, whatKit = null, whatCrowd = 1, makeBloom; // no value here: loading may already have set it
+    function whatAt(p, u, share) { return p ? (share === undefined ? p.share : share) * smooth(p.from || 0, p.to || 1, u) : 0; }
+    // The spot to watch from: among many healthy corals, or beside the cleaning station.
+    function whatView(kind) {
+      var F = cover(), st = kind === 'station' && eco && eco.stations[0], best = null, top = -Infinity;
+      if (st) return { o: { uid: null, speciesId: null, info: {}, center: new T.Vector3(st.spot.x + st.out.x * 0.5, st.spot.y + 0.35, st.spot.z + st.out.z * 0.5), radius: 0.4 }, from: st.bearing - Math.PI - 0.62 };
+      whatKit.all.forEach(function (o) {
+        if (o.info.group !== 'coral' || !o.center || coralState(o) !== 'healthy' || o.radius < 0.2) return;
+        var c = observationCenter(o), s = 0, k;
+        for (k = 0; k < F.state.length; k++) if (F.state[k] === LIVE || F.state[k] === ROCK) { var d = Math.hypot(F.cx[k] - c.x, F.cz[k] - c.z); if (d < 5) s += (F.state[k] === LIVE ? 1 : 0.25) * (1 - d / 6); } s -= 0.12 * Math.hypot(c.x - diverPos.x, c.z - diverPos.z) + 0.8 * Math.max(0, -c.y - 9);
+        if (s > top) { top = s; best = o; }
+      });
+      return best && { o: best };
+    }
+    function setWhatIf(spec) {
+      if (disposed || !loaded) return false;
+      if (trial) endTrial();
+      if (!spec) { if (!what) return false; what = null; applyWhat(); if (follow && follow.far) setFollow(null); refreshDecor(true); notify(true); refresh(); return true; }
+      if (what) { what = null; applyWhat(); }
+      if (!whatKit) {
+        whatKit = { all: organisms.slice(), bloom: null, leaving: [], life: U.mosaicLife.value, rock: U.rockLife.value.x }; var n = {}, seen = {};
+        whatKit.all.forEach(function (o) { if (o.path && o.info.group === 'fish') n[o.speciesId] = (n[o.speciesId] || 0) + 1; });
+        whatKit.all.forEach(function (o) { if (n[o.speciesId] && o.path) { seen[o.speciesId] = (seen[o.speciesId] || 0) + 1; o.whatRank = (seen[o.speciesId] - 0.5) / n[o.speciesId]; } });
+      }
+      clearFocus(); cancelSwim(); if (previewUid) preview(null);
+      var gone = Object.create(null); (spec.gone || []).forEach(function (id) { gone[id] = true; });
+      what = { id: String(spec.id || ''), gone: gone, coral: spec.coral, weed: spec.weed, fish: spec.fish, secs: spec.secs || 16, u: 0, playing: false, drawn: -1 };
+      if (what.weed && !whatKit.bloom && makeBloom) whatKit.bloom = makeBloom();
+      whatMarks(); applyWhat(); var at = whatView(spec.view); if (at) setFollow(null, { place: at.o, still: true, glide: true, far: spec.far || 4.6, from: at.from, level: spec.level });
+      refreshDecor(true); notify(true); refresh(); return true;
+    }
+    // Marks in the water: a diamond on each member of the group to be taken, a dot on every other fish or school when
+    // the fish are what changes, and a cross where one has gone missing. Shape carries the meaning as well as colour.
+    function whatMarks() {
+      var K = whatKit, W = what, list = K.all.filter(function (o) { return o.center && (W.gone[o.speciesId] || W.fish && o.whatRank !== undefined); }), n = list.length;
+      if (K.marks) { K.marks.points.visible = false; if (K.marks.cap < n) { scene.remove(K.marks.points); K.marks.points.geometry.dispose(); K.marks = null; } }
+      if (!n) return;
+      if (!K.marks) {
+        var cap = K.all.length, g = own(new T.BufferGeometry()), pos = new T.BufferAttribute(new Float32Array(cap * 3), 3), kind = new T.BufferAttribute(new Float32Array(cap * 2), 2);
+        pos.setUsage(T.DynamicDrawUsage); kind.setUsage(T.DynamicDrawUsage); g.setAttribute('position', pos); g.setAttribute('reefMark', kind);
+        K.markU = K.markU || { view: { value: 600 } };
+        K.markMat = K.markMat || own(new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, uniforms: K.markU,
+          vertexShader: 'attribute vec2 reefMark;uniform float view;varying vec2 vMark;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);float d=max(0.4,-mv.z);vMark=vec2(reefMark.x,reefMark.y*(1.0-smoothstep(24.0,32.0,d)));gl_Position=projectionMatrix*mv;gl_PointSize=vMark.y<0.02?0.0:clamp((reefMark.x<0.5?0.13:0.24)*view/d,reefMark.x<0.5?7.0:13.0,view*0.045);}',
+          fragmentShader: 'varying vec2 vMark;void main(){vec2 q=abs(gl_PointCoord*2.0-1.0);float a=0.0,e=0.0;vec3 c=vec3(1.0);' +
+            'if(vMark.x<0.5){float r=length(q);e=1.0-smoothstep(0.88,1.0,r);a=1.0-smoothstep(0.52,0.66,r);}' +
+            'else if(vMark.x<1.5){float r=abs(q.x+q.y-0.72);c=vec3(1.0,0.80,0.30);e=1.0-smoothstep(0.20,0.27,r);a=1.0-smoothstep(0.09,0.15,r);}' +
+            'else{float r=abs(q.x-q.y),k=1.0-smoothstep(0.72,0.80,max(q.x,q.y));c=vec3(1.0,0.66,0.52);e=(1.0-smoothstep(0.34,0.44,r))*(1.0-smoothstep(0.88,0.98,max(q.x,q.y)));a=(1.0-smoothstep(0.15,0.23,r))*k;}' +
+            'float o=max(a,e*0.62)*vMark.y;if(o<0.02)discard;gl_FragColor=vec4(mix(vec3(0.01,0.09,0.13),c,a),o);}' }));
+        K.marks = { points: new T.Points(g, K.markMat), pos: pos, kind: kind, cap: cap }; K.marks.points.frustumCulled = false; K.marks.points.renderOrder = 42; K.marks.points.name = 'reef-explore-whatif-marks'; K.marks.points.userData.decorative = true; scene.add(K.marks.points);
+      }
+      K.marks.list = list; K.marks.points.geometry.setDrawRange(0, n);
+    }
+    function stepMarks() {
+      var K = whatKit, M = K.marks; if (!M) return; M.points.visible = !!what && !!M.list && !photoMode; if (!M.points.visible) return;
+      K.markU.view.value = (canvasH || canvas.height || 600) * (renderer && renderer.getPixelRatio ? renderer.getPixelRatio() : 1);
+      M.list.forEach(function (o, i) {
+        var c = o.center, taken = !!what.gone[o.speciesId]; if (o.gone && !o.whatSince) o.whatSince = worldTime + 0.001; if (!o.gone) o.whatSince = 0;
+        M.pos.setXYZ(i, c.x, c.y, c.z);
+        // Those taken leave a cross for a moment; a missing fish keeps a faint one, so the gaps can be counted.
+        var since = o.gone ? worldTime - o.whatSince : 0; M.kind.setXY(i, o.gone ? 2 : taken ? 1 : 0, o.gone ? taken ? 0.95 * (1 - smooth(1.2, 3.2, since)) : lerp(1, 0.6, smooth(0.5, 3, since)) : taken ? 1 : 0.8);
+      });
+      M.pos.needsUpdate = M.kind.needsUpdate = true;
+    }
+    function setWhatIfTime(u) { if (disposed || !what || !isFinite(u)) return false; what.playing = false; what.u = clamp(u, 0, 1); applyWhat(); notify(true); refresh(); return true; }
+    function playWhatIf(on) { if (disposed || !what) return false; if (on && what.u >= 1) { what.u = 0; applyWhat(); } what.playing = !!on; notify(true); refresh(); return what.playing; }
+    function getWhatIf() {
+      if (!what) return null; var u = what.u, taken = 0, fewer = 0; whatKit.all.forEach(function (o) { if (o.gone) { if (what.gone[o.speciesId]) taken++; else fewer++; } });
+      return { id: what.id, u: Math.round(u * 1000) / 1000, playing: what.playing, coral: r2(health.coralCover * (1 - whatAt(what.coral, u))), weed: r2(what.weed ? lerp(health.algae, what.weed.share, whatAt(what.weed, u, 1)) : health.algae), fish: r2(1 - whatAt(what.fish, u)), taken: taken, fewer: fewer };
+    }
+    function applyWhat() {
+      var K = whatKit, W = what, u = W ? W.u : 0, changed = false; if (!K) return;
+      K.all.forEach(function (o) {
+        var each = W && W.fish && W.fish.each, share = each && each[o.speciesId] !== undefined ? each[o.speciesId] : undefined, taken = !!(W && u > 0 && W.gone[o.speciesId]);
+        var gone = taken || !!(W && W.fish && o.whatRank !== undefined && !o.hunt && whatAt(W.fish, u, share) > o.whatRank);
+        if (gone === !!o.gone) return;
+        o.gone = gone; changed = true;
+        if (gone) {
+          delete byUid[o.uid]; if (o.instanced || !o.root) return;
+          o.whatBase = o.root.scale.x; o.whatLeft = reducedMotion || !o.path ? 0 : 1; if (o.whatLeft) K.leaving.push(o); else o.root.visible = false;
+        } else { byUid[o.uid] = o; if (o.root && !o.instanced) { o.root.scale.setScalar(o.whatBase || 1); if (o.path) poseMobile(o, 0, true); } }
+      });
+      if (changed) {
+        organisms.length = 0; K.all.forEach(function (o) { if (!o.gone) organisms.push(o); }); K.leaving = K.leaving.filter(function (o) { return o.gone && o.whatLeft > 0; });
+        if (eco) eco.stations.forEach(function (st) { var shut = st.cleaners.length > 0 && st.cleaners.every(function (c) { return c.gone; }); if (shut === !!st.shut) return; st.shut = shut; if (shut) { st.shutAt = worldTime; st.openAt = Infinity; } else st.openAt = worldTime; });
+        momentKit = null; cycle.list.length = 0; if (webKit) webKit.uid = null;
+      }
+      var lag = W && W.coral ? W.coral.lag || 0 : 0, weed = W ? whatAt(W.weed, u, 1) : 0, cov = W && W.weed ? lerp(health.algae, W.weed.share, weed) : health.algae;
+      U.fate.value.set(W ? whatAt(W.coral, u) : 0, W && W.coral ? W.coral.share * smooth((W.coral.from || 0) + lag, Math.min(1, (W.coral.to || 1) + lag), u) : 0, weed);
+      U.floorAlgae.value = cov; U.rockLife.value.set(lerp(K.rock, 0.06, weed), cov); U.mosaicLife.value = K.life * (1 - 0.85 * weed); whatCrowd = W ? 1 - whatAt(W.fish, u) : 1;
+      if (K.bloom) K.bloom.forEach(function (dk) { dk.grow = weed; });
+      if (W) W.drawn = u; refreshDecor(true);
+    }
+    function updateWhat(dt) {
+      var K = whatKit; if (!K) return;
+      stepMarks();
+      if (K.leaving.length) K.leaving = K.leaving.filter(function (o) { if (!o.gone) return false; if (!paused) { poseMobile(o, dt, false); o.whatLeft = Math.max(0, o.whatLeft - dt * 0.9); } o.root.scale.setScalar((o.whatBase || 1) * Math.max(0.001, ease(o.whatLeft))); o.root.visible = o.whatLeft > 0; return o.whatLeft > 0; });
+      if (!what || !what.playing || paused) return;
+      what.u = Math.min(1, what.u + dt / what.secs); if (what.u >= 1) { what.playing = false; notify(true); }
+      if (what.u >= 1 || Math.abs(what.u - what.drawn) > 0.006) applyWhat();
+    }
+
+    // ---- Follow one animal --------------------------------------------------------------------
+    // Focal watching, as field biologists do it: an unseen camera swims along behind one animal
+    // while the diver waits, so nothing is disturbed. What the animal does comes from the same
+    // closed-form behaviour that moves it, so the record is exact.
+    var follow = null, FOLLOW_AHEAD = 72;
+    function actAt(o, t, live) {
+      var e = o.eco, k = e && e.kind;
+      if (o.rest && restW(o, t) > 0.6) return 'rest';
+      if (k === 'turtle') return breathAt(o, e.breath, t, null) > 0.12 ? 'breathe' : 'swim';
+      if (k === 'manta') return mantaVisitW(o, t) > 0.6 ? 'cleaned' : 'swim';
+      if (k === 'cleaner') { var g = stationVisit(e.station, t, 0, 0); return g && posing(g, t) > 0.4 && !(o.rest && restW(o, t) > 0.3) ? 'cleaning' : 'swim'; }
+      if (o.hunt) { var r = o.hunt.partner ? pairAt(o, t) : strikeAt(o, t); if (r && (o.hunt.partner ? r.u > 0.4 && r.u <= PAIR.hold : r.u > -3 && r.u < STRIKE.run + 1.5)) return 'hunt'; }
+      var v = e && e.station ? clientVisit(o, t) : null; if (v && posing(v, t) > 0.4) return 'cleaned';
+      if (k === 'graze' && feedEnv(e, segAt(e, t)) * (1 - (v ? visitWeight(v, t) : 0)) > 0.4) return 'feed';
+      if (live && k === 'clown' && e.hide > 0.4) return 'hide';
+      if (live && o.farm && o.center && o.farm.grazers.some(function (g) { return g.center && !(g.rest && restW(g, t) > 0.3) && Math.hypot(g.center.x - o.farm.x, g.center.z - o.farm.z) < 1.75; })) return 'chase';
+      if (Math.max(live && o.flight && o.flight.shelter ? shelterAt(o.flight, t) : 0, o.encounter ? encounterAt(o.encounter, t, 's') : 0) > 0.35) return 'hide';
+      return 'swim';
+    }
+    // Good animals to watch now: the next minute or so holds more than one kind of behaviour.
+    function followPicks() {
+      if (disposed || !loaded) return [];
+      var best = {}, t0 = worldTime + 3;
+      organisms.forEach(function (o) {
+        if (!o.path || !o.center || o.info.group === 'invertebrate' && !(o.eco && o.eco.kind)) return;
+        var n = {}, kinds, share = 0; for (var i = 0; i < FOLLOW_AHEAD; i += 1.5) { var a = actAt(o, t0 + i, false); n[a] = (n[a] || 0) + 1; }
+        kinds = Object.keys(n).filter(function (a) { return n[a] >= 2; }); kinds.forEach(function (a) { share = Math.max(share, n[a]); });
+        var score = kinds.length * 2 - share / (FOLLOW_AHEAD / 1.5) + (n.cleaned || n.hunt || n.breathe || n.cleaning ? 0.8 : 0) - Math.min(1, surfaceDistance(o) / 60);
+        if (kinds.length > 1 && (!best[o.speciesId] || best[o.speciesId].score < score)) best[o.speciesId] = { uid: o.uid, speciesId: o.speciesId, group: o.info.group, acts: kinds, score: score, distanceM: r1(surfaceDistance(o)) };
+      });
+      return Object.keys(best).map(function (id) { return best[id]; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 8);
+    }
+    // opts (the guided dive): still also takes a coral, which the camera circles slowly; glide swims there from where the camera is.
+    function setFollow(uid, opts) {
+      if (disposed || !loaded) return false;
+      // Same animal, another caption height: only the framing changes.
+      if (opts && opts.keep) { if (!follow || follow.o.uid !== uid) return false; follow.cover = clamp(+opts.cover || 0, 0, 0.6); return true; }
+      if (trial) endTrial(); if (speck && !(opts && opts.place === speck.o)) dropSpeck();
+      var o = opts && opts.place || uid && byUid[uid];
+      if (!o || !o.path && !(opts && opts.still && o.center)) { if (follow) { follow = null; look.yaw = look.pitch = 0; diver.visible = view === 'third'; mask.visible = view === 'first' && !photoMode; updateCamera(0, true); refreshDecor(true); notify(true); } refresh(); return false; }
+      cancelSwim(); restoreWideLens(); look.yaw = look.pitch = 0;
+      var glide = !!(opts && opts.glide) && !reducedMotion && camPos.distanceTo(observationCenter(o)) < 45;
+      follow = { o: o, t0: worldTime, b: o.path ? o.bearingNow || 0 : bearingTo(diverPos.x - observationCenter(o).x, diverPos.z - observationCenter(o).z) + Math.PI, side: 1, act: null, since: 0, next: null, track: [], glide: glide ? 0 : null, sand: !!(opts && opts.sand), hold: null, show: !!(opts && opts.still), far: opts && opts.far || 0, level: opts && isFinite(opts.level) ? opts.level : 0.26, cover: opts && isFinite(opts.cover) ? clamp(opts.cover, 0, 0.6) : null };
+      if (opts && isFinite(opts.from)) follow.b = opts.from;
+      mask.visible = diver.visible = false; stepFollow(); if (!glide) updateCamera(0, true); refreshDecor(true); notify(true); refresh(); return true;
+    }
+    function getFollow() { return follow ? { uid: follow.o.uid, speciesId: follow.o.speciesId, act: follow.act, seconds: Math.round((worldTime - follow.t0) * 10) / 10, track: follow.track.map(function (s) { return s.slice(); }) } : null; }
+    // A change counts once it has lasted a third of a second.
+    function stepFollow() {
+      var f = follow, t = worldTime - f.t0, a = actAt(f.o, worldTime, true);
+      if (a === f.act) { f.next = null; return; }
+      if (f.act === null) { f.act = a; f.track.push([0, a]); return; }
+      if (a !== f.next) { f.next = a; f.since = t; return; }
+      if (t - f.since > 0.33) { f.act = a; f.next = null; f.track.push([Math.round(f.since * 10) / 10, a]); }
+    }
+    // Counting bites (opts.sand): when the fish lets out sand, the camera stays with it while the fish swims on, and
+    // is back before the next bite. Returns where to look, or null.
+    var sandAt = new T.Vector3();
+    function sandHold(f) {
+      var o = f.o, e = o.eco; if (!f.sand || !e || e.kind !== 'graze' || e.school) return null;
+      var sa = segAt(e, worldTime), s = sa.seg; if (s.kind !== 'travel') return null; var g0 = sa.base + s.t0, t0 = sandTime(o, s, g0) - g0; if ( sa.u < t0 + 0.55 || sa.u > Math.min(t0 + 6, s.dur - 1)) return null;
+      var ts = g0 + t0 + 0.3, off = sandShift(o, g0 + t0, ts); if (ts < f.t0 || !off || e.station && clientVisit(o, ts) || o.rest && restW(o, ts) > 0.02) return null;
+      grazePoint(o, ts, ecoS); var h = grazeHeading(o, ts), back = 0.3 * o.info.lengthM, x = ecoS.x + off.x - fwdX(h) * back, z = ecoS.z + off.z - fwdZ(h) * back, top = groundTop(x, z);
+      return sandAt.set(x, Math.max(top + 0.06, Math.max(ecoS.y - 0.04, top + 0.16) - 0.05 * (sa.u - t0)), z);
+    }
+    function followCamera(dt, snap) {
+      var hold = sandHold(follow);
+      if (hold) {
+        // A step away from the cloud on the side where the camera already is, clear of the reef.
+        var q = follow, away = q.hold || (q.hold = { a: bearingTo(camPos.x - hold.x, camPos.z - hold.z), d: 1.25 }), up = 0.34, k = 0;
+        for (; k < 8; k++) { var az0 = away.a + (k % 2 ? -1 : 1) * 0.42 * (k + 1 >> 1); desired.set(hold.x + fwdX(az0) * away.d, hold.y + up, hold.z + fwdZ(az0) * away.d); if (groundTop(desired.x, desired.z) + 0.2 < desired.y && groundTop((desired.x + hold.x) / 2, (desired.z + hold.z) / 2) + 0.08 < desired.y - up / 2) break; }
+        if (k && k < 8) away.a = bearingTo(desired.x - hold.x, desired.z - hold.z);
+        desired.y = Math.max(desired.y, groundTop(desired.x, desired.z) + 0.25); camPos.lerp(desired, damp(reducedMotion ? 1.2 : 1.9, dt)); camPos.y = Math.max(camPos.y, groundTop(camPos.x, camPos.z) + 0.2);
+        lookAt.set(hold.x, hold.y - 1.25 * (q.cover || 0) * 0.45, hold.z); camTarget.lerp(lookAt, damp(4, dt)); camera.position.copy(camPos); camera.lookAt(camTarget); camera.updateMatrixWorld(); return;
+      }
+      if (follow.hold) { follow.hold = null; follow.glide = reducedMotion ? null : 3; }
+      var f = follow, o = f.o, c = observationCenter(o), R = Math.max(0.1, observationRadius(o), o.wheel ? o.wheel.r + 0.7 : 0), dist = clamp(R * (o.path ? 2.0 : 2.5) + (f.show ? 0.6 : 0.36), 0.66, 8) * clamp(camDist / 4.2, 0.6, 2), best = null, tries, sgn; if (f.far) dist = f.far * clamp(camDist / 4.2, 0.6, 1.6); if (f.cover) dist = Math.max(dist, R / (0.5 * (1 - f.cover)));
+      if (o.path) f.b += wrapAngle((o.bearingNow || 0) - f.b) * (snap ? 1 : damp(reducedMotion ? 0.6 : 1.1, dt)); else if (!reducedMotion && !f.far) f.b = wrapAngle(f.b + dt * 0.09);
+      if (f.glide !== null) { f.glide += dt; if (f.glide > 5) f.glide = null; } var ease = f.glide === null ? 1 : lerp(0.16, 1, smooth(0.4, 5, f.glide));
+      // Behind and to one side; higher, or on the other side, when a coral head is in the way.
+      for (tries = 0; tries < 11 && !best; tries++) { // the last try keeps the side, so a closed-in spot never makes the view tremble
+        sgn = tries % 2 ? -f.side : f.side; var el = clamp((o.wheel ? 0.02 : f.level) + 0.17 * (tries >> 1) + look.pitch, Math.min(-0.3, f.level), 1.3), az = f.b + Math.PI + 0.62 * sgn + look.yaw, ce = Math.cos(el), clear = true;
+        desired.set(c.x + fwdX(az) * ce * dist, c.y + Math.sin(el) * dist, c.z + fwdZ(az) * ce * dist);
+        for (var i = o.path ? 2 : 3; i <= 5 && clear; i++) { var w = i / 5; if (groundTop(lerp(c.x, desired.x, w), lerp(c.z, desired.z, w)) + 0.12 > lerp(c.y, desired.y, w)) clear = false; }
+        if (clear || tries === 10) { best = true; if (sgn !== f.side) f.side = sgn; }
+      }
+      desired.y = Math.max(Math.min(desired.y, -0.25), groundTop(desired.x, desired.z) + 0.3);
+      if (snap || f.glide === null && camPos.distanceTo(desired) > 14) camPos.copy(desired); else camPos.lerp(desired, damp((reducedMotion ? 1.6 : 2.4) * ease, dt));
+      camPos.y = Math.max(camPos.y, groundTop(camPos.x, camPos.z) + 0.2);
+      // In the guided dive a caption covers the foot of the view, so the animal sits above the middle.
+      lookAt.set(c.x + fwdX(f.b) * R * 0.5, c.y - (f.cover !== null ? dist * f.cover * 0.577 : f.show ? dist * (f.level < 0.2 ? 0.06 : 0.2) : 0), c.z + fwdZ(f.b) * R * 0.5); camTarget.lerp(lookAt, snap ? 1 : damp(7 * ease, dt));
+      if (f.glide === null && camTarget.distanceTo(lookAt) > 6) camTarget.copy(lookAt);
+      camera.position.copy(camPos); camera.lookAt(camTarget); camera.updateMatrixWorld();
+    }
+
+    // ---- Follow one atom --------------------------------------------------------------------------
+    // A glowing speck stands for one nitrogen atom, far too small to see. The lab says where it goes next
+    // (setSpeck); this part finds the nearest living thing that can take it, draws the speck through the body that
+    // holds it, and lets the follow camera ride along. It changes nothing on the reef and logs nothing.
+    // spec: { start: true } | { uid } | { place: 'water' | 'slime' | 'crumbs' | 'sand' | 'algae' | 'sea' } | null
+    var speck = null, speckKit = null, SPECK_TAIL = high ? 34 : 22;
+    function speckNear(ids) {
+      if (disposed || !loaded || !Array.isArray(ids)) return null;
+      var from = speck ? speck.o.center : diverPos, best = null, top = Infinity;
+      organisms.forEach(function (o) {
+        if (ids.indexOf(o.speciesId) < 0 || !o.center || o.restoration || speck && speck.host === o || coralState(o) === 'dead') return;
+        var d = observationCenter(o).distanceTo(from); if (d < top || d === top && o.serial < best.serial) { top = d; best = o; }
+      });
+      return best && { uid: best.uid, speciesId: best.speciesId, distanceM: r1(top) };
+    }
+    // Rock with room for turf algae: the nearest part of a coral head that rises from the seabed.
+    function speckRock(p, out) {
+      var top = Infinity;
+      for (var r = 0.4; r <= 6 && top === Infinity; r += 0.7) for (var i = 0; i < 16; i++) {
+        var a = (i + r) / 16 * TAU, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, y = groundTop(x, z), d = Math.abs(y - p.y);
+        if (y > terrain.floorY(x, z) + 0.2 && d < top) { top = d; out.set(x, y + 0.03, z); }
+      }
+      if (top === Infinity) out.set(p.x + 0.4, groundTop(p.x + 0.4, p.z) + 0.03, p.z);
+      return out;
+    }
+    // Open sand, not rock with a little dust on it: the nearest spot with nothing standing on or beside it.
+    function speckSand(p, out) {
+      var best = -1;
+      for (var r = 0; r <= 14 && best < 0.75; r += 0.7) for (var i = 0; i < (r ? 18 : 1); i++) {
+        var a = (i + r) / 18 * TAU, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, m = Math.min(terrain.sandMask(x, z), terrain.sandMask(x + 0.5, z), terrain.sandMask(x - 0.5, z), terrain.sandMask(x, z + 0.5), terrain.sandMask(x, z - 0.5));
+        if (Math.hypot(x, z) > SOFT_EDGE || Math.max(obstacleTop(x, z), obstacleTop(x + 0.5, z), obstacleTop(x - 0.5, z), obstacleTop(x, z + 0.5), obstacleTop(x, z - 0.5)) > terrain.floorY(x, z)) continue;
+        if (m > best) { best = m; out.set(x, terrain.floorY(x, z) + 0.02, z); }
+      }
+      if (best < 0) out.set(p.x, groundTop(p.x, p.z) + 0.02, p.z);
+      return out;
+    }
+    // The race for space: a large living, unbleached colony of each growth form, not far from the start and open to view on one side.
+    var COLONY = { table: 'table', staghorn: 'antler', boulder: 'massive', brain: 'brain' }, colonyPicks = null;
+    function colonyPick(name) {
+      var best = null, top = -Infinity, i, j;
+      (colonies[COLONY[name]] || []).forEach(function (c) {
+        var d = Math.hypot(c[0] - terrain.spawn.x, c[2] - terrain.spawn.z); if (d > 20 || c[3] < 0.35) return;
+        for (i = 0; i < 12; i++) {
+          var room = 0, a = i * TAU / 12;
+          for (j = -1; j <= 1; j++) for (var r = 0.4; r < 1.9; r += 0.5) { var b = a + j * 0.4, q = c[3] * 0.5 + r; if (groundTop(c[0] + fwdX(b) * q, c[2] + fwdZ(b) * q) < c[1] + c[4] * 0.55 + r * 0.25) room++; }
+          var score = room / 9 * 1.6 + Math.min(1.7, c[3]) - d * 0.03 + 0.01 * (i % 3);
+          if (score > top) { top = score; best = { x: c[0], y: c[1], z: c[2], w: c[3], h: c[4], from: a }; }
+        }
+      });
+      return best;
+    }
+    function colonySizes() {
+      if (!loaded) return {};
+      if (!colonyPicks) { colonyPicks = {}; Object.keys(COLONY).forEach(function (k) { var p = colonyPick(k); if (p) colonyPicks[k] = p; }); }
+      var out = {}; Object.keys(colonyPicks).forEach(function (k) { out[k] = Math.round(colonyPicks[k].w * 100); }); return out;
+    }
+    // cover: the share of the view under the caption (0 to 0.6). The colony sits in the middle of what is left.
+    function visitColony(name, cover) {
+      if (disposed || contextLost || what || !colonySizes()[name]) return false;
+      var p = colonyPicks[name], o = p.o = p.o || { uid: null, speciesId: null, info: {}, center: new T.Vector3(p.x, p.y + p.h * 0.55, p.z), radius: Math.max(0.3, p.w * 0.5) };
+      if (follow && follow.o === o) { if (isFinite(cover)) follow.cover = clamp(cover, 0, 0.6); return true; }
+      // The camera hangs 0.62 rad to one side of straight behind, so aim it to end on the open side.
+      return setFollow(null, { place: o, still: true, glide: true, from: p.from - Math.PI - 0.62, level: name === 'table' ? 0.22 : 0.34, cover: cover });
+    }
+    function speckPlace(kind, p) {
+      var cur = currentAt(p.x, p.z, worldTime, {}), l = Math.hypot(cur.x, cur.z) || 1, dx = cur.x / l, dz = cur.z / l, to = new T.Vector3();
+      if (kind === 'algae') return speckRock(p, to); if (kind === 'sand') return speckSand(p, to);
+      if (kind === 'crumbs') { to.set(p.x + dx * 0.45, 0, p.z + dz * 0.45); to.y = groundTop(to.x, to.z) + 0.05; return to; }
+      var far = kind === 'sea' ? 15 : 0.8; to.set(p.x + dx * far, p.y + (kind === 'sea' ? 2.4 : 0.5), p.z + dz * far); to.y = clamp(to.y, groundTop(to.x, to.z) + 0.3, -0.5); return to;
+    }
+    function speckAt(t, out) {
+      var q = speck, u = q.dur ? clamp((t - q.t0) / q.dur, 0, 1) : 1, to = q.host ? observationCenter(q.host) : q.to, e = u * u * (3 - 2 * u);
+      out.copy(q.from).lerp(to, e); out.y += Math.sin(Math.PI * e) * q.arc;
+      // Inside a body it circles a little, so the eye finds it; loose in the water it bobs.
+      var w = reducedMotion ? 0 : smooth(0.75, 1, u) * (q.host ? clamp(observationRadius(q.host) * 0.16, 0.012, 0.09) : 0.03), a = t * 1.7;
+      out.x += Math.cos(a) * w; out.y += Math.sin(a * 1.3) * w; out.z += Math.sin(a) * w; return out;
+    }
+    function buildSpeck() {
+      var n = SPECK_TAIL, g = own(new T.BufferGeometry()), pos = new T.BufferAttribute(new Float32Array(n * 3), 3), k = new Float32Array(n), i;
+      for (i = 0; i < n; i++) k[i] = (n - 1 - i) / (n - 1); // the head comes last, so it is drawn over its tail
+      pos.setUsage(T.DynamicDrawUsage); g.setAttribute('position', pos); g.setAttribute('reefTail', new T.BufferAttribute(k, 1));
+      var u = { view: { value: 600 }, fade: { value: 1 }, ring: { value: 1 } }, m = own(new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, uniforms: u,
+        vertexShader: 'attribute float reefTail;uniform float view;varying float vTail;void main(){vTail=reefTail;vec4 mv=modelViewMatrix*vec4(position,1.0);float d=max(0.3,-mv.z),s=reefTail<0.001?0.34:mix(0.12,0.03,reefTail);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(s*view/d,reefTail<0.001?30.0:3.0,view*(reefTail<0.001?0.14:0.03));}',
+        fragmentShader: 'uniform float fade;uniform float ring;varying float vTail;void main(){float r=length(gl_PointCoord*2.0-1.0),a;vec3 c=vec3(1.0,0.76,0.22);' +
+          'if(vTail<0.001){float core=1.0-smoothstep(0.15,0.24,r),edge=(1.0-smoothstep(0.24,0.34,r))*0.7,halo=exp(-r*r*5.5)*(1.0-smoothstep(0.75,1.0,r)),w=mix(0.3,0.92,ring),wave=(1.0-smoothstep(0.03,0.09,abs(r-w)))*(1.0-ring);a=max(max(core,edge),max(halo*0.8,wave));c=mix(c,vec3(0.03,0.12,0.16),edge*(1.0-core)*0.75);c=mix(c,vec3(1.0,0.98,0.86),max(core,wave));}' +
+          'else a=(1.0-smoothstep(0.45,1.0,r))*(1.0-vTail)*0.8;a*=fade;if(a<0.01)discard;gl_FragColor=vec4(c,a);}' }));
+      speckKit = { points: new T.Points(g, m), pos: pos, u: u, v: new T.Vector3() };
+      speckKit.points.frustumCulled = false; speckKit.points.renderOrder = 43; speckKit.points.name = 'reef-explore-speck'; speckKit.points.userData.decorative = true; scene.add(speckKit.points);
+    }
+    function dropSpeck() { if (!speck) return false; speck = null; if (speckKit) speckKit.points.visible = false; return true; }
+    function setSpeck(spec) {
+      if (disposed || contextLost || !loaded) return false;
+      if (!spec) { if (!dropSpeck()) return false; setFollow(null); return true; }
+      if (spec.start) {
+        if (what || trial) return false;
+        clearFocus(); cancelSwim(); if (previewUid) preview(null); if (!speckKit) buildSpeck();
+        // It drifts in with the current, over the reef the diver is looking at.
+        var cur = currentAt(diverPos.x, diverPos.z, worldTime, {}), l = Math.hypot(cur.x, cur.z) || 1, p = new T.Vector3(diverPos.x + fwdX(bearing) * 3, 0, diverPos.z + fwdZ(bearing) * 3);
+        p.y = Math.min(-1, Math.max(groundTop(p.x, p.z) + 1.7, diverPos.y + 0.4));
+        speck = { o: { uid: null, speciesId: null, info: {}, center: p.clone(), radius: 0.45 }, host: null, place: 'plankton', from: new T.Vector3(p.x - cur.x / l * 5, Math.min(-0.8, p.y + 1), p.z - cur.z / l * 5), to: p, t0: worldTime, dur: reducedMotion ? 0 : 3.2, arc: 0, hops: 0, landed: false, ringAt: -9 };
+        speck.o.center.copy(speck.from);
+        if (!setFollow(null, { place: speck.o, still: true, glide: true })) { dropSpeck(); return false; }
+        updateSpeck(0); notify(true); refresh(); return true;
+      }
+      if (!speck) return false;
+      var host = spec.uid ? byUid[spec.uid] : null; if (spec.uid && !(host && host.center)) return false;
+      var from = speckAt(worldTime, new T.Vector3()), to = host ? null : speckPlace(String(spec.place || 'water'), from), d = from.distanceTo(host ? observationCenter(host) : to);
+      speck.from = from; speck.to = to; speck.host = host; speck.place = host ? null : String(spec.place || 'water'); speck.t0 = worldTime; speck.hops++; speck.landed = false;
+      speck.dur = reducedMotion ? 0 : speck.place === 'sea' ? 6 : clamp(0.9 + d / 2.4, 1.4, 4.8); speck.arc = speck.place === 'sea' ? 0 : clamp(d * 0.12, 0, 0.9);
+      // For the last trip the camera turns to look out over the reef, the way the current runs.
+      if (speck.place === 'sea' && follow && !reducedMotion) { follow.b = bearingTo(to.x - from.x, to.z - from.z); follow.level = 0.1; follow.glide = 0; }
+      updateSpeck(0); notify(true); refresh(); return true;
+    }
+    function getSpeck() { return speck ? { uid: speck.host ? speck.host.uid : null, speciesId: speck.host ? speck.host.speciesId : null, place: speck.place, hops: speck.hops, moving: !speck.landed } : null; }
+    function updateSpeck(dt) {
+      if (!speck) return;
+      if (!follow || follow.o !== speck.o) { dropSpeck(); notify(true); return; } // another camera took over
+      var q = speck, K = speckKit, n = SPECK_TAIL, v = K.v, u = q.dur ? clamp((worldTime - q.t0) / q.dur, 0, 1) : 1;
+      if (u >= 1 && !q.landed) { q.landed = true; q.ringAt = worldTime; notify(true); }
+      K.points.visible = !photoMode;
+      K.u.view.value = (canvasH || canvas.height || 600) * (renderer && renderer.getPixelRatio ? renderer.getPixelRatio() : 1);
+      K.u.fade.value = q.place === 'sea' ? 1 - smooth(0.55, 1, u) : 1; K.u.ring.value = reducedMotion ? 1 : clamp((worldTime - q.ringAt) / 0.9, 0, 1);
+      for (var i = 0; i < n; i++) { speckAt(Math.max(q.t0, worldTime - (n - 1 - i) * 0.05), v); K.pos.setXYZ(i, v.x, v.y, v.z); } K.pos.needsUpdate = true;
+      // The camera rides with the speck, then settles on whoever holds it. It lets go of a speck that leaves the reef.
+      if (q.place === 'sea') { if (u < 0.45) q.o.center.copy(v); }
+      else if (q.host && u >= 1) q.o.center.lerp(observationCenter(q.host), dt ? damp(4, dt) : 1); else q.o.center.copy(v);
+      var R = q.host ? clamp(observationRadius(q.host), 0.22, 1.5) : 0.45; q.o.radius += ((u > 0.6 ? R : Math.max(0.45, q.o.radius * 0.98)) - q.o.radius) * (dt ? damp(2, dt) : 1);
     }
 
     // ---- State ------------------------------------------------------------------------------
@@ -6493,13 +8190,17 @@
     var momentKit;
     function momentCast() {
       if (momentKit) return momentKit;
-      var k = momentKit = { at: -Infinity, list: [], turtles: [], cots: [], clowns: [], schools: [], hosts: {}, env: { v: 0 } };
+      var k = momentKit = { at: -Infinity, list: [], turtles: [], cots: [], clowns: [], schools: [], strikers: [], pairs: [], farmers: [], prowlers: [], corals: [], hosts: {}, env: { v: 0 } };
       organisms.forEach(function (o) {
         var e = o.eco;
         if (e && e.kind === 'turtle' && e.breath) k.turtles.push(o);
         else if (e && e.kind === 'clown') k.clowns.push(o);
         else if (o.scar && o.cotsHost) k.cots.push(o);
         else if (o.planktivore) k.schools.push(o);
+        else if (o.hunt) (o.hunt.partner ? k.pairs : k.strikers).push(o);
+        else if (o.farm) k.farmers.push(o);
+        else if (o.speciesId === 'whitetip_reef_shark' || o.speciesId === 'porcupinefish') k.prowlers.push(o);
+        else if (NIGHT_POLYPS.indexOf(o.speciesId) >= 0 && !o.restoration && coralState(o) === 'healthy') k.corals.push(o);
       });
       return k;
     }
@@ -6527,13 +8228,13 @@
           // A client holding its pose while the cleaners work over it; the manta once it
           // has closed in to circle the station.
           var v = stationVisit(st, t, 0, 0);
-          if (v && v.o.center && posing(v, t) > 0.5) offer('cleaning', v.o, st.cleaners);
+          if (v && v.o.center && posing(v, t) > 0.5 && !st.cleaners.every(function (c) { return c.rest && restW(c, t) > 0.5; })) offer('cleaning', v.o, st.cleaners);
           var m = eco.manta;
           if (m && m.center && m.eco.station === st && mantaVisitW(m, t) > 0.8) offer('manta_cleaning', m, st.cleaners);
         });
         eco.grazers.forEach(function (o) {
           if (!o.center) return;
-          var e = o.eco, v = e.station ? clientVisit(o, t) : null, w = v ? visitWeight(v, t) : 0;
+          var e = o.eco, v = e.station ? clientVisit(o, t) : null, w = Math.max(v ? visitWeight(v, t) : 0, o.rest ? restW(o, t) : 0);
           if (feedEnv(e, segAt(e, t)) * (1 - w) > 0.5) offer('grazing', o, null, { group: !!e.school });
         });
       }
@@ -6545,17 +8246,40 @@
         if (breathing || up || b > 0.5) offer('turtle_breath', o, null, { phase: breathing ? 'breathing' : up ? 'up' : 'down' });
       });
       k.cots.forEach(function (o) { if (o.center) offer('cots_scar', o, [byUid[o.cotsHost]]); });
+      // A trevally on its run at a cloud; a grouper calling a moray; a farmerfish seeing a
+      // grazer off its turf.
+      k.strikers.forEach(function (o) { var r = strikeAt(o, t); if (o.center && r && r.u > -2 && r.u < STRIKE.run + 1.5) offer('predator_strike', o); });
+      k.pairs.forEach(function (o) {
+        var r = pairAt(o, t); if (!o.center || !r || r.u < 0.4 || r.u > PAIR.hold) return;
+        offer('partner_hunt', o, [o.hunt.partner], { phase: r.u < 6.5 ? 'call' : 'point' });
+      });
+      k.farmers.forEach(function (o) {
+        if (!o.center || o.rest && restW(o, t) > 0.3) return;
+        var foe = null, near = 1.75;
+        o.farm.grazers.forEach(function (g) { if (!g.center || g.rest && restW(g, t) > 0.3) return; var d = Math.hypot(g.center.x - o.farm.x, g.center.z - o.farm.z); if (d < near) { near = d; foe = g; } });
+        if (foe) offer('farm_defence', o, [foe]);
+      });
+      // Night: a fish asleep in its shelter, a hunter that has come out, corals feeding.
+      if (shiftKit && lifePhase > 0.9) {
+        shiftKit.sleepers.forEach(function (o) { if (o.center && o.info.group === 'fish' && restW(o, t) > 0.97) offer('fish_asleep', o, null, o.speciesId === 'parrotfish' ? { phase: 'cocoon' } : null); });
+        k.prowlers.forEach(function (o) { if (o.center && wakeW(o, t) > 0.9) offer('night_hunter', o); });
+        if (lifePhase > 1.6) k.corals.forEach(function (o) { if (o.center && surfaceDistance(o) < 5) offer('polyps_out', o); });
+        if (spawnOn && spawnKit && spawnStage() !== 'dark' && spawnSeconds() > 3) spawnKit.list.forEach(function (o) { offer('coral_spawning', o, null, { phase: spawnStage() }); });
+      }
+      if (k.wheel === undefined) k.wheel = organisms.filter(function (o) { return o.wheel; })[0] || null;
+      if (k.wheel && k.wheel.center && !(wakeW(k.wheel, t) > 0.3)) offer('barracuda_column', k.wheel);
       k.clowns.forEach(function (o) {
         if (!o.center || !(o.eco.hide > 0.4)) return;
         offer('anemonefish_hide', o, k.clowns.filter(function (p) { return p !== o && p.anchor === o.anchor && p.eco.hide > 0.4; }).concat([momentHost(k, o)]));
       });
       k.schools.forEach(function (o) {
         var f = o.flight, shelter = Math.max(f && f.shelter ? shelterAt(f, t) : 0, o.encounter ? encounterAt(o.encounter, t, 's') : 0);
-        if (o.center && shelter > 0.35) offer('cloud_shelter', o);
+        if (o.center && shelter > 0.35 && !(o.rest && restW(o, t) > 0.3)) offer('cloud_shelter', o);
       });
       // The crowd's clouds are scenery: the moment points at the cloud, and Look picks
       // the nearest school of its species.
       if (crowdKit && crowdKit.list) crowdKit.list.forEach(function (c) {
+        if (lifePhase > 0 && spanOf(REST[c.id], lifePhase) > 0.3) return; // settled for the night, not hiding
         c.clouds.forEach(function (cl) {
           if (!(cl.now > 0.35) || cl.ox === undefined) return;
           var p = { center: new T.Vector3(cl.ox, cl.oy, cl.oz), radius: cl.R, speciesId: c.id, uid: null };
@@ -6566,7 +8290,7 @@
       return Object.keys(best).map(function (kind) { return best[kind]; });
     }
     function momentList(eye) {
-      if (disposed) return [];
+      if (disposed || what || trial) return [];
       var k = momentCast(), t = now();
       if (t - k.at >= 250) { k.at = t; try { k.list = momentScan(); } catch (error) { k.list = []; if (!k.failed) { k.failed = true; warn('Reef3DExplore: reef moments scan failed'); } } }
       return k.list.map(function (m) {
@@ -6582,9 +8306,9 @@
     }
     function momentKey(list) { return (list || []).map(function (m) { return m.kind + ':' + (m.uids[0] || '') + (m.phase || '') + ':' + cueKey(m); }).join(','); }
     function snapshot() {
-      var info = renderer && renderer.info && renderer.info.render, near = loaded ? nearbyList() : [], f = focusedUid && byUid[focusedUid], eye = cueFrom();
+      var info = frameInfo(), near = loaded ? nearbyList() : [], f = focusedUid && byUid[focusedUid], eye = cueFrom();
       return {
-        ready: !disposed && !contextLost && loaded, paused: paused, view: view, quality: quality, reducedMotion: reducedMotion, light: !!lightOn, vision: vision, magnification: magnification, photoMode: photoMode,
+        ready: !disposed && !contextLost && loaded, paused: paused, view: view, quality: quality, reducedMotion: reducedMotion, light: !!lightOn, timeOfDay: TIMES[timeTarget], timeSettled: lifePhase === timeTarget, vision: vision, magnification: magnification, photoMode: photoMode,
         diver: { x: r2(diverPos.x), y: r2(diverPos.y), z: r2(diverPos.z), depthM: r1(-diverPos.y), headingDeg: (Math.round(bearing * 180 / Math.PI) % 360 + 360) % 360 },
         // health ('healthy' | 'bleached' | 'dead') is fixed for the dive, so stateKey leaves it out.
         nearby: near.map(function (n) { return cue(n.o, eye, { uid: n.o.uid, speciesId: n.o.speciesId, distanceM: r1(n.d), inView: n.inView, health: coralState(n.o) }); }),
@@ -6593,18 +8317,26 @@
         buoyancy: buoyancyState(),
         moments: loaded ? momentList(eye) : [],
         frames: frames, drawCalls: info ? info.calls : 0, triangles: info ? info.triangles : 0,
-        autoReason: autoReason, slow: slowW.slow
+        autoReason: autoReason, slow: slowW.slow, whatIf: getWhatIf(), trial: getTrial(), speck: getSpeck(), cloud: cloudDrawn > 0.4
       };
     }
     function stateKey(s) {
-      return [s.ready, s.paused, s.view, s.quality, s.slow, s.light, s.vision, s.magnification, s.focused ? s.focused.uid + ':' + Math.round(s.focused.distanceM * 2) + ':' + cueKey(s.focused) : '-', s.nearby.map(function (n) { return n.uid + (n.inView ? '+' : '-') + cueKey(n); }).join(','),
+      return [s.ready, s.paused, s.view, s.quality, s.slow, s.light, s.timeOfDay, s.timeSettled, s.vision, s.magnification, s.focused ? s.focused.uid + ':' + Math.round(s.focused.distanceM * 2) + ':' + cueKey(s.focused) : '-', s.nearby.map(function (n) { return n.uid + (n.inView ? '+' : '-') + cueKey(n); }).join(','),
         momentKey(s.moments), s.navigation ? s.navigation.uid : '-',
-        Math.round(s.diver.x), Math.round(s.diver.z), Math.round(s.diver.depthM * 2), Math.round(s.diver.headingDeg / 15), buoyancyKey(s.buoyancy)].join('|');
+        Math.round(s.diver.x), Math.round(s.diver.z), Math.round(s.diver.depthM * 2), Math.round(s.diver.headingDeg / 15), buoyancyKey(s.buoyancy), s.whatIf ? s.whatIf.id + Math.round(s.whatIf.u * 40) + s.whatIf.playing : '-', s.trial ? s.trial.uid + s.trial.phase + Math.round(s.trial.distanceM * 5) : '-', s.speck ? s.speck.hops + (s.speck.moving ? '>' : '.') : '-'].join('|');
     }
     function emit(s, t) { pendingNotify = false; lastNotify = t; lastKey = stateKey(s); try { options.onState(s); } catch (error) { reportError(error); } }
     // At most one call per 200 ms; a change inside the window is delivered at its end.
     function notify(force) {
-      if (typeof options.onState !== 'function' || disposed) return;
+      if (disposed) return;
+      if (loaded) {
+        var currentZone = diverZoneName();
+        if (lastAnnouncedZone && currentZone !== lastAnnouncedZone) {
+          lastAnnouncedZone = currentZone;
+          announceExploreStatus(doc, 'Entered ' + currentZone + ' zone at ' + r1(-diverPos.y) + ' meters depth.');
+        }
+      }
+      if (typeof options.onState !== 'function') return;
       if (force) pendingNotify = true;
       var t = now();
       if (t - lastNotify < 200) { if (pendingNotify && !notifyTimer) notifyTimer = setTimer(flush, Math.max(1, 200 - (t - lastNotify))); return; }
@@ -6614,6 +8346,88 @@
       if (pendingNotify || stateKey(s) !== lastKey) emit(s, t);
     }
     function flush() { notifyTimer = 0; if (!disposed && pendingNotify) notify(false); }
+
+    // ---- Radiance (high detail) ------------------------------------------------------------------
+    // The lit frame is drawn once into a texture. Its bright parts then glow softly, and beams
+    // spread from the sun: anything in the way (a coral head, a manta, a school) cuts the light,
+    // so the shadows in the beams are real. If the device falls behind, this goes first.
+    var GLOW_SLOW_MS = 34, GLOW_WAIT_MS = 4000;
+    function buildGlow() {
+      var caps = renderer && renderer.capabilities;
+      if (!high || options.glow === false || !caps || !caps.isWebGL2 || typeof renderer.setRenderTarget !== 'function' || typeof renderer.getDrawingBufferSize !== 'function' || !T.WebGLMultisampleRenderTarget || !T.DepthTexture) return null;
+      var targets = [], opts = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat, generateMipmaps: false };
+      function target(small, extra) { var rt = small ? new T.WebGLRenderTarget(4, 4, Object.assign({ depthBuffer: false, stencilBuffer: false }, opts)) : new T.WebGLMultisampleRenderTarget(4, 4, Object.assign({ depthBuffer: true, stencilBuffer: false }, opts)); rt.texture.name = 'reef-explore-glow-' + extra; targets.push(rt); return rt; }
+      var main = target(false, 'frame'), a = target(true, 'a'), b = target(true, 'b'), wideA = target(true, 'wide-a'), wideB = target(true, 'wide-b');
+      // A 24-bit depth texture: three's default for this target is 16 bits, and a stencil buffer doubles the frame time.
+      main.texture.encoding = T.sRGBEncoding; main.samples = 4; main.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType); targets.push(main.depthTexture);
+      var quad = new T.Mesh(own(new T.PlaneGeometry(2, 2)), null), flat = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      quad.frustumCulled = false; flat.add(quad);
+      function pass(name, uniforms, body) {
+        var m = own(new T.ShaderMaterial({ uniforms: uniforms, depthTest: false, depthWrite: false, toneMapped: false, fog: false,
+          vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}', fragmentShader: 'varying vec2 vUv;' + body }));
+        m.name = 'reef-explore-glow-' + name; return m;
+      }
+      var bright = pass('bright', { map: { value: main.texture }, px: { value: new T.Vector2() }, knee: { value: new T.Vector2(0.8, 1) } },
+        'uniform sampler2D map;uniform vec2 px;uniform vec2 knee;void main(){vec3 c=(texture2D(map,vUv+px*vec2(-1.0,-1.0)).rgb+texture2D(map,vUv+px*vec2(1.0,-1.0)).rgb+texture2D(map,vUv+px*vec2(-1.0,1.0)).rgb+texture2D(map,vUv+px).rgb)*0.25;' +
+        'float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*c*smoothstep(knee.x,knee.y,l),1.0);}');
+      var beams = pass('beams', { map: { value: a.texture }, sunAt: { value: new T.Vector2() }, power: { value: 0 }, tint: U.sunTint, aspect: { value: 1.6 }, time: U.time },
+        'uniform sampler2D map;uniform vec2 sunAt;uniform float power;uniform vec3 tint;uniform float aspect;uniform float time;void main(){vec3 own=texture2D(map,vUv).rgb;vec3 sum=vec3(0.0);' +
+        'if(power>0.001){vec2 way=sunAt-vUv;float len=length(way);way*=min(1.0,0.85/max(len,0.001));float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))));float w=1.0;' +
+        'for(int i=0;i<30;i++){vec2 at=vUv+way*((float(i)+jitter)/30.0);if(at.y>0.995||at.x<0.0||at.x>1.0)break;sum+=texture2D(map,at).rgb*w;w*=0.965;}' +
+        // Ripples focus the sun into moving beams that fan out from it.
+        'vec2 fan=(vUv-sunAt)*vec2(aspect,1.0);float turn=atan(fan.y,fan.x),beam=(0.5+0.5*sin(turn*13.0+time*0.21+sin(turn*5.0-time*0.13)*1.4))*(0.5+0.5*sin(turn*31.0-time*0.17));' +
+        'sum*=power/18.0*mix(1.0,0.25+2.1*beam,smoothstep(0.05,0.35,length(fan)));}gl_FragColor=vec4(own+sum*tint,1.0);}');
+      var blur = pass('blur', { map: { value: null }, px: { value: new T.Vector2() } },
+        'uniform sampler2D map;uniform vec2 px;void main(){vec3 c=texture2D(map,vUv).rgb*0.227027;c+=(texture2D(map,vUv+px*1.384615).rgb+texture2D(map,vUv-px*1.384615).rgb)*0.316216;' +
+        'c+=(texture2D(map,vUv+px*3.230769).rgb+texture2D(map,vUv-px*3.230769).rgb)*0.070270;gl_FragColor=vec4(c,1.0);}');
+      // The last pass also grades: a touch more contrast and colour, and a fine grain that hides bands in open water.
+      var last = pass('mix', { map: { value: main.texture }, near: { value: a.texture }, wide: { value: wideA.texture }, power: { value: new T.Vector3() } },
+        'uniform sampler2D map;uniform sampler2D near;uniform sampler2D wide;uniform vec3 power;void main(){vec3 c=texture2D(map,vUv).rgb;vec3 g=texture2D(near,vUv).rgb*power.x+texture2D(wide,vUv).rgb*power.y;' +
+        'c=1.0-(1.0-c)*(1.0-clamp(g,0.0,1.0));float l=dot(c,vec3(0.299,0.587,0.114));vec3 rich=clamp(mix(vec3(l),c,1.13),0.0,1.0);rich=mix(rich,rich*rich*(3.0-2.0*rich),0.22);c=mix(c,rich,power.z);' +
+        'float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))-0.5;gl_FragColor=vec4(c+grain/255.0,1.0);}');
+      var size = new T.Vector2(), sunAt = new T.Vector3(), sunSide = new T.Vector3(), g = { on: true, targets: targets, k: 1, slowMs: 0, info: { calls: 0, triangles: 0 }, w: 0, h: 0 };
+      function draw(material, to) { quad.material = material; renderer.setRenderTarget(to); renderer.render(flat, cam); }
+      function smear(from, mid, w, h, spread) {
+        blur.uniforms.map.value = from.texture; blur.uniforms.px.value.set(spread / w, 0); draw(blur, mid);
+        blur.uniforms.map.value = mid.texture; blur.uniforms.px.value.set(0, spread / h); draw(blur, from);
+      }
+      g.draw = function () {
+        renderer.getDrawingBufferSize(size);
+        var w = Math.max(8, size.x), h = Math.max(8, size.y), qw = Math.ceil(w / 4), qh = Math.ceil(h / 4), ww = Math.ceil(w / 16), wh = Math.ceil(h / 16);
+        if (w !== g.w || h !== g.h) { g.w = w; g.h = h; main.setSize(w, h); a.setSize(qw, qh); b.setSize(qw, qh); wideA.setSize(ww, wh); wideB.setSize(ww, wh); }
+        renderer.setRenderTarget(main); renderer.render(scene, camera);
+        var info = renderer.info && renderer.info.render; if (info) { g.info.calls = info.calls; g.info.triangles = info.triangles; }
+        var dark = U.dark.value, fluor = U.vision.value.y;
+        bright.uniforms.px.value.set(1 / w, 1 / h); bright.uniforms.knee.value.set(lerp(lerp(0.87, 0.5, dark), 0.3, fluor), lerp(1, 0.85, Math.max(dark, fluor)));
+        draw(bright, b);
+        // Where the sun stands in the picture; behind the diver there are no beams to see.
+        sunSide.set(0, 0, -1).applyQuaternion(camera.quaternion); var ahead = sunSide.dot(U.sunDir.value);
+        sunAt.copy(U.sunDir.value).multiplyScalar(60).add(camera.position).project(camera);
+        beams.uniforms.map.value = b.texture; beams.uniforms.aspect.value = w / h; beams.uniforms.sunAt.value.set(clamp(sunAt.x * 0.5 + 0.5, -3, 4), clamp(sunAt.y * 0.5 + 0.5, -3, 4));
+        beams.uniforms.power.value = smooth(0.02, 0.35, ahead) * (1 - dark) * (1 - fluor) * (camera.position.y < 0 ? 1.7 : 0);
+        draw(beams, a);
+        smear(a, b, qw, qh, 1); blur.uniforms.map.value = a.texture; blur.uniforms.px.value.set(1 / ww, 0); draw(blur, wideA); smear(wideA, wideB, ww, wh, 1.6);
+        last.uniforms.power.value.set(lerp(0.55, 0.75, Math.max(dark, fluor)) * g.k, lerp(0.42, 0.6, Math.max(dark, fluor)) * g.k, g.k);
+        draw(last, null);
+      };
+      return g;
+    }
+    // Every picture of the reef goes through here, photographs included.
+    function present() {
+      if (glow === undefined) glow = buildGlow();
+      if (glow && glow.on) {
+        try { glow.draw(); } catch (error) { glow.on = false; renderer.setRenderTarget(null); warn('Reef3DExplore: the glow stage failed; the dive goes on without it'); }
+      }
+      if (!glow || !glow.on) renderer.render(scene, camera);
+      frames++;
+    }
+    function frameInfo() { return glow && glow.on ? glow.info : renderer && renderer.info && renderer.info.render; }
+    function governGlow(rawMs) {
+      if (!glow || !glow.on || paused) return;
+      glow.slowMs = gov.frameMs > GLOW_SLOW_MS ? glow.slowMs + Math.min(200, rawMs) : Math.max(0, glow.slowMs - rawMs * 2);
+      if (glow.slowMs > GLOW_WAIT_MS) glow.k = Math.max(0, glow.k - rawMs / 800);
+      if (glow.k <= 0) glow.on = false;
+    }
 
     // ---- Loop ---------------------------------------------------------------------------------
     function hidden() { return !!(doc && doc.hidden); }
@@ -6632,7 +8446,7 @@
       // Pausing preserves the scene while a diver studies it or compares views.
       // Settling frames are not evidence of interactive performance pressure.
       if (paused) { gov.t0 = null; return; }
-      var info = renderer && renderer.info && renderer.info.render;
+      var info = frameInfo();
       if (!info) return;
       var typ = paceSample(govPace, rawMs);
       // Script time of this frame (world update and draw, from perfBegin), smoothed; the
@@ -6689,11 +8503,11 @@
       try {
         var rawMs = lastStamp === null ? 0 : stamp - lastStamp;
         var dt = lastStamp === null ? 0 : clamp((stamp - lastStamp) / 1000, 0, 0.1); lastStamp = stamp;
-        if (!paused) { worldTime += dt * (reducedMotion ? 0.45 : 1); visualTime += dt; updateDiver(dt); }
-        animateDiver(dt); if (!paused) updateBubbles(dt);
-        updateCamera(Math.max(dt, 0.016), false); updateWater(); updateWorld(dt);
-        renderer.render(scene, camera); frames++;
-        govern(rawMs); perfSlow(rawMs); notify(false);
+        if (!paused) { stepTime(dt); worldTime += dt * (reducedMotion ? 0.45 : 1); stepCloud(dt); lifePhase = hourAt(worldTime); visualTime += dt; updateDiver(dt); }
+        animateDiver(dt); if (!paused) { updateBubbles(dt); updateGrains(); updateBiteMarks(); }
+        updateCamera(Math.max(dt, 0.016), false); if (stepLab(Math.max(dt, 0.016))) settle = 0; updateWater(); updateWorld(dt);
+        present();
+        govern(rawMs); governGlow(rawMs); perfSlow(rawMs); notify(false);
         settle = paused ? settle + 1 : 0;
         if (!paused || settle < 40 || dragging) requestFrame();
       } catch (error) { stopLoop(); paused = true; reportError(error); }
@@ -6785,8 +8599,10 @@
       canvasW = canvasH = 0; // a resize while loading ran before the mask existed; size everything now
       resize(); updateLens(); animateDiver(0); updateCamera(0, true); updateWater(); refreshDecor(true); updateWorld(0);
       paused = hold;
-      renderer.render(scene, camera); frames++;
+      present();
       loaded = true; showProgress(1);
+      lastAnnouncedZone = diverZoneName();
+      announceExploreStatus(doc, '3D coral reef exploration ready in the ' + lastAnnouncedZone + ' zone at ' + r1(-diverPos.y) + ' meters depth.');
       notify(true); requestFrame();
     }
 
@@ -6807,18 +8623,23 @@
         inView: frustum.intersectsSphere(sphere.set(observationCenter(best), Math.max(observationRadius(best), 0.05))), health: coralState(best) });
     }
     function focus(uid) {
-      if (disposed || !loaded || uid === null || uid === undefined || !byUid[uid]) return false;
-      if (focusedUid !== uid) { focusedUid = uid; observationAim = null; if (!photoMode) restoreWideLens(); notify(true); }
+      if (disposed || !loaded || what || trial || uid === null || uid === undefined || !byUid[uid]) return false;
+      if (focusedUid !== uid) {
+        focusedUid = uid; observationAim = null; if (!photoMode) restoreWideLens();
+        var fo = byUid[uid];
+        announceExploreStatus(doc, 'Focused ' + formatSpeciesLabel(fo.speciesId) + ' in the ' + organismZoneName(fo) + ' zone, ' + r1(surfaceDistance(fo)) + ' meters away.');
+        notify(true);
+      }
       refresh(); return true;
     }
-    function clearFocus() { if (disposed) return; var wide = !photoMode && restoreWideLens(); if (focusedUid !== null || wide) { focusedUid = null; observationAim = null; notify(true); } refresh(); }
+    function clearFocus() { if (disposed) return; var wide = !photoMode && restoreWideLens(); if (focusedUid !== null || wide) { var hadFocus = focusedUid !== null; focusedUid = null; observationAim = null; if (hadFocus) announceExploreStatus(doc, 'Cleared species focus.'); notify(true); } refresh(); }
     function candidates() {
       var near = nearbyList(), front = near.filter(function (n) { return n.inView; }), list = front.length ? front : near;
       if (!list.length) list = nearbyList(20).slice(0, 6);
       return list.map(function (n) { return n.o.uid; });
     }
     function cycleFocus(step) {
-      if (disposed || !loaded) return null;
+      if (disposed || !loaded || what || trial) return null;
       var t = now();
       if (t - cycle.at > 4000 || !focusedUid || cycle.list.indexOf(focusedUid) < 0) cycle.list = candidates();
       cycle.at = t;
@@ -6835,7 +8656,11 @@
     function swimTo(uid) {
       if (disposed || !loaded) return false;
       var o = byUid[uid]; if (!o) return false;
-      focus(uid); startAutopilot(o); notify(true); refresh(); return true;
+      if (trial) endTrial();
+      if (follow) setFollow(null);
+      focus(uid); startAutopilot(o);
+      announceExploreStatus(doc, 'Swimming toward ' + formatSpeciesLabel(o.speciesId) + ' in the ' + organismZoneName(o) + ' zone.');
+      notify(true); refresh(); return true;
     }
     function cancelSwim() {
       if (disposed || contextLost || !loaded || !autopilot) return false;
@@ -6844,11 +8669,14 @@
     }
     function setView(v) {
       if (disposed || (v !== 'third' && v !== 'first')) return;
+      if (trial) endTrial();
       if (v !== view) restoreWideLens();
       observationAim = null;
       if (!loaded) { view = v; notify(true); return; } // the first frame applies it
-      view = v; diver.visible = v === 'third'; mask.visible = v === 'first' && !photoMode; look.pitch = 0;
-      updateLens(); animateDiver(0); updateCamera(0, true); notify(true); refresh();
+      follow = null; view = v; diver.visible = v === 'third'; mask.visible = v === 'first' && !photoMode; look.pitch = 0;
+      updateLens(); animateDiver(0); updateCamera(0, true);
+      announceExploreStatus(doc, 'Switched to ' + (v === 'first' ? 'first-person' : 'third-person') + ' reef dive view.');
+      notify(true); refresh();
     }
     function setPaused(value) { if (disposed) return; paused = !!value; lastStamp = null; settle = 0; perfSlowReset(); notify(true); refresh(); }
     function setReducedMotion(value) {
@@ -6943,7 +8771,7 @@
         var ringShown = photoMode && focusRing && focusRing.visible, previewShown = previewRing && previewRing.visible;
         if (ringShown) focusRing.visible = false;
         if (previewShown) previewRing.visible = false;
-        renderer.render(scene, camera);
+        present(); frames--;
         if (ringShown) focusRing.visible = true;
         if (previewShown) previewRing.visible = true;
         if (disposed || contextLost || context && typeof context.isContextLost === 'function' && context.isContextLost()) return null;
@@ -6963,6 +8791,7 @@
       photoMode = on;
       if (mask) mask.visible = view === 'first' && !photoMode;
       if (!on && restoreWideLens() && loaded) refreshDecor(true);
+      announceExploreStatus(doc, on ? 'Reef photo mode enabled.' : 'Reef photo mode disabled.');
       notify(true); refresh(); return true;
     }
     // What the camera sees now, from the same numbers that draw the reef: the lens, the
@@ -7011,8 +8840,10 @@
       }
       var red = Math.exp(-(U && U.extinction ? U.extinction.value.x : 0.065) * surface);
       out.subject = { uid: pick.o.uid, speciesId: pick.o.speciesId, distanceM: r1(surface), fill: r2(pick.fill), offCentre: r2(pick.off) };
-      out.redLeft = r2(red); out.lit = lit;
-      out.checks = { framed: true, big: pick.fill >= PHOTO_BIG, colour: red >= PHOTO_RED || lit };
+      // After dark the water still passes red, but there is none to pass without the light.
+      var gloom = !!U && U.dark.value > 0.6;
+      out.redLeft = r2(red); out.lit = lit; if (gloom) out.dark = true;
+      out.checks = { framed: true, big: out.subject.fill >= PHOTO_BIG, colour: red >= PHOTO_RED && !gloom || lit };
       out.stars = 1 + (out.checks.big ? 1 : 0) + (out.checks.colour ? 1 : 0);
       return out;
     }
@@ -7028,13 +8859,14 @@
     }
     controller = {
       lookCamera: lookCamera, lookAtFocused: lookAtFocused, zoomCamera: zoomCamera, setMagnification: setMagnification, resetCamera: resetCamera, captureImage: captureImage, setPhotoMode: setPhotoMode, checkFrame: checkFrame,
+      startTrial: startTrial, endTrial: endTrial, getTrial: getTrial, trialKinds: trialKinds,
       setView: setView, setPaused: setPaused, setReducedMotion: setReducedMotion, setInput: setInput, focusNext: function () { return cycleFocus(1); }, focusPrevious: function () { return cycleFocus(-1); },
-      focus: focus, preview: preview, findSpecies: findSpecies, clearFocus: clearFocus, swimTo: swimTo, cancelSwim: cancelSwim, setLight: setLight, setVision: setVision, getState: snapshot, resize: resize, dispose: dispose
+      focus: focus, preview: preview, findSpecies: findSpecies, clearFocus: clearFocus, swimTo: swimTo, cancelSwim: cancelSwim, setLight: setLight, setVision: setVision, setTimeOfDay: setTime, setWeb: setWeb, getWeb: getWeb, setSpawning: setSpawning, getSpawning: getSpawning, setWaterLight: setWaterLight, getWaterLight: getWaterLight, followPicks: followPicks, setFollow: setFollow, getFollow: getFollow, setSpeck: setSpeck, getSpeck: getSpeck, speckNear: speckNear, colonies: colonySizes, visitColony: visitColony, grazeWatch: grazeWatch, setWhatIf: setWhatIf, getWhatIf: getWhatIf, playWhatIf: playWhatIf, setWhatIfTime: setWhatIfTime, getState: snapshot, resize: resize, dispose: dispose
     };
 
     // ---- Picking ---------------------------------------------------------------------------------
     function pick(clientX, clientY) {
-      if (disposed || contextLost || !loaded || !isFinite(clientX) || !isFinite(clientY)) return null;
+      if (disposed || contextLost || !loaded || what || trial || !isFinite(clientX) || !isFinite(clientY)) return null;
       var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: canvasW, height: canvasH };
       var w = (rect.width > 0 ? rect.width : canvasW) || 1, h = (rect.height > 0 ? rect.height : canvasH) || 1;
       ndc.set(((clientX - (rect.left || 0)) / w) * 2 - 1, -((clientY - (rect.top || 0)) / h) * 2 + 1);
@@ -7123,10 +8955,21 @@
       notify(true);
     });
     listen(doc, 'visibilitychange', function () { lastStamp = null; var was = perfSlowReset(); if (hidden()) { stopLoop(); clearKeys(); if (was) notify(true); } else refresh(); });
+    if (reduceMq) {
+      var onReduceChange = function (ev) { setReducedMotion(!!(ev && ev.matches)); };
+      if (typeof reduceMq.addEventListener === 'function') {
+        reduceMq.addEventListener('change', onReduceChange);
+        listeners.push(function () { reduceMq.removeEventListener('change', onReduceChange); });
+      } else if (typeof reduceMq.addListener === 'function') {
+        reduceMq.addListener(onReduceChange);
+        listeners.push(function () { if (typeof reduceMq.removeListener === 'function') reduceMq.removeListener(onReduceChange); });
+      }
+    }
     if (typeof global.ResizeObserver === 'function') { resizeObserver = new global.ResizeObserver(function () { resize(); }); resizeObserver.observe(canvas); }
     else listen(global, 'resize', resize);
 
     canvas._reef3dExplore = controller;
+    if (typeof canvas.setAttribute === 'function') canvas.setAttribute('data-reef3d-explore-canvas', 'true');
     if (canvas.tabIndex < 0) canvas.tabIndex = 0;
     if (canvas.style) canvas.style.touchAction = 'none';
     if (staged) loadTimer = setTimer(pump, 0); else firstFrame();
@@ -7134,6 +8977,6 @@
   }
 
   if (global && (typeof global === 'object' || typeof global === 'function')) {
-    global.Reef3DExplore = { version: '1.0.0', mount: mount, profileDevice: profileDevice };
+    global.Reef3DExplore = { version: '1.0.0', mount: mount, profileDevice: profileDevice, shifts: { day: Object.keys(REST), night: Object.keys(WAKE) } };
   }
 })(typeof window === 'object' && window !== null ? window : typeof globalThis === 'object' && globalThis !== null ? globalThis : typeof self === 'object' && self !== null ? self : {});

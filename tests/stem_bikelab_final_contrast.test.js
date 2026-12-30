@@ -8,10 +8,11 @@
 //  - at the default 85 rpm no cadence bar was lit, because 85 is exactly 5 from both 80 and 90.
 // BIKELAB_SRC points the suite at another copy for the fail-first check.
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 const src = readFileSync(process.env.BIKELAB_SRC || 'stem_lab/stem_tool_bikelab.js', 'utf8').replace(/\r\n/g, '\n');
-const cut = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a + 1); if (a < 0 || b < 0) throw new Error('anchors missing: ' + from); return src.slice(a, b); };
+const cut = (from, to) => sliceBetween(src, from, to);
 const css = cut("st.id = 'allo-stem-bikelab-refine-css';", '].join(');
 const gearing = cut('      function GearingLab() {', '      function RepairSim() {');
 

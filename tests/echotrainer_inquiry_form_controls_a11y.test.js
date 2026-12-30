@@ -12,7 +12,7 @@ describe('Echo Trainer inquiry accessibility', () => {
 
   it('provides accessible names for the echo hypothesis and explanation fields', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    expect(source).toContain("'aria-label': t('stem.echotrainer.hypothesis_input', 'Echo distance hypothesis')");
-    expect(source).toContain("'aria-label': t('stem.echotrainer.explanation_input', 'Echo physics explanation')");
+    expect(source).toContain("'aria-label': __alloT('stem.echotrainer.hypothesis_input', 'Echo distance hypothesis')");
+    expect(source).toContain("'aria-label': __alloT('stem.echotrainer.explanation_input', 'Echo physics explanation')");
   });
 });

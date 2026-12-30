@@ -246,7 +246,7 @@ describe('finalizeRemediationRound — PARITY with the frozen pre-refactor host 
   });
 
   it('D: audit-only refresh INHERITS prior scored evidence (C6) instead of nulling it', async () => {
-    const { ref, live } = await bothWays({}, { auditOnly: true, rawAxe: null, rawEa: null, passes: 0 });
+    const { ref, live } = await bothWays({}, { html: baseCur().accessibleHtml, auditOnly: true, rawAxe: null, rawEa: null, passes: 0 });
     expect(normalized(live)).toEqual(normalized(ref));
     expect(live.axeAudit).toEqual(AXE(90, 1));       // inherited from cur
     expect(live._detScore).toBe(88);                  // min(inherited axe 90, inherited ea 88)

@@ -139,6 +139,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('viaStrengths')))
     color: 'amber',
     category: 'self-awareness',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _viaT = (ctx && ctx.theme) || {};
       var _viaHC = !!_viaT.isContrast, _viaL = !_viaHC && !_viaT.isDark;
@@ -266,7 +267,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('viaStrengths')))
         ];
         return h('div', { className: 'no-print', style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           h('div', {
-            role: 'tablist', 'aria-label': 'VIA Strengths sections',
+            role: 'tablist', 'aria-label': __alloT('sel.viastrengths.a11y_via_strengths_sections', "VIA Strengths sections"),
             style: { display: 'flex', gap: 6, flexWrap: 'wrap' }
           },
             tabs.map(function(t) {
@@ -360,7 +361,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('viaStrengths')))
           ) : h('div', { style: { padding: 14, borderRadius: 10, background: _viaBg('#0f172a'), border: '1px solid ' + _viaBd('#1e293b'), marginBottom: 14, textAlign: 'center' } },
             h('p', { style: { margin: '0 0 10px', color: _viaFg('#cbd5e1'), fontSize: 13.5, lineHeight: 1.65 } },
               'Rate the 24 strengths to identify your top 5 signature strengths.'),
-            h('button', { type: 'button', onClick: function() { goto('sort'); }, 'aria-label': 'Start the self-sort',
+            h('button', { type: 'button', onClick: function() { goto('sort'); }, 'aria-label': __alloT('sel.viastrengths.a11y_start_the_self_sort', "Start the self-sort"),
               style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _viaHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _viaHC ? '#000000' : 'linear-gradient(135deg, #92400e 0%, #b45309 100%)', color: _viaFg('#fff'), fontWeight: 800, fontSize: 13 } }, '→ Start the self-sort')
           ),
 
@@ -451,7 +452,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('viaStrengths')))
           ),
 
           h('div', { style: { padding: 10, borderRadius: 8, background: _viaBg('#0f172a'), border: '1px solid ' + _viaBd('#1e293b'), marginBottom: 12 } },
-            h('div', { role: 'progressbar', 'aria-label': 'Self-sort progress', 'aria-valuemin': 0, 'aria-valuemax': 24, 'aria-valuenow': ratedCount, 'aria-valuetext': ratedCount + ' of 24 strengths rated', style: { height: 7, borderRadius: 4, background: _viaBg('#1e293b'), overflow: 'hidden', border: _viaHC ? '1px solid #ffff00' : 'none' } },
+            h('div', { role: 'progressbar', 'aria-label': __alloT('sel.viastrengths.a11y_self_sort_progress', "Self-sort progress"), 'aria-valuemin': 0, 'aria-valuemax': 24, 'aria-valuenow': ratedCount, 'aria-valuetext': ratedCount + ' of 24 strengths rated', style: { height: 7, borderRadius: 4, background: _viaBg('#1e293b'), overflow: 'hidden', border: _viaHC ? '1px solid #ffff00' : 'none' } },
               h('div', { style: { height: '100%', width: Math.round((ratedCount / 24) * 100) + '%', borderRadius: 4, background: _viaHC ? '#ffff00' : '#f59e0b', transition: 'width 0.2s' } })
             ),
             h('div', { role: 'status', style: { marginTop: 5, color: _viaFg('#fcd34d'), fontSize: 12, fontWeight: 700 } }, ratedCount + ' of 24 strengths rated')
@@ -518,7 +519,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('viaStrengths')))
               h('div', { style: { fontSize: 36, marginBottom: 8 }, 'aria-hidden': true }, '⭐'),
               h('div', { style: { color: _viaFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'Pick your top 5 first'),
               h('div', { style: { color: _viaFg('#94a3b8'), fontSize: 12 } }, 'In the Self-Sort view, star up to 5 strengths to mark them as signature.'),
-              h('button', { type: 'button', onClick: function() { goto('sort'); }, 'aria-label': 'Go to self-sort',
+              h('button', { type: 'button', onClick: function() { goto('sort'); }, 'aria-label': __alloT('sel.viastrengths.a11y_go_to_self_sort', "Go to self-sort"),
                 style: { marginTop: 12, padding: '10px 16px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _viaBd('#f59e0b'), background: _viaHC ? '#000000' : (_viaL ? '#fef3c7' : 'rgba(245,158,11,0.18)'), color: _viaFg('#fde68a'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Self-Sort')
             )
           );
@@ -553,7 +554,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('viaStrengths')))
               ),
               h('label', { htmlFor: refId, className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Reflect on ' + s.label),
               h('textarea', { id: refId, value: ref,
-                placeholder: 'When have you used this well? How will you use it more on purpose?',
+                placeholder: __alloT('sel.viastrengths.a11y_when_have_you_used_this_well_how_will_you_use_it_more_on', "When have you used this well? How will you use it more on purpose?"),
                 onChange: function(e) { setReflection(id, e.target.value); },
                 onBlur: function(e) { scanViaText(e.target.value); },
                 style: { width: '100%', minHeight: 70, padding: 10, boxSizing: 'border-box', borderRadius: 6, border: '1px solid ' + _viaBd('#334155'), background: _viaBg('#1e293b'), color: _viaFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.6, resize: 'vertical' } })
@@ -575,7 +576,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('viaStrengths')))
               h('strong', null, '🖨 Print preview. '),
               'Use your browser\'s print dialog to print or save as PDF.'),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _viaHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _viaHC ? '#000000' : 'linear-gradient(135deg, #92400e 0%, #b45309 100%)', color: _viaFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('overview'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('overview'); }, 'aria-label': __alloT('sel.viastrengths.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _viaBd('#475569'), background: _viaBg('#1e293b'), color: _viaFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -707,7 +708,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('viaStrengths')))
       else if (view === 'about') body = renderAbout();
       else body = renderOverview();
 
-      return h('div', { className: 'selh-via', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'VIA Character Strengths' },
+      return h('div', { className: 'selh-via', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.viastrengths.a11y_via_character_strengths', "VIA Character Strengths") },
         header(),
         navTabs(),
         (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

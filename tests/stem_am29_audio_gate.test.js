@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 29, lane host: one app-mute gate for every STEAM Lab sound (STEM_AUDIO_GATE in the hub), and
 // stemBeep accepting beep() / beep('correct'). Most tools never check the app mute
@@ -15,7 +16,7 @@ const TOOL_DIR = process.env.STEM_TOOL_DIR || 'stem_lab';
 const hubSource = () => readFileSync(HUB, 'utf8');
 function gateSource() {
   const s = hubSource();
-  const a = s.indexOf('// STEM_AUDIO_GATE_BEGIN'), b = s.indexOf('// STEM_AUDIO_GATE_END');
+  const a = indexOfOrThrow(s, '// STEM_AUDIO_GATE_BEGIN'), b = indexOfOrThrow(s, '// STEM_AUDIO_GATE_END');
   return a < 0 || b < 0 ? '' : s.slice(a, b);
 }
 
@@ -335,7 +336,7 @@ function extractBalanced(src, openAt) {
 function loadBeep(win) {
   const src = hubSource();
   const m = /function stemBeep\s*\(/.exec(src);
-  const open = src.indexOf('{', m.index);
+  const open = indexOfOrThrow(src, '{', { from: m.index });
   const sandbox = { window: win, Promise };
   runInNewContext(src.slice(m.index, open) + extractBalanced(src, open) + '\nthis.beep = stemBeep;', sandbox);
   return sandbox.beep;

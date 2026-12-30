@@ -325,7 +325,9 @@ describe('Read-Along maker page: adding supports and synthesizing them with Koko
       $('sup-add').click();
       await until(() => d.querySelectorAll('#support-rows .voice-row').length === 1, 'custom support row');
 
-      // Get Kokoro voice and record all sentences + custom support.
+      // Select the full Kokoro loader stubbed above. The default Fast voice uses a separate loader.
+      $('f-voice').value = 'af_heart';
+      $('f-voice').dispatchEvent(new w.Event('change', { bubbles: true }));
       $('get-voice').click();
       await until(() => !$('make-all').disabled, 'voice ready');
       $('make-all').click();
@@ -346,6 +348,7 @@ describe('Read-Along maker page: adding supports and synthesizing them with Koko
       // Reopen the saved file and verify the custom support and its clip survive intact.
       const reopened = RA.readBack(VERIFY.readParts(builtHtml));
       expect(reopened.ok).toBe(true);
+      expect(reopened.voice).toBe('af_heart');
       expect(reopened.customSupports).toHaveLength(1);
       expect(reopened.customSupports[0].quote).toBe('photosynthesis');
       expect(reopened.customSupports[0].audioUri).toMatch(/^data:audio\/mpeg;base64,/);

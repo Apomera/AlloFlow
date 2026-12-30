@@ -8,6 +8,7 @@
 // Fail-first: set CD_SRC to a copy of the pre-pass file
 // (C:/tmp/steam_visuals_1129/cyberdefense/start.js) and the suite goes red.
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { React, ReactDOMServer, loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -414,10 +415,7 @@ describe('Cyber Defense visuals: defense log chart, motion, upkeep', () => {
   it('keeps motion in CSS, off under reduced motion, with no timers in the picture code', () => {
     expect(source).toContain("'  #cyber-defense-region .cdv-wheel-turn, #cyber-defense-region .cdv-bar { transition: none !important; }',");
     expect(source).toContain("'  #cyber-defense-region .cdv-flow { animation: none !important; }',");
-    const a = source.indexOf('// \u2500\u2500 Visual models (pure, 2026-11-29 visuals pass)');
-    const b = source.indexOf('var _cyberPureExport');
-    expect(a).toBeGreaterThan(0);
-    const block = source.slice(a, b);
+    const block = sliceBetween(source, '// \u2500\u2500 Visual models (pure, 2026-11-29 visuals pass)', 'var _cyberPureExport');
     expect(block).not.toMatch(/setTimeout|setInterval|requestAnimationFrame|AudioContext|addEventListener|awardXP/);
     // the answer key is named only in the comment that says it is never read
     expect(block.replace(/\/\/[^\n]*/g, '')).not.toMatch(/isPhish/);

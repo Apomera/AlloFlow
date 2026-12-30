@@ -1,10 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:;">
+  <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none';">
 <title>AlloFlow Accessibility Preview — Flagship STEM MathML &amp; Civic-AI Proof (Roux Institute)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -83,39 +82,55 @@
     header.hero h1, header.hero p, .hero-kicker { color: #0b2545; }
     .doc-card, .arch-card, .step-card, .notice, .kpi { break-inside: avoid; box-shadow: none; }
   }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible { outline: 3px solid Highlight; } }
+</style>
+<style>/* wave4-print-exec */
+@media print {
+  @page { size: Letter; margin: 0.55in; }
+  .hero-actions, .filter-bar, .copy-link-btn, .skip-nav, .skip-link { display: none !important; }
+  body { background: #ffffff !important; color: #000000 !important; font-size: 10pt; }
+  header, .hero { background: #ffffff !important; color: #000000 !important; border-bottom: 2px solid #000000 !important; }
+  .card, .doc-card, tr { break-inside: avoid; page-break-inside: avoid; }
+  thead { display: table-row-group; }
+  a { color: #000000 !important; }
+}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 
 <header class="hero">
   <div class="inner">
-    <p class="hero-kicker">Prepared for The Roux Institute at Northeastern University · STEM & Civic-AI Proof · Dec 2026</p>
+    <p class="hero-kicker">Prepared for The Roux Institute at Northeastern University · STEM &amp; Civic-AI Proof · Dec 2026</p>
     <h1>AlloFlow Accessibility Preview: Flagship STEM &amp; Civic-AI Proof (3 Documents)</h1>
-    <p>One-click browser preview demonstrating AlloFlow&rsquo;s hardest research and civic-tech capabilities: two live arXiv physics papers with <strong>189/189 offline Temml + Speech Rule Engine MathML <code>/Formula /AF</code> tags</strong> and pure-vector dual-panel scientific plots paired with structured tables, alongside a <strong>62-page &rarr; 70-page Portland municipal school budget</strong> remediated via 4-way parallel Map-Reduce with 15 landscape wide-table pages (<strong>1.23M+ passed / 0 failed veraPDF PDF/UA-2 checks</strong>).</p>
+    <p>One-click browser preview demonstrating AlloFlow’s hardest research and civic-tech capabilities: two live arXiv physics papers with <strong>189/189 offline Temml + Speech Rule Engine MathML <code>/Formula /AF</code> tags</strong> and pure-vector dual-panel scientific plots paired with structured tables, alongside a <strong>62-page → 70-page Portland municipal school budget</strong> remediated via 4-way parallel Map-Reduce with 15 landscape wide-table pages (<strong>1.23M+ passed / 0 failed veraPDF PDF/UA-2 checks</strong>).</p>
     <div class="hero-actions">
       <a class="btn hero-btn" href="#documents">1. Remediated Documents (3)</a>
       <a class="btn hero-btn-ghost" href="#how-to-inspect">2. How to Inspect &amp; Verify</a>
+    
+      <a class="btn hero-btn-ghost" href="BEFORE_AFTER_DEMO.html">Side-by-Side &amp; Screen-Reader Viewer</a>
+      <a class="btn hero-btn-ghost" href="REQUEST_ACCESSIBLE_COPY.html">Request Accessible Copy (28 CFR § 35.160)</a>
     </div>
   </div>
 </header>
 
 <main id="main-content">
   <div class="notice">
-    <strong>Honest Verification Scope, Local Privacy &amp; Unsigned Review Policy:</strong> Every file in this preview is a 100% publicly posted document &mdash; zero student records, IEPs, or confidential internal files. AlloFlow is free open-source software (AGPL-3.0) that runs completely locally with zero cloud servers, zero logins, and zero institutional data egress. Every deliverable arrives intentionally <strong>unsigned</strong>. Automated checks (<strong>veraPDF 1.30.2</strong> PDF/UA-2 &amp; PDF/UA-1, <strong>axe-core</strong>, <strong>IBM Equal Access</strong>) plus semantic review and page-by-page visual QA check machine-verifiable structure and layout only &mdash; they never replace human review and do not constitute formal legal WCAG 2.2 AA or ADA Title II conformance certification.
+    <strong>Honest Verification Scope, Local Privacy &amp; Unsigned Review Policy:</strong> Every file in this preview is a 100% publicly posted document — zero student records, IEPs, or confidential internal files. AlloFlow is free open-source software (AGPL-3.0) that runs completely locally with zero cloud servers, zero logins, and zero institutional data egress. Every deliverable arrives intentionally <strong>unsigned</strong>. Automated checks (<strong>veraPDF 1.30.2</strong> PDF/UA-2 &amp; PDF/UA-1, <strong>axe-core</strong>, <strong>IBM Equal Access</strong>) plus semantic review and page-by-page visual QA check machine-verifiable structure and layout only — they never replace human review and do not constitute formal legal WCAG 2.2 AA or ADA Title II conformance certification.
   </div>
 
   <div class="kpi-row" aria-label="Preview verification highlights">
     <div class="kpi">
-      <div class="kpi-val">9,609 &rarr; 0 Failed</div>
-      <div class="kpi-lbl">Baseline veraPDF PDF/UA-2 failures eliminated across all 3 documents (1,233,708 checks passed)</div>
+      <div class="kpi-val">9,609 → 0 Failed</div>
+      <div class="kpi-lbl">Baseline veraPDF PDF/UA-2 failures eliminated across all 3 documents (1,232,963 checks passed)</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">189/189 MathML /AF</div>
       <div class="kpi-lbl">100% offline Temml + SRE MathML formulas embedded as PDF/UA-2 /Formula /AF attachments</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">62 &rarr; 70 pp Budget</div>
+      <div class="kpi-val">62 → 70 pp Budget</div>
       <div class="kpi-lbl">4-way parallel Map-Reduce civic-AI pipeline with 15 landscape wide-table pages (920,980 checks)</div>
     </div>
     <div class="kpi">
@@ -128,63 +143,84 @@
     <h2 id="documents-heading">1. 3 Flagship STEM &amp; Civic-AI Proof Documents</h2>
     <p>Inspect each original paper or municipal budget alongside its 0-failure PDF/UA-2 rebuild, accessible HTML with native MathML and semantic tables, unsigned review copy, and Accessibility Check Report.</p>
     <div class="primary-grid">
-      <article class="doc-card">
+      <article class="doc-card" id="doc-rydberg-interferometry">
         <div class="badge-row"><span class="badge">Doc 1 · Quantum Physics Paper</span><span class="badge stem">103/103 Offline MathML /Formula /AF</span></div>
         <h3>Rydberg Interferometry Research Paper (<code>arXiv:2504.09531</code>)</h3>
-        <p class="doc-meta">13 pp PDF/UA-2 · 103/103 Offline Temml + SRE MathML /Formula /AF · Score 92/100 · AI 100 · axe 100</p>
+        <p class="doc-meta">15 pp PDF/UA-2 · 103/103 Offline Temml + SRE MathML /Formula /AF · Score 90/100 · AI 90 · axe 100</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>2,814 failed checks</strong></div>
-          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
-          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (183,296 passed)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (182,545 passed)</strong></div>
         </div>
         <p class="doc-summary">Converted a dense LaTeX quantum-optics arXiv paper into a 0-failure PDF/UA-2 and WCAG 2.2 AA web article with <strong>103/103 equations</strong> compiled offline via Temml + Speech Rule Engine into native MathML and ISO 14289-2 <code>/Formula /AF</code> associated files with spoken math descriptions.</p>
         
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/rydberg_interferometry/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; Rydberg Interferometry (arXiv 2504.09531)</span></a>
-          <a class="btn" href="remediated_documents/rydberg_interferometry/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2 (MathML /AF)<span class="sr-only"> &mdash; Rydberg Interferometry (arXiv 2504.09531)</span></a>
-          <a class="btn" href="remediated_documents/rydberg_interferometry/01_ORIGINAL_arxiv-2504.09531-rydberg-interferometry.pdf">Original PDF<span class="sr-only"> &mdash; Rydberg Interferometry (arXiv 2504.09531)</span></a>
-          <a class="btn" href="remediated_documents/rydberg_interferometry/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; Rydberg Interferometry (arXiv 2504.09531)</span></a>
-          <a class="btn accent" href="remediated_documents/rydberg_interferometry/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; Rydberg Interferometry (arXiv 2504.09531)</span></a>
+          <a class="btn primary" href="remediated_documents/rydberg_interferometry/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — Rydberg Interferometry (arXiv 2504.09531)</span></a>
+        <a class="btn" href="remediated_documents/rydberg_interferometry/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — Voltage and power-frequency electric field measurements with Rydberg-atom interferometry</span></a>
+        <a class="btn" href="remediated_documents/rydberg_interferometry/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — Voltage and power-frequency electric field measurements with Rydberg-atom interferometry</span></a>
+        <a class="btn" href="remediated_documents/rydberg_interferometry/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — Voltage and power-frequency electric field measurements with Rydberg-atom interferometry</span></a>
+        <a class="btn" href="remediated_documents/rydberg_interferometry/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — Voltage and power-frequency electric field measurements with Rydberg-atom interferometry</span></a>
+        <a class="btn" href="remediated_documents/rydberg_interferometry/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — Voltage and power-frequency electric field measurements with Rydberg-atom interferometry</span></a>
+        <a class="btn" href="remediated_documents/rydberg_interferometry/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — Voltage and power-frequency electric field measurements with Rydberg-atom interferometry</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=rydberg_interferometry">Side-by-Side<span class="sr-only"> — Voltage and power-frequency electric field measurements with Rydberg-atom interferometry</span></a>
+          <a class="btn" href="remediated_documents/rydberg_interferometry/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2 (MathML /AF, held for review)<span class="sr-only"> — Rydberg Interferometry (arXiv 2504.09531)</span></a>
+          <a class="btn" href="remediated_documents/rydberg_interferometry/01_ORIGINAL_arxiv-2504.09531-rydberg-interferometry.pdf">Original PDF<span class="sr-only"> — Rydberg Interferometry (arXiv 2504.09531)</span></a>
+          <a class="btn" href="remediated_documents/rydberg_interferometry/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> — Rydberg Interferometry (arXiv 2504.09531)</span></a>
+          <a class="btn accent" href="remediated_documents/rydberg_interferometry/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> — Rydberg Interferometry (arXiv 2504.09531)</span></a>
         </div>
       </article>
 
-      <article class="doc-card">
+      <article class="doc-card" id="doc-babar-cross-section">
         <div class="badge-row"><span class="badge">Doc 2 · Particle Physics (CC BY 4.0)</span><span class="badge stem">86/86 Offline MathML + Vector Plots</span></div>
         <h3>BaBar Cross-Section Measurement Paper (<code>arXiv:2601.16587</code>, CC BY 4.0)</h3>
-        <p class="doc-meta">9 pp PDF/UA-2 · 86/86 Offline Temml + SRE MathML /Formula /AF · Dual-Panel Log10/Linear Vector Plots · Score 90/100</p>
+        <p class="doc-meta">10 pp PDF/UA-2 · 86/86 Offline Temml + SRE MathML /Formula /AF · Dual-Panel Log10/Linear Vector Plots · Score 90/100</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>3,839 failed checks</strong></div>
-          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
-          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (129,432 passed)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (129,438 passed)</strong></div>
         </div>
         <p class="doc-summary">Remediated an open-access particle physics paper featuring <strong>86/86 offline MathML <code>/Formula /AF</code> equations</strong> and pure-vector dual-panel log<sub>10</sub>/linear cross-section plots paired with grouped accessible data tables for screen-reader inspection and author verification.</p>
         
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/babar_cross_section/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; BaBar Cross Section (arXiv 2601.16587)</span></a>
-          <a class="btn" href="remediated_documents/babar_cross_section/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2 (MathML /AF)<span class="sr-only"> &mdash; BaBar Cross Section (arXiv 2601.16587)</span></a>
-          <a class="btn" href="remediated_documents/babar_cross_section/01_ORIGINAL_arxiv-2601.16587-babar-cross-section.pdf">Original PDF<span class="sr-only"> &mdash; BaBar Cross Section (arXiv 2601.16587)</span></a>
-          <a class="btn" href="remediated_documents/babar_cross_section/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; BaBar Cross Section (arXiv 2601.16587)</span></a>
-          <a class="btn accent" href="remediated_documents/babar_cross_section/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; BaBar Cross Section (arXiv 2601.16587)</span></a>
+          <a class="btn primary" href="remediated_documents/babar_cross_section/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — BaBar Cross Section (arXiv 2601.16587)</span></a>
+        <a class="btn" href="remediated_documents/babar_cross_section/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — New precise measurement of the e+e- to pi+pi-(gamma) cross section with BABAR</span></a>
+        <a class="btn" href="remediated_documents/babar_cross_section/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — New precise measurement of the e+e- to pi+pi-(gamma) cross section with BABAR</span></a>
+        <a class="btn" href="remediated_documents/babar_cross_section/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — New precise measurement of the e+e- to pi+pi-(gamma) cross section with BABAR</span></a>
+        <a class="btn" href="remediated_documents/babar_cross_section/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — New precise measurement of the e+e- to pi+pi-(gamma) cross section with BABAR</span></a>
+        <a class="btn" href="remediated_documents/babar_cross_section/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — New precise measurement of the e+e- to pi+pi-(gamma) cross section with BABAR</span></a>
+        <a class="btn" href="remediated_documents/babar_cross_section/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — New precise measurement of the e+e- to pi+pi-(gamma) cross section with BABAR</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=babar_cross_section">Side-by-Side<span class="sr-only"> — New precise measurement of the e+e- to pi+pi-(gamma) cross section with BABAR</span></a>
+          <a class="btn" href="remediated_documents/babar_cross_section/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2 (MathML /AF, held for review)<span class="sr-only"> — BaBar Cross Section (arXiv 2601.16587)</span></a>
+          <a class="btn" href="remediated_documents/babar_cross_section/01_ORIGINAL_arxiv-2601.16587-babar-cross-section.pdf">Original PDF<span class="sr-only"> — BaBar Cross Section (arXiv 2601.16587)</span></a>
+          <a class="btn" href="remediated_documents/babar_cross_section/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> — BaBar Cross Section (arXiv 2601.16587)</span></a>
+          <a class="btn accent" href="remediated_documents/babar_cross_section/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> — BaBar Cross Section (arXiv 2601.16587)</span></a>
         </div>
       </article>
 
-      <article class="doc-card">
-        <div class="badge-row"><span class="badge">Doc 3 · Civic-AI Long Budget Proof</span><span class="badge interactive">62 &rarr; 70 pp · 15 Landscape Table Pages</span></div>
-        <h3>Portland Public Schools FY2021 Approved Municipal Budget (62 &rarr; 70 pp)</h3>
-        <p class="doc-meta">62 pp &rarr; 70 pp PDF/UA-2 · 4-Way Parallel Map-Reduce · 15 Landscape Wide-Table Pages · 920,980 Passed Checks</p>
+      <article class="doc-card" id="doc-fy2021-approved-budget">
+        <div class="badge-row"><span class="badge">Doc 3 · Civic-AI Long Budget Proof</span><span class="badge interactive">62 → 70 pp · 15 Landscape Table Pages</span></div>
+        <h3>Portland Public Schools FY2021 Approved Municipal Budget (62 → 70 pp)</h3>
+        <p class="doc-meta">62 pp → 70 pp PDF/UA-2 · 4-Way Parallel Map-Reduce · 15 Landscape Wide-Table Pages · 920,980 Passed Checks</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>2,956 failed checks</strong></div>
-          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (920,980 passed)</strong></div>
         </div>
-        <p class="doc-summary">Stress-tested AlloFlow&rsquo;s 4-way parallel Map-Reduce pipeline on a full 62-page municipal school budget book, producing a 70-page PDF/UA-2 with <strong>15 landscape wide-table pages</strong>, scoped fiscal headers, and nearly one million passing veraPDF checks.</p>
+        <p class="doc-summary">Stress-tested AlloFlow’s 4-way parallel Map-Reduce pipeline on a full 62-page municipal school budget book, producing a 70-page PDF/UA-2 with <strong>15 landscape wide-table pages</strong>, scoped fiscal headers, and nearly one million passing veraPDF checks.</p>
         
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/fy2021_approved_budget/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; Portland FY2021 Approved Municipal Budget</span></a>
-          <a class="btn" href="remediated_documents/fy2021_approved_budget/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2 (70 pp)<span class="sr-only"> &mdash; Portland FY2021 Approved Municipal Budget</span></a>
-          <a class="btn" href="remediated_documents/fy2021_approved_budget/01_ORIGINAL_FY2021ApprovedBudget.pdf">Original PDF (62 pp)<span class="sr-only"> &mdash; Portland FY2021 Approved Municipal Budget</span></a>
-          <a class="btn" href="remediated_documents/fy2021_approved_budget/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; Portland FY2021 Approved Municipal Budget</span></a>
-          <a class="btn accent" href="remediated_documents/fy2021_approved_budget/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; Portland FY2021 Approved Municipal Budget</span></a>
+          <a class="btn primary" href="remediated_documents/fy2021_approved_budget/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — Portland FY2021 Approved Municipal Budget</span></a>
+        <a class="btn" href="remediated_documents/fy2021_approved_budget/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — Portland Public Schools FY2021 Approved Education Budget</span></a>
+        <a class="btn" href="remediated_documents/fy2021_approved_budget/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — Portland Public Schools FY2021 Approved Education Budget</span></a>
+        <a class="btn" href="remediated_documents/fy2021_approved_budget/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — Portland Public Schools FY2021 Approved Education Budget</span></a>
+        <a class="btn" href="remediated_documents/fy2021_approved_budget/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — Portland Public Schools FY2021 Approved Education Budget</span></a>
+        <a class="btn" href="remediated_documents/fy2021_approved_budget/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — Portland Public Schools FY2021 Approved Education Budget</span></a>
+        <a class="btn" href="remediated_documents/fy2021_approved_budget/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — Portland Public Schools FY2021 Approved Education Budget</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=fy2021_approved_budget">Side-by-Side<span class="sr-only"> — Portland Public Schools FY2021 Approved Education Budget</span></a>
+          <a class="btn" href="remediated_documents/fy2021_approved_budget/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2 (70 pp)<span class="sr-only"> — Portland FY2021 Approved Municipal Budget</span></a>
+          <a class="btn" href="remediated_documents/fy2021_approved_budget/01_ORIGINAL_FY2021ApprovedBudget.pdf">Original PDF (62 pp)<span class="sr-only"> — Portland FY2021 Approved Municipal Budget</span></a>
+          <a class="btn" href="remediated_documents/fy2021_approved_budget/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> — Portland FY2021 Approved Municipal Budget</span></a>
+          <a class="btn accent" href="remediated_documents/fy2021_approved_budget/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> — Portland FY2021 Approved Municipal Budget</span></a>
         </div>
       </article>
     </div>
@@ -205,7 +241,7 @@
       </div>
       <div class="step-card">
         <h3>Step 3: Review the Unsigned Human Review Copy</h3>
-        <p>Open <strong>Unsigned Review Copy</strong> to walk through flagged headings, tables, links, or image descriptions and optionally save a clean reviewed copy bound to a SHA-256 digest &mdash; 100% locally in your browser.</p>
+        <p>Open <strong>Unsigned Review Copy</strong> to walk through flagged headings, tables, links, or image descriptions and optionally save a clean reviewed copy bound to a SHA-256 digest — 100% locally in your browser.</p>
       </div>
     </div>
 
@@ -224,7 +260,7 @@
       </div>
       <div class="arch-card">
         <h3>Human-in-the-Loop Sign-Off</h3>
-        <p>Automated checkers verify roughly 30&ndash;50% of accessibility criteria. Every AlloFlow package arrives unsigned so a human editor or accessibility specialist owns final accuracy and sign-off.</p>
+        <p>Automated checkers verify roughly 30–50% of accessibility criteria. Every AlloFlow package arrives unsigned so a human editor or accessibility specialist owns final accuracy and sign-off.</p>
       </div>
     </div>
   </section>
@@ -232,9 +268,10 @@
 
 <footer>
   <div class="inner">
-    <p><strong>AlloFlow Flagship STEM &amp; Civic-AI Accessibility Preview (Roux Institute / Northeastern)</strong> &middot; Prepared December 2026 by Aaron Pomeranz, PsyD (AlloFlow, open-source AGPL-3.0) &middot; Strict zero-JS dashboard (<code>script-src 'none'</code>) &middot; Zero JSON files.</p>
+    <p><strong>AlloFlow Flagship STEM &amp; Civic-AI Accessibility Preview (Roux Institute / Northeastern)</strong> · Prepared December 2026 by Aaron Pomeranz, PsyD (AlloFlow, open-source AGPL-3.0) · Strict zero-JS dashboard (<code>script-src 'none'</code>) · Zero JSON files.</p>
     <p><strong>Hosted Online or Local Folder:</strong> Both <code>index.html</code> and an identical <code>00_START_HERE.html</code> are included. All outputs are unsigned drafts prepared for practitioner inspection; automated validation verifies machine-checkable PDF/UA and WCAG 2.2 AA rules only and does not replace human review or constitute legal conformance certification.</p>
   </div>
 </footer>
-</body>
-</html>
+
+
+</body></html>

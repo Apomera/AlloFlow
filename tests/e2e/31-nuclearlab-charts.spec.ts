@@ -64,28 +64,28 @@ async function mount2d(page: any, toolData: Record<string, unknown>) {
   });
   await page.waitForSelector('#wrap canvas', { timeout: 30000 });
   // Charts draw in useEffect, and the resize above changes their measured width.
-  await page.evaluate(() => (window as any).__rerender());
-  await page.waitForTimeout(600);
+  await setTheme(page, 'dark');
 }
 
 /**
- * The harness pins ctx.theme to 'default' for every tool, so light mode has to
- * be set on the live ctx and re-rendered. The tool reads ctx.theme on each
- * render and every chart effect lists isDark in its deps, so they repaint.
- * The page background is moved with it: the harness paints slate-900 behind
- * everything, which would make a light-theme screenshot a lie.
+ * Default harness context sets isDark to false but paints a dark page.
+ * Drive the three host flags together and verify the rendered palette. This
+ * keeps the pixel comparison from accidentally comparing light with light.
  */
-async function setTheme(page: any, theme: 'default' | 'light') {
+async function setTheme(page: any, theme: 'dark' | 'light' | 'default') {
   await page.evaluate((t: string) => {
     (window as any).__ctx.theme = t;
+    (window as any).__ctx.isDark = t === 'dark';
+    (window as any).__ctx.isContrast = false;
     // BOTH, and html especially: axe walks to the root for the backdrop of a
     // translucent card, so leaving html dark measures light-theme text against
     // slate-900 and reports contrast failures that do not exist.
-    const pageBg = t === 'light' ? '#f8fafc' : '#0f172a';
+    const pageBg = t === 'dark' ? '#0f172a' : '#f8fafc';
     document.documentElement.style.background = pageBg;
     document.body.style.background = pageBg;
     (window as any).__rerender();
   }, theme);
+  await expect(page.locator('[data-nuclear-lab][data-nk-theme]')).toHaveAttribute('data-nk-theme', theme === 'dark' ? 'dark' : 'light');
   await page.waitForTimeout(600);
 }
 
@@ -306,7 +306,7 @@ test.describe('Nuclear Lab — charts in a real browser', () => {
 
   // The only place in the whole suite where a contrast result means anything:
   // real stylesheet, real computed styles, axe's own implementation.
-  for (const theme of ['default', 'light'] as const) {
+  for (const theme of ['dark', 'light', 'default'] as const) {
     test(`axe colour-contrast with the real stylesheet — ${theme}`, async ({ page }) => {
       await mount2d(page, {
         _nuclearLab: {
@@ -330,7 +330,7 @@ test.describe('Nuclear Lab — charts in a real browser', () => {
           },
         },
       });
-      if (theme === 'light') await setTheme(page, 'light');
+      if (theme !== 'dark') await setTheme(page, theme);
       // Guard: if the bundle were missing, every ratio below would be measured
       // against unstyled defaults and the pass would be worthless.
       const fs = await page.evaluate(() => {

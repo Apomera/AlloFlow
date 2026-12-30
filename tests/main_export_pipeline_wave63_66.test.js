@@ -11,6 +11,7 @@
 //            IME composition Escape guard, dialog Shift+Tab wrap, and 4-mirror parity
 
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -32,14 +33,6 @@ const activeRoots = [];
 
 function sha256(filePath) {
   return createHash('sha256').update(readFileSync(filePath)).digest('hex');
-}
-
-function sliceBetween(source, startMarker, endMarker) {
-  const start = source.indexOf(startMarker);
-  if (start < 0) throw new Error('Missing marker: ' + startMarker);
-  const end = source.indexOf(endMarker, start + startMarker.length);
-  if (end < 0) throw new Error('Missing end marker: ' + endMarker);
-  return source.slice(start, end);
 }
 
 function makeCsvCaptureEnv() {

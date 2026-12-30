@@ -97,7 +97,11 @@ describe('Sprint 40: Offline Quiz Portal/iPad bridge, Form B shuffle, Word DOCX 
     expect(parsed.sessions).toHaveLength(1);
     expect(parsed.sessions[0].learner).toBe('BlueFox');
     expect(parsed.sessions[0].form).toBe('offline-quiz-b');
-    expect(parsed.sessions[0].items.filter((it) => it.correct)).toHaveLength(3);
+    const items = parsed.sessions[0].items;
+    expect(items).toHaveLength(3);
+    expect(items.filter((it) => it.correct)).toHaveLength(2);
+    expect(items[2]).toMatchObject({ practice: true, correct: false, firstTry: false, responses: ['2/4 simplifies to 1/2'] });
+    expect(parsed.sessions[0].summary.accuracyPct).toBe(100);
   });
 
   it('produces deterministic Form B shuffled choices with matching answer keys across Offline Quiz, Paper HTML, and Word DOCX', () => {

@@ -73,6 +73,37 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     document.head.appendChild(st);
   })();
 
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-playlab-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-playlab-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="playlab"]', '.playlab-root', '.playlab-field-shell'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.playlab-gameplan-card,.playlab-mystery-card)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   // ── Focus-visible outline (WCAG 2.4.7) ──
   (function() {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-playlab-focus-css')) return;
@@ -109,7 +140,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       '.playlab-choice-label{display:block;color:#f8fafc;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px}',
       '.playlab-choice-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
       '.playlab-native-control{min-height:44px;border:1px solid #94a3b8!important;background:#0f172a!important;color:#f8fafc!important;border-radius:6px}',
-      '.playlab-field-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,320px);gap:16px;align-items:start}',
+      '.playlab-field-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(min(100%,290px),320px);gap:16px;align-items:start}',
       '.playlab-field-column,.playlab-info-column{min-width:0}',
       '.playlab-field-shell{position:relative;overflow:hidden;border:1px solid #64748b;border-radius:18px;background:linear-gradient(180deg,#020617,#0f172a);padding:8px 10px 10px;box-shadow:0 18px 42px rgba(2,6,23,.34)}',
       '.playlab-field-shell:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(56,189,248,.12),transparent 38%),linear-gradient(300deg,rgba(251,191,36,.10),transparent 34%);pointer-events:none}',
@@ -198,7 +229,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       '@media (max-width:560px){.playlab-field-canvas.is-soccer{aspect-ratio:1/1}}',
       '.playlab-toggle-rack{margin-top:9px;display:flex;gap:8px;font-size:12px;color:#f8fafc;flex-wrap:wrap;align-items:center;padding:9px 10px;border:1px solid #64748b;border-radius:12px;background:rgba(15,23,42,.78)}',
       '.playlab-toggle-rack label{cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px}',
-      '.playlab-toggle-rack input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:#22c55e}',
+      '.playlab-toggle-rack input[type=checkbox]{width:24px;height:24px;min-height:24px;flex-shrink:0;accent-color:#22c55e}',
       '@media (max-width:920px){.playlab-field-layout{grid-template-columns:1fr}.playlab-metric-grid,.playlab-setup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.playlab-info-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.playlab-info-column>section,.playlab-info-column>div{margin-bottom:0!important}}',
       '@media (max-width:560px){.playlab-root{padding:8px}.playlab-gameplan-card,.playlab-setup-panel{border-radius:14px;padding:11px}.playlab-field-shell{border-radius:12px;padding:5px}.playlab-field-canvas{aspect-ratio:4/3;border-radius:8px}.playlab-metric-grid,.playlab-info-column,.playlab-setup-grid{grid-template-columns:1fr}.playlab-gameplan-title{font-size:16px}.playlab-run-button{flex:1 1 140px}.playlab-hero-deck{padding:8px 10px;margin-bottom:8px}.playlab-hero-badge,.playlab-hero-tagline,.playlab-hero-pills{display:none!important}.playlab-hero-deck h2{font-size:17px!important}.playlab-sport-tabs{float:none;margin-right:0}.playlab-target-row{flex:1 1 100%}.playlab-target-label{flex:1 1 100%}.playlab-target-chip{flex:1 1 0;min-width:0;padding:4px 2px}.playlab-goal{padding:6px 10px}.playlab-goal-text{font-size:14px}}'
     ].join('');
@@ -2052,6 +2083,270 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     return { x: last.x, y: last.y };
   }
   function plSpeedOf(p) { return PL_MODEL.SPEED[p.role] || PL_MODEL.SPEED.WR; }
+
+  // ── Sports Kinematics & 3D Parabolic Ballistics Engine ──
+  var PL_PHYSICS = {
+    YD_TO_M: 0.9144,
+    G: 9.81,                  // m/s^2 gravity
+    SPRINT_TAU: 0.72,         // s exponential sprint acceleration time constant v(t) = vmax(1 - e^-t/tau)
+    TURF_MU: 0.85,            // cleat-on-turf friction coefficient for curvature-limited cutting v <= sqrt(mu*g*R)
+    BRAKE_DECEL_YD: 6.5,      // yd/s^2 deceleration approaching a sharp route cut
+    RELEASE_Z_M: 2.05,        // m (~6.7 ft) QB throw release height
+    CATCH_Z_M: 1.85,          // m (~6.1 ft) target catch height
+    DEF_JUMP_REACH_M: 2.95,   // m (~9.7 ft) defender vertical jump-reach interception ceiling
+    DEF_INT_RADIUS_YD: 1.65,  // yd horizontal deflection reach along ball flight path
+    PASS_SPEED_MS: { bullet: 26.5, normal: 22.0, lob: 18.8 }
+  };
+
+  // Exponential sprint acceleration v(t) = vmax*(1 - e^(-t/tau)) + curvature-limited cornering v <= sqrt(mu*g*R)
+  function plSprintKinematics(route, vMaxYd, opts) {
+    var o = opts || {};
+    var vMax = Math.max(1.5, Number(vMaxYd) || PL_MODEL.SPEED.WR);
+    var tau = Math.max(0.15, Number(o.tau) || PL_PHYSICS.SPRINT_TAU);
+    var mu = Math.max(0.25, Number(o.mu) || PL_PHYSICS.TURF_MU);
+    var g = PL_PHYSICS.G;
+    var pts = Array.isArray(route) ? route : [];
+    var totalDist = plRouteLength(pts);
+    var baselineT = totalDist / vMax;
+    if (pts.length < 2 || totalDist < 1e-6) {
+      var p0 = pts[0] ? { x: pts[0].x, y: pts[0].y } : { x: 0, y: 0 };
+      return {
+        routeYd: 0, routeT: 0, baselineT: 0, peakSpeedYd: 0, tau: tau, mu: mu, g: g,
+        cuts: [], samples: [{ t: 0, distYd: 0, speedYd: 0, x: p0.x, y: p0.y }],
+        pointAt: function() { return { x: p0.x, y: p0.y, speedYd: 0, distYd: 0 }; }
+      };
+    }
+
+    // Identify interior route breaks and compute curvature-limited cornering speed v <= sqrt(mu * g * R)
+    var segs = [];
+    var cuts = [];
+    var cumDist = 0;
+    for (var i = 1; i < pts.length; i++) {
+      var dx = pts[i].x - pts[i - 1].x;
+      var dy = pts[i].y - pts[i - 1].y;
+      var len = Math.hypot(dx, dy);
+      if (len < 1e-6) continue;
+      segs.push({ a: pts[i - 1], b: pts[i], ux: dx / len, uy: dy / len, len: len, startDist: cumDist, endDist: cumDist + len });
+      cumDist += len;
+    }
+    for (var si = 1; si < segs.length; si++) {
+      var prevS = segs[si - 1], nextS = segs[si];
+      var dot = Math.max(-1, Math.min(1, prevS.ux * nextS.ux + prevS.uy * nextS.uy));
+      var angleRad = Math.acos(dot);
+      var angleDeg = angleRad * (180 / Math.PI);
+      if (angleDeg >= 5) {
+        // Effective cutting turn radius R (meters) shrinks monotonically with cut sharpness
+        var radiusM = Math.max(0.75, 4.5 / (1 + 2.4 * angleRad));
+        var vLimitMs = Math.sqrt(mu * g * radiusM);
+        var vLimitYd = Math.min(vMax, vLimitMs / PL_PHYSICS.YD_TO_M);
+        cuts.push({ index: si, distYd: nextS.startDist, angleDeg: Math.round(angleDeg * 10) / 10, radiusM: Math.round(radiusM * 100) / 100, vLimitYd: Math.round(vLimitYd * 100) / 100 });
+      }
+    }
+
+    // Integrate motion forward in fixed dt = 0.02 s steps: exponential acceleration + anticipatory cut braking
+    var dt = 0.02;
+    var t = 0, dist = 0, v = 0, peakSpeed = 0;
+    var samples = [{ t: 0, distYd: 0, speedYd: 0, x: pts[0].x, y: pts[0].y }];
+    var cutIdx = 0;
+    var maxSteps = 1200;
+    for (var step = 0; step < maxSteps && dist < totalDist - 1e-6; step++) {
+      // Advance past completed cuts
+      while (cutIdx < cuts.length && dist >= cuts[cutIdx].distYd - 0.05) {
+        if (v > cuts[cutIdx].vLimitYd) v = cuts[cutIdx].vLimitYd;
+        cutIdx++;
+      }
+      // Exponential acceleration dv/dt = (vMax - v) / tau
+      var vNext = v + ((vMax - v) / tau) * dt;
+      // Check stopping-distance envelope for upcoming cut (v^2 <= vCut^2 + 2 * aBrake * dToCut)
+      if (cutIdx < cuts.length) {
+        var dToCut = Math.max(0, cuts[cutIdx].distYd - dist);
+        var vCut = cuts[cutIdx].vLimitYd;
+        var vBrakeEnv = Math.sqrt(vCut * vCut + 2 * PL_PHYSICS.BRAKE_DECEL_YD * dToCut);
+        if (vNext > vBrakeEnv) vNext = Math.max(vCut, v - PL_PHYSICS.BRAKE_DECEL_YD * dt);
+      }
+      var vAvg = Math.max(0.25, (v + vNext) * 0.5);
+      var stepDist = vAvg * dt;
+      if (dist + stepDist >= totalDist) {
+        var remFrac = (totalDist - dist) / Math.max(1e-9, stepDist);
+        t += dt * remFrac;
+        dist = totalDist;
+        v = v + (vNext - v) * remFrac;
+        if (v > peakSpeed) peakSpeed = v;
+        var endPt = plPointAlong(pts, totalDist);
+        samples.push({ t: t, distYd: totalDist, speedYd: v, x: endPt.x, y: endPt.y });
+        break;
+      }
+      t += dt;
+      dist += stepDist;
+      v = vNext;
+      if (v > peakSpeed) peakSpeed = v;
+      if (step % 2 === 0) {
+        var ptNow = plPointAlong(pts, dist);
+        samples.push({ t: t, distYd: dist, speedYd: v, x: ptNow.x, y: ptNow.y });
+      }
+    }
+
+    function pointAt(queryT) {
+      var qt = Math.max(0, Number(queryT) || 0);
+      if (qt <= 0) return { x: samples[0].x, y: samples[0].y, speedYd: 0, distYd: 0 };
+      var last = samples[samples.length - 1];
+      if (qt >= last.t) return { x: last.x, y: last.y, speedYd: 0, distYd: last.distYd };
+      var lo = 0, hi = samples.length - 1;
+      while (hi - lo > 1) {
+        var mid = (lo + hi) >> 1;
+        if (samples[mid].t <= qt) lo = mid; else hi = mid;
+      }
+      var a = samples[lo], b = samples[hi];
+      var f = b.t > a.t ? (qt - a.t) / (b.t - a.t) : 0;
+      return {
+        x: a.x + (b.x - a.x) * f,
+        y: a.y + (b.y - a.y) * f,
+        speedYd: a.speedYd + (b.speedYd - a.speedYd) * f,
+        distYd: a.distYd + (b.distYd - a.distYd) * f
+      };
+    }
+
+    return {
+      routeYd: totalDist,
+      routeT: t,
+      baselineT: baselineT,
+      peakSpeedYd: Math.round(peakSpeed * 100) / 100,
+      tau: tau,
+      mu: mu,
+      g: g,
+      cuts: cuts,
+      samples: samples,
+      pointAt: pointAt
+    };
+  }
+
+  // 3D Parabolic Pass Ballistics: z(t) = z0 + vz0*t - 0.5*g*t^2 + defender jump-reach interception check
+  function plParabolicBallistics(qb, spot, opts) {
+    var o = opts || {};
+    var loft = (o.loft === 'bullet' || o.loft === 'lob') ? o.loft : 'normal';
+    var g = PL_PHYSICS.G;
+    var z0 = Number.isFinite(Number(o.z0M)) ? Number(o.z0M) : PL_PHYSICS.RELEASE_Z_M;
+    var zCatch = Number.isFinite(Number(o.zCatchM)) ? Number(o.zCatchM) : PL_PHYSICS.CATCH_Z_M;
+    var jumpReachM = Number.isFinite(Number(o.jumpReachM)) ? Number(o.jumpReachM) : PL_PHYSICS.DEF_JUMP_REACH_M;
+    var intRadiusYd = Number.isFinite(Number(o.intRadiusYd)) ? Number(o.intRadiusYd) : PL_PHYSICS.DEF_INT_RADIUS_YD;
+    var throwYd = plDist(qb, spot);
+    var D = Math.max(0.5, throwYd * PL_PHYSICS.YD_TO_M);
+    var dz = zCatch - z0;
+    var baseSpeed = Number.isFinite(Number(o.launchSpeedMs)) ? Math.max(8, Number(o.launchSpeedMs)) : PL_PHYSICS.PASS_SPEED_MS[loft];
+    // Ensure launch speed can physically reach distance D with comfortable margin
+    var minSpeedSq = g * (dz + Math.sqrt(D * D + dz * dz)) * 1.12;
+    var v0 = Math.max(baseSpeed, Math.sqrt(Math.max(16, minSpeedSq)));
+
+    // Solve exact parabolic launch angle: (g D^2 / (2 v0^2)) u^2 - D u + (g D^2 / (2 v0^2) + dz) = 0, u = tan(theta)
+    var A = (g * D * D) / (2 * v0 * v0);
+    var disc = Math.max(0, D * D - 4 * A * (A + dz));
+    var sqrtD = Math.sqrt(disc);
+    var uLow = (D - sqrtD) / (2 * A);
+    var thetaLow = Math.atan(uLow);
+    var theta = thetaLow;
+    var vxMs = Math.max(4, v0 * Math.cos(theta));
+    var vz0Ms = v0 * Math.sin(theta);
+
+    // For normal touch and high-arc lob, compute exact launch speed v0(theta) needed to land at (D, zCatch) at the lofted angle
+    if (loft === 'lob' || loft === 'normal') {
+      var targetTheta = loft === 'lob'
+        ? Math.min(0.92, Math.max(thetaLow + 0.36, 0.62))
+        : Math.min(0.68, Math.max(thetaLow + 0.12, 0.24));
+      var denom = 2 * Math.cos(targetTheta) * Math.cos(targetTheta) * (D * Math.tan(targetTheta) - dz);
+      if (denom > 0.05) {
+        var vReq = Math.sqrt((g * D * D) / denom);
+        theta = targetTheta;
+        vxMs = Math.max(4, vReq * Math.cos(theta));
+        vz0Ms = vReq * Math.sin(theta);
+      }
+    }
+    var flight = D / vxMs;
+    vz0Ms = (dz + 0.5 * g * flight * flight) / flight;
+    var apexT = Math.max(0, Math.min(flight, vz0Ms / g));
+    var apexM = z0 + vz0Ms * apexT - 0.5 * g * apexT * apexT;
+
+    function zAt(t) {
+      var tt = Math.max(0, Math.min(flight, Number(t) || 0));
+      return z0 + vz0Ms * tt - 0.5 * g * tt * tt;
+    }
+
+    var profile = [];
+    for (var pi = 0; pi <= 20; pi++) {
+      var frac = pi / 20;
+      var tp = frac * flight;
+      profile.push({
+        f: frac,
+        t: Math.round(tp * 1000) / 1000,
+        distYd: Math.round(throwYd * frac * 100) / 100,
+        zM: Math.round(zAt(tp) * 100) / 100
+      });
+    }
+
+    function evalInterception(defenders, release, offense, pocket) {
+      var thrown = { release: release, catchT: release + flight, spot: spot };
+      var intercepted = false;
+      var bestThreat = null;
+      var defs = Array.isArray(defenders) ? defenders : [];
+      for (var si = 3; si <= 18; si++) {
+        var frac = si / 20;
+        var tAir = frac * flight;
+        var bx = qb.x + (spot.x - qb.x) * frac;
+        var by = qb.y + (spot.y - qb.y) * frac;
+        var bz = zAt(tAir);
+        var clearanceM = bz - jumpReachM;
+        for (var di = 0; di < defs.length; di++) {
+          var def = defs[di];
+          if (plDefenderMode(def, offense) === 'rush') continue;
+          var dPos = plDefenderAt(def, release + tAir, offense, thrown, pocket);
+          var horizYd = Math.hypot(dPos.x - bx, dPos.y - by);
+          var canReach = horizYd <= intRadiusYd && bz <= jumpReachM;
+          var threat = {
+            defenderId: def.id,
+            defenderRole: def.role,
+            frac: Math.round(frac * 100) / 100,
+            distYd: Math.round(throwYd * frac * 100) / 100,
+            horizYd: Math.round(horizYd * 100) / 100,
+            ballHeightM: Math.round(bz * 100) / 100,
+            jumpReachM: jumpReachM,
+            clearanceM: Math.round(clearanceM * 100) / 100,
+            intercepted: canReach
+          };
+          if (canReach && !intercepted) {
+            intercepted = true;
+            bestThreat = threat;
+          } else if (!intercepted && (!bestThreat || horizYd < bestThreat.horizYd)) {
+            bestThreat = threat;
+          }
+        }
+      }
+      return {
+        intercepted: intercepted,
+        jumpReachM: jumpReachM,
+        threat: bestThreat,
+        clearanceAtMidM: Math.round((zAt(flight * 0.5) - jumpReachM) * 100) / 100
+      };
+    }
+
+    return {
+      loft: loft,
+      throwYd: Math.round(throwYd * 100) / 100,
+      throwM: Math.round(D * 100) / 100,
+      launchSpeedMs: Math.round(Math.hypot(vxMs, vz0Ms) * 100) / 100,
+      launchAngleDeg: Math.round(Math.atan2(vz0Ms, vxMs) * (180 / Math.PI) * 10) / 10,
+      vxMs: Math.round(vxMs * 100) / 100,
+      vz0Ms: Math.round(vz0Ms * 100) / 100,
+      flight: flight,
+      z0M: z0,
+      zCatchM: zCatch,
+      apexM: Math.round(apexM * 100) / 100,
+      apexT: Math.round(apexT * 1000) / 1000,
+      jumpReachM: jumpReachM,
+      zAt: zAt,
+      profile: profile,
+      evalInterception: evalInterception
+    };
+  }
+
   // Where an offensive player is `t` seconds after the snap.
   function plPlayerAt(p, t, delay) {
     if (!p.route || p.route.length < 2) return { x: p.x, y: p.y };
@@ -2140,18 +2435,23 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     if (gap < 0.001) return hold;
     return { x: hold.x + (thrown.spot.x - hold.x) * (run / gap), y: hold.y + (thrown.spot.y - hold.y) * (run / gap) };
   }
-  // One receiver's read: both races, in numbers.
-  function plReadFor(rcv, offense, defenders, losX, pocket) {
+  // One receiver's read: both races, in numbers (plus full exponential sprint kinematics & 3D parabolic ballistics).
+  function plReadFor(rcv, offense, defenders, losX, pocket, opts) {
+    var o = opts || {};
+    var useKinematics = !!(o.kinematics || o.physicsMode === 'kinematics');
     var qb = offense.filter(function(p) { return p.id === 'QB'; })[0] || { x: losX - 5, y: FIELD_WIDTH / 2 };
     var routeYd = plRouteLength(rcv.route);
     var speed = plSpeedOf(rcv);
-    var routeT = routeYd / speed;
+    var kin = plSprintKinematics(rcv.route, speed, o);
     var spot = rcv.route[rcv.route.length - 1];
     var throwYd = plDist(qb, spot);
-    var flight = throwYd / PL_MODEL.BALL_SPEED;
+    var bal = plParabolicBallistics(qb, spot, o);
+    var routeT = useKinematics ? kin.routeT : (routeYd / speed);
+    var flight = useKinematics ? bal.flight : (throwYd / PL_MODEL.BALL_SPEED);
     var release = Math.max(PL_MODEL.SNAP_TO_THROW, routeT - flight);
     var catchT = release + flight;
     var thrown = { release: release, catchT: catchT, spot: spot };
+    var interception = bal.evalInterception(defenders, release, offense, pocket);
     var nearest = null;
     defenders.forEach(function(def) {
       var mode = plDefenderMode(def, offense);
@@ -2168,10 +2468,15 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     });
     var sacked = release > pocket + 1e-9;
     var gapYd = nearest ? nearest.gap : Infinity;
+    var airIntercepted = useKinematics && !!interception.intercepted;
     return {
       id: rcv.id, role: rcv.role, speed: speed, routeYd: routeYd, routeT: routeT, spot: { x: spot.x, y: spot.y },
       throwYd: throwYd, flight: flight, release: release, catchT: catchT, pocket: pocket, sacked: sacked,
-      gapYd: gapYd, nearest: nearest, open: !sacked && gapYd >= PL_MODEL.OPEN_YD,
+      gapYd: gapYd, nearest: nearest, open: !sacked && !airIntercepted && gapYd >= PL_MODEL.OPEN_YD,
+      intercepted: airIntercepted,
+      kinematics: kin,
+      ballistics: bal,
+      interception: interception,
       // A catch in the end zone gains the yards to the goal line, no more.
       yards: Math.round(Math.min(spot.x, FIELD_LENGTH - END_ZONE_DEPTH) - losX)
     };
@@ -2247,11 +2552,12 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     var pocket = plPocketTime(coverage.id);
     var isRun = !!play.run;
     var reads;
+    var useKinematics = !!(opts.kinematics || opts.physicsMode === 'kinematics');
     if (isRun) {
       var rb = offense.filter(function(p) { return p.id === 'RB'; })[0];
       reads = (rb && rb.route && rb.route.length > 1) ? [plRunRead(rb, offense, defenders, losX, pocket)] : [];
     } else {
-      reads = plEligible(offense).map(function(r) { return plReadFor(r, offense, defenders, losX, pocket); });
+      reads = plEligible(offense).map(function(r) { return plReadFor(r, offense, defenders, losX, pocket, opts); });
     }
     // Best first: open before covered, then more yards, then a bigger gap.
     reads.sort(function(a, b) {
@@ -2279,7 +2585,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       };
     }
     return {
-      playId: play.id, coverageId: coverage.id, losX: losX, isRun: isRun, pocket: pocket,
+      playId: play.id, coverageId: coverage.id, losX: losX, isRun: isRun, pocket: pocket, kinematics: useKinematics,
       offense: offense, defenders: defenders, reads: reads, best: best, targetId: targetId, read: read, outcome: outcome
     };
   }
@@ -2290,9 +2596,15 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     var thrown = (read && !read.sacked && t >= read.release) ? { release: read.release, catchT: read.catchT, spot: read.spot } : null;
     var cap = read ? (read.sacked ? sim.pocket : read.catchT) : Infinity;
     var tt = Math.min(t, cap);
+    var readsById = null;
+    if (sim.kinematics && Array.isArray(sim.reads)) {
+      readsById = {};
+      sim.reads.forEach(function(r) { readsById[r.id] = r; });
+    }
     var offense = sim.offense.map(function(p) {
       var at;
       if (read && read.run && p.id === read.id) at = plPointAlong(p.route, Math.min(read.routeYd, Math.max(0, tt - PL_MODEL.HANDOFF) * read.speed));
+      else if (readsById && readsById[p.id] && readsById[p.id].kinematics) at = readsById[p.id].kinematics.pointAt(Math.max(0, tt - (p.runDelay || 0)));
       else at = plPlayerAt(p, tt);
       return { id: p.id, role: p.role, x: at.x, y: at.y };
     });
@@ -2311,11 +2623,12 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     var ball = null;
     if (read && read.run) {
       var carrier = offense.filter(function(p) { return p.id === read.id; })[0];
-      if (tt >= PL_MODEL.HANDOFF && carrier) ball = { x: carrier.x, y: carrier.y, held: true };
+      if (tt >= PL_MODEL.HANDOFF && carrier) ball = { x: carrier.x, y: carrier.y, held: true, zM: 1.1 };
     } else if (thrown) {
       var qb = sim.offense.filter(function(p) { return p.id === 'QB'; })[0];
       var f = Math.max(0, Math.min(1, (tt - read.release) / Math.max(0.001, read.flight)));
-      ball = { x: qb.x + (read.spot.x - qb.x) * f, y: qb.y + (read.spot.y - qb.y) * f, f: f, held: false };
+      var zM = (read.ballistics && typeof read.ballistics.zAt === 'function') ? read.ballistics.zAt(f * read.ballistics.flight) : PL_PHYSICS.RELEASE_Z_M;
+      ball = { x: qb.x + (read.spot.x - qb.x) * f, y: qb.y + (read.spot.y - qb.y) * f, f: f, held: false, zM: zM };
     }
     return { t: tt, offense: offense, defenders: defenders, ball: ball };
   }
@@ -2867,6 +3180,9 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
   // What the tool exports for tests: the same functions the screen uses.
   window.StemLab.PlayLabModel = {
     constants: PL_MODEL,
+    physics: PL_PHYSICS,
+    sprintKinematics: plSprintKinematics,
+    parabolicBallistics: plParabolicBallistics,
     plays: PLAYS,
     coverages: COVERAGES,
     simulate: plSimulate,
@@ -2883,6 +3199,160 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     drills: function() { return PLAYLAB_DRILLS; },
     soccer: function() { return { formations: SOCCER_FORMATIONS, concepts: SOCCER_CONCEPTS, shapes: SOCCER_SHAPES, moves: SOCCER_MOVES, constants: PL_SOCCER, move: plSoccerMove, frameAt: plSoccerFrameAt, grade: plSoccerGrade, camera: plSoccerCamera, pitchMap: plPitchMap, defense: plSoccerDefense, offsideLine: plSoccerLine, computeXG: computeXG, drills: PLAYLAB_SOCCER_DRILLS }; }
   };
+  if (typeof window !== 'undefined') window.__alloPlayLabPhysics = { constants: PL_PHYSICS, sprintKinematics: plSprintKinematics, parabolicBallistics: plParabolicBallistics };
+
+  // Live HiDPI Canvas2D Pass-Arc Elevation Profile & Route Sprint Acceleration Telemetry Widget
+  function PlTelemetryCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var read = props.read;
+    var loft = props.loft || 'normal';
+    var canvasRef = React.useRef(null);
+    var bal = React.useMemo(function() {
+      if (!read || !read.ballistics) return null;
+      if (loft === read.ballistics.loft) return read.ballistics;
+      var qb = props.qb || { x: (props.losX || 35) - 5, y: FIELD_WIDTH / 2 };
+      return plParabolicBallistics(qb, read.spot, { loft: loft });
+    }, [read, loft, props.qb, props.losX]);
+    var inter = React.useMemo(function() {
+      if (!bal || !read) return null;
+      if (loft === read.ballistics.loft && read.interception) return read.interception;
+      return bal.evalInterception(props.defenders || [], read.release, props.offense || [], props.pocket || 3.5);
+    }, [bal, read, loft, props.defenders, props.offense, props.pocket]);
+
+    React.useEffect(function() {
+      var cv = canvasRef.current;
+      if (!cv || typeof cv.getContext !== 'function' || !read || !bal || !read.kinematics) return undefined;
+      var c2 = null;
+      try { c2 = cv.getContext('2d'); } catch (e) { return undefined; }
+      if (!c2) return undefined;
+
+      function drawTelemetry() {
+        var cssW = Math.max(280, Math.round(cv.clientWidth || cv.offsetWidth || 560));
+        var cssH = 148;
+        var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+        var bw = Math.round(cssW * dpr), bh = Math.round(cssH * dpr);
+        if (cv.width !== bw || cv.height !== bh) {
+          cv.width = bw; cv.height = bh;
+          cv.style.height = cssH + 'px';
+        }
+        if (typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        c2.fillStyle = '#0b1220';
+        c2.fillRect(0, 0, cssW, cssH);
+        var halfW = Math.floor(cssW * 0.52);
+
+        // Left chart: 3D Parabolic Pass-Arc Elevation z(x) & Defender Jump-Reach Line
+        var pL = 34, pR = halfW - 14, pT = 24, pB = cssH - 22;
+        var maxZ = Math.max(5.5, bal.apexM + 0.8);
+        var mapX = function(f) { return pL + f * (pR - pL); };
+        var mapZ = function(z) { return pB - (Math.max(0, z) / maxZ) * (pB - pT); };
+
+        c2.strokeStyle = 'rgba(148,163,184,0.22)'; c2.lineWidth = 1;
+        c2.beginPath(); c2.moveTo(pL, pB); c2.lineTo(pR, pB); c2.moveTo(pL, pT); c2.lineTo(pL, pB); c2.stroke();
+        // Defender jump-reach horizontal reference line (2.95 m)
+        var yJump = mapZ(bal.jumpReachM);
+        c2.save();
+        if (typeof c2.setLineDash === 'function') c2.setLineDash([4, 3]);
+        c2.strokeStyle = '#fb7185'; c2.lineWidth = 1.4;
+        c2.beginPath(); c2.moveTo(pL, yJump); c2.lineTo(pR, yJump); c2.stroke();
+        c2.restore();
+        // Parabolic pass curve z(t) = z0 + vz0*t - 0.5*g*t^2
+        c2.strokeStyle = '#38bdf8'; c2.lineWidth = 2.4;
+        c2.beginPath();
+        bal.profile.forEach(function(pt, idx) {
+          var px = mapX(pt.f), py = mapZ(pt.zM);
+          if (idx === 0) c2.moveTo(px, py); else c2.lineTo(px, py);
+        });
+        c2.stroke();
+        // Defender threat marker on arc
+        if (inter && inter.threat) {
+          var tx = mapX(inter.threat.frac);
+          c2.strokeStyle = inter.intercepted ? '#ef4444' : '#facc15';
+          c2.lineWidth = 2;
+          c2.beginPath(); c2.moveTo(tx, pB); c2.lineTo(tx, yJump); c2.stroke();
+          c2.fillStyle = inter.intercepted ? '#ef4444' : '#34d399';
+          c2.beginPath(); c2.arc(tx, mapZ(inter.threat.ballHeightM), 4, 0, Math.PI * 2); c2.fill();
+        }
+        c2.fillStyle = '#e2e8f0'; c2.font = 'bold 11px monospace'; c2.textAlign = 'left';
+        c2.fillText('PASS ARC z(t) · apex ' + bal.apexM.toFixed(1) + 'm · ' + bal.launchAngleDeg + '\u00B0', 8, 14);
+        c2.fillStyle = '#fda4af'; c2.font = '10px monospace';
+        c2.fillText('Jump ' + bal.jumpReachM.toFixed(1) + 'm', pL + 4, Math.max(pT + 10, yJump - 4));
+
+        // Right chart: Receiver Exponential Sprint Acceleration & Cornering Cuts v(t)
+        var rL = halfW + 26, rR = cssW - 12;
+        var kin = read.kinematics;
+        var maxT = Math.max(0.5, kin.routeT);
+        var maxV = Math.max(read.speed * 1.12, 9);
+        var mapT = function(t) { return rL + (t / maxT) * (rR - rL); };
+        var mapV = function(v) { return pB - (Math.max(0, v) / maxV) * (pB - pT); };
+
+        c2.strokeStyle = 'rgba(148,163,184,0.22)'; c2.lineWidth = 1;
+        c2.beginPath(); c2.moveTo(rL, pB); c2.lineTo(rR, pB); c2.moveTo(rL, pT); c2.lineTo(rL, pB); c2.stroke();
+        // v_max asymptote line
+        c2.save();
+        if (typeof c2.setLineDash === 'function') c2.setLineDash([4, 3]);
+        c2.strokeStyle = '#94a3b8'; c2.lineWidth = 1;
+        c2.beginPath(); c2.moveTo(rL, mapV(read.speed)); c2.lineTo(rR, mapV(read.speed)); c2.stroke();
+        c2.restore();
+        // v(t) curve
+        c2.strokeStyle = '#4ade80'; c2.lineWidth = 2.4;
+        c2.beginPath();
+        kin.samples.forEach(function(sp, idx) {
+          var sx = mapT(sp.t), sy = mapV(sp.speedYd);
+          if (idx === 0) c2.moveTo(sx, sy); else c2.lineTo(sx, sy);
+        });
+        c2.stroke();
+        c2.fillStyle = '#e2e8f0'; c2.font = 'bold 11px monospace'; c2.textAlign = 'left';
+        c2.fillText('SPRINT v(t) · ' + kin.routeT.toFixed(2) + 's (' + kin.cuts.length + ' cut' + (kin.cuts.length === 1 ? '' : 's') + ')', halfW + 10, 14);
+        c2.fillStyle = '#94a3b8'; c2.font = '10px monospace';
+        c2.fillText('0s', rL, cssH - 6);
+        c2.textAlign = 'right';
+        c2.fillText(kin.routeT.toFixed(2) + 's', rR, cssH - 6);
+      }
+
+      drawTelemetry();
+      var ro = null;
+      if (typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') {
+        try { ro = new window.ResizeObserver(drawTelemetry); ro.observe(cv); } catch (e) { ro = null; }
+      }
+      return function() { if (ro) { try { ro.disconnect(); } catch (e) {} } };
+    }, [read, bal, inter]);
+
+    if (!read || !bal || !read.kinematics) return null;
+    return h('div', { 'data-playlab-physics-telemetry': 'true', style: { marginTop: 10, padding: 10, borderRadius: 10, border: '1px solid rgba(56,189,248,0.35)', background: 'rgba(15,23,42,0.85)' } },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 6 } },
+        h('span', { id: 'playlab-telemetry-title', style: { fontSize: 12, fontWeight: 800, color: '#e2e8f0' } }, '3D Pass Ballistics & Sprint Kinematics (' + (PL_SHORT[read.id] || read.id) + ')'),
+        h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' }, role: 'group', 'aria-labelledby': 'playlab-telemetry-title' },
+          [['bullet', 'Bullet'], ['normal', 'Normal'], ['lob', 'Touch Lob']].map(function(item) {
+            var active = loft === item[0];
+            return h('button', {
+              key: item[0],
+              type: 'button',
+              'aria-pressed': active,
+              'data-playlab-loft': item[0],
+              onClick: function() { if (props.onLoftChange) props.onLoftChange(item[0]); },
+              style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', border: '1px solid ' + (active ? '#38bdf8' : '#475569'), background: active ? '#0369a1' : '#1e293b', color: '#f8fafc' }
+            }, item[1]);
+          })
+        )
+      ),
+      h('canvas', {
+        ref: canvasRef,
+        'data-playlab-telemetry-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': 'playlab-telemetry-title playlab-telemetry-note',
+        style: { width: '100%', height: '148px', display: 'block', borderRadius: 8 }
+      }),
+      h('p', { id: 'playlab-telemetry-note', className: 'playlab-note', style: { marginTop: 6, marginBottom: 0 } },
+        'Parabolic flight: ' + bal.flight.toFixed(2) + ' s (' + bal.launchSpeedMs.toFixed(1) + ' m/s @ ' + bal.launchAngleDeg + '\u00B0, apex ' + bal.apexM.toFixed(1) + ' m). ' +
+        (inter && inter.intercepted
+          ? ('Undercut alert: ' + inter.threat.defenderId + ' can reach ' + inter.threat.ballHeightM.toFixed(2) + ' m (\u2264 ' + bal.jumpReachM.toFixed(2) + ' m jump reach) — try Touch Lob!')
+          : ('Clears defender jump reach (' + bal.jumpReachM.toFixed(2) + ' m) by ' + (inter ? (inter.clearanceAtMidM >= 0 ? '+' : '') + inter.clearanceAtMidM.toFixed(2) : '0.00') + ' m at mid-flight. ')) +
+        ' Sprint acceleration (\u03C4=' + read.kinematics.tau + 's, \u03BC=' + read.kinematics.mu + '): ' + read.kinematics.routeT.toFixed(2) + ' s vs flat-speed ' + read.kinematics.baselineT.toFixed(2) + ' s.'
+      )
+    );
+  }
 
   // One plain sentence per play and per defense, for students who do not follow the
   // sport. Each one describes what THIS model draws (tests/playlab_model.test.js checks
@@ -3102,6 +3572,135 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     }
     return '';
   }
+
+  var PLAYLAB_STUDY_CFG = {
+    attr: 'data-playlab-3d', rot: { x: 34, y: -14 }, fov: 32, fitSlack: 1.16,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.68); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var soc = !!m.isSoccer;
+      var L = soc ? 105 : 120, W = soc ? 68 : 53.33;
+      var sx = soc ? 5.2 / L : 5.4 / L;
+      var sz = soc ? 3.3 / W : 2.55 / W;
+      var fx = function (x) { return (x - L / 2) * sx; };
+      var fz = function (y) { return (y - W / 2) * sz; };
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x07131d, hc ? 0 : 0x0a2e1f);
+      shade(0, -0.55, 0, 6.2, 3.8, 0.5);
+      // Turf surface + alternating mowing stripes
+      var turfW = L * sx, turfD = W * sz;
+      var deck = new T.Mesh(new T.BoxGeometry(turfW + 0.24, 0.14, turfD + 0.24), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.9 }));
+      deck.position.set(0, -0.07, 0); S.model.add(deck);
+      var stripes = soc ? 10 : 12;
+      for (var si = 0; si < stripes; si++) {
+        var sw = turfW / stripes;
+        var isEz = !soc && (si === 0 || si === stripes - 1);
+        var sCol = hc ? 0x080808 : (isEz ? (si === 0 ? 0x1e3a8a : 0x7f1d1d) : (si % 2 ? 0x0f5132 : 0x14532d));
+        var st = new T.Mesh(new T.BoxGeometry(sw - 0.004, 0.02, turfD), new T.MeshStandardMaterial({ color: sCol, roughness: 0.82 }));
+        st.position.set(-turfW / 2 + (si + 0.5) * sw, 0.01, 0); S.model.add(st);
+      }
+      var lineMat = new T.LineBasicMaterial({ color: hc ? 0xffff00 : 0xe2e8f0 });
+      var lPts = [];
+      var addSeg = function (x1, z1, x2, z2, y) { lPts.push(new T.Vector3(x1, y || 0.026, z1), new T.Vector3(x2, y || 0.026, z2)); };
+      // Perimeter
+      addSeg(-turfW / 2, -turfD / 2, turfW / 2, -turfD / 2);
+      addSeg(-turfW / 2, turfD / 2, turfW / 2, turfD / 2);
+      addSeg(-turfW / 2, -turfD / 2, -turfW / 2, turfD / 2);
+      addSeg(turfW / 2, -turfD / 2, turfW / 2, turfD / 2);
+      if (soc) {
+        addSeg(0, -turfD / 2, 0, turfD / 2);
+        // Penalty boxes
+        var pbX = 16.5 * sx, pbZ = 20.16 * sz;
+        addSeg(-turfW / 2 + pbX, -pbZ, -turfW / 2 + pbX, pbZ);
+        addSeg(-turfW / 2, -pbZ, -turfW / 2 + pbX, -pbZ);
+        addSeg(-turfW / 2, pbZ, -turfW / 2 + pbX, pbZ);
+        addSeg(turfW / 2 - pbX, -pbZ, turfW / 2 - pbX, pbZ);
+        addSeg(turfW / 2, -pbZ, turfW / 2 - pbX, -pbZ);
+        addSeg(turfW / 2, pbZ, turfW / 2 - pbX, pbZ);
+        // Center circle
+        var cc = new T.Mesh(new T.RingGeometry(9.15 * sz - 0.02, 9.15 * sz + 0.02, 36), new T.MeshBasicMaterial({ color: hc ? 0xffff00 : 0xe2e8f0, side: T.DoubleSide }));
+        cc.rotation.x = Math.PI / 2; cc.position.y = 0.028; S.model.add(cc);
+        // 3D Goal frames (posts + crossbars)
+        var gMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf8fafc, roughness: 0.3 });
+        var gz = 3.66 * sz, gh = 0.28;
+        [-turfW / 2, turfW / 2].forEach(function (gx) {
+          [-gz, gz].forEach(function (z) {
+            var post = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, gh, 8), gMat);
+            post.position.set(gx, gh / 2 + 0.02, z); S.model.add(post);
+          });
+          var bar = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, gz * 2, 8), gMat);
+          bar.rotation.x = Math.PI / 2; bar.position.set(gx, gh + 0.02, 0); S.model.add(bar);
+        });
+        if (m.offsideX != null) {
+          var ox = fx(m.offsideX);
+          var offWall = new T.Mesh(new T.BoxGeometry(0.025, 0.16, turfD), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0xfbbf24, transparent: true, opacity: hc ? 0.65 : 0.38 }));
+          offWall.position.set(ox, 0.1, 0); S.model.add(offWall);
+        }
+      } else {
+        for (var yd = 10; yd <= 110; yd += 10) addSeg(fx(yd), -turfD / 2, fx(yd), turfD / 2);
+        if (m.losX != null) {
+          var lx = fx(m.losX);
+          var losB = new T.Mesh(new T.BoxGeometry(0.032, 0.024, turfD), new T.MeshBasicMaterial({ color: hc ? 0x00ffff : 0x38bdf8 }));
+          losB.position.set(lx, 0.03, 0); S.model.add(losB);
+          var fdX = fx(Math.min(110, m.losX + 10));
+          var fdB = new T.Mesh(new T.BoxGeometry(0.032, 0.024, turfD), new T.MeshBasicMaterial({ color: hc ? 0xffff00 : 0xfbbf24 }));
+          fdB.position.set(fdX, 0.03, 0); S.model.add(fdB);
+        }
+      }
+      S.model.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(lPts), lineMat));
+      var cOff = hc ? 0x00ffff : 0x38bdf8;
+      var cDef = hc ? 0xff4dff : 0xfb7185;
+      var cRt = hc ? 0x00ff00 : 0xfbbf24;
+      var mOff = new T.MeshStandardMaterial({ color: cOff, emissive: cOff, emissiveIntensity: hc ? 0.25 : 0.12, roughness: 0.4 });
+      var mDef = new T.MeshStandardMaterial({ color: cDef, emissive: cDef, emissiveIntensity: hc ? 0.25 : 0.12, roughness: 0.4 });
+      var mBall = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfde047, emissive: hc ? 0xffff00 : 0xf59e0b, emissiveIntensity: 0.55, roughness: 0.25 });
+      var mRt = new T.MeshStandardMaterial({ color: cRt, emissive: cRt, emissiveIntensity: hc ? 0.45 : 0.28, roughness: 0.3 });
+      var addPawn = function (p, mat, isTgt) {
+        if (!p || !isFinite(p.x) || !isFinite(p.y)) return;
+        var px = fx(p.x), pz = fz(p.y);
+        var body = new T.Mesh(new T.CylinderGeometry(0.082, 0.098, 0.22, 14), mat);
+        body.position.set(px, 0.13, pz); S.model.add(body);
+        var head = new T.Mesh(new T.SphereGeometry(0.068, 12, 10), mat);
+        head.position.set(px, 0.29, pz); S.model.add(head);
+        if (isTgt) {
+          var ring = new T.Mesh(new T.TorusGeometry(0.145, 0.022, 8, 24), mBall);
+          ring.rotation.x = Math.PI / 2; ring.position.set(px, 0.04, pz); S.model.add(ring);
+        }
+      };
+      (m.off || []).forEach(function (p) {
+        addPawn(p, mOff, p.id === m.tgtId);
+        if (!soc && p.route && p.route.length > 1) {
+          var pts = p.route.filter(function (pt) { return pt && isFinite(pt.x) && isFinite(pt.y); }).map(function (pt) { return new T.Vector3(fx(pt.x), 0.11, fz(pt.y)); });
+          if (pts.length > 1) {
+            var rCurve = new T.CatmullRomCurve3(pts);
+            S.model.add(new T.Mesh(new T.TubeGeometry(rCurve, Math.max(12, pts.length * 6), 0.028, 8, false), p.id === m.tgtId ? mBall : mRt));
+          }
+        }
+      });
+      (m.def || []).forEach(function (p) { addPawn(p, mDef, false); });
+      if (m.ball && isFinite(m.ball.x) && isFinite(m.ball.y)) {
+        var bOrb = new T.Mesh(new T.SphereGeometry(0.062, 14, 12), mBall);
+        bOrb.position.set(fx(m.ball.x), 0.12, fz(m.ball.y)); S.model.add(bOrb);
+      }
+      if (m.arc && m.arc.from && m.arc.to) {
+        var a0 = new T.Vector3(fx(m.arc.from.x), 0.22, fz(m.arc.from.y));
+        var a2 = new T.Vector3(fx(m.arc.to.x), 0.22, fz(m.arc.to.y));
+        var a1 = new T.Vector3((a0.x + a2.x) / 2, 0.85, (a0.z + a2.z) / 2);
+        S.model.add(new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(a0, a1, a2), 24, 0.024, 8, false), mBall));
+      }
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl && m.title) {
+        var tl = mkLbl(T, m.title, { pos: [0, 0.62, -turfD / 2 - 0.18], color: '#f8fafc', border: hc ? '#ffff00' : '#38bdf8', height: 0.23, hc: hc });
+        if (tl) S.model.add(tl);
+      }
+      S.target.set(0, 0.12, -0.02);
+      S.fitPts = [
+        new T.Vector3(-(turfW / 2 + 0.25), -0.15, -(turfD / 2 + 0.35)),
+        new T.Vector3(turfW / 2 + 0.25, -0.15, turfD / 2 + 0.28),
+        new T.Vector3(-(turfW / 2 + 0.25), 0.88, turfD / 2 + 0.28),
+        new T.Vector3(turfW / 2 + 0.25, 0.88, -(turfD / 2 + 0.35))
+      ];
+    }
+  };
 
   window.StemLab.registerTool('playlab', {
     icon: '🏈',
@@ -3364,6 +3963,17 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       }, []);
       // First-completion celebration state.
       var _plCeleb = React.useState(null);
+      var _plCvdState = React.useState(false);
+      var plCvdSafe = _plCvdState[0];
+      var setPlCvdSafe = _plCvdState[1];
+      var PL_CVD = {
+        hazard: '#D55E00',      // Okabe-Ito Vermilion (defenders / rushers / hazards)
+        hazardStroke: '#FED7AA',
+        goal: '#009E73',        // Okabe-Ito Bluish Green (open target / goal zone)
+        collectible: '#E69F00', // Okabe-Ito Orange (ball / routes / collectibles)
+        player: '#0072B2',      // Okabe-Ito Blue (offense / player sprite)
+        sky: '#56B4E9'          // Okabe-Ito Sky Blue (secondary highlight)
+      };
       var plCeleb = _plCeleb[0];
       var setPlCeleb = _plCeleb[1];
       // Mirror persistent slice to window slot + localStorage.
@@ -4582,15 +5192,29 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           };
           if (prefersReduced) { resolveSoccerRun(); return; }
           var sStart = performance.now();
-          var sRaf;
+          var sRaf = 0, sDisposed = false;
+          function sResume() {
+            if (sDisposed || (typeof document !== 'undefined' && document.hidden)) return;
+            if (!sRaf) sRaf = requestAnimationFrame(sStep);
+          }
           function sStep() {
+            if (sDisposed) return;
+            if (typeof document !== 'undefined' && document.hidden) {
+              sRaf = 0;
+              document.addEventListener('visibilitychange', sResume, { once: true });
+              return;
+            }
             var sElapsed = (performance.now() - sStart) / 1000;
             if (sElapsed >= SOCCER_TOTAL) { resolveSoccerRun(); return; }
             patchPlayLab({ runT: sElapsed });
             sRaf = requestAnimationFrame(sStep);
           }
           sRaf = requestAnimationFrame(sStep);
-          return function() { if (sRaf) cancelAnimationFrame(sRaf); };
+          return function() {
+            sDisposed = true;
+            if (sRaf) cancelAnimationFrame(sRaf);
+            if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', sResume);
+          };
         }
 
         // ── Football branch ──
@@ -4599,8 +5223,18 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           return;
         }
         var start = performance.now();
-        var raf;
+        var raf = 0, fDisposed = false;
+        function fResume() {
+          if (fDisposed || (typeof document !== 'undefined' && document.hidden)) return;
+          if (!raf) raf = requestAnimationFrame(step);
+        }
         function step() {
+          if (fDisposed) return;
+          if (typeof document !== 'undefined' && document.hidden) {
+            raf = 0;
+            document.addEventListener('visibilitychange', fResume, { once: true });
+            return;
+          }
           var elapsed = (performance.now() - start) / 1000;
           if (elapsed >= TOTAL_DURATION) {
             resolveFootballRun();
@@ -4612,7 +5246,11 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           raf = requestAnimationFrame(step);
         }
         raf = requestAnimationFrame(step);
-        return function() { if (raf) cancelAnimationFrame(raf); };
+        return function() {
+          fDisposed = true;
+          if (raf) cancelAnimationFrame(raf);
+          if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', fResume);
+        };
       }, [d.runActive]);
 
       // ── Drag-to-place player editing ──
@@ -4756,7 +5394,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       // frame so all draw calls operate in CSS px (no math changes).
       // Idempotent: only re-allocates when DPR or logical dims change.
       function _plSetupHiDPI(canvas, logicalW, logicalH) {
-        var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+        var dpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
         if (canvas._plDpr === dpr && canvas._plLogicalW === logicalW && canvas._plLogicalH === logicalH) return;
         canvas.width = Math.round(logicalW * dpr);
         canvas.height = Math.round(logicalH * dpr);
@@ -5099,23 +5737,42 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           }
           canvas._plLayout = { labels: fbLabels, tokens: fbTokens };
           // Defenders: red squares (zone / man) and small dark squares (rushers).
+          // In Colorblind-Safe Sprite & HUD Palette mode, hazards render as Okabe-Ito Vermilion (#D55E00) triangles/diamonds.
           frame.defenders.forEach(function(D) {
             var dx0 = map.px(D.y), dy0 = map.py(D.x);
             if (D.mode === 'rush') {
-              gfx.fillStyle = plIsContrast ? '#000000' : '#7f1d1d';
-              gfx.strokeStyle = plIsContrast ? '#ff5555' : '#fca5a5';
-              gfx.lineWidth = 1.4;
-              gfx.fillRect(dx0 - 5.5, dy0 - 5.5, 11, 11);
-              gfx.strokeRect(dx0 - 5.5, dy0 - 5.5, 11, 11);
+              gfx.fillStyle = plIsContrast ? '#000000' : (plCvdSafe ? PL_CVD.hazard : '#7f1d1d');
+              gfx.strokeStyle = plIsContrast ? '#ff5555' : (plCvdSafe ? PL_CVD.hazardStroke : '#fca5a5');
+              gfx.lineWidth = 1.6;
+              if (plCvdSafe) {
+                gfx.beginPath();
+                gfx.moveTo(dx0, dy0 - 7);
+                gfx.lineTo(dx0 + 7, dy0 + 6);
+                gfx.lineTo(dx0 - 7, dy0 + 6);
+                gfx.closePath();
+                gfx.fill(); gfx.stroke();
+              } else {
+                gfx.fillRect(dx0 - 5.5, dy0 - 5.5, 11, 11);
+                gfx.strokeRect(dx0 - 5.5, dy0 - 5.5, 11, 11);
+              }
               return;
             }
             var hw = R - 1;
-            if (!plIsContrast) { gfx.fillStyle = 'rgba(2,6,23,0.4)'; gfx.fillRect(dx0 - hw + 2, dy0 - hw + 3, hw * 2, hw * 2); }
-            _plRoundRectPath(dx0 - hw, dy0 - hw, hw * 2, hw * 2, 4);
-            gfx.fillStyle = plIsContrast ? '#000000' : '#dc2626';
+            if (!plIsContrast && !plCvdSafe) { gfx.fillStyle = 'rgba(2,6,23,0.4)'; gfx.fillRect(dx0 - hw + 2, dy0 - hw + 3, hw * 2, hw * 2); }
+            if (plCvdSafe) {
+              gfx.beginPath();
+              gfx.moveTo(dx0, dy0 - hw - 2);
+              gfx.lineTo(dx0 + hw + 2, dy0);
+              gfx.lineTo(dx0, dy0 + hw + 2);
+              gfx.lineTo(dx0 - hw - 2, dy0);
+              gfx.closePath();
+            } else {
+              _plRoundRectPath(dx0 - hw, dy0 - hw, hw * 2, hw * 2, 4);
+            }
+            gfx.fillStyle = plIsContrast ? '#000000' : (plCvdSafe ? PL_CVD.hazard : '#dc2626');
             gfx.fill();
-            gfx.strokeStyle = plIsContrast ? '#ff5555' : '#fecaca';
-            gfx.lineWidth = 1.5;
+            gfx.strokeStyle = plIsContrast ? '#ff5555' : (plCvdSafe ? PL_CVD.hazardStroke : '#fecaca');
+            gfx.lineWidth = plCvdSafe ? 2 : 1.5;
             gfx.stroke();
             gfx.fillStyle = '#ffffff';
             gfx.font = 'bold 12px system-ui'; gfx.textAlign = 'center'; gfx.textBaseline = 'middle';
@@ -5140,25 +5797,31 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             for (var ri = 0; ri < sim.reads.length; ri++) if (sim.reads[ri].id === p.id) rd = sim.reads[ri];
             // After the play: green ring = was open, on every receiver (the film room).
             if (revealed && d.showOpen && rd && rd.open && !d.runActive) {
-              gfx.strokeStyle = plIsContrast ? '#00ff00' : '#4ade80';
+              gfx.strokeStyle = plIsContrast ? '#00ff00' : (plCvdSafe ? PL_CVD.goal : '#4ade80');
               gfx.lineWidth = 3;
               gfx.beginPath(); gfx.arc(ox0, oy0, R + 6, 0, Math.PI * 2); gfx.stroke();
+              if (plCvdSafe) {
+                gfx.fillStyle = PL_CVD.goal;
+                gfx.font = 'bold 11px system-ui';
+                gfx.fillText('\u2605', ox0 + R + 5, oy0 - R - 2);
+              }
             }
             if (isTarget) {
-              gfx.strokeStyle = plIsContrast ? '#ffff00' : '#fde047';
+              gfx.strokeStyle = plIsContrast ? '#ffff00' : (plCvdSafe ? PL_CVD.collectible : '#fde047');
               gfx.lineWidth = 3;
               gfx.beginPath(); gfx.arc(ox0, oy0, R + 3, 0, Math.PI * 2); gfx.stroke();
             }
             if (p.id === pickedPlayerId && !d.runActive) {
               gfx.save();
-              gfx.strokeStyle = '#facc15'; gfx.lineWidth = 2.5;
+              gfx.strokeStyle = plCvdSafe ? PL_CVD.sky : '#facc15'; gfx.lineWidth = 2.5;
               if (typeof gfx.setLineDash === 'function') gfx.setLineDash([4, 3]);
               gfx.beginPath(); gfx.arc(ox0, oy0, R + 8, 0, Math.PI * 2); gfx.stroke();
               gfx.restore();
             }
-            var fill = p.role === 'QB' ? '#fbbf24' : p.role === 'RB' ? '#fb923c' : '#f8fafc';
-            var hi = p.role === 'QB' ? '#fef9c3' : p.role === 'RB' ? '#fed7aa' : '#ffffff';
-            _plDrawActorToken(ox0, oy0, R, plIsContrast ? '#ffffff' : fill, plIsContrast ? '#ffffff' : hi, '#0f172a', PL_CODE[p.id] || p.id, '#0f172a', 12);
+            var fill = plCvdSafe ? (p.role === 'QB' ? PL_CVD.collectible : p.role === 'RB' ? PL_CVD.sky : PL_CVD.player) : (p.role === 'QB' ? '#fbbf24' : p.role === 'RB' ? '#fb923c' : '#f8fafc');
+            var hi = plCvdSafe ? '#ffffff' : (p.role === 'QB' ? '#fef9c3' : p.role === 'RB' ? '#fed7aa' : '#ffffff');
+            var tokenInk = plCvdSafe && p.role !== 'QB' && p.role !== 'RB' ? '#ffffff' : '#0f172a';
+            _plDrawActorToken(ox0, oy0, R, plIsContrast ? '#ffffff' : fill, plIsContrast ? '#ffffff' : hi, '#0f172a', PL_CODE[p.id] || p.id, tokenInk, 12);
           });
           // The ball
           if (frame.ball) {
@@ -5625,7 +6288,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       }, [play.id, coverage.id, safeLosX, d.showZones, d.showRoutes, d.showOpen,
           d.customPositions, d.runActive, d.runT, d.runOutcome, d.targetId, d.revealSig,
           d.sport, d.formationId, d.conceptId, d.shapeId, d.showXG, d.soccerOptId,
-          d.down, d.drillStats, pickedPlayerId, canvasSize.w, canvasSize.h, plReducedLive, ctx.isContrast, mysteryHidden]);
+          d.down, d.drillStats, pickedPlayerId, canvasSize.w, canvasSize.h, plReducedLive, ctx.isContrast, mysteryHidden, plCvdSafe]);
 
       // ── UI ──
       function playLabChoiceButtonStyle(sel, opts) {
@@ -5729,7 +6392,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
         )
       ) : null;
 
-      return h('div', { className: 'playlab-root', style: { background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 12, color: 'var(--allo-stem-text, #f1f5f9)', maxWidth: 1100, margin: '0 auto' } },
+      return h('div', { className: 'playlab-root', 'data-playlab-cvd-active': plCvdSafe ? '1' : '0', style: { background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 12, color: 'var(--allo-stem-text, #f1f5f9)', maxWidth: 1100, margin: '0 auto' } },
         // Scenario intro card — pops when a one-click teaching demo loads.
         // Surfaces the scenario's `teach` paragraph + discussion questions
         // before the play runs (previously hover-only on the chip).
@@ -5748,6 +6411,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                    padding: 16 }
         },
           h('div', {
+            tabIndex: 0,
             style: { background: 'var(--allo-stem-canvas, #0f172a)', border: '2px solid var(--allo-stem-border, #334155)', borderRadius: 14,
                      maxWidth: 560, width: '100%', maxHeight: '85vh', overflow: 'auto',
                      padding: 20, boxShadow: '0 20px 60px rgba(0,0,0,0.6)' }
@@ -5810,12 +6474,12 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
         h('div', { className: 'playlab-hero-deck' + (isSoccer ? ' is-soccer' : ''), 'data-playlab-hero': 'true' },
           h('div', { className: 'playlab-hero-row' },
             h('div', { className: 'playlab-hero-main' },
-              ArrowLeft && h('button', {
+              ArrowLeft && (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 type: 'button',
                 onClick: function() { setStemLabTool && setStemLabTool(null); },
                 'data-pl-focusable': 'true', 'aria-label': __alloT('stem.playlab.back_to_stem_lab', 'Back to STEAM Lab'),
                 style: playLabSecondaryButtonStyle({ padding: '6px 10px', minHeight: 44 })
-              }, __alloT('stem.playlab.back', '← Back')),
+              }, __alloT('stem.playlab.back', '← Back'))) : null),
               h('svg', { width: 46, height: 46, viewBox: '0 0 64 64', style: { flexShrink: 0 }, 'aria-hidden': 'true', focusable: 'false' },
                 !ctx.isContrast && h('defs', null,
                   h('radialGradient', { id: 'pl-hero-emblem-bg', cx: '35%', cy: '30%', r: '72%' },
@@ -5865,8 +6529,42 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                 __alloT('stem.playlab.pill_explored', 'Studied'), ' ',
                 h('strong', null, String(Object.keys(d.playsViewed || {}).length) + '/' + PLAYS.length)),
               missionsOn && h('span', { className: 'playlab-telemetry-pill' },
-                '🎯 ', h('strong', null, __alloT('stem.playlab.pill_drill_active', 'Drill Active')))
+                '🎯 ', h('strong', null, __alloT('stem.playlab.pill_drill_active', 'Drill Active'))),
+              h('button', {
+                type: 'button',
+                'data-playlab-cvd': '1',
+                'aria-pressed': plCvdSafe ? 'true' : 'false',
+                onClick: function() {
+                  var nextCvd = !plCvdSafe;
+                  setPlCvdSafe(nextCvd);
+                  var msg = nextCvd
+                    ? __alloT('stem.playlab.cvd_on_sr', 'Colorblind-safe Okabe-Ito sprite and HUD palette enabled with shape cues for hazards, goals, and collectibles.')
+                    : __alloT('stem.playlab.cvd_off_sr', 'Standard sprite and HUD palette restored.');
+                  if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+                },
+                className: 'playlab-starter-chip',
+                style: plCvdSafe ? { background: '#0072B2', borderColor: '#56B4E9', color: '#ffffff' } : undefined
+              }, (plCvdSafe ? '\u2713 ' : '') + __alloT('stem.playlab.cvd_btn', 'Colorblind Sprite & HUD'))
             )
+          ),
+          plCvdSafe && h('div', {
+            'data-playlab-cvd-legend': '1',
+            role: 'note',
+            'aria-label': __alloT('stem.playlab.cvd_legend_aria', 'Colorblind-safe Okabe-Ito sprite and HUD shape cues'),
+            style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(148,163,184,0.3)' }
+          },
+            [
+              { id: 'hazard', label: '\u25B2\u25C6 Hazard / Defender', bg: '#D55E00', fg: '#ffffff' },
+              { id: 'goal', label: '\u2605 Goal / Open Target', bg: '#009E73', fg: '#ffffff' },
+              { id: 'collectible', label: '\u2B21 Collectible / Ball & Route', bg: '#E69F00', fg: '#0f172a' },
+              { id: 'player', label: '\u25CF Player / Offense', bg: '#0072B2', fg: '#ffffff' }
+            ].map(function(c) {
+              return h('span', {
+                key: c.id,
+                'data-playlab-cvd-cue': c.id,
+                style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 9px', borderRadius: 999, fontSize: 11, fontWeight: 800, background: c.bg, color: c.fg, border: '1px solid rgba(255,255,255,0.35)' }
+              }, c.label);
+            })
           )
         ),
         // ── Play Catalog summary band ──
@@ -6031,7 +6729,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                 type: 'button',
                 key: 'plsc-' + sc.id,
                 onClick: function() { applyPlayLabScenario(sc.id); },
-                'aria-label': sc.label + ' scenario: ' + plNote(sc.teach),
+                'aria-label': __alloT('stem.playlab.scenario_aria', '{label} scenario: {teach}').replace('{label}', sc.label).replace('{teach}', plNote(sc.teach)),
                 'data-pl-focusable': 'true',
                 title: plNote(sc.teach),
                 style: {
@@ -6054,9 +6752,9 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                     h('button', {
                       type: 'button',
                       onClick: function() { loadSavedPlay(sp); },
-                      'aria-label': sp.name + ' (custom scenario)',
+                      'aria-label': __alloT('stem.playlab.custom_scenario_aria', '{name} (custom scenario)').replace('{name}', sp.name),
                       'data-pl-focusable': 'true',
-                      title: 'Custom scenario: ' + sp.name + ' — saved ' + new Date(sp.createdAt).toLocaleDateString(),
+                      title: __alloT('stem.playlab.custom_scenario_title', 'Custom scenario: {name} — saved {date}').replace('{name}', sp.name).replace('{date}', new Date(sp.createdAt).toLocaleDateString()),
                       style: {
                         padding: '6px 11px', cursor: 'pointer',
                         border: '1px solid #a78bfa',
@@ -6068,7 +6766,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                     h('button', {
                       type: 'button',
                       onClick: function() { deleteSavedPlay(sp.id); },
-                      'aria-label': 'Delete custom scenario: ' + sp.name,
+                      'aria-label': __alloT('stem.playlab.delete_custom_scenario_aria', 'Delete custom scenario: {name}').replace('{name}', sp.name),
                       'data-pl-focusable': 'true',
                       title: __alloT('stem.playlab.delete_this_custom_scenario', 'Delete this custom scenario'),
                       style: {
@@ -6112,7 +6810,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                 type: 'button',
                 key: 'plsc-print',
                 onClick: printPlayLabActivitySheet,
-                'aria-label': 'Print activity sheet for ' + (isSoccer ? 'soccer' : 'football') + ' scenarios',
+                'aria-label': __alloT('stem.playlab.print_sheet_aria', 'Print activity sheet for {sport} scenarios').replace('{sport}', isSoccer ? __alloT('stem.playlab.sport_soccer', 'soccer') : __alloT('stem.playlab.sport_football', 'football')),
                 'data-pl-focusable': 'true',
                 title: __alloT('stem.playlab.open_a_printable_activity_sheet_with_a', 'Open a printable activity sheet with all scenarios + discussion questions'),
                 style: {
@@ -6197,7 +6895,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               return h('span', {
                 key: 'plbadge-' + b.id,
                 role: 'listitem',
-                'aria-label': b.label + (earned ? ' (earned)' : ' (locked)') + ': ' + b.hint,
+                'aria-label': __alloT('stem.playlab.badge_aria', '{label} ({state}): {hint}').replace('{label}', b.label).replace('{state}', earned ? __alloT('stem.playlab.badge_earned', 'earned') : __alloT('stem.playlab.badge_locked', 'locked')).replace('{hint}', b.hint),
                 title: b.hint,
                 style: {
                   padding: '5px 10px', borderRadius: 999,
@@ -6260,7 +6958,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             : ('📊 Matchup map — ' + Object.keys(d.scouted || {}).filter(function(k) { return k.indexOf('soccer|') !== 0; }).length + ' of ' + (PLAYS.length * COVERAGES.length) + ' matchups run. Run a play to fill in its square.')),
           h('div', {
             role: 'table',
-            'aria-label': 'Matchup grades — rows = ' + (isSoccer ? 'concepts' : 'plays') + ', columns = ' + (isSoccer ? 'shapes' : 'coverages'),
+            'aria-label': __alloT('stem.playlab.matchup_grades_aria', 'Matchup grades — rows = {rows}, columns = {cols}').replace('{rows}', isSoccer ? __alloT('stem.playlab.row_concepts', 'concepts') : __alloT('stem.playlab.row_plays', 'plays')).replace('{cols}', isSoccer ? __alloT('stem.playlab.col_shapes', 'shapes') : __alloT('stem.playlab.col_coverages', 'coverages')),
             style: { marginTop: 10, overflowX: 'auto' }
           },
             (function() {
@@ -6326,7 +7024,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                             loadCoverage(c.id);
                           }
                         },
-                        'aria-label': r.label + ' vs ' + c.label + (m ? ': ' + m.label : (known ? '' : ': not run yet')),
+                        'aria-label': m ? __alloT('stem.playlab.a11y_vs_result_aria', '{r} vs {c}: {m}').replace('{r}', function () { return r.label; }).replace('{c}', function () { return c.label; }).replace('{m}', function () { return m.label; }) : (known ? __alloT('stem.playlab.a11y_vs_plain_aria', '{r} vs {c}') : __alloT('stem.playlab.a11y_vs_not_run', '{r} vs {c}: not run yet')).replace('{r}', function () { return r.label; }).replace('{c}', function () { return c.label; }),
                         title: r.label + ' vs ' + c.label + (m ? ' — ' + m.label : (known ? '' : ' — not run yet')),
                         'data-pl-focusable': 'true',
                         style: {
@@ -6429,7 +7127,10 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               style: { position: 'relative' },
               'aria-labelledby': 'pl-live-field-heading'
             },
-              h('button', {
+              h('h3', { id: 'pl-live-field-heading', className: 'playlab-sr-only' },
+                isSoccer ? formationDef.label + ' - ' + concept.label : play.label + ' - ' + covName),
+            (function () {
+              var plFsBtn = h('button', {
                 type: 'button',
                 'data-allo-fs-btn': 'true',
                 'aria-pressed': 'false',
@@ -6437,46 +7138,68 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                 'data-fs-out': __alloT('stem.playlab.enter_fullscreen', 'View the play diagram fullscreen'),
                 'data-fs-in': __alloT('stem.playlab.exit_fullscreen', 'Exit fullscreen play diagram (Escape)'),
                 style: { position: 'absolute', top: 6, right: 6, zIndex: 20, width: 44, height: 44, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid ' + 'rgba(148,163,184,0.55)', color: '#e2e8f0', fontSize: 16, fontWeight: 700, cursor: 'pointer' }
-              }, h('span', { 'aria-hidden': 'true' }, '⛶')),
-              h('h3', { id: 'pl-live-field-heading', className: 'playlab-sr-only' },
-                isSoccer ? formationDef.label + ' - ' + concept.label : play.label + ' - ' + covName),
-              h('canvas', {
-                            ref: canvasRef,
-              // The 2:1 CSS aspect ratio reserves space before HiDPI setup.
-              // The effect sets the internal 720x360 drawing buffer only.
-              role: 'img', tabIndex: 0, 'data-pl-focusable': 'true',
-              'data-playlab-canvas': 'true',
-              className: 'playlab-field-canvas' + (isSoccer ? ' is-soccer' : ''),
-              'aria-label': isSoccer
-                ? ('Soccer pitch, ' + formationDef.label + ', ' + concept.label + ' against ' + soccerShape.label + '. The ball is with ' + soccerMove.passer.id + '.'
-                  + (soccerMove.offsideOn ? ' Their offside line is ' + Math.round(PITCH_LENGTH - soccerMove.line) + ' m from their goal.' : ' No offside on this restart.')
-                  + (soccerMove.read ? ' Your pass: ' + soccerMove.read.runnerId + ', ' + plSoccerOptWord(concept.id, soccerMove.read.id) + '.' : ' Pick a pass below the pitch.')
-                  + (soccerLive ? ' ' + plSoccerVerdict(soccerLive) : ''))
-                : ('Football field, ' + play.label + ' against ' + covName
-                  // Mystery defense: what the picture shows, in words (not the answer it leads to).
-                  + (mysteryHidden ? '. ' + mysteryPictureText : '')
-                  + (sim.read && !sim.isRun ? '. Throwing to ' + plWho(sim.read.id) : '')
-                  + (liveOutcome ? '. ' + plVerdictText(liveOutcome) : '')
-                  + '. ' + __alloT('stem.playlab.canvas_move_hint', 'Click and drag a player to reposition them, or tap a player and then tap the field.')
-                  + (pickedPlayerId ? ' ' + plWithPlayer(__alloT('stem.playlab.canvas_picked_up', 'Picked up: {player}.'), pickedPlayerId) : '')),
-              onMouseDown: handleMouseDown,
-              onMouseMove: handleMouseMove,
-              onMouseUp: handleMouseUp,
-              onMouseLeave: function(e) { handleMouseUp(e, true); },
-              // Touch parity: repositioning populates customPositions (and completes
-              // 2 of the 4 football drills), and the pilot device is a touchscreen
-              // Chromebook. Mirror the mouse handlers (drag, or tap-then-tap),
-              // forwarding the single-touch point through the same clientX/Y math.
-              // touchAction:'none' (below) already declares this a non-scroll surface,
-              // so preventDefault won't fight a scroll the page wasn't doing here.
-              // (React listens for touchstart / touchmove passively, so preventDefault there
-              // only logged a console error on every tap. touch-action:none already stops the
-              // scroll; touchend below still cancels the ghost mouse events.)
-              onTouchStart: function(e) { if (e.touches && e.touches[0]) { handleMouseDown({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY }); } },
-              onTouchMove: function(e) { if (e.touches && e.touches[0]) { handleMouseMove({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY }); } },
-              onTouchEnd: function(e) { e.preventDefault(); handleMouseUp(); },
-              onTouchCancel: function() { handleMouseUp(null, true); }
-              }),
+              }, h('span', { 'aria-hidden': 'true' }, '⛶'));
+              var plCanvasEl = h('canvas', {
+                ref: canvasRef,
+                role: 'img', tabIndex: 0, 'data-pl-focusable': 'true',
+                'data-playlab-canvas': 'true',
+                className: 'playlab-field-canvas' + (isSoccer ? ' is-soccer' : ''),
+                'aria-label': isSoccer
+                  ? ('Soccer pitch, ' + formationDef.label + ', ' + concept.label + ' against ' + soccerShape.label + '. The ball is with ' + soccerMove.passer.id + '.'
+                    + (soccerMove.offsideOn ? ' Their offside line is ' + Math.round(PITCH_LENGTH - soccerMove.line) + ' m from their goal.' : ' No offside on this restart.')
+                    + (soccerMove.read ? ' Your pass: ' + soccerMove.read.runnerId + ', ' + plSoccerOptWord(concept.id, soccerMove.read.id) + '.' : ' Pick a pass below the pitch.')
+                    + (soccerLive ? ' ' + plSoccerVerdict(soccerLive) : ''))
+                  : ('Football field, ' + play.label + ' against ' + covName
+                    + (mysteryHidden ? '. ' + mysteryPictureText : '')
+                    + (sim.read && !sim.isRun ? '. Throwing to ' + plWho(sim.read.id) : '')
+                    + (liveOutcome ? '. ' + plVerdictText(liveOutcome) : '')
+                    + '. ' + __alloT('stem.playlab.canvas_move_hint', 'Click and drag a player to reposition them, or tap a player and then tap the field.')
+                    + (pickedPlayerId ? ' ' + plWithPlayer(__alloT('stem.playlab.canvas_picked_up', 'Picked up: {player}.'), pickedPlayerId) : '')),
+                onMouseDown: handleMouseDown,
+                onMouseMove: handleMouseMove,
+                onMouseUp: handleMouseUp,
+                onMouseLeave: function(e) { handleMouseUp(e, true); },
+                onTouchStart: function(e) { if (e.touches && e.touches[0]) { handleMouseDown({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY }); } },
+                onTouchMove: function(e) { if (e.touches && e.touches[0]) { handleMouseMove({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY }); } },
+                onTouchEnd: function(e) { e.preventDefault(); handleMouseUp(); },
+                onTouchCancel: function() { handleMouseUp(null, true); }
+              });
+              if (!window.StemLab || !window.StemLab.StudyStage) return h(React.Fragment, null, plFsBtn, plCanvasEl);
+              var hcPl = !!ctx.isContrast;
+              var offList = (formation || []).map(function (p) { return { id: p.id, x: p.x, y: p.y, route: !isSoccer && Array.isArray(p.route) ? p.route : null }; });
+              var defList = (defenders || []).map(function (p) { return { x: p.x, y: p.y }; });
+              var qbOrP = isSoccer ? soccerMove.passer : (offList.filter(function (p) { return p.id === 'QB'; })[0] || offList[0] || null);
+              var tgtId = isSoccer ? (soccerMove.read ? soccerMove.read.runnerId : null) : (sim.read ? sim.read.id : openReceiverId);
+              var tgtObj = tgtId ? (offList.filter(function (p) { return p.id === tgtId; })[0] || null) : null;
+              var plArc = (qbOrP && tgtObj && tgtObj.id !== qbOrP.id) ? { from: { x: qbOrP.x, y: qbOrP.y }, to: { x: tgtObj.x, y: tgtObj.y } } : null;
+              var plTitle = isSoccer ? (formationDef.label + ' · ' + concept.label) : (play.label + ' vs ' + covName);
+              var plSig = [isSoccer ? 'S' : 'F', plTitle, offList.map(function (p) { return p.id + ':' + Math.round(p.x) + ',' + Math.round(p.y); }).join('|'), defList.map(function (p) { return Math.round(p.x) + ',' + Math.round(p.y); }).join('|'), tgtId || '', hcPl ? 1 : 0].join(';');
+              var plModel = {
+                sig: plSig, hc: hcPl, isSoccer: isSoccer, title: plTitle,
+                losX: isSoccer ? null : safeLosX, offsideX: (isSoccer && soccerMove.offsideOn) ? soccerMove.line : null,
+                off: offList, def: defList, tgtId: tgtId, ball: qbOrP ? { x: qbOrP.x, y: qbOrP.y } : null, arc: plArc
+              };
+              var plCap = '3D tactical ' + (isSoccer ? 'pitch' : 'field') + ' · ' + plTitle + ' (drag to orbit).';
+              var plLeg = [
+                { color: hcPl ? '#00ffff' : '#38bdf8', label: __alloT('stem.playlab.study_leg_off', 'Offense / attack') },
+                { color: hcPl ? '#ff4dff' : '#fb7185', label: __alloT('stem.playlab.study_leg_def', 'Defense') },
+                { color: hcPl ? '#00ff00' : '#fbbf24', label: __alloT('stem.playlab.study_leg_route', 'Routes / pass'), line: true },
+                { color: hcPl ? '#ffff00' : '#fde047', label: __alloT('stem.playlab.study_leg_ball', 'Target / ball') }
+              ];
+              var pl2d = h('div', { style: { position: 'relative', width: '100%' } }, plFsBtn, plCanvasEl);
+              return h('div', { style: { width: '100%', minWidth: 0 } },
+                h(window.StemLab.StudyStage, {
+                  React: React, t: __alloT, name: 'playlab', compareColumns: 420,
+                  cfg: PLAYLAB_STUDY_CFG, height: 'clamp(220px,29vw,320px)', contrast: hcPl,
+                  editorLabel: __alloT('stem.playlab.study_2d', '2D diagram'),
+                  title: __alloT('stem.playlab.study_views', 'Field diagram views'),
+                  views: [
+                    { label: __alloT('stem.playlab.study_3d', '3D field'), description: plCap, caption: plCap, legend: plLeg, model: plModel },
+                    { label: __alloT('stem.playlab.study_compare', 'Compare'), paired: true, description: plCap, caption: plCap, legend: plLeg, model: plModel }
+                  ]
+                }, pl2d)
+              );
+            })(),
               (!isSoccer && pickedPlayerId) ? h('div', { 'data-playlab-picked': pickedPlayerId, className: 'playlab-chip-row', style: { marginTop: 6, alignItems: 'center' } },
                 h('span', { className: 'playlab-chip' }, plWithPlayer(__alloT('stem.playlab.picked_up_chip', 'Picked up {player}: tap the field to place'), pickedPlayerId)),
                 h('button', { type: 'button', 'data-pl-focusable': 'true', onClick: function() { setPickedPlayerId(null); plAnnounce(plWithPlayer(__alloT('stem.playlab.sr_player_put_down', '{player} put down.'), pickedPlayerId)); },
@@ -6575,6 +7298,9 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               // Key under the picture (HTML, so it is real text: readable, translatable,
               // and never smaller than 12 px on a phone).
               h('div', { className: 'playlab-stage-legend', 'aria-label': __alloT('stem.playlab.stage_legend_aria', 'Field diagram key') },
+                h('details', { 'data-playlab-stage-legend': 'true', style: { width: '100%' } },
+                  h('summary', { style: { cursor: 'pointer', fontWeight: 800, listStylePosition: 'inside' } }, __alloT('stem.playlab.stage_legend_aria', 'Field diagram key')),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 14px', marginTop: 8 } },
                 isSoccer ? h('span', { className: 'playlab-legend-item' },
                   h('svg', { width: 20, height: 12, viewBox: '0 0 20 12', 'aria-hidden': 'true', focusable: 'false' },
                     h('line', { x1: 2, y1: 6, x2: 14, y2: 6, stroke: '#fbbf24', strokeWidth: 2.2, strokeLinecap: 'round' }),
@@ -6624,6 +7350,8 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                   __alloT('stem.playlab.s_leg_xg', 'xG: under 0.05, 0.05 to 0.10, 0.10 to 0.25, over 0.25')) : null,
                 isSoccer ? h('span', { className: 'playlab-legend-item', style: { marginLeft: 'auto' } },
                   plFill(__alloT('stem.playlab.s_leg_scale', 'Their goal is at the top. Showing the last {m} m of a 105 m pitch.'), { m: Math.round(PITCH_LENGTH - plSoccerCamera(soccerMove).x0) })) : null
+                  )
+                )
               )
             ),
 
@@ -6724,7 +7452,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                             return h('button', {
                               type: 'button', key: 'ssug-' + c.id, 'data-pl-focusable': 'true',
                               onClick: function() { setSoccerSetup({ conceptId: c.id }, 'Move: ' + c.label + '.'); },
-                              'aria-label': 'Try ' + c.label + ' instead',
+                              'aria-label': __alloT('stem.playlab.a11y_try_instead_aria', 'Try {label} instead').replace('{label}', function () { return c.label; }),
                               className: 'playlab-goal-btn'
                             }, (c.icon || '') + ' ' + c.label);
                           })) : null)
@@ -6846,6 +7574,17 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                             h('td', null, (r.run || r.sacked || !isFinite(r.gapYd)) ? '—' : (plNum(r.gapYd) + ' yd')),
                             h('td', null, result));
                         }))),
+                      !sim.isRun && sim.read ? h(PlTelemetryCanvas, {
+                        React: React,
+                        read: sim.read,
+                        loft: d.passLoft || 'normal',
+                        onLoftChange: function(nextLoft) { upd('passLoft', nextLoft); },
+                        qb: sim.offense.filter(function(p) { return p.id === 'QB'; })[0],
+                        offense: sim.offense,
+                        defenders: sim.defenders,
+                        losX: sim.losX,
+                        pocket: sim.pocket
+                      }) : null,
                       !sim.isRun ? h('p', { className: 'playlab-note' }, plFill(__alloT('stem.playlab.film_speeds', 'Speeds in this model: receivers {wr} yards each second, the ball {ball}, a defender running at the ball {def} (after a {react} s reaction).'),
                         { wr: PL_MODEL.SPEED.WR, ball: PL_MODEL.BALL_SPEED, def: PL_MODEL.DEF_SPEED, react: plNum(PL_MODEL.REACT) })) : null,
                       matchup ? h('p', { className: 'playlab-note', 'data-playlab-matchup': matchup.grade },
@@ -6858,7 +7597,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                           return h('button', {
                             type: 'button', key: 'sug-' + s.id, 'data-pl-focusable': 'true',
                             onClick: function() { loadPlay(s.id); },
-                            'aria-label': 'Try ' + s.label + ' instead',
+                            'aria-label': __alloT('stem.playlab.a11y_try_instead_aria', 'Try {label} instead').replace('{label}', function () { return s.label; }),
                             className: 'playlab-goal-btn'
                           }, (s.icon || '') + ' ' + s.label);
                         })) : null)
@@ -7168,28 +7907,32 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             role: 'group',
             'aria-label': __alloT('stem.playlab.starter_matchups_aria', 'Starter tactical matchups')
           },
-            h('span', { className: 'playlab-starter-label' }, __alloT('stem.playlab.starter_matchups_label', 'Quick Matchups:')),
-            starters.map(function(st) {
-              var active = isSoccer
-                ? (d.formationId === st.formationId && d.conceptId === st.conceptId && d.shapeId === st.shapeId)
-                : (d.playId === st.playId && d.coverageId === st.coverageId);
-              return h('button', {
-                key: st.id,
-                type: 'button',
-                className: 'playlab-starter-chip',
-                disabled: !!d.runActive,
-                'aria-pressed': active ? 'true' : 'false',
-                'data-pl-focusable': 'true',
-                onClick: function() {
-                  if (isSoccer) {
-                    setSoccerSetup({ formationId: st.formationId, conceptId: st.conceptId, shapeId: st.shapeId, customPositions: {} }, 'Loaded soccer matchup: ' + st.label);
-                  } else {
-                    loadPlay(st.playId);
-                    loadCoverage(st.coverageId);
-                  }
-                }
-              }, st.label);
-            })
+            h('details', { 'data-playlab-quick-matchups': 'true', style: { width: '100%' } },
+              h('summary', { className: 'playlab-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.playlab.starter_matchups_label', 'Quick Matchups:') + ' (' + starters.length + ')'),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
+                starters.map(function(st) {
+                  var active = isSoccer
+                    ? (d.formationId === st.formationId && d.conceptId === st.conceptId && d.shapeId === st.shapeId)
+                    : (d.playId === st.playId && d.coverageId === st.coverageId);
+                  return h('button', {
+                    key: st.id,
+                    type: 'button',
+                    className: 'playlab-starter-chip',
+                    disabled: !!d.runActive,
+                    'aria-pressed': active ? 'true' : 'false',
+                    'data-pl-focusable': 'true',
+                    onClick: function() {
+                      if (isSoccer) {
+                        setSoccerSetup({ formationId: st.formationId, conceptId: st.conceptId, shapeId: st.shapeId, customPositions: {} }, 'Loaded soccer matchup: ' + st.label);
+                      } else {
+                        loadPlay(st.playId);
+                        loadCoverage(st.coverageId);
+                      }
+                    }
+                  }, st.label);
+                })
+              )
+            )
           );
         })(),
 

@@ -30,6 +30,8 @@
     'spainish': 'Spanish (Latin America)',
     'español': 'Spanish (Latin America)',
     'espanol': 'Spanish (Latin America)',
+    'español (latinoamérica)': 'Spanish (Latin America)',
+    'español (españa)': 'Spanish (Castilian)',
     'castellano': 'Spanish (Castilian)',
     'castilian': 'Spanish (Castilian)',
     'spanish (spain)': 'Spanish (Castilian)',
@@ -42,6 +44,7 @@
     'french': 'French',
     'francais': 'French',
     'français': 'French',
+    'français (canada)': 'French (Canadian)',
     'french canadian': 'French (Canadian)',
     'canadian french': 'French (Canadian)',
     'quebecois': 'French (Canadian)',
@@ -64,6 +67,7 @@
     'mandarin chinese': 'Chinese (Simplified)',
     '中文': 'Chinese (Simplified)',
     '普通话': 'Chinese (Simplified)',
+    '简体中文': 'Chinese (Simplified)',
     'simplified chinese': 'Chinese (Simplified)',
     'traditional chinese': 'Chinese (Traditional)',
     '繁體中文': 'Chinese (Traditional)',
@@ -121,9 +125,11 @@
     'acholi': 'Acholi',
     'acoli': 'Acholi',
     'lwo': 'Acholi',
+    'leb acholi': 'Acholi',
 
     // West Africa
     'yoruba': 'Yoruba',
+    'yorùbá': 'Yoruba',
     'igbo': 'Igbo',
     'hausa': 'Hausa',
     'fulani': 'Fulani',
@@ -154,6 +160,7 @@
     'pakhto': 'Pashto',
     'پښتو': 'Pashto',
     'dari': 'Dari',
+    'دری': 'Dari',
     'persian dari': 'Dari',
     'farsi': 'Farsi',
     'persian': 'Farsi',
@@ -174,9 +181,13 @@
     'telugu': 'Telugu',
     'తెలుగు': 'Telugu',
     'malayalam': 'Malayalam',
+    'മലയാളം': 'Malayalam',
     'kannada': 'Kannada',
+    'ಕನ್ನಡ': 'Kannada',
     'marathi': 'Marathi',
+    'मराठी': 'Marathi',
     'gujarati': 'Gujarati',
+    'ગુજરાતી': 'Gujarati',
     'sinhala': 'Sinhala',
     'sinhalese': 'Sinhala',
     'nepali': 'Nepali',
@@ -201,12 +212,15 @@
     'khmer': 'Khmer',
     'cambodian': 'Khmer',
     'ខ្មែរ': 'Khmer',
+    'ភាសាខ្មែរ': 'Khmer',
     'burmese': 'Burmese',
     'myanmar': 'Burmese',
     'မြန်မာ': 'Burmese',
     'karen': 'Karen',
     'sgaw karen': 'Karen',
+    'ကညီကျိာ်': 'Karen',
     'hmong': 'Hmong',
+    'hmoob': 'Hmong',
     'mong': 'Hmong',
     'tagalog': 'Tagalog',
     'filipino': 'Tagalog',
@@ -367,9 +381,11 @@
     'falam chin': 'Chin (Falam)',
     'falam': 'Chin (Falam)',
     'laizo': 'Chin (Falam)',
+    'laiholh (falam)': 'Chin (Falam)',
     'chin (falam)': 'Chin (Falam)',
     'matu': 'Chin (Matu)',
     'hakha chin': 'Chin (Hakha)',
+    'laiholh (hakha)': 'Chin (Hakha)',
     'zomi': 'Zomi',
 
     // Pacific
@@ -384,6 +400,7 @@
     'māori': 'Maori',
     'chamorro': 'Chamorro',
     'marshallese': 'Marshallese',
+    'kajin ṃajeḷ': 'Marshallese',
 
     // Sign languages (text descriptions, since UI strings)
     'asl': 'American Sign Language (ASL)',
@@ -407,7 +424,7 @@
     return _stripControl(s).slice(0, 160).toLowerCase().replace(/[()]/g, '').replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
   }
   function _normalize(s) {
-    return _stripControl(s).slice(0, 160).toLowerCase().trim().replace(/[\s\-_]+/g, ' ').replace(/[^\p{L}\p{N}\s]/gu, '');
+    return _stripControl(s).slice(0, 160).toLowerCase().trim().replace(/[\s\-_]+/g, ' ').replace(/[^\p{L}\p{M}\p{N}\s]/gu, '');
   }
   const NORM_ALIASES = Object.create(null);
   Object.keys(ALIASES).forEach((k) => {
@@ -463,7 +480,8 @@
     const pending = (async () => {
       const URLS = [
         'https://alloflow-cdn.pages.dev/lang/manifest.json',
-        'https://raw.githubusercontent.com/Apomera/AlloFlow/main/lang/manifest.json'
+        'https://raw.githubusercontent.com/Apomera/AlloFlow/main/lang/manifest.json',
+        './lang/manifest.json'
       ];
       for (const u of URLS) {
         if (_isRemoteManifestBlocked()) return;

@@ -18,7 +18,7 @@ describe('Live Session presenter controls reuse existing capabilities', () => {
     expect(anti).toContain('<LiveSessionDockView');
     expect(dock).toContain('handleSetIsZenModeToTrue();');
     expect(dock).toContain("t('live_dock.focus_display') || 'Present to class'");
-    expect(anti).toContain('const handleSetIsZenModeToTrue = React.useCallback(() => setIsZenMode(true), []);');
+    expect(anti).toMatch(/const handleSetIsZenModeToTrue = React\.useCallback\(\(\) => setIsZenMode\(true\), \[(?:setIsZenMode)?\]\);/);
     expect(anti).toContain('onClick={handleSetIsZenModeToFalse}');
     expect(dock).not.toContain('requestFullscreen');
     expect(dock).not.toContain('webkitRequestFullscreen');

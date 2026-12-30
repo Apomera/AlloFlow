@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
@@ -152,9 +153,7 @@ describe('Phase R5 — Core Pipeline, Extraction, Fix Loop & Workspace UI', () =
   it('5. fixLangSpans skips <math>/<svg>/<code>/<pre> and single Greek STEM variables while tagging Greek words', () => {
     const { ctx } = loadPipelineFactory();
     const fixersSrc = fs.readFileSync(path.join(ROOT, 'remediation_modules/pipeline/03_auditors_and_deterministic_fixers.js'), 'utf8');
-    const start = fixersSrc.indexOf('const fixLangSpans = (htmlContent) => {');
-    const end = fixersSrc.indexOf('\n  // ', start + 20);
-    const fn = vm.runInContext('(function(warnLog){ ' + fixersSrc.slice(start, end) + '; return fixLangSpans; })', ctx)(() => {});
+    const fn = vm.runInContext('(function(warnLog){ ' + sliceBetween(fixersSrc, 'const fixLangSpans = (htmlContent) => {', '\n  // ', { file: '03_auditors_and_deterministic_fixers.js' }) + '; return fixLangSpans; })', ctx)(() => {});
     const html = [
       '<html lang="en"><body>',
       '<p>Let angle θ (in radians) and constant π, the ratio of circumference to diameter.</p>',
@@ -176,9 +175,7 @@ describe('Phase R5 — Core Pipeline, Extraction, Fix Loop & Workspace UI', () =
   it('6. fixComplexTables does not clip row-0 rowspan > 1 cells into <thead>', () => {
     const { ctx } = loadPipelineFactory();
     const fixersSrc = fs.readFileSync(path.join(ROOT, 'remediation_modules/pipeline/03_auditors_and_deterministic_fixers.js'), 'utf8');
-    const start = fixersSrc.indexOf('const fixComplexTables = (htmlContent) => {');
-    const end = fixersSrc.indexOf('const fixLangSpans = (htmlContent) => {', start);
-    const fn = vm.runInContext('(function(warnLog){ ' + fixersSrc.slice(start, end) + '; return fixComplexTables; })', ctx)(() => {});
+    const fn = vm.runInContext('(function(warnLog){ ' + sliceBetween(fixersSrc, 'const fixComplexTables = (htmlContent) => {', 'const fixLangSpans = (htmlContent) => {', { file: '03_auditors_and_deterministic_fixers.js' }) + '; return fixComplexTables; })', ctx)(() => {});
     const html = '<!DOCTYPE html><html lang="en"><head><title>T</title></head><body><main><h1>T</h1><table><tr><td rowspan="2">Metric</td><td>Q1</td><td>Q2</td></tr><tr><td>10</td><td>20</td></tr><tr><td>Sales</td><td>100</td><td>200</td></tr></table></main></body></html>';
     const res = fn(html);
     expect(res.html).not.toContain('<thead>');

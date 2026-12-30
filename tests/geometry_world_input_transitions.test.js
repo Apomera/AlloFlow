@@ -51,7 +51,8 @@ function fixture() {
   const deps = {
     engine, canvas, _cvH: cv, _docH: doc, MOUSE_SENSITIVITY: .0018,
     resetTouchJoystick() {}, resetTouchLookFeedback() {}, updateTouchJoystick() {}, updateTouchLookFeedback() {},
-    setViewPreset() {}, setGuidedTourStep() {}, setGuidedTourActive() {}, announceToSR() {}, startAmbientWind() {}, upd() {},
+    setViewPreset() {}, setGuidedTourStep() {}, setGuidedTourActive() {}, setGuidedTourPaused() {},
+    geometryTourStops: () => [{ kind: 'whole', name: '', say: '', eye: { x: 1, y: 20, z: 1 }, look: { x: 9, y: 0, z: 9 } }], geometryTourFlight: () => null, announceToSR() {}, startAmbientWind() {}, upd() {},
     guidedTourSteps: ['Observe the structure'], __alloT: (_key, text) => text, __alloFill: text => text
   };
   new Function(...Object.keys(deps), body)(...Object.values(deps));

@@ -3105,7 +3105,7 @@ function _ensureConceptQuestSoloA11yCss() {
   const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
   const on = (ps, suf) => ps.map(p => SCOPES.map(sc => `${p} ${sc}${suf}`).join(', ')).join(', ');
   const rtOn = suf => SCOPES.map(sc => `${RT} ${sc}${suf}`).join(', ');
-  style.textContent = '[data-concept-quest-solo="true"] button,[data-concept-quest-solo="true"] a,[data-concept-quest-solo="true"] summary,[data-concept-quest-solo="true"] [role="button"],[data-concept-quest-solo="true"] input,[data-concept-quest-solo="true"] select,[data-concept-quest-solo="true"] textarea,[data-concept-quest-solo="true"] label,[data-concept-quest-solo-gm="true"] button,[data-concept-quest-solo-gm="true"] summary,[data-concept-quest-solo-gm="true"] input,[data-concept-quest-solo-gm="true"] select,[data-concept-quest-solo-gm="true"] textarea,[data-targeted-practice] button,[data-targeted-practice] input,[data-targeted-practice] select,[data-targeted-practice] textarea{touch-action:manipulation}' + '[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid #4f46e5 !important;outline-offset:2px !important}' + '@media (forced-colors: active){[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-concept-quest-solo="true"] [aria-pressed="true"],[data-concept-quest-solo-gm="true"] [aria-pressed="true"]{border-color:Highlight !important}[data-concept-quest-solo="true"] [role="progressbar"]>div{background-color:Highlight !important;forced-color-adjust:none}}' + '@media (prefers-reduced-motion: reduce){[data-concept-quest-solo="true"],[data-concept-quest-solo="true"] *,[data-concept-quest-solo-gm="true"],[data-concept-quest-solo-gm="true"] *,[data-targeted-practice],[data-targeted-practice] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' + '@media screen{' + `${rtOn('')}{background-color:var(--allo-rt-surface,#faf5eb) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` + `${rtOn(' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([role="progressbar"] *):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-amber-6"]):not([class*="bg-amber-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"])')}{background-color:var(--allo-rt-surface-raised,#fffdf8) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` + `${rtOn(' :where(h1,h2,h3,h4,p,span,label,li,strong,summary):not(.text-white)')}{color:var(--allo-rt-fg,#1f2937) !important}` + `${rtOn(' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea,button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]))')}{background-color:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important}` + `${on(DARK, '')}{background-color:#0f172a !important;background-image:none !important;color:#f1f5f9 !important;border-color:#475569 !important;color-scheme:dark}` + `${on(DARK, ' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([role="progressbar"] *):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"])')}{background-color:#1e293b !important;background-image:none !important;color:#f1f5f9 !important;border-color:#475569 !important}` + `${on(DARK, ' :where(h1,h2,h3,h4,p,span,label,li,strong,summary):not(.text-white)')}{color:#f1f5f9 !important}` + `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background-color:#020617 !important;color:#f8fafc !important;border-color:#64748b !important}` + `${on(DARK, ' :where(button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]))')}{background-color:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important}` + `${on(DARK, ' :is(button[class*="bg-indigo-6"],button[class*="bg-indigo-7"])')}{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important}` + `${on(DARK, ' :is(button[class*="bg-emerald-6"],button[class*="bg-emerald-7"])')}{background-color:#047857 !important;color:#ffffff !important;border-color:#34d399 !important}` + `${on(HC, '')}{background-color:#000000 !important;background-image:none !important;color:#ffffff !important;border:2px solid #ffff00 !important;color-scheme:dark}` + `${on(HC, ' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([role="progressbar"] *)')}{background-color:#000000 !important;background-image:none !important;color:#ffffff !important;border-color:#ffff00 !important}` + `${on(HC, ' :where(h1,h2,h3,h4,p,span,label,li,strong,summary)')}{color:#ffffff !important}` + `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background-color:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important}` + `${on(HC, ' button')}{background-color:#000000 !important;background-image:none !important;color:#ffff00 !important;border:2px solid #ffff00 !important}` + `${on(HC, ' button *')}{color:#ffff00 !important}` + `${on(HC, ' button[aria-pressed="true"]')}{box-shadow:inset 0 0 0 2px #ffff00 !important}` + `${on(HC, ' :focus-visible')}{outline:3px solid #ffff00 !important;outline-offset:2px !important}` + '}';
+  style.textContent = '[data-concept-quest-solo="true"] button,[data-concept-quest-solo="true"] a,[data-concept-quest-solo="true"] summary,[data-concept-quest-solo="true"] [role="button"],[data-concept-quest-solo="true"] input,[data-concept-quest-solo="true"] select,[data-concept-quest-solo="true"] textarea,[data-concept-quest-solo="true"] label,[data-concept-quest-solo-gm="true"] button,[data-concept-quest-solo-gm="true"] summary,[data-concept-quest-solo-gm="true"] input,[data-concept-quest-solo-gm="true"] select,[data-concept-quest-solo-gm="true"] textarea,[data-targeted-practice] button,[data-targeted-practice] input,[data-targeted-practice] select,[data-targeted-practice] textarea{touch-action:manipulation}' + '[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid #4f46e5 !important;outline-offset:2px !important}' + '@media (forced-colors: active){[data-concept-quest-solo="true"] :focus-visible,[data-concept-quest-solo-gm="true"] :focus-visible,[data-targeted-practice] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-concept-quest-solo="true"] [aria-pressed="true"],[data-concept-quest-solo-gm="true"] [aria-pressed="true"]{border-color:Highlight !important}[data-concept-quest-solo="true"] [role="progressbar"]>div{background-color:Highlight !important;forced-color-adjust:none}}' + '@media (prefers-reduced-motion: reduce){[data-concept-quest-solo="true"],[data-concept-quest-solo="true"] *,[data-concept-quest-solo-gm="true"],[data-concept-quest-solo-gm="true"] *,[data-targeted-practice],[data-targeted-practice] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' + '@media print{[data-concept-quest-solo="true"],[data-concept-quest-solo-gm="true"],[data-targeted-practice],div.fixed:has(>[data-concept-quest-solo="true"]){display:none !important}}' + '@media screen{' + `${rtOn('')}{background-color:var(--allo-rt-surface,#faf5eb) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` + `${rtOn(' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([role="progressbar"] *):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-amber-6"]):not([class*="bg-amber-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"])')}{background-color:var(--allo-rt-surface-raised,#fffdf8) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important}` + `${rtOn(' :where(h1,h2,h3,h4,p,span,label,li,strong,summary):not(.text-white)')}{color:var(--allo-rt-fg,#1f2937) !important}` + `${rtOn(' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea,button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]))')}{background-color:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8)) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#94a3b8) !important}` + `${on(DARK, '')}{background-color:#0f172a !important;background-image:none !important;color:#f1f5f9 !important;border-color:#475569 !important;color-scheme:dark}` + `${on(DARK, ' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([role="progressbar"] *):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"])')}{background-color:#1e293b !important;background-image:none !important;color:#f1f5f9 !important;border-color:#475569 !important}` + `${on(DARK, ' :where(h1,h2,h3,h4,p,span,label,li,strong,summary):not(.text-white)')}{color:#f1f5f9 !important}` + `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background-color:#020617 !important;color:#f8fafc !important;border-color:#64748b !important}` + `${on(DARK, ' :where(button:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]))')}{background-color:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important}` + `${on(DARK, ' :is(button[class*="bg-indigo-6"],button[class*="bg-indigo-7"])')}{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important}` + `${on(DARK, ' :is(button[class*="bg-emerald-6"],button[class*="bg-emerald-7"])')}{background-color:#047857 !important;color:#ffffff !important;border-color:#34d399 !important}` + `${on(HC, '')}{background-color:#000000 !important;background-image:none !important;color:#ffffff !important;border:2px solid #ffff00 !important;color-scheme:dark}` + `${on(HC, ' :where(div,section,article,aside,p,li,details):is([class*="bg-"],[style*="background"]):not([role="progressbar"] *)')}{background-color:#000000 !important;background-image:none !important;color:#ffffff !important;border-color:#ffff00 !important}` + `${on(HC, ' :where(h1,h2,h3,h4,p,span,label,li,strong,summary)')}{color:#ffffff !important}` + `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)')}{background-color:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important}` + `${on(HC, ' button')}{background-color:#000000 !important;background-image:none !important;color:#ffff00 !important;border:2px solid #ffff00 !important}` + `${on(HC, ' button *')}{color:#ffff00 !important}` + `${on(HC, ' button[aria-pressed="true"]')}{box-shadow:inset 0 0 0 2px #ffff00 !important}` + `${on(HC, ' :focus-visible')}{outline:3px solid #ffff00 !important;outline-offset:2px !important}` + '}';
   document.head.appendChild(style);
 }
 _ensureConceptQuestSoloA11yCss();
@@ -3353,6 +3353,8 @@ function ConceptQuestSolo({
   });
   const [confirmation, setConfirmation] = React.useState('');
   const [error, setError] = React.useState('');
+  const [turnFeedback, setTurnFeedback] = React.useState('');
+  const soloRootRef = React.useRef(null);
   const headingRef = React.useRef(null);
   const actionLock = React.useRef(false);
   const revision = React.useRef(null);
@@ -3608,6 +3610,151 @@ function ConceptQuestSolo({
     }
   }
   const canResolve = item && solo.grade(item, active?.response || {}).complete;
+  const hotkeyRef = React.useRef(null);
+  hotkeyRef.current = {
+    active,
+    quest,
+    currentRoom,
+    item,
+    terminal,
+    confirmation,
+    canResolve,
+    resolveTurn,
+    updateRun,
+    travel,
+    base,
+    tr
+  };
+  React.useEffect(() => {
+    if (!active?.recapOpen || !quest?.lastRound) return;
+    const lr = quest.lastRound;
+    const verdict = lr.gradable === false ? tr('solo_review_recorded', 'Self-review recorded.') : lr.correct ? tr('solo_correct', 'Correct. Your ability succeeded!') : lr.status === 'partially-correct' ? tr('solo_partly_correct', 'Partly correct. Review the answer guide before your next turn.') : tr('solo_incorrect', 'Review the concept and try another turn.');
+    const damageText = tr('solo_damage', 'You dealt {damage} damage and lost {incoming} health.', {
+      damage: lr.damage,
+      incoming: lr.incoming
+    });
+    const clearedText = lr.enemyDefeated ? lr.roomKind === 'boss' ? tr('solo_boss_cleared', 'Mastery Gate defeated!') : tr('solo_room_cleared', 'Encounter cleared! Concept sigil earned.') : '';
+    setTurnFeedback([verdict, damageText, clearedText].filter(Boolean).join(' '));
+  }, [active?.recapOpen, quest?.lastRound, quest?.turn]);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    const isTypingControl = el => {
+      if (!el || el.nodeType !== 1) return false;
+      const tag = String(el.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      return Boolean(el.isContentEditable || typeof el.getAttribute === 'function' && el.getAttribute('contenteditable') === 'true');
+    };
+    const onKeyDown = event => {
+      const st = hotkeyRef.current;
+      if (!st || !st.active || !st.quest || st.confirmation || st.terminal) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target && event.target.nodeType === 1 ? event.target : null;
+      const activeEl = typeof document !== 'undefined' && document.activeElement && document.activeElement.nodeType === 1 ? document.activeElement : null;
+      if (isTypingControl(target) || isTypingControl(activeEl)) return;
+      const key = String(event.key || '');
+      const lower = key.toLowerCase();
+      if ((key === '1' || key === '2' || key === '3' || key === '4') && !st.active.recapOpen && st.quest.phase === 'battle' && st.item && !st.item.selfReviewRequired) {
+        const idx = Number(key) - 1;
+        const type = st.item.type || 'mcq';
+        if (type === 'mcq' && Array.isArray(st.item.options) && idx < st.item.options.length) {
+          event.preventDefault();
+          st.updateRun({
+            response: {
+              ...(st.active.response || {}),
+              answerIndex: idx
+            }
+          });
+          setTurnFeedback(st.tr('solo_hotkey_choice', 'Selected choice {num}.', {
+            num: idx + 1
+          }));
+          return;
+        }
+        if (type === 'multi-select' && Array.isArray(st.item.options) && idx < st.item.options.length) {
+          event.preventDefault();
+          const prevList = Array.isArray(st.active.response?.selectedIndices) ? st.active.response.selectedIndices : [];
+          const has = prevList.includes(idx);
+          const nextList = has ? prevList.filter(v => v !== idx) : [...prevList, idx];
+          st.updateRun({
+            response: {
+              ...(st.active.response || {}),
+              selectedIndices: nextList
+            }
+          });
+          setTurnFeedback(has ? st.tr('solo_hotkey_unselected', 'Unselected choice {num}.', {
+            num: idx + 1
+          }) : st.tr('solo_hotkey_choice', 'Selected choice {num}.', {
+            num: idx + 1
+          }));
+          return;
+        }
+        if (type === 'answer-evidence') {
+          const ansOpts = st.item.answerOptions || st.item.options || [];
+          if (idx < ansOpts.length) {
+            event.preventDefault();
+            st.updateRun({
+              response: {
+                ...(st.active.response || {}),
+                answerIndex: idx
+              }
+            });
+            setTurnFeedback(st.tr('solo_hotkey_choice', 'Selected choice {num}.', {
+              num: idx + 1
+            }));
+            return;
+          }
+        }
+      }
+      if (lower === 'h' && !st.active.recapOpen && st.quest.phase === 'battle') {
+        const hintDetails = soloRootRef.current?.querySelector?.('details[data-solo-hint-box]');
+        if (hintDetails) {
+          event.preventDefault();
+          hintDetails.open = !hintDetails.open;
+          setTurnFeedback(hintDetails.open ? st.tr('solo_hint_opened', 'Strategy clue opened.') : st.tr('solo_hint_closed', 'Strategy clue closed.'));
+        } else {
+          setTurnFeedback(st.tr('solo_hint_none', 'No strategy clue is available for this item.'));
+        }
+        return;
+      }
+      if (lower === 'n' || key === 'Enter') {
+        if (key === 'Enter') {
+          const focusTag = String((target || activeEl)?.tagName || '').toUpperCase();
+          if (focusTag === 'BUTTON' || focusTag === 'A' || focusTag === 'SUMMARY') return;
+        }
+        if (st.active.recapOpen && st.quest.lastRound) {
+          event.preventDefault();
+          st.updateRun({
+            recapOpen: false
+          });
+          setTurnFeedback(st.tr('solo_continuing', 'Continuing adventure.'));
+          return;
+        }
+        if (!st.active.recapOpen && st.quest.phase === 'battle' && st.canResolve) {
+          event.preventDefault();
+          st.resolveTurn();
+          return;
+        }
+        if (!st.active.recapOpen && st.quest.phase === 'explore' && st.currentRoom) {
+          const neighbors = Array.isArray(st.currentRoom.neighbors) ? st.currentRoom.neighbors : [];
+          const reqSigils = st.base.requiredSigils(st.quest);
+          const sigilsLeft = Math.max(0, reqSigils - st.quest.sigils.length);
+          const nextRoomId = neighbors.find(id => {
+            const room = st.base.getRoom(st.quest, id);
+            return room && !(room.kind === 'boss' && sigilsLeft > 0);
+          });
+          if (nextRoomId) {
+            event.preventDefault();
+            const room = st.base.getRoom(st.quest, nextRoomId);
+            st.travel(nextRoomId);
+            setTurnFeedback(st.tr('solo_hotkey_travel', 'Entered {room}.', {
+              room: room?.name || nextRoomId
+            }));
+          }
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const [speakingSoloKey, setSpeakingSoloKey] = React.useState('');
   const [mapOpen, setMapOpen] = React.useState(true);
   const speakingSoloRef = React.useRef('');
@@ -3784,10 +3931,17 @@ function ConceptQuestSolo({
     }, c.text)));
   };
   return /*#__PURE__*/React.createElement("section", {
+    ref: soloRootRef,
     "data-concept-quest-solo": "true",
     "aria-label": tr('solo_title', 'Concept Quest solo adventure'),
     className: "overflow-hidden rounded-2xl border-2 border-indigo-200 bg-slate-50 text-slate-900"
-  }, /*#__PURE__*/React.createElement("header", {
+  }, /*#__PURE__*/React.createElement("div", {
+    "data-solo-turn-feedback": "true",
+    role: "status",
+    "aria-live": "polite",
+    "aria-atomic": "true",
+    className: "sr-only"
+  }, turnFeedback), /*#__PURE__*/React.createElement("header", {
     className: "flex flex-wrap items-start justify-between gap-3 bg-indigo-950 p-5 text-white"
   }, /*#__PURE__*/React.createElement("div", {
     className: "min-w-0"
@@ -3918,7 +4072,7 @@ function ConceptQuestSolo({
     key: role.id,
     "aria-pressed": setupRole === role.id,
     onClick: () => setSetupRole(role.id),
-    className: buttonClass + ' border-2 p-4 text-left ' + (setupRole === role.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-400 bg-white')
+    className: buttonClass + ' border-2 p-4 text-start ' + (setupRole === role.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-400 bg-white')
   }, /*#__PURE__*/React.createElement("span", {
     className: "block text-lg"
   }, /*#__PURE__*/React.createElement("span", {
@@ -4146,7 +4300,7 @@ function ConceptQuestSolo({
       "data-solo-travel": id,
       disabled: locked,
       onClick: () => travel(id),
-      className: buttonClass + ' border-2 border-indigo-400 bg-white text-left hover:bg-indigo-50'
+      className: buttonClass + ' border-2 border-indigo-400 bg-white text-start hover:bg-indigo-50'
     }, /*#__PURE__*/React.createElement("span", {
       className: "flex items-center justify-between gap-2"
     }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
@@ -4223,7 +4377,7 @@ function ConceptQuestSolo({
         abilityId: ability.id
       }),
       "aria-pressed": active.abilityId === ability.id,
-      className: buttonClass + ' border-2 p-3 text-left ' + (active.abilityId === ability.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-400 bg-white')
+      className: buttonClass + ' border-2 p-3 text-start ' + (active.abilityId === ability.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-400 bg-white')
     }, /*#__PURE__*/React.createElement("span", {
       className: "flex flex-wrap items-center justify-between gap-1"
     }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
@@ -4250,7 +4404,10 @@ function ConceptQuestSolo({
     disabled: !canResolve,
     onClick: resolveTurn,
     className: buttonClass + ' w-full bg-indigo-700 text-white'
-  }, item.selfReviewRequired ? tr('solo_finish_review', '3. Record self-review and continue') : tr('solo_resolve', '3. Resolve this turn'))))), /*#__PURE__*/React.createElement("aside", {
+  }, item.selfReviewRequired ? tr('solo_finish_review', '3. Record self-review and continue') : tr('solo_resolve', '3. Resolve this turn')), /*#__PURE__*/React.createElement("p", {
+    "data-solo-keyboard-hints": "true",
+    className: "text-xs text-slate-600"
+  }, tr('solo_keyboard_hints', 'Keyboard shortcuts: 1–4 select choice · H toggle clue · N or Enter resolve / next step'))))), /*#__PURE__*/React.createElement("aside", {
     "aria-label": tr('solo_map_and_inventory', 'Adventure map and inventory'),
     className: "space-y-4"
   }, /*#__PURE__*/React.createElement("details", {

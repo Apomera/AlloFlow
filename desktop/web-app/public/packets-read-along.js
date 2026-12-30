@@ -17,6 +17,62 @@
   var doc = document, win = window;
   var $ = function (id) { return doc.getElementById(id); };
   var engine = win.AlloPacketVoiceEngine || null, builder = win.AlloPacketReadAlong || null, loader = win.AlloWordSoundsTakeHome || null;
+  function studioHelpers() { return win.AlloPacketStudioHelpers || null; }
+  function safeLocalStorage() {
+    var h = studioHelpers();
+    if (h && typeof h.safeLocalStorage === 'function') return h.safeLocalStorage(win);
+    try { return win.localStorage || null; } catch (_) { return null; }
+  }
+  function parseJsonHelper(raw, opts) {
+    var h = studioHelpers();
+    if (h && typeof h.safeJsonParse === 'function') return h.safeJsonParse(raw, opts);
+    var fb = opts && Object.prototype.hasOwnProperty.call(opts, 'fallback') ? opts.fallback : null;
+    var throwErr = !!(opts && opts.throwOnError);
+    try {
+      var text = String(raw == null ? '' : raw);
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      return JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    } catch (e) { if (throwErr) throw e; return fb; }
+  }
+  function isFileWithinLimit(f, maxBytes) {
+    var h = studioHelpers();
+    if (h && typeof h.isFileWithinLimit === 'function') return h.isFileWithinLimit(f, maxBytes);
+    return !!(f && typeof f.size === 'number' && Number.isFinite(f.size) && f.size >= 0 && f.size <= maxBytes);
+  }
+  function copyTextSafe(txt, onOk, onFail) {
+    var h = studioHelpers();
+    if (h && typeof h.copyTextSafe === 'function') {
+      h.copyTextSafe(txt, doc, win, { onOk: onOk, onFail: onFail });
+      return;
+    }
+    var runFb = function () {
+      var ok = false;
+      try {
+        if (doc && doc.body && typeof doc.execCommand === 'function') {
+          var prev = doc.activeElement;
+          var ta = doc.createElement('textarea');
+          ta.value = String(txt == null ? '' : txt);
+          ta.readOnly = true;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          doc.body.appendChild(ta);
+          try { ta.focus(); ta.select(); ok = !!doc.execCommand('copy'); }
+          finally {
+            if (ta.parentNode) ta.parentNode.removeChild(ta);
+            if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+          }
+        }
+      } catch (_) { ok = false; }
+      if (ok) { if (typeof onOk === 'function') onOk(); } else if (typeof onFail === 'function') onFail();
+    };
+    try {
+      if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+        var p = win.navigator.clipboard.writeText(String(txt == null ? '' : txt));
+        if (p && typeof p.then === 'function') { p.then(function () { if (typeof onOk === 'function') onOk(); }, runFb); return; }
+      }
+    } catch (_) {}
+    runFb();
+  }
   var TRY_PAGE = 'packets-try.html', MP3_KBPS = 64, MIC_RATE = 22050, RECORD_MS = 30000, MAX_STUDENTS = 40, MAX_GLOSSARY_CLIPS = 25;
   var MAX_REOPEN_BYTES = 60 * 1024 * 1024;
   var MAX_ROSTER_BYTES = 256 * 1024;
@@ -29,7 +85,92 @@
   function syllablesOf(word) { var found = table ? table.lookup(word) : null; return found && !found.check ? found.parts : null; }
   function tableSource() { var src = table && table.source ? table.source : null; return src ? [src.moby, src.cmudict].filter(function (v) { return typeof v === 'string' && v; }).join('; checked against ') : ''; }
   // clips: { "the sentence": { uri, ms, voice, source } }, by the builder's key for a sentence.
-  var state = { sentences: [], total: 0, clips: Object.create(null), customSupports: [], questions: [], draftQuestions: [], questionClips: Object.create(null), nextQSeq: 1, supportClips: Object.create(null), glossaryClips: Object.create(null), draftSupImg: '', draftSupAlt: '', draftSupSet: '', draftSupCredit: '', nextSupSeq: 1, hiddenPics: Object.create(null), previewPage: 0, stationMode: false, homeLanguages: [], bilingualGlossary: {}, starterId: '', ready: false, getting: false, making: false, stop: null, makeRun: 0, mp3: false, playing: null, rec: null, built: null, baseHtml: '', made: null, fileUrl: '', unsaved: false };
+  var state = { sentences: [], total: 0, clips: Object.create(null), customSupports: [], questions: [], draftQuestions: [], questionClips: Object.create(null), nextQSeq: 1, supportClips: Object.create(null), glossaryClips: Object.create(null), draftSupImg: '', draftSupAlt: '', draftSupSet: '', draftSupCredit: '', nextSupSeq: 1, hiddenPics: Object.create(null), previewPage: 0, stationMode: false, homeLanguages: [], bilingualGlossary: {}, starterId: '', ready: false, getting: false, making: false, stop: null, makeRun: 0, mp3: false, playing: null, rec: null, built: null, baseHtml: '', made: null, fileUrl: '', unsaved: false, cvdPalette: false };
+
+  function ensureSrStatus() {
+    var node = $('ra-sr-status');
+    if (!node && doc && doc.body) {
+      node = doc.createElement('div');
+      node.id = 'ra-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      doc.body.appendChild(node);
+    } else if (node) {
+      if (!node.classList.contains('sr-only')) node.classList.add('sr-only');
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+
+  function announce(msg) {
+    var text = msg == null ? '' : String(msg);
+    var sr = ensureSrStatus();
+    if (sr) sr.textContent = text;
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(win && typeof win.matchMedia === 'function'
+        && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+
+  function applyCvdPalette(on) {
+    var active = !!on;
+    if (doc && doc.documentElement) {
+      if (active) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('ra-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+
+  function toggleCvdPalette() {
+    state.cvdPalette = !state.cvdPalette;
+    applyCvdPalette(state.cvdPalette);
+    announce(state.cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+
+  function mountCvdPaletteToggle() {
+    if ($('ra-cvd-toggle') || !doc) return $('ra-cvd-toggle');
+    var host = doc.querySelector('.maker-tools') || ($('reopen') && $('reopen').querySelector('.reopen-row')) || doc.querySelector('section.sheet');
+    if (!host) return null;
+    var btn = el('button', 'btn btn-small', state && state.cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette');
+    btn.type = 'button';
+    btn.id = 'ra-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', state && state.cvdPalette ? 'true' : 'false');
+    btn.addEventListener('click', toggleCvdPalette);
+    host.appendChild(btn);
+    applyCvdPalette(!!(state && state.cvdPalette));
+    return btn;
+  }
   function cleanHomeLanguages(list) {
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (c) {
@@ -314,11 +455,21 @@
     show('pos-customizer', on);
     show('pos-custom-colors', on && posScheme() === 'custom');
   }
-  function useDict() { return (isEnglish() || isSpanish()) && !!($('f-dict') && $('f-dict').checked); }
+  function isFrench() { return /^fr(?:-|$)/i.test(passageLang()); }
+  function isPortuguese() { return /^pt(?:-|$)/i.test(passageLang()); }
+  function isRomanceGlossLang() { return isSpanish() || isFrench() || isPortuguese(); }
+  function glossLang() {
+    var sel = $('f-gloss-lang');
+    var v = sel && sel.value ? String(sel.value).trim().toLowerCase() : '';
+    if (v === 'es' || v === 'fr' || v === 'pt') return v;
+    return isFrench() ? 'fr' : (isPortuguese() ? 'pt' : 'es');
+  }
+  function useDict() { return (isEnglish() || isRomanceGlossLang()) && !!($('f-dict') && $('f-dict').checked); }
   function useNarrateGlossary() { return isEnglish() && useDict() && !!($('f-narrate-glossary') && $('f-narrate-glossary').checked); }
   function useDictPics() { return isEnglish() && !!($('f-dict-pics') && $('f-dict-pics').checked); }
   function useSimpleBar() { return !!($('f-simple-bar') && $('f-simple-bar').checked); }
   function useEchoRead() { return !!($('f-echo-read') && $('f-echo-read').checked); }
+  function usePhraseCues() { return isEnglish() && !!($('f-phrase-cues') && $('f-phrase-cues').checked); }
   function useFluencyPath() { return !isReadAlongCheckMode() && !!($('f-fluency-path') && $('f-fluency-path').checked); }
   function useGistFrame() { return !isReadAlongCheckMode() && !!($('f-gist-frame') && $('f-gist-frame').checked); }
   function previewWordsPayload() {
@@ -333,12 +484,14 @@
     var pws = previewWordsPayload();
     if (pws.length) out.push(pws.length + ' preview ' + (pws.length === 1 ? 'word' : 'words'));
     if (useGistFrame()) out.push('gist frame');
+    if (usePhraseCues()) out.push('phrase scoops (/)');
     if (useFluencyPath()) out.push('3-step fluency on');
     setText('fluency-comprehension-now', isReadAlongCheckMode() ? 'Off in Check mode' : (out.length ? out.join(' · ') : 'None selected'));
     if (typeof syncReadAlongPreteachLinks === 'function') syncReadAlongPreteachLinks();
   }
   function useStudentMic() { return !!($('f-student-mic') && $('f-student-mic').checked); }
   function useDeviceVoice() { return !!($('f-device-voice') && $('f-device-voice').checked); }
+  function useWordKaraoke() { return !!($('ra-word-karaoke') && $('ra-word-karaoke').checked); }
   function glossaryClipOf(key) {
     return key && Object.prototype.hasOwnProperty.call(state.glossaryClips, key) ? state.glossaryClips[key] : null;
   }
@@ -502,6 +655,7 @@
     var k = String(word || '').toLowerCase();
     if (!k || (state.hiddenPics && state.hiddenPics[k])) return null;
     // 1. Teacher's own saved picture (Find a picture / AlloPacketMyWords / inline Replace) always wins.
+    if (draftPictures[k]) return draftPictures[k].uri ? draftPictures[k] : null;
     if (Object.prototype.hasOwnProperty.call(myPics, k) && myPics[k]) return myPics[k];
     // 2. Exact match in bundled Mulberry Symbols / OpenMoji bank (core + extended reading symbols).
     if (symbolBank && typeof symbolBank.get === 'function') {
@@ -580,6 +734,7 @@
         return;
       }
       myPics[wordKey] = { uri: uri, label: wordKey, set: 'teacher', credit: '' };
+          delete draftPictures[wordKey];
       if (state.hiddenPics) delete state.hiddenPics[wordKey];
       state.unsaved = true;
       if (store && typeof store.put === 'function' && wordKey.indexOf(' ') < 0) {
@@ -643,7 +798,7 @@
           var req = ctrl ? win.fetch(u, { signal: ctrl.signal }) : win.fetch(u);
           tasks.push(req.then(function (r) { return r && r.ok ? r.text() : null; }).then(function (txt) {
             if (!txt || txt.length > 8 * 1024 * 1024) return;
-            var data = JSON.parse(txt, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+            var data = parseJsonHelper(txt, { throwOnError: true });
             if (data && bank) { bank.add(data); loadedPicShards[u] = true; }
           }, function () {}).finally(function () { if (timer !== null) win.clearTimeout(timer); }));
         });
@@ -776,18 +931,59 @@
     pt: 'Hoje vamos ler juntos.', sw: 'Leo tutasoma pamoja.',
     zh: '今天我们一起读书。', vi: 'Hôm nay chúng ta cùng đọc sách.'
   };
+  function isOfflineOnlySite() {
+    if (engine && typeof engine.isOfflineOnly === 'function') return !!engine.isOfflineOnly();
+    var m = doc && doc.querySelector ? doc.querySelector('meta[name="alloflow-offline-only"]') : null;
+    return !!(m && String(m.getAttribute('content') || '').trim() === '1');
+  }
   function voiceForPassage() {
-    if (isEnglish()) return ($('f-voice') && $('f-voice').value) || 'af_heart';
+    var offline = isOfflineOnlySite();
+    if (isEnglish()) {
+      var v = ($('f-voice') && $('f-voice').value) || 'af_heart_fast';
+      if (offline && !/_fast$/i.test(v)) return 'af_heart_fast';
+      return v;
+    }
+    if (offline) return '';
     var lang = passageLang().split('-')[0];
     return piperSamples[lang] ? 'piper_' + lang : '';
   }
+  function voiceEngineKey() {
+    if (isEnglish()) {
+      var v = voiceForPassage();
+      return /_fast$/i.test(v) ? v : 'en';
+    }
+    return passageLang();
+  }
+  function syncOfflineVoiceOptions(offline) {
+    var voiceSel = $('f-voice');
+    if (!voiceSel) return;
+    Array.prototype.forEach.call(voiceSel.querySelectorAll('optgroup'), function (og) {
+      var hasFast = Array.prototype.some.call(og.querySelectorAll('option'), function (opt) {
+        return /_fast$/i.test(String(opt.value || ''));
+      });
+      var block = offline && !hasFast;
+      og.hidden = block;
+      og.disabled = block;
+      Array.prototype.forEach.call(og.querySelectorAll('option'), function (opt) {
+        var optBlock = offline && !/_fast$/i.test(String(opt.value || ''));
+        opt.hidden = optBlock;
+        opt.disabled = optBlock;
+      });
+    });
+    if (offline && !/_fast$/i.test(String(voiceSel.value || ''))) {
+      voiceSel.value = 'af_heart_fast';
+    }
+  }
   function syncVoiceUi() {
+    var offline = isOfflineOnlySite();
+    syncOfflineVoiceOptions(offline);
     var lang = passageLang(), en = isEnglish(), available = !!voiceForPassage();
+    var eKey = voiceEngineKey(), fast = en && /_fast$/i.test(eKey);
     var sel = $('f-lang'), label = sel && sel.options[sel.selectedIndex];
     var name = label ? label.textContent.split(' (')[0] : lang;
-    if (state.voiceLang !== lang) {
-      state.voiceLang = lang;
-      state.ready = !!(available && engine && engine.isReady && engine.isReady(lang));
+    if (state.voiceLang !== eKey) {
+      state.voiceLang = eKey;
+      state.ready = !!(available && engine && engine.isReady && engine.isReady(eKey));
       setText('voice-problem', '');
       setText('voice-said', '');
       setText('sample-said', '');
@@ -798,28 +994,53 @@
     show('english-voice-label', en);
     show('f-voice', en);
     show('passage-voice', !en);
-    setText('passage-voice', available ? name + ' · Piper' : 'No computer voice for ' + name);
+    setText('passage-voice', available ? name + ' · Piper' : (offline && !en ? 'Offline site · no ' + name + ' computer voice' : 'No computer voice for ' + name));
     setText('voice-hint', available
-      ? (en ? 'Kokoro reads English.' : 'Piper reads ' + name + '.') + ' Existing recordings keep their original voice. Use Make again to replace one.'
-      : 'Record your own voice in step 3, or save the passage without recordings.');
-    show('get-voice-hint', available);
+      ? (en
+          ? (fast
+              ? (offline
+                  ? 'Air-gapped school site: local Fast on-device English voices load from this site (2.3 to 6.5 MB, no internet needed). Hugging Face voice downloads are turned off.'
+                  : 'Fast on-device English voices load from this site (2.3 to 6.5 MB).')
+              : 'Kokoro reads English.')
+          : 'Piper reads ' + name + '.') + ' Existing recordings keep their original voice. Use Make again to replace one.'
+      : (offline
+          ? 'Hugging Face voice downloads are turned off on this air-gapped school site. Record your own voice in step 3, or save the passage with Device Voice.'
+          : 'Record your own voice in step 3, or save the passage without recordings.'));
+    if ($('get-voice-hint')) {
+      if (offline) {
+        $('get-voice-hint').setAttribute('data-offline-voice-note', 'true');
+        setText('get-voice-hint', available
+          ? 'Air-gapped school site: Hugging Face downloads are turned off. Local Fast English voices load from this site, or record with your microphone in Step 3 / use Device Voice.'
+          : 'Air-gapped school site: Hugging Face voice downloads are turned off. Record with your microphone in Step 3, or save with Device Voice.');
+      } else {
+        setText('get-voice-hint', fast
+          ? 'Loaded one time from this site, then kept by this browser. Full Kokoro voices download about 88 MB from Hugging Face.'
+          : 'Downloaded one time from Hugging Face, then kept by this browser. On a slow connection this takes a few minutes.');
+      }
+    }
+    show('get-voice-hint', available || offline);
     show('get-voice', available);
     show('hear-sample', available);
     if ($('get-voice')) {
       $('get-voice').disabled = !available || busy || state.ready;
       setText('get-voice', state.ready ? 'The voice is ready' : state.getting ? 'Getting the voice…'
+        : fast ? (eKey === 'af_heart_fast' ? 'Get Heart Fast (about 2.3 MB)' : ('Get fast voice (about ' + (eKey === 'bm_edwin_fast' ? '6.5' : '5.3') + ' MB)'))
         : en ? 'Get the voice (about 88 MB)' : 'Get the ' + name + ' voice');
     }
-    if ($('hear-sample')) $('hear-sample').disabled = !state.ready || busy;
+    if ($('hear-sample')) $('hear-sample').disabled = !available || !state.ready || busy;
   }
   function syncLangUi() {
     syncVoiceUi();
     var en = isEnglish();
     var es = isSpanish();
+    var fr = isFrench();
+    var pt = isPortuguese();
+    var romance = es || fr || pt;
     var rtl = typeof builder.isRtlLang === 'function' && builder.isRtlLang(passageLang());
     if ($('f-text')) $('f-text').setAttribute('dir', rtl ? 'rtl' : 'ltr');
     if ($('f-pos')) $('f-pos').disabled = !en;
-    if ($('f-dict')) $('f-dict').disabled = !(en || es);
+    if ($('f-dict')) $('f-dict').disabled = !(en || romance);
+    if ($('f-gloss-lang') && romance) $('f-gloss-lang').value = fr ? 'fr' : (pt ? 'pt' : 'es');
     if ($('f-dict-pics')) $('f-dict-pics').disabled = !en;
     var showNarrate = en && !!($('f-dict') && $('f-dict').checked);
     show('f-narrate-glossary-wrap', showNarrate);
@@ -1085,7 +1306,7 @@
               ? doc.querySelector('[data-record="' + nextUnrec + '"]')
               : (doc.querySelector('[data-play="' + n + '"]') || doc.querySelector('[data-record="' + n + '"]'));
             if (focus) {
-              if (nextUnrec && typeof focus.scrollIntoView === 'function') { try { focus.scrollIntoView({ block: 'nearest' }); } catch (_) {} }
+              if (nextUnrec) scrollIntoViewRespectingMotion(focus, { behavior: 'smooth', block: 'nearest' });
               focus.focus();
             }
           });
@@ -1236,6 +1457,147 @@
     previewEl.hidden = false;
   }
 
+  function computePassageWordStats(rawText, sentencesOverride) {
+    var rows = Array.isArray(sentencesOverride)
+      ? sentencesOverride
+      : (builder && typeof builder.splitPassage === 'function' ? builder.splitPassage(String(rawText || '')) : []);
+    var words = rows.reduce(function (acc, row) {
+      return acc + String((row && row.text) || '').split(/\s+/).filter(Boolean).length;
+    }, 0);
+    var mins = words > 0 ? Math.max(1, Math.round(words / 130)) : 0;
+    return { words: words, mins: mins, sentences: rows };
+  }
+
+  function updatePassageStats(sentencesOverride) {
+    var statsEl = $('passage-stats');
+    var rawText = String(($('f-text') && $('f-text').value) || '');
+    var info = computePassageWordStats(rawText, sentencesOverride);
+    if (statsEl) {
+      statsEl.setAttribute('data-read-along-stats', 'true');
+      statsEl.setAttribute('role', 'status');
+      statsEl.setAttribute('aria-live', 'polite');
+      if (info.words > 0) {
+        var paceCue = info.words < 45
+          ? 'short warm-up text'
+          : (info.words <= 180 ? 'good length for a 1-minute repeated-reading sprint' : 'multi-minute guided read-along');
+        statsEl.textContent = count(info.words, 'word') + ' \u00b7 ~' + info.mins + ' min read-aloud \u00b7 ' + paceCue;
+        statsEl.hidden = false;
+      } else {
+        statsEl.textContent = '';
+        statsEl.hidden = true;
+      }
+    }
+    var copyBtn = $('ra-copy-passage');
+    if (copyBtn) copyBtn.disabled = info.words === 0;
+    return info;
+  }
+
+  function buildReadAlongCopyPayload() {
+    var rawText = String(($('f-text') && $('f-text').value) || '');
+    var rows = (builder && typeof builder.splitPassage === 'function')
+      ? builder.splitPassage(rawText)
+      : (state.sentences || []);
+    var info = computePassageWordStats(rawText, rows);
+    if (!info.words) return { text: '', words: 0, vocabCount: 0 };
+    var titleTxt = String(($('f-title') && $('f-title').value) || '').trim() || 'Read-Along Passage';
+    var paras = [];
+    var cur = [];
+    rows.forEach(function (row, idx) {
+      var t = String((row && row.text) || '').trim();
+      if (!t) return;
+      if (row.heading) {
+        if (cur.length) { paras.push(cur.join(' ')); cur = []; }
+        paras.push(t);
+        return;
+      }
+      if ((row.para || row.pageBreak) && idx > 0 && cur.length) {
+        paras.push(cur.join(' '));
+        cur = [t];
+      } else {
+        cur.push(t);
+      }
+    });
+    if (cur.length) paras.push(cur.join(' '));
+
+    var vocabLines = [];
+    var seenVocab = Object.create(null);
+    var addVocab = function (term, detail) {
+      var w = String(term || '').replace(/\s+/g, ' ').trim();
+      if (!w) return;
+      var k = w.toLowerCase();
+      if (seenVocab[k]) return;
+      seenVocab[k] = true;
+      var d = String(detail || '').replace(/\s+/g, ' ').trim();
+      vocabLines.push('- ' + w + (d ? (': ' + d) : ''));
+    };
+    previewWordsPayload().forEach(function (pw) {
+      if (pw && pw.w) addVocab(pw.w, pw.d || '');
+    });
+    var stateGloss = cleanGlossaryObj(state.bilingualGlossary);
+    var gloss = Object.keys(stateGloss).length
+      ? stateGloss
+      : ($('f-glossary') ? parseGlossaryText($('f-glossary').value) : {});
+    Object.keys(gloss).forEach(function (term) {
+      var map = gloss[term];
+      var pairs = Object.keys(map).map(function (c) { return c + ': ' + map[c]; }).join(', ');
+      addVocab(term, pairs);
+    });
+    activeCustomSupports().forEach(function (sup) {
+      if (sup && sup.quote) addVocab(sup.quote, sup.text || '');
+    });
+
+    var lines = [
+      titleTxt,
+      count(info.words, 'word') + ' \u00b7 ~' + info.mins + ' min read-aloud',
+      '',
+      paras.join('\n\n'),
+    ];
+    if (vocabLines.length) {
+      lines.push('', 'Vocabulary words:');
+      vocabLines.forEach(function (vl) { lines.push(vl); });
+    }
+    return { text: lines.join('\n'), words: info.words, vocabCount: vocabLines.length };
+  }
+
+  function mountCopyPassageButton() {
+    var loadBtn = $('passage-load');
+    if (!loadBtn || !loadBtn.parentNode || $('ra-copy-passage')) return;
+    var row = loadBtn.parentNode;
+    var btn = el('button', 'btn btn-small', 'Copy passage & words');
+    btn.type = 'button';
+    btn.id = 'ra-copy-passage';
+    btn.setAttribute('data-read-along-copy', 'true');
+    btn.disabled = true;
+    var status = el('span', 'hint', '');
+    status.id = 'ra-copy-passage-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    var resetTimer = 0;
+    btn.addEventListener('click', function () {
+      var payload = buildReadAlongCopyPayload();
+      if (!payload.text) {
+        status.textContent = 'Type or load a passage first.';
+        return;
+      }
+      copyTextSafe(payload.text, function () {
+        btn.textContent = 'Copied';
+        status.textContent = 'Copied passage' + (payload.vocabCount ? (' and ' + count(payload.vocabCount, 'vocabulary word')) : '') + ' to clipboard.';
+        win.clearTimeout(resetTimer);
+        resetTimer = win.setTimeout(function () { btn.textContent = 'Copy passage & words'; }, 2000);
+      }, function () {
+        status.textContent = 'Could not copy the passage on this browser.';
+      });
+    });
+    var sel = $('f-starter-passage');
+    if (sel && sel.parentNode === row && sel.nextSibling) {
+      row.insertBefore(btn, sel.nextSibling);
+      row.insertBefore(status, btn.nextSibling);
+    } else {
+      row.appendChild(btn);
+      row.appendChild(status);
+    }
+  }
+
   function readPassage() {
     var text = String($('f-text').value || '');
     state.sentences = builder.splitPassage(text);
@@ -1244,21 +1606,7 @@
     if (n) line = count(n, 'sentence') + ', on ' + count(pages(), 'page') + ' of the file.';
     if (state.total > n) line += ' A read-along has at most ' + builder.MAX_SENTENCES + ' sentences, so the last ' + count(state.total - n, 'sentence') + ' of this passage ' + (state.total - n === 1 ? 'is' : 'are') + ' left out.';
     setText('text-said', line);
-    var statsEl = $('passage-stats');
-    if (statsEl) {
-      var words = state.sentences.reduce(function (acc, row) { return acc + String(row.text || '').split(/\s+/).filter(Boolean).length; }, 0);
-      if (words > 0) {
-        var mins = Math.max(1, Math.round(words / 130));
-        var paceCue = words < 45
-          ? 'short warm-up text'
-          : (words <= 180 ? 'good length for a 1-minute repeated-reading sprint' : 'multi-minute guided read-along');
-        statsEl.textContent = count(words, 'word') + ' \u00b7 about ' + count(mins, 'minute') + ' to read \u00b7 ' + paceCue;
-        statsEl.hidden = false;
-      } else {
-        statsEl.textContent = '';
-        statsEl.hidden = true;
-      }
-    }
+    updatePassageStats(state.sentences);
     updateSyllablePreview(state.sentences);
     updateReadability(state.sentences);
     syncStationBilingualUi();
@@ -1272,7 +1620,7 @@
       return 'Saving recording...';
     }
     var clip = clipOf(row);
-    if (!clip) return 'No recording yet.';
+    if (!clip) return absentClips['clips:' + key] ? 'Recording missing from this draft.' : 'No recording yet.';
     var who = clip.source === 'teacher' ? ' (your voice)' : '';
     return 'Recorded' + who + (clip.ms ? ', ' + (clip.ms / 1000).toFixed(1) + ' seconds.' : '.');
   }
@@ -1340,10 +1688,16 @@
       var isThisRec = !!(state.rec && state.rec.key === key);
       var item = el('li', 'voice-row' + (clip ? ' is-made' : '') + (row.para ? ' ra-para' : ''));
       item.setAttribute('data-line', String(n));
+      var rowCue = isThisRec ? 'recording' : (clip ? 'recorded' : 'unrecorded');
+      var rowCueLabel = isThisRec ? '[REC]' : (clip ? '[Audio]' : '[Text]');
+      item.setAttribute('data-cvd-cue', rowCue);
       var sentenceText = el('span', 'ra-text', row.text);
       sentenceText.lang = passageLang();
       sentenceText.dir = 'auto';
       item.appendChild(sentenceText);
+      var cueBadge = el('span', 'ra-state-cue', rowCueLabel);
+      cueBadge.setAttribute('data-cvd-cue', rowCue);
+      item.appendChild(cueBadge);
       item.appendChild(el('span', 'voice-state', stateLine(row)));
       if (clip && !isThisRec) {
         var play = el('button', 'btn btn-small', 'Play');
@@ -1736,6 +2090,7 @@
     });
   }
   function clearDraftSupportPic() {
+    state.draftPictureMissing = false;
     state.draftSupImg = '';
     state.draftSupAlt = '';
     state.draftSupSet = '';
@@ -1750,6 +2105,7 @@
   }
   function selectDraftSupportPic(uri, altText, setName, creditNote) {
     if (!uri) return;
+    state.draftPictureMissing = false;
     state.draftSupImg = uri;
     state.draftSupAlt = String(altText || '').replace(/\s+/g, ' ').trim().slice(0, 60);
     state.draftSupSet = String(setName || '').toLowerCase();
@@ -2270,17 +2626,22 @@
 
   function loadLocalPresets() {
     try {
-      var raw = win.localStorage && win.localStorage.getItem(PRESET_KEY);
+      var ls = safeLocalStorage();
+      var raw = ls && typeof ls.getItem === 'function' ? ls.getItem(PRESET_KEY) : null;
       if (!raw) return [];
-      var parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      var parsed = parseJsonHelper(raw);
       if (!Array.isArray(parsed)) return [];
       return parsed.filter(function (p) { return p && typeof p.name === 'string' && p.name.trim() && p.data && typeof p.data === 'object'; }).slice(0, MAX_PRESETS);
     } catch (_) { return []; }
   }
   function writeLocalPresets(list) {
+    var payload = JSON.stringify((Array.isArray(list) ? list : []).slice(0, MAX_PRESETS));
+    var h = studioHelpers();
+    if (h && typeof h.writeStorageItem === 'function') return h.writeStorageItem(win, PRESET_KEY, payload);
     try {
-      if (win.localStorage) win.localStorage.setItem(PRESET_KEY, JSON.stringify((Array.isArray(list) ? list : []).slice(0, MAX_PRESETS)));
-      return true;
+      var ls = safeLocalStorage();
+      if (ls && typeof ls.setItem === 'function') { ls.setItem(PRESET_KEY, payload); return true; }
+      return false;
     } catch (_) { return false; }
   }
   function capturePresetData() {
@@ -2305,6 +2666,7 @@
       narrateGlossary: !!($('f-narrate-glossary') && $('f-narrate-glossary').checked),
       dictPics: !!($('f-dict-pics') && $('f-dict-pics').checked),
       deviceVoice: !!($('f-device-voice') && $('f-device-voice').checked),
+      wordKaraoke: !!($('ra-word-karaoke') && $('ra-word-karaoke').checked),
       studentMic: !!($('f-student-mic') && $('f-student-mic').checked),
       printSyl: !!($('print-syl') && $('print-syl').checked),
       printBold: !!($('print-bold') && $('print-bold').checked),
@@ -2337,6 +2699,7 @@
     if ($('f-narrate-glossary')) $('f-narrate-glossary').checked = !!d.narrateGlossary;
     if ($('f-dict-pics')) $('f-dict-pics').checked = !!d.dictPics;
     if ($('f-device-voice')) $('f-device-voice').checked = !!d.deviceVoice;
+    if ($('ra-word-karaoke')) $('ra-word-karaoke').checked = !!d.wordKaraoke;
     if ($('f-student-mic')) $('f-student-mic').checked = !!d.studentMic;
     if ($('print-syl')) $('print-syl').checked = !!d.printSyl;
     if ($('print-bold')) $('print-bold').checked = !!d.printBold;
@@ -2428,29 +2791,38 @@
   // browser's wording ("Failed to fetch" when the download host is blocked) and is not shown.
   function voiceProblemText(error) {
     if (classPassage) return 'The voice could not load. Try again, choose My voice, or go back to the class tab to continue without recordings.';
+    var offline = isOfflineOnlySite();
     var why = said(error);
     var plain = /^The [^<>]{8,120}\.$/.test(why);
     var download = !plain || /did not arrive|timed out|did not start/.test(why);
-    return (plain ? why : 'The computer voice could not be downloaded here.')
-      + (download ? ' A school or office network may block the download (it comes from huggingface.co).' : '')
-      + ' Nothing was changed, and your passage is still here. You can try again' + (download ? ', or try on another network' : '') + '.'
+    // A failed site catalog or Fast voice never reaches the full voice download.
+    var siteFiles = /_fast$/i.test(voiceEngineKey()) || /^(The list of voice files|A part of the page)\b/.test(why);
+    return (plain ? why : (offline ? 'The local voice could not be loaded on this offline-only site.' : 'The computer voice could not be downloaded here.'))
+      + (download && (siteFiles || offline) ? ' Check that this page and its local voice files are available on this site.' : '')
+      + (download && !siteFiles && !offline ? ' A school or office network may block the download (it comes from huggingface.co).' : '')
+      + ' Nothing was changed, and your passage is still here. You can try again' + (download && !offline ? ', or try on another network' : '') + '.'
       + ' You can also make the file without the computer voice: record your own voice in step 3, or save it with no recordings.'
       + ' A file with no recordings still shows the passage with the Reading tools, and if you tick "Tap a word to hear it (local device voice)" in step 4 it can read with a voice already on the student\'s device.';
   }
   function getVoice() {
     if (state.getting || state.ready || !voiceForPassage()) return;
-    var lang = passageLang();
+    var eKey = voiceEngineKey();
+    if (isOfflineOnlySite() && !/_fast$/i.test(eKey)) {
+      setText('voice-problem', 'Hugging Face voice downloads are turned off on this air-gapped school site. Choose a local Fast English voice, record with your microphone in step 3, or use Device Voice.');
+      draw();
+      return;
+    }
     state.getting = true;
     setText('voice-problem', '');
     setText('voice-said', 'Getting the voice. Keep this tab open.');
     progress({ stage: 'Starting', pct: 0 });
     draw();
-    engine.get(progress, lang)
+    engine.get(progress, eKey)
       .then(function () { return engine.getMp3(); })
       .then(function (mp3) {
         state.getting = false;
         show('voice-making', false);
-        if (lang !== passageLang()) { draw(); return; }
+        if (eKey !== voiceEngineKey()) { draw(); return; }
         state.mp3 = !!mp3;
         state.ready = true;
         setText('voice-said', classPassage ? (state.mp3 ? 'Ready to record.' : 'Ready to record. The file will be larger than usual.') :
@@ -2466,7 +2838,7 @@
         // 2026-11-23: plain words, not the browser's own ("Failed to fetch"). What still works is said too.
         $('voice-bar').value = 0;
         setText('voice-line', '');
-        if (lang === passageLang()) setText('voice-problem', voiceProblemText(error));
+        if (eKey === voiceEngineKey()) setText('voice-problem', voiceProblemText(error));
         draw();
       });
   }
@@ -2521,6 +2893,7 @@
       ['f-dict-pics', 'Word pictures'],
       ['f-simple-bar', 'Simple toolbar'],
       ['f-echo-read', 'Echo reading'],
+      ['ra-word-karaoke', 'Word karaoke'],
       ['f-device-voice', 'Device voice'],
       ['f-student-mic', 'Voice practice'],
     ];
@@ -2733,6 +3106,7 @@
           if (m.partsOfSpeech) supports.push('Parts of speech');
           if (m.dictionary) supports.push('Word meanings (' + count(m.dictionary.words, 'word') + ')');
           if (m.customSupports > 0) supports.push(count(m.customSupports, 'custom support'));
+          if (m.wordKaraoke) supports.push('Word-by-word karaoke');
           if (m.studentMic) supports.push('On-device voice practice');
           var lines = [
             'AlloFlow Read-Along \u2014 ' + titleTxt,
@@ -2798,7 +3172,7 @@
   function loadRosterFile(file) {
     setText('batch-problem', '');
     if (!file) return;
-    if (file.size > MAX_ROSTER_BYTES) { setText('batch-problem', 'That text file is too large. Choose a plain .txt list of code names.'); return; }
+    if (!isFileWithinLimit(file, MAX_ROSTER_BYTES)) { setText('batch-problem', 'That text file is too large. Choose a plain .txt list of code names.'); return; }
     if (typeof win.FileReader !== 'function') { setText('batch-problem', 'This browser cannot read local files here.'); return; }
     var reader = new win.FileReader();
     reader.onload = function () {
@@ -2825,6 +3199,8 @@
     show('download-script', false);
     if ($('ra-preteach-links')) $('ra-preteach-links').hidden = true;
     show('download-talk-sheet', false);
+    show('download-family-echo-slip', false);
+    show('download-fluency-bookmark', false);
     show('download-docx', false);
     show('download-cornell', false);
     show('download-cornell-docx', false);
@@ -2837,7 +3213,7 @@
   function loadPassageFile(file) {
     setText('passage-problem', '');
     if (!file) return;
-    if (file.size > MAX_ROSTER_BYTES) { setText('passage-problem', 'That text file is too large. Choose a plain .txt or .md file.'); return; }
+    if (!isFileWithinLimit(file, MAX_ROSTER_BYTES)) { setText('passage-problem', 'That text file is too large. Choose a plain .txt or .md file.'); return; }
     if (typeof win.FileReader !== 'function') { setText('passage-problem', 'This browser cannot read local files here.'); return; }
     var reader = new win.FileReader();
     reader.onload = function () {
@@ -2996,6 +3372,8 @@
     show('preview-script', !isReadAlongCheckMode());
     show('download-script', !isReadAlongCheckMode());
     show('download-talk-sheet', !isReadAlongCheckMode() && state.sentences.length > 0);
+    show('download-family-echo-slip', !isReadAlongCheckMode() && state.sentences.length > 0);
+    show('download-fluency-bookmark', !isReadAlongCheckMode() && state.sentences.length > 0);
     syncReadAlongPreteachLinks();
     show('download-docx', true);
     show('download-cornell', true);
@@ -3085,7 +3463,7 @@
   // ---------------------------------------------------------------------------
   // Read-Along Printable Student Worksheet HTML Builder & Classroom Bundle (.zip)
   // ---------------------------------------------------------------------------
-  var WS_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'none'";
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
   var WS_IMG_RE = /^data:image\/(?:png|jpeg|jpg|webp|gif)(?:;[a-z0-9._+-]+(?:=[^;,\s]+)?)*;base64,[A-Za-z0-9+/=\s]+$/i;
 
   function wsEsc(value) {
@@ -3429,11 +3807,13 @@
     var raExtraSpacing = wsFontEntry.id === 'opendyslexic'
       ? 'letter-spacing:0.03em;word-spacing:0.1em;line-height:1.6;'
       : 'line-height:1.55;';
+    var wsCvdOn = o.cvdPalette === true;
     var css = [
       '@page{size:' + (wsPageSize === 'a4' ? 'A4' : 'letter') + ';margin:12mm}',
       '*{box-sizing:border-box}',
+      wsCvdOn ? ':root{--cvd-blue:#0072B2;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-orange:#E69F00;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}' : '',
       'body{margin:0 auto;max-width:780px;padding:16px 20px;background:#ffffff;color:#000000;font-family:' + wsFontEntry.css + ';font-size:15px;' + raExtraSpacing + '}',
-      '.ws-header{border-bottom:2px solid #000000;padding-bottom:10px;margin-bottom:16px}',
+      '.ws-header{border-bottom:2px solid ' + (wsCvdOn ? 'var(--cvd-blue,#0072B2)' : '#000000') + ';padding-bottom:10px;margin-bottom:16px}',
       '.ws-title{margin:0 0 10px;font-size:22px;font-weight:700;color:#000000}',
       '.ws-meta{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:14px;font-weight:700}',
       '.ws-meta-field{display:inline-flex;align-items:baseline;gap:8px;flex:1 1 200px}',
@@ -3490,12 +3870,16 @@
       '.paper-examples-head{margin:0 0 5px;font-size:13.5px;font-weight:700;color:#000000}',
       '.paper-examples-list{margin:0;padding-left:18px;font-size:13px;line-height:1.45}',
       '.paper-examples-item{margin:2px 0;break-inside:avoid}',
-      '@media print{body{margin:0;max-width:none;padding:0}.ws-key{break-before:page;page-break-before:always;margin-top:0;border-top:none}}'
-    ].join('');
+      ':focus-visible{outline:3px solid #000000;outline-offset:2px}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors:active){body,.ws-page,.ws-bilingual-box,.ws-self-reflect,.paper-glossary,.paper-examples{background:Canvas;color:CanvasText;border-color:CanvasText}.ws-header,.ws-meta-line,.ws-key,.ws-checkbox,.ws-self-reflect-line{border-color:CanvasText}}',
+      '@media print{body{margin:0;max-width:none;padding:0}.ws-header{border-bottom-color:#000000}.ws-key{break-before:page;page-break-before:always;margin-top:0;border-top:none}}'
+    ].filter(Boolean).join('');
 
-    return '<!doctype html>\n<html lang="' + wsEsc(lang) + '"' + (isRtl ? ' dir="rtl"' : '') + '>\n<head>\n'
+    return '<!doctype html>\n<html lang="' + wsEsc(lang) + '"' + (isRtl ? ' dir="rtl"' : '') + (wsCvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n'
       + '<meta charset="utf-8">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
       + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<title>' + wsEsc(titleText) + ' \u2014 Read-Along Worksheet</title>\n'
       + '<style>' + css + '</style>\n'
@@ -3540,6 +3924,7 @@
       bilingualGlossary: raIsCheck ? {} : cleanGlossaryObj(state.bilingualGlossary),
       homeLanguages: cleanHomeLanguages(state.homeLanguages),
       includeAnswerKey: includeAnswerKey !== false,
+      cvdPalette: !!state.cvdPalette,
     };
   }
 
@@ -3695,16 +4080,21 @@
           return '<li><strong>' + wsEsc(item.word) + ':</strong> ' + wsEsc(item.text) + (item.gloss ? ' (' + wsEsc(item.gloss) + ')' : '') + '</li>';
         }).join('\n') + '\n</ul>\n'
       : '';
+    var scriptCvdOn = o.cvdPalette === true;
     var css = '@page{margin:12mm}*{box-sizing:border-box}' +
+      (scriptCvdOn ? ':root{--cvd-blue:#0072B2;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-orange:#E69F00;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}' : '') +
       'body{margin:0;padding:14px 18px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.45;color:#000000;background:#ffffff}' +
-      'h1{font-size:1.45em;margin:0 0 2px}h2{font-size:1.15em;margin:16px 0 4px;border-bottom:1px solid #000000}h3{font-size:1em;margin:10px 0 2px}p{margin:4px 0}' +
+      'h1{font-size:1.45em;margin:0 0 2px}h2{font-size:1.15em;margin:16px 0 4px;border-bottom:1px solid ' + (scriptCvdOn ? 'var(--cvd-blue,#0072B2)' : '#000000') + '}h3{font-size:1em;margin:10px 0 2px}p{margin:4px 0}' +
       '.sub,.tip{color:#333333}ol,ul{margin:4px 0 0;padding-left:1.4em}ol li,ul li{margin:3px 0}' +
       '.passage{font-size:1.1em;line-height:1.6;margin:6px 0}' +
-      '.stop{border:1.5px solid #000000;border-radius:6px;padding:5px 8px;margin:6px 0;font-weight:600}' +
+      '.stop{border:1.5px solid ' + (scriptCvdOn ? 'var(--cvd-vermillion,#D55E00)' : '#000000') + ';border-radius:6px;padding:5px 8px;margin:6px 0;font-weight:600}' +
       '.q{break-inside:avoid;border-top:1px solid #808080;margin-top:8px;padding-top:2px}' +
       '.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12.5px;break-inside:avoid;page-break-inside:avoid}' +
-      '@media print{.screen{display:none}body{padding:0}}';
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      ':focus-visible{outline:3px solid #000000;outline-offset:2px}' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,.stop,.q,.di-paper-log{background:Canvas;color:CanvasText;border-color:CanvasText}h2{border-color:CanvasText}}' +
+      '@media print{.screen{display:none}body{padding:0}h2,.stop{border-color:#000000}}';
+    return '<!doctype html>\n<html lang="en"' + (scriptCvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
       '<title>' + wsEsc('Teacher script: ' + (title || 'Read along')) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teacher script: read-aloud</h1>\n' +
@@ -3776,6 +4166,7 @@
       previewWords: checkOn ? [] : previewWordsPayload(),
       fluencyPath: !checkOn && !!($('f-fluency-path') && $('f-fluency-path').checked),
       gistFrame: !checkOn && !!($('f-gist-frame') && $('f-gist-frame').checked),
+      cvdPalette: !!state.cvdPalette,
     };
   }
   var raScriptView = null, raScriptOpener = null, raScriptEscBound = false;
@@ -3857,34 +4248,7 @@
       var copyBtn = el('button', 'btn', 'Copy text');
       copyBtn.type = 'button';
       copyBtn.id = 'pc-ra-script-copy';
-      var copyTextRa = function (txt, onOk, onFail) {
-        var viaTa = function () {
-          try {
-            if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
-            var prev = doc.activeElement;
-            var ta = doc.createElement('textarea');
-            ta.value = String(txt);
-            ta.readOnly = true;
-            ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
-            doc.body.appendChild(ta);
-            ta.focus();
-            ta.select();
-            var ok = false;
-            try { ok = !!doc.execCommand('copy'); } catch (_) { ok = false; }
-            doc.body.removeChild(ta);
-            if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
-            return ok;
-          } catch (_) { return false; }
-        };
-        var fb = function () { if (viaTa()) onOk(); else onFail(); };
-        try {
-          if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-            var p = win.navigator.clipboard.writeText(txt);
-            if (p && typeof p.then === 'function') { p.then(onOk, fb); return; }
-          }
-        } catch (_) {}
-        fb();
-      };
+      var copyTextRa = function (txt, onOk, onFail) { copyTextSafe(txt, onOk, onFail); };
       copyBtn.addEventListener('click', function () {
         var hostNow = $('pc-ra-script-host');
         var statusNow = $('pc-ra-script-status');
@@ -4049,7 +4413,7 @@
           lastRaJumpIdx = nextIdx;
           var target = rowControls[nextIdx];
           if (target) {
-            if (typeof target.node.scrollIntoView === 'function') { try { target.node.scrollIntoView({ block: 'center' }); } catch (_) {} }
+            scrollIntoViewRespectingMotion(target.node, { behavior: 'smooth', block: 'center' });
             if (target.missBtn && typeof target.missBtn.focus === 'function') target.missBtn.focus();
           }
         });
@@ -4122,32 +4486,9 @@
       copyBtnRa.addEventListener('click', function () {
         var summaryText = (title || 'Read-Along') + ' \u2014 Got it: ' + okCount + ', Ask again: ' + unique.length
           + (unique.length ? (' (' + unique.join(', ') + ')') : '') + '.';
-        var viaTa = function () {
-          try {
-            if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
-            var prev = doc.activeElement;
-            var ta = doc.createElement('textarea');
-            ta.value = summaryText;
-            ta.readOnly = true;
-            ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
-            doc.body.appendChild(ta);
-            ta.focus();
-            ta.select();
-            var ok = false;
-            try { ok = !!doc.execCommand('copy'); } catch (_) { ok = false; }
-            doc.body.removeChild(ta);
-            if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
-            return ok;
-          } catch (_) { return false; }
-        };
         var onOk = function () { if (statusNode) statusNode.textContent = 'Copied live tally summary.'; };
         var onFail = function () { if (statusNode) statusNode.textContent = summaryText; };
-        var fb = function () { if (viaTa()) onOk(); else onFail(); };
-        if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-          win.navigator.clipboard.writeText(summaryText).then(onOk, fb);
-        } else {
-          fb();
-        }
+        copyTextSafe(summaryText, onOk, onFail);
       });
       missedBar.appendChild(doc.createTextNode(' '));
       missedBar.appendChild(copyBtnRa);
@@ -4160,7 +4501,8 @@
           if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
           return '"' + s.replace(/"/g, '""') + '"';
         };
-        var day = new Date().toISOString().slice(0, 10);
+        var nowD = new Date();
+        var day = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
         var csvRows = [['date', 'script', 'item', 'status'].map(csvCell).join(',')];
         rowControls.forEach(function (rc) {
           var st = rc.node.classList.contains('is-tally-ok') ? 'Got it' : (rc.node.classList.contains('is-tally-miss') ? 'Ask again' : '');
@@ -4174,11 +4516,16 @@
           var a = doc.createElement('a');
           a.href = u;
           a.download = 'read-along-tally-' + day + '.csv';
-          doc.body.appendChild(a);
-          a.click();
-          a.remove();
-          win.setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 5000);
-          if (statusNode) statusNode.textContent = 'Downloaded live tally CSV.';
+          var okDl = false;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+            okDl = true;
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            win.setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, okDl ? 15000 : 0);
+          }
+          if (okDl && statusNode) statusNode.textContent = 'Downloaded live tally CSV.';
         }
       });
       missedBar.appendChild(doc.createTextNode(' '));
@@ -4473,15 +4820,21 @@
     return [
       '<!doctype html><html lang="en"><head><meta charset="utf-8">',
       '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">',
+      '<meta name="referrer" content="no-referrer">',
       '<title>Talk about it — ' + wsEsc(title) + '</title>',
       '<style>',
+      ':root{color-scheme:light}',
       '@page{size:letter;margin:0.4in}',
-      'body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;padding:16px;font-size:12px;line-height:1.4}',
+      'body{font-family:Arial,Helvetica,sans-serif;color:#111;background:#fff;margin:0;padding:16px;font-size:12px;line-height:1.4}',
       '.half{border:1px solid #333;border-radius:8px;padding:12px 14px;margin-bottom:14px;break-inside:avoid}',
       '.cut{border-top:1px dashed #666;text-align:center;font-size:10px;color:#555;margin:10px 0;padding-top:2px}',
       'h1{font-size:15px;margin:0 0 2px}h2{font-size:12.5px;margin:8px 0 4px;text-transform:uppercase;letter-spacing:.03em}',
       '.sub{margin:0 0 6px;color:#444;font-size:11px}.gloss{color:#333;font-style:italic}',
       'ul,ol{margin:0;padding-left:18px}li{margin:2px 0}.box{margin-top:6px}.gist-line{margin:6px 0 2px}.checks{margin:4px 0;font-weight:700}',
+      ':focus-visible{outline:3px solid #000;outline-offset:2px}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors:active){body,.half{background:Canvas;color:CanvasText;border-color:CanvasText}.cut,.sub,.gloss{color:CanvasText;border-color:CanvasText}}',
+      '@media print{body{padding:0;color:#000;background:#fff}.sub,.gloss,.cut{color:#000}.half,.cut{border-color:#000}}',
       '</style></head><body>',
       half,
       '<div class="cut">&#9986; Cut along dashed line (2 half-pages per sheet)</div>',
@@ -4724,11 +5077,13 @@
       ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;'
       : 'line-height: 1.5;';
 
+    var cnCvdOn = !!(opts && opts.cvdPalette === true);
     var css = [
       pageRule,
       '* { box-sizing: border-box; }',
+      cnCvdOn ? ':root { --cvd-blue: #0072B2; --cvd-vermillion: #D55E00; --cvd-green: #009E73; --cvd-orange: #E69F00; --cvd-sky: #56B4E9; --cvd-purple: #CC79A7; }' : '',
       'body { margin: 0 auto; max-width: 780px; padding: 14px 18px; background: #ffffff; color: #000000; font-family: ' + fontEntry.css + '; font-size: 14px; ' + extraSpacing + ' }',
-      '.cn-header { border-bottom: 2px solid #000000; padding-bottom: 10px; margin-bottom: 14px; }',
+      '.cn-header { border-bottom: 2px solid ' + (cnCvdOn ? 'var(--cvd-blue, #0072B2)' : '#000000') + '; padding-bottom: 10px; margin-bottom: 14px; }',
       '.cn-kicker { margin: 0 0 2px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #000000; }',
       '.cn-title { margin: 0 0 10px; font-size: 21px; font-weight: 700; color: #000000; }',
       '.cn-meta { display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 13px; font-weight: 700; }',
@@ -4767,8 +5122,11 @@
       '.cn-reflect-row { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0 8px; font-size: 13px; }',
       '.cn-reflect-item { display: inline-flex; align-items: center; gap: 6px; }',
       '.cn-box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #000000; background: #ffffff; flex: none; }',
-      '@media print { body { margin: 0; max-width: none; padding: 0; } }',
-    ].join('\n');
+      ':focus-visible { outline: 3px solid #000000; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }',
+      '@media (forced-colors: active) { body, .cn-grid, .cn-summary, .cn-box, .cn-reflect { background: Canvas; color: CanvasText; border-color: CanvasText; } .cn-header, .cn-meta-line, .cn-line, .cn-line-dark { border-color: CanvasText; } }',
+      '@media print { body { margin: 0; max-width: none; padding: 0; } .cn-header { border-bottom-color: #000000; } }',
+    ].filter(Boolean).join('\n');
 
     var cnGlossObj = isCnCheck ? {} : cleanGlossaryObj(payload.bilingualGlossary);
     var cnPrefLangs = [];
@@ -4868,8 +5226,9 @@
         + '</section>\n';
     }
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+    return '<!doctype html>\n<html lang="en"' + (cnCvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
       + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<title>' + wsEsc(payload.title) + ' \u2014 Cornell Notes &amp; Reading Response</title>\n'
       + '<style>\n' + css + '\n</style>\n</head>\n<body>\n'
@@ -5430,6 +5789,7 @@
     setText('preview-meta', modeLabel + barLabel);
     card.textContent = '';
     card.setAttribute('dir', (typeof builder.isRtlLang === 'function' && builder.isRtlLang(passageLang())) ? 'rtl' : 'ltr');
+    card.setAttribute('data-cvd-cue', showSyl ? 'syllables' : 'passage');
     var gloss = item.glossary || null;
     var imagesMap = state.made.lesson.images || {};
     var currentP = null;
@@ -5465,7 +5825,9 @@
           var cls = [];
           if (tag) cls.push('ra-preview-pos-' + tag);
           if (hasG) cls.push('ra-preview-def');
-          target.appendChild(el('span', cls.join(' '), m[0]));
+          var tokSpan = el('span', cls.join(' '), m[0]);
+          tokSpan.setAttribute('data-cvd-cue', tag ? ('pos-' + tag) : 'glossary');
+          target.appendChild(tokSpan);
         } else {
           target.appendChild(doc.createTextNode(m[0]));
         }
@@ -5537,6 +5899,8 @@
     show('download-script', false);
     if ($('ra-preteach-links')) $('ra-preteach-links').hidden = true;
     show('download-talk-sheet', false);
+    show('download-family-echo-slip', false);
+    show('download-fluency-bookmark', false);
     show('download-docx', false);
     show('download-cornell', false);
     show('download-cornell-docx', false);
@@ -5576,9 +5940,12 @@
       if (clip && clip.voice && voices.indexOf(clip.voice) < 0) voices.push(clip.voice);
     });
     var bankReady = !!(win.AlloVocabBank && typeof win.AlloVocabBank.ready === 'function' && win.AlloVocabBank.ready());
-    var esDictReady = isSpanish() && useDict() && typeof builder.esGlossFor === 'function';
-    var dictReady = (isEnglish() && useDict() && bankReady) || esDictReady;
-    var activeDictLookup = esDictReady ? builder.esGlossFor : (dictReady ? dictLookup : null);
+    var activeGlossLang = glossLang();
+    var romanceDictReady = isRomanceGlossLang() && useDict() && (typeof builder.glossForLang === 'function' || typeof builder.esGlossFor === 'function');
+    var dictReady = (isEnglish() && useDict() && bankReady) || romanceDictReady;
+    var activeDictLookup = romanceDictReady
+      ? (typeof builder.glossForLang === 'function' ? function (w) { return builder.glossForLang(w, activeGlossLang); } : builder.esGlossFor)
+      : (dictReady ? dictLookup : null);
     var picsReady = useDictPics() && !!(symbolBank || getPictureMatcher() || Object.keys(myPics).length);
     var customSupportsPayload = activeCustomSupports().map(function (sup) {
       var clip = supportClipOf(sup);
@@ -5608,10 +5975,11 @@
     }
     var made, result;
     try {
-      made = builder.lessonFromReadAlong({ loader: loader, title: $('f-title').value, sentences: state.sentences, clips: clips, clipSources: clipSources, timings: timings, customSupports: customSupportsPayload, glossaryAudio: glossaryAudioPayload, questionClips: state.questionClips, voice: voices.join(', '), lang: passageLang(), syllables: table ? syllablesOf : null, syllableSource: tableSource(), pageMode: pageMode(), partsOfSpeech: usePos(), posExtended: usePosExtended(), posScheme: posScheme(), posStyle: posStyle(), posPalette: posPalette(), defaultTools: defaultTools(), questions: (state.questions || []).slice(), helpPlan: readAlongHelpPlan(), phase: readAlongPhase(), posLookup: (usePos() && bankReady) ? posLookup : null, dictionary: activeDictLookup, pictures: picsReady ? picLookup : null, studentMic: useStudentMic(), deviceVoice: useDeviceVoice(), simpleBar: useSimpleBar(), echoRead: useEchoRead(), fluencyPath: useFluencyPath(), gistFrame: useGistFrame(), previewWords: previewWordsPayload(), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary) });
+      made = builder.lessonFromReadAlong({ loader: loader, title: $('f-title').value, sentences: state.sentences, clips: clips, clipSources: clipSources, timings: timings, customSupports: customSupportsPayload, glossaryAudio: glossaryAudioPayload, questionClips: state.questionClips, voice: voices.join(', '), lang: passageLang(), glossLang: isRomanceGlossLang() ? activeGlossLang : '', syllables: table ? syllablesOf : null, syllableSource: tableSource(), pageMode: pageMode(), partsOfSpeech: usePos(), posExtended: usePosExtended(), posScheme: posScheme(), posStyle: posStyle(), posPalette: posPalette(), defaultTools: defaultTools(), questions: (state.questions || []).slice(), helpPlan: readAlongHelpPlan(), phase: readAlongPhase(), posLookup: (usePos() && bankReady) ? posLookup : null, dictionary: activeDictLookup, pictures: picsReady ? picLookup : null, studentMic: useStudentMic(), deviceVoice: useDeviceVoice(), wordKaraoke: useWordKaraoke(), simpleBar: useSimpleBar(), echoRead: useEchoRead(), phraseCues: usePhraseCues(), fluencyPath: useFluencyPath(), gistFrame: useGistFrame(), previewWords: previewWordsPayload(), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary) });
       syncFluencySummary();
       var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
       var buildOpts = { made: made, loader: activeLoader };
+      if (useWordKaraoke()) buildOpts.wordKaraoke = true;
       if (state.stationMode) buildOpts.stationMode = true;
       var homeLangs = cleanHomeLanguages(state.homeLanguages);
       if (homeLangs.length) buildOpts.homeLanguages = homeLangs;
@@ -5637,6 +6005,7 @@
     drawPaper();
     drawPreview();
     drawBatch();
+    if (state.built) announce('Built ' + state.built.name + ' (' + count(state.sentences.length, 'sentence') + ').');
   }
   var autoQrCtrl = null;
   function refreshSoon() { clearBuilt(); buildTimer = win.setTimeout(refreshFile, 300); }
@@ -5651,6 +6020,8 @@
     state.unsaved = false;
     show('after-save', true);
     $('after-save').focus();
+    scrollIntoViewRespectingMotion($('after-save'), { behavior: 'smooth', block: 'nearest' });
+    announce('Saved ' + state.built.name + '.');
   }
 
   // ---------------------------------------------------------------------------
@@ -5754,6 +6125,7 @@
     if ($('f-dict-pics')) $('f-dict-pics').checked = !!back.pictures;
     if ($('f-simple-bar')) $('f-simple-bar').checked = !!back.simpleBar;
     if ($('f-echo-read')) $('f-echo-read').checked = !!back.echoRead;
+    if ($('f-phrase-cues')) $('f-phrase-cues').checked = !!back.phraseCues;
     if ($('f-fluency-path')) $('f-fluency-path').checked = !!back.fluencyPath;
     if ($('f-gist-frame')) $('f-gist-frame').checked = !!back.gistPrompt;
     if ($('f-preview-words')) {
@@ -5767,6 +6139,7 @@
     syncFluencySummary();
     if ($('f-student-mic')) $('f-student-mic').checked = !!back.studentMic;
     if ($('f-device-voice')) $('f-device-voice').checked = !!back.deviceVoice;
+    if ($('ra-word-karaoke')) $('ra-word-karaoke').checked = !!back.wordKaraoke;
     state.stationMode = !!back.stationMode;
     state.homeLanguages = cleanHomeLanguages(back.homeLanguages);
     state.bilingualGlossary = cleanGlossaryObj(back.bilingualGlossary);
@@ -5835,6 +6208,7 @@
     state.unsaved = false;
     syncLangUi();
     syncSupportCards();
+    mountCopyPassageButton();
     readPassage();
     draw();
     if (isEnglish() && (useDict() || usePos()) && !(win.AlloVocabBank && typeof win.AlloVocabBank.ready === 'function' && win.AlloVocabBank.ready())) {
@@ -5850,14 +6224,143 @@
   }
 
   var pageStarted = false;
+  var draftPictures = Object.create(null);
+  var absentClips = Object.create(null);
+
+  function setupReadAlongDraft() {
+    var h = win.AlloPacketTeacherDrafts;
+    if (!h) return;
+    var fields = 'f-lang f-text f-title f-page-mode auto-advance-rec sup-quote sup-text chk-help-mode chk-phase chk-skill chk-prompt chk-kind chk-choices chk-answer chk-tf-answer chk-events chk-no-ai f-preview-words f-gist-frame f-fluency-path f-pos f-dict f-narrate-glossary f-dict-pics f-simple-bar f-echo-read ra-word-karaoke f-device-voice f-student-mic f-pos-scheme f-pos-style f-pos-extended f-pos-c-n f-pos-c-v f-pos-c-j f-pos-c-a f-def-focus f-def-font f-def-spacing f-def-colors print-syl print-bold print-dict print-supports f-glossary';
+    var keys = 'questions draftQuestions nextQSeq nextSupSeq hiddenPics previewPage stationMode homeLanguages starterId draftSupAlt draftSupSet draftSupCredit';
+    var groups = ['clips', 'supportClips', 'questionClips', 'glossaryClips'];
+    h.mount({
+      editor: 'read-along', fields: fields, picture: normalizeDraftImageUri,
+      note: 'Your passage and recordings stay in this tab unless you save them in a file.',
+      capture: function (media) {
+        h.check(!state.rec && !state.making, 'Finish or stop recording before saving this draft.');
+        var data = h.pick(state, keys);
+        var rows = builder.splitPassage($('f-text').value);
+        var words = new Set(($('f-text').value.toLowerCase().match(/[a-z]{3,}/g) || []));
+        data.audio = [];
+        data.pictures = [];
+        data.supportLine = $('sup-line').value;
+        data.questionPage = $('chk-page').value;
+        data.voice = $('f-voice').value;
+        data.evidence = Array.prototype.map.call(doc.querySelectorAll('[data-chk-evidence]:checked'), function (c) { return c.value; });
+        data.pendingPicture = state.draftSupImg || state.draftPictureMissing
+          ? media.add('picture', 'Unfinished note picture', state.draftSupImg) : null;
+        var seen = new Set();
+        function clip(group, key, name) {
+          if (!key || seen.has(group + ':' + key)) return;
+          seen.add(group + ':' + key);
+          var obj = state[group][key];
+          if (!obj && !absentClips[group + ':' + key]) return;
+          data.audio.push({
+            group: group, key: key, ref: media.add('recording', name, obj && obj.uri),
+            details: obj ? h.pick(obj, 'source ms voice timings') : {}
+          });
+        }
+        rows.forEach(function (row, i) { clip('clips', keyOf(row), 'Sentence ' + (i + 1)); });
+        data.supports = state.customSupports.map(function (sup, i) {
+          var copy = h.pick(sup, 'id line quote text occ alt imgSet imgCredit');
+          copy.picture = sup.imgUri || sup.pictureMissing ? media.add('picture', 'Note ' + (i + 1) + ' picture', sup.imgUri) : null;
+          clip('supportClips', supportSpeechKey(sup), 'Note ' + (i + 1));
+          return copy;
+        });
+        state.questions.forEach(function (q, i) { clip('questionClips', q.prompt, 'Question ' + (i + 1)); });
+        words.forEach(function (word) {
+          clip('glossaryClips', word, 'Glossary · ' + word);
+          var pic = draftPictures[word] || myPics[word];
+          if (pic && !state.hiddenPics[word]) data.pictures.push({
+            word: word, ref: media.add('picture', 'Word picture · ' + word, pic.uri),
+            details: h.pick(pic, 'label set credit')
+          });
+        });
+        return data;
+      },
+      validate: function (s, media) {
+        if (!h.exact(s, keys + ' audio pictures supportLine questionPage voice evidence pendingPicture supports')
+            || !Array.isArray(s.questions) || !Array.isArray(s.draftQuestions) || !Array.isArray(s.supports)
+            || !Array.isArray(s.homeLanguages) || !Array.isArray(s.evidence) || !h.object(s.hiddenPics)
+            || !Array.isArray(s.audio) || !Array.isArray(s.pictures)) return false;
+        if (s.pendingPicture !== null) media.get(s.pendingPicture, 'picture');
+        s.supports.forEach(function (sup) {
+          h.check(h.object(sup) && Number.isInteger(sup.line) && typeof sup.text === 'string' && !('imgUri' in sup));
+          if (sup.picture !== null) media.get(sup.picture, 'picture');
+        });
+        s.audio.forEach(function (clip) {
+          h.check(groups.indexOf(clip.group) !== -1 && typeof clip.key === 'string' && h.object(clip.details));
+          var uri = media.get(clip.ref, 'recording');
+          h.check(!uri || (uri.length <= builder.MAX_CLIP_CHARS && AUDIO_CLIP_RE.test(uri)));
+        });
+        s.pictures.forEach(function (pic) {
+          h.check(/^[a-z]{3,}$/.test(pic.word) && h.object(pic.details));
+          media.get(pic.ref, 'picture');
+        });
+        return s.questions.every(function (q) { return h.object(q) && typeof q.prompt === 'string'; });
+      },
+      apply: function (data, media) {
+        cancelMic();
+        cancelMake();
+        stopPreview();
+        clearBuilt();
+        clearDraftSupportPic();
+        closeSupportPicPicker();
+        Object.assign(state, h.pick(data, keys));
+        state.bilingualGlossary = parseGlossaryText($('f-glossary').value);
+        state.unsaved = true;
+        if ($('f-batch-names')) $('f-batch-names').value = '';
+        groups.forEach(function (name) { state[name] = Object.create(null); });
+        absentClips = Object.create(null);
+        data.audio.forEach(function (item) {
+          var uri = media.get(item.ref, 'recording');
+          if (uri) state[item.group][item.key] = Object.assign(h.pick(item.details, 'ms source voice timings'), { uri: uri });
+          else absentClips[item.group + ':' + item.key] = true;
+        });
+        myPics = Object.create(null);
+        draftPictures = Object.create(null);
+        data.pictures.forEach(function (pic) {
+          var uri = media.get(pic.ref, 'picture');
+          draftPictures[pic.word] = Object.assign(h.pick(pic.details, 'label set credit'), { uri: uri });
+        });
+        state.customSupports = data.supports.map(function (sup) {
+          var uri = sup.picture === null ? null : media.get(sup.picture, 'picture');
+          return Object.assign(h.pick(sup, 'id line quote text occ alt imgSet imgCredit'), {
+            imgUri: uri || '', pictureMissing: sup.picture !== null && !uri
+          });
+        });
+        if (data.pendingPicture !== null) {
+          var img = media.get(data.pendingPicture, 'picture');
+          if (img) selectDraftSupportPic(img, data.draftSupAlt, data.draftSupSet, data.draftSupCredit);
+          else state.draftPictureMissing = true;
+        }
+        syncLangUi();
+        if (data.voice && Array.prototype.some.call($('f-voice').options, function (opt) { return opt.value === data.voice; })) $('f-voice').value = data.voice;
+        if ($('f-starter-passage')) $('f-starter-passage').value = state.starterId;
+        syncSupportCards();
+        readPassage();
+        draw();
+        syncCheckKindUi();
+        drawDraftQuestions();
+        $('sup-line').value = data.supportLine;
+        $('chk-page').value = data.questionPage;
+        Array.prototype.forEach.call(doc.querySelectorAll('[data-chk-evidence]'), function (cb) { cb.checked = data.evidence.indexOf(cb.value) !== -1; });
+        if ($('custom-supports-panel') && state.customSupports.length) $('custom-supports-panel').open = true;
+        refreshFile();
+      }
+    });
+  }
+
   function start() {
     if (pageStarted) return;
     pageStarted = true;
     if (!engine || !builder || !loader || !loader.CHECK_ADAPTERS || !loader.CHECK_ADAPTERS[builder.ACTIVITY]) { show('no-parts', true); return; }
+    setupReadAlongDraft();
     var timer = 0;
     $('f-text').addEventListener('input', function () {
       // 2026-11-23: a typed passage is work that can be lost: the leave warning is armed (Save a file clears it).
       if (String($('f-text').value || '').trim()) state.unsaved = true;
+      updatePassageStats();
       cancelMic();
       if (state.making) { cancelMake(); setText('make-said', 'Stopped because the passage changed.'); }
       win.clearTimeout(timer);
@@ -5872,8 +6375,9 @@
       if (String($('f-title').value || '').trim() || String($('f-text').value || '').trim()) state.unsaved = true;
       refreshSoon();
     });
-    if ($('f-page-mode')) $('f-page-mode').addEventListener('change', function () { state.unsaved = true; readPassage(); draw(); refreshFile(); });
-    if ($('f-lang')) $('f-lang').addEventListener('change', function () { state.unsaved = true; syncLangUi(); syncSupportCards(); updateSyllablePreview(state.sentences); updateReadability(state.sentences); draw(); refreshFile(); });
+    if ($('f-page-mode')) $('f-page-mode').addEventListener('change', function () { state.unsaved = true; readPassage(); draw(); refreshFile(); announce('Changed page layout to ' + pageMode() + '.'); });
+    if ($('f-lang')) $('f-lang').addEventListener('change', function () { state.unsaved = true; syncLangUi(); syncSupportCards(); updateSyllablePreview(state.sentences); updateReadability(state.sentences); draw(); refreshFile(); announce('Changed passage language to ' + passageLang() + '.'); });
+    if ($('f-gloss-lang')) $('f-gloss-lang').addEventListener('change', function () { state.unsaved = true; syncSupportCards(); refreshFile(); });
     if ($('f-pos')) $('f-pos').addEventListener('change', function () {
       state.unsaved = true;
       syncPosCustomizerUi();
@@ -5907,7 +6411,7 @@
     if ($('chk-starter')) $('chk-starter').addEventListener('click', insertCheckStarter);
     if ($('chk-add')) $('chk-add').addEventListener('click', addCheckQuestionFromForm);
     if ($('chk-suggest')) $('chk-suggest').addEventListener('click', suggestCheckQuestions);
-    if ($('chk-help-mode')) $('chk-help-mode').addEventListener('change', function () { state.unsaved = true; refreshFile(); });
+    if ($('chk-help-mode')) $('chk-help-mode').addEventListener('change', function () { state.unsaved = true; refreshFile(); announce(isReadAlongCheckMode() ? 'Switched to Check mode.' : 'Switched to Practice mode.'); });
     if ($('chk-phase')) $('chk-phase').addEventListener('input', function () { state.unsaved = true; refreshSoon(); });
     if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.mountPipeRowEditor === 'function') {
       if ($('chk-choices')) {
@@ -5981,7 +6485,9 @@
     });
     if ($('f-student-mic')) $('f-student-mic').addEventListener('change', function () { state.unsaved = true; syncSupportCards(); refreshFile(); });
     if ($('f-device-voice')) $('f-device-voice').addEventListener('change', function () { state.unsaved = true; syncSupportCards(); refreshFile(); });
+    if ($('ra-word-karaoke')) $('ra-word-karaoke').addEventListener('change', function () { state.unsaved = true; syncSupportCards(); refreshFile(); });
     $('get-voice').addEventListener('click', getVoice);
+    if ($('f-voice')) $('f-voice').addEventListener('change', function () { syncVoiceUi(); draw(); });
     if ($('hear-sample')) $('hear-sample').addEventListener('click', hearSample);
     $('make-all').addEventListener('click', function () {
       if (useNarrateGlossary() && !(win.AlloVocabBank && typeof win.AlloVocabBank.ready === 'function' && win.AlloVocabBank.ready())) {
@@ -6053,11 +6559,90 @@
     if ($('preview-script')) $('preview-script').addEventListener('click', openReadAloudScriptPreview);
     if ($('download-script')) $('download-script').addEventListener('click', downloadReadAloudScript);
     if ($('download-docx')) $('download-docx').addEventListener('click', downloadReadAlongDocx);
-    if ($('download-cornell')) $('download-cornell').addEventListener('click', function () { downloadReadAlongCornellHtml(); });
+    if ($('download-cornell')) $('download-cornell').addEventListener('click', function () { downloadReadAlongCornellHtml({ cvdPalette: state.cvdPalette }); });
     if ($('download-cornell-docx')) $('download-cornell-docx').addEventListener('click', function () { downloadReadAlongCornellDocx(); });
     if ($('download-talk-sheet')) $('download-talk-sheet').addEventListener('click', downloadTalkAboutItSheet);
+    if ($('download-family-echo-slip')) $('download-family-echo-slip').addEventListener('click', function () {
+      var btn = $('download-family-echo-slip');
+      btn.disabled = true;
+      var ensureFn = function () {
+        if (win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml === 'function') return Promise.resolve(win.AlloPacketFamilyNote);
+        return new Promise(function (resolve, reject) {
+          var s = doc.createElement('script');
+          s.src = 'packets_family_note.js';
+          s.async = true;
+          s.onload = function () {
+            if (win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.buildFamilyPracticeNoteHtml === 'function') resolve(win.AlloPacketFamilyNote);
+            else reject(new Error('Family note builder did not load.'));
+          };
+          s.onerror = function () { reject(new Error('Could not load packets_family_note.js')); };
+          (doc.head || doc.body || doc.documentElement).appendChild(s);
+        });
+      };
+      ensureFn().then(function (fnApi) {
+        var title = String(($('f-title') && $('f-title').value) || 'Read-Along Fluency').trim();
+        var sents = Array.isArray(state.sentences) ? state.sentences.slice(0, 4) : [];
+        var items = sents.map(function (s, idx) {
+          var raw = typeof s === 'string' ? s : String((s && s.text) || '');
+          var cued = (RA && typeof RA.phraseCueText === 'function') ? RA.phraseCueText(raw) : raw;
+          return { primary: 'Sentence ' + (idx + 1), secondary: cued };
+        });
+        var firstLang = (Array.isArray(state.homeLanguages) && state.homeLanguages[0]) || 'en';
+        var html = fnApi.buildFamilyPracticeNoteHtml({
+          title: title,
+          studioLabel: 'AlloFlow Read-Along Fluency',
+          homeLang: firstLang,
+          literacySkill: 'phrase_fluency',
+          items: items,
+          stationBilingual: win.AlloPacketStationBilingual,
+        });
+        var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'read-along';
+        var fname = slug + '__family-echo-slip.html';
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = doc.createElement('a');
+        a.href = url; a.download = fname;
+        doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+        setText('file-said', 'Downloaded ' + fname + ' (2-up zero-script Family Echo-Reading Slip).');
+      }).catch(function (err) {
+        setText('file-problem', 'Could not build Family Echo-Reading Slip: ' + String((err && err.message) || err));
+      }).finally(function () { btn.disabled = false; });
+    });
+    if ($('download-fluency-bookmark')) $('download-fluency-bookmark').addEventListener('click', function () {
+      var btn = $('download-fluency-bookmark');
+      btn.disabled = true;
+      var ensureDc = function () {
+        if (win.AlloPacketLiteracyDeskCards && typeof win.AlloPacketLiteracyDeskCards.buildFluencyProsodyBookmarkHtml === 'function') return Promise.resolve(win.AlloPacketLiteracyDeskCards);
+        return new Promise(function (resolve, reject) {
+          var s = doc.createElement('script');
+          s.src = 'packets_literacy_desk_cards.js';
+          s.async = true;
+          s.onload = function () {
+            if (win.AlloPacketLiteracyDeskCards && typeof win.AlloPacketLiteracyDeskCards.buildFluencyProsodyBookmarkHtml === 'function') resolve(win.AlloPacketLiteracyDeskCards);
+            else reject(new Error('Desk card builder did not load.'));
+          };
+          s.onerror = function () { reject(new Error('Could not load packets_literacy_desk_cards.js')); };
+          (doc.head || doc.body || doc.documentElement).appendChild(s);
+        });
+      };
+      ensureDc().then(function (dcApi) {
+        var title = String(($('f-title') && $('f-title').value) || '').trim();
+        var res = dcApi.buildFluencyProsodyBookmarkHtml({ focusPassage: title });
+        var blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = doc.createElement('a');
+        a.href = url; a.download = res.fileName;
+        doc.body.appendChild(a); a.click(); doc.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+        setText('file-said', 'Downloaded ' + res.fileName + ' (3-up printable Fluency & Prosody Bookmarks).');
+      }).catch(function (err) {
+        setText('file-problem', 'Could not build Fluency Bookmarks: ' + String((err && err.message) || err));
+      }).finally(function () { btn.disabled = false; });
+    });
     if ($('f-preview-words')) $('f-preview-words').addEventListener('input', function () { state.unsaved = true; syncFluencySummary(); refreshSoon(); });
     if ($('f-gist-frame')) $('f-gist-frame').addEventListener('change', function () { state.unsaved = true; syncFluencySummary(); refreshFile(); });
+    if ($('f-phrase-cues')) $('f-phrase-cues').addEventListener('change', function () { state.unsaved = true; syncFluencySummary(); refreshFile(); });
     if ($('f-fluency-path')) $('f-fluency-path').addEventListener('change', function () { state.unsaved = true; syncFluencySummary(); refreshFile(); });
     if ($('worksheet-audio')) $('worksheet-audio').addEventListener('click', openReadAlongAudioPlayer);
     if ($('download-bundle')) $('download-bundle').addEventListener('click', downloadClassroomBundle);
@@ -6110,7 +6695,7 @@
       show('reopen', true);
       var readReopenFile = function (file) {
         if (!file) return;
-        if (file.size > MAX_REOPEN_BYTES) { reopenNote('This file is too large to be a read-along file made here.'); return; }
+        if (!isFileWithinLimit(file, MAX_REOPEN_BYTES)) { reopenNote('This file is too large to be a read-along file made here.'); return; }
         var done = function (buf) {
           var text = typeof win.TextDecoder === 'function' ? new win.TextDecoder('utf-8').decode(buf) : '';
           reopen(text, file.name, buf);
@@ -6171,16 +6756,60 @@
     }
     // The recordings exist only on this page: ask before they are lost.
     win.addEventListener('beforeunload', function (event) { cancelMic(); if (state.unsaved) { event.preventDefault(); event.returnValue = ''; } });
-    win.addEventListener('pagehide', stopPreview);
+    win.addEventListener('pagehide', function () { cancelMic(); stopPreview(); });
     syncLangUi();
     syncPosCustomizerUi();
     syncCheckKindUi();
     renderPresetSelect('');
     drawQuestions();
     syncSupportCards();
+    mountCopyPassageButton();
     readPassage();
     draw();
     drawBatch();
+    ensureSrStatus();
+    mountCvdPaletteToggle();
+    if ($('class-voice-choice')) {
+      $('class-voice-choice').addEventListener('keydown', function (ev) {
+        var btns = $('class-voice-choice').querySelectorAll('button');
+        if (!btns.length) return;
+        var cur = Array.prototype.indexOf.call(btns, doc.activeElement);
+        if (cur < 0) return;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
+          ev.preventDefault();
+          var targetIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+          if (btns[targetIdx] && typeof btns[targetIdx].focus === 'function') btns[targetIdx].focus();
+        }
+      });
+    }
+    doc.addEventListener('keydown', function (ev) {
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if (ev.key === 'Escape') {
+        if (raScriptView && !raScriptView.hidden) return;
+        var picker = $('sup-pic-picker');
+        if (picker && !picker.hidden) {
+          ev.preventDefault();
+          closeSupportPicPicker();
+          if ($('sup-pic-offline') && typeof $('sup-pic-offline').focus === 'function') $('sup-pic-offline').focus();
+          announce('Closed support picture picker.');
+          return;
+        }
+        var note = $('reopen-note');
+        if (note && !note.hidden) {
+          ev.preventDefault();
+          show('reopen-note', false);
+          reopenPending = null;
+          if ($('reopen-choose') && typeof $('reopen-choose').focus === 'function') $('reopen-choose').focus();
+          announce('Closed file notice.');
+          return;
+        }
+        return;
+      }
+      if ((ev.key === 'c' || ev.key === 'C') && !isEditableTarget(ev.target)) {
+        ev.preventDefault();
+        toggleCvdPalette();
+      }
+    });
     if ($('batch') && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.mountStep3AutoQrToggle === 'function') {
       autoQrCtrl = win.AlloPacketHandoff.mountStep3AutoQrToggle($('batch'), {
         onChange: function () { refreshFile(); },
@@ -6203,9 +6832,10 @@
     voice.hidden = mic;
     panel.hidden = !mic && !state.ready;
     setText('voice-title', state.ready ? 'Reading voice' : 'Get the reading voice');
-    show('hear-sample', state.ready);
-    show('get-voice', !state.ready);
-    show('get-voice-hint', !state.ready);
+    var voiceAvailable = !!voiceForPassage();
+    show('hear-sample', voiceAvailable && state.ready);
+    show('get-voice', voiceAvailable && !state.ready);
+    show('get-voice-hint', (!state.ready && voiceAvailable) || isOfflineOnlySite());
     show('voice-hint', false);
     setText('make-title', mic ? 'Record each sentence' : (recorded === total ? 'Listen and check' : 'Make the recordings'));
     panel.querySelector('.sheet-intro').textContent = mic ?
@@ -6227,7 +6857,7 @@
       var raw = win.sessionStorage.getItem(key);
       win.sessionStorage.removeItem(key);
       win.history.replaceState(null, '', win.location.href.split('#')[0]);
-      draft = JSON.parse(raw);
+      draft = parseJsonHelper(raw, { throwOnError: true });
       if (!draft || !Number.isFinite(draft.at) || Math.abs(Date.now() - draft.at) > 120000 ||
           typeof draft.text !== 'string' || !draft.text.trim() || draft.text.length > builder.MAX_CHARS ||
           builder.sentenceCount(draft.text) > builder.MAX_SENTENCES ||
@@ -6310,11 +6940,10 @@
   function readSharedUdlDefaults() {
     var empty = { fontFamily: '', pageSize: '', bilingualLang: '' };
     try {
-      var raw = win.localStorage && win.localStorage.getItem(SHARED_UDL_KEY);
+      var ls = safeLocalStorage();
+      var raw = ls && typeof ls.getItem === 'function' ? ls.getItem(SHARED_UDL_KEY) : null;
       if (!raw) return empty;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
-      });
+      var parsed = parseJsonHelper(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var ff = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var ps = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
@@ -6362,6 +6991,7 @@
     }
     syncLangUi();
     syncSupportCards();
+    mountCopyPassageButton();
     readPassage();
     draw();
     if (state.sentences.length) refreshFile();
@@ -6694,6 +7324,76 @@
       },
       text: 'Nuestra clase cuida un pequeño jardín detrás de la escuela. Cada martes regamos las plantas de tomate y revisamos si hay hojas nuevas.\n\nCuando salen los primeros tomates rojos, los compartimos con las familias y escribimos notas sobre cómo crecieron con sol y agua.',
     },
+    {
+      id: 'ra_k1_decodable_ship_shop',
+      label: 'Grades K–1 · Decodable Digraphs: Chip at the Ship Shop',
+      title: 'Chip at the Ship Shop',
+      lang: 'en',
+      suggestedGlossary: {
+        ship: { es: 'barco', ar: '\u0633\u0641\u064a\u0646\u0629' },
+        shop: { es: 'tienda', ar: '\u0645\u062a\u062c\u0631' },
+        shell: { es: 'concha', ar: '\u0635\u062f\u0641\u0629' },
+        dish: { es: 'plato', ar: '\u0637\u0628\u0642' },
+        path: { es: 'camino', ar: '\u0645\u0633\u0627\u0631' },
+      },
+      text: 'Chip ran down the path to the ship shop by the dock. He saw a red ship and a shiny shell on the top shelf.\n\nBeth put the shell in a small dish for Chip. Chip said thanks and went back up the path with a big grin.',
+    },
+    {
+      id: 'ra_g23_vowel_teams_rain',
+      label: 'Grades 2–3 · Vowel Teams Fluency: Rain on the Boat Trail',
+      title: 'Rain on the Boat Trail',
+      lang: 'en',
+      suggestedGlossary: {
+        rain: { es: 'lluvia', ar: '\u0645\u0637\u0631' },
+        trail: { es: 'sendero', ar: '\u0645\u0633\u0627\u0631' },
+        boat: { es: 'bote', ar: '\u0642\u0627\u0631\u0628' },
+        coast: { es: 'costa', ar: '\u0633\u0627\u062d\u0644' },
+        rainbow: { es: 'arco\u00edris', ar: '\u0642\u0648\u0633 \u0642\u0632\u062d' },
+      },
+      text: 'Gray clouds drifted over the coast as soft rain began to tap on our green raincoats. We walked along the muddy trail and waited under a tall oak tree beside the wooden boat.\n\nTen minutes later, bright sunbeams broke through the mist. A wide rainbow curved above the bay while two small frogs hopped across the wet stones.',
+    },
+    {
+      id: 'ra_g23_science_bees',
+      label: 'Grades 2–3 · Informational Science: How Honeybees Share a Map',
+      title: 'How Honeybees Share a Map',
+      lang: 'en',
+      suggestedGlossary: {
+        nectar: { es: 'n\u00e9ctar', ar: '\u0631\u062d\u064a\u0642' },
+        hive: { es: 'colmena', ar: '\u062e\u0644\u064a\u0629 \u0646\u062d\u0644' },
+        pollen: { es: 'polen', ar: '\u062d\u0628\u0648\u0628 \u0627\u0644\u0644\u0642\u0627\u062d' },
+        direction: { es: 'direcci\u00f3n', ar: '\u0627\u062a\u062c\u0627\u0647' },
+        distance: { es: 'distancia', ar: '\u0645\u0633\u0627\u0641\u0629' },
+      },
+      text: 'When a scout honeybee discovers a meadow full of sweet nectar, she flies straight back to the hive to tell the other workers. Instead of using words, she moves in a careful figure-eight pattern called a waggle dance.\n\nThe angle of her dance points toward the exact direction of the flowers, and the length of her waggle signals the distance. Soon, dozens of bees fly out together to gather pollen and nectar.',
+    },
+    {
+      id: 'ra_g45_science_volcanoes',
+      label: 'Grades 4–5 · Science & Cognates: Inside an Active Volcano',
+      title: 'Inside an Active Volcano',
+      lang: 'en',
+      suggestedGlossary: {
+        volcano: { es: 'volc\u00e1n', ar: '\u0628\u0631\u0643\u00e1\u0646' },
+        energy: { es: 'energ\u00eda', ar: '\u0637\u0627\u0642\u0629' },
+        pressure: { es: 'presi\u00f3n', ar: '\u0636\u063a\u0637' },
+        observe: { es: 'observar', ar: '\u064a\u0644\u0627\u062d\u0638' },
+        evidence: { es: 'evidencia', ar: '\u062f\u0644\u064a\u0644' },
+      },
+      text: 'Deep beneath Earth’s solid crust, intense heat melts rock into glowing liquid magma. As gases expand inside underground chambers, pressure builds slowly until energy pushes magma upward through cracks in the surface.\n\nScientists observe small earthquakes, rising steam, and temperature changes around every active volcano. By analyzing this evidence early, geologists help nearby communities stay informed and prepared.',
+    },
+    {
+      id: 'ra_g45_civics_bridges',
+      label: 'Grades 4–5 · Informational: How Bridges Hold Heavy Loads',
+      title: 'How Bridges Hold Heavy Loads',
+      lang: 'en',
+      suggestedGlossary: {
+        structure: { es: 'estructura', ar: '\u0647\u064a\u0643\u0644' },
+        engineer: { es: 'ingeniero', ar: '\u0645\u0647\u0646\u062f\u0633' },
+        balance: { es: 'equilibrio', ar: '\u062a\u0648\u0627\u0632\u0646' },
+        material: { es: 'material', ar: '\u0645\u0627\u062f\u0629' },
+        support: { es: 'soporte', ar: '\u062f\u0639\u0645' },
+      },
+      text: 'Every bridge must safely carry the combined weight of cars, trains, wind, and its own steel or concrete structure. Engineers study how pushing and pulling forces move through arches, beams, and strong triangular frames.\n\nBy spreading heavy loads evenly into deep stone or steel supports, a well-designed bridge stays in balance across wide rivers and busy valleys for decades.',
+    },
   ];
 
   function populateStarterPassages() {
@@ -6734,16 +7434,202 @@
       setText('passage-problem', '');
       sel.value = '';
     });
+    mountRaQuickRecipes(sel);
   }
 
-  win.AlloPacketReadAlongPage = { state: state, starterPassages: function () { return STARTER_PASSAGES.slice(); }, reopen: reopen, importDraft: importDraft, takeHanded: takeHanded, currentReadAlongPreviewPayload: currentReadAlongPreviewPayload, downloadReadAlongDocx: downloadReadAlongDocx };
+  function mountRaQuickRecipes(sel) {
+    var step1 = doc.querySelector('section.sheet[aria-labelledby="text-title"]');
+    if (!step1 || $('ra-quick-recipes') || !sel) return;
+    var anchor = step1.querySelector('.field');
+    var RA_RECIPES = [
+      { id: 'g12-story', starterId: 'ra_g12_garden_seed', label: 'Gr 1–2 Short Story Read-Along', sub: 'The Garden Seed · English, sentence highlighting' },
+      { id: 'g34-science', starterId: 'ra_g23_rain_clouds', label: 'Gr 3–4 Science Passage + Comprehension', sub: 'How Rain Clouds Form · ready for check questions' },
+      { id: 'g56-info', starterId: 'ra_g68_ocean_vents', label: 'Gr 5–6 Informational Passage + Vocabulary', sub: 'Life Near Deep Ocean Vents · academic words' },
+      { id: 'el-highlight', starterId: 'ra_es_jardin_escuela', label: 'EL Read-Along with Sentence Highlighting', sub: 'El jardín de la escuela · Español + glossary' },
+    ];
+    var wrap = el('div', 'ra-quick-recipes');
+    wrap.id = 'ra-quick-recipes';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Quick-start classroom recipes');
+    var head = el('span', 'ra-quick-recipes-head', 'Quick-start classroom recipes');
+    var grid = el('div', 'ra-quick-recipes-grid');
+    var status = el('p', 'hint ra-quick-recipes-status');
+    status.id = 'ra-quick-recipes-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+
+    var btns = [];
+    RA_RECIPES.forEach(function (rec) {
+      var exists = STARTER_PASSAGES.some(function (st) { return st.id === rec.starterId; });
+      if (!exists) return;
+      var btn = el('button', 'ra-quick-btn');
+      btn.type = 'button';
+      btn.setAttribute('data-ra-recipe', rec.id);
+      btn.setAttribute('data-cvd-cue', rec.id);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.appendChild(el('strong', 'ra-quick-btn-title', rec.label));
+      btn.appendChild(el('span', 'ra-quick-btn-sub', rec.sub));
+      btn.addEventListener('click', function () {
+        sel.value = rec.starterId;
+        sel.dispatchEvent(new win.Event('change', { bubbles: true }));
+        if ($('f-page-mode')) {
+          $('f-page-mode').value = 'auto';
+          $('f-page-mode').dispatchEvent(new win.Event('change', { bubbles: true }));
+        }
+        btns.forEach(function (other) {
+          other.setAttribute('aria-pressed', String(other === btn));
+        });
+        status.textContent = 'Loaded recipe: ' + rec.label + '. Adjust the passage, add voice, or save your file below.';
+        announce('Loaded recipe: ' + rec.label + '.');
+      });
+      btns.push(btn);
+      grid.appendChild(btn);
+    });
+    if (!btns.length) return;
+    grid.addEventListener('keydown', function (ev) {
+      var cur = btns.indexOf(doc.activeElement);
+      if (cur < 0) return;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
+        ev.preventDefault();
+        var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+        if (btns[nextIdx] && typeof btns[nextIdx].focus === 'function') btns[nextIdx].focus();
+      }
+    });
+    wrap.appendChild(head);
+    wrap.appendChild(grid);
+    wrap.appendChild(status);
+    if (anchor) step1.insertBefore(wrap, anchor);
+    else step1.appendChild(wrap);
+  }
+
+  var RA_FROM_MAP = {
+    console: { label: 'District Console', href: 'packets-district-console.html' },
+    'district-console': { label: 'District Console', href: 'packets-district-console.html' },
+    'week-planner': { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    week: { label: 'Weekly Rotation Planner', href: 'packets-week-planner.html' },
+    'lesson-block': { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    block: { label: 'Small-Group Lesson Block', href: 'packets-lesson-block.html' },
+    results: { label: 'Add up results', href: 'packets-results.html' },
+    progress: { label: 'My Reading & Math Progress', href: 'packets-my-progress.html' },
+    alloflow: { label: 'AlloFlow', href: 'packets.html' },
+  };
+
+  function applyReadAlongHash() {
+    var raw = (win.location && win.location.hash) ? String(win.location.hash) : '';
+    if (!raw || raw.charAt(0) !== '#' || raw === '#import-draft' || raw === '#open-file' || raw === '#class-passage') return false;
+    var parts = Object.create(null);
+    raw.slice(1).split('&').forEach(function (seg) {
+      var eq = seg.indexOf('=');
+      if (eq <= 0) return;
+      var k = seg.slice(0, eq).trim().toLowerCase();
+      if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+      var v = seg.slice(eq + 1);
+      try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (_) {}
+      parts[k] = v;
+    });
+    var passage = String(parts.passage || parts.text || '').trim();
+    var learnersRaw = String(parts.learners || parts.learner || '').trim();
+    var wordsRaw = String(parts.words || '').trim();
+    var fromKey = String(parts.from || '').trim().toLowerCase().slice(0, 40);
+    var carriedLearners = [];
+    if (learnersRaw) {
+      var seenL = Object.create(null);
+      learnersRaw.split(/[\r\n,;]+/).forEach(function (tok) {
+        var clean = String(tok || '').replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (!clean || /^smallgroup$/i.test(clean) || seenL[clean.toLowerCase()] || carriedLearners.length >= 40) return;
+        seenL[clean.toLowerCase()] = true;
+        carriedLearners.push(clean);
+      });
+      if (carriedLearners.length && $('f-batch-names')) {
+        $('f-batch-names').value = carriedLearners.join('\n');
+        if ($('batch')) $('batch').open = true;
+      }
+    }
+    var carriedWords = [];
+    if (wordsRaw) {
+      var seenW = Object.create(null);
+      wordsRaw.split(/[\r\n,;]+/).forEach(function (tok) {
+        var cw = String(tok || '').replace(/[^A-Za-z0-9' -]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+        if (!cw || seenW[cw.toLowerCase()] || carriedWords.length >= 16) return;
+        seenW[cw.toLowerCase()] = true;
+        carriedWords.push(cw);
+      });
+    }
+    var hasAny = !!(passage || carriedLearners.length || carriedWords.length || fromKey || parts.title || parts.lang);
+    if (!hasAny) return false;
+    if (passage) {
+      if ($('f-title') && parts.title) $('f-title').value = String(parts.title).trim().slice(0, 120);
+      if ($('f-text')) $('f-text').value = passage.slice(0, 12000);
+      if ($('f-lang') && parts.lang) {
+        var cleanL = String(parts.lang).trim().toLowerCase().slice(0, 12);
+        var optExists = Array.prototype.some.call($('f-lang').options || [], function (o) { return o.value === cleanL; });
+        if (optExists) {
+          $('f-lang').value = cleanL;
+          $('f-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+        }
+      }
+      state.unsaved = true;
+      readPassage();
+      draw();
+      refreshFile();
+      if ($('ra-quick-recipes-status')) {
+        $('ra-quick-recipes-status').textContent = fromKey === 'alloflow'
+          ? 'Loaded passage from AlloFlow. Add voice recordings or download your offline Read-Along file below.'
+          : 'Loaded passage from link. Add voice recordings or download your offline Read-Along file below.';
+      }
+    }
+    if (fromKey || carriedLearners.length || carriedWords.length) {
+      var fromCtx = Object.prototype.hasOwnProperty.call(RA_FROM_MAP, fromKey) ? RA_FROM_MAP[fromKey] : null;
+      var step1 = $('step-1');
+      if (step1) {
+        var banner = $('ra-handoff-banner');
+        if (!banner) {
+          banner = doc.createElement('div');
+          banner.className = 'note';
+          banner.id = 'ra-handoff-banner';
+          banner.setAttribute('data-handoff-banner', '');
+          banner.setAttribute('role', 'status');
+          banner.setAttribute('aria-live', 'polite');
+          var anc = $('step-1-title');
+          if (anc && anc.parentNode === step1 && anc.nextSibling) step1.insertBefore(banner, anc.nextSibling);
+          else step1.appendChild(banner);
+        }
+        banner.textContent = '';
+        var msg = [];
+        if (fromCtx) msg.push('Launched from ' + fromCtx.label + (carriedLearners.length ? (' for ' + carriedLearners.join(', ')) : '') + '.');
+        else if (carriedLearners.length) msg.push('Loaded code name' + (carriedLearners.length === 1 ? '' : 's') + ': ' + carriedLearners.join(', ') + '.');
+        if (carriedWords.length) msg.push('Focus words: ' + carriedWords.join(', ') + '.');
+        if (msg.length) {
+          var p = doc.createElement('p');
+          p.textContent = msg.join(' ');
+          banner.appendChild(p);
+        }
+        if (fromCtx) {
+          var row = doc.createElement('div');
+          row.className = 'actions';
+          var link = doc.createElement('a');
+          link.className = 'btn btn-small';
+          link.href = fromCtx.href;
+          link.setAttribute('data-return-context-link', fromKey);
+          link.textContent = 'Return to ' + fromCtx.label;
+          row.appendChild(link);
+          banner.appendChild(row);
+        }
+        banner.hidden = false;
+      }
+    }
+    try { if (win.history && typeof win.history.replaceState === 'function') win.history.replaceState(null, '', win.location.pathname + (win.location.search || '')); } catch (_) {}
+    return true;
+  }
+
+  win.AlloPacketReadAlongPage = { state: state, starterPassages: function () { return STARTER_PASSAGES.slice(); }, reopen: reopen, importDraft: importDraft, takeHanded: takeHanded, applyReadAlongHash: applyReadAlongHash, currentReadAlongPreviewPayload: currentReadAlongPreviewPayload, downloadReadAlongDocx: downloadReadAlongDocx };
   function wireForget() {
     var btn = $('forget');
     if (!btn) return;
     btn.addEventListener('click', function () {
-      try { if (win.localStorage) win.localStorage.removeItem(PRESET_KEY); } catch (_) {}
+      try { var ls = safeLocalStorage(); if (ls && typeof ls.removeItem === 'function') ls.removeItem(PRESET_KEY); } catch (_) {}
       if ($('forget-said')) $('forget-said').textContent = 'Saved support presets cleared from this browser.';
     });
   }
-  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { start(); populateStarterPassages(); wireForget(); }); else { start(); populateStarterPassages(); wireForget(); }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { start(); populateStarterPassages(); applyReadAlongHash(); wireForget(); }); else { start(); populateStarterPassages(); applyReadAlongHash(); wireForget(); }
 })();

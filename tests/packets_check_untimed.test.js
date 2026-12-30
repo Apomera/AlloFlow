@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (f) => readFileSync(f, 'utf8');
@@ -22,7 +23,7 @@ const form = (measure, grade, extra = {}) => PC.lessonFromMathForm({ bank: BANK,
 const expected = (p) => p.answer != null ? Number(p.answer) : p.left != null ? Math.max(p.left, p.right)
   : p.op === 'add' ? p.a + p.b : p.op === 'sub' ? p.a - p.b : p.op === 'mul' ? p.a * p.b : Math.trunc(p.a / p.b);
 const settle = (ms = 60) => new Promise((done) => setTimeout(done, ms));
-const pairsOf = (line) => Object.fromEntries(line.split('","').slice(2).map((c) => c.replace(/"$/, '')).map((c) => [c.slice(0, c.indexOf('=')), c.slice(c.indexOf('=') + 1)]));
+const pairsOf = (line) => Object.fromEntries(line.split('","').slice(2).map((c) => c.replace(/"$/, '')).map((c) => [c.slice(0, indexOfOrThrow(c, '=')), c.slice(indexOfOrThrow(c, '=') + 1)]));
 
 const opened = [];
 afterEach(() => { while (opened.length) { try { opened.pop().close(); } catch (_) {} } });
@@ -175,7 +176,7 @@ describe('Add up results: an untimed result is kept apart from timed results', (
 describe('Class Analytics: the take-home import marks it and lists it on its own', () => {
   const analytics = read('student_analytics_module.js');
   const cut = (source, start, end) => {
-    const a = source.indexOf(start), b = source.indexOf(end, a + start.length);
+    const a = indexOfOrThrow(source, start), b = indexOfOrThrow(source, end, { from: a + start.length });
     if (a < 0 || b < 0) throw Error('not found: ' + start);
     return source.slice(a, b);
   };

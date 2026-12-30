@@ -34,6 +34,7 @@ function _ensureVisualSupportsA11yCss() {
     '@media (forced-colors: active){[data-visual-supports-modal="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}',
     '[data-visual-supports-modal="true"] .vs-modal-header{background-color:#5b21b6;background-image:linear-gradient(135deg,#7c3aed 0%,#4338ca 100%)}',
     '@media (prefers-reduced-motion: reduce){[data-visual-supports-modal="true"],[data-visual-supports-modal="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}',
+    '@media print{[data-visual-supports-modal="true"],div.fixed:has(>[data-visual-supports-modal="true"]){display:none !important}}',
     "@media screen {",
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-visual-supports-modal="true"], [data-visual-supports-modal="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-visual-supports-modal="true"] :where(div,section,article,aside,footer)[class*="bg-"]:not(.vs-modal-header):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-violet-700"]):not([class*="bg-purple-700"]):not([class*="bg-emerald-700"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -169,7 +170,7 @@ function PausableImage(props) {
         borderRadius: "50%",
         background: "rgba(0,0,0,0.6)",
         color: "#fff",
-        fontSize: 11,
+        fontSize: "0.75rem",
         lineHeight: 1,
         cursor: "pointer",
         display: "flex",
@@ -371,7 +372,26 @@ function VisualSupportBoardCard(props) {
       className: "min-h-11 px-3 rounded-lg border text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700 " + (phraseOpen ? "border-purple-700 bg-purple-700 text-white hover:bg-purple-800" : "border-purple-300 bg-white text-purple-800 hover:bg-purple-50")
     },
     phraseOpen ? tr("close_phrase_strip", "\u2713 Phrase strip") : tr("open_phrase_strip", "\u{1F4AC} Phrase strip")
-  )), availableCategories.length >= 2 && /* @__PURE__ */ React.createElement("div", { "data-vs-board-cat-filter": "true", className: "px-3 pt-2.5 flex flex-wrap items-center gap-1.5", role: "group", "aria-label": tr("filter_categories", "Filter symbols by word type") }, /* @__PURE__ */ React.createElement(
+  )), availableCategories.length >= 2 && /* @__PURE__ */ React.createElement("div", { "data-vs-board-cat-filter": "true", className: "px-3 pt-2.5 flex flex-wrap items-center gap-1.5", role: "group", "aria-label": tr("filter_categories", "Filter symbols by word type"), onKeyDown: (e) => {
+    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+    const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((b) => !b.hidden && !b.closest("[hidden], [inert]"));
+    const cur = btns.indexOf(e.target);
+    if (cur < 0 || btns.length < 2) return;
+    let rtl = false;
+    try {
+      rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    } catch (_) {
+      rtl = false;
+    }
+    let nextIdx = cur;
+    if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = btns.length - 1;
+    else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) nextIdx = (cur + 1) % btns.length;
+    else nextIdx = (cur - 1 + btns.length) % btns.length;
+    e.preventDefault();
+    btns[nextIdx]?.focus();
+  } }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -399,7 +419,15 @@ function VisualSupportBoardCard(props) {
       count,
       ")"
     );
-  })), phraseOpen && /* @__PURE__ */ React.createElement("div", { "data-vs-phrase-strip": "true", "data-help-key": "visual_supports_phrase_strip", className: "mx-3 mt-2.5 rounded-xl border border-purple-200 bg-purple-50/70 p-3 space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 min-h-[2.25rem]" }, phraseWords.length === 0 ? /* @__PURE__ */ React.createElement("span", { className: "text-xs text-purple-900" }, btx(tr("phrase_empty_hint", 'Choose "+ Add" on symbols below to build a phrase to speak aloud.'))) : phraseWords.map((entry, idx) => /* @__PURE__ */ React.createElement("span", { key: entry.id, "data-vs-phrase-chip": idx, className: "inline-flex items-center rounded-lg border border-purple-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800" }, entry.label))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
+  })), phraseOpen && /* @__PURE__ */ React.createElement("div", { "data-vs-phrase-strip": "true", "data-help-key": "visual_supports_phrase_strip", onKeyDown: (e) => {
+    if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === "function") e.nativeEvent.stopPropagation();
+    const card = e.currentTarget.closest("[data-vs-board-card]") || e.currentTarget.parentElement;
+    setPhraseOpen(false);
+    card?.querySelector('[data-vs-phrase-strip-toggle="true"]')?.focus();
+  }, className: "mx-3 mt-2.5 rounded-xl border border-purple-200 bg-purple-50/70 p-3 space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 min-h-[2.25rem]" }, phraseWords.length === 0 ? /* @__PURE__ */ React.createElement("span", { className: "text-xs text-purple-900" }, btx(tr("phrase_empty_hint", 'Choose "+ Add" on symbols below to build a phrase to speak aloud.'))) : phraseWords.map((entry, idx) => /* @__PURE__ */ React.createElement("span", { key: entry.id, "data-vs-phrase-chip": idx, className: "inline-flex items-center rounded-lg border border-purple-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800" }, entry.label))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -646,9 +674,15 @@ function VisualSupportsModal(props) {
     if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
     const tabs = ["boards", "schedules"];
     const current = tabs.indexOf(vsTab);
+    let rtl = false;
+    try {
+      rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    } catch (_) {
+      rtl = false;
+    }
     let next = null;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (current + 1) % tabs.length;
-    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (current - 1 + tabs.length) % tabs.length;
+    if (event.key === "ArrowRight" && !rtl || event.key === "ArrowLeft" && rtl || event.key === "ArrowDown") next = (current + 1) % tabs.length;
+    else if (event.key === "ArrowLeft" && !rtl || event.key === "ArrowRight" && rtl || event.key === "ArrowUp") next = (current - 1 + tabs.length) % tabs.length;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = tabs.length - 1;
     if (next === null) return;
@@ -716,6 +750,11 @@ function VisualSupportsModal(props) {
       if (!dialog.isConnected || event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || !isTopTrap()) return;
       if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (event.key === "Escape") {
+        if (typeof document !== "undefined" && document.querySelector("[data-allo-reading-settings]")) return;
+        try {
+          if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+        } catch (_) {
+        }
         event.preventDefault();
         event.stopPropagation();
         setShowVisualSupports(false);
@@ -1122,7 +1161,7 @@ function VisualSupportsModal(props) {
   return /* @__PURE__ */ React.createElement(
     "div",
     {
-      className: "fixed inset-0 z-[9000] bg-black/70 backdrop-blur-sm flex items-stretch justify-center p-3",
+      className: "no-print print:hidden fixed inset-0 z-[9000] bg-black/70 backdrop-blur-sm flex items-stretch justify-center p-3",
       role: "presentation",
       onMouseDown: (e) => {
         backdropDownRef.current = e.target === e.currentTarget;

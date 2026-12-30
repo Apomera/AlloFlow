@@ -2,6 +2,7 @@
 // anchor and leader line. The builder's "Adjust labels" dialog moves them and saves the result
 // through the app's own resource updater, so the app, the preview and later exports agree.
 import { beforeAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -159,7 +160,7 @@ describe('builder wiring', () => {
 
   it('tags the dialog and its floating button as editor chrome, so every export strips them', () => {
     const start = preview.indexOf('const _openVisualLabelAdjust = (panel) => {');
-    const dialog = preview.slice(start, preview.indexOf("doc.addEventListener('alloflow-builder-adjust-labels'", start));
+    const dialog = sliceBetween(preview, 'const _openVisualLabelAdjust = (panel) => {', "doc.addEventListener('alloflow-builder-adjust-labels'", { file: 'view_export_preview_source.jsx' });
     expect(start).toBeGreaterThan(-1);
     expect(dialog).toContain("overlay.setAttribute('data-allo-crop-ui', '1')");
     expect(dialog).toContain("overlay.setAttribute('aria-modal', 'true')");

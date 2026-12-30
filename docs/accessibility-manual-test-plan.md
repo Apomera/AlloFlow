@@ -51,6 +51,19 @@ For each workflow, verify headings and landmarks, accessible names and instructi
 | Use Desktop settings and a local/provider configuration | Not tested | Not tested | Not tested | Not tested | Not tested | |
 | Recover from an invalid field, failed provider call, and destructive-action prompt | Not tested | Not tested | Not tested | Not tested | Not tested | |
 
+## Student lesson and return check
+
+Use the Photosynthesis example with fictional data. Make separate records for Student View in the compiled app, a downloaded practice file and a graded copy. Include the build and lesson version, language, device, browser, access tools, result and exact blocked step. Leave unrun items marked **Not tested**.
+
+1. Open the original as soon as its control appears. Follow the first sentence in reading order. Start, pause and resume listening. Open word help and close it. Check that focus and reading position return. Exit Focus view and return to the lesson.
+2. In **Check Understanding**, use **Skip to the questions**, then Tab to Listen. Verify the whole focused control is visible, named and reachable. Check the question and choices in both directions through the tab order, with the phone keyboard open and closed. Check for obscured controls near notices, top bars and bottom actions.
+3. In practice, choose a wrong answer. Confirm the clue is announced once in context. Retry and distinguish the first attempt from a corrected response. Explain a new example. Confirm the graded copy withholds the clue, key, staff notes and private draft. Check review, submission, status and error recovery.
+4. Open the downloaded file offline. Repeat the response and save steps. Restore the work and check what a second learner sees on the same device. Reconnect and distinguish a downloaded file from a confirmed return. Verify that version, waiting, duplicate, incomplete and unscored states have distinct readable names.
+5. Repeat with keyboard only, NVDA on Windows, VoiceOver on Safari, touch and a mobile screen reader. Check real browser zoom at 200% and 400%, 320 and 390 CSS-pixel widths, landscape, a 1366 × 768 laptop, enlarged text and forced colors. Record simulated layouts separately from device tests.
+6. Ask fluent Spanish and Arabic reviewers to follow the whole task, including spoken directions, feedback, numbers, saving, reopening and recovery. Check mixed-direction text, pauses, missing voices, untranslated instructions and reading order. Record which content still needs an English reader and the alternative offered.
+
+Record whether a teacher can complete the [fictional rehearsal](packets-rti-pilot.md#first-use-with-fictional-data) with the same supports. Link any issue to its exact version and retest the blocked step before closing it.
+
 ## WCAG 2.2 focus areas
 
 - 2.4.11 Focus Not Obscured (Minimum): sticky headers, drawers, dialogs, and on-screen keyboards do not cover the focused control.

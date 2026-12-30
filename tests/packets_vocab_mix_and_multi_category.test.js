@@ -426,16 +426,17 @@ describe('Component 3: Multi-category broad-range randomized word selection', ()
     expect(titleLevels.length).toBeLessThanOrEqual(80);
     expect(titleLevels).not.toMatch(GRADE_WORDS);
 
-    const saved = JSON.parse(page.w.localStorage.getItem('alloflow-packets-maker/1'));
-    expect(saved.multiStage).toBe(true);
-    expect(saved.stages).toEqual(['K early', 'G2', 'wider:challenging']);
-    expect(Array.isArray(saved.words) && saved.words.length === 9).toBe(true);
-    expect(saved.title).toBe(titleLevels);
+    const savedRaw = page.w.localStorage.getItem('alloflow-packets-teacher-draft/1/make');
+    const saved = JSON.parse(savedRaw);
+    expect(saved.lesson.options.multiStage).toBe(true);
+    expect(saved.lesson.options.stages).toEqual(['K early', 'G2', 'wider:challenging']);
+    expect(Array.isArray(saved.lesson.words) && saved.lesson.words.length === 9).toBe(true);
+    expect(saved.lesson.title).toBe(titleLevels);
 
     // Reload with saved multi-category state -> restores cleanly.
     const reloaded = await openMaker({
       firstVisit: true,
-      before: (w) => w.localStorage.setItem('alloflow-packets-maker/1', JSON.stringify(saved)),
+      before: (w) => w.localStorage.setItem('alloflow-packets-teacher-draft/1/make', savedRaw),
     });
     opened.push(reloaded.dom.window);
     reloaded.$('next-1').click();

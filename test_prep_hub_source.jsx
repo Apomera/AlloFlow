@@ -12,6 +12,11 @@ function _alloE2T(key, fallback, params) {
   return out;
 }
 function tr(key, fallback, params) { return _alloE2T(key, fallback, params); }
+function _alloE2Plural(count, key, enBase, sgSuffix, plSuffix) {
+  var out = _alloE2T(key, enBase);
+  if (out === enBase) return enBase + (count === 1 ? sgSuffix : plSuffix);
+  return out;
+}
 /* AlloFlow Test Prep Hub - reusable exam-pack workspace */
 function _testPrepExecCopyFallback(s) {
   try {
@@ -844,6 +849,56 @@ function testPrepReferencePageLabel(url) {
   if (!finalSegment || /^(articles?|pages?|index|home)$/i.test(finalSegment)) return 'Referenced resource';
   if (/^(pmc|\d{5,})\d*$/i.test(finalSegment)) return 'Record ' + finalSegment.toUpperCase();
   return finalSegment.replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+const TEST_PREP_REFERENCE_CATALOG_URL = './test_prep/reference_catalog.json';
+let _testPrepReferenceCatalogState = 'idle';
+let _testPrepReferenceCatalogPromise = null;
+
+function testPrepIsValidReferenceCatalog(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return false;
+  const keys = Object.keys(payload);
+  if (!keys.length) return false;
+  const sample = payload[keys[0]];
+  return Boolean(sample && typeof sample === 'object' && !Array.isArray(sample) && typeof sample.title === 'string');
+}
+
+function testPrepLoadReferenceCatalog(options) {
+  if (typeof TEST_PREP_REFERENCE_CATALOG === 'undefined' || !TEST_PREP_REFERENCE_CATALOG || typeof TEST_PREP_REFERENCE_CATALOG !== 'object') {
+    return Promise.resolve(false);
+  }
+  if (_testPrepReferenceCatalogState === 'ready' || Object.keys(TEST_PREP_REFERENCE_CATALOG).length > 0) {
+    _testPrepReferenceCatalogState = 'ready';
+    return Promise.resolve(true);
+  }
+  if (_testPrepReferenceCatalogPromise) return _testPrepReferenceCatalogPromise;
+  if (typeof fetch !== 'function') {
+    _testPrepReferenceCatalogState = 'error';
+    return Promise.resolve(false);
+  }
+  _testPrepReferenceCatalogState = 'loading';
+  _testPrepReferenceCatalogPromise = testPrepFetchRepoJson(
+    TEST_PREP_REFERENCE_CATALOG_URL,
+    testPrepIsValidReferenceCatalog,
+    options,
+  )
+    .then((payload) => {
+      Object.keys(payload).forEach((key) => {
+        if (testPrepUnsafeKey(key)) return;
+        const entry = payload[key];
+        if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return;
+        TEST_PREP_REFERENCE_CATALOG[key] = entry;
+      });
+      _testPrepReferenceCatalogState = 'ready';
+      _testPrepReferenceCatalogPromise = null;
+      return true;
+    })
+    .catch((error) => {
+      _testPrepReferenceCatalogPromise = null;
+      _testPrepReferenceCatalogState = (error && error.name === 'AbortError') ? 'idle' : 'error';
+      return false;
+    });
+  return _testPrepReferenceCatalogPromise;
 }
 
 function testPrepDescribeReference(reference) {
@@ -3330,6 +3385,8 @@ function TestPrepStatusBadge({ status }) {
 }
 
 const TEST_PREP_LARGE_TEXT_STYLES = `
+[data-test-prep-hub="true"] :where(button, a, input, select, textarea, summary, [role="tab"], [role="button"]) { touch-action: manipulation; }
+[data-test-prep-hub="true"] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }
 [data-test-prep-text-size="large"] { font-size: 1.25rem; line-height: 1.6; }
 [data-test-prep-text-size="large"] .text-xs { font-size: 0.9375rem !important; line-height: 1.375rem !important; }
 [data-test-prep-text-size="large"] .text-sm { font-size: 1.09375rem !important; line-height: 1.625rem !important; }
@@ -3343,7 +3400,130 @@ const TEST_PREP_LARGE_TEXT_STYLES = `
 @media (min-width: 640px) {
   [data-test-prep-text-size="large"] [class~="sm:text-2xl"] { font-size: 1.875rem !important; line-height: 2.375rem !important; }
 }
+[data-test-prep-hub-root="true"] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible,
+[data-test-prep-text-size] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #4f46e5 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.25) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-test-prep-hub="true"], [data-test-prep-hub="true"] *, [data-test-prep-hub="true"] *::before, [data-test-prep-hub="true"] *::after,
+  [data-test-prep-hub-root="true"], [data-test-prep-hub-root="true"] *,
+  [data-test-prep-text-size], [data-test-prep-text-size] * {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  [data-test-prep-hub="true"] [role="dialog"],
+  [data-test-prep-hub-root="true"],
+  [data-test-prep-text-size] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }
+  [data-test-prep-hub="true"] :where(button, input, select, textarea),
+  [data-test-prep-hub-root="true"] :where(button, input, select, textarea),
+  [data-test-prep-text-size] :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; forced-color-adjust: auto; }
+  [data-test-prep-hub="true"] button:is([aria-pressed="true"], [aria-selected="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; }
+  [data-test-prep-hub="true"] :focus-visible,
+  [data-test-prep-hub-root="true"] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible,
+  [data-test-prep-text-size] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }
+}
+@media print {
+  [data-test-prep-hub="true"] { display: none !important; }
+}
+@media screen {
+  /* Reading themes (warm, sepia, blue, green, rose, dyslexia, dim) */
+  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-test-prep-hub="true"] [role="dialog"] {
+    background-color: var(--allo-rt-surface, #faf3e0) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #d6cbb3) !important;
+  }
+  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-test-prep-hub="true"] :where(div, section, article, aside, nav, footer, details, summary, ul, ol, li, p, table, thead, tbody, tr, th, td, blockquote, fieldset)[class*="bg-"]:not([role="dialog"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-indigo-9"]):not([class*="bg-violet-7"]):not([class*="bg-violet-9"]):not([class*="bg-emerald-7"]):not([class*="bg-green-7"]):not([class*="bg-red-7"]):not([class*="bg-rose-7"]):not([class*="bg-slate-9"]):not([class*="from-indigo-9"]) {
+    background-color: var(--allo-rt-surface-raised, #f4ead1) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #d6cbb3) !important;
+  }
+  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-test-prep-hub="true"] :where(h1, h2, h3, h4, p, span, strong, li, label, legend, summary, td, th, dt, dd, div):not(.text-white):not(header *):not([class*="bg-indigo-7"] *):not([class*="bg-indigo-8"] *):not([class*="bg-emerald-7"] *):not([class*="bg-red-7"] *):not([class*="bg-rose-7"] *) {
+    color: var(--allo-rt-fg, #1f2937) !important;
+  }
+  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-test-prep-hub="true"] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+    background-color: var(--allo-rt-control, var(--allo-rt-surface, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important;
+  }
+  /* Dark mode */
+  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-test-prep-hub="true"] [role="dialog"] {
+    background-color: #0f172a !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; color-scheme: dark;
+  }
+  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-test-prep-hub="true"] :where(div, section, article, aside, nav, footer, details, summary, ul, ol, li, p, table, thead, tbody, tr, th, td, blockquote, fieldset)[class*="bg-"]:not([role="dialog"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-indigo-9"]):not([class*="bg-violet-7"]):not([class*="bg-violet-9"]):not([class*="bg-emerald-7"]):not([class*="bg-green-7"]):not([class*="bg-red-7"]):not([class*="bg-rose-7"]):not([class*="from-indigo-9"]) {
+    background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #334155 !important;
+  }
+  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-test-prep-hub="true"] :where([class*="text-slate-"], [class*="text-gray-"], [class*="text-indigo-"], [class*="text-violet-"], [class*="text-emerald-"], [class*="text-green-"], [class*="text-amber-"], [class*="text-rose-"], [class*="text-red-"]):not(.text-white) {
+    color: #e2e8f0 !important;
+  }
+  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-test-prep-hub="true"] button:not(:disabled):not([aria-pressed="true"]):not([aria-selected="true"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-emerald-7"]):not([class*="bg-red-7"]):not([class*="bg-rose-7"]) {
+    background-color: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important;
+  }
+  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-test-prep-hub="true"] button:is([aria-pressed="true"], [aria-selected="true"]):not(:disabled) {
+    background-color: #312e81 !important; color: #ffffff !important; border-color: #818cf8 !important;
+  }
+  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-test-prep-hub="true"] button:disabled {
+    background-color: #0f172a !important; color: #94a3b8 !important; border: 1px dashed #64748b !important; opacity: 1 !important;
+  }
+  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-test-prep-hub="true"] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+    background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important;
+  }
+  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-test-prep-hub="true"] :focus-visible {
+    outline: 3px solid #93c5fd !important; outline-offset: 2px !important;
+  }
+  /* High Contrast mode */
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] [role="dialog"] {
+    background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; box-shadow: none !important; color-scheme: dark;
+  }
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] :where(header, div, section, article, aside, nav, footer, details, summary, ul, ol, li, p, table, thead, tbody, tr, th, td, blockquote, fieldset)[class*="bg-"] {
+    background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important;
+  }
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] :where(h1, h2, h3, h4, p, span, strong, li, label, legend, summary, td, th, dt, dd, div) {
+    color: #ffffff !important;
+  }
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] a {
+    color: #ffff00 !important; text-decoration: underline !important;
+  }
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] button:not(:disabled) {
+    background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important;
+  }
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] button:not(:disabled) * {
+    color: #ffff00 !important;
+  }
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] button:is([aria-pressed="true"], [aria-selected="true"]):not(:disabled),
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] button:hover:not(:disabled) {
+    background-color: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important;
+  }
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] button:is([aria-pressed="true"], [aria-selected="true"]):not(:disabled) *,
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] button:hover:not(:disabled) * {
+    color: #000000 !important;
+  }
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] button:disabled {
+    background-color: #000000 !important; color: #cbd5e1 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important;
+  }
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] button:disabled * {
+    color: #cbd5e1 !important;
+  }
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+    background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important;
+  }
+  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-test-prep-hub="true"] :focus-visible {
+    outline: 3px solid #ffff00 !important; outline-offset: 2px !important;
+  }
+}
 `;
+
+function ensureTestPrepA11yCss() {
+  try {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function') return null;
+    const existing = document.getElementById('allo-test-prep-a11y-css');
+    if (existing) return existing;
+    const style = document.createElement('style');
+    style.id = 'allo-test-prep-a11y-css';
+    style.textContent = TEST_PREP_LARGE_TEXT_STYLES;
+    document.head.appendChild(style);
+    return style;
+  } catch (_) {
+    return null;
+  }
+}
+ensureTestPrepA11yCss();
 
 function testPrepQuestionSpeechText(item, questionIndex, totalQuestions, promptMode) {
   if (!item) return '';
@@ -5131,7 +5311,7 @@ function testPrepRenderNativeBlocks(blocks, keyPrefix, tableLabelPrefix) {
     }
     if (block.type === 'list') {
       const ListTag = block.ordered ? 'ol' : 'ul';
-      return <ListTag key={key} className={(block.ordered ? 'list-decimal' : 'list-disc') + ' space-y-2 pl-6 text-sm leading-relaxed text-slate-800'}>
+      return <ListTag key={key} className={(block.ordered ? 'list-decimal' : 'list-disc') + ' space-y-2 ps-6 text-sm leading-relaxed text-slate-800'}>
         {block.items.map((item, itemIndex) => <li key={key + '-item-' + itemIndex}>
           {Array.isArray(item.runs) && item.runs.length ? testPrepRenderNativeRuns(item.runs, key + '-item-' + itemIndex + '-run') : item.text}
           {Array.isArray(item.children) && item.children.length > 0 &&
@@ -5150,7 +5330,7 @@ function testPrepRenderNativeBlocks(blocks, keyPrefix, tableLabelPrefix) {
             : cell.text;
           const span = Math.max(1, Math.min(100, cell.columnSpan));
           return cell.kind === 'header'
-            ? <th key={key + '-cell-' + rowIndex + '-' + cellIndex} scope={columnHeaders || cellIndex > 0 ? 'col' : 'row'} colSpan={span} className="border border-slate-300 bg-slate-100 px-3 py-2 text-left font-black text-slate-900">{content}</th>
+            ? <th key={key + '-cell-' + rowIndex + '-' + cellIndex} scope={columnHeaders || cellIndex > 0 ? 'col' : 'row'} colSpan={span} className="border border-slate-300 bg-slate-100 px-3 py-2 text-start font-black text-slate-900">{content}</th>
             : <td key={key + '-cell-' + rowIndex + '-' + cellIndex} colSpan={span} className="border border-slate-300 px-3 py-2 align-top text-slate-800">{content}</td>;
         })}
       </tr>;
@@ -5197,7 +5377,7 @@ function TestPrepNativeDiagramPlacement({ placement, payload, index, onReadAloud
       <svg role="img" aria-labelledby={id + '-title'} aria-describedby={id + '-description'} viewBox={prepared.viewBox} className="h-auto min-w-[32rem] w-full" focusable="false" data-reading-order-count={prepared.readingOrder.length} data-motion-policy={reducedMotion ? 'reduced-motion-static' : 'static'}>{testPrepRenderNativeVectorNodes(prepared.nodes, id)}</svg>
     </div> : concept.ok ? <div className="mt-3 rounded-lg border border-sky-200 bg-white p-3" role="group" aria-label={(_alloE2T("test_prep.ui.concept_map", "Concept map:") + " ") + concept.shortAlt} data-concept-diagram-layout={concept.layout} data-reading-order-count={concept.nodes.length}>
       <p className="text-xs font-black uppercase tracking-wide text-sky-900">{_alloE2T("test_prep.ui.concepts_in_diagram_reading_order", "Concepts in diagram reading order")}</p>
-      <ol className="mt-2 grid gap-2 md:grid-cols-2">{concept.nodes.map((node, nodeIndex) => <li key={node.id} data-concept-node-id={node.id} className="rounded-lg border border-sky-200 bg-sky-50 p-3"><p className="font-black text-slate-900"><span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-sky-800 text-xs text-white" aria-hidden="true">{nodeIndex + 1}</span>{node.label}</p>{node.detail && <p className="mt-1 text-sm leading-relaxed text-slate-700">{node.detail}</p>}</li>)}</ol>
+      <ol className="mt-2 grid gap-2 md:grid-cols-2">{concept.nodes.map((node, nodeIndex) => <li key={node.id} data-concept-node-id={node.id} className="rounded-lg border border-sky-200 bg-sky-50 p-3"><p className="font-black text-slate-900"><span className="me-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-sky-800 text-xs text-white" aria-hidden="true">{nodeIndex + 1}</span>{node.label}</p>{node.detail && <p className="mt-1 text-sm leading-relaxed text-slate-700">{node.detail}</p>}</li>)}</ol>
       {concept.edges.length > 0 && <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3"><p className="text-xs font-black uppercase tracking-wide text-slate-700">{_alloE2T("test_prep.ui.connections", "Connections")}</p><ul className="mt-2 space-y-1 text-sm text-slate-800">{concept.edges.map((edge) => <li key={edge.id}><strong>{edge.fromLabel}</strong><span> {_alloE2T("test_prep.ui.to", "to")} </span><strong>{edge.toLabel}</strong>{edge.label && <span>: {edge.label}</span>}</li>)}</ul></div>}
     </div> : <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm font-bold text-amber-950" role="status">{_alloE2T("test_prep.ui.the_diagram_visual_could_not_be", "The diagram visual could not be rendered safely. Use the complete text alternative below.")}</p>}
     <figcaption id={id + '-description'} className="mt-3 space-y-2 text-sm leading-relaxed text-sky-950">{caption && <p><strong>{_alloE2T("test_prep.ui.caption", "Caption:")}</strong> {caption}</p>}{description && <p><strong>{_alloE2T("test_prep.ui.description", "Description:")}</strong> {description}</p>}</figcaption>
@@ -5611,7 +5791,7 @@ function TestPrepNativeGlossaryLibrary({ glossary, chapters, libraryTitle, query
       ))}
     </div>}
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-sm font-bold text-slate-700" role="status" aria-live="polite">{_alloE2T("test_prep.ui.showing", "Showing")} {shown.length.toLocaleString()} {_alloE2T("test_prep.ui.of", "of")} {letterFilteredItems.length.toLocaleString()} {_alloE2T("test_prep.ui.matching_terms", "matching terms ·")} {view.total.toLocaleString()} {_alloE2T("test_prep.ui.total", "total")}{String(query || '').trim().length > 0 && <span data-test-prep-glossary-filter-count="true" className="ml-2 rounded-full bg-cyan-100 px-2 py-0.5 text-xs font-black text-cyan-950">Showing {letterFilteredItems.length.toLocaleString()} of {view.total.toLocaleString()} terms</span>}</p>
+      <p className="text-sm font-bold text-slate-700" role="status" aria-live="polite">{_alloE2T("test_prep.ui.showing", "Showing")} {shown.length.toLocaleString()} {_alloE2T("test_prep.ui.of", "of")} {letterFilteredItems.length.toLocaleString()} {_alloE2T("test_prep.ui.matching_terms", "matching terms ·")} {view.total.toLocaleString()} {_alloE2T("test_prep.ui.total", "total")}{String(query || '').trim().length > 0 && <span data-test-prep-glossary-filter-count="true" className="ms-2 rounded-full bg-cyan-100 px-2 py-0.5 text-xs font-black text-cyan-950">Showing {letterFilteredItems.length.toLocaleString()} of {view.total.toLocaleString()} terms</span>}</p>
       <div className="flex flex-wrap items-center gap-2">
         {letterFilteredItems.length > 1 && <button type="button" data-test-prep-glossary-sort="true" aria-pressed={sortOrder === 'za'} onClick={() => {
           const next = sortOrder === 'az' ? 'za' : 'az';
@@ -5655,7 +5835,7 @@ function TestPrepNativeGlossaryLibrary({ glossary, chapters, libraryTitle, query
           <h6 id={termId + '-title'} className="text-lg font-black text-slate-900">{record.term}</h6>
           <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-800">{record.definition}</p>
           {record.aliases.length > 0 && <p className="mt-3 text-sm text-slate-700"><strong>{_alloE2T("test_prep.ui.also_listed_as", "Also listed as:")}</strong> {record.aliases.join(', ')}</p>}
-          <p className="mt-3 text-xs font-bold text-slate-600">{occurrenceCount.toLocaleString()} {_alloE2T("test_prep.ui.linked_text_occurrence", "linked text occurrence")}{occurrenceCount === 1 ? '' : 's'} · {new Set(occurrences.map((entry) => entry.chapterId).filter(Boolean)).size} {_alloE2T("test_prep.ui.chapter", "chapter")}{new Set(occurrences.map((entry) => entry.chapterId).filter(Boolean)).size === 1 ? '' : 's'}</p>
+          <p className="mt-3 text-xs font-bold text-slate-600">{occurrenceCount.toLocaleString()} {_alloE2Plural(occurrenceCount, "test_prep.ui.linked_text_occurrence", "linked text occurrence", '', 's')} · {new Set(occurrences.map((entry) => entry.chapterId).filter(Boolean)).size} {_alloE2Plural(new Set(occurrences.map((entry) => entry.chapterId).filter(Boolean)).size, "test_prep.ui.chapter", "chapter", '', 's')}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {typeof onReadAloud === 'function' && <button type="button" aria-pressed={readAloudActive === true} onClick={() => onReadAloud(record)} className="min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-2 text-sm font-black text-indigo-900 focus:ring-2 focus:ring-indigo-600">{readAloudActive ? _alloE2T("test_prep.ui.stop_glossary_read_aloud", "Stop glossary read-aloud") : _alloE2T("test_prep.ui.read_term_aloud", "Read term aloud")}</button>}
             <button type="button" data-test-prep-glossary-copy={record.id} onClick={() => {
@@ -5673,6 +5853,93 @@ function TestPrepNativeGlossaryLibrary({ glossary, chapters, libraryTitle, query
     {!letterFilteredItems.length && <p className="rounded-xl border border-slate-300 bg-white p-6 text-center text-sm text-slate-700">{_alloE2T("test_prep.ui.no_glossary_terms_match_those_occurrence", "No glossary terms match those occurrence filters and search words.")}</p>}
     {shown.length < letterFilteredItems.length && <button type="button" onClick={onShowMore} aria-controls="native-glossary-results" className="rounded-lg border border-indigo-500 bg-white px-4 py-2 font-black text-indigo-900 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.show_100_more_terms", "Show 100 more terms")}</button>}
   </section>;
+}
+
+function testPrepPaeStudySnapshot(progress, packId) {
+  const tracks = TEST_PREP_PAE_BUNDLE.tracks;
+  const marks = {};
+  let lastPack = '';
+  // Use only the latest independent result per item from the same pack bytes.
+  // Timed-out attempts can mark unanswered questions wrong, so omit them.
+  const attempts = Array.isArray(progress?.attempts) ? progress.attempts.slice(-100) : [];
+  attempts.filter(attempt => attempt && !attempt.timedOut && attempt.mode !== 'guided-review')
+    .sort((a, b) => a.completedAt - b.completedAt)
+    .forEach(attempt => {
+      const track = tracks.find(t => t.id === attempt.packId);
+      if (!track || testPrepContentIdentityStatus(attempt, {
+        packVersion: track.version, packContentFingerprint: 'sha256:' + track.sha256,
+      }) !== 'current') return;
+      const assisted = new Set(Array.isArray(attempt.assistedItemIds) ? attempt.assistedItemIds : []);
+      for (const [id, result] of Object.entries(attempt.itemResults || {})) {
+        if (!/^(hiset|casas|uscis)-(00[1-9]|0[1-9]\d|100)$/.test(id) ||
+            !id.startsWith(track.title.toLowerCase() + '-') || assisted.has(id) || typeof result?.correct !== 'boolean') continue;
+        marks[id] = result.correct;
+        lastPack = track.id;
+      }
+    });
+  return { pack: tracks.find(t => t.id === packId)?.id || lastPack || tracks[0].id, marks };
+}
+
+function TestPrepPaeStudy({ progress, packId, timeoutMs, progressTab }) {
+  const [busy, setBusy] = React.useState(false);
+  const [notice, setNotice] = React.useState('');
+  const request = React.useRef(null);
+  React.useEffect(() => () => { request.current?.abort(); }, []);
+  const snapshot = React.useMemo(() => testPrepPaeStudySnapshot(progress, packId), [progress, packId]);
+  const count = Object.keys(snapshot.marks).length;
+  if (progressTab && !count && !TEST_PREP_PAE_BUNDLE.tracks.some(t => t.id === packId)) return null;
+  // The hosted React shell may live under /app/. The downloadable file is at the site root.
+  const onAssetHost = /^(localhost|127\.0\.0\.1|\[::1\]|(?:[a-z0-9-]+\.)?alloflow-cdn\.pages\.dev)$/i.test(window.location.hostname);
+  const base = onAssetHost ? '/' : window._isDesktopBundledApp ? './' : TEST_PREP_CDN_BASE;
+  const url = base + 'pae-study.html?v=' + TEST_PREP_PAE_BUNDLE.sha256.slice(0, 12);
+  async function saveDashboard() {
+    if (busy) return;
+    setBusy(true);
+    setNotice('');
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : { abort() { this.cancelled = true; } };
+    request.current = controller;
+    try {
+      const bytes = await testPrepFetchCandidate(url, { signal: controller.signal, timeoutMs }, response => {
+        if (!response?.ok) throw Error('Dashboard unavailable');
+        return response.arrayBuffer();
+      });
+      if (await testPrepSha256Hex(bytes) !== TEST_PREP_PAE_BUNDLE.sha256) throw Error('Unexpected dashboard version');
+      if (controller.signal?.aborted || controller.cancelled) return;
+      const page = new TextDecoder().decode(bytes);
+      const marker = '<script id="pae-start" type="application/json">{}<\/script>';
+      if (!page.includes(marker)) throw Error('Missing dashboard data slot');
+      const html = page.replace(marker, () => marker.replace('{}', JSON.stringify(snapshot).replace(/</g, '\\u003c')));
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      link.download = 'AlloFlow-adult-study.html';
+      document.body.appendChild(link);
+      try { link.click(); } finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+      }
+      setNotice('Open the downloaded HTML file in a browser to study offline. Keep copies with scores private.');
+    } catch (_) {
+      if (!controller.signal?.aborted && !controller.cancelled) setNotice('The dashboard could not be verified or saved. Reconnect and try again, or open a blank dashboard.');
+    } finally {
+      if (!controller.signal?.aborted && !controller.cancelled) setBusy(false);
+    }
+  }
+  return (
+    <section data-test-prep-pae-study="true" className="rounded-xl border border-teal-300 bg-teal-50 p-4 text-sm text-teal-950">
+      <h3 className="font-black text-base">Adult education · Study dashboard</h3>
+      <p className="mt-1">Practice HiSET, CASAS and USCIS skills, try a spoken civics interview and print a scorecard.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-teal-600 bg-white px-3 py-2 font-bold text-teal-900 focus:ring-2 focus:ring-teal-700">
+          Open blank dashboard (new tab)
+        </a>
+        <button type="button" data-pae-save="true" disabled={busy} onClick={saveDashboard} className="min-h-11 rounded-lg bg-teal-800 px-3 py-2 font-bold text-white hover:bg-teal-900 focus:ring-2 focus:ring-teal-700">
+          {busy ? 'Preparing file…' : count ? 'Save offline with my scores' : 'Save for offline study'}
+        </button>
+      </div>
+      {count > 0 && <p className="mt-2">Your private file includes scores for {count} adult education {count === 1 ? 'question' : 'questions'}. It uses each question’s latest independent result and skips timed-out sets. It excludes notes and personal details.</p>}
+      <p aria-live="polite" aria-atomic="true" className="mt-1 font-semibold">{notice}</p>
+    </section>
+  );
 }
 
 function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
@@ -5710,6 +5977,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
   const [catalogPackLoadState, setCatalogPackLoadState] = React.useState({});
   const [catalogAnnouncement, setCatalogAnnouncement] = React.useState('');
   const [, setCatalogRegistryRevision] = React.useState(0);
+  const [, setReferenceCatalogRevision] = React.useState(0);
+  const referenceCatalogAttemptedRef = React.useRef(false);
   const [questionIndex, setQuestionIndex] = React.useState(0);
   const [selectedChoice, setSelectedChoice] = React.useState(null);
   // New seed per practice set, so each session shows its own choice order.
@@ -5863,6 +6132,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
   const [assistedItemIds, setAssistedItemIds] = React.useState([]);
   const [mobileHeaderControlsOpen, setMobileHeaderControlsOpen] = React.useState(false);
   const dialogRef = React.useRef(null);
+  const backdropDownRef = React.useRef(false);
   // Hosts commonly pass inline close handlers. Keep the latest handler in a
   // ref so routine parent renders do not tear down and restart the modal focus
   // lifecycle. Restarting it calls focus() again, which dismisses native iOS
@@ -6387,12 +6657,15 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
       return true;
     };
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
       const topTrap = stack[stack.length - 1];
       if (topTrap && (topTrap.root || topTrap) !== dialogRef.current) return;
       if (event.key === 'Escape') {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault();
+        event.stopPropagation();
         const ps = practiceShortcutStateRef.current;
         if (ps && ps.active && ps.practiceRefOpen && typeof ps.setPracticeRefOpen === 'function') {
           ps.setPracticeRefOpen(false);
@@ -6406,11 +6679,18 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
           ps.setPracticeShortcutsOpen(false);
           return;
         }
+        const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && dialogRef.current && dialogRef.current.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
       if (event.key !== 'Tab' || !dialogRef.current) return;
-      const focusable = Array.from(dialogRef.current.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')).filter(isVisibleFocusable);
+      const focusable = Array.from(dialogRef.current.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [href], [tabindex]:not([tabindex="-1"])')).filter(isVisibleFocusable);
       if (!focusable.length) return;
       const first = focusable[0], last = focusable[focusable.length - 1];
       if (document.activeElement === dialogRef.current) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
@@ -6610,6 +6890,15 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
         s.adjustHandsFreeRate(key === ']' ? 0.1 : -0.1);
         return;
       }
+      if (key === 'PageDown' && !event.shiftKey) {
+        if (s.practiceMode === 'simulation') {
+          if (s.selectedChoice != null) { event.preventDefault(); s.advanceSimulation(); }
+        } else if (s.checked) {
+          event.preventDefault();
+          s.advance();
+        }
+        return;
+      }
       if (key === 'Enter') {
         if (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY') return;
         if (s.practiceMode === 'simulation') {
@@ -6671,6 +6960,22 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
       if (controller) controller.abort();
     };
   }, [isOpen, packManifestRetry, assetFetchTimeoutMs]);
+
+  React.useEffect(() => {
+    if (!isOpen) {
+      referenceCatalogAttemptedRef.current = false;
+      return undefined;
+    }
+    if (tab !== 'library' && tab !== 'practice') return undefined;
+    if (typeof TEST_PREP_REFERENCE_CATALOG !== 'undefined' && TEST_PREP_REFERENCE_CATALOG && Object.keys(TEST_PREP_REFERENCE_CATALOG).length > 0) return undefined;
+    if (referenceCatalogAttemptedRef.current) return undefined;
+    referenceCatalogAttemptedRef.current = true;
+    let cancelled = false;
+    testPrepLoadReferenceCatalog({ timeoutMs: assetFetchTimeoutMs }).then((loaded) => {
+      if (!cancelled && loaded) setReferenceCatalogRevision((rev) => rev + 1);
+    });
+    return () => { cancelled = true; };
+  }, [isOpen, tab, assetFetchTimeoutMs]);
 
   React.useEffect(() => {
     setLearningLibraryState({ identity: selectedLearningLibraryIdentity, status: 'idle', payload: null });
@@ -8993,7 +9298,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
           return;
         }
         startPracticeSet({ pack: selectedPack, mode: 'standard', label: (_alloE2T("test_prep.ui.batch", "Batch") + " ") + checkpoint.batchNumber + (" " + _alloE2T("test_prep.ui.missed_retry", "· missed retry")), items: batchMissed });
-        announce((_alloE2T("test_prep.ui.retrying", "Retrying") + " ") + batchMissed.length + (" " + _alloE2T("test_prep.ui.missed_question", "missed question")) + (batchMissed.length === 1 ? '' : 's') + (" " + _alloE2T("test_prep.ui.from_this_batch", "from this batch.")), 'info');
+        announce((_alloE2T("test_prep.ui.retrying", "Retrying") + " ") + batchMissed.length + (" " + _alloE2Plural(batchMissed.length, "test_prep.ui.missed_question", "missed question", '', 's')) + (" " + _alloE2T("test_prep.ui.from_this_batch", "from this batch.")), 'info');
         return;
       }
       if (command.type === 'status') { await speakTestPrepText('A diagnostic checkpoint is open. Review the batch summary, then say next question to continue.' + (batchMissed.length ? ' You can also say read missed, save missed, or retry missed.' : '')); return; }
@@ -9031,7 +9336,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
           return;
         }
         startPracticeSet({ pack: selectedPack, mode: 'standard', label: _alloE2T("test_prep.ui.missed_item_retry", "Missed-item retry"), items: missed });
-        announce((_alloE2T("test_prep.ui.retrying", "Retrying") + " ") + missed.length + (" " + _alloE2T("test_prep.ui.missed_question", "missed question")) + (missed.length === 1 ? '' : 's') + '.', 'info');
+        announce((_alloE2T("test_prep.ui.retrying", "Retrying") + " ") + missed.length + (" " + _alloE2Plural(missed.length, "test_prep.ui.missed_question", "missed question", '', 's')) + '.', 'info');
         return;
       }
       if (command.type === 'another-set') { chooseAnotherPracticeSet(); announce(_alloE2T("test_prep.ui.choose_another_test_prep_practice_set", "Choose another Test Prep practice set."), 'info'); return; }
@@ -9397,9 +9702,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
         : '';
 
   return (
-    <div className="fixed inset-0 z-[290] flex items-center justify-center bg-slate-950/70 p-2 sm:p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div data-test-prep-hub="true" role="presentation" className="no-print print:hidden fixed inset-0 z-[290] flex items-center justify-center bg-slate-950/70 p-2 sm:p-5"
+      onMouseDown={(event) => { if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) { backdropDownRef.current = false; return; } backdropDownRef.current = (event.target === event.currentTarget); }}
+      onClick={(event) => { if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return; const allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && event.target === event.currentTarget) onClose(); }}>
       <style data-test-prep-accessibility-styles="true">{TEST_PREP_LARGE_TEXT_STYLES}</style>
-      <section ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="test-prep-title" data-test-prep-text-size={largeText ? 'large' : 'standard'} className="allo-docsuite flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-4 ring-indigo-300">
+      <section ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="test-prep-title" data-test-prep-hub-root="true" data-test-prep-text-size={largeText ? 'large' : 'standard'} className="allo-docsuite flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-4 ring-indigo-300">
         <header className="flex flex-wrap items-center gap-2 sm:gap-3 border-b border-slate-200 bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 px-3 py-2.5 text-white sm:px-6 sm:py-4">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 sm:gap-3">
@@ -9425,7 +9732,22 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
           </button>
           <button type="button" onClick={onClose} aria-label={_alloE2T("test_prep.ui.close_test_prep_hub", "Close Test Prep Hub")} className="sm:order-last min-h-11 min-w-11 rounded-lg border border-indigo-200 bg-indigo-800 px-3 py-2 text-lg font-black text-white hover:bg-indigo-700 focus:ring-2 focus:ring-white">{'\u2715'}</button>
           <div id="test-prep-header-display-controls" data-test-prep-header-controls="true" className={(mobileHeaderControlsOpen ? 'flex' : 'hidden') + ' sm:flex w-full sm:w-auto flex-wrap items-center gap-2'}>
-          <div className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-800/90 px-1.5 py-0.5" role="group" aria-label={_alloE2T("test_prep.ui.read_aloud_speed", "Read-aloud speed")}>
+          <div data-test-prep-rate-group="true" onKeyDown={(e) => {
+            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+            const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+            const cur = btns.indexOf(e.target);
+            if (cur < 0 || btns.length < 2) return;
+            let rtl = false;
+            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+            let next = cur;
+            if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = btns.length - 1;
+            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+            else next = (cur - 1 + btns.length) % btns.length;
+            e.preventDefault();
+            btns[next]?.focus();
+          }} className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-800/90 px-1.5 py-0.5" role="group" aria-label={_alloE2T("test_prep.ui.read_aloud_speed", "Read-aloud speed")}>
             <span className="px-1 text-xs font-bold text-indigo-100" aria-hidden="true">{'\uD83D\uDD0A'}</span>
             <button type="button" data-test-prep-global-rate-slower="true" aria-label={_alloE2T("test_prep.ui.slower_read_aloud_speed", "Slower read-aloud speed")} disabled={handsFreeRate <= 0.75} onClick={() => adjustHandsFreeRate(-0.1)} className="min-h-11 min-w-11 rounded border border-indigo-300/60 bg-indigo-900 px-2 py-1 text-xs font-black text-white hover:bg-indigo-700 disabled:opacity-40 focus:ring-2 focus:ring-white">{'\u2212'}</button>
             <button type="button" data-test-prep-global-rate-reset="true" aria-label={(_alloE2T("test_prep.ui.read_aloud_speed", "Read-aloud speed") + " ") + Math.round(handsFreeRate * 100) + (" " + _alloE2T("test_prep.ui.percent_click_to_reset_to_100", "percent; click to reset to 100 percent"))} onClick={() => adjustHandsFreeRate('reset')} className="min-h-11 rounded border border-indigo-300/60 bg-indigo-900 px-2 py-1 text-xs font-black text-white hover:bg-indigo-700 focus:ring-2 focus:ring-white">{Math.round(handsFreeRate * 100)}%</button>
@@ -9438,7 +9760,26 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
         </header>
 
         {/* shrink-0: a scrolling flex child may shrink to nothing, which squeezed these tabs to a 10px strip. */}
-        <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2" role="tablist" aria-label={_alloE2T("test_prep.ui.test_prep_hub_sections", "Test Prep Hub sections")}>
+        <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2" role="tablist" aria-label={_alloE2T("test_prep.ui.test_prep_hub_sections", "Test Prep Hub sections")}
+          onKeyDown={(e) => {
+            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+            const tabs = Array.from(e.currentTarget.querySelectorAll('[role="tab"]:not([disabled])'));
+            const cur = tabs.indexOf(e.target);
+            if (cur < 0 || tabs.length < 2) return;
+            let rtl = false;
+            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+            let next = cur;
+            if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = tabs.length - 1;
+            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % tabs.length;
+            else next = (cur - 1 + tabs.length) % tabs.length;
+            e.preventDefault();
+            const nextBtn = tabs[next];
+            const nextId = nextBtn?.getAttribute('data-test-prep-tab');
+            if (nextId) setTab(nextId);
+            nextBtn?.focus();
+          }}>
           {[
             ['explore', 'Explore packs'],
             ['practice', 'Practice'],
@@ -9446,7 +9787,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
             ['notes', 'Notes & highlights'],
             ['progress', 'Progress'],
           ].map(([id, label]) => (
-            <button key={id} data-test-prep-tab={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={'min-h-11 whitespace-nowrap rounded-t-lg border-x border-t px-4 py-2 text-sm font-bold focus:ring-2 focus:ring-indigo-600 ' + (tab === id ? 'border-indigo-300 bg-white text-indigo-900' : 'border-transparent text-slate-700 hover:bg-slate-100')}>
+            <button key={id} data-test-prep-tab={id} type="button" role="tab" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} className={'min-h-11 whitespace-nowrap rounded-t-lg border-x border-t px-4 py-2 text-sm font-bold focus:ring-2 focus:ring-indigo-600 ' + (tab === id ? 'border-indigo-300 bg-white text-indigo-900' : 'border-transparent text-slate-700 hover:bg-slate-100')}>
               {label}
             </button>
           ))}
@@ -9472,6 +9813,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   </button>
                 )}
               </div>
+              <TestPrepPaeStudy progress={progress} packId={selectedPackContextId} timeoutMs={assetFetchTimeoutMs} />
               {packManifestStatus === 'loading' && (
                 <p role="status" aria-live="polite" aria-atomic="true" className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm font-semibold text-indigo-950">{_alloE2T("test_prep.ui.updating_the_exam_pack_catalog_built", "Updating the exam-pack catalog. Built-in public packs remain available while this finishes.")}</p>
               )}
@@ -9772,7 +10114,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         type="button"
                         disabled={loading}
                         onClick={() => openPackFromCatalog(card, 'library')}
-                        className="mt-2 ml-2 min-h-11 rounded-xl border border-indigo-300 bg-white px-4 py-3 text-sm font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-50"
+                        className="mt-2 ms-2 min-h-11 rounded-xl border border-indigo-300 bg-white px-4 py-3 text-sm font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-50"
                       >{_alloE2T("test_prep.ui.study_the_learning_library", "Study the learning library")}</button>}
                       <button
                         type="button"
@@ -9833,8 +10175,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             return (
                               <div key={card.id} data-test-prep-pinned-item={card.id} className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3 py-1.5 shadow-sm">
                                 <span className="text-xs font-black text-slate-900">{label}</span>
-                                {card.id === savedSessionPackId && <span data-test-prep-pinned-saved="true" className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-black text-indigo-900">{_alloE2T('test_prep.catalog.saved', 'Saved set')}</span>}
-                                {avgPct != null && <span data-test-prep-pinned-avg="true" className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900">{_alloE2T('test_prep.catalog.average', '{pct}% avg', { pct: avgPct })}</span>}
+                                {card.id === savedSessionPackId && <span data-test-prep-pinned-saved="true" className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-black text-indigo-900">{_alloE2T('test_prep.catalog.saved', 'Saved set')}</span>}
+                                {avgPct != null && <span data-test-prep-pinned-avg="true" className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-900">{_alloE2T('test_prep.catalog.average', '{pct}% avg', { pct: avgPct })}</span>}
                                 <button
                                   type="button"
                                   disabled={isLoading}
@@ -9882,8 +10224,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             return (
                               <div key={card.id} data-test-prep-recent-item={card.id} className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-1.5 shadow-sm">
                                 <span className="text-xs font-black text-slate-900">{label}</span>
-                                {card.id === savedSessionPackId && <span data-test-prep-recent-saved="true" className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-black text-indigo-900">{_alloE2T('test_prep.catalog.saved', 'Saved set')}</span>}
-                                {avgPct != null && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900">{_alloE2T('test_prep.catalog.average', '{pct}% avg', { pct: avgPct })}</span>}
+                                {card.id === savedSessionPackId && <span data-test-prep-recent-saved="true" className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-black text-indigo-900">{_alloE2T('test_prep.catalog.saved', 'Saved set')}</span>}
+                                {avgPct != null && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-900">{_alloE2T('test_prep.catalog.average', '{pct}% avg', { pct: avgPct })}</span>}
                                 <button
                                   type="button"
                                   disabled={isLoading}
@@ -9946,7 +10288,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                                 data-test-prep-audience-pathway={aud.id}
                                 aria-pressed={pressed}
                                 onClick={() => selectAudiencePathway(aud.id)}
-                                className={'flex flex-col items-start rounded-xl border p-3 text-left transition focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 ' + (pressed ? 'border-indigo-700 bg-indigo-700 text-white shadow-sm' : 'border-slate-300 bg-white text-slate-900 hover:border-indigo-400 hover:bg-indigo-50/50')}
+                                className={'flex flex-col items-start rounded-xl border p-3 text-start transition focus:ring-2 focus:ring-indigo-600 focus:ring-offset-1 ' + (pressed ? 'border-indigo-700 bg-indigo-700 text-white shadow-sm' : 'border-slate-300 bg-white text-slate-900 hover:border-indigo-400 hover:bg-indigo-50/50')}
                               >
                                 <div className="flex w-full items-center justify-between gap-2">
                                   <span className="text-sm font-black">{aud.title}</span>
@@ -9994,7 +10336,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     {catalogCards.length > 3 && (
                       <div className="rounded-2xl border border-slate-300 bg-white p-4 shadow-sm" role="search" aria-label={_alloE2T("test_prep.ui.filter_exam_packs", "Filter exam packs")}>
                         <div className="flex flex-wrap items-end gap-3">
-                          <label className="min-w-[14rem] flex-1 text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.find_an_exam_pack", "Find an exam pack")} <kbd aria-hidden="true" className="ml-1 inline-block rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">/</kbd><input
+                          <label className="min-w-[14rem] flex-1 text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.find_an_exam_pack", "Find an exam pack")} <kbd aria-hidden="true" className="ms-1 inline-block rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600">/</kbd><input
                               ref={catalogSearchRef}
                               type="search"
                               data-test-prep-catalog-search="true"
@@ -10023,7 +10365,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                               className="mt-1 w-full rounded-lg border border-slate-400 px-3 py-2 text-sm font-normal focus:ring-2 focus:ring-indigo-600"
                             />
                             {trimmedCatalogQuery && sortedCatalogCards.length === 1 && (
-                              <span data-test-prep-search-single-hint="true" className="mt-1 inline-block text-[11px] font-bold text-indigo-800">
+                              <span data-test-prep-search-single-hint="true" className="mt-1 inline-block text-xs font-bold text-indigo-800">
                                 1 match {'\u2014'} Press Enter to practice{sortedCatalogCards[0].learningLibraryUrl ? ' \u00B7 Shift+Enter for Library' : ''}
                               </span>
                             )}
@@ -10126,7 +10468,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         </div>
                         {showApSubjectPills && (
                           <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-3" role="group" aria-label="Filter AP packs by subject group">
-                            <span className="mr-1 text-xs font-black uppercase tracking-wide text-slate-600">AP subjects:</span>
+                            <span className="me-1 text-xs font-black uppercase tracking-wide text-slate-600">AP subjects:</span>
                             {apSubjectOptions.map(([subjId, subjLabel]) => (
                               <button
                                 key={subjId}
@@ -10143,7 +10485,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         )}
                         {showWorkforceTrackPills && (
                           <div data-test-prep-workforce-track-filter="true" className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-3" role="group" aria-label="Filter Workforce and Industry Credentials by track">
-                            <span className="mr-1 text-xs font-black uppercase tracking-wide text-slate-600">Workforce tracks:</span>
+                            <span className="me-1 text-xs font-black uppercase tracking-wide text-slate-600">Workforce tracks:</span>
                             {workforceTrackOptions.map(([trackId, trackLabel]) => (
                               <button
                                 key={trackId}
@@ -10160,7 +10502,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         )}
                         {showProfessionalTrackPills && (
                           <div data-test-prep-professional-track-filter="true" className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-3" role="group" aria-label="Filter Educator and School Specialist packs by track">
-                            <span className="mr-1 text-xs font-black uppercase tracking-wide text-slate-600">Educator &amp; Psych tracks:</span>
+                            <span className="me-1 text-xs font-black uppercase tracking-wide text-slate-600">Educator &amp; Psych tracks:</span>
                             {professionalTrackOptions.map(([trackId, trackLabel]) => (
                               <button
                                 key={trackId}
@@ -10205,7 +10547,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           if (!activeChips.length) return null;
                           return (
                             <div data-test-prep-active-filters-bar="true" className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-3" role="group" aria-label="Active catalog filters">
-                              <span className="mr-1 text-xs font-black uppercase tracking-wide text-slate-600">Active filters:</span>
+                              <span className="me-1 text-xs font-black uppercase tracking-wide text-slate-600">Active filters:</span>
                               {activeChips.map((chip) => (
                                 <button
                                   key={chip.key}
@@ -10223,7 +10565,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           );
                         })()}
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
-                          <p role="status">{_alloE2T("test_prep.ui.showing", "Showing")} {sortedCatalogCards.length} {_alloE2T("test_prep.ui.of", "of")} {catalogCards.length} {_alloE2T("test_prep.ui.exam_pack", "exam pack")}{catalogCards.length === 1 ? '' : 's'}</p>
+                          <p role="status">{_alloE2T("test_prep.ui.showing", "Showing")} {sortedCatalogCards.length} {_alloE2T("test_prep.ui.of", "of")} {catalogCards.length} {_alloE2Plural(catalogCards.length, "test_prep.ui.exam_pack", "exam pack", '', 's')}</p>
                           <div className="flex flex-wrap items-center gap-2">
                             {canUseGroupedView && (
                               <>
@@ -10404,7 +10746,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   <TestPrepStatusBadge status={selectedPack.status} />
                   <h4 className="mt-4 text-lg font-black text-slate-900">{_alloE2T("test_prep.ui.content_migration_has_not_started", "Content migration has not started")}</h4>
                   <p className="mt-2 text-sm leading-relaxed text-slate-700">{_alloE2T("test_prep.ui.the_pack_blueprint_is_present_but", "The pack blueprint is present, but the existing question bank will not be imported until every item can carry provenance, review status, stable identifiers, and clue-quality checks.")}</p>
-                  <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-slate-800">
+                  <ol className="mt-4 list-decimal space-y-2 ps-5 text-sm text-slate-800">
                     <li>{_alloE2T("test_prep.ui.inventory_and_deduplicate_source_questions", "Inventory and deduplicate source questions.")}</li>
                     <li>{_alloE2T("test_prep.ui.separate_official_blueprint_metadata_from_in", "Separate official blueprint metadata from independently authored content.")}</li>
                     <li>{_alloE2T("test_prep.ui.run_answer_length_ambiguity_citation_and", "Run answer-length, ambiguity, citation, and outdated-guidance checks.")}</li>
@@ -10440,7 +10782,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       </div>
                     ))}
                   </div>
-                  <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">{selectedPack.guidedReviewBatchCount ? selectedPack.assistantAuthoredIndependentBatchCount ? (_alloE2T("test_prep.ui.choose_from", "Choose from") + " ") + selectedPack.sourceDiagnosticBatchCount + (" " + _alloE2T("test_prep.ui.source_question_diagnostic_banks", "source-question diagnostic banks,") + " ") + selectedPack.assistantAuthoredIndependentBatchCount + (" " + _alloE2T("test_prep.ui.assistant_authored_independent_diagnostic_ba", "assistant-authored independent diagnostic bank")) + (selectedPack.assistantAuthoredIndependentBatchCount === 1 ? '' : 's') + (_alloE2T("test_prep.ui.and", ", and") + " ") + selectedPack.guidedReviewBatchCount + (" " + _alloE2T("test_prep.ui.guided_reasoning_review_banks_each_includes", "guided-reasoning review banks. Each includes answer explanations, confidence calibration, and end-of-bank feedback; guided banks reinforce source items and are not additional independent exam questions.")) : (_alloE2T("test_prep.ui.choose_from", "Choose from") + " ") + selectedPack.sourceDiagnosticBatchCount + (" " + _alloE2T("test_prep.ui.source_question_diagnostic_banks_and", "source-question diagnostic banks and") + " ") + selectedPack.guidedReviewBatchCount + (" " + _alloE2T("test_prep.ui.guided_reasoning_review_banks_each_includes", "guided-reasoning review banks. Each includes answer explanations, confidence calibration, and end-of-bank feedback; guided banks reinforce source items and are not additional independent exam questions.")) : (_alloE2T("test_prep.ui.choose_any_of_the", "Choose any of the") + " ") + Math.ceil(selectedPack.items.length / selectedPack.batchSize) + (" " + _alloE2T("test_prep.ui.practice_banks_each_bank_includes", "practice banks. Each bank includes") + " ") + selectedPack.batchSize + (" " + _alloE2T("test_prep.ui.questions_answer_explanations_confidence_cal", "questions, answer explanations, confidence calibration, and diagnostic feedback. Targeted sets and the optional timed simulation remain available below."))}</p>
+                  <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">{selectedPack.guidedReviewBatchCount ? selectedPack.assistantAuthoredIndependentBatchCount ? (_alloE2T("test_prep.ui.choose_from", "Choose from") + " ") + selectedPack.sourceDiagnosticBatchCount + (" " + _alloE2T("test_prep.ui.source_question_diagnostic_banks", "source-question diagnostic banks,") + " ") + selectedPack.assistantAuthoredIndependentBatchCount + (" " + _alloE2Plural(selectedPack.assistantAuthoredIndependentBatchCount, "test_prep.ui.assistant_authored_independent_diagnostic_ba", "assistant-authored independent diagnostic bank", '', 's')) + (_alloE2T("test_prep.ui.and", ", and") + " ") + selectedPack.guidedReviewBatchCount + (" " + _alloE2T("test_prep.ui.guided_reasoning_review_banks_each_includes", "guided-reasoning review banks. Each includes answer explanations, confidence calibration, and end-of-bank feedback; guided banks reinforce source items and are not additional independent exam questions.")) : (_alloE2T("test_prep.ui.choose_from", "Choose from") + " ") + selectedPack.sourceDiagnosticBatchCount + (" " + _alloE2T("test_prep.ui.source_question_diagnostic_banks_and", "source-question diagnostic banks and") + " ") + selectedPack.guidedReviewBatchCount + (" " + _alloE2T("test_prep.ui.guided_reasoning_review_banks_each_includes", "guided-reasoning review banks. Each includes answer explanations, confidence calibration, and end-of-bank feedback; guided banks reinforce source items and are not additional independent exam questions.")) : (_alloE2T("test_prep.ui.choose_any_of_the", "Choose any of the") + " ") + Math.ceil(selectedPack.items.length / selectedPack.batchSize) + (" " + _alloE2T("test_prep.ui.practice_banks_each_bank_includes", "practice banks. Each bank includes") + " ") + selectedPack.batchSize + (" " + _alloE2T("test_prep.ui.questions_answer_explanations_confidence_cal", "questions, answer explanations, confidence calibration, and diagnostic feedback. Targeted sets and the optional timed simulation remain available below."))}</p>
 
                   {savedSession && savedSession.packId === selectedPack.id && (savedSessionRevisionStatus === 'current' ? (
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
@@ -10457,7 +10799,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     </div>
                   ))}
 
-                  {retainedReviewItemCount > 0 && <p className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status"><strong>{retainedReviewItemCount} {_alloE2T("test_prep.ui.saved_question_link", "saved question link")}{retainedReviewItemCount === 1 ? '' : 's'} {_alloE2T("test_prep.ui.retained_from_earlier_or_unidentified_conten", "retained from earlier or unidentified content revisions.")}</strong> {_alloE2T("test_prep.ui.they_remain_in_backups_but_are", "They remain in backups but are excluded from this revision's saved-question review.")}</p>}
+                  {retainedReviewItemCount > 0 && <p className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status"><strong>{retainedReviewItemCount} {_alloE2Plural(retainedReviewItemCount, "test_prep.ui.saved_question_link", "saved question link", '', 's')} {_alloE2T("test_prep.ui.retained_from_earlier_or_unidentified_conten", "retained from earlier or unidentified content revisions.")}</strong> {_alloE2T("test_prep.ui.they_remain_in_backups_but_are", "They remain in backups but are excluded from this revision's saved-question review.")}</p>}
 
                   <section className="mt-5 rounded-2xl border border-sky-300 bg-sky-50/60 p-4" aria-labelledby="practice-banks-title">
                     {(() => {
@@ -10657,10 +10999,10 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       </div>
                     </article>                    <article className="rounded-xl border border-emerald-300 bg-emerald-50 p-4">
                       <div className="flex items-center justify-between gap-2"><p className="text-xs font-black uppercase tracking-wide text-emerald-800">{_alloE2T("test_prep.ui.saved_question_review", "Saved-question review")}</p><span data-test-prep-practice-est-time="true" className="rounded-full border border-emerald-300 bg-white px-2 py-0.5 text-xs font-bold text-emerald-900">~{Math.max(1, Math.round(Math.max(1, savedReviewItemIds.length) * 1.25))} min</span></div>
-                      <h5 className="mt-1 text-lg font-black text-slate-900">{savedReviewItemIds.length} {_alloE2T("test_prep.ui.question", "question")}{savedReviewItemIds.length === 1 ? '' : 's'} {_alloE2T("test_prep.ui.saved_2", "saved")}</h5>
+                      <h5 className="mt-1 text-lg font-black text-slate-900">{savedReviewItemIds.length} {_alloE2Plural(savedReviewItemIds.length, "test_prep.ui.question", "question", '', 's')} {_alloE2T("test_prep.ui.saved_2", "saved")}</h5>
                       <p className="mt-2 text-sm leading-relaxed text-emerald-950">{_alloE2T("test_prep.ui.build_a_focused_set_from_questions", "Build a focused set from questions you marked while practicing this pack. Saved questions remain on this browser until you remove them.")}</p>
                       <div className="mt-4 flex flex-wrap items-center gap-2">
-                        <button type="button" disabled={!savedReviewItemIds.length} onClick={startSavedQuestionReview} className="min-h-11 rounded-lg bg-emerald-800 px-4 py-2 font-black text-white disabled:cursor-not-allowed disabled:opacity-50 focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2">{_alloE2T("test_prep.ui.review", "Review")} {savedReviewItemIds.length} {_alloE2T("test_prep.ui.saved_question", "saved question")}{savedReviewItemIds.length === 1 ? '' : 's'}</button>
+                        <button type="button" disabled={!savedReviewItemIds.length} onClick={startSavedQuestionReview} className="min-h-11 rounded-lg bg-emerald-800 px-4 py-2 font-black text-white disabled:cursor-not-allowed disabled:opacity-50 focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2">{_alloE2T("test_prep.ui.review", "Review")} {savedReviewItemIds.length} {_alloE2Plural(savedReviewItemIds.length, "test_prep.ui.saved_question", "saved question", '', 's')}</button>
                         {savedReviewItemIds.length > 0 && (
                           <button type="button" data-test-prep-export-saved-queue="true" onClick={() => {
                             const savedObjs = savedReviewItemIds.map((id) => itemLookup.get(id)).filter(Boolean);
@@ -10957,8 +11299,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   </div>
                   <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">{practiceMode === 'guided-review' ? _alloE2T("test_prep.ui.this_checkpoint_describes_source_derived_gui", "This checkpoint describes source-derived guided practice and is excluded from diagnostic analytics.") : currentSection && currentSection.kind === 'independent-diagnostic' ? _alloE2T("test_prep.ui.this_checkpoint_describes_assistant_authored", "This checkpoint describes assistant-authored independent practice questions in this diagnostic bank.") : _alloE2T("test_prep.ui.this_checkpoint_describes_practice_in_this", "This checkpoint describes practice in this source-question batch.")} {_alloE2T("test_prep.ui.it_is_not_an_official_score", "It is not an official score, pass prediction, or readiness classification.")}</p>
                   <div className="mt-5 overflow-hidden rounded-xl border border-slate-300">
-                    <table className="w-full text-left text-sm">
-                      <caption className="bg-slate-100 px-4 py-3 text-left font-black text-slate-900">{practiceMode === 'guided-review' ? _alloE2T("test_prep.ui.domain_breakdown_for_guided_review", "Domain breakdown for guided review") : currentSection && currentSection.kind === 'independent-diagnostic' ? _alloE2T("test_prep.ui.domain_diagnostic_for_this_independent_pract", "Domain diagnostic for this independent-practice bank") : selectedPack.guidedReviewBatchCount ? _alloE2T("test_prep.ui.domain_diagnostic_for_this_source_question", "Domain diagnostic for this source-question batch") : _alloE2T("test_prep.ui.domain_diagnostic_for_this_batch", "Domain diagnostic for this batch")}</caption>
+                    <table className="w-full text-start text-sm">
+                      <caption className="bg-slate-100 px-4 py-3 text-start font-black text-slate-900">{practiceMode === 'guided-review' ? _alloE2T("test_prep.ui.domain_breakdown_for_guided_review", "Domain breakdown for guided review") : currentSection && currentSection.kind === 'independent-diagnostic' ? _alloE2T("test_prep.ui.domain_diagnostic_for_this_independent_pract", "Domain diagnostic for this independent-practice bank") : selectedPack.guidedReviewBatchCount ? _alloE2T("test_prep.ui.domain_diagnostic_for_this_source_question", "Domain diagnostic for this source-question batch") : _alloE2T("test_prep.ui.domain_diagnostic_for_this_batch", "Domain diagnostic for this batch")}</caption>
                       <thead className="bg-slate-50 text-slate-700"><tr><th scope="col" className="px-4 py-2">{_alloE2T("test_prep.ui.domain", "Domain")}</th><th scope="col" className="px-4 py-2">{_alloE2T("test_prep.ui.correct", "Correct")}</th><th scope="col" className="px-4 py-2">{_alloE2T("test_prep.ui.accuracy", "Accuracy")}</th></tr></thead>
                       <tbody className="divide-y divide-slate-200">{checkpoint.domainRows.map((entry) => <tr key={entry.id}><th scope="row" className="px-4 py-2 font-semibold text-slate-900">{entry.label}</th><td className="px-4 py-2 text-slate-800">{entry.correct}/{entry.total}</td><td className="px-4 py-2 font-bold text-slate-900">{entry.percent}%</td></tr>)}</tbody>
                     </table>
@@ -10975,7 +11317,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     </div>
                     <div className="rounded-xl border border-violet-300 bg-violet-50 p-4">
                       <h5 className="font-black text-violet-950">{_alloE2T("test_prep.ui.what_to_do_next", "What to do next")}</h5>
-                      <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed text-violet-950">{checkpoint.feedback.map((message) => <li key={message}>{message}</li>)}</ul>
+                      <ul className="mt-2 list-disc space-y-2 ps-5 text-sm leading-relaxed text-violet-950">{checkpoint.feedback.map((message) => <li key={message}>{message}</li>)}</ul>
                     </div>
                   </div>
                   {!!checkpoint.focusSkillIds.length && learningLibrary && (
@@ -11000,8 +11342,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     const unsavedBatchMissed = saveableBatchMissed.filter((item) => !savedReviewItemIds.includes(testPrepSlug(item.id, '')));
                     return <>
                       {batchMissed.length > 0 && (
-                        <details data-test-prep-checkpoint-missed-review="true" className="mt-5 rounded-xl border border-rose-300 bg-rose-50/70 p-4 text-left">
-                          <summary className="cursor-pointer text-sm font-black text-rose-950 focus:ring-2 focus:ring-rose-700">{_alloE2T("test_prep.ui.review", "Review")} {batchMissed.length} {_alloE2T("test_prep.ui.missed_question", "missed question")}{batchMissed.length === 1 ? '' : 's'} {_alloE2T("test_prep.ui.in_this_batch_2", "in this batch")}</summary>
+                        <details data-test-prep-checkpoint-missed-review="true" className="mt-5 rounded-xl border border-rose-300 bg-rose-50/70 p-4 text-start">
+                          <summary className="cursor-pointer text-sm font-black text-rose-950 focus:ring-2 focus:ring-rose-700">{_alloE2T("test_prep.ui.review", "Review")} {batchMissed.length} {_alloE2Plural(batchMissed.length, "test_prep.ui.missed_question", "missed question", '', 's')} {_alloE2T("test_prep.ui.in_this_batch_2", "in this batch")}</summary>
                           <ol className="mt-3 space-y-3">
                             {batchMissed.map((item, idx) => {
                               const chosenIdx = Number(answers[item.id]);
@@ -11309,7 +11651,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     );
                   })()}
                   {result.timedOut && <p className="mx-auto mt-3 max-w-xl rounded-lg bg-sky-50 p-3 text-sm font-bold text-sky-950">{_alloE2T("test_prep.ui.the_timer_ended_before_the_set", "The timer ended before the set was submitted. Unanswered questions are included as incorrect in this practice summary.")}</p>}
-                  {!!result.assistedItemCount && <p className="mx-auto mt-3 max-w-xl rounded-lg border border-violet-300 bg-violet-50 p-3 text-sm font-bold text-violet-950">{_alloE2T("test_prep.ui.ai_clarification_was_used_on", "AI clarification was used on")} {result.assistedItemCount} {_alloE2T("test_prep.ui.item", "item")}{result.assistedItemCount === 1 ? '' : 's'}{_alloE2T("test_prep.ui.narration_and_voice_navigation_do_not", ". Narration and voice navigation do not mark an item assisted.")}</p>}
+                  {!!result.assistedItemCount && <p className="mx-auto mt-3 max-w-xl rounded-lg border border-violet-300 bg-violet-50 p-3 text-sm font-bold text-violet-950">{_alloE2T("test_prep.ui.ai_clarification_was_used_on", "AI clarification was used on")} {result.assistedItemCount} {_alloE2Plural(result.assistedItemCount, "test_prep.ui.item", "item", '', 's')}{_alloE2T("test_prep.ui.narration_and_voice_navigation_do_not", ". Narration and voice navigation do not mark an item assisted.")}</p>}
                   <p className="mx-auto mt-3 max-w-xl rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{_alloE2T("test_prep.ui.this_is_a_learning_result_not", "This is a learning result, not an official score, scaled score, pass prediction, certification, license, or evidence of professional competence.")}</p>
                   {(() => {
                     const savedSetItems = setItems.filter((it) => savedReviewItemIds.includes(testPrepSlug(it.id, '')));
@@ -11332,8 +11674,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     return (
                       <>
                         {(missedItems.length > 0 || savedSetItems.length > 0) && (
-                    <details data-test-prep-result-missed-review="true" className="mx-auto mt-4 max-w-2xl rounded-xl border border-rose-300 bg-rose-50/70 p-4 text-left">
-                      <summary className="cursor-pointer text-sm font-black text-rose-950 focus:ring-2 focus:ring-rose-700">{missedItems.length > 0 ? (<>{_alloE2T("test_prep.ui.review", "Review")} {missedItems.length} {_alloE2T("test_prep.ui.missed_question", "missed question")}{missedItems.length === 1 ? '' : 's'} {_alloE2T("test_prep.ui.from_this_set", "from this set")}</>) : ('Review ' + savedSetItems.length + ' saved question' + (savedSetItems.length === 1 ? '' : 's') + ' from this set')}</summary>
+                    <details data-test-prep-result-missed-review="true" className="mx-auto mt-4 max-w-2xl rounded-xl border border-rose-300 bg-rose-50/70 p-4 text-start">
+                      <summary className="cursor-pointer text-sm font-black text-rose-950 focus:ring-2 focus:ring-rose-700">{missedItems.length > 0 ? (<>{_alloE2T("test_prep.ui.review", "Review")} {missedItems.length} {_alloE2Plural(missedItems.length, "test_prep.ui.missed_question", "missed question", '', 's')} {_alloE2T("test_prep.ui.from_this_set", "from this set")}</>) : ('Review ' + savedSetItems.length + ' saved question' + (savedSetItems.length === 1 ? '' : 's') + ' from this set')}</summary>
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2">
                         <div className="flex flex-wrap items-center gap-3">
                           {missedItems.length > 0 && (
@@ -11443,8 +11785,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     );
                   })()}
                   {links && links.hasLinks && (
-                    <div data-test-prep-result-study-links="true" className="mx-auto mt-4 max-w-2xl rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 text-left">
-                      <p className="text-xs font-black uppercase tracking-wide text-indigo-800">{missedItems.length ? (_alloE2T("test_prep.ui.targeted_repair_for", "Targeted repair for") + " ") + missedItems.length + (" " + _alloE2T("test_prep.ui.missed_question", "missed question")) + (missedItems.length === 1 ? '' : 's') : _alloE2T("test_prep.ui.related_study_aids_for_this_set", "Related study aids for this set")}</p>
+                    <div data-test-prep-result-study-links="true" className="mx-auto mt-4 max-w-2xl rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 text-start">
+                      <p className="text-xs font-black uppercase tracking-wide text-indigo-800">{missedItems.length ? (_alloE2T("test_prep.ui.targeted_repair_for", "Targeted repair for") + " ") + missedItems.length + (" " + _alloE2Plural(missedItems.length, "test_prep.ui.missed_question", "missed question", '', 's')) : _alloE2T("test_prep.ui.related_study_aids_for_this_set", "Related study aids for this set")}</p>
                       <div className="mt-2 flex flex-wrap gap-2">
                         {links.playbooks.map((playbook) => <button key={playbook.id} type="button" data-test-prep-result-playbook-link={playbook.id} onClick={() => openStudyPlaybook(playbook)} className="rounded-lg border border-rose-400 bg-rose-50 px-3 py-2 text-xs font-black text-rose-950 hover:bg-rose-100 focus:ring-2 focus:ring-rose-700">{_alloE2T("test_prep.ui.open_playbook", "Open playbook:")} {playbook.title}</button>)}
                         {links.quickRefs.map((card) => <button key={card.id} type="button" data-test-prep-result-quickref-link={card.id} onClick={() => openQuickReferenceCard(card)} className="rounded-lg border border-amber-500 bg-amber-50 px-3 py-2 text-xs font-black text-amber-950 hover:bg-amber-100 focus:ring-2 focus:ring-amber-700">{_alloE2T("test_prep.ui.open_quick_reference", "Open Quick Reference:")} {card.title}</button>)}
@@ -11485,7 +11827,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         announce(_alloE2T("test_prep.ui.exported_missed_questions_study_sheet_as", "Missed questions exported."), 'info');
                       } catch (_) { announce(_alloE2T("test_prep.ui.could_not_download_the_study_sheet", "Could not download the study sheet in this browser."), 'warning'); }
                     }} className="min-h-11 rounded-xl border border-indigo-400 bg-white px-4 py-3 font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.export_missed_md", "Export missed (.md)")}</button>}
-                    {missedItems.length > 0 && <button type="button" data-test-prep-retry-session-missed="true" data-test-prep-results-retry-missed="true" onClick={() => { announce('Starting retry session with ' + missedItems.length + ' missed ' + (missedItems.length === 1 ? 'question' : 'questions') + '.', 'info'); startPracticeSet({ pack: selectedPack, mode: 'standard', label: _alloE2T("test_prep.ui.missed_item_retry", "Missed-item retry"), items: missedItems }); }} className="rounded-xl bg-rose-800 px-5 py-3 font-black text-white hover:bg-rose-900 focus:ring-2 focus:ring-rose-700 focus:ring-offset-2">{_alloE2T("test_prep.ui.retry", "Retry")} {missedItems.length} {_alloE2T("test_prep.ui.missed_question", "missed question")}{missedItems.length === 1 ? '' : 's'}</button>}
+                    {missedItems.length > 0 && <button type="button" data-test-prep-retry-session-missed="true" data-test-prep-results-retry-missed="true" onClick={() => { announce('Starting retry session with ' + missedItems.length + ' missed ' + (missedItems.length === 1 ? 'question' : 'questions') + '.', 'info'); startPracticeSet({ pack: selectedPack, mode: 'standard', label: _alloE2T("test_prep.ui.missed_item_retry", "Missed-item retry"), items: missedItems }); }} className="rounded-xl bg-rose-800 px-5 py-3 font-black text-white hover:bg-rose-900 focus:ring-2 focus:ring-rose-700 focus:ring-offset-2">{_alloE2T("test_prep.ui.retry", "Retry")} {missedItems.length} {_alloE2Plural(missedItems.length, "test_prep.ui.missed_question", "missed question", '', 's')}</button>}
                     {setItems.length > 0 && <button type="button" data-test-prep-results-retry-all="true" onClick={() => { announce('Retrying practice set.', 'info'); startPracticeSet({ pack: selectedPack, mode: practiceMode === 'simulation' ? 'simulation' : 'standard', label: practiceLabel || 'Practice set', items: setItems }); }} className="min-h-11 rounded-xl border border-indigo-400 bg-indigo-50 px-4 py-3 font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">Retry this set</button>}
                     <button type="button" onClick={selectedPack.simulationItemCount ? chooseAnotherPracticeSet : () => openPack(selectedPack, 'practice')} className="rounded-xl bg-indigo-700 px-5 py-3 font-black text-white hover:bg-indigo-800 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2">{selectedPack.simulationItemCount ? _alloE2T("test_prep.ui.choose_another_practice_set", "Choose another practice set") : _alloE2T("test_prep.ui.practice_again", "Practice again")}</button>
                     <button type="button" onClick={() => setTab('progress')} className="rounded-xl border border-slate-400 bg-white px-5 py-3 font-black text-slate-900 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.view_progress", "View progress")}</button>
@@ -11574,7 +11916,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     }
                     return (
                       <nav id="test-prep-practice-question-jump" data-test-prep-practice-question-jump="true" aria-label="Question navigator" className="mt-3 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                        <span className="mr-1 text-xs font-black uppercase tracking-wide text-slate-600">Jump:</span>
+                        <span className="me-1 text-xs font-black uppercase tracking-wide text-slate-600">Jump:</span>
                         {jumpItems.length <= 10 ? jumpItems.map((it, idx) => {
                           const isCurrent = idx === questionIndex;
                           const st = statusFor(it);
@@ -11629,7 +11971,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                               jumpToQuestion(nextUnansweredIdx);
                               announce('Jumped to next unanswered question (' + (nextUnansweredIdx + 1) + ' of ' + jumpItems.length + ').', 'info');
                             }}
-                            className="ml-auto min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-2.5 py-1 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600"
+                            className="ms-auto min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-2.5 py-1 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600"
                           >Next unanswered (Q{nextUnansweredIdx + 1})</button>
                         )}
                       </nav>
@@ -11684,7 +12026,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         {displayedRefs.map((entry) => useQuickRefs ? (
                           <article key={entry.id} className="rounded-lg border border-amber-200 bg-white p-3 text-xs text-slate-800">
                             <p className="font-black text-slate-900">{entry.title}</p>
-                            {Array.isArray(entry.formulas) && entry.formulas.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-4">{entry.formulas.map((formula) => <li key={formula}>{formula}</li>)}</ul>}
+                            {Array.isArray(entry.formulas) && entry.formulas.length > 0 && <ul className="mt-2 list-disc space-y-1 ps-4">{entry.formulas.map((formula) => <li key={formula}>{formula}</li>)}</ul>}
                             {Array.isArray(entry.cautions) && entry.cautions.length > 0 && <p className="mt-2 font-semibold text-rose-900">{_alloE2T("test_prep.ui.watch_for", "Watch for:")} {entry.cautions[0]}</p>}
                           </article>
                         ) : (
@@ -11724,9 +12066,9 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         const isEliminated = !checked && Array.isArray(eliminatedChoices[currentItem.id]) && eliminatedChoices[currentItem.id].includes(index);
                         return (
                           <div key={inputId} className="flex items-stretch gap-2">
-                            <label htmlFor={inputId} className={'flex flex-1 cursor-pointer items-start gap-3 rounded-xl border-2 p-3 text-sm font-semibold focus-within:ring-2 focus-within:ring-indigo-600 ' + (correctChoice ? 'border-emerald-600 bg-emerald-50 text-emerald-950' : incorrectChoice ? 'border-rose-600 bg-rose-50 text-rose-950' : selectedChoice === index ? 'border-indigo-600 bg-indigo-50 text-indigo-950' : isEliminated ? 'border-slate-200 bg-slate-50 text-slate-500' : 'border-slate-300 bg-white text-slate-900 hover:border-indigo-400')}>
+                            <label htmlFor={inputId} className={'flex flex-1 cursor-pointer items-start gap-3 rounded-xl border-2 p-3 text-sm font-semibold focus-within:ring-2 focus-within:ring-indigo-600 ' + (correctChoice ? 'border-emerald-600 bg-emerald-50 text-emerald-950' : incorrectChoice ? 'border-rose-600 bg-rose-50 text-rose-950' : selectedChoice === index ? 'border-indigo-600 bg-indigo-50 text-indigo-950' : isEliminated ? 'border-slate-200 bg-slate-50 text-slate-600' : 'border-slate-300 bg-white text-slate-900 hover:border-indigo-400')}>
                               <input id={inputId} type="radio" name={'answer-' + currentItem.id} checked={selectedChoice === index} onChange={() => { clearEliminatedChoice(currentItem.id, index); setSelectedChoice(index); }} className="mt-0.5 h-4 w-4 accent-indigo-700" />
-                              <span className={isEliminated ? 'line-through opacity-75' : ''}><span className="mr-2 font-black">{optionLetter}.</span>{choice}</span>
+                              <span className={isEliminated ? 'line-through opacity-75' : ''}><span className="me-2 font-black">{optionLetter}.</span>{choice}</span>
                             </label>
                             {!checked && (
                               <button type="button" aria-pressed={isEliminated} aria-label={(isEliminated ? (_alloE2T("test_prep.ui.restore_option", "Restore option") + " ") : (_alloE2T("test_prep.ui.strike_out_option", "Strike out option") + " ")) + optionLetter} onClick={() => toggleEliminatedChoice(currentItem.id, index)} className={'min-h-11 shrink-0 rounded-xl border px-3 py-2 text-xs font-black focus:ring-2 focus:ring-indigo-600 ' + (isEliminated ? 'border-slate-500 bg-slate-200 text-slate-900' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isEliminated ? _alloE2T("test_prep.ui.restore", "Restore") : _alloE2T("test_prep.ui.strike_out_2", "Strike out")}</button>
@@ -11845,12 +12187,12 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       <span data-test-prep-library-progress-summary="true" className="rounded-full border border-violet-300 bg-violet-50 px-2.5 py-1 text-violet-950">{completedChapters}/{chaptersList.length} chapters {'\u00B7'} {knownCards}/{releasedCards.length} cards known {'\u00B7'} {spacedStagesDone}/{spacedStagesTotal} spaced done</span>
                       <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-indigo-950">{completedSections}/{allSections.length} {_alloE2T("test_prep.ui.sections_read", "sections read")}</span>
                       {releasedCards.length > 0 && <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-950">{knownCards}/{releasedCards.length} {_alloE2T("test_prep.ui.flashcards_known", "flashcards known")}</span>}
-                      <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-amber-950">{checkedSteps} {_alloE2T("test_prep.ui.study_check", "study check")}{checkedSteps === 1 ? '' : 's'} {_alloE2T("test_prep.ui.done", "done")}</span>
+                      <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-amber-950">{checkedSteps} {_alloE2Plural(checkedSteps, "test_prep.ui.study_check", "study check", '', 's')} {_alloE2T("test_prep.ui.done", "done")}</span>
                       {checkedSteps > 0 && (!confirmResetPackChecks ? (
                         <button type="button" data-test-prep-reset-pack-checks="true" onClick={() => setConfirmResetPackChecks(true)} className="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-black text-slate-700 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.reset_pack_checks", "Reset pack checks")}</button>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-rose-50 px-2.5 py-0.5 text-rose-950" role="group" aria-label={_alloE2T("test_prep.ui.confirm_resetting_pack_study_checks", "Confirm resetting pack study checks")}>
-                          <span>{_alloE2T("test_prep.ui.clear", "Clear")} {checkedSteps} {_alloE2T("test_prep.ui.check", "check")}{checkedSteps === 1 ? '' : 's'}?</span>
+                          <span>{_alloE2T("test_prep.ui.clear", "Clear")} {checkedSteps} {_alloE2Plural(checkedSteps, "test_prep.ui.check", "check", '', 's')}?</span>
                           <button type="button" data-test-prep-confirm-reset-pack-checks="true" onClick={() => { resetStudyChecks('*'); setConfirmResetPackChecks(false); }} className="rounded-full bg-rose-700 px-2 py-0.5 text-xs font-black text-white hover:bg-rose-800 focus:ring-2 focus:ring-rose-600">{_alloE2T("test_prep.ui.confirm_reset", "Confirm reset")}</button>
                           <button type="button" data-test-prep-cancel-reset-pack-checks="true" onClick={() => setConfirmResetPackChecks(false)} className="rounded-full border border-slate-300 bg-white px-2 py-0.5 text-xs font-black text-slate-700 hover:bg-slate-100 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.cancel", "Cancel")}</button>
                         </span>
@@ -11966,7 +12308,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     </div>
                   </div>
                   {globalSearch.query ? <div className="space-y-2">
-                    <p className="text-sm font-bold text-slate-700" role="status">{_alloE2T("test_prep.ui.found", "Found")} {globalSearch.total} {_alloE2T("test_prep.ui.result", "result")}{globalSearch.total === 1 ? '' : 's'}{_alloE2T("test_prep.ui.showing_2", "; showing")} {visibleResults.length}{activeType !== 'all' ? ' (' + labelForType(activeType) + ')' : ''}.</p>
+                    <p className="text-sm font-bold text-slate-700" role="status">{_alloE2T("test_prep.ui.found", "Found")} {globalSearch.total} {_alloE2Plural(globalSearch.total, "test_prep.ui.result", "result", '', 's')}{_alloE2T("test_prep.ui.showing_2", "; showing")} {visibleResults.length}{activeType !== 'all' ? ' (' + labelForType(activeType) + ')' : ''}.</p>
                     {presentTypes.length > 1 && <div className="flex flex-wrap gap-1.5" role="group" aria-label={_alloE2T("test_prep.ui.filter_search_results_by_resource_type", "Filter search results by resource type")}>
                       <button type="button" data-test-prep-search-type-filter="all" aria-pressed={activeType === 'all'} onClick={() => setLibrarySearchType('all')} className={'rounded-full border px-3 py-1 text-xs font-black focus:ring-2 focus:ring-indigo-600 ' + (activeType === 'all' ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50')}>{_alloE2T("test_prep.ui.all_2", "All (")}{globalSearch.results.length})</button>
                       {presentTypes.map((type) => <button key={type} type="button" data-test-prep-search-type-filter={type} aria-pressed={activeType === type} onClick={() => setLibrarySearchType(type)} className={'rounded-full border px-3 py-1 text-xs font-black focus:ring-2 focus:ring-indigo-600 ' + (activeType === type ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50')}>{labelForType(type)} ({presentTypeCounts[type]})</button>)}
@@ -11995,7 +12337,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                 const allLibraryDiagrams = testPrepCollectLibraryDiagrams(learningLibrary);
                 const visible = learningLibrary.chapters.filter((chapter) => (libraryDomain === 'all' || chapter.domain === libraryDomain) && (!query || (chapter.title + ' ' + (chapter.summary || chapter.description || '') + ' ' + chapter.domain + ' ' + (chapter.sections || []).map((section) => (section.heading || section.title || '')).join(' ')).toLowerCase().includes(query)) && (!hideCompletedChapters || !isChapterComplete(chapter)));
                 return <>
-                  {retainedChapterProgressCount > 0 && <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status"><strong>{retainedChapterProgressCount} {_alloE2T("test_prep.ui.completed_section_marker", "completed section marker")}{retainedChapterProgressCount === 1 ? '' : 's'} {_alloE2T("test_prep.ui.retained_from_an_earlier_or_unidentified", "retained from an earlier or unidentified learning-content revision.")}</strong> {_alloE2T("test_prep.ui.current_chapter_progress_starts_separately", "Current chapter progress starts separately.")}</p>}
+                  {retainedChapterProgressCount > 0 && <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status"><strong>{retainedChapterProgressCount} {_alloE2Plural(retainedChapterProgressCount, "test_prep.ui.completed_section_marker", "completed section marker", '', 's')} {_alloE2T("test_prep.ui.retained_from_an_earlier_or_unidentified", "retained from an earlier or unidentified learning-content revision.")}</strong> {_alloE2T("test_prep.ui.current_chapter_progress_starts_separately", "Current chapter progress starts separately.")}</p>}
                   <div role="group" className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label={_alloE2T("test_prep.ui.learning_library_inventory", "Learning library inventory")}>
                     {([['Chapters', learningLibrary.summary.chapters], ['Sections', learningLibrary.summary.sections], ['Knowledge checks', learningLibrary.summary.knowledgeChecks], ['Flashcards', learningLibrary.summary.flashcards], ['Memory aids', learningLibrary.summary.memoryAids], ['Diagrams', learningLibrary.summary.nativeDiagramPayloads || learningLibrary.summary.diagrams], ['Glossary terms', learningLibrary.summary.glossaryTerms]].concat(learningLibrary.summary.practiceRoutes ? [['Practice routes', learningLibrary.summary.practiceRoutes]] : []).concat(learningLibrary.summary.studyRoutes ? [['Guided routes', learningLibrary.summary.studyRoutes]] : []).concat(learningLibrary.summary.foundationalDocuments ? [['Foundational docs', learningLibrary.summary.foundationalDocuments]] : []).concat(learningLibrary.summary.constructedResponseWorkshops ? [['Response workshops', learningLibrary.summary.constructedResponseWorkshops]] : []).concat(studyPlanLayers.topicRoutes.length ? [['Topic routes', studyPlanLayers.topicRoutes.length]] : []).concat(studyPlanLayers.playbooks.length ? [['Playbooks', studyPlanLayers.playbooks.length]] : []).concat(studyPlanLayers.sessions.length ? [['Session plans', studyPlanLayers.sessions.length]] : []).concat(studyPlanLayers.sources.length ? [['Sources', studyPlanLayers.sources.length]] : [])).map(([label, value]) => <div key={label} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><p className="text-2xl font-black text-slate-900">{Number(value || 0).toLocaleString()}</p><p className="text-xs font-bold text-slate-600">{label}</p></div>)}
                   </div>
@@ -12048,7 +12390,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       <h5 className="mt-1 text-lg font-black text-slate-900">{route.title}</h5>
                       <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-700">{route.learnerPurpose}</p>
                       <p className="mt-3 text-xs font-bold text-violet-900">{Array.isArray(route.itemIds) ? route.itemIds.length : 0} {_alloE2T("test_prep.ui.linked_questions", "linked questions")}{route.estimatedMinutes ? (" " + _alloE2T("test_prep.ui.about", "· about") + " ") + route.estimatedMinutes + ' minutes' : ''}</p>
-                      {Array.isArray(route.stepOrder) && route.stepOrder.length > 0 && <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-slate-700">{route.stepOrder.map((step) => <li key={step}>{step}</li>)}</ol>}
+                      {Array.isArray(route.stepOrder) && route.stepOrder.length > 0 && <ol className="mt-3 list-decimal space-y-1 ps-5 text-sm text-slate-700">{route.stepOrder.map((step) => <li key={step}>{step}</li>)}</ol>}
                       <div className="mt-4 flex flex-wrap items-center gap-2">
                         <button type="button" disabled={!Array.isArray(route.itemIds) || !route.itemIds.length} onClick={() => startStudyRoute(route)} className="min-h-11 rounded-xl bg-violet-800 px-4 py-2.5 text-sm font-black text-white hover:bg-violet-900 disabled:cursor-not-allowed disabled:opacity-50 focus:ring-2 focus:ring-violet-700 focus:ring-offset-2">{_alloE2T("test_prep.ui.start_route", "Start route")}</button>
                         <button type="button" data-test-prep-study-route-read={route.id} aria-pressed={readAloudActive} onClick={() => readAloudActive ? stopReadAloud() : speakTestPrepText(testPrepStudyRouteSpeechText(route))} className="min-h-11 rounded-xl border border-violet-700 bg-white px-3 py-2 text-xs font-black text-violet-950 hover:bg-violet-50 focus:ring-2 focus:ring-violet-700 focus:ring-offset-2">{readAloudActive ? _alloE2T("test_prep.ui.stop_audio", "⏹ Stop audio") : _alloE2T("test_prep.ui.read_route", "🔊 Read route")}</button>
@@ -12112,9 +12454,9 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         <p className="mt-3 text-sm font-bold text-slate-700">{(route.topicIds || []).length} {_alloE2T("test_prep.ui.topic_links", "topic links ·")} {(route.sectionIds || []).length} {_alloE2T("test_prep.ui.lesson_sections", "lesson sections ·")} {(route.workshopIds || []).length} {_alloE2T("test_prep.ui.workshop_links_2", "workshop links")}</p>
                         <p className="mt-2 text-sm leading-relaxed text-slate-800">{route.studyMove}</p>
                         <p className="mt-3 text-xs font-bold text-emerald-900">{Number(route.itemCount || 0).toLocaleString()} {_alloE2T("test_prep.ui.linked_questions_3", "linked questions ·")} {Number(sliceCounts['foundation-slice'] || 0).toLocaleString()} {_alloE2T("test_prep.ui.foundation_2", "foundation ·")} {Number(sliceCounts['depth-slice'] || 0).toLocaleString()} {_alloE2T("test_prep.ui.depth_2", "depth ·")} {Number(sliceCounts['transfer-slice'] || 0).toLocaleString()} {_alloE2T("test_prep.ui.transfer_2", "transfer")}</p>
-                        <div role="group" className="mt-3 flex flex-wrap gap-2" aria-label={_alloE2T("test_prep.ui.linked_topic_drills", "Linked topic drills")}>{routeTopicRecords.slice(0, 10).map((topic) => <button key={topic.topicId} type="button" disabled={!topic.itemIds.length} title={topic.label || (_alloE2T("test_prep.ui.topic", "Topic") + " ") + topic.topicId} aria-label={(_alloE2T("test_prep.ui.practice_topic", "Practice topic") + " ") + topic.topicId + (topic.label ? ': ' + topic.label : '')} onClick={() => startStudyRoute({ ...route, title: (_alloE2T("test_prep.ui.foundational_document", "Foundational document:") + " ") + route.title + (" " + _alloE2T("test_prep.ui.topic_2", "· Topic") + " ") + topic.topicId, itemIds: topic.itemIds })} className="rounded-full border border-slate-400 bg-slate-100 px-3 py-1 text-left text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60 focus:ring-2 focus:ring-emerald-700">{_alloE2T("test_prep.ui.practice_topic", "Practice topic")} {topic.topicId}{topic.label ? ' · ' + topic.label : ''} <span className="font-black">({topic.itemIds.length})</span></button>)}{(route.topicIds || []).length > 10 && <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700">+{route.topicIds.length - 10} {_alloE2T("test_prep.ui.more", "more")}</span>}</div>
-                        {routeChapterRecords.length > 0 && <div className="mt-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3"><p className="text-xs font-black uppercase tracking-wide text-indigo-800">{_alloE2T("test_prep.ui.linked_lesson_chapter", "Linked lesson chapter")}{routeChapterRecords.length === 1 ? '' : 's'}</p><div className="mt-2 flex flex-wrap gap-2">{routeChapterRecords.map((chapter) => <button key={chapter.id} data-test-prep-foundational-route-chapter-id={chapter.id} type="button" onClick={() => { setLibraryMode('chapters'); setLibrarySearch(''); setLibraryChapterId(chapter.id); }} className="rounded-lg border border-indigo-500 bg-white px-3 py-2 text-left text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.open_linked_chapter", "Open linked chapter:")} {chapter.title}</button>)}</div></div>}
-                        {routeWorkshopRecords.length > 0 && <div className="mt-3 rounded-lg border border-sky-200 bg-sky-50 p-3"><p className="text-xs font-black uppercase tracking-wide text-sky-800">{_alloE2T("test_prep.ui.linked_response_workshop", "Linked response workshop")}{routeWorkshopRecords.length === 1 ? '' : 's'}</p><div className="mt-2 flex flex-wrap gap-2">{routeWorkshopRecords.map((workshop) => <button key={workshop.id} data-test-prep-foundational-route-workshop-id={workshop.id} type="button" onClick={() => { setLibraryMode('constructed-response'); setLibrarySearch(workshop.title || ''); setLibraryChapterId(''); }} className="rounded-lg border border-sky-500 bg-white px-3 py-2 text-left text-xs font-black text-sky-950 hover:bg-sky-100 focus:ring-2 focus:ring-sky-600">{_alloE2T("test_prep.ui.open_linked_workshop", "Open linked workshop:")} {workshop.title}</button>)}</div></div>}
+                        <div role="group" className="mt-3 flex flex-wrap gap-2" aria-label={_alloE2T("test_prep.ui.linked_topic_drills", "Linked topic drills")}>{routeTopicRecords.slice(0, 10).map((topic) => <button key={topic.topicId} type="button" disabled={!topic.itemIds.length} title={topic.label || (_alloE2T("test_prep.ui.topic", "Topic") + " ") + topic.topicId} aria-label={(_alloE2T("test_prep.ui.practice_topic", "Practice topic") + " ") + topic.topicId + (topic.label ? ': ' + topic.label : '')} onClick={() => startStudyRoute({ ...route, title: (_alloE2T("test_prep.ui.foundational_document", "Foundational document:") + " ") + route.title + (" " + _alloE2T("test_prep.ui.topic_2", "· Topic") + " ") + topic.topicId, itemIds: topic.itemIds })} className="rounded-full border border-slate-400 bg-slate-100 px-3 py-1 text-start text-xs font-bold text-slate-700 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60 focus:ring-2 focus:ring-emerald-700">{_alloE2T("test_prep.ui.practice_topic", "Practice topic")} {topic.topicId}{topic.label ? ' · ' + topic.label : ''} <span className="font-black">({topic.itemIds.length})</span></button>)}{(route.topicIds || []).length > 10 && <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700">+{route.topicIds.length - 10} {_alloE2T("test_prep.ui.more", "more")}</span>}</div>
+                        {routeChapterRecords.length > 0 && <div className="mt-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3"><p className="text-xs font-black uppercase tracking-wide text-indigo-800">{_alloE2Plural(routeChapterRecords.length, "test_prep.ui.linked_lesson_chapter", "Linked lesson chapter", '', 's')}</p><div className="mt-2 flex flex-wrap gap-2">{routeChapterRecords.map((chapter) => <button key={chapter.id} data-test-prep-foundational-route-chapter-id={chapter.id} type="button" onClick={() => { setLibraryMode('chapters'); setLibrarySearch(''); setLibraryChapterId(chapter.id); }} className="rounded-lg border border-indigo-500 bg-white px-3 py-2 text-start text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.open_linked_chapter", "Open linked chapter:")} {chapter.title}</button>)}</div></div>}
+                        {routeWorkshopRecords.length > 0 && <div className="mt-3 rounded-lg border border-sky-200 bg-sky-50 p-3"><p className="text-xs font-black uppercase tracking-wide text-sky-800">{_alloE2Plural(routeWorkshopRecords.length, "test_prep.ui.linked_response_workshop", "Linked response workshop", '', 's')}</p><div className="mt-2 flex flex-wrap gap-2">{routeWorkshopRecords.map((workshop) => <button key={workshop.id} data-test-prep-foundational-route-workshop-id={workshop.id} type="button" onClick={() => { setLibraryMode('constructed-response'); setLibrarySearch(workshop.title || ''); setLibraryChapterId(''); }} className="rounded-lg border border-sky-500 bg-white px-3 py-2 text-start text-xs font-black text-sky-950 hover:bg-sky-100 focus:ring-2 focus:ring-sky-600">{_alloE2T("test_prep.ui.open_linked_workshop", "Open linked workshop:")} {workshop.title}</button>)}</div></div>}
                         <div data-test-prep-foundational-route-progress={routeProgress.status} className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3"><div className="flex items-center justify-between gap-3 text-xs"><span className="font-black uppercase tracking-wide text-emerald-900">{_alloE2T("test_prep.ui.route_progress", "Route progress")}</span><strong className="text-emerald-950">{routeProgressLabel}</strong></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-emerald-100" role="progressbar" aria-label={route.title + (" " + _alloE2T("test_prep.ui.route_progress_2", "route progress"))} aria-valuemin={0} aria-valuemax={100} aria-valuenow={routeProgress.attemptedPercent}><div className="h-full rounded-full bg-emerald-700" style={{ width: routeProgress.attemptedPercent + '%' }} /></div><p className="mt-2 text-xs font-bold text-emerald-950">{routeProgress.attemptedItemCount} {_alloE2T("test_prep.ui.of", "of")} {routeProgress.totalItemCount} {_alloE2T("test_prep.ui.linked_questions_practiced", "linked questions practiced")}{routeProgressScore}</p></div>
                         <p className="mt-4 flex-1 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">{route.accessNote}</p>
                         <div className="mt-4 flex flex-wrap items-center gap-3"><div className="flex flex-wrap gap-2"><button type="button" disabled={!Array.isArray(route.itemIds) || !route.itemIds.length} onClick={() => startStudyRoute({ ...route, title: (_alloE2T("test_prep.ui.foundational_document", "Foundational document:") + " ") + route.title })} className="min-h-11 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-black text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2">{_alloE2T("test_prep.ui.start_document_route", "Start document route")}</button><button type="button" data-test-prep-foundational-route-read={route.id} aria-pressed={readAloudActive} onClick={() => readAloudActive ? stopReadAloud() : speakTestPrepText(testPrepFoundationalRouteSpeechText(route))} className="min-h-11 rounded-xl border border-emerald-700 bg-white px-3 py-2 text-xs font-black text-emerald-950 hover:bg-emerald-50 focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2">{readAloudActive ? _alloE2T("test_prep.ui.stop_audio", "⏹ Stop audio") : _alloE2T("test_prep.ui.read_route", "🔊 Read route")}</button>{routeSlices.map((slice) => <button key={slice.id} type="button" onClick={() => startStudyRoute({ ...route, title: (_alloE2T("test_prep.ui.foundational_document", "Foundational document:") + " ") + route.title + ' · ' + slice.label + ' set', itemIds: slice.itemIds })} className="min-h-11 rounded-xl border border-emerald-700 bg-white px-3 py-2 text-xs font-black text-emerald-900 hover:bg-emerald-50 focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2">{_alloE2T("test_prep.ui.start", "Start")} {slice.label.toLowerCase()} {_alloE2T("test_prep.ui.set", "set")} <span className="font-bold">({slice.itemIds.length})</span></button>)}</div><ul className="flex flex-wrap gap-3 text-xs">{(route.references || []).map((reference) => { const source = testPrepDescribeReference(reference); const safeHref = testPrepSafeHttpsUrl(reference); return <li key={reference}>{safeHref ? <a href={safeHref} target="_blank" rel="noopener noreferrer" className="font-bold text-indigo-800 underline">{source.title}</a> : <span className="font-bold text-slate-700">{source.title}</span>}</li>; })}</ul></div>
@@ -12168,14 +12510,14 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           <p className="text-xs font-black uppercase tracking-wide text-sky-800">{route.unitLabel || (route.topicId ? (_alloE2T("test_prep.ui.topic", "Topic") + " ") + route.topicId : _alloE2T("test_prep.ui.topic_route", "Topic route"))}</p>
                           <h5 className="mt-1 text-lg font-black text-slate-900">{route.title}</h5>
                           {route.nextStep && <p className="mt-2 text-sm leading-relaxed text-slate-700">{route.nextStep}</p>}
-                          {route.masterySignals.length > 0 && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-700">{route.masterySignals.map((signal) => <li key={signal}>{signal}</li>)}</ul>}
+                          {route.masterySignals.length > 0 && <ul className="mt-3 list-disc space-y-1 ps-5 text-sm text-slate-700">{route.masterySignals.map((signal) => <li key={signal}>{signal}</li>)}</ul>}
                           {route.itemIds.length > 0 && <div className="mt-3 rounded-lg border border-sky-200 bg-sky-50 p-3"><div className="flex items-center justify-between gap-3 text-xs"><span className="font-black uppercase tracking-wide text-sky-900">{_alloE2T("test_prep.ui.route_progress", "Route progress")}</span><strong className="text-sky-950">{routeProgressLabel}</strong></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-sky-100" role="progressbar" aria-label={route.title + (" " + _alloE2T("test_prep.ui.route_progress_2", "route progress"))} aria-valuemin={0} aria-valuemax={100} aria-valuenow={routeProgress.attemptedPercent}><div className="h-full rounded-full bg-sky-700" style={{ width: routeProgress.attemptedPercent + '%' }} /></div><p className="mt-2 text-xs font-bold text-sky-950">{routeProgress.attemptedItemCount} {_alloE2T("test_prep.ui.of", "of")} {routeProgress.totalItemCount} {_alloE2T("test_prep.ui.linked_questions_practiced", "linked questions practiced")}{routeProgress.attemptedItemCount ? ' · ' + routeProgress.correctItemCount + (" " + _alloE2T("test_prep.ui.correct_on_the_latest_try", "correct on the latest try")) : ''}</p></div>}
                           {route.sets.length > 0 ? <ol className="mt-3 space-y-2">{route.sets.map((set, index) => {
                             const progress = setProgress[index];
                             const pointed = pointer.index === index;
                             const pointerLabel = pointer.kind === 'start' ? 'Start here' : pointer.kind === 'continue' ? 'Continue here' : 'Retry this set';
                             return <li key={set.id} data-test-prep-study-set-pointer={pointed ? pointer.kind : undefined} className={'rounded-xl border p-3 ' + (pointed ? 'border-sky-500 bg-white ring-2 ring-sky-300' : 'border-slate-200 bg-slate-50')}>
-                              <p className="text-sm font-black text-slate-900">{index + 1}. {set.label}<span className="ml-2 text-xs font-bold text-slate-600">{set.itemIds.length} {_alloE2T("test_prep.ui.question", "question")}{set.itemIds.length === 1 ? '' : 's'}</span>{pointed && <span className="ml-2 rounded-full bg-sky-800 px-2 py-0.5 text-xs font-black text-white">{pointerLabel}</span>}</p>
+                              <p className="text-sm font-black text-slate-900">{index + 1}. {set.label}<span className="ms-2 text-xs font-bold text-slate-600">{set.itemIds.length} {_alloE2Plural(set.itemIds.length, "test_prep.ui.question", "question", '', 's')}</span>{pointed && <span className="ms-2 rounded-full bg-sky-800 px-2 py-0.5 text-xs font-black text-white">{pointerLabel}</span>}</p>
                               {set.purpose && <p className="mt-1 text-sm text-slate-700">{set.purpose}</p>}
                               {progress.attemptedItemCount > 0 && <p className="mt-1 text-xs font-bold text-slate-700">{progress.attemptedItemCount} {_alloE2T("test_prep.ui.of", "of")} {progress.totalItemCount} {_alloE2T("test_prep.ui.practiced", "practiced ·")} {progress.correctItemCount} {_alloE2T("test_prep.ui.correct_on_the_latest_try", "correct on the latest try")}</p>}
                               {set.needsRepairAction && (pointer.kind === 'retry' && pointed || progress.attemptedItemCount > 0 && progress.correctItemCount < progress.attemptedItemCount) && <p className="mt-1 text-xs text-slate-600"><strong>{_alloE2T("test_prep.ui.if_it_needs_repair", "If it needs repair:")}</strong> {set.needsRepairAction}</p>}
@@ -12184,7 +12526,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                                 {set.sectionId && route.chapterId && <button type="button" onClick={() => openLibrarySection(route.chapterId, set.sectionId)} className="rounded-lg border border-sky-500 bg-white px-3 py-2 text-xs font-black text-sky-950 focus:ring-2 focus:ring-sky-700">{_alloE2T("test_prep.ui.read_the_lesson_first", "Read the lesson first")}</button>}
                               </div>
                             </li>;
-                          })}</ol> : <p className="mt-3 text-sm text-slate-700">{route.itemIds.length} {_alloE2T("test_prep.ui.linked_question", "linked question")}{route.itemIds.length === 1 ? '' : 's'}</p>}
+                          })}</ol> : <p className="mt-3 text-sm text-slate-700">{route.itemIds.length} {_alloE2Plural(route.itemIds.length, "test_prep.ui.linked_question", "linked question", '', 's')}</p>}
                           <div className="mt-4 flex flex-wrap gap-2">
                             <button type="button" disabled={!route.itemIds.length} onClick={() => startStudyPlanSet(route.title, route.itemIds)} className="rounded-xl bg-sky-800 px-4 py-3 text-sm font-black text-white hover:bg-sky-900 disabled:cursor-not-allowed disabled:opacity-50 focus:ring-2 focus:ring-sky-700 focus:ring-offset-2">{_alloE2T("test_prep.ui.practice_the_whole_route", "Practice the whole route")}</button>
                             {playbook && <button type="button" onClick={() => { setLibraryMode('playbooks'); setLibrarySearch(playbook.title); }} className={'rounded-xl border px-4 py-3 text-sm font-black focus:ring-2 focus:ring-rose-700 ' + (pointer.kind === 'retry' ? 'border-rose-600 bg-rose-100 text-rose-950' : 'border-rose-400 bg-rose-50 text-rose-950')}>{pointer.kind === 'retry' ? _alloE2T("test_prep.ui.open_remediation_playbook_before_retrying", "Open remediation playbook before retrying") : _alloE2T("test_prep.ui.open_remediation_playbook", "Open remediation playbook")}</button>}
@@ -12507,8 +12849,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       </div>
                     </div>
                     {visibleSpacedPlans.length > 0 ? <div className="mt-2 overflow-x-auto">
-                      <table className="w-full text-left text-sm">
-                        <thead><tr className="border-b border-slate-300 text-xs font-black uppercase tracking-wide text-slate-700"><th scope="col" className="py-2 pr-3">{_alloE2T("test_prep.ui.topic", "Topic")}</th>{(spacedPlans[0].stages || []).map((stage, index) => <th key={index} scope="col" className="py-2 pr-3">{stage.label}<span className="block text-[11px] font-bold normal-case text-slate-600">{intervalLabel(stage.intervalHours)}</span></th>)}<th scope="col" className="py-2">{_alloE2T("test_prep.ui.actions", "Actions")}</th></tr></thead>
+                      <table className="w-full text-start text-sm">
+                        <thead><tr className="border-b border-slate-300 text-xs font-black uppercase tracking-wide text-slate-700"><th scope="col" className="py-2 pe-3">{_alloE2T("test_prep.ui.topic", "Topic")}</th>{(spacedPlans[0].stages || []).map((stage, index) => <th key={index} scope="col" className="py-2 pe-3">{stage.label}<span className="block text-xs font-bold normal-case text-slate-600">{intervalLabel(stage.intervalHours)}</span></th>)}<th scope="col" className="py-2">{_alloE2T("test_prep.ui.actions", "Actions")}</th></tr></thead>
                         <tbody>{visibleSpacedPlans.map((plan) => {
                           const route = studyPlanLayers.topicRoutes.find((entry) => entry.id === plan.diagnosticRouteId);
                           const unitRoute = studyPlanLayers.unitRoutes.find((entry) => (plan.chapterId && entry.chapterId === plan.chapterId) || (plan.unitId && entry.unitId === plan.unitId));
@@ -12516,18 +12858,18 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           const stageKeys = plan.stages.map((_, index) => 'spaced:' + plan.id + ':' + index);
                           const stageStatus = testPrepCountStudyChecks(packStudyChecks, stageKeys);
                           return <tr key={plan.id} data-test-prep-spaced-plan={plan.id} className="border-b border-slate-200 align-top">
-                            <th scope="row" className="py-2 pr-3 font-black text-slate-900">
+                            <th scope="row" className="py-2 pe-3 font-black text-slate-900">
                               {plan.title}
-                              <span className="mt-1 block text-[11px] font-bold text-emerald-800">{stageStatus.checked}/{stageStatus.total} {_alloE2T("test_prep.ui.intervals_done", "intervals done")}</span>
-                              {route && <span className="block text-[11px] font-bold text-slate-600">{testPrepStudyPlanAgoLabel(lastPracticed, Date.now())}</span>}
+                              <span className="mt-1 block text-xs font-bold text-emerald-800">{stageStatus.checked}/{stageStatus.total} {_alloE2T("test_prep.ui.intervals_done", "intervals done")}</span>
+                              {route && <span className="block text-xs font-bold text-slate-600">{testPrepStudyPlanAgoLabel(lastPracticed, Date.now())}</span>}
                             </th>
                             {plan.stages.map((stage, index) => {
                               const key = 'spaced:' + plan.id + ':' + index;
                               const done = packStudyChecks[key] === true;
-                              return <td key={index} className="py-2 pr-3 text-slate-700">
+                              return <td key={index} className="py-2 pe-3 text-slate-700">
                                 <label className="flex cursor-pointer items-start gap-2">
                                   <input type="checkbox" data-test-prep-spaced-stage={plan.id + ':' + index} checked={done} onChange={() => toggleStudyCheck(key)} className="mt-0.5 h-4 w-4 rounded border-slate-400 text-emerald-700 focus:ring-emerald-600" />
-                                  <span className={done ? 'line-through decoration-emerald-700/70 text-slate-500' : ''}>{stage.action}</span>
+                                  <span className={done ? 'line-through decoration-emerald-700/70 text-slate-600' : ''}>{stage.action}</span>
                                 </label>
                               </td>;
                             })}
@@ -12651,11 +12993,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           <section><h6 className="font-black text-slate-900">{checkLabel}</h6><ul className="mt-2 space-y-2 text-sm text-slate-700">{checklistItems.map((entry, index) => {
                             const key = 'qr:' + reference.id + ':' + index;
                             const done = packStudyChecks[key] === true;
-                            return <li key={index}><label className="flex cursor-pointer items-start gap-2"><input type="checkbox" data-test-prep-quickref-check={reference.id + ':' + index} checked={done} onChange={() => toggleStudyCheck(key)} className="mt-1 h-4 w-4 rounded border-slate-400 text-amber-700 focus:ring-amber-600" /><span className={done ? 'line-through decoration-amber-700/70 text-slate-500' : ''}>{entry}</span></label></li>;
+                            return <li key={index}><label className="flex cursor-pointer items-start gap-2"><input type="checkbox" data-test-prep-quickref-check={reference.id + ':' + index} checked={done} onChange={() => toggleStudyCheck(key)} className="mt-1 h-4 w-4 rounded border-slate-400 text-amber-700 focus:ring-amber-600" /><span className={done ? 'line-through decoration-amber-700/70 text-slate-600' : ''}>{entry}</span></label></li>;
                           })}</ul></section>
-                          <section><h6 className="font-black text-slate-900">{relLabel}</h6><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">{(reference.formulas || []).map((entry) => <li key={entry}>{entry}</li>)}</ul></section>
+                          <section><h6 className="font-black text-slate-900">{relLabel}</h6><ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-slate-700">{(reference.formulas || []).map((entry) => <li key={entry}>{entry}</li>)}</ul></section>
                         </div>
-                        <details className="rounded-xl border border-slate-200 bg-slate-50 p-3"><summary className="cursor-pointer font-black text-slate-900 focus:ring-2 focus:ring-amber-700">{_alloE2T("test_prep.ui.decision_rules_and_cautions", "Decision rules and cautions")}</summary><div className="mt-3 grid gap-4 sm:grid-cols-2"><div><h6 className="font-black text-emerald-900">{_alloE2T("test_prep.ui.choose_or_interpret", "Choose or interpret")}</h6><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">{(reference.decisionRules || []).map((entry) => <li key={entry}>{entry}</li>)}</ul></div><div><h6 className="font-black text-rose-900">{_alloE2T("test_prep.ui.watch_for_2", "Watch for")}</h6><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">{(reference.cautions || []).map((entry) => <li key={entry}>{entry}</li>)}</ul></div></div></details>
+                        <details className="rounded-xl border border-slate-200 bg-slate-50 p-3"><summary className="cursor-pointer font-black text-slate-900 focus:ring-2 focus:ring-amber-700">{_alloE2T("test_prep.ui.decision_rules_and_cautions", "Decision rules and cautions")}</summary><div className="mt-3 grid gap-4 sm:grid-cols-2"><div><h6 className="font-black text-emerald-900">{_alloE2T("test_prep.ui.choose_or_interpret", "Choose or interpret")}</h6><ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-slate-700">{(reference.decisionRules || []).map((entry) => <li key={entry}>{entry}</li>)}</ul></div><div><h6 className="font-black text-rose-900">{_alloE2T("test_prep.ui.watch_for_2", "Watch for")}</h6><ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-slate-700">{(reference.cautions || []).map((entry) => <li key={entry}>{entry}</li>)}</ul></div></div></details>
                       </article>;
                     })}
                   </div> : <p className="rounded-xl border border-slate-300 bg-white p-6 text-center text-sm text-slate-700">{allReferences.length ? _alloE2T("test_prep.ui.no_quick_reference_cards_match_that", "No quick reference cards match that filter.") : _alloE2T("test_prep.ui.this_library_does_not_currently_include_2", "This library does not currently include a quick-reference layer.")}</p>}
@@ -12754,7 +13096,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                 };
                 const flashcardHandsFreeActive = handsFreeEnabled && handsFreeSurface === 'flashcards';
                 return <section className="space-y-4" aria-labelledby="flashcard-study-title">
-                  {retainedFlashcardCount > 0 && <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status"><strong>{retainedFlashcardCount} {_alloE2T("test_prep.ui.flashcard_schedule_entr", "flashcard schedule entr")}{retainedFlashcardCount === 1 ? 'y' : 'ies'} {_alloE2T("test_prep.ui.retained_from_earlier_or_unidentified_learni", "retained from earlier or unidentified learning-content revisions.")}</strong> {_alloE2T("test_prep.ui.they_remain_in_backups_but_do", "They remain in backups but do not affect this revision's due queue.")}</p>}
+                  {retainedFlashcardCount > 0 && <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status"><strong>{retainedFlashcardCount} {_alloE2Plural(retainedFlashcardCount, "test_prep.ui.flashcard_schedule_entr", "flashcard schedule entr", 'y', 'ies')} {_alloE2T("test_prep.ui.retained_from_earlier_or_unidentified_learni", "retained from earlier or unidentified learning-content revisions.")}</strong> {_alloE2T("test_prep.ui.they_remain_in_backups_but_do", "They remain in backups but do not affect this revision's due queue.")}</p>}
                   <div><h4 id="flashcard-study-title" className="text-lg font-black text-slate-900">{_alloE2T("test_prep.ui.flashcard_study", "Flashcard study")}</h4><p className="text-sm text-slate-700">{_alloE2T("test_prep.ui.reveal_each_answer_then_schedule_the", "Reveal each answer, then schedule the next retrieval. “Study again” returns in 10 minutes; “Still learning” returns in 1 day; “Know it” advances through 1, 3, 7, 14, 30, 60, and 120-day intervals. This transparent schedule is not a readiness score.")}</p><p className="mt-1 text-xs font-bold text-emerald-800">{learningLibrary.summary.sourceReviewedFlashcards || 0} {_alloE2T("test_prep.ui.source_reviewed_3", "source reviewed")}</p></div>
                   <div className="grid gap-3 rounded-xl border border-slate-300 bg-white p-4 sm:grid-cols-[1fr_220px_200px]">
                     <div className="flex items-end gap-2">
@@ -12808,7 +13150,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   {card ? <article className="rounded-2xl border border-indigo-300 bg-white p-6 text-center shadow-sm" aria-live="polite">
                     <div className="flex flex-wrap items-center justify-center gap-2"><span className="rounded-full bg-indigo-100 px-2 py-1 text-xs font-black text-indigo-900">{card.domain}</span><span className={'rounded-full border px-2 py-1 text-xs font-black ' + (card.reviewStatus === 'source-reviewed-editorial-pass' ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900')}>{card.reviewStatus === 'source-reviewed-editorial-pass' ? _alloE2T("test_prep.ui.source_reviewed_2", "Source reviewed") : _alloE2T("test_prep.ui.review_required", "Review required")}</span>{cardSchedule && <span className="rounded-full border border-sky-300 bg-sky-50 px-2 py-1 text-xs font-black text-sky-900">{cardSchedule.dueAt <= queue.now ? _alloE2T("test_prep.ui.due_now_2", "Due now") : (_alloE2T("test_prep.ui.next_review", "Next review") + " ") + new Date(cardSchedule.dueAt).toLocaleDateString()}</span>}</div>
                     <p data-test-prep-flashcard-prompt-face="true" className="mx-auto mt-6 max-w-3xl text-xl font-black leading-relaxed text-slate-900">{flashcardReverseMode ? card.back : card.front}</p>
-                    {flashcardRevealed ? <div data-test-prep-flashcard-answer-face="true" className="mx-auto mt-6 max-w-3xl rounded-xl bg-emerald-50 p-5 text-left text-base leading-relaxed text-emerald-950"><strong>{_alloE2T("test_prep.ui.answer", "Answer:")}</strong> {flashcardReverseMode ? card.front : card.back}</div> : <button type="button" onClick={() => setFlashcardRevealed(true)} className="mt-6 min-h-11 rounded-xl bg-indigo-700 px-6 py-3 font-black text-white focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2">{_alloE2T("test_prep.ui.reveal_answer", "Reveal answer")}</button>}
+                    {flashcardRevealed ? <div data-test-prep-flashcard-answer-face="true" className="mx-auto mt-6 max-w-3xl rounded-xl bg-emerald-50 p-5 text-start text-base leading-relaxed text-emerald-950"><strong>{_alloE2T("test_prep.ui.answer", "Answer:")}</strong> {flashcardReverseMode ? card.front : card.back}</div> : <button type="button" onClick={() => setFlashcardRevealed(true)} className="mt-6 min-h-11 rounded-xl bg-indigo-700 px-6 py-3 font-black text-white focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2">{_alloE2T("test_prep.ui.reveal_answer", "Reveal answer")}</button>}
                     <div className="mt-6 flex flex-wrap justify-center gap-3">
                       <button type="button" onClick={() => goFlashcard((safeIndex - 1 + cards.length) % cards.length)} className="min-h-11 rounded-lg border border-slate-400 bg-white px-4 py-2 font-bold text-slate-900 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.previous", "Previous")}</button>
                       <button type="button" data-test-prep-flashcard-read="true" aria-pressed={readAloudActive} onClick={readCurrentCard} className="min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-4 py-2 font-bold text-indigo-900 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">{'\uD83D\uDD0A'} {readAloudActive ? _alloE2T("test_prep.ui.stop_reading", "Stop reading") : flashcardRevealed ? _alloE2T("test_prep.ui.read_answer", "Read answer") : _alloE2T("test_prep.ui.read_card", "Read card")}</button>
@@ -13008,7 +13350,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       {(workshop.taskParts.length > 0 || workshop.planningFrame.length > 0) && <div className="mt-4 grid gap-4 lg:grid-cols-2">
                         {workshop.taskParts.length > 0 && <section className="rounded-xl border border-slate-300 p-4">
                           <h6 className="font-black text-slate-900">{_alloE2T("test_prep.ui.task_parts", "Task parts")}</h6>
-                          <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-800">{workshop.taskParts.map((part, partIndex) => <li key={partIndex}>{part}</li>)}</ol>
+                          <ol className="mt-2 list-decimal space-y-2 ps-5 text-sm leading-relaxed text-slate-800">{workshop.taskParts.map((part, partIndex) => <li key={partIndex}>{part}</li>)}</ol>
                         </section>}
                         {workshop.planningFrame.length > 0 && <section className="rounded-xl border border-slate-300 p-4">
                           <h6 className="font-black text-slate-900">{_alloE2T("test_prep.ui.planning_frame", "Planning frame")}</h6>
@@ -13032,7 +13374,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div>
                                 <label htmlFor={'workshop-draft-' + workshop.id} className="text-sm font-black text-slate-900">{_alloE2T("test_prep.ui.your_practice_draft_unscored", "Your practice draft (unscored)")}</label>
-                                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-700"><span data-test-prep-workshop-word-count="true" className="inline-block rounded-full border border-slate-300 bg-white px-2 py-0.5 font-black text-slate-900">{wordTotal} {_alloE2T("test_prep.ui.word", "word")}{wordTotal === 1 ? '' : 's'}</span>{workshop.successCriteria.length > 0 && <span data-test-prep-workshop-rubric-score="true" className="inline-block rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-black text-emerald-950">{selfCheckSummaryLine}</span>}{criteriaCheckedCount > 0 && <button type="button" data-test-prep-workshop-rubric-reset="true" onClick={() => resetWorkshopRubricChecks(workshop.id)} className="rounded-lg border border-emerald-500 bg-white px-2.5 py-0.5 text-xs font-black text-emerald-950 hover:bg-emerald-50 focus:ring-2 focus:ring-emerald-600">Reset checks</button>}{totalCheckItems > 0 ? <span>{'· ' + checkedCount + ' of ' + totalCheckItems + (" " + _alloE2T("test_prep.ui.self_check_items_marked", "self-check items marked"))}</span> : null}</div>
+                                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-700"><span data-test-prep-workshop-word-count="true" className="inline-block rounded-full border border-slate-300 bg-white px-2 py-0.5 font-black text-slate-900">{wordTotal} {_alloE2Plural(wordTotal, "test_prep.ui.word", "word", '', 's')}</span>{workshop.successCriteria.length > 0 && <span data-test-prep-workshop-rubric-score="true" className="inline-block rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-black text-emerald-950">{selfCheckSummaryLine}</span>}{criteriaCheckedCount > 0 && <button type="button" data-test-prep-workshop-rubric-reset="true" onClick={() => resetWorkshopRubricChecks(workshop.id)} className="rounded-lg border border-emerald-500 bg-white px-2.5 py-0.5 text-xs font-black text-emerald-950 hover:bg-emerald-50 focus:ring-2 focus:ring-emerald-600">Reset checks</button>}{totalCheckItems > 0 ? <span>{'· ' + checkedCount + ' of ' + totalCheckItems + (" " + _alloE2T("test_prep.ui.self_check_items_marked", "self-check items marked"))}</span> : null}</div>
                               </div>
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-black text-slate-900" role="timer" aria-label={_alloE2T("test_prep.ui.optional_unscored_workshop_pacing_timer", "Optional unscored workshop pacing timer")}>{formatPracticeTime(timerSeconds)}</span>
@@ -13090,10 +13432,10 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                               )}
                               <div className="mt-4 grid gap-4 lg:grid-cols-2">
                                 {workshop.successCriteria.length > 0 && <section><h6 className="font-black text-emerald-950">{_alloE2T("test_prep.ui.success_criteria_self_check", "Success criteria (self-check)")}</h6><ul className="mt-2 space-y-2 text-sm leading-relaxed text-slate-800">{workshop.successCriteria.map((criterion, criterionIndex) => <li key={criterionIndex}><label className={'flex items-start gap-2 ' + (selfCheckLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer')}><input type="checkbox" data-test-prep-workshop-rubric-check="true" disabled={selfCheckLocked} checked={isChecked('c-' + criterionIndex)} onChange={() => toggleWorkshopCheck(workshop.id, 'c-' + criterionIndex)} className="mt-1 h-4 w-4 rounded border-slate-400 text-emerald-700 focus:ring-emerald-600 disabled:cursor-not-allowed" /><span>{criterion}</span></label></li>)}</ul></section>}
-                                {workshop.commonPitfalls.length > 0 && <section><h6 className="font-black text-rose-950">{_alloE2T("test_prep.ui.common_pitfalls", "Common pitfalls")}</h6><ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-800">{workshop.commonPitfalls.map((pitfall, pitfallIndex) => <li key={pitfallIndex}>{pitfall}</li>)}</ul></section>}
+                                {workshop.commonPitfalls.length > 0 && <section><h6 className="font-black text-rose-950">{_alloE2T("test_prep.ui.common_pitfalls", "Common pitfalls")}</h6><ul className="mt-2 list-disc space-y-1 ps-5 text-sm leading-relaxed text-slate-800">{workshop.commonPitfalls.map((pitfall, pitfallIndex) => <li key={pitfallIndex}>{pitfall}</li>)}</ul></section>}
                                 {workshop.selfCheck.length > 0 && <section><h6 className="font-black text-slate-900">{_alloE2T("test_prep.ui.self_check_questions", "Self-check questions")}</h6><ul className="mt-2 space-y-2 text-sm leading-relaxed text-slate-800">{workshop.selfCheck.map((question, questionIndex) => <li key={questionIndex}><label className={'flex items-start gap-2 ' + (selfCheckLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer')}><input type="checkbox" disabled={selfCheckLocked} checked={isChecked('s-' + questionIndex)} onChange={() => toggleWorkshopCheck(workshop.id, 's-' + questionIndex)} className="mt-1 h-4 w-4 rounded border-slate-400 text-indigo-700 focus:ring-indigo-600 disabled:cursor-not-allowed" /><span>{question}</span></label></li>)}</ul></section>}
                               </div>
-                              {workshop.sampleOutline.length > 0 && !selfCheckLocked && <section data-test-prep-workshop-sample-outline="true" className="mt-4 rounded-lg bg-white p-4"><h6 className="font-black text-slate-900">{_alloE2T("test_prep.ui.sample_outline", "Sample outline")}</h6><ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-slate-800">{workshop.sampleOutline.map((point, pointIndex) => <li key={pointIndex}>{point}</li>)}</ol></section>}
+                              {workshop.sampleOutline.length > 0 && !selfCheckLocked && <section data-test-prep-workshop-sample-outline="true" className="mt-4 rounded-lg bg-white p-4"><h6 className="font-black text-slate-900">{_alloE2T("test_prep.ui.sample_outline", "Sample outline")}</h6><ol className="mt-2 list-decimal space-y-1 ps-5 text-sm leading-relaxed text-slate-800">{workshop.sampleOutline.map((point, pointIndex) => <li key={pointIndex}>{point}</li>)}</ol></section>}
                             </details>;
                           })()}
                         </>;
@@ -13274,9 +13616,9 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     </div>
                   </header>
 
-                  {(chapter.objectives || []).length > 0 && <section aria-labelledby="chapter-objectives-title"><h5 id="chapter-objectives-title" className="text-lg font-black text-slate-900">{_alloE2T("test_prep.ui.learning_objectives", "Learning objectives")}</h5><ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-800">{chapter.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul></section>}
+                  {(chapter.objectives || []).length > 0 && <section aria-labelledby="chapter-objectives-title"><h5 id="chapter-objectives-title" className="text-lg font-black text-slate-900">{_alloE2T("test_prep.ui.learning_objectives", "Learning objectives")}</h5><ul className="mt-2 list-disc space-y-1 ps-5 text-sm leading-relaxed text-slate-800">{chapter.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul></section>}
 
-                  {(chapter.chapterTakeaways || []).length > 0 && <section aria-labelledby="chapter-takeaways-title"><h5 id="chapter-takeaways-title" className="text-lg font-black text-slate-900">{_alloE2T("test_prep.ui.chapter_takeaways", "Chapter takeaways")}</h5><ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-800">{chapter.chapterTakeaways.map((takeaway) => <li key={takeaway}>{takeaway}</li>)}</ul></section>}
+                  {(chapter.chapterTakeaways || []).length > 0 && <section aria-labelledby="chapter-takeaways-title"><h5 id="chapter-takeaways-title" className="text-lg font-black text-slate-900">{_alloE2T("test_prep.ui.chapter_takeaways", "Chapter takeaways")}</h5><ul className="mt-2 list-disc space-y-1 ps-5 text-sm leading-relaxed text-slate-800">{chapter.chapterTakeaways.map((takeaway) => <li key={takeaway}>{takeaway}</li>)}</ul></section>}
 
                   <nav className="rounded-xl border border-slate-300 bg-slate-50 p-4" aria-label={_alloE2T("test_prep.ui.chapter_sections", "Chapter sections")}>
                     <h5 className="font-black text-slate-900">{_alloE2T("test_prep.ui.jump_to_a_lesson", "Jump to a lesson")}</h5>
@@ -13287,7 +13629,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       return <li key={section.id}><button type="button" onClick={() => {
                         const target = document.getElementById(targetId);
                         if (target) { target.scrollIntoView({ block: 'start' }); target.focus({ preventScroll: true }); }
-                      }} className={'w-full rounded-lg border px-3 py-2 text-left text-sm font-bold focus:ring-2 focus:ring-indigo-600 ' + (tocDone ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-slate-300 bg-white text-indigo-900')}>{index + 1}. {sectionHeading}{tocDone ? ' \u2713' : ''}</button></li>;
+                      }} className={'w-full rounded-lg border px-3 py-2 text-start text-sm font-bold focus:ring-2 focus:ring-indigo-600 ' + (tocDone ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-slate-300 bg-white text-indigo-900')}>{index + 1}. {sectionHeading}{tocDone ? ' \u2713' : ''}</button></li>;
                     })}</ol>
                   </nav>
 
@@ -13403,7 +13745,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         {workedExample && <details open className="mt-4 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
                           <summary className="cursor-pointer font-black text-emerald-950 focus:ring-2 focus:ring-emerald-700">{_alloE2T("test_prep.ui.worked_example", "Worked example")}</summary>
                           <p className="mt-2 text-sm font-bold leading-relaxed text-emerald-950">{workedExample.prompt}</p>
-                          {Array.isArray(workedExample.steps) && workedExample.steps.length > 0 && <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-slate-800">{workedExample.steps.map((step, stepIndex) => <li key={stepIndex}>{step}</li>)}</ol>}
+                          {Array.isArray(workedExample.steps) && workedExample.steps.length > 0 && <ol className="mt-2 list-decimal space-y-1 ps-5 text-sm leading-relaxed text-slate-800">{workedExample.steps.map((step, stepIndex) => <li key={stepIndex}>{step}</li>)}</ol>}
                         </details>}
                         {misconceptions.length > 0 && <aside className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4" aria-label={(_alloE2T("test_prep.ui.common_misconceptions_for", "Common misconceptions for") + " ") + sectionHeading}>
                           <h6 className="text-sm font-black text-amber-950">{_alloE2T("test_prep.ui.common_misconceptions_and_repairs", "Common misconceptions and repairs")}</h6>
@@ -13475,11 +13817,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             }} className="rounded-lg border border-amber-500 bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-950 hover:bg-amber-100 focus:ring-2 focus:ring-amber-600">{_alloE2T("test_prep.ui.retry_missed", "Retry missed (")}{missedInline.length})</button>}
                           </div>}
                         </div>
-                        {visibleChecks.length === 0 && inlineChecks.length > 0 && <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-bold text-emerald-950" role="status">{_alloE2T("test_prep.ui.all", "All")} {inlineChecks.length} {_alloE2T("test_prep.ui.inline_knowledge_check", "inline knowledge check")}{inlineChecks.length === 1 ? '' : 's'} {_alloE2T("test_prep.ui.in_this_chapter_are_answered_correctly", "in this chapter are answered correctly.")}</p>}
+                        {visibleChecks.length === 0 && inlineChecks.length > 0 && <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-bold text-emerald-950" role="status">{_alloE2T("test_prep.ui.all", "All")} {inlineChecks.length} {_alloE2Plural(inlineChecks.length, "test_prep.ui.inline_knowledge_check", "inline knowledge check", '', 's')} {_alloE2T("test_prep.ui.in_this_chapter_are_answered_correctly", "in this chapter are answered correctly.")}</p>}
                         {visibleChecks.map((check, checkIndex) => {
                           const hasInlineChoices = Array.isArray(check.choices) && check.choices.length > 0;
                           if (!hasInlineChoices && Array.isArray(check.itemIds) && check.itemIds.length > 0) {
-                            return <div key={check.id || checkIndex} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-4"><div><p className="text-xs font-black uppercase tracking-wide text-indigo-800">{_alloE2T("test_prep.ui.retrieval_check", "Retrieval check")} {checkIndex + 1}</p><p className="mt-1 text-sm font-black text-slate-900">{check.title || _alloE2T("test_prep.ui.unscored_retrieval_check", "Unscored retrieval check")}</p><p className="mt-1 text-xs text-slate-700">{check.itemIds.length} {_alloE2T("test_prep.ui.linked_practice_question", "linked practice question")}{check.itemIds.length === 1 ? '' : 's'} {_alloE2T("test_prep.ui.unscored", "(unscored)")}</p></div><button type="button" onClick={() => startStudyRoute({ title: (check.title || chapter.title + (" " + _alloE2T("test_prep.ui.retrieval_check_2", "- retrieval check"))) + ' (' + (checkIndex + 1) + ')', itemIds: check.itemIds })} className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-black text-white hover:bg-indigo-800 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2">{_alloE2T("test_prep.ui.start_retrieval_check", "Start retrieval check")}</button></div>;
+                            return <div key={check.id || checkIndex} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-4"><div><p className="text-xs font-black uppercase tracking-wide text-indigo-800">{_alloE2T("test_prep.ui.retrieval_check", "Retrieval check")} {checkIndex + 1}</p><p className="mt-1 text-sm font-black text-slate-900">{check.title || _alloE2T("test_prep.ui.unscored_retrieval_check", "Unscored retrieval check")}</p><p className="mt-1 text-xs text-slate-700">{check.itemIds.length} {_alloE2Plural(check.itemIds.length, "test_prep.ui.linked_practice_question", "linked practice question", '', 's')} {_alloE2T("test_prep.ui.unscored", "(unscored)")}</p></div><button type="button" onClick={() => startStudyRoute({ title: (check.title || chapter.title + (" " + _alloE2T("test_prep.ui.retrieval_check_2", "- retrieval check"))) + ' (' + (checkIndex + 1) + ')', itemIds: check.itemIds })} className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-black text-white hover:bg-indigo-800 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2">{_alloE2T("test_prep.ui.start_retrieval_check", "Start retrieval check")}</button></div>;
                           }
                           if (!hasInlineChoices) return null;
                           const selected = chapterCheckAnswers[check.id];
@@ -13501,7 +13843,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   <section className="rounded-xl border border-slate-300 bg-slate-50 p-4" aria-labelledby="chapter-sources-title">
                     <h5 id="chapter-sources-title" className="font-black text-slate-900">{_alloE2T("test_prep.ui.sources_and_review_status", "Sources and review status")}</h5>
                     {chapter.reviewNote && <p className="mt-1 text-sm leading-relaxed text-slate-700">{chapter.reviewNote}</p>}
-                    <ol className="mt-3 list-decimal space-y-3 pl-5 text-sm">{references.map((reference, referenceIndex) => {
+                    <ol className="mt-3 list-decimal space-y-3 ps-5 text-sm">{references.map((reference, referenceIndex) => {
                       const key = reference && typeof reference === 'object' ? reference.id || referenceIndex : String(reference) + referenceIndex;
                       const blocks = reference && typeof reference === 'object' ? reference.blocks : null;
                       const text = testPrepNativeReferenceText(reference);
@@ -13531,7 +13873,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
           {tab === 'notes' && selectedPack && (
             <div className="mx-auto max-w-6xl space-y-5">
               <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wider text-amber-800">{_alloE2T("test_prep.ui.portable_study_workspace", "Portable study workspace")}</p><h3 className="text-xl font-black text-slate-900">{_alloE2T("test_prep.ui.notes_highlights", "Notes & highlights")}</h3><p className="mt-1 max-w-3xl text-sm text-slate-700">{_alloE2T("test_prep.ui.records_are_scoped_to_a_test", "Records are scoped to a test pack, searchable with available pack content, and included in progress backup files. Avoid storing sensitive personal or client information.")}</p></div><div className="flex flex-wrap items-end gap-2"><label className="text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.test_pack", "Test pack")}<select value={selectedPackContextId} onChange={(event) => setSelectedPackId(event.target.value)} className="mt-1 block min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 font-normal focus:ring-2 focus:ring-amber-600">{packs.map((pack) => <option key={pack.id} value={pack.id}>{pack.shortTitle}</option>)}</select></label>{(() => { const isPinned = starredPacks.includes(selectedPack.id); const packLabel = selectedPack.shortTitle || selectedPack.title || selectedPack.id; return <button type="button" data-test-prep-notes-pack-pin={selectedPack.id} aria-pressed={isPinned} aria-label={(isPinned ? _alloE2T('test_prep.catalog.unpin', 'Unpin') : _alloE2T('test_prep.catalog.pin', 'Pin pack')) + ' · ' + packLabel} onClick={() => { const next = isPinned ? starredPacks.filter((id) => id !== selectedPack.id) : [selectedPack.id, ...starredPacks.filter((id) => id !== selectedPack.id)].slice(0, 50); setStarredPacks(next); writeTestPrepStarredPacks(next); if (isPinned && next.length === 0 && catalogStarredOnly) setCatalogStarredOnly(false); announce(isPinned ? _alloE2T('test_prep.catalog.unpinned_notice', 'Unpinned {pack}.', { pack: packLabel }) : _alloE2T('test_prep.catalog.pinned_notice', 'Pinned {pack}.', { pack: packLabel }), 'info'); }} className={'min-h-11 rounded-lg border px-3 py-2 text-sm font-black focus:ring-2 focus:ring-amber-500 ' + (isPinned ? 'border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')}>{isPinned ? '\u2605 ' + _alloE2T('test_prep.catalog.unpin', 'Unpin') : '\u2606 ' + _alloE2T('test_prep.catalog.pin', 'Pin pack')}</button>; })()}</div></div>
-              {retainedAnnotationCount > 0 && <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status"><strong>{retainedAnnotationCount} {_alloE2T("test_prep.ui.annotation", "annotation")}{retainedAnnotationCount === 1 ? '' : 's'} {_alloE2T("test_prep.ui.retained_from_earlier_or_unidentified_learni", "retained from earlier or unidentified learning-content revisions.")}</strong> {_alloE2T("test_prep.ui.they_remain_in_backups_but_are_2", "They remain in backups but are not attached to the current material.")}</p>}
+              {retainedAnnotationCount > 0 && <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status"><strong>{retainedAnnotationCount} {_alloE2Plural(retainedAnnotationCount, "test_prep.ui.annotation", "annotation", '', 's')} {_alloE2T("test_prep.ui.retained_from_earlier_or_unidentified_learni", "retained from earlier or unidentified learning-content revisions.")}</strong> {_alloE2T("test_prep.ui.they_remain_in_backups_but_are_2", "They remain in backups but are not attached to the current material.")}</p>}
               <section className="rounded-2xl border border-amber-300 bg-white p-5 shadow-sm" aria-labelledby="annotation-editor-title">
                 <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wide text-amber-800">{_alloE2T("test_prep.ui.attached_to", "Attached to")} {annotationTarget.targetType.replace(/-/g, ' ')}</p><h4 id="annotation-editor-title" className="mt-1 font-black text-slate-900">{annotationTarget.targetLabel}</h4></div>{annotationTarget.targetType !== 'general' && <button type="button" onClick={() => { setAnnotationTarget({ targetType: 'general', targetId: '', targetLabel: 'General pack note' }); setAnnotationEditingId(''); }} className="min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-amber-600">{_alloE2T("test_prep.ui.use_general_pack_note", "Use general pack note")}</button>}</div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -13549,7 +13891,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   .slice()
                   .sort((left, right) => right.updatedAt - left.updatedAt);
                 const hasFilter = Boolean(q || annotationKindFilter !== 'all');
-                return <section aria-labelledby="saved-annotations-title"><div className="flex flex-wrap items-end justify-between gap-2"><div><h4 id="saved-annotations-title" className="text-lg font-black text-slate-900">{_alloE2T("test_prep.ui.saved_for", "Saved for")} {selectedPack.shortTitle}</h4><p className="text-sm text-slate-700">{filteredAnnotations.length}{hasFilter ? ' of ' + packAnnotations.length : ''} {_alloE2T("test_prep.ui.annotation", "annotation")}{packAnnotations.length === 1 ? '' : 's'} {_alloE2T("test_prep.ui.searchable_from_learning_library_search_all", "· searchable from Learning library → Search all")}</p></div><div className="flex flex-wrap gap-2">{packAnnotations.length > 0 && <button type="button" data-test-prep-notes-copy="true" onClick={() => {
+                return <section aria-labelledby="saved-annotations-title"><div className="flex flex-wrap items-end justify-between gap-2"><div><h4 id="saved-annotations-title" className="text-lg font-black text-slate-900">{_alloE2T("test_prep.ui.saved_for", "Saved for")} {selectedPack.shortTitle}</h4><p className="text-sm text-slate-700">{filteredAnnotations.length}{hasFilter ? ' of ' + packAnnotations.length : ''} {_alloE2Plural(packAnnotations.length, "test_prep.ui.annotation", "annotation", '', 's')} {_alloE2T("test_prep.ui.searchable_from_learning_library_search_all", "· searchable from Learning library → Search all")}</p></div><div className="flex flex-wrap gap-2">{packAnnotations.length > 0 && <button type="button" data-test-prep-notes-copy="true" onClick={() => {
                   const list = filteredAnnotations.length ? filteredAnnotations : packAnnotations;
                   const md = testPrepFormatAnnotationsMarkdown(selectedPack.shortTitle || selectedPack.title, list);
                   if (_testPrepCanCopy()) {
@@ -13603,6 +13945,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
           )}
           {tab === 'progress' && (
             <div className="mx-auto max-w-6xl space-y-5">
+              <TestPrepPaeStudy progress={progress} packId={selectedPackContextId} timeoutMs={assetFetchTimeoutMs} progressTab />
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div><h3 className="text-xl font-black text-slate-900">{_alloE2T("test_prep.ui.practice_progress", "Practice progress")}</h3><p className="mt-1 text-sm text-slate-700">{_alloE2T("test_prep.ui.stored_only_in_this_browser_results", "Stored only in this browser. Results describe practice activity, not credential readiness, an official score, or a pass prediction.")}</p></div>
                 <div className="flex flex-wrap items-end gap-2">
@@ -13695,7 +14038,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   <label htmlFor="test-prep-progress-import" className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-900 focus-within:ring-2 focus-within:ring-indigo-600">{_alloE2T("test_prep.ui.import_progress", "Import progress")}<input id="test-prep-progress-import" type="file" accept="application/json,.json" onChange={importPracticeProgressFile} className="sr-only" /></label>
                 </div>
               </div>
-              {progressAnalytics.retainedAttemptCount > 0 && <aside aria-labelledby="test-prep-retained-results-title" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950" role="status"><p id="test-prep-retained-results-title" className="font-black">{_alloE2T("test_prep.ui.earlier_content_revision_results_retained", "Earlier content-revision results retained")}</p><p className="mt-1 leading-relaxed">{progressAnalytics.retainedAttemptCount} {_alloE2T("test_prep.ui.practice_result", "practice result")}{progressAnalytics.retainedAttemptCount === 1 ? '' : 's'} {_alloE2T("test_prep.ui.from_an_earlier_or_unidentified_content", "from an earlier or unidentified content revision remain stored and included in backups. They are excluded from current-revision analytics, smart review, study goals, and recent practice.")}</p></aside>}
+              {progressAnalytics.retainedAttemptCount > 0 && <aside aria-labelledby="test-prep-retained-results-title" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950" role="status"><p id="test-prep-retained-results-title" className="font-black">{_alloE2T("test_prep.ui.earlier_content_revision_results_retained", "Earlier content-revision results retained")}</p><p className="mt-1 leading-relaxed">{progressAnalytics.retainedAttemptCount} {_alloE2Plural(progressAnalytics.retainedAttemptCount, "test_prep.ui.practice_result", "practice result", '', 's')} {_alloE2T("test_prep.ui.from_an_earlier_or_unidentified_content", "from an earlier or unidentified content revision remain stored and included in backups. They are excluded from current-revision analytics, smart review, study goals, and recent practice.")}</p></aside>}
               {studyPlanStatus && <section className="rounded-2xl border border-teal-300 bg-white p-5 shadow-sm" aria-labelledby="weekly-study-plan-title">
                 <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wide text-teal-800">{_alloE2T("test_prep.ui.activity_goals_only", "Activity goals only")}</p><h4 id="weekly-study-plan-title" className="mt-1 text-lg font-black text-slate-900">{_alloE2T("test_prep.ui.weekly_study_plan", "Weekly study plan")}</h4><p className="mt-1 max-w-3xl text-sm text-slate-700">{_alloE2T("test_prep.ui.set_retrieval_practice_targets_for_the", "Set retrieval-practice targets for the current Monday–Sunday week. Goals and streaks describe activity; they do not estimate ability, readiness, an official score, or passing.")}</p></div><div className="rounded-lg bg-teal-50 px-3 py-2 text-center"><p className="text-2xl font-black text-teal-950">{studyPlanStatus.activityStreakDays}</p><p className="text-xs font-bold text-teal-800">{_alloE2T("test_prep.ui.day_activity_streak", "day activity streak")}</p></div></div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -13728,7 +14071,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         <div>
                           <p className="text-xs font-black uppercase tracking-wide text-rose-800">{_alloE2T("test_prep.ui.missed_pattern_triage", "Missed-pattern triage")}</p>
                           <h4 id="progress-triage-title" className="mt-1 text-lg font-black text-slate-900">{_alloE2T("test_prep.ui.weakest_domains_recommended_misconception_pl", "Weakest domains & recommended misconception playbooks")}</h4>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-700">{_alloE2T("test_prep.ui.derived_from_your_local_practice_misses", "Derived from your local practice misses only (")}{triage.unresolvedMissedCount} {_alloE2T("test_prep.ui.unresolved_missed_question", "unresolved missed question")}{triage.unresolvedMissedCount === 1 ? '' : 's'}{_alloE2T("test_prep.ui.use_these_shortcuts_to_focus_your", "); use these shortcuts to focus your next study block.")}</p>
+                          <p className="mt-1 text-xs leading-relaxed text-slate-700">{_alloE2T("test_prep.ui.derived_from_your_local_practice_misses", "Derived from your local practice misses only (")}{triage.unresolvedMissedCount} {_alloE2Plural(triage.unresolvedMissedCount, "test_prep.ui.unresolved_missed_question", "unresolved missed question", '', 's')}{_alloE2T("test_prep.ui.use_these_shortcuts_to_focus_your", "); use these shortcuts to focus your next study block.")}</p>
                         </div>
                         {triage.missedItemIds.length > 0 && <div className="flex flex-wrap items-center gap-2">
                           <button type="button" data-test-prep-triage-export-missed="true" onClick={() => {
@@ -13777,7 +14120,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             {triage.playbooks.map((playbook) => <li key={playbook.id} data-test-prep-triage-playbook={playbook.id} className="rounded-lg border border-rose-200 bg-rose-50/50 p-3">
                               <div className="flex items-start justify-between gap-2 text-sm">
                                 <span className="font-black text-slate-900">{playbook.title}</span>
-                                <span className="shrink-0 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-black text-rose-900">{playbook.matchedCount} {_alloE2T("test_prep.ui.miss", "miss")}{playbook.matchedCount === 1 ? '' : 'es'}</span>
+                                <span className="shrink-0 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-black text-rose-900">{playbook.matchedCount} {_alloE2Plural(playbook.matchedCount, "test_prep.ui.miss", "miss", '', 'es')}</span>
                               </div>
                               {playbook.familyLabel && <p className="mt-1 text-xs text-slate-700">{playbook.familyLabel}</p>}
                               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -13794,11 +14137,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                     {(() => {
                       const allDomainRows = progressAnalytics.domainRows;
                       const displayedDomainRows = progressWeakDomainsOnly ? allDomainRows.filter((row) => Number(row.percent) < 80) : allDomainRows;
-                      return <section className="overflow-hidden rounded-2xl border border-slate-300 bg-white"><div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3"><h4 className="font-black text-slate-900">{_alloE2T("test_prep.ui.accuracy_by_domain", "Accuracy by domain")}</h4><div className="flex flex-wrap items-center gap-2">{allDomainRows.length >= 2 && <label className="flex cursor-pointer items-center gap-2 text-xs font-black text-slate-800"><input type="checkbox" data-test-prep-progress-weak-only="true" checked={progressWeakDomainsOnly} onChange={(event) => setProgressWeakDomainsOnly(event.target.checked)} className="h-4 w-4 rounded border-slate-400 text-rose-700 focus:ring-rose-600" /><span>Weak domains only (&lt;80%)</span></label>}{displayedDomainRows.length > 0 && <button type="button" data-test-prep-progress-copy-domains="true" onClick={() => { const rowsMd = displayedDomainRows.map((row) => '| ' + (domainById[row.id] ? domainById[row.id].label : row.id.replace(/-/g, ' ')) + ' | ' + row.correct + '/' + row.total + ' | ' + row.percent + '% |'); const md = ['# ' + (selectedPack.shortTitle || selectedPack.title) + ' — Domain Breakdown', '', '| Domain | Correct | Accuracy |', '| --- | --- | --- |', ...rowsMd].join('\n'); if (_testPrepCanCopy()) { Promise.resolve(_testPrepCopyToClipboard(md)).then(() => announce('Domain breakdown copied.', 'success')).catch(() => announce('Could not copy domain breakdown in this browser.', 'warning')); } else { announce('Clipboard copy is unavailable in this browser.', 'info'); } }} className="min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">Copy domain breakdown</button>}</div></div>{displayedDomainRows.length > 0 ? <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-slate-50 text-slate-700"><tr><th className="px-4 py-2" scope="col">{_alloE2T("test_prep.ui.domain", "Domain")}</th><th className="px-4 py-2" scope="col">{_alloE2T("test_prep.ui.correct", "Correct")}</th><th className="px-4 py-2" scope="col">{_alloE2T("test_prep.ui.accuracy", "Accuracy")}</th><th className="px-4 py-2 text-right" scope="col">{_alloE2T("test_prep.ui.practice_2", "Practice")}</th></tr></thead><tbody className="divide-y divide-slate-200">{displayedDomainRows.map((row) => <tr key={row.id}><th className="px-4 py-2 font-semibold text-slate-900" scope="row">{domainById[row.id] ? domainById[row.id].label : row.id.replace(/-/g, ' ')}</th><td className="px-4 py-2">{row.correct}/{row.total}</td><td className="px-4 py-2 font-black">{row.percent}%</td><td className="px-4 py-2 text-right"><button type="button" data-test-prep-progress-practice-domain={row.id} onClick={() => startDomainPracticeById(row.id)} className="rounded-lg border border-indigo-400 bg-indigo-50 px-2.5 py-1 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.practice_2", "Practice")}</button></td></tr>)}</tbody></table></div> : <p data-test-prep-progress-weak-empty="true" className="px-5 py-4 text-sm font-bold text-emerald-900">All practiced domains are at or above 80%.</p>}</section>;
+                      return <section className="overflow-hidden rounded-2xl border border-slate-300 bg-white"><div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3"><h4 className="font-black text-slate-900">{_alloE2T("test_prep.ui.accuracy_by_domain", "Accuracy by domain")}</h4><div className="flex flex-wrap items-center gap-2">{allDomainRows.length >= 2 && <label className="flex cursor-pointer items-center gap-2 text-xs font-black text-slate-800"><input type="checkbox" data-test-prep-progress-weak-only="true" checked={progressWeakDomainsOnly} onChange={(event) => setProgressWeakDomainsOnly(event.target.checked)} className="h-4 w-4 rounded border-slate-400 text-rose-700 focus:ring-rose-600" /><span>Weak domains only (&lt;80%)</span></label>}{displayedDomainRows.length > 0 && <button type="button" data-test-prep-progress-copy-domains="true" onClick={() => { const rowsMd = displayedDomainRows.map((row) => '| ' + (domainById[row.id] ? domainById[row.id].label : row.id.replace(/-/g, ' ')) + ' | ' + row.correct + '/' + row.total + ' | ' + row.percent + '% |'); const md = ['# ' + (selectedPack.shortTitle || selectedPack.title) + ' — Domain Breakdown', '', '| Domain | Correct | Accuracy |', '| --- | --- | --- |', ...rowsMd].join('\n'); if (_testPrepCanCopy()) { Promise.resolve(_testPrepCopyToClipboard(md)).then(() => announce('Domain breakdown copied.', 'success')).catch(() => announce('Could not copy domain breakdown in this browser.', 'warning')); } else { announce('Clipboard copy is unavailable in this browser.', 'info'); } }} className="min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">Copy domain breakdown</button>}</div></div>{displayedDomainRows.length > 0 ? <div className="overflow-x-auto"><table className="w-full text-start text-sm"><thead className="bg-slate-50 text-slate-700"><tr><th className="px-4 py-2" scope="col">{_alloE2T("test_prep.ui.domain", "Domain")}</th><th className="px-4 py-2" scope="col">{_alloE2T("test_prep.ui.correct", "Correct")}</th><th className="px-4 py-2" scope="col">{_alloE2T("test_prep.ui.accuracy", "Accuracy")}</th><th className="px-4 py-2 text-end" scope="col">{_alloE2T("test_prep.ui.practice_2", "Practice")}</th></tr></thead><tbody className="divide-y divide-slate-200">{displayedDomainRows.map((row) => <tr key={row.id}><th className="px-4 py-2 font-semibold text-slate-900" scope="row">{domainById[row.id] ? domainById[row.id].label : row.id.replace(/-/g, ' ')}</th><td className="px-4 py-2">{row.correct}/{row.total}</td><td className="px-4 py-2 font-black">{row.percent}%</td><td className="px-4 py-2 text-end"><button type="button" data-test-prep-progress-practice-domain={row.id} onClick={() => startDomainPracticeById(row.id)} className="min-h-11 inline-flex items-center rounded-lg border border-indigo-400 bg-indigo-50 px-2.5 py-1 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.practice_2", "Practice")}</button></td></tr>)}</tbody></table></div> : <p data-test-prep-progress-weak-empty="true" className="px-5 py-4 text-sm font-bold text-emerald-900">All practiced domains are at or above 80%.</p>}</section>;
                     })()}
-                    <section className="overflow-hidden rounded-2xl border border-slate-300 bg-white"><h4 className="border-b border-slate-200 px-5 py-3 font-black text-slate-900">{_alloE2T("test_prep.ui.accuracy_by_skill", "Accuracy by skill")}</h4><div className="max-h-80 overflow-auto"><table className="w-full text-left text-sm"><thead className="sticky top-0 bg-slate-50 text-slate-700"><tr><th className="px-4 py-2" scope="col">{_alloE2T("test_prep.ui.skill", "Skill")}</th><th className="px-4 py-2" scope="col">{_alloE2T("test_prep.ui.correct", "Correct")}</th><th className="px-4 py-2" scope="col">{_alloE2T("test_prep.ui.accuracy", "Accuracy")}</th><th className="px-4 py-2 text-right" scope="col">{_alloE2T("test_prep.ui.practice_2", "Practice")}</th></tr></thead><tbody className="divide-y divide-slate-200">{progressAnalytics.skillRows.map((row) => <tr key={row.id}><th className="px-4 py-2 font-semibold text-slate-900" scope="row">{skillById[row.id] ? skillById[row.id].label : row.id.replace(/-/g, ' ')}</th><td className="px-4 py-2">{row.correct}/{row.total}</td><td className="px-4 py-2 font-black">{row.percent}%</td><td className="px-4 py-2 text-right"><button type="button" data-test-prep-progress-practice-skill={row.id} onClick={() => startTargetedPractice(row.id)} className="rounded-lg border border-indigo-400 bg-indigo-50 px-2.5 py-1 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.practice_2", "Practice")}</button></td></tr>)}</tbody></table></div></section>
+                    <section className="overflow-hidden rounded-2xl border border-slate-300 bg-white"><h4 className="border-b border-slate-200 px-5 py-3 font-black text-slate-900">{_alloE2T("test_prep.ui.accuracy_by_skill", "Accuracy by skill")}</h4><div className="max-h-80 overflow-auto"><table className="w-full text-start text-sm"><thead className="sticky top-0 bg-slate-50 text-slate-700"><tr><th className="px-4 py-2" scope="col">{_alloE2T("test_prep.ui.skill", "Skill")}</th><th className="px-4 py-2" scope="col">{_alloE2T("test_prep.ui.correct", "Correct")}</th><th className="px-4 py-2" scope="col">{_alloE2T("test_prep.ui.accuracy", "Accuracy")}</th><th className="px-4 py-2 text-end" scope="col">{_alloE2T("test_prep.ui.practice_2", "Practice")}</th></tr></thead><tbody className="divide-y divide-slate-200">{progressAnalytics.skillRows.map((row) => <tr key={row.id}><th className="px-4 py-2 font-semibold text-slate-900" scope="row">{skillById[row.id] ? skillById[row.id].label : row.id.replace(/-/g, ' ')}</th><td className="px-4 py-2">{row.correct}/{row.total}</td><td className="px-4 py-2 font-black">{row.percent}%</td><td className="px-4 py-2 text-end"><button type="button" data-test-prep-progress-practice-skill={row.id} onClick={() => startTargetedPractice(row.id)} className="min-h-11 inline-flex items-center rounded-lg border border-indigo-400 bg-indigo-50 px-2.5 py-1 text-xs font-black text-indigo-950 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600">{_alloE2T("test_prep.ui.practice_2", "Practice")}</button></td></tr>)}</tbody></table></div></section>
                   </div>
-                  <section className="rounded-2xl border border-slate-300 bg-white p-5" aria-labelledby="confidence-progress-title"><h4 id="confidence-progress-title" className="font-black text-slate-900">{_alloE2T("test_prep.ui.confidence_calibration", "Confidence calibration")}</h4><p className="mt-1 text-sm text-slate-700">{_alloE2T("test_prep.ui.compare_certainty_with_accuracy_confident_mi", "Compare certainty with accuracy. Confident misses are useful signals to revisit reasoning; low-confidence correct answers are good retrieval-practice targets.")}</p><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[['sure', 'Knew it'], ['unsure', 'Unsure'], ['guess', 'Guessed'], ['unrated', 'Unrated']].map(([id, label]) => { const row = progressAnalytics.confidenceSummary[id]; return <div key={id} className="rounded-xl bg-slate-50 p-3"><p className="text-xl font-black text-indigo-900">{row.correct}/{row.total}</p><p className="text-sm font-bold text-slate-700">{label} · {row.percent}{_alloE2T("test_prep.ui.correct_4", "% correct")}</p></div>; })}</div><p className="mt-3 text-xs font-bold text-slate-600">{progressAnalytics.repeatedItems} {_alloE2T("test_prep.ui.unique_question", "unique question")}{progressAnalytics.repeatedItems === 1 ? '' : 's'} {_alloE2T("test_prep.ui.attempted_more_than_once", "attempted more than once ·")} {Object.keys(progressAnalytics.modeCounts).map((mode) => mode + ': ' + progressAnalytics.modeCounts[mode]).join(' · ')}</p></section>
+                  <section className="rounded-2xl border border-slate-300 bg-white p-5" aria-labelledby="confidence-progress-title"><h4 id="confidence-progress-title" className="font-black text-slate-900">{_alloE2T("test_prep.ui.confidence_calibration", "Confidence calibration")}</h4><p className="mt-1 text-sm text-slate-700">{_alloE2T("test_prep.ui.compare_certainty_with_accuracy_confident_mi", "Compare certainty with accuracy. Confident misses are useful signals to revisit reasoning; low-confidence correct answers are good retrieval-practice targets.")}</p><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[['sure', 'Knew it'], ['unsure', 'Unsure'], ['guess', 'Guessed'], ['unrated', 'Unrated']].map(([id, label]) => { const row = progressAnalytics.confidenceSummary[id]; return <div key={id} className="rounded-xl bg-slate-50 p-3"><p className="text-xl font-black text-indigo-900">{row.correct}/{row.total}</p><p className="text-sm font-bold text-slate-700">{label} · {row.percent}{_alloE2T("test_prep.ui.correct_4", "% correct")}</p></div>; })}</div><p className="mt-3 text-xs font-bold text-slate-600">{progressAnalytics.repeatedItems} {_alloE2Plural(progressAnalytics.repeatedItems, "test_prep.ui.unique_question", "unique question", '', 's')} {_alloE2T("test_prep.ui.attempted_more_than_once", "attempted more than once ·")} {Object.keys(progressAnalytics.modeCounts).map((mode) => mode + ': ' + progressAnalytics.modeCounts[mode]).join(' · ')}</p></section>
                 </>
               )}
               {!totalAttempts ? (

@@ -46,7 +46,7 @@ describe('Bird Lab blue jay caches acorns in autumn', () => {
       expect(flight.rows.every((row) => row.acorn)).toBe(true);
       flight.rows.forEach((row) => expect(row.gap).toBeLessThan(.07));
       // Picked up after foraging.
-      const start = rows.indexOf(flight.rows[0]);
+      const start = rows.indexOf(flight.rows[0]); // allow-raw-slice: array indexOf
       let k = start; while (k > 0 && rows[k - 1].acorn) k--;
       expect(rows.slice(Math.max(0, k - 30 * 6), k).some((row) => /Foraging|Searching for food|Walking and searching/.test(row.label))).toBe(true);
       // Then hidden where it landed: the acorn is gone by the end.
@@ -60,7 +60,7 @@ describe('Bird Lab blue jay caches acorns in autumn', () => {
       const from = rows[k].position, to = hide.rows[0].position, trip = Math.hypot(to[0] - from[0], to[2] - from[2]);
       expect(trip).toBeGreaterThan(1.3); expect(trip).toBeLessThan(3.8);
       // A hidden acorn ends the trip: the next acorn needs another foraging bout.
-      const after = rows.indexOf(hide.rows.at(-1)) + 1;
+      const after = rows.indexOf(hide.rows.at(-1)) + 1; // allow-raw-slice: array indexOf
       expect(rows.slice(after, after + 15).some((row) => row.acorn)).toBe(false);
     }
   }, 120000);

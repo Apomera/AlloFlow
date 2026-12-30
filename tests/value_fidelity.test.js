@@ -6,14 +6,15 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const pipeSrc = readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
 
 // Execute the same detector the loader ships. Keeping a hand-written copy here
 // used to make an owner swap appear safe even after the real check held it.
 const helper = name => {
-  const start = pipeSrc.indexOf('var ' + name + ' = function');
-  const end = pipeSrc.indexOf('\n};', start);
+  const start = indexOfOrThrow(pipeSrc, 'var ' + name + ' = function');
+  const end = indexOfOrThrow(pipeSrc, '\n};', { from: start });
   if (start < 0 || end <= start) throw new Error('Missing numeric helper: ' + name);
   return pipeSrc.slice(start, end + 3);
 };

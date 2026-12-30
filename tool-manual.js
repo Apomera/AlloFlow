@@ -6,21 +6,33 @@
     var LS = 'allo-reader-prefs';
 
     function fallbackCopy(text) {
-        var area = d.createElement('textarea');
-        area.value = text;
-        area.setAttribute('readonly', '');
-        area.style.position = 'fixed';
-        area.style.left = '-9999px';
-        area.style.top = '0';
-        d.body.appendChild(area);
-        area.select();
+        var prevFocus = d.activeElement;
+        var area = null;
         var copied = false;
         try {
+            area = d.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.setAttribute('aria-hidden', 'true');
+            area.tabIndex = -1;
+            area.style.position = 'fixed';
+            area.style.left = '-9999px';
+            area.style.top = '0';
+            d.body.appendChild(area);
+            area.select();
             copied = Boolean(d.execCommand && d.execCommand('copy'));
         } catch (_err) {
             copied = false;
+        } finally {
+            if (area && area.parentNode) area.parentNode.removeChild(area);
+            try {
+                if (prevFocus && prevFocus !== d.body && typeof prevFocus.focus === 'function') {
+                    prevFocus.focus({ preventScroll: true });
+                }
+            } catch (_f) {
+                try { prevFocus.focus(); } catch (_f2) {}
+            }
         }
-        area.remove();
         return copied;
     }
 

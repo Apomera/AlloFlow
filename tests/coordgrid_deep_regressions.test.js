@@ -47,6 +47,21 @@ const byText = (re) => buttons().find((b) => re.test(b.textContent.trim()));
 const byLabel = (l) => document.querySelector('button[aria-label="' + l + '"]');
 const inputStarts = (p) => document.querySelector('input[aria-label^="' + p + '"]');
 const plotBtn = () => byText(/^(Plot or remove point|Select coordinate)$/);
+it('keeps the empty numeric draft produced by a leading minus until the digit arrives', async () => {
+  await mount({ cgTab: 'explore', cgLevel: 'g6', coordinateInputX: 2, coordinateInputY: 1 });
+  const fields = [...document.querySelectorAll('input[aria-describedby="coordgrid-coordinate-entry-help"]')];
+  expect(fields).toHaveLength(2);
+  for (const [i, value] of ['-3', '-5'].entries()) {
+    await type(fields[i], '');
+    expect(fields[i].value).toBe('');
+    expect(plotBtn().disabled).toBe(true);
+    await type(fields[i], value);
+    expect(fields[i].value).toBe(value);
+  }
+  await click(plotBtn());
+  expect(latest.gridPoints).toEqual([{ x: -3, y: -5 }]);
+});
+
 async function plotXY(x, y) {
   const labels = [...document.querySelectorAll('label')];
   const xi = labels.find((l) => l.textContent.startsWith('X coordinate')).querySelector('input');

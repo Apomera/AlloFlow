@@ -15,6 +15,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -143,7 +144,7 @@ describe('Wave 144: Core Worksheet 10-Language RTL Directions, Vocab Inline RTL 
     };
     const vocPracXml = listZipEntries(docx.buildVocabDocx(vocModel, { zip, mode: 'practice' }).bytes)['word/document.xml'].toString('utf8');
     expect(vocPracXml).toContain('Directions (Arabic)');
-    const matchTableXml = vocPracXml.slice(vocPracXml.indexOf('Part 1'));
+    const matchTableXml = vocPracXml.slice(indexOfOrThrow(vocPracXml, 'Part 1'));
     expect(matchTableXml).toContain('h\u00e1bitat');
     expect(matchTableXml).toContain('\u0645\u0648\u0637\u0646');
     expect(matchTableXml).toContain('\u0645\u0641\u062a\u0631\u0633');
@@ -151,7 +152,7 @@ describe('Wave 144: Core Worksheet 10-Language RTL Directions, Vocab Inline RTL 
     expect(matchTableXml).toContain('<w:bidi/>');
 
     const vocChkXml = listZipEntries(docx.buildVocabDocx(vocModel, { zip, mode: 'probe' }).bytes)['word/document.xml'].toString('utf8');
-    const chkMatchXml = vocChkXml.slice(vocChkXml.indexOf('Part 1'));
+    const chkMatchXml = vocChkXml.slice(indexOfOrThrow(vocChkXml, 'Part 1'));
     expect(vocChkXml).toContain('Directions (Arabic)');
     expect(vocChkXml).not.toContain('Worked Example Reference (Practice)');
     expect(vocChkXml).not.toContain('Key Vocabulary / Bilingual Glossary');

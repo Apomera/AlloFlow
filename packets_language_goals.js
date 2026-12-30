@@ -289,7 +289,7 @@
         + '<td>' + escHtml(notes) + '</td>'
         + '</tr>';
     }).join('\n');
-    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
     return [
       '<!doctype html>',
       '<html lang="en">',
@@ -300,6 +300,7 @@
       '<meta name="referrer" content="no-referrer">',
       '<title>' + escHtml(title) + '</title>',
       '<style>',
+      ':root{color-scheme:light}',
       '@page{size:letter;margin:12mm}',
       'body{margin:0;padding:12mm;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.42;color:#111;background:#fff}',
       'h1{margin:0 0 4px;font-size:1.35em}',
@@ -309,7 +310,8 @@
       'th,td{border:1px solid #333;padding:6px 8px;text-align:left;vertical-align:top}',
       'th{background:#f0f0f0;font-size:.92em}',
       '.note{margin:8px 0 0;font-size:.86em;color:#444}',
-      '@media print{body{padding:0}}',
+      '@media (forced-colors:active){body,.strip,th,td{background:Canvas;color:CanvasText;border-color:CanvasText}.meta,.note{color:CanvasText}}',
+      '@media print{body{padding:0;color:#000;background:#fff}.meta,.note{color:#000}.strip,th,td{background:#fff;border-color:#000}}',
       '</style>',
       '</head>',
       '<body>',
@@ -318,7 +320,7 @@
       '<p class="meta">' + escHtml(summary.totalGoals + (summary.totalGoals === 1 ? ' language goal' : ' language goals') + ' · ' + summary.totalChecks + (summary.totalChecks === 1 ? ' check-in' : ' check-ins') + (dateStr ? ' · ' + dateStr : '')) + '</p>',
       domainBits.length ? ('<p class="strip">' + escHtml(domainBits.join(' | ')) + '</p>') : '',
       '<table>',
-      '<thead><tr><th>Student code</th><th>Domain &amp; use</th><th>Language goal</th><th>Check-ins</th><th>Progress</th><th>Latest observation</th></tr></thead>',
+      '<thead><tr><th scope="col">Student code</th><th scope="col">Domain &amp; use</th><th scope="col">Language goal</th><th scope="col">Check-ins</th><th scope="col">Progress</th><th scope="col">Latest observation</th></tr></thead>',
       '<tbody>',
       rowsHtml,
       '</tbody>',
@@ -341,7 +343,9 @@
     var learners = Array.isArray(opts.learners) ? opts.learners : [];
     var goals = Array.isArray(opts.goals) ? opts.goals : [];
     var checks = Array.isArray(opts.checks) ? opts.checks : [];
-    var todayStr = cleanDay(opts.today) || new Date().toISOString().slice(0, 10);
+    var nowLocal = new Date();
+    var localToday = nowLocal.getFullYear() + '-' + String(nowLocal.getMonth() + 1).padStart(2, '0') + '-' + String(nowLocal.getDate()).padStart(2, '0');
+    var todayStr = cleanDay(opts.today) || localToday;
     var activeLearner = cleanText(opts.activeLearner, 80);
     var onChange = typeof opts.onChange === 'function' ? opts.onChange : function () {};
     var onExportCsv = typeof opts.onExportCsv === 'function' ? opts.onExportCsv : null;

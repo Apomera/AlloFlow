@@ -173,9 +173,9 @@ describe.each(paths)('Taxonomy tree accessibility: %s', path => {
     expect(view.state().selected).toBe('Amanita');
   });
 
-  it('moves Up, Down, Home and End through visible rows without changing selection or credit', async () => {
-    const view = mountTool(path, { treeFocus: 'Life', seen: { Amanita: true } });
-    const names = view.config.testHooks.visibleTreeNames({});
+  it.each([['the folded start', undefined], ['everything open', {}]])('moves Up, Down, Home and End through visible rows without changing selection or credit: %s', async (_, collapsed) => {
+    const view = mountTool(path, { treeFocus: 'Life', seen: { Amanita: true }, collapsed });
+    const names = view.config.testHooks.visibleTreeNames(collapsed || view.config.testHooks.defaultCollapsed);
     await press(view.node('Life'), 'ArrowDown'); expectRovingFocus(view, names[1]);
     await press(document.activeElement, 'ArrowUp'); expectRovingFocus(view, 'Life');
     await press(document.activeElement, 'End'); expectRovingFocus(view, names[names.length - 1]);

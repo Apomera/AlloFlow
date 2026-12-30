@@ -115,16 +115,16 @@ describe('quiz navigation clears the Student Tools launcher on phones', () => {
     // Since the 11-21 redesign the panel has two rows: Review & submit sits in the
     // top row and Previous / Next in the progress row below. Both keep the clearance.
     const quiz = read('view_quiz_source.jsx');
-    const top = quiz.indexOf('<div className="flex flex-wrap items-center justify-between gap-2 pr-20 md:pr-0">');
+    const top = quiz.indexOf('<div data-quiz-tools-pad className="flex flex-wrap items-center justify-between gap-2 pe-20 md:pe-0">');
     expect(top).toBeGreaterThan(0);
-    const progress = quiz.indexOf('<div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 pr-20 md:pr-0">', top);
+    const progress = quiz.indexOf('<div data-quiz-tools-pad className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 pe-20 md:pe-0">', top);
     expect(progress).toBeGreaterThan(top);
     expect(quiz.slice(top, progress)).toContain('onClick={function () { setReviewOpen(true); }}');
     const progressRow = quiz.slice(progress, quiz.indexOf('</section>', progress));
     expect(progressRow).toContain('goToAssessmentQuestion(currentQuestionIdx + 1)');
     const built = read('view_quiz_module.js');
-    expect(built).toContain('className: "flex flex-wrap items-center justify-between gap-2 pr-20 md:pr-0"');
-    expect(built).toContain('className: "flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 pr-20 md:pr-0"');
+    expect(built).toContain('className: "flex flex-wrap items-center justify-between gap-2 pe-20 md:pe-0"');
+    expect(built).toContain('className: "flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 pe-20 md:pe-0"');
     // The launcher this clears: pinned bottom-right, 12px in, on small screens.
     const fab = read('view_fab_stack_source.jsx');
     expect(fab).toContain('right: calc(12px + env(safe-area-inset-right, 0px)) !important;');
@@ -250,13 +250,13 @@ describe('header controls with a coloured fill clear 4.5:1 on white text (2026-0
   });
   it('keeps the translucent resume chip readable over every header gradient stop, including hover', () => {
     expect(header).toContain('from-purple-900 via-indigo-950 to-slate-900 text-white');
-    expect(header).toContain('bg-emerald-500/20');
-    expect(header).toContain('hover:bg-emerald-500/35');
-    const luminance = rgb => rgb.map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2)
+    expect(header).toContain('bg-emerald-700/85');
+    expect(header).toContain('hover:bg-emerald-700');
+    const luminance = rgb => rgb.map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
       .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
     for (const ground of [[88, 28, 135], [30, 27, 75], [15, 23, 42], [0, 0, 0]]) {
-      for (const alpha of [.20, .35]) {
-        const composed = ground.map((v, i) => v * (1 - alpha) + [16, 185, 129][i] * alpha);
+      for (const alpha of [.85, 1]) {
+        const composed = ground.map((v, i) => v * (1 - alpha) + [4, 120, 87][i] * alpha);
         expect(1.05 / (luminance(composed) + .05)).toBeGreaterThanOrEqual(4.5);
       }
     }

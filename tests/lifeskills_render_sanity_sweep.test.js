@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { React, ReactDOMClient, loadTool, resetStemLab, makeCtx } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -135,7 +136,7 @@ describe('Life Skills Lab render-sanity sweep (all 33 tabs)', () => {
     resetStemLab();
     const cfg = loadTool(LIFESKILLS_PATH, 'lifeSkills');
     const src = readFileSync(LIFESKILLS_PATH, 'utf8');
-    const renderStart = src.indexOf("window.StemLab.registerTool('lifeSkills'");
+    const renderStart = indexOfOrThrow(src, "window.StemLab.registerTool('lifeSkills'");
     const keys = [...new Set([...src.slice(renderStart).matchAll(/\bd\.([a-zA-Z_][a-zA-Z0-9_]*)/g)].map((m) => m[1]))].filter((k) => k !== 'tab');
     const HOSTILE = [
       { label: '{}', v: () => ({}) },

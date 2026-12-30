@@ -233,11 +233,19 @@ describe('Phase R3 — PDF/UA Tagging, Exporters, Narration, Review UI & MCP Par
 
   it('7. createProviderTransport forwards generationConfig, preserves LAN HTTP baseUrl, and rejects audio/video modalities cleanly on non-Gemini backends', async () => {
     const requests = [];
+    // Cleartext http:// with an API key to a remote/LAN host is refused unless opted in.
+    expect(() => Driver.createProviderTransport({
+      backend: 'openai',
+      key: 'sk-test',
+      model: 'gpt-4o-mini',
+      baseUrl: 'http://192.168.1.50:11434',
+    }, { log: () => {}, fetch: async () => { throw new Error('unexpected fetch'); } })).toThrow(/Refusing cleartext http:\/\//);
     const transport = Driver.createProviderTransport({
       backend: 'openai',
       key: 'sk-test',
       model: 'gpt-4o-mini',
       baseUrl: 'http://192.168.1.50:11434',
+      allowInsecureHttp: true,
     }, {
       log: () => {},
       fetch: async (url, init) => {

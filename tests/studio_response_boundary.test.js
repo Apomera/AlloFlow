@@ -29,6 +29,33 @@ async function type(node, value) {
   await act(async () => { Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set.call(node, value); node.dispatchEvent(new Event('input', { bubbles: true })); });
 }
 describe('studio response ownership', () => {
+  it.each(['note-taking', 'applied-challenge'])('routes %s voice edits through the same projection and permissions as typing', type => {
+    const voiceEditorRef = React.createRef(), save = vi.fn(), updateTemplate = vi.fn();
+    const original = type === 'note-taking'
+      ? { id: 'r1', type, data: { templateType: 'cornell-notes', summary: '' } } : resource(type);
+    const before = JSON.stringify(original);
+    const field = type === 'note-taking' ? 'summary' : 'workspace';
+    const value = text => type === 'note-taking' ? text : { response: text };
+    const props = { View: () => null, generatedContent: original, isTeacherMode: false, voiceEditorRef,
+      studentResponses: { r1: { studio: { schemaVersion: 1, [field]: value('Original') } } },
+      handleNoteUpdate: updateTemplate, onResponseChange: save };
+    mount(props);
+    expect(voiceEditorRef.current.resource).toBe(original);
+    expect(voiceEditorRef.current.shown.data).toMatchObject({ [field]: value('Original') });
+    act(() => voiceEditorRef.current.handleNoteUpdate(field, value('Dictated')));
+    expect(save.mock.lastCall[0]).toBe('r1');
+    expect(save.mock.lastCall[1]).toMatchObject({ [field]: value('Dictated') });
+    expect(updateTemplate).not.toHaveBeenCalled();
+    act(() => root.render(React.createElement(api.Boundary, { ...props, isTeacherMode: true })));
+    expect(voiceEditorRef.current.learnerReadOnly).toBe(true);
+    act(() => voiceEditorRef.current.handleNoteUpdate(field, value('Ignored')));
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(updateTemplate).not.toHaveBeenCalled();
+    expect(JSON.stringify(original)).toBe(before);
+    act(() => root.unmount());
+    root = null;
+    expect(voiceEditorRef.current).toBeNull();
+  });
   it.each(['memory-aid', 'applied-challenge'])('keeps %s learner writes out of canonical resources and history', async typeName => {
     const original = resource(typeName); const before = JSON.stringify(original); const teacherUpdate = vi.fn(); let saved;
     function Harness() {

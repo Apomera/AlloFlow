@@ -164,6 +164,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
     color: 'amber',
     category: 'self-awareness',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _perT = (ctx && ctx.theme) || {};
       var _perHC = !!_perT.isContrast, _perL = !_perHC && !_perT.isDark;
@@ -221,7 +222,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
           { id: 'print', label: 'Print', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'PERMA Wellbeing sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.perma.a11y_perma_wellbeing_sections', "PERMA Wellbeing sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t) {
             var active = view === t.id;
@@ -274,7 +275,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
 
           complete ? h('div', { style: { padding: 14, borderRadius: 10, background: _perBg('#0f172a'), borderTop: '1px solid #1e293b', borderRight: '1px solid #1e293b', borderBottom: '1px solid #1e293b', borderLeft: '3px solid #22c55e', marginBottom: 10 } },
             h('div', { style: { fontSize: 13, fontWeight: 800, color: _perFg('#bbf7d0'), marginBottom: 8 } }, '📊 See your profile'),
-            h('button', { type: 'button', onClick: function() { goto('profile'); }, 'aria-label': 'See profile',
+            h('button', { type: 'button', onClick: function() { goto('profile'); }, 'aria-label': __alloT('sel.perma.a11y_see_profile', "See profile"),
               style: { padding: '10px 22px', borderRadius: 10, border: 'none', cursor: 'pointer', background: _perBg('#15803d'), color: _perFg('#fff'), fontWeight: 800, fontSize: 13 } }, '→ My profile')
           ) : null,
 
@@ -383,7 +384,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
               h('div', { style: { fontSize: 36, marginBottom: 8 } }, '📊'),
               h('div', { style: { color: _perFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'Need more items rated first'),
               h('div', { style: { color: _perFg('#94a3b8'), fontSize: 12 } }, 'Rate at least 6 items (1 per domain) to see your profile.'),
-              h('button', { type: 'button', onClick: function() { goto('check'); }, 'aria-label': 'Self-check',
+              h('button', { type: 'button', onClick: function() { goto('check'); }, 'aria-label': __alloT('sel.perma.a11y_self_check', "Self-check"),
                 style: { marginTop: 12, padding: '8px 16px', borderRadius: 8, border: '1px solid #f59e0b', background: 'rgba(245,158,11,0.18)', color: _perFg('#fde68a'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Self-check')
             )
           );
@@ -399,7 +400,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
           return h('div', null,
             h('div', { style: { padding: 20, borderRadius: 12, background: _perBg('#0f172a'), border: '1px solid ' + _perBd('#1e293b'), textAlign: 'center' } },
               h('div', { style: { color: _perFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'No valid ratings yet'),
-              h('button', { type: 'button', onClick: function() { goto('check'); }, 'aria-label': 'Self-check',
+              h('button', { type: 'button', onClick: function() { goto('check'); }, 'aria-label': __alloT('sel.perma.a11y_self_check', "Self-check"),
                 style: { marginTop: 12, padding: '8px 16px', borderRadius: 8, border: '1px solid ' + _perBd('#f59e0b'), background: _perHC ? '#000000' : 'rgba(245,158,11,0.18)', color: _perFg('#fde68a'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Self-check')
             )
           );
@@ -482,10 +483,10 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
           }),
 
           h('div', { style: { display: 'flex', gap: 10, marginTop: 8, flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { goto('reflect'); }, 'aria-label': 'Reflect on this',
+            h('button', { type: 'button', onClick: function() { goto('reflect'); }, 'aria-label': __alloT('sel.perma.a11y_reflect_on_this', "Reflect on this"),
               style: { padding: '10px 20px', borderRadius: 10, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #92400e 0%, #b45309 100%)', color: _perFg('#fff'), fontWeight: 800, fontSize: 14 } },
               '💭 Reflect'),
-            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': 'Print',
+            h('button', { type: 'button', onClick: function() { goto('print'); }, 'aria-label': __alloT('sel.perma.a11y_print', "Print"),
               style: { padding: '10px 20px', borderRadius: 10, border: '1px solid #475569', background: _perBg('#1e293b'), color: _perFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 14 } }, '🖨 Print')
           ),
 
@@ -506,7 +507,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
           return h('div', null,
             h('div', { style: { padding: 20, borderRadius: 12, background: _perBg('#0f172a'), border: '1px solid #1e293b', textAlign: 'center' } },
               h('div', { style: { color: _perFg('#cbd5e1'), fontSize: 14, marginBottom: 4 } }, 'Take the self-check first'),
-              h('button', { type: 'button', onClick: function() { goto('check'); }, 'aria-label': 'Self-check',
+              h('button', { type: 'button', onClick: function() { goto('check'); }, 'aria-label': __alloT('sel.perma.a11y_self_check', "Self-check"),
                 style: { marginTop: 12, padding: '8px 16px', borderRadius: 8, border: '1px solid #f59e0b', background: 'rgba(245,158,11,0.18)', color: _perFg('#fde68a'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '→ Self-check')
             )
           );
@@ -558,7 +559,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
             h('div', { style: { flex: 1, minWidth: 200, fontSize: 12.5, color: _perFg('#fde68a'), lineHeight: 1.55 } },
               h('strong', null, '🖨 Print preview.')),
             h('button', { type: 'button', onClick: printNow, style: { padding: '8px 18px', borderRadius: 8, border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg, #92400e 0%, #b45309 100%)', color: _perFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': __alloT('sel.perma.a11y_back', "Back"),
               style: { padding: '8px 18px', borderRadius: 8, border: '1px solid #475569', background: _perBg('#1e293b'), color: _perFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -673,7 +674,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { 'data-sel-perma': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'PERMA Wellbeing Profile' },
+      return h('div', { 'data-sel-perma': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.perma.a11y_perma_wellbeing_profile', "PERMA Wellbeing Profile") },
         h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-perma], [data-sel-perma] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         header(),
         navTabs(),

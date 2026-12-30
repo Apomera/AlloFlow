@@ -32,6 +32,7 @@ window.StemLab = window.StemLab || {
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-datastudio-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-datastudio-mob200-css';_m.textContent="@media screen and (max-width:360px){[data-stem-tool-shell=\"dataStudio\"] .max-h-28 .flex.items-center{flex-wrap:wrap!important}[data-stem-tool-shell=\"dataStudio\"] .max-h-28 input.flex-1{flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:100%!important}}";document.head.appendChild(_m);})();
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   (function() {
     if (document.getElementById('allo-stem-motion-reduce-css')) return;
@@ -63,6 +64,18 @@ window.StemLab = window.StemLab || {
       '@media (prefers-reduced-motion:reduce){[data-datastudio-chart] .ds-phosphor-glow,[data-datastudio-chart] .ds-dash-flow,[data-datastudio-chart] .ds-beacon-pulse,[data-datastudio-chart] .ds-bevel-sheen,[data-datastudio-chart] .ds-ring-orbit{animation:none!important;transform:none!important}}'
     ].join('\n');
     document.head.appendChild(st);
+  })();
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-datastudio-focus-css')) return;
+    var fst = document.createElement('style');
+    fst.id = 'allo-datastudio-focus-css';
+    fst.textContent = [
+      '[data-datastudio-root="true"] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible{outline:3px solid #0284c7!important;outline-offset:2px!important;box-shadow:0 0 0 5px rgba(2,132,199,0.22)!important}',
+      '.theme-dark [data-datastudio-root="true"] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible{outline:3px solid #38bdf8!important;outline-offset:2px!important}',
+      '.theme-contrast [data-datastudio-root="true"] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important;box-shadow:none!important}',
+      '@media (forced-colors: active){[data-datastudio-root="true"] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important;box-shadow:none!important;forced-color-adjust:auto!important}}'
+    ].join('\n');
+    document.head.appendChild(fst);
   })();
 
 
@@ -616,7 +629,7 @@ window.StemLab = window.StemLab || {
       var list = Array.isArray(points) ? points.filter(function(p) { return p && isFinite(Number(p.x)) && isFinite(Number(p.value)); }) : [];
       var n = list.length;
       if (!n) {
-        return { count: 0, meanX: 0, meanY: 0, sdX: 0, sdY: 0, slope: 0, intercept: 0, pearsonR: 0, rSquared: 0, minX: 0, maxX: 0, minY: 0, maxY: 0 };
+        return { count: 0, meanX: 0, meanY: 0, sdX: 0, sdY: 0, slope: 0, intercept: 0, pearsonR: null, rSquared: null, minX: 0, maxX: 0, minY: 0, maxY: 0 };
       }
       var xs = list.map(function(p) { return Number(p.x); });
       var ys = list.map(function(p) { return Number(p.value); });
@@ -637,7 +650,7 @@ window.StemLab = window.StemLab || {
       var sdY = Math.sqrt(ssY / denom);
       var slope = ssX > 0 ? cov / ssX : 0;
       var intercept = meanY - slope * meanX;
-      var pearsonR = (ssX > 0 && ssY > 0) ? (cov / Math.sqrt(ssX * ssY)) : 0;
+      var pearsonR = (ssX > 0 && ssY > 0) ? (cov / Math.sqrt(ssX * ssY)) : null;
       return {
         count: n,
         meanX: meanX,
@@ -647,7 +660,7 @@ window.StemLab = window.StemLab || {
         slope: slope,
         intercept: intercept,
         pearsonR: pearsonR,
-        rSquared: pearsonR * pearsonR,
+        rSquared: pearsonR !== null ? (pearsonR * pearsonR) : null,
         minX: Math.min.apply(null, xs),
         maxX: Math.max.apply(null, xs),
         minY: Math.min.apply(null, ys),
@@ -1962,8 +1975,29 @@ window.StemLab = window.StemLab || {
       };
     }
 
+    function dragPointUpdate(points, index, nextX, nextY, bounds) {
+      var list = Array.isArray(points) ? points : [];
+      var b = (bounds && typeof bounds === 'object') ? bounds : {};
+      var xLo = Number.isFinite(Number(b.xMin)) ? Number(b.xMin) : -Infinity;
+      var xHi = Number.isFinite(Number(b.xMax)) ? Number(b.xMax) : Infinity;
+      var yLo = Number.isFinite(Number(b.yMin)) ? Number(b.yMin) : -Infinity;
+      var yHi = Number.isFinite(Number(b.yMax)) ? Number(b.yMax) : Infinity;
+      var clampCoord = function (v, lo, hi) {
+        var n = Number(v);
+        if (!Number.isFinite(n)) return Number.isFinite(lo) ? lo : 0;
+        var c = Math.max(lo, Math.min(hi, n));
+        return Math.round(c * 100) / 100;
+      };
+      var nextPoints = list.map(function (pt, idx) {
+        if (idx !== index) return Object.assign({}, pt);
+        return Object.assign({}, pt, { x: clampCoord(nextX, xLo, xHi), value: clampCoord(nextY, yLo, yHi) });
+      });
+      return { points: nextPoints, stats: computeBivariateStats(nextPoints) };
+    }
+
     return deepFreeze({
       version: '3.0.0',
+      dragPointUpdate: dragPointUpdate,
       isUnsafeKey: isUnsafeKey,
       safeOwnGet: safeOwnGet,
       toNullProtoMap: toNullProtoMap,
@@ -2395,6 +2429,10 @@ window.StemLab = window.StemLab || {
     var th = opts.theme;
     var compact = !!opts.compact;
     var ariaLabel = opts.ariaLabel;
+    var onDragPoint = typeof opts.onDragPoint === 'function' ? opts.onDragPoint : null;
+    var onSelectPoint = typeof opts.onSelectPoint === 'function' ? opts.onSelectPoint : null;
+    var selectedIdx = typeof opts.selectedIdx === 'number' ? opts.selectedIdx : ds.highlightIndex;
+    var dragRef = opts.dragRef || null;
     var W = compact ? 260 : 380;
     var H = compact ? 184 : 230;
     var padL = 38, padR = 16, padT = 26, padB = 30;
@@ -2403,6 +2441,30 @@ window.StemLab = window.StemLab || {
     var xMin = 2, xMax = 20, yMin = 2, yMax = 14;
     var sx = function(v) { return padL + ((v - xMin) / (xMax - xMin)) * plotW; };
     var sy = function(v) { return (H - padB) - ((v - yMin) / (yMax - yMin)) * plotH; };
+    var invPoint = function (svgEl, clientX, clientY) {
+      if (!svgEl || typeof svgEl.getBoundingClientRect !== 'function') return null;
+      var rect = svgEl.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return null;
+      var svgX = ((clientX - rect.left) / rect.width) * W;
+      var svgY = ((clientY - rect.top) / rect.height) * H;
+      var dataX = xMin + ((svgX - padL) / plotW) * (xMax - xMin);
+      var dataY = yMin + (((H - padB) - svgY) / plotH) * (yMax - yMin);
+      return {
+        x: Math.round(Math.max(xMin, Math.min(xMax, dataX)) * 10) / 10,
+        y: Math.round(Math.max(yMin, Math.min(yMax, dataY)) * 10) / 10
+      };
+    };
+    var handleMove = function (e) {
+      if (!onDragPoint || !dragRef || !dragRef.current || dragRef.current.dsId !== ds.id) return;
+      var pt = invPoint(e.currentTarget, e.clientX, e.clientY);
+      if (pt) {
+        if (e.preventDefault) e.preventDefault();
+        onDragPoint(dragRef.current.idx, pt.x, pt.y);
+      }
+    };
+    var handleUp = function () {
+      if (dragRef && dragRef.current && dragRef.current.dsId === ds.id) dragRef.current = null;
+    };
     var regCol = th.isContrast ? '#00ff00' : (th.isDark ? '#f87171' : '#dc2626');
     var ptCol = th.isContrast ? '#ffff00' : (th.isDark ? '#38bdf8' : '#0284c7');
     var hlCol = th.isContrast ? '#ffffff' : '#f59e0b';
@@ -2413,11 +2475,19 @@ window.StemLab = window.StemLab || {
       className: 'w-full rounded-xl',
       role: 'img',
       'aria-label': ariaLabel,
-      style: { maxWidth: '100%', height: 'auto', display: 'block', background: th.svgBg, border: '1px solid ' + th.border }
+      'data-anscombe-svg': ds.id,
+      'data-anscombe-interactive': onDragPoint ? 'true' : undefined,
+      onPointerMove: onDragPoint ? handleMove : undefined,
+      onPointerUp: onDragPoint ? handleUp : undefined,
+      onPointerCancel: onDragPoint ? handleUp : undefined,
+      onMouseMove: onDragPoint ? handleMove : undefined,
+      onMouseUp: onDragPoint ? handleUp : undefined,
+      onMouseLeave: onDragPoint ? handleUp : undefined,
+      style: { maxWidth: '100%', height: 'auto', display: 'block', background: th.svgBg, border: '1px solid ' + th.border, touchAction: onDragPoint ? 'none' : undefined }
     },
-      h('title', null, ds.name + ' (r = ' + stats.pearsonR.toFixed(3) + ', R² = ' + stats.rSquared.toFixed(2) + ')'),
+      h('title', null, ds.name + ' (' + (stats.pearsonR !== null ? ('r = ' + stats.pearsonR.toFixed(3) + ', R² = ' + stats.rSquared.toFixed(2)) : 'r = Undefined (zero variance)') + ')'),
       h('rect', { x: 0, y: 0, width: W, height: H, fill: th.svgBg }),
-      h('text', { x: padL, y: 16, style: { fontSize: compact ? '9px' : '10px', fontWeight: 800, fill: th.accent } }, ds.shortLabel + ' · r=' + stats.pearsonR.toFixed(3) + ' · R²=' + stats.rSquared.toFixed(2)),
+      h('text', { x: padL, y: 16, style: { fontSize: compact ? '9px' : '10px', fontWeight: 800, fill: th.accent } }, ds.shortLabel + ' · ' + (stats.pearsonR !== null ? ('r=' + stats.pearsonR.toFixed(3) + ' · R²=' + stats.rSquared.toFixed(2) + ' · m=' + stats.slope.toFixed(2)) : 'r=Undefined (zero variance)')),
       h('line', { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: th.muted, strokeWidth: 1.1 }),
       h('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: th.muted, strokeWidth: 1.1 }),
       [4, 8, 12].map(function(yv) {
@@ -2433,15 +2503,52 @@ window.StemLab = window.StemLab || {
         );
       }),
       h('line', {
+        'data-anscombe-ols-line': 'true',
         x1: sx(xMin), y1: sy(Math.max(yMin, Math.min(yMax, yAtXMin))),
         x2: sx(xMax), y2: sy(Math.max(yMin, Math.min(yMax, yAtXMax))),
         stroke: regCol, strokeWidth: 2, strokeDasharray: '5 3'
       }),
       ds.points.map(function(pt, pi) {
-        var isHl = pi === ds.highlightIndex;
-        return h('g', { key: ds.id + '-pt-' + pi },
+        var isHl = pi === selectedIdx || (selectedIdx == null && pi === ds.highlightIndex);
+        var startDrag = function (e) {
+          if (!onDragPoint) return;
+          if (e.stopPropagation) e.stopPropagation();
+          if (onSelectPoint) onSelectPoint(pi);
+          if (dragRef) dragRef.current = { dsId: ds.id, idx: pi };
+          if (e.currentTarget && e.pointerId != null && typeof e.currentTarget.setPointerCapture === 'function') {
+            try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        };
+        var onKeyNudge = function (e) {
+          if (!onDragPoint) return;
+          var step = e.shiftKey ? 0.2 : 1;
+          var dx = 0, dy = 0;
+          if (e.key === 'ArrowRight') dx = step;
+          else if (e.key === 'ArrowLeft') dx = -step;
+          else if (e.key === 'ArrowUp') dy = step;
+          else if (e.key === 'ArrowDown') dy = -step;
+          else return;
+          e.preventDefault();
+          if (onSelectPoint) onSelectPoint(pi);
+          onDragPoint(pi, Math.round((pt.x + dx) * 10) / 10, Math.round((pt.value + dy) * 10) / 10);
+        };
+        return h('g', {
+          key: ds.id + '-pt-' + pi,
+          'data-anscombe-point-idx': pi,
+          'data-anscombe-draggable': onDragPoint ? 'true' : undefined,
+          tabIndex: onDragPoint ? 0 : undefined,
+          role: onDragPoint ? 'slider' : undefined,
+          'aria-label': onDragPoint ? (pt.label + ': x = ' + pt.x + ', y = ' + pt.value) : undefined,
+          'aria-valuetext': onDragPoint ? ('x = ' + pt.x + ', y = ' + pt.value) : undefined,
+          onPointerDown: onDragPoint ? startDrag : undefined,
+          onMouseDown: onDragPoint ? startDrag : undefined,
+          onFocus: onSelectPoint ? function () { onSelectPoint(pi); } : undefined,
+          onKeyDown: onDragPoint ? onKeyNudge : undefined,
+          style: onDragPoint ? { cursor: 'grab' } : undefined
+        },
+          onDragPoint && h('circle', { cx: sx(pt.x), cy: sy(pt.value), r: 12, fill: 'transparent' }),
           isHl && h('circle', { cx: sx(pt.x), cy: sy(pt.value), r: 9, fill: 'none', stroke: hlCol, strokeWidth: 2, strokeDasharray: '2 2' }),
-          h('circle', { cx: sx(pt.x), cy: sy(pt.value), r: isHl ? 5.2 : 4.2, fill: isHl ? hlCol : ptCol, stroke: th.svgBg, strokeWidth: 1.4 },
+          h('circle', { cx: sx(pt.x), cy: sy(pt.value), r: isHl ? 5.6 : 4.4, fill: isHl ? hlCol : ptCol, stroke: th.svgBg, strokeWidth: 1.4 },
             h('title', null, pt.label + ': x = ' + pt.x + ', y = ' + pt.value))
         );
       })
@@ -2449,12 +2556,147 @@ window.StemLab = window.StemLab || {
   }
 
 
+  var DATASTUDIO_STUDY_CFG = {
+    attr: 'data-datastudio-3d', rot: { x: 24, y: -22 }, fov: 32, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.68); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x10253a);
+      shade(0, -0.55, 0, 5.4, 3.2, 0.5);
+      var base = new T.Mesh(new T.BoxGeometry(4.6, 0.14, 1.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      base.position.set(0, -0.07, 0); S.model.add(base);
+      var cols = (m.colors || []).map(function (c) { return parseInt(String(c).replace('#', ''), 16) || 0x38bdf8; });
+      if (!cols.length) cols = [0x38bdf8, 0x10b981, 0xf59e0b, 0xa78bfa, 0xfb7185];
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var maxH = 2.2;
+      var cMean = hc ? 0xffff00 : 0xfbbf24;
+      var cMed = hc ? 0x00ff00 : 0xf43f5e;
+      var type = m.type || 'bar';
+      if (type === 'pie' && m.rows && m.rows.length) {
+        var posRows = m.rows.filter(function (r) { return r.v > 0; });
+        var sumV = posRows.reduce(function (a, r) { return a + r.v; }, 0) || 1;
+        var ang = 0;
+        posRows.forEach(function (r, i) {
+          var sweep = (r.v / sumV) * Math.PI * 2;
+          if (sweep > 0.01) {
+            var sh = new T.Shape();
+            sh.moveTo(0, 0);
+            sh.absarc(0, 0, 1.45, ang, ang + sweep, false);
+            sh.lineTo(0, 0);
+            var hExt = 0.42 + (i % 2) * 0.06;
+            var geo = new T.ExtrudeGeometry(sh, { depth: hExt, bevelEnabled: false });
+            var cHex = hc ? [0x00ffff, 0xff4dff, 0xffff00, 0x00ff00][i % 4] : cols[i % cols.length];
+            var mesh = new T.Mesh(geo, new T.MeshStandardMaterial({ color: cHex, emissive: cHex, emissiveIntensity: hc ? 0.2 : 0.08, roughness: 0.45 }));
+            mesh.rotation.x = -Math.PI / 2; mesh.position.y = 0.04; S.model.add(mesh);
+          }
+          ang += sweep;
+        });
+      } else if (type === 'box' && m.box) {
+        var bx = m.box;
+        var domMin = bx.max === bx.min ? bx.min - 0.5 : bx.min, domMax = bx.max === bx.min ? bx.max + 0.5 : bx.max;
+        var sx = function (v) { return ((v - domMin) / (domMax - domMin) - 0.5) * 3.8; };
+        var beam = new T.Mesh(new T.CylinderGeometry(0.032, 0.032, Math.max(0.05, sx(bx.wMax) - sx(bx.wMin)), 10), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x00ffff : 0x0284c7, emissiveIntensity: 0.2 }));
+        beam.rotation.z = Math.PI / 2; beam.position.set((sx(bx.wMin) + sx(bx.wMax)) / 2, 0.9, 0); S.model.add(beam);
+        [bx.wMin, bx.wMax].forEach(function (w) {
+          var cap = new T.Mesh(new T.BoxGeometry(0.06, 0.45, 0.55), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8 }));
+          cap.position.set(sx(w), 0.9, 0); S.model.add(cap);
+        });
+        var iqrW = Math.max(0.08, sx(bx.q3) - sx(bx.q1));
+        var iqrBox = new T.Mesh(new T.BoxGeometry(iqrW, 0.85, 0.72), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x00ffff : 0x0284c7, emissiveIntensity: 0.14, transparent: true, opacity: hc ? 0.55 : 0.42, roughness: 0.35 }));
+        iqrBox.position.set((sx(bx.q1) + sx(bx.q3)) / 2, 0.9, 0); S.model.add(iqrBox);
+        var medP = new T.Mesh(new T.BoxGeometry(0.06, 0.96, 0.8), new T.MeshStandardMaterial({ color: cMed, emissive: cMed, emissiveIntensity: 0.4 }));
+        medP.position.set(sx(bx.med), 0.9, 0); S.model.add(medP);
+        var mnD = new T.Mesh(new T.OctahedronGeometry(0.14, 0), new T.MeshStandardMaterial({ color: cMean, emissive: cMean, emissiveIntensity: 0.55 }));
+        mnD.position.set(sx(bx.mean), 0.9, 0.46); S.model.add(mnD);
+      } else if (type === 'scatter' && m.pts && m.pts.length) {
+        var xs = m.pts.map(function (p) { return p.x; }), ys = m.pts.map(function (p) { return p.y; });
+        var xLo = Math.min.apply(null, xs), xHi = Math.max.apply(null, xs), xR = xHi - xLo || 1;
+        var yLo = Math.min.apply(null, ys), yHi = Math.max.apply(null, ys), yR = yHi - yLo || 1;
+        var pxFn = function (x) { return ((x - xLo) / xR - 0.5) * 3.8; };
+        var pyFn = function (y) { return 0.18 + ((y - yLo) / yR) * (maxH - 0.2); };
+        var spMat = new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x00ffff : 0x0284c7, emissiveIntensity: 0.28, roughness: 0.25 });
+        m.pts.slice(0, 60).forEach(function (pt, idx) {
+          var s = new T.Mesh(new T.SphereGeometry(0.09, 14, 12), spMat);
+          s.position.set(pxFn(pt.x), pyFn(pt.y), ((idx % 3) - 1) * 0.08); S.model.add(s);
+        });
+        if (m.trend) {
+          var y0 = m.trend.slope * xLo + m.trend.intercept, y1 = m.trend.slope * xHi + m.trend.intercept;
+          var cv = new T.LineCurve3(new T.Vector3(pxFn(xLo), Math.max(0.08, Math.min(maxH + 0.2, pyFn(y0))), 0.14), new T.Vector3(pxFn(xHi), Math.max(0.08, Math.min(maxH + 0.2, pyFn(y1))), 0.14));
+          S.model.add(new T.Mesh(new T.TubeGeometry(cv, 12, 0.036, 8, false), new T.MeshStandardMaterial({ color: cMean, emissive: cMean, emissiveIntensity: 0.45 })));
+        }
+      } else {
+        // Bar, Histogram, or Line
+        var items = type === 'histogram' ? (m.bins || []) : (m.rows || []);
+        var n = Math.min(items.length, 24);
+        if (n > 0) {
+          var span = 4.0, step = span / Math.max(1, n), bw = Math.min(0.46, step * 0.72);
+          var lo = Math.min(0, m.minV || 0), hi = Math.max(1, m.maxV || 1), rng = hi - lo || 1;
+          var y0z = ((0 - lo) / rng) * maxH;
+          if (type === 'line') {
+            var lpts = [];
+            for (var li = 0; li < n; li++) {
+              var lx = (li - (n - 1) / 2) * step;
+              var ly = ((items[li].v - lo) / rng) * maxH;
+              lpts.push(new T.Vector3(lx, Math.max(0.08, ly), 0));
+              var bead = new T.Mesh(new T.SphereGeometry(0.085, 14, 12), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : cols[0], emissive: hc ? 0x00ffff : cols[0], emissiveIntensity: 0.25 }));
+              bead.position.set(lx, Math.max(0.08, ly), 0); S.model.add(bead);
+            }
+            if (lpts.length > 1) S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(lpts), Math.max(16, n * 6), 0.042, 8, false), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : cols[0], emissive: hc ? 0x00ffff : cols[0], emissiveIntensity: 0.35 })));
+          } else {
+            var edgeMat = new T.LineBasicMaterial({ color: hc ? 0x000000 : 0x0f172a });
+            for (var bi = 0; bi < n; bi++) {
+              var it = items[bi];
+              var bxPos = (bi - (n - 1) / 2) * step;
+              var yVal = ((it.v - lo) / rng) * maxH;
+              var bh = Math.max(0.03, Math.abs(yVal - y0z));
+              var cCol = hc ? [0x00ffff, 0xff4dff, 0xffff00, 0x00ff00][bi % 4] : cols[bi % cols.length];
+              var gB = new T.BoxGeometry(bw, bh, 0.56);
+              var mB = new T.Mesh(gB, new T.MeshStandardMaterial({ color: cCol, emissive: cCol, emissiveIntensity: hc ? 0.16 : 0.06, roughness: 0.52 }));
+              mB.position.set(bxPos, Math.min(y0z, yVal) + bh / 2, 0); S.model.add(mB);
+              var ed = new T.LineSegments(new T.EdgesGeometry(gB), edgeMat);
+              ed.position.copy(mB.position); S.model.add(ed);
+              if (mkLbl && n <= 10) {
+                var vl = mkLbl(T, String(it.vTxt || it.v), { pos: [bxPos, Math.max(y0z, yVal) + 0.24, 0.08], color: '#fef9c3', border: hc ? '#ffff00' : '#475569', height: 0.175, hc: hc });
+                if (vl) S.model.add(vl);
+                if (it.lbl) {
+                  var kl = mkLbl(T, String(it.lbl).slice(0, 9), { pos: [bxPos, -0.18, 0.72], color: '#e2e8f0', border: hc ? '#ffff00' : '#475569', height: 0.16, hc: hc });
+                  if (kl) S.model.add(kl);
+                }
+              }
+            }
+          }
+          if (type !== 'histogram' && m.mean != null && isFinite(m.mean)) {
+            var mnY = ((m.mean - lo) / rng) * maxH;
+            var mnBar = new T.Mesh(new T.BoxGeometry(4.2, 0.032, 0.08), new T.MeshStandardMaterial({ color: cMean, emissive: cMean, emissiveIntensity: 0.55 }));
+            mnBar.position.set(0, mnY, -0.45); S.model.add(mnBar);
+            if (mkLbl) {
+              var ml = mkLbl(T, 'Mean ' + Number(m.mean).toFixed(1), { pos: [-2.42, mnY + 0.04, -0.45], color: '#fef9c3', border: hc ? '#ffff00' : '#f59e0b', height: 0.18, hc: hc });
+              if (ml) S.model.add(ml);
+            }
+          }
+        }
+      }
+      if (mkLbl && m.title) {
+        var tl = mkLbl(T, String(m.title).slice(0, 28), { pos: [0, maxH + 0.52, -0.42], color: '#f8fafc', border: hc ? '#ffff00' : '#38bdf8', height: 0.22, hc: hc });
+        if (tl) S.model.add(tl);
+      }
+      S.target.set(-0.12, 0.92, 0.05);
+      S.fitPts = [
+        new T.Vector3(-2.82, -0.42, -0.82),
+        new T.Vector3(2.45, -0.42, 0.98),
+        new T.Vector3(-2.82, maxH + 0.72, 0.85),
+        new T.Vector3(2.45, maxH + 0.72, -0.78)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('dataStudio', {
     icon: '\uD83E\uDD67',
     label: "Charts & Graphs",
     desc: "Build bar, pie, line, scatter, box and histogram charts from your data, explore stats like mean, median and trendlines, then switch to Regression mode for curve fits, R², residuals and outlier analysis.",
     color: 'slate',
     category: 'creative',
+    themeMode: 'native',
     _engine: DATASTUDIO_ENGINE,
     questHooks: [
       { id: 'enter_5_rows', label: 'Enter 5+ data rows', icon: '\uD83D\uDCCA', check: function(d) { return (d.dataRows || []).length >= 5; }, progress: function(d) { return (d.dataRows || []).length + '/5 rows'; } },
@@ -2508,8 +2750,57 @@ window.StemLab = window.StemLab || {
       var canvasA11yDesc = ctx.canvasA11yDesc;
       var props = ctx.props;
       var canvasNarrate = ctx.canvasNarrate;
-      var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
-      var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark');
+      var _astApi = (typeof window !== 'undefined' && window.AlloStemTheme) ? window.AlloStemTheme : null;
+      var _astThemeState = React.useState(function () {
+        if (ctx.isContrast || ctx.theme === 'contrast') return 'contrast';
+        if (ctx.isDark || ctx.theme === 'dark') return 'dark';
+        if (ctx.theme === 'light') return 'light';
+        return (_astApi && typeof _astApi.currentTheme === 'function') ? _astApi.currentTheme() : 'light';
+      });
+      var _astTheme = _astThemeState[0], setAstTheme = _astThemeState[1];
+      React.useEffect(function () {
+        if (!_astApi || typeof _astApi.onChange !== 'function') return undefined;
+        return _astApi.onChange(function (nextName) {
+          if (nextName) setAstTheme(nextName);
+        });
+      }, []);
+      var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast' || (!ctx.theme && _astTheme === 'contrast'));
+      var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark' || (!ctx.theme && _astTheme === 'dark'));
+      var _astPal = (_astApi && typeof _astApi.palette === 'function')
+        ? _astApi.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+        : null;
+      var _dsGraphAccess = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      var _dsStageRef = React.useRef(null);
+      var _dsStageWidthState = React.useState(460);
+      var _dsStageWidth = _dsStageWidthState[0], setDsStageWidth = _dsStageWidthState[1];
+      var _dsStepIdxState = React.useState(-1);
+      var _dsStepIdx = _dsStepIdxState[0], setDsStepIdx = _dsStepIdxState[1];
+      var _dsSonifyingState = React.useState(false);
+      var _dsSonifying = _dsSonifyingState[0], setDsSonifying = _dsSonifyingState[1];
+      var _anscombeDragRef = React.useRef(null);
+      var _scatterDragRef = React.useRef(null);
+      var _anscombeSelPtState = React.useState(-1);
+      var _anscombeSelPt = _anscombeSelPtState[0], setAnscombeSelPt = _anscombeSelPtState[1];
+      var _scatterSelPtState = React.useState(0);
+      var _scatterSelPt = _scatterSelPtState[0], setScatterSelPt = _scatterSelPtState[1];
+      React.useEffect(function () {
+        var el = _dsStageRef.current;
+        if (!el || typeof window === 'undefined' || typeof window.ResizeObserver !== 'function') return undefined;
+        var ro = new window.ResizeObserver(function (entries) {
+          var rect = entries && entries[0] && entries[0].contentRect;
+          if (rect && rect.width > 120) setDsStageWidth(Math.round(rect.width));
+        });
+        ro.observe(el);
+        return function () { try { ro.disconnect(); } catch (_) {} };
+      }, []);
+      React.useEffect(function () {
+        return function () {
+          try {
+            var ga = (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess;
+            if (ga && ga.isPlaying && ga.isPlaying('datastudio-sound') && ga.stop) ga.stop();
+          } catch (_) {}
+        };
+      }, []);
       var isEmbedded = !!ctx.embedded;
       var reduceMotion = !!ctx.reduceMotion;
       var aiHintsEnabled = ctx.aiHintsEnabled !== false;
@@ -2519,6 +2810,8 @@ window.StemLab = window.StemLab || {
       var kernelBusy = _dsKernelBusyState[0], setKernelBusy = _dsKernelBusyState[1];
       var _dsAiLoadingState = React.useState(false);
       var aiLoading = _dsAiLoadingState[0], setAiLoading = _dsAiLoadingState[1];
+      var _dsLiveStatusState = React.useState('');
+      var dsLiveStatus = _dsLiveStatusState[0], setDsLiveStatus = _dsLiveStatusState[1];
       var xpCreditedRef = React.useRef(null);
       var _dsMountedRef = React.useRef(true);
       var _dsAiReqSeqRef = React.useRef(0);
@@ -2702,12 +2995,12 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
             if (_plotter && typeof _plotter.render === 'function') {
               return React.createElement("div", { className: "p-4" },
                 React.createElement("div", { className: "flex items-center gap-2 flex-wrap mb-3" },
-                  !isEmbedded && React.createElement("button", {
+                  !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", {
                     type: "button",
                     onClick: function () { setStemLabTool(null); },
                     className: "px-3 py-1.5 rounded-lg text-xs font-bold border bg-white text-slate-700 border-slate-300 hover:bg-slate-50",
                     "aria-label": t('stem.datastudio.back', 'Back')
-                  }, t('stem.datastudio.back_2', '← Back')),
+                  }, t('stem.datastudio.back_2', '← Back'))) : null),
                   makeModeSwitcher(false)
                 ),
                 particleHandoffBanner,
@@ -3146,19 +3439,19 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
 
 
-          // Theme palette (light, dark, and high-contrast)
+          // Theme palette (light, dark, and high-contrast — synced with AlloStemTheme tokens)
 
-          var _bg = isContrast ? '#000000' : (isDark ? '#0b1220' : '#f0fdfa');
+          var _bg = isContrast ? '#000000' : (isDark ? ((_astPal && _astPal.deeper) || '#0b1220') : ((_astPal && _astPal.bg) || '#f0fdfa'));
 
-          var _text = isContrast ? '#ffff00' : (isDark ? '#e2e8f0' : '#0f172a');
+          var _text = isContrast ? '#ffff00' : (isDark ? ((_astPal && _astPal.ink) || '#e2e8f0') : ((_astPal && _astPal.ink) || '#0f172a'));
 
-          var _card = isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.88)' : '#ffffff');
+          var _card = isContrast ? '#000000' : (isDark ? ((_astPal && _astPal.panel) || 'rgba(15,23,42,0.88)') : ((_astPal && _astPal.card) || '#ffffff'));
 
-          var _border = isContrast ? '#ffff00' : (isDark ? 'rgba(56,189,248,0.28)' : '#bae6fd');
+          var _border = isContrast ? '#ffff00' : (isDark ? ((_astPal && _astPal.border) || 'rgba(56,189,248,0.28)') : '#bae6fd');
 
           var _accent = isContrast ? '#ffff00' : (isDark ? '#22d3ee' : '#0e7490');
 
-          var _muted = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+          var _muted = isContrast ? '#ffff00' : (isDark ? ((_astPal && _astPal.muted) || '#94a3b8') : ((_astPal && _astPal.muted) || '#475569'));
 
           var _btnBg = isContrast ? '#000000' : '#0e7490'; // cyan-700 clears 4.5:1 with white
 
@@ -3166,15 +3459,15 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
           var _btnBorder = isContrast ? '#00ff00' : '#0e7490';
 
-          var _svgBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
+          var _svgBg = isContrast ? '#000000' : (isDark ? ((_astPal && _astPal.canvas) || '#0f172a') : '#ffffff');
 
           var _heroBg = isContrast ? '#000000' : (isDark ? 'linear-gradient(135deg,#082f49,#0f172a 58%,#134e4a)' : 'linear-gradient(135deg,#0c4a6e,#0e7490 58%,#0f766e)');
 
 
 
-          // SVG dimensions
+          // Responsive SVG dimensions synced with ResizeObserver container width
 
-          var W = 460, H = 330, pad = 54;
+          var W = Math.max(420, Math.min(640, _dsStageWidth || 460)), H = 330, pad = 54;
 
           var chartTop = 46; // extra top margin so title doesn't overlap data
 
@@ -3220,11 +3513,64 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
           var literacySolvedTotal = misleadingSolvedCount + distortionSolvedCount + anscombeSolvedCount + matchmakerSolvedCount + outlierSolvedCount;
           var literacyTotalChallenges = DATASTUDIO_ENGINE.MISLEADING_CASES.length + DATASTUDIO_ENGINE.DISTORTION_LAB_DATASETS.length + DATASTUDIO_ENGINE.CORRELATION_CAUSATION_CASES.length + DATASTUDIO_ENGINE.MATCHMAKER_SCENARIOS.length + DATASTUDIO_ENGINE.OUTLIER_LAB_CASES.length;
 
+          var exportDataStudioHtmlReport = function () {
+            var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+            var statRows = [
+              ['Dataset Title', chartTitle || 'Untitled Dataset'],
+              ['Chart Type', chartType || 'bar'],
+              ['Visible Rows', String(displayRows.length) + ' of ' + String(dataRows.length)],
+              ['Mean', isFinite(mean) ? mean.toFixed(2) : '0'],
+              ['Median', isFinite(median) ? median.toFixed(2) : '0'],
+              ['Standard Deviation', isFinite(stdDev) ? stdDev.toFixed(2) : '0'],
+              ['Minimum / Maximum / Range', (isFinite(minVal) ? minVal.toFixed(2) : '0') + ' / ' + (isFinite(maxVal) ? maxVal.toFixed(2) : '0') + ' / ' + (isFinite(range) ? range.toFixed(2) : '0')],
+              ['Trend Direction', trendDirection || 'Stable'],
+              ['Data Literacy Challenges Solved', String(literacySolvedTotal) + ' / ' + String(literacyTotalChallenges)]
+            ].map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+            var dataTableRows = displayRows.slice(0, 50).map(function (row, idx) {
+              return '<tr><td>' + esc(row.label || ('Point ' + (idx + 1))) + '</td><td>' + esc(row.value) + '</td></tr>';
+            }).join('');
+            var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+              '<meta name="referrer" content="no-referrer"><title>Data Studio Analytics Report</title>' +
+              '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0369a1;margin:0 0 6px;}h2{color:#075985;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0f9ff;}.box{border:1.5px solid #0284c7;border-radius:8px;padding:12px;background:#f0f9ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+              '<h1>AlloFlow Data Studio Analytics Report</h1><p>Zero-PII printable offline summary \u00B7 Check axis baselines, outliers, and correlation vs. causation.</p>' +
+              '<table><tbody>' + statRows + '</tbody></table>' +
+              '<h2>Dataset Values (up to 50 rows)</h2><table><thead><tr><th>Label</th><th>Value</th></tr></thead><tbody>' + dataTableRows + '</tbody></table>' +
+              '<div class="box"><strong>Data Literacy Reflection</strong><p>1. What pattern, cluster, or outlier stands out most clearly in your chart?<br>________________________________________________________________________</p>' +
+              '<p>2. Could a lurking variable or axis choice mislead a reader looking at this summary?<br>________________________________________________________________________</p></div></body></html>';
+            try {
+              if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                var u = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = u;
+                a.download = 'datastudio-report.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                var msg = t('stem.datastudio.html_report_exported_sr', 'Downloaded printable Data Studio Report (.html).');
+                setDsLiveStatus(msg);
+                if (typeof announceToSR === 'function') announceToSR(msg);
+                if (addToast) addToast(msg, 'success');
+              }
+            } catch (_) {}
+          };
+
           return React.createElement("div", {
             className: "p-4 space-y-4 rounded-2xl",
+            "data-datastudio-root": "true",
             "data-reduce-motion": reduceMotion ? "true" : undefined,
             style: { color: _text, background: _bg, border: isContrast ? '2px solid #ffff00' : '1px solid ' + _border }
           },
+            React.createElement("div", {
+              role: "status",
+              "aria-live": "polite",
+              "aria-atomic": "true",
+              "data-datastudio-live-status": "1",
+              className: "sr-only",
+              style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 }
+            }, dsLiveStatus),
 
             // Bespoke Data Analytics Workbench Header
 
@@ -3244,7 +3590,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                   React.createElement("div", { className: "text-xs font-black uppercase tracking-widest mb-1", style: { color: isContrast ? '#ffff00' : '#a5f3fc' } },
                     t('stem.datastudio.kicker', "DATA LITERACY · VISUAL ANALYTICS")),
 
-                  React.createElement("h3", { className: "text-xl font-black flex items-center gap-2", style: { color: isContrast ? '#ffff00' : '#ffffff', margin: 0 } }, t('stem.datastudio.data_studio', "📊 Charts & Graphs")),
+                  React.createElement("h2", { className: "text-xl font-black flex items-center gap-2", style: { color: isContrast ? '#ffff00' : '#ffffff', margin: 0 } }, t('stem.datastudio.data_studio', "📊 Charts & Graphs")),
 
                   React.createElement("p", { className: "text-xs mt-1 mb-2", style: { color: isContrast ? '#ffff00' : '#e0f2fe' } }, t('stem.datastudio.create_charts_import_data_explore_stat', "Create charts, import data & explore statistics")),
 
@@ -3271,6 +3617,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                         "aria-pressed": activeTab,
                         onClick: function () {
                           updDS('workspaceTab', tabItem.id);
+                          setDsLiveStatus(tabItem.label);
                           if (typeof announceToSR === 'function') announceToSR(tabItem.label);
                         },
                         className: "px-3 py-2 rounded-xl text-xs font-bold",
@@ -3286,13 +3633,22 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                     })
                   ),
 
-                  !isEmbedded && React.createElement("button", {
+                  React.createElement("button", {
+                    type: "button",
+                    "data-datastudio-export": "html",
+                    onClick: exportDataStudioHtmlReport,
+                    "aria-label": t('stem.datastudio.export_report_html_aria', "Export Data Studio Report as printable HTML"),
+                    className: "px-3 py-2 rounded-xl text-xs font-bold",
+                    style: { minHeight: 44, background: isContrast ? '#000000' : '#0284c7', border: '1px solid ' + (isContrast ? '#ffff00' : '#bae6fd'), color: isContrast ? '#ffff00' : '#ffffff' }
+                  }, '\u2B07 ' + t('stem.datastudio.export_report_html', "Export Report (.html)")),
+
+                  !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", {
                     type: "button",
                     "aria-label": t('stem.datastudio.back', "Back"),
                     onClick: function () { setStemLabTool(null); },
                     className: "px-3 py-2 rounded-xl text-xs font-bold",
                     style: { minHeight: 44, background: isContrast ? '#000000' : 'rgba(255,255,255,0.14)', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(255,255,255,0.34)'), color: isContrast ? '#ffff00' : '#ffffff' }
-                  }, t('stem.datastudio.back_2', "← Back"))
+                  }, t('stem.datastudio.back_2', "← Back"))) : null)
 
                 )
 
@@ -3436,12 +3792,63 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
               }, t('stem.datastudio.reset_honest_view', 'Reset to 100% Honest View'))
             ),
 
-            React.createElement("div", { className: "rounded-2xl overflow-hidden", style: { border: (isContrast ? '2px solid #ffff00' : '1px solid ' + _border), background: _svgBg, boxShadow: isContrast ? 'none' : '0 8px 24px rgba(15,23,42,0.08)' } },
-
-              React.createElement("svg", { viewBox: '0 0 ' + W + ' ' + H, className: "w-full", role: "img", "data-datastudio-chart": "true",
+            (function () {
+              var _scDomain = (function () {
+                if (chartType !== 'scatter' || !displayRows.length) return null;
+                var xvs = displayRows.map(getScatterX);
+                var x0 = Math.min.apply(null, xvs), x1 = Math.max.apply(null, xvs);
+                return {
+                  xMin: x0 === x1 ? x0 - 0.5 : x0,
+                  xMax: x0 === x1 ? x1 + 0.5 : x1,
+                  yMin: minVal === maxVal ? minVal - 0.5 : minVal,
+                  yMax: minVal === maxVal ? maxVal + 0.5 : maxVal
+                };
+              })();
+              var updateScatterPointAt = function (displayIdx, nextX, nextY) {
+                var row = displayRows[displayIdx];
+                if (!row) return;
+                var origIdx = dataRows.indexOf(row);
+                if (origIdx < 0) return;
+                var rx = Math.round(Number(nextX) * 100) / 100;
+                var ry = Math.round(Number(nextY) * 100) / 100;
+                if (!isFinite(rx) || !isFinite(ry)) return;
+                var nextRows = dataRows.map(function (r, idx) {
+                  return idx === origIdx ? Object.assign({}, r, { x: rx, value: ry }) : r;
+                });
+                updDS('dataRows', nextRows);
+                var liveStats = DATASTUDIO_ENGINE.computeBivariateStats(nextRows.map(function (r, idx) {
+                  return { label: r.label, x: getScatterX(r, idx), value: r.value };
+                }));
+                if (typeof announceToSR === 'function') {
+                  announceToSR(row.label + ' moved to x=' + rx + ', y=' + ry + (liveStats.pearsonR !== null ? ('. r=' + liveStats.pearsonR.toFixed(3) + ', R²=' + liveStats.rSquared.toFixed(3) + ', slope=' + liveStats.slope.toFixed(2)) : '.'));
+                }
+              };
+              var onScatterSvgMove = function (e) {
+                if (chartType !== 'scatter' || !_scatterDragRef.current || !_scDomain) return;
+                var svgEl = e.currentTarget;
+                if (!svgEl || typeof svgEl.getBoundingClientRect !== 'function') return;
+                var rect = svgEl.getBoundingClientRect();
+                if (!rect || rect.width <= 0 || rect.height <= 0) return;
+                var dragInfo = _scatterDragRef.current;
+                var svgX = ((e.clientX - rect.left) / rect.width) * W;
+                var svgY = ((e.clientY - rect.top) / rect.height) * H;
+                var nx = dragInfo.xMin + ((svgX - pad) / Math.max(1, W - 2 * pad)) * (dragInfo.xMax - dragInfo.xMin);
+                var ny = dragInfo.yMin + (((H - pad) - svgY) / Math.max(1, H - pad - chartTop)) * (dragInfo.yMax - dragInfo.yMin);
+                if (e.preventDefault) e.preventDefault();
+                updateScatterPointAt(dragInfo.displayIdx, nx, ny);
+              };
+              var onScatterSvgUp = function () { _scatterDragRef.current = null; };
+              var dsSvgEl = React.createElement("svg", { viewBox: '0 0 ' + W + ' ' + H, className: "w-full", role: "img", "data-datastudio-chart": "true",
+                "data-scatter-interactive": chartType === 'scatter' ? "true" : undefined,
+                onPointerMove: chartType === 'scatter' ? onScatterSvgMove : undefined,
+                onPointerUp: chartType === 'scatter' ? onScatterSvgUp : undefined,
+                onPointerCancel: chartType === 'scatter' ? onScatterSvgUp : undefined,
+                onMouseMove: chartType === 'scatter' ? onScatterSvgMove : undefined,
+                onMouseUp: chartType === 'scatter' ? onScatterSvgUp : undefined,
+                onMouseLeave: chartType === 'scatter' ? onScatterSvgUp : undefined,
                 "aria-label": chartTitle + '. ' + (CHART_TYPES.find(function(ct) { return ct.id === chartType; }) || { label: chartType }).label + t('stem.datastudio.aria_with_sep', ' with ') + displayRows.length + t('stem.datastudio.aria_data_points', ' data points.'),
                 style: Object.assign(
-                  { background: _svgBg, maxHeight: '360px', display: 'block' },
+                  { background: _svgBg, maxHeight: '360px', display: 'block', touchAction: chartType === 'scatter' ? 'none' : undefined },
                   chartHuntState.applyToMainChart
                     ? { opacity: liveEncoding.effectiveOpacity, transform: 'scale(' + liveEncoding.xScaleFactor.toFixed(2) + ', ' + liveEncoding.yScaleFactor.toFixed(2) + ')', transformOrigin: 'center center' }
                     : {}
@@ -3811,17 +4218,60 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                     trendEls,
                     pts.map(function(point, i) {
                       var pCol = COLORS[i % COLORS.length];
-                      return React.createElement("g", { key: 'sp' + i },
+                      var isSelSc = i === _scatterSelPt;
+                      var stepX = Math.max(0.5, Math.round(((xDomainMax - xDomainMin) / 16) * 10) / 10);
+                      var stepY = Math.max(0.5, Math.round(((yDomainMax - yDomainMin) / 16) * 10) / 10);
+                      var beginScatterDrag = function (e) {
+                        if (e.stopPropagation) e.stopPropagation();
+                        setScatterSelPt(i);
+                        _scatterDragRef.current = { displayIdx: i, xMin: xDomainMin, xMax: xDomainMax, yMin: yDomainMin, yMax: yDomainMax };
+                        if (e.currentTarget && e.pointerId != null && typeof e.currentTarget.setPointerCapture === 'function') {
+                          try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+                        }
+                      };
+                      var onScatterPtKey = function (e) {
+                        var mul = e.shiftKey ? 0.25 : 1;
+                        var dx = 0, dy = 0;
+                        if (e.key === 'ArrowRight') dx = stepX * mul;
+                        else if (e.key === 'ArrowLeft') dx = -stepX * mul;
+                        else if (e.key === 'ArrowUp') dy = stepY * mul;
+                        else if (e.key === 'ArrowDown') dy = -stepY * mul;
+                        else return;
+                        e.preventDefault();
+                        setScatterSelPt(i);
+                        updateScatterPointAt(i, point.rawX + dx, point.value + dy);
+                      };
+                      return React.createElement("g", {
+                        key: 'sp' + i,
+                        'data-scatter-draggable': 'true',
+                        'data-scatter-point-idx': i,
+                        tabIndex: 0,
+                        role: 'slider',
+                        'aria-label': point.label + ': x = ' + point.rawX + ', y = ' + point.value,
+                        'aria-valuetext': 'x = ' + point.rawX + ', y = ' + point.value,
+                        onPointerDown: beginScatterDrag,
+                        onMouseDown: beginScatterDrag,
+                        onFocus: function () { setScatterSelPt(i); },
+                        onKeyDown: onScatterPtKey,
+                        style: { cursor: 'grab' }
+                      },
+                        React.createElement("circle", { cx: point.x, cy: point.y, r: 12, fill: "transparent" }),
+                        isSelSc && React.createElement("circle", { cx: point.x, cy: point.y, r: 9.5, fill: "none", stroke: _accent, strokeWidth: 1.8, strokeDasharray: "2 2" }),
                         !isContrast && React.createElement("circle", { cx: point.x, cy: point.y, r: 8.5, fill: pCol, opacity: 0.2, className: pts.length <= 36 ? "ds-beacon-pulse" : undefined, style: pts.length <= 36 ? { animationDelay: ((i % 8) * 0.35).toFixed(2) + 's' } : undefined }),
-                        React.createElement("circle", { cx: point.x, cy: point.y, r: 5.2, fill: pCol, stroke: _svgBg, strokeWidth: 2, opacity: 0.95 },
+                        React.createElement("circle", { cx: point.x, cy: point.y, r: 5.5, fill: pCol, stroke: _svgBg, strokeWidth: 2, opacity: 0.95 },
                           React.createElement("title", null, point.label + ': x ' + point.rawX + ', y ' + point.value)),
                         !isContrast && React.createElement("circle", { cx: point.x - 1.5, cy: point.y - 1.5, r: 1.3, fill: "#ffffff", opacity: 0.7 }),
                         effectiveDataLabels && React.createElement("text", { x: point.x, y: point.y - 9, textAnchor: "middle", style: { fontSize: '8px', fontWeight: 'bold', fill: _text } }, point.label.length > 8 ? point.label.substring(0, 7) + '..' : point.label));
                     }),
-                    pearsonR !== null && React.createElement("g", { key: "scatter-r-badge" },
-                      React.createElement("rect", { x: pad + 5, y: chartTop + 3, width: 78, height: 15, rx: 7.5, fill: _svgBg, fillOpacity: 0.92, stroke: _accent, strokeWidth: 0.9 }),
-                      React.createElement("text", { x: pad + 44, y: chartTop + 13, textAnchor: "middle", style: { fontSize: '8px', fontWeight: 'bold', fill: _accent } }, 'Pearson r=' + pearsonR.toFixed(3))
-                    )
+                    pearsonR !== null
+                      ? React.createElement("g", { key: "scatter-r-badge" },
+                          React.createElement("rect", { x: pad + 5, y: chartTop + 3, width: 78, height: 15, rx: 7.5, fill: _svgBg, fillOpacity: 0.92, stroke: _accent, strokeWidth: 0.9 }),
+                          React.createElement("text", { x: pad + 44, y: chartTop + 13, textAnchor: "middle", style: { fontSize: '8px', fontWeight: 'bold', fill: _accent } }, 'Pearson r=' + pearsonR.toFixed(3))
+                        )
+                      : (displayRows.length >= 2 && React.createElement("g", { key: "scatter-r-undef" },
+                          React.createElement("rect", { x: pad + 5, y: chartTop + 3, width: 136, height: 15, rx: 7.5, fill: _svgBg, fillOpacity: 0.92, stroke: _muted, strokeWidth: 0.9 }),
+                          React.createElement("text", { x: pad + 73, y: chartTop + 13, textAnchor: "middle", style: { fontSize: '7.5px', fontWeight: 'bold', fill: _muted } }, 'r = Undefined (zero variance)')
+                        ))
                   );
                 })(),
 
@@ -3936,9 +4386,123 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
                 })()
 
-              )
-
-            ),
+              );
+              var dsAccessBar = displayRows.length > 0 ? (function () {
+                var gaPoints = displayRows.map(function (row, idx) {
+                  return {
+                    x: chartType === 'scatter' ? getScatterX(row, idx) : idx + 1,
+                    y: Number(row.value),
+                    label: String(row.label || ('Point ' + (idx + 1)))
+                  };
+                });
+                var activePt = (_dsStepIdx >= 0 && _dsStepIdx < gaPoints.length) ? gaPoints[_dsStepIdx] : null;
+                var announcePoint = function (idx) {
+                  if (idx < 0 || idx >= gaPoints.length) return;
+                  var pt = gaPoints[idx];
+                  var msg = 'Point ' + (idx + 1) + ' of ' + gaPoints.length + ': ' + pt.label + ', ' + (chartType === 'scatter' ? ('x = ' + pt.x + ', y = ' + pt.y) : ('value = ' + pt.y));
+                  if (_dsGraphAccess && typeof _dsGraphAccess.announceNow === 'function') _dsGraphAccess.announceNow(msg, announceToSR);
+                  else if (typeof announceToSR === 'function') announceToSR(msg);
+                };
+                var toggleSonify = function () {
+                  var ga = _dsGraphAccess;
+                  if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+                    announcePoint(0);
+                    return;
+                  }
+                  if (ga.isPlaying && ga.isPlaying('datastudio-sound')) {
+                    if (ga.stop) ga.stop();
+                    setDsSonifying(false);
+                    return;
+                  }
+                  var plan = ga.sonifyPlan(gaPoints, { ymin: minVal, ymax: maxVal });
+                  setDsSonifying(true);
+                  ga.playPlan(plan, {
+                    id: 'datastudio-sound',
+                    onEnd: function () { setDsSonifying(false); }
+                  });
+                };
+                var onStepKey = function (e) {
+                  var nextIdx = (_dsGraphAccess && typeof _dsGraphAccess.stepIndex === 'function')
+                    ? _dsGraphAccess.stepIndex(Math.max(0, _dsStepIdx), gaPoints.length, e.key)
+                    : (e.key === 'ArrowRight' ? Math.min(gaPoints.length - 1, _dsStepIdx + 1)
+                      : e.key === 'ArrowLeft' ? Math.max(0, _dsStepIdx - 1)
+                      : e.key === 'Home' ? 0
+                      : e.key === 'End' ? gaPoints.length - 1 : null);
+                  if (nextIdx !== null && nextIdx !== undefined) {
+                    e.preventDefault();
+                    setDsStepIdx(nextIdx);
+                    announcePoint(nextIdx);
+                  }
+                };
+                return React.createElement("div", {
+                  "data-datastudio-graph-access": "true",
+                  className: "flex flex-wrap items-center gap-2 px-3 py-2 text-xs border-t",
+                  style: { background: _card, borderColor: _border, color: _text }
+                },
+                  React.createElement("button", {
+                    type: "button",
+                    "data-datastudio-step-control": "true",
+                    onKeyDown: onStepKey,
+                    onClick: function () {
+                      var next = (_dsStepIdx + 1) % gaPoints.length;
+                      setDsStepIdx(next);
+                      announcePoint(next);
+                    },
+                    className: "px-2.5 py-1 rounded-lg font-bold text-[0.6875rem]",
+                    style: { background: _svgBg, color: _accent, border: '1px solid ' + _border }
+                  }, activePt ? ('Step point (' + (_dsStepIdx + 1) + '/' + gaPoints.length + '): ' + activePt.label + ' = ' + activePt.y) : 'Keyboard step points (\u2190/\u2192)'),
+                  React.createElement("button", {
+                    type: "button",
+                    "data-datastudio-sonify": "true",
+                    "aria-pressed": _dsSonifying,
+                    onClick: toggleSonify,
+                    className: "px-2.5 py-1 rounded-lg font-bold text-[0.6875rem]",
+                    style: { background: _dsSonifying ? _btnBg : _svgBg, color: _dsSonifying ? _btnFg : _accent, border: '1px solid ' + (_dsSonifying ? _btnBorder : _border) }
+                  }, _dsSonifying ? 'Stop chart audio' : 'Hear chart (sonify)')
+                );
+              })() : null;
+              if (!window.StemLab || !window.StemLab.StudyStage || !displayRows.length) {
+                return React.createElement("div", { ref: _dsStageRef, className: "rounded-2xl overflow-hidden", style: { border: (isContrast ? '2px solid #ffff00' : '1px solid ' + _border), background: _svgBg, boxShadow: isContrast ? 'none' : '0 8px 24px rgba(15,23,42,0.08)' } }, dsSvgEl, dsAccessBar);
+              }
+              var dsRows3 = displayRows.slice(0, 24).map(function (r) { return { lbl: r.label, v: r.value, vTxt: Number.isInteger(r.value) ? String(r.value) : r.value.toFixed(1) }; });
+              var dsBins3 = null, dsMaxV = maxVal, dsMinV = minVal;
+              if (chartType === 'histogram') {
+                var nB3 = histogramBins || Math.min(8, Math.max(3, Math.ceil(Math.sqrt(values.length))));
+                var rB3 = maxVal - minVal || 1, bW3 = rB3 / nB3;
+                dsBins3 = [];
+                for (var bi3 = 0; bi3 < nB3; bi3++) dsBins3.push({ lo: minVal + bi3 * bW3, hi: minVal + (bi3 + 1) * bW3, v: 0, lbl: Math.round(minVal + bi3 * bW3) + '-' + Math.round(minVal + (bi3 + 1) * bW3) });
+                values.forEach(function (v) { if (!isFinite(v)) return; var idx3 = Math.max(0, Math.min(nB3 - 1, Math.floor((v - minVal) / bW3))); dsBins3[idx3].v++; });
+                dsBins3.forEach(function (b) { b.vTxt = String(b.v); });
+                dsMinV = 0; dsMaxV = Math.max.apply(null, dsBins3.map(function (b) { return b.v; }).concat([1]));
+              }
+              var dsPts3 = chartType === 'scatter' ? displayRows.slice(0, 60).map(function (r, i) { return { x: getScatterX(r, i), y: r.value }; }) : null;
+              var dsModel = {
+                sig: [chartType, chartTitle, dsRows3.map(function (r) { return r.lbl + ':' + r.v; }).join(','), histogramBins, isContrast ? 1 : 0].join('|'),
+                hc: isContrast, type: chartType, title: chartTitle, colors: COLORS,
+                rows: dsRows3, bins: dsBins3, pts: dsPts3, trend: trend || null,
+                minV: dsMinV, maxV: dsMaxV, mean: mean,
+                box: chartType === 'box' ? { min: minVal, max: maxVal, wMin: whiskerMin, wMax: whiskerMax, q1: q1, q3: q3, med: median, mean: mean } : null
+              };
+              var dsCap = '3D ' + chartType + ' stage · ' + chartTitle + ' (' + displayRows.length + ' points, drag to orbit).';
+              var dsLeg = [
+                { color: isContrast ? '#00ffff' : (COLORS[0] || '#38bdf8'), label: t('stem.datastudio.study_leg_data', 'Data values') },
+                { color: isContrast ? '#ffff00' : '#fbbf24', label: t('stem.datastudio.study_leg_mean', 'Mean / trend'), line: true }
+              ];
+              if (chartType === 'box') dsLeg.push({ color: isContrast ? '#00ff00' : '#f43f5e', label: t('stem.datastudio.study_leg_med', 'Median') });
+              var ds2dBox = React.createElement("div", { ref: _dsStageRef, className: "rounded-2xl overflow-hidden", style: { border: (isContrast ? '2px solid #ffff00' : '1px solid ' + _border), background: _svgBg, boxShadow: isContrast ? 'none' : '0 8px 24px rgba(15,23,42,0.08)' } }, dsSvgEl, dsAccessBar);
+              return React.createElement("div", { style: { width: '100%', minWidth: 0 } },
+                React.createElement(window.StemLab.StudyStage, {
+                  React: React, t: t, name: 'datastudio', compareColumns: 420,
+                  cfg: DATASTUDIO_STUDY_CFG, height: 'clamp(230px,30vw,320px)', contrast: isContrast,
+                  editorLabel: t('stem.datastudio.study_2d', '2D chart'),
+                  title: t('stem.datastudio.study_views', 'Chart views'),
+                  views: [
+                    { label: t('stem.datastudio.study_3d', '3D stage'), description: dsCap, caption: dsCap, legend: dsLeg, model: dsModel },
+                    { label: t('stem.datastudio.study_compare', 'Compare'), paired: true, description: dsCap, caption: dsCap, legend: dsLeg, model: dsModel }
+                  ]
+                }, ds2dBox)
+              );
+            })(),
 
 
 
@@ -4065,26 +4629,37 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
 
 
-            // ── Preset Datasets ──
+            // ── Preset Datasets (progressive disclosure) ──
 
-            React.createElement("div", { className: "flex gap-2 flex-wrap" },
+            React.createElement("details", {
+              'data-datastudio-presets': 'true',
+              className: "rounded-xl px-3 py-2",
+              style: { background: _card, border: '1px solid ' + _border }
+            },
+              React.createElement("summary", {
+                className: "cursor-pointer select-none flex items-center justify-between gap-2 text-[0.6875rem] font-bold list-none",
+                style: { color: _accent }
+              },
+                React.createElement("span", null, "⚡ PRESETS (" + PRESETS.length + " datasets)"),
+                React.createElement("span", { style: { color: _muted } }, "▾")
+              ),
+              React.createElement("div", { className: "flex gap-2 flex-wrap mt-2" },
 
-              React.createElement("span", { className: "text-[0.6875rem] font-bold self-center", style: { color: _muted } }, "PRESETS:"),
+                PRESETS.map(function (p, i) {
 
-              PRESETS.map(function (p, i) {
+                  return React.createElement("button", { key: i, type: "button",
 
-                return React.createElement("button", { key: i, type: "button",
+                    onClick: function () { commitDataRows(p.data, { chartTitle: p.title, filterMin: '', filterMax: '', sortOrder: 'none' }, t('stem.datastudio.sr_preset_loaded', 'Preset loaded. Undo is available.')); },
 
-                  onClick: function () { commitDataRows(p.data, { chartTitle: p.title, filterMin: '', filterMax: '', sortOrder: 'none' }, t('stem.datastudio.sr_preset_loaded', 'Preset loaded. Undo is available.')); },
+                    className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all",
 
-                  className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all",
+                    style: { minHeight: 36, background: _card, border: '1px solid ' + _border, color: _accent }
 
-                  style: { minHeight: 36, background: _card, border: '1px solid ' + _border, color: _accent }
+                  }, p.label);
 
-                }, p.label);
+                })
 
-              })
-
+              )
             ),
 
 
@@ -4147,7 +4722,8 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
                   a.href = url; a.download = ((chartTitle || 'data').replace(/[^a-z0-9 _-]/gi, '').trim() || 'data') + '.csv';
 
-                  a.click(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+                  var okD = false;
+                  try { a.click(); okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
 
                 },
 
@@ -4163,8 +4739,9 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                   var blob = new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml;charset=utf-8' });
                   var url = URL.createObjectURL(blob), a = document.createElement('a');
                   a.href = url; a.download = (((chartTitle || 'chart').replace(/[^a-z0-9 _-]/gi, '').trim() || 'chart') + '.svg');
-                  a.click(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-                  if (addToast) addToast(t('stem.datastudio.toast_svg_exported', 'Chart exported as SVG.'), 'success');
+                  var okD = false;
+                  try { a.click(); okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
+                  if (okD && addToast) addToast(t('stem.datastudio.toast_svg_exported', 'Chart exported as SVG.'), 'success');
                 }, className: "px-3 py-2 rounded-xl text-xs font-bold transition-all", style: { background: _card, border: '1px solid ' + _border, color: _accent }
               }, "Export SVG"),
               React.createElement("button", { type: "button", title: t('stem.datastudio.export_analysis_as_json','Export analysis as JSON'), onClick: function() {
@@ -4182,8 +4759,9 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                   };
                   var blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
                   a.href = url; a.download = (((chartTitle || 'analysis').replace(/[^a-z0-9 _-]/gi, '').trim() || 'analysis') + '.json');
-                  a.click(); setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-                  if (addToast) addToast(t('stem.datastudio.toast_json_exported', 'Analysis report exported.'), 'success');
+                  var okD = false;
+                  try { a.click(); okD = true; } finally { setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1000 : 0); }
+                  if (okD && addToast) addToast(t('stem.datastudio.toast_json_exported', 'Analysis report exported.'), 'success');
                 }, className: "px-3 py-2 rounded-xl text-xs font-bold transition-all", style: { background: _card, border: '1px solid ' + _border, color: _accent } }, "Export JSON")
 
             ),
@@ -4523,7 +5101,9 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
               React.createElement("p", null, displayRows.length + " shown of " + dataRows.length + " rows. Range: " + range.toFixed(1) + ". Trend: " + trendDirection + "."),
               minRow && maxRow && React.createElement("p", null, "Lowest: " + minRow.label + " (" + minVal + "). Highest: " + maxRow.label + " (" + maxVal + ")."),
               React.createElement("p", null, "Mode: " + modeVal + ". Q1: " + q1.toFixed(1) + ". Q3: " + q3.toFixed(1) + ". IQR: " + iqr.toFixed(1) + "."),
-              chartType === 'scatter' && pearsonR !== null && React.createElement("p", null, "Pearson correlation: r = " + pearsonR.toFixed(3) + ". " + (Math.abs(pearsonR) >= 0.7 ? "Strong" : Math.abs(pearsonR) >= 0.4 ? "Moderate" : "Weak") + " " + (pearsonR >= 0 ? "positive" : "negative") + " linear relationship."),
+              chartType === 'scatter' && (pearsonR !== null
+                ? React.createElement("p", null, "Pearson correlation: r = " + pearsonR.toFixed(3) + ". " + (Math.abs(pearsonR) >= 0.7 ? "Strong" : Math.abs(pearsonR) >= 0.4 ? "Moderate" : "Weak") + " " + (pearsonR >= 0 ? "positive" : "negative") + " linear relationship.")
+                : (displayRows.length >= 2 && React.createElement("p", null, "Pearson correlation: Undefined (zero variance in X or Y)."))),
               values.length > 1 && React.createElement("p", null, "Approximate 95% confidence interval for the mean: " + confidenceLow.toFixed(1) + " to " + confidenceHigh.toFixed(1) + " (normal approximation)."),
               React.createElement("p", null, outliers.length ? "Possible outliers: " + outliers.map(function(row) { return row.label + " (" + row.value + ")"; }).join(", ") + "." : "No IQR outliers detected.")
             ),
@@ -5897,10 +6477,33 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
               // ── Lab 5: Anscombe's Quartet & Correlation-vs-Causation Sandbox ──
               var renderAnscombeLab = function () {
+                var anscombeOverrides = (d.anscombeOverrides && typeof d.anscombeOverrides === 'object' && !Array.isArray(d.anscombeOverrides)) ? d.anscombeOverrides : {};
                 var quartetStats = DATASTUDIO_ENGINE.ANSCOMBE_QUARTET.map(function (q) {
-                  return { ds: q, stats: DATASTUDIO_ENGINE.computeBivariateStats(q.points) };
+                  var ov = DATASTUDIO_ENGINE.safeOwnGet(anscombeOverrides, q.id, null);
+                  var pts = (Array.isArray(ov) && ov.length === q.points.length) ? ov : q.points;
+                  var effDs = Object.assign({}, q, { points: pts, isModified: pts !== q.points });
+                  return { ds: effDs, stats: DATASTUDIO_ENGINE.computeBivariateStats(pts) };
                 });
                 var activeQ = quartetStats[anscombeIdx] || quartetStats[0];
+                var activeSelIdx = (_anscombeSelPt >= 0 && _anscombeSelPt < activeQ.ds.points.length) ? _anscombeSelPt : (activeQ.ds.highlightIndex || 0);
+                var activePt = activeQ.ds.points[activeSelIdx] || activeQ.ds.points[0];
+                var onDragAnscombePoint = function (ptIdx, nextX, nextY) {
+                  var updated = DATASTUDIO_ENGINE.dragPointUpdate(activeQ.ds.points, ptIdx, nextX, nextY, { xMin: 2, xMax: 20, yMin: 2, yMax: 14 });
+                  var nextOv = Object.assign({}, anscombeOverrides);
+                  nextOv[activeQ.ds.id] = updated.points;
+                  updDS('anscombeOverrides', nextOv);
+                  if (typeof announceToSR === 'function') {
+                    var st = updated.stats;
+                    var moved = updated.points[ptIdx];
+                    announceToSR((moved ? moved.label : 'Point') + ' at x=' + (moved ? moved.x : nextX) + ', y=' + (moved ? moved.value : nextY) + '. ' + (st.pearsonR !== null ? ('r=' + st.pearsonR.toFixed(3) + ', R²=' + st.rSquared.toFixed(3) + ', slope=' + st.slope.toFixed(2)) : 'r undefined'));
+                  }
+                };
+                var resetActiveAnscombe = function () {
+                  var nextOv = Object.assign({}, anscombeOverrides);
+                  delete nextOv[activeQ.ds.id];
+                  updDS('anscombeOverrides', nextOv);
+                  if (typeof announceToSR === 'function') announceToSR(activeQ.ds.shortLabel + ' points reset to original Anscombe coordinates.');
+                };
                 var qCase = DATASTUDIO_ENGINE.CORRELATION_CAUSATION_CASES[anscombeQuizIdx] || DATASTUDIO_ENGINE.CORRELATION_CAUSATION_CASES[0];
                 var rawAState = DATASTUDIO_ENGINE.safeOwnGet(anscombeProgress, qCase.id, null);
                 var aState = (rawAState && typeof rawAState === 'object') ? rawAState : {};
@@ -5935,7 +6538,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                       type: "button",
                       "aria-label": t('stem.datastudio.read_anscombe_aloud', "Read Anscombe's Quartet lesson aloud"),
                       onClick: function () {
-                        speakDS(activeQ.ds.name + '. Mean X ' + activeQ.stats.meanX.toFixed(2) + ', Mean Y ' + activeQ.stats.meanY.toFixed(2) + ', correlation r ' + activeQ.stats.pearsonR.toFixed(3) + ', R squared ' + activeQ.stats.rSquared.toFixed(2) + '. ' + activeQ.ds.lesson, undefined, undefined, { force: true });
+                        speakDS(activeQ.ds.name + '. Mean X ' + activeQ.stats.meanX.toFixed(2) + ', Mean Y ' + activeQ.stats.meanY.toFixed(2) + ', ' + (activeQ.stats.pearsonR !== null ? ('correlation r ' + activeQ.stats.pearsonR.toFixed(3) + ', R squared ' + activeQ.stats.rSquared.toFixed(2)) : 'correlation undefined due to zero variance') + '. ' + activeQ.ds.lesson, undefined, undefined, { force: true });
                       },
                       className: "px-3 py-1.5 rounded-lg text-xs font-bold",
                       style: { minHeight: 40, background: _svgBg, color: _accent, border: '1px solid ' + _border }
@@ -5988,26 +6591,44 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                         stats: activeQ.stats,
                         theme: _dsTheme,
                         compact: false,
+                        selectedIdx: activeSelIdx,
+                        onSelectPoint: setAnscombeSelPt,
+                        onDragPoint: onDragAnscombePoint,
+                        dragRef: _anscombeDragRef,
                         ariaLabel: t('stem.datastudio.anscombe_svg_aria', "Scatter plot of Anscombe's Quartet dataset with least-squares regression line")
                       }),
                       React.createElement("div", { className: "space-y-2.5 text-xs" },
                         React.createElement("div", { className: "text-sm font-black", style: { color: _accent } }, activeQ.ds.name),
                         React.createElement("p", { className: "leading-relaxed", style: { color: _text } }, activeQ.ds.lesson),
-                        React.createElement("div", { className: "grid grid-cols-2 gap-2 font-mono text-[0.6875rem]" },
+                        React.createElement("div", { "data-anscombe-live-stats": "true", "aria-live": "polite", className: "grid grid-cols-2 gap-2 font-mono text-[0.6875rem]" },
                           React.createElement("div", { className: "p-2 rounded-lg", style: { background: _card, border: '1px solid ' + _border } },
                             t('stem.datastudio.stat_mean_x', 'Mean X') + ': ' + activeQ.stats.meanX.toFixed(2) + ' (SD ' + activeQ.stats.sdX.toFixed(2) + ')'),
                           React.createElement("div", { className: "p-2 rounded-lg", style: { background: _card, border: '1px solid ' + _border } },
                             t('stem.datastudio.stat_mean_y', 'Mean Y') + ': ' + activeQ.stats.meanY.toFixed(2) + ' (SD ' + activeQ.stats.sdY.toFixed(2) + ')'),
                           React.createElement("div", { className: "p-2 rounded-lg", style: { background: _card, border: '1px solid ' + _border } },
-                            'r = ' + activeQ.stats.pearsonR.toFixed(3) + ' · R² = ' + activeQ.stats.rSquared.toFixed(3)),
+                            activeQ.stats.pearsonR !== null
+                              ? ('r = ' + activeQ.stats.pearsonR.toFixed(3) + ' · R² = ' + activeQ.stats.rSquared.toFixed(3))
+                              : 'r = Undefined (zero variance)'),
                           React.createElement("div", { className: "p-2 rounded-lg", style: { background: _card, border: '1px solid ' + _border } },
                             'y = ' + activeQ.stats.slope.toFixed(2) + 'x + ' + activeQ.stats.intercept.toFixed(2))
+                        ),
+                        React.createElement("div", { "data-anscombe-drag-controls": "true", className: "rounded-lg p-2 space-y-1.5", style: { background: _card, border: '1px solid ' + _border } },
+                          React.createElement("div", { className: "text-[0.6875rem] font-bold", style: { color: _accent } },
+                            'Drag any dot or nudge ' + (activePt ? (activePt.label + ' (' + activePt.x + ', ' + activePt.value + ')') : 'point') + ' to swing r, R² & OLS slope live:'),
+                          React.createElement("div", { className: "flex flex-wrap gap-1.5" },
+                            React.createElement("button", { type: "button", "data-anscombe-next-pt": "true", onClick: function () { setAnscombeSelPt((activeSelIdx + 1) % activeQ.ds.points.length); }, className: "px-2.5 py-1 rounded-lg text-xs font-bold", style: { minHeight: 44, background: _svgBg, color: _text, border: '1px solid ' + _border } }, 'Select next dot (' + (activeSelIdx + 1) + '/' + activeQ.ds.points.length + ')'),
+                            React.createElement("button", { type: "button", "data-anscombe-nudge": "x-", onClick: function () { if (activePt) onDragAnscombePoint(activeSelIdx, activePt.x - 1, activePt.value); }, className: "px-2.5 py-1 rounded-lg text-xs font-bold", style: { minHeight: 44, background: _svgBg, color: _text, border: '1px solid ' + _border } }, '← X −1'),
+                            React.createElement("button", { type: "button", "data-anscombe-nudge": "x+", onClick: function () { if (activePt) onDragAnscombePoint(activeSelIdx, activePt.x + 1, activePt.value); }, className: "px-2.5 py-1 rounded-lg text-xs font-bold", style: { minHeight: 44, background: _svgBg, color: _text, border: '1px solid ' + _border } }, '→ X +1'),
+                            React.createElement("button", { type: "button", "data-anscombe-nudge": "y+", onClick: function () { if (activePt) onDragAnscombePoint(activeSelIdx, activePt.x, activePt.value + 1); }, className: "px-2.5 py-1 rounded-lg text-xs font-bold", style: { minHeight: 44, background: _svgBg, color: _text, border: '1px solid ' + _border } }, '↑ Y +1'),
+                            React.createElement("button", { type: "button", "data-anscombe-nudge": "y-", onClick: function () { if (activePt) onDragAnscombePoint(activeSelIdx, activePt.x, activePt.value - 1); }, className: "px-2.5 py-1 rounded-lg text-xs font-bold", style: { minHeight: 44, background: _svgBg, color: _text, border: '1px solid ' + _border } }, '↓ Y −1'),
+                            activeQ.ds.isModified && React.createElement("button", { type: "button", "data-anscombe-reset": "true", onClick: resetActiveAnscombe, className: "px-2.5 py-1 rounded-lg text-xs font-bold", style: { minHeight: 44, background: _btnBg, color: _btnFg, border: '1px solid ' + _btnBorder } }, '↺ Reset Quartet')
+                          )
                         ),
                         React.createElement("button", {
                           type: "button",
                           onClick: function () { loadIntoChartBuilder(activeQ.ds.points, activeQ.ds.name, 'scatter', 'X', 'Y', true); },
                           className: "px-3 py-2 rounded-lg text-xs font-bold",
-                          style: { minHeight: 40, background: _btnBg, color: _btnFg, border: '1px solid ' + _btnBorder }
+                          style: { minHeight: 44, background: _btnBg, color: _btnFg, border: '1px solid ' + _btnBorder }
                         }, t('stem.datastudio.btn_load_anscombe_scatter', '⚬ Load Into Chart View (Scatter + Trendline)'))
                       )
                     )
@@ -6051,7 +6672,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                               React.createElement("td", { className: "p-1.5", style: { borderBottom: '1px solid ' + _border } }, item.ds.shapeLabel),
                               React.createElement("td", { className: "p-1.5 font-mono", style: { borderBottom: '1px solid ' + _border } }, item.stats.meanX.toFixed(2) + ' / ' + item.stats.meanY.toFixed(2)),
                               React.createElement("td", { className: "p-1.5 font-mono", style: { borderBottom: '1px solid ' + _border } }, item.stats.sdX.toFixed(2) + ' / ' + item.stats.sdY.toFixed(2)),
-                              React.createElement("td", { className: "p-1.5 font-mono font-bold", style: { borderBottom: '1px solid ' + _border, color: _accent } }, item.stats.pearsonR.toFixed(3) + ' / ' + item.stats.rSquared.toFixed(2))
+                              React.createElement("td", { className: "p-1.5 font-mono font-bold", style: { borderBottom: '1px solid ' + _border, color: _accent } }, item.stats.pearsonR !== null ? (item.stats.pearsonR.toFixed(3) + ' / ' + item.stats.rSquared.toFixed(2)) : 'Undefined (zero variance)')
                             );
                           })
                         )

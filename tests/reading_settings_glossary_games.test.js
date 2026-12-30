@@ -152,7 +152,7 @@ describe('flash cards: the Aa button', () => {
     const { container } = mount(flashcards());
     const button = readingButton(container);
     expect(flashcardDialog(container).contains(button)).toBe(true);
-    expect(button.nextElementSibling.getAttribute('aria-label'), 'next to Close').toBe('common.close');
+    expect(button.nextElementSibling.getAttribute('aria-label'), 'next to Close').toBe('Close');
     const t = (k) => (k === 'reading_settings.title' ? 'Ajustes de lectura' : k);
     expect(aaButtons(mount(flashcards({ t })).container)[0].getAttribute('aria-label')).toBe('Ajustes de lectura');
   });
@@ -187,14 +187,14 @@ describe('flash cards: reading text follows the text size', () => {
     window.AlloDictionary = { getCached: () => ({ word: 'leaf', meanings: [{ partOfSpeech: 'noun', definitions: [{ definition: 'A flat green part of a plant.' }] }], source: 'Wiktionary' }), pickSense: () => null };
     const { container } = mount(flashcards({ isFlashcardFlipped: true }));
     const dialog = flashcardDialog(container);
-    const label = withText(dialog, 'span', 'flashcards.back_label_def');
+    const label = withText(dialog, 'span', 'Definition');
     expect(label, 'the definition label').toBeTruthy();
     expect(label.className.split(/\s+/)).toContain('text-xs');
     const provenance = [...dialog.querySelectorAll('p')].find((p) => p.textContent.startsWith('Provenance:'));
-    expect(provenance.className.split(/\s+/)).toContain('text-[0.6875rem]');
+    expect(provenance.className.split(/\s+/)).toContain('text-xs');
     const source = [...dialog.querySelectorAll('details')].find((d) => d.textContent.includes('Wiktionary') && d.className.includes('border-t'));
     expect(source, 'the dictionary source note').toBeTruthy();
-    expect(source.className.split(/\s+/)).toContain('text-[0.6875rem]');
+    expect(source.className.split(/\s+/)).toContain('text-xs');
     expect(pxText(dialog), 'pixel-locked text in the flash-card dialog').toEqual([]);
   });
 });
@@ -346,7 +346,7 @@ describe.each(Object.keys(GAMES))('%s', (name) => {
     const { container } = mountGame(name);
     if (GAMES[name].rem) {
       const classes = GAMES[name].rem(container);
-      expect(classes.some((c) => /^(sm:)?text-\[0\.\d+rem\]$/.test(c)), 'key text in rem: ' + classes.join(' ')).toBe(true);
+      expect(classes.some((c) => /^(sm:)?(?:text-xs|text-\[0\.\d+rem\])$/.test(c)), 'key text in rem: ' + classes.join(' ')).toBe(true);
     }
     expect(pxText(container), 'pixel-locked text').toEqual([]);
   });

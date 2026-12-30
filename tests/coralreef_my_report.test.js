@@ -2,6 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadTool, resetStemLab, renderTool, React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
 import { runIsolatedAxe } from './helpers/isolated_axe_harness.js';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 // Round 5 lane "report": My reef report. Every block comes from saved fields and
 // the sections' own functions; no block shows without data; a key or a model
@@ -607,11 +608,7 @@ describe('printing reuses the Printables path', () => {
 });
 
 describe('privacy', () => {
-  const blockSource = () => {
-    const a = SOURCE.indexOf('// ── My reef report'), b = SOURCE.indexOf('// ── Registration');
-    expect(a).toBeGreaterThan(0); expect(b).toBeGreaterThan(a);
-    return SOURCE.slice(a, b);
-  };
+  const blockSource = () => sliceBetween(SOURCE, '// ── My reef report', '// ── Registration');
 
   it('says so in one plain line on the page', () => {
     const line = view({}).querySelector('[data-rep-privacy]');

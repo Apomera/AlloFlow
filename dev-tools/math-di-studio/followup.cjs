@@ -131,6 +131,7 @@ function example(id,code,demo=false){
  return x;
 }
 function followup(l,lessons){
+ if(!bank[l.id])return require('./skill_adapter.cjs').adaptedFollowup(l,lessons);
  const [codes,story,answer,ask,question,n,prompt]=bank[l.id];
  const examples=codes.split(' ');
  assert.equal(examples.length,11,l.id);

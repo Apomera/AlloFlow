@@ -13,7 +13,7 @@ Status: **hard-qa-findings**
 - Guided-review activities reviewed: **5,700**
 - Remaining distinct-question gap: **6,571**
 - Exact response-option kernels shared across different packs: **285**
-- Hard findings: **966**
+- Hard findings: **960**
 - Libraries: **22** with 264 chapters, 1056 lessons, 1320 checks, 1650 flashcards, and 440 memory aids
 - Unique learner-visible sources reviewed: **136**
 
@@ -28,9 +28,9 @@ A hard-QA pass does not mean every pack has 500 independent questions. Guided tr
 | Educational Leadership (5412) | 300 | 229 | 200 | 271 | 102 | 0 |
 | Praxis ESOL (5362) | 200 | 136 | 300 | 364 | 2 | 0 |
 | ParaPro diagnostic batches 1-2 | 500 | 500 | 0 | 0 | 302 | 0 |
-| PLT: Grades 5–9 (5623) | 200 | 200 | 300 | 300 | 2 | 0 |
-| PLT: Grades 7–12 (5624) | 200 | 174 | 300 | 326 | 2 | 0 |
-| PLT: Early Childhood (5621) | 200 | 198 | 300 | 302 | 2 | 0 |
+| PLT: Grades 5–9 (5623) | 200 | 200 | 300 | 300 | 0 | 0 |
+| PLT: Grades 7–12 (5624) | 200 | 174 | 300 | 326 | 0 | 0 |
+| PLT: Early Childhood (5621) | 200 | 198 | 300 | 302 | 0 | 0 |
 | PLT K–6 (5622) | 200 | 195 | 300 | 305 | 2 | 0 |
 | Praxis Core (5752) | 200 | 140 | 300 | 360 | 2 | 0 |
 | Reading Specialist 5302 diagnostics | 200 | 140 | 300 | 360 | 2 | 0 |

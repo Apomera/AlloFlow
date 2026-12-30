@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -112,7 +113,7 @@ function drive({ dt, weather = 'clear', limitMph = 25, startAhead = 90, controll
 
 describe('Road Ready db31: the stop rule this test grades with is the one in the tool', () => {
   it('checkSignalCompliance still uses 1.5 m / 0.15 m/s / 0.5 s / 0.3 m/s, and the stop position is 0.25 m behind the line', () => {
-    const check = src.slice(src.indexOf('        var checkSignalCompliance = function'), src.indexOf('        var updatePeds = function'));
+    const check = sliceBetween(src, '        var checkSignalCompliance = function', '        var updatePeds = function');
     expect(check).toContain('var atStopLine = stopDistance < 1.5 && approach.sameRoad;');
     expect(check).toContain('if (atStopLine && stoppedSpeed <= 0.15) {');
     expect(check).toContain('timeRef.current - s._fullStopStartedAt >= 0.5');
@@ -225,13 +226,13 @@ describe('Road Ready db31: Ride-Along comes to a complete stop at any frame rate
       expect(stoppedFor, weather + ' dt ' + dt).toBeGreaterThan(5);
       expect(peak, weather + ' dt ' + dt + ': hard brake').toBeLessThan(0.8 * RR.frictionCoef(weather) * 0.92 * 9.81);
     }
-    const ride = src.slice(src.indexOf('            var raPlanFullStopFor = function(actor, radius, key, label) {'), src.indexOf('            var raPeds = pedsRef.current || [];'));
+    const ride = sliceBetween(src, '            var raPlanFullStopFor = function(actor, radius, key, label) {', '            var raPeds = pedsRef.current || [];');
     expect(ride).toContain('var hazardPlan = rideAlongStopPlan(rel.ahead, raSpeedMps, dt, scn.weather, clearance + 0.5);');
     expect(ride).toContain('raStopBrake = Math.max(raStopBrake, hazardPlan.brake);');
   });
 
   it('the drive loop uses the planner for stop signs and red lights, and counts the stop only inside the box', () => {
-    const ride = src.slice(src.indexOf('          // ─── Ride-Along autopilot override ───'), src.indexOf('            // Traffic-aware headway.'));
+    const ride = sliceBetween(src, '          // ─── Ride-Along autopilot override ───', '            // Traffic-aware headway.');
     expect(ride).toContain('var raStopPlan = rideAlongStopPlan(raControlAhead, raSpeedMps, dt, scn.weather, 0.7);');
     expect(ride).toContain('if (raStopPlan.hold && raSpeedMps <= 0.15) {');
     expect(ride).toContain('var raLightPlan = rideAlongStopPlan(raControlAhead, raSpeedMps, dt, scn.weather, 1.0);');

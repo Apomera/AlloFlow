@@ -21,6 +21,7 @@
   var PAD_MS = 90;           // kept before and after the word when the quiet is trimmed
   var FADE_MS = 8;
   var SEQUENCE_GAP_MS = 400; // gap between sounds in "Play the sounds"
+  var CVD_STORE_KEY = 'alloflow_packets_words_cvd_v1';
   var PICTURES_PAGE = 'packets-pictures.html';
   var VOICE_PAGE = 'packets-voice.html';
   var TEXT = {
@@ -286,6 +287,71 @@
       var id = 'wp-' + (++serial);
       var state = { entry: null, editing: false, rec: null, audio: null, clipCancel: null, seqTimer: 0, seqRun: 0, seqPlaying: false, picRun: 0, gone: false };
       var bankData = env.phonemeBank || (root && (root.AlloPhonemeBankData || (root.AlloModules && root.AlloModules.PhonemeBankData))) || null;
+      var prefersReducedMotion = function () {
+        try {
+          return !!(root && typeof root.matchMedia === 'function'
+            && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (_) {
+          return false;
+        }
+      };
+      var scrollIntoViewRespectingMotion = function (node, scOpts) {
+        if (!node || typeof node.scrollIntoView !== 'function') return;
+        var behavior = prefersReducedMotion() ? 'auto' : ((scOpts && scOpts.behavior) || 'smooth');
+        var block = (scOpts && scOpts.block) || 'nearest';
+        try {
+          node.scrollIntoView({ behavior: behavior, block: block });
+        } catch (_) {
+          try { node.scrollIntoView(); } catch (__) {}
+        }
+      };
+      var isEditableTarget = function (target) {
+        if (!target) return false;
+        var tag = target.tagName;
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+      };
+      var ensureSrStatus = function () {
+        var node = doc.getElementById('wp-sr-status');
+        if (!node && doc.body) {
+          node = doc.createElement('div');
+          node.id = 'wp-sr-status';
+          node.className = 'sr-only';
+          node.setAttribute('role', 'status');
+          node.setAttribute('aria-live', 'polite');
+          node.setAttribute('aria-atomic', 'true');
+          doc.body.appendChild(node);
+        }
+        return node;
+      };
+      var announce = function (msg) {
+        var text = msg == null ? '' : String(msg);
+        var sr = ensureSrStatus();
+        if (sr) sr.textContent = text;
+      };
+      var readCvdPref = function () {
+        try {
+          if (doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito') return true;
+          return !!(root && root.localStorage && root.localStorage.getItem(CVD_STORE_KEY) === '1');
+        } catch (_) {
+          return false;
+        }
+      };
+      var writeCvdPref = function (on) {
+        try {
+          if (root && root.localStorage) {
+            if (on) root.localStorage.setItem(CVD_STORE_KEY, '1');
+            else root.localStorage.removeItem(CVD_STORE_KEY);
+          }
+        } catch (_) {}
+      };
+      var phonemePatternCue = function (label) {
+        var k = String(label || '').toLowerCase();
+        if (/^(ar|er|ir|or|ur|air|ear)$/.test(k)) return { kind: 'r-controlled', tag: 'R' };
+        if (/^(aw|ow|oy|oi|ou|au)$/.test(k)) return { kind: 'diphthong', tag: 'DP' };
+        if (/^(ay|ee|ie|oa|oo|a|e|i|o|u|oo_short|schwa)$/.test(k)) return { kind: 'vowel', tag: 'V' };
+        if (/^(ch|sh|th|dh|ng|zh|wh|ph|ck)$/.test(k)) return { kind: 'digraph', tag: 'DG' };
+        return { kind: 'consonant', tag: 'C' };
+      };
       var rememberedMode = 'ipa';
       var readLabelMode = function () {
         if (typeof env.getLabelMode === 'function') {
@@ -425,11 +491,56 @@
       var title = el('h3', 'wp-title', fmt(TEXT.title, { word: word }));
       title.id = id + '-title';
       title.setAttribute('tabindex', '-1');
+      var cvdOn = readCvdPref();
+      var cvdBtn = button(cvdOn ? 'Colorblind palette: On' : 'Colorblind palette', 'btn-text', 'Toggle Okabe-Ito colorblind-safe palette');
+      cvdBtn.id = id + '-cvd-toggle';
+      cvdBtn.setAttribute('data-cvd-toggle', '1');
+      cvdBtn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+      var applyCvdPalette = function (on) {
+        cvdOn = !!on;
+        if (doc && doc.documentElement) {
+          if (cvdOn) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+          else doc.documentElement.removeAttribute('data-cvd-palette');
+        }
+        cvdBtn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+        cvdBtn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+      };
+      var toggleCvdPalette = function () {
+        applyCvdPalette(!cvdOn);
+        writeCvdPref(cvdOn);
+        announce(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+      };
+      cvdBtn.addEventListener('click', toggleCvdPalette);
+      applyCvdPalette(cvdOn);
       var close = button(TEXT.close, 'btn-text', TEXT.close + ': ' + word);
       close.addEventListener('click', function () { if (typeof opts.onClose === 'function') opts.onClose(); });
+      var onDocKeydown = function (e) {
+        if (state.gone || !e || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        if ((e.key === 'c' || e.key === 'C') && !isEditableTarget(e.target)) {
+          e.preventDefault();
+          toggleCvdPalette();
+        }
+      };
+      if (doc && typeof doc.addEventListener === 'function') doc.addEventListener('keydown', onDocKeydown);
+      panel.addEventListener('keydown', function (e) {
+        if (!e || e.key !== 'Escape' || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (state.editing) return;
+        e.preventDefault();
+        if (state.rec && (state.rec.stage === 'recording' || state.rec.stage === 'asking')) {
+          endRecording();
+          said(clipPart, '');
+          drawClip('record');
+          announce('Stopped recording.');
+        } else if (typeof opts.onClose === 'function') {
+          announce('Closed word panel for ' + word + '.');
+          opts.onClose();
+        }
+      });
       head.appendChild(title);
       head.appendChild(close);
+      head.appendChild(cvdBtn);
       panel.appendChild(head);
+      ensureSrStatus();
       var notKeeping = el('p', 'wp-warn', TEXT.notKeeping);
       notKeeping.hidden = true;
       panel.appendChild(notKeeping);
@@ -469,7 +580,11 @@
         if (!state.rec) drawClip();
         drawPicture();
       });
-      var said = function (where, text) { where.said.textContent = ''; where.said.textContent = text || ''; };
+      var said = function (where, text) {
+        where.said.textContent = '';
+        where.said.textContent = text || '';
+        if (text) announce(text);
+      };
       var put = function (patch, where, done) {
         if (!store) { if (!state.gone) said(where, TEXT.notKeeping); return Promise.resolve(null); }
         return store.put(word, patch).then(function (entry) {
@@ -499,6 +614,8 @@
               var item = el('li');
               item.appendChild(el('span', 'wp-letters', chunk.text));
               var mineSounds = sounds.slice(chunk.start, chunk.start + (chunk.size === 2 ? 2 : 1));
+              var cueInfo = phonemePatternCue(mineSounds[0]);
+              item.setAttribute('data-wp-pattern-cue', cueInfo.kind);
               var sound = el('span', 'wp-sound');
               sound.appendChild(el('span', 'sr-only', 'sound '));
               sound.appendChild(doc.createTextNode(mineSounds.map(soundName).join(' + ')));
@@ -743,6 +860,7 @@
             writeLabelMode('ipa');
             drawPicks();
             drawBank();
+            announce('Sound label style: IPA.');
           });
           var lettersBtn = el('button', '', TEXT.bankLetters);
           lettersBtn.type = 'button';
@@ -753,6 +871,16 @@
             writeLabelMode('letters');
             drawPicks();
             drawBank();
+            announce('Sound label style: letters.');
+          });
+          modeGroup.addEventListener('keydown', function (ev) {
+            if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+            var btns = modeGroup.querySelectorAll('button');
+            var cur = Array.prototype.indexOf.call(btns, doc.activeElement);
+            if (cur < 0 || !btns.length) return;
+            ev.preventDefault();
+            var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+            if (btns[nextIdx] && typeof btns[nextIdx].focus === 'function') btns[nextIdx].focus();
           });
           modeGroup.appendChild(ipaBtn);
           modeGroup.appendChild(lettersBtn);
@@ -868,8 +996,10 @@
             var spokenName = soundName(labelNow);
 
             var item = el('li', 'wp-chip');
+            var chipCue = phonemePatternCue(labelNow);
             item.setAttribute('aria-label', spokenName + ', ' + fmt(TEXT.soundN, { n: index + 1 }) + ' of ' + list.length);
             item.setAttribute('data-sound', labelNow);
+            item.setAttribute('data-wp-pattern-cue', chipCue.kind);
             item.setAttribute('draggable', 'true');
             item.title = guide ? guide.label + ' (' + guide.ipa + ') — ' + guide.examples : describe(labelNow);
             item.addEventListener('dragstart', function (event) {
@@ -923,6 +1053,9 @@
             var lbl = el('span', 'wp-chip-label');
             lbl.appendChild(el('span', 'wp-chip-lead', lead));
             lbl.appendChild(el('span', 'wp-chip-sub', caption));
+            var cueBadge = el('span', 'wp-pattern-cue', '[' + chipCue.tag + ']');
+            cueBadge.setAttribute('aria-hidden', 'true');
+            lbl.appendChild(cueBadge);
             item.appendChild(lbl);
 
             var left = el('button', 'wp-chip-btn', '◀');
@@ -983,11 +1116,22 @@
           }
         };
 
+        toolsRow.addEventListener('keydown', function (ev) {
+          if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+          var btns = Array.prototype.filter.call(toolsRow.querySelectorAll('button'), function (b) { return !b.hidden && !b.disabled; });
+          var cur = btns.indexOf(doc.activeElement);
+          if (cur < 0 || !btns.length) return;
+          ev.preventDefault();
+          var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+          if (btns[nextIdx] && typeof btns[nextIdx].focus === 'function') btns[nextIdx].focus();
+        });
         addToggle.addEventListener('click', function () {
           bankOpen = !bankOpen;
           addToggle.setAttribute('aria-expanded', String(bankOpen));
           addToggle.textContent = bankOpen ? TEXT.hideBank : TEXT.addSound;
           drawBank();
+          if (bankOpen) scrollIntoViewRespectingMotion(bankBox, { behavior: 'smooth', block: 'nearest' });
+          announce(bankOpen ? 'Opened sound bank.' : 'Closed sound bank.');
         });
         input.addEventListener('input', function () { lettersTouched = true; problem.textContent = ''; });
         input.addEventListener('keydown', function (e) {
@@ -999,6 +1143,7 @@
         form.addEventListener('keydown', function (e) {
           if (e.key === 'Escape' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) {
             e.preventDefault();
+            e.stopPropagation();
             cancel.click();
           }
         });
@@ -1380,10 +1525,14 @@
           drawPicture();
         },
         busy: function () { return state.editing || !!state.rec; },
-        focus: function () { title.focus(); },
+        focus: function () {
+          title.focus();
+          scrollIntoViewRespectingMotion(panel, { behavior: 'smooth', block: 'nearest' });
+        },
         destroy: function () {
           state.gone = true;
           if (root && typeof root.removeEventListener === 'function') root.removeEventListener('pagehide', onPageHide);
+          if (doc && typeof doc.removeEventListener === 'function') doc.removeEventListener('keydown', onDocKeydown);
           stopSequence();
           stopAudio();
           endRecording();

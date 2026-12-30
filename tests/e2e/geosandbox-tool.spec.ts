@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { bootAlloFlow } from './helpers';
+import { bootAlloFlow, openStemLab } from './helpers';
 
 // Smoke test for 3D Geometry Sandbox v2.
 // Covers the new HandWaver-inspired dimensional stretch mode,
@@ -29,10 +29,7 @@ test.describe('3D Geometry Sandbox v2', () => {
 
     await bootAlloFlow(page, 'learning');
 
-    const stemLabBtn = page.locator('button').filter({ hasText: /STEM Lab.*interactive math/i }).first();
-    await stemLabBtn.waitFor({ state: 'visible', timeout: 30000 });
-    await page.waitForTimeout(2000);
-    await stemLabBtn.click({ force: true });
+    await openStemLab(page);
 
     await page.waitForFunction(() => !!(window as any).StemLab?._registry, null, { timeout: 30000 });
     await page.waitForTimeout(2000);
@@ -55,39 +52,44 @@ test.describe('3D Geometry Sandbox v2', () => {
     await stretchModeBtn.click({ force: true });
     await page.waitForTimeout(500);
 
-    // Verify the dimensional stretch panel appears
-    await expect(page.locator('text=Dimensional Stretch Builder')).toBeVisible();
+    // Verify the dimensional stretch builder workspace appears in the Build tab
+    await expect(page.locator('.geo-stretch-builder')).toBeVisible();
 
     // Place a point
-    const placePointBtn = page.locator('button').filter({ hasText: /Place point at origin/i });
+    const placePointBtn = page.locator('button[aria-label="Add a point at origin"]');
     await placePointBtn.click({ force: true });
     await page.waitForTimeout(300);
 
-    // Verify the construction list shows the new point
-    await expect(page.locator('text=/Construction \\(1 objects?\\)/')).toBeVisible();
+    // Verify the scene objects list shows the new point
+    const sceneListCount = page.locator('#geo-object-list .geo-section-heading span');
+    await expect(sceneListCount).toHaveText('1');
 
     // Perform stretch: point → segment
-    const stretchBtn = page.locator('button[aria-label*="Stretch"]').first();
+    const stretchBtn = page.locator('button[aria-label*="Stretch point"]');
     await stretchBtn.click({ force: true });
     await page.waitForTimeout(300);
 
     // Now should have 2 objects
-    await expect(page.locator('text=/Construction \\(2 objects?\\)/')).toBeVisible();
+    await expect(sceneListCount).toHaveText('2');
 
     // Undo
     const undoBtn = page.locator('button[aria-label="Undo last stretch"]');
     await undoBtn.click({ force: true });
     await page.waitForTimeout(300);
+    await expect(sceneListCount).toHaveText('1');
 
-    // Test unit selector
+    // Test unit selector in the Settings workspace tab
+    await page.locator('#geo-panel-tab-settings').click({ force: true });
     const unitSelect = page.locator('select[aria-label="Real-world unit"]');
+    await expect(unitSelect).toBeVisible();
     await unitSelect.selectOption('cm');
     await page.waitForTimeout(200);
 
-    // Switch back to single shape mode
+    // Switch back to single shape mode and Build panel
     await singleModeBtn.click({ force: true });
+    await page.locator('#geo-panel-tab-build').click({ force: true });
     await page.waitForTimeout(300);
-    await expect(page.locator('text=Shapes')).toBeVisible();
+    await expect(page.locator('#geo-panel-build').getByText(/^Shapes$/i).first()).toBeVisible();
 
     // Verify no critical page errors
     expect(pageErrors).toHaveLength(0);

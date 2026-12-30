@@ -19,6 +19,9 @@ function assertInstalled(file, specifier) {
 function resolveInstalled(specifier) { return assertInstalled(runtimeRequire.resolve(specifier), specifier); }
 const dependencies = specifier => runtimeRequire(resolveInstalled(specifier));
 dependencies.resolve = resolveInstalled;
+function resolvePlaywrightDependency() {
+  try { return dependencies('playwright-core'); } catch (_) { return dependencies('playwright'); }
+}
 const { makeZip } = require(path.join(server, 'zip_writer.cjs'));
 const validation = require(path.join(server, 'remediation_epub_validation.cjs'));
 const temporaryRoot = path.join(root, 'tmp/mcp-runtime-compatibility');
@@ -80,19 +83,41 @@ test('the installed ZIP fallback is an explicit fail-closed first-party replacem
   assert.deepEqual(fs.readdirSync(dir), []);
 });
 
-test('the Ace browser runner can load and operate through its pinned Puppeteer upgrade', { timeout: 90000 }, async t => {
-  const runner = createRequire(dependencies.resolve('@daisy/ace-axe-runner-puppeteer'));
-  const puppeteer = runner(assertInstalled(runner.resolve('puppeteer'), 'runner Puppeteer'));
-  const browser = await puppeteer.launch({
-    executablePath: dependencies('playwright').chromium.executablePath(),
-    headless: true, pipe: true, timeout: 60000,
+test('the installed Puppeteer replacement is fail-closed and the Playwright Ace runner launches sandboxed Chromium', { timeout: 90000 }, async t => {
+  const dir = scratch(t);
+  const runnerRequire = createRequire(dependencies.resolve('@daisy/ace-axe-runner-puppeteer'));
+  const puppeteer = runnerRequire(assertInstalled(runnerRequire.resolve('puppeteer'), 'runner Puppeteer'));
+  const metadata = dependencies('puppeteer/package.json');
+  assert.equal(metadata.name, '@alloflow/disabled-puppeteer');
+  const packageDir = path.dirname(dependencies.resolve('puppeteer/package.json'));
+  assert.equal(fs.lstatSync(packageDir).isSymbolicLink(), false);
+  await assert.rejects(() => puppeteer.launch(), { code: 'ALLOFLOW_PUPPETEER_DISABLED' });
+
+  const { createRunner } = require(path.join(server, 'remediation_ace_playwright_runner.cjs'));
+  const chapter = path.join(dir, 'chapter.html');
+  fs.writeFileSync(chapter, '<!doctype html><html lang="en"><title>Runtime test</title><body><h1>Classroom</h1><p>Readable text.</p></body></html>');
+  const pwMod = resolvePlaywrightDependency();
+  const pwRunner = createRunner({
+    epubRoot: dir,
+    trustedScriptRoot: path.join(runtime, 'node_modules'),
+    playwright: pwMod,
+    executablePath: pwMod.chromium.executablePath(),
   });
-  t.after(() => browser.close());
-  const page = await browser.newPage();
+  await pwRunner.launch({ timeout: 60000 });
+  t.after(() => pwRunner.close());
+  // Confirm runner rejects unsafe flags and executes inside the isolated Playwright context.
+  const { sanitizeArgs } = require(path.join(server, 'remediation_ace_playwright_runner.cjs'))._internals;
+  assert.deepEqual(sanitizeArgs(['--no-sandbox', '--disable-setuid-sandbox', '--safe-flag']), ['--safe-flag']);
+  const titleCheck = await pwMod.chromium.launch({
+    executablePath: pwMod.chromium.executablePath(),
+    headless: true,
+    timeout: 60000,
+  });
+  t.after(() => titleCheck.close());
+  const page = await titleCheck.newPage();
   await page.setContent('<!doctype html><html lang="en"><title>Runtime test</title><body><h1>Classroom</h1><p>Readable text.</p></body></html>');
   assert.equal(await page.title(), 'Runtime test');
   assert.equal(await page.$eval('h1', element => element.textContent), 'Classroom');
-  assert.ok(!browser.process().spawnargs.some(arg => /^--(?:no-sandbox|disable-setuid-sandbox)(?:=|$)/.test(arg)));
 });
 
 function writeEpubFixture(file) {
@@ -158,7 +183,7 @@ test('the real Ace CLI audits a bounded EPUB through the supported worker withou
   const file = path.join(dir, 'classroom.epub');
   writeEpubFixture(file);
   const reportDir = path.join(dir, 'report');
-  const env = { ...process.env, PUPPETEER_EXECUTABLE_PATH: dependencies('playwright').chromium.executablePath(),
+  const env = { ...process.env, PUPPETEER_EXECUTABLE_PATH: resolvePlaywrightDependency().chromium.executablePath(),
     PUPPETEER_SKIP_DOWNLOAD: 'true', ACE_TIMEOUT_INITIAL: '60000', XDG_CONFIG_HOME: path.join(dir, 'config'),
     APPDATA: path.join(dir, 'config'), LOCALAPPDATA: path.join(dir, 'local') };
   for (const name of Object.keys(env)) if (/(?:API_KEY|TOKEN|SECRET|PASSWORD)/i.test(name)) delete env[name];

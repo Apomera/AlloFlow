@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium } from 'playwright';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const root = process.cwd();
 const FILE = process.env.RATIOS_DEEP_FILE || 'stem_lab/stem_tool_ratios.js';
@@ -16,17 +17,17 @@ const reactDomUmd = fs.readFileSync(path.join(MOD, 'react-dom/umd/react-dom.prod
 const cssDirectory = path.join(root, 'app/static/css');
 const appCss = fs.readFileSync(path.join(cssDirectory, fs.readdirSync(cssDirectory).find((f) => /^main\.[a-z0-9]+\.css$/i.test(f))), 'utf8');
 const moduleSrc = fs.readFileSync(path.join(root, 'stem_lab/stem_lab_module.js'), 'utf8');
-const a0 = moduleSrc.indexOf('window.AlloModules.StemLab = function StemLabModal(props) {');
-const setters = [...new Set([...moduleSrc.slice(a0, moduleSrc.indexOf('} = props;', a0)).matchAll(/^\s+(set\w+),?$/gm)].map((m) => m[1]))];
+const a0 = indexOfOrThrow(moduleSrc, 'window.AlloModules.StemLab = function StemLabModal(props) {');
+const setters = [...new Set([...moduleSrc.slice(a0, indexOfOrThrow(moduleSrc, '} = props;', { from: a0 })).matchAll(/^\s+(set\w+),?$/gm)].map((m) => m[1]))];
 
 const MIX = { labView: 'missions', showGrade6Missions: true, missionTab: 'mixture' };
 const TAPES = [
-  ['the explorer tape', { mode: 'ratioTable', ratioA: 12, ratioB: 18, ratioFactor: 2 }, '[data-ratio-tape="ratio-tape-explorer"] svg', '7th Grade'],
-  ['the explorer tape, 24 units a bar', { mode: 'ratioTable', ratioA: 24, ratioB: 23, ratioFactor: 1 }, '[data-ratio-tape="ratio-tape-explorer"] svg', '7th Grade'],
-  ['the tape a student builds', {}, '[data-ratio-tape-builder] [data-ratio-tape] svg', '5th Grade'],
-  ['the mixture tapes', { ...MIX, missions: { mixture: { seed: 5 } } }, '[data-ratio-mix-tapes] svg', '7th Grade'],
-  ['the mixture shares', { ...MIX, missions: { mixture: { seed: 5, solved: { compare: true } } } }, '[data-ratio-mix-tapes] svg', '7th Grade'],
-  ['the percent tape', { mode: 'percent' }, '[data-percent-tape] svg', '7th Grade'],
+  ['the explorer tape', { mode: 'ratioTable', ratioA: 12, ratioB: 18, ratioFactor: 2 }, '[data-ratio-tape="ratio-tape-explorer"] svg[role="img"]', '7th Grade'],
+  ['the explorer tape, 24 units a bar', { mode: 'ratioTable', ratioA: 24, ratioB: 23, ratioFactor: 1 }, '[data-ratio-tape="ratio-tape-explorer"] svg[role="img"]', '7th Grade'],
+  ['the tape a student builds', {}, '[data-ratio-tape-builder] [data-ratio-tape] svg[role="img"]', '5th Grade'],
+  ['the mixture tapes', { ...MIX, missions: { mixture: { seed: 5 } } }, '[data-ratio-mix-tapes] svg[role="img"]', '7th Grade'],
+  ['the mixture shares', { ...MIX, missions: { mixture: { seed: 5, solved: { compare: true } } } }, '[data-ratio-mix-tapes] svg[role="img"]', '7th Grade'],
+  ['the percent tape', { mode: 'percent' }, '[data-percent-tape] svg[role="img"]', '7th Grade'],
 ];
 
 let browser;

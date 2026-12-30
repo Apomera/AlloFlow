@@ -78,7 +78,7 @@ describe('belt map: no animal moved, resized, renamed, dimmed or marked', () => 
       const group = map.querySelector(sel).parentElement;
       const kids = [...map.children];
       // Nothing but the metre band comes after the animals, and it sits below the floor.
-      const after = kids.slice(kids.indexOf(group) + 1);
+      const after = kids.slice(kids.indexOf(group) + 1); // allow-raw-slice: array indexOf of DOM children
       after.forEach((n) => { if (n.tagName === 'rect') expect(+n.getAttribute('y')).toBeGreaterThanOrEqual(208); else expect(n.tagName).toBe('text'); });
       expect(group.getAttribute('opacity')).toBe(null);
       [...group.children].forEach((g) => { expect(g.getAttribute('opacity')).toBe(null); expect(g.getAttribute('filter')).toBe(null); expect(g.getAttribute('style')).toBe(null); });

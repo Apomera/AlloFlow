@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 // Student AI off (owner decision 2026-11-04): Word Sounds plays prepared clips
 // first, then an on-device voice already installed (callTTS), then the browser
@@ -7,10 +8,7 @@ import { readFileSync } from 'node:fs';
 // synthesized, and the cloud callTTS leg is skipped for these learners.
 const source = readFileSync(process.env.WS_STUDENT_VOICE_MODULE || 'word_sounds_module.js', 'utf8').replace(/\r\n/g, '\n');
 function between(startMarker, endMarker) {
-  const start = source.indexOf(startMarker);
-  const end = source.indexOf(endMarker, start + startMarker.length);
-  if (start < 0 || end < 0) throw new Error('Missing production boundary: ' + startMarker);
-  return source.slice(start, end);
+  return sliceBetween(source, startMarker, endMarker, { file: 'word_sounds_module.js' });
 }
 const helpers = () => new Function(between('  function wsStudentDeviceVoiceOnly() {', '  function wsAnnounce(message) {')
   + '\nreturn { wsStudentDeviceVoiceOnly, wsSpeakDeviceVoice };')();

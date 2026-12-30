@@ -1100,6 +1100,14 @@
     "studio_tagline": "Place-value models, visual strategies, estimation & mistake analysis",
     "telemetry_solved": "{n} solved",
     "telemetry_ops": "{n}/4 ops",
-    "telemetry_errors": "{n} errors fixed"
+    "telemetry_errors": "{n} errors fixed",
+    "study_2d": "2D mat",
+    "study_3d": "3D base-ten blocks",
+    "study_compare": "Compare",
+    "study_views": "Base-ten block views",
+    "study_leg_a": "First number",
+    "study_leg_b": "Second number",
+    "study_leg_new": "Made by a trade",
+    "study_leg_mark": "Next move"
   }
 }

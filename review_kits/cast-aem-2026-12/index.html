@@ -1,10 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:;">
+  <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none';">
 <title>AlloFlow Accessibility Preview — CAST National AEM Center Peer Review (3 Public Documents)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -83,31 +82,47 @@
     header.hero h1, header.hero p, .hero-kicker { color: #0b2545; }
     .doc-card, .arch-card, .step-card, .notice, .kpi { break-inside: avoid; box-shadow: none; }
   }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible { outline: 3px solid Highlight; } }
+</style>
+<style>/* wave4-print-exec */
+@media print {
+  @page { size: Letter; margin: 0.55in; }
+  .hero-actions, .filter-bar, .copy-link-btn, .skip-nav, .skip-link { display: none !important; }
+  body { background: #ffffff !important; color: #000000 !important; font-size: 10pt; }
+  header, .hero { background: #ffffff !important; color: #000000 !important; border-bottom: 2px solid #000000 !important; }
+  .card, .doc-card, tr { break-inside: avoid; page-break-inside: avoid; }
+  thead { display: table-row-group; }
+  a { color: #000000 !important; }
+}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#main-content">Skip to main content</a></nav>
 
 <header class="hero">
   <div class="inner">
-    <p class="hero-kicker">Prepared for CAST National AEM Center · UDL & AEM Peer-Review Preview · Dec 2026</p>
+    <p class="hero-kicker">Prepared for CAST National AEM Center · UDL &amp; AEM Peer-Review Preview · Dec 2026</p>
     <h1>AlloFlow Accessibility Preview: CAST ERIC Brief &amp; Peer-Review Set (3 Documents)</h1>
-    <p>One-click browser peer-review preview featuring CAST&rsquo;s own publicly posted ERIC brief (<strong>ED601771: Building on a Firm Foundation</strong>), alongside a multi-column federal classroom resource (<strong>USGS Fact Sheet 2015&ndash;3046</strong>) and Maine DOE&rsquo;s <strong>Multilingual Learners with Disabilities Policy Flyer</strong>. Every document achieves <strong>0 failed veraPDF PDF/UA-2 checks</strong>, 100% source text recall, 0 px mobile reflow overflow at 320 px, and arrives intentionally unsigned for human review.</p>
+    <p>One-click browser peer-review preview featuring CAST’s own publicly posted ERIC brief (<strong>ED601771: Building on a Firm Foundation</strong>), alongside a multi-column federal classroom resource (<strong>USGS Fact Sheet 2015–3046</strong>) and Maine DOE’s <strong>Multilingual Learners with Disabilities Policy Flyer</strong>. Every document achieves <strong>0 failed veraPDF PDF/UA-2 checks</strong>, 100% source text recall, 0 px mobile reflow overflow at 320 px, and arrives intentionally unsigned for human review.</p>
     <div class="hero-actions">
       <a class="btn hero-btn" href="#documents">1. Remediated Documents (3)</a>
       <a class="btn hero-btn-ghost" href="#how-to-inspect">2. How to Inspect &amp; Verify</a>
+    
+      <a class="btn hero-btn-ghost" href="BEFORE_AFTER_DEMO.html">Side-by-Side &amp; Screen-Reader Viewer</a>
+      <a class="btn hero-btn-ghost" href="REQUEST_ACCESSIBLE_COPY.html">Request Accessible Copy (28 CFR § 35.160)</a>
     </div>
   </div>
 </header>
 
 <main id="main-content">
   <div class="notice">
-    <strong>Honest Verification Scope, Local Privacy &amp; Unsigned Review Policy:</strong> Every file in this preview is a 100% publicly posted document &mdash; zero student records, IEPs, or confidential internal files. AlloFlow is free open-source software (AGPL-3.0) that runs completely locally with zero cloud servers, zero logins, and zero institutional data egress. Every deliverable arrives intentionally <strong>unsigned</strong>. Automated checks (<strong>veraPDF 1.30.2</strong> PDF/UA-2 &amp; PDF/UA-1, <strong>axe-core</strong>, <strong>IBM Equal Access</strong>) plus semantic review and page-by-page visual QA check machine-verifiable structure and layout only &mdash; they never replace human review and do not constitute formal legal WCAG 2.2 AA or ADA Title II conformance certification.
+    <strong>Honest Verification Scope, Local Privacy &amp; Unsigned Review Policy:</strong> Every file in this preview is a 100% publicly posted document — zero student records, IEPs, or confidential internal files. AlloFlow is free open-source software (AGPL-3.0) that runs completely locally with zero cloud servers, zero logins, and zero institutional data egress. Every deliverable arrives intentionally <strong>unsigned</strong>. Automated checks (<strong>veraPDF 1.30.2</strong> PDF/UA-2 &amp; PDF/UA-1, <strong>axe-core</strong>, <strong>IBM Equal Access</strong>) plus semantic review and page-by-page visual QA check machine-verifiable structure and layout only — they never replace human review and do not constitute formal legal WCAG 2.2 AA or ADA Title II conformance certification.
   </div>
 
   <div class="kpi-row" aria-label="Preview verification highlights">
     <div class="kpi">
-      <div class="kpi-val">65 &rarr; 0 Failed</div>
+      <div class="kpi-val">65 → 0 Failed</div>
       <div class="kpi-lbl">Baseline veraPDF PDF/UA-2 failures eliminated across all 3 documents (69,283 checks passed)</div>
     </div>
     <div class="kpi">
@@ -115,7 +130,7 @@
       <div class="kpi-lbl">Full source text preserved across CAST ED601771, USGS Fact Sheet, and Maine DOE Flyer</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">92&ndash;96 / 100</div>
+      <div class="kpi-val">92–96 / 100</div>
       <div class="kpi-lbl">Verified WCAG 2.2 AA HTML with 0 axe violations and 0 px horizontal overflow @ 320 px</div>
     </div>
     <div class="kpi">
@@ -128,65 +143,86 @@
     <h2 id="documents-heading">1. 3 UDL &amp; AEM Peer-Review Documents</h2>
     <p>Compare each untouched original PDF against its clean-rebuild PDF/UA-2 (plus optional original-layout PDF/UA-1 on CAST and USGS), responsive WCAG 2.2 AA web HTML, unsigned review copy, and plain-English Accessibility Check Report.</p>
     <div class="primary-grid">
-      <article class="doc-card">
+      <article class="doc-card" id="doc-01-cast-aem-ed601771-udl-firm-foundation">
         <div class="badge-row"><span class="badge">Doc 1 · CAST Education Policy Brief</span><span class="badge interactive">100% Recall · 94/100</span></div>
-        <h3>CAST AEM / ERIC ED601771 &mdash; Building on a Firm Foundation</h3>
-        <p class="doc-meta">6 pp &rarr; 6 pp PDF/UA-2 (6 pp PDF/UA-1) · Score 94/100 · 1,513/1,513 Tokens (100%) · AI 100 · axe 100 (0 px @ 320 px)</p>
+        <h3>CAST AEM / ERIC ED601771 — Building on a Firm Foundation</h3>
+        <p class="doc-meta">6 pp → 6 pp PDF/UA-2 (6 pp PDF/UA-1) · Score 94/100 · 1,513/1,513 Tokens (100%) · AI 100 · axe 100 (0 px @ 320 px)</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>27 failed checks (6 rules)</strong></div>
-          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (40,056 passed)</strong></div>
         </div>
-        <p class="doc-summary">Replaced 7 fragmented <code>&lt;H1&gt;</code> tags with clean <code>H1 &rarr; H2 &rarr; H3</code> hierarchy, tagged all 5/5 figures including the Page 1 AEM banner logo, removed duplicate adjacent captions and overlapping links, upgraded Figure 2&rsquo;s 9-domain chart table to scoped <code>&lt;th scope="row"&gt;</code> headers, and balanced all 6 pages with zero reading-order backtracks.</p>
+        <p class="doc-summary">Replaced 7 fragmented <code>&lt;H1&gt;</code> tags with clean <code>H1 → H2 → H3</code> hierarchy, tagged all 5/5 figures including the Page 1 AEM banner logo, removed duplicate adjacent captions and overlapping links, upgraded Figure 2’s 9-domain chart table to scoped <code>&lt;th scope="row"&gt;</code> headers, and balanced all 6 pages with zero reading-order backtracks.</p>
         <p class="mode-note"><strong>Optional Original-Layout PDF/UA-1 Included:</strong> <code>02b_REMEDIATED_original_layout_PDF_UA1.pdf</code> passes veraPDF PDF/UA-1 (<strong>24,319 passed / 0 failed</strong>) on the original 6-page canvas for side-by-side comparison.</p>
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; CAST AEM ERIC ED601771</span></a>
-          <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2 (Primary)<span class="sr-only"> &mdash; CAST AEM ERIC ED601771</span></a>
-          <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/02b_REMEDIATED_original_layout_PDF_UA1.pdf">PDF/UA-1 (Original Layout)<span class="sr-only"> &mdash; CAST AEM ERIC ED601771</span></a>
-          <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> &mdash; CAST AEM ERIC ED601771</span></a>
-          <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/03_REMEDIATED_accessible.html">Accessible Web HTML<span class="sr-only"> &mdash; CAST AEM ERIC ED601771</span></a>
-          <a class="btn accent" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/04_INTERACTIVE_REVIEW_COPY.html">Unsigned Review Copy<span class="sr-only"> &mdash; CAST AEM ERIC ED601771</span></a>
+          <a class="btn primary" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — CAST AEM ERIC ED601771</span></a>
+        <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
+        <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
+        <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
+        <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
+        <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
+        <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=01_cast_aem_ED601771_udl_firm_foundation">Side-by-Side<span class="sr-only"> — CAST AEM / ERIC ED601771: Building on a Firm Foundation (UDL Intensive Support Brief)</span></a>
+          <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2 (Primary)<span class="sr-only"> — CAST AEM ERIC ED601771</span></a>
+          <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/02b_REMEDIATED_original_layout_PDF_UA1.pdf">PDF/UA-1 (Original Layout)<span class="sr-only"> — CAST AEM ERIC ED601771</span></a>
+          <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — CAST AEM ERIC ED601771</span></a>
+          <a class="btn" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/03_REMEDIATED_accessible.html">Accessible Web HTML<span class="sr-only"> — CAST AEM ERIC ED601771</span></a>
+          <a class="btn accent" href="remediated_documents/01_cast_aem_ED601771_udl_firm_foundation/04_INTERACTIVE_REVIEW_COPY.html">Unsigned Review Copy<span class="sr-only"> — CAST AEM ERIC ED601771</span></a>
         </div>
       </article>
 
-      <article class="doc-card">
+      <article class="doc-card" id="doc-02-usgs-fs2015-3046-eros-classroom">
         <div class="badge-row"><span class="badge">Doc 2 · Multi-Column Classroom Fact Sheet · 96/100</span></div>
-        <h3>USGS Fact Sheet 2015&ndash;3046 &mdash; EROS Resources for the Classroom</h3>
-        <p class="doc-meta">2 pp &rarr; 4 pp PDF/UA-2 (2 pp PDF/UA-1) · Score 96/100 · 580/580 Tokens (100%) · AI 100 · axe 100 (0 px @ 320 px)</p>
+        <h3>USGS Fact Sheet 2015–3046 — EROS Resources for the Classroom</h3>
+        <p class="doc-meta">2 pp → 4 pp PDF/UA-2 (2 pp PDF/UA-1) · Score 96/100 · 580/580 Tokens (100%) · AI 100 · axe 100 (0 px @ 320 px)</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>18 failed checks (5 rules)</strong></div>
-          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (19,001 passed)</strong></div>
         </div>
-        <p class="doc-summary">Replaced 8 placeholder <code>"-"</code> alt texts and unmapped InDesign tags with clean <code>H1/H2</code> semantics and accurate descriptions for all 7/7 visuals, removed sensory &ldquo;bottom-right corner&rdquo; QR wording, and added clickable <code>tel:</code> and <code>mailto:</code> links.</p>
+        <p class="doc-summary">Replaced 8 placeholder <code>"-"</code> alt texts and unmapped InDesign tags with clean <code>H1/H2</code> semantics and accurate descriptions for all 7/7 visuals, removed sensory “bottom-right corner” QR wording, and added clickable <code>tel:</code> and <code>mailto:</code> links.</p>
         <p class="mode-note"><strong>Optional Original-Layout PDF/UA-1 Included:</strong> <code>02b_REMEDIATED_original_layout_PDF_UA1.pdf</code> passes veraPDF PDF/UA-1 (<strong>8,319 passed / 0 failed</strong>) on the original 2-page USGS canvas.</p>
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; USGS Fact Sheet 2015-3046</span></a>
-          <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2 (Primary)<span class="sr-only"> &mdash; USGS Fact Sheet 2015-3046</span></a>
-          <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/02b_REMEDIATED_original_layout_PDF_UA1.pdf">PDF/UA-1 (Original Layout)<span class="sr-only"> &mdash; USGS Fact Sheet 2015-3046</span></a>
-          <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> &mdash; USGS Fact Sheet 2015-3046</span></a>
-          <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/03_REMEDIATED_accessible.html">Accessible Web HTML<span class="sr-only"> &mdash; USGS Fact Sheet 2015-3046</span></a>
-          <a class="btn accent" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/04_INTERACTIVE_REVIEW_COPY.html">Unsigned Review Copy<span class="sr-only"> &mdash; USGS Fact Sheet 2015-3046</span></a>
+          <a class="btn primary" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — USGS Fact Sheet 2015-3046</span></a>
+        <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
+        <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
+        <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
+        <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
+        <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
+        <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=02_usgs_fs2015_3046_eros_classroom">Side-by-Side<span class="sr-only"> — USGS Fact Sheet 2015-3046: EROS Resources for the Classroom</span></a>
+          <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2 (Primary)<span class="sr-only"> — USGS Fact Sheet 2015-3046</span></a>
+          <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/02b_REMEDIATED_original_layout_PDF_UA1.pdf">PDF/UA-1 (Original Layout)<span class="sr-only"> — USGS Fact Sheet 2015-3046</span></a>
+          <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — USGS Fact Sheet 2015-3046</span></a>
+          <a class="btn" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/03_REMEDIATED_accessible.html">Accessible Web HTML<span class="sr-only"> — USGS Fact Sheet 2015-3046</span></a>
+          <a class="btn accent" href="remediated_documents/02_usgs_fs2015_3046_eros_classroom/04_INTERACTIVE_REVIEW_COPY.html">Unsigned Review Copy<span class="sr-only"> — USGS Fact Sheet 2015-3046</span></a>
         </div>
       </article>
 
-      <article class="doc-card">
+      <article class="doc-card" id="doc-03-mainedoe-mls-disabilities-flyer">
         <div class="badge-row"><span class="badge">Doc 3 · State Education Policy Flyer · 92/100</span></div>
-        <h3>Maine DOE &mdash; Serving Multilingual Learners with Disabilities Policy Flyer (2026)</h3>
-        <p class="doc-meta">1 pp &rarr; 1 pp PDF/UA-2 · Score 92/100 · 100% Token Recall · 78% Smaller File · axe 100 (0 px @ 320 px)</p>
+        <h3>Maine DOE — Serving Multilingual Learners with Disabilities Policy Flyer (2026)</h3>
+        <p class="doc-meta">1 pp → 1 pp PDF/UA-2 · Score 92/100 · 100% Token Recall · 78% Smaller File · axe 100 (0 px @ 320 px)</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>20 failed checks</strong></div>
-          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (10,226 passed)</strong></div>
         </div>
-        <p class="doc-summary">Demonstrates K&ndash;12 state-agency UDL/AEM workflow on a live 2026 Maine DOE multilingual-learner flyer: 78% smaller tagged PDF/UA-2, 100% source text recall, clean heading structure, verified image descriptions, and responsive HTML companion.</p>
+        <p class="doc-summary">Demonstrates K–12 state-agency UDL/AEM workflow on a live 2026 Maine DOE multilingual-learner flyer: 78% smaller tagged PDF/UA-2, 100% source text recall, clean heading structure, verified image descriptions, and responsive HTML companion.</p>
         
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; Maine DOE MLs with Disabilities Flyer</span></a>
-          <a class="btn" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> &mdash; Maine DOE MLs with Disabilities Flyer</span></a>
-          <a class="btn" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/01_ORIGINAL_Maine-DOE-Serving-MLs-with-Disabilities-Flyer-2026.pdf">Original PDF<span class="sr-only"> &mdash; Maine DOE MLs with Disabilities Flyer</span></a>
-          <a class="btn" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; Maine DOE MLs with Disabilities Flyer</span></a>
-          <a class="btn accent" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; Maine DOE MLs with Disabilities Flyer</span></a>
+          <a class="btn primary" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — Maine DOE MLs with Disabilities Flyer</span></a>
+        <a class="btn" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/06_LARGE_PRINT_18PT.html">Large Print 18pt<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+        <a class="btn" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/07_BEFORE_AFTER_TRANSCRIPT.html">SR Transcript<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+        <a class="btn" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/08_BRAILLE_GRADE1.brf" download="">Braille (.brf)<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+        <a class="btn" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/09_MARKDOWN.md" download="">Markdown<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+        <a class="btn" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/10_EBOOK_EPUB3.epub" download="">EPUB 3<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+        <a class="btn" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/11_WORD_EDITION.docx" download="">Word (.docx)<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+        <a class="btn" href="BEFORE_AFTER_DEMO.html?doc=03_mainedoe_mls_disabilities_flyer">Side-by-Side<span class="sr-only"> — Maine DOE — Serving Multilingual Learners with Disabilities: Policy &amp; Resource Guidance Flyer (March 2026)</span></a>
+          <a class="btn" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> — Maine DOE MLs with Disabilities Flyer</span></a>
+          <a class="btn" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/01_ORIGINAL_Maine-DOE-Serving-MLs-with-Disabilities-Flyer-2026.pdf">Original PDF<span class="sr-only"> — Maine DOE MLs with Disabilities Flyer</span></a>
+          <a class="btn" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> — Maine DOE MLs with Disabilities Flyer</span></a>
+          <a class="btn accent" href="remediated_documents/03_mainedoe_mls_disabilities_flyer/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> — Maine DOE MLs with Disabilities Flyer</span></a>
         </div>
       </article>
     </div>
@@ -207,7 +243,7 @@
       </div>
       <div class="step-card">
         <h3>Step 3: Review the Unsigned Human Review Copy</h3>
-        <p>Open <strong>Unsigned Review Copy</strong> to walk through flagged headings, tables, links, or image descriptions and optionally save a clean reviewed copy bound to a SHA-256 digest &mdash; 100% locally in your browser.</p>
+        <p>Open <strong>Unsigned Review Copy</strong> to walk through flagged headings, tables, links, or image descriptions and optionally save a clean reviewed copy bound to a SHA-256 digest — 100% locally in your browser.</p>
       </div>
     </div>
 
@@ -226,7 +262,7 @@
       </div>
       <div class="arch-card">
         <h3>Human-in-the-Loop Sign-Off</h3>
-        <p>Automated checkers verify roughly 30&ndash;50% of accessibility criteria. Every AlloFlow package arrives unsigned so a human editor or accessibility specialist owns final accuracy and sign-off.</p>
+        <p>Automated checkers verify roughly 30–50% of accessibility criteria. Every AlloFlow package arrives unsigned so a human editor or accessibility specialist owns final accuracy and sign-off.</p>
       </div>
     </div>
   </section>
@@ -234,9 +270,10 @@
 
 <footer>
   <div class="inner">
-    <p><strong>AlloFlow UDL &amp; AEM Peer-Review Preview for CAST National AEM Center (3 Public Documents)</strong> &middot; Prepared December 2026 by Aaron Pomeranz, PsyD (AlloFlow, open-source AGPL-3.0) &middot; Strict zero-JS dashboard (<code>script-src 'none'</code>) &middot; Zero JSON files.</p>
+    <p><strong>AlloFlow UDL &amp; AEM Peer-Review Preview for CAST National AEM Center (3 Public Documents)</strong> · Prepared December 2026 by Aaron Pomeranz, PsyD (AlloFlow, open-source AGPL-3.0) · Strict zero-JS dashboard (<code>script-src 'none'</code>) · Zero JSON files.</p>
     <p><strong>Hosted Online or Local Folder:</strong> Both <code>index.html</code> and an identical <code>00_START_HERE.html</code> are included. All outputs are unsigned drafts prepared for practitioner inspection; automated validation verifies machine-checkable PDF/UA and WCAG 2.2 AA rules only and does not replace human review or constitute legal conformance certification.</p>
   </div>
 </footer>
-</body>
-</html>
+
+
+</body></html>

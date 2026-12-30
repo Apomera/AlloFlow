@@ -51,6 +51,15 @@ function LaunchPadView(props) {
   var reportLoadStatus = _reportLoad[0];
   var setReportLoadStatus = _reportLoad[1];
   var launchPadRef = React.useRef(null);
+  var pendingSkipMicFocusRef = React.useRef(false);
+  React.useEffect(function() {
+    if (!micBannerDismissed || !pendingSkipMicFocusRef.current) return;
+    pendingSkipMicFocusRef.current = false;
+    var disclosure = launchPadRef.current && launchPadRef.current.querySelector('.lp-voice-disclosure');
+    if (!disclosure) return;
+    var nextTarget = disclosure.querySelector('.lp-setup-panel button:not([disabled]), :scope > summary');
+    if (nextTarget && typeof nextTarget.focus === 'function') { try { nextTarget.focus(); } catch (_) {} }
+  }, [micBannerDismissed]);
   var mountedRef = React.useRef(true);
   var timersRef = React.useRef(new Set());
   var activeVoiceUnsubRef = React.useRef(null);
@@ -593,7 +602,7 @@ function LaunchPadView(props) {
       {lastDoor === door.key && <span className="lp-role-last" id={'launch-pad-' + door.key + '-last'}>{copy('roles.last_time', 'Last time')}</span>}
     </button>;
   }
-  var fullTitle = copy('launch_pad.full_title', 'Full AlloFlow');
+  var fullTitle = copy('launch_pad.full_title', 'Full Workspace');
   var fullDesc = copy('launch_pad.full_desc', 'Use the complete workspace with every tool available.');
   var guidedTitle = copy('launch_pad.guided_title', 'Guided Mode');
   var guidedDesc = copy('launch_pad.guided_desc', 'Follow a recommended path with step-by-step support.');
@@ -874,7 +883,13 @@ function LaunchPadView(props) {
     };
   }, []);
   React.useEffect(function() {
-    if (studentOpen && classCodeRef.current) classCodeRef.current.focus();
+    if (!studentOpen || !classCodeRef.current) return;
+    var field = classCodeRef.current;
+    var panel = field.closest('.lp-student-panel');
+    if (panel && panel.scrollIntoView) {
+      panel.scrollIntoView({ block: panel.offsetHeight > launchPadRef.current.clientHeight ? 'start' : 'nearest' });
+    }
+    field.focus();
   }, [studentOpen]);
   // Always show both names when they differ, matching the header picker. The
   // separator avoids nested parentheses for regional language variants.
@@ -1049,8 +1064,13 @@ function LaunchPadView(props) {
             .lp-mode-badge { position: absolute; top: 14px; inset-inline-end: 14px; }
             .lp-role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
             .lp-role-cell { min-width: 0; display: grid; align-content: start; }
-            .lp-role-grid .lp-card { min-height: 164px; padding-block: 20px 18px; padding-inline: 18px 45px; border-radius: 8px; }
-            .lp-role-grid .lp-card-icon { margin-bottom: 12px; }
+            .lp-role-grid .lp-card { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-content: center; column-gap: 12px; min-height: 136px; padding-block: 16px; padding-inline: 16px 40px; border-radius: 14px; }
+            .lp-role-grid .lp-card-icon { grid-column: 1; grid-row: 1 / span 2; }
+            .lp-role-grid .lp-card-desc, .lp-role-grid .lp-role-last { grid-column: 2; }
+            .lp-role-grid .lp-card::after { inset-inline-end: 14px; }
+            .lp-role-brand { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; }
+            .lp-role-brand .lp-brand-mark { width: 50px; height: 50px; border-radius: 14px; margin: 0; }
+            .lp-role-brand h1 { margin: 0 !important; }
             .lp-role-grid .lp-card-title, .lp-role-grid .lp-card-desc { letter-spacing: 0; overflow-wrap: anywhere; }
             .lp-role-grid .lp-card[data-pathway="teacher"] .lp-card-icon { color: #fef08a; border-color: #a16207; background: #422006; }
             .lp-role-grid .lp-card[data-pathway="student"] .lp-card-icon { color: #a7f3d0; border-color: #047857; background: #022c22; }
@@ -1114,12 +1134,14 @@ function LaunchPadView(props) {
             @media (max-width: 680px), (max-height: 820px) { .lp-root { justify-content: flex-start !important; } }
             @media (max-width: 680px) {
               .lp-root { padding: 18px 0 32px !important; }
-              .lp-utility-bar { position: static; width: 100%; padding: 0 16px; margin-bottom: 22px; }
-              .lp-shell { padding: 0 16px; gap: 24px; }
+              .lp-utility-bar { position: static; width: 100%; padding: 0 16px; margin-bottom: 16px; }
+              .lp-shell { padding: 0 16px; gap: 16px; }
+              .lp-role-brand .lp-brand-mark { width: 40px; height: 40px; border-radius: 12px; }
               .lp-logo-block { margin-bottom: 2px !important; }
               .lp-mode-grid, .lp-direct-grid { grid-template-columns: 1fr !important; }
               .lp-role-grid, .lp-student-options { grid-template-columns: minmax(0, 1fr); }
-              .lp-role-grid .lp-card { min-height: 124px; }
+              .lp-role-grid .lp-card { min-height: 88px; padding-block: 12px; padding-inline: 12px 36px; }
+              .lp-role-grid .lp-card-desc { margin-top: 4px; }
               .lp-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
               .lp-mode-grid .lp-card { min-height: 142px; padding-block: 20px 19px; padding-inline: 19px 54px; }
               .lp-direct-grid .lp-card { min-height: 92px; }
@@ -1127,6 +1149,11 @@ function LaunchPadView(props) {
               .lp-mic-actions button { width: 100%; }
               .lp-voice-grid { grid-template-columns: 1fr !important; }
               .lp-voice-summary-meta { display: none; }
+            }
+            @media (min-width: 361px) and (max-width: 490px) {
+              .lp-utility-bar > * { flex: 1 1 42%; }
+              .lp-utility-bar .lp-ai-settings { justify-content: center; }
+              .lp-lang-switcher > .lp-lang-trigger { width: 100%; justify-content: center; }
             }
             @media (max-width: 390px) {
               .lp-utility-bar { justify-content: space-between; }
@@ -1193,9 +1220,34 @@ function LaunchPadView(props) {
               .lp-card, .lp-download-button, .lp-ai-settings, .lp-lang-trigger, .lp-voice-disclosure > summary, .lp-code-input { border: 1px solid ButtonText !important; }
               .lp-utility-btn, .lp-resume, .lp-extra-link, .lp-setup-panel, .lp-mic-panel, .lp-voice-option, #launch-pad-language-list { border: 1px solid ButtonText !important; }
             }
+            @media print {
+              [data-alloflow-launch-pad="true"], [data-launch-pad-companion] { display: none !important; }
+            }
           `}</style>
           {/* ── Compact Language Switcher (top-right) ── */}
-          <div className="lp-utility-bar" role="group" aria-label={copy('launch_pad.utilities_label', 'Launch Pad settings')}>
+          <div className="lp-utility-bar" role="group" aria-label={copy('launch_pad.utilities_label', 'Launch Pad settings')} onKeyDown={function(event) {
+            if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+            var key = event.key;
+            if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+            var bar = event.currentTarget;
+            if (!bar) return;
+            var items = Array.prototype.slice.call(bar.querySelectorAll('button:not([disabled])')).filter(function(el) {
+              return !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('#launch-pad-language-list');
+            });
+            if (items.length < 2) return;
+            var idx = items.indexOf(document.activeElement);
+            if (idx === -1) return;
+            var isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(bar).direction === 'rtl')
+              || (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl');
+            var nextIdx = idx;
+            if (key === 'Home') nextIdx = 0;
+            else if (key === 'End') nextIdx = items.length - 1;
+            else if (key === 'ArrowRight') nextIdx = isRtl ? (idx - 1 + items.length) % items.length : (idx + 1) % items.length;
+            else if (key === 'ArrowLeft') nextIdx = isRtl ? (idx + 1) % items.length : (idx - 1 + items.length) % items.length;
+            event.preventDefault();
+            event.stopPropagation();
+            try { items[nextIdx].focus(); } catch (_) {}
+          }}>
           {readingSettingsReady && (
             <button
               type="button"
@@ -1346,10 +1398,10 @@ function LaunchPadView(props) {
                 )}
               </div>
             )}
-          <div className="lp-logo-block">
+          <div className={legacyHost ? 'lp-logo-block' : 'lp-logo-block lp-role-brand'}>
             <img className="lp-brand-mark" src="rainbow-book.jpg" alt="" aria-hidden="true" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             <h1 style={{ fontSize: 'clamp(2rem, 5vw, 2.5625rem)', lineHeight: 1, fontWeight: 900, background: 'linear-gradient(100deg,#fff7d6,#fcd34d 42%,#fb923c)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', margin: '0 0 10px', letterSpacing: '-1.45px' }}>AlloFlow</h1>
-            <p style={{ fontSize: '0.75rem', color: '#aebbd2', fontWeight: 780, letterSpacing: '2.25px', textTransform: 'uppercase', margin: 0 }}>{copy('launch_pad.subtitle', 'Adaptive Levels, Layers, & Outputs')}</p>
+            {legacyHost && <p style={{ fontSize: '0.75rem', color: '#aebbd2', fontWeight: 780, letterSpacing: '2.25px', textTransform: 'uppercase', margin: 0 }}>{copy('launch_pad.subtitle', 'Adaptive Levels, Layers, & Outputs')}</p>}
           </div>
           {legacyHost ? (<>
           <section className="lp-choice-section" data-help-key="launch_pad_role_doors" aria-labelledby="launch-pad-choice-title">
@@ -1434,8 +1486,16 @@ function LaunchPadView(props) {
               </div>
               {studentOpen && (
                 <div id="launch-pad-student-panel" data-help-key="launch_pad_student_join" className="lp-student-panel" onKeyDown={function(event) {
-                  if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || (event.nativeEvent && event.nativeEvent.keyCode === 229)) return;
-                  if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeStudentPanel(); }
+                  if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || (event.nativeEvent && event.nativeEvent.keyCode === 229) || event.ctrlKey || event.metaKey || event.altKey) return;
+                  if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (document.activeElement === classCodeRef.current && String(classCode || '').length > 0) {
+                      setClassCode('');
+                      return;
+                    }
+                    closeStudentPanel();
+                  }
                 }}>
                   <div className="lp-student-options">
                     <form className="lp-student-option" onSubmit={function(event) {
@@ -1480,15 +1540,24 @@ function LaunchPadView(props) {
           </section>
           )}
           <nav className="lp-extra-links" aria-label={copy('launch_pad.more_ways_label', 'More ways to start')}>
-            <a className="lp-extra-link" href="https://alloflow.dev/packets.html" target="_blank" rel="noopener noreferrer">{copy('launch_pad.packets_link_offline', 'Quick practice files (works offline)')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginLeft: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+            <a className="lp-extra-link" href="https://alloflow.dev/packets.html" target="_blank" rel="noopener noreferrer">{copy('launch_pad.packets_link_offline', 'Quick practice files (works offline)')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginInlineStart: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
             {typeof onOpenCommunityCatalog === 'function' ? (
               <button type="button" className="lp-extra-link" data-launch-pad-catalog="true" onClick={function(event) { runLaunchTransition(function() { onOpenCommunityCatalog(); }, event); }}>{copy('launch_pad.library_link', 'Ready-made lessons')}</button>
             ) : (
-              <a className="lp-extra-link" href="https://alloflow.dev/packs" target="_blank" rel="noopener noreferrer">{copy('launch_pad.library_link', 'Ready-made lessons')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginLeft: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+              <a className="lp-extra-link" href="https://alloflow.dev/packs" target="_blank" rel="noopener noreferrer">{copy('launch_pad.library_link', 'Ready-made lessons')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginInlineStart: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
             )}
           </nav>
           <section className="lp-voice-setup" data-help-key="launch_pad_voice_setup" aria-labelledby="launch-pad-offline-voice-title">
-            <details className="lp-voice-disclosure">
+            <details className="lp-voice-disclosure" onKeyDown={function(event) {
+              if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+              if (event.currentTarget && event.currentTarget.open) {
+                event.preventDefault();
+                event.stopPropagation();
+                event.currentTarget.open = false;
+                var summary = event.currentTarget.querySelector(':scope > summary');
+                if (summary && typeof summary.focus === 'function') { try { summary.focus(); } catch (_) {} }
+              }
+            }}>
             <summary id="launch-pad-offline-voice-title">
               <span className="lp-voice-summary-copy"><LaunchPadIcon name="Settings2" size={16} />{copy('launch_pad.voice_device_title', 'Voice & device setup')}</span>
               <span className="lp-voice-summary-meta">{voiceAccessActive ? copy('launch_pad.voice_access_active_short', 'Voice active') : copy('launch_pad.optional_label', 'Optional')}</span>
@@ -1536,7 +1605,10 @@ function LaunchPadView(props) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setMicBannerDismissed(true)}
+                      onClick={function() {
+                        pendingSkipMicFocusRef.current = true;
+                        setMicBannerDismissed(true);
+                      }}
                       aria-label={copy("launch_pad.ui.skip_voice_access_setup", "Skip Voice Access setup")}
                       style={{
                         padding: '10px 24px', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.2)',

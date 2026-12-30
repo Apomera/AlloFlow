@@ -65,7 +65,7 @@ describe('the computer-voice page is one of the two places Packets uses an AI vo
     expect(body).toContain('about 88 MB, one time, from Hugging Face (huggingface.co)');
     expect(body).toContain('It does not receive your words.');
     expect(HTML).not.toContain('runs without AI');
-    expect(doc.getElementById('get-voice').textContent).toBe('Get the voice (about 88 MB)');
+    expect(doc.getElementById('get-voice').textContent).toBe('Get Heart Fast (about 2.3 MB)');
     // The school IT guide names the page and what it asks for.
     const guide = read('packets-it.html');
     expect(guide).toContain('<code>packets-voice.html</code>');
@@ -130,6 +130,15 @@ async function openVoicePage({ hash = '', seed, wordlist } = {}) {
         init: async (onProgress) => { onProgress({ stage: 'Downloading voice model (~88MB)', pct: 0.5 }); return true; },
         speak: async (text, voice, speed, options) => { page.spoken.push({ text, voice, speed, word: options.word, force: options.force }); return text === 'mute' ? null : 'blob:voice/' + text; },
       };
+      if (src === 'kokoro_fast_tts_loader.js') {
+        const fastLoaded = new Set();
+        w._kokoroFastTTS = {
+          ready: true,
+          isVoiceReady: (vid) => fastLoaded.has(vid || 'af_heart_fast'),
+          init: async (onProgress, vid) => { fastLoaded.add(vid || 'af_heart_fast'); onProgress({ stage: 'Loading Heart Fast (~2.3 MB)', pct: 0.5 }); return true; },
+          speak: async (text, voice, speed, options) => { page.spoken.push({ text, voice, speed, word: !!options.wordRecipe, force: options.force }); return text === 'mute' ? null : 'blob:voice/' + text; },
+        };
+      }
       setTimeout(() => node.onload && node.onload(), 0);
       return node;
     }
@@ -167,13 +176,23 @@ describe('the computer-voice page, run with a stand-in voice', () => {
     page.$('get-voice').click();
     await page.until(() => /The voice is ready/.test(page.$('voice-said').textContent), 'the voice');
     // The app's delivery files first, then its list of checked files, then its loader: in that order, all from this site.
-    expect(page.added).toEqual(['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'kokoro_tts_loader.js']);
+    expect(page.added).toEqual(['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'kokoro_fast_tts_loader.js']);
     expect(page.asked).toEqual(['engine_runtime_integrity.json']);
     expect(page.installed).toEqual({ schemaVersion: 1, assets: {}, graphs: {} });
     expect(page.$('get-voice').disabled).toBe(true);
     expect(page.$('make-all').disabled).toBe(false);
 
+    // Switching to another fast voice updates the Get button; switching to a full Kokoro voice shows ~88 MB and loads kokoro_tts_loader.js.
+    page.$('f-voice').value = 'am_trevor_fast';
+    page.$('f-voice').dispatchEvent(new page.w.Event('change', { bubbles: true }));
+    expect(page.$('get-voice').textContent).toBe('Get fast voice (about 5.3 MB)');
+    expect(page.$('get-voice').disabled).toBe(false);
     page.$('f-voice').value = 'am_adam';
+    page.$('f-voice').dispatchEvent(new page.w.Event('change', { bubbles: true }));
+    expect(page.$('get-voice').textContent).toBe('Get the voice (about 88 MB)');
+    page.$('get-voice').click();
+    await page.until(() => page.$('get-voice').textContent === 'The voice is ready', 'kokoro full pack');
+    expect(page.added).toContain('kokoro_tts_loader.js');
     page.$('make-all').click();
     await page.until(() => /made and kept in My words/.test(page.$('make-said').textContent), 'the recordings');
     // One word at a time, as a single word, never the teacher's own; a word the voice gives no sound for is named.

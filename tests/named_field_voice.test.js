@@ -53,10 +53,10 @@ describe('named editable-field voice scope', () => {
     expect(listed.narration).toContain('1, Source text, contains text');
     expect(listed.narration).not.toContain(secret);
     expect((await kernel.handleUtterance('select field two', { allowAi: false })).narration)
-      .toContain('Sentence frame response 2');
+      .toContain('Selected field 2, Sentence frame response 2');
     expect(state.selected).toBe('response-2');
     expect((await kernel.handleUtterance('select source input', { allowAi: false })).narration)
-      .toContain('Source text');
+      .toContain('Selected field 1, Source text');
   });
 
   it('sets and appends through host state without DOM focus or clicks', async () => {
@@ -167,6 +167,37 @@ describe('main editable-field registry', () => {
     expect(fields[0]).toMatchObject({ id: 'persona-reflection', value: 'Private reflection', disabled: false });
     fields[0].setValue('Updated reflection');
     expect(setPersonaReflectionInput).toHaveBeenCalledWith('Updated reflection');
+  });
+
+  it('uses the mounted math work rows and never offers a locked or hidden problem', () => {
+    const handleStudentInput = vi.fn(), setValue = vi.fn();
+    const context = { generatedContent: { id: 'math', type: 'math', data: { problems: [{ id: 'p' }, { id: 'p' }] } },
+      studentResponses: { math: { p: 'old' } }, handleStudentInput };
+    const fields = AC.listMainVoiceEditableFields({ ...context, mathWork: [{ index: 1, value: 'second', setValue }] });
+    expect(fields).toHaveLength(1);
+    expect(fields[0]).toMatchObject({ id: 'math-work-1', value: 'second' });
+    fields[0].setValue('new');
+    expect(setValue).toHaveBeenCalledWith('new');
+    expect(handleStudentInput).not.toHaveBeenCalled();
+    expect(AC.listMainVoiceEditableFields({ ...context, mathWork: [] })).toEqual([]);
+  });
+
+  it('keeps duplicate keys distinct in a standalone math command context', () => {
+    const handleStudentInput = vi.fn();
+    const fields = AC.listMainVoiceEditableFields({ generatedContent: { id: 'math', type: 'math',
+      data: { problems: [{ id: 'p', manipulativeResponse: {} }, { id: 'p' }] } },
+      studentResponses: { math: { p: 'first', 'p-duplicate-1-1': 'second' } }, handleStudentInput });
+    expect(fields.map(field => field.value)).toEqual(['second']);
+    fields[0].setValue('changed');
+    expect(handleStudentInput).toHaveBeenCalledWith('math', 'p-duplicate-1-1', 'changed');
+  });
+
+  it('omits learner-only responses from teacher authoring commands', () => {
+    const fieldsFor = (type, data) => AC.listMainVoiceEditableFields({ generatedContent: { id: 'sheet', type, data },
+      handleNoteUpdate: vi.fn(), isTeacherMode: true, learnerReadOnly: true, t: () => '' }).map(field => field.id);
+    expect(fieldsFor('note-taking', { templateType: 'cornell-notes' })).toEqual(['notes-cornell-title', 'notes-cornell-cue-0']);
+    expect(fieldsFor('note-taking', { templateType: 'guided-notes', blanks: [{}] })).toEqual(['notes-guided-title']);
+    expect(fieldsFor('applied-challenge', { workspace: { response: 'mine' } })).toEqual(['applied-challenge-teacher-comment']);
   });
 
   it('routes DBQ and note-template edits through their host update APIs', () => {

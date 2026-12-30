@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -7,10 +8,7 @@ const isolated = { React, AlloModules: {} };
 new Function('window', 'document', readFileSync('studio_module.js', 'utf8'))(isolated, undefined);
 const Studio = isolated.AlloModules.AlloStudio;
 const host = readFileSync('AlloFlowANTI.txt', 'utf8');
-const start = host.indexOf('...AlloStudio.createHostActions({');
-const end = host.indexOf('}),', start);
-if (start < 0 || end < start) throw new Error('Cannot locate the Studio host callback factory');
-const connect = new Function('AlloStudio', 'services', 'with (services) { return ' + host.slice(start + 3, end + 2) + '; }');
+const connect = new Function('AlloStudio', 'services', 'with (services) { return ' + sliceBetween(host, '...AlloStudio.createHostActions({', '}),', { file: 'AlloFlowANTI.txt', includeEnd: true }).slice(3, -1) + '; }');
 
 function setup() {
   const services = {

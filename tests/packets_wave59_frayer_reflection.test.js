@@ -294,13 +294,14 @@ describe('Wave 59 Task 2B: 2-Sided Duplex Study Flashcards (buildVocabDuplexFlas
 });
 
 describe('Wave 59 Task 3: Vocab Page Wiring (#print-frayer, #download-frayer-docx, #print-flashcards) & Invariants', () => {
-  it('keeps packets-vocab.html at 20 scripts (19 before packets_check_directions.js, 2026-11-30), zero inline style="", zero raw URLs, and strictly monochrome CSS', () => {
+  it('keeps packets-vocab.html at 21 scripts, zero inline style="", zero raw URLs, and strictly monochrome CSS', () => {
     const html = read('packets-vocab.html');
     const js = read('packets-vocab.js');
     const css = read('packets-print-cards.css');
     const doc = new JSDOM(html).window.document;
 
-    expect(doc.querySelectorAll('script')).toHaveLength(20);
+    expect(doc.querySelectorAll('script')).toHaveLength(21);
+    expect(doc.querySelector('script[src="packets_studio_helpers.js"]')).toBeTruthy();
     expect(doc.querySelectorAll('style, [style]')).toHaveLength(0);
     expect(doc.getElementById('print-frayer')).not.toBeNull();
     expect(doc.getElementById('download-frayer-docx')).not.toBeNull();

@@ -54,6 +54,10 @@ if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
   cat <<EOF
 Usage: ./deploy.sh "Commit message describing the source change"
 
+This legacy release command runs only on main. It can push and publish before
+hosted checks finish. For a signed Pages release with exact-commit CI checks,
+see dev-tools/deploy_verified_candidate.sh --help.
+
 WORKFLOW:
   1. Stage the files you want to commit:
        git add view_foo_module.js AlloFlowANTI.txt desktop/web-app/...
@@ -100,13 +104,10 @@ fi
 
 CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
 if [[ "$CURRENT_BRANCH" != "main" ]]; then
-  echo "Warning: Current branch is '$CURRENT_BRANCH', not 'main'."
-  read -p "Continue anyway? [y/N] " -n 1 -r
-  echo
-  if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-    echo "Aborted."
-    exit 1
-  fi
+  # The push targets main, while the build uses the current working tree.
+  echo "Release stopped. This script cannot publish from '$CURRENT_BRANCH'." >&2
+  echo "Keep development on staging and use the reviewed release process." >&2
+  exit 1
 fi
 
 # ── Staged-set snapshot (Step 1 commits exactly this, by name) ─────

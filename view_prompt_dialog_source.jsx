@@ -109,6 +109,12 @@ const _PROMPT_DIALOG_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-prompt-dialog="true"],
+  div.fixed:has(> [data-prompt-dialog="true"]) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-prompt-dialog="true"] .allo-docsuite,
   [data-prompt-dialog="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -281,6 +287,22 @@ function _promptUseFocusTrap(ref, isOpen, onEscape) {
       if (event.key === 'Escape') {
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
         if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.tagName === 'SELECT') {
+          try { if (typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
+        }
+        const openDetails = Array.from(dialog.querySelectorAll('details[open]'));
+        if (openDetails.length > 0) {
+          const targetDet = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]')) || openDetails[openDetails.length - 1];
+          if (targetDet && dialog.contains(targetDet)) {
+            targetDet.open = false;
+            const summary = targetDet.querySelector(':scope > summary') || targetDet.querySelector('summary');
+            if (summary && typeof summary.focus === 'function') { try { summary.focus(); } catch (_) {} }
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+        }
         event.preventDefault();
         event.stopPropagation();
         try { onEscapeRef.current && onEscapeRef.current(); } catch (_) {}
@@ -542,14 +564,42 @@ function _PromptDialogInner({ promptDialog, setPromptDialog, t: _rawT }) {
     }
   }, [error]);
 
+  const handlePromptButtonGroupKeyDown = (e) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    const key = e.key;
+    if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+    const container = e.currentTarget;
+    const items = Array.from(container.querySelectorAll('button:not([disabled])')).filter((el) => !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+    if (items.length < 2) return;
+    const idx = items.indexOf(e.target?.closest?.('button'));
+    if (idx < 0) return;
+    let isRtl = false;
+    try {
+      isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(container).direction === 'rtl')
+        || (typeof document !== 'undefined' && (document.documentElement?.dir === 'rtl' || document.body?.dir === 'rtl'));
+    } catch (_) {}
+    const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    let nextIdx = idx;
+    if (key === nextKey) nextIdx = (idx + 1) % items.length;
+    else if (key === prevKey) nextIdx = (idx - 1 + items.length) % items.length;
+    else if (key === 'Home') nextIdx = 0;
+    else if (key === 'End') nextIdx = items.length - 1;
+    else return;
+    e.preventDefault();
+    try { items[nextIdx].focus(); } catch (_) {}
+  };
+
+  const promptInputLabel = promptDialog.message || promptDialog.title || _promptCopy(t, 'common.enter_value', 'Enter Value');
   const inputCommonProps = {
+    id: 'alloflow-prompt-input',
     ref: inputRef,
     value,
     onChange: (e) => { setValue(e.target.value); if (error) setError(null); },
     placeholder: promptDialog.placeholder || '',
     maxLength: maxLen > 0 ? maxLen : undefined,
     className: 'w-full border-2 border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 rounded-xl px-4 py-3 text-sm outline-none transition-all motion-reduce:transition-none text-slate-800 placeholder:text-slate-600',
-    'aria-label': promptDialog.message || promptDialog.title || _promptCopy(t, 'common.enter_value', 'Enter Value'),
+    'aria-label': promptInputLabel,
     'aria-invalid': !!error,
     'aria-describedby': error ? 'alloflow-prompt-error' : undefined,
   };
@@ -558,7 +608,7 @@ function _PromptDialogInner({ promptDialog, setPromptDialog, t: _rawT }) {
     <div
       data-prompt-dialog="true"
       role="presentation"
-      className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
+      className="no-print print:hidden fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
       onMouseDown={(e) => { backdropDownRef.current = (e.target === e.currentTarget); }}
       onClick={(e) => {
         const allowBackdropClose = backdropDownRef.current !== false;
@@ -584,7 +634,11 @@ function _PromptDialogInner({ promptDialog, setPromptDialog, t: _rawT }) {
           <h2 id="alloflow-prompt-title" className={'text-lg font-bold text-slate-800 flex-1 ' + (choiceMode ? 'min-w-0 break-words' : 'truncate')}>
             {promptDialog.title || t('common.enter_value') || 'Enter Value'}
           </h2>
-          <div className="flex items-center gap-1 shrink-0">
+          <div
+            className="flex items-center gap-1 shrink-0"
+            data-prompt-dialog-actions="true"
+            onKeyDown={handlePromptButtonGroupKeyDown}
+          >
             {rsReady && (
               <button
                 type="button"
@@ -649,6 +703,14 @@ function _PromptDialogInner({ promptDialog, setPromptDialog, t: _rawT }) {
                     e.preventDefault();
                     e.stopPropagation();
                     setChoiceQuery('');
+                    return;
+                  }
+                  if (e.key === 'ArrowDown' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                    const firstRadio = dialogRef.current?.querySelector?.('input[type="radio"]:not([disabled])');
+                    if (firstRadio) {
+                      e.preventDefault();
+                      try { firstRadio.focus(); } catch (_) {}
+                    }
                   }
                 }}
                 style={{ minHeight: '44px' }}
@@ -681,8 +743,8 @@ function _PromptDialogInner({ promptDialog, setPromptDialog, t: _rawT }) {
         ) : (
           <div>
             {promptDialog.multiline
-              ? <textarea {...inputCommonProps} rows={4} />
-              : <input {...inputCommonProps} type={({ text: 'text', url: 'url', email: 'email', number: 'number', search: 'search', tel: 'tel', password: 'password' })[promptDialog.inputType] || 'text'} />}
+              ? <textarea {...inputCommonProps} aria-label={promptInputLabel} rows={4} />
+              : <input {...inputCommonProps} aria-label={promptInputLabel} type={({ text: 'text', url: 'url', email: 'email', number: 'number', search: 'search', tel: 'tel', password: 'password' })[promptDialog.inputType] || 'text'} />}
             {(maxLen > 0 || promptDialog.multiline) && (
               <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                 <span>{promptDialog.multiline ? _promptCopy(t, 'prompt_dialog.multiline_hint', 'Ctrl/Cmd + Enter to submit') : ''}</span>
@@ -698,7 +760,11 @@ function _PromptDialogInner({ promptDialog, setPromptDialog, t: _rawT }) {
         {error && (
           <p id="alloflow-prompt-error" role="alert" className="text-xs text-red-700 mt-2 font-semibold">{error}</p>
         )}
-        <div className={'flex gap-3 justify-end mt-5' + (choiceMode ? ' flex-col sm:flex-row' : '')}>
+        <div
+          data-prompt-dialog-footer="true"
+          onKeyDown={handlePromptButtonGroupKeyDown}
+          className={'flex gap-3 justify-end mt-5' + (choiceMode ? ' flex-col sm:flex-row' : '')}
+        >
           <button
             type="button"
             onClick={handleCancel}

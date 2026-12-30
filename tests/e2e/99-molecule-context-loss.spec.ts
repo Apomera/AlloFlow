@@ -58,6 +58,58 @@ test.describe('Molecule Lab — WebGL context loss', () => {
   test.afterAll(async () => { await harness.stop(); });
   test.afterEach(async ({ page }) => { await harness.destroy(page); });
 
+  test('the initial example is transient and formula search keeps the live viewer', async ({ page }) => {
+    await harness.mount(page, { molecule: { moleculeMode: 'viewer', tutorialDismissed: true } });
+    const search = page.getByRole('searchbox', { name: 'Search molecule library' });
+    const presets = page.locator('.mol-preset-grid button');
+    const angle = page.locator('[data-molecule-angle]');
+    const skip = page.locator('.mol-skip');
+    await search.press('Tab');
+    await expect(skip).toBeFocused();
+    expect((await skip.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await skip.press('Enter');
+    await expect(page.locator('.mol-model-column')).toBeFocused();
+    await expect(angle).toHaveAttribute('data-molecule-angle', '104.5°');
+    await expect.poll(async () => (await viewerContext(page))?.live).toBe(true);
+    const before = await viewerContext(page);
+    const saved = () => page.evaluate(() => (window as any).__toolData.molecule);
+    expect((await saved()).formula).toBeFalsy();
+    const pairs = page.locator('[data-molecule-lone-pairs]');
+    await expect(pairs).toHaveAccessibleName(/O .*2 lone pairs/);
+    await pairs.press('Space');
+    await expect(pairs).toHaveAttribute('aria-pressed', 'false');
+    await pairs.press('Enter');
+    await expect(pairs).toHaveAttribute('aria-pressed', 'true');
+    await angle.click();
+    await expect(angle).toHaveAttribute('aria-pressed', 'false');
+    expect((await saved()).atoms || []).toHaveLength(0);
+
+    await search.fill('co2');
+    await expect(presets).toHaveCount(1);
+    await presets.first().click();
+    expect((await saved()).formula).toBe('CO₂');
+    await expect(angle).toHaveAttribute('data-molecule-angle', '180°');
+    await expect(pairs).toHaveCount(0);
+    const library = page.locator('[data-molecule-library] > summary');
+    await library.press('Enter');
+    await expect(search).toBeHidden();
+    await expect(page.locator('[data-molecule-viewport] canvas')).toBeVisible();
+    await library.press('Enter');
+    await expect(search).toHaveValue('co2');
+    await search.fill('ammonia');
+    await presets.first().click();
+    await expect(pairs).toHaveAccessibleName(/N .*1 lone pair$/);
+    await page.getByRole('button', { name: 'Clear search', exact: true }).click();
+    await expect(search).toBeFocused();
+    await expect(presets).toHaveCount(32);
+    await search.fill('nitrogen gas');
+    await presets.first().click();
+    await expect(angle).toHaveCount(0);
+    await expect(pairs).toHaveCount(0);
+    expect((await saved()).formula).toBe('N₂');
+    expect(await viewerContext(page)).toMatchObject({ id: before!.id, live: true });
+  });
+
   test('a lost viewer context shows the restart panel, and Restart builds a new live context', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
@@ -82,6 +134,17 @@ test.describe('Molecule Lab — WebGL context loss', () => {
     const restart = page.getByRole('button', { name: 'Restart 3D view', exact: true });
     await expect(restart, 'focus did not move to the Restart button').toBeFocused();
 
+    // The editable SVG remains usable while WebGL is unavailable. Repeated
+    // movement keeps the circle and focus stroke on screen.
+    const atom = page.locator('.mol-model-column circle[aria-keyshortcuts]').first();
+    await expect(atom).toBeVisible();
+    for (let i = 0; i < 30; i++) await atom.press('ArrowLeft');
+    await expect(atom).toHaveAttribute('cx', '26');
+    await atom.press('ArrowRight');
+    await expect(atom).toHaveAttribute('cx', '36');
+    const savedX = () => page.evaluate(() => (window as any).__toolData.molecule.atoms[0].x);
+    expect(await savedX()).toBe(36);
+
     await restart.click();
     await expect(page.locator('[data-molecule-webgl-lost]')).toHaveCount(0, { timeout: 15000 });
     await expect.poll(async () => {
@@ -91,6 +154,7 @@ test.describe('Molecule Lab — WebGL context loss', () => {
     // The model is still the student's methane, not an empty scene.
     const scene = await harness.glScene(page, '[data-molecule-viewport]');
     expect(scene && scene.visibleMeshes, 'the rebuilt scene is empty').toBeGreaterThanOrEqual(9);
+    expect(await savedX()).toBe(36);
 
     expect(errors.filter((m) => !/ResizeObserver loop/i.test(m)), 'page errors').toEqual([]);
   });

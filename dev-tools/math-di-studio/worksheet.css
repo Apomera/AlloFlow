@@ -19,6 +19,15 @@
 .ws-copy .ws-pick span{min-width:0}
 .ws-copy .ws-number-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7em),1fr));column-gap:.65em}
 .ws-copy .ws-mat{width:min(100%,290px);margin:6px auto 0;height:64px}
+.ws-copy .ws-mat.ws-sec-mat{width:100%;max-width:440px;height:auto;margin:.45em auto .15em;color:#173933;font-size:.93em}
+.ws-sec-table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.ws-sec-table th,.ws-sec-table td{border:1px solid #668b7e;padding:.3em .45em;text-align:left;vertical-align:middle}
+.ws-sec-table thead th{background:#e4f1eb;color:#16423a;font-weight:700;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.ws-sec-table .ws-sec-given th,.ws-sec-table .ws-sec-given td{background:#f5faf7;font-weight:650;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.ws-sec-table input[type=text]{display:block;min-height:32px;border:none;width:100%;padding:0;margin:0;background:transparent}
+.ws-sec-check{margin-top:.35em;font-size:.9em;color:#284d47;font-weight:500}
+.ws-copy .ws-mat.ws-coord-mat{width:min(100%,224px);height:auto;display:block;margin:.4em auto .15em}
+.ws-dec-mat th.ws-dec-dot,.ws-dec-mat td.ws-dec-dot{width:1.4em;padding-inline:0;font-weight:800;text-align:center}
 .ws-copy .ws-mat.ws-unknown{height:auto;width:min(100%,286px);forced-color-adjust:none}
 .ws-copy .ws-strips,.ws-copy .ws-mat.ws-strips{min-width:0;width:100%;max-width:420px;height:auto;margin:.4em auto .1em;font:500 .93em/1.35 system-ui,sans-serif;color:#173f39}
 .ws-copy .ws-strips svg{width:100%;height:auto;display:block;background:white;forced-color-adjust:none;margin:0 auto}
@@ -30,7 +39,7 @@
 .ws-copy .ws-example .ws-jump{flex:0 1 44%}
 .ws-place,.ws-copy .ws-mat.ws-place{table-layout:fixed;border-collapse:collapse;width:100%;height:auto;color:#214a40;margin:.55em 0 .15em;font-size:.94em;line-height:1.22;font-variant-numeric:tabular-nums}
 .ws-place td,.ws-place th{padding:.23em;border:1px solid #668b7e;text-align:center;overflow-wrap:anywhere}
-.ws-place th:first-child{width:44%;text-align:left;padding-left:.45em}
+.ws-place th:first-child{width:44%;text-align:start;padding-inline-start:.45em}
 .ws-place thead{background:#e4f1eb}
 .ws-copy .ws-place input[type=text],#draft-mat .ws-place input{display:block;min-height:38px;text-align:center;border:none;background:transparent;width:100%;padding:0;margin:0;border-radius:0}
 .ws-example .ws-place{flex:0 1 42%;margin:0}
@@ -44,14 +53,14 @@
 .ws-copy .ws-instruction{margin:15px 0;line-height:1.35;max-width:none}
 .ws-copy .ws-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .ws-copy .ws-section,.ws-copy .ws-item[data-wide]{grid-column:1/-1}
-.ws-copy .ws-section{padding:.4em .8em;border-left:4px solid #236956;background:#eef6f0;text-align:left;break-after:avoid}
+.ws-copy .ws-section{padding:.4em .8em;border-inline-start:4px solid #236956;background:#eef6f0;text-align:start;break-after:avoid}
 .ws-copy .ws-section [role=heading]{font-size:1.08em;color:#15493c;font-weight:700;line-height:1.23}
 .ws-copy .ws-section [role=heading]+div{margin-top:.12em}
 .ws-copy .ws-item,.ws-copy .ws-example{border:1px solid #a8beb4;border-radius:12px;padding:15px;break-inside:avoid;min-width:0}
 .ws-copy .ws-item{display:flex;flex-direction:column;min-height:195px}
 .ws-copy .ws-index{margin-bottom:8px}
 .ws-copy .ws-step{display:inline-flex;align-items:center;gap:.55em;color:#174e43;font-size:.96em;font-weight:700}
-.ws-copy .ws-prompts{padding-left:1.4em;margin:.6em 0 .2em;line-height:1.32;min-width:0}
+.ws-copy .ws-prompts{padding-inline-start:1.4em;margin:.6em 0 .2em;line-height:1.32;min-width:0}
 .ws-copy .ws-prompts li{break-inside:avoid;margin:.25em 0}
 .ws-copy .ws-prompts li::marker{font-weight:bold;color:#215f52}
 .ws-copy .ws-prompts label{display:block;font-weight:inherit}
@@ -90,7 +99,7 @@
 .ws-copy .ws-solution div{margin-top:4px;font-weight:bold}
 .ws-copy .ws-solution span:not(.digit-long,.digit-short){display:block;margin-top:3px;color:#284d43}
 .ws-copy .ws-solution .ws-teach{border-top:1px solid #a8beb4;color:#73441a;margin-top:.5em;padding-top:.4em}
-.ws-copy .ws-pair-notes{font-size:.98em;font-weight:400;padding:.6em .8em;background:#fbf4e6;border-left:.22em solid #a65420;color:#4d3618;margin-top:.55em;line-height:1.3}
+.ws-copy .ws-pair-notes{font-size:.98em;font-weight:400;padding:.6em .8em;background:#fbf4e6;border-inline-start:.22em solid #a65420;color:#4d3618;margin-top:.55em;line-height:1.3}
 .ws-copy .ws-pair-notes div+div{margin-top:.35em}
 .ws-copy.ws-key .ws-band{border-top-color:#9a4b1b;color:#813b13}
 .ws-copy.ws-key .ws-eq{font-size:1.2em}
@@ -152,7 +161,7 @@
  .ws-copy .ws-section{line-height:1.25;padding:1.5mm 3mm}
  .ws-copy .ws-tight .ws-section{line-height:1.12;padding:1mm 2mm}
  .ws-copy .ws-tight:has(.ws-section) .ws-section>div{display:inline}
- .ws-copy .ws-tight:has(.ws-section) .ws-section>div+div{margin-left:.6em}
+ .ws-copy .ws-tight:has(.ws-section) .ws-section>div+div{margin-inline-start:.6em}
  .ws-copy .ws-tight.ws-page .ws-item:not(:has(.ws-stack)){display:block}
  .ws-copy .ws-tight.ws-page .ws-item:not(:has(.ws-stack)) .ws-index{float:left;margin:0 .45em 0 0}
  .ws-copy .ws-tight.ws-page .ws-grid{gap:1.8mm}
@@ -171,6 +180,11 @@
  .ws-copy .ws-art{height:27mm}
  .ws-copy .ws-art.ws-column-example{height:38mm}
  .ws-copy .ws-mat{margin-top:1mm;height:14mm}
+ .ws-copy .ws-mat.ws-sec-mat{height:auto;margin-block:1.5mm;max-width:none}
+ .ws-sec-table th,.ws-sec-table td{padding:1.2mm 2mm;font-size:10pt}
+ .ws-sec-table input[type=text]{min-height:5.5mm}
+ .ws-sec-check{margin-top:1.2mm;font-size:9.5pt}
+ .ws-copy .ws-mat.ws-coord-mat{width:44mm;height:44mm;margin-block:1.5mm}
  .ws-copy .ws-mat.ws-strips{height:auto;margin-top:1mm}
  .ws-copy .ws-strips svg{max-height:27mm}
  .ws-copy .ws-tight .ws-strips{display:flex;align-items:center;gap:3mm;max-width:none}
@@ -246,3 +260,31 @@
  .ws-copy .ws-tight .ws-pad-pair .ws-jump svg{width:85%}
  .ws-copy .ws-tight .ws-bottom{padding-top:1mm;margin-top:1mm}
 }
+@media screen and (prefers-color-scheme:dark){
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .ws-copy{color:#e6f2ee}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .ws-copy .ws-page{background:#162624;color:#e6f2ee;border-color:#355650}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(.ws-place thead,.ws-copy .ws-section,.ws-copy .ws-example){background:#1b302d;color:#e6f2ee;border-color:#3d635b}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(.ws-copy .ws-band,.ws-copy .ws-label,.ws-copy .ws-bottom,.ws-copy .ws-name,.ws-copy .ws-response,.ws-copy .ws-pick legend,.ws-copy .ws-hint,.ws-copy .ws-symbol-note,.ws-copy .ws-jump span,.ws-copy .ws-strips,.ws-copy .ws-mat.ws-strips,.ws-place,.ws-copy .ws-mat.ws-place,.ws-copy .ws-count-board,#draft-mat .ws-count-board,.ws-copy .ws-group-key,.ws-copy .ws-section [role=heading],.ws-copy .ws-step,.ws-copy .ws-next,.ws-copy .ws-solved strong,.ws-copy .ws-num,.ws-copy .ws-solution b,.ws-copy .ws-solution span:not(.digit-long,.digit-short)){color:#a5cbc2}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .ws-copy .ws-prompts li::marker,:root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .ws-copy li:has(>.ws-step-picks)::before{color:#a5cbc2}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(.ws-copy .ws-band,.ws-copy .ws-bottom,.ws-copy .ws-item,.ws-copy .ws-num,.ws-place td,.ws-place th,.ws-group-boxes span,.ws-copy .ws-choice-talk,.ws-copy .ws-solution .ws-teach){border-color:#4b726a}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(.ws-copy input[type=text],.ws-copy .ws-name input){color:#e6f2ee;border-bottom-color:#6e9b90;background:transparent}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(.ws-copy .ws-pick input,.ws-copy .ws-step-picks input){accent-color:#7fd1bf}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(.ws-copy.ws-key .ws-band,.ws-copy .ws-choice-talk,.ws-copy .ws-solution .ws-teach){color:#fdba74}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .ws-copy.ws-key .ws-band{border-top-color:#fdba74}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .ws-copy .ws-pair-notes{background:#332814;color:#fde68a;border-inline-start-color:#fdba74}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .ws-copy .ws-pad{background:#111f1d;color:#e6f2ee;--rule:#3d635b;border-color:#4b726a}
+}
+@media screen{
+ :root[data-udl-warm="1"] .ws-copy .ws-page{background:#fcf7ea;color:#2c2416;border-color:#d4c3a3}
+ :root[data-udl-warm="1"] :is(.ws-place thead,.ws-copy .ws-section,.ws-copy .ws-example,.ws-copy .ws-pair-notes){background:#efe5ce;color:#2c2416}
+ :root[data-udl-hc="1"] .ws-copy{color:#fff}
+ :root[data-udl-hc="1"] :is(.ws-copy .ws-page,.ws-place thead,.ws-copy .ws-section,.ws-copy .ws-example,.ws-copy .ws-pair-notes,.ws-copy .ws-pad){background:#000;color:#fff;border:2px solid #ff0}
+ :root[data-udl-hc="1"] .ws-copy .ws-pad{--rule:#ff0}
+ :root[data-udl-hc="1"] :is(.ws-copy .ws-band,.ws-copy .ws-label,.ws-copy .ws-bottom,.ws-copy.ws-key .ws-band,.ws-copy .ws-section [role=heading],.ws-copy .ws-step,.ws-copy .ws-next,.ws-copy .ws-solved strong,.ws-copy .ws-num,.ws-copy .ws-group-key,.ws-copy .ws-solution b,.ws-copy .ws-choice-talk,.ws-copy .ws-solution .ws-teach){color:#ff0}
+ :root[data-udl-hc="1"] .ws-copy .ws-prompts li::marker,:root[data-udl-hc="1"] .ws-copy li:has(>.ws-step-picks)::before{color:#ff0}
+ :root[data-udl-hc="1"] :is(.ws-copy .ws-name,.ws-copy .ws-response,.ws-copy .ws-pick legend,.ws-copy .ws-hint,.ws-copy .ws-symbol-note,.ws-copy .ws-jump span,.ws-copy .ws-strips,.ws-copy .ws-mat.ws-strips,.ws-place,.ws-copy .ws-mat.ws-place,.ws-copy .ws-count-board,#draft-mat .ws-count-board,.ws-copy .ws-solution span:not(.digit-long,.digit-short)){color:#fff}
+ :root[data-udl-hc="1"] :is(.ws-copy input[type=text],.ws-copy .ws-name input){color:#fff;border-bottom:2px solid #ff0;background:#000}
+ :root[data-udl-hc="1"] :is(.ws-copy .ws-band,.ws-copy.ws-key .ws-band,.ws-copy .ws-bottom,.ws-copy .ws-item,.ws-copy .ws-num,.ws-place td,.ws-place th,.ws-group-boxes span,.ws-copy .ws-choice-talk,.ws-copy .ws-solution .ws-teach){border-color:#ff0}
+ :root[data-udl-hc="1"] :is(.ws-copy .ws-pick input,.ws-copy .ws-step-picks input){accent-color:#ff0}
+}
+@media (prefers-reduced-motion:reduce){.ws-copy,.ws-copy *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

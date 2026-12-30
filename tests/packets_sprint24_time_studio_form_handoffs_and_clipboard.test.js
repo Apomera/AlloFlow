@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -126,7 +127,7 @@ describe('Sprint 24 — Analog Clock & Elapsed Time Studio, Spelling/Sentence Dr
     expect(tmItems[2].correct).toBe('45 min');
     expect(tmItems[2].options).toContain('1 hr 25 min'); // 905 - 820 = 85m base-100 error!
     const tmHref = tm.buildDriveFormHandoffHref('Clock Check', tmLines);
-    expect(drive.parseFormDraftHash(tmHref.slice(tmHref.indexOf('#'))).items.length).toBe(3);
+    expect(drive.parseFormDraftHash(tmHref.slice(indexOfOrThrow(tmHref, '#'))).items.length).toBe(3);
 
     // 2. Spelling Studio Form Lines (masked context sentence + orthographic distractors)
     const spLines = st.buildSpellingFormLines([

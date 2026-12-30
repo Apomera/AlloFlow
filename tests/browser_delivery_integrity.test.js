@@ -212,6 +212,136 @@ describe('trusted first-party script delivery policy', () => {
 });
 
 describe('deterministic delivery manifest builder', () => {
+  it('keeps the delivery URL separate from the base for companion files in the shipping loaders', () => {
+    const assets = ['host_handlers_module.js', 'teacher_module.js', 'doc_pipeline_browser_module.js',
+      'doc_pipeline_module.js', 'word_sounds_module.js', 'word_sounds_setup_module.js',
+      'catalog_module.js', 'video_studio_module.js'];
+    const release = builder.buildManifest({ assets, versioned: true });
+    const cdn = 'https://alloflow-cdn.pages.dev/';
+    const config = policy({ ...release, fallbackCommit: COMMIT });
+    for (const name of assets) {
+      expect(release.assets[name].versioned, name).toBe(true);
+      const original = cdn + name + '?v=f1234567';
+      const node = config.configureScript({}, original);
+      expect(node.src).toContain('/app/module-files/');
+      expect(node.alloAssetUrl).toBe(original);
+      const again = config.configureScript({}, node.src);
+      expect(again.alloAssetUrl).toBe(cdn + name);
+      const fallback = config.fallbackUrl(node.src);
+      expect(config.configureScript(node, fallback).alloAssetUrl).toBe(fallback);
+    }
+    const fromTeacher = config.configureScript({}, cdn + 'teacher_module.js?v=abc');
+    const source = fs.readFileSync('teacher_source.jsx', 'utf8');
+    const start = source.indexOf('const ALLO_TEACHER_CLASSROOM_IMPORT_URL =');
+    const end = source.indexOf('})();', start);
+    expect(start).toBeGreaterThan(0);
+    const importLink = new Function('document', source.slice(start, end + 5) + '\nreturn ALLO_TEACHER_CLASSROOM_IMPORT_URL;');
+    expect(importLink({ currentScript: fromTeacher })).toBe(cdn + 'classroom-import.html');
+    expect(importLink({ currentScript: { src: 'https://school.test/app/teacher_module.js' } }))
+      .toBe('https://school.test/app/classroom-import.html');
+  });
+
+  it('packages stable paths for eligible modules and keeps local, sibling and backup resolution intact', () => {
+    const { materialize, modulePath } = require('../dev-tools/prepare_versioned_modules.cjs');
+    const input = fixture();
+    input.assets.push('catalog_module.js');
+    for (const dir of [input.root, input.publicRoot]) {
+      fs.writeFileSync(path.join(dir, 'catalog_module.js'), 'const base = document.currentScript.src;');
+    }
+    const first = builder.buildManifest({ ...input, versioned: true });
+    expect(first.assets['catalog_module.js'].versioned).toBe(false);
+    expect(first.assets['stem_lab/stem_tool_test.js'].versioned).toBe(false);
+    const dest = path.join(input.root, 'app');
+    fs.mkdirSync(dest);
+    expect(materialize({ ...input, shell: dest, manifest: first })).toBe(1);
+    const rel = modulePath('host_module.js', first.assets['host_module.js']);
+    const file = path.join(dest, rel);
+    const bytes = fs.readFileSync(file);
+    expect(bytes.equals(fs.readFileSync(path.join(input.root, 'host_module.js')))).toBe(true);
+    const signed = { ...first, fallbackCommit: COMMIT };
+    const p = policy(signed, { baseUrl: 'https://alloflow-cdn.pages.dev/app/' });
+    const url = 'https://alloflow-cdn.pages.dev/host_module.js?v=release';
+    const pinned = 'https://alloflow-cdn.pages.dev/app/' + rel;
+    expect(p.configureScript({}, url).src).toBe(pinned);
+    expect(p.configureScript({}, url + '&retry=2').src).toBe(pinned + '?retry=2');
+    expect(p.configureScript({}, url.replace('host_', 'catalog_')).src).toContain('/catalog_module.js?v=');
+    expect(p.configureScript({}, pinned).integrity).toBe(first.assets['host_module.js'].integrity);
+    expect(p.fallbackUrl(pinned)).toBe('https://cdn.jsdelivr.net/gh/Apomera/AlloFlow@' + COMMIT + '/host_module.js');
+    expect(() => p.configureScript({}, pinned.replace('module-files/', 'module-files/other/'))).toThrow(/unapproved/);
+    expect(() => p.configureScript({}, pinned.replace('host_', 'catalog_'))).toThrow(/unapproved/);
+    const local = policy(signed, { baseUrl: 'http://127.0.0.1:8123/app/', isDesktopBundledApp: true, usesLocalModuleAssets: true });
+    expect(local.configureScript({}, './host_module.js').src).toBe('http://127.0.0.1:8123/app/host_module.js');
+    expect(() => local.configureScript({}, pinned)).toThrow();
+    expect(() => materialize({ ...input, shell: dest, manifest: first })).toThrow(/EEXIST/);
+    for (const dir of [input.root, input.publicRoot]) fs.appendFileSync(path.join(dir, 'host_module.js'), '// next');
+    const next = builder.buildManifest({ ...input, versioned: true });
+    expect(modulePath('host_module.js', next.assets['host_module.js'])).not.toBe(rel);
+    expect(fs.readFileSync(file)).toEqual(bytes);
+    const nextShell = path.join(input.root, 'next');
+    fs.mkdirSync(nextShell);
+    expect(() => materialize({ ...input, shell: nextShell, manifest: first })).toThrow(/Unexpected module file/);
+  });
+
+  it('retains one reviewed prior delivery for old tabs and rejects missing or changed previous assets', async () => {
+    const { materialize, modulePath, retainPrevious } = require('../dev-tools/prepare_versioned_modules.cjs');
+    const input = fixture();
+    input.assets.push('shared_module.js');
+    for (const dir of [input.root, input.publicRoot]) fs.writeFileSync(path.join(dir, 'shared_module.js'), '/* same */');
+    const packageFor = label => {
+      const manifest = builder.buildManifest({ ...input, versioned: true });
+      const shell = path.join(input.root, label);
+      fs.mkdirSync(shell);
+      materialize({ ...input, manifest, shell });
+      return { manifest, shell, path: modulePath('host_module.js', manifest.assets['host_module.js']) };
+    };
+    const old = packageFor('old');
+    const previousId = old.manifest.releaseId;
+    const original = fs.readFileSync(path.join(old.shell, old.path));
+    for (const dir of [input.root, input.publicRoot]) fs.appendFileSync(path.join(dir, 'host_module.js'), '// new');
+    const next = packageFor('next');
+    const read = [];
+    const request = async (url, options) => {
+      expect(options).toMatchObject({ credentials: 'omit', redirect: 'error' });
+      const prefix = 'https://alloflow-cdn.pages.dev/app/';
+      expect(url.startsWith(prefix)).toBe(true);
+      read.push(url.slice(prefix.length));
+      return new Response(fs.readFileSync(path.join(old.shell, read.at(-1))));
+    };
+    expect(await retainPrevious({ ...next, request })).toBe(0);
+    await expect(retainPrevious({ ...next, previousId: '../old', request })).rejects.toThrow(/delivery ID/);
+    expect(read).toHaveLength(0);
+    await expect(retainPrevious({ ...next, previousId, request: () => new Response('{}') })).rejects.toThrow(/catalog/);
+    await expect(retainPrevious({ ...next, previousId, request: () => new Response('', { status: 404 }) })).rejects.toThrow(/unavailable/);
+    const wrong = Buffer.from(original);
+    wrong[0] ^= 1;
+    await expect(retainPrevious({ ...next, previousId, request: (url, opts) =>
+      url.endsWith('.json') ? request(url, opts) : new Response(wrong) })).rejects.toThrow(/differs/);
+    expect(fs.existsSync(path.join(next.shell, old.path))).toBe(false);
+    read.length = 0;
+    expect(await retainPrevious({ ...next, previousId, request })).toBe(1);
+    expect(read).toEqual(['module-files/' + previousId + '.json', old.path]);
+    expect(fs.readFileSync(path.join(next.shell, old.path))).toEqual(original);
+    expect(fs.readFileSync(path.join(next.shell, next.path), 'utf8')).toMatch(/\/\/ new$/);
+    expect(fs.existsSync(path.join(next.shell, 'module-files', previousId + '.json'))).toBe(false);
+    await expect(retainPrevious({ ...next, previousId, request })).rejects.toThrow(/EEXIST/);
+  });
+
+  it('keeps both STEAM loader locations current while protecting the app shell', () => {
+    const { root, publicRoot } = fixture();
+    const { mirrorDeliverables } = require('../dev-tools/mirror_deliverables.cjs');
+    const file = 'stem_lab/stem_lab_module.js';
+    fs.writeFileSync(path.join(root, file), 'window.fresh = true;');
+    fs.writeFileSync(path.join(publicRoot, 'stem_lab_module.js'), 'old');
+    fs.writeFileSync(path.join(publicRoot, 'index.html'), 'app shell');
+    fs.writeFileSync(path.join(root, 'index.html'), 'landing page');
+    mirrorDeliverables([file], { rootDir: root });
+    for (const name of [file, 'stem_lab_module.js']) {
+      expect(fs.readFileSync(path.join(publicRoot, name), 'utf8')).toBe('window.fresh = true;');
+    }
+    expect(() => mirrorDeliverables(['index.html'], { rootDir: root })).toThrow(/BLOCKED/);
+    expect(fs.readFileSync(path.join(publicRoot, 'index.html'), 'utf8')).toBe('app shell');
+  });
+
   it('hashes exact approved root/public bytes and produces deterministic embedded frozen data', () => {
     const input = fixture();
     const first = builder.buildManifest(input);
@@ -247,7 +377,7 @@ describe('deterministic delivery manifest builder', () => {
   });
 
   it('enables a fallback only after byte-exact git object proof, including dirty worktree and newline mismatches', () => {
-    const input = fixture();
+    const input = deliveryFixture();
     const git = (...args) => execFileSync('git', args, { cwd: input.root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
     git('init', '-q');
     fs.writeFileSync(path.join(input.root, '.gitattributes'), '* text=auto eol=lf\n');
@@ -255,8 +385,18 @@ describe('deterministic delivery manifest builder', () => {
     git('-c', 'user.name=AlloFlow Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'fixture');
     const commit = git('rev-parse', 'HEAD');
     expect(builder.buildManifest({ ...input, fallbackCommit: commit }).fallbackCommit).toBe(commit);
+    const host = path.join(input.root, input.hostFile);
+    const args = ['--root=' + input.root, '--host=' + input.hostFile];
+    expect(builder.run([...args, '--check']).fallbackCommit).toBeNull();
+    builder.run([...args, '--sync', '--fallback-commit=' + commit]);
+    const released = fs.readFileSync(host, 'utf8');
+    expect(builder.run([...args, '--check']).fallbackCommit).toBe(commit);
+    expect(fs.readFileSync(host, 'utf8')).toBe(released);
+    expect(() => builder.run([...args, '--check', '--fallback-commit=' + 'f'.repeat(40)])).toThrow(/differs from the requested revision/);
     for (const base of [input.root, input.publicRoot]) fs.writeFileSync(path.join(base, input.assets[0]), 'window.__deliverySentinel = "dirty";\r\n');
     expect(() => builder.buildManifest({ ...input, fallbackCommit: commit })).toThrow(/Fallback commit bytes differ/);
+    expect(() => builder.run([...args, '--check'])).toThrow(/Fallback commit bytes differ/);
+    expect(fs.readFileSync(host, 'utf8')).toBe(released);
     expect(() => builder.buildManifest({ ...input, fallbackCommit: commit.slice(0, 8) })).toThrow(/explicit full/);
     expect(() => builder.buildManifest({ ...input, fallbackCommit: 'f'.repeat(40) })).toThrow(/not available/);
   }, 60000);

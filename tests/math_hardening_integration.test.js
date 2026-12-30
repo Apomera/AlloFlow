@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 // Host files (ANTI, its mirror, App.jsx) come back with the code moved out of them (host_handlers_source.jsx,
 // allo_command_context_source.js, CDN view sources) put back; every other file reads unchanged.
 import { readFileSync } from './helpers/host_source.js';
@@ -29,7 +30,7 @@ describe('math hardening production integration', () => {
       expect(graderLoad, hostPath).toBeGreaterThan(-1);
       expect(viewLoad, hostPath).toBeGreaterThan(graderLoad);
       // The grader is never parked, so it cannot be held back while MathView loads on demand.
-      const parked = host.slice(host.indexOf('const __alloStudentOnlyParkedModules = new Set(['), host.indexOf('const __alloParkedModules = '));
+      const parked = sliceBetween(host, 'const __alloStudentOnlyParkedModules = new Set([', 'const __alloParkedModules = ', { file: hostPath });
       expect(parked, hostPath).toContain("'ViewMathModule'");
       expect(parked, hostPath).not.toContain('MathManipulativeGraderModule');
     }
@@ -82,7 +83,8 @@ describe('MathView stable and privacy-safe contracts', () => {
 
   it('uses stable problem keys for rendered and student-owned state', () => {
     expect(viewSource).toContain('key={problem.__viewKey}');
-    expect(viewSource).toContain('var resourceStudentResponses = _mathSafeShallowCopy(studentResponses[mathResourceId]);');
+    // A fresh self-grade sheet must not inherit a practice answer or its support history.
+    expect(viewSource).toContain('var resourceStudentResponses = mathSelfGradeMode ? {} : _mathSafeShallowCopy(studentResponses[mathResourceId]);');
     expect(viewSource).toContain('var getMathCheckResult = problemKey => {');
     expect(viewSource).toContain("_mathRequestActivity('check', mathResourceId, problemKey) === false");
     expect(viewSource).toContain('resourceStudentResponses[problem.__viewKey]');

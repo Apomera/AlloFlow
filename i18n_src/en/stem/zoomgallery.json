@@ -242,6 +242,14 @@
     "observatory_badge": "Deep-Zoom Observatory",
     "metric_observed": "observed",
     "metric_pins": "pins",
-    "metric_notes": "notes"
+    "metric_notes": "notes",
+    "scale_deck_aria": "Orders of magnitude spanned by Zoom Gallery artifacts: Micro, Museum and Maps, and Space and Cosmos",
+    "study_2d": "2D collection",
+    "study_3d": "3D scale deck",
+    "study_compare": "Compare",
+    "study_views": "Gallery scale views",
+    "study_leg_micro": "Micro & nature",
+    "study_leg_museum": "Museum & maps",
+    "study_leg_space": "Space & cosmos"
   }
 }

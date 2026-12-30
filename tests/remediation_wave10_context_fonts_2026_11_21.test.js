@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween as _sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -11,11 +12,7 @@ const src = fs.readFileSync(SRC_PATH, 'utf8');
 const mod = fs.readFileSync(MOD_PATH, 'utf8');
 
 function sliceBetween(text, startAnchor, endAnchor) {
-  const start = text.indexOf(startAnchor);
-  expect(start, `start anchor: ${startAnchor}`).toBeGreaterThanOrEqual(0);
-  const end = text.indexOf(endAnchor, start + startAnchor.length);
-  expect(end, `end anchor: ${endAnchor}`).toBeGreaterThan(start);
-  return text.slice(start, end);
+  return _sliceBetween(text, startAnchor, endAnchor, { label: startAnchor });
 }
 
 function loadCompiledPipelineFactory() {

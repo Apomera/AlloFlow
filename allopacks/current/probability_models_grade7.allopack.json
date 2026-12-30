@@ -93,6 +93,35 @@
             "label": "I explained an answer using lesson evidence",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "prb-reading"
+          },
+          {
+            "resourceRef": "prb-glossary"
+          },
+          {
+            "resourceRef": "prb-anchor"
+          },
+          {
+            "resourceRef": "prb-sort"
+          },
+          {
+            "resourceRef": "prb-frames"
+          },
+          {
+            "resourceRef": "prb-quiz"
+          },
+          {
+            "resourceRef": "prb-memory"
+          },
+          {
+            "resourceRef": "prb-faq"
+          },
+          {
+            "resourceRef": "prb-challenge"
+          }
         ]
       },
       "meta": "7th Grade • Start Here"
@@ -139,7 +168,69 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Four equal counter outcomes with three blue and one red",
               "caption": "If individual counters are equally likely, P(red) = 1/4 and P(blue) = 3/4.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-cu3-9288f832",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "one-red-outcome",
+                  "label": "One red outcome",
+                  "description": "Each counter has the same chance of being drawn. Only one of the four counters is red.",
+                  "x": 71,
+                  "y": 45,
+                  "check": {
+                    "resourceRef": "prb-quiz",
+                    "itemKey": "question-d697773385"
+                  },
+                  "explain": {
+                    "resourceRef": "prb-frames",
+                    "itemKey": "frame-9a6cc96a37"
+                  },
+                  "reading": {
+                    "resourceRef": "prb-reading",
+                    "cue": "one of the four is red",
+                    "glossaryRef": "prb-glossary",
+                    "term": "Outcome"
+                  },
+                  "practice": {
+                    "question": "How many equally likely choices lead to red?",
+                    "first": "One out of two",
+                    "second": "One out of four",
+                    "correctIndex": 1,
+                    "hint": "Count the individual counters rather than the color names."
+                  }
+                },
+                {
+                  "id": "three-ways-to-draw-blue",
+                  "label": "Three ways to draw blue",
+                  "description": "Three separate outcomes belong to the event of drawing blue.",
+                  "x": 41,
+                  "y": 45,
+                  "check": {
+                    "resourceRef": "prb-quiz",
+                    "itemKey": "question-d697773385"
+                  },
+                  "explain": {
+                    "resourceRef": "prb-frames",
+                    "itemKey": "frame-9a6cc96a37"
+                  },
+                  "reading": {
+                    "resourceRef": "prb-reading",
+                    "cue": "two color names",
+                    "glossaryRef": "prb-glossary",
+                    "term": "Event"
+                  },
+                  "practice": {
+                    "question": "How does the chance of drawing blue compare with drawing red?",
+                    "first": "Twice as high",
+                    "second": "Three times as high",
+                    "correctIndex": 1,
+                    "hint": "Pair each blue counter with the single red one. Count how many comparisons you made."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -255,7 +346,69 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Counter above bag with arrow returning it",
               "caption": "With replacement and proper mixing, the intended setup is restored.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-f3z-5f261eba",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "put-it-back",
+                  "label": "Put it back",
+                  "description": "The arrow returns the red counter before the next draw. Mixing restores the intended random setup.",
+                  "x": 50,
+                  "y": 18,
+                  "check": {
+                    "resourceRef": "prb-quiz",
+                    "itemKey": "question-1cc3eab751"
+                  },
+                  "explain": {
+                    "resourceRef": "prb-frames",
+                    "itemKey": "frame-08862487ed"
+                  },
+                  "reading": {
+                    "resourceRef": "prb-reading",
+                    "cue": "returning the counter",
+                    "glossaryRef": "prb-glossary",
+                    "term": "Replacement"
+                  },
+                  "practice": {
+                    "question": "If you keep the only red counter out, what is the next chance of red?",
+                    "first": "One fourth",
+                    "second": "Zero",
+                    "correctIndex": 1,
+                    "hint": "List the colors still inside the bag after removing red."
+                  }
+                },
+                {
+                  "id": "mix-before-drawing",
+                  "label": "Mix before drawing",
+                  "description": "All four counters should have an equal chance on each fresh draw. A previous result cannot choose the next one.",
+                  "x": 47,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "prb-quiz",
+                    "itemKey": "question-108cf2a907"
+                  },
+                  "explain": {
+                    "resourceRef": "prb-frames",
+                    "itemKey": "frame-08862487ed"
+                  },
+                  "reading": {
+                    "resourceRef": "prb-reading",
+                    "cue": "keeps the intended setup",
+                    "glossaryRef": "prb-glossary",
+                    "term": "Random"
+                  },
+                  "practice": {
+                    "question": "You drew red twice with replacement. What is the chance of another red?",
+                    "first": "One fourth",
+                    "second": "One eighth",
+                    "correctIndex": 0,
+                    "hint": "Rebuild the contents of the bag immediately before draw three."
+                  }
+                }
+              ]
             },
             {
               "id": "prb-lesson-4",
@@ -268,7 +421,69 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Three different four-draw records possible with replacement",
               "caption": "One fourth is a chance per draw, not a required schedule of four results.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-od7-c68e0550",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "four-blues-in-a-row",
+                  "label": "Four blues in a row",
+                  "description": "The top row is a possible short run. A probability gives no deadline for the first red.",
+                  "x": 43,
+                  "y": 25,
+                  "check": {
+                    "resourceRef": "prb-quiz",
+                    "itemKey": "question-108cf2a907"
+                  },
+                  "explain": {
+                    "resourceRef": "prb-frames",
+                    "itemKey": "frame-ae1dfd1fd6"
+                  },
+                  "reading": {
+                    "resourceRef": "prb-reading",
+                    "cue": "make red due",
+                    "glossaryRef": "prb-glossary",
+                    "term": "Probability"
+                  },
+                  "practice": {
+                    "question": "What can the next draw be after this top row with replacement?",
+                    "first": "Either color",
+                    "second": "Only red",
+                    "correctIndex": 0,
+                    "hint": "Check what is actually in the bag before deciding a color is due."
+                  }
+                },
+                {
+                  "id": "a-different-short-run",
+                  "label": "A different short run",
+                  "description": "The middle row has two reds in four draws. Small samples from the same bag can differ.",
+                  "x": 57,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "prb-quiz",
+                    "itemKey": "question-91074da512"
+                  },
+                  "explain": {
+                    "resourceRef": "prb-frames",
+                    "itemKey": "frame-ae1dfd1fd6"
+                  },
+                  "reading": {
+                    "resourceRef": "prb-reading",
+                    "cue": "Small samples often vary",
+                    "glossaryRef": "prb-glossary",
+                    "term": "Model"
+                  },
+                  "practice": {
+                    "question": "Which conclusion fits this middle row alone?",
+                    "first": "Half the observed draws were red",
+                    "second": "Half the counters in the bag were red",
+                    "correctIndex": 0,
+                    "hint": "Distinguish the draws in the record from the objects in the bag."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -363,7 +578,69 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Twenty pictured trial results containing exactly seven red and thirteen blue",
               "caption": "An example record has 7 red results in 20 trials: relative frequency 7/20 = 0.35.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-13r7-72f3a7cb",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "count-every-result",
+                  "label": "Count every result",
+                  "description": "Four rows of five show twenty draws. Count the reds in each row and then add those counts.",
+                  "x": 50,
+                  "y": 59,
+                  "check": {
+                    "resourceRef": "prb-quiz",
+                    "itemKey": "question-ae32640609"
+                  },
+                  "explain": {
+                    "resourceRef": "prb-frames",
+                    "itemKey": "frame-1ffad2672b"
+                  },
+                  "reading": {
+                    "resourceRef": "prb-reading",
+                    "cue": "number of trials to get",
+                    "glossaryRef": "prb-glossary",
+                    "term": "Trial"
+                  },
+                  "practice": {
+                    "question": "How many blue results complete this record if seven were red?",
+                    "first": "17",
+                    "second": "13",
+                    "correctIndex": 1,
+                    "hint": "Subtract the red count from the full number of draws."
+                  }
+                },
+                {
+                  "id": "compare-with-the-model",
+                  "label": "Compare with the model",
+                  "description": "Seven red draws out of twenty give a relative frequency of 0.35. The model assigns red a probability of 0.25.",
+                  "x": 34,
+                  "y": 76,
+                  "check": {
+                    "resourceRef": "prb-quiz",
+                    "itemKey": "question-91074da512"
+                  },
+                  "explain": {
+                    "resourceRef": "prb-frames",
+                    "itemKey": "frame-ae1dfd1fd6"
+                  },
+                  "reading": {
+                    "resourceRef": "prb-reading",
+                    "cue": "A mismatch might reflect",
+                    "glossaryRef": "prb-glossary",
+                    "term": "Frequency"
+                  },
+                  "practice": {
+                    "question": "By how much does this red frequency exceed the model probability?",
+                    "first": "0.10",
+                    "second": "0.60",
+                    "correctIndex": 0,
+                    "hint": "Find the distance between the two decimals on a number line."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -466,16 +743,20 @@
         "mode": "list",
         "items": [
           {
-            "text": "Our model gives red a probability of ____ because ____."
+            "text": "Our model gives red a probability of ____ because ____.",
+            "studyKey": "frame-9a6cc96a37"
           },
           {
-            "text": "We returned and mixed each counter so ____."
+            "text": "We returned and mixed each counter so ____.",
+            "studyKey": "frame-08862487ed"
           },
           {
-            "text": "In ____ trials, red appeared ____ times. Its relative frequency was ____."
+            "text": "In ____ trials, red appeared ____ times. Its relative frequency was ____.",
+            "studyKey": "frame-1ffad2672b"
           },
           {
-            "text": "The trial results differ from the model by ____. This does not guarantee that ____."
+            "text": "The trial results differ from the model by ____. This does not guarantee that ____.",
+            "studyKey": "frame-ae1dfd1fd6"
           }
         ],
         "rubric": "| Look for | Check |\n|---|---|\n| Names the idea | Uses a lesson word correctly |\n| Gives support | Points to an observation or worked example |"
@@ -499,7 +780,8 @@
               "1"
             ],
             "correctAnswer": "3/4",
-            "conceptLabel": "probability models"
+            "conceptLabel": "probability models",
+            "studyKey": "question-d697773385"
           },
           {
             "type": "mcq",
@@ -511,7 +793,8 @@
               "1/7"
             ],
             "correctAnswer": "7/20",
-            "conceptLabel": "model and data"
+            "conceptLabel": "model and data",
+            "studyKey": "question-ae32640609"
           },
           {
             "type": "mcq",
@@ -523,7 +806,8 @@
               "It stays one fourth"
             ],
             "correctAnswer": "It stays one fourth",
-            "conceptLabel": "probability models"
+            "conceptLabel": "probability models",
+            "studyKey": "question-108cf2a907"
           },
           {
             "type": "mcq",
@@ -535,7 +819,8 @@
               "To remove all chance variation"
             ],
             "correctAnswer": "To restore the same setup",
-            "conceptLabel": "probability models"
+            "conceptLabel": "probability models",
+            "studyKey": "question-1cc3eab751"
           },
           {
             "type": "mcq",
@@ -547,7 +832,8 @@
               "The data should be changed"
             ],
             "correctAnswer": "More evidence may be needed",
-            "conceptLabel": "model and data"
+            "conceptLabel": "model and data",
+            "studyKey": "question-91074da512"
           },
           {
             "type": "shortAnswer",

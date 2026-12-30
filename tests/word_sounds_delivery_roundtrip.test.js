@@ -109,7 +109,7 @@ function importer(win) {
   // handleLoadProject now mirrors restored SEL state through the module-scope
   // helper _miscStudentStorage, declared above the sliced region. Its real
   // definition is cut by anchors; the loader's own catch hid the missing name.
-  const studentStorage = `${between(misc, 'const _miscStudentStorage = () => {', '\n};\n')}\n};\n`;
+  const studentStorage = `${between(misc, 'const _miscStudentStorage = (incomingStudent = false) => {', '\n};\n')}\n};\n`;
   const api = new Function('window', 'FileReader', 'localStorage', `${studentStorage}${between(misc, 'function _createProjectLoadOperationManager(', 'function handleRestoreView(')}\nreturn handleLoadProject;`)(win, FileReaderFixture, { setItem: vi.fn() });
   return { state, dep, async load(file) {
     api({ target: { files: [file] } }, dep);

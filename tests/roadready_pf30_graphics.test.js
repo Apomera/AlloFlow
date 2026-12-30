@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterEach } from 'vitest';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 30, lane perf. Road Ready graphics levels: the device profile, the one quality
 // table and how it is applied to a renderer, the Auto governor (driven here with synthetic
@@ -166,9 +167,9 @@ describe('Road Ready quality table (pf30)', () => {
     // Round 31 (lane render): the K photo draws the frame again and copies at once, so the canvas no longer keeps its picture.
     expect(SOURCE.includes("antialias: !!RR_GFX_LEVELS[gfxStartLevel].antialias, preserveDrawingBuffer: false")).toBe(true);
     expect(SOURCE.includes('renderer.shadowMap.autoUpdate = false;')).toBe(true);
-    const needs = SOURCE.indexOf('s3.renderer.shadowMap.needsUpdate = true;');
+    const needs = indexOfOrThrow(SOURCE, 's3.renderer.shadowMap.needsUpdate = true;');
     const mainPass = SOURCE.indexOf('var _ac=gfxComposer; if(_ac){');
-    const mirror = SOURCE.indexOf("rrGfxMirrorPass(s3, T, 'rear'");
+    const mirror = indexOfOrThrow(SOURCE, "rrGfxMirrorPass(s3, T, 'rear'");
     expect(needs).toBeGreaterThan(0);
     expect(mainPass).toBeGreaterThan(needs);
     expect(mirror).toBeGreaterThan(mainPass);

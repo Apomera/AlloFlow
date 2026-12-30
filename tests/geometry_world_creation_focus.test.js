@@ -1,11 +1,12 @@
 import {React,ReactDOMClient,resetStemLab} from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { beforeAll, afterAll, beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 const require=createRequire(import.meta.url),THREE=require('../vendor/three-r128/three.min.js');
 const core=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8'),builder=readFileSync(process.env.GW_SELECTION_FOCUS_CANDIDATE || 'stem_lab/stem_tool_geometryworld_builder.js','utf8');
-function slice(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a);if(a<0||b<a)throw new Error('Missing focus source '+start);return source.slice(a,b);}
+function slice(source,start,end){return sliceBetween(source,start,end);}
 const makeShape=new Function(slice(core,'  function createShapeGeometry(','  // Format fractional volume for display')+';return createShapeGeometry;')();
 const releaseSource=slice(core,'engine.releaseInput = function()','engine.refreshTouchActivity = function');
 const clearSource=slice(core,'engine.clearWorld = function()','engine.createNPC = function');
@@ -128,7 +129,7 @@ describe('framing focus yields to a newer Free Build Studio action',()=>{
   reduced=true;
   const lab=resetStemLab();lab.registerTool('geometryWorld',{aliases:[],render(ctx){return ctx.React.createElement('main',{id:'geoworld-fs-workspace'},ctx.React.createElement('div',{id:'geoworld-fs-wrap',tabIndex:0}));}});
   new Function(builder)();api=window.StemLab.geometryWorldBuilderPure;
-  const inspector=readFileSync('tests/geometry_world_selected_inspector.test.js','utf8'),helpers=inspector.slice(inspector.indexOf('const key='),inspector.indexOf('function precedes('));
+  const inspector=readFileSync('tests/geometry_world_selected_inspector.test.js','utf8'),helpers=sliceBetween(inspector,'const key=','function precedes(');
   componentFixture=new Function('React','ReactDOMClient','THREE','makeShape','api','vi','let mounted;'+helpers+';return {mount,worldState,cleanup(){if(mounted){React.act(()=>mounted.root.unmount());mounted.host.remove();mounted=null;}}};')(React,ReactDOMClient,THREE,makeShape,api,vi);
   app=componentFixture.mount();React.act(()=>vi.advanceTimersByTime(300));frames(3);timers();rafQueue.clear();
  });

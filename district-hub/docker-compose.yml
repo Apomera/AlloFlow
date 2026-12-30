@@ -1,0 +1,18 @@
+services:
+  alloflow-district-hub:
+    build: .
+    container_name: alloflow-district-hub
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - district_hub_data:/data
+    environment:
+      DISTRICT_NAME: "Portland Public Schools Reading Hub"
+      PSEUDONYMOUS_ONLY: "1"
+      ALLOWED_ORIGINS: "https://reading.example.org"
+      # Replace with district-generated RBAC tokens behind your TLS reverse proxy / SSO gateway:
+      DISTRICT_TOKENS_JSON: '{"CHANGE_ME_ADMIN_TOKEN":{"id":"admin1","role":"district_admin"}}'
+
+volumes:
+  district_hub_data:

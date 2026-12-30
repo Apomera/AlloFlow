@@ -107,6 +107,9 @@ describe.each(paths)('Taxonomy detail return and lesson relationships: %s', path
     await activate(related);
     expect(document.activeElement).toBe(view.one('#oid-detail-heading'));
     expect(view.state().selected).toBe('Agaricus');
+    // Choosing it opens its place in the tree. Fold the branch again: the button must still find the way back.
+    expect(view.one('#oid-node-Agaricus').getAttribute('aria-selected')).toBe('true');
+    view.patch({ collapsed: { Fungi: true } });
     expect(view.one('#oid-node-Agaricus')).toBeNull();
     const seenAfterSelection = { ...view.state().seen };
     await activate(view.one('#oid-show-in-tree'));

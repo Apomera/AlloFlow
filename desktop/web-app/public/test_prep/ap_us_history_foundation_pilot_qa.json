@@ -210,8 +210,8 @@
     },
     "learningLibrary": {
       "path": "test_prep/ap_us_history_foundation_pilot_learning_library.json",
-      "byteLength": 722268,
-      "sha256": "be38da691ab836f7c9152032e2d349ae062500a1f6a48318b66eccc03a020078"
+      "byteLength": 722295,
+      "sha256": "41b5b1ef2bbc7e447180c8894b4c3dc285da4678f187bb92b5e419b56f346b7b"
     }
   },
   "standard": {
@@ -490,8 +490,8 @@
       "asset": "learning-library",
       "status": "pass",
       "blocking": false,
-      "sourceSha256": "be38da691ab836f7c9152032e2d349ae062500a1f6a48318b66eccc03a020078",
-      "deploySha256": "be38da691ab836f7c9152032e2d349ae062500a1f6a48318b66eccc03a020078",
+      "sourceSha256": "41b5b1ef2bbc7e447180c8894b4c3dc285da4678f187bb92b5e419b56f346b7b",
+      "deploySha256": "41b5b1ef2bbc7e447180c8894b4c3dc285da4678f187bb92b5e419b56f346b7b",
       "note": "Source and deployment bytes are identical."
     }
   ],

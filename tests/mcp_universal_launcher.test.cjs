@@ -293,9 +293,9 @@ test('launcher CLI boots the real built v0.12.0 MCPB bundle over stdio and passe
       child.stderr.on('data', (c) => { stderr += c.toString('utf8'); });
       child.stdout.on('data', (c) => {
         stdout += c.toString('utf8');
-        const idx = stdout.indexOf('\n');
+        const idx = stdout.indexOf('\n'); // allow-raw-slice: streaming chunk newline split
         if (idx >= 0) {
-          const line = stdout.slice(0, idx).trim();
+          const line = stdout.slice(0, idx).trim(); // allow-raw-slice: streaming chunk newline split
           if (line) {
             clearTimeout(timer);
             try { resolve(JSON.parse(line)); }

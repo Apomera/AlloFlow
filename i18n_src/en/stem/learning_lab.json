@@ -1415,6 +1415,14 @@
     "vis1129_ebb_caption": "Draws only the amounts in the paragraph above (Ebbinghaus 1885, lists of nonsense syllables), rounded the same way. He measured \"kept\" as time saved when he relearned a list. The columns are not evenly spaced in time. Meaningful material is usually forgotten more slowly.",
     "vis1129_spacing_title": "Each wait is longer than the last",
     "vis1129_illustration_tag": "Illustration, not to scale",
-    "vis1129_spacing_caption": "One bar per review in the plan below. Longer bar = longer wait before that review. Only the order of the lengths is meaningful."
+    "vis1129_spacing_caption": "One bar per review in the plan below. Longer bar = longer wait before that review. Only the order of the lengths is meaningful.",
+    "study_2d": "2D diagram",
+    "study_3d": "3D science pillars",
+    "study_compare": "Compare",
+    "study_views": "Learning science views",
+    "study_leg_ret": "Retrieval & spacing",
+    "study_leg_cog": "Cognitive load",
+    "study_leg_meta": "Metacognition",
+    "study_leg_udl": "UDL 3.0 access"
   }
 }

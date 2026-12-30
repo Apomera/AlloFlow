@@ -1,0 +1,154 @@
+/* AlloFlow Packets: Shared Teach Studio Shell & Layout Styles (strict CSP, zero inline styles) */
+.ts-recover-banner {
+  margin: 0.75rem 0 1rem;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--accent, #124e45);
+  border-radius: 12px;
+  background: var(--soft, #e8f3ef);
+  text-align: left;
+}
+.ts-recover-banner[hidden] {
+  display: none;
+}
+.ts-recover-title {
+  margin: 0 0 0.3rem;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink, #172320);
+}
+.ts-recover-meta {
+  margin: 0 0 0.65rem;
+  font-size: 0.92rem;
+  color: var(--muted, #415550);
+}
+.ts-recover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.ts-recover-actions .btn {
+  min-height: 44px;
+}
+
+/* Shared anti-spoiler pre-reveal visual shield */
+.ts-visual-shield {
+  margin: 0.65rem auto;
+  padding: 0.9rem 1.1rem;
+  max-width: 44rem;
+  border: 2px dashed var(--accent, #124e45);
+  border-radius: 12px;
+  background: var(--soft, #e8f3ef);
+  color: var(--ink, #172320);
+  text-align: center;
+  font-size: 0.96rem;
+}
+.ts-visual-shield[hidden] {
+  display: none;
+}
+.ts-visual-shield-note {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+.ts-shield-toggle {
+  min-height: 44px;
+}
+.ts-visual-hidden {
+  display: none;
+}
+
+/* Shared live-board, wait-timer, group-chip, firm-up & recap utilities */
+.ts-stage-card {
+  border: 2px solid var(--line, #c6d6d0);
+  border-radius: 16px;
+  padding: 1.4rem;
+  background: var(--card, #fff);
+  text-align: center;
+  margin: 1rem 0;
+  max-width: 100%;
+}
+.ts-wait-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #c6d6d0);
+  background: var(--soft, #e8f3ef);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.ts-group-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.65rem 0;
+}
+.ts-group-chip {
+  min-height: 44px;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #c6d6d0);
+  background: var(--card, #fff);
+  font-weight: 600;
+}
+.ts-firmup-box {
+  margin: 0.75rem 0 1rem;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid var(--line, #c6d6d0);
+  border-left: 4px solid var(--accent, #124e45);
+  border-radius: 10px;
+  background: var(--soft, #e8f3ef);
+}
+.ts-recap-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ts-recover-banner,
+  .ts-visual-shield,
+  .ts-firmup-box,
+  .ts-wait-pill {
+    background: var(--soft, #1a2c28);
+    color: var(--ink, #eaf4f0);
+    border-color: var(--accent, #5cd6bf);
+  }
+  .ts-stage-card,
+  .ts-group-chip {
+    background: var(--card, #121c1a);
+    color: var(--ink, #eaf4f0);
+    border-color: var(--line, #304741);
+  }
+}
+
+@media (forced-colors: active) {
+  .ts-recover-banner,
+  .ts-visual-shield,
+  .ts-stage-card,
+  .ts-wait-pill,
+  .ts-group-chip,
+  .ts-firmup-box {
+    border: 2px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .ts-shield-toggle:focus-visible,
+  .ts-recover-actions .btn:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+@media print {
+  .ts-recover-banner,
+  .ts-visual-shield,
+  .ts-shield-toggle {
+    display: none;
+  }
+}

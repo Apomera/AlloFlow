@@ -89,7 +89,7 @@ describe('Sprint 14: Fluency & Echo-Reading Studio, 1-Click Vocab Practice Build
     w.TextDecoder = TextDecoder;
 
     const ctx = dom.getInternalVMContext();
-    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_fluency_teach_studio.js']) {
+    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_fluency_teach_studio.js']) {
       vm.runInContext(read(s), ctx, { filename: s });
     }
 
@@ -175,7 +175,7 @@ describe('Sprint 14: Fluency & Echo-Reading Studio, 1-Click Vocab Practice Build
     const ctx = dom.getInternalVMContext();
     for (const s of [
       'packets-page.js', 'packets_vocab_bank_en.js', 'packets_station_bilingual.js',
-      'word_sounds_take_home_loader.js', 'packet_vocab_builder.js', 'packets_handoff.js', 'packets_vocab_teach_studio.js'
+      'word_sounds_take_home_loader.js', 'packet_vocab_builder.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_vocab_teach_studio.js'
     ]) {
       vm.runInContext(read(s), ctx, { filename: s });
     }

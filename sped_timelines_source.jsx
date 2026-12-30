@@ -462,8 +462,20 @@ function SpedTimelinesPanel(props) {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault();
         event.stopPropagation();
+        if (dialog.querySelector('[data-spedtl-listen="true"][aria-pressed="true"]')) {
+          if (typeof stopSpedSpeechRef.current === 'function') stopSpedSpeechRef.current();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
         if (typeof stopSpedSpeechRef.current === 'function') stopSpedSpeechRef.current();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
@@ -823,9 +835,24 @@ function SpedTimelinesPanel(props) {
               <h2 id="spedtl-title" className="text-lg font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">⏰</span> {tt('spedtl.title', 'SpEd Timelines')}</h2>
               <p id="spedtl-subtitle" className="text-xs text-slate-600">{bt(tt('spedtl.subtitle', 'Evaluation clocks, annuals, and triennials — student codes only, on this device.'))}</p>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div data-spedtl-header-actions="true" onKeyDown={(e) => {
+              if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+              if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+              const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
+              const cur = btns.indexOf(e.target);
+              if (cur < 0 || btns.length < 2) return;
+              let rtl = false;
+              try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+              let next = cur;
+              if (e.key === 'Home') next = 0;
+              else if (e.key === 'End') next = btns.length - 1;
+              else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+              else next = (cur - 1 + btns.length) % btns.length;
+              e.preventDefault();
+              btns[next]?.focus();
+            }} className="flex items-center gap-1.5 shrink-0">
               {canOpenSpedReadingSettings && (
-                <button type="button" data-spedtl-reading-settings="true" data-help-key="spedtl_reading_settings" aria-haspopup="dialog" onClick={openSpedReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100">Aa</button>
+                <button type="button" data-spedtl-reading-settings="true" data-help-key="spedtl_reading_settings" aria-haspopup="dialog" onClick={openSpedReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100"><span aria-hidden="true">Aa</span></button>
               )}
               <button type="button" data-spedtl-listen="true" data-help-key="spedtl_listen" aria-pressed={isSpeaking} onClick={toggleSpedSpeech} className={'min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold ' + (isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100')}>{isSpeaking ? tt('common.stop', 'Stop') : tt('common.listen', 'Listen')}</button>
               <button type="button" onClick={handleSpedClose} className="min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl" aria-label={tt('spedtl.close_aria', 'Close SpEd Timelines')}>✕</button>
@@ -838,9 +865,11 @@ function SpedTimelinesPanel(props) {
                 onClick={() => setTab(tb.id)}
                 onKeyDown={(e) => {
                   if ((e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                  let rtl = false;
+                  try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
                   let next = null;
-                  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (tbIdx + 1) % tabs.length;
-                  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (tbIdx - 1 + tabs.length) % tabs.length;
+                  if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl) || e.key === 'ArrowDown') next = (tbIdx + 1) % tabs.length;
+                  else if ((e.key === 'ArrowLeft' && !rtl) || (e.key === 'ArrowRight' && rtl) || e.key === 'ArrowUp') next = (tbIdx - 1 + tabs.length) % tabs.length;
                   else if (e.key === 'Home') next = 0;
                   else if (e.key === 'End') next = tabs.length - 1;
                   if (next == null) return;
@@ -941,12 +970,12 @@ function SpedTimelinesPanel(props) {
               {filteredOpenCases.length > 0 && (
                 <div className="bg-white border border-slate-300 rounded-xl p-2 mb-3 overflow-x-auto">
                   <table className="w-full text-xs border-collapse">
-                    <caption className="text-left text-sm font-bold text-slate-700 p-1">{tt('spedtl.open_caption', 'Open timelines, most urgent first')}</caption>
+                    <caption className="text-start text-sm font-bold text-slate-700 p-1">{tt('spedtl.open_caption', 'Open timelines, most urgent first')}</caption>
                     <thead>
                       <tr>
-                        <th scope="col" className="text-left p-1.5 text-slate-600">{tt('spedtl.col_student', 'Student')}</th>
-                        <th scope="col" className="text-left p-1.5 text-slate-600">{tt('spedtl.col_type', 'Type')}</th>
-                        <th scope="col" className="text-left p-1.5 text-slate-600">{tt('spedtl.col_provider', 'Provider')}</th>
+                        <th scope="col" className="text-start p-1.5 text-slate-600">{tt('spedtl.col_student', 'Student')}</th>
+                        <th scope="col" className="text-start p-1.5 text-slate-600">{tt('spedtl.col_type', 'Type')}</th>
+                        <th scope="col" className="text-start p-1.5 text-slate-600">{tt('spedtl.col_provider', 'Provider')}</th>
                         <th scope="col" className="p-1.5 text-slate-600">{tt('spedtl.col_due', 'Due')}</th>
                         <th scope="col" className="p-1.5 text-slate-600">{tt('spedtl.col_days', 'Days')}</th>
                         <th scope="col" className="p-1.5 text-slate-600"><span className="sr-only">{tt('spedtl.col_done', 'Mark complete')}</span></th>
@@ -955,7 +984,7 @@ function SpedTimelinesPanel(props) {
                     <tbody>
                       {filteredOpenCases.map((c) => (
                         <tr key={c.id} className="border-t border-slate-200">
-                          <th scope="row" className="text-left p-1.5 font-bold text-slate-800">{c.code}</th>
+                          <th scope="row" className="text-start p-1.5 font-bold text-slate-800">{c.code}</th>
                           <td className="p-1.5 text-slate-700">{typeLabel(c.type)}</td>
                           <td className="p-1.5 text-slate-700">{c.provider || '—'}</td>
                           <td className="p-1.5 text-center text-slate-700">{c.dueDate || '—'}</td>
@@ -992,7 +1021,7 @@ function SpedTimelinesPanel(props) {
                             data-spedtl-provider-filter={p.provider}
                             aria-pressed={activeProv}
                             onClick={() => setDashProviderFilter((cur) => (cur === p.provider ? '' : p.provider))}
-                            className={'w-full min-h-11 text-left text-xs p-2 rounded-lg border transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + (activeProv ? 'bg-indigo-50 border-indigo-500 ring-1 ring-indigo-500' : p.overdue > 0 ? 'bg-rose-50 border-rose-300 hover:bg-rose-100' : 'bg-slate-50 border-slate-200 hover:bg-slate-100')}
+                            className={'w-full min-h-11 text-start text-xs p-2 rounded-lg border transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + (activeProv ? 'bg-indigo-50 border-indigo-500 ring-1 ring-indigo-500' : p.overdue > 0 ? 'bg-rose-50 border-rose-300 hover:bg-rose-100' : 'bg-slate-50 border-slate-200 hover:bg-slate-100')}
                           >
                             <span className="font-bold text-slate-800">{p.provider}</span>{' — '}
                             <span className="text-slate-700">{p.open} {tt('spedtl.open_short', 'open')}{p.overdue > 0 ? (', ' + p.overdue + ' ' + tt('spedtl.overdue_short', 'overdue')) : ''}{p.urgent > 0 ? (', ' + p.urgent + ' ' + tt('spedtl.urgent_short', 'due ≤14d')) : ''}</span>

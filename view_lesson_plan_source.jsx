@@ -31,7 +31,7 @@ function _ensureLessonPlanA11yCss() {
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(input, textarea)::placeholder { color: #94a3b8 !important; opacity: 1 !important; }',
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) { background-color: #4338ca !important; border-color: #a5b4fc !important; color: #ffffff !important; }',
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }',
-    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #0f172a !important; border: 1px dashed #475569 !important; color: #94a3b8 !important; opacity: 1 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #0f172a !important; border: 1px dashed #64748b !important; color: #94a3b8 !important; opacity: 1 !important; }',
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled :where(span, div, svg) { color: #94a3b8 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] { color-scheme: dark; color: #ffff00; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(div, section, article, p, details, li, span)[class*="bg-"] { background-color: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
@@ -41,6 +41,10 @@ function _ensureLessonPlanA11yCss() {
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) :where(span, div, strong, svg) { color: #000000 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) svg { color: #000000 !important; stroke: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:hover:not(:disabled) { background-color: #ffff00 !important; border-color: #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:hover:not(:disabled) :where(span, div, strong, svg) { color: #000000 !important; stroke: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):hover:not(:disabled) { background-color: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; outline: 2px solid #ffffff !important; outline-offset: 1px !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):hover:not(:disabled) :where(span, div, strong, svg) { color: #ffff00 !important; stroke: #ffff00 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled :where(span, div, svg) { color: #cbd5e1 !important; }',
     '}',
@@ -259,7 +263,7 @@ function PlanningInputsSummary(props) {
         <div className="min-w-0 flex-1 basis-48 break-words">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-semibold text-slate-900">{row.title}</span>
-            <span className={'inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ' + inclusionCls}>{inclusionBadge}</span>
+            <span className={'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ' + inclusionCls}>{inclusionBadge}</span>
           </div>
           {(row.kinds.length > 0 || row.partial) && <span className="block text-xs text-slate-600 mt-0.5">{row.kinds.join(' · ')}{row.partial ? (row.kinds.length ? ' · ' : '') + label('partial', 'partial excerpt') : ''}</span>}
           {row.status && <span className={'mt-1 block text-xs font-semibold ' + statusCls}>{statusLabel(row.status)}</span>}
@@ -269,14 +273,14 @@ function PlanningInputsSummary(props) {
         {canOpen && <button type="button" onClick={() => props.onOpen(row.id)} aria-label={label('open', 'Open current resource') + ': ' + row.title} className="min-h-11 rounded-lg border border-indigo-600 px-3 py-2 text-sm font-semibold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{label('open', 'Open current resource')}</button>}
       </div>
       {row.previews.length > 0 && (
-        <details data-planning-summary-preview className="mt-2 rounded-md border border-slate-200 bg-slate-50/80 text-xs text-slate-700">
-          <summary className="cursor-pointer select-none px-2.5 py-1.5 font-semibold text-indigo-800 hover:text-indigo-950 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+        <details data-planning-summary-preview onKeyDown={e => { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="mt-2 rounded-md border border-slate-200 bg-slate-50/80 text-xs text-slate-700">
+          <summary className="min-h-11 flex items-center cursor-pointer select-none px-2.5 py-1.5 font-semibold text-indigo-800 hover:text-indigo-950 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
             {label('view_summary', 'View supplied summary')}{row.totalChars > 0 ? ` (${row.totalChars.toLocaleString()} chars)` : ''}
           </summary>
           <div className="space-y-2 border-t border-slate-200 px-2.5 py-2">
             {row.previews.map((pv, pIdx) => (
               <div key={pIdx}>
-                {row.previews.length > 1 && pv.heading && <p className="mb-1 text-[11px] font-bold text-slate-600">{pv.heading}</p>}
+                {row.previews.length > 1 && pv.heading && <p className="mb-1 text-xs font-bold text-slate-600">{pv.heading}</p>}
                 <pre className="m-0 max-h-48 overflow-y-auto whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-slate-800">{pv.text}</pre>
               </div>
             ))}
@@ -285,7 +289,7 @@ function PlanningInputsSummary(props) {
       )}
     </li>;
   };
-  return <details key={String(props.resource?.id)} onToggle={event => setExpanded(event.currentTarget.open ? resourceKey : null)} className="mb-4 rounded-xl border border-indigo-200 bg-white/80 text-slate-900">
+  return <details key={String(props.resource?.id)} data-planning-recorded-inputs onKeyDown={e => { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} onToggle={event => setExpanded(event.currentTarget.open ? resourceKey : null)} className="mb-4 rounded-xl border border-indigo-200 bg-white/80 text-slate-900">
     <summary className="min-h-11 cursor-pointer rounded-xl px-4 py-3 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{label('title', 'Inputs supplied at generation time')}</summary>
     <div className="space-y-3 px-4 pb-4">
       <p className="text-sm text-slate-700">{label(record.mode, record.mode === 'teacher' ? 'Teacher lesson plan' : record.mode === 'study' ? 'Student study guide' : 'Family guide')}. {label('scope', 'This records the summaries and inventory supplied to generation. It does not prove every resource was used or verify the plan’s accuracy.')}</p>
@@ -398,7 +402,7 @@ function _lessonPlanKeptIds(planId) {
 }
 function _lessonPlanKeep(planId, ids) {
   _lessonPlanKeptMemory = _lessonPlanKeptAll().filter(entry => entry[0] !== planId).concat([[planId, ids]]).slice(-60);
-  try { localStorage.setItem(_LESSON_PLAN_KEPT_STORE, JSON.stringify(_lessonPlanKeptMemory)); } catch (_) {}
+  try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(_LESSON_PLAN_KEPT_STORE, JSON.stringify(_lessonPlanKeptMemory)); else localStorage.setItem(_LESSON_PLAN_KEPT_STORE, JSON.stringify(_lessonPlanKeptMemory)); } catch (_) {}
 }
 function LessonPlanKeptLine({ count, onShow, showRef, tl }) {
   return <p data-plan-added-kept className="mb-4 flex flex-wrap items-center gap-x-2 text-sm text-slate-700 no-print">
@@ -425,7 +429,7 @@ function LessonPlanAddedNotice(props) {
     {props.canUpdate ? <div className="mt-2 flex flex-wrap items-center gap-2">
       <button type="button" data-plan-update onClick={props.onUpdate} disabled={!!props.isProcessing || aiOff} title={aiTitle} className="min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{tl('lesson_plan.update_plan', 'Make an updated plan')}</button>
       <span>{tl('lesson_plan.update_plan_note', 'Writes a new plan that includes these resources. This plan stays in your history.')}</span>
-      {aiOff && typeof window !== 'undefined' && typeof window.AlloAiSetupNotice === 'function' ? React.createElement(window.AlloAiSetupNotice, { t: props.t, className: 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-left text-xs font-semibold text-amber-900' }) : null}
+      {aiOff && typeof window !== 'undefined' && typeof window.AlloAiSetupNotice === 'function' ? React.createElement(window.AlloAiSetupNotice, { t: props.t, className: 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-start text-xs font-semibold text-amber-900' }) : null}
     </div> : props.otherUnit ? <p className="mt-2">{tl('lesson_plan.update_plan_other_unit', 'To make an updated plan, open this plan’s unit first.')}</p> : null}
   </section>;
 }
@@ -673,6 +677,57 @@ function _lessonPlanStudyHtml(plan, { t, normalizeMaterialItem, title, gradeLeve
     + (body || '<section class="card"><p>No study guide items recorded.</p></section>')
     + `</main><footer>${esc(modeLabel)} &bull; Generated by AlloFlow &bull; Offline-safe CSP HTML Export</footer></body></html>`;
 }
+function _lessonPlanBuildPlainText(plan, { t, normalizeMaterialItem, title, gradeLevel, audienceView, headerMode } = {}) {
+  const safeT = typeof t === 'function' ? t : () => '';
+  const tr = (key, fallback) => { const v = safeT(key); return typeof v === 'string' && v && v !== key ? v : fallback; };
+  const data = (plan && plan.data && typeof plan.data === 'object') ? plan.data : {};
+  const mode = headerMode || 'teacher';
+  const list = value => (Array.isArray(value) ? value : value == null ? [] : [value]);
+  const cleanList = (values, mapFn) => values.map(mapFn || _lessonPlanPlain).map(v => String(v || '').trim()).filter(Boolean);
+  const headingTitle = String(title || _lessonPlanPlain(plan && plan.title) || tr('lesson_plan.title', 'Lesson Plan')).trim();
+  const lines = [headingTitle];
+  if (gradeLevel) lines.push(tr('lesson_plan.grade_label', 'Grade') + ': ' + gradeLevel);
+  lines.push('');
+  const addSection = (heading, body) => {
+    const clean = String(body || '').trim();
+    if (!clean) return;
+    lines.push(heading.toUpperCase());
+    lines.push(clean);
+    lines.push('');
+  };
+  addSection(tr(`lesson_headers.${mode}.essentialQuestion`, 'Essential Question'), _lessonPlanPlain(data.essentialQuestion));
+  const objectives = cleanList(list(data.objectives));
+  if (objectives.length) addSection(tr(`lesson_headers.${mode}.objectives`, 'Objectives'), objectives.map((o, i) => `${i + 1}. ${o}`).join('\n'));
+  const criteria = cleanList(list(data.successCriteria), v => _lessonPlanPlain(_lessonPlanCriterionText(v)));
+  if (criteria.length) addSection(tr('lesson_headers.success_criteria', 'Success Criteria'), criteria.map(c => `- ${c}`).join('\n'));
+  const materials = cleanList(list(data.materialsNeeded), v => _lessonPlanPlain(normalizeMaterialItem ? normalizeMaterialItem(v) : v));
+  if (materials.length) addSection(tr('lesson_plan.materials_header', 'Materials'), materials.map(m => `- ${m}`).join('\n'));
+  addSection(tr(`lesson_headers.${mode}.hook`, 'Warm-Up / Hook'), _lessonPlanPlain(data.hook));
+  addSection(tr(`lesson_headers.${mode}.directInstruction`, 'Direct Instruction'), _lessonPlanPlain(data.directInstruction));
+  addSection(tr(`lesson_headers.${mode}.guidedPractice`, 'Guided Practice'), _lessonPlanPlain(data.guidedPractice));
+  addSection(tr(`lesson_headers.${mode}.independentPractice`, 'Independent Practice'), _lessonPlanPlain(data.independentPractice));
+  const diffParts = [data.differentiation, data.accommodations, data.udlSupports]
+    .map(v => Array.isArray(v) ? cleanList(v).map(x => `- ${x}`).join('\n') : _lessonPlanPlain(v))
+    .filter(Boolean);
+  if (diffParts.length) addSection(tr('lesson_plan.differentiation_header', 'Differentiation'), diffParts.join('\n'));
+  const closureText = _lessonPlanPlain(data.closure);
+  const assessments = !audienceView ? cleanList(list(data.assessmentIdeas)).map(a => `- ${a}`).join('\n') : '';
+  const assessmentCombined = [closureText, assessments].filter(Boolean).join('\n\n');
+  if (assessmentCombined) addSection(tr(`lesson_headers.${mode}.closure`, 'Assessment & Closure'), assessmentCombined);
+  const activities = cleanList(list(data.activities));
+  if (activities.length) addSection(tr('lesson_plan.activities_heading', 'Activities'), activities.map((a, i) => `${i + 1}. ${a}`).join('\n'));
+  const extensions = cleanList(list(data.extensions), ext => {
+    if (ext && typeof ext === 'object' && !Array.isArray(ext)) {
+      const parts = [_lessonPlanPlain(ext.title), _lessonPlanPlain(ext.description)];
+      if (!audienceView && ext.guide) parts.push(_lessonPlanPlain(ext.guide));
+      return parts.filter(Boolean).join(': ');
+    }
+    return _lessonPlanPlain(ext);
+  });
+  if (extensions.length) addSection(tr('lesson_headers.extensions_header', 'Extensions'), extensions.map((e, i) => `${i + 1}. ${e}`).join('\n'));
+  return lines.join('\n').trim();
+}
+
 // Woven teaching view (read-only): lines from the latest saved teaching script, shown under the plan phase
 // each step teaches. Editing, versions and regeneration stay in the Teaching script section.
 const _LESSON_SCRIPT_PHASES = ['hook', 'directInstruction', 'guidedPractice', 'independentPractice', 'closure'];
@@ -722,7 +777,7 @@ function LessonPlanScriptLines({ woven, phase, t }) {
         <p className="text-xs font-bold text-indigo-900">{index + 1}. {text(step.title)}{Number.isFinite(minutes) && minutes > 0 && step.minutes !== '' && step.minutes != null ? ' · ' + minutes + ' ' + lt('minutes', 'minutes') : ''}</p>
         {text(step.teacherSays).trim() && <p className="mt-1"><span className="font-bold text-indigo-900">{lt('say_aloud', 'Say aloud')}:</span> <span className="whitespace-pre-wrap">{text(step.teacherSays)}</span></p>}
         {text(step.checkQuestion).trim() && <p className="mt-1"><span className="font-bold text-indigo-900">{lt('ask_aloud', 'Ask aloud')}:</span> <span className="whitespace-pre-wrap">{text(step.checkQuestion)}</span></p>}
-        {support.length > 0 && <details className="mt-1">
+        {support.length > 0 && <details data-lesson-script-support onKeyDown={e => { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="mt-1">
           <summary className="min-h-11 cursor-pointer rounded py-3 text-xs leading-5 font-bold text-indigo-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600">{pt('script_step_more', 'Learner moves and support')}</summary>
           <dl className="mt-1 space-y-1">{support.map(([key, label]) => <div key={key}><dt className="text-xs font-bold text-slate-700">{label}</dt><dd className="whitespace-pre-wrap">{text(step[key])}</dd></div>)}</dl>
         </details>}
@@ -744,10 +799,10 @@ function LessonPlanOverview({ plan, t, BilingualFieldRenderer, normalizeMaterial
   const criteria = Array.isArray(data.successCriteria) ? data.successCriteria : data.successCriteria == null ? [] : [data.successCriteria];
   const assessment = list(data.assessmentIdeas).concat(criteria.map(_lessonPlanCriterionText).filter(text => text.trim()));
   const sections = [[tr('overview_objectives', 'Objectives'), list(data.objectives)], [tr('overview_materials', 'Materials'), list(data.materialsNeeded).map(safeNormMat)], [tr('overview_assessment', 'Assessment and success criteria'), assessment]];
-  return <details className="mb-4 rounded-xl border border-indigo-200 bg-white text-slate-900" data-lesson-overview>
+  return <details className="mb-4 rounded-xl border border-indigo-200 bg-white text-slate-900" data-lesson-overview onKeyDown={e => { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }}>
     <summary className="min-h-11 cursor-pointer rounded-xl px-4 py-3 font-bold focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('overview', 'Lesson at a glance')}</summary>
     <div className="grid gap-4 p-4 pt-0 sm:grid-cols-2">
-      {sections.map(([title, items]) => <section key={title} className="min-w-0 break-words"><h3 className="mb-2 font-bold">{title}</h3>{items.length ? <><ul className="list-disc space-y-1 pl-5 text-sm">{items.map((item,index) => <li key={index}><BilingualFieldRenderer text={_lessonPlanSplitTranslation(item).source} /></li>)}</ul><LessonPlanTranslations parts={items.map(_lessonPlanSplitTranslation)} BilingualFieldRenderer={BilingualFieldRenderer} /></> : <p className="text-sm text-slate-700">{tr('overview_not_recorded', 'Not recorded in this plan.')}</p>}</section>)}
+      {sections.map(([title, items]) => <section key={title} className="min-w-0 break-words"><h3 className="mb-2 font-bold">{title}</h3>{items.length ? <><ul className="list-disc space-y-1 ps-5 text-sm">{items.map((item,index) => <li key={index}><BilingualFieldRenderer text={_lessonPlanSplitTranslation(item).source} /></li>)}</ul><LessonPlanTranslations parts={items.map(_lessonPlanSplitTranslation)} BilingualFieldRenderer={BilingualFieldRenderer} /></> : <p className="text-sm text-slate-700">{tr('overview_not_recorded', 'Not recorded in this plan.')}</p>}</section>)}
       <section className="min-w-0 break-words"><h3 className="mb-2 font-bold">{tr('overview_timing', 'Phase timing')}</h3>{timed ? <><p className="mb-2 text-sm text-slate-700">{tr('overview_timing_source', 'From the latest whole-lesson script; review against the current plan.')} {_lessonPlanText(timed.title)}</p><ol className="space-y-1 text-sm">{timed.steps.map((step,index) => <li key={index}>{_lessonPlanText(step.title)} · {step.minutes} {tr('overview_minutes', 'minutes')}</li>)}</ol><p className="mt-2 text-sm font-bold">{tr('overview_total', 'Total:')} {timed.steps.reduce((sum,step) => sum + step.minutes,0)} {tr('overview_minutes', 'minutes')}</p></> : planned.length ? <><p className="mb-2 text-sm text-slate-700">{tr('overview_timing_planned', 'Planned timing from this guide; adjust for your group.')}</p><ol className="space-y-1 text-sm" data-lesson-planned-timing>{planned.map((step,index) => <li key={index}>{_lessonPlanText(step.label)} · {step.minutes} {tr('overview_minutes', 'minutes')}</li>)}</ol><p className="mt-2 text-sm font-bold">{tr('overview_total', 'Total:')} {planned.reduce((sum,step) => sum + step.minutes,0)} {tr('overview_minutes', 'minutes')}</p></> : <p className={'text-sm ' + (latestWhole ? 'text-amber-900' : 'text-slate-700')}>{latestWhole ? tr('overview_invalid_timing', 'The latest whole-lesson script has incomplete or inconsistent timing. Review its step times before teaching.') : tr('overview_no_timing', 'No whole-lesson script timing is recorded. Segment scripts cover only part of the lesson.')}</p>}</section>
     </div>
   </details>;
@@ -1005,7 +1060,7 @@ function LessonPlanView(props) {
         aria-label={listenLabel}
         title={listenLabel}
         onClick={(e) => { e.stopPropagation(); lpAudio.playFrom(idx); }}
-        className="no-print ml-auto shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold normal-case tracking-normal text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+        className="no-print ms-auto shrink-0 min-h-11 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold normal-case tracking-normal text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
       >
         <span aria-hidden="true">🔊</span>
         <span>{t('common.listen') || 'Listen'}</span>
@@ -1031,16 +1086,29 @@ function LessonPlanView(props) {
       if (next[idx]) delete next[idx]; else next[idx] = true;
       try {
         if (typeof window !== 'undefined' && window.localStorage) {
-          if (Object.keys(next).length) window.localStorage.setItem(materialsStorageKey, JSON.stringify(next));
+          if (Object.keys(next).length) (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem(materialsStorageKey, JSON.stringify(next)) : window.localStorage.setItem(materialsStorageKey, JSON.stringify(next)));
           else window.localStorage.removeItem(materialsStorageKey);
         }
       } catch (_) {}
       return next;
     });
   };
+  var _lessonCopiedState = React.useState(false);
+  var lessonPlanCopied = _lessonCopiedState[0], setLessonPlanCopied = _lessonCopiedState[1];
+  var lessonPlanCopyTimerRef = React.useRef(null);
+  var _activeJumpState = React.useState('');
+  var activeJumpSection = _activeJumpState[0], setActiveJumpSection = _activeJumpState[1];
   var jumpToLessonSection = function (sectionId) {
+    setActiveJumpSection(sectionId);
     var target = typeof document !== 'undefined' ? document.getElementById(sectionId) : null;
-    if (!target || typeof target.scrollIntoView !== 'function') return;
+    if (!target) return;
+    try {
+      var tag = target.tagName ? target.tagName.toUpperCase() : '';
+      var nativelyFocusable = tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (!nativelyFocusable && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      if (typeof target.focus === 'function') target.focus({ preventScroll: true });
+    } catch (_) {}
+    if (typeof target.scrollIntoView !== 'function') return;
     var reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   };
@@ -1056,9 +1124,12 @@ function LessonPlanView(props) {
   }, []);
   React.useEffect(() => {
     lessonPlanMountedRef.current = true;
+    setLessonPlanCopied(false);
+    setActiveJumpSection('');
     return () => {
       lessonPlanMountedRef.current = false;
       stopLessonPlanSpeech();
+      if (lessonPlanCopyTimerRef.current) { clearTimeout(lessonPlanCopyTimerRef.current); lessonPlanCopyTimerRef.current = null; }
       printFramesRef.current.forEach(entry => {
         if (entry.timer) clearTimeout(entry.timer);
         try { entry.frame.remove(); } catch (_) {}
@@ -1066,6 +1137,67 @@ function LessonPlanView(props) {
       printFramesRef.current = [];
     };
   }, [generatedContent?.id, stopLessonPlanSpeech]);
+  var handleLessonPlanCopy = () => {
+    var markCopied = (emitToast) => {
+      if (!lessonPlanMountedRef.current) return;
+      setLessonPlanCopied(true);
+      if (emitToast && typeof addToast === 'function') {
+        try { addToast(tl('toasts.copied_to_clipboard', 'Copied lesson plan to clipboard.'), 'success'); } catch (_) {}
+      }
+      if (lessonPlanCopyTimerRef.current) clearTimeout(lessonPlanCopyTimerRef.current);
+      lessonPlanCopyTimerRef.current = setTimeout(() => {
+        lessonPlanCopyTimerRef.current = null;
+        if (lessonPlanMountedRef.current) setLessonPlanCopied(false);
+      }, 2000);
+    };
+    if (typeof handleCopyToClipboard === 'function') {
+      Promise.resolve(handleCopyToClipboard()).then((res) => {
+        if (res !== false) markCopied(false);
+      }).catch(() => {});
+      return;
+    }
+    var payload = _lessonPlanBuildPlainText(generatedContent, {
+      t: props.t,
+      normalizeMaterialItem,
+      title: headerTitle + (sourceTopic ? ': ' + sourceTopic : ''),
+      gradeLevel,
+      audienceView,
+      headerMode
+    });
+    if (!payload) return;
+    var fallbackCopy = () => {
+      var ta = null;
+      try {
+        if (typeof document !== 'undefined' && document.body) {
+          ta = document.createElement('textarea');
+          ta.value = payload;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          if (typeof document.execCommand === 'function' && document.execCommand('copy')) markCopied(true);
+        }
+      } catch (_) {} finally {
+        try { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); } catch (_) {}
+      }
+    };
+    var navCopy = () => {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        Promise.resolve(navigator.clipboard.writeText(payload)).then(() => markCopied(true)).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    };
+    if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+      Promise.resolve(window.alloCopyText(payload)).then((ok) => {
+        if (ok) markCopied(true);
+        else navCopy();
+      }).catch(navCopy);
+    } else {
+      navCopy();
+    }
+  };
   var handleListenLessonPlan = () => {
     if (useLpKaraoke) {
       lpAudio.togglePlayAll();
@@ -1112,10 +1244,26 @@ function LessonPlanView(props) {
       }
     }
   };
+  const handleLessonPlanActionsKeyDown = (e) => {
+    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+    const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && b.getAttribute('aria-hidden') !== 'true' && !b.closest('[hidden], [inert]'));
+    const cur = btns.indexOf(e.target);
+    if (cur < 0 || btns.length < 2) return;
+    let rtl = false;
+    try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+    let nextIdx = cur;
+    if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = btns.length - 1;
+    else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+    else nextIdx = (cur - 1 + btns.length) % btns.length;
+    e.preventDefault();
+    btns[nextIdx]?.focus();
+  };
   return (
-                    <div data-lesson-plan="true" data-help-key="lesson_plan_workspace" className="min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pr-0 sm:pr-2 pb-10">
+                    <div data-lesson-plan="true" data-help-key="lesson_plan_workspace" className="min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pe-0 sm:pe-2 pb-10 text-start">
                         {audienceView && !['study', 'family'].includes(generatedContent.config?.generationInputs?.mode) && <p role="status" className="rounded-lg border border-slate-300 p-3 text-sm">{tl('lesson_plan.learner_projection_notice', 'This learner view includes structured tasks and learning goals. Teacher narrative sections are omitted because this saved plan does not identify separate learner text.')}</p>}
-                        {audienceView && lessonList(generatedContent.data.activities).length > 0 && <section className="rounded-lg border border-slate-300 p-3"><h3 className="font-bold">{tl('lesson_plan.activities_heading', 'Activities')}</h3><ul className="list-disc pl-5">{lessonList(generatedContent.data.activities).map((activity, index) => <li key={index}>{_lessonPlanText(activity)}</li>)}</ul></section>}
+                        {audienceView && lessonList(generatedContent.data.activities).length > 0 && <section className="rounded-lg border border-slate-300 p-3"><h3 className="font-bold">{tl('lesson_plan.activities_heading', 'Activities')}</h3><ul className="list-disc ps-5">{lessonList(generatedContent.data.activities).map((activity, index) => <li key={index}>{_lessonPlanText(activity)}</li>)}</ul></section>}
                         <div className="bg-indigo-50 p-4 sm:p-6 rounded-xl border border-indigo-100 shadow-sm">
                              <div className="flex flex-wrap justify-between items-start gap-3 mb-4">
                                  <div>
@@ -1132,7 +1280,7 @@ function LessonPlanView(props) {
                                      )}
                                      <div className="flex flex-wrap gap-x-3 gap-y-1 break-words text-sm font-bold text-indigo-700"><span>{t('lesson_plan.topic_label')}: {sourceTopic || tl('lesson_plan.topic_general', 'General')}</span><span>{t('lesson_plan.grade_label')}: {gradeLevel}</span></div>
                                  </div>
-                                 <div className="flex flex-wrap gap-2 no-print">
+                                 <div data-lesson-plan-actions="true" role="toolbar" aria-label={headerTitle} onKeyDown={handleLessonPlanActionsKeyDown} className="flex flex-wrap items-center gap-2 no-print">
                                     {!audienceView && (
                                         <button
                                             id="lp-edit-plan-btn"
@@ -1140,11 +1288,11 @@ function LessonPlanView(props) {
                                             type="button"
                                             aria-pressed={!!isEditingLessonPlan}
                                             onClick={toggleLessonPlanEditing}
-                                            className={`flex min-h-11 items-center gap-1 text-sm font-bold px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm ${isEditingLessonPlan ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200'}`}
-                                            title={t('lesson_plan.edit_plan')}
+                                            className={`flex min-h-11 items-center gap-1 text-sm font-bold px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isEditingLessonPlan ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200'}`}
+                                            title={t('lesson_plan.edit_plan') || 'Edit plan'}
                                         >
-                                            {isEditingLessonPlan ? <CheckCircle2 size={14}/> : <Pencil size={14}/>}
-                                            {isEditingLessonPlan ? t('common.done') : t('common.edit')}
+                                            {isEditingLessonPlan ? <CheckCircle2 size={14} aria-hidden="true" /> : <Pencil size={14} aria-hidden="true" />}
+                                            {isEditingLessonPlan ? (t('common.done') || 'Done') : (t('common.edit') || 'Edit')}
                                         </button>
                                     )}
                                     <button
@@ -1162,19 +1310,20 @@ function LessonPlanView(props) {
                                     {KR && lpAudio && <KR.KaraokeAudioControls audio={lpAudio} isTeacherMode={isTeacherMode && !audienceView} t={t} hidePlayButton />}
                                     <button
                                         type="button"
-                                        onClick={handleCopyToClipboard}
+                                        onClick={handleLessonPlanCopy}
+                                        data-lesson-plan-copy="true"
                                         data-help-key="export_copy_button"
-                                        className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm"
-                                        title={t('lesson_plan.tooltip_copy')}
-                                        aria-label={t('lesson_plan.tooltip_copy')}
+                                        className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                        title={t('lesson_plan.tooltip_copy') || 'Copy lesson plan for Google Docs or LMS'}
+                                        aria-label={t('lesson_plan.tooltip_copy') || 'Copy lesson plan'}
                                     >
-                                        <Copy size={14} /> {t('common.copy')}
+                                        {lessonPlanCopied ? <span aria-hidden="true">✓</span> : <Copy size={14} aria-hidden="true" />} {lessonPlanCopied ? tl('common.copied_short', 'Copied') : (t('common.copy') || 'Copy')}
                                     </button>
                                     <button
                                         type="button"
                                         onClick={handleExportPDF}
                                         data-help-key="export_pdf_button"
-                                        className="flex min-h-11 items-center gap-1 text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 border border-indigo-600 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm"
+                                        className="flex min-h-11 items-center gap-1 text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 border border-indigo-600 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                         data-lesson-plan-print-pdf
                                         title={t('lesson_plan.print_pdf_tooltip') || 'Opens the print window. Choose Save as PDF there to keep a file.'}
                                     >
@@ -1186,7 +1335,7 @@ function LessonPlanView(props) {
                                         onClick={printLessonSummary}
                                         data-lesson-plan-print-summary
                                         data-help-key="lesson_plan_print_summary"
-                                        className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm"
+                                        className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                         title={t('lesson_plan.print_summary_tooltip') || 'Prints the objectives, success criteria, materials and timing on one page.'}
                                     >
                                         <Printer size={14} aria-hidden="true" /> {t('lesson_plan.print_summary_button') || 'Print 1-page summary'}
@@ -1198,10 +1347,10 @@ function LessonPlanView(props) {
                                             disabled={!canDownloadLessonHtml}
                                             data-lesson-plan-download-summary="true"
                                             data-help-key="lesson_plan_download_html"
-                                            className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                             title={tr('lesson_plan.download_summary_html_title', 'Download the 1-page lesson summary as an offline-safe HTML file.')}
                                         >
-                                            📄 Download HTML
+                                            <span aria-hidden="true">📄</span> Download HTML
                                         </button>
                                     ) : (
                                         <button
@@ -1210,35 +1359,56 @@ function LessonPlanView(props) {
                                             disabled={!canDownloadLessonHtml}
                                             data-lesson-plan-download-study="true"
                                             data-help-key="lesson_plan_download_html"
-                                            className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                                            className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                             title={tr('lesson_plan.download_study_guide_html_title', 'Download a clean offline-safe HTML study guide.')}
                                         >
-                                            📄 Study Guide HTML
+                                            <span aria-hidden="true">📄</span> Study Guide HTML
                                         </button>
                                     )}
                                  </div>
                              </div>
                              {!audienceView && <LessonPlanOverview plan={generatedContent} t={t} BilingualFieldRenderer={BilingualFieldRenderer} normalizeMaterialItem={normalizeMaterialItem} />}
                              {!isEditingLessonPlan && (() => {
+                                 const hasCriteriaSection = successCriteria.some(item => item != null && _lessonPlanCriterionText(item).trim());
+                                 const hasExtensionsSection = Array.isArray(generatedContent?.data?.extensions) ? generatedContent.data.extensions.length > 0 : !!generatedContent?.data?.extensions;
                                  const jumpSections = [
                                      materialsNeeded.length > 0 ? { id: 'lp-section-materials', label: tl('lesson_plan.jump_materials', 'Materials') } : null,
                                      objectives.length > 0 ? { id: 'lp-section-objectives', label: tl('lesson_plan.jump_objectives', 'Objectives') } : null,
+                                     _lessonPlanText(generatedContent?.data?.hook).trim() ? { id: 'lp-section-hook', label: tl('lesson_plan.jump_hook', 'Warm-Up') } : null,
+                                     hasCriteriaSection ? { id: 'lp-section-criteria', label: tl('lesson_plan.jump_criteria', 'Success criteria') } : null,
                                      _lessonPlanText(generatedContent?.data?.directInstruction).trim() ? { id: 'lp-section-instruction', label: tl('lesson_plan.jump_instruction', 'Instruction') } : null,
                                      (_lessonPlanText(generatedContent?.data?.guidedPractice).trim() || _lessonPlanText(generatedContent?.data?.independentPractice).trim()) ? { id: 'lp-section-practice', label: tl('lesson_plan.jump_practice', 'Practice') } : null,
                                      _lessonPlanText(generatedContent?.data?.closure).trim() ? { id: 'lp-section-closure', label: tl('lesson_plan.jump_closure', 'Closure') } : null,
+                                     hasExtensionsSection ? { id: 'lp-section-extensions', label: tl('lesson_plan.jump_extensions', 'Extensions') } : null,
                                      (!audienceView && typeof props.onGenerateTeachingScript === 'function') ? { id: 'lp-section-script', label: tl('lesson_plan.jump_script', 'Teaching script') } : null,
                                  ].filter(Boolean);
-                                 if (jumpSections.length < 2) return null;
+                                 if (jumpSections.length < 3) return null;
                                  return (
-                                     <nav data-lesson-plan-jump-nav aria-label={tl('lesson_plan.jump_nav_aria', 'Jump to lesson section')} className="mb-4 flex flex-wrap items-center gap-1.5 no-print">
-                                         <span className="text-xs font-bold text-indigo-800 mr-1">{tl('lesson_plan.jump_to', 'Jump to:')}</span>
+                                     <nav data-lesson-plan-jump-nav data-lesson-plan-jump="true" aria-label={tl('lesson_plan.jump_nav_aria', 'Jump to lesson section')} onKeyDown={e => {
+                                         if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                                         if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                                         const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && !b.closest('[hidden], [inert]'));
+                                         const cur = btns.indexOf(e.target);
+                                         if (cur < 0 || btns.length < 2) return;
+                                         let rtl = false;
+                                         try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                                         let nextIdx = cur;
+                                         if (e.key === 'Home') nextIdx = 0;
+                                         else if (e.key === 'End') nextIdx = btns.length - 1;
+                                         else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+                                         else nextIdx = (cur - 1 + btns.length) % btns.length;
+                                         e.preventDefault();
+                                         btns[nextIdx]?.focus();
+                                     }} className="sticky top-0 z-20 mb-4 flex flex-wrap items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/95 backdrop-blur-sm px-3 py-2 shadow-sm no-print">
+                                         <span className="text-xs font-bold text-indigo-800 me-1">{tl('lesson_plan.jump_to', 'Jump to:')}</span>
                                          {jumpSections.map(sec => (
                                              <button
                                                  key={sec.id}
                                                  type="button"
                                                  data-lp-jump={sec.id}
+                                                 aria-current={activeJumpSection === sec.id ? 'location' : undefined}
                                                  onClick={() => jumpToLessonSection(sec.id)}
-                                                 className="min-h-11 rounded-full border border-indigo-200 bg-white px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                                 className={`min-h-11 rounded-full border px-3 py-1 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${activeJumpSection === sec.id ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : 'border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-100'}`}
                                              >
                                                  {sec.label}
                                              </button>
@@ -1274,7 +1444,7 @@ function LessonPlanView(props) {
                              )}
                              <div className="space-y-6">
                                  {(materialsNeeded.length > 0 || isEditingLessonPlan) && (
-                                     <div id="lp-section-materials" data-help-key="lesson_plan_materials_checklist" className="bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4">
+                                     <div id="lp-section-materials" data-help-key="lesson_plan_materials_checklist" className="bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-20">
                                          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                                              <h3 className="text-xs font-black text-slate-600 uppercase tracking-widest flex items-center gap-2">
                                                  <Backpack size={14} /> {t('lesson_plan.materials_header')}
@@ -1328,7 +1498,7 @@ function LessonPlanView(props) {
                                          />
                                      )}
                                  </div>
-                                 <div id="lp-section-objectives" className="grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-4">
+                                 <div id="lp-section-objectives" className="grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-20">
                                      <div className="bg-white p-4 rounded-lg border border-indigo-100">
                                          <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Flag size={14}/> {t(`lesson_headers.${headerMode}.objectives`)}</h3>
                                          {isEditingLessonPlan ? <LessonPlanListEditor key={String(generatedContent.id) + ":objectives"} field="objectives" value={generatedContent.data.objectives} onChange={handleLessonPlanChange} t={t} /> : (<><ul className="list-disc list-inside text-sm text-slate-700 space-y-2">
@@ -1341,7 +1511,7 @@ function LessonPlanView(props) {
                                              ))}
                                          </ul><LessonPlanTranslations parts={objectives.map(obj => obj == null ? null : _lessonPlanSplitTranslation(obj))} BilingualFieldRenderer={BilingualFieldRenderer} /></>)}
                                      </div>
-                                     <div data-karaoke-group="hook" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'hook' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('hook', e)} className={`bg-white p-4 rounded-lg border border-indigo-100${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.hook !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('hook')}`}>
+                                     <div id="lp-section-hook" data-karaoke-group="hook" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'hook' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('hook', e)} className={`bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-20${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.hook !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('hook')}`}>
                                          <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Sparkles size={14} aria-hidden="true"/> {t(`lesson_headers.${headerMode}.hook`)}{lpSectionListenBtn('hook', t(`lesson_headers.${headerMode}.hook`))}</h3>
                                          {isEditingLessonPlan ? (
                                              <textarea
@@ -1375,7 +1545,7 @@ function LessonPlanView(props) {
                                          : rollup.status === 'pre-check' ? tl('lesson_plan.criteria_precheck_ignored', 'The latest live results come from a pre-check, which runs before teaching, so they are not shown as criteria met.')
                                          : rollup.status === 'other-quiz' ? tl('lesson_plan.criteria_other_quiz', 'The latest live results come from {quiz}, not the quiz these criteria were built from, so they are not shown here.').replace('{quiz}', sourceName)
                                          : tl('lesson_plan.criteria_hint', 'Run the exit ticket in a live session and the share of students meeting each criterion appears here.');
-                                     return <div className="bg-white p-4 rounded-lg border border-indigo-100" data-success-criteria="plan" data-help-key="lesson_plan_success_criteria">
+                                     return <div id="lp-section-criteria" className="bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-20" data-success-criteria="plan" data-help-key="lesson_plan_success_criteria">
                                          <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Flag size={14}/> {t('lesson_headers.success_criteria') || 'Success criteria'}</h3>
                                          <ul className="text-sm text-slate-700 space-y-2">
                                              {criteria.map((c, i) => {
@@ -1415,7 +1585,7 @@ function LessonPlanView(props) {
                                          {!audienceView && <p className="mt-2 text-xs text-slate-600" data-criteria-source={rollup.status}>{footer}</p>}
                                      </div>;
                                  })()}
-                                 <div id="lp-section-instruction" data-karaoke-group="directInstruction" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'directInstruction' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('directInstruction', e)} className={`bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.directInstruction !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('directInstruction')}`}>
+                                 <div id="lp-section-instruction" data-karaoke-group="directInstruction" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'directInstruction' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('directInstruction', e)} className={`bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-20${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.directInstruction !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('directInstruction')}`}>
                                      <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><BookOpen size={14} aria-hidden="true"/> {t(`lesson_headers.${headerMode}.directInstruction`)}{lpSectionListenBtn('directInstruction', t(`lesson_headers.${headerMode}.directInstruction`))}</h3>
                                      {isEditingLessonPlan ? (
                                          <textarea
@@ -1433,7 +1603,7 @@ function LessonPlanView(props) {
                                      {showWoven && <LessonPlanScriptLines woven={woven} phase="directInstruction" t={t} />}
                                      {addedFor('directInstruction')}
                                  </div>
-                                 <div id="lp-section-practice" className="grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-4">
+                                 <div id="lp-section-practice" className="grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-20">
                                      <div data-karaoke-group="guidedPractice" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'guidedPractice' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('guidedPractice', e)} className={`bg-white p-4 rounded-lg border border-indigo-100${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.guidedPractice !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('guidedPractice')}`}>
                                          <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Users size={14} aria-hidden="true"/> {t(`lesson_headers.${headerMode}.guidedPractice`)}{lpSectionListenBtn('guidedPractice', t(`lesson_headers.${headerMode}.guidedPractice`))}</h3>
                                          {isEditingLessonPlan ? (
@@ -1469,7 +1639,7 @@ function LessonPlanView(props) {
                                          {addedFor('independentPractice')}
                                      </div>
                                  </div>
-                                 <div id="lp-section-closure" data-karaoke-group="closure" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'closure' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('closure', e)} className={`bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.closure !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('closure')}`}>
+                                 <div id="lp-section-closure" data-karaoke-group="closure" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'closure' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('closure', e)} className={`bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-20${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.closure !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('closure')}`}>
                                      <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><CheckCircle2 size={14} aria-hidden="true"/> {t(`lesson_headers.${headerMode}.closure`)}{lpSectionListenBtn('closure', t(`lesson_headers.${headerMode}.closure`))}</h3>
                                      {isEditingLessonPlan ? (
                                          <textarea
@@ -1493,7 +1663,7 @@ function LessonPlanView(props) {
                                      </div>
                                  )}
                                  {(Array.isArray(generatedContent?.data.extensions) ? generatedContent.data.extensions.length > 0 : !!generatedContent?.data.extensions) && (
-                                     <div className="bg-white p-4 rounded-lg border border-indigo-100 mt-4">
+                                     <div id="lp-section-extensions" className="bg-white p-4 rounded-lg border border-indigo-100 mt-4 scroll-mt-20">
                                          <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-4 flex items-center gap-2">
                                              <Sparkles size={14}/> {t('lesson_headers.extensions_header')}
                                          </h3>
@@ -1591,7 +1761,7 @@ function LessonPlanView(props) {
                              </div>
                              {/* Plan first; the script and the generation inputs support it from below. */}
                              {!audienceView && typeof props.onGenerateTeachingScript === 'function' && (
-                                 <div id="lp-section-script" tabIndex={-1} className="mt-8 border-t border-indigo-200 pt-6 scroll-mt-4">
+                                 <div id="lp-section-script" tabIndex={-1} className="mt-8 border-t border-indigo-200 pt-6 scroll-mt-20">
                                      {window.AlloModules?.LessonTeachingScriptView && (!props.teachingScriptLoadState || props.teachingScriptLoadState === 'ready') ? React.createElement(window.AlloModules.LessonTeachingScriptView, {
                                          key: String(generatedContent.id), generatedContent,
                                          history: props.teachingScriptMaterials || [], isTeacherMode, isParentMode, isIndependentMode, t,
@@ -1646,7 +1816,8 @@ function LessonPlanView(props) {
                                             try {
                                                 const existing = JSON.parse(localStorage.getItem('alloflow_stem_stations') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                                                 if (!Array.isArray(existing)) throw new Error('Station storage is not a list');
-                                                localStorage.setItem('alloflow_stem_stations', JSON.stringify(existing.concat(station)));
+                                                if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('alloflow_stem_stations', JSON.stringify(existing.concat(station)));
+            else localStorage.setItem('alloflow_stem_stations', JSON.stringify(existing.concat(station)));
                                             } catch (_) {
                                                 addToast && addToast(tr('lesson_plan.stem_station_save_failed', 'The STEAM station could not be saved on this device. Your saved stations have been kept. Try again after checking device storage.'), 'error');
                                                 return;
@@ -1696,21 +1867,57 @@ function LessonPlanView(props) {
                             </div>
                         )}
 
-                        <div className="no-print flex justify-center pb-8">
+                        <div className="no-print flex flex-wrap items-center justify-center gap-3 pb-8">
                              <button type="button" onClick={handleExportPDF} data-lesson-plan-print-bottom title={t('lesson_plan.print_pdf_tooltip') || 'Opens the print window. Choose Save as PDF there to keep a file.'} className="flex items-center gap-2 bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none shadow-lg">
                                 <Printer size={18}/> {t('lesson_plan.print_pdf_button') || 'Print / PDF'}
                              </button>
+                             {!audienceView && (
+                               <button
+                                 type="button"
+                                 data-lesson-plan-open-block="true"
+                                 title="Open a zero-AI timed small-group intervention block in AlloFlow Packets pre-filled from this lesson plan."
+                                 onClick={() => {
+                                   const rawTitle = String(generatedContent.data.title || sourceTopic || 'Small-Group Lesson Block').trim().slice(0, 100);
+                                   const blobText = [rawTitle, sourceTopic, ...(objectives || []).map(o => _lessonPlanText(o))].join(' ').toLowerCase();
+                                   let preset = 'literacy_upper_20';
+                                   if (/\b(fraction|denominator|numerator|mixed number|equivalent)\b/.test(blobText)) preset = 'fractions_mastery_20';
+                                   else if (/\b(equation|algebra|variable|balance|solve for x|expression)\b/.test(blobText)) preset = 'algebra_balance_20';
+                                   else if (/\b(multiplic|area model|partial product|array|factor)\b/.test(blobText)) preset = 'area_model_20';
+                                   else if (/\b(place value|regroup|base.?10|tens and ones|hundreds)\b/.test(blobText)) preset = 'place_value_regroup_20';
+                                   else if (/\b(clock|elapsed time|telling time|minute|hour)\b/.test(blobText)) preset = 'time_elapsed_20';
+                                   else if (/\b(number line|integer|negative|decimal|coordinate)\b/.test(blobText)) preset = 'number_line_20';
+                                   else if (/\b(math|word problem|add|subtract|divid|ratio|percent|geometry)\b/.test(blobText)) preset = 'math_schema_20';
+                                   else if (/\b(morpholog|prefix|suffix|root|syllab|multisyllab)\b/.test(blobText)) preset = 'morphology_upper_20';
+                                   else if (/\b(phonics|phoneme|digraph|blend|cvc|sound|decod)\b/.test(blobText)) preset = 'literacy_k3_20';
+                                   const rawVocab = lessonList(generatedContent.data.vocabulary || generatedContent.data.keyVocabulary || generatedContent.data.keyTerms);
+                                   const words = rawVocab.map(v => {
+                                     if (typeof v === 'string') return v.split(/[:\-—(]/)[0].trim();
+                                     if (v && typeof v === 'object') return String(v.term || v.word || v.label || '').trim();
+                                     return '';
+                                   }).filter(Boolean).slice(0, 10);
+                                   const base = (typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || ''))
+                                     ? './packets-lesson-block.html'
+                                     : 'https://alloflow-cdn.pages.dev/packets-lesson-block.html';
+                                   let url = base + '#preset=' + encodeURIComponent(preset) + '&title=' + encodeURIComponent(rawTitle);
+                                   if (words.length) url += '&words=' + encodeURIComponent(words.join(', '));
+                                   if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+                                 }}
+                                 className="flex items-center gap-2 bg-white text-indigo-800 border-2 border-indigo-300 px-6 py-3 rounded-full font-bold hover:bg-indigo-50 transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                               >
+                                 Run Offline Small-Group Block <span aria-hidden="true">→</span>
+                               </button>
+                             )}
                         </div>
                         {!audienceView && <div className="mt-8 pt-8 border-t-2 border-dashed border-slate-200">
                             <h3 className="text-sm font-black text-slate-600 uppercase tracking-widest mb-4 text-center">
-                                {t('progression.title')}
+                                {t('progression.title') || 'Learning Progression'}
                             </h3>
                             {!progressionData ? (
                                 <button type="button" data-help-key="lesson_plan_progression" aria-busy={!!isGeneratingProgression}
                                     onClick={handleGenerateProgression}
                                     disabled={isGeneratingProgression || lessonPlanAiOff}
                                     title={lessonPlanAiTitle}
-                                    className="w-full py-6 rounded-2xl border-2 border-dashed border-indigo-600 hover:border-indigo-400 hover:bg-indigo-50 transition-all motion-reduce:transition-none group flex flex-col items-center justify-center gap-2 text-indigo-600 hover:text-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                                    className="w-full py-6 rounded-2xl border-2 border-dashed border-indigo-600 hover:border-indigo-400 hover:bg-indigo-50 transition-all motion-reduce:transition-none group flex flex-col items-center justify-center gap-2 text-indigo-700 hover:text-indigo-900 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                                 >
                                     {isGeneratingProgression ? (
                                         <RefreshCw size={24} className="animate-spin motion-reduce:animate-none"/>
@@ -1718,7 +1925,7 @@ function LessonPlanView(props) {
                                         <GitMerge size={24} className="rotate-90"/>
                                     )}
                                     <span className="font-bold text-sm">
-                                        {isGeneratingProgression ? t('progression.analyzing_btn') : t('progression.analyze_btn')}
+                                        {isGeneratingProgression ? (t('progression.analyzing_btn') || 'Analyzing learning progression…') : (t('progression.analyze_btn') || 'Analyze Learning Progression')}
                                     </span>
                                     <span className="text-xs font-normal text-slate-700">
                                         {t('progression.helper_text')}
@@ -1727,13 +1934,13 @@ function LessonPlanView(props) {
                             ) : (
                                 <div className="animate-in motion-reduce:animate-none slide-in-from-bottom-4 space-y-4">
                                     <div className="flex justify-between items-center mb-2 px-2">
-                                         <h4 className="text-xs font-bold text-indigo-900 uppercase tracking-wider">{t('progression.recommended_header')}</h4>
+                                         <h4 className="text-xs font-bold text-indigo-900 uppercase tracking-wider">{t('progression.recommended_header') || 'Recommended Progression'}</h4>
                                          <button
                                              type="button"
-                                             aria-label={t('common.close')}
+                                             aria-label={t('common.close') || 'Close'}
                                             onClick={handleSetProgressionDataToNull}
                                             className="min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-indigo-600 p-1 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-                                            title={t('common.close')}
+                                            title={t('common.close') || 'Close'}
                                          >
                                             <X size={20} />
                                          </button>
@@ -1779,4 +1986,5 @@ function LessonPlanView(props) {
 LessonPlanView.helpers = Object.freeze({
   buildSummaryHtml: _lessonPlanSummaryHtml,
   buildStudyHtml: _lessonPlanStudyHtml,
+  buildPlainText: _lessonPlanBuildPlainText,
 });

@@ -32,6 +32,9 @@ const path = require('path');
 const os = require('os');       // self-test scratch dir
 const http = require('http');   // self-test loopback model (127.0.0.1, no listener beyond the run)
 const { zipFileMap } = require('./zip_writer.cjs'); // ePub/DAISY packaging, no CDN, works offline
+const ComprehensiveQa = require('./remediation_comprehensive_qa.cjs');
+const { extractXlsxWorkbookToSemanticHtml, visibleWorkbook, workbookIntake } = require('./xlsx_ooxml_extractor.cjs');
+const { applyImageHold } = require('./remediation_image_review.cjs');
 const {
   EXPORT_MODULE,
   resolveExportModule,
@@ -42,12 +45,23 @@ const {
   installOfflineZipBridge,
 } = require('./offline_export_shims.cjs');
 const crypto = require('crypto');
-const { Worker } = require('worker_threads'); // background vendor hashing at boot
+const CheckpointSchema = require('./driver_checkpoint_schema.cjs');
+const RuntimeAssets = require('./driver_runtime_assets.cjs');
+const ProviderTransport = require('./driver_provider_transport.cjs');
+const HtmlTransforms = require('./driver_html_transforms.cjs');
 const NarrationPlanner = require('./remediation_narration_plan.cjs');
 const Verification = require('./remediation_verification.cjs');
 const AccessibleHtmlEdit = require('./accessible_html_edit.cjs');
 const ScanCorrections = require('./scan_reading_corrections.cjs');
+const PdfCore = require('./remediation_pdf_core.cjs');
 const ChromiumPdf = require('./remediation_chromium_pdf.cjs');
+const SourceMasthead = require('./source_masthead_extractor.cjs');
+const MessyPdfHeuristics = require('./messy_pdf_heuristics.cjs');
+const MessyPdfAutoRescue = require('./messy_pdf_auto_rescue.cjs');
+const OcrRoutingPolicy = require('./ocr_routing_policy.cjs');
+const VisualFidelity = require('./remediation_visual_fidelity.cjs');
+let ReviewHotspotAnalyzer = null;
+try { ReviewHotspotAnalyzer = require('./review_hotspot_analyzer.cjs'); } catch (_) { ReviewHotspotAnalyzer = null; }
 let NodeExporters = null;
 try { NodeExporters = require('./remediation_node_exporters.cjs'); } catch (_) {}
 
@@ -88,756 +102,47 @@ function resolveAssetsRoot() {
 const ASSETS_ROOT = resolveAssetsRoot();
 const HEADLESS_AUDITOR_COUNT = 5;
 
-// A terminal primary/round checkpoint will never feed another fix pass: the
-// persisted loop boundary says autoContinueDone=true and the resume path honors
-// that fence before entering the loop. Persist only the fields consumed by
-// final publication/verification in that state. Unfinished checkpoints retain
-// the full remediation result because their audit node evidence, source text,
-// issue-resolution baseline, and OCR state can all affect the next accepted
-// round. Schema-1 full snapshots remain valid and resumable.
-const TERMINAL_CHECKPOINT_CAPSULE_SCHEMA = 2;
-const TERMINAL_CHECKPOINT_REMEDIATION_FIELDS = Object.freeze([
-  'accessibleHtml',
-  'verificationHtmlBinding',
-  'verificationCoverage',
-  'verificationState',
-  'executionState',
-  'outcomeState',
-  'verificationScope',
-  'testedScopeComplete',
-  'engineExecutionComplete',
-  'fullyVerifiedSuccess',
-  'success',
-  'afterScoreVerified',
-  'requiresManualReview',
-  'verificationReviewCount',
-  'verificationReasons',
-  'knownFindingCount',
-  'knownFindings',
-  'scoreEvidence',
-  'evidenceSchemaVersion',
-  'evidenceProfile',
-  'evidenceProvenance',
-  'evidenceManifest',
-  'afterScore',
-  '_aiVerificationIncomplete',
-  '_scoreSource',
-  '_estimatedMinimumScore',
-  'integrityCoverage',
-  'integrityWarning',
-  'fidelityNotes',
-  'candidateRejectionCount',
-  'candidateRejections',
-  'needsExpertReview',
-  'expertReviewReason',
-  'activeContent',
-  'documentLanguage',
-  'sourceKind',
-  'isScanned',
-  'groundTruthMethod',
-  'groundTruthPages',
-  'sourceStructTree',
-  'finalText',
-  // Source fidelity is recomputed at publication, including after resume.
-  'sourceText',
-  '_sourceCoverageExtraction',
-  'ocrAccuracy',
-  '_experimentEarlyGetPages',
-  '_perLeafScannedOptOut',
-  'runId',
-  '_runId',
-]);
+const {
+  TERMINAL_CHECKPOINT_CAPSULE_SCHEMA,
+  TERMINAL_CHECKPOINT_REMEDIATION_FIELDS,
+  checkpointPlainObject,
+  checkpointHasExactKeys,
+  checkpointVerificationBinding,
+  checkpointActiveContent,
+  terminalCheckpointAuditSummary,
+  checkpointSourceCoverageExtraction,
+  terminalCheckpointRemediationCapsule,
+  compactTerminalCheckpointSnapshot,
+} = CheckpointSchema;
 
-function checkpointPlainObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function checkpointHasExactKeys(value, expected) {
-  if (!checkpointPlainObject(value)) return false;
-  const actual = Object.keys(value).sort();
-  const wanted = [...expected].sort();
-  return actual.length === wanted.length && actual.every((key, index) => (
-    key === wanted[index]
-  ));
-}
-
-function checkpointVerificationBinding(value, accessibleHtml) {
-  if (!checkpointHasExactKeys(value, [
-    'version',
-    'algorithm',
-    'digest',
-    'utf8ByteLength',
-  ]) || typeof accessibleHtml !== 'string') return false;
-  const html = Buffer.from(accessibleHtml, 'utf8');
-  return value.version === 1
-    && value.algorithm === 'SHA-256'
-    && /^[a-f0-9]{64}$/.test(String(value.digest || ''))
-    && Number.isSafeInteger(value.utf8ByteLength)
-    && value.utf8ByteLength > 0
-    && value.utf8ByteLength === html.length
-    && value.digest === crypto.createHash('sha256').update(html).digest('hex');
-}
-
-function checkpointActiveContent(value) {
-  const types = new Set([
-    'open-action',
-    'javascript',
-    'launch',
-    'embedded-files',
-    'additional-actions',
-    'other-actions',
-    'multimedia',
-  ]);
-  return checkpointHasExactKeys(value, [
-    'schema',
-    'complete',
-    'pageScanFailures',
-    'unexaminedStructures',
-    'any',
-    'findings',
-    'externalLinks',
-  ])
-    && value.schema === 1
-    && value.complete === true
-    && value.pageScanFailures === 0
-    && value.unexaminedStructures === 0
-    && typeof value.any === 'boolean'
-    && Number.isSafeInteger(value.externalLinks)
-    && value.externalLinks >= 0
-    && Array.isArray(value.findings)
-    && value.findings.every((finding) => checkpointHasExactKeys(finding, [
-      'type',
-      'count',
-      'label',
-    ])
-      && types.has(finding.type)
-      && Number.isSafeInteger(finding.count)
-      && finding.count > 0
-      && typeof finding.label === 'string'
-      && finding.label.length > 0)
-    && value.any === (value.findings.length > 0);
-}
-
-function terminalCheckpointAuditSummary(value, countKey) {
-  const audit = checkpointPlainObject(value) ? value : {};
-  const score = audit.score === undefined || audit.score === null
-    ? null : audit.score;
-  const count = audit[countKey] === undefined || audit[countKey] === null
-    ? null : audit[countKey];
-  if (
-    !(score === null ||
-      (typeof score === 'number' &&
-        Number.isFinite(score) &&
-        score >= 0 &&
-        score <= 100)) ||
-    !(count === null ||
-      (Number.isSafeInteger(count) && count >= 0))
-  ) return null;
-  return { score, [countKey]: count };
-}
-
-function checkpointSourceCoverageExtraction(value) {
-  const pages = input => input === null || (Array.isArray(input)
-    && input.every(page => page === null || (Number.isSafeInteger(page) && page > 0)));
-  return checkpointHasExactKeys(value, ['pageErrors', 'lowConfidencePages'])
-    && pages(value.pageErrors) && pages(value.lowConfidencePages);
-}
-
-function terminalCheckpointRemediationCapsule(remediation) {
-  const axeAudit = terminalCheckpointAuditSummary(
-    remediation && remediation.axeAudit,
-    'totalViolations',
-  );
-  const secondEngineAudit = terminalCheckpointAuditSummary(
-    remediation && remediation.secondEngineAudit,
-    'failViolations',
-  );
-  if (
-    !checkpointPlainObject(remediation) ||
-    !axeAudit ||
-    !secondEngineAudit ||
-    typeof remediation.accessibleHtml !== 'string' ||
-    remediation.accessibleHtml.length === 0 ||
-    !checkpointVerificationBinding(
-      remediation.verificationHtmlBinding,
-      remediation.accessibleHtml,
-    ) ||
-    !checkpointPlainObject(remediation.verificationCoverage) ||
-    !checkpointActiveContent(remediation.activeContent) ||
-    typeof remediation.sourceKind !== 'string' ||
-    remediation.sourceKind.length === 0 ||
-    !(remediation.groundTruthMethod === null ||
-      typeof remediation.groundTruthMethod === 'string') ||
-    !(remediation.groundTruthPages === null ||
-      Array.isArray(remediation.groundTruthPages)) ||
-    !(remediation.sourceStructTree === null ||
-      checkpointPlainObject(remediation.sourceStructTree)) ||
-    typeof remediation.sourceText !== 'string' || remediation.sourceText.length === 0 ||
-    !checkpointSourceCoverageExtraction(remediation._sourceCoverageExtraction) ||
-    typeof remediation.finalText !== 'string' ||
-    remediation.finalText.length === 0 ||
-    !(remediation.ocrAccuracy === null ||
-      checkpointPlainObject(remediation.ocrAccuracy)) ||
-    !/^(?:complete|complete-for-tested-scope|review-required|partial|unavailable)$/.test(
-      String(remediation.verificationState || ''),
-    ) ||
-    typeof remediation.afterScoreVerified !== 'boolean' ||
-    typeof remediation.requiresManualReview !== 'boolean'
-  ) return null;
-
-  const capsule = { checkpointCapsuleSchema: TERMINAL_CHECKPOINT_CAPSULE_SCHEMA };
-  for (const key of TERMINAL_CHECKPOINT_REMEDIATION_FIELDS) {
-    capsule[key] = Object.hasOwn(remediation, key) && remediation[key] !== undefined
-      ? remediation[key] : null;
-  }
-  Object.assign(capsule, Verification.normalizeCandidateRejectionEvidence(remediation));
-  capsule.isScanned = remediation.isScanned === true
-    || /tesseract|vision|ocr/i.test(String(remediation.groundTruthMethod || ''));
-  capsule._experimentEarlyGetPages =
-    remediation._experimentEarlyGetPages === true;
-  capsule._perLeafScannedOptOut =
-    remediation._perLeafScannedOptOut === true;
-  capsule.axeAudit = axeAudit;
-  capsule.secondEngineAudit = secondEngineAudit;
-  return capsule;
-}
-
-function compactTerminalCheckpointSnapshot(snapshot) {
-  if (
-    !checkpointPlainObject(snapshot) ||
-    snapshot.schema !== 1 ||
-    !['primary', 'round'].includes(snapshot.stage) ||
-    snapshot.autoContinueDone !== true
-  ) return snapshot;
-  const capsule = terminalCheckpointRemediationCapsule(snapshot.remediation);
-  return capsule ? Object.assign({}, snapshot, { remediation: capsule }) : snapshot;
-}
-
-// Browser dependencies are vendored so a remote job never sends document content to a
-// public asset CDN. The manifest is checked before any input is opened and every response
-// is served from memory over the loopback origin used by the pipeline page.
-const VENDOR_BOOT_PATH = '/__alloflow_mcp_vendor/';
-// Under /app/ on loopback, so the app's runtime-graph policy runs in its desktop mode: every
-// approved CDN URL resolves to the local hash-checked copy and remote runtime code is refused.
-const VENDOR_BOOT_URL = 'http://127.0.0.1/app/__alloflow_mcp_boot__';
-const DOCUMENT_RUNTIME_PREFIX = '/app/';
-let vendorBundleCache = null;
-let documentRuntimeCache = null;
-// (2026-10-25) The pipeline loads axe, IBM Equal Access, DOMPurify, temml and the pdf.js /
-// Tesseract workers only through host hooks (__alloConfigureTrustedScript,
-// __alloFetchTrustedScriptText, __alloGetVerifiedRuntimeAsset). The app installs them from
-// document_runtime_integrity.json; without them here every engine failed to load and
-// born-digital PDFs fell to OCR. Same policy, same records, served from disk.
-function readDocumentRuntime(root = ASSETS_ROOT) {
-  const realRoot = fs.realpathSync(root);
-  const read = (relative, maximum) => {
-    if (typeof relative !== 'string' || !/^[A-Za-z0-9._/-]+$/.test(relative)
-      || relative.split('/').some((part) => !part || part === '.' || part === '..')) {
-      throw new Error('Unsafe document runtime path: ' + relative);
-    }
-    let absolute = realRoot;
-    for (const part of relative.split('/')) {
-      absolute = path.join(absolute, part);
-      if (fs.lstatSync(absolute).isSymbolicLink()) throw new Error('Document runtime symlink: ' + relative);
-    }
-    const real = fs.realpathSync(absolute), contained = path.relative(realRoot, real);
-    const stat = fs.statSync(real);
-    if (!contained || contained === '..' || contained.startsWith('..' + path.sep) || path.isAbsolute(contained)
-      || !stat.isFile() || stat.size > maximum) throw new Error('Invalid document runtime file: ' + relative);
-    return fs.readFileSync(real);
-  };
-  const sourceFiles = ['document_runtime_integrity.json', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js'];
-  const manifest = JSON.parse(read(sourceFiles[0], 2 * 1024 * 1024).toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
-  if (manifest.schemaVersion !== 1 || !manifest.assets || Array.isArray(manifest.assets)
-    || !Object.keys(manifest.assets).length || !manifest.graphs) throw new Error('Invalid document runtime manifest');
-  const files = new Map();
-  for (const record of Object.values(manifest.assets)) {
-    if (!record || typeof record.path !== 'string' || !record.path.startsWith('runtime_assets/document/')
-      || !Number.isSafeInteger(record.bytes) || record.bytes < 1 || record.bytes > 128 * 1024 * 1024
-      || !/^[a-f0-9]{96}$/.test(record.sha384) || !['script', 'worker', 'wasm', 'module'].includes(record.kind)
-      || files.has(DOCUMENT_RUNTIME_PREFIX + record.path)) throw new Error('Invalid document runtime asset record');
-    const bytes = read(record.path, record.bytes);
-    const sha384 = crypto.createHash('sha384').update(bytes).digest('hex');
-    if (bytes.length !== record.bytes || sha384 !== record.sha384) throw new Error('Document runtime hash mismatch: ' + record.path);
-    files.set(DOCUMENT_RUNTIME_PREFIX + record.path, { body: bytes, kind: record.kind });
-    sourceFiles.push(record.path);
-  }
-  const source = sourceFiles.slice(1, 3).map((name) => read(name, 2 * 1024 * 1024).toString('utf8')).join('\n');
-  return { manifest, files, source, sourceFiles };
-}
-function loadDocumentRuntime() {
-  if (documentRuntimeCache) return documentRuntimeCache;
-  try {
-    documentRuntimeCache = { ok: true, ...readDocumentRuntime() };
-  } catch (error) {
-    documentRuntimeCache = { ok: false, error: String((error && error.message) || error) };
-  }
-  return documentRuntimeCache;
-}
-function verifyDocumentRuntime() {
-  const runtime = loadDocumentRuntime();
-  return { hashVerified: runtime.ok, files: runtime.ok ? runtime.files.size : 0, error: runtime.error };
-}
-let mathSpeechRuntimeCache = null;
-const MATH_SPEECH_PINNED_SRI = Object.freeze({
-  'sre-assets/sre.js': 'sha384-RFEHlLg7RolVm5zsqvYvmFpV0NW1O62ov3t5grZyMEdgfyizSH9R2UuIcEFIme6q',
-  'sre-assets/temml.min.js': 'sha384-ISVKFwYYJAOKPcfkYhBVHjUVYLIiuwCEo/+yfuDsetu3KNavSmw5JEelaaIEItLj',
-  'sre-assets/Temml-Local.css': 'sha384-g7aaXcm3/LcshOWPkahv28esuvlffTucwvT79MJEaWF96iHphnpUD51XI3zWihUI',
-});
-function mathAssetContentType(relPath) {
-  const low = String(relPath || '').toLowerCase();
-  if (low.endsWith('.js')) return 'text/javascript; charset=utf-8';
-  if (low.endsWith('.json')) return 'application/json; charset=utf-8';
-  if (low.endsWith('.css')) return 'text/css; charset=utf-8';
-  if (low.endsWith('.woff2')) return 'font/woff2';
-  return 'application/octet-stream';
-}
-function loadMathSpeechRuntime(root = ASSETS_ROOT) {
-  if (root === ASSETS_ROOT && mathSpeechRuntimeCache) return mathSpeechRuntimeCache;
-  const result = { ok: false, files: new Map(), error: null };
-  try {
-    const baseReal = fs.realpathSync(root);
-    const readSafe = (rel) => {
-      const normRel = String(rel || '').replace(/\\/g, '/').replace(/^\/+/, '');
-      const segs = normRel.split('/');
-      if (!normRel || segs.some((s) => !s || s === '.' || s === '..')) throw new Error('Invalid math asset path: ' + rel);
-      if (!/\.(?:js|json|css|woff2)$/i.test(normRel)) return null;
-      let cur = baseReal;
-      for (const seg of segs) {
-        cur = path.join(cur, seg);
-        const lst = fs.lstatSync(cur);
-        if (lst.isSymbolicLink()) throw new Error('Symlink refused in math runtime: ' + normRel);
-      }
-      const realFile = fs.realpathSync(cur);
-      if (!isPathContainedInRoot(realFile, baseReal)) throw new Error('Path escape in math runtime: ' + normRel);
-      const st = fs.statSync(realFile);
-      if (!st.isFile() || st.size < 1 || st.size > 2 * 1024 * 1024) return null;
-      const body = fs.readFileSync(realFile);
-      const expectedSri = MATH_SPEECH_PINNED_SRI[normRel];
-      if (expectedSri) {
-        const actualSri = 'sha384-' + crypto.createHash('sha384').update(body).digest('base64');
-        if (actualSri !== expectedSri) throw new Error('Math asset SRI mismatch: ' + normRel);
-      }
-      return body;
-    };
-    const loaderPath = path.join(baseReal, 'sre_loader.js');
-    const assetsDir = path.join(baseReal, 'sre-assets');
-    if (!fs.existsSync(loaderPath) || !fs.existsSync(assetsDir)) {
-      result.error = 'sre_assets_absent';
-      if (root === ASSETS_ROOT) mathSpeechRuntimeCache = result;
-      return result;
-    }
-    const loaderBody = readSafe('sre_loader.js');
-    if (!loaderBody) throw new Error('sre_loader.js unreadable');
-    result.files.set('/app/sre_loader.js', { body: loaderBody, contentType: mathAssetContentType('sre_loader.js') });
-    const walkDir = (dirAbs, relPrefix, depth) => {
-      if (depth > 3) return;
-      for (const ent of fs.readdirSync(dirAbs, { withFileTypes: true })) {
-        if (ent.isSymbolicLink()) continue;
-        const childAbs = path.join(dirAbs, ent.name);
-        const childRel = relPrefix + '/' + ent.name;
-        if (ent.isDirectory()) walkDir(childAbs, childRel, depth + 1);
-        else if (ent.isFile() && /\.(?:js|json|css|woff2)$/i.test(ent.name)) {
-          const body = readSafe(childRel);
-          if (body) result.files.set('/app/' + childRel, { body, contentType: mathAssetContentType(childRel) });
-        }
-      }
-    };
-    walkDir(assetsDir, 'sre-assets', 0);
-    for (const pinned of Object.keys(MATH_SPEECH_PINNED_SRI)) {
-      if (!result.files.has('/app/' + pinned)) throw new Error('Required math runtime asset missing: ' + pinned);
-    }
-    result.ok = true;
-  } catch (err) {
-    result.ok = false;
-    result.files = new Map();
-    result.error = String((err && err.message) || err);
-  }
-  if (root === ASSETS_ROOT) mathSpeechRuntimeCache = result;
-  return result;
-}
-// (2026-09-05) The vendor manifest now covers the 35 MB EPUBCheck distribution. Hashing it inline
-// made the FIRST tool call of every fresh server take 1-35 s (emulated or loaded hosts), which
-// tripped host startup budgets. prehashVendorBundle() streams the large binary entries through a
-// worker thread at boot; loadVendorBundle() reuses those digests when they match the manifest
-// and falls back to inline hashing for anything not yet done. Integrity is unchanged: every byte
-// is still hashed against the committed manifest before hashVerified can be true.
-let vendorPrehash = null;        // Map path -> { bytes, sha256 } computed by the worker
-let vendorPrehashPromise = null;
-function prehashVendorBundle() {
-  if (vendorPrehashPromise) return vendorPrehashPromise;
-  vendorPrehashPromise = new Promise((resolve) => {
-    let manifest;
-    const root = resolveVendorRoot();
-    try { manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return resolve(null); }
-    const entries = (manifest && Array.isArray(manifest.files) ? manifest.files : [])
-      .filter((e) => e && typeof e.path === 'string' && e.normalization === undefined && !e.path.includes('..'))
-      .map((e) => ({ path: e.path, absolute: path.resolve(root, e.path) }));
-    if (!entries.length) return resolve(null);
-    const source = `
-      const { parentPort, workerData } = require('worker_threads');
-      const fs = require('fs'); const crypto = require('crypto');
-      const out = {};
-      (async () => {
-        for (const e of workerData.entries) {
-          try {
-            const before = fs.statSync(e.absolute);
-            const hash = crypto.createHash('sha256'); let bytes = 0;
-            await new Promise((res, rej) => { const st = fs.createReadStream(e.absolute); st.on('data', (c) => { bytes += c.length; hash.update(c); }); st.on('end', res); st.on('error', rej); });
-            const after = fs.statSync(e.absolute);
-            if (before.size !== after.size || before.mtimeMs !== after.mtimeMs) continue; // changed while hashing: leave it to inline verification
-            out[e.path] = { bytes, sha256: hash.digest('hex'), mtimeMs: after.mtimeMs, ctimeMs: after.ctimeMs };
-          } catch (_) {}
-        }
-        parentPort.postMessage(out);
-      })();`;
-    let worker;
-    try { worker = new Worker(source, { eval: true, workerData: { entries } }); } catch (_) { return resolve(null); }
-    worker.once('message', (out) => { vendorPrehash = new Map(Object.entries(out || {})); resolve(vendorPrehash); });
-    worker.once('error', () => resolve(null));
-    worker.once('exit', () => resolve(vendorPrehash));
-    // Not unref'd: the worker lives a few seconds and callers may await it; the server's stdin/HTTP
-    // handles govern process lifetime, and process.exit on stdin close ends the worker too.
-  });
-  return vendorPrehashPromise;
-}
-const NORMALIZED_VENDOR_TEXT_PATHS = Object.freeze(['THIRD_PARTY_NOTICES.md']);
-const NORMALIZED_VENDOR_TEXT_PATH_SET = new Set(NORMALIZED_VENDOR_TEXT_PATHS);
-
-// Most vendor files are executable/binary payloads whose hashes bind their exact bytes. The
-// notices file is the sole text payload: Git can leave an older Windows checkout with CRLF bytes
-// even after an `eol=lf` rule is added, while the index and manifest correctly contain LF. An
-// explicit per-entry normalization policy keeps that non-executable provenance text stable
-// without weakening byte-exact verification for any runtime asset. The packager materializes
-// these canonical bytes into the MCPB before it verifies the staged bundle.
-function normalizeVendorAssetBytes(entry, input) {
-  const bytes = Buffer.isBuffer(input) ? input : Buffer.from(input || '');
-  if (!entry || entry.normalization === undefined) return bytes;
-  if (!NORMALIZED_VENDOR_TEXT_PATH_SET.has(entry.path)) {
-    throw new Error('AlloFlow MCP vendor normalization is allowed only for an explicitly identified text asset: ' + String(entry.path || 'unknown'));
-  }
-  if (entry.normalization !== 'lf') {
-    throw new Error('AlloFlow MCP vendor manifest contains an unsupported normalization policy: ' + String(entry.normalization));
-  }
-  const text = bytes.toString('utf8');
-  if (!Buffer.from(text, 'utf8').equals(bytes)) {
-    throw new Error('AlloFlow MCP vendor text asset is not valid UTF-8: ' + String(entry.path || 'unknown'));
-  }
-  return Buffer.from(text.replace(/\r\n?/g, '\n'), 'utf8');
-}
-
-function resolveVendorRoot() {
-  const candidates = [
-    path.join(__dirname, 'vendor'),
-    path.join(ASSETS_ROOT, 'vendor'),
-  ];
-  return candidates.find((root) => fs.existsSync(path.join(root, 'manifest.json'))) || candidates[0];
-}
-
-function vendorContentType(name) {
-  if (/\.wasm$/i.test(name)) return 'application/wasm';
-  if (/\.json$/i.test(name)) return 'application/json';
-  if (/\.css$/i.test(name)) return 'text/css';
-  return 'application/javascript; charset=utf-8';
-}
-
-// Language models the vendor bundle actually carries (tessdata/<lang>.traineddata[.gz]). The page
-// uses this to refuse an unbundled language immediately instead of waiting out a worker timeout
-// per page and then silently recognising a non-Latin script with the English model.
-function bundledTesseractLanguages(files) {
-  const langs = new Set();
-  for (const name of (files instanceof Map ? files.keys() : Object.keys(files || {}))) {
-    const m = /^tessdata\/([A-Za-z0-9_+-]+)\.traineddata(?:\.gz)?$/.exec(String(name).replace(/\\/g, '/'));
-    if (m) langs.add(m[1]);
-  }
-  return [...langs].sort();
-}
-
-function loadVendorBundle() {
-  if (vendorBundleCache) return vendorBundleCache;
-  const root = resolveVendorRoot();
-  const manifestPath = path.join(root, 'manifest.json');
-  let manifest;
-  try { manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (error) {
-    throw new Error('AlloFlow MCP vendor manifest is missing or invalid: ' + manifestPath + ' (' + error.message + ')');
-  }
-  if (!manifest || manifest.schema !== 1 || !Array.isArray(manifest.files) || !manifest.files.length) {
-    throw new Error('AlloFlow MCP vendor manifest has an unsupported schema: ' + manifestPath);
-  }
-  const files = new Map();
-  for (const entry of manifest.files) {
-    if (!entry || typeof entry.path !== 'string' || entry.path.startsWith('/') || entry.path.includes('..')
-      || !/^[A-Za-z0-9._/-]+$/.test(entry.path) || !Number.isSafeInteger(entry.bytes)
-      || (entry.normalization !== undefined && entry.normalization !== 'lf')
-      || !/^[a-f0-9]{64}$/u.test(entry.sha256)) {
-      throw new Error('AlloFlow MCP vendor manifest contains an unsafe entry: ' + JSON.stringify(entry));
-    }
-    const absolute = path.resolve(root, entry.path);
-    if (!absolute.startsWith(path.resolve(root) + path.sep) || files.has(entry.path)) {
-      throw new Error('AlloFlow MCP vendor manifest contains a duplicate or out-of-root entry: ' + entry.path);
-    }
-    // EPUBCheck's JARs are read from disk by Java, never served to the browser: verify their hashes
-    // but do not pin ~35 MB of bytecode in memory for the life of the server.
-    const browserAsset = !entry.path.startsWith('epubcheck/');
-    // A worker digest is trusted only while the file is provably the one it hashed: same size,
-    // mtime and ctime as at hashing time. Anything else falls through to inline verification.
-    const pre = !browserAsset && entry.normalization === undefined && vendorPrehash ? vendorPrehash.get(entry.path) : null;
-    let preStat = null;
-    if (pre) { try { preStat = fs.statSync(absolute); } catch (_) { preStat = null; } }
-    if (pre && preStat && preStat.size === entry.bytes && pre.bytes === entry.bytes && pre.sha256 === entry.sha256 && preStat.mtimeMs === pre.mtimeMs && preStat.ctimeMs === pre.ctimeMs) {
-      files.set(entry.path, { path: absolute, body: null, bytes: entry.bytes, sha256: pre.sha256 });
-      continue;
-    }
-    let bytes;
-    try { bytes = normalizeVendorAssetBytes(entry, fs.readFileSync(absolute)); } catch (error) {
-      throw new Error('AlloFlow MCP vendor asset is missing: ' + entry.path + ' (' + error.message + ')');
-    }
-    const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
-    if (bytes.length !== entry.bytes || sha256 !== entry.sha256) {
-      throw new Error('AlloFlow MCP vendor asset failed hash verification: ' + entry.path);
-    }
-    files.set(entry.path, { path: absolute, body: browserAsset ? bytes : null, bytes: entry.bytes, sha256 });
-  }
-  vendorBundleCache = { root, files };
-  return vendorBundleCache;
-}
-
-function verifyVendorBundle() {
-  try {
-    const bundle = loadVendorBundle();
-    return { present: true, hashVerified: true, root: bundle.root, files: bundle.files.size };
-  } catch (error) {
-    return { present: false, hashVerified: false, root: null, files: 0, error: String((error && error.message) || error) };
-  }
-}
-
-function vendorAssetPath(name) {
-  const asset = loadVendorBundle().files.get(name);
-  if (!asset) throw new Error('AlloFlow MCP vendor asset is not in the manifest: ' + name);
-  return asset.path;
-}
-
-function vendorAssetUrl(name) {
-  if (!loadVendorBundle().files.has(name)) throw new Error('AlloFlow MCP vendor asset is not in the manifest: ' + name);
-  const encoded = name.split('/').map((part) => encodeURIComponent(part)).join('/');
-  return 'http://127.0.0.1' + VENDOR_BOOT_PATH + encoded;
-}
-
-// ── Offline vendored + local OS substitute-font resolver (Stage 7 + Stage 6b AcroForm) ──
-// Resolves the exact 36 metric-compatible CDN substitute font URLs PLUS the 32
-// first-party substitute URLs (loopback /app/vendor/fonts/substitutes/* and
-// alloflow-cdn.pages.dev/vendor/fonts/substitutes/*) against AlloFlow's own
-// vendored OFL/Apache/Bitstream Vera substitute TTFs first, falling back to the
-// host machine's installed TrueType fonts in memory when vendored fonts are absent.
-const MAX_LOCAL_FONT_BYTES = 16 * 1024 * 1024;
-const REQUIRED_TTF_TABLES = Object.freeze(['head', 'hhea', 'maxp', 'hmtx', 'loca', 'glyf']);
-
-function buildSubstituteFontRoutes() {
-  const routes = new Map();
-  const addMirrors = (family, style, urls) => {
-    const spec = Object.freeze({ family, style });
-    for (const url of urls) routes.set(url, spec);
-  };
-  const styles = ['reg', 'bold', 'italic', 'bolditalic'];
-  for (const style of styles) {
-    const libName = 'LiberationSans-' + (style === 'reg' ? 'Regular' : style === 'bold' ? 'Bold' : style === 'italic' ? 'Italic' : 'BoldItalic') + '.ttf';
-    addMirrors('sans', style, [
-      'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/' + libName,
-      'https://unpkg.com/pdfjs-dist@3.11.174/standard_fonts/' + libName,
-    ]);
-    const tinosName = style === 'reg' ? '400Regular/Tinos_400Regular.ttf'
-      : style === 'bold' ? '700Bold/Tinos_700Bold.ttf'
-        : style === 'italic' ? '400Regular_Italic/Tinos_400Regular_Italic.ttf'
-          : '700Bold_Italic/Tinos_700Bold_Italic.ttf';
-    addMirrors('times', style, [
-      'https://cdn.jsdelivr.net/npm/@expo-google-fonts/tinos@0.4.2/' + tinosName,
-      'https://unpkg.com/@expo-google-fonts/tinos@0.4.2/' + tinosName,
-    ]);
-    const serifName = 'DejaVuSerif' + (style === 'reg' ? '' : style === 'bold' ? '-Bold' : style === 'italic' ? '-Italic' : '-BoldItalic') + '.ttf';
-    addMirrors('serif', style, [
-      'https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37/ttf/' + serifName,
-      'https://unpkg.com/dejavu-fonts-ttf@2.37/ttf/' + serifName,
-    ]);
-    const monoName = 'DejaVuSansMono' + (style === 'reg' ? '' : style === 'bold' ? '-Bold' : style === 'italic' ? '-Oblique' : '-BoldOblique') + '.ttf';
-    addMirrors('mono', style, [
-      'https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37/ttf/' + monoName,
-      'https://unpkg.com/dejavu-fonts-ttf@2.37/ttf/' + monoName,
-    ]);
-  }
-  // Stage 6b AcroForm appearance redraws & LatinExt/Greek/Cyrillic OCR text layer.
-  addMirrors('sans', 'reg', [
-    'https://cdn.jsdelivr.net/gh/notofonts/notofonts.github.io/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf',
-    'https://fastly.jsdelivr.net/gh/notofonts/notofonts.github.io/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf',
-  ]);
-  addMirrors('sans', 'bold', [
-    'https://cdn.jsdelivr.net/gh/notofonts/notofonts.github.io/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf',
-    'https://fastly.jsdelivr.net/gh/notofonts/notofonts.github.io/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf',
-  ]);
-  return routes;
-}
-const SUBSTITUTE_FONT_ROUTES = buildSubstituteFontRoutes();
-
-function buildFirstPartySubstituteFontRoutes() {
-  const routes = new Map();
-  const addFirstParty = (family, style, filename) => {
-    const spec = Object.freeze({ family, style, filename });
-    routes.set('http://127.0.0.1/app/vendor/fonts/substitutes/' + filename, spec);
-    routes.set('https://alloflow-cdn.pages.dev/vendor/fonts/substitutes/' + filename, spec);
-  };
-  for (const style of ['reg', 'bold', 'italic', 'bolditalic']) {
-    addFirstParty('sans', style, 'LiberationSans-' + (style === 'reg' ? 'Regular' : style === 'bold' ? 'Bold' : style === 'italic' ? 'Italic' : 'BoldItalic') + '.ttf');
-    addFirstParty('times', style, style === 'reg' ? 'Tinos_400Regular.ttf' : style === 'bold' ? 'Tinos_700Bold.ttf' : style === 'italic' ? 'Tinos_400Regular_Italic.ttf' : 'Tinos_700Bold_Italic.ttf');
-    addFirstParty('serif', style, 'DejaVuSerif' + (style === 'reg' ? '' : style === 'bold' ? '-Bold' : style === 'italic' ? '-Italic' : '-BoldItalic') + '.ttf');
-    addFirstParty('mono', style, 'DejaVuSansMono' + (style === 'reg' ? '' : style === 'bold' ? '-Bold' : style === 'italic' ? '-Oblique' : '-BoldOblique') + '.ttf');
-  }
-  return routes;
-}
-const FIRST_PARTY_SUBSTITUTE_FONT_ROUTES = buildFirstPartySubstituteFontRoutes();
-
-const LOCAL_FONT_CANDIDATES = Object.freeze({
-  'sans:reg': Object.freeze(['LiberationSans-Regular.ttf', 'Arimo-Regular.ttf', 'arial.ttf', 'Arial.ttf', 'DejaVuSans.ttf']),
-  'sans:bold': Object.freeze(['LiberationSans-Bold.ttf', 'Arimo-Bold.ttf', 'arialbd.ttf', 'Arial Bold.ttf', 'DejaVuSans-Bold.ttf']),
-  'sans:italic': Object.freeze(['LiberationSans-Italic.ttf', 'Arimo-Italic.ttf', 'ariali.ttf', 'Arial Italic.ttf', 'DejaVuSans-Oblique.ttf']),
-  'sans:bolditalic': Object.freeze(['LiberationSans-BoldItalic.ttf', 'Arimo-BoldItalic.ttf', 'arialbi.ttf', 'Arial Bold Italic.ttf', 'DejaVuSans-BoldOblique.ttf']),
-  'times:reg': Object.freeze(['Tinos_400Regular.ttf', 'LiberationSerif-Regular.ttf', 'Tinos-Regular.ttf', 'times.ttf', 'Times New Roman.ttf', 'DejaVuSerif.ttf']),
-  'times:bold': Object.freeze(['Tinos_700Bold.ttf', 'LiberationSerif-Bold.ttf', 'Tinos-Bold.ttf', 'timesbd.ttf', 'Times New Roman Bold.ttf', 'DejaVuSerif-Bold.ttf']),
-  'times:italic': Object.freeze(['Tinos_400Regular_Italic.ttf', 'LiberationSerif-Italic.ttf', 'Tinos-Italic.ttf', 'timesi.ttf', 'Times New Roman Italic.ttf', 'DejaVuSerif-Italic.ttf']),
-  'times:bolditalic': Object.freeze(['Tinos_700Bold_Italic.ttf', 'LiberationSerif-BoldItalic.ttf', 'Tinos-BoldItalic.ttf', 'timesbi.ttf', 'Times New Roman Bold Italic.ttf', 'DejaVuSerif-BoldItalic.ttf']),
-  'serif:reg': Object.freeze(['DejaVuSerif.ttf', 'georgia.ttf', 'Georgia.ttf', 'LiberationSerif-Regular.ttf', 'times.ttf', 'Times New Roman.ttf']),
-  'serif:bold': Object.freeze(['DejaVuSerif-Bold.ttf', 'georgiab.ttf', 'Georgia Bold.ttf', 'LiberationSerif-Bold.ttf', 'timesbd.ttf', 'Times New Roman Bold.ttf']),
-  'serif:italic': Object.freeze(['DejaVuSerif-Italic.ttf', 'georgiai.ttf', 'Georgia Italic.ttf', 'LiberationSerif-Italic.ttf', 'timesi.ttf', 'Times New Roman Italic.ttf']),
-  'serif:bolditalic': Object.freeze(['DejaVuSerif-BoldItalic.ttf', 'georgiaz.ttf', 'Georgia Bold Italic.ttf', 'LiberationSerif-BoldItalic.ttf', 'timesbi.ttf', 'Times New Roman Bold Italic.ttf']),
-  'mono:reg': Object.freeze(['DejaVuSansMono.ttf', 'LiberationMono-Regular.ttf', 'Cousine-Regular.ttf', 'cour.ttf', 'Courier New.ttf', 'consola.ttf']),
-  'mono:bold': Object.freeze(['DejaVuSansMono-Bold.ttf', 'LiberationMono-Bold.ttf', 'Cousine-Bold.ttf', 'courbd.ttf', 'Courier New Bold.ttf', 'consolab.ttf']),
-  'mono:italic': Object.freeze(['DejaVuSansMono-Oblique.ttf', 'LiberationMono-Italic.ttf', 'Cousine-Italic.ttf', 'couri.ttf', 'Courier New Italic.ttf', 'consolai.ttf']),
-  'mono:bolditalic': Object.freeze(['DejaVuSansMono-BoldOblique.ttf', 'LiberationMono-BoldItalic.ttf', 'Cousine-BoldItalic.ttf', 'courbi.ttf', 'Courier New Bold Italic.ttf', 'consolaz.ttf']),
-});
-
-function vendoredSubstituteFontRoots() {
-  const seen = new Set();
-  const roots = [];
-  for (const base of [ASSETS_ROOT, REPO_ROOT]) {
-    if (!base) continue;
-    const dir = path.join(base, 'vendor', 'fonts', 'substitutes');
-    if (seen.has(dir)) continue;
-    seen.add(dir);
-    try {
-      if (fs.existsSync(dir)) roots.push({ dir, boundary: dir });
-    } catch (_) {}
-  }
-  return roots;
-}
-
-function localFontRootsForPlatform(platform = process.platform, env = process.env) {
-  if (platform === 'win32') {
-    const winDir = (env && env.WINDIR) || 'C:\\Windows';
-    return [{ dir: path.join(winDir, 'Fonts'), boundary: path.join(winDir, 'Fonts') }];
-  }
-  if (platform === 'darwin') {
-    return [
-      { dir: '/System/Library/Fonts/Supplemental', boundary: '/System/Library/Fonts' },
-      { dir: '/Library/Fonts', boundary: '/Library/Fonts' },
-    ];
-  }
-  return [
-    { dir: '/usr/share/fonts/truetype/liberation', boundary: '/usr/share/fonts' },
-    { dir: '/usr/share/fonts/truetype/liberation2', boundary: '/usr/share/fonts' },
-    { dir: '/usr/share/fonts/truetype/croscore', boundary: '/usr/share/fonts' },
-    { dir: '/usr/share/fonts/truetype/dejavu', boundary: '/usr/share/fonts' },
-    { dir: '/usr/share/fonts/liberation', boundary: '/usr/share/fonts' },
-    { dir: '/usr/share/fonts/dejavu', boundary: '/usr/share/fonts' },
-  ];
-}
-
-// Stage 7 writes /FontFile2 and subsets via glyf/loca: ONLY TrueType outlines
-// (00 01 00 00 or 'true') are valid. CFF OpenType ('OTTO') and TrueType
-// collections ('ttcf') MUST be rejected to avoid PDF/UA-1 ISO 32000-1 §9.9 violations.
-function validateTrueTypeFontBuffer(buf) {
-  if (!Buffer.isBuffer(buf) || buf.length < 12 || buf.length > MAX_LOCAL_FONT_BYTES) return false;
-  const sfntVersion = buf.readUInt32BE(0);
-  const isTrueType = sfntVersion === 0x00010000 || sfntVersion === 0x74727565; // 00 01 00 00 or 'true'
-  if (!isTrueType) return false;
-  const numTables = buf.readUInt16BE(4);
-  if (numTables < REQUIRED_TTF_TABLES.length || 12 + numTables * 16 > buf.length) return false;
-  const found = new Set();
-  let os2Offset = -1;
-  let os2Length = 0;
-  for (let i = 0; i < numTables; i++) {
-    const off = 12 + i * 16;
-    const tag = buf.subarray(off, off + 4).toString('latin1');
-    const tblOffset = buf.readUInt32BE(off + 8);
-    const tblLength = buf.readUInt32BE(off + 12);
-    if (tblOffset > buf.length || tblLength > buf.length || tblOffset + tblLength > buf.length) return false;
-    found.add(tag);
-    if (tag === 'OS/2') {
-      os2Offset = tblOffset;
-      os2Length = tblLength;
-    }
-  }
-  for (const req of REQUIRED_TTF_TABLES) {
-    if (!found.has(req)) return false;
-  }
-  if (os2Offset >= 0 && os2Length >= 10) {
-    const fsType = buf.readUInt16BE(os2Offset + 8);
-    if ((fsType & 0x0002) !== 0) return false; // Restricted License embedding forbidden
-  }
-  return true;
-}
-
-const localSubstituteFontCache = new Map();
-
-function isPathContainedInRoot(realCandidate, realBoundary, platform = process.platform) {
-  const norm = (p) => (platform === 'win32' ? p.toLowerCase() : p);
-  const sepChar = platform === 'win32' ? '\\' : '/';
-  const cand = norm(realCandidate);
-  const bound = norm(realBoundary);
-  const sep = bound.endsWith(sepChar) ? '' : sepChar;
-  return cand.startsWith(bound + sep);
-}
-
-function resolveLocalSubstituteFont(family, style, options) {
-  const key = String(family || '') + ':' + String(style || '');
-  const candidates = LOCAL_FONT_CANDIDATES[key];
-  if (!candidates) return null;
-  const useCache = !(options && options.roots);
-  if (useCache && localSubstituteFontCache.has(key)) return localSubstituteFontCache.get(key);
-
-  const platform = (options && options.platform) || process.platform;
-  const roots = (options && options.roots) || [...vendoredSubstituteFontRoots(), ...localFontRootsForPlatform(platform)];
-  let resolved = null;
-  for (const entry of roots) {
-    const dir = typeof entry === 'string' ? entry : entry.dir;
-    const boundary = typeof entry === 'string' ? entry : (entry.boundary || entry.dir);
-    let realDir;
-    let realBoundary;
-    try {
-      realDir = fs.realpathSync(dir);
-      realBoundary = fs.realpathSync(boundary);
-    } catch (_) {
-      continue;
-    }
-    for (const basename of candidates) {
-      if (!basename || basename.includes('/') || basename.includes('\\') || basename.includes('..')) continue;
-      const candidatePath = path.join(realDir, basename);
-      let realCandidate;
-      try {
-        realCandidate = fs.realpathSync(candidatePath);
-        if (!isPathContainedInRoot(realCandidate, realBoundary, platform)) continue;
-        const st = fs.statSync(realCandidate);
-        if (!st.isFile() || st.size < 12 || st.size > MAX_LOCAL_FONT_BYTES) continue;
-        const bytes = fs.readFileSync(realCandidate);
-        if (!validateTrueTypeFontBuffer(bytes)) continue;
-        resolved = { bytes, filePath: realCandidate, family, style };
-        break;
-      } catch (_) {
-        continue;
-      }
-    }
-    if (resolved) break;
-  }
-  if (useCache) localSubstituteFontCache.set(key, resolved);
-  return resolved;
-}
+const {
+  VENDOR_BOOT_PATH,
+  VENDOR_BOOT_URL,
+  DOCUMENT_RUNTIME_PREFIX,
+  MATH_SPEECH_PINNED_SRI,
+  NORMALIZED_VENDOR_TEXT_PATHS,
+  SUBSTITUTE_FONT_ROUTES,
+  FIRST_PARTY_SUBSTITUTE_FONT_ROUTES,
+  readDocumentRuntime,
+  loadDocumentRuntime,
+  verifyDocumentRuntime,
+  mathAssetContentType,
+  loadMathSpeechRuntime,
+  prehashVendorBundle,
+  normalizeVendorAssetBytes,
+  resolveVendorRoot,
+  vendorContentType,
+  bundledTesseractLanguages,
+  loadVendorBundle,
+  verifyVendorBundle,
+  vendorAssetPath,
+  vendorAssetUrl,
+  vendoredSubstituteFontRoots,
+  localFontRootsForPlatform,
+  validateTrueTypeFontBuffer,
+  isPathContainedInRoot,
+  resolveLocalSubstituteFont,
+} = RuntimeAssets.createDriverRuntimeAssets({ assetsRoot: ASSETS_ROOT, repoRoot: REPO_ROOT, mcpDir: __dirname });
 
 async function installVendorRuntime(page, options) {
   const o = options || {};
@@ -1044,14 +349,46 @@ const VERAPDF_URL_OVERRIDE = process.env.ALLOFLOW_MCP_VERAPDF_URL || '';
 
 const DEFAULT_MODEL = process.env.ALLOFLOW_MCP_GEMINI_MODEL || 'gemini-3-flash-preview';
 const FALLBACK_MODEL = process.env.ALLOFLOW_MCP_GEMINI_FALLBACK_MODEL || 'gemini-2.5-flash-lite';
-const DEFAULT_MODEL_RETRY_BUDGET = 6;
-const MAX_MODEL_RETRY_BUDGET = 20;
-const MAX_PROVIDER_RETRY_AFTER_MS = 10 * 60 * 1000;
-// Lazy + env-overridable so tests can point the transport at a scripted loopback model
-// (ALLOFLOW_MCP_GEMINI_BASE) even after this module is loaded.
-function geminiBase() { return process.env.ALLOFLOW_MCP_GEMINI_BASE || 'https://generativelanguage.googleapis.com/v1beta/models'; }
 
 function defaultLog(msg) { process.stderr.write('[alloflow-remediation] ' + msg + '\n'); }
+
+const {
+  DEFAULT_MODEL_RETRY_BUDGET,
+  MAX_MODEL_RETRY_BUDGET,
+  MAX_PROVIDER_RETRY_AFTER_MS,
+  PROVIDER_BACKENDS,
+  geminiBase,
+  readKeyFromEnvFile,
+  _cleanMcpEnvVal,
+  resolveGeminiApiKey,
+  verifyGeminiApiKey,
+  retryDelayMs,
+  providerRetryAfterMs,
+  classifyHttpFailure,
+  abortEnvelope,
+  abortableDelay,
+  abortablePromise,
+  modelRetryBudget,
+  withTransportGate,
+  buildGeminiGenerationConfig,
+  geminiGenerateLocked,
+  geminiGenerate,
+  geminiCallWithFallback,
+  visionPageWindow,
+  selectVisionParts,
+  rangeRunNeedsImageMode,
+  oversizedPdfNeedsImageMode,
+  resolveModelTransportConfig,
+  loadProviderModule,
+  providerImagesFromParts,
+  createProviderTransport,
+} = ProviderTransport.createDriverProviderTransport({
+  assetsRoot: ASSETS_ROOT,
+  repoRoot: REPO_ROOT,
+  defaultLog,
+  pageImageMime: PAGE_IMAGE_MIME,
+  fallbackModel: FALLBACK_MODEL,
+});
 
 // ── Chromium resolution ─────────────────────────────────────────────────────
 // The playwright PACKAGE resolving is not the same as the BROWSER BINARY being
@@ -1059,7 +396,7 @@ function defaultLog(msg) { process.stderr.write('[alloflow-remediation] ' + msg 
 // resolveChromium() reports both, plus the CLI entry point installChromium()
 // spawns to download the binary (Playwright's supported install path).
 function resolveChromium() {
-  for (const pkg of ['@playwright/test', 'playwright']) {
+  for (const pkg of ['@playwright/test', 'playwright', 'playwright-core']) {
     try {
       const m = require(pkg);
       if (!m || !m.chromium) continue;
@@ -1067,10 +404,43 @@ function resolveChromium() {
       try { execPath = m.chromium.executablePath(); installed = !!(execPath && fs.existsSync(execPath)); } catch (_) {}
       let cliPath = null;
       try { cliPath = require.resolve(pkg + '/cli.js'); } catch (_) {}
+      if (!cliPath) {
+        try {
+          const pkgJsonPath = require.resolve(pkg + '/package.json');
+          const pkgDir = path.dirname(pkgJsonPath);
+          const pkgMeta = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8'), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+          const binRel = typeof pkgMeta.bin === 'string'
+            ? pkgMeta.bin
+            : (pkgMeta.bin && typeof pkgMeta.bin === 'object'
+              ? (pkgMeta.bin[pkg] || pkgMeta.bin.playwright || Object.values(pkgMeta.bin)[0])
+              : 'cli.js');
+          const candidate = path.resolve(pkgDir, binRel || 'cli.js');
+          if (candidate.startsWith(pkgDir + path.sep) && fs.existsSync(candidate)) cliPath = candidate;
+        } catch (_) {}
+      }
       return { pkg, chromium: m.chromium, executablePath: execPath, installed, cliPath };
     } catch (_) {}
   }
   return { pkg: null, chromium: null, executablePath: null, installed: false, cliPath: null };
+}
+
+function killChildProcessTree(child) {
+  if (!child) return;
+  if (process.platform === 'win32' && Number.isInteger(child.pid) && child.pid > 0) {
+    try {
+      const { spawn } = require('child_process');
+      const killer = spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], {
+        stdio: 'ignore',
+        windowsHide: true,
+      });
+      killer.on('error', () => {
+        try { child.kill('SIGKILL'); } catch (_) { try { child.kill(); } catch (__) {} }
+      });
+      if (typeof killer.unref === 'function') killer.unref();
+      return;
+    } catch (_) {}
+  }
+  try { child.kill('SIGKILL'); } catch (_) { try { child.kill(); } catch (__) {} }
 }
 
 // Download the Chromium binary via the bundled Playwright CLI (the supported installer).
@@ -1097,7 +467,7 @@ function installChromium(onLog, options) {
     let tail = '';
     let settled = false;
     const onAbort = () => {
-      try { child.kill(); } catch (_) {}
+      killChildProcessTree(child);
       done({ installed: false, error: 'Chromium install cancelled.' });
     };
     const done = (val) => {
@@ -1113,7 +483,7 @@ function installChromium(onLog, options) {
       signal.addEventListener('abort', onAbort, { once: true });
     }
     const timer = setTimeout(() => {
-      try { child.kill(); } catch (_) {}
+      killChildProcessTree(child);
       done({ installed: false, error: 'Chromium installer timed out after 10 minutes.' });
     }, 10 * 60 * 1000);
     if (typeof timer.unref === 'function') timer.unref();
@@ -1129,593 +499,6 @@ function installChromium(onLog, options) {
   });
 }
 
-// ── Gemini key resolution ───────────────────────────────────────────────────
-// Order: GEMINI_API_KEY env var → the file at ALLOFLOW_MCP_ENV_PATH → the repo's
-// gitignored maintainer env file (desktop/web-app/.env.maintainer-demo), reading
-// GEMINI_API_KEY / REACT_APP_GEMINI_API_KEY / REACT_APP_API_KEY. The key VALUE is
-// never logged or returned by any tool — only its source label. Set
-// ALLOFLOW_MCP_NO_KEY_FILES=1 to disable the file fallbacks (the smoke test does,
-// so its "no key" contract holds on machines where the maintainer file exists).
-function readKeyFromEnvFile(p) {
-  let text;
-  try { text = fs.readFileSync(p, 'utf8'); } catch (_) { return null; }
-  // Gemini-specific names ONLY. `REACT_APP_API_KEY` was accepted here until
-  // 2026-08-04, but in a CRA env file that name holds the FIREBASE web key —
-  // a different credential for a different service. Falling back to it silently
-  // transmitted a Firebase key to generativelanguage.googleapis.com. Never
-  // guess which service a generically-named key belongs to.
-  for (const name of ['GEMINI_API_KEY', 'REACT_APP_GEMINI_API_KEY']) {
-    const m = text.match(new RegExp('^\\s*' + name + '\\s*=\\s*(["\']?)([^"\'\\r\\n]+)\\1\\s*$', 'm'));
-    if (m && m[2] && m[2].trim() && !/YOUR|CHANGE|PLACEHOLDER|XXXX/i.test(m[2])) return m[2].trim();
-  }
-  return null;
-}
-
-function _cleanMcpEnvVal(v) {
-  const s = typeof v === 'string' ? v.trim() : '';
-  if (!s || /^\$\{user_config\.[^}]+\}$/.test(s)) return '';
-  return s;
-}
-
-function resolveGeminiApiKey() {
-  const envKey = _cleanMcpEnvVal(process.env.GEMINI_API_KEY);
-  if (envKey) return { key: envKey, source: 'env:GEMINI_API_KEY' };
-  if (process.env.ALLOFLOW_MCP_NO_KEY_FILES === '1') return { key: null, source: 'none' };
-  const candidates = [];
-  if (process.env.ALLOFLOW_MCP_ENV_PATH) candidates.push(path.resolve(process.env.ALLOFLOW_MCP_ENV_PATH));
-  candidates.push(path.join(REPO_ROOT, 'desktop/web-app', '.env.maintainer-demo'));
-  for (const p of candidates) {
-    const key = readKeyFromEnvFile(p);
-    if (key) return { key, source: 'file:' + path.basename(p) };
-  }
-  return { key: null, source: 'none' };
-}
-
-// ── Gemini transport (Node side) ────────────────────────────────────────────
-// Returns { ok: true, text } or { ok: false, error: {...} } — never throws.
-// The in-page wrapper re-throws the error envelope with its flags attached so
-// doc_pipeline's classifier-driven paths (per-day permanence, burst retry,
-// transient breaker feed) behave exactly as they do in the app.
-function retryDelayMs(value) {
-  if (typeof value === 'string') {
-    const match = /^(\d+)(?:\.(\d{1,9}))?s$/.exec(value.trim());
-    if (!match) return null;
-    const fraction = (match[2] || '').padEnd(9, '0');
-    const milliseconds = Number(match[1]) * 1000 + Math.ceil(Number(fraction || 0) / 1e6);
-    return Number.isSafeInteger(milliseconds) ? milliseconds : null;
-  }
-  if (!value || typeof value !== 'object') return null;
-  const seconds = Number(value.seconds || 0);
-  const nanos = Number(value.nanos || 0);
-  if (!Number.isFinite(seconds) || !Number.isFinite(nanos) || seconds < 0 || nanos < 0) return null;
-  const milliseconds = seconds * 1000 + Math.ceil(nanos / 1e6);
-  return Number.isSafeInteger(milliseconds) ? milliseconds : null;
-}
-
-function providerRetryAfterMs(headers, bodyText, now = Date.now()) {
-  const candidates = [];
-  const header = headers && typeof headers.get === 'function' ? headers.get('retry-after') : null;
-  if (typeof header === 'string' && /^\d+$/.test(header.trim())) {
-    candidates.push(Number(header.trim()) * 1000);
-  } else if (typeof header === 'string' && header.trim()) {
-    const date = Date.parse(header);
-    if (Number.isFinite(date)) candidates.push(Math.max(0, date - now));
-  }
-  try {
-    const body = JSON.parse(String(bodyText || ''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
-    const details = body && body.error && Array.isArray(body.error.details) ? body.error.details : [];
-    for (const detail of details) {
-      if (!detail || typeof detail !== 'object' || !/google\.rpc\.RetryInfo$/.test(String(detail['@type'] || detail.type || ''))) continue;
-      const parsed = retryDelayMs(detail.retryDelay);
-      if (parsed !== null) candidates.push(parsed);
-    }
-  } catch (_) {}
-  const finite = candidates.filter((value) => Number.isFinite(value) && value >= 0);
-  if (!finite.length) return null;
-  return Math.min(MAX_PROVIDER_RETRY_AFTER_MS, Math.max(0, Math.ceil(Math.max(...finite))));
-}
-
-function classifyHttpFailure(status, bodyText, headers) {
-  const raw = 'HTTP ' + status + ': ' + String(bodyText || '').slice(0, 2000);
-  const billingExhausted = /insufficient_quota|billing_hard_limit_reached|credit balance is too low|exceeded your current quota/i.test(bodyText || '');
-  if (billingExhausted || status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(bodyText || '')) {
-    const perDay = billingExhausted || /per\s*day|daily|PerDay/i.test(bodyText || '');
-    const retryAfterMs = billingExhausted ? null : providerRetryAfterMs(headers, bodyText);
-    return {
-      message: 'API_QUOTA_EXHAUSTED', originalMessage: raw,
-      isQuota: true, code: perDay ? 'model_quota_exhausted' : 'model_throttled',
-      retryAfterMs,
-      classification: { kind: 'quota', perMinute: !perDay, perDay },
-    };
-  }
-  if (status === 401 || status === 403 || /API key not valid|API_KEY_INVALID|PERMISSION_DENIED/i.test(bodyText || '')) {
-    // Direct API: a 401/403 is a genuine key/permission problem, not a Canvas throttle.
-    return { message: 'API_AUTH_FAILED', originalMessage: raw, isAuth: true, classification: { kind: 'auth' } };
-  }
-  if (status === 404 || /is not found for API version/i.test(bodyText || '')) {
-    return { message: 'API_MODEL_NOT_FOUND', originalMessage: raw, isConfig: true, classification: { kind: 'config' } };
-  }
-  // Everything else stays RAW so doc_pipeline's transient regex (5xx/timeout/
-  // empty-body) treats it as retryable and feeds the breaker.
-  return { message: raw, originalMessage: raw, classification: { kind: 'transient' } };
-}
-
-function abortEnvelope() {
-  return {
-    message: 'Gemini request aborted',
-    code: 'request_aborted',
-    isAbort: true,
-    classification: { kind: 'abort' },
-  };
-}
-
-function abortableDelay(ms, signal) {
-  if (!(ms > 0)) return Promise.resolve();
-  if (signal && signal.aborted) return Promise.reject(signal.reason || new Error('aborted'));
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    let timer = null;
-    const finish = (error) => {
-      if (settled) return;
-      settled = true;
-      if (timer) clearTimeout(timer);
-      signal?.removeEventListener?.('abort', onAbort);
-      if (error) reject(error); else resolve();
-    };
-    const onAbort = () => finish(signal.reason || new Error('aborted'));
-    timer = setTimeout(() => finish(), ms);
-    timer.unref?.();
-    signal?.addEventListener?.('abort', onAbort, { once: true });
-  });
-}
-
-function abortablePromise(value, signal, onLateResolve) {
-  const pending = Promise.resolve(value);
-  if (!signal) return pending;
-  const abortError = () => signal.reason || new Error('aborted');
-  const cleanupLateResult = (result) => {
-    if (typeof onLateResolve !== 'function') return;
-    try { Promise.resolve(onLateResolve(result)).catch(() => {}); } catch (_) {}
-  };
-  if (signal.aborted) {
-    pending.then(cleanupLateResult, () => {});
-    return Promise.reject(abortError());
-  }
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    const onAbort = () => {
-      if (settled) return;
-      settled = true;
-      signal.removeEventListener('abort', onAbort);
-      reject(abortError());
-    };
-    signal.addEventListener('abort', onAbort, { once: true });
-    pending.then(
-      (result) => {
-        if (settled) {
-          cleanupLateResult(result);
-          return;
-        }
-        settled = true;
-        signal.removeEventListener('abort', onAbort);
-        resolve(result);
-      },
-      (error) => {
-        if (settled) return;
-        settled = true;
-        signal.removeEventListener('abort', onAbort);
-        reject(error);
-      },
-    );
-  });
-}
-
-function modelRetryBudget(value) {
-  const configured = Number(value);
-  if (Number.isInteger(configured) && configured >= 0) return Math.min(MAX_MODEL_RETRY_BUDGET, configured);
-  const fromEnv = Number(process.env.ALLOFLOW_MCP_MODEL_RETRY_BUDGET);
-  if (Number.isInteger(fromEnv) && fromEnv >= 0) return Math.min(MAX_MODEL_RETRY_BUDGET, fromEnv);
-  return DEFAULT_MODEL_RETRY_BUDGET;
-}
-
-async function withTransportGate(state, signal, operation) {
-  if (!state) return operation();
-  const previous = Promise.resolve(state.gateTail).catch(() => {});
-  let release;
-  const slot = new Promise((resolve) => { release = resolve; });
-  state.gateTail = previous.then(() => slot);
-  try {
-    await abortablePromise(previous, signal);
-    return await operation();
-  } finally {
-    release();
-  }
-}
-
-function buildGeminiGenerationConfig(genOpts) {
-  const opts = genOpts && typeof genOpts === 'object' ? genOpts : {};
-  const cfg = {};
-  if (opts.jsonMode === true) cfg.responseMimeType = 'application/json';
-  if (Number.isFinite(Number(opts.temperature))) cfg.temperature = Number(opts.temperature);
-  if (Number.isFinite(Number(opts.maxOutputTokens)) && Number(opts.maxOutputTokens) > 0) {
-    cfg.maxOutputTokens = Math.min(65536, Math.max(1, Math.trunc(Number(opts.maxOutputTokens))));
-  }
-  const explicitSeed = opts.seed !== undefined ? Number(opts.seed)
-    : (process.env.ALLOFLOW_MCP_GEMINI_SEED !== undefined && process.env.ALLOFLOW_MCP_GEMINI_SEED !== ''
-      ? Number(process.env.ALLOFLOW_MCP_GEMINI_SEED) : NaN);
-  if (Number.isSafeInteger(explicitSeed)) cfg.seed = explicitSeed;
-  return Object.keys(cfg).length ? cfg : null;
-}
-
-async function geminiGenerateLocked({ apiKey, model, parts, log, signal, transportState, baseUrl, generationConfig }) {
-  // Key travels in the x-goog-api-key header, never the URL (2026-08-28): AI Studio now
-  // issues AQ.-prefixed Authentication Keys that Google rejects on the legacy ?key= query
-  // path (400 "API key not valid" / 401 ACCESS_TOKEN_TYPE_UNSUPPORTED), and headers also
-  // keep the credential out of proxy logs and copied diagnostics. Matches gemini_api_module
-  // and the remediation_verify_key probe, which already authenticated this way.
-  const url = (baseUrl || geminiBase()) + '/' + model + ':generateContent';
-  const state = transportState || null;
-  if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
-  if (state && state.throttled) {
-    if (state.retryBudgetRemaining <= 0) {
-      return {
-        ok: false,
-        error: {
-          message: 'API_QUOTA_EXHAUSTED',
-          code: 'model_throttled',
-          isQuota: true,
-          retryAfterMs: state.retryAfterMs,
-          retryBudgetExhausted: true,
-          classification: { kind: 'quota', perMinute: true, perDay: false },
-        },
-      };
-    }
-    state.retryBudgetRemaining -= 1;
-    try {
-      await abortableDelay(Math.max(0, state.notBeforeAt - Date.now()), signal);
-    } catch (_) {
-      return { ok: false, error: abortEnvelope() };
-    }
-  }
-  const payload = { contents: [{ parts }] };
-  const resolvedGenCfg = buildGeminiGenerationConfig(generationConfig);
-  if (resolvedGenCfg) payload.generationConfig = resolvedGenCfg;
-  let res;
-  try {
-    res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify(payload),
-      signal,
-    });
-  } catch (e) {
-    if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
-    return { ok: false, error: { message: 'Network error calling Gemini: ' + (e && e.message ? e.message : 'fetch failed'), classification: { kind: 'transient' } } };
-  }
-  const bodyText = await res.text().catch(() => '');
-  if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
-  if (!res.ok) {
-    const error = classifyHttpFailure(res.status, bodyText, res.headers);
-    if (state && error.code === 'model_throttled') {
-      const delay = Number.isFinite(error.retryAfterMs) ? error.retryAfterMs : 2500;
-      state.throttled = true;
-      state.retryAfterMs = delay;
-      state.notBeforeAt = Math.max(state.notBeforeAt, Date.now() + delay);
-      error.retryBudgetExhausted = state.retryBudgetRemaining <= 0;
-    }
-    return { ok: false, error };
-  }
-  if (state) {
-    state.throttled = false;
-    state.retryAfterMs = null;
-    state.notBeforeAt = 0;
-  }
-  let body;
-  try { body = JSON.parse(bodyText, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return { ok: true, text: '', model, bodyBytes: Buffer.byteLength(bodyText, 'utf8') }; } // empty/garbled 200 → empty (pipeline counts it transient by design)
-  const cand = body && body.candidates && body.candidates[0];
-  if (cand && cand.finishReason === 'RECITATION') {
-    return { ok: false, error: { message: 'RECITATION: content filter refused this content', originalMessage: 'finishReason=RECITATION', classification: { kind: 'content' } } };
-  }
-  const text = ((cand && cand.content && cand.content.parts) || [])
-    .map((p) => (p && typeof p.text === 'string') ? p.text : '')
-    .join('');
-  if (!text && log) log('Gemini returned an empty body (finishReason=' + ((cand && cand.finishReason) || 'none') + ')');
-  const usage = body && body.usageMetadata;
-  return {
-    ok: true,
-    text,
-    model,
-    modelVersion: (body && typeof body.modelVersion === 'string') ? body.modelVersion : model,
-    finishReason: (cand && typeof cand.finishReason === 'string') ? cand.finishReason : null,
-    bodyBytes: Buffer.byteLength(bodyText, 'utf8'),
-    candidateCount: Array.isArray(body && body.candidates) ? body.candidates.length : 0,
-    promptTokens: usage && Number.isFinite(Number(usage.promptTokenCount)) ? Number(usage.promptTokenCount) : null,
-    outputTokens: usage && Number.isFinite(Number(usage.candidatesTokenCount)) ? Number(usage.candidatesTokenCount) : null,
-    totalTokens: usage && Number.isFinite(Number(usage.totalTokenCount)) ? Number(usage.totalTokenCount) : null,
-  };
-}
-
-async function geminiGenerate(options) {
-  const state = options && options.transportState;
-  try {
-    return await withTransportGate(
-      state,
-      options && options.signal,
-      () => geminiGenerateLocked(options),
-    );
-  } catch (error) {
-    if (options && options.signal && options.signal.aborted) {
-      return { ok: false, error: abortEnvelope() };
-    }
-    throw error;
-  }
-}
-
-// One model-level fallback, mirroring the app's default→fallback behavior:
-// a 404/config failure on the primary retries ONCE on the fallback model.
-async function geminiCallWithFallback(opts) {
-  const first = await geminiGenerate(opts);
-  if (!first.ok && first.error && first.error.isConfig && FALLBACK_MODEL && FALLBACK_MODEL !== opts.model) {
-    if (opts.log) opts.log('model ' + opts.model + ' unavailable — retrying on fallback ' + FALLBACK_MODEL);
-    const fb = await geminiGenerate(Object.assign({}, opts, { model: FALLBACK_MODEL }));
-    if (fb && fb.ok) fb.fallbackUsed = true;
-    return fb;
-  }
-  return first;
-}
-
-// ── Vision evidence selection (image mode) ───────────────────────────────────
-// In image mode the run's pre-rendered pages stand in for PDF bytes. The pipeline's sliced audit
-// sends each slice as its own call, so attaching the whole run's pages to every call made all
-// fourteen slice prompts of a 54-page document carry the same five images (2026-09-13 NCES pilot):
-// each "audit" described pages it never saw. The slice prompt names its pages, and the legend
-// re-extraction prompts carry a "Focus on pages X through Y" hint, so the pages a call is about
-// can be read from the prompt and only those rendered pages attached.
-const SLICE_CONTEXT_RE = /SLICE CONTEXT: This file contains ONLY pages (\d{1,5})\s*[–—-]\s*(\d{1,5}) of a larger (\d{1,5})-page document/;
-const FOCUS_PAGES_RE = /Focus on pages (\d{1,5}) through (\d{1,5}) of the PDF/;
-
-function visionPageWindow(prompt) {
-  const text = String(prompt || '');
-  const slice = text.match(SLICE_CONTEXT_RE);
-  if (slice) return { mode: 'slice', first: Number(slice[1]), last: Number(slice[2]), totalPages: Number(slice[3]) };
-  const focus = text.match(FOCUS_PAGES_RE);
-  if (focus) return { mode: 'focus', first: Number(focus[1]), last: Number(focus[2]), totalPages: null };
-  return null;
-}
-
-// Returns { parts, prompt, selection } for one vision call. `selection` is
-// { mode: 'passthrough' | 'all' | 'slice' | 'focus' | 'raw-fallback', pages: [...] }.
-function selectVisionParts({ prompt, base64Data, mimeType, pageImages, renderReport }) {
-  const mime = mimeType || 'application/pdf';
-  const text = String(prompt || '');
-  const rawParts = [{ text }, { inline_data: { mime_type: mime, data: String(base64Data || '') } }];
-  if (!(pageImages && pageImages.length && mime === 'application/pdf')) {
-    return { parts: rawParts, prompt: text, selection: { mode: 'passthrough', pages: [] } };
-  }
-  const pageNumbers = renderReport && Array.isArray(renderReport.pageNumbers) && renderReport.pageNumbers.length === pageImages.length
-    ? renderReport.pageNumbers.map((n) => Number(n))
-    : pageImages.map((_, i) => i + 1);
-  const window = visionPageWindow(text);
-  let chosen = pageImages.map((data, i) => ({ data, page: pageNumbers[i] }));
-  let mode = 'all';
-  if (window) {
-    const inWindow = chosen.filter((entry) => entry.page >= window.first && entry.page <= window.last);
-    if (!inWindow.length) {
-      // The call is about pages that were never rendered (rendering capped, or a range outside
-      // the pre-rendered set): the bytes the pipeline attached are the only faithful evidence.
-      return { parts: rawParts, prompt: text, selection: { mode: 'raw-fallback', pages: [], window } };
-    }
-    chosen = inWindow;
-    mode = window.mode;
-  }
-  const note = '\nAttached images correspond, in order, to source PDF pages: ' + chosen.map((entry) => entry.page).join(', ') + '.';
-  const parts = [{ text: text + note }].concat(chosen.map((entry) => ({ inline_data: { mime_type: PAGE_IMAGE_MIME, data: entry.data } })));
-  return { parts, prompt: text + note, selection: { mode, pages: chosen.map((entry) => entry.page), window: window || null } };
-}
-
-// (2026-10-28) A page-range run on a large PDF attached the WHOLE file to every vision call: NIST HB44
-// pages 58-61 of 573 sent 3 x 99 MB inline (Gemini's request limit is about 20 MB), NASA 3 x 47 MB. Such a
-// run uses rendered pages instead, the same image mode other providers and the agent lane use, which
-// attaches only the pages a call names. Smaller files keep the inline PDF (Gemini reads its text layer).
-const RANGE_INLINE_PDF_MAX_BYTES = 15 * 1024 * 1024;
-const WHOLE_INLINE_PDF_MAX_BYTES = 18 * 1024 * 1024;
-function rangeRunNeedsImageMode({ visionMode, modelBridge, fileName, pageRange, base64Length }) {
-  if (visionMode === 'images' || modelBridge || !/\.pdf$/i.test(String(fileName || ''))) return false;
-  if (!Array.isArray(pageRange) || pageRange.length !== 2) return false;
-  return Math.floor((Number(base64Length) || 0) * 3 / 4) > RANGE_INLINE_PDF_MAX_BYTES;
-}
-function oversizedPdfNeedsImageMode({ visionMode, modelBridge, fileName, pageRange, base64Length }) {
-  if (visionMode === 'images' || modelBridge || !/\.pdf$/i.test(String(fileName || ''))) return false;
-  if (Array.isArray(pageRange) && pageRange.length === 2) return false;
-  return Math.floor((Number(base64Length) || 0) * 3 / 4) > WHOLE_INLINE_PDF_MAX_BYTES;
-}
-
-// ── Provider transport (Node side) ───────────────────────────────────────────
-// ALLOFLOW_MCP_MODEL_BACKEND picks who answers the pipeline's model calls when no agent
-// bridge is attached: 'gemini' (the default — the transport above, unchanged) or one of the
-// app's other AIProvider backends: claude, openai, ollama, lmstudio, localai, custom. The
-// provider module is the one the app ships, required here in Node. Envelopes match the
-// Gemini transport exactly, so doc_pipeline's retry/degradation taxonomy applies unchanged.
-// Key VALUES are never logged or returned; only their source label is.
-const PROVIDER_BACKENDS = ['claude', 'openai', 'ollama', 'lmstudio', 'localai', 'custom'];
-const PROVIDER_DEFAULT_MODELS = { claude: 'claude-sonnet-5' };
-const PROVIDER_KEY_ENV = { claude: 'ANTHROPIC_API_KEY', openai: 'OPENAI_API_KEY' };
-
-function resolveModelTransportConfig(env) {
-  const source = env || process.env;
-  const backend = String(source.ALLOFLOW_MCP_MODEL_BACKEND || 'gemini').trim().toLowerCase();
-  if (!backend || backend === 'gemini') return { backend: 'gemini' };
-  if (PROVIDER_BACKENDS.indexOf(backend) === -1) {
-    throw new Error('ALLOFLOW_MCP_MODEL_BACKEND must be one of gemini, ' + PROVIDER_BACKENDS.join(', ') + ' (got "' + backend + '").');
-  }
-  let key = _cleanMcpEnvVal(source.ALLOFLOW_MCP_MODEL_KEY);
-  let keySource = key ? 'env:ALLOFLOW_MCP_MODEL_KEY' : 'none';
-  const providerEnv = PROVIDER_KEY_ENV[backend];
-  const providerVal = providerEnv ? _cleanMcpEnvVal(source[providerEnv]) : '';
-  if (!key && providerVal) {
-    key = providerVal;
-    keySource = 'env:' + providerEnv;
-  }
-  const cloud = backend === 'claude' || backend === 'openai';
-  if (cloud && !key) {
-    throw new Error('ALLOFLOW_MCP_MODEL_BACKEND=' + backend + ' needs a key: set ALLOFLOW_MCP_MODEL_KEY' + (providerEnv ? ' (or ' + providerEnv + ')' : '') + '.');
-  }
-  const model = _cleanMcpEnvVal(source.ALLOFLOW_MCP_MODEL_NAME) || String(PROVIDER_DEFAULT_MODELS[backend] || '').trim();
-  if (!model) {
-    throw new Error('ALLOFLOW_MCP_MODEL_BACKEND=' + backend + ' needs ALLOFLOW_MCP_MODEL_NAME (the model tag the server should run).');
-  }
-  const visionModel = _cleanMcpEnvVal(source.ALLOFLOW_MCP_VISION_MODEL) || model;
-  const baseUrl = _cleanMcpEnvVal(source.ALLOFLOW_MCP_MODEL_BASE) || null;
-  return { backend, key, keySource, model, visionModel, baseUrl, cloud };
-}
-
-let _providerModule = null;
-function loadProviderModule() {
-  if (_providerModule) return _providerModule;
-  // A repo checkout serves the module from the root; a packaged bundle ships it in assets/.
-  const candidates = [path.join(ASSETS_ROOT, 'ai_backend_module.js'), path.join(REPO_ROOT, 'ai_backend_module.js')];
-  const file = candidates.find((candidate) => fs.existsSync(candidate));
-  if (!file) throw new Error('ai_backend_module.js not found (looked in ' + candidates.join(', ') + ').');
-  const loaded = require(file);
-  if (!loaded || typeof loaded.AIProvider !== 'function') throw new Error('ai_backend_module.js did not export AIProvider.');
-  _providerModule = loaded;
-  return loaded;
-}
-
-// The page hands over Gemini-shaped parts; images ride as inline_data (or inlineData).
-function providerImagesFromParts(parts) {
-  return (Array.isArray(parts) ? parts : []).map((part) => {
-    const inline = part && (part.inline_data || part.inlineData);
-    if (!inline || !inline.data) return null;
-    return { data: String(inline.data), mimeType: String(inline.mime_type || inline.mimeType || 'image/png') };
-  }).filter(Boolean);
-}
-
-function createProviderTransport(config, options) {
-  const opts = options || {};
-  const log = typeof opts.log === 'function' ? opts.log : defaultLog;
-  const fetchImpl = typeof opts.fetch === 'function' ? opts.fetch : fetch;
-  const { AIProvider } = loadProviderModule();
-  // A non-2xx response surfaces as an error carrying status and body, so the classifier
-  // the Gemini transport uses decides quota / auth / config / transient for every provider.
-  const fetchWithRetry = async (url, init) => {
-    const reqInit = Object.assign({}, init || {}, { redirect: 'error', credentials: 'omit' });
-    const res = await fetchImpl(url, reqInit);
-    if (!res || !res.ok) {
-      const bodyText = res ? await res.text().catch(() => '') : '';
-      throw Object.assign(new Error('HTTP ' + (res ? res.status : 0)), { httpStatus: res ? res.status : 0, bodyText, headers: res ? res.headers : null });
-    }
-    return res;
-  };
-  const providerConfig = {
-    backend: config.backend,
-    apiKey: config.key || '',
-    models: { default: config.model, vision: config.visionModel || config.model },
-    fetchWithRetry,
-    debugLog: () => {},
-    warnLog: (...args) => log(args.map((value) => String(value)).join(' ')),
-  };
-  if (config.baseUrl) {
-    let parsedBaseUrl;
-    try { parsedBaseUrl = new URL(String(config.baseUrl)); } catch (_) { parsedBaseUrl = null; }
-    if (!parsedBaseUrl || !/^https?:$/i.test(parsedBaseUrl.protocol)) {
-      throw new Error('Invalid AI provider baseUrl "' + String(config.baseUrl) + '" — expected an http:// or https:// URL.');
-    }
-    providerConfig.baseUrl = parsedBaseUrl.toString();
-    providerConfig.allowHttp = true;
-  }
-  const ai = new AIProvider(providerConfig);
-  const visionModel = config.visionModel || config.model;
-  const label = config.backend + ' / ' + config.model + (visionModel !== config.model ? ' (vision: ' + visionModel + ')' : '');
-
-  async function call(request) {
-    const { kind, prompt, parts, signal, generationConfig } = request;
-    const state = request.transportState || null;
-    if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
-    const inlineParts = providerImagesFromParts(parts);
-    const nonImageMedia = inlineParts.find((p) => /^(?:audio|video)\//i.test(p.mimeType)
-      || (config.backend !== 'claude' && /^application\/pdf$/i.test(p.mimeType)));
-    if (nonImageMedia) {
-      return {
-        ok: false,
-        error: {
-          message: 'Media modality "' + nonImageMedia.mimeType + '" is not supported on non-Gemini backend "' + config.backend + '". Use Gemini or an external transcription tool.',
-          code: 'unsupported_modality',
-          classification: { kind: 'config' },
-        },
-      };
-    }
-    const genCfg = generationConfig && typeof generationConfig === 'object' ? generationConfig : null;
-    const wantJson = Boolean(genCfg && (genCfg.jsonMode === true || genCfg.json === true || /^application\/json/i.test(String(genCfg.responseMimeType || ''))));
-    const temperature = genCfg && typeof genCfg.temperature === 'number' && Number.isFinite(genCfg.temperature) ? genCfg.temperature : null;
-    const rawMaxTokens = genCfg ? Number(genCfg.maxOutputTokens !== undefined ? genCfg.maxOutputTokens : genCfg.maxTokens) : NaN;
-    const maxTokens = Number.isFinite(rawMaxTokens) && rawMaxTokens > 0 ? Math.max(1, Math.min(65536, Math.floor(rawMaxTokens))) : null;
-    try {
-      return await withTransportGate(state, signal, async () => {
-      if (state && state.throttled) {
-        if (state.retryBudgetRemaining <= 0) {
-          return {
-            ok: false,
-            error: {
-              message: 'API_QUOTA_EXHAUSTED', code: 'model_throttled', isQuota: true,
-              retryAfterMs: state.retryAfterMs, retryBudgetExhausted: true,
-              classification: { kind: 'quota', perMinute: true, perDay: false },
-            },
-          };
-        }
-        state.retryBudgetRemaining -= 1;
-        try {
-          await abortableDelay(Math.max(0, (state.notBeforeAt || 0) - Date.now()), signal);
-        } catch (_) {
-          return { ok: false, error: abortEnvelope() };
-        }
-      }
-      try {
-        const images = inlineParts;
-        const providerCallOpts = Object.assign(
-          { signal, json: wantJson },
-          temperature !== null ? { temperature } : {},
-          maxTokens !== null ? { maxTokens } : {}
-        );
-        const reply = images.length
-          ? await ai.analyzeImages(String(prompt), images, providerCallOpts)
-          : await ai.generateText(String(prompt), providerCallOpts);
-        const text = typeof reply === 'string'
-          ? reply
-          : (reply && typeof reply.text === 'string'
-            ? reply.text
-            : (reply !== null && reply !== undefined && typeof reply === 'object' ? JSON.stringify(reply) : String(reply || '')));
-        if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
-        if (state) { state.throttled = false; state.retryAfterMs = null; state.notBeforeAt = 0; }
-        if (!text) log(label + ' returned an empty reply (kind=' + kind + ')');
-        return { ok: true, text };
-      } catch (e) {
-        if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
-        if (e && e.httpStatus) {
-          const error = classifyHttpFailure(e.httpStatus, e.bodyText, e.headers);
-          if (state && error.code === 'model_throttled') {
-            const delay = Number.isFinite(error.retryAfterMs) ? error.retryAfterMs : 2500;
-            state.throttled = true;
-            state.retryAfterMs = delay;
-            state.notBeforeAt = Math.max(state.notBeforeAt || 0, Date.now() + delay);
-            error.retryBudgetExhausted = state.retryBudgetRemaining <= 0;
-          }
-          return { ok: false, error };
-        }
-        return {
-          ok: false,
-          error: { message: 'Network error calling ' + config.backend + ': ' + ((e && e.message) || 'fetch failed'), classification: { kind: 'transient' } },
-        };
-      }
-    });
-    } catch (gateErr) {
-      if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
-      throw gateErr;
-    }
-  }
-  return { call, label, backend: config.backend, model: config.model, visionModel };
-}
-
 // ── Driver ──────────────────────────────────────────────────────────────────
 
 // Shared with remediation_epub_validation.cjs, which owns the cached `java -version` probe. If that
@@ -1728,6 +511,13 @@ function resolveJavaBin() {
   if (process.env.JAVA_HOME && String(process.env.JAVA_HOME).trim()) {
     return path.join(String(process.env.JAVA_HOME).trim(), 'bin', process.platform === 'win32' ? 'java.exe' : 'java');
   }
+  try {
+    const epubVal = require('./remediation_epub_validation.cjs');
+    if (epubVal && typeof epubVal.javaRuntime === 'function') {
+      const probe = epubVal.javaRuntime(null);
+      if (probe && probe.present && probe.java) return probe.java;
+    }
+  } catch (_) {}
   return 'java';
 }
 
@@ -1817,9 +607,127 @@ function activeContentDecision(activeScan) {
   return { error: activeScan.any ? 'active_content_requires_review' : null, detected: activeScan.any, verified: true };
 }
 
+const DEFAULT_MAX_INPUT_BYTES = 256 * 1024 * 1024;
+
+function _openDefaultRegularInputSync(file) {
+  const ls = fs.lstatSync(file);
+  if (ls.isSymbolicLink() || !ls.isFile()) throw new Error('Expected a regular input file: ' + file);
+  const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  const st = fs.fstatSync(fd);
+  if (!st.isFile()) {
+    try { fs.closeSync(fd); } catch (_) {}
+    throw new Error('Expected a regular input file: ' + file);
+  }
+  if (st.size > DEFAULT_MAX_INPUT_BYTES) {
+    try { fs.closeSync(fd); } catch (_) {}
+    throw new Error('Input file exceeds size limit (' + DEFAULT_MAX_INPUT_BYTES + ' bytes): ' + file);
+  }
+  return fd;
+}
+
+function _readDefaultRegularInputSync(file, encoding) {
+  const fd = _openDefaultRegularInputSync(file);
+  try {
+    return encoding ? fs.readFileSync(fd, encoding) : fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function _writeFileAtomicCliSync(filePath, data) {
+  try {
+    const existing = fs.lstatSync(filePath);
+    if (existing.isSymbolicLink() || existing.isDirectory()) {
+      throw new Error('Refusing to overwrite symlink or directory: ' + filePath);
+    }
+  } catch (err) {
+    if (!err || err.code !== 'ENOENT') throw err;
+  }
+  const buf = Buffer.isBuffer(data) ? data : Buffer.from(String(data), 'utf8');
+  const tmpPath = filePath + '.tmp-' + process.pid + '-' + crypto.randomBytes(6).toString('hex');
+  let fd;
+  try {
+    fd = fs.openSync(tmpPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    let written = 0;
+    while (written < buf.length) {
+      written += fs.writeSync(fd, buf, written, buf.length - written);
+    }
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = null;
+    fs.renameSync(tmpPath, filePath);
+  } catch (err) {
+    if (fd !== null && fd !== undefined) { try { fs.closeSync(fd); } catch (_) {} }
+    try { fs.unlinkSync(tmpPath); } catch (_) {}
+    throw err;
+  }
+}
+
+function applyZeroFpHtmlPostRescues(html, opts) {
+  const src = String(html || '');
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const disabled = o.autoZeroFpHtmlRescues === false || process.env.ALLOFLOW_DISABLE_ZERO_FP_RESCUES === '1';
+  if (disabled || !src.trim()) {
+    return {
+      html: src,
+      changed: false,
+      summary: { enabled: !disabled, deKernReplacements: 0, ghostSpacerColumnsRemoved: 0, doubleEscapedAttrEntitiesFixed: 0 },
+    };
+  }
+  let working = src;
+  let deKernReplacements = 0;
+  let ghostSpacerColumnsRemoved = 0;
+  let doubleEscapedAttrEntitiesFixed = 0;
+
+  // 1. Mid-word kerning splits, line-wrap hyphenation, spaced years/times, and faux-bold repeats
+  //    (strictly visible text nodes only — skips <code>, <pre>, <math>, <script>, <style>, <svg>).
+  if (o.repairKerningAndHyphens !== false && MessyPdfAutoRescue && typeof MessyPdfAutoRescue.deKernHtmlText === 'function') {
+    const dk = MessyPdfAutoRescue.deKernHtmlText(working, {
+      preserveEyeChart: o.preserveEyeChart !== false,
+      inEyeChart: Boolean(o.inEyeChart),
+      repairMidWordSplits: o.repairMidWordSplits !== false,
+      repairLineWrapHyphens: o.repairLineWrapHyphens !== false,
+    });
+    if (dk && typeof dk.html === 'string' && dk.html.trim() && dk.replacements > 0) {
+      working = dk.html;
+      deKernReplacements = dk.replacements;
+    }
+  }
+
+  // 2. Double-escaped/truncated attr entities (aria-label/alt/title) + ghost alternating spacer columns
+  //    in simple tables (`Column N`/`-`/blank header + 100% blank/dash body cells).
+  if (HtmlTransforms && typeof HtmlTransforms.repairAccessibleHtmlStructure === 'function') {
+    const rep = HtmlTransforms.repairAccessibleHtmlStructure(working, {
+      fixRtlDir: false,
+      fixDuplicateIds: false,
+      fixBrokenSkipLinks: false,
+      fixDanglingAria: false,
+      wrapTablesForReflow: false,
+      fixDoubleEscapedAttrEntities: o.fixDoubleEscapedAttrEntities !== false,
+      cleanGhostSpacerColumns: o.cleanGhostSpacerColumns !== false,
+    });
+    if (rep && typeof rep.html === 'string' && rep.html.trim() && rep.changed) {
+      working = rep.html;
+      doubleEscapedAttrEntitiesFixed = Number(rep.fixes && rep.fixes.doubleEscapedAttrEntitiesFixed) || 0;
+      ghostSpacerColumnsRemoved = Number(rep.fixes && rep.fixes.ghostSpacerColumnsRemoved) || 0;
+    }
+  }
+
+  return {
+    html: working,
+    changed: working !== src,
+    summary: {
+      enabled: true,
+      deKernReplacements,
+      ghostSpacerColumnsRemoved,
+      doubleEscapedAttrEntitiesFixed,
+    },
+  };
+}
+
 function createDriver(options) {
   const o = options || {};
-  const readExternalInputFile = typeof o.readInputFile === 'function' ? o.readInputFile : (file, encoding) => fs.readFileSync(file, encoding);
+  const readExternalInputFile = typeof o.readInputFile === 'function' ? o.readInputFile : _readDefaultRegularInputSync;
   // Only selfTest can register these generated bytes. Never bypass the host's
   // filesystem boundary to read the temporary fixture back from disk.
   const selfTestInputs = new Map();
@@ -1828,7 +736,7 @@ function createDriver(options) {
     if (!fixture) return readExternalInputFile(file, encoding);
     return encoding ? fixture.toString(encoding) : Buffer.from(fixture);
   };
-  const openInputFile = typeof o.openInputFile === 'function' ? o.openInputFile : file => fs.openSync(file, 'r');
+  const openInputFile = typeof o.openInputFile === 'function' ? o.openInputFile : _openDefaultRegularInputSync;
   const log = typeof o.log === 'function' ? o.log : defaultLog;
   const spawnProcess = typeof o.spawnProcess === 'function' ? o.spawnProcess : require('child_process').spawn;
   let browser = null;
@@ -1871,12 +779,26 @@ function createDriver(options) {
   }
 
   async function openManagedContext(signal, contextOpts) {
-    const b = await getBrowser(signal);
-    const context = await abortablePromise(
-      b.newContext(Object.assign({ serviceWorkers: 'block' }, contextOpts || {})),
-      signal,
-      (lateContext) => lateContext && lateContext.close && lateContext.close(),
-    );
+    const createContext = async () => {
+      const b = await getBrowser(signal);
+      return abortablePromise(
+        b.newContext(Object.assign({ serviceWorkers: 'block' }, contextOpts || {})),
+        signal,
+        (lateContext) => lateContext && lateContext.close && lateContext.close(),
+      );
+    };
+    let context;
+    try {
+      context = await createContext();
+    } catch (err) {
+      const msg = String((err && err.message) || err || '');
+      const browserDied = !(signal && signal.aborted) && /Target (?:page, context or )?browser has been closed|Browser closed|disconnected/i.test(msg);
+      if (!browserDied) throw err;
+      log('Chromium browser disconnected before context creation; relaunching once cleanly');
+      browser = null;
+      browserPagesOpened = 0;
+      context = await createContext();
+    }
     activeBrowserContexts += 1;
     let closed = false;
     const origClose = context.close.bind(context);
@@ -1917,6 +839,10 @@ function createDriver(options) {
 
   async function getBrowser(signal) {
     clearIdleBrowserTimer();
+    if (browser && typeof browser.isConnected === 'function' && !browser.isConnected()) {
+      browser = null;
+      browserPagesOpened = 0;
+    }
     if (browser) {
       browserPagesOpened += 1;
       return browser;
@@ -2228,6 +1154,9 @@ function createDriver(options) {
       }));
     });
     await page.exposeFunction('__mcpGeminiVision', async (prompt, base64Data, mimeType, genOpts) => {
+      if (typeof base64Data === 'string' && base64Data.startsWith('QUxMT1RSQU5TQ1JJUFQ6djE')) {
+        throw new Error('Converted text cannot be submitted as a vision attachment.');
+      }
       const mime = mimeType || 'application/pdf';
       // Image mode: swap the attached document for its rendered pages. Scoped to PDFs on purpose
       // — audio/video transcription and already-image payloads pass through untouched, since the
@@ -2308,7 +1237,7 @@ function createDriver(options) {
       };
       const callGemini = async (prompt, jsonMode, _useSearch, temperature, maxOutputTokens, _signal, _useCodeExecution, transportTelemetry) => {
         const genOpts = {};
-        if (jsonMode === true) genOpts.jsonMode = true;
+        if (jsonMode === true) { genOpts.jsonMode = true; genOpts.responseMimeType = 'application/json'; }
         if (Number.isFinite(Number(temperature))) genOpts.temperature = Number(temperature);
         if (Number.isFinite(Number(maxOutputTokens)) && Number(maxOutputTokens) > 0) genOpts.maxOutputTokens = Number(maxOutputTokens);
         const r = await w.__mcpGeminiText(String(prompt), genOpts);
@@ -2335,7 +1264,7 @@ function createDriver(options) {
       const callGeminiVision = async (prompt, base64Data, mimeType, options) => {
         const opts = options && typeof options === 'object' ? options : {};
         const genOpts = {};
-        if (opts.jsonMode === true) genOpts.jsonMode = true;
+        if (opts.jsonMode === true) { genOpts.jsonMode = true; genOpts.responseMimeType = 'application/json'; }
         if (Number.isFinite(Number(opts.temperature))) genOpts.temperature = Number(opts.temperature);
         if (Number.isFinite(Number(opts.maxOutputTokens)) && Number(opts.maxOutputTokens) > 0) genOpts.maxOutputTokens = Number(opts.maxOutputTokens);
         const r = await w.__mcpGeminiVision(String(prompt), base64Data || '', mimeType || 'application/pdf', genOpts);
@@ -2617,48 +1546,25 @@ function createDriver(options) {
     return true;
   }
 
-  // ── Text-family preprocessing (2026-08-17, MCP 0.3.4) ──────────────────────────────────────
-  // The pipeline's entry sniffs PDF magic, Office zips, and image MIME only. The BROWSER handles
-  // md/csv/tsv/spreadsheets by converting them in its intake (view_pdf_audit batch reader):
-  // sheets → convertXlsxToMarkdownTables (a pipeline export), text → UTF-8 decode, then BOTH →
-  // transcribeMediaToPayload(null, 'text/plain', { preText }) which produces the pipeline-native
-  // payload. The driver replicates those exact steps IN THE PAGE with the same exported
-  // functions, so behavior parity with the app is by construction, not by reimplementation.
-  // (.txt rides the text branch — a strict superset of the browser's list.)
+  // Conversion runs inside the page through the pipeline's shared intake helper.
   function textFamilyKind(fileName) {
     if (/\.(xlsx|xlsm|xls|xlsb|ods)$/i.test(fileName || '')) return 'sheet';
     if (/\.(md|markdown|csv|tsv|txt)$/i.test(fileName || '')) return 'text';
     return null;
   }
-  // The conversion itself is inlined in each run evaluate (page.evaluate serializes the whole
-  // callback, so an inlined helper is the robust form; a shared snippet string is not).
   async function audit(opts) {
     const fileName = path.basename(opts.filePath);
-    const b64 = readDocBase64(opts.filePath);
+    const {b64,nativeSheet}=workbookIntake(readDocBase64(opts.filePath),fileName);
     (opts.onLog || log)('audit: ' + fileName + ' (' + Math.round(b64.length * 0.75 / 1024) + ' KB)');
     return withRunPage(Object.assign({ fileName, base64ForRender: b64 }, opts), (page) =>
-      page.evaluate(async ({ b64, fileName, auditorCount, textFamily }) => {
-        let effB64 = b64;
-        if (textFamily) {
-          // Mirror of the browser intake (view_pdf_audit batch reader): sheet → markdown tables,
-          // text → UTF-8 decode, both → the pipeline-native text/plain payload.
-          const p0 = window.__mcpPipeline;
-          let textValue;
-          if (textFamily === 'sheet') {
-            const cs = await p0.convertXlsxToMarkdownTables(b64, { fileName });
-            textValue = '# ' + String(fileName || 'Spreadsheet').replace(/\.(xlsx|xlsm|xls|xlsb|ods)$/i, '') + '\n\n' + ((cs && cs.text) || '')
-              + ((cs && cs.truncatedRows) ? ('\n\n*Note: ' + cs.truncatedRows + ' row(s) beyond the first 200 per sheet were omitted.*') : '');
-          } else {
-            textValue = new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
-          }
-          if (!textValue || !textValue.trim()) throw new Error('The file contains no extractable text.');
-          const converted = await p0.transcribeMediaToPayload(null, 'text/plain', { preText: textValue, file: { name: fileName } });
-          effB64 = (converted && converted.payload) || b64;
-        }
+      page.evaluate(async ({ b64, fileName, auditorCount, textFamily, nativeSheet }) => {
+        const { payload: effB64, workbookCoverage } = await window.__mcpPipeline.prepareImportedText(b64, fileName, textFamily, nativeSheet);
+        if(nativeSheet&&workbookCoverage)Object.assign(workbookCoverage,nativeSheet.visibility);
         const a = await window.__mcpPipeline.runPdfAccessibilityAudit(effB64, { skipUiUpdates: true, skipCache: true, fileName, auditorCount });
         return {
           score: a && typeof a.score === 'number' ? a.score : null,
           summary: (a && a.summary) || '',
+          ...(workbookCoverage ? { workbookCoverage, reviewRequired: workbookCoverage.partial || !!workbookCoverage.skippedHiddenSheets || !!workbookCoverage.skippedHiddenCells } : {}),
           documentLanguage: (a && a.documentLanguage) || null,
           isScanned: !!(a && a.isScanned),
           hasSearchableText: a ? a.hasSearchableText !== false : null,
@@ -2684,34 +1590,21 @@ function createDriver(options) {
           },
           _fullAudit: a,
         };
-      }, { b64, fileName, auditorCount: HEADLESS_AUDITOR_COUNT, textFamily: textFamilyKind(fileName) })
+      }, { b64, nativeSheet, fileName, auditorCount: HEADLESS_AUDITOR_COUNT, textFamily: textFamilyKind(fileName) })
     );
   }
 
   async function remediate(opts) {
     loadVendorBundle();
     const fileName = path.basename(opts.filePath);
-    const b64 = readDocBase64(opts.filePath);
+    const {b64,nativeSheet}=workbookIntake(readDocBase64(opts.filePath),fileName);
     const _isPdfInput = /\.pdf$/i.test(fileName);
     (opts.onLog || log)('remediate: ' + fileName + ' (' + Math.round(b64.length * 0.75 / 1024) + ' KB, target ' + (opts.targetScore || 95) + ')');
     const runOut = await withRunPage(Object.assign({ fileName, base64ForRender: b64 }, opts), (page) =>
-      page.evaluate(async ({ b64: _rawB64, scanReadingFn, scanLayerCautionFn, fileName, targetScore, fixPasses, polishPasses, wantTaggedPdf, isPdfInput, pdfuaPart, wantAutoContinue, autoContinueRounds, pdfLibCdn, auditorCount, resumeCheckpoint, pageRange, textFamily, sourceCoverageFn, candidateRejectionFn, candidateRejectionSchema, verificationEvidenceFn }) => {
+      page.evaluate(async ({ b64: _rawB64, nativeSheet, scanReadingFn, scanLayerCautionFn, fileName, targetScore, fixPasses, polishPasses, wantTaggedPdf, isPdfInput, pdfuaPart, wantAutoContinue, autoContinueRounds, pdfLibCdn, auditorCount, resumeCheckpoint, pageRange, textFamily, sourceCoverageFn, candidateRejectionFn, candidateRejectionSchema, verificationEvidenceFn }) => {
         const pipeline = window.__mcpPipeline;
-        // Text-family conversion — same mirror of the browser intake as audit()'s evaluate.
-        let b64 = _rawB64;
-        if (textFamily) {
-          let textValue;
-          if (textFamily === 'sheet') {
-            const cs = await pipeline.convertXlsxToMarkdownTables(_rawB64, { fileName });
-            textValue = '# ' + String(fileName || 'Spreadsheet').replace(/\.(xlsx|xlsm|xls|xlsb|ods)$/i, '') + '\n\n' + ((cs && cs.text) || '')
-              + ((cs && cs.truncatedRows) ? ('\n\n*Note: ' + cs.truncatedRows + ' row(s) beyond the first 200 per sheet were omitted.*') : '');
-          } else {
-            textValue = new TextDecoder().decode(Uint8Array.from(atob(_rawB64), (c) => c.charCodeAt(0)));
-          }
-          if (!textValue || !textValue.trim()) throw new Error('The file contains no extractable text.');
-          const converted = await pipeline.transcribeMediaToPayload(null, 'text/plain', { preText: textValue, file: { name: fileName } });
-          b64 = (converted && converted.payload) || _rawB64;
-        }
+        const { payload: b64, workbookCoverage, workbookTables, coverageText } = await pipeline.prepareImportedText(_rawB64, fileName, textFamily, nativeSheet);
+        if(nativeSheet&&workbookCoverage)Object.assign(workbookCoverage,nativeSheet.visibility);
         const progress = (stage, msg) => { try { window.__mcpProgress(stage + ' — ' + msg); } catch (_) {} };
         const loopPolicy = window.AlloModules
           && window.AlloModules.createDocPipeline
@@ -2791,7 +1684,7 @@ function createDriver(options) {
           try {
             const remediation = snapshot.remediation && { ...snapshot.remediation,
               _sourceCoverageExtraction: snapshot.remediation._sourceCoverageExtraction || sourceCoverageExtraction() };
-            portable = JSON.parse(JSON.stringify(Object.assign({}, snapshot, { audit: auditView }, remediation ? { remediation } : {})));
+            portable = JSON.parse(JSON.stringify(Object.assign({}, snapshot, { audit: auditView }, remediation ? { remediation } : {})), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           } catch (_) {
             throw new Error('checkpoint_snapshot_invalid');
           }
@@ -2876,7 +1769,7 @@ function createDriver(options) {
         }
         if (!cur) {
           const fixOptions = {
-            base64: b64, fileName, auditResult: audit,
+            base64: b64, fileName, auditResult: audit, workbookCoverage, workbookTables,
             // (2026-08-17) Optional page-range remediation — fixAndVerifyPdf's own batchOverrides
             // contract; the pipeline normalizes a full-document range back to null itself.
             ...(Array.isArray(pageRange) && pageRange.length === 2 ? { pageRange } : {}),
@@ -3045,7 +1938,10 @@ function createDriver(options) {
         // figureText (2026-11-07): words printed inside described charts and maps, which the figures stand for.
         const contentCoverage=(0,eval)('('+sourceCoverageFn+')')({
           numericReviewRequired: Array.isArray(cur?.fidelityNotes) && cur.fidelityNotes.some(n => n?.kind === 'numeric'),
-          sourceText:cur?.sourceText,outputHtml:cur?.accessibleHtml,pages:cur?.groundTruthPages,method:cur?.groundTruthMethod,pageErrors:coverageExtraction.pageErrors,lowConfidencePages:coverageExtraction.lowConfidencePages,pageRange,figureText:Array.isArray(window.__alloFigureText)?window.__alloFigureText:null,furniture:window.__alloPageFurniture&&Array.isArray(window.__alloPageFurniture.removed)?window.__alloPageFurniture.removed.map(x=>x&&x.text):null,corrections:Array.isArray(window.__alloProofreadCorrections)?window.__alloProofreadCorrections.slice(0,500):null});
+          relationshipReviewRequired: workbookCoverage?.partial === true || !!workbookCoverage?.skippedHiddenSheets || !!workbookCoverage?.skippedHiddenCells || Array.isArray(cur?.fidelityNotes) && cur.fidelityNotes.some(n =>
+            ['linkDestination', 'tableAssociation', 'sourceCheckIncomplete', 'wordSpacing', 'tableLayout', 'imageRowLabels'].includes(n?.kind)),
+          sourceText:coverageText ?? cur?.sourceText,outputHtml:cur?.accessibleHtml,pages:cur?.groundTruthPages,method:cur?.groundTruthMethod,pageErrors:coverageExtraction.pageErrors,lowConfidencePages:coverageExtraction.lowConfidencePages,pageRange,figureText:Array.isArray(window.__alloFigureText)?window.__alloFigureText:null,furniture:window.__alloPageFurniture&&Array.isArray(window.__alloPageFurniture.removed)?window.__alloPageFurniture.removed.map(x=>x&&x.text):null,corrections:Array.isArray(window.__alloProofreadCorrections)?window.__alloProofreadCorrections.slice(0,500):null});
+        if (workbookCoverage) contentCoverage.workbook = workbookCoverage;
         let verdict = null;
         let textLayerCaution = null; // set after tagging a scan (scanLayerCaution); read when the verdict is final
         let taggedPdfB64 = null, taggedPdfError = null, taggedPdfDelivery = null, taggedPdfExportMode = null, taggedPdfReadingNotes = [];
@@ -3238,7 +2134,12 @@ function createDriver(options) {
           // caution and the correction list travel too (2026-11-05, trust): the report cannot offer a release without them.
           // removed (2026-11-08): the page numbers and running headers/footers taken out of the text, so "glance at the list" has a
           // list and an edited version finalized later (pdf_finalize_edited_html) can credit exactly them.
-          fidelityNotes: ((cur && cur.fidelityNotes) || []).map((n) => ({ kind: n.kind, msg: (n.msg || n.message || '').slice(0, 400), ...(n.caution === true ? { caution: true } : {}), ...(Array.isArray(n.corrections) ? { corrections: n.corrections.slice(0, 300), correctionCount: n.correctionCount } : {}), ...(n.kind === 'pageFurniture' && Array.isArray(n.removed) ? { removed: n.removed.slice(0, 200).map((x) => ({ kind: String((x && x.kind) || '').slice(0, 20), text: String((x && x.text) || '').slice(0, 300) })) } : {}) })),
+          fidelityNotes: ((cur && cur.fidelityNotes) || []).map((n) => ({ kind: n.kind, msg: (n.msg || n.message || '').slice(0, 400), ...(
+            ['linkDestination', 'tableAssociation'].includes(n.kind) && Array.isArray(n.evidence)
+              ? { count: n.count, evidence: n.evidence.slice(0, 8).map(e => ({
+                  ...Object.fromEntries(['page', 'link', 'table', 'row', 'column'].filter(k => Number.isSafeInteger(e?.[k]) && e[k] > 0).map(k => [k, e[k]])),
+                  reason: ['wrong-target', 'missing-target', 'missing-table', 'missing-column', 'missing-row', 'duplicate-row', 'wrong-header', 'changed-cell'].includes(e?.reason) ? e.reason : 'compare',
+                })) } : {}), ...(n.caution === true ? { caution: true } : {}), ...(Array.isArray(n.corrections) ? { corrections: n.corrections.slice(0, 300), correctionCount: n.correctionCount } : {}), ...(n.kind === 'pageFurniture' && Array.isArray(n.removed) ? { removed: n.removed.slice(0, 200).map((x) => ({ kind: String((x && x.kind) || '').slice(0, 20), text: String((x && x.text) || '').slice(0, 300) })) } : {}) })),
           // (2026-10-28) How to decide each judgment call this run leaves to a person (remediation_decision_guides.js,
           // shipped inside the pipeline module): plain data, so the Node side and MCP clients can show it.
           decisionGuides: (() => {
@@ -3292,6 +2193,7 @@ function createDriver(options) {
             sliced: !!(audit && audit._slicedAudit),
           },
           accessibleHtml: (cur && cur.accessibleHtml) || null,
+          documentLanguage: (cur && cur.documentLanguage) || (audit && audit.documentLanguage) || null,
           // (2026-11-08) A scanned PDF's machine reading per page (text and word boxes), saved beside the outputs so a
           // person's edit can be tagged later without the model (pdf_finalize_edited_html). Nothing for a born-digital file.
           scanReading: (0, eval)('(' + scanReadingFn + ')')(cur, fileName, window.__lastGroundTruthPageMap || null),
@@ -3313,7 +2215,7 @@ function createDriver(options) {
         pageRange: (Array.isArray(opts.pageRange) && opts.pageRange.length === 2)
           ? [Math.max(1, Number(opts.pageRange[0]) || 1), Math.max(1, Number(opts.pageRange[1]) || 1)]
           : null,
-        textFamily: textFamilyKind(fileName),
+        textFamily: textFamilyKind(fileName), nativeSheet,
         // Tagged-PDF export is a PDF-in → PDF-out artifact by default; when exportMode is
         // 'clean_rebuild', skip in-place createTaggedPdf so the Node-side Chromium/typeset
         // builder produces the tagged PDF for both PDF and non-PDF inputs.
@@ -3327,6 +2229,21 @@ function createDriver(options) {
         auditorCount: HEADLESS_AUDITOR_COUNT,
       })
     );
+    // Automatic zero-FP deterministic HTML post-rescues (mid-word kerning splits, line-wrap hyphenation,
+    // double-escaped/truncated attr entities, and ghost alternating spacer columns in simple tables).
+    // Opt-out via opts.autoZeroFpHtmlRescues === false or ALLOFLOW_DISABLE_ZERO_FP_RESCUES=1.
+    if (runOut && typeof runOut === 'object' && typeof runOut.accessibleHtml === 'string' && runOut.accessibleHtml.trim()) {
+      try {
+        const postRes = applyZeroFpHtmlPostRescues(runOut.accessibleHtml, opts);
+        if (postRes.changed) {
+          runOut.accessibleHtml = postRes.html;
+          if (typeof runOut.html === 'string' && runOut.html.trim()) runOut.html = postRes.html;
+        }
+        if (postRes.changed || postRes.summary.enabled === false) {
+          runOut.zeroFpHtmlRescues = postRes.summary;
+        }
+      } catch (_) { /* fail-soft: preserve remediated HTML */ }
+    }
     // Opt-in clean rebuild (e.g. non-PDF inputs or explicit clean_rebuild mode):
     // runs on the Node side AFTER withRunPage closes so Chromium's print-to-PDF
     // engine never nests inside an active page.evaluate. PDF original_layout runs
@@ -3380,6 +2297,8 @@ function createDriver(options) {
             const delivery = { ok: true, code: ts.delivery.code || 'verified' };
             runOut.taggedPdfEngine = ts.engine;
             if (ts.layoutPreset) runOut.taggedPdfLayoutPreset = ts.layoutPreset;
+            if (ts.acroFormOverlay) runOut.acroFormOverlay = ts.acroFormOverlay;
+            if (ts.pdfUaFinalization) runOut.pdfUaFinalization = ts.pdfUaFinalization;
             if (coverageHold || reviewHold) {
               const holdReason = coverageHold ? 'content_coverage_requires_review' : 'distribution_review_required';
               runOut.taggedPdfHeld = { b64: ts.b64, exportMode: 'clean_rebuild', delivery, readingNotes: [] };
@@ -3420,7 +2339,84 @@ function createDriver(options) {
         }
       }
     }
-    return runOut;
+    // Original-layout Matterhorn post-pass: safely patch any missing /Tabs /S, /TH /Scope,
+    // /Link /F 4, /Lang, or /DisplayDocTitle on original-layout tagged PDFs without touching streams/XMP.
+    if (runOut && typeof runOut === 'object' && runOut.taggedPdfExportMode === 'original_layout') {
+      const patchLang = (
+        runOut.documentLanguage
+        || PdfCore.extractHtmlLang(runOut.accessibleHtml || runOut.html || '')
+        || (opts && opts.ocrLanguage)
+        || 'en'
+      );
+      const applyOriginalMatterhornPatch = (b64Str) => {
+        if (typeof b64Str !== 'string' || !b64Str) return b64Str;
+        try {
+          const patched = ChromiumPdf.patchPdfMatterhornAttributes(Buffer.from(b64Str, 'base64'), { lang: patchLang });
+          if (patched && patched.modified && patched.bytes) {
+            (opts.onLog || log)('remediate: applied original-layout Matterhorn patches ' + JSON.stringify(patched.summary));
+            return patched.bytes.toString('base64');
+          }
+        } catch (_) { /* fail safe: keep original tagged PDF bytes */ }
+        return b64Str;
+      };
+      if (runOut.taggedPdfB64) runOut.taggedPdfB64 = applyOriginalMatterhornPatch(runOut.taggedPdfB64);
+      if (runOut.taggedPdfHeld && runOut.taggedPdfHeld.b64) {
+        runOut.taggedPdfHeld.b64 = applyOriginalMatterhornPatch(runOut.taggedPdfHeld.b64);
+      }
+    }
+    // Automatic post-remediation 3-stage Comprehensive QA pass (Stage 1 4-pillar + Stage 1B PDF Matterhorn + Stage 2 AXTree + Stage 3 Vision summary)
+    if (runOut && typeof runOut === 'object' && opts.skipComprehensiveQa !== true) {
+      const qaHtml = runOut.html || runOut.accessibleHtml || (runOut.result && runOut.result.html) || '';
+      if (typeof qaHtml === 'string' && qaHtml.trim()) {
+        try {
+          runOut.comprehensiveQa = await ComprehensiveQa.runFullThreeStageQa({
+            html: qaHtml,
+            pdfBase64: runOut.taggedPdfB64 || runOut.taggedPdfBase64 || (runOut.taggedPdfHeld && runOut.taggedPdfHeld.b64) || undefined,
+            aiVisualQa: runOut.aiVisualQa || undefined,
+            assetsRoot: ASSETS_ROOT,
+            signal: opts.signal || null,
+            skipSpeechDryRun: opts.skipSpeechDryRun === true,
+            skipVisionQa: opts.skipVisionQa === true,
+            browser: (browser && (typeof browser.isConnected !== 'function' || browser.isConnected())) ? browser : null,
+          });
+        } catch (qaErr) {
+          (opts.onLog || log)('remediate: comprehensive QA warning (' + ((qaErr && qaErr.message) || qaErr) + ')');
+        }
+      }
+    }
+    // Automatic Wave 23–29 deterministic messy-PDF heuristics, OCR route classification & review hotspot metadata (parity with finalizeEdited)
+    if (opts.autoMessyPdfAudit !== false && runOut && typeof runOut === 'object') {
+      try {
+        const qaHtmlForAudit = runOut.accessibleHtml || runOut.html || (runOut.result && runOut.result.html) || '';
+        if (typeof qaHtmlForAudit === 'string' && qaHtmlForAudit.trim()) {
+          const plainForAudit = qaHtmlForAudit.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          const heuristics = MessyPdfHeuristics && typeof MessyPdfHeuristics.detectGarbledOrScannedPdf === 'function'
+            ? MessyPdfHeuristics.detectGarbledOrScannedPdf(plainForAudit, 0, 1)
+            : null;
+          const auditLang = PdfCore.extractHtmlLang(qaHtmlForAudit) || runOut.documentLanguage || undefined;
+          const ocrRoute = OcrRoutingPolicy && typeof OcrRoutingPolicy.planOcrEscalation === 'function'
+            ? OcrRoutingPolicy.planOcrEscalation(Object.assign({}, heuristics || {}, auditLang ? { language: auditLang } : {}), {
+                allowExternalVision: false,
+                containsStudentRecords: Boolean(opts.containsStudentRecords),
+              })
+            : null;
+          const hotspots = ReviewHotspotAnalyzer && typeof ReviewHotspotAnalyzer.analyzeReviewHotspots === 'function'
+            ? ReviewHotspotAnalyzer.analyzeReviewHotspots(qaHtmlForAudit)
+            : null;
+          runOut.autoMessyPdfAudit = {
+            advisoryOnly: true,
+            complianceClaim: false,
+            rescue: null,
+            heuristics: heuristics ? { status: heuristics.status, flags: heuristics.flags || [] } : null,
+            ocrRoute: ocrRoute ? { route: ocrRoute.route, status: ocrRoute.status, reason: ocrRoute.reason } : null,
+            hotspots: hotspots ? { totalHotspots: hotspots.totalHotspots, reviewTier: hotspots.reviewTier, estimatedReviewMinutes: hotspots.estimatedReviewMinutes, counts: hotspots.counts } : null,
+          };
+        }
+      } catch (_) {
+        // fail-soft advisory metadata
+      }
+    }
+    return applyImageHold(runOut);
   }
 
   // Loopback static server for verapdf/ with REAL Range (206) support — see VERAPDF_URL_OVERRIDE.
@@ -3436,14 +2432,31 @@ function createDriver(options) {
       return Promise.reject(new Error('verapdf/verapdf_validator.html not found in the repo — cannot serve the validator locally.'));
     }
     verapdfServerPromise = new Promise((resolve, reject) => {
+      const realRootDir = fs.realpathSync(rootDir);
       const srv = http.createServer((req, res) => {
         try {
+          const hostHdr = String((req && req.headers && req.headers.host) || '');
+          if (hostHdr && !/^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/i.test(hostHdr)) {
+            res.writeHead(403, { 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' });
+            res.end('forbidden host');
+            return;
+          }
+          if (req.method !== 'GET' && req.method !== 'HEAD') {
+            res.writeHead(405, { Allow: 'GET, HEAD', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' });
+            res.end();
+            return;
+          }
           const u = decodeURIComponent((req.url || '/').split('?')[0]);
           const rel = u.replace(/^\/verapdf\//, '').replace(/[\\/]|\.\./g, ''); // flat dir; no traversal
-          const f = path.join(rootDir, rel);
-          if (!u.startsWith('/verapdf/') || !fs.existsSync(f) || !fs.statSync(f).isFile()) { res.writeHead(404); res.end(); return; }
-          const size = fs.statSync(f).size;
+          if (!u.startsWith('/verapdf/') || !rel || /[\x00-\x1f\x7f<>:"|?*]/.test(rel)) { res.writeHead(404); res.end(); return; }
+          const f = path.join(realRootDir, rel);
+          let st;
+          try { st = fs.lstatSync(f); } catch (_) { res.writeHead(404); res.end(); return; }
+          if (st.isSymbolicLink() || !st.isFile() || !isPathContainedInRoot(fs.realpathSync(f), realRootDir)) { res.writeHead(404); res.end(); return; }
+          const size = st.size;
           res.setHeader('Accept-Ranges', 'bytes');
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          res.setHeader('Cache-Control', 'no-store');
           res.setHeader('Content-Type', f.endsWith('.html') ? 'text/html; charset=utf-8' : (f.endsWith('.jar') ? 'application/java-archive' : 'application/octet-stream'));
           const m = req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
           if (req.method === 'HEAD') { res.writeHead(200, { 'Content-Length': size }); res.end(); return; }
@@ -3560,8 +2573,9 @@ function createDriver(options) {
   async function validatePdfUaCli(opts) {
     const o = opts || {};
     const profile = o.profile === undefined ? 'ua1' : String(o.profile);
-    if (profile !== 'ua1' && profile !== 'ua2') {
-      throw new Error('Unsupported PDF/UA validation profile: ' + profile + ' (expected "ua1" or "ua2")');
+    const allowedFlavours = Verification.VERAPDF_VALIDATION_FLAVOURS || ['ua1', 'ua2', 'wt1a', 'wt1r'];
+    if (!allowedFlavours.includes(profile)) {
+      throw new Error('Unsupported veraPDF validation profile: ' + profile + ' (expected one of ' + allowedFlavours.join(', ') + ')');
     }
     const signal = o.signal;
     if (signal && signal.aborted) throw validationCancelledError(signal);
@@ -3645,7 +2659,7 @@ function createDriver(options) {
         const terminate = (error) => {
           if (settled || terminationError) return;
           terminationError = error;
-          try { child.kill('SIGKILL'); } catch (_) {}
+          killChildProcessTree(child);
           // `close` normally follows immediately. Bound the wait so a platform-specific failed
           // kill cannot leave the RPC pending forever; the child handle is already unreferenced.
           forcedFinish = setTimeout(() => finish(reject, terminationError), 5000);
@@ -3683,7 +2697,7 @@ function createDriver(options) {
             return finish(reject, new Error('veraPDF CLI returned no valid JSON (exit ' + code + (errDetail ? ': ' + errDetail : '') + ')'));
           }
           let evidence;
-          try { evidence = Verification.parsePdfUaCliReport(parsed, code, { profile }); }
+          try { evidence = (Verification.parseVerapdfCliReport || Verification.parsePdfUaCliReport)(parsed, code, { profile }); }
           catch (parseError) {
             // A job veraPDF ended early keeps its own message: it says the PDF was only partly
             // checked, with the count. Anything else names the reason instead of swallowing it.
@@ -3714,6 +2728,7 @@ function createDriver(options) {
             status: validation.compliant ? 'compliant' : 'noncompliant',
             validator: 'veraPDF',
             profile,
+            ...(evidence.standard ? { standard: evidence.standard } : {}),
             validatorVersion: core && typeof core.version === 'string' ? core.version : null,
             ...counts,
             failedRuleSummaries,
@@ -3755,6 +2770,227 @@ function createDriver(options) {
     } finally {
       try { fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch (_) {}
     }
+  }
+
+  // Multi-file batched veraPDF CLI validation: validates up to `chunkSize` (default 25, max 50)
+  // immutable SHA-256-bound PDF snapshots per JVM invocation, eliminating N-1 cold JVM startups
+  // (~2-4s each) across large folder/district batches while preserving per-file honesty bindings.
+  async function validatePdfUaBatchCli(opts) {
+    const o = opts || {};
+    const filePaths = Array.isArray(o.filePaths) ? o.filePaths : [];
+    if (!filePaths.length) {
+      throw new Error('validatePdfUaBatchCli requires a non-empty filePaths array.');
+    }
+    const profile = o.profile === undefined ? 'ua1' : String(o.profile);
+    const allowedFlavours = Verification.VERAPDF_VALIDATION_FLAVOURS || ['ua1', 'ua2', 'wt1a', 'wt1r'];
+    if (!allowedFlavours.includes(profile)) {
+      throw new Error('Unsupported veraPDF validation profile: ' + profile + ' (expected one of ' + allowedFlavours.join(', ') + ')');
+    }
+    const signal = o.signal;
+    if (signal && signal.aborted) throw validationCancelledError(signal);
+    const chunkSize = Math.max(1, Math.min(50, Number.isSafeInteger(o.chunkSize) ? o.chunkSize : 25));
+    const jarPath = path.resolve(process.env.ALLOFLOW_MCP_VERAPDF_CLI || path.join(ASSETS_ROOT, 'verapdf', 'verapdf-cli.jar'));
+    if (!fs.existsSync(jarPath)) throw new Error('veraPDF CLI JAR is not packaged: ' + jarPath);
+    const javaBin = resolveJavaBin();
+    if (typeof (options && options.spawnProcess) !== 'function') {
+      const java = await probeJavaRuntimeAsync(javaBin, signal);
+      if (signal && signal.aborted) throw validationCancelledError(signal);
+      if (!java.present) {
+        throw new Error('Java runtime not found for batched veraPDF validation (`' + javaBin + ' -version` failed: ' + (java.error || 'unknown error') + ').');
+      }
+    }
+    const javaEnv = { ...process.env };
+    for (const k of Object.keys(javaEnv)) {
+      if (/(?:API_KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE_KEY)/i.test(k)
+        || ['NODE_OPTIONS', 'JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS', 'JDK_JAVA_OPTIONS'].includes(k.toUpperCase())) {
+        delete javaEnv[k];
+      }
+    }
+    const baseTimeoutMs = Math.max(5000, Math.min(600000, Number(o.timeoutMs) || 300000));
+    const maxStdoutBytes = Number.isSafeInteger(o.maxStdoutBytes) && o.maxStdoutBytes >= 256
+      ? Math.min(64 * 1024 * 1024, o.maxStdoutBytes)
+      : Math.max(8 * 1024 * 1024, Math.min(64 * 1024 * 1024, Number(process.env.ALLOFLOW_MCP_VERAPDF_MAX_STDOUT_BYTES) || (32 * 1024 * 1024)));
+    const primaryMaxDisplayed = Number.isSafeInteger(o.maxFailuresDisplayed) && o.maxFailuresDisplayed >= 1
+      ? Math.min(25, o.maxFailuresDisplayed)
+      : 5;
+    const progressSink = o.onLog || o.onProgress || log;
+    const batchStartedAt = Date.now();
+    const results = new Array(filePaths.length);
+    let chunkCount = 0;
+
+    const runChunkAttempt = (chunkItems, maxDisplayed, stdoutCeiling, attemptTimeoutMs) => new Promise((resolve, reject) => {
+      const args = [
+        '-jar', jarPath,
+        '--format', 'json',
+        '--flavour', profile,
+        '--maxfailuresdisplayed', String(maxDisplayed),
+        '--disableerrormessages',
+        '--loglevel', '1',
+        ...chunkItems.map((it) => it.immutablePath),
+      ];
+      const child = spawnProcess(javaBin, args, { env: javaEnv, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+      const outChunks = [];
+      let outBytes = 0;
+      let errText = '';
+      let settled = false;
+      let timer = null;
+      const cleanup = () => {
+        if (timer) { clearTimeout(timer); timer = null; }
+        if (signal) signal.removeEventListener('abort', onAbort);
+      };
+      const finish = (fn, value) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        fn(value);
+      };
+      const terminate = (err) => {
+        killChildProcessTree(child);
+        finish(reject, err);
+      };
+      const onAbort = () => terminate(validationCancelledError(signal));
+      if (signal) {
+        if (signal.aborted) return onAbort();
+        signal.addEventListener('abort', onAbort, { once: true });
+      }
+      child.stdout.on('data', (chunk) => {
+        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        outBytes += buf.length;
+        if (outBytes > stdoutCeiling) {
+          const overflowErr = new Error('veraPDF batch CLI stdout exceeded ' + stdoutCeiling + ' bytes');
+          overflowErr.code = 'ALLOFLOW_VERAPDF_STDOUT_OVERFLOW';
+          return terminate(overflowErr);
+        }
+        outChunks.push(buf);
+      });
+      child.stderr.on('data', (chunk) => {
+        if (errText.length < 4000) errText += String(chunk);
+      });
+      child.on('error', (err) => finish(reject, new Error('veraPDF batch CLI spawn failed: ' + err.message)));
+      child.on('close', (code) => {
+        if (settled) return;
+        const rawOut = Buffer.concat(outChunks, outBytes).toString('utf8');
+        let parsed;
+        try {
+          parsed = JSON.parse(rawOut, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+        } catch (_) {
+          return finish(reject, new Error('veraPDF batch CLI returned invalid JSON (exit ' + code + '): ' + (errText.trim().slice(0, 240) || rawOut.slice(0, 240))));
+        }
+        try {
+          const batchParsed = Verification.parseVerapdfCliBatchReport(parsed, code, chunkItems, { profile });
+          finish(resolve, batchParsed);
+        } catch (parseErr) {
+          finish(reject, parseErr);
+        }
+      });
+      timer = setTimeout(() => terminate(new Error('veraPDF batch validation timed out after ' + attemptTimeoutMs + 'ms')), attemptTimeoutMs);
+      timer.unref?.();
+    });
+
+    for (let start = 0; start < filePaths.length; start += chunkSize) {
+      if (signal && signal.aborted) throw validationCancelledError(signal);
+      chunkCount += 1;
+      const slice = filePaths.slice(start, start + chunkSize);
+      const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-verapdf-batch-'));
+      const chunkStartedAt = Date.now();
+      const validItems = [];
+      try {
+        for (let i = 0; i < slice.length; i += 1) {
+          const globalIdx = start + i;
+          const filePath = slice[i];
+          try {
+            const snapshot = snapshotPdfForValidation(filePath, o.maxBytes);
+            const immutablePath = path.join(scratch, 'input-' + String(globalIdx).padStart(4, '0') + '-' + snapshot.inputSha256.slice(0, 12) + '.pdf');
+            fs.writeFileSync(immutablePath, snapshot.bytes, { flag: 'wx', mode: 0o600 });
+            validItems.push({ globalIdx, filePath, snapshot, immutablePath });
+          } catch (snapErr) {
+            results[globalIdx] = {
+              filePath,
+              ok: false,
+              status: 'error',
+              error: String((snapErr && snapErr.message) || snapErr).slice(0, 300),
+            };
+          }
+        }
+        if (!validItems.length) continue;
+        let batchParsed = null;
+        try {
+          batchParsed = await runChunkAttempt(validItems, primaryMaxDisplayed, maxStdoutBytes, baseTimeoutMs);
+        } catch (firstErr) {
+          if (signal && signal.aborted) throw validationCancelledError(signal);
+          if (firstErr && firstErr.code === 'ALLOFLOW_VERAPDF_STDOUT_OVERFLOW' && primaryMaxDisplayed > 1) {
+            try {
+              batchParsed = await runChunkAttempt(validItems, 1, Math.min(64 * 1024 * 1024, maxStdoutBytes * 2), baseTimeoutMs);
+            } catch (_) { batchParsed = null; }
+          }
+          if (!batchParsed) {
+            progressSink('veraPDF batch chunk #' + chunkCount + ' fell back to per-file validation (' + String((firstErr && firstErr.message) || firstErr).slice(0, 160) + ')');
+            for (const item of validItems) {
+              if (signal && signal.aborted) throw validationCancelledError(signal);
+              try {
+                const single = await validatePdfUaCli({
+                  filePath: item.filePath,
+                  profile,
+                  maxBytes: o.maxBytes,
+                  timeoutMs: baseTimeoutMs,
+                  maxStdoutBytes,
+                  maxFailuresDisplayed: primaryMaxDisplayed,
+                  onLog: o.onLog,
+                  onProgress: o.onProgress,
+                  signal,
+                });
+                results[item.globalIdx] = Object.assign({ filePath: item.filePath, ok: true }, single);
+              } catch (singleErr) {
+                results[item.globalIdx] = {
+                  filePath: item.filePath,
+                  ok: false,
+                  status: 'error',
+                  error: String((singleErr && singleErr.message) || singleErr).slice(0, 300),
+                };
+              }
+            }
+            continue;
+          }
+        }
+        for (let i = 0; i < validItems.length; i += 1) {
+          const item = validItems[i];
+          const raw = batchParsed.results[i];
+          const bound = bindValidationResult({
+            status: raw.status,
+            validator: raw.validator,
+            profile: raw.profile,
+            standard: raw.standard,
+            validatorVersion: raw.validatorVersion,
+            failedRules: raw.failedRules,
+            failedChecks: raw.failedChecks,
+            passedRules: raw.passedRules,
+            passedChecks: raw.passedChecks,
+            failedRuleSummaries: raw.failedRuleSummaries,
+          }, item.snapshot, chunkStartedAt);
+          results[item.globalIdx] = Object.assign({ filePath: item.filePath, ok: true }, bound);
+        }
+        progressSink('veraPDF batch chunk #' + chunkCount + ': ' + validItems.length + ' PDF(s) validated in ' + (Date.now() - chunkStartedAt) + 'ms');
+      } finally {
+        try { fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch (_) {}
+      }
+    }
+
+    const compliantCount = results.filter((r) => r && r.ok && r.status === 'compliant').length;
+    const noncompliantCount = results.filter((r) => r && r.ok && r.status === 'noncompliant').length;
+    const errorCount = results.filter((r) => !r || !r.ok).length;
+    const standard = (Verification.VERAPDF_FLAVOUR_META && Verification.VERAPDF_FLAVOUR_META[profile] && Verification.VERAPDF_FLAVOUR_META[profile].standard)
+      || (profile === 'ua2' ? 'PDF/UA-2 (ISO 14289-2)' : 'PDF/UA-1 (ISO 14289-1)');
+    return {
+      profile,
+      standard,
+      totalFiles: filePaths.length,
+      compliantCount,
+      noncompliantCount,
+      errorCount,
+      chunkCount,
+      durationMs: Math.max(0, Date.now() - batchStartedAt),
+      results,
+    };
   }
 
   // Independent PDF/UA-1 (ISO 14289-1) validation via the SAME in-browser veraPDF the app
@@ -3853,154 +3089,13 @@ function createDriver(options) {
     }
   }
 
-  // ── Self-test: does this install actually REMEDIATE, not merely have the parts? ──────────
-  // remediation_capabilities answers "are the pieces present" (key, Chromium, module files). It
-  // answered `ready: true` for an install where every single run died at the pipeline's
-  // ownership-epoch gate, because presence is not function. This runs the REAL pipeline, in the
-  // REAL browser, over the REAL fixAndVerifyPdf — against a scripted loopback model, so it needs
-  // NO Gemini key and spends NO quota — and reports which stage broke.
-  //
-  // It is deliberately a CANARY for connector-vs-pipeline drift: the scripted replies below must
-  // satisfy the pipeline's current strict-parse contract, so when the pipeline hardens again this
-  // goes red and names the stage instead of every real run failing mysteriously. A red self-test
-  // means the connector is out of date with the pipeline it ships beside, which is exactly the
-  // failure the two 2026-07-28 bugs were.
-  const SELFTEST_MARKER = 'AlloFlow connector self test document';
-  const SELFTEST_BODY_LINE = 'This born-digital verification fixture confirms deterministic text extraction and tagged PDF output.';
-
-  // A minimal but genuinely valid single-page PDF, built here rather than shipped as a fixture:
-  // the MCPB bundle carries server/ and assets/ only, never tests/, so a file dependency would
-  // make the self-test work in the repo and not in the thing users install.
-  function buildSelfTestPdf() {
-    // Tagged on purpose (2026-08-24): the structure tree exercises the Document Safety
-    // scanner's ref -> StructElem dict -> K array -> MCID number walk, the exact path where
-    // minified-pdf-lib type detection silently failed and blocked every tagged-PDF export
-    // with active_content_scan_unavailable. A selftest that only shipped an untagged page
-    // could never catch that class of regression.
-    // Includes >= 60 chars of vector text so extractPdfTextDeterministic classifies it as
-    // born-digital (threshold is 50 chars/page) rather than falling back to scanned OCR,
-    // and uses a self-contained Type 3 font + /ToUnicode CMap so every glyph is embedded
-    // offline without fetching external substitute fonts (PDF/UA-1 §7.21.4.1).
-    // 10 pt, so the body line ends inside the page. At 14 pt its last words ran off the right edge, and the
-    // wording check rightly held the PDF for words no reader can see (2026-12-10).
-    const body = '/P <</MCID 0>> BDC\nBT /F1 10 Tf 72 700 Td (' + SELFTEST_MARKER + ') Tj 0 -20 Td (' + SELFTEST_BODY_LINE + ') Tj ET\nEMC\n';
-    const glyphStream = '500 0 0 0 500 650 d1\n50 0 400 600 re f\n';
-    const spaceStream = '280 0 0 0 280 650 d1\n';
-    const toUnicodeStream = [
-      '/CIDInit /ProcSet findresource begin',
-      '12 dict begin',
-      'begincmap',
-      '/CIDSystemInfo <</Registry (Adobe) /Ordering (UCS) /Supplement 0>> def',
-      '/CMapName /Adobe-Identity-UCS def',
-      '/CMapType 2 def',
-      '1 begincodespacerange',
-      '<20> <7E>',
-      'endcodespacerange',
-      '1 beginbfrange',
-      '<20> <7E> <0020>',
-      'endbfrange',
-      'endcmap',
-      'CMapName currentdict /CMap defineresource pop',
-      'end',
-      'end\n',
-    ].join('\n');
-    const winAnsiGlyphName = (code) => {
-      if (code === 32) return 'space';
-      if (code === 45) return 'hyphen';
-      if (code === 46) return 'period';
-      if ((code >= 65 && code <= 90) || (code >= 97 && code <= 122)) return String.fromCharCode(code);
-      return null;
-    };
-    const usedCodes = new Set();
-    for (const ch of (SELFTEST_MARKER + SELFTEST_BODY_LINE)) usedCodes.add(ch.charCodeAt(0));
-    const charProcEntries = [];
-    for (const code of Array.from(usedCodes).sort((a, b) => a - b)) {
-      const name = winAnsiGlyphName(code);
-      if (name) charProcEntries.push('/' + name + ' ' + (code === 32 ? '9' : '8') + ' 0 R');
-    }
-    const widths = Array.from({ length: 126 - 32 + 1 }, (_, i) => (i === 0 ? 280 : 500)).join(' ');
-    const objs = [
-      null,
-      '<</Type/Catalog/Pages 2 0 R/MarkInfo<</Marked true>>/StructTreeRoot 6 0 R>>',
-      '<</Type/Pages/Kids[3 0 R]/Count 1>>',
-      '<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 5 0 R>>>>/Contents 4 0 R/StructParents 0>>',
-      '<</Length ' + Buffer.byteLength(body, 'latin1') + '>>\nstream\n' + body + 'endstream',
-      '<</Type/Font/Subtype/Type3/FontBBox[0 0 500 650]/FontMatrix[0.001 0 0 0.001 0 0]/CharProcs<<' + charProcEntries.join(' ') + '>>/Encoding/WinAnsiEncoding/FirstChar 32/LastChar 126/Widths[' + widths + ']/ToUnicode 10 0 R>>',
-      '<</Type/StructTreeRoot/K 7 0 R/ParentTree<</Nums[0 [7 0 R]]>>>>',
-      '<</Type/StructElem/S/P/P 6 0 R/Pg 3 0 R/K[0]>>',
-      '<</Length ' + Buffer.byteLength(glyphStream, 'latin1') + '>>\nstream\n' + glyphStream + 'endstream',
-      '<</Length ' + Buffer.byteLength(spaceStream, 'latin1') + '>>\nstream\n' + spaceStream + 'endstream',
-      '<</Length ' + Buffer.byteLength(toUnicodeStream, 'latin1') + '>>\nstream\n' + toUnicodeStream + 'endstream',
-    ];
-    let out = '%PDF-1.4\n';
-    const offsets = [];
-    for (let i = 1; i < objs.length; i++) {
-      offsets[i] = Buffer.byteLength(out, 'latin1');
-      out += i + ' 0 obj\n' + objs[i] + '\nendobj\n';
-    }
-    const xrefStart = Buffer.byteLength(out, 'latin1');
-    out += 'xref\n0 ' + objs.length + '\n0000000000 65535 f \n';
-    for (let i = 1; i < objs.length; i++) out += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
-    out += 'trailer\n<</Size ' + objs.length + '/Root 1 0 R>>\nstartxref\n' + xrefStart + '\n%%EOF\n';
-    return Buffer.from(out, 'latin1');
-  }
-
-  // Scripted model replies. Shape is pinned by the pipeline's own prompt skeletons — issues need
-  // ruleId/claimKind/count, replies need confidence + the document-metadata booleans — because
-  // _parseStrictInitialAudit / _requireStrictOutputAudit discard anything less as "no evidence".
-  const SELFTEST_AUDIT_PDF = JSON.stringify({
-    score: 70, summary: 'self-test scripted PDF audit', confidence: 'high', documentLanguage: 'en',
-    pageCount: 1, hasSearchableText: true, hasImages: false, hasTables: false, hasForms: false,
-    critical: [],
-    serious: [{ ruleId: 'document-title', claimKind: 'absence', issue: 'The document has no title entry.', wcag: '2.4.2', count: 1, location: 'document' }],
-    moderate: [], minor: [], passes: ['document has a language'],
-  });
-  const SELFTEST_AUDIT_HTML = JSON.stringify({
-    // Truthful about the remediated self-test HTML (2026-10-25): it HAS a title, so a "no title"
-    // claim is dropped by the ground-truth gate and the audit is left with no usable score.
-    score: 95, summary: 'self-test scripted HTML audit',
-    issues: [],
-    passes: ['document has a language', 'document has a descriptive title', 'one h1 heading', 'main landmark present'],
-  });
-
-  function selfTestReply(prompt) {
-    if (/Reply with exactly: OK/.test(prompt)) return 'OK';
-    if (/accessibility auditor for educational documents/i.test(prompt) || /SLICE CONTEXT/i.test(prompt)) return SELFTEST_AUDIT_PDF;
-    if (/Audit this HTML/i.test(prompt)) return SELFTEST_AUDIT_HTML;
-    if (/Return ONLY a JSON array/i.test(prompt)) {
-      return JSON.stringify([
-        { type: 'h1', text: SELFTEST_MARKER, id: 'self-test' },
-        { type: 'p', text: SELFTEST_BODY_LINE, id: 'self-test-body' },
-      ]);
-    }
-    if (/Extract ALL text content/i.test(prompt)) return '# ' + SELFTEST_MARKER + '\n\n' + SELFTEST_BODY_LINE;
-    // HTML-expecting prompts say so explicitly, and several ALSO contain the word "JSON" (as in
-    // "do NOT wrap in JSON") — so they must be claimed before the generic JSON rules below.
-    if (/raw HTML only|do NOT wrap in JSON|Return the COMPLETE fixed HTML|Return ONLY the fixed fragment/i.test(prompt)) {
-      return '<h1>' + SELFTEST_MARKER + '</h1><p>' + SELFTEST_BODY_LINE + '</p>';
-    }
-    // Generic well-formed-but-empty JSON for the optional enrichment passes (image inventory,
-    // style/palette extraction, ...). Returning HTML to those made them throw a parse error that
-    // the pipeline swallows as non-blocking — harmless for the run, but it meant a genuinely
-    // broken enrichment path looked exactly like our own stub noise, which is a blind canary.
-    // Empty-but-valid says "nothing to add" and keeps a real parse failure visible.
-    if (/JSON array/i.test(prompt)) return '[]';
-    if (/\bJSON\b/i.test(prompt)) return '{}';
-    return '<h1>' + SELFTEST_MARKER + '</h1><p>' + SELFTEST_BODY_LINE + '</p>';
-  }
-
-  // Which stage a failure belongs to, from the error the pipeline actually threw. Keeps the
-  // report actionable ("the ownership gate rejected the run") instead of a raw stack.
-  function classifySelfTestFailure(message) {
-    const m = String(message || '');
-    if (/Pipeline module file\(s\) missing/i.test(m)) return { stage: 'assets', hint: 'The pipeline module files are missing from the assets directory. Reinstall the connector, or set ALLOFLOW_MCP_ASSETS_DIR.' };
-    if (/vendor (?:manifest|asset|bundle)|hash verification|integrity/i.test(m)) return { stage: 'assets', hint: 'A bundled vendor asset is missing or failed its integrity hash. Reinstall or rebuild the connector; do not bypass the integrity gate.' };
-    if (/executable doesn't exist|Executable doesn't exist|browserType\.launch|playwright/i.test(m)) return { stage: 'browser', hint: 'Chromium could not launch. Run remediation_setup once (a ~200MB one-time download).' };
-    if (/ALLO_DOCUMENT_EPOCH_REQUIRED|DocumentOwnershipError|ownership epoch/i.test(m)) return { stage: 'ownership-gate', hint: 'The pipeline refused an unstamped run: the driver is not publishing a document-ownership epoch this pipeline build accepts. Connector and pipeline are out of sync.' };
-    if (/BASELINE_AUDIT_REQUIRED|BaselineAuditRequiredError|baseline accessibility audit/i.test(m)) return { stage: 'audit-contract', hint: 'The audit produced no usable evidence, so remediation refused to start. The pipeline\'s strict audit-reply contract has almost certainly changed underneath the connector.' };
-    if (/waitForFunction|AlloModules|createDocPipeline/i.test(m)) return { stage: 'module-boot', hint: 'The pipeline modules loaded but did not expose the expected globals. Connector and pipeline are out of sync.' };
-    return { stage: 'run', hint: 'The run failed after boot. See `error` for the pipeline\'s own message.' };
-  }
+  // ── Self-test helpers (extracted to driver_html_transforms.cjs) ──────────
+  const {
+    SELFTEST_MARKER,
+    buildSelfTestPdf,
+    selfTestReply,
+    classifySelfTestFailure,
+  } = HtmlTransforms;
 
   async function selfTest(opts) {
     const o = opts || {};
@@ -4008,31 +3103,32 @@ function createDriver(options) {
     const startedAt = Date.now();
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-selftest-'));
     const pdfPath = path.join(tmpDir, 'self-test.pdf');
-    const fixtureBytes = buildSelfTestPdf();
-    fs.writeFileSync(pdfPath, fixtureBytes);
-
+    let server = null;
     let calls = 0;
-    const server = http.createServer((req, res) => {
-      let raw = '';
-      req.on('data', (c) => { raw += c; });
-      req.on('end', () => {
-        calls++;
-        let prompt = '';
-        try {
-          const j = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
-          prompt = (((j.contents || [])[0] || {}).parts || []).map((p) => p.text || '').join('\n');
-        } catch (_) {}
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: selfTestReply(String(prompt)) }] }, finishReason: 'STOP' }] }));
-      });
-    });
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-
-    const loopbackBase = 'http://127.0.0.1:' + server.address().port + '/v1beta/models';
-    const loopbackKey = 'self-test-loopback-key';
-
-    rlog('self-test: running the real pipeline against a scripted loopback model (no key, no quota)');
     try {
+      const fixtureBytes = buildSelfTestPdf();
+      fs.writeFileSync(pdfPath, fixtureBytes);
+
+      server = http.createServer((req, res) => {
+        let raw = '';
+        req.on('data', (c) => { raw += c; });
+        req.on('end', () => {
+          calls++;
+          let prompt = '';
+          try {
+            const j = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+            prompt = (((j.contents || [])[0] || {}).parts || []).map((p) => p.text || '').join('\n');
+          } catch (_) {}
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: selfTestReply(String(prompt)) }] }, finishReason: 'STOP' }] }));
+        });
+      });
+      await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+
+      const loopbackBase = 'http://127.0.0.1:' + server.address().port + '/v1beta/models';
+      const loopbackKey = 'self-test-loopback-key';
+
+      rlog('self-test: running the real pipeline against a scripted loopback model (no key, no quota)');
       selfTestInputs.set(pdfPath, Buffer.from(fixtureBytes));
       const out = await remediate({
         filePath: pdfPath, onLog: o.onLog,
@@ -4105,8 +3201,8 @@ function createDriver(options) {
       };
     } finally {
       selfTestInputs.delete(pdfPath);
-      try { server.close(); } catch (_) {}
-      try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+      if (server) { try { server.close(); } catch (_) {} }
+      try { fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch (_) {}
     }
   }
 
@@ -4437,7 +3533,7 @@ function createDriver(options) {
     const context = await openManagedContext(o.signal);
     try {
       const page = await abortablePromise(context.newPage(), o.signal);
-      await installVendorRuntime(page, { loadAxe: true, loadPdfLib: o.loadPdfLib === true, loadCore: o.loadCore === true });
+      await installVendorRuntime(page, { loadAxe: true, loadPdfLib: o.loadPdfLib === true, loadPdfjs: o.loadPdfjs === true, loadCore: o.loadCore === true });
       for (const f of MODULE_FILES) await page.addScriptTag({ path: path.join(ASSETS_ROOT, f) });
       await page.waitForFunction(() => !!(window.AlloModules && window.AlloModules.createDocPipeline), null, { timeout: 30000 });
       await page.evaluate((rtlFn) => {
@@ -4456,50 +3552,278 @@ function createDriver(options) {
   // Deterministic contrast repair. Runs the axe audit first so the targeted fixer has real
   // violations to work from, then re-audits so the caller sees what actually changed rather than
   // a promise that something did.
+  const _extractSourceVisualThemeFn = HtmlTransforms.extractSourceVisualThemePageFn;
+
   async function fixContrast(opts) {
-    const o = opts || {};
-    return withHtmlPage(false, async (page) => page.evaluate(async (html) => {
-      const p = window.__mcpPipeline;
-      // These three return DIFFERENT shapes. fixContrastViolations and
-      // fixAxeContrastViolationsTargeted return HTML strings; sanitizeStyleForWCAG returns
-      // { html, fixCount }. Assuming a uniform string silently replaced the document with
-      // "[object Object]" downstream, so normalise explicitly.
-      const asHtml = (v, fallback) => (typeof v === 'string' ? v : (v && typeof v.html === 'string' ? v.html : fallback));
+    return HtmlTransforms.runFixContrast(withHtmlPage, opts);
+  }
 
-      const before = await p.runAxeAudit(html);
-      const pass1 = asHtml(p.fixContrastViolations(html), html);
-      const mid = await p.runAxeAudit(pass1);
-      const pass2 = asHtml(p.fixAxeContrastViolationsTargeted(pass1, mid), pass1);
-      const sanitizedRes = p.sanitizeStyleForWCAG(pass2);
-      const sanitized = asHtml(sanitizedRes, pass2);
-      const styleFixes = (sanitizedRes && typeof sanitizedRes.fixCount === 'number') ? sanitizedRes.fixCount : null;
-      const after = await p.runAxeAudit(sanitized);
+  async function extractSourceVisualTheme(b64, opts) {
+    return HtmlTransforms.runExtractSourceVisualTheme(withHtmlPage, vendorAssetUrl(PDFJS_WORKER_ASSET), b64, opts);
+  }
 
-      // axe reports contrast it cannot fully resolve as INCOMPLETE, not as a violation. Counting
-      // only violations reported zero contrast problems on text at roughly 1.6:1, which is worse
-      // than useless — it would have certified a document nobody can read.
-      const contrastNodes = (a) => {
-        const pick = (arr) => (arr || []).filter((v) => /contrast/i.test(v.id || '')).reduce((n, v) => n + (v.nodes || 1), 0);
-        return { violations: pick(a && a.violations), incomplete: pick(a && a.incomplete) };
+  async function applySourceTheme(html, sourceTheme, opts) {
+    return HtmlTransforms.runApplySourceTheme(withHtmlPage, html, sourceTheme, opts);
+  }
+
+  // Inspect an exported tagged PDF's real text layer and rendered pages using pdf.js inside
+  // headless Chromium: margins, smallest readable font size, page-edge clipping, PDF-vs-web
+  // text parity (catching broken ToUnicode CMaps), and rendered-page contrast sampling.
+  const _inspectTaggedPdfPageFn = async ({ b64, accessibleHtml, workers, maxLayoutPages, maxContrastPages, maxTextPages }) => {
+    if (!b64 || !window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') return null;
+    for (const w of (workers || [])) { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = w; break; } catch (_) {} }
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const pdf = await window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
+    try {
+      const numPages = pdf.numPages || 0;
+      if (numPages <= 0) return { error: 'PDF has 0 pages' };
+      const pickPages = (cap) => {
+        if (numPages <= cap) return Array.from({ length: numPages }, (_, i) => i + 1);
+        const set = new Set([1, numPages]);
+        for (let k = 1; k < cap - 1; k++) {
+          set.add(Math.max(1, Math.min(numPages, Math.round(1 + (k * (numPages - 1)) / (cap - 1)))));
+        }
+        return Array.from(set).sort((a, b) => a - b);
       };
+      const layoutPages = pickPages(maxLayoutPages || 24);
+      const contrastPages = new Set(pickPages(maxContrastPages || 6));
+      const textCap = maxTextPages || 500;
+      const textPages = pickPages(textCap);
+      const visitPages = Array.from(new Set([...layoutPages, ...textPages])).sort((a, b) => a - b);
+      const layoutSet = new Set(layoutPages);
+      const textSet = new Set(textPages);
+
+      let minLeftPt = Infinity, minRightPt = Infinity, minTopPt = Infinity, minBottomPt = Infinity;
+      let minMarginPt = Infinity, worstMarginPage = null;
+      let minReadablePt = Infinity, worstFontPage = null;
+      const fontSizes = [];
+      let clippedItemCount = 0;
+      const clippedPagesSet = new Set();
+      let garbledCharCount = 0;
+      const pdfTextParts = [];
+      let contrastBoxesChecked = 0, lowContrastBoxCount = 0, minContrastRatio = Infinity, contrastPagesSampled = 0;
+      let worstContrastSample = null;
+
+      const srgbLin = (c) => {
+        const s = c / 255;
+        return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      };
+      const relLum = (r, g, b) => 0.2126 * srgbLin(r) + 0.7152 * srgbLin(g) + 0.0722 * srgbLin(b);
+
+      for (const n of visitPages) {
+        const pg = await pdf.getPage(n);
+        try {
+          const vp = pg.getViewport({ scale: 1 });
+          const tc = await pg.getTextContent();
+          const items = Array.isArray(tc && tc.items) ? tc.items : [];
+          const pageBoxes = [];
+          const checkLayout = layoutSet.has(n);
+          const collectText = textSet.has(n);
+
+          for (const it of items) {
+            const rawStr = typeof it.str === 'string' ? it.str : '';
+            if (!rawStr) continue;
+            if (collectText) {
+              pdfTextParts.push(rawStr);
+              const gMatches = rawStr.match(/[\uFFFD\uE000-\uF8FF]/g);
+              if (gMatches) garbledCharCount += gMatches.length;
+            }
+            const trimmed = rawStr.trim();
+            if (!trimmed || !checkLayout || !Array.isArray(it.transform) || it.transform.length < 6) continue;
+            const tx = window.pdfjsLib.Util.transform(vp.transform, it.transform);
+            const fs = Math.hypot(tx[2], tx[3]) || Math.hypot(tx[0], tx[1]) || Math.abs(Number(it.height) || 0);
+            const w = Math.abs(Number(it.width) || 0);
+            if (!(fs >= 1) || !(w > 0.5)) continue;
+
+            const x0 = tx[4];
+            const x1 = x0 + w;
+            const yBase = tx[5];
+            const yTop = yBase - fs;
+            const left = x0;
+            const right = vp.width - x1;
+            const top = yTop;
+            const bottom = vp.height - yBase;
+
+            if (x0 < -1.5 || x1 > vp.width + 1.5 || yTop < -1.5 || yBase > vp.height + 1.5) {
+              clippedItemCount++;
+              clippedPagesSet.add(n);
+            }
+            const cLeft = Math.max(0, left), cRight = Math.max(0, right), cTop = Math.max(0, top), cBottom = Math.max(0, bottom);
+            if (cLeft < minLeftPt) minLeftPt = cLeft;
+            if (cRight < minRightPt) minRightPt = cRight;
+            if (cTop < minTopPt) minTopPt = cTop;
+            if (cBottom < minBottomPt) minBottomPt = cBottom;
+            const itemMin = Math.min(cLeft, cRight, cTop, cBottom);
+            if (itemMin < minMarginPt) { minMarginPt = itemMin; worstMarginPage = n; }
+
+            if (trimmed.replace(/\s+/g, '').length >= 2) {
+              fontSizes.push(fs);
+              if (fs < minReadablePt) { minReadablePt = fs; worstFontPage = n; }
+            }
+            if (contrastPages.has(n) && trimmed.length >= 3 && fs >= 6 && w >= 12 && x0 >= 0 && yTop >= 0 && x1 <= vp.width && yBase <= vp.height) {
+              pageBoxes.push({ x0, yTop, w, h: fs * 1.15, fs, snippet: trimmed.slice(0, 48) });
+            }
+          }
+
+          if (contrastPages.has(n) && pageBoxes.length > 0) {
+            const cScale = 1.5;
+            const cvp = pg.getViewport({ scale: cScale });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(cvp.width));
+            canvas.height = Math.max(1, Math.round(cvp.height));
+            try {
+              const cctx = canvas.getContext('2d', { willReadFrequently: true });
+              cctx.fillStyle = '#ffffff';
+              cctx.fillRect(0, 0, canvas.width, canvas.height);
+              await pg.render({ canvasContext: cctx, viewport: cvp }).promise;
+              contrastPagesSampled++;
+              const step = Math.max(1, Math.floor(pageBoxes.length / 30));
+              let checkedThisPage = 0;
+              for (let bi = 0; bi < pageBoxes.length && checkedThisPage < 30; bi += step) {
+                const b = pageBoxes[bi];
+                const pad = 2;
+                const bx = Math.max(0, Math.floor(b.x0 * cScale) - pad);
+                const by = Math.max(0, Math.floor(b.yTop * cScale) - pad);
+                const bw = Math.min(canvas.width - bx, Math.ceil(b.w * cScale) + pad * 2);
+                const bh = Math.min(canvas.height - by, Math.ceil(b.h * cScale) + pad * 2);
+                if (bw < 6 || bh < 6) continue;
+                const imgData = cctx.getImageData(bx, by, bw, bh).data;
+                const borderLums = [];
+                const innerLums = [];
+                for (let py = 0; py < bh; py++) {
+                  for (let px = 0; px < bw; px++) {
+                    const idx = (py * bw + px) * 4;
+                    const L = relLum(imgData[idx], imgData[idx + 1], imgData[idx + 2]);
+                    if (px === 0 || px === bw - 1 || py === 0 || py === bh - 1) borderLums.push(L);
+                    else innerLums.push(L);
+                  }
+                }
+                if (borderLums.length < 8 || innerLums.length < 12) continue;
+                borderLums.sort((a, z) => a - z);
+                const bQ25 = borderLums[Math.floor(borderLums.length * 0.25)];
+                const bQ75 = borderLums[Math.floor(borderLums.length * 0.75)];
+                if ((bQ75 - bQ25) > 0.25) continue; // skip busy photo backgrounds
+                const bgLum = borderLums[Math.floor(borderLums.length * 0.5)];
+                innerLums.sort((a, z) => a - z);
+                const fgLum = bgLum >= 0.5
+                  ? innerLums[Math.floor(innerLums.length * 0.03)]
+                  : innerLums[Math.floor(innerLums.length * 0.97)];
+                if (Math.abs(bgLum - fgLum) < 0.03) continue; // invisible OCR layer or empty
+                const ratio = (Math.max(bgLum, fgLum) + 0.05) / (Math.min(bgLum, fgLum) + 0.05);
+                checkedThisPage++;
+                contrastBoxesChecked++;
+                const reqRatio = b.fs >= 18 ? 3.0 : 4.5;
+                if (ratio < minContrastRatio) {
+                  minContrastRatio = ratio;
+                  worstContrastSample = { page: n, ratio: Math.round(ratio * 100) / 100, snippet: b.snippet };
+                }
+                if (ratio < reqRatio) lowContrastBoxCount++;
+              }
+            } finally {
+              canvas.width = 0;
+              canvas.height = 0;
+            }
+          }
+        } finally {
+          if (pg && typeof pg.cleanup === 'function') { try { pg.cleanup(); } catch (_) {} }
+        }
+      }
+
+      fontSizes.sort((a, b) => a - b);
+      const medianPt = fontSizes.length ? fontSizes[Math.floor(fontSizes.length / 2)] : null;
+
+      let textParity = null;
+      if (typeof accessibleHtml === 'string' && accessibleHtml.trim()) {
+        // Unicode-aware tokenizer covering Latin (incl. Vietnamese \u1E00-\u1EFF), Cyrillic, Greek,
+        // Arabic, Hebrew, Khmer, Devanagari/Indic, Thai, Ethiopic, plus individual CJK/Kana/Hangul chars.
+        const tokenize = (s) => (String(s || '').normalize('NFC').toLowerCase().match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|[\p{L}\p{N}][\p{L}\p{M}\p{N}]+/gu) || []);
+        let webPlain = '';
+        try {
+          const spacedHtml = accessibleHtml.replace(/<(?:br\b[^>]*|\/(?:p|div|h[1-6]|li|td|th|tr|dt|dd|caption|section|article|header|footer|blockquote|label|option)\b[^>]*)>/gi, ' $& ');
+          const doc = new DOMParser().parseFromString(spacedHtml, 'text/html');
+          doc.querySelectorAll('script, style, .skip-link, .sr-only, footer[role="contentinfo"]').forEach((el) => el.remove());
+          webPlain = (doc.body && doc.body.textContent) || '';
+        } catch (_) {
+          webPlain = accessibleHtml.replace(/<[^>]+>/g, ' ');
+        }
+        const webWords = tokenize(webPlain);
+        const pdfWords = tokenize(pdfTextParts.join(' '));
+        if (webWords.length > 0) {
+          const pdfCounts = Object.create(null);
+          for (const w of pdfWords) pdfCounts[w] = (pdfCounts[w] || 0) + 1;
+          let matched = 0;
+          const missing = [];
+          const missingSeen = new Set();
+          for (const w of webWords) {
+            if (pdfCounts[w] > 0) {
+              pdfCounts[w]--;
+              matched++;
+            } else if (!missingSeen.has(w) && missing.length < 12) {
+              missingSeen.add(w);
+              missing.push(w);
+            }
+          }
+          textParity = {
+            webWordCount: webWords.length,
+            pdfWordCount: pdfWords.length,
+            matchedWebWords: matched,
+            matchPct: Math.round((matched / webWords.length) * 1000) / 10,
+            missingSample: missing,
+            garbledCharCount,
+            sampled: numPages > textCap,
+          };
+        }
+      }
+
       return {
-        html: sanitized,
-        beforeViolations: before && before.totalViolations, afterViolations: after && after.totalViolations,
-        beforeContrast: contrastNodes(before), afterContrast: contrastNodes(after),
-        beforeScore: before && before.score, afterScore: after && after.score,
-        styleFixes, changed: sanitized !== html,
-        beforeViolationIds: ((before && before.violations) || []).map((v) => v.id),
-        afterViolationIds: ((after && after.violations) || []).map((v) => v.id),
-        // Measured 2026-07-29: axe reported ZERO contrast findings, in violations AND incomplete,
-        // on text at roughly 1.6:1 — before and after. The fixer meanwhile made real changes
-        // (#dddddd -> #636363, ~5.9:1). So in this harness axe does not corroborate contrast, and
-        // the honest evidence is the deterministic fix count, not an axe delta. Reporting an axe
-        // improvement here would be citing a measurement that never happened.
-        evidence: 'styleFixes is the deterministic count of colour corrections applied by the pipeline. '
-          + 'axe-core does NOT reliably detect contrast in this iframe harness (it reported none on text at ~1.6:1), '
-          + 'so the axe numbers here are context, not proof that contrast improved. Verify visually or with a contrast checker.',
+        pageCount: numPages,
+        layout: {
+          pagesChecked: layoutPages.length,
+          sampled: numPages > layoutPages.length,
+          margins: Number.isFinite(minMarginPt) ? {
+            minMarginPt: Math.round(minMarginPt * 10) / 10,
+            leftPt: Math.round(minLeftPt * 10) / 10,
+            rightPt: Math.round(minRightPt * 10) / 10,
+            topPt: Math.round(minTopPt * 10) / 10,
+            bottomPt: Math.round(minBottomPt * 10) / 10,
+            worstPage: worstMarginPage,
+          } : null,
+          fontSize: Number.isFinite(minReadablePt) ? {
+            minReadablePt: Math.round(minReadablePt * 10) / 10,
+            medianPt: Number.isFinite(medianPt) ? Math.round(medianPt * 10) / 10 : null,
+            worstPage: worstFontPage,
+          } : null,
+          clipping: {
+            clippedItemCount,
+            clippedPages: Array.from(clippedPagesSet).sort((a, b) => a - b),
+          },
+          contrast: contrastBoxesChecked > 0 ? {
+            pagesSampled: contrastPagesSampled,
+            boxesChecked: contrastBoxesChecked,
+            lowContrastBoxCount,
+            minContrastRatio: Math.round(minContrastRatio * 100) / 100,
+            worstSample: worstContrastSample,
+          } : null,
+        },
+        textParity,
       };
-    }, o.html), o);
+    } finally {
+      try { await pdf.destroy(); } catch (_) {}
+    }
+  };
+
+  async function inspectTaggedPdf(b64, accessibleHtml, opts) {
+    const o = opts || {};
+    return withHtmlPage(false, async (page) => page.evaluate(_inspectTaggedPdfPageFn, {
+      b64,
+      accessibleHtml: typeof accessibleHtml === 'string' ? accessibleHtml : '',
+      workers: [vendorAssetUrl(PDFJS_WORKER_ASSET)],
+      maxLayoutPages: o.maxLayoutPages || 24,
+      maxContrastPages: o.maxContrastPages || 6,
+      maxTextPages: o.maxTextPages || 500,
+    }), Object.assign({}, o, { loadPdfjs: true }));
   }
 
   // AlloFlow's own conformance report. Deterministic templating over artifacts the caller already
@@ -4508,23 +3832,102 @@ function createDriver(options) {
   // them in the page, so the report carries a current self-check beside the veraPDF verdict (as the app does).
   async function buildConformanceReport(opts) {
     const o = opts || {};
-    return withHtmlPage(false, async (page) => page.evaluate(async ({ fixResult, auditResult, pdfUa, reportOpts, taggedPdfBase64 }) => {
-      const ro = Object.assign({}, reportOpts);
-      const validator = window.AlloModules && window.AlloModules.PdfValidator;
-      if (taggedPdfBase64 && validator && typeof validator.validateExportedPdfBytes === 'function') {
-        const bin = atob(taggedPdfBase64), bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        ro.postExportValidator = await validator.validateExportedPdfBytes(bytes);
+    const report=await withHtmlPage(false, async (page) => {
+      let taggedPdfInspection = null;
+      if (o.taggedPdfBase64 && o.skipPdfPageInspection !== true) {
+        try {
+          taggedPdfInspection = await page.evaluate(_inspectTaggedPdfPageFn, {
+            b64: o.taggedPdfBase64,
+            accessibleHtml: (o.fixResult && typeof o.fixResult.accessibleHtml === 'string') ? o.fixResult.accessibleHtml : '',
+            workers: [vendorAssetUrl(PDFJS_WORKER_ASSET)],
+            maxLayoutPages: o.maxLayoutPages || 24,
+            maxContrastPages: o.maxContrastPages || 6,
+            maxTextPages: o.maxTextPages || 500,
+          });
+        } catch (inspErr) {
+          taggedPdfInspection = { error: String((inspErr && inspErr.message) || inspErr) };
+        }
       }
-      let hydratedFix = fixResult;
-      if (hydratedFix && typeof hydratedFix.accessibleHtml === 'string' && hydratedFix.accessibleHtml
-        && hydratedFix.verificationHtmlBinding
-        && typeof window.__mcpPipeline.rehydrateVerificationHtmlBinding === 'function') {
-        hydratedFix = await window.__mcpPipeline.rehydrateVerificationHtmlBinding(hydratedFix);
-      }
-      return window.__mcpPipeline.generateAccessibilityReportHtml(hydratedFix, auditResult, pdfUa, ro);
-    }, { fixResult: o.fixResult || {}, auditResult: o.auditResult || {}, pdfUa: o.pdfUa || null, reportOpts: o.reportOpts || {},
-      taggedPdfBase64: o.taggedPdfBase64 || null }), Object.assign({}, o, { loadPdfLib: !!o.taggedPdfBase64 }));
+      return page.evaluate(async ({ fixResult, auditResult, pdfUa, reportOpts, taggedPdfBase64, taggedPdfInspection: pageInsp }) => {
+        const ro = Object.assign({}, reportOpts);
+        if (pageInsp && !ro.taggedPdfInspection) ro.taggedPdfInspection = pageInsp;
+        // Normalize shorthand caller fields so MCP/batch callers cannot silently emit contradictory
+        // "Awaiting Tagged PDF" / "WCAG verification status: unavailable" banners when real
+        // veraPDF, axe-core, or IBM Equal Access results were supplied.
+        let normalizedPdfUa = pdfUa;
+        if (pdfUa && typeof pdfUa === 'object' && !Array.isArray(pdfUa.checks) && typeof pdfUa.compliant === 'boolean') {
+          const isUa2 = /ua-?2|14289-2/i.test(String(pdfUa.profile || pdfUa.profileName || pdfUa.standard || ''));
+          if (!ro.veraPdf) {
+            ro.veraPdf = Object.assign({
+              profile: isUa2 ? 'ua2' : 'ua1',
+              profileName: isUa2 ? 'PDF/UA-2 (ISO 14289-2)' : 'PDF/UA-1 (ISO 14289-1)',
+              failedRules: Array.isArray(pdfUa.failedRules) ? pdfUa.failedRules : [],
+            }, pdfUa);
+          }
+          if (!ro.pdfUaPart && isUa2) ro.pdfUaPart = 2;
+          const passedChecks = Number.isSafeInteger(pdfUa.passedChecks)?pdfUa.passedChecks:'unknown';
+          const failedChecks = Number.isSafeInteger(pdfUa.failedChecks)?pdfUa.failedChecks:'unknown';
+          normalizedPdfUa = {
+            profile: isUa2 ? 'ua2' : 'ua1',
+            spec: isUa2 ? 'PDF/UA-2 (ISO 14289-2)' : 'PDF/UA-1 (ISO 14289-1)',
+            checks: [{
+              category: isUa2 ? 'veraPDF (ISO 14289-2)' : 'veraPDF (ISO 14289-1)',
+              rule: isUa2 ? 'Machine-checkable PDF/UA-2 rules (veraPDF)' : 'Machine-checkable PDF/UA-1 rules (veraPDF)',
+              status: pdfUa.compliant ? 'pass' : 'fail',
+              detail: passedChecks + ' checks passed, ' + failedChecks + ' failed',
+            }],
+            summary: {
+              pass: pdfUa.compliant ? 1 : 0,
+              fail: pdfUa.compliant ? 0 : 1,
+              warn: 0,
+              manual: 0,
+              na: 0,
+              conformancePct: pdfUa.compliant ? 100 : 0,
+            },
+          };
+        }
+        const validator = window.AlloModules && window.AlloModules.PdfValidator;
+        if (taggedPdfBase64 && validator && typeof validator.validateExportedPdfBytes === 'function') {
+          const bin = atob(taggedPdfBase64), bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          ro.postExportValidator = await validator.validateExportedPdfBytes(bytes);
+        }
+        let hydratedFix = fixResult && typeof fixResult === 'object' ? Object.assign({}, fixResult) : {};
+        if (!hydratedFix.axeAudit && hydratedFix.axeResults && typeof hydratedFix.axeResults === 'object') {
+          hydratedFix.axeAudit = hydratedFix.axeResults;
+        }
+        if (!hydratedFix.secondEngineAudit && hydratedFix.eaResults && typeof hydratedFix.eaResults === 'object') {
+          hydratedFix.secondEngineAudit = hydratedFix.eaResults;
+        }
+        if (hydratedFix && typeof hydratedFix.accessibleHtml === 'string' && hydratedFix.accessibleHtml
+          && hydratedFix.verificationHtmlBinding
+          && typeof window.__mcpPipeline.rehydrateVerificationHtmlBinding === 'function') {
+          hydratedFix = await window.__mcpPipeline.rehydrateVerificationHtmlBinding(hydratedFix);
+        }
+        const acroOverlay = (hydratedFix && hydratedFix.acroFormOverlay && typeof hydratedFix.acroFormOverlay === 'object')
+          ? hydratedFix.acroFormOverlay
+          : ((hydratedFix && hydratedFix.pdfUaFinalization && hydratedFix.pdfUaFinalization.acroFormOverlay && typeof hydratedFix.pdfUaFinalization.acroFormOverlay === 'object')
+            ? hydratedFix.pdfUaFinalization.acroFormOverlay
+            : ((ro && ro.acroFormOverlay && typeof ro.acroFormOverlay === 'object') ? ro.acroFormOverlay : null));
+        if (acroOverlay && acroOverlay.truncated === true && acroOverlay.truncationDisclosure) {
+          const notes = Array.isArray(hydratedFix.fidelityNotes) ? hydratedFix.fidelityNotes.slice() : [];
+          if (!notes.some((n) => n && n.kind === 'acroFormTruncation')) {
+            notes.push({
+              kind: 'acroFormTruncation',
+              caution: true,
+              msg: String(acroOverlay.truncationDisclosure),
+              sourceWidgetCount: Number(acroOverlay.sourceWidgetCount) || 0,
+              preservedWidgetCount: Number(acroOverlay.preservedWidgetCount) || Number(acroOverlay.widgetCount) || 0,
+              truncatedWidgetsCount: Number(acroOverlay.truncatedWidgetsCount) || 0,
+            });
+          }
+          hydratedFix.fidelityNotes = notes;
+        }
+        return window.__mcpPipeline.generateAccessibilityReportHtml(hydratedFix, auditResult, normalizedPdfUa, ro);
+      }, { fixResult: o.fixResult || {}, auditResult: o.auditResult || {}, pdfUa: o.pdfUa || null, reportOpts: o.reportOpts || {},
+        taggedPdfBase64: o.taggedPdfBase64 || null, taggedPdfInspection });
+    }, Object.assign({}, o, { loadPdfLib: !!o.taggedPdfBase64, loadPdfjs: !!o.taggedPdfBase64 && o.skipPdfPageInspection !== true }));
+    return require('./remediation_review_evidence.cjs').attach(report,o);
   }
 
   // Resource packs stay owned by doc_pipeline_module.js. This adapter only moves the app-shaped
@@ -4642,7 +4045,14 @@ function createDriver(options) {
       };
     }
     const b64 = readDocBase64(o.filePath);
-    return withHtmlPage(false, async (page) => page.evaluate(async ({ data, kind, fileName: fn }) => {
+    const workbook=visibleWorkbook(b64,fileName);
+    if(workbook){
+      const {plainText,documentText,tableGrids,hasData,ok,...summary}=workbook;
+      return {...summary,kind:ext.slice(1),text:plainText,sourceCharCount:plainText.length,
+        mediaImages:0,pageCount:null,isScanned:false,pageErrors:null,unmappedGlyphRatio:0,error:null,
+        reviewRequired:workbook.truncated||workbook.skippedHiddenSheets>0||workbook.skippedHiddenCells>0};
+    }
+    return withHtmlPage(false, async (page) => page.evaluate(async ({ data, kind, fileName: fn, visualStart }) => {
       const p = window.__mcpPipeline;
       // Each extractor returns its OWN shape. The Office ones use `fullText` (with a `method`
       // field that can be 'failed' plus an `error`), the XLSX one produces markdown. Reading a
@@ -4666,7 +4076,15 @@ function createDriver(options) {
         }
         return {
           text, method: r.method || (kind === '.pdf' ? 'text-layer' : (isSheet ? 'sheetjs' : null)), error: r.error || null,
-          sourceCharCount: r.sourceCharCount, mediaImages: (r.mediaImages || []).length || 0,
+          sourceCharCount: r.sourceCharCount,
+          mediaImages: r.sourceImages?.paints ?? ((r.mediaImages || []).length || 0),
+          ...(kind === '.pdf' ? { sourceImages: r.sourceImages, sourceTables: r.sourceTables } : {}),
+          ...(kind === '.docx' && r.wordControls?.total ? { wordControls: r.wordControls } : {}),
+          ...(isSheet ? {
+            sheetCount: r.sheets, skippedHiddenSheets: r.skippedHiddenSheets,
+            truncated: r.truncated, truncatedRows: r.truncatedRows, truncatedColumns: r.truncatedColumns,
+            truncatedLinks: r.truncatedLinks, truncatedNotes: r.truncatedNotes,
+          } : {}),
           pageCount: Number.isFinite(r.pageCount) ? r.pageCount : null,
           isScanned: typeof r.isScanned === 'boolean' ? r.isScanned : null,
           pageErrors: Array.isArray(r.pageErrors) ? r.pageErrors.length : null,
@@ -4683,8 +4101,94 @@ function createDriver(options) {
       else if (isSheet) raw = await p.convertXlsxToMarkdownTables(data, { fileName: fn });
       else if (kind === '.pdf') raw = await p.extractPdfTextDeterministic(data, {});
       else throw new Error('Unsupported extension for deterministic extraction: ' + kind);
-      return Object.assign({ kind: kind.replace('.', '') }, pick(raw));
-    }, { data: b64, kind: ext, fileName }), o);
+      // Export bounded review crops from the painted page. Do not unpack image
+      // streams (they can contain clipped, masked or occluded material).
+      async function renderSourcePictures(lib, pdfBytes, pages, start) {
+        var refs = [], cards = [], errors = [], budget = 0, visited = 0, index = start - 1;
+        for (var record of pages || []) {
+          if (!record || !Array.isArray(record.regions)) continue;
+          for (var region of record.regions) refs.push({ page: record.page, bounds: region.bounds, cell: region.cell });
+        }
+        if (!Number.isSafeInteger(index) || index < 0 || index >= Math.max(1, refs.length)) throw new Error('Choose a picture within the measured source range.');
+        if (!refs.length) return { total: 0, cards: [], errors: [], next: null };
+        var pdf, page, canvas, crop;
+        try {
+          pdf = await lib.getDocument({ data: pdfBytes, isEvalSupported: false }).promise;
+          canvas = document.createElement('canvas');
+          crop = document.createElement('canvas');
+          var vp, current;
+          for (; index < refs.length && index < start + 59; index++) {
+            var ref = refs[index];
+            if (current !== ref.page) {
+              if (visited >= 12) break;
+              if (page) page.cleanup();
+              page = null; vp = null; visited++; current = ref.page;
+              try {
+                page = await pdf.getPage(current);
+                var natural = page.getViewport({ scale: 1 });
+                var scale = Math.min(3, 2200 / Math.max(natural.width, natural.height));
+                if (!Number.isFinite(scale) || !(scale > 0)) throw new Error('Invalid page size');
+                vp = page.getViewport({ scale: scale });
+                canvas.width = Math.ceil(vp.width);
+                canvas.height = Math.ceil(vp.height);
+                if (!(canvas.width > 0 && canvas.height > 0 && canvas.width <= 2201 && canvas.height <= 2201)) throw new Error('Invalid canvas size');
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+              } catch (_) { vp = null; errors.push(current); }
+            }
+            if (!vp) continue;
+            var box = vp.convertToViewportRectangle(ref.bounds);
+            var x = Math.max(0, Math.floor(Math.min(box[0], box[2])));
+            var y = Math.max(0, Math.floor(Math.min(box[1], box[3])));
+            var right = Math.min(canvas.width, Math.ceil(Math.max(box[0], box[2])));
+            var bottom = Math.min(canvas.height, Math.ceil(Math.max(box[1], box[3])));
+            if (!(right > x && bottom > y)) { errors.push(current); continue; }
+            crop.width = right - x; crop.height = bottom - y;
+            crop.getContext('2d').drawImage(canvas, x, y, crop.width, crop.height, 0, 0, crop.width, crop.height);
+            var src = crop.toDataURL('image/png');
+            if (src.length > 3500000) src = crop.toDataURL('image/jpeg', 0.91);
+            if (budget + src.length > 8000000 && cards.length) break;
+            if (src.length > 8000000 || !/^data:image\/(png|jpeg);base64,/.test(src)) { errors.push(current); continue; }
+            budget += src.length;
+            cards.push({ number: index + 1, page: current, cell: ref.cell || null, src: src });
+          }
+          return { total: refs.length, cards: cards, errors: Array.from(new Set(errors)), next: index < refs.length ? index + 1 : null };
+        } finally {
+          if (canvas) canvas.width = canvas.height = 0;
+          if (crop) crop.width = crop.height = 0;
+          if (pdf) await pdf.destroy();
+        }
+      }
+      const output = Object.assign({ kind: kind.replace('.', '') }, pick(raw));
+      if (kind === '.pdf' && visualStart) {
+        if (output.error || !output.sourceImages) throw Error('PDF image measurement unavailable. Check the original PDF.');
+        const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+        output.visualReview = await renderSourcePictures(window.pdfjsLib, bytes, window.__alloSourceVisuals, visualStart);
+        // Show a small, independently verified grid alongside the crops only
+        // when the table reader accounted for every character and one measured
+        // cell contains the whole picture. Never pair by image sequence.
+        const proof = output.visualReview;
+        proof.tables = [];
+        const ordered = new Set(output.sourceTables?.rowOrderedPages || []);
+        const grids = window.__alloSourceTableGrids || [];
+        for (const pg of new Set(proof.cards.filter(c => c.cell).map(c => c.page))) {
+          if (!ordered.has(pg) || proof.tables.length >= 6 || proof.errors.includes(pg)) continue;
+          const matches = grids.filter(t => t.page === pg);
+          if (matches.length !== 1) continue;
+          const rows = matches[0].grid?.rows;
+          const width = rows?.[0]?.cells?.length;
+          if (!(width >= 2 && width <= 6 && rows.length >= 3 && rows.length <= 40)) continue;
+          if (rows.some(r => r.cells?.length !== width || r.cells.some(c => c.rowspan > 1 || c.colspan > 1))) continue;
+          const values = rows.map(r => r.cells.map(c => String(c.text || '')));
+          if (values[0].some(v => !v.trim()) || values.flat().join('').length > 20000) continue;
+          const group = proof.cards.filter(c => c.page === pg && c.cell);
+          const measured = window.__alloSourceVisuals.find(v => v.page === pg);
+          if (!measured || measured.limited || measured.regions.filter(r => r.cell).length !== group.length) continue;
+          if (group.some(c => c.cell.rows !== rows.length || c.cell.columns !== width || c.cell.row < 2)) continue;
+          proof.tables.push({ page: pg, rows: values });
+        }
+      }
+      return output;
+    }, { data: b64, kind: ext, fileName, visualStart: o.visualStart }), o);
   }
 
   async function inspectFormFields(opts) {
@@ -4851,15 +4355,90 @@ function createDriver(options) {
     const o = opts || {};
     const fileName = path.basename(String(o.filePath || ''));
     if (!/\.pdf$/i.test(fileName)) throw new Error('finalize_requires_a_pdf');
-    const html = String(o.editedHtml || '');
+    let html = String(o.editedHtml || '');
     if (!html.trim()) throw new Error('finalize_requires_html');
+    const wantAutoMessyPdfAudit = o.autoMessyPdfAudit !== false;
+    let autoMessyRescueMeta = null;
+    if (wantAutoMessyPdfAudit && MessyPdfAutoRescue && typeof MessyPdfAutoRescue.runMessyPdfAutoRescue === 'function') {
+      try {
+        const preDeKern = MessyPdfAutoRescue.deKernHtmlText ? MessyPdfAutoRescue.deKernHtmlText(html) : null;
+        const flaggedKerning = Boolean(preDeKern && preDeKern.replacements > 0);
+        if (flaggedKerning || o.enableTableRescueInFinalize === true) {
+          const rescued = MessyPdfAutoRescue.runMessyPdfAutoRescue({
+            ...(o.enableTableRescueInFinalize === true && o.filePath ? { pdfPath: o.filePath } : {}),
+            html,
+            enableDeKerning: true,
+            enableTableRescue: o.enableTableRescueInFinalize === true,
+          });
+          if (rescued && typeof rescued.html === 'string' && rescued.html.trim()) {
+            html = rescued.html;
+          }
+          autoMessyRescueMeta = {
+            gateStatus: rescued ? rescued.gateStatus : null,
+            deKernReplacements: rescued && rescued.deKerning ? rescued.deKerning.replacements : 0,
+            tableRescued: Boolean(rescued && rescued.tableRescue && rescued.tableRescue.rescued),
+          };
+        } else {
+          autoMessyRescueMeta = { gateStatus: 'clean', deKernReplacements: 0, tableRescued: false };
+        }
+      } catch (_) {
+        autoMessyRescueMeta = null;
+      }
+    }
+    // Apply Wave 5 zero-FP HTML rescues (double-escaped/truncated attr entities + ghost spacer table columns;
+    // kerning/hyphen rescue also covered when autoMessyPdfAudit === false unless autoZeroFpHtmlRescues === false).
+    let zeroFpHtmlRescues = null;
+    try {
+      const zeroFpRes = applyZeroFpHtmlPostRescues(html, Object.assign({}, o, {
+        repairKerningAndHyphens: !wantAutoMessyPdfAudit && o.repairKerningAndHyphens !== false,
+      }));
+      if (zeroFpRes.changed) html = zeroFpRes.html;
+      if (zeroFpRes.changed || zeroFpRes.summary.enabled === false) zeroFpHtmlRescues = zeroFpRes.summary;
+    } catch (_) {
+      zeroFpHtmlRescues = null;
+    }
     const b64 = readDocBase64(o.filePath);
     const hasModelBridge = typeof o.modelBridge === 'function';
     (o.onLog || log)('finalize: ' + fileName + ' from a person-edited accessible version (' + Math.round(html.length / 1024) + ' KB)' + (hasModelBridge ? '; running host-agent AI semantic audit + deterministic checks' : '; no AI model is used'));
     const noModel = async () => { throw new Error('This step uses no AI model.'); };
     const exportMode = o.exportMode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
-    const out = await withRunPage(Object.assign({}, o, { fileName, modelBridge: hasModelBridge ? o.modelBridge : noModel }), (page) =>
-      page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, sourceCoverageFn, verificationEvidenceFn, activeContentFn }) => {
+    const wantSourceMasthead = o.applySourceTheme === true && process.env.ALLOFLOW_DISABLE_SOURCE_MASTHEAD !== '1';
+    const wantCoverPreserve = (exportMode === 'clean_rebuild' || o.applySourceTheme === true) && process.env.ALLOFLOW_DISABLE_COVER_PRESERVE !== '1';
+    const out = await withRunPage(Object.assign({}, o, { fileName, modelBridge: hasModelBridge ? o.modelBridge : noModel }), async (page) => {
+      let preCoverArtRes = null;
+      if (wantCoverPreserve && typeof SourceMasthead.extractPage1CoverArtworkFn === 'function') {
+        try {
+          preCoverArtRes = await page.evaluate(SourceMasthead.extractPage1CoverArtworkFn, {
+            b64,
+            workers: [vendorAssetUrl(PDFJS_WORKER_ASSET)],
+          });
+        } catch (_) {
+          preCoverArtRes = null;
+        }
+        await page.exposeFunction('__mcpPreserveCoverAndCleanTables', async (docHtml, coverArt) => {
+          const cleaned = PdfCore.stripEmptyPlaceholderTables(docHtml);
+          let h = cleaned.html;
+          let coverRes = { html: h, applied: false };
+          if (coverArt && coverArt.found && coverArt.dataUrl) {
+            coverRes = PdfCore.preserveCoverPageArtworkInHtml(h, {
+              coverArtworkDataUri: coverArt.dataUrl,
+              bannerBg: coverArt.bannerBg || '#0b2545',
+              accentColor: coverArt.accentColor || '#f4c44e',
+            });
+            h = coverRes.html;
+          }
+          return {
+            html: h,
+            strippedEmptyTables: cleaned.removed,
+            coverApplied: Boolean(coverRes.applied),
+            preservedCoverArtwork: Boolean(coverRes.preservedCoverArtwork),
+          };
+        });
+      }
+      const masthead = wantSourceMasthead
+        ? await SourceMasthead.preparePageMasthead(page, { b64, workers: [vendorAssetUrl(PDFJS_WORKER_ASSET)] })
+        : null;
+      return page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, applySourceTheme, masthead, applyCoverPreserve, preCoverArtRes, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, pdfjsWorker, extractThemeFn, sourceCoverageFn, verificationEvidenceFn, activeContentFn, lookalikeFindFn, lookalikeApplyFn }) => {
         const pipeline = window.__mcpPipeline;
         const progress = (stage, msg) => { try { window.__mcpProgress(stage + ' — ' + msg); } catch (_) {} };
         const bin = atob(b64);
@@ -4902,6 +4481,51 @@ function createDriver(options) {
           const csvEnriched = await attempt(() => pipeline.enrichChartCsvSidecars(workingHtml));
           if (csvEnriched && typeof csvEnriched.html === 'string' && csvEnriched.converted > 0) {
             workingHtml = csvEnriched.html;
+          }
+        }
+        // 1c. Automatic Cover-Page Artwork Preservation & Empty-Table Cleanup (clean_rebuild or source theme; opt-out via ALLOFLOW_DISABLE_COVER_PRESERVE=1)
+        let sourceCoverPreservation = null;
+        if (applyCoverPreserve === true && typeof window.__mcpPreserveCoverAndCleanTables === 'function') {
+          const coverAppliedRes = await attempt(() => window.__mcpPreserveCoverAndCleanTables(workingHtml, preCoverArtRes));
+          if (coverAppliedRes && typeof coverAppliedRes.html === 'string' && coverAppliedRes.html.trim()) {
+            workingHtml = coverAppliedRes.html;
+          }
+          sourceCoverPreservation = {
+            coverArtworkDetected: Boolean(preCoverArtRes && preCoverArtRes.found),
+            applied: Boolean(coverAppliedRes && coverAppliedRes.coverApplied),
+            preservedCoverArtwork: Boolean(coverAppliedRes && coverAppliedRes.preservedCoverArtwork),
+            strippedEmptyTables: Number(coverAppliedRes && coverAppliedRes.strippedEmptyTables) || 0,
+            ...(preCoverArtRes && preCoverArtRes.method ? { method: preCoverArtRes.method } : {}),
+          };
+        }
+        // 1d. Optional deterministic Source-Derived Visual Theme & Page-1 Masthead (no AI calls; opt-out via ALLOFLOW_DISABLE_SOURCE_MASTHEAD=1)
+        let sourceVisualTheme = null;
+        let sourceMasthead = null;
+        if (applySourceTheme === true && typeof pipeline.applySourceThemeToHtml === 'function') {
+          progress('theme', 'extracting source PDF visual palette, typography, and archetype');
+          sourceVisualTheme = await attempt(() => (0, eval)('(' + extractThemeFn + ')')({ b64, workers: [pdfjsWorker] }));
+          if (sourceVisualTheme && !sourceVisualTheme.error) {
+            const themed = await attempt(() => pipeline.applySourceThemeToHtml(workingHtml, sourceVisualTheme));
+            if (typeof themed === 'string' && themed.trim()) workingHtml = themed;
+          }
+          if (masthead && !(sourceCoverPreservation && sourceCoverPreservation.applied)) {
+            if (masthead.found) {
+              const applied = await attempt(() => window.__mcpApplySourceMasthead(workingHtml));
+              if (applied && typeof applied.html === 'string' && applied.injected) {
+                workingHtml = applied.html;
+              }
+              sourceMasthead = {
+                found: true,
+                method: masthead.method || 'unknown',
+                width: masthead.width || null,
+                height: masthead.height || null,
+                injected: Boolean(applied && applied.injected),
+                ...(!applied ? { skippedReason: 'masthead-injection-failed' }
+                  : applied.skippedReason ? { skippedReason: applied.skippedReason } : {}),
+              };
+            } else {
+              sourceMasthead = masthead;
+            }
           }
         }
         html = workingHtml;
@@ -4964,30 +4588,67 @@ function createDriver(options) {
           }
           return s;
         };
-        const coverageSourceText = _confirmedEdits.length ? _applyConfirmedEdits(sourceTextForCheck) : sourceTextForCheck;
-        const basePages = scanned ? scanReading.pages : (Array.isArray(det && det.pages) ? det.pages : null);
-        const coveragePages = (_confirmedEdits.length && Array.isArray(basePages))
-          ? basePages.map((pg) => (pg && typeof pg.text === 'string' ? Object.assign({}, pg, { text: _applyConfirmedEdits(pg.text) }) : pg))
-          : basePages;
+        const _personSource = _confirmedEdits.length ? _applyConfirmedEdits(sourceTextForCheck) : sourceTextForCheck;
         const plainHtmlText = (typeof pipeline.htmlToPlainText === 'function' ? pipeline.htmlToPlainText(html) : '') || '';
-        let numericLossValues = [];
+        // Look-alike characters in the text layer that the edited version spells right ("lnstagram", "50l"): credited, then listed
+        // as corrected automatically, not by a person (remediation_verification.findLookalikeCorrections).
+        const lookalikeCorrections = (exportMode === 'clean_rebuild' && !scanned && lookalikeFindFn)
+          ? ((0, eval)('(' + lookalikeFindFn + ')')(_personSource, plainHtmlText) || []) : [];
+        const _applyLookalikes = lookalikeCorrections.length ? (0, eval)('(' + lookalikeApplyFn + ')') : null;
+        const _forCheck = (txt) => {
+          const t = _confirmedEdits.length ? _applyConfirmedEdits(txt) : txt;
+          return _applyLookalikes ? _applyLookalikes(t, lookalikeCorrections) : t;
+        };
+        const coverageSourceText = _applyLookalikes ? _applyLookalikes(_personSource, lookalikeCorrections) : _personSource;
+        // A person can change an href or transpose cells without changing a
+        // single token. Use the freshly extracted PDF, never the prior report.
+        let relationshipNotes, layoutCautions = [];
         try {
-          if (typeof pipeline.numericFidelityLosses === 'function' && coverageSourceText) {
-            const observed = new Map();
-            const losses = pipeline.numericFidelityLosses(coverageSourceText, plainHtmlText, html, plainHtmlText, observed, coveragePages, { creditFolioAndLists: true, figureText, furniture });
-            numericLossValues = Array.from(losses || []);
+          const sourceRelationScope = pipeline.captureSourceRelationships(coverageSourceText);
+          const compared = pipeline.computeStructuralFidelityNotes(coverageSourceText, html, { sourceRelationScope });
+          layoutCautions = compared.filter(n => ['sourcePictures', 'unlabeledRowImage', 'readingLayoutLimit', 'tablesFlattened'].includes(n?.kind));
+          relationshipNotes = compared
+            .filter(n => ['linkDestination', 'tableAssociation', 'sourceCheckIncomplete', 'wordSpacing', 'tableLayout', 'imageRowLabels'].includes(n?.kind));
+        } catch (_) {
+          relationshipNotes = [{ kind: 'sourceCheckIncomplete', msg: 'The source links and table entries could not be verified. Reopen the original and compare this edit before sharing.' }];
+        }
+        const basePages = scanned ? scanReading.pages : (Array.isArray(det && det.pages) ? det.pages : null);
+        const coveragePages = ((_confirmedEdits.length || _applyLookalikes) && Array.isArray(basePages))
+          ? basePages.map((pg) => (pg && typeof pg.text === 'string' ? Object.assign({}, pg, { text: _forCheck(pg.text) }, typeof pg.rowText === 'string' ? { rowText: _forCheck(pg.rowText) } : {}) : pg))
+          : basePages;
+        // This callback runs in the browser. Use the same OCR reading as the live editor.
+        let numericLossValues = [], numericCheckIncomplete = false;
+        try {
+          if (coverageSourceText) {
+            const strip = pipeline.stripScanReadingMarkup;
+            const numSrc = scanned ? strip(coverageSourceText) : coverageSourceText;
+            const numPages = scanned && Array.isArray(coveragePages)
+              ? coveragePages.map(pg => pg && typeof pg.text === 'string'
+                ? { ...pg, text: strip(pg.text), ...(typeof pg.rowText === 'string' ? { rowText: strip(pg.rowText) } : {}) }
+                : pg)
+              : coveragePages;
+            const losses = pipeline.numericFidelityLosses(numSrc, plainHtmlText, html, plainHtmlText, new Map(), numPages, { creditFolioAndLists: true, figureText, furniture });
+            if (!Array.isArray(losses)) throw new Error('Numeric comparison unavailable');
+            numericLossValues = losses;
           }
-        } catch (_) { numericLossValues = []; }
+        } catch (_) { numericCheckIncomplete = true; }
         const contentCoverage = (0, eval)('(' + sourceCoverageFn + ')')({
-          numericReviewRequired: numericLossValues.length > 0,
+          numericReviewRequired: numericCheckIncomplete || numericLossValues.length > 0,
+          relationshipReviewRequired: relationshipNotes.length > 0,
           numericLosses: numericLossValues.slice(0, 25),
           sourceText: coverageSourceText, outputHtml: html, pages: coveragePages, method: scanned ? (scanReading.method || 'ocr') : 'pdf-text-layer',
           pageErrors: [], lowConfidencePages: [], pageRange: null, figureText, furniture,
         });
+        const numericWarning = numericCheckIncomplete
+          ? 'The numeric comparison could not run. Compare the edited values against the original before sharing.'
+          : numericLossValues.length ? 'Source numbers changed or moved. Review the readings against the original before sharing.' : null;
+        if (numericCheckIncomplete) contentCoverage.numericCheckIncomplete = true;
+        if (lookalikeCorrections.length && contentCoverage && typeof contentCoverage === 'object') contentCoverage.lookalikeCorrections = lookalikeCorrections.slice(0, 10);
         // 4. Gates, in the order a run applies them.
         const axeCount = axe && Number.isSafeInteger(axe.totalViolations) ? axe.totalViolations : null;
         const eaCount = equalAccess && Number.isSafeInteger(equalAccess.failViolations) ? equalAccess.failViolations : null;
         const failures = [];
+        for (const note of relationshipNotes) failures.push(note.msg);
         if (!axe) failures.push('axe-core could not run on the edited version');
         else if (axeCount > 0) failures.push('axe-core found ' + axeCount + ' violation(s) in the edited version' + (Array.isArray(axe.violations) && axe.violations.length ? ' (' + axe.violations.slice(0, 5).map((v) => String((v && v.id) || '')).filter(Boolean).join(', ') + ')' : ''));
         if (!equalAccess) failures.push('IBM Equal Access could not run on the edited version');
@@ -5091,6 +4752,7 @@ function createDriver(options) {
         }
         // 5. The verdict: never "ready" on person-edited HTML without human visual check; "review" when anything above failed.
         const review = failures.slice();
+        if (numericWarning) review.push(numericWarning);
         if (coverageHold) review.push('Source content coverage requires review');
         if (wordingDifferences.length) review.push('Wording that differs from the original requires review');
         if (activeDecision.error) review.push(activeDecision.error === 'active_content_requires_review' ? 'The original PDF contains scripts, launch actions or embedded files' : 'The original PDF could not be fully scanned for scripts and attachments');
@@ -5099,9 +4761,17 @@ function createDriver(options) {
           : (runAiReview
             ? ('Built from an accessible version that ' + reviewer + ' edited and approved. The host-agent AI semantic review did not return a complete score; axe-core, IBM Equal Access, word coverage of ' + (scanned ? 'the run\'s reading of the scan' : 'the original') + ', and the PDF checks ran.')
             : ('Built from an accessible version that ' + reviewer + ' edited and approved. The AI review was not repeated on the edits; axe-core, IBM Equal Access, word coverage of ' + (scanned ? 'the run\'s reading of the scan' : 'the original') + ' and the PDF checks were.'));
-        const cautions = [aiSummaryLine];
+        const cautions = [aiSummaryLine, ...layoutCautions.map(n => n.msg)];
         const verdict = { level: review.length ? 'review' : 'caution', review, cautions };
-        const fidelityNotes = [{ kind: 'personEdit', caution: true, msg: cautions[0] }];
+        const fidelityNotes = [{ kind: 'personEdit', caution: true, msg: cautions[0] }, ...relationshipNotes, ...layoutCautions];
+        if (numericWarning) fidelityNotes.push({ kind: 'numeric', msg: numericWarning });
+        if (lookalikeCorrections.length) {
+          const n = lookalikeCorrections.length;
+          const pairs = lookalikeCorrections.map((c) => '"' + c.before + '" to "' + c.after + '"');
+          const lm = n + (n === 1 ? ' word' : ' words') + ' corrected automatically, not confirmed by a person: the original\'s text layer has a look-alike character where the print shows the right one (';
+          cautions.push(lm + pairs.slice(0, 4).join('; ') + (n > 4 ? '; and ' + (n - 4) + ' more' : '') + '). Check each against the printed page.');
+          fidelityNotes.push({ kind: 'lookalikeCorrection', caution: true, msg: lm + pairs.join('; ') + '). Check each against the printed page.', corrections: lookalikeCorrections.slice(0, 10) });
+        }
         // A scan's printed words are only as good as a reading of them: the person's text is what the tags carry, the run's
         // machine reading is where the invisible words sit. Say both, so nobody takes the PDF for a checked transcription.
         if (scanned) {
@@ -5164,6 +4834,9 @@ function createDriver(options) {
             ? { configuredAuditorCap: 1, requestedAuditors: 1, completedAuditors: aiUsable ? 1 : 0, sliced: !!(aiAudit && aiAudit.chunksRequested > 1) }
             : { configuredAuditorCap: 0, requestedAuditors: 0, completedAuditors: 0, sliced: false },
           accessibleHtml: html,
+          ...(sourceVisualTheme && !sourceVisualTheme.error ? { sourceVisualTheme } : {}),
+          ...(sourceMasthead ? { sourceMasthead } : {}),
+          ...(sourceCoverPreservation ? { sourceCoverPreservation } : {}),
           taggedPdfB64, taggedPdfError, taggedPdfDelivery, taggedPdfExportMode, taggedPdfReadingNotes, taggedPdfHeld, taggedPdfHeldUnavailable, wordingDifferences, wordingDifferenceCount,
           activeContentScanVerified: activeDecision.verified, activeContentDetected: activeDecision.detected,
           stats: null,
@@ -5172,6 +4845,10 @@ function createDriver(options) {
         b64, fileName, html,
         pdfuaPart: o.pdfuaPart === 2 ? 2 : 1,
         exportMode,
+        applySourceTheme: o.applySourceTheme === true,
+        masthead,
+        applyCoverPreserve: wantCoverPreserve,
+        preCoverArtRes,
         pdfSubject: typeof o.pdfSubject === 'string' ? o.pdfSubject : '',
         wordingCorrections: Array.isArray(o.wordingCorrections) ? o.wordingCorrections.filter((c) => c && typeof c.before === 'string' && typeof c.after === 'string').slice(0, 100).map((c) => ({ before: c.before, after: c.after })) : [],
         furniture: Array.isArray(o.furnitureTexts) ? o.furnitureTexts.filter((t) => typeof t === 'string').slice(0, 2000) : null,
@@ -5179,11 +4856,16 @@ function createDriver(options) {
         scanReading: o.scanReading && Array.isArray(o.scanReading.pages) ? { method: o.scanReading.method || null, sourceText: typeof o.scanReading.sourceText === 'string' ? o.scanReading.sourceText : null, pages: o.scanReading.pages } : null,
         runAiReview: hasModelBridge,
         pdfLibCdn: vendorAssetUrl('pdf-lib.min.js'),
+        pdfjsWorker: vendorAssetUrl(PDFJS_WORKER_ASSET),
+        extractThemeFn: _extractSourceVisualThemeFn.toString(),
         sourceCoverageFn: NarrationPlanner.assessSourceCoverage.toString(),
         verificationEvidenceFn: Verification.compactVerificationEvidence.toString(),
         activeContentFn: activeContentDecision.toString(),
         carryFn: ScanCorrections.carryCorrectionsOntoReading.toString(),
-      }));
+        lookalikeFindFn: Verification.findLookalikeCorrections.toString(),
+        lookalikeApplyFn: Verification.applyLookalikeCorrections.toString(),
+      });
+    });
     if (exportMode === 'clean_rebuild' && out && !out.taggedPdfError && !out.activeContentDetected) {
       const coverageHold = !!(out.contentCoverage && out.contentCoverage.reviewRequired);
       try {
@@ -5212,6 +4894,8 @@ function createDriver(options) {
           out.taggedPdfDelivery = { ok: true, code: ts.delivery.code || 'verified' };
           out.taggedPdfEngine = ts.engine;
           if (ts.layoutPreset) out.taggedPdfLayoutPreset = ts.layoutPreset;
+          if (ts.acroFormOverlay) out.acroFormOverlay = ts.acroFormOverlay;
+          if (ts.pdfUaFinalization) out.pdfUaFinalization = ts.pdfUaFinalization;
           if (coverageHold) {
             out.taggedPdfHeld = { b64: ts.b64, exportMode: 'clean_rebuild', delivery: out.taggedPdfDelivery, readingNotes: [] };
             out.taggedPdfB64 = null;
@@ -5257,21 +4941,22 @@ function createDriver(options) {
         const s = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
         if (!s) return null;
         try {
-          const parsed = JSON.parse(s);
+          const parsed = JSON.parse(s, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
         } catch (_) {
           const start = s.indexOf('{');
           const end = s.lastIndexOf('}');
           if (start >= 0 && end > start) {
             try {
-              const parsed = JSON.parse(s.slice(start, end + 1));
+              const parsed = JSON.parse(s.slice(start, end + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
               return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
             } catch (_) { return null; }
           }
           return null;
         }
       };
-      const maskedHtml = html
+      const enrichedHtml = (out && typeof out.accessibleHtml === 'string' && out.accessibleHtml.trim()) ? out.accessibleHtml : html;
+      const maskedHtml = enrichedHtml
         .replace(/data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/gi, '__DATA_IMAGE__')
         .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '<style>/* omitted */</style>');
 
@@ -5458,7 +5143,77 @@ function createDriver(options) {
         }
       }
     }
-    return out;
+    // Original-layout Matterhorn post-pass for finalizeEdited
+    if (out && typeof out === 'object' && out.taggedPdfExportMode === 'original_layout') {
+      const applyFinPatch = (b64Str) => {
+        if (typeof b64Str !== 'string' || !b64Str) return b64Str;
+        try {
+          const finLang = PdfCore.extractHtmlLang(out.accessibleHtml || out.html || html) || 'en';
+          const patched = ChromiumPdf.patchPdfMatterhornAttributes(Buffer.from(b64Str, 'base64'), { lang: finLang });
+          if (patched && patched.modified && patched.bytes) {
+            (o.onLog || log)('finalize: applied original-layout Matterhorn patches ' + JSON.stringify(patched.summary));
+            return patched.bytes.toString('base64');
+          }
+        } catch (_) { /* keep original tagged PDF bytes */ }
+        return b64Str;
+      };
+      if (out.taggedPdfB64) out.taggedPdfB64 = applyFinPatch(out.taggedPdfB64);
+      if (out.taggedPdfHeld && out.taggedPdfHeld.b64) out.taggedPdfHeld.b64 = applyFinPatch(out.taggedPdfHeld.b64);
+    }
+    // Automatic post-remediation 3-stage Comprehensive QA pass (Stage 1 4-pillar + Stage 1B PDF Matterhorn + Stage 2 AXTree + Stage 3 Vision summary)
+    if (out && typeof out === 'object' && o.skipComprehensiveQa !== true) {
+      const qaHtml = out.accessibleHtml || out.html || html || '';
+      if (typeof qaHtml === 'string' && qaHtml.trim()) {
+        try {
+          out.comprehensiveQa = await ComprehensiveQa.runFullThreeStageQa({
+            html: qaHtml,
+            pdfBase64: out.taggedPdfB64 || out.taggedPdfBase64 || (out.taggedPdfHeld && out.taggedPdfHeld.b64) || undefined,
+            aiVisualQa: out.aiVisualQa || undefined,
+            assetsRoot: ASSETS_ROOT,
+            signal: o.signal || null,
+            skipSpeechDryRun: o.skipSpeechDryRun === true,
+            skipVisionQa: o.skipVisionQa === true,
+            browser: (browser && (typeof browser.isConnected !== 'function' || browser.isConnected())) ? browser : null,
+          });
+        } catch (qaErr) {
+          (o.onLog || log)('finalize: comprehensive QA warning (' + ((qaErr && qaErr.message) || qaErr) + ')');
+        }
+      }
+    }
+    // Automatic Wave 23–29 deterministic messy-PDF heuristics, OCR route classification & review hotspot metadata
+    if (wantAutoMessyPdfAudit && out && typeof out === 'object') {
+      try {
+        const qaHtmlForAudit = out.accessibleHtml || out.html || html || '';
+        const plainForAudit = qaHtmlForAudit.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        const heuristics = MessyPdfHeuristics && typeof MessyPdfHeuristics.detectGarbledOrScannedPdf === 'function'
+          ? MessyPdfHeuristics.detectGarbledOrScannedPdf(plainForAudit, 0, 1)
+          : null;
+        const finAuditLang = PdfCore.extractHtmlLang(qaHtmlForAudit) || undefined;
+        const ocrRoute = OcrRoutingPolicy && typeof OcrRoutingPolicy.planOcrEscalation === 'function'
+          ? OcrRoutingPolicy.planOcrEscalation(Object.assign({}, heuristics || {}, finAuditLang ? { language: finAuditLang } : {}), {
+              allowExternalVision: false,
+              containsStudentRecords: Boolean(o.containsStudentRecords),
+            })
+          : null;
+        const hotspots = ReviewHotspotAnalyzer && typeof ReviewHotspotAnalyzer.analyzeReviewHotspots === 'function'
+          ? ReviewHotspotAnalyzer.analyzeReviewHotspots(qaHtmlForAudit)
+          : null;
+        out.autoMessyPdfAudit = {
+          advisoryOnly: true,
+          complianceClaim: false,
+          rescue: autoMessyRescueMeta,
+          heuristics: heuristics ? { status: heuristics.status, flags: heuristics.flags || [] } : null,
+          ocrRoute: ocrRoute ? { route: ocrRoute.route, status: ocrRoute.status, reason: ocrRoute.reason } : null,
+          hotspots: hotspots ? { totalHotspots: hotspots.totalHotspots, reviewTier: hotspots.reviewTier, estimatedReviewMinutes: hotspots.estimatedReviewMinutes, counts: hotspots.counts } : null,
+        };
+      } catch (_) {
+        // fail-soft advisory metadata
+      }
+    }
+    if (out && typeof out === 'object' && zeroFpHtmlRescues) {
+      out.zeroFpHtmlRescues = zeroFpHtmlRescues;
+    }
+    return applyImageHold(out, (out && typeof out.accessibleHtml === 'string' && out.accessibleHtml.trim()) ? out.accessibleHtml : html);
   }
 
   // ── The comments a person left on the original PDF (2026-11-09; tool pdf_read_annotations) ───────────────
@@ -5703,27 +5458,13 @@ function createDriver(options) {
   }
 
   async function stitchHtmlSections(opts) {
-    const o = opts || {};
-    const parts = Array.isArray(o.parts) ? o.parts : [];
-    const stitchOpts = {
-      title: typeof o.title === 'string' ? o.title : '',
-      lang: typeof o.lang === 'string' ? o.lang : '',
-      dir: typeof o.dir === 'string' ? o.dir : '',
-      wideTableMinCols: o.wideTableMinCols,
-      includeToc: o.includeToc,
-      tocMinHeadings: o.tocMinHeadings,
-    };
-    const fnSrc = AccessibleHtmlEdit.stitchRemediatedHtmlSections.toString();
-    return withHtmlPage(false, async (page) => page.evaluate(({ parts: pList, opts: sOpts, src }) => {
-      const fn = (0, eval)('(' + src + ')');
-      return fn(pList, sOpts, DOMParser);
-    }, { parts, opts: stitchOpts, src: fnSrc }), o);
+    return HtmlTransforms.runStitchHtmlSections(withHtmlPage, opts);
   }
 
   return {
-    audit, remediate, validatePdfUa, validatePdfUaCli, selfTest, renderPdfToPageImages, exportAccessibleOffice,
-    fixContrast, buildConformanceReport, generateResourcePack, describeImages, transcribeMedia, translateHtml,
-    redactDocumentHtml, extractDocumentText, inspectFormFields, applyFormFields, simplifyHtml,
+    audit, remediate, validatePdfUa, validatePdfUaCli, validatePdfUaBatchCli, selfTest, renderPdfToPageImages, exportAccessibleOffice,
+    fixContrast, buildConformanceReport, inspectTaggedPdf, extractSourceVisualTheme, applySourceTheme, generateResourcePack, describeImages, transcribeMedia, translateHtml,
+    redactDocumentHtml, extractDocumentText, extractXlsxWorkbookToSemanticHtml, inspectFormFields, applyFormFields, simplifyHtml,
     auditWithBothEngines, htmlDerivatives, accessibleHtmlTool, stitchHtmlSections, exportAltFormat, auditHtml, finalizeEdited, readPdfAnnotations,
     renderTypesetTaggedPdf, factReviewAction, getBrowser, openManagedContext,
     cancelActiveRun, close,
@@ -5737,53 +5478,22 @@ function createDriver(options) {
   };
 }
 
-/*
- * Prove the configured key actually WORKS, rather than merely existing.
- *
- * Presence is not validity: a revoked, expired, or mistyped key made every
- * capability field report ready and then every AI tool failed at call time with
- * API_AUTH_FAILED. This lists models — the cheapest authenticated endpoint —
- * and sends NO document content, so it is safe to run at any time and costs no
- * generation quota. The key value is never returned or logged.
- */
-async function verifyGeminiApiKey({ timeoutMs = 15000 } = {}) {
-  const info = resolveGeminiApiKey();
-  if (!info.key) return { state: 'no-key', source: info.source, checked: false };
+// verifyGeminiApiKey is provided by driver_provider_transport.cjs above.
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',
-      { headers: { 'x-goog-api-key': info.key }, signal: controller.signal },
-    );
-    const body = await response.text();
-    if (response.ok) return { state: 'valid', source: info.source, checked: true };
-    const classified = classifyHttpFailure(response.status, body);
-    // Quota exhaustion means the key is GOOD but currently rate-limited; that is
-    // a different user action from a bad key, so never conflate the two.
-    if (classified.isQuota) {
-      return {
-        state: 'valid-but-quota-exhausted', source: info.source, checked: true,
-        detail: 'The key is accepted but its quota is currently exhausted. Wait for the quota window to reset.',
-      };
-    }
-    return {
-      state: 'invalid', source: info.source, checked: true,
-      detail: 'The API rejected this key (HTTP ' + response.status + '). It is revoked, mistyped, or lacks Generative Language API access.',
-    };
-  } catch (error) {
-    // Offline, DNS failure, proxy, timeout: the key is untested, NOT proven bad.
-    return {
-      state: 'unreachable', source: info.source, checked: false,
-      detail: 'Could not reach the Gemini API to test the key: ' + String((error && error.message) || error).slice(0, 200),
-    };
-  } finally {
-    clearTimeout(timer);
-  }
+// Copy of _alloStripOcrMarkup (doc_pipeline_source.jsx): table pipes, divider rows, paired emphasis,
+// "[Image: ...]" and "[text](url)" in a scan reading are layout, not printed text. Kept identical by a test.
+function stripScanReadingMarkup(text) {
+  return String(text || '')
+    .replace(/^[ \t]*\|?[ \t]*:?-{3,}:?(?:[ \t]*\|[ \t]*:?-{3,}:?)*[ \t]*\|?[ \t]*$/gm, ' ')
+    .replace(/\|/g, ' ')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/(^|[^\p{L}\p{N}*])\*([^*\s][^*\n]*?)\*(?![\p{L}\p{N}*])/gu, '$1$2')
+    .replace(/\[Image:[^\]\n]*\]/gi, ' ')
+    .replace(/\[([^\]\n]*)\]\((?:[^()\s]|\([^()\s]*\))*\)/g, '$1');
 }
 
 module.exports = {
+  stripScanReadingMarkup,
   bundledTesseractLanguages,
   createDriver,
   activeContentDecision,
@@ -5797,6 +5507,7 @@ module.exports = {
   checkpointSourceCoverageExtraction,
   classifyHttpFailure,
   providerRetryAfterMs,
+  buildGeminiGenerationConfig,
   geminiGenerate,
   resolveModelTransportConfig,
   createProviderTransport,
@@ -5806,6 +5517,7 @@ module.exports = {
   rangeRunNeedsImageMode,
   oversizedPdfNeedsImageMode,
   loadMathSpeechRuntime,
+  readKeyFromEnvFile,
   resolveGeminiApiKey,
   verifyGeminiApiKey,
   resolveChromium,
@@ -5823,6 +5535,67 @@ module.exports = {
   vendoredSubstituteFontRoots,
   ChromiumPdf,
   NodeExporters,
+  MessyPdfHeuristics,
+  MessyPdfAutoRescue,
+  OcrRoutingPolicy,
+  runMessyPdfAutoRescue(opts) {
+    return MessyPdfAutoRescue.runMessyPdfAutoRescue(opts);
+  },
+  analyzeMessyPdfHeuristics(opts) {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const text = typeof o.text === 'string' ? o.text : '';
+    const imageCount = Number.isFinite(Number(o.imageCount)) && Number(o.imageCount) >= 0
+      ? Number(o.imageCount)
+      : (o.hasImages === true ? 1 : 0);
+    const pageCount = Number.isFinite(Number(o.pageCount)) && Number(o.pageCount) >= 0
+      ? Math.max(1, Number(o.pageCount))
+      : 1;
+    const detection = MessyPdfHeuristics.detectGarbledOrScannedPdf(text, imageCount, pageCount);
+    const repairedPreview = o.previewRepair === true
+      ? MessyPdfHeuristics.repairKerningAndFauxBold(text)
+      : undefined;
+    const autoRescue = o.enableAutoRescue === true && typeof o.html === 'string'
+      ? MessyPdfAutoRescue.runMessyPdfAutoRescue({
+          pdfPath: o.pdfPath,
+          html: o.html,
+          pdfMeta: o.pdfMeta || { imageCount, pageCount, expectsTables: Boolean(o.expectsTables) },
+          heuristicsReport: o.heuristicsReport || detection,
+          enableTableRescue: o.enableTableRescue !== false,
+          enableDeKerning: o.enableDeKerning !== false,
+          pythonBin: o.pythonBin,
+          timeoutMs: o.timeoutMs,
+          forceTableRescue: Boolean(o.forceTableRescue),
+        })
+      : undefined;
+    return Object.assign({}, detection, {
+      ...(repairedPreview !== undefined ? { repairedPreview } : {}),
+      ...(autoRescue !== undefined ? { autoRescue } : {}),
+      advisoryOnly: true,
+      complianceClaim: false,
+    });
+  },
+  planDocumentOcrRoute(docSignals, opts) {
+    const ds = docSignals && typeof docSignals === 'object' ? docSignals : {};
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const pageClassification = ds.pageSignals && typeof ds.pageSignals === 'object'
+      ? OcrRoutingPolicy.classifyPdfPageSignals(ds.pageSignals)
+      : null;
+    const language = ds.language || ds.lang || ds.bcp47 || ds.detectedLang;
+    const merged = Object.assign({}, ds, {
+      ...(language !== undefined ? { language } : {}),
+      ...(pageClassification ? { classification: ds.classification || pageClassification.classification } : {}),
+      ...(!ds.pages && pageClassification ? { pages: [pageClassification] } : {}),
+    });
+    const plan = OcrRoutingPolicy.planOcrEscalation(merged, Object.assign({}, o, {
+      // Fail-closed: never silently drop student-record flag from either object
+      containsStudentRecords: Boolean(ds.containsStudentRecords || o.containsStudentRecords),
+    }));
+    return Object.assign({}, plan, {
+      ...(pageClassification ? { pageClassification } : {}),
+      advisoryOnly: true,
+      complianceClaim: false,
+    });
+  },
   runAccessibleHtmlToolNode(opts) {
     const o = opts || {};
     if (o.mode !== 'outline' && o.mode !== 'edit') throw new Error('accessible_html_mode_unknown');
@@ -5843,6 +5616,11 @@ module.exports = {
   REPO_ROOT,
   ASSETS_ROOT,
   MODULE_FILES,
+  extractXlsxWorkbookToSemanticHtml,
+  applyZeroFpHtmlPostRescues,
+  repairAccessibleHtmlStructure: HtmlTransforms.repairAccessibleHtmlStructure,
+  buildDualOutputPlan: VisualFidelity.buildDualOutputPlan,
+  evaluateDualOutputFidelity: VisualFidelity.evaluateDualOutputFidelity,
 };
 
 // ── Direct CLI (for manual testing without an MCP client) ──────────────────
@@ -5852,14 +5630,14 @@ if (require.main === module) {
   (async () => {
     const [, , cmd, file, outDir] = process.argv;
     if (!cmd || !file || ['audit', 'remediate', 'validate'].indexOf(cmd) === -1) {
-      defaultLog('usage: node remediation_headless_driver.cjs <audit|remediate|validate> <file.pdf> [outDir|ua1|ua2]');
-      defaultLog('  validate = PDF/UA-1 (default) or PDF/UA-2 (pass ua2) check via veraPDF; needs NO GEMINI_API_KEY');
+      defaultLog('usage: node remediation_headless_driver.cjs <audit|remediate|validate> <file.pdf> [outDir|ua1|ua2|wt1a|wt1r]');
+      defaultLog('  validate = PDF/UA-1 (default), PDF/UA-2 (ua2), or WTPDF 1.0 (wt1a/wt1r) check via veraPDF; needs NO GEMINI_API_KEY');
       process.exit(2);
     }
     const driver = createDriver({});
     try {
       if (cmd === 'validate') {
-        const profile = outDir === 'ua2' ? 'ua2' : 'ua1';
+        const profile = ['ua1', 'ua2', 'wt1a', 'wt1r'].includes(outDir) ? outDir : 'ua1';
         const out = await driver.validatePdfUaCli({ filePath: path.resolve(file), profile });
         process.stdout.write(JSON.stringify(out, null, 2) + '\n');
       } else if (cmd === 'audit') {
@@ -5870,8 +5648,8 @@ if (require.main === module) {
         const out = await driver.remediate({ filePath: path.resolve(file) });
         const dir = path.resolve(outDir || path.dirname(path.resolve(file)));
         const stem = path.basename(file).replace(/\.pdf$/i, '');
-        if (out.accessibleHtml) fs.writeFileSync(path.join(dir, stem + '-accessible.html'), out.accessibleHtml, 'utf8');
-        if (out.taggedPdfB64) fs.writeFileSync(path.join(dir, stem + '-tagged.pdf'), Buffer.from(out.taggedPdfB64, 'base64'));
+        if (out.accessibleHtml) _writeFileAtomicCliSync(path.join(dir, stem + '-accessible.html'), out.accessibleHtml);
+        if (out.taggedPdfB64) _writeFileAtomicCliSync(path.join(dir, stem + '-tagged.pdf'), Buffer.from(out.taggedPdfB64, 'base64'));
         const summary = Object.assign({}, out, { accessibleHtml: out.accessibleHtml ? '(written)' : null, taggedPdfB64: out.taggedPdfB64 ? '(written)' : null });
         process.stdout.write(JSON.stringify(summary, null, 2) + '\n');
       }

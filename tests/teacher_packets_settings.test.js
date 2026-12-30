@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve('desktop/web-app/node_modules/react'));
@@ -132,7 +133,7 @@ describe('learning settings in the actual Teacher roster', () => {
       learners: { 'LRN-1': { language: 'ar', readingGuide: true } }
     };
     const app = readFileSync('AlloFlowANTI.txt', 'utf8');
-    const normalizeHost = new Function(app.slice(app.indexOf('const generateUUID ='), app.indexOf('const alloStableAssignmentId =')) +
+    const normalizeHost = new Function(app.slice(indexOfOrThrow(app, 'const generateUUID ='), indexOfOrThrow(app, 'const alloStableAssignmentId =')) +
       '\nreturn alloNormalizeRosterIdentity;')();
     const initial = normalizeHost(JSON.parse(JSON.stringify({ ...roster(), packetSettings: values })));
     expect(initial.packetSettings).toEqual(values);

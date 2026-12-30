@@ -10,7 +10,7 @@ const shared=new Function('DOMParser',generated+';return AlloNarrationText;')(DO
 const accessibleText=shared.accessibleText;
 const helpers={...shared,sanitize:html=>html};
 it('selects matching Piper voices and retains Kokoro for English without translating',()=>{
- expect(catalog).toHaveLength(29);
+ expect(catalog).toHaveLength(30);
  expect(selectVoice({language:'en-US'},catalog)).toMatchObject({provider:'kokoro',voice:'af_heart'});
  expect(selectVoice({language:'es-MX'},catalog)).toMatchObject({provider:'piper',voice:'es_MX-ald-medium'});
  expect(selectVoice({language:'fr-CA',mode:'natural'},catalog)).toMatchObject({provider:'piper',voice:'fr_FR-siwis-medium'});

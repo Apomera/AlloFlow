@@ -112,7 +112,7 @@ describe('every dialog walker in the sources', () => {
     // Walkers may name the selector once as `liveSel` and test it on the same or the next line.
     const liveSel = (text.match(/\bliveSel = '([^']*)'/) || [])[1] || '';
     for (const m of text.matchAll(WALKER)) {
-      const lineEnd = text.indexOf('\n', m.index + m[0].length);
+      const lineEnd = text.indexOf('\n', m.index + m[0].length); // allow-raw-slice: handles lineEnd < 0 and nextEnd < 0 explicitly
       const nextEnd = lineEnd < 0 ? -1 : text.indexOf('\n', lineEnd + 1);
       const nextLine = lineEnd < 0 ? '' : text.slice(lineEnd + 1, nextEnd < 0 ? undefined : nextEnd);
       walkers.push({ file: f, rest: m[2], nextLine, liveSel });

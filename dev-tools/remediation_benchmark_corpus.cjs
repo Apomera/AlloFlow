@@ -75,7 +75,9 @@ function fixtureDefinitions() {
         source_page: 1,
       },
     ],
-    htmlIncludes: ['<ul><li>Collect water sample</li>', '<pre aria-describedby=', 'role="math"', '<math xmlns="http://www.w3.org/1998/Math/MathML"'],
+    // 2026-12-15: R6 (311a3ff572) dropped the role="math" wrapper; native <math> carries xmlns and aria-label.
+    htmlIncludes: ['<ul><li>Collect water sample</li>', '<pre aria-describedby=', '<div class="alloflow-formula"><math ', ' xmlns="http://www.w3.org/1998/Math/MathML"', ' aria-label="Area equals pi times radius squared"'],
+    htmlExcludes: ['role="math"'],
   }, {
     id: 'signed-legal-blocked', title: 'Executed Agreement Record', documentType: 'legal-record',
     pdfText: 'Executed Agreement Record Signed by authorized representative',

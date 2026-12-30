@@ -6,6 +6,7 @@
     st.id = 'allo-coding-hc-extra-css';
     st.textContent = ".theme-contrast [data-stem-tool-shell=\"codingPlayground\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"codingPlayground\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"codingPlayground\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"codingPlayground\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}";
     document.head.appendChild(st);
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-codingplayground-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-codingplayground-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"codingPlayground\"],[data-stem-tool-shell=\"codingPlayground\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"codingPlayground\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"codingPlayground\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"codingPlayground\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"codingPlayground\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"codingPlayground\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"codingPlayground\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"codingPlayground\"] :is(button,a){white-space:normal}}@media screen and (max-width:360px){[data-stem-tool-shell=\"codingPlayground\"]{overflow-x:clip;padding-left:6px!important;padding-right:6px!important}[data-stem-tool-shell=\"codingPlayground\"] section.relative.overflow-hidden{overflow-x:clip!important;padding-left:6px!important;padding-right:6px!important}[data-stem-tool-shell=\"codingPlayground\"] section.relative.overflow-hidden>div.absolute.inset-0{max-width:100%!important;box-sizing:border-box;flex-wrap:wrap;overflow:hidden;padding:8px!important}[data-stem-tool-shell=\"codingPlayground\"] section.relative.overflow-hidden>div.absolute.inset-0 button{max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere}}";document.head.appendChild(_m);})();
   })();
 (function() {
   if (typeof document === 'undefined') return;
@@ -14,6 +15,37 @@
   st.id = 'allo-stem-motion-reduce-css';
   st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
   if (document.head) document.head.appendChild(st);
+})();
+
+// ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+(function() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-coding-forced-colors-css')) return;
+  var st = document.createElement('style');
+  st.id = 'allo-coding-forced-colors-css';
+  var scopes = ['[data-stem-tool-shell="codingPlayground"]', '[data-coding-tool="true"]'];
+  var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+  var focusSel = scopes.map(function(sc) {
+    return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+  }).join(', ');
+  var activeSel = scopes.map(function(sc) {
+    return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+  }).join(', ');
+  st.textContent = [
+    '@media (forced-colors: active) {',
+    '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+    '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+    '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+    '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+    '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+    '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+    '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+    '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+    '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+    '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+    '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+    '}'
+  ].join('\n');
+  document.head.appendChild(st);
 })();
 
 // WCAG 1.4.3 high contrast: host buttons go black with green ink; drop the gradient painted over that black
@@ -65,9 +97,12 @@
       '[data-coding-tool="true"] .coding-mode-toggle > button:focus-visible { position: relative; z-index: 1; }' +
       '[data-coding-tool="true"] button { transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease; }' +
       '[data-coding-tool="true"] button:not([disabled]):hover { transform: translateY(-1px); }' +
+      '@media screen {' +
       'html:not(.theme-contrast) [data-coding-tool="true"] .coding-run-btn:not([disabled]) { background-color: #15803d !important; color: #ffffff !important; }' +
       'html:not(.theme-contrast) [data-coding-tool="true"] .coding-run-btn:not([disabled]):hover { background-color: #166534 !important; }' +
+      '}' +
       '.theme-contrast [data-coding-tool="true"] .coding-run-btn:not([disabled]) { background-color: #000000 !important; color: #00ff00 !important; border: 2px solid #00ff00 !important; }' +
+      '@media (forced-colors: active) { [data-coding-tool="true"] .coding-mode-toggle > button { border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; } [data-coding-tool="true"] .coding-mode-toggle > button[aria-pressed="true"], [data-stem-tool-shell="codingPlayground"] button:is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]), [data-coding-tool="true"] button:is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } }' +
       '@media (prefers-reduced-motion: reduce) { [data-coding-tool="true"] button { transition: none !important; transform: none !important; } }';
     if (document.head) document.head.appendChild(style);
   })();
@@ -532,7 +567,7 @@
 
     return React.createElement("div", {
       "data-coding-replacement-dialog-overlay": "true",
-      className: "fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4",
+      className: "fixed inset-0 z-[260] flex items-center justify-center bg-slate-950/80 p-4",
       onMouseDown: function(event) {
         if (event.target === event.currentTarget) props.onCancel();
       }
@@ -865,21 +900,21 @@
       var lines = [];
       for (var i = 0; i < blks.length; i++) {
         var b = blks[i];
-        if (b.type === 'forward') lines.push(indent + 'forward(' + (b.distance || 50) + ')');
-        else if (b.type === 'backward') lines.push(indent + 'backward(' + (b.distance || 50) + ')');
-        else if (b.type === 'right') lines.push(indent + 'right(' + (b.degrees || 90) + ')');
-        else if (b.type === 'left') lines.push(indent + 'left(' + (b.degrees || 90) + ')');
+        if (b.type === 'forward') lines.push(indent + 'forward(' + (b.distance != null ? b.distance : 50) + ')');
+        else if (b.type === 'backward') lines.push(indent + 'backward(' + (b.distance != null ? b.distance : 50) + ')');
+        else if (b.type === 'right') lines.push(indent + 'right(' + (b.degrees != null ? b.degrees : 90) + ')');
+        else if (b.type === 'left') lines.push(indent + 'left(' + (b.degrees != null ? b.degrees : 90) + ')');
         else if (b.type === 'penup') lines.push(indent + 'penUp()');
         else if (b.type === 'pendown') lines.push(indent + 'penDown()');
         else if (b.type === 'color') lines.push(indent + 'setColor("' + (b.color || '#6366f1') + '")');
-        else if (b.type === 'width') lines.push(indent + 'setWidth(' + (b.width || 2) + ')');
-        else if (b.type === 'circle') lines.push(indent + 'circle(' + (b.radius || 30) + ')');
+        else if (b.type === 'width') lines.push(indent + 'setWidth(' + (b.width != null ? b.width : 2) + ')');
+        else if (b.type === 'circle') lines.push(indent + 'circle(' + (b.radius != null ? b.radius : 30) + ')');
         else if (b.type === 'goto') lines.push(indent + 'goto(' + (b.x != null ? b.x : 250) + ', ' + (b.y != null ? b.y : 250) + ')');
         else if (b.type === 'home') lines.push(indent + 'home()');
         else if (b.type === 'setVar') lines.push(indent + 'setVar("' + (b.varName || 'size') + '", ' + (b.varValue != null ? b.varValue : 50) + ')');
         else if (b.type === 'changeVar') lines.push(indent + 'changeVar("' + (b.varName || 'size') + '", ' + (b.varDelta != null ? b.varDelta : 10) + ')');
         else if (b.type === 'repeat') {
-          lines.push(indent + 'repeat(' + (b.times || 4) + ', function() {');
+          lines.push(indent + 'repeat(' + (b.times != null ? b.times : 4) + ', function() {');
           if (b.children && b.children.length > 0) lines.push(blocksToText(b.children, indent + '  '));
           lines.push(indent + '})');
         }
@@ -901,18 +936,18 @@
           lines.push(indent + '}');
         }
         else if (b.type === 'callFunction') lines.push(indent + (b.funcName || 'myShape') + '()');
-        else if (b.type === 'random') lines.push(indent + 'random("' + (b.varName || 'r') + '", ' + (b.randomMin || 0) + ', ' + (b.randomMax || 100) + ')');
+        else if (b.type === 'random') lines.push(indent + 'random("' + (b.varName || 'r') + '", ' + (b.randomMin != null ? b.randomMin : 0) + ', ' + (b.randomMax != null ? b.randomMax : 100) + ')');
         else if (b.type === 'stamp') lines.push(indent + 'stamp()');
-        else if (b.type === 'arc') lines.push(indent + 'arc(' + (b.arcAngle || 180) + ', ' + (b.arcRadius || 30) + ')');
-        else if (b.type === 'playNote') lines.push(indent + 'playNote(' + (b.frequency || 440) + ', ' + (b.duration || 200) + ')');
+        else if (b.type === 'arc') lines.push(indent + 'arc(' + (b.arcAngle != null ? b.arcAngle : 180) + ', ' + (b.arcRadius != null ? b.arcRadius : 30) + ')');
+        else if (b.type === 'playNote') lines.push(indent + 'playNote(' + (b.frequency != null ? b.frequency : 440) + ', ' + (b.duration != null ? b.duration : 200) + ')');
         else if (b.type === 'spawnTurtle') lines.push(indent + 'spawnTurtle("' + (b.turtleName || 'bob') + '")');
         else if (b.type === 'switchTurtle') lines.push(indent + 'switchTurtle("' + (b.turtleName || 'bob') + '")');
-        else if (b.type === 'pitch') lines.push(indent + 'pitch(' + (b.degrees || 30) + ')');
-        else if (b.type === 'yaw') lines.push(indent + 'yaw(' + (b.degrees || 30) + ')');
-        else if (b.type === 'forward3D') lines.push(indent + 'forward3D(' + (b.distance || 50) + ')');
-        else if (b.type === 'roll') lines.push(indent + 'roll(' + (b.degrees || 30) + ')');
-        else if (b.type === 'moveUp') lines.push(indent + 'moveUp(' + (b.distance || 30) + ')');
-        else if (b.type === 'moveDown') lines.push(indent + 'moveDown(' + (b.distance || 30) + ')');
+        else if (b.type === 'pitch') lines.push(indent + 'pitch(' + (b.degrees != null ? b.degrees : 30) + ')');
+        else if (b.type === 'yaw') lines.push(indent + 'yaw(' + (b.degrees != null ? b.degrees : 30) + ')');
+        else if (b.type === 'forward3D') lines.push(indent + 'forward3D(' + (b.distance != null ? b.distance : 50) + ')');
+        else if (b.type === 'roll') lines.push(indent + 'roll(' + (b.degrees != null ? b.degrees : 30) + ')');
+        else if (b.type === 'moveUp') lines.push(indent + 'moveUp(' + (b.distance != null ? b.distance : 30) + ')');
+        else if (b.type === 'moveDown') lines.push(indent + 'moveDown(' + (b.distance != null ? b.distance : 30) + ')');
         else if (b.type) lines.push(indent + '// unsupported: ' + String(b.type));
       }
       return lines.join('\n');
@@ -951,10 +986,10 @@
             blks.push({ type: 'ifelse', condition: m[1].trim(), children: ifChildren, elseChildren: elseChildren });
             continue;
           }
-          else if ((m = line.match(/^repeat\((\d+)/))) {
+          else if ((m = line.match(/^repeat\((.+?)(?:,\s*function\s*\(\s*\)\s*\{|\)\s*\{)\s*$/))) {
             i++;
             var children = parse();
-            blks.push({ type: 'repeat', times: parseInt(m[1]), children: children });
+            blks.push({ type: 'repeat', times: parseScalarExpression(m[1]), children: children });
             continue;
           }
           else if ((m = line.match(/^while\s*\((.+)\)\s*\{/))) {
@@ -972,16 +1007,16 @@
           else if ((m = line.match(/^(\w+)\(\)$/))) { blks.push({ type: 'callFunction', funcName: m[1] }); }
           else if ((m = line.match(/^random\("([^"]+)",\s*(-?[\d.]+),\s*(-?[\d.]+)\)/))) { blks.push({ type: 'random', varName: m[1], randomMin: parseFloat(m[2]), randomMax: parseFloat(m[3]) }); }
           else if (line.match(/^stamp\(\)/)) { blks.push({ type: 'stamp' }); }
-          else if ((m = line.match(/^arc\(([\d.]+),\s*([\d.]+)\)/))) { blks.push({ type: 'arc', arcAngle: parseFloat(m[1]), arcRadius: parseFloat(m[2]) }); }
+          else if ((m = line.match(/^arc\((.+)\)\s*;?$/)) && (args = splitArguments(m[1]))) { blks.push({ type: 'arc', arcAngle: parseScalarExpression(args[0]), arcRadius: parseScalarExpression(args[1]) }); }
           else if ((m = line.match(/^playNote\(([\d.]+)(?:,\s*([\d.]+))?\)/))) { blks.push({ type: 'playNote', frequency: parseFloat(m[1]), duration: m[2] ? parseFloat(m[2]) : 200 }); }
           else if ((m = line.match(/^spawnTurtle\("([^"]+)"\)/))) { blks.push({ type: 'spawnTurtle', turtleName: m[1] }); }
           else if ((m = line.match(/^switchTurtle\("([^"]+)"\)/))) { blks.push({ type: 'switchTurtle', turtleName: m[1] }); }
-          else if ((m = line.match(/^pitch\((\d+)\)/))) { blks.push({ type: 'pitch', degrees: parseFloat(m[1]) }); }
-          else if ((m = line.match(/^yaw\((\d+)\)/))) { blks.push({ type: 'yaw', degrees: parseFloat(m[1]) }); }
-          else if ((m = line.match(/^forward3D\(([\$\w]+)\)/))) { blks.push({ type: 'forward3D', distance: isNaN(m[1]) ? m[1] : parseInt(m[1]) }); }
-          else if ((m = line.match(/^roll\((\d+)\)/))) { blks.push({ type: 'roll', degrees: parseFloat(m[1]) }); }
-          else if ((m = line.match(/^moveUp\((\d+)\)/))) { blks.push({ type: 'moveUp', distance: parseFloat(m[1]) }); }
-          else if ((m = line.match(/^moveDown\((\d+)\)/))) { blks.push({ type: 'moveDown', distance: parseFloat(m[1]) }); }
+          else if ((m = line.match(/^pitch\((.+)\)\s*;?$/))) { blks.push({ type: 'pitch', degrees: parseScalarExpression(m[1]) }); }
+          else if ((m = line.match(/^yaw\((.+)\)\s*;?$/))) { blks.push({ type: 'yaw', degrees: parseScalarExpression(m[1]) }); }
+          else if ((m = line.match(/^forward3D\((.+)\)\s*;?$/))) { blks.push({ type: 'forward3D', distance: parseScalarExpression(m[1]) }); }
+          else if ((m = line.match(/^roll\((.+)\)\s*;?$/))) { blks.push({ type: 'roll', degrees: parseScalarExpression(m[1]) }); }
+          else if ((m = line.match(/^moveUp\((.+)\)\s*;?$/))) { blks.push({ type: 'moveUp', distance: parseScalarExpression(m[1]) }); }
+          else if ((m = line.match(/^moveDown\((.+)\)\s*;?$/))) { blks.push({ type: 'moveDown', distance: parseScalarExpression(m[1]) }); }
           else { errors.push({ line: i + 1, text: line }); }
           i++;
         }
@@ -1011,29 +1046,80 @@
       var extraTurtles = (opts.extraTurtles || []).slice();
       var vars = Object.create(null);
       var pitchAngle = opts.pitchAngle || 0, yawAngle = opts.yawAngle || 0, rollAngle = opts.rollAngle || 0, turtleZ = opts.turtleZ || 0;
-      // A typed repeat(1000000, ...) froze the tab here, before MAXSTEPS could stop it. Stop expanding at a limit,
-      // leave an empty repeat at once, and budget the array copies that an if or a call inside a big repeat makes.
+      // ── True 3×3 orthonormal 3D turtle basis (fwd, left, up) with Rodrigues rotations ──
+      function _vNorm(v) {
+        var len = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+        return len > 1e-12 ? [v[0] / len, v[1] / len, v[2] / len] : [0, 0, 0];
+      }
+      function _vCross(a, b) {
+        return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      }
+      function _vDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+      function _rodrigues(v, axis, rad) {
+        var c = Math.cos(rad), s = Math.sin(rad);
+        var k = _vNorm(axis);
+        var kxv = _vCross(k, v);
+        var kdv = _vDot(k, v);
+        return [
+          v[0] * c + kxv[0] * s + k[0] * kdv * (1 - c),
+          v[1] * c + kxv[1] * s + k[1] * kdv * (1 - c),
+          v[2] * c + kxv[2] * s + k[2] * kdv * (1 - c)
+        ];
+      }
+      function _orthonormalize(b3) {
+        b3.fwd = _vNorm(b3.fwd);
+        var uDotF = _vDot(b3.up, b3.fwd);
+        b3.up = _vNorm([b3.up[0] - uDotF * b3.fwd[0], b3.up[1] - uDotF * b3.fwd[1], b3.up[2] - uDotF * b3.fwd[2]]);
+        b3.left = _vNorm(_vCross(b3.up, b3.fwd));
+        return b3;
+      }
+      function _makeBasis(angleDeg, pDeg, yDeg, rDeg) {
+        var aRad = (angleDeg != null ? angleDeg : -90) * Math.PI / 180;
+        var b3 = {
+          fwd: [Math.cos(aRad), Math.sin(aRad), 0],
+          left: [-Math.sin(aRad), Math.cos(aRad), 0],
+          up: [0, 0, 1]
+        };
+        if (yDeg) _yawBasis(b3, yDeg);
+        if (pDeg) _pitchBasis(b3, pDeg);
+        if (rDeg) _rollBasis(b3, rDeg);
+        return _orthonormalize(b3);
+      }
+      function _yawBasis(b3, deg) {
+        var rad = deg * Math.PI / 180;
+        b3.fwd = _rodrigues(b3.fwd, b3.up, rad);
+        b3.left = _rodrigues(b3.left, b3.up, rad);
+        _orthonormalize(b3);
+      }
+      function _pitchBasis(b3, deg) {
+        // Positive pitch rotates nose (fwd) upward toward +up (around -left axis in right-handed frame)
+        var rad = -deg * Math.PI / 180;
+        b3.fwd = _rodrigues(b3.fwd, b3.left, rad);
+        b3.up = _rodrigues(b3.up, b3.left, rad);
+        _orthonormalize(b3);
+      }
+      function _rollBasis(b3, deg) {
+        var rad = deg * Math.PI / 180;
+        b3.left = _rodrigues(b3.left, b3.fwd, rad);
+        b3.up = _rodrigues(b3.up, b3.fwd, rad);
+        _orthonormalize(b3);
+      }
+      var basis3D = _makeBasis(t.angle != null ? t.angle : -90, pitchAngle, yawAngle, rollAngle);
+      // Dynamic runtime expansion of repeat/ifelse/while/callFunction with strict budgets so
+      // repeat($var), repeat(0), and repeat(1000000) all behave safely without freezing the tab.
       var FLAT_LIMIT = MAXSTEPS * 2, COPY_LIMIT = 2e8, LINE_LIMIT = 200000, copyWork = 0, flatCapped = false;
-      function flattenBlocks(bArr, into) {
-        var out = into || [];
+      function cloneList(bArr) {
+        var out = [];
         if (!Array.isArray(bArr)) return out;
         for (var j = 0; j < bArr.length; j++) {
           if (out.length >= FLAT_LIMIT) { flatCapped = true; break; }
           var blk = bArr[j];
           if (!blk || typeof blk !== 'object') continue;
-          if (blk.type === 'repeat') {
-            var times = blk.times || 4;
-            for (var r = 0; r < times; r++) {
-              var sizeBefore = out.length;
-              flattenBlocks(blk.children || [], out);
-              if (out.length === sizeBefore) break;
-              if (out.length >= FLAT_LIMIT) { flatCapped = true; break; }
-            }
-          } else { out.push(blk); }
+          out.push(blk);
         }
         return out;
       }
-      var flat = flattenBlocks(blocks);
+      var flat = cloneList(blocks);
       var idx = 0;
       var frames = [];
       var diag = { cappedWhile: false, cappedSteps: flatCapped, unknownCalls: [] };
@@ -1041,6 +1127,26 @@
         if (flatCapped) diag.cappedSteps = true;
         if (frames.length >= MAXSTEPS || copyWork > COPY_LIMIT) { diag.cappedSteps = true; break; }
         var b = flat[idx];
+        // Runtime repeat expansion (supports dynamic $variables, expressions, and repeat(0) -> 0 iterations)
+        if (b.type === 'repeat') {
+          var rawTimes = b.times != null ? b.times : 4;
+          var repTimes = Math.max(0, Math.floor(resolveVal(rawTimes, vars, t)));
+          var repChildren = Array.isArray(b.children) ? b.children : [];
+          if (repTimes > 0 && repChildren.length > 0) {
+            var expanded = [];
+            for (var rr = 0; rr < repTimes; rr++) {
+              for (var rc = 0; rc < repChildren.length; rc++) {
+                if (expanded.length + flat.length - idx >= FLAT_LIMIT) { flatCapped = true; diag.cappedSteps = true; break; }
+                expanded.push(repChildren[rc]);
+              }
+              if (flatCapped) break;
+            }
+            copyWork += flat.length + expanded.length;
+            flat = flat.slice(0, idx + 1).concat(expanded).concat(flat.slice(idx + 1));
+          }
+          idx++;
+          continue;
+        }
         var preLen = allLines.length, pre3DLen = lines3D.length, audio = null;
         if (b.type === 'setVar') {
           var setVn = b.varName || 'size';
@@ -1056,7 +1162,7 @@
         } else if (b.type === 'ifelse') {
           var condResult = evalCondition(b.condition || 'x > 250', t, vars);
           var branch = condResult ? (b.children || []) : (b.elseChildren || []);
-          var branchFlat = flattenBlocks(branch);
+          var branchFlat = cloneList(branch);
           copyWork += flat.length + branchFlat.length;
           flat = flat.slice(0, idx + 1).concat(branchFlat).concat(flat.slice(idx + 1));
         } else if (b.type === 'forward') {
@@ -1074,9 +1180,13 @@
           if (t.penDown) { allLines.push({ x1: t.x, y1: t.y, x2: nx2, y2: ny2, color: t.color, width: t.width }); }
           t.x = nx2; t.y = ny2;
         } else if (b.type === 'right') {
-          t.angle = (t.angle + resolveVal(b.degrees != null ? b.degrees : 90, vars, t)) % 360;
+          var rDeg = resolveVal(b.degrees != null ? b.degrees : 90, vars, t);
+          t.angle = ((t.angle + rDeg) % 360 + 360) % 360;
+          _yawBasis(basis3D, rDeg);
         } else if (b.type === 'left') {
-          t.angle = (t.angle - resolveVal(b.degrees != null ? b.degrees : 90, vars, t) + 360) % 360;
+          var lDeg = resolveVal(b.degrees != null ? b.degrees : 90, vars, t);
+          t.angle = ((t.angle - lDeg) % 360 + 360) % 360;
+          _yawBasis(basis3D, -lDeg);
         } else if (b.type === 'penup') {
           t.penDown = false;
         } else if (b.type === 'pendown') {
@@ -1109,10 +1219,12 @@
         } else if (b.type === 'home') {
           if (t.penDown) { allLines.push({ x1: t.x, y1: t.y, x2: 250, y2: 250, color: t.color, width: t.width }); }
           t.x = 250; t.y = 250; t.angle = -90;
+          turtleZ = 0; pitchAngle = 0; yawAngle = 0; rollAngle = 0;
+          basis3D = _makeBasis(-90, 0, 0, 0);
         } else if (b.type === 'while') {
           var iterCount = b._simIterCount || 0;
           if (iterCount < 1000 && evalCondition(b.condition || 'x < 450', t, vars)) {
-            var whileBody = flattenBlocks(b.children || []);
+            var whileBody = cloneList(b.children || []);
             var whileMarker = Object.assign({}, b, { _simIterCount: iterCount + 1 });
             copyWork += flat.length + whileBody.length;
             flat = flat.slice(0, idx + 1).concat(whileBody).concat([whileMarker]).concat(flat.slice(idx + 1));
@@ -1128,7 +1240,7 @@
           var _fn = b.funcName || 'myShape';
           var funcBody = (_isSafeKey(_fn) && _hasOwn.call(vars, '__func_' + _fn)) ? vars['__func_' + _fn] : null;
           if (funcBody && funcBody.length > 0) {
-            var callBody = flattenBlocks(_cloneBlockSafe(funcBody, 0));
+            var callBody = cloneList(_cloneBlockSafe(funcBody, 0));
             copyWork += flat.length + callBody.length;
             flat = flat.slice(0, idx + 1).concat(callBody).concat(flat.slice(idx + 1));
           } else if (diag.unknownCalls.indexOf(_fn) < 0) { diag.unknownCalls.push(_fn); }
@@ -1153,7 +1265,7 @@
         } else if (b.type === 'arc') {
           var arcAngle = resolveVal(b.arcAngle != null ? b.arcAngle : 180, vars, t);
           var arcRadius = resolveVal(b.arcRadius != null ? b.arcRadius : 30, vars, t);
-          if (t.penDown) {
+          if (arcAngle !== 0) {
             var arcSegs = Math.max(8, Math.ceil(Math.abs(arcAngle) / 10));
             var arcStep = arcAngle / arcSegs;
             var prevX = t.x, prevY = t.y;
@@ -1161,23 +1273,28 @@
               var stepDist = (2 * arcRadius * Math.sin(Math.abs(arcStep) * Math.PI / 360));
               var ax = prevX + Math.cos((t.angle + arcStep * (ai - 0.5)) * Math.PI / 180) * stepDist;
               var ay = prevY + Math.sin((t.angle + arcStep * (ai - 0.5)) * Math.PI / 180) * stepDist;
-              allLines.push({ x1: prevX, y1: prevY, x2: ax, y2: ay, color: t.color, width: t.width });
+              if (t.penDown) {
+                allLines.push({ x1: prevX, y1: prevY, x2: ax, y2: ay, color: t.color, width: t.width });
+              }
               prevX = ax; prevY = ay;
             }
             t.x = prevX; t.y = prevY;
           }
-          t.angle = (t.angle + arcAngle) % 360;
+          t.angle = ((t.angle + arcAngle) % 360 + 360) % 360;
+          _yawBasis(basis3D, arcAngle);
         } else if (b.type === 'pitch') {
-          pitchAngle = (pitchAngle + resolveVal(b.degrees || 30, vars, t)) % 360;
+          var pDeg = resolveVal(b.degrees != null ? b.degrees : 30, vars, t);
+          pitchAngle = ((pitchAngle + pDeg) % 360 + 360) % 360;
+          _pitchBasis(basis3D, pDeg);
         } else if (b.type === 'yaw') {
-          yawAngle = (yawAngle + resolveVal(b.degrees || 30, vars, t)) % 360;
+          var yDeg = resolveVal(b.degrees != null ? b.degrees : 30, vars, t);
+          yawAngle = ((yawAngle + yDeg) % 360 + 360) % 360;
+          _yawBasis(basis3D, yDeg);
         } else if (b.type === 'forward3D') {
-          var dist3D = resolveVal(b.distance || 50, vars, t);
-          var radAngle = t.angle * Math.PI / 180;
-          var radPitch = pitchAngle * Math.PI / 180;
-          var dx3 = Math.cos(radAngle) * Math.cos(radPitch) * dist3D;
-          var dy3 = Math.sin(radAngle) * Math.cos(radPitch) * dist3D;
-          var dz3 = Math.sin(radPitch) * dist3D;
+          var dist3D = resolveVal(b.distance != null ? b.distance : 50, vars, t);
+          var dx3 = basis3D.fwd[0] * dist3D;
+          var dy3 = basis3D.fwd[1] * dist3D;
+          var dz3 = basis3D.fwd[2] * dist3D;
           var nx3 = t.x + dx3, ny3 = t.y + dy3, nz3 = turtleZ + dz3;
           if (t.penDown) {
             lines3D.push({ x1: t.x, y1: t.y, z1: turtleZ, x2: nx3, y2: ny3, z2: nz3, color: t.color, width: t.width });
@@ -1189,9 +1306,11 @@
           }
           t.x = nx3; t.y = ny3; turtleZ = nz3;
         } else if (b.type === 'roll') {
-          rollAngle = (rollAngle + resolveVal(b.degrees || 30, vars, t)) % 360;
+          var rlDeg = resolveVal(b.degrees != null ? b.degrees : 30, vars, t);
+          rollAngle = ((rollAngle + rlDeg) % 360 + 360) % 360;
+          _rollBasis(basis3D, rlDeg);
         } else if (b.type === 'moveUp') {
-          var upDist = resolveVal(b.distance || 30, vars, t);
+          var upDist = resolveVal(b.distance != null ? b.distance : 30, vars, t);
           var nzUp = turtleZ + upDist;
           if (t.penDown) {
             lines3D.push({ x1: t.x, y1: t.y, z1: turtleZ, x2: t.x, y2: t.y, z2: nzUp, color: t.color, width: t.width });
@@ -1203,7 +1322,7 @@
           }
           turtleZ = nzUp;
         } else if (b.type === 'moveDown') {
-          var downDist = resolveVal(b.distance || 30, vars, t);
+          var downDist = resolveVal(b.distance != null ? b.distance : 30, vars, t);
           var nzDown = turtleZ - downDist;
           if (t.penDown) {
             lines3D.push({ x1: t.x, y1: t.y, z1: turtleZ, x2: t.x, y2: t.y, z2: nzDown, color: t.color, width: t.width });
@@ -1225,15 +1344,17 @@
           if (found) {
             t.x = found.x; t.y = found.y; t.angle = found.angle;
             t.penDown = found.penDown; t.color = found.color; t.width = found.width;
+            basis3D = _makeBasis(t.angle, pitchAngle, yawAngle, rollAngle);
           }
         } else if (b.type === 'playNote') {
-          audio = { frequency: resolveVal(b.frequency != null ? b.frequency : 440, vars, t), duration: (b.duration || 200) };
+          audio = { frequency: resolveVal(b.frequency != null ? b.frequency : 440, vars, t), duration: (b.duration != null ? b.duration : 200) };
         }
         var _uv = Object.create(null); for (var vk in vars) { if (_hasOwn.call(vars, vk) && _isSafeKey(vk) && vk.indexOf('__func_') !== 0 && typeof vars[vk] === 'number') _uv[vk] = vars[vk]; }
-        frames.push({ turtle: Object.assign(Object.create(null), t), add: allLines.slice(preLen), add3D: lines3D.slice(pre3DLen), stepIdx: idx, blockType: b.type, blockLabel: describeBlockStep(b), vars: _uv, pitchAngle: pitchAngle, yawAngle: yawAngle, rollAngle: rollAngle, turtleZ: turtleZ, extraTurtles: extraTurtles.slice(), audio: audio });
+        var basisSnap = { fwd: basis3D.fwd.slice(), left: basis3D.left.slice(), up: basis3D.up.slice() };
+        frames.push({ turtle: Object.assign(Object.create(null), t), add: allLines.slice(preLen), add3D: lines3D.slice(pre3DLen), stepIdx: idx, blockType: b.type, blockLabel: describeBlockStep(b), vars: _uv, pitchAngle: pitchAngle, yawAngle: yawAngle, rollAngle: rollAngle, turtleZ: turtleZ, basis3D: basisSnap, extraTurtles: extraTurtles.slice(), audio: audio });
         idx++;
       }
-      return { frames: frames, finalTurtle: t, finalLines: allLines, finalLines3D: lines3D, finalExtraTurtles: extraTurtles, vars: vars, diagnostics: diag };
+      return { frames: frames, finalTurtle: t, finalZ: turtleZ, finalBasis3D: { fwd: basis3D.fwd.slice(), left: basis3D.left.slice(), up: basis3D.up.slice() }, finalLines: allLines, finalLines3D: lines3D, finalExtraTurtles: extraTurtles, vars: vars, diagnostics: diag };
     }
     return _deepFreeze({ resolveVal: resolveVal, evaluateExpression: evaluateExpression, evalCondition: evalCondition, getEndpoints: getEndpoints, blocksToText: blocksToText, textToBlocks: textToBlocks, parseWithErrors: parseWithErrors, simulate: simulate, describeBlockStep: describeBlockStep });
   })();
@@ -3099,6 +3220,7 @@
           // Right: Active-block execution trace list
           h('div', {
             className: 'rounded-lg p-2.5 flex flex-col',
+            tabIndex: 0,
             style: { backgroundColor: isContrast ? '#000000' : '#0f172a', border: isContrast ? '1px solid #ffff00' : '1px solid rgba(99,102,241,0.35)', maxHeight: '420px', overflowY: 'auto', minWidth: 0 }
           },
             h('div', { className: 'text-xs font-bold mb-2', style: { color: isContrast ? '#ffff00' : '#c7d2fe' } },
@@ -3773,6 +3895,65 @@
       )
     );
   }
+
+  var CDG_BIGO_STUDY_CFG = {
+    attr: 'data-coding-bigo-3d', rot: { x: 22, y: -22 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x050814, hc ? 0 : 0x1e1b4b);
+      shade(0, -0.5, 0, 6.2, 3.8, 0.5);
+      var deck = new T.Mesh(new T.BoxGeometry(4.8, 0.14, 2.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.88 }));
+      deck.position.set(0, -0.07, 0); S.model.add(deck);
+      var curves = [
+        { lab: 'O(1)', col: hc ? '#00ff00' : '#4ade80', z: -0.96, f: function () { return 1; } },
+        { lab: 'O(log n)', col: hc ? '#00ffff' : '#22d3ee', z: -0.48, f: function (n) { return Math.log2(n); } },
+        { lab: 'O(n)', col: hc ? '#ffff00' : '#facc15', z: 0, f: function (n) { return n; } },
+        { lab: 'O(n²)', col: hc ? '#00ffff' : '#fb923c', z: 0.48, f: function (n) { return n * n; } },
+        { lab: 'O(2ⁿ)', col: hc ? '#ff4dff' : '#f87171', z: 0.96, f: function (n) { return Math.pow(2, Math.min(20, n)); } }
+      ];
+      var sx = function (n) { return (n / 100 - 0.5) * 3.9; };
+      var sy = function (ops) { return Math.max(0.06, Math.min(2.15, Math.log10(Math.max(1, ops)) * 0.34)); };
+      var mkLbl = window.StemLab.makeStudyLabel;
+      curves.forEach(function (c) {
+        var col = parseInt(c.col.replace('#', ''), 16) || 0x38bdf8;
+        var mat = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: hc ? 0.38 : 0.24, roughness: 0.28 });
+        var pts = [];
+        for (var nn = 2; nn <= 100; nn += 4) pts.push(new T.Vector3(sx(nn), sy(c.f(nn)), c.z));
+        S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 28, 0.048, 8, false), mat));
+        // Subtle vertical end pillar showing relative growth height at n = 100
+        var endY = sy(c.f(100));
+        var endBar = new T.Mesh(new T.CylinderGeometry(0.045, 0.055, endY, 10), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.16, transparent: true, opacity: hc ? 0.65 : 0.42 }));
+        endBar.position.set(sx(100), endY / 2, c.z); S.model.add(endBar);
+        if (mkLbl) {
+          var lblY = c.lab === 'O(1)' ? 0.14 : (c.lab === 'O(log n)' ? 0.36 : Math.max(0.24, endY));
+          var lb = mkLbl(T, c.lab, { pos: [sx(100) + 0.54, lblY, c.z], color: '#f8fafc', border: c.col, height: 0.155, hc: hc });
+          if (lb) S.model.add(lb);
+        }
+      });
+      // Live student configuration beacon sphere
+      var curX = sx(Math.max(1, Math.min(100, Number(m.n) || 1)));
+      var curY = sy(Number(m.ops) || 1);
+      var bCol = parseInt(String(m.curCol || '#facc15').replace('#', ''), 16) || 0xfacc15;
+      var beacon = new T.Mesh(new T.SphereGeometry(0.115, 16, 14), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : bCol, emissive: hc ? 0x00ff00 : bCol, emissiveIntensity: 0.55, roughness: 0.18 }));
+      beacon.position.set(curX, curY, 0); S.model.add(beacon);
+      var drop = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, curY, 6), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : bCol, emissive: hc ? 0x00ff00 : bCol, emissiveIntensity: 0.3, transparent: true, opacity: 0.6 }));
+      drop.position.set(curX, curY / 2, 0); S.model.add(drop);
+      if (mkLbl) {
+        var clb = mkLbl(T, (m.curLabel || 'Estimate') + ' (n=' + (m.n || 1) + ')', { pos: [Math.max(-1.6, Math.min(1.5, curX)), curY + 0.30, 0], color: '#fef3c7', border: hc ? '#00ff00' : (m.curCol || '#facc15'), height: 0.16, hc: hc });
+        if (clb) S.model.add(clb);
+        var xl = mkLbl(T, 'Input size n → 100', { pos: [0, -0.22, 1.56], color: '#cbd5e1', border: hc ? '#ffff00' : '#38bdf8', height: 0.155, hc: hc });
+        if (xl) S.model.add(xl);
+      }
+      S.target.set(0.15, 0.85, 0);
+      S.fitPts = [
+        new T.Vector3(-2.45, -0.35, -1.45),
+        new T.Vector3(2.92, -0.35, 1.65),
+        new T.Vector3(-2.45, 2.45, 1.65),
+        new T.Vector3(2.92, 2.45, -1.45)
+      ];
+    }
+  };
 
   window.StemLab.registerTool('codingPlayground', {
     icon: '\uD83D\uDCBB',
@@ -4611,7 +4792,7 @@
                 block.type === 'repeatR' && h("input", { type: "number", min: 1, max: 20, value: block.times || 3, "aria-label": t('stem.coding.repeat_count', "Repeat count"),
                   onChange: function (e) { robotSetTimes(path, parseInt(e.target.value) || 3); },
                   className: "w-10 px-1 py-0.5 bg-white/20 rounded text-[0.6875rem] text-white text-center border-0 outline-none focus:ring-2 focus:ring-indigo-400" }),
-                h("button", { "aria-label": t('stem.coding.remove_robot_block', "Remove robot block"), onClick: function () { robotRemoveAt(path); }, className: "text-white/60 hover:text-white text-xs px-1" }, "\u2715")
+                h("button", { "aria-label": t('stem.coding.remove_robot_block', "Remove robot block"), onClick: function () { robotRemoveAt(path); }, className: "text-slate-200 hover:text-white text-xs px-1" }, "\u2715")
               ),
               isControl && depth < 2 && h("div", { className: "ml-4 mt-1 space-y-1 border-l-2 pl-2", style: { borderColor: bdef ? bdef.color + "60" : "#475569" } },
                 (block.children || []).map(function (child, ci) { return renderRobotNode(child, path.concat(["children", ci]), depth + 1); }),
@@ -5534,15 +5715,41 @@
             }
           }
 
-          // ── 2D Studio Turtle Canvas Pass (zero-GC live motion, preserves exact user drawing semantics) ──
+          // ── HiDPI Backing-Store + ResizeObserver helper (logical 500×500 space, host _codingCanvasRef safe) ──
+          function syncCodingHiDPI(cvs, c2) {
+            var dpr = Math.min(2.5, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+            var cssW = cvs.offsetWidth || 500;
+            var cssH = cvs.offsetHeight || cssW || 500;
+            var physW = Math.max(500, Math.round(cssW * dpr));
+            var physH = Math.max(500, Math.round(cssH * dpr));
+            if (cvs.width !== physW) cvs.width = physW;
+            if (cvs.height !== physH) cvs.height = physH;
+            var sx = physW / 500, sy = physH / 500;
+            if (typeof c2.setTransform === 'function') c2.setTransform(sx, 0, 0, sy, 0, 0);
+            else c2.scale(sx, sy);
+          }
+          function ensureCodingResizeObserver(cvs, redrawCb) {
+            cvs._codingRedraw = redrawCb;
+            if (cvs._codingRO || typeof ResizeObserver !== 'function') return;
+            cvs._codingRO = new ResizeObserver(function() {
+              if (!cvs.isConnected) {
+                if (cvs._codingRO) { cvs._codingRO.disconnect(); cvs._codingRO = null; }
+                return;
+              }
+              if (typeof cvs._codingRedraw === 'function') cvs._codingRedraw();
+            });
+            cvs._codingRO.observe(cvs);
+          }
+
+          // ── 2D Studio Turtle Canvas Pass (zero-GC live motion, crisp HiDPI, preserves exact user drawing semantics) ──
           function draw2DStudioCanvas(nowMs) {
             if (show3D || !canvasRef || !canvasRef.current) return;
             var cvs = canvasRef.current;
             var ctx = cvs.getContext('2d');
             if (!ctx) return;
             var W = 500, H = 500;
-            if (cvs.width !== W) cvs.width = W;
-            if (cvs.height !== H) cvs.height = H;
+            syncCodingHiDPI(cvs, ctx);
+            ensureCodingResizeObserver(cvs, function() { draw2DStudioCanvas(); });
             var hc = !!(highContrastMode || isHostContrast);
             var liveAnim = !reducedMotion && !hc;
             var tNow = typeof nowMs === 'number' && isFinite(nowMs) ? nowMs : (typeof performance !== 'undefined' && performance.now ? performance.now() : 0);
@@ -5842,6 +6049,8 @@
             var canvas = canvasRef.current;
             var ctx = canvas.getContext('2d');
             if (!ctx) return;
+            syncCodingHiDPI(canvas, ctx);
+            ensureCodingResizeObserver(canvas, function() { draw3DOverlay(); });
             var hc3 = !!(highContrastMode || isHostContrast);
 
             // Clear canvas completely for 3D render
@@ -5952,6 +6161,16 @@
                       _codeRafId = 0;
                       return;
                     }
+                    if (typeof document !== 'undefined' && document.hidden) {
+                      _codeRafId = 0;
+                      var _resume2D = function() {
+                        if (!document.hidden && !_codeRafId && _codingMotion.drawFn && _codingMotion.canvas && _codingMotion.canvas.isConnected) {
+                          _codeRafId = requestAnimationFrame(_tick2D);
+                        }
+                      };
+                      document.addEventListener('visibilitychange', _resume2D, { once: true });
+                      return;
+                    }
                     _codingMotion.drawFn(ts);
                     _codeRafId = requestAnimationFrame(_tick2D);
                   };
@@ -5984,7 +6203,7 @@
                 cdef ? cdef.label : child.type,
                 cdef && cdef.param && child.type !== 'color' ? ' ' + (child[cdef.param] || cdef.defaultVal) + (cdef.unit || '') : ''
               ),
-              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.remove_child_block', "Remove child block"), onClick: function () { removeChildBlock(parentIdx, ci, isElse); }, className: "text-white/50 hover:text-red-300 text-xs" }, "×")
+              React.createElement("button", { type: 'button', "aria-label": t('stem.coding.remove_child_block', "Remove child block"), onClick: function () { removeChildBlock(parentIdx, ci, isElse); }, className: "text-slate-200 hover:text-red-300 text-xs" }, "×")
             );
           }
 
@@ -6074,10 +6293,64 @@
             );
           }
 
+          var exportCodingSheetHtml = function() {
+            var esc = function(s) {
+              return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            };
+            var isRobot = playgroundMode === 'robot';
+            var activeList = isRobot ? (Array.isArray(robotBlocks) ? robotBlocks : []) : (Array.isArray(blocks) ? blocks : []);
+            var activeMission = isRobot
+              ? (robotChallengeIdx >= 0 && ROBOT_CHALLENGES[robotChallengeIdx] ? ROBOT_CHALLENGES[robotChallengeIdx].title : 'Free Exploration (Robot Maze)')
+              : (challengeIdx >= 0 && CHALLENGES[challengeIdx] ? CHALLENGES[challengeIdx].title : 'Free Exploration (Turtle Graphics)');
+            var speedLabel = speed <= 50 ? 'Fast (50 ms/step)' : speed >= 500 ? 'Slow (500 ms/step)' : 'Normal (200 ms/step)';
+            var blockCounts = {};
+            activeList.forEach(function(b) {
+              var k = (b && b.type) ? String(b.type) : 'step';
+              blockCounts[k] = (blockCounts[k] || 0) + 1;
+            });
+            var countRows = Object.keys(blockCounts).sort().map(function(k) {
+              return '<tr><td><code>' + esc(k) + '</code></td><td>' + esc(blockCounts[k]) + '</td></tr>';
+            }).join('') || '<tr><td colspan="2">No blocks placed yet — build a sequence or load a template to log program structure.</td></tr>';
+            var metaRows = [
+              ['Playground Mode', isRobot ? 'Robot Maze Navigation' : 'Turtle Graphics'],
+              ['Editor View', String(codeMode || 'visual')],
+              ['Active Mission', activeMission],
+              ['Execution Speed', speedLabel],
+              ['Total Program Blocks', String(activeList.length)],
+              ['Text Code Lines', (!isRobot && codeMode === 'text' && typeof textCode === 'string' && textCode.trim()) ? String(textCode.trim().split('\n').length) : 'Block / Outline mode']
+            ].map(function(r) {
+              return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+            }).join('');
+            var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+              '<meta name="referrer" content="no-referrer"><title>Coding Playground Lab Sheet</title>' +
+              '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#312e81;margin:0 0 6px;}h2{color:#4338ca;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+              '<h1>AlloFlow Coding Playground Lab Sheet</h1><p>Zero-PII printable offline computer science lab sheet \u00B7 Algorithm structure, loops, and debugging evidence.</p>' +
+              '<table><tbody>' + metaRows + '</tbody></table>' +
+              '<h2>Instruction Block Inventory</h2><table><thead><tr><th>Block Type</th><th>Count</th></tr></thead><tbody>' + countRows + '</tbody></table>' +
+              '<div class="box"><strong>Student Debugging &amp; Algorithm Reflection</strong>' +
+              '<p>1. Where could a repeat loop or helper pattern simplify your current algorithm?<br>________________________________________________________________________</p>' +
+              '<p>2. Describe one bug you observed when stepping through your program and how you fixed it:<br>________________________________________________________________________</p></div>' +
+              '</body></html>';
+            try {
+              var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'alloflow-coding-lab-sheet.html';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+              if (typeof announceToSR === 'function') announceToSR(t('stem.coding.sr_sheet_exported', 'Exported printable zero-PII Coding Playground Lab Sheet HTML.'));
+            } catch (_) {}
+          };
+
           return React.createElement("div", {
             "data-coding-tool": "true",
             className: "grid gap-4 relative",
-            style: { gridTemplateColumns: codeMode === 'visual' && playgroundMode === 'turtle' ? 'minmax(480px, 1.25fr) minmax(320px, 1fr)' : '220px 1fr', gridTemplateRows: 'auto auto' }
+            style: { gridTemplateColumns: codeMode === 'visual' && playgroundMode === 'turtle' ? 'minmax(min(100%,480px), 1.25fr) minmax(min(100%,320px), 1fr)' : '220px 1fr', gridTemplateRows: 'auto auto' }
           },
             (ctx.renderTutorial || function () { return null; })('codingPlayground', ctx._tutCoding || []),
             React.createElement(CodingActivityCleanup, { React: React }),
@@ -6266,43 +6539,67 @@
                   }, t('stem.coding.read_aloud', '🔊 Read aloud'))
                 ),
                 React.createElement("p", { className: "text-[0.6875rem] opacity-85 mb-2" }, sm.desc),
-                React.createElement("svg", { role: "img", "aria-label": fmtCoding(t('stem.coding.bigo_chart_aria', 'Big-O growth comparison chart. Current estimate: {value1}, approximately {value2} operations.'), sm.label, totalOps.toExponential(1)), width: '100%', height: 132, viewBox: '0 0 360 132', style: { backgroundColor: '#0a0a1a', borderRadius: 8, marginBottom: 8, border: '1px solid ' + (isHostContrast ? '#ffff00' : '#1e293b') } },
-                  React.createElement("defs", null,
-                    React.createElement("linearGradient", { id: "coding-bigo-well", x1: "0", y1: "0", x2: "0", y2: "1" },
-                      React.createElement("stop", { offset: "0%", stopColor: isHostContrast ? "#000000" : "#0b1124" }),
-                      React.createElement("stop", { offset: "100%", stopColor: isHostContrast ? "#000000" : "#050814" })
-                    )
-                  ),
-                  React.createElement("rect", { x: 34, y: 12, width: 240, height: 80, rx: 4, fill: "url(#coding-bigo-well)", stroke: isHostContrast ? "#ffff00" : "rgba(99,102,241,0.22)", strokeWidth: 1 }),
-                  [28, 50, 72, 92].map(function(gy) { return React.createElement("line", { key: gy, x1: 34, y1: gy, x2: 274, y2: gy, stroke: '#1e293b', strokeDasharray: gy === 92 ? undefined : '3 3' }); }),
-                  React.createElement("line", { x1: 34, y1: 12, x2: 34, y2: 92, stroke: '#64748b', strokeWidth: 1.5 }),
-                  React.createElement("line", { x1: 34, y1: 92, x2: 274, y2: 92, stroke: '#64748b', strokeWidth: 1.5 }),
-                  // Reference curves: O(1) O(log n) O(n) O(n²) O(2^n) with luminous glow
-                  [
-                    { lab: 'O(1)', col: '#4ade80', yLeg: 88, f: function() { return 1; } },
-                    { lab: 'O(log n)', col: '#22d3ee', yLeg: 71, f: function(nn) { return Math.log2(nn); } },
-                    { lab: 'O(n)', col: '#facc15', yLeg: 54, f: function(nn) { return nn; } },
-                    { lab: 'O(n²)', col: '#fb923c', yLeg: 37, f: function(nn) { return nn * nn; } },
-                    { lab: 'O(2ⁿ)', col: '#f87171', yLeg: 20, f: function(nn) { return Math.pow(2, Math.min(20, nn)); } }
-                  ].map(function(c) {
-                    var pts = '';
-                    for (var nn = 2; nn <= 100; nn += 2) {
-                      var x = 34 + (nn / 100) * 236;
-                      var y = 92 - Math.max(0, Math.min(76, Math.log10(Math.max(1, c.f(nn))) * 10.5));
-                      pts += x.toFixed(1) + ',' + y.toFixed(1) + ' ';
-                    }
-                    return React.createElement("g", { key: c.lab },
-                      !isHostContrast && React.createElement("polyline", { className: "coding-bigo-curve-glow", points: pts.trim(), fill: 'none', stroke: c.col, strokeWidth: 4.6, strokeLinecap: 'round', opacity: 0.2 }),
-                      React.createElement("polyline", { points: pts.trim(), fill: 'none', stroke: c.col, strokeWidth: 1.7, strokeLinecap: 'round', opacity: 0.85 }),
-                      React.createElement("text", { x: 282, y: c.yLeg, fill: c.col, fontSize: 10, fontWeight: 700 }, c.lab));
-                  }),
-                  React.createElement("line", { x1: dotX, y1: dotY, x2: dotX, y2: 92, stroke: isHostContrast ? '#ffff00' : sm.color, strokeWidth: 1.1, strokeDasharray: '2 2', opacity: 0.8 }),
-                  React.createElement("line", { x1: 34, y1: dotY, x2: dotX, y2: dotY, stroke: isHostContrast ? '#ffff00' : sm.color, strokeWidth: 1.1, strokeDasharray: '2 2', opacity: 0.8 }),
-                  !isHostContrast && React.createElement("circle", { className: "coding-bigo-halo", cx: dotX, cy: dotY, r: 10, fill: sm.color, opacity: 0.24 }),
-                  React.createElement("circle", { cx: dotX, cy: dotY, r: 5, fill: isHostContrast ? '#00ff00' : sm.color, stroke: '#ffffff', strokeWidth: 1.8 }),
-                  !isHostContrast && React.createElement("circle", { cx: dotX - 1.3, cy: dotY - 1.3, r: 1.3, fill: '#ffffff', opacity: 0.85 }),
-                  React.createElement("text", { x: 154, y: 116, fill: isHostContrast ? '#ffff00' : '#cbd5e1', fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, 'Log scale · Your config at n = ' + iq.n)
-                ),
+                (function () {
+                  var bigO2d = React.createElement("svg", { role: "img", "aria-label": fmtCoding(t('stem.coding.bigo_chart_aria', 'Big-O growth comparison chart. Current estimate: {value1}, approximately {value2} operations.'), sm.label, totalOps.toExponential(1)), width: '100%', height: 132, viewBox: '0 0 360 132', style: { backgroundColor: '#0a0a1a', borderRadius: 8, marginBottom: 8, border: '1px solid ' + (isHostContrast ? '#ffff00' : '#1e293b') } },
+                    React.createElement("defs", null,
+                      React.createElement("linearGradient", { id: "coding-bigo-well", x1: "0", y1: "0", x2: "0", y2: "1" },
+                        React.createElement("stop", { offset: "0%", stopColor: isHostContrast ? "#000000" : "#0b1124" }),
+                        React.createElement("stop", { offset: "100%", stopColor: isHostContrast ? "#000000" : "#050814" })
+                      )
+                    ),
+                    React.createElement("rect", { x: 34, y: 12, width: 240, height: 80, rx: 4, fill: "url(#coding-bigo-well)", stroke: isHostContrast ? "#ffff00" : "rgba(99,102,241,0.22)", strokeWidth: 1 }),
+                    [28, 50, 72, 92].map(function(gy) { return React.createElement("line", { key: gy, x1: 34, y1: gy, x2: 274, y2: gy, stroke: '#1e293b', strokeDasharray: gy === 92 ? undefined : '3 3' }); }),
+                    React.createElement("line", { x1: 34, y1: 12, x2: 34, y2: 92, stroke: '#64748b', strokeWidth: 1.5 }),
+                    React.createElement("line", { x1: 34, y1: 92, x2: 274, y2: 92, stroke: '#64748b', strokeWidth: 1.5 }),
+                    // Reference curves: O(1) O(log n) O(n) O(n²) O(2^n) with luminous glow
+                    [
+                      { lab: 'O(1)', col: '#4ade80', yLeg: 88, f: function() { return 1; } },
+                      { lab: 'O(log n)', col: '#22d3ee', yLeg: 71, f: function(nn) { return Math.log2(nn); } },
+                      { lab: 'O(n)', col: '#facc15', yLeg: 54, f: function(nn) { return nn; } },
+                      { lab: 'O(n²)', col: '#fb923c', yLeg: 37, f: function(nn) { return nn * nn; } },
+                      { lab: 'O(2ⁿ)', col: '#f87171', yLeg: 20, f: function(nn) { return Math.pow(2, Math.min(20, nn)); } }
+                    ].map(function(c) {
+                      var pts = '';
+                      for (var nn = 2; nn <= 100; nn += 2) {
+                        var x = 34 + (nn / 100) * 236;
+                        var y = 92 - Math.max(0, Math.min(76, Math.log10(Math.max(1, c.f(nn))) * 10.5));
+                        pts += x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+                      }
+                      return React.createElement("g", { key: c.lab },
+                        !isHostContrast && React.createElement("polyline", { className: "coding-bigo-curve-glow", points: pts.trim(), fill: 'none', stroke: c.col, strokeWidth: 4.6, strokeLinecap: 'round', opacity: 0.2 }),
+                        React.createElement("polyline", { points: pts.trim(), fill: 'none', stroke: c.col, strokeWidth: 1.7, strokeLinecap: 'round', opacity: 0.85 }),
+                        React.createElement("text", { x: 282, y: c.yLeg, fill: c.col, fontSize: 10, fontWeight: 700 }, c.lab));
+                    }),
+                    React.createElement("line", { x1: dotX, y1: dotY, x2: dotX, y2: 92, stroke: isHostContrast ? '#ffff00' : sm.color, strokeWidth: 1.1, strokeDasharray: '2 2', opacity: 0.8 }),
+                    React.createElement("line", { x1: 34, y1: dotY, x2: dotX, y2: dotY, stroke: isHostContrast ? '#ffff00' : sm.color, strokeWidth: 1.1, strokeDasharray: '2 2', opacity: 0.8 }),
+                    !isHostContrast && React.createElement("circle", { className: "coding-bigo-halo", cx: dotX, cy: dotY, r: 10, fill: sm.color, opacity: 0.24 }),
+                    React.createElement("circle", { cx: dotX, cy: dotY, r: 5, fill: isHostContrast ? '#00ff00' : sm.color, stroke: '#ffffff', strokeWidth: 1.8 }),
+                    !isHostContrast && React.createElement("circle", { cx: dotX - 1.3, cy: dotY - 1.3, r: 1.3, fill: '#ffffff', opacity: 0.85 }),
+                    React.createElement("text", { x: 154, y: 116, fill: isHostContrast ? '#ffff00' : '#cbd5e1', fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, 'Log scale · Your config at n = ' + iq.n)
+                  );
+                  if (!(window.StemLab && window.StemLab.StudyStage)) return bigO2d;
+                  var bModel = {
+                    sig: [iq.n, Math.round(totalOps), sm.label, isHostContrast ? 1 : 0].join('|'),
+                    hc: isHostContrast, n: iq.n, ops: totalOps, curLabel: sm.label, curCol: sm.color
+                  };
+                  var bCap = '3D Big-O growth lanes (log₁₀ scale) · Your estimate: ' + sm.label + ' at n = ' + iq.n + ' (drag to orbit).';
+                  var bLeg = [
+                    { color: isHostContrast ? '#00ff00' : '#4ade80', label: t('stem.coding.study_leg_fast', 'O(1) / O(log n)'), line: true },
+                    { color: isHostContrast ? '#ffff00' : '#facc15', label: t('stem.coding.study_leg_mid', 'O(n) / O(n²)'), line: true },
+                    { color: isHostContrast ? '#ff4dff' : '#f87171', label: t('stem.coding.study_leg_exp', 'O(2ⁿ) exponential'), line: true }
+                  ];
+                  return React.createElement("div", { style: { width: '100%', minWidth: 0, marginBottom: 8 } },
+                    React.createElement(window.StemLab.StudyStage, {
+                      React: React, t: t, name: 'coding-bigo', compareColumns: 420,
+                      cfg: CDG_BIGO_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isHostContrast,
+                      editorLabel: t('stem.coding.study_2d', '2D chart'),
+                      title: t('stem.coding.study_views', 'Big-O growth views'),
+                      views: [
+                        { label: t('stem.coding.study_3d', '3D Big-O curves'), description: bCap, caption: bCap, legend: bLeg, model: bModel },
+                        { label: t('stem.coding.study_compare', 'Compare'), paired: true, description: bCap, caption: bCap, legend: bLeg, model: bModel }
+                      ]
+                    }, bigO2d));
+                })(),
                 React.createElement("div", { className: "grid grid-cols-2 gap-2 mb-2" },
                   React.createElement("label", { className: "text-[0.625rem]" },
                     React.createElement("div", { className: "flex justify-between mb-0.5" }, React.createElement("span", null, t('stem.coding.input_size_n', 'Input size n')), React.createElement("span", { className: "font-mono font-bold", style: { color: sm.color } }, iq.n)),
@@ -6335,7 +6632,7 @@
                   }, className: "flex-1 px-2 py-1 rounded text-[0.625rem] font-bold", style: { background: sm.bg, color: sm.color, border: '1px solid ' + sm.border, cursor: 'pointer' } }, t('stem.coding.log_this_complexity', '📋 Log this complexity')),
                   React.createElement("button", { type: 'button', onClick: function() { setIQ({ n: 100, loopDepth: 1, dataStruct: 'array', recursion: 0 }); }, className: "px-2 py-1 rounded text-[0.625rem]", style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, t('stem.coding.reset', 'Reset'))
                 ),
-                iq.log.length > 0 && React.createElement("div", { className: "p-1.5 rounded text-[0.5625rem] font-mono mb-2", style: { background: '#0a0a1a', maxHeight: 70, overflow: 'auto', border: '1px solid #1e293b' } },
+                iq.log.length > 0 && React.createElement("div", { tabIndex: 0, className: "p-1.5 rounded text-[0.5625rem] font-mono mb-2", style: { background: '#0a0a1a', maxHeight: 70, overflow: 'auto', border: '1px solid #1e293b' } },
                   iq.log.slice(-5).map(function(e, i) { return React.createElement("div", { key: i }, e.t + '  ' + e.state + ' · n' + e.n + ' ld' + e.ld + ' ' + e.ds + ' rec' + e.rec + ' → ' + e.ops + ' ops'); })
                 ),
                 React.createElement("label", { htmlFor: "coding-complexity-hypothesis", className: "block text-[0.625rem] font-bold opacity-85 mb-1" }, t('stem.coding.your_hypothesis_which_change_buys_the_', 'Your hypothesis (which change buys the biggest speedup — smaller n, fewer loops, or different data structure?)')),
@@ -6370,7 +6667,7 @@
                 ? { backgroundColor: '#000000', border: '2px solid #ffff00', color: '#ffff00' }
                 : { backgroundColor: '#312e81', background: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 52%, #4c1d95 100%)', border: '1px solid rgba(165,180,252,0.35)' }
             },
-              !(ctx && ctx.embedded) && React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); }, className: "p-1.5 hover:bg-white/20 rounded-lg transition-all", 'aria-label': t('stem.coding.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 20, className: "text-white" })),
+              !(ctx && ctx.embedded) && (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); }, className: "p-1.5 hover:bg-white/20 rounded-lg transition-all", 'aria-label': t('stem.coding.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 20, className: "text-white" }))) : null),
               // Bespoke Coding Studio Emblem SVG (< /> + vector node)
               React.createElement("div", { 'aria-hidden': 'true', style: { width: '42px', height: '42px', borderRadius: '11px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: isHostContrast ? '#000000' : 'rgba(15,23,42,0.45)', border: isHostContrast ? '2px solid #ffff00' : '1px solid rgba(199,210,254,0.38)' } },
                 React.createElement("svg", { viewBox: "0 0 40 40", width: 32, height: 32, 'aria-hidden': 'true' },
@@ -6380,7 +6677,7 @@
                   React.createElement("circle", { cx: 20, cy: 20, r: 2.6, fill: isHostContrast ? "#ffff00" : "#fbbf24" })
                 )),
               React.createElement("div", { className: "flex-1", style: { minWidth: '180px' } },
-                React.createElement("div", { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', color: isHostContrast ? '#00ff00' : '#c7d2fe', marginBottom: '1px' } },
+                React.createElement("div", { style: { fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', color: isHostContrast ? '#00ff00' : '#c7d2fe', marginBottom: '1px' } },
                   t('stem.coding.badge_subject', 'Technology · Visual & Text Coding Studio')),
                 React.createElement("h2", { className: "text-white font-bold text-lg m-0", style: { color: isHostContrast ? '#ffff00' : '#ffffff', lineHeight: 1.2 } }, t('stem.coding.coding_playground', "Coding Playground")),
                 React.createElement("p", { className: "text-indigo-100 text-xs m-0 mt-0.5", style: { color: isHostContrast ? '#ffffff' : '#e0e7ff' } },
@@ -6435,7 +6732,7 @@
                 title: t('stem.coding.undo_ctrl_z', 'Undo (Ctrl+Z)'),
                 'aria-label': t('stem.coding.undo', 'Undo'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
-                  (undoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-white/30 cursor-not-allowed')
+                  (undoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-slate-300 cursor-not-allowed')
               }, "↩"),
               React.createElement("button", {
                 type: 'button',
@@ -6443,13 +6740,21 @@
                 title: t('stem.coding.redo_ctrl_y', 'Redo (Ctrl+Y)'),
                 'aria-label': t('stem.coding.redo', 'Redo'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
-                  (redoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-white/30 cursor-not-allowed')
+                  (redoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-slate-300 cursor-not-allowed')
               }, "↪"),
               // Export PNG
               React.createElement("button", { type: 'button', "aria-label": t('stem.coding.png_aria', "PNG"),
                 onClick: handleExportPNG,
                 className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-white/15 text-white hover:bg-white/25 transition-all"
               }, t('stem.coding.png', "📥 PNG")),
+              // Export Lab Sheet HTML (strict-CSP, Zero-PII)
+              React.createElement("button", {
+                type: 'button',
+                'data-coding-export': 'sheet',
+                "aria-label": t('stem.coding.export_lab_sheet_aria', "Export printable zero-PII Coding Lab Sheet HTML"),
+                onClick: exportCodingSheetHtml,
+                className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-white/15 text-white hover:bg-white/25 transition-all border border-indigo-200/40"
+              }, "\uD83D\uDDA8\uFE0F " + t('stem.coding.export_lab_sheet', "Lab Sheet")),
               // Templates
               React.createElement("button", { type: 'button', "aria-label": t('stem.coding.templates', "Templates"),
                 onClick: function () { upd('showTemplates', !showTemplates); },
@@ -6467,21 +6772,21 @@
                   disabled: aiLoading || (playgroundMode === 'robot' ? robotBlocks.length === 0 : (blocks.length === 0 && !(codeMode === 'text' && textCode.trim()))),
                   title: t('stem.coding.ai_explains_what_your_code_does', "AI explains what your code does"),
                   className: "px-2.5 py-1.5 text-[0.6875rem] font-bold transition-all " +
-                    (aiLoading ? "bg-white/5 text-white/30 cursor-wait" : "bg-white/10 text-white/80 hover:bg-white/20")
+                    (aiLoading ? "bg-white/5 text-slate-300 cursor-wait" : "bg-white/10 text-white/80 hover:bg-white/20")
                 }, aiLoading ? "⏳" : "🤖 Explain"),
                 React.createElement("button", { type: "button", "aria-label": t('stem.coding.suggest', "Suggest"),
                   onClick: handleSuggestNext,
                   disabled: aiLoading,
                   title: t('stem.coding.ai_suggests_what_to_try_next', "AI suggests what to try next"),
                   className: "px-2.5 py-1.5 text-[0.6875rem] font-bold transition-all border-l border-white/20 " +
-                    (aiLoading ? "bg-white/5 text-white/30" : "bg-white/10 text-white/80 hover:bg-white/20")
+                    (aiLoading ? "bg-white/5 text-slate-300" : "bg-white/10 text-white/80 hover:bg-white/20")
                 }, t('stem.coding.suggest_2', "💡 Suggest")),
                 React.createElement("button", { type: "button", "aria-label": t('stem.coding.debug', "Debug"),
                   onClick: handleDebugHelp,
                   disabled: aiLoading || (playgroundMode === 'robot' ? (robotChallengeIdx < 0 || robotChallengeIdx >= ROBOT_CHALLENGES.length) : (challengeIdx < 0 || challengeIdx >= CHALLENGES.length)),
                   title: t('stem.coding.ai_helps_debug_your_challenge_attempt', "AI helps debug your challenge attempt"),
                   className: "px-2.5 py-1.5 text-[0.6875rem] font-bold transition-all border-l border-white/20 " +
-                    (aiLoading || (playgroundMode === 'robot' ? (robotChallengeIdx < 0 || robotChallengeIdx >= ROBOT_CHALLENGES.length) : (challengeIdx < 0 || challengeIdx >= CHALLENGES.length)) ? "bg-white/5 text-white/30" : "bg-white/10 text-white/80 hover:bg-white/20")
+                    (aiLoading || (playgroundMode === 'robot' ? (robotChallengeIdx < 0 || robotChallengeIdx >= ROBOT_CHALLENGES.length) : (challengeIdx < 0 || challengeIdx >= CHALLENGES.length)) ? "bg-white/5 text-slate-300" : "bg-white/10 text-white/80 hover:bg-white/20")
                 }, t('stem.coding.debug_2', "🐛 Debug"))
               ),
               // SVG Export + Share
@@ -6550,13 +6855,13 @@
                 onClick: function () { upd('showGrid', !showGrid); },
                 title: showGrid ? t('stem.coding.hide_grid', 'Hide grid') : t('stem.coding.show_grid', 'Show grid'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
-                  (showGrid ? 'bg-white/20 text-white' : 'bg-white/5 text-white/40')
+                  (showGrid ? 'bg-white/20 text-white' : 'bg-white/5 text-slate-200')
               }, "⊞"),
               React.createElement("button", { type: 'button', "aria-label": t('stem.coding.toggle_canvas_coordinate_display', "Toggle canvas coordinate display"),
                 onClick: function () { upd('showCoords', !showCoords); },
                 title: showCoords ? t('stem.coding.hide_coordinates', 'Hide coordinates') : t('stem.coding.show_coordinates', 'Show coordinates'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
-                  (showCoords ? 'bg-white/20 text-white' : 'bg-white/5 text-white/40')
+                  (showCoords ? 'bg-white/20 text-white' : 'bg-white/5 text-slate-200')
               }, "📐"),
               // Tutorial help button
               tutorialDismissed && React.createElement("button", { type: 'button', "aria-label": t('stem.coding.reopen_coding_tutorial', "Reopen coding tutorial"),
@@ -6634,7 +6939,7 @@
             // ══════════════════════════
             // ROBOT GRID MODE UI
             // ══════════════════════════
-            playgroundMode === 'robot' && React.createElement("div", { className: "coding-robot-layout col-span-2 grid gap-4", style: { gridTemplateColumns: codeMode === 'visual' ? "minmax(480px, 1.25fr) minmax(320px, 1fr) 260px" : "200px 1fr 260px" } },
+            playgroundMode === 'robot' && React.createElement("div", { className: "coding-robot-layout col-span-2 grid gap-4", style: { gridTemplateColumns: codeMode === 'visual' ? "minmax(min(100%,480px), 1.25fr) minmax(min(100%,320px), 1fr) 260px" : "200px 1fr 260px" } },
               // Robot Toolbox
               codeMode === 'visual' ? React.createElement(CodingBlocklyWorkspace, {
                 React: React,
@@ -6647,7 +6952,7 @@
                 onProgramChange: function(nextProgram, nextWorkspaceState) {
                   updMulti({ robotBlocks: nextProgram, robotBlocklyState: nextWorkspaceState });
                 }
-              }) : React.createElement("div", { className: "coding-toolbox bg-slate-800/80 backdrop-blur-sm rounded-xl p-3 border border-slate-700/60 shadow-lg", style: { maxHeight: '500px', overflowY: 'auto' } },
+              }) : React.createElement("div", { tabIndex: 0, className: "coding-toolbox bg-slate-800/80 backdrop-blur-sm rounded-xl p-3 border border-slate-700/60 shadow-lg", style: { maxHeight: '500px', overflowY: 'auto' } },
                 React.createElement("h3", { className: "text-xs font-bold text-slate-300 uppercase tracking-wider mb-2" }, t('stem.coding.robot_commands', "\uD83E\uDD16 Robot Commands")),
                 React.createElement("div", { className: "space-y-1" },
                   ROBOT_BLOCKS.map(function(rb) {
@@ -6855,6 +7160,16 @@
                               _codeRobotRafId = 0;
                               return;
                             }
+                            if (typeof document !== 'undefined' && document.hidden) {
+                              _codeRobotRafId = 0;
+                              var _resumeRob = function() {
+                                if (!document.hidden && !_codeRobotRafId && _codingRobotMotion.drawFn && _codingRobotMotion.canvas && _codingRobotMotion.canvas.isConnected) {
+                                  _codeRobotRafId = requestAnimationFrame(_tickRobot);
+                                }
+                              };
+                              document.addEventListener('visibilitychange', _resumeRob, { once: true });
+                              return;
+                            }
                             _codingRobotMotion.drawFn(ts);
                             _codeRobotRafId = requestAnimationFrame(_tickRobot);
                           };
@@ -6869,7 +7184,7 @@
                   })
                 ),
                 // Robot Program controls (always visible in Robot mode, including Visual Blocks)
-                React.createElement("div", { className: "bg-slate-800/60 rounded-xl p-3 border border-slate-700/50", style: { maxHeight: '200px', overflowY: 'auto' } },
+                React.createElement("div", { tabIndex: 0, className: "bg-slate-800/60 rounded-xl p-3 border border-slate-700/50", style: { maxHeight: '200px', overflowY: 'auto' } },
                   React.createElement("div", { className: "flex items-center justify-between mb-2" },
                     React.createElement("h3", { className: "text-xs font-bold text-slate-300 uppercase tracking-wider" }, "\uD83D\uDCDD Program (" + robotBlocks.length + ")"),
                     React.createElement("div", { className: "flex gap-1" },
@@ -6906,7 +7221,7 @@
                 )
               ),
               // Right sidebar — Robot Challenges
-              React.createElement("div", { className: "bg-slate-800/60 backdrop-blur-sm rounded-xl p-3 border border-slate-700/50", style: { maxHeight: '600px', overflowY: 'auto' } },
+              React.createElement("div", { tabIndex: 0, className: "bg-slate-800/60 backdrop-blur-sm rounded-xl p-3 border border-slate-700/50", style: { maxHeight: '600px', overflowY: 'auto' } },
                 React.createElement("h3", { className: "text-xs font-bold text-slate-300 uppercase tracking-wider mb-2" }, t('stem.coding.robot_challenges', "\uD83C\uDFAF Robot Challenges")),
                 React.createElement("div", { className: "space-y-1.5" },
                   ROBOT_CHALLENGES.map(function(ch, ci) {
@@ -7039,7 +7354,7 @@
                       },
                         // Drag handle
                         React.createElement("span", {
-                          className: "text-white/40 text-[0.6875rem] cursor-grab mr-0.5 select-none",
+                          className: "text-slate-200 text-[0.6875rem] cursor-grab mr-0.5 select-none",
                           title: t('stem.coding.drag_to_reorder', "Drag to reorder")
                         }, "⠿"),
                         React.createElement("span", { className: "flex-1 truncate" },
@@ -7062,7 +7377,7 @@
                         }),
                         // Goto dual param editor (x, y)
                         b.type === 'goto' && React.createElement("span", { className: "flex items-center gap-0.5" },
-                          React.createElement("span", { className: "text-[0.6875rem] text-white/60" }, "x"),
+                          React.createElement("span", { className: "text-[0.6875rem] text-slate-200" }, "x"),
                           React.createElement("input", {
                             type: "number", value: b.x != null ? b.x : 250,
                             'aria-label': t('stem.coding.goto_x_coordinate', 'Goto X coordinate'),
@@ -7070,7 +7385,7 @@
                             className: "w-10 px-1 py-0.5 rounded text-[0.6875rem] bg-white/20 text-white text-center",
                             style: { appearance: 'textfield' }
                           }),
-                          React.createElement("span", { className: "text-[0.6875rem] text-white/60" }, "y"),
+                          React.createElement("span", { className: "text-[0.6875rem] text-slate-200" }, "y"),
                           React.createElement("input", {
                             type: "number", value: b.y != null ? b.y : 250,
                             'aria-label': t('stem.coding.goto_y_coordinate', 'Goto Y coordinate'),
@@ -7095,7 +7410,7 @@
                             className: "w-12 min-h-6 px-1 py-0.5 rounded text-[0.6875rem] bg-white/20 text-white text-center",
                             placeholder: "name"
                           }),
-                          React.createElement("span", { className: "text-[0.6875rem] text-white/60" }, "="),
+                          React.createElement("span", { className: "text-[0.6875rem] text-slate-200" }, "="),
                           React.createElement("input", {
                             type: "number", value: b.varValue != null ? b.varValue : 50,
                             'aria-label': t('stem.coding.variable_value', 'Variable value'),
@@ -7113,7 +7428,7 @@
                             className: "w-12 min-h-6 px-1 py-0.5 rounded text-[0.6875rem] bg-white/20 text-white text-center",
                             placeholder: "name"
                           }),
-                          React.createElement("span", { className: "text-[0.6875rem] text-white/60" }, "+="),
+                          React.createElement("span", { className: "text-[0.6875rem] text-slate-200" }, "+="),
                           React.createElement("input", {
                             type: "number", value: b.varDelta != null ? b.varDelta : 10,
                             'aria-label': t('stem.coding.variable_amount_to_add', 'Amount to add to variable'),
@@ -7169,7 +7484,7 @@
                   // Line numbers
                   React.createElement("div", {
                     'aria-hidden': 'true',
-                    style: { background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text-soft, #475569)', fontFamily: 'monospace', fontSize: '11px', padding: '12px 8px 12px 6px', textAlign: 'right', lineHeight: '1.5', userSelect: 'none', borderRight: '1px solid var(--allo-stem-border, #1e293b)', minWidth: '28px' }
+                    style: { background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text-soft, #475569)', fontFamily: 'monospace', fontSize: '0.75rem', padding: '12px 8px 12px 6px', textAlign: 'right', lineHeight: '1.5', userSelect: 'none', borderRight: '1px solid var(--allo-stem-border, #1e293b)', minWidth: '28px' }
                   }, (textCode || '').split('\n').map(function(_, i) { return React.createElement('div', { key: i }, i + 1); })),
                   React.createElement("textarea", {
                     'aria-label': t('stem.coding.code_editor_2', 'Code editor'),
@@ -7269,13 +7584,14 @@
                 }, '📊 ' + runHistory.length + ' run' + (runHistory.length !== 1 ? 's' : '') + ' • ' + drawnLines.length + ' lines drawn')
               ),
 
-              // ── Challenges panel (TURTLE MODE) ──
+              // ── Challenges panel (TURTLE MODE, progressive disclosure) ──
             playgroundMode === 'turtle' &&
-              React.createElement("div", { className: "coding-challenges bg-slate-800 rounded-xl p-3 border border-slate-700" },
-                React.createElement("h3", { className: "text-xs font-bold text-amber-300 uppercase tracking-wider mb-2" },
-                  "🏆 Challenges (" + completed.length + "/" + CHALLENGES.length + ")"
+              React.createElement("details", { 'data-coding-challenges': 'true', className: "coding-challenges bg-slate-800 rounded-xl p-3 border border-slate-700" },
+                React.createElement("summary", { className: "cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-amber-300 uppercase tracking-wider list-none" },
+                  React.createElement("span", null, "🏆 Challenges (" + completed.length + "/" + CHALLENGES.length + ")"),
+                  React.createElement("span", { className: "text-[0.6875rem] font-semibold normal-case text-amber-200/80" }, "Expand ▾")
                 ),
-                React.createElement("div", { className: "flex flex-col gap-1" },
+                React.createElement("div", { className: "flex flex-col gap-1 mt-2 pt-2 border-t border-slate-700/70" },
                   CHALLENGES.map(function (ch, ci) {
                     var done = completed.indexOf(ch.id) >= 0;
                     var active = challengeIdx === ci;
@@ -7426,12 +7742,13 @@
                   React.createElement("span", null, "Frame " + (timelineFrames.length - 1))
                 )
               ),
-              // ── Achievement Badges Gallery ──
-              React.createElement("div", { className: "bg-slate-900 bg-gradient-to-br from-amber-900/30 to-orange-900/30 rounded-xl p-3 border border-amber-600/30" },
-                React.createElement("h4", { className: "text-xs font-bold text-amber-300 mb-2 flex items-center gap-1" },
-                  React.createElement("span", null, "🏆"), " Badges (" + earnedBadges.length + "/" + BADGES.length + ")"
+              // ── Achievement Badges Gallery (progressive disclosure) ──
+              React.createElement("details", { 'data-coding-badges': 'true', className: "bg-slate-900 bg-gradient-to-br from-amber-900/30 to-orange-900/30 rounded-xl p-3 border border-amber-600/30" },
+                React.createElement("summary", { className: "cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-amber-300 list-none" },
+                  React.createElement("span", { className: "flex items-center gap-1" }, React.createElement("span", null, "🏆"), " Badges (" + earnedBadges.length + "/" + BADGES.length + ")"),
+                  React.createElement("span", { className: "text-[0.6875rem] font-semibold text-amber-200/80" }, "View ▾")
                 ),
-                React.createElement("div", { className: "grid gap-1", style: { gridTemplateColumns: 'repeat(5, 1fr)' } },
+                React.createElement("div", { className: "grid gap-1 mt-2 pt-2 border-t border-amber-600/20", style: { gridTemplateColumns: 'repeat(5, 1fr)' } },
                   BADGES.map(function(badge) {
                     var earned = earnedBadges.indexOf(badge.id) >= 0;
                     return React.createElement("div", {
@@ -7455,41 +7772,44 @@
               ),
               // ── AI / Offline AST Coach Panel ──
               showAIPanel && renderCoachPanel(),
-              // ── Variable Inspector / Debug Panel ──
-              React.createElement("div", { className: "bg-gradient-to-br from-slate-800/80 to-slate-900/80 rounded-xl p-3 border border-slate-600/40" },
-                React.createElement("h4", { className: "text-xs font-bold text-emerald-300 mb-2 flex items-center gap-1" },
-                  React.createElement("span", null, "🔍"), t('stem.coding.variable_inspector', " Variable Inspector")
+              // ── Variable Inspector / Debug Panel (progressive disclosure) ──
+              React.createElement("details", { 'data-coding-var-inspector': 'true', className: "bg-gradient-to-br from-slate-800/80 to-slate-900/80 rounded-xl p-3 border border-slate-600/40" },
+                React.createElement("summary", { className: "cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-emerald-300 list-none" },
+                  React.createElement("span", { className: "flex items-center gap-1" }, React.createElement("span", null, "🔍"), t('stem.coding.variable_inspector', " Variable Inspector")),
+                  React.createElement("span", { className: "text-[0.6875rem] font-mono text-slate-300" }, "x:" + Math.round(turtleState.x) + " y:" + Math.round(turtleState.y) + " ▾")
                 ),
-                React.createElement("div", { className: "grid gap-1", style: { gridTemplateColumns: '1fr 1fr' } },
-                  // Turtle State
-                  React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
-                    t('stem.coding.x', "🐢 x: "), React.createElement("span", { className: "text-cyan-300 font-bold" }, Math.round(turtleState.x))
+                React.createElement("div", { className: "mt-2 pt-2 border-t border-slate-600/30" },
+                  React.createElement("div", { className: "grid gap-1", style: { gridTemplateColumns: '1fr 1fr' } },
+                    // Turtle State
+                    React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
+                      t('stem.coding.x', "🐢 x: "), React.createElement("span", { className: "text-cyan-300 font-bold" }, Math.round(turtleState.x))
+                    ),
+                    React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
+                      t('stem.coding.y', "🐢 y: "), React.createElement("span", { className: "text-cyan-300 font-bold" }, Math.round(turtleState.y))
+                    ),
+                    React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
+                      t('stem.coding.angle', "🧭 angle: "), React.createElement("span", { className: "text-amber-300 font-bold" }, Math.round(turtleState.angle) + "°")
+                    ),
+                    React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
+                      t('stem.coding.pen', "✏️ pen: "), React.createElement("span", { className: turtleState.penDown ? "text-green-400 font-bold" : "text-red-400 font-bold" }, turtleState.penDown ? "down" : "up")
+                    ),
+                    React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
+                      t('stem.coding.lines', "📐 lines: "), React.createElement("span", { className: "text-purple-300 font-bold" }, drawnLines.length)
+                    ),
+                    React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
+                      t('stem.coding.step', "⚡ step: "), React.createElement("span", { className: "text-orange-300 font-bold" }, stepIdx >= 0 ? stepIdx : "—")
+                    )
                   ),
-                  React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
-                    t('stem.coding.y', "🐢 y: "), React.createElement("span", { className: "text-cyan-300 font-bold" }, Math.round(turtleState.y))
-                  ),
-                  React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
-                    t('stem.coding.angle', "🧭 angle: "), React.createElement("span", { className: "text-amber-300 font-bold" }, Math.round(turtleState.angle) + "°")
-                  ),
-                  React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
-                    t('stem.coding.pen', "✏️ pen: "), React.createElement("span", { className: turtleState.penDown ? "text-green-400 font-bold" : "text-red-400 font-bold" }, turtleState.penDown ? "down" : "up")
-                  ),
-                  React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
-                    t('stem.coding.lines', "📐 lines: "), React.createElement("span", { className: "text-purple-300 font-bold" }, drawnLines.length)
-                  ),
-                  React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
-                    t('stem.coding.step', "⚡ step: "), React.createElement("span", { className: "text-orange-300 font-bold" }, stepIdx >= 0 ? stepIdx : "—")
-                  )
-                ),
-                // User-defined variables
-                d._vars && Object.keys(d._vars).length > 0 && React.createElement("div", { className: "mt-2 border-t border-slate-600/30 pt-2" },
-                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-300 uppercase tracking-wider" }, t('stem.coding.user_variables', "User Variables")),
-                  React.createElement("div", { className: "grid gap-1 mt-1", style: { gridTemplateColumns: '1fr 1fr' } },
-                    Object.keys(d._vars || {}).filter(function(k) { return k.indexOf('__func_') !== 0; }).map(function(vk) {
-                      return React.createElement("div", { key: vk, className: "text-[0.6875rem] font-mono text-slate-300 bg-emerald-900/30 rounded px-2 py-1 border border-emerald-700/20" },
-                        "$" + vk + " = ", React.createElement("span", { className: "text-emerald-300 font-bold" }, String(d._vars[vk]))
-                      );
-                    })
+                  // User-defined variables
+                  d._vars && Object.keys(d._vars).length > 0 && React.createElement("div", { className: "mt-2 border-t border-slate-600/30 pt-2" },
+                    React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-300 uppercase tracking-wider" }, t('stem.coding.user_variables', "User Variables")),
+                    React.createElement("div", { className: "grid gap-1 mt-1", style: { gridTemplateColumns: '1fr 1fr' } },
+                      Object.keys(d._vars || {}).filter(function(k) { return k.indexOf('__func_') !== 0; }).map(function(vk) {
+                        return React.createElement("div", { key: vk, className: "text-[0.6875rem] font-mono text-slate-300 bg-emerald-900/30 rounded px-2 py-1 border border-emerald-700/20" },
+                          "$" + vk + " = ", React.createElement("span", { className: "text-emerald-300 font-bold" }, String(d._vars[vk]))
+                        );
+                      })
+                    )
                   )
                 )
               ),

@@ -5,9 +5,10 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { sliceBetween } from './helpers/anchored_slice.js';
 const harnessSource = fs.readFileSync('tests/aifix_chunk_gates.test.js', 'utf8');
 const make = new Function('fs', 'path',
-  harnessSource.slice(harnessSource.indexOf('const SRC ='), harnessSource.indexOf('const DOC =')) + '\nreturn harness;')(fs, path);
+  sliceBetween(harnessSource, 'const SRC =', 'const DOC =', { file: 'tests/aifix_chunk_gates.test.js' }) + '\nreturn harness;')(fs, path);
 const SRC = fs.readFileSync(process.env.ALLO_PIPELINE_SOURCE || path.resolve('doc_pipeline_source.jsx'), 'utf8');
 // The exact print rule the pipeline writes into every generated page.
 const printRule = (SRC.match(/^@media print \{ body \{ padding: 0\.5in; \}[^\r\n]*$/m) || [])[0];

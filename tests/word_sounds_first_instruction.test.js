@@ -71,6 +71,14 @@ const CATS = {
   words: [],
 };
 let fetchLog = [];
+// Use the real setup slot mapping. A recording saved in the editor uses
+// "how_many_sounds" while the counting board requests "inst_counting".
+function setupInstructionSlots() {
+  const src = readFileSync('word_sounds_setup_source.jsx', 'utf8');
+  return new Function('window', src.slice(src.indexOf('const PHONEME_PACK_CHEERS ='), src.indexOf('// ── Voice Pack LIBRARY')) +
+    '\nreturn { apply:applyInstrToBank, sample:instrReferenceClip, slots:INSTR_SLOT_KEYS };')(window);
+}
+
 function installRealBanks(delays = {}) {
   const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
   const start = anti.indexOf('let _AUDIO_BANK = null;');
@@ -138,6 +146,7 @@ beforeEach(() => {
 afterEach(async () => {
   if (root) await act(async () => root.unmount()); root = null; host?.remove();
   window.Audio = originalAudio; globalThis.Audio = originalGlobalAudio;
+  delete window.__alloPromoteModule;
   delete window.__ALLO_ISOLATION_AUDIO; delete window.__ALLO_INSTRUCTION_AUDIO; delete window.__ALLO_PHONEME_AUDIO_BANK; delete window.getAudio;
   vi.clearAllTimers(); vi.useRealTimers(); delete globalThis.IS_REACT_ACT_ENVIRONMENT; vi.restoreAllMocks();
 });
@@ -301,6 +310,72 @@ describe('waking the local voice early', () => {
 });
 
 describe('opening the player', () => {
+  it.each(['counting', 'isolation'])('plays the recorded %s prompt if AudioBanks is still queued', async activity => {
+    installRealBanks({ instructions: 1150, isolation: 1250 });
+    // The compiled host exposes getAudio before it registers the proxy module.
+    delete window.__ALLO_INSTRUCTION_AUDIO; delete window.__ALLO_ISOLATION_AUDIO;
+    delete window.AlloModules.AudioBanks;
+    window.__alloPromoteModule = vi.fn();
+    const callTTS = vi.fn(async () => null);
+    await mount({ activity, items: [pack(NO_PROMPTS)], selectedVoice: 'af_heart', callTTS });
+    await tick(5000);
+    expect(plays()[0]).toBe(INST_EXPECT[activity]);
+    expect(window.__alloPromoteModule.mock.calls.filter(([key]) => key === 'AudioBanks')).toHaveLength(1);
+    expect(NOTICE.test(host.textContent)).toBe(false);
+    expect(fetchLog.filter(entry => entry.name === 'instructions.json')).toHaveLength(1);
+    expect(fetchLog.filter(entry => entry.name === 'isolation.json')).toHaveLength(1);
+  });
+
+  it('keeps an existing teacher recording ahead of the default prompt', async () => {
+    installRealBanks();
+    await tick(200);
+    void window.__ALLO_INSTRUCTION_AUDIO.inst_counting;
+    await tick(200);
+    const { apply, sample } = setupInstructionSlots();
+    expect(sample('how_many_sounds')).toBe('data:audio/mp3;base64,' + b64('BANK:inst_counting'));
+    apply({ how_many_sounds: bankClip('teacher_prompt') }, 'teacher-model');
+    window.__alloPromoteModule = vi.fn();
+    await mount({ activity: 'counting', items: [pack()], callTTS: async () => null });
+    await tick(4000);
+    try {
+      expect(plays()[0]).toBe('BANK:teacher_prompt');
+      expect(window.__alloPromoteModule).not.toHaveBeenCalledWith('AudioBanks');
+      expect(window.__ALLO_INSTRUCTION_AUDIO.counting).toBe(bankClip('teacher_prompt'));
+    } finally { apply({}, 'teacher-model'); }
+    window.dispatchEvent(new Event('audio_bank_loaded'));
+    expect(window.__ALLO_INSTRUCTION_AUDIO.inst_counting).toBe(bankClip('inst_counting'));
+  });
+
+  it('restores only the selected model after a late bank registration and discards a replaced model', () => {
+    const { apply } = setupInstructionSlots();
+    delete window.__ALLO_INSTRUCTION_AUDIO;
+    apply({ how_many_sounds:bankClip('a') }, 'teacher-model');
+    apply({ how_many_sounds:bankClip('b') }, 'teacher-model');
+    window.__ALLO_INSTRUCTION_AUDIO = {};
+    window.dispatchEvent(new Event('alloflow:module-registry-changed'));
+    expect(window.__ALLO_INSTRUCTION_AUDIO.inst_counting).toBe(bankClip('b'));
+    apply({ how_many_sounds:bankClip('private') }, 'student-voice');
+    expect(window.__ALLO_INSTRUCTION_AUDIO.inst_counting).toBeNull();
+    window.__ALLO_INSTRUCTION_AUDIO = {};
+    window.dispatchEvent(new Event('audio_bank_loaded'));
+    expect(Object.values(window.__ALLO_INSTRUCTION_AUDIO)).toEqual([]);
+  });
+
+  it('routes editor recordings to the correct activity and preserves directional sound-sort cues', () => {
+    const { apply } = setupInstructionSlots();
+    window.__ALLO_INSTRUCTION_AUDIO = { sound_match_start:'start', sound_match_end:'end' };
+    const pairs = {"how_many_sounds":"inst_counting","listen_to_sounds":"inst_blending","break_the_word":"inst_segmentation","which_word_rhymes":"inst_rhyming","trace_the_letter":"trace_letter","match_sounds_to_letters":"mapping","spell_the_word":"inst_spelling_bee","sort_the_sounds":"inst_sound_sort","find_word_family":"inst_word_families","unscramble_the_word":"inst_word_scramble","find_missing_letter":"inst_missing_letter"};
+    apply(Object.fromEntries(Object.keys(pairs).map(slot=>[slot,bankClip(slot)])), 'teacher-model');
+    try {
+      for (const [slot, key] of Object.entries(pairs)) {
+        expect(window.__ALLO_INSTRUCTION_AUDIO[key]).toBe(bankClip(slot));
+        expect(window.__ALLO_INSTRUCTION_AUDIO[slot]).toBe(bankClip(slot));
+      }
+      expect(window.__ALLO_INSTRUCTION_AUDIO.sound_match_start).toBe('start');
+      expect(window.__ALLO_INSTRUCTION_AUDIO.sound_match_end).toBe('end');
+    } finally { apply({}, 'teacher-model'); }
+  });
+
   it('starts both instruction banks downloading before any activity needs them', async () => {
     installRealBanks({ default: BANK_NEVER, index: 0 });
     await mount({ activity: 'counting', items: [pack()], selectedVoice: 'af_heart', callTTS: async () => null });

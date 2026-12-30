@@ -3,6 +3,7 @@
 // named to students in About and Changelog.
 // FRACTIONS_LEFTOVERS_SRC points the suite at another copy for the fail-first proof.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -87,9 +88,9 @@ describe('1. the length model label', () => {
 
 describe('2. strip parts in the contrast theme', () => {
   const src = fs.readFileSync(FILE, 'utf8');
-  const blockStart = src.indexOf("st.id = 'allo-fractions-hc-extra-css'");
-  const line = src.slice(blockStart, src.indexOf('\n', src.indexOf('st.textContent', blockStart)));
-  const extra = line.slice(line.indexOf('"') + 1, line.lastIndexOf('"')).replace(/\\"/g, '"');
+  const blockStart = indexOfOrThrow(src, "st.id = 'allo-fractions-hc-extra-css'", { file: FILE });
+  const line = src.slice(blockStart, indexOfOrThrow(src, '\n', { from: indexOfOrThrow(src, 'st.textContent', { from: blockStart, file: FILE }), file: FILE }));
+  const extra = line.slice(indexOfOrThrow(line, '"') + 1, line.lastIndexOf('"')).replace(/\\"/g, '"');
   // The real rules in a real stylesheet, on top of the host's: every button black ink, and green under the pointer.
   const rulesFor = (sel) => extra.split('}').filter(Boolean).filter((r) => r.split('{')[0].split(/,(?=\.theme-contrast)/).some((s) => s.trim().endsWith(sel))).map((r) => r.split('{')[1]).join(';');
   it.each([
@@ -256,11 +257,14 @@ describe('4. the practice log claims nothing it cannot know', () => {
 });
 
 describe('5. About and Changelog for students', () => {
-  const HIDDEN_ABOUT = ['37 CCSS standards mapped', '12 misconceptions library', '9 IEP goal templates', '4 lesson plan templates', '8 hands-on activity recipes', '5 math talk strings', 'Visit the Standards tab'];
+  const HIDDEN_ABOUT = ['CCSS references', '12 misconceptions library', '9 IEP goal templates', '4 lesson plan templates', '8 hands-on activity recipes', '5 math talk strings', 'Visit the Standards tab'];
   const HIDDEN_LOG = ['Learn, Practice, Apply, Teacher', 'RTI probe generator', 'IEP goal templates', 'lesson plan templates', 'misconception library', 'hands-on activity recipes', 'Worksheet generator', 'parent guide'];
   it('a student sees none of it, and keeps the rest', async () => {
     await mount({ tab: 'aboutSuper', aboutSub: 'about' }, { isTeacherMode: false });
     for (const bad of HIDDEN_ABOUT) expect(panel().includes(bad), bad).toBe(false);
+    expect(panel()).not.toMatch(/\d+ CCSS (?:standards mapped|references)/);
+    expect(panel()).toContain('55 word problems');
+    expect(panel()).not.toContain('80+ word problems');
     expect(panel()).toContain('7 visual models');
     expect(panel()).toContain('12 languages');
     await mount({ tab: 'aboutSuper', aboutSub: 'changelog' }, { isTeacherMode: false });
@@ -272,6 +276,8 @@ describe('5. About and Changelog for students', () => {
   it('a teacher sees all of it', async () => {
     await mount({ tab: 'aboutSuper', aboutSub: 'about' }, TEACHER);
     for (const want of HIDDEN_ABOUT) expect(panel(), want).toContain(want);
+    expect(panel()).toContain('38 CCSS references');
+    expect(panel()).toContain('55 word problems');
     await mount({ tab: 'aboutSuper', aboutSub: 'changelog' }, TEACHER);
     for (const want of HIDDEN_LOG) expect(panel(), want).toContain(want);
   });

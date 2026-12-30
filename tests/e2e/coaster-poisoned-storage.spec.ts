@@ -32,7 +32,7 @@ const SEL = '[aria-label="Coaster Lab 3-D designer"]';
 const TOOL = readFileSync('stem_lab/stem_tool_coasterlab.js', 'utf8');
 const KEYS = [...new Set([...TOOL.matchAll(/'(coaster_lab[a-z0-9_]*)'/g)].map(m => m[1]))]
   .filter(k => k !== 'coaster_lab_onboarding_v1');   // set to 'complete' so the tool opens past the intro
-const TABS = ['build', 'cert', 'report', 'missions'];
+const TABS = ['build', 'cert', 'report', 'missions', 'lab'];
 
 test('the source still declares every key this sweep poisons', () => {
   expect(KEYS.length).toBeGreaterThanOrEqual(23);
@@ -60,7 +60,7 @@ for(const junk of ['__junk__', '', '{]', '-999999', '[]', '{"points":[]}', 'null
         const panel = document.getElementById('clab-tab-' + i) as HTMLElement | null;
         if(!panel || panel.hidden) return null;
         const live: Record<string, number> = {};
-        for(const sel of ['#clab-problems', '#clab-markerLegend', '#clab-elementPalette', '#clab-safetyList', '#clab-missionList', '#clab-reportBody']){
+        for(const sel of ['#clab-problems', '#clab-markerLegend', '#clab-elementPalette', '#clab-safetyList', '#clab-missionList', '#clab-reportBody', '#clab-questionList', '#clab-benchList']){
           const el = panel.querySelector(sel) as HTMLElement | null;
           if(el) live[sel] = (el.innerText || '').trim().length;
         }

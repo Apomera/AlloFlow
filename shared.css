@@ -1397,7 +1397,8 @@ html.theme-contrast {
     color: var(--site-dark-ink);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.card, .about-card, .about-callout, .about-table-wrap, .about-answer-list, .btn-primary, .btn-secondary, .jump-pill, .nav-links .cta-btn, .nav-links .sponsor-btn) {
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.card, .about-card, .about-callout, .about-table-wrap, .about-answer-list, .btn-primary, .btn-secondary, .jump-pill),
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .nav-links :is(.cta-btn, .sponsor-btn) {
     border-width: 2px;
     transition: none;
 }

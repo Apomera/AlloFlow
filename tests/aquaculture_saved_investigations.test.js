@@ -451,7 +451,7 @@ describe('Aquaculture original investigation archive and branching', () => {
   });
 
   it.each(['prediction', 'investigationId'])('does not mark a changed %s as archived merely because model inputs match', async field => {
-    const record = comparison({ modelVersion: '2026.10-stock-feedback', investigationId: 'oxygen-buffer' });
+    const record = comparison({ modelVersion: '2026.12-gas-nitrogen', investigationId: 'oxygen-buffer' });
     const workspace = { ...record.currentScenario, baselineScenario: record.baselineScenario, prediction: record.prediction, investigationId: record.investigationId, experiments: [record], observation: '', evidence: { claim: '', evidence: '', reasoning: '', nextTest: '' } };
     workspace[field] = field === 'prediction' ? 'This is a different prediction requiring its own explanation.' : 'flow-response';
     await mount(workspace);

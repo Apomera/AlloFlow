@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
@@ -166,8 +167,8 @@ describe('Wave 25 Bug Sweep (2026-11-21) — Parity, SSR, Safety & Hardening', (
       expect(src).toContain('reefIsGlobalMuted');
       expect(src).toContain('alloflow-mute-changed');
       expect(src).toContain('document.hidden');
-      const soundStart = src.indexOf('function reefIsGlobalMuted');
-      const soundEnd = src.indexOf('ReefSoundPanel', soundStart + 200) + 1200;
+      const soundStart = indexOfOrThrow(src, 'function reefIsGlobalMuted');
+      const soundEnd = indexOfOrThrow(src, 'ReefSoundPanel', { from: soundStart + 200 }) + 1200;
       const soundSlice = src.slice(soundStart, soundEnd);
       expect(soundSlice).not.toContain('.close()');
       expect(soundSlice).not.toContain('.suspend(');

@@ -76,11 +76,23 @@
     // Untimed (an accommodation): the form's clock is taken away. usualTimeLimitS is the form's own limit, so the
     // results can say what was changed. A rate cannot be worked out without a clock.
     if (spec.untimed) { check.untimed = true; check.usualTimeLimitS = spec.usualTimeLimitS; }
+    else if (spec.extendedTime) { check.extendedTime = spec.extendedTime; check.usualTimeLimitS = spec.usualTimeLimitS; }
+    if (spec.verticalMath) check.verticalMath = true;
+    if (spec.hideTimer) check.hideTimer = true;
+    if (spec.readAloud) check.readAloudAccommodation = true;
     var lesson = { schema: LESSON_SCHEMA, player: PLAYER, lessonId: spec.lessonId, revision: '', language: 'en', title: spec.title, showLetters: false,
       mode: 'probe', form: spec.form, timeLimitS: spec.timeLimitS || null, check: check, activityTitles: {},
       blocks: [{ activity: spec.activity, items: items }], feedback: { correct: [], retry: null }, audio: {}, images: {}, submit: null };
     lesson.activityTitles[spec.activity] = spec.name;
     return stamp(lesson);
+  }
+  function normalizeTimeMultiplier(value) {
+    if (value == null || value === '' || value === false || value === 1 || value === '1' || value === '1x') return 1;
+    var raw = typeof value === 'string' ? value.trim().toLowerCase().replace(/x$/, '') : value;
+    var n = Number(raw);
+    if (n === 1.5) return 1.5;
+    if (n === 2) return 2;
+    return 1;
   }
 
   // The value of a problem written with numbers and + - x / (and the other signs of OPS) and brackets, worked out with
@@ -303,8 +315,9 @@
   // the measure and the packet id (packets_results_reader.js seriesKey), never by this title.
   // 2026-11-18 (owner): the student sees this title, so it names no grade ("Missing Number, version A"); the grade is in
   // meta.grade and the packet id (-gk, -g3), which the results page reads. legacy = the 11-13 wording, for reopen.
-  function formTitle(name, grade, form, untimed, legacy) {
-    return name + (legacy ? ', ' + (grade === 'K' ? 'kindergarten' : 'grade ' + grade) : '') + ', version ' + form + (untimed ? ', untimed' : '');
+  function formTitle(name, grade, form, untimed, legacy, extendedTime) {
+    return name + (legacy ? ', ' + (grade === 'K' ? 'kindergarten' : 'grade ' + grade) : '') + ', version ' + form
+      + (untimed ? ', untimed' : (extendedTime ? ', ' + extendedTime + ' time' : ''));
   }
 
   // A fixed form of one of the three measures. bank = the parsed psychometric_math_probes.json.
@@ -329,11 +342,15 @@
     var version = Number(data.version);
     var limit = Number(data.timeLimit) > 0 ? Number(data.timeLimit) : m.timeLimitS;
     var untimed = o.untimed === true;
+    var mult = untimed ? 1 : normalizeTimeMultiplier(o.timeMultiplier != null ? o.timeMultiplier : o.extendedTime);
+    var extendedTime = mult > 1 ? (String(mult) + 'x') : '';
+    var effectiveLimit = untimed ? null : (mult > 1 ? Math.round(limit * mult) : limit);
     var sample = sampleFor(problems, id);
     var defaultPractice = Array.isArray(sample) ? sample : (sample ? [sample] : m.practice);
-    return makeLesson({ lessonId: m.slug + '-g' + grade.toLowerCase(), title: formTitle(m.name, grade, form, untimed), form: form, activity: id, name: m.name,
+    return makeLesson({ lessonId: m.slug + '-g' + grade.toLowerCase(), title: formTitle(m.name, grade, form, untimed, false, extendedTime), form: form, activity: id, name: m.name,
       measure: m.code, unit: m.unit, scoringVersion: m.scoringVersion, formVersion: Number.isInteger(version) && version > 0 ? version : 1,
-      timeLimitS: untimed ? null : limit, untimed: untimed, usualTimeLimitS: limit, allowSkip: m.allowSkip, grade: grade,
+      timeLimitS: effectiveLimit, untimed: untimed, extendedTime: extendedTime, usualTimeLimitS: limit, allowSkip: m.allowSkip, grade: grade,
+      verticalMath: o.verticalMath === true, hideTimer: o.hideTimer === true, readAloud: o.readAloud === true,
       practice: o.practice === false ? [] : Array.isArray(o.practice) ? o.practice : defaultPractice, problems: problems });
   }
 
@@ -351,6 +368,10 @@
     var problems = list.map(function (p, i) { return checkProblem(p, i + 1, o.allowRemainders === true); });
     var practice = (Array.isArray(o.practice) ? o.practice : []).slice(0, 5).map(function (p, i) { return checkProblem(p, 'practice ' + (i + 1), o.allowRemainders === true); });
     var limit = checkTimeLimit(o.timeLimitS);
+    var mult = limit ? normalizeTimeMultiplier(o.timeMultiplier != null ? o.timeMultiplier : o.extendedTime) : 1;
+    var extendedTime = mult > 1 ? (String(mult) + 'x') : '';
+    var effectiveLimit = limit ? (mult > 1 ? Math.min(3600, Math.round(limit * mult)) : limit) : null;
+    var extraOpts = { extendedTime: extendedTime, usualTimeLimitS: extendedTime ? limit : null, verticalMath: o.verticalMath === true, hideTimer: o.hideTimer === true, readAloud: o.readAloud === true };
     var anyQd = problems.some(function (p) { return p.left != null && p.right != null; });
     var allQd = anyQd && problems.every(function (p) { return p.left != null && p.right != null; });
     if (anyQd && !allQd) throw new Error('Do not mix Quantity Discrimination (e.g. 38 vs 83) with typed problems in the same check.');
@@ -358,23 +379,23 @@
       var mQd = MEASURES.quantity_discrimination;
       var qdSample = sampleFor(problems, 'quantity_discrimination');
       var qdPractice = o.practice === false ? [] : (Array.isArray(o.practice) ? practice : (Array.isArray(qdSample) ? qdSample : (qdSample ? [qdSample] : [])));
-      return makeLesson({ lessonId: 'qd-custom-' + fnv(JSON.stringify(problems)), title: text(o.title).replace(/\s+/g, ' ').trim().slice(0, 120) || 'Quantity Discrimination check', form: 'custom',
+      return makeLesson(Object.assign({ lessonId: 'qd-custom-' + fnv(JSON.stringify(problems)), title: text(o.title).replace(/\s+/g, ' ').trim().slice(0, 120) || 'Quantity Discrimination check', form: 'custom',
         activity: 'quantity_discrimination', name: mQd.name, measure: mQd.code, unit: mQd.unit, scoringVersion: mQd.scoringVersion, formVersion: 1,
-        timeLimitS: limit, allowSkip: o.allowSkip === true, practice: qdPractice, problems: problems });
+        timeLimitS: effectiveLimit, allowSkip: o.allowSkip === true, practice: qdPractice, problems: problems }, extraOpts));
     }
     var allMn = problems.every(function (p) { return p.display != null && /_{2,}/.test(p.display); });
     if (allMn) {
       var mMn = MEASURES.missing_number;
       var mnSample = sampleFor(problems, 'missing_number');
       var mnPractice = o.practice === false ? [] : (Array.isArray(o.practice) ? practice : (Array.isArray(mnSample) ? mnSample : (mnSample ? [mnSample] : [])));
-      return makeLesson({ lessonId: 'mn-custom-' + fnv(JSON.stringify(problems)), title: text(o.title).replace(/\s+/g, ' ').trim().slice(0, 120) || 'Missing Number check', form: 'custom',
+      return makeLesson(Object.assign({ lessonId: 'mn-custom-' + fnv(JSON.stringify(problems)), title: text(o.title).replace(/\s+/g, ' ').trim().slice(0, 120) || 'Missing Number check', form: 'custom',
         activity: 'missing_number', name: mMn.name, measure: mMn.code, unit: mMn.unit, scoringVersion: mMn.scoringVersion, formVersion: 1,
-        timeLimitS: limit, allowSkip: o.allowSkip !== false, practice: mnPractice, problems: problems });
+        timeLimitS: effectiveLimit, allowSkip: o.allowSkip !== false, practice: mnPractice, problems: problems }, extraOpts));
     }
     var m = MEASURES.math_computation;
-    return makeLesson({ lessonId: 'math-custom-' + fnv(JSON.stringify(problems)), title: text(o.title).replace(/\s+/g, ' ').trim().slice(0, 120) || 'Math check', form: 'custom',
-      activity: 'math_computation', name: m.name, measure: limit ? 'math_dcpm' : 'math_items', unit: limit ? 'digits_correct_per_minute' : 'items_correct',
-      scoringVersion: limit ? m.scoringVersion : 1, formVersion: 1, timeLimitS: limit, allowSkip: o.allowSkip !== false, practice: practice, problems: problems });
+    return makeLesson(Object.assign({ lessonId: 'math-custom-' + fnv(JSON.stringify(problems)), title: text(o.title).replace(/\s+/g, ' ').trim().slice(0, 120) || 'Math check', form: 'custom',
+      activity: 'math_computation', name: m.name, measure: effectiveLimit ? 'math_dcpm' : 'math_items', unit: effectiveLimit ? 'digits_correct_per_minute' : 'items_correct',
+      scoringVersion: effectiveLimit ? m.scoringVersion : 1, formVersion: 1, timeLimitS: effectiveLimit, allowSkip: o.allowSkip !== false, practice: practice, problems: problems }, extraOpts));
   }
 
   // "7+8, 12-5, 6x4, 20/4" -> [{ a, b, op }]; "3 + 4 + 5 = 12" -> { display, answer };
@@ -423,6 +444,91 @@
   // its own first line (dev-tools/build_packets_check_directions.cjs); until then it gets none, never half a screen.
   var SPOKEN = Object.freeze(Object.assign(Object.create(null), { quantity_discrimination: true, missing_number: true, math_computation: true }));
   var TIME_LABELS = Object.freeze(['check_ready_timed', 'check_ready_untimed', 'check_one_minute', 'check_minutes', 'check_seconds']);
+  // 2026-12-25 (Wave 4): 14-language + English localized spoken-directions manifest for offline localService===true
+  // playback when pre-recorded clips for a language or 5-minute (300s) duration are not present.
+  var CHECK_DIRECTIONS_14_LANGS = Object.freeze({
+    en: Object.freeze({ voiceLang: 'en-US', dir: 'ltr', qd: 'Tap the bigger number.', mn: 'Type the missing number.', mc: 'Type the answer to each one.', maze: 'Read the passage. At each blank, choose the one word out of three that makes the best sense in the sentence.', timed: 'You have {time}. Do as many as you can.', untimed: 'There is no clock. Take your time.', one_min: '1 minute', mins: '{n} minutes', secs: '{n} seconds', one_try: 'You get one try for each one. You cannot go back.', hear: 'Hear the directions', stop: 'Stop audio' }),
+    es: Object.freeze({ voiceLang: 'es-ES', dir: 'ltr', qd: 'Toca el número más grande.', mn: 'Escribe el número que falta.', mc: 'Escribe la respuesta de cada problema.', maze: 'Lee el pasaje. En cada espacio, elige la palabra que tiene más sentido.', timed: 'Tienes {time}. Haz tantos como puedas.', untimed: 'No hay reloj. Tómate tu tiempo.', one_min: '1 minuto', mins: '{n} minutos', secs: '{n} segundos', one_try: 'Tienes un intento para cada pregunta. No puedes volver atrás.', hear: 'Escuchar las instrucciones', stop: 'Detener audio' }),
+    pt: Object.freeze({ voiceLang: 'pt-BR', dir: 'ltr', qd: 'Toque no número maior.', mn: 'Digite o número que falta.', mc: 'Digite a resposta de cada conta.', maze: 'Leia o texto. Em cada espaço, escolha a palavra que faz mais sentido.', timed: 'Você tem {time}. Faça quantos puder.', untimed: 'Não há relógio. Leve o tempo que precisar.', one_min: '1 minuto', mins: '{n} minutos', secs: '{n} segundos', one_try: 'Você tem uma tentativa para cada item. Não é possível voltar.', hear: 'Ouvir as instruções', stop: 'Parar áudio' }),
+    fr: Object.freeze({ voiceLang: 'fr-FR', dir: 'ltr', qd: 'Touche le plus grand nombre.', mn: 'Écris le nombre manquant.', mc: 'Écris la réponse de chaque calcul.', maze: 'Lis le passage. Pour chaque blanc, choisis le mot qui a le plus de sens.', timed: 'Tu as {time}. Fais-en autant que possible.', untimed: 'Il n’y a pas de chronomètre. Prends ton temps.', one_min: '1 minute', mins: '{n} minutes', secs: '{n} secondes', one_try: 'Tu as un seul essai par question. Tu ne peux pas revenir en arrière.', hear: 'Écouter les consignes', stop: 'Arrêter l’audio' }),
+    ar: Object.freeze({ voiceLang: 'ar-SA', dir: 'rtl', qd: 'اضغط على العدد الأكبر.', mn: 'اكتب العدد الناقص.', mc: 'اكتب الإجابة لكل مسألة.', maze: 'اقرأ الفقرة. في كل فراغ، اختر الكلمة الأنسب للمعنى.', timed: 'لديك {time}. أجب عن أكبر عدد ممكن.', untimed: 'لا يوجد مؤقت. خذ وقتك.', one_min: 'دقيقة واحدة', mins: '{n} دقائق', secs: '{n} ثانية', one_try: 'لديك محاولة واحدة لكل سؤال. لا يمكنك الرجوع.', hear: 'استمع إلى التعليمات', stop: 'إيقاف الصوت' }),
+    vi: Object.freeze({ voiceLang: 'vi-VN', dir: 'ltr', qd: 'Chạm vào số lớn hơn.', mn: 'Nhập số còn thiếu.', mc: 'Nhập đáp án cho từng phép tính.', maze: 'Đọc đoạn văn. Ở mỗi chỗ trống, chọn từ phù hợp nhất.', timed: 'Em có {time}. Hãy làm nhiều nhất có thể.', untimed: 'Không có đồng hồ bấm giờ. Em cứ làm từ từ.', one_min: '1 phút', mins: '{n} phút', secs: '{n} giây', one_try: 'Em có một lần trả lời cho mỗi câu. Không thể quay lại.', hear: 'Nghe hướng dẫn', stop: 'Dừng âm thanh' }),
+    zh: Object.freeze({ voiceLang: 'zh-CN', dir: 'ltr', qd: '点击较大的数字。', mn: '输入缺少的数字。', mc: '输入每道题的答案。', maze: '阅读短文。在每个空格处，选择最通顺的词语。', timed: '你有{time}。尽量多做几题。', untimed: '没有计时器。请慢慢作答。', one_min: '1分钟', mins: '{n}分钟', secs: '{n}秒', one_try: '每道题有一次机会，不能返回修改。', hear: '收听说明', stop: '停止音频' }),
+    so: Object.freeze({ voiceLang: 'so-SO', dir: 'ltr', qd: 'Taabo lambarka weyn.', mn: 'Qor lambarka maqan.', mc: 'Qor jawaabta xisaab kasta.', maze: 'Akhri qoraalka. Meel kasta oo bannaan ka dooro ereyga ugu habboon.', timed: 'Waxaad haysataa {time}. Samee intii aad karto.', untimed: 'Saacad ma jirto. Waqtigaaga qaado.', one_min: '1 daqiiqo', mins: '{n} daqiiqo', secs: '{n} ilbiriqsi', one_try: 'Su’aal kasta hal isku day ayaad leedahay. Dib uma noqon kartid.', hear: 'Dhageyso tilmaamaha', stop: 'Jooji codka' }),
+    ht: Object.freeze({ voiceLang: 'ht-HT', dir: 'ltr', qd: 'Tape sou nimewo ki pi gran an.', mn: 'Ekri nimewo ki manke a.', mc: 'Ekri repons pou chak pwoblèm.', maze: 'Li pasaj la. Pou chak espas vid, chwazi mo ki pi byen ale a.', timed: 'Ou gen {time}. Fè otan ou kapab.', untimed: 'Pa gen revèy. Pran tan ou.', one_min: '1 minit', mins: '{n} minit', secs: '{n} segonn', one_try: 'Ou gen yon sèl esè pou chak kesyon. Ou pa ka tounen dèyè.', hear: 'Koute enstriksyon yo', stop: 'Kanpe odyo a' }),
+    sw: Object.freeze({ voiceLang: 'sw-KE', dir: 'ltr', qd: 'Gusa nambari kubwa zaidi.', mn: 'Andika nambari inayokosekana.', mc: 'Andika jibu la kila swali.', maze: 'Soma kifungu. Katika kila nafasi, chagua neno linalofaa zaidi.', timed: 'Una {time}. Fanya maswali mengi uwezavyo.', untimed: 'Hakuna kipima muda. Chukua muda wako.', one_min: 'dakika 1', mins: 'dakika {n}', secs: 'sekunde {n}', one_try: 'Una jaribio moja kwa kila swali. Huwezi kurudi nyuma.', hear: 'Sikiliza maelekezo', stop: 'Simamisha sauti' }),
+    fa: Object.freeze({ voiceLang: 'fa-IR', dir: 'rtl', qd: 'روی عدد بزرگ‌تر بزنید.', mn: 'عدد جاافتاده را بنویسید.', mc: 'پاسخ هر مسئله را بنویسید.', maze: 'متن را بخوانید. در هر جای خالی، مناسب‌ترین واژه را انتخاب کنید.', timed: 'شما {time} فرصت دارید. تا جایی که می‌توانید پاسخ دهید.', untimed: 'زمان‌بندی وجود ندارد. با آرامش پاسخ دهید.', one_min: '۱ دقیقه', mins: '{n} دقیقه', secs: '{n} ثانیه', one_try: 'برای هر پرسش یک بار فرصت دارید و نمی‌توانید به عقب برگردید.', hear: 'شنیدن راهنما', stop: 'توقف صدا' }),
+    ln: Object.freeze({ voiceLang: 'ln-CD', dir: 'ltr', qd: 'Finá motángo ya monene.', mn: 'Komá motángo oyo ezángí.', mc: 'Komá eyano mpo na motuna moko na moko.', maze: 'Tángá lisolo. Na esika nyonso ya mpamba, poná liloba oyo ebongi.', timed: 'Ozali na {time}. Salá mingi ndenge okoki.', untimed: 'Ngonga ezali te. Zwa ntango na yo.', one_min: 'miniti 1', mins: 'miniti {n}', secs: 'sɛgɔ́ndɛ {n}', one_try: 'Ozali na komeka moko mpo na motuna moko. Okoki kozonga sima te.', hear: 'Yoká malako', stop: 'Tika mongongo' }),
+    rw: Object.freeze({ voiceLang: 'rw-RW', dir: 'ltr', qd: 'Kanda ku mubare munini.', mn: 'Andika umubare uburamo.', mc: 'Andika igisubizo kuri buri kibazo.', maze: 'Soma umwandiko. Mu mwanya urimo ubusa, hitamo ijambo rikwiye.', timed: 'Ufite {time}. Kora ibishoboka byinshi.', untimed: 'Nta saha ibara. Fata igihe cyawe.', one_min: 'umunota 1', mins: 'iminota {n}', secs: 'amasegonda {n}', one_try: 'Ufite igerageza rimwe kuri buri kibazo. Ntushobora gusubira inyuma.', hear: 'Umva amabwiriza', stop: 'Hagarika amajwi' }),
+    rn: Object.freeze({ voiceLang: 'rn-BI', dir: 'ltr', qd: 'Fyonda ku gitigiri kinini.', mn: 'Andika igitigiri kibura.', mc: 'Andika inyishu ku kibazo kimwe kimwe.', maze: 'Soma igisomwa. Mu kibanza kigaragara, hitamwo ijambo ribereye.', timed: 'Ufise {time}. Kora vyinshi bishoboka.', untimed: 'Nta saha ihari. Fata umwanya wawe.', one_min: 'umunota 1', mins: 'iminota {n}', secs: 'amasegonda {n}', one_try: 'Ufise igerageza rimwe kuri buri kibazo. Ntushobora gusubira inyuma.', hear: 'Umviriza amabwiriza', stop: 'Hagarika ijwi' }),
+    ps: Object.freeze({ voiceLang: 'ps-AF', dir: 'rtl', qd: 'په لوی عدد کلیک وکړئ.', mn: 'ورک شوی عدد ولیکئ.', mc: 'د هرې پوښتنې ځواب ولیکئ.', maze: 'متن ولولئ. په هر تش ځای کې تر ټولو مناسبه کلمه وټاکئ.', timed: 'تاسو {time} وخت لرئ. څومره چې کولی شئ ځواب ورکړئ.', untimed: 'وخت نه دی ټاکل شوی. په آرامۍ سره کار وکړئ.', one_min: '۱ دقیقه', mins: '{n} دقیقې', secs: '{n} ثانیې', one_try: 'د هرې پوښتنې لپاره یوازې یوه هڅه لرئ. بېرته نشئ تلای.', hear: 'لارښوونې واورئ', stop: 'غږ ودروئ' }),
+  });
+  function normalizeDirLang(code) {
+    var base = text(code).toLowerCase().split(/[-_]/)[0];
+    return own(CHECK_DIRECTIONS_14_LANGS, base) ? base : '';
+  }
+  function localizedTimeLine(pack, seconds) {
+    var n = (typeof seconds === 'number' || (typeof seconds === 'string' && seconds.trim() !== '')) ? Math.round(Number(seconds)) : NaN;
+    if (!Number.isFinite(n) || !(n > 0)) return pack.untimed;
+    var tStr = n % 60 === 0 ? (n === 60 ? pack.one_min : pack.mins.replace('{n}', String(n / 60))) : pack.secs.replace('{n}', String(n));
+    return pack.timed.replace('{time}', tStr);
+  }
+  function localizedDirectionsFor(lesson, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var block = lesson && Array.isArray(lesson.blocks) ? lesson.blocks[0] : null;
+    var activity = block && typeof block === 'object' ? text(block.activity) : text(o.activity);
+    var taskKey = activity === 'quantity_discrimination' ? 'qd'
+      : (activity === 'missing_number' ? 'mn'
+        : (activity === 'math_computation' ? 'mc'
+          : (activity === 'maze_reading' ? 'maze' : 'mc')));
+    var sb = o.stationBilingual || (root && root.AlloPacketStationBilingual) || null;
+    var raw = o.homeLanguages != null ? o.homeLanguages : (lesson && lesson.homeLanguages);
+    var requested = Array.isArray(raw) ? raw : (typeof raw === 'string' ? raw.split(/[,\s]+/) : []);
+    var langs = [];
+    if (o.includeAll === true) {
+      langs = Object.keys(CHECK_DIRECTIONS_14_LANGS);
+    } else {
+      requested.forEach(function (c) {
+        var norm = normalizeDirLang(c);
+        if (norm && langs.indexOf(norm) < 0) langs.push(norm);
+      });
+      if (o.includeEnglish !== false && langs.indexOf('en') < 0) langs.unshift('en');
+    }
+    var seconds = lesson && lesson.timeLimitS != null ? lesson.timeLimitS : o.timeLimitS;
+    var nSec = (typeof seconds === 'number' || (typeof seconds === 'string' && seconds.trim() !== '')) ? Math.round(Number(seconds)) : null;
+    if (nSec !== null && (!Number.isFinite(nSec) || !(nSec > 0))) nSec = null;
+    var bank = o.bank && typeof o.bank === 'object' && o.bank.clips ? o.bank : null;
+    var byLang = {};
+    langs.forEach(function (code) {
+      var p = CHECK_DIRECTIONS_14_LANGS[code] || CHECK_DIRECTIONS_14_LANGS.en;
+      var sbPack = sb && sb.LANGUAGES && own(sb.LANGUAGES, code) ? sb.LANGUAGES[code] : null;
+      var lines = [p[taskKey], localizedTimeLine(p, nSec), p.one_try];
+      var hasClips = !!(code === 'en' && bank && lines.every(function (ln) {
+        return own(bank.clips, ln) && /^data:audio\/(?:mpeg|wav);base64,[A-Za-z0-9+/]+=*$/.test(text(bank.clips[ln]));
+      }));
+      byLang[code] = {
+        lang: code,
+        voiceLang: p.voiceLang,
+        dir: (sbPack && sbPack.dir) || p.dir,
+        name: (sbPack && sbPack.name) || (code === 'en' ? 'English' : code),
+        nativeName: (sbPack && sbPack.nativeName) || (code === 'en' ? 'English' : code),
+        lines: lines,
+        text: lines.join(' '),
+        hearLabel: p.hear,
+        stopLabel: p.stop,
+        hasRecordedClips: hasClips,
+        requiresLocalSpeech: !hasClips,
+      };
+    });
+    var nonEn = langs.filter(function (c) { return c !== 'en'; });
+    return {
+      activity: activity || 'math_computation',
+      timeLimitS: nSec,
+      defaultLang: nonEn.length ? nonEn[0] : 'en',
+      languages: langs,
+      byLang: byLang,
+    };
+  }
   function safeLabelCopy(src) {
     var out = {};
     if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
@@ -444,19 +550,31 @@
     var isAudioUri = function (uri) { return /^data:audio\/(?:mpeg|wav);base64,[A-Za-z0-9+/]+=*$/.test(uri); };
     var clipFor = function (line) { return line && own(bank.clips, line) ? text(bank.clips[line]) : ''; };
     var lines = [howLine, timeLine, tryLine];
+    var fullLines = lines.slice();
     var clips = lines.map(clipFor);
+    var timeLineOmitted = false;
+    var omittedLine = '';
     if (clips.some(function (uri) { return !isAudioUri(uri); })) {
       var n = Math.round(Number(lesson.timeLimitS));
-      var customTime = n > 0 && n !== 60 && n !== 120;
+      var customTime = n > 0 && n !== 60 && n !== 120 && n !== 180 && n !== 300;
       var timeLabelsDefault = TIME_LABELS.every(function (k) { return text(L[k]) === text(baseL[k]); });
       if (customTime && timeLabelsDefault && !own(bank.clips, timeLine) && isAudioUri(clips[0]) && isAudioUri(clips[2])) {
         lines = [howLine, tryLine];
         clips = [clips[0], clips[2]];
+        timeLineOmitted = true;
+        omittedLine = timeLine;
       } else {
         return null;
       }
     }
-    return { lines: lines, clips: clips, voice: text(bank.voice).slice(0, 120) || 'a machine voice' };
+    var out = { lines: lines, clips: clips, voice: text(bank.voice).slice(0, 120) || 'a machine voice', timeLineOmitted: timeLineOmitted };
+    if (timeLineOmitted) {
+      out.fullLines = fullLines;
+      out.omittedLine = omittedLine;
+      out.spokenText = fullLines.join(' ');
+      out.timeLimitS = Math.round(Number(lesson.timeLimitS));
+    }
+    return out;
   }
   function safeParseManifest(raw) {
     return JSON.parse(raw, function (key, value) {
@@ -514,20 +632,39 @@
       options.homeLanguages = rawLangs;
       if (sb) options.stationBilingual = sb;
     }
+    if (o.readAloud === true || o.localizedDirections === true || (lesson.check && lesson.check.readAloudAccommodation === true)) {
+      options.readAloud = true;
+    }
+    var directionsText = null;
+    if (hasLangs || o.localizedDirections === true || (spoken && spoken.timeLineOmitted)) {
+      directionsText = localizedDirectionsFor(lesson, { homeLanguages: rawLangs, stationBilingual: sb, bank: o.directions, includeEnglish: true });
+      lesson.directionsText = directionsText;
+    }
     if (spoken) {
       lesson.audio = lesson.audio && typeof lesson.audio === 'object' && !Array.isArray(lesson.audio) ? lesson.audio : {};
       lesson.directions = spoken.clips.map(function (uri, i) { var id = 'directions-' + (i + 1); lesson.audio[id] = uri; return id; });
-      labels = Object.assign({ about_never: 'It never uses the microphone or the camera. It has no cookies and runs no AI. The voice that reads the directions is a set of recordings made ahead of time with a computer voice; this file makes no speech itself.' }, labels || {});
+      if (spoken.timeLineOmitted) lesson.directionsTimeOmitted = true;
+      labels = Object.assign({ about_never: options.readAloud
+        ? 'It never uses the microphone or the camera. It has no cookies and runs no AI. Directions play from recorded clips; opt-in Read aloud uses only a local voice on this device when pressed.'
+        : directionsText
+          ? 'It never uses the microphone or the camera. It has no cookies and runs no AI. English directions play from recorded clips; home-language directions use only a local voice on this device when pressed.'
+          : 'It never uses the microphone or the camera. It has no cookies and runs no AI. The voice that reads the directions is a set of recordings made ahead of time with a computer voice; this file makes no speech itself.' }, labels || {});
       options.attributions = ['Recordings of the directions: made ahead of time with ' + spoken.voice + '. No person has listened to each one.'];
     }
     options.labels = labels;
     var html = loader.buildHtml(lesson, options);
-    if (spoken) html = withManifest(html, { speech: { engine: 'none', note: 'The file plays recordings of its directions, only when Hear the directions is pressed. It does not use the voice of the device and makes no speech.',
-      recordings: { directions: spoken.clips.length, made: 'ahead of time, with ' + spoken.voice, humanReviewed: false } } });
+    if (spoken) {
+      var spokenRec = { directions: spoken.clips.length, made: 'ahead of time, with ' + spoken.voice, humanReviewed: false };
+      html = withManifest(html, options.readAloud
+        ? { speech: { engine: 'speechSynthesis', localOnly: true, when: 'only when the student presses Read aloud or Hear this problem (directions play from recorded clips)', recordings: spokenRec } }
+        : directionsText
+          ? { speech: { engine: 'speechSynthesis', localOnly: true, when: 'only when the student presses Hear the directions in a home language (English directions play from recorded clips)', recordings: spokenRec } }
+          : { speech: { engine: 'none', note: 'The file plays recordings of its directions, only when Hear the directions is pressed. It does not use the voice of the device and makes no speech.', recordings: spokenRec } });
+    }
     // learner (2026-11-13): a student's code name, put in last, exactly as withCodeName adds it to a finished file.
     if (o.learner) html = withCodeName(html, o.learner);
     var block = /<script type="application\/json" id="packet-manifest">([\s\S]*?)<\/script>/.exec(html);
-    return { html: html, manifest: block ? safeParseManifest(block[1]) : null, sha256: loader.sha256(html).hex, spoken: spoken ? spoken.lines : null };
+    return { html: html, manifest: block ? safeParseManifest(block[1]) : null, sha256: loader.sha256(html).hex, spoken: spoken ? spoken.lines : null, spokenTimeOmitted: !!(spoken && spoken.timeLineOmitted), directionsText: directionsText };
   }
 
   // A student's code name, as a file may carry it: the rule of word_sounds_packet_builder.js codeName (letters of any
@@ -1308,7 +1445,7 @@
       + '  <div class="cbm-fields"><div class="cbm-field">Student Code: ' + escHtml(learnerLabel) + '</div><div class="cbm-field">Examiner: ' + escHtml(examinerLabel) + '</div><div class="cbm-field">Session date: ' + escHtml(dateLabel) + '</div></div>\n'
       + '  <p class="ex-cue">' + timerCue + '</p>\n'
       + '  <p class="cbm-dir"><strong>Administration:</strong> ' + escHtml(literacyDirections(meta, 'examinerDirections', ranType)) + '</p>\n'
-      + '  <table class="ex-table" aria-label="Examiner scoring stimulus with cumulative counts"><thead><tr><th>Line</th><th>' + (k === 'RAN' ? 'Items (slash each one missed)' : 'Stimulus (note miscues above or slash)') + '</th><th>' + escHtml(cumLabel) + '</th></tr></thead><tbody>' + examinerRows + '</tbody></table>\n'
+      + '  <table class="ex-table" aria-label="Examiner scoring stimulus with cumulative counts"><thead><tr><th scope="col">Line</th><th scope="col">' + (k === 'RAN' ? 'Items (slash each one missed)' : 'Stimulus (note miscues above or slash)') + '</th><th scope="col">' + escHtml(cumLabel) + '</th></tr></thead><tbody>' + examinerRows + '</tbody></table>\n'
       + (k === 'RAN' ? '' : '  <div class="ex-legend" aria-label="Running-record miscue legend"><span>&#10003; = Correct</span><span>&#10007; = Substitution</span><span>&mdash; = Omission</span><span>^ = Insertion</span><span>SC = Self-Correction (no error)</span><span>T = Told (3s hesitation)</span></div>\n'
       + '  <div class="ex-tally" aria-label="Running-record miscue tally boxes">'
       + '<div class="ex-box"><b>Substitutions</b></div>'
@@ -1582,7 +1719,7 @@
   }
 
   var api = Object.freeze({ VERSION: VERSION, MEASURES: MEASURES, formTitle: formTitle, sampleFor: sampleFor, lessonFromMathForm: lessonFromMathForm, lessonFromMathProblems: lessonFromMathProblems, parseProblems: parseProblems, buildCheckPacket: buildCheckPacket,
-    readyTimeLine: readyTimeLine, directionsFor: directionsFor,
+    readyTimeLine: readyTimeLine, directionsFor: directionsFor, CHECK_DIRECTIONS_14_LANGS: CHECK_DIRECTIONS_14_LANGS, localizedDirectionsFor: localizedDirectionsFor, withManifest: withManifest,
     codeName: codeName, withCodeName: withCodeName,
     LITERACY_CBM_KINDS: LITERACY_CBM_KINDS, RAN_TYPE_FOR_GRADE: RAN_TYPE_FOR_GRADE, listLiteracyCbmForms: listLiteracyCbmForms, resolveLiteracyCbmForm: resolveLiteracyCbmForm,
     getLiteracyCbmFormData: getLiteracyCbmFormData, scoreLiteracyCbmTapState: scoreLiteracyCbmTapState,

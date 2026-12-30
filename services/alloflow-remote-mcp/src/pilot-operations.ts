@@ -286,7 +286,9 @@ export async function remediationReport(
   }
   let value: unknown;
   try {
-    value = JSON.parse(await object.text());
+    value = JSON.parse(await object.text(), (k, v) =>
+      k === "__proto__" || k === "constructor" || k === "prototype" ? undefined : v,
+    );
   } catch {
     throw new PilotError("remediation_report_invalid", 502);
   }

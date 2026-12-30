@@ -58,9 +58,23 @@ const DigitReadback=(()=>{
   const undo=node('button','Undo answer copy','digit-back');
   const status=node('p','','small digit-copy-status');
   status.setAttribute('role','status');status.setAttribute('aria-atomic','true');
-  panel.append(summary,label,words,listen,notice,copy,confirm,undo,status);board.append(panel);
+  const liveDiag=node('p','','small digit-live-diag');
+  liveDiag.setAttribute('role','status');liveDiag.setAttribute('aria-atomic','true');liveDiag.hidden=true;
+  panel.append(summary,label,words,listen,notice,copy,confirm,undo,status);board.append(liveDiag,panel);
   let prior,pending,self=false;
   const spec=()=>describe(places,read(),pick.value,sign,editable);
+  function paintLiveDiag(){
+   const lines=read(),markCols=lines[0].flatMap((v,k)=>v?[places[k].toLowerCase()]:[]);
+   const resDesc=describe(places,lines,'r3',sign,editable);
+   const ansClean=(answer?.value||'').replace(/,/g,'').trim();
+   let msg='';
+   if(resDesc.row&&ansClean&&/^\d+$/.test(ansClean)&&resDesc.row.replace(/^0+(?=\d)/,'')!==ansClean.replace(/^0+(?=\d)/,'')){
+    msg='Column check: your Result row reads '+resDesc.row+', while your Answer box shows '+ansClean+'. Read each place to check they match.';
+   }else if(markCols.length){
+    msg='Regrouping mark entered in '+markCols.join(' and ')+'. Read each column from ones to the left to check your trade.';
+   }
+   liveDiag.textContent=msg;liveDiag.hidden=!msg;
+  }
   function paint(message=''){
    const result=spec();
    if(words.textContent!==result.text)words.textContent=result.text;
@@ -72,6 +86,7 @@ const DigitReadback=(()=>{
    pending=undefined;confirm.hidden=true;
    undo.hidden=prior===undefined;
    status.textContent=message;
+   paintLiveDiag();
   }
   function refresh(){
    // Keep the words current before a disclosure opens. The native

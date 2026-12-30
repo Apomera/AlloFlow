@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Simulated reading preview — SMCC 2025-26 Concurrent Enrollment Student Guide</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--warn:#78350f;--warn-bg:#fef3c7;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  nav.skip-nav{position:relative}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .delta-card{display:flex;flex-wrap:wrap;gap:0.5rem 1.25rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;margin:0 0 1.1rem;font-size:0.88rem}
+  .delta-card strong{color:var(--navy)}
+  .delta-warn{color:var(--warn);background:var(--warn-bg);border:1px solid #d97706;padding:0.15rem 0.55rem;border-radius:999px;font-weight:700;font-size:0.8rem}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-tools{display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;margin:0 0 0.75rem}
+  .chip-tools input[type="search"]{flex:1 1 180px;min-width:0;max-width:100%;min-height:34px;padding:0.3rem 0.65rem;border:1px solid #64748b;border-radius:8px;font-size:0.86rem;background:#fff;color:var(--text)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
+  ul.transcript li[hidden]{display:none}
+  ul.transcript li[data-kind="warning"]{background:var(--warn-bg);border-color:#d97706;color:var(--warn);font-weight:600}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,.delta-card,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-nav,.chip-bar,.chip-tools{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem;min-width:0}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:var(--warn-bg);color:var(--warn);border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<nav class="skip-nav" aria-label="Skip link"><a class="skip-link" href="#comparison-main">Skip to comparison</a></nav>
+<header>
+  <h1>Before and after · Simulated reading preview</h1>
+  <p style="margin:0;opacity:0.9">SMCC 2025-26 Concurrent Enrollment Student Guide</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">30 Headings</span>
+    <span class="stat-pill">5 Tables</span>
+    <span class="stat-pill">6 Described Graphics</span>
+    <span class="stat-pill">38 Links</span>
+    <span class="stat-pill">5 Landmarks</span>
+    <span class="stat-pill">2 Structure Cues</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
+  <section class="delta-card" aria-label="Before to after semantic delta summary">
+    <span><strong>Source preview:</strong> extracted (6 lines)</span>
+    <span><strong>Remediated cues:</strong> 382 structured announcements (30 headings, 5 tables, 5 landmarks)</span>
+    
+  </section>
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">Original text preview</h2>
+      <ul class="transcript">
+        <li>[Reported findings] Original source PDF failed 17 automated veraPDF PDF/UA checks prior to remediation.</li>
+        <li>[Source text] Page 1: 1 | P a g e 2025-26 CONCURRENT ENROLLMENT STUDENT GUIDE Welcome Congratulations! You’re taking an important step for your future! Th</li>
+        <li>[Source text] Page 2: 2 | P a g e 2025-26 CONCURRENT ENROLLMENT STUDENT GUIDE Things to consider before enrolling : • Do you have the extra time to devote</li>
+        <li>[Source text] Page 3: 3 | P a g e 2025-26 CONCURRENT ENROLLMENT STUDENT GUIDE c. When SMCC sees that your application is complete, you will be formally re</li>
+        <li>[Source text] Page 4: 4 | P a g e 2025-26 CONCURRENT ENROLLMENT STUDENT GUIDE Scan or click this QR code to complete the form. More information can be fou</li>
+        <li>[Source text] Page 5: 5 | P a g e 2025-26 CONCURRENT ENROLLMENT STUDENT GUIDE What’s this going to cost me? For all Maine resident public high school stud</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge pass">PDF/UA-2: 0 failed / 95,007 passed (human AT review required)</span>
+      <h2 id="after-h">Simulated reading after remediation</h2>
+      <div class="chip-tools">
+        <label for="after-search" style="font-size:0.84rem;font-weight:700">Search:</label>
+        <input id="after-search" type="search" placeholder="Filter announcements..." autocomplete="off">
+        <button type="button" class="chip-btn" id="copy-transcript-btn">Copy Transcript</button>
+      </div>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (382)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (30)</button>
+        <button type="button" class="chip-btn" data-kind="table" aria-pressed="false">Tables (5)</button>
+        <button type="button" class="chip-btn" data-kind="graphic" aria-pressed="false">Graphics (6)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (38)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (5)</button>
+        <button type="button" class="chip-btn" data-kind="structure" aria-pressed="false">Structure (2)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 382 of 382</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Banner]</li>
+        <li data-kind="graphic">[Graphic] Southern Maine Community College Early College logo</li>
+        <li data-kind="heading">[Heading Level 1] 2025-26 CONCURRENT ENROLLMENT STUDENT GUIDE</li>
+        <li data-kind="text">[Paragraph] Southern Maine Community College (SMCC) — Early College Dual &amp; Concurrent Enrollment Handbook, Campus Maps, ADA Guide, and 2025-26 Academic Deadlines</li>
+        <li data-kind="landmark">[Landmark: Navigation — Guide contents]</li>
+        <li data-kind="heading">[Heading Level 2] Guide Contents</li>
+        <li data-kind="list">[List item] Welcome &amp; Why Should I Enroll?</li>
+        <li data-kind="link">[Link] Welcome &amp; Why Should I Enroll?</li>
+        <li data-kind="list">[List item] Things to Consider &amp; Who Can Enroll</li>
+        <li data-kind="link">[Link] Things to Consider &amp; Who Can Enroll</li>
+        <li data-kind="list">[List item] How Do I Enroll?</li>
+        <li data-kind="link">[Link] How Do I Enroll?</li>
+        <li data-kind="list">[List item] After Enrolling (MySMCC, ODS &amp; FERPA)</li>
+        <li data-kind="link">[Link] After Enrolling (MySMCC, ODS &amp; FERPA)</li>
+        <li data-kind="list">[List item] During &amp; After the Course</li>
+        <li data-kind="link">[Link] During &amp; After the Course</li>
+        <li data-kind="list">[List item] What’s This Going to Cost Me? &amp; Videos</li>
+        <li data-kind="link">[Link] What’s This Going to Cost Me? &amp; Videos</li>
+        <li data-kind="list">[List item] Welcome SeaWolf! SMCC Student ID</li>
+        <li data-kind="link">[Link] Welcome SeaWolf! SMCC Student ID</li>
+        <li data-kind="list">[List item] South Portland Campus Map &amp; Directory</li>
+        <li data-kind="link">[Link] South Portland Campus Map &amp; Directory</li>
+        <li data-kind="list">[List item] Midcoast Campus Map &amp; Directory</li>
+        <li data-kind="link">[Link] Midcoast Campus Map &amp; Directory</li>
+        <li data-kind="list">[List item] ADA &amp; Accommodations in College</li>
+        <li data-kind="link">[Link] ADA &amp; Accommodations in College</li>
+        <li data-kind="list">[List item] 3 Reasons for Early College Credits with a Purpose</li>
+        <li data-kind="link">[Link] 3 Reasons for Early College Credits with a Purpose</li>
+        <li data-kind="list">[List item] Concurrent Enrollment Semester Dates (2025-26)</li>
+        <li data-kind="link">[Link] Concurrent Enrollment Semester Dates (2025-26)</li>
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 2] Welcome</li>
+        <li data-kind="text">[Paragraph] Congratulations! You’re taking an important step for your future! The class you’re enrolling in through SMCC is a REAL college course using SMCC’s bas</li>
+        <li data-kind="text">[Paragraph] As SMCC’s Dual Enrollment Success Coach, it is my goal to assist you in any way I can so that you complete the course/s and gain this credit. I hope t</li>
+        <li data-kind="text">[Paragraph] Please know that you can reach out to me at any time for questions/assistance!</li>
+        <li data-kind="text">[Paragraph] Molly Caso: 207-741-5605 or mcaso@mainecc.edu</li>
+        <li data-kind="link">[Link] 207-741-5605</li>
+        <li data-kind="link">[Link] mcaso@mainecc.edu</li>
+        <li data-kind="heading">[Heading Level 3] Why should I enroll?</li>
+        <li data-kind="text">[Paragraph] Studies prove that dual enrolled students are more likely to graduate from high school, enroll in college, earn a college degree, and maintain a highe</li>
+        <li data-kind="list">[List item] Save money by reducing future college costs/student loan debt</li>
+        <li data-kind="list">[List item] Build academic confidence about pursuing college</li>
+        <li data-kind="list">[List item] Show college admissions officers, job interviewers, scholarship committees your ambition as a student with your SMCC college trans</li>
+        <li data-kind="list">[List item] Lighten your initial course load in college and give you more flexibility in your college schedule – this can help ease your trans</li>
+        <li data-kind="list">[List item] Begin your pathway to a degree or credential – wherever you end up after high school graduation</li>
+        <li data-kind="list">[List item] Graduate from college earlier</li>
+        <li data-kind="heading">[Heading Level 2] Things to Consider Before Enrolling &amp; Eligibility</li>
+        <li data-kind="heading">[Heading Level 3] Things to consider before enrolling:</li>
+        <li data-kind="list">[List item] Do you have the extra time to devote to a college-level course? Consider your high school course-load, extra-curriculars, and work</li>
+        <li data-kind="list">[List item] Does the course help you meet your academic goals? Is it part of your planned degree program at SMCC or will it transfer to your i</li>
+        <li data-kind="link">[Link] Credits with a Purpose flyer</li>
+        <li data-kind="list">[List item] Are you ready to abide by the college policies found in the Course Catalog available on our website at www.smccme.edu/catalog ? Th</li>
+        <li data-kind="link">[Link] www.smccme.edu/catalog</li>
+        <li data-kind="heading">[Heading Level 3] Who can enroll?</li>
+        <li data-kind="text">[Paragraph] Meet Qualifications:</li>
+        <li data-kind="list">[List item] High school junior or senior ONLY</li>
+        <li data-kind="list">[List item] Have approval from high school, parent/guardian (needed even if you’re 18+)</li>
+        <li data-kind="list">[List item] Have a cumulative HS GPA of 3.0+ OR be recommended by your school counselor for placement into college-level coursework</li>
+        <li data-kind="list">[List item] Have met any course pre-requisites – for example, to take Pre-calculus, you need to either have completed College Algebra + Intro </li>
+        <li data-kind="list">[List item] Be motivated to take a college-level course - understanding it will be a challenge</li>
+        <li data-kind="heading">[Heading Level 2] How Do I Enroll?</li>
+        <li data-kind="list">[List item] Create an account (or use current account) on MCCS OnCourse for College website: oncourse.mccs.me.edu . See attached Steps to Enro</li>
+        <li data-kind="link">[Link] oncourse.mccs.me.edu</li>
+        <li data-kind="list">[List item] Read and sign Student Agreement (which pops up automatically)</li>
+        <li data-kind="list">[List item] Search for the class under “Classes in my high school” – making sure you’ve chosen the correct semester. Put a checkmark next to t</li>
+        <li data-kind="list">[List item] Email documentation of any prerequisites to Molly Caso</li>
+        <li data-kind="list">[List item] Wait for the behind-the-scenes process to happen: Your school counselor receives an email prompting them to recommend you for the </li>
+        <li data-kind="link">[Link] my.smccme.edu</li>
+        <li data-kind="list">[List item] Note that your high school classroom may have students who ARE and students who AREN’T taking the course for SMCC credit. Students</li>
+        <li data-kind="heading">[Heading Level 2] After Enrolling</li>
+        <li data-kind="text">[Paragraph] You’re a REAL SMCC STUDENT - What does that mean?</li>
+        <li data-kind="list">[List item] You are given an SMCC ID number and login information to use the MySMCC ( my.smccme.edu ) Student Portal: Our IT HelpDesk will ema</li>
+        <li data-kind="link">[Link] my.smccme.edu</li>
+        <li data-kind="list">[List item] Your high school instructor will give you a syllabus for the course – SAVE a copy –it will come in handy later. What is a syllabus</li>
+        <li data-kind="list">[List item] If you come on-campus, you can get a Student ID at our Security Office</li>
+        <li data-kind="list">[List item] You have a permanent student record at SMCC – and any grade assigned will be permanent</li>
+        <li data-kind="list">[List item] You can use all SMCC student services – online or in-person tutoring and library, on-campus clubs, activities, fitness room</li>
+        <li data-kind="list">[List item] If you have a diagnosed disability, you’ll need to reach out to our Office of Disabilities Services (ODS) if you wish to have coll</li>
+        <li data-kind="link">[Link] smccdisabilityservices@mainecc.edu</li>
+        <li data-kind="link">[Link] 741-5680</li>
+        <li data-kind="link">[Link] ADA &amp; Accommodations in College guide</li>
+        <li data-kind="graphic">[Graphic] QR code linking to the SMCC Office of Disabilities Services accommodation request form</li>
+        <li data-kind="text">[Paragraph] Scan or click this QR code to complete the form: SMCC Office of Disabilities Services Online Request Form (Microsoft Forms) .</li>
+        <li data-kind="link">[Link] SMCC Office of Disabilities Services Online Request Form (Microsoft Forms)</li>
+        <li data-kind="text">[Paragraph] More information can be found at https://www.smccme.edu/academics/resources/disability/</li>
+        <li data-kind="link">[Link] https://www.smccme.edu/academics/resources/disability/</li>
+        <li data-kind="list">[List item] As a college student, the privacy of your college academic record is protected under the FERPA law (Family Educational Rights &amp; Pr</li>
+        <li data-kind="heading">[Heading Level 2] During and After the Course</li>
+        <li data-kind="heading">[Heading Level 3] During the course:</li>
+        <li data-kind="list">[List item] We’d love to have you on campus for a tour – with your HS or CTE class or by yourself. See www.smccme.edu/visit</li>
+        <li data-kind="link">[Link] www.smccme.edu/visit</li>
+        <li data-kind="list">[List item] If you’d like to discuss attending SMCC after high school graduation, I can help! Contact me to get you started.</li>
+        <li data-kind="list">[List item] If you are struggling in your course and feel you may not pass, please discuss with your instructor and school counselor – and rea</li>
+        <li data-kind="list">[List item] Pay attention to deadlines – see schedule p. 11</li>
+        <li data-kind="link">[Link] see schedule p. 11</li>
+        <li data-kind="heading">[Heading Level 3] When the course is completed:</li>
+        <li data-kind="list">[List item] Request a copy of your SMCC transcript using one of the methods on our site here: www.smccme.edu/transcript . Save this! It will c</li>
+        <li data-kind="link">[Link] www.smccme.edu/transcript</li>
+        <li data-kind="list">[List item] If you plan on attending SMCC, we’ll have your concurrent course listed as part of your student record – no extra steps are needed</li>
+        <li data-kind="list">[List item] If you are ready to send your transcript to another college, be sure to request an OFFICIAL transcript (meaning it comes directly </li>
+        <li data-kind="list">[List item] If another college asks to see the syllabus of the course, please request from your high school instructor</li>
+        <li data-kind="list">[List item] If you are not successful in the class, SMCC will review whether additional dual enrollment courses may be taken in subsequent sem</li>
+        <li data-kind="heading">[Heading Level 2] What’s This Going to Cost Me? &amp; Videos</li>
+        <li data-kind="text">[Paragraph] For all Maine resident public high school students and registered (with your school district) home school students, the following costs are applicable</li>
+        <li data-kind="list">[List item] 12 credits per year with a lifetime maximum of 18 credits are FREE – tuition &amp; fees will be waived</li>
+        <li data-kind="list">[List item] These credits encompass all courses taken through the Maine Community College System and the Maine University System.</li>
+        <li data-kind="list">[List item] If a student wishes to take more than either 12 credits/year OR 18/lifetime, OR for private-pay &amp; private school students, they wi</li>
+        <li data-kind="text">[Paragraph] Out-of-state dual enrollment students, whether concurrent or regular dual enrollment, will be billed at $96/credit hour and no fees.</li>
+        <li data-kind="text">[Paragraph] For CTE students who are in a specific Pathway within the OnCourse website, the lifetime maximum is 24 credits (with a yearly max of 12).</li>
+        <li data-kind="heading">[Heading Level 3] Videos!</li>
+        <li data-kind="text">[Paragraph] Meet me and learn about concurrent enrollment in an audio-visual way here: www.smccme.edu/concurrent .</li>
+        <li data-kind="link">[Link] www.smccme.edu/concurrent</li>
+        <li data-kind="graphic">[Graphic] On Course for College — Early College Programs at Maine&#39;s Community Colleges logo</li>
+        <li data-kind="heading">[Heading Level 2] Welcome SeaWolf! — Time Get your SMCC Student ID</li>
+        <li data-kind="graphic">[Graphic] SMCC SeaWolf mascot illustration showing a stylized blue sea wolf curling into a wave</li>
+        <li data-kind="text">[Paragraph] Where? Security Office on South Portland Campus or Midcoast Campus – see the South Portland Campus Map and Midcoast Campus Map sections (source text: </li>
+        <li data-kind="link">[Link] South Portland Campus Map</li>
+        <li data-kind="link">[Link] Midcoast Campus Map</li>
+        <li data-kind="heading">[Heading Level 3] Why?</li>
+        <li data-kind="list">[List item] Gets you into facilities on campus</li>
+        <li data-kind="list">[List item] Allows you to fully access Library materials and in-person tutoring</li>
+        <li data-kind="list">[List item] Access to Portland and South Portland bus routes for free</li>
+        <li data-kind="list">[List item] It’s fun to have a college ID!</li>
+        <li data-kind="heading">[Heading Level 2] South Portland Campus Map &amp; Building Directory (7/2022)</li>
+        <li data-kind="text">[Paragraph] Security Office / Student ID location: Building 92 — Fort Building (circled in red and marked with a yellow star on the map, off Shoreway Lane and Cam</li>
+        <li data-kind="graphic">[Graphic] SMCC South Portland Campus Map with Building 92 Fort Building (Security Office) circled in red near Campus Center Drive.</li>
+        <li data-kind="structure">[Figure Caption] SMCC South Portland Campus Map (7/2022) showing Fort Road, Slocum Drive, Campus Center Drive, Simonton Cove, Willard Beach, Spring Point Ledge Lightho</li>
+        <li data-kind="heading">[Heading Level 3] South Portland Campus Building Key</li>
+        <li data-kind="list">[List item] Academic &amp; Administration: Dark navy buildings on map</li>
+        <li data-kind="list">[List item] Financial Services: Olive/tan buildings on map (e.g., Building 126 Captain’s House)</li>
+        <li data-kind="list">[List item] Student Life: Orange buildings on map (e.g., Buildings 10, 83, 95, 111/119)</li>
+        <li data-kind="list">[List item] Student Services: Blue buildings on map (e.g., Building 86a Campus Center, Building 92 Fort Building)</li>
+        <li data-kind="list">[List item] Security: Yellow star icon (Building 92, Fort Building — circled in red)</li>
+        <li data-kind="heading">[Heading Level 3] South Portland Campus Building Directory</li>
+        <li data-kind="table">[Table &quot;Complete building directory from the SMCC South Portland Campus Map (7/2022)&quot;: 41 rows, headers: Building # | Building Name | Departments &amp; Services | 5 | 8 | 185]</li>
+        <li data-kind="table">[Table header] Building #</li>
+        <li data-kind="table">[Table header] Building Name</li>
+        <li data-kind="table">[Table header] Departments &amp; Services</li>
+        <li data-kind="table">[Table header] 5</li>
+        <li data-kind="table">[Table cell] 5 Surfsite Road</li>
+        <li data-kind="table">[Table cell] Captain’s Cupboard Food Pantry</li>
+        <li data-kind="table">[Table header] 8</li>
+        <li data-kind="table">[Table cell] 8 Broadway (BBRWY)</li>
+        <li data-kind="table">[Table cell] Communications &amp; Marketing; Workforce Training</li>
+        <li data-kind="table">[Table header] 185</li>
+        <li data-kind="table">[Table cell] 185 Benjamin Pickett Street</li>
+        <li data-kind="table">[Table cell] SMCC Foundation</li>
+        <li data-kind="table">[Table header] 71</li>
+        <li data-kind="table">[Table cell] All Faiths Chapel</li>
+        <li data-kind="table">[Table cell] Chapel</li>
+        <li data-kind="table">[Table header] 49</li>
+        <li data-kind="table">[Table cell] Art Studio (ARTST)</li>
+        <li data-kind="table">[Table cell] Art Studio</li>
+        <li data-kind="table">[Table header] 86a</li>
+        <li data-kind="table">[Table cell] Campus Center</li>
+        <li data-kind="table">[Table cell] Admissions; Advising; Bookstore; Career &amp; Transfer Services; Counseling Services; Disability Services; Dual Enrollment; </li>
+        <li data-kind="table">[Table header] 50</li>
+        <li data-kind="table">[Table cell] Canteen</li>
+        <li data-kind="table">[Table cell] Canteen</li>
+        <li data-kind="table">[Table header] 126</li>
+        <li data-kind="table">[Table cell] Captain’s House</li>
+        <li data-kind="table">[Table cell] Financial Aid; Student Accounts</li>
+        <li data-kind="table">[Table header] 88</li>
+        <li data-kind="table">[Table cell] Cates Building</li>
+        <li data-kind="table">[Table cell] Office of the President</li>
+        <li data-kind="table">[Table header] 115</li>
+        <li data-kind="table">[Table cell] Computer Science &amp; Engineering Center (CSEC)</li>
+        <li data-kind="table">[Table cell] Computer &amp; Information Sciences; Electrical Engineering Technologies</li>
+        <li data-kind="table">[Table header] 65</li>
+        <li data-kind="table">[Table cell] Construction Technology (CTC)</li>
+        <li data-kind="table">[Table cell] Building Construction; Heavy Equipment Operations; Waste Water Management</li>
+        <li data-kind="table">[Table header] 80</li>
+        <li data-kind="table">[Table cell] Culinary Arts Center (CA)</li>
+        <li data-kind="table">[Table cell] Culinary Arts; Hospitality Management</li>
+        <li data-kind="table">[Table header] 36</li>
+        <li data-kind="table">[Table cell] Early Childhood Education (ECE)</li>
+        <li data-kind="table">[Table cell] Early Childhood Education; Education</li>
+        <li data-kind="table">[Table header] 124</li>
+        <li data-kind="table">[Table cell] Emergency Training Center (ETC)</li>
+        <li data-kind="table">[Table cell] Emergency Medical Services</li>
+        <li data-kind="table">[Table header] 57</li>
+        <li data-kind="table">[Table cell] Facilities Management</li>
+        <li data-kind="table">[Table cell] Facilities Management</li>
+        <li data-kind="table">[Table header] 92</li>
+        <li data-kind="table">[Table cell] Fort Building</li>
+        <li data-kind="table">[Table cell] Human Resources; Security (starred &amp; circled in red on map)</li>
+        <li data-kind="table">[Table header] 43</li>
+        <li data-kind="table">[Table cell] Friends of Casco Bay</li>
+        <li data-kind="table">[Table cell] Friends of Casco Bay</li>
+        <li data-kind="table">[Table header] 3a</li>
+        <li data-kind="table">[Table cell] Hague Hall (HAGUE)</li>
+        <li data-kind="table">[Table cell] Business; Maine Community College System Offices</li>
+        <li data-kind="table">[Table header] 70</li>
+        <li data-kind="table">[Table cell] Harborview Hall</li>
+        <li data-kind="table">[Table cell] Social Sciences</li>
+        <li data-kind="table">[Table header] 79</li>
+        <li data-kind="table">[Table cell] Health Science Center (HSC)</li>
+        <li data-kind="table">[Table cell] Cardiovascular; Health Sciences; Medical Assisting; Nursing; Nutrition &amp; Dietetics; Radiography; Respiratory Therapy</li>
+        <li data-kind="table">[Table header] 124</li>
+        <li data-kind="table">[Table cell] Heating, Air Conditioning &amp; Refrigeration (HAC)</li>
+        <li data-kind="table">[Table cell] HVAC; Plumbing</li>
+        <li data-kind="table">[Table header] 99b</li>
+        <li data-kind="table">[Table cell] Hildreth Media Center (HILDM)</li>
+        <li data-kind="table">[Table cell] Communications &amp; New Media</li>
+        <li data-kind="table">[Table header] 99a</li>
+        <li data-kind="table">[Table cell] Hildreth Science Center (HILD)</li>
+        <li data-kind="table">[Table cell] Physical Sciences</li>
+        <li data-kind="table">[Table header] 31</li>
+        <li data-kind="table">[Table cell] Horticulture (HORT)</li>
+        <li data-kind="table">[Table cell] Horticulture</li>
+        <li data-kind="table">[Table header] 91</li>
+        <li data-kind="table">[Table cell] Howe Hall (HOWE)</li>
+        <li data-kind="table">[Table cell] Criminal Justice; Emerging Leaders Program; Fire Science; Phi Theta Kappa; Prayer Room; Student Senate; Veterans Center</li>
+        <li data-kind="table">[Table header] 119</li>
+        <li data-kind="table">[Table cell] Hutchinson Union Building (HUB)</li>
+        <li data-kind="table">[Table cell] Athletics; Fitness Center; Gymnasium</li>
+        <li data-kind="table">[Table header] 77</li>
+        <li data-kind="table">[Table cell] Jewett Hall (JEWET)</li>
+        <li data-kind="table">[Table cell] Auditorium; Precision Machining &amp; Manufacturing; Welding Lab</li>
+        <li data-kind="table">[Table header] 123</li>
+        <li data-kind="table">[Table cell] Johnson Automotive Technology Center (JAT)</li>
+        <li data-kind="table">[Table cell] Automotive Technology</li>
+        <li data-kind="table">[Table header] 58</li>
+        <li data-kind="table">[Table cell] Lighthouse Art Studio (LHART)</li>
+        <li data-kind="table">[Table cell] Lighthouse Art Studio</li>
+        <li data-kind="table">[Table header] 54</li>
+        <li data-kind="table">[Table cell] Lighthouse Building (LTHSE)</li>
+        <li data-kind="table">[Table cell] Foundation for Maine’s Community Colleges; Maine Community College System Offices</li>
+        <li data-kind="table">[Table header] 48</li>
+        <li data-kind="table">[Table cell] Mr. and Mrs. Fish Building (FISH)</li>
+        <li data-kind="table">[Table cell] Classrooms</li>
+        <li data-kind="table">[Table header] 47</li>
+        <li data-kind="table">[Table cell] Marine Science Center (MSC)</li>
+        <li data-kind="table">[Table cell] Marine Science; Biotechnology; Biological Sciences</li>
+        <li data-kind="table">[Table header] 122</li>
+        <li data-kind="table">[Table cell] McKernan Hospitality Center (MCKRN)</li>
+        <li data-kind="table">[Table cell] Conferences &amp; Events</li>
+        <li data-kind="table">[Table header] 95</li>
+        <li data-kind="table">[Table cell] Oceanview Dining Hall</li>
+        <li data-kind="table">[Table cell] Dining Hall</li>
+        <li data-kind="table">[Table header] 93</li>
+        <li data-kind="table">[Table cell] Preble Hall (PREB)</li>
+        <li data-kind="table">[Table cell] Developmental English &amp; Global Languages; English; Math</li>
+        <li data-kind="table">[Table header] 3b</li>
+        <li data-kind="table">[Table cell] Ross Technology Center (TECH)</li>
+        <li data-kind="table">[Table cell] Architectural &amp; Engineering Design; Behavioral Health; Drop-in Computer Lab; Human Services; Information Technology Help</li>
+        <li data-kind="table">[Table header] 86b</li>
+        <li data-kind="table">[Table cell] SeaWolves Cafe</li>
+        <li data-kind="table">[Table cell] Cafe</li>
+        <li data-kind="table">[Table header] 83</li>
+        <li data-kind="table">[Table cell] Spring Point Residence Hall</li>
+        <li data-kind="table">[Table cell] Student Life; Central Services &amp; Receiving; Student Activities</li>
+        <li data-kind="table">[Table header] 10</li>
+        <li data-kind="table">[Table cell] Surfsite Residence Hall</li>
+        <li data-kind="table">[Table cell] Residence Hall</li>
+        <li data-kind="table">[Table header] 62</li>
+        <li data-kind="table">[Table cell] Sustainability &amp; Energy Alternatives Center (SEA)</li>
+        <li data-kind="table">[Table cell] Sustainability &amp; Energy Alternatives</li>
+        <li data-kind="heading">[Heading Level 2] Midcoast Campus Map &amp; Building Directory (7/2022)</li>
+        <li data-kind="text">[Paragraph] Security Office / Student ID location: Building 2 — Orion Hall (marked with a yellow star on the map, between Sewall Street and Pegasus Street).</li>
+        <li data-kind="graphic">[Graphic] SMCC Midcoast Campus Map at Brunswick Landing showing Buildings 1 through 4, Sewall Street, Pegasus Street, and Security star at Building 2.</li>
+        <li data-kind="structure">[Figure Caption] SMCC Midcoast Campus Map (7/2022) at Brunswick Landing (off Admiral Fitch Avenue, Sewall Street, Pegasus Street, Burbank Avenue, and Leavit Drive). Fu</li>
+        <li data-kind="table">[Table &quot;Building directory from the SMCC Midcoast Campus Map (7/2022)&quot;: 5 rows, headers: Building # | Building Name | Departments &amp; Services | 1 | 2 | 3]</li>
+        <li data-kind="table">[Table header] Building #</li>
+        <li data-kind="table">[Table header] Building Name</li>
+        <li data-kind="table">[Table header] Departments &amp; Services</li>
+        <li data-kind="table">[Table header] 1</li>
+        <li data-kind="table">[Table cell] L.L.Bean Learning Commons &amp; Health Science Center</li>
+        <li data-kind="table">[Table cell] Advising; Bangor Savings Bank Library; Biological Sciences; Health Sciences; Maine Career Center; The Landing Cafe; Tuto</li>
+        <li data-kind="table">[Table header] 2</li>
+        <li data-kind="table">[Table cell] Orion Hall</li>
+        <li data-kind="table">[Table cell] Fitness Studio; Residence Life; Security (starred on map); Student Activities; University of Maine at Augusta’s Brunswic</li>
+        <li data-kind="table">[Table header] 3</li>
+        <li data-kind="table">[Table cell] Maine Advanced Technology &amp; Engineering Center (MATEC)</li>
+        <li data-kind="table">[Table cell] Physical Sciences</li>
+        <li data-kind="table">[Table header] 4</li>
+        <li data-kind="table">[Table cell] Academic Building</li>
+        <li data-kind="table">[Table cell] Hannaford Lecture Hall; Maine Fire Service Institute</li>
+        <li data-kind="text">[Paragraph] Need assistance? Please visit the Learning Commons located in Building 1.</li>
+        <li data-kind="text">[Paragraph] Building Key: Academic &amp; Administration (dark navy), Student Life (orange), Student Services (blue), Security (yellow star).</li>
+        <li data-kind="heading">[Heading Level 2] ADA &amp; Accommodations in College: Know Your Rights &amp; Responsibilities</li>
+        <li data-kind="text">[Paragraph] When you go to college or take a college course (regardless of location or modality), you become a college student. There are major differences in the</li>
+        <li data-kind="text">[Paragraph] All early college courses are college courses and abide by college-level policies.</li>
+        <li data-kind="heading">[Heading Level 3] High School vs. College Disability Accommodations</li>
+        <li data-kind="table">[Table &quot;Key differences between High School (IDEA / Section 504 Subpart D) and College (&quot;: 5 rows, headers: High School | College]</li>
+        <li data-kind="table">[Table header] High School</li>
+        <li data-kind="table">[Table header] College</li>
+        <li data-kind="table">[Table cell] The IEP is mandated and followed.</li>
+        <li data-kind="table">[Table cell] The high school IEP ends; colleges do not use IEPs.</li>
+        <li data-kind="table">[Table cell] Accommodations are provided to ensure the success of the student.</li>
+        <li data-kind="table">[Table cell] Accommodations are provided to ensure equal access ; success is the responsibility of the student.</li>
+        <li data-kind="table">[Table cell] Parents are actively involved in planning and decisions. High school staff talk freely with parents.</li>
+        <li data-kind="table">[Table cell] Students should advocate for themselves. Students must give written permission for college staff to speak with parents.</li>
+        <li data-kind="table">[Table cell] Paraprofessionals (Ed Techs) or specialized services are provided to individual students.</li>
+        <li data-kind="table">[Table cell] All students are welcome to use general academic tutors and learning labs but no specialized supports are offered.</li>
+        <li data-kind="heading">[Heading Level 3] Your Next Steps</li>
+        <li data-kind="list">[List item] EXPLORE your college &amp; course options</li>
+        <li data-kind="list">[List item] CONNECT with the ADA Coordinator at the college</li>
+        <li data-kind="list">[List item] GATHER all required documents &amp; evidence</li>
+        <li data-kind="list">[List item] BEGIN studies and use all support services</li>
+        <li data-kind="heading">[Heading Level 3] Contact Our ADA Offices Directly for Complete Guidance (Maine’s Community Colleges)</li>
+        <li data-kind="table">[Table &quot;ADA and Disability Services email contacts across Maine’s Community Colleges&quot;: 8 rows, headers: College | ADA / Disability Services Email | CMCC | EMCC | KVCC | NMCC]</li>
+        <li data-kind="table">[Table header] College</li>
+        <li data-kind="table">[Table header] ADA / Disability Services Email</li>
+        <li data-kind="table">[Table header] CMCC</li>
+        <li data-kind="table">[Table cell] disabilityservices@cmcc.edu</li>
+        <li data-kind="link">[Link] disabilityservices@cmcc.edu</li>
+        <li data-kind="table">[Table header] EMCC</li>
+        <li data-kind="table">[Table cell] access@emcc.edu</li>
+        <li data-kind="link">[Link] access@emcc.edu</li>
+        <li data-kind="table">[Table header] KVCC</li>
+        <li data-kind="table">[Table cell] disability@kvcc.me.edu</li>
+        <li data-kind="link">[Link] disability@kvcc.me.edu</li>
+        <li data-kind="table">[Table header] NMCC</li>
+        <li data-kind="table">[Table cell] disability@nmcc.edu</li>
+        <li data-kind="link">[Link] disability@nmcc.edu</li>
+        <li data-kind="table">[Table header] SMCC</li>
+        <li data-kind="table">[Table cell] disabilityservices@smccme.edu</li>
+        <li data-kind="link">[Link] disabilityservices@smccme.edu</li>
+        <li data-kind="table">[Table header] WCCC</li>
+        <li data-kind="table">[Table cell] esullivan@wccc.me.edu</li>
+        <li data-kind="link">[Link] esullivan@wccc.me.edu</li>
+        <li data-kind="table">[Table header] YCCC</li>
+        <li data-kind="table">[Table cell] disabilityservices@yccc.edu</li>
+        <li data-kind="link">[Link] disabilityservices@yccc.edu</li>
+        <li data-kind="heading">[Heading Level 2] 3 Reasons for Early College Credits with a Purpose</li>
+        <li data-kind="text">[Paragraph] Students have access to many early college opportunities through Maine’s public universities and community colleges. It is important to make sure stud</li>
+        <li data-kind="heading">[Heading Level 3] 1. Transferability</li>
+        <li data-kind="list">[List item] Only the receiving college can confirm whether a course will transfer</li>
+        <li data-kind="list">[List item] While most credits will transfer as electives, college programs may limit the number of electives students can use</li>
+        <li data-kind="list">[List item] College programs have specific course requirements and courses outside those requirements may not transfer</li>
+        <li data-kind="heading">[Heading Level 3] 2. Financial Aid</li>
+        <li data-kind="text">[Paragraph] All colleges must follow federal financial aid rules. Many Maine students attend college using Pell Grants and/or federal loans. While most early coll</li>
+        <li data-kind="list">[List item] Satisfactory Academic Progress — Grades: Failing or withdrawing from too many courses can impact the student’s financial aid eligi</li>
+        <li data-kind="list">[List item] Satisfactory Academic Progress — Courses: Taking too many courses outside of a college program will limit financial aid eligibilit</li>
+        <li data-kind="list">[List item] Full-Time Enrollment: Taking too many courses that fill general education requirements may limit the student’s ability to be full-</li>
+        <li data-kind="heading">[Heading Level 3] 3. College Success</li>
+        <li data-kind="list">[List item] Research has shown that students who take even just 1–2 early college courses benefit from higher college success rates</li>
+        <li data-kind="list">[List item] Too many unsuccessful courses on a college transcript generated in high school can impact future academic standing or program acce</li>
+        <li data-kind="list">[List item] Doing well in select courses is the best way students can prepare for a college major</li>
+        <li data-kind="text">[Paragraph] A Collaboration of Maine’s Community College System and the University of Maine System (On Course for College — Early College Programs at Maine’s Comm</li>
+        <li data-kind="text">[Paragraph] The University of Maine System is an EEO/AA employer, and does not discriminate on the grounds of race, color, religion, sex, sexual orientation, tran</li>
+        <li data-kind="text">[Paragraph] The Maine Community College System is an equal opportunity/affirmative action institution and employer. For more information, please contact the MCCS </li>
+        <li data-kind="link">[Link] mccs.me.edu/non-discrimination</li>
+        <li data-kind="heading">[Heading Level 2] Concurrent Enrollment Semester Dates (2025-26 Academic Year)</li>
+        <li data-kind="table">[Table &quot;Concurrent Enrollment registration, start, end, roster verification, add/drop, a&quot;: 4 rows, headers: SEMESTER | REGISTRATION MATERIALS DUE | START DATE | END DATE | ROSTER VERIFICATION DEADLINE* | ADD/DROP DEADLINE]</li>
+        <li data-kind="table">[Table header] SEMESTER</li>
+        <li data-kind="table">[Table header] REGISTRATION MATERIALS DUE</li>
+        <li data-kind="table">[Table header] START DATE</li>
+        <li data-kind="table">[Table header] END DATE</li>
+        <li data-kind="table">[Table header] ROSTER VERIFICATION DEADLINE*</li>
+        <li data-kind="table">[Table header] ADD/DROP DEADLINE</li>
+        <li data-kind="table">[Table header] COURSE WITHDRAWAL DEADLINE</li>
+        <li data-kind="table">[Table header] Fall 2025</li>
+        <li data-kind="table">[Table cell] 9/19/25</li>
+        <li data-kind="table">[Table cell] 10/1/25</li>
+        <li data-kind="table">[Table cell] 1/23/26</li>
+        <li data-kind="table">[Table cell] 10/15/25</li>
+        <li data-kind="table">[Table cell] 10/10/25</li>
+        <li data-kind="table">[Table cell] 12/19/25</li>
+        <li data-kind="table">[Table header] Full Year 2025 - 26</li>
+        <li data-kind="table">[Table cell] 9/19/25</li>
+        <li data-kind="table">[Table cell] 10/1/25</li>
+        <li data-kind="table">[Table cell] 6/11/26</li>
+        <li data-kind="table">[Table cell] 10/15/25</li>
+        <li data-kind="table">[Table cell] 10/10/25</li>
+        <li data-kind="table">[Table cell] 4/3/26</li>
+        <li data-kind="table">[Table header] Spring 2026</li>
+        <li data-kind="table">[Table cell] 1/16/26</li>
+        <li data-kind="table">[Table cell] 1/26/26</li>
+        <li data-kind="table">[Table cell] 6/11/26</li>
+        <li data-kind="table">[Table cell] 2/13/26</li>
+        <li data-kind="table">[Table cell] 2/11/26</li>
+        <li data-kind="table">[Table cell] 5/8/26</li>
+        <li data-kind="landmark">[Landmark: Complementary]</li>
+        <li data-kind="heading">[Heading Level 3] Human Review Notes for SMCC Verification</li>
+        <li data-kind="list">[List item] Broken internal file-share links repaired: In the source PDF, the hyperlinks for my.smccme.edu (Page 3) and www.smccme.edu/visit (</li>
+        <li data-kind="list">[List item] Four image-only pages transcribed to accessible text &amp; tables: Source Pages 7–10 (South Portland Campus Map, Midcoast Campus Map, </li>
+        <li data-kind="list">[List item] SMCC Disability Services contact variation &amp; minor copy notes preserved verbatim: Page 3 lists smccdisabilityservices@mainecc.edu </li>
+        <li data-kind="landmark">[Landmark: Footer]</li>
+        <li data-kind="text">[Paragraph] Southern Maine Community College (SMCC): 2025-26 Concurrent Enrollment Student Guide</li>
+        <li data-kind="text">[Paragraph] Accessible HTML and PDF/UA-2 companion prepared from source document SMCC-2025-26-Concurrent-Enrollment-Student-Handbook.pdf — awaiting human review b</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn[data-kind]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var searchEl = document.getElementById('after-search');
+  var copyBtn = document.getElementById('copy-transcript-btn');
+  var status = document.getElementById('after-filter-status');
+  var activeKind = 'all';
+  var activeLabel = 'total';
+  function applyFilter() {
+    var q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+    var shown = 0;
+    items.forEach(function (li) {
+      var kindOk = activeKind === 'all' || li.getAttribute('data-kind') === activeKind;
+      var qOk = !q || (li.textContent || '').toLowerCase().indexOf(q) !== -1;
+      var vis = kindOk && qOk;
+      li.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (status) {
+      status.textContent = 'Showing ' + shown + ' ' + (activeKind === 'all' ? 'total' : activeLabel.toLowerCase()) + ' of ' + items.length + ' announcements' + (q ? ' matching "' + q + '"' : '');
+    }
+  }
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeKind = btn.getAttribute('data-kind') || 'all';
+      activeLabel = (btn.textContent || activeKind).replace(/\s*\(\d+\)\s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      applyFilter();
+    });
+  });
+  if (searchEl) {
+    searchEl.addEventListener('input', applyFilter);
+    searchEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && searchEl.value) {
+        searchEl.value = '';
+        applyFilter();
+      }
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = items.filter(function (li) { return !li.hidden; }).map(function (li) { return li.textContent || ''; }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (status) status.textContent = 'Copied ' + items.filter(function (li) { return !li.hidden; }).length + ' visible announcement(s) to clipboard.';
+        }).catch(function () {
+          if (status) status.textContent = 'Clipboard unavailable in this browser context.';
+        });
+      } else if (status) {
+        status.textContent = 'Clipboard API unavailable; select and copy from the transcript list.';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

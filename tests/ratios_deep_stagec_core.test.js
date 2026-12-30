@@ -26,7 +26,7 @@ describe('learning path per band', () => {
     // 6: ratio tables, unit rates, percents, mixtures.
     expect(P.learningPathFor('g6').map((s) => s.mode || 'mission:' + s.mission)).toEqual(['ratioTable', 'unitRates', 'percent', 'mission:mixture']);
     // 7: detective, percent change, scale drawings, recipes.
-    expect(ids('g7')).toEqual(['detective', 'percentChange', 'scaleDrawings', 'recipes']);
+    expect(ids('g7')).toEqual(['detective', 'percentChange', 'scaleDrawings', 'recipes', 'gearTurns']);
     expect(P.learningPathFor('g7')[1].kinds).toEqual(['percentChange']);
     // 8: slope as rate first.
     expect(P.learningPathFor('g8')[0].kinds).toEqual(['slope']);

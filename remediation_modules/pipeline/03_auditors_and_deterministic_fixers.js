@@ -2303,6 +2303,45 @@ HTML section ${chunkNum}/${chunks.length}:
         if (out.visionCalls >= cap) break;
         const m = (im.getAttribute('src') || '').match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
         if (!m || m[2].length > 2800000) continue; // ~2 MB base64 cap per image
+        // Extract bounded local document context (title, nearest preceding heading, figcaption, neighboring prose)
+        // so Vision can identify orgs/places/topics actually grounded in the document without guessing.
+        let _imgCtxLine = '';
+        try {
+          const _cleanCtx = (s, max) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, max);
+          const _docTitle = _cleanCtx(htmlDoc2.title || (htmlDoc2.querySelector('h1') && htmlDoc2.querySelector('h1').textContent) || '', 120);
+          let _figCap = '';
+          const _fig = im.closest && im.closest('figure');
+          if (_fig) {
+            const _fc = _fig.querySelector('figcaption');
+            if (_fc) _figCap = _cleanCtx(_fc.textContent, 160);
+          }
+          let _nearHeading = '';
+          let _nearPara = '';
+          const _anchor = _fig || im;
+          let _cur = _anchor;
+          for (let _hops = 0; _hops < 8 && _cur && (!_nearHeading || !_nearPara); _hops++) {
+            let _sib = _cur.previousElementSibling;
+            while (_sib && (!_nearHeading || !_nearPara)) {
+              const _tag = (_sib.tagName || '').toUpperCase();
+              if (!_nearHeading && /^H[1-4]$/.test(_tag)) _nearHeading = _cleanCtx(_sib.textContent, 120);
+              else if (!_nearPara && (_tag === 'P' || _tag === 'LI' || _tag === 'BLOCKQUOTE')) _nearPara = _cleanCtx(_sib.textContent, 240);
+              _sib = _sib.previousElementSibling;
+            }
+            if (!_nearPara && _cur.nextElementSibling) {
+              const _nt = (_cur.nextElementSibling.tagName || '').toUpperCase();
+              if (_nt === 'P' || _nt === 'FIGCAPTION') _nearPara = _cleanCtx(_cur.nextElementSibling.textContent, 240);
+            }
+            _cur = _cur.parentElement;
+          }
+          const _parts = [];
+          if (_docTitle) _parts.push('Document title: "' + _docTitle + '"');
+          if (_nearHeading && _nearHeading !== _docTitle) _parts.push('Section heading: "' + _nearHeading + '"');
+          if (_figCap) _parts.push('Figure caption: "' + _figCap + '"');
+          if (_nearPara) _parts.push('Surrounding text: "' + _nearPara + '"');
+          if (_parts.length) {
+            _imgCtxLine = '\nDOCUMENT CONTEXT (use ONLY to name organizations, places, or chart topics that clearly match what is visible in the image; NEVER invent details not shown in the pixels): ' + _parts.join(' | ');
+          }
+        } catch (_) { _imgCtxLine = ''; }
         out.visionCalls++;
         try {
           const raw = await callGeminiVision(
@@ -2316,6 +2355,7 @@ HTML section ${chunkNum}/${chunks.length}:
             + (_docLang && !/^en(-|$)/i.test(_docLang) ? 'LANGUAGE: write "alt", "chartSummary" and "extractedText" in the document language (' + _docLang + '); keep the JSON keys and the "kind" value in English. ' : '')
             + 'If the image is primarily TEXT rendered as a picture (a scanned paragraph, a screenshot of writing, a text box saved as an image) → kind "image-of-text" with extractedText = the complete verbatim text. '
             + 'NEVER invent data you cannot see. Purely ornamental → kind "decorative" with alt "". Unsure of kind → "photo".'
+            + _imgCtxLine
             + (grp.members.length > 1 ? ('\nNOTE: this exact image appears ' + grp.members.length + ' times across the document — recurring headers, logos, and watermarks are usually "decorative".') : ''),
             m[2], m[1], { signal: _imageSignal || null }
           );
@@ -2376,41 +2416,43 @@ HTML section ${chunkNum}/${chunks.length}:
             // Equation bonus: navigable MathML + copyable LaTeX in a collapsed
             // block (no duplicate announcement — the img keeps the spoken alt;
             // the block is opt-in via its summary).
-            if (parsed.kind === 'equation' && im.getAttribute('data-allo-latex')) {
+            if (parsed.kind === 'equation' && im.getAttribute('data-allo-latex') && !(im.closest && im.closest('pre, code, script, style'))) {
               try {
                 await _ensureTemml();
-                const _rawLatex = im.getAttribute('data-allo-latex');
-                const _rawMathml = window.temml.renderToString(_rawLatex, {
-                  displayMode: true,
-                  throwOnError: false,
-                  strict: 'warn',
-                  trust: false,
-                  annotate: true,
-                });
-                const mathml = _sanitizeTemmlMathMl(_rawMathml);
-                if (mathml && mathml.includes('<math')) {
-                  const _mDoc = new DOMParser().parseFromString(mathml, 'text/html');
-                  const _mNode = _mDoc.body && _mDoc.body.querySelector('math');
-                  let _finalMathml = mathml;
-                  if (_mNode) {
-                    const _spokenAlt = (im.getAttribute('alt') || '').replace(/^Equation:\s*/i, '').trim()
-                      || (typeof _alloLatexToSpeakable === 'function' ? String(_alloLatexToSpeakable(_rawLatex) || '').trim() : '');
-                    _mNode.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
-                    _mNode.setAttribute('display', 'block');
-                    if (_spokenAlt) {
-                      _mNode.setAttribute('aria-label', _spokenAlt.slice(0, 600));
-                      _mNode.setAttribute('alttext', _spokenAlt.slice(0, 600));
+                const _rawLatex = String(im.getAttribute('data-allo-latex') || '').trim();
+                if (!/^[+\-\u2212]?\d[\d,]*(?:\.\d+)?\s*(?:\\?%)?$/.test(_rawLatex)) {
+                  const _rawMathml = window.temml.renderToString(_rawLatex, {
+                    displayMode: true,
+                    throwOnError: false,
+                    strict: 'warn',
+                    trust: false,
+                    annotate: true,
+                  });
+                  const mathml = _sanitizeTemmlMathMl(_rawMathml);
+                  if (mathml && mathml.includes('<math')) {
+                    const _mDoc = new DOMParser().parseFromString(mathml, 'text/html');
+                    const _mNode = _mDoc.body && _mDoc.body.querySelector('math');
+                    let _finalMathml = mathml;
+                    if (_mNode) {
+                      const _spokenAlt = (im.getAttribute('alt') || '').replace(/^Equation:\s*/i, '').trim()
+                        || (typeof _alloLatexToSpeakable === 'function' ? String(_alloLatexToSpeakable(_rawLatex) || '').trim() : '');
+                      _mNode.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
+                      _mNode.setAttribute('display', 'block');
+                      if (_spokenAlt && !/\b(?:KaTeX\s+parse\s+error|ParseError|Unexpected\s+end\s+of\s+input|temml-error)\b/i.test(_spokenAlt)) {
+                        _mNode.setAttribute('aria-label', _spokenAlt.slice(0, 600));
+                        _mNode.setAttribute('alttext', _spokenAlt.slice(0, 600));
+                      }
+                      _finalMathml = _mNode.outerHTML;
                     }
-                    _finalMathml = _mNode.outerHTML;
+                    const det = htmlDoc2.createElement('details');
+                    det.setAttribute('class', 'allo-math-source');
+                    det.setAttribute('data-allo-generated', 'vision');
+                    det.innerHTML = '<summary>Math (navigable MathML + LaTeX)</summary>' + _finalMathml
+                      + '<pre class="allo-latex" data-allo-latex-src="true">' + _escChartHtml(_rawLatex) + '</pre>'
+                      + '<p><em>AI-transcribed from the image — verify before reuse.</em></p>';
+                    if (im.parentNode) im.parentNode.insertBefore(det, im.nextSibling);
+                    im.setAttribute('data-allo-mathml-enriched', 'temml');
                   }
-                  const det = htmlDoc2.createElement('details');
-                  det.setAttribute('class', 'allo-math-source');
-                  det.setAttribute('data-allo-generated', 'vision');
-                  det.innerHTML = '<summary>Math (navigable MathML + LaTeX)</summary>' + _finalMathml
-                    + '<pre class="allo-latex" data-allo-latex-src="true">' + _rawLatex.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>'
-                    + '<p><em>AI-transcribed from the image — verify before reuse.</em></p>';
-                  if (im.parentNode) im.parentNode.insertBefore(det, im.nextSibling);
-                  im.setAttribute('data-allo-mathml-enriched', 'temml');
                 }
               } catch (_) { /* temml unavailable → spoken alt still carries the math */ }
             }
@@ -2446,12 +2488,24 @@ HTML section ${chunkNum}/${chunks.length}:
       const t = String(s == null ? '' : s).trim();
       return !t || /\\[a-zA-Z]{2,}|[\^_]\{|\$\$|\\\[|\\\(/.test(t);
     };
+    const looksMathParseError = (s) => /\b(?:KaTeX\s+parse\s+error|ParseError|Unexpected\s+end\s+of\s+input|temml-error)\b/i.test(String(s == null ? '' : s));
+    const isTrivialNumericOrPercent = (s) => /^[+\-\u2212]?\d[\d,]*(?:\.\d+)?\s*(?:\\?%)?$/.test(String(s == null ? '' : s).trim());
+    const decodeBasicEntities = (s) => String(s == null ? '' : s)
+      .replace(/&quot;/gi, '"')
+      .replace(/&#34;|&#x22;/gi, '"')
+      .replace(/&apos;|&#39;|&#x27;/gi, "'")
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&amp;/gi, '&');
     const safeSpokenFallback = (rawLatex, visibleText) => {
       let spoken = '';
       if (rawLatex && typeof _alloLatexToSpeakable === 'function') {
-        try { spoken = String(_alloLatexToSpeakable(rawLatex) || '').trim(); } catch (_) {}
+        try { spoken = decodeBasicEntities(String(_alloLatexToSpeakable(rawLatex) || '')).trim(); } catch (_) {}
       }
-      if (!spoken) spoken = String(visibleText || rawLatex || '').replace(/\s+/g, ' ').trim();
+      if (!spoken || looksMathParseError(spoken)) {
+        const cleanVisible = looksMathParseError(visibleText) ? '' : String(visibleText || '');
+        spoken = decodeBasicEntities(cleanVisible || rawLatex || '').replace(/\s+/g, ' ').trim();
+      }
       return spoken.replace(/(?:javascript|vbscript)\s*:/gi, '').replace(/<[^>]*>/g, '').trim().slice(0, 600);
     };
     try {
@@ -2459,9 +2513,15 @@ HTML section ${chunkNum}/${chunks.length}:
       const docLang = String(o.documentLanguage || (doc.documentElement && doc.documentElement.getAttribute('lang')) || 'en').trim() || 'en';
       const allNodes = Array.from(doc.querySelectorAll('[data-allo-latex], math'));
       if (!allNodes.length) return out;
+      const isInsideCodeOrLiteral = (node) => {
+        if (!node) return false;
+        const t = String(node.localName || node.tagName || '').toLowerCase();
+        if (t === 'pre' || t === 'code' || t === 'script' || t === 'style' || t === 'textarea') return true;
+        return !!(node.closest && node.closest('pre, code, script, style, textarea, details.allo-math-source'));
+      };
       const needsTemml = allNodes.some((el) => {
         if (!el || !el.hasAttribute || !el.hasAttribute('data-allo-latex')) return false;
-        if (el.closest && el.closest('pre, code, script, style, details.allo-math-source')) return false;
+        if (isInsideCodeOrLiteral(el)) return false;
         const tag = String(el.tagName || '').toLowerCase();
         if (tag === 'img') {
           if (el.getAttribute('data-allo-mathml-enriched') === 'temml'
@@ -2470,6 +2530,8 @@ HTML section ${chunkNum}/${chunks.length}:
           }
           return true;
         }
+        const candLatex = stripLatexDelims(el.getAttribute('data-allo-latex') || '');
+        if (isTrivialNumericOrPercent(candLatex)) return false;
         if (el.getAttribute('data-allo-mathml-enriched') === 'temml' && el.querySelector('math')) return false;
         if (el.getAttribute('data-allo-mathml-enriched') === 'fallback') return false;
         return true;
@@ -2489,6 +2551,7 @@ HTML section ${chunkNum}/${chunks.length}:
         const existingClean = existing.replace(/^Equation:\s*/i, '').trim();
         const existingIsPlaceholder = !existingClean
           || looksRawLatex(existingClean)
+          || looksMathParseError(existingClean)
           || /^(image|figure|photo|img|equation|formula|math)\s*\d*\.?$/i.test(existingClean)
           || (typeof _alloAltQuality === 'function' && _alloAltQuality(existingClean).issues.some((q) => q.id === 'placeholder' || q.id === 'boilerplate' || q.id === 'filename'));
         let sreSpoken = '';
@@ -2499,7 +2562,8 @@ HTML section ${chunkNum}/${chunks.length}:
               timeoutMs: 5000,
               allowRemoteFallback: allowRemoteFallback,
             });
-            if (res && String(res).trim().length >= 2) sreSpoken = String(res).trim();
+            const trimmedRes = res ? String(res).trim() : '';
+            if (trimmedRes.length >= 2 && !looksMathParseError(trimmedRes)) sreSpoken = trimmedRes;
           } catch (_) {}
         }
         if (sreSpoken) {
@@ -2534,7 +2598,7 @@ HTML section ${chunkNum}/${chunks.length}:
         if (tag === 'math') {
           // Class C: Bare <math> missing xmlns or missing/raw spoken aria-label/alttext
           if (el.parentElement && el.parentElement.closest && el.parentElement.closest('math')) continue;
-          if (el.closest && el.closest('pre, code, script, style')) continue;
+          if (isInsideCodeOrLiteral(el)) continue;
           let didChange = false;
           if (el.getAttribute('xmlns') !== 'http://www.w3.org/1998/Math/MathML') {
             el.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
@@ -2567,9 +2631,10 @@ HTML section ${chunkNum}/${chunks.length}:
           continue;
         }
         // Elements with data-allo-latex
-        if (el.closest && el.closest('pre, code, script, style, details.allo-math-source')) continue;
+        if (isInsideCodeOrLiteral(el)) continue;
         const rawAttr = String(el.getAttribute('data-allo-latex') || '');
         const cleanLatex = stripLatexDelims(rawAttr);
+        // Normalize rawAttr back through DOM setAttribute if needed; DOM serializer automatically XML-escapes <, >, & and " in attribute values.
         if (tag === 'img') {
           // Class B: img[data-allo-latex]
           const hasSiblingSource = !!(el.nextElementSibling && el.nextElementSibling.matches && el.nextElementSibling.matches('details.allo-math-source'));
@@ -2651,6 +2716,22 @@ HTML section ${chunkNum}/${chunks.length}:
         // Class A: non-<img> elements with data-allo-latex (span, div, p, figure, section, aside, etc.)
         if (el.getAttribute('data-allo-mathml-enriched') === 'temml' && el.querySelector('math')) continue;
         if (el.getAttribute('data-allo-mathml-enriched') === 'fallback') continue;
+        if (isTrivialNumericOrPercent(cleanLatex)) {
+          // Do not wrap plain numbers/percentages (e.g. "8", "20%", "100\%") in <math> — leave as plain prose.
+          const plainVal = cleanLatex.replace(/\\%/g, '%');
+          const curTxt = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!curTxt || looksRawLatex(curTxt) || /^\$[\s\S]*\$$/.test(curTxt) || /\\%/.test(curTxt)) {
+            el.textContent = plainVal;
+          }
+          el.removeAttribute('data-allo-latex');
+          el.removeAttribute('data-allo-display');
+          if (el.getAttribute('role') === 'math') el.removeAttribute('role');
+          if (el.hasAttribute('aria-label') && (looksRawLatex(el.getAttribute('aria-label')) || looksMathParseError(el.getAttribute('aria-label')))) {
+            el.removeAttribute('aria-label');
+          }
+          changed = true;
+          continue;
+        }
         processed++;
         const dispAttr = String(el.getAttribute('data-allo-display') || '').toLowerCase().trim();
         const displayMode = dispAttr === 'block'
@@ -2664,7 +2745,7 @@ HTML section ${chunkNum}/${chunks.length}:
         if (!cleanLatex || cleanLatex.length > MAX_LATEX_CHARS) {
           if (!el.getAttribute('role')) el.setAttribute('role', 'math');
           const fb = safeSpokenFallback(cleanLatex, visibleFallbackText);
-          if (fb && (!existingLabel || looksRawLatex(existingLabel))) el.setAttribute('aria-label', fb);
+          if (fb && (!existingLabel || looksRawLatex(existingLabel) || looksMathParseError(existingLabel))) el.setAttribute('aria-label', fb);
           el.setAttribute('data-allo-mathml-enriched', 'fallback');
           out.fallbackCount++;
           out.failed.push({ index: idx, reason: !cleanLatex ? 'empty_latex' : 'latex_too_long' });
@@ -2716,7 +2797,7 @@ HTML section ${chunkNum}/${chunks.length}:
           // Fail-closed: preserve original visible text, set role="math" + fallback aria-label
           if (!el.getAttribute('role')) el.setAttribute('role', 'math');
           const fb = safeSpokenFallback(cleanLatex, visibleFallbackText);
-          if (fb && (!existingLabel || looksRawLatex(existingLabel))) el.setAttribute('aria-label', fb);
+          if (fb && (!existingLabel || looksRawLatex(existingLabel) || looksMathParseError(existingLabel))) el.setAttribute('aria-label', fb);
           el.setAttribute('data-allo-mathml-enriched', 'fallback');
           out.fallbackCount++;
           out.failed.push({ index: idx, reason: temmlReady ? 'temml_render_or_sanitize_failed' : 'temml_unavailable' });
@@ -3836,17 +3917,49 @@ HTML section ${chunkNum}/${chunks.length}:
             .filter(Boolean)
         );
         const controls = Array.from(doc.querySelectorAll('input, select, textarea'));
+        const _labelHasAccessibleText = (labelEl, ctrlEl) => {
+          if (!labelEl) return false;
+          const walk = (node) => {
+            if (!node || node === ctrlEl) return false;
+            if (node.nodeType === 3) return /\S/.test(node.nodeValue || '');
+            if (node.nodeType !== 1) return false;
+            const nTag = (node.tagName || '').toLowerCase();
+            if (nTag === 'input' || nTag === 'select' || nTag === 'textarea' || nTag === 'script' || nTag === 'style') return false;
+            if (nTag === 'img' && (node.getAttribute('alt') || '').trim().length > 0) return true;
+            if ((node.getAttribute('aria-label') || '').trim().length > 0) return true;
+            const kids = node.childNodes || [];
+            for (let k = 0; k < kids.length; k++) {
+              if (walk(kids[k])) return true;
+            }
+            return false;
+          };
+          return walk(labelEl);
+        };
         for (const el of controls) {
           const tag = (el.tagName || '').toLowerCase();
           const type = tag === 'input' ? (el.getAttribute('type') || '').trim().toLowerCase() : '';
           if (tag === 'input' && /^(?:hidden|submit|button|image|reset)$/.test(type)) continue;
-          if (el.closest && el.closest('label')) continue; // implicitly labeled by ancestor <label>
+          const enclosingLabel = el.closest ? el.closest('label') : null;
+          if (enclosingLabel && _labelHasAccessibleText(enclosingLabel, el)) continue; // implicitly labeled by non-empty ancestor <label>
           const hasAriaLabel = (el.getAttribute('aria-label') || '').trim().length > 0;
           const hasAriaLabelledby = (el.getAttribute('aria-labelledby') || '').trim().length > 0;
           const hasTitle = (el.getAttribute('title') || '').trim().length > 0;
           if (hasAriaLabel || hasAriaLabelledby || hasTitle) continue;
           const existingId = (el.getAttribute('id') || '').trim();
           if (existingId && labelForIds.has(existingId)) continue;
+          if (enclosingLabel) {
+            // Empty enclosing <label><input></label>: do NOT nest a second <label>; add aria-label to the control.
+            idCounter++;
+            const emptyLblText = _inferLabel(
+              el.getAttribute('placeholder'),
+              el.getAttribute('name'),
+              type,
+              idCounter
+            );
+            el.setAttribute('aria-label', emptyLblText);
+            fixCount++;
+            continue;
+          }
           let targetId = existingId;
           if (!targetId) {
             do {

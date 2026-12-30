@@ -2309,6 +2309,550 @@
     };
   }
 
+  // ═══════════════════════════════════════════════════════════════════════
+  // Wave 7 Deep Physics: Biot-Savart Loop/Solenoid Axis Law &
+  // Lenz's Law Cylindrical Eddy-Current Magnetic Braking ODE
+  // ═══════════════════════════════════════════════════════════════════════
+  var EDDY_TUBE_CONDUCTIVITIES = Object.freeze({
+    copper: 5.96e7,
+    aluminum: 3.50e7,
+    brass: 1.50e7,
+    pvc: 0
+  });
+
+  function _magClampNum(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!Number.isFinite(n)) return fb;
+    return n < lo ? lo : (n > hi ? hi : n);
+  }
+
+  function _magClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  // Exact analytical Biot-Savart on-axis field of N circular current loops of radius R
+  // carrying current I at axial position z (SI units: m, m, A, turns):
+  //   B_z(z) = (mu_0 * N * I * R^2) / (2 * (R^2 + z^2)^(3/2))
+  // Optional lengthM > 0 evaluates the exact finite-solenoid axial integral:
+  //   B_sol(z) = (mu_0 * N * I) / (2 * L) * ((z + L/2)/sqrt(R^2 + (z + L/2)^2) - (z - L/2)/sqrt(R^2 + (z - L/2)^2))
+  function computeBiotSavartLoopAxis(z, R, I, turns, lengthM) {
+    var cfg = (z && typeof z === 'object') ? z : { z: z, R: R, I: I, turns: turns, lengthM: lengthM };
+    var zv = _magClampNum(cfg.z, -10, 10, 0);
+    var Rv = _magClampNum(cfg.R, 1e-4, 5, 0.05);
+    var Iv = _magClampNum(cfg.I, -1e4, 1e4, 1);
+    var Nv = _magClampNum(cfg.turns != null ? cfg.turns : 1, 0, 1e6, 1);
+    var Lv = _magClampNum(cfg.lengthM != null ? cfg.lengthM : 0, 0, 10, 0);
+
+    var bT, centerBT;
+    if (Lv > 1e-6) {
+      var zp = zv + Lv * 0.5;
+      var zm = zv - Lv * 0.5;
+      bT = (MU0 * Nv * Iv / (2 * Lv)) * (zp / Math.sqrt(Rv * Rv + zp * zp) - zm / Math.sqrt(Rv * Rv + zm * zm));
+      centerBT = (MU0 * Nv * Iv) / (2 * Math.sqrt(Rv * Rv + 0.25 * Lv * Lv));
+    } else {
+      bT = (MU0 * Nv * Iv * Rv * Rv) / (2 * Math.pow(Rv * Rv + zv * zv, 1.5));
+      centerBT = (MU0 * Nv * Iv) / (2 * Rv);
+    }
+
+    var ratio = Math.abs(centerBT) > 1e-18 ? (bT / centerBT) : 0;
+    return {
+      B_T: bT,
+      B_mT: bT * 1e3,
+      B_uT: bT * 1e6,
+      centerB_T: centerBT,
+      centerRatio: Math.round(ratio * 100000) / 100000,
+      z: zv,
+      R: Rv,
+      I: Iv,
+      turns: Nv,
+      lengthM: Lv
+    };
+  }
+
+  // Exact Lenz's Law magnetic braking ODE for a magnetic dipole falling through a
+  // vertical conducting tube (MacLatchy, Backman & Bogan, Am. J. Phys. 61, 1096, 1993):
+  //   m * z'' = -m * g + F_eddy(sigma, v),   F_eddy = k_eddy * v
+  //   k_eddy = (45 * pi / 1024) * (mu_0^2 * mu^2 * sigma * wallThickness) / a^4
+  function simulateEddyBraking(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var sigma = _magClampNum(cfg.conductivityS != null ? cfg.conductivityS : EDDY_TUBE_CONDUCTIVITIES.copper, 0, 1e9, EDDY_TUBE_CONDUCTIVITIES.copper);
+    var moment = _magClampNum(cfg.magnetMoment != null ? cfg.magnetMoment : 0.8, 0.05, 20, 0.8);
+    var radius = _magClampNum(cfg.tubeRadius != null ? cfg.tubeRadius : 0.012, 0.004, 0.1, 0.012);
+    var height = _magClampNum(cfg.dropHeightM != null ? cfg.dropHeightM : 1.0, 0.1, 5.0, 1.0);
+    var wall = _magClampNum(cfg.wallThicknessM != null ? cfg.wallThicknessM : 0.002, 0.0002, 0.02, 0.002);
+    var mass = _magClampNum(cfg.magnetMassKg != null ? cfg.magnetMassKg : 0.020, 0.002, 1.0, 0.020);
+    var g = 9.81;
+
+    var kEddy = (45 * Math.PI / 1024) * (MU0 * MU0 * moment * moment * sigma * wall) / Math.pow(radius, 4);
+    var weight = mass * g;
+    var terminalSpeedMs = kEddy > 1e-12 ? (weight / kEddy) : Infinity;
+
+    // RK4 integration of downward speed v = -dz/dt and height z(t) from z = height down to 0
+    var z = height;
+    var v = 0;
+    var t = 0;
+    var dt = 0.005;
+    var maxTime = 60;
+    var maxEddyF = 0;
+    var series = [{ t: 0, z: height, v: 0, eddyForceN: 0 }];
+    var recordEvery = kEddy > 0.2 ? 6 : 2;
+    var stepCount = 0;
+
+    function accel(vVal) {
+      return g - (kEddy / mass) * vVal;
+    }
+
+    while (z > 0 && t < maxTime) {
+      var prevZ = z, prevV = v, prevT = t;
+      var k1v = accel(v);
+      var k1z = -v;
+      var k2v = accel(v + 0.5 * dt * k1v);
+      var k2z = -(v + 0.5 * dt * k1v);
+      var k3v = accel(v + 0.5 * dt * k2v);
+      var k3z = -(v + 0.5 * dt * k2v);
+      var k4v = accel(v + dt * k3v);
+      var k4z = -(v + dt * k3v);
+
+      v = Math.max(0, v + (dt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v));
+      z = z + (dt / 6) * (k1z + 2 * k2z + 2 * k3z + k4z);
+      t += dt;
+      stepCount++;
+
+      var fEddy = kEddy * v;
+      if (fEddy > maxEddyF) maxEddyF = fEddy;
+
+      if (z <= 0) {
+        var frac = prevZ / Math.max(1e-12, prevZ - z);
+        t = prevT + frac * dt;
+        v = prevV + frac * (v - prevV);
+        z = 0;
+        fEddy = kEddy * v;
+        if (fEddy > maxEddyF) maxEddyF = fEddy;
+        series.push({
+          t: Math.round(t * 10000) / 10000,
+          z: 0,
+          v: Math.round(v * 10000) / 10000,
+          eddyForceN: Math.round(fEddy * 100000) / 100000
+        });
+        break;
+      }
+
+      if (stepCount % recordEvery === 0) {
+        series.push({
+          t: Math.round(t * 10000) / 10000,
+          z: Math.round(z * 10000) / 10000,
+          v: Math.round(v * 10000) / 10000,
+          eddyForceN: Math.round(fEddy * 100000) / 100000
+        });
+      }
+    }
+
+    var reachedTerminal = Number.isFinite(terminalSpeedMs) && v >= 0.92 * terminalSpeedMs;
+    return {
+      dropTimeSec: Math.round(t * 10000) / 10000,
+      terminalSpeedMs: Number.isFinite(terminalSpeedMs) ? (Math.round(terminalSpeedMs * 10000) / 10000) : null,
+      impactSpeedMs: Math.round(v * 10000) / 10000,
+      dampingCoeff: Math.round(kEddy * 100000) / 100000,
+      maxEddyForceN: Math.round(maxEddyF * 100000) / 100000,
+      reachedTerminal: reachedTerminal,
+      conductivityS: sigma,
+      magnetMoment: moment,
+      tubeRadius: radius,
+      dropHeightM: height,
+      wallThicknessM: wall,
+      magnetMassKg: mass,
+      series: series
+    };
+  }
+
+  // HiDPI Canvas2D + ResizeObserver Animated Lenz Eddy-Current Drop & v(t) Curve
+  function MagnetismEddyDropCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var isDark = props && props.isDark !== false;
+    var isContrast = !!(props && props.isContrast);
+
+    var momentState = React.useState((props && props.initialMoment != null) ? props.initialMoment : 0.8);
+    var magnetMoment = momentState[0], setMagnetMoment = momentState[1];
+    var radState = React.useState((props && props.initialTubeRadiusMm != null) ? props.initialTubeRadiusMm : 12);
+    var tubeRadiusMm = radState[0], setTubeRadiusMm = radState[1];
+    var heightState = React.useState((props && props.initialDropHeightM != null) ? props.initialDropHeightM : 1.0);
+    var dropHeightM = heightState[0], setDropHeightM = heightState[1];
+    var zAxisState = React.useState(0);
+    var loopZCm = zAxisState[0], setLoopZCm = zAxisState[1];
+    var playState = React.useState(false);
+    var playing = playState[0], setPlaying = playState[1];
+    var replayState = React.useState(0);
+    var replaySeq = replayState[0], setReplaySeq = replayState[1];
+
+    var canvasRef = React.useRef(null);
+    var wrapRef = React.useRef(null);
+    var headingId = 'mag-eddy-drop-canvas-heading';
+
+    var tubeRadiusM = tubeRadiusMm / 1000;
+    var cuSim = React.useMemo(function () {
+      return simulateEddyBraking({ conductivityS: EDDY_TUBE_CONDUCTIVITIES.copper, magnetMoment: magnetMoment, tubeRadius: tubeRadiusM, dropHeightM: dropHeightM });
+    }, [magnetMoment, tubeRadiusM, dropHeightM]);
+    var alSim = React.useMemo(function () {
+      return simulateEddyBraking({ conductivityS: EDDY_TUBE_CONDUCTIVITIES.aluminum, magnetMoment: magnetMoment, tubeRadius: tubeRadiusM, dropHeightM: dropHeightM });
+    }, [magnetMoment, tubeRadiusM, dropHeightM]);
+    var pvcSim = React.useMemo(function () {
+      return simulateEddyBraking({ conductivityS: EDDY_TUBE_CONDUCTIVITIES.pvc, magnetMoment: magnetMoment, tubeRadius: tubeRadiusM, dropHeightM: dropHeightM });
+    }, [magnetMoment, tubeRadiusM, dropHeightM]);
+    var biotRead = React.useMemo(function () {
+      return computeBiotSavartLoopAxis(loopZCm / 100, tubeRadiusM, 5.0, 40);
+    }, [loopZCm, tubeRadiusM]);
+
+    React.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return;
+      var rafId = null;
+      var disposed = false;
+      var simClock = 0;
+      var lastTs = null;
+      var reducedMotion = (props && typeof props.reducedMotion === 'boolean') ? props.reducedMotion : false;
+      if (props == null || typeof props.reducedMotion !== 'boolean') {
+        try {
+          reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (_) {}
+      }
+
+      var maxT = Math.max(1.2, cuSim.dropTimeSec, alSim.dropTimeSec, pvcSim.dropTimeSec);
+
+      function sampleAt(simObj, tSec) {
+        var arr = simObj.series || [];
+        if (!arr.length) return { z: dropHeightM, v: 0, eddyForceN: 0, done: false };
+        if (tSec >= simObj.dropTimeSec) {
+          var last = arr[arr.length - 1];
+          return { z: 0, v: last.v, eddyForceN: last.eddyForceN, done: true };
+        }
+        for (var i = 1; i < arr.length; i++) {
+          if (arr[i].t >= tSec) {
+            var a = arr[i - 1], b = arr[i];
+            var f = (tSec - a.t) / Math.max(1e-6, b.t - a.t);
+            return {
+              z: a.z + (b.z - a.z) * f,
+              v: a.v + (b.v - a.v) * f,
+              eddyForceN: a.eddyForceN + (b.eddyForceN - a.eddyForceN) * f,
+              done: false
+            };
+          }
+        }
+        var endPt = arr[arr.length - 1];
+        return { z: endPt.z, v: endPt.v, eddyForceN: endPt.eddyForceN, done: true };
+      }
+
+      function drawScene(tSec) {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 580);
+        var W = Math.max(300, Math.min(840, Math.round(rectW)));
+        var H = Math.round(Math.max(240, Math.min(310, W * 0.46)));
+        var dpr = _magClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var bg = isContrast ? '#000000' : (isDark ? '#07111f' : '#f8fafc');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a');
+        var gridCol = isContrast ? 'rgba(255,255,0,0.28)' : (isDark ? 'rgba(148,163,184,0.2)' : 'rgba(100,116,139,0.22)');
+        var cuCol = isContrast ? '#ffff00' : '#f97316';
+        var alCol = isContrast ? '#00ffff' : '#38bdf8';
+        var pvcCol = isContrast ? '#00ff66' : '#94a3b8';
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        // Left pane: 3 animated tubes (Copper, Aluminum, PVC)
+        var splitX = Math.round(W * 0.44);
+        var tubeTop = 32, tubeBot = H - 36;
+        var tubeH = Math.max(80, tubeBot - tubeTop);
+        var tubes = [
+          { name: 'Copper', sim: cuSim, col: cuCol, cx: splitX * 0.2 },
+          { name: 'Aluminum', sim: alSim, col: alCol, cx: splitX * 0.5 },
+          { name: 'PVC', sim: pvcSim, col: pvcCol, cx: splitX * 0.8 }
+        ];
+
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillStyle = ink;
+        ctx2.fillText('Lenz Tube Drop (t = ' + tSec.toFixed(2) + ' s)', 10, 18);
+
+        tubes.forEach(function (tb) {
+          var st = sampleAt(tb.sim, tSec);
+          var fracFall = 1 - Math.max(0, Math.min(1, st.z / Math.max(0.05, dropHeightM)));
+          var magY = tubeTop + 10 + fracFall * (tubeH - 20);
+
+          // Tube walls
+          ctx2.fillStyle = isContrast ? 'rgba(255,255,255,0.06)' : (isDark ? 'rgba(30,41,59,0.55)' : 'rgba(226,232,240,0.7)');
+          ctx2.fillRect(tb.cx - 14, tubeTop, 28, tubeH);
+          ctx2.strokeStyle = tb.col;
+          ctx2.lineWidth = 2.6;
+          ctx2.strokeRect(tb.cx - 14, tubeTop, 28, tubeH);
+
+          // Induced Lenz eddy-current rings (proportional to eddyForceN)
+          if (!st.done && st.eddyForceN > 0.005) {
+            var glowAlpha = Math.min(0.95, 0.25 + (st.eddyForceN / Math.max(0.05, tb.sim.magnetMassKg * 9.81)) * 0.7);
+            ctx2.strokeStyle = isContrast ? '#00ffff' : ('rgba(56,189,248,' + glowAlpha.toFixed(2) + ')');
+            ctx2.lineWidth = 2;
+            ctx2.beginPath();
+            ctx2.ellipse(tb.cx, magY - 11, 20, 5.5, 0, 0, Math.PI * 2);
+            ctx2.stroke();
+            ctx2.beginPath();
+            ctx2.ellipse(tb.cx, magY + 11, 20, 5.5, 0, 0, Math.PI * 2);
+            ctx2.stroke();
+          }
+
+          // Falling neodymium bar magnet (N red / S blue)
+          ctx2.fillStyle = '#ef4444';
+          ctx2.fillRect(tb.cx - 8, magY - 8, 16, 8);
+          ctx2.fillStyle = '#2563eb';
+          ctx2.fillRect(tb.cx - 8, magY, 16, 8);
+
+          // Label & drop time under tube
+          ctx2.fillStyle = tb.col;
+          ctx2.font = 'bold 10.5px system-ui, sans-serif';
+          ctx2.textAlign = 'center';
+          ctx2.fillText(tb.name, tb.cx, H - 20);
+          ctx2.fillStyle = ink;
+          ctx2.fillText(tb.sim.dropTimeSec.toFixed(2) + 's', tb.cx, H - 7);
+        });
+        ctx2.textAlign = 'left';
+
+        // Vertical divider
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        ctx2.beginPath();
+        ctx2.moveTo(splitX + 4, 14);
+        ctx2.lineTo(splitX + 4, H - 14);
+        ctx2.stroke();
+
+        // Right pane: v(t) velocity-vs-time curve comparing Copper, Aluminum & PVC
+        var pL = splitX + 46, pR = W - 16, pT = 28, pB = H - 30;
+        var pW = Math.max(80, pR - pL), pH = Math.max(80, pB - pT);
+        var maxV = Math.max(1.5, pvcSim.impactSpeedMs * 1.12);
+        var xOf = function (ts) { return pL + (Math.min(maxT, ts) / maxT) * pW; };
+        var yOf = function (vv) { return pT + (1 - Math.min(maxV, Math.max(0, vv)) / maxV) * pH; };
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Fall Speed v(t) [m/s] — Terminal Velocity vs Free Fall', pL, 18);
+
+        ctx2.strokeStyle = gridCol;
+        ctx2.font = '10px system-ui, sans-serif';
+        for (var gi = 0; gi <= 4; gi++) {
+          var vTick = (maxV * gi) / 4;
+          var gy = yOf(vTick);
+          ctx2.beginPath(); ctx2.moveTo(pL, gy); ctx2.lineTo(pR, gy); ctx2.stroke();
+          ctx2.fillStyle = ink;
+          ctx2.fillText(vTick.toFixed(1), pL - 30, gy + 3);
+        }
+        for (var ti = 0; ti <= 4; ti++) {
+          var tTick = (maxT * ti) / 4;
+          var gx = xOf(tTick);
+          ctx2.beginPath(); ctx2.moveTo(gx, pT); ctx2.lineTo(gx, pB); ctx2.stroke();
+          ctx2.fillStyle = ink;
+          ctx2.fillText(tTick.toFixed(1) + 's', gx - 10, H - 12);
+        }
+
+        function drawCurve(simObj, col, dashed) {
+          var arr = simObj.series || [];
+          if (arr.length < 2) return;
+          ctx2.save();
+          ctx2.strokeStyle = col;
+          ctx2.lineWidth = 2.5;
+          if (dashed) ctx2.setLineDash([5, 4]);
+          ctx2.beginPath();
+          for (var i = 0; i < arr.length; i++) {
+            var cx = xOf(arr[i].t), cy = yOf(arr[i].v);
+            if (i === 0) ctx2.moveTo(cx, cy); else ctx2.lineTo(cx, cy);
+          }
+          ctx2.stroke();
+          ctx2.restore();
+
+          // Live playhead dot
+          var cur = sampleAt(simObj, tSec);
+          var dotT = Math.min(tSec, simObj.dropTimeSec);
+          ctx2.beginPath();
+          ctx2.arc(xOf(dotT), yOf(cur.v), 4.2, 0, Math.PI * 2);
+          ctx2.fillStyle = col;
+          ctx2.fill();
+        }
+
+        drawCurve(pvcSim, pvcCol, true);
+        drawCurve(alSim, alCol, false);
+        drawCurve(cuSim, cuCol, false);
+
+        // Compact legend inside graph
+        ctx2.font = 'bold 10px system-ui, sans-serif';
+        ctx2.fillStyle = cuCol; ctx2.fillText('Cu v_t=' + (cuSim.terminalSpeedMs != null ? cuSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s', pL + 6, pT + 14);
+        ctx2.fillStyle = alCol; ctx2.fillText('Al v_t=' + (alSim.terminalSpeedMs != null ? alSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s', pL + 6, pT + 27);
+        ctx2.fillStyle = pvcCol; ctx2.fillText('PVC free fall', pL + 6, pT + 40);
+      }
+
+      drawScene(playing && !reducedMotion ? 0 : maxT);
+
+      function tick(ts) {
+        if (disposed || !cv.isConnected || !playing || reducedMotion) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          lastTs = null;
+          rafId = window.requestAnimationFrame(tick);
+          return;
+        }
+        if (lastTs == null) lastTs = ts;
+        var dtSec = Math.min(0.08, Math.max(0, (ts - lastTs) / 1000));
+        lastTs = ts;
+        simClock += dtSec;
+        if (simClock > maxT + 1.0) simClock = 0;
+        drawScene(Math.min(maxT, simClock));
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      if (playing && !reducedMotion && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && (wrap || cv)) {
+        ro = new ResizeObserver(function () { drawScene(reducedMotion ? maxT : Math.min(maxT, simClock)); });
+        ro.observe(wrap || cv);
+      }
+      function onVis() {
+        if (typeof document !== 'undefined' && !document.hidden) lastTs = null;
+      }
+      if (typeof document !== 'undefined' && document.addEventListener) {
+        document.addEventListener('visibilitychange', onVis);
+      }
+
+      return function () {
+        disposed = true;
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+        if (ro) { try { ro.disconnect(); } catch (_) {} }
+        if (typeof document !== 'undefined' && document.removeEventListener) {
+          document.removeEventListener('visibilitychange', onVis);
+        }
+      };
+    }, [cuSim, alSim, pvcSim, dropHeightM, playing, replaySeq, isDark, isContrast]);
+
+    var panelBg = isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.85)' : '#fff7ed');
+    var borderCol = isContrast ? '#fbbf24' : 'rgba(249,115,22,0.45)';
+    var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var actBtn = function (active) {
+      return {
+        minHeight: 44, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', fontSize: 12.5, fontWeight: 700,
+        border: active ? ('2px solid ' + (isContrast ? '#ffff00' : '#f97316')) : ('1px solid ' + borderCol),
+        background: active ? (isContrast ? '#000000' : (isDark ? 'rgba(249,115,22,0.22)' : '#ffedd5')) : (isContrast ? '#000000' : (isDark ? 'rgba(30,41,59,0.86)' : '#ffffff')),
+        color: active ? (isContrast ? '#ffff00' : ink) : ink
+      };
+    };
+
+    return h('section', {
+      'data-mag-eddy-drop-widget': 'true',
+      'aria-labelledby': headingId,
+      style: {
+        marginTop: 14, padding: 12, borderRadius: 12, background: panelBg,
+        border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: ink
+      }
+    },
+      h('h4', { id: headingId, style: { margin: '0 0 4px', fontSize: 14, fontWeight: 800, color: isContrast ? '#ffff00' : (isDark ? '#fdba74' : '#c2410c') } },
+        'Lenz Eddy-Current Magnetic Braking ODE & Biot–Savart Loop Probe'),
+      h('p', { style: { margin: '0 0 10px', fontSize: 12, color: muted, lineHeight: 1.5 } },
+        'Integrating m·z̈ = −mg + k_eddy(σ)·v compares Copper (5.96×10⁷ S/m), Aluminum (3.50×10⁷ S/m), and insulating PVC tubes in real time.'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        h('button', {
+          type: 'button',
+          onClick: function () { setPlaying(true); setReplaySeq(function (n) { return n + 1; }); },
+          style: actBtn(true)
+        }, 'Drop / Replay Race'),
+        h('button', {
+          type: 'button', 'aria-pressed': playing ? 'true' : 'false',
+          onClick: function () { setPlaying(function (p) { return !p; }); },
+          style: actBtn(false)
+        }, playing ? 'Pause drop' : 'Resume drop')
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginBottom: 10 } },
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+          h('label', { htmlFor: 'mag-eddy-ode-moment', style: { fontSize: 12, fontWeight: 700, color: ink } },
+            'Magnet dipole moment: ' + magnetMoment.toFixed(2) + ' A·m²'),
+          h('input', {
+            id: 'mag-eddy-ode-moment', type: 'range', min: 0.3, max: 1.6, step: 0.05, value: magnetMoment,
+            'aria-valuetext': magnetMoment.toFixed(2) + ' A·m²',
+            onChange: function (e) { setMagnetMoment(Number(e.target.value)); },
+            style: { width: '100%' }
+          })
+        ),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+          h('label', { htmlFor: 'mag-eddy-ode-radius', style: { fontSize: 12, fontWeight: 700, color: ink } },
+            'Tube inner radius: ' + tubeRadiusMm + ' mm'),
+          h('input', {
+            id: 'mag-eddy-ode-radius', type: 'range', min: 9, max: 20, step: 1, value: tubeRadiusMm,
+            'aria-valuetext': (tubeRadiusMm / 1000).toFixed(3) + ' m',
+            onChange: function (e) { setTubeRadiusMm(Number(e.target.value)); },
+            style: { width: '100%' }
+          })
+        ),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+          h('label', { htmlFor: 'mag-eddy-ode-height', style: { fontSize: 12, fontWeight: 700, color: ink } },
+            'Drop height: ' + dropHeightM.toFixed(1) + ' m'),
+          h('input', {
+            id: 'mag-eddy-ode-height', type: 'range', min: 0.5, max: 2.0, step: 0.1, value: dropHeightM,
+            'aria-valuetext': dropHeightM.toFixed(1) + ' m',
+            onChange: function (e) { setDropHeightM(Number(e.target.value)); },
+            style: { width: '100%' }
+          })
+        ),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+          h('label', { htmlFor: 'mag-eddy-ode-z', style: { fontSize: 12, fontWeight: 700, color: ink } },
+            'Biot–Savart loop offset z: ' + loopZCm + ' cm'),
+          h('input', {
+            id: 'mag-eddy-ode-z', type: 'range', min: -5, max: 5, step: 0.5, value: loopZCm,
+            'aria-valuetext': (loopZCm / 100).toFixed(3) + ' m',
+            onChange: function (e) { setLoopZCm(Number(e.target.value)); },
+            style: { width: '100%' }
+          })
+        )
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', borderRadius: 10, overflow: 'hidden', border: '1px solid ' + borderCol } },
+        h('canvas', {
+          ref: canvasRef, role: 'img', 'aria-labelledby': headingId,
+          'data-mag-eddy-drop-canvas': 'true',
+          style: { width: '100%', display: 'block' }
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 8, marginTop: 8, fontSize: 12 } },
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Copper drop: '), cuSim.dropTimeSec.toFixed(2) + ' s (v_t ' + (cuSim.terminalSpeedMs != null ? cuSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s)'
+        ),
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Aluminum drop: '), alSim.dropTimeSec.toFixed(2) + ' s (v_t ' + (alSim.terminalSpeedMs != null ? alSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s)'
+        ),
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'PVC free fall: '), pvcSim.dropTimeSec.toFixed(2) + ' s (impact ' + pvcSim.impactSpeedMs.toFixed(2) + ' m/s)'
+        ),
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Biot–Savart B_z(z): '), biotRead.B_mT.toFixed(3) + ' mT (' + Math.round(biotRead.centerRatio * 100) + '% of peak)'
+        )
+      )
+    );
+  }
+
+  var __alloMagnetismPure = Object.freeze({
+    computeBiotSavartLoopAxis: computeBiotSavartLoopAxis,
+    simulateEddyBraking: simulateEddyBraking,
+    EDDY_TUBE_CONDUCTIVITIES: EDDY_TUBE_CONDUCTIVITIES,
+    MagnetismEddyDropCanvas: MagnetismEddyDropCanvas
+  });
+  try {
+    if (typeof window !== 'undefined') window.__alloMagnetismPure = __alloMagnetismPure;
+  } catch (e) {}
+
   // Junkyard-crane item lineup (fixed order → deterministic tests; magnetic
   // and non-magnetic interleaved so every pass is a decision).
   var CRANE_ORDER = ['nail', 'foil', 'clip', 'penny', 'nickel', 'ruler', 'cobalt', 'pencil'];
@@ -3236,6 +3780,7 @@
   }
   function notebookMeasurementModel(source) {
     var tab = source.tab || 'field';
+    if (tab === 'field' && (!source.fieldView || source.fieldView === '2d') && source.fieldCapture === 'compass') return 'field:compass';
     if (tab === 'field') return 'field:' + (source.fieldView || '2d');
     if (tab === 'electro') return source.electroView === '3d' ? 'electro:finite' : 'electro:ideal';
     if (tab === 'motor') {
@@ -3293,6 +3838,14 @@
         var probe = source.field3dProbe || { x: 0, y: 1.8, z: 1.2 };
         var total = fieldAt3D(probe.x, probe.y, probe.z, source.field3dMagnets || []);
         add('field_3d', '3D field magnitude', Math.hypot(total.x, total.y, total.z), 'relative', 3);
+      } else if (source.fieldCapture === 'compass' && source.compass && Array.isArray(source.magnets) && source.magnets.every(Boolean)) {
+        var compass = fieldProbeReading(source.compass.x, source.compass.y, source.magnets, 0);
+        add('compass_rel', 'Compass field', compass.magnitude, 'relative units', compass.magnitude < 0.01 ? 5 : 2);
+        if (source.fieldPin && Number.isFinite(source.fieldPin.magnitude)) {
+          add('compass_pin', 'Pinned field', source.fieldPin.magnitude, 'relative units', source.fieldPin.magnitude < 0.01 ? 5 : 2);
+        }
+        add('compass_bx', 'Horizontal field', compass.bx, 'relative units', 3);
+        add('compass_by', 'Vertical field (down positive)', compass.by, 'relative units', 3);
       } else {
         var forceEvidence = forceBenchEvidenceState(source.pairStrength1, source.pairStrength2, source.pairDistance, source.pairAttract, source.forceBenchBaseline, source.forceBenchPrediction, source.forceBenchResultSeen);
         add('force_rel', 'Pair force', forceEvidence.force, 'relative', 3);
@@ -3754,7 +4307,7 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-magnetism-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-magnetism-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"magnetism\"] :is(.mag-root .mag-story-emblem,.mag-root .mag-story-now,.mag-root .mag-story-stop>span:first-child,.mag-root .mag-story-stop>i span,.mag-root .mag-expedition-bar span,.mag-root .mag-causal-live,.mag-root .mag-causal-node>i,.mag-root .mag-causal-link i,.mag-root .mag-note-track span,.mag-root .mag-station-tab[data-selected=\"true\"],.mag-root .mag-station-tab-icon,.mag-root .mag-station-tab-track i,.mag-root .mag-domain-key,.mag-root .mag-xfmr-goal[data-pass=\"true\"] .mag-xfmr-marker,.mag-root .mag-grid-wire i,.mag-root .mag-grid-heat span,.mag-root .mag-quality-fill,.mag-root .mag-quiz-topic-fill,.mag-root .mag-quiz-topic-card[data-status=\"review\"] .mag-quiz-topic-fill,.mag-root .mag-earth-stage-live i,.mag-root .mag-earth-stage[data-activity=\"storm-level\"] .mag-earth-stage-live i):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] [style]:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(56, 189, 248)\"],[style*=\"background-color: rgb(56, 189, 248)\"],[style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(125, 211, 252)\"],[style*=\"background-color: rgb(125, 211, 252)\"],[style*=\"background: rgb(52, 211, 153)\"],[style*=\"background-color: rgb(52, 211, 153)\"],[style*=\"background: rgba(226, 232, 240, 0.56)\"],[style*=\"background-color: rgba(226, 232, 240, 0.56)\"],[style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(196, 181, 253)\"],[style*=\"background-color: rgb(196, 181, 253)\"],[style*=\"background: rgb(103, 232, 249)\"],[style*=\"background-color: rgb(103, 232, 249)\"],[style*=\"background: rgb(253, 164, 175)\"],[style*=\"background-color: rgb(253, 164, 175)\"],[style*=\"background: rgb(253, 230, 138)\"],[style*=\"background-color: rgb(253, 230, 138)\"],[style*=\"background: rgb(134, 239, 172)\"],[style*=\"background-color: rgb(134, 239, 172)\"],[style*=\"background: rgb(110, 231, 183)\"],[style*=\"background-color: rgb(110, 231, 183)\"],[style*=\"background: rgba(56, 189, 248, 0.52)\"],[style*=\"background-color: rgba(56, 189, 248, 0.52)\"],[style*=\"background: rgba(52, 211, 153, 0.72)\"],[style*=\"background-color: rgba(52, 211, 153, 0.72)\"],[style*=\"background: rgba(56, 189, 248, 0.6)\"],[style*=\"background-color: rgba(56, 189, 248, 0.6)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"],[style*=\"background: rgb(252, 165, 165)\"],[style*=\"background-color: rgb(252, 165, 165)\"],[style*=\"background: rgba(52, 211, 153, 0.65)\"],[style*=\"background-color: rgba(52, 211, 153, 0.65)\"],[style*=\"background: rgba(52, 211, 153, 0.5)\"],[style*=\"background-color: rgba(52, 211, 153, 0.5)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] :is(.mag-root .mag-story,.mag-root .mag-field-notes,.mag-root .mag-material-fill,.mag-root .mag-quiz-ring,.mag-root .mag-shell-journey span):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] [style]:is([style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(56, 189, 248)\"],[style*=\"background-color: rgb(56, 189, 248)\"],[style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(125, 211, 252)\"],[style*=\"background-color: rgb(125, 211, 252)\"],[style*=\"background: rgb(52, 211, 153)\"],[style*=\"background-color: rgb(52, 211, 153)\"],[style*=\"background: rgba(226, 232, 240, 0.56)\"],[style*=\"background-color: rgba(226, 232, 240, 0.56)\"],[style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(196, 181, 253)\"],[style*=\"background-color: rgb(196, 181, 253)\"],[style*=\"background: rgb(103, 232, 249)\"],[style*=\"background-color: rgb(103, 232, 249)\"],[style*=\"background: rgb(253, 164, 175)\"],[style*=\"background-color: rgb(253, 164, 175)\"],[style*=\"background: rgb(253, 230, 138)\"],[style*=\"background-color: rgb(253, 230, 138)\"],[style*=\"background: rgb(134, 239, 172)\"],[style*=\"background-color: rgb(134, 239, 172)\"],[style*=\"background: rgb(110, 231, 183)\"],[style*=\"background-color: rgb(110, 231, 183)\"],[style*=\"background: rgba(56, 189, 248, 0.52)\"],[style*=\"background-color: rgba(56, 189, 248, 0.52)\"],[style*=\"background: rgba(52, 211, 153, 0.72)\"],[style*=\"background-color: rgba(52, 211, 153, 0.72)\"],[style*=\"background: rgba(56, 189, 248, 0.6)\"],[style*=\"background-color: rgba(56, 189, 248, 0.6)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"],[style*=\"background: rgb(252, 165, 165)\"],[style*=\"background-color: rgb(252, 165, 165)\"],[style*=\"background: rgba(52, 211, 153, 0.65)\"],[style*=\"background-color: rgba(52, 211, 153, 0.65)\"],[style*=\"background: rgba(52, 211, 153, 0.5)\"],[style*=\"background-color: rgba(52, 211, 153, 0.5)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(244, 63, 94)\"],[style*=\"background-color: rgb(244, 63, 94)\"],[style*=\"background: rgb(249, 115, 22)\"],[style*=\"background-color: rgb(249, 115, 22)\"],[style*=\"background: rgb(239, 68, 68)\"],[style*=\"background-color: rgb(239, 68, 68)\"],[style*=\"background: rgb(59, 130, 246)\"],[style*=\"background-color: rgb(59, 130, 246)\"],[style*=\"background: rgb(167, 139, 250)\"],[style*=\"background-color: rgb(167, 139, 250)\"],[style*=\"background: rgb(148, 163, 184)\"],[style*=\"background-color: rgb(148, 163, 184)\"],[style*=\"background: rgb(251, 113, 133)\"],[style*=\"background-color: rgb(251, 113, 133)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] .mag-material-magnet span{color:#fff!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"magnetism\"] :is(.mag-root .mag-story-emblem,.mag-root .mag-story-now,.mag-root .mag-story-stop>span:first-child,.mag-root .mag-story-stop>i span,.mag-root .mag-expedition-bar span,.mag-root .mag-causal-live,.mag-root .mag-causal-node>i,.mag-root .mag-causal-link i,.mag-root .mag-note-track span,.mag-root .mag-station-tab[data-selected=\"true\"],.mag-root .mag-station-tab-icon,.mag-root .mag-station-tab-track i,.mag-root .mag-domain-key,.mag-root .mag-xfmr-goal[data-pass=\"true\"] .mag-xfmr-marker,.mag-root .mag-grid-wire i,.mag-root .mag-grid-heat span,.mag-root .mag-quality-fill,.mag-root .mag-quiz-topic-fill,.mag-root .mag-quiz-topic-card[data-status=\"review\"] .mag-quiz-topic-fill,.mag-root .mag-earth-stage-live i,.mag-root .mag-earth-stage[data-activity=\"storm-level\"] .mag-earth-stage-live i):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] [style]:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(56, 189, 248)\"],[style*=\"background-color: rgb(56, 189, 248)\"],[style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(125, 211, 252)\"],[style*=\"background-color: rgb(125, 211, 252)\"],[style*=\"background: rgb(52, 211, 153)\"],[style*=\"background-color: rgb(52, 211, 153)\"],[style*=\"background: rgba(226, 232, 240, 0.56)\"],[style*=\"background-color: rgba(226, 232, 240, 0.56)\"],[style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(196, 181, 253)\"],[style*=\"background-color: rgb(196, 181, 253)\"],[style*=\"background: rgb(103, 232, 249)\"],[style*=\"background-color: rgb(103, 232, 249)\"],[style*=\"background: rgb(253, 164, 175)\"],[style*=\"background-color: rgb(253, 164, 175)\"],[style*=\"background: rgb(253, 230, 138)\"],[style*=\"background-color: rgb(253, 230, 138)\"],[style*=\"background: rgb(134, 239, 172)\"],[style*=\"background-color: rgb(134, 239, 172)\"],[style*=\"background: rgb(110, 231, 183)\"],[style*=\"background-color: rgb(110, 231, 183)\"],[style*=\"background: rgba(56, 189, 248, 0.52)\"],[style*=\"background-color: rgba(56, 189, 248, 0.52)\"],[style*=\"background: rgba(52, 211, 153, 0.72)\"],[style*=\"background-color: rgba(52, 211, 153, 0.72)\"],[style*=\"background: rgba(56, 189, 248, 0.6)\"],[style*=\"background-color: rgba(56, 189, 248, 0.6)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"],[style*=\"background: rgb(252, 165, 165)\"],[style*=\"background-color: rgb(252, 165, 165)\"],[style*=\"background: rgba(52, 211, 153, 0.65)\"],[style*=\"background-color: rgba(52, 211, 153, 0.65)\"],[style*=\"background: rgba(52, 211, 153, 0.5)\"],[style*=\"background-color: rgba(52, 211, 153, 0.5)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] :is(.mag-root .mag-story,.mag-root .mag-field-notes,.mag-root .mag-material-fill,.mag-root .mag-quiz-ring,.mag-root .mag-shell-journey span):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] [style]:is([style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(56, 189, 248)\"],[style*=\"background-color: rgb(56, 189, 248)\"],[style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(125, 211, 252)\"],[style*=\"background-color: rgb(125, 211, 252)\"],[style*=\"background: rgb(52, 211, 153)\"],[style*=\"background-color: rgb(52, 211, 153)\"],[style*=\"background: rgba(226, 232, 240, 0.56)\"],[style*=\"background-color: rgba(226, 232, 240, 0.56)\"],[style*=\"background: rgb(226, 232, 240)\"],[style*=\"background-color: rgb(226, 232, 240)\"],[style*=\"background: rgb(196, 181, 253)\"],[style*=\"background-color: rgb(196, 181, 253)\"],[style*=\"background: rgb(103, 232, 249)\"],[style*=\"background-color: rgb(103, 232, 249)\"],[style*=\"background: rgb(253, 164, 175)\"],[style*=\"background-color: rgb(253, 164, 175)\"],[style*=\"background: rgb(253, 230, 138)\"],[style*=\"background-color: rgb(253, 230, 138)\"],[style*=\"background: rgb(134, 239, 172)\"],[style*=\"background-color: rgb(134, 239, 172)\"],[style*=\"background: rgb(110, 231, 183)\"],[style*=\"background-color: rgb(110, 231, 183)\"],[style*=\"background: rgba(56, 189, 248, 0.52)\"],[style*=\"background-color: rgba(56, 189, 248, 0.52)\"],[style*=\"background: rgba(52, 211, 153, 0.72)\"],[style*=\"background-color: rgba(52, 211, 153, 0.72)\"],[style*=\"background: rgba(56, 189, 248, 0.6)\"],[style*=\"background-color: rgba(56, 189, 248, 0.6)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(245, 158, 11)\"],[style*=\"background-color: rgb(245, 158, 11)\"],[style*=\"background: rgb(252, 165, 165)\"],[style*=\"background-color: rgb(252, 165, 165)\"],[style*=\"background: rgba(52, 211, 153, 0.65)\"],[style*=\"background-color: rgba(52, 211, 153, 0.65)\"],[style*=\"background: rgba(52, 211, 153, 0.5)\"],[style*=\"background-color: rgba(52, 211, 153, 0.5)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(244, 63, 94)\"],[style*=\"background-color: rgb(244, 63, 94)\"],[style*=\"background: rgb(249, 115, 22)\"],[style*=\"background-color: rgb(249, 115, 22)\"],[style*=\"background: rgb(239, 68, 68)\"],[style*=\"background-color: rgb(239, 68, 68)\"],[style*=\"background: rgb(59, 130, 246)\"],[style*=\"background-color: rgb(59, 130, 246)\"],[style*=\"background: rgb(167, 139, 250)\"],[style*=\"background-color: rgb(167, 139, 250)\"],[style*=\"background: rgb(148, 163, 184)\"],[style*=\"background-color: rgb(148, 163, 184)\"],[style*=\"background: rgb(251, 113, 133)\"],[style*=\"background-color: rgb(251, 113, 133)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] .mag-material-magnet span{color:#fff!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"magnetism\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -3781,10 +4334,11 @@
       '.theme-dark .mag-root .mag-starter-chip { background: rgba(15,23,42,0.78); border-color: rgba(125,211,252,0.34); color: #f0f9ff; }',
       '.theme-dark .mag-root .mag-starter-chip:hover:not(:disabled) { background: rgba(14,165,233,0.28); border-color: #38bdf8; color: #ffffff; }',
       '.theme-dark .mag-root .mag-starter-chip[data-active="true"] { background: #0369a1; border-color: #7dd3fc; color: #ffffff; }',
-      '.theme-contrast [data-stem-tool-shell="magnetism"] .mag-subject-badge, .theme-contrast [data-stem-tool-shell="magnetism"] .mag-studio-badge, .theme-contrast [data-stem-tool-shell="magnetism"] .mag-studio-pill, .theme-contrast [data-stem-tool-shell="magnetism"] .mag-studio-schematic, .theme-contrast [data-stem-tool-shell="magnetism"] .mag-starter-bar { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="magnetism"] .mag-starter-label { color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="magnetism"] .mag-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="magnetism"] .mag-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }'
+      '@media screen{.theme-contrast [data-stem-tool-shell="magnetism"] .mag-subject-badge, .theme-contrast [data-stem-tool-shell="magnetism"] .mag-studio-badge, .theme-contrast [data-stem-tool-shell="magnetism"] .mag-studio-pill, .theme-contrast [data-stem-tool-shell="magnetism"] .mag-studio-schematic, .theme-contrast [data-stem-tool-shell="magnetism"] .mag-starter-bar { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }}',
+      '@media screen{.theme-contrast [data-stem-tool-shell="magnetism"] .mag-starter-label { color: #ffff00 !important; }}',
+      '@media screen{.theme-contrast [data-stem-tool-shell="magnetism"] .mag-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }}',
+      '@media screen{.theme-contrast [data-stem-tool-shell="magnetism"] .mag-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }}',
+      '@media screen{.theme-contrast [data-stem-tool-shell="magnetism"] .mag-starter-chip[data-active="true"] *, .theme-contrast [data-stem-tool-shell="magnetism"] .mag-starter-chip[data-active="true"] span { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }}'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -3798,6 +4352,7 @@
     render: function (ctx) {
       var React = ctx.React;
       var h = React.createElement;
+      var _magCvdState = React.useState(false), magCvdSafe = _magCvdState[0], setMagCvdSafe = _magCvdState[1];
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       // Fills {value1}-style placeholders, so a translation can reorder them.
       var __alloFill = function (template, values) { return String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; }); };
@@ -3911,7 +4466,18 @@
       // at a time; the shared promise means six scenes never double-load them.
       function magLoadPostFX() {
         if (magPostFXReady()) return Promise.resolve(true);
-        if (window._isDesktopBundledApp === true) return Promise.resolve(false);
+        if (typeof window !== 'undefined') {
+          if (window._isDesktopBundledApp === true || window.ALLO_PACKETS_ZERO_AI === true || window.__alloStudentAiDisabled === true || (window.ALLOFLOW_MANAGED_AI_POLICY && window.ALLOFLOW_MANAGED_AI_POLICY.mode === 'standalone-zero-ai')) {
+            return Promise.resolve(false);
+          }
+          try {
+            var cspMeta = document.querySelector && document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+            var cspContent = cspMeta ? String(cspMeta.getAttribute('content') || '') : '';
+            if (cspContent && /script-src\b[^;]*'self'/i.test(cspContent) && !/cdn\.jsdelivr\.net/i.test(cspContent)) {
+              return Promise.resolve(false);
+            }
+          } catch (_) {}
+        }
         if (_magPostFXPromise) return _magPostFXPromise;
         _magPostFXPromise = new Promise(function (resolve) {
           var i = 0;
@@ -4073,7 +4639,13 @@
       function magMakeArrow(THREE, dir, origin, length, color, headLength, headWidth, opacity, thickness) {
         var geos = magArrowGeos(THREE);
         var group = new THREE.Group();
-        var material = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: opacity == null ? 1 : opacity });
+        var op = opacity == null ? 1 : opacity;
+        var material = (typeof THREE.MeshStandardMaterial === 'function')
+          ? new THREE.MeshStandardMaterial({
+              color: color, emissive: color, emissiveIntensity: 0.42,
+              roughness: 0.34, metalness: 0.24, transparent: op < 1, opacity: op
+            })
+          : new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: op });
         var shaft = new THREE.Mesh(geos.shaft, material);
         var head = new THREE.Mesh(geos.head, material);
         group.add(shaft); group.add(head);
@@ -4200,9 +4772,9 @@
       var MAG_DEFAULTS = {
         tab: 'field',
         // Field Explorer
-        magnets: [{ x: -70, y: 0, angle: 0, polarity: 1 }],
+        magnets: [{ x: 0, y: 0, angle: 0, polarity: 1 }],
         compass: { x: 90, y: 90 }, filings: false, compassMoved: false,
-        sawAttract: false, sawRepel: false, fieldVectors: true, fieldDrag: null, fieldSelected: 0,
+        sawAttract: false, sawRepel: false, fieldVectors: true, fieldPin: null, fieldSelected: 0,
         fieldView: '2d', field3dStatus: 'loading', field3dAttempt: 0, field3dUsed: false,
         fieldMapProbe: { x: 90, y: 0 }, fieldMapPath: 'axial',
         fieldMapStrength: 1, fieldMapNoise: 0, fieldMapSamples: [], fieldMapUsed: false,
@@ -4310,6 +4882,24 @@
       if (!Array.isArray(d.magnets)) d.magnets = MAG_DEFAULTS.magnets;
       if (!d.compass || typeof d.compass !== 'object' || Array.isArray(d.compass)
         || typeof d.compass.x !== 'number' || typeof d.compass.y !== 'number') d.compass = MAG_DEFAULTS.compass;
+      var fieldPointer = React.useRef(null);
+      function validBarMagnet(m) {
+        return m && Number.isFinite(m.x) && Number.isFinite(m.y) && Number.isFinite(m.angle) &&
+          (m.polarity === 1 || m.polarity === -1) && (m.strength == null || Number.isFinite(m.strength));
+      }
+      d.magnets = d.magnets.filter(validBarMagnet).slice(0, 2);
+      if (!d.magnets.length) d.magnets = MAG_DEFAULTS.magnets;
+      if (!Number.isFinite(d.compass.x) || !Number.isFinite(d.compass.y)) d.compass = MAG_DEFAULTS.compass;
+      if (!Number.isInteger(d.fieldSelected) || !d.magnets[d.fieldSelected]) d.fieldSelected = 0;
+      if (d.fieldPin && (!Number.isFinite(d.fieldPin.magnitude) || d.fieldPin.magnitude < 0 ||
+          !Number.isFinite(d.fieldPin.angle) || !Number.isFinite(d.fieldPin.x) || !Number.isFinite(d.fieldPin.y))) d.fieldPin = null;
+      // Legacy projects may predate the choice of instrument. Keep any
+      // existing force experiment, and start fresh sessions on the compass.
+      if (d.fieldCapture !== 'compass' && d.fieldCapture !== 'force') {
+        var savedForce = d.forceBenchBaseline || d.forceBenchResultSeen || d.forceBenchPrediction != null ||
+          ['pairDistance', 'pairAttract', 'pairStrength1', 'pairStrength2'].some(function (key) { return d[key] !== MAG_DEFAULTS[key]; });
+        d.fieldCapture = savedForce ? 'force' : 'compass';
+      }
       if (typeof d.motorAngle !== 'number' || !isFinite(d.motorAngle)) d.motorAngle = MAG_DEFAULTS.motorAngle || 0;
       _motorSpinConfig.current = Number(d.motorCurrent) || 0;
       _motorSpinConfig.field = Number(d.motorField) || 0;
@@ -4348,6 +4938,13 @@
           var base = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
           var previous = (base.magnetism && typeof base.magnetism === 'object' && !Array.isArray(base.magnetism)) ? base.magnetism : {};
           var s = Object.assign({}, previous, patch);
+          // The compass and the force bench share a station but measure different quantities.
+          if (patch.compass || patch.magnets || 'fieldPin' in patch || 'filings' in patch || 'fieldVectors' in patch || 'fieldSelected' in patch) s.fieldCapture = 'compass';
+          if (Object.keys(patch).some(function (key) { return /^(pair|forceBench(?!Used))/.test(key); })) {
+            s.fieldCapture = 'force';
+            s.magLastChange = null;
+          }
+          if (patch.fieldView && previous.fieldView !== patch.fieldView) s.magLastChange = null;
           if (Object.prototype.hasOwnProperty.call(patch || {}, 'tab') && previous.tab !== patch.tab) {
             s.magLastChange = null;
           }
@@ -4414,7 +5011,7 @@
       }
       function wcagStyles() {
         return h('style', { dangerouslySetInnerHTML: { __html:
-          ".mag-root .mag-electro-workbench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:16px;align-items:start;margin:12px 0 14px}.mag-root .mag-electro-workbench>div{min-width:0}.mag-root .mag-electro-readouts.mag-readouts{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}.mag-root .mag-electro-caption{margin:0;padding:10px 13px;border-top:1px solid var(--allo-stem-border,#334155);color:var(--allo-stem-text-soft,#94a3b8);font-size:12px;line-height:1.6}.mag-root .mag-electro-controls>.mag-section-label{display:block;margin-bottom:12px}.mag-root .mag-electro-controls label{line-height:1.5}.mag-root .mag-electro-controls input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:#be123c}@media(max-width:760px){.mag-root .mag-electro-workbench{grid-template-columns:1fr}}@media(max-width:480px){.mag-root .mag-electro-workbench .mag-electro-readouts.mag-readouts>.mag-readout:last-child{display:flex;grid-column:auto;text-align:left}.mag-root .mag-electro-workbench .mag-electro-readouts.mag-readouts>.mag-readout:last-child b{text-align:left}.mag-root .mag-electro-readouts .mag-readout{padding:11px}.mag-root .mag-electro-readouts .mag-readout b{font-size:22px}}" +
+          ".mag-root .mag-electro-workbench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:16px;align-items:start;margin:12px 0 14px}.mag-root .mag-electro-workbench>div{min-width:0}.mag-root .mag-electro-readouts.mag-readouts{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}.mag-root .mag-electro-caption{margin:0;padding:10px 13px;border-top:1px solid var(--allo-stem-border,#334155);color:var(--allo-stem-text-soft,#94a3b8);font-size:12px;line-height:1.6}.mag-root .mag-electro-controls>.mag-section-label{display:block;margin-bottom:12px}.mag-root .mag-electro-controls label{line-height:1.5}.mag-root .mag-electro-controls input[type=checkbox]{width:24px;height:24px;flex-shrink:0;accent-color:#be123c}@media(max-width:760px){.mag-root .mag-electro-workbench{grid-template-columns:1fr}}@media(max-width:480px){.mag-root .mag-electro-workbench .mag-electro-readouts.mag-readouts>.mag-readout:last-child{display:flex;grid-column:auto;text-align:left}.mag-root .mag-electro-workbench .mag-electro-readouts.mag-readouts>.mag-readout:last-child b{text-align:left}.mag-root .mag-electro-readouts .mag-readout{padding:11px}.mag-root .mag-electro-readouts .mag-readout b{font-size:22px}}" +
           ".mag-root .mag-transformer-workbench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);gap:16px;align-items:start;margin:12px 0 14px}.mag-root .mag-transformer-workbench>div{min-width:0}.mag-root .mag-transformer-voltages.mag-readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.mag-root .mag-transformer-caption{display:grid;gap:5px;border-top:1px solid var(--allo-stem-border,#334155);padding:11px 13px;font-size:12px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-transformer-caption b{color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-transformer-comparison{padding:12px;border:1px solid var(--allo-stem-border,#334155);border-radius:10px;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220))}.mag-root .mag-transformer-bar-label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-bottom:10px;color:var(--allo-stem-text-soft,#94a3b8);font-size:11px;font-weight:700}.mag-root .mag-transformer-bar-row{display:grid;grid-template-columns:68px minmax(0,1fr);gap:10px;align-items:center;margin-top:8px;color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-transformer-bar-row small{font-size:12px}.mag-root .mag-transformer-track{height:12px;overflow:hidden;border-radius:3px;background:color-mix(in srgb,var(--allo-stem-text-soft,#94a3b8) 16%,transparent)}.mag-root .mag-transformer-track span{display:block;height:100%;background:#d97706}.mag-root .mag-transformer-track [data-transformer-bar=secondary]{background:repeating-linear-gradient(135deg,#0284c7 0,#0284c7 5px,#38bdf8 5px,#38bdf8 7px)}.mag-root .mag-transformer-controls>.mag-section-label{display:block;margin-bottom:12px}.mag-root .mag-transformer-controls>div:last-child{display:block!important}.mag-root .mag-transformer-controls>div:last-child>div{min-width:0!important;margin-top:10px;line-height:1.6}.mag-root .mag-transformer-controls>div:last-child button{width:100%}@media(max-width:760px){.mag-root .mag-transformer-workbench{grid-template-columns:1fr}}@media(max-width:480px){.mag-root .mag-transformer-workbench .mag-transformer-voltages.mag-readouts>.mag-readout:last-child{display:flex;grid-column:auto;align-items:stretch}.mag-root .mag-transformer-workbench .mag-transformer-voltages.mag-readouts>.mag-readout:last-child b{text-align:left}.mag-root .mag-transformer-voltages.mag-readouts .mag-readout{padding:11px}.mag-root .mag-transformer-voltages.mag-readouts .mag-readout b{font-size:22px}}@media(forced-colors:active){.mag-root .mag-transformer-track{border:1px solid CanvasText;background:Canvas}.mag-root .mag-transformer-track span{background:CanvasText}.mag-root .mag-transformer-track [data-transformer-bar=secondary]{background:repeating-linear-gradient(135deg,CanvasText 0,CanvasText 4px,Canvas 4px,Canvas 6px);forced-color-adjust:none}}" +
           ".mag-root .mag-bench-charts{margin:12px 0;min-width:0}.mag-root .mag-bench-chart-legend{display:flex;flex-wrap:wrap;gap:7px 18px;margin:0 auto 10px;max-width:760px;font-size:12px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-bench-chart-legend b{color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-bench-chart-grid{display:grid;gap:14px;max-width:760px;margin-inline:auto}.mag-root .mag-bench-chart{min-width:0;margin:0;border:1px solid var(--allo-stem-border,#334155);border-radius:14px;overflow:hidden;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220))}.mag-root .mag-bench-chart-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid var(--allo-stem-border,#334155);color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-bench-chart-head>div{min-width:0}.mag-root .mag-bench-chart-head h4{font-size:14px;line-height:1.5;margin:0}.mag-root .mag-bench-chart-head span{display:block;font-size:12px;line-height:1.5;margin-top:4px;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-bench-chart-head strong{flex:0 0 auto;font-size:22px;line-height:1.4;font-variant-numeric:tabular-nums}.mag-root .mag-bench-chart-scale{padding:9px 12px 0;font-size:12px;line-height:1.5;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-bench-chart>svg{display:block;width:100%;height:auto}.mag-root .mag-bench-chart-axis{display:flex;justify-content:space-between;padding:0 2% 9px;font-size:12px;line-height:1.5;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-bench-chart figcaption{padding:9px 12px;border-top:1px solid var(--allo-stem-border,#334155);font-size:12px;line-height:1.6;color:var(--allo-stem-text,#e2e8f0)}@media(max-width:420px){.mag-root .mag-bench-chart-head{align-items:flex-start;flex-direction:column;gap:7px}.mag-root .mag-bench-chart-head span{margin-top:2px}}@media(forced-colors:active){.mag-root .mag-bench-chart,.mag-root .mag-bench-chart-head,.mag-root .mag-bench-chart figcaption{border-color:CanvasText;background:Canvas;color:CanvasText}.mag-root .mag-bench-chart-legend,.mag-root .mag-bench-chart-legend b,.mag-root .mag-bench-chart-head span,.mag-root .mag-bench-chart-scale,.mag-root .mag-bench-chart-axis{color:CanvasText}}" +
           ".mag-root .mag-power-title{margin:12px 0 9px;font-size:13px;font-weight:800;line-height:1.5;color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-power-path,.mag-root .mag-power-readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:12px}.mag-root .mag-power-step,.mag-root .mag-power-readouts>div{min-width:0;padding:14px;border:1px solid var(--allo-stem-border,#334155);border-radius:12px;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220));color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-power-step{border-top:3px solid var(--mag-power-tone);display:flex;flex-direction:column;align-items:flex-start}.mag-root .mag-power-step-head{display:flex;gap:8px;align-items:center;margin-bottom:10px}.mag-root .mag-power-step-head>span{display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border:1px solid var(--mag-power-tone);border-radius:50%;font-size:13px;font-weight:800}.mag-root .mag-power-step h4{font-size:14px;line-height:1.5;margin:0}.mag-root .mag-power-formula{font-size:15px;font-weight:800;line-height:1.6}.mag-root .mag-power-step>b{display:block;font-size:28px;line-height:1.4;margin-top:5px;font-variant-numeric:tabular-nums}.mag-root .mag-power-step small,.mag-root .mag-power-readouts small{display:block;font-size:12px;line-height:1.5;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-power-step p{font-size:12px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8);margin:8px 0 12px}.mag-root .mag-power-track{width:100%;height:9px;overflow:hidden;border-radius:999px;background:var(--allo-stem-border,#334155);margin-top:auto}.mag-root .mag-power-track i{display:block;height:100%;border-radius:inherit;background:var(--mag-power-tone,#0284c7)}.mag-root .mag-power-readouts>div>span{font-size:12px;line-height:1.5;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-power-readouts b{display:block;font-size:22px;line-height:1.4;margin:5px 0;font-variant-numeric:tabular-nums}.mag-root .mag-power-readouts .mag-power-track{margin-top:10px}.mag-root .mag-power-scale{margin:0 0 12px;font-size:12px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8)}@media(forced-colors:active){.mag-root .mag-power-step,.mag-root .mag-power-readouts>div,.mag-root .mag-power-step-head>span{border-color:CanvasText;background:Canvas;color:CanvasText}.mag-root .mag-power-track{background:Canvas;border:1px solid CanvasText}.mag-root .mag-power-track i{background:Highlight}}" +
@@ -4424,11 +5021,11 @@
           ".mag-root .mag-analyzer-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:12px 0}.mag-root .mag-analyzer-figure{min-width:0;margin:0;border:1px solid var(--allo-stem-border,#334155);border-radius:14px;overflow:hidden;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220))}.mag-root .mag-analyzer-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--allo-stem-border,#334155);color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-analyzer-heading b{display:block;font-size:14px}.mag-root .mag-analyzer-heading small{display:block;margin-top:5px;font-size:11px;line-height:1.5;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-analyzer-heading strong{font-size:17px;font-variant-numeric:tabular-nums}.mag-root .mag-analyzer-figure svg{display:block;width:100%;height:auto}.mag-root .mag-analyzer-caption{display:grid;gap:5px;padding:11px 12px;border-top:1px solid var(--allo-stem-border,#334155);color:var(--allo-stem-text-soft,#94a3b8);font-size:12px;line-height:1.6}.mag-root .mag-analyzer-caption b{color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-analyzer-readouts{gap:10px!important}.mag-root .mag-analyzer-readouts>div{padding:11px!important;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220))}.mag-root .mag-analyzer-readouts>div>div:first-child{font-size:12px!important;line-height:1.5}.mag-root .mag-analyzer-value{font-size:22px!important;font-variant-numeric:tabular-nums;margin-top:6px;line-height:1.4}@media(max-width:600px){.mag-root .mag-analyzer-readouts{grid-template-columns:repeat(2,minmax(0,1fr))!important}.mag-root .mag-analyzer-readouts>div:last-child{grid-column:1/-1}.mag-root .mag-analyzer-value{font-size:20px!important}}@media(forced-colors:active){.mag-root .mag-analyzer-figure,.mag-root .mag-analyzer-heading,.mag-root .mag-analyzer-caption{border-color:CanvasText;background:Canvas;color:CanvasText}.mag-root .mag-analyzer-heading small,.mag-root .mag-analyzer-caption b{color:CanvasText}}.mag-root .mag-analyzer-key-wrap{padding:10px 12px;border-top:1px solid var(--allo-stem-border,#334155);color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-analyzer-key-wrap>small{font-size:12px;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-analyzer-key{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0;padding:0}.mag-root .mag-analyzer-key li{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;line-height:1.5}.mag-root .mag-analyzer-key-swatch{width:30px!important;height:14px!important;flex:0 0 30px}@media(forced-colors:active){.mag-root .mag-analyzer-key-wrap{border-color:CanvasText;color:CanvasText}.mag-root .mag-analyzer-key-wrap>small{color:CanvasText}}" +
           ".mag-root .mag-motion-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.mag-root .mag-motion-chart{min-width:0;margin:0;border:1px solid var(--allo-stem-border,#334155);border-radius:12px;overflow:hidden;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220))}.mag-root .mag-motion-chart figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid var(--allo-stem-border,#334155);color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-motion-chart figcaption b{display:block;font-size:14px}.mag-root .mag-motion-chart figcaption small{display:block;margin-top:4px;font-size:11px;color:var(--allo-stem-text-soft,#94a3b8);line-height:1.5}.mag-root .mag-motion-chart figcaption strong{font-size:20px;font-variant-numeric:tabular-nums}.mag-root .mag-motion-chart svg{display:block;width:100%;height:auto}.mag-root .mag-motion-chart-key{grid-column:1/-1;margin:0;padding:4px 2px;color:var(--allo-stem-text-soft,#94a3b8);font-size:12px;line-height:1.6}@media(forced-colors:active){.mag-root .mag-motion-chart{border-color:CanvasText;background:Canvas}.mag-root .mag-motion-chart figcaption{border-color:CanvasText;color:CanvasText}.mag-root .mag-motion-chart figcaption small,.mag-root .mag-motion-chart-key{color:CanvasText}}" +
           ".mag-root .mag-scope-workbench{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr);gap:16px;align-items:start}.mag-root .mag-scope-workbench>*{min-width:0}.mag-root .mag-scope-figure{margin:0;border:1px solid var(--allo-stem-border,#334155);border-radius:14px;overflow:hidden;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220))}.mag-root .mag-scope-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px 14px;color:var(--allo-stem-text,#e2e8f0);font-size:13px}.mag-root .mag-scope-head span{color:var(--allo-stem-text-soft,#94a3b8);font-size:12px}.mag-root .mag-scope-figure svg{display:block;width:100%;height:auto}.mag-root .mag-scope-legend{display:flex;flex-wrap:wrap;gap:14px;padding:12px 14px;border-top:1px solid var(--allo-stem-border,#334155);color:var(--allo-stem-text-soft,#94a3b8);font-size:12px;line-height:1.5}.mag-root .mag-scope-legend span{display:flex;align-items:center;gap:6px}.mag-root .mag-scope-legend i{display:inline-block;width:18px;height:0;border-top:3px solid #d97706}.mag-root .mag-scope-legend .mag-scope-zero-key{border-top:2px dashed var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-scope-legend .mag-scope-newest-key{width:8px;height:8px;border:2px solid #d97706;border-radius:50%;background:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-scope-notes>.mag-section-label{display:block;margin-bottom:12px}.mag-root .mag-scope-readings{display:grid;gap:0;margin:0 0 14px}.mag-root .mag-scope-readings>div{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:9px 0;border-bottom:1px solid var(--allo-stem-border,#334155)}.mag-root .mag-scope-readings dt{color:var(--allo-stem-text-soft,#94a3b8);font-size:12px}.mag-root .mag-scope-readings dd{margin:0;color:var(--allo-stem-text,#e2e8f0);font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}.mag-root .mag-scope-notes>p{line-height:1.6!important;font-size:12.5px!important}.mag-root .mag-scope-notes>div:last-child{display:grid!important;grid-template-columns:minmax(0,1fr);justify-content:stretch!important;gap:10px;margin-top:12px!important}.mag-root .mag-scope-notes>div:last-child button{width:100%;min-height:44px;font-weight:700}@media(max-width:760px){.mag-root .mag-scope-workbench{grid-template-columns:1fr}}@media(forced-colors:active){.mag-root .mag-scope-legend i,.mag-root .mag-scope-legend .mag-scope-newest-key{border-color:CanvasText}.mag-root .mag-scope-legend .mag-scope-newest-key{background:CanvasText}}" +
-          ".mag-root .mag-domain-workbench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr);gap:16px;align-items:start}.mag-root .mag-domain-workbench>div{min-width:0}.mag-root .mag-domain-workbench .mag-domain-visuals{grid-template-columns:1fr;gap:14px}.mag-root .mag-domain-workbench .mag-domain-figure{padding:12px;border-radius:14px}.mag-root .mag-domain-workbench .mag-domain-figure figcaption{font-size:13px;flex-wrap:wrap;line-height:1.5;margin-bottom:10px}.mag-root .mag-domain-workbench .mag-domain-figure figcaption span{font-size:11px}.mag-root .mag-domain-workbench .mag-domain-legend{font-size:11px;line-height:1.5;gap:8px;margin-top:10px}.mag-root .mag-domain-workbench .mag-domain-key{width:22px}.mag-root .mag-domain-workbench .mag-domain-key.is-point{width:9px}.mag-root .mag-domain-workbench .mag-domain-key.is-dashed{background:repeating-linear-gradient(90deg,var(--mag-key) 0,var(--mag-key) 5px,transparent 5px,transparent 8px)}.mag-root .mag-domain-drive{display:grid;gap:12px}.mag-root .mag-domain-drive>.mag-section-label{margin:0}.mag-root .mag-domain-drive .mag-domain-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.mag-root .mag-domain-drive .mag-domain-metric{padding:11px 8px}.mag-root .mag-domain-drive .mag-domain-metric b{font-size:21px}.mag-root .mag-domain-drive .mag-domain-metric small{font-size:10px}.mag-root .mag-domain-drive .mag-domain-metric span{font-size:11px;line-height:1.45}.mag-root .mag-domain-drive .mag-domain-next{grid-template-columns:auto minmax(0,1fr)}.mag-root .mag-domain-drive .mag-domain-next button{grid-column:1/-1;width:100%}.mag-root .mag-domain-drive .mag-domain-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mag-root .mag-domain-drive button{white-space:normal;line-height:1.45}.mag-root .mag-domain-drive.mag-motion-controls .mag-range{margin-bottom:0}.mag-root .mag-domain-drive .mag-domain-phase{font-size:12px;line-height:1.6}.mag-root .mag-domain-drive .mag-domain-reset-note{font-size:11px;line-height:1.5}.mag-root .mag-domain-drive .mag-domain-controls legend{font-size:11px}@media(max-width:760px){.mag-root .mag-domain-workbench{grid-template-columns:1fr}}@media(forced-colors:active){.mag-root .mag-domain-workbench .mag-domain-key{background:CanvasText!important;forced-color-adjust:none}.mag-root .mag-domain-workbench .mag-domain-key.is-dashed{background:repeating-linear-gradient(90deg,CanvasText 0,CanvasText 5px,Canvas 5px,Canvas 8px)!important}}" +
-          ".mag-root .mag-eddy-workbench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr);gap:16px;align-items:start;margin:12px 0}.mag-root .mag-eddy-workbench>div{min-width:0}.mag-root .mag-eddy-caption{display:grid;gap:5px;border-top:1px solid var(--allo-stem-border,#334155);padding:11px 13px;color:var(--allo-stem-text-soft,#94a3b8);font-size:12px;line-height:1.6}.mag-root .mag-eddy-caption b{color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-eddy-controls>.mag-section-label{display:block;margin-bottom:12px}.mag-root .mag-eddy-controls .mag-sim-grid{grid-template-columns:1fr!important;gap:0!important}.mag-root .mag-eddy-controls.mag-motion-controls .mag-range{margin-bottom:12px}.mag-root .mag-eddy-materials{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important}.mag-root .mag-eddy-materials button:last-child{grid-column:1/-1}.mag-root .mag-eddy-controls button{white-space:normal;line-height:1.45}.mag-root .mag-eddy-comparison{padding:13px;border:1px solid var(--allo-stem-border,#334155);border-radius:12px;margin:10px 0;background:var(--allo-stem-panel,#1e293b);color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-eddy-comparison-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:12px;margin-bottom:12px}.mag-root .mag-eddy-comparison-head span{font-size:11px;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-eddy-comparison-row{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:12px;margin-bottom:12px}.mag-root .mag-eddy-bar-track{grid-column:1/-1;border:1px solid var(--allo-stem-border,#334155);height:10px;border-radius:4px;overflow:hidden}.mag-root .mag-eddy-bar-track>div{height:100%}.mag-root .mag-eddy-comparison p{font-size:11px;line-height:1.5;color:var(--allo-stem-text-soft,#94a3b8);margin:0}.mag-root .mag-eddy-readouts{grid-template-columns:repeat(3,minmax(0,1fr))!important}.mag-root .mag-eddy-readouts>div{background:var(--allo-stem-panel,#1e293b)}.mag-root .mag-eddy-readouts [data-eddy-drag-reading],.mag-root .mag-eddy-readouts [data-eddy-distance-reading],.mag-root .mag-eddy-readouts [data-eddy-heat-reading]{display:block;font-size:20px;line-height:1.45;font-variant-numeric:tabular-nums}.mag-root .mag-eddy-tube{border-top:1px solid var(--allo-stem-border,#334155);padding-top:16px;margin-top:16px}.mag-root .mag-eddy-tube>div>svg{max-width:360px!important}@media(max-width:760px){.mag-root .mag-eddy-workbench{grid-template-columns:1fr}}@media(max-width:480px){.mag-root .mag-eddy-readouts{grid-template-columns:repeat(2,minmax(0,1fr))!important}.mag-root .mag-eddy-readouts>div:last-child{grid-column:1/-1}.mag-root .mag-eddy-controls{padding:12px}}@media(forced-colors:active){.mag-root .mag-eddy-bar-track{border-color:CanvasText;forced-color-adjust:none}.mag-root [data-eddy-distance-bar]{background:CanvasText!important;forced-color-adjust:none}.mag-root [data-eddy-distance-bar=\"Field off\"]{background:repeating-linear-gradient(90deg,CanvasText 0,CanvasText 4px,Canvas 4px,Canvas 7px)!important}}" +
-          ".mag-root .mag-walk-workbench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr);gap:16px;align-items:start;margin:12px 0}.mag-root .mag-walk-workbench>div{min-width:0}.mag-root .mag-walk-board{display:block;width:100%;max-width:none!important}.mag-root .mag-walk-caption{display:grid;gap:5px;padding:11px 13px;border-top:1px solid var(--allo-stem-border,#334155);font-size:12px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-walk-caption b{color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-walk-controls>.mag-section-label{display:block;margin-bottom:12px}.mag-root .mag-walk-bearing{display:flex;gap:13px;align-items:center;margin-bottom:12px}.mag-root .mag-walk-bearing>svg{flex:0 0 80px}.mag-root .mag-walk-bearing>div{display:grid;gap:6px;color:var(--allo-stem-text-soft,#94a3b8);font-size:12px;line-height:1.45}.mag-root .mag-walk-bearing b{font-size:15px;color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-walk-bearing small{font-size:11px}.mag-root .mag-walk-controls .mag-observe{margin:0 0 16px;align-items:start;line-height:1.6}.mag-root .mag-walk-pad{padding:12px 0;margin-bottom:0!important}.mag-root .mag-walk-pad button{font-size:22px!important}.mag-root .mag-walk-workbench+.mag-maze-evidence .mag-maze-chart{max-width:640px;margin-inline:auto}.mag-root .mag-walk-workbench+.mag-maze-evidence .mag-maze-metric b{font-size:20px}.mag-root .mag-walk-workbench+.mag-maze-evidence .mag-maze-metric{padding:12px}@media(max-width:760px){.mag-root .mag-walk-workbench{grid-template-columns:1fr}}@media(max-width:480px){.mag-root .mag-walk-controls{padding:12px}.mag-root .mag-walk-workbench .mag-instrument-head{font-size:10px}}@media(forced-colors:active){.mag-root .mag-walk-bearing>svg text{fill:CanvasText;forced-color-adjust:none}}" +
-          ".mag-root .mag-crane-workbench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr);gap:16px;align-items:start;margin:12px 0}.mag-root .mag-crane-workbench>div{min-width:0}.mag-root .mag-crane-workbench .mag-crane-scene{display:block;width:100%;max-width:none!important}.mag-root .mag-crane-caption{display:grid;gap:5px;padding:11px 13px;border-top:1px solid var(--allo-stem-border,#334155);color:var(--allo-stem-text-soft,#94a3b8);font-size:12px;line-height:1.6}.mag-root .mag-crane-caption b{color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-crane-controls>.mag-section-label{display:block;margin-bottom:12px}.mag-root .mag-crane-controls .mag-crane-next{margin:0 0 12px;align-items:start}.mag-root .mag-crane-controls .mag-crane-predict{margin:0 0 12px}.mag-root .mag-crane-controls .mag-crane-predict>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mag-root .mag-crane-controls button{white-space:normal;line-height:1.45}.mag-root .mag-crane-controls button:disabled{cursor:not-allowed}.mag-root .mag-crane-controls .mag-crane-predict legend{font-size:12px}.mag-root .mag-crane-workbench .mag-observe{margin-bottom:0}@media(max-width:760px){.mag-root .mag-crane-workbench{grid-template-columns:1fr}}@media(max-width:480px){.mag-root .mag-crane-controls{padding:12px}.mag-root .mag-crane-workbench .mag-instrument-head{font-size:10px}.mag-root .mag-crane-workbench .mag-instrument-head b{flex-basis:100%}}" +
-          ".mag-root .mag-motor-workbench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr);gap:16px;align-items:start;margin:12px 0 14px}.mag-root .mag-motor-workbench>div{min-width:0}.mag-root .mag-motor-scene>svg{max-width:100%!important;width:100%;margin-top:10px!important}.mag-root .mag-motor-caption{display:grid;gap:5px;border-top:1px solid var(--allo-stem-border,#334155);padding:11px 13px;font-size:12px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-motor-caption b{color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-motor-controls>.mag-section-label{display:block;margin-bottom:12px}.mag-root .mag-motor-controls.mag-motion-controls .mag-range{margin-bottom:10px}.mag-root .mag-motor-controls button{white-space:normal;line-height:1.4}.mag-root .mag-motor-controls [aria-label='Motor torque landmarks']{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.mag-root .mag-motor-controls [aria-label='Motor torque landmarks']>span{grid-column:1/-1}.mag-root .mag-motor-telemetry>svg{max-width:520px;margin-inline:auto!important}.mag-root .mag-motor-telemetry strong{font-size:18px!important}.mag-root .mag-motor-workbench-3d .mag-motor-controls{margin-top:12px}@media(max-width:760px){.mag-root .mag-motor-workbench{grid-template-columns:1fr}}@media(max-width:480px){.mag-root .mag-motor-controls{padding:12px}.mag-root .mag-motor-telemetry{grid-template-columns:repeat(2,minmax(0,1fr))!important}}" +
+          ".mag-root .mag-domain-workbench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(min(100%,290px),1fr);gap:16px;align-items:start}.mag-root .mag-domain-workbench>div{min-width:0}.mag-root .mag-domain-workbench .mag-domain-visuals{grid-template-columns:1fr;gap:14px}.mag-root .mag-domain-workbench .mag-domain-figure{padding:12px;border-radius:14px}.mag-root .mag-domain-workbench .mag-domain-figure figcaption{font-size:13px;flex-wrap:wrap;line-height:1.5;margin-bottom:10px}.mag-root .mag-domain-workbench .mag-domain-figure figcaption span{font-size:11px}.mag-root .mag-domain-workbench .mag-domain-legend{font-size:11px;line-height:1.5;gap:8px;margin-top:10px}.mag-root .mag-domain-workbench .mag-domain-key{width:22px}.mag-root .mag-domain-workbench .mag-domain-key.is-point{width:9px}.mag-root .mag-domain-workbench .mag-domain-key.is-dashed{background:repeating-linear-gradient(90deg,var(--mag-key) 0,var(--mag-key) 5px,transparent 5px,transparent 8px)}.mag-root .mag-domain-drive{display:grid;gap:12px}.mag-root .mag-domain-drive>.mag-section-label{margin:0}.mag-root .mag-domain-drive .mag-domain-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.mag-root .mag-domain-drive .mag-domain-metric{padding:11px 8px}.mag-root .mag-domain-drive .mag-domain-metric b{font-size:21px}.mag-root .mag-domain-drive .mag-domain-metric small{font-size:10px}.mag-root .mag-domain-drive .mag-domain-metric span{font-size:11px;line-height:1.45}.mag-root .mag-domain-drive .mag-domain-next{grid-template-columns:auto minmax(0,1fr)}.mag-root .mag-domain-drive .mag-domain-next button{grid-column:1/-1;width:100%}.mag-root .mag-domain-drive .mag-domain-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mag-root .mag-domain-drive button{white-space:normal;line-height:1.45}.mag-root .mag-domain-drive.mag-motion-controls .mag-range{margin-bottom:0}.mag-root .mag-domain-drive .mag-domain-phase{font-size:12px;line-height:1.6}.mag-root .mag-domain-drive .mag-domain-reset-note{font-size:11px;line-height:1.5}.mag-root .mag-domain-drive .mag-domain-controls legend{font-size:11px}@media(max-width:760px){.mag-root .mag-domain-workbench{grid-template-columns:1fr}}@media(forced-colors:active){.mag-root .mag-domain-workbench .mag-domain-key{background:CanvasText!important;forced-color-adjust:none}.mag-root .mag-domain-workbench .mag-domain-key.is-dashed{background:repeating-linear-gradient(90deg,CanvasText 0,CanvasText 5px,Canvas 5px,Canvas 8px)!important}}" +
+          ".mag-root .mag-eddy-workbench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(min(100%,270px),1fr);gap:16px;align-items:start;margin:12px 0}.mag-root .mag-eddy-workbench>div{min-width:0}.mag-root .mag-eddy-caption{display:grid;gap:5px;border-top:1px solid var(--allo-stem-border,#334155);padding:11px 13px;color:var(--allo-stem-text-soft,#94a3b8);font-size:12px;line-height:1.6}.mag-root .mag-eddy-caption b{color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-eddy-controls>.mag-section-label{display:block;margin-bottom:12px}.mag-root .mag-eddy-controls .mag-sim-grid{grid-template-columns:1fr!important;gap:0!important}.mag-root .mag-eddy-controls.mag-motion-controls .mag-range{margin-bottom:12px}.mag-root .mag-eddy-materials{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important}.mag-root .mag-eddy-materials button:last-child{grid-column:1/-1}.mag-root .mag-eddy-controls button{white-space:normal;line-height:1.45}.mag-root .mag-eddy-comparison{padding:13px;border:1px solid var(--allo-stem-border,#334155);border-radius:12px;margin:10px 0;background:var(--allo-stem-panel,#1e293b);color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-eddy-comparison-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:12px;margin-bottom:12px}.mag-root .mag-eddy-comparison-head span{font-size:11px;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-eddy-comparison-row{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:12px;margin-bottom:12px}.mag-root .mag-eddy-bar-track{grid-column:1/-1;border:1px solid var(--allo-stem-border,#334155);height:10px;border-radius:4px;overflow:hidden}.mag-root .mag-eddy-bar-track>div{height:100%}.mag-root .mag-eddy-comparison p{font-size:11px;line-height:1.5;color:var(--allo-stem-text-soft,#94a3b8);margin:0}.mag-root .mag-eddy-readouts{grid-template-columns:repeat(3,minmax(0,1fr))!important}.mag-root .mag-eddy-readouts>div{background:var(--allo-stem-panel,#1e293b)}.mag-root .mag-eddy-readouts [data-eddy-drag-reading],.mag-root .mag-eddy-readouts [data-eddy-distance-reading],.mag-root .mag-eddy-readouts [data-eddy-heat-reading]{display:block;font-size:20px;line-height:1.45;font-variant-numeric:tabular-nums}.mag-root .mag-eddy-tube{border-top:1px solid var(--allo-stem-border,#334155);padding-top:16px;margin-top:16px}.mag-root .mag-eddy-tube>div>svg{max-width:360px!important}@media(max-width:760px){.mag-root .mag-eddy-workbench{grid-template-columns:1fr}}@media(max-width:480px){.mag-root .mag-eddy-readouts{grid-template-columns:repeat(2,minmax(0,1fr))!important}.mag-root .mag-eddy-readouts>div:last-child{grid-column:1/-1}.mag-root .mag-eddy-controls{padding:12px}}@media(forced-colors:active){.mag-root .mag-eddy-bar-track{border-color:CanvasText;forced-color-adjust:none}.mag-root [data-eddy-distance-bar]{background:CanvasText!important;forced-color-adjust:none}.mag-root [data-eddy-distance-bar=\"Field off\"]{background:repeating-linear-gradient(90deg,CanvasText 0,CanvasText 4px,Canvas 4px,Canvas 7px)!important}}" +
+          ".mag-root .mag-walk-workbench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(min(100%,270px),1fr);gap:16px;align-items:start;margin:12px 0}.mag-root .mag-walk-workbench>div{min-width:0}.mag-root .mag-walk-board{display:block;width:100%;max-width:none!important}.mag-root .mag-walk-caption{display:grid;gap:5px;padding:11px 13px;border-top:1px solid var(--allo-stem-border,#334155);font-size:12px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-walk-caption b{color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-walk-controls>.mag-section-label{display:block;margin-bottom:12px}.mag-root .mag-walk-bearing{display:flex;gap:13px;align-items:center;margin-bottom:12px}.mag-root .mag-walk-bearing>svg{flex:0 0 80px}.mag-root .mag-walk-bearing>div{display:grid;gap:6px;color:var(--allo-stem-text-soft,#94a3b8);font-size:12px;line-height:1.45}.mag-root .mag-walk-bearing b{font-size:15px;color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-walk-bearing small{font-size:11px}.mag-root .mag-walk-controls .mag-observe{margin:0 0 16px;align-items:start;line-height:1.6}.mag-root .mag-walk-pad{padding:12px 0;margin-bottom:0!important}.mag-root .mag-walk-pad button{font-size:22px!important}.mag-root .mag-walk-workbench+.mag-maze-evidence .mag-maze-chart{max-width:640px;margin-inline:auto}.mag-root .mag-walk-workbench+.mag-maze-evidence .mag-maze-metric b{font-size:20px}.mag-root .mag-walk-workbench+.mag-maze-evidence .mag-maze-metric{padding:12px}@media(max-width:760px){.mag-root .mag-walk-workbench{grid-template-columns:1fr}}@media(max-width:480px){.mag-root .mag-walk-controls{padding:12px}.mag-root .mag-walk-workbench .mag-instrument-head{font-size:10px}}@media(forced-colors:active){.mag-root .mag-walk-bearing>svg text{fill:CanvasText;forced-color-adjust:none}}" +
+          ".mag-root .mag-crane-workbench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(min(100%,270px),1fr);gap:16px;align-items:start;margin:12px 0}.mag-root .mag-crane-workbench>div{min-width:0}.mag-root .mag-crane-workbench .mag-crane-scene{display:block;width:100%;max-width:none!important}.mag-root .mag-crane-caption{display:grid;gap:5px;padding:11px 13px;border-top:1px solid var(--allo-stem-border,#334155);color:var(--allo-stem-text-soft,#94a3b8);font-size:12px;line-height:1.6}.mag-root .mag-crane-caption b{color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-crane-controls>.mag-section-label{display:block;margin-bottom:12px}.mag-root .mag-crane-controls .mag-crane-next{margin:0 0 12px;align-items:start}.mag-root .mag-crane-controls .mag-crane-predict{margin:0 0 12px}.mag-root .mag-crane-controls .mag-crane-predict>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mag-root .mag-crane-controls button{white-space:normal;line-height:1.45}.mag-root .mag-crane-controls button:disabled{cursor:not-allowed}.mag-root .mag-crane-controls .mag-crane-predict legend{font-size:12px}.mag-root .mag-crane-workbench .mag-observe{margin-bottom:0}@media(max-width:760px){.mag-root .mag-crane-workbench{grid-template-columns:1fr}}@media(max-width:480px){.mag-root .mag-crane-controls{padding:12px}.mag-root .mag-crane-workbench .mag-instrument-head{font-size:10px}.mag-root .mag-crane-workbench .mag-instrument-head b{flex-basis:100%}}" +
+          ".mag-root .mag-motor-workbench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(min(100%,270px),1fr);gap:16px;align-items:start;margin:12px 0 14px}.mag-root .mag-motor-workbench>div{min-width:0}.mag-root .mag-motor-scene>svg{max-width:100%!important;width:100%;margin-top:10px!important}.mag-root .mag-motor-caption{display:grid;gap:5px;border-top:1px solid var(--allo-stem-border,#334155);padding:11px 13px;font-size:12px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8)}.mag-root .mag-motor-caption b{color:var(--allo-stem-text,#e2e8f0)}.mag-root .mag-motor-controls>.mag-section-label{display:block;margin-bottom:12px}.mag-root .mag-motor-controls.mag-motion-controls .mag-range{margin-bottom:10px}.mag-root .mag-motor-controls button{white-space:normal;line-height:1.4}.mag-root .mag-motor-controls [aria-label='Motor torque landmarks']{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.mag-root .mag-motor-controls [aria-label='Motor torque landmarks']>span{grid-column:1/-1}.mag-root .mag-motor-telemetry>svg{max-width:520px;margin-inline:auto!important}.mag-root .mag-motor-telemetry strong{font-size:18px!important}.mag-root .mag-motor-workbench-3d .mag-motor-controls{margin-top:12px}@media(max-width:760px){.mag-root .mag-motor-workbench{grid-template-columns:1fr}}@media(max-width:480px){.mag-root .mag-motor-controls{padding:12px}.mag-root .mag-motor-telemetry{grid-template-columns:repeat(2,minmax(0,1fr))!important}}" +
           '.mag-root button:focus-visible,.mag-root input:focus-visible,.mag-root select:focus-visible,.mag-root textarea:focus-visible,.mag-root summary:focus-visible{outline:3px solid #fbbf24;outline-offset:2px;border-radius:8px}' +
           '.mag-root .mag-sronly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}' +
           ".mag-root .mag-instrument{min-width:0;overflow:hidden;border:1px solid var(--allo-stem-border,#334155);border-radius:14px;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220));box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}\n.mag-root .mag-instrument svg{display:block;width:100%;height:auto}\n.mag-root .mag-instrument-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:10px 13px;border-bottom:1px solid var(--allo-stem-border,#334155);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--allo-stem-text-soft,#94a3b8)}\n.mag-root .mag-instrument-head b{color:var(--allo-stem-text,#e2e8f0);font-weight:700;letter-spacing:0;text-transform:none}\n.mag-root .mag-readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}\n.mag-root .mag-readout{position:relative;min-width:0;display:flex;flex-direction:column;gap:6px;padding:13px 14px;border:1px solid var(--allo-stem-border,#334155);border-radius:11px;background:var(--allo-stem-panel,#1e293b);border-top:2px solid var(--mag-readout-tone,#38bdf8)}\n.mag-root .mag-readout small{font-size:11px;font-weight:700;line-height:1.4;color:var(--allo-stem-text-soft,#94a3b8)}\n.mag-root .mag-readout b{font-size:clamp(19px,2.1vw,27px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:var(--allo-stem-text,#e2e8f0);overflow-wrap:anywhere}\n.mag-root .mag-readout[data-compact=true] b{font-size:16px;letter-spacing:0;line-height:1.35}\n.mag-root .mag-readout span{font-size:11px;line-height:1.4;color:var(--allo-stem-text-soft,#94a3b8)}\n.mag-root .mag-plot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 10px}\n.mag-root .mag-motion-layout{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.65fr);gap:18px;align-items:start;margin-top:12px}\n.mag-root .mag-motion-controls{min-width:0;padding:14px;border:1px solid var(--allo-stem-border,#334155);border-radius:12px;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220))}\n.mag-root .mag-motion-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:14px}\n.mag-root .mag-motion-presets button{padding:8px 6px!important;font-size:12px!important;line-height:1.4;white-space:normal}\n.mag-root .mag-motion-controls>.mag-section-label{display:block;margin:0 0 10px}\n.mag-root .mag-section-label{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--allo-stem-text-soft,#94a3b8)}\n.mag-root .mag-motion-result{min-width:0}\n.mag-root .mag-motion-run{width:100%}\n.mag-root .mag-motion-notice{border-left:3px solid #38bdf8;padding:9px 12px;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220));border-radius:0 8px 8px 0}\n.mag-root .mag-motion-empty{display:flex;align-items:center;gap:14px;min-width:0;padding:24px;border:1px dashed var(--allo-stem-border,#334155);border-radius:12px;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220));color:var(--allo-stem-text-soft,#94a3b8);font-size:13px;line-height:1.6}\n.mag-root .mag-motion-empty>span{flex:0 0 44px;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--allo-stem-border,#334155);border-radius:12px;font-size:24px;color:var(--allo-stem-text,#e2e8f0)}\n.mag-root .mag-motion-empty b{display:block;color:var(--allo-stem-text,#e2e8f0);font-size:15px;margin-bottom:4px}\n.mag-root .mag-motion-reading{border:1px solid var(--allo-stem-border,#334155);border-left:3px solid #fbbf24;border-radius:10px;padding:12px!important;margin:10px 0;background:var(--allo-stem-instrument,var(--allo-stem-panel,#0b1220))}\n.mag-root .mag-motion-reading b{display:block;margin-bottom:5px}\n.mag-root #mag-motion-sample{font-variant-numeric:tabular-nums}\n.mag-root [data-induction-motion-studio] table tbody tr[aria-current=true]{background:color-mix(in srgb,#38bdf8 15%,var(--allo-stem-panel,#1e293b));outline:2px solid var(--allo-stem-text-soft,#94a3b8);outline-offset:-2px}\n.mag-root .mag-hand-stage{max-width:760px;margin:0 auto 14px}\n.mag-root .mag-readouts-hand{grid-template-columns:repeat(2,minmax(0,1fr))}\n@media(max-width:760px){.mag-root .mag-motion-layout{grid-template-columns:1fr}.mag-root .mag-plot-grid{grid-template-columns:1fr}.mag-root .mag-motion-controls{padding:12px}.mag-root .mag-motion-controls .mag-motion-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.mag-root .mag-motion-controls .mag-range{margin-bottom:0}}\n@media(max-width:480px){.mag-root .mag-readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.mag-root .mag-readouts:not(.mag-readouts-hand)>.mag-readout:last-child{grid-column:1/-1}.mag-root .mag-readout{padding:11px 12px}.mag-root .mag-readout b{font-size:23px}.mag-root .mag-motion-empty{padding:16px}.mag-root .mag-motion-layout{gap:12px}.mag-root .mag-instrument-head{padding:9px 11px}}\n@media(forced-colors:active){.mag-root .mag-readout,.mag-root .mag-instrument,.mag-root .mag-motion-controls,.mag-root .mag-motion-empty,.mag-root .mag-motion-reading{border-color:CanvasText;background:Canvas;color:CanvasText}.mag-root [data-induction-motion-studio] table tbody tr[aria-current=true]{outline-color:Highlight;background:Canvas}.mag-root .mag-motion-notice{border-color:Highlight}}\n\n.mag-root .mag-hand-workbench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:16px;align-items:start;margin-bottom:14px}\n.mag-root .mag-hand-workbench>div{min-width:0}.mag-root .mag-hand-stage{margin-bottom:0}.mag-root .mag-hand-workbench .mag-readouts{margin-bottom:0}\n.mag-root .mag-particle-workbench{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:16px;align-items:start}\n.mag-root .mag-particle-workbench>div{min-width:0}.mag-root .mag-particle-workbench .mag-sim-grid{grid-template-columns:1fr!important;gap:12px!important}\n@media(max-width:760px){.mag-root .mag-hand-workbench,.mag-root .mag-particle-workbench{grid-template-columns:1fr}.mag-root .mag-mode-rail{flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important;padding:6px 6px 9px;scroll-padding-inline:6px}.mag-root .mag-mode-rail button{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}}\n@media(max-width:480px){.mag-root .mag-readouts:not(.mag-readouts-hand)>.mag-readout:last-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:12px}.mag-root .mag-readouts:not(.mag-readouts-hand)>.mag-readout:last-child b{grid-column:2;grid-row:1/3;text-align:right}.mag-root .mag-readouts:not(.mag-readouts-hand)>.mag-readout:last-child span{grid-column:1;grid-row:2}}\n\n@media(max-width:480px){.mag-root .mag-motion-controls .mag-motion-sliders{grid-template-columns:repeat(2,minmax(0,1fr))}.mag-root .mag-motion-sliders>.mag-range:last-child{grid-column:1/-1}.mag-root .mag-motion-sliders .mag-range-head{gap:5px}.mag-root .mag-motion-sliders .mag-range-value{min-width:35px;padding:3px 5px}}\n@media(max-width:760px){.mag-root .mag-mode-rail>span{display:none}}\n" +
@@ -4547,7 +5144,7 @@
           '.mag-root .mag-studio-head{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:11px;align-items:center}.mag-root .mag-studio-visual{display:grid;place-items:center;width:54px;height:54px;border:1px solid color-mix(in srgb,var(--mag-studio-tone) 34%,' + BORDER + ');border-radius:15px;background:color-mix(in srgb,var(--mag-studio-tone) 10%,' + INSTRUMENT + ')}.mag-root .mag-studio-visual svg{display:block;width:44px;height:44px}.mag-root .mag-studio-book{fill:color-mix(in srgb,var(--mag-studio-tone) 16%,' + INSTRUMENT + ');stroke:var(--mag-studio-tone);stroke-width:1.5}.mag-root .mag-studio-field{fill:none;stroke:var(--mag-studio-tone);stroke-width:1.3;stroke-linecap:round;stroke-dasharray:3 3;animation:mag-studio-flow 4s linear infinite}.mag-root .mag-studio-dot{fill:#34d399;filter:drop-shadow(0 0 4px #34d399)}' +
           '.mag-root .mag-studio-title{min-width:0}.mag-root .mag-studio-title small{display:block;color:var(--mag-studio-tone);font-size:8.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}.mag-root .mag-studio-title h3{margin:2px 0 0;color:' + TEXT + ';font-size:16px;line-height:1.2}.mag-root .mag-studio-title p{margin:3px 0 0;color:' + SOFT + ';font-size:10.5px;line-height:1.4}.mag-root .mag-studio-badge{display:grid;justify-items:end;gap:4px;min-width:115px;padding:7px 8px;border:1px solid color-mix(in srgb,var(--mag-studio-tone) 34%,' + BORDER + ');border-radius:10px;background:color-mix(in srgb,var(--mag-studio-tone) 7%,' + INSTRUMENT + ')}.mag-root .mag-studio-badge b{color:' + TEXT + ';font-size:10px}.mag-root .mag-studio-badge small{color:' + SOFT + ';font-size:8.5px}.mag-root .mag-studio-badge progress{width:100%;height:6px;accent-color:var(--mag-studio-tone)}' +
           '.mag-root .mag-studio-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;list-style:none;margin:11px 0 9px;padding:9px;border:1px solid ' + BORDER + ';border-radius:12px;background:rgba(148,163,184,.035)}.mag-root .mag-studio-step{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:center;min-width:0;padding:5px 7px;border:1px solid transparent;border-radius:9px}.mag-root .mag-studio-step:not(:last-child):after{content:"";position:absolute;z-index:0;left:calc(100% - 3px);top:50%;width:13px;height:1px;background:' + BORDER + '}.mag-root .mag-studio-step>i{position:relative;z-index:1;display:grid;place-items:center;width:27px;height:27px;border:1px solid ' + BORDER + ';border-radius:50%;background:' + INSTRUMENT + ';color:' + SOFT + ';font-style:normal;font-size:10px;font-weight:900}.mag-root .mag-studio-step span{min-width:0}.mag-root .mag-studio-step b{display:block;color:' + TEXT + ';font-size:10.5px}.mag-root .mag-studio-step small{display:block;overflow:hidden;margin-top:1px;color:' + SOFT + ';font-size:8px;text-overflow:ellipsis;white-space:nowrap}.mag-root .mag-studio-step[data-state="current"]{border-color:var(--mag-studio-tone);background:color-mix(in srgb,var(--mag-studio-tone) 8%,transparent)}.mag-root .mag-studio-step[data-state="current"]>i{border-color:var(--mag-studio-tone);color:var(--mag-studio-tone);animation:mag-studio-current 2s ease-in-out infinite}.mag-root .mag-studio-step[data-state="complete"]>i{border-color:#34d399;background:rgba(52,211,153,.13);color:#6ee7b7}.mag-root .mag-studio-step[data-state="optional"],.mag-root .mag-studio-step[data-state="drafted"]{opacity:.78}' +
-          '.mag-root .mag-studio-snapshot{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:8px;align-items:stretch;margin-bottom:9px}.mag-root .mag-studio-snapshot article{min-width:0;padding:9px 10px;border:1px solid ' + BORDER + ';border-radius:11px;background:' + INSTRUMENT + '}.mag-root .mag-studio-snapshot article:last-child{border-color:color-mix(in srgb,var(--mag-studio-tone) 30%,' + BORDER + ')}.mag-root .mag-studio-snapshot small{display:block;color:var(--mag-studio-tone);font-size:8px;font-weight:900;letter-spacing:.07em;text-transform:uppercase}.mag-root .mag-studio-snapshot b{display:block;margin-top:2px;color:' + TEXT + ';font-size:10.5px}.mag-root .mag-studio-snapshot p{margin:3px 0 0;color:' + SOFT + ';font-size:9.5px;line-height:1.4}.mag-root .mag-studio-flow{display:grid;place-items:center;align-content:center;color:var(--mag-studio-tone)}.mag-root .mag-studio-flow i{position:relative;width:32px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--mag-studio-tone) 36%,transparent)}.mag-root .mag-studio-flow i:after{content:"";position:absolute;top:-2px;left:0;width:6px;height:6px;border-radius:50%;background:var(--mag-studio-tone);animation:mag-studio-particle 1.8s ease-in-out infinite}.mag-root .mag-studio-flow b{font-size:15px}' +
+          '.mag-root .mag-studio-snapshot{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:8px;align-items:stretch;margin-bottom:9px}.mag-root .mag-studio-snapshot article{min-width:0;padding:9px 10px;border:1px solid ' + BORDER + ';border-radius:11px;background:' + INSTRUMENT + '}.mag-root .mag-studio-snapshot article:last-child{border-color:color-mix(in srgb,var(--mag-studio-tone) 30%,' + BORDER + ')}.mag-root .mag-studio-snapshot small{display:block;color:color-mix(in srgb,var(--mag-studio-tone) 45%,#0f172a);font-size:8px;font-weight:900;letter-spacing:.07em;text-transform:uppercase}.theme-dark .mag-root .mag-studio-snapshot small{color:var(--mag-studio-tone)}.mag-root .mag-studio-snapshot b{display:block;margin-top:2px;color:' + TEXT + ';font-size:10.5px}.mag-root .mag-studio-snapshot p{margin:3px 0 0;color:' + SOFT + ';font-size:9.5px;line-height:1.4}.mag-root .mag-studio-flow{display:grid;place-items:center;align-content:center;color:var(--mag-studio-tone)}.mag-root .mag-studio-flow i{position:relative;width:32px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--mag-studio-tone) 36%,transparent)}.mag-root .mag-studio-flow i:after{content:"";position:absolute;top:-2px;left:0;width:6px;height:6px;border-radius:50%;background:var(--mag-studio-tone);animation:mag-studio-particle 1.8s ease-in-out infinite}.mag-root .mag-studio-flow b{font-size:15px}' +
           '.mag-root .mag-studio-compose{padding:10px;border:1px solid ' + BORDER + ';border-radius:12px;background:rgba(148,163,184,.04)}.mag-root .mag-studio-compose label,.mag-root .mag-studio-claim label{display:block;color:' + TEXT + ';font-size:11px;font-weight:850}.mag-root .mag-studio-compose input,.mag-root .mag-studio-claim textarea{width:100%;margin-top:5px;padding:9px 10px;border:1px solid ' + BORDER + ';border-radius:9px;background:' + INSTRUMENT + ';color:' + TEXT + ';font-size:12px;box-sizing:border-box}.mag-root .mag-studio-compose input:focus,.mag-root .mag-studio-claim textarea:focus{border-color:var(--mag-studio-tone);box-shadow:0 0 0 3px color-mix(in srgb,var(--mag-studio-tone) 14%,transparent)}.mag-root .mag-studio-compose input:focus-visible,.mag-root .mag-studio-claim textarea:focus-visible{outline:2px solid var(--mag-studio-tone);outline-offset:1px}.mag-root .mag-studio-compose-hint{display:block;margin-top:5px;color:' + SOFT + ';font-size:9px;line-height:1.35}.mag-root .mag-studio-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}.mag-root .mag-studio-actions>span{margin-left:auto;color:' + SOFT + ';font-size:9px}.mag-root .mag-studio-actions button{min-height:44px}' +
           '.mag-root .mag-studio-trail{margin-top:10px;padding-top:9px;border-top:1px solid ' + BORDER + '}.mag-root .mag-studio-trail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.mag-root .mag-studio-trail-head b{color:' + TEXT + ';font-size:11px}.mag-root .mag-studio-trail-head span{color:' + SOFT + ';font-size:8.5px;font-weight:850}.mag-root .mag-studio-trials{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(225px,34%);gap:7px;overflow-x:auto;scroll-snap-type:x proximity;list-style:none;margin:0;padding:1px 1px 5px}.mag-root .mag-studio-trial{min-width:0;padding:8px 9px;border:1px solid ' + BORDER + ';border-radius:10px;background:' + INSTRUMENT + ';scroll-snap-align:start}.mag-root .mag-studio-trial[data-latest="true"]{border-color:var(--mag-studio-tone);background:color-mix(in srgb,var(--mag-studio-tone) 6%,' + INSTRUMENT + ')}.mag-root .mag-studio-trial-head{display:flex;align-items:center;justify-content:space-between;gap:7px}.mag-root .mag-studio-trial-head small{color:var(--mag-studio-tone);font-size:8px;font-weight:900;text-transform:uppercase}.mag-root .mag-studio-trial-head b{overflow:hidden;color:' + TEXT + ';font-size:9.5px;text-overflow:ellipsis;white-space:nowrap}.mag-root .mag-studio-trial p{margin:5px 0;color:' + SOFT + ';font-size:9px;line-height:1.38}.mag-root .mag-studio-trial>span{display:block;padding-top:5px;border-top:1px dashed ' + BORDER + ';color:' + SOFT + ';font-size:8.5px;line-height:1.35}.mag-root .mag-studio-empty{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;padding:10px;border:1px dashed color-mix(in srgb,var(--mag-studio-tone) 38%,' + BORDER + ');border-radius:10px;color:' + SOFT + ';font-size:9.5px}.mag-root .mag-studio-empty i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--mag-studio-tone) 11%,transparent);color:var(--mag-studio-tone);font-style:normal}' +
           '.mag-root .mag-studio-claim{margin-top:9px;padding:10px;border:1px solid ' + BORDER + ';border-radius:12px;background:rgba(148,163,184,.04)}.mag-root .mag-studio-claim[data-ready="true"]{border-color:rgba(52,211,153,.46);background:rgba(52,211,153,.055)}.mag-root .mag-studio-claim-head{display:flex;align-items:end;justify-content:space-between;gap:8px}.mag-root .mag-studio-claim-head small{color:' + SOFT + ';font-size:8.5px}.mag-root .mag-studio-claim textarea{min-height:66px;resize:vertical}.mag-root .mag-studio-claim-status{display:flex;align-items:center;gap:6px;margin-top:6px;color:' + SOFT + ';font-size:9px;line-height:1.35}.mag-root .mag-studio-claim-status i{color:var(--mag-studio-tone);font-style:normal;font-weight:900}' +
@@ -4867,21 +5464,136 @@
           '@media(max-width:640px){.mag-root .mag-station{grid-template-columns:1fr 1fr}.mag-root .mag-station-main{grid-column:1/-1}.mag-root .mag-cycle{border-left:0;border-top:2px solid ' + BORDER + '}.mag-root .mag-cycle:last-child{grid-column:1/-1}.mag-root .mag-passport{margin-left:-4px;margin-right:-4px}.mag-root .mag-tabs button{flex:0 0 auto}.mag-root .mag-lab-context{flex-basis:100%}}' +
           '@media(max-width:480px){.mag-root .mag-guide>summary{grid-template-columns:auto minmax(0,1fr) auto}.mag-root .mag-guide-route{display:none}.mag-root .mag-hunt-step{padding:0 2px}.mag-root .mag-hunt-step small{display:none}.mag-root .mag-hunt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}.mag-root .mag-hunt-next{align-items:start}.mag-root .mag-fair-flow{grid-template-columns:1fr}.mag-root .mag-fair-change{grid-template-columns:auto minmax(0,1fr);place-content:initial;justify-items:start;align-items:center;text-align:left}.mag-root .mag-fair-change i{transform:rotate(90deg)}.mag-root .mag-speed-actions button{flex:1 1 120px}.mag-root .mag-maze-metrics{grid-template-columns:1fr 1fr}.mag-root .mag-maze-metric:last-child{grid-column:1/-1}.mag-root .mag-crane-ledger{grid-template-columns:repeat(2,minmax(0,1fr))}.mag-root .mag-crane-metrics{grid-template-columns:1fr 1fr}.mag-root .mag-crane-metric:last-child{grid-column:1/-1}.mag-root .mag-crane-predict button{flex:1 1 130px}.mag-root .mag-xfmr-goals{grid-template-columns:1fr}.mag-root .mag-xfmr-missions button{flex:1 1 135px}}' +
           '@media(max-width:390px){.mag-root .mag-station{grid-template-columns:1fr}.mag-root .mag-cycle:last-child{grid-column:auto}.mag-root .mag-speed-grid{grid-template-columns:1fr 1fr}.mag-root .mag-speed-run:last-child{grid-column:1/-1}}' +
-          '.mag-root .mag-adaptive-shell{--mag-shell-tone:#38bdf8;position:relative;overflow:hidden;margin:0 0 8px;border:1px solid ' + BORDER + ';border-radius:16px;background:radial-gradient(circle at 5% 0,rgba(56,189,248,.13),transparent 36%),' + PANEL + ';box-shadow:0 12px 28px rgba(2,6,23,.18)}.mag-root .mag-adaptive-shell:after{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--mag-shell-tone),#fbbf24,#f43f5e,transparent 88%)}.mag-root .mag-shell-main{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(200px,280px);gap:12px;align-items:center;padding:14px 15px 10px}.mag-root .mag-shell-emblem{display:grid;place-items:center;width:56px;height:56px;border:1px solid ' + BORDER + ';border-radius:16px;background:' + INSTRUMENT + '}.mag-root .mag-shell-emblem svg{width:50px;height:50px}.mag-root .mag-shell-orbit{fill:none;stroke:var(--mag-shell-tone);opacity:.6;transform-origin:32px 32px;animation:mag-shell-orbit 9s linear infinite}.mag-root .orbit-b{stroke:#fbbf24;animation-direction:reverse}.mag-root .mag-shell-pole.n{fill:#f43f5e}.mag-root .mag-shell-pole.s{fill:#3b82f6}.mag-root .mag-shell-spark{fill:#fbbf24}' +
-          '.mag-root .mag-shell-copy{min-width:0}.mag-root .mag-shell-copy>small{color:var(--mag-shell-tone);font-size:10.5px;font-weight:900;text-transform:uppercase}.mag-root .mag-shell-copy h2{overflow:hidden;margin:2px 0;color:' + TEXT + ';font-size:19px;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}.mag-root .mag-shell-copy p{margin:4px 0 0;color:' + SOFT + ';font-size:12.5px;line-height:1.4}.mag-root .mag-shell-copy p b{color:' + TEXT + '}.mag-root .mag-shell-status{padding:9px;border:1px solid ' + BORDER + ';border-radius:11px;background:' + INSTRUMENT + ';color:' + SOFT + ';font-size:10px}.mag-root .mag-shell-status-head{display:flex;justify-content:space-between;gap:8px;font-size:10.5px}.mag-root .mag-shell-status-head b{color:' + TEXT + ';font-size:12px}.mag-root .mag-shell-status progress{display:block;width:100%;height:7px;margin:6px 0;accent-color:var(--mag-shell-tone)}.mag-root .mag-shell-status>small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-          '.mag-root .mag-shell-actions{display:grid;grid-template-columns:1.3fr .75fr .75fr;gap:7px;padding:0 15px 12px}.mag-root .mag-shell-actions>button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;min-width:0;min-height:48px;padding:7px 10px!important;text-align:left}.mag-root .mag-shell-actions>button>span:first-child{font-size:17px}.mag-root .mag-shell-actions small,.mag-root .mag-shell-actions b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mag-root .mag-shell-actions small{color:' + SOFT + ';font-size:10px}.mag-root .mag-shell-actions b{font-size:12.5px}.mag-root .mag-shell-next{background:' + ACTIVE + '!important;box-shadow:0 7px 16px rgba(2,6,23,.16)!important}.mag-root .mag-shell-next small,.mag-root .mag-shell-actions>button[aria-expanded="true"] small{color:rgba(255,255,255,.92)}' +
-          '.mag-root .mag-shell-journey{height:4px;background:rgba(148,163,184,.12)}.mag-root .mag-shell-journey span{display:block;height:100%;background:linear-gradient(90deg,var(--mag-shell-tone),#fbbf24,#34d399)}.mag-root .mag-shell-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0 15px 12px;animation:mag-shell-menu-in .2s ease-out}.mag-root .mag-shell-menu-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;align-items:center;min-width:0;padding:7px 8px;border:1px solid ' + BORDER + ';border-radius:10px;background:' + INSTRUMENT + ';color:' + TEXT + ';text-align:left}.mag-root .mag-shell-menu-item[aria-pressed="true"]{border-color:var(--mag-menu-tone)}.mag-root .mag-shell-menu-item b,.mag-root .mag-shell-menu-item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mag-root .mag-shell-menu-item b{font-size:12px}.mag-root .mag-shell-menu-item small{color:' + SOFT + ';font-size:10px}.mag-root .mag-shell-menu-item i{color:var(--mag-menu-tone);font-style:normal}' +
-          '.mag-root .mag-shell-panel-frame[hidden]{display:none!important}.mag-root .mag-shell-panel-frame{margin:0 0 10px;padding:10px;border:1px solid ' + BORDER + ';border-radius:14px;background:' + PANEL + ';box-shadow:0 8px 20px rgba(2,6,23,.14);scroll-margin-top:72px}.mag-root .mag-shell-panel-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid ' + BORDER + '}.mag-root .mag-shell-panel-icon{font-size:17px}.mag-root .mag-shell-panel-head small,.mag-root .mag-shell-panel-head b{display:block}.mag-root .mag-shell-panel-head small{color:var(--mag-shell-panel-tone);font-size:9.5px;font-weight:900;text-transform:uppercase}.mag-root .mag-shell-panel-head b{color:' + TEXT + ';font-size:14px}.mag-root .mag-shell-panel-frame>:last-child{margin-bottom:0}.mag-root .mag-passport.is-shell-passport{margin-bottom:9px;box-shadow:0 6px 16px rgba(2,6,23,.15)}.mag-root .mag-passport.is-shell-passport .mag-passport-head{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.mag-root .mag-passport.is-shell-passport .mag-tabs{padding:6px}.mag-root .mag-passport.is-shell-passport .mag-station-tab{min-width:112px;min-height:45px;padding:5px 7px 8px}.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy b{font-size:12px}.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy small{display:none}.mag-root .mag-passport.is-shell-passport .mag-station-tab-count{font-size:10px}' +
+          '.mag-root .mag-shell-panel-frame[hidden]{display:none!important}.mag-root .mag-shell-panel-frame{margin:0 0 10px;padding:10px;border:1px solid ' + BORDER + ';border-radius:14px;background:' + PANEL + ';box-shadow:0 8px 20px rgba(2,6,23,.14);scroll-margin-top:72px}.mag-root .mag-shell-panel-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid ' + BORDER + '}.mag-root .mag-shell-panel-icon{font-size:17px}.mag-root .mag-shell-panel-head small,.mag-root .mag-shell-panel-head b{display:block}.mag-root .mag-shell-panel-head small{color:var(--mag-muted);font-size:12px;font-weight:900;text-transform:uppercase}.mag-root .mag-shell-panel-head b{color:' + TEXT + ';font-size:14px}.mag-root .mag-shell-panel-frame>:last-child{margin-bottom:0}.mag-root .mag-passport.is-shell-passport{margin-bottom:9px;box-shadow:0 6px 16px rgba(2,6,23,.15)}.mag-root .mag-passport.is-shell-passport .mag-passport-head{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.mag-root .mag-passport.is-shell-passport .mag-tabs{padding:6px}.mag-root .mag-passport.is-shell-passport .mag-station-tab{min-width:112px;min-height:45px;padding:5px 7px 8px}.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy b{font-size:12px}.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy small{display:none}.mag-root .mag-passport.is-shell-passport .mag-station-tab-count{font-size:10px}' +
           '.mag-root .mag-lab-toolbar.is-signal-only{display:block;padding:0;margin:0 0 8px;border:0;background:transparent}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-strip{padding:8px}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-head{margin-bottom:5px}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-node b{font-size:11px}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-node span{font-size:9.5px}.mag-root .mag-active-panel{scroll-margin-top:72px}.mag-root .mag-card-title{font-size:15px}.mag-root .mag-range-label{font-size:13px}.mag-root .mag-range-value{font-size:12px}.mag-root .mag-range-scale{font-size:10px}.mag-root .mag-range-hint{font-size:9px}.mag-root .mag-scene-text{font-size:12.5px}.mag-root .mag-model-badge{font-size:11px}.mag-root .mag-kicker{font-size:10.5px}' +
-          '@keyframes mag-shell-orbit{to{transform:rotate(360deg)}}@keyframes mag-shell-menu-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}' +
-          '@media(max-width:820px){.mag-root .mag-shell-main{grid-template-columns:auto minmax(0,1fr)}.mag-root .mag-shell-status{grid-column:1/-1}.mag-root .mag-shell-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
-          '@media(max-width:560px){.mag-root .mag-shell-main{padding:12px 11px 9px}.mag-root .mag-shell-emblem{width:48px;height:48px}.mag-root .mag-shell-emblem svg{width:43px;height:43px}.mag-root .mag-shell-copy h2{font-size:16px}.mag-root .mag-shell-copy p{font-size:11.5px}.mag-root .mag-shell-actions{grid-template-columns:1fr 1fr;padding:0 11px 10px}.mag-root .mag-shell-next{grid-column:1/-1}.mag-root .mag-shell-menu{grid-template-columns:1fr;padding:0 11px 10px}.mag-root .mag-passport.is-shell-passport{margin-left:0;margin-right:0}.mag-root .mag-passport.is-shell-passport .mag-station-tab{min-width:101px}.mag-root .mag-range-label{font-size:12.5px}.mag-root .mag-range-hint{font-size:8.5px}}' +
-          '@media(max-width:350px){.mag-root .mag-shell-actions{grid-template-columns:1fr}.mag-root .mag-shell-next{grid-column:auto}.mag-root .mag-shell-copy p{display:none}}' +
+          `.mag-root{container:magnetism / inline-size;box-sizing:border-box;width:100%;--mag-ui:var(--allo-stem-panel,#1e293b);--mag-ink:var(--allo-stem-text,#e2e8f0);--mag-muted:var(--allo-stem-text-soft,#94a3b8);--mag-line:var(--allo-stem-border,#334155)}
+.mag-root .mag-adaptive-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(345px,43%);align-items:center;gap:10px 16px;margin-bottom:7px;padding:10px 12px;background:var(--mag-ui);border:1px solid var(--mag-line);border-radius:13px}
+.mag-root .mag-shell-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.mag-root .mag-shell-emblem{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#0b2344}
+.mag-root .mag-shell-emblem svg{width:45px;height:45px}.mag-root .mag-shell-orbit{fill:none;stroke:var(--mag-shell-tone);stroke-width:1.8}.mag-root .orbit-b{stroke:#fbbf24}.mag-root .mag-shell-pole.n{fill:#f43f5e}.mag-root .mag-shell-pole.s{fill:#3b82f6}.mag-root .mag-shell-spark{fill:#fbbf24}
+.mag-root .mag-shell-copy h2{font-size:19px;font-weight:800;line-height:1.2;margin:0;color:var(--mag-ink)}
+.mag-root .mag-shell-copy p{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--mag-muted)}
+.mag-root .mag-shell-status{min-width:96px;color:var(--mag-muted)}
+.mag-root .mag-shell-status-head{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.mag-root .mag-shell-status progress{display:block;appearance:none;background:var(--mag-line);color:var(--mag-shell-tone);border:none;border-radius:8px;overflow:hidden;width:100%;height:8px;margin-top:5px;accent-color:var(--mag-shell-tone)}
+.mag-root .mag-shell-status progress::-webkit-progress-bar{background:var(--mag-line)}
+.mag-root .mag-shell-status progress::-webkit-progress-value{background:var(--mag-shell-ink,var(--mag-shell-tone))}
+.mag-root .mag-shell-status progress::-moz-progress-bar{background:var(--mag-shell-ink,var(--mag-shell-tone))}
+.mag-root .mag-shell-actions{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:7px;min-width:0}
+.mag-root .mag-shell-actions>button{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 5px;min-width:0;min-height:44px;padding:7px 5px!important;line-height:1.3;overflow-wrap:anywhere}
+.mag-root .mag-shell-actions b{min-width:0;font-size:13px}.mag-root .mag-shell-actions .mag-shell-next{box-shadow:none!important}
+.mag-root .mag-shell-menu{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:7px}
+.mag-root .mag-shell-menu-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;align-items:center;padding:9px 10px;border:1px solid var(--mag-line);border-radius:10px;background:var(--allo-stem-instrument,var(--mag-ui));color:var(--mag-ink);text-align:start;cursor:pointer}
+.mag-root .mag-shell-menu-item[aria-pressed=true]{border:2px solid var(--mag-menu-tone)}.mag-root .mag-shell-menu-item b,.mag-root .mag-shell-menu-item small{display:block;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+.mag-root .mag-shell-menu-item b{font-size:14px}.mag-root .mag-shell-menu-item small{color:var(--mag-muted);font-size:12px}.mag-root .mag-shell-menu-item i{font-style:normal}
+.mag-root .mag-shell-menu .mag-starter-bar{grid-column:1/-1;margin:2px 0 0;padding:3px 10px}
+.mag-root .mag-starter-bar .mag-starter-label{padding-block:10px;font-size:12px;text-transform:none;letter-spacing:normal;color:var(--mag-ink)}
+.mag-root .mag-station-overview .mag-studio-telemetry{padding-inline:0}.mag-root .mag-station-overview .mag-studio-pill{white-space:normal;color:var(--mag-ink)}
+.mag-root .mag-station-overview .mag-studio-schematic{margin-inline:0;overflow-x:auto}.mag-root .mag-studio-schematic svg{min-width:530px}
+.mag-root .mag-passport.is-shell-passport{margin:0 0 5px;border-radius:11px;box-shadow:none}
+.mag-root .mag-passport.is-shell-passport:before{display:none}
+.mag-root .mag-passport.is-shell-passport .mag-tabs{gap:4px;padding:6px}
+.mag-root .mag-passport.is-shell-passport .mag-station-tab{display:flex;justify-content:center;flex:1 0 auto;min-width:auto;min-height:44px;padding:6px 8px 8px;border-radius:7px;background:transparent;border-color:transparent;box-shadow:none}
+.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy b{font-size:13px}
+.mag-root .mag-passport.is-shell-passport .mag-station-tab[data-selected=true]{color:var(--mag-ink);border-color:currentColor;background:color-mix(in srgb,var(--mag-passport-tone) 15%,var(--mag-ui))}
+.mag-root .mag-passport.is-shell-passport .mag-station-tab-icon,.mag-root .mag-passport.is-shell-passport .mag-station-tab-count{display:none}
+.mag-root .mag-passport.is-shell-passport .mag-station-tab[data-evidence-status=complete] .mag-station-tab-count{display:inline;color:inherit}
+.mag-root .mag-station-picker{display:none;align-items:center;grid-template-columns:auto minmax(0,1fr);gap:9px;padding:4px 6px 4px 10px;color:var(--mag-ink);font-size:13px;font-weight:750}
+.mag-root .mag-station-picker select{width:100%;min-width:0;min-height:44px;max-width:100%;font-size:16px;font-weight:650;border:1px solid var(--mag-line);border-radius:8px;background:var(--mag-ui);color:var(--mag-ink);padding:6px}
+.mag-root .mag-field-station>.mag-mode-rail{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch!important;overflow:visible;padding:5px 6px 6px;margin:0 0 3px!important}
+.mag-root .mag-field-station>.mag-mode-rail button{min-width:0;min-height:44px;padding:6px!important;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.mag-root .mag-mode-short{display:none}
+.mag-root .mag-field-station>.mag-card{background:var(--mag-ui);border-left:1px solid var(--mag-line);box-shadow:none}
+.mag-root .mag-field-station>.mag-card:before,.mag-root .mag-field-station>.mag-card>.mag-card-head:after,.mag-root .mag-field-station .mag-card-signal{display:none}
+.mag-root .mag-field-station .mag-card-title{font-size:17px;line-height:1.3}
+.mag-root .mag-field-station>.mag-card>.mag-card-head{margin-bottom:7px}
+.mag-root .mag-field-workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,1fr);align-items:start;gap:12px 18px;color:var(--mag-ink);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.mag-root .mag-field-left,.mag-root .mag-field-controls{min-width:0}
+.mag-root .mag-field-instrument{overflow:hidden;border-radius:12px;border:1px solid var(--mag-line);background:#091d34}
+.mag-root .mag-field-view{display:block;width:100%;height:auto;cursor:crosshair;touch-action:pan-y;user-select:none}
+.mag-root #mag-field-reading{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 0;align-items:start;padding:11px 0 12px;background:#081930;color:#e6f7ff;border-top:1px solid #294664;line-height:1.3}
+.mag-root #mag-field-reading>div{display:grid;gap:4px;padding:0 15px}.mag-root #mag-field-reading>div+div{border-inline-start:1px solid #426388}
+.mag-root #mag-field-reading>div>span{font-size:13px;color:#c3dff4}
+.mag-root #mag-field-reading b{font-size:21px;font-weight:750;font-variant-numeric:tabular-nums;color:#fff}
+.mag-root #mag-field-reading b>i{font-style:normal;color:#7de3ff;font-variant-emoji:text}
+.mag-root #mag-field-reading .mag-field-components{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 13px 0;border-top:1px solid #294664;font-size:13px}
+.mag-root .mag-field-components strong{display:block;color:#7dd3fc}.mag-root .mag-field-components span+span strong{color:#d8b4fe}
+.mag-root #mag-field-reading .mag-strength-meter i{border-color:#547090}.mag-root #mag-field-reading .mag-strength-meter i.is-on{background:#60e3fa;border-color:#60e3fa;box-shadow:none}
+.mag-root #mag-field-reading .mag-field-comparison{grid-column:1/-1;margin:0;padding:8px 13px 0;border-top:1px solid #294664;color:#ffe79b;font-size:14px;font-weight:700}
+.mag-root .mag-field-workbench p{margin:7px 0 0;font-size:13px;line-height:1.5;color:var(--mag-muted)}
+.mag-root .mag-field-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.mag-root .mag-field-row strong,.mag-root .mag-pair-setups strong{font-size:15px}
+.mag-root .mag-field-group{border-bottom:1px solid var(--mag-line);padding:0 0 13px;margin-bottom:13px}
+.mag-root .mag-direction-buttons,.mag-root .mag-field-pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:9px}
+.mag-root .mag-field-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mag-root .mag-field-controls button{min-width:0;min-height:44px;overflow-wrap:anywhere;padding:7px!important;line-height:1.35}
+.mag-root .mag-direction-buttons button{width:100%!important;font-size:21px!important;line-height:1!important;font-weight:800}
+.mag-root .mag-field-controls .mag-range{margin:13px 0 0}.mag-root .mag-field-controls .mag-range-hint{display:none}
+.mag-root .mag-field-controls .mag-range-scale{font-size:12px}
+.mag-root .mag-pair-setups{margin-top:15px}.mag-root .mag-pair-setups>button{width:100%;margin-top:8px}
+.mag-root .mag-source-choice{display:flex;gap:6px}.mag-root .mag-source-choice button{min-width:44px}
+.mag-root .mag-field-key{grid-column:1/-1;border-top:1px solid var(--mag-line)}
+.mag-root .mag-field-key summary{min-height:44px;padding-top:12px;cursor:pointer;font-weight:700}
+.mag-root .mag-field-key .mag-pole-key,.mag-root .mag-field-key .mag-legend{justify-content:flex-start;font-size:13px;margin:8px 0 0;color:var(--mag-ink)}
+.mag-root :is(.mag-shell-actions,.mag-passport,.mag-active-panel,.mag-shell-menu,.mag-shell-panel-frame) :focus-visible{outline:3px solid var(--mag-ink);outline-offset:2px;scroll-margin-block:70px 15px}
+@media(hover:hover){.mag-root :is(.mag-field-controls,.mag-shell-actions,.mag-passport,.mag-shell-menu,.mag-mode-rail) button:hover{outline:2px solid var(--mag-ink);outline-offset:1px}}
+@media(max-width:820px){.mag-root .mag-shell-main{gap:8px}}
+@media(max-width:560px){.mag-root .mag-shell-main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:350px){.mag-root .mag-shell-actions{gap:4px}}
+@container magnetism (max-width:935px){
+  .mag-root .mag-passport.is-shell-passport{position:relative;top:auto}
+  .mag-root .mag-passport.is-shell-passport .mag-tabs{display:none}
+  .mag-root .mag-station-picker{display:grid}
+  .mag-root .mag-shell-main{grid-template-columns:auto minmax(0,1fr)}
+  .mag-root .mag-shell-status{display:none}
+}
+@container magnetism (max-width:720px){
+  .mag-root .mag-adaptive-shell{grid-template-columns:1fr;padding:6px}
+  .mag-root .mag-shell-main{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .mag-root .mag-field-workbench{grid-template-columns:minmax(0,1fr);gap:10px}
+  .mag-root .mag-field-left{max-width:490px;width:100%;margin-inline:auto}
+  .mag-root .mag-mode-short{display:inline}.mag-root .mag-mode-full{display:none}
+  .mag-root .mag-field-station>.mag-mode-rail{grid-template-columns:1fr 1fr 1.5fr 1fr}
+}
+@container magnetism (max-width:410px){
+  .mag-root .mag-shell-actions>button{padding:6px 3px!important}
+  .mag-root .mag-shell-actions>button>span{display:none}
+  .mag-root .mag-shell-actions b,.mag-root .mag-field-station>.mag-mode-rail button{font-size:12px!important}
+  .mag-root .mag-station-picker{padding-inline:6px;gap:5px}.mag-root .mag-station-picker select{padding-inline:3px}
+  .mag-root .mag-field-station>.mag-card{padding:9px}
+  .mag-root .mag-field-station .mag-card-title{font-size:15px}
+  .mag-root #mag-field-reading>div{padding:0 9px}
+  .mag-root #mag-field-reading b{font-size:17px}
+  .mag-root #mag-field-reading>div>span{font-size:12px}
+  .mag-root #mag-field-reading .mag-strength-meter{gap:2px;margin:0}.mag-root #mag-field-reading .mag-strength-meter i{width:5px}
+}
+@container magnetism (max-width:270px){
+  .mag-root .mag-station-picker{grid-template-columns:minmax(0,1fr)}
+  .mag-root .mag-station-picker>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .mag-root .mag-shell-actions{grid-template-columns:1.5fr 1fr 1.08fr;gap:4px}
+  .mag-root .mag-field-station>.mag-mode-rail{grid-template-columns:1fr 1fr 1.55fr 1.1fr;gap:5px!important}
+  .mag-root .mag-shell-actions>button,.mag-root .mag-field-station>.mag-mode-rail button{padding-inline:2px!important}
+  .mag-root #mag-field-reading .mag-strength-meter{display:none}
+}
+@container magnetism (max-width:225px){
+  .mag-root .mag-field-station>.mag-mode-rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mag-root .mag-shell-actions{grid-template-columns:1fr 1fr}.mag-root .mag-shell-next{grid-column:1/-1}
+}
+.theme-contrast .mag-root .mag-field-instrument,.theme-contrast .mag-root #mag-field-reading{background:#000;border-color:#ff0}
+.theme-contrast .mag-root .mag-station-picker select{background-image:none!important;appearance:auto!important}
+.theme-contrast .mag-root :is(.mag-station-picker select,.mag-field-workbench button,.mag-shell-actions button,.mag-mode-rail button){border-color:#ff0!important}
+.theme-contrast .mag-root .mag-station-tab[aria-selected=true],.theme-contrast .mag-root [aria-pressed=true]{outline:2px solid #ff0;outline-offset:1px}
+@media(forced-colors:active){
+  .mag-root .mag-field-view{forced-color-adjust:none}
+  .mag-root .mag-field-instrument,.mag-root #mag-field-reading{border-color:CanvasText}
+  .mag-root #mag-field-reading .mag-strength-meter i.is-on{background:CanvasText}
+  .mag-root :focus-visible{outline-color:Highlight!important}
+}` +
           '@media(forced-colors:active){.mag-root .mag-adaptive-shell,.mag-root .mag-shell-panel-frame{box-shadow:none}.mag-root .mag-adaptive-shell:after,.mag-root .mag-shell-journey span{background:CanvasText}}' +
           '@media(pointer:coarse){.mag-root button{min-height:44px}.mag-root summary{min-height:44px}}' +
           // Light theme: dark-tuned accent inks sit on light panels, so use deeper shades.
           ':is(.theme-default,.theme-light) .mag-root .mag-shell-copy>small{color:var(--mag-shell-ink,#075985)}:is(.theme-default,.theme-light) .mag-root :is(.mag-force-count,.mag-quiz-kicker,.mag-grid-badge,.mag-force-step[data-state="current"] .mag-force-step-index,.mag-earth-shield-step[data-state="current"] .mag-earth-shield-step-index){color:#075985}:is(.theme-default,.theme-light) .mag-root :is(.mag-force-bridge b,.mag-earth-change>b){color:#92400e}:is(.theme-default,.theme-light) .mag-root .mag-domain-step[data-state="current"] .mag-domain-step-index{color:#9f1239}:is(.theme-default,.theme-light) .mag-root .mag-earth-shield-count{color:#065f46}:is(.theme-default,.theme-light) .mag-root .mag-quiz-step[data-state="confirmed"]{border-color:#059669;background:#ecfdf5;color:#065f46}:is(.theme-default,.theme-light) .mag-root .mag-quiz-step[data-state="revised"]{border-color:#d97706;background:#fffbeb;color:#92400e}:is(.theme-default,.theme-light) .mag-root .mag-quiz-step[data-state="current"]{border-color:#e11d48;background:#fff1f2;color:#9f1239}:is(.theme-default,.theme-light) .mag-root .mag-quiz-option[data-state="correct"] :is(.mag-quiz-letter,.mag-quiz-option-status){color:#065f46}:is(.theme-default,.theme-light) .mag-root .mag-quiz-option[data-state="revised"] :is(.mag-quiz-letter,.mag-quiz-option-status){color:#92400e}:is(.theme-default,.theme-light) .mag-root .mag-hunt-step[data-status="done"] .mag-hunt-step-index{color:#065f46}:is(.theme-default,.theme-light) .mag-root .mag-hunt-step[data-status="current"] .mag-hunt-step-index{color:#9f1239}:is(.theme-default,.theme-light) .mag-root .mag-earth-shield-step[data-state="done"] .mag-earth-shield-step-index{color:#065f46}' +
-          '.theme-dark .mag-root{--allo-stem-text-soft:#cbd5e1}.theme-dark .mag-root .mag-shell-copy>small{color:var(--mag-shell-ink-dark,var(--mag-shell-tone))}' +
+          '@media screen{.theme-dark .mag-root{--allo-stem-text-soft:#cbd5e1}.theme-dark .mag-root .mag-shell-copy>small{color:var(--mag-shell-ink-dark,var(--mag-shell-tone))}}' +
           '@media(prefers-reduced-motion:reduce){.mag-root *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}' +
           '@media(forced-colors:active){.mag-root .mag-card,.mag-root .mag-hero{box-shadow:none}.mag-root .mag-swatch,.mag-root .mag-pole-chip{border:1px solid CanvasText}.mag-root button[aria-pressed="true"],.mag-root button[aria-selected="true"]{outline:2px solid SelectedItem;outline-offset:1px}}'
         } });
@@ -4913,7 +5625,7 @@
           announceToSR(tab.label + ' section');
           if (typeof document !== 'undefined') {
             window.setTimeout(function () {
-              var nextTab = document.getElementById('mag-tab-' + tab.id);
+              var nextTab = visibleStationControl(tab.id);
               if (!nextTab) return;
               if (typeof nextTab.scrollIntoView === 'function') nextTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
               if (moveFocus && typeof nextTab.focus === 'function') nextTab.focus();
@@ -4941,6 +5653,17 @@
             h('div', { className: 'mag-passport-overall' },
               h('span', null, passport.doneCount + '/' + passport.total + ' evidence'),
               h('progress', { value: passport.doneCount, max: passport.total, 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_station_passport_progress_of_evidence_milestone', 'Station passport progress: {value1} of {value2} evidence milestones complete'), { value1: passport.doneCount, value2: passport.total })}))),
+          h('label', { className: 'mag-station-picker' },
+            h('span', null, __alloT('stem.magnetism.choose_station', 'Station')),
+            h('select', { value: d.tab, 'aria-label': __alloT('stem.magnetism.choose_station', 'Station'), 'aria-controls': 'mag-panel-' + d.tab,
+                onChange: function (event) {
+                  var next = TABS.find(function (tab) { return tab.id === event.target.value; });
+                  if (next) activateTab(next, true);
+                } },
+              TABS.map(function (tab, index) {
+                var item = stationById[tab.id];
+                return h('option', { key: tab.id, value: tab.id }, (index + 1) + '. ' + tab.name + ' · ' + item.doneCount + '/' + item.total);
+              }))),
           h('div', { className: 'mag-tabs', role: 'tablist', 'aria-label': __alloT('stem.magnetism.a11y_magnetism_stations_with_evidence_progress', 'Magnetism stations with evidence progress'), 'aria-orientation': 'horizontal' },
             TABS.map(function (t, index) {
               var on = d.tab === t.id;
@@ -4996,12 +5719,40 @@
       }
 
       // ── Field Explorer ────────────────────────────────────────────────
-      function renderFieldSVG() {
+      function fieldDialValue(value) {
+        if (value < 1e-10) return '0';
+        if (value >= 10000 || value < 0.01) return value.toExponential(1);
+        return String(Number(value.toFixed(value < 10 ? 2 : value < 100 ? 1 : 0)));
+      }
+
+      function fieldDial(reading) {
+        var live = reading.magnitude >= 1e-10;
+        var turn = (Math.round(reading.angle * 4 / Math.PI) + 8) % 8;
+        var words = [__alloT('stem.magnetism.tip_right', 'Right'), __alloT('stem.magnetism.tip_down_right', 'Down right'),
+          __alloT('stem.magnetism.tip_down', 'Down'), __alloT('stem.magnetism.tip_down_left', 'Down left'),
+          __alloT('stem.magnetism.tip_left', 'Left'), __alloT('stem.magnetism.tip_up_left', 'Up left'),
+          __alloT('stem.magnetism.tip_up', 'Up'), __alloT('stem.magnetism.tip_up_right', 'Up right')];
+        return {
+          value: fieldDialValue(reading.magnitude),
+          direction: live ? words[turn] : __alloT('stem.magnetism.tip_zero', 'No direction'),
+          glyph: live ? ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][turn] + '\uFE0E' : '–',
+          level: live ? Math.max(0, Math.min(5, Math.floor(Math.log10(reading.magnitude) + 4))) : -1
+        };
+      }
+
+      function renderFieldSVG(reading, pin, sources) {
         var W = 380, HH = 300, cx = W / 2, cy = HH / 2;
         function sx(x) { return cx + x; }
         function sy(y) { return cy + y; }
         var kids = [
           h('defs', { key: 'field-defs' },
+            h('radialGradient', { id: 'mag-field-ground', cx: '.5', cy: '.47', r: '.73' },
+              h('stop', { offset: '0%', stopColor: '#153658' }),
+              h('stop', { offset: '74%', stopColor: '#0a2038' }),
+              h('stop', { offset: '100%', stopColor: '#061426' })),
+            h('pattern', { id: 'mag-field-grid', width: 20, height: 20, x: 10, y: 10, patternUnits: 'userSpaceOnUse' },
+              h('path', { d: 'M20 0H0V20', fill: 'none', stroke: '#6795ba', strokeOpacity: .18, strokeWidth: .8 }),
+              h('circle', { r: 1, fill: '#bfdbfe', opacity: .4 })),
             h('linearGradient', { id: 'mag-north-metal', x1: '0', y1: '0', x2: '0', y2: '1' },
               h('stop', { offset: '0%', stopColor: '#f87171' }),
               h('stop', { offset: '36%', stopColor: '#ef4444' }),
@@ -5026,40 +5777,58 @@
             )
           )
         ];
-        // background + faint coordinate grid: the grid makes compass motion and
-        // distance comparisons visible without pretending to be a measurement scale.
-        kids.push(h('rect', { key: 'bg', x: 0, y: 0, width: W, height: HH, fill: INSTRUMENT, rx: 10 }));
-        for (var gx = 20; gx < W; gx += 40) {
-          kids.push(h('line', { key: 'gx' + gx, x1: gx, y1: 0, x2: gx, y2: HH, stroke: 'rgba(148,163,184,0.07)', strokeWidth: 1 }));
-        }
-        for (var gy = 20; gy < HH; gy += 40) {
-          kids.push(h('line', { key: 'gy' + gy, x1: 0, y1: gy, x2: W, y2: gy, stroke: 'rgba(148,163,184,0.07)', strokeWidth: 1 }));
-        }
+        kids.push(h('rect', { key: 'bg', width: W, height: HH, fill: 'url(#mag-field-ground)' }));
+        kids.push(h('rect', { key: 'grid', width: W, height: HH, fill: 'url(#mag-field-grid)' }));
 
-        // traced field lines (luminous plasma-style flux lines + directional chevrons)
-        var seeds = [];
+        // Start a lone dipole's loops at the midline, so both arms remain
+        // symmetric even when the loop turns back outside the window.
+        var segments = [];
+        function traceAt(x, y, incomingOnly) {
+          var opts = d.magnets.length === 1 ? { step: 3, maxSteps: 340, bound: 800 } : { step: 2, maxSteps: 360, bound: 205 };
+          var back = traceLine(x, y, d.magnets, -1, opts);
+          var end = back[back.length - 1];
+          // A south-pole ray that ended on another magnet already has a
+          // matching outgoing line. Keep just those arriving from offscreen.
+          if (incomingOnly && Math.max(Math.abs(end[0]), Math.abs(end[1])) < opts.bound - opts.step) return;
+          var fwd = traceLine(x, y, d.magnets, 1, opts);
+          var part;
+          back.reverse().concat(fwd.slice(1)).forEach(function (p) {
+            if (Math.abs(p[0]) > cx + 4 || Math.abs(p[1]) > cy + 4) { part = null; return; }
+            if (!part) { part = []; segments.push(part); }
+            part.push(p);
+          });
+        }
         d.magnets.forEach(function (m) {
-          // seed rings around the north end of each magnet
-          var nx = m.x + Math.cos(m.angle) * 16 * m.polarity;
-          var ny = m.y + Math.sin(m.angle) * 16 * m.polarity;
-          for (var a = 0; a < 8; a++) {
-            var ang = (a / 8) * Math.PI * 2;
-            seeds.push([nx + Math.cos(ang) * 10, ny + Math.sin(ang) * 10]);
+          if (d.magnets.length === 1) {
+            [-1, 1].forEach(function (side) {
+              traceAt(m.x + side * 20 * Math.cos(m.angle), m.y + side * 20 * Math.sin(m.angle));
+              [46, 76, 106, 136, 208, 342, 610].forEach(function (r) {
+                traceAt(m.x - side * r * Math.sin(m.angle), m.y + side * r * Math.cos(m.angle));
+              });
+            });
+            return;
           }
+          [-42, -32, -26, -22, -17, 0, 17, 22, 26, 32, 42].forEach(function (offset) {
+            var angle = m.angle + offset * Math.PI / 180;
+            var dx = Math.cos(angle) * 20 * m.polarity, dy = Math.sin(angle) * 20 * m.polarity;
+            traceAt(m.x + dx, m.y + dy);
+            if (Math.abs(offset) <= 22) traceAt(m.x - dx, m.y - dy, true);
+          });
         });
-        seeds.forEach(function (s, i) {
-          var fwd = traceLine(s[0], s[1], d.magnets, 1, { step: 6, maxSteps: 120, bound: 200 });
-          var back = traceLine(s[0], s[1], d.magnets, -1, { step: 6, maxSteps: 120, bound: 200 });
-          var all = back.slice().reverse().concat(fwd.slice(1));
+        segments.forEach(function (all, i) {
           if (all.length < 3) return;
           var dpath = 'M ' + all.map(function (p) { return sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1); }).join(' L ');
           if (!d.filings) {
-            kids.push(h('path', { key: 'fl-glow-' + i, d: dpath, fill: 'none', stroke: 'rgba(251,113,133,0.16)', strokeWidth: 4.4, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+            kids.push(h('path', { key: 'fl-glow-' + i, d: dpath, fill: 'none', stroke: 'rgba(34,211,238,0.12)', strokeWidth: 4.4, strokeLinecap: 'round', strokeLinejoin: 'round' }));
           }
-          kids.push(h('path', { key: 'fl' + i, d: dpath, fill: 'none', stroke: d.filings ? 'rgba(148,163,184,0.38)' : 'rgba(244,63,94,0.68)', strokeWidth: d.filings ? 1 : 1.55, strokeLinecap: 'round' }));
-          // A chevron on each line makes the N → S direction readable without
-          // relying on color or on the explanatory paragraph.
-          var mp = all[Math.floor(all.length / 2)];
+          kids.push(h('path', { key: 'fl' + i, d: dpath, fill: 'none', stroke: d.filings ? 'rgba(186,230,253,0.35)' : 'rgba(111,223,255,0.87)', strokeWidth: d.filings ? 1 : 1.45, strokeLinecap: 'round' }));
+          // Place one arrow on each visible arc, away from the pole labels.
+          var visible = all.filter(function (point) {
+            return Math.abs(point[0]) < 183 && Math.abs(point[1]) < 143 &&
+              d.magnets.every(function (magnet) { return Math.hypot(point[0] - magnet.x, point[1] - magnet.y) > 36; });
+          });
+          if (!visible.length) return;
+          var mp = visible[Math.floor(visible.length / 2)];
           var mb = fieldAt(mp[0], mp[1], d.magnets);
           var mm = Math.sqrt(mb.x * mb.x + mb.y * mb.y) || 1;
           var ux = mb.x / mm, uy = mb.y / mm, px = sx(mp[0]), py = sy(mp[1]);
@@ -5077,7 +5846,11 @@
               var fb = fieldAt(fx, fy, d.magnets);
               var fm = Math.sqrt(fb.x * fb.x + fb.y * fb.y);
               if (fm < 1e-10) continue;
-              var blocked = d.magnets.some(function (m) { return Math.abs(fx - m.x) < 38 && Math.abs(fy - m.y) < 18; });
+              var blocked = d.magnets.some(function (m) {
+                var dx = fx - m.x, dy = fy - m.y;
+                return Math.abs(dx * Math.cos(m.angle) + dy * Math.sin(m.angle)) < 38 &&
+                  Math.abs(dy * Math.cos(m.angle) - dx * Math.sin(m.angle)) < 18;
+              });
               if (blocked) continue;
               var fux = fb.x / fm, fuy = fb.y / fm;
               var glint = Math.min(1, 0.48 + Math.log10(1 + fm * 4000) * 0.22);
@@ -5102,58 +5875,81 @@
         d.magnets.forEach(function (m, i) {
           var len = 64, wdt = 22;
           var deg = m.angle * 180 / Math.PI;
-          var g = [];
+          var g = [h('rect', { key: 'touch', x: -40, y: -22, width: 80, height: 44, fill: 'transparent' })];
           g.push(h('rect', { key: 'shadow', x: -len / 2 + 1.5, y: -wdt / 2 + 2.2, width: len, height: wdt, rx: 3, fill: 'rgba(2,6,23,0.42)' }));
           g.push(h('rect', { key: 'n', x: 0, y: -wdt / 2, width: len / 2, height: wdt, fill: m.polarity > 0 ? 'url(#mag-north-metal)' : 'url(#mag-south-metal)' }));
           g.push(h('rect', { key: 's', x: -len / 2, y: -wdt / 2, width: len / 2, height: wdt, fill: m.polarity > 0 ? 'url(#mag-south-metal)' : 'url(#mag-north-metal)' }));
           g.push(h('line', { key: 'bevel-top', x1: -len / 2 + 1, y1: -wdt / 2 + 1.4, x2: len / 2 - 1, y2: -wdt / 2 + 1.4, stroke: 'rgba(255,255,255,0.42)', strokeWidth: 1.2 }));
           g.push(h('line', { key: 'seam', x1: 0, y1: -wdt / 2, x2: 0, y2: wdt / 2, stroke: 'rgba(248,250,252,0.48)', strokeWidth: 1 }));
           g.push(h('rect', { key: 'rim', x: -len / 2, y: -wdt / 2, width: len, height: wdt, rx: 2, fill: 'none', stroke: 'rgba(226,232,240,0.28)', strokeWidth: 0.9 }));
-          g.push(h('text', { key: 'nl', x: len / 2 - 9, y: 4, fill: '#fff', fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, m.polarity > 0 ? 'N' : 'S'));
-          g.push(h('text', { key: 'sl', x: -len / 2 + 9, y: 4, fill: '#fff', fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, m.polarity > 0 ? 'S' : 'N'));
-          if (d.fieldSelected === i) {
+          [-1, 1].forEach(function (end) {
+            var north = end * m.polarity > 0;
+            g.push(h('path', { key: 'mark' + end, d: 'M' + (end * 29) + ' -8v16' + (north ? '' : ' M' + (end * 26) + ' -8v16'),
+              fill: 'none', stroke: '#fff', strokeWidth: 1.3, strokeOpacity: .95 }));
+          });
+          [-1, 1].forEach(function (side) {
+            g.push(h('text', { key: 'pole' + side, transform: 'translate(' + side * 16 + ',0) rotate(' + -deg + ')', y: 4.5,
+              fill: '#fff', fontSize: 13, fontWeight: 900, stroke: '#110f27', strokeWidth: 1.8, paintOrder: 'stroke', textAnchor: 'middle' },
+              side * m.polarity > 0 ? 'N' : 'S'));
+          });
+          if (d.magnets.length > 1) {
+            var badgeY = Math.cos(m.angle) >= 0 ? -28 : 28;
+            if (Math.abs(m.y + badgeY * Math.cos(m.angle)) > 138) badgeY *= -1;
+            g.push(h('g', { key: 'index', transform: 'translate(0,' + badgeY + ') rotate(' + -deg + ')' },
+              h('circle', { r: 10, fill: i === 0 ? '#7dd3fc' : '#d8b4fe', stroke: '#071426', strokeWidth: 1.5 }),
+              h('text', { textAnchor: 'middle', y: 4.5, fill: '#071426', fontSize: 13, fontWeight: 900 }, String(i + 1))));
+          }
+          if (d.magnets.length > 1 && d.fieldSelected === i) {
             g.unshift(h('rect', { key: 'sel', x: -len / 2 - 5, y: -wdt / 2 - 5, width: len + 10, height: wdt + 10, rx: 7, fill: 'none', stroke: '#fbbf24', strokeWidth: 2, strokeDasharray: '4 3' }));
           }
-          kids.push(h('g', { key: 'mag' + i, transform: 'translate(' + sx(m.x) + ',' + sy(m.y) + ') rotate(' + deg.toFixed(1) + ')',
+          kids.push(h('g', { key: 'mag' + i, 'data-mag-source': i, transform: 'translate(' + sx(m.x) + ',' + sy(m.y) + ') rotate(' + deg.toFixed(1) + ')',
             onPointerDown: function (e) {
+              if (e.button !== 0 || e.isPrimary === false) return;
               e.stopPropagation();
-              try { if (e.currentTarget.ownerSVGElement) e.currentTarget.ownerSVGElement.setPointerCapture(e.pointerId); } catch (err) {}
-              upd({ fieldDrag: i, fieldSelected: i });
+              var canvas = e.currentTarget.ownerSVGElement;
+              var p = pointerFieldPoint(e, canvas);
+              if (!p) return;
+              try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+              fieldPointer.current = { id: e.pointerId, index: i, dx: m.x - p.x, dy: m.y - p.y };
+              upd({ fieldSelected: i });
               announceToSR(__alloFill(__alloT('stem.magnetism.sr_moving_magnet', 'Moving magnet {value1}'), { value1: (i + 1) }));
             },
-            style: { cursor: 'grab' } }, g));
+            style: { cursor: 'grab', touchAction: 'none' } }, g));
         });
 
-        // At the probe, show each source vector and their exact vector sum.
-        if (d.fieldVectors && d.magnets.length > 1) {
-          var components = fieldComponentsAt(d.compass.x, d.compass.y, d.magnets);
-          var total = fieldAt(d.compass.x, d.compass.y, d.magnets);
-          var totalMag = Math.sqrt(total.x * total.x + total.y * total.y);
-          var vectorSet = components.concat([{ index: -1, x: total.x, y: total.y, magnitude: totalMag }]);
-          var maxVector = vectorSet.reduce(function (mx, v) { return Math.max(mx, v.magnitude); }, 1e-12);
+        if (pin) {
+          kids.push(h('g', { key: 'pin', 'data-mag-pin': 'true', transform: 'translate(' + sx(pin.x) + ',' + sy(pin.y) + ')', pointerEvents: 'none' },
+            h('circle', { r: 22, stroke: '#ffe598', strokeDasharray: '3 3', fill: 'none', strokeWidth: 1.8 }),
+            h('circle', { r: 13, fill: '#162135', stroke: '#ffe598' }),
+            pin.magnitude >= 1e-10 ? h('path', { d: 'M10 0L-5 -4L-2 0L-5 4Z', fill: '#ffe598', transform: 'rotate(' + pin.angle * 180 / Math.PI + ')' }) : null));
+        }
+
+        // Each vector starts at the dial rim and uses the same scale. Its
+        // values appear below the diagram, where labels cannot collide.
+        if (sources.length) {
+          var vectorSet = sources.concat(reading);
+          var maxVector = Math.max.apply(null, vectorSet.map(function (v) { return v.magnitude; }));
           vectorSet.forEach(function (v, vi) {
-            if (v.magnitude < 1e-12) return;
-            var length = 36 * v.magnitude / maxVector;
-            var ux = v.x / v.magnitude, uy = v.y / v.magnitude;
-            var x2 = sx(d.compass.x) + ux * length, y2 = sy(d.compass.y) + uy * length;
-            var color = v.index < 0 ? '#fbbf24' : (v.index === 0 ? '#38bdf8' : '#a78bfa');
-            var label = v.index < 0 ? 'B total' : 'B' + (v.index + 1);
-            kids.push(h('g', { key: 'vec' + vi },
-              h('line', { x1: sx(d.compass.x), y1: sy(d.compass.y), x2: x2, y2: y2, stroke: color, strokeWidth: v.index < 0 ? 3 : 2 }),
-              h('circle', { cx: x2, cy: y2, r: v.index < 0 ? 3.5 : 2.5, fill: color }),
-              h('text', { x: x2 + 4, y: y2 - 4, fill: color, fontSize: 11, fontWeight: 700 }, label)));
+            if (v.magnitude < 1e-10) return;
+            var sum = vi === sources.length;
+            var length = 34 * v.magnitude / maxVector;
+            var head = Math.min(7, length * .6);
+            var color = sum ? '#fcd34d' : (vi === 0 ? '#7dd3fc' : '#d8b4fe');
+            kids.push(h('g', { key: 'vec' + vi, pointerEvents: 'none', 'data-mag-vector': sum ? 'sum' : vi + 1,
+                transform: 'translate(' + sx(d.compass.x) + ',' + sy(d.compass.y) + ') rotate(' + v.angle * 180 / Math.PI + ') translate(20,0)' },
+              h('line', { x1: 0, y1: 0, x2: length - head / 2, y2: 0, stroke: color, strokeWidth: sum ? 3 : 2 }),
+              h('path', { d: 'M' + length + ' 0l' + -head + ' ' + head / 2 + 'v' + -head + 'Z', fill: color })));
           });
         }
 
         // Precision compass with metallic bezel, faceted needle catchlight, brass jewel & glass crystal glint
-        var b = fieldAt(d.compass.x, d.compass.y, d.magnets);
-        var bang = Math.atan2(b.y, b.x);
+        var bang = reading.angle;
         var cxp = sx(d.compass.x), cyp = sy(d.compass.y);
-        kids.push(h('g', { key: 'compass', transform: 'translate(' + cxp + ',' + cyp + ')' },
+        kids.push(h('g', { key: 'compass', pointerEvents: 'none', transform: 'translate(' + cxp + ',' + cyp + ')' },
           h('circle', { r: 20, fill: 'rgba(2,6,23,0.48)', cy: 1.5 }),
           h('circle', { r: 18.5, fill: 'url(#mag-compass-dial)', stroke: 'url(#mag-compass-bezel)', strokeWidth: 2 }),
           h('circle', { r: 15.2, fill: 'none', stroke: 'rgba(148,163,184,0.28)', strokeWidth: 0.8, strokeDasharray: '1.5 4.4' }),
-          h('g', { transform: 'rotate(' + (bang * 180 / Math.PI).toFixed(1) + ')' },
+          reading.magnitude < 1e-10 ? h('text', { y: 4, fill: '#fff', textAnchor: 'middle', fontSize: 12 }, '0') : h('g', { transform: 'rotate(' + (bang * 180 / Math.PI).toFixed(1) + ')' },
             h('polygon', { points: '15.5,0 -3,-4.2 -3,0', fill: '#f87171' }),
             h('polygon', { points: '15.5,0 -3,0 -3,4.2', fill: '#dc2626' }),
             h('polygon', { points: '-15.5,0 3,-4.2 3,0', fill: '#f8fafc' }),
@@ -5162,36 +5958,38 @@
           h('path', { d: 'M -11 -8 A 14 14 0 0 1 9 -10', fill: 'none', stroke: 'rgba(255,255,255,0.34)', strokeWidth: 1.5, strokeLinecap: 'round' })
         ));
 
-        function pointerFieldPoint(e) {
-          var rect = e.currentTarget.getBoundingClientRect();
+        function pointerFieldPoint(e, canvas) {
+          var rect = (canvas || e.currentTarget).getBoundingClientRect();
           if (!rect.width || !rect.height) return null;
-          return {
-            x: Math.max(-180, Math.min(180, (e.clientX - rect.left) / rect.width * W - W / 2)),
-            y: Math.max(-130, Math.min(130, (e.clientY - rect.top) / rect.height * HH - HH / 2))
-          };
+          return { x: (e.clientX - rect.left) / rect.width * W - cx, y: (e.clientY - rect.top) / rect.height * HH - cy };
         }
-        return h('svg', { role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_magnetic_field_lines_around_bar_magnets_draggab', 'Magnetic field lines around {value1} bar magnets, draggable sources, component vectors, and a compass pointing along the resultant field.'), { value1: d.magnets.length }), viewBox: '0 0 ' + W + ' ' + HH, width: '100%', style: { maxWidth: 460, borderRadius: 10, border: '1px solid ' + BORDER, touchAction: 'none', cursor: d.fieldDrag == null ? 'crosshair' : 'grabbing' },
+
+        function endDrag(e) {
+          var drag = fieldPointer.current;
+          if (!drag || drag.done || drag.id !== e.pointerId) return;
+          // The click synthesized after a captured drag belongs to the magnet.
+          drag.done = true;
+          announceToSR(__alloFill(__alloT('stem.magnetism.sr_placed_magnet', 'Placed magnet {value1}'), { value1: (drag.index + 1) }));
+        }
+
+        return h('svg', { role: 'img', className: 'mag-field-view', 'aria-describedby': 'mag-field-reading mag-field-hint',
+          'aria-label': d.magnets.length > 1 ? __alloT('stem.magnetism.field_view_pair', 'Magnetic field around two bar magnets and a compass.')
+            : __alloT('stem.magnetism.field_view', 'Magnetic field around a bar magnet and a compass.'),
+          viewBox: '0 0 ' + W + ' ' + HH, width: '100%',
+          onPointerDown: function (e) { if (e.isPrimary !== false) fieldPointer.current = null; },
           onPointerMove: function (e) {
-            if (d.fieldDrag == null) return;
+            var drag = fieldPointer.current;
+            if (!drag || drag.done || drag.id !== e.pointerId) return;
             var p = pointerFieldPoint(e);
             if (!p) return;
-            var ms = d.magnets.map(function (m, i) { return i === d.fieldDrag ? Object.assign({}, m, p) : m; });
-            upd({ magnets: ms });
+            upd({ magnets: d.magnets.map(function (m, i) { return i === drag.index ?
+              positionedMagnet(m, p.x + drag.dx, p.y + drag.dy) : m; }) });
           },
-          onPointerUp: function (e) {
-            if (d.fieldDrag == null) return;
-            try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (err) {}
-            upd({ fieldDrag: null });
-            announceToSR(__alloFill(__alloT('stem.magnetism.sr_placed_magnet', 'Placed magnet {value1}'), { value1: (d.fieldDrag + 1) }));
-          },
-          onPointerCancel: function () { if (d.fieldDrag != null) upd({ fieldDrag: null }); },
+          onPointerUp: endDrag, onPointerCancel: endDrag, onLostPointerCapture: endDrag,
           onClick: function (e) {
-            if (d.fieldDrag != null) return;
-            try {
-              var p = pointerFieldPoint(e);
-              if (!p) return;
-              upd({ compass: p, compassMoved: true });
-            } catch (err) {}
+            if (fieldPointer.current || e.target.closest('[data-mag-source]')) return;
+            var p = pointerFieldPoint(e);
+            if (p) placeCompass(p.x, p.y);
           }
           }, kids);
       }
@@ -5237,7 +6035,7 @@
             scene.background = backgroundColor;
             magApplyEnvironment(THREE, renderer, scene);
             scene.fog = new THREE.FogExp2(backgroundColor.getHex(), 0.035);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+            renderer.setPixelRatio(_magClampedDpr());
             if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
             var camera = new THREE.PerspectiveCamera(46, 1, 0.1, 80);
             camera.position.set(7.5, 5.8, 8.2);
@@ -5424,7 +6222,9 @@
                 // One bright stripe marks physical north; two mark physical south.
                 // The larger cross-section keeps the markers visible from oblique views.
                 var northSide = mag.polarity < 0 ? -1 : 1;
-                var stripeMaterial = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.94 });
+                var stripeMaterial = (typeof THREE.MeshStandardMaterial === 'function')
+                  ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.32, roughness: 0.25, metalness: 0.15, transparent: true, opacity: 0.94 })
+                  : new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.94 });
                 [northSide * 0.82, -northSide * 0.72, -northSide * 0.90].forEach(function (x, stripeIndex) {
                   var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.73, 0.73), stripeMaterial);
                   stripe.position.x = x;
@@ -6121,19 +6921,23 @@
           disclosure('The vector lattice samples the field only at selected points; field lines are curves tangent to the local direction, not physical threads. The heat slice uses a relative logarithmic strength scale. The dipole model is reliable for pattern and direction away from each magnet surface, not exact near-contact values.')
         ), '#a78bfa');
       }
+      function placeCompass(x, y) {
+        upd({ compass: { x: Math.max(-167, Math.min(167, x)), y: Math.max(-127, Math.min(127, y)) }, compassMoved: true });
+      }
       function moveCompass(dx, dy) {
-        var nx = Math.max(-180, Math.min(180, d.compass.x + dx));
-        var ny = Math.max(-130, Math.min(130, d.compass.y + dy));
-        upd({ compass: { x: nx, y: ny }, compassMoved: true });
+        placeCompass(d.compass.x + dx, d.compass.y + dy);
       }
 
+      function positionedMagnet(magnet, x, y) {
+        return Object.assign({}, magnet, {
+          x: Math.max(-150, Math.min(150, x)),
+          y: Math.max(-110, Math.min(110, y))
+        });
+      }
       function moveMagnet(dx, dy) {
-        var selected = Math.max(0, Math.min(d.magnets.length - 1, d.fieldSelected || 0));
+        var selected = d.fieldSelected;
         var ms = d.magnets.map(function (m, i) {
-          return i === selected ? Object.assign({}, m, {
-            x: Math.max(-170, Math.min(170, m.x + dx)),
-            y: Math.max(-115, Math.min(115, m.y + dy))
-          }) : m;
+          return i === selected ? positionedMagnet(m, m.x + dx, m.y + dy) : m;
         });
         upd({ magnets: ms, fieldSelected: selected });
         announceToSR(__alloFill(__alloT('stem.magnetism.sr_moved_magnet', 'Moved magnet {value1}'), { value1: (selected + 1) }));
@@ -6737,96 +7541,152 @@
             h('p', { style: { margin: '5px 0 0' } }, 'This is an ideal 2-D dipole and a coarse source fit in relative field units. The field is not a line from probe to source: it bends and its magnitude falls with distance. The violet fit zone is a teaching visualization derived from fit quality and survey spread, not a calibrated statistical interval. Real surveys add sensor calibration, background fields, shielding, multiple sources, and quantified uncertainty.'))),
           '#34d399');
       }
-      function fieldTab() {
+      function fieldMoveKeys(event, move) {
+        if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.keyCode === 229 ||
+            event.nativeEvent && event.nativeEvent.isComposing) return;
+        var offset = { ArrowLeft: [-18, 0], ArrowRight: [18, 0], ArrowUp: [0, -18], ArrowDown: [0, 18] }[event.key];
+        if (!offset) return;
+        event.preventDefault();
+        event.stopPropagation();
+        move(offset[0], offset[1]);
+      }
+
+      function fieldWorkbench() {
         var two = d.magnets.length > 1;
-        var fieldMode = ['2d', '3d', 'map', 'hunt'].indexOf(d.fieldView) >= 0 ? d.fieldView : '2d';
-        return h('div', null,
-          h('div', { className: 'mag-mode-rail', onFocusCapture: revealFocusedMode, role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_field_explorer_dimension', 'Field Explorer dimension'), style: { display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 } },
-            h('span', { style: { color: SOFT, fontSize: 11.5, fontWeight: 700 } }, 'Explore and measure with'),
-            h('button', { type: 'button', 'aria-pressed': fieldMode === '2d' ? 'true' : 'false', onClick: function () { upd({ fieldView: '2d' }); announceToSR(__alloT('stem.magnetism.sr_two_dimensional_field_explorer_selected', 'Two-dimensional field explorer selected.')); }, style: btn(fieldMode === '2d') }, '2D field explorer'),
-            h('button', { type: 'button', 'aria-pressed': fieldMode === '3d' ? 'true' : 'false', onClick: function () { if (fieldMode === '3d') return; upd({ fieldView: '3d', field3dStatus: 'loading', field3dUsed: true }); announceToSR(__alloT('stem.magnetism.sr_three_dimensional_field_studio_selected', 'Three-dimensional field studio selected.')); }, style: btn(fieldMode === '3d') }, '3D field studio'),
-            h('button', { type: 'button', 'aria-pressed': fieldMode === 'map' ? 'true' : 'false', onClick: function () { upd({ fieldView: 'map', fieldMapUsed: true }); announceToSR(__alloT('stem.magnetism.sr_quantitative_hall_probe_field_mapping_lab_selecte', 'Quantitative Hall-probe field mapping lab selected.')); }, style: btn(fieldMode === 'map') }, 'Measurement lab'),
-            h('button', { type: 'button', 'aria-pressed': fieldMode === 'hunt' ? 'true' : 'false', onClick: function () { upd({ fieldView: 'hunt', fieldHuntUsed: true }); announceToSR(__alloT('stem.magnetism.sr_magnetometer_hunt_inverse_investigation_selected', 'Magnetometer Hunt inverse investigation selected.')); }, style: btn(fieldMode === 'hunt') }, 'Magnetometer Hunt')),
-          fieldMode === 'hunt' ? fieldHuntCard() : fieldMode === '3d' ? field3DCard() : fieldMode === 'map' ? fieldMapperCard() : card('Trace the invisible field', h('div', null,
-            h('p', { style: { color: SOFT, fontSize: 13, margin: '0 0 8px', lineHeight: 1.5 } }, 'Field lines leave the ', h('b', { style: { color: TEXT } }, 'north (N/red)'), ' pole and curve back into the ', h('b', { style: { color: TEXT } }, 'south (S/blue)'), ' pole. Click open space to move the compass, or use the labeled controls to rebuild the field. The needle follows the local resultant field.'),
-            poleLegend('North pole — red; N or one bright stripe', 'South pole — blue; S or two bright stripes'),
-            h('div', { style: { display: 'flex', justifyContent: 'center', marginBottom: 8 } }, renderFieldSVG()),
-            h('div', { className: 'mag-legend', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_field_visual_legend', 'Field visual legend') },
-              h('span', { style: { color: TEXT } }, h('i', { className: 'mag-swatch', 'aria-hidden': 'true', style: { background: '#fbbf24' } }), 'arrows show N → S'),
-              h('span', { style: { color: TEXT } }, h('i', { className: 'mag-swatch', 'aria-hidden': 'true', style: { background: '#f43f5e' } }), 'closer lines = stronger field'),
-              d.filings ? h('span', null, 'short grains align like tiny compasses') : null),
-            two ? h('div', { className: 'mag-observe' },
-              h('span', { 'aria-hidden': 'true' }, '+'),
-              h('span', null, h('b', null, 'Superposition at the compass: '), 'blue B1 and violet B2 are the separate source vectors. Their gold vector sum sets the needle direction; equal opposing fields can nearly cancel.')) : null,
-            // compass D-pad (keyboard + touch friendly)
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,44px)', gap: 4, justifyContent: 'center', marginBottom: 10 } },
-              h('span', null, ''), pad('↑', 0, -18), h('span', null, ''),
-              pad('←', -18, 0), h('span', { style: { textAlign: 'center', color: SOFT, fontSize: 11, alignSelf: 'center' } }, 'compass'), pad('→', 18, 0),
-              h('span', null, ''), pad('↓', 0, 18), h('span', null, '')),
-            h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
-              h('span', { style: { color: SOFT, fontSize: 11 } }, 'Keyboard magnet control:'),
-              d.magnets.map(function (m, i) {
-                return h('button', { type: 'button', key: 'selectMag' + i, 'aria-pressed': d.fieldSelected === i ? 'true' : 'false',
-                  onClick: function () { upd({ fieldSelected: i }); }, style: btn(d.fieldSelected === i) }, 'Magnet ' + (i + 1));
-              }),
-              h('button', { type: 'button', 'aria-label': __alloT('stem.magnetism.a11y_move_selected_magnet_left', 'Move selected magnet left'), onClick: function () { moveMagnet(-18, 0); }, style: btn() }, 'left'),
-              h('button', { type: 'button', 'aria-label': __alloT('stem.magnetism.a11y_move_selected_magnet_up', 'Move selected magnet up'), onClick: function () { moveMagnet(0, -18); }, style: btn() }, 'up'),
-              h('button', { type: 'button', 'aria-label': __alloT('stem.magnetism.a11y_move_selected_magnet_down', 'Move selected magnet down'), onClick: function () { moveMagnet(0, 18); }, style: btn() }, 'down'),
-              h('button', { type: 'button', 'aria-label': __alloT('stem.magnetism.a11y_move_selected_magnet_right', 'Move selected magnet right'), onClick: function () { moveMagnet(18, 0); }, style: btn() }, 'right')),
-            // live field-strength readout at the compass position (log scale:
-            // dipole fields fall off as 1/r³, so linear bars would be useless)
-            (function () {
-              var b = fieldAt(d.compass.x, d.compass.y, d.magnets);
-              var mag = Math.sqrt(b.x * b.x + b.y * b.y);
-              var level = Math.max(0, Math.min(5, Math.floor(Math.log10(mag * 1e7) + 3)));
-              var words = ['barely there', 'faint', 'weak', 'moderate', 'strong', 'very strong'];
-              return h('div', { role: 'status', style: { textAlign: 'center', marginBottom: 10, color: SOFT, fontSize: 12 } },
-                'Field here: ',
-                h('span', { className: 'mag-strength-meter', 'aria-hidden': 'true' },
-                  [0, 1, 2, 3, 4, 5].map(function (bar) { return h('i', { key: bar, className: bar <= level ? 'is-on' : '' }); })),
-                ' ' + words[level] + ' — try moving closer to a pole');
-            })(),
-            h('div', { className: 'mag-observe' },
-              h('span', { 'aria-hidden': 'true' }, '🔎'),
-              h('span', null, h('b', null, 'Notice the pattern: '), 'the compass turns before it touches the magnet. That is evidence that a field acts across empty space. Near a pole, the lines crowd and the strength meter rises.')),
-            slider('First magnet strength', (d.magnets[0] && d.magnets[0].strength) || 1, 0.5, 3, 0.5, function (v) {
-              var ms = d.magnets.map(function (m, i) { return i === 0 ? Object.assign({}, m, { strength: v }) : m; });
-              upd({ magnets: ms });
-            }),
-            h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' } },
-              h('button', { type: 'button', onClick: function () {
-                  var ms = d.magnets.map(function (m, i) { return i === 0 ? Object.assign({}, m, { polarity: -m.polarity }) : m; });
-                  upd({ magnets: ms });
-                  announceToSR(__alloT('stem.magnetism.sr_flipped_the_first_magnet_s_poles', 'Flipped the first magnet’s poles'));
-                }, style: btn() }, '🔄 Flip poles'),
-              h('button', { type: 'button', onClick: function () {
-                  var ms = d.magnets.map(function (m, i) { return i === 0 ? Object.assign({}, m, { angle: (m.angle + Math.PI / 4) % (Math.PI * 2) }) : m; });
-                  upd({ magnets: ms });
-                  announceToSR(__alloT('stem.magnetism.sr_rotated_the_first_magnet_45_degrees_watch_the_who', 'Rotated the first magnet 45 degrees — watch the whole field swing with it'));
-                }, style: btn() }, '↻ Rotate 45°'),
-              h('button', { type: 'button', onClick: function () { upd({ filings: !d.filings }); }, style: btn(d.filings) }, '🧲 Iron filings: ' + (d.filings ? 'on' : 'off')),
-              two ? h('button', { type: 'button', 'aria-pressed': d.fieldVectors ? 'true' : 'false', onClick: function () { upd({ fieldVectors: !d.fieldVectors }); }, style: btn(d.fieldVectors) }, 'Source vectors: ' + (d.fieldVectors ? 'on' : 'off')) : null,
-              h('button', { type: 'button', onClick: function () {
+        var selected = d.fieldSelected;
+        var magnet = d.magnets[selected];
+        var reading = fieldProbeReading(d.compass.x, d.compass.y, d.magnets, 0);
+        var dial = fieldDial(reading), level = dial.level, pin = d.fieldPin;
+        var sources = two && d.fieldVectors ? d.magnets.map(function (item) {
+          return fieldProbeReading(reading.x, reading.y, [item], 0);
+        }) : [];
+        var pinText = '';
+        if (pin) {
+          var then = fieldDial(pin);
+          var relation = dial.value === then.value ? __alloT('stem.magnetism.pin_same', 'Same strength')
+            : reading.magnitude > pin.magnitude ? __alloT('stem.magnetism.pin_stronger', 'Stronger here')
+            : __alloT('stem.magnetism.pin_weaker', 'Weaker here');
+          pinText = __alloFill(__alloT('stem.magnetism.pin_compare', '{change} · Pinned reading {value} · {direction}'),
+            { change: relation, value: then.value, direction: then.direction });
+        }
+        function togglePin() {
+          upd({ fieldPin: pin ? null : {
+            x: reading.x, y: reading.y, magnitude: reading.magnitude, angle: reading.angle,
+            sources: d.magnets.map(function (m) {
+              return { x: m.x, y: m.y, angle: m.angle, polarity: m.polarity, strength: m.strength || 1 };
+            })
+          } });
+        }
+        function adjustMagnet(patch) {
+          upd({ magnets: d.magnets.map(function (m, i) { return i === selected ? Object.assign({}, m, patch) : m; }) });
+        }
+        function setPair(repel) {
+          var sources = [
+            { x: -70, y: 0, angle: 0, polarity: 1, strength: d.magnets[0].strength || 1 },
+            { x: 70, y: 0, angle: repel ? Math.PI : 0, polarity: 1, strength: two ? d.magnets[1].strength || 1 : 1 }
+          ];
+          upd({ magnets: sources, sawAttract: !repel || d.sawAttract, sawRepel: repel || d.sawRepel });
+          announceToSR(repel ? __alloT('stem.magnetism.sr_n_faces_n_the_magnets_repel', 'N faces N — the magnets repel')
+            : __alloT('stem.magnetism.sr_n_faces_s_the_magnets_attract', 'N faces S — the magnets attract'));
+        }
+        function sourceLabel(index) {
+          return __alloFill(__alloT('stem.magnetism.source_name', 'Magnet {number}'), { number: index + 1 });
+        }
+        function nudge(label, glyph, dx, dy) {
+          return h('button', { type: 'button', 'aria-label': label, onClick: function () { moveMagnet(dx, dy); }, style: btn() }, glyph);
+        }
+        return card(__alloT('stem.magnetism.trace_field', 'Trace the invisible field'), h('div', { className: 'mag-field-workbench' },
+          h('div', { className: 'mag-field-left' },
+            h('div', { className: 'mag-field-instrument' },
+              renderFieldSVG(reading, pin, sources),
+              h('div', { id: 'mag-field-reading', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
+                h('div', null, h('span', null, __alloT('stem.magnetism.needle', 'Needle tip')),
+                  h('b', null, h('i', { 'aria-hidden': 'true' }, dial.glyph), ' ', dial.direction)),
+                h('div', null, h('span', null, __alloT('stem.magnetism.relative_strength', 'Relative strength')),
+                  h('b', null, dial.value, ' ',
+                    h('span', { className: 'mag-strength-meter', 'aria-hidden': 'true' },
+                      [0, 1, 2, 3, 4, 5].map(function (bar) { return h('i', { key: bar, className: bar <= level ? 'is-on' : '' }); })))),
+                pin ? h('p', { className: 'mag-field-comparison' }, pinText) : null,
+                sources.length ? h('section', { className: 'mag-field-components', 'aria-label': __alloT('stem.magnetism.show_vectors', 'Source vectors') },
+                  sources.map(function (source, index) {
+                    var part = fieldDial(source);
+                    return h('span', { key: index }, h('strong', null, sourceLabel(index)), part.value + ' · ' + part.direction);
+                  })) : null)),
+            h('p', { id: 'mag-field-hint' }, __alloT('stem.magnetism.field_hint', 'Tap open space to move the compass. Drag a magnet or use the arrows.'))),
+          h('div', { className: 'mag-field-controls' },
+            h('div', { className: 'mag-field-group' },
+              h('div', { className: 'mag-field-row' },
+                h('strong', { id: 'mag-compass-label' }, __alloT('stem.magnetism.move_compass', 'Move compass')),
+                h('button', { type: 'button', className: 'mag-pin-button', 'aria-controls': 'mag-field-reading',
+                    onClick: togglePin, style: btn(!!pin) },
+                  pin ? __alloT('stem.magnetism.clear_pin', 'Clear pin') : __alloT('stem.magnetism.pin_reading', 'Pin reading'))),
+              h('div', { className: 'mag-direction-buttons mag-compass-pad', role: 'group', 'aria-labelledby': 'mag-compass-label',
+                  onKeyDown: function (event) { fieldMoveKeys(event, moveCompass); } },
+                pad('←', -18, 0), pad('↑', 0, -18), pad('↓', 0, 18), pad('→', 18, 0)),
+              h('p', null, pin ? __alloT('stem.magnetism.pin_instruction', 'Move the compass to compare this field with your pinned reading.')
+                : __alloT('stem.magnetism.pin_hint', 'Pin a reading, then move closer to a pole.'))),
+            h('div', { className: 'mag-field-group' },
+              h('div', { className: 'mag-field-row' },
+                h('strong', { id: 'mag-magnet-label' }, __alloT('stem.magnetism.move_magnet', 'Move magnet')),
+                two ? h('div', { className: 'mag-source-choice', role: 'group', 'aria-label': __alloT('stem.magnetism.choose_source', 'Choose a magnet') },
+                  d.magnets.map(function (item, index) {
+                    return h('button', { key: index, type: 'button', 'aria-pressed': index === selected, style: btn(index === selected),
+                        'aria-label': sourceLabel(index), onClick: function () { upd({ fieldSelected: index }); } },
+                      String(index + 1));
+                  })) : null),
+              h('div', { className: 'mag-direction-buttons', role: 'group', 'aria-labelledby': 'mag-magnet-label',
+                  onKeyDown: function (event) { fieldMoveKeys(event, moveMagnet); } },
+                nudge(__alloT('stem.magnetism.a11y_move_selected_magnet_left', 'Move selected magnet left'), '←', -18, 0),
+                nudge(__alloT('stem.magnetism.a11y_move_selected_magnet_up', 'Move selected magnet up'), '↑', 0, -18),
+                nudge(__alloT('stem.magnetism.a11y_move_selected_magnet_down', 'Move selected magnet down'), '↓', 0, 18),
+                nudge(__alloT('stem.magnetism.a11y_move_selected_magnet_right', 'Move selected magnet right'), '→', 18, 0)),
+              h('div', { className: 'mag-field-pair' },
+                h('button', { type: 'button', onClick: function () {
+                    adjustMagnet({ polarity: -magnet.polarity });
+                    announceToSR(__alloFill(__alloT('stem.magnetism.flipped_source', 'Flipped the poles of magnet {number}.'), { number: selected + 1 }));
+                  }, style: btn() }, __alloT('stem.magnetism.flip_poles', 'Flip poles')),
+                h('button', { type: 'button', onClick: function () {
+                    adjustMagnet({ angle: (magnet.angle + Math.PI / 4) % (Math.PI * 2) });
+                    announceToSR(__alloFill(__alloT('stem.magnetism.rotated_source', 'Rotated magnet {number} by 45 degrees.'), { number: selected + 1 }));
+                  }, style: btn() }, __alloT('stem.magnetism.rotate_button', 'Rotate 45°'))),
+              slider(selected === 0 ? __alloT('stem.magnetism.first_strength', 'First magnet strength') : __alloT('stem.magnetism.second_strength', 'Second magnet strength'),
+                magnet.strength || 1, 0.5, 3, 0.5, function (strength) { adjustMagnet({ strength: strength }); })),
+            h('div', { className: 'mag-field-pair' },
+              h('button', { type: 'button', id: 'mag-add-source', style: btn(), onClick: function () {
                   if (two) { upd({ magnets: [d.magnets[0]], fieldSelected: 0 }); return; }
-                  // add a 2nd magnet on the right, opposite orientation (attract)
-                  upd({ magnets: [Object.assign({}, d.magnets[0], { x: -70 }), { x: 70, y: 0, angle: 0, polarity: 1 }], sawAttract: true });
-                  announceToSR(__alloT('stem.magnetism.sr_added_a_second_magnet', 'Added a second magnet'));
-                }, style: btn() }, two ? '➖ One magnet' : '➕ Add magnet')
-            )
-          )),
-          fieldMode === '2d' && two ? card('Attract or repel?', h('div', null,
-            h('p', { style: { color: SOFT, fontSize: 13, margin: '0 0 10px', lineHeight: 1.5 } }, 'The facing ends decide everything. Opposite poles pull together; like poles push apart — you can see it in how the field lines connect or refuse to.'),
-            h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-              h('button', { type: 'button', onClick: function () {
-                  upd({ magnets: [{ x: -70, y: 0, angle: 0, polarity: 1 }, { x: 70, y: 0, angle: 0, polarity: 1 }], sawAttract: true });
-                  announceToSR(__alloT('stem.magnetism.sr_n_faces_s_the_magnets_attract', 'N faces S — the magnets attract'));
-                }, style: btn() }, '🧲 Set up ATTRACT (N–S)'),
-              h('button', { type: 'button', onClick: function () {
-                  upd({ magnets: [{ x: -70, y: 0, angle: 0, polarity: 1 }, { x: 70, y: 0, angle: Math.PI, polarity: 1 }], sawRepel: true });
-                  announceToSR(__alloT('stem.magnetism.sr_n_faces_n_the_magnets_repel', 'N faces N — the magnets repel'));
-                }, style: btn() }, '💥 Set up REPEL (N–N)')),
-            (d.sawAttract && d.sawRepel) ? h('p', { style: { color: '#34d399', fontSize: 12, marginTop: 8 } }, '✓ You have now seen both — notice the lines bridge across for attract, and bulge apart for repel.') : null
-          ), '#3b82f6') : null,
+                  setPair(false);
+                } }, two ? __alloT('stem.magnetism.one_magnet', 'One magnet') : __alloT('stem.magnetism.add_magnet', '+ Add magnet')),
+              h('button', { type: 'button', 'aria-pressed': d.filings, onClick: function () { upd({ filings: !d.filings }); }, style: btn(d.filings) },
+                __alloT('stem.magnetism.iron_filings', 'Iron filings'))),
+            two ? h('div', { className: 'mag-pair-setups' },
+              h('strong', null, __alloT('stem.magnetism.compare_poles', 'Compare poles')),
+              h('div', { className: 'mag-field-pair' },
+                h('button', { type: 'button', onClick: function () { setPair(false); }, style: btn() }, __alloT('stem.magnetism.attract', 'Attract N–S')),
+                h('button', { type: 'button', onClick: function () { setPair(true); }, style: btn() }, __alloT('stem.magnetism.repel', 'Repel N–N'))),
+              h('button', { type: 'button', 'aria-pressed': d.fieldVectors, onClick: function () { upd({ fieldVectors: !d.fieldVectors }); }, style: btn(d.fieldVectors) },
+                __alloT('stem.magnetism.show_vectors', 'Source vectors')),
+              d.sawAttract && d.sawRepel ? h('p', null, __alloT('stem.magnetism.pair_hint', 'Watch the lines bridge opposite poles and bend away from like poles.')) : null) : null),
+          h('details', { className: 'mag-field-key' },
+            h('summary', null, __alloT('stem.magnetism.field_key', 'How to read the field')),
+            h('p', null, __alloT('stem.magnetism.field_line_hint', 'Field lines run from north (N/red) to south (S/blue) outside a magnet. The red needle tip follows the field. Notice how the lines crowd together near a pole as the field gets stronger.')),
+            poleLegend(__alloT('stem.magnetism.north_key', 'North pole · one stripe'), __alloT('stem.magnetism.south_key', 'South pole · two stripes')),
+            h('div', { className: 'mag-legend', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_field_visual_legend', 'Field visual legend') },
+              h('span', null, __alloT('stem.magnetism.field_arrows', 'Gold arrows show the direction of the field.')),
+              d.filings ? h('span', null, __alloT('stem.magnetism.grains', 'The short grains align like tiny compasses.')) : null),
+            h('p', null, __alloT('stem.magnetism.field_units', 'Strength uses the same relative units as the measurement lab. The bars show changes on a logarithmic scale.')),
+            two ? h('p', null, __alloT('stem.magnetism.field_superposition', 'Superposition at the compass means the two fields add as vectors. With Source vectors on, blue shows magnet 1, violet shows magnet 2, and gold shows their sum. Equal and opposite fields cancel.')) : null)));
+      }
+
+      function fieldTab() {
+        var fieldMode = ['2d', '3d', 'map', 'hunt'].indexOf(d.fieldView) >= 0 ? d.fieldView : '2d';
+        return h('div', { className: 'mag-field-station' },
+          h('div', { className: 'mag-mode-rail', onFocusCapture: revealFocusedMode, role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_field_explorer_dimension', 'Field Explorer dimension'), style: { display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 } },
+            h('button', { type: 'button', 'aria-pressed': fieldMode === '2d' ? 'true' : 'false', onClick: function () { upd({ fieldView: '2d' }); announceToSR(__alloT('stem.magnetism.sr_two_dimensional_field_explorer_selected', 'Two-dimensional field explorer selected.')); }, style: btn(fieldMode === '2d') }, h('span', { className: 'mag-mode-full' }, __alloT('stem.magnetism.field_mode', '2D field explorer')), h('span', { className: 'mag-mode-short' }, __alloT('stem.magnetism.field_mode_short', '2D'))),
+            h('button', { type: 'button', 'aria-pressed': fieldMode === '3d' ? 'true' : 'false', onClick: function () { if (fieldMode === '3d') return; upd({ fieldView: '3d', field3dStatus: 'loading', field3dUsed: true }); announceToSR(__alloT('stem.magnetism.sr_three_dimensional_field_studio_selected', 'Three-dimensional field studio selected.')); }, style: btn(fieldMode === '3d') }, h('span', { className: 'mag-mode-full' }, __alloT('stem.magnetism.studio_mode', '3D field studio')), h('span', { className: 'mag-mode-short' }, __alloT('stem.magnetism.studio_mode_short', '3D'))),
+            h('button', { type: 'button', 'aria-pressed': fieldMode === 'map' ? 'true' : 'false', onClick: function () { upd({ fieldView: 'map', fieldMapUsed: true }); announceToSR(__alloT('stem.magnetism.sr_quantitative_hall_probe_field_mapping_lab_selecte', 'Quantitative Hall-probe field mapping lab selected.')); }, style: btn(fieldMode === 'map') }, h('span', { className: 'mag-mode-full' }, __alloT('stem.magnetism.map_mode', 'Measurement lab')), h('span', { className: 'mag-mode-short' }, __alloT('stem.magnetism.map_mode_short', 'Measure'))),
+            h('button', { type: 'button', 'aria-pressed': fieldMode === 'hunt' ? 'true' : 'false', onClick: function () { upd({ fieldView: 'hunt', fieldHuntUsed: true }); announceToSR(__alloT('stem.magnetism.sr_magnetometer_hunt_inverse_investigation_selected', 'Magnetometer Hunt inverse investigation selected.')); }, style: btn(fieldMode === 'hunt') }, h('span', { className: 'mag-mode-full' }, __alloT('stem.magnetism.hunt_mode', 'Magnetometer Hunt')), h('span', { className: 'mag-mode-short' }, __alloT('stem.magnetism.hunt_mode_short', 'Hunt')))),
+          fieldMode === 'hunt' ? fieldHuntCard() : fieldMode === '3d' ? field3DCard() : fieldMode === 'map' ? fieldMapperCard() : fieldWorkbench(),
+          fieldMode === '2d' && (d.magLastChange === 'magnets' || d.magLastChange === 'compass') ? labToolbar('signal') : null,
           fieldMode === '2d' ? forceBenchCard() : null,
           disclosure('The field explorer, 3D studio, and Hall-probe lab share ideal dipole physics. Field lines show topology rather than exact laboratory calibration. The mapper preserves vector superposition and the far-field B ∝ 1/r³ relationship; its relative field-unit scale, deterministic uncertainty, point-dipole source, and near-body limitations are stated inside the investigation.')
         );
@@ -7058,7 +7918,7 @@
             try { var themeBackground = window.getComputedStyle(cv).getPropertyValue('--allo-stem-instrument').trim(); if (themeBackground) backgroundColor.setStyle(themeBackground); } catch (themeError) {}
             scene.background = backgroundColor; scene.fog = new THREE.FogExp2(backgroundColor.getHex(), 0.032);
             magApplyEnvironment(THREE, renderer, scene);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.setPixelRatio(_magClampedDpr()); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
             var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 70); camera.position.set(7.5, 4.8, 7.2);
             var controls = new THREE.OrbitControls(camera, cv); controls.enableDamping = false; controls.minDistance = 5; controls.maxDistance = 20; controls.target.set(0, 0, 0);
             scene.add(new THREE.HemisphereLight(0xdbeafe, 0x172554, 1.2));
@@ -7170,11 +8030,18 @@
                 var direction = state.currentDir * state.windingDir > 0 ? 1 : -1;
                 [-1, 1].forEach(function (side) {
                   var isNorth = side === direction;
-                  var pole = new THREE.Mesh(new THREE.CylinderGeometry(state.radius * 0.46, state.radius * 0.46, 0.055, 28), new THREE.MeshBasicMaterial({ color: isNorth ? 0xef4444 : 0x3b82f6, transparent: true, opacity: 0.72 }));
+                  var poleColor = isNorth ? 0xef4444 : 0x3b82f6;
+                  var poleMat = (typeof THREE.MeshStandardMaterial === 'function')
+                    ? new THREE.MeshStandardMaterial({ color: poleColor, emissive: poleColor, emissiveIntensity: 0.35, roughness: 0.32, metalness: 0.3, transparent: true, opacity: 0.82 })
+                    : new THREE.MeshBasicMaterial({ color: poleColor, transparent: true, opacity: 0.72 });
+                  var pole = new THREE.Mesh(new THREE.CylinderGeometry(state.radius * 0.46, state.radius * 0.46, 0.055, 28), poleMat);
                   pole.rotation.z = Math.PI / 2; pole.position.x = side * state.length * 0.57; dynamicGroup.add(pole);
                   var ringRadii = isNorth ? [0.34] : [0.25, 0.42];
                   ringRadii.forEach(function (radiusScale) {
-                    var ring = new THREE.Mesh(new THREE.TorusGeometry(state.radius * radiusScale, Math.max(0.018, state.radius * 0.025), 7, 30), new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.94 }));
+                    var ringMat = (typeof THREE.MeshStandardMaterial === 'function')
+                      ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.2, transparent: true, opacity: 0.94 })
+                      : new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.94 });
+                    var ring = new THREE.Mesh(new THREE.TorusGeometry(state.radius * radiusScale, Math.max(0.018, state.radius * 0.025), 7, 30), ringMat);
                     ring.rotation.y = Math.PI / 2;
                     ring.position.x = side * state.length * 0.585;
                     dynamicGroup.add(ring);
@@ -7288,7 +8155,10 @@
             }
             function buildProbe(state) {
               var origin = new THREE.Vector3(state.probe.x, state.probe.y, state.probe.z);
-              var sphere = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 12), new THREE.MeshBasicMaterial({ color: 0xfbbf24 })); sphere.position.copy(origin); dynamicGroup.add(sphere);
+              var probeMat = (typeof THREE.MeshStandardMaterial === 'function')
+                ? new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.52, roughness: 0.26, metalness: 0.35 })
+                : new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+              var sphere = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 12), probeMat); sphere.position.copy(origin); dynamicGroup.add(sphere);
               var field = solenoidFieldAt3D(origin.x, origin.y, origin.z, state); addArrow(origin, field, 0xfbbf24, Math.min(1.7, 0.55 + Math.log10(1 + Math.hypot(field.x, field.y, field.z)) * 0.5), 1);
             }
             var electroShaderMats = [], electroFlowRaf = null, electroFlowTime = 0, electroFlowLast = null;
@@ -7579,9 +8449,9 @@
                 upd({ windingDir: -d.windingDir, coilTouched: true, directionSeen: true });
                 announceToSR(__alloT('stem.magnetism.sr_coil_winding_reversed_electromagnet_poles_swapped', 'Coil winding reversed. Electromagnet poles swapped.'));
               }, style: btn(d.windingDir < 0) }, '↻ Reverse winding')),
-            h('label', { style: { display: 'flex', alignItems: 'center', gap: 8, color: TEXT, fontSize: 13, margin: '6px 0 10px', cursor: 'pointer' } },
-              h('input', { type: 'checkbox', checked: !!d.core, onChange: function () { upd({ core: !d.core, coilTouched: true }); } }),
-              'Slide in a soft-iron core'))),
+            h('label', { style: { display: 'flex', alignItems: 'center', gap: 8, color: TEXT, fontSize: 14, minHeight: 44, margin: '6px 0 10px', cursor: 'pointer' } },
+              h('input', { type: 'checkbox', 'aria-labelledby': 'mag-core-label', checked: !!d.core, onChange: function () { upd({ core: !d.core, coilTouched: true }); } }),
+              h('span', { id: 'mag-core-label' }, 'Slide in a soft-iron core')))),
             h('div', { className: 'mag-observe' },
               h('span', { 'aria-hidden': 'true' }, '🧪'),
               h('span', null, h('b', null, 'Run a fair test: '), 'lock setup A, change exactly one control, then use the live B comparison to decide what caused the result. Try doubling turns; start a new A and double current next.')),
@@ -8435,7 +9305,7 @@
             try { var themeBackground = window.getComputedStyle(cv).getPropertyValue('--allo-stem-instrument').trim(); if (themeBackground) backgroundColor.setStyle(themeBackground); } catch (themeError) {}
             scene.background = backgroundColor; scene.fog = new THREE.FogExp2(backgroundColor.getHex(), 0.028);
             magApplyEnvironment(THREE, renderer, scene);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.setPixelRatio(_magClampedDpr()); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
             var camera = new THREE.PerspectiveCamera(44, 1, 0.1, 70); camera.position.set(7.8, 5.8, 8.5);
             var controls = new THREE.OrbitControls(camera, cv); controls.enableDamping = false; controls.minDistance = 5; controls.maxDistance = 20; controls.target.set(0, 0, 0);
             scene.add(new THREE.HemisphereLight(0xdbeafe, 0x172554, 1.25));
@@ -8624,7 +9494,10 @@
               particleGroup.add(particleGlow);
               var ringCount = state.chargeSign > 0 ? 1 : 2;
               for (var ringIndex = 0; ringIndex < ringCount; ringIndex++) {
-                var ring = new THREE.Mesh(new THREE.TorusGeometry(0.25 + ringIndex * 0.08, 0.025, 7, 24), new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.92 })); ring.rotation.x = Math.PI / 2; particleGroup.add(ring);
+                var pRingMat = (typeof THREE.MeshStandardMaterial === 'function')
+                  ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.2, transparent: true, opacity: 0.92 })
+                  : new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.92 });
+                var ring = new THREE.Mesh(new THREE.TorusGeometry(0.25 + ringIndex * 0.08, 0.025, 7, 24), pRingMat); ring.rotation.x = Math.PI / 2; particleGroup.add(ring);
               }
               velocityArrow = addArrow(dynamicGroup, new THREE.Vector3(), new THREE.Vector3(1, 0, 0), 0xfbbf24, 0.9, 1);
               forceArrow = addArrow(dynamicGroup, new THREE.Vector3(), new THREE.Vector3(0, 0, 1), 0x34d399, 0.75, 1);
@@ -9237,7 +10110,7 @@
             try { var themeBackground = window.getComputedStyle(cv).getPropertyValue('--allo-stem-instrument').trim(); if (themeBackground) backgroundColor.setStyle(themeBackground); } catch (themeError) {}
             scene.background = backgroundColor; scene.fog = new THREE.FogExp2(backgroundColor.getHex(), 0.026);
             magApplyEnvironment(THREE, renderer, scene);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.setPixelRatio(_magClampedDpr()); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
             var camera = new THREE.PerspectiveCamera(44, 1, 0.1, 70); camera.position.set(8.2, 5.4, 8.6);
             var controls = new THREE.OrbitControls(camera, cv); controls.enableDamping = false; controls.minDistance = 5.5; controls.maxDistance = 20; controls.target.set(0, 0, 0);
             scene.add(new THREE.HemisphereLight(0xdbeafe, 0x172554, 1.2));
@@ -9289,7 +10162,10 @@
             function addPoleMark(x, isNorth) {
               var radii = isNorth ? [0.42] : [0.28, 0.55];
               radii.forEach(function (radius) {
-                var ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.045, 8, 32), new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.95 }));
+                var mRingMat = (typeof THREE.MeshStandardMaterial === 'function')
+                  ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.32, roughness: 0.26, metalness: 0.22, transparent: true, opacity: 0.95 })
+                  : new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.95 });
+                var ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.045, 8, 32), mRingMat);
                 ring.rotation.y = Math.PI / 2; ring.position.set(x, 0, 0); dynamicGroup.add(ring);
               });
             }
@@ -9822,7 +10698,7 @@
             scene.background = backgroundColor;
             magApplyEnvironment(THREE, renderer, scene);
             scene.fog = new THREE.FogExp2(backgroundColor.getHex(), 0.032);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+            renderer.setPixelRatio(_magClampedDpr());
             if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
             var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 70);
             camera.position.set(7.5, 4.8, 7.2);
@@ -9921,7 +10797,9 @@
               north.castShadow = true; south.castShadow = true;
               magnetGroup.add(north); magnetGroup.add(south);
               var northSide = magnet.polarity < 0 ? -1 : 1;
-              var stripeMaterial = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.94 });
+              var stripeMaterial = (typeof THREE.MeshStandardMaterial === 'function')
+                ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.32, roughness: 0.25, metalness: 0.15, transparent: true, opacity: 0.94 })
+                : new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.94 });
               [northSide * 0.82, -northSide * 0.72, -northSide * 0.90].forEach(function (x, stripeIndex) {
                 var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.69, 0.69), stripeMaterial);
                 stripe.position.x = x;
@@ -10771,6 +11649,7 @@
               h('span', null, h('b', null, d.eddySlit ? 'Broken loop: ' : 'Closed loop: '),
                 d.eddySlit ? 'the longitudinal slit prevents a strong circulating current, so most magnetic braking disappears even though the material still conducts.' : 'the moving field drives eddy currents around the wall. Their field opposes the change, and thicker, better-conducting walls strengthen the braking.')),
             d.tubeDone ? h('p', { style: { color: SOFT, fontSize: 12.5, margin: 0, lineHeight: 1.5 } }, h('b', { style: { color: TEXT } }, 'Engineering connection: '), 'contact-free brakes in trains, rides, and exercise machines tune conductivity, geometry, speed, and field strength to control the opposing force.') : null),
+          h(MagnetismEddyDropCanvas, { React: React, isDark: !!(ctx && ctx.isDark), isContrast: !!(ctx && ctx.isContrast), reducedMotion: !!(_motionPreference.current && _motionPreference.current.reduced) }),
           disclosure('The plate bench is a low-speed relative model: induced current scales with vB and magnetic drag with vB². Its stopping-distance and heat-share values support controlled comparisons, not equipment design. Tube timings are schematic; real behavior also depends on magnet size, gap, temperature, geometry, and material frequency response.')
         ), '#f97316');
       }
@@ -11801,7 +12680,7 @@
             try { var themeBackground = window.getComputedStyle(cv).getPropertyValue('--allo-stem-instrument').trim(); if (themeBackground) backgroundColor.setStyle(themeBackground); } catch (themeError) {}
             scene.background = backgroundColor; scene.fog = new THREE.FogExp2(backgroundColor.getHex(), 0.018);
             magApplyEnvironment(THREE, renderer, scene);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.setPixelRatio(_magClampedDpr()); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
             var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80); camera.position.set(9.5, 6.5, 10.5);
             var controls = new THREE.OrbitControls(camera, cv); controls.enableDamping = false; controls.minDistance = 5; controls.maxDistance = 24; controls.target.set(0, 0, 0);
             scene.add(new THREE.HemisphereLight(0xdbeafe, 0x020617, 1.2));
@@ -11864,7 +12743,10 @@
             }
             function buildScene(state) {
               clearDynamic();
-              var sun = new THREE.Mesh(new THREE.SphereGeometry(0.58, 24, 16), new THREE.MeshBasicMaterial({ color: 0xfbbf24 })); sun.position.set(-8.4, 4.1, -2.8); dynamicGroup.add(sun);
+              var sunMat = (typeof THREE.MeshStandardMaterial === 'function')
+                ? new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 1.15, roughness: 0.35, metalness: 0.05 })
+                : new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+              var sun = new THREE.Mesh(new THREE.SphereGeometry(0.58, 24, 16), sunMat); sun.position.set(-8.4, 4.1, -2.8); dynamicGroup.add(sun);
               var sunHalo = new THREE.Mesh(new THREE.SphereGeometry(0.82, 20, 14), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.16 })); sunHalo.position.copy(sun.position); dynamicGroup.add(sunHalo);
               // Two more additive corona shells. Under bloom the sun stops
               // being a flat yellow disc and reads as the scene's light source,
@@ -11888,8 +12770,11 @@
               addLine(dynamicGroup, [new THREE.Vector3(0, -1.55, 0), new THREE.Vector3(0, 1.55, 0)], 0x94a3b8, 0.7, true);
               var dipoleGroup = new THREE.Group(); dipoleGroup.rotation.z = state.dipoleTilt * Math.PI / 180; dynamicGroup.add(dipoleGroup);
               addLine(dipoleGroup, [new THREE.Vector3(0, -1.65, 0), new THREE.Vector3(0, 1.65, 0)], 0xfb7185, 0.95, false);
-              [1.14].forEach(function (yy) { var northRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 7, 24), new THREE.MeshBasicMaterial({ color: 0xf8fafc })); northRing.rotation.x = Math.PI / 2; northRing.position.y = yy; dipoleGroup.add(northRing); });
-              [-1.10, -1.22].forEach(function (yy) { var southRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 7, 24), new THREE.MeshBasicMaterial({ color: 0xf8fafc })); southRing.rotation.x = Math.PI / 2; southRing.position.y = yy; dipoleGroup.add(southRing); });
+              var dipoleRingMat = (typeof THREE.MeshStandardMaterial === 'function')
+                ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.42, roughness: 0.25, metalness: 0.2 })
+                : new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+              [1.14].forEach(function (yy) { var northRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 7, 24), dipoleRingMat); northRing.rotation.x = Math.PI / 2; northRing.position.y = yy; dipoleGroup.add(northRing); });
+              [-1.10, -1.22].forEach(function (yy) { var southRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 7, 24), dipoleRingMat); southRing.rotation.x = Math.PI / 2; southRing.position.y = yy; dipoleGroup.add(southRing); });
               if (state.fieldLines) {
                 [1.45, 1.9, 2.5, 3.2, 4.0].forEach(function (shell) {
                   [0, Math.PI / 2].forEach(function (phi) {
@@ -11911,7 +12796,11 @@
                 for (var p = 0; p < 16; p++) {
                   var angle = p / 16 * Math.PI * 2;
                   var orbitRadius = p % 2 ? 2.3 : 1.65;
-                  var particle = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: p % 2 ? 0xf472b6 : 0xa78bfa })); particle.position.set(orbitRadius * Math.cos(angle), 0, orbitRadius * Math.sin(angle)); dipoleGroup.add(particle);
+                  var pCol = p % 2 ? 0xf472b6 : 0xa78bfa;
+                  var pMat = (typeof THREE.MeshStandardMaterial === 'function')
+                    ? new THREE.MeshStandardMaterial({ color: pCol, emissive: pCol, emissiveIntensity: 0.72, roughness: 0.28, metalness: 0.15 })
+                    : new THREE.MeshBasicMaterial({ color: pCol });
+                  var particle = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), pMat); particle.position.set(orbitRadius * Math.cos(angle), 0, orbitRadius * Math.sin(angle)); dipoleGroup.add(particle);
                   animatedParticles.push({ mesh: particle, radius: orbitRadius, baseAngle: angle, speed: p % 2 ? 0.28 : 0.43 });
                 }
                 // ── Auroral ovals ────────────────────────────────────────
@@ -12543,8 +13432,8 @@
       // ── shared UI atoms ───────────────────────────────────────────────
       function poleLegend(northLabel, southLabel) {
         return h('div', { className: 'mag-pole-key', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_magnetic_pole_key', 'Magnetic pole key') },
-          h('span', null, h('i', { className: 'mag-pole-chip', 'aria-hidden': 'true', style: { background: ACTIVE } }, 'N'), northLabel || 'North pole'),
-          h('span', null, h('i', { className: 'mag-pole-chip', 'aria-hidden': 'true', style: { background: '#1d4ed8' } }, 'S'), southLabel || 'South pole'));
+          h('span', null, h('i', { className: 'mag-pole-chip', 'aria-hidden': 'true', style: { background: magCvdSafe ? '#D55E00' : ACTIVE, border: magCvdSafe ? '1.5px solid #ffffff' : undefined } }, magCvdSafe ? '\u25B2N' : 'N'), northLabel || 'North pole'),
+          h('span', null, h('i', { className: 'mag-pole-chip', 'aria-hidden': 'true', style: { background: magCvdSafe ? '#0072B2' : '#1d4ed8', border: magCvdSafe ? '1.5px dashed #ffffff' : undefined } }, magCvdSafe ? '\u25BCS' : 'S'), southLabel || 'South pole'));
       }
       function sceneTextAlternative(id, text) {
         return h('div', null,
@@ -12635,17 +13524,44 @@
         })[d.tab] || 'interactive teaching model';
       }
 
+      function visibleStationControl(id) {
+        var picker = document.querySelector('.mag-root .mag-station-picker select');
+        if (picker && picker.getClientRects().length) return picker;
+        return document.getElementById('mag-tab-' + id);
+      }
+
+      function labFocusAfter(id, selector) {
+        if (typeof document === 'undefined') return;
+        window.setTimeout(function () {
+          var target = document.getElementById(id);
+          if (target && selector) target = target.querySelector(selector) || target;
+          if (!target || target.closest('[hidden]')) return;
+          if (typeof target.focus === 'function') target.focus({ preventScroll: true });
+          if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }, 0);
+      }
+
+      function closeLabSupport(menuOnly) {
+        if (menuOnly) upd({ labShellMenuOpen: false });
+        else upd({ labShellPanel: '', labShellMenuOpen: false });
+        labFocusAfter(!menuOnly && d.labShellOrigin === 'evidence' ? 'mag-evidence-button' : 'mag-shell-menu-button');
+      }
+
+      function onLabEscape(event) {
+        if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
+            event.nativeEvent && event.nativeEvent.isComposing || event.target.tagName === 'SELECT') return;
+        if (!d.labShellMenuOpen && !d.labShellPanel) return;
+        event.preventDefault();
+        event.stopPropagation();
+        closeLabSupport(!!d.labShellMenuOpen);
+      }
+
       function shellPanelFrame(panel, label, icon, children, accent) {
         var active = d.labShellPanel === panel;
         var content = active ? (typeof children === 'function' ? children() : children) : null;
         function closePanel() {
-          upd({ labShellPanel: '', labShellMenuOpen: false });
-          announceToSR(label + ' panel closed. The active experiment is ready.');
-          if (typeof document !== 'undefined') window.setTimeout(function () {
-            var trigger = document.getElementById('mag-shell-menu-button');
-            if (trigger && typeof trigger.scrollIntoView === 'function') trigger.scrollIntoView({ block: 'nearest' });
-            if (trigger && typeof trigger.focus === 'function') trigger.focus();
-          }, 0);
+          closeLabSupport(false);
+          announceToSR(__alloFill(__alloT('stem.magnetism.panel_closed', '{label} closed.'), { label: label }));
         }
         return h('section', {
           id: 'mag-shell-panel-' + panel,
@@ -12662,112 +13578,11 @@
           content);
       }
 
-      function adaptiveLabShell() {
-        var passport = stationPassportState(d, d.tab);
+      function stationOverview() {
         var story = magneticStoryState(d, d.tab);
         var expedition = journeyExpeditionState(d);
-        var studio = evidenceStudioState(d, d.tab);
-        var station = passport.activeStation;
-        var guide = STATION_GUIDES[d.tab] || STATION_GUIDES.field;
-        if (d.tab === 'field' && d.fieldView === 'hunt') {
-          guide = { phase: 'Infer a hidden source', icon: '🧭', goal: 'Use well-spread vector readings to infer an unseen dipole.' };
-        }
-        var nextQuest = station.nextQuest || expedition.nextQuest;
-        var menuOpen = !!d.labShellMenuOpen;
-        var evidenceAvailable = d.tab !== 'quiz';
-        var menuItems = [
-          { id: 'overview', icon: '✦', label: 'Story', detail: 'Learning arc', hidden: !!d.labFocus },
-          { id: 'mission', icon: '🎯', label: 'Mission', detail: 'Design target', hidden: !!d.labFocus },
-          { id: 'guide', icon: '🧭', label: 'Guide', detail: 'Predict, test, explain', hidden: !!d.labFocus },
-          { id: 'evidence', icon: '📓', label: 'Evidence', detail: studio.statusLabel, hidden: !evidenceAvailable },
-          { id: 'journey', icon: '🗺️', label: 'Journey', detail: expedition.doneCount + '/' + expedition.total + ' complete', hidden: !!d.labFocus },
-          { id: 'notes', icon: '💡', label: 'Field notes', detail: 'Connect the idea' },
-          { id: 'coach', icon: '💬', label: 'Question lab', detail: 'Ask and investigate', hidden: !evidenceAvailable },
-          { id: 'settings', icon: '⚙️', label: 'Lab settings', detail: d.learningMode === 'challenge' ? 'Challenge mode' : 'Guided mode' }
-        ].filter(function (item) { return !item.hidden; });
-
-        function focusPanel(panel) {
-          if (typeof document === 'undefined') return;
-          window.setTimeout(function () {
-            var target = document.getElementById('mag-shell-panel-' + panel);
-            if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'start', behavior: _motionPreference.current.reduced ? 'auto' : 'smooth' });
-            var close = target && target.querySelector('button');
-            if (close && typeof close.focus === 'function') close.focus();
-          }, 0);
-        }
-
-        function selectPanel(panel, label) {
-          var closing = d.labShellPanel === panel;
-          var patch = { labShellPanel: closing ? '' : panel, labShellMenuOpen: false };
-          if (!closing && panel === 'evidence') patch.notebookOpen = true;
-          upd(patch);
-          announceToSR(closing ? label + ' panel closed.' : label + ' panel opened.');
-          if (!closing) focusPanel(panel);
-        }
-
-        function openQuest(quest) {
-          if (!quest) {
-            selectPanel(evidenceAvailable ? 'evidence' : 'notes', evidenceAvailable ? 'Evidence Studio' : 'Field notes');
-            return;
-          }
-          var patch = { tab: quest.tab, labShellPanel: '', labShellMenuOpen: false };
-          if (quest.id === 'mag_lorentz') patch.motorMode = 'particle';
-          if (quest.id === 'mag_analyzer') patch.motorMode = 'analyzer';
-          if (quest.id === 'mag_motor' || quest.id === 'mag_motor_direction') patch.motorMode = 'forces';
-          if (quest.id === 'mag_induce') patch.induceMode = 'hand';
-          if (quest.id === 'mag_generator_phase') patch.induceMode = 'coil';
-          if (quest.tab === 'earth') patch.earthSeen = true;
-          upd(patch);
-          announceToSR(__alloFill(__alloT('stem.magnetism.sr_next_evidence_opened', 'Next evidence opened: {value1}.'), { value1: quest.label }));
-          if (typeof document !== 'undefined') window.setTimeout(function () {
-            var panel = document.getElementById('mag-panel-' + quest.tab);
-            if (panel && typeof panel.scrollIntoView === 'function') panel.scrollIntoView({ block: 'start', behavior: _motionPreference.current.reduced ? 'auto' : 'smooth' });
-          }, 0);
-        }
-
-        function toggleMenu() {
-          upd({ labShellMenuOpen: !menuOpen });
-          announceToSR(!menuOpen ? 'Lab menu opened.' : 'Lab menu closed.');
-        }
-
-        return h('header', {
-          className: 'mag-adaptive-shell',
-          'data-magnetism-adaptive-shell': 'true',
-          'data-panel': d.labShellPanel || 'experiment',
-          'data-menu-open': menuOpen ? 'true' : 'false',
-          style: { '--mag-shell-tone': station.chapter.accent, '--mag-shell-ink': ({ '#38bdf8': '#075985', '#f43f5e': '#9f1239', '#fbbf24': '#92400e', '#a78bfa': '#5b21b6', '#34d399': '#065f46' })[station.chapter.accent], '--mag-shell-ink-dark': ({ '#f43f5e': '#fda4af', '#a78bfa': '#c4b5fd' })[station.chapter.accent] }
-        },
-          h('div', { className: 'mag-shell-main' },
-            h('span', { className: 'mag-shell-emblem', 'aria-hidden': 'true' },
-              h('svg', { viewBox: '0 0 64 64', focusable: 'false' },
-                h('path', { className: 'mag-shell-orbit orbit-a', d: 'M13 32c7-20 31-20 38 0-7 20-31 20-38 0Z' }),
-                h('path', { className: 'mag-shell-orbit orbit-b', d: 'M32 13c20 7 20 31 0 38-20-7-20-31 0-38Z' }),
-                h('rect', { className: 'mag-shell-pole n', x: 21, y: 24, width: 12, height: 16, rx: 3 }),
-                h('rect', { className: 'mag-shell-pole s', x: 32, y: 24, width: 12, height: 16, rx: 3 }),
-                h('circle', { className: 'mag-shell-spark', cx: 51, cy: 32, r: 2.2 }))),
-            h('div', { className: 'mag-shell-copy' },
-              h('span', { className: 'mag-subject-badge' }, __alloT('stem.magnetism.badge_subject', 'Physics · Electromagnetism & Fields')),
-              h('small', null, 'Magnetism & Electromagnetism Lab · Chapter ' + story.chapterNumber + '/' + story.chapterCount),
-              h('h2', { id: 'mag-shell-title' }, station.icon + ' ' + station.label),
-              h('p', null, h('b', null, guide.phase + '. '), guide.goal)),
-            h('div', { className: 'mag-shell-status', role: 'group', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_progress_of_station_milestones_of_journey_milestones', '{label} progress: {doneCount} of {total} station milestones; {doneCount2} of {total2} journey milestones complete.'), { label: station.label, doneCount: station.doneCount, total: station.total, doneCount2: expedition.doneCount, total2: expedition.total }) },
-              h('div', { className: 'mag-shell-status-head' },
-                h('span', null, station.complete ? 'Station evidence complete' : station.doneCount ? 'Evidence in progress' : 'Ready to investigate'),
-                h('b', null, station.doneCount + '/' + station.total)),
-              h('progress', { value: station.doneCount, max: station.total || 1, 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_evidence_progress', '{label} evidence progress'), { label: station.label }) }),
-              h('small', null, 'Expedition ' + expedition.doneCount + '/' + expedition.total + ' · ' + activeModelLabel()))),
-          h('div', { className: 'mag-shell-actions', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_primary_lab_actions', 'Primary lab actions') },
-            h('button', { type: 'button', className: 'mag-shell-next', onClick: function () { openQuest(nextQuest); }, style: btn(true) },
-              h('span', { 'aria-hidden': 'true' }, nextQuest ? nextQuest.icon : '✓'),
-              h('span', null, h('small', null, nextQuest ? 'Next evidence' : 'Journey complete'), h('b', null, nextQuest ? nextQuest.label : (evidenceAvailable ? 'Review your evidence' : 'Review field notes')))),
-            h('button', { type: 'button', className: 'mag-shell-evidence', 'aria-pressed': d.labShellPanel === (evidenceAvailable ? 'evidence' : 'notes') ? 'true' : 'false',
-                onClick: function () { selectPanel(evidenceAvailable ? 'evidence' : 'notes', evidenceAvailable ? 'Evidence Studio' : 'Field notes'); }, style: btn(d.labShellPanel === 'evidence') },
-              h('span', { 'aria-hidden': 'true' }, evidenceAvailable ? '📓' : '💡'),
-              h('span', null, h('small', null, evidenceAvailable ? studio.statusLabel : 'Concept connections'), h('b', null, evidenceAvailable ? studio.trialCount + ' saved trial' + (studio.trialCount === 1 ? '' : 's') : 'Open field notes'))),
-            h('button', { id: 'mag-shell-menu-button', type: 'button', className: 'mag-shell-menu-button',
-                'aria-expanded': menuOpen ? 'true' : 'false', 'aria-controls': 'mag-shell-menu', onClick: toggleMenu, style: btn(menuOpen) },
-              h('span', { 'aria-hidden': 'true' }, '☰'),
-              h('span', null, h('small', null, d.labShellPanel ? 'Open panel · ' + d.labShellPanel : 'Story, guide, settings'), h('b', null, menuOpen ? 'Close lab menu' : 'Lab menu')))),
+        return h('div', { className: 'mag-station-overview' },
+          h('span', { className: 'mag-subject-badge' }, __alloT('stem.magnetism.badge_subject', 'Physics · Electromagnetism & Fields')),
           h('div', { className: 'mag-studio-telemetry' },
             h('span', { className: 'mag-studio-pill' }, '\uD83E\uDDF2 ' + __alloT('stem.magnetism.telemetry_station', 'Station ') + story.stationNumber + '/' + story.stationCount),
             h('span', { className: 'mag-studio-pill' }, '\u26A1 ' + activeModelLabel()),
@@ -12792,9 +13607,146 @@
               h('text', { x: 489, y: 25, textAnchor: 'middle', fill: '#f8fafc', fontSize: 11.5, fontWeight: 800 }, '3. Induction & Shield'),
               h('text', { x: 489, y: 41, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5 }, 'Faraday · Grid · Earth')
             )
-          ),
-          h('div', { className: 'mag-shell-journey', 'aria-hidden': 'true' },
-            h('span', { style: { width: expedition.percent + '%' } })),
+          ));
+      }
+
+      function adaptiveLabShell() {
+        var passport = stationPassportState(d, d.tab);
+        var expedition = journeyExpeditionState(d);
+        var studio = evidenceStudioState(d, d.tab);
+        var station = passport.activeStation;
+        var guidance = (STATION_GUIDES[d.tab] || STATION_GUIDES.field).goal;
+        if (d.tab === 'field' && d.fieldView === 'hunt') guidance = __alloT('stem.magnetism.predict_hunt', 'Infer a hidden source from your measurements.');
+        if (d.tab === 'field' && d.fieldView === '2d') guidance = __alloT('stem.magnetism.predict_needle', 'Which way will the needle point?');
+        var nextQuest = station.nextQuest || expedition.nextQuest;
+        var menuOpen = !!d.labShellMenuOpen;
+        var evidenceAvailable = d.tab !== 'quiz';
+        var menuItems = [
+          { id: 'overview', icon: '✦', label: 'Story', detail: 'Learning arc', hidden: !!d.labFocus },
+          { id: 'mission', icon: '🎯', label: 'Mission', detail: 'Design target', hidden: !!d.labFocus },
+          { id: 'guide', icon: '🧭', label: 'Guide', detail: 'Predict, test, explain', hidden: !!d.labFocus },
+          { id: 'evidence', icon: '📓', label: 'Evidence', detail: studio.statusLabel, hidden: !evidenceAvailable },
+          { id: 'journey', icon: '🗺️', label: 'Journey', detail: expedition.doneCount + '/' + expedition.total + ' complete', hidden: !!d.labFocus },
+          { id: 'notes', icon: '💡', label: 'Field notes', detail: 'Connect the idea' },
+          { id: 'coach', icon: '💬', label: 'Question lab', detail: 'Ask and investigate', hidden: !evidenceAvailable },
+          { id: 'settings', icon: '⚙️', label: 'Lab settings', detail: d.learningMode === 'challenge' ? 'Challenge mode' : 'Guided mode' }
+        ].filter(function (item) { return !item.hidden; });
+
+        var nextLabel = !nextQuest ? __alloT('stem.magnetism.review', 'Review')
+          : nextQuest.id === 'mag_field' ? __alloT('stem.magnetism.move_compass', 'Move compass')
+          : nextQuest.id === 'mag_pair' ? __alloT('stem.magnetism.compare_poles', 'Compare poles')
+          : nextQuest.id === 'mag_force_bench' ? __alloT('stem.magnetism.test_distance', 'Test distance')
+          : __alloT('stem.magnetism.next_step', 'Next step');
+        var evidenceId = evidenceAvailable ? 'evidence' : 'notes';
+        var evidenceOpen = d.labShellPanel === evidenceId;
+
+        function selectPanel(panel, label, origin) {
+          if (d.labShellPanel === panel) { closeLabSupport(false); return; }
+          var patch = { labShellPanel: panel, labShellMenuOpen: false, labShellOrigin: origin || 'menu' };
+          if (panel === 'evidence') patch.notebookOpen = true;
+          upd(patch);
+          announceToSR(__alloFill(__alloT('stem.magnetism.panel_opened', '{label} opened.'), { label: label }));
+          labFocusAfter('mag-shell-panel-' + panel, '.mag-shell-panel-head button');
+        }
+
+        function openQuest(quest) {
+          if (!quest) {
+            selectPanel(evidenceAvailable ? 'evidence' : 'notes', evidenceAvailable ? 'Evidence Studio' : 'Field notes', 'evidence');
+            return;
+          }
+          var patch = { tab: quest.tab, labShellPanel: '', labShellMenuOpen: false };
+          if (quest.id === 'mag_lorentz') patch.motorMode = 'particle';
+          if (quest.id === 'mag_analyzer') patch.motorMode = 'analyzer';
+          if (quest.id === 'mag_motor' || quest.id === 'mag_motor_direction') patch.motorMode = 'forces';
+          if (quest.id === 'mag_induce') patch.induceMode = 'hand';
+          if (quest.id === 'mag_generator_phase') patch.induceMode = 'coil';
+          if (quest.tab === 'earth') patch.earthSeen = true;
+          var target;
+          if (quest.tab === 'field') {
+            patch.fieldView = '2d';
+            patch.fieldCapture = quest.id === 'mag_force_bench' ? 'force' : 'compass';
+            target = quest.id === 'mag_field' ? '.mag-compass-pad button' : quest.id === 'mag_pair'
+              ? (d.magnets.length > 1 ? '.mag-pair-setups button' : '#mag-add-source')
+              : '.mag-force-shell button:not(:disabled),.mag-force-shell input:not(:disabled)';
+          }
+          upd(patch);
+          announceToSR(__alloFill(__alloT('stem.magnetism.sr_next_evidence_opened', 'Next evidence opened: {value1}.'), { value1: quest.label }));
+          labFocusAfter('mag-panel-' + quest.tab, target || '.mag-mode-rail [aria-pressed="true"]');
+        }
+
+        function toggleMenu() {
+          upd({ labShellMenuOpen: !menuOpen });
+          if (!menuOpen) labFocusAfter('mag-shell-menu', '.mag-shell-menu-item');
+        }
+
+        return h('div', {
+          className: 'mag-adaptive-shell',
+          'data-magnetism-adaptive-shell': 'true',
+          'data-panel': d.labShellPanel || 'experiment',
+          'data-menu-open': menuOpen ? 'true' : 'false',
+          style: { '--mag-shell-tone': station.chapter.accent, '--mag-shell-ink': ({ '#38bdf8': '#075985', '#f43f5e': '#9f1239', '#fbbf24': '#92400e', '#a78bfa': '#5b21b6', '#34d399': '#065f46' })[station.chapter.accent], '--mag-shell-ink-dark': ({ '#f43f5e': '#fda4af', '#a78bfa': '#c4b5fd' })[station.chapter.accent] }
+        },
+          h('div', { className: 'mag-shell-main' },
+            h('span', { className: 'mag-shell-emblem', 'aria-hidden': 'true' },
+              h('svg', { viewBox: '0 0 64 64', focusable: 'false' },
+                h('path', { className: 'mag-shell-orbit orbit-a', d: 'M13 32c7-20 31-20 38 0-7 20-31 20-38 0Z' }),
+                h('path', { className: 'mag-shell-orbit orbit-b', d: 'M32 13c20 7 20 31 0 38-20-7-20-31 0-38Z' }),
+                h('rect', { className: 'mag-shell-pole n', x: 21, y: 24, width: 12, height: 16, rx: 3, style: magCvdSafe ? { fill: '#D55E00' } : undefined }),
+                h('rect', { className: 'mag-shell-pole s', x: 32, y: 24, width: 12, height: 16, rx: 3, style: magCvdSafe ? { fill: '#0072B2' } : undefined }),
+                h('circle', { className: 'mag-shell-spark', cx: 51, cy: 32, r: 2.2 }))),
+            h('div', { className: 'mag-shell-copy' },
+              h('h2', { id: 'mag-shell-title' }, station.label),
+              h('p', null, guidance)),
+            h('div', { className: 'mag-shell-status', role: 'group', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_progress_of_station_milestones_of_journey_milestones', '{label} progress: {doneCount} of {total} station milestones; {doneCount2} of {total2} journey milestones complete.'), { label: station.label, doneCount: station.doneCount, total: station.total, doneCount2: expedition.doneCount, total2: expedition.total }) },
+              h('div', { className: 'mag-shell-status-head' },
+                h('span', null, __alloT('stem.magnetism.progress', 'Progress')),
+                h('b', null, station.doneCount + '/' + station.total)),
+              h('progress', { value: station.doneCount, max: station.total || 1, 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_evidence_progress', '{label} evidence progress'), { label: station.label }) }))),
+          h('div', { className: 'mag-shell-actions', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_primary_lab_actions', 'Primary lab actions') },
+            h('button', { type: 'button', className: 'mag-shell-next', onClick: function () { openQuest(nextQuest); }, style: btn(true),
+                'aria-label': nextQuest ? nextLabel + ' · ' + nextQuest.label : nextLabel, title: nextQuest ? nextQuest.label : undefined },
+              h('b', null, nextLabel), h('span', { 'aria-hidden': 'true' }, '→')),
+            h('button', { type: 'button', id: 'mag-evidence-button', className: 'mag-shell-evidence', 'aria-expanded': evidenceOpen, 'aria-controls': 'mag-shell-panel-' + evidenceId,
+                onClick: function () { selectPanel(evidenceId, evidenceAvailable ? 'Evidence Studio' : 'Field notes', 'evidence'); }, style: btn(evidenceOpen) },
+              h('b', null, evidenceAvailable ? __alloT('stem.magnetism.evidence_button', 'Evidence') : __alloT('stem.magnetism.notes_button', 'Notes')),
+              evidenceAvailable && studio.trialCount ? h('span', null, ' (' + studio.trialCount + ')') : null),
+            h('button', {
+              type: 'button',
+              'data-cvd-toggle': '1',
+              'aria-pressed': magCvdSafe ? 'true' : 'false',
+              onClick: function () {
+                var nextCvd = !magCvdSafe;
+                setMagCvdSafe(nextCvd);
+                upd({ _cvdPalette: nextCvd });
+                announceToSR(nextCvd
+                  ? 'Okabe-Ito colorblind-safe North and South polarity palette with field-line arrow and symbol cues enabled.'
+                  : 'Standard magnetism polarity palette restored.');
+              },
+              style: Object.assign({}, btn(magCvdSafe), magCvdSafe
+                ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9' }
+                : {})
+            }, (magCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette'),
+            h('button', { id: 'mag-shell-menu-button', type: 'button', className: 'mag-shell-menu-button',
+                'aria-expanded': menuOpen, 'aria-controls': menuOpen ? 'mag-shell-menu' : undefined, onClick: toggleMenu, style: btn(menuOpen) },
+              h('span', { 'aria-hidden': 'true' }, menuOpen ? '×' : '☰'), h('b', null, __alloT('stem.magnetism.lab_menu', 'Lab menu')))),
+          magCvdSafe ? h('div', {
+            'data-magnetism-cvd-legend': '1',
+            role: 'note',
+            'aria-label': 'Okabe-Ito magnetic polarity and field-line key with arrow and symbol cues',
+            style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+          },
+            [
+              { k: 'north', txt: '\u25B2 North Pole [N+] \u2014 Field Outward (\u2192)', bg: '#D55E00', fg: '#ffffff' },
+              { k: 'south', txt: '\u25BC South Pole [S\u2212] \u2014 Field Inward (\u2190)', bg: '#0072B2', fg: '#ffffff' },
+              { k: 'field', txt: '\u2192 Field Lines B \u2014 Dashed Arrows (N \u2192 S)', bg: '#E69F00', fg: '#0f172a' },
+              { k: 'emf', txt: '\u25C6 Current / EMF \u2014 Dot-Cross (\u2299/\u2297)', bg: '#009E73', fg: '#ffffff' }
+            ].map(function (item) {
+              return h('span', {
+                key: item.k,
+                style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.45)' }
+              }, item.txt);
+            })
+          ) : null,
           menuOpen ? h('div', { id: 'mag-shell-menu', className: 'mag-shell-menu', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_choose_a_lab_support_panel', 'Choose a lab support panel') },
             menuItems.map(function (item) {
               var active = d.labShellPanel === item.id;
@@ -12803,7 +13755,28 @@
                 h('span', { 'aria-hidden': 'true' }, item.icon),
                 h('span', null, h('b', null, item.label), h('small', null, item.detail)),
                 h('i', { 'aria-hidden': 'true' }, active ? '✓' : '→'));
-            })) : null);
+            }),
+          (d.tab !== 'quiz' && d.learningMode !== 'challenge' && !d.labFocus && !(ctx && (ctx.teacherLock || ctx.lockMode || ctx.locked))) && h('div', { className: 'mag-starter-bar', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_quick_station_starters', 'Quick electromagnetism lab starters') },
+            h('details', { 'data-mag-quick-stations': 'true', style: { width: '100%' } },
+              h('summary', { className: 'mag-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.magnetism.quick_launch', 'Quick stations:') + ' (6)'),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 8 } },
+                [
+                  { id: 'field', icon: '🧭', label: __alloT('stem.magnetism.starter_field', 'Field Lines') },
+                  { id: 'electro', icon: '🔋', label: __alloT('stem.magnetism.starter_electro', 'Electromagnet') },
+                  { id: 'motor', icon: '⚙️', label: __alloT('stem.magnetism.starter_motor', 'DC Motor') },
+                  { id: 'induce', icon: '⚡', label: __alloT('stem.magnetism.starter_induce', 'Faraday Generator') },
+                  { id: 'transformer', icon: '🔌', label: __alloT('stem.magnetism.starter_grid', 'Power Grid') },
+                  { id: 'earth', icon: '🌍', label: __alloT('stem.magnetism.starter_earth', "Earth's Shield") }
+                ].map(function (st) {
+                  return h('button', {
+                    key: 'mag-st-' + st.id, type: 'button', className: 'mag-starter-chip',
+                    'data-active': d.tab === st.id ? 'true' : 'false',
+                    onClick: function () { upd(Object.assign({ tab: st.id, labShellPanel: '', labShellMenuOpen: false }, st.id === 'earth' ? { earthSeen: true } : {})); labFocusAfter('mag-panel-' + st.id); }
+                  }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
+                })
+              )
+            )
+          )) : null);
       }
 
       function magneticStoryHero() {
@@ -12911,6 +13884,15 @@
         );
       }
 
+      function compassSourceSummary(magnets) {
+        return magnets.map(function (m, index) {
+          var north = fieldDial({ angle: m.angle + (m.polarity < 0 ? Math.PI : 0), magnitude: 1 });
+          return __alloFill(__alloT('stem.magnetism.compass_source', 'Magnet {number} at ({x}, {y}) · North pole {direction} · Strength {strength}'), {
+            number: index + 1, x: Math.round(m.x), y: Math.round(m.y), direction: north.direction, strength: m.strength || 1
+          });
+        }).join(' · ');
+      }
+
       function notebookSnapshot() {
         var station = (STATION_GUIDES[d.tab] || STATION_GUIDES.field).phase;
         var motorLoadTrial = d.tab === 'motor' ? motorLoadTrialState(d.motorLoadSamples, d.motorLoadPrediction) : null;
@@ -12941,6 +13923,23 @@
           var b3 = fieldAt3D(p3.x, p3.y, p3.z, d.field3dMagnets || []);
           return { station: '3D field studio', setup: (d.field3dMagnets || []).length + ' magnets; probe (' + p3.x.toFixed(2) + ', ' + p3.y.toFixed(2) + ', ' + p3.z.toFixed(2) + ')',
             result: 'B = (' + b3.x.toFixed(3) + ', ' + b3.y.toFixed(3) + ', ' + b3.z.toFixed(3) + '), magnitude ' + Math.hypot(b3.x, b3.y, b3.z).toFixed(3) };
+        }
+        if (d.tab === 'field' && d.fieldCapture === 'compass') {
+          var live = fieldDial(fieldProbeReading(d.compass.x, d.compass.y, d.magnets, 0));
+          var setup = __alloFill(__alloT('stem.magnetism.compass_setup', 'Compass at ({x}, {y})'), { x: Math.round(d.compass.x), y: Math.round(d.compass.y) });
+          var result = __alloFill(__alloT('stem.magnetism.compass_result', 'Field strength {value} relative units · Needle {direction}'), live);
+          var layout = compassSourceSummary(d.magnets);
+          setup += ' · ' + layout;
+          if (d.fieldPin) {
+            result += ' · ' + __alloFill(__alloT('stem.magnetism.pin_result', 'Pinned at ({x}, {y}) · Strength {value} · Needle {direction}'),
+              Object.assign({ x: Math.round(d.fieldPin.x), y: Math.round(d.fieldPin.y) }, fieldDial(d.fieldPin)));
+            var pinned = d.fieldPin.sources;
+            if (Array.isArray(pinned) && pinned.length && pinned.length <= 2 && pinned.every(validBarMagnet)) {
+              var previousLayout = compassSourceSummary(pinned);
+              if (previousLayout !== layout) result += ' · ' + previousLayout;
+            }
+          }
+          return { station: __alloT('stem.magnetism.field_mode', '2D field explorer'), setup: setup, result: result };
         }
         if (d.tab === 'field') {
           var forceEvidence = forceBenchEvidenceState(d.pairStrength1, d.pairStrength2, d.pairDistance, d.pairAttract, d.forceBenchBaseline, d.forceBenchPrediction, d.forceBenchResultSeen);
@@ -13710,7 +14709,7 @@
           upd(patch);
           announceToSR(__alloFill(__alloT('stem.magnetism.sr_connection_opened_station', 'Connection opened: {value1} station.'), { value1: deck.targetStation.label }));
           if (typeof document !== 'undefined') window.setTimeout(function () {
-            var target = document.getElementById('mag-tab-' + note.targetTab);
+            var target = visibleStationControl(note.targetTab);
             if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             if (target && typeof target.focus === 'function') target.focus();
           }, 0);
@@ -13759,43 +14758,30 @@
         : d.tab === 'earth' ? earthTab()
         : quizTab();
 
-      return h('div', { className: 'mag-root' + (d.labFocus ? ' is-focus' : ''), 'data-learning-mode': d.learningMode,
+      return h('div', { onKeyDown: onLabEscape, className: 'mag-root' + (d.labFocus ? ' is-focus' : ''), 'data-magnetism-tool': 'true', 'data-cvd-palette': magCvdSafe ? 'okabe-ito' : 'standard', 'data-learning-mode': d.learningMode,
+          role: 'region', 'aria-label': __alloT('stem.magnetism.a11y_lab_title', 'Magnetism & Electromagnetism'),
           'data-shell-panel': d.labShellPanel || 'experiment', style: { maxWidth: d.labFocus ? 1180 : 1080, margin: '0 auto', color: TEXT,
         // Own the ground (2026-08-23): every ink here is themed through the
         // --allo-stem tokens, but the root painted nothing, so dark-resolved
         // inks floated on the host's white content card. The same token that
         // themes the panels themes the ground, in every theme.
-        background: 'var(--allo-stem-deeper, var(--allo-stem-panel, transparent))', borderRadius: 12, padding: 12 } },
+        background: 'var(--allo-stem-deeper, var(--allo-stem-panel, transparent))', borderRadius: 12, padding: 6 } },
         wcagStyles(),
         h('div', { className: 'mag-sronly', role: 'status', 'aria-live': 'polite' }, ''),
         d.labFocus ? h('h2', { className: 'mag-sronly' }, 'Magnetism & Electromagnetism · Focus Lab')
-          : shellPanelFrame('overview', 'Magnetism story', '✦', function () { return h('div', { className: 'mag-hero' }, magneticStoryHero()); }, '#38bdf8'),
+          : shellPanelFrame('overview', 'Magnetism story', '✦', function () { return h('div', { className: 'mag-hero' }, stationOverview(), magneticStoryHero()); }, '#38bdf8'),
         d.labFocus ? null : shellPanelFrame('mission', 'Design mission', '🎯', function () { return missionControl(); }, '#fbbf24'),
         adaptiveLabShell(),
         tabBar(true),
         d.labFocus ? null : shellPanelFrame('guide', 'Investigation guide', '🧭', function () { return stationGuide(); }, '#38bdf8'),
         d.tab !== 'quiz' ? shellPanelFrame('evidence', 'Evidence Studio', '📓', function () { return investigationNotebook(); }, '#34d399') : null,
-        labToolbar('signal'),
+        d.tab === 'field' && d.fieldView === '2d' ? null : labToolbar('signal'),
         shellPanelFrame('settings', 'Lab settings', '⚙️', function () { return labToolbar('settings'); }, '#a78bfa'),
-        h('div', { id: 'mag-panel-' + d.tab, className: 'mag-active-panel', role: 'tabpanel', 'aria-labelledby': 'mag-tab-' + d.tab },
-          (d.tab !== 'quiz' && d.learningMode !== 'challenge' && !d.labFocus && !(ctx && (ctx.teacherLock || ctx.lockMode || ctx.locked))) && h('div', { className: 'mag-starter-bar', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_quick_station_starters', 'Quick electromagnetism lab starters') },
-            h('span', { className: 'mag-starter-label' }, __alloT('stem.magnetism.quick_launch', 'Quick stations:')),
-            [
-              { id: 'field', icon: '🧭', label: __alloT('stem.magnetism.starter_field', 'Field Lines') },
-              { id: 'electro', icon: '🔋', label: __alloT('stem.magnetism.starter_electro', 'Electromagnet') },
-              { id: 'motor', icon: '⚙️', label: __alloT('stem.magnetism.starter_motor', 'DC Motor') },
-              { id: 'induce', icon: '⚡', label: __alloT('stem.magnetism.starter_induce', 'Faraday Generator') },
-              { id: 'transformer', icon: '🔌', label: __alloT('stem.magnetism.starter_grid', 'Power Grid') },
-              { id: 'earth', icon: '🌍', label: __alloT('stem.magnetism.starter_earth', "Earth's Shield") }
-            ].map(function (st) {
-              return h('button', {
-                key: 'mag-st-' + st.id, type: 'button', className: 'mag-starter-chip',
-                'data-active': d.tab === st.id ? 'true' : 'false',
-                onClick: function () { upd(Object.assign({ tab: st.id, labShellPanel: '', labShellMenuOpen: false }, st.id === 'earth' ? { earthSeen: true } : {})); }
-              }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
-            })
-          ),
+        h('div', { id: 'mag-panel-' + d.tab, className: 'mag-active-panel', tabIndex: -1, role: 'tabpanel', 'aria-labelledby': 'mag-tab-' + d.tab },
           body),
+        TABS.filter(function (tab) { return tab.id !== d.tab; }).map(function (tab) {
+          return h('div', { key: tab.id, id: 'mag-panel-' + tab.id, role: 'tabpanel', 'aria-labelledby': 'mag-tab-' + tab.id, hidden: true });
+        }),
         d.tab !== 'quiz' ? shellPanelFrame('coach', 'Question Lab', '💬', function () { return askBox(); }, '#a78bfa') : null,
         d.labFocus ? null : shellPanelFrame('journey', 'Magnetism Expedition', '🗺️', function () { return journeyStrip(); }, '#34d399'),
         shellPanelFrame('notes', 'Field notes', '💡', function () { return factStrip(); }, '#fbbf24')
@@ -13859,5 +14845,8 @@
     module.exports.forceBenchEvidenceState = forceBenchEvidenceState;
     module.exports.EARTH_SHIELD_PREDICTIONS = EARTH_SHIELD_PREDICTIONS;
     module.exports.earthShieldEvidenceState = earthShieldEvidenceState;
+    module.exports.computeBiotSavartLoopAxis = computeBiotSavartLoopAxis;
+    module.exports.simulateEddyBraking = simulateEddyBraking;
+    module.exports.EDDY_TUBE_CONDUCTIVITIES = EDDY_TUBE_CONDUCTIVITIES;
   }
 })();

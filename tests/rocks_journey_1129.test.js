@@ -3,6 +3,7 @@
 // picks a change, PREDICTS the family, then runs it. Every change drives a
 // model the file already has; every product is a real RK_ROCKS id or null.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { React, ReactDOMClient, ReactDOMServer, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -257,7 +258,7 @@ describe('cycle_interact', () => {
     expect(m.store.rocks.cycleInteractions).toBe(3);
     expect(m.store.rocks.completedChallenges).toContain('cycle_interact');
     expect(m.store.rocks.journeyRuns).toBe(2);
-    const ch = SRC.slice(SRC.indexOf("{ id: 'cycle_interact'"), SRC.indexOf('\n', SRC.indexOf("{ id: 'cycle_interact'")));
+    const ch = sliceBetween(SRC, "{ id: 'cycle_interact'", '\n');
     expect(ch).toContain("go: 'journey'");
     expect(ch).toContain("rekey: ['desc', 'where']");
     expect(SRC).not.toContain("setStemLabTool('rockCycle')");
@@ -356,7 +357,7 @@ describe('the rockCycle id', () => {
 
 describe('the merged quiz', () => {
   it('adds the Rock Cycle questions to the bank, answer first as authored', () => {
-    const bank = SRC.slice(SRC.indexOf('const QUIZ_BANK = ['), SRC.indexOf('// The authored bank put every correct answer FIRST'));
+    const bank = sliceBetween(SRC, 'const QUIZ_BANK = [', '// The authored bank put every correct answer FIRST');
     ['rc_which_rock_type_often_contains_fossils', 'rc_which_rock_type_forms_under_heat_and_pressure', 'rc_granite_is_an_example_of_which_rock_type',
       'rc_what_breaks_rocks_into_sediment', 'rc_what_must_happen_for_metamorphic_rock_to_become', 'rc_the_white_cliffs_of_dover_are_made_of'].forEach((k) => expect(bank).toContain("'stem.rocks." + k + "'"));
     // Already covered by Rocks & Minerals, so not copied in.

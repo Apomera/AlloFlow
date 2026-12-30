@@ -78,6 +78,52 @@
             "kind": "manual",
             "resourceRef": "abt-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "abt-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "abt-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "abt-visual-dissoc-curve",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "abt-visual-buffer-ind",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "abt-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "abt-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "abt-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "abt-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "abt-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "abt-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "abt-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -219,6 +265,68 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-ajz-d9e4a2b5",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "moving-charges",
+                  "label": "Moving charges",
+                  "description": "At equal concentration, HCl produces many mobile ions. Charge moves through the solution and the bulb glows brightly.",
+                  "x": 25,
+                  "y": 68,
+                  "check": {
+                    "resourceRef": "abt-quiz",
+                    "itemKey": "question-23cace546b"
+                  },
+                  "explain": {
+                    "resourceRef": "abt-frames",
+                    "itemKey": "frame-d97cb3a166"
+                  },
+                  "reading": {
+                    "resourceRef": "abt-reading",
+                    "cue": "many free ions",
+                    "glossaryRef": "abt-glossary",
+                    "term": "Dissociation"
+                  },
+                  "practice": {
+                    "question": "What carries current between the two electrodes in the solution?",
+                    "first": "Positive and negative ions moving in solution",
+                    "second": "Electrons moving between water molecules",
+                    "correctIndex": 0,
+                    "hint": "Look for charged particles that can move freely through the liquid toward opposite electrodes."
+                  }
+                },
+                {
+                  "id": "mostly-whole-molecules",
+                  "label": "Mostly whole molecules",
+                  "description": "Only a small fraction of the acetic acid molecules transfer a proton to water. A dim bulb can still mean ions are present.",
+                  "x": 76,
+                  "y": 68,
+                  "check": {
+                    "resourceRef": "abt-quiz",
+                    "itemKey": "question-87662a9a8b"
+                  },
+                  "explain": {
+                    "resourceRef": "abt-frames",
+                    "itemKey": "frame-d97cb3a166"
+                  },
+                  "reading": {
+                    "resourceRef": "abt-reading",
+                    "cue": "stay mostly as intact molecules",
+                    "glossaryRef": "abt-glossary",
+                    "term": "Proton Transfer"
+                  },
+                  "practice": {
+                    "question": "At the same molarity, which solution should have lower pH here?",
+                    "first": "The sample with a higher hydronium concentration",
+                    "second": "The sample with more intact acid molecules",
+                    "correctIndex": 0,
+                    "hint": "The pH scale uses hydronium concentration. Think about which sample donated more protons."
+                  }
+                }
               ]
             },
             {
@@ -250,6 +358,68 @@
                   "position": "top-right",
                   "anchorX": 63,
                   "anchorY": 49
+                }
+              ],
+              "explore": {
+                "imageHash": "img-69z-17c8cd59",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "halfway-by-volume",
+                  "label": "Halfway by volume",
+                  "description": "At half-equivalence, as much weak acid remains as has turned into conjugate base. The two forms occur in equal amounts, so pH is close to pKa.",
+                  "x": 51,
+                  "y": 68,
+                  "check": {
+                    "resourceRef": "abt-quiz",
+                    "itemKey": "question-f634a4715f"
+                  },
+                  "explain": {
+                    "resourceRef": "abt-frames",
+                    "itemKey": "frame-00e0c878a5"
+                  },
+                  "reading": {
+                    "resourceRef": "abt-reading",
+                    "cue": "A gently sloping region",
+                    "glossaryRef": "abt-glossary",
+                    "term": "Titration"
+                  },
+                  "practice": {
+                    "question": "If equivalence takes 24 mL, where would you read the acid's pKa on this curve?",
+                    "first": "At half the final pH value",
+                    "second": "At 12 mL of added base",
+                    "correctIndex": 1,
+                    "hint": "Halve the volume on the horizontal axis first. Then trace up to the curve to read pH."
+                  }
+                },
+                {
+                  "id": "beyond-neutral-ph",
+                  "label": "Beyond neutral pH",
+                  "description": "At equivalence, acetate from acetic acid can accept protons from water. This produces hydroxide, making the solution basic.",
+                  "x": 63,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "abt-quiz",
+                    "itemKey": "question-79dba1ac8b"
+                  },
+                  "explain": {
+                    "resourceRef": "abt-frames",
+                    "itemKey": "frame-361fe35a3a"
+                  },
+                  "reading": {
+                    "resourceRef": "abt-reading",
+                    "cue": "That base reacts with water",
+                    "glossaryRef": "abt-glossary",
+                    "term": "Equivalence"
+                  },
+                  "practice": {
+                    "question": "What accounts for a basic pH at exact equivalence in this example?",
+                    "first": "Excess strong base left over",
+                    "second": "Acetate ions reacting with water",
+                    "correctIndex": 1,
+                    "hint": "At equivalence the added base has just reacted in full. Look at which ion it leaves behind."
+                  }
                 }
               ]
             }
@@ -352,6 +522,68 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-g0n-19aaae98",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-reserve-of-base",
+                  "label": "A reserve of base",
+                  "description": "The conjugate base in a buffer can accept protons when a small amount of acid arrives. Its supply decreases as weak acid forms.",
+                  "x": 29,
+                  "y": 63,
+                  "check": {
+                    "resourceRef": "abt-quiz",
+                    "itemKey": "question-a15227c20c"
+                  },
+                  "explain": {
+                    "resourceRef": "abt-frames",
+                    "itemKey": "frame-098b7492cd"
+                  },
+                  "reading": {
+                    "resourceRef": "abt-reading",
+                    "cue": "A buffer mixes sizable amounts",
+                    "glossaryRef": "abt-glossary",
+                    "term": "Conjugate Pair"
+                  },
+                  "practice": {
+                    "question": "After a small acid addition, how does the amount of conjugate base change?",
+                    "first": "It falls as weak acid forms.",
+                    "second": "It stays fixed as pH changes little.",
+                    "correctIndex": 0,
+                    "hint": "A small change in pH can hide a change in composition. Track the species that receives a proton."
+                  }
+                },
+                {
+                  "id": "resistance-has-limits",
+                  "label": "Resistance has limits",
+                  "description": "Compare the gauges after the same acid addition. Pure water lacks a supply of conjugate base to absorb the extra protons.",
+                  "x": 71,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "abt-quiz",
+                    "itemKey": "question-a15227c20c"
+                  },
+                  "explain": {
+                    "resourceRef": "abt-frames",
+                    "itemKey": "frame-86e8b71e21"
+                  },
+                  "reading": {
+                    "resourceRef": "abt-reading",
+                    "cue": "sets buffer capacity",
+                    "glossaryRef": "abt-glossary",
+                    "term": "Buffer"
+                  },
+                  "practice": {
+                    "question": "Which change increases buffer capacity while keeping the initial pH about the same?",
+                    "first": "Double the concentration of base alone.",
+                    "second": "Double both buffer components together.",
+                    "correctIndex": 1,
+                    "hint": "The ratio sets the starting pH. Consider how to keep it fixed while increasing both reserves."
+                  }
+                }
               ]
             },
             {
@@ -383,6 +615,66 @@
                   "position": "bottom-right",
                   "anchorX": 82,
                   "anchorY": 42
+                }
+              ],
+              "explore": {
+                "imageHash": "img-6bz-12141249",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "an-early-color-change",
+                  "label": "An early color change",
+                  "description": "A low transition range can put the first color change well before the steep rise in this curve.",
+                  "x": 19,
+                  "y": 63,
+                  "check": {
+                    "resourceRef": "abt-quiz",
+                    "itemKey": "question-6c7bac9ef6"
+                  },
+                  "explain": {
+                    "resourceRef": "abt-frames",
+                    "itemKey": "frame-88a1ed8e04"
+                  },
+                  "reading": {
+                    "resourceRef": "abt-reading",
+                    "cue": "methyl orange flips too early"
+                  },
+                  "practice": {
+                    "question": "If an indicator changes color too early, how would the recorded endpoint volume compare with equivalence?",
+                    "first": "It would be too large.",
+                    "second": "It would be too small.",
+                    "correctIndex": 1,
+                    "hint": "Read the curve from left to right as base is added. Look for where it first crosses the low band."
+                  }
+                },
+                {
+                  "id": "a-narrow-volume-interval",
+                  "label": "A narrow volume interval",
+                  "description": "Look where the middle band crosses the nearly vertical section. A small volume change takes the solution through that whole range of colors.",
+                  "x": 50,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "abt-quiz",
+                    "itemKey": "question-6c7bac9ef6"
+                  },
+                  "explain": {
+                    "resourceRef": "abt-frames",
+                    "itemKey": "frame-88a1ed8e04"
+                  },
+                  "reading": {
+                    "resourceRef": "abt-reading",
+                    "cue": "Pick an indicator whose",
+                    "glossaryRef": "abt-glossary",
+                    "term": "Indicator"
+                  },
+                  "practice": {
+                    "question": "Why choose a transition range on the steep rise?",
+                    "first": "The color changes over very little added volume.",
+                    "second": "The color stays unchanged over many drops.",
+                    "correctIndex": 0,
+                    "hint": "Compare the horizontal distance across each band. A sharp endpoint takes only a small change in volume."
+                  }
                 }
               ]
             }
@@ -631,7 +923,8 @@
               "Both solutions contain the exact same [H3O+] level"
             ],
             "correctAnswer": "Solution A has 100 times higher [H3O+] than Solution B",
-            "conceptLabel": "logarithmic ph concentration factor"
+            "conceptLabel": "logarithmic ph concentration factor",
+            "studyKey": "question-87662a9a8b"
           },
           {
             "type": "mcq",
@@ -643,7 +936,8 @@
               "Every aqueous acid-base neutralization in a glass flask naturally finishes near pH 8.72 regardless of acid strength"
             ],
             "correctAnswer": "Conjugate base CH3COO- hydrolyzes water at equivalence to generate excess OH- ions",
-            "conceptLabel": "weak acid strong base equivalence ph above 7"
+            "conceptLabel": "weak acid strong base equivalence ph above 7",
+            "studyKey": "question-79dba1ac8b"
           },
           {
             "type": "mcq",
@@ -655,7 +949,8 @@
               "The chosen acid-base indicator passed its color range before any NaOH was added"
             ],
             "correctAnswer": "The acid has pKa = 4.76, because [HA] equals [A-] right at half-equivalence",
-            "conceptLabel": "half-equivalence point ph equals pka"
+            "conceptLabel": "half-equivalence point ph equals pka",
+            "studyKey": "question-f634a4715f"
           },
           {
             "type": "mcq",
@@ -667,7 +962,8 @@
               "Both buffers start at pH 4.76, but Buffer 2 has 5× higher buffer capacity against added acid"
             ],
             "correctAnswer": "Both buffers start at pH 4.76, but Buffer 2 has 5× higher buffer capacity against added acid",
-            "conceptLabel": "buffer ratio sets ph while concentration sets capacity"
+            "conceptLabel": "buffer ratio sets ph while concentration sets capacity",
+            "studyKey": "question-a15227c20c"
           },
           {
             "type": "mcq",
@@ -679,7 +975,8 @@
               "Any laboratory dye works accurately at any equivalence pH"
             ],
             "correctAnswer": "Phenolphthalein (color change range from pH 8.2 to 10.0)",
-            "conceptLabel": "matching indicator transition range to equivalence ph"
+            "conceptLabel": "matching indicator transition range to equivalence ph",
+            "studyKey": "question-6c7bac9ef6"
           },
           {
             "type": "mcq",
@@ -691,7 +988,8 @@
               "Aqueous acetic acid cools the water down and stops dissolved ions from moving freely"
             ],
             "correctAnswer": "HCl ionizes ~100% into free charge-carrying ions, while CH3COOH stays mostly intact",
-            "conceptLabel": "strong vs weak acid ionization and conductivity"
+            "conceptLabel": "strong vs weak acid ionization and conductivity",
+            "studyKey": "question-23cace546b"
           },
           {
             "type": "shortAnswer",
@@ -726,22 +1024,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "At equal molarity, ____ is a stronger acid than ____ because it dissociates ____, yielding higher [H3O+] and lower pH."
+            "text": "At equal molarity, ____ is a stronger acid than ____ because it dissociates ____, yielding higher [H3O+] and lower pH.",
+            "studyKey": "frame-d97cb3a166"
           },
           {
-            "text": "At half-equivalence (V = ____ mL), [HA] equals [A-], so the measured pH of ____ directly equals the acid’s pKa."
+            "text": "At half-equivalence (V = ____ mL), [HA] equals [A-], so the measured pH of ____ directly equals the acid’s pKa.",
+            "studyKey": "frame-00e0c878a5"
           },
           {
-            "text": "At equivalence, all HA is converted into its conjugate base ____, which reacts with water to produce ____ and lift pH above 7."
+            "text": "At equivalence, all HA is converted into its conjugate base ____, which reacts with water to produce ____ and lift pH above 7.",
+            "studyKey": "frame-361fe35a3a"
           },
           {
-            "text": "When strong acid (H3O+) is added to the buffer, ____ reacts with it to form ____, keeping [A-]/[HA] nearly steady."
+            "text": "When strong acid (H3O+) is added to the buffer, ____ reacts with it to form ____, keeping [A-]/[HA] nearly steady.",
+            "studyKey": "frame-098b7492cd"
           },
           {
-            "text": "To center a buffer at pH ____, I choose a weak acid whose pKa is close to ____ (within pKa ± 1) and set [A-]/[HA] ≈ ____."
+            "text": "To center a buffer at pH ____, I choose a weak acid whose pKa is close to ____ (within pKa ± 1) and set [A-]/[HA] ≈ ____.",
+            "studyKey": "frame-86e8b71e21"
           },
           {
-            "text": "____ is the optimal indicator because its transition window (pH ____) overlaps the steep vertical equivalence jump at pH ____."
+            "text": "____ is the optimal indicator because its transition window (pH ____) overlaps the steep vertical equivalence jump at pH ____.",
+            "studyKey": "frame-88a1ed8e04"
           }
         ],
         "rubric": "| Criteria | 1 — Qualitative Guess | 3 — Partial Quantitative Reasoning | 5 — AP-Ready Analytical Chemist |\n|---|---|---|---|\n| Particle & Equilibrium Model | Confuses strong/concentrated or assumes eq pH = 7 | States pH > 7 or buffer action without full chemical mechanism | Connects dissociation, conjugate-base hydrolysis, and pH = pKa at ½V_eq accurately |\n| Buffer & Indicator Design | Picks mismatched pKa or indicator window | Matches pKa or indicator alone | Matches weak acid pKa within ±1, specifies ratio AND concentration capacity, and justifies indicator transition |"

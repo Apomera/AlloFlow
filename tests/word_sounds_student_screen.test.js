@@ -150,7 +150,9 @@ describe('student header: one row', () => {
     expect(panel.id).toBe(more.getAttribute('aria-controls'));
     expect(panel.getAttribute('aria-labelledby')).toBe(more.id);
     expect(panel.querySelector('[data-ws-header-settings]'), 'the settings row moved here').toBeTruthy();
-    expect(panel.textContent).toMatch(/0\/0/);
+    const stats = panel.querySelector('[data-ws-live-stats]');
+    expect(stats.textContent).toContain('Streak: 0');
+    expect(stats.textContent).not.toMatch(/0\/0|% Accuracy/);
     // A control in the panel still does its job.
     const speed = panel.querySelector('input[type="range"]');
     const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
@@ -166,6 +168,50 @@ describe('student header: one row', () => {
     expect(document.activeElement).toBe(moreButton());
     expect(q('[data-ws-stop-confirm]'), 'Escape did not reach the stop question').toBeNull();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('hosts Help and Tools in More and releases the tools slot when minimized', async () => {
+    const slot = React.createRef(), help = vi.fn();
+    await mount({studentToolsRef: slot, onRequestStudentHelp: help});
+    expect(inClosedPanel(slot.current)).toBe(true);
+    await click(moreButton());
+    expect(morePanel().contains(slot.current)).toBe(true);
+    await click(morePanel().querySelector('[data-ws-practice-help]'));
+    expect(help).toHaveBeenCalledOnce();
+    expect(morePanel()).toBeNull();
+    expect(document.activeElement).toBe(moreButton());
+    await click(moreButton());
+    await click(morePanel().querySelector('button[aria-label="common.minimize_to_background"]'));
+    expect(slot.current).toBeNull();
+    await click(q('button[aria-label="common.maximize"]'));
+    expect(inClosedPanel(slot.current)).toBe(true);
+    expect(current.score.total).toBe(0);
+  });
+
+  it('shows the first scored word in More without putting a percentage in the student header', async () => {
+    await mount();
+    await rightWord();
+    await click(moreButton());
+    const stats = morePanel().querySelector('[data-ws-live-stats]');
+    expect(stats.textContent).toContain('1/1');
+    expect(stats.textContent).toContain('100% Accuracy');
+    // More is a child of the header and stays mounted while hidden.
+    await pressEscape();
+    expect(inClosedPanel(stats)).toBe(true);
+    const row = studentHeader().cloneNode(true);
+    row.querySelector('[data-ws-student-more-panel]').remove();
+    expect(row.textContent).not.toContain('%');
+  });
+
+  it('does not let the same Escape dismiss Help and close a fresh practice session', async () => {
+    await mount();
+    const event = new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true});
+    event.preventDefault(); // Help has handled this key during capture.
+    await act(async () => { moreButton().dispatchEvent(event); });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(q('[data-ws-counting-task]')).toBeTruthy();
+    await pressEscape();
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('the mascot choice keeps its data attribute inside the panel when motion is on', async () => {
@@ -191,7 +237,12 @@ describe('teachers keep the full header', () => {
     expect(q('[data-ws-student-screen]')).toBeNull();
     expect(q('[data-ws-header-settings]')).toBeTruthy();
     expect(q('[data-ws-activity-tabs]')).toBeTruthy();
-    expect(container.textContent).toMatch(/0% Accuracy/);
+    const stats = () => q('[data-ws-live-stats]').textContent;
+    expect(stats()).toContain('Streak: 0');
+    expect(stats()).not.toMatch(/0\/0|% Accuracy/);
+    await missWord();
+    expect(stats()).toContain('0/1');
+    expect(stats()).toContain('0% Accuracy');
     expect(q('[data-ws-task-area]').className).toBe('flex-1 overflow-y-auto p-6');
   });
 
@@ -293,6 +344,16 @@ describe('free practice has a stopping point', () => {
     await missWord();
     expect(current.score).toMatchObject({correct: 0, total: 4});
     expect(recap(), 'session-complete screen').toBeTruthy();
+  });
+
+  it('keeps the workspace tools in the learner recap while the correction is reviewed', async () => {
+    const slot = React.createRef();
+    await mount({wordSoundsSessionGoal: 1, studentToolsRef: slot});
+    expect(inClosedPanel(slot.current)).toBe(true);
+    await rightWord();
+    expect(recap()).toBeTruthy();
+    expect(recap().contains(slot.current)).toBe(true);
+    expect(q('[data-ws-practice-tools]').parentElement.contains(slot.current)).toBe(true);
   });
 
   it('still ends at the goal when the answers are right', async () => {

@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "srm-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "srm-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "srm-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "srm-visual-apology",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "srm-visual-trust",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "srm-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "srm-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "srm-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "srm-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "srm-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "srm-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "srm-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,68 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-1c3b-9438d97c",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-plan-to-play",
+                  "label": "A plan to play",
+                  "description": "The child is playing soccer near the path. A ball can land somewhere the player did not mean it to go.",
+                  "x": 24,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "srm-quiz",
+                    "itemKey": "question-305292eeca"
+                  },
+                  "explain": {
+                    "resourceRef": "srm-frames",
+                    "itemKey": "frame-ef985077b3"
+                  },
+                  "reading": {
+                    "resourceRef": "srm-reading",
+                    "cue": "Your intent",
+                    "glossaryRef": "srm-glossary",
+                    "term": "Intent vs. Impact"
+                  },
+                  "practice": {
+                    "question": "Which detail describes the player’s goal?",
+                    "first": "He wanted to kick the ball.",
+                    "second": "Mud landed on the drawing.",
+                    "correctIndex": 0,
+                    "hint": "Think about the plan before the ball reached the chalk."
+                  }
+                },
+                {
+                  "id": "a-muddy-rainbow",
+                  "label": "A muddy rainbow",
+                  "description": "The chalk picture now has muddy marks. The artist may feel upset about the work.",
+                  "x": 74,
+                  "y": 80,
+                  "check": {
+                    "resourceRef": "srm-quiz",
+                    "itemKey": "question-305292eeca"
+                  },
+                  "explain": {
+                    "resourceRef": "srm-frames",
+                    "itemKey": "frame-b63cf7033c"
+                  },
+                  "reading": {
+                    "resourceRef": "srm-reading",
+                    "cue": "what really happened",
+                    "glossaryRef": "srm-glossary",
+                    "term": "Perspective"
+                  },
+                  "practice": {
+                    "question": "What could help you understand the artist’s side?",
+                    "first": "Explain how much you like soccer.",
+                    "second": "Ask how it felt to see the marks.",
+                    "correctIndex": 1,
+                    "hint": "Look at what happened to the drawing on the right."
+                  }
+                }
               ]
             },
             {
@@ -252,6 +360,96 @@
                   "position": "bottom-right",
                   "anchorX": 92,
                   "anchorY": 49
+                }
+              ],
+              "explore": {
+                "imageHash": "img-186n-5c3fa97c",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "listen-before-fixing",
+                  "label": "Listen before fixing",
+                  "description": "A classmate points out what happened to the castle. First, listen to what needs care.",
+                  "x": 38,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "srm-quiz",
+                    "itemKey": "question-ca8586e08b"
+                  },
+                  "explain": {
+                    "resourceRef": "srm-frames",
+                    "itemKey": "frame-b63cf7033c"
+                  },
+                  "reading": {
+                    "resourceRef": "srm-reading",
+                    "cue": "Name the impact",
+                    "glossaryRef": "srm-glossary",
+                    "term": "Empathy"
+                  },
+                  "practice": {
+                    "question": "Which reply shows you noticed their work?",
+                    "first": "It was only a cardboard box.",
+                    "second": "You worked hard on that tower.",
+                    "correctIndex": 1,
+                    "hint": "Look for words that make room for the builder’s feelings."
+                  }
+                },
+                {
+                  "id": "an-offer-to-help",
+                  "label": "An offer to help",
+                  "description": "The students work together on the castle. The builder can choose what help they want.",
+                  "x": 62,
+                  "y": 59,
+                  "check": {
+                    "resourceRef": "srm-quiz",
+                    "itemKey": "question-ae71939419"
+                  },
+                  "explain": {
+                    "resourceRef": "srm-frames",
+                    "itemKey": "frame-173aacdcd3"
+                  },
+                  "reading": {
+                    "resourceRef": "srm-reading",
+                    "cue": "Offer making amends",
+                    "glossaryRef": "srm-glossary",
+                    "term": "Making Amends"
+                  },
+                  "practice": {
+                    "question": "What could you offer before touching a bent piece?",
+                    "first": "Would you like help taping it?",
+                    "second": "Should I make a new design for you?",
+                    "correctIndex": 0,
+                    "hint": "Offer help with the part that broke and let the builder decide."
+                  }
+                },
+                {
+                  "id": "next-time",
+                  "label": "Next time",
+                  "description": "The child walks carefully past the project. A new action can show a friend you meant what you said.",
+                  "x": 86,
+                  "y": 54,
+                  "check": {
+                    "resourceRef": "srm-quiz",
+                    "itemKey": "question-0a92951531"
+                  },
+                  "explain": {
+                    "resourceRef": "srm-frames",
+                    "itemKey": "frame-74a98240d4"
+                  },
+                  "reading": {
+                    "resourceRef": "srm-reading",
+                    "cue": "Plan a new choice",
+                    "glossaryRef": "srm-glossary",
+                    "term": "Rebuilding Trust"
+                  },
+                  "practice": {
+                    "question": "What plan helps protect the tower tomorrow?",
+                    "first": "Walk around the project table.",
+                    "second": "Say sorry each time it falls.",
+                    "correctIndex": 0,
+                    "hint": "Look for the action that could prevent another bump."
+                  }
                 }
               ]
             }
@@ -362,6 +560,68 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-145r-479d1d0d",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "blame-after-a-spill",
+                  "label": "Blame after a spill",
+                  "description": "Pointing away from the spill can leave someone else with all the work.",
+                  "x": 32,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "srm-quiz",
+                    "itemKey": "question-7d4534d71e"
+                  },
+                  "explain": {
+                    "resourceRef": "srm-frames",
+                    "itemKey": "frame-5cd6235540"
+                  },
+                  "reading": {
+                    "resourceRef": "srm-reading",
+                    "cue": "own your part",
+                    "glossaryRef": "srm-glossary",
+                    "term": "Accountability"
+                  },
+                  "practice": {
+                    "question": "Which words own a part of the mistake?",
+                    "first": "I’m sorry, but you put it there.",
+                    "second": "I tipped the carton. I’m sorry.",
+                    "correctIndex": 1,
+                    "hint": "See who takes responsibility after the word sorry."
+                  }
+                },
+                {
+                  "id": "help-clean-up",
+                  "label": "Help clean up",
+                  "description": "On the right the students have towels. Cleaning up addresses what happened.",
+                  "x": 75,
+                  "y": 69,
+                  "check": {
+                    "resourceRef": "srm-quiz",
+                    "itemKey": "question-ae71939419"
+                  },
+                  "explain": {
+                    "resourceRef": "srm-frames",
+                    "itemKey": "frame-173aacdcd3"
+                  },
+                  "reading": {
+                    "resourceRef": "srm-reading",
+                    "cue": "fixing what broke",
+                    "glossaryRef": "srm-glossary",
+                    "term": "Making Amends"
+                  },
+                  "practice": {
+                    "question": "Which action helps repair this spill?",
+                    "first": "Point to the empty carton.",
+                    "second": "Help wipe the table.",
+                    "correctIndex": 1,
+                    "hint": "Think about what would make the wet table usable again."
+                  }
+                }
               ]
             },
             {
@@ -393,6 +653,40 @@
                   "position": "top-right",
                   "anchorX": 82,
                   "anchorY": 56
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1jqn-09569653",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "space-to-cool-down",
+                  "label": "Space to cool down",
+                  "description": "Two friends are sitting apart for now. A person can need time after an apology.",
+                  "x": 18,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "srm-quiz",
+                    "itemKey": "question-c005b77715"
+                  },
+                  "explain": {
+                    "resourceRef": "srm-frames",
+                    "itemKey": "frame-533cee291d"
+                  },
+                  "reading": {
+                    "resourceRef": "srm-reading",
+                    "cue": "a few quiet minutes",
+                    "glossaryRef": "srm-glossary",
+                    "term": "Rebuilding Trust"
+                  },
+                  "practice": {
+                    "question": "A friend asks for a quiet minute. What can you say?",
+                    "first": "Okay. I’ll give you some time.",
+                    "second": "Can we talk until you feel better?",
+                    "correctIndex": 0,
+                    "hint": "Use the friend’s request to choose when to talk."
+                  }
                 }
               ]
             }
@@ -646,7 +940,8 @@
               "Because ink streaks mean Jordan wanted to ruin the map on purpose"
             ],
             "correctAnswer": "Because even accidental intent still caused a real impact on her work",
-            "conceptLabel": "intent vs impact"
+            "conceptLabel": "intent vs impact",
+            "studyKey": "question-305292eeca"
           },
           {
             "type": "mcq",
@@ -658,7 +953,8 @@
               "\"I am sorry I snatched the marker and interrupted you. Next time I will ask first.\""
             ],
             "correctAnswer": "\"I am sorry I snatched the marker and interrupted you. Next time I will ask first.\"",
-            "conceptLabel": "four-part apology without excuses"
+            "conceptLabel": "four-part apology without excuses",
+            "studyKey": "question-ca8586e08b"
           },
           {
             "type": "mcq",
@@ -670,7 +966,8 @@
               "Say \"sorry\" once from across the yard without looking back at the art"
             ],
             "correctAnswer": "Grab fresh chalk and offer to help redraw the smudged section together",
-            "conceptLabel": "making concrete amends"
+            "conceptLabel": "making concrete amends",
+            "studyKey": "question-ae71939419"
           },
           {
             "type": "mcq",
@@ -682,7 +979,8 @@
               "Because good friends are never allowed to explain their side later"
             ],
             "correctAnswer": "Because \"but\" shifts blame onto the other person instead of owning your choice",
-            "conceptLabel": "accountability vs excuses"
+            "conceptLabel": "accountability vs excuses",
+            "studyKey": "question-7d4534d71e"
           },
           {
             "type": "mcq",
@@ -694,7 +992,8 @@
               "Tell other classmates that your friend is being unfair to you"
             ],
             "correctAnswer": "Respect their space, say \"Okay, I am here when you are ready,\" and follow through",
-            "conceptLabel": "respecting healing time"
+            "conceptLabel": "respecting healing time",
+            "studyKey": "question-c005b77715"
           },
           {
             "type": "mcq",
@@ -706,7 +1005,8 @@
               "Showing consistent new habits that match the promise you made"
             ],
             "correctAnswer": "Showing consistent new habits that match the promise you made",
-            "conceptLabel": "rebuilding trust over time"
+            "conceptLabel": "rebuilding trust over time",
+            "studyKey": "question-0a92951531"
           },
           {
             "type": "shortAnswer",
@@ -741,22 +1041,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "I am sorry for ____. I take responsibility for what I did."
+            "text": "I am sorry for ____. I take responsibility for what I did.",
+            "studyKey": "frame-5cd6235540"
           },
           {
-            "text": "Even though I did not mean to ____, I see the impact was ____."
+            "text": "Even though I did not mean to ____, I see the impact was ____.",
+            "studyKey": "frame-ef985077b3"
           },
           {
-            "text": "From your perspective, that must have felt ____."
+            "text": "From your perspective, that must have felt ____.",
+            "studyKey": "frame-b63cf7033c"
           },
           {
-            "text": "To help make amends, would it help if I ____?"
+            "text": "To help make amends, would it help if I ____?",
+            "studyKey": "frame-173aacdcd3"
           },
           {
-            "text": "Next time this happens, I will ____ instead."
+            "text": "Next time this happens, I will ____ instead.",
+            "studyKey": "frame-74a98240d4"
           },
           {
-            "text": "Thank you for telling me how that felt. Take the space you need, and I will follow through."
+            "text": "Thank you for telling me how that felt. Take the space you need, and I will follow through.",
+            "studyKey": "frame-533cee291d"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Developing | 5 — Restorative Leader |\n|---|---|---|---|\n| Ownership | Makes excuses, shrugs, or adds \"but...\" | Names their action with minimal defensiveness | Clearly owns their exact action with zero blame-shifting |\n| Empathy & Impact | Focuses only on their own intent | Acknowledges the other person feels upset | Accurately names the impact from the classmate’s perspective |\n| Amends & Change | Stops after saying \"sorry\" | Offers one repair step or future promise | Proposes concrete amends, names a realistic next-time habit, and respects healing pace |"

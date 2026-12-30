@@ -116,6 +116,7 @@ const goals={
 };
 module.exports = function prepareProbes(id) {
  const entries = probes[id];
+ if (!entries) return require('./skill_adapter.cjs').adaptedProbes(id);
  return {
   goal:goals[id],
   probes: entries.slice(0,-2).map(([ask,expected,skill,repair])=>({ask,expected,skill,repair})),

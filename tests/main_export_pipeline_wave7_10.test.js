@@ -335,24 +335,25 @@ describe('Wave 8.1 · Document Builder Metrics, Quiz->Forms, ePub SVG & Link San
     expect(teacherRoot.textContent).toContain('SECRET KEY B');
   });
 
-  it('maps matching, ordering, answer-evidence, falsy 0, unit, and rubric into Google Form items', () => {
+  it('maps matching, ordering, answer-evidence, falsy 0 and units while keeping explanations and rubrics out of Form directions', () => {
     const items = window.AlloModules.DriveDelivery.quizToFormItems({
       questions: [
-        { type: 'matching', question: 'Match organelle', pairs: [{ left: 'Chloroplast', right: 'Photosynthesis' }, { left: 'Mitochondria', right: 'Respiration' }], explanation: 'Recall roles.', rubric: 'Check both.' },
+        { type: 'matching', question: 'Match organelle', pairs: [{ left: 'Chloroplast', right: 'Photosynthesis' }, { left: 'Mitochondria', right: 'Respiration' }], studentDirections: 'Match each pair.', explanation: 'Recall roles.', rubric: 'Check both.' },
         { type: 'ordering', question: 'Cycle order', correctOrder: ['First', 'Second', 'Third'] },
         { type: 'answer-evidence', question: 'What gas exits?', answerOptions: ['Oxygen', 'Nitrogen'], correctAnswer: 0, evidencePrompt: 'Pick the sentence.', evidenceOptions: ['Quote 1', 'Quote 2'], correctEvidence: 'Quote 2' },
         { type: 'numeric-response', question: 'Net charge', correctValue: 0, rubric: 'Zero is valid.' },
         { type: 'numeric-response', question: 'Total mass', correctValue: 5, unit: 'kg' },
       ],
     });
-    expect(items[0]).toMatchObject({ type: 'mc', prompt: expect.stringContaining('Chloroplast'), answer: [0], help: 'Recall roles. Check both.' });
+    expect(items[0]).toMatchObject({ type: 'mc', prompt: expect.stringContaining('Chloroplast'), answer: [0], help: 'Match each pair.' });
+    expect(JSON.stringify(items)).not.toMatch(/Recall roles\.|Check both\.|Zero is valid\./);
     expect(items[1]).toMatchObject({ type: 'mc', prompt: expect.stringContaining('Mitochondria'), answer: [1] });
     expect(items.filter((it) => it.prompt.includes('Cycle order')).map((it) => it.answer[0])).toEqual([0, 1, 2]);
     const aeAnswer = items.find((it) => it.prompt === 'What gas exits?');
     const aeEvidence = items.find((it) => it.prompt.includes('Pick the sentence.'));
     expect(aeAnswer.answer).toEqual([0]);
     expect(aeEvidence.answer).toEqual([1]);
-    expect(items.find((it) => it.prompt === 'Net charge')).toMatchObject({ type: 'short', answer: '0', help: 'Zero is valid.' });
+    expect(items.find((it) => it.prompt === 'Net charge')).toMatchObject({ type: 'short', answer: '0', help: undefined });
     expect(items.find((it) => it.prompt === 'Total mass')).toMatchObject({ type: 'short', answer: '5 kg' });
   });
 
@@ -395,7 +396,7 @@ describe('Wave 8.1 · Document Builder Metrics, Quiz->Forms, ePub SVG & Link San
     // The ePub callback finalizes its clone with file-level helpers (a missing one is swallowed by the callback's
     // own fail-closed catch and nothing is zipped): hand it the real ones from the same source.
     const epubFileHelpers = new Function(sliceBetween(previewSrc, 'function _builderGlobalT(key, english, params) {', 'function ExportPreviewView', { file: 'view_export_preview_source.jsx', label: 'epub file helpers' }) +
-      '\nreturn { _builderSyncLiveFormState, _builderFinalizeDocumentForExport, _builderSanitizeAssessmentRoot, _shouldExportStudentOnlyHtml, _removeStudentPackageTeacherSections };')();
+      '\nreturn { _builderSyncLiveFormState, _builderFinalizeDocumentForExport, _builderSanitizeAssessmentRoot, _builderPruneMissingDescriptions, _builderClearResponseState, _shouldExportStudentOnlyHtml, _removeStudentPackageTeacherSections };')();
     const fnEpub = new Function(
       'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
       'runBuilderPreflight', '_builderFetchExportImage', '_builderStripEditorBreakMetadata', 'downloadBuilderBlob',

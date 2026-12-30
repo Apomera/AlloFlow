@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
@@ -87,11 +88,9 @@ describe('Wave 56: IEP & Family Conference .docx Export Options on packets-resul
   it('renders #f-report-font, #f-report-page-size, and #f-report-lang inside #take-more-exports with unchanged script count', () => {
     const { d } = bootResultsPage();
 
-    // Unchanged script count (exactly 5 static <script src> tags)
-    // 2026-12-14: six since 47369aed58 added packets_station_bilingual.js (the page says "six scripts"; the list is
-    // pinned by tests/packets_results_page.test.js). The export options still add none: packets_docx.js stays on demand.
+    // The family sheet and evidence bridge load before the results UI. DOCX stays on demand.
     expect([...d.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual([
-      'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets-results.js',
+      'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js',
     ]);
 
     const fold = d.getElementById('take-more-exports');
@@ -126,7 +125,7 @@ describe('Wave 56: IEP & Family Conference .docx Export Options on packets-resul
       const src = read(file);
       const at = src.indexOf('var ' + name + ' = {');
       expect(at, name).toBeGreaterThan(-1);
-      return [...src.slice(at, src.indexOf('\n  };', at)).matchAll(/\n\s+([a-z]{2}): \{/g)].map((m) => m[1]);
+      return [...src.slice(at, indexOfOrThrow(src, '\n  };', { from: at })).matchAll(/\n\s+([a-z]{2}): \{/g)].map((m) => m[1]);
     };
     expect(tableKeys('packets-results.js', 'REPORT_FAMILY_PREVIEW')).toEqual(offered);
     expect(tableKeys('packets_docx.js', 'FAMILY_SUMMARY_COPY')).toEqual(offered);

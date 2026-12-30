@@ -3,8 +3,29 @@ import {
   React,
   ReactDOMServer,
   extractReactSsrStyles,
+  loadTool,
   prepareStemBrowserRender,
+  renderTool,
+  resetStemLab,
 } from './helpers/stem_widgets_smoke_harness.js';
+
+describe('Responsive diagrams on STEAM tool opening screens', () => {
+  it.each([
+    ['flightSim', 'flightsim', '0 0 460 58'],
+    ['moonMission', 'moonmission', '0 0 560 70'],
+    ['plateTectonics', 'platetectonics', '0 0 460 36'],
+  ])('sizes the %s diagram without an invalid SVG length', (id, file, viewBox) => {
+    resetStemLab();
+    loadTool('stem_lab/stem_tool_' + file + '.js', id);
+    const html = document.createElement('template');
+    html.innerHTML = renderTool(id, {});
+    const diagram = html.content.querySelector('svg[viewBox="' + viewBox + '"]');
+    expect(diagram).toBeTruthy();
+    expect(diagram.getAttribute('height')).not.toBe('auto');
+    expect(diagram.style.height).toBe('auto');
+    expect(diagram.getAttribute('aria-label')).toBeTruthy();
+  });
+});
 
 describe('STEM real-browser SSR stylesheet preparation', () => {
   afterEach(() => {

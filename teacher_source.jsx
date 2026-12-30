@@ -30,6 +30,33 @@ function tr(key, fallback, params, tFn) {
 var _alloFocusTrigger = null;
 function alloSaveFocus() { _alloFocusTrigger = typeof document !== 'undefined' ? document.activeElement : null; }
 function alloRestoreFocus() { if (_alloFocusTrigger && _alloFocusTrigger.isConnected !== false && typeof _alloFocusTrigger.focus === 'function') { try { _alloFocusTrigger.focus(); } catch(e) {} _alloFocusTrigger = null; } }
+function _ensureTeacherA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-teacher-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-teacher-a11y-css';
+  style.textContent =
+    '[data-teacher-surface] :where(button,summary,input,select,textarea,a,[role="tab"],[role="button"]){touch-action:manipulation}' +
+    '[data-td-rounded-e="sm"]{border-start-end-radius:0.25rem;border-end-end-radius:0.25rem}' +
+    '[data-td-rounded-e="md"]{border-start-end-radius:0.375rem;border-end-end-radius:0.375rem}' +
+    '[data-td-me="4"]{margin-inline-end:1rem}' +
+    '[data-td-end-neg="1"]{inset-inline-end:-0.25rem}' +
+    '@media (min-width:640px){[data-td-sm-ms-auto]{margin-inline-start:auto}[data-td-sm-ps="2"]{padding-inline-start:0.5rem}}' +
+    '@media (min-width:1024px){[data-td-lg-end="4"]{inset-inline-end:1rem}[data-td-lg-pe="40"]{padding-inline-end:10rem}}' +
+    ':is(.theme-dark,[data-reading-theme="dark"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) :focus-visible{outline:2px solid #818cf8 !important;outline-offset:2px !important}' +
+    ':is(.theme-dark,[data-reading-theme="dark"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:is(:disabled,[aria-disabled="true"]){background-color:#1e293b !important;color:#cbd5e1 !important;border:2px dashed #64748b !important;opacity:1 !important;cursor:not-allowed !important;box-shadow:none !important}' +
+    ':is(.theme-dark,[data-reading-theme="dark"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1 !important}' +
+    ':is(.theme-dark,[data-reading-theme="dark"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) :where(input,select,textarea):disabled{background-color:#1e293b !important;color:#cbd5e1 !important;border-color:#64748b !important;opacity:1 !important}' +
+    ':is(.theme-dark,[data-reading-theme="dark"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) :where(input,textarea)::placeholder{color:#94a3b8 !important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:is(:disabled,[aria-disabled="true"]),:is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:is(:disabled,[aria-disabled="true"]):hover{background-color:#000000 !important;background-image:none !important;color:#e2e8f0 !important;border:2px dashed #94a3b8 !important;opacity:1 !important;cursor:not-allowed !important;box-shadow:none !important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:is(:disabled,[aria-disabled="true"]) *,:is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:is(:disabled,[aria-disabled="true"]):hover *{color:#e2e8f0 !important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#00ff00 !important;background-image:none !important;color:#000000 !important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000 !important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) :where(input,textarea)::placeholder{color:#cbd5e1 !important}';
+  document.head.appendChild(style);
+}
+try { _ensureTeacherA11yCss(); } catch (_) {}
 function _teacherSafeJsonReviver(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }
 function _teacherAiReady(fn, kind) {
   if (!fn || typeof fn !== 'function' || fn._alloQrBlocked) return false;
@@ -166,6 +193,24 @@ function _tdScanStudentSubmissionForCrisis(submission) {
   walk(submission.history, 0);
   walk(submission.annotations, 0);
   walk(submission.reflections, 0);
+  // Practice explanations are deeper than the general traversal limit.
+  // Give them their own bound so they never displace existing checks.
+  const responses = submission.responses;
+  if (responses && typeof responses === "object") {
+    practiceNotes: for (const id of Object.keys(responses).slice(0,250)) {
+      for (const snapshot of [responses[id]?.assessmentDraft, responses[id]?.assessmentSubmitted]) {
+        if (!Array.isArray(snapshot?.items)) continue;
+        for (const entry of snapshot.items.slice(0,250)) {
+          if (!Array.isArray(entry?.practice)) continue;
+          for (const row of entry.practice.slice(0,10)) {
+            const reason = row?.note?.reason;
+            if (typeof reason === "string" && reason.trim()) chunks.push(reason.slice(0,1200));
+            if (chunks.length >= 500) break practiceNotes;
+          }
+        }
+      }
+    }
+  }
   var allCats = new Set();
   for (var i = 0; i < chunks.length; i++) {
     var hit = _tdScreenTextForCrisis(chunks[i]);
@@ -1202,7 +1247,7 @@ const alloApplyTeacherRosterUpdate = (preview, currentRoster) => {
 const alloCancelTeacherRosterUpdate = preview => { if (preview) alloTeacherRosterUpdatePlans.delete(preview); };
 const ALLO_TEACHER_CLASSROOM_IMPORT_URL = (() => {
   try {
-    const scriptUrl = typeof document !== 'undefined' ? document.currentScript?.src : '';
+    const scriptUrl = typeof document !== 'undefined' ? document.currentScript?.alloAssetUrl || document.currentScript?.src : '';
     if (scriptUrl && /^https?:/i.test(scriptUrl)) return new URL('classroom-import.html', scriptUrl).href;
   } catch (_) {}
   return 'https://alloflow-cdn.pages.dev/classroom-import.html';
@@ -1749,20 +1794,20 @@ function TeacherPacketReview({ roster, setRoster }) {
     applied: 'Already set', changed: 'Current settings differ from the original'
   };
   return <details className="mt-2 rounded-lg bg-white px-3 py-1" data-packets-review="">
-    <summary className="min-h-9 cursor-pointer py-2 font-bold">{_alloW2DT('teacher.ui.packet_changes_title', 'Review changes from Packets')}</summary>
+    <summary className="min-h-11 cursor-pointer py-2 font-bold">{_alloW2DT('teacher.ui.packet_changes_title', 'Review changes from Packets')}</summary>
     <p>{_alloW2DT('teacher.ui.packet_changes_help', 'Open the changes file for this class. Check each code name and select the changes to keep. Only practice focus and preferred difficulty can change.')}</p>
     <label className="my-2 block font-bold">{_alloW2DT('teacher.ui.packet_changes_open', 'Open changes file')}
-      <input type="file" accept=".json,application/json" onChange={open} className="mt-1 block min-h-10 w-full max-w-full text-sm font-normal" />
+      <input type="file" accept=".json,application/json" onChange={open} className="mt-1 block min-h-11 w-full max-w-full text-sm font-normal" />
     </label>
     <p role="status">{message || (rows.length ? _alloW2DT('teacher.ui.packet_changes_count', '{ready} ready · {skipped} skipped · {selected} selected',
       { ready: ready.length, skipped: rows.length - ready.length, selected: selected.length }) : '')}</p>
     {rows.length > 0 && <div className="my-2 space-y-2">
-      {ready.length > 1 && <label className="flex min-h-9 items-center gap-2 font-bold">
+      {ready.length > 1 && <label className="flex min-h-11 items-center gap-2 font-bold">
         <input type="checkbox" checked={selected.length === ready.length}
           onChange={event => setReview({ ...review, selected: event.target.checked ? ready.map(row => row.code) : [] })} />
         {_alloW2DT('teacher.ui.packet_changes_all', 'Select all ready changes')}
       </label>}
-      {rows.map((row, index) => <label key={index} className="flex min-h-10 items-center gap-2 border-t border-indigo-100 py-2">
+      {rows.map((row, index) => <label key={index} className="flex min-h-11 items-center gap-2 border-t border-indigo-100 py-2">
         <input type="checkbox" disabled={!!row.issue} checked={!row.issue && review.selected.includes(row.code)}
           onChange={event => setReview({ ...review, selected: event.target.checked
             ? [...review.selected, row.code] : review.selected.filter(code => code !== row.code) })} />
@@ -1775,9 +1820,9 @@ function TeacherPacketReview({ roster, setRoster }) {
         </span>
       </label>)}
       <div className="flex flex-wrap gap-2">
-        <button type="button" data-packets-apply="" className="min-h-10 rounded-lg bg-indigo-700 px-3 font-bold text-white disabled:opacity-50"
+        <button type="button" data-packets-apply="" className="min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white disabled:opacity-50"
           disabled={!selected.length} onClick={apply}>{_alloW2DT('teacher.ui.packet_changes_apply', 'Apply selected changes')} ({selected.length})</button>
-        <button type="button" className="min-h-10 rounded-lg border border-indigo-300 bg-white px-3 font-bold text-indigo-900 hover:bg-indigo-100"
+        <button type="button" className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 font-bold text-indigo-900 hover:bg-indigo-100"
           onClick={() => { setReview(null); setMessage(_alloW2DT('teacher.ui.packet_changes_cancelled', 'No settings changed.')); }}>
           {_alloW2DT('teacher.ui.packet_changes_cancel', 'Cancel')}
         </button>
@@ -1816,7 +1861,7 @@ function TeacherPacketLearningSettings({ roster, setRoster, codes, target, setTa
       return alloEnsureTeacherRosterIdentity({ ...previous, packetSettings });
     });
   };
-  const control = 'mt-1 block w-full min-w-0 min-h-10 rounded-lg border border-indigo-300 bg-white px-2 text-sm font-normal text-slate-900 focus:ring-2 focus:ring-indigo-500';
+  const control = 'mt-1 block w-full min-w-0 min-h-11 rounded-lg border border-indigo-300 bg-white px-2 text-sm font-normal text-slate-900 focus:ring-2 focus:ring-indigo-500';
   const field = (name, label) => {
     const options = teacherPacketChoices[name];
     const entries = options ? Object.entries(options) : name === 'count'
@@ -1850,7 +1895,7 @@ function TeacherPacketLearningSettings({ roster, setRoster, codes, target, setTa
     </div>
     <p>{_alloW2DT('teacher.ui.packet_options_note', 'Each activity uses the closest available difficulty. Some have a fixed length. Students can switch back to English.')}</p>
     <details key={target}>
-      <summary className="min-h-9 cursor-pointer py-2 font-bold">{_alloW2DT('teacher.ui.packet_supports', 'Reading supports')}</summary>
+      <summary className="min-h-11 cursor-pointer py-2 font-bold">{_alloW2DT('teacher.ui.packet_supports', 'Reading supports')}</summary>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{Object.entries(teacherPacketSupports).map(([name, label]) => field(name, label))}</div>
     </details>
   </div>;
@@ -2424,13 +2469,13 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
           onBlur={() => commitPrivateLabel(codename)}
           onKeyDown={event => { if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter') { event.preventDefault(); commitPrivateLabel(codename); } else if (event.key === 'Escape') { event.preventDefault(); setEditingLabelFor(null); setLabelDraft(''); } }}
           aria-label={(_alloW2DT("teacher.ui.private_label_for", "Private label for") + " ") + codename + (" " + _alloW2DT("teacher.ui.this_device_only", "(this device only)"))}
-          className={`min-h-9 w-28 rounded-lg border px-2 text-xs focus:outline-none focus:ring-2 ${tone === 'amber' ? 'border-amber-300 focus:ring-amber-300 text-amber-900' : 'border-indigo-300 focus:ring-indigo-300 text-indigo-900'}`} />
+          className={`min-h-11 w-28 rounded-lg border px-2 text-xs focus:outline-none focus:ring-2 ${tone === 'amber' ? 'border-amber-300 focus:ring-amber-300 text-amber-900' : 'border-indigo-300 focus:ring-indigo-300 text-indigo-900'}`} />
       );
     }
     return (
       <button type="button" onClick={() => beginPrivateLabelEdit(codename)} title={_alloW2DT("teacher.ui.private_label_stays_on_this_device", "Private label: stays on this device, never exported or shared")}
         aria-label={(label ? (_alloW2DT("teacher.ui.edit_private_label_for", "Edit private label for") + " ") : (_alloW2DT("teacher.ui.add_private_label_for", "Add private label for") + " ")) + codename}
-        className={`min-h-9 rounded-lg border border-dashed px-2 text-xs font-semibold ${tone === 'amber' ? 'border-amber-300 text-amber-900 hover:bg-amber-100' : 'border-indigo-300 text-indigo-900 hover:bg-indigo-100'}`}>
+        className={`min-h-11 rounded-lg border border-dashed px-2 text-xs font-semibold ${tone === 'amber' ? 'border-amber-300 text-amber-900 hover:bg-amber-100' : 'border-indigo-300 text-indigo-900 hover:bg-indigo-100'}`}>
         {label || _alloW2DT("teacher.ui.label", "+ label")}
       </button>
     );
@@ -2470,7 +2515,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
     groupIds.forEach(id => addPacketList(groups[id].name, getStudentsInGroup(id)));
   }
   const packetSettingsButton = name => allowPacketSettings && (
-    <button type="button" className="min-h-9 rounded-lg border border-indigo-200 bg-white px-2 font-bold text-indigo-800 hover:bg-indigo-100"
+    <button type="button" className="min-h-11 rounded-lg border border-indigo-200 bg-white px-2 font-bold text-indigo-800 hover:bg-indigo-100"
       aria-label={_alloW2DT('teacher.ui.packet_edit_student', 'Learning settings for {code}', { code: name })}
       onClick={() => {
         setPacketTarget('student:' + name);
@@ -2904,7 +2949,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             aria-label={label}
             aria-valuetext={`${(value || 1).toFixed(2)}x`}
             className="flex-1 accent-indigo-500" />
-          <span className="text-slate-600 font-mono w-10 text-right">{(value || 1).toFixed(2)}x</span>
+          <span className="text-slate-600 font-mono w-10 text-end">{(value || 1).toFixed(2)}x</span>
         </div>
       ) : type === 'toggle' ? (
         <button type="button" onClick={() => handleUpdateGroupProfile(gId, field, !value)}
@@ -2920,18 +2965,33 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
     </div>
   );
   return (
-    <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={cicoOpen ? "teacher-cico-title" : "teacher-roster-panel-title"} className="fixed inset-0 z-[260] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-200">
+    <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={cicoOpen ? "teacher-cico-title" : "teacher-roster-panel-title"} data-teacher-surface="roster"
+      onKeyDown={event => {
+        if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
+        if (event.key !== 'Escape') return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) { event.stopPropagation(); return; } } catch (_) {}
+        const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && event.currentTarget.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          const sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+        }
+      }}
+      className="fixed inset-0 z-[260] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-200">
       {cicoOpen && <CicoCardsView rosterKey={rosterKey} onBack={() => setCicoOpen(false)} />}
       <div style={cicoOpen ? { display: 'none' } : undefined} className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-2xl w-full h-[100dvh] sm:h-auto sm:max-h-[85vh] flex flex-col border-0 sm:border-2 border-indigo-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 min-w-0">
         <div className="flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-slate-100">
           <div data-help-key="roster_panel_header">
             <h2 id="teacher-roster-panel-title" className="text-lg font-black text-slate-800 flex items-center gap-2">
-              <ClipboardList size={20} className="text-indigo-500" /> {isParentMode ? 'Family Learning Profiles' : (isIndependentMode ? 'My Learning Profile' : (t('roster.title') || 'Class Roster & Progress Tracking'))}
+              <ClipboardList size={20} className="text-indigo-500" aria-hidden="true" /> {isParentMode ? 'Family Learning Profiles' : (isIndependentMode ? 'My Learning Profile' : (t('roster.title') || 'Class Roster & Progress Tracking'))}
             </h2>
             <p className="text-xs text-slate-600 mt-0.5">{isParentMode ? 'Manage family member profiles and track learning progress' : (isIndependentMode ? 'Manage your learning profile and track your progress' : (t('roster.subtitle') || 'Organize student groups with differentiated profiles for instruction'))}</p>
           </div>
-          <button type="button" onClick={onClose} className="p-2 rounded-full hover:bg-slate-100 transition-colors motion-reduce:transition-none" aria-label={t('common.close')}>
-            <X size={20} className="text-slate-600" />
+          <button type="button" onClick={onClose} className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full hover:bg-slate-100 transition-colors motion-reduce:transition-none" aria-label={t('common.close') || 'Close'}>
+            <X size={20} className="text-slate-600" aria-hidden="true" />
           </button>
         </div>
         <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar">
@@ -2954,7 +3014,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             <Eye size={14} /> {showPrivateLabels ? (t('roster.hide_private_labels') || 'Hide my private labels') : (t('roster.show_private_labels') || 'Show my private labels')}
           </button>}
           {privateLabelsAllowed && showPrivateLabels && <p className="w-full text-xs text-slate-700" role="note">{_alloW2DT("teacher.ui.private_labels_stay_in_this_browser", "Private labels stay in this browser only. They are never exported, printed, shared to a live session, sent to the Store, or given to an AI. Hide them before projecting.")}{Object.keys(classPrivateLabels).length > 0 && <> <button type="button" onClick={() => _alloTeacherRunConfirmed('Delete every private label for this class from this browser?', { title: _alloW2DT("teacher.ui.clear_private_labels", "Clear private labels?"), confirmText: _alloW2DT("teacher.ui.clear_private_labels_2", "Clear private labels"), cancelText: _alloW2DT("teacher.ui.keep_private_labels", "Keep private labels"), tone: 'warning' }, () => setPrivateLabels(store => alloClearTeacherPrivateLabels(store, privateLabelClassKey)))} className="underline font-bold text-red-800">{_alloW2DT("teacher.ui.clear_private_labels_for_this_class", "Clear private labels for this class")}</button></>}</p>}
-          <button type="button" data-help-key="roster_export_json" onClick={handleExport} disabled={!rosterKey} className="px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-xs font-bold hover:bg-green-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
+          <button type="button" data-help-key="roster_export_json" onClick={handleExport} disabled={!rosterKey} className="px-3 py-1.5 bg-green-50 text-green-900 rounded-lg text-xs font-bold hover:bg-green-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
             <Download size={14} /> {t('roster.export') || 'Export JSON'}
           </button>
           {!isParentMode && !isIndependentMode && <button type="button" data-help-key="roster_cico_cards_btn" onClick={() => setCicoOpen(true)} disabled={!rosterKey?.classId || !Object.keys(rosterKey?.learnerIds || {}).length} className="px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-bold hover:bg-emerald-100 transition-colors motion-reduce:transition-none disabled:opacity-50 flex items-center gap-1"><Award size={14} /> {_alloW2DT("teacher.ui.daily_check_in_cards", "Daily check-in cards")}</button>}
@@ -3003,11 +3063,11 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               🪑 {t('roster.seating_chart') || 'Seating Chart'}
             </button>
           )}
-          <button type="button" data-help-key="roster_batch_generate_btn" onClick={() => setShowBatchConfig(true)} disabled={!rosterKey || Object.keys(rosterKey?.groups || {}).length === 0 || !!_teacherAiDoor(t)?.disabled} title={_teacherAiDoor(t)?.title || undefined} className="px-3 py-1.5 bg-amber-50 text-amber-700 rounded-lg text-xs font-bold hover:bg-amber-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 border border-amber-200">
+          <button type="button" data-help-key="roster_batch_generate_btn" onClick={() => setShowBatchConfig(true)} disabled={!rosterKey || Object.keys(rosterKey?.groups || {}).length === 0 || !!_teacherAiDoor(t)?.disabled} title={_teacherAiDoor(t)?.title || undefined} className="px-3 py-1.5 bg-amber-50 text-amber-900 rounded-lg text-xs font-bold hover:bg-amber-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 border border-amber-200">
             <Layers size={14} /> {t('roster.batch_generate') || 'Differentiate by Group'}
           </button>
           {activeSessionCode && (
-            <button type="button" data-help-key="roster_sync_session_btn" onClick={onSyncToSession} disabled={!rosterKey || groupIds.length === 0} title={_alloW2DT("teacher.ui.update_this_live_sessions_group_choices", "Update this live session's group choices and differentiation settings from the roster.")} className="px-3 py-1.5 bg-purple-50 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 ml-auto">
+            <button type="button" data-help-key="roster_sync_session_btn" onClick={onSyncToSession} disabled={!rosterKey || groupIds.length === 0} title={_alloW2DT("teacher.ui.update_this_live_sessions_group_choices", "Update this live session's group choices and differentiation settings from the roster.")} className="px-3 py-1.5 bg-purple-50 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 ms-auto">
               <RefreshCw size={14} /> {t('roster.sync_session') || 'Sync to Live Session'}
             </button>
           )}
@@ -3029,32 +3089,32 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                 value={alloNormalizeTeacherReadingTheme(rosterKey?.readingThemeDefault, 'default')}
                 onChange={event => setRosterKey(previous => ({ ...alloEnsureTeacherRosterIdentity(previous || { groups: {}, students: {} }), readingThemeDefault: alloNormalizeTeacherReadingTheme(event.target.value, 'default') }))}
                 aria-label={_alloW2DT("teacher.ui.class_reading_theme_default", "Class reading theme default")}
-                className="min-h-9 rounded-lg border border-slate-400 bg-white px-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                className="min-h-11 rounded-lg border border-slate-400 bg-white px-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400"
               >
                 {ALLO_TEACHER_READING_THEME_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
               </select>
             </label>
           </div>
           {!!packetLists.length && <details key={rosterKey.classId} ref={packetDetailsRef} data-help-key="roster_packets_class_list" className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-950" data-packets-class-list="">
-            <summary className="min-h-9 cursor-pointer py-2 font-bold">{_alloW2DT("teacher.ui.packets_class_list", "Packets class list")} · {_alloW2DT('teacher.ui.packets_learning_settings', 'Learning settings')}</summary>
+            <summary className="min-h-11 cursor-pointer py-2 font-bold">{_alloW2DT("teacher.ui.packets_class_list", "Packets class list")} · {_alloW2DT('teacher.ui.packets_learning_settings', 'Learning settings')}</summary>
             <TeacherPacketReview roster={rosterKey} setRoster={setRosterKey} />
             <TeacherPacketLearningSettings roster={rosterKey} setRoster={setRosterKey} codes={sortCodenames(studentCodenames.slice())}
               target={packetTarget} setTarget={setPacketTarget} targetRef={packetTargetRef} />
             <form onSubmit={savePacketList} className="mt-2 flex flex-wrap items-center gap-2 border-t border-indigo-200 pt-3">
               <label className="flex w-full flex-wrap items-center gap-2 font-bold">{_alloW2DT("teacher.ui.packets_save_for", "Save for")}
-                <select name="packetGroup" className="min-h-10 max-w-full rounded border border-indigo-300 bg-white px-2">
+                <select name="packetGroup" className="min-h-11 max-w-full rounded border border-indigo-300 bg-white px-2">
                   {packetLists.map((list, index) => <option key={index} value={index}>{list.label}</option>)}
                 </select>
               </label>
               <p className="w-full">{_alloW2DT("teacher.ui.packets_list_hint", "Save up to 40 code names at a time for Packets. Check that they contain no real names. Keep the list with your teacher files.")}</p>
-              <button type="submit" className="min-h-10 rounded-lg border border-indigo-300 bg-white px-3 font-bold text-indigo-900 hover:bg-indigo-100">{_alloW2DT("teacher.ui.packets_save_list", "Save class list")} (.txt)</button>
-              <button type="button" data-packets-save-settings="" onClick={event => savePacketList(event, true)} className="min-h-10 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800">{_alloW2DT('teacher.ui.packets_save_settings', 'Save with learning settings')} (.json)</button>
+              <button type="submit" className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 font-bold text-indigo-900 hover:bg-indigo-100">{_alloW2DT("teacher.ui.packets_save_list", "Save class list")} (.txt)</button>
+              <button type="button" data-packets-save-settings="" onClick={event => savePacketList(event, true)} className="min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800">{_alloW2DT('teacher.ui.packets_save_settings', 'Save with learning settings')} (.json)</button>
               <p>{_alloW2DT('teacher.ui.packets_open_settings', 'For personalized practice, open the JSON file in Packets → Make for my class. The text file holds only code names. Both files are for teachers only.')}</p>
             </form>
           </details>}
           <details className="rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2 text-xs text-slate-700">
             <summary className="cursor-pointer font-bold text-indigo-800">{_alloW2DT("teacher.ui.how_does_this_roster_connect_to", "How does this roster connect to AlloFlow?")}</summary>
-            <ul className="mt-2 ml-4 list-disc space-y-1">
+            <ul className="mt-2 ms-4 list-disc space-y-1">
               <li>{_alloW2DT("teacher.ui.use_codenames_only_never_enter_student", "Use codenames only. Never enter student names or other identifying information in the digital roster.")}</li>
               <li>{_alloW2DT("teacher.ui.groups_provide_reusable_differentiation_sett", "Groups provide reusable differentiation settings and can be synced to an active live session.")}</li>
               <li>{_alloW2DT("teacher.ui.matching_codenames_are_assigned_to_their", "Matching codenames are assigned to their roster group automatically when students join.")}</li>
@@ -3097,8 +3157,8 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               <h3 id="classroom-handoff-title" className="text-sm font-black text-blue-950">{_alloW2DT("teacher.ui.roster_from_google_classroom", "Roster from Google Classroom")}</h3>
               <p className="mt-1 text-xs text-blue-950">{replaceRosterMessage(pendingHandoff.groupsCount, pendingHandoff.studentsCount, 'Google Classroom')}{pendingHandoff.mode === 'link' ? (" " + _alloW2DT("teacher.ui.this_class_will_also_be_linked", "This class will also be linked to Google Classroom on this device, so later syncs keep every codename.")) : ''}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => cancelPendingHandoff()} className="min-h-10 rounded-lg border border-blue-300 bg-white px-3 text-xs font-bold text-blue-900 hover:bg-blue-100">{_alloW2DT("teacher.ui.cancel", "Cancel")}</button>
-                <button type="button" onClick={confirmPendingHandoff} className="min-h-10 rounded-lg bg-blue-700 px-3 text-xs font-bold text-white hover:bg-blue-800">{_alloW2DT("teacher.ui.replace_roster", "Replace roster")}</button>
+                <button type="button" onClick={() => cancelPendingHandoff()} className="min-h-11 rounded-lg border border-blue-300 bg-white px-3 text-xs font-bold text-blue-900 hover:bg-blue-100">{_alloW2DT("teacher.ui.cancel", "Cancel")}</button>
+                <button type="button" onClick={confirmPendingHandoff} className="min-h-11 rounded-lg bg-blue-700 px-3 text-xs font-bold text-white hover:bg-blue-800">{_alloW2DT("teacher.ui.replace_roster", "Replace roster")}</button>
               </div>
             </section>
           )}
@@ -3115,16 +3175,16 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               <h3 id="roster-update-preview-title" className="text-sm font-black text-indigo-950">{_alloW2DT("teacher.ui.review_roster_update", "Review roster update")}</h3>
               <p className="mt-1 text-xs text-indigo-950">{rosterUpdatePreview.matchedCount} {_alloW2DT("teacher.ui.existing_identities_match_current_groups_lea", "existing identities match. Current groups, learner IDs, codenames, preferences, history, seating, goals and submission keys stay in place. New codenames start unassigned.")}</p>
               <p className="mt-2 text-xs font-bold text-slate-800">{_alloW2DT("teacher.ui.add", "Add")} {rosterUpdatePreview.additions.length} {_alloW2DT("teacher.ui.codenames", "codenames")}</p>
-              {rosterUpdatePreview.additions.length > 0 && <ul className="mt-1 max-h-32 overflow-y-auto list-disc pl-5 text-xs text-slate-800">{rosterUpdatePreview.additions.map(entry => <li key={entry.learnerId}><span className="font-bold">{entry.codename}</span><span className="block break-all font-mono">{entry.learnerId}</span></li>)}</ul>}
-              {rosterUpdatePreview.matches.length > 0 && <details className="mt-2 text-xs text-slate-800"><summary className="cursor-pointer font-bold">{_alloW2DT("teacher.ui.review", "Review")} {rosterUpdatePreview.matchedCount} {_alloW2DT("teacher.ui.unchanged_identity_bindings", "unchanged identity bindings")}</summary><ul className="mt-1 max-h-32 overflow-y-auto list-disc pl-5">{rosterUpdatePreview.matches.map(entry => <li key={entry.learnerId}><span className="font-bold">{entry.codename}</span><span className="block break-all font-mono">{entry.learnerId}</span></li>)}</ul></details>}
+              {rosterUpdatePreview.additions.length > 0 && <ul className="mt-1 max-h-32 overflow-y-auto list-disc ps-5 text-xs text-slate-800">{rosterUpdatePreview.additions.map(entry => <li key={entry.learnerId}><span className="font-bold">{entry.codename}</span><span className="block break-all font-mono">{entry.learnerId}</span></li>)}</ul>}
+              {rosterUpdatePreview.matches.length > 0 && <details className="mt-2 text-xs text-slate-800"><summary className="cursor-pointer font-bold">{_alloW2DT("teacher.ui.review", "Review")} {rosterUpdatePreview.matchedCount} {_alloW2DT("teacher.ui.unchanged_identity_bindings", "unchanged identity bindings")}</summary><ul className="mt-1 max-h-32 overflow-y-auto list-disc ps-5">{rosterUpdatePreview.matches.map(entry => <li key={entry.learnerId}><span className="font-bold">{entry.codename}</span><span className="block break-all font-mono">{entry.learnerId}</span></li>)}</ul></details>}
               <p className="mt-2 text-xs font-bold text-amber-950">{_alloW2DT("teacher.ui.absent_from_this_file", "Absent from this file:")} {rosterUpdatePreview.retainedAbsences.length}{_alloW2DT("teacher.ui.keep_these_codenames_and_all_their", ". Keep these codenames and all their work for teacher review.")}</p>
-              {rosterUpdatePreview.retainedAbsences.length > 0 && <ul className="mt-1 max-h-32 overflow-y-auto list-disc pl-5 text-xs text-amber-950">{rosterUpdatePreview.retainedAbsences.map(entry => <li key={entry.learnerId}>{entry.codename}</li>)}</ul>}
-              {rosterUpdatePreview.conflicts.length > 0 && <div role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-xs text-red-950"><p className="font-bold">{_alloW2DT("teacher.ui.update_blocked_resolve_these_identity_confli", "Update blocked: resolve these identity conflicts in the source file.")}</p><ul className="mt-1 max-h-40 overflow-y-auto list-disc pl-5">{rosterUpdatePreview.conflicts.map((conflict, index) => <li key={conflict.code + index}>{conflict.codename ? conflict.codename + ': ' : ''}{conflict.message}</li>)}</ul></div>}
+              {rosterUpdatePreview.retainedAbsences.length > 0 && <ul className="mt-1 max-h-32 overflow-y-auto list-disc ps-5 text-xs text-amber-950">{rosterUpdatePreview.retainedAbsences.map(entry => <li key={entry.learnerId}>{entry.codename}</li>)}</ul>}
+              {rosterUpdatePreview.conflicts.length > 0 && <div role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-xs text-red-950"><p className="font-bold">{_alloW2DT("teacher.ui.update_blocked_resolve_these_identity_confli", "Update blocked: resolve these identity conflicts in the source file.")}</p><ul className="mt-1 max-h-40 overflow-y-auto list-disc ps-5">{rosterUpdatePreview.conflicts.map((conflict, index) => <li key={conflict.code + index}>{conflict.codename ? conflict.codename + ': ' : ''}{conflict.message}</li>)}</ul></div>}
               <p className="mt-3 text-xs text-slate-700">{_alloW2DT("teacher.ui.use_a_version_4_alloflow_export", "Use a version 4 AlloFlow export for this same class with reviewed stable learner IDs. A Google Classroom sync of a linked class reproduces the same learner IDs; an unlinked Classroom download has new IDs and cannot refresh an existing class. Imported settings and history are ignored by this update.")}</p>
               {rosterUpdatePreview.canApply && <label className="mt-3 flex items-start gap-2 text-xs font-bold text-indigo-950"><input type="checkbox" checked={rosterUpdateAcknowledged} onChange={event => setRosterUpdateAcknowledged(event.target.checked)} className="mt-0.5" /><span>{_alloW2DT("teacher.ui.i_reviewed_these_exact_codename_and", "I reviewed these exact codename and learner ID bindings and approve the additions. Absent learners will stay in the roster.")}</span></label>}
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={cancelRosterUpdate} className="min-h-10 rounded-lg border border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-900 hover:bg-indigo-100">{_alloW2DT("teacher.ui.cancel_update", "Cancel update")}</button>
-                <button type="button" onClick={confirmRosterUpdate} disabled={!rosterUpdatePreview.canApply || !rosterUpdateAcknowledged || !!rosterUpdateCompletion} className="min-h-10 rounded-lg bg-indigo-700 px-3 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-40">{_alloW2DT("teacher.ui.confirm_safe_update", "Confirm safe update")}</button>
+                <button type="button" onClick={cancelRosterUpdate} className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-900 hover:bg-indigo-100">{_alloW2DT("teacher.ui.cancel_update", "Cancel update")}</button>
+                <button type="button" onClick={confirmRosterUpdate} disabled={!rosterUpdatePreview.canApply || !rosterUpdateAcknowledged || !!rosterUpdateCompletion} className="min-h-11 rounded-lg bg-indigo-700 px-3 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-40">{_alloW2DT("teacher.ui.confirm_safe_update", "Confirm safe update")}</button>
               </div>
             </section>
           )}
@@ -3132,8 +3192,8 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             <section className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2" aria-label={_alloW2DT("teacher.ui.roster_import_recovery", "Roster import recovery")}>
               <p className="text-xs font-bold text-amber-950">{_alloW2DT("teacher.ui.the_pre_import_roster", "The pre-import roster (")}{rosterImportUndo.groupCount} {_alloW2DT("teacher.ui.groups", "groups,")} {rosterImportUndo.studentCount} {_alloW2DT("teacher.ui.codenames_is_available_until_another_import", "codenames) is available until another import, dismissal, or page reload. It is kept in memory only.")}</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={handleRestoreRosterImport} className="min-h-10 rounded-lg bg-amber-800 px-3 text-xs font-bold text-white hover:bg-amber-900">{_alloW2DT("teacher.ui.restore_previous_roster_2", "Restore previous roster")}</button>
-                <button type="button" onClick={() => { setRosterImportUndo(null); announceRoster('Previous roster recovery dismissed.'); }} className="min-h-10 rounded-lg border border-amber-400 bg-white px-3 text-xs font-bold text-amber-900 hover:bg-amber-100">{_alloW2DT("teacher.ui.dismiss", "Dismiss")}</button>
+                <button type="button" onClick={handleRestoreRosterImport} className="min-h-11 rounded-lg bg-amber-800 px-3 text-xs font-bold text-white hover:bg-amber-900">{_alloW2DT("teacher.ui.restore_previous_roster_2", "Restore previous roster")}</button>
+                <button type="button" onClick={() => { setRosterImportUndo(null); announceRoster('Previous roster recovery dismissed.'); }} className="min-h-11 rounded-lg border border-amber-400 bg-white px-3 text-xs font-bold text-amber-900 hover:bg-amber-100">{_alloW2DT("teacher.ui.dismiss", "Dismiss")}</button>
               </div>
             </section>
           )}
@@ -3144,22 +3204,22 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                   <h3 id="roster-print-options-title" className="text-sm font-black text-cyan-950">{_alloW2DT("teacher.ui.print_worksheet_options", "Print worksheet options")}</h3>
                   <p className="mt-1 text-xs text-cyan-900">{_alloW2DT("teacher.ui.choose_the_blank_column_layout_before", "Choose the blank-column layout before opening the print dialog.")}</p>
                 </div>
-                <button type="button" onClick={() => setShowPrintOptions(false)} className="min-h-9 min-w-9 rounded-full hover:bg-cyan-100" aria-label={_alloW2DT("teacher.ui.close_worksheet_options", "Close worksheet options")}><X size={16} className="mx-auto" /></button>
+                <button type="button" onClick={() => setShowPrintOptions(false)} className="min-h-11 min-w-11 rounded-full hover:bg-cyan-100" aria-label={_alloW2DT("teacher.ui.close_worksheet_options", "Close worksheet options")}><X size={16} className="mx-auto" /></button>
               </div>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.location_column", "Location column")}<select value={printLocationPosition} onChange={event => setPrintLocationPosition(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
+                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.location_column", "Location column")}<select value={printLocationPosition} onChange={event => setPrintLocationPosition(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
                     <option value="after-name">{_alloW2DT("teacher.ui.after_student_name", "After student name")}</option>
                     <option value="before-name">{_alloW2DT("teacher.ui.before_student_name", "Before student name")}</option>
                     <option value="hidden">{_alloW2DT("teacher.ui.do_not_print_location", "Do not print location")}</option>
                   </select>
                 </label>
-                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.writing_space", "Writing space")}<select value={printRowSize} onChange={event => setPrintRowSize(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
+                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.writing_space", "Writing space")}<select value={printRowSize} onChange={event => setPrintRowSize(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
                     <option value="compact">{_alloW2DT("teacher.ui.compact_8_mm", "Compact · 8 mm")}</option>
                     <option value="standard">{_alloW2DT("teacher.ui.standard_12_mm", "Standard · 12 mm")}</option>
                     <option value="large">{_alloW2DT("teacher.ui.large_16_mm", "Large · 16 mm")}</option>
                   </select>
                 </label>
-                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.order", "Order")}<select value={printSortBy} onChange={event => setPrintSortBy(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
+                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.order", "Order")}<select value={printSortBy} onChange={event => setPrintSortBy(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
                     <option value="codename">{_alloW2DT("teacher.ui.codename", "Codename")}</option>
                     <option value="group">{_alloW2DT("teacher.ui.group_then_codename_prints_group_labels", "Group, then codename (prints group labels)")}</option>
                   </select>
@@ -3167,14 +3227,14 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               </div>
               <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-cyan-900">{_alloW2DT("teacher.ui.these_options_are_temporary_names_and", "These options are temporary. Names and locations remain handwritten and are never stored in AlloFlow.")}</p>
-                <button type="button" onClick={handlePrintRosterWorksheet} disabled={!studentCodenames.length} className="min-h-10 shrink-0 rounded-lg bg-cyan-800 px-3 text-xs font-bold text-white hover:bg-cyan-900 disabled:opacity-40"><Printer size={14} className="mr-1 inline" /> {_alloW2DT("teacher.ui.print_with_these_options", "Print with these options")}</button>
+                <button type="button" onClick={handlePrintRosterWorksheet} disabled={!studentCodenames.length} className="min-h-11 shrink-0 rounded-lg bg-cyan-800 px-3 text-xs font-bold text-white hover:bg-cyan-900 disabled:opacity-40"><Printer size={14} className="me-1 inline" /> {_alloW2DT("teacher.ui.print_with_these_options", "Print with these options")}</button>
               </div>
             </section>
           )}
           {showBatchConfig && (
             <section className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4" aria-labelledby="roster-batch-title">
-              <div className="flex items-start justify-between gap-3"><div><h3 id="roster-batch-title" className="text-sm font-black text-amber-950">{_alloW2DT("teacher.ui.differentiate_by_group", "Differentiate by group")}</h3><p className="mt-1 text-xs text-amber-900">{_alloW2DT("teacher.ui.create_the_selected_resource_types_for", "Create the selected resource types for every roster group.")}</p></div><button type="button" onClick={() => setShowBatchConfig(false)} className="min-h-9 min-w-9 rounded-full hover:bg-amber-100" aria-label={_alloW2DT("teacher.ui.close_batch_configuration", "Close batch configuration")}><X size={16} className="mx-auto" /></button></div>
-              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">{Object.keys(batchTypes).map(type => <label key={type} className="flex min-h-10 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 text-xs font-bold text-amber-950"><input type="checkbox" checked={!!batchTypes[type]} onChange={event => setBatchTypes(previous => ({ ...previous, [type]: event.target.checked }))} /> {type.replace(/-/g, ' ')}</label>)}</div>
+              <div className="flex items-start justify-between gap-3"><div><h3 id="roster-batch-title" className="text-sm font-black text-amber-950">{_alloW2DT("teacher.ui.differentiate_by_group", "Differentiate by group")}</h3><p className="mt-1 text-xs text-amber-900">{_alloW2DT("teacher.ui.create_the_selected_resource_types_for", "Create the selected resource types for every roster group.")}</p></div><button type="button" onClick={() => setShowBatchConfig(false)} className="min-h-11 min-w-11 rounded-full hover:bg-amber-100" aria-label={_alloW2DT("teacher.ui.close_batch_configuration", "Close batch configuration")}><X size={16} className="mx-auto" /></button></div>
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">{Object.keys(batchTypes).map(type => <label key={type} className="flex min-h-11 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 text-xs font-bold text-amber-950"><input type="checkbox" checked={!!batchTypes[type]} onChange={event => setBatchTypes(previous => ({ ...previous, [type]: event.target.checked }))} /> {type.replace(/-/g, ' ')}</label>)}</div>
               {batchStatus && <p role="alert" className="mt-2 text-xs font-bold text-red-700">{batchStatus}</p>}
               <div className="mt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2"><button type="button" onClick={() => setShowBatchConfig(false)} className="min-h-11 rounded-lg border border-slate-400 px-4 text-sm font-bold">{_alloW2DT("teacher.ui.cancel", "Cancel")}</button><button type="button" onClick={handleRunBatchGenerate} disabled={!!_teacherAiDoor(t)?.disabled} className="min-h-11 rounded-lg bg-amber-700 px-4 text-sm font-bold text-white disabled:opacity-50">{_alloW2DT("teacher.ui.generate_for", "Generate for")} {groupIds.length} {_alloW2DT("teacher.ui.group", "group")}{groupIds.length === 1 ? '' : 's'}</button></div>
             </section>
@@ -3199,7 +3259,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               <div key={gId} className="border border-slate-400 rounded-xl overflow-hidden transition-all motion-reduce:transition-none hover:border-indigo-200">
                 <button type="button" data-help-key="roster_group_card" onClick={() => setExpandedGroup(isExpanded ? null : gId)}
                   aria-expanded={isExpanded} aria-controls={'roster-group-' + gId}
-                  className="w-full flex items-center gap-3 p-3 bg-slate-50 hover:bg-slate-100 transition-colors motion-reduce:transition-none text-left">
+                  className="w-full flex items-center gap-3 p-3 bg-slate-50 hover:bg-slate-100 transition-colors motion-reduce:transition-none text-start">
                   <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: group.color || '#4F46E5' }} />
                   <div className="flex-1 min-w-0">
                     <div className="font-bold text-sm text-slate-800 truncate">{group.name}</div>
@@ -3248,11 +3308,11 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                                 {rosterKey.progressHistory[name].length}s
                               </span>
                             )}
-                            <select value={students[name] || ''} onChange={event => handleMoveStudent(name, event.target.value)} aria-label={(_alloW2DT("teacher.ui.move", "Move") + " ") + name + ' to group'} className="min-h-9 max-w-[10rem] rounded-lg border border-indigo-300 bg-white px-2 text-xs text-indigo-900"><option value="">{_alloW2DT("teacher.ui.unassigned", "Unassigned")}</option>{groupIds.map(id => <option key={id} value={id}>{groups[id].name}</option>)}</select>
+                            <select value={students[name] || ''} onChange={event => handleMoveStudent(name, event.target.value)} aria-label={(_alloW2DT("teacher.ui.move", "Move") + " ") + name + ' to group'} className="min-h-11 max-w-[10rem] rounded-lg border border-indigo-300 bg-white px-2 text-xs text-indigo-900"><option value="">{_alloW2DT("teacher.ui.unassigned", "Unassigned")}</option>{groupIds.map(id => <option key={id} value={id}>{groups[id].name}</option>)}</select>
                             <button type="button" onClick={() => setReadingPreferencesStudent(name)} className="w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-indigo-100 hover:text-indigo-900 transition-colors motion-reduce:transition-none" aria-label={(_alloW2DT("teacher.ui.edit_reading_preferences_for", "Edit reading preferences for") + " ") + name} title={_alloW2DT("teacher.ui.reading_preferences", "Reading preferences")}>
                               <span aria-hidden="true">★</span>
                             </button>
-                            <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-9 rounded-lg border border-red-200 bg-white px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none" aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}>{_alloW2DT("teacher.ui.delete", "Delete")}</button>
+                            <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-11 rounded-lg border border-red-200 bg-white px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none" aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}>{_alloW2DT("teacher.ui.delete", "Delete")}</button>
                           </span>
                         ))}
                         {shownStudents.length === 0 && <span className="text-xs text-slate-600 italic">{normalizedStudentQuery ? 'No matching codenames' : (t('roster.no_students') || 'No students assigned')}</span>}
@@ -3262,7 +3322,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                       <button type="button" onClick={() => onApplyGroup(gId)} className="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none flex items-center gap-1.5">
                         <Sparkles size={12} /> {t('roster.apply_to_generator') || 'Apply to Generator'}
                       </button>
-                      <button type="button" onClick={() => handleRemoveGroup(gId)} className="px-3 py-1.5 bg-red-50 text-red-800 rounded-lg text-xs font-bold hover:bg-red-100 transition-colors motion-reduce:transition-none sm:ml-auto flex items-center gap-1.5">
+                      <button type="button" onClick={() => handleRemoveGroup(gId)} data-td-sm-ms-auto="" className="px-3 py-1.5 bg-red-50 text-red-800 rounded-lg text-xs font-bold hover:bg-red-100 transition-colors motion-reduce:transition-none sm:ms-auto flex items-center gap-1.5">
                         <Trash2 size={12} /> {t('roster.delete_group') || 'Delete Group'}
                       </button>
                     </div>
@@ -3296,7 +3356,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
            <div className="mt-4 pt-4 border-t border-slate-100">
              <div className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                <Users size={14} /> {t('roster.manage_students') || 'Manage Students'}
-               <span className="ml-auto text-xs font-medium normal-case tracking-normal text-slate-600">{studentCodenames.length}/{ALLO_ROSTER_MAX_STUDENTS}</span>
+               <span className="ms-auto text-xs font-medium normal-case tracking-normal text-slate-600">{studentCodenames.length}/{ALLO_ROSTER_MAX_STUDENTS}</span>
              </div>
              <div className="flex flex-col gap-2">
                <p className="text-xs text-slate-700">{_alloW2DT("teacher.ui.add_a_codename_only_use_the", "Add a codename only. Use the printable worksheet for a private handwritten name and location mapping.")}</p>
@@ -3315,24 +3375,24 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                          <option value="">{t('codenames.pick_animal') || '— Animal —'}</option>
                          {rosterAnimals.map(a => <option key={a} value={a}>{a}</option>)}
                        </select>
-                       <button type="button" onClick={randomizeRosterName} title={t('common.randomize') || 'Randomize'} aria-label={t('common.randomize') || 'Randomize codename'} className="min-h-10 min-w-10 p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600">
+                       <button type="button" onClick={randomizeRosterName} title={t('common.randomize') || 'Randomize'} aria-label={t('common.randomize') || 'Randomize codename'} className="min-h-11 min-w-11 p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600">
                          <RefreshCw size={12} />
                        </button>
                      </div>
                    </div>
                  <select value={newStudentGroup} onChange={e => setNewStudentGroup(e.target.value)}
                    aria-label={t('roster.assign_group') || 'Assign to group'}
-                   className="w-full sm:w-auto min-h-10 px-2 py-1.5 rounded-lg border border-slate-400 text-xs focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+                   className="w-full sm:w-auto min-h-11 px-2 py-1.5 rounded-lg border border-slate-400 text-xs focus:ring-2 focus:ring-indigo-400 focus:outline-none">
                    <option value="">{t('roster.unassigned') || 'Unassigned'}</option>
                    {groupIds.map(gId => <option key={gId} value={gId}>{groups[gId].name}</option>)}
                  </select>
                  <button type="button" onClick={handleAddStudent} disabled={!rosterAdjIsValid || !rosterAnimalIsValid || studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS} title={studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS ? (_alloW2DT("teacher.ui.maximum", "Maximum") + " ") + ALLO_ROSTER_MAX_STUDENTS + (" " + _alloW2DT("teacher.ui.codenames_reached", "codenames reached")) : undefined}
-                   className="w-full sm:w-auto min-h-10 px-3 py-1.5 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 flex items-center justify-center gap-1">
+                   className="w-full sm:w-auto min-h-11 px-3 py-1.5 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 flex items-center justify-center gap-1">
                    <Plus size={14} /> {t('roster.add_student') || 'Add'}
                  </button>
                </div>
                {rosterAdjIsValid && rosterAnimalIsValid && (
-                 <div className="text-xs text-teal-600 font-medium pl-1">
+                 <div className="text-xs text-teal-600 font-medium ps-1">
                    <span>{_alloW2DT("teacher.ui.codename_2", "Codename:")} <strong>{rosterAdj} {rosterAnimal}</strong></span>
                  </div>
                )}
@@ -3349,20 +3409,20 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                     {renderPrivateLabel(name, 'amber')}
                     {packetSettingsButton(name)}
                     {rosterKey?.progressHistory?.[name]?.length > 0 && (
-                      <span className="text-xs bg-amber-100 text-amber-800 px-1 py-0.5 rounded-full font-mono ml-0.5" title={_alloW2DT("teacher.ui.sessions", "{v1} sessions", { v1: rosterKey.progressHistory[name].length })}>
+                      <span className="text-xs bg-amber-100 text-amber-800 px-1 py-0.5 rounded-full font-mono ms-0.5" title={_alloW2DT("teacher.ui.sessions", "{v1} sessions", { v1: rosterKey.progressHistory[name].length })}>
                         {rosterKey.progressHistory[name].length}s
                       </span>
                     )}
                     <select onChange={e => handleMoveStudent(name, e.target.value)} value={students[name] || ''}
                       aria-label={(_alloW2DT("teacher.ui.move", "Move") + " ") + name + ' to group'}
-                      className="min-h-9 max-w-[10rem] rounded-lg border border-amber-300 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer text-amber-800 ml-1">
+                      className="min-h-11 max-w-[10rem] rounded-lg border border-amber-300 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer text-amber-800 ms-1">
                       <option value="">{_alloW2DT("teacher.ui.unassigned", "Unassigned")}</option>
                       {groupIds.map(gId => <option key={gId} value={gId}>{groups[gId].name}</option>)}
                     </select>
                     <button type="button" onClick={() => setReadingPreferencesStudent(name)} className="w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-amber-100 hover:text-amber-950 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600" aria-label={(_alloW2DT("teacher.ui.edit_reading_preferences_for", "Edit reading preferences for") + " ") + name} title={_alloW2DT("teacher.ui.reading_preferences", "Reading preferences")}>
                       <span aria-hidden="true">★</span>
                     </button>
-                    <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-9 rounded-lg border border-red-200 px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600" aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}>{_alloW2DT("teacher.ui.delete", "Delete")}</button>
+                    <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-11 rounded-lg border border-red-200 px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600" aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}>{_alloW2DT("teacher.ui.delete", "Delete")}</button>
                   </span>
                 ))}
               </div>
@@ -3382,11 +3442,11 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                     <h3 id="roster-reading-preferences-title" className="text-sm font-black text-violet-950">{_alloW2DT("teacher.ui.reading_preferences_2", "Reading preferences ·")} {readingPreferencesStudent}</h3>
                     <p className="mt-1 text-xs text-violet-800">{_alloW2DT("teacher.ui.use_neutral_preferences_only_the_learner", "Use neutral preferences only. The learner can privately change these choices at any time.")}</p>
                   </div>
-                  <button type="button" onClick={() => setReadingPreferencesStudent(null)} className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-full bg-white text-violet-800 hover:bg-violet-100 focus:outline-none focus:ring-2 focus:ring-violet-500" aria-label={_alloW2DT("teacher.ui.close_reading_preferences", "Close reading preferences")}>
+                  <button type="button" onClick={() => setReadingPreferencesStudent(null)} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full bg-white text-violet-800 hover:bg-violet-100 focus:outline-none focus:ring-2 focus:ring-violet-500" aria-label={_alloW2DT("teacher.ui.close_reading_preferences", "Close reading preferences")}>
                     <X size={14} />
                   </button>
                 </div>
-                <label className="mt-3 block text-xs font-bold text-violet-950">{_alloW2DT("teacher.ui.preferred_reading_theme", "Preferred reading theme")}<select value={preference.readingTheme || ''} onChange={event => handleSetLearnerReadingTheme(readingPreferencesStudent, event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-violet-300 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                <label className="mt-3 block text-xs font-bold text-violet-950">{_alloW2DT("teacher.ui.preferred_reading_theme", "Preferred reading theme")}<select value={preference.readingTheme || ''} onChange={event => handleSetLearnerReadingTheme(readingPreferencesStudent, event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-violet-300 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500">
                     <option value="">{_alloW2DT("teacher.ui.use_group_class_default", "Use group/class default (")}{fallbackLabel})</option>
                     {ALLO_TEACHER_READING_THEME_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
                   </select>
@@ -3397,13 +3457,13 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                   <div className="mt-2 flex flex-wrap gap-2">
                     {ALLO_TEACHER_READING_THEME_OPTIONS.map(option => {
                       const selected = favorites.includes(option.id);
-                      return <button type="button" key={option.id} onClick={() => handleToggleLearnerReadingFavorite(readingPreferencesStudent, option.id)} aria-pressed={selected} className={`min-h-9 rounded-full border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${selected ? 'border-violet-700 bg-violet-700 text-white' : 'border-violet-300 bg-white text-violet-900 hover:bg-violet-100'}`}>{selected ? '★ ' : '☆ '}{option.label}</button>;
+                      return <button type="button" key={option.id} onClick={() => handleToggleLearnerReadingFavorite(readingPreferencesStudent, option.id)} aria-pressed={selected} className={`min-h-11 rounded-full border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${selected ? 'border-violet-700 bg-violet-700 text-white' : 'border-violet-300 bg-white text-violet-900 hover:bg-violet-100'}`}>{selected ? '★ ' : '☆ '}{option.label}</button>;
                     })}
                   </div>
                 </fieldset>
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-violet-200 pt-3">
                   <span className="text-xs text-violet-800">{_alloW2DT("teacher.ui.choice_priority_learner_saved_preference_gro", "Choice priority: learner → saved preference → group → class → device.")}</span>
-                  <button type="button" onClick={() => handleResetLearnerReadingPreference(readingPreferencesStudent)} className="min-h-9 shrink-0 rounded-lg border border-violet-300 bg-white px-3 text-xs font-bold text-violet-900 hover:bg-violet-100">{_alloW2DT("teacher.ui.reset_to_defaults", "Reset to defaults")}</button>
+                  <button type="button" onClick={() => handleResetLearnerReadingPreference(readingPreferencesStudent)} className="min-h-11 shrink-0 rounded-lg border border-violet-300 bg-white px-3 text-xs font-bold text-violet-900 hover:bg-violet-100">{_alloW2DT("teacher.ui.reset_to_defaults", "Reset to defaults")}</button>
                 </div>
               </section>
             );
@@ -3413,7 +3473,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               <summary className="cursor-pointer font-bold text-sm text-cyan-900">{_alloW2DT("teacher.ui.saved_session_history", "Saved session history (")}{rosterKey.sessionHistory.length})</summary>
               <div role="group" className="mt-3 rounded-lg border border-cyan-100 bg-white p-2" aria-label={_alloW2DT("teacher.ui.saved_session_history_filters", "Saved session history filters")}>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <label className="text-xs font-bold text-cyan-900">{_alloW2DT("teacher.ui.focus", "Focus")}<select value={sessionHistoryFocus} onChange={event => setSessionHistoryFocus(event.target.value)} className="mt-1 min-h-9 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800" aria-label={_alloW2DT("teacher.ui.filter_saved_sessions_by_follow_up", "Filter saved sessions by follow-up focus")}>
+                  <label className="text-xs font-bold text-cyan-900">{_alloW2DT("teacher.ui.focus", "Focus")}<select value={sessionHistoryFocus} onChange={event => setSessionHistoryFocus(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800" aria-label={_alloW2DT("teacher.ui.filter_saved_sessions_by_follow_up", "Filter saved sessions by follow-up focus")}>
                       <option value="all">{_alloW2DT("teacher.ui.all_saved_sessions", "All saved sessions")}</option>
                       <option value="follow_up">{_alloW2DT("teacher.ui.needs_follow_up", "Needs follow-up")}</option>
                       <option value="revision">{_alloW2DT("teacher.ui.revision_opportunities", "Revision opportunities")}</option>
@@ -3421,7 +3481,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                       <option value="planned">{_alloW2DT("teacher.ui.has_follow_up_plan", "Has follow-up plan")}</option>
                     </select>
                   </label>
-                  <label className="text-xs font-bold text-cyan-900">{_alloW2DT("teacher.ui.activity", "Activity")}<select value={sessionHistoryActivityKind} onChange={event => setSessionHistoryActivityKind(event.target.value)} className="mt-1 min-h-9 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800" aria-label={_alloW2DT("teacher.ui.filter_saved_sessions_by_activity_type", "Filter saved sessions by activity type")}>
+                  <label className="text-xs font-bold text-cyan-900">{_alloW2DT("teacher.ui.activity", "Activity")}<select value={sessionHistoryActivityKind} onChange={event => setSessionHistoryActivityKind(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800" aria-label={_alloW2DT("teacher.ui.filter_saved_sessions_by_activity_type", "Filter saved sessions by activity type")}>
                       <option value="all">{_alloW2DT("teacher.ui.all_activity_types", "All activity types")}</option>
                       {sessionActivityKinds.map(kind => <option key={kind} value={kind}>{kind.replace(/_/g, ' ')}</option>)}
                     </select>
@@ -3439,7 +3499,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                     </summary>
                     <div className="mt-2 text-xs text-slate-600 space-y-1">
                       <div className="flex justify-end">
-                        <button type="button" onClick={() => downloadRosterSessionEvidenceCsv(session)} className="min-h-9 rounded-lg border border-cyan-300 bg-cyan-50 px-2 py-1 text-xs font-bold text-cyan-900 hover:bg-cyan-100" aria-label={_alloW2DT("teacher.ui.download_this_privacy_safe_session_evidence", "Download this privacy-safe session evidence report as CSV")}>{_alloW2DT("teacher.ui.download_evidence_csv", "Download evidence CSV")}</button>
+                        <button type="button" onClick={() => downloadRosterSessionEvidenceCsv(session)} className="min-h-11 rounded-lg border border-cyan-300 bg-cyan-50 px-2 py-1 text-xs font-bold text-cyan-900 hover:bg-cyan-100" aria-label={_alloW2DT("teacher.ui.download_this_privacy_safe_session_evidence", "Download this privacy-safe session evidence report as CSV")}>{_alloW2DT("teacher.ui.download_evidence_csv", "Download evidence CSV")}</button>
                       </div>
                       {typeof session.durationMinutes === 'number' && <p>{_alloW2DT("teacher.ui.duration", "Duration:")} {session.durationMinutes} {_alloW2DT("teacher.ui.min", "min")}</p>}
                       <div className="rounded-lg border border-violet-100 bg-violet-50/60 p-2" data-session-follow-up-planner={session.id}>
@@ -3455,7 +3515,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                           />
                           <span className="mt-1 block font-normal text-violet-700">{_alloW2DT("teacher.ui.use_codenames_only_this_note_is", "Use codenames only. This note is stored on this device and included in roster backups.")}</span>
                         </label>
-                        <button type="button" onClick={() => saveSessionNote(session)} className="min-h-9 rounded-lg border border-violet-300 bg-white px-2 text-xs font-bold text-violet-900">{_alloW2DT("teacher.ui.save_codename_note", "Save codename note")}</button>
+                        <button type="button" onClick={() => saveSessionNote(session)} className="min-h-11 rounded-lg border border-violet-300 bg-white px-2 text-xs font-bold text-violet-900">{_alloW2DT("teacher.ui.save_codename_note", "Save codename note")}</button>
                         {(() => {
                           const draft = planDraftFor(session);
                           const savedPlan = normalizeRosterSessionFollowUpPlan(session.followUpPlan);
@@ -3471,12 +3531,12 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                             <div className="mt-2 border-t border-violet-100 pt-2">
                               {safeFollowUpResources.length === 0 && <p className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">{_alloW2DT("teacher.ui.create_or_restore_a_student_safe", "Create or restore a student-safe resource in History to prepare this follow-up. Any saved plan remains available to review or clear.")}</p>}
                               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                <label className="text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.existing_resource", "Existing resource")}<select value={draft.resourceId} disabled={safeFollowUpResources.length === 0 || liveSending} onChange={event => setSessionPlanDrafts(previous => ({ ...previous, [session.id]: { ...draft, resourceId: event.target.value } }))} aria-label={(_alloW2DT("teacher.ui.choose_follow_up_resource_for_session", "Choose follow-up resource for session") + " ") + session.id} className="mt-1 min-h-9 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800 disabled:bg-slate-100">
+                                <label className="text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.existing_resource", "Existing resource")}<select value={draft.resourceId} disabled={safeFollowUpResources.length === 0 || liveSending} onChange={event => setSessionPlanDrafts(previous => ({ ...previous, [session.id]: { ...draft, resourceId: event.target.value } }))} aria-label={(_alloW2DT("teacher.ui.choose_follow_up_resource_for_session", "Choose follow-up resource for session") + " ") + session.id} className="mt-1 min-h-11 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800 disabled:bg-slate-100">
                                     {safeFollowUpResources.length === 0 && <option value="">{_alloW2DT("teacher.ui.no_student_safe_resources_in_history", "No student-safe resources in History")}</option>}
                                     {safeFollowUpResources.map(item => <option key={item.id} value={item.id}>{item.title || item.type || _alloW2DT("teacher.ui.untitled_resource", "Untitled resource")}</option>)}
                                   </select>
                                 </label>
-                                <label className="text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.planned_audience", "Planned audience")}<select value={draft.audienceKey} disabled={liveSending} onChange={event => setSessionPlanDrafts(previous => ({ ...previous, [session.id]: { ...draft, audienceKey: event.target.value } }))} aria-label={(_alloW2DT("teacher.ui.choose_follow_up_audience_for_session", "Choose follow-up audience for session") + " ") + session.id} className="mt-1 min-h-9 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800">
+                                <label className="text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.planned_audience", "Planned audience")}<select value={draft.audienceKey} disabled={liveSending} onChange={event => setSessionPlanDrafts(previous => ({ ...previous, [session.id]: { ...draft, audienceKey: event.target.value } }))} aria-label={(_alloW2DT("teacher.ui.choose_follow_up_audience_for_session", "Choose follow-up audience for session") + " ") + session.id} className="mt-1 min-h-11 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800">
                                     <option value="class">{_alloW2DT("teacher.ui.whole_class", "Whole class")}</option>
                                     {supportCohorts.map(cohort => <option key={cohort.code} value={'cohort:' + cohort.code}>{cohort.label} ({cohort.count})</option>)}
                                   </select>
@@ -3485,12 +3545,12 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                               <p className="mt-2 text-xs text-slate-600">{_alloW2DT("teacher.ui.planned_audience_is_a_private_distribution", "Planned audience is a private distribution reminder. Prepared links are shareable, not recipient-restricted. When a live session is active, the explicit live action below re-resolves current recipients before using the existing class or individual delivery controls.")}</p>
                               {planDirty && <p role="status" className="mt-2 text-xs font-bold text-amber-800">{_alloW2DT("teacher.ui.save_your_plan_changes_before_opening", "Save your plan changes before opening, assigning, or presenting this resource.")}</p>}
                               <div className="mt-2 flex flex-wrap gap-2">
-                                <button type="button" onClick={() => saveSessionPlan(session)} disabled={safeFollowUpResources.length === 0 || liveSending} className="min-h-9 rounded-lg border border-violet-300 bg-violet-100 px-2 text-xs font-bold text-violet-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.save_follow_up_plan", "Save follow-up plan")}</button>
-                                {savedResource && typeof onOpenFollowUpResource === 'function' && <button type="button" onClick={() => onOpenFollowUpResource(savedResource)} disabled={planDirty || liveSending} className="min-h-9 rounded-lg border border-sky-300 bg-sky-50 px-2 text-xs font-bold text-sky-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.open_planned_resource", "Open planned resource")}</button>}
-                                {savedResource && typeof onPrepareFollowUpAssignment === 'function' && <button type="button" onClick={() => onPrepareFollowUpAssignment(savedResource)} disabled={planDirty || liveSending} className="min-h-9 rounded-lg border border-emerald-300 bg-emerald-50 px-2 text-xs font-bold text-emerald-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.prepare_assignment_link", "Prepare assignment link")}</button>}
-                                {canSendToLive && <button type="button" onClick={() => sendSessionPlanToLive(session)} disabled={liveActionInFlight} aria-label={liveActionLabel + (" " + _alloW2DT("teacher.ui.from_saved_follow_up_plan", "from saved follow-up plan"))} className="min-h-9 rounded-lg border border-fuchsia-300 bg-fuchsia-50 px-2 text-xs font-bold text-fuchsia-900 disabled:cursor-not-allowed disabled:opacity-50">{liveSending ? (savedPlan.audience === 'cohort' ? _alloW2DT("teacher.ui.assigning", "Assigning…") : _alloW2DT("teacher.ui.presenting", "Presenting…")) : liveActionLabel}</button>}
-                                {savedPlan && <button type="button" onClick={() => setSessionPlanStatus(session, savedPlan.status === 'completed' ? 'planned' : 'completed')} disabled={planDirty || liveSending} className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50">{savedPlan.status === 'completed' ? _alloW2DT("teacher.ui.reopen_plan", "Reopen plan") : _alloW2DT("teacher.ui.mark_complete", "Mark complete")}</button>}
-                                {savedPlan && <button type="button" onClick={() => clearSessionPlan(session)} disabled={liveSending} className="min-h-9 rounded-lg border border-rose-200 bg-white px-2 text-xs font-bold text-rose-700 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.clear_plan", "Clear plan")}</button>}
+                                <button type="button" onClick={() => saveSessionPlan(session)} disabled={safeFollowUpResources.length === 0 || liveSending} className="min-h-11 rounded-lg border border-violet-300 bg-violet-100 px-2 text-xs font-bold text-violet-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.save_follow_up_plan", "Save follow-up plan")}</button>
+                                {savedResource && typeof onOpenFollowUpResource === 'function' && <button type="button" onClick={() => onOpenFollowUpResource(savedResource)} disabled={planDirty || liveSending} className="min-h-11 rounded-lg border border-sky-300 bg-sky-50 px-2 text-xs font-bold text-sky-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.open_planned_resource", "Open planned resource")}</button>}
+                                {savedResource && typeof onPrepareFollowUpAssignment === 'function' && <button type="button" onClick={() => onPrepareFollowUpAssignment(savedResource)} disabled={planDirty || liveSending} className="min-h-11 rounded-lg border border-emerald-300 bg-emerald-50 px-2 text-xs font-bold text-emerald-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.prepare_assignment_link", "Prepare assignment link")}</button>}
+                                {canSendToLive && <button type="button" onClick={() => sendSessionPlanToLive(session)} disabled={liveActionInFlight} aria-label={liveActionLabel + (" " + _alloW2DT("teacher.ui.from_saved_follow_up_plan", "from saved follow-up plan"))} className="min-h-11 rounded-lg border border-fuchsia-300 bg-fuchsia-50 px-2 text-xs font-bold text-fuchsia-900 disabled:cursor-not-allowed disabled:opacity-50">{liveSending ? (savedPlan.audience === 'cohort' ? _alloW2DT("teacher.ui.assigning", "Assigning…") : _alloW2DT("teacher.ui.presenting", "Presenting…")) : liveActionLabel}</button>}
+                                {savedPlan && <button type="button" onClick={() => setSessionPlanStatus(session, savedPlan.status === 'completed' ? 'planned' : 'completed')} disabled={planDirty || liveSending} className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50">{savedPlan.status === 'completed' ? _alloW2DT("teacher.ui.reopen_plan", "Reopen plan") : _alloW2DT("teacher.ui.mark_complete", "Mark complete")}</button>}
+                                {savedPlan && <button type="button" onClick={() => clearSessionPlan(session)} disabled={liveSending} className="min-h-11 rounded-lg border border-rose-200 bg-white px-2 text-xs font-bold text-rose-700 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.clear_plan", "Clear plan")}</button>}
                               </div>
                               {savedPlan && <p className="mt-2 text-xs text-violet-800"><span className="font-bold">{savedPlan.status === 'completed' ? _alloW2DT("teacher.ui.completed", "Completed") : _alloW2DT("teacher.ui.planned", "Planned")}:</span> {savedPlan.resourceTitle} · {savedPlan.cohortLabel}{!savedResource ? (" " + _alloW2DT("teacher.ui.resource_no_longer_available_in_history", "· resource no longer available in History")) : ''}</p>}
                             </div>
@@ -3522,7 +3582,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                             <p><span className="font-bold">{_alloW2DT("teacher.ui.group_patterns", "Group patterns:")}</span> {session.insightBrief.groups.filter(group => group.followUpCount > 0).map(group => `${groups[group.groupId]?.name || group.groupId}: ${group.followUpCount} follow-up`).join(' · ')}</p>
                           )}
                           {Array.isArray(session.insightBrief.nextMoves) && session.insightBrief.nextMoves.length > 0 && (
-                            <ul className="mt-1 list-disc pl-4">
+                            <ul className="mt-1 list-disc ps-4">
                               {session.insightBrief.nextMoves.map(move => <li key={move.code}>{move.label}</li>)}
                             </ul>
                           )}
@@ -3546,7 +3606,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               <span>{groupIds.length} {_alloW2DT("teacher.ui.group", "group")}{groupIds.length !== 1 ? 's' : ''}</span>
               <span>{Object.keys(students).length} {_alloW2DT("teacher.ui.student", "student")}{Object.keys(students).length !== 1 ? 's' : ''}</span>
               <span>{getUnassigned().length} {_alloW2DT("teacher.ui.unassigned_2", "unassigned")}</span>
-              {rosterStorageError ? <span role="alert" className="sm:ml-auto flex items-center gap-1 font-bold text-red-700"><AlertTriangle size={12} /> {rosterStorageError}</span> : <span className="sm:ml-auto flex items-center gap-1"><ShieldCheck size={10} className="text-green-500" /> {_alloW2DT("teacher.ui.saved_on_this_device_codenames_only", "Saved on this device · codenames only")}</span>}
+              {rosterStorageError ? <span role="alert" data-td-sm-ms-auto="" className="sm:ms-auto flex items-center gap-1 font-bold text-red-700"><AlertTriangle size={12} /> {rosterStorageError}</span> : <span data-td-sm-ms-auto="" className="sm:ms-auto flex items-center gap-1"><ShieldCheck size={10} className="text-green-700" /> {_alloW2DT("teacher.ui.saved_on_this_device_codenames_only", "Saved on this device · codenames only")}</span>}
             </div>
           )}
         </div>
@@ -3556,7 +3616,11 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             <div ref={submissionDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="offline-submission-dialog-title" aria-describedby="offline-submission-dialog-description"
               onKeyDown={event => {
                 if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-                if (event.key === 'Escape') { event.preventDefault(); closeSubmissionDialog(); return; }
+                if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
+                if (event.key === 'Escape') {
+                  try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
+                  event.preventDefault(); event.stopPropagation(); closeSubmissionDialog(); return;
+                }
                 if (event.key !== 'Tab') return;
                 const focusable = Array.from(event.currentTarget.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
                 if (!focusable.length) { event.preventDefault(); return; }
@@ -3966,11 +4030,11 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
               const lockedSuffix = isLocked ? tr('room_locked_suffix', ', locked until more concept sigils are earned') : '';
               const currentSuffix = isCurrent ? tr('room_current_suffix', ', current room') : '';
               const clearedSuffix = isCleared && !isCurrent ? tr('room_cleared_suffix', ', cleared') : '';
-              return <button key={room.id} type="button" data-help-key="concept_quest_map_vote" disabled={!isAdjacent || isLocked || quest.phase !== 'explore' || escapeState.isPaused || isSubmitting} onClick={() => writeChoice('questVotes', room.id)} style={{ left: `clamp(3.5rem, ${room.x}%, calc(100% - 3.5rem))`, top: `${room.y}%` }} className={`min-h-20 min-w-0 break-words sm:absolute sm:min-h-14 sm:w-24 sm:-translate-x-1/2 sm:-translate-y-1/2 rounded-xl border-2 p-1 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${isCurrent ? 'border-yellow-300 bg-yellow-500 text-slate-900' : isMyVote ? 'border-yellow-300 bg-indigo-700 ring-2 ring-yellow-300 text-white' : isAdjacent && !isLocked ? 'border-cyan-300 bg-indigo-800 hover:bg-indigo-700' : isVisited ? 'border-emerald-500 bg-slate-800' : 'border-slate-600 bg-slate-900 text-slate-300'} disabled:cursor-default`} aria-pressed={isMyVote} aria-current={isCurrent ? 'location' : undefined} aria-label={tr('room_aria', '{name}, {kind}{locked}{current}', { name: room.name, kind: tr(`room_kind_${room.kind}`, room.kind), locked: lockedSuffix, current: currentSuffix }) + clearedSuffix}><span className="block text-xl" aria-hidden="true">{isLocked ? '🔒' : room.emoji}{isCleared && !isCurrent ? ' ✓' : ''}</span>{room.name}{quest.phase === 'explore' && isAdjacent && roomVoteCount > 0 && <span className="mt-0.5 block text-[10px] font-black text-yellow-200">({roomVoteCount})</span>}</button>;
+              return <button key={room.id} type="button" data-help-key="concept_quest_map_vote" disabled={!isAdjacent || isLocked || quest.phase !== 'explore' || escapeState.isPaused || isSubmitting} onClick={() => writeChoice('questVotes', room.id)} style={{ left: `clamp(3.5rem, ${room.x}%, calc(100% - 3.5rem))`, top: `${room.y}%` }} className={`min-h-20 min-w-0 break-words sm:absolute sm:min-h-14 sm:w-24 sm:-translate-x-1/2 sm:-translate-y-1/2 rounded-xl border-2 p-1 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${isCurrent ? 'border-yellow-300 bg-yellow-500 text-slate-900' : isMyVote ? 'border-yellow-300 bg-indigo-700 ring-2 ring-yellow-300 text-white' : isAdjacent && !isLocked ? 'border-cyan-300 bg-indigo-800 hover:bg-indigo-700' : isVisited ? 'border-emerald-500 bg-slate-800' : 'border-slate-600 bg-slate-900 text-slate-300'} disabled:cursor-default`} aria-pressed={isMyVote} aria-current={isCurrent ? 'location' : undefined} aria-label={tr('room_aria', '{name}, {kind}{locked}{current}', { name: room.name, kind: tr(`room_kind_${room.kind}`, room.kind), locked: lockedSuffix, current: currentSuffix }) + clearedSuffix}><span className="block text-xl" aria-hidden="true">{isLocked ? '🔒' : room.emoji}{isCleared && !isCurrent ? ' ✓' : ''}</span>{room.name}{quest.phase === 'explore' && isAdjacent && roomVoteCount > 0 && <span className="mt-0.5 block text-xs font-black text-yellow-200">({roomVoteCount})</span>}</button>;
             })}
           </div>
           <div className="mt-3 rounded-xl bg-indigo-950/60 p-3"><p className="font-bold"><span aria-hidden="true">{currentRoom?.emoji} </span>{currentRoom?.name}</p><p className="text-sm text-indigo-100">{tr('concept_label', 'Concept: {concept}', { concept: currentRoom?.concept || '' })}</p>
-            <div className="mt-3"><p className="mb-2 text-sm font-bold">{tr('choose_role', 'Choose a party role')}</p><div className="grid grid-cols-2 gap-2">{(quest.roles || engine.ROLES || []).map(role => <button key={role.id} type="button" data-help-key="concept_quest_party_role" disabled={!!myAction || isSubmitting || escapeState.isPaused || !['explore', 'battle'].includes(quest.phase)} onClick={() => { setAbilityId(role.abilityId); writeChoice('questRoles', role.id); }} aria-pressed={myRole === role.id} className={`min-h-14 rounded-lg border p-2 text-left text-xs focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${myRole === role.id ? 'border-emerald-300 bg-emerald-900' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/80'}`}><strong><span aria-hidden="true">{role.emoji} </span>{gameLabel(role, 'role')}</strong><span className="mt-1 block text-slate-200">{gameLabel(role, 'role', 'description')}</span></button>)}</div></div>
+            <div className="mt-3"><p className="mb-2 text-sm font-bold">{tr('choose_role', 'Choose a party role')}</p><div className="grid grid-cols-2 gap-2">{(quest.roles || engine.ROLES || []).map(role => <button key={role.id} type="button" data-help-key="concept_quest_party_role" disabled={!!myAction || isSubmitting || escapeState.isPaused || !['explore', 'battle'].includes(quest.phase)} onClick={() => { setAbilityId(role.abilityId); writeChoice('questRoles', role.id); }} aria-pressed={myRole === role.id} className={`min-h-14 rounded-lg border p-2 text-start text-xs focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${myRole === role.id ? 'border-emerald-300 bg-emerald-900' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/80'}`}><strong><span aria-hidden="true">{role.emoji} </span>{gameLabel(role, 'role')}</strong><span className="mt-1 block text-slate-200">{gameLabel(role, 'role', 'description')}</span></button>)}</div></div>
             {quest.phase === 'explore' && <div className="mt-3"><p className="mb-2 text-sm">{tr('vote_instruction', 'Vote for a connected room. Earn {count} concept sigils to unlock the Mastery Gate.', { count: neededSigils })}</p><div className="flex flex-wrap gap-2">{adjacent.map(room => { const locked = room.kind === 'boss' && (quest.sigils || []).length < (neededSigils); const count = voteCountsByRoom[room.id] || 0; const isCleared = clearedIds.has(room.id); return <button key={room.id} type="button" data-help-key="concept_quest_map_vote" disabled={isSubmitting || escapeState.isPaused || locked} onClick={() => writeChoice('questVotes', room.id)} aria-pressed={myVote === room.id} className={`min-h-11 rounded-lg px-3 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 disabled:opacity-50 ${myVote === room.id ? 'bg-yellow-400 text-slate-950' : 'bg-indigo-700 hover:bg-indigo-600 text-white'}`}><span aria-hidden="true">{locked ? '🔒' : room.emoji} </span>{room.name}{isCleared ? ' ✓' : ''}{count > 0 ? ` (${count})` : ''}</button>; })}</div>{myVote && <p role="status" className="mt-2 text-sm text-yellow-200">{tr('vote_recorded', 'Your vote is recorded.')}</p>}</div>}
           </div>
         </section>
@@ -3985,14 +4049,14 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
             <fieldset disabled={!!myAction || isSubmitting || escapeState.isPaused} className="min-w-0 space-y-3"><legend className="max-w-full whitespace-pre-wrap break-words font-bold">{_cqLiveMd().inline(currentRoom.challenge.prompt)}</legend>
               {currentRoom.challenge.question_en && <p data-concept-quest-question-translation className="whitespace-pre-wrap break-words text-sm italic text-slate-300">{_cqLiveMd().inline(currentRoom.challenge.question_en)}</p>}
               {currentRoom.challenge.imageUrl && <img data-concept-quest-question-image src={currentRoom.challenge.imageUrl} alt={currentRoom.challenge.imageAltText || tr('no_image_description', 'No visual description provided.')} loading="lazy" decoding="async" className="max-h-72 w-full rounded-lg bg-white object-contain" />}
-              <div className="grid grid-cols-2 gap-2">{(quest.abilities || []).map(ability => { const hasSynergy = myRoleObj?.abilityId === ability.id; return <button type="button" key={ability.id} data-help-key="concept_quest_ability_select" onClick={() => { manualAbilityScopeRef.current = actionScope; setAbilityId(ability.id); }} aria-pressed={abilityId === ability.id} className={`min-h-16 rounded-lg border p-2 text-left text-xs focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${abilityId === ability.id ? 'border-cyan-300 bg-cyan-900' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/80'}`}><span className="font-black"><span aria-hidden="true">{ability.emoji} </span>{gameLabel(ability, 'ability')}</span>{hasSynergy && <span data-cq-role-synergy-badge className="ml-1 inline-block rounded bg-amber-400/25 px-1.5 py-0.5 text-[10px] font-black text-amber-200">★ +1</span>}<span className="mt-1 block text-slate-200">{gameLabel(ability, 'ability', 'description')}</span></button>; })}</div>
+              <div className="grid grid-cols-2 gap-2">{(quest.abilities || []).map(ability => { const hasSynergy = myRoleObj?.abilityId === ability.id; return <button type="button" key={ability.id} data-help-key="concept_quest_ability_select" onClick={() => { manualAbilityScopeRef.current = actionScope; setAbilityId(ability.id); }} aria-pressed={abilityId === ability.id} className={`min-h-16 rounded-lg border p-2 text-start text-xs focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${abilityId === ability.id ? 'border-cyan-300 bg-cyan-900' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/80'}`}><span className="font-black"><span aria-hidden="true">{ability.emoji} </span>{gameLabel(ability, 'ability')}</span>{hasSynergy && <span data-cq-role-synergy-badge className="ms-1 inline-block rounded bg-amber-400/25 px-1.5 py-0.5 text-xs font-black text-amber-200">★ +1</span>}<span className="mt-1 block text-slate-200">{gameLabel(ability, 'ability', 'description')}</span></button>; })}</div>
               {peerRoster.length > 2 && <p data-cq-shared-turn className="text-xs text-slate-200">{tr('shared_turn_note', 'Your class shares each turn: hits, healing, and shields depend on the share of correct answers.')}</p>}
-              <div className="space-y-2">{currentRoom.challenge.options.map((option, index) => <label key={index} data-help-key="concept_quest_answer_choice" className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border p-2 text-sm ${answerIndex === index ? 'border-yellow-300 bg-yellow-950' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/70'}`}><input type="radio" name="concept-quest-answer" checked={answerIndex === index} onChange={() => setAnswerIndex(index)} className="mt-1 h-4 w-4 shrink-0 accent-yellow-400"/><span className="min-w-0 flex-1 whitespace-pre-wrap break-words"><span className="mr-2 font-bold">{String.fromCharCode(65 + index)}.</span>{' '}{_cqLiveMd().inline(option)}{currentRoom.challenge.options_en?.[index] && <span data-concept-quest-option-translation={index} className="mt-1 block text-sm italic text-slate-300">{_cqLiveMd().inline(currentRoom.challenge.options_en[index])}</span>}{currentRoom.challenge.optionImageUrls?.[index] && <img data-concept-quest-option-image={index} src={currentRoom.challenge.optionImageUrls[index]} alt={currentRoom.challenge.optionImageAltTexts?.[index] || tr('no_image_description', 'No visual description provided.')} loading="lazy" decoding="async" className="mt-2 max-h-40 w-full rounded bg-white object-contain"/>}</span></label>)}</div>
-              {peerRoster.length > 0 && <div data-cq-peer-support data-help-key="concept_quest_peer_support" className="rounded-xl border border-sky-500/40 bg-sky-950/50 p-3"><p className="font-bold text-sky-100">{tr('support_teammate', 'Support a teammate')}</p><p className="text-xs text-sky-200">{tr('support_optional', 'Optional: a correct response can help one classmate this turn.')}</p><div className="mt-2 grid grid-cols-3 gap-1.5">{(quest.supports || engine.SUPPORTS || []).map(support => <button key={support.id} type="button" onClick={() => setSupportId(support.id)} aria-pressed={supportId === support.id} className={`min-h-11 rounded-lg border p-1.5 text-left text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 ${supportId === support.id ? 'border-sky-300 bg-sky-800 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700'}`}><span className="block font-bold"><span aria-hidden="true">{support.emoji} </span>{gameLabel(support, 'support')}</span><span className="mt-0.5 block text-[10px] font-normal text-sky-100">{gameLabel(support, 'support', 'description')}</span></button>)}</div><label className="mt-2 block text-xs font-bold text-sky-100">{tr('teammate', 'Teammate')}<select value={supportTargetUid} onChange={event => setSupportTargetUid(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-sky-400 bg-slate-900 p-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"><option value="">{tr('no_assist', 'No assist this turn')}</option>{peerRoster.map(peer => <option key={peer.uid} value={peer.uid}>{peer.name || tr('classmate', 'Classmate')}</option>)}</select></label></div>}
+              <div className="space-y-2">{currentRoom.challenge.options.map((option, index) => <label key={index} data-help-key="concept_quest_answer_choice" className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border p-2 text-sm ${answerIndex === index ? 'border-yellow-300 bg-yellow-950' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/70'}`}><input type="radio" name="concept-quest-answer" checked={answerIndex === index} onChange={() => setAnswerIndex(index)} className="mt-1 h-4 w-4 shrink-0 accent-yellow-400"/><span className="min-w-0 flex-1 whitespace-pre-wrap break-words"><span className="me-2 font-bold">{String.fromCharCode(65 + index)}.</span>{' '}{_cqLiveMd().inline(option)}{currentRoom.challenge.options_en?.[index] && <span data-concept-quest-option-translation={index} className="mt-1 block text-sm italic text-slate-300">{_cqLiveMd().inline(currentRoom.challenge.options_en[index])}</span>}{currentRoom.challenge.optionImageUrls?.[index] && <img data-concept-quest-option-image={index} src={currentRoom.challenge.optionImageUrls[index]} alt={currentRoom.challenge.optionImageAltTexts?.[index] || tr('no_image_description', 'No visual description provided.')} loading="lazy" decoding="async" className="mt-2 max-h-40 w-full rounded bg-white object-contain"/>}</span></label>)}</div>
+              {peerRoster.length > 0 && <div data-cq-peer-support data-help-key="concept_quest_peer_support" className="rounded-xl border border-sky-500/40 bg-sky-950/50 p-3"><p className="font-bold text-sky-100">{tr('support_teammate', 'Support a teammate')}</p><p className="text-xs text-sky-200">{tr('support_optional', 'Optional: a correct response can help one classmate this turn.')}</p><div className="mt-2 grid grid-cols-3 gap-1.5">{(quest.supports || engine.SUPPORTS || []).map(support => <button key={support.id} type="button" onClick={() => setSupportId(support.id)} aria-pressed={supportId === support.id} className={`min-h-11 rounded-lg border p-1.5 text-start text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 ${supportId === support.id ? 'border-sky-300 bg-sky-800 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700'}`}><span className="block font-bold"><span aria-hidden="true">{support.emoji} </span>{gameLabel(support, 'support')}</span><span className="mt-0.5 block text-xs font-normal text-sky-100">{gameLabel(support, 'support', 'description')}</span></button>)}</div><label className="mt-2 block text-xs font-bold text-sky-100">{tr('teammate', 'Teammate')}<select value={supportTargetUid} onChange={event => setSupportTargetUid(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-sky-400 bg-slate-900 p-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"><option value="">{tr('no_assist', 'No assist this turn')}</option>{peerRoster.map(peer => <option key={peer.uid} value={peer.uid}>{peer.name || tr('classmate', 'Classmate')}</option>)}</select></label></div>}
               <button type="button" data-help-key="concept_quest_commit_turn" onClick={() => answerIndex != null && writeChoice('questActions', { abilityId, roleId: myRole || '', answerIndex, submittedAt: Date.now(), ...(quest.actionSchema === 1 ? { turnKey } : {}), ...(supportTargetUid ? { supportId, supportTargetUid } : {}) })} disabled={answerIndex == null} className="min-h-12 w-full rounded-xl bg-emerald-700 px-4 py-2 font-black text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 disabled:opacity-50">{tr('commit_turn', 'Commit turn')}</button>
             </fieldset>{myAction && <div role="status" className="mt-3 rounded-lg bg-emerald-950 p-2.5 text-center text-sm text-emerald-100"><p className="font-bold">{tr('committed_notice', 'Turn committed. Discuss your reasoning while the co-GM resolves the round.')}</p>{talkPromptByAbility[myAction.abilityId] && <p className="mt-1 text-xs text-emerald-200">{talkPromptByAbility[myAction.abilityId]}</p>}</div>}
           </div>}
-          {quest.phase === 'complete' && <div className="rounded-2xl border-2 border-yellow-300 bg-emerald-950 p-6 text-center" role="status"><div className="text-6xl" aria-hidden="true">🏆</div><h3 className="text-2xl font-black">{tr('gate_cleared', 'Mastery Gate cleared!')}</h3><p>{tr('class_won', 'The class won by combining its ideas.')}</p>{debrief && <>{debrief.completeHistory === false && <p data-concept-quest-history-limit className="mt-3 text-sm text-emerald-100">{tr('history_limit', 'This older save no longer contains its earliest rounds. These totals include the available saved rounds and all new rounds.')}</p>}<div className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3"><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.accuracy}%</strong>{tr('accuracy', 'Accuracy')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.combos}</strong>{tr('combos', 'Combos')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.roleSynergies}</strong>{tr('role_synergies', 'Role synergies')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.peerAssists}</strong>{tr('peer_assists', 'Peer assists')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.puzzlesSolved}</strong>{tr('puzzles', 'Puzzles')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.rounds}</strong>{tr('rounds', 'Rounds')}</span></div>{debrief.strongestConcept && <p className="mt-3 text-sm text-emerald-100">{tr('strongest_concept', 'Strongest concept: {concept} ({accuracy}%)', { concept: debrief.strongestConcept.concept, accuracy: debrief.strongestConcept.accuracy })}</p>}{debrief.needsReview && <p className="mt-1 text-sm text-amber-200">{tr('worth_revisiting', 'Worth revisiting together: {concept} ({accuracy}%)', { concept: debrief.needsReview.concept, accuracy: debrief.needsReview.accuracy })}</p>}{Array.isArray(debrief.conceptBreakdown) && debrief.conceptBreakdown.length > 0 && <ul className="mt-3 grid grid-cols-1 gap-1.5 text-left text-xs sm:grid-cols-2">{debrief.conceptBreakdown.map(entry => <li key={entry.concept} className="flex items-center justify-between gap-2 rounded-lg bg-emerald-900/70 px-2.5 py-1.5"><span>{entry.concept}</span><strong>{entry.accuracy}%</strong></li>)}</ul>}</>}</div>}
+          {quest.phase === 'complete' && <div className="rounded-2xl border-2 border-yellow-300 bg-emerald-950 p-6 text-center" role="status"><div className="text-6xl" aria-hidden="true">🏆</div><h3 className="text-2xl font-black">{tr('gate_cleared', 'Mastery Gate cleared!')}</h3><p>{tr('class_won', 'The class won by combining its ideas.')}</p>{debrief && <>{debrief.completeHistory === false && <p data-concept-quest-history-limit className="mt-3 text-sm text-emerald-100">{tr('history_limit', 'This older save no longer contains its earliest rounds. These totals include the available saved rounds and all new rounds.')}</p>}<div className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3"><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.accuracy}%</strong>{tr('accuracy', 'Accuracy')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.combos}</strong>{tr('combos', 'Combos')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.roleSynergies}</strong>{tr('role_synergies', 'Role synergies')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.peerAssists}</strong>{tr('peer_assists', 'Peer assists')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.puzzlesSolved}</strong>{tr('puzzles', 'Puzzles')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.rounds}</strong>{tr('rounds', 'Rounds')}</span></div>{debrief.strongestConcept && <p className="mt-3 text-sm text-emerald-100">{tr('strongest_concept', 'Strongest concept: {concept} ({accuracy}%)', { concept: debrief.strongestConcept.concept, accuracy: debrief.strongestConcept.accuracy })}</p>}{debrief.needsReview && <p className="mt-1 text-sm text-amber-200">{tr('worth_revisiting', 'Worth revisiting together: {concept} ({accuracy}%)', { concept: debrief.needsReview.concept, accuracy: debrief.needsReview.accuracy })}</p>}{Array.isArray(debrief.conceptBreakdown) && debrief.conceptBreakdown.length > 0 && <ul className="mt-3 grid grid-cols-1 gap-1.5 text-start text-xs sm:grid-cols-2">{debrief.conceptBreakdown.map(entry => <li key={entry.concept} className="flex items-center justify-between gap-2 rounded-lg bg-emerald-900/70 px-2.5 py-1.5"><span>{entry.concept}</span><strong>{entry.accuracy}%</strong></li>)}</ul>}</>}</div>}
           {quest.phase === 'defeat' && <div className="rounded-2xl border-2 border-rose-400 bg-rose-950 p-6 text-center" role="alert"><h3 className="text-2xl font-black">{tr('regroup_title', 'The party needs a regroup')}</h3><p className="mt-1 text-sm text-rose-100">{tr('regroup_body_rally', 'Ask your teacher to Rally (+3 HP) or use a healing item to revive the party—this is a team regroup, not an individual loss.')}</p></div>}
           <div className="rounded-2xl border border-slate-700 bg-slate-900 p-4"><h3 className="font-black">{tr('shared_inventory', 'Shared inventory')}</h3>{quest.inventory.length ? <ul className="mt-2 space-y-2 text-sm">{quest.inventory.map((item, index) => <li key={`${item.id}-${index}`} className="rounded-lg bg-slate-800 p-2"><span aria-hidden="true">{item.emoji} </span><strong>{item.name}</strong> — {item.description}</li>)}</ul> : <p className="mt-2 text-sm text-slate-300">{tr('inventory_empty', 'Items awarded or generated by the teacher appear here.')}</p>}</div>
         </section>
@@ -4497,7 +4561,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
     } finally { submissionRef.current = false; setIsSubmitting(false); }
   };
   const renderLiveDebrief = () => puzzles.length > 0 && (
-    <details open data-live-escape-debrief className="mt-6 w-full max-w-2xl mx-auto text-left rounded-2xl border border-white/20 bg-slate-900/80 p-4 text-slate-100">
+    <details open data-live-escape-debrief className="mt-6 w-full max-w-2xl mx-auto text-start rounded-2xl border border-white/20 bg-slate-900/80 p-4 text-slate-100">
       <summary className="cursor-pointer font-bold text-sm text-indigo-200 select-none">
         {alloLiveEscapeText(t, 'escape_room.debrief_heading', 'What You Solved & Learned')} ({solvedPuzzlesSet.size}/{puzzles.length})
       </summary>
@@ -4524,7 +4588,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
   if ((!escapeState.isActive && !escapeState.isGameOver) || !escapeState.room) return null;
   if (!userTeam) {
     return (
-      <div ref={escapeStateScreenRef} tabIndex={-1} role="status" aria-live="polite" aria-busy="true" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] bg-gradient-to-br from-purple-900 via-slate-900 to-indigo-900 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
+      <div ref={escapeStateScreenRef} tabIndex={-1} role="status" aria-live="polite" aria-busy="true" data-teacher-surface="escape-student" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] bg-gradient-to-br from-purple-900 via-slate-900 to-indigo-900 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
         <div className="text-center text-white">
           <RefreshCw className="w-12 h-12 animate-spin motion-reduce:animate-none mx-auto mb-4 text-purple-300" aria-hidden="true" />
           <p className="text-xl font-bold">{t('escape_room.waiting_host')}</p>
@@ -4534,7 +4598,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
   }
   if ((escapeState.isGameOver || roomTimedOut || teamGameOver) && !teamEscaped) {
     return (
-      <div ref={escapeStateScreenRef} tabIndex={-1} role="alert" aria-labelledby="escape-room-game-over-title" aria-describedby="escape-room-game-over-description" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] overflow-y-auto bg-gradient-to-br from-red-900 via-slate-900 to-gray-900 flex items-center justify-center p-6 focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
+      <div ref={escapeStateScreenRef} tabIndex={-1} role="alert" aria-labelledby="escape-room-game-over-title" aria-describedby="escape-room-game-over-description" data-teacher-surface="escape-student" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] overflow-y-auto bg-gradient-to-br from-red-900 via-slate-900 to-gray-900 flex items-center justify-center p-6 focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
         <div className="w-full max-w-2xl text-center text-white animate-in motion-reduce:animate-none zoom-in duration-500 my-auto">
           <div className="text-8xl mb-4 animate-pulse motion-reduce:animate-none" aria-hidden="true">💀</div>
           <h2 id="escape-room-game-over-title" className="text-5xl font-black mb-4 text-red-300">{t('escape_room.game_over')}</h2>
@@ -4557,7 +4621,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
       alloLiveEscapeProgress(escapeState.teamProgress?.[team], puzzles).isEscaped
     ).length === 1;
     return (
-      <div ref={escapeStateScreenRef} tabIndex={-1} role="status" aria-labelledby="escape-room-escaped-title" aria-describedby="escape-room-escaped-description" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] overflow-y-auto bg-gradient-to-br from-green-900 via-emerald-900 to-teal-900 flex items-center justify-center p-6 focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
+      <div ref={escapeStateScreenRef} tabIndex={-1} role="status" aria-labelledby="escape-room-escaped-title" aria-describedby="escape-room-escaped-description" data-teacher-surface="escape-student" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] overflow-y-auto bg-gradient-to-br from-green-900 via-emerald-900 to-teal-900 flex items-center justify-center p-6 focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
         <ConfettiEffect isActive={showConfetti} />
         <div className="w-full max-w-2xl text-center text-white animate-in motion-reduce:animate-none zoom-in duration-500 my-auto">
           <div className="text-8xl mb-4 animate-bounce motion-reduce:animate-none" aria-hidden="true">{isFirstToEscape ? '🏆' : '🎉'}</div>
@@ -4580,7 +4644,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
   const currentPuzzle = selectedPuzzle ? puzzles.find(p => p.linkedObjectId === selectedPuzzle || p.id === selectedPuzzle) : null;
   const hintSupport = alloLiveEscapeHints(currentPuzzle, teamProgress);
   return (
-    <div ref={escapeMainRef} tabIndex={-1} role="region" aria-labelledby="escape-room-active-title" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] bg-gradient-to-br from-slate-900 via-purple-900 to-indigo-900 overflow-auto focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
+    <div ref={escapeMainRef} tabIndex={-1} role="region" aria-labelledby="escape-room-active-title" data-teacher-surface="escape-student" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] bg-gradient-to-br from-slate-900 via-purple-900 to-indigo-900 overflow-auto focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
       <div className="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-sm border-b border-purple-500/30 p-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-3">
@@ -4615,14 +4679,14 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
               </div>
             )}
             <div className={`px-3 py-1.5 rounded-full font-mono font-bold ${escapeState.timerEnabled !== false && timeRemaining < 60 ? 'bg-red-600 text-white animate-pulse motion-reduce:animate-none' : 'bg-slate-700 text-white'}`} data-help-key="escape_room_timer">
-              <Clock size={14} className="inline mr-1" aria-hidden="true" />
+              <Clock size={14} className="inline me-1" aria-hidden="true" />
               {escapeState.timerEnabled === false ? t('common.time_limit') + ': ' + t('common.off') : formatTime(timeRemaining)}
             </div>
             {!selectedPuzzle && renderTimeSupport()}
           </div>
         </div>
       </div>
-      <div className="relative mx-4 mt-4 lg:fixed lg:right-4 lg:top-24 bg-slate-800/80 backdrop-blur-sm rounded-xl p-4 border border-purple-500/30 z-40" data-help-key="escape_room_leaderboard">
+      <div data-td-lg-end="4" className="relative mx-4 mt-4 lg:fixed lg:end-4 lg:top-24 bg-slate-800/80 backdrop-blur-sm rounded-xl p-4 border border-purple-500/30 z-40" data-help-key="escape_room_leaderboard">
         <h4 className="text-xs font-bold text-slate-300 uppercase mb-3">{t('escape_room.live_progress')}</h4>
         {allTeams.map(team => {
           const progress = alloLiveEscapeProgress(escapeState.teamProgress?.[team], puzzles);
@@ -4644,7 +4708,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
           );
         })}
       </div>
-      <div className="max-w-4xl mx-auto p-4 sm:p-6 mt-4 lg:pr-40">
+      <div data-td-lg-pe="40" className="max-w-4xl mx-auto p-4 sm:p-6 mt-4 lg:pe-40">
         <p className="text-center text-purple-200 mb-6 italic">{escapeState.room?.description}</p>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
           {objects.map((obj, idx) => {
@@ -4743,7 +4807,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                     key={idx}
                     onClick={() => handleSubmitAnswer(currentPuzzle.id, idx, 'mcq')}
                     data-help-key="escape_room_mcq_option"
-                    className="w-full min-h-11 text-left p-4 bg-slate-700 hover:bg-purple-700 rounded-xl text-white font-medium transition-colors motion-reduce:transition-none border-2 border-transparent hover:border-purple-400"
+                    className="w-full min-h-11 text-start p-4 bg-slate-700 hover:bg-purple-700 rounded-xl text-white font-medium transition-colors motion-reduce:transition-none border-2 border-transparent hover:border-purple-400"
                   >
                     <span className="inline-block w-8 font-bold text-purple-200">{String.fromCharCode(65+idx)}.</span>
                     {_quizLiveMd().inline(opt)}
@@ -4986,7 +5050,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                           aria-pressed={isSelected}
                           disabled={isMatched}
                           aria-label={isMatched ? `${_quizLiveMd().plain(item)} - ${t('escape_room.matched') || 'matched'}` : isSelected ? `${_quizLiveMd().plain(item)} - ${t('escape_room.selected') || 'selected'}` : _quizLiveMd().plain(item)}
-                          className={`w-full min-h-11 p-3 rounded-lg text-left font-medium transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-purple-400 ${
+                          className={`w-full min-h-11 p-3 rounded-lg text-start font-medium transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-purple-400 ${
                             isMatched ? 'bg-green-700 text-white opacity-60' :
                             isSelected ? 'bg-purple-600 text-white ring-2 ring-purple-300' :
                             'bg-slate-700 text-white hover:bg-slate-600'
@@ -5010,7 +5074,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                           aria-pressed={isSelected}
                           disabled={isMatched}
                           aria-label={isMatched ? `${_quizLiveMd().plain(item)} - ${t('escape_room.matched') || 'matched'}` : isSelected ? `${_quizLiveMd().plain(item)} - ${t('escape_room.selected') || 'selected'}` : _quizLiveMd().plain(item)}
-                          className={`w-full min-h-11 p-3 rounded-lg text-left font-medium transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-purple-400 ${
+                          className={`w-full min-h-11 p-3 rounded-lg text-start font-medium transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-purple-400 ${
                             isMatched ? 'bg-green-700 text-white opacity-60' :
                             isSelected ? 'bg-purple-600 text-white ring-2 ring-purple-300' :
                             'bg-slate-700 text-white hover:bg-slate-600'
@@ -5063,7 +5127,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
               pauseDialogRef.current?.focus();
             }
           }}
-          className="fixed top-0 right-0 bottom-0 left-0 z-[10001] bg-black/80 flex items-center justify-center backdrop-blur-sm focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white"
+          data-teacher-surface="escape-student" className="fixed top-0 right-0 bottom-0 left-0 z-[10001] bg-black/80 flex items-center justify-center backdrop-blur-sm focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white"
         >
           <div className="text-center text-white animate-pulse motion-reduce:animate-none">
             <div className="text-8xl mb-6">⏸️</div>
@@ -5338,7 +5402,7 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
   };
   if (!escapeState.isActive && !escapeState.isGameOver) return null;
   return (
-    <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-2xl p-4 border-2 border-purple-200 shadow-lg mb-4">
+    <div data-teacher-surface="escape-teacher" className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-2xl p-4 border-2 border-purple-200 shadow-lg mb-4">
       {controlError && <p role="alert" className="mb-3 rounded-lg bg-red-100 p-3 text-red-900">{controlError}</p>}
       <p role="status" aria-live="polite" className={controlNotice ? 'mb-3 font-bold text-purple-900' : 'sr-only'}>{controlNotice}</p>
       <p role="status" aria-live="polite" className={timeRequests.length && escapeState.timerEnabled !== false ? 'mb-3 rounded-lg bg-amber-100 p-3 font-bold text-amber-950' : 'sr-only'}>{timeRequests.length > 0 && escapeState.timerEnabled !== false ? alloLiveEscapeText(t, 'escape_room.time_requests_notice', '{count} learner(s) requested a slower pace. Add time or turn the time limit off.', { count: timeRequests.length }) : ''}</p>
@@ -5373,7 +5437,7 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
             {studentsAssigned} {alloLiveEscapeText(t, 'common.students', 'students')} · {t('escape_room.teams_competing', { count: allTeams.length })}
           </span>
           <span className={`px-3 py-1 rounded-full font-mono font-bold text-sm ${escapeState.timerEnabled !== false && timeRemaining < 60 ? 'bg-red-600 text-white' : 'bg-slate-700 text-white'}`}>
-            <Clock size={12} className="inline mr-1" aria-hidden="true" />
+            <Clock size={12} className="inline me-1" aria-hidden="true" />
             {escapeState.timerEnabled === false ? turnOffText : formatTime(timeRemaining)}
           </span>
           <button type="button" data-escape-add-time onClick={handleAddTime} disabled={controlBusy || escapeState.isGameOver || escapeState.timerEnabled === false || timeRemaining <= 0} className="min-h-11 rounded-full border border-purple-400 bg-white px-3 py-2 text-sm font-bold text-purple-900 focus:ring-4 focus:ring-purple-300 disabled:opacity-50">{addTimeText}</button>
@@ -5434,12 +5498,12 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
               {(canRevive || canPushHint) && (
                 <div className="mt-2 pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
                   {canRevive && (
-                    <button type="button" data-escape-revive-team={team} disabled={controlBusy} onClick={() => handleReviveTeam(team, progress)} className="min-h-9 rounded-lg border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-50">
+                    <button type="button" data-escape-revive-team={team} disabled={controlBusy} onClick={() => handleReviveTeam(team, progress)} className="min-h-11 rounded-lg border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-50">
                       {progress.isGameOver ? alloLiveEscapeText(t, 'escape_room.revive_team', 'Revive (+1 life)') : alloLiveEscapeText(t, 'escape_room.add_life', '+1 life')}
                     </button>
                   )}
                   {canPushHint && (
-                    <button type="button" data-escape-push-hint={team} disabled={controlBusy} onClick={() => handlePushTeamHint(team, progress)} className="min-h-9 rounded-lg border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-50">
+                    <button type="button" data-escape-push-hint={team} disabled={controlBusy} onClick={() => handlePushTeamHint(team, progress)} className="min-h-11 rounded-lg border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-50">
                       {alloLiveEscapeText(t, 'escape_room.push_hint', 'Push hint')}
                     </button>
                   )}
@@ -5471,7 +5535,7 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
                 return (
                   <div key={uid} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5">
                     <span className="truncate font-medium text-slate-800">{studentName}</span>
-                    <select aria-label={`${alloLiveEscapeText(t, 'escape_room.reassign_student', 'Reassign team for')} ${studentName}`} value={currentTeam} disabled={controlBusy} onChange={(e) => handleReassignStudent(uid, e.target.value)} className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800">
+                    <select aria-label={`${alloLiveEscapeText(t, 'escape_room.reassign_student', 'Reassign team for')} ${studentName}`} value={currentTeam} disabled={controlBusy} onChange={(e) => handleReassignStudent(uid, e.target.value)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800">
                       {allTeams.map(teamOption => <option key={teamOption} value={teamOption}>{teamOption}</option>)}
                     </select>
                   </div>
@@ -5565,24 +5629,35 @@ const ConceptQuestTeacherControlsLoader = React.memo(props => {
         return;
       }
     }
-    const script = document.createElement('script');
-    script.dataset.alloConceptQuestTeacher = 'true';
+    const primaryUrl = 'https://alloflow-cdn.pages.dev/concept_quest_teacher_module.js';
+    const pinnedFallback = typeof window.__alloTrustedScriptFallbackUrl === 'function'
+      ? window.__alloTrustedScriptFallbackUrl(primaryUrl)
+      : null;
+    const candidates = [primaryUrl, pinnedFallback, './concept_quest_teacher_module.js']
+      .filter((u, i, arr) => Boolean(u) && arr.indexOf(u) === i);
     const configure = window.__alloConfigureTrustedScript;
     if (typeof configure !== 'function') { markFailed(); return; }
-    try { configure(script, 'https://alloflow-cdn.pages.dev/concept_quest_teacher_module.js'); }
-    catch (_) { markFailed(); return; }
-    script.onload = () => setReady(true);
-    script.onerror = () => {
+    const tryIndex = (idx) => {
+      if (idx >= candidates.length) { markFailed(); return; }
+      const script = document.createElement('script');
+      script.dataset.alloConceptQuestTeacher = 'true';
+      try { configure(script, candidates[idx]); } catch (_) {
+        tryIndex(idx + 1);
+        return;
+      }
+      script.onload = () => setReady(true);
       script.onerror = () => {
+        if (idx + 1 < candidates.length) {
+          try { script.remove(); } catch (_) {}
+          tryIndex(idx + 1);
+          return;
+        }
         if (script.dataset) script.dataset.alloConceptQuestFailed = 'true';
         markFailed();
       };
-      try { configure(script, './concept_quest_teacher_module.js'); } catch (_) {
-        if (script.dataset) script.dataset.alloConceptQuestFailed = 'true';
-        markFailed();
-      }
+      document.head.appendChild(script);
     };
-    document.head.appendChild(script);
+    tryIndex(0);
   }, [retryCount]);
   const ConceptControls = window.AlloModules?.ConceptQuestTeacherControls;
   if (ready && ConceptControls) return <ConceptControls {...props} />;
@@ -5994,7 +6069,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
             ) : (
               <div role="status" className="w-full min-h-24 mb-6 rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center px-4 text-center text-xs text-slate-600">{_alloW2DT("teacher.ui.responses_are_present_but_this_item", "Responses are present, but this item has no safe aggregate categories to display.")}</div>
             )}
-            <div className="flex-grow overflow-y-auto pr-1 custom-scrollbar space-y-2">
+            <div className="flex-grow overflow-y-auto pe-1 custom-scrollbar space-y-2">
                 {detailedStats.map((stat, i) => (
                     <div
                         key={i}
@@ -6004,7 +6079,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                             : 'bg-white border-slate-100 hover:border-indigo-200'
                         }`}
                     >
-                        <div className="flex items-center gap-3 overflow-hidden mr-4">
+                        <div data-td-me="4" className="flex items-center gap-3 overflow-hidden me-4">
                             <span className={`font-black w-6 h-6 flex items-center justify-center rounded shrink-0 ${
                                 phase === 'revealed' && !liveQuestionSummary.unscored && stat.isCorrect ? 'bg-green-200 text-green-800' : 'bg-indigo-100 text-indigo-700'
                             }`}>
@@ -6033,7 +6108,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                     style={{ width: `${stat.percent}%` }}
                                 ></div>
                             </div>
-                            <div className="text-right min-w-[50px]">
+                            <div className="text-end min-w-[50px]">
                                 <div className="font-black text-slate-800 text-sm">{stat.value}</div>
                                 <div className="text-xs text-slate-600 font-mono">{stat.percent}%</div>
                             </div>
@@ -6411,7 +6486,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
             return (q && (q.question || q.text)) || '';
         };
         return (
-            <div className="mt-5 w-full max-w-sm mx-auto text-left bg-black/30 rounded-xl p-3 max-h-48 overflow-y-auto">
+            <div className="mt-5 w-full max-w-sm mx-auto text-start bg-black/30 rounded-xl p-3 max-h-48 overflow-y-auto">
                 <div className="text-xs font-black uppercase tracking-widest text-white/80 mb-2">{t('quiz.boss.debrief_title') || 'Battle debrief — accuracy by question'}</div>
                 {log.map((e, i) => (
                     <div key={i} className="mb-1.5" title={qText(e.questionIndex)}>
@@ -6420,13 +6495,13 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                             <div className="flex-1 h-2.5 bg-white/15 rounded-full overflow-hidden">
                                 <div className={`h-full ${e.accuracy >= 70 ? 'bg-emerald-400' : e.accuracy >= 40 ? 'bg-amber-400' : 'bg-rose-500'}`} style={{ width: `${Math.max(4, e.accuracy)}%` }}></div>
                             </div>
-                            <span className="text-xs font-bold text-white w-9 text-right shrink-0">{e.accuracy}%</span>
+                            <span className="text-xs font-bold text-white w-9 text-end shrink-0">{e.accuracy}%</span>
                             {log.length > 1 && e === worst && e.accuracy < 70 && (
                                 <span className="text-xs font-black text-rose-200 bg-rose-900/60 border border-rose-400/40 rounded px-1 py-0.5 shrink-0" title={t('quiz.boss.debrief_reteach_title') || 'Lowest accuracy — a reteach candidate'}>{t('quiz.boss.debrief_reteach') || 'reteach?'}</span>
                             )}
                         </div>
                         {e.topMisconception && e.accuracy < 80 && (
-                            <div className="mt-0.5 pl-9 text-[11px] text-amber-200 truncate" data-boss-debrief-misconception="true">
+                            <div className="mt-0.5 ps-9 text-xs text-amber-200 truncate" data-boss-debrief-misconception="true">
                                 Top distractor: {e.topMisconception.label ? `${e.topMisconception.label} — ` : ''}{e.topMisconception.text} ({e.topMisconception.percent}%)
                             </div>
                         )}
@@ -6520,7 +6595,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
     const availableResources = generatedContent?.data?.resources || [];
     const activeGroups = useMemo(() => Object.entries(groups).filter(([_, g]) => g !== null), [groups]);
     return (
-        <div className="bg-white rounded-2xl shadow-xl border border-slate-400 overflow-hidden mb-6 animate-in motion-reduce:animate-none slide-in-from-top-4 duration-500" aria-busy={quizBusy}>
+        <div data-teacher-surface="live-quiz" className="bg-white rounded-2xl shadow-xl border border-slate-400 overflow-hidden mb-6 animate-in motion-reduce:animate-none slide-in-from-top-4 duration-500" aria-busy={quizBusy}>
             {quizError && <p role="alert" className="m-3 rounded-lg bg-red-100 p-3 font-bold text-red-900">{quizError}</p>}
             {quizBusy && <p role="status" className="px-4 py-2 text-indigo-900">{_alloW2DT("teacher.ui.updating_the_live_quiz", "Updating the live quiz…")}</p>}
             <div className="bg-indigo-900 text-white p-4 flex justify-between items-center flex-wrap gap-4">
@@ -6595,7 +6670,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                   ? _alloW2DT("teacher.ui.accuracy_scoring_plus_a_confidence_check", "Accuracy scoring plus a confidence check. Confidence never changes points; it is diagnostic only.")
                   : _alloW2DT("teacher.ui.accuracy_uses_correctness_and_configured_par", "Accuracy uses correctness and configured partial credit only. Response speed never changes points.")}
                 {liveQuestionSummary.unscored && (
-                  <span className="ml-1 font-black text-purple-800">{_alloW2DT("teacher.ui.this_prompt_remains_distribution_only", "This prompt remains distribution-only.")}</span>
+                  <span className="ms-1 font-black text-purple-800">{_alloW2DT("teacher.ui.this_prompt_remains_distribution_only", "This prompt remains distribution-only.")}</span>
                 )}
             </div>
             {planCriteria.length > 0 && liveQuizMode !== 'pre-check' && criterionRollup && criterionRollup.byConcept && (
@@ -6620,7 +6695,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
             <details open className="bg-slate-50 border-b border-slate-200" data-live-quiz-roster-drawer="true">
                 <summary className="px-4 py-2.5 text-xs font-bold text-slate-700 uppercase tracking-wider cursor-pointer select-none hover:bg-slate-100 flex items-center justify-between gap-2">
                     <span>{t('groups.title')} &amp; {t('groups.roster_title')} ({totalStudents})</span>
-                    <span className="text-[11px] font-medium normal-case tracking-normal text-slate-600">Collapse before projecting to keep student names private</span>
+                    <span className="text-xs font-medium normal-case tracking-normal text-slate-600">Collapse before projecting to keep student names private</span>
                 </summary>
                 <div className="p-4 pt-2 flex flex-col md:flex-row gap-4">
                     <div className="flex-1">
@@ -6647,7 +6722,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                     <div className="flex justify-between items-center">
                                         <div className="flex items-center gap-2">
                                             <span className="text-sm font-bold text-indigo-900">{group.name}</span>
-                                            <button type="button" onClick={() => handleDeleteGroup(gid)} className="text-xs text-red-600 hover:text-red-600 font-bold focus:outline-none focus:ring-2 focus:ring-red-400 rounded">{t('groups.remove_button')}</button>
+                                            <button type="button" onClick={() => handleDeleteGroup(gid)} className="min-h-11 px-2 text-xs text-red-700 hover:text-red-900 hover:bg-red-50 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 rounded-lg">{t('groups.remove_button')}</button>
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2">
@@ -6768,7 +6843,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                             )}
                         </div>
                     </div>
-                    <div className="flex-[2] border-l border-slate-200 pl-4">
+                    <div className="flex-[2] border-s border-slate-200 ps-4">
                         <h4 className="text-xs font-bold text-slate-600 uppercase mb-2">{t('groups.roster_title')}</h4>
                         <div className="bg-white rounded border border-slate-400 p-3 max-h-52 overflow-y-auto custom-scrollbar">
                             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
@@ -6853,7 +6928,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              />
                                          )}
                                          <p className="text-xs font-semibold text-slate-700">
-                                             <span className="mr-1 font-black text-indigo-700">{String.fromCharCode(65 + optionIndex)}.</span>
+                                             <span className="me-1 font-black text-indigo-700">{String.fromCharCode(65 + optionIndex)}.</span>
                                              {_quizLiveMd().inline(option)}
                                          </p>
                                      </div>
@@ -6900,7 +6975,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                                  value={rule.then.groupId || ''}
                                                  onChange={e => updateQuizRoutingRule(rule.id, { then: { groupId: e.target.value } })}
                                                  aria-label={_alloW2DT("teacher.ui.destination_group", "Destination group")}
-                                                 className="min-h-9 border border-slate-300 rounded px-2 py-1 text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                                 className="min-h-11 border border-slate-300 rounded px-2 py-1 text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                              >
                                                <option value="">{_alloW2DT("teacher.ui.pick_group", "— pick group —")}</option>
                                                {groupEntriesForRouting.map(([gid, g]) => <option key={gid} value={gid}>{g.name || gid}</option>)}
@@ -6908,10 +6983,10 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              <button type="button"
                                                  onClick={() => removeQuizRoutingRule(rule.id)}
                                                  aria-label={_alloW2DT("teacher.ui.remove_confidence_rule", "Remove confidence rule")}
-                                                 className="ml-auto min-h-9 min-w-9 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                                                 className="ms-auto min-h-11 min-w-11 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                                              >✕</button>
                                            </div>
-                                           <div className="text-xs text-slate-600 italic pl-1">{_alloW2DT("teacher.ui.screening_heuristic_not_a_measurement_fires", "Screening heuristic, not a measurement: fires only when ≥2 of these items match the pattern (with a confidence report). Use it to start a conversation, not to label a learner.")}</div>
+                                           <div className="text-xs text-slate-600 italic ps-1">{_alloW2DT("teacher.ui.screening_heuristic_not_a_measurement_fires", "Screening heuristic, not a measurement: fires only when ≥2 of these items match the pattern (with a confidence report). Use it to start a conversation, not to label a learner.")}</div>
                                          </div>
                                        );
                                      }
@@ -6925,15 +7000,15 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                                {String(rule.when.aggregate)} {_alloW2DT("teacher.ui.of_items", "of items")} {across.map(i => `Q${i + 1}`).join(', ') || _alloW2DT("teacher.ui.none", "(none)")} {rule.when.predicate} {String(rule.when.value)}
                                              </span>
                                              {across.length < 2 && (
-                                               <span className="ml-1 text-xs text-red-700 italic">{_alloW2DT("teacher.ui.needs_2_items_to_fire", "— needs ≥2 items to fire")}</span>
+                                               <span className="ms-1 text-xs text-red-700 italic">{_alloW2DT("teacher.ui.needs_2_items_to_fire", "— needs ≥2 items to fire")}</span>
                                              )}
                                              <button type="button"
                                                  onClick={() => removeQuizRoutingRule(rule.id)}
                                                  aria-label={_alloW2DT("teacher.ui.remove_aggregation_rule", "Remove aggregation rule")}
-                                                 className="ml-auto min-h-9 min-w-9 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                                                 className="ms-auto min-h-11 min-w-11 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                                              >✕</button>
                                            </div>
-                                           <div className="text-xs text-slate-600 italic pl-1">{_alloW2DT("teacher.ui.aggregation_rule_editing_lands_in_a", "Aggregation-rule editing lands in a future update. Pre-authored or AI-generated rules can be deleted but not edited inline yet.")}</div>
+                                           <div className="text-xs text-slate-600 italic ps-1">{_alloW2DT("teacher.ui.aggregation_rule_editing_lands_in_a", "Aggregation-rule editing lands in a future update. Pre-authored or AI-generated rules can be deleted but not edited inline yet.")}</div>
                                          </div>
                                        );
                                      }
@@ -6945,7 +7020,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              aria-label={_alloW2DT("teacher.ui.predicate", "Predicate")}
                                              value={rule.when.predicate}
                                              onChange={(e) => updateQuizRoutingRule(rule.id, { when: { predicate: e.target.value } })}
-                                             className="min-h-9 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                             className="min-h-11 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                          >
                                              <option value="eq">{_alloW2DT("teacher.ui.is", "is")}</option>
                                              <option value="in">{_alloW2DT("teacher.ui.is_one_of", "is one of")}</option>
@@ -6978,7 +7053,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                                  aria-label={t('teacher.quiz_routing.answer_option_aria') || 'Answer option'}
                                                  value={Array.isArray(rule.when.value) ? (rule.when.value[0] || '') : (rule.when.value || '')}
                                                  onChange={(e) => updateQuizRoutingRule(rule.id, { when: { value: e.target.value } })}
-                                                 className="min-h-9 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                                 className="min-h-11 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                              >
                                                  <option value="">{_alloW2DT("teacher.ui.pick_option", "— pick option —")}</option>
                                                  {(question?.options || []).map((opt, oi) => (
@@ -6991,7 +7066,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              aria-label={t('teacher.quiz_routing.target_group_aria') || 'Target group'}
                                              value={rule.then.groupId || ''}
                                              onChange={(e) => updateQuizRoutingRule(rule.id, { then: { groupId: e.target.value } })}
-                                             className="min-h-9 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                             className="min-h-11 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                          >
                                              <option value="">{_alloW2DT("teacher.ui.pick_group", "— pick group —")}</option>
                                              {groupEntriesForRouting.map(([gid, g]) => (
@@ -7001,7 +7076,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                          <button type="button"
                                              onClick={() => removeQuizRoutingRule(rule.id)}
                                              aria-label={t('teacher.quiz_routing.remove_rule_aria') || 'Remove rule'}
-                                             className="ml-auto min-h-9 min-w-9 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                                             className="ms-auto min-h-11 min-w-11 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                                          >✕</button>
                                        </div>
                                        {/* Conditional resource visibility — fail-open. Checked items hide for
@@ -7013,7 +7088,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                                ? _alloW2DT("teacher.ui.also_hide_resource", "→ Also hide {v1} resource{v2}", { v1: hiddenIds.length, v2: hiddenIds.length === 1 ? '' : 's' })
                                                : _alloW2DT("teacher.ui.also_hide_resources_optional", "→ Also hide resources (optional)")}
                                            </summary>
-                                           <div className="mt-1 pl-2 pt-1 border-t border-amber-100 space-y-0.5 max-h-32 overflow-y-auto">
+                                           <div className="mt-1 ps-2 pt-1 border-t border-amber-100 space-y-0.5 max-h-32 overflow-y-auto">
                                              <p className="text-xs text-slate-600 italic mb-1">{_alloW2DT("teacher.ui.students_whose_answer_matches_this_rule", "Students whose answer matches this rule won't see the checked resources in their history panel. Other students still see everything.")}</p>
                                              {hideableResources.map(item => {
                                                const isChecked = hiddenIds.indexOf(item.id) !== -1;
@@ -7052,19 +7127,19 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                      <button type="button"
                                          onClick={addQuizRoutingRule}
                                          disabled={groupEntriesForRouting.length === 0}
-                                         className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${groupEntriesForRouting.length === 0 ? 'border-slate-300 text-slate-400 cursor-not-allowed' : 'border-amber-500 text-amber-800 hover:bg-amber-100'}`}
+                                         className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${groupEntriesForRouting.length === 0 ? 'border-slate-300 text-slate-600 opacity-75 cursor-not-allowed' : 'border-amber-500 text-amber-800 hover:bg-amber-100'}`}
                                      >{_alloW2DT("teacher.ui.add_rule", "+ Add rule")}</button>
                                      <button type="button"
                                          onClick={() => addConfidencePatternRule('fragile')}
                                          disabled={groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2}
                                          title={_alloW2DT("teacher.ui.route_students_who_are_getting_answers", "Route students who are getting answers right while reporting 'I guessed' (≥2 items) — consolidation support, not a label")}
-                                         className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${(groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2) ? 'border-slate-300 text-slate-400 cursor-not-allowed' : 'border-sky-500 text-sky-800 hover:bg-sky-100'}`}
+                                         className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${(groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2) ? 'border-slate-300 text-slate-600 opacity-75 cursor-not-allowed' : 'border-sky-500 text-sky-800 hover:bg-sky-100'}`}
                                      >{_alloW2DT("teacher.ui.fragile_knowledge_rule", "+ 🌱 Fragile-knowledge rule")}</button>
                                      <button type="button"
                                          onClick={() => addConfidencePatternRule('confident-wrong')}
                                          disabled={groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2}
                                          title={_alloW2DT("teacher.ui.route_students_who_are_answering_wrong", "Route students who are answering wrong while reporting 'I knew it' (≥2 items) — misconception conference list")}
-                                         className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${(groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2) ? 'border-slate-300 text-slate-400 cursor-not-allowed' : 'border-sky-500 text-sky-800 hover:bg-sky-100'}`}
+                                         className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${(groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2) ? 'border-slate-300 text-slate-600 opacity-75 cursor-not-allowed' : 'border-sky-500 text-sky-800 hover:bg-sky-100'}`}
                                      >{_alloW2DT("teacher.ui.misconception_rule", "+ 🧭 Misconception rule")}</button>
                                    </div>
                                  )}
@@ -7159,7 +7234,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                          </p>
                                      )}
                                      <div role="group" className="mb-3 flex flex-wrap justify-center gap-2" aria-label={t('concept_quest.boss_pacing_aria')}><button type="button" disabled={bossPacingLocked} onClick={() => handleBossPacingAdjustment('rally')} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 rounded-lg bg-emerald-700 px-3 text-xs font-bold text-white">{t('concept_quest.boss_rally_class_hp')}</button><button type="button" disabled={bossPacingLocked} onClick={() => handleBossPacingAdjustment('soften')} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 rounded-lg bg-indigo-700 px-3 text-xs font-bold text-white">{t('concept_quest.boss_expose_weakness')}</button><button type="button" disabled={bossPacingLocked} onClick={() => handleBossPacingAdjustment('intensify')} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 rounded-lg border border-red-300 bg-white px-3 text-xs font-bold text-red-800">{t('concept_quest.boss_intensify_monster')}</button></div>
-                                     <details className="mb-3 w-full max-w-sm rounded-xl border border-purple-200 bg-purple-50 p-3 text-left"><summary className="cursor-pointer text-sm font-black text-purple-900">🎲 {t('concept_quest.boss_event_workshop')}</summary><p className="mt-1 text-xs text-purple-700">{t('concept_quest.ai_draft_notice')}</p><textarea aria-label={t('concept_quest.boss_event_direction_label')} maxLength={500} value={bossGmPrompt} onChange={event => setBossGmPrompt(event.target.value)} rows={2} placeholder={t('concept_quest.boss_event_placeholder')} className="mt-2 w-full rounded-lg border border-purple-300 p-2 text-sm" /><div className="mt-2 flex gap-2"><button type="button" onClick={createBossGmDraft} className="min-h-11 flex-1 rounded-lg border border-purple-300 bg-white text-xs font-bold text-purple-800">{t('concept_quest.manual_draft')}</button><button type="button" disabled={bossGmBusy} onClick={generateBossGmDraft} className="min-h-11 flex-1 rounded-lg bg-purple-700 text-xs font-bold text-white disabled:opacity-50">{bossGmBusy ? t('concept_quest.boss_drafting') : t('concept_quest.ai_draft')}</button></div>{bossGmDraft && <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2"><label className="text-xs font-bold text-slate-700">{t('concept_quest.draft_title_label')}<input value={bossGmDraft.title} onChange={event => setBossGmDraft({ ...bossGmDraft, title: event.target.value })} className="mt-1 min-h-11 w-full rounded border border-amber-300 p-2" /></label><label className="mt-2 block text-xs font-bold text-slate-700">{t('concept_quest.description')}<textarea value={bossGmDraft.description} onChange={event => setBossGmDraft({ ...bossGmDraft, description: event.target.value })} rows={2} className="mt-1 w-full rounded border border-amber-300 p-2" /></label><p className="mt-1 text-xs text-amber-900">{t('concept_quest.boss_effect')} <strong>{t(`concept_quest.boss_effect_${bossGmDraft.effect}`)}</strong> · {t('concept_quest.boss_strength', { amount: bossGmDraft.amount })}</p><div className="mt-2 flex gap-2"><button type="button" onClick={() => setBossGmDraft(null)} className="min-h-11 flex-1 rounded-lg bg-slate-200 text-xs font-bold">{t('concept_quest.discard')}</button><button type="button" disabled={bossPacingLocked} onClick={publishBossGmDraft} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 flex-1 rounded-lg bg-emerald-700 text-xs font-bold text-white">{t('concept_quest.boss_publish_event')}</button></div></div>}</details>
+                                     <details className="mb-3 w-full max-w-sm rounded-xl border border-purple-200 bg-purple-50 p-3 text-start"><summary className="cursor-pointer text-sm font-black text-purple-900">🎲 {t('concept_quest.boss_event_workshop')}</summary><p className="mt-1 text-xs text-purple-700">{t('concept_quest.ai_draft_notice')}</p><textarea aria-label={t('concept_quest.boss_event_direction_label')} maxLength={500} value={bossGmPrompt} onChange={event => setBossGmPrompt(event.target.value)} rows={2} placeholder={t('concept_quest.boss_event_placeholder')} className="mt-2 w-full rounded-lg border border-purple-300 p-2 text-sm" /><div className="mt-2 flex gap-2"><button type="button" onClick={createBossGmDraft} className="min-h-11 flex-1 rounded-lg border border-purple-300 bg-white text-xs font-bold text-purple-800">{t('concept_quest.manual_draft')}</button><button type="button" disabled={bossGmBusy} onClick={generateBossGmDraft} className="min-h-11 flex-1 rounded-lg bg-purple-700 text-xs font-bold text-white disabled:opacity-50">{bossGmBusy ? t('concept_quest.boss_drafting') : t('concept_quest.ai_draft')}</button></div>{bossGmDraft && <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2"><label className="text-xs font-bold text-slate-700">{t('concept_quest.draft_title_label')}<input value={bossGmDraft.title} onChange={event => setBossGmDraft({ ...bossGmDraft, title: event.target.value })} className="mt-1 min-h-11 w-full rounded border border-amber-300 p-2" /></label><label className="mt-2 block text-xs font-bold text-slate-700">{t('concept_quest.description')}<textarea value={bossGmDraft.description} onChange={event => setBossGmDraft({ ...bossGmDraft, description: event.target.value })} rows={2} className="mt-1 w-full rounded border border-amber-300 p-2" /></label><p className="mt-1 text-xs text-amber-900">{t('concept_quest.boss_effect')} <strong>{t(`concept_quest.boss_effect_${bossGmDraft.effect}`)}</strong> · {t('concept_quest.boss_strength', { amount: bossGmDraft.amount })}</p><div className="mt-2 flex gap-2"><button type="button" onClick={() => setBossGmDraft(null)} className="min-h-11 flex-1 rounded-lg bg-slate-200 text-xs font-bold">{t('concept_quest.discard')}</button><button type="button" disabled={bossPacingLocked} onClick={publishBossGmDraft} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 flex-1 rounded-lg bg-emerald-700 text-xs font-bold text-white">{t('concept_quest.boss_publish_event')}</button></div></div>}</details>
                                      <div className={`w-full max-w-sm bg-slate-300 h-8 rounded-full border-4 relative overflow-hidden shadow-inner mb-2 ${bossStats.currentHP > 0 && (bossStats.currentHP / bossStats.maxHP) < 0.25 ? 'border-red-500 animate-pulse motion-reduce:animate-none' : 'border-slate-400'}`}>
                                          <div
                                             role="progressbar" aria-label={t('concept_quest.monster_health_label')} aria-valuemin={0} aria-valuemax={bossStats.maxHP || 1} aria-valuenow={Math.min(bossStats.maxHP || 1, Math.max(0, bossStats.currentHP || 0))} aria-valuetext={`${Math.round(bossStats.currentHP)} / ${bossStats.maxHP} ${t('quiz.hp')}`}
@@ -7223,7 +7298,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                                      ></div>
                                                      <span className="mt-2 text-xs font-bold uppercase text-slate-700">{t(`quiz.teams.${team.toLowerCase()}`)}</span>
                                                      {phase === 'revealed' && roundStat && roundStat.teamSize > 0 && (
-                                                         <span className="text-[11px] font-mono text-slate-600" data-team-participation={team}>{roundStat.responded || 0}/{roundStat.teamSize}</span>
+                                                         <span className="text-xs font-mono text-slate-600" data-team-participation={team}>{roundStat.responded || 0}/{roundStat.teamSize}</span>
                                                      )}
                                                      {phase === 'revealed' && roundStat?.points > 0 && (
                                                          <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-yellow-300 text-indigo-950 text-xs font-black px-2 py-1 rounded shadow-sm animate-bounce motion-reduce:animate-none whitespace-nowrap z-10">
@@ -7286,88 +7361,171 @@ const _tdSurveyConstructScore = (row, constructKey) => {
   return null;
 };
 
-const _tdEvaluateQuizForStudent = (quiz, responses) => {
-  const questions = Array.isArray(quiz?.data?.questions) ? quiz.data.questions : [];
-  if (!questions.length) return { total: 0, correct: 0, scorePct: null, missedQuestions: [] };
-  const quizResp = (responses && responses[quiz.id]) || null;
-  const snapshot = quizResp && typeof quizResp === 'object' && !Array.isArray(quizResp)
-    ? (quizResp.assessmentSubmitted || quizResp.assessmentDraft || null)
-    : null;
-  const snapshotItems = snapshot && Array.isArray(snapshot.items) ? snapshot.items : null;
-  const grader = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.QuizLiveAggregators;
-  const normText = (v) => String(v == null ? '' : v).trim().toLowerCase();
-  const resolveOptIdx = (opts, cand) => {
-    if (!Array.isArray(opts) || !opts.length || cand === undefined || cand === null) return -1;
-    if (typeof cand === 'number' && Number.isInteger(cand)) return (cand >= 0 && cand < opts.length) ? cand : -1;
-    const s = String(cand).trim();
-    if (!s) return -1;
-    const low = normText(s);
-    const byText = opts.findIndex((o) => normText(o && typeof o === 'object' ? (o.text || o.label || o.value) : o) === low);
-    if (byText >= 0) return byText;
-    if (/^[A-Za-z]$/.test(s)) {
-      const li = s.toUpperCase().charCodeAt(0) - 65;
-      if (li >= 0 && li < opts.length) return li;
-    }
-    if (/^\d+$/.test(s)) {
-      const ni = Number(s);
-      if (ni >= 0 && ni < opts.length) return ni;
-    }
-    return -1;
-  };
-  let correct = 0;
-  const missedQuestions = [];
-  questions.forEach((q, qIdx) => {
-    if (!q) return;
-    let isCorrect = false;
-    const snapRow = snapshotItems ? (snapshotItems.find((it) => it && Number(it.questionIndex) === qIdx) || snapshotItems[qIdx]) : null;
-    if (snapRow && snapRow.answered) {
-      if (grader && typeof grader.evaluateAssessmentItem === 'function') {
-        try {
-          const ev = grader.evaluateAssessmentItem(q, snapRow.answer, quiz.data?.scoringPolicy);
-          if (ev && ev.scorable) {
-            isCorrect = ev.verdict === 'correct' || (typeof ev.score === 'number' && typeof ev.maxScore === 'number' && ev.maxScore > 0 && ev.score >= ev.maxScore);
-          }
-        } catch (_) { /* fall through */ }
-      }
-      if (!isCorrect && snapRow.answer !== undefined && snapRow.answer !== null) {
-        const a = snapRow.answer;
-        const opts = Array.isArray(q.options) ? q.options : [];
-        if (q.type === 'multi-select' || Array.isArray(a.selectedIndices)) {
-          const expectedRaw = Array.isArray(q.correctIndices) ? q.correctIndices : (Array.isArray(q.correctAnswers) ? q.correctAnswers : []);
-          const expected = expectedRaw.map((c) => resolveOptIdx(opts, c)).filter((n) => n >= 0).sort((x, y) => x - y);
-          const chosen = (Array.isArray(a.selectedIndices) ? a.selectedIndices : []).map(Number).filter((n) => Number.isInteger(n) && n >= 0).sort((x, y) => x - y);
-          isCorrect = expected.length > 0 && expected.length === chosen.length && expected.every((v, i) => v === chosen[i]);
-        } else if (a.optionIndex !== undefined || a.optionText !== undefined) {
-          const keyCand = q.correctIndex !== undefined && q.correctIndex !== null ? q.correctIndex : (q.correct !== undefined && q.correct !== null ? q.correct : q.correctAnswer);
-          const expectedIdx = resolveOptIdx(opts, keyCand);
-          const chosenIdx = typeof a.optionIndex === 'number' ? a.optionIndex : resolveOptIdx(opts, a.optionText);
-          if (expectedIdx >= 0 && chosenIdx >= 0) isCorrect = expectedIdx === chosenIdx;
-          else if (a.optionText && q.correctAnswer != null) isCorrect = normText(a.optionText) === normText(q.correctAnswer);
-        } else if (a.text !== undefined || a.value !== undefined) {
-          const studentVal = normText(a.text !== undefined ? a.text : a.value);
-          const accepted = [q.expectedFill, q.correctAnswer, q.answer, q.correctValue]
-            .concat(Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : [])
-            .filter((v) => v !== undefined && v !== null && String(v).trim() !== '')
-            .map(normText);
-          isCorrect = Boolean(studentVal) && accepted.includes(studentVal);
-        }
-      }
-    } else if (quizResp && quizResp[qIdx] !== undefined && quizResp[qIdx] !== null) {
-      const legacyResp = quizResp[qIdx];
-      const opts = Array.isArray(q.options) ? q.options : [];
-      const keyCand = q.correctIndex !== undefined && q.correctIndex !== null ? q.correctIndex : (q.correct !== undefined && q.correct !== null ? q.correct : q.correctAnswer);
-      const expectedIdx = resolveOptIdx(opts, keyCand);
-      const chosenIdx = resolveOptIdx(opts, legacyResp);
-      if (expectedIdx >= 0 && chosenIdx >= 0) {
-        isCorrect = expectedIdx === chosenIdx;
-      } else {
-        isCorrect = normText(legacyResp) === normText(q.correctAnswer != null ? q.correctAnswer : q.answer);
-      }
-    }
-    if (isCorrect) correct += 1;
-    else if (q.question) missedQuestions.push(q.question);
+const _tdHasMeasure = value => Number.isFinite(value)
+  || (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)));
+const _tdSessionCount = student => {
+  const value = student?.sessionCounter;
+  return _tdHasMeasure(value) && Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+};
+const _tdSessionStats = students => {
+  const counts = students.map(_tdSessionCount).filter(value => value !== null);
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  return { total: counts.length ? total : null, average: counts.length ? (total / counts.length).toFixed(1) : 'N/A' };
+};
+const _tdProbeAccuracy = probe => {
+  if (probe?.invalid || !_tdHasMeasure(probe?.accuracy)) return null;
+  const value = Number(probe.accuracy);
+  if (value < 0 || value > 100) return null;
+  // Current probes store a rounded percentage. Some older rows stored a ratio.
+  if (value > 0 && value < 1) return value * 100;
+  if (value === 1 && Number(probe.total) > 0 && Number(probe.correct) === Number(probe.total)) return 100;
+  return value;
+};
+const _tdProbeDate = probe => {
+  for (const value of [probe?.timestamp, probe?.date]) {
+    if (!Number.isFinite(value) && !(typeof value === 'string' && value.trim())) continue;
+    // Keep a calendar-only date on the same local day, even west of UTC.
+    const day = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+    const date = new Date(day ? value + 'T00:00:00' : value);
+    if (Number.isFinite(date.getTime())) return date;
+  }
+  return null;
+};
+const _tdQuizCompleted = (quiz, responses, repeated) => {
+  if (repeated?.has(String(quiz.id)) && repeated.get(String(quiz.id)) !== quiz) return false;
+  const work = responses?.[quiz.id];
+  if (!work) return false;
+  const grader = typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators;
+  if (grader?.savedQuizAttempt) {
+    const attempt = grader.savedQuizAttempt(quiz.data, work);
+    return attempt.aligned && attempt.hasWork && (!attempt.snapshot || attempt.submitted);
+  }
+  const snapshot = work.assessmentSubmitted;
+  if (!snapshot && work.assessmentDraft) return false;
+  if (Array.isArray(snapshot?.items)) return snapshot.items.some(item => item?.answered || item?.hasResponse);
+  return Array.isArray(quiz.data?.questions) && quiz.data.questions.some((_, i) => work[i] != null && String(work[i]).trim());
+};
+const _tdRecordedPromptChanged = (entry, question) => !!(!entry?.questionSignature
+  && typeof entry?.question === 'string' && entry.question.trim()
+  && entry.question.trim() !== String(question?.question || question?.contextSentence || question?.prompt || question?.instructions || '').slice(0, 500).trim());
+// The importer normally resolves repeated resource IDs. If an older file
+// still shares one answer map across several quizzes, require a unique match.
+const _tdRepeatedQuizOwners = (quizzes, responses) => {
+  const seen = new Map(), repeated = new Map();
+  for (const quiz of quizzes) {
+    if (quiz?.type !== 'quiz' || !Object.prototype.hasOwnProperty.call(responses || {}, quiz.id)) continue;
+    const key = String(quiz.id);
+    if (seen.has(key)) {
+      if (!repeated.has(key)) repeated.set(key, [seen.get(key)]);
+      repeated.get(key).push(quiz);
+    } else seen.set(key, quiz);
+  }
+  const grader = typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators;
+  repeated.forEach((copies, key) => {
+    const owners = copies.filter(quiz => {
+      const attempt = grader?.savedQuizAttempt?.(quiz.data, responses[key]);
+      return attempt?.aligned && attempt.snapshot && grader.assessmentItemSignature && attempt.items.every((row, i) => {
+        const q = quiz.data.questions[i];
+        return !!row?.questionSignature && (row.questionSignature === grader.assessmentItemSignature(q)
+          || row.questionSignature === grader.legacyAssessmentItemSignature?.(q));
+      });
+    });
+    repeated.set(key, owners.length === 1 ? owners[0] : null);
   });
-  return { total: questions.length, correct, scorePct: (correct / questions.length) * 100, missedQuestions };
+  return repeated;
+};
+const _tdEvaluateQuizForStudent = (quiz, responses, repeated) => {
+  const questions = Array.isArray(quiz?.data?.questions) ? quiz.data.questions : [];
+  const work = Object.prototype.hasOwnProperty.call(responses || {}, quiz?.id) ? responses[quiz.id] : null;
+  const empty = { total: 0, correct: 0, scorePct: null, byQuestion: [], items: [], hasWork: false, aligned: true };
+  if (!questions.length || !work) return empty;
+  const owner = repeated?.get(String(quiz.id));
+  if (owner === null) return { ...empty, aligned: false };
+  if (owner && owner !== quiz) return empty;
+  const grader = typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators;
+  if (grader?.evaluateSavedQuiz) {
+    const row = grader.evaluateSavedQuiz(quiz.data, work);
+    // Imported pre-signature responses can retain the original wording.
+    // An observable mismatch must also stay out of grade averages.
+    let total = row.totalPossible, earned = row.totalEarned, correct = row.totalCorrect;
+    const byQuestion = row.byQuestion.map((cell, i) => {
+      const changed = _tdRecordedPromptChanged(row.items[i], questions[i]);
+      if (!cell || (!changed && questions[i]?.answerKeyDisputed !== true)) return cell;
+      total -= cell.maxPoints || 0;
+      earned -= cell.earnedPoints || 0;
+      if (cell.status === 'correct') correct--;
+      return { ...cell, maxPoints: 0, earnedPoints: 0, status: 'submitted',
+        ...(changed ? { versionMismatch: true, answerSummary: '' } : { keyUnderReview: true }) };
+    });
+    const scorePct = total > 0 ? 100 * earned / total : null;
+    return { ...row, byQuestion, total, correct, scorePct, totalPossible: total, totalCorrect: correct,
+      totalEarned: earned, scorePercent: scorePct == null ? null : Math.round(scorePct) };
+  }
+  // Standalone legacy dashboards may lack the gradebook. Leave signed
+  // attempts and policy-dependent grading pending until it is available.
+  const snapshot = [work.assessmentSubmitted, work.assessmentDraft].filter(Boolean)
+    .sort((a, b) => (Number(b.startedAt) || 0) - (Number(a.startedAt) || 0)
+      || (Number(b.recordedAt || b.submittedAt) || 0) - (Number(a.recordedAt || a.submittedAt) || 0))[0];
+  const items = [], byQuestion = [];
+  const submitted = !!snapshot && (snapshot.status === 'submitted' || (!snapshot.status && snapshot === work.assessmentSubmitted));
+  const pending = { ...empty, snapshot, submitted, items, byQuestion, hasWork: _tdQuizCompleted(quiz, responses), withheld: !!quiz.data.answerKeysWithheld };
+  if (snapshot) {
+    if (!Array.isArray(snapshot.items) || snapshot.items.length !== questions.length
+        || (snapshot.total != null && snapshot.total !== questions.length)) return { ...pending, aligned: false };
+    for (const [i, entry] of snapshot.items.entries()) {
+      const idx = entry?.questionIndex ?? (entry?.number != null ? entry.number - 1 : i);
+      if (!entry || !Number.isInteger(idx) || idx < 0 || idx >= questions.length || items[idx]
+          || (entry.number != null && Number(entry.number) !== idx + 1)) return { ...pending, aligned: false };
+      items[idx] = entry;
+    }
+  }
+  if (pending.withheld || items.some(entry => entry?.questionSignature) || quiz.data.scoringPolicy) return pending;
+  const norm = value => String(value ?? '').trim().toLowerCase();
+  const index = (options, value) => {
+    if (typeof value !== 'number') {
+      const match = options.findIndex(opt => norm(opt?.text ?? opt?.label ?? opt?.value ?? opt) === norm(value));
+      if (match >= 0) return match;
+    }
+    const n = /^[a-z]$/.test(norm(value)) ? norm(value).charCodeAt(0) - 97 : /^\d+$/.test(norm(value)) ? Number(value) : -1;
+    return Number.isInteger(n) && n < options.length ? n : -1;
+  };
+  let correct = 0, total = 0;
+  questions.forEach((q, i) => {
+    if (!q || q.requireReasoning || q.answerKeyDisputed || q.keyCheck?.status === 'disputed'
+        || /\[\[\s*KEY\s*:\s*DISPUTED\b/i.test(q.factCheck) || _tdRecordedPromptChanged(items[i], q)) return;
+    const row = items[i];
+    const a = snapshot ? row?.answer : work[i];
+    if (a == null || a.idk || !norm(a) || row?.answered === false) return;
+    const opts = Array.isArray(q.options) ? q.options : [];
+    const choice = n => opts[n]?.text ?? opts[n]?.label ?? opts[n]?.value ?? opts[n];
+    const key = q.correctAnswer ?? q.correctIndex ?? q.correct ?? q.answer;
+    let isCorrect, answerSummary;
+    if (q.type === 'multi-select') {
+      const keys = q.correctIndices || q.correctAnswers;
+      if (!Array.isArray(keys)) return;
+      const expected = keys.map(v => index(opts, v));
+      if (!expected.length || expected.includes(-1) || !Array.isArray(a.selectedIndices)) return;
+      if (!a.selectedIndices.length || a.selectedIndices.some(n => !Number.isInteger(n) || n < 0 || n >= opts.length)) return;
+      isCorrect = a.selectedIndices.length === expected.length && expected.every(n => a.selectedIndices.includes(n));
+      answerSummary = a.selectedIndices.map(choice).join('; ');
+    } else if (q.type === 'fill-blank' || (!q.type && !opts.length)) {
+      const accepted = [q.expectedFill ?? key, ...(Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : [])].map(norm).filter(Boolean);
+      if (!accepted.length) return;
+      answerSummary = a.text ?? a.value ?? a;
+      if (typeof answerSummary === 'object' || !norm(answerSummary)) return;
+      isCorrect = accepted.includes(norm(answerSummary));
+    } else if (!q.type || q.type === 'mcq') {
+      const expected = index(opts, key);
+      const actual = index(opts, a.optionIdx ?? a.optionIndex ?? a.optionText ?? a);
+      if (key == null || expected < 0 || actual < 0) return;
+      isCorrect = actual === expected;
+      answerSummary = choice(actual);
+    } else return;
+    total++;
+    if (isCorrect) correct++;
+    byQuestion[i] = { maxPoints: 1, status: isCorrect ? 'correct' : 'incorrect', hasResponse: true, answerSummary: String(answerSummary ?? '') };
+  });
+  return { ...pending, total, correct, scorePct: total ? correct / total * 100 : null };
 };
 
 const _tdGetAdventureRubricApi = () => {
@@ -7970,7 +8128,205 @@ const _tdDownloadHtmlDocument = (filename, title, bodyHtml) => {
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
 };
 
-const calculateAnalyticsMetrics = (dashboardData) => {
+// The file ID follows a learner through repeat uploads. A shared codename
+// never links two files. Older imports stay separate when identity is unknown.
+const _tdQuizLearnerKey = (student, index) => {
+  if (typeof student?.studentFileId === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(student.studentFileId)) return 'file:' + student.studentFileId;
+  return 'upload:' + index + ':' + String(student?.id ?? '');
+};
+const _tdChoiceText = value => {
+  if (value && typeof value === 'object') return String(value.text ?? value.label ?? value.value ?? [value.left, value.right].filter(Boolean).join(' → '));
+  return String(value ?? '');
+};
+const _tdQuestionChoices = question => {
+  const choices = [];
+  for (const key of ['options', 'answerOptions', 'evidenceOptions', 'items', 'pairs', 'candidatePartners', 'principleOptions']) {
+    if (!Array.isArray(question?.[key])) continue;
+    question[key].forEach((item, i) => {
+      const label = key === 'evidenceOptions' ? 'Evidence ' : key === 'candidatePartners' ? 'Partner ' : key === 'principleOptions' ? 'Principle ' : '';
+      choices.push(label + (i < 26 ? String.fromCharCode(65 + i) : i + 1) + '. ' + (_tdChoiceText(item) || 'Image'));
+    });
+  }
+  return choices;
+};
+const _tdQuizItemStatus = (grade, cell, question, attempted, version) => {
+  if (version === 'unknown' || version === 'changed') return 'version';
+  if (!attempted) return grade.submitted ? 'omitted' : 'missing';
+  if (grade.withheld) return 'withheld';
+  if (cell?.keyUnderReview || question.answerKeyDisputed) return 'disputed';
+  if (cell?.unscored || cell?.status === 'idk') return cell.unscored ? 'unscored' : 'unsure';
+  if (cell?.maxPoints > 0) return cell.status;
+  if ((!question.type || question.type === 'mcq') && ![question.correctIndex, question.correctAnswer, question.correct, question.answer].some(v => v != null && String(v).trim())) return 'noKey';
+  return 'review';
+};
+// Submission times describe the work. A later import, export or draft save
+// can be a copy of an older attempt, so none of those establish a retry.
+const _tdQuizSubmissionTime = snapshot => {
+  const valid = value => {
+    if (typeof value !== 'number' && !(typeof value === 'string' && /^\d+$/.test(value))) return 0;
+    const n = Number(value);
+    return Number.isSafeInteger(n) && n > 0 && n <= 8640000000000000 ? n : 0;
+  };
+  const end = valid(snapshot?.submittedAt);
+  if (snapshot?.startedAt == null) return end;
+  const start = valid(snapshot.startedAt);
+  return start && start <= end ? end : 0;
+};
+// Only use displayed options for group filters. Free text and reasoning
+// stay on the individual response. In particular, avoid grouping together
+// two options with the same wording but different positions or images.
+// Empty means no exact option is known. Null flags contradictory evidence.
+const _tdQuizRecordedChoice = (row, question, answer, summary) => {
+  const choices = row.choices;
+  const valid = (i, list) => Number.isInteger(i) && i >= 0 && Array.isArray(list) && i < list.length;
+  const label = value => _tdChoiceText(value).trim().toLowerCase();
+  const disagrees = (text, option) => !!label(text) && label(text) !== label(option);
+  if (row.type === 'mcq') {
+    const i = [answer?.optionIdx, answer?.optionIndex, answer?.selectedIndex, answer?.index].find(Number.isInteger);
+    if (i != null) {
+      if (!valid(i, question.options) || disagrees(answer.optionText, question.options[i])) return null;
+      return choices[i];
+    }
+    // For older scalar answers the gradebook has already resolved the
+    // index. A number can be either an option's text or its position.
+    return choices.find(choice => summary === choice) || '';
+  }
+  if (row.type === 'multi-select') {
+    const values = Array.isArray(answer) ? answer : answer?.selectedIndices || answer?.selectedOptionIndices || answer?.optionIndices || answer?.indices;
+    if (!Array.isArray(values) || !values.length || !values.every(Number.isInteger)) return '';
+    if (!values.every(i => valid(i, question.options))) return null;
+    if (Array.isArray(answer.selectedTexts) && answer.selectedTexts.length) {
+      const texts = answer.selectedTexts.map(label).sort();
+      const selected = values.map(i => label(question.options[i])).sort();
+      if (texts.length !== selected.length || texts.some((text, i) => text !== selected[i])) return null;
+    }
+    return [...new Set(values)].sort((a, b) => a - b).map(i => choices[i]).join(' + ');
+  }
+  if (row.type === 'answer-evidence' && valid(answer?.answerIdx, question.answerOptions || question.options)
+      && valid(answer?.evidenceIdx, question.evidenceOptions)) {
+    const answers = question.answerOptions || question.options;
+    if (disagrees(answer.answerText, answers[answer.answerIdx]) || disagrees(answer.evidenceText, question.evidenceOptions[answer.evidenceIdx])) return null;
+    const pair = _tdQuestionChoices({ answerOptions: answers, evidenceOptions: question.evidenceOptions });
+    return pair[answer.answerIdx] + ' + ' + pair[answers.length + answer.evidenceIdx];
+  }
+  return '';
+};
+const _tdQuizNextSteps = row => {
+  const people = new Map(), check = [], laterCorrect = [], review = [], correct = [];
+  row.responses.forEach(response => {
+    if (!people.has(response.learner)) people.set(response.learner, { rows: [], choices: new Set() });
+    const person = people.get(response.learner);
+    person.rows.push(response);
+    if (response.choice) person.choices.add(response.choice);
+  });
+  people.forEach((person, key) => {
+    const rows = person.rows;
+    const missed = rows.some(r => r.status === 'incorrect');
+    const mixed = missed && rows.some(r => r.status === 'correct');
+    person.missed = missed;
+    const ordered = rows.length > 1 && rows.every(r => r.submittedAt)
+      && new Set(rows.map(r => r.submittedAt)).size === rows.length;
+    if (ordered) person.rows.sort((a, b) => b.submittedAt - a.submittedAt);
+    const reason = row.keyConflict ? 'key' : rows.some(r => r.copyConflict) ? 'copy'
+      : rows.some(r => r.choiceConflict) ? 'choice'
+      : row.version !== 'matched' ? 'version' : rows.some(r => r.source !== 'submitted') ? 'source'
+      : rows.some(r => !['correct', 'incorrect'].includes(r.status)) ? 'pending'
+      : mixed && !ordered ? 'order' : '';
+    person.reason = reason;
+    if (reason) {
+      person.state = 'review';
+      review.push(key);
+    } else if (rows[0].status === 'incorrect') {
+      person.state = 'check';
+      check.push(key);
+    } else if (missed) {
+      person.state = 'laterCorrect';
+      laterCorrect.push(key);
+    } else {
+      person.state = 'correct';
+      correct.push(key);
+    }
+    person.ordered = ordered;
+  });
+  return { people, check, laterCorrect, review, correct };
+};
+const _tdAddQuizEvidence = (groups, attempt, grader) => {
+  const { quiz, grade, learner, upload, source, work } = attempt;
+  const quizId = String(quiz.id ?? '').trim() || 'unnamed-' + upload + '-' + attempt.position;
+  const title = String(quiz.title || quiz.label || quiz.data.title || quizId);
+  quiz.data.questions.forEach((question, index) => {
+    if (!question || typeof question !== 'object') return;
+    const entry = grade.items[index];
+    const cell = grade.byQuestion[index];
+    const saved = typeof entry?.questionSignature === 'string' ? entry.questionSignature : '';
+    const stem = String(question.question || question.contextSentence || question.prompt || question.instructions || '');
+    const recorded = typeof entry?.question === 'string' ? entry.question.trim() : '';
+    const signature = attempt.signatures?.[index] || grader?.assessmentItemSignature?.(question);
+    const changed = cell?.versionMismatch || (saved && signature && saved !== signature && saved !== grader?.legacyAssessmentItemSignature?.(question))
+      || _tdRecordedPromptChanged(entry, question);
+    const version = !grade.aligned || cell?.versionUnverified || (saved && !signature) ? 'unknown'
+      : changed ? 'changed' : saved ? 'matched' : 'file';
+    const unresolved = version === 'unknown' || version === 'changed';
+    // Standalone dashboards can lack the signature helper. Group only on
+    // student-facing content, never on private grading fields.
+    const display = grader?.sequenceDisplayForm?.(question) || question;
+    const versionKey = unresolved ? saved || recorded || [upload, attempt.position]
+      : signature || [stem, question.type || question.itemType, question.instructions, question.unit, _tdQuestionChoices(display)];
+    const key = JSON.stringify([quizId, index, version, versionKey]);
+    if (!groups.has(key)) groups.set(key, {
+      key, quizId, title, index, version, signature: (unresolved ? saved : signature) || '',
+      question: (unresolved ? recorded : stem) || (unresolved ? 'Original question unavailable' : 'Item ' + (index + 1)),
+      choices: unresolved ? [] : _tdQuestionChoices(display), type: grader?.normalizeItemType?.(question) || String(question.type || question.itemType || 'mcq'), responses: []
+    });
+    const answer = grade.snapshot ? entry?.answer : work?.[index];
+    const attempted = cell?.hasResponse ?? !!(entry?.hasResponse || entry?.answered || entry?.response || (answer != null
+      && (typeof answer === 'object' ? Object.keys(answer).length : String(answer).trim())));
+    const status = _tdQuizItemStatus(grade, cell, question, attempted, version);
+    const recordedAnswer = typeof entry?.response === 'string' ? entry.response : '';
+    const answerText = (unresolved && recordedAnswer) || cell?.answerSummary || recordedAnswer
+      || (attempted && !unresolved && grader?.assessmentAnswerSummary?.(question, { answer })) || '';
+    const row = groups.get(key);
+    const copyConflict = attempt.conflicts?.has(index) || false;
+    const scored = status === 'incorrect' || status === 'correct';
+    const recordedChoice = scored && !copyConflict ? _tdQuizRecordedChoice(row, question, answer, answerText) : '';
+    if (version === 'matched' && scored) {
+      // The public question signature intentionally excludes the answer key.
+      // Compare grading guides in memory only. Do not export the guides.
+      const guide = grader?.describePresentationCorrectAnswer?.(question);
+      if (guide && row.guide && guide !== row.guide) row.keyConflict = true;
+      if (guide) row.guide = guide;
+    }
+    row.responses.push({ upload, learner, source, status, attempted, answer: answerText, copyConflict,
+      choice: status === 'incorrect' ? recordedChoice || '' : '', choiceConflict: recordedChoice === null,
+      submittedAt: source === 'submitted' ? _tdQuizSubmissionTime(grade.snapshot) : 0 });
+  });
+};
+const _tdSummarizeQuizEvidence = (groups, learners) => {
+  const missed = new Set();
+  const titles = new Map();
+  groups.forEach(row => {
+    if (!titles.has(row.title)) titles.set(row.title, new Map());
+    const namesakes = titles.get(row.title);
+    if (!namesakes.has(row.quizId)) namesakes.set(row.quizId, namesakes.size + 1);
+  });
+  const items = Array.from(groups.values(), row => {
+    const attempts = row.responses.filter(r => r.attempted);
+    const scored = attempts.filter(r => ['correct', 'incorrect', 'partially-correct'].includes(r.status));
+    const misses = scored.filter(r => r.status === 'incorrect');
+    const missedLearners = [...new Set(misses.map(r => r.learner))];
+    missedLearners.forEach(id => missed.add(id));
+    const statuses = {};
+    row.responses.forEach(r => { statuses[r.status] = (statuses[r.status] || 0) + 1; });
+    const namesakes = titles.get(row.title);
+    delete row.guide;
+    return { ...row, nextSteps: _tdQuizNextSteps(row), quizNumber: namesakes.size > 1 ? namesakes.get(row.quizId) : null,
+      count: misses.length, scored: scored.length, attempted: attempts.length,
+      attemptedLearners: new Set(attempts.map(r => r.learner)).size, missedLearners, statuses };
+  }).sort((a, b) => b.count - a.count || (b.attempted - b.scored) - (a.attempted - a.scored) || b.attempted - a.attempted);
+  return { items, learners: Array.from(learners.values()), missedLearners: missed.size,
+    misses: items.reduce((sum, row) => sum + row.count, 0) };
+};
+const calculateAnalyticsMetrics = (dashboardData, options = {}) => {
   if (!dashboardData || !Array.isArray(dashboardData) || dashboardData.length === 0) {
     return {
       averageScore: 0,
@@ -7984,10 +8340,15 @@ const calculateAnalyticsMetrics = (dashboardData) => {
   let studentsWithAtLeastOneQuiz = 0;
   let totalAdventureLevels = 0;
   let studentsWithAdventureData = 0;
-  const missedQuestionsFrequency = {};
-  dashboardData.forEach(student => {
-    const history = student.history || [];
-    const responses = student.responses || {};
+  const attempts = new Map(), learners = new Map(), groups = new Map();
+  const grader = typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators;
+  const sources = { submitted: 0, draft: 0, legacy: 0, missing: 0, unaligned: 0 };
+  const submittedOnly = options?.submittedOnly === true;
+  dashboardData.forEach((student, upload) => {
+    const history = Array.isArray(student?.history) ? student.history : [];
+    const responses = student?.responses || {};
+    const learner = _tdQuizLearnerKey(student, upload);
+    if (!learners.has(learner)) learners.set(learner, { key: learner, upload });
     let studentHasQuiz = false;
     const adventureItems = history.filter(item => _tdIsPlayableAdventureItem(item));
     if (adventureItems.length > 0) {
@@ -7999,35 +8360,64 @@ const calculateAnalyticsMetrics = (dashboardData) => {
             studentsWithAdventureData++;
         }
     }
-    const quizItems = history.filter(h => h.type === 'quiz');
-    if (quizItems.length > 0) {
-        studentHasQuiz = true;
-        quizItems.forEach(quiz => {
-            const evaluated = _tdEvaluateQuizForStudent(quiz, responses);
-            if (evaluated.total === 0) return;
-            evaluated.missedQuestions.forEach((qText) => {
-                if (!missedQuestionsFrequency[qText]) missedQuestionsFrequency[qText] = 0;
-                missedQuestionsFrequency[qText]++;
-            });
-            totalQuizPercentage += evaluated.scorePct;
-            totalQuizzesCount++;
+    const quizItems = history.filter(h => h?.type === 'quiz' && Array.isArray(h.data?.questions));
+    const repeated = _tdRepeatedQuizOwners(quizItems, responses);
+    quizItems.forEach((quiz, position) => {
+      const grade = _tdEvaluateQuizForStudent(quiz, responses, repeated);
+      const source = !grade.aligned ? 'unaligned' : grade.submitted ? 'submitted' : grade.snapshot ? 'draft' : grade.hasWork ? 'legacy' : 'missing';
+      if (source === 'submitted' || source === 'legacy') studentHasQuiz = true;
+      const id = grade.snapshot?.attemptId;
+      const identifiable = typeof id === 'string' && id.trim() && quiz.id != null;
+      const signatures = identifiable && grader?.assessmentItemSignature
+        ? quiz.data.questions.map(question => grader.assessmentItemSignature(question)) : null;
+      const key = identifiable
+        ? JSON.stringify([learner, quiz.id, id, signatures || grade.items.map(entry => entry?.questionSignature)])
+        : JSON.stringify([upload, position]);
+      const time = Number(grade.snapshot?.recordedAt || grade.snapshot?.submittedAt) || 0;
+      const previous = attempts.get(key);
+      // Multiple exports of one attempt are one observation. A submitted
+      // copy takes precedence over an earlier draft with that same ID.
+      if (previous?.grade.submitted && grade.submitted) {
+        // Preserve the original one-attempt accounting. Conflicting copies
+        // of a final answer cannot establish improvement or a practice group.
+        const differentTime = _tdQuizSubmissionTime(previous.grade.snapshot) !== _tdQuizSubmissionTime(grade.snapshot);
+        quiz.data.questions.forEach((_, i) => {
+          const before = previous.grade.byQuestion[i], now = grade.byQuestion[i];
+          if (differentTime || before?.status !== now?.status || before?.answerSummary !== now?.answerSummary) {
+            (previous.conflicts ||= new Set()).add(i);
+          }
         });
-    }
+      }
+      if (previous && (previous.grade.submitted !== grade.submitted ? previous.grade.submitted : previous.time > time)) return;
+      attempts.set(key, { quiz, grade, signatures, learner, upload, source, position, conflicts: previous?.conflicts,
+        work: Object.prototype.hasOwnProperty.call(responses, quiz.id) ? responses[quiz.id] : null, time });
+    });
     if (studentHasQuiz) {
         studentsWithAtLeastOneQuiz++;
     }
   });
+  attempts.forEach(attempt => {
+    sources[attempt.source]++;
+    // A file with no response establishes no response version. Keep it in
+    // missing counts without adding a duplicate variant of the same item.
+    if (attempt.source === 'missing' || (submittedOnly && attempt.source !== 'submitted')) return;
+    _tdAddQuizEvidence(groups, attempt, grader);
+    if (!attempt.grade.total) return;
+    totalQuizPercentage += attempt.grade.scorePct;
+    totalQuizzesCount++;
+  });
+  const quizEvidence = _tdSummarizeQuizEvidence(groups, learners);
   const averageScore = totalQuizzesCount > 0 ? (totalQuizPercentage / totalQuizzesCount) : 0;
   const quizCompletionRate = dashboardData.length > 0 ? (studentsWithAtLeastOneQuiz / dashboardData.length) * 100 : 0;
   const avgAdventureLevel = studentsWithAdventureData > 0 ? (totalAdventureLevels / studentsWithAdventureData) : 0;
-  const misconceptions = Object.entries(missedQuestionsFrequency)
-    .map(([question, count]) => ({ question, count }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 5);
+  // Preserve the compact top-five API for existing consumers.
+  const misconceptions = quizEvidence.items.filter(row => row.count > 0).slice(0, 5).map(({ question, count }) => ({ question, count }));
   return {
     averageScore: Number(averageScore.toFixed(1)),
+    scoredQuizCount: totalQuizzesCount,
     quizCompletionRate: Number(quizCompletionRate.toFixed(1)),
     avgAdventureLevel: Number(avgAdventureLevel.toFixed(1)),
+    quizEvidence: { ...quizEvidence, sources, participatingUploads: studentsWithAtLeastOneQuiz, submittedOnly },
     misconceptions
   };
 };
@@ -8181,61 +8571,39 @@ const _BUILTIN_METRIC_REGISTRY = [
   {
     id: 'sentence-frames', label: 'Writing Supports', icon: '✍️', color: 'teal',
     count: (s) => (s.history || []).filter(h => h && h.type === 'sentence-frames').length,
-    // Class-wide sentence-frame response-rate detection: flag scaffolds where
-    // students collectively left ≥30% of frames blank (signal of difficulty
-    // with the scaffold OR underlying concept).
+    // Use the latest response to this version of the prompt set. An activity
+    // included with a lesson is not, on its own, evidence of an attempt.
     misconceptions: (dashboardData) => {
-      const sfMap = new Map();
-      const sfTitles = new Map();
-      const sfFrameCounts = new Map();
-      const scaffoldBlankPattern = /(\[(?!\s*\d+(?:\s*[,;-]\s*\d+)*\s*\])[^\]\n]*\](?!\())/;
-      (dashboardData || []).forEach(s => {
-        const hist = s.history || [];
-        const sfItems = hist.filter(h => h && h.type === 'sentence-frames');
-        sfItems.forEach(item => {
-          const gid = String(item.id);
-          sfTitles.set(gid, item.title || 'Writing Supports');
-          const studentResps = (s.responses && s.responses[item.id]) || {};
-          const items = (item.data && Array.isArray(item.data.items)) ? item.data.items : [];
-          if (item.data && item.data.mode !== 'list' && typeof item.data.text === 'string' && !items.length) {
-            const blankKeys = [];
-            item.data.text.split(scaffoldBlankPattern).forEach((_, rIdx) => {
-              if (rIdx % 2 === 1) blankKeys.push('paragraph-' + rIdx);
-            });
-            blankKeys.forEach((bKey) => {
-              const responseVal = studentResps[bKey];
-              const filled = responseVal !== undefined && responseVal !== null && String(responseVal).trim().length > 0;
-              sfMap.set(`${s.id}:${gid}:${bKey}`, filled);
-            });
-            if (blankKeys.length) sfFrameCounts.set(gid, Math.max(sfFrameCounts.get(gid) || 0, blankKeys.length));
-          } else {
-            let visibleCount = 0;
-            items.forEach((entry, idx) => {
-              if (entry && (entry.isSelected === false || entry.selected === false)) return;
-              visibleCount += 1;
-              const responseVal = studentResps[idx];
-              const filled = responseVal !== undefined && responseVal !== null && String(responseVal).trim().length > 0;
-              sfMap.set(`${s.id}:${gid}:${idx}`, filled);
-            });
-            if (visibleCount) sfFrameCounts.set(gid, Math.max(sfFrameCounts.get(gid) || 0, visibleCount));
-          }
+      const groups = new Map();
+      (dashboardData || []).forEach((s, upload) => {
+        const hist = Array.isArray(s?.history) ? s.history : [];
+        const learner = _tdQuizLearnerKey(s, upload);
+        const time = Date.parse(s?.timestamp || s?.submissionDate) || 0;
+        hist.forEach(item => {
+          if (item?.type !== 'sentence-frames' || item.id == null) return;
+          const audit = _tdAuditScaffoldFallback(item.data, s.responses?.[item.id]);
+          if (!_tdScaffoldHasResponse(audit)) return;
+          const prompts = audit.entries.map(entry => entry.prompt);
+          const key = JSON.stringify([String(item.id), item.data?.mode === 'paragraph' ? item.data.text : '', prompts]);
+          if (!groups.has(key)) groups.set(key, {
+            title: item.title || 'Writing Supports', frameCount: prompts.length, attempts: new Map()
+          });
+          const group = groups.get(key);
+          const previous = group.attempts.get(learner);
+          if (previous && previous.time > time) return;
+          const filled = audit.entries.filter(entry => entry.response).length;
+          group.attempts.set(learner, { filled, time });
         });
       });
       const results = [];
-      for (const [genId, frameCount] of sfFrameCounts.entries()) {
-        if (frameCount === 0) continue;
-        let totalStudentFrames = 0, filledFrames = 0;
-        const studentsAttempted = new Set();
-        for (const [key, filled] of sfMap.entries()) {
-          const [studentId, gid] = key.split(':');
-          if (gid !== String(genId)) continue;
-          totalStudentFrames++;
-          if (filled) { filledFrames++; studentsAttempted.add(studentId); }
-        }
-        if (totalStudentFrames === 0 || studentsAttempted.size < 2) continue;
-        const missingPct = Math.round(((totalStudentFrames - filledFrames) / totalStudentFrames) * 100);
+      for (const { title, frameCount, attempts } of groups.values()) {
+        if (!frameCount || attempts.size < 2) continue;
+        let missing = 0;
+        for (const entry of attempts.values()) missing += frameCount - entry.filled;
+        const missingPct = Math.round(100 * missing / (frameCount * attempts.size));
         if (missingPct >= 30) {
-          results.push({ category: 'sentenceFrames', generationTitle: sfTitles.get(genId) || 'Writing Supports', frameCount, studentsAttempted: studentsAttempted.size, missingPct });
+          results.push({ category: 'sentenceFrames', generationTitle: title, frameCount,
+            studentsAttempted: attempts.size, missingPct, hasUnlinked: [...attempts.keys()].some(k => k.startsWith('upload:')) });
         }
       }
       return results.sort((a, b) => b.missingPct - a.missingPct);
@@ -8485,7 +8853,7 @@ const _metricTileColor = (color) => ({
   blue:    'bg-blue-50 border-blue-200 text-blue-700',
   cyan:    'bg-cyan-50 border-cyan-200 text-cyan-700',
   rose:    'bg-rose-50 border-rose-200 text-rose-700',
-  amber:   'bg-amber-50 border-amber-200 text-amber-700',
+  amber:   'bg-amber-50 border-amber-200 text-amber-900',
   teal:    'bg-teal-50 border-teal-200 text-teal-700',
   violet:  'bg-violet-50 border-violet-200 text-violet-700',
   orange:  'bg-orange-50 border-orange-200 text-orange-700',
@@ -8493,7 +8861,7 @@ const _metricTileColor = (color) => ({
   emerald: 'bg-emerald-50 border-emerald-200 text-emerald-700',
   slate:   'bg-slate-50 border-slate-200 text-slate-700',
   pink:    'bg-pink-50 border-pink-200 text-pink-700',
-  green:   'bg-green-50 border-green-200 text-green-700',
+  green:   'bg-green-50 border-green-200 text-green-900',
 })[color] || 'bg-slate-50 border-slate-200 text-slate-700';
 
 // Registry-driven "All Tool Activity" tile cluster.
@@ -8509,17 +8877,22 @@ const AllToolActivityPanel = React.memo(({ student, t }) => {
     .filter(e => e.n > 0)
     .sort((a, b) => b.n - a.n);
   if (active.length === 0) return null;
+  // Localize only this view. CSV columns and third-party registry labels stay stable.
+  const resourceLabel = entry => _BUILTIN_METRIC_REGISTRY.some(tool => tool.id === entry.id)
+    ? tr('teacher.grade_review.resource_labels.' + entry.id.replace(/-/g, '_'), entry.label, undefined, t)
+    : entry.label;
   return (
-    <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm mb-6" data-help-key="dashboard_all_tool_activity">
-      <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-2">
-        🧰 {t('dashboard.all_tool_activity') || 'All Tool Activity'}
-        <span className="text-xs font-normal italic text-slate-600 normal-case">({active.length} {_alloW2DT("teacher.ui.tool", "tool")}{active.length === 1 ? '' : 's'} {_alloW2DT("teacher.ui.used", "used)")}</span>
+    <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm mb-6" data-help-key="dashboard_all_tool_activity" style={{ overflowWrap: 'anywhere' }}>
+      <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex flex-wrap items-center gap-2" style={{ overflowWrap: 'anywhere' }}>
+        🧰 {tr('teacher.grade_review.file_inventory', 'Resources in this file', undefined, t)}
+        <span className="text-xs font-normal italic text-slate-600 normal-case">{tr('teacher.grade_review.resource_types', 'Resource types · {count}', { count: active.length }, t)}</span>
       </h4>
+      <p className="text-sm text-slate-700 mb-4">{tr('teacher.grade_review.inventory_hint', 'This list can include unopened resources. Check the learner’s responses to see what they tried.', undefined, t)}</p>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3">
         {active.map(e => (
           <div key={e.id} className={`${_metricTileColor(e.color)} border rounded-lg p-3 text-center`}>
             <div className="text-2xl font-black">{e.n}</div>
-            <div className="text-xs font-bold uppercase mt-1 leading-tight">{e.icon} {e.label}</div>
+            <div className="text-xs font-bold uppercase mt-1 leading-tight"><span aria-hidden="true">{e.icon}</span> {resourceLabel(e)}</div>
           </div>
         ))}
       </div>
@@ -8622,7 +8995,7 @@ function _signalTone(signalKey, value) {
 const _NotebookQualityCard = ({ tone, label, value, suffix, denom, hint }) => {
   const palette = ({
     green:  { bg: 'bg-emerald-50',  border: 'border-emerald-300',  text: 'text-emerald-800',  num: 'text-emerald-700'  },
-    amber:  { bg: 'bg-amber-50',    border: 'border-amber-300',    text: 'text-amber-800',    num: 'text-amber-700'    },
+    amber:  { bg: 'bg-amber-50',    border: 'border-amber-300',    text: 'text-amber-900',    num: 'text-amber-900'    },
     red:    { bg: 'bg-rose-50',     border: 'border-rose-300',     text: 'text-rose-800',     num: 'text-rose-700'     },
     gray:   { bg: 'bg-slate-50',    border: 'border-slate-300',    text: 'text-slate-600',    num: 'text-slate-600'    },
   })[tone];
@@ -8658,7 +9031,7 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
           <h4 className="text-xs font-bold text-violet-700 uppercase tracking-wider mb-2">📓 {t('dashboard.cross_misconceptions.notebook_label') || 'Note-taking field gaps'}</h4>
           <ul className="space-y-2">
             {signals.noteTaking.slice(0, 6).map((s, i) => (
-              <li key={i} className="bg-orange-50 border-l-4 border-orange-400 rounded-r-md p-3">
+              <li key={i} data-td-rounded-e="md" className="bg-orange-50 border-s-4 border-orange-400 rounded-e-md p-3">
                 <div className="flex justify-between items-baseline gap-2">
                   <span className="text-sm font-bold text-orange-900">{s.template}: {s.fieldLabel}</span>
                   <span className="text-xs font-bold text-orange-700 bg-white border border-orange-300 px-2 py-0.5 rounded whitespace-nowrap">{s.missingPct}{_alloW2DT("teacher.ui.missing", "% missing")}</span>
@@ -8674,12 +9047,14 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
           <h4 className="text-xs font-bold text-indigo-700 uppercase tracking-wider mb-2">✍️ {t('dashboard.cross_misconceptions.frames_label') || 'Sentence-frame response gaps'}</h4>
           <ul className="space-y-2">
             {signals.sentenceFrames.slice(0, 5).map((s, i) => (
-              <li key={i} className="bg-indigo-50 border-l-4 border-indigo-400 rounded-r-md p-3">
+              <li key={i} data-td-rounded-e="md" className="bg-indigo-50 border-s-4 border-indigo-400 rounded-e-md p-3">
                 <div className="flex justify-between items-baseline gap-2">
                   <span className="text-sm font-bold text-indigo-900 truncate">{s.generationTitle}</span>
                   <span className="text-xs font-bold text-indigo-700 bg-white border border-indigo-300 px-2 py-0.5 rounded whitespace-nowrap">{s.missingPct}{_alloW2DT("teacher.ui.blank", "% blank")}</span>
                 </div>
-                <div className="text-xs text-slate-600 mt-1">{s.frameCount} {_alloW2DT("teacher.ui.frame", "frame")}{s.frameCount === 1 ? '' : 's'} · {s.studentsAttempted} {_alloW2DT("teacher.ui.student", "student")}{s.studentsAttempted === 1 ? '' : 's'} {_alloW2DT("teacher.ui.attempted_2", "attempted")}</div>
+                <div className="text-xs text-slate-600 mt-1">{s.frameCount} {_alloW2DT("teacher.ui.frame", "frame")}{s.frameCount === 1 ? '' : 's'} · {s.hasUnlinked ? _alloW2DT('teacher.grade_review.writing_files', 'Files with a response · {count}', { count: s.studentsAttempted })
+                    : <>{s.studentsAttempted} {_alloW2DT("teacher.ui.student", "student")}{s.studentsAttempted === 1 ? '' : 's'} {_alloW2DT("teacher.ui.attempted_2", "attempted")}</>}</div>
+                {s.hasUnlinked && <p className="text-xs text-slate-600">{_alloW2DT('teacher.grade_review.writing_unknown', 'Some files lack a learner ID. They are counted separately.')}</p>}
               </li>
             ))}
           </ul>
@@ -8690,7 +9065,7 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
           <h4 className="text-xs font-bold text-rose-700 uppercase tracking-wider mb-2">🃏 {t('dashboard.cross_misconceptions.concept_sort_label') || 'Concept Sort misplacement patterns'}</h4>
           <ul className="space-y-2">
             {signals.conceptSort.slice(0, 6).map((s, i) => (
-              <li key={i} className="bg-rose-50 border-l-4 border-rose-400 rounded-r-md p-3">
+              <li key={i} data-td-rounded-e="md" className="bg-rose-50 border-s-4 border-rose-400 rounded-e-md p-3">
                 <div className="flex justify-between items-baseline gap-2">
                   <span className="text-sm font-bold text-rose-900 truncate">"{s.itemText}{_alloW2DT("teacher.ui.placed_in", "\" → placed in \"")}{s.placedLabel}"</span>
                   <span className="text-xs font-bold text-rose-700 bg-white border border-rose-300 px-2 py-0.5 rounded whitespace-nowrap">{s.count}× ({s.missPct}%)</span>
@@ -8706,7 +9081,7 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
           <h4 className="text-xs font-bold text-purple-700 uppercase tracking-wider mb-2">🗺️ Adventure Writing Misconceptions</h4>
           <ul className="space-y-2">
             {signals.adventureWriting.slice(0, 6).map((s, i) => (
-              <li key={i} className="bg-purple-50 border-l-4 border-purple-400 rounded-r-md p-3">
+              <li key={i} data-td-rounded-e="md" className="bg-purple-50 border-s-4 border-purple-400 rounded-e-md p-3">
                 <div className="flex justify-between items-baseline gap-2">
                   <span className="text-sm font-bold text-purple-900">{s.text}</span>
                   <span className="text-xs font-bold text-purple-700 bg-white border border-purple-300 px-2 py-0.5 rounded whitespace-nowrap">{s.count}/{s.totalStudents} students ({s.pct}%)</span>
@@ -8727,15 +9102,20 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
 //   - per-resource feedback notes the teacher wants to remember for IEP team
 //   - tracking observations across multiple review passes
 //   - bundling comments into Research/Notebook PDF exports (future)
-const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAdd, onDelete, t }) => {
-  const [draft, setDraft] = React.useState('');
-  const [expanded, setExpanded] = React.useState(false);
+const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAdd, onDelete, t, drafts, draftId }) => {
+  const [draft, setDraft] = React.useState(() => drafts.current.get(draftId) || '');
+  const [expanded, setExpanded] = React.useState(Boolean(draft));
+  const edit = text => {
+      if (text) drafts.current.set(draftId, text);
+      else drafts.current.delete(draftId);
+      setDraft(text);
+  };
   const list = comments || [];
   const handleSubmit = (e) => {
       if (e) e.preventDefault();
       if (!draft.trim()) return;
       onAdd(studentId, resourceId, draft);
-      setDraft('');
+      edit('');
   };
   if (list.length === 0 && !expanded) {
       return (
@@ -8754,12 +9134,12 @@ const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAd
           <div className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">
               💬 {t('dashboard.comments.label') || 'Teacher notes'}
               {list.length > 0 && <span className="text-slate-600 normal-case font-normal">({list.length})</span>}
-              <span className="ml-auto text-slate-600 normal-case font-normal italic">{t('dashboard.comments.privacy_note') || 'Private to you — never shared with student'}</span>
+              <span className="ms-auto text-slate-600 normal-case font-normal italic">{t('dashboard.comments.privacy_note') || 'Private to you — never shared with student'}</span>
           </div>
           {list.length > 0 && (
               <ul className="space-y-2 mb-3">
                   {list.map(c => (
-                      <li key={c.id} className="bg-amber-50/50 border-l-4 border-amber-400 rounded-r-md p-2 group">
+                      <li key={c.id} data-td-rounded-e="md" className="bg-amber-50/50 border-s-4 border-amber-400 rounded-e-md p-2 group">
                           <div className="flex items-start justify-between gap-2">
                               <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap flex-1">{c.text}</div>
                               <button type="button"
@@ -8777,8 +9157,8 @@ const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAd
           <form onSubmit={handleSubmit} className="flex gap-2 items-start">
               <textarea
                   value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') handleSubmit(); }}
+                  onChange={(e) => edit(e.target.value)}
+                  onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') handleSubmit(e); }}
                   placeholder={t('dashboard.comments.placeholder') || 'Note to yourself about this resource (Cmd/Ctrl+Enter to save)'}
                   className="flex-1 text-sm bg-white border border-slate-300 rounded-md p-2 outline-none focus:ring-2 focus:ring-amber-300 resize-y min-h-[60px]"
                   rows={2}
@@ -8793,7 +9173,7 @@ const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAd
                   {list.length === 0 && (
                       <button
                           type="button"
-                          onClick={() => setExpanded(false)}
+                          onClick={() => { edit(''); setExpanded(false); }}
                           className="px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-700"
                       >{t('common.cancel') || 'Cancel'}</button>
                   )}
@@ -8803,13 +9183,18 @@ const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAd
   );
 });
 
+// Review forms expect text (including "0") even when a saved score is numeric.
+function normalizeTeacherOverride(value) {
+  return Number.isFinite(value?.score) ? { ...value, score: String(value.score) } : value;
+}
+
 // Subscribe inside each memoized review card so an open editor keeps its draft
 // when the language changes. Scores and notes never pass through the translator.
 function useTeacherGradeText() {
   const language = useContext(LanguageContext);
   const translate = language?.t || _alloW2DTFn || window.__alloT;
   return React.useCallback((key, fallback, params) => {
-    const path = key.startsWith('common.') ? key : 'teacher.grade_review.' + key;
+    const path = key.startsWith('common.') || key.startsWith('math.') ? key : 'teacher.grade_review.' + key;
     const value = typeof translate === 'function' ? translate(path, params) : null;
     return typeof value === 'string' && value.trim() && value !== path ? value : fallback;
   }, [translate]);
@@ -8981,9 +9366,9 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-socratic-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -9064,13 +9449,13 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
 
       {cfg.misconceptionFlag && (
         <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-950">
-          <strong className="uppercase tracking-wider text-rose-800 mr-1">Misconception Flag:</strong>
+          <strong className="uppercase tracking-wider text-rose-800 me-1">Misconception Flag:</strong>
           <span>{cfg.misconceptionFlag}</span>
         </div>
       )}
       {cfg.nextStep && (
         <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-950">
-          <strong className="uppercase tracking-wider text-amber-800 mr-1">Recommended Next Step:</strong>
+          <strong className="uppercase tracking-wider text-amber-800 me-1">Recommended Next Step:</strong>
           <span>{cfg.nextStep}</span>
         </div>
       )}
@@ -9231,9 +9616,9 @@ const DbqReviewCard = React.memo(({ item, studentName, studentId, studentRespons
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-dbq-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -9567,9 +9952,9 @@ const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentRe
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-activity-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -9614,15 +9999,15 @@ const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentRe
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold text-slate-800">{idx + 1}. {p.question}</span>
               <div className="flex items-center gap-1">
-                <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                   {p.kind === 'jigsaw' ? 'Jigsaw Check' : (p.depth || 'Discussion')}
                 </span>
-                {p.hasReasoning && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">✓ Reasoning</span>}
-                {p.isNonEffort && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300">⚠️ Non-effort</span>}
-                {p.verbatimCopyWarning && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">⚠️ Verbatim copy</span>}
+                {p.hasReasoning && <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">✓ Reasoning</span>}
+                {p.isNonEffort && <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300">⚠️ Non-effort</span>}
+                {p.verbatimCopyWarning && <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">⚠️ Verbatim copy</span>}
               </div>
             </div>
-            <p className="whitespace-pre-wrap text-slate-700 bg-slate-50 border-l-2 border-indigo-400 px-2.5 py-1.5 rounded-r">
+            <p data-td-rounded-e="sm" className="whitespace-pre-wrap text-slate-700 bg-slate-50 border-s-2 border-indigo-400 px-2.5 py-1.5 rounded-e">
               {p.response || '(No student response recorded yet.)'}
             </p>
             {p.answerKey && (
@@ -9653,13 +10038,20 @@ const _tdScaffoldIsNonEffort = (rawText) => {
   if (words.length <= 2 && words.every(w => w.length >= 6 && !/[aeiouy0-9]/.test(w))) return true;
   return false;
 };
+// Student hand-ins can include review markers, hidden prompt indices and
+// legacy numeric entries. Only displayable prompt values are student writing.
+const _tdScaffoldHasResponse = audit => audit.answeredCount > 0 || audit.nonEffortCount > 0;
 const _tdAuditScaffoldFallback = (data, responses, sourceText = '') => {
+  const safeData = data && typeof data === 'object' ? data : {};
+  const resp = Object.create(null);
+  for (const [key, value] of Object.entries(responses && typeof responses === 'object' ? responses : {})) {
+    if (key === '__masteryDraft' && value && typeof value === 'object') resp[key] = value;
+    else if (/^(?:paragraph-)?\d+$/.test(key) && (typeof value === 'string' || Number.isFinite(value))) resp[key] = String(value);
+  }
   try {
     const h = typeof window !== 'undefined' && window.AlloModules?.SentenceFramesView?.helpers;
-    if (h && typeof h.scaffoldAuditDraft === 'function') return h.scaffoldAuditDraft(data, responses, sourceText);
+    if (h && typeof h.scaffoldAuditDraft === 'function') return h.scaffoldAuditDraft(safeData, resp, sourceText);
   } catch (_) {}
-  const safeData = data && typeof data === 'object' ? data : {};
-  const resp = responses && typeof responses === 'object' ? responses : {};
   const evidenceRe = /\b(because|for example|for instance|such as|according to|the text|the passage|shows that|evidence|therefore|since|proves|demonstrates|connects? to|in conclusion)\b|["\u201c][^"\u201d]{8,200}["\u201d]|\[?(?:\u00b6|para(?:graph)?\.?\s*)\d+\]?/i;
   let totalCount = 0;
   let answeredCount = 0;
@@ -9806,13 +10198,40 @@ const _tdResolveMathResourceRecords = (item, studentResponses, mathCheckResults,
       }
     });
   }
+  // A downloaded check describes a practice action. Never interpret a
+  // supplied practice flag as a teacher grade, even in an edited file.
+  for (const key of Object.keys(rawChecks)) {
+    const cr = rawChecks[key];
+    if (!cr || typeof cr !== 'object' || !('practice' in cr || 'marker' in cr)) continue;
+    delete rawChecks[key];
+    if (!Object.prototype.hasOwnProperty.call(mergedAns, key) || !['string', 'number'].includes(typeof mergedAns[key])
+        || !String(mergedAns[key]).trim()) continue;
+    if (cr.marker && typeof cr.marker === 'object' && !Array.isArray(cr.marker)) {
+      const { parts, position, first, checked } = cr.marker;
+      const inRange = n => Number.isInteger(n) && n >= 0 && n <= parts;
+      if (!Number.isInteger(parts) || parts < 2 || parts > 24 || !inRange(first) || !inRange(position)
+          || typeof checked !== 'boolean' || mergedAns[key] !== position + '/' + parts) continue;
+      rawChecks[key] = {
+        practice: { marker: true, checked, revised: first !== position, first, position, parts }
+      };
+    } else if (cr.practice && typeof cr.practice === 'object' && !Array.isArray(cr.practice)) {
+      const { checks, checked, revised } = cr.practice;
+      const { hintsUsed, solutionViewed } = cr;
+      if (!Number.isInteger(checks) || checks < 0 || checks > 9999 || typeof checked !== 'boolean' || typeof revised !== 'boolean'
+          || !Number.isInteger(hintsUsed) || hintsUsed < 0 || hintsUsed > 3 || typeof solutionViewed !== 'boolean'
+          || (!checks && (checked || revised || solutionViewed || !hintsUsed))) continue;
+      rawChecks[key] = { practice: { checks, checked, revised }, hintsUsed, solutionViewed };
+    }
+  }
   return { ans: mergedAns, checks: rawChecks, hints: rawHints };
 };
 
 const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHintData, mathAnswers) => {
-  const problems = Array.isArray(item?.data?.problems)
-    ? item.data.problems.filter(Boolean)
-    : (Array.isArray(item?.data) ? item.data.filter(Boolean) : []);
+  const data = item?.data;
+  const raw = Array.isArray(data?.problems) ? data.problems : Array.isArray(data) ? data
+    : data?.problem != null || data?.question != null
+      ? [{ question: data.problem ?? data.question, answer: data.answer, taskType: data.taskType, steps: data.steps }] : [];
+  const problems = raw.filter(p => p && typeof p === 'object' && !Array.isArray(p));
   const { ans, checks, hints } = _tdResolveMathResourceRecords(item, studentResponses, mathCheckResults, mathHintData, mathAnswers);
   try {
     const h = typeof window !== 'undefined' && window.AlloModules?.MathView?.helpers;
@@ -9821,14 +10240,15 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
       if (delegated && Array.isArray(delegated.rows)) {
         let formMismatchCount = 0;
         let nonEffortCount = 0;
+        const delegatedKeys = new Set(delegated.rows.map(r => String(r.key)));
         delegated.rows = delegated.rows.map((r) => {
           const cr = Object.prototype.hasOwnProperty.call(checks, r.key) ? checks[r.key]
-            : (Object.prototype.hasOwnProperty.call(checks, r.index) ? checks[r.index] : null);
+            : (!delegatedKeys.has(String(r.index)) && Object.prototype.hasOwnProperty.call(checks, r.index) ? checks[r.index] : null);
           const capsApplied = Array.isArray(r.capsApplied) ? r.capsApplied : (Array.isArray(cr && cr.capsApplied) ? cr.capsApplied : []);
           const nonEffort = r.nonEffort === true || !!(cr && cr.nonEffort === true) || capsApplied.includes('non_effort_fast_path');
           if (capsApplied.includes('form_mismatch_cap')) formMismatchCount += 1;
           if (nonEffort) nonEffortCount += 1;
-          return { ...r, capsApplied, nonEffort };
+          return { ...r, capsApplied, nonEffort, practice: cr?.practice };
         });
         delegated.formMismatchCount = formMismatchCount;
         delegated.nonEffortCount = nonEffortCount;
@@ -9841,32 +10261,45 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
   let correctCount = 0;
   let partialCount = 0;
   let scoreSum = 0;
+  let scoredCount = 0;
   let totalHintsUsed = 0;
   let solutionsViewedCount = 0;
   let formMismatchCount = 0;
   let nonEffortCount = 0;
+  const usedKeys = new Set();
+  const keys = problems.map((prob, idx) => {
+    // Match MathView's row keys even if the lazy renderer has not arrived yet.
+    const baseKey = String(prob.__viewKey || _tdMathProblemKeyFallback(prob, idx, item?.id));
+    let key = baseKey, collision = 0;
+    while (usedKeys.has(key)) key = `${baseKey}-duplicate-${idx}-${++collision}`;
+    usedKeys.add(key);
+    return key;
+  });
   const rows = problems.map((prob, idx) => {
-    const key = prob.__viewKey || _tdMathProblemKeyFallback(prob, idx, item?.id);
+    const key = keys[idx];
+    const allowIndex = !usedKeys.has(String(idx));
     const answerVal = Object.prototype.hasOwnProperty.call(ans, key) ? ans[key]
-      : (Object.prototype.hasOwnProperty.call(ans, idx) ? ans[idx] : '');
+      : (allowIndex && Object.prototype.hasOwnProperty.call(ans, idx) ? ans[idx] : '');
     const studentWork = String(answerVal == null ? '' : answerVal).trim();
     const cr = Object.prototype.hasOwnProperty.call(checks, key) ? checks[key]
-      : (Object.prototype.hasOwnProperty.call(checks, idx) ? checks[idx] : null);
+      : (allowIndex && Object.prototype.hasOwnProperty.call(checks, idx) ? checks[idx] : null);
     const hintEntry = Object.prototype.hasOwnProperty.call(hints, key) ? hints[key]
-      : (Object.prototype.hasOwnProperty.call(hints, idx) ? hints[idx] : null);
+      : (allowIndex && Object.prototype.hasOwnProperty.call(hints, idx) ? hints[idx] : null);
     const hintsUsed = Math.max(
       Number(cr && cr.hintsUsed) || 0,
       Number(hintEntry && hintEntry.count) || (Array.isArray(hintEntry && hintEntry.hints) ? hintEntry.hints.length : 0)
     );
     const solutionViewed = !!(cr && cr.solutionViewed === true);
     if (studentWork) attemptedCount += 1;
-    const verdict = cr && cr.checked && ['correct', 'partial', 'incorrect'].includes(cr.verdict) ? cr.verdict : null;
-    const score = verdict && Number.isFinite(Number(cr.score)) ? Math.max(0, Math.min(100, Math.round(Number(cr.score)))) : null;
+    const verdict = cr && cr.checked === true && ['correct', 'partial', 'incorrect'].includes(cr.verdict) ? cr.verdict : null;
+    const rawScore = verdict ? cr.score : null;
+    const numeric = typeof rawScore === 'number' || (typeof rawScore === 'string' && rawScore.trim() !== '');
+    const score = numeric && Number.isFinite(Number(rawScore)) ? Math.max(0, Math.min(100, Math.round(Number(rawScore)))) : null;
     if (verdict) {
       checkedCount += 1;
       if (verdict === 'correct') correctCount += 1;
       if (verdict === 'partial') partialCount += 1;
-      if (score !== null) scoreSum += score;
+      if (score !== null) { scoreSum += score; scoredCount += 1; }
     }
     totalHintsUsed += hintsUsed;
     if (solutionViewed) solutionsViewedCount += 1;
@@ -9887,6 +10320,7 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
       feedback: cr && typeof cr.feedback === 'string' ? cr.feedback : '',
       hintsUsed,
       solutionViewed,
+      practice: cr?.practice,
       capsApplied,
       nonEffort
     };
@@ -9897,7 +10331,8 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
     checkedCount,
     correctCount,
     partialCount,
-    avgScore: checkedCount > 0 ? Math.round(scoreSum / checkedCount) : null,
+    scoredCount,
+    avgScore: scoredCount > 0 ? Math.round(scoreSum / scoredCount) : null,
     totalHintsUsed,
     solutionsViewedCount,
     formMismatchCount,
@@ -10035,6 +10470,18 @@ const _tdAuditTimelineFallback = (reasoningText, items) => {
   };
 };
 
+// Practice checks describe actions on the current answers. A recorded
+// verdict with a numeric score is the only input to a Math average.
+const _tdMathPracticeCounts = audit => {
+  let current = 0, pending = 0;
+  for (const row of audit.rows) {
+    if (!row.studentWork || !row.practice) continue;
+    if (row.practice.checked) current += 1;
+    else if (row.practice.checks || row.practice.marker) pending += 1;
+  }
+  return { current, pending };
+};
+
 const _tdSummarizeMathAndScaffolds = (student) => {
   const hist = Array.isArray(student?.history) ? student.history : [];
   const responses = (student?.responses && typeof student.responses === 'object') ? student.responses : {};
@@ -10044,6 +10491,9 @@ const _tdSummarizeMathAndScaffolds = (student) => {
   let mathScoreSum = 0;
   let mathScoredCount = 0;
   let mathProblemsChecked = 0;
+  let mathPracticeChecked = 0;
+  let mathAttempted = 0;
+  let scaffoldSetsWithoutResponse = 0;
   let scaffoldAnswered = 0;
   let scaffoldTotal = 0;
   hist.forEach(item => {
@@ -10051,6 +10501,8 @@ const _tdSummarizeMathAndScaffolds = (student) => {
     if (item.type === 'math') {
       const mAudit = _tdAuditMathFallback(item, responses, mathChecks, mathHints, mathAnswers);
       mathProblemsChecked += mAudit.checkedCount;
+      mathAttempted += mAudit.attemptedCount;
+      mathPracticeChecked += _tdMathPracticeCounts(mAudit).current;
       mAudit.rows.forEach(r => {
         if (r.verdict && r.score !== null) {
           mathScoreSum += r.score;
@@ -10060,6 +10512,10 @@ const _tdSummarizeMathAndScaffolds = (student) => {
     } else if (item.type === 'sentence-frames') {
       const resp = (responses[item.id] && typeof responses[item.id] === 'object') ? responses[item.id] : {};
       const sAudit = _tdAuditScaffoldFallback(item.data, resp);
+      if (!_tdScaffoldHasResponse(sAudit)) {
+        if (sAudit.totalCount) scaffoldSetsWithoutResponse += 1;
+        return;
+      }
       scaffoldAnswered += sAudit.answeredCount;
       scaffoldTotal += sAudit.totalCount;
     }
@@ -10067,9 +10523,12 @@ const _tdSummarizeMathAndScaffolds = (student) => {
   return {
     mathAvgScore: mathScoredCount > 0 ? Math.round(mathScoreSum / mathScoredCount) : null,
     mathProblemsChecked,
+    mathAttempted,
+    mathPracticeChecked,
+    scaffoldSetsWithoutResponse,
     scaffoldAnswered,
     scaffoldTotal,
-    scaffoldCompletionPct: scaffoldTotal > 0 ? Math.round((scaffoldAnswered / scaffoldTotal) * 100) : 0
+    scaffoldCompletionPct: scaffoldTotal > 0 ? Math.round((scaffoldAnswered / scaffoldTotal) * 100) : null
   };
 };
 
@@ -10078,19 +10537,23 @@ const _tdSummarizeMathAndScaffolds = (student) => {
 // showing assembled draft, word-bank usage, deterministic reasoning/evidence
 // badge, persisted teacher grade override, and CSP-hardened HTML export.
 const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
-  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
+  const finalScore = [teacherOverride?.score, teacherOverride?.grade].find(value =>
+    Number.isFinite(value) || (typeof value === 'string' && value.trim()));
+  const [overrideScore, setOverrideScore] = React.useState(String(finalScore ?? ''));
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
   const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
-    setOverrideScore(teacherOverride?.score || '');
+    setOverrideScore(String(finalScore ?? ''));
     setOverrideNote(teacherOverride?.note || '');
-  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+  }, [finalScore, teacherOverride?.note, studentId, item?.id]);
 
   if (!item || item.type !== 'sentence-frames' || !item.data) return null;
   const resp = (studentResponses && item.id && studentResponses[item.id] && typeof studentResponses[item.id] === 'object') ? studentResponses[item.id] : {};
   const audit = _tdAuditScaffoldFallback(item.data, resp, item.sourceSnapshot?.text || '');
+  const hasWriting = _tdScaffoldHasResponse(audit);
+  const missing = gradeText('no_response', 'No response in this file');
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
@@ -10114,12 +10577,12 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
         studentName: studentName || 'Student',
         data: item.data,
         responses: resp,
-        audit,
+        audit, noResponseLabel: missing,
         teacherOverride: teacherOverride || null
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Writing Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#4c0519;border-bottom:2px solid #be123c;padding-bottom:8px}.draft{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-inline-start:3px solid #e11d48}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Completed:</strong> ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%) &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="card"><h2>Assembled Draft</h2><div class="draft">${esc(audit.assembled || '(No responses written yet.)')}</div></div></body></html>`;
+      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Writing Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#4c0519;border-bottom:2px solid #be123c;padding-bottom:8px}.draft{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-inline-start:3px solid #e11d48}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; ${hasWriting ? `<strong>Completed:</strong> ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%)` : esc(missing)} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${finalScore != null || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(finalScore ?? gradeText('reviewed', 'Reviewed'))}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="card"><h2>Assembled Draft</h2><div class="draft">${esc(hasWriting ? audit.assembled || '(No responses written yet.)' : missing)}</div></div></body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -10144,12 +10607,12 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
             Writing Supports
           </span>
           <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200">
-            Completed: {audit.answeredCount}/{audit.totalCount} ({audit.completionPct}%)
+            {hasWriting ? `Completed: ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%)` : missing}
           </span>
-          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300">
+          {hasWriting && <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300">
             {audit.wordCount} words
-          </span>
-          {audit.totalWordBankCount > 0 && (
+          </span>}
+          {hasWriting && audit.totalWordBankCount > 0 && (
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200">
               Word Bank: {audit.usedWordBankCount}/{audit.totalWordBankCount}
             </span>
@@ -10169,7 +10632,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
               ⚠ Verbatim copy
             </span>
           )}
-          {audit.masteryDraft && (
+          {hasWriting && audit.masteryDraft && (
             <span data-testid="teacher-scaffold-mastery-badge" className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-100 text-indigo-900 border-indigo-300">
               Mastery Draft #{audit.masteryDraft.draftCount || 1}{typeof audit.masteryDraft.finalScore === 'number' ? ` · ${audit.masteryDraft.finalScore}/100` : ''}
             </span>
@@ -10183,7 +10646,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-sentence-frames-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
+            {finalScore != null ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${finalScore}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -10197,12 +10660,12 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
         </div>
       </div>
 
-      {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
+      {(finalScore != null || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-sentence-frames-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{finalScore ?? gradeText('reviewed', 'Reviewed')}</span>
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -10243,14 +10706,14 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
 
       <div className="p-3 rounded-lg bg-white border border-slate-200 space-y-2">
         <div className="text-xs font-bold uppercase tracking-wider text-slate-600">Assembled Student Draft</div>
-        <div className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-rose-400 px-3 py-2 rounded-r">
-          {audit.assembled || '(No student writing recorded yet.)'}
+        <div data-td-rounded-e="sm" className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-rose-400 px-3 py-2 rounded-e">
+          {hasWriting ? audit.assembled || '(No student writing recorded yet.)' : missing}
         </div>
         {audit.usedWordBank.length > 0 && (
           <div className="flex flex-wrap items-center gap-1 pt-1">
-            <span className="text-[11px] font-bold text-slate-600 mr-1">Word Bank Used:</span>
+            <span className="text-xs font-bold text-slate-600 me-1">Word Bank Used:</span>
             {audit.usedWordBank.map((w, i) => (
-              <span key={i} className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">{w}</span>
+              <span key={i} className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">{w}</span>
             ))}
           </div>
         )}
@@ -10280,19 +10743,57 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
 // verdict/score/hints-used pills, solution-viewed transparency, collapsible
 // teacher worked steps/answer key, grade override, and CSP-hardened export.
 const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentResponses, mathCheckResults, mathHintData, mathAnswers, teacherOverride, onSaveOverride, addToast }) => {
-  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
+  const finalScore = [teacherOverride?.score, teacherOverride?.grade].find(value =>
+    Number.isFinite(value) || (typeof value === 'string' && value.trim()));
+  const [overrideScore, setOverrideScore] = React.useState(String(finalScore ?? ''));
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
   const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
-    setOverrideScore(teacherOverride?.score || '');
+    setOverrideScore(String(finalScore ?? ''));
     setOverrideNote(teacherOverride?.note || '');
-  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+  }, [finalScore, teacherOverride?.note, studentId, item?.id]);
 
   if (!item || item.type !== 'math') return null;
   const audit = _tdAuditMathFallback(item, studentResponses, mathCheckResults, mathHintData, mathAnswers);
   if (audit.totalProblems === 0) return null;
+  const recorded = audit.rows.filter(r => r.practice);
+  const practiceBasis = recorded.length ? gradeText('math.practice_basis', 'These records describe practice. Review the work before assigning a grade.') : '';
+  const prompt = !practiceBasis ? '' : recorded.some(row => !row.practice.checked && row.practice.revised)
+    ? gradeText('math.practice_next_draft', 'Ask the learner to check the new answer and explain what changed.')
+    : recorded.some(row => row.solutionViewed || row.hintsUsed > 0)
+    ? gradeText('math.practice_next_steps', 'Try a similar problem. Ask the learner to explain the first step before opening the worked solution.')
+    : recorded.some(row => row.practice.revised)
+    ? gradeText('math.practice_next_revision', 'Ask what changed between the first try and the latest answer. Then try the idea with different numbers.')
+    : gradeText('math.practice_next_check', 'Ask how the learner could check the answer a second way.');
+  const hintCount = count => gradeText('math.practice_hints', 'Hints recorded · {count}', { count }).replace(/\{count\}/g, String(count));
+  const hintLabel = audit.totalHintsUsed || recorded.some(r => !r.practice.marker) || audit.checkedCount
+    ? hintCount(audit.totalHintsUsed)
+    : gradeText('math.practice_hint_unknown', 'Hint history unavailable');
+  const missing = gradeText('math.practice_missing', 'No check recorded');
+  const viewed = gradeText('math.practice_solution', 'Worked solution opened');
+  // Both HTML export paths use the same wording as the on-screen review.
+  const rows = audit.rows.map(row => {
+    const practice = row.practice;
+    if (!practice) return row;
+    const status = practice.checked ? gradeText('math.practice_current', 'Checked in practice')
+      : (practice.checks || practice.marker ? gradeText('math.practice_pending', 'Latest answer needs a check') : missing);
+    const checks = practice.checks ? gradeText('math.practice_count', 'Practice checks · {count}', { count: practice.checks })
+      .replace(/\{count\}/g, String(practice.checks)) : '';
+    const revision = practice.revised && practice.checked ? gradeText('math.practice_revised', 'Revised after checking') : '';
+    const labels = practice.checked && checks ? [checks, revision] : [status, checks, revision];
+    let feedback = row.feedback;
+    if (practice.marker) {
+      const points = { first: practice.first + '/' + practice.parts, current: practice.position + '/' + practice.parts };
+      const message = practice.checked
+        ? gradeText('math.line_history', 'First marker {first}. Latest marker {current}.', points)
+        : gradeText('math.line_draft', 'First marker {first}. Unchecked draft {current}.', points);
+      feedback = message.replace(/\{(first|current)\}/g, (_, key) => points[key]);
+    }
+    return { ...row, feedback, practiceLabel: labels.filter(Boolean).join(' · ') };
+  });
+
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
@@ -10308,7 +10809,7 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
   };
   const handleExportPortfolio = () => {
     const mathHelpers = typeof window !== 'undefined' ? window.AlloModules?.MathView?.helpers : null;
-    const title = item.title || 'Math Practice';
+    const title = item.title || gradeText('math.practice_title', 'Math Practice');
     const subject = item.data?.subject || item.config?.subject || '';
     let html = '';
     if (mathHelpers && typeof mathHelpers.mathBuildPortfolioHtml === 'function') {
@@ -10316,13 +10817,14 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
         title,
         subject,
         studentName: studentName || 'Student',
-        audit,
+        audit: { ...audit, rows },
+        hintLabel, practiceSummary: [practiceBasis, prompt].filter(Boolean).join(' '),
         includeAnswerKey: true,
         teacherOverride: teacherOverride || null
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Math Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.work{white-space:pre-wrap;font-family:monospace;background:#f8fafc;padding:8px;border-inline-start:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Attempted:</strong> ${audit.attemptedCount}/${audit.totalProblems}${audit.avgScore !== null ? ' &bull; <strong>Checked Avg:</strong> ' + audit.avgScore + '%' : ''} &bull; <strong>Hints Used:</strong> ${audit.totalHintsUsed}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.rows.map(r => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.title)}</strong> (${esc(r.verdict || 'Unchecked')}${r.score !== null ? ' ' + r.score + '%' : ''})</p><p>${esc(r.question)}</p><div class="work">${esc(r.studentWork || '(No work entered)')}</div>${r.answer ? `<p><em>Verified Answer: ${esc(r.answer)}</em></p>` : ''}</div>`).join('')}</body></html>`;
+      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Math Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.work{white-space:pre-wrap;font-family:monospace;background:#f8fafc;padding:8px;border-inline-start:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Attempted:</strong> ${audit.attemptedCount}/${audit.totalProblems}${audit.avgScore !== null ? ' &bull; <strong>Checked Avg:</strong> ' + audit.avgScore + '%' : ''} &bull; ${esc(hintLabel)}</p>${practiceBasis ? `<p>${esc(practiceBasis)} ${esc(prompt)}</p>` : ''}${finalScore != null || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(finalScore ?? gradeText('reviewed', 'Reviewed'))}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${rows.map(r => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.title)}</strong> (${esc(r.verdict || r.practiceLabel || missing)}${r.score !== null ? ' ' + r.score + '%' : ''})</p><p>${esc(r.question)}</p><div class="work">${esc(r.studentWork || '(No work entered)')}</div>${r.hintsUsed ? `<p>${esc(hintCount(r.hintsUsed))}</p>` : ''}${r.solutionViewed ? `<p>${esc(viewed)}</p>` : ''}${r.feedback ? `<p>${esc(r.feedback)}</p>` : ''}${r.answer ? `<p><em>Verified Answer: ${esc(r.answer)}</em></p>` : ''}</div>`).join('')}</body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -10344,22 +10846,22 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-100 text-indigo-900 border-indigo-300">
-            Math Practice
+            {gradeText('math.practice_title', 'Math Practice')}
           </span>
           <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300">
-            Attempted: {audit.attemptedCount}/{audit.totalProblems}
+            {gradeText('math_attempted', 'Attempted')}: <bdi dir="ltr">{audit.attemptedCount}/{audit.totalProblems}</bdi>
           </span>
           {audit.avgScore !== null && (
             <span className="text-xs font-black px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-900 border-emerald-300">
-              Checked Avg: {audit.avgScore}% ({audit.checkedCount} checked)
+              Checked Avg: {audit.avgScore}% ({audit.scoredCount ?? audit.checkedCount} scored)
             </span>
           )}
           <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200">
-            Hints Used: {audit.totalHintsUsed}
+            {hintLabel}
           </span>
           {audit.solutionsViewedCount > 0 && (
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-purple-50 text-purple-900 border-purple-200">
-              Solutions Viewed: {audit.solutionsViewedCount}
+              {gradeText('math_solutions', 'Solutions viewed')}: {audit.solutionsViewedCount}
             </span>
           )}
           {(audit.formMismatchCount || 0) > 0 && (
@@ -10381,7 +10883,7 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-math-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
+            {finalScore != null ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${finalScore}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -10390,17 +10892,17 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
             data-testid="teacher-math-export-portfolio"
             data-help-key="review_card_export_portfolio"
           >
-            <FileDown size={13} /> Export Math Portfolio
+            <FileDown size={13} /> {gradeText('math_export', 'Export Math Portfolio')}
           </button>
         </div>
       </div>
 
-      {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
+      {(finalScore != null || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-math-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{finalScore ?? gradeText('reviewed', 'Reviewed')}</span>
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -10439,58 +10941,66 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
         </form>
       )}
 
+      {practiceBasis && (
+        <div data-math-practice-summary="" className="space-y-1 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950">
+          <p className="font-semibold">{prompt}</p>
+          <p className="text-xs">{practiceBasis}</p>
+        </div>
+      )}
       <div className="space-y-2.5">
-        {audit.rows.map((row) => (
+        {rows.map((row) => (
           <div key={row.key || row.index} className="p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-bold text-slate-800">{row.index + 1}. {row.title}</span>
+              <span className="font-bold text-slate-800">{row.title === 'Problem ' + (row.index + 1)
+                    ? gradeText('math.problem_number', 'Problem {n}', { n: row.index + 1 }).replace(/\{n\}/g, String(row.index + 1))
+                    : <bdi>{row.index + 1}. {row.title}</bdi>}</span>
               <div className="flex flex-wrap items-center gap-1">
-                <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+                <span className={`max-w-full [overflow-wrap:anywhere] text-xs font-bold px-2 py-1 rounded-lg border ${
                   row.verdict === 'correct' ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                    : row.verdict === 'partial' ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : row.verdict === 'partial' ? 'bg-amber-50 text-amber-900 border-amber-200'
                     : row.verdict === 'incorrect' ? 'bg-rose-50 text-rose-800 border-rose-200'
                     : 'bg-slate-100 text-slate-700 border-slate-200'
                 }`}>
-                  {row.verdict ? `${row.verdict}${row.score !== null ? ` · ${row.score}%` : ''}` : 'Unchecked'}
+                  {row.verdict ? `${row.verdict}${row.score !== null ? ` · ${row.score}%` : ''}` : row.practiceLabel || missing}
                 </span>
                 {row.hintsUsed > 0 && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
-                    {row.hintsUsed} hint{row.hintsUsed === 1 ? '' : 's'}
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+                    {hintCount(row.hintsUsed)}
                   </span>
                 )}
                 {row.solutionViewed && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200">
-                    Solution viewed
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200">
+                    {viewed}
                   </span>
                 )}
                 {Array.isArray(row.capsApplied) && row.capsApplied.includes('form_mismatch_cap') && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300" data-testid={`teacher-math-row-form-mismatch-${row.index}`}>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300" data-testid={`teacher-math-row-form-mismatch-${row.index}`}>
                     ⚠️ Form mismatch
                   </span>
                 )}
                 {row.nonEffort === true && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300" data-testid={`teacher-math-row-noneffort-${row.index}`}>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300" data-testid={`teacher-math-row-noneffort-${row.index}`}>
                     ⚠️ Non-effort
                   </span>
                 )}
               </div>
             </div>
-            {row.question && <p className="text-slate-700">{row.question}</p>}
-            <div className="whitespace-pre-wrap font-mono text-slate-800 bg-slate-50 border-l-2 border-indigo-400 px-2.5 py-1.5 rounded-r">
-              {row.studentWork || '(No student work entered yet.)'}
+            {row.question && <p dir="auto" className="text-slate-700 [overflow-wrap:anywhere]">{row.question}</p>}
+            <div data-td-rounded-e="sm" className="whitespace-pre-wrap [overflow-wrap:anywhere] font-mono text-slate-800 bg-slate-50 border-s-2 border-indigo-400 px-2.5 py-1.5 rounded-e">
+              {row.studentWork ? <bdi>{row.studentWork}</bdi> : gradeText('no_response', 'No response in this file')}
             </div>
             {row.feedback && (
               <p className="text-slate-700 bg-amber-50/70 border border-amber-200 rounded px-2.5 py-1.5">
-                <strong>Coaching Feedback:</strong> {row.feedback}
+                {!row.practice && <strong>Coaching Feedback: </strong>}{row.feedback}
               </p>
             )}
             {(row.answer || (Array.isArray(row.steps) && row.steps.length > 0)) && (
               <details className="text-emerald-900">
-                <summary className="cursor-pointer font-bold">Teacher worked steps &amp; verified answer</summary>
+                <summary className="min-h-[44px] content-center cursor-pointer font-bold">{gradeText('math_key', 'Teacher worked steps & verified answer')}</summary>
                 <div className="mt-1 bg-emerald-50/70 border border-emerald-200 rounded px-2.5 py-1.5 space-y-1">
-                  {row.answer && <p><strong>Verified Answer:</strong> {row.answer}</p>}
+                  {row.answer && <p><strong>{gradeText('math_answer', 'Verified Answer')}:</strong> <bdi>{row.answer}</bdi></p>}
                   {Array.isArray(row.steps) && row.steps.length > 0 && (
-                    <ol className="list-decimal pl-4 space-y-0.5">
+                    <ol className="list-decimal ps-4 space-y-0.5">
                       {row.steps.map((st, sIdx) => (
                         <li key={sIdx}>{st?.explanation || st?.latex || String(st || '')}</li>
                       ))}
@@ -10506,11 +11016,111 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
   );
 });
 
+// The host saves attempts and completions in separate arrays. Only pair
+// evidence with the resource that generated it, and keep earlier misses
+// distinct from the result of the final check.
+function _tdOrganizerProgress(item, gameCompletions, history) {
+  const sort = item.type === 'concept-sort';
+  const gc = gameCompletions || {};
+  const valid = n => Number.isSafeInteger(n) && n >= 0;
+  const ratio = (n, total) => valid(n) && valid(total) && total > 0 && n <= total ? n + '/' + total : '';
+  const text = value => typeof value === 'string' ? value.trim() : '';
+  const id = String(item.id ?? '');
+  const instance = text(item._artifactInstanceId);
+  const repeated = Array.isArray(history) && history.filter(h => h?.type === item.type && String(h.id) === id).length > 1;
+  const records = [];
+  function collect(list, completed) {
+    if (!Array.isArray(list) || !id || id === 'unknown') return;
+    list.forEach(entry => {
+      if (!entry || String(entry.resourceId ?? '') !== id) return;
+      const savedInstance = text(entry.resourceInstanceId);
+      if (savedInstance ? savedInstance !== instance : repeated) return;
+      const time = typeof entry.completedAt === 'number' ? entry.completedAt : Date.parse(text(entry.completedAt));
+      records.push({ entry, completed, time: Number.isFinite(time) ? time : 0 });
+    });
+  }
+  if (sort) collect(gc.conceptSortAttempt, false);
+  collect(sort ? gc.conceptSort : gc.timeline, true);
+  records.sort((a, b) => a.time - b.time);
+  const names = new Map();
+  const items = Array.isArray(item.data) ? item.data : item.data?.items;
+  if (Array.isArray(items)) items.forEach((card, i) => {
+    if (!card) return;
+    const key = sort ? String(card.id ?? '') : text(card.id ?? card.stepId) || 'evt-' + i;
+    const label = sort ? card.content ?? card.text ?? card.label : card.event ?? card.title ?? card.label ?? card.text;
+    if (key && text(label)) names.set(key, names.has(key) ? '' : text(label));
+  });
+  const rows = records.map(({ entry: a, completed }) => {
+    const first = ratio(a.firstCheck?.correct, a.firstCheck?.total);
+    const current = sort ? ratio(a.correctPlacements, a.totalItems) : ratio(a.eventsOrdered, a.totalEvents);
+    const parts = [];
+    if (first && (completed || a.attempts > 1)) parts.push(tr('games.progress.first', 'First check') + ' ' + first);
+    if (current) parts.push((completed ? tr('games.progress.final', 'Final check') : tr('games.progress.check', 'Check')) + ' ' + current);
+    if (valid(a.attempts) && a.attempts > 1) parts.push(tr('games.progress.checks', 'Checks') + ' ' + a.attempts);
+    if (valid(a.score)) parts.push(tr('games.progress.score', 'Score') + ' ' + a.score);
+    if (!sort) {
+      const hints = valid(a.sessionHintsUsed) ? a.sessionHintsUsed : a.hintsUsed;
+      if (valid(hints) && hints) parts.push(tr('games.progress.moves', 'Hint moves') + ' ' + hints);
+      if (a.answerRevealed === true) parts.push(tr('games.progress.after_example', 'Practiced after seeing an example'));
+    }
+    const lines = [parts.join(' · ') || tr('games.progress.recorded', 'Activity recorded')];
+    if (sort && Array.isArray(a.incorrectPlacements)) {
+      const fixed = completed && current && a.correctPlacements === a.totalItems;
+      const cards = a.incorrectPlacements.filter(Boolean).map(m => {
+        const name = text(m.itemText || m.item || m.content || m.label) || names.get(String(m.itemId)) || tr('games.progress.card', 'Card');
+        const before = text(m.placedCategoryLabel);
+        const after = text(m.correctCategoryLabel);
+        return before && after ? name + ' (' + before + ' → ' + after + ')' : name;
+      });
+      if (cards.length) lines.push(fixed
+        ? tr('games.progress.corrected', 'Corrected') + ' · ' + cards.join(', ')
+        : tr('games.progress.misplaced', 'Misplaced') + ': ' + cards.join(', '));
+    }
+    const notes = sort ? a.placementReasons : a.stepReasons;
+    if (notes && typeof notes === 'object' && !Array.isArray(notes)) {
+      Object.entries(notes).forEach(([key, note]) => {
+        const label = names.get(key);
+        if (label && text(note)) lines.push(label + ' — ' + text(note).slice(0, 500));
+      });
+    }
+    return lines.join('\n');
+  });
+  const heading = sort ? tr('games.progress.sort_history', 'Recorded sort checks') : tr('games.progress.order_history', 'Sequence practice');
+  const latest = records.at(-1);
+  let prompt = '';
+  if (latest && sort && latest.entry.incorrectPlacements?.length) {
+    prompt = tr('games.progress.ask_sort', 'Ask which feature helps distinguish the two groups. Invite a new example.');
+  } else if (latest && !sort && (latest.entry.answerRevealed || latest.entry.sessionHintsUsed || latest.entry.hintsUsed || latest.entry.attempts > 1)) {
+    prompt = tr('games.progress.ask_sequence', 'Ask the learner to explain a connection between two steps, then try again without the example.');
+  }
+  return { heading, rows, prompt };
+}
+
+function OrganizerProgressReview({ progress }) {
+  const { heading, rows, prompt } = progress;
+  if (!rows.length) return null;
+  return (
+    <section className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-sm space-y-2" data-organizer-progress>
+      <h4 className="font-bold text-slate-800">{heading} ({rows.length})</h4>
+      <ol start={Math.max(1, rows.length - 4)} className="list-decimal ps-5 space-y-2">
+        {rows.slice(-5).map((row, i) => <li key={i} data-organizer-check className="text-slate-800 whitespace-pre-wrap break-words"><bdi>{row}</bdi></li>)}
+      </ol>
+      {prompt && <p className="text-indigo-900 font-semibold">{prompt}</p>}
+    </section>
+  );
+}
+
+// A teacher can export before either lazy learner view has been loaded.
+function _tdOrganizerProgressHtml({ heading, rows }) {
+  return rows.length ? '<section data-organizer-progress><h2>' + _tdEscapeHtml(heading) + '</h2><ol>'
+    + rows.map(row => '<li style="white-space:pre-wrap;overflow-wrap:anywhere" dir="auto">' + _tdEscapeHtml(row) + '</li>').join('') + '</ol></section>' : '';
+}
+
 // ── ConceptSortReviewCard ────────────────────────────────────────────────
 // Structured teacher review for Concept Sort reasoning, sort attempt
 // misplacements, collapsible teacher sorting key, grade override, and
 // CSP-hardened HTML portfolio export.
-const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studentResponses, gameCompletions, teacherOverride, onSaveOverride, addToast }) => {
+const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studentResponses, gameCompletions, history, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
   const gradeText = useTeacherGradeText();
@@ -10525,9 +11135,8 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
   const resp = (studentResponses && item.id && studentResponses[item.id] && typeof studentResponses[item.id] === 'object') ? studentResponses[item.id] : {};
   const reasoningText = String(resp.reasoning || '').trim();
   const audit = _tdAuditConceptSortFallback(reasoningText, item.data);
-  const gc = (gameCompletions && typeof gameCompletions === 'object' && !Array.isArray(gameCompletions)) ? gameCompletions : {};
-  const allAttempts = (Array.isArray(gc.conceptSortAttempt) ? gc.conceptSortAttempt : []).concat(Array.isArray(gc.conceptSort) ? gc.conceptSort : []).filter(Boolean);
-  const attempts = allAttempts.filter(a => !a.resourceId || a.resourceId === item.id);
+  const teacherProgress = _tdOrganizerProgress(item, gameCompletions, history);
+  const attempts = teacherProgress.rows;
   const cats = Array.isArray(item.data.categories) ? item.data.categories.filter(Boolean) : [];
   const cards = Array.isArray(item.data.items) ? item.data.items.filter(Boolean) : [];
 
@@ -10554,13 +11163,13 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
         data: item.data,
         reasoningText,
         audit,
-        attempts,
+        teacherProgress,
         includeAnswerKey: true,
         teacherOverride: teacherOverride || null
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Concept Sort Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-inline-start:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Categories Referenced:</strong> ${audit.matchedCategories.length}/${audit.totalCategories} &bull; <strong>Cards Referenced:</strong> ${audit.matchedItems.length}/${audit.totalItems}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="box">${esc(reasoningText || '(No reasoning notes recorded yet.)')}</div></body></html>`;
+      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Concept Sort Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-inline-start:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Categories Referenced:</strong> ${audit.matchedCategories.length}/${audit.totalCategories} &bull; <strong>Cards Referenced:</strong> ${audit.matchedItems.length}/${audit.totalItems}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="box">${esc(reasoningText || '(No reasoning notes recorded yet.)')}</div>${_tdOrganizerProgressHtml(teacherProgress)}</body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -10636,9 +11245,9 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-concept-sort-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -10679,30 +11288,12 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
 
       <div className="p-3 rounded-lg bg-white border border-slate-200 space-y-2">
         <div className="text-xs font-bold uppercase tracking-wider text-slate-600">Student Sorting Rule &amp; Reasoning</div>
-        <p className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-violet-400 px-3 py-2 rounded-r">
+        <p data-td-rounded-e="sm" className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-violet-400 px-3 py-2 rounded-e">
           {reasoningText || '(No student sorting explanation recorded yet.)'}
         </p>
       </div>
 
-      {attempts.length > 0 && (
-        <div className="p-3 rounded-lg bg-amber-50/70 border border-amber-200 text-xs space-y-1.5">
-          <div className="font-bold uppercase tracking-wider text-amber-900">Recorded Sort Attempts ({attempts.length})</div>
-          <ul className="space-y-1">
-            {attempts.slice(-5).map((att, idx) => {
-              const inc = Array.isArray(att.incorrectPlacements) ? att.incorrectPlacements : [];
-              return (
-                <li key={idx} className="text-slate-800">
-                  <strong>Attempt {idx + 1}:</strong>{' '}
-                  {att.score != null ? `Score ${att.score}` : 'Completed'}
-                  {inc.length > 0
-                    ? ` · Misplaced: ${inc.slice(0, 4).map(m => m?.itemText || m?.item || m?.content || m?.label || 'card').join(', ')}`
-                    : ' · All placements accurate'}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+      <OrganizerProgressReview progress={teacherProgress} />
 
       {cats.length > 0 && (
         <details className="text-xs text-emerald-900">
@@ -10727,7 +11318,7 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
 // Structured teacher review for Timeline sequence & causation reasoning,
 // deterministic step/causal-link audit, collapsible teacher sequence key,
 // grade override, and CSP-hardened HTML portfolio export.
-const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
+const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentResponses, gameCompletions, history, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
   const gradeText = useTeacherGradeText();
@@ -10746,6 +11337,7 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
   const resp = (studentResponses && item.id && studentResponses[item.id] && typeof studentResponses[item.id] === 'object') ? studentResponses[item.id] : {};
   const reasoningText = String(resp.reasoning || '').trim();
   const audit = _tdAuditTimelineFallback(reasoningText, items);
+  const teacherProgress = _tdOrganizerProgress(item, gameCompletions, history);
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
@@ -10771,12 +11363,13 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
         items,
         reasoningText,
         audit,
+        teacherProgress,
         includeOrderedKey: true,
         teacherOverride: teacherOverride || null
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Timeline Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-inline-start:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Steps Referenced:</strong> ${audit.matchedSteps.length}/${audit.totalSteps}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="box">${esc(reasoningText || '(No reasoning notes recorded yet.)')}</div></body></html>`;
+      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Timeline Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-inline-start:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Steps Referenced:</strong> ${audit.matchedSteps.length}/${audit.totalSteps}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<div class="box">${esc(reasoningText || '(No reasoning notes recorded yet.)')}</div>${_tdOrganizerProgressHtml(teacherProgress)}</body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -10852,9 +11445,9 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-timeline-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -10893,16 +11486,18 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
         </form>
       )}
 
+      <OrganizerProgressReview progress={teacherProgress} />
+
       <div className="p-3 rounded-lg bg-white border border-slate-200 space-y-2">
         <div className="text-xs font-bold uppercase tracking-wider text-slate-600">Student Order &amp; Causation Reasoning</div>
-        <p className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-blue-400 px-3 py-2 rounded-r">
+        <p data-td-rounded-e="sm" className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-blue-400 px-3 py-2 rounded-e">
           {reasoningText || '(No student sequence explanation recorded yet.)'}
         </p>
         {audit.matchedSteps.length > 0 && (
           <div className="flex flex-wrap items-center gap-1 pt-1">
-            <span className="text-[11px] font-bold text-slate-600 mr-1">Steps Cited:</span>
+            <span className="text-xs font-bold text-slate-600 me-1">Steps Cited:</span>
             {audit.matchedSteps.map((st, idx) => (
-              <span key={idx} className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+              <span key={idx} className="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
                 #{st.index} {st.label}
               </span>
             ))}
@@ -10913,7 +11508,7 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
       {items.length > 0 && (
         <details className="text-xs text-emerald-900">
           <summary className="cursor-pointer font-bold">Teacher reference sequence ({items.length} steps)</summary>
-          <ol className="mt-1.5 list-decimal pl-5 bg-emerald-50/70 border border-emerald-200 rounded p-2.5 space-y-1">
+          <ol className="mt-1.5 list-decimal ps-5 bg-emerald-50/70 border border-emerald-200 rounded p-2.5 space-y-1">
             {items.map((it, idx) => (
               <li key={idx}><strong>{it.date || `Step ${idx + 1}`}:</strong> {it.event || ''}</li>
             ))}
@@ -10924,7 +11519,7 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
   );
 });
 
-const _tdAuditQuizFallback = (item, studentResponses) => {
+const _tdAuditQuizRows = (item, studentResponses) => {
   const resp = (studentResponses && item?.id && studentResponses[item.id] && typeof studentResponses[item.id] === 'object') ? studentResponses[item.id] : {};
   try {
     const h = typeof window !== 'undefined' && window.AlloModules?.QuizView?.helpers;
@@ -10932,7 +11527,9 @@ const _tdAuditQuizFallback = (item, studentResponses) => {
   } catch (_) {}
   const safeData = item?.data && typeof item.data === 'object' ? item.data : {};
   const questions = Array.isArray(safeData.questions) ? safeData.questions.filter(Boolean) : [];
-  const snapshot = resp.assessmentSubmitted || resp.assessmentDraft || null;
+  const grader = typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators;
+  const grade = grader?.evaluateSavedQuiz?.(safeData, resp);
+  const snapshot = grade ? grade.snapshot : resp.assessmentSubmitted || resp.assessmentDraft || null;
   const snapItems = snapshot && Array.isArray(snapshot.items) ? snapshot.items : null;
   const norm = (v) => String(v == null ? '' : v).trim().toLowerCase();
   const resolveOptIdx = (opts, cand) => {
@@ -10959,8 +11556,8 @@ const _tdAuditQuizFallback = (item, studentResponses) => {
   const rows = questions.map((q, idx) => {
     const qType = String(q.type || 'mcq');
     const opts = Array.isArray(q.options) ? q.options : [];
-    const snapRow = snapItems ? (snapItems.find(it => it && Number(it.questionIndex) === idx) || snapItems[idx]) : null;
-    const legacyVal = Object.prototype.hasOwnProperty.call(resp, idx) ? resp[idx] : undefined;
+    const snapRow = grade ? grade.items[idx] : snapItems ? (snapItems.find(it => it && Number(it.questionIndex) === idx) || snapItems[idx]) : null;
+    const legacyVal = !snapshot && Object.prototype.hasOwnProperty.call(resp, idx) ? resp[idx] : undefined;
     let studentAnswer = '';
     let answered = false;
     let status = 'unanswered';
@@ -10971,7 +11568,7 @@ const _tdAuditQuizFallback = (item, studentResponses) => {
       answerKey = expIdx >= 0 ? String(opts[expIdx]?.text || opts[expIdx] || '') : String(q.correctAnswer || '');
       let chosenIdx = -1;
       if (snapRow && snapRow.answered && snapRow.answer) {
-        chosenIdx = typeof snapRow.answer.optionIndex === 'number' ? snapRow.answer.optionIndex : resolveOptIdx(opts, snapRow.answer.optionText);
+        chosenIdx = snapRow.answer.optionIdx ?? snapRow.answer.optionIndex ?? resolveOptIdx(opts, snapRow.answer.optionText);
         studentAnswer = chosenIdx >= 0 ? String(opts[chosenIdx]?.text || opts[chosenIdx] || '') : String(snapRow.answer.optionText || '');
         answered = Boolean(studentAnswer);
       } else if (legacyVal !== undefined && legacyVal !== null && legacyVal !== '') {
@@ -11041,15 +11638,44 @@ const _tdAuditQuizFallback = (item, studentResponses) => {
       explanation: String(q.explanation || '')
     };
   });
-  return {
+  const prompts = Array.isArray(safeData.reflections) ? safeData.reflections : safeData.reflection ? [safeData.reflection] : [];
+  const reflections = prompts.map((prompt, i) => prompt && ({
+    prompt: String(typeof prompt === 'string' ? prompt : prompt.text || prompt.prompt || prompt.question || ''),
+    response: String(snapshot?.reflections?.[i]?.response || '').trim()
+  })).filter(Boolean);
+  const audit = {
     totalQuestions: rows.length,
     answeredCount,
     autoScoredCount,
     correctCount,
     scorePct: autoScoredCount > 0 ? Math.round((correctCount / autoScoredCount) * 100) : null,
     rows,
-    reflections: []
+    reflections
   };
+  return grade ? grader.applySavedQuizGrade(audit, grade) : audit;
+};
+
+const _tdAuditQuizFallback = (item, studentResponses) => {
+  const audit = _tdAuditQuizRows(item, studentResponses);
+  const grade = _tdEvaluateQuizForStudent(item, studentResponses);
+  const affected = new Set();
+  const questions = Array.isArray(item?.data?.questions) ? item.data.questions : [];
+  questions.forEach((q, i) => {
+    if (q?.answerKeyDisputed === true || _tdRecordedPromptChanged(grade.items[i], q)
+        || grade.byQuestion[i]?.versionMismatch || grade.byQuestion[i]?.versionUnverified) affected.add(i);
+  });
+  if (!affected.size) return audit;
+  return { ...audit, scorePct: grade.scorePct == null ? null : Math.round(grade.scorePct),
+    autoScoredCount: grade.total, earnedPoints: grade.totalEarned ?? grade.correct, correctCount: grade.correct,
+    rows: audit.rows.map((row, index) => {
+      if (!affected.has(index)) return row;
+      const original = grade.items[index];
+      const mismatch = grade.byQuestion[index]?.versionMismatch || grade.byQuestion[index]?.versionUnverified
+        || _tdRecordedPromptChanged(original, questions[index]);
+      return { ...row, status: row.answered ? 'recorded' : 'unanswered', answerKey: '', explanation: '',
+        ...(mismatch ? { question: String(original?.question || 'Original version unavailable'),
+          studentAnswer: String(original?.response || 'Check the original response before grading.') } : {}) };
+    }) };
 };
 
 const _tdAuditOutlineFallback = (data) => {
@@ -11188,10 +11814,11 @@ const _tdBuildCrossToolSupportTriage = (students) => {
     const hist = Array.isArray(student.history) ? student.history : [];
     const responses = (student.responses && typeof student.responses === 'object') ? student.responses : {};
     const quizzes = hist.filter(h => h && h.type === 'quiz');
+    const repeated = _tdRepeatedQuizOwners(quizzes, responses);
     let qPctSum = 0;
     let qScored = 0;
     quizzes.forEach(q => {
-      const ev = _tdEvaluateQuizForStudent(q, responses);
+      const ev = _tdEvaluateQuizForStudent(q, responses, repeated);
       if (ev.total > 0 && ev.scorePct !== null) { qPctSum += ev.scorePct; qScored += 1; }
     });
     if (qScored > 0) {
@@ -11462,6 +12089,21 @@ const _tdCollectStudentIntegrityFlags = (student) => {
   return flags;
 };
 
+// Private notes follow a resource across imports. A quiz grade belongs to
+// the attempt that was reviewed, including when that attempt is reimported.
+const _tdGradeResourceId = (item, responses) => {
+  if (item?.type !== 'quiz') return item?.id;
+  const work = responses?.[item.id];
+  if (!work) return item.id;
+  const grader = typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators;
+  const snapshot = grader?.savedQuizAttempt
+    ? grader.savedQuizAttempt(item.data, work).snapshot
+    : work.assessmentSubmitted || work.assessmentDraft;
+  const id = snapshot?.attemptId;
+  return typeof id === 'string' && id.trim()
+    ? JSON.stringify(['quiz-attempt', item.id, id]) : item.id;
+};
+
 const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
   const s = (student && typeof student === 'object') ? student : {};
   const cfg = (opts && typeof opts === 'object') ? opts : {};
@@ -11477,10 +12119,11 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
   const dbq = _tdSummarizeDbqDeliverables(s);
   const adv = _tdGetStudentAdventurePortfolio(s);
   const quizzes = hist.filter(h => h && h.type === 'quiz');
+  const repeated = _tdRepeatedQuizOwners(quizzes, responses);
   let quizPctSum = 0;
   let quizScored = 0;
   quizzes.forEach(q => {
-    const ev = _tdEvaluateQuizForStudent(q, responses);
+    const ev = _tdEvaluateQuizForStudent(q, responses, repeated);
     if (ev.total > 0 && ev.scorePct !== null) { quizPctSum += ev.scorePct; quizScored += 1; }
   });
   const quizAvg = quizScored > 0 ? Math.round(quizPctSum / quizScored) : null;
@@ -11489,17 +12132,27 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
   const summarizeItem = (item) => {
     if (!item || typeof item !== 'object') return '';
     if (item.type === 'quiz') {
+      if (repeated.has(String(item.id)) && repeated.get(String(item.id)) !== item) return 'Quiz response could not be linked to this version.';
       const a = _tdAuditQuizFallback(item, responses);
       return `Answered ${a.answeredCount}/${a.totalQuestions}` + (a.scorePct !== null ? ` · Score ${a.scorePct}%` : '');
     }
     if (item.type === 'math') {
       const m = _tdAuditMathFallback(item, responses, s.mathCheckResults, s.mathHintData, s.mathStudentAnswers || s.mathAnswers);
       const flags = [m.formMismatchCount > 0 ? 'Form mismatch' : '', m.nonEffortCount > 0 ? 'Non-effort flagged' : ''].filter(Boolean);
-      return `Math Lab · Checked ${m.checkedCount}/${m.totalProblems}` + (m.avgScore !== null ? ` · Avg ${m.avgScore}%` : '') + (flags.length ? ` · ${flags.join(', ')}` : '');
+      const practice = _tdMathPracticeCounts(m);
+      const parts = ['Math Lab', `Answered ${m.attemptedCount}/${m.totalProblems}`];
+      if (practice.current) parts.push(`Checked in practice ${practice.current}`);
+      if (practice.pending) parts.push(`Needs another check ${practice.pending}`);
+      if (m.totalHintsUsed) parts.push(`Hints recorded ${m.totalHintsUsed}`);
+      if (m.solutionsViewedCount) parts.push(`Worked solutions opened ${m.solutionsViewedCount}`);
+      if (m.checkedCount) parts.push(`Checked ${m.checkedCount}/${m.totalProblems}`);
+      if (m.avgScore !== null) parts.push(`Avg ${m.avgScore}%`);
+      return parts.concat(flags).join(' · ');
     }
     if (item.type === 'sentence-frames') {
       const resp = (responses[item.id] && typeof responses[item.id] === 'object') ? responses[item.id] : {};
       const sc = _tdAuditScaffoldFallback(item.data, resp, item.sourceSnapshot?.text || '');
+      if (!_tdScaffoldHasResponse(sc)) return 'Writing Supports · No response in this file';
       const scFlags = [
         sc.nonEffortCount > 0 ? `${sc.nonEffortCount} non-effort` : '',
         sc.verbatimCopyWarning ? 'Verbatim copy flagged' : '',
@@ -11555,15 +12208,16 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
       return `Memory Aid Studio · Drafted ${a.draftedCount}/${a.cardCount} · ${a.alignedCount} aligned${maFlag}`;
     }
     if (['glossary', 'flashcards'].includes(item.type)) {
-      const a = _tdAuditGlossaryFallback(item, responses);
-      return `${a.termCount} terms` + (a.masteredCount > 0 ? ` · ${a.masteredCount} mastered (${a.masteryPct}%)` : '');
+      const a = _tdAuditGlossaryFallback(item, responses, hist);
+      return `${a.termCount} terms · ${_tdGlossaryProgressText(a)}`;
     }
     if (item.type === 'simplified') {
       const a = _tdAuditAdaptedReadingFallback(item, responses);
       return `Adapted Reading${a.readingLevel ? ' (' + a.readingLevel + ')' : ''} · ${a.wordCount} words` + (a.checkInCount > 0 ? ` · Checks ${a.answeredCheckIns}/${a.checkInCount}` : '');
     }
     if (item.type === 'directions') {
-      const a = _tdAuditDirectionsFallback(item);
+      const a = _tdAuditDirectionsFallback(item, s);
+      if (a.modern) return ['Directions Checklist', a.summary, ...a.goals.map(goal => goal.label + (goal.detail ? ' (' + goal.detail + ')' : ''))].join(' · ');
       return a.totalGoals > 0 ? `Directions Checklist · ${a.doneGoals}/${a.totalGoals} goals (${a.completionPct}%)` : 'Directions Checklist';
     }
     if (item.type === 'dbq') {
@@ -11600,7 +12254,7 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
   };
 
   const itemsHtml = hist.length > 0 ? hist.map((item, idx) => {
-    const ov = getOverride(item.id);
+    const ov = getOverride(_tdGradeResourceId(item, responses));
     const comments = getCommentsFor(item.id) || [];
     const summaryLine = summarizeItem(item);
     return `<article class="item">`
@@ -11620,13 +12274,13 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
     + `<div class="meta"><span><strong>Submissions:</strong> ${hist.length}</span>`
     + (exportedDate ? `<span><strong>Exported:</strong> ${esc(exportedDate)}</span>` : '')
     + `<span><strong>UDL Grading Policy:</strong> 0% spelling/mechanics penalty</span></div>`
-    + (triage ? `<div class="status-flag">Support Triage Focus: ${esc(triage.reasons.join(' · '))}</div>` : `<div class="status-ok">Status: On Track across checked tools</div>`)
+    + (triage ? `<div class="status-flag">Support Triage Focus: ${esc(triage.reasons.join(' · '))}</div>` : `<div class="status-ok">No automatic support flags in this file</div>`)
     + (integrityFlags.length > 0 ? `<div class="integrity-flag">Grading Integrity &amp; Originality Alerts: ${esc(integrityFlags.join(' · '))}</div>` : '')
     + `</header>`
     + `<div class="stats">`
     + `<div class="stat"><div class="stat-val">${quizAvg !== null ? quizAvg + '%' : '—'}</div><div class="stat-lbl">Quiz Avg</div></div>`
     + `<div class="stat"><div class="stat-val">${ms.mathAvgScore !== null ? ms.mathAvgScore + '%' : '—'}</div><div class="stat-lbl">Math Avg</div></div>`
-    + `<div class="stat"><div class="stat-val">${ms.scaffoldTotal > 0 ? ms.scaffoldCompletionPct + '%' : '—'}</div><div class="stat-lbl">Scaffolds</div></div>`
+    + `<div class="stat"><div class="stat-val">${ms.scaffoldTotal > 0 ? ms.scaffoldCompletionPct + '%' : '—'}</div><div class="stat-lbl">Writing prompts completed in started sets</div></div>`
     + `<div class="stat"><div class="stat-val">${adv && adv.avgOverallScore !== null ? adv.avgOverallScore.toFixed(1) + '/4' : '—'}</div><div class="stat-lbl">Adventure</div></div>`
     + `</div>`
     + `<main>${itemsHtml}</main>`
@@ -11653,16 +12307,17 @@ const _tdBuildClassTriageSummaryHtml = (students, opts) => {
         const hist = Array.isArray(s.history) ? s.history : [];
         const responses = (s.responses && typeof s.responses === 'object') ? s.responses : {};
         const quizzes = hist.filter(h => h && h.type === 'quiz');
+        const repeated = _tdRepeatedQuizOwners(quizzes, responses);
         let qSum = 0, qN = 0;
         quizzes.forEach(q => {
-          const ev = _tdEvaluateQuizForStudent(q, responses);
+          const ev = _tdEvaluateQuizForStudent(q, responses, repeated);
           if (ev.total > 0 && ev.scorePct !== null) { qSum += ev.scorePct; qN += 1; }
         });
         const qStr = qN > 0 ? Math.round(qSum / qN) + '%' : '—';
         const ms = _tdSummarizeMathAndScaffolds(s);
         const nbCount = hist.filter(h => h && (h.type === 'note-taking' || h.type === 'guided-notes' || h.type === 'anchor-chart')).length;
         const flag = flaggedMap.get(s.id);
-        return `<tr><td><strong>${esc(s.studentNickname || 'Anonymous')}</strong></td><td>${hist.length}</td><td>${esc(qStr)}</td><td>${ms.mathAvgScore !== null ? ms.mathAvgScore + '%' : '—'}</td><td>${nbCount}</td><td>${flag ? '<span class="flag">Follow-up</span>' : '<span class="ok">On Track</span>'}</td></tr>`;
+        return `<tr><td><strong>${esc(s.studentNickname || 'Anonymous')}</strong></td><td>${hist.length}</td><td>${esc(qStr)}</td><td>${ms.mathAvgScore !== null ? ms.mathAvgScore + '%' : '—'}</td><td>${nbCount}</td><td>${flag ? '<span class="flag">Follow-up</span>' : '<span class="ok">No automatic flags</span>'}</td></tr>`;
       }).join('')
     : `<tr><td colspan="6" class="muted">No students loaded.</td></tr>`;
 
@@ -11673,7 +12328,7 @@ const _tdBuildClassTriageSummaryHtml = (students, opts) => {
     + `</head><body>`
     + `<header><h1>Class Support Triage &amp; Small-Group Plan</h1>`
     + `<div class="meta"><strong>Students Included:</strong> ${list.length}` + (cfg.filterLabel ? ` &bull; <strong>Filter:</strong> ${esc(cfg.filterLabel)}` : '') + (exportedDate ? ` &bull; <strong>Exported:</strong> ${esc(exportedDate)}` : '') + ` &bull; UDL 0% mechanics penalty</div></header>`
-    + `<div class="stats"><div class="stat"><div class="stat-val">${list.length}</div><div class="stat-lbl">Total Students</div></div><div class="stat"><div class="stat-val">${triage.flagged.length}</div><div class="stat-lbl">Priority Follow-Up</div></div><div class="stat"><div class="stat-val">${onTrackCount}</div><div class="stat-lbl">On Track</div></div>${integrityAlertCount > 0 ? `<div class="stat"><div class="stat-val">${integrityAlertCount}</div><div class="stat-lbl">Integrity Alerts</div></div>` : ''}</div>`
+    + `<div class="stats"><div class="stat"><div class="stat-val">${list.length}</div><div class="stat-lbl">Total Students</div></div><div class="stat"><div class="stat-val">${triage.flagged.length}</div><div class="stat-lbl">Priority Follow-Up</div></div><div class="stat"><div class="stat-val">${onTrackCount}</div><div class="stat-lbl">No automatic flags</div></div>${integrityAlertCount > 0 ? `<div class="stat"><div class="stat-val">${integrityAlertCount}</div><div class="stat-lbl">Integrity Alerts</div></div>` : ''}</div>`
     + `<section class="card"><h2>Priority Follow-Up &amp; Small-Group Notes</h2><table><thead><tr><th scope="col">Student</th><th scope="col">Cross-Tool Support Signals</th><th scope="col">Small-Group / Conference Plan</th></tr></thead><tbody>${priorityRows}</tbody></table></section>`
     + `<section class="card"><h2>Class Snapshot</h2><table><thead><tr><th scope="col">Student</th><th scope="col">Items</th><th scope="col">Quiz Avg</th><th scope="col">Math Avg</th><th scope="col">Notebooks</th><th scope="col">Status</th></tr></thead><tbody>${rosterRows}</tbody></table></section>`
     + `<footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP HTML Triage Export</footer>`
@@ -11684,7 +12339,10 @@ const _tdBuildClassTriageSummaryHtml = (students, opts) => {
 // Structured teacher review for Quiz / Assessment submissions inside Student
 // Detail: per-question responses, accuracy pills, collapsible answer guide,
 // persisted Teacher Grade Override, and CSP-hardened HTML portfolio export.
-const QuizReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
+const QuizReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride: suppliedOverride, getOverride, onSaveOverride, addToast }) => {
+  const gradeId = getOverride ? _tdGradeResourceId(item, studentResponses) : item?.id;
+  const teacherOverride = getOverride ? getOverride(studentId, gradeId) : suppliedOverride;
+  const earlierGrade = gradeId !== item?.id && !teacherOverride ? getOverride(studentId, item.id) : null;
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
   const gradeText = useTeacherGradeText();
@@ -11693,22 +12351,26 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
   React.useEffect(() => {
     setOverrideScore(teacherOverride?.score || '');
     setOverrideNote(teacherOverride?.note || '');
-  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, gradeId]);
 
   if (!item || item.type !== 'quiz') return null;
   const audit = _tdAuditQuizFallback(item, studentResponses);
   if (audit.totalQuestions === 0) return null;
+  const statusLabel = status => status === 'correct' ? 'Correct'
+    : status === 'partially-correct' ? 'Partial Credit'
+    : status === 'incorrect' ? 'Needs Review'
+    : status === 'recorded' ? 'Response Recorded' : 'Unanswered';
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
     if (!onSaveOverride) return;
-    onSaveOverride(studentId, item.id, { score: overrideScore.trim(), note: overrideNote.trim() });
+    onSaveOverride(studentId, gradeId, { score: overrideScore.trim(), note: overrideNote.trim() });
     setShowOverrideForm(false);
   };
   const handleClearOverride = () => {
     setOverrideScore('');
     setOverrideNote('');
-    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    if (onSaveOverride) onSaveOverride(studentId, gradeId, null);
     setShowOverrideForm(false);
   };
   const handleExportPortfolio = () => {
@@ -11727,7 +12389,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Quiz Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#134e4a;border-bottom:2px solid #0f766e;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.ans{white-space:pre-wrap;background:#f8fafc;padding:8px;border-inline-start:3px solid #0d9488}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Answered:</strong> ${audit.answeredCount}/${audit.totalQuestions}${audit.scorePct !== null ? ' &bull; <strong>Auto-Scored:</strong> ' + audit.correctCount + '/' + audit.autoScoredCount + ' (' + audit.scorePct + '%)' : ''} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.rows.map(r => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.question)}</strong> (${esc(r.status)})</p><div class="ans">${esc(r.studentAnswer || '(No response)')}</div>${r.answerKey ? `<p><em>Answer Guide: ${esc(r.answerKey)}</em></p>` : ''}</div>`).join('')}</body></html>`;
+      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Quiz Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#134e4a;border-bottom:2px solid #0f766e;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.ans{white-space:pre-wrap;background:#f8fafc;padding:8px;border-inline-start:3px solid #0d9488}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Answered:</strong> ${audit.answeredCount}/${audit.totalQuestions}${audit.scorePct !== null ? ' &bull; <strong>Auto-Scored:</strong> ' + (audit.earnedPoints ?? audit.correctCount) + '/' + audit.autoScoredCount + ' (' + audit.scorePct + '%)' : ''} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.rows.map(r => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.question)}</strong> (${esc(statusLabel(r.status))})</p><div class="ans">${esc(r.studentAnswer || '(No response)')}</div>${r.answerKey ? `<p><em>Answer Guide: ${esc(r.answerKey)}</em></p>` : ''}</div>`).join('')}${audit.reflections.map(r => `<div class="card"><p><strong>${esc(r.prompt)}</strong></p><div class="ans">${esc(r.response || '(No reflection entered.)')}</div></div>`).join('')}</body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -11756,7 +12418,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
           </span>
           {audit.scorePct !== null && (
             <span className={`text-xs font-black px-2.5 py-0.5 rounded-full border ${audit.scorePct >= 70 ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : 'bg-amber-50 text-amber-900 border-amber-300'}`}>
-              Auto-Scored: {audit.correctCount}/{audit.autoScoredCount} ({audit.scorePct}%)
+              Auto-Scored: {audit.earnedPoints ?? audit.correctCount}/{audit.autoScoredCount} ({audit.scorePct}%)
             </span>
           )}
         </div>
@@ -11785,12 +12447,20 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-quiz-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
+      )}
+
+      {earlierGrade && (
+        <details className="text-sm text-slate-700" data-testid="teacher-quiz-unlinked-grade">
+          <summary className="cursor-pointer font-bold">{gradeText('unlinked', 'Earlier grade without an attempt ID')}</summary>
+          <p>{earlierGrade.score} {earlierGrade.note}</p>
+          <p>{gradeText('unlinked_hint', 'This grade is saved separately. Review this attempt before entering a final grade.')}</p>
+        </details>
       )}
 
       {showOverrideForm && (
@@ -11831,16 +12501,17 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
           <div key={row.index} className="p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold text-slate-800">{row.index + 1}. {row.question}</span>
-              <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+              <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full border ${
                 row.status === 'correct' ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                   : row.status === 'incorrect' ? 'bg-rose-50 text-rose-800 border-rose-200'
+                  : row.status === 'partially-correct' ? 'bg-amber-50 text-amber-900 border-amber-200'
                   : row.status === 'recorded' ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
                   : 'bg-slate-100 text-slate-700 border-slate-200'
               }`}>
-                {row.status === 'correct' ? 'Correct' : row.status === 'incorrect' ? 'Needs Review' : row.status === 'recorded' ? 'Response Recorded' : 'Unanswered'}
+                {statusLabel(row.status)}
               </span>
             </div>
-            <div className="whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-teal-500 px-2.5 py-1.5 rounded-r">
+            <div data-td-rounded-e="sm" className="whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-teal-500 px-2.5 py-1.5 rounded-e">
               {row.studentAnswer || '(No student response recorded.)'}
             </div>
             {(row.answerKey || row.explanation) && (
@@ -11852,6 +12523,12 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
                 </div>
               </details>
             )}
+          </div>
+        ))}
+        {audit.reflections?.map((reflection, i) => (
+          <div key={'reflection-' + i} className="p-3 rounded-lg bg-white border border-slate-200 text-xs">
+            <p className="font-bold text-slate-800">{reflection.prompt}</p>
+            <p className="mt-1 whitespace-pre-wrap text-slate-800">{reflection.response || '(No reflection entered.)'}</p>
           </div>
         ))}
       </div>
@@ -11965,9 +12642,9 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentRes
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-outline-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -12011,11 +12688,11 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentRes
           <div key={idx} className="p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1">
             <div className="font-bold text-orange-950">{idx + 1}. {branch.title}</div>
             {branch.items.length > 0 ? (
-              <ul className="list-disc pl-4 text-slate-700 space-y-0.5">
+              <ul className="list-disc ps-4 text-slate-700 space-y-0.5">
                 {branch.items.map((pt, pIdx) => <li key={pIdx}>{pt}</li>)}
               </ul>
             ) : (
-              <p className="text-slate-500 italic">(No sub-points recorded)</p>
+              <p className="text-slate-600 italic">(No sub-points recorded)</p>
             )}
           </div>
         ))}
@@ -12026,7 +12703,7 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentRes
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-black uppercase tracking-wider text-indigo-950">Student Organizer Reflection ({reflection.wordCount} words)</span>
             {reflection.verbatimCopyWarning && (
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300" data-testid="teacher-outline-copy-flag">
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300" data-testid="teacher-outline-copy-flag">
                 ⚠️ Verbatim Diagram Copy Flagged
               </span>
             )}
@@ -12171,9 +12848,9 @@ const AppliedChallengeReviewCard = React.memo(({ item, studentName, studentId, t
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-applied-challenge-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -12232,7 +12909,7 @@ const AppliedChallengeReviewCard = React.memo(({ item, studentName, studentId, t
           </div>
         )}
         <div className="font-bold uppercase tracking-wider text-slate-600">Student Response</div>
-        <p className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-amber-500 px-3 py-2 rounded-r">
+        <p data-td-rounded-e="sm" className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-amber-500 px-3 py-2 rounded-e">
           {audit.responseText || '(No student response recorded yet.)'}
         </p>
         {audit.revisionText && (
@@ -12367,7 +13044,7 @@ const _tdAuditNotebookFallback = (item) => {
   };
 };
 
-const _tdAuditGlossaryFallback = (item, studentResponses) => {
+const _tdAuditGlossaryFallback = (item, studentResponses, history) => {
   const raw = item && item.data;
   const list = Array.isArray(raw) ? raw
     : (raw && Array.isArray(raw.terms)) ? raw.terms
@@ -12375,35 +13052,122 @@ const _tdAuditGlossaryFallback = (item, studentResponses) => {
     : (raw && Array.isArray(raw.items)) ? raw.items
     : [];
   const respObj = (studentResponses && typeof studentResponses === 'object') ? studentResponses : {};
-  const itemResp = (item && item.id && respObj[item.id] && typeof respObj[item.id] === 'object') ? respObj[item.id] : {};
-  const gm = (itemResp.glossaryMastery && typeof itemResp.glossaryMastery === 'object') ? itemResp.glossaryMastery : null;
-  const masteredSet = new Set(
-    (raw && Array.isArray(raw.masteredTerms) ? raw.masteredTerms : [])
-      .concat(gm && Array.isArray(gm.masteredTerms) ? gm.masteredTerms : [])
-      .map(v => String(v || '').trim().toLowerCase())
-      .filter(Boolean)
-  );
-  const langSet = new Set();
-  const entries = list.filter(e => e && typeof e === 'object').map((e, idx) => {
-    const term = String(e.term || e.word || e.front || `Term ${idx + 1}`).trim();
+  const itemResp = (item && item.id != null && respObj[item.id] && typeof respObj[item.id] === 'object') ? respObj[item.id] : {};
+  const root = (itemResp.glossaryMastery && typeof itemResp.glossaryMastery === 'object') ? itemResp.glossaryMastery : null;
+  // GlossaryView keeps the first copy in the v2 record. A second imported
+  // copy can have the same words and portable id, but different responses.
+  const instance = typeof item?._artifactInstanceId === 'string' ? item._artifactInstanceId : '';
+  const copies = Array.isArray(root?.copies) ? root.copies : [];
+  const duplicate = !!root && (!instance || !root.instanceId) && Array.isArray(history) && history.some(row => row && row.type === 'glossary' &&
+    String(row.id) === String(item?.id) && (row._artifactInstanceId || '') !== instance);
+  let gm = root;
+  if (!instance && (duplicate || copies.length)) gm = null;
+  if (instance && root?.instanceId !== instance && (root?.instanceId || copies.length || duplicate)) {
+    gm = copies.find(copy => copy?.instanceId === instance) || null;
+  }
+  const modern = gm?.version === 2;
+  const legacy = modern ? gm.legacy : gm;
+  const earlierTerms = new Set([...(Array.isArray(raw?.masteredTerms) ? raw.masteredTerms : []),
+    ...(Array.isArray(legacy?.masteredTerms) ? legacy.masteredTerms : [])].map(v => String(v || '').trim().toLowerCase()).filter(Boolean));
+  const olderReview = new Set((Array.isArray(legacy?.reviewTerms) ? legacy.reviewTerms : []).map(v => String(v || '').trim().toLowerCase()));
+  const byKey = new Map((modern && Array.isArray(gm.entries) ? gm.entries : []).filter(r => r && typeof r.key === 'string').map(r => [r.key, r]));
+  const langSet = new Set(), wordCounts = new Map();
+  const nameFor = e => String(e?.term || e?.word || e?.front || '').trim();
+  list.forEach(e => {
+    const name = nameFor(e).toLowerCase();
+    if (name) wordCounts.set(name, (wordCounts.get(name) || 0) + 1);
+  });
+  // The teacher view can load without GlossaryView. Match its term + definition
+  // fingerprint here so an edited meaning cannot inherit a check from the old card.
+  const fingerprint = (term, definition) => {
+    const text = String(term || '').trim() + '\n' + String(definition || '').trim();
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return 'fp-' + text.length.toString(36) + '-' + h.toString(36);
+  };
+  const entries = list.map((e, idx) => {
+    if (!e || typeof e !== 'object') return null;
+    const term = nameFor(e) || `Term ${idx + 1}`;
     const definition = String(e.def || e.definition || e.meaning || e.back || '').trim();
     const example = String(e.example || e.context || e.sentence || '').trim();
-    const translations = (e.translations && typeof e.translations === 'object') ? e.translations : {};
+    const translations = e.translations && typeof e.translations === 'object' ? e.translations : {};
     Object.keys(translations).forEach(l => { if (l && translations[l]) langSet.add(l); });
-    const mastered = !!(e.mastered || e.known || e.isMastered || masteredSet.has(term.toLowerCase()));
-    return { term, definition, example, mastered, translationCount: Object.keys(translations).filter(k => translations[k]).length };
-  });
+    const id = [e.entryId, e.glossaryEntryId].find(v => v != null && String(v).trim());
+    const prefix = id != null ? 'entry:' + id + ':' : e.id != null && String(e.id).trim() ? 'id:' + e.id + ':' : '';
+    const record = byKey.get(prefix + fingerprint(e.term, e.def));
+    const cards = new Map();
+    if (Array.isArray(record?.cards)) record.cards.forEach(c => {
+      if (!c || typeof c.language !== 'string') return;
+      const language = c.language;
+      if (language && (!Object.prototype.hasOwnProperty.call(translations, language) || !translations[language])) return;
+      const target = language ? fingerprint(language, JSON.stringify(translations[language])) : 'definition';
+      if (c.target !== target) return;
+      const rating = ['known', 'learning'].includes(c.rating) ? c.rating : '';
+      const checked = typeof c.correct === 'boolean' && typeof c.firstCorrect === 'boolean';
+      if (rating || checked) cards.set(language, { language, rating, checked, correct: checked && c.correct, firstCorrect: checked && c.firstCorrect });
+    });
+    const contexts = Array.from(cards.values());
+    const checks = contexts.filter(c => c.checked);
+    const name = term.toLowerCase(), unambiguous = wordCounts.get(name) === 1;
+    const legacyMarked = !!(e.mastered || e.known || e.isMastered || (unambiguous && earlierTerms.has(name)));
+    const priorReview = unambiguous && olderReview.has(name);
+    const study = ['got-it', 'review'].includes(record?.study) ? record.study : '';
+    const confident = study === 'got-it' || contexts.some(c => c.rating === 'known');
+    const wantsReview = study === 'review' || contexts.some(c => c.rating === 'learning');
+    const missed = checks.some(c => !c.correct);
+    const mastered = modern ? checks.length > 0 && !missed : legacyMarked;
+    return { term, definition, example, mastered, legacyMarked, priorReview, study, confident, wantsReview, missed, contexts,
+      translationCount: Object.keys(translations).filter(k => translations[k]).length };
+  }).filter(Boolean);
+  const checks = entries.flatMap(e => e.contexts.filter(c => c.checked));
   const masteredCount = entries.filter(e => e.mastered).length;
-  const exampleCount = entries.filter(e => e.example).length;
-  const masteryPct = entries.length > 0 ? Math.round((masteredCount / entries.length) * 100) : 0;
+  const checkedCount = checks.length, correctCount = checks.filter(c => c.correct).length;
+  const accuracyPct = checkedCount ? Math.round(100 * correctCount / checkedCount) : null;
   return {
-    termCount: entries.length,
-    masteredCount,
-    masteryPct,
-    exampleCount,
-    languages: Array.from(langSet),
-    entries,
+    termCount: entries.length, entries, languages: Array.from(langSet),
+    exampleCount: entries.filter(e => e.example).length,
+    checkedCount, correctCount, accuracyPct, firstCorrectCount: checks.filter(c => c.firstCorrect).length,
+    correctedCount: checks.filter(c => !c.firstCorrect && c.correct).length,
+    checkedTermCount: entries.filter(e => e.contexts.some(c => c.checked)).length,
+    confidentCount: entries.filter(e => e.confident).length,
+    reviewCount: entries.filter(e => e.wantsReview || e.missed).length,
+    legacyCount: entries.filter(e => e.legacyMarked).length,
+    // Keep old reader fields for historical, unambiguous summaries. New reports use accuracyPct and coverage.
+    masteredCount, masteryPct: entries.length ? Math.round(100 * masteredCount / entries.length) : 0
   };
+};
+
+const _tdGlossaryProgressText = (audit, text = (_, fallback) => fallback) => {
+  const parts = [text('glossary_coverage', 'Terms checked') + ' ' + audit.checkedTermCount + '/' + audit.termCount];
+  if (audit.checkedCount) {
+    parts.push(text('glossary_first', 'Correct on first check') + ' ' + audit.firstCorrectCount + '/' + audit.checkedCount);
+    parts.push(text('glossary_latest', 'Correct on latest check') + ' ' + audit.correctCount + '/' + audit.checkedCount + ' (' + audit.accuracyPct + '%)');
+    if (audit.correctedCount) parts.push(text('glossary_corrected', 'Corrected') + ' ' + audit.correctedCount);
+  }
+  if (audit.confidentCount) parts.push(text('glossary_confidence', 'Marked familiar') + ' ' + audit.confidentCount);
+  if (audit.reviewCount) parts.push(text('glossary_review', 'Review next') + ' ' + audit.reviewCount);
+  if (audit.legacyCount) {
+    const pct = Math.round(audit.legacyCount / audit.termCount * 100);
+    parts.push(text('glossary_legacy', 'Older marks') + ' · ' + audit.legacyCount + ' ' + text('glossary_legacy_label', 'mastered') + ' (' + pct + '%)');
+  }
+  return parts.join(' · ');
+};
+
+const _tdGlossaryEntryText = (entry, text) => {
+  const labels = [];
+  const familiar = text('glossary_confidence', 'Marked familiar');
+  const review = text('glossary_request', 'Asked to review');
+  if (entry.study) labels.push(entry.study === 'got-it' ? familiar : review);
+  entry.contexts.forEach(card => {
+    const summary = [];
+    if (card.rating) summary.push(card.rating === 'known' ? familiar : review);
+    if (card.checked) summary.push(!card.correct ? text('glossary_missed', 'Missed on latest check') :
+      card.firstCorrect ? text('glossary_right', 'Correct on first and latest check') : text('glossary_corrected', 'Corrected'));
+    labels.push((card.language || text('glossary_definition', 'Definition')) + ' — ' + summary.join(' · '));
+  });
+  if (!labels.length && (entry.legacyMarked || entry.priorReview)) labels.push(text('glossary_legacy', 'Older marks') + ' · ' + (entry.priorReview ? review : familiar));
+  if (!entry.contexts.some(card => card.checked)) labels.push(text('glossary_unchecked', 'No quiz check yet'));
+  return labels.join(' · ');
 };
 
 // ── NotebookReviewCard ───────────────────────────────────────────────────
@@ -12523,9 +13287,9 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-notebook-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -12560,7 +13324,7 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
             <button type="submit" data-help-key="review_card_save_grade" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-notebook-override-save">{gradeText('save', 'Save Grade')}</button>
             <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
+              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
@@ -12576,7 +13340,7 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
             <p>Out-of-range paragraph citations referenced: {audit.outOfRangeParagraphs.map(n => `¶${n}`).join(', ')} (alignment rubric capped &le; 1).</p>
           )}
           {audit.capsApplied.length > 0 && (
-            <p className="text-[11px] font-mono text-amber-900">Caps applied: {audit.capsApplied.join(', ')}</p>
+            <p className="text-xs font-mono text-amber-900">Caps applied: {audit.capsApplied.join(', ')}</p>
           )}
         </div>
       )}
@@ -12760,9 +13524,9 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-memory-aid-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -12797,7 +13561,7 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
             <button type="submit" data-help-key="review_card_save_grade" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-memory-aid-override-save">{gradeText('save', 'Save Grade')}</button>
             <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
+              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
@@ -12821,9 +13585,9 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold text-slate-800">{idx + 1}. {card.target}</span>
               <div className="flex flex-wrap items-center gap-1">
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">{card.type}</span>
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">{card.type}</span>
                 {card.status && (
-                  <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+                  <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full border ${
                     card.status === 'aligned' ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                       : card.status === 'needs-check' ? 'bg-amber-100 text-amber-900 border-amber-300'
                       : 'bg-slate-100 text-slate-700 border-slate-200'
@@ -12832,7 +13596,7 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
                   </span>
                 )}
                 {card.verbatimCopyWarning && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300" data-testid={`teacher-memory-aid-card-verbatim-${idx}`}>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300" data-testid={`teacher-memory-aid-card-verbatim-${idx}`}>
                     ⚠️ Verbatim copy
                   </span>
                 )}
@@ -12841,11 +13605,11 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
             {card.essentialFacts.length > 0 && (
               <p className="text-slate-600"><strong>Required Facts:</strong> {card.essentialFacts.join(' · ')}</p>
             )}
-            <div className="whitespace-pre-wrap text-slate-800 bg-teal-50/50 border-l-2 border-teal-500 px-2.5 py-1.5 rounded-r">
+            <div data-td-rounded-e="sm" className="whitespace-pre-wrap text-slate-800 bg-teal-50/50 border-s-2 border-teal-500 px-2.5 py-1.5 rounded-e">
               <strong>Student Cue:</strong> {card.studentDraft || (card.hasVisual ? '(Visual cue supplied)' : '(No cue drafted yet.)')}
             </div>
             {card.studentReasoning && (
-              <div className="whitespace-pre-wrap text-slate-800 bg-sky-50/50 border-l-2 border-sky-400 px-2.5 py-1.5 rounded-r">
+              <div data-td-rounded-e="sm" className="whitespace-pre-wrap text-slate-800 bg-sky-50/50 border-s-2 border-sky-400 px-2.5 py-1.5 rounded-e">
                 <strong>Reasoning:</strong> {card.studentReasoning}
               </div>
             )}
@@ -12866,7 +13630,7 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
 // ── GlossaryReviewCard ───────────────────────────────────────────────────
 // Structured teacher review for Vocabulary / Glossary / Flashcard entries
 // inside Student Detail, with mastery stats, Teacher Grade Override, and CSP HTML export.
-const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
+const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentResponses, history, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
   const gradeText = useTeacherGradeText();
@@ -12878,8 +13642,11 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
   }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
 
   if (!item || !['glossary', 'flashcards'].includes(item.type)) return null;
-  const audit = _tdAuditGlossaryFallback(item, studentResponses);
+  const audit = _tdAuditGlossaryFallback(item, studentResponses, history);
   if (audit.termCount === 0) return null;
+  const progressText = _tdGlossaryProgressText(audit, gradeText);
+  const priority = entry => entry.missed || entry.wantsReview ? 0 : entry.contexts.length || entry.study ? 1 : 2;
+  const visibleEntries = audit.entries.slice().sort((a, b) => priority(a) - priority(b));
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
@@ -12896,8 +13663,8 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
   const handleExportHtml = () => {
     const esc = _tdEscapeHtml;
     const title = item.title || 'Vocabulary Study Sheet';
-    const rowsHtml = audit.entries.map(e => `<tr><td><strong>${esc(e.term)}</strong>${e.mastered ? ' <span class="ok">&#10003;</span>' : ''}</td><td>${esc(e.definition || '—')}</td><td>${esc(e.example || '—')}</td></tr>`).join('');
-    const html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Glossary: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:840px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.5}h1{font-size:20px;color:#0c4a6e;border-bottom:2px solid #0284c7;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:start;vertical-align:top}th{background:#f0f9ff;color:#075985}.ok{color:#059669;font-weight:700}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Terms:</strong> ${audit.termCount} &bull; <strong>Mastered:</strong> ${audit.masteredCount}/${audit.termCount} (${audit.masteryPct}%)${audit.languages.length ? ' &bull; <strong>Languages:</strong> ' + esc(audit.languages.join(', ')) : ''}</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<table><thead><tr><th scope="col">Term</th><th scope="col">Definition</th><th scope="col">Context / Example</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+    const rowsHtml = audit.entries.map(e => `<tr><td><strong>${esc(e.term)}</strong></td><td>${esc(e.definition || '—')}</td><td>${esc(e.example || '—')}</td><td>${esc(_tdGlossaryEntryText(e, gradeText))}</td></tr>`).join('');
+    const html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Glossary: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:840px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.5}h1{font-size:20px;color:#0c4a6e;border-bottom:2px solid #0284c7;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:start;vertical-align:top}th{background:#f0f9ff;color:#075985}.ok{color:#059669;font-weight:700}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Terms:</strong> ${audit.termCount} &bull; ${esc(progressText)}${audit.languages.length ? ' &bull; <strong>Languages:</strong> ' + esc(audit.languages.join(', ')) : ''}</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<table><thead><tr><th scope="col">Term</th><th scope="col">Definition</th><th scope="col">Context / Example</th><th scope="col">${esc(gradeText('glossary_practice', 'Practice'))}</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -12920,11 +13687,10 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
           <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-sky-100 text-sky-900 border-sky-300">
             Glossary ({audit.termCount} terms)
           </span>
-          {audit.masteredCount > 0 && (
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200">
-              Mastered: {audit.masteredCount}/{audit.termCount} ({audit.masteryPct}%)
-            </span>
-          )}
+          <p data-glossary-review-summary className="text-sm font-bold leading-relaxed text-slate-800">{progressText}</p>
+          {audit.checkedCount > audit.checkedTermCount && <p className="text-xs text-slate-700">
+            {gradeText('glossary_contexts', 'A definition and each translation count as separate checks of the same term.')}
+          </p>}
           {audit.languages.length > 0 && (
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200">
               Bilingual: {audit.languages.join(', ')}
@@ -12956,9 +13722,9 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-glossary-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -12993,20 +13759,21 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
             <button type="submit" data-help-key="review_card_save_grade" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-glossary-override-save">{gradeText('save', 'Save Grade')}</button>
             <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
+              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        {audit.entries.slice(0, 12).map((entry, idx) => (
-          <div key={idx} className="p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
-            <div className="font-bold text-slate-900 flex items-center justify-between gap-1">
+        {visibleEntries.map((entry, idx) => (
+          <div key={idx} data-glossary-review-entry className="p-2.5 rounded-lg bg-white border border-slate-200 text-sm break-words">
+            <div className="font-bold text-slate-900 flex flex-wrap items-center justify-between gap-1">
               <span>{entry.term}</span>
-              {entry.mastered && <span className="text-emerald-700 text-[11px] font-bold">✓ Mastered</span>}
+              {(entry.missed || entry.wantsReview) && <span className="text-amber-900 text-xs font-bold">{gradeText('glossary_review', 'Review next')}</span>}
             </div>
             {entry.definition && <p className="text-slate-700 mt-0.5">{entry.definition}</p>}
+            <p className="mt-1 text-xs font-semibold text-slate-800">{_tdGlossaryEntryText(entry, gradeText)}</p>
           </div>
         ))}
       </div>
@@ -13092,10 +13859,103 @@ const _tdAuditAdaptedReadingFallback = (item, studentResponses) => {
   };
 };
 
-const _tdAuditDirectionsFallback = (item) => {
-  const d = (item && item.data && typeof item.data === 'object') ? item.data : {};
+const _tdDirectionOwner = item => {
+  const id = typeof item?.id === 'string' || Number.isFinite(item?.id) ? String(item.id) : '';
+  if (!id.trim() || id === 'prototype' || Object.prototype.hasOwnProperty.call(Object.prototype, id)) return '';
+  const key = item._learnerResponseId;
+  if (!key || key === id) return id;
+  // Older project files can contain two copies of one public resource.
+  const instance = item._artifactInstanceId;
+  return typeof instance === 'string' && /^artifact-[A-Za-z0-9_-]{8,128}$/.test(instance)
+    && key === id + '::artifact:' + instance ? key : '';
+};
+const _tdDirectionSelfChecks = (item, student) => {
+  const history = student?.history;
+  const key = _tdDirectionOwner(item);
+  const records = student?.directionChecklists;
+  if (!key || !Array.isArray(history) || !history.includes(item) || !records || typeof records !== 'object'
+      || Array.isArray(records) || !Object.prototype.hasOwnProperty.call(records, key)) return null;
+  if (history.filter(row => _tdDirectionOwner(row) === key).length !== 1) return null;
+  const entry = records[key];
+  return entry && typeof entry === 'object' && !Array.isArray(entry) ? entry : null;
+};
+const _tdAuditDirectionsFallback = (item, student) => {
+  let d = (item && item.data && typeof item.data === 'object') ? item.data : {};
+  if (typeof item?.data === 'string') {
+    d = { body: item.data };
+    if (item.data.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(item.data, _teacherSafeJsonReviver);
+        if (typeof parsed?.body === 'string') d = parsed;
+      } catch (_) {}
+    }
+  }
+  // A saved project may have the authored rule without any generated goals.
+  // Use the same projection as the learner and leave the uploaded item intact.
+  if (d.choiceBoard?.enabled === true && ['one', 'count', 'all'].includes(d.choiceBoard.rule)
+      && typeof window !== 'undefined' && typeof window.AlloArtifactIdentity?.directionsForReview === 'function') {
+    d = window.AlloArtifactIdentity.directionsForReview(d);
+  }
   const rawGoals = Array.isArray(d.goals) ? d.goals
     : (Array.isArray(d.steps) ? d.steps : (Array.isArray(d.checklist) ? d.checklist : []));
+  const objectives = Array.isArray(d.objectives) ? d.objectives.filter(goal => goal && typeof goal.label === 'string' && goal.label.trim()
+    && ((typeof goal.id === 'string' && goal.id.trim()) || Number.isFinite(goal.id))) : [];
+  if (objectives.length || (!rawGoals.length && (Array.isArray(d.objectives) || typeof d.body === 'string'))) {
+    const text = (key, fallback, params) => tr('dashboard.directions.' + key, fallback, params);
+    const entry = _tdDirectionSelfChecks(item, student);
+    const board = d.choiceBoard;
+    const boardGoals = objectives.filter(g => g.kind === 'choice' && g.boardGoal === true);
+    const boardActive = board?.enabled !== false && boardGoals.length === 1;
+    const counts = new Map();
+    objectives.forEach(goal => counts.set(String(goal.id), (counts.get(String(goal.id)) || 0) + 1));
+    const reported = new Set(Array.isArray(entry?.reportedChoices) ? entry.reportedChoices : []);
+    const paper = new Set(Array.isArray(entry?.paperChoices) ? entry.paperChoices : []);
+    const manual = entry?.manual;
+    const goals = objectives.map(goal => {
+      const id = String(goal.id);
+      const result = { id, label: goal.label.trim(), done: null, reported: false, detail: '' };
+      if (!entry || counts.get(id) !== 1) return result;
+      if (goal.kind === 'choice' && boardActive && goal === boardGoals[0]) {
+        const refs = [...new Set((Array.isArray(goal.refs) ? goal.refs : []).filter(ref => typeof ref === 'string' && ref.trim()))];
+        if (!Number.isInteger(goal.required) || goal.required < 1 || goal.required > refs.length) return result;
+        const selections = [];
+        refs.forEach((ref, index) => {
+          if (!reported.has(ref) && !paper.has(ref)) return;
+          const choice = Array.isArray(board?.choices) ? board.choices.find(c => c?.resourceRef === ref) : null;
+          if (Array.isArray(board?.choices) && !choice) return;
+          const label = typeof choice?.label === 'string' && choice.label.trim() ? choice.label.trim() : text('choice', 'Choice {n}', { n: index + 1 });
+          selections.push(label + (paper.has(ref) ? ' · ' + text('paper_check', 'Paper self-check') : ''));
+        });
+        if (selections.length) {
+          result.reported = selections.length >= goal.required;
+          result.detail = text('access', 'Self-reported activities {n}/{required}', { n: Math.min(selections.length, goal.required), required: goal.required }) + ' · ' + selections.join(', ');
+        }
+      } else if (goal.kind === 'manual' && (goal.boardGoal === true || id === 'allo-board-response')) {
+        const response = entry.boardResponse;
+        if (!boardActive || response?.shared !== true || !['written', 'spoken', 'visual', 'paper'].includes(response.mode)) return result;
+        if (response.mode === 'written') {
+          if (typeof response.answer !== 'string' || !response.answer.trim()) return result;
+          result.answer = response.answer.trim().slice(0, 1000);
+        }
+        const mode = { written: 'Written explanation', spoken: 'Spoken explanation', visual: 'Drawing or model', paper: 'On paper' }[response.mode];
+        result.reported = true;
+        result.detail = text('reported', 'Self-reported') + ' · ' + text(response.mode, mode);
+      } else if (goal.kind === 'manual' && manual && typeof manual === 'object' && !Array.isArray(manual)
+          && Object.prototype.hasOwnProperty.call(manual, id) && manual[id] === true) {
+        result.reported = true;
+        result.detail = text('checked', 'Learner self-check');
+      }
+      return result;
+    });
+    const reportedGoals = goals.filter(goal => goal.reported).length;
+    const summary = goals.some(goal => goal.detail)
+      ? text('check_count', '{n} of {total} goals self-reported · For teacher review', { n: reportedGoals, total: goals.length })
+      : text('assignment_only', 'Assignment only · No learner evidence available');
+    // A portable checklist omits device observations. Missing evidence
+    // cannot establish either zero progress or a measured percentage.
+    return { modern: true, bodyText: typeof d.body === 'string' ? d.body.trim() : '', goals, totalGoals: goals.length,
+      doneGoals: null, completionPct: null, reportedGoals, summary };
+  }
   const doneSet = new Set(Array.isArray(d.completedGoals) ? d.completedGoals.map(String) : []);
   const goals = rawGoals.filter(Boolean).map((g, idx) => {
     if (typeof g === 'string') return { id: String(idx), label: g.trim(), done: doneSet.has(String(idx)) };
@@ -13242,9 +14102,9 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-adapted-reading-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -13279,7 +14139,7 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
             <button type="submit" data-help-key="review_card_save_grade" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-adapted-reading-override-save">{gradeText('save', 'Save Grade')}</button>
             <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
+              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
@@ -13290,7 +14150,7 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
           {audit.checkRows.map((row, idx) => (
             <div key={idx} className="p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
               <div className="font-bold text-slate-800">{row.question}</div>
-              <p className="text-slate-700 mt-0.5">{row.answer || <em className="text-slate-500">No response recorded</em>}</p>
+              <p className="text-slate-700 mt-0.5">{row.answer || <em className="text-slate-600">No response recorded</em>}</p>
             </div>
           ))}
         </div>
@@ -13307,7 +14167,7 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
 // ── DirectionsReviewCard ─────────────────────────────────────────────────
 // Structured teacher review for Clear Directions / Checklist items inside
 // Student Detail, with step completion %, Teacher Grade Override, and HTML export.
-const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
+const DirectionsReviewCard = React.memo(({ item, student, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
   const gradeText = useTeacherGradeText();
@@ -13319,7 +14179,7 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
   }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
 
   if (!item || item.type !== 'directions') return null;
-  const audit = _tdAuditDirectionsFallback(item);
+  const audit = _tdAuditDirectionsFallback(item, student);
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
@@ -13337,7 +14197,7 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
     const dirHelpers = typeof window !== 'undefined' ? (window.AlloModules?.DirectionsResult?.DirectionsResultView?.helpers || window.AlloModules?.DirectionsResultView?.helpers) : null;
     const title = item.title || 'Directions Checklist';
     let html = '';
-    if (dirHelpers && typeof dirHelpers.directionsBuildChecklistHtml === 'function') {
+    if (!audit.modern && dirHelpers && typeof dirHelpers.directionsBuildChecklistHtml === 'function') {
       html = dirHelpers.directionsBuildChecklistHtml({
         title,
         bodyText: audit.bodyText,
@@ -13346,7 +14206,13 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Directions: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:780px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.55}h1{font-size:20px;color:#78350f;border-bottom:2px solid #d97706;padding-bottom:8px}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Progress:</strong> ${audit.doneGoals}/${audit.totalGoals} (${audit.completionPct}%)</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<ul>${audit.goals.map(g => `<li>${g.done ? '&#9745;' : '&#9744;'} ${esc(g.label)}</li>`).join('')}</ul></body></html>`;
+      const progress = audit.modern ? esc(audit.summary) : audit.doneGoals + '/' + audit.totalGoals + ' (' + audit.completionPct + '%)';
+      const rows = audit.goals.map(goal => '<li>' + (audit.modern ? '' : goal.done ? '&#9745; ' : '&#9744; ')
+        + esc(goal.label) + (goal.detail ? '<br><small>' + esc(goal.detail) + '</small>' : '') + '</li>').join('');
+      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Directions: ${esc(title)}</title>
+        <style>body{font-family:system-ui,sans-serif;max-width:780px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.55;overflow-wrap:anywhere}h1{font-size:20px;color:#78350f;border-bottom:2px solid #d97706;padding-bottom:8px}li{margin-block:.6em}</style></head>
+        <body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; ${progress}</p>
+        <p style="white-space:pre-wrap" dir="auto">${esc(audit.bodyText)}</p><ul>${rows}</ul></body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -13370,7 +14236,9 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
           <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300">
             Directions Checklist
           </span>
-          {audit.totalGoals > 0 && (
+          {audit.modern ? (
+            <span data-testid="teacher-directions-report" className="rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 text-xs font-bold text-indigo-900">{audit.summary}</span>
+          ) : audit.totalGoals > 0 && (
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300">
               Completed: {audit.doneGoals}/{audit.totalGoals} ({audit.completionPct}%)
             </span>
@@ -13401,9 +14269,9 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-directions-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -13438,13 +14306,23 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
             <button type="submit" data-help-key="review_card_save_grade" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-directions-override-save">{gradeText('save', 'Save Grade')}</button>
             <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
+              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
       )}
 
-      {audit.goals.length > 0 ? (
+      {audit.modern ? <>
+        {audit.bodyText && <p dir="auto" className="whitespace-pre-wrap break-words text-sm text-slate-800">{audit.bodyText}</p>}
+        {!!audit.goals.length && <ul className="space-y-2 text-sm">
+          {audit.goals.map((goal, index) => <li key={index} className="break-words rounded-lg border border-slate-300 bg-white p-3">
+            <p className="font-semibold text-slate-900">{goal.label}</p>
+            {goal.detail && <p className="mt-1 text-xs font-bold text-indigo-800">{goal.detail}</p>}
+            {goal.answer && <p className="mt-2 whitespace-pre-wrap text-slate-800" dir="auto">{goal.answer}</p>}
+          </li>)}
+        </ul>}
+        <p className="text-xs text-slate-600">{tr('dashboard.directions.review_note', 'Self-checks describe what the learner reported. Device activity stays on the original device. Review the explanation separately.')}</p>
+      </> : audit.goals.length > 0 ? (
         <ul className="space-y-1.5 text-xs">
           {audit.goals.map((g) => (
             <li key={g.id} className={`flex items-center gap-2 p-2 rounded-lg border ${g.done ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-white border-slate-200 text-slate-700'}`}>
@@ -13528,16 +14406,16 @@ const StoryForgeReviewCard = React.memo(({ item, studentName, studentId, teacher
         </button>
       </div>
 
-      <div className="text-[11px] font-semibold text-slate-600">
+      <div className="text-xs font-semibold text-slate-600">
         UDL Policy: {audit.udlMechanicsPolicy}
       </div>
 
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-storyforge-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -13633,9 +14511,10 @@ const _tdAggregateClassCrossToolMastery = (students) => {
     const hist = Array.isArray(student.history) ? student.history : [];
     const responses = (student.responses && typeof student.responses === 'object') ? student.responses : {};
     const quizzes = hist.filter(h => h && h.type === 'quiz');
+    const repeated = _tdRepeatedQuizOwners(quizzes, responses);
     let sq = 0, sqn = 0;
     quizzes.forEach(q => {
-      const ev = _tdEvaluateQuizForStudent(q, responses);
+      const ev = _tdEvaluateQuizForStudent(q, responses, repeated);
       if (ev.total > 0 && ev.scorePct !== null) { sq += ev.scorePct; sqn += 1; }
     });
     if (sqn > 0) { quizSum += Math.round(sq / sqn); quizCount += 1; }
@@ -13657,10 +14536,12 @@ const _tdAggregateClassCrossToolMastery = (students) => {
       nbSum += avgNb; nbCount += 1;
     }
     const gls = hist.filter(h => h && ['glossary', 'flashcards'].includes(h.type));
-    const scoredGls = gls.map(g => _tdAuditGlossaryFallback(g, student.responses)).filter(a => a.termCount > 0);
+    const scoredGls = gls.map(g => _tdAuditGlossaryFallback(g, student.responses, gls)).filter(a => a.checkedCount > 0);
     if (scoredGls.length > 0) {
-      const avgGl = Math.round(scoredGls.reduce((acc, a) => acc + a.masteryPct, 0) / scoredGls.length);
-      glSum += avgGl; glCount += 1;
+      const correct = scoredGls.reduce((acc, a) => acc + a.correctCount, 0);
+      const checked = scoredGls.reduce((acc, a) => acc + a.checkedCount, 0);
+      glSum += 100 * correct / checked;
+      glCount += 1;
     }
     const soc = _tdSummarizeSocraticDeliverables(hist, student.socraticChatMeta || student.socraticChatHistory);
     if (soc.avgScore !== null) { socSum += soc.avgScore; socCount += 1; }
@@ -13729,6 +14610,7 @@ const _tdAggregateClassCrossToolMastery = (students) => {
     scaffoldStudentCount: scafCount,
     avgNotebookPct: nbCount > 0 ? Math.round(nbSum / nbCount) : null,
     notebookStudentCount: nbCount,
+    avgGlossaryCheckAccuracyPct: glCount > 0 ? Math.round(glSum / glCount) : null,
     avgGlossaryMasteryPct: glCount > 0 ? Math.round(glSum / glCount) : null,
     glossaryStudentCount: glCount,
     avgSocraticPct: socCount > 0 ? Math.round(socSum / socCount) : null,
@@ -13755,16 +14637,18 @@ const ClassCrossToolInsightsSection = React.memo(({ students, onJumpToNeedsSuppo
   const tiles = [
     { label: 'Quiz Avg', val: summary.avgQuizPct !== null ? `${summary.avgQuizPct}%` : '—', sub: `${summary.quizStudentCount} student${summary.quizStudentCount === 1 ? '' : 's'}`, tone: 'bg-indigo-50 border-indigo-200 text-indigo-900' },
     { label: 'Math Avg', val: summary.avgMathPct !== null ? `${summary.avgMathPct}%` : '—', sub: `${summary.mathStudentCount} student${summary.mathStudentCount === 1 ? '' : 's'}`, tone: 'bg-sky-50 border-sky-200 text-sky-900' },
-    { label: 'Scaffolds', val: summary.avgScaffoldPct !== null ? `${summary.avgScaffoldPct}%` : '—', sub: `${summary.scaffoldStudentCount} student${summary.scaffoldStudentCount === 1 ? '' : 's'}`, tone: 'bg-teal-50 border-teal-200 text-teal-900' },
+    { label: _alloW2DT('teacher.grade_review.writing_progress', 'Writing prompts completed'),
+      val: summary.avgScaffoldPct !== null ? `${summary.avgScaffoldPct}%` : '—',
+      sub: _alloW2DT('teacher.grade_review.writing_files', 'Files with a response · {count}', { count: summary.scaffoldStudentCount }), tone: 'bg-teal-50 border-teal-200 text-teal-900' },
     { label: 'Notebooks', val: summary.avgNotebookPct !== null ? `${summary.avgNotebookPct}%` : '—', sub: `${summary.notebookStudentCount} student${summary.notebookStudentCount === 1 ? '' : 's'}`, tone: 'bg-violet-50 border-violet-200 text-violet-900' },
-    { label: 'On Track', val: `${summary.onTrackCount}/${summary.totalStudents}`, sub: `${summary.flaggedCount} need support`, tone: summary.flaggedCount > 0 ? 'bg-amber-50 border-amber-300 text-amber-950' : 'bg-emerald-50 border-emerald-200 text-emerald-900' },
+    { label: _alloW2DT('teacher.grade_review.no_flags', 'No automatic flags'), val: `${summary.onTrackCount}/${summary.totalStudents}`, sub: `${summary.flaggedCount} need support`, tone: summary.flaggedCount > 0 ? 'bg-amber-50 border-amber-300 text-amber-950' : 'bg-emerald-50 border-emerald-200 text-emerald-900' },
   ];
   return (
     <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-400 space-y-4" data-testid="teacher-class-cross-tool-insights">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider">Cross-Tool Mastery &amp; Support Matrix</h3>
-          <p className="text-xs text-slate-600 mt-0.5">Deterministic averages across Quizzes, Math, Scaffolds, Notebooks, and Support Triage · UDL 0% mechanics penalty.</p>
+          <p className="text-xs text-slate-600 mt-0.5">{_alloW2DT('teacher.grade_review.writing_scope', 'Only prompt sets with a response count toward completion.')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {summary.flaggedCount > 0 && typeof onJumpToNeedsSupport === 'function' && (
@@ -13794,7 +14678,7 @@ const ClassCrossToolInsightsSection = React.memo(({ students, onJumpToNeedsSuppo
           <div key={tile.label} className={`p-3.5 rounded-xl border text-center ${tile.tone}`}>
             <div className="text-2xl font-black">{tile.val}</div>
             <div className="text-xs font-bold uppercase tracking-wider mt-0.5">{tile.label}</div>
-            <div className="text-[11px] opacity-80 mt-0.5">{tile.sub}</div>
+            <div className="text-xs opacity-80 mt-0.5">{tile.sub}</div>
           </div>
         ))}
       </div>
@@ -14019,9 +14903,9 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-persona-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -14067,12 +14951,12 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-bold text-teal-900">Response as {entry.speaker || 'Figure'}</span>
                 {entry.evidenceFound && (
-                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-emerald-800">✓ Verified in source</span>
+                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-bold text-emerald-800">✓ Verified in source</span>
                 )}
               </div>
               {entry.question && <p className="text-slate-600"><strong>Prompt:</strong> {entry.question}</p>}
               {entry.answer && <p className="text-slate-800 whitespace-pre-wrap leading-relaxed">{entry.answer}</p>}
-              {entry.evidence && <blockquote className="border-l-2 border-teal-400 pl-2.5 italic text-slate-700">“{entry.evidence}”</blockquote>}
+              {entry.evidence && <blockquote className="border-s-2 border-teal-400 ps-2.5 italic text-slate-700">“{entry.evidence}”</blockquote>}
             </div>
           ))}
           {roleSwap.selfCheck && (
@@ -14134,7 +15018,7 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
           {evCheck && Array.isArray(evCheck.matchedSourceQuotes) && evCheck.matchedSourceQuotes.length > 0 && (
             <div className="p-3 rounded-lg bg-teal-50/70 border border-teal-200 text-xs text-teal-950">
               <strong className="uppercase tracking-wider text-teal-800 block mb-1">Verified Lesson Quotes Cited</strong>
-              <ul className="list-disc pl-4 space-y-1">
+              <ul className="list-disc ps-4 space-y-1">
                 {evCheck.matchedSourceQuotes.map((q, i) => <li key={i}>“{q}”</li>)}
               </ul>
             </div>
@@ -14148,7 +15032,7 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
           )}
           {rubric?.nextStep && (
             <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-950">
-              <strong className="uppercase tracking-wider text-amber-800 mr-1">Recommended Next Step:</strong>
+              <strong className="uppercase tracking-wider text-amber-800 me-1">Recommended Next Step:</strong>
               <span>{rubric.nextStep}</span>
             </div>
           )}
@@ -14248,7 +15132,7 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs font-bold bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full border border-purple-200">{rigorLabel}</span>
           {convLabel && (
-            <span className="text-xs font-semibold bg-amber-50 text-amber-800 px-2.5 py-0.5 rounded-full border border-amber-200">{convLabel}</span>
+            <span className="text-xs font-semibold bg-amber-50 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-200">{convLabel}</span>
           )}
           {portfolio.gradeLabel && (
             <span className="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200">{portfolio.gradeLabel}</span>
@@ -14300,9 +15184,9 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-adv-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -14344,45 +15228,45 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
       {portfolio.hasRubricData ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           <div className="p-3 rounded-lg bg-indigo-50 border border-indigo-200">
-            <div className="text-[11px] font-bold uppercase text-indigo-700">AI Rubric Avg</div>
+            <div className="text-xs font-bold uppercase text-indigo-700">AI Rubric Avg</div>
             <div className="text-xl font-black text-indigo-900">{portfolio.avgOverallScore.toFixed(2)}<span className="text-xs font-semibold text-indigo-700"> / 4</span></div>
-            <div className="text-[11px] text-indigo-700">{portfolio.ratedTurnCount} graded turn{portfolio.ratedTurnCount === 1 ? '' : 's'}</div>
+            <div className="text-xs text-indigo-700">{portfolio.ratedTurnCount} graded turn{portfolio.ratedTurnCount === 1 ? '' : 's'}</div>
           </div>
           {(portfolio.criterionAverages || []).map((c) => (
             <div key={c.id} className="p-3 rounded-lg bg-white border border-slate-200">
-              <div className="text-[11px] font-bold text-slate-600 leading-tight">{c.name}{c.coachingOnly ? ' (Coaching)' : ''}</div>
-              <div className="text-lg font-black text-slate-800 mt-0.5">{c.average.toFixed(1)}<span className="text-xs font-semibold text-slate-500"> / 4</span></div>
+              <div className="text-xs font-bold text-slate-600 leading-tight">{c.name}{c.coachingOnly ? ' (Coaching)' : ''}</div>
+              <div className="text-lg font-black text-slate-800 mt-0.5">{c.average.toFixed(1)}<span className="text-xs font-semibold text-slate-600"> / 4</span></div>
             </div>
           ))}
           <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
-            <div className="text-[11px] font-bold uppercase text-emerald-700">Revisions</div>
+            <div className="text-xs font-bold uppercase text-emerald-700">Revisions</div>
             <div className="text-lg font-black text-emerald-900">{portfolio.improvedOnRevisionCount} / {portfolio.revisedCount}</div>
-            <div className="text-[11px] text-emerald-700">improved drafts</div>
+            <div className="text-xs text-emerald-700">improved drafts</div>
           </div>
           {portfolio.choiceEvaluatedCount > 0 && (
             <div className="p-3 rounded-lg bg-sky-50 border border-sky-200" data-testid="teacher-adv-choice-accuracy-tile">
-              <div className="text-[11px] font-bold uppercase text-sky-700">Optimal Choices</div>
+              <div className="text-xs font-bold uppercase text-sky-700">Optimal Choices</div>
               <div className="text-lg font-black text-sky-900">{portfolio.choiceOptimalCount} / {portfolio.choiceEvaluatedCount}</div>
-              <div className="text-[11px] text-sky-700">evaluated decisions</div>
+              <div className="text-xs text-sky-700">evaluated decisions</div>
             </div>
           )}
         </div>
       ) : portfolio.choiceEvaluatedCount > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           <div className="p-3 rounded-lg bg-sky-50 border border-sky-200" data-testid="teacher-adv-choice-accuracy-tile">
-            <div className="text-[11px] font-bold uppercase text-sky-700">Optimal Choices</div>
+            <div className="text-xs font-bold uppercase text-sky-700">Optimal Choices</div>
             <div className="text-xl font-black text-sky-900">{portfolio.choiceOptimalCount} / {portfolio.choiceEvaluatedCount}</div>
-            <div className="text-[11px] text-sky-700">{Math.round((portfolio.choiceOptimalCount / portfolio.choiceEvaluatedCount) * 100)}% evidence-optimal</div>
+            <div className="text-xs text-sky-700">{Math.round((portfolio.choiceOptimalCount / portfolio.choiceEvaluatedCount) * 100)}% evidence-optimal</div>
           </div>
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="text-[11px] font-bold uppercase text-slate-600">Decisions Recorded</div>
+            <div className="text-xs font-bold uppercase text-slate-600">Decisions Recorded</div>
             <div className="text-xl font-black text-slate-800">{portfolio.totalTurnCount}</div>
-            <div className="text-[11px] text-slate-600">Story Level {portfolio.level}</div>
+            <div className="text-xs text-slate-600">Story Level {portfolio.level}</div>
           </div>
           <div className={`p-3 rounded-lg border ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'}`}>
-            <div className={`text-[11px] font-bold uppercase ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>Misconception Traps</div>
+            <div className={`text-xs font-bold uppercase ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>Misconception Traps</div>
             <div className={`text-xl font-black ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'text-rose-900' : 'text-emerald-900'}`}>{portfolio.choiceMisconceptionCount || 0}</div>
-            <div className={`text-[11px] ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>distractors triggered</div>
+            <div className={`text-xs ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>distractors triggered</div>
           </div>
         </div>
       ) : (
@@ -14455,30 +15339,30 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
                   data-help-key="review_card_turn_evidence"
                   onClick={() => toggleTurn(turn.turnNumber)}
                   aria-expanded={isOpen}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 flex flex-wrap items-center justify-between gap-2 text-left transition-colors motion-reduce:transition-none"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 flex flex-wrap items-center justify-between gap-2 text-start transition-colors motion-reduce:transition-none"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-black text-slate-800">Turn {turn.turnNumber}</span>
                     {turn.writingTask?.archetypeLabel && (
-                      <span className="text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200 px-2 py-0.5 rounded-full">{turn.writingTask.archetypeLabel}</span>
+                      <span className="text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200 px-2 py-0.5 rounded-full">{turn.writingTask.archetypeLabel}</span>
                     )}
                     {turn.drafts.length >= 2 && (
-                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${turn.improvedOnRevision ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'}`}>
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${turn.improvedOnRevision ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                         {turn.drafts.length} drafts{turn.improvedOnRevision ? ' · Improved' : ''}
                       </span>
                     )}
                     {r && (r.verbatimCopyWarning || (Array.isArray(r.capsApplied) && r.capsApplied.includes('verbatim_copy_cap'))) && (
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid={`teacher-adv-turn-verbatim-${turn.turnNumber}`}>
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid={`teacher-adv-turn-verbatim-${turn.turnNumber}`}>
                         ⚠️ Verbatim
                       </span>
                     )}
                     {r && Array.isArray(r.capsApplied) && r.capsApplied.includes('scene_echo_cap') && (
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid={`teacher-adv-turn-scene-echo-${turn.turnNumber}`}>
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid={`teacher-adv-turn-scene-echo-${turn.turnNumber}`}>
                         ⚠️ Scene echo
                       </span>
                     )}
                     {r && Array.isArray(r.invalidCitations) && r.invalidCitations.length > 0 && (
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" data-testid={`teacher-adv-turn-badcite-${turn.turnNumber}`}>
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" data-testid={`teacher-adv-turn-badcite-${turn.turnNumber}`}>
                         ⚠️ Bad ¶ ({r.invalidCitations.map(n => '¶' + n).join(', ')})
                       </span>
                     )}
@@ -14493,26 +15377,26 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
                         {ce.tierLabel || ce.tier}{ce.readingAnchor ? ` · ${ce.readingAnchor}` : ''}
                       </span>
                     ) : null}
-                    <span className="text-xs text-slate-500 font-bold">{isOpen ? '▾' : '▸'}</span>
+                    <span className="text-xs text-slate-600 font-bold">{isOpen ? '▾' : '▸'}</span>
                   </div>
                 </button>
                 {isOpen && (
                   <div className="p-3.5 space-y-3 text-xs border-t border-slate-200">
                     {turn.writingTask?.prompt && (
-                      <div className="p-2.5 rounded-md bg-indigo-50/70 border-l-4 border-indigo-500 text-slate-800">
-                        <div className="font-bold text-indigo-900 uppercase text-[11px] mb-0.5">Assigned Writing Task</div>
+                      <div className="p-2.5 rounded-md bg-indigo-50/70 border-s-4 border-indigo-500 text-slate-800">
+                        <div className="font-bold text-indigo-900 uppercase text-xs mb-0.5">Assigned Writing Task</div>
                         <div>{turn.writingTask.prompt}</div>
                       </div>
                     )}
                     <div className="p-2.5 rounded-md bg-slate-50 border border-slate-200 text-slate-900 whitespace-pre-wrap">
-                      <div className="font-bold text-slate-600 uppercase text-[11px] mb-1">Student Response ({studentName || 'Student'})</div>
-                      {turn.responseText || <span className="italic text-slate-500">No text captured.</span>}
+                      <div className="font-bold text-slate-600 uppercase text-xs mb-1">Student Response ({studentName || 'Student'})</div>
+                      {turn.responseText || <span className="italic text-slate-600">No text captured.</span>}
                     </div>
                     {ce && (ce.rationale || turn.optionalRationaleText) && (
                       <div className="p-2.5 rounded-md bg-sky-50 border border-sky-200 text-sky-950 space-y-1">
-                        <div className="font-bold text-sky-900 uppercase text-[11px]">Decision Diagnosis{ce.readingAnchor ? ` (${ce.readingAnchor})` : ''}</div>
+                        <div className="font-bold text-sky-900 uppercase text-xs">Decision Diagnosis{ce.readingAnchor ? ` (${ce.readingAnchor})` : ''}</div>
                         {ce.rationale && <div>{ce.rationale}</div>}
-                        {turn.optionalRationaleText && <div className="border-l-2 border-sky-400 pl-2 text-slate-700"><strong>Student Rationale:</strong> {turn.optionalRationaleText}</div>}
+                        {turn.optionalRationaleText && <div className="border-s-2 border-sky-400 ps-2 text-slate-700"><strong>Student Rationale:</strong> {turn.optionalRationaleText}</div>}
                       </div>
                     )}
                     {turn.drafts.length >= 2 && (
@@ -14520,7 +15404,7 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
                         <summary className="cursor-pointer font-bold text-indigo-700">Compare Drafts ({turn.drafts.length} attempts)</summary>
                         <div className="mt-2 space-y-2">
                           {turn.drafts.map((dr, dIdx) => (
-                            <div key={dIdx} className="p-2 bg-white rounded border-l-4 border-slate-400">
+                            <div key={dIdx} className="p-2 bg-white rounded border-s-4 border-slate-400">
                               <div className="font-bold text-slate-700">
                                 Draft {dIdx + 1}{dr.weightedScore ? ` · AI Est ${Number(dr.weightedScore).toFixed(2)}/4` : ''}
                               </div>
@@ -14545,7 +15429,7 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
                     )}
                     {turn.evidenceChecks && turn.evidenceChecks.length > 0 && (
                       <div>
-                        <div className="font-bold text-slate-700 uppercase text-[11px] mb-1">Source Evidence Verification</div>
+                        <div className="font-bold text-slate-700 uppercase text-xs mb-1">Source Evidence Verification</div>
                         <ul className="space-y-1">
                           {turn.evidenceChecks.map((ec, eIdx) => {
                             const tone = ec.status === 'accurate' ? 'bg-emerald-100 text-emerald-800'
@@ -14553,7 +15437,7 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
                               : 'bg-rose-100 text-rose-800';
                             return (
                               <li key={eIdx} className="flex items-start gap-1.5">
-                                <span className={`px-1.5 py-0.5 rounded font-bold uppercase text-[10px] shrink-0 ${tone}`}>
+                                <span className={`px-1.5 py-0.5 rounded font-bold uppercase text-xs shrink-0 ${tone}`}>
                                   {String(ec.status || '').replace(/_/g, ' ')}{ec.paragraphRef ? ` ${ec.paragraphRef}` : ''}
                                 </span>
                                 <span className="text-slate-700">
@@ -14567,8 +15451,8 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
                     )}
                     {r && Array.isArray(r.grammarIssues) && r.grammarIssues.length > 0 && (
                       <div className="p-2 rounded bg-amber-50/70 border border-amber-200">
-                        <div className="font-bold text-amber-900 uppercase text-[11px] mb-1">Grammar &amp; Conventions Notes</div>
-                        <ul className="list-disc pl-4 space-y-0.5 text-amber-950">
+                        <div className="font-bold text-amber-900 uppercase text-xs mb-1">Grammar &amp; Conventions Notes</div>
+                        <ul className="list-disc ps-4 space-y-0.5 text-amber-950">
                           {r.grammarIssues.map((g, gIdx) => (
                             <li key={gIdx}><strong>{g.issue}</strong>{g.hint ? ` — ${g.hint}` : ''}</li>
                           ))}
@@ -14650,7 +15534,7 @@ const ClassAdventureWritingSection = React.memo(({ adventureWriting, analytics, 
           <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
             <div className="text-3xl font-black text-emerald-800">{aw.revisionImprovementRate !== null ? `${aw.revisionImprovementRate}%` : '—'}</div>
             <div className="text-xs font-bold uppercase text-emerald-700 mt-1">Revisions Improved</div>
-            <div className="text-[11px] text-emerald-700 mt-0.5">{aw.totalImproved} of {aw.totalRevisions} drafts</div>
+            <div className="text-xs text-emerald-700 mt-0.5">{aw.totalImproved} of {aw.totalRevisions} drafts</div>
           </div>
           <div className={`p-4 rounded-xl border text-center ${aw.misreadStudentCount > 0 ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'}`}>
             <div className={`text-3xl font-black ${aw.misreadStudentCount > 0 ? 'text-rose-800' : 'text-slate-700'}`}>{aw.misreadStudentCount}</div>
@@ -14661,7 +15545,7 @@ const ClassAdventureWritingSection = React.memo(({ adventureWriting, analytics, 
           <div className="p-4 rounded-xl bg-sky-50 border border-sky-200 text-center" data-testid="teacher-class-choice-accuracy">
             <div className="text-3xl font-black text-sky-800">{aw.choiceOptimalRate}%</div>
             <div className="text-xs font-bold uppercase text-sky-700 mt-1">Optimal Choices</div>
-            <div className="text-[11px] text-sky-700 mt-0.5">{aw.totalChoicesOptimal} of {aw.totalChoicesEvaluated} decisions</div>
+            <div className="text-xs text-sky-700 mt-0.5">{aw.totalChoicesOptimal} of {aw.totalChoicesEvaluated} decisions</div>
           </div>
         )}
       </div>
@@ -14913,7 +15797,7 @@ Return ONLY JSON:
         </div>}
       </div>
       {agg.feedbackRequests > 0 && (
-        <div className="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-md p-3 mb-4 text-sm">
+        <div data-td-rounded-e="md" className="bg-emerald-50 border-s-4 border-emerald-400 rounded-e-md p-3 mb-4 text-sm">
           <span className="font-bold text-emerald-800">💬 {agg.feedbackRequests} {_alloW2DT("teacher.ui.ai_feedback_request", "AI-feedback request")}{agg.feedbackRequests === 1 ? '' : 's'}</span>
           <span className="text-emerald-700"> {_alloW2DT("teacher.ui.across_the_class_a_useful_proxy", "across the class. A useful proxy for metacognitive engagement (students who request feedback are practicing self-assessment).")}</span>
         </div>
@@ -14956,7 +15840,7 @@ Return ONLY JSON:
             </div>
           )}
           {Array.isArray(insights.patterns) && insights.patterns.map((p, i) => (
-            <div key={i} className="bg-white border-l-4 border-violet-400 rounded-r-md p-3">
+            <div key={i} data-td-rounded-e="md" className="bg-white border-s-4 border-violet-400 rounded-e-md p-3">
               <div className="text-sm font-black text-violet-800 mb-1">{p.title}</div>
               <div className="text-sm text-slate-700 leading-relaxed mb-2">{p.observation}</div>
               <div className="text-xs bg-violet-50 border border-violet-200 rounded p-2 text-violet-900">
@@ -14977,24 +15861,42 @@ Return ONLY JSON:
 });
 
 // @section LEARNER_PROGRESS — Student learning journey view
+const _tdProgressRecord = row => !!row && typeof row === 'object' && !Array.isArray(row);
+const _tdProgressRows = list => !Array.isArray(list) ? [] : list.every(_tdProgressRecord) ? list : list.filter(_tdProgressRecord);
+const _tdGradedWord = h => h.practiceOnly !== true && h.activity !== 'letter_tracing' &&
+    (typeof h.correct === 'boolean' || typeof h.isCorrect === 'boolean');
+const _tdWordCorrect = row => typeof row.correct === 'boolean' ? row.correct : row.isCorrect;
+
+// The assessment center uses the same order of evidence in _acWsRowFirstTry.
+// A saved outcome alone tells us nothing about the number of tries.
+const _tdWordFirstTry = row => {
+    const pickedWrong = Array.isArray(row.wrong) && row.wrong.length > 0;
+    const first = typeof row.firstTry === 'boolean' ? row.firstTry
+        : Array.isArray(row.wrong) ? !pickedWrong
+        : Number.isFinite(row.attempts) ? row.attempts <= 1 : null;
+    return first === null ? null : _tdWordCorrect(row) && first && !pickedWrong;
+};
+
 const LearnerProgressView = React.memo(({
     globalPoints = 0, globalLevel = 1, globalProgress = 0, currentLevelXP = 0, globalXPNext = 100,
-    history = [], wordSoundsHistory = [], phonemeMastery = {},
+    history = [], studentResponses = {}, wordSoundsHistory = [], phonemeMastery = {},
     studentProgressLog = [], pointHistory = [], wordSoundsBadges = {},
     gameCompletions = [], fluencyAssessments = [], labelChallengeResults = [],
     wordSoundsScore = { streak: 0 },
     isParentMode = false, isIndependentMode = false, isTeacherMode = false, t, onClose,
     rosterKey, setRosterKey, onShareWithTeacher
 }) => { if (typeof t === 'function') _alloW2DTFn = t;
-    // gameCompletions has two shapes in the wild: this view expects the flat
-    // array, but per-student session docs store an OBJECT keyed by game type
-    // (e.g. { conceptSortAttempt: [...] }). A caller passing the object shape
-    // crashed the whole view ("gameCompletions?.filter is not a function"
-    // fatal via ErrorBoundary, field report 2026-08-11). Normalize here:
-    // arrays pass through, object shapes flatten to their entries.
-    gameCompletions = Array.isArray(gameCompletions)
-        ? gameCompletions
-        : Object.values(gameCompletions || {}).flat().filter((g) => g && typeof g === 'object');
+    // A partial project can contain null rows. Ignore them in this report
+    // without modifying the saved project or counting them as practice.
+    history = _tdProgressRows(history);
+    wordSoundsHistory = _tdProgressRows(wordSoundsHistory);
+    pointHistory = _tdProgressRows(pointHistory);
+    studentProgressLog = _tdProgressRows(studentProgressLog);
+    // Per-student session documents may group game attempts by game type.
+    gameCompletions = _tdProgressRows(Array.isArray(gameCompletions)
+        ? gameCompletions : Object.values(gameCompletions || {}).flat());
+    const soundRecords = useMemo(() => Object.entries(phonemeMastery || {})
+        .filter(([, value]) => _tdProgressRecord(value)), [phonemeMastery]);
     const [showDiagnostics, setShowDiagnostics] = useState(() => isIndependentMode);
     const [selectedChild, setSelectedChild] = useState(null);
     const [sessionLimit, setSessionLimit] = useState(10);
@@ -15030,44 +15932,46 @@ const LearnerProgressView = React.memo(({
         return independentAttempts >= 5 && Number.isFinite(independentAccuracy) && independentAccuracy >= 80;
     };
     const stats = useMemo(() => {
-        const quizzes = history.filter(h => h.type === 'quiz');
+        const quizzes = history.filter(h => {
+            if (h?.type !== 'quiz') return false;
+            const id = window.AlloArtifactIdentity?.getArtifactResponseId?.(h) ?? h.id;
+            return _tdQuizCompleted({ ...h, id }, studentResponses);
+        });
         // Word Sounds writes two kinds of row. Graded rows are items the child
         // could get wrong. practiceOnly rows come from coach-until-right
         // activities (Letter Trace) that never mark an answer wrong, so they
         // are always correct:true — pooling them turns the accuracy bar into a
         // measure of how much tracing the child did. wsTotal stays the full
-        // count because "Words Practiced" is a volume, not a score. (The
+        // item count for practice volume, including repeats. (The
         // activity test covers rows saved before the flag existed.)
-        const wsGraded = wordSoundsHistory.filter(
-            h => h && h.practiceOnly !== true && h.activity !== 'letter_tracing'
-        );
-        const wsCorrect = wsGraded.filter(h => h.correct).length;
-        const wsGradedTotal = wsGraded.length;
-        const wsTotal = wordSoundsHistory.length;
-        const wsAccuracy = wsGradedTotal > 0 ? Math.round((wsCorrect / wsGradedTotal) * 100) : 0;
-        // Right on the second try is not the same as right first time, and the
-        // difference is the whole signal when deciding whether a skill is
-        // secure. `attempts` is 1 on a first presentation. Rows saved before
-        // that field existed default to 1, i.e. they read as first-try — which
-        // is exactly how they were recorded.
-        const wsFirstTryCorrect = wsGraded.filter(h => h.correct && (h.attempts || 1) === 1).length;
-        const wsFirstTryAccuracy = wsGradedTotal > 0 ? Math.round((wsFirstTryCorrect / wsGradedTotal) * 100) : 0;
-        const wsHasPracticeOnly = wsTotal > wsGradedTotal;
-        const masteredPhonemes = Object.entries(phonemeMastery).filter(([_, v]) => isPhonemeMastered(v));
-        const practicingPhonemes = Object.entries(phonemeMastery).filter(([_, v]) => (v.total || 0) > 0 && !isPhonemeMastered(v));
+        const wsGraded = wordSoundsHistory.filter(_tdGradedWord);
+        const savedScore = !wordSoundsHistory.length && Number.isInteger(wordSoundsScore?.total) &&
+            wordSoundsScore.total > 0 && Number.isInteger(wordSoundsScore.correct) &&
+            wordSoundsScore.correct >= 0 && wordSoundsScore.correct <= wordSoundsScore.total;
+        const wsCorrect = savedScore ? wordSoundsScore.correct : wsGraded.filter(_tdWordCorrect).length;
+        const wsGradedTotal = savedScore ? wordSoundsScore.total : wsGraded.length;
+        const wsTotal = wordSoundsHistory.length || wsGradedTotal;
+        const wsAccuracy = wsGradedTotal > 0 ? Math.round((wsCorrect / wsGradedTotal) * 100) : null;
+        const firstTries = wsGraded.map(_tdWordFirstTry).filter(result => result !== null);
+        const wsFirstTryTotal = firstTries.length;
+        const wsFirstTryCorrect = firstTries.filter(Boolean).length;
+        const wsFirstTryAccuracy = wsFirstTryTotal ? Math.round(wsFirstTryCorrect / wsFirstTryTotal * 100) : null;
+        const wsHasPracticeOnly = wordSoundsHistory.some(row => row.practiceOnly === true || row.activity === 'letter_tracing');
+        const masteredPhonemes = soundRecords.filter(([_, v]) => isPhonemeMastered(v));
+        const practicingPhonemes = soundRecords.filter(([_, v]) => (v.total || 0) > 0 && !isPhonemeMastered(v));
         const STUDIO_BREAKDOWN_DEFS = [
             { types: ['note-taking', 'guided-notes', 'anchor-chart'], label: _alloW2DT("teacher.ui.notebooks", "Notebooks"), icon: '📓', color: 'bg-violet-50 text-violet-800' },
             { types: ['sentence-frames'], label: _alloW2DT("teacher.ui.scaffolds", "Scaffolds"), icon: '✍️', color: 'bg-teal-50 text-teal-800' },
             { types: ['math'], label: _alloW2DT("teacher.ui.steam_lab", "STEAM Lab"), icon: '🧪', color: 'bg-emerald-50 text-emerald-800' },
             { types: ['dbq'], label: 'DBQs', icon: '⚖️', color: 'bg-rose-50 text-rose-800' },
             { types: ['adventure'], label: _alloW2DT("teacher.ui.adventures", "Adventures"), icon: '🗺️', color: 'bg-indigo-50 text-indigo-800' },
-            { types: ['storyforge-submission'], label: 'Story Forge', icon: '📖', color: 'bg-amber-50 text-amber-800' },
+            { types: ['storyforge-submission'], label: 'Story Forge', icon: '📖', color: 'bg-amber-50 text-amber-900' },
             { types: ['applied-challenge'], label: 'Applied Lab', icon: '🛠️', color: 'bg-cyan-50 text-cyan-800' },
             { types: ['memory-aid'], label: 'Memory Aids', icon: '🧠', color: 'bg-fuchsia-50 text-fuchsia-800' },
             { types: ['concept-sort', 'timeline'], label: 'Sorts & Timelines', icon: '🃏', color: 'bg-pink-50 text-pink-800' },
             { types: ['glossary', 'flashcards'], label: _alloW2DT("teacher.ui.glossaries", "Glossaries"), icon: '📚', color: 'bg-sky-50 text-sky-800' },
             { types: ['simplified'], label: 'Readings', icon: '📄', color: 'bg-slate-100 text-slate-800' },
-            { types: ['outline', 'brainstorm'], label: 'Organizers', icon: '💡', color: 'bg-amber-50 text-amber-800' },
+            { types: ['outline', 'brainstorm'], label: 'Organizers', icon: '💡', color: 'bg-amber-50 text-amber-900' },
             { types: ['socratic-checkin', 'persona-reflection', 'persona-summary'], label: 'Inquiry', icon: '🎭', color: 'bg-teal-50 text-teal-800' },
         ];
         const studioBreakdown = STUDIO_BREAKDOWN_DEFS
@@ -15081,7 +15985,7 @@ const LearnerProgressView = React.memo(({
         return {
             quizCount: quizzes.length,
             wsAccuracy, wsCorrect, wsTotal, wsGradedTotal,
-            wsFirstTryAccuracy, wsFirstTryCorrect, wsHasPracticeOnly,
+            wsFirstTryAccuracy, wsFirstTryCorrect, wsFirstTryTotal, wsHasPracticeOnly,
             masteredPhonemes, practicingPhonemes,
             studioBreakdown,
             totalActivities,
@@ -15091,7 +15995,7 @@ const LearnerProgressView = React.memo(({
             sessionCount: studentProgressLog.length,
             trend
         };
-    }, [history, wordSoundsHistory, phonemeMastery, gameCompletions, fluencyAssessments, labelChallengeResults, studentProgressLog]);
+    }, [history, studentResponses, wordSoundsHistory, wordSoundsScore, soundRecords, gameCompletions, fluencyAssessments, labelChallengeResults, studentProgressLog]);
     const heading = isParentMode
         ? progressText('parent_mode.dashboard_title', 'Family Dashboard')
         : progressText('learner.my_learning_journey', 'My Learning Journey');
@@ -15164,7 +16068,7 @@ const LearnerProgressView = React.memo(({
                                 <span className="min-w-0 break-words">{child.name}</span>
                                 {child.sessions.length > 0 && (
                                     <span className="text-xs bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-full font-mono">
-                                        {child.sessions.length} {progressText('learner.sessions', 'Sessions')}
+                                        {progressText('learner.sessions', 'Sessions')} ({child.sessions.length})
                                     </span>
                                 )}
                             </button>
@@ -15230,7 +16134,7 @@ const LearnerProgressView = React.memo(({
                                 <div className="flex items-center gap-1">
                                     <span className="text-lg">🔥</span>
                                     <div>
-                                        <div className="text-sm font-black text-orange-600">{wordSoundsScore.streak} {_alloW2DT("teacher.ui.streak", "Streak")}</div>
+                                        <div className="text-sm font-black text-orange-800">{wordSoundsScore.streak} {_alloW2DT("teacher.ui.streak", "Streak")}</div>
                                         <div className="text-xs text-orange-700 font-bold uppercase">{progressText('learner.current_run', 'Current Run')}</div>
                                     </div>
                                 </div>
@@ -15248,11 +16152,11 @@ const LearnerProgressView = React.memo(({
                                     else break;
                                 }
                                 return dayStreak >= 2 ? (
-                                    <div className="flex items-center gap-1 ml-auto">
+                                    <div className="flex items-center gap-1 ms-auto">
                                         <span className="text-lg">📅</span>
                                         <div>
-                                            <div className="text-sm font-black text-red-600">{dayStreak} {_alloW2DT("teacher.ui.days", "Days")}</div>
-                                            <div className="text-xs text-red-600 font-bold uppercase">{progressText('learner.daily_streak', 'Daily Streak')}</div>
+                                            <div className="text-sm font-black text-red-700">{dayStreak} {_alloW2DT("teacher.ui.days", "Days")}</div>
+                                            <div className="text-xs text-red-700 font-bold uppercase">{progressText('learner.daily_streak', 'Daily Streak')}</div>
                                         </div>
                                     </div>
                                 ) : null;
@@ -15280,7 +16184,7 @@ const LearnerProgressView = React.memo(({
                     <div className="grid grid-cols-2 gap-2" data-testid="learner-progress-activity-breakdown">
                         {[
                             { label: _alloW2DT("teacher.ui.quizzes", "Quizzes"), value: stats.quizCount, icon: '📝', color: 'bg-blue-50 text-blue-800' },
-                            { label: _alloW2DT("teacher.ui.words_practiced", "Words Practiced"), value: stats.wsTotal, icon: '🔤', color: 'bg-purple-50 text-purple-800' },
+                            { label: _alloW2DT("word_sounds.session_items_practiced", "Items practiced"), value: stats.wsTotal, icon: '🔤', color: 'bg-purple-50 text-purple-800' },
                             { label: _alloW2DT("teacher.ui.games", "Games"), value: stats.gamesPlayed, icon: '🎮', color: 'bg-green-50 text-green-800' },
                             { label: _alloW2DT("teacher.ui.fluency_tests", "Fluency Tests"), value: stats.fluencyTests, icon: '⏱️', color: 'bg-orange-50 text-orange-800' },
                             ...stats.studioBreakdown.slice(0, 6),
@@ -15295,7 +16199,7 @@ const LearnerProgressView = React.memo(({
                 <div className="bg-white rounded-2xl border border-slate-400 shadow-sm p-5 hover:shadow-md transition-shadow motion-reduce:transition-none" data-help-key="learner_progress_skills_chart">
                     <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                         <Target size={14} /> {_alloW2DT("teacher.ui.skills_progress", "Skills Progress")}</h3>
-                    {stats.wsTotal === 0 && Object.keys(phonemeMastery).length === 0 ? (
+                    {stats.wsTotal === 0 && soundRecords.length === 0 ? (
                         <div className="text-center py-6 text-slate-600 italic text-sm">
                             <BookOpen size={32} className="mx-auto mb-2 opacity-40" />{_alloW2DT("teacher.ui.start_practicing_to_see_your_skills", "Start practicing to see your skills grow!")}</div>
                     ) : (
@@ -15317,12 +16221,12 @@ const LearnerProgressView = React.memo(({
                                     {/* First-try accuracy sits under the overall bar rather than
                                         replacing it: the gap between the two is the signal about
                                         whether a skill is secure or still propped up by retries. */}
-                                    <div className="flex justify-between items-center mt-1.5">
+                                    {stats.wsFirstTryTotal > 0 && <div className="flex justify-between items-center mt-1.5">
                                         <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">{progressText('learner.ws_first_try_accuracy', 'Right First Try')}</span>
                                         <span className="text-xs font-black text-slate-700">
-                                            {stats.wsFirstTryAccuracy}% <span className="font-bold text-slate-600">({stats.wsFirstTryCorrect}/{stats.wsGradedTotal})</span>
+                                            {stats.wsFirstTryAccuracy}% <span className="font-bold text-slate-600">({stats.wsFirstTryCorrect}/{stats.wsFirstTryTotal})</span>
                                         </span>
-                                    </div>
+                                    </div>}
                                     {stats.wsHasPracticeOnly && (
                                         <div className="text-xs text-slate-600 mt-1 leading-snug">
                                             {progressText('learner.ws_practice_only_note', 'Letter tracing practice rows are counted in volume, not graded accuracy.')}
@@ -15336,7 +16240,7 @@ const LearnerProgressView = React.memo(({
                                         ✨ {stats.masteredPhonemes.length} {_alloW2DT("teacher.ui.sounds_mastered", "Sounds Mastered")}</div>
                                     <div className="flex flex-wrap gap-1">
                                         {stats.masteredPhonemes.slice(0, 12).map(([phoneme]) => (
-                                            <span key={phoneme} className="px-2 py-0.5 bg-green-50 text-green-700 text-xs font-bold rounded-full border border-green-200">
+                                            <span key={phoneme} className="px-2 py-0.5 bg-green-50 text-green-900 text-xs font-bold rounded-full border border-green-200">
                                                 /{phoneme}/
                                             </span>
                                         ))}
@@ -15356,7 +16260,7 @@ const LearnerProgressView = React.memo(({
                                             const accNum = Number(data?.accuracy);
                                             const safeAcc = Number.isFinite(accNum) ? Math.max(0, Math.min(100, Math.round(accNum))) : 0;
                                             return (
-                                                <span key={phoneme} className="px-2 py-0.5 bg-amber-50 text-amber-700 text-xs font-bold rounded-full border border-amber-200" title={typeof t === 'function' ? t('dashboard.phoneme_accuracy_title', { percent: safeAcc }) : `${safeAcc}% accuracy`}>
+                                                <span key={phoneme} className="px-2 py-0.5 bg-amber-50 text-amber-900 text-xs font-bold rounded-full border border-amber-200" title={typeof t === 'function' ? t('dashboard.phoneme_accuracy_title', { percent: safeAcc }) : `${safeAcc}% accuracy`}>
                                                     /{phoneme}/ <span className="opacity-60">{safeAcc}%</span>
                                                 </span>
                                             );
@@ -15374,7 +16278,7 @@ const LearnerProgressView = React.memo(({
                         const milestones = [
                             { name: 'First Steps', earned: globalPoints >= 10, icon: '👣', desc: _alloW2DT("teacher.ui.earned_your_first_xp", "Earned your first XP") },
                             { name: 'Quiz Whiz', earned: stats.quizCount >= 3, icon: '🧠', desc: _alloW2DT("teacher.ui.completed_3_quizzes", "Completed 3 quizzes") },
-                            { name: 'Word Explorer', earned: stats.wsTotal >= 20, icon: '🔍', desc: _alloW2DT("teacher.ui.practiced_20_words", "Practiced 20 words") },
+                            { name: 'Word Explorer', earned: stats.wsTotal >= 20, icon: '🔍', desc: _alloW2DT("word_sounds.session_items_badge", "Practiced 20 items") },
                             { name: 'Game Champion', earned: stats.gamesPlayed >= 5, icon: '🏆', desc: _alloW2DT("teacher.ui.played_5_games", "Played 5 games") },
                             { name: 'Level Up!', earned: globalLevel >= 2, icon: '⭐', desc: _alloW2DT("teacher.ui.reached_level_2", "Reached Level 2") },
                             { name: 'Super Scholar', earned: globalLevel >= 5, icon: '🌟', desc: _alloW2DT("teacher.ui.reached_level_5", "Reached Level 5") },
@@ -15420,7 +16324,7 @@ const LearnerProgressView = React.memo(({
                 const today = new Date().toDateString();
                 const todayXP = pointHistory.filter(e => e.timestamp && new Date(e.timestamp).toDateString() === today);
                 const todayWords = wordSoundsHistory.filter(h => h && h.timestamp && new Date(h.timestamp).toDateString() === today);
-                const todayGradedWords = todayWords.filter(h => h.practiceOnly !== true && h.activity !== 'letter_tracing');
+                const todayGradedWords = todayWords.filter(_tdGradedWord);
                 if (todayXP.length === 0 && todayWords.length === 0) return null;
                 return (
                     <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100 p-5">
@@ -15438,8 +16342,9 @@ const LearnerProgressView = React.memo(({
                             <div className="bg-white rounded-xl p-3 text-center border border-blue-100" data-testid="learner-progress-today-words">
                                 <div className="text-lg font-black text-blue-700">
                                     {todayGradedWords.length > 0
-                                        ? `${todayGradedWords.filter(w => w.correct).length}/${todayGradedWords.length}`
-                                        : (todayWords.length > 0 ? `${todayWords.length} traced` : '0/0')}
+                                        ? `${todayGradedWords.filter(_tdWordCorrect).length}/${todayGradedWords.length}`
+                                        : todayWords.length && todayWords.every(row => row.activity === 'letter_tracing')
+                                          ? `${todayWords.length} traced` : todayWords.length}
                                 </div>
                                 <div className="text-xs font-bold text-blue-700 uppercase">{progressText('learner.words_today', 'Words Today')}</div>
                             </div>
@@ -15463,7 +16368,7 @@ const LearnerProgressView = React.memo(({
                 weekAgo.setDate(now.getDate() - 7);
                 const weekXP = pointHistory.filter(e => e.timestamp && new Date(e.timestamp) >= weekAgo);
                 const weekWords = wordSoundsHistory.filter(h => h && h.timestamp && new Date(h.timestamp) >= weekAgo && new Date(h.timestamp) <= now);
-                const weekGradedWords = weekWords.filter(h => h.practiceOnly !== true && h.activity !== 'letter_tracing');
+                const weekGradedWords = weekWords.filter(_tdGradedWord);
                 const weekGames = gameCompletions?.filter(g => g.timestamp && new Date(g.timestamp) >= weekAgo) || [];
                 const prevWeekStart = new Date(weekAgo);
                 prevWeekStart.setDate(prevWeekStart.getDate() - 7);
@@ -15471,18 +16376,18 @@ const LearnerProgressView = React.memo(({
                 const weekTotalXP = weekXP.reduce((s, e) => s + (e.points || 0), 0);
                 const prevTotalXP = prevWeekXP.reduce((s, e) => s + (e.points || 0), 0);
                 const xpDelta = weekTotalXP - prevTotalXP;
-                const weekAccuracy = weekGradedWords.length > 0 ? Math.round(weekGradedWords.filter(w => w.correct).length / weekGradedWords.length * 100) : null;
+                const weekAccuracy = weekGradedWords.length > 0 ? Math.round(weekGradedWords.filter(_tdWordCorrect).length / weekGradedWords.length * 100) : null;
                 if (weekXP.length === 0 && weekWords.length === 0) return null;
                 return (
                     <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border border-emerald-100 p-5">
-                        <h3 className="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                        <h3 className="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                             <Calendar size={14} /> {_alloW2DT("teacher.ui.this_weeks_progress", "This Week's Progress")}</h3>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
                             <div className="bg-white rounded-xl p-3 text-center border border-emerald-100">
                                 <div className="text-lg font-black text-emerald-700">{weekTotalXP}</div>
                                 <div className="text-xs font-bold text-emerald-700 uppercase">{progressText('learner.xp_this_week', 'XP This Week')}</div>
                                 {xpDelta !== 0 && (
-                                    <div className={`text-xs font-bold mt-0.5 ${xpDelta > 0 ? 'text-green-500' : 'text-red-400'}`}>
+                                    <div className={`text-xs font-bold mt-0.5 ${xpDelta > 0 ? 'text-green-700' : 'text-red-700'}`}>
                                         {xpDelta > 0 ? '↑' : '↓'} {Math.abs(xpDelta)} {_alloW2DT("teacher.ui.vs_last_week", "vs last week")}</div>
                                 )}
                             </div>
@@ -15521,11 +16426,11 @@ const LearnerProgressView = React.memo(({
                         <div className="bg-white rounded-xl p-3 border border-slate-400 text-center">
                             {/* Denominator is the graded count, not the practice volume —
                                 wsCorrect can only come from rows that could have been wrong. */}
-                            <div className="text-lg font-black text-slate-700">{stats.wsCorrect}/{stats.wsGradedTotal}</div>
+                            <div className="text-lg font-black text-slate-700">{stats.wsGradedTotal ? `${stats.wsCorrect}/${stats.wsGradedTotal}` : '—'}</div>
                             <div className="text-xs font-bold text-slate-600 uppercase">{progressText('learner.words_correct', 'Words Correct')}</div>
                         </div>
                         <div className="bg-white rounded-xl p-3 border border-slate-400 text-center">
-                            <div className="text-lg font-black text-slate-700">{Object.keys(phonemeMastery).length}</div>
+                            <div className="text-lg font-black text-slate-700">{soundRecords.length}</div>
                             <div className="text-xs font-bold text-slate-600 uppercase">{progressText('learner.phonemes_touched', 'Phonemes Practiced')}</div>
                         </div>
                         <div className="bg-white rounded-xl p-3 border border-slate-400 text-center">
@@ -15562,7 +16467,7 @@ const LearnerProgressView = React.memo(({
                             const barColor = pct >= 80 ? '#16a34a' : pct >= 50 ? '#d97706' : '#e11d48';
                             return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><span style="font-size:13px;font-weight:600;color:#334155">${escapePrintText(icon)} ${escapePrintText(label)}</span><span style="font-size:14px;font-weight:800;color:${barColor}">${escapePrintText(value)}${escapePrintText(unit)}</span></div><div style="background:#f1f5f9;border-radius:6px;height:10px;overflow:hidden"><div style="background:${barColor};height:100%;border-radius:6px;width:${pct}%"></div></div></div>`;
                         };
-                        const masteredCount = Object.entries(phonemeMastery).filter(([_,v]) => isPhonemeMastered(v)).length;
+                        const masteredCount = stats.masteredPhonemes.length;
                         return `<!DOCTYPE html><html lang="${String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '')}"${document.documentElement.dir === 'rtl' ? ' dir="rtl"' : ''}><head><meta charset="UTF-8">` +
                           `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer">` +
                           `<title>${escapePrintText(progressText('learner.progress_report', 'Learning Progress Report'))}</title>` +
@@ -15594,16 +16499,16 @@ const LearnerProgressView = React.memo(({
                           `</div></div>` +
                           `<div class="section-title">📊 Performance Summary</div>` +
                           `${stats.wsGradedTotal > 0 ? metricBar('Word Sounds Accuracy', stats.wsAccuracy, 100, '%', '🔊') : ''}` +
-                          `${stats.wsGradedTotal > 0 ? metricBar('Right First Try', stats.wsFirstTryAccuracy, 100, '%', '🎯') : ''}` +
+                          `${stats.wsFirstTryTotal > 0 ? metricBar('Right First Try', stats.wsFirstTryAccuracy, 100, '%', '🎯') : ''}` +
                           `${stats.quizCount > 0 || stats.studioBreakdown.length === 0 ? metricBar('Quizzes Completed', stats.quizCount, 10, '', '📝') : ''}` +
-                          `${stats.wsTotal > 0 ? metricBar('Words Practiced', stats.wsTotal, 50, '', '🔤') : ''}` +
+                          `${stats.wsTotal > 0 ? `<div style="margin-bottom:14px;display:flex;justify-content:space-between;color:#334155;font-size:13px"><strong>🔤 ${escapePrintText(_alloW2DT('word_sounds.session_items_practiced', 'Items practiced'))}</strong><strong>${escapePrintText(stats.wsTotal)}</strong></div>` : ''}` +
                           `${stats.gamesPlayed > 0 ? metricBar('Games Played', stats.gamesPlayed, 10, '', '🎮') : ''}` +
                           `${stats.fluencyTests > 0 ? metricBar('Fluency Tests', stats.fluencyTests, 5, '', '⏱️') : ''}` +
                           `${stats.studioBreakdown.map(sb => metricBar(sb.label, sb.value, 10, '', sb.icon)).join('')}` +
                           `${metricBar('Total Activities', stats.totalActivities, 20, '', '📊')}` +
-                          `${(stats.wsTotal > 0 || Object.keys(phonemeMastery).length > 0) ? (`<div class="section-title">🎯 Skills Mastered</div>` +
+                          `${(stats.wsTotal > 0 || soundRecords.length > 0) ? (`<div class="section-title">🎯 Skills Mastered</div>` +
                           `<div style="font-size:13px;color:#475569;margin-bottom:8px"><strong>${masteredCount}</strong> phoneme sounds mastered${masteredCount > 0 ? ':' : ''}</div>` +
-                          `${masteredCount > 0 ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">' + Object.entries(phonemeMastery).filter(([_,v]) => isPhonemeMastered(v)).map(([p]) => '<span style="padding:4px 12px;background:#dcfce7;color:#16a34a;border:1px solid #86efac;border-radius:20px;font-size:12px;font-weight:700">/' + escapePrintText(p) + '/</span>').join('') + '</div>' : '<p style="font-size:13px;color:#94a3b8;font-style:italic">Keep practicing to master sounds!</p>'}`) : ''}` +
+                          `${masteredCount > 0 ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">' + stats.masteredPhonemes.map(([p]) => '<span style="padding:4px 12px;background:#dcfce7;color:#16a34a;border:1px solid #86efac;border-radius:20px;font-size:12px;font-weight:700">/' + escapePrintText(p) + '/</span>').join('') + '</div>' : '<p style="font-size:13px;color:#94a3b8;font-style:italic">Keep practicing to master sounds!</p>'}`) : ''}` +
                           `<div class="section-title">🏅 Achievements Earned</div>` +
                           `<div class="badge-row">` +
                           `${globalPoints >= 10 ? '<div class="badge">👣 First Steps</div>' : ''}` +
@@ -15656,7 +16561,11 @@ const LearnerProgressView = React.memo(({
                 })()}
                 {isParentMode && onShareWithTeacher && (
                     <button type="button"
-                        onClick={onShareWithTeacher}
+                        onClick={() => onShareWithTeacher({
+                            quizzes: stats.quizCount, wordsPracticed: stats.wsTotal,
+                            wordsAttempted: stats.wsGradedTotal, wordsCorrect: stats.wsCorrect,
+                            phonemesMastered: stats.masteredPhonemes.length, progressLog: studentProgressLog
+                        })}
                         className="px-5 py-2.5 bg-gradient-to-r from-indigo-700 to-purple-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all motion-reduce:transition-none hover:scale-[1.02] flex items-center gap-2 text-sm"
                         data-help-key="learner_progress_share_teacher_btn"
                     >
@@ -15667,8 +16576,1107 @@ const LearnerProgressView = React.memo(({
         </div>
     );
 });
+// Never rewrite storage on open. An incomplete or unreadable store can still
+// contain recoverable work, so keep new edits in this window until a retry.
+function readTeacherReviews(storageKey) {
+  const records = new Map();
+  let problem = null;
+  try {
+    const raw = localStorage.getItem(storageKey);
+    const rows = raw == null ? [] : JSON.parse(raw, _teacherSafeJsonReviver);
+    if (!Array.isArray(rows)) return { records, problem: 'read' };
+    for (const row of rows) {
+      const [key, value] = Array.isArray(row) ? row : [];
+      const valid = storageKey === 'allo_teacher_learning_reviews_v1'
+        ? typeof key === 'string' && /^af1:[a-f0-9]{16}$/.test(key) && ['example','practice','demonstrated'].includes(value)
+        : storageKey === 'allo_teacher_comments'
+        ? Array.isArray(value) && value.every(c => typeof c?.text === 'string'
+          && (c.id == null || typeof c.id === 'string' || Number.isFinite(c.id)))
+        : value && typeof value === 'object' && !Array.isArray(value)
+          && (value.score == null || typeof value.score === 'string' || Number.isFinite(value.score))
+          && (value.note == null || typeof value.note === 'string');
+      if (typeof key !== 'string' || !valid || records.has(key)) problem = 'read';
+      else records.set(key, value);
+    }
+  } catch (_) { problem = 'read'; }
+  return { records, problem };
+}
+
+function useTeacherReviews(storageKey) {
+  const [state, setState] = useState(() => readTeacherReviews(storageKey));
+  const pending = useRef([]);
+  const update = React.useCallback(edit => {
+    if (edit) pending.current.push(edit);
+    // Apply just our edits against the latest notes and grades from other tabs.
+    const latest = readTeacherReviews(storageKey);
+    if (latest.problem) {
+      if (edit) setState(prev => {
+        const records = new Map(prev.records);
+        edit(records);
+        return { records, problem: 'pending' };
+      });
+      return false;
+    }
+    for (const apply of pending.current) apply(latest.records);
+    try {
+      if (pending.current.length) (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function' ? window.__alloSafeSetItem(storageKey, JSON.stringify([...latest.records])) : localStorage.setItem(storageKey, JSON.stringify([...latest.records])));
+      pending.current = [];
+    } catch (_) { latest.problem = 'pending'; }
+    setState(latest);
+    return !latest.problem;
+  }, [storageKey]);
+  return [state.records, update, state.problem];
+}
+
+const _tdQuizText = (key, fallback, params) => tr('dashboard.items.' + key, fallback, params);
+const _tdQuizStateLabel = key => _tdQuizText('state_' + key, ({
+  submitted: 'Submitted', draft: 'Draft', legacy: 'Legacy answer', unaligned: 'File needs review',
+  missing: 'No response', omitted: 'Blank on submission', review: 'Needs review', version: 'Check version',
+  disputed: 'Key disputed', withheld: 'Key withheld', noKey: 'No usable key', unsure: 'Unsure',
+  correct: 'Correct', incorrect: 'Incorrect', 'partially-correct': 'Partial credit', unscored: 'Unscored'
+})[key] || key);
+const _tdQuizDisplayTitle = row => row.quizNumber
+  ? row.title + ' · ' + _tdQuizText('quiz_number', 'Quiz {n}', { n: row.quizNumber }) : row.title;
+const _tdQuizVersionLabel = row => {
+  const label = _tdQuizText('version_' + row.version, ({
+    matched: 'Matched version', file: 'From uploaded question • answer version not recorded',
+    changed: 'Different version • check original', unknown: 'Version unverified'
+  })[row.version]);
+  return label + (row.signature ? ' · ' + row.signature.replace(/^assess-item-v1:/, '') : '');
+};
+// Keep uploaded files visible for grading, but do not count a retry as a
+// second learner. Missing IDs remain unresolved even when nicknames match.
+const _tdDashboardCounts = rows => {
+  const learners = new Set();
+  let unlinked = 0;
+  rows.forEach((row, i) => {
+    const key = _tdQuizLearnerKey(row, i);
+    if (key.startsWith('file:')) learners.add(key);
+    else unlinked++;
+  });
+  const files = rows.length, known = learners.size;
+  const fileLabel = _tdQuizText('files_label', 'Uploaded files');
+  const knownLabel = _tdQuizText('learner_ids', 'Learners by file ID');
+  const missingLabel = _tdQuizText('unlinked_files', 'Files without a usable learner ID');
+  const parts = [fileLabel + ' · ' + files, knownLabel + ' · ' + known];
+  if (unlinked) parts.push(missingLabel + ' · ' + unlinked, _tdQuizText('no_total', 'Learner total unknown'));
+  const guidance = [
+    files > known + unlinked && _tdQuizText('file_scope', 'Each file stays available for review. Repeated uploads can contribute more than once to file totals.'),
+    unlinked && _tdQuizText('id_scope', 'Quiz groups use the learner ID. Files without one stay separate even if names match.')
+  ].filter(Boolean).join(' ');
+  return { files, known, unlinked, fileLabel, knownLabel, missingLabel, text: parts.join(' / '), guidance };
+};
+const _tdQuizCounts = row => {
+  if (row.responses.some(r => r.attempted && !r.learner.startsWith('file:'))) {
+    return [row.scored ? _tdQuizText('miss_counts', '{misses}/{scored} scored attempts incorrect', { misses: row.count, scored: row.scored })
+      : _tdQuizText('no_score', 'No scored attempts'), _tdQuizText('no_total', 'Learner total unknown')].join(' · ');
+  }
+  const attempted = row.attemptedLearners === 1 ? _tdQuizText('attempt_one', '1 learner attempted')
+    : _tdQuizText('attempt_total', '{n} learners attempted', { n: row.attemptedLearners });
+  if (!row.scored) return _tdQuizText('no_score', 'No scored attempts') + ' · ' + attempted;
+  const missed = row.missedLearners.length === 1 ? _tdQuizText('miss_one', '1 learner missed')
+    : _tdQuizText('miss_total', '{n} learners missed', { n: row.missedLearners.length });
+  return [_tdQuizText('miss_counts', '{misses}/{scored} scored attempts incorrect', { misses: row.count, scored: row.scored }), missed, attempted].join(' · ');
+};
+const _tdQuizOtherStates = row => Object.entries(row.statuses).filter(([key]) => !['correct', 'incorrect'].includes(key))
+  .map(([key, count]) => _tdQuizStateLabel(key) + ' ' + count).join(' · ');
+const _tdQuizStepLabel = step => _tdQuizText('step_' + step, ({
+  check: 'Needs a check', laterCorrect: 'Later correct on this item', review: 'Review evidence',
+  correct: 'Correct', missed: 'Ever missed', attempted: 'All who attempted', all: 'All loaded learners',
+  followUp: 'Previous group without an independent explanation'
+})[step] || step);
+const _tdQuizStepReason = reason => _tdQuizText('evidence_' + reason, ({
+  key: 'Different answer keys appear on this version.',
+  copy: 'Copies of one submission disagree.',
+  choice: 'The recorded choice and the displayed options disagree.',
+  version: 'The answer version could not be verified.',
+  source: 'This view includes work without a final submission.',
+  pending: 'Some work has no clear correct or incorrect result.',
+  order: 'The submission times do not establish the order.'
+})[reason]);
+const _tdQuizOtherItem = row => _tdQuizDisplayTitle(row) + ' #' + (row.index + 1) + ' (' + _tdQuizVersionLabel(row) + ')';
+
+// Intersect learner IDs, never attempt counts or names. One learner can
+// appear under multiple incorrect choices, but only once per choice.
+const _tdQuizFocus = (people, filter, previous) => {
+  const steps = new Map([['all', people], ['check', []], ['laterCorrect', []], ['review', []],
+    ['correct', []], ['missed', []], ['attempted', []]]);
+  const prior = new Set(previous?.members || []);
+  if (prior.size) steps.set('followUp', []);
+  people.forEach(person => {
+    if (person.state) steps.get(person.state).push(person);
+    if (person.missed) steps.get('missed').push(person);
+    if (person.rows.some(r => r.attempted)) steps.get('attempted').push(person);
+    if (prior.has(person.key) && previous.outcomes.get(person.key) !== 'independent') steps.get('followUp').push(person);
+  });
+  const byChoice = (list, lookup, selected) => {
+    const counts = new Map();
+    list.forEach(person => lookup(person)?.forEach(choice => counts.set(choice, (counts.get(choice) || 0) + 1)));
+    const labels = [...counts.keys()];
+    const label = labels[Number(selected) - 1];
+    return { labels, counts, matches: label ? list.filter(person => lookup(person)?.has(label)) : list };
+  };
+  const matchesHere = byChoice(steps.get(filter.step) || people, p => p.choices, filter.choice);
+  const overlap = new Map();
+  matchesHere.matches.forEach(person => person.overlap.forEach(other => {
+    if (filter.step === 'check' && other.record.state !== 'check') return;
+    if (!overlap.has(other.item)) overlap.set(other.item, []);
+    overlap.get(other.item).push(person);
+  }));
+  const pairs = [...overlap.keys()];
+  const pair = pairs[Number(filter.other) - 1];
+  const matchesThere = pair && byChoice(overlap.get(pair), p => pair.nextSteps.people.get(p.key)?.choices, filter.otherChoice);
+  return { steps, matchesHere, overlap, pairs, pair, matchesThere, shown: (matchesThere || matchesHere).matches };
+};
+
+// Match the task, without copying student-file text, response choices or
+// answer keys into a lesson. Offline prompts remain editable before handoff.
+const _tdQuizPractice = (row, variant) => {
+  const options = row.choices.join(' ');
+  const comparison = /\b(greater|larger|more|less|smaller|least|greatest|compare|bigger|largest|smallest)\b/i.test(row.question);
+  const examples = pool => {
+    const fresh = pool.filter(pair => pair.every(n => !options.includes(n) && !row.question.includes(n)));
+    return fresh.length ? fresh[variant % fresh.length] : null;
+  };
+  const fraction = comparison && /\d+\s*\/\s*\d+/.test(options + ' ' + row.question);
+  const decimal = comparison && /\b\d+\.\d+\b/.test(options + ' ' + row.question);
+  if (fraction || decimal) {
+    const pair = examples(fraction ? [['2/3', '3/5'], ['3/8', '1/2'], ['4/5', '5/7'], ['2/5', '4/9']]
+      : [['0.58', '0.6'], ['0.72', '0.65'], ['0.8', '0.81'], ['0.39', '0.4']]);
+    if (pair) return fraction ? {
+      cue: _tdQuizText('fractions_cue', 'Model two fractions on equal-size strips. Ask what must stay the same when comparing them.'),
+      prompt: _tdQuizText('fractions_question', 'Which is greater, {a} or {b}? Use equal-size wholes and explain how you know.', { a: pair[0], b: pair[1] }),
+      support: _tdQuizText('fractions_support', 'You can draw two equal strips or mark both amounts on one number line.')
+    } : {
+      cue: _tdQuizText('decimal_cue', 'Model tenths and hundredths on the same grid. Ask which place value decides the comparison.'),
+      prompt: _tdQuizText('decimal_question', 'Which is greater, {a} or {b}? Explain what the digits tell you.', { a: pair[0], b: pair[1] }),
+      support: _tdQuizText('decimal_support', 'You can use a place-value chart or shade two hundred grids.')
+    };
+  }
+  const kind = /^(order|sequence-sense)$/.test(row.type) ? 'sequence'
+    : row.type === 'numeric-response' ? 'quantity'
+    : row.type === 'answer-evidence' || /\b(evidence|infer|author|text|passage)\b/i.test(row.question) ? 'evidence'
+    : row.type === 'multi-select' ? 'classify' : 'apply';
+  const [cue, first, next, support] = ({
+    sequence: ['Model a pair of steps and say why one must come first.', 'Put three new steps in order. Which two cannot be swapped, and why?', 'Change one step in a new sequence. What has to change next, and why?', 'Use moveable cards or draw a timeline.'],
+    quantity: ['Estimate a new amount together. Check its unit before calculating.', 'Change one value in the example. What answer do you expect now, and how would you check the unit?', 'Make a new problem with a smaller starting amount. Will the result be smaller too? Show how you know.', 'Use a labeled sketch or a table of amounts.'],
+    evidence: ['Model how one detail supports a claim and another detail does not.', 'Choose a different passage. What can you infer, and which detail supports your idea?', 'Give a new claim about the text. Which of two details best supports it, and why?', 'Underline a clue or point to it while explaining.'],
+    classify: ['Compare a clear example and a near miss. Name the feature they differ on.', 'Give two new examples and one near miss. What rule separates them?', 'Change one feature of a new example so it no longer fits. Why does that matter?', 'Draw a sorting mat or make a short list.'],
+    apply: ['Work through a similar example. Think aloud about the clue that changes your choice.', 'Give a new example of this idea. What is one tempting alternative, and which clue rules it out?', 'Change one detail of a new example. How does that change your choice, and why?', 'Use a sketch or point to a clue in a worked example.']
+  })[kind];
+  const alternate = variant % 2;
+  return { cue: _tdQuizText(kind + '_cue', cue), prompt: _tdQuizText(kind + '_question_' + alternate, alternate ? next : first), support: _tdQuizText(kind + '_support', support) };
+};
+const _tdQuizStudentDirections = (prompt, support) => ({
+  title: _tdQuizText('retry_title', 'Try a new example'),
+  body: [prompt.trim(), support.trim(), _tdQuizText('retry_reason', 'Show your reason in words, a model or by pointing to an example and explaining. You can speak, write or work on paper.')].filter(Boolean).join('\n\n')
+});
+const _tdQuizOutcome = value => _tdQuizText('outcome_' + value, ({
+  pending: 'Not checked', independent: 'Explained independently', cue: 'Explained with a cue',
+  revisit: 'Try another example', unknown: 'Insufficient evidence'
+})[value]);
+const _tdQuizOutcomeSummary = (check, members) => {
+  const attempts = members.filter(key => check.baseline.includes(key));
+  if (!attempts.length) return _tdQuizText('first_check', 'No one in this group has a recorded miss on the original item. Treat these observations as a first check.');
+  const count = status => attempts.filter(key => check.outcomes.get(key) === status).length;
+  const independent = count('independent'), cue = count('cue'), revisit = count('revisit');
+  return _tdQuizText('outcome_summary', 'Of {total} group members who originally missed this item, {independent} explained independently, {cue} used a cue, {revisit} need another example and {pending} still need evidence.',
+    { total: attempts.length, independent, cue, revisit, pending: attempts.length - independent - cue - revisit });
+};
+const _tdCompareQuizChecks = (check, prior) => {
+  if (!prior) return '';
+  const observed = result => result && result !== 'unknown';
+  const paired = check.members.filter(key => observed(check.outcomes.get(key)) && observed(prior.outcomes.get(key)));
+  if (!paired.length) return '';
+  const independent = record => paired.filter(key => record.outcomes.get(key) === 'independent').length;
+  return _tdQuizText('compare_checks', 'Among the {n} learners observed on both examples, {now} explained independently this time and {before} did so on the previous check.',
+    { n: paired.length, now: independent(check), before: independent(prior) });
+};
+// Review still matters. This catches obvious copied learner labels and score
+// statements without blocking ratios and percentages in math questions.
+const _tdQuizHasPrivateText = (text, students, notes) => {
+  const words = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const body = ' ' + words(text) + ' ';
+  const includes = value => body.includes(' ' + value + ' ');
+  if (notes.some(note => {
+    const copy = words(note);
+    return copy.length >= 12 && includes(copy);
+  })) return true;
+  return students.some(student => {
+    const label = words(student?.studentNickname);
+    if (label.length >= 2 && label !== 'anonymous' && /\p{L}/u.test(label) && includes(label)) return true;
+    return [student?.studentFileId, student?.id, student?.sourceFilename].some(id => typeof id === 'string' && words(id).length >= 8 && includes(words(id)));
+  }) || /[^\s@]+@[^\s@]+\.[^\s@]+/u.test(text)
+    || /\b(?:you (?:got|scored|earned)|(?:your|their|my) (?:score|grade)|score[ds]?)\s*(?:(?:is|was|of|on)\s+)?[:=]?\s*\d+(?:\.\d+)?\s*(?:%|\/|out of|points?|percent)/i.test(text);
+};
+// The first imported object stays in the list when new files are appended.
+// Private plans can survive a trip to Directions without writing learner data
+// to device storage, a student project, a model prompt or a lesson.
+const _tdQuizPlans = new WeakMap();
+const _tdFreshQuizCheck = (row, variant, members) => ({
+  ..._tdQuizPractice(row, variant), variant, members: members || row.nextSteps.check,
+  baseline: row.missedLearners, outcomes: new Map(), observation: '', reviewed: false, date: ''
+});
+const QuizFollowUpPlanner = ({ item, evidence, students, gradedIds, plan, save, onPlanQuizFollowUp }) => {
+  const [notice, setNotice] = useState('');
+  const [view, setView] = useState(null);
+  const questionField = useRef(null);
+  const check = plan?.check || _tdFreshQuizCheck(item, 0);
+  const history = plan?.history || [];
+  const patch = changes => { setNotice(''); save({ ...plan, check: { ...check, ...changes } }); };
+  const studentCopy = _tdQuizStudentDirections(check.prompt, check.support);
+  const privateText = useMemo(() => {
+    // The fixed practice wording is learner-independent. Test edited fields
+    // so a short nickname like "An" cannot block an untouched example.
+    const original = _tdQuizPractice(item, check.variant);
+    const edits = [check.prompt === original.prompt ? '' : check.prompt, check.support === original.support ? '' : check.support];
+    return _tdQuizHasPrivateText(edits.join('\n'), students, [check.observation, ...(plan?.history || []).map(past => past.observation)]);
+  }, [item, check.variant, check.prompt, check.support, students, check.observation, plan?.history]);
+  const canReview = !!check.prompt.trim() && !privateText;
+  const checked = check.outcomes.size > 0;
+  const memberSet = new Set(check.members);
+  const recheck = check.members.filter(key => check.outcomes.get(key) !== 'independent');
+  const people = useMemo(() => {
+    const byLearner = new Map(evidence.learners.map(({ key, upload }) => [key, {
+      key, upload, label: String(students[upload]?.studentNickname || _tdQuizText('unnamed', 'Unnamed learner')),
+      rows: [], ...item.nextSteps.people.get(key), overlap: []
+    }]));
+    evidence.items.forEach(row => {
+      if (row !== item) row.missedLearners.forEach(key => {
+        const person = byLearner.get(key);
+        if (person?.missed) person.overlap.push({ item: row, record: row.nextSteps.people.get(key) });
+      });
+    });
+    const priority = p => ({ check: 0, review: 1, laterCorrect: 2, correct: 3 })[p.state] ?? 4;
+    return [...byLearner.values()].sort((a, b) => priority(a) - priority(b));
+  }, [item, evidence, students]);
+  // A filter is a preview. Explicit selections survive a change of evidence
+  // scope. Rebuild position-based filters when the underlying list changes.
+  const filter = view?.evidence === evidence && view.previous === history[0] ? view : {};
+  const preview = changes => setView({ evidence, previous: history[0], ...changes });
+  const focus = _tdQuizFocus(people, filter, history[0]);
+  const shownKeys = focus.shown.map(person => person.key);
+  const additions = shownKeys.filter(key => !memberSet.has(key));
+  const outside = memberSet.size - shownKeys.length + additions.length;
+  const setGroup = members => patch({ members, previousMembers: check.members });
+  const audience = new Set(plan?.audience || []);
+  const audienceSubmitted = people.filter(p => audience.has(p.key) && p.rows.some(r => r.source === 'submitted')).length;
+  const toggle = key => {
+    const members = new Set(memberSet);
+    if (members.has(key)) members.delete(key); else members.add(key);
+    patch({ members: [...members], previousMembers: null });
+  };
+  const record = (key, value) => {
+    const outcomes = new Map(check.outcomes);
+    if (value === 'pending') outcomes.delete(key); else outcomes.set(key, value);
+    const today = new Date();
+    const date = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    patch({ outcomes, date: check.date || date });
+  };
+  const nextPrompt = (members = check.members) => {
+    const next = _tdFreshQuizCheck(item, check.variant + 1, members);
+    if (members !== check.members) next.previousMembers = check.members;
+    save({ ...plan, check: checked ? next : { ...check, ..._tdQuizPractice(item, next.variant), variant: next.variant, reviewed: false,
+        previousPrompt: { prompt: check.prompt, support: check.support, variant: check.variant } },
+      history: checked ? [check, ...history] : history });
+    setNotice(checked ? _tdQuizText('saved_check', 'Previous check saved below. The new example is ready to edit.') : _tdQuizText('changed_prompt', 'A different practice question is ready to review.'));
+    questionField.current?.focus();
+  };
+  const button = 'min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-50';
+  const field = 'mt-1 block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-normal text-slate-900';
+  const memberName = person => <>{person.label} <span className="text-xs font-normal text-slate-600">· {_tdQuizText('upload', 'File {n}', { n: person.upload + 1 })}</span></>;
+  const versionProblem = ['unknown', 'changed'].includes(item.version);
+  const choiceOptions = list => <>
+    <option value="">{_tdQuizText('any_choice', 'No choice filter')}</option>
+    {list.labels.map((choice, i) => <option key={i} value={i + 1}>{choice} · {list.counts.get(choice)}</option>)}
+  </>;
+  return <div className="mt-3 space-y-4 rounded-xl border border-indigo-200 bg-slate-50 p-3 text-sm text-slate-800" data-quiz-private="true">
+    <div>
+      <h5 className="font-bold text-indigo-900">{_tdQuizText('private', 'Private teacher view')}</h5>
+      <p className="text-xs text-slate-700">{_tdQuizText('session', 'Groups and checks stay with these uploads until you clear the dashboard or reload the app. File labels distinguish repeated names.')}</p>
+    </div>
+    {item.version === 'matched' && <details className="rounded-lg border border-slate-300 bg-white p-2">
+      <summary className="min-h-11 cursor-pointer py-2 font-semibold">{_tdQuizText('audience', 'Check submission coverage for a known audience')}</summary>
+      <p className="text-xs text-slate-600">{_tdQuizText('audience_help', 'Select everyone assigned this version of the question, including people with no recorded answer. Leave it unconfirmed if anyone is missing from the list. This is separate from a practice group.')}</p>
+      <div className="max-h-56 overflow-y-auto">
+        {people.map(p => <label className="flex min-h-11 items-center gap-2" key={p.key}>
+          <input type="checkbox" className="h-5 w-5 shrink-0" data-quiz-assigned={p.upload} checked={audience.has(p.key)} onChange={e => {
+            const next = new Set(audience);
+            if (e.target.checked) next.add(p.key); else next.delete(p.key);
+            save({ ...plan, audience: [...next], confirmed: false });
+          }} />
+          <span>{memberName(p)}</span>
+        </label>)}
+      </div>
+      <label className="flex min-h-11 items-center gap-2 font-semibold"><input type="checkbox" className="h-5 w-5 shrink-0" data-quiz-confirm-audience="true" disabled={!audience.size}
+        checked={!!plan?.confirmed} onChange={e => save({ ...plan, confirmed: e.target.checked })} />{_tdQuizText('confirm_audience', 'These are all the assigned learners for this version.')}</label>
+      <p className="text-sm font-bold text-indigo-900" role="status" data-quiz-coverage="true">{audience.size && plan?.confirmed
+        ? _tdQuizText('coverage', '{submitted}/{total} submitted with this item version ({percent}%). {pending} pending or unknown.',
+          { submitted: audienceSubmitted, total: audience.size, percent: Math.round(100 * audienceSubmitted / audience.size), pending: audience.size - audienceSubmitted })
+        : _tdQuizText('unconfirmed', 'Audience unconfirmed. No submission rate.')}</p>
+    </details>}
+    <fieldset className="min-w-0">
+      <legend className="max-w-full text-sm font-bold">{_tdQuizText('choose_group', 'Review responses and choose a group')} · {memberSet.size}</legend>
+      {!versionProblem && <div className="my-2 space-y-2">
+        <p className="text-xs text-slate-700">{_tdQuizText('focus_help', 'The starting group includes clear misses on submitted work. Later correct means a later submission on the same item. Review drafts, incomplete work and unclear results separately.')}</p>
+        <div className="grid min-w-0 grid-cols-1 gap-2 md:grid-cols-2">
+          <label className="min-w-0 font-bold">{_tdQuizText('filter_step', 'Show learners')}
+            <select className={field} data-quiz-filter="true" value={filter.step || 'all'} onChange={e => preview({ step: e.target.value })}>
+              {[...focus.steps].map(([step, matches]) => <option key={step} value={step} disabled={!matches.length}>{_tdQuizStepLabel(step)} · {matches.length}</option>)}
+            </select>
+          </label>
+          {!!focus.matchesHere.labels.length && <label className="min-w-0 font-bold">{_tdQuizText('filter_here', 'Missed choice here')}
+            <select className={field} data-quiz-choice="true" value={filter.choice || ''} onChange={e => preview({ step: filter.step, choice: e.target.value })}>
+              {choiceOptions(focus.matchesHere)}
+            </select>
+          </label>}
+          {!!focus.pairs.length && <label className="min-w-0 font-bold">
+            {filter.step === 'check' ? _tdQuizText('check_both', 'Also needs a check on') : _tdQuizText('filter_other', 'Also missed on')}
+            <select className={field} data-quiz-overlap="true" value={filter.other || ''} onChange={e => preview({ step: filter.step, choice: filter.choice, other: e.target.value })}>
+              <option value="">{_tdQuizText('no_overlap', 'No second item')}</option>
+              {focus.pairs.map((row, i) => <option key={row.key} value={i + 1}>{focus.overlap.get(row).length} · {_tdQuizOtherItem(row)}</option>)}
+            </select>
+          </label>}
+          {!!focus.matchesThere?.labels.length && <label className="min-w-0 font-bold">{_tdQuizText('filter_there', 'Missed choice there')}
+            <select className={field} data-quiz-other-choice="true" value={filter.otherChoice || ''} onChange={e => preview({ ...filter, otherChoice: e.target.value })}>
+              {choiceOptions(focus.matchesThere)}
+            </select>
+          </label>}
+        </div>
+        <p className="text-xs text-slate-700">{_tdQuizText('filter_help', 'Counts are learners. Choices include any incorrect attempt. Filters preview matches and keep your group unchanged.')}</p>
+        {focus.pair && <p className="break-words text-xs text-indigo-900">{_tdQuizOtherItem(focus.pair)} · {focus.pair.question}</p>}
+        <p className="font-semibold text-indigo-900" role="status" aria-atomic="true" data-quiz-match-count="true">
+          {_tdQuizText('matched', '{shown} shown · {selected} in group · {outside} selected outside this list', { shown: shownKeys.length, selected: memberSet.size, outside })}
+        </p>
+        {checked ? <p className="text-xs text-slate-700">{_tdQuizText('group_locked', 'Outcomes recorded. Start another check to change this group.')}</p> : <div className="flex flex-wrap gap-2">
+          <button type="button" className={button} data-quiz-apply="true" disabled={!shownKeys.length || !(outside || additions.length)}
+            onClick={() => setGroup(shownKeys)}>{_tdQuizText('use_shown', 'Use only those shown')}</button>
+          <button type="button" className={button} data-quiz-add="true" disabled={!additions.length}
+            onClick={() => setGroup([...check.members, ...additions])}>{_tdQuizText('add_shown', 'Add to group ({n})', { n: additions.length })}</button>
+          <button type="button" className={button} data-quiz-clear="true" disabled={!memberSet.size} onClick={() => setGroup([])}>{_tdQuizText('clear_group', 'Clear group')}</button>
+          {check.previousMembers && <button type="button" className={button} data-quiz-undo-group="true" onClick={() => patch({ members: check.previousMembers, previousMembers: null })}>
+            {_tdQuizText('undo_group', 'Undo group change')}</button>}
+        </div>}
+      </div>}
+      <ul className="max-h-80 overflow-y-auto divide-y divide-slate-200 rounded-lg border border-slate-300 bg-white">
+        {focus.shown.filter(p => !versionProblem || p.rows.length).map(p => <li key={p.key} className="p-2" data-quiz-person={p.upload}>
+          <label className="flex min-h-11 items-center gap-2 font-bold">
+            {!versionProblem && <input type="checkbox" className="h-5 w-5 shrink-0" data-quiz-member={p.upload} checked={memberSet.has(p.key)} disabled={checked} onChange={() => toggle(p.key)} />}
+            <span>{memberName(p)}
+              {p.state && <span data-quiz-step={p.state} className={'block text-xs ' + (p.state === 'review' ? 'text-amber-900' : 'text-indigo-900')}>
+                {_tdQuizStepLabel(p.state)}{p.reason && ' · ' + _tdQuizStepReason(p.reason)}
+              </span>}
+            </span>
+          </label>
+          {history[0]?.members.includes(p.key) && <p className="text-xs font-semibold text-teal-900">{_tdQuizText('last_check', 'Previous check')} · {_tdQuizOutcome(history[0].outcomes.get(p.key) || 'pending')}</p>}
+          {p.rows.map((r, i) => <p key={i} className="break-words text-xs text-slate-700">
+            {p.ordered && i === 0 && <strong>{_tdQuizText('latest', 'Latest')} · </strong>}
+            <strong>{_tdQuizStateLabel(r.source)}</strong>{r.source !== r.status && ' · ' + _tdQuizStateLabel(r.status)}
+            {!!r.submittedAt && <time dateTime={new Date(r.submittedAt).toISOString()}> · {new Date(r.submittedAt).toLocaleString()}</time>}
+            {r.upload !== p.upload && ' · ' + _tdQuizText('upload', 'File {n}', { n: r.upload + 1 })}
+            {gradedIds.has(students[r.upload]?.id) ? ' · ' + _tdQuizText('file_reviewed', 'File marked graded') : ''}
+            {r.answer && <span className="block whitespace-pre-wrap text-sm text-slate-900">{r.answer}</span>}
+          </p>)}
+          {!p.rows.length && <p className="text-xs text-slate-600">{_tdQuizText('no_record', 'No record for this version in the selected view')}</p>}
+          {p.overlap.length > 0 && <p className="mt-1 text-xs text-indigo-800" data-quiz-also-missed="true">
+            {_tdQuizText('also_missed', 'Also missed')} · {p.overlap.map(({ item: row, record }) =>
+              [_tdQuizOtherItem(row), ...record.choices, _tdQuizStepLabel(record.state)].join(' · ')).join(' / ')}
+          </p>}
+        </li>)}
+      </ul>
+    </fieldset>
+    {versionProblem ? <p className="text-amber-900">{_tdQuizText('verify_first', 'Find the original item and its choices before grouping these responses. This version contributes no misses.')}</p> : <>
+      <div className="space-y-3 border-t border-slate-300 pt-3">
+        <h5 className="font-bold text-indigo-900">{_tdQuizText('fresh', 'Plan a fresh example')}</h5>
+        <p><strong>{_tdQuizText('teach_first', 'Model first')} · </strong>{check.cue}</p>
+        <label className="block font-bold">{_tdQuizText('new_question', 'New question for learners')}
+          <textarea ref={questionField} className={field} rows={3} maxLength={1400} readOnly={checked} data-quiz-retry-question="true" value={check.prompt} onChange={e => patch({ prompt: e.target.value, reviewed: false })} />
+        </label>
+        <label className="block font-bold">{_tdQuizText('optional_support', 'Optional learning support')}
+          <textarea className={field} rows={2} maxLength={700} readOnly={checked} value={check.support} onChange={e => patch({ support: e.target.value, reviewed: false })} />
+        </label>
+        <button type="button" className={button} onClick={() => nextPrompt()} data-quiz-next-check="true">{checked ? _tdQuizText('new_check', 'Keep this check and start another') : _tdQuizText('different', 'Replace with another example')}</button>
+        {!checked && check.previousPrompt && <button type="button" className={button} onClick={() => patch({ ...check.previousPrompt, previousPrompt: null, reviewed: false })}>{_tdQuizText('undo', 'Restore previous example')}</button>}
+        <div className="rounded-lg border border-teal-300 bg-white p-3">
+          <h6 className="mb-2 font-bold text-teal-900">{_tdQuizText('preview', 'Student preview')}</h6>
+          {privateText
+            ? <p role="alert" className="font-semibold text-amber-900">{_tdQuizText('privacy_review', 'Remove learner details, individual scores and private notes from the student wording. Keep observations in the private notes below.')}</p>
+            : <div data-quiz-student-prompt="true" className="whitespace-pre-wrap break-words"><strong>{studentCopy.title}</strong>{'\n'}{studentCopy.body}</div>}
+        </div>
+        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5 shrink-0" data-quiz-checked="true" checked={check.reviewed && canReview} disabled={!canReview} onChange={e => patch({ reviewed: e.target.checked })} />
+          {_tdQuizText('review', 'I checked the question and removed any names, scores and private notes.')}</label>
+        <div className="flex flex-wrap gap-2">
+          {typeof onPlanQuizFollowUp === 'function' && <button type="button" className="min-h-11 rounded-lg bg-indigo-700 px-3 py-2 font-bold text-white hover:bg-indigo-800 disabled:opacity-50" disabled={!check.reviewed || !canReview} data-quiz-plan-directions="true"
+            onClick={() => onPlanQuizFollowUp(studentCopy)}>{_tdQuizText('open_directions', 'Open in Lesson Directions')}</button>}
+          <button type="button" className={button} disabled={!check.reviewed || !canReview} onClick={async () => {
+            try { await navigator.clipboard.writeText(studentCopy.title + '\n\n' + studentCopy.body); setNotice(_tdQuizText('copied', 'Student directions copied.')); }
+            catch (_) { setNotice(_tdQuizText('copy_manually', 'Select the student preview to copy it manually.')); }
+          }}>{_tdQuizText('copy', 'Copy student directions')}</button>
+        </div>
+        <p className="text-xs text-slate-600">{_tdQuizText('private_members', 'Only the student preview goes into the lesson. Choose who receives it separately.')}</p>
+        <p role="status" className="text-sm font-semibold text-teal-900">{notice}</p>
+      </div>
+      <fieldset className="space-y-2 border-t border-slate-300 pt-3">
+        <legend className="font-bold text-indigo-900">{_tdQuizText('compare', 'Check reasoning after teaching')}</legend>
+        {memberSet.size === 0 ? <p>{_tdQuizText('add_members', 'Select learners above to record a check.')}</p> : <>
+          <label className="block font-bold">{_tdQuizText('check_date', 'Check date')}<input className={field} type="date" value={check.date} onChange={e => patch({ date: e.target.value })} /></label>
+          <p className="text-xs text-slate-600">{_tdQuizText('locked', 'Recording an outcome keeps the question and group together. Start another check to change them.')}</p>
+          {people.filter(p => memberSet.has(p.key)).map(p => <label key={p.key} className="block font-bold">{memberName(p)}
+            <select className={field} value={check.outcomes.get(p.key) || 'pending'} data-quiz-outcome={p.upload} onChange={e => record(p.key, e.target.value)}>
+              {['pending', 'independent', 'cue', 'revisit', 'unknown'].map(status => <option key={status} value={status}>{_tdQuizOutcome(status)}</option>)}
+            </select>
+          </label>)}
+          <label className="block font-bold">{_tdQuizText('observation', 'What changed in the reasoning? Private notes')}
+            <textarea rows={2} maxLength={1200} className={field} data-quiz-observation="true" value={check.observation} onChange={e => patch({ observation: e.target.value })} />
+          </label>
+          <div role="status" className="rounded-lg bg-indigo-100 p-3 text-indigo-950" data-quiz-outcome-summary="true">
+            <p>{_tdQuizOutcomeSummary(check, check.members)}</p>
+            {history.length > 0 && <p>{_tdCompareQuizChecks(check, history[0])}</p>}
+          </div>
+          {recheck.length > 0 && recheck.length < check.members.length && <button type="button" className={button} data-quiz-recheck="true"
+            onClick={() => nextPrompt(recheck)}>
+            {_tdQuizText('retry_subset', 'Start another check for learners needing support or evidence ({n})', { n: recheck.length })}
+          </button>}
+        </>}
+      </fieldset>
+      {history.length > 0 && <details><summary className="min-h-11 cursor-pointer py-2 font-bold">{_tdQuizText('previous', 'Previous checks')} · {history.length}</summary>
+        {history.map((past, i) => <div key={i} className="my-2 rounded-lg border border-slate-300 bg-white p-3">
+          <p className="font-bold">{past.date} · {past.prompt}</p><p>{past.support}</p>
+          <p className="mt-2">{_tdQuizOutcomeSummary(past, past.members)}</p>
+          {people.filter(p => past.members.includes(p.key)).map(p => <p key={p.key}>{memberName(p)} · {_tdQuizOutcome(past.outcomes.get(p.key) || 'pending')}</p>)}
+          <p className="mt-2 whitespace-pre-wrap">{past.observation}</p>
+        </div>)}
+      </details>}
+    </>}
+  </div>;
+};
+
+const _tdQuizSummary = evidence => {
+  if (evidence.items.some(row => row.missedLearners.some(key => !key.startsWith('file:')))) {
+    return [_tdQuizText('misses_label', 'Incorrect attempts'), evidence.misses, _tdQuizText('no_total', 'Learner total unknown')].join(' · ');
+  }
+  if (evidence.misses === 1) return _tdQuizText('one_miss', 'One learner gave one incorrect answer. Blank answers and partial credit appear separately.');
+  if (evidence.missedLearners === 1) return _tdQuizText('single_learner', '{misses} incorrect attempts by one learner. Blank answers and partial credit appear separately.', { misses: evidence.misses });
+  return _tdQuizText('summary', '{misses} incorrect attempts across {learners} distinct learners. Blank answers and partial credit appear separately.',
+    { misses: evidence.misses, learners: evidence.missedLearners });
+};
+const _tdQuizScope = evidence => evidence?.submittedOnly
+  ? _tdQuizText('submitted_only', 'Submitted quizzes only') : _tdQuizText('live', 'Current work including drafts and legacy answers');
+const _tdQuizParticipation = () => _tdQuizText('participation_rule', 'Files with a submitted quiz or a legacy answer. Drafts alone do not count.');
+
+const QuizItemInsights = ({ evidence, students, gradedIds, onPlanQuizFollowUp, inline }) => {
+  const owner = students[0];
+  const [state, setState] = useState(null);
+  const [limit, setLimit] = useState(5);
+  if (!evidence || !owner) return null;
+  const plans = _tdQuizPlans.get(owner) || new Map();
+  const open = state?.owner === owner ? state.open : null;
+  const save = (key, plan) => {
+    const next = new Map(plans);
+    next.set(key, plan);
+    _tdQuizPlans.set(owner, next);
+    setState({ owner, open: key });
+  };
+  const rows = evidence.items.slice(0, limit);
+  return <section className="min-w-0 rounded-2xl border border-slate-400 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="teacher-quiz-evidence-title" data-quiz-evidence="true">
+    <h3 id="teacher-quiz-evidence-title" className="text-lg font-bold text-slate-900">{_tdQuizText('question_patterns', 'Quiz questions and next steps')}</h3>
+    <p role="status" className="mt-1 text-sm font-semibold text-slate-800">{_tdQuizSummary(evidence)}</p>
+    <p className="mt-1 text-xs text-slate-600">{_tdQuizText('unknown_audience', 'Assignment audience is unknown unless you confirm it privately. Counts cover imported responses only. A submitted blank can affect the quiz score without being an attempted answer.')}</p>
+    {evidence.learners.some(person => !person.key.startsWith('file:')) && <p className="mt-1 text-xs text-amber-900">{_tdQuizText('no_identity', 'Some files lack a stable learner ID. Each such upload counts separately, even if a name repeats.')}</p>}
+    {rows.length === 0 && <p className="my-3 text-sm text-slate-700">{_tdQuizText('no_items', 'No questions in this view. Try including current work or import a quiz file.')}</p>}
+    <ol className="mt-4 space-y-4">
+      {rows.map((item, i) => {
+        const expanded = open === item.key;
+        const plan = plans.get(item.key);
+        const steps = ['check', 'laterCorrect', 'review'].filter(step => item.nextSteps[step].length);
+        const id = 'teacher-quiz-private-' + i;
+        return <li key={item.key} className="min-w-0 break-words rounded-xl border border-slate-300 p-3 text-sm" data-quiz-item={i} data-quiz-version={item.version}>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h4 className="min-w-0 font-bold text-indigo-900">{_tdQuizDisplayTitle(item)} · {_tdQuizText('item', 'Item {n}', { n: item.index + 1 })}</h4>
+            <span className="min-w-0 text-xs text-slate-600">{_tdQuizVersionLabel(item)}</span>
+          </div>
+          <p className="my-2 whitespace-pre-wrap text-base font-semibold text-slate-900">{inline(item.question)}</p>
+          {!!item.choices.length && <ul className="mb-3 flex flex-wrap gap-2">{item.choices.map((choice, idx) => <li key={idx} className="min-w-0 rounded-md bg-slate-100 px-2 py-1 text-slate-800">{inline(choice)}</li>)}</ul>}
+          {!!item.scored && <div aria-hidden="true" className="mb-2 h-2 overflow-hidden rounded bg-slate-200"><div className="h-full bg-amber-600" style={{ width: (100 * item.count / item.scored) + '%' }} /></div>}
+          <p className="font-bold text-slate-800" data-quiz-counts="true">{_tdQuizCounts(item)}</p>
+          <p className="mt-1 text-xs font-semibold text-amber-900">{_tdQuizOtherStates(item)}</p>
+          {!!steps.length && <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-indigo-900" data-quiz-step-summary="true">
+            {steps.map(step => <li key={step}>{_tdQuizStepLabel(step)} · {item.nextSteps[step].length}</li>)}
+          </ul>}
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <button type="button" className="min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 font-bold text-indigo-800 hover:bg-indigo-100"
+              data-quiz-review={i} aria-expanded={expanded} aria-controls={id}
+              aria-label={_tdQuizText(expanded ? 'close_label' : 'open_label', expanded ? 'Hide private view for {quiz}, item {n}' : 'Review responses privately for {quiz}, item {n}', { quiz: _tdQuizDisplayTitle(item), n: item.index + 1 }) + ' · ' + _tdQuizVersionLabel(item)}
+              onClick={() => setState({ owner, open: expanded ? null : item.key })}>
+              {expanded ? _tdQuizText('hide', 'Hide private view') : _tdQuizText('show', 'Review responses privately')}
+            </button>
+            {plan?.check && <span className="text-xs font-semibold text-teal-900">{_tdQuizText('plan_status', 'Follow-up saved in this session · {n} checked', { n: plan.check.outcomes.size })}</span>}
+          </div>
+          <div id={id} hidden={!expanded}>
+            {expanded && <QuizFollowUpPlanner item={item} evidence={evidence} students={students} gradedIds={gradedIds} plan={plan} save={next => save(item.key, next)} onPlanQuizFollowUp={onPlanQuizFollowUp} />}
+          </div>
+        </li>;
+      })}
+    </ol>
+    {limit < evidence.items.length && <button type="button" className="mt-3 min-h-11 rounded-lg border border-indigo-300 px-3 font-bold text-indigo-800" data-quiz-more="true" onClick={() => setLimit(n => n + 10)}>
+      {_tdQuizText('more', 'Show more questions ({shown} of {total})', { shown: rows.length, total: evidence.items.length })}</button>}
+  </section>;
+};
+
+// Keep these four outputs local. The preview, print dialog and downloaded
+// document share the same reviewed snapshot. Data excluded by the teacher
+// is left out of the document entirely, including hidden nodes.
+function _tdReportMarkup(container) {
+  // The source is a template. External media must never start loading when
+  // a notebook or a legacy file is opened. Preserve embedded drawings only.
+  const body = container.content;
+  body.querySelectorAll('script,iframe,object,embed,form,base,meta,link,frame,frameset,template,svg,math,style,video,audio,source,input,button,textarea,select,noscript').forEach(el => el.remove());
+  body.querySelectorAll('*').forEach(el => {
+    const image = el.tagName === 'IMG' && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,[a-z0-9+/=\s]+$/i.test(el.getAttribute('src') || '');
+    if (el.tagName === 'IMG' && !image) {
+      el.replaceWith(document.createTextNode(el.getAttribute('alt') || ''));
+      return;
+    }
+    for (const attr of Array.from(el.attributes)) {
+      if (attr.name === 'src' && image) continue;
+      if (!/^(?:alt|dir|lang|style|scope|colspan|rowspan|class)$/.test(attr.name)) el.removeAttribute(attr.name);
+      else if (attr.name === 'style' && /url\s*\(|image-set|@import|\\|position\s*:|expression\s*\(/i.test(attr.value)) el.removeAttribute('style');
+    }
+  });
+  return container.innerHTML;
+}
+
+function _tdPrintDocument(title, markup) {
+  return '<!doctype html><html ' + _tdDocLangAttrs() + '><head><meta charset="utf-8">' +
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'">' +
+    '<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + _tdEscapeHtml(title) + '</title><style>' +
+    '*{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}body{font:15px/1.45 system-ui,sans-serif;margin:0;color:#162238;background:white}' +
+    'main{max-width:860px;padding:clamp(10px,3vw,28px);margin:auto}main>div{padding:0!important;font:inherit!important}img{max-width:100%;height:auto}pre{white-space:pre-wrap}' +
+    'h1,h2,h3,h4,thead{break-after:avoid}h1{font-size:1.55rem!important}h2{font-size:1.16rem!important}h3{font-size:1rem!important}h1,h2,h3{line-height:1.25;color:#212c63!important}' +
+    'table{border-collapse:collapse;max-width:100%;font-size:.9rem!important}th,td{vertical-align:top}thead{display:table-header-group}tr,li,.record,.slip,.summary{break-inside:avoid}' +
+    'p,td,th,li,span,[style*="font-size: 12px"],[style*="font-size: 10px"]{font-size:.9rem!important}p,td,th{color:#253653!important}' +
+    '.slip{border-bottom:1px dashed #64748b}.summary>div>div:first-child{color:#334155!important}.summary>div>div:last-child{color:#243675!important}.report-footer{break-inside:avoid;color:#475569!important}.appendix{break-before:page}.summary{flex-wrap:wrap}.summary>div{flex:1 1 9rem!important}' +
+    '@media screen and (max-width:560px){table{table-layout:fixed}td,th{padding:5px 2px!important}td:first-child,th:first-child{width:38%}td,th{font-size:.8rem!important}.record{padding:8px!important}.summary{gap:8px!important}}' +
+    '@page{margin:14mm}@media print{main{padding:0;max-width:none}h1{margin-top:0}p{orphans:2;widows:2}.research>table{margin-bottom:14px!important}.research>table td{padding-block:4px!important}.research>.report-footer{margin-top:12px!important;padding-top:4px!important}.report-footer p{margin-block:6px}.record{margin-bottom:12px!important}.summary{gap:10px!important;margin-bottom:18px!important}.summary>div{padding:10px!important}}' +
+    '</style></head><body><main>' + markup + '</main></body></html>';
+}
+
+function TeacherReportPreview({ report, onClose, stale, t }) {
+  const root = useRef(null), frame = useRef(null);
+  const [include, setInclude] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const label = (key, fallback, params) => tr('dashboard.report.' + key, fallback, params, t);
+  useFocusTrap(root, true, onClose);
+  const markup = useMemo(() => stale ? '' : report.build(include), [report, include, stale]);
+  const html = useMemo(() => _tdPrintDocument(report.title, markup), [report.title, markup]);
+  // The sandbox has its own root font size. Follow the teacher's text size
+  // in the preview without baking a device preference into the family copy.
+  React.useEffect(() => {
+    if (!loaded || stale || report.kind !== 'learning') return;
+    const doc = frame.current?.contentDocument;
+    const heading = root.current?.querySelector('#td-report-heading');
+    if (!doc?.head || !heading) return;
+    const style = doc.createElement('style');
+    style.media = 'screen';
+    doc.head.appendChild(style);
+    const resize = () => {
+      const px = Math.max(16, parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+      style.textContent = 'html{font-size:' + px + 'px}body{font-size:1rem}ul{padding-inline-start:1.2em}';
+    };
+    resize();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+    observer?.observe(heading);
+    return () => { observer?.disconnect(); style.remove(); };
+  }, [loaded, stale, report.kind]);
+  const help = label("print_help", "If the print dialog does not open, download the HTML file and print it from your browser.");
+  const closeText = label("close", "Back to Dashboard");
+  // The browser can focus the child without scrolling the outer dialog.
+  // Keep the report visible after text enlargement or a rotation, while
+  // leaving the reading position inside the report unchanged.
+  React.useEffect(() => {
+    const pane = frame.current;
+    const panel = pane?.parentElement;
+    const child = pane?.contentWindow;
+    if (!loaded || stale || !child || !panel) return;
+    const reveal = () => {
+      if (document.activeElement === pane) panel.scrollTop = panel.scrollHeight;
+    };
+    child.addEventListener('focus', reveal);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(reveal) : null;
+    observer?.observe(panel);
+    if (pane.previousElementSibling) observer?.observe(pane.previousElementSibling);
+    reveal();
+    return () => { observer?.disconnect(); child.removeEventListener('focus', reveal); };
+  }, [loaded, stale, include]);
+  const onFrameLoad = event => {
+    const child = event.currentTarget.contentDocument;
+    if (!child?.querySelector('main')) return;
+    child.addEventListener('keydown', e => {
+      if (e.isComposing) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); }
+      else if (e.key === 'Tab') {
+        // No links or other controls remain in the static report.
+        e.preventDefault();
+        const controls = root.current?.querySelectorAll('button:not([disabled]), input:not([disabled])');
+        if (controls?.length) controls[e.shiftKey ? controls.length - 1 : 0].focus();
+      }
+    });
+    setLoaded(true);
+  };
+  const print = () => {
+    try {
+      const view = frame.current?.contentWindow;
+      if (!view || typeof view.print !== 'function') throw new Error();
+      view.print();
+    } catch (_) { setError(help); }
+  };
+  const save = () => {
+    let url, link;
+    try {
+      url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      link = document.createElement('a');
+      link.href = url;
+      link.download = report.name + '.html';
+      document.body.appendChild(link);
+      link.click();
+    } catch (_) { setError(label("html_failed", "The file could not be downloaded. Try printing from the preview.")); }
+    finally {
+      if (link) link.remove();
+      if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  };
+  const pdf = async () => {
+    if (busy || stale) return;
+    const node = document.createElement('div');
+    node.setAttribute('aria-hidden', 'true');
+    node.style.cssText = 'position:absolute;left:-9999px;top:0;width:800px';
+    const fail = label("pdf_failed", "The PDF could not be created. Choose Print or save as PDF, or download the HTML file.");
+    setBusy(true);
+    setError('');
+    let done = false;
+    try {
+      if (!window.jspdf || !window.jspdf.jsPDF) throw new Error();
+      const doc = new window.jspdf.jsPDF();
+      const docBody = new DOMParser().parseFromString(html, 'text/html').querySelector('main');
+      node.appendChild(docBody);
+      document.body.appendChild(node);
+      await doc.html(node, {
+        callback: result => {
+          if (done || !root.current || !frame.current) return;
+          result.save(report.name + '.pdf');
+          done = true;
+        },
+        x: 10, y: 10, width: 190, windowWidth: 800, autoPaging: 'text'
+      });
+      if (!done) throw new Error();
+    } catch (_) { setError(fail); }
+    finally { done = true; node.remove(); setBusy(false); }
+  };
+  return (
+    <div ref={root} role="dialog" aria-modal="true" data-report-preview={report.kind} aria-labelledby="td-report-heading" aria-describedby="td-report-scope"
+      className="fixed inset-0 z-[250] bg-slate-950/60 flex items-center justify-center p-1 sm:p-4" style={{ zIndex: 250 }}>
+      <style>{`
+        /* The backdrop itself spans the full dashboard. Only the panel inside
+           it should be inset by the small-screen dialog styles. */
+        [data-teacher-surface="dashboard"] > div[data-report-preview] {
+          max-width:none !important; max-height:none !important;
+        }
+      `}</style>
+      <div className="rounded-xl shadow-xl bg-slate-100 text-slate-900 flex flex-col overflow-auto w-full h-full" style={{ maxWidth: '62rem' }}>
+        <div className="shrink-0 bg-white border-b border-slate-300 p-3 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="td-report-heading" className="min-w-0">
+              <span className="block text-xs font-bold text-indigo-800">{label("preview", "Report preview")}</span>
+              <span className="block text-lg font-bold">{report.title}</span>
+            </h2>
+            <button data-autofocus="true" data-report-close="true" type="button" onClick={onClose} className="min-h-11 px-3 rounded-lg border border-slate-400 font-bold text-sm text-slate-800 hover:bg-slate-100">{closeText}</button>
+          </div>
+          <div className="text-sm leading-snug mt-2" id="td-report-scope">
+            {stale ? <p role="alert">{label("stale", "The class files changed. Open the report again to review the updated records.")}</p> : <>
+              <p>{report.info || label("private_copy", "For staff review. Check the pages and who they include before saving a copy.")}</p>
+              {report.omitted?.length > 0 && <details className="mt-1 rounded-lg bg-amber-50 px-2 text-amber-950">
+                <summary className="font-bold cursor-pointer py-3">{report.omittedLabel}</summary>
+                <ul className="pb-2 list-disc ps-5" data-omitted-files="true">{report.omitted.map((name, i) => <li key={i}><bdi>{name}</bdi></li>)}</ul>
+              </details>}
+              {report.option && <label className="min-h-11 flex items-center gap-2 font-bold cursor-pointer">
+                <input type="checkbox" className="w-5 h-5 shrink-0" data-report-private="true" checked={include} disabled={busy} onChange={e => {
+                  setLoaded(false); setError(''); setInclude(e.target.checked);
+                }} />
+                <span>{report.option}</span>
+              </label>}
+              {include && <p role="status" className="font-bold text-amber-950 bg-amber-50 rounded-lg px-2 py-1">{label("named", "Includes individual records. Keep this copy private.")} {report.detail}</p>}
+            </>}
+          </div>
+          {!stale && <>
+            <div className="flex flex-wrap gap-1 sm:gap-2 mt-2">
+              <button type="button" data-report-print="true" disabled={!loaded || busy} onClick={print} className="min-h-11 px-2 sm:px-3 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm disabled:opacity-60">{label("print", "Print or save as PDF")}</button>
+              <button type="button" data-report-html="true" disabled={busy} onClick={save} className="min-h-11 px-2 sm:px-3 rounded-lg border border-slate-400 text-sm font-bold text-slate-900 hover:bg-slate-100">{label("html", "Download HTML")}</button>
+              {typeof window.jspdf?.jsPDF === 'function' && <button type="button" data-report-pdf="true" disabled={busy} onClick={pdf} className="min-h-11 px-3 rounded-lg border border-slate-400 text-sm font-bold text-slate-900 hover:bg-slate-100">{busy ? label("building", "Preparing PDF…") : label("pdf", "Download PDF")}</button>}
+            </div>
+            {error ? <p role="alert" className="text-sm mt-2 font-bold text-red-800">{error}</p>
+              : <p className="text-xs mt-2 text-slate-700">{help}</p>}
+          </>}
+        </div>
+        {!stale && <iframe key={include ? 'with-details' : 'summary'} ref={frame} onLoad={onFrameLoad} title={report.title}
+          sandbox="allow-same-origin allow-modals" referrerPolicy="no-referrer" tabIndex={0}
+          className="block flex-1 border-0 w-full bg-white" style={{ minHeight: 'min(60vh, 15rem)' }} srcDoc={html} />}
+      </div>
+    </div>
+  );
+}
+
+// One imported file at a time. Never join by learner name, concept label,
+// prompt text, or the position of another resource in the collection.
+function _tdLearningReview(student, writingProgressFor) {
+  const history = Array.isArray(student?.history) ? student.history : [];
+  const work = student?.responses || {};
+  const modules = typeof window !== 'undefined' && window.AlloModules;
+  const grader = modules?.QuizLiveAggregators;
+  const fingerprint = modules?.ResourceContentFingerprint?.fingerprint;
+  const signature = grader?.assessmentItemSignature;
+  const items = new Map(), requested = new Map(), drafts = new Map(), links = new Map(), reviews = [];
+  const text = (value, max=4000) => typeof value === 'string' && value.length <= max ? value.trim() : '';
+  const owns = (obj,key) => Object.prototype.hasOwnProperty.call(obj,key);
+  const unique = (map,key,row) => { if (key) map.set(key,map.has(key) ? null : row); };
+  const keyOf = (ref, key) => JSON.stringify([ref,key]);
+  const uploaded = student?.kind === 'alloflow-student-submission';
+  for (const item of history) {
+    const id = _tdDirectionOwner(item);
+    if (id && id.length <= 300) unique(items,id,item);
+  }
+  if (uploaded && Array.isArray(student.writingReviews)) {
+    for (const row of student.writingReviews) unique(requested,text(row?.resourceId,300),row);
+  }
+  if (typeof writingProgressFor === 'function') {
+    for (const [id,item] of items) {
+      if (item?.type !== 'sentence-frames' || item.data?.assessmentMode || item.config?.assessmentMode ||
+          !owns(work,id) || !work[id] || typeof work[id] !== 'object' || Array.isArray(work[id])) continue;
+      const answers = work[id];
+      const marker = uploaded ? requested.get(id) : answers._writingReview;
+      let state;
+      try { state = writingProgressFor(item,{ ...answers, _writingReview:marker }); }
+      catch (_) { continue; } // One unreadable resource must not hide the other work.
+      if (!state?.answered || !state.version) continue;
+      const fields = new Map();
+      if (item.data?.mode !== 'paragraph' && Array.isArray(item.data?.items)) {
+        item.data.items.forEach((row,index)=>{
+          const key = text(row?.studyKey,80);
+          if (!key) return;
+          const response = owns(answers,index) && row.selected !== false && row.isSelected !== false && text(row.text)
+            ? text(answers[index],12000) : '';
+          unique(fields,key,response ? { prompt:row.text, response } : null);
+        });
+      }
+      drafts.set(id,{id, title:text(item.title,180), position:history.indexOf(item), fields, ...state});
+    }
+  }
+  const ready = [...drafts.values()].filter(draft=>draft.ready);
+  if (!signature || !grader?.evaluateSavedQuiz || !grader?.gradeResponseForItem || !fingerprint) return {ready,reviews};
+
+  // Portable submissions deliberately omit image bytes. Resolve only the
+  // authored text alternative, using the exact point and version the learner saw.
+  for (const [id,item] of items) {
+    if (item?.type !== 'image') continue;
+    const anno = item.data?.annotations;
+    const panels = item.data?.visualPlan?.panels;
+    if (!Array.isArray(panels) || anno?.challengeActive || anno?.challengeMode) continue;
+    const byId = new Map();
+    panels.forEach((panel,index)=>unique(byId,text(panel?.id,80),{panel,index}));
+    for (const entry of byId.values()) {
+      const panel = entry?.panel, hash = text(panel?.explore?.imageHash,120);
+      const points = panel?.explorePoints ?? panel?.explore?.points;
+      if (!hash || panel.type !== 'image' || panel.failed || panel.decorative || !Array.isArray(points) ||
+          points.length > 8 || anno?.imageOverrides?.[entry.index] && anno.imageOverrides[entry.index] !== panel.imageUrl) continue;
+      if (panel.imageUrl && (typeof panel.imageUrl !== 'string' ||
+          (modules.AltText?.hashImage && modules.AltText.hashImage(panel.imageUrl) !== hash))) continue;
+      for (const point of points) {
+        const check = point?.check, explain = point?.explain;
+        if (!text(point?.id,80) || !text(point?.label,60) || !text(point?.description,800) ||
+            !text(check?.resourceRef,300) || !text(check.itemKey,80) ||
+            points.filter(p=>p?.id === point.id).length !== 1) continue;
+        const key = keyOf(check.resourceRef, check.itemKey);
+        const version = signature({question:point.label,options:[id,panel.id,point.id,hash,point.description]});
+        const draft = drafts.get(explain?.resourceRef), field = draft?.fields.get(explain?.itemKey);
+        const writing = field ? { ...field, version:draft.version, ready:draft.ready, id:draft.id, key:explain.itemKey } : null;
+        if (!links.has(key)) links.set(key,[]);
+        links.get(key).push({version,label:point.label,description:point.description,writing});
+      }
+    }
+  }
+
+  for (const [id,quiz] of items) {
+    if (quiz?.type !== 'quiz' || !owns(work,id)) continue;
+    const data = quiz.data, settings = data?.deliverySettings || {};
+    if (!Array.isArray(data?.questions) || data.answerKeysWithheld || data.assessmentMode || quiz.config?.assessmentMode ||
+        (settings.feedbackTiming !== undefined && settings.feedbackTiming !== 'immediate') ||
+        settings.quickCheckMode || settings.timeLimitMinutes > 0 || settings.pacing === 'one-at-a-time') continue;
+    let grade;
+    try { grade = grader.evaluateSavedQuiz(data,work[id]); }
+    catch (_) { continue; }
+    const snapshot = grade?.snapshot, identity = snapshot?.assessmentIdentity;
+    if (!grade?.aligned || grade.withheld || !snapshot || !Array.isArray(grade.items) || !Array.isArray(grade.byQuestion) ||
+        identity?.sessionCode || identity?.activityId || !text(snapshot.attemptId,200) ||
+        (identity?.resourceId !== id && identity?.resourceId !== quiz.id)) continue;
+    const keys = new Map(), versions = new Map();
+    data.questions.forEach(q=>{
+      unique(keys,text(q?.studyKey,80),q);
+      unique(versions,signature(q),q);
+    });
+    data.questions.forEach((q,index)=>{
+      const entry = grade.items[index], cell = grade.byQuestion[index];
+      if (!entry?.hasResponse || !text(q?.question) || (q.type || 'mcq') !== 'mcq' ||
+          q.keyWithheld || q.answerKeyDisputed || q.answerKeyUnderReview || q.selected === false || q.isSelected === false ||
+          q.keyCheck && q.keyCheck.status !== 'confirmed' || !Array.isArray(q.options) || q.options.length < 2 ||
+          !q.options.every(value=>text(value)) || new Set(q.options).size !== q.options.length ||
+          cell?.versionMismatch || cell?.versionUnverified || !cell?.evaluable || !['correct','incorrect'].includes(cell.status) ||
+          versions.get(entry.questionSignature) !== q || !Array.isArray(entry.practice) || entry.practice.length > 10) return;
+      const choices = entry.practice;
+      const final = choices[choices.length-1], answer = entry.answer;
+      if (!final || !Number.isInteger(answer?.optionIdx) || final.response !== q.options[answer.optionIdx] ||
+          !text(answer.optionText) || final.response !== answer.optionText) return;
+      const edges = keys.get(q.studyKey) === q ? (links.get(keyOf(id,q.studyKey)) || []) : [];
+      const attempts = choices.map(row=>{
+        const choice = q.options.indexOf(row?.response);
+        if (choice < 0) return row?.response === 'I do not know yet' ? {unsure:true} : null;
+        const result = grader.gradeResponseForItem({answer:{optionIdx:choice,optionText:row.response},questionSignature:entry.questionSignature},q,data.scoringPolicy);
+        if (!result?.evaluable || !['correct','incorrect'].includes(result.status)) return null;
+        const note = row.note?.version === entry.questionSignature && row.note.choice === choice ? row.note : null;
+        const reason = text(note?.reason,1200);
+        const authorship = reason && ['own','help'].includes(note?.authorship) ? note.authorship : '';
+        const hint = Array.isArray(q.optionFeedback) && q.optionFeedback.length === q.options.length ? text(q.optionFeedback[choice]) : '';
+        const feedback = row.feedbackOffered === true && hint && note?.feedback === signature({question:hint,options:[row.response]}) ? hint : '';
+        const matching = note?.picture ? edges.filter(link=>link.version === note.picture) : [];
+        return { response:row.response, status:result.status, reason, authorship, feedback, picture:matching.length === 1 ? matching[0] : null };
+      });
+      if (attempts.some(a=>!a) || attempts[attempts.length-1].status !== cell.status) return;
+      const matchingWriting = new Map();
+      const marked = attempts.map(a=>a.picture).filter(Boolean);
+      for (const link of marked.length ? marked : edges) {
+        const frame = link.writing;
+        if (frame) matchingWriting.set(keyOf(frame.id,frame.key),frame);
+      }
+      const writing = matchingWriting.size === 1 ? [...matchingWriting.values()][0] : null;
+      const transfer = entry.transferScored === false && text(entry.transferResponse,12000) && text(q.transferPrompt) &&
+        entry.transferPrompt === q.transferPrompt.trim() ? { prompt:entry.transferPrompt, response:entry.transferResponse.trim() } : null;
+      if (!writing && !transfer && attempts.length === 1 && !attempts[0].reason && !attempts[0].feedback && !attempts[0].picture && !edges.length) return;
+      const revised = attempts.length > 1 && attempts[0].response !== final.response;
+      const corrected = revised && attempts[0].status === 'incorrect' && cell.status === 'correct';
+      // Persist only a decision and a version key. A changed answer, explanation,
+      // prompt, support, attempt or learner must require a fresh teacher review.
+      const key = fingerprint(['lesson-review-v1',text(student.studentFileId,100),text(student.assignmentId,300),
+        text(student.classId,300),text(student.studentNickname,300),text(identity.workspaceScope,300),text(identity.userId,300),
+        id,snapshot.attemptId,index,entry.questionSignature,text(q.correctAnswer),Number.isInteger(q.correctIndex) ? q.correctIndex : null,
+        text(identity.keyVersion,100),attempts,writing,transfer]);
+      if (!key) return;
+      reviews.push({key,question:q.question,index,title:text(quiz.title,180),attempts,revised,corrected,writing,transfer});
+    });
+  }
+  return {ready,reviews};
+}
+
+// A family copy starts blank. It can contain a teacher-entered topic and a
+// small set of reviewed observations. Never serialize the learner's file,
+// the teacher's private notes, a response, a prompt, or an answer key.
+function _tdFamilyUpdate(review, decision, topic, label) {
+  if (!['example','practice','demonstrated'].includes(decision)) return null;
+  const title = label('family', 'Learning update');
+  const subject = typeof topic === 'string' ? topic.trim().slice(0,100) : '';
+  const facts = [];
+  const last = review.attempts[review.attempts.length-1];
+  if (review.corrected) facts.push(label('family_corrected','A revised answer was correct.'));
+  else if (review.revised) facts.push(label('family_revision','The learner reconsidered an earlier answer.'));
+  if (review.attempts.some(a=>a.feedback)) facts.push(label('family_feedback','The learner said the feedback helped.'));
+  if (review.attempts.some(a=>a.picture)) facts.push(label('family_picture','The learner said a diagram helped.'));
+  if (last.reason && last.authorship === 'own') facts.push(label('family_independent','The learner said they explained the latest answer on their own.'));
+  else if (last.reason && last.authorship === 'help') facts.push(label('family_help','The learner said they explained the latest answer with help.'));
+  else if (review.attempts.some(a=>a.reason)) facts.push(label('family_reason','The learner explained an answer in writing.'));
+  if (review.writing) facts.push(label('family_writing','The learner wrote about the same idea in a related activity.'));
+  if (review.transfer) facts.push(label('family_transfer','The learner tried the idea in a new situation.'));
+  if (!facts.length) facts.push(label('family_attempt','The learner answered a practice question.'));
+  const judgment = decision === 'demonstrated'
+    ? label('family_understood','The learner showed understanding of this idea.')
+    : decision === 'practice' ? label('family_practice','More practice would help the learner build this skill.')
+    : label('family_example','The teacher would like to see one more example.');
+  const ask = decision === 'demonstrated'
+    ? label('ask_extend','Where else could you use this idea? How would you explain it to a friend?')
+    : decision === 'practice' ? label('ask_practice','Could you draw or describe what is happening? Which part would you like to try together?')
+    : label('ask_example','Can you think of a different example? What makes it fit?');
+  const h = _tdEscapeHtml;
+  const markup = '<h1>' + h(title) + '</h1>' + (subject ? '<h2><bdi dir="auto">' + h(subject) + '</bdi></h2>' : '') +
+    '<h2>' + h(label('family_work','What the learner tried')) + '</h2><ul>' +
+    facts.map(fact=>'<li>' + h(fact) + '</li>').join('') + '</ul>' +
+    '<div class="record"><h2>' + h(label('family_review','Teacher review')) + '</h2><p>' + h(judgment) + '</p>' +
+    '<h2>' + h(label('family_talk','Talk about it at home')) + '</h2><p>' + h(ask) + '</p></div>';
+  return {kind:'learning', name:'learning-update', title, build:()=>markup,
+    info:label('family_check','Check the topic and the observations before sharing. This copy leaves out names, answers and staff notes. Nothing is sent automatically.')};
+}
+
+function TeacherLearningItem({ entry, label, decision, onDecide, preview }) {
+  const [topic,setTopic] = useState('');
+  const button = 'min-h-11 rounded-lg border border-slate-400 px-3 py-2 font-bold text-sm';
+  const options = [
+    ['example', label('example','Ask for another example')],
+    ['practice', label('practice','Keep practicing')],
+    ['demonstrated', label('demonstrated','Demonstrated understanding')]
+  ];
+  const verdict = options.find(row=>row[0] === decision)?.[1];
+  const { attempts, writing, transfer } = entry;
+  const line = (value, strong=false) => <div dir="auto" className={strong ? 'font-semibold whitespace-pre-wrap' : 'whitespace-pre-wrap'}>{value}</div>;
+  const edge = 'border-s-2 border-indigo-300 ps-3 py-1 space-y-1';
+  return (
+    <details data-td-learning-item="" className="rounded-xl border border-slate-300 bg-white">
+      <summary className="cursor-pointer font-semibold rounded-xl p-3 min-h-11">
+        <span className="text-sm font-bold text-indigo-800">
+          {entry.title && <><bdi>{entry.title}</bdi> · </>}{label('question','Question {n}',{n:entry.index+1})}
+        </span>
+        <span className="block mt-1" dir="auto">{entry.question}</span>
+        <span className="block mt-1 text-sm font-bold text-slate-700">
+          {verdict || label('awaiting','Awaiting review')}
+          {entry.corrected ? ' · ' + label('corrected','Correct on revision') : entry.revised ? ' · ' + label('revised','Answer changed') : ''}
+        </span>
+      </summary>
+      <div className="px-3 pb-3 space-y-4">
+        <ol className="space-y-3" aria-label={label('answers','Answers and revisions')}>
+          {attempts.map((attempt,i)=>(
+            <li key={i} data-td-attempt={i} className={edge}>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <h4 className="font-bold text-indigo-800">{i === 0 ? label('first','First answer') : label('retry','Try {n}',{n:i+1})}</h4>
+                {!attempt.unsure && <span className={'text-sm font-bold ' + (attempt.status === 'correct' ? 'text-emerald-800' : 'text-amber-900')}>
+                  {attempt.status === 'correct' ? label('correct','Correct') : label('incorrect','Incorrect')}
+                </span>}
+              </div>
+              {line(attempt.unsure ? label('unsure','I do not know yet') : attempt.response,true)}
+              {attempt.reason && <div data-td-explanation="">
+                <div className="text-sm font-bold text-slate-700">
+                  {attempt.authorship === 'own' ? label('own','The learner said they explained this on their own')
+                    : attempt.authorship === 'help' ? label('helped','The learner said they explained this with help')
+                    : label('reason','Learner explanation')}
+                </div>
+                {line(attempt.reason)}
+              </div>}
+              {(attempt.feedback || attempt.picture) && <div data-td-support="" className="bg-indigo-50 rounded-lg p-2 text-sm space-y-1">
+                <h5 className="font-bold text-indigo-900">{label('support','What the learner said helped')}</h5>
+                {attempt.feedback && <div><strong>{label('feedback','Feedback')}</strong>{line(attempt.feedback)}</div>}
+                {attempt.picture && <div><strong>{label('diagram','Diagram')} · <bdi>{attempt.picture.label}</bdi></strong>{line(attempt.picture.description)}</div>}
+              </div>}
+            </li>
+          ))}
+        </ol>
+        {writing && <section data-td-linked-writing="" className={edge}>
+          <h4 className="font-bold text-indigo-800">{label('writing','Related writing')} · {writing.ready ? label('ready','Ready for review') : label('draft','Draft')}</h4>
+          {line(writing.prompt)}{line(writing.response,true)}
+        </section>}
+        {transfer && <section className={edge} data-td-transfer="">
+          <h4 className="font-bold text-indigo-800">{label('transfer','New situation · unscored')}</h4>
+          {line(transfer.prompt)}{line(transfer.response,true)}
+        </section>}
+        <fieldset className="min-w-0 border-t border-slate-300">
+          <legend className="pt-1 pe-2 font-bold">{label('decision','Your review')}</legend>
+          <p className="text-sm text-slate-700">{label('guidance','Look for an explanation or a new example before judging understanding. This review stays on this device and leaves the score unchanged.')}</p>
+          <div className="flex flex-wrap gap-2 mt-2">
+            {options.map(([id,name])=>(
+              <label key={id} className={'flex items-center min-h-11 rounded-lg px-2 py-1 gap-2 cursor-pointer border text-sm font-bold ' +
+                (decision === id ? 'border-indigo-700 bg-indigo-50 text-indigo-900' : 'border-slate-400 bg-white')}>
+                <input type="radio" className="shrink-0 w-5 h-5" name={'td-learning-'+entry.key} value={id}
+                  data-td-verdict={id} checked={decision === id} onChange={()=>onDecide(id)} />
+                <span>{name}</span>
+              </label>
+            ))}
+          </div>
+          {verdict && <button className="min-h-11 font-bold text-sm text-indigo-800 underline" type="button"
+            data-td-clear-verdict="" onClick={e=>{
+              e.currentTarget.closest('fieldset')?.querySelector('input:checked')?.focus();
+              setTopic(''); onDecide('');
+            }}>{label('clear','Clear review')}</button>}
+        </fieldset>
+        {verdict && <div className="space-y-2 bg-slate-50 rounded-lg p-3">
+          <label className="block">
+            <span className="font-bold">{label('topic','Topic for the family (optional)')}</span>
+            <span className="block text-sm">{label('topic_hint','Describe the idea in a few words. Leave out names and private details.')}</span>
+            <input dir="auto" type="text" data-td-family-topic="" autoComplete="off" maxLength={100} value={topic}
+              className="block w-full mt-1 min-h-11 rounded-lg border border-slate-400 bg-white p-2 text-base" onChange={e=>setTopic(e.target.value)} />
+          </label>
+          <button type="button" data-td-family-preview="" className={button+' bg-indigo-700 text-white hover:bg-indigo-800'}
+            onClick={()=>preview(_tdFamilyUpdate(entry,decision,topic,label))}>{label('preview','Preview family update')}</button>
+        </div>}
+      </div>
+    </details>
+  );
+}
+
+function TeacherLearningReview({ student, writingProgressFor, decisions, update, problem, jump, preview, t }) {
+  const grader = window.AlloModules?.QuizLiveAggregators;
+  const { ready,reviews } = useMemo(()=>_tdLearningReview(student,writingProgressFor),[student,writingProgressFor,grader]);
+  if (!ready.length && !reviews.length) return null;
+  const label = (key,fallback,params) => tr('dashboard.learning_' + key,fallback,params,t);
+  const count = reviews.filter(row=>decisions.has(row.key)).length;
+  return (
+    <section data-td-learning-review="" className="bg-white border border-slate-400 rounded-xl p-3 sm:p-5 space-y-3 text-slate-900"
+      style={{overflowWrap:'anywhere'}}>
+      <style>{`
+        [data-td-learning-review] :is(summary,input,button):focus-visible {
+          outline:3px solid currentColor; outline-offset:2px;
+        }
+        [data-td-learning-review] :is(input,button,label,summary) { max-inline-size:100%; min-height:44px; }
+        /* The entire 44px label is the target. Keep the indicator square. */
+        [data-td-learning-review] input[type="radio"] { min-width:0; min-height:0; accent-color:#4338ca; }
+        [data-td-learning-review] :is(span, div, label, fieldset, h4) { min-inline-size:0; }
+        [data-td-learning-review] button { white-space:normal; }
+        [data-td-learning-review] ol { list-style:none; padding:0; }
+        /* At 200% type, four nested rem gutters alone could leave the
+           family preview button with only 60px for its label. */
+        @media (max-width: 600px) {
+          [data-td-learning-review] { padding:10px 7px; line-height:1.45; }
+          [data-td-learning-review] :is([data-td-writing-ready], [data-td-support], [data-td-learning-item] > div, summary, button, label),
+          [data-td-learning-review] [data-td-learning-item] > div > div { padding-inline:6px; }
+          [data-td-learning-review] :is([data-td-attempt], [data-td-linked-writing], [data-td-transfer]) { padding-inline-start:7px; }
+          [data-td-learning-review] fieldset label { gap:6px; }
+          [data-td-learning-review] input[type="radio"] { width:min(1.25rem,28px); height:min(1.25rem,28px); }
+          [data-td-learning-review] [data-td-family-preview] { width:100%; }
+        }
+        @media (forced-colors:active) {
+          [data-td-learning-review] :is(summary,input,button):focus-visible {outline-color:Highlight}
+          [data-td-learning-review] label:has(input:checked) {outline:2px solid Highlight}
+        }
+      `}</style>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 className="font-bold text-lg text-slate-900">{label('title','Learning review')}</h3>
+        {!!reviews.length && <span role="status" className="text-sm font-semibold text-indigo-800">
+          {label('count','{count} of {total} reviewed',{count,total:reviews.length})}
+        </span>}
+      </div>
+      <p className="text-sm text-slate-700" data-td-work-source="">{student.kind === 'alloflow-student-submission'
+        ? label('file','Work received in a submission file') : label('project','Work from a saved project')}</p>
+      {problem && <div role="alert" className="bg-amber-50 text-amber-950 p-2 text-sm font-semibold">
+        {problem === 'pending' ? label('pending','Your review is saved only in this window. Try again before closing.')
+          : label('read','Some reviews could not be read. The original records are unchanged.')}
+        <button type="button" className="block font-bold underline" onClick={()=>update()}>{label('again','Try again')}</button>
+      </div>}
+      {ready.map(draft=><div key={draft.id} data-td-writing-ready="" className="flex items-center justify-between flex-wrap p-3 gap-2 rounded-lg bg-emerald-50 text-emerald-950">
+        <div>
+          <h4 className="font-bold">{label('ready','Ready for review')}</h4>
+          <div className="font-semibold"><bdi>{draft.title}</bdi></div>
+          <div className="text-sm">{label('started','{count} of {total} prompts started',{count:draft.answered,total:draft.total})}</div>
+        </div>
+        <button type="button" onClick={()=>jump(draft.position)} className="rounded-lg border border-emerald-800 font-bold text-sm py-2 px-3">
+          {label('open','Review writing')}
+        </button>
+      </div>)}
+      {reviews.map(entry=><TeacherLearningItem key={entry.key} entry={entry} label={label}
+        decision={decisions.get(entry.key)} preview={preview}
+        onDecide={value=>{
+          const key = entry.key;
+          update(map=>value ? map.set(key,value) : map.delete(key));
+        }} />)}
+    </section>
+  );
+}
+
 // @section TEACHER_DASHBOARD — Main teacher dashboard
-const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboardData, addToast, setSelectedStudentId: setSelectedStudentIdProp, setDashboardView: setDashboardViewProp, dashboardView: dashboardViewProp, selectedStudentId: selectedStudentIdProp, generateResourceHTML, onOpenBehaviorLens, callGemini, onSafetyFlag }) => {
+const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboardData, addToast, setSelectedStudentId: setSelectedStudentIdProp, setDashboardView: setDashboardViewProp, dashboardView: dashboardViewProp, selectedStudentId: selectedStudentIdProp, generateResourceHTML, onOpenBehaviorLens, callGemini, onSafetyFlag, onPlanQuizFollowUp, writingProgressFor }) => {
   const [internalSelectedStudentId, setInternalSelectedStudentId] = useState(null);
   const [internalDashboardView, setInternalDashboardView] = useState('list');
   const [runtimeCrisisAlerts, setRuntimeCrisisAlerts] = useState([]);
@@ -15685,24 +17693,78 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   };
   const { t } = useContext(LanguageContext);
   const modalRef = useRef(null);
+  const dashboardScroll = useRef(null);
+  const learnerHeading = useRef(null);
+  const learnerWork = useRef(null);
+  // Keep one scroll area for the overview and the full response cards. The
+  // overview can be taller than the viewport even with only one activity.
+  React.useLayoutEffect(() => {
+    if (dashboardView === 'detail' && dashboardScroll.current) dashboardScroll.current.scrollTop = 0;
+  }, [dashboardView, selectedStudentId]);
+  // The keyboard may resize only the visual viewport. Keep the active topic
+  // inside the dashboard without stealing focus or resetting the selection.
+  React.useEffect(() => {
+    const area = dashboardScroll.current;
+    if (dashboardView !== 'detail' || !area) return;
+    const view = window.visualViewport;
+    let pending;
+    const reveal = () => {
+      const field = document.activeElement;
+      if (!field?.matches('[data-td-family-topic]') || !area.contains(field) || view?.scale > 1) return;
+      const pane = area.getBoundingClientRect();
+      const heading = learnerHeading.current;
+      const sticky = heading && getComputedStyle(heading).position === 'sticky';
+      const top = Math.max(view?.offsetTop || 0, pane.top, sticky ? heading.getBoundingClientRect().bottom : 0);
+      const bottom = Math.min(pane.bottom, view ? view.offsetTop + view.height : window.innerHeight);
+      if (bottom <= top) return;
+      const rect = field.getBoundingClientRect();
+      const gap = Math.min(10, (bottom - top - rect.height) / 2);
+      if (rect.bottom > bottom - gap) area.scrollTop += rect.bottom - bottom + gap;
+      else if (rect.top < top + gap) area.scrollTop += rect.top - top - gap;
+    };
+    const schedule = () => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(reveal);
+    };
+    area.addEventListener('focusin', schedule);
+    window.addEventListener('resize', schedule);
+    view?.addEventListener('resize', schedule);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
+    observer?.observe(area);
+    return () => {
+      area.removeEventListener('focusin', schedule);
+      window.removeEventListener('resize', schedule);
+      view?.removeEventListener('resize', schedule);
+      observer?.disconnect();
+      cancelAnimationFrame(pending);
+    };
+  }, [dashboardView, selectedStudentId]);
+  const reviewLearnerWork = (index) => {
+    const area = dashboardScroll.current, heading = learnerHeading.current;
+    const work = Number.isInteger(index) ? learnerWork.current?.querySelector('[data-td-resource-index="' + index + '"]') : learnerWork.current;
+    if (!area || !work) return;
+    const inset = heading && window.getComputedStyle(heading).position === 'sticky' ? heading.offsetHeight : 0;
+    area.scrollTop += work.getBoundingClientRect().top - area.getBoundingClientRect().top - inset - 12;
+    work.focus({ preventScroll: true });
+  };
   useFocusTrap(modalRef, true, onClose);
+  const [report, setReport] = useState(null);
+  const reportSource = useRef(null);
+  const feedbackRun = useRef(0);
+  const reportText = (key, fallback, params) => tr('dashboard.report.' + key, fallback, params, t);
+  const preview = details => {
+    feedbackRun.current++;
+    setReport({ ...details, files: dashboardData, list: getCurrentFilteredStudents });
+  };
   const [gradedIds, setGradedIds] = useState(new Set());
+  // Unsaved notes follow the individual upload only while this dashboard is open.
+  const commentDrafts = useRef(new Map());
   // Teacher comment threads per (student, resource). Persisted to localStorage
   // since the dashboard is a one-way student→teacher upload and the comments
   // are the teacher's PRIVATE annotations, not shared with the student.
   // Shape: Map<string "{studentId}:{resourceId}", Array<{ id, text, timestamp }>>
-  const [teacherComments, setTeacherComments] = useState(() => {
-      try {
-          const stored = localStorage.getItem('allo_teacher_comments');
-          if (stored) return new Map(JSON.parse(stored, _teacherSafeJsonReviver));
-      } catch (_) {}
-      return new Map();
-  });
-  React.useEffect(() => {
-      try {
-          localStorage.setItem('allo_teacher_comments', JSON.stringify(Array.from(teacherComments.entries())));
-      } catch (_) {}
-  }, [teacherComments]);
+  const [teacherComments, updateComments, commentProblem] = useTeacherReviews('allo_teacher_comments');
+  const [learningDecisions, updateLearningDecisions, learningProblem] = useTeacherReviews('allo_teacher_learning_reviews_v1');
   const _commentKey = (studentId, resourceId) => `${studentId || 'unknown'}:${resourceId || 'unknown'}`;
   // Notes follow the student's file ID, which is the same on every import; older files keep the per-import ID.
   const _notesStudentId = (s) => (s && typeof s.studentFileId === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(s.studentFileId)) ? 'sf:' + s.studentFileId : (s && s.id);
@@ -15712,61 +17774,44 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   const addComment = (studentId, resourceId, text) => {
       const trimmed = (text || '').trim();
       if (!trimmed) return;
-      setTeacherComments(prev => {
-          const next = new Map(prev);
-          const key = _commentKey(studentId, resourceId);
+      const key = _commentKey(studentId, resourceId);
+      const comment = { id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), text: trimmed, timestamp: new Date().toISOString() };
+      const saved = updateComments(next => {
           const list = next.get(key) || [];
-          next.set(key, [...list, { id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), text: trimmed, timestamp: new Date().toISOString() }]);
-          return next;
+          next.set(key, [...list, comment]);
       });
-      if (addToast) addToast(tr('dashboard.comments.saved', 'Comment saved.', undefined, t), 'success');
+      if (saved && addToast) addToast(tr('dashboard.comments.saved', 'Comment saved.', undefined, t), 'success');
   };
   const deleteComment = (studentId, resourceId, commentId) => {
-      setTeacherComments(prev => {
-          const next = new Map(prev);
-          const key = _commentKey(studentId, resourceId);
+      const key = _commentKey(studentId, resourceId);
+      updateComments(next => {
           const list = next.get(key) || [];
           const updated = list.filter(c => c.id !== commentId);
           if (updated.length === 0) next.delete(key);
           else next.set(key, updated);
-          return next;
       });
   };
-  const [adventureOverrides, setAdventureOverrides] = useState(() => {
-      try {
-          const stored = localStorage.getItem('allo_teacher_adv_overrides_v1');
-          if (stored) return new Map(JSON.parse(stored, _teacherSafeJsonReviver));
-      } catch (_) {}
-      return new Map();
-  });
-  React.useEffect(() => {
-      try {
-          localStorage.setItem('allo_teacher_adv_overrides_v1', JSON.stringify(Array.from(adventureOverrides.entries())));
-      } catch (_) {}
-  }, [adventureOverrides]);
+  const [adventureOverrides, updateOverrides, gradeProblem] = useTeacherReviews('allo_teacher_adv_overrides_v1');
   const getAdventureOverride = React.useCallback((studentId, resourceId) => {
-      return adventureOverrides.get(_commentKey(studentId, resourceId)) || null;
+      return normalizeTeacherOverride(adventureOverrides.get(_commentKey(studentId, resourceId))) || null;
   }, [adventureOverrides]);
   const gradeText = useTeacherGradeText();
-  const saveAdventureOverride = React.useCallback((studentId, resourceId, overrideData) => {
-      setAdventureOverrides(prev => {
-          const next = new Map(prev);
-          const key = _commentKey(studentId, resourceId);
-          if (!overrideData || (!overrideData.score && !overrideData.note)) {
-              next.delete(key);
-          } else {
-              next.set(key, {
-                  score: String(overrideData.score || '').slice(0, 60),
-                  note: String(overrideData.note || '').slice(0, 400),
-                  updatedAt: new Date().toISOString()
-              });
-          }
-          return next;
+  const saveAdventureOverride = React.useCallback((studentId, resourceId, value) => {
+      const overrideData = normalizeTeacherOverride(value);
+      const key = _commentKey(studentId, resourceId);
+      const entry = overrideData && (overrideData.score || overrideData.note) ? {
+          score: String(overrideData.score || '').slice(0, 60),
+          note: String(overrideData.note || '').slice(0, 400),
+          updatedAt: new Date().toISOString()
+      } : null;
+      const saved = updateOverrides(next => {
+          if (entry) next.set(key, entry);
+          else next.delete(key);
       });
-      if (addToast) addToast(overrideData && (overrideData.score || overrideData.note)
+      if (saved && addToast) addToast(entry
         ? tr('teacher.grade_review.saved', 'Teacher grade override saved.', undefined, t)
         : tr('teacher.grade_review.cleared', 'Teacher grade override cleared.', undefined, t), 'success');
-  }, [addToast, gradeText]);
+  }, [addToast, t, updateOverrides]);
   const [studentFilter, setStudentFilter] = useState('all');
   const [studentSearch, setStudentSearch] = useState('');
   const [studentSort, setStudentSort] = useState('default');
@@ -15776,9 +17821,13 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   const handleDashboardTabKeyDown = (event, tabId) => {
       if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       const currentIndex = dashboardTabIds.indexOf(tabId);
+      let rtl = false;
+      try { rtl = getComputedStyle(event.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
       let nextIndex = currentIndex;
-      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % dashboardTabIds.length;
-      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + dashboardTabIds.length) % dashboardTabIds.length;
+      if (event.key === 'ArrowRight') nextIndex = rtl ? (currentIndex - 1 + dashboardTabIds.length) % dashboardTabIds.length : (currentIndex + 1) % dashboardTabIds.length;
+      else if (event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % dashboardTabIds.length;
+      else if (event.key === 'ArrowLeft') nextIndex = rtl ? (currentIndex + 1) % dashboardTabIds.length : (currentIndex - 1 + dashboardTabIds.length) % dashboardTabIds.length;
+      else if (event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + dashboardTabIds.length) % dashboardTabIds.length;
       else if (event.key === 'Home') nextIndex = 0;
       else if (event.key === 'End') nextIndex = dashboardTabIds.length - 1;
       else return;
@@ -15790,6 +17839,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const clearConfirmDialogRef = useRef(null);
   const clearConfirmTriggerRef = useRef(null);
+  const clearBackdropDownRef = useRef(false);
   useEffect(() => {
     if (!showClearConfirm) return;
     clearConfirmDialogRef.current?.querySelector('[data-safe-default="true"]')?.focus();
@@ -15843,10 +17893,11 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       const quizAvgFor = (st) => {
           const hist = Array.isArray(st.history) ? st.history : [];
           const resps = (st.responses && typeof st.responses === 'object') ? st.responses : {};
+          const repeated = _tdRepeatedQuizOwners(hist, resps);
           let sum = 0, n = 0;
           hist.forEach(h => {
               if (h && h.type === 'quiz') {
-                  const ev = _tdEvaluateQuizForStudent(h, resps);
+                  const ev = _tdEvaluateQuizForStudent(h, resps, repeated);
                   if (ev.total > 0 && ev.scorePct !== null) { sum += ev.scorePct; n += 1; }
               }
           });
@@ -15872,6 +17923,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           return 0;
       });
   }, [dashboardData, studentFilter, studentSearch, studentSort, gradedIds]);
+  reportSource.current = getCurrentFilteredStudents;
   const handleBulkExportTriageSummaryHtml = () => {
       const students = getCurrentFilteredStudents();
       if (students.length === 0) {
@@ -16229,22 +18281,21 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           } else if (Array.isArray(d.sections)) {
               d.sections.forEach(sec => { if (sec) lines.push(`${sec.label || ''}: ${(Array.isArray(sec.bullets) ? sec.bullets : []).join('; ')}`); });
           }
+          if (!lines.length && typeof d.text === 'string' && d.text.trim()) lines.push(d.text.trim());
           if (d.connections) lines.push('Connections: ' + d.connections);
           const fb = d.feedback && typeof d.feedback === 'object' ? d.feedback : null;
           return `<div class="note-card"><div class="kind">${esc(tt)}</div><h3>${esc(entry.title || 'Notebook Entry')}</h3><div class="body">${lines.length ? lines.map(l => `<p>${esc(l)}</p>`).join('') : '<p class="muted">(Blank entry)</p>'}</div>${fb && fb.strength ? `<div class="coach"><strong>Strength:</strong> ${esc(fb.strength)}${fb.growthNudge ? '<br><strong>Next Step:</strong> ' + esc(fb.growthNudge) : ''}</div>` : ''}</div>`;
       };
+      const files = _tdDashboardCounts(students);
       const sections = students.map((student, idx) => {
-          const sid = _notesStudentId(student);
           const notebookEntries = (student.history || []).filter(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart'));
-          const entryHtml = notebookEntries.map(entry => {
-              const comments = getCommentsFor(sid, entry.id) || [];
-              const commentsHtml = comments.length ? `<div class="tnotes"><strong>Teacher Notes:</strong><ul>${comments.map(c => `<li>${esc(c.text)}</li>`).join('')}</ul></div>` : '';
-              return renderNotePlain(entry) + commentsHtml;
-          }).join('');
+          // Study packs are for hand-back. Only the separate staff preview
+          // can include private comments, after the teacher opts in.
+          const entryHtml = notebookEntries.map(renderNotePlain).join('');
           const breakCls = idx < students.length - 1 ? 'sheet sheet-break' : 'sheet';
           return `<article class="${breakCls}"><h2>${esc(student.studentNickname || 'Anonymous')} &mdash; Study Notebook (${notebookEntries.length} ${notebookEntries.length === 1 ? 'entry' : 'entries'})</h2>${entryHtml}</article>`;
       }).join('\n');
-      const html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Class Study Notebooks (${students.length} students)</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #6d28d9;padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 4px;font-size:20px;color:#2e1065}.sub{margin:0;font-size:12px;color:#475569}.sheet{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:18px}.sheet h2{margin:0 0 12px;font-size:16px;color:#312e81;border-bottom:1px solid #e2e8f0;padding-bottom:6px}.note-card{border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:10px;page-break-inside:avoid}.kind{font-size:10px;font-weight:700;letter-spacing:.05em;color:#6d28d9}.note-card h3{margin:2px 0 6px;font-size:14px}.body p{margin:3px 0;font-size:13px;white-space:pre-wrap}.coach{margin-top:8px;padding:7px 9px;border-radius:6px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:12px}.tnotes{margin-bottom:10px;padding:7px 9px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.tnotes ul{margin:4px 0 0;padding-inline-start:18px}.muted{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:10px}.sheet-break{page-break-after:always}}</style></head><body><header><h1>&#128211; Class Study Notebooks (${students.length} student${students.length === 1 ? '' : 's'})</h1><p class="sub">${esc(dateStr)} &bull; Offline-safe CSP HTML study pack &bull; UDL 0% conventions penalty.</p></header><main>${sections}</main><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP Export</footer></body></html>`;
+      const html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Class Study Notebooks (${files.files})</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #6d28d9;padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 4px;font-size:20px;color:#2e1065}.sub{margin:0;font-size:12px;color:#475569}.sheet{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:18px}.sheet h2{margin:0 0 12px;font-size:16px;color:#312e81;border-bottom:1px solid #e2e8f0;padding-bottom:6px}.note-card{border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:10px;page-break-inside:avoid}.kind{font-size:10px;font-weight:700;letter-spacing:.05em;color:#6d28d9}.note-card h3{margin:2px 0 6px;font-size:14px}.body p{margin:3px 0;font-size:13px;white-space:pre-wrap}.coach{margin-top:8px;padding:7px 9px;border-radius:6px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:12px}.note-card,.sheet{overflow-wrap:anywhere}.muted{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:10px}.sheet-break{page-break-after:always}}</style></head><body><header><h1>&#128211; Class Study Notebooks</h1><p class="sub">${esc(files.text)} &bull; ${esc(dateStr)} &bull; Offline-safe CSP HTML study pack &bull; UDL 0% conventions penalty.</p></header><main>${sections}</main><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP Export</footer></body></html>`;
       try {
           const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
           const url = URL.createObjectURL(blob);
@@ -16258,81 +18309,71 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           if (addToast) addToast(students.length === 1
             ? tr('teacher_ui.exported_html_study_packs_one', 'Exported HTML study packs for {count} student.', { count: students.length }, t)
             : tr('teacher_ui.exported_html_study_packs_many', 'Exported HTML study packs for {count} students.', { count: students.length }, t), 'success');
-      } catch (_) {}
+      } catch (_) { if (addToast) addToast(tr('toasts.export_failed', 'Export failed.', undefined, t), 'error'); }
   };
-  const handleBulkExportNotebooksPDF = async () => {
+  const handleBulkExportNotebooksPDF = () => {
       const students = getCurrentFilteredStudents().filter(s => (s.history || []).some(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart')));
       if (students.length === 0) {
           if (addToast) addToast(tr('dashboard.bulk.no_notebook_students', 'No students in the current filter have notebook entries.', undefined, t), 'info');
           return;
       }
-      if (!window.jspdf) {
-          if (addToast) addToast(tr('dashboard.bulk.pdf_unavailable', 'PDF library not loaded.', undefined, t), 'error');
-          return;
-      }
-      if (addToast) addToast(tr('dashboard.bulk.generating_notebooks_pdf', students.length === 1 ? 'Generating notebook PDF for {count} student...' : 'Generating notebook PDF for {count} students...', { count: students.length }, t), 'info');
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const renderCommentsBlock = (studentId, resourceId) => {
-          const list = getCommentsFor(studentId, resourceId);
-          if (!list || list.length === 0) return '';
-          const items = list.map(c => `
-              <li style="margin-bottom:8px; padding:8px 10px; background:#fffbeb; border-inline-start:3px solid #f59e0b; border-radius:4px;">
-                  <div style="font-size:0.85em; color:#1e293b; line-height:1.5; white-space:pre-wrap;">${escapeHtml(c.text)}</div>
-                  <div style="font-size:0.7em; color:#92400e; font-style:italic; margin-top:4px;">📝 ${new Date(c.timestamp).toLocaleString()}</div>
-              </li>
-          `).join('');
-          return `
-              <div style="margin-top:12px;">
-                  <div style="font-size:0.7em; font-weight:bold; text-transform:uppercase; color:#92400e; margin-bottom:6px;">💬 Teacher notes (${list.length})</div>
-                  <ul style="list-style:none; padding:0; margin:0;">${items}</ul>
+      const totalNotes = students.reduce((sum, student) => sum + (student.history || [])
+        .filter(item => item && (item.type === 'note-taking' || item.type === 'anchor-chart'))
+        .reduce((n, item) => n + getCommentsFor(_notesStudentId(student), item.id).length, 0), 0);
+      const title = reportText("notebooks", "Class notebooks");
+      const files = _tdDashboardCounts(students);
+      const missing = '<p>' + _tdEscapeHtml(reportText("missing_entry", "This entry could not be shown. Check the original file.")) + '</p>';
+      const build = includeNotes => {
+          const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const renderCommentsBlock = (studentId, resourceId) => {
+              const list = getCommentsFor(studentId, resourceId);
+              if (!list || list.length === 0) return '';
+              const items = list.map(c => `
+                  <li style="margin-bottom:8px; padding:8px 10px; background:#fffbeb; border-inline-start:3px solid #f59e0b; border-radius:4px;">
+                      <div style="font-size:0.85em; color:#1e293b; line-height:1.5; white-space:pre-wrap;">${escapeHtml(c.text)}</div>
+                      <div style="font-size:0.7em; color:#92400e; font-style:italic; margin-top:4px;">📝 ${new Date(c.timestamp).toLocaleString()}</div>
+                  </li>
+              `).join('');
+              return `
+                  <div style="margin-top:12px;">
+                      <div style="font-size:0.9em;font-weight:bold;color:#92400e;margin-bottom:6px;">${_tdEscapeHtml(reportText("note_count", "Teacher comments · {count}", { count: list.length }))}</div>
+                      <ul style="list-style:none; padding:0; margin:0;">${items}</ul>
+                  </div>
+              `;
+          };
+          const studentSections = students.map((student, sidx) => {
+              const notebookEntries = (student.history || []).filter(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart'));
+              const entriesHtml = notebookEntries.map((item) => {
+                  try {
+                      const body = generateResourceHTML ? generateResourceHTML(item, true, student.responses || {}) : '';
+                      const comments = includeNotes ? renderCommentsBlock(_notesStudentId(student), item.id) : '';
+                      return (body || missing) + comments;
+                  } catch (_) { return missing; }
+              }).filter(Boolean).join('<hr style="margin:30px 0; border:0; border-top:1px dashed #cbd5e1;" />');
+              // A private comment count also belongs only on an opted-in staff copy.
+              const commentCount = includeNotes ? notebookEntries.reduce((sum, item) => sum + getCommentsFor(_notesStudentId(student), item.id).length, 0) : 0;
+              return `
+                  <div style="margin-bottom:40px; ${sidx > 0 ? 'page-break-before:always;' : ''}">
+                      <h2 style="font-size:18px; font-weight:bold; color:#4f46e5; border-bottom:2px solid #c7d2fe; padding-bottom:6px; margin-bottom:16px;">
+                          ${_tdEscapeHtml(reportText("file_header", "File {number} · {name}", { number: sidx + 1, name: student.studentNickname || 'Anonymous' }))} · ${_tdEscapeHtml(reportText("entry_count", "Notebook entries · {count}", { count: notebookEntries.length }))}${commentCount ? ' · ' + _tdEscapeHtml(reportText("note_count", "Teacher comments · {count}", { count: commentCount })) : ''}
+                      </h2>
+                      ${entriesHtml || '<p style="color:#64748b; font-style:italic;">No notebook entries.</p>'}
+                  </div>
+              `;
+          }).join('');
+          const reportHtml = `
+              <div style="font-family:Helvetica,sans-serif; padding:30px; color:#1e293b; font-size:11px; line-height:1.5;">
+                  <h1>${_tdEscapeHtml(title)}${includeNotes ? ' · ' + _tdEscapeHtml(reportText("review_only", "Staff copy")) : ''}</h1>
+                  <p>${_tdEscapeHtml(files.text)} · ${new Date().toLocaleDateString()}</p>
+                  ${studentSections}
               </div>
           `;
+          const container = document.createElement('template');
+          container.innerHTML = _tdSafeReportHtml(reportHtml);
+          return _tdReportMarkup(container);
       };
-      const studentSections = students.map((student, sidx) => {
-          const notebookEntries = (student.history || []).filter(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart'));
-          const entriesHtml = notebookEntries.map((item) => {
-              try {
-                  const body = generateResourceHTML ? generateResourceHTML(item, true, student.responses || {}) : '';
-                  const comments = renderCommentsBlock(_notesStudentId(student), item.id);
-                  return body + comments;
-              } catch (_) { return ''; }
-          }).filter(Boolean).join('<hr style="margin:30px 0; border:0; border-top:1px dashed #cbd5e1;" />');
-          // Count any teacher comments on this student for the header badge
-          const commentCount = notebookEntries.reduce((sum, item) => sum + getCommentsFor(_notesStudentId(student), item.id).length, 0);
-          return `
-              <div style="margin-bottom:40px; ${sidx > 0 ? 'page-break-before:always;' : ''}">
-                  <h2 style="font-size:18px; font-weight:bold; color:#4f46e5; border-bottom:2px solid #c7d2fe; padding-bottom:6px; margin-bottom:16px;">
-                      ${_tdEscapeHtml(student.studentNickname || 'Anonymous')} — Notebook (${notebookEntries.length} ${notebookEntries.length === 1 ? 'entry' : 'entries'})${commentCount > 0 ? ` <span style="font-size:11px; font-weight:normal; color:#92400e;">· ${commentCount} teacher note${commentCount === 1 ? '' : 's'}</span>` : ''}
-                  </h2>
-                  ${entriesHtml || '<p style="color:#64748b; font-style:italic;">No notebook entries.</p>'}
-              </div>
-          `;
-      }).join('');
-      const reportHtml = `
-          <div style="font-family:Helvetica,sans-serif; padding:30px; color:#1e293b; font-size:11px; line-height:1.5;">
-              <h1 style="font-size:20px; color:#4f46e5; border-bottom:2px solid #4f46e5; padding-bottom:8px; margin-bottom:4px;">Class Notebook Export</h1>
-              <p style="font-size:11px; color:#64748b; margin-top:0;">${students.length} students · ${new Date().toLocaleDateString()} · Generated by AlloFlow</p>
-              ${studentSections}
-          </div>
-      `;
-      const container = document.createElement('div');
-      container.style.position = 'absolute';
-      container.style.left = '-9999px';
-      container.style.top = '0';
-      container.innerHTML = _tdSafeReportHtml(reportHtml);
-      document.body.appendChild(container);
-      try {
-          await doc.html(container, {
-              callback: (d) => { d.save(`class_notebooks_${new Date().toISOString().split('T')[0]}.pdf`); if (addToast) addToast(tr('dashboard.bulk.notebooks_pdf_saved', 'Class notebooks PDF saved.', undefined, t), 'success'); },
-              x: 8, y: 8, width: 195,
-              windowWidth: 800,
-          });
-      } catch (err) {
-          if (addToast) addToast((tr("teacher.ui.pdf_error", "PDF error:") + " ") + err.message, 'error');
-      }
-      document.body.removeChild(container);
+      preview({ kind: 'notebook', title, build, name: 'class_notebooks_' + new Date().toISOString().slice(0, 10),
+        option: totalNotes ? reportText("notes", "Include private teacher comments ({count})", { count: totalNotes }) : '' });
   };
   const handleBulkGenerateFeedback = async () => {
       const students = getCurrentFilteredStudents().filter(s => (s.history || []).some(h => h && h.type === 'note-taking'));
@@ -16349,8 +18390,13 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       // Generate one teacher-facing summary feedback per student. Strengths-first
       // framing per the existing per-instance pattern. Output goes into a PDF
       // bundle so the teacher can print + hand back individual sheets.
-      const results = [];
-      for (const student of students) {
+      const run = ++feedbackRun.current;
+      const current = () => run === feedbackRun.current && reportSource.current === getCurrentFilteredStudents && !!modalRef.current;
+      const results = [], omitted = [];
+      for (const [index, student] of students.entries()) {
+          if (!current()) return;
+          const name = student.studentNickname || 'Anonymous';
+          const skip = () => omitted.push(reportText("file_header", "File {number} · {name}", { number: index + 1, name }));
           const notes = (student.history || []).filter(h => h && h.type === 'note-taking').slice(0, 3);
           const sample = notes.map(n => {
               const d = n.data || {};
@@ -16367,7 +18413,8 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
                   if (typeof onSafetyFlag === 'function') onSafetyFlag({ source: 'teacher_bulk_feedback', student: safeStudent, categories: crisisCheck.categories });
                   if (typeof window !== 'undefined' && typeof window.__alloOnSafetyFlag === 'function') window.__alloOnSafetyFlag({ source: 'teacher_bulk_feedback', student: safeStudent, categories: crisisCheck.categories });
               } catch (_) {}
-              results.push({ name: safeStudent, feedback: '[Safety Review Needed — AI feedback skipped. Possible crisis disclosure detected; follow school safety protocol immediately (988 / text HOME to 741741).]' });
+              // Safety alerts remain in the staff workspace. Never print them on a learner slip.
+              skip();
               continue;
           }
           const prompt = `
@@ -16382,52 +18429,44 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
 `.trim();
           try {
               const txt = await Promise.resolve(callGemini(prompt, false));
-              results.push({ name: student.studentNickname || 'Anonymous', feedback: (txt || '').trim() });
+              if (typeof txt === 'string' && txt.trim()) results.push({ name, feedback: txt.trim() });
+              else skip();
           } catch (e) {
-              results.push({ name: student.studentNickname || 'Anonymous', feedback: '(could not generate)' });
+              skip();
           }
       }
-      if (!window.jspdf) {
-          if (addToast) addToast(tr("teacher.ui.pdf_library_not_loaded", "PDF library not loaded."), 'error');
+      if (!current()) return;
+      if (!results.length) {
+          if (addToast) addToast(reportText("none", "No feedback sheets are ready. Review the files in the Dashboard."), 'warning');
           return;
       }
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      const sections = results.map((r, i) => `
-          <div style="margin-bottom:30px; padding:15px; background:#fffbeb; border-inline-start:4px solid #f59e0b; ${i > 0 && i % 3 === 0 ? 'page-break-before:always;' : ''}">
+      const title = reportText("feedback", "Feedback sheets");
+      const info = reportText("check_feedback", "Read each sheet before handing it to the learner named on it.");
+      const omittedLabel = reportText("omitted", "Files without printable feedback ({count}). Review those files separately in the Dashboard.", { count: omitted.length });
+      const sections = results.map(r => `
+          <div class="slip" style="margin-bottom:18px; padding:15px; background:#fffbeb; border-inline-start:4px solid #f59e0b;">
               <div style="font-size:13px; font-weight:bold; color:#92400e; margin-bottom:6px;">📨 ${_tdEscapeHtml(r.name)}</div>
-              <div style="font-size:11px; color:#1e293b; line-height:1.5;">${(r.feedback || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br/>')}</div>
+              <div style="color:#1e293b; line-height:1.5; white-space:pre-wrap;">${_tdEscapeHtml(r.feedback)}</div>
           </div>
       `).join('');
       const reportHtml = `
           <div style="font-family:Helvetica,sans-serif; padding:30px; color:#1e293b; font-size:11px;">
-              <h1 style="font-size:18px; color:#4f46e5; margin-bottom:4px;">Class Feedback Sheets</h1>
-              <p style="font-size:10px; color:#64748b;">Cut along the dashed lines and hand back to each student. ${new Date().toLocaleDateString()}</p>
+              <h1>${_tdEscapeHtml(title)}</h1>
+              <p>${new Date().toLocaleDateString()}</p>
               ${sections}
           </div>
       `;
-      const container = document.createElement('div');
-      container.style.position = 'absolute';
-      container.style.left = '-9999px';
-      container.style.top = '0';
+      const container = document.createElement('template');
       container.innerHTML = _tdSafeReportHtml(reportHtml);
-      document.body.appendChild(container);
-      try {
-          await doc.html(container, {
-              callback: (d) => { d.save(`class_feedback_${new Date().toISOString().split('T')[0]}.pdf`); if (addToast) addToast(tr('dashboard.bulk.feedback_pdf_saved', 'Feedback PDF saved.', undefined, t), 'success'); },
-              x: 8, y: 8, width: 195,
-              windowWidth: 800,
-          });
-      } catch (err) {
-          if (addToast) addToast((tr("teacher.ui.pdf_error", "PDF error:") + " ") + err.message, 'error');
-      }
-      document.body.removeChild(container);
+      const body = _tdReportMarkup(container);
+      preview({ kind: 'feedback', title, info, omitted, omittedLabel, name: 'class_feedback_' + new Date().toISOString().slice(0, 10), build: () => body });
   };
-  const calculateScore = (history) => {
+  const calculateScore = (history, responses) => {
       if (!history || !Array.isArray(history)) return t('dashboard.status.zero_activities');
       let quizCount = 0;
+      const repeated = _tdRepeatedQuizOwners(history, responses);
       history.forEach(item => {
-          if (item.type === 'quiz') {
+          if (item.type === 'quiz' && _tdQuizCompleted(item, responses, repeated)) {
               quizCount++;
           }
       });
@@ -16457,49 +18496,56 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       const avgLevel = studentsWithLevel > 0 ? (totalLevels / studentsWithLevel).toFixed(1) : "-";
       return { count, avgLevel };
   };
-  const { count: studentCount, avgLevel: classAvgLevel } = getClassMetrics();
-  const analytics = useMemo(() => calculateAnalyticsMetrics(dashboardData), [dashboardData]);
+  const { avgLevel: classAvgLevel } = getClassMetrics();
+  const imports = useMemo(() => _tdDashboardCounts(dashboardData), [dashboardData]);
+  const [onlySubmittedQuizzes, setOnlySubmittedQuizzes] = useState(false);
+  const submittedOnly = activeTab === 'insights' && dashboardView !== 'detail' && onlySubmittedQuizzes;
+  const analytics = useMemo(() => calculateAnalyticsMetrics(dashboardData, { submittedOnly }), [dashboardData, submittedOnly]);
   const adventureWritingAnalytics = useMemo(() => _tdAggregateClassAdventureWriting(dashboardData), [dashboardData]);
-  const misconceptionChartData = useMemo(() => analytics.misconceptions.map((m, idx) => ({
-      label: `Q${idx + 1}`,
-      value: m.count
-  })), [analytics.misconceptions]);
   const selectedStudent = useMemo(() => dashboardData.find(s => s.id === selectedStudentId), [dashboardData, selectedStudentId]);
+  const selectedInterventionCount = Object.values(selectedStudent?.interventionLogs || {}).flat().filter(row => row && typeof row === 'object').length;
+  const hasAssessmentData = selectedStudent && (
+    Object.keys(selectedStudent.probeHistory || {}).length > 0 || selectedInterventionCount > 0 ||
+    selectedStudent.surveyResponses?.length > 0 || _tdSessionCount(selectedStudent) !== null ||
+    Object.keys(selectedStudent.externalCBMScores || {}).length > 0 ||
+    selectedStudent.history?.some(item => item?.type === 'note-taking' || item?.type === 'anchor-chart')
+  );
   const getStudentAvgScore = (student) => {
-      if (!student) return 0;
+      if (!student) return null;
       const history = student.history || [];
       const responses = student.responses || {};
       const quizzes = history.filter(h => h.type === 'quiz');
-      if (quizzes.length === 0) return 0;
+      if (quizzes.length === 0) return null;
+      const repeated = _tdRepeatedQuizOwners(quizzes, responses);
       let totalPct = 0;
       let scoredQuizzes = 0;
       quizzes.forEach(quiz => {
-          const evaluated = _tdEvaluateQuizForStudent(quiz, responses);
+          const evaluated = _tdEvaluateQuizForStudent(quiz, responses, repeated);
           if (evaluated.total === 0) return;
           totalPct += evaluated.scorePct;
           scoredQuizzes += 1;
       });
-      return scoredQuizzes > 0 ? Math.round(totalPct / scoredQuizzes) : 0;
+      return scoredQuizzes > 0 ? Math.round(totalPct / scoredQuizzes) : null;
   };
-  const studentAvg = selectedStudent ? getStudentAvgScore(selectedStudent) : 0;
+  const studentAvg = selectedStudent ? getStudentAvgScore(selectedStudent) : null;
+  const classAvg = analytics.scoredQuizCount ? analytics.averageScore : null;
+  const adventureAverage = analytics.avgAdventureLevel > 0 ? analytics.avgAdventureLevel.toFixed(1) : '—';
   const handleClearAll = (event) => {
       clearConfirmTriggerRef.current = event?.currentTarget || document.activeElement;
       setShowClearConfirm(true);
   };
   const confirmClearAll = () => {
+      commentDrafts.current.clear();
+      _tdQuizPlans.delete(dashboardData[0]);
+      setOnlySubmittedQuizzes(false);
       setDashboardData([]);
       setGradedIds(new Set());
       closeClearConfirm();
       if (addToast) addToast(t('dashboard.toasts.dashboard_cleared'), "info");
   };
-  const handleExportResearchPDF = async () => {
-    if (!window.jspdf || !window.jspdf.jsPDF) {
-      if (addToast) addToast(tr("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), 'error');
-      return;
-    }
-    addToast(tr("teacher.ui.generating_research_report", "Generating research report..."), 'info');
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
+  const handleExportResearchPDF = () => {
+    const selected = getCurrentFilteredStudents();
+    const title = tr('teacher.research.report_title', 'AlloFlow research report', undefined, t);
     const date = new Date().toLocaleDateString();
     // Compute TAM data
     const allSurveys = dashboardData.flatMap(s => _tdNormalizeSurveyList(s.surveyResponses));
@@ -16523,19 +18569,20 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     const intStats = calcStats(tamConstructs.intention);
     // Compute probe data
     const allProbes = dashboardData.flatMap(s => s.probeHistory ? Object.values(s.probeHistory).flat() : []);
-    const wcpmProbes = allProbes.filter(p => p.wcpm !== undefined);
-    const dcpmProbes = allProbes.filter(p => p.dcpm !== undefined);
-    const accProbes = allProbes.filter(p => p.accuracy !== undefined);
-    const wcpmStats = calcStats(wcpmProbes.map(p => p.wcpm));
-    const dcpmStats = calcStats(dcpmProbes.map(p => p.dcpm));
-    const accStats = calcStats(accProbes.map(p => p.accuracy));
+    const wcpmProbes = allProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.wcpm) && Number(p.wcpm) >= 0);
+    const dcpmProbes = allProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.dcpm) && Number(p.dcpm) >= 0);
+    const accuracyValues = allProbes.map(_tdProbeAccuracy).filter(value => value !== null);
+    const wcpmStats = calcStats(wcpmProbes.map(p => Number(p.wcpm)));
+    const dcpmStats = calcStats(dcpmProbes.map(p => Number(p.dcpm)));
+    const accStats = calcStats(accuracyValues);
     // Session data
-    const totalSessions = dashboardData.reduce((s, st) => s + (Number(st && st.sessionCounter) || 0), 0);
+    const sessions = _tdSessionStats(dashboardData);
     const totalFidelity = dashboardData.reduce((s, st) => s + (Array.isArray(st && st.fidelityLog) ? st.fidelityLog.length : 0), 0);
-    const reportHtml = `
-        <div style="font-family: 'Times New Roman', serif; padding: 40px; color: #333; max-width: 800px; margin: 0 auto;">
-            <h1 style="text-align: center; font-size: 18px; font-weight: bold; margin-bottom: 5px;">${_tdEscapeHtml(t('teacher.research.report_title') || 'AlloFlow UDL Platform — Research Data Report')}</h1>
-            <p style="text-align: center; font-size: 12px; color: #666; margin-bottom: 30px;">Generated: ${_tdEscapeHtml(date)} | N = ${dashboardData.length} students</p>
+    const build = includeDetails => {
+      const reportHtml = `
+        <div class="research" style="font-family: 'Times New Roman', serif; padding: 40px; color: #333; max-width: 800px; margin: 0 auto;">
+            <h1 style="text-align: center; font-size: 18px; font-weight: bold; margin-bottom: 5px;">${_tdEscapeHtml(title)}</h1>
+            <p style="text-align: center; font-size: 12px; color: #666; margin-bottom: 30px;">Generated: ${_tdEscapeHtml(date)} | ${_tdEscapeHtml(imports.text)}<br>${_tdEscapeHtml(imports.guidance)}</p>
             <hr style="border: 1px solid #333; margin-bottom: 25px;">
             <h2 style="font-size: 14px; font-weight: bold; margin-bottom: 10px;">${_tdEscapeHtml(t('teacher.research.table1_heading') || 'Table 1. TAM Survey Construct Descriptives')}</h2>
             <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 25px;">
@@ -16572,7 +18619,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     </tr>
                 </tbody>
             </table>
-            <h2 style="font-size: 14px; font-weight: bold; margin-bottom: 10px;">${t('teacher.research.table2_heading') || 'Table 2. Oral Reading Fluency Probe Descriptives'}</h2>
+            <h2 style="font-size: 14px; font-weight: bold; margin-bottom: 10px;">${_tdEscapeHtml(reportText("table_probes", "Table 2. Fluency and accuracy measures"))}</h2>
             <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 25px;">
                 <thead>
                     <tr style="border-bottom: 2px solid #333; border-top: 2px solid #333;">
@@ -16612,39 +18659,32 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     </tr>
                 </thead>
                 <tbody>
-                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t('class_analytics.total_students')}</td><td style="text-align: center; padding: 6px 8px;">${dashboardData.length}</td></tr>
-                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t('class_analytics.total_sessions')}</td><td style="text-align: center; padding: 6px 8px;">${totalSessions}</td></tr>
-                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t('research.avg_sessions')}</td><td style="text-align: center; padding: 6px 8px;">${dashboardData.length > 0 ? (totalSessions / dashboardData.length).toFixed(1) : 0}</td></tr>
+                    ${[[imports.fileLabel, imports.files], [imports.knownLabel, imports.known], [imports.missingLabel, imports.unlinked]].map(([label, value]) =>
+                      `<tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${_tdEscapeHtml(label)}</td><td style="text-align: center; padding: 6px 8px;">${value}</td></tr>`).join('')}
+                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t('class_analytics.total_sessions')}</td><td style="text-align: center; padding: 6px 8px;">${sessions.total ?? 'N/A'}</td></tr>
+                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${_tdEscapeHtml(reportText("sessions_file", "Average sessions per file with a recorded count"))}</td><td style="text-align: center; padding: 6px 8px;">${sessions.average}</td></tr>
                     <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t('research.fidelity_records')}</td><td style="text-align: center; padding: 6px 8px;">${totalFidelity}</td></tr>
                     <tr style="border-bottom: 2px solid #333;"><td style="padding: 6px 8px;">${t('research.total_probes')}</td><td style="text-align: center; padding: 6px 8px;">${allProbes.length}</td></tr>
                 </tbody>
             </table>
-            <div style="page-break-before: always;"></div>
+            ${includeDetails ? `<section class="appendix">
             <h2 style="font-size: 16px; font-weight: bold; margin-top: 30px; margin-bottom: 15px; border-bottom: 2px solid #333; padding-bottom: 5px;">${t('teacher.research.appendix_a_heading') || 'Appendix A: Individual Student Data'}</h2>
-            ${dashboardData.filter(s => {
-                                          if (studentFilter === 'needs-support') return _tdBuildCrossToolSupportTriage([s]).flagged.length > 0;
-                                          if (studentFilter === 'probes') return s.probeHistory && Object.keys(s.probeHistory).length > 0;
-                                          if (studentFilter === 'surveys') return _tdNormalizeSurveyList(s.surveyResponses).length > 0;
-                                          if (studentFilter === 'notebook') return (s.history || []).some(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart'));
-          if (studentFilter === 'dbq') return (s.history || []).some(h => h && h.type === 'dbq');
-                                          if (studentFilter === 'graded') return gradedIds.has(s.id);
-                                          if (studentFilter === 'ungraded') return !gradedIds.has(s.id);
-                                          return true;
-                                      }).map((student, idx) => {
+            ${selected.map((student, idx) => {
                 const sProbes = student.probeHistory ? Object.values(student.probeHistory).flat() : [];
                 const sSurveys = _tdNormalizeSurveyList(student.surveyResponses);
-                const sQuizzes = (student.history || []).filter(h => h.type === "quiz");
-                const sExplore = (student.history || []).filter(h => h.type === "explore-challenge");
-                const sSessions = Number(student && student.sessionCounter) || 0;
-                const sProbeWcpm = sProbes.filter(p => p && p.wcpm !== undefined && Number.isFinite(Number(p.wcpm)));
+                const repeated = _tdRepeatedQuizOwners(student.history || [], student.responses);
+                const sQuizzes = (student.history || []).filter(h => h?.type === 'quiz' && _tdQuizCompleted(h, student.responses, repeated));
+                const sExplore = (student.history || []).filter(h => h?.type === "explore-challenge");
+                const sSessions = _tdSessionCount(student) ?? 'N/A';
+                const sProbeWcpm = sProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.wcpm) && Number(p.wcpm) >= 0);
                 const avgWcpm = sProbeWcpm.length > 0 ? (sProbeWcpm.reduce((s,p) => s + Number(p.wcpm), 0) / sProbeWcpm.length).toFixed(1) : "N/A";
                 // Notebook activity (note-taking templates + anchor charts)
-                const sNotes = (student.history || []).filter(h => h.type === "note-taking");
-                const sAnchorCharts = (student.history || []).filter(h => h.type === "anchor-chart");
+                const sNotes = (student.history || []).filter(h => h?.type === "note-taking");
+                const sAnchorCharts = (student.history || []).filter(h => h?.type === "anchor-chart");
                 const sNotebookFeedback = sNotes.reduce((sum, e) => sum + (Number(e && e.data && e.data.feedbackCount) || 0), 0);
                 return `
-                <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 4px; ${idx > 0 ? "page-break-before: auto;" : ""}">
-                    <h3 style="font-size: 13px; font-weight: bold; margin-bottom: 8px; color: #333;">Student ${idx + 1}: ${_tdEscapeHtml(student.studentNickname)}</h3>
+                <div class="record" style="margin-bottom:20px; padding:15px; border:1px solid #cbd5e1; border-radius:6px;">
+                    <h3>${_tdEscapeHtml(reportText("file_header", "File {number} · {name}", { number: idx + 1, name: student.studentNickname || 'Anonymous' }))}</h3>
                     <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 10px;">
                         <tr style="border-bottom: 1px solid #eee;">
                             <td style="padding: 4px 6px; color: #666; width: 40%;">${_tdEscapeHtml(t('research.sessions_completed'))}</td>
@@ -16689,8 +18729,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     <p style="font-size: 10px; font-weight: bold; color: #555; margin-bottom: 4px;">${t('teacher.research.quiz_scores_label') || 'Quiz Scores:'}</p>
                     <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px;">
                         ${sQuizzes.map(q => {
-                            const ev = _tdEvaluateQuizForStudent(q, student.responses || {});
-                            const scoreTxt = ev.scorePct !== null ? Math.round(ev.scorePct) + '%' : (q.score !== undefined ? String(q.score) : '—');
+                            const ev = _tdEvaluateQuizForStudent(q, student.responses || {}, repeated);
+                            const scoreTxt = ev.scorePct !== null ? Math.round(ev.scorePct) + '%' : '—';
                             const labelTxt = q.title || q.label || '';
                             return `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: #ede9fe; color: #5b21b6; font-weight: bold;">${_tdEscapeHtml(scoreTxt)}${labelTxt ? " " + _tdEscapeHtml(labelTxt) : ""}</span>`;
                         }).join("")}
@@ -16714,49 +18754,33 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     ` : ""}
                 </div>
                 `;
-            }).join("")}
-                        <div style="margin-top: 40px; font-size: 10px; color: #999; text-align: center; border-top: 1px solid #eee; padding-top: 15px;">
+            }).join("")}</section>` : ''}
+                        <div class="report-footer" style="margin-top: 20px; font-size: 12px; color: #475569; text-align: center; border-top: 1px solid #ddd; padding-top: 10px;">
                 <p><em>Note.</em> TAM = Technology Acceptance Model (Davis, 1989). WCPM = Words Correct Per Minute. DCPM = Digits Correct Per Minute.</p>
                 <p>${t('teacher.research.export_footer') || 'Generated by AlloFlow UDL Platform — Research Export Module'}</p>
             </div>
         </div>
     `;
-    const container = document.createElement('div');
-    container.style.position = 'absolute';
-    container.style.left = '-9999px';
-    container.style.top = '0';
-    container.innerHTML = _tdSafeReportHtml(reportHtml);
-    document.body.appendChild(container);
-    try {
-        await doc.html(container, {
-            callback: (doc) => {
-                doc.save('alloflow_research_report_' + new Date().toISOString().split('T')[0] + '.pdf');
-                addToast(tr("teacher.ui.research_report_saved", "Research report saved!"), 'success');
-            },
-            x: 10, y: 10, width: 190,
-            windowWidth: 800,
-        });
-    } catch (err) { addToast((tr("teacher.ui.pdf_error", "PDF error:") + " ") + err.message, 'error'); }
-    document.body.removeChild(container);
+      const container = document.createElement('template');
+      container.innerHTML = _tdSafeReportHtml(reportHtml);
+      return _tdReportMarkup(container);
+    };
+    preview({ kind: 'research', title, build, name: 'alloflow_research_report_' + new Date().toISOString().slice(0, 10),
+      info: reportText("includes", "The summary covers all uploaded files.") + (selected.length ? '' : ' ' + reportText("appendix_empty", "No files match the current filter. Only the class summary is available.")),
+      option: selected.length ? reportText("appendix", "Include names and results from matching files ({count})", { count: selected.length }) : '',
+      detail: reportText("appendix_hint", "The appendix lists each matching file separately, including repeated uploads.") });
   };
-  const handleExportAnalyticsPDF = async () => {
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-          if (addToast) addToast(tr("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), 'error');
-          return;
-      }
-      addToast(t('dashboard.toasts.generating_report'), "info");
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
+  const handleExportAnalyticsPDF = () => {
       const date = new Date().toLocaleDateString();
       const escReport = (value) => String(_quizLiveMd().plain(value)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       const reportHtml = `
         <div style="font-family: Helvetica, sans-serif; padding: 40px; color: #333;">
             <h1 style="color: #4f46e5; border-bottom: 2px solid #ddd; padding-bottom: 10px;">${t('dashboard.report.title')}</h1>
             <p style="color: #666; margin-bottom: 30px;">${t('dashboard.insights.generated_date')} ${date}</p>
-            <div style="display: flex; gap: 20px; margin-bottom: 40px;">
+            <div class="summary" style="display:flex;gap:20px;margin-bottom:32px;">
                 <div style="flex: 1; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #64748b;">${t('dashboard.report.avg_score')}</div>
-                    <div style="font-size: 32px; font-weight: bold; color: #4f46e5;">${analytics.averageScore}%</div>
+                    <div style="font-size: 32px; font-weight: bold; color: #4f46e5;">${classAvg == null ? '—' : classAvg + '%'}</div>
                 </div>
                 <div style="flex: 1; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #64748b;">${t('dashboard.report.participation')}</div>
@@ -16764,24 +18788,33 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 </div>
                 <div style="flex: 1; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #64748b;">${t('dashboard.report.avg_level')}</div>
-                    <div style="font-size: 32px; font-weight: bold; color: #9333ea;">${analytics.avgAdventureLevel.toFixed(1)}</div>
+                    <div style="font-size: 32px; font-weight: bold; color: #9333ea;">${adventureAverage}</div>
                 </div>
             </div>
-            <h2 style="color: #1e293b; margin-bottom: 20px;">${t('dashboard.report.misconceptions')}</h2>
-            ${analytics.misconceptions.length > 0 ? `
+            <h2 style="color: #1e293b; margin-bottom: 12px;">${escReport(_tdQuizText('question_patterns', 'Quiz questions and next steps'))}</h2>
+            <p>${escReport(imports.text)}<br>${escReport(imports.guidance)}</p>
+            <p>${escReport(_tdQuizScope(analytics.quizEvidence))} · ${escReport(_tdQuizParticipation())}</p>
+            ${analytics.quizEvidence?.items.length ? `
+                <p>${escReport(_tdQuizSummary(analytics.quizEvidence))}</p>
+                <p>${escReport(_tdQuizText('report_scope', 'Up to five items, ordered by incorrect attempts. Assignment audience unknown. Files without a learner ID count separately.'))}</p>
                 <ul style="list-style: none; padding: 0;">
-                    ${analytics.misconceptions.map((m, i) => `
-                        <li style="margin-bottom: 15px; padding: 15px; background: #fef2f2; border-inline-start: 4px solid #ef4444; border-radius: 4px;">
-                            <div style="font-weight: bold; color: #991b1b; margin-bottom: 5px;">${t('dashboard.report.question_focus')}:</div>
+                    ${analytics.quizEvidence.items.slice(0, 5).map(m => `
+                        <li style="margin-bottom: 15px; padding: 15px; background: #f8fafc; border-inline-start: 4px solid #4f46e5; border-radius: 4px;">
+                            <div style="font-weight: bold; color: #3730a3; margin-bottom: 5px;">${escReport(_tdQuizDisplayTitle(m))} · #${m.index + 1} · ${escReport(_tdQuizVersionLabel(m))}</div>
                             <div style="font-style: italic; color: #333; margin-bottom: 10px;">"${escReport(m.question)}"</div>
-                            <div style="font-size: 12px; font-weight: bold; color: #ef4444;">${t('dashboard.report.students_missed', { count: m.count })}</div>
+                            <div>${escReport(m.choices.join(' · '))}</div>
+                            <div style="font-size: 12px; font-weight: bold; color: #334155;">${escReport(_tdQuizCounts(m))}</div>
+                            <div>${escReport(_tdQuizOtherStates(m))}</div>
+                            <div style="margin-top:4px;font-weight:600;color:#273163;">${['check', 'laterCorrect', 'review']
+                              .filter(step => m.nextSteps[step].length)
+                              .map(step => escReport(_tdQuizStepLabel(step)) + ' · ' + m.nextSteps[step].length).join(' / ')}</div>
                         </li>
                     `).join('')}
                 </ul>
-            ` : `<p style="font-style: italic; color: #666;">${t('dashboard.insights.no_misconceptions')}</p>`}
+            ` : `<p style="font-style: italic; color: #666;">${escReport(_tdQuizText('no_items', 'No questions in this view. Try including current work or import a quiz file.'))}</p>`}
             ${_tdRenderClassAdventureWritingReportHtml(adventureWritingAnalytics, escReport)}
             <h2 style="color: #1e293b; margin-top: 40px; margin-bottom: 20px;">📊 Research & Assessment Data</h2>
-            <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+            <div class="summary" style="display:flex;gap:20px;margin-bottom:20px;">
                 <div style="flex: 1; padding: 20px; background: #fffbeb; border: 1px solid #fed7aa; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #92400e;">${t('class_analytics.total_probes')}</div>
                     <div style="font-size: 32px; font-weight: bold; color: #d97706;">${dashboardData.reduce((sum, s) => sum + (s.probeHistory ? Object.values(s.probeHistory).flat().length : 0), 0)}</div>
@@ -16792,46 +18825,42 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 </div>
                 <div style="flex: 1; padding: 20px; background: #ecfdf5; border: 1px solid #bbf7d0; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #065f46;">${t('class_analytics.total_sessions')}</div>
-                    <div style="font-size: 32px; font-weight: bold; color: #059669;">${dashboardData.reduce((sum, s) => sum + (Number(s && s.sessionCounter) || 0), 0)}</div>
+                    <div style="font-size: 32px; font-weight: bold; color: #059669;">${_tdSessionStats(dashboardData).total ?? 'N/A'}</div>
                 </div>
             </div>
-            <div style="margin-top: 50px; font-size: 10px; color: #999; text-align: center; border-top: 1px solid #eee; padding-top: 20px;">
+            <div class="report-footer" style="margin-top: 25px; font-size: 12px; color: #475569; text-align: center; border-top: 1px solid #ddd; padding-top: 12px;">
                 ${t('dashboard.report.footer')}
             </div>
         </div>
       `;
-      const container = document.createElement('div');
-      container.style.position = 'absolute';
-      container.style.left = '-9999px';
-      container.style.top = '0';
-      container.style.width = '595px';
+      const container = document.createElement('template');
       container.innerHTML = _tdSafeReportHtml(reportHtml);
-      document.body.appendChild(container);
-      try {
-          await doc.html(container, {
-              callback: function(pdf) {
-                  pdf.save('Class_Analytics_Report.pdf');
-                  document.body.removeChild(container);
-                  addToast(t('dashboard.toasts.report_downloaded'), "success");
-              },
-              x: 10,
-              y: 10,
-              width: 190,
-              windowWidth: 650
-          });
-      } catch (e) {
-          warnLog("PDF Export Error", e);
-          addToast(t('toasts.export_failed'), "error");
-          if (document.body.contains(container)) document.body.removeChild(container);
-      }
+      const body = _tdReportMarkup(container);
+      preview({ kind: 'analytics', title: tr('dashboard.report.title', 'Class Analytics Report', undefined, t),
+        name: 'Class_Analytics_Report', build: () => body });
   };
+  const studentFileLabel = tr('class_analytics.import_files', 'Import Student Files', undefined, t) + ' (.json, .html, .htm)';
   const handleBatchUpload = async (e) => {
     const MAX_BATCH_FILES = 250;
     const MAX_BATCH_FILE_BYTES = 10 * 1024 * 1024;
     const safeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+    const selectedCount = e.target.files?.length || 0;
     const files = Array.from(e.target.files || []).slice(0, MAX_BATCH_FILES);
     if (files.length === 0) return;
-    const promises = files.map(file => new Promise((resolve) => {
+    e.target.value = '';
+    const isHtmlProject = file => /\.html?$/i.test(file?.name || '');
+    // Save to device wraps student JSON in an AlloFlow project. Use the
+    // same reader as Load Project, once per batch even during startup.
+    if (files.some(file => isHtmlProject(file) && file.size <= MAX_BATCH_FILE_BYTES)
+        && !window.AlloModules?.LessonFileEnvelope?.read) {
+        try {
+            await window.__alloEnsureLazyModule?.('LessonFileEnvelope', () => window.__alloPromoteModule?.('LessonFileEnvelope'), 'LessonFileEnvelope');
+        } catch (_) {
+            warnLog('Student project reader unavailable. Continuing with JSON files.');
+        }
+    }
+    const envelope = window.AlloModules?.LessonFileEnvelope;
+    const readSubmission = file => new Promise((resolve) => {
         if (file && typeof file.size === 'number' && file.size > MAX_BATCH_FILE_BYTES) {
             warnLog("Skipping oversized submission file (bytes):", file.size);
             resolve(null);
@@ -16842,17 +18871,47 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             try {
                 const rawText = String(ev.target.result || '');
                 if (rawText.length > MAX_BATCH_FILE_BYTES) { resolve(null); return; }
-                const parsed = JSON.parse(rawText, safeJsonReviver);
-                if (parsed && parsed.mode === 'student' && Array.isArray(parsed.history)) {
-                    const safeNick = (typeof parsed.studentNickname === 'string' && parsed.studentNickname.trim())
-                        ? parsed.studentNickname.trim()
-                        : ((parsed.settings && typeof parsed.settings.nickname === 'string' && parsed.settings.nickname.trim())
-                            ? parsed.settings.nickname.trim()
-                            : "Anonymous");
-                    const crisisScan = _tdScanStudentSubmissionForCrisis(parsed);
+                let text = rawText;
+                if (isHtmlProject(file) || envelope?.isHtmlText?.(rawText)) {
+                    const result = envelope?.read?.(rawText);
+                    if (!result?.ok || result.meta?.kind !== 'student') { resolve(null); return; }
+                    text = result.text;
+                }
+                const parsed = JSON.parse(text.replace(/^\uFEFF/, ''), safeJsonReviver);
+                const project = parsed?.mode === 'student' && Array.isArray(parsed.history);
+                const submitted = parsed?.kind === 'alloflow-student-submission' && Array.isArray(parsed.content);
+                if ((project || submitted) && parsed.mode !== 'teacher' && !parsed.ciphertext) {
+                    const safeNick = [parsed.studentNickname, parsed.settings?.nickname, parsed.nickname, parsed.studentName]
+                        .find(name => typeof name === 'string' && name.trim())?.trim() || "Anonymous";
+                    const responses = parsed.responses ?? parsed.answers ?? {};
+                    if (typeof responses !== 'object' || Array.isArray(responses)) { resolve(null); return; }
+                    // Submit Work already pairs content ids with answer keys. A saved
+                    // project keeps the original resource ids, including repeated ones.
+                    const history = project
+                        ? (window.AlloArtifactIdentity?.projectResponseHistory?.(parsed.history, responses) ?? parsed.history)
+                        : parsed.content;
+                    if ((project && history.length !== parsed.history.length) || history.some(item => !item || typeof item !== 'object' || Array.isArray(item))) {
+                        resolve(null);
+                        return;
+                    }
+                    if (project) {
+                        // Earlier student files could contain an entire device's assessment stores.
+                        const records = window.AlloArtifactIdentity?.learnerAssessmentRecords?.(parsed, parsed.studentNickname || parsed.settings?.nickname);
+                        if (records?.wordSoundsState) parsed.wordSoundsState = records.wordSoundsState;
+                        if (records?.studentProgressSummary) parsed.studentProgressSummary = records.studentProgressSummary;
+                        parsed.probeHistory = records?.probeHistory || {};
+                        parsed.interventionLogs = records?.interventionLogs || {};
+                        parsed.externalCBMScores = records?.externalCBMScores || {};
+                        parsed.surveyResponses = _tdNormalizeSurveyList(records?.surveyResponses);
+                        parsed.fidelityLog = records?.fidelityLog || [];
+                        delete parsed.sessionCounter;
+                    }
+                    const crisisScan = _tdScanStudentSubmissionForCrisis({ ...parsed, history, responses });
                     const validSubmission = {
-                        id: generateUUID(),
                         ...parsed,
+                        id: alloTeacherStableId('submission'),
+                        history,
+                        responses,
                         studentNickname: safeNick,
                         timestamp: typeof parsed.timestamp === 'string' && parsed.timestamp ? parsed.timestamp : new Date().toISOString(),
                         sourceFilename: file.name,
@@ -16868,13 +18927,20 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 resolve(null);
             }
         };
-        reader.onerror = () => {
+        reader.onabort = reader.onerror = () => {
             warnLog("Error reading a file of", file.size, "bytes");
             resolve(null);
         };
         reader.readAsText(file);
-    }));
-    const results = await Promise.all(promises);
+    });
+    // Limit simultaneous reads of large projects and preserve picker order.
+    // A failed or aborted read must not discard the rest of the class.
+    const results = [];
+    const chunkSize = 8;
+    for (let i = 0; i < files.length; i += chunkSize) {
+        const chunk = files.slice(i, i + chunkSize);
+        results.push(...await Promise.all(chunk.map(file => readSubmission(file).catch(() => null))));
+    }
     const validSubmissions = results.filter(item => item !== null);
     if (validSubmissions.length > 0 && setDashboardData) {
         const flaggedUploads = validSubmissions.filter(sub => sub && sub._safetyAlert && Array.isArray(sub._safetyAlert.categories) && sub._safetyAlert.categories.length > 0);
@@ -16899,11 +18965,14 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             });
         }
         setDashboardData(prev => [...prev, ...validSubmissions]);
-        if (addToast) addToast(t('dashboard.toasts.submissions_loaded', { count: validSubmissions.length }), "success");
+        if (addToast && validSubmissions.length < selectedCount) {
+            addToast(tr('class_analytics.student_files_skipped',
+                'Imported {count} of {total} files. Choose up to 250 student JSON or HTML files, each 10 MB or smaller.',
+                { count: validSubmissions.length, total: selectedCount }, t), 'warning');
+        } else if (addToast) addToast(t('dashboard.toasts.submissions_loaded', { count: validSubmissions.length }), "success");
     } else if (files.length > 0) {
         if (addToast) addToast(t('dashboard.toasts.no_files'), "error");
     }
-    e.target.value = "";
   };
   const handleExportCSV = () => {
     if (!dashboardData || dashboardData.length === 0) return;
@@ -16916,7 +18985,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         t('dashboard.csv.header_level'),
         t('dashboard.csv.header_quiz_avg'),
         t('dashboard.csv.header_total_xp'),
-        'Adventure Rubric Avg (1-4)', 'Adventure Optimal Choices', 'Adventure Revisions Improved', 'Adventure Teacher Grade', 'Adventure Needs Support', 'Persona Reflections', 'Persona Reflection Avg', 'Persona Role Swaps', 'Persona Teacher Grade', 'Socratic Check-Ins', 'Socratic Avg', 'Socratic Turns', 'DBQ Essay Avg', 'DBQ Docs Cited', 'DBQ Teacher Grade', 'Other Teacher Grade Overrides', 'Math Avg Score', 'Math Problems Checked', 'Writing Supports Completion', 'Cross-Tool Support Flags', 'Integrity & Originality Flags', 'Probes', 'Avg WCPM', 'Surveys', 'Sessions', 'Cornell Notes', 'Lab Reports', 'Reading Responses', 'Double-Entry Journals', 'Guided Notes', 'Q&A Study Notes', 'Anchor Charts', 'Notebook Feedback Requests'
+        'Adventure Rubric Avg (1-4)', 'Adventure Optimal Choices', 'Adventure Revisions Improved', 'Adventure Teacher Grade', 'Adventure Needs Support', 'Persona Reflections', 'Persona Reflection Avg', 'Persona Role Swaps', 'Persona Teacher Grade', 'Socratic Check-Ins', 'Socratic Avg', 'Socratic Turns', 'DBQ Essay Avg', 'DBQ Docs Cited', 'DBQ Teacher Grade', 'Other Teacher Grade Overrides', 'Math Avg Score', 'Math Problems Checked', 'Writing Supports Completion', 'Cross-Tool Support Flags', 'Integrity & Originality Flags', 'Probes', 'Avg WCPM', 'Surveys', 'Sessions', 'Cornell Notes', 'Lab Reports', 'Reading Responses', 'Double-Entry Journals', 'Guided Notes', 'Q&A Study Notes', 'Anchor Charts', 'Notebook Feedback Requests',
+        'Math Problems Answered', 'Math Problems Checked in Practice', 'Writing Sets Without a Response'
     ];
     const fixedHeaderSet = new Set(fixedHeaders.map(h => String(h || '').trim().toLowerCase()));
     const dedupedRegistryEntries = getTeacherMetricRegistry().filter(e => e && !fixedHeaderSet.has(String(e.label || '').trim().toLowerCase()));
@@ -16959,7 +19029,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         const dbqGradeEntry = dbqItemsForGrade.slice().reverse().map(h => getAdventureOverride(sid, h.id)).find(ov => ov && ov.score);
         const dbqTeacherGrade = dbqGradeEntry?.score || 'N/A';
         const otherOverrideList = (student.history || []).filter(h => h && h.id && !['adventure', 'persona-reflection', 'dbq'].includes(h.type)).map(h => {
-            const ov = getAdventureOverride(sid, h.id);
+            const ov = getAdventureOverride(sid, _tdGradeResourceId(h, student.responses));
             if (!ov || !ov.score) return null;
             return `${h.title || h.type} (${h.type}): ${ov.score}`;
         }).filter(Boolean);
@@ -16975,19 +19045,20 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         let totalQuizScore = 0;
         let quizCount = 0;
         const quizzes = student.history.filter(h => h.type === 'quiz');
+        const repeated = _tdRepeatedQuizOwners(quizzes, student.responses);
         quizzes.forEach(quiz => {
-            const evaluated = _tdEvaluateQuizForStudent(quiz, student.responses || {});
+            const evaluated = _tdEvaluateQuizForStudent(quiz, student.responses || {}, repeated);
             if (evaluated.total === 0) return;
             totalQuizScore += evaluated.scorePct;
             quizCount++;
         });
         const quizAvg = quizCount > 0 ? Math.round(totalQuizScore / quizCount) + "%" : "N/A";
-        const xp = student.stats?.totalXP || "N/A";
+        const xp = [student.globalPoints, student.stats?.totalXP, student.studentProgressSummary?.overview?.globalPoints].find(_tdHasMeasure) ?? "N/A";
         const probeCount = student.probeHistory ? Object.values(student.probeHistory).flat().length : 0;
-        const wcpmProbes = student.probeHistory ? Object.values(student.probeHistory).flat().filter(x => x && Number.isFinite(Number(x.wcpm))) : [];
+        const wcpmProbes = student.probeHistory ? Object.values(student.probeHistory).flat().filter(x => !x?.invalid && _tdHasMeasure(x?.wcpm) && Number(x.wcpm) >= 0) : [];
         const avgWcpm = wcpmProbes.length > 0 ? (wcpmProbes.reduce((sum,x) => sum + Number(x.wcpm), 0) / wcpmProbes.length).toFixed(0) : 'N/A';
         const surveyCount = _tdNormalizeSurveyList(student.surveyResponses).length;
-        const sessionCount = student.sessionCounter || 0;
+        const sessionCount = _tdSessionCount(student) ?? 'N/A';
         // Notebook activity columns
         const hist = student.history || [];
         const noteEntries = hist.filter(h => h && h.type === 'note-taking');
@@ -17001,7 +19072,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         const feedbackCount = noteEntries.reduce((sum, e) => sum + ((e.data && e.data.feedbackCount) || 0), 0);
         // Registry-driven per-tool counts (deduplicated against fixed headers)
         const registryCounts = dedupedRegistryEntries.map(entry => entry.count(student));
-        return [name, date, level, quizAvg, xp, advRubricAvg, advOptimalChoices, advRevisionsImproved, advTeacherGrade, advNeedsSupport, personaReflectionCount, personaReflectionAvg, personaRoleSwapCount, personaTeacherGrade, socraticCheckInCount, socraticAvg, socraticTurns, dbqEssayAvg, dbqDocsCited, dbqTeacherGrade, otherTeacherGrades, mathAvgScore, mathProblemsChecked, sentenceFramesCompletion, crossToolSupportFlags, integrityFlagsCsv, probeCount, avgWcpm, surveyCount, sessionCount, cornellCount, labCount, readingCount, doubleEntryCount, guidedCount, qAndACount, anchorCount, feedbackCount, ...registryCounts].map(_dashCsvCell).join(',');
+        return [name, date, level, quizAvg, xp, advRubricAvg, advOptimalChoices, advRevisionsImproved, advTeacherGrade, advNeedsSupport, personaReflectionCount, personaReflectionAvg, personaRoleSwapCount, personaTeacherGrade, socraticCheckInCount, socraticAvg, socraticTurns, dbqEssayAvg, dbqDocsCited, dbqTeacherGrade, otherTeacherGrades, mathAvgScore, mathProblemsChecked, sentenceFramesCompletion, crossToolSupportFlags, integrityFlagsCsv, probeCount, avgWcpm, surveyCount, sessionCount, cornellCount, labCount, readingCount, doubleEntryCount, guidedCount, qAndACount, anchorCount, feedbackCount,
+          mathScaffoldSummary.mathAttempted, mathScaffoldSummary.mathPracticeChecked, mathScaffoldSummary.scaffoldSetsWithoutResponse, ...registryCounts].map(_dashCsvCell).join(',');
     });
     const csvContent = [headers.map(_dashCsvCell).join(","), ...rows].join("\r\n");
     const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -17014,7 +19086,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     document.body.removeChild(link);
     setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
   };
-  const quizHistory = useMemo(() => selectedStudent?.history?.filter(h => h.type === 'quiz') || [], [selectedStudent?.history]);
+  const duplicateQuizzes = useMemo(() => _tdRepeatedQuizOwners(selectedStudent?.history || [], selectedStudent?.responses), [selectedStudent?.history, selectedStudent?.responses]);
+  const quizHistory = useMemo(() => selectedStudent?.history?.filter(h => h.type === 'quiz' && _tdQuizCompleted(h, selectedStudent.responses, duplicateQuizzes)) || [], [selectedStudent?.history, selectedStudent?.responses, duplicateQuizzes]);
   const dashboardCrisisAlerts = useMemo(() => {
       const merged = runtimeCrisisAlerts.slice();
       (dashboardData || []).forEach(sub => {
@@ -17032,14 +19105,43 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
   }, [dashboardData, runtimeCrisisAlerts]);
   return (
     <div
-        className="fixed inset-0 z-[200] bg-slate-100 flex flex-col animate-in motion-reduce:animate-none fade-in duration-300"
+        data-teacher-surface="dashboard" className="fixed inset-0 z-[200] bg-slate-100 flex flex-col animate-in motion-reduce:animate-none fade-in duration-300"
         ref={modalRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="teacher-grading-dashboard-title"
+        onKeyDown={event => {
+            if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
+            if (event.key !== 'Escape') return;
+            try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) { event.stopPropagation(); return; } } catch (_) {}
+            const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+            if (openDetails && event.currentTarget.contains(openDetails)) {
+                event.preventDefault();
+                event.stopPropagation();
+                openDetails.open = false;
+                const sum = openDetails.querySelector(':scope > summary');
+                if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+            }
+        }}
     >
-      <div className="bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm shrink-0 z-10 flex flex-col">
-          <div className="p-3 sm:p-4 flex flex-wrap justify-between items-center gap-2">
+      {report && <TeacherReportPreview report={report} t={t} onClose={() => setReport(null)}
+        stale={report.files !== dashboardData || report.list !== getCurrentFilteredStudents} />}
+      <div data-td-header="" className="bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm shrink-0 z-10 flex flex-col">
+          {(commentProblem || gradeProblem) && (
+            <div role="alert" data-testid="teacher-review-storage-alert" className="flex flex-wrap items-center gap-2 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-950">
+              <span className="flex-1 min-w-0">
+                {commentProblem === 'pending' || gradeProblem === 'pending'
+                  ? gradeText('pending_changes', 'Some notes or grades are saved only in this window. Retry saving before closing the dashboard.')
+                  : gradeText('read_failed', 'Some saved notes or grades could not be read. The original data is unchanged.')}
+              </span>
+              <button type="button" className="min-h-11 rounded-lg bg-amber-800 px-4 font-bold text-white" onClick={() => {
+                if (commentProblem) updateComments();
+                if (gradeProblem) updateOverrides();
+              }}>{gradeText('common.retry', 'Retry')}</button>
+            </div>
+          )}
+          <div data-td-heading-row="" className="p-3 sm:p-4 lg:pr-32 flex flex-wrap justify-between items-center gap-2">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                 <div className="bg-indigo-100 p-2 rounded-lg text-indigo-600 shrink-0">
                     <Layout size={24} />
@@ -17050,7 +19152,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 {dashboardData.length > 0 && (<>
                     <button type="button"
                         onClick={handleExportCSV} data-help-key="dashboard_export_csv_btn"
-                        className="text-xs font-bold text-green-800 hover:text-green-800 hover:bg-green-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-green-200 shadow-sm flex items-center gap-1"
+                        className="text-xs font-bold text-green-800 hover:text-green-950 hover:bg-green-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-green-200 shadow-sm min-h-11 flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700"
                         title={t('dashboard.export_csv_tooltip')}
                         aria-label={t('dashboard.export_csv_tooltip')}
                     >
@@ -17058,7 +19160,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     </button>
                     <button type="button"
                         onClick={handleExportResearchPDF} data-help-key="dashboard_export_research_btn"
-                        className="text-xs font-bold text-purple-800 hover:text-purple-800 hover:bg-purple-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-purple-200 shadow-sm flex items-center gap-1"
+                        className="text-xs font-bold text-purple-800 hover:text-purple-950 hover:bg-purple-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-purple-200 shadow-sm min-h-11 flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-700"
                         title={t('research.export_apa_title')}
                         aria-label={t('teacher.research.export_btn_aria') || 'Export Research Report'}
                     >
@@ -17068,7 +19170,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 {dashboardData.length > 0 && (
                     <button type="button"
                         onClick={handleClearAll} data-help-key="dashboard_clear_all_btn"
-                        className="text-xs font-bold text-red-500 hover:text-red-700 hover:bg-red-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-transparent hover:border-red-100"
+                        className="text-xs font-bold text-red-700 hover:text-red-900 hover:bg-red-50 min-h-11 inline-flex items-center px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-transparent hover:border-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                         title={t('dashboard.reset_tooltip')}
                         aria-label={t('dashboard.reset_tooltip')}
                     >
@@ -17077,7 +19179,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 )}
                 <button type="button"
                 onClick={onClose}
-                className="p-2 rounded-full text-slate-600 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none shrink-0"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none shrink-0"
                 autoFocus
                 aria-label={t('common.close_dashboard')}
                 >
@@ -17089,30 +19191,30 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
               <div role="tablist" aria-label={t('dashboard.sections') || 'Dashboard sections'} className="flex px-3 sm:px-6 gap-4 sm:gap-6 overflow-x-auto whitespace-nowrap">
                   <button type="button" ref={element => { dashboardTabRefs.current.students = element; }} role="tab" id="teacher-dashboard-tab-students" aria-selected={activeTab === 'students'} aria-controls="teacher-dashboard-panel-students" tabIndex={activeTab === 'students' ? 0 : -1} onKeyDown={event => handleDashboardTabKeyDown(event, 'students')}
                       onClick={() => setActiveTab('students')}
-                      className={`pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'students' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
+                      className={`min-h-11 pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'students' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
                   >
-                      {t('dashboard.tab_students')} ({dashboardData.length})
+                      {t('dashboard.tab_students')}{!imports.unlinked && ' (' + imports.known + ')'}
                   </button>
                   <button type="button" ref={element => { dashboardTabRefs.current.insights = element; }} role="tab" id="teacher-dashboard-tab-insights" aria-selected={activeTab === 'insights'} aria-controls="teacher-dashboard-panel-insights" tabIndex={activeTab === 'insights' ? 0 : -1} onKeyDown={event => handleDashboardTabKeyDown(event, 'insights')}
                       onClick={() => setActiveTab('insights')}
-                      className={`pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'insights' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
+                      className={`min-h-11 pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'insights' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
                   >
                       {t('dashboard.tab_insights')}
                   </button>
                   <button type="button" ref={element => { dashboardTabRefs.current.behavior = element; }} role="tab" id="teacher-dashboard-tab-behavior" aria-selected={activeTab === 'behavior'} aria-controls="teacher-dashboard-panel-behavior" tabIndex={activeTab === 'behavior' ? 0 : -1} onKeyDown={event => handleDashboardTabKeyDown(event, 'behavior')}
                       onClick={() => setActiveTab('behavior')}
-                      className={`pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'behavior' ? 'border-orange-600 text-orange-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
+                      className={`min-h-11 pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'behavior' ? 'border-orange-600 text-orange-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
                   >
                       🔍 {t('behavior_lens.hub.title') || 'Behavior'}
                   </button>
                   <button type="button" ref={element => { dashboardTabRefs.current.stems = element; }} role="tab" id="teacher-dashboard-tab-stems" aria-selected={activeTab === 'stems'} aria-controls="teacher-dashboard-panel-stems" tabIndex={activeTab === 'stems' ? 0 : -1} onKeyDown={event => handleDashboardTabKeyDown(event, 'stems')}
                       onClick={() => setActiveTab('stems')}
-                      className={`pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'stems' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
+                      className={`min-h-11 pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'stems' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
                   >{_alloW2DT("teacher.ui.stem_stations", "🔬 STEM Stations")}</button>
               </div>
           )}
       </div>
-      <div className="flex-grow p-6 overflow-y-auto bg-slate-100">
+      <div ref={dashboardScroll} data-td-scroll="true" className={`flex-grow min-h-0 overflow-y-auto bg-slate-100 ${dashboardView === 'detail' && selectedStudent ? 'px-3 sm:px-6 pb-6' : 'p-6'}`}>
          {dashboardCrisisAlerts.length > 0 && (
              <div role="alert" data-td-crisis-banner="true" className="max-w-5xl mx-auto mb-4 rounded-xl border-2 border-red-600 bg-red-50 px-4 py-3 text-red-950 shadow-sm">
                  <div className="font-extrabold text-sm">
@@ -17126,9 +19228,49 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
              </div>
          )}
          {dashboardView === 'detail' && selectedStudent ? (
-             <div className="max-w-5xl mx-auto h-full flex flex-col animate-in motion-reduce:animate-none slide-in-from-right-8 duration-300">
-                 <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-6 mb-6 border-b border-slate-200 pb-4 sm:pb-6 sticky top-0 bg-slate-50 z-10 pt-2">
-                     <div className="flex items-center gap-3 sm:gap-6 min-w-0 flex-1">
+             <div data-td-detail="true" className="max-w-5xl mx-auto min-h-full flex flex-col animate-in motion-reduce:animate-none slide-in-from-right-8 duration-300">
+                 <style>{`
+                   /* The optional font library adds generic modal rules late, including
+                      a padding selector that also matches gap-6. Keep the teacher's
+                      place in the work list when that stylesheet arrives. */
+                   @media screen and (max-width:768px), screen and (max-height:480px) {
+                     [data-teacher-surface="dashboard"][role="dialog"]:has([data-td-detail]) {
+                       padding: max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right))
+                                max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
+                       overflow:clip !important;
+                     }
+                     [data-teacher-surface="dashboard"][role="dialog"] > :is([data-td-header],[data-td-scroll]) { max-width:100% !important; }
+                     [data-teacher-surface="dashboard"][role="dialog"] > div[data-td-header] {
+                       max-height:45dvh; overflow-y:auto;
+                     }
+                     [data-td-scroll] [data-td-detail] [data-td-learner-heading] { padding:12px 0; gap:10px; }
+                     [data-td-scroll] [data-td-learner-heading] > div:first-child,
+                     [data-td-scroll] [data-td-detail] :is([data-td-summary],[data-td-averages]) { padding:0; gap:10px; }
+                     [data-td-scroll] [data-td-learner-heading] button { min-height:44px; min-width:44px; }
+                     [data-td-scroll] [data-td-detail] :is([data-td-summary] > div,[data-td-assessments],
+                       [data-help-key="dashboard_all_tool_activity"],[data-td-resource-index]) { padding:12px; }
+                     [data-td-averages] { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
+                     [data-td-averages] > div { width:100%; min-width:0; }
+                     [data-td-detail] :is([data-td-assessments],[data-help-key="dashboard_all_tool_activity"]) > .grid {
+                       grid-template-columns:repeat(auto-fit,minmax(min(100%,7.75rem),1fr)); gap:8px;
+                     }
+                     [data-td-detail] :is([data-td-assessments],[data-help-key="dashboard_all_tool_activity"]) > .grid > div {
+                       min-width:0; padding:10px 6px; overflow-wrap:anywhere;
+                     }
+                   }
+                   @media screen and (max-width:600px), screen and (max-height:480px) {
+                     [data-td-heading-row] { padding:4px 6px; gap:4px; }
+                     [data-td-heading-row] > div { min-width:0; gap:4px; }
+                     [data-td-heading-row] button {
+                       min-width:44px; min-height:44px; max-width:100%; padding:3px 6px; overflow-wrap:anywhere;
+                     }
+                     [data-td-heading-row] #teacher-grading-dashboard-title { white-space:normal; line-height:1.2; }
+                     [data-td-heading-row] > div:first-child > div, [data-td-heading-row] button[data-help-key] svg { display:none; }
+                     [data-td-scroll]:has([data-td-detail]) { padding-inline:4px; }
+                   }
+                 `}</style>
+                 <div ref={learnerHeading} data-td-learner-heading="" className="flex flex-wrap items-center justify-between gap-3 sm:gap-6 mb-6 border-b border-slate-200 py-4 lg:sticky top-0 bg-slate-50 z-10">
+                     <div className="flex items-center gap-3 sm:gap-6 min-w-0" style={{ flex: '1 1 18rem' }}>
                          <button type="button"
                              aria-label={t('dashboard.back_button') || 'Back'}
                             onClick={() => setDashboardView('list')}
@@ -17143,7 +19285,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         {selectedStudent.studentNickname.charAt(0).toUpperCase()}
                                     </div>
                                     {gradedIds.has(selectedStudent.id) && (
-                                        <div className="absolute -bottom-1 -right-1 bg-green-700 text-white rounded-full p-0.5 border-2 border-white shadow-sm">
+                                        <div data-td-end-neg="1" className="absolute -bottom-1 -end-1 bg-green-700 text-white rounded-full p-0.5 border-2 border-white shadow-sm">
                                             <CheckCircle2 size={12} />
                                         </div>
                                     )}
@@ -17160,7 +19302,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                     {(() => {
                                         const p = _tdGetStudentAdventurePortfolio(selectedStudent);
                                         return p && p.hasRubricData && p.avgOverallScore !== null
-                                            ? <span className="ml-1 bg-white/80 text-indigo-800 px-1.5 py-0.5 rounded-full border border-purple-200">{p.avgOverallScore.toFixed(2)}/4 ({p.ratedTurnCount} tasks)</span>
+                                            ? <span className="ms-1 bg-white/80 text-indigo-800 px-1.5 py-0.5 rounded-full border border-purple-200">{p.avgOverallScore.toFixed(2)}/4 ({p.ratedTurnCount} tasks)</span>
                                             : null;
                                     })()}
                                  </span>
@@ -17214,6 +19356,12 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                  </div>
                              );
                          })()}
+                         {selectedStudent.history?.length > 0 && (
+                             <button type="button" data-td-jump-work="true" onClick={reviewLearnerWork}
+                                 className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-indigo-700 px-3 py-2 text-xs sm:text-sm font-bold text-white hover:bg-indigo-800 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
+                                 <ArrowDown size={15} aria-hidden="true" /> {t('dashboard.table.review_work')}
+                             </button>
+                         )}
                          <button
                              type="button"
                              onClick={() => handleExportStudentFullPortfolioHtml(selectedStudent)}
@@ -17223,10 +19371,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                          >
                              <FileDown size={15} /> Full Portfolio HTML
                          </button>
-                         <label className={`flex items-center gap-2 cursor-pointer px-4 py-2 rounded-full border-2 transition-all motion-reduce:transition-none select-none shadow-sm ${gradedIds.has(selectedStudent.id) ? 'bg-green-50 border-green-500 text-green-800' : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-300'}`}>
-                            <input aria-label={t('common.text_field')}
-                                type="checkbox"
-                                className="hidden"
+                         <label className={`flex items-center gap-2 cursor-pointer min-h-11 px-4 py-2 rounded-full border-2 transition-all motion-reduce:transition-none select-none shadow-sm focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 ${gradedIds.has(selectedStudent.id) ? 'bg-green-50 border-green-500 text-green-800' : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-300'}`}>
+                            <input type="checkbox"
+                                className="sr-only"
                                 checked={gradedIds.has(selectedStudent.id)}
                                 onChange={() => toggleGraded(selectedStudent.id)}
                             />
@@ -17238,26 +19385,26 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                  {selectedStudent.progressLog && (
                      <LongitudinalProgressChart logs={selectedStudent.progressLog} />
                  )}
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 mt-6">
+                 <div data-td-summary="" className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 mt-6">
                     <div className="bg-white p-6 rounded-xl border border-slate-400 shadow-sm">
                         <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4">{t('dashboard.charts.student_vs_class')}</h4>
-                        <div className="flex items-center gap-6">
+                        <div data-td-averages="" className="flex items-center gap-6">
                             <div className="w-1/2">
                                 <SimpleBarChart
                                     data={[
                                         { label: t('dashboard.charts.student_avg'), value: studentAvg },
-                                        { label: t('dashboard.charts.class_avg'), value: analytics.averageScore }
-                                    ]}
-                                    color={studentAvg >= analytics.averageScore ? "green" : "orange"}
+                                        { label: t('dashboard.charts.class_avg'), value: classAvg }
+                                    ].filter(point => point.value != null)}
+                                    color={studentAvg == null ? "indigo" : studentAvg >= classAvg ? "green" : "orange"}
                                 />
                             </div>
                             <div className="w-1/2 flex flex-col justify-center gap-2">
                                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 text-center">
-                                    <div className="text-2xl font-black text-indigo-900">{studentAvg}%</div>
+                                    <div className="text-2xl font-black text-indigo-900">{studentAvg == null ? '—' : studentAvg + '%'}</div>
                                     <div className="text-xs font-bold text-slate-600 uppercase">{t('dashboard.charts.student_avg')}</div>
                                 </div>
                                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 text-center">
-                                    <div className="text-xl font-bold text-slate-600">{analytics.averageScore}%</div>
+                                    <div className="text-xl font-bold text-slate-600">{classAvg == null ? '—' : classAvg + '%'}</div>
                                     <div className="text-xs font-bold text-slate-600 uppercase">{t('dashboard.charts.class_avg')}</div>
                                 </div>
                             </div>
@@ -17272,8 +19419,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     </div>
                  </div>
                  <AllToolActivityPanel student={selectedStudent} t={t} />
-                 {(selectedStudent.probeHistory || selectedStudent.interventionLogs || selectedStudent.surveyResponses || selectedStudent.fluencyAssessments) && (
-                     <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm mb-6 mt-6">
+                 {hasAssessmentData && (
+                     <div data-td-assessments="" className="bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm mb-6 mt-6">
                          <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-2">{_alloW2DT("teacher.ui.assessment_research_data", "📊 Assessment & Research Data")}</h4>
                          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                              {selectedStudent.probeHistory && Object.keys(selectedStudent.probeHistory).length > 0 && (
@@ -17290,9 +19437,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                      </div>
                                  </div>
                              )}
-                             {selectedStudent.interventionLogs && selectedStudent.interventionLogs.length > 0 && (
+                             {selectedInterventionCount > 0 && (
                                  <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
-                                     <div className="text-2xl font-black text-blue-700">{selectedStudent.interventionLogs.length}</div>
+                                     <div className="text-2xl font-black text-blue-700">{selectedInterventionCount}</div>
                                      <div className="text-xs font-bold text-blue-600 uppercase mt-1">{t('research.intervention_logs')}</div>
                                  </div>
                              )}
@@ -17307,9 +19454,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                      </div>
                                  </div>
                              )}
-                             {selectedStudent.sessionCounter !== undefined && (
+                             {_tdSessionCount(selectedStudent) !== null && (
                                  <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
-                                     <div className="text-2xl font-black text-emerald-700">{selectedStudent.sessionCounter}</div>
+                                     <div className="text-2xl font-black text-emerald-700">{_tdSessionCount(selectedStudent)}</div>
                                      <div className="text-xs font-bold text-emerald-600 uppercase mt-1">{t('research.sessions_completed')}</div>
                                      {selectedStudent.fidelityLog && selectedStudent.fidelityLog.length > 0 && (
                                          <div className="text-xs text-slate-600 mt-2">{selectedStudent.fidelityLog.length} {_alloW2DT("teacher.ui.fidelity_records", "fidelity records")}</div>
@@ -17357,16 +19504,16 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                  <h5 className="text-xs font-bold text-slate-600 uppercase">{t('research.recent_probe_results')}</h5>
                                  <div className="space-y-1.5">
                                      {Object.entries(selectedStudent.probeHistory).flatMap(([name, probes]) =>
-                                         probes.slice(-3).map((p, i) => (
+                                         (Array.isArray(probes) ? probes : []).filter(p => p && !p.invalid).slice(-3).map((p, i) => (
                                              <div key={name + '-' + i} className="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 text-xs">
                                                  <span className="font-bold text-slate-700">{name}</span>
                                                  <div className="flex items-center gap-3">
                                                      <span className="text-slate-600">{p.probeType || p.type || _alloW2DT("teacher.ui.probe", "Probe")}</span>
-                                                     {p.wcpm !== undefined && <span className="font-mono font-bold text-amber-700">{p.wcpm} WCPM</span>}
-                                                     {p.dcpm !== undefined && <span className="font-mono font-bold text-amber-700">{p.dcpm} DCPM</span>}
-                                                     {p.accuracy !== undefined && <span className="font-mono font-bold text-emerald-700">{Math.round(p.accuracy * 100)}%</span>}
+                                                     {_tdHasMeasure(p?.wcpm) && <span className="font-mono font-bold text-amber-700">{p.wcpm} WCPM</span>}
+                                                     {_tdHasMeasure(p?.dcpm) && <span className="font-mono font-bold text-amber-700">{p.dcpm} DCPM</span>}
+                                                     {_tdProbeAccuracy(p) !== null && <span className="font-mono font-bold text-emerald-700">{Math.round(_tdProbeAccuracy(p))}%</span>}
                                                      {p.score !== undefined && <span className="font-mono font-bold text-indigo-700">{p.score}</span>}
-                                                     <span className="text-slate-600">{new Date(p.timestamp || p.date || Date.now()).toLocaleDateString()}</span>
+                                                     <span className="text-slate-600">{_tdProbeDate(p)?.toLocaleDateString() || 'N/A'}</span>
                                                  </div>
                                              </div>
                                          ))
@@ -17391,20 +19538,24 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                          )}
                      </div>
                  )}
-                 <div className="flex-grow overflow-y-auto custom-scrollbar space-y-6 pb-10">
+                 <div key={selectedStudent.id} ref={learnerWork} role="region" tabIndex={-1} aria-label={t('dashboard.table.review_work')} data-td-work-list="true"
+                      className="min-w-0 space-y-6 pb-10 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
+                     <TeacherLearningReview student={selectedStudent} writingProgressFor={writingProgressFor}
+                         t={t} jump={reviewLearnerWork} preview={preview} decisions={learningDecisions}
+                         update={updateLearningDecisions} problem={learningProblem} />
                      {(selectedStudent.history || []).map((item, idx) => (
-                        <div key={item.id || idx} className="bg-white p-6 rounded-xl border border-slate-400 shadow-sm hover:border-indigo-300 transition-colors motion-reduce:transition-none">
-                            <div className="flex justify-between items-start mb-3">
-                                <div>
-                                    <h3 className="font-bold text-lg text-slate-800">{item.title || _alloW2DT("teacher.ui.untitled_resource_2", "Untitled Resource")}</h3>
+                        <div tabIndex={-1} data-td-resource-index={idx} key={item._learnerResponseId ?? item.id ?? idx} className="bg-white p-3 sm:p-6 rounded-xl border border-slate-400 shadow-sm hover:border-indigo-300 transition-colors motion-reduce:transition-none">
+                            <div className="flex justify-between items-start gap-2 mb-3">
+                                <div className="min-w-0" style={{ overflowWrap: 'anywhere' }}>
+                                    <h3 className="font-bold text-lg text-slate-800" dir="auto">{item.title || _alloW2DT("teacher.ui.untitled_resource_2", "Untitled Resource")}</h3>
                                     <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">{item.type}</span>
                                 </div>
                                 <span className="text-xs text-slate-600 font-mono">
-                                    {new Date(item.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                                    {_tdProbeDate({ timestamp: item.timestamp })?.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) || '—'}
                                 </span>
                             </div>
                             {item.meta && (
-                                <p className="text-sm text-slate-600 italic border-l-2 border-slate-200 pl-3 mb-4">
+                                <p className="text-sm text-slate-600 italic border-s-2 border-slate-200 ps-3 mb-4">
                                     {item.meta}
                                 </p>
                             )}
@@ -17472,7 +19623,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                     <div className="p-3 rounded-lg bg-white border border-slate-200 text-sm whitespace-pre-wrap text-slate-800 leading-relaxed">{summaryText}</div>
                                                 )}
                                                 {takeaways.length > 0 && (
-                                                    <ul className="list-disc pl-5 space-y-1 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg p-3">
+                                                    <ul className="list-disc ps-5 space-y-1 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg p-3">
                                                         {takeaways.map((tk, tIdx) => <li key={tIdx}>{typeof tk === 'string' ? tk : (tk?.text || tk?.point || '')}</li>)}
                                                     </ul>
                                                 )}
@@ -17545,6 +19696,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                     />
                                 ) : item && item.type === 'concept-sort' ? (
                                     <ConceptSortReviewCard
+                                        history={selectedStudent.history}
                                         item={item}
                                         studentName={selectedStudent.studentNickname}
                                         studentId={_notesStudentId(selectedStudent)}
@@ -17556,6 +19708,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                     />
                                 ) : item && item.type === 'timeline' ? (
                                     <TimelineReviewCard
+                                        gameCompletions={selectedStudent.gameCompletions || {}}
+                                        history={selectedStudent.history}
                                         item={item}
                                         studentName={selectedStudent.studentNickname}
                                         studentId={_notesStudentId(selectedStudent)}
@@ -17564,13 +19718,15 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         onSaveOverride={saveAdventureOverride}
                                         addToast={addToast}
                                     />
+                                ) : item?.type === 'quiz' && duplicateQuizzes.has(String(item.id)) && duplicateQuizzes.get(String(item.id)) !== item ? (
+                                    <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">{_tdQuizText('unlinked_quiz', 'The saved response could not be linked to this version. Check the original quiz before grading.')}</p>
                                 ) : item && item.type === 'quiz' ? (
                                     <QuizReviewCard
                                         item={item}
                                         studentName={selectedStudent.studentNickname}
                                         studentId={_notesStudentId(selectedStudent)}
                                         studentResponses={selectedStudent.responses || {}}
-                                        teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
+                                        getOverride={getAdventureOverride}
                                         onSaveOverride={saveAdventureOverride}
                                         addToast={addToast}
                                     />
@@ -17614,6 +19770,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                 ) : item && ['glossary', 'flashcards'].includes(item.type) ? (
                                     <GlossaryReviewCard
                                         item={item}
+                                        history={selectedStudent.history}
                                         studentName={selectedStudent.studentNickname}
                                         studentId={_notesStudentId(selectedStudent)}
                                         studentResponses={selectedStudent.responses || {}}
@@ -17634,6 +19791,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                 ) : item && item.type === 'directions' ? (
                                     <DirectionsReviewCard
                                         item={item}
+                                        student={selectedStudent}
                                         studentName={selectedStudent.studentNickname}
                                         studentId={_notesStudentId(selectedStudent)}
                                         teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
@@ -17660,6 +19818,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                 )}
                     </div>
                     <TeacherCommentThread
+                        drafts={commentDrafts}
+                        draftId={JSON.stringify([selectedStudent.id, item.id ?? idx])}
                         studentId={_notesStudentId(selectedStudent)}
                         resourceId={item.id}
                         comments={getCommentsFor(_notesStudentId(selectedStudent), item.id)}
@@ -17683,12 +19843,12 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                          <div className="bg-slate-50 p-6 rounded-full shadow-sm mb-2 group-hover:scale-110 transition-transform motion-reduce:transition-none">
                               <Upload size={48} className="text-slate-600 group-hover:text-indigo-700" />
                          </div>
-                         <h3 className="text-2xl font-black text-slate-600 group-hover:text-indigo-700">{t('dashboard.drop_files')}</h3>
+                         <h3 className="text-2xl font-black text-slate-600 group-hover:text-indigo-700">{studentFileLabel}</h3>
                          <p className="text-sm font-bold text-slate-700 bg-slate-200 px-3 py-1 rounded-full group-hover:bg-indigo-100 group-hover:text-indigo-600 transition-colors motion-reduce:transition-none">{t('dashboard.batch_supported')}</p>
-                         <input aria-label={t('common.upload_json_file')}
+                         <input aria-label={studentFileLabel}
                             type="file"
                             multiple
-                            accept=".json"
+                            accept=".json,.html,.htm"
                             onChange={handleBatchUpload} data-help-key="dashboard_drop_zone_input"
                             className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                          />
@@ -17702,7 +19862,11 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                  <div className="bg-blue-100 p-3 rounded-full text-blue-800"><Users size={24}/></div>
                                  <div>
                                      <div className="text-2xl font-black text-slate-800">{dashboardData.length}</div>
-                                     <div className="text-xs font-bold text-slate-600 uppercase">{t('dashboard.stats.students_loaded')}</div>
+                                     <div className="text-xs font-bold text-slate-600 uppercase">{imports.fileLabel}</div>
+                                     <p className="text-xs text-slate-700" data-dashboard-file-counts="true">
+                                         {imports.knownLabel} · {imports.known}
+                                         {!!imports.unlinked && <span className="block text-amber-900">{imports.missingLabel} · {imports.unlinked}</span>}
+                                     </p>
                                  </div>
                              </div>
                              <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-400 flex items-center gap-4 relative group cursor-pointer hover:border-indigo-300 transition-colors motion-reduce:transition-none">
@@ -17711,10 +19875,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                      <div className="text-sm font-bold text-green-700">{t('dashboard.stats.add_files')}</div>
                                      <div className="text-xs text-slate-600">{t('dashboard.stats.click_upload')}</div>
                                  </div>
-                                 <input aria-label={t('common.upload_json_file')}
+                                 <input aria-label={studentFileLabel}
                                     type="file"
                                     multiple
-                                    accept=".json"
+                                    accept=".json,.html,.htm"
                                     onChange={handleBatchUpload} data-help-key="dashboard_add_file_btn_input" className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                                  />
                              </div>
@@ -17726,6 +19890,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                  </div>
                              </div>
                          </div>
+                         {imports.guidance && <p className="rounded-lg bg-slate-100 p-3 text-sm text-slate-800">{imports.guidance}</p>}
                          {/* Cross-tool support triage strip — highlights learners needing follow-up across Quizzes, Math, DBQ, Scaffolds, and Adventure */}
                          {(() => {
                              const triage = _tdBuildCrossToolSupportTriage(dashboardData);
@@ -17740,7 +19905,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                              key={entry.studentId}
                                              type="button"
                                              onClick={() => { setSelectedStudentId(entry.studentId); setDashboardView('detail'); }}
-                                             className="text-xs font-bold px-2.5 py-1 rounded-full bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 transition-colors motion-reduce:transition-none"
+                                             className="min-h-11 inline-flex items-center text-xs font-bold px-2.5 py-1 rounded-full bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 transition-colors motion-reduce:transition-none"
                                              data-testid={`triage-student-${entry.studentId}`}
                                          >
                                              {entry.studentName} · <span className="font-semibold text-amber-800">{entry.reasons.join(', ')}</span>
@@ -17761,77 +19926,77 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                              if (filteredCount === 0) return null;
                              return (
                                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap bg-slate-50 border border-slate-200 rounded-xl p-2" data-help-key="dashboard_bulk_actions_toolbar">
-                                     <span className="text-xs sm:text-xs font-bold text-slate-600 uppercase tracking-wider pl-1 sm:pl-2 pr-1 w-full sm:w-auto">
+                                     <span data-td-sm-ps="2" className="text-xs sm:text-xs font-bold text-slate-600 uppercase tracking-wider ps-1 sm:ps-2 pe-1 w-full sm:w-auto">
                                          {t('dashboard.bulk.label') || 'Bulk actions'} ({filteredCount}):
                                      </span>
                                      <button type="button"
                                          onClick={handleBulkMarkGraded}
-                                         className="text-xs font-bold text-green-700 bg-green-50 hover:bg-green-100 border border-green-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none"
+                                         className="min-h-11 inline-flex items-center text-xs font-bold text-green-900 bg-green-50 hover:bg-green-100 border border-green-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none"
                                          title={t('dashboard.bulk.mark_graded_tooltip') || 'Mark all currently-filtered students as graded'}
                                      ><span className="hidden sm:inline">{_alloW2DT("teacher.ui.mark_all_graded", "✅ Mark all graded")}</span><span className="sm:hidden">{_alloW2DT("teacher.ui.mark", "✅ Mark")}</span></button>
                                      <button type="button"
                                          onClick={handleBulkUnmarkGraded}
-                                         className="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none"
+                                         className="min-h-11 inline-flex items-center text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none"
                                          title={t('dashboard.bulk.unmark_graded_tooltip') || 'Clear graded flag on all currently-filtered students'}
                                      ><span className="hidden sm:inline">{_alloW2DT("teacher.ui.clear_graded", "⬜ Clear graded")}</span><span className="sm:hidden">{_alloW2DT("teacher.ui.clear_2", "⬜ Clear")}</span></button>
                                      <button type="button"
-                                         onClick={handleBulkExportNotebooksPDF}
+                                         data-report-trigger="notebook" onClick={handleBulkExportNotebooksPDF}
                                          disabled={filteredNotebookCount === 0}
-                                         className="text-xs font-bold text-violet-800 bg-violet-50 hover:bg-violet-100 border border-violet-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         className="min-h-11 inline-flex items-center text-xs font-bold text-violet-800 bg-violet-50 hover:bg-violet-100 border border-violet-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
                                          title={filteredNotebookCount === 0 ? (t('dashboard.bulk.no_notebook_in_filter') || 'No filtered students have notebook entries') : (t('dashboard.bulk.export_notebooks_tooltip') || 'Export all filtered students\' notebooks as one PDF (cut-apart classroom set)')}
                                      ><span className="hidden sm:inline">{_alloW2DT("teacher.ui.export_notebooks", "📓 Export notebooks (")}{filteredNotebookCount})</span><span className="sm:hidden">📓 PDF ({filteredNotebookCount})</span></button>
                                      <button type="button"
                                          data-testid="teacher-bulk-export-notebooks-html"
                                          onClick={handleBulkExportNotebooksHtml}
                                          disabled={filteredNotebookCount === 0}
-                                         className="text-xs font-bold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         className="min-h-11 inline-flex items-center text-xs font-bold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
                                          title={filteredNotebookCount === 0 ? 'No filtered students have notebook entries' : 'Export all filtered students\' study notebooks as a fast, offline-safe HTML study packet (CSP-hardened)'}
                                      ><span className="hidden sm:inline">📄 Export Notebook HTML ({filteredNotebookCount})</span><span className="sm:hidden">📄 Notes HTML ({filteredNotebookCount})</span></button>
                                      <button type="button"
                                          onClick={handleBulkExportAdventurePortfolios}
                                          disabled={filteredAdventureCount === 0}
-                                         className="text-xs font-bold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         className="min-h-11 inline-flex items-center text-xs font-bold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
                                          title={filteredAdventureCount === 0 ? 'No filtered students have Adventure sessions' : 'Export all filtered students\' Adventure writing portfolios as a printable HTML pack'}
                                      ><span className="hidden sm:inline">🗺️ Export Adventure portfolios ({filteredAdventureCount})</span><span className="sm:hidden">🗺️ Portfolios ({filteredAdventureCount})</span></button>
                                      <button type="button"
                                          data-testid="teacher-bulk-export-persona-portfolios"
                                          onClick={handleBulkExportPersonaPortfolios}
                                          disabled={filteredPersonaCount === 0}
-                                         className="text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         className="min-h-11 inline-flex items-center text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
                                          title={filteredPersonaCount === 0 ? 'No filtered students have Persona reflections or Role Swaps' : 'Export all filtered students\' Persona inquiry portfolios as a printable HTML pack (private transcripts excluded)'}
                                      ><span className="hidden sm:inline">🎭 Export Persona portfolios ({filteredPersonaCount})</span><span className="sm:hidden">🎭 Persona ({filteredPersonaCount})</span></button>
                                      <button type="button"
                                          data-testid="teacher-bulk-export-socratic-sheets"
                                          onClick={handleBulkExportSocraticSheets}
                                          disabled={filteredSocraticCount === 0}
-                                         className="text-xs font-bold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         className="min-h-11 inline-flex items-center text-xs font-bold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
                                          title={filteredSocraticCount === 0 ? 'No filtered students have submitted Socratic check-ins or offline study notes' : 'Export all filtered students\' Socratic Teach-Back check-ins and offline study notes as a printable HTML pack (private scratchpad chat excluded)'}
                                      ><span className="hidden sm:inline">💬 Export Socratic sheets ({filteredSocraticCount})</span><span className="sm:hidden">💬 Socratic ({filteredSocraticCount})</span></button>
                                      <button type="button"
                                          data-testid="teacher-bulk-export-dbq-portfolios"
                                          onClick={handleBulkExportDbqPortfolios}
                                          disabled={filteredDbqCount === 0}
-                                         className="text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         className="min-h-11 inline-flex items-center text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
                                          title={filteredDbqCount === 0 ? 'No filtered students have DBQ submissions' : 'Export all filtered students\' DBQ synthesis portfolios as a printable HTML pack'}
                                      ><span className="hidden sm:inline">📜 Export DBQ portfolios ({filteredDbqCount})</span><span className="sm:hidden">📜 DBQ ({filteredDbqCount})</span></button>
                                      <button type="button"
                                          data-testid="teacher-bulk-export-triage-html"
                                          onClick={handleBulkExportTriageSummaryHtml}
                                          disabled={filteredCount === 0}
-                                         className="text-xs font-bold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-400 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         className="min-h-11 inline-flex items-center text-xs font-bold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-400 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
                                          title="Export a 1-page printable Class Support Triage & Small-Group Plan HTML sheet for the currently filtered students"
                                      ><span className="hidden sm:inline">🎯 Export Triage HTML ({filteredCount})</span><span className="sm:hidden">🎯 Triage ({filteredCount})</span></button>
                                      <button type="button"
                                          data-testid="teacher-bulk-export-master-portfolios"
                                          onClick={handleBulkExportMasterPortfoliosHtml}
                                          disabled={filteredCount === 0}
-                                         className="text-xs font-bold text-indigo-950 bg-indigo-100 hover:bg-indigo-200 border border-indigo-400 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         className="min-h-11 inline-flex items-center text-xs font-bold text-indigo-950 bg-indigo-100 hover:bg-indigo-200 border border-indigo-400 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
                                          title="Export a single page-broken, printable Classroom Conference / IEP Portfolio HTML packet containing every currently filtered student's work, Teacher Grade Overrides, and comments"
                                      ><span className="hidden sm:inline">📁 Export All Portfolios ({filteredCount})</span><span className="sm:hidden">📁 Portfolios ({filteredCount})</span></button>
                                      <button type="button"
-                                         onClick={handleBulkGenerateFeedback}
+                                         data-report-trigger="feedback" onClick={handleBulkGenerateFeedback}
                                          disabled={filteredNotebookCount === 0 || !!_teacherAiDoor(t)?.disabled}
-                                         className="text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
+                                         className="min-h-11 inline-flex items-center text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
                                          title={_teacherAiDoor(t)?.title || (filteredNotebookCount === 0 ? (t('dashboard.bulk.no_notebook_in_filter') || 'No filtered students have notebook entries') : (t('dashboard.bulk.feedback_tooltip') || 'AI generates one short feedback note per student, ready to print + hand back'))}
                                      ><span className="hidden sm:inline">{_alloW2DT("teacher.ui.ai_feedback_sheets", "💬 AI feedback sheets (")}{filteredNotebookCount})</span><span className="sm:hidden">💬 AI ({filteredNotebookCount})</span></button>
                                  </div>
@@ -17847,7 +20012,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                      placeholder="Search students or support flags..."
                                      aria-label="Search students or support flags"
                                      data-testid="teacher-roster-search"
-                                     className="w-full min-h-9 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                     className="w-full min-h-11 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                  />
                              </div>
                              <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 shrink-0">
@@ -17857,7 +20022,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                      onChange={(e) => setStudentSort(e.target.value)}
                                      aria-label="Sort students"
                                      data-testid="teacher-roster-sort"
-                                     className="min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                     className="min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                  >
                                      <option value="default">Default order</option>
                                      <option value="priority">Support priority first</option>
@@ -17871,7 +20036,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                  <button
                                      type="button"
                                      onClick={() => setStudentSearch('')}
-                                     className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700"
+                                     className="min-h-11 inline-flex items-center text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700"
                                      data-testid="teacher-roster-search-clear"
                                  >
                                      Clear ({getCurrentFilteredStudents().length}/{dashboardData.length})
@@ -17892,19 +20057,19 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                  ["ungraded", "⬜ Ungraded", dashboardData.filter(s => !gradedIds.has(s.id)).length],
                              ].map(([key, label, count]) => (
                                  <button type="button" key={key} data-testid={`teacher-filter-${key}`} onClick={() => setStudentFilter(key)}
-                                     className={"text-xs font-bold px-3 py-1.5 rounded-full transition-all motion-reduce:transition-none border " + (studentFilter === key ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50")}
+                                     className={"min-h-11 inline-flex items-center text-xs font-bold px-3 py-1.5 rounded-full transition-all motion-reduce:transition-none border " + (studentFilter === key ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50")}
                                  >{label} ({count})</button>
                              ))}
                          </div>
                          <div className="bg-white rounded-2xl shadow-sm border border-slate-400 overflow-x-auto">
-                             <table className="w-full text-left text-sm text-slate-600 min-w-[600px]">
+                             <table className="w-full text-start text-sm text-slate-600 min-w-[600px]">
                                  <thead className="bg-slate-50 text-xs uppercase font-bold text-slate-600">
                                      <tr>
                                          <th scope="col" className="p-4">{t('dashboard.header_nickname')}</th>
                                          <th scope="col" className="p-4">{t('dashboard.header_date')}</th>
                                          <th scope="col" className="p-4">{t('dashboard.header_progress')}</th>
                                          <th scope="col" className="p-4">{t('dashboard.header_level')}</th>
-                                         <th scope="col" className="p-4 text-right">{t('dashboard.header_actions')}</th>
+                                         <th scope="col" className="p-4 text-end">{t('dashboard.header_actions')}</th>
                                      </tr>
                                  </thead>
                                  <tbody className="divide-y divide-slate-100">
@@ -17919,25 +20084,25 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                              {student.studentNickname.charAt(0).toUpperCase()}
                                                          </div>
                                                          {isGraded && (
-                                                             <div className="absolute -bottom-1 -right-1 bg-green-700 text-white rounded-full p-0.5 border border-white shadow-sm">
+                                                             <div data-td-end-neg="1" className="absolute -bottom-1 -end-1 bg-green-700 text-white rounded-full p-0.5 border border-white shadow-sm">
                                                                  <CheckCircle2 size={8} />
                                                              </div>
                                                          )}
                                                      </div>
                                                      {student.studentNickname}
-                                                     {isGraded && <span className="text-xs font-bold text-green-700 bg-green-100 px-1.5 py-0.5 rounded ml-2 uppercase tracking-wider">{t('dashboard.table.graded')}</span>}
+                                                     {isGraded && <span className="text-xs font-bold text-green-700 bg-green-100 px-1.5 py-0.5 rounded ms-2 uppercase tracking-wider">{t('dashboard.table.graded')}</span>}
                                                  
-                                                      {student.probeHistory && Object.keys(student.probeHistory).length > 0 && <span className="text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded ml-1 border border-amber-200" title={Object.values(student.probeHistory).flat().length + (" " + _alloW2DT("teacher.ui.probes_2", "probes"))}>📊</span>}
-                                                      {student.surveyResponses && student.surveyResponses.length > 0 && <span className="text-xs font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded ml-1 border border-purple-200" title={student.surveyResponses.length + (" " + _alloW2DT("teacher.ui.surveys_2", "surveys"))}>📝</span>}
-                                                      {student.sessionCounter > 0 && <span className="text-xs font-bold text-cyan-700 bg-cyan-50 px-1.5 py-0.5 rounded ml-1 border border-cyan-200" title={student.sessionCounter + (" " + _alloW2DT("teacher.ui.sessions_3", "sessions"))}>🔄</span>}
+                                                      {student.probeHistory && Object.keys(student.probeHistory).length > 0 && <span className="text-xs font-bold text-amber-900 bg-amber-50 px-1.5 py-0.5 rounded ms-1 border border-amber-200" title={Object.values(student.probeHistory).flat().length + (" " + _alloW2DT("teacher.ui.probes_2", "probes"))}>📊</span>}
+                                                      {student.surveyResponses && student.surveyResponses.length > 0 && <span className="text-xs font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded ms-1 border border-purple-200" title={student.surveyResponses.length + (" " + _alloW2DT("teacher.ui.surveys_2", "surveys"))}>📝</span>}
+                                                      {student.sessionCounter > 0 && <span className="text-xs font-bold text-cyan-700 bg-cyan-50 px-1.5 py-0.5 rounded ms-1 border border-cyan-200" title={student.sessionCounter + (" " + _alloW2DT("teacher.ui.sessions_3", "sessions"))}>🔄</span>}
                                                       {(() => {
                                                           const noteCount = (student.history || []).filter(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart')).length;
-                                                          return noteCount > 0 ? <span className="text-xs font-bold text-violet-700 bg-violet-50 px-1.5 py-0.5 rounded ml-1 border border-violet-200" title={noteCount + (" " + _alloW2DT("teacher.ui.notebook_entries_notes_anchor_charts", "notebook entries (notes + anchor charts)"))}>📓</span> : null;
+                                                          return noteCount > 0 ? <span className="text-xs font-bold text-violet-700 bg-violet-50 px-1.5 py-0.5 rounded ms-1 border border-violet-200" title={noteCount + (" " + _alloW2DT("teacher.ui.notebook_entries_notes_anchor_charts", "notebook entries (notes + anchor charts)"))}>📓</span> : null;
                                                       })()}
                                                       {(() => {
                                                           // Count teacher comments across all this student's resources
                                                           const commentCount = Array.from(teacherComments.keys()).filter(k => k.startsWith(`${_notesStudentId(student)}:`)).reduce((sum, k) => sum + (teacherComments.get(k) || []).length, 0);
-                                                          return commentCount > 0 ? <span className="text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded ml-1 border border-amber-200" title={commentCount + (" " + _alloW2DT("teacher.ui.private_teacher_notes_on_this_students", "private teacher notes on this student's work"))}>💬</span> : null;
+                                                          return commentCount > 0 ? <span className="text-xs font-bold text-amber-900 bg-amber-50 px-1.5 py-0.5 rounded ms-1 border border-amber-200" title={commentCount + (" " + _alloW2DT("teacher.ui.private_teacher_notes_on_this_students", "private teacher notes on this student's work"))}>💬</span> : null;
                                                       })()}
                                                   </td>
                                                  <td className="p-4 text-slate-600 font-mono text-xs">
@@ -17945,7 +20110,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                  </td>
                                                  <td className="p-4">
                                                      <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-bold border border-green-200">
-                                                         {calculateScore(student.history)}
+                                                         {calculateScore(student.history, student.responses)}
                                                      </span>
                                                  </td>
                                                  <td className="p-4">
@@ -18017,7 +20182,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                              })()}
                                                      </div>
                                                  </td>
-                                                 <td className="p-4 text-right">
+                                                 <td className="p-4 text-end">
                                                      <button type="button"
                                                         onClick={() => {
                                                             setSelectedStudentId(student.id);
@@ -18050,34 +20215,52 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                     <FileDown size={14} /> {t('dashboard.insights.export_report')}
                                 </button>
                             </div>
+                            {imports.guidance && <div data-dashboard-identity-summary="true" className="rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-800">
+                                <p className="font-bold">{imports.text}</p>
+                                <p className="mt-1">{imports.guidance}</p>
+                            </div>}
+                            {analytics.quizEvidence && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950">
+                                <label className="block min-w-0 font-bold">{_tdQuizText('scope_label', 'Quiz average and question details')}
+                                    <select data-quiz-scope="true" className="mt-1 block min-h-11 w-full rounded-lg border border-indigo-300 bg-white px-2 text-sm font-normal" value={submittedOnly ? 'submitted' : 'all'} onChange={event => setOnlySubmittedQuizzes(event.target.value === 'submitted')}>
+                                        <option value="all">{_tdQuizText('all_current', 'All current work')}</option>
+                                        <option value="submitted">{_tdQuizScope({ submittedOnly: true })}</option>
+                                    </select>
+                                    {!submittedOnly && <span className="mt-1 block text-xs font-normal">{_tdQuizText('draft_scope', 'Includes drafts and legacy answers.')}</span>}
+                                </label>
+                                <div className="min-w-0">
+                                    <p className="font-bold">{_tdQuizText('all_records', 'All imported quiz records')}</p>
+                                    <p className="text-xs">{Object.entries(analytics.quizEvidence.sources).map(([key, count]) => _tdQuizStateLabel(key) + ' ' + count).join(' · ')}</p>
+                                </div>
+                            </div>}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-400 flex flex-col items-center">
                                     <h3 className="text-sm font-bold text-slate-600 uppercase tracking-wider mb-4">{t('dashboard.insights.avg_score')}</h3>
                                     <SimpleDonutChart
                                         percentage={analytics.averageScore}
-                                        label={`${analytics.averageScore}%`}
-                                        color={analytics.averageScore >= 80 ? "green" : analytics.averageScore >= 60 ? "yellow" : "red"}
+                                        label={classAvg == null ? '—' : classAvg + '%'}
+                                        color={classAvg == null ? "indigo" : analytics.averageScore >= 80 ? "green" : analytics.averageScore >= 60 ? "yellow" : "red"}
                                     />
+                                    <p className="mt-2 text-center text-xs text-slate-600">{_tdQuizText('scored_quizzes', '{count} scored quizzes', { count: analytics.scoredQuizCount || 0 })}</p>
                                 </div>
                                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-400 flex flex-col items-center">
-                                    <h3 className="text-sm font-bold text-slate-600 uppercase tracking-wider mb-4">{t('dashboard.insights.quiz_completion')}</h3>
+                                    <h3 className="text-sm font-bold text-slate-600 uppercase tracking-wider mb-4">{_tdQuizText('participation', 'Quiz participation')}</h3>
                                     <SimpleDonutChart
                                         percentage={analytics.quizCompletionRate}
                                         label={`${Math.round(analytics.quizCompletionRate)}%`}
                                         color="blue"
                                     />
-                                    <p className="text-xs text-slate-600 mt-2 text-center">{t('dashboard.insights.students_participating')}</p>
+                                    <p className="text-xs text-slate-600 mt-2 text-center">{analytics.quizEvidence?.participatingUploads || 0}/{dashboardData.length} · {_tdQuizParticipation()}</p>
                                 </div>
                                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-400 flex flex-col justify-center">
                                     <h3 className="text-sm font-bold text-slate-600 uppercase tracking-wider mb-2">{t('dashboard.insights.avg_adv_level')}</h3>
-                                    <div className="text-5xl font-black text-purple-600 text-center mb-2">{analytics.avgAdventureLevel.toFixed(1)}</div>
+                                    <div className="text-5xl font-black text-purple-600 text-center mb-2">{adventureAverage}</div>
                                     <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
                                         <div className="bg-purple-500 h-full" style={{ width: `${Math.min(100, (analytics.avgAdventureLevel / 10) * 100)}%` }}></div>
                                     </div>
                                     <p className="text-xs text-slate-600 mt-2 text-center">
                                         {adventureWritingAnalytics && adventureWritingAnalytics.avgOverallRubric !== null
                                             ? `Class Writing Rubric Avg: ${adventureWritingAnalytics.avgOverallRubric.toFixed(2)} / 4 (${adventureWritingAnalytics.studentsWithWriting} student${adventureWritingAnalytics.studentsWithWriting === 1 ? '' : 's'})`
-                                            : t('dashboard.insights.adv_level_desc')}
+                                            : analytics.avgAdventureLevel > 0 ? reportText("level_by_file", "Based on the last saved level in each file with Adventure data.") : reportText("no_level", "No saved Adventure levels in these files.")}
                                     </p>
                                 </div>
                             </div>
@@ -18086,35 +20269,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                 onJumpToNeedsSupport={() => { setStudentFilter('needs-support'); setActiveTab('students'); }}
                                 onExportTriage={handleBulkExportTriageSummaryHtml}
                             />
-                            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-400">
-                                <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                                    <AlertCircle size={20} className="text-red-500"/> {t('dashboard.insights.misconceptions_title')}
-                                </h3>
-                                {misconceptionChartData.length > 0 ? (
-                                    <div className="flex flex-col md:flex-row gap-8 items-center">
-                                        <div className="flex-1 w-full">
-                                            <SimpleBarChart data={misconceptionChartData} color="red" />
-                                        </div>
-                                        <div className="flex-1 w-full">
-                                            <ul className="space-y-3">
-                                                {analytics.misconceptions.map((m, i) => (
-                                                    <li key={i} className="text-sm bg-red-50 p-3 rounded-lg border border-red-100">
-                                                        <div className="font-bold text-red-800 mb-1 flex justify-between">
-                                                            <span>{_alloW2DT("teacher.ui.question", "Question")} {i+1}</span>
-                                                            <span className="bg-white px-2 rounded text-red-600 border border-red-200">{m.count} {t('dashboard.insights.misses')}</span>
-                                                        </div>
-                                                        <p className="text-slate-600 italic line-clamp-2">"{_quizLiveMd().inline(m.question)}"</p>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="text-center py-10 text-slate-600 italic">
-                                        {t('dashboard.insights.no_misconceptions')}
-                                    </div>
-                                )}
-                            </div>
+                            <QuizItemInsights evidence={analytics.quizEvidence} students={dashboardData} gradedIds={gradedIds}
+                                onPlanQuizFollowUp={onPlanQuizFollowUp} inline={_quizLiveMd().inline} />
                             {/* Cross-tool misconception / completion-gap detection (non-quiz tools) */}
                             <CrossToolMisconceptionsSection dashboardData={dashboardData} t={t} />
 
@@ -18246,11 +20402,12 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                     s.probeHistory ? Object.values(s.probeHistory).flat() : []
                                 );
                                 const allSurveys = dashboardData.flatMap(s => _tdNormalizeSurveyList(s.surveyResponses));
-                                const totalSessions = dashboardData.reduce((sum, s) => sum + (s.sessionCounter || 0), 0);
-                                const studentsWithProbes = dashboardData.filter(s => s.probeHistory && Object.keys(s.probeHistory).length > 0).length;
+                                const sessions = _tdSessionStats(dashboardData);
+                                const hasFidelity = dashboardData.some(student => Array.isArray(student.fidelityLog) && student.fidelityLog.length);
+                                const studentsWithProbes = dashboardData.filter(s => s.probeHistory && Object.values(s.probeHistory).flat().some(Boolean)).length;
                                 const studentsWithSurveys = dashboardData.filter(s => _tdNormalizeSurveyList(s.surveyResponses).length > 0).length;
                                 
-                                if (allProbes.length === 0 && allSurveys.length === 0 && totalSessions === 0) return null;
+                                if (allProbes.length === 0 && allSurveys.length === 0 && sessions.total === null && !hasFidelity) return null;
                                 
                                 return React.createElement('div', { className: 'space-y-6' },
                                     React.createElement('h3', { className: 'text-lg font-bold text-slate-800 flex items-center gap-2 mt-4' },
@@ -18261,34 +20418,34 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                             t('dashboard.insights.probe_summary')),
                                         React.createElement('div', { className: 'grid grid-cols-2 md:grid-cols-4 gap-4' },
                                             React.createElement('div', { className: 'bg-amber-50 rounded-xl p-4 text-center border border-amber-100' },
-                                                React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, allProbes.length),
-                                                React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.total_probes'))),
+                                                React.createElement('div', { className: 'text-3xl font-black text-amber-900' }, allProbes.length),
+                                                React.createElement('div', { className: 'text-xs font-bold text-amber-900 uppercase mt-1' }, t('dashboard.insights.total_probes'))),
                                             React.createElement('div', { className: 'bg-amber-50 rounded-xl p-4 text-center border border-amber-100' },
-                                                React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, studentsWithProbes),
-                                                React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.students_assessed'))),
+                                                React.createElement('div', { className: 'text-3xl font-black text-amber-900' }, studentsWithProbes),
+                                                React.createElement('div', { className: 'text-xs font-bold text-amber-900 uppercase mt-1' }, reportText("files_probes", "Files with probes"))),
                                             (() => {
-                                                const wcpmProbes = allProbes.filter(p => p.wcpm !== undefined);
+                                                const wcpmProbes = allProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.wcpm) && Number(p.wcpm) >= 0);
                                                 if (wcpmProbes.length === 0) return null;
-                                                const avgWcpm = Math.round(wcpmProbes.reduce((s,p) => s + p.wcpm, 0) / wcpmProbes.length);
+                                                const avgWcpm = Math.round(wcpmProbes.reduce((s,p) => s + Number(p.wcpm), 0) / wcpmProbes.length);
                                                 return React.createElement('div', { className: 'bg-amber-50 rounded-xl p-4 text-center border border-amber-100' },
-                                                    React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, avgWcpm),
-                                                    React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.avg_wcpm')));
+                                                    React.createElement('div', { className: 'text-3xl font-black text-amber-900' }, avgWcpm),
+                                                    React.createElement('div', { className: 'text-xs font-bold text-amber-900 uppercase mt-1' }, t('dashboard.insights.avg_wcpm')));
                                             })(),
                                             (() => {
-                                                const dcpmProbes = allProbes.filter(p => p.dcpm !== undefined);
+                                                const dcpmProbes = allProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.dcpm) && Number(p.dcpm) >= 0);
                                                 if (dcpmProbes.length === 0) return null;
-                                                const avgDcpm = Math.round(dcpmProbes.reduce((s,p) => s + p.dcpm, 0) / dcpmProbes.length);
+                                                const avgDcpm = Math.round(dcpmProbes.reduce((s,p) => s + Number(p.dcpm), 0) / dcpmProbes.length);
                                                 return React.createElement('div', { className: 'bg-amber-50 rounded-xl p-4 text-center border border-amber-100' },
-                                                    React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, avgDcpm),
-                                                    React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.avg_dcpm')));
+                                                    React.createElement('div', { className: 'text-3xl font-black text-amber-900' }, avgDcpm),
+                                                    React.createElement('div', { className: 'text-xs font-bold text-amber-900 uppercase mt-1' }, t('dashboard.insights.avg_dcpm')));
                                             })(),
                                             (() => {
-                                                const accProbes = allProbes.filter(p => p.accuracy !== undefined);
-                                                if (accProbes.length === 0) return null;
-                                                const avgAcc = Math.round(accProbes.reduce((s,p) => s + p.accuracy, 0) / accProbes.length * 100);
+                                                const accuracyValues = allProbes.map(_tdProbeAccuracy).filter(value => value !== null);
+                                                if (!accuracyValues.length) return null;
+                                                const avgAcc = Math.round(accuracyValues.reduce((sum, value) => sum + value, 0) / accuracyValues.length);
                                                 return React.createElement('div', { className: 'bg-amber-50 rounded-xl p-4 text-center border border-amber-100' },
-                                                    React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, avgAcc + '%'),
-                                                    React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.avg_accuracy')));
+                                                    React.createElement('div', { className: 'text-3xl font-black text-amber-900' }, avgAcc + '%'),
+                                                    React.createElement('div', { className: 'text-xs font-bold text-amber-900 uppercase mt-1' }, t('dashboard.insights.avg_accuracy')));
                                             })()
                                         )
                                     ),
@@ -18299,10 +20456,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         React.createElement('div', { className: 'grid grid-cols-2 md:grid-cols-4 gap-4 mb-4' },
                                             React.createElement('div', { className: 'bg-purple-50 rounded-xl p-4 text-center border border-purple-100' },
                                                 React.createElement('div', { className: 'text-3xl font-black text-purple-700' }, allSurveys.length),
-                                                React.createElement('div', { className: 'text-xs font-bold text-purple-500 uppercase mt-1' }, t('dashboard.insights.total_responses'))),
+                                                React.createElement('div', { className: 'text-xs font-bold text-purple-700 uppercase mt-1' }, t('dashboard.insights.total_responses'))),
                                             React.createElement('div', { className: 'bg-purple-50 rounded-xl p-4 text-center border border-purple-100' },
                                                 React.createElement('div', { className: 'text-3xl font-black text-purple-700' }, studentsWithSurveys),
-                                                React.createElement('div', { className: 'text-xs font-bold text-purple-500 uppercase mt-1' }, t('dashboard.insights.respondents')))
+                                                React.createElement('div', { className: 'text-xs font-bold text-purple-700 uppercase mt-1' }, reportText("files_surveys", "Files with survey responses")))
                                         ),
                                         (() => {
                                             const tamIds = ['perceived_usefulness', 'ease_of_use', 'intention'];
@@ -18332,34 +20489,36 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         })()
                                     ),
                                     
-                                    totalSessions > 0 && React.createElement('div', { className: 'bg-white p-6 rounded-2xl shadow-sm border border-slate-400' },
+                                    (sessions.total !== null || hasFidelity) && React.createElement('div', { className: 'bg-white p-6 rounded-2xl shadow-sm border border-slate-400' },
                                         React.createElement('h4', { className: 'text-sm font-bold text-emerald-700 uppercase tracking-wider mb-4 flex items-center gap-2' },
                                             t('dashboard.insights.session_fidelity')),
                                         React.createElement('div', { className: 'grid grid-cols-2 md:grid-cols-3 gap-4' },
                                             React.createElement('div', { className: 'bg-emerald-50 rounded-xl p-4 text-center border border-emerald-100' },
-                                                React.createElement('div', { className: 'text-3xl font-black text-emerald-700' }, totalSessions),
-                                                React.createElement('div', { className: 'text-xs font-bold text-emerald-500 uppercase mt-1' }, t('dashboard.insights.total_sessions'))),
+                                                React.createElement('div', { className: 'text-3xl font-black text-emerald-700' }, sessions.total ?? 'N/A'),
+                                                React.createElement('div', { className: 'text-xs font-bold text-emerald-800 uppercase mt-1' }, t('dashboard.insights.total_sessions'))),
                                             React.createElement('div', { className: 'bg-emerald-50 rounded-xl p-4 text-center border border-emerald-100' },
                                                 React.createElement('div', { className: 'text-3xl font-black text-emerald-700' }, 
-                                                    dashboardData.length > 0 ? (totalSessions / dashboardData.length).toFixed(1) : '0'),
-                                                React.createElement('div', { className: 'text-xs font-bold text-emerald-500 uppercase mt-1' }, t('dashboard.insights.avg_per_student'))),
+                                                    sessions.average),
+                                                React.createElement('div', { className: 'text-xs font-bold text-emerald-800 uppercase mt-1' }, reportText("sessions_file", "Average sessions per file with a recorded count"))),
                                             (() => {
                                                 const totalFidelity = dashboardData.reduce((sum, s) => sum + (s.fidelityLog ? s.fidelityLog.length : 0), 0);
                                                 if (totalFidelity === 0) return null;
                                                 return React.createElement('div', { className: 'bg-emerald-50 rounded-xl p-4 text-center border border-emerald-100' },
                                                     React.createElement('div', { className: 'text-3xl font-black text-emerald-700' }, totalFidelity),
-                                                    React.createElement('div', { className: 'text-xs font-bold text-emerald-500 uppercase mt-1' }, t('dashboard.insights.fidelity_records')));
+                                                    React.createElement('div', { className: 'text-xs font-bold text-emerald-800 uppercase mt-1' }, t('dashboard.insights.fidelity_records')));
                                             })()
                                         )
                                     ),
                                     
-                                    allProbes.length > 2 && React.createElement('div', { className: 'bg-white p-6 rounded-2xl shadow-sm border border-slate-400' },
+                                    allProbes.length >= 2 && React.createElement('div', { className: 'bg-white p-6 rounded-2xl shadow-sm border border-slate-400' },
                                         React.createElement('h4', { className: 'text-sm font-bold text-cyan-700 uppercase tracking-wider mb-4 flex items-center gap-2' },
                                             '📈 Probe Trends Over Time'),
                                         (() => {
-                                            const sorted = allProbes.filter(p => p.date && p.wcpm !== undefined).sort((a,b) => new Date(a.date) - new Date(b.date));
+                                            const sorted = allProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.wcpm))
+                                                .map(p => ({ date: _tdProbeDate(p), wcpm: Number(p.wcpm) }))
+                                                .filter(p => p.date && p.wcpm >= 0).sort((a, b) => a.date - b.date);
                                             if (sorted.length < 2) return React.createElement('p', { className: 'text-sm text-slate-600 italic' }, 'Need at least 2 probes with dates to show trends.');
-                                            const maxWcpm = Math.max(...sorted.map(p => p.wcpm), 10);
+                                            const maxWcpm = sorted.reduce((max, p) => Math.max(max, p.wcpm), 10);
                                             const chartH = 160;
                                             const barW = Math.max(20, Math.min(50, 600 / sorted.length));
                                             return React.createElement('div', { className: 'space-y-3' },
@@ -18371,7 +20530,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                             React.createElement('div', { className: 'text-xs font-bold mb-1', style: { color } }, p.wcpm),
                                                             React.createElement('div', { style: { width: (barW - 4) + 'px', height: h + 'px', background: color, borderRadius: '4px 4px 0 0', transition: 'height 0.3s ease' } }),
                                                             React.createElement('div', { className: 'text-xs text-slate-600 mt-1 text-center', style: { width: barW + 'px' } }, 
-                                                                p.date ? new Date(p.date).toLocaleDateString('en', { month: 'short', day: 'numeric' }) : '')
+                                                                p.date.toLocaleDateString('en', { month: 'short', day: 'numeric' }))
                                                         );
                                                     })
                                                 ),
@@ -18379,7 +20538,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                     React.createElement('span', null, '🟢 ≥100 WCPM'),
                                                     React.createElement('span', null, '🟡 60-99 WCPM'),
                                                     React.createElement('span', null, '🔴 <60 WCPM'),
-                                                    React.createElement('span', { className: 'ml-auto font-bold' }, sorted.length + ' probes plotted')
+                                                    React.createElement('span', { className: 'ms-auto font-bold' }, sorted.length + ' probes plotted')
                                                 )
                                             );
                                         })()
@@ -18498,7 +20657,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
          )}
       </div>
       {showClearConfirm && (
-          <div role="presentation" className="fixed inset-0 z-[300] bg-black/50 flex items-center justify-center animate-in motion-reduce:animate-none fade-in duration-200" onMouseDown={(event) => { if (event.target === event.currentTarget) closeClearConfirm(); }}>
+          <div role="presentation" className="fixed inset-0 z-[300] bg-black/50 flex items-center justify-center animate-in motion-reduce:animate-none fade-in duration-200"
+            onMouseDown={(event) => { if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) { clearBackdropDownRef.current = false; return; } clearBackdropDownRef.current = (event.target === event.currentTarget); }}
+            onClick={(event) => { if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return; const allow = clearBackdropDownRef.current; clearBackdropDownRef.current = false; if (allow && event.target === event.currentTarget) closeClearConfirm(); }}>
               <div
                   ref={clearConfirmDialogRef}
                   className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm mx-4 animate-in motion-reduce:animate-none zoom-in-95 duration-200"
@@ -18508,7 +20669,11 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                   aria-describedby="teacher-clear-confirm-description"
                   onKeyDown={event => {
                       if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-                      if (event.key === 'Escape') { event.preventDefault(); closeClearConfirm(); return; }
+                      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
+                      if (event.key === 'Escape') {
+                          try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
+                          event.preventDefault(); event.stopPropagation(); closeClearConfirm(); return;
+                      }
                       if (event.key !== 'Tab') return;
                       const focusable = Array.from(event.currentTarget.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
                       if (!focusable.length) { event.preventDefault(); return; }
@@ -18596,7 +20761,7 @@ const alloCicoLoad = () => {
   try { return alloCicoNormalize(JSON.parse(localStorage.getItem(ALLO_CICO_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (_) { return alloCicoNormalize(null); }
 };
 const alloCicoSave = (store) => {
-  try { localStorage.setItem(ALLO_CICO_KEY, JSON.stringify(store)); return true; } catch (_) { return false; }
+  try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') return window.__alloSafeSetItem(ALLO_CICO_KEY, JSON.stringify(store)); localStorage.setItem(ALLO_CICO_KEY, JSON.stringify(store)); return true; } catch (_) { return false; }
 };
 // Percent of points earned out of points possible in the periods actually rated,
 // so an absence or a skipped period does not count against the student.
@@ -18639,7 +20804,7 @@ const alloCicoAddToStoreWorksheet = (classId, learnerId, codename, date, now = D
   row.lastAt = Math.max(Number(row.lastAt) || 0, now);
   session.updatedAt = now;
   log.sessions[key] = session;
-  try { localStorage.setItem(ALLO_CICO_RECOGNITION_LOG_KEY, JSON.stringify(log)); } catch (_) { return 'failed'; }
+  try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') { if (!window.__alloSafeSetItem(ALLO_CICO_RECOGNITION_LOG_KEY, JSON.stringify(log))) return 'failed'; } else localStorage.setItem(ALLO_CICO_RECOGNITION_LOG_KEY, JSON.stringify(log)); } catch (_) { return 'failed'; }
   return 'added';
 };
 const alloCicoCsvCell = (value) => { let out = String(value == null ? '' : value); if (typeof value !== 'number' && /^(?:[\t\r\n ]*[=+\-@|]|[\t\r\n])/.test(out)) out = "'" + out; return '"' + out.replace(/"/g, '""') + '"'; };
@@ -18734,7 +20899,7 @@ const CicoCardsView = ({ rosterKey, onBack }) => {
   };
   const btn = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-indigo-400';
   return (
-    <div data-help-key="cico_cards_panel" className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-2xl w-full h-[100dvh] sm:h-auto sm:max-h-[85vh] flex flex-col border-0 sm:border-2 border-indigo-100" data-cico-view>
+    <div data-help-key="cico_cards_panel" data-teacher-surface="cico" className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-2xl w-full h-[100dvh] sm:h-auto sm:max-h-[85vh] flex flex-col border-0 sm:border-2 border-indigo-100" data-cico-view>
       <div className="flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-slate-100">
         <div>
           <h2 id="teacher-cico-title" className="text-lg font-black text-slate-800 flex items-center gap-2"><Award size={20} className="text-indigo-500" /> {_alloW2DT("teacher.ui.daily_check_in_cards", "Daily check-in cards")}</h2>
@@ -18781,9 +20946,9 @@ const CicoCardsView = ({ rosterKey, onBack }) => {
         <div className="overflow-x-auto">
           <table data-help-key="cico_rating_grid" className="text-xs border-collapse" data-cico-grid>
             <caption className="sr-only">{codenameByLearner[active]} {_alloW2DT("teacher.ui.ratings_for", "ratings for")} {date}{_alloW2DT("teacher.ui.2_met_the_expectation_1_partly", ": 2 met the expectation, 1 partly, 0 not yet. Choose a rating again to clear it.")}</caption>
-            <thead><tr><th scope="col" className="text-left p-1 text-slate-600">{_alloW2DT("teacher.ui.expectation", "Expectation")}</th>{cls.settings.periods.map((p, pi) => <th scope="col" key={pi} className="p-1 text-slate-700 font-bold whitespace-nowrap">{p}</th>)}</tr></thead>
+            <thead><tr><th scope="col" className="text-start p-1 text-slate-600">{_alloW2DT("teacher.ui.expectation", "Expectation")}</th>{cls.settings.periods.map((p, pi) => <th scope="col" key={pi} className="p-1 text-slate-700 font-bold whitespace-nowrap">{p}</th>)}</tr></thead>
             <tbody>{cls.settings.expectations.map((ex, ei) => (
-              <tr key={ei}><th scope="row" className="text-left p-1 text-slate-800 font-bold whitespace-nowrap">{ex}</th>
+              <tr key={ei}><th scope="row" className="text-start p-1 text-slate-800 font-bold whitespace-nowrap">{ex}</th>
                 {cls.settings.periods.map((p, pi) => { const value = day.ratings[pi + ':' + ei]; return (
                   <td key={pi} className="p-1"><div role="radiogroup" aria-label={ex + ', ' + p} className="flex gap-0.5">
                     {[2, 1, 0].map(n => <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={n + (n === 1 ? (" " + _alloW2DT("teacher.ui.point", "point")) : (" " + _alloW2DT("teacher.ui.points", "points")))} onClick={() => setRating(pi, ei, n)} className={'w-7 h-7 rounded-md font-black border focus:outline-none focus:ring-2 focus:ring-indigo-400 ' + (value === n ? (n === 2 ? 'bg-emerald-700 text-white border-emerald-800' : n === 1 ? 'bg-amber-400 text-slate-900 border-amber-500' : 'bg-slate-600 text-white border-slate-700') : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50')}>{n}</button>)}
@@ -18799,8 +20964,8 @@ const CicoCardsView = ({ rosterKey, onBack }) => {
           <h3 className="text-sm font-black text-slate-800">{_alloW2DT("teacher.ui.last", "Last")} {trend.length || 10} {_alloW2DT("teacher.ui.rated_days", "rated days")} {trend.length > 0 && <span className="font-semibold text-slate-600">{_alloW2DT("teacher.ui.goal_met_on", "· goal met on")} {metDays} {_alloW2DT("teacher.ui.of", "of")} {trend.length}</span>}</h3>
           {trend.length ? <ul className="mt-2 space-y-1">{trend.map(row => (
             <li key={row.date} className="flex items-center gap-2 text-xs"><span className="w-20 text-slate-700">{row.date}</span>
-              <span className="relative flex-1 h-3 rounded bg-slate-100" aria-hidden="true"><span className={'absolute left-0 top-0 h-3 rounded ' + (row.met ? 'bg-emerald-600' : 'bg-amber-500')} style={{ width: row.pct + '%' }} /><span className="absolute top-0 h-3 border-l-2 border-slate-800" style={{ left: cls.settings.goalPct + '%' }} /></span>
-              <span className="w-24 text-right text-slate-800 font-bold">{row.pct}%{row.met ? (" " + _alloW2DT("teacher.ui.met_2", "· met")) : ''}</span></li>))}</ul>
+              <span className="relative flex-1 h-3 rounded bg-slate-100" aria-hidden="true"><span className={'absolute start-0 top-0 h-3 rounded ' + (row.met ? 'bg-emerald-600' : 'bg-amber-500')} style={{ width: row.pct + '%' }} /><span className="absolute top-0 h-3 border-s-2 border-slate-800" style={{ left: cls.settings.goalPct + '%' }} /></span>
+              <span className="w-24 text-end text-slate-800 font-bold">{row.pct}%{row.met ? (" " + _alloW2DT("teacher.ui.met_2", "· met")) : ''}</span></li>))}</ul>
             : <p className="text-xs text-slate-600 mt-1">{_alloW2DT("teacher.ui.ratings_you_enter_will_build_a", "Ratings you enter will build a trend here.")}</p>}
         </div>
         <div className="flex flex-wrap gap-2">

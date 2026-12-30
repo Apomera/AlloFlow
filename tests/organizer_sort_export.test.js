@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { parse } = require('@babel/parser');
@@ -382,8 +383,8 @@ function extractButtonCallbacks(jsxSrc) {
   return callbacks;
 }
 const between = (src, start, end) => {
-  const a = src.indexOf(start);
-  const b = src.indexOf(end, a);
+  const a = indexOfOrThrow(src, start);
+  const b = indexOfOrThrow(src, end, { from: a });
   if (a < 0 || b < 0) throw new Error('markers not found: ' + start);
   return src.slice(a, b);
 };
@@ -411,8 +412,8 @@ describe('NotebookLM and Slides exports', () => {
     await fn();
     return downloaded[0];
   };
-  const sectionOf = (md, title, next) => md.slice(md.indexOf('## ' + title), next ? md.indexOf('## ' + next) : undefined);
-  const bankOf = (section) => section.slice(section.indexOf('### Items to Sort')).split('\n').slice(1).filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
+  const sectionOf = (md, title, next) => md.slice(indexOfOrThrow(md, '## ' + title), next ? indexOfOrThrow(md, '## ' + next) : undefined);
+  const bankOf = (section) => section.slice(indexOfOrThrow(section, '### Items to Sort')).split('\n').slice(1).filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
 
   it('gives NotebookLM the sort, not the answers, for a student or assessment copy', async () => {
     const md = await runNlm([tchart, causeEffect], { includeAnswerKey: false, organizerExportMode: 'activity' });
@@ -546,16 +547,16 @@ describe('the copies of the sort plan', () => {
 });
 
 describe('the Document Builder setting', () => {
-  it('offers one Visual organizers choice for all three organizers and writes both keys', () => {
+  it('offers one Visual organizers choice for every organizer with a student version and writes both keys', () => {
     const src = read('view_export_preview_source.jsx');
-    expect(src).toContain("['Venn Diagram', 'T-Chart', 'Cause and Effect'].includes(h.data.structureType)");
+    expect(src).toContain("['Venn Diagram', 'T-Chart', 'Cause and Effect', 'Flow Chart', 'Process Flow / Sequence'].concat(Object.keys(_BUILDER_CATEGORY_SORT_DEFAULTS)).includes(h.data.structureType || 'Structured Outline')");
     expect(src).toContain('name="organizerExportMode"');
     expect(src).toContain('setExportConfigAndRefresh(p => ({ ...p, organizerExportMode: value, vennExportMode: value }))');
     expect(src).toContain('<legend className="text-[11px] font-semibold text-slate-700 mb-1 px-1">{builderText("export_preview.ui.visual_organizers", "Visual organizers")}</legend>');
     const strings = JSON.parse(read('ui_strings.js'));
     expect(strings.export_preview.ui).toMatchObject({
       visual_organizers: 'Visual organizers', organizer_mode_completed: 'Completed organizer',
-      organizer_mode_activity: 'Student sorting activity', organizer_mode_both: 'Both (activity + completed key)',
+      organizer_mode_activity: 'Student activity', organizer_mode_both: 'Both (activity + completed key)',
     });
     for (const key of ['organizer_answer_key', 'organizer_blank_aria', 'organizer_howto', 'organizer_not_placed', 'organizer_placement',
       'organizer_placement_for', 'organizer_print_cards_aria', 'organizer_print_directions', 'organizer_quick_place', 'organizer_sort_text', 'organizer_zones_aria']) {
@@ -583,7 +584,7 @@ describe('the Document Builder setting', () => {
     const code = require('@babel/core').transformSync('(' + block + ')', { plugins: ['@babel/plugin-transform-react-jsx'], configFile: false, babelrc: false }).code;
     const React = require(resolve(mdDir, 'react'));
     const { renderToStaticMarkup } = require(resolve(mdDir, 'react-dom/server'));
-    const mode = new Function(between(src, 'function _builderOrganizerExportMode(cfg) {', '// The two headings and the cards') + '\nreturn _builderOrganizerExportMode;')();
+    const mode = new Function(between(src, 'function _builderOrganizerExportMode(cfg) {', 'const _BUILDER_CATEGORY_SORT_DEFAULTS') + '\nreturn _builderOrganizerExportMode;')();
     const build = (exportConfig, set = () => {}) => new Function(
       'React', 'hasSortableOrganizer', 'exportConfig', 'builderText', 'effectiveOrganizerExportMode', 'setExportConfigAndRefresh', 'return ' + code
     )(React, true, exportConfig, (k, en) => en, exportConfig.assessmentMode === true ? 'activity' : mode(exportConfig), set);
@@ -601,7 +602,7 @@ describe('the Document Builder setting', () => {
     const markup = renderToStaticMarkup(legacy);
     expect(markup).toMatch(/^<fieldset[^>]*data-builder-organizer-mode/);
     expect(markup).toContain('<legend class="text-[11px] font-semibold text-slate-700 mb-1 px-1">Visual organizers</legend>');
-    expect(markup).toContain('<span aria-hidden="true">🧩</span>Student sorting activity');
+    expect(markup).toContain('<span aria-hidden="true">🧩</span>Student activity');
     expect(inputs(legacy).map((p) => [p.name, p.value, p.checked, p.disabled])).toEqual([
       ['organizerExportMode', 'completed', false, false], ['organizerExportMode', 'activity', true, false], ['organizerExportMode', 'both', false, false],
     ]);

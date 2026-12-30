@@ -5436,6 +5436,24 @@ useEffect(function(){
                 e('div',{className:'flex justify-between items-center gap-4 mt-5'},e('span',{id:'lingua-source-help',className:'text-xs text-slate-500'},source.length?tr('chars_count',{n:source.length}):tr('topic_enough')),
                   e('button',{type:'button',onClick:generate,disabled:busy,'aria-busy':busy,className:primaryClass},busy?tr('building_set'):lesson?tr('build_new'):tr('build_set')),e('span',{className:'sr-only',role:'status','aria-live':'polite'},busy?tr('building_status'):'')),
                 lessonError?e('p',{role:'alert',className:'mt-3 border-l-4 border-rose-600 bg-rose-50 p-3 text-sm font-semibold text-rose-900'},lessonError):null
+              ),
+              e('section',{'data-lingua-pae-prep-card':'true',className:'mt-4 rounded-xl border border-indigo-200 bg-indigo-50/70 p-4','aria-labelledby':'lingua-pae-prep-heading'},
+                e('h3',{id:'lingua-pae-prep-heading',className:'text-sm font-bold text-indigo-950'},'Adult ESOL, Citizenship & High School Equivalency Prep (CASAS / USCIS / HiSET)'),
+                e('p',{className:'text-xs text-indigo-900 mt-1'},'Ready for structured practice tests and study libraries? Jump straight to AlloFlow Test Prep Hub tracks for Portland Adult Education & ESOL learners—zero accounts required.'),
+                e('div',{className:'flex flex-wrap gap-2 mt-3'},
+                  [
+                    ['casas-nrs-efl-foundation-pilot','CASAS Life & Work English (EFL 1–6)'],
+                    ['uscis-citizenship-foundation-pilot','USCIS Citizenship & Civics'],
+                    ['hiset-complete-foundation-pilot','Maine HiSET Complete']
+                  ].map(function(track){
+                    return e('button',{key:track[0],type:'button','data-lingua-pae-track':track[0],onClick:function(){
+                      try{window.__alloTestPrepInitialPackId=track[0];}catch(_){}
+                      if(typeof props.onOpenTestPrep==='function'){props.onOpenTestPrep(track[0]);}
+                      else if(typeof window.dispatchEvent==='function'&&typeof CustomEvent==='function'){window.dispatchEvent(new CustomEvent('alloflow:open-test-prep',{detail:{packId:track[0]}}));}
+                      notify(props,'Selected '+track[1]+' — open Test Prep Hub from Learning Tools to launch.','info');
+                    },className:'min-h-11 px-3 py-2 rounded-lg border border-indigo-300 bg-white text-xs font-bold text-indigo-900 hover:bg-indigo-100'+focusClass},track[1]+' →');
+                  })
+                )
               )
             ),
             tab==='studio'&&e('div',{className:'max-w-5xl mx-auto p-5 sm:p-8'},

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "1.0",
+  "createdAt": "2026-12-27T02:30:00.326Z",
+  "complianceClaim": false,
+  "verdict": "pdf_generated_validation_passed_review_required",
+  "source": {
+    "basename": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 2126802,
+    "kind": "pdf",
+    "sha256": "1af930c7316af4c17c67b61d080741e4ac5b99c6b1f8e2af217a97a9c6664700"
+  },
+  "artifacts": {
+    "accessibleHtml": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdf": "02_ACCESSIBLE_TAGGED_PDF_UA1.pdf"
+  },
+  "checks": {
+    "pdfUaValidation": {
+      "compliant": true,
+      "failedRuleCount": 0,
+      "failedChecks": 0,
+      "passedRules": 106,
+      "passedChecks": 447021,
+      "failedRules": [],
+      "processExitCode": 0,
+      "standard": "PDF/UA-1",
+      "status": "completed",
+      "validator": "veraPDF",
+      "validatorVersion": "1.30.2"
+    },
+    "axeWcag22AA": {
+      "violations": 0,
+      "passes": 25,
+      "violationIds": [],
+      "status": "completed"
+    },
+    "matterhorn": {
+      "ok": true,
+      "passed": 11,
+      "total": 11
+    },
+    "taggedPdfGeneration": {
+      "bytes": 1699638,
+      "sha256": "4689f2d0f7865fd071cfc6158f947cd17e87867d68a65645a5facce894e31be3",
+      "status": "completed"
+    },
+    "humanSourceComparison": {
+      "status": "required"
+    }
+  },
+  "manualReview": [
+    "Born-digital 54-page NCES report with dense statistical tables and sampled embedded figures; verify chart alt text, footnotes, and numeric table values against 00_ORIGINAL_SOURCE.pdf.",
+    "Draft alt text on extracted visuals requires human subject-matter review before publication."
+  ],
+  "remediatedHtmlSha256": "2ccd98e63126d4e5cd91a179a9f57d7ebfa2ca9fc552a0cee89000f16fdb5be1",
+  "remediatedHtmlBytes": 461098,
+  "remediatedPdfSha256": "4689f2d0f7865fd071cfc6158f947cd17e87867d68a65645a5facce894e31be3",
+  "remediatedPdfBytes": 1699638,
+  "altFormats": {
+    "beforeAfter": {
+      "file": "04_BEFORE_AFTER_TRANSCRIPT.html",
+      "bytes": 140711,
+      "sha256": "780e80a8b065cbc0f68739da682e9108c2eb3520e3ed34056390cf822eb129f7"
+    },
+    "largePrint": {
+      "file": "05_LARGE_PRINT_18PT.html",
+      "bytes": 463458,
+      "sha256": "66c3b9c40a5a698154ef68461edcc9c153c895455a69ccc21b171da7b55c274d",
+      "fontSizePt": 18,
+      "standard": "APH/ACB-Large-Print-18pt",
+      "lowVisionToolbar": true
+    },
+    "brf": {
+      "file": "06_BRAILLE_GRADE1.brf",
+      "bytes": 178447,
+      "sha256": "785252090bb29ff1472a9d8ec899a9465ad176cb619607db480c5b7c4e648165",
+      "standard": "UEB-Grade-1",
+      "engine": "fallback-nabcc",
+      "droppedCharacters": 5,
+      "droppedSample": [
+        "§",
+        "‡",
+        "▲",
+        "▼"
+      ],
+      "diacriticsSimplified": 3,
+      "reviewRequired": true,
+      "warnings": [
+        "Fallback Grade 1 NABCC Braille dropped 5 unsupported character(s) (sample: § ‡ ▲ ▼). Human braille review required.",
+        "Fallback Grade 1 ASCII BRF simplified 3 Latin diacritic mark(s) to base letters. Verify accented words with a Braille transcriber.",
+        "Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required."
+      ]
+    },
+    "markdown": {
+      "file": "07_MARKDOWN.md",
+      "bytes": 162075,
+      "sha256": "3572005265aaf6d2264c760276416197b78e347827a488728a0334960c6efa9e",
+      "generator": "jsdom-semantic-html-to-gfm"
+    },
+    "epub": {
+      "file": "08_EBOOK_EPUB3.epub",
+      "bytes": 251127,
+      "sha256": "1119a3fdf2ca2e6339f0c33f9b91df80f99b03d46f9dcf1af1d7393f8e1355ac",
+      "standard": "EPUB-3.3-Reflowable",
+      "engine": "alloflow-node-exporters",
+      "selfCheckedValid": false,
+      "reviewRequired": true
+    },
+    "docx": {
+      "file": "09_WORD_EDITION.docx",
+      "bytes": 252103,
+      "sha256": "e4688edd4d5d0cbabdc0fc6754048c65b58c08ba2623bc2f37a29067a9516916",
+      "standard": "OOXML-Accessible-DOCX",
+      "engine": "alloflow-node-exporters",
+      "reviewRequired": true
+    }
+  }
+}

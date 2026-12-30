@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -36,20 +37,20 @@ beforeAll(() => {
   });
 
   const pdfAuditSrc = readFileSync(resolve(ROOT, 'view_pdf_audit_source.jsx'), 'utf8');
-  const altStart = pdfAuditSrc.indexOf('const _ALLO_INTERACTIVE_CHROME_SEL =');
-  const altEnd = pdfAuditSrc.indexOf('\n// _buildDocxBlobFromSpec:', altStart);
+  const altStart = indexOfOrThrow(pdfAuditSrc, 'const _ALLO_INTERACTIVE_CHROME_SEL =', { file: 'view_pdf_audit_source.jsx' });
+  const altEnd = indexOfOrThrow(pdfAuditSrc, '\n// _buildDocxBlobFromSpec:', { from: altStart, file: 'view_pdf_audit_source.jsx' });
   altHelpers = new Function(
     '_expXmlEsc',
     pdfAuditSrc.slice(altStart, altEnd) +
       '\nreturn { collectMo: _collectMoSegments, epubFiles: _buildEpubPackageFiles, plainText: _altFmtHtmlToPlainText, brf: _buildBrailleBrf };'
   )(escapeXml);
 
-  const docxStart = pdfAuditSrc.indexOf('function _htmlToDocxSpec(');
-  const docxEnd = pdfAuditSrc.indexOf('// end _htmlToDocxSpec', docxStart);
+  const docxStart = indexOfOrThrow(pdfAuditSrc, 'function _htmlToDocxSpec(', { file: 'view_pdf_audit_source.jsx' });
+  const docxEnd = indexOfOrThrow(pdfAuditSrc, '// end _htmlToDocxSpec', { from: docxStart, file: 'view_pdf_audit_source.jsx' });
   // 2026-12-14: _htmlToDocxSpec numbers ordered lists through the module-level _alloListOrdinals (cf737513fd).
   // Prepend the real helper, as tests/view_pdf_audit_docx_spec.test.js does.
-  const ordinalsStart = pdfAuditSrc.indexOf('function _alloListOrdinals(list, items) {');
-  const ordinalsEnd = pdfAuditSrc.indexOf('function _alloPrefixPlainListNumbers(', ordinalsStart);
+  const ordinalsStart = indexOfOrThrow(pdfAuditSrc, 'function _alloListOrdinals(list, items) {', { file: 'view_pdf_audit_source.jsx' });
+  const ordinalsEnd = indexOfOrThrow(pdfAuditSrc, 'function _alloPrefixPlainListNumbers(', { from: ordinalsStart, file: 'view_pdf_audit_source.jsx' });
   if (ordinalsStart === -1 || ordinalsEnd < ordinalsStart) throw new Error('missing HTML list numbering helper');
   docxSpec = new Function(pdfAuditSrc.slice(ordinalsStart, ordinalsEnd) + pdfAuditSrc.slice(docxStart, docxEnd) + '\nreturn _htmlToDocxSpec;')();
 

@@ -45,8 +45,8 @@ walk(ast, (node) => {
 
 describe('Dynamic Assessment form and table accessibility', () => {
   it('gives every rendered native form control an explicit accessible name', () => {
-    // 90 since 2026-11-07: the second fraction of a compare item (numerator, denominator).
-    expect(formControls).toHaveLength(90);
+    // Native access checkboxes share one template. The next check has an item picker.
+    expect(formControls).toHaveLength(92);
     for (const control of formControls) {
       const names = propertiesFor(control).map(propertyName);
       expect(names.some((name) => name === 'aria-label' || name === 'aria-labelledby')).toBe(true);
@@ -54,7 +54,10 @@ describe('Dynamic Assessment form and table accessibility', () => {
   });
 
   it('gives every generated table header an explicit scope', () => {
-    expect(tableHeaders).toHaveLength(42);
+    // Six movement headers became responsive definition lists with a named region.
+    expect(tableHeaders).toHaveLength(36);
+    expect(source).toContain('"aria-label": "Item comparison and teaching steps"');
+    for (const element of ['dl', 'dt', 'dd']) expect(source).toContain('h("' + element + '",');
     for (const header of tableHeaders) {
       const scope = propertiesFor(header).find((property) => propertyName(property) === 'scope');
       expect(scope?.value?.type).toBe('StringLiteral');

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { webcrypto, createHash } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // "Open a practice file" (packets-open.html, packets-open.js, packets-open.css, packets_handoff.js), 2026-11-12: a
 // practice file or a check run on a phone or a tablet. Part 1 reads the page as text, by the rules
@@ -17,7 +18,7 @@ const read = (file) => readFileSync(file, 'utf8');
 const PAGE = 'packets-open.html';
 const SCRIPT = 'packets-open.js';
 // 2026-12-13 (47369aed58): the page also loads its live turn-in part, packets_mailbox_lite_turnin.js (same site, deferred).
-const SCRIPTS = ['packets-page.js', 'packets_verify_core.js', 'packets_handoff.js', 'packets_mailbox_lite_turnin.js', SCRIPT];
+const SCRIPTS = ['packets-page.js', 'packets_studio_helpers.js', 'packets_verify_core.js', 'packets_handoff.js', 'packets_mailbox_lite_turnin.js', SCRIPT];
 const RULE = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src data: blob:; font-src data:; "
   + "frame-src blob:; form-action 'none'; base-uri 'none'; connect-src https://script.google.com https://script.googleusercontent.com";
 const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
@@ -49,7 +50,7 @@ const VOCAB_FILE = V.buildVocabPacket({ lesson: V.lessonFromVocab({ loader: TH, 
 // A file made before the place could be kept on this page: the same file without the code that reads the data block.
 // 2026-11-13: its rule names its script's hash, as a file made then does (the page calls a file whose script its rule
 // does not name damaged: tests/packets_robustness_2026_11_13.test.js).
-const reseal = (html) => { const at = html.indexOf('<script>') + 8; const s = html.slice(at, html.indexOf('</script>', at)); return html.replace(/'sha256-[A-Za-z0-9+/=]+'/g, "'sha256-" + createHash('sha256').update(s, 'utf8').digest('base64') + "'"); };
+const reseal = (html) => { const at = indexOfOrThrow(html, '<script>') + 8; const s = html.slice(at, indexOfOrThrow(html, '</script>', { from: at })); return html.replace(/'sha256-[A-Za-z0-9+/=]+'/g, "'sha256-" + createHash('sha256').update(s, 'utf8').digest('base64') + "'"); };
 const OLDER_FILE = reseal(WORDS_FILE.split("getElementById('packet-store-snapshot')").join("getElementById('x')"));
 const KEY = 'alloflow-take-home:L-open-page:' + JSON.parse(/var lesson=(.*);\nvar labels=/.exec(WORDS_FILE)[1]).revision;
 const sha = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
@@ -63,7 +64,7 @@ describe('the page as a file', () => {
     const meta = doc.querySelector('meta[http-equiv="Content-Security-Policy"]');
     expect(meta.getAttribute('content')).toBe(RULE);
     const head = [...doc.head.children];
-    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true);
+    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true); // allow-raw-slice: array index lookup
     expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(SCRIPTS);
     expect([...doc.querySelectorAll('script')].every((s) => s.defer && !s.textContent.trim())).toBe(true);
     expect([...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href'))).toEqual(['packets.css', 'packets-open.css']);
@@ -120,9 +121,9 @@ describe('the page as a file', () => {
     for (const line of read(SCRIPT).split('\n')) if (/\bAI\b/.test(line)) expect(line.trim().startsWith('//')).toBe(true);
     // The list of files it loads is the list of files it loads.
     const loads = [...doc.querySelectorAll('details.proof li')].find((li) => li.textContent.startsWith('This page loads')).textContent;
-    // 2026-12-14: nine files and five scripts since packets_mailbox_lite_turnin.js (47369aed58); the page now says so.
-    expect(loads).toContain('nine files');
-    expect(loads).toContain('five scripts');
+    // 2026-12-21: ten files and six scripts with packets_studio_helpers.js.
+    expect(loads).toContain('ten files');
+    expect(loads).toContain('six scripts');
     for (const file of [...SCRIPTS, 'packets.css', 'packets-open.css']) expect(loads, file).toContain(file);
   });
 });
@@ -257,6 +258,51 @@ describe('choosing a file', () => {
 });
 
 describe('running the file', () => {
+  it('requires a fresh reading score choice, never keeps a place and releases the previous download on clear', async () => {
+    const a = require('../packet_hs_placement_builder.js').buildHtml({ loader: TH });
+    const lesson = a.lesson;
+    const key = 'alloflow-take-home:' + lesson.lessonId + ':' + lesson.revision;
+    const previous = JSON.stringify({ name: 'EARLIER7' });
+    const p = await openPage({ storage: { [key]: previous } });
+    p.$('progress-opt-in').click();
+    await p.choose(a.html);
+    expect(p.$('found-line').textContent).toContain('24 questions.');
+    expect(p.$('place-line').textContent).toContain('pause file');
+    expect(p.$('reading-score-option').hidden).toBe(false);
+    expect(p.$('reading-score').checked).toBe(false);
+    p.$('start').click();
+    expect(snapshotOf(p.frame().srcdoc)).toEqual({ kind: 'alloflow-packet-store', items: {}, udlSlow: false, playbackRate: 1, readingTurn: true, keepReadingScore: false });
+    const summary = (name) => ({ kind: 'alloflow-packet-progress', summary: { codeName: name,
+      title: 'Reading', given: 24, correct: 8, firstTry: 8, activities: ['hs_placement_item'], date: '2026-12-14' } });
+    p.post(summary('SUN9'));
+    p.post({ kind: 'alloflow-packet-store', key, value: '{"name":"SUN9"}' });
+    expect(p.kept()[key]).toBe(previous);
+    expect(JSON.stringify(p.kept())).not.toContain('SUN9');
+    p.post({ kind: 'alloflow-packet-save', name: 'reading-SUN9.json', type: 'application/json', text: '{}' });
+    expect(p.$('run-again').hidden).toBe(false);
+    p.post({ kind: 'alloflow-packet-store', key, value: null, clearReading: true });
+    expect(p.$('run-again').hidden).toBe(true);
+    expect(p.$('run-share').hidden).toBe(true);
+    expect(p.$('run-said').textContent).not.toContain('SUN9');
+    const n = p.saved.length;
+    p.$('run-again').click();
+    expect(p.saved).toHaveLength(n);
+    p.$('run-close').click();
+    expect(p.$('run-said').textContent).toContain('pause file');
+    p.$('run-close').click();
+    expect(p.$('reading-score').checked).toBe(false);
+    p.$('reading-score').click();
+    p.$('start').click();
+    expect(snapshotOf(p.frame().srcdoc).keepReadingScore).toBe(true);
+    p.post(summary('SUN8'));
+    expect(JSON.stringify(p.kept())).toContain('SUN8');
+    p.post({ kind: 'alloflow-packet-store', key, value: null, clearReading: true });
+    p.post(summary('SUN7'));
+    expect(JSON.stringify(p.kept())).not.toContain('SUN7');
+    expect(p.kept()[key]).toBe(previous);
+    expect(p.said).toEqual([]);
+  });
+
   it('in a sandboxed frame that takes the screen, with the data block in its head; Close puts the page back', async () => {
     const p = await openPage();
     await p.choose(WORDS_FILE);
@@ -268,7 +314,7 @@ describe('running the file', () => {
     expect(p.$('run').hidden).toBe(false);
     expect(p.$('run-title').textContent).toBe('Short a');
     expect(p.d.body.classList.contains('is-running')).toBe(true);
-    expect(snapshotOf(frame.srcdoc)).toEqual({ kind: 'alloflow-packet-store', items: {} });
+    expect(snapshotOf(frame.srcdoc)).toEqual({ kind: 'alloflow-packet-store', items: {}, udlSlow: false, playbackRate: 1 });
     // The file is otherwise the file: the block is the only change, and the file's own rule and script are as they were.
     expect(frame.srcdoc.replace(/<script type="application\/json" id="packet-store-snapshot">.*?<\/script>/, '')).toBe(WORDS_FILE);
     p.$('start').click();
@@ -346,6 +392,46 @@ describe('running the file', () => {
     p.$('start').click();
     for (let i = 0; i < 20; i++) p.post({ kind: 'alloflow-packet-store', key: KEY + ':s' + i, value: '{}' });
     expect(Object.keys(p.kept()).filter((k) => k.startsWith(KEY))).toHaveLength(12);
+  });
+
+  it('queues a second save, retains a retry ID after closing, and starts the next activity with a clean banner', async () => {
+    const p = await openPage();
+    const lite = p.w.AlloPacketMailboxLiteTurnIn;
+    p.w.location.hash = new URL(lite.buildStudentTurnInUrl('https://site.test/packets-open.html', {
+      endpoint: 'https://script.google.com/macros/s/TestClassroom/exec', roomKey: lite.generateRoomKey(), code: 'AB1234'
+    })).hash;
+    await wait(10);
+    const sends = [];
+    let release;
+    lite.sendStudentResult = async (opts) => {
+      sends.push(opts);
+      if (sends.length === 1) return new Promise(resolve => { release = resolve; });
+      if (sends.length === 2) throw new Error('Try again');
+      return { ok: true, seq: 2 };
+    };
+    await p.choose(WORDS_FILE);
+    p.$('start').click();
+    let now = p.w.Date.now();
+    p.w.Date.now = () => now;
+    const save = name => p.post({ kind: 'alloflow-packet-save', name, type: 'application/json', text: JSON.stringify({ name }) });
+    save('first.json');
+    now += 1000;
+    save('second.json');
+    expect(sends).toHaveLength(1);
+    release({ ok: true, seq: 1 });
+    await wait(5);
+    expect(sends.map(s => s.file.name)).toEqual(['first.json', 'second.json']);
+    expect(p.$('run-retry-turnin').hidden).toBe(false);
+    p.$('run-close').click();
+    p.$('lite-turnin-retry').click();
+    await wait(10);
+    expect(sends).toHaveLength(3);
+    expect(sends[2].submissionId).toBe(sends[1].submissionId);
+    expect(sends[1].submissionId).not.toBe(sends[0].submissionId);
+    expect(p.$('lite-turnin-text').textContent).toContain('Sent to Room AB1234');
+    expect(p.$('lite-turnin-retry').hidden).toBe(true);
+    p.$('start').click();
+    expect(p.$('lite-turnin-text').textContent).not.toContain('Sent to Room');
   });
 
   it('saves the results file the file sends: a plain name, its own type, after a press in the file', async () => {

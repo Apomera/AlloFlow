@@ -106,6 +106,44 @@
             "label": "I found five simple machines in the room around me",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "sk-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "sk-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "sk-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "sk-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "sk-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "sk-frames",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "sk-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "sk-challenge",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "sk-outline",
+            "instruction": 9
+          }
         ]
       },
       "meta": "5th-6th Grade • 4 goals • find-it challenge"
@@ -140,7 +178,69 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: A long teal bar rests on a triangular pivot near its right end, supporting a brown load; arrows point down at the long end and up near the load.",
               "caption": "Push down on the longer effort arm to raise the load on the shorter arm. The triangle is the fulcrum. This arrangement can multiply force; not every lever does.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-51v-e6a82326",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "the-pivot",
+                  "label": "The pivot",
+                  "description": "The triangle supports the bar where it turns. That fixed point is the fulcrum.",
+                  "x": 65,
+                  "y": 60,
+                  "check": {
+                    "resourceRef": "sk-quiz",
+                    "itemKey": "question-074bb0d558"
+                  },
+                  "explain": {
+                    "resourceRef": "sk-frames",
+                    "itemKey": "frame-0d7624cdd5"
+                  },
+                  "reading": {
+                    "resourceRef": "sk-reading",
+                    "cue": "fixed point called",
+                    "glossaryRef": "sk-glossary",
+                    "term": "Fulcrum"
+                  },
+                  "practice": {
+                    "question": "Which part stays in place as the bar tips?",
+                    "first": "The end beneath the box",
+                    "second": "The tip of the support",
+                    "correctIndex": 1,
+                    "hint": "Find the spot where the bar meets the triangle."
+                  }
+                },
+                {
+                  "id": "the-load-rises",
+                  "label": "The load rises",
+                  "description": "The small box is the load. The arrow on the other end of the bar shows a downward push.",
+                  "x": 80,
+                  "y": 43,
+                  "check": {
+                    "resourceRef": "sk-quiz",
+                    "itemKey": "question-074bb0d558"
+                  },
+                  "explain": {
+                    "resourceRef": "sk-frames",
+                    "itemKey": "frame-0d7624cdd5"
+                  },
+                  "reading": {
+                    "resourceRef": "sk-reading",
+                    "cue": "pushing down on one side",
+                    "glossaryRef": "sk-glossary",
+                    "term": "Load"
+                  },
+                  "practice": {
+                    "question": "How does the box move when the left end goes down?",
+                    "first": "It moves upward",
+                    "second": "It goes down",
+                    "correctIndex": 0,
+                    "hint": "Imagine a seesaw turning around the support."
+                  }
+                }
+              ]
             },
             {
               "id": "sk-lesson-2",
@@ -153,7 +253,69 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: A sloped ramp reaches a raised platform with a teal block; arrows compare the slope route and the vertical rise.",
               "caption": "The sloped path is twice the vertical rise in this diagram. With no friction and steady motion, half the lifting force acts over twice the distance. This steep model is not an access-ramp design.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-ahj-dd7bfb50",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-longer-route",
+                  "label": "A longer route",
+                  "description": "The slanted arrow shows the path up the ramp. Compare its length with the upright arrow.",
+                  "x": 41,
+                  "y": 67,
+                  "check": {
+                    "resourceRef": "sk-quiz",
+                    "itemKey": "question-d4b7ba19fc"
+                  },
+                  "explain": {
+                    "resourceRef": "sk-frames",
+                    "itemKey": "frame-cec380ffd2"
+                  },
+                  "reading": {
+                    "resourceRef": "sk-reading",
+                    "cue": "travel farther",
+                    "glossaryRef": "sk-glossary",
+                    "term": "Incline"
+                  },
+                  "practice": {
+                    "question": "What do you give up to use a smaller force on an ideal ramp?",
+                    "first": "You push over a longer path",
+                    "second": "You raise the box to a lower shelf",
+                    "correctIndex": 0,
+                    "hint": "Compare the routes to the same top surface."
+                  }
+                },
+                {
+                  "id": "same-height",
+                  "label": "Same height",
+                  "description": "The vertical arrow gives the lifting height. An ideal ramp can trade extra distance for a smaller force.",
+                  "x": 90,
+                  "y": 64,
+                  "check": {
+                    "resourceRef": "sk-quiz",
+                    "itemKey": "question-24887c3075"
+                  },
+                  "explain": {
+                    "resourceRef": "sk-frames",
+                    "itemKey": "frame-cec380ffd2"
+                  },
+                  "reading": {
+                    "resourceRef": "sk-reading",
+                    "cue": "Half the force",
+                    "glossaryRef": "sk-glossary",
+                    "term": "Work"
+                  },
+                  "practice": {
+                    "question": "A ramp uses half the lifting force. To rise one meter, how far does the box travel along it?",
+                    "first": "You raise it to a lower shelf",
+                    "second": "You push the load over a longer path",
+                    "correctIndex": 1,
+                    "hint": "Multiply the force by distance for each route. The two products must match."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -322,7 +484,69 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: A rope is anchored overhead, passes under a wheel attached to a brown load, and extends upward at its free end beside an upward arrow.",
               "caption": "This movable pulley and load are supported by two rope segments. Ideally half the load force is needed, with twice as much free-end rope movement as load rise. Ignore pulley and rope weight in this model.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-62v-9ddf749c",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "two-supporting-strands",
+                  "label": "Two supporting strands",
+                  "description": "This pulley moves with the load. Two strands of the same rope share the lift in the ideal model.",
+                  "x": 35,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "sk-quiz",
+                    "itemKey": "question-24887c3075"
+                  },
+                  "explain": {
+                    "resourceRef": "sk-frames",
+                    "itemKey": "frame-cec380ffd2"
+                  },
+                  "reading": {
+                    "resourceRef": "sk-reading",
+                    "cue": "rope segments supporting",
+                    "glossaryRef": "sk-glossary",
+                    "term": "Pulley"
+                  },
+                  "practice": {
+                    "question": "What should you count to explain the reduced effort?",
+                    "first": "The wheels drawn in the picture",
+                    "second": "The strands holding up the pulley",
+                    "correctIndex": 1,
+                    "hint": "Follow the rope up both sides of the moving wheel."
+                  }
+                },
+                {
+                  "id": "farther-to-pull",
+                  "label": "Farther to pull",
+                  "description": "The free end moves up. To lift this pulley one step, both supporting lengths must shorten by one step.",
+                  "x": 48,
+                  "y": 32,
+                  "check": {
+                    "resourceRef": "sk-quiz",
+                    "itemKey": "question-24887c3075"
+                  },
+                  "explain": {
+                    "resourceRef": "sk-frames",
+                    "itemKey": "frame-89a0e83556"
+                  },
+                  "reading": {
+                    "resourceRef": "sk-reading",
+                    "cue": "movable pulley attached",
+                    "glossaryRef": "sk-glossary",
+                    "term": "Effort"
+                  },
+                  "practice": {
+                    "question": "How far does the free end move as the pulley rises 10 cm?",
+                    "first": "20 cm",
+                    "second": "10 cm",
+                    "correctIndex": 0,
+                    "hint": "Add the change in the two supporting lengths."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -453,7 +677,69 @@
               "decorative": false,
               "imagenPrompt": "Square Grade 5-6 instructional cut-paper collage. Flat matte colored paper with visible cut edges, restrained teal, cream, ochre and terracotta, uncluttered background. Simplified mechanical shapes with accurate contact points. No photorealism, no cartoon faces, no people unless requested, no words, numbers, letters, labels, logos, watermark or arrows. One large plain metal-gray wood screw made of layered flat paper isolated against cream. A continuous helical thread wraps around shaft down to a pointed tip; slotted head at top. The spiral, not a stack of separate rings, is clearly visible. No screwdriver or extra screws.",
               "caption": "Identify the parts that perform the simple-machine action. Real objects may combine several mechanisms.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-bqb-61c1a0da",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "follow-a-thread",
+                  "label": "Follow a thread",
+                  "description": "Trace one sloping ridge as it winds around the screw. Think of unwrapping it onto paper.",
+                  "x": 50,
+                  "y": 38,
+                  "check": {
+                    "resourceRef": "sk-quiz",
+                    "itemKey": "question-9dd28df7f1"
+                  },
+                  "explain": {
+                    "resourceRef": "sk-frames",
+                    "itemKey": "frame-ba25245526"
+                  },
+                  "reading": {
+                    "resourceRef": "sk-reading",
+                    "cue": "that spiral",
+                    "glossaryRef": "sk-glossary",
+                    "term": "Screw"
+                  },
+                  "practice": {
+                    "question": "What shape would the path of the thread make if unwrapped?",
+                    "first": "A sloping line",
+                    "second": "A vertical drop",
+                    "correctIndex": 0,
+                    "hint": "Watch how the thread climbs as it circles the shaft."
+                  }
+                },
+                {
+                  "id": "many-turns",
+                  "label": "Many turns",
+                  "description": "A turn moves the screw a short distance along its axis. The path around the thread is longer.",
+                  "x": 49,
+                  "y": 79,
+                  "check": {
+                    "resourceRef": "sk-quiz",
+                    "itemKey": "question-9dd28df7f1"
+                  },
+                  "explain": {
+                    "resourceRef": "sk-frames",
+                    "itemKey": "frame-cec380ffd2"
+                  },
+                  "reading": {
+                    "resourceRef": "sk-reading",
+                    "cue": "Turning the screw",
+                    "glossaryRef": "sk-glossary",
+                    "term": "Force"
+                  },
+                  "practice": {
+                    "question": "Which action moves a screw forward little by little?",
+                    "first": "Slide it sideways across the wood",
+                    "second": "Turn it through several circles",
+                    "correctIndex": 1,
+                    "hint": "Compare a turn around the shaft with the gap between two threads."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -843,7 +1129,8 @@
               "The long end of the bar"
             ],
             "correctAnswer": "The fixed point the bar turns on",
-            "conceptLabel": "lever parts"
+            "conceptLabel": "lever parts",
+            "studyKey": "question-074bb0d558"
           },
           {
             "type": "mcq",
@@ -855,7 +1142,8 @@
               "A wedge with a wheel attached"
             ],
             "correctAnswer": "An inclined plane wrapped around a post",
-            "conceptLabel": "machines in disguise"
+            "conceptLabel": "machines in disguise",
+            "studyKey": "question-9dd28df7f1"
           },
           {
             "type": "mcq",
@@ -867,7 +1155,8 @@
               "You use less force, but you travel a longer distance"
             ],
             "correctAnswer": "You use less force, but you travel a longer distance",
-            "conceptLabel": "force distance trade"
+            "conceptLabel": "force distance trade",
+            "studyKey": "question-d4b7ba19fc"
           },
           {
             "type": "mcq",
@@ -879,7 +1168,8 @@
               "You must move the load twice as quickly to make up for it"
             ],
             "correctAnswer": "The effort must move twice as far as the load",
-            "conceptLabel": "force distance trade"
+            "conceptLabel": "force distance trade",
+            "studyKey": "question-24887c3075"
           },
           {
             "type": "mcq",
@@ -926,16 +1216,20 @@
         "mode": "list",
         "items": [
           {
-            "text": "A ____ is a simple machine that ____."
+            "text": "A ____ is a simple machine that ____.",
+            "studyKey": "frame-89a0e83556"
           },
           {
-            "text": "In a lever, the fulcrum is ____ and the load is ____."
+            "text": "In a lever, the fulcrum is ____ and the load is ____.",
+            "studyKey": "frame-0d7624cdd5"
           },
           {
-            "text": "This machine makes the job easier because it ____, but it costs me ____."
+            "text": "This machine makes the job easier because it ____, but it costs me ____.",
+            "studyKey": "frame-cec380ffd2"
           },
           {
-            "text": "A ____ is really a ____ in disguise, because ____."
+            "text": "A ____ is really a ____ in disguise, because ____.",
+            "studyKey": "frame-ba25245526"
           },
           {
             "text": "Friction affects this machine by ____."

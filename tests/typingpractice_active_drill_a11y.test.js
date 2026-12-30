@@ -109,8 +109,8 @@ describe('Typing Practice active drill accessibility', () => {
     expect(source).toContain("id: 'tp-summary-title'");
     expect(source).toContain("'aria-label': __alloTPT('stem.typingpractice.a11y_session_results', 'Session results'");
     expect(source).toContain("'aria-label': __alloTPT('stem.typingpractice.a11y_session_actions', 'Session actions'");
-    expect(source).toContain("'aria-label': 'Retry ' + s.drillName + ' with the same text'");
-    expect(source).toContain("'aria-label': 'Practice the ' + uniqueErrKeys.length + ' keys missed in this session'");
+    expect(source).toContain('a11y_retry_same_aria');
+    expect(source).toContain('a11y_practice_missed_aria');
     expect(source).toContain("'Drill exited without saving. Returning to Typing Practice home.'");
     expect(source).toContain("'Session discarded. Returning to Typing Practice home.'");
   });
@@ -131,7 +131,7 @@ describe('Typing Practice active drill accessibility', () => {
     expect(source).toContain("role: 'progressbar'");
     expect(source).toContain("'aria-valuemax': targetLength");
     expect(source).toContain("'aria-valuenow': typedLength");
-    expect(source).toContain("'aria-valuetext': typedLength + ' of ' + targetLength + ' characters complete'");
+    expect(source).toContain('a11y_chars_complete_vt');
   });
 
   it('announces the reading countdown without exposing visual character noise', () => {

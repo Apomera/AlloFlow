@@ -283,6 +283,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('bigFeelings'))) 
     color: 'orange',
     category: 'self-regulation',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _bigT = (ctx && ctx.theme) || {};
       var _bigHC = !!_bigT.isContrast, _bigL = !_bigHC && !_bigT.isDark;
@@ -373,7 +374,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('bigFeelings'))) 
           { id: 'print', label: 'Print', icon: '🖨' },
           { id: 'about', label: 'About', icon: 'ℹ' }
         ];
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Big Feelings sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.bigfeelings.a11y_big_feelings_sections', "Big Feelings sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -581,7 +582,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('bigFeelings'))) 
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginBottom: 8 } },
               h('div', null,
                 h('label', { htmlFor: 'bf-trigger', style: { display: 'block', fontSize: 10, color: _bigFg('#94a3b8'), fontWeight: 700, marginBottom: 2 } }, 'Trigger (what happened)'),
-                h('input', { id: 'bf-trigger', type: 'text', placeholder: 'Be specific',
+                h('input', { id: 'bf-trigger', type: 'text', placeholder: __alloT('sel.bigfeelings.a11y_be_specific', "Be specific"),
                   onKeyDown: function(e) { if (isImeComposing(e)) return; if (e.key === 'Escape' && e.currentTarget && e.currentTarget.value) { e.preventDefault(); e.currentTarget.value = ''; } },
                   style: { width: '100%', minHeight: 44, padding: 8, borderRadius: 6, border: '1px solid #334155', background: _bigBg('#1e293b'), color: _bigFg('#e2e8f0'), fontSize: 13 } })
               ),
@@ -592,16 +593,16 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('bigFeelings'))) 
               )
             ),
             h('label', { htmlFor: 'bf-body', style: { display: 'block', fontSize: 10, color: _bigFg('#94a3b8'), fontWeight: 700, marginBottom: 2 } }, 'What did my body do?'),
-            h('input', { id: 'bf-body', type: 'text', placeholder: 'Heart racing, jaw tight, etc.',
+            h('input', { id: 'bf-body', type: 'text', placeholder: __alloT('sel.bigfeelings.a11y_heart_racing_jaw_tight_etc', "Heart racing, jaw tight, etc."),
               onKeyDown: function(e) { if (isImeComposing(e)) return; if (e.key === 'Escape' && e.currentTarget && e.currentTarget.value) { e.preventDefault(); e.currentTarget.value = ''; } },
               style: { width: '100%', minHeight: 44, padding: 8, borderRadius: 6, border: '1px solid #334155', background: _bigBg('#1e293b'), color: _bigFg('#e2e8f0'), fontSize: 13, marginBottom: 8 } }),
             h('label', { htmlFor: 'bf-did', style: { display: 'block', fontSize: 10, color: _bigFg('#94a3b8'), fontWeight: 700, marginBottom: 2 } }, 'What did I actually do?'),
-            h('textarea', { id: 'bf-did', placeholder: 'Honest. No judgment.',
+            h('textarea', { id: 'bf-did', placeholder: __alloT('sel.bigfeelings.a11y_honest_no_judgment', "Honest. No judgment."),
               style: { width: '100%', minHeight: 50, padding: 8, borderRadius: 6, border: '1px solid #334155', background: _bigBg('#1e293b'), color: _bigFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.6, resize: 'vertical', marginBottom: 8 } }),
             h('label', { htmlFor: 'bf-better', style: { display: 'block', fontSize: 10, color: _bigFg('#94a3b8'), fontWeight: 700, marginBottom: 2 } }, 'What would have worked better?'),
-            h('textarea', { id: 'bf-better', placeholder: 'In hindsight. Specific.',
+            h('textarea', { id: 'bf-better', placeholder: __alloT('sel.bigfeelings.a11y_in_hindsight_specific', "In hindsight. Specific."),
               style: { width: '100%', minHeight: 50, padding: 8, borderRadius: 6, border: '1px solid #334155', background: _bigBg('#1e293b'), color: _bigFg('#e2e8f0'), fontSize: 13, fontFamily: 'inherit', lineHeight: 1.6, resize: 'vertical', marginBottom: 10 } }),
-            h('button', { type: 'button', onClick: addEntry, 'aria-label': 'Log incident',
+            h('button', { type: 'button', onClick: addEntry, 'aria-label': __alloT('sel.bigfeelings.a11y_log_incident', "Log incident"),
               style: { padding: '10px 18px', minHeight: 44, borderRadius: 6, border: _bigHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _bigSolid('#0ea5e9'), color: _bigFg('#fff'), fontWeight: 700, fontSize: 13 } }, '+ Log incident')
           ),
 
@@ -677,7 +678,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('bigFeelings'))) 
             ) : null,
             h('div', { style: { display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' } },
               h('label', { htmlFor: inputId, className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add to ' + title),
-              h('input', { id: inputId, type: 'text', placeholder: 'Type and Enter to add...', 'aria-label': 'Add to ' + title,
+              h('input', { id: inputId, type: 'text', placeholder: __alloT('sel.bigfeelings.a11y_type_and_enter_to_add', "Type and Enter to add..."), 'aria-label': 'Add to ' + title,
                 onKeyDown: function(e) {
                   if (isImeComposing(e)) return;
                   if (e.key === 'Enter') { e.preventDefault(); submit(); }
@@ -766,14 +767,14 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('bigFeelings'))) 
             h('div', { style: { fontSize: 12, color: _bigFg('#bae6fd'), fontWeight: 800, marginBottom: 8 } }, '+ Add a cool-down'),
             h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
               h('label', { htmlFor: 'bf-cd-input', className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } }, 'Add cool-down'),
-              h('input', { id: 'bf-cd-input', type: 'text', placeholder: 'A specific move you know works for you',
+              h('input', { id: 'bf-cd-input', type: 'text', placeholder: __alloT('sel.bigfeelings.a11y_a_specific_move_you_know_works_for_you', "A specific move you know works for you"),
                 onKeyDown: function(e) {
                   if (isImeComposing(e)) return;
                   if (e.key === 'Enter') { e.preventDefault(); submit(); }
                   else if (e.key === 'Escape' && e.currentTarget && e.currentTarget.value) { e.preventDefault(); e.currentTarget.value = ''; }
                 },
                 style: { flex: 1, minWidth: 200, minHeight: 44, padding: 8, borderRadius: 6, border: '1px solid #334155', background: _bigBg('#1e293b'), color: _bigFg('#e2e8f0'), fontSize: 13 } }),
-              h('button', { type: 'button', onClick: submit, 'aria-label': 'Add cool-down',
+              h('button', { type: 'button', onClick: submit, 'aria-label': __alloT('sel.bigfeelings.a11y_add_cool_down', "Add cool-down"),
                 style: { padding: '10px 16px', minHeight: 44, borderRadius: 6, border: _bigHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _bigSolid('#0ea5e9'), color: _bigFg('#fff'), fontWeight: 700, fontSize: 12 } }, '+ Add')
             )
           ),
@@ -869,7 +870,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('bigFeelings'))) 
               h('strong', null, '🖨 Print preview. '),
               'Hassle log + patterns inventory — useful for a counselor, therapist, or IEP/behavior plan conversation.'),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: _bigHC ? '1px solid #ffff00' : 'none', cursor: 'pointer', background: _bigHC ? '#000000' : 'linear-gradient(135deg, #9a3412 0%, #c2410c 100%)', color: _bigFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': __alloT('sel.bigfeelings.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, borderRadius: 8, border: '1px solid #475569', background: _bigBg('#1e293b'), color: _bigFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -950,7 +951,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('bigFeelings'))) 
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { 'data-sel-bigfeelings': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Big Feelings' },
+      return h('div', { 'data-sel-bigfeelings': 'true', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.bigfeelings.a11y_big_feelings', "Big Feelings") },
         h('style', null, '@media (prefers-reduced-motion: reduce) { [data-sel-bigfeelings], [data-sel-bigfeelings] * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; } }'),
         header(),
         (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

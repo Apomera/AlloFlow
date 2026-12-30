@@ -2,6 +2,7 @@
 // first phone screen, readable result-chart labels, and a visible edge on the desk read-aloud button.
 // Fail-first: TC_TOOL_FILE=C:/tmp/sports_labs_1123/trajectorycomputing/start_r2.js npx vitest run tests/trajectorycomputing_round2_2026_11_24.test.js
 import { beforeEach, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -137,7 +138,7 @@ describe('Trajectory Computing Lab round 2', () => {
       expect(Math.abs(a.y - b.y) >= 18 || Math.abs(a.x - b.x) >= 150, JSON.stringify([a, b])).toBe(true);
     }
     // The 620 px floor holds at every width, not only on phones.
-    const css = SRC.slice(SRC.indexOf("style.id = 'trajectory-computing-styles'"));
+    const css = SRC.slice(indexOfOrThrow(SRC, "style.id = 'trajectory-computing-styles'"));
     const globalRule = "'[data-trajectory-lab] .tc-chart-frame .tc-chart{min-width:620px}',";
     expect(css).toContain(globalRule);
   });

@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
 const wait = (ms = 25) => new Promise((r) => setTimeout(r, ms));
@@ -193,8 +194,8 @@ describe('3. CAT Word Reading Check (packets-cat.js) missed words in Teacher scr
     expect(src).toContain("scriptLink.href = 'packets-make.html#' + rehearsePrefix + 'activities='");
     expect(src).toContain("scriptLink.href = 'packets-make.html#' + rehearsePrefix + 'script=1'");
     // Confirm our newly added Copy missed words block contains zero banned words
-    const start = src.indexOf('var cpMissedBtn');
-    const end = src.indexOf('syncBiUi();', start);
+    const start = indexOfOrThrow(src, 'var cpMissedBtn');
+    const end = indexOfOrThrow(src, 'syncBiUi();', { from: start });
     const snippet = src.slice(start, end);
     expect(snippet).not.toMatch(/\b(test|tests|testing|assessment|assessments|probe|probes|norms?|normed|benchmarks?|at grade level|percentile|diagnos\w*|learners?)\b/i);
   });

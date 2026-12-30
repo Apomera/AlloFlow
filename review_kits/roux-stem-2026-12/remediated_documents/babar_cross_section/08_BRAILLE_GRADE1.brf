@@ -1,0 +1,1311 @@
+,skip to main content
+
+
+
+ar,xiv3#bfja4afehgv#a .<hep-ex.> - #bc
+,jan #bjbf - ,c,c ,b,y #d4j
+
+
+,new precise measurement of the .<,math3
+e plus e minus right arrow pi plus pi
+minus open paren gamma close paren.>
+cross section with ,b,a,b,a,r
+
+
+,leonard ,polat1 on behalf of the
+,b,a,b,a,r collaboration
+
+
+,l,p,n,h,e1 #d place ,jussieu1 #gebeb
+,paris ,cedex #je1 ,france
+
+,i,j,c,lab1 #ae rue ,georges
+,clemenceau1 #iadje ,orsay1 ,france
+
+
+,presented at the #cbnd ,international
+,symposium on ,lepton ,photon
+,interactions at ,high ,energies1
+,madison1 ,wisconsin1 ,u,s,a1 ,august
+#be-#bi1 #bjbe4
+
+
+
+
+,contents
+
+
+
+,abstract
+
+
+#a4 ,introduction
+
+
+#b4 ,the ,b,a,b,a,r data and simulation
+samples
+
+
+#c4 ,differences between the #bjji and
+#bjbe cross section measurements at
+,b,a,b,a,r
+
+
+#d4 ,methodology of the analysis and
+results
+
+
+#e4 ,conclusion
+
+
+,acknowledgments
+
+
+,references
+
+
+
+
+
+
+,abstract
+
+
+,the ,b,a,b,a,r experiment participates
+to the global endeavor for a precise
+prediction of the anomalous magnetic
+moment of the muon by evaluating the
+contribution from hadronic vacuum
+polarization1 in particular through
+cross section measurements of hadronic
+final states from .<,math3 e plus e
+minus.> collisions4 ,after a first
+measurement in #bjji of the largest
+input that comes from the .<,math3 e
+plus e minus right arrow pi plus pi
+minus open paren gamma close paren.>
+cross section1 we present preliminary
+results from a new study on .<,math3
+#dfj inverse femtobarns.> of ,b,a,b,a,r
+data1 involving a blind and independent
+procedure4 ,the results of the two
+analyses are shown to be consistent4
+
+
+
+
+
+#a ,introduction
+
+
+,the anomalous magnetic moment of the
+muon .<,math3 a sub mu.> is sensitive to
+hadronic vacuum polarization "<,h,v,p">1
+which is the dominant source of
+uncertainty on its predicted value .< #a
+.>4 ,it is therefore of great interest
+for physicists to improve the precision
+on the ,h,v,p contribution to a 1 in the
+search for potential tensions with
+direct measurements4
+
+
+
+,this contribution can be obtained
+through a dispersion integral by
+measuring the cross sections of .<,math3
+e plus e minus right arrow hadrons.>
+processes4 ,the largest input comes from
+.<,math3 e plus e minus right arrow pi
+plus pi minus.> and has been measured by
+many experiments using the initial state
+radiation "<,i,s,r"> method "<among the
+most recent ones ,b,a,b,a,r .< #b 1 #c
+.>1 ,k,l,o,e .< #d .>1 ,c,l,e,o-c .< #e
+.>1 ,b,e,s,i,i,i .< #f .>"> or direct
+energy scans "<,s,n,d .< #g .>1
+,c,m,d-#c .< #h .>">1 their results
+summarized in ,figure #a "<a"> in a
+narrow energy range at the meson peak4
+,as of today1 some of these dispersive
+predictions are in tension with each
+other1 especially ,k,l,o,e and ,c,m,d-#c
+up to more than .<,math3 #e sigma.> at
+the energy .< #i .>4 ,tensions exist as
+well with the direct measurements of a
+and the calculation from lattice ,q,c,d1
+shown in ,figure #a "<b">4 ,thus1 it is
+necessary to conduct further studies to
+solve these discrepancies4
+
+
+
+,the last measurement of the .<,math3 e
+plus e minus right arrow pi plus pi
+minus open paren gamma close paren.>
+cross section at ,b,a,b,a,r was
+published in #bjji4 ,we present
+preliminary results on a new measurement
+that involves an independent channel
+separation method and twice as much data
+statistics collected by the experiment4
+
+
+
+.<,image3 ,two-panel horizontal
+comparison plot3 "<a"> nine experimental
+values of a.-mu@5"<pi"6pi-"> for #j4f to
+#j4hh ,ge,v in #aj@5-#aj units from
+,k,l,o,e comb "<@9#cfj4f"> to ,c,m,d#c
+"<@9#cgi4d">2 "<b"> twelve dispersive
+and lattice predictions minus ,exp "7 #j
+"6_/- #a4de1 with preliminary ,b,a,b,a,r
+#be and ,combined in red4.>
+
+
+,figure #a3 ,the .<,math3 pi plus pi
+minus.> contribution to .<,math3 a sub
+mu.> in the energy range .<,math3 #j4f
+is less than the square root of s is
+less than #j4hh ,ge,v.> obtained from
+multiple experiments .< #h .> "<a"> and
+comparison of dispersive predictions
+"<preliminary new results in red"> with
+the direct experimental measurement
+"<vertical band"> and lattice-based
+results "<b">4
+
+
+
+
+,accessible ,chart ,data @& ,axis
+,specifications for ,figure #a "<,panels
+a @& b">
+
+
+,a,i-estimated from rendered plot pixels
+-- verify numerical values against
+source data
+
+
+
+,panel "<a">3 ,x-axis .<,math3 a sub mu
+raised to the pi plus pi minus power.>
+for .<,math3 #j4f is less than the
+square root of s is less than #j4hh
+,ge,v.> in units of #aj -#aj "<linear1
+@9#cef to @9#cid1 ticks #cfj to #cij by
+#e">4 ,categorical ,y-axis listing #i
+experimental datasets from ,ref4 .<#h.>4
+,each point displays an inner green
+horizontal bar and an outer blue
+horizontal error bar "<exact statistical
+vs4 total error decomposition is not
+printed in this paper's caption2 shaded
+vertical yellow band sits near
+@9#cfc4e-#cff4j">4
+
+
+,panel "<b">3 ,x-axis .<,math3 a sub mu
+minus a sub mu raised to the exp power.>
+in units of #aj -#aj "<linear1 -#dj to
+"6#e1 ticks -#ce to "6#e by #e">4
+,vertical cyan reference band prints
+exact value ,exp "7 #j "6_/- #a4de 4
+,left labels print exact measured #b
+percentage or lattice method for #ab
+series2 preliminary ,combined and
+,b,a,b,a,r #be entries are highlighted
+in red4 ,points show inner ticks and
+outer total error bars "<exact inner vs4
+outer tick decomposition is not stated
+in this paper's caption">4
+
+
+
+
+
+,figure #a"<a"> ,experimental
+,determinations of a "6 - "<#j4f @< s @<
+#j4hh ,ge,v1 #aj -#aj 2 ,a,i-estimated
+from rendered plot pixels">
+
+
+
+
+
+
+
+,experiment _/ ,dataset _\ a "6 -
+"<"9#aj -#aj 1 linear ,x-axis">
+
+
+
+,est4 ,central ,value _\ "6_/- ,inner
+,green ,bar "<unstated type"> _\ "6_/-
+,outer ,blue ,bar "<unstated type">
+
+
+
+
+
+before ,c,m,d#b _\ @9#cfh4i _\
+"6_/-@9#d4h _\ "6_/-@9#aj4c
+
+
+,c,m,d#b _\ @9#cff4f _\ "6_/-@9#b4e _\
+"6_/-@9#c4d
+
+
+,s,n,d _\ @9#cfd4g _\ "6_/-@9#a4d _\
+"6_/-@9#d4i
+
+
+,k,l,o,e comb _\ @9#cfj4f _\ "6_/-@9#b4a
+_\ "6_/-@9#b4a
+
+
+,b,a,b,a,r _\ @9#cgj4a _\ "6_/-@9#b4j _\
+"6_/-@9#b4g
+
+
+,b,e,s,i,i,i _\ @9#cfa4h _\ "6_/-@9#a4f
+_\ "6_/-@9#c4f
+
+
+,c,l,e,o _\ @9#cgj4j _\ "6_/-@9#b4h _\
+"6_/-@9#f4b
+
+
+,s,n,d#bk _\ @9#cff4h _\ "6_/-@9#a4b _\
+"6_/-@9#c4b
+
+
+,c,m,d#c _\ @9#cgi4d _\ ,not separately
+visible _\ "6_/-@9#c4j
+
+
+
+
+
+
+
+,figure #a"<b"> ,comparison of
+,dispersive @& ,lattice ,predictions
+,against ,direct ,measurement "< a - a
+exp 1 #aj -#aj 2 printed #b labels
+exact1 numerical positions
+,a,i-estimated from rendered plot
+pixels">
+
+
+
+
+
+
+
+
+,prediction _/ ,experiment _\ ,printed
+,label "<.0 of #b measured _/ ,method">
+_\ a - a exp "<"9#aj -#aj 1 linear
+,x-axis2 ,exp "7 #j "6_/- #a4de">
+
+
+
+,est4 ,offset _\ "6_/- ,outer ,error
+,bar "<unstated type">
+
+
+
+
+
+,s,n,d#jf _\ #ic4h.0 _\ @9-#bd4f _\
+"6_/-@9#g4c
+
+
+,c,m,d-#b _\ #hh4f.0 _\ @9-#ba4g _\
+"6_/-@9#d4i
+
+
+,b,a,b,a,r #ji _\ #ii4i.0 _\ @9-#ae4g _\
+"6_/-@9#d4h
+
+
+,combined "<red1 preliminary"> _\ #ajj.0
+_\ @9-#ae4d _\ "6_/-@9#c4h
+
+
+,b,a,b,a,r #be "<red1 preliminary"> _\
+#ii4i.0 _\ @9-#ae4d _\ "6_/-@9#d4c
+
+
+,k,l,o,e _\ #ig4b.0 _\ @9-#be4f _\
+"6_/-@9#e4i
+
+
+,b,e,s,i,i,i _\ #gb4h.0 _\ @9-#bc4i _\
+"6_/-@9#d4g
+
+
+,s,n,d#bj _\ #hj4c.0 _\ @9-#bj4c _\
+"6_/-@9#d4f
+
+
+,c,m,d-#c _\ #ih4i.0 _\ @9-#d4j _\
+"6_/-@9#e4a
+
+
+,tau _\ #ajj.0 _\ @9-#ab4f _\
+"6_/-@9#f4e
+
+
+,w,p #be _\ ,lattice based ,h,v,p ,l,o
+_\ @9-#c4i _\ "6_/-@9#f4b
+
+
+,b,m,w-,d,m,z #bd _\ ,lattice"6data
+,h,v,p ,l,o _\ @9-#b4a _\ "6_/-@9#c4d
+
+
+
+
+
+
+
+
+#b ,the ,b,a,b,a,r data and simulation
+samples
+
+
+,b,a,b,a,r .< #aj .> is an experiment
+that operated from #aiii to #bjjh at the
+,s,l,a,c ,national ,accelerator
+,laboratory "<,u,s,a">4 ,it exploited
+asymmetric collisions of electrons and
+positrons injected in the storage rings
+of the ,p,e,p-,i,i facility1 with
+respective energies of #i and #c ,ge,v
+and total center-of-mass "<c4m4"> energy
+.<,math3 the square root of s equals
+#aj4eh ,ge,v divided by c squared.> 1 at
+the .<,math3 ,upsilon of #d ,s.> meson
+resonance4 ,the experiment collected
+.<,math3 #dbd4b inverse femtobarns.> of
+data at this resonance and .<,math3
+#dc4i inverse femtobarns.> off-resonance
+.< #aa .>4
+
+
+
+,in addition to the collected data1
+,monte ,carlo "<,m,c"> simulation
+samples are generated with
+,p,h,o,k,h,a,r,a .< #ab .> for signal
+events1 namely the .<,math3 pi plus pi
+minus open paren gamma close paren gamma
+sub ,i,s,r.> and .<,math3 mu plus mu
+minus open paren gamma close paren gamma
+sub ,i,s,r.> final states1 where
+.<,math3 gamma sub ,i,s,r.> stands for
+the main ,i,s,r photon4 ,background
+samples that simulate the processes
+.<,math3 e plus e minus right arrow q q
+overline open paren q equals u comma d
+comma s comma c close paren.> 1 .<,math3
+tau plus tau minus.> 1 .<,math3 ,x gamma
+sub ,i,s,r open paren ,x equals ,k plus
+,k minus comma n pi divided by ,k plus m
+pi to the #j power comma dot dot dot
+close paren.> are also generated4
+
+
+
+
+
+#c ,differences between the #bjji and
+#bjbe cross section measurements at
+,b,a,b,a,r
+
+
+,the last ,b,a,b,a,r analysis measured
+the .<,math3 e plus e minus right arrow
+pi plus pi minus open paren gamma close
+paren.> cross section as a function of
+the reduced energy .<,math3 the square
+root of s prime equals m sub pi plus pi
+minus open paren gamma close paren.>
+that includes additional ,f,s,r photons1
+using .<,math3 #bcb inverse femtobarns.>
+of data on and off the "<#d ,s ">
+resonance4 ,to cancel out common
+systematic effects1 the measured "6 -
+"<"> mass spectrum is divided by the "6
+- "<"> spectrum1 equivalent to the ratio
+of each final state's bare cross
+section4 ,the separation between charged
+pion and muon tracks was based on
+particle identification "<,p,i,d">1
+which required the selection .<,math3 p
+is greater than #a ,ge,v divided by c.>
+on each track momentum to make the muon
+identification more reliable4 ,in the
+end1 the total relative systematic
+uncertainty on the cross section around
+the peak was #j4e.01 dominated by
+,p,i,d4
+
+
+
+,in this new ,b,a,b,a,r analysis1 around
+.<,math3 #dfj inverse femtobarns.> of
+data are studied1 while ,p,i,d
+requirements on the tracks are removed4
+,an angular fit is considered as a new
+method .< #ac .> to separate the main
+signal and background processes1 based
+on the absolute value of cosine of the
+angle between the negative charge track
+and the ,i,s,r photon in the #b-track
+c4m4 frame1 .<,math3 the absolute value
+of the cosine of theta star.> 4 ,to
+improve the distinction between the
+dipion and dimuon distribution shapes1
+the .<,math3 p is greater than #a ,ge,v
+divided by c.> selection on the track
+momentum in the #bjji analysis is
+replaced by a looser selection on the
+transverse momentum .<,math3 p sub ,t is
+greater than #j4a ,ge,v divided by c.> 1
+increasing the statistics at the same
+time4
+
+
+
+
+
+#d ,methodology of the analysis and
+results
+
+
+,all events go through two kinematic
+fits based on additional radiation at
+next-to-leading order "<,n,l,o">1
+depending on whether an ,n,l,o photon is
+emitted at large "<,l,a"> or small
+"<,s,a"> angle from the beams4 ,these
+kinematic fits are performed twice1
+assuming either the muon or pion mass
+hypotheses for the charged tracks and
+therefore allow to get the masses
+.<,math3 m sub ,x ,x.> and angular
+distributions .<,math3 the absolute
+value of the cosine of theta sub ,x
+star.> in both bases "< .<,math3 ,x
+equals mu.> or ">4 ,most of background
+processes in data are separated from
+signal thanks to the #b values of the
+fits1 optimizing with boosted decision
+trees "<,b,d,ts"> a two-dimensional
+.<,math3 chi sub ,l,a squared.> vs
+.<,math3 chi sub ,s,a squared.> "<#b;,d-
+#b "> selection that retains more than
+#ih.0 of signal4
+
+
+
+,minor remaining background processes
+are subtracted from data according to
+simulation1 leaving only the final
+states 1 1 ,k,k and ee #a 4 _\cos "9 _\
+distributions in data are fitted with
+templates of these four channels3 the
+first three ones are obtained from
+corrected ,m,c samples1 while the last
+background template is extracted from
+data1 enriched with ee events through
+cut-based and ,b,d,t selections1 as
+there is no reliable simulation for this
+process4
+
+
+
+,the fits to the data angular
+distributions consist in linear
+combinations of the normalized templates
+in more than #cjj mass bins3 .<,math3 #b
+,me,v divided by c squared.> bins
+between .<,math3 #j4e minus #a ,ge,v
+divided by c squared.> and .<,math3 #aj
+,me,v divided by c squared.> elsewhere1
+separately in both .<,math3 m sub mu
+mu.> and .<,math3 m sub pi pi.> masses
+to get the and spectra in their
+respective bases4 ,two fit results are
+illustrated in ,figure #b4
+
+
+
+,in order to reduce the sensitivity to
+systematic uncertainties due to the
+data-driven ee templates1 a #c-step
+strategy is devised3 a first fit is
+performed in the range .<,math3 #j4i is
+less than the absolute value of the
+cosine of theta star is less than #a.>
+to obtain the normalization of ee events
+which peak in this region1 followed by a
+second fit on ee -subtracted data in the
+lower range .<,math3 #j is less than the
+absolute value of the cosine of theta
+star is less than #j4i.> 4 ,the fitted
+and angular distributions are finally
+extrapolated up to .<,math3 the absolute
+value of the cosine of theta star equals
+#a.> according to their templates to get
+the correct integral in each mass bin4
+,closure tests of accuracy of the fit on
+simulation have shown that resulting
+spectra are consistent with initial
+inputs4
+
+
+
+.<,image3 ,two dual-panel angular-fit
+plots with log#aj events_/"<#j4ja">
+upper panels and linear ,data_/,fit
+ratio lower panels vs _\cos
+theta"9.-pi_\3 "<a"> near threshold
+#j4c-#j4ca ,ge,v_/c@5#b dominated by
+#hf4d.0 mu-mu-gamma2 "<b"> rho peak
+#j4gg-#j4ggb ,ge,v_/c@5#b dominated by
+#hh4e.0 pi-pi-gamma4.>
+
+
+,figure #b3 ,angular fit results in two
+.<,math3 m sub pi pi.> bins1 close to
+threshold "<a"> and at the peak "<b">4
+,the quantities .<,math3 f sub ,x ,x
+gamma.> "< ,x "7 1 1 ,k 1 e "> give the
+fitted fractions of the relevant
+processes "< ,k,k becomes negligible
+beyond .<,math3 #j4d ,ge,v divided by c
+squared.> ">4
+
+
+
+
+,accessible ,chart ,data @& ,axis
+,specifications for ,figure #b "<,log#aj
+,upper ,panels @& ,linear ,data_/,fit
+,ratio ,panels">
+
+
+,fit ,summary ,table3 exact values
+printed inside plot panels
+
+,bin-by-,bin ,curve ,table3
+,a,i-estimated from rendered plot pixels
+-- verify against source data
+
+
+
+
+,shared ,x-axis "<both panels">3
+.<,math3 the absolute value of the
+cosine of theta sub pi star.> 1 linear
+from #j4j to #a4j "<#ajj bins of width
+#j4ja">4
+
+
+,upper ,y-axis "<both panels">3 ,events
+_/ "<#j4ja">1 log#aj scale from #aj #j
+"<#a"> to @9#c"9#aj #d 1 major ticks at
+#aj #j 1 #aj #a 1 #aj #b 1 #aj #c 1 #aj
+#d 4 ,series3 ,data "<black points with
+vertical error bars">1 ,total fit
+"<black histogram">1 ,m,c "<blue
+histogram">1 ,m,c "<red histogram">1 ee
+,data corrected "<black stepped curve
+peaking at _\cos "9 _\ @> #j4i">1 and in
+,panel "<a"> only1 ,k,k ,m,c "<green
+histogram peaking near _\cos "9 _\ @9
+#j4ef">4
+
+
+,lower ,y-axis "<both panels">3 ,data _/
+,fit ratio1 linear scale from #j4i to
+#a4a with horizontal dashed reference
+line at #a4j and vertical error bars per
+bin4 ,exact error-bar definition "<e4g41
+,poisson _/ combined statistical"> is
+not explicitly printed in the ,figure #b
+caption4
+
+
+
+
+
+,figure #b ,printed ,angular ,fit
+,statistics @& ,channel ,fractions
+"<,exact ,printed ,values from ,plot
+,annotations">
+
+
+
+
+
+
+
+
+,fit ,quantity _\ ,panel "<a">3 #j4c @<
+m @< #j4ca ,ge,v_/ c #b "<,near
+,threshold"> _\ ,panel "<b">3 #j4gg @< m
+@< #j4ggb ,ge,v_/ c #b "< ,peak">
+
+
+
+,printed ,value _\ "6_/- ,uncertainty
+"<printed"> _\ ,printed ,value _\ "6_/-
+,uncertainty "<printed">
+
+
+
+
+
+#b _/ndf _\ #ajf_/#if "7 #a4a _\ ,n_/,a
+_\ #aad_/#ig "7 #a4b _\ ,n_/,a
+
+
+
+f "<.0"> _\ #b4i.0 _\ "6_/- #a4a.0 _\
+#hh4e.0 _\ "6_/- #j4h.0
+
+
+
+f "<.0"> _\ #hf4d.0 _\ "6_/- #a4j.0 _\
+#aa4a.0 _\ "6_/- #j4h.0
+
+
+
+f ee "<.0"> _\ #c4b.0 _\ "6_/- #j4b.0 _\
+#j4d.0 _\ "6_/- #j4a.0
+
+
+
+f ,k,k "<.0"> _\ #g4d.0 _\ "6_/- #j4c.0
+_\ ,negligible "<@>#j4d ,ge,v_/ c #b ">
+_\ ,not plotted
+
+
+
+
+
+
+
+
+,figure #b"<a"> @& #b"<b">
+,representative ,angular-,bin ,counts
+"<log#aj ,y"> @& ,data_/,fit ,ratios
+"<linear ,y"> "<,a,i-estimated from
+rendered plot pixels">
+
+
+
+
+
+
+
+
+_\cos "9 _\ ,bin _\ ,panel "<a">3 ,near
+,threshold "<log#aj ,events @& ,ratio">
+_\ ,panel "<b">3 ,peak "<log#aj ,events
+@& ,ratio">
+
+
+
+,est4 ,data _/ ,total ,fit _\ ,dominant
+,templates "<,m,c_/,data"> _\
+,data_/,fit "6_/- ,bar _\ ,est4 ,data _/
+,total ,fit _\ ,dominant ,templates
+"<,m,c_/,data"> _\ ,data_/,fit "6_/-
+,bar
+
+
+
+
+
+#j4je _\ @9#dij _\ @9#dfj2 @9#bc2 ,k,k
+@9#e2 ee @9#c _\ @9#a4jj "6_/-@9#j4je _\
+@9#fgj _\ @9#fcj2 @9#cf2 ee @<#a _\
+@9#a4ja "6_/-@9#j4jd
+
+
+
+#j4be _\ @9#ejj _\ @9#dgj2 @9#bb2 ,k,k
+@9#g2 ee @9#c _\ @9#a4jj "6_/-@9#j4je _\
+@9#fbj _\ @9#ehj2 @9#dj2 ee @<#a _\
+@9#j4ii "6_/-@9#j4jd
+
+
+
+#j4ef _\ @9#gdj _\ @9#dij2 ,k,k peak
+@9#bcj2 @9#af2 ee @9#c _\ @9#a4ja
+"6_/-@9#j4jd _\ @9#dej _\ @9#djj2 @9#ej2
+ee @<#a _\ @9#a4jj "6_/-@9#j4je
+
+
+
+#j4hj _\ @9#ebj _\ @9#ejj2 ee @9#aj2
+@9#i2 ,k,k @9#d _\ @9#j4ii "6_/-@9#j4je
+_\ @9#bhj _\ @9#bbj2 @9#fb2 ee @<#a _\
+@9#a4ja "6_/-@9#j4jf
+
+
+
+#j4ih _\ @9#gej-#iej _\ ee surges
+@9#djj-#gjj2 @9#bej2 @9#a _\ @9#j4ih
+"6_/-@9#j4je _\ @9#adj-#agj _\ @9#he2 ee
+surges @9#ej-#hj2 drops @9#aj _\ @9#a4jj
+"6_/-@9#j4jh
+
+
+
+
+
+
+
+,both and mass spectra are blinded until
+the last steps of the analysis1 applying
+to each normalization a unique constant
+multiplicative factor4 ,trigger and
+tracking corrections to simulation are
+blinded in a similar way1 bringing the
+total to six different blinding factors4
+,these corrections1 either on templates
+or mass-dependent1 mitigate the
+data_/,m,c efficiency differences from
+multiple sources1 like the #b;,d- #b
+selection1 for an overall negligible
+effect on the mass spectra shapes4
+
+
+
+,the dimuon data spectrum is compared to
+the ,q,e,d prediction1 evaluated as the
+,m,c spectrum corrected for ,i,s,r
+photon efficiency difference with data1
+shortcomings related to the
+overestimation of 8,n,l,o0-type
+additional ,i,s,r and the absence of
+,n,n,l,o in ,p,h,o,k,h,a,r,a .< #ad .>1
+and finally the imprecise description of
+vacuum polarization effects4 ,the
+data_/,q,e,d ratio being flat along the
+full .<,math3 m sub mu mu.> range1 the
+data spectrum is unblinded and a
+constant fit to the ratio gives
+
+
+
+.<,math3 #j4iiee plus or minus #j4jjce
+sub stat plus or minus #j4jjcj sub syst
+plus or minus #j4jjcc sub gamma ,i,s,r
+plus or minus #j4jjdc sub lumi e e
+period.>
+
+"<#a">
+
+
+,the first error comprises statistical
+uncertainties on the data spectrum
+"<estimated following the bootstrap
+method .< #ae .>">1 on the ,q,e,d
+prediction and on corrections2 the
+second error includes systematic
+uncertainties from corrections and on
+the ee template determination2 the last
+two errors1 relevant only to this test1
+are due to the ,i,s,r photon efficiency
+correction and the uncertainty on the
+.<,math3 e plus e minus.> luminosity4
+,this shows a compatibility with unity
+within a precision of #j4ga.0 and
+validates the _/ separation procedure4
+
+
+
+,the effective ,i,s,r luminosity1
+essential to the cross section
+measurement1 is determined from the
+unfolded spectrum .<,math3 d ,n sub mu
+mu raised to the ,i,s,r power divided by
+d the square root of s prime.> as
+
+
+
+.<,math3 d ,l sub ,i,s,r raised to the
+eff power over d the square root of s
+prime equals the fraction with numerator
+d ,n sub mu mu raised to the ,i,s,r
+power divided by d the square root of s
+prime and denominator epsilon sub mu mu
+of open paren the square root of s prime
+close paren sigma sub mu mu to the #j
+power of open paren the square root of s
+prime close paren comma.>
+
+"<#b">
+
+
+where .<,math3 epsilon sub mu mu of open
+paren the square root of s prime close
+paren.> is the acceptance "<total
+efficiency"> of the selection for this
+process and .<,math3 sigma sub mu mu to
+the #j power of open paren the square
+root of s prime close paren.> is the
+bare cross-section without vacuum
+polarization4 ,to smooth the large
+statistical fluctuations that affect the
+data spectrum1 we replace the ratio
+.<,math3 open paren d ,n sub mu mu
+raised to the ,i,s,r power divided by d
+the square root of s prime close paren
+divided by epsilon sub mu mu of open
+paren the square root of s prime close
+paren.> with
+
+
+
+.<,math3 d ,n sub mu mu raised to the
+,m,c gen power over d the square root of
+s prime times open paren #a minus f sub
+,l,o ,f,s,r close paren times f sub mu
+mu of open paren the square root of s
+prime close paren comma.>
+
+"<#c">
+
+
+that is the product of the dimuon
+,p,h,o,k,h,a,r,a spectrum at generation
+level .<,math3 d ,n sub mu mu raised to
+the ,m,c gen power divided by d the
+square root of s prime.> 1 a factor
+.<,math3 open paren #a minus f sub ,l,o
+,f,s,r close paren.> that removes the
+,l,o ,f,s,r contribution and .<,math3 f
+sub mu mu of open paren the square root
+of s prime close paren.> 1 the fitted
+ratio of the unfolded data and ,m,c
+spectra to a second-order polynomial
+function4 ,this procedure is justified
+by the successful ,q,e,d test and the
+fact that global corrections vary slowly
+over the full range4
+
+
+
+,the bare cross section for the final
+state is derived from the unfolded data
+spectrum as
+
+
+
+.<,math3 sigma sub pi pi to the #j power
+of open paren the square root of s prime
+close paren equals the fraction with
+numerator d ,n sub pi pi divided by d
+the square root of s prime and
+denominator epsilon sub pi pi of open
+paren the square root of s prime close
+paren d ,l sub ,i,s,r raised to the eff
+power divided by d the square root of s
+prime comma.>
+
+"<#d">
+
+
+where .<,math3 epsilon sub pi pi of open
+paren the square root of s prime close
+paren.> is the corresponding acceptance4
+,replacing the effective luminosity by
+its definition from ,equations #b and
+#c1 the bare cross section can be shown
+to be proportional to the ratio of the
+and spectra1 which ensures the
+cancellation of common systematic
+effects from the ,i,s,r photon
+efficiency1 .<,math3 e plus e minus.>
+luminosity and vacuum polarization4
+
+
+
+,the measured .<,math3 e plus e minus
+right arrow pi plus pi minus open paren
+gamma close paren.> cross section and
+comparison to the #bjji result are
+presented in ,figure #c after
+unblinding4 ,both analyses appear to be
+consistent in most of the range from
+threshold to #a4d ,ge,v1 except at large
+energies4 ,the contributions to a below
+#j4e ,ge,v and between .<,math3 #j4e
+minus #a4d ,ge,v.> are "<in units of
+.<,math3 #aj to the negative #aj power.>
+"> .<,math3 #eh4j plus or minus #e4e
+plus or minus #a4g.> and .<,math3 #def4b
+plus or minus #b4b plus or minus #a4g.>
+1 with statistical and systematic
+uncertainties1 in excellent agreement
+with the respective results of the
+previous study .<,math3 #eg4f plus or
+minus #j4f plus or minus #j4f.> and
+.<,math3 #dee4f plus or minus #b4a plus
+or minus #b4f.> 4 ,because of the poor
+statistical separation of in regions
+where dimuon events dominate1 the new
+measurements are not competitive at low
+energies1 however they improve the
+systematic uncertainty in the higher
+range4
+
+
+
+,if combined from threshold to #a4h
+,ge,v1 the two studies lead to the value
+.<,math3 open paren #ead4d plus or minus
+#b4e close paren times #aj to the
+negative #aj power.> 1 that is the most
+precise measurement of the contribution
+to a from a single experiment4
+
+
+
+.<,image3 ,two-panel ,b,a,b,a,r
+,preliminary plot across sqrt"<s'"> from
+#j4c to #a4d ,ge,v3 "<a"> log#aj cross
+section .<nb.> peaking near #a1cjj nb at
+the rho resonance with rho-omega
+interference drop2 "<b"> linear
+#bjbe_/#bjji cross section ratio near
+#a4jj across #j4e-#a4j ,ge,v rising
+above #a4b ,ge,v4.>
+
+
+,figure #c3 ,the .<,math3 e plus e minus
+right arrow pi plus pi minus open paren
+gamma close paren.> cross section
+measured in this work as a function of
+the reduced energy .<,math3 the square
+root of s prime.> "<a"> and the ratio of
+this measurement to the #bjji ,b,a,b,a,r
+result "<b">4
+
+
+
+
+,accessible ,chart ,data @& ,axis
+,specifications for ,figure #c "<,log#aj
+,cross ,section @& ,linear #bjbe_/#bjji
+,ratio">
+
+
+,a,i-estimated from rendered plot pixels
+-- verify numerical values against
+source data
+
+
+
+,shared ,x-axis "<both panels">3
+,reduced energy .<,math3 the square root
+of s prime.> in ,ge,v1 linear scale from
+#j4c to #a4d ,ge,v "<major ticks #j4d1
+#j4f1 #j4h1 #a4j1 #a4b1 #a4d2 finer #b
+,me,v bins across #j4e-#a4j ,ge,v and
+#aj ,me,v bins elsewhere1 as stated in
+,section #d">4
+
+
+,panel "<a"> ,y-axis3 ,cross section in
+nanobarns .<nb.>1 log#aj scale from #aj
+#j "<#a nb"> to @9#b"9#aj #c nb "<major
+ticks #aj #j 1 #aj #a 1 #aj #b 1 #aj #c
+">4 ,labeled ,b,a,b,a,r ,preliminary 4
+,vertical error bars are plotted on each
+point "<exact statistical vs4 total
+error-bar definition is not explicitly
+stated in the ,figure #c caption">4
+
+
+,panel "<b"> ,y-axis3 ,ba,bar cross
+sections ratio "<#bjbe_/#bjji">1 linear
+scale from #j4jj to #b4jj "<major ticks
+every #j4be"> with horizontal dotted
+unity line at #a4jj4 ,labeled ,b,a,b,a,r
+,preliminary 4 ,vertical error bars are
+smallest "<@9"6_/-#j4ja-#j4je"> across
+#j4e-#a4j ,ge,v and larger near
+threshold "<#j4c-#j4de ,ge,v"> and above
+#a4ae ,ge,v4
+
+
+
+
+
+,figure #c"<a"> @& #c"<b"> ,preliminary
+,cross ,section "<log#aj nb"> @&
+#bjbe_/#bjji ,ratio "<linear"> ,across s
+' "<,a,i-estimated from rendered plot
+pixels">
+
+
+
+
+
+
+
+
+
+s ' "<,ge,v"> _\ ,panel "<a">3 ,cross
+,section .<nb.> "<log#aj ,y"> _\ ,panel
+"<b">3 ,ratio #bjbe_/#bjji "<linear ,y">
+_\ ,physical ,regime _/ ,feature
+
+
+
+,est4 ,cross ,section _\ "6_/- ,error
+,bar "<unstated type"> _\ ,est4 ,ratio
+_\ "6_/- ,error ,bar "<unstated type">
+
+
+
+
+
+#j4ce _\ @9#ee _\ "6_/-@9#ae _\ @9#a4jj
+_\ "6_/-@9#j4be _\ ,near threshold2
+large statistical scatter
+
+
+
+#j4de _\ @9#adj _\ "6_/-@9#aj _\ @9#a4jj
+_\ "6_/-@9#j4jh _\ ,rising low-energy
+wing
+
+
+
+#j4fj _\ @9#bij _\ "6_/-@9#h _\ @9#a4jj
+_\ "6_/-@9#j4jc _\ ,high-precision #b
+,me,v bin region
+
+
+
+#j4gg _\ @9#a1cjj _\ "6_/-@9#ae _\
+@9#a4jj _\ "6_/-@9#j4ja _\ "<#ggj">
+resonance peak
+
+
+
+#j4ghe _\ @9#hfj _\ "6_/-@9#ae _\
+@9#a4jj _\ "6_/-@9#j4jb _\ ,sharp -
+interference drop
+
+
+
+#j4ij _\ @9#agj _\ "6_/-@9#d _\ @9#a4ja
+_\ "6_/-@9#j4jc _\ ,falling high-side
+tail
+
+
+
+#a4jj _\ @9#fj _\ "6_/-@9#c _\ @9#a4jc
+_\ "6_/-@9#j4jf _\ ,transition to #aj
+,me,v bins
+
+
+
+#a4bj _\ @9#af _\ "6_/-@9#a4e _\ @9#a4ae
+_\ "6_/-@9#j4ah _\ ,high-energy tail2
+ratio begins rising
+
+
+
+#a4ch _\ @9#e4j _\ "6_/-@9#a4e _\
+@9#a4ee _\ "6_/-@9#j4ce _\ ,upper edge2
+elevated #bjbe_/#bjji ratio with wide
+bars
+
+
+
+
+
+
+
+
+#a ,the .<,math3 ,x plus ,x minus open
+paren gamma close paren.> notation is
+reduced to ,x,x for simplicity4 ,return
+to text
+
+
+
+
+
+#e ,conclusion
+
+
+,the contribution of the channel to the
+anomalous magnetic moment of the muon1
+.<,math3 a sub mu raised to the pi pi
+power.> 1 is measured by ,b,a,b,a,r via
+,i,s,r in a new blind analysis1 using an
+independent method from the last #bjji
+measurement and twice as much data
+statistics1 that is .<,math3 #dfj
+inverse femtobarns.> 4 ,final state
+separation in data is carried out with
+fits of angular distributions without
+relying on particle identification1
+previously the dominant source of
+systematic uncertainty4 ,the effective
+,i,s,r luminosity is obtained from the
+spectrum of the .<,math3 e plus e minus
+right arrow mu plus mu minus open paren
+gamma close paren.> process which is
+shown to be compatible with its ,q,e,d
+prediction4 ,in a preliminary result1
+the .<,math3 e plus e minus right arrow
+pi plus pi minus open paren gamma close
+paren.> cross section is found to be in
+good agreement with the #bjji
+measurement1 the same conclusion
+applying to .<,math3 a sub mu raised to
+the pi pi power.> 1 here equal to
+.<,math3 open paren #eh4j plus or minus
+#e4e plus or minus #a4g close paren
+times #aj to the negative #aj power.>
+below #j4e ,ge,v and .<,math3 open paren
+#def4b plus or minus #b4b plus or minus
+#a4g close paren times #aj to the
+negative #aj power.> between .<,math3
+#j4e minus #a4d ,ge,v.> 1 where the
+uncertainties are respectively
+statistical and systematic4 ,this
+consistency proves the robustness of
+both analyses1 which combined provide
+the most precise measurement of .<,math3
+a sub mu raised to the pi pi power.>
+from a single experiment4
+
+
+
+
+
+,acknowledgments
+
+
+,we are grateful for the extraordinary
+contributions of our ,p,e,p-,i,i
+colleagues in achieving the highest
+luminosity and machine conditions that
+have made this work possible4 ,the
+success of this project also relies
+critically on the expertise and
+dedication of the computing
+organizations that support ,b,a,b,a,r 1
+including ,grid,ka1 ,u,vic ,h,e,p-,r,c1
+,c,c-,i,n#b,p#c1 and ,c,e,r,n4 ,the
+collaborating institutions wish to thank
+,s,l,a,c for its support and the kind
+hospitality extended to them4 ,we also
+wish to acknowledge the important
+contributions of ,j4 ,dorfan and our
+deceased colleagues ,e4 ,gabathuler1 ,w4
+,innes1 ,d4,w4,g4,s4 ,leith1 ,a4
+,onuchin1 ,g4 ,piredda1 and ,r4 ,f4
+,schwitters4 ,this work benefited from
+funding by the ,french ,national
+,research ,agency under contract
+,a,n,r-#bb-,c,e#ca-#jjaa and from
+,laboratoire de physique nucleaire et de
+hautes energies "<,u,m,r #gehe1
+,c,n,r,s_/,i,n#b,p#c1 ,sorbonne
+,universite1 ,universite ,paris-,cite">4
+
+
+
+
+
+,references
+
+
+
+,r4 ,aliberti et al4 1 ,phys4 ,rept4
+#aadc 1 #a-#aeh "<#bjbe">4
+
+
+,b4 ,aubert et al4 .< ,b,a,b,a,r .>1
+,phys4 ,rev4 ,lett4 #ajc 1 #bcahja
+"<#bjji">4
+
+
+,j4,p4 ,lees et al4 .< ,b,a,b,a,r .>1
+,phys4 ,rev4 ,d #hf 1 #jcbjac "<#bjab">4
+
+
+,d4 ,babusci et al4 .<,k,l,o,e.>1 ,phys4
+,lett4 ,b #gbj 1 #ccf "<#bjac">4
+
+
+,t4 ,xiao1 ,s4 ,dobbs1 ,a4 ,tomaradze1
+,kamal ,k4 ,seth and ,g4 ,bonvicini
+.<,c,l,e,o-c.>1 ,phys4 ,rev4 ,d #ig 1
+#jcbjab "<#bjah">4
+
+
+,m4 ,ablikim et al4 .<,b,e,s,i,i,i.>1
+,phys4 ,lett4 ,b #hab 1 #aceihb
+"<#bjba">4
+
+
+,m4,n4 ,achasov et al4 .<,s,n,d.>1
+,j,h,e,p #ja 1 #aac "<#bjba">4
+
+
+,f4,v4 ,ignatov et al4 .<,c,m,d-#c.>1
+,phys4 ,rev4 ,d #aji 1 #aabjjb
+"<#bjbd">4
+
+
+,m4 ,davier1 ,a4 ,hoecker1 ,a4,m4 ,lutz1
+,b4 ,malaescu and ,z4 ,zhang1 ,eur4
+,phys4 ,j4 ,c #hd 1 #gba "<#bjbd">4
+
+
+,b4 ,aubert et al4 .< ,b,a,b,a,r .>1
+,nucl4 ,instrum4 ,methods ,a #dgi 1 #a
+"<#bjjb">4
+
+
+,j4,p4 ,lees et al4 .< ,b,a,b,a,r .>1
+,nucl4 ,instrum4 ,methods ,a #gbf 1
+#bjc-#bac "<#bjac">4
+
+
+,h4 ,czyz and ,j4,h4 ,kuhn1 ,eur4 ,phys4
+,j4 ,c #ah 1 #dig "<#bjja">4
+
+
+,m4 ,davier1 ,talk at ,first ,workshop
+of the ,muon g-#b ,theory ,initiative
+"<#bjag">4
+
+
+,j4,p4 ,lees et al4 .< ,b,a,b,a,r .>1
+,phys4 ,rev4 ,d #ajh 1 ,l#aaaajc
+"<#bjbc">4
+
+
+,a,t,l,a,s ,collaboration1
+,a,t,l-,p,h,y,s-,p,u,b-#bjba-#jaa
+"<#bjba">4

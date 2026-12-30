@@ -114,7 +114,7 @@ describe('Guided banner: Save & exit is findable', () => {
 
 describe('Header: Resume guided chip after leaving', () => {
   const source = readFileSync('view_header_source.jsx', 'utf8').replace(/\r\n/g, '\n');
-  const chipSrc = sliceBetween(source, '  const guidedResumeChip =', '  const openJoinFromCompactHeader =', { label: 'header resume chip' });
+  const chipSrc = sliceBetween(source, '  const guidedResumeChip =', '  // Narrow layouts show one group', { label: 'header resume chip' });
   let makeChip;
   beforeAll(() => {
     const compiled = transformSync(`function makeChip(ctx) {

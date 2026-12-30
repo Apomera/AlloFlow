@@ -319,7 +319,7 @@ describe('authored Word Sounds item advancement',()=>{
       sessionConfig:{fixedForm:false,sessionGoal:1,preparedActivities:['counting']},wordSoundsSessionGoal:1});
     await clickNumber(3);await tick(2001);await tick(3001);
     expect(host.querySelector('[aria-labelledby="word-sounds-session-complete-title"]')).toBeTruthy();
-    expect(firstTryLine()).toBe('First try: 1 of 1 items (100%). Different words: 1.');
+    expect(firstTryLine()).toBe('First try: 1 of 1 correct (100%). Different words: 1.');
   });
 
   it('shows a corrected answer as correct but not first-try',async()=>{
@@ -329,7 +329,8 @@ describe('authored Word Sounds item advancement',()=>{
     expect(host.querySelector('[aria-labelledby="word-sounds-session-complete-title"]')).toBeNull();
     await clickNumber(3);await tick(2001);await tick(3001);
     expect(state.score).toMatchObject({correct:1,total:1});
-    expect(host.querySelector('[data-ws-first-try]')?.textContent).toBe('First try: 0 of 1 items (0%). Different words: 1.');
+    expect(host.querySelector('[data-ws-first-try]')?.textContent).toBe('First try: 0 of 1 correct (0%). Different words: 1.');
+    expect(host.querySelector('[data-ws-corrected]')?.textContent).toContain('cat');
   });
 
   const lessonPlan=count=>({lessonPlanConfig:{masteryMode:'consecutive',masteryThreshold:3,activities:[{id:'counting',count}],order:['counting'],totalItems:count,estimatedMinutes:1},
@@ -350,8 +351,21 @@ describe('authored Word Sounds item advancement',()=>{
     expect(completeDialog()).toBeTruthy();
   });
 
-  it('brings a missed word back and finishes without waiting, however fast the learner answers',async()=>{
+  it('stops after a short list repeats the missed word and the learner corrects it',async()=>{
     await mount({...lessonPlan(3),items:[pack('cat','cat'),pack('hat','hat')]});
+    await missItem();
+    for(let n=0;n<3;n++){await clickNumber(3);await tick(2001);}
+    await tick(3001);
+    const missed=state.history[0].word;
+    expect(state.history.slice(1).some(row=>row.word===missed&&row.correct)).toBe(true);
+    expect(state.score.total).toBe(4);
+    expect(completeDialog()?.querySelector('[data-ws-corrected]')?.textContent).toContain(missed);
+    expect(completeDialog()?.querySelector('[data-ws-practice-missed]')).toBeNull();
+  });
+
+  it('brings a missed word back and finishes without waiting, however fast the learner answers',async()=>{
+    // Four different targets keep the first miss open through the three-item streak.
+    await mount({...lessonPlan(4),items:['cat','hat','mat','bat'].map(w=>pack(w,w))});
     await missItem();                                                        // queued for review
     for(let n=0;n<3;n++){await clickNumber(3);await tick(2001);}             // the streak meets the rule
     expect(completeDialog()).toBeNull();
@@ -359,7 +373,9 @@ describe('authored Word Sounds item advancement',()=>{
     await tick(2501);                                                        // the missed word comes back
     await clickNumber(3);await tick(2501);                                   // answered at once
     expect(state.score.total).toBe(5);
+    expect(state.history[4].word).toBe(state.history[0].word);
     expect(completeDialog()).toBeTruthy();
+    expect(completeDialog().querySelector('[data-ws-corrected]')?.textContent).toContain(state.history[0].word);
   });
 
   it('keeps probe completion on the assessed activity despite a later sequence entry',async()=>{

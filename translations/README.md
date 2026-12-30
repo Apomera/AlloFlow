@@ -8,7 +8,7 @@ catalog (`catalog/`), reused for translations.
 1. **In-app submit.** A multilingual user in help-mode clicks a string and gets a
    "✎ Suggest a better <language> translation" pill → modal (`translation_feedback_module.js`).
 2. **Worker.** The modal POSTs to the shared Cloudflare Worker `alloflow-catalog-submit`
-   (`catalog/cloudflare-worker/`), route **`POST /submitTranslation`**. The worker validates,
+   (`catalog/cloudflare-worker/`), route **`POST /v2/submitTranslation`**. The worker validates,
    runs the defense-in-depth PII scan, and commits one record to **`translations/pending/`**
    via the GitHub API (same `GITHUB_PAT` secret as lesson submissions). If the worker is
    unreachable, the modal falls back to the pre-filled bug-report Google Form so input is never lost.
@@ -221,7 +221,7 @@ so there is no public manifest/`index.json`.
 
 ## Worker setup (one-time, Aaron)
 
-The `/submitTranslation` route lives in the existing worker and reuses its `GITHUB_PAT` secret —
+The `/v2/submitTranslation` route lives in the existing worker and reuses its `GITHUB_PAT` secret —
 just redeploy it:
 ```bash
 cd catalog/cloudflare-worker && npx wrangler deploy

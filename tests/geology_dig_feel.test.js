@@ -402,14 +402,16 @@ describe('specimens hidden in the rock', () => {
     diamond: ['upperMantle'], mantleOlivine: ['upperMantle'], bridgmanite: ['lowerMantle'],
     eclogiteGarnet: ['slab'], wedgeOlivine: ['wedge'], pumice: ['arcVolcano'],
     sulfideChimney: ['vent'], basaltRecord: ['basaltN', 'basaltR'], oozeMicrofossils: ['sediment'],
-    islandOlivine: ['activeVolcano', 'oldIsland'], reefCoral: ['seamount']
+    islandOlivine: ['activeVolcano', 'oldIsland'], reefCoral: ['seamount'],
+    reefAmmonite: ['reefLimestone'], swampFern: ['coalSeam'], pyriteNodule: ['darkShale']
   };
   const SCENE_OF = {
     skarnGarnet: 'crust', quartzVein: 'crust', schistGarnet: 'collision', summitFossil: 'collision', amethystPoint: 'geode', agateSlice: 'geode',
     diamond: 'deepEarth', mantleOlivine: 'deepEarth', bridgmanite: 'deepEarth', eclogiteGarnet: 'subduction', wedgeOlivine: 'subduction', pumice: 'subduction',
-    sulfideChimney: 'ridge', basaltRecord: 'ridge', oozeMicrofossils: 'ridge', islandOlivine: 'hotspot', reefCoral: 'hotspot'
+    sulfideChimney: 'ridge', basaltRecord: 'ridge', oozeMicrofossils: 'ridge', islandOlivine: 'hotspot', reefCoral: 'hotspot',
+    reefAmmonite: 'formations', swampFern: 'formations', pyriteNodule: 'formations'
   };
-  const GEN = { crust: 'rockKeyAt', geode: 'geodeKeyAt', deepEarth: 'deepEarthKeyAt', subduction: 'subductionKeyAt', ridge: 'ridgeKeyAt', hotspot: 'hotspotKeyAt', collision: 'collisionKeyAt' };
+  const GEN = { crust: 'rockKeyAt', geode: 'geodeKeyAt', deepEarth: 'deepEarthKeyAt', subduction: 'subductionKeyAt', ridge: 'ridgeKeyAt', hotspot: 'hotspotKeyAt', collision: 'collisionKeyAt', formations: 'formationKeyAt' };
   const SCENES = Object.keys(GEN), scanned = new Map();
   function scan(sceneId, res) {
     const memo = scanned.get(sceneId + '@' + res); if (memo) return memo;
@@ -710,7 +712,7 @@ describe('groundwater in the dig', () => {
 });
 
 describe('field guide: what each find tells you, and how hard it is', () => {
-  const ALL_SCENES = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision'];
+  const ALL_SCENES = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision', 'formations'];
 
   it('every find in every scene has a reviewed hardness entry, and no entry is orphaned', () => {
     const catalogKinds = new Set(ALL_SCENES.flatMap((id) => P.sceneSpecimenCatalog(id).map((c) => c.kind)));
@@ -757,9 +759,9 @@ describe('field guide: what each find tells you, and how hard it is', () => {
 });
 
 describe('signs on the rock: a block that still hides a find', () => {
-  const ALL_SCENES = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision'];
+  const ALL_SCENES = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision', 'formations'];
   // the distinctive word of each find's name; a sign must describe the rock, never name what is inside
-  const NAME_WORDS = /garnet|quartz|amethyst|agate|diamond|olivine|bridgmanite|eclogite|pumice|pyrite|sulfide|magnet|plankton|ooze|trilobite|graptolite|brachiopod|crinoid|plant/i;
+  const NAME_WORDS = /garnet|quartz|amethyst|agate|diamond|olivine|bridgmanite|eclogite|pumice|pyrite|sulfide|magnet|plankton|ooze|trilobite|graptolite|brachiopod|crinoid|plant|ammonite|fern/i;
   it('every find has a sign, and no sign names the find', () => {
     ALL_SCENES.forEach((id) => P.sceneSpecimenCatalog(id).forEach((c) => {
       const sign = P.specimenSign(c.kind);
@@ -811,8 +813,8 @@ describe('eclogite forms only deep in the sinking slab', () => {
   }, 60000);
 });
 
-describe('field-guide progress across the seven worlds', () => {
-  const SCENE_IDS = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision'];
+describe('field-guide progress across every world', () => {
+  const SCENE_IDS = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision', 'formations'];
   it('starts empty, with every world counted', () => {
     const expectedTotal = SCENE_IDS.reduce((n, id) => n + P.sceneSpecimenCatalog(id).length, 0);
     const pr = P.findsProgress({});
@@ -927,7 +929,7 @@ describe('the first-person HUD keeps every control clickable', () => {
   it('controls draw above the science card, which sits beside the column and below the middle of the view', () => {
     const src = fs.readFileSync(sourcePath, 'utf8');
     expect(src).toContain("'data-geology-mining-actions': 'true', className: 'absolute right-2 top-14 flex flex-col gap-1', style: { zIndex: 20, flexWrap: 'wrap-reverse', alignContent: 'flex-start', maxHeight: 'calc(100% - 64px)' }");
-    expect(src).toContain("'data-geology-science-card': 'true', style: { maxWidth: 'min(220px, 48%)', maxHeight: '50%', overflowY: 'auto' }, className: 'absolute bottom-2 right-14 z-10 ");
+    expect(src).toMatch(/'data-geology-science-card': 'true', (?:tabIndex: 0, )?style: \{ maxWidth: 'min\(220px, 48%\)', maxHeight: '50%', overflowY: 'auto' \}, className: 'absolute bottom-2 right-14 z-10 /);
     ['data-geology-mining-target', 'data-geology-mining-progress-shell', 'data-geology-key-legend', 'data-geology-key-legend-toggle'].forEach((attr) => {
       // (the key legend's style is Object.assign({ zIndex: 20 }, beside-the-card offsets))
       expect(src).toMatch(new RegExp("'" + attr + "': 'true',[^{}]{0,120}style: (Object\\.assign\\()?\\{ zIndex: 20 \\}"));
@@ -1058,10 +1060,10 @@ describe('what the app actually says (registered strings win over the code)', ()
 
   it('each world titles its own quiz (not every world "relative dating")', () => {
     const banks = [...src.matchAll(/^\s{4}(\w+):\s*\{ title: '(Test yourself[^']+)'/gm)].map((b) => ({ id: b[1], title: b[2] }));
-    expect(banks.length).toBe(7);
+    expect(banks.length).toBe(8);
     const shown = banks.map((b) => appT(b.id === 'crust' ? 'stem.geology.quiz_title' : 'stem.geology.quiz_title_' + b.id, b.title));
     banks.forEach((b, i) => expect(shown[i], b.id).toBe(b.title));
-    expect(new Set(shown).size).toBe(7);
+    expect(new Set(shown).size).toBe(8);
     expect(src).toContain("var quizTitle = SCENE.id === 'crust' ? t('stem.geology.quiz_title', _bank.title) : t('stem.geology.quiz_title_' + SCENE.id, _bank.title);");
     expect(src).toContain("'🧠 ' + quizTitle");
     expect(src).not.toContain('Relative dating quiz');                           // the region label read "relative dating" in every world

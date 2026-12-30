@@ -73,6 +73,9 @@ const STUDENT_SAVE_ANIMATION_CSS = `
   .student-save-history-pulse { animation: none; }
   [data-student-save-adventure="true"], [data-student-save-adventure="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+@media print {
+  [data-student-save-adventure="true"], div.fixed:has(> [data-student-save-adventure="true"]) { display: none !important; }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-student-save-adventure="true"],
   [data-student-save-adventure="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -513,6 +516,21 @@ function StudentSaveAdventurePanel({
     };
   }, []);
 
+  const handleSaveRovingKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const isRtl = typeof document !== 'undefined' && ((document.documentElement && document.documentElement.dir === 'rtl') || (event.currentTarget && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl'));
+    const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== 'Home' && event.key !== 'End') return;
+    const items = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === 'Home') items[0].focus();
+    else if (event.key === 'End') items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
+
   return (
     <>
       <style id="allo-student-save-adventure-a11y-css">{STUDENT_SAVE_ANIMATION_CSS}</style>
@@ -521,7 +539,8 @@ function StudentSaveAdventurePanel({
         data-student-save-adventure="true"
         data-help-key="student_save_panel"
         data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined}
-        className={cx(styles.savePanel, 'rounded-3xl p-4 mb-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-in slide-in-from-left-4 motion-reduce:animate-none shadow-lg')}
+        onKeyDown={(e) => { if (e.key === 'Escape' && speakingPanelRef.current && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); stopPanelSpeech(); } }}
+        className={cx(styles.savePanel, 'rounded-3xl p-4 mb-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-start animate-in slide-in-from-left-4 motion-reduce:animate-none shadow-lg')}
         aria-labelledby={saveTitleId}
       >
         <div className="flex items-center gap-3">
@@ -538,7 +557,7 @@ function StudentSaveAdventurePanel({
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div data-student-save-actions="true" onKeyDown={handleSaveRovingKeyDown} className="flex flex-wrap items-center gap-2">
           {rsReady && (
             <button
               type="button"
@@ -653,7 +672,7 @@ function StudentSaveAdventurePanel({
             ) : !activeSessionCode ? (
               <div className="flex flex-col gap-2">
                 {hasSavedAdventure ? (
-                  <div className="grid grid-cols-2 gap-3">
+                  <div data-student-adventure-actions="true" onKeyDown={handleSaveRovingKeyDown} className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
                       data-help-key="adventure_resume_btn" onClick={() => { if (typeof handleResumeAdventure === 'function') handleResumeAdventure(); }}
@@ -685,7 +704,7 @@ function StudentSaveAdventurePanel({
             ) : (
               <div className={cx('p-4 rounded-xl text-center', styles.livePanel)} role="status" aria-live="polite">
                 <p className={cx('text-sm font-bold mb-1', styles.liveTitle)}>
-                  <Wifi size={16} className="inline mr-1 animate-pulse motion-reduce:animate-none" aria-hidden="true"/> {tr('session.live_active', 'Live session active')}
+                  <Wifi size={16} className="inline me-1 animate-pulse motion-reduce:animate-none" aria-hidden="true"/> {tr('session.live_active', 'Live session active')}
                 </p>
                 <p className={cx('text-xs', styles.liveText)}>
                   {bt(sessionData?.democracy?.isActive ? tr('session.vote_prompt', 'Vote on the next step') : tr('session.watch_prompt', 'Watch the shared adventure'))}

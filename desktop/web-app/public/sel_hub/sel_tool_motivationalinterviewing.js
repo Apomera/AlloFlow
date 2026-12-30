@@ -176,6 +176,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('motivationalInte
     color: 'blue',
     category: 'relationship-skills',
     render: function(ctx) {
+      var __alloT = function (key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
       // ── Host theme remap (INVERSE: dark-base) — dark = identity, +light/high-contrast ──
       var _moiT = (ctx && ctx.theme) || {};
       var _moiHC = !!_moiT.isContrast, _moiL = !_moiHC && !_moiT.isDark;
@@ -283,7 +284,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('motivationalInte
             if (el && typeof el.focus === 'function') el.focus();
           }, 0);
         }
-        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': 'Motivational Interviewing sections',
+        return h('div', { className: 'no-print', role: 'tablist', 'aria-label': __alloT('sel.motivationalinterviewing.a11y_motivational_interviewing_sections', "Motivational Interviewing sections"),
           style: { display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' } },
           tabs.map(function(t, idx) {
             var active = view === t.id;
@@ -507,7 +508,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('motivationalInte
           h('div', { style: { padding: 14, borderRadius: 10, background: _moiBg('#0f172a'), borderTop: '1px solid ' + _moiBd('#1e293b'), borderRight: '1px solid ' + _moiBd('#1e293b'), borderBottom: '1px solid ' + _moiBd('#1e293b'), borderLeft: '3px solid ' + _moiBd('#3b82f6'), marginBottom: 14 } },
             h('label', { htmlFor: 'mi-change', style: { display: 'block', fontSize: 12, color: _moiFg('#93c5fd'), fontWeight: 800, marginBottom: 6 } }, 'A change I am thinking about'),
             h('input', { id: 'mi-change', type: 'text', value: safePersonalChange,
-              placeholder: 'e.g. I want to stop scrolling at night so I can sleep.',
+              placeholder: __alloT('sel.motivationalinterviewing.a11y_e_g_i_want_to_stop_scrolling_at_night_so_i_can_sleep', "e.g. I want to stop scrolling at night so I can sleep."),
               onChange: function(e) { setMI({ personalChange: e.target.value }); },
               onKeyDown: function(e) { if (e.key === 'Escape' && !isImeComposing(e) && safePersonalChange) { e.preventDefault(); setMI({ personalChange: '' }); announceMI('Cleared change input.'); } },
               onBlur: function(e) { scanMIText(e.target.value); },
@@ -548,7 +549,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('motivationalInte
             h('label', { htmlFor: 'mi-reflection', style: { display: 'block', fontSize: 12, color: _moiFg('#fcd34d'), fontWeight: 800, marginBottom: 6 } }, 'What I am noticing'),
             h('div', { style: { fontSize: 11, color: _moiFg('#94a3b8'), marginBottom: 6, fontStyle: 'italic', lineHeight: 1.5 } }, 'Try this structure: One sentence of WHY this matters to me. One sentence about what is making it hard. One sentence about what would be a small, doable first move.'),
             h('textarea', { id: 'mi-reflection', value: safeMyReflection,
-              placeholder: 'This matters to me because... It\'s hard because... A small first move would be...',
+              placeholder: __alloT('sel.motivationalinterviewing.a11y_this_matters_to_me_because_it_s_hard_because_a_small_fir', "This matters to me because... It's hard because... A small first move would be..."),
               onChange: function(e) { setMI({ myReflection: e.target.value }); },
               onBlur: function(e) { scanMIText(e.target.value); },
               style: { width: '100%', boxSizing: 'border-box', minHeight: 120, padding: 10, borderRadius: 6, border: '1px solid ' + _moiBd('#334155'), background: _moiBg('#1e293b'), color: _moiFg('#e2e8f0'), fontSize: 13.5, fontFamily: 'inherit', lineHeight: 1.7, resize: 'vertical' } })
@@ -634,7 +635,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('motivationalInte
               h('strong', null, '🖨 Print preview. '),
               'MI self-reflection — useful for a counselor session, peer support practice, or your own records.'),
             h('button', { type: 'button', onClick: printNow, style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: _moiHC ? '2px solid #ffff00' : 'none', cursor: 'pointer', background: _moiHC ? '#000000' : 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)', color: _moiFg('#fff'), fontWeight: 800, fontSize: 13 } }, '🖨 Print / Save as PDF'),
-            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': 'Back',
+            h('button', { type: 'button', onClick: function() { goto('home'); }, 'aria-label': __alloT('sel.motivationalinterviewing.a11y_back', "Back"),
               style: { padding: '10px 18px', minHeight: 44, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid ' + _moiBd('#475569'), background: _moiBg('#1e293b'), color: _moiFg('#cbd5e1'), cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, '← Back')
           ),
 
@@ -707,7 +708,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('motivationalInte
       else if (view === 'about') body = renderAbout();
       else body = renderHome();
 
-      return h('div', { className: 'selh-mi', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': 'Motivational Interviewing' },
+      return h('div', { className: 'selh-mi', style: { maxWidth: 880, margin: '0 auto', padding: 16 }, role: 'region', 'aria-label': __alloT('sel.motivationalinterviewing.a11y_motivational_interviewing', "Motivational Interviewing") },
         header(),
         navTabs(),
         (d._crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === 'function')

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { describe, expect, it } from 'vitest';
 
 // Multiplication Table stage B (2026-11-03): the new pure engines, run rather
@@ -13,10 +14,7 @@ const NAMES = ['factorPairs', 'factorsOf', 'primeStatus', 'widthLimit', 'diagnos
   'diagnoseDetective', 'sieveInit', 'sieveAct', 'sieveNext', 'makeWordProblem', 'diagnoseOps', 'diagnoseStep', 'wpTypesFor', 'wpGivens',
   'makeFamily', 'diagnoseFamily', 'cardTrue', 'makeFluencyRound', 'factPool', 'factAnswer', 'diagnoseMistake', 'missedFactIdentity', 'formatMissedFact', 'missedFactMode'];
 const E = (() => {
-  const start = src.indexOf('var DIFFICULTY = {');
-  const end = src.indexOf("window.StemLab.registerTool('multtable'", start);
-  // eslint-disable-next-line no-new-func
-  return new Function('window', src.slice(start, end) + '\nreturn {' + NAMES.map((n) => `${n}: typeof ${n} === 'function' ? ${n} : null`).join(',') + '};')({});
+  return new Function('window', sliceBetween(src, 'var DIFFICULTY = {', "window.StemLab.registerTool('multtable'") + '\nreturn {' + NAMES.map((n) => `${n}: typeof ${n} === 'function' ? ${n} : null`).join(',') + '};')({});
 })();
 
 function seeded(seed) {

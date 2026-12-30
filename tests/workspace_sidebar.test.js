@@ -2,6 +2,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parse } from '@babel/parser';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const host = readFileSync('AlloFlowANTI.txt', 'utf8');
@@ -30,7 +31,10 @@ describe('Workspace sidebar', () => {
     for (const name of ['WorkspaceSidebarHeader', 'WorkspaceStudentStatus', 'WorkspaceHistory']) {
       const decl = functions.find(n => n.id?.name === name);
       const mount = host.split('moduleKey="SidebarTabsNav.' + name + '"')[1].split('</CDNModuleGate>')[0];
-      const expression = mount.slice(mount.indexOf('React.createElement('), mount.lastIndexOf('})}') + 2);
+      const start = indexOfOrThrow(mount, 'React.createElement(', { file: 'AlloFlowANTI.txt', label: name });
+      const end = mount.lastIndexOf('})}') + 2;
+      if (end <= start) throw new Error('Missing closing mount expression for ' + name);
+      const expression = mount.slice(start, end);
       const props = parse(expression).program.body[0].expression.arguments[1].properties;
       expect(props.map(p => p.key.name).sort(), name).toEqual(decl.params[0].properties.map(p => p.key.name).sort());
       expect(api[name]).toBeTypeOf('function');

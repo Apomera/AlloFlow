@@ -1,9 +1,9 @@
 (function() {
 'use strict';
 
-if (typeof window === 'undefined') return;
-window.AlloModules = window.AlloModules || {};
-if (window.AlloModules.MathManipulativeGraderModule) return;
+const GLOBAL_ROOT = typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null);
+if (GLOBAL_ROOT && GLOBAL_ROOT.AlloModules && GLOBAL_ROOT.AlloModules.MathManipulativeGraderModule) return;
+if (GLOBAL_ROOT) GLOBAL_ROOT.AlloModules = GLOBAL_ROOT.AlloModules || {};
 
 const OWN = Object.prototype.hasOwnProperty;
 const isBlockedKey = key => key === '__proto__' || key === 'constructor' || key === 'prototype';
@@ -202,7 +202,10 @@ const graders = {
     }
     actualValues.sort((a, b) => a - b);
     expectedValues.sort((a, b) => a - b);
-    return sameOrdered(actualValues, expectedValues, (value, expected) => tight(value, expected, 0.01));
+    // Keep the placement margin for existing estimation tasks. A lesson that
+    // asks for an exact point must distinguish a fraction from its rounding.
+    const exact = target.match === 'exact';
+    return sameOrdered(actualValues, expectedValues, (value, expected) => exact ? value === expected : tight(value, expected, 0.01));
   },
   fractions(actual, target) {
     return isRecord(actual) && isRecord(target) && finite(actual.numerator) && finite(actual.denominator) && actual.denominator > 0 &&
@@ -326,8 +329,17 @@ const validators = {
     actual: (actual, target) => target.mode && target.mode !== 'blocks' ? validHubActual(actual, target) : isRecord(actual) && optionalNonNegativeInteger(actual, 'thousands') && ['hundreds', 'tens', 'ones'].every(key => nonNegativeInteger(actual[key]))
   },
   numberline: {
-    target: target => isRecord(target) && denseEvery(target.markers, marker => finite(markerValue(marker)), false),
-    actual: actual => denseEvery(actual, marker => finite(markerValue(marker)))
+    target: target => {
+      if (!isRecord(target) || (hasOwn(target, 'match') && !['exact', 'estimate'].includes(target.match))) return false;
+      const bounded = hasOwn(target, 'range');
+      const range = bounded ? target.range : null;
+      if (bounded && (!isRecord(range) || !finite(range.min) || !finite(range.max) || range.max <= range.min)) return false;
+      return denseEvery(target.markers, marker => {
+        const value = markerValue(marker);
+        return finite(value) && (!bounded || (value >= range.min && value <= range.max));
+      }, false);
+    },
+    actual: actual => denseEvery(actual, marker => finite(markerValue(marker)), false)
   },
   fractions: {
     target: target => isRecord(target) && (!hasOwn(target, 'match') || ['exact', 'equivalent'].includes(target.match)) && hasOwn(target, 'denominator') &&
@@ -433,7 +445,8 @@ const evaluateManipulativeResponse = (tool, actual, target) => {
 };
 
 const normalizeEquation = input => {
-  const value = typeof window.AlloModules?.ChemistryActivity?.resolveEquation === 'function' ? window.AlloModules.ChemistryActivity.resolveEquation(input) : input;
+  const chem = GLOBAL_ROOT && GLOBAL_ROOT.AlloModules && GLOBAL_ROOT.AlloModules.ChemistryActivity;
+  const value = typeof chem?.resolveEquation === 'function' ? chem.resolveEquation(input) : input;
   return typeof value === 'string' ? value.replace(/[₀-₉]/g, c => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(c))).replace(/→|⟶|=>/g, '->').replace(/\s/g, '') : null;
 };
 
@@ -472,8 +485,9 @@ const readMathViewState = (tool, snapshot, target = {}) => {
     if (tool === 'volume' && workspace.mode && workspace.mode !== 'slider') return undefined;
     return workspace[path[1]];
   }
-  if (tool === 'chemBalance' && typeof window.AlloModules?.ChemistryActivity?.readState === 'function' && hasOwn(data, tool)) {
-    try { return window.AlloModules.ChemistryActivity.readState(data[tool]); } catch (_) { return undefined; }
+  const chemAct = GLOBAL_ROOT && GLOBAL_ROOT.AlloModules && GLOBAL_ROOT.AlloModules.ChemistryActivity;
+  if (tool === 'chemBalance' && typeof chemAct?.readState === 'function' && hasOwn(data, tool)) {
+    try { return chemAct.readState(data[tool]); } catch (_) { return undefined; }
   }
   if (hasOwn(mathViewStateKeys, tool)) return state[mathViewStateKeys[tool]];
   if (tool === 'circuit' && hasOwn(data, '_circuit')) return data._circuit;
@@ -532,7 +546,571 @@ const evaluateMathViewManipulativeResponse = (response, state) => {
 const gradeMathViewManipulativeResponse = (response, state) =>
   evaluateMathViewManipulativeResponse(response, state).correct;
 
-window.AlloModules.MathManipulativeGrader = Object.freeze({
+// ── Pillar 1 Packet Manipulative & Secondary Visual Schema Bridge (Wave 15B) ──
+const PACKET_MANIPULATIVE_SCHEMAS = Object.freeze([
+  'manip_base_ten',
+  'manip_fraction_bars',
+  'manip_number_line',
+  'manip_balance_scale',
+  'manip_clock',
+  'manip_area_model',
+  'coordinate_grid',
+  'angle_protractor',
+  'volume_prism'
+]);
+
+const PACKET_SCHEMA_ALIASES = Object.freeze({
+  manip_base_ten: 'manip_base_ten',
+  manip_base10: 'manip_base_ten',
+  base10: 'manip_base_ten',
+  base_ten: 'manip_base_ten',
+  'base-ten': 'manip_base_ten',
+  manip_fraction_bars: 'manip_fraction_bars',
+  manip_fraction: 'manip_fraction_bars',
+  fraction_bars: 'manip_fraction_bars',
+  fraction: 'manip_fraction_bars',
+  fractions: 'manip_fraction_bars',
+  manip_number_line: 'manip_number_line',
+  number_line: 'manip_number_line',
+  'number-line': 'manip_number_line',
+  numberline: 'manip_number_line',
+  manip_balance_scale: 'manip_balance_scale',
+  manip_balance: 'manip_balance_scale',
+  balance_scale: 'manip_balance_scale',
+  balance: 'manip_balance_scale',
+  manip_clock: 'manip_clock',
+  clock: 'manip_clock',
+  elapsed_time: 'manip_clock',
+  manip_area_model: 'manip_area_model',
+  manip_area: 'manip_area_model',
+  area_model: 'manip_area_model',
+  area: 'manip_area_model',
+  coordinate_grid: 'coordinate_grid',
+  coord_grid: 'coordinate_grid',
+  coordinate: 'coordinate_grid',
+  angle_protractor: 'angle_protractor',
+  protractor: 'angle_protractor',
+  angle: 'angle_protractor',
+  volume_prism: 'volume_prism',
+  prism_volume: 'volume_prism',
+  volume: 'volume_prism'
+});
+
+const parseNumericOrFraction = raw => {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+  if (typeof raw !== 'string') return NaN;
+  const s = raw.trim().replace(/\u2212/g, '-');
+  if (!s) return NaN;
+  const mixed = /^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(s);
+  if (mixed) {
+    const w = Number(mixed[1]);
+    const n = Number(mixed[2]);
+    const d = Number(mixed[3]);
+    if (!d) return NaN;
+    return w < 0 ? w - n / d : w + n / d;
+  }
+  const frac = /^(-?\d+)\s*\/\s*(-?\d+)$/.exec(s);
+  if (frac) {
+    const d = Number(frac[2]);
+    return d ? Number(frac[1]) / d : NaN;
+  }
+  const num = Number(s);
+  return Number.isFinite(num) ? num : NaN;
+};
+
+const parsePacketClockMinutes = (raw, fallback) => {
+  if (typeof raw === 'number' && Number.isFinite(raw)) {
+    const n = Math.round(raw);
+    return ((n % 1440) + 1440) % 1440;
+  }
+  if (isRecord(raw)) {
+    if (finite(raw.minutes)) return parsePacketClockMinutes(raw.minutes, fallback);
+    if (finite(raw.min)) return parsePacketClockMinutes(raw.min, fallback);
+    if (finite(raw.currentMin)) return parsePacketClockMinutes(raw.currentMin, fallback);
+    if (hasOwn(raw, 'time')) return parsePacketClockMinutes(raw.time, fallback);
+    if (hasOwn(raw, 'hour')) {
+      const hRaw = Math.floor(Number(raw.hour));
+      const mRaw = Math.floor(Number(raw.minute != null ? raw.minute : 0));
+      if (!Number.isFinite(hRaw) || !Number.isFinite(mRaw) || mRaw < 0 || mRaw > 59) return NaN;
+      const ap = String(raw.period || raw.ampm || '').trim().toUpperCase();
+      if (ap === 'AM' || ap === 'PM') {
+        if (hRaw < 1 || hRaw > 12) return NaN;
+        return (((hRaw % 12) + (ap === 'PM' ? 12 : 0)) * 60 + mRaw) % 1440;
+      }
+      if (hRaw < 0 || hRaw > 23) return NaN;
+      return (hRaw * 60 + mRaw) % 1440;
+    }
+    if (hasOwn(raw, 'value')) return parsePacketClockMinutes(raw.value, fallback);
+    return fallback != null ? fallback : NaN;
+  }
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s) return fallback != null ? fallback : NaN;
+  if (/^-?\d+$/.test(s)) return parsePacketClockMinutes(Number(s), fallback);
+  const m = /^(\d{1,2})\s*:\s*(\d{2})(?:\s*(AM|PM))?$/i.exec(s);
+  if (!m) return fallback != null ? fallback : NaN;
+  const h = Math.floor(Number(m[1]));
+  const mn = Math.floor(Number(m[2]));
+  if (mn < 0 || mn > 59 || h < 0 || h > 23) return NaN;
+  const ap = m[3] ? m[3].toUpperCase() : '';
+  if (ap) {
+    if (h < 1 || h > 12) return NaN;
+    return (((h % 12) + (ap === 'PM' ? 12 : 0)) * 60 + mn) % 1440;
+  }
+  return ((h % 24) * 60 + mn) % 1440;
+};
+
+const decomposeBaseTenValue = total => {
+  const n = Math.max(0, Math.floor(Number(total) || 0));
+  const thousands = Math.floor(n / 1000);
+  const remT = n % 1000;
+  const hundreds = Math.floor(remT / 100);
+  const tens = Math.floor((remT % 100) / 10);
+  const ones = remT % 10;
+  return { thousands, hundreds, tens, ones };
+};
+
+const normalizeBaseTenBlocks = raw => {
+  if (finite(raw) && raw >= 0 && Number.isInteger(raw)) return decomposeBaseTenValue(raw);
+  if (!isRecord(raw)) return null;
+  if (raw.mode && raw.mode !== 'blocks') return raw;
+  const hasBlockKeys = hasAny(raw, ['thousands', 'hundreds', 'tens', 'ones', 'h', 't', 'o']);
+  if (!hasBlockKeys) {
+    const val = preferredValue(raw, 'value', 'total');
+    if (finite(val) && val >= 0 && Number.isInteger(val)) return decomposeBaseTenValue(val);
+    return null;
+  }
+  const thousands = hasOwn(raw, 'thousands') ? Number(raw.thousands) : 0;
+  const hundreds = hasOwn(raw, 'hundreds') ? Number(raw.hundreds) : (hasOwn(raw, 'h') ? Number(raw.h) : 0);
+  const tens = hasOwn(raw, 'tens') ? Number(raw.tens) : (hasOwn(raw, 't') ? Number(raw.t) : 0);
+  const ones = hasOwn(raw, 'ones') ? Number(raw.ones) : (hasOwn(raw, 'o') ? Number(raw.o) : 0);
+  if (![thousands, hundreds, tens, ones].every(nonNegativeInteger)) return null;
+  return { thousands, hundreds, tens, ones };
+};
+
+const parsePacketFraction = raw => {
+  if (typeof raw === 'string') {
+    const m = /^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(raw);
+    if (!m) return null;
+    const n = Number(m[1]), d = Number(m[2]);
+    return positiveInteger(d) ? { numerator: n, denominator: d } : null;
+  }
+  if (!isRecord(raw)) return null;
+  const den = Number(
+    hasOwn(raw, 'denominator') ? raw.denominator
+      : (hasOwn(raw, 'targetDen') ? raw.targetDen
+        : (hasOwn(raw, 'denom') ? raw.denom : raw.den))
+  );
+  let num = Number(
+    hasOwn(raw, 'numerator') ? raw.numerator
+      : (hasOwn(raw, 'targetNum') ? raw.targetNum : raw.num)
+  );
+  if (!Number.isFinite(num) && Array.isArray(raw.shaded)) num = raw.shaded.length;
+  if (!positiveInteger(den) || !nonNegativeInteger(num)) return null;
+  return { numerator: num, denominator: den };
+};
+
+const resolvePacketSchemaKey = item => {
+  if (!isRecord(item)) return null;
+  const raw = String(item.schema || item.activity || item.kind || item.tool || item.manipulative || '').trim().toLowerCase();
+  if (raw && hasOwn(PACKET_SCHEMA_ALIASES, raw)) return PACKET_SCHEMA_ALIASES[raw];
+  return null;
+};
+
+const normalizePacketManipulativeSchema = item => {
+  if (!isRecord(item)) return { supported: false, schema: null, tool: null, reason: 'invalid-item', target: null };
+  const schema = resolvePacketSchemaKey(item);
+  if (!schema) {
+    return {
+      supported: false,
+      schema: null,
+      tool: item.tool || item.activity || item.kind || null,
+      reason: 'unsupported-schema',
+      target: null
+    };
+  }
+  if (schema === 'manip_base_ten') {
+    if (item.mode && item.mode !== 'blocks') {
+      return { supported: true, schema, tool: 'base10', target: safeSpreadObj(item), meta: { mode: item.mode } };
+    }
+    const match = item.match === 'exact' ? 'exact' : 'value';
+    let blocks = normalizeBaseTenBlocks(item.targetBlocks || item.blocks);
+    const numVal = hasOwn(item, 'targetValue') ? Number(item.targetValue)
+      : (hasOwn(item, 'target') && finite(item.target) ? Number(item.target)
+        : (hasOwn(item, 'answer') && finite(item.answer) ? Number(item.answer) : NaN));
+    if (!blocks && nonNegativeInteger(numVal)) blocks = decomposeBaseTenValue(numVal);
+    if (!blocks && isRecord(item.target)) blocks = normalizeBaseTenBlocks(item.target);
+    if (!blocks) return { supported: true, schema, tool: 'base10', reason: 'invalid-target', target: null };
+    return {
+      supported: true,
+      schema,
+      tool: 'base10',
+      target: { ...blocks, match },
+      meta: { match, targetTotal: blocks.thousands * 1000 + blocks.hundreds * 100 + blocks.tens * 10 + blocks.ones }
+    };
+  }
+  if (schema === 'manip_fraction_bars') {
+    const task = item.task === 'compare' ? 'compare' : (item.task === 'add' ? 'add' : 'build');
+    if (task === 'compare') {
+      const lN = Number(item.leftNum != null ? item.leftNum : item.aNum);
+      const lD = Number(item.leftDen != null ? item.leftDen : item.aDen);
+      const rN = Number(item.rightNum != null ? item.rightNum : item.bNum);
+      const rD = Number(item.rightDen != null ? item.rightDen : item.bDen);
+      let expected = typeof item.expectedCmp === 'string' ? item.expectedCmp.trim()
+        : (typeof item.answer === 'string' ? item.answer.trim() : '');
+      if (!expected && positiveInteger(lD) && positiveInteger(rD) && finite(lN) && finite(rN)) {
+        const diff = lN * rD - rN * lD;
+        expected = diff < 0 ? '<' : (diff > 0 ? '>' : '=');
+      }
+      if (!['<', '>', '='].includes(expected)) return { supported: true, schema, tool: 'fractions', reason: 'invalid-target', target: null };
+      return {
+        supported: true,
+        schema,
+        tool: 'fractions',
+        target: { task: 'compare', expectedCmp: expected, leftNum: lN, leftDen: lD, rightNum: rN, rightDen: rD },
+        meta: { task: 'compare' }
+      };
+    }
+    const parsed = parsePacketFraction(item.target || item);
+    if (!parsed) return { supported: true, schema, tool: 'fractions', reason: 'invalid-target', target: null };
+    const match = item.match === 'exact' ? 'exact' : 'equivalent';
+    return {
+      supported: true,
+      schema,
+      tool: 'fractions',
+      target: { numerator: parsed.numerator, denominator: parsed.denominator, match },
+      meta: { task, match }
+    };
+  }
+  if (schema === 'manip_number_line') {
+    let markers = null;
+    if (Array.isArray(item.markers)) {
+      markers = item.markers.map(m => (isRecord(m) ? Number(m.value) : Number(m))).filter(finite);
+    } else {
+      const tv = hasOwn(item, 'targetValue') ? parseNumericOrFraction(item.targetValue)
+        : (hasOwn(item, 'target') ? parseNumericOrFraction(item.target)
+          : (hasOwn(item, 'answer') ? parseNumericOrFraction(item.answer) : NaN));
+      if (finite(tv)) markers = [tv];
+    }
+    if (!markers || !markers.length) return { supported: true, schema, tool: 'numberline', reason: 'invalid-target', target: null };
+    const startVal = hasOwn(item, 'start') ? parseNumericOrFraction(item.start) : NaN;
+    const denom = Math.max(1, Math.floor(Number(item.denom) || 1));
+    const step = Number(item.step) > 0 ? Number(item.step) : (1 / denom);
+    return {
+      supported: true,
+      schema,
+      tool: 'numberline',
+      target: { markers },
+      meta: { start: finite(startVal) ? startVal : null, step }
+    };
+  }
+  if (schema === 'manip_balance_scale') {
+    const a = hasOwn(item, 'a') ? Number(item.a) : 1;
+    const b = hasOwn(item, 'b') ? Number(item.b) : 0;
+    const c = hasOwn(item, 'c') ? Number(item.c) : NaN;
+    let targetX = hasOwn(item, 'targetX') ? parseNumericOrFraction(item.targetX)
+      : (hasOwn(item, 'target') ? parseNumericOrFraction(item.target)
+        : (hasOwn(item, 'answer') ? parseNumericOrFraction(item.answer) : NaN));
+    if (!finite(targetX) && finite(a) && a !== 0 && finite(b) && finite(c)) {
+      targetX = (c - b) / a;
+    }
+    if (!finite(targetX)) return { supported: true, schema, tool: 'balance', reason: 'invalid-target', target: null };
+    return {
+      supported: true,
+      schema,
+      tool: 'balance',
+      target: {
+        a: finite(a) && a !== 0 ? a : 1,
+        b: finite(b) ? b : 0,
+        c: finite(c) ? c : (targetX * (finite(a) && a !== 0 ? a : 1) + (finite(b) ? b : 0)),
+        targetX,
+        requireIsolated: item.requireIsolated === true
+      },
+      meta: { requireIsolated: item.requireIsolated === true }
+    };
+  }
+  if (schema === 'manip_clock') {
+    const useAmPm = item.useAmPm === true;
+    let targetMin = NaN;
+    if (hasOwn(item, 'targetMin')) targetMin = parsePacketClockMinutes(item.targetMin);
+    else if (hasOwn(item, 'targetTime')) targetMin = parsePacketClockMinutes(item.targetTime);
+    else if (hasOwn(item, 'target')) targetMin = parsePacketClockMinutes(item.target);
+    else if (hasOwn(item, 'answer')) targetMin = parsePacketClockMinutes(item.answer);
+    else if (hasOwn(item, 'startMin') && finite(item.elapsedMin)) {
+      targetMin = parsePacketClockMinutes(Number(item.startMin) + Number(item.elapsedMin));
+    } else if (hasOwn(item, 'startTime') && finite(item.elapsedMin)) {
+      const stMin = parsePacketClockMinutes(item.startTime);
+      if (finite(stMin)) targetMin = parsePacketClockMinutes(stMin + Number(item.elapsedMin));
+    }
+    if (!finite(targetMin)) return { supported: true, schema, tool: 'clock', reason: 'invalid-target', target: null };
+    return {
+      supported: true,
+      schema,
+      tool: 'clock',
+      target: { targetMin, useAmPm, task: String(item.task || 'set') },
+      meta: { useAmPm }
+    };
+  }
+  if (schema === 'manip_area_model') {
+    const task = item.task === 'partial2x2' ? 'partial2x2' : (item.task === 'partial' ? 'partial' : 'array');
+    const factorA = positiveInteger(Number(item.factorA)) ? Number(item.factorA)
+      : (positiveInteger(Number(item.targetRows)) ? Number(item.targetRows) : NaN);
+    const factorB = positiveInteger(Number(item.factorB)) ? Number(item.factorB)
+      : (positiveInteger(Number(item.targetCols)) ? Number(item.targetCols) : NaN);
+    const targetProduct = positiveInteger(Number(item.targetProduct)) ? Number(item.targetProduct)
+      : (positiveInteger(Number(item.answer)) ? Number(item.answer)
+        : (finite(factorA) && finite(factorB) ? factorA * factorB : NaN));
+    if (!finite(targetProduct)) return { supported: true, schema, tool: 'area', reason: 'invalid-target', target: null };
+    return {
+      supported: true,
+      schema,
+      tool: 'area',
+      target: {
+        task,
+        factorA: finite(factorA) ? factorA : null,
+        factorB: finite(factorB) ? factorB : null,
+        targetRows: positiveInteger(Number(item.targetRows)) ? Number(item.targetRows) : (finite(factorA) ? factorA : null),
+        targetCols: positiveInteger(Number(item.targetCols)) ? Number(item.targetCols) : (finite(factorB) ? factorB : null),
+        targetProduct,
+        match: item.match === 'exact' ? 'exact' : 'product'
+      },
+      meta: { task }
+    };
+  }
+  if (schema === 'coordinate_grid') {
+    let pts = Array.isArray(item.points) ? item.points
+      : (Array.isArray(item.targetPoints) ? item.targetPoints
+        : (isRecord(item.target) && Array.isArray(item.target.points) ? item.target.points : null));
+    if (!pts && finite(item.x) && finite(item.y)) pts = [{ x: item.x, y: item.y }];
+    if (!pts || !denseEvery(pts, pt => pointKey(pt) != null, false)) {
+      return { supported: true, schema, tool: 'coordinate', reason: 'invalid-target', target: null };
+    }
+    return { supported: true, schema, tool: 'coordinate', target: { points: pts }, meta: {} };
+  }
+  if (schema === 'angle_protractor') {
+    const angle = hasOwn(item, 'angle') ? Number(item.angle)
+      : (hasOwn(item, 'targetAngle') ? Number(item.targetAngle)
+        : (hasOwn(item, 'degrees') ? Number(item.degrees)
+          : (hasOwn(item, 'target') ? Number(item.target) : NaN)));
+    if (!finite(angle) || angle < 0 || angle > 360) {
+      return { supported: true, schema, tool: 'protractor', reason: 'invalid-target', target: null };
+    }
+    return { supported: true, schema, tool: 'protractor', target: { angle }, meta: {} };
+  }
+  if (schema === 'volume_prism') {
+    const rawDims = isRecord(item.dims) ? item.dims
+      : (isRecord(item.target) && isRecord(item.target.dims) ? item.target.dims
+        : {
+            l: hasOwn(item, 'l') ? item.l : item.length,
+            w: hasOwn(item, 'w') ? item.w : item.width,
+            h: hasOwn(item, 'h') ? item.h : item.height
+          });
+    const l = Number(rawDims.l), w = Number(rawDims.w), h = Number(rawDims.h);
+    if (![l, w, h].every(v => finite(v) && v > 0)) {
+      return { supported: true, schema, tool: 'volume', reason: 'invalid-target', target: null };
+    }
+    const match = item.match === 'exact' ? 'exact' : 'volume';
+    return { supported: true, schema, tool: 'volume', target: { dims: { l, w, h }, match }, meta: { match } };
+  }
+  return { supported: false, schema: null, tool: null, reason: 'unsupported-schema', target: null };
+};
+
+const gradePacketManipulativeItem = (item, studentState) => {
+  const norm = normalizePacketManipulativeSchema(item);
+  if (!norm.supported) {
+    return { correct: false, supported: false, schema: null, tool: norm.tool, reason: norm.reason || 'unsupported-schema', diagCode: null, normalizedTarget: null };
+  }
+  if (!norm.target) {
+    return { correct: false, supported: true, schema: norm.schema, tool: norm.tool, reason: norm.reason || 'invalid-target', diagCode: null, normalizedTarget: null };
+  }
+  const { schema, tool, target, meta } = norm;
+
+  if (schema === 'manip_base_ten') {
+    const actual = normalizeBaseTenBlocks(studentState);
+    if (!actual) return { correct: false, supported: true, schema, tool, reason: 'invalid-actual', diagCode: null, normalizedTarget: target };
+    const res = evaluateManipulativeResponse('base10', actual, target);
+    let diagCode = null;
+    if (!res.correct && !target.mode) {
+      const aTotal = (actual.thousands || 0) * 1000 + actual.hundreds * 100 + actual.tens * 10 + actual.ones;
+      if (target.match === 'exact' && aTotal === meta.targetTotal) diagCode = 'diag_regroup_trade';
+      else if (actual.hundreds === target.hundreds && actual.tens === target.ones && actual.ones === target.tens && target.tens !== target.ones) diagCode = 'diag_digit_swap';
+      else if (target.tens === 0 && actual.hundreds === 0 && actual.tens === target.hundreds && actual.ones === target.ones) diagCode = 'diag_zero_placeholder';
+    }
+    return { correct: res.correct, supported: true, schema, tool, reason: res.reason, diagCode, normalizedTarget: target };
+  }
+
+  if (schema === 'manip_fraction_bars') {
+    if (target.task === 'compare') {
+      const rawChoice = typeof studentState === 'string' ? studentState
+        : (isRecord(studentState) ? (studentState.choice || studentState.comparison || studentState.answer || studentState.value) : '');
+      const choice = String(rawChoice || '').trim();
+      if (!['<', '>', '='].includes(choice)) {
+        return { correct: false, supported: true, schema, tool, reason: 'invalid-actual', diagCode: null, normalizedTarget: target };
+      }
+      const ok = choice === target.expectedCmp;
+      let diagCode = null;
+      if (!ok && finite(target.leftDen) && finite(target.rightDen) && target.leftDen !== target.rightDen) {
+        const pickedLargerDen = (choice === '>' && target.leftDen > target.rightDen) || (choice === '<' && target.rightDen > target.leftDen);
+        if (pickedLargerDen) diagCode = 'diag_whole_num_bias';
+      }
+      return { correct: ok, supported: true, schema, tool, reason: ok ? 'match' : 'mismatch', diagCode, normalizedTarget: target };
+    }
+    const actual = parsePacketFraction(studentState);
+    if (!actual) return { correct: false, supported: true, schema, tool, reason: 'invalid-actual', diagCode: null, normalizedTarget: target };
+    let ok = false;
+    if (target.denominator >= 2 && target.denominator <= MAX_FRACTION_DENOMINATOR && actual.denominator >= 2 && actual.denominator <= MAX_FRACTION_DENOMINATOR && target.numerator <= target.denominator && actual.numerator <= actual.denominator) {
+      const res = evaluateManipulativeResponse('fractions', actual, target);
+      ok = res.correct;
+    } else {
+      ok = target.match === 'equivalent'
+        ? actual.numerator * target.denominator === target.numerator * actual.denominator
+        : actual.numerator === target.numerator && actual.denominator === target.denominator;
+    }
+    let diagCode = null;
+    if (!ok) {
+      const dNum = actual.numerator - target.numerator;
+      const dDen = actual.denominator - target.denominator;
+      if (dNum !== 0 && dNum === dDen) diagCode = 'diag_additive_equiv';
+    }
+    return { correct: ok, supported: true, schema, tool, reason: ok ? 'match' : 'mismatch', diagCode, normalizedTarget: target };
+  }
+
+  if (schema === 'manip_number_line') {
+    let actualMarkers = null;
+    if (Array.isArray(studentState)) {
+      actualMarkers = studentState.map(m => (isRecord(m) ? parseNumericOrFraction(m.value) : parseNumericOrFraction(m)));
+    } else if (isRecord(studentState) && Array.isArray(studentState.markers)) {
+      actualMarkers = studentState.markers.map(m => (isRecord(m) ? parseNumericOrFraction(m.value) : parseNumericOrFraction(m)));
+    } else {
+      const rawV = isRecord(studentState)
+        ? (hasOwn(studentState, 'value') ? studentState.value
+          : (hasOwn(studentState, 'position') ? studentState.position
+            : (hasOwn(studentState, 'current') ? studentState.current : studentState.cur)))
+        : studentState;
+      const numV = parseNumericOrFraction(rawV);
+      if (finite(numV)) actualMarkers = [numV];
+    }
+    if (!actualMarkers || !actualMarkers.length || !actualMarkers.every(finite)) {
+      return { correct: false, supported: true, schema, tool, reason: 'invalid-actual', diagCode: null, normalizedTarget: target };
+    }
+    const res = evaluateManipulativeResponse('numberline', actualMarkers, target);
+    let diagCode = null;
+    if (!res.correct && actualMarkers.length === 1 && target.markers.length === 1) {
+      const av = actualMarkers[0], tv = target.markers[0];
+      if (meta.start != null && close(av - meta.start, -(tv - meta.start), 0.01) && !close(tv, meta.start, 0.01)) {
+        diagCode = 'diag_wrong_direction';
+      } else if (meta.step > 0 && close(Math.abs(av - tv), meta.step, 0.01)) {
+        diagCode = 'diag_tick_count';
+      }
+    }
+    return { correct: res.correct, supported: true, schema, tool, reason: res.reason, diagCode, normalizedTarget: target };
+  }
+
+  if (schema === 'manip_balance_scale') {
+    const rawX = isRecord(studentState)
+      ? (hasOwn(studentState, 'x') ? studentState.x
+        : (hasOwn(studentState, 'value') ? studentState.value : studentState.answer))
+      : studentState;
+    const actualX = parseNumericOrFraction(rawX);
+    if (!finite(actualX)) {
+      return { correct: false, supported: true, schema, tool, reason: 'invalid-actual', diagCode: null, normalizedTarget: target };
+    }
+    const isoCheck = !target.requireIsolated || (isRecord(studentState) && (studentState.isolated === true || ((studentState.curA ?? studentState.a) === 1 && (studentState.curB ?? studentState.b) === 0)));
+    const ok = isoCheck && close(actualX, target.targetX, 0.0001);
+    let diagCode = null;
+    if (!ok) {
+      if (target.a > 1 && close(actualX, target.c - target.b, 0.0001)) diagCode = 'diag_forgot_divide';
+      else if (target.b !== 0 && close(actualX, (target.c + target.b) / target.a, 0.0001)) diagCode = 'diag_inverse_sign';
+    }
+    return { correct: ok, supported: true, schema, tool, reason: ok ? 'match' : 'mismatch', diagCode, normalizedTarget: target };
+  }
+
+  if (schema === 'manip_clock') {
+    const actualMin = parsePacketClockMinutes(studentState);
+    if (!finite(actualMin)) {
+      return { correct: false, supported: true, schema, tool, reason: 'invalid-actual', diagCode: null, normalizedTarget: target };
+    }
+    const ok = target.useAmPm
+      ? actualMin === target.targetMin
+      : (actualMin % 720) === (target.targetMin % 720);
+    let diagCode = null;
+    if (!ok) {
+      if (target.useAmPm && (actualMin % 720) === (target.targetMin % 720)) diagCode = 'diag_clock_ampm';
+      else {
+        const tH = Math.floor((target.targetMin % 720) / 60), tM = target.targetMin % 60;
+        const aH = Math.floor((actualMin % 720) / 60), aM = actualMin % 60;
+        if (aH === tH && tM % 5 === 0 && aM === tM / 5 && tM > 0) diagCode = 'diag_clock_numeral_min';
+        else if (aM === tM && tM >= 45 && ((aH - tH + 12) % 12) === 1) diagCode = 'diag_clock_drift';
+      }
+    }
+    return { correct: ok, supported: true, schema, tool, reason: ok ? 'match' : 'mismatch', diagCode, normalizedTarget: target };
+  }
+
+  if (schema === 'manip_area_model') {
+    let actualProduct = NaN;
+    let rows = NaN, cols = NaN;
+    if (isRecord(studentState)) {
+      rows = Number(studentState.rows);
+      cols = Number(studentState.cols);
+      const rawP = hasOwn(studentState, 'product') ? studentState.product
+        : (hasOwn(studentState, 'total') ? studentState.total
+          : (hasOwn(studentState, 'answer') ? studentState.answer : NaN));
+      actualProduct = parseNumericOrFraction(rawP);
+      if (!finite(actualProduct) && positiveInteger(rows) && positiveInteger(cols)) {
+        actualProduct = rows * cols;
+      }
+    } else {
+      actualProduct = parseNumericOrFraction(studentState);
+    }
+    if (!finite(actualProduct)) {
+      return { correct: false, supported: true, schema, tool, reason: 'invalid-actual', diagCode: null, normalizedTarget: target };
+    }
+    let ok = close(actualProduct, target.targetProduct, 0.0001);
+    if (ok && target.task === 'array' && target.match === 'exact' && target.targetRows && target.targetCols) {
+      ok = rows === target.targetRows && cols === target.targetCols;
+    }
+    if (ok && (target.task === 'partial' || target.task === 'partial2x2') && isRecord(studentState) && Array.isArray(studentState.partials) && studentState.partials.length) {
+      const partSum = studentState.partials.reduce((sum, v) => sum + (finite(Number(v)) ? Number(v) : NaN), 0);
+      if (!finite(partSum) || !close(partSum, target.targetProduct, 0.0001)) ok = false;
+    }
+    let diagCode = null;
+    if (!ok && target.factorA && target.factorB) {
+      if (close(actualProduct, target.factorA + target.factorB, 0.0001)) diagCode = 'diag_add_not_mul';
+      else if (target.factorA >= 10 && close(actualProduct, Math.floor(target.factorA / 10) * target.factorB + (target.factorA % 10) * target.factorB, 0.0001)) diagCode = 'diag_tens_zero';
+    }
+    return { correct: ok, supported: true, schema, tool, reason: ok ? 'match' : 'mismatch', diagCode, normalizedTarget: target };
+  }
+
+  if (schema === 'coordinate_grid') {
+    const pts = Array.isArray(studentState) ? studentState
+      : (isRecord(studentState) && Array.isArray(studentState.points) ? studentState.points
+        : (isRecord(studentState) && finite(studentState.x) && finite(studentState.y) ? [{ x: studentState.x, y: studentState.y }] : null));
+    const res = evaluateManipulativeResponse('coordinate', pts, target);
+    return { correct: res.correct, supported: true, schema, tool, reason: res.reason, diagCode: null, normalizedTarget: target };
+  }
+
+  if (schema === 'angle_protractor') {
+    const rawAng = isRecord(studentState)
+      ? (hasOwn(studentState, 'angle') ? studentState.angle : (hasOwn(studentState, 'degrees') ? studentState.degrees : studentState.value))
+      : studentState;
+    const res = evaluateManipulativeResponse('protractor', Number(rawAng), target);
+    return { correct: res.correct, supported: true, schema, tool, reason: res.reason, diagCode: null, normalizedTarget: target };
+  }
+
+  if (schema === 'volume_prism') {
+    const actualDims = isRecord(studentState) && isRecord(studentState.dims) ? studentState.dims
+      : (isRecord(studentState) ? {
+          l: Number(hasOwn(studentState, 'l') ? studentState.l : studentState.length),
+          w: Number(hasOwn(studentState, 'w') ? studentState.w : studentState.width),
+          h: Number(hasOwn(studentState, 'h') ? studentState.h : studentState.height)
+        } : null);
+    const res = evaluateManipulativeResponse('volume', actualDims, target);
+    return { correct: res.correct, supported: true, schema, tool, reason: res.reason, diagCode: null, normalizedTarget: target };
+  }
+
+  return { correct: false, supported: false, schema, tool, reason: 'unsupported-schema', diagCode: null, normalizedTarget: target };
+};
+
+const api = Object.freeze({
   activityOptions,
   prepareHubActivity,
   readMathViewState,
@@ -541,6 +1119,9 @@ window.AlloModules.MathManipulativeGrader = Object.freeze({
   gradeManipulativeResponse,
   evaluateMathViewManipulativeResponse,
   gradeMathViewManipulativeResponse,
+  normalizePacketManipulativeSchema,
+  gradePacketManipulativeItem,
+  packetSchemas: PACKET_MANIPULATIVE_SCHEMAS,
   supportedTools: Object.freeze(Object.keys(graders)),
   limits: Object.freeze({
     maxCollectionItems: MAX_COLLECTION_ITEMS,
@@ -548,5 +1129,9 @@ window.AlloModules.MathManipulativeGrader = Object.freeze({
     maxFractionDenominator: MAX_FRACTION_DENOMINATOR
   })
 });
-window.AlloModules.MathManipulativeGraderModule = true;
+if (GLOBAL_ROOT) {
+  GLOBAL_ROOT.AlloModules.MathManipulativeGrader = api;
+  GLOBAL_ROOT.AlloModules.MathManipulativeGraderModule = true;
+}
+if (typeof module === 'object' && module && module.exports) module.exports = api;
 })();

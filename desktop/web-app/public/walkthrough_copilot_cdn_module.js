@@ -2054,7 +2054,7 @@ function WcopSuggestion(props) {
     s.sourceSpans.forEach((span, i) => {
       body.push(React.createElement("blockquote", {
         key: "q" + i,
-        className: "text-[13px] italic bg-stone-50 border-l-2 border-stone-300 px-2 py-1 my-1"
+        className: "text-[13px] italic bg-stone-50 border-s-2 border-stone-300 px-2 py-1 my-1"
       }, span.text));
     });
   }
@@ -2138,7 +2138,7 @@ function WcopIntro(props) {
     React.createElement("p", { className: "text-xs uppercase tracking-wider text-slate-600 font-semibold mt-3" }, _alloF2T("walkthrough_copilot.ui.four_steps", "Four steps")),
     React.createElement(
       "ol",
-      { className: "list-decimal ml-5 text-sm text-slate-700" },
+      { className: "list-decimal ms-5 text-sm text-slate-700" },
       WCOP_STEPS.map((step) => React.createElement(
         "li",
         { key: step[0], className: "mb-1" },
@@ -2158,7 +2158,7 @@ function WcopIntro(props) {
     ),
     React.createElement(
       "ul",
-      { className: "list-disc ml-5 text-sm text-slate-700" },
+      { className: "list-disc ms-5 text-sm text-slate-700" },
       WCOP_ADVISORY_QUESTIONS.map((q, i) => React.createElement("li", { key: i, className: "mb-1" }, q))
     ),
     React.createElement(
@@ -2358,7 +2358,7 @@ function WcopSetup(props) {
       React.createElement("h4", { className: "font-semibold text-sm mb-1" }, _alloF2T("walkthrough_copilot.ui.deploy_the_script", "Deploy the script")),
       React.createElement(
         "ol",
-        { className: "list-decimal ml-5 text-sm text-slate-700" },
+        { className: "list-decimal ms-5 text-sm text-slate-700" },
         source.steps.map((step) => React.createElement("li", { key: step.n, className: "mb-1" }, step.text))
       ),
       React.createElement(
@@ -2446,7 +2446,7 @@ function WcopSetup(props) {
       ),
       React.createElement(
         "ul",
-        { className: "list-disc ml-5 text-sm text-slate-700 mt-1" },
+        { className: "list-disc ms-5 text-sm text-slate-700 mt-1" },
         WCOP_ADVISORY_QUESTIONS.map((q, i) => React.createElement("li", { key: i, className: "mb-1" }, q))
       )
     ),
@@ -2503,6 +2503,7 @@ function _ensureWcopA11yCss() {
     "@media (prefers-reduced-motion: reduce) {",
     '  [data-walkthrough-copilot="true"], [data-walkthrough-copilot="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
     "}",
+    '@media print { [data-walkthrough-copilot-backdrop="true"], [data-walkthrough-copilot="true"] { display: none !important; } }',
     "@media screen {",
     `${RT} ${SC}, ${RT} ${SC} :where(div, section, article, aside, header, footer, details, li):is(.sticky, [class*="bg-"], [style*="background"]):not([class*="bg-teal-7"]):not([class*="bg-emerald-7"]) { background: var(--allo-rt-surface, #faf5eb) !important; background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }`,
     `${RT} ${SC} :where(h1, h2, h3, h4, p, span, label, summary, strong, li, pre, small, div):not(.text-white):not(.bg-teal-700 *):not(.bg-emerald-700 *) { color: var(--allo-rt-fg, #1f2937) !important; }`,
@@ -2521,6 +2522,8 @@ function _ensureWcopA11yCss() {
     `${on(HC, " button")} { background: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }`,
     `${on(HC, " button *")} { color: #ffff00 !important; }`,
     `${on(HC, " :focus-visible")} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`,
+    `${on(DARK, ' button:is(:disabled,[aria-disabled="true"])')} { background-color: #1e293b !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }`,
+    `${on(HC, ' button:is(:disabled,[aria-disabled="true"])')}, ${on(HC, ' button:is(:disabled,[aria-disabled="true"]):hover')} { background-color: #000000 !important; background-image: none !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }`,
     "}"
   ].join("\n");
   document.head.appendChild(st);
@@ -2851,11 +2854,26 @@ function WalkthroughCopilotPanel(props) {
     const onKeyDown = (event) => {
       if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (!isTopTrap()) return;
-      if (event.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229) return;
       if (event.key === "Escape") {
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        try {
+          if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+        } catch (_) {
+        }
         event.preventDefault();
         event.stopPropagation();
+        if (dialog.querySelector('[data-wcop-listen="true"][data-wcop-speaking="true"]')) {
+          if (typeof stopWcopSpeechRef.current === "function") stopWcopSpeechRef.current();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === "function" ? event.target.closest("details[open]") : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+          return;
+        }
         if (typeof stopWcopSpeechRef.current === "function") stopWcopSpeechRef.current();
         if (typeof closeRef.current === "function") closeRef.current();
         return;
@@ -3344,7 +3362,7 @@ function WalkthroughCopilotPanel(props) {
           disabled: !stageReachable(s.id) && stage !== s.id,
           "aria-current": stage === s.id ? "step" : void 0,
           onClick: () => setStage(s.id),
-          className: "w-full min-h-11 text-left rounded border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (stage === s.id ? "border-teal-600 text-slate-800 bg-white" : "border-slate-200 text-slate-600 bg-white") + (!stageReachable(s.id) && stage !== s.id ? " opacity-50 cursor-not-allowed" : "")
+          className: "w-full min-h-11 text-start rounded border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (stage === s.id ? "border-teal-600 text-slate-800 bg-white" : "border-slate-200 text-slate-600 bg-white") + (!stageReachable(s.id) && stage !== s.id ? " opacity-50 cursor-not-allowed" : "")
         },
         React.createElement("span", { className: "block text-xs uppercase tracking-wider opacity-75" }, s.n),
         React.createElement("span", null, s.label)
@@ -3480,7 +3498,7 @@ function WalkthroughCopilotPanel(props) {
             type: "button",
             "aria-pressed": !!scenario && scenario.id === meta.id,
             onClick: () => pickScenario(meta.id),
-            className: "block w-full min-h-11 text-left rounded border px-3 py-2 mb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (scenario && scenario.id === meta.id ? "border-teal-600 bg-teal-50" : "border-slate-200 bg-white")
+            className: "block w-full min-h-11 text-start rounded border px-3 py-2 mb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (scenario && scenario.id === meta.id ? "border-teal-600 bg-teal-50" : "border-slate-200 bg-white")
           },
           React.createElement("span", { className: "block font-semibold text-sm text-slate-800" }, meta.title),
           React.createElement(
@@ -3695,7 +3713,7 @@ function WalkthroughCopilotPanel(props) {
           React.createElement("p", { className: "text-xs uppercase tracking-wider text-slate-600 font-semibold" }, _alloF2T("walkthrough_copilot.ui.worth_discussing", "Worth discussing")),
           React.createElement(
             "ul",
-            { className: "list-disc ml-5 text-sm text-slate-700" },
+            { className: "list-disc ms-5 text-sm text-slate-700" },
             comparison.discussion.map((p, i) => React.createElement("li", { key: i }, p))
           )
         ) : null
@@ -3842,7 +3860,8 @@ function WalkthroughCopilotPanel(props) {
   return React.createElement(
     "div",
     {
-      className: "fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/60 p-4",
+      "data-walkthrough-copilot-backdrop": "true",
+      className: "fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/60 p-4 no-print print:hidden",
       role: "presentation",
       onMouseDown: (e) => {
         if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
@@ -3874,7 +3893,30 @@ function WalkthroughCopilotPanel(props) {
         React.createElement("h2", { id: "wcop-dialog-title", className: "text-base font-bold text-slate-900" }, _alloF2T("walkthrough_copilot.ui.walkthrough_copilot", "Walkthrough Copilot")),
         React.createElement(
           "div",
-          { className: "flex items-center gap-1.5 shrink-0" },
+          {
+            "data-wcop-header-actions": "true",
+            onKeyDown: (e) => {
+              if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+              if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+              const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((el) => !el.hidden && el.getAttribute("aria-hidden") !== "true");
+              const cur = btns.indexOf(e.target);
+              if (cur < 0 || btns.length < 2) return;
+              let rtl = false;
+              try {
+                rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+              } catch (_) {
+                rtl = false;
+              }
+              let next = cur;
+              if (e.key === "Home") next = 0;
+              else if (e.key === "End") next = btns.length - 1;
+              else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+              else next = (cur - 1 + btns.length) % btns.length;
+              e.preventDefault();
+              btns[next]?.focus();
+            },
+            className: "flex items-center gap-1.5 shrink-0"
+          },
           canOpenWcopReadingSettings ? React.createElement("button", {
             type: "button",
             "data-wcop-reading-settings": "true",
@@ -3884,10 +3926,11 @@ function WalkthroughCopilotPanel(props) {
             title: t("reading_settings.title", "Reading settings"),
             className: "min-h-11 min-w-11 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-bold hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1",
             onClick: openWcopReadingSettings
-          }, "Aa") : null,
+          }, React.createElement("span", { "aria-hidden": "true" }, "Aa")) : null,
           React.createElement("button", {
             type: "button",
             "data-wcop-listen": "true",
+            "data-wcop-speaking": isSpeaking ? "true" : void 0,
             "data-help-key": "wcop_listen",
             className: "min-h-11 px-3 py-2 rounded-lg border text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (isSpeaking ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"),
             onClick: toggleWcopSpeech

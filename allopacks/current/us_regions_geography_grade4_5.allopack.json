@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "urg-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "urg-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "urg-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "urg-visual-regions-landforms",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "urg-visual-human-env",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "urg-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "urg-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "urg-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "urg-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "urg-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "urg-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "urg-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -227,6 +273,68 @@
                   "anchorX": 72,
                   "anchorY": 66
                 }
+              ],
+              "explore": {
+                "imageHash": "img-ivb-ff6b3ef6",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "plains-by-the-lakes",
+                  "label": "Plains by the lakes",
+                  "description": "The gold region includes broad farmland near the Great Lakes. Grain can move by water after harvest.",
+                  "x": 57,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "urg-quiz",
+                    "itemKey": "question-182ea217e9"
+                  },
+                  "explain": {
+                    "resourceRef": "urg-frames",
+                    "itemKey": "frame-e8d66685a2"
+                  },
+                  "reading": {
+                    "resourceRef": "urg-reading",
+                    "cue": "five fresh Great Lakes",
+                    "glossaryRef": "urg-glossary",
+                    "term": "Region"
+                  },
+                  "practice": {
+                    "question": "Which pair helps explain this region’s grain trade?",
+                    "first": "Dry canyons and desert trails",
+                    "second": "Rich plains and shipping routes",
+                    "correctIndex": 1,
+                    "hint": "Look for the wheat and the cluster of large lakes beside it."
+                  }
+                },
+                {
+                  "id": "a-dry-region",
+                  "label": "A dry region",
+                  "description": "The cactus and flat-topped rock suggest a dry landscape. Climate describes patterns over many years.",
+                  "x": 36,
+                  "y": 64,
+                  "check": {
+                    "resourceRef": "urg-quiz",
+                    "itemKey": "question-10ea4b5ac0"
+                  },
+                  "explain": {
+                    "resourceRef": "urg-frames",
+                    "itemKey": "frame-374063bc4b"
+                  },
+                  "reading": {
+                    "resourceRef": "urg-reading",
+                    "cue": "Dry deserts",
+                    "glossaryRef": "urg-glossary",
+                    "term": "Climate"
+                  },
+                  "practice": {
+                    "question": "Which observation gives better evidence for a dry climate?",
+                    "first": "A sunny afternoon at the canyon",
+                    "second": "Low rainfall over many years",
+                    "correctIndex": 1,
+                    "hint": "Compare the length of time in each observation."
+                  }
+                }
               ]
             },
             {
@@ -264,6 +372,68 @@
                   "position": "bottom-right",
                   "anchorX": 86,
                   "anchorY": 56
+                }
+              ],
+              "explore": {
+                "imageHash": "img-eif-b4d050a0",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "two-sides-of-a-mountain",
+                  "label": "Two sides of a mountain",
+                  "description": "Moist air can rise and cool on one side of a mountain. Less moisture may reach the other side.",
+                  "x": 13,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "urg-quiz",
+                    "itemKey": "question-10ea4b5ac0"
+                  },
+                  "explain": {
+                    "resourceRef": "urg-frames",
+                    "itemKey": "frame-e8d66685a2"
+                  },
+                  "reading": {
+                    "resourceRef": "urg-reading",
+                    "cue": "rain-shadow deserts",
+                    "glossaryRef": "urg-glossary",
+                    "term": "Landform"
+                  },
+                  "practice": {
+                    "question": "Where would you expect a rain shadow?",
+                    "first": "Beyond the peak on the drier side",
+                    "second": "Under the heaviest rain clouds",
+                    "correctIndex": 0,
+                    "hint": "Follow the wind past the peak and notice where most rain falls."
+                  }
+                },
+                {
+                  "id": "a-sheltered-harbor",
+                  "label": "A sheltered harbor",
+                  "description": "Boats in a harbor can carry goods between a town and distant places.",
+                  "x": 85,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "urg-quiz",
+                    "itemKey": "question-f2d0ab3652"
+                  },
+                  "explain": {
+                    "resourceRef": "urg-frames",
+                    "itemKey": "frame-a0ea2c472f"
+                  },
+                  "reading": {
+                    "resourceRef": "urg-reading",
+                    "cue": "trade routes drew",
+                    "glossaryRef": "urg-glossary",
+                    "term": "Migration"
+                  },
+                  "practice": {
+                    "question": "What advantage could this bay give a trading town?",
+                    "first": "A place for ships to load goods",
+                    "second": "A shorter route through a desert",
+                    "correctIndex": 0,
+                    "hint": "Imagine moving a big shipment from the shore to another port."
+                  }
                 }
               ]
             }
@@ -390,6 +560,96 @@
                   "anchorX": 74,
                   "anchorY": 72
                 }
+              ],
+              "explore": {
+                "imageHash": "img-k4b-e2dda133",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-raised-home",
+                  "label": "A raised home",
+                  "description": "Posts lift the living space above water. People changed the design of the building to fit local conditions.",
+                  "x": 19,
+                  "y": 57,
+                  "check": {
+                    "resourceRef": "urg-quiz",
+                    "itemKey": "question-416708accb"
+                  },
+                  "explain": {
+                    "resourceRef": "urg-frames",
+                    "itemKey": "frame-b6c611a5ca"
+                  },
+                  "reading": {
+                    "resourceRef": "urg-reading",
+                    "cue": "houses on stilts",
+                    "glossaryRef": "urg-glossary",
+                    "term": "Adaptation"
+                  },
+                  "practice": {
+                    "question": "What adjustment can you see at this house?",
+                    "first": "A channel turns the river away.",
+                    "second": "The floor sits higher than the water.",
+                    "correctIndex": 1,
+                    "hint": "Trace the posts from the water up to the floor."
+                  }
+                },
+                {
+                  "id": "a-dam-changes-the-river",
+                  "label": "A dam changes the river",
+                  "description": "The dam holds water back and affects where it flows. The waterway itself has changed.",
+                  "x": 68,
+                  "y": 45,
+                  "check": {
+                    "resourceRef": "urg-quiz",
+                    "itemKey": "question-c51b1f4eb9"
+                  },
+                  "explain": {
+                    "resourceRef": "urg-frames",
+                    "itemKey": "frame-04f997a0bd"
+                  },
+                  "reading": {
+                    "resourceRef": "urg-reading",
+                    "cue": "changing the land or water",
+                    "glossaryRef": "urg-glossary",
+                    "term": "Modification"
+                  },
+                  "practice": {
+                    "question": "Which action changes the path of water?",
+                    "first": "Adding shade to a porch",
+                    "second": "Digging a canal to a field",
+                    "correctIndex": 1,
+                    "hint": "Look for a change that would redirect water even when nobody is there."
+                  }
+                },
+                {
+                  "id": "benefits-and-costs",
+                  "label": "Benefits and costs",
+                  "description": "Stored water can help farms. A barrier in a river can also affect fish moving upstream.",
+                  "x": 85,
+                  "y": 27,
+                  "check": {
+                    "resourceRef": "urg-quiz",
+                    "itemKey": "question-a1897868c5"
+                  },
+                  "explain": {
+                    "resourceRef": "urg-frames",
+                    "itemKey": "frame-5872b2e3cc"
+                  },
+                  "reading": {
+                    "resourceRef": "urg-reading",
+                    "cue": "flood valleys or block fish",
+                    "glossaryRef": "urg-glossary",
+                    "term": "Modification"
+                  },
+                  "practice": {
+                    "question": "What question checks a possible cost of the dam?",
+                    "first": "Can fish still reach their spawning areas?",
+                    "second": "How much water is ready for the crops?",
+                    "correctIndex": 0,
+                    "hint": "Consider what the dam could block in the river."
+                  }
+                }
               ]
             },
             {
@@ -421,6 +681,40 @@
                   "position": "top-right",
                   "anchorX": 82,
                   "anchorY": 44
+                }
+              ],
+              "explore": {
+                "imageHash": "img-pzj-4c913ebd",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-settlement-by-water",
+                  "label": "A settlement by water",
+                  "description": "The middle scene puts a mill and fields near a river. The river connects this place to other communities.",
+                  "x": 48,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "urg-quiz",
+                    "itemKey": "question-f2d0ab3652"
+                  },
+                  "explain": {
+                    "resourceRef": "urg-frames",
+                    "itemKey": "frame-a0ea2c472f"
+                  },
+                  "reading": {
+                    "resourceRef": "urg-reading",
+                    "cue": "moving cargo by ship",
+                    "glossaryRef": "urg-glossary",
+                    "term": "Natural Resource"
+                  },
+                  "practice": {
+                    "question": "Which resource could serve both crops and transport?",
+                    "first": "River water",
+                    "second": "Mountain rock",
+                    "correctIndex": 0,
+                    "hint": "Trace what runs past both the farmland and the boat."
+                  }
                 }
               ]
             }
@@ -674,7 +968,8 @@
               "The Pacific Islands"
             ],
             "correctAnswer": "The Midwest",
-            "conceptLabel": "midwest plains and great lakes resources"
+            "conceptLabel": "midwest plains and great lakes resources",
+            "studyKey": "question-182ea217e9"
           },
           {
             "type": "mcq",
@@ -686,7 +981,8 @@
               "Rain shadow, because tall stilts block ocean clouds from dropping rain"
             ],
             "correctAnswer": "Adaptation, because they adjust their home design to fit rising floodwater",
-            "conceptLabel": "adaptation vs environmental modification"
+            "conceptLabel": "adaptation vs environmental modification",
+            "studyKey": "question-416708accb"
           },
           {
             "type": "mcq",
@@ -698,7 +994,8 @@
               "People physically altered river flow and land to meet water needs"
             ],
             "correctAnswer": "People physically altered river flow and land to meet water needs",
-            "conceptLabel": "identifying environmental modification"
+            "conceptLabel": "identifying environmental modification",
+            "studyKey": "question-c51b1f4eb9"
           },
           {
             "type": "mcq",
@@ -710,7 +1007,8 @@
               "Mountains prevented anyone from ever building near a coastline"
             ],
             "correctAnswer": "Waterways provided drinking water, trade shipping routes, and fertile valley soil",
-            "conceptLabel": "natural resources and human settlement patterns"
+            "conceptLabel": "natural resources and human settlement patterns",
+            "studyKey": "question-f2d0ab3652"
           },
           {
             "type": "mcq",
@@ -722,7 +1020,8 @@
               "Climate can never be measured using temperature or rainfall records"
             ],
             "correctAnswer": "Climate describes long-term seasonal weather patterns measured over many years",
-            "conceptLabel": "climate vs daily weather"
+            "conceptLabel": "climate vs daily weather",
+            "studyKey": "question-10ea4b5ac0"
           },
           {
             "type": "mcq",
@@ -734,7 +1033,8 @@
               "Building a dam permanently stops all rain from falling inside the watershed"
             ],
             "correctAnswer": "Dams create stored water and clean electricity, yet can flood upstream valleys and block fish",
-            "conceptLabel": "weighing benefits and trade-offs of modification"
+            "conceptLabel": "weighing benefits and trade-offs of modification",
+            "studyKey": "question-a1897868c5"
           },
           {
             "type": "shortAnswer",
@@ -769,22 +1069,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "The ____ region is characterized by ____ landforms, a ____ climate, and natural resources like ____."
+            "text": "The ____ region is characterized by ____ landforms, a ____ climate, and natural resources like ____.",
+            "studyKey": "frame-e8d66685a2"
           },
           {
-            "text": "Because ____ provides fresh water and transportation, settlements grew rapidly along ____."
+            "text": "Because ____ provides fresh water and transportation, settlements grew rapidly along ____.",
+            "studyKey": "frame-a0ea2c472f"
           },
           {
-            "text": "Building ____ is an example of adaptation because people adjusted ____ to fit the environment."
+            "text": "Building ____ is an example of adaptation because people adjusted ____ to fit the environment.",
+            "studyKey": "frame-b6c611a5ca"
           },
           {
-            "text": "Constructing ____ is an example of modification because people physically changed ____ to solve ____."
+            "text": "Constructing ____ is an example of modification because people physically changed ____ to solve ____.",
+            "studyKey": "frame-04f997a0bd"
           },
           {
-            "text": "A major benefit of modifying this waterway is ____, while an environmental trade-off is ____."
+            "text": "A major benefit of modifying this waterway is ____, while an environmental trade-off is ____.",
+            "studyKey": "frame-5872b2e3cc"
           },
           {
-            "text": "Compared to the ____ region, life in the ____ region differs because ____."
+            "text": "Compared to the ____ region, life in the ____ region differs because ____.",
+            "studyKey": "frame-374063bc4b"
           }
         ],
         "rubric": "| Criteria | 1 — Surface Fact | 3 — Partial Regional Link | 5 — Thoughtful Geographer |\n|---|---|---|---|\n| Regions & Physical Features | Names a region without landforms or climate | Describes 1–2 physical traits | Connects landforms, climate, watersheds, and natural resources across regions |\n| Adapt vs. Modify | Confuses adapting with modifying | Classifies one example correctly | Distinguishes adaptation from modification and weighs trade-offs clearly |\n| Settlement & Evidence | Ignores why people settled there | Mentions water or jobs briefly | Explains how resources and geography drive settlement and migration |"

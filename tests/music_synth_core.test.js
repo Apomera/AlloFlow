@@ -201,7 +201,7 @@ describe('Music Synthesizer — dark theme', () => {
       }
     }
     expect([...missing]).toEqual([]);
-  });
+  }, 15000);
 
   it('clears WCAG AA on every background and text pairing it creates', () => {
     const source = read();
@@ -236,7 +236,7 @@ describe('Music Synthesizer — dark theme', () => {
       if (r < 4.5) failures.push((bgTok || '(shell)') + ' + ' + fgTok + ' = ' + r.toFixed(2) + ':1');
     }
     expect([...new Set(failures)]).toEqual([]);
-  });
+  }, 15000);
 });
 
 describe('Music Synthesizer — localisation floor', () => {

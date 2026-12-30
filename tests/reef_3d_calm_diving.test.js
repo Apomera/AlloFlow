@@ -183,11 +183,26 @@ describe('grazers and clients on their journeys', () => {
     expect([...veered].sort(), 'parrotfish, the bumphead group and the groupers kept away from the diver').toEqual(['bumphead_parrotfish', 'parrotfish', 'peacock_grouper']);
     // Every bite in both dives is the same bite at the same time and place.
     // (A puff's key repeats from one feeding patch to the next; key and time name one bite.)
-    const seen = (key) => { const m = new Map(); rows.forEach((r) => r[key].forEach((p) => m.set(p.key + '@' + p.t.toFixed(4), [p.bx, p.by, p.bz, p.size]))); return m; };
+    const seen = (key) => { const m = new Map(); rows.forEach((r) => r[key].forEach((p) => { if (p.size < 0.085) m.set(p.key + '@' + p.t.toFixed(4), [p.bx, p.by, p.bz, p.size]); })); return m; };
     const pa = seen('puffsA'), pb = seen('puffsB');
     let shared = 0;
     pa.forEach((v, key) => { if (pb.has(key)) { shared++; expect(pb.get(key)).toEqual(v); } });
     expect(shared, 'bites in common').toBeGreaterThan(10);
+    // Sand is not a bite: it leaves the fish where the fish swims, also when it swerves, and the place
+    // of a release never changes afterwards, whatever the fish does next.
+    const sand = (key) => { const m = new Map(); rows.forEach((r) => r[key].forEach((p) => {
+      if (p.size < 0.085) return; const id = p.key + '@' + p.t.toFixed(4), at = [p.bx, p.by, p.bz];
+      if (m.has(id)) expect(m.get(id).at, 'sand stays where it was released').toEqual(at);
+      else m.set(id, { at, age: r.i * 0.05 - p.t, off: Math.min(...r[key === 'puffsA' ? 'a' : 'b'].filter((x, j) => species[j] === 'parrotfish').map((x) => Math.hypot(x.x - p.bx, x.z - p.bz))) });
+    })); return m; };
+    const sa = sand('puffsA'), sb = sand('puffsB');
+    let moved = 0, beside = 0, far = 0; sa.forEach((v, id) => { if (sb.has(id) && Math.hypot(v.at[0] - sb.get(id).at[0], v.at[2] - sb.get(id).at[2]) > 0.3) moved++; });
+    // A cloud that is new in this frame lies as close to its parrotfish as in the dive without the chase.
+    sa.forEach((v, id) => { const w = sb.get(id); if (w && v.age <= 0.1 && w.age <= 0.1 && w.off < 0.6) { beside++; far = Math.max(far, v.off - w.off); } });
+    console.log('SAND', sa.size, sb.size, moved, beside, far.toFixed(3));
+    expect(moved, 'sand of a swerving fish').toBeGreaterThan(0);
+    expect(beside, 'new clouds compared').toBeGreaterThan(20);
+    expect(far, 'sand beside the fish it came from').toBeLessThan(0.3);
     // With the diver darting about, each new puff still rises at a biting mouth, just as
     // it does beside the diver who hangs still. Born since the last frame (the first
     // frame of a mount has no elapsed time).

@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
@@ -66,7 +67,7 @@ describe('Make math fact practice: an example under each way to practice', () =>
 
 describe('Make vocabulary practice: an example under each kind of question', () => {
   const src = read('packets-vocab.js');
-  const block = src.slice(src.indexOf('var TYPE_EXAMPLES'), src.indexOf('// END TYPE EXAMPLES'));
+  const block = src.slice(indexOfOrThrow(src, 'var TYPE_EXAMPLES'), indexOfOrThrow(src, '// END TYPE EXAMPLES'));
   const ctx = {};
   new Function('ctx', block + '\nctx.T = TYPE_EXAMPLES; ctx.text = typeExampleText;')(ctx);
   const T = ctx.T;

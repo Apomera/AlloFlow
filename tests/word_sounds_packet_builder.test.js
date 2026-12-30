@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 
@@ -23,11 +24,7 @@ const B = builder._internals;
 const coreSource = readFileSync('word_sounds_core.js', 'utf8');
 const source = readFileSync('word_sounds_setup_source.jsx', 'utf8');
 const builderSource = readFileSync('word_sounds_packet_builder.js', 'utf8');
-const between = (start, end) => {
-  const a = source.indexOf(start), b = source.indexOf(end, a + start.length);
-  if (a < 0 || b < a) throw Error('Missing production boundary: ' + start);
-  return source.slice(a, b);
-};
+const between = (start, end) => sliceBetween(source, start, end);
 const lists = phonemeTool.appWordLists(core);
 const alloData = { SOUND_MATCH_POOL: lists.soundMatchPool, RIME_FAMILIES: { all: lists.rimeFamilies },
   SIGHT_WORD_PRESETS: { all: lists.sightWords }, WORD_FAMILY_PRESETS: { all: lists.wordFamilies } };
@@ -385,6 +382,66 @@ describe('(e) pickWords', () => {
     built.lesson.blocks.filter((b) => ['blending', 'rhyming', 'word_families', 'sound_sort'].includes(b.activity)).forEach((b) => b.items.forEach((item) => walk(item.choices || item.chips || item)));
     expect(shown.size).toBeGreaterThan(20);
     expect([...shown].filter((word) => wordlist.isBlocked(word) && dictionary.lookup(word).length && wordlist.get(word).sounds > 1)).toEqual([]);
+  });
+});
+
+describe('reusing pronunciation analysis while a teacher changes a packet', () => {
+  const rows = 'at cat cap map rat dog frog she shop nose cake size cute made moon mum color colour ship that bat pat top sand stamp make'
+    .split(' ').map(word => wordlist.get(word));
+  const list = Object.freeze({ ...wordlist, rows: () => rows });
+
+  it('aligns each fixed row once while reapplying every selection rule in a single or mixed pick', () => {
+    let calls = 0;
+    const measured = { ...core, soundAnalysis(...args) { calls++; return core.soundAnalysis(...args); } };
+    const pick = (criteria, seed) => builder.pickWords(criteria, { wordlist: list, core: measured, dictionary, seed });
+    const original = pick({ stage: 'K early', count: 30 }, 5);
+    expect(original.words.length).toBeGreaterThan(2);
+    expect(calls).toBe(rows.length);
+    const exclude = [original.words[0]];
+    original.words.splice(0);
+    original.reasons.excluded = -1;
+    for (const [i, ask] of [
+      { stage: 'K early', count: 30 }, { stage: 'K early', count: 30, exclude },
+      { stage: 'G3+', targetSound: 'sh', position: 'first' },
+      { stage: 'G2', spellingPattern: 'a_e', requireClip: false },
+      { stage: 'Year 2', shapes: ['CVC', 'CVCC'], british: true, requireClip: false },
+      { stages: ['K late', 'G1 early', 'Year 2'], exclude, shapes: ['CVC', 'CCVC'], minBooks: 0 },
+      { stages: ['K early', 'wider:advanced'], count: 3, exclude, avoidDroppedSound: true },
+    ].entries()) {
+      const current = pick(ask, 5 + i);
+      const fresh = builder.pickWords(ask, { wordlist: { ...list }, core, dictionary, seed: 5 + i });
+      expect(current).toEqual(fresh);
+      if (ask.exclude) expect(current.words).not.toContain(exclude[0]);
+    }
+    expect(calls).toBe(rows.length);
+    measured.soundAnalysis = () => null;
+    expect(pick({ stage: 'K early' }, 5).pool).toBe(0);
+    measured.soundAnalysis = core.soundAnalysis;
+    expect(pick({ stage: 'K early' }, 5).pool).toBeGreaterThan(0);
+  });
+
+  it('uses the current dictionary and never reuses a mutable row or dynamic fallback', () => {
+    const cat = wordlist.get('cat'), dog = wordlist.get('dog');
+    const row = { ...cat };
+    const mutable = Object.freeze({ ...wordlist, rows: () => [row] });
+    const fixed = Object.freeze({ ...wordlist, rows: () => [cat] });
+    const ask = { stage: 'G3+', requireClip: false, targetSound: 'k' };
+    const pick = (wordlist, dictionary, engine = core) => builder.pickWords(ask, { wordlist, dictionary, core: engine }).words;
+    expect(pick(mutable, dictionary)).toEqual(['cat']);
+    Object.assign(row, dog);
+    expect(pick(mutable, dictionary)).toEqual([]);
+    expect(pick(fixed, dictionary)).toEqual(['cat']);
+    const different = Object.freeze({ ...dictionary, lookup: () => dictionary.lookup('dog') });
+    expect(pick(fixed, different)).toEqual([]);
+    const live = { ...dictionary };
+    expect(pick(fixed, live)).toEqual(['cat']);
+    live.lookup = different.lookup;
+    expect(pick(fixed, live)).toEqual([]);
+    const empty = Object.freeze({ ...dictionary, lookup: () => [] });
+    const engine = { ...core, dictionarySounds: () => ({ sounds: dictionary.lookup('cat')[0] }) };
+    expect(pick(fixed, empty, engine)).toEqual(['cat']);
+    engine.dictionarySounds = () => null;
+    expect(pick(fixed, empty, engine)).toEqual([]);
   });
 });
 

@@ -13,7 +13,7 @@ describe('Zones visual and field accessibility', () => {
 
   it('names the interactive zone wheel and daily compass as keyboard-navigable groups', () => {
     const text = source();
-    expect(text).toContain("role: 'group', 'aria-label': 'Interactive four-zone wheel.");
+    expect(text).toContain(`role: 'group', 'aria-label': __alloT('sel.zones.a11y_interactive_four_zone_wheel_use_tab_to_move_among_blue_g', "Interactive four-zone wheel.`);
     expect(text).toContain("role: 'group', 'aria-label': 'Interactive daily zone compass.");
     expect(text).toContain("return hour + ':00 ' + compassToday[hour] + ' zone'");
     expect(text).toContain("if (ev.key === 'Enter' || ev.key === ' '");
@@ -27,8 +27,8 @@ describe('Zones visual and field accessibility', () => {
 
   it('provides explicit names for notes and both search fields', () => {
     const text = source();
-    expect(text).toContain("'aria-label': 'Check-in notes'");
-    expect(text).toContain("'aria-label': 'Search zone descriptors'");
-    expect(text).toContain("'aria-label': 'Search prevention plan scenarios'");
+    expect(text).toContain(`'aria-label': __alloT('sel.zones.a11y_check_in_notes', "Check-in notes")`);
+    expect(text).toContain(`'aria-label': __alloT('sel.zones.a11y_search_zone_descriptors', "Search zone descriptors")`);
+    expect(text).toContain(`'aria-label': __alloT('sel.zones.a11y_search_prevention_plan_scenarios', "Search prevention plan scenarios")`);
   });
 });

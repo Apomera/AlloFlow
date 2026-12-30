@@ -14,7 +14,7 @@ const MODULES_DIR = resolve(process.cwd(), 'desktop/web-app/node_modules');
 const React = require2(resolve(MODULES_DIR, 'react'));
 const ReactDOMClient = require2(resolve(MODULES_DIR, 'react-dom/client'));
 const { act } = require2(resolve(MODULES_DIR, 'react-dom/test-utils'));
-const axe = require2(resolve(process.cwd(), 'node_modules/axe-core'));
+const axe = require2(require2.resolve('axe-core', { paths: [process.cwd(), MODULES_DIR] }));
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 

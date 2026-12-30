@@ -109,6 +109,13 @@
     "sandbox_title": "Isolated Sandbox Preview",
     "bench_a_summary": "Spec & UDL Complexity Estimator Bench (Offline)",
     "bench_b_summary": "Sandbox Safety & Prompt-Injection Audit Bench (Offline)",
-    "coach_summary": "Offline Plugin Blueprint Coach (No AI Required)"
+    "coach_summary": "Offline Plugin Blueprint Coach (No AI Required)",
+    "study_2d": "2D pipeline",
+    "study_3d": "3D forge gate",
+    "study_compare": "Compare",
+    "study_views": "Forge pipeline views",
+    "study_leg_idle": "Pending stage",
+    "study_leg_done": "Passed",
+    "study_leg_fail": "Needs fix"
   }
 }

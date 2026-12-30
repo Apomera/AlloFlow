@@ -103,9 +103,9 @@ describe('Optics Sleuth — the progress counter tells the truth', () => {
   it('counts rounds answered, not the de-duplication pool', () => {
     const body = between('var ssSolved =', '// Vignette');
     expect(body).toContain('ssRounds');
-    const header = between("'Vignette ', h('strong'", 'Score');
+    const header = between("'Vignette') + ' ', h('strong'", 'Score');
     expect(header).not.toContain('ssShown.length');
-    const banner = between("letterSpacing: '0.06em', marginBottom: 6 } }, 'Vignette '", '),');
+    const banner = between("'Vignette {number} of {total}'", ' }),');
     expect(banner).not.toContain('ssShown.length');
     expect(banner).toContain('ssSolved');
   });
@@ -118,7 +118,7 @@ describe('Optics Sleuth — the progress counter tells the truth', () => {
 
   it('clears the best streak on restart', () => {
     // Otherwise a fresh run opens displaying a trophy from the last one.
-    const restart = between("}, '\uD83D\uDD04 Restart')", '');
+    const restart = between("'\uD83D\uDD04 Restart')", '');
     expect(SRC).toContain('ssStreak: 0, ssBest: 0');
   });
 
@@ -135,7 +135,7 @@ describe('Optics Sleuth — the progress counter tells the truth', () => {
     expect(body).not.toMatch(/ssScore >= 6 \?/);
     // Positive pin: the derived forms are actually present, so the negative
     // assertions above cannot pass by the region having moved away.
-    expect(body).toContain("vignette 1 of ' + V.length");
+    expect(body).toMatch(/vignette 1 of \{total\}'\), \{ total: V\.length \}/);
     expect(body).toContain('Math.ceil(V.length * 0.8)');
     expect(body).toContain('Math.ceil(V.length * 0.6)');
   });

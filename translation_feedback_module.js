@@ -70,8 +70,9 @@
     } catch (_) {}
     return safeStr(s).trim().slice(0, limit);
   }
-  function safeJsonParse(raw) {
-    if (typeof raw !== 'string' || raw.length > 5 * 1024 * 1024) return null;
+  function safeJsonParse(raw, maxBytes) {
+    var limit = maxBytes || 5 * 1024 * 1024;
+    if (typeof raw !== 'string' || raw.length > limit) return null;
     return JSON.parse(raw, function (key, value) {
       if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
       return value;
@@ -99,7 +100,8 @@
   var EN = null, EN_LOADING = false;
   var EN_CACHE_KEY = 'alloflow_ui_strings_cache';
   var EN_MAX_DEPTH = 8;
-  var EN_MAX_KEYS = 50000;
+  var EN_MAX_KEYS = 300000;
+  var EN_MAX_BYTES = 32 * 1024 * 1024;
   function flatten(obj, prefix, out, depth, seen, state) {
     out = out || Object.create(null); prefix = prefix || ''; depth = depth || 0;
     state = state || { count: 0 };
@@ -138,9 +140,9 @@
       fetch('./ui_strings.js', enOpts)
         .then(function (r) { if (!r || !r.ok) throw new Error('HTTP'); return r.text(); })
         .then(function (txt) {
-          if (typeof txt !== 'string' || txt.length > 5 * 1024 * 1024) throw new Error('Size');
+          if (typeof txt !== 'string' || txt.length > EN_MAX_BYTES) throw new Error('Size');
           var j = txt.replace(/^[^{]*/, '').replace(/;?\s*$/, '');
-          var parsed = safeJsonParse(j);
+          var parsed = safeJsonParse(j, EN_MAX_BYTES);
           if (parsed && typeof parsed === 'object') EN = flatten(parsed);
           else EN_LOADING = false;
         })
@@ -186,6 +188,7 @@
       '#allo-tfb-pill:focus-visible,[data-allo-tfb-modal] :is(button,input,textarea,select):focus-visible{outline:2px solid #0f766e !important;outline-offset:2px !important;}' +
       '@media (prefers-reduced-motion: reduce){#allo-tfb-pill,#allo-tfb-overlay,#allo-tfb-overlay *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;}}' +
       '@media (forced-colors: active){#allo-tfb-overlay > div{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important;}#allo-tfb-pill,#allo-tfb-overlay :is(button,input,textarea,select){background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important;}#allo-tfb-pill:focus-visible,#allo-tfb-overlay :focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important;}}' +
+      '@media print{#allo-tfb-pill,#allo-tfb-overlay{display:none !important;}}' +
       '@media screen{' +
       RT + ' #allo-tfb-overlay > div{background:var(--allo-rt-surface,#faf5eb) !important;color:var(--allo-rt-fg,#1f2937) !important;border:1px solid var(--allo-rt-border,#cbd5e1) !important;}' +
       RT + ' #allo-tfb-overlay > div div[style*="background"]{background:var(--allo-rt-surface-raised,#fffdf8) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}' +

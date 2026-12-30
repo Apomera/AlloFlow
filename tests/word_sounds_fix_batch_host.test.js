@@ -18,6 +18,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { transformSync } from '@babel/core';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react'));
@@ -28,12 +29,12 @@ const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
 const analytics = readFileSync(resolve(process.cwd(), 'student_analytics_module.js'), 'utf8');
 
 const between = (source, start, end) => {
-  const from = source.indexOf(start), to = source.indexOf(end, from + start.length);
+  const from = indexOfOrThrow(source, start), to = indexOfOrThrow(source, end, { from: from + start.length });
   if (from < 0 || to < 0) throw new Error('Missing source boundary: ' + start + ' / ' + end);
   return source.slice(from, to);
 };
 const braceBlock = (source, marker) => {
-  const at = source.indexOf(marker);
+  const at = indexOfOrThrow(source, marker);
   if (at < 0) throw new Error('Missing: ' + marker);
   const open = source.indexOf('{', at);
   let depth = 0;
@@ -112,6 +113,20 @@ describe('Word Sounds XP: what the player shows is what the host credits', () =>
     [0, -5, NaN, undefined, 'abc'].forEach(points => expect(handlers().handleWordSoundsScoreUpdate(points, 'word_sounds_counting')).toBe(0));
     expect(state.globalPoints).toBe(0);
     expect(state.pointHistory).toEqual([]);
+  });
+
+  it('credits each new Cloze blank without stacking high-score notices over the reading', () => {
+    const { state, handlers } = makeHost('reading-1');
+    for (const total of [20, 40, 60, 80, 100, 120, 20, 120]) {
+      handlers().handleScoreUpdate(total, 'Cloze Activity', 'reading-1');
+    }
+    expect(state.globalPoints).toBe(120);
+    expect(state.completedActivities.get('reading-1')).toBe(120);
+    expect(state.pointHistory.map(row => row.points)).toEqual([20, 20, 20, 20, 20, 20]);
+    expect(state.toasts).toEqual([]);
+    handlers().handleGameScoreUpdate(20, 'Syntax Scramble');
+    handlers().handleGameScoreUpdate(40, 'Syntax Scramble');
+    expect(state.toasts.map(t => t.message)).toEqual(['toasts.high_score']);
   });
 
   it('other games keep the high-score rule', () => {
@@ -205,6 +220,16 @@ describe('a save file holds only the saving learner\'s Word Sounds rows', () => 
   it('a learner known only by nickname keeps the rows saved under that nickname', async () => {
     const file = await saved({ user: null });
     expect(file.wordSoundsState.history.map(row => row.word)).toEqual(['sun']);
+  });
+
+  it('keeps earlier languages in the learner file and removes them with mixed practice records', async () => {
+    const wordSoundsFileLanguages = { masteryLanguage: 'es', otherLanguageMastery: { en: { sh: { total: 3 } } } };
+    const own = await saved({ wordSoundsFileLanguages, wordSoundsHistory: [rows[2]] });
+    expect(own.wordSoundsState).toMatchObject({ ...wordSoundsFileLanguages, phonemeMastery: {} });
+    const mixed = await saved({ wordSoundsFileLanguages, phonemeMastery: { rr: { total: 2 } } });
+    expect(mixed.wordSoundsState.phonemeMastery).toEqual({});
+    expect(mixed.wordSoundsState).not.toHaveProperty('otherLanguageMastery');
+    expect(mixed.wordSoundsState).not.toHaveProperty('masteryLanguage');
   });
 
   it('a student with no learner id at all keeps every row (own-device save)', async () => {
@@ -348,7 +373,14 @@ describe('first-try accuracy beside the with-retries figure', () => {
     expect(analytics).toContain("_acWsText(t, 'class_analytics.ws_first_try', 'First try: {percent}%', { percent: _first })");
     expect(analytics).toContain("'Accuracy (with second tries)'");
     expect(analytics).toMatch(/stats\.wsFirstTryAccuracy = firstTry\.accuracy;/);
-    expect(analytics).toMatch(/const wsFirstTryAccuracy = _acWsFirstTryStats\(wsHistory\)\.accuracy;/);
+    // A restored roster can retain only a sample of the original history.
+    // Check the full totals, missing evidence and the raw-history fallback.
+    const reportAccuracy = new Function('totals', 'wsHistory', '_acWsFirstTryStats',
+      between(analytics, 'const wsFirstTryAccuracy =', 'const xp =') + 'return wsFirstTryAccuracy;');
+    const sample = [{ correct: true, firstTry: true }];
+    expect(reportAccuracy({ wsFirstTryItems: 8, wsFirstTryAccuracy: 0 }, sample, ac._acWsFirstTryStats)).toBe(0);
+    expect(reportAccuracy({ wsFirstTryItems: 0 }, sample, ac._acWsFirstTryStats)).toBeNull();
+    expect(reportAccuracy(null, sample, ac._acWsFirstTryStats)).toBe(100);
     const header = between(analytics, "[['Student', 'Sound', 'Attempts',", ']]');
     expect(header, 'old columns keep their names and order; first-try columns follow')
       .toBe("[['Student', 'Sound', 'Attempts', 'Correct', 'Accuracy %', 'Mastered', 'Last practiced', 'First-try items', 'First-try correct', 'First-try accuracy %'");

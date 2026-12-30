@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
 import vm from 'node:vm';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve('desktop/web-app/node_modules/react'));
@@ -133,10 +134,7 @@ describe('host wiring', () => {
     expect(anti.includes('if (!gradePrefsLoadedRef.current) {')).toBe(true);
   });
 
-  it('does not save the startup defaults over a draft that has not been read', () => {
-    expect(anti.includes('if (!draftHydratedRef.current && !isStorageDisabled) { setIsDraftSaving(false); return; }')).toBe(true);
-    expect(anti.includes('initLocalData().finally(() => { if (!cancelled) draftHydratedRef.current = true; });')).toBe(true);
-  });
+  // The startup write barrier is exercised with a delayed read in draft_autosave.test.js.
 
   it('keeps the grade when a new workspace starts', () => {
     // startFreshCanvasWorkspace moved to host_handlers_source.jsx (wave 6, 2026-11-16); the
@@ -149,8 +147,8 @@ describe('host wiring', () => {
 describe('glossary definition level option', () => {
   it('reuses the translated grade label and grade name instead of "Global Level"', () => {
     const sidebar = read('view_sidebar_panels_source.jsx');
-    const at = sidebar.indexOf('<option value="Same as Global Level">');
-    const option = sidebar.slice(at, sidebar.indexOf('</option>', at));
+    const at = indexOfOrThrow(sidebar, '<option value="Same as Global Level">');
+    const option = sidebar.slice(at, indexOfOrThrow(sidebar, '</option>', { from: at }));
     expect(option.includes("label('wizard.grade_level', t('glossary.def_options.global'))")).toBe(true);
     expect(option.includes("label('grades.' + key, gradeLevel)")).toBe(true);
   });

@@ -1,0 +1,67 @@
+{
+  "id": "cutler_mrhrc_19",
+  "folder": "cutler_mrhrc_19",
+  "title": "2025 National CAH Quality Inventory & Assessment National Report",
+  "shortTitle": "Flex National Report: 2025 CAH Quality Inventory & Assessment (3 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 3,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/2025_Assessment_National_Report.pdf",
+  "sourceLabel": "Flex Monitoring Team: 2025 National CAH Quality Inventory & Assessment National Report (PDF, 3 Pages)",
+  "generatedAt": "2026-12-26T01:20:45.030Z",
+  "baseline": {
+    "bytes": 450351,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 353,
+    "passedRules": 1721,
+    "passedChecks": 4313
+  },
+  "remediated": {
+    "htmlBytes": 14997,
+    "pdfBytes": 133684,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 26806,
+      "failedChecks": 0,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 21,
+      "incomplete": 0,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 22,
+      "incomplete": 0,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  },
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "sourceFidelity": {
+    "scope": "Condensed reading edition. Chart percentages, volume metrics, row and column headers, captions and specified qualifiers checked against transcribed source facts.",
+    "plotCount": 32,
+    "htmlMatched": true,
+    "pdfMatched": true,
+    "sourceSha256": "2db8c127240d877f069662f36d040a38095574f1a9a8d15c44c3cf084623a26a",
+    "htmlSha256": "7cf279f8b303d6d0522d3cc8e0ef10a88258a895cf4ce10b46a3bc8d51bd89e2",
+    "pdfSha256": "36284b7eb3bc6e10f8269e9601d18f00f273b10e13b31f7116cc9a1b1c5722df"
+  }
+}

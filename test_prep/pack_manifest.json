@@ -561,9 +561,9 @@
       "learningLibraryUrl": "./test_prep/plt_early_childhood_5621_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/plt_early_childhood_5621_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/plt_early_childhood_5621_native_qa.json",
-      "learningLibrarySha256": "c069b696c31112f6c765a5f57d0ec5ec4e1f01f1b71cda3e34139b69b0e5477a",
-      "learningLibraryQaSha256": "946521f37dc34585b3c3745ae80e1b0345eb0383e6ab218345d128530c39c374",
-      "nativeQaSha256": "a26d35c1df876c1f81a834f8caaffbbb16d31fda8bb7c964b17f9491e22d4619"
+      "learningLibrarySha256": "59f87ac3c4ac63d4ec935219eb6fe798c89a0b5d9488965086fd891037defc0a",
+      "learningLibraryQaSha256": "98da065f8a9403e7e832eee128d42bcbd19bd81279dd30bf9c8aec58cad6c239",
+      "nativeQaSha256": "a0b1bdf65801c22b42e0ff51f169c7fa157612bfd35b4ab14c23aee918ba7d01"
     },
     {
       "id": "praxis-special-education-early-childhood-5692",
@@ -656,7 +656,7 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/special_education_learning_disabilities_5383_pack.json",
-      "sha256": "1ba72eb71120a0357ae16196ecaad662597f7afbadae9c26edbf73a5e3815775",
+      "sha256": "4b3d05b26e09c059a10dff90cfd40ad5ba2e46beab7d0001eebe6f11020b1c49",
       "learningLibraryUrl": "./test_prep/special_education_learning_disabilities_5383_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/special_education_learning_disabilities_5383_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/special_education_learning_disabilities_5383_native_qa.json",
@@ -755,13 +755,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/plt_5_9_5623_pack.json",
-      "sha256": "a0807df280a0e3f6ef7c1ccac6ba090d49fb1ac235c5fc6eaea88e4ba7e79adf",
+      "sha256": "02944da2cf0c227a9f16527b7d8a584205e1b325097fb23dfa33ff93ff588cdb",
       "learningLibraryUrl": "./test_prep/plt_5_9_5623_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/plt_5_9_5623_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/plt_5_9_5623_native_qa.json",
-      "learningLibrarySha256": "abe278eb1548755bbab0a4c76a42abdb1d2f538a9c86bba6144eaec38f464e21",
-      "learningLibraryQaSha256": "82ea49e27299cb913e6db44a36546177faa31c246a46184ccd1e801cd26f29be",
-      "nativeQaSha256": "ede69f93d4a4f5baad116b16cd64444d1b699af18267d771c0d6ca81b0f6e811"
+      "learningLibrarySha256": "96aa18fe98bd1778f64f1157f8d8a11c7d940ea93cbfdc8948ba192247a065b2",
+      "learningLibraryQaSha256": "84c5e88329c4973b61b0ae80b772a0c85e754f9909635d3ede705ed61b3e7740",
+      "nativeQaSha256": "b51ca743594f8f49c561b8d1949b007d124e1432da9c8d4739d4da7f4466bdaa"
     },
     {
       "id": "praxis-plt-grades-7-12-5624",
@@ -793,8 +793,8 @@
       "learningLibraryQaUrl": "./test_prep/plt_7_12_5624_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/plt_7_12_5624_native_qa.json",
       "learningLibrarySha256": "1189b88214d1d5eb538ae1b3ae3cb0794a9f2da20a6e28dce807157ccd9f020e",
-      "learningLibraryQaSha256": "f2f01ea26026f133d5dac8ca5750c1a874a5836277ab9dca0cf13fa32b19ec88",
-      "nativeQaSha256": "1a5cf1fbe2a9796b0a69dd8852c85f815e7cd4e0ec82777ad1a87ea7bb567a90"
+      "learningLibraryQaSha256": "56b3de9a98442693e560dfcc34c219d199e4bc96b1510215ded87bac7d0c84cd",
+      "nativeQaSha256": "d53bf3cab19870fc1a1de3ae726de8c18469e6d190bc88e7e0acc9c88a26f1f3"
     },
     {
       "id": "praxis-school-librarian-5312",
@@ -861,7 +861,7 @@
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_psychology_pilot_qa.json",
       "learningLibrarySha256": "eeef5765a24e7fbee32a687cb5f795a385265e63f80906d02289642994239640",
-      "nativeQaSha256": "eb82bffbaada3a72a48971eb9a4fef7582c38f52d60dd0b94516d7af2c9aeb39"
+      "nativeQaSha256": "03a009cce9d9296c37607c5d01efe0f813e4540cde88e90871fb321d3a83b4b4"
     },
     {
       "id": "ap-biology-foundation-pilot",
@@ -895,7 +895,7 @@
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_biology_foundation_pilot_qa.json",
       "learningLibrarySha256": "6464cb72967b45592f9ff3c54187490b189762d092f6a6e58a9c53f24833b1d1",
-      "nativeQaSha256": "af76895939023b423c63072a102b53ae24cf85d0b49766a09ac1cc20cb5dd379"
+      "nativeQaSha256": "bd386722bbf115a604f16cebee3fa2c990996cfcf446c62b485d20197a1f00bd"
     },
     {
       "id": "ap-us-history-foundation-pilot",
@@ -929,7 +929,7 @@
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_us_history_foundation_pilot_qa.json",
       "learningLibrarySha256": "41b5b1ef2bbc7e447180c8894b4c3dc285da4678f187bb92b5e419b56f346b7b",
-      "nativeQaSha256": "af8f36348e4c97a492a5cb6134684c5da81d10904e0edf86d33565c2cdd2602a"
+      "nativeQaSha256": "233d236d77ec23e96d9d93214649b1e6df7b26f437f1103b65e5b3d0e166b0a0"
     },
     {
       "id": "ap-us-government-foundation-pilot",
@@ -963,7 +963,7 @@
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_us_government_foundation_pilot_qa.json",
       "learningLibrarySha256": "57fb800c04e2c7317c653c82042482a5b7fab442cc893c8be41de959929173c5",
-      "nativeQaSha256": "6e8c08b2e6ebb1bcf5d7af52bb6e0ff31f79f250cc0631b66ec02eb6fa94f37d"
+      "nativeQaSha256": "fa6999b72ec180520fbcefca8a1d3021a6cff9f9aac6bd2a26091dd8c959b8e5"
     },
     {
       "id": "ap-statistics-foundation-pilot",
@@ -4801,6 +4801,210 @@
       "nativeQaUrl": "./test_prep/nbrc_rrt_respiratory_foundation_pilot_qa.json",
       "learningLibrarySha256": "fc902ece206b3a718c0e8967240f0af87d313d03b185a33bf1732cba3c5a550c",
       "nativeQaSha256": "0766fcb0faa19d29ea2621ace52f8289c48f6003455236ea7cc9a5ba1075ee35"
+    },
+    {
+      "id": "hiset-complete-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "Maine HiSET Complete (5-Subtest High School Equivalency) Foundation Pilot",
+      "shortTitle": "Maine HiSET Complete",
+      "description": "100 original text-accessible multiple-choice items across all five HiSET subtests (Reading, Writing, Mathematics, Science, and Social Studies) aligned to Maine High School Equivalency standards (minimum 8 of 20 per subtest, 45 of 100 combined battery total, and 2 of 6 on the Writing essay).",
+      "disclaimer": "This is an independent, unofficial study resource that is not affiliated with, endorsed by, or sponsored by PSI Services LLC, Educational Testing Service (ETS), or the HiSET program. It contains zero copyrighted operational HiSET test items, and practice results never predict official 1-20 scaled HiSET subtest scores or essay scores.",
+      "credentialOwner": "PSI Services / ETS HiSET (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.1-internal-preview",
+      "blueprintLabel": "HiSET Five-Subtest High School Equivalency Public Assessment Domains (Maine HSE)",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-27.",
+      "officialBlueprintUrl": "https://hiset.org/test-takers-prepare/",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/hiset_complete_foundation_pilot.json",
+      "sha256": "12a492aefc69b270adc89452323c21cc5c051a9cf78394bd6182841c06fecd91",
+      "learningLibraryUrl": "./test_prep/hiset_complete_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/hiset_complete_foundation_pilot_qa.json",
+      "learningLibrarySha256": "cf82c650fbc2eee7f96def799a324685c412a63711fe134f7ae983390002d1b3",
+      "nativeQaSha256": "40200f143c40a8dcb1a6e811c8cc009263c3fe62d4d7096e6b06b98c092c77e2"
+    },
+    {
+      "id": "casas-nrs-efl-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CASAS ESOL & ABE Prep (STEPS / GOALS 2 — NRS EFL 1–6) Foundation Pilot",
+      "shortTitle": "CASAS ESOL & ABE (EFL 1–6)",
+      "description": "100 original text-accessible items aligned to CASAS STEPS Reading and Listening and GOALS 2 Math competencies across NRS Educational Functioning Levels 1–6 for Adult ESOL and ABE learners.",
+      "disclaimer": "Independent, unofficial adult-education study practice. Not affiliated with, endorsed by, or sponsored by CASAS (Comprehensive Adult Student Assessment Systems) or the U.S. Department of Education Office of Career, Technical, and Adult Education (OCTAE). Contains zero copyrighted operational CASAS test items and is strictly instructional practice; official WIOA and NRS placement or post-testing remains with certified CASAS administration.",
+      "credentialOwner": "CASAS / WIOA NRS EFL 1–6 (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.1-internal-preview",
+      "blueprintLabel": "CASAS STEPS & GOALS 2 Public Competencies Mapped to NRS EFL 1–6",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-27.",
+      "officialBlueprintUrl": "https://www.casas.org/product-overviews/curriculum-management-instruction/casas-competencies",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/casas_nrs_efl_foundation_pilot.json",
+      "sha256": "b8947fe1120cab7f8aab843d57334aad52c255527dde7aa08ab069025e76fc6b",
+      "learningLibraryUrl": "./test_prep/casas_nrs_efl_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/casas_nrs_efl_foundation_pilot_qa.json",
+      "learningLibrarySha256": "35b105907375184b483b121acbace4f7a5791b9df709769cc89bba63cebaa2cb",
+      "nativeQaSha256": "dd3a28bdc26f558e5680d9de0cf14b1caff8f4f23477334ea52fbe3433c8b863"
+    },
+    {
+      "id": "uscis-citizenship-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "U.S. Citizenship & Naturalization Prep (USCIS Civics + N-400 Reading/Writing) Foundation Pilot",
+      "shortTitle": "USCIS Citizenship Prep",
+      "description": "An independently authored, 100% text-accessible 100-item U.S. Citizenship and Naturalization foundation pilot grounded in public-domain USCIS Civics concepts, 65/20 exemption highlights, official N-400 English reading and writing vocabulary, and naturalization interview readiness, paired with a 5-chapter learning library and 3 unscored interview and dictation workshops.",
+      "disclaimer": "Independent, unofficial educational study aid for U.S. naturalization preparation only. Not affiliated with, endorsed by, or approved by U.S. Citizenship and Immigration Services (USCIS) or the U.S. Department of Homeland Security (DHS). This practice bank does not provide legal immigration advice or determine eligibility; always verify current elected officeholders, filing requirements, and applicable USCIS civics test versions directly on uscis.gov before your naturalization interview.",
+      "credentialOwner": "USCIS Naturalization Study Aid (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.2-internal-preview",
+      "blueprintLabel": "Public-Domain USCIS Naturalization Civics, English Reading/Writing & Interview Domains",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-27.",
+      "officialBlueprintUrl": "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/uscis_citizenship_foundation_pilot.json",
+      "sha256": "5df80e733ae1c250f8bef008f6b36ce75cffd296ddb99ad9a42c133b75a70848",
+      "learningLibraryUrl": "./test_prep/uscis_citizenship_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/uscis_citizenship_foundation_pilot_qa.json",
+      "learningLibrarySha256": "c16744e637e683841bfb45407513d63cd4298a776fad008793c63a68cf7e4b3e",
+      "nativeQaSha256": "c426df21b71c2dac41b1f49647bf7bb21ff80302473c5d7e9b10026fed252999"
+    },
+    {
+      "id": "maine-cna-medical-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "Maine CNA Exam & Medical Terminology Foundation Pilot",
+      "shortTitle": "Maine CNA & Med Term",
+      "description": "100 original text-accessible multiple-choice items across five core Certified Nursing Assistant and clinical terminology domains: Maine CNA Role & Resident Rights, Infection Prevention & Emergency Safety, Vital Signs & Personal Care, Psychosocial & Restorative Care, and Medical Terminology & Documentation.",
+      "disclaimer": "This is an independent, unofficial adult-education study aid that is not affiliated with, endorsed by, or sponsored by the Maine Department of Health and Human Services (DHHS), Maine Registry of Certified Nursing Assistants, Prometric, or Pearson VUE. It contains zero copyrighted operational exam questions and does not provide clinical certification or medical advice.",
+      "credentialOwner": "Maine DHHS CNA Registry Competencies (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "Maine DHHS CNA Training Curriculum & Federal OBRA Nursing Assistant Public Competency Domains",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-28.",
+      "officialBlueprintUrl": "https://www.maine.gov/dhhs/dlc/cna-registry",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/maine_cna_medical_foundation_pilot.json",
+      "sha256": "b6c738c4000322efbb0fe98fa98ff0b42245c61b52d62259398df815fdb1b217",
+      "learningLibraryUrl": "./test_prep/maine_cna_medical_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/maine_cna_medical_foundation_pilot_qa.json",
+      "learningLibrarySha256": "6c8317195b9f86045add96953b59239d129179e0ac08f176b1c27bfce0b86735",
+      "nativeQaSha256": "df2d947f5add0326d76b8121f76a73c28e939196bea45f8bb898070d50ba10b7"
+    },
+    {
+      "id": "maine-driver-cdl-b-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "Maine Driver License & CDL Class B Permit Prep Foundation Pilot",
+      "shortTitle": "Maine Driver & CDL-B",
+      "description": "100 original text-accessible multiple-choice items across five Maine BMV and FMCSA CDL Class B permit domains: Maine Road Rules & Winter Safety, Defensive Driving & Impairment Laws, CDL Class B Pre-Trip & Vehicle Control, Air Brakes Inspection & Operation, and Passenger/School Bus, Cargo & Hours of Service.",
+      "disclaimer": "This is an independent, unofficial study resource that is not affiliated with, endorsed by, or sponsored by the Maine Bureau of Motor Vehicles (BMV), the Maine Secretary of State, or the Federal Motor Carrier Safety Administration (FMCSA). It contains zero copyrighted operational permit exam items and does not replace official Maine BMV manuals or commercial driver training.",
+      "credentialOwner": "Maine BMV & FMCSA CDL Class B Public Rules (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "Maine BMV Motorist Handbook & FMCSA CDL Class B (General Knowledge, Air Brakes, Passenger/Cargo) Public Domains",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-28.",
+      "officialBlueprintUrl": "https://www.maine.gov/sos/bmv/licenses/motorist-handbook.html",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/maine_driver_cdl_b_foundation_pilot.json",
+      "sha256": "8b528132d778b399178798db49a6d42c171aa2429f8eae898605fbc914a4de48",
+      "learningLibraryUrl": "./test_prep/maine_driver_cdl_b_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/maine_driver_cdl_b_foundation_pilot_qa.json",
+      "learningLibrarySha256": "ddd205252caf2995dfde78e293dee4e74a0c5638cc69d0440cb67adc20c5df66",
+      "nativeQaSha256": "9afa880835224c22030358c04b99780b1d21be16f4d55fb8037f11589e46c351"
+    },
+    {
+      "id": "accuplacer-college-transitions-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "ACCUPLACER College Transitions (Reading, Writing & Math) Foundation Pilot",
+      "shortTitle": "ACCUPLACER College Prep",
+      "description": "100 original text-accessible multiple-choice items across all five Next-Generation ACCUPLACER college-placement domains: Reading Comprehension, Writing & Language Conventions, Arithmetic Foundations, Quantitative Reasoning, Algebra & Statistics (QAS), and Advanced Algebra & Functions (AAF).",
+      "disclaimer": "This is an independent, unofficial college-readiness study resource that is not affiliated with, endorsed by, or sponsored by the College Board or the ACCUPLACER program. It contains zero copyrighted operational ACCUPLACER exam items, and practice results never predict official 200-300 scaled ACCUPLACER placement scores or college course placement.",
+      "credentialOwner": "College Board Next-Generation ACCUPLACER Domains (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "Next-Generation ACCUPLACER Public Assessment Domains (Reading, Writing, Arithmetic, QAS & AAF)",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-28.",
+      "officialBlueprintUrl": "https://accuplacer.collegeboard.org/students/prepare-for-accuplacer/practice",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/accuplacer_college_transitions_foundation_pilot.json",
+      "sha256": "0cee88a3c1cce0214d925840375c1d0786c016048e3ac36bfda539ff2101a7fa",
+      "learningLibraryUrl": "./test_prep/accuplacer_college_transitions_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/accuplacer_college_transitions_foundation_pilot_qa.json",
+      "learningLibrarySha256": "72f20d5085806e618ef9547dedd3a1a68842e241fe398553c782738618db3543",
+      "nativeQaSha256": "4ba52f60510845f446e4c033ce72628ef920b4cfa06b26ce01b8457d784757a7"
     }
   ]
 }

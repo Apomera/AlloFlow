@@ -146,7 +146,7 @@ describe('Later reflections for saved flight challenge attempts', () => {
     expect(field.maxLength).toBe(2000);
     expect(field.getAttribute('aria-label')).toBe('My later reflection · Attempt 1');
     expect(ui.host.querySelector('label[for="' + field.id + '"]')).not.toBeNull();
-    expect(ui.host.querySelector('[id="' + field.getAttribute('aria-describedby') + '"]').textContent).toContain('saved measurements');
+    expect(ui.host.querySelector('[id="' + field.getAttribute('aria-describedby') + '"]').textContent).toContain('numbers saved with this attempt');
     ui.type('My own evidence');
     expect(ui.state).toBe(before); expect(ui.writes).toEqual([]);
     expect(ui.step('evidence')).toBe('false'); expect(ui.button('save').disabled).toBe(false);
@@ -164,9 +164,9 @@ describe('Later reflections for saved flight challenge attempts', () => {
     expect(ui.panel().querySelector('[data-flight-challenge-action="check"]').disabled).toBe(true);
     expect(ui.step('evidence')).toBe('true'); expect(ui.step('model')).toBe('true');
     expect(ui.host.querySelector('[data-flight-challenge-review="4"]').textContent).toContain('Reflection recorded · ungraded');
-    expect(ui.row(4).querySelector('.migration-mission-explanation').textContent).toContain('No explanation was recorded when checked');
+    expect(ui.row(4).querySelector('.migration-mission-explanation').textContent).toContain('You had not written an explanation yet');
     expect(ui.saved(4).textContent).toBe('Wind alone raised this saved model speed from 0 to 21 mph.');
-    expect(ui.panel().textContent).toContain('You can still add a later reflection');
+    expect(ui.panel().textContent).toContain('You can still add a reflection');
     expect(ui.panel().querySelector('[data-learning-feedback="challenge"]').textContent).toContain('Your reflection is ungraded');
     expect(ui.announce).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(ui.button('edit', 4));

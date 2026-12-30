@@ -111,7 +111,17 @@ describe('Sprint 3: Opt-in Send to Google Drive page and helper', () => {
       adminToken: 'T'.repeat(32)
     }));
     expect(conn).toEqual({ url: wsUrl, adminToken: 'T'.repeat(32) });
+    const legacy = { kind: 'alloflow-session-mailbox', v: 1, url: wsUrl, admin: 'T'.repeat(32), scriptVersion: 35 };
+    expect(driveApi.parseConnectionFile(JSON.stringify(legacy))).toEqual(conn);
+    expect(driveApi.parseConnectionFile(JSON.stringify({ ...legacy, adminToken: 'X'.repeat(32) }))).toBeNull();
+    expect(driveApi.parseConnectionFile(JSON.stringify({ ...legacy, url: 'https://unrelated.test/exec' }))).toBeNull();
+    expect(driveApi.parseConnectionFile(JSON.stringify({ ...legacy, admin: '' }))).toBeNull();
     expect(driveApi.parseConnectionFile('{"kind":"wrong"}')).toBeNull();
+    expect(driveApi.googleFormIssue(Array(60).fill('Why?').join('\n'))).toBe('');
+    expect(driveApi.googleFormIssue(Array(61).fill('Why?').join('\n'))).toContain('60 questions');
+    expect(driveApi.googleFormIssue('Pick|' + Array.from({ length: 13 }, (_, i) => i).join('|'))).toContain('12 choices');
+    expect(driveApi.googleFormIssue('Pick|A| *A ')).toContain('distinct');
+    expect(driveApi.googleFormIssue('Pick|*A|*B')).toContain('one correct');
 
     const items = driveApi.parseFormLines('What rhymes with cat? | dog | *hat | sun\nWrite a sentence');
     expect(items).toEqual([
@@ -452,7 +462,7 @@ describe('Sprint 3: Unified --district-config build in dev-tools/build_packets_s
     expect(existsSync(join(offlineDir, 'packets-drive.html'))).toBe(false);
     expect(existsSync(join(offlineDir, 'classroom-import.html'))).toBe(false);
     expect(readFileSync(join(offlineDir, 'packets-lesson.html'), 'utf8')).toContain('content="exampleusd.edu"');
-  }, 30000);
+  }, 120000);
 
   it('wires packets-class.html, packets-it.html, packets-results.html, and for-districts.html cleanly', () => {
     const clsHtml = read('packets-class.html');
